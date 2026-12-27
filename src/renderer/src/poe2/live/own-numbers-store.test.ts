@@ -11,7 +11,7 @@ vi.mock('../build/calculated', () => ({ engineSelection: () => ({ spec: 1 }) }))
 
 const asked: ((numbers: OwnNumbers) => void)[] = []
 const numbers = vi.fn(() => new Promise<OwnNumbers>((resolve) => asked.push(resolve)))
-const of = (reason: 'not-known' | 'replaced' | 'low-memory'): OwnNumbers => ({
+const of = (reason: 'not-known' | 'replaced' | 'low-memory' | 'engine-error'): OwnNumbers => ({
   status: 'not-calculated',
   reason
 })
@@ -28,7 +28,7 @@ beforeEach(() => {
   numbers.mockClear()
   asked.length = 0
   Object.assign(window, { api: { poe2Live: { numbers } } })
-  useOwnNumbers.setState({ of: null, numbers: null })
+  useOwnNumbers.setState({ of: null, numbers: null, last: null })
   usePoe2Preferences.setState({ character: 'build' })
   const build = { build: {}, told: { key: 'a' }, selection: {} }
   useBuild.setState(build as unknown as Parameters<typeof useBuild.setState>[0])
@@ -98,4 +98,55 @@ it('never shows the numbers of one build under another that is told the same way
   expect(result.current).toEqual({ numbers: null, isMeasuring: true })
   await wait(1200)
   expect(numbers).toHaveBeenCalledTimes(2)
+})
+
+const known = (life: number): OwnNumbers =>
+  ({ status: 'calculated', stats: { resources: { life } } }) as unknown as OwnNumbers
+
+it('asks again when main let go of the question and nothing newer was asked', async () => {
+  const { result } = renderHook(() => useOwnMeasuring())
+  reach(60)
+  await wait(1200)
+  await answer(0, of('replaced'))
+  expect(result.current.isMeasuring).toBe(true)
+  await wait(1500)
+  expect(numbers).toHaveBeenCalledTimes(2)
+  await answer(1, known(900))
+  expect(result.current).toEqual({ numbers: known(900), isMeasuring: false })
+})
+
+it('stops asking when main never keeps the question', async () => {
+  const { result } = renderHook(() => useOwnMeasuring())
+  reach(61)
+  await wait(1200)
+  for (let time = 0; time < 6; time += 1) {
+    await answer(time, of('replaced'))
+    await wait(1500)
+  }
+  expect(result.current.isMeasuring).toBe(false)
+  expect(numbers).toHaveBeenCalledTimes(6)
+})
+
+it('stops waiting for an engine that does not answer, and takes the answer if it comes', async () => {
+  const { result } = renderHook(() => useOwnMeasuring())
+  reach(62)
+  await wait(1200)
+  await wait(45_000)
+  expect(result.current).toEqual({ numbers: of('engine-error'), isMeasuring: false })
+  await answer(0, known(950))
+  expect(result.current).toEqual({ numbers: known(950), isMeasuring: false })
+})
+
+it('keeps the last numbers while it measures again, never those of another build', async () => {
+  const { result } = renderHook(() => useOwnMeasuring())
+  reach(63)
+  await wait(1200)
+  await answer(0, known(1000))
+  reach(64)
+  expect(result.current).toEqual({ numbers: null, isMeasuring: true, last: known(1000) })
+  act(() => {
+    const other = { build: { source: { importedAt: 'other' } }, told: { key: 'other' } }
+    useBuild.setState(other as unknown as Parameters<typeof useBuild.setState>[0])
+  })
+  expect(result.current).toEqual({ numbers: null, isMeasuring: true })
 })

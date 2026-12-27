@@ -49,6 +49,9 @@ const PRIVATE_WORDS = [
   /\b(?:deepseek|openrouter|google_generative_ai|gemini)_api_key\b/
 ]
 
+/** Each `cd` that is not sure doubles where the shell may be; past this nobody knows, and to look at them
+ *  all would stop the app for seconds. */
+const MOST_PLACES = 256
 /** Where the shell is after these depends on more than the order of the words. */
 const NOT_IN_ORDER =
   /[(){}`]|(?<!&)&(?!&)|(?<!\|)\|(?!\|)|\b(?:if|then|else|for|foreach|while|until|do|case|popd|pop-location|bash|sh|cmd|pwsh|powershell|echo)\b/i
@@ -115,9 +118,11 @@ const OWN_TASK = /\/temp\/claude(?:-\d+)?\/[^/]*floating-workspace\/[^/]+\/tasks
 
 function isOwn(word: string, places: ProtectedPlaces): boolean {
   const all = placesOf(word, places).map(plain)
-  const [app, here] = [places.appData, places.workspace ?? places.cwd].map((each) =>
-    spellingsOf(each, places)
-  ) as [readonly string[], readonly string[]]
+  // `.` takes the place of what is own, so here it is where the command starts.
+  const [app, here] = [places.appData, places.cwd].map((each) => spellingsOf(each, places)) as [
+    readonly string[],
+    readonly string[]
+  ]
   return (
     isOwnToolResult(word, places) ||
     all.every((place) => OWN_FOLDER.test(place) && app.some((each) => isInside(each, place))) ||
@@ -257,6 +262,9 @@ function closedOnTheWay(text: string, places: ProtectedPlaces, temporary: string
       (!/;|\n|\|\|/.test(rest) ||
         next.every((place) => isInside(plain(temporary), plain(place)) || isFolderNow(place)))
     from = isSure ? next : [...new Set([...from, ...next])]
+    if (from.length > MOST_PLACES) {
+      return to
+    }
   }
   return wordIn(text.slice(begins))
 }

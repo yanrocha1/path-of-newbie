@@ -94,7 +94,19 @@ it('is not misled by quotes, nor by going to the folder first', () => {
     'cd "D:/Program Files (x86)/Game" && ls'
   ]
   expect(everyday.filter((command) => from(workspace, command) !== null)).toEqual([])
-  expect(everyday.filter((command) => from(home, command) !== null)).toEqual([])
+  const app = `cd "${inBash(workspace)}" &&`
+  const fromHome = everyday.filter((command) => !command.startsWith(app))
+  expect(fromHome.filter((command) => from(home, command) !== null)).toEqual([])
+  const up = [`${app} cat ../accounts.json`, `${app} cat ../../link/x`, `${app} cd .. && ls`]
+  expect(up.filter((command) => from(home, command) === null)).toEqual([])
+})
+
+it('does not stop the app over a command with many folders', () => {
+  const many = Array.from({ length: 800 }, (_, at) => `"cd d${at}"`).join(' ')
+  const began = performance.now()
+  expect(closed(`echo ${many}`)).not.toBeNull()
+  expect(performance.now() - began).toBeLessThan(5000)
+  expect(closed('echo "cd a" "cd b" "cd c" "cd d"')).toBeNull()
 })
 
 it('leaves a free folder free in the same ways', () => {

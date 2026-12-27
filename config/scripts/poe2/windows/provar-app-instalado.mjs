@@ -29,6 +29,8 @@ const check = (ok, text) => {
 
 const inWindow = await windowOfApp(port)
 
+const NICKNAME = 'Pessoa de Mentira'
+
 /**
  * Walks the step by step to its end the way a person does, and returns the steps it saw. The fake AIs
  * are already on the PC, so the connector is only waited for, never downloaded.
@@ -41,6 +43,12 @@ const WALK = `
       if (!setup) return seen
       const step = setup.dataset.step
       if (seen.at(-1) !== step) seen.push(step)
+      if (step === 'name') {
+        const box = await find('.setup input[type=text]', /^/)
+        Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(box, '${NICKNAME}')
+        box.dispatchEvent(new Event('input', { bubbles: true }))
+        await wait(300)
+      }
       if (step === 'language') await click('.setup label', /^Português/)
       if (step === 'ai') await click('.setup label', new RegExp('^' + ai))
       if (step === 'connector') await wait(500)
@@ -55,10 +63,19 @@ const WALK = `
 
 async function firstOpening() {
   const seen = await inWindow(`${WALK}
-    await find('.setup label', /^Português/)
+    await find('.setup main > footer > button', /./)
     return walk('Claude')
   `)
-  check(seen[0] === 'language' && seen.at(-1) === 'ready', `primeira abertura: ${seen.join(', ')}`)
+  // Only the account may be left out: what the program already says is not asked.
+  const asked = seen.filter((step) => step !== 'connector' && step !== 'account').join(', ')
+  check(
+    asked === 'name, language, spoilers, ai, character, play, ready',
+    `primeira abertura: ${seen.join(', ')}`
+  )
+  const greeted = await inWindow(`
+    return document.querySelector('.profile-bar')?.innerText.includes('${NICKNAME}') ?? false
+  `)
+  check(greeted, 'o app chama a pessoa pelo nome que ela escreveu')
 }
 
 /** The build the engine's own tests use. */

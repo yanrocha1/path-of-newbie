@@ -1,6 +1,7 @@
-import { lstat, open, realpath } from 'node:fs/promises'
+import { lstat, open } from 'node:fs/promises'
 import path from 'node:path'
 import { Poe2BuildError } from '../../../shared/poe2/build'
+import { ownPlace } from '../game-files/own-place'
 import { MAX_PLANNER_FILE_BYTES, MAX_POB_XML_BYTES } from './build-limits'
 
 /** Another PC's folder could make the search hang, and would sign the person in there. */
@@ -20,13 +21,13 @@ export async function readBuildFile(file: string): Promise<BuildFile> {
     throw new Poe2BuildError('invalid-code', 'the build file could not be read')
   }
   try {
-    const [opened, named, real] = await Promise.all([
+    const [opened, named, own] = await Promise.all([
       handle.stat({ bigint: true }),
       lstat(file, { bigint: true }),
-      realpath(file)
+      ownPlace(file)
     ])
     const same = named.isFile() && opened.ino === named.ino && opened.dev === named.dev
-    if (!same || real.toLowerCase() !== file.toLowerCase()) {
+    if (!same || own === null) {
       throw new Poe2BuildError('invalid-code', 'the build file is now somewhere else')
     }
     if (opened.size > (isPlannerFile(file) ? MAX_PLANNER_FILE_BYTES : MAX_POB_XML_BYTES)) {

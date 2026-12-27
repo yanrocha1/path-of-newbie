@@ -13,8 +13,13 @@ export function commandEnv(env: NodeJS.ProcessEnv = process.env): Record<string,
   const system = (from: NodeJS.ProcessEnv) =>
     Object.entries(from).filter(([name]) => AI_CHILD_OS_ENV_KEYS.has(name.toUpperCase()))
   const kept = cutAiChildEnv('opencode', Object.fromEntries(system(env)))
+  // Opened from a newer PowerShell, the app would hand its modules to the one of Windows, which cannot
+  // read them; without the list, that one finds its own.
   return Object.fromEntries(
-    Object.entries(kept).filter(([name]) => AI_CHILD_OS_ENV_KEYS.has(name.toUpperCase()))
+    Object.entries(kept).filter(
+      ([name]) =>
+        AI_CHILD_OS_ENV_KEYS.has(name.toUpperCase()) && name.toUpperCase() !== 'PSMODULEPATH'
+    )
   )
 }
 
@@ -23,8 +28,12 @@ function shellFor(command: string, env: Record<string, string>): [string, string
     return ['/bin/sh', ['-c', command]]
   }
   const root = Object.entries(env).find(([name]) => name.toUpperCase() === 'SYSTEMROOT')?.[1]
+  // By their folder: a PC with many modules has PowerShell read every one, for a minute or more, before
+  // it finds even `echo`.
   const start =
-    "$ProgressPreference='SilentlyContinue';[Console]::OutputEncoding=[Text.Encoding]::UTF8;"
+    "$ProgressPreference='SilentlyContinue';[Console]::OutputEncoding=[Text.Encoding]::UTF8;" +
+    'Import-Module "$PSHOME\\Modules\\Microsoft.PowerShell.Management",' +
+    '"$PSHOME\\Modules\\Microsoft.PowerShell.Utility" -ErrorAction SilentlyContinue;'
   return [
     win32.join(root ?? 'C:\\Windows', 'System32', 'WindowsPowerShell', 'v1.0', 'powershell.exe'),
     ['-NoLogo', '-NoProfile', '-NonInteractive', '-Command', `${start}\n${command}`]

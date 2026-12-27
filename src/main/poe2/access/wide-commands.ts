@@ -6,6 +6,7 @@ import {
   isInside,
   isPrivateName,
   namedPlace,
+  placesOf,
   plain,
   privateFolders,
   withoutVariables,
@@ -104,14 +105,18 @@ export function tooWideIn(command: string, places: ProtectedPlaces): string | nu
         .filter((word) => !/^(?:-|\/[a-z]{1,3}$|\d?[<>])/i.test(word))
       const found = among(words).find((word) =>
         from.some((cwd) => {
-          const place = namedPlace(folderOf(word) || word, { ...places, cwd })
-          const known = plain(place)
-          return (
-            folders.some((folder) => folder !== known && isInside(known, folder)) ||
-            (shows &&
-              !isAnotherPc(place) &&
-              entriesOf(path.resolve(place)).some(({ name }) => isPrivateName(name.toLowerCase())))
-          )
+          // Also by its real name: the person's folder has a short one too.
+          return placesOf(folderOf(word) || word, { ...places, cwd }).some((place) => {
+            const known = plain(place)
+            return (
+              folders.some((folder) => folder !== known && isInside(known, folder)) ||
+              (shows &&
+                !isAnotherPc(place) &&
+                entriesOf(path.resolve(place)).some(({ name }) =>
+                  isPrivateName(name.toLowerCase())
+                ))
+            )
+          })
         })
       )
       if (found !== undefined) {

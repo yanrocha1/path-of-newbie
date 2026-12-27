@@ -8,6 +8,7 @@ import {
   type ItemInEnglish
 } from '../../../shared/poe2/copied-item'
 import { placesFor } from '../../../shared/poe2/live'
+import { unreadHeader } from '../../../shared/poe2/trade'
 import { priceAtHand } from './asking-worth'
 import { NOTHING } from './copied-result'
 
@@ -41,6 +42,7 @@ export function firstCard(
       ...NOTHING,
       answer: 'cannot-tell',
       why: 'not-equipment',
+      missed: unreadHeader(text),
       reasons: unworn.mods
     }
   }

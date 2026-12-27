@@ -135,7 +135,9 @@ async function tryAll(): Promise<readonly Read[] | null> {
           ? `ACEITO, ${found.value.total} à venda`
           : 'SEM RESULTADO: não prova nada, confira no navegador'
         : 'RECUSADO'
-    console.log(`${at + 1}. ${name}: ${said}\n   prova: ${sayUnsure(search.unsure)}`)
+    console.log(
+      `${at + 1}. ${name}: ${said}\n   prova: ${sayUnsure(search.unsure) || 'só o que já foi visto funcionar'}`
+    )
     if (!goesOn(found)) {
       return null
     }

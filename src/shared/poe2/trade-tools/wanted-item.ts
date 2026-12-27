@@ -238,7 +238,7 @@ export function wantedSearch(asked: WantedItem, known: KnownNames): WantedSearch
         }
   const { type, category, stats = [] } = sought
   const header = ofWaystone?.filters ?? {}
-  const hasHeader = Object.keys(header).length > 0 && may('waystoneNumbers')
+  const hasHeader = Object.keys(header).length > 0
   const query: TradeQuery = {
     status: { option: wanted.instantOnly ? 'securable' : 'available' },
     ...(unique !== undefined && { name: unique }),

@@ -18,6 +18,7 @@ import {
   isAtBest,
   leastGiven,
   likeOf,
+  nameOnSite,
   NOTHING_GIVEN,
   withLine
 } from './asked-lines'
@@ -29,7 +30,7 @@ import { isInDamage, isInDefences } from './line-worth'
 import type { TradeQuery, TradeStatGroup } from './trade-link'
 import { readLine, tabletShape, type TradeStats } from './trade-stats'
 import { USES_LEFT } from './unsure-filters'
-import { headerSearch, isPaidFor } from './waystone-value'
+import { hasUnknownLine, headerSearch, isPaidFor } from './waystone-value'
 
 const LEVELS_ABOVE = 2
 const MOST_WEAPON_MODS = 3
@@ -60,7 +61,7 @@ const TWO_PLACES: ReadonlySet<CopiedKind | null> = new Set<CopiedKind>([
 /** Only made of mods that go together: with one of them alone, it is worth little. */
 const JEWEL: CopiedKind = 'jewel'
 
-export { nameOnSite } from './asked-lines'
+export { nameOnSite }
 
 export type ValueSearch = {
   readonly query: TradeQuery
@@ -68,6 +69,8 @@ export type ValueSearch = {
   readonly byBase: boolean
   /** One of its mods has no name on the site's list, so the item may be worth more than what is found. */
   readonly blind: boolean
+  /** What it shows of itself was not all understood: those found only say what it is worth at least. */
+  readonly isUnread?: true
   /** It has mods of its own, so no other is just like it. */
   readonly isOwn: boolean
   /** What makes its price, to tell those as good as it from the worse ones. */
@@ -212,7 +215,8 @@ function pieceQuery(
   const { least: defences, like: likeDefences } = defencesOf(item, share)
   const hasDefences = Object.keys(defences).length > 0
   const isWaystone = item.itemClass === 'Waystones'
-  const header = headerSearch(item, share)
+  const isOnSite = (line: string): boolean => nameOnSite(readLine(line).shape, item, stats) !== null
+  const header = headerSearch(item, step, share)
   const { asked: mods, blind } = askedOf(
     item.mods
       .filter((line) => !isWaystone || isPaidFor(line))
@@ -242,8 +246,7 @@ function pieceQuery(
   const isAll = item.kind === JEWEL && step !== 'looser'
   return {
     byBase: isPlain,
-    // What a waystone gives is above its mods, and the filters for that were never seen working.
-    blind: blind || isWaystone,
+    blind: blind || (isWaystone && hasUnknownLine(item, isOnSite)),
     ...(!isPlain && {
       like: [...likeDefences, ...header.like, ...asked.flatMap(({ like }) => like ?? [])]
     }),

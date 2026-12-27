@@ -1,7 +1,13 @@
 import type { CopiedHead, CopiedKind } from '../copied-item/item-text'
 import { headOfItem, isNotWorn, isUnidentified, itemAlone } from '../copied-item/item-text'
 import { officialBase } from '../build/game-names'
-import { headerNumbers, headerOf, WAYSTONE_HEADER, type HeaderNumbers } from './waystone-header'
+import {
+  headerNumbers,
+  headerOf,
+  unreadHeader,
+  WAYSTONE_HEADER,
+  type HeaderNumbers
+} from './waystone-header'
 
 const RULE = /^-{8}$/
 /** The kinds of tablet: around them, a magic one's name has its affixes. */
@@ -42,6 +48,8 @@ export type ItemLines = {
   readonly uses: number | null
   /** Of a waystone: what it shows above its lines. */
   readonly header: HeaderNumbers
+  /** Some of that has a label the app does not know. */
+  readonly isHeaderUnread: boolean
   readonly itemLevel: number | null
   /** What it takes to wear it. */
   readonly level: number
@@ -193,6 +201,7 @@ export function linesOfItem(text: string): ItemLines | null {
     sockets: (after(lines, 'Sockets') ?? '').split(/\s+/).filter(Boolean).length,
     uses,
     header: itemClass === 'Waystones' ? headerIn(lines.slice(0, levelAt), mods) : {},
+    isHeaderUnread: unreadHeader(itemAlone(text).trim()).length > 0,
     itemLevel: Number.parseInt(after(lines, 'Item Level') ?? '', 10) || null,
     level: Number.parseInt(asked, 10) || 0,
     damagePerSecond: damageOf(lines, ANY_DAMAGE),

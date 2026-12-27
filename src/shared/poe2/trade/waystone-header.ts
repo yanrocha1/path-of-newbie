@@ -58,6 +58,33 @@ export const headerNumbers = (shows: readonly string[]): HeaderNumbers =>
     })
   )
 
+const RULE = /^-{8}$/
+const NOT_ASKED = /^(?:Waystone Tier|Monster Level|Item Level|Quality|Requires|Note):/
+/** The tier is beside its name too, so it is known by its number in any language. */
+const TIER = /\((?:Tier|Nível) (\d{1,2})\)$/
+
+/** The labels above the lines of a waystone that the app does not know: what they say may be what makes
+ *  its price. */
+export function unreadHeader(text: string): readonly string[] {
+  const lines = text.split(/\r?\n/).map((line) => line.trim())
+  if (lines[0] !== 'Item Class: Waystones') {
+    return []
+  }
+  const at = lines.findIndex((line) => RULE.test(line))
+  const tier = lines.slice(0, at).flatMap((line) => TIER.exec(line)?.[1] ?? [])[0]
+  const shown = at === -1 ? [] : lines.slice(at + 1)
+  const end = shown.findIndex((line) => RULE.test(line))
+  return shown
+    .slice(0, end === -1 ? shown.length : end)
+    .filter(
+      (line) =>
+        line.includes(':') &&
+        !NOT_ASKED.test(line) &&
+        headerOf(line)?.value === undefined &&
+        line.split(':')[1]!.trim() !== tier
+    )
+}
+
 export const onlyHeader = (numbers: Readonly<Record<string, number>>): HeaderNumbers =>
   Object.fromEntries(
     HEADER_NAMES.flatMap((name) => (numbers[name] === undefined ? [] : [[name, numbers[name]]]))

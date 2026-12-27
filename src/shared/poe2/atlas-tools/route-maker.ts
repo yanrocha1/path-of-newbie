@@ -1,5 +1,5 @@
 import { connectedPoints, pointsUsed } from '../atlas/atlas-paths'
-import { atlasReach, type AtlasReach } from '../atlas/atlas-reach'
+import { reachWithLate, type AtlasReach } from '../atlas/atlas-reach'
 import type { AtlasGraph, AtlasStep, AtlasText } from '../atlas/atlas-types'
 
 export type WantedPoint = {
@@ -15,6 +15,10 @@ export type RouteAsked = {
   readonly inOrder?: readonly WantedPoint[]
   /** Then every other point, the nearest first; `worth` says which of two as near goes first. */
   readonly rest?: (id: number) => number
+  /** The option of a point still out for which nobody said one. */
+  readonly pick?: (id: number) => Pick<WantedPoint, 'option' | 'reason'> | undefined
+  /** No way to another point goes through these while there is any other. */
+  readonly late?: ReadonlySet<number>
   readonly placed: readonly number[]
   readonly options: Readonly<Record<string, string>>
   /** How many points the person still has to spend, when they said it. */
@@ -70,15 +74,20 @@ export function makeRoute(tree: AtlasGraph, asked: RouteAsked): RouteMade {
   const taken = new Set<number>()
   const stepOf = (point: number, isAim: boolean): AtlasStep => {
     const own = said.get(point)
+    const ready = paid.has(point) ? undefined : asked.pick?.(point)
+    const option = own?.option ?? ready?.option
+    // The ready reason is of the ready option.
+    const reason = own?.reason ?? (option === ready?.option ? ready?.reason : undefined)
     return {
       point,
-      ...(own?.option === undefined ? {} : { option: own.option }),
-      ...(own?.reason === undefined ? {} : { reason: own.reason }),
+      ...(option === undefined ? {} : { option }),
+      ...(reason === undefined ? {} : { reason }),
       ...(isAim || own ? {} : { onTheWay: true as const })
     }
   }
   const leftOut: RouteMade['leftOut'][number][] = []
-  const reach = atlasReach(tree, placed)
+  const late = asked.late ?? new Set<number>()
+  const reach = reachWithLate(tree, placed, late)
   /** The way to the point, when it fits; it is then taken. */
   const take = (id: number, tellsOut: boolean): readonly number[] => {
     const way = reach.wayTo(id)
@@ -107,7 +116,9 @@ export function makeRoute(tree: AtlasGraph, asked: RouteAsked): RouteMade {
     option !== undefined &&
     asked.options[String(point)] !== option &&
     tree.nodes[String(point)]?.options.some(({ id }) => id === option) === true
-  const toChange = [...said.values()].filter((one) => has.has(one.point) && optionLeft(one))
+  const toChange = asked.wanted.filter(
+    (one) => said.get(one.point) === one && has.has(one.point) && optionLeft(one)
+  )
   const wanted = [...new Set(asked.wanted.map(({ point }) => point))].filter(
     (id) => said.has(id) && !has.has(id)
   )
@@ -118,7 +129,7 @@ export function makeRoute(tree: AtlasGraph, asked: RouteAsked): RouteMade {
     return leftOut.length === before
   })
   const first: AtlasStep[] = toChange.map(({ point }) => stepOf(point, true))
-  first.push(...byWorth(within(tree, new Set([...has, ...chosen])), aims, placed, steps))
+  first.push(...byWorth(within(tree, new Set([...has, ...chosen])), aims, placed, late, steps))
 
   const after: AtlasStep[] = []
   for (const { point } of asked.inOrder ?? []) {
@@ -137,9 +148,10 @@ function byWorth(
   tree: AtlasGraph,
   aims: readonly number[],
   placed: readonly number[],
+  late: ReadonlySet<number>,
   steps: (way: readonly number[], aim: number) => AtlasStep[]
 ): AtlasStep[] {
-  const reach = atlasReach(tree, placed)
+  const reach = reachWithLate(tree, placed, late)
   const left = new Map(aims.map((id, index) => [id, aims.length * 2 - index]))
   const made: AtlasStep[] = []
   while (left.size > 0) {

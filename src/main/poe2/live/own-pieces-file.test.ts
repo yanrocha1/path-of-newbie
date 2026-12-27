@@ -32,7 +32,10 @@ it.each([
   folders.push(folder)
   writeFileSync(path.join(folder, 'poe2-own-pieces.json'), JSON.stringify(saved))
   const { worn } = await ownPieces(folder, () => ({ is: 'anyone' })).state()
-  expect(worn).toEqual([
+  expect(worn.map(({ slot, text }) => [slot, text])).toEqual(
+    (['Weapon 1', 'Helmet', 'Gloves', 'Boots', 'Belt'] as const).map((slot) => [slot, NOW[slot]])
+  )
+  expect(worn).toMatchObject([
     {
       slot: 'Weapon 1',
       name: 'Heavy Crude Bow of the Fox',

@@ -8,7 +8,7 @@ export const enLive: Record<keyof typeof ptLive, string> = {
     'The game itself writes what happens to a file of its own, on your PC. With this on, the app reads that file and your tree moves along with you.',
   liveReads: 'What the app uses',
   liveReadsText:
-    'Your level, the passive points you take or give back, when your character dies, and when the game is open.',
+    'Your level, the passive points you take or give back, the rewards of the campaign, when your character dies, and when the game is open.',
   liveNever: 'What it throws away at once',
   liveNeverText: 'Conversations, players’ names and everything else in the file.',
   liveStays: 'Where it goes',

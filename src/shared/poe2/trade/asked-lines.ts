@@ -120,7 +120,7 @@ export function askedOf(
     // The site looks for a value of at least so much, which says nothing of one below zero.
     if (!ids || value <= 0) {
       // The site has what is reduced as an increase below zero.
-      blind ||= value > 0 && !ids && !stats.has(shape.replace('% reduced ', '% increased '))
+      blind ||= !ids && !stats.has(shape.replace('% reduced ', '% increased '))
       return []
     }
     const min = SKILL_LEVELS.test(shape)

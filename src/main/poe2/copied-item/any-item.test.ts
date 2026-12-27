@@ -68,17 +68,19 @@ it.each(
     [kind, 'English', en],
     [kind, 'Portuguese', pt]
   ])
-)(
-  'answers a %s in %s at once too, and compares it with nothing',
-  async (_kind, _language, text) => {
-    const desk = await copied(text)
-    expect(judge).not.toHaveBeenCalled()
-    expect(desk.card()).toMatchObject({
-      about: { type: expect.any(String) },
-      result: { why: 'not-equipment', needs: [], sale: null, search: null, missed: [] }
-    })
-  }
-)
+)('answers a %s in %s at once too, and compares it with nothing', async (kind, language, text) => {
+  const desk = await copied(text)
+  // The game no longer has this sentence, so it has no translation.
+  const missed =
+    kind === 'waystone' && language === 'Portuguese'
+      ? ['Quantidade de itens encontrados no mapa aumentada em 25%']
+      : []
+  expect(judge).not.toHaveBeenCalled()
+  expect(desk.card()).toMatchObject({
+    about: { type: expect.any(String) },
+    result: { why: 'not-equipment', needs: [], sale: null, search: null, missed }
+  })
+})
 
 it('never puts in the list what nobody wears, also of a kind the app never saw, nor measures it', async () => {
   const measure = vi.fn(async () => ({ reading: null }))

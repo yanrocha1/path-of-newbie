@@ -135,8 +135,9 @@ function LargeValue({ card, texts }: Parameters<typeof ValueLines>[0]): React.JS
   )
 }
 
-/** The number first, in one line: what is cut where it does not fit is only what the number is. The line
- *  of the other coins is there before they come, so that nothing under it moves. */
+/** In one line of the narrowest card, so with the short words: the whole ones are its tooltip. A longer
+ *  value goes on to a second line, and no part of it is broken or cut. The line of the other coins is
+ *  there before they come, so that nothing under it moves. */
 export function ShortValue({
   card,
   texts
@@ -162,18 +163,32 @@ export function ShortValue({
       </>
     )
   }
+  const isPrice = shown === price
+  // From so much up is no longer what they ask.
+  const isLike = !isPrice && worth?.title === 'worthLike'
+  const title = t(isPrice ? nameOfPrice(card) : (worth?.title ?? 'worthLike'))
+  const trust = isPrice ? (price?.warning ? t('trustLow') : null) : worth?.trust
+  const isWeak = isPrice || worth?.isWeak === true
+  const parts = [
+    <>
+      {isLike ? `${t('worthAsked')} ` : null}
+      <b>{shown.value}</b>
+    </>,
+    ...(trust ? [isWeak ? <em>{trust}</em> : trust] : []),
+    ...(isPrice ? [title.toLowerCase()] : [])
+  ]
   return (
     <>
-      <span className="value-line">
-        <b>{shown.value}</b>
-        {shown === price ? (
-          price.warning ? (
-            <em> · {t('trustLow')}</em>
-          ) : null
-        ) : (
-          worth && <Trust of={worth} />
-        )}
-        {` · ${t(shown === price ? nameOfPrice(card) : (worth?.title ?? 'worthLike')).toLowerCase()}`}
+      <span
+        className="value-line"
+        title={[`${title}: ${shown.value}`, trust].filter(Boolean).join(' · ')}
+      >
+        {parts.map((part, at) => (
+          <span key={at} className="value-part">
+            {at > 0 ? <span className="value-dot"> · </span> : null}
+            {part}
+          </span>
+        ))}
       </span>
       {others}
     </>

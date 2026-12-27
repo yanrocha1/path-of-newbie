@@ -83,8 +83,8 @@ export function createTradeValueDesk(
   /** The filters the site does not take, until the app is closed. */
   const refused = new Set<string>()
 
-  async function searchFor(text: string): Promise<ValueSearch | null> {
-    const search = await searchOfItem(text, outside)
+  async function searchFor(text: string, missed?: readonly string[]): Promise<ValueSearch | null> {
+    const search = await searchOfItem(text, outside, missed)
     return search && withoutRefused(search, refused)
   }
 
@@ -207,7 +207,12 @@ export function createTradeValueDesk(
     paidFor: async (text: string): Promise<Paid | null> => (await outside.paid?.(text)) ?? null,
     /** Tells what is known of the item, at once and again when the site answers. Nothing at all for what
      *  is not looked for there. */
-    async of(text: string, signal: AbortSignal, tell: (worth: CopiedWorth) => void): Promise<void> {
+    async of(
+      text: string,
+      signal: AbortSignal,
+      tell: (worth: CopiedWorth) => void,
+      missed?: readonly string[]
+    ): Promise<void> {
       let told: CopiedWorth['is'] | null = null
       const say = (worth: CopiedWorth | null): void => {
         if (worth && !signal.aborted && worth.is !== told) {
@@ -219,7 +224,7 @@ export function createTradeValueDesk(
         say({ is: 'identify' })
         return
       }
-      const search = await searchFor(text)
+      const search = await searchFor(text, missed)
       if (!search) {
         return
       }
@@ -249,9 +254,10 @@ export function createTradeValueDesk(
     async closer(
       text: string,
       first: Checkable,
-      signal: AbortSignal
+      signal: AbortSignal,
+      missed?: readonly string[]
     ): Promise<Checkable | CopiedCloser | null> {
-      const search = await searchFor(text)
+      const search = await searchFor(text, missed)
       const next = search && closerOf(search, first)
       if (!next) {
         return first

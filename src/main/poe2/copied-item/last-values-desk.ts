@@ -6,7 +6,7 @@ import {
   type LastValuesState
 } from '../../../shared/poe2/copied-item'
 import type { ItemPrice } from '../../../shared/poe2/prices'
-import { CURRENT_TRADE_LEAGUE } from '../../../shared/poe2/trade'
+import { CURRENT_TRADE_LEAGUE, type CopiedWorth } from '../../../shared/poe2/trade'
 import type { WorthOf } from './asking-worth'
 import { eraseLastValues, readSavedValues, saveLastValues } from './last-values-file'
 
@@ -95,7 +95,7 @@ export function createLastValues(outside: {
       search?.abort()
       const { signal } = (search = new AbortController())
       set({ again: { id, busy: true, worth: null } })
-      await worthOf(one.card.text, signal, (worth) => {
+      const tell = (worth: CopiedWorth): void => {
         if (signal.aborted) {
           return
         }
@@ -106,7 +106,10 @@ export function createLastValues(outside: {
         } else {
           set({ again: { id, busy: true, worth } })
         }
-      }).catch((error: unknown) => console.error('[poe2] the value was not looked for', error))
+      }
+      await worthOf(one.card.text, signal, tell, one.card.missed).catch((error: unknown) =>
+        console.error('[poe2] the value was not looked for', error)
+      )
       if (signal.aborted || again?.id !== id) {
         return
       }

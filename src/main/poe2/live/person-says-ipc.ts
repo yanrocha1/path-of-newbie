@@ -1,5 +1,5 @@
 import { ipcMain } from 'electron'
-import { isPointClick, POE2_LIVE_CHANNELS } from '../../../shared/poe2/live'
+import { isPointClick, isRoomSaid, POE2_LIVE_CHANNELS } from '../../../shared/poe2/live'
 import { readLevelDone } from '../../../shared/poe2/live/level-news'
 import type { Poe2BuildStore } from '../build/build-store'
 import type { LiveDesk } from './live-desk-type'
@@ -8,7 +8,10 @@ import { isCount } from './said-count'
 
 /** What the person says of their own character. */
 export function registerPersonSays(
-  desk: Pick<LiveDesk, 'correct' | 'mark' | 'undoMark' | 'levelDone' | 'state' | 'who' | 'playing'>,
+  desk: Pick<
+    LiveDesk,
+    'correct' | 'mark' | 'undoMark' | 'sayRoom' | 'levelDone' | 'state' | 'who' | 'playing'
+  >,
   store: Pick<Poe2BuildStore, 'listKept'>,
   /** They said it is the very one already shown: only the copied item, which asked, is to hear of it. */
   confirmed: (character: string) => void
@@ -44,6 +47,15 @@ export function registerPersonSays(
       throw new Error('Blocked by Path of Newbie: invalid point')
     }
     await quietly(desk.mark(raw))
+    return desk.state()
+  })
+
+  ipcMain.handle(POE2_LIVE_CHANNELS.sayRoom, async (event, raw: unknown) => {
+    onlyApp(event)
+    if (!isRoomSaid(raw)) {
+      throw new Error('Blocked by Path of Newbie: invalid number of points in a set')
+    }
+    await quietly(desk.sayRoom(raw))
     return desk.state()
   })
 

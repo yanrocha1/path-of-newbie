@@ -1,9 +1,10 @@
-import type { PointClick } from '../../../shared/poe2/live'
+import type { PointClick, RoomSaid } from '../../../shared/poe2/live'
 import type { Poe2Build } from '../../../shared/poe2/build'
 import type { LiveMemory } from './live-memory'
 import { stampOf } from './log-overlap'
 import type { PassivePoints } from './passive-points'
 import { afterClick, afterNumber, beforeClick } from './person-marks'
+import { afterRoom } from './rooms-of-sets'
 import { withSets } from './set-costs'
 import type { Rebuilt } from './rebuilt'
 
@@ -24,6 +25,7 @@ export function marksDesk(desk: {
   correct: (count: number | null) => Promise<void>
   mark: (click: PointClick) => Promise<void>
   undoMark: (of: string) => Promise<void>
+  sayRoom: (said: RoomSaid) => Promise<void>
   forget: () => void
 } {
   let last: { readonly of: string; readonly before: LiveMemory } | null = null
@@ -65,6 +67,8 @@ export function marksDesk(desk: {
         last = null
         return beforeClick(memory, before, of)
       }),
+    sayRoom: (said) =>
+      change((now) => afterRoom(now.memory, said, { ...now, at: stampOf(new Date()) })),
     forget: () => {
       last = null
     }

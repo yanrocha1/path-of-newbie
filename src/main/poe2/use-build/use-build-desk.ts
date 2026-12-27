@@ -214,7 +214,7 @@ export class UseBuildDesk {
         // Never in the place of another, not even of its own older version.
         into: null,
         label: labelFor(card.name, read.build, kept),
-        ...(isNewer && { marked: before.marked }),
+        ...(isNewer && { marked: before.marked, rooms: before.rooms }),
         ...(plays && { character: plays }),
         prepare: async (to, build, folder) => {
           if (isNewer) {

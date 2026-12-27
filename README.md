@@ -1,52 +1,126 @@
-# Path of Newbie
+<p align="center">
+  <img src="docs/path-of-newbie/visual/readme/banner.webp" alt="Path of Newbie: your Path of Exile 2 build, one clear step at a time" width="100%">
+</p>
 
-App grátis de Windows que ajuda a jogar Path of Exile 2, feito para quem não é programador e para quem está começando no jogo. Ele abre a sua build, diz qual é o próximo ponto da árvore, acompanha a campanha e diz se um item copiado serve para você. Se quiser, uma IA conversa com você do lado esquerdo da tela, com a conta que você já tem ou com uma opção grátis.
+<p align="center">
+  <a href="https://github.com/yanrocha1/path-of-newbie-instalador/releases/latest"><img src="https://img.shields.io/github/v/release/yanrocha1/path-of-newbie-instalador?label=version&color=ffa764&labelColor=1b1613" alt="Latest version"></a>
+  <a href="https://github.com/yanrocha1/path-of-newbie/actions/workflows/conferir.yml"><img src="https://github.com/yanrocha1/path-of-newbie/actions/workflows/conferir.yml/badge.svg?branch=main" alt="Tests"></a>
+  <img src="https://img.shields.io/badge/Windows-10%20%7C%2011-ffa764?labelColor=1b1613" alt="Windows 10 and 11">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-ffa764?labelColor=1b1613" alt="MIT license"></a>
+</p>
 
-**O app serve também sem IA nenhuma. A IA é um extra.**
+<h3 align="center">
+  <a href="https://github.com/yanrocha1/path-of-newbie-instalador/releases/latest/download/PathOfNewbie-Setup.exe">Download for Windows</a>
+  &nbsp;·&nbsp;
+  <a href="#what-it-does">What it does</a>
+  &nbsp;·&nbsp;
+  <a href="#run-it-from-the-code">Run the code</a>
+  &nbsp;·&nbsp;
+  <a href="#help-out">Help out</a>
+</h3>
 
-![A tela Jogando, com uma build inventada](docs/path-of-newbie/visual/090/junta/ranking-em-jogando-1440.webp)
+Path of Newbie is a free Windows app for people who enjoy Path of Exile 2 and get lost in it. Bring the build you follow. The app tells you which passive point to take next, what to do in the campaign, and whether the item you just picked up is any good for you.
 
-## Baixar o app pronto
+It works without any AI. If you want one, it sits on the left side of the screen and you talk to it.
 
-O instalador fica em [path-of-newbie-instalador](https://github.com/yanrocha1/path-of-newbie-instalador). Precisa de Windows 10 ou 11 de 64 bits.
+![The Playing tab: the next passive point, the tree and the gear of a made-up build](docs/path-of-newbie/visual/090/junta/ranking-em-jogando-1440.webp)
 
-## O que ele faz
+<sub>The build, items and prices in this picture are made up. The app speaks English and Portuguese; this picture is in Portuguese.</sub>
 
-- **Jogando:** o próximo ponto da árvore, o que falta para a fase seguinte e o que muda a cada nível.
-- **Leveling:** a campanha passo a passo, sem spoilers até você pedir.
-- **Build e Árvore:** a sua build de verdade, calculada pelo motor do Path of Building.
-- **Ctrl+C num item do jogo:** diz se serve para a sua build e quanto costumam pedir por ele.
-- **Atlas, Compras, filtro de itens, segunda tela e janelinha.**
-- **Conversa com IA:** ChatGPT, Claude, Gemini, OpenCode grátis ou uma chave de API sua. O app nunca pede a sua senha.
+## What it does
 
-O app não compra, não sussurra e não clica no jogo por você.
+| Part              | What you get                                                                                                    |
+| ----------------- | --------------------------------------------------------------------------------------------------------------- |
+| **Playing**       | Your next passive point, what is missing for the next stage of the build, and what changes at each level.       |
+| **Leveling**      | The campaign step by step: what to pick up, when to change gear and gems. No spoilers until you ask for them.   |
+| **Build, Tree**   | Your real build with real numbers, from the Path of Building engine. Both weapon sets show in their own colors. |
+| **Item copy**     | Press Ctrl+C on an item in the game. A card tells you if it beats what you wear and what people ask for it.     |
+| **Atlas**         | A route for the main tree and for each mechanic, such as Breach, Delirium, Ritual and Temple.                   |
+| **Shopping**      | What to buy first and how much to pay at most. The links open the trade site in your browser.                   |
+| **Item filter**   | A filter on top of the newest NeverSink that also shows what your build is looking for.                         |
+| **Over the game** | A small card and an optional window for your second screen.                                                     |
 
-## Rodar o código
+### The optional AI
 
-[Como começar](docs/path-of-newbie/COMECAR.md) explica como preparar o PC, abrir o app a partir do código e testar o que você mudou.
+- Use the account you already have with **ChatGPT**, **Claude** or **Gemini**, a **free** option through OpenCode, or your own **API key** (DeepSeek, OpenRouter, Google AI Studio). Gemini and API keys are new and still being tested.
+- It knows your build and does the math with the same engine, so it can compare two items or try another path and show the numbers before and after.
+- It finds any item on the trade site when you ask: gear, tablets, waystones, gems, jewels.
+- You choose how much of your computer it can reach. By default it asks before doing anything that matters.
 
-## Ajudar
+## Install
 
-Leia o [CONTRIBUTING](CONTRIBUTING.md). Ideias e problemas são bem-vindos nas _issues_. Falha de segurança vai pelo caminho do [SECURITY](SECURITY.md), nunca numa issue.
+1. [Download the installer](https://github.com/yanrocha1/path-of-newbie-instalador/releases/latest/download/PathOfNewbie-Setup.exe) (about 220 MB, no account needed) and open it.
+2. If Windows shows a blue screen, press **More info**, then **Run anyway**. The app is new and has no paid signature yet.
+3. Answer the few questions on the first screen and bring your build.
 
-| Documento                                   | O que tem                                             |
-| ------------------------------------------- | ----------------------------------------------------- |
-| [Briefing](docs/path-of-newbie/BRIEFING.md) | O projeto em uma página e o que está livre para pegar |
-| [Regras](docs/path-of-newbie/REGRAS.md)     | O que não muda                                        |
-| [Plano](docs/path-of-newbie/PLANO.md)       | O que está pronto e o que falta                       |
-| [Visual](docs/path-of-newbie/VISUAL.md)     | As telas e as regras de aparência                     |
-| [Compras](docs/path-of-newbie/COMPRAS.md)   | Como a lista de compras funciona                      |
+It needs 64-bit Windows 10 or 11. This is a test version, so expect bugs. The bug button inside the app sends us a report, and you read all of it before it goes.
 
-## De onde vem
+## What it never does
 
-É um fork do [Orca](https://github.com/stablyai/orca) v1.4.309, da Lovecast Inc., e usa o motor do [Path of Building Community para PoE 2](https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2). Todos os projetos que usamos estão em [CREDITS.md](CREDITS.md).
+- It never buys, whispers, moves or clicks in the game for you.
+- It never asks for a password. You sign in on the AI company's own page.
+- It does not track how you use it.
 
-## Licença
+**About item values:** the app searches the official trade site by itself when you copy an item, and the game's rules do not allow automated searches. We found no confirmed ban for this, but the risk is real. To turn it off: **Settings → General → Look up the value on the trade site**. Use the app at your own risk.
 
-MIT. Qualquer um pode ler, usar, mudar e repartir, mantendo o aviso de licença. O texto está em [LICENSE](LICENSE), com os dois avisos: o da Lovecast Inc., pela parte do Orca, e o de yanrocha1 e gabrielaguiar96, pela parte do Path of Newbie, que inclui as pinturas das classes e os símbolos feitos para o app. O Path of Building também é MIT, com o [texto dele](resources/pob-engine/pob/LICENSE.md).
+## Run it from the code
 
-**A arte, os nomes e os textos do jogo não entram nessa licença.** Eles são da Grinding Gear Games. O que está aqui, e de onde veio, está em [NOTICE](NOTICE).
+You need Windows 10 or 11, Git and Node 24.
 
-## Projeto de fãs
+```powershell
+git clone https://github.com/yanrocha1/path-of-newbie.git path-of-newbie
+cd path-of-newbie
+powershell -NoProfile -ExecutionPolicy Bypass -File config\scripts\poe2\windows\preparar.ps1
+powershell -NoProfile -ExecutionPolicy Bypass -File config\scripts\poe2\windows\abrir.ps1
+```
 
-O Path of Newbie é feito por fãs, sem fins comerciais. Não tem ligação com a Grinding Gear Games nem o apoio dela. Path of Exile é marca da Grinding Gear Games.
+`preparar.ps1` gets everything ready inside the folder and `abrir.ps1` opens the app. The [getting started guide](docs/path-of-newbie/COMECAR.md) has the details. Do not use `pnpm install` or `pnpm dev` here.
+
+Our code lives in three folders: `src/renderer/src/poe2` (screens), `src/main/poe2` (what runs behind them) and `src/shared/poe2` (rules used by both). The rest is Orca.
+
+## Help out
+
+Code, translation, ideas and bug reports are all welcome. Issues and pull requests can be in English or Portuguese. Start with [CONTRIBUTING](CONTRIBUTING.md). For a security problem, follow [SECURITY](SECURITY.md) and do not open an issue.
+
+The project documents are in Portuguese for now:
+
+| Document                                    | What is in it                                    |
+| ------------------------------------------- | ------------------------------------------------ |
+| [Briefing](docs/path-of-newbie/BRIEFING.md) | The project on one page and what is up for grabs |
+| [Rules](docs/path-of-newbie/REGRAS.md)      | What does not change                             |
+| [Plan](docs/path-of-newbie/PLANO.md)        | What is done and what is missing                 |
+| [Look](docs/path-of-newbie/VISUAL.md)       | The screens and how they should look             |
+| [Shopping](docs/path-of-newbie/COMPRAS.md)  | How the shopping list works                      |
+
+## Built on
+
+- [Orca](https://github.com/stablyai/orca) v1.4.309, by Lovecast Inc. This app is a fork of it.
+- [Path of Building Community for PoE 2](https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2), the engine behind every number.
+- [NeverSink's filter](https://github.com/NeverSinkDev/NeverSink-Filter-for-PoE2), the base of the item filter.
+
+Everything else we use is in [CREDITS](CREDITS.md).
+
+## License
+
+[MIT](LICENSE). The class paintings and the symbols made for the app are ours and are included.
+
+**The game's art, names and texts are not covered by that license.** They belong to Grinding Gear Games. [NOTICE](NOTICE) lists what is here and where it came from.
+
+This is a non-commercial fan project. It is not affiliated with or endorsed by Grinding Gear Games in any way. Path of Exile is a trademark of Grinding Gear Games.
+
+---
+
+<details>
+<summary><b>Em português</b></summary>
+
+<br>
+
+O Path of Newbie é um app grátis de Windows para quem gosta de Path of Exile 2 e se perde nele. Você traz a sua build e ele diz qual é o próximo ponto da árvore, o que fazer na campanha e se o item que você copiou serve. Funciona sem IA nenhuma; ela é um extra.
+
+- **[Baixar para Windows](https://github.com/yanrocha1/path-of-newbie-instalador/releases/latest/download/PathOfNewbie-Setup.exe)**
+- **Rodar o código:** [Como começar](docs/path-of-newbie/COMECAR.md)
+- **Ajudar:** [CONTRIBUTING](CONTRIBUTING.md)
+
+Projeto de fãs, sem ligação com a Grinding Gear Games nem o apoio dela.
+
+</details>

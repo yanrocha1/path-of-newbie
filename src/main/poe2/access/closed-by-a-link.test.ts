@@ -102,12 +102,17 @@ it('is not misled by quotes, nor by going to the folder first', () => {
 })
 
 it('does not stop the app over a command with many folders', () => {
-  const many = Array.from({ length: 800 }, (_, at) => `"cd d${at}"`).join(' ')
+  const many = (one: (at: number) => string): string =>
+    `echo ${Array.from({ length: 800 }, (_, at) => one(at)).join(' ')}`
   const began = performance.now()
-  expect(closed(`echo ${many}`)).not.toBeNull()
-  expect(performance.now() - began).toBeLessThan(5000)
+  expect(closed(many((at) => `"cd d${at}"`))).not.toBeNull()
+  expect(closed(many(() => '"cd x"'))).not.toBeNull()
+  expect(closed(many((at) => `; cd x; ls ./y${at}`))).not.toBeNull()
+  expect(performance.now() - began).toBeLessThan(20_000)
+  const pulls = Array.from({ length: 7 }, (_, at) => `git -C p${at} pull`).join('; ')
+  expect(closed(pulls)).toBeNull()
   expect(closed('echo "cd a" "cd b" "cd c" "cd d"')).toBeNull()
-})
+}, 30_000)
 
 it('leaves a free folder free in the same ways', () => {
   expect(ways(join(home, 'free', 'x')).filter((command) => closed(command) !== null)).toEqual([])

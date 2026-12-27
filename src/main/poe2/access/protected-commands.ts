@@ -2,6 +2,7 @@ import { statSync } from 'node:fs'
 import path from 'node:path'
 import { hiddenTexts, withValues } from './command-values'
 import { gluedIn, handedOver, MAY_BE_COMMAND, nextGoing, wordsOf } from './command-words'
+import { withoutWritten } from './written-text'
 import {
   entriesOf,
   isAnotherPc,
@@ -49,9 +50,9 @@ const PRIVATE_WORDS = [
   /\b(?:deepseek|openrouter|google_generative_ai|gemini)_api_key\b/
 ]
 
-/** Each `cd` that is not sure doubles where the shell may be; past this nobody knows, and to look at them
- *  all would stop the app for seconds. */
-const MOST_PLACES = 256
+/** Each `cd` that is not sure doubles where the shell may be, and each folder of a place is one more
+ *  question to the disk: past this a command is refused, for it would stop the app for seconds. */
+const MOST_LOOKS = 6000
 /** Where the shell is after these depends on more than the order of the words. */
 const NOT_IN_ORDER =
   /[(){}`]|(?<!&)&(?!&)|(?<!\|)\|(?!\|)|\b(?:if|then|else|for|foreach|while|until|do|case|popd|pop-location|bash|sh|cmd|pwsh|powershell|echo)\b/i
@@ -143,25 +144,6 @@ const withoutOwn = (text: string, places: ProtectedPlaces): string =>
       : all
   )
 
-/** Text put in a plain file by the command itself: it is written, not run nor followed. */
-const WRITTEN = [
-  /(\b(?:cat|tee)\b[^\n|;&]*\.(?:md|txt|filter|csv|json|html)\b["']?\s*<<-?\s*(["']?)(\w+)\2[^\n]*\n)[^]*?\n\s*\3(?=\s|$)/gi,
-  /(\b(?:cat|tee)\b[^\n|;&]*<<-?\s*(["']?)(\w+)\2\s*>+\s*\S[^\n|;&]*\.(?:md|txt|filter|csv|json|html)\b["']?[^\n]*\n)[^]*?\n\s*\3(?=\s|$)/gi
-]
-/** What runs a file whatever its name, or gives it a name that runs. */
-const RUNS_A_FILE =
-  /(?:^|[\s;&|({"'/])(?:(?:ba|z|da|k)?sh|source|eval|exec|chmod|python[\d.]*|py|node|perl|ruby|php|pwsh|powershell|cmd|iex|invoke-expression|start|xargs|awk|sed)(?:\.exe)?(?=$|[\s;&|)"'])|(?:^|[\n;&|({])[ \t]*\.[ \t]|\.(?:sh|bash|ps1|bat|cmd|py|js|pl|rb|vbs)\b/im
-const withoutWritten = (text: string): string =>
-  WRITTEN.reduce((left, rule) => {
-    const isRunLater = RUNS_A_FILE.test(left.replace(rule, (_all, head: string) => head))
-    return isRunLater
-      ? left
-      : left.replace(rule, (all, head: string, quote: string) =>
-          // Without quotes a shell still runs what is inside `$( )`.
-          quote || !/\$\(|`/.test(all.slice(head.length)) ? head : all
-        )
-  }, text)
-
 function isClosed(
   word: string,
   at: ProtectedPlaces,
@@ -202,6 +184,19 @@ function closedOnTheWay(text: string, places: ProtectedPlaces, temporary: string
   let from: readonly string[] = [places.cwd]
   let inOrder = true
   let begins = 0
+  let looks = 0
+  const shut = new Map<string, boolean>()
+  const isShut = (place: string): boolean => {
+    const known = shut.get(place)
+    if (known !== undefined) {
+      return known
+    }
+    looks += place.split(/[\\/]/).length
+    const isHere = isInsideFolder(places.workspace ?? places.cwd, place, places)
+    const is = !isHere && !isOwn(place, places) && isProtectedPlace(place, places)
+    shut.set(place, is)
+    return is
+  }
   const wordIn = (part: string): string | null => {
     const bare = withoutFields(part).replace(/\$\{?pwd\}?(?=[/\\"'\s]|$)|\$\(pwd\)/gi, '.')
     const words = [
@@ -210,10 +205,13 @@ function closedOnTheWay(text: string, places: ProtectedPlaces, temporary: string
       ...gluedIn(bare),
       ...handedOver(bare)
     ].filter((word) => /[\\/.~*?[]/.test(word) && !/^https?:/i.test(word) && word !== '.')
+    const each = [...new Set(words)]
+    looks += each.length * (from.length - 1) * 4
+    if (looks > MOST_LOOKS) {
+      return each[0] ?? null
+    }
     return (
-      [...new Set(words)].find((word) =>
-        from.some((cwd) => isClosed(word, { ...places, cwd }, here, folders))
-      ) ??
+      each.find((word) => from.some((cwd) => isClosed(word, { ...places, cwd }, here, folders))) ??
       // A name alone says something only away from the app's own folder.
       from
         .filter((cwd) => !here.includes(plain(cwd)))
@@ -249,9 +247,11 @@ function closedOnTheWay(text: string, places: ProtectedPlaces, temporary: string
     }
     const next = from.map((cwd) => namedPlace(to, { ...places, cwd }))
     for (const [each, place] of next.entries()) {
-      const isHere = isInsideFolder(places.workspace ?? places.cwd, place, places)
-      if (!isHere && !isOwn(place, places) && isProtectedPlace(place, places)) {
+      if (isShut(place)) {
         return isProtectedPlace(to, { ...places, cwd: from[each]! }) ? to : place
+      }
+      if (looks > MOST_LOOKS) {
+        return to
       }
     }
     const rest = text.slice(ends)
@@ -262,9 +262,6 @@ function closedOnTheWay(text: string, places: ProtectedPlaces, temporary: string
       (!/;|\n|\|\|/.test(rest) ||
         next.every((place) => isInside(plain(temporary), plain(place)) || isFolderNow(place)))
     from = isSure ? next : [...new Set([...from, ...next])]
-    if (from.length > MOST_PLACES) {
-      return to
-    }
   }
   return wordIn(text.slice(begins))
 }

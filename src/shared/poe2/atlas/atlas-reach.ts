@@ -89,3 +89,29 @@ export function atlasReach(tree: AtlasGraph, placed: readonly number[]): AtlasRe
   reach.join([...tree.starts, ...placed])
   return reach
 }
+
+/** The same, going through a `late` point only when there is no other way, whatever it costs. */
+export function reachWithLate(
+  tree: AtlasGraph,
+  placed: readonly number[],
+  late: ReadonlySet<number>
+): AtlasReach {
+  const whole = atlasReach(tree, placed)
+  const has = new Set(placed)
+  const isLate = (id: number): boolean => late.has(id) && !has.has(id)
+  if (![...late].some(isLate)) {
+    return whole
+  }
+  const nodes = Object.entries(tree.nodes).filter(([, { id }]) => !isLate(id))
+  return firstOf(atlasReach({ ...tree, nodes: Object.fromEntries(nodes) }, placed), whole)
+}
+
+const firstOf = (early: AtlasReach, whole: AtlasReach): AtlasReach => ({
+  wayTo: (id) => early.wayTo(id) ?? whole.wayTo(id),
+  costOf: whole.costOf,
+  join(ids) {
+    early.join(ids)
+    whole.join(ids)
+  },
+  copy: () => firstOf(early.copy(), whole.copy())
+})

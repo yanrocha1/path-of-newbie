@@ -8,7 +8,7 @@ import { FIRST_AT_THE_END } from '../../../../shared/poe2/live'
 import { CAMPAIGN_ASK_LEVEL, useCampaign } from '../atlas/campaign'
 import { useBuild } from '../build/current-build'
 import { useOwnLevel } from '../build/shown-character'
-import { useShownItems } from '../build/shown-pieces'
+import { useGoalItems } from '../build/goal-items'
 import { useGameWords } from '../game-tip/use-game-words'
 import { useText } from '../i18n/use-text'
 import { mainSkill } from '../playing/main-skill'
@@ -30,12 +30,12 @@ export function useCampaignNow(checkUp: Poe2CheckUp | null): 'still' | 'maybe' |
   return level < CAMPAIGN_ASK_LEVEL ? 'still' : level < FIRST_AT_THE_END ? 'maybe' : 'over'
 }
 
-/** What the stage on the screen lacks, as the Build tab says it; null while nobody knows. */
+/** What the build lacks at the stage on the screen, and never what the person lacks, as the Build tab says it; null while nobody knows. */
 export function useCheckNotices(): readonly CheckNotice[] | null {
   const { t, n } = useText()
   const words = useGameWords()
   const checkUp = useCheckUp()
-  const itemIn = useShownItems()
+  const itemIn = useGoalItems()
   const campaign = useCampaignNow(checkUp)
   const build = useBuild((state) => state.build)
   const selection = useBuild((state) => state.selection)

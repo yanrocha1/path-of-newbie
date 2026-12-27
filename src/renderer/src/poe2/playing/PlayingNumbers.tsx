@@ -4,6 +4,7 @@ import { NumberChange } from '../motion/NumberChange'
 import type { Gesture } from '../motion/symbol-gestures'
 import { LivingIcon } from '../shell/LivingIcon'
 import type { PlayingPart } from './playing-part'
+import '../styles/poe2-own-goal.css'
 
 const LABELS = {
   life: 'life',
@@ -41,7 +42,7 @@ export function PlayingNumbers({ view, texts, act }: PlayingPart): React.JSX.Ele
   const { otherStage, numbers, numbersNote, numbersAre, calculating, unsaid } = view
   const written = ({ id, value, of }: PlayingNumber): React.ReactNode =>
     value === null ? (
-      <small>{calculating ? '…' : t('notInformed')}</small>
+      <small>{calculating && isFirst ? '…' : t('notInformed')}</small>
     ) : RESISTANCES.includes(id) ? (
       `${n(value)}%`
     ) : (
@@ -50,6 +51,7 @@ export function PlayingNumbers({ view, texts, act }: PlayingPart): React.JSX.Ele
         {id === 'spirit' && of !== null ? <small> / {n(of)}</small> : null}
       </>
     )
+  const isFirst = numbers.every(({ value }) => value === null)
   // What comes from pieces the file does not bring is said once, under them.
   const isKnown = ({ value }: PlayingNumber): boolean =>
     value !== null || calculating || !unsaid?.pieces
@@ -57,8 +59,10 @@ export function PlayingNumbers({ view, texts, act }: PlayingPart): React.JSX.Ele
     <section className="pl-numbers" aria-label={t('playNumbers')}>
       {numbersNote ? <p>{numbersNote}</p> : null}
       {/* Once: there is no room for the word in each place. */}
-      {calculating && numbers.some(({ value }) => value === null) ? (
-        <p role="status">{t('calculating')}</p>
+      {calculating ? (
+        <p role="status" className="updating">
+          {t(isFirst ? 'calculating' : 'numbersUpdating')}
+        </p>
       ) : null}
       {numbersAre === 'no-pieces' && !unsaid?.pieces ? (
         <button

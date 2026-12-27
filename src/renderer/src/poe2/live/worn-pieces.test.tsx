@@ -2,22 +2,13 @@
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import type { CopiedItemCard, CopiedHead } from '../../../../shared/poe2/copied-item'
-import { LIVE_OFF, NO_PIECES, usualPlaces } from '../../../../shared/poe2/live'
+import { NO_PIECES, usualPlaces } from '../../../../shared/poe2/live'
 import { useBuild } from '../build/current-build'
 import { copiedCard } from '../copied-item/copied-item.fixture'
-import { useKeptBuilds } from '../build/kept-builds'
 import { useCopiedItem } from '../copied-item/copied-item-store'
 import { textsIn } from '../i18n/texts'
 import type { Poe2Build } from '../../../../shared/poe2/build'
-import { useLive } from './live-store'
-import {
-  buildSavedAgain,
-  rightPlace,
-  undoWear,
-  useOwnPieces,
-  wearCopied,
-  wearThere
-} from './own-pieces-store'
+import { rightPlace, undoWear, useOwnPieces, wearCopied, wearThere } from './own-pieces-store'
 import { usePieceDraft } from './piece-draft'
 import { PieceCheck, placed } from './PieceCheck'
 import { WearCopied } from './WearCopied'
@@ -32,8 +23,7 @@ beforeEach(() => {
   Object.assign(window, { api: { poe2Live: { wear, takeOff, undoWear: undo } } })
   useOwnPieces.setState({
     pieces: NO_PIECES,
-    worn: null,
-    tookOver: []
+    worn: null
   })
 })
 afterEach(cleanup)
@@ -130,10 +120,13 @@ it('lets the person say on which hand the ring is, so that the other one kept st
   // With both copied they change hands.
   copied('b', 'other')
   press('Pôr em Anel 2')
-  // A shield is never sent to the main hand.
+  // A shield is never sent to the main hand, only to the other set.
   copied('c', 'sword', 'sword')
   copied('d', 'shield', 'shield')
-  expect(screen.queryByRole('button', { name: /^Pôr em/ })).toBeNull()
+  const offered = screen.getAllByRole('button', { name: /^Pôr em/ })
+  expect(offered.map(({ textContent }) => textContent)).toEqual([
+    'Pôr em Mão secundária do outro conjunto'
+  ])
   press('Guardar 4 peças')
   expect(wear).toHaveBeenCalledExactlyOnceWith(
     [
@@ -359,50 +352,6 @@ it('shows the piece already kept, the one that takes its place, and the way back
   expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Guardar peças' }).disabled).toBe(
     true
   )
-})
-
-it('lets the newest piece of each place count when the build is saved again, and says which', async () => {
-  const build = (slots: Record<string, string>): Poe2Build =>
-    ({
-      source: { importedAt: 'one day' },
-      sets: {
-        items: [
-          {
-            id: '1',
-            slots: Object.fromEntries(
-              Object.entries(slots).map(([slot, name]) => [slot, { name, lines: [] }])
-            )
-          }
-        ]
-      }
-    }) as unknown as Poe2Build
-  const old = build({ 'Ring 1': 'A', 'Ring 2': 'B', Helmet: 'C', Boots: 'D' })
-  const next = build({ 'Ring 1': 'A', 'Ring 2': 'New', Helmet: 'New' })
-  const kept = (['Ring 1', 'Ring 2', 'Boots'] as const).map((slot) => ({
-    slot,
-    name: 'Mine',
-    base: null,
-    kind: null,
-    rarity: 'rare' as const
-  }))
-  useOwnPieces.setState({ pieces: { ...NO_PIECES, worn: kept, canUndo: true } })
-  await buildSavedAgain(old, old, '1')
-  await buildSavedAgain(old, next, 'gone')
-  // The person plays somebody else, and the pieces are of that one.
-  useLive.setState({ state: { ...LIVE_OFF, on: true, saidBuild: 'other' } })
-  useKeptBuilds.setState({
-    kept: [{ id: 'other', owner: { exact: ['|at another day'] } }] as never
-  })
-  await buildSavedAgain(old, next, '1')
-  useKeptBuilds.setState({ kept: [] })
-  useLive.setState({ state: null })
-  expect(takeOff).not.toHaveBeenCalled()
-  // Only where the person kept one and the build brings another; an empty place brings none.
-  await buildSavedAgain(old, next, '1')
-  expect(takeOff).toHaveBeenCalledExactlyOnceWith(['Ring 2'], null)
-  expect(useOwnPieces.getState().tookOver).toEqual(['Ring 2'])
-  await undoWear()
-  expect(useOwnPieces.getState().tookOver).toEqual([])
 })
 
 it('says that a piece is in the other place only when it is there', async () => {

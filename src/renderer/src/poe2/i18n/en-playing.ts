@@ -1,9 +1,11 @@
 import { enAhead } from './en-ahead'
+import { enGear } from './en-gear'
 
 import type { ptPlaying } from './pt-playing'
 
 export const enPlaying: Record<keyof typeof ptPlaying, string> = {
   ...enAhead,
+  ...enGear,
   playing: 'Playing',
   playLevel: 'Your level',
   playMoreOf: 'Skill',

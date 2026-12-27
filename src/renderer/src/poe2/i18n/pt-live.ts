@@ -144,9 +144,6 @@ export const ptLive = {
   liveJewelLines: 'Fora da conta, da sua joia: {lines}.',
   liveNoAscendancy: 'Sem os pontos da sua ascendência: a build de destino usa outra.',
   liveNotMeasured: 'Não deu para calcular agora.',
-  liveTookOver:
-    'A build foi salva de novo com outra peça em: {places}. Agora vale a dela, no lugar da sua.',
-  liveMineBack: 'Voltar com a minha',
   liveStage: 'Pelo seu nível, a fase é {phase}.',
   liveStageGo: 'Ver esta fase',
   liveIntroText: 'A árvore anda junto com você, mesmo sem build',

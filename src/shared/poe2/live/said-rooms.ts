@@ -10,7 +10,7 @@ export type SaidRoom = {
   readonly put: readonly number[]
   readonly back: readonly number[]
 }
-export type SaidRooms = { readonly [set in WeaponSet]?: SaidRoom }
+export type SaidRooms = Readonly<Partial<Record<WeaponSet, SaidRoom>>>
 
 /** As it is kept: with the points the person had by then. */
 export type KeptRoom = {
@@ -20,7 +20,7 @@ export type KeptRoom = {
   /** Given back without the app having known of them. */
   readonly gone?: readonly number[]
 }
-export type KeptRooms = { readonly [set in WeaponSet]?: KeptRoom }
+export type KeptRooms = Readonly<Partial<Record<WeaponSet, KeptRoom>>>
 
 /** No set has more places than this in the game. */
 export const MOST_ROOM = 24

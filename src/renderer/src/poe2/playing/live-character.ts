@@ -64,7 +64,8 @@ export function liveCharacter(
           : 'by-hand',
     at: game?.at ?? null,
     ...(game?.said !== undefined && { said: game.said }),
-    ...(rooms && { rooms })
+    ...(rooms && { rooms }),
+    ...(game?.setPlaces !== undefined && { setPlaces: game.setPlaces })
   }
 }
 

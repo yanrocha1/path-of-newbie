@@ -9,6 +9,7 @@ import {
 } from './character-thread'
 import type { PassivePoints } from './passive-points'
 import { ReachedBook } from './reached'
+import { GainsBook } from './set-gains'
 import type { LiveAnswers, LiveDoubt, Rebuilt, RebuiltCharacter } from './rebuilt'
 import {
   characterDoubt,
@@ -55,6 +56,7 @@ export class RebuildState {
   protected lastAt = ''
   /** What the areas and the rewards tell, which changes nothing of whose the points are. */
   protected readonly book = new ReachedBook()
+  protected readonly gains = new GainsBook()
 
   constructor(
     protected readonly points: PassivePoints,
@@ -71,6 +73,10 @@ export class RebuildState {
       now.set(thread.key, thread)
     }
     return [...now.values()]
+  }
+
+  protected keys(): string[] {
+    return this.all().map(({ key }) => key)
   }
 
   /** The one the person said they opened the game with, while nothing speaks against it. */
@@ -185,6 +191,7 @@ export class RebuildState {
 
   private giveTo(thread: Thread): void {
     this.book.give(thread.key, this.characterOf(thread).level)
+    this.gains.give(thread.key)
   }
 
   result(): Rebuilt {
@@ -205,6 +212,7 @@ export class RebuildState {
       opened: this.opened,
       doubt: this.doubt(),
       reached: this.book.all(),
+      setsGiven: this.gains.all(),
       usefulAreas: this.book.useful,
       people: peopleOf(this.threads.values(), this.answers.owners, [
         ...this.begunAgain,

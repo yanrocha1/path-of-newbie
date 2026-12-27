@@ -4,6 +4,7 @@ import path from 'node:path'
 import { renameFileWithWindowsRetryAsync } from '../../../shared/file-write/windows-retry-file-operations'
 import { isClassNameId } from '../../../shared/poe2/class-names'
 import { keptRoomsIn, type KeptRooms } from '../../../shared/poe2/live/said-rooms'
+import { isGainLine, type GainLine } from './set-gains'
 import { eraseFromCopies } from '../saved-data/erase-from-copies'
 import { isHeld, readText } from '../saved-data/held-files'
 import { LIVE_FILE, LIVE_OFF_FILE } from '../saved-data/saved-files'
@@ -33,6 +34,9 @@ export type LiveMemory = {
   /** The areas that say how far each one is. Missing in a file from before 0.6, and apart from the
    *  events: an older version of the app throws away a memory with one it does not know. */
   readonly areas?: readonly AreaLine[]
+  /** The points the campaign gave for the sets of weapons. Missing in a file from before that: then the
+   *  log is read once more for them. */
+  readonly gains?: readonly GainLine[]
   readonly answers: LiveAnswers
   /** By character: how many points the person said it has. Missing in a file from before that. */
   readonly counts?: Readonly<Record<string, SaidCount>>
@@ -104,12 +108,13 @@ export async function readMemory(folder: string): Promise<LiveMemory | null> {
     if (!isWhole) {
       return newMemory()
     }
-    const { ai, areas, counts, levels, marks, rooms, said, untold, ...rest } = saved
+    const { ai, areas, counts, gains, levels, marks, rooms, said, untold, ...rest } = saved
     const read = roomsIn(rooms)
     return {
       ...rest,
       ...(untold === true && { untold }),
       ...(typeof ai === 'boolean' && { ai }),
+      ...(Array.isArray(gains) && gains.every(isGainLine) && { gains }),
       ...(Array.isArray(areas) && { areas: areas.filter(isAreaLine) }),
       ...(isSaidBuild(said) && { said }),
       ...(isRecord(counts) && Object.values(counts).every(isSaidCount) && { counts }),

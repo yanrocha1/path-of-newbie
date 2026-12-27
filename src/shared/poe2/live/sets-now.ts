@@ -32,6 +32,9 @@ export type SetNow = {
   /** The game has this many more in it than the app can tell, and they are in the way too: some of
    *  `back` may be them. */
   readonly unnamed: number
+  /** How many more the game has in it than the app supposed, or fewer when below zero. Null while the
+   *  person's number or the places are not both known. */
+  readonly off: number | null
 }
 
 export type SetsNow = {
@@ -40,6 +43,8 @@ export type SetsNow = {
   readonly paid: readonly [one: number, two: number]
   /** The whole change to this stage, whichever set each point is of. */
   readonly change: TreeChange | null
+  /** The places were read in the game's log, and not in the table of the campaign. */
+  readonly isRead: boolean
 }
 
 /** Of these, in this order, the first ones that make room for so many in the set. */
@@ -69,7 +74,7 @@ export function setsNow(
   build: Poe2Build,
   who: { readonly level: number | null; readonly dropped?: readonly number[] }
 ): SetsNow {
-  const { ground, placed, counts, rooms, steps, stage } = path
+  const { ground, placed, counts, rooms, steps, stage, places } = path
   const wanted = path.wanted[stage] ?? new Map()
   const from = phasesOf(build)[stage]?.level ?? null
   // Of a stage still to come nothing has to be given back yet.
@@ -78,19 +83,21 @@ export function setsNow(
   const missing = [...toPut(placed, asHeld(ground, placed, wanted)), ...(change?.again ?? [])]
   // Past the first turn something has to be put before: by then the app counts anew.
   const order = change?.turns[0]?.back ?? []
-  const most = slotsOf(who.level, counts)
+  const most = places ?? slotsOf(who.level, counts)
   const firstToPay = steps.findIndex((step) => step.points > 0 || step.stage !== stage)
   const paidSteps = firstToPay === -1 ? steps : steps.slice(0, firstToPay)
   const sets = WEAPON_SETS.map((set): SetNow => {
     const held = set === 1 ? counts.one : counts.two
     const said = rooms[set - 1] ?? null
     const lacks = missing.filter((one) => one.set === set).length
-    const of = Math.min(MOST_SLOTS, Math.max(most ?? held + lacks, held + (said?.open ?? 0)))
+    const of =
+      places ?? Math.min(MOST_SLOTS, Math.max(most ?? held + lacks, held + (said?.open ?? 0)))
     const open = said?.open ?? Math.max(0, of - held)
     const back = backFor(path, order, set, lacks - open)
     const freed = back.filter((one) => one.set === set).length
     // Before the campaign gave them all, a small number is only one that is still to come.
-    const extra = said && of === MOST_SLOTS && isHere ? of - open - held : 0
+    const isKnown = places !== null || of === MOST_SLOTS
+    const extra = said && isKnown && isHere ? of - open - held : 0
     const unnamed = Math.max(0, Math.min(extra, lacks - open - freed))
     return {
       set,
@@ -100,10 +107,11 @@ export function setsNow(
       said: said && (said.isSure ? 'sure' : 'unsure'),
       missing: lacks,
       back: unnamed > 0 ? order : back,
-      unnamed
+      unnamed,
+      off: said && places !== null ? of - open - held : null
     }
   }) as [SetNow, SetNow]
   const paidIn = (set: WeaponSet): number =>
     paidSteps.flatMap((step) => step.put).filter((one) => one.set === set).length
-  return { sets, paid: [paidIn(1), paidIn(2)], change }
+  return { sets, paid: [paidIn(1), paidIn(2)], change, isRead: places !== null }
 }

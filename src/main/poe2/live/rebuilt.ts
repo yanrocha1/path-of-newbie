@@ -63,6 +63,8 @@ export type Rebuilt = {
   readonly doubt: LiveDoubt | null
   /** By character: those the areas or the rewards of the log told of. */
   readonly reached: ReadonlyMap<string, Reached>
+  /** By character: how many points for each set of weapons the campaign gave, where the log tells all. */
+  readonly setsGiven: ReadonlyMap<string, number>
   /** The areas that took somebody further. */
   readonly usefulAreas: ReadonlySet<AreaLine>
   /** Of those who reached a level, the ones that may be the person: the rest need not be kept. */

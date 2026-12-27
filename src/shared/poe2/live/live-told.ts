@@ -254,7 +254,8 @@ function targetSaid({ state, tree, build, whichBuild }: LiveFacts): Said {
     level,
     className: state.className,
     dropped: character.marked?.dropped,
-    rooms: character.rooms
+    rooms: character.rooms,
+    setPlaces: character.setPlaces
   }
   // The very points the screens walk on from.
   const walker = owner &&

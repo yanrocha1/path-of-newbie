@@ -52,6 +52,8 @@ export type PointsOwner = {
   readonly dropped?: readonly number[]
   /** How many points the game still let them put in each set of weapons, as they read it there. */
   readonly rooms?: SaidRooms
+  /** How many places each set has, when the game's log told all of them. */
+  readonly setPlaces?: number
 }
 
 /** What the person has, with where it begins: nobody spends a point there, so the game never says

@@ -14,6 +14,7 @@ import {
 } from './character-thread'
 import { RebuildState } from './rebuild-state'
 import type { Aside } from './reached'
+import type { GainLine } from './set-gains'
 import { strangersBeside } from './stranger-beside'
 import { caughtUp, onlyOne, pickAfter } from './told-characters'
 
@@ -38,6 +39,7 @@ export class Rebuild extends RebuildState {
   entered(at: string): void {
     this.giveAsides(true)
     this.book.opened()
+    this.gains.opened(this.keys())
     this.lastAt = at
     const said = this.stretch === null ? this.saidAtOpening() : undefined
     this.close()
@@ -57,6 +59,12 @@ export class Rebuild extends RebuildState {
     this.giveAsides()
   }
 
+  /** Points the campaign gave them for the sets of weapons. */
+  gain(line: GainLine): void {
+    this.gains.add(line, this.keys())
+    this.giveAsides()
+  }
+
   told(): void {
     this.giveAsides()
   }
@@ -69,6 +77,7 @@ export class Rebuild extends RebuildState {
       if (this.ownerOf(thread) === who) {
         this.threads.delete(key)
         this.book.forget(key)
+        this.gains.forget(key)
         this.current = this.current === key ? null : this.current
       } else {
         thread.votes.delete(who)

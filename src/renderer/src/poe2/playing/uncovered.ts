@@ -93,6 +93,18 @@ export function around(
   }
 }
 
+/** Of points that are to be seen all at once, none before the others. */
+export function middleOfAll(points: readonly Pick<TreePoint, 'x' | 'y'>[]): {
+  readonly x: number
+  readonly y: number
+} {
+  const [xs, ys] = [points.map(({ x }) => x), points.map(({ y }) => y)]
+  return {
+    x: (Math.min(...xs) + Math.max(...xs)) / 2,
+    y: (Math.min(...ys) + Math.max(...ys)) / 2
+  }
+}
+
 export const boundsBeside = (all: Bounds): Bounds => ({
   ...all,
   minX: all.minX - PAST_THE_END,

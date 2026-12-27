@@ -11,6 +11,8 @@ import type { ItemPrice } from '../../../shared/poe2/prices'
 
 export type Search = Extract<WantedSearch, { readonly query: TradeQuery }>
 
+export type HeaderFilters = { readonly isRefused: () => boolean; readonly refuse: () => void }
+
 /** Makes the search of what was asked, and remembers what the site did not take and what it was seen
  *  taking, until the app is closed. */
 export function createWantedSearches(outside: {
@@ -52,6 +54,11 @@ export function createWantedSearches(outside: {
       const blamed = doubtOf(search)
       blamed.forEach((one) => notTaken.add(one))
       return blamed
+    },
+    /** The same for the search of what is as good, which asks for them by itself. */
+    ofHeader: {
+      isRefused: () => notTaken.has('waystoneNumbers'),
+      refuse: () => void (taken.has('waystoneNumbers') || notTaken.add('waystoneNumbers'))
     },
     took: (asked: readonly UnsureAsk[]): void => asked.forEach((one) => taken.add(one))
   }

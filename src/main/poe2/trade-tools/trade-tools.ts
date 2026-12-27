@@ -23,9 +23,10 @@ import type { TradeValueDesk } from '../trade-value/trade-value-desk'
 import { BETWEEN_OF_SET_MS, createAskingForAi, MOST_WAIT_MS } from './asking-for-ai'
 import { toldItemToSell } from './item-to-sell'
 import { createLinks, type Seen } from './links-to-items'
-import { NOT_KNOWN, type PlayerNow } from './player-now'
+import { forPlayer, NOT_KNOWN, type PlayerNow } from './player-now'
 import { readWanted, WrongAsk } from './read-wanted'
 import { asksMoreThan, onlyUpTo, toldAds } from './told-ads'
+import { toldMissing, toldNothing } from './told-missing'
 import { toldPile } from './told-pile'
 import { createWantedSearches, type Search } from './wanted-searches'
 import { whyNotAnswered } from './why-not-answered'
@@ -65,7 +66,7 @@ export function createTradeTools(outside: {
   const asking = createAskingForAi(turns)
   const seen = new BoundedMap<string, Seen>({ maxEntries: MOST_ADS })
   const kept = new BoundedMap<string, Kept>({ maxEntries: MOST_ANSWERS })
-  const { searchFor, blame, doubtOf, took } = createWantedSearches(outside)
+  const { searchFor, blame, doubtOf, took, ofHeader } = createWantedSearches(outside)
   let last = 0
 
   const known = (key: string): FileAnswer | null => {
@@ -129,24 +130,7 @@ export function createTradeTools(outside: {
       return refused(`"for_place" must be one of: ${SHOP_PLACES.join(', ')}.`)
     }
     const player = await playerNow()
-    const { max_level, max_strength, max_dexterity, max_intelligence } = asked.numbers
-    /** What the AI said goes before what the app knows: the player may have told it something newer. */
-    const most = {
-      level: max_level ?? player.level,
-      str: max_strength ?? player.str,
-      dex: max_dexterity ?? player.dex,
-      int: max_intelligence ?? player.int
-    }
-    const wanted = {
-      ...asked,
-      numbers: {
-        ...asked.numbers,
-        ...(most.level !== null && { max_level: most.level }),
-        ...(most.str !== null && { max_strength: most.str }),
-        ...(most.dex !== null && { max_dexterity: most.dex }),
-        ...(most.int !== null && { max_intelligence: most.int })
-      }
-    }
+    const { most, wanted } = forPlayer(asked, player)
     const search = await searchFor(wanted)
     if ('wrong' in search) {
       return refused(
@@ -168,18 +152,7 @@ export function createTradeTools(outside: {
     }
     const upTo = isWorn ? onlyUpTo(most, player) : ''
     const isOnlyIn = asked.maxPrice !== undefined && outside.inExalted(asked.currency) === null
-    const missing = [
-      ...(leftOut.length > 0
-        ? [
-            `The site did not take ${sayUnsure(leftOut)}, so that was not asked for: check it in each and tell the player. `
-          ]
-        : []),
-      ...(isOnlyIn
-        ? [
-            `The app does not know what ${asked.currency} is worth today, so this has only what is priced in it: tell the player that others may cost less. `
-          ]
-        : [])
-    ].join('')
+    const missing = toldMissing(leftOut, isOnlyIn ? asked.currency : null)
     if (args.open_search === true) {
       return instead(`${missing}No item was looked up.`, query)
     }
@@ -209,11 +182,7 @@ export function createTradeTools(outside: {
         ? ok(shopping.keep(place, []))
         : keep(
             key,
-            `${missing}Nothing like that is for sale now. ${upTo} ${
-              doubt.length > 0
-                ? `The app never saw the site take ${sayUnsure(doubt)}, so this is not certain: say so. `
-                : ''
-            }Ask for less once: fewer lines, lower values, or a higher price. If that finds nothing either, tell the player.`,
+            toldNothing(search, doubt, `${missing}Nothing like that is for sale now. ${upTo}`),
             KEEP_FOUND_MS
           )
     }
@@ -283,7 +252,8 @@ export function createTradeTools(outside: {
     playerNow,
     texts: outside.texts,
     inExalted: outside.inExalted,
-    patience: outside.patience
+    patience: outside.patience,
+    ofHeader
   })
 
   const shopping = createTradeMarket({

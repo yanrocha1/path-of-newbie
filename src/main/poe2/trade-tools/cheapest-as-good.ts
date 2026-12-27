@@ -2,6 +2,7 @@ import { randomBytes } from 'node:crypto'
 import {
   asGoodAs,
   cheapestOf,
+  sayUnsure,
   type StatTexts,
   type TradeAd
 } from '../../../shared/poe2/trade-tools'
@@ -10,6 +11,7 @@ import type { NotAnswered } from '../trade-value/trade-turns'
 import type { AskingForAi } from './asking-for-ai'
 import type { PlayerNow } from './player-now'
 import { priceOf, toldAd } from './told-ads'
+import type { HeaderFilters } from './wanted-searches'
 
 /** The person is waiting for the link: the pause after the search before it, and little more. */
 const MOST_WAIT_MS = 8_000
@@ -33,15 +35,23 @@ export async function cheapestAsGood(of: {
   readonly inExalted: (currency: string) => number | null
   readonly now: () => number
   readonly why: (wrong: NotAnswered) => string
+  readonly ofHeader: HeaderFilters
 }): Promise<AsGood | { readonly unknown: string }> {
   const { chosen, asking, now, why } = of
   const search = asGoodAs(of.search, chosen, of.texts)
   if ('unread' in search) {
     return { unknown: `It cannot compare ${search.unread.map((one) => `"${one}"`).join(', ')}.` }
   }
+  const hasHeader = search.query.filters.map_filters !== undefined
+  if (hasHeader && of.ofHeader.isRefused()) {
+    return { unknown: `The site did not take ${sayUnsure(['waystoneNumbers'])}.` }
+  }
   const giveUpAt = now() + MOST_WAIT_MS
   const found = await asking.search(search.query, giveUpAt, 'asc')
   if (found.is !== 'ok') {
+    if (hasHeader && found.is === 'failed' && found.badSearch) {
+      of.ofHeader.refuse()
+    }
     return { unknown: why(found) }
   }
   const ads = found.value.items.length === 0 ? null : await asking.ads(found.value, giveUpAt)

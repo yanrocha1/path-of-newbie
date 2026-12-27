@@ -1,4 +1,10 @@
-import { adValues, SHOWN_BY_SITE, type Listed, type TradeQuery } from '../../../shared/poe2/trade'
+import {
+  adValues,
+  onlyHeader,
+  SHOWN_BY_SITE,
+  type Listed,
+  type TradeQuery
+} from '../../../shared/poe2/trade'
 import { readTradeAd, type TradeAd } from '../../../shared/poe2/trade-tools'
 
 /** The only file of the app that asks anything of the official trade site: for a copied item, or for one
@@ -164,7 +170,8 @@ function readListed(raw: unknown): readonly Listed[] | null {
   return result.slice(0, MOST_READ).flatMap((one) => {
     const listing = record(record(one).listing)
     const { amount, currency } = record(listing.price)
-    const lines = readTradeAd(one)?.lines ?? []
+    const { lines = [], totals = {} } = readTradeAd(one) ?? {}
+    const header = onlyHeader(totals)
     const at = typeof listing.indexed === 'string' ? Date.parse(listing.indexed) : Number.NaN
     return typeof amount === 'number' &&
       Number.isFinite(amount) &&
@@ -179,7 +186,9 @@ function readListed(raw: unknown): readonly Listed[] | null {
             instant: typeof listing.fee === 'number' || typeof listing.hideout_token === 'string',
             seller: markOf(record(listing.account).name),
             listedAt: Number.isFinite(at) ? at : null,
-            ...(lines.length > 0 && { gives: adValues(lines, shownBySite(one)) })
+            ...(lines.length + Object.keys(header).length > 0 && {
+              gives: adValues(lines, { ...shownBySite(one), ...header })
+            })
           }
         ]
       : []

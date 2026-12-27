@@ -4,6 +4,7 @@ import {
   MECHANIC_NAMES,
   MOST_OF,
   OTHER_NUMBERS,
+  WAYSTONE_FIELDS,
   type AskedLine,
   type WantedItem
 } from '../../../shared/poe2/trade-tools'
@@ -41,7 +42,8 @@ const HIGHEST: Readonly<Record<string, number>> = {
   min_block: 100,
   min_rune_sockets: 10,
   min_gem_level: 40,
-  min_quality: 100
+  min_quality: 100,
+  min_revives: 10
 }
 /** Zero is how some AIs leave a number out. */
 function amount(raw: unknown, field: string): number | undefined {
@@ -124,7 +126,12 @@ export function readWanted(raw: Record<string, unknown>): WantedItem {
   const [base, unique] = [text(raw.base, 'base'), text(raw.unique, 'unique')]
   const maxPrice = amount(raw.max_price, 'max_price')
   const currency = currencyIn(raw.currency)
-  const fields = [...Object.keys(MOST_OF), ...Object.keys(LEAST_OF), ...OTHER_NUMBERS]
+  const fields = [
+    ...Object.keys(MOST_OF),
+    ...Object.keys(LEAST_OF),
+    ...OTHER_NUMBERS,
+    ...WAYSTONE_FIELDS
+  ]
   return {
     ...(piece !== undefined && { piece }),
     ...(mechanic !== undefined && { mechanic }),

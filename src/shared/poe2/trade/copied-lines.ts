@@ -1,6 +1,7 @@
 import type { CopiedHead, CopiedKind } from '../copied-item/item-text'
 import { headOfItem, isNotWorn, isUnidentified, itemAlone } from '../copied-item/item-text'
 import { officialBase } from '../build/game-names'
+import { headerNumbers, headerOf, WAYSTONE_HEADER, type HeaderNumbers } from './waystone-header'
 
 const RULE = /^-{8}$/
 /** The kinds of tablet: around them, a magic one's name has its affixes. */
@@ -39,6 +40,8 @@ export type ItemLines = {
   readonly sockets: number
   /** Of a tablet: how many maps it still changes. */
   readonly uses: number | null
+  /** Of a waystone: what it shows above its lines. */
+  readonly header: HeaderNumbers
   readonly itemLevel: number | null
   /** What it takes to wear it. */
   readonly level: number
@@ -79,6 +82,17 @@ function damageOf(lines: readonly string[], kinds: RegExp): number | null {
 
 const shown = (lines: readonly string[], label: string): number =>
   Number.parseInt(after(lines, label) ?? '', 10) || 0
+
+/** Copied with the details, some of them may be written only as a mod. */
+const headerIn = (above: readonly string[], mods: readonly string[]): HeaderNumbers => ({
+  ...headerNumbers(
+    mods.flatMap((line) => {
+      const { name, value, isLess } = headerOf(line) ?? {}
+      return name && value && !isLess ? [`${WAYSTONE_HEADER[name].label}: ${value}`] : []
+    })
+  ),
+  ...headerNumbers(above)
+})
 
 /** Of what changes a map; null for what is not sure. The game in Portuguese has other names for these,
  *  and the site knows only the English ones. */
@@ -178,6 +192,7 @@ export function linesOfItem(text: string): ItemLines | null {
     quality: shown(lines, 'Quality'),
     sockets: (after(lines, 'Sockets') ?? '').split(/\s+/).filter(Boolean).length,
     uses,
+    header: itemClass === 'Waystones' ? headerIn(lines.slice(0, levelAt), mods) : {},
     itemLevel: Number.parseInt(after(lines, 'Item Level') ?? '', 10) || null,
     level: Number.parseInt(asked, 10) || 0,
     damagePerSecond: damageOf(lines, ANY_DAMAGE),

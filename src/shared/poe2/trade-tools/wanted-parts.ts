@@ -5,7 +5,7 @@ import type { UniqueRolls } from '../trade/unique-rolls'
 import type { NamesInEnglish } from './names-in-english'
 import { MECHANIC_NAMES, MECHANICS, type Mechanic, type OtherPiece } from './pieces'
 import type { LinesOf } from './stat-texts'
-import { UNSURE_CATEGORIES, type UnsureAsk } from './unsure-asks'
+import { UNSURE_CATEGORIES, WAYSTONE_CATEGORY, type UnsureAsk } from './unsure-asks'
 
 /** What the search is for, before its lines. */
 export type Sought = {
@@ -120,22 +120,22 @@ export function otherPiece(
     return tablet(asked.mechanic, asked.uses, may)
   }
   const { tier } = asked
-  if (piece === 'waystone' && tier !== undefined) {
-    return Number.isInteger(tier) && tier >= 1 && tier <= TIERS
-      ? { of: 'waystone', kind: null, type: `Waystone (Tier ${tier})` }
-      : `"tier" goes from 1 to ${TIERS}.`
+  if (piece === 'waystone') {
+    return tier === undefined
+      ? { of: 'waystone', kind: null, category: WAYSTONE_CATEGORY }
+      : Number.isInteger(tier) && tier >= 1 && tier <= TIERS
+        ? { of: 'waystone', kind: null, type: `Waystone (Tier ${tier})` }
+        : `"tier" goes from 1 to ${TIERS}.`
   }
   if (!may(piece)) {
-    return piece === 'waystone'
-      ? 'The site only finds a waystone by its tier. Say it in "tier".'
-      : piece === 'charm'
-        ? 'The site only finds a charm by its base. Say it in "base", as "Ruby Charm".'
-        : `The site does not let the app look for a ${piece} now. Tell the player.`
+    return piece === 'charm'
+      ? 'The site only finds a charm by its base. Say it in "base", as "Ruby Charm".'
+      : `The site does not let the app look for a ${piece} now. Tell the player.`
   }
   const category = UNSURE_CATEGORIES[piece]
   return piece === 'charm'
     ? { of: 'worn', kind: 'charm', category }
-    : { of: piece, kind: piece === 'waystone' ? null : piece, category }
+    : { of: piece, kind: piece, category }
 }
 
 /** The one thing to ask the player when what they want would match anything. */

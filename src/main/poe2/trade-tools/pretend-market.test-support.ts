@@ -44,6 +44,8 @@ export type PretendItem = {
   /** As the site calls its kind. */
   readonly category?: string
   readonly gemLevel?: number
+  /** What a waystone shows above its lines, by the site's filter and by the words of the ad. */
+  readonly header?: Readonly<Record<string, readonly [label: string, value: number]>>
   readonly seller?: string
   readonly lines: readonly PretendLine[]
   readonly amount?: number
@@ -124,7 +126,12 @@ export function adOf(item: PretendItem, asObjects = false): object {
         { name: '[Ring]', values: [], displayMode: 0 },
         ...(item.quality
           ? [{ name: '[Quality]', values: [[`+${item.quality}%`, 1]], displayMode: 0, type: 6 }]
-          : [])
+          : []),
+        ...Object.values(item.header ?? {}).map(([name, value]) => ({
+          name,
+          values: [[`+${value}%`, 1]],
+          displayMode: 0
+        }))
       ],
       requirements: [
         { name: 'Level', values: [[String(item.level ?? 52), 0]], displayMode: 0 },
@@ -195,6 +202,9 @@ function answersTo(item: PretendItem, query: TradeQuery): boolean {
       item.category === undefined ||
       types.category.option === item.category) &&
     isIn(item.gemLevel, gemLevel) &&
+    Object.entries(filters('map_filters')).every(([name, range]) =>
+      isIn(item.header?.[name]?.[1], range)
+    ) &&
     isIn(item.itemLevel ?? 75, types.ilvl) &&
     isIn(item.quality, types.quality) &&
     isIn(item.sockets, filters('equipment_filters').rune_sockets) &&

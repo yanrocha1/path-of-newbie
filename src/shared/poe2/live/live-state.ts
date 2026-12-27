@@ -110,6 +110,8 @@ export type LiveState = {
     readonly area: number | null
     /** The bonuses the game wrote as taken, by the ids of the campaign table. */
     readonly rewards: readonly string[]
+    /** The trials of the ascendancy the game wrote as passed, while they were played. */
+    readonly trials?: number
   }
   /** What the log does not tell: the first points of this character, or some in between. */
   readonly missing: 'beginning' | 'middle' | null

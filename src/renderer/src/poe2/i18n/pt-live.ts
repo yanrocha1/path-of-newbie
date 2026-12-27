@@ -7,7 +7,7 @@ export const ptLive = {
     'O próprio jogo anota o que acontece num arquivo dele, no seu PC. Com isto ligado, o app lê esse arquivo e a sua árvore anda junto com você.',
   liveReads: 'O que o app usa',
   liveReadsText:
-    'Seu nível, os pontos da árvore que você pega ou devolve, quando seu personagem morre e quando o jogo está aberto.',
+    'Seu nível, os pontos da árvore que você pega ou devolve, as recompensas da campanha, quando seu personagem morre e quando o jogo está aberto.',
   liveNever: 'O que ele joga fora na hora',
   liveNeverText: 'Conversas, nomes de jogadores e todo o resto do arquivo.',
   liveStays: 'Para onde vai',

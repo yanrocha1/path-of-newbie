@@ -68,6 +68,8 @@ export type Rebuilt = {
   readonly usefulAreas: ReadonlySet<AreaLine>
   /** The points of the Atlas in the order of the log; `who` is null when it never told whose. */
   readonly atlas: readonly { readonly line: AtlasLine; readonly who: string | null }[]
+  /** Where a reward of points is, and somebody the log does not tell went to. */
+  readonly lostPlaces: ReadonlySet<string>
   /** Of those who reached a level, the ones that may be the person: the rest need not be kept. */
   readonly people: ReadonlySet<string>
   /** Who the one played last is among those the log names; null while that is not sure. */

@@ -1,0 +1,173 @@
+/* The card of one point of the main Atlas tree, and the choice in it. */
+@scope (.poe2) to (.poe2-native) {
+  .point-card {
+    padding: var(--poe2-space-3);
+  }
+  .point-card > header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--poe2-space-2);
+    min-height: 28px;
+  }
+  .point-card > header small {
+    color: var(--poe2-muted);
+    font-size: 14px;
+  }
+  .point-card.is-next > header small {
+    color: var(--poe2-hot);
+    font-weight: 600;
+  }
+  .point-card > header .square {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    margin-right: -6px;
+    color: var(--poe2-muted);
+  }
+  .point-card > header .square:hover {
+    color: var(--poe2-focus);
+  }
+  .point-card h2 {
+    color: var(--poe2-focus);
+    font-size: 21px;
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+  }
+  .point-card .atlas-effects {
+    margin-top: var(--poe2-space-1);
+    font-size: 15px;
+    line-height: 1.4;
+  }
+  .point-card > p {
+    margin-top: var(--poe2-space-1);
+    font-size: 15px;
+    line-height: 1.45;
+  }
+  .point-card .buttons {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--poe2-space-1) var(--poe2-space-2);
+    margin-top: var(--poe2-space-3);
+  }
+  .point-card .buttons .quiet:first-child {
+    margin-left: calc(-1 * var(--poe2-space-1));
+  }
+  /* What to press is always in sight, however long the text. */
+  :is(.main-card, .main-guide) .buttons {
+    position: sticky;
+    bottom: 0;
+    margin-top: var(--poe2-space-1);
+    padding-block: 12px;
+    background: var(--poe2-background);
+  }
+  .main-card .buttons {
+    margin-bottom: calc(-1 * var(--poe2-space-3));
+    padding-bottom: var(--poe2-space-3);
+    background: var(--poe2-surface);
+  }
+  .main-choice {
+    margin-top: var(--poe2-space-3);
+    padding-top: var(--poe2-space-3);
+    border-top: 1px solid var(--poe2-line);
+  }
+  .main-choice-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0 var(--poe2-space-2);
+  }
+  .main-choice-head > .quiet {
+    margin-right: calc(-1 * var(--poe2-space-1));
+  }
+  .main-choice strong {
+    color: var(--poe2-hot);
+    font: 600 24px/1.2 var(--poe2-title-font);
+  }
+  .main-choice > p {
+    margin-top: 4px;
+    font-size: 16px;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+  }
+  .main-choice > p.muted {
+    font-size: 15px;
+  }
+  .main-options,
+  .main-then {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .main-options button,
+  .main-then button {
+    align-items: baseline;
+    width: 100%;
+    min-height: 40px;
+    padding: 9px var(--poe2-space-1);
+    border-top: 1px solid var(--poe2-line);
+    font-size: 15px;
+    line-height: 1.4;
+    text-align: left;
+  }
+  /* An open list turns inside, between the title and the buttons. */
+  :is(.main-card, .main-guide):has(.main-options) {
+    display: flex;
+    flex-direction: column;
+  }
+  .point-card:has(.main-options) {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+  .point-card:has(.main-options) > *,
+  .main-guide > :not(.point-card) {
+    flex-shrink: 0;
+  }
+  .point-card > .main-choice:has(.main-options) {
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 1;
+    min-height: 0;
+  }
+  .main-choice > .main-options {
+    flex: 0 1 auto;
+    min-height: 88px;
+    overflow: auto;
+  }
+  /* What comes after waits while the person chooses. */
+  .main-guide:has(.main-options) > :is(h3, .main-then) {
+    display: none;
+  }
+  .main-options {
+    margin-top: var(--poe2-space-1);
+  }
+  .main-options [aria-pressed='true'] {
+    background: var(--poe2-tint);
+    color: var(--poe2-focus);
+  }
+  .main-options button:hover,
+  .main-then button:hover {
+    background: var(--poe2-tint);
+    color: var(--poe2-focus);
+  }
+  .main-options button:focus-visible,
+  .main-then button:focus-visible {
+    outline-offset: -2px;
+  }
+  .main-options b,
+  .main-then b {
+    flex: none;
+    min-width: 20px;
+    color: var(--poe2-hot);
+  }
+  .main-options span,
+  .main-then span {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+}

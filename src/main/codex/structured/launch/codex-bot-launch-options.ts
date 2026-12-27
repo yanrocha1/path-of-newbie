@@ -8,6 +8,8 @@ export type CodexBotLaunchOptions = {
   readOnly?: ReadOnlySessionMode
   /** Keep the thread out of Codex's persisted history and conversation list (a bot's tidy-up). */
   ephemeral?: true
+  /** poe2: the conversation so far, for a thread that cannot be resumed. */
+  history?: Record<string, unknown>[]
   /** Read-only sessions' config: MCP servers, plugins and web search off. */
   threadConfig?: Record<string, unknown>
   /** The bot's linked-skills folder, an extra root Codex rereads as Orca updates it;

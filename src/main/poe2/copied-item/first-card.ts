@@ -1,0 +1,47 @@
+import { randomUUID } from 'node:crypto'
+import {
+  aboutItem,
+  headShown,
+  isUnidentified,
+  type CopiedHead,
+  type CopiedItemCard,
+  type ItemInEnglish
+} from '../../../shared/poe2/copied-item'
+import { placesFor } from '../../../shared/poe2/live'
+import { priceAtHand } from './asking-worth'
+import { NOTHING } from './copied-result'
+
+/** The card as the copy comes: of what nobody wears, it already has the whole answer. */
+export function firstCard(
+  outside: Parameters<typeof priceAtHand>[0] & { readonly teaches?: () => boolean },
+  of: {
+    /** As the game of the person wrote it. */
+    readonly alone: string
+    readonly english: ItemInEnglish
+    readonly said: CopiedHead
+    readonly isFromGame: boolean
+    /** The person wants the names of the campaign. */
+    readonly showsStory?: boolean
+  }
+): CopiedItemCard {
+  const { alone, english, said, isFromGame } = of
+  const { text } = english
+  const head = isFromGame ? said : { ...said, unusable: false }
+  const unworn = aboutItem(alone, text, of.showsStory)
+  const canKeep = placesFor(head.kind).length > 0 && !isUnidentified(text)
+  const teach = canKeep && outside.teaches?.() === true
+  return {
+    id: randomUUID(),
+    head: headShown(head, unworn?.about),
+    ...english,
+    ...(unworn && { about: unworn.about }),
+    ...priceAtHand(outside, text, head, isFromGame, unworn !== null),
+    ...(teach && { teach }),
+    result: unworn && {
+      ...NOTHING,
+      answer: 'cannot-tell',
+      why: 'not-equipment',
+      reasons: unworn.mods
+    }
+  }
+}

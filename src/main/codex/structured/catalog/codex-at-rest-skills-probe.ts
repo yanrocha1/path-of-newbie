@@ -1,3 +1,4 @@
+import { CODEX_HELPER_PROGRAM_ARGS } from '../../../poe2/ai/codex'
 import { delayUnlessAborted } from '../../../../shared/concurrency/abort-aware-delay'
 import { waitForPromiseWithSignal } from '../../../../shared/concurrency/abort-signal-reason'
 import * as Pools from './codex-at-rest-skills-probe-pools'
@@ -175,7 +176,8 @@ export async function probe(
   await (deps.runSession ?? runCodexAppServerSession)(
     {
       command: pool.command,
-      args: [...pool.args, 'app-server'],
+      // poe2: listing must not touch the person's plugins.
+      args: [...pool.args, ...CODEX_HELPER_PROGRAM_ARGS, 'app-server'],
       // skills/list takes the folder per request; a settling probe in it blocks Windows worktree removal (#33174).
       cwd: resolveHiddenProbeCwd(),
       cliPath: pool.command,

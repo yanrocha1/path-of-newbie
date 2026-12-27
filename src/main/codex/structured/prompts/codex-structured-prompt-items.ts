@@ -111,10 +111,14 @@ export function codexApprovalItem(input: {
       resolution: { ...PENDING }
     }
   }
+  // poe2: the same command does another thing in another folder.
+  const from =
+    input.method === CODEX_COMMAND_APPROVAL_METHOD ? readString(params, 'cwd') : undefined
   return {
     kind: 'approval',
     title:
       input.method === CODEX_COMMAND_APPROVAL_METHOD ? 'Run a command?' : 'Approve this action?',
+    ...(from ? { description: boundJournalPromptText(from) } : {}),
     detail: boundNullablePromptText(approvalDetail(params) ?? input.detail),
     options: codexApprovalOptions(input.params),
     resolution: { ...PENDING }

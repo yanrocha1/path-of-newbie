@@ -1,0 +1,340 @@
+/* The Browser tab: open pages, the address, what a page asked, and the page. */
+@scope (.poe2) to (.poe2-native) {
+  .web-pane {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 0;
+  }
+  /* Hidden, never removed: a page taken off the screen would close. */
+  .web-pane.away {
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+  .web-tabs,
+  .web-bar {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: var(--poe2-space-1);
+    padding: 0 var(--poe2-space-3);
+  }
+  .web-tabs {
+    height: 42px;
+    background: var(--poe2-surface);
+  }
+  .web-tabs ul {
+    display: flex;
+    gap: 4px;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    overflow-x: auto;
+    list-style: none;
+    scrollbar-width: none;
+  }
+  .web-tabs li {
+    display: flex;
+    flex: 0 1 200px;
+    align-items: center;
+    min-width: 92px;
+    height: 32px;
+    border: 1px solid transparent;
+    color: var(--poe2-muted);
+  }
+  .web-tabs li:hover {
+    background: var(--poe2-tint);
+  }
+  .web-tabs li.now {
+    border-color: var(--poe2-frame);
+    background: var(--poe2-soft);
+    color: var(--poe2-text);
+  }
+  .web-tabs li button {
+    display: flex;
+    align-items: center;
+    height: 100%;
+    font-size: 13px;
+  }
+  .web-tabs li button:first-child {
+    flex: 1;
+    gap: var(--poe2-space-1);
+    min-width: 0;
+    padding: 0 0 0 var(--poe2-space-1);
+  }
+  .web-tabs li button:last-child {
+    padding: 0 var(--poe2-space-1);
+  }
+  .web-tabs li button:last-child:hover {
+    color: var(--poe2-focus);
+  }
+  .web-tabs li span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .web-tabs .icon,
+  .web-bar .icon,
+  .page-notice .icon {
+    flex: none;
+  }
+
+  .web-bar {
+    height: 54px;
+    border-bottom: 1px solid var(--poe2-line);
+  }
+  .web-pane .square {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    border: 1px solid transparent;
+    color: var(--poe2-hot);
+    transition: background-color 0.12s;
+  }
+  .web-tabs .square {
+    width: 32px;
+    height: 32px;
+  }
+  .web-pane .square:hover:enabled,
+  .web-pane .square[aria-pressed='true'] {
+    border-color: var(--poe2-frame);
+    background: var(--poe2-tint);
+  }
+  .web-pane .square:active:enabled {
+    background: var(--poe2-soft);
+  }
+  .web-pane .square:disabled {
+    opacity: 0.4;
+  }
+  .web-pane .flipped .icon {
+    transform: scaleX(-1);
+  }
+  .web-address {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    gap: var(--poe2-space-1);
+    min-width: 0;
+    height: 38px;
+    margin: 0 4px;
+    padding: 0 var(--poe2-space-2);
+    border: 1px solid var(--poe2-line);
+    background: var(--poe2-well);
+  }
+  .web-address:focus-within {
+    border-color: var(--poe2-hot);
+  }
+  .web-address > span {
+    display: grid;
+  }
+  .web-address input {
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+    padding: 0;
+    border: 0;
+    outline: 0;
+    background: none;
+    font-size: 14px;
+    text-overflow: ellipsis;
+    user-select: text;
+  }
+  .web-address input::placeholder {
+    color: var(--poe2-muted);
+  }
+  .web-bar .action {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: var(--poe2-space-1);
+    font-size: 14px;
+    white-space: nowrap;
+  }
+
+  .page-notice {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: var(--poe2-space-2);
+    padding: var(--poe2-space-1) var(--poe2-space-3);
+    border-bottom: 1px solid var(--poe2-line);
+    background: var(--poe2-lit-background);
+    font-size: 14px;
+  }
+  .page-notice p {
+    flex: 1;
+    min-width: 0;
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+  .page-notice b {
+    display: block;
+    color: var(--poe2-hot);
+  }
+  .page-notice fieldset {
+    display: flex;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    flex: none;
+    align-items: center;
+    gap: var(--poe2-space-1);
+  }
+
+  .web-pages {
+    position: relative;
+    display: flex;
+    flex: 1;
+    min-height: 0;
+  }
+  .web-page {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    width: 100%;
+    height: 100%;
+    background: #fff;
+  }
+  .web-page.away {
+    visibility: hidden;
+    pointer-events: none;
+  }
+  .web-loading {
+    position: absolute;
+    z-index: 2;
+    top: 0;
+    left: 0;
+    width: 30%;
+    height: 2px;
+    background: var(--poe2-accent);
+    animation: web-loading 1.1s ease-in-out infinite alternate;
+  }
+  .page-trouble {
+    position: relative;
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--poe2-space-2);
+    padding: var(--poe2-space-4);
+    overflow: auto;
+    text-align: center;
+  }
+  .page-trouble p {
+    max-width: 440px;
+    margin: 0 0 var(--poe2-space-2);
+  }
+  .page-trouble .buttons {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--poe2-space-2);
+  }
+  /* Four shortcuts: two and two, never three and one. */
+  .panel-grid.web-shortcuts {
+    grid-template-columns: repeat(auto-fit, minmax(max(280px, 40%), 1fr));
+  }
+  .web-login {
+    display: flex;
+    align-items: center;
+    gap: var(--poe2-space-1);
+    margin-bottom: var(--poe2-space-1);
+  }
+
+  .page-menu-layer {
+    position: absolute;
+    z-index: 3;
+    inset: 0;
+    overflow: hidden;
+    container-type: size;
+  }
+  .page-menu {
+    position: absolute;
+    /* It stays inside the page even when opened by its edge. */
+    top: clamp(4px, var(--y), max(4px, 100cqh - 170px));
+    left: clamp(4px, var(--x), max(4px, 100cqw - 244px));
+    width: 240px;
+    padding: var(--poe2-space-1);
+    border: 1px solid var(--poe2-frame);
+    background: var(--poe2-surface);
+    box-shadow: 0 12px 40px #000a;
+  }
+  .page-menu .item {
+    width: 100%;
+    min-height: 36px;
+    padding: 0 var(--poe2-space-2);
+    font-size: 14px;
+    text-align: left;
+  }
+}
+@keyframes web-loading {
+  to {
+    left: 70%;
+  }
+}
+/* A line without height, so it covers nothing of the page: the find bar hangs from it. */
+.poe2-native.web-find {
+  position: absolute;
+  z-index: 2;
+  inset: 0 0 auto;
+  display: block;
+  height: 0;
+  overflow: visible;
+}
+@media (prefers-reduced-motion: reduce) {
+  .poe2 .web-loading {
+    width: 100%;
+    animation: none;
+  }
+}
+@container panel (max-width: 800px) {
+  .poe2 .web-bar .web-outside span {
+    display: none;
+  }
+  .poe2 .web-bar .web-outside {
+    justify-content: center;
+    width: 38px;
+    padding: 0;
+  }
+}
+@container panel (max-width: 580px) {
+  .poe2 :is(.web-tabs, .web-bar) {
+    gap: 2px;
+    padding: 0 var(--poe2-space-1);
+  }
+  .poe2 .page-notice {
+    flex-wrap: wrap;
+    padding: var(--poe2-space-1) var(--poe2-space-2);
+  }
+  .poe2 .page-notice p {
+    flex: 1 1 60%;
+  }
+  .poe2 .page-notice fieldset {
+    margin-left: auto;
+  }
+}
+/* The conversation covers the tab, which keeps its size: a page without one loses its place. */
+.poe2 .shell.alone > main:has(.web-page) {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  visibility: hidden;
+  pointer-events: none;
+}
+@container app (max-width: 760px) {
+  .poe2 .shell.chatting > main:has(.web-page) {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    visibility: hidden;
+    pointer-events: none;
+  }
+}

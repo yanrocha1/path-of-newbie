@@ -23,6 +23,8 @@ const PLAIN_NODE_ENTRY_NAMES = [
   'parcel-watcher-process-entry',
   // Utility process on desktop, forked child in orcad.
   'stt-worker',
+  // poe2: PoB2 calculation worker (utilityProcess on desktop, forked child in tests).
+  'pob-engine-worker-entry',
   'utility-worker-host-entry',
   'session-scanner-service-entry',
   'computer-sidecar',

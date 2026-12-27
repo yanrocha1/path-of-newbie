@@ -78,13 +78,14 @@ afterEach(() => {
   rmSync(root, { recursive: true, force: true })
 })
 
-it('reports a manual update for an AppImage-marked copy launched without $APPIMAGE', async () => {
+it('reports updater-unavailable for an AppImage-marked copy while auto-update is disabled', async () => {
+  // poe2: auto-update is permanently disabled in this fork, so autoUpdaterInitialized stays false.
   const updater = await createUpdater(undefined)
 
   expect(updater.getRemoteServerUpdateSupport()).toEqual({
     installMode: 'interactive',
     automatic: false,
-    reason: 'manual-service-update-required'
+    reason: 'updater-unavailable'
   })
   // Refused outright, never settled as "not available" by the inactive updater.
   expect(() => updater.checkForRemoteServerUpdate('runtime-1')).toThrow(
@@ -93,12 +94,13 @@ it('reports a manual update for an AppImage-marked copy launched without $APPIMA
   expect(jsUpdater.checkForUpdates).not.toHaveBeenCalled()
 })
 
-it('keeps automatic remote updates for a copy launched from its AppImage', async () => {
+it('also reports updater-unavailable when launched from an AppImage while auto-update is disabled', async () => {
+  // poe2: auto-update stays disabled in this fork even when $APPIMAGE is set.
   const updater = await createUpdater(join(root, 'orca-linux.AppImage'))
 
   expect(updater.getRemoteServerUpdateSupport()).toEqual({
     installMode: 'interactive',
-    automatic: true,
-    reason: 'available'
+    automatic: false,
+    reason: 'updater-unavailable'
   })
 })

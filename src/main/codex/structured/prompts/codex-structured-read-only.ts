@@ -8,6 +8,8 @@ import {
   REPLY_ONLY_REFUSAL
 } from '../../../bots/bot-look-around-policy'
 import { unwrapCodexPowerShell } from '../../../bots/bot-look-around-shell-syntax'
+import { codexHelperThreadConfig } from '../../../poe2/ai/codex'
+import { HELPER_REFUSAL } from '../../../poe2/ai/helper-refusal'
 import type {
   CodexAppServerConnection,
   CodexAppServerServerRequest
@@ -41,6 +43,10 @@ const REPLY_ONLY_FEATURES_OFF = Object.fromEntries(
 export function codexReadOnlyThreadConfig(
   mode: ReadOnlySessionMode = 'look-around'
 ): Record<string, unknown> {
+  // poe2: the helper's limits live in one place per AI.
+  if (mode === 'game-helper') {
+    return codexHelperThreadConfig()
+  }
   return {
     'features.plugins': false,
     web_search: 'disabled',
@@ -147,6 +153,14 @@ export function codexReadOnlyAnswer(
   request: Pick<CodexAppServerServerRequest, 'method' | 'params'>,
   mode: ReadOnlySessionMode = 'look-around'
 ): { result: unknown } | { error: string } | null {
+  // poe2: what the app's rule left open is the person's to answer.
+  if (
+    mode === 'game-helper' &&
+    (request.method === CODEX_COMMAND_APPROVAL_METHOD ||
+      request.method === CODEX_FILE_CHANGE_APPROVAL_METHOD)
+  ) {
+    return null
+  }
   switch (request.method) {
     case CODEX_COMMAND_APPROVAL_METHOD: {
       const command = mode === 'look-around' ? requestedCommand(request.params) : null
@@ -164,7 +178,9 @@ export function codexReadOnlyAnswer(
         error:
           mode === 'look-around'
             ? 'Nobody is watching a look-around run to answer.'
-            : REPLY_ONLY_REFUSAL
+            : mode === 'game-helper'
+              ? HELPER_REFUSAL
+              : REPLY_ONLY_REFUSAL
       }
     default:
       return null

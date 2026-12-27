@@ -5,6 +5,7 @@ import {
   LOCAL_EXECUTION_HOST_ID,
   type ExecutionHostId
 } from '../../../shared/execution-host/execution-host'
+import { isLeftOut } from '@/poe2/shell/left-out-calls' // poe2: never ask what main refuses
 import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
 import {
   botChangeConcerns,
@@ -94,7 +95,7 @@ type BotsListAnswer = {
 
 async function readBotHost(hostId: ExecutionHostId, state: HostRefresh): Promise<void> {
   // A disconnected server keeps its last read; it reads again once it is back.
-  if (readBotHostState(hostId) !== 'live') {
+  if (isLeftOut('bots.list') || readBotHostState(hostId) !== 'live') {
     return
   }
   const edits = state.edits

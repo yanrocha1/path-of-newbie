@@ -5,6 +5,7 @@ import { homedir } from 'node:os'
 import { join } from 'node:path'
 import { z } from 'zod'
 import { lazyZodSchema } from '../../shared/schema/lazy-zod-schema'
+import { loginFilesClosed } from '../../shared/poe2/login-files'
 
 const DEFAULT_LOCATION = 'global'
 
@@ -27,6 +28,9 @@ const AdcFileSchema = lazyZodSchema(() =>
 
 /** ADC's quota project, else a service account key's own project. */
 async function readAdcProject(path: string): Promise<string | null> {
+  if (loginFilesClosed()) {
+    return null
+  }
   try {
     const parsed = AdcFileSchema.safeParse(JSON.parse(await readFile(path, 'utf8')))
     return parsed.success ? (parsed.data.quota_project_id ?? parsed.data.project_id ?? null) : null

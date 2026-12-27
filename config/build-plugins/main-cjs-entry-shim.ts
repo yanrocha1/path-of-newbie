@@ -1,4 +1,5 @@
 import type { Plugin } from 'vite'
+import { LICENSE_NOTICE } from './license-notice'
 import { createInheritedOrcaIdentityDropBanner } from './inherited-orca-identity-banner'
 
 const MAIN_RUNTIME_FILE_NAME = 'main-runtime.js'
@@ -115,7 +116,9 @@ export function createMainCjsEntryShimPlugin(): Plugin {
         })
         delete bundle['index.js.map']
       }
-      entry.code = `${createInheritedOrcaIdentityDropBanner()}${createMainCompileCacheEnableBanner()}module.exports = require('./${MAIN_RUNTIME_FILE_NAME}')\n`
+      // poe2: the notice stays on top of the small file too.
+      const notice = entry.code.startsWith(LICENSE_NOTICE) ? LICENSE_NOTICE : ''
+      entry.code = `${notice}${createInheritedOrcaIdentityDropBanner()}${createMainCompileCacheEnableBanner()}module.exports = require('./${MAIN_RUNTIME_FILE_NAME}')\n`
     }
   }
 }

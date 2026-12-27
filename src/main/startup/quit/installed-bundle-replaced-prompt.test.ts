@@ -1,5 +1,6 @@
 import type { MessageBoxOptions } from 'electron'
 import { expect, it, vi } from 'vitest'
+import { POE2_APP_IDENTITY } from '../../../shared/poe2/app-identity'
 import { createInstalledBundleReplacedWatch } from './installed-bundle-replaced-prompt'
 
 vi.mock('../../i18n/main-i18n', () => ({
@@ -27,7 +28,11 @@ it('prompts once when the bundle on disk changed and restarts on the first butto
   await vi.waitFor(() => expect(restart).toHaveBeenCalledTimes(1))
 
   expect(showMessageBox).toHaveBeenCalledTimes(1)
-  expect(showMessageBox.mock.calls[0]?.[0].buttons).toEqual(['Restart Orca', 'Later'])
+  // poe2: prompt uses our app display name from app-identity instead of Orca.
+  expect(showMessageBox.mock.calls[0]?.[0].buttons).toEqual([
+    `Restart ${POE2_APP_IDENTITY.displayName}`,
+    'Later'
+  ])
   expect(recordBreadcrumb).toHaveBeenCalledExactlyOnceWith({
     changed: true,
     runningVersion: '1.4.255',

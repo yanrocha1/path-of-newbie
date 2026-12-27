@@ -1,0 +1,94 @@
+/* The last items that had a value, at the top of the Shop tab, and the answer one of them had. */
+@scope (.poe2) to (.poe2-native) {
+  .last-values {
+    max-width: 640px;
+    margin: var(--poe2-space-3) 0 var(--poe2-space-5);
+  }
+  .last-values .ruled button {
+    min-height: 32px;
+    padding: 0 var(--poe2-space-1);
+    color: var(--poe2-hot);
+  }
+  .last-values .ruled button:hover {
+    background: var(--poe2-tint);
+  }
+  .last-values h4 {
+    margin: var(--poe2-space-3) 0 0;
+    color: var(--poe2-muted);
+    font-size: 14px;
+    font-weight: 500;
+  }
+  .last-values .last-value {
+    min-height: 64px;
+    margin: var(--poe2-space-1) 0 0;
+    padding: var(--poe2-space-1) var(--poe2-space-3) var(--poe2-space-1) var(--poe2-space-1);
+    cursor: pointer;
+  }
+  .last-value [data-rarity='magic'] {
+    --tone: #8d99e0;
+  }
+  .last-value [data-rarity='rare'] {
+    --tone: #c79a57;
+  }
+  .last-value [data-rarity='unique'] {
+    --tone: #e0763a;
+  }
+  .last-value > .copied-image {
+    flex: none;
+  }
+  .last-value b,
+  .last-value .value {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .last-value .value {
+    color: var(--poe2-hot);
+  }
+  /* Never cut: its end is what says the number is over the finished build. */
+  .last-value .serves {
+    display: block;
+    font-size: 14px;
+  }
+  .last-value > small {
+    flex: none;
+    margin: 0;
+  }
+  dialog:has(> .kept-value) {
+    width: min(520px, calc(100vw - 32px));
+  }
+  .value-when {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--poe2-space-3);
+    min-height: 40px;
+    margin-bottom: var(--poe2-space-3);
+  }
+  .value-when p {
+    margin: 0;
+  }
+  .value-when small {
+    display: block;
+    color: var(--poe2-muted);
+  }
+  .value-news {
+    display: flex;
+    align-items: center;
+    gap: var(--poe2-space-1);
+    margin: 0 0 var(--poe2-space-3);
+    color: var(--poe2-muted);
+  }
+  /* The same words are the end of a line elsewhere. */
+  .value-news > span {
+    display: block;
+  }
+  .value-news > span::first-letter {
+    text-transform: uppercase;
+  }
+  .kept-value .copied-item {
+    max-height: calc(100vh - 260px);
+    border: 1px solid var(--poe2-frame);
+  }
+}

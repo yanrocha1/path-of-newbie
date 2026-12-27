@@ -31,7 +31,11 @@ vi.mock('electron', () => ({
 vi.mock('../window/desktop-integration/appkit-scene-mutation', () => ({
   deferAppKitSceneMutation: (fn: () => void) => mocks.deferred.push(fn)
 }))
-vi.mock('../window/desktop-integration/app-icon', () => ({ createAppIconImage: vi.fn() }))
+// poe2: system-tray.ts imports createTrayIconImage for our tray icon.
+vi.mock('../window/desktop-integration/app-icon', () => ({
+  createAppIconImage: vi.fn(),
+  createTrayIconImage: vi.fn()
+}))
 vi.mock('../i18n/main-i18n', () => ({ translateMain: (_key: string, text: string) => text }))
 vi.mock('../menu/app-menu-quit-item', () => ({ quitAndStopAllSessionsMenuText: () => 'Quit' }))
 vi.mock('./tray-attention-icon', () => ({

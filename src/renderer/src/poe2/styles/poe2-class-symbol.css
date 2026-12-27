@@ -1,0 +1,20 @@
+/* A class's symbol: the file gives the shape and the text around it gives the colour. No scope:
+   the line over the message box is inside Orca's own part, and the list of builds opens outside the app's box. */
+:is(.poe2, .build-switch) .class-symbol {
+  display: inline-block;
+  flex: none;
+  vertical-align: -0.22em;
+}
+:is(.poe2, .build-switch) .class-symbol[data-symbol] {
+  background: currentColor;
+  mask: var(--symbol) center / contain no-repeat;
+}
+:is(.poe2, .build-switch) .class-symbol > .icon {
+  display: block;
+}
+.poe2 .panel-row > .class-symbol {
+  color: var(--poe2-hot);
+}
+.poe2 small > .class-symbol {
+  margin-right: var(--poe2-space-1);
+}

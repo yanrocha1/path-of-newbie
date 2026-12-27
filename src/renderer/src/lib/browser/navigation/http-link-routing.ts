@@ -32,6 +32,7 @@ import type { WorkspacePortScanResult } from '../../../../../shared/workspace/po
 import type { AppState } from '@/store/types'
 import type { GlobalSettings } from '../../../../../shared/settings/global-settings-types'
 import { opensLinksAsTab } from '../../../../../shared/browser/navigation/browser-link-opening-settings'
+import { appLinkOpener } from '@/poe2/browser/app-links'
 import type { ExecutionHostId } from '../../../../../shared/execution-host/execution-host'
 import type { OpenHttpLinkOptions, WorkspaceHttpLinkBrowserOpener } from './http-link-destinations'
 import { settleHttpLinkBrowserOpen } from './http-link-browser-completion'
@@ -174,6 +175,12 @@ function executeHttpLink(
   const { worktreeId, allowRemoteInApp, forceSystemBrowser, forceInApp, sourceOwner } = opts
   if (sourceOwner?.kind === 'unknown') {
     return 'none'
+  }
+  // poe2: a pressed link opens in the Browser tab, which also explains the addresses it refuses.
+  const openHere = forceSystemBrowser || opts.modifierHeld ? null : appLinkOpener()
+  if (openHere) {
+    openHere(url)
+    return 'orca-browser'
   }
   const state = storeAccessor?.()
   const effectiveSourceOwner = sourceOwner

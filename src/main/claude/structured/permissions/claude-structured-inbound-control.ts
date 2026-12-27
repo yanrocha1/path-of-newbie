@@ -10,6 +10,7 @@ import {
 } from './claude-full-access-policy'
 import type { ReadOnlySessionMode } from '../../../bots/bot-look-around-policy'
 import { claudeReadOnlyAskRefusal } from '../../claude-structured-read-only-options'
+import { claudeHelperAsk } from '../../../poe2/ai/claude'
 import { CLAUDE_AGENT_ENDED_ABORT } from '../../claude-agent-ended-abort'
 
 export type ClaudeLiveFullAccess = {
@@ -58,7 +59,13 @@ export function buildClaudePermissionCallbacks(deps: ClaudePermissionCallbackDep
   const canUseTool: CanUseTool = (toolName, input, options) => {
     const fullAccess = deps.fullAccessAt(options.requestId)
     const echoed = options.toolUseID ? { toolUseID: options.toolUseID } : {}
-    if (deps.readOnly) {
+    // poe2: the app's rule again, for what Claude still asks; only the person or full access says yes.
+    const helper =
+      deps.readOnly === 'game-helper' ? claudeHelperAsk(deps.sessionId, toolName, input) : null
+    if (helper === 'allow') {
+      return Promise.resolve({ behavior: 'allow', updatedInput: input, ...echoed })
+    }
+    if (deps.readOnly && helper !== 'ask') {
       return Promise.resolve({
         behavior: 'deny',
         message: claudeReadOnlyAskRefusal(deps.readOnly),
@@ -83,7 +90,8 @@ export function buildClaudePermissionCallbacks(deps: ClaudePermissionCallbackDep
         toolName,
         toolUseId: options.toolUseID,
         input,
-        suggestions: options.suggestions ?? [],
+        // poe2: "always allow" would change Claude's own mode; the shield is what does that here.
+        suggestions: helper ? [] : (options.suggestions ?? []),
         settle,
         ...(options.agentID ? { agentId: options.agentID } : {})
       })

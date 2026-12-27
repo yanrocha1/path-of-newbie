@@ -1,4 +1,5 @@
 /** Use host journal facts instead of PTY inference, sharing neutral unread/delivery policy; unknown outcomes and already-read prompts stay quiet. */
+import { waitsInTheApp, withoutMarks } from '@/poe2/chat/system-notices' // poe2: never over the game
 import {
   notificationExecutionHostForOwner,
   notificationWorkspaceExecutionHostForOwner,
@@ -195,7 +196,7 @@ function dispatchStructuredAttention(
     },
     requestDelivery: (request) => {
       // Unread writes can synchronously cause a genuine read before delivery.
-      if (readPrompt().read) {
+      if (readPrompt().read || waitsInTheApp(edge.type, tab.worktreeId)) {
         return
       }
       // Per-worktree mute keeps the unread writes above but drops the interruption.
@@ -250,7 +251,7 @@ function dispatchStructuredAttention(
             ? (() => {
                 const text = isBotSession
                   ? quietBotResultText(rawLastAssistantMessage).trim()
-                  : rawLastAssistantMessage
+                  : withoutMarks(rawLastAssistantMessage) // poe2: the words alone
                 return text ? { agentLastAssistantMessage: text } : {}
               })()
             : {}),

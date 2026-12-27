@@ -1,5 +1,6 @@
 import { existsSync, readFileSync, rmSync } from 'node:fs'
 import { writeFileAtomically } from '../../../filesystem/atomic-file-publication'
+import { loginFilesClosed } from '../../../../shared/poe2/login-files'
 import type {
   CodexSharedRuntimeAuthPendingProvenance,
   CodexSharedRuntimeAuthProvenance,
@@ -21,6 +22,9 @@ export abstract class CodexRuntimeHomeAuthProvenance extends CodexRuntimeHomeAut
   }
 
   protected markSharedRuntimeAuthManaged(accountId: string): void {
+    if (loginFilesClosed()) {
+      return
+    }
     const status = this.resolveSharedRuntimeAuthProvenanceStatus()
     if (
       status.kind === 'committed' &&
@@ -95,6 +99,9 @@ export abstract class CodexRuntimeHomeAuthProvenance extends CodexRuntimeHomeAut
 
   protected resolveSharedRuntimeAuthProvenanceStatus(): CodexSharedRuntimeAuthProvenanceStatus {
     const provenancePath = this.getSharedRuntimeAuthProvenancePath()
+    if (loginFilesClosed()) {
+      return { kind: 'missing' }
+    }
     if (!existsSync(provenancePath)) {
       return { kind: 'missing' }
     }
@@ -177,6 +184,9 @@ export abstract class CodexRuntimeHomeAuthProvenance extends CodexRuntimeHomeAut
   }
 
   protected readRuntimeAuthForProvenance(): string | null {
+    if (loginFilesClosed()) {
+      return null
+    }
     try {
       return readFileSync(this.getRuntimeAuthPath(), 'utf-8')
     } catch {
@@ -185,6 +195,9 @@ export abstract class CodexRuntimeHomeAuthProvenance extends CodexRuntimeHomeAut
   }
 
   protected readSystemDefaultSnapshot(snapshotPath: string): CodexSystemDefaultSnapshot | null {
+    if (loginFilesClosed()) {
+      return null
+    }
     let rawContents: string
     try {
       rawContents = readFileSync(snapshotPath, 'utf-8')

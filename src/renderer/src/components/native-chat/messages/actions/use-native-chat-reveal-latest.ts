@@ -2,6 +2,7 @@ import { useCallback, useImperativeHandle, useLayoutEffect, useMemo, useRef } fr
 import { useAppStore } from '@/store'
 import { hasAskAnswer } from '../../../../../../shared/native-chat/input/questions/native-chat-ask-answer'
 import { nativeChatScrollsToLatestOnSend } from '../../../../../../shared/native-chat/settings/native-chat-appearance-settings'
+import { useStoppedAnswers } from '@/poe2/chat/stopped-answers-context'
 import { nativeChatSlotCopyText } from './native-chat-message-copy-text'
 import type { NativeChatTranscriptSlot } from '../../conversation/slots/native-chat-transcript-slots'
 import type { NativeChatInteractiveSend } from '../../session/terminal/send/use-native-chat-interactive-send'
@@ -132,6 +133,8 @@ export function useNativeChatMessageListHandle(
   }
 ): void {
   const { beginNavigation, revealItem, returnToLive } = navigation
+  // poe2: a copy leaves out the block an interrupted answer left open.
+  const stopped = useStoppedAnswers()
   const revealLatest = useCallback(
     (readerWasAtEnd = readerAtEnd()) => {
       returnToLive?.()
@@ -151,8 +154,9 @@ export function useNativeChatMessageListHandle(
       readerAtEnd,
       revealFindMatch,
       revealFindRow: revealItem,
-      messageCopyText: (messageId) => nativeChatSlotCopyText(slots, messageId)
+      messageCopyText: (messageId) =>
+        nativeChatSlotCopyText(slots, messageId, stopped.has(messageId))
     }),
-    [readerAtEnd, revealLatest, revealFindMatch, revealItem, slots]
+    [readerAtEnd, revealLatest, revealFindMatch, revealItem, slots, stopped]
   )
 }

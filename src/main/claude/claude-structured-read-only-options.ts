@@ -6,6 +6,8 @@ import {
   type ReadOnlySessionMode,
   REPLY_ONLY_REFUSAL
 } from '../bots/bot-look-around-policy'
+import { claudeHelperOptions } from '../poe2/ai/claude'
+import { HELPER_REFUSAL } from '../poe2/ai/helper-refusal'
 
 const READ_ONLY_ASK_REFUSAL =
   'This call needs a confirmation that no one can give in this run. Carry on without it, and do not retry it outside the sandbox.'
@@ -14,6 +16,10 @@ const READ_ONLY_ASK_REFUSAL =
  *  path). A read-only run has no one to answer, and the model controls what raises those asks
  *  (`dangerouslyDisableSandbox`, the paths it reads), so every ask is refused, never approved. */
 export function claudeReadOnlyAskRefusal(mode: ReadOnlySessionMode): string {
+  // poe2: the helper's own words.
+  if (mode === 'game-helper') {
+    return HELPER_REFUSAL
+  }
   return mode === 'look-around' ? READ_ONLY_ASK_REFUSAL : REPLY_ONLY_REFUSAL
 }
 
@@ -41,14 +47,25 @@ export const claudeReadOnlyPreToolUse: HookCallback = preToolUse('look-around')
 
 export type ClaudeReadOnlyOptions = Pick<
   ClaudeAgentSdkOptions,
-  'hooks' | 'disallowedTools' | 'tools' | 'strictMcpConfig' | 'settings' | 'persistSession'
+  | 'hooks'
+  | 'disallowedTools'
+  | 'tools'
+  | 'strictMcpConfig'
+  | 'settings'
+  | 'settingSources'
+  | 'persistSession'
 >
 
 /** A reply-only run also gets no built-in tools, no MCP servers from any config, none of the
  *  hooks the user's settings or plugins configure, and no saved transcript on disk. */
 export function claudeReadOnlyOptions(
-  mode: ReadOnlySessionMode = 'look-around'
+  mode: ReadOnlySessionMode = 'look-around',
+  sessionId = ''
 ): ClaudeReadOnlyOptions {
+  // poe2: the helper's limits live in one place per AI.
+  if (mode === 'game-helper') {
+    return claudeHelperOptions(sessionId)
+  }
   const guarded = {
     hooks: { PreToolUse: [{ hooks: [preToolUse(mode)] }] },
     disallowedTools: [...LOOK_AROUND_DISALLOWED_TOOLS]

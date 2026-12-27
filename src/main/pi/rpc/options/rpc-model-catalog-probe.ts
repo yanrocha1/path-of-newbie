@@ -36,6 +36,7 @@ import {
 import { checkPiRpcVersion, resolvePiRpcInvocation } from '../launch/rpc-launch-resolution'
 import { piModelOptionId, readPiRpcModelOptions, type PiRpcRequester } from './rpc-model-options'
 import { piRpcModelSchema } from './rpc-model-schema'
+import { loginFilesClosed } from '../../../../shared/poe2/login-files'
 
 export type PiSessionlessProbeConnection = PiRpcRequester & { close(): Promise<unknown> }
 
@@ -60,6 +61,9 @@ export type PiModelCatalogProbeDeps = {
 
 // Pi rewrites auth.json on every token refresh, so only the set of signed-in providers counts.
 async function piSignedInProviders(accountDir: string): Promise<string[]> {
+  if (loginFilesClosed()) {
+    return []
+  }
   try {
     const authPath = join(accountDir, 'auth.json')
     if ((await stat(authPath)).size > MAX_HASHED_CONFIG_BYTES) {

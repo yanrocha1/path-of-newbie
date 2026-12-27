@@ -24,6 +24,7 @@ import {
   settleLegacyHistoryImport,
   type LegacyHistoryState
 } from './legacy-history-migration'
+import { loginFilesClosed } from '../../../../shared/poe2/login-files'
 
 type LegacySessionConflict = { legacyFilePath: string; runtimeFilePath: string; accountId: string }
 
@@ -31,6 +32,9 @@ type LegacyMigrationMarker = { completedAt: number; migratedHomeCount: number }
 
 export abstract class CodexRuntimeHomeLegacyMigration extends CodexRuntimeHomePaths {
   protected safeMigrateLegacySharedAuth(): void {
+    if (loginFilesClosed()) {
+      return
+    }
     const settings = this.store.getSettings()
     try {
       migrateLegacySharedAuthToPerAccountHome({

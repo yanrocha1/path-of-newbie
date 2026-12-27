@@ -1,0 +1,98 @@
+/* The app's look in one place (docs/path-of-newbie/VISUAL.md): change it here, not in the screens. */
+@font-face {
+  font-family: 'Poe2 Inter';
+  font-weight: 100 900;
+  src: url(../assets/Inter.ttf) format('truetype');
+}
+@font-face {
+  font-family: 'Poe2 Lora';
+  font-weight: 400 700;
+  src: url(../assets/Lora.ttf) format('truetype');
+}
+@font-face {
+  font-family: 'Poe2 Lora';
+  font-style: italic;
+  font-weight: 400 700;
+  src: url(../assets/Lora-Italic.ttf) format('truetype');
+}
+
+/* Orca paints the window's own buttons with these two; they sit on our tabs bar. */
+html:root {
+  --shell-frame: #1a1918;
+  --worktree-sidebar-foreground: #f8eadd;
+}
+
+.poe2,
+.poe2-native,
+[data-activity-portal-container],
+[data-slot='dialog-content'] {
+  --poe2-font: 'Poe2 Inter', Arial, sans-serif;
+  --poe2-title-font: 'Poe2 Lora', Georgia, serif;
+  /* The name of a screen; the Playing panel grows its own with the room. */
+  --poe2-title-size: 40px;
+
+  --poe2-background: #131211;
+  /* Behind words that reach the painting. */
+  --poe2-behind-words: color-mix(in srgb, var(--poe2-background) 78%, transparent);
+  --poe2-surface: #1a1918;
+  --poe2-chat-background: #161514;
+  --poe2-soft: #2a2725;
+  /* One line for everything; the second is the same line on what can be pressed or written in. */
+  --poe2-line: #37332f;
+  --poe2-frame: #59524c;
+  --poe2-well: #100f0e;
+
+  --poe2-text: #f8eadd;
+  --poe2-muted: #c3b9b0;
+  --poe2-quiet: #a49b93;
+  --poe2-off: #c4b6a9;
+  --poe2-hot: #ffb37d;
+  --poe2-italic: #ebc39f;
+  --poe2-accent: #ffac71;
+  --poe2-ink: #24180f;
+  /* The screen that is open, in the band: deeper than the main button. */
+  --poe2-open: #a94b1d;
+  --poe2-open-ink: #fff4e9;
+  --poe2-lit: #ffb476;
+  --poe2-lit-background: #33241a;
+  --poe2-tint: #302620;
+  --poe2-focus: #ffcfaa;
+
+  --poe2-gain: #9fdeb9;
+  --poe2-loss: #ff8681;
+  --poe2-planned: #91b6d0;
+
+  /* The one scale of distances ("Respiro" in VISUAL.md). Checked by tests/poe2-room. */
+  /* A symbol and its word; the least between two things that can be pressed. */
+  --poe2-space-1: 8px;
+  /* Between neighbouring buttons. */
+  --poe2-space-2: 12px;
+  /* Inside a card, and between two cards. */
+  --poe2-space-3: 16px;
+  /* Between the groups of one section, and inside a dialog. */
+  --poe2-space-4: 24px;
+  /* Between sections. */
+  --poe2-space-5: 32px;
+
+  --poe2-chat-gutter: 24px;
+  /* As wide as Orca lets a message be. */
+  --poe2-chat-column: 746px;
+  --poe2-gutter: 48px;
+  --poe2-bar: 76px;
+  /* The one corner of the app: cut on two opposite sides, as on its main button. */
+  --poe2-corner: 9px 0;
+}
+
+/* The conversation's text; use-orca-defaults.ts gives Orca's chat the same sizes. */
+.poe2 {
+  --poe2-chat-size: 15px;
+}
+.poe2[data-text-size='smaller'] {
+  --poe2-chat-size: 13px;
+}
+.poe2[data-text-size='large'] {
+  --poe2-chat-size: 17px;
+}
+.poe2[data-text-size='larger'] {
+  --poe2-chat-size: 20px;
+}

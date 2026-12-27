@@ -1,3 +1,4 @@
+import { closeKeyState } from '../../poe2/api-keys/key-state'
 import type { AcpListingSession, AcpSessionModelDiscovery } from './acp-model-discovery-policy'
 import type { ProviderAcquisitionConnection } from '../../provider-process/provider-acquisition-starts'
 import { waitForProviderExitBeforeDeadline } from '../../provider-process/provider-process-exit-deadline'
@@ -123,7 +124,12 @@ export async function cleanupAcpListingSession(input: {
   exitWaitMs?: number
   shouldRunDeferred?: () => boolean
 }): Promise<void> {
-  const removeFolder = () => input.folder?.remove().catch(() => {})
+  // poe2: a listing with the person's key leaves nothing running with it.
+  const endKey = () => void closeKeyState(input.launch.env?.XDG_STATE_HOME)
+  const removeFolder = () => {
+    endKey()
+    return input.folder?.remove().catch(() => {})
+  }
   const discard = acpListingSessionDiscard(
     input.agent,
     input.listing,
@@ -142,6 +148,7 @@ export async function cleanupAcpListingSession(input: {
   if (input.folder && input.listingProcess && !input.hasExited(input.listingProcess)) {
     input.listingProcess.onExit(() => void removeFolder())
   } else {
+    endKey()
     await input.folder?.remove()
   }
 }

@@ -73,6 +73,11 @@
 /mobile/web-entry/**/*.woff -text
 /mobile/web-entry/**/*.woff2 -text
 
+# What each released version saved stays byte for byte as it wrote it.
+/src/main/poe2/saved-data/examples/** -text
+# poe2: the Windows installer reads this one: BOM and CRLF, or its accents come out wrong.
+/resources/poe2/TERMOS-DE-USO.txt -text whitespace=cr-at-eol
+
 # Generated ACP schemas are checked byte-for-byte against formatted output.
 /src/main/acp/generated/*.generated.ts linguist-generated=true text eol=lf
 # Generated skill bundle artifacts are verified byte-for-byte against fresh output.

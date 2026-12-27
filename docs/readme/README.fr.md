@@ -256,7 +256,7 @@ Associez-la à l'app de bureau pour surveiller et piloter vos agents depuis votr
 
 ## Développement
 
-Envie de contribuer ou de lancer le projet en local ? Consultez notre guide [CONTRIBUTING.md](../../.github/CONTRIBUTING.md).
+Envie de contribuer ou de lancer le projet en local ? Consultez notre guide [CONTRIBUTING.md](../orca/CONTRIBUTING.md).
 
 <a href="https://github.com/stablyai/orca/graphs/contributors">
   <img src="https://contrib.rocks/image?repo=stablyai/orca" alt="Contributeurs Orca" />

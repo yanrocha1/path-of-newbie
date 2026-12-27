@@ -1,9 +1,10 @@
 import { Menu, Tray, nativeTheme, type NativeImage } from 'electron'
 import { isLinuxTrayHostRegistered } from './linux-tray-host'
 import { deferAppKitSceneMutation } from '../window/desktop-integration/appkit-scene-mutation'
-import { createAppIconImage } from '../window/desktop-integration/app-icon'
+import { createTrayIconImage } from '../window/desktop-integration/app-icon'
 import { translateMain } from '../i18n/main-i18n'
 import { buildTrayMenu, safeMenuAction } from './system-tray-menu'
+import { POE2_APP_IDENTITY } from '../../shared/poe2/app-identity'
 import { composeTrayAttentionIcon, tintTrayTemplateForAttention } from './tray-attention-icon'
 import { createMacMenuBarImage, stampMacDevBadge } from './mac-menu-bar-image'
 import { MacMenuBarTray, waitForMacMenuBarRetirement } from './mac-menu-bar-tray'
@@ -57,12 +58,14 @@ let devIndicator: { label: string | null } | null = null
 
 let nativeThemeUpdatedListener: (() => void) | null = null
 
-// Per-worktree tooltips distinguish concurrent dev instances.
+// poe2: use our single-source display name in system tray tooltips.
 function baseTooltip(): string {
   if (!devIndicator) {
-    return 'Orca'
+    return POE2_APP_IDENTITY.displayName
   }
-  return devIndicator.label ? `Orca DEV (${devIndicator.label})` : 'Orca DEV'
+  return devIndicator.label
+    ? `${POE2_APP_IDENTITY.displayName} DEV (${devIndicator.label})`
+    : `${POE2_APP_IDENTITY.displayName} DEV`
 }
 
 // Downscale the app image for Windows' 16px notification-area slot.
@@ -96,7 +99,7 @@ function applyTrayImage(): void {
         tray.setToolTip(
           devIndicator
             ? `${baseTooltip()} - ${translateMain('tray.activityWaitingSuffix', 'activity waiting')}`
-            : translateMain('tray.activityWaiting', 'Orca - activity waiting')
+            : `${POE2_APP_IDENTITY.displayName} - ${translateMain('tray.activityWaitingSuffix', 'activity waiting')}`
         )
         return
       } catch (error) {
@@ -189,10 +192,11 @@ function createSystemTrayForPlatform(opts: SystemTrayOptions): SystemTray | null
       baseTrayImage = stampMacDevBadge(baseTrayImage)
     }
   } else {
-    baseTrayImage = createAppIconImage(opts.appIcon).resize({
-      width: process.platform === 'linux' ? 32 : TRAY_ICON_SIZE,
-      height: process.platform === 'linux' ? 32 : TRAY_ICON_SIZE
-    })
+    // poe2: our own small drawing instead of the shrunk app icon.
+    baseTrayImage = createTrayIconImage(
+      opts.appIcon,
+      process.platform === 'linux' ? 32 : TRAY_ICON_SIZE
+    )
   }
 
   // The helper owns NSStatusItem so AppKit scene deadlocks cannot freeze main.

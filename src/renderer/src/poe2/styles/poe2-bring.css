@@ -1,0 +1,185 @@
+/* Bringing a build from the internet: the steps with their drawings, the drop and what a file of the
+   game's planner says and leaves out. */
+@scope (.poe2) to (.poe2-native) {
+  .bring-guide {
+    display: grid;
+    gap: var(--poe2-space-3);
+    width: 100%;
+    text-align: left;
+  }
+  .bring-guide p {
+    margin: 0;
+    font-size: 15px;
+    line-height: 1.45;
+  }
+  .help > * + * {
+    margin-top: var(--poe2-space-3);
+  }
+  .bring-guide > button {
+    justify-self: start;
+  }
+  .bring-sources {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px var(--poe2-space-4);
+  }
+  .bring-sources button {
+    min-height: 32px;
+    border-bottom: 2px solid transparent;
+    color: var(--poe2-muted);
+    font-size: 15px;
+  }
+  .bring-sources button:hover {
+    color: var(--poe2-focus);
+  }
+  .bring-sources button[aria-pressed='true'] {
+    border-color: var(--poe2-accent);
+    color: var(--poe2-hot);
+  }
+  .bring-steps {
+    display: grid;
+    gap: var(--poe2-space-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    counter-reset: step;
+  }
+  .bring-steps li {
+    display: grid;
+    grid-template-columns: 24px 132px 1fr;
+    align-items: center;
+    gap: var(--poe2-space-3);
+    counter-increment: step;
+  }
+  .bring-steps li::before {
+    content: counter(step);
+    color: var(--poe2-hot);
+    font-family: var(--poe2-title-font);
+    font-size: 22px;
+    text-align: center;
+  }
+  .figure {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--poe2-space-1);
+    min-height: 74px;
+    padding: var(--poe2-space-1);
+    border: 1px solid var(--poe2-frame);
+    background: var(--poe2-well);
+  }
+  .figure b {
+    color: var(--poe2-hot);
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.2;
+    text-align: center;
+  }
+  .figure.page i {
+    width: 100%;
+    height: 5px;
+    background: var(--poe2-frame-inner);
+  }
+  .figure.page i + i {
+    width: 70%;
+    align-self: flex-start;
+  }
+  .figure.page b {
+    margin-top: 3px;
+    padding: 4px var(--poe2-space-1);
+    border: 1px solid var(--poe2-accent);
+    background: var(--poe2-tint);
+  }
+  .figure.page em {
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    width: 18px;
+    height: 18px;
+    border: 2px solid var(--poe2-accent);
+    background: var(--poe2-tint);
+  }
+  .build-drop {
+    position: fixed;
+    z-index: 60;
+    right: 24px;
+    bottom: 24px;
+    left: auto;
+    display: flex;
+    align-items: center;
+    gap: var(--poe2-space-3);
+    max-width: min(460px, calc(100vw - 32px));
+    padding: var(--poe2-space-3) var(--poe2-space-3);
+    border: 1px solid var(--poe2-frame);
+    background: var(--poe2-surface);
+    box-shadow: var(--poe2-frame-shadow);
+    font-size: 15px;
+    line-height: 1.45;
+  }
+  .build-drop p {
+    margin: 0;
+  }
+  .build-drop.over {
+    inset: 16px;
+    justify-content: center;
+    max-width: none;
+    border: 2px dashed var(--poe2-accent);
+    background: #151312d9;
+    color: var(--poe2-hot);
+    font-size: 20px;
+    /* The drop goes to what is under it, so the conversation keeps its own. */
+    pointer-events: none;
+  }
+  .beside-pieces {
+    display: grid;
+    align-content: start;
+    gap: var(--poe2-space-4);
+  }
+  .planner-says .unsaid-line p:first-child {
+    color: var(--poe2-text);
+    font-size: 18px;
+  }
+  .planner-says .unsaid-answers {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--poe2-space-2);
+    margin: var(--poe2-space-3) 0 var(--poe2-space-3);
+  }
+  .planner-notes {
+    margin: var(--poe2-space-5) var(--poe2-gutter) var(--poe2-space-4);
+  }
+  .planner-says p {
+    margin: 0 0 var(--poe2-space-1);
+    color: var(--poe2-muted);
+    font-size: 15px;
+    line-height: 1.5;
+  }
+  .planner-notes ul {
+    max-width: 760px;
+    margin: 0 0 var(--poe2-space-1);
+    padding: 0;
+    list-style: none;
+  }
+  .planner-notes li {
+    padding: var(--poe2-space-2) 0;
+    font-size: 15px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+    white-space: pre-line;
+    user-select: text;
+  }
+}
+
+@media (max-width: 700px) {
+  .poe2 .bring-steps li {
+    grid-template-columns: 20px 104px 1fr;
+    gap: var(--poe2-space-2);
+  }
+  .poe2 .build-drop:not(.over) {
+    right: 16px;
+    bottom: 16px;
+    left: 16px;
+  }
+}

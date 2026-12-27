@@ -9,6 +9,7 @@ import {
   useStructuredAgentSessionHostRecoversRewindOnSend,
   useStructuredAgentSessionHostRewindsFiles
 } from '@/runtime/native-chat/host-capabilities/structured-agent-session-host-capability'
+import { useInsideCompanion } from '@/poe2/chat/companion-surface'
 import { callStructuredAgentSession } from '@/runtime/native-chat/requests/structured-agent-session-call'
 import type { StructuredAgentSessionWrite } from '../../session/structured/writes/use-structured-agent-session-mutate'
 import { useNativeChatRewind, type RewindInput } from './use-native-chat-rewind'
@@ -36,7 +37,9 @@ export function useStructuredAgentSessionRewind(
   const support = useStructuredAgentSessionHostRecoversRewindOnSend(target)
     ? args.support
     : undefined
-  const supportsFileRewind = useStructuredAgentSessionHostRewindsFiles(target)
+  // poe2: our conversations keep no files, so only the messages go back.
+  const plain = useInsideCompanion()
+  const supportsFileRewind = useStructuredAgentSessionHostRewindsFiles(target) && !plain
   const checkCheckpoint = useCallback(
     (itemId: string, signal?: AbortSignal) =>
       callStructuredAgentSession<AgentSessionRewindCheckpointAvailability>(

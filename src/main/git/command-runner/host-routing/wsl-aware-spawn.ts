@@ -1,4 +1,5 @@
 import { spawn, type ChildProcess, type SpawnOptions } from 'node:child_process'
+import { withAiChildEnv } from '@orca/process-host/ai-child-env'
 import { recordSubprocessSpawn } from '../../../diagnostics/main-thread-churn-probe'
 import {
   commandLineLength,
@@ -43,11 +44,16 @@ export function wslAwareSpawn(
     }
   }
   const spawnStartedAt = performance.now()
-  const child = spawn(resolved.binary, resolved.args, {
-    ...spawnOptions,
-    windowsHide: true,
-    cwd: resolved.cwd
-  })
+  const child = spawn(
+    resolved.binary,
+    resolved.args,
+    // poe2: git and ripgrep pass untouched; an AI opened here loses the personal keys.
+    withAiChildEnv(resolved.binary, resolved.args, {
+      ...spawnOptions,
+      windowsHide: true,
+      cwd: resolved.cwd
+    })
+  )
   recordSubprocessSpawn(resolved.binary, resolved.args, performance.now() - spawnStartedAt)
   return child
 }

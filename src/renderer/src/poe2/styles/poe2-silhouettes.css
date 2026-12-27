@@ -1,0 +1,58 @@
+/* Our own drawings of the pieces: forged in the colour of the rarity, or carved in an empty place. */
+@scope (.poe2) to (.poe2-native) {
+  .silhouette {
+    --metal: var(--tone, #a9805f);
+    --stone: var(--metal);
+    overflow: visible;
+  }
+  .silhouette path {
+    fill: var(--shade);
+    stroke: #0d0a08;
+    stroke-width: 0.7;
+    stroke-linejoin: round;
+  }
+  .silhouette .line {
+    fill: none;
+    stroke: var(--shade);
+    stroke-linecap: round;
+  }
+  .silhouette .metal-0 {
+    --shade: color-mix(in oklab, var(--metal) 62%, #fff3e2);
+  }
+  .silhouette .metal-1 {
+    --shade: color-mix(in oklab, var(--metal) 78%, #6b5a4c);
+  }
+  .silhouette .metal-2 {
+    --shade: color-mix(in oklab, var(--metal) 48%, #2a211c);
+  }
+  .silhouette .metal-3 {
+    --shade: color-mix(in oklab, var(--metal) 20%, #17110e);
+  }
+  .silhouette .glow {
+    --shade: color-mix(in oklab, var(--stone) 70%, white);
+  }
+  .silhouette .glow.dim {
+    --shade: color-mix(in oklab, var(--stone) 80%, #1c1210);
+  }
+  .silhouette.forged {
+    filter: drop-shadow(0 3px 4px #000b);
+  }
+  .silhouette.kind-lifeFlask {
+    --stone: #d8433c;
+  }
+  .silhouette.kind-manaFlask {
+    --stone: #3f7fd6;
+  }
+  /* Sunk in the stone: a dark shape whose edges catch a little light. */
+  .silhouette.carved path:is(.metal-0, .metal-1, .metal-2, .metal-3, .glow, .glow.dim) {
+    --shade: #0d0a09;
+    stroke: #75604f;
+    stroke-width: 0.8;
+  }
+  .silhouette.carved path.line {
+    stroke: #75604f;
+  }
+  .silhouette.carved {
+    filter: drop-shadow(0 1px 0 #d9b89452) drop-shadow(0 -1px 0 #000);
+  }
+}

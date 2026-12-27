@@ -1,5 +1,6 @@
 import { useNativeChatRewindConfirm } from '../../slack-mirror/native-chat-slack-mirror'
-import { History } from 'lucide-react'
+import { History, Pencil } from 'lucide-react'
+import { useInsideCompanion } from '@/poe2/chat/companion-surface'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { useTranslate } from '@/i18n/use-translate'
 import type { NativeChatRewindSurface } from './use-native-chat-rewind-host'
@@ -13,6 +14,7 @@ export function NativeChatRewindAction({
 }) {
   const t = useTranslate()
   const confirm = useNativeChatRewindConfirm()
+  const Icon = useInsideCompanion() ? Pencil : History
   const label = t('components.native-chat.rewind.action', 'Rewind to here')
   return (
     <Tooltip>
@@ -29,7 +31,7 @@ export function NativeChatRewindAction({
             }
           }}
         >
-          <History className="size-3.5" />
+          <Icon className="size-3.5" />
         </button>
       </TooltipTrigger>
       <TooltipContent side="top" sideOffset={4}>

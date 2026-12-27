@@ -1,0 +1,67 @@
+import { ipcMain } from 'electron'
+import { isPortugueseItem, itemAlone } from '../../../shared/poe2/copied-item'
+import {
+  isSwapId,
+  POE2_SWAP_CHANNELS,
+  swapRequest,
+  type SwapAnswer
+} from '../../../shared/poe2/swap'
+import { isOrcaAppWindowRenderer } from '../../ipc/renderer-requests/app-restart-request'
+import { tellSwapsFrom } from '../chat/carry-over'
+import type { Poe2BuildStore } from '../build/build-store'
+import type { PobEngineService } from '../engine/pob-engine-service'
+import { itemInEnglish } from '../item-language'
+import { supportGemReader } from './support-gems'
+import { SwapDesk } from './swap-desk'
+import { swapEngine } from './swap-engine'
+import { registerPoe2PlanHandlers } from '../plan/plan-ipc'
+
+/** Registers the swaps the conversation suggests, alone or as the steps of a plan. The window sends names and the person's item;
+ *  never a path, a number of the build or its text. */
+export function registerPoe2SwapHandlers(
+  store: Poe2BuildStore,
+  service: Pick<PobEngineService, 'borrow' | 'plans' | 'getTreeData' | 'pobRoot'>
+): void {
+  const readSupports = supportGemReader(service.pobRoot)
+  const desk = new SwapDesk({
+    store,
+    engine: swapEngine(service),
+    readSupports,
+    readTree: (version) => service.getTreeData(version)
+  })
+  tellSwapsFrom(desk)
+  registerPoe2PlanHandlers(store, service, desk, readSupports)
+
+  const handle = <T>(
+    channel: string,
+    read: (raw: unknown) => T | null,
+    run: (input: T) => Promise<SwapAnswer>
+  ): void => {
+    ipcMain.handle(channel, (event, raw: unknown): Promise<SwapAnswer> => {
+      if (!isOrcaAppWindowRenderer(event.sender)) {
+        throw new Error('Unauthorized renderer for PoE 2 swap IPC')
+      }
+      const input = read(raw)
+      if (input === null) {
+        throw new Error('Invalid PoE 2 swap request')
+      }
+      return run(input)
+    })
+  }
+  const swapId = (raw: unknown): string | null => (isSwapId(raw) ? raw : null)
+
+  handle(POE2_SWAP_CHANNELS.check, swapRequest, async (request) => {
+    // The engine and the build's file only know the game's English.
+    const item =
+      request.itemText !== null && isPortugueseItem(request.itemText)
+        ? await itemInEnglish(itemAlone(request.itemText))
+        : null
+    return !item
+      ? desk.check(request)
+      : item.missed.length > 0
+        ? { status: 'refused', reason: 'lines-missed', name: item.missed.join(' / ') }
+        : desk.check({ ...request, itemText: item.text })
+  })
+  handle(POE2_SWAP_CHANNELS.accept, swapId, (id) => desk.accept(id))
+  handle(POE2_SWAP_CHANNELS.undo, swapId, (id) => desk.undo(id))
+}

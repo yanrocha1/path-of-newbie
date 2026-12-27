@@ -105,6 +105,12 @@ export function fetchWithElectronClientRequest(
           status: response.statusCode,
           statusText: response.statusMessage
         })
+        // poe2: expose the real URL Electron's URLLoader connected to (never leaving response.url empty).
+        const actualUrl = (native as { _urlLoaderOptions?: { url?: unknown } })._urlLoaderOptions
+          ?.url
+        if (typeof actualUrl === 'string' && actualUrl.length > 0) {
+          Object.defineProperty(webResponse, 'url', { value: actualUrl })
+        }
         if (bodyless) {
           native.abort()
         } else {

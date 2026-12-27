@@ -1,0 +1,42 @@
+import type { ptGemOrder } from './pt-gem-order'
+
+export const enGemOrder: Record<keyof typeof ptGemOrder, string> = {
+  gemOrderNote: 'app’s suggestion',
+  gemRaiseFirst: 'Raise first',
+  gemNextSupport: 'Next support',
+  gemNoRaise: 'No gem for now',
+  gemAllPlaced: 'All in place',
+  gemNoSupportYet: 'None for now',
+  gemSupportIn: 'in {skill}',
+  gemPlaced: 'Already in',
+  gemMark: '{name} is already in, support number {n}',
+  gemLater: 'for later, level {n}',
+  gemSameSupports: 'The same supports as {name}',
+  gemPlace: 'Priority {n}',
+
+  gemUncut: '{gem} level {n}',
+  gemUncutUp: '{gem} above its current level',
+  tipUncut: 'Requires {gem} level {n}',
+  tipFamily: 'Same family: {list}',
+  tipFamilyLevel: '{name} (level {n})',
+  tipFamilyThis: '{name} (this one)',
+  tipFamilyThisLevel: '{name} (this one, level {n})',
+
+  gemWhyMain: 'Your main damage',
+  gemWhyMainSkill: 'Your main skill',
+  gemWhyMainAscendancy: 'Main, from your ascendancy',
+  gemWhyMainItem: 'Main, from an item',
+  gemWhyStartsMain: 'Makes the main one work',
+  gemWhyAuthorMain: 'Main, says the guide',
+  gemWhyBoss: 'For bosses',
+  gemWhyCounted: 'Counts in your damage',
+  gemWhyMoreMinions: 'More minions',
+  gemWhyMoreDamage: 'More damage',
+  gemWhyUsesSkills: 'Uses other skills',
+  gemWhyWeakens: 'Weakens the enemy',
+  gemWhyEffect: 'Worth it for the effect',
+  gemWhyGuard: 'Your defence',
+  gemWhyMove: 'Your movement',
+  gemWhyAscendancy: 'From your ascendancy',
+  gemWhyItem: 'From an item'
+}

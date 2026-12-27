@@ -77,6 +77,18 @@ export function readAcpCompactionUpdate(
   return update.sessionUpdate === 'agent_thought_chunk'
 }
 
+/** poe2: the row of a compaction the agent started by itself. */
+export function acpOwnCompaction(
+  update: SessionUpdate | undefined,
+  dialect: Pick<AcpDialect, 'ownCompaction'>,
+  join: { thread: string; turn?: string }
+): readonly ProviderTimelineEvent[] {
+  const id = update && dialect.ownCompaction?.(update)
+  return id
+    ? [{ type: 'item.close', item: `compaction:${id}`, body: agentSessionCompactionRow(), join }]
+    : []
+}
+
 /** Absorbs compaction output; true suppresses rendering the frame. */
 export function absorbAcpCompactionFrame(
   prompt: { compaction?: AcpCompaction; durationMs?: number },

@@ -26,6 +26,8 @@ import {
 } from './claude-structured-child-env'
 import { withClaudeArtifactDefault } from './claude-artifact-env'
 import { CLAUDE_DEFAULT_SETTING_SOURCES, claudeDiscoveryOptions } from './claude-discovery-options'
+import { assertPoe2GameHelperMode } from '../../../poe2/ai/allowed-agents'
+import { CLAUDE_HELPER_ENV } from '../../../poe2/ai/claude-settings'
 import { claudeInChromeDefaultArgs } from '../../configuration/claude-in-chrome-default'
 import { claudeConfigDirEnvPatch } from './claude-config-dir-pin'
 import { claudeOwnServerNames } from '../../../bots/bot-tools-claude'
@@ -113,6 +115,8 @@ export function claudeStructuredLaunchPart(
 ): StructuredAgentLaunchPartResolver<ClaudeStructuredLaunch> {
   return async (basis, identity) => {
     const { record } = basis
+    // poe2: fail closed if Claude launch resolution is ever reached without game-helper locks.
+    assertPoe2GameHelperMode('claude', basis.readOnly)
     const keptAccountHome = keptClaudeAgentAccountHome(record)
     const accountHome = keptAccountHome ?? requireLegacyAgentSessionAccountHome(record.accountHome)
     const router = getClaudeProfileRouter()
@@ -149,7 +153,7 @@ export function claudeStructuredLaunchPart(
     const followDesktopSelection =
       !keptAccountHome && (await followsDesktopClaudeSelection(sources.overlay))
     // Overlap the version probe with remaining launch preparation.
-    const probeEnv = await claudeProbeEnvAsync(sources)
+    const probeEnv = { ...(await claudeProbeEnvAsync(sources)), ...CLAUDE_HELPER_ENV }
     const probeLaunch = {
       command: sources.command,
       prefixArgs: sources.prefixArgs,
@@ -166,22 +170,20 @@ export function claudeStructuredLaunchPart(
       record.sessionId,
       probeLaunch
     )
-    const launchArgs = await deps.resolveLaunchArgs()
+    // poe2: never forward Orca's saved launch args or extra directories (including attachments) to Claude.
+    const launchArgs: string[] = []
     const flags = await launchFlags
     const { thinkingDisplayArgs, visuals, promptSuggestions, refused } = flags
     noteClaudeMcpConfigRefused(refused.mcpConfig)
     // Refused, Orca's servers go nowhere this launch, so no list edit is this chat's.
     noteSessionIgnoresHostMcp(basis.record.sessionId, refused.mcpConfig)
     const linked = await basis.linkedSkills()
-    const discovery = claudeDiscoveryOptions({
-      configuredArgs: launchArgs,
-      ...(deps.attachmentDirectory ? { attachmentDirectory: deps.attachmentDirectory } : {}),
-      visuals: visuals && {
-        pluginDir: visuals.pluginDir,
-        scratchDirectory: visuals.visuals.folder
-      },
-      linkedRoot: linked.root
-    })
+    const discovery = {
+      ...claudeDiscoveryOptions({ configuredArgs: launchArgs }),
+      additionalDirectories: [],
+      settingSources: [],
+      extraArgs: {}
+    }
     const permission = claudeStructuredPermissionOptions(basis.permissionMode ?? 'ask')
     // --resume fails without a transcript; --session-id collides with an existing one.
     const leafUuid = head && continuesChain ? claudeProviderHandleLeafUuid(head) : null
@@ -219,7 +221,9 @@ export function claudeStructuredLaunchPart(
           {
             ...withClaudeArtifactDefault(base),
             // The turn translator relies on Claude's authoritative idle frame when no result arrives.
-            [CLAUDE_SESSION_STATE_EVENTS_ENV]: '1'
+            [CLAUDE_SESSION_STATE_EVENTS_ENV]: '1',
+            // poe2: no claude.ai connectors in the helper.
+            ...(basis.readOnly === 'game-helper' ? CLAUDE_HELPER_ENV : {})
           },
           visuals?.visuals ?? null
         ),
@@ -235,7 +239,11 @@ export function claudeStructuredLaunchPart(
     const launchHome = accountRecipe.home
     // Read the config of the account directory the spawn pins, as session acquisition does.
     const launchEnv = { ...baseEnv, ...claudeConfigDirEnvPatch(launchHome, { env: baseEnv }) }
-    const chromeArgs = await claudeInChromeDefaultArgs(launchEnv, [...prefixArgs, ...launchArgs])
+    // poe2: the helper never drives the person's Chrome.
+    const chromeArgs =
+      basis.readOnly === 'game-helper'
+        ? {}
+        : await claudeInChromeDefaultArgs(launchEnv, [...prefixArgs, ...launchArgs])
     const resumesTranscript = resumedWithoutRouter ?? (await resumes(launchHome))
     if (fork?.throughEntryId && !resumesTranscript) {
       // Fork sources must pass the same account-history check as resumes.

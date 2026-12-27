@@ -25,6 +25,8 @@ import { ensureBundledMobileWebBundleCheckedAsync } from '../runtime/rpc/methods
 import { warmGitBashAvailabilityWithin } from '../pty/shell-startup/git-bash'
 import { MACHINE_NAME_PUBLISH_WAIT_MS } from '../runtime/hosts/platform-probe/runtime-machine-name'
 import { WindowAgentSenderDeltaEncoder } from '../../shared/orchestration/mailbox/agent-sender-publication-delta'
+// poe2: enforce strict runtime RPC method allowlist on desktop IPC calls and subscriptions.
+import { isPoe2AllowedRuntimeRpcMethod } from '../../shared/poe2/rpc-allowlist'
 
 export function registerRuntimeHandlers(runtime: OrcaRuntimeService): void {
   void ensureBundledMobileWebBundleCheckedAsync().catch(() => {})
@@ -143,6 +145,12 @@ export function registerRuntimeHandlers(runtime: OrcaRuntimeService): void {
       if (event.senderFrame !== event.sender.mainFrame) {
         throw new Error('Runtime RPC call must originate from the current main frame')
       }
+      // poe2: deny any runtime RPC method outside our short structured-chat allowlist.
+      if (!isPoe2AllowedRuntimeRpcMethod(args?.method)) {
+        throw new Error(
+          `Blocked by Path of Newbie IPC policy: runtime RPC method not allowed (${String(args?.method)})`
+        )
+      }
       return dispatcher.dispatch(
         {
           id: 'desktop-ipc',
@@ -177,6 +185,12 @@ export function registerRuntimeHandlers(runtime: OrcaRuntimeService): void {
     ): { subscribed: boolean } => {
       if (event.senderFrame !== event.sender.mainFrame) {
         throw new Error('Runtime subscription must originate from the current main frame')
+      }
+      // poe2: deny any runtime subscription outside our short structured-chat allowlist.
+      if (!isPoe2AllowedRuntimeRpcMethod(args?.method)) {
+        throw new Error(
+          `Blocked by Path of Newbie IPC policy: runtime RPC method not allowed (${String(args?.method)})`
+        )
       }
       const senderSubscriptions = desktopSenders.subscriptionsFor(event.sender)
       const connectionId = desktopSenders.connectionIdFor(event.sender)

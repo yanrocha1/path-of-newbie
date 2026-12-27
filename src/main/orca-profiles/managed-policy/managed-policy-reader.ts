@@ -19,6 +19,7 @@ import {
   loadWindowsNativeRegistry,
   type WindowsNativeRegistryValue
 } from '../../windows/windows-native-registry'
+import { POE2_APP_IDENTITY } from '../../../shared/poe2/app-identity'
 
 const OS_TOOL_TIMEOUT_MS = 4_000
 
@@ -210,26 +211,22 @@ export async function readWindowsManagedPolicy(
       return parseRawManagedPolicy(parsed, 'windows-registry')
     }
     if (!result.timedOut && !result.outputTruncated) {
-      // Locale-independent absence check: verify HKLM\SOFTWARE\Policies is readable and neither
-      // StablyAI nor StablyAI\Orca exists as a subkey (restricted ACL on an existing key fails closed).
+      // poe2: check our own Policies vendor/subkey instead of StablyAI\Orca.
+      const { managedPolicyVendor: vendor, managedPolicySubkey: subkey } = POE2_APP_IDENTITY
       const policiesRoot = await queryKey('HKLM\\SOFTWARE\\Policies')
       if (policiesRoot.code === 0 && !policiesRoot.timedOut && !policiesRoot.outputTruncated) {
-        if (!hasWindowsSubkey(policiesRoot.stdout, 'StablyAI', 'HKLM\\SOFTWARE\\Policies')) {
+        if (!hasWindowsSubkey(policiesRoot.stdout, vendor, 'HKLM\\SOFTWARE\\Policies')) {
           return { status: 'none' }
         }
-        const vendorKey = await queryKey('HKLM\\SOFTWARE\\Policies\\StablyAI')
+        const vendorKey = await queryKey(`HKLM\\SOFTWARE\\Policies\\${vendor}`)
         if (!vendorKey.outputTruncated) {
           if (vendorKey.code !== 0 || vendorKey.timedOut) {
-            return invalidWindowsPolicy(
-              'Windows StablyAI managed policy key exists but could not be read.'
-            )
+            return invalidWindowsPolicy(`Windows ${vendor} managed policy key could not be read.`)
           }
-          if (!hasWindowsSubkey(vendorKey.stdout, 'Orca', 'HKLM\\SOFTWARE\\Policies\\StablyAI')) {
+          if (!hasWindowsSubkey(vendorKey.stdout, subkey, `HKLM\\SOFTWARE\\Policies\\${vendor}`)) {
             return { status: 'none' }
           }
-          return invalidWindowsPolicy(
-            'Windows Orca managed policy key exists but could not be read.'
-          )
+          return invalidWindowsPolicy('Windows managed policy key exists but could not be read.')
         }
       }
       // The Policies root failed or output was truncated: fall back to the native registry API.

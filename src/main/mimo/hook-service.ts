@@ -26,6 +26,7 @@ import {
   mirrorEntry,
   safeRemoveOverlay
 } from '../pty/scrollback/overlay-mirror'
+import { loginFilesClosed } from '../../shared/poe2/login-files'
 
 const ORCA_MIMOCODE_PLUGIN_FILE = 'orca-mimocode-status.js'
 const MIMOCODE_HOOKS_DIR = 'mimocode-hooks'
@@ -119,6 +120,9 @@ export class MimoCodeHookService {
 
   /** Older builds kept MiMo data under Orca's MIMOCODE_HOME; move a login made there over once, then mark it migrated. */
   carryOverLegacyAuth(env: Record<string, string | undefined>): void {
+    if (loginFilesClosed()) {
+      return
+    }
     const legacyAuth = join(
       getAppEnvironment().getPath('userData'),
       MIMOCODE_HOOKS_DIR,

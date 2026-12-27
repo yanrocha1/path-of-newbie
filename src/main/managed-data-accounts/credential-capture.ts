@@ -7,6 +7,7 @@ import SyncDatabase from '../sqlite/sync-database'
 import { tableExists } from '../opencode-usage/schema-helpers'
 import { writeSecureFile } from '../../shared/secure-storage/secure-file'
 import type { ManagedDataAccountProvider } from '../../shared/agent-accounts/managed-account-types'
+import { loginFilesClosed } from '../../shared/poe2/login-files'
 
 const credential = lazyZodSchema(() =>
   z.discriminatedUnion('type', [
@@ -87,6 +88,9 @@ export async function captureDataAccountCredentials(
   sourceDataHome: string,
   destinationDataHome: string
 ): Promise<string[]> {
+  if (loginFilesClosed()) {
+    throw new Error('This app does not copy logins.')
+  }
   if (provider === 'devin') {
     const source = join(sourceDataHome, 'devin', 'credentials.toml')
     requireRegularFile(source)

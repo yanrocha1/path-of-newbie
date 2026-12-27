@@ -8,6 +8,7 @@ import {
   type SupportedUiLocale
 } from '../../shared/i18n/ui-locale'
 import { UI_LANGUAGE_SYSTEM, type UiLanguage } from '../../shared/i18n/ui-language'
+import { POE2_APP_IDENTITY } from '../../shared/poe2/app-identity'
 
 let languageGeneration = 0
 
@@ -38,7 +39,9 @@ const orcaI18n = createOrcaI18n({
 })
 
 export const mainI18n: I18nInstance = orcaI18n.i18n
-export const translateMain = orcaI18n.translate
+// poe2: replace Orca with our app display name in localized main-process copy.
+export const translateMain: typeof orcaI18n.translate = (key, fallback, options) =>
+  orcaI18n.translate(key, fallback, options).replace(/\bOrca\b/g, POE2_APP_IDENTITY.displayName)
 export const setMainPluginLanguagePacks = orcaI18n.setPluginLanguagePacks
 
 export function getMainSystemLocale(): string {

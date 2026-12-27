@@ -1,0 +1,83 @@
+{
+  "setupDone": true,
+  "readyToPlaySeen": true,
+  "asksName": true,
+  "language": "pt",
+  "gameLanguage": "en",
+  "spoilers": false,
+  "character": "build",
+  "build": "q905y5-53l",
+  "forgets": 0,
+  "nickname": "Pessoa",
+  "agentName": "",
+  "agentFace": "newbie",
+  "agentStyle": "direct",
+  "aboutMe": "Jogo de arco",
+  "storageRenewed": false,
+  "ai": "claude",
+  "aiLater": false,
+  "levelingView": "road",
+  "art": "class",
+  "textSize": "large",
+  "motion": true,
+  "aiOptions": {},
+  "chatWidth": 522,
+  "panelHidden": false,
+  "chats": {
+    "159d916b-aa15-4653-bd48-a92534a28325": "pt|safe|build|puwdn4-2wj",
+    "a36510b3-cdc9-4656-b81d-3ac590fb4c16": "pt|safe|build|puwdn4-2wj",
+    "8d007122-4f65-4317-8c1b-b1cf377dbb2c": "pt|safe|build|puwdn4-2wj",
+    "537516bd-ad96-4dcf-bbbe-20930e90aee1": "pt|safe|build|puwdn4-2wj",
+    "87bcdece-4f37-4c99-a2ce-481493b164d6": "pt|safe|build|1m5twa7-2yz"
+  },
+  "chatCharacters": {
+    "159d916b-aa15-4653-bd48-a92534a28325": "Gemling Legionnaire · Nível 80",
+    "a36510b3-cdc9-4656-b81d-3ac590fb4c16": "Gemling Legionnaire · Nível 80",
+    "8d007122-4f65-4317-8c1b-b1cf377dbb2c": "Gemling Legionnaire · Nível 80",
+    "537516bd-ad96-4dcf-bbbe-20930e90aee1": "Gemling Legionnaire · Nível 80",
+    "87bcdece-4f37-4c99-a2ce-481493b164d6": "Gemling Legionnaire · Nível 13"
+  },
+  "chatFaces": {
+    "159d916b-aa15-4653-bd48-a92534a28325": "newbie",
+    "a36510b3-cdc9-4656-b81d-3ac590fb4c16": "newbie",
+    "8d007122-4f65-4317-8c1b-b1cf377dbb2c": "newbie",
+    "537516bd-ad96-4dcf-bbbe-20930e90aee1": "newbie",
+    "87bcdece-4f37-4c99-a2ce-481493b164d6": "newbie"
+  },
+  "chatFollows": {},
+  "chatBuilds": {
+    "builds": {
+      "[\"mercenary\",\"gemling legionnaire\",\"\"]": {
+        "label": "Mercenary · Gemling Legionnaire",
+        "level": 80,
+        "main": {
+          "claude": "87bcdece-4f37-4c99-a2ce-481493b164d6"
+        },
+        "latest": "87bcdece-4f37-4c99-a2ce-481493b164d6"
+      }
+    },
+    "of": {
+      "[\"mercenary\",\"gemling legionnaire\",\"\"]|at 2026-12-27T02:27:06.206Z": "[\"mercenary\",\"gemling legionnaire\",\"\"]",
+      "[\"mercenary\",\"gemling legionnaire\",\"\"]|same qkp92p-esl": "[\"mercenary\",\"gemling legionnaire\",\"\"]",
+      "[\"mercenary\",\"gemling legionnaire\",\"\"]|same 1qgasbn-eob": "[\"mercenary\",\"gemling legionnaire\",\"\"]",
+      "[\"mercenary\",\"gemling legionnaire\",\"\"]|same dcpppp-eqp": "[\"mercenary\",\"gemling legionnaire\",\"\"]"
+    },
+    "whose": {
+      "87bcdece-4f37-4c99-a2ce-481493b164d6": "[\"mercenary\",\"gemling legionnaire\",\"\"]"
+    },
+    "current": "[\"mercenary\",\"gemling legionnaire\",\"\"]"
+  },
+  "chatListOpen": null,
+  "notes": [
+    "Guardar o anel de vida inventado",
+    "Não vender o arco",
+    "Jogo só no fim de semana",
+    "Prefiro builds baratas"
+  ],
+  "asks": [
+    "Explique em uma frase"
+  ],
+  "buildId": "puwdn4-2wj",
+  "atlas": "",
+  "atlasOpen": false
+}

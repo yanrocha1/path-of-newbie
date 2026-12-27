@@ -19,7 +19,6 @@ import {
 } from './NativeChatComposerToolbar'
 import { NativeChatSessionOptionPickers } from '../../session/options/controls/NativeChatSessionOptionPickers'
 import type { NativeChatHarnessSwitchControl } from '../../session/options/structured/use-native-chat-harness-switch'
-import { NativeChatComposerPermissionPicker } from '../../session/options/controls/NativeChatPermissionModePicker'
 import { NativeChatComposerGoalChip } from './NativeChatComposerGoalChip'
 import { NativeChatComposerPrimaryButton } from './NativeChatComposerPrimaryButton'
 import { NativeChatAttachButton } from './NativeChatAttachButton'
@@ -109,7 +108,6 @@ export const NativeChatComposerActions = memo(function NativeChatComposerActions
   onExitGoalMode,
   contextUsage,
   focusComposer,
-  agent,
   launchPrompt = false
 }: NativeChatComposerActionsProps): React.JSX.Element {
   const t = useTranslate()
@@ -232,18 +230,7 @@ export const NativeChatComposerActions = memo(function NativeChatComposerActions
   const left: NativeChatComposerControl[] = [
     { id: 'attach', priority: 6, content: attach },
     ...(roomReplies ? [{ id: 'room-replies', priority: 6, content: roomReplies }] : []),
-    {
-      id: 'permissions',
-      priority: 5,
-      content: (
-        <NativeChatComposerPermissionPicker
-          surface={sessionOptionsSurface}
-          snapshot={sessionOptionsSnapshot}
-          {...(agent ? { agent } : {})}
-          switchAgent={harnessSwitch?.pendingSwitch?.agent}
-        />
-      )
-    },
+    // poe2: no permission picker; the AI's limits are fixed.
     ...(mode
       ? [
           {

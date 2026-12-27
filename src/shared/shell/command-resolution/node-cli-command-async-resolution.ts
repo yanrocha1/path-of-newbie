@@ -1,5 +1,5 @@
+import { programsHome } from '../../poe2/person-home'
 import { AsyncLocalStorage } from 'node:async_hooks'
-import { homedir } from 'node:os'
 import { PromiseSettlementWaiters } from '../../concurrency/promise-settlement-waiters'
 import { runCliFsReadsAsync, type AsyncCliFsReadOptions } from './cli-fs-reads'
 import {
@@ -39,7 +39,7 @@ function lookupPassKey(commandName: string, options: AsyncResolveCommandOptions)
   }
   const platform = options.platform ?? process.platform
   const pathEnv = options.pathEnv ?? process.env.PATH ?? process.env.Path ?? null
-  const homePath = options.homePath ?? homedir()
+  const homePath = options.homePath ?? programsHome()
   return JSON.stringify([
     commandName,
     platform,

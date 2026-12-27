@@ -20,6 +20,11 @@
       "types": "./dist/native-executable-resolution.d.ts",
       "default": "./dist/native-executable-resolution.js"
     },
+    "./ai-child-env": {
+      "orca-source": "./src/ai-child-env.ts",
+      "types": "./dist/ai-child-env.d.ts",
+      "default": "./dist/ai-child-env.js"
+    },
     "./native-process-spawn": {
       "orca-source": "./src/native-process-spawn.ts",
       "types": "./dist/native-process-spawn.d.ts",

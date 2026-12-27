@@ -1,3 +1,4 @@
+import { antigravityBusy } from '../../poe2/antigravity/busy'
 import { isAbsolute } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import {
@@ -277,6 +278,11 @@ export async function acpDispatchPrompt(
   },
   prependedContext?: AgentSessionPrependedContext
 ): Promise<ContentBlock[] | AgentJournalDispatchRejection> {
+  // poe2: one answer of the Antigravity account at a time.
+  const busy = antigravityBusy(session)
+  if (busy) {
+    return busy
+  }
   if (isWithheldCommand(body, session.spec.dialect.withheldCommands ?? [])) {
     return agentSessionFailureWords(agentSessionFailureFact('commandUnavailable'), {
       surface: 'rejection',

@@ -1,0 +1,48 @@
+/* The card of a whole Atlas route, over the look of .poe2-swap. */
+.route-offer > header > b {
+  overflow-wrap: anywhere;
+}
+.route-offer .route-trees,
+.route-offer .route-steps {
+  margin: var(--poe2-space-2) 0;
+  padding: 0;
+  list-style: none;
+}
+.route-offer .route-trees li {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--poe2-space-2);
+  padding: var(--poe2-space-1) 0;
+  border-top: 1px solid var(--poe2-line);
+}
+.route-offer .route-start {
+  margin: var(--poe2-space-2) 0 0;
+  color: var(--poe2-muted);
+}
+.route-offer .route-steps {
+  margin-top: var(--poe2-space-1);
+  counter-reset: step;
+}
+.route-offer .route-steps li {
+  counter-increment: step;
+  overflow-wrap: anywhere;
+}
+.route-offer .route-steps li::before {
+  display: inline-block;
+  min-width: 24px;
+  color: var(--poe2-hot);
+  font-weight: 600;
+  content: counter(step);
+}
+.route-offer .swap-buttons {
+  margin-top: var(--poe2-space-3);
+}
+/* The field under it stays on the screen. */
+.route-question {
+  max-height: max(190px, calc(100vh - 430px));
+  overflow-y: auto;
+}
+/* A click there already answers. */
+.route-question button.min-w-23 {
+  display: none;
+}

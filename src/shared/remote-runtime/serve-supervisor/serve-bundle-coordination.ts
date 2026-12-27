@@ -1,9 +1,10 @@
 /** Keep bundle-keyed coordination outside the macOS app being replaced so desktop installs can park supervised serve processes. */
 import { createHash } from 'node:crypto'
 import { dirname, join, win32 } from 'node:path'
+import { POE2_APP_IDENTITY } from '../../poe2/app-identity'
 
-/** launchd label prefix `orca serve service install` writes; only those supervisors register. */
-export const SERVE_LAUNCHD_LABEL_PREFIX = 'com.stablyai.orca.serve'
+// poe2: isolate serve launchd label prefix from installed Orca.
+export const SERVE_LAUNCHD_LABEL_PREFIX = `${POE2_APP_IDENTITY.appId}.serve`
 export const SERVE_COORDINATION_PROTOCOL = 1
 /** orcad restarts its own browser helper; under the serve prefix so older installers park it too. */
 export const ORCAD_BROWSER_PARK_LABEL = `${SERVE_LAUNCHD_LABEL_PREFIX}.orcad-browser`
@@ -46,7 +47,8 @@ export function macAppBundleOf(executable: string): string | null {
 
 /** Electron's default macOS userData base, shared by every profile of one user. */
 export function macCoordinationRoot(homeDir: string): string {
-  return join(homeDir, 'Library', 'Application Support', 'orca')
+  // poe2: isolate macOS bundle coordination dir from installed Orca.
+  return join(homeDir, 'Library', 'Application Support', POE2_APP_IDENTITY.userDataDirName)
 }
 
 export function bundleCoordinationDir(realBundlePath: string, macUserDataRoot: string): string {
@@ -194,7 +196,8 @@ export function windowsLocalAppDataRoot(
 }
 
 export function windowsInstallLockPath(localAppDataRoot: string): string {
-  return join(localAppDataRoot, 'Orca', 'install.lock')
+  // poe2: isolate %LOCALAPPDATA% install.lock from installed Orca.
+  return join(localAppDataRoot, POE2_APP_IDENTITY.localDataDirName, 'install.lock')
 }
 
 /** Pure ASCII PID written by NSIS; reject empty or malformed contents so stale bytes never hold. */

@@ -20,6 +20,7 @@ import {
 } from './config/build-plugins/sandboxed-script-bundles'
 import { createMainLocaleSubsetPlugin } from './config/build-plugins/main-locale-subset'
 import { createMainEnglishSourceGuardPlugin } from './config/build-plugins/main-english-source-guard'
+import { createScreenNoticePlugin } from './config/build-plugins/license-notice'
 import { createSucraseUnusedTransformersPlugin } from './config/build-plugins/sucrase-unused-transformers'
 import { createKatexWoff2OnlyPlugin } from './config/build-plugins/katex-woff2-only'
 import { createMinifyLocaleJsonPlugin } from './config/build-plugins/minify-locale-json'
@@ -284,7 +285,8 @@ export const electronViteConfig: UserConfig = {
       createInlinedWasmAssetsPlugin({ keepInlined: ['pierre-highlights-emitter'] }),
       createPierreHighlightsCoreAliasPlugin(),
       createPierreDiffsShikiStubPlugin(),
-      createViteCacheRetentionPlugin()
+      createViteCacheRetentionPlugin(),
+      createScreenNoticePlugin()
     ],
     worker: {
       format: 'es',
@@ -310,6 +312,8 @@ export const electronViteConfig: UserConfig = {
           index: resolve('src/renderer/index.html'),
           popout: resolve('src/renderer/popout.html'),
           space: resolve('src/renderer/space.html'),
+          // poe2: the second screen and the mini window over the game.
+          glance: resolve('src/renderer/glance.html'),
           web: resolve('src/renderer/web-index.html')
         }
       }

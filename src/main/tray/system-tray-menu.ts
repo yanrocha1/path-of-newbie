@@ -2,6 +2,7 @@ import { translateMain } from '../i18n/main-i18n'
 import { quitAndStopAllSessionsMenuText } from '../menu/app-menu-quit-item'
 import type { TrayMenuItem } from './mac-menu-bar-tray'
 import type { SystemTrayOptions } from './system-tray'
+import { POE2_APP_IDENTITY } from '../../shared/poe2/app-identity'
 
 // Tray/menu listeners lack IPC promise guards; contain action failures rather than throw fatally into main.
 export function safeMenuAction(action: () => void): () => void {
@@ -25,22 +26,18 @@ export function buildTrayMenu(opts: SystemTrayOptions, devLabel: string | null):
       : []),
     {
       id: 'open',
-      label: translateMain('tray.openOrca', 'Open Orca'),
+      // poe2: show our localized app display name in the tray menu.
+      label: translateMain('tray.openOrca', `Open ${POE2_APP_IDENTITY.displayName}`),
       click: safeMenuAction(() => opts.onOpen())
     },
     { type: 'separator' },
-    // Share app-menu translation keys so tray labels cannot drift.
+    // poe2: remove Check for Updates from the tray menu.
     ...(process.platform === 'darwin'
       ? ([
           {
             id: 'settings',
             label: translateMain('menu.settings', 'Settings'),
             click: safeMenuAction(() => opts.onOpenSettings())
-          },
-          {
-            id: 'updates',
-            label: translateMain('menu.checkForUpdates', 'Check for Updates...'),
-            click: safeMenuAction(() => opts.onCheckForUpdates())
           },
           { type: 'separator' }
         ] satisfies TrayMenuItem[])

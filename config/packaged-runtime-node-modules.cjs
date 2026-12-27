@@ -44,6 +44,8 @@ const PACKAGED_RUNTIME_PACKAGE_ROOTS = [
   '@parcel/watcher',
   'i18next',
   'jsonc-parser',
+  // poe2: native N-API FFI bridge for PoB2 lua51.dll inside utilityProcess.
+  'koffi',
   'node-pty',
   'smol-toml',
   'ssh2',

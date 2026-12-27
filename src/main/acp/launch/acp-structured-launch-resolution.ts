@@ -5,7 +5,7 @@ import {
 import { resolveAcpVersionedSpec } from './acp-launch-version'
 import type { McpServer } from '../generated/acp-protocol.generated'
 import { botToolsOffInstruction } from '../../bots/bot-launch-tools'
-import { withSessionMcpToolsEnv } from '../../mcp-servers/session-mcp-tools'
+import { withLoopbackNoProxy, withSessionMcpToolsEnv } from '../../mcp-servers/session-mcp-tools'
 import { acpSpecRelays } from '../process/acp-relay-work-markers'
 import * as launchMcp from './acp-structured-launch-mcp'
 import {
@@ -41,6 +41,9 @@ import {
   canLoadAcpVisuals,
   type AcpVisualsLaunchFields
 } from './acp-visuals-instructions'
+import { assertPoe2GameHelperMode } from '../../poe2/ai/allowed-agents'
+import { keyedLaunchEnv } from '../../poe2/api-keys/key-launch'
+import { withOpenCodeDoor } from '../../poe2/game-files/opencode-door'
 import { withAcpToolFreeFolder } from '../session/acp-tool-free-run'
 export { acpProcessEnvironment } from './acp-launch-invocation'
 
@@ -162,7 +165,8 @@ async function readAcpLaunchInvocation(
     { env, envToDelete: scrubbed },
     process.platform,
     authEnv,
-    spec.env
+    // poe2: the models of the person's own key can only be listed with it.
+    { ...spec.env, ...(deps.chat === undefined ? keyedLaunchEnv(spec.agent) : {}) }
   )
   const kept =
     deps.chat !== undefined &&
@@ -189,6 +193,8 @@ export function acpStructuredLaunchPart(
 ): StructuredAgentLaunchPartResolver<AcpStructuredLaunch> {
   return withAcpToolFreeFolder(deps, async (basis, identity) => {
     const { record } = basis
+    // poe2: fail closed if an unhardened ACP provider or a launch without game-helper reaches here.
+    assertPoe2GameHelperMode(agentSpec.agent, basis.readOnly)
     const movedHome = await homeBeforeFirstTurn(agentSpec, record, basis, deps.dataDirectory)
     const accountHome = movedHome ?? record.accountHome
     const invocation = await resolveAcpLaunchInvocation(agentSpec, accountHome, {
@@ -292,8 +298,6 @@ export function acpStructuredLaunchPart(
         args: [...prefixArgs, ...args],
         fullAccess,
         ...(allowUserOverrides ? {} : { allowUserOverrides: false }),
-        ...visualsPack.fields,
-        ...(mcpServers.length > 0 ? { mcpServers } : {}),
         orcaMcpServerNames,
         ...(tools.botId || basis.readOnly ? { botScopedMcp: true as const } : {}),
         ...(tools.hostMcpConfigAbsent && !tools.botId && !basis.readOnly
@@ -316,11 +320,14 @@ export function acpStructuredLaunchPart(
           dialect: spec.dialect,
           providerHandleChain: record.providerHandleChain,
           savedSession: deps.savedSession
-        })
+        }),
+        // poe2: the app's own reading tools, open only while this program runs. Last, so that
+        // nothing above can fail and leave them open.
+        ...(await withOpenCodeDoor(identity.sessionId, visualsPack.fields, mcpServers))
       },
       env: launchMcp.withDirectBridgedMcpEnv(
         spec,
-        visualsPack.applyEnv(withSessionMcpToolsEnv(launched.env, tools))
+        withLoopbackNoProxy(visualsPack.applyEnv(withSessionMcpToolsEnv(launched.env, tools)))
       ),
       inheritedEnvToDelete: [
         ...launched.envToDelete,

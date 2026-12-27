@@ -1,0 +1,330 @@
+/* Atlas, Shop, Browser and No character: the drawing, one explanation and a panel of rows. */
+@scope (.poe2) to (.poe2-native) {
+  .intro-screen {
+    position: relative;
+    min-height: 100%;
+    padding-bottom: var(--poe2-space-5);
+  }
+  .intro-screen > * {
+    position: relative;
+  }
+  .intro-screen > .class-art {
+    position: absolute;
+    width: min(50%, 640px);
+  }
+  .intro {
+    max-width: 580px;
+    padding: var(--poe2-space-4) var(--poe2-gutter) var(--poe2-space-5);
+  }
+  /* Right under the screen's own title it is one more line of it. */
+  .intro > .screen-title + h2 {
+    margin-top: var(--poe2-space-2);
+    font: 500 17px var(--poe2-font);
+  }
+  .intro > .screen-title + h2 + p {
+    margin-top: 4px;
+  }
+  .intro > p {
+    margin: var(--poe2-space-2) 0 var(--poe2-space-4);
+    font-size: 17px;
+  }
+  .panel {
+    margin: 0 var(--poe2-gutter);
+  }
+  /* Beside the drawing, not over it. */
+  .panel > .muted {
+    max-width: 520px;
+    margin-top: var(--poe2-space-3);
+    text-shadow:
+      0 0 5px var(--poe2-background),
+      0 0 9px var(--poe2-background);
+    font-size: 14px;
+  }
+  .ruled {
+    display: flex;
+    align-items: center;
+    gap: var(--poe2-space-3);
+    margin-bottom: var(--poe2-space-1);
+  }
+  .ruled > i {
+    flex: 1;
+    height: 1px;
+    background: var(--poe2-line);
+  }
+  .ruled > span {
+    font-size: 14px;
+  }
+  .ruled > span:empty {
+    display: none;
+  }
+  .panel-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+    gap: 0 var(--poe2-space-5);
+  }
+  .found-builds {
+    margin-bottom: var(--poe2-space-4);
+  }
+  .panel-grid + .action {
+    margin-top: var(--poe2-space-3);
+  }
+  .panel-row {
+    display: flex;
+    align-items: center;
+    gap: var(--poe2-space-3);
+    width: 100%;
+    min-height: 76px;
+    padding: var(--poe2-space-2) 4px;
+    border-bottom: 1px solid var(--poe2-line);
+    color: var(--poe2-text);
+    text-align: left;
+  }
+  button.panel-row:hover {
+    background: #ffac7112;
+  }
+  .panel-row > span {
+    flex: 1;
+    min-width: 0;
+  }
+  .panel-row > .item-icon {
+    color: var(--poe2-hot);
+  }
+  .panel-row small {
+    display: block;
+    margin-top: var(--poe2-space-1);
+    overflow: hidden;
+    color: var(--poe2-muted);
+    font-size: 14px;
+    text-overflow: ellipsis;
+  }
+}
+
+/* The tree of a build: the map and what it says beside it. */
+@scope (.poe2) to (.poe2-native) {
+  .tree-screen {
+    display: flex;
+    flex-direction: column;
+    min-height: 100%;
+    padding: var(--poe2-space-4) var(--poe2-gutter) var(--poe2-space-4);
+  }
+  .tree-screen > .phases {
+    max-width: none;
+    margin: var(--poe2-space-3) 0 0;
+  }
+  .tree-and-notes {
+    display: grid;
+    flex: 1;
+    grid-template-columns: minmax(0, 1fr) clamp(300px, 37.5%, 400px);
+    gap: var(--poe2-space-4);
+    margin-top: var(--poe2-space-3);
+  }
+  .tree-map,
+  .tree-wait {
+    --strip: 60px;
+    position: relative;
+    min-height: 520px;
+    border: 1px solid var(--poe2-line);
+    background: var(--poe2-well);
+  }
+  /* All of it in sight, however long the notes beside it get. */
+  .tree-and-notes > .tree-map {
+    position: sticky;
+    top: 16px;
+    align-self: start;
+    height: clamp(520px, calc(100vh - 257px), 1100px);
+  }
+  .tree-wait {
+    display: grid;
+    place-items: center;
+    align-content: center;
+    gap: var(--poe2-space-3);
+    padding: var(--poe2-space-4);
+    color: var(--poe2-muted);
+    text-align: center;
+  }
+  /* The words and the buttons keep a strip at the foot: nothing of the drawing is under them. */
+  .tree-map canvas {
+    position: absolute;
+    inset: 0 0 var(--strip);
+    width: 100%;
+    height: calc(100% - var(--strip));
+    cursor: grab;
+    touch-action: none;
+  }
+  .tree-map canvas:active {
+    cursor: grabbing;
+  }
+  .tree-map canvas.over-point {
+    cursor: pointer;
+  }
+  .tree-map .tools,
+  .tree-legend {
+    position: absolute;
+    z-index: 1;
+    bottom: 10px;
+    color: var(--poe2-muted);
+    font-size: 14px;
+  }
+  .tree-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px var(--poe2-space-3);
+    /* The map's own buttons sit at the right of the same strip. */
+    right: 216px;
+    left: 18px;
+    line-height: 1.25;
+    padding: var(--poe2-space-1) 0;
+    pointer-events: none;
+  }
+  .tree-legend span {
+    display: flex;
+    align-items: center;
+    gap: var(--poe2-space-1);
+  }
+  .tree-legend span::before {
+    content: '';
+    width: 11px;
+    height: 11px;
+    border: 2px solid #ffd785;
+    border-radius: 50%;
+    background: #ffd785;
+  }
+  .tree-legend .next::before {
+    border-color: #ffb37d;
+    background: none;
+    box-shadow: 0 0 6px #ffb37d;
+  }
+  .tree-legend .leaving::before {
+    border-color: #ff6b57;
+    background: none;
+  }
+  .tree-legend .later::before {
+    border-color: var(--poe2-planned);
+    background: none;
+  }
+  .tree-map .tools {
+    display: flex;
+    right: 12px;
+    border: 1px solid var(--poe2-line);
+    color: var(--poe2-hot);
+  }
+  .tree-map .tools button {
+    justify-content: center;
+    min-width: 38px;
+    height: 40px;
+    font-size: 20px;
+  }
+  .tree-map .tools .fit {
+    padding: 0 var(--poe2-space-2);
+    border-inline: 1px solid var(--poe2-line);
+    font-size: 14px;
+  }
+  .tree-map .tools button:hover {
+    background: var(--poe2-tint);
+  }
+  .tree-notes .count {
+    display: flex;
+    align-items: center;
+    gap: var(--poe2-space-2);
+  }
+  .tree-notes .count strong {
+    color: var(--poe2-hot);
+    font: 550 40px var(--poe2-title-font);
+  }
+  .tree-notes p {
+    margin: var(--poe2-space-1) 0;
+    font-size: 15px;
+    white-space: pre-line;
+  }
+  .tree-notes .ruled:not(:first-child) {
+    margin-top: var(--poe2-space-4);
+  }
+  .chosen-point {
+    margin-top: var(--poe2-space-3);
+  }
+  .tree-notes .panel-row {
+    min-height: 66px;
+    padding: var(--poe2-space-2) 0;
+  }
+  .tree-notes button.panel-row {
+    padding-inline: var(--poe2-space-2);
+  }
+  .tree-notes h2 {
+    margin: var(--poe2-space-2) 0;
+    color: var(--poe2-focus);
+    font-size: 22px;
+  }
+  .tree-notes h2 mark {
+    margin-left: var(--poe2-space-1);
+    vertical-align: 3px;
+  }
+  .tree-notes > :is(.primary, .secondary) {
+    margin-top: var(--poe2-space-3);
+  }
+  .named-points {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--poe2-space-1);
+    max-height: 176px;
+    margin-top: var(--poe2-space-2);
+    overflow: auto;
+  }
+  /* The whole page rolls beside the map: a second roll inside would cut a row in half. */
+  .tree-notes .named-points {
+    max-height: none;
+  }
+  .named-points button {
+    padding: var(--poe2-space-1) var(--poe2-space-2);
+    border: 1px solid var(--poe2-line);
+    font-size: 14px;
+  }
+  .named-points button:hover,
+  .named-points button[aria-pressed='true'] {
+    border-color: var(--poe2-hot);
+    color: var(--poe2-hot);
+  }
+}
+
+@container panel (max-width: 860px) {
+  .poe2 .tree-and-notes {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .poe2 .tree-and-notes > .tree-map {
+    position: relative;
+    top: 0;
+    height: auto;
+  }
+}
+@container panel (max-width: 580px) {
+  .poe2 .tree-screen {
+    padding-top: var(--poe2-space-3);
+  }
+  .poe2 .tree-map,
+  .poe2 .tree-wait {
+    min-height: 460px;
+  }
+  /* Side by side they would cover each other. */
+  .poe2 .tree-map {
+    --strip: 104px;
+  }
+  .poe2 .tree-map .tree-legend {
+    right: 14px;
+    bottom: 54px;
+    left: 14px;
+    justify-content: center;
+  }
+  .poe2 .intro {
+    padding-bottom: var(--poe2-space-4);
+  }
+  /* The words keep to the left of the face. */
+  .poe2 .intro > p {
+    max-width: 200px;
+  }
+}
+
+/* Four in a row or two and two: never three and one left alone. */
+@container panel (min-width: 600px) and (max-width: 1199px) {
+  .poe2 .panel-grid:has(> :nth-child(4):last-child) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

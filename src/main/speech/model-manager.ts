@@ -4,7 +4,8 @@ import { join, relative, resolve } from 'node:path'
 import type { SpeechModelState, SpeechModelStatus } from '../../shared/speech/speech-types'
 import { SPEECH_MODEL_CATALOG, getCatalogModel, isLocalSpeechModel } from './model-catalog'
 import type { SpeechModelDownload } from './model-download-catalog'
-import { downloadSileroVadInBackground, speechModelDownload } from './speech-vad-model'
+import * as vad from './speech-vad-model'
+import { speechModelDownload } from './speech-vad-model'
 import { hasCloudSpeechCredentials } from './cloud-transcription-target'
 import { getSupportedSpeechModels } from './speech-platform-support'
 import {
@@ -109,6 +110,9 @@ export class ModelManager extends SpeechModelDownloadTransport {
 
     const modelDir = this.getModelDir(modelId)
     if (existsSync(modelDir) && hasSpeechModelFiles(manifest.downloadFiles, modelDir)) {
+      if (vad.lacksSileroVad(this, modelId)) {
+        return { id: modelId, status: 'not-downloaded' }
+      }
       const state: SpeechModelState = { id: modelId, status: 'ready' }
       this.modelStates.set(modelId, state)
       return state
@@ -157,6 +161,7 @@ export class ModelManager extends SpeechModelDownloadTransport {
 
     const modelDir = this.getModelDir(modelId)
     if (existsSync(modelDir) && hasSpeechModelFiles(manifest.downloadFiles, modelDir)) {
+      await vad.downloadSileroVadFor(this, modelId)
       this.updateState(modelId, 'ready')
       return
     }
@@ -201,10 +206,11 @@ export class ModelManager extends SpeechModelDownloadTransport {
       }
 
       await swapInSpeechModelDir(stagingDir, modelDir)
-      this.updateState(modelId, 'ready')
-      if (getCatalogModel(modelId)?.files?.some((file) => file.endsWith('.gguf'))) {
-        downloadSileroVadInBackground(this)
+      await vad.downloadSileroVadFor(this, modelId)
+      if (aborted) {
+        return
       }
+      this.updateState(modelId, 'ready')
     } catch (err) {
       if (!aborted) {
         console.error('[speech] Model download failed:', modelId, err)
@@ -220,6 +226,7 @@ export class ModelManager extends SpeechModelDownloadTransport {
   }
 
   cancelDownload(modelId: string): void {
+    vad.cancelSileroVadFor(this, modelId)
     const handle = this.activeDownloads.get(modelId)
     if (handle) {
       handle.abort()

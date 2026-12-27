@@ -16,6 +16,9 @@ import { runClaudeCommandProcess } from './sign-in/claude-command-process'
 import { runClaudeLoginSession } from './sign-in/claude-login-session'
 import { runClaudePastedCodeLogin } from './sign-in/claude-pasted-code-login'
 import type { HostAccountSignInChannel } from '../../shared/agent-accounts/host-account-sign-in-types'
+import type { BrowserLogin } from '../poe2/sign-in/sign-in-program'
+import { rememberClaudeAccounts } from '../poe2/accounts/saved-claude-login'
+import { SignInWaiting } from '../poe2/sign-in/sign-in-waiting'
 import type { ClaudeRuntimeAuthService } from './runtime-auth-service'
 import type { ClaudeAccountSelectionTarget } from './selection/runtime-selection'
 import {
@@ -51,6 +54,11 @@ export class ClaudeAccountService {
   private cancelPendingClaudeLogin: (() => boolean) | null = null
   private pendingSignInLink: Promise<string | null> | null = null
   private openWslSignInLink: ((signInLink: string) => void) | null = null
+  /** poe2: signs in on this PC with no console, the app opening the page itself. */
+  browserLogin: BrowserLogin | null = null
+  /** poe2: signs in without ever overwriting another account; null adds one. */
+  signInKeeping: ((again: string | null) => Promise<ClaudeRateLimitAccountsState>) | null = null
+  private readonly signInWaiting = new SignInWaiting()
   private readonly selection: ClaudeAccountSelection
   private readonly registration: ClaudeAccountRegistration
 
@@ -63,6 +71,7 @@ export class ClaudeAccountService {
       },
     private readonly runLoginCommand = runClaudeCommandProcess
   ) {
+    rememberClaudeAccounts(() => store.getSettings().claudeManagedAccounts)
     this.mutations = new HostAccountMutationQueue('claude', store, (id) =>
       runtimeAuth.router.coveredBySystemDefault(id)
     )
@@ -73,7 +82,8 @@ export class ClaudeAccountService {
       store,
       rateLimits,
       runtimeAuth,
-      selection: this.selection
+      selection: this.selection,
+      allowsCopy: () => this.signInKeeping !== null
     })
   }
 
@@ -147,7 +157,8 @@ export class ClaudeAccountService {
   }
 
   cancelPendingLogin(): boolean {
-    return this.cancelPendingClaudeLogin?.() ?? false
+    const waiting = this.signInWaiting.cancel()
+    return this.cancelPendingClaudeLogin?.() || waiting
   }
 
   /** The desktop supplies an opener; orcad leaves this unset. */
@@ -304,28 +315,35 @@ export class ClaudeAccountService {
     // Expose the link promise before queueing so the renderer can request it immediately.
     const signInLink = copyLink ? Promise.withResolvers<string | null>() : null
     this.pendingSignInLink = signInLink?.promise ?? null
-    return this.serializeMutation(async () => {
-      try {
-        return await this.registration.signIn(request, (folder) =>
-          runClaudeLoginSession(
-            folder,
-            {
-              runCommand: this.runProxiedLoginCommand,
-              setCancel: (cancel) => {
-                this.cancelPendingClaudeLogin = cancel
+    return this.signInWaiting.run('Claude sign-in was cancelled.', (begin) =>
+      this.serializeMutation(async () => {
+        try {
+          return await this.registration.signIn(request, async (folder) => {
+            begin()
+            const setCancel = (cancel: (() => boolean) | null): void => {
+              this.cancelPendingClaudeLogin = cancel
+            }
+            if (this.browserLogin && !copyLink && folder.wslDistro === null) {
+              return this.browserLogin(folder.windowsPath, setCancel, this.store.getSettings())
+            }
+            return runClaudeLoginSession(
+              folder,
+              {
+                runCommand: this.runProxiedLoginCommand,
+                setCancel,
+                openWslSignInLink: this.openWslSignInLink
               },
-              openWslSignInLink: this.openWslSignInLink
-            },
-            signInLink?.resolve
-          )
-        )
-      } finally {
-        signInLink?.resolve(null)
-        if (signInLink && this.pendingSignInLink === signInLink.promise) {
-          this.pendingSignInLink = null
+              signInLink?.resolve
+            )
+          })
+        } finally {
+          signInLink?.resolve(null)
+          if (signInLink && this.pendingSignInLink === signInLink.promise) {
+            this.pendingSignInLink = null
+          }
         }
-      }
-    })
+      })
+    )
   }
 
   // User actions cancel before queueing because the pending login holds the queue slot.

@@ -17,8 +17,7 @@ import { beginWatcherInstall } from '../../../workspaces/removal/watcher-removal
 import { areWorktreePathsEqual } from '../../../git/worktrees/catalog/worktree-path-comparison'
 import { preserveFolderUpgradeWorktreePathAsync } from '../../../workspaces/catalog/folder-upgrade-worktree-path'
 import { worktreeRetentionPathComparisonKey } from '../../../workspaces/catalog/worktree-retention-path-comparison'
-import { resolveFloatingWorkspacePath } from '../../../persistence/restoring-sessions/floating-workspace-normalization'
-import { getAppEnvironment } from '../../../../shared/app-lifecycle/app-environment'
+import { getDefaultFloatingWorkspacePath } from '../../../ipc/worktrees/floating-workspace-directory'
 import { resolveLocalProjectRuntimeForRepo } from '../../../workspaces/execution-host/local-project-runtime-resolution'
 import { localWorktreePathPresence } from '../../../workspaces/catalog/local-worktree-path-presence'
 import {
@@ -143,10 +142,9 @@ export async function prepareStructuredWorkspaceAuthority(
     if (executionHostId !== LOCAL_EXECUTION_HOST_ID) {
       throw new StructuredWorkspaceUnavailable('unknown')
     }
-    // The local floating namespace survives cwd loss through the existing launch fallback.
-    const configured = store.getSettings().floatingTerminalCwd
-    path = resolveFloatingWorkspacePath(configured || '~', getAppEnvironment().getPath('home'))
-    registered = () => store.getSettings().floatingTerminalCwd === configured
+    // poe2: always the app's own folder, never the player's home.
+    path = getDefaultFloatingWorkspacePath()
+    registered = () => true
   } else {
     const parsed = splitWorktreeIdForFilesystem(workspaceId)
     if (!parsed) {

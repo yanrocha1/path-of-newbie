@@ -6,6 +6,7 @@ import {
   writeFileAtomically,
   writeFileAtomicallyIfUnchanged
 } from '../../../filesystem/atomic-file-publication'
+import { loginFilesClosed } from '../../../../shared/poe2/login-files'
 import type {
   CodexRuntimeLogoutMarker,
   CodexRuntimeLogoutMarkerStatus,
@@ -29,6 +30,9 @@ export abstract class CodexRuntimeHomeAuthCore extends CodexRuntimeHomeLegacyMig
   }
 
   protected readSystemDefaultAuth(): string | null {
+    if (loginFilesClosed()) {
+      return null
+    }
     const systemDefaultAuthPath = join(getSystemCodexHomePath(), 'auth.json')
     return existsSync(systemDefaultAuthPath) ? readFileSync(systemDefaultAuthPath, 'utf-8') : null
   }
@@ -39,6 +43,9 @@ export abstract class CodexRuntimeHomeAuthCore extends CodexRuntimeHomeLegacyMig
     options?: { expectedContents: string | null }
   ): boolean {
     const runtimeAuthPath = this.getRuntimeAuthPath()
+    if (loginFilesClosed()) {
+      return false
+    }
     if (options && !this.fileContentsMatchExpected(runtimeAuthPath, options.expectedContents)) {
       return false
     }
@@ -148,6 +155,9 @@ export abstract class CodexRuntimeHomeAuthCore extends CodexRuntimeHomeLegacyMig
   }
 
   protected readRuntimeLogoutMarker(): CodexRuntimeLogoutMarker | null {
+    if (loginFilesClosed()) {
+      return null
+    }
     let parsed: unknown
     try {
       parsed = JSON.parse(readFileSync(this.getRuntimeLogoutMarkerPath(), 'utf-8')) as unknown

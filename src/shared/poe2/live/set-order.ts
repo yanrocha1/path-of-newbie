@@ -1,0 +1,202 @@
+import type { Poe2TreeNode } from '../tree'
+import { graphIn } from './points-ahead'
+import {
+  countSets,
+  keyOf,
+  put,
+  standing,
+  unitsOf,
+  without,
+  type Ground,
+  type Placed,
+  type PointIn,
+  type SetId
+} from './weapon-sets'
+
+/** The point and what hangs only from it, the farthest first: given back in this order, nothing is ever
+ *  left loose. */
+export function backWith(
+  { tree, starts }: Ground,
+  placed: Placed,
+  one: PointIn
+): readonly PointIn[] {
+  const before = standing(tree, placed, starts)
+  const after = standing(tree, without(placed, one), starts)
+  const falling = after.loose.filter(before.has)
+  return backInOrder({ tree, starts }, placed, [...falling, one])
+}
+
+/** These, each before what it hangs from. What was loose already holds nothing back. */
+export function backInOrder(
+  { tree, starts }: Ground,
+  placed: Placed,
+  all: readonly PointIn[]
+): readonly PointIn[] {
+  const left = [...all]
+  const order: PointIn[] = []
+  let now = placed
+  while (left.length > 0) {
+    const at = left.findIndex((one) => isSafe({ tree, starts }, now, one))
+    if (at === -1) {
+      // What is to stay hangs from them: who asks has to look at it.
+      return [...order, ...left]
+    }
+    const [one] = left.splice(at, 1)
+    now = without(now, one!)
+    order.push(one!)
+  }
+  return order
+}
+
+/** The point, out of every set, and all that hangs only from it: the farthest first, as the game lets
+ *  them be given back. */
+export function leavingIn(ground: Ground, placed: Placed, id: number): readonly number[] {
+  const before = standing(ground.tree, placed, ground.starts)
+  const left = new Map(placed)
+  const gone = [id]
+  for (const one of gone) {
+    left.delete(one)
+    for (const loose of standing(ground.tree, left, ground.starts).loose) {
+      if (before.has(loose) && !gone.includes(loose.id)) {
+        gone.push(loose.id)
+      }
+    }
+  }
+  const units = gone.flatMap((one) => unitsOf(new Map([[one, placed.get(one) ?? 0]])))
+  return [...new Set(backInOrder(ground, placed, units).map((one) => one.id))]
+}
+
+/** Whether giving this one back leaves everything else as joined as it is. */
+export function isSafe({ tree, starts }: Ground, placed: Placed, one: PointIn): boolean {
+  const before = standing(tree, placed, starts)
+  return !standing(tree, without(placed, one), starts).loose.some(before.has)
+}
+
+/** The shortest way through these to one of those wanted, from what stands. */
+export function wayThrough(
+  { tree, starts }: Ground,
+  placed: Placed,
+  through: readonly PointIn[],
+  isWanted: (one: PointIn) => boolean
+): readonly PointIn[] | null {
+  const graph = graphIn(tree)
+  const stands = standing(tree, placed, starts)
+  const byId = new Map<number, PointIn[]>()
+  through.forEach((one) => byId.set(one.id, [...(byId.get(one.id) ?? []), one]))
+  const cameFrom = new Map<string, PointIn | null>()
+  const queue: PointIn[] = []
+  for (const one of through) {
+    if (stands.canHold(one)) {
+      cameFrom.set(keyOf(one), null)
+      queue.push(one)
+    }
+  }
+  for (const one of queue) {
+    if (isWanted(one)) {
+      const way: PointIn[] = []
+      for (let at: PointIn | null = one; at; at = cameFrom.get(keyOf(at)) ?? null) {
+        way.unshift(at)
+      }
+      return way
+    }
+    for (const id of graph.near(one.id)) {
+      for (const next of byId.get(id) ?? []) {
+        if (!cameFrom.has(keyOf(next)) && (one.set === 0 || one.set === next.set)) {
+          cameFrom.set(keyOf(next), one)
+          queue.push(next)
+        }
+      }
+    }
+  }
+  return null
+}
+
+/** What one point of the levels pays: a point of any weapon, or one in each set. */
+export type PointStep = {
+  readonly put: readonly PointIn[]
+  /** Zero when the slot was already paid with one of the other set. */
+  readonly points: 0 | 1
+  /** No way to it in the game's tree as the app knows it. */
+  readonly isLoose?: boolean
+}
+
+const isGoal = (node: Poe2TreeNode | undefined): boolean =>
+  node?.kind === 'notable' || node?.kind === 'keystone' || node?.kind === 'jewel'
+
+/** The set with an empty slot already paid with one of the other: filling it costs nothing. */
+function paidSet(placed: Placed): SetId {
+  const { one, two } = countSets(placed)
+  return one > two ? 2 : two > one ? 1 : 0
+}
+
+/** The points to put, in steps that each hang from what is there. What costs nothing comes first, then
+ *  the order given while it can be walked; without one, the nearest big point each time. */
+export function putInOrder(
+  ground: Ground,
+  placed: Placed,
+  all: readonly PointIn[],
+  {
+    isOrdered = false,
+    first = []
+  }: {
+    readonly isOrdered?: boolean
+    /** Before any other, once within reach. */
+    readonly first?: readonly number[]
+  } = {}
+): readonly PointStep[] {
+  const { tree, starts } = ground
+  let now = placed
+  let left = [...all]
+  const steps: PointStep[] = []
+  const costOf = (one: PointIn): number => countSets(put(now, one)).points - countSets(now).points
+  const take = (one: PointIn): PointIn => {
+    left = left.filter((other) => other !== one)
+    now = put(now, one)
+    return one
+  }
+  const wayIn = (some: readonly PointIn[]): readonly PointIn[] =>
+    wayThrough(ground, now, some, ({ id }) => isGoal(tree.nodes[String(id)])) ??
+    wayThrough(ground, now, some, () => true) ??
+    []
+  let way: readonly PointIn[] = []
+  /** The next of these, by the order or on the way to a big one. */
+  const nextOf = (
+    some: readonly PointIn[],
+    canHold: (one: PointIn) => boolean
+  ): PointIn | undefined => {
+    if (isOrdered) {
+      return some.find(canHold)
+    }
+    way = way.filter((one) => some.includes(one))
+    way = way[0] && canHold(way[0]) ? way : wayIn(some)
+    return way[0]
+  }
+  while (left.length > 0) {
+    const { canHold } = standing(tree, now, starts)
+    const paid = paidSet(now)
+    const next =
+      first.flatMap((id) => left.find((one) => one.id === id && canHold(one)) ?? [])[0] ??
+      (paid === 0
+        ? undefined
+        : nextOf(
+            left.filter(({ set }) => set === paid),
+            canHold
+          )) ??
+      nextOf(left, canHold)
+    if (!next) {
+      return [...steps, ...left.map((one) => ({ put: [one], points: 1 as const, isLoose: true }))]
+    }
+    const points = costOf(next) > 0 ? 1 : 0
+    const step = [take(next)]
+    if (next.set !== 0 && points === 1) {
+      const after = standing(tree, now, starts)
+      const others = left.filter(({ set }) => set !== 0 && set !== next.set)
+      const other = nextOf(others, after.canHold)
+      if (other && costOf(other) === 0) {
+        step.push(take(other))
+      }
+    }
+    steps.push({ put: step.toSorted((a, b) => a.set - b.set), points })
+  }
+  return steps
+}

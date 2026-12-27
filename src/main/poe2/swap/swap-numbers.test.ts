@@ -1,0 +1,18 @@
+import { expect, it } from 'vitest'
+import { normalizeEngineSnapshot } from '../engine/pob-engine-stats-normalize'
+import { comparedNumbers, sameReading } from './swap-numbers'
+
+const stats = (attributes: Record<string, number>) =>
+  normalizeEngineSnapshot({ stats: { attributes, resources: { spiritUnreserved: 4 } } }).stats
+
+it('takes only the same numbers for the same build', () => {
+  expect(sameReading({ damage: 1_000_000 }, { damage: 1_000_099 })).toBe(false)
+  expect(sameReading({ damage: 1_000_000 }, { damage: 1_000_001 })).toBe(false)
+  expect(sameReading({ damage: 0.1 + 0.2 }, { damage: 0.3 })).toBe(true)
+})
+
+it('never says nothing is missing when it does not know', () => {
+  const before = stats({ str: 10, reqStr: 10, dex: 5, reqDex: 5, int: 5, reqInt: 5 })
+  const after = stats({ str: 10, reqStr: 24, reqDex: 5, int: 5 })
+  expect(comparedNumbers(before, after, null).lacks).toEqual({ str: 14, dex: null })
+})

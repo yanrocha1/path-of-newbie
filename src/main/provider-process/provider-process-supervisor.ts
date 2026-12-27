@@ -1,4 +1,4 @@
-import { resolveProviderChildEnv, type ProviderProcessLaunch } from './provider-process-launch'
+import { resolveProviderSpawnEnv, type ProviderProcessLaunch } from './provider-process-launch'
 import { PROVIDER_SPAWN_FAILURE_MARKER } from './provider-spawn-failure-report'
 import { isBunStandaloneRuntime } from '../../shared/runtime/bun-compiled-executable'
 import { nodeModeEnv } from '../../shared/runtime/install-sibling-require'
@@ -314,7 +314,7 @@ export function createProviderSpawnSpec(
         ]
       : launch.args,
     command: launch.command,
-    env: resolveProviderChildEnv(launch, baseEnv),
+    env: resolveProviderSpawnEnv(launch, baseEnv),
     cwd: launch.cwd ?? process.cwd(),
     detached: supervised,
     supervised,

@@ -14,6 +14,8 @@ import { NATIVE_CHAT_FIND_SEGMENT_BREAK } from './native-chat-find-match-count'
 import { boundUnclosedHtmlComments } from '../../markdown/markdown-html-comment-guard'
 import { agentMessageDisplayText } from '../../agent-session/view/messages/agent-message-display-text'
 import { stripNativeChatAttachmentTokens } from '../attachments/native-chat-text-attachment-references'
+import { withoutAnswerBlocks } from '../../poe2/answer-blocks'
+import { withoutMarks } from '../../poe2/read-marks'
 
 const MATH_CLASS_NAMES = new Set(['language-math', 'math-inline', 'math-display'])
 
@@ -41,7 +43,13 @@ export function nativeChatFindSource(message: NativeChatMessage): string | null 
     message.drawnMarkdown ??
     agentMessageDisplayText(message.blocks, message.from, message.shortened) ??
     nativeChatMessageCopyText(message)
-  const text = message.role === 'user' && !message.from ? stripNativeChatAttachmentTokens(raw) : raw
+  const text =
+    message.role === 'assistant'
+      ? // poe2: what the app hides is not found either, nor what a block cut short left.
+        withoutMarks(withoutAnswerBlocks(raw, true))
+      : message.from
+        ? raw
+        : stripNativeChatAttachmentTokens(raw)
   return text.trim() ? text : null
 }
 

@@ -1,10 +1,19 @@
-// The config override replaces legacy values before Codex validates config.toml.
-export const CODEX_DISABLE_PLUGINS_ARGS = ['-c', 'features.plugins=false'] as const
+// poe2: every Codex launch turns off plugins, remote plugins and notify so personal plugins/hooks never run.
+export const CODEX_DISABLE_PLUGINS_ARGS = [
+  '-c',
+  'features.plugins=false',
+  '-c',
+  'features.remote_plugin=false',
+  '-c',
+  'notify=[]'
+] as const
 
 // No root -s/-a: app-server ignores them, and Codex rejects them beside the Command's own --yolo, -a or -s.
 export const CODEX_READ_ONLY_APP_SERVER_ARGS = [
   '-c',
   'approval_policy=never',
+  // poe2: no launch of ours may touch the person's plugins.
+  ...CODEX_DISABLE_PLUGINS_ARGS,
   'app-server'
 ] as const
 

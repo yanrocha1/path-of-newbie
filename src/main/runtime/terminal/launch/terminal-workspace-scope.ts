@@ -4,7 +4,7 @@ import {
   floatingWorkspaceToWorktree,
   isFloatingWorkspaceSelector
 } from '../../../../shared/workspace/identity/floating-workspace-worktree'
-import { resolveFloatingTerminalCwd } from '../../../ipc/worktrees/floating-workspace-directory'
+import { ensureDefaultFloatingWorkspacePath } from '../../../ipc/worktrees/floating-workspace-directory'
 import type { BrowserNetworkExecutionHost } from '../../../../shared/browser/client-hosting/browser-network-execution-host'
 import {
   type ExecutionHostId,
@@ -34,7 +34,6 @@ import { resolveTerminalStartupCwd } from '../../../../shared/shell/launch/termi
 
 import type { ResolvedTerminalWorkspaceLaunchTarget } from './terminal-workspace-launch-target'
 import { FLOATING_TERMINAL_WORKTREE_ID } from '../../../../shared/workspace/identity/floating-workspace-id'
-import { homedir } from 'node:os'
 import { getExplicitWorktreeIdSelector } from '../../workspaces/catalog/runtime-worktree-selection'
 import { getRepoIdFromWorktreeId, worktreeIdsEqual } from '../../../../shared/worktree/id'
 import { WORKTREE_ID_SEPARATOR } from '../../../../shared/terminal/pty/lifecycle/pty-session-id-format'
@@ -113,10 +112,8 @@ export abstract class OrcaRuntimeWithResolveBrowserNetworkExecutionHostForWorktr
 
   // Floating terminals and chats must use the panel's configured floating directory.
   protected async resolveFloatingWorkspacePath(): Promise<string> {
-    const store = this.store
-    return store
-      ? resolveFloatingTerminalCwd(store, { path: store.getSettings().floatingTerminalCwd })
-      : homedir()
+    // poe2: always the app's own folder, never the player's home.
+    return ensureDefaultFloatingWorkspacePath()
   }
 
   protected floatingWorkspaceToResolvedWorktree(path: string): ResolvedWorktree {

@@ -58,6 +58,9 @@ import { developerPermissionsApi } from './api/desktop-permissions/developer-per
 import { computerUsePermissionsApi } from './api/desktop-permissions/computer-use-permissions-bridge'
 import { shellApi } from './api/terminal/shell-bridge'
 import { botChangesApi } from './api/bot-changes-bridge'
+// poe2: PoE 2 build import, storage, calculation engine bridges, and strict window.api allowlist.
+import { poe2Apis } from './api/poe2-apis'
+import { filterAllowedPreloadApi } from '../shared/poe2/preload-filter'
 import { googleSetupApi } from './api/google-setup-bridge'
 import { oauthLoopbackApi } from './api/oauth-loopback-bridge'
 import { slackHandOffApi } from './api/slack-hand-off-bridge'
@@ -225,19 +228,24 @@ const api = {
   e2e: e2eApi,
   mobile: mobileApi,
   agentStatus: agentStatusApi,
-  speech: speechApi
+  speech: speechApi,
+  // poe2: PoE 2 build import, storage, and calculation engine bridges.
+  ...poe2Apis
 } satisfies PreloadApi
 
 exposeLayoutOwner(process.argv)
 
+// poe2: expose ONLY the short allowlisted window.api subset; everything else stays hidden.
+const exposedApi = filterAllowedPreloadApi(api)
+
 if (process.contextIsolated) {
   try {
-    contextBridge.exposeInMainWorld('api', api)
+    contextBridge.exposeInMainWorld('api', exposedApi)
   } catch (error) {
     console.error(error)
   }
 } else {
-  window.api = api
+  window.api = exposedApi as unknown as PreloadApi
 }
 
 installHiddenWindowFramePump(

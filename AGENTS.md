@@ -1,3 +1,14 @@
+# Path of Newbie (read first)
+
+This is a fork of Orca for Windows. Our part is MIT, like Orca. Read `docs/path-of-newbie/REGRAS.md` and `docs/path-of-newbie/PLANO.md` before changing anything; they win over the Orca rules below when they disagree.
+
+- Our code lives in `src/renderer/src/poe2`, `src/main/poe2` and `src/shared/poe2`. Touch the rest as little as possible and mark it with a `poe2:` comment.
+- `docs/STYLEGUIDE.md` is Orca's look. For our screens follow `docs/path-of-newbie/VISUAL.md` and `src/renderer/src/poe2/styles`.
+- Type check only with `--compiler=bun` (the default used 23 GB of memory). One heavy task at a time, none with the game open.
+- On Windows never run `pnpm install`, `pnpm dev` or `pnpm test` here: they rebuild the install and break the copy. Use `config/scripts/poe2/windows/preparar.ps1` and `abrir.ps1`, and the test command in `docs/path-of-newbie/COMECAR.md`. This wins over the `pnpm` commands below.
+- Never commit secrets, cookies or sign-in files. Never open an AI against the person's real home folder in tests.
+- Work on a branch and open a pull request to `main` in this repository. Never push to or open anything on `stablyai/orca`.
+
 # Never steal focus
 
 - Run tests and agent-launched apps with `ORCA_BACKGROUND_LAUNCH=1`. Never show, focus or activate windows on the user's desktop; use CDP screenshots of hidden renderers.
@@ -5,7 +16,7 @@
 # Checks
 
 - Gate: `pnpm check:changed` runs format, lint, typecheck and the tests your change affects. Run it once when done. Never `--no-verify`.
-- **While iterating**: run only what you touched: `pnpm test <file.test.ts> --maxWorkers=2`, `pnpm tc:node|tc:web|tc:cli`, `pnpm exec oxlint <files>`, `pnpm exec oxfmt --write <files>`. Transitive tests and the full suite are CI's job ([details](.github/CONTRIBUTING.md#targeting-local-tests)).
+- **While iterating**: run only what you touched: `pnpm test <file.test.ts> --maxWorkers=2`, `pnpm tc:node|tc:web|tc:cli`, `pnpm exec oxlint <files>`, `pnpm exec oxfmt --write <files>`. Transitive tests and the full suite are CI's job ([details](docs/orca/CONTRIBUTING.md#targeting-local-tests)).
 - **Never run raw `tsc`** (`tsc`, `npx tsc`, `node_modules/.bin/tsc`, `pnpm exec tsc`). Use `pnpm tc:node|tc:web|tc:cli` (or `node config/scripts/typecheck/project-execution/run-typecheck-projects-in-parallel.mjs --project=...` when avoiding `pnpm`), which runs `tsrs` locally and falls back to `bun`.
 
 # Repo Rules

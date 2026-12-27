@@ -1,0 +1,267 @@
+/* A gem and the supports set beside it. */
+@scope (.poe2) to (.poe2-native) {
+  .gems {
+    margin: var(--poe2-space-4) var(--poe2-gutter) 0;
+    padding-bottom: var(--poe2-space-5);
+  }
+  .gems > .ruled {
+    min-height: 36px;
+  }
+  .gems-note {
+    margin-left: var(--poe2-space-2);
+    color: var(--poe2-muted);
+    font-family: var(--poe2-font);
+    font-size: 13px;
+    font-style: normal;
+    font-weight: 400;
+  }
+  .gems-next {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--poe2-space-3) var(--poe2-space-5);
+    margin: var(--poe2-space-2) 0 var(--poe2-space-4);
+  }
+  .gems-next > div {
+    display: flex;
+    flex: 0 1 auto;
+    align-items: center;
+    gap: var(--poe2-space-3);
+    min-width: 0;
+    padding-left: var(--poe2-space-3);
+    border-left: 2px solid var(--poe2-hot);
+  }
+  .gems-next small {
+    display: block;
+    color: var(--poe2-muted);
+    font-size: 14px;
+  }
+  .gems-next b {
+    display: block;
+    font-size: 19px;
+    font-weight: 650;
+    overflow-wrap: anywhere;
+  }
+  .gems-next .muted {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: var(--poe2-space-1);
+    font-size: 14px;
+  }
+  .gems-next .muted > span + span::before {
+    margin-right: var(--poe2-space-1);
+    content: '·';
+  }
+  .gems-next .action {
+    flex: none;
+  }
+  /* In columns, so a skill with few supports leaves no hole beside one with many. */
+  .gem-cards {
+    columns: 3 380px;
+    column-gap: var(--poe2-space-3);
+    margin-top: var(--poe2-space-2);
+  }
+  .gem {
+    position: relative;
+    margin-bottom: var(--poe2-space-3);
+    border: 1px solid var(--poe2-line);
+    background: var(--poe2-surface);
+    break-inside: avoid;
+  }
+  .gem.off {
+    background: none;
+  }
+  .gem.off > :is(header > .gem-stone, ul) {
+    opacity: 0.6;
+  }
+  .gem.lit {
+    outline: 2px solid var(--poe2-lit);
+    outline-offset: 2px;
+    background: var(--poe2-lit-background);
+  }
+  .gem > mark {
+    position: absolute;
+    top: -8px;
+    right: -8px;
+    box-shadow: 0 0 0 2px var(--poe2-ink);
+  }
+  .gem > header {
+    display: flex;
+    align-items: center;
+    gap: var(--poe2-space-3);
+    padding: var(--poe2-space-2) var(--poe2-space-3);
+  }
+  .gem-place {
+    flex: none;
+    min-width: 1.2em;
+    color: var(--poe2-muted);
+    font-size: 15px;
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+  }
+  .gem > header .gem-why {
+    color: var(--poe2-text);
+  }
+  .gem > header > div {
+    flex: 1;
+    min-width: 0;
+  }
+  .gem > header > div b {
+    display: block;
+    font-size: 17px;
+    font-weight: 650;
+    overflow-wrap: anywhere;
+  }
+  .gem small {
+    display: block;
+    margin-top: 3px;
+    color: var(--poe2-muted);
+    font-size: 14px;
+  }
+  .gem em {
+    flex: none;
+    padding: 2px var(--poe2-space-1);
+    border: 1px solid var(--poe2-line);
+    color: var(--poe2-muted);
+    font-size: 13px;
+    font-style: normal;
+  }
+  .gem-damage {
+    flex: none;
+    text-align: right;
+  }
+  .gem-damage b {
+    color: #ffc182;
+    font-size: 18px;
+    font-weight: 650;
+  }
+  .gem > :is(ul, p) {
+    margin: 0;
+    padding: var(--poe2-space-2) var(--poe2-space-3) var(--poe2-space-2);
+    border-top: 1px solid var(--poe2-line);
+    font-size: 14px;
+  }
+  .gem > ul {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(186px, 1fr));
+    gap: var(--poe2-space-1) var(--poe2-space-2);
+    list-style: none;
+  }
+  .gem li {
+    display: flex;
+    align-items: center;
+    gap: var(--poe2-space-1);
+    min-width: 0;
+  }
+  .gem-mark {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 28px;
+    height: 34px;
+    padding: 0;
+    border: 1px solid var(--poe2-line);
+    background: none;
+    color: var(--poe2-muted);
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+    cursor: pointer;
+  }
+  .gem-mark:hover {
+    border-color: var(--poe2-frame);
+    color: var(--poe2-text);
+  }
+  .gem-mark[aria-pressed='true'] {
+    color: var(--poe2-hot);
+  }
+  .gem-mark svg {
+    width: 16px;
+    height: 16px;
+  }
+  .gem li.placed > div {
+    opacity: 0.6;
+  }
+  .gem li > div {
+    display: flex;
+    align-items: center;
+    gap: var(--poe2-space-1);
+    min-width: 0;
+  }
+  .gem li > div > span:not(.gem-stone, .author-mark) {
+    min-width: 0;
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+  }
+}
+
+/* Also inside the conversation, where a suggested swap shows the stones. */
+@scope (.poe2) {
+  .gem-stone {
+    --gem: #a79584;
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 54px;
+    height: 54px;
+  }
+  .gem-stone[data-attribute='strength'] {
+    --gem: #d9503f;
+  }
+  .gem-stone[data-attribute='dexterity'] {
+    --gem: #4fae62;
+  }
+  .gem-stone[data-attribute='intelligence'] {
+    --gem: #5b84e6;
+  }
+  .gem-stone.support {
+    width: 30px;
+    height: 30px;
+  }
+  .gem-stone svg {
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    filter: drop-shadow(0 2px 3px #000a);
+  }
+  .gem-stone path {
+    stroke: #120d0a;
+    stroke-width: 1;
+    stroke-linejoin: round;
+  }
+  .gem-stone .edge {
+    fill: color-mix(in oklab, var(--gem) 78%, #ffe9cf);
+  }
+  .gem-stone .edge.far {
+    fill: color-mix(in oklab, var(--gem) 62%, #1a100c);
+  }
+  .gem-stone .table {
+    fill: color-mix(in oklab, var(--gem) 46%, #140d0b);
+  }
+  .gem-stone .table.far {
+    fill: color-mix(in oklab, var(--gem) 32%, #140d0b);
+  }
+  .gem-stone .about {
+    fill: none;
+    stroke: color-mix(in oklab, var(--gem) 30%, white);
+    stroke-width: 1.7;
+    stroke-linecap: round;
+  }
+  .gem-stone.support .about {
+    stroke-width: 2.2;
+  }
+  .gem-stone img {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    object-fit: cover;
+    box-shadow:
+      0 0 0 1px #120d0a,
+      0 0 0 2px color-mix(in oklab, var(--gem) 70%, #1a100c),
+      0 2px 5px #000a;
+  }
+  /* The game draws a support as a whole stone: no round frame for it. */
+  .gem-stone.support img {
+    border-radius: 0;
+    object-fit: contain;
+    box-shadow: none;
+  }
+}

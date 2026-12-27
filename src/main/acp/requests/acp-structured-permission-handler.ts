@@ -1,8 +1,10 @@
 import { RequestPermissionResponseSchema } from '../generated/acp-protocol.generated'
 import type { AcpPermissionHandler } from '../protocol/acp-permission-requests'
-import { acpAnswersRequests } from '../launch/acp-launch-permission-modes'
 import type { AcpLaunchSpec } from '../launch/acp-launch-contract'
-import { acpRunningPermission } from '../options/acp-live-permission-mode'
+import { opencodeHelperAnswer } from '../../poe2/ai/opencode'
+import { answerAntigravity } from '../../poe2/antigravity/answers'
+import { watchOf } from '../../poe2/antigravity/watch'
+import { knowCardsOf } from '../../poe2/pc-tools/ask-person'
 import * as childState from '../session/children/acp-structured-child'
 import type { AcpStructuredPrompts } from './acp-structured-prompts'
 
@@ -12,36 +14,32 @@ export function acpStructuredPermissionHandler(
   _spec: AcpLaunchSpec,
   prompts: AcpStructuredPrompts
 ): AcpPermissionHandler {
+  // poe2: what the app itself does for the AI asks through these same cards.
+  knowCardsOf(session, prompts)
   return (request, context) => {
     const child = session()
     if (!childState.isAcpReadySession(child) || !child.turns?.acceptsRequests) {
       // Nobody can answer during Stop, a steer or teardown.
       return { outcome: { outcome: 'cancelled' } }
     }
-    const running = acpRunningPermission(child)
-    const modeValue = child.options.configOptions.find(
-      (option) => option.id === child.options.modeConfigId()
-    )?.currentValue
-    const fullAccessConfirmed =
-      (child.permission === 'full-access' && running === 'full-access') ||
-      (child.permission === 'own' &&
-        child.launchArgsGrantFullAccess &&
-        running === 'own' &&
-        modeValue !== undefined &&
-        modeValue !== 'plan')
-    // Do not auto-approve questions or permissions outside a confirmed full-access mode.
-    if (
-      fullAccessConfirmed &&
-      acpAnswersRequests(child.spec) &&
-      !child.spec.dialect.request?.('session/request_permission', request)
-    ) {
-      const allow = request.options.find((option) => option.kind === 'allow_once')
-      if (allow) {
-        return { outcome: { outcome: 'selected', optionId: allow.optionId } }
-      }
+    const askPerson = (asked: typeof request) =>
+      prompts
+        .handle('session/request_permission', asked, context)
+        .then((reply) => RequestPermissionResponseSchema.parse(reply))
+    // poe2: the shield answers first, and the person only what it leaves to them.
+    if (child.spec.agent === 'antigravity') {
+      return answerAntigravity({
+        sessionId: child.sessionId,
+        request,
+        cwd: child.cwd,
+        watch: watchOf(child.connection),
+        askPerson
+      })
     }
-    return prompts
-      .handle('session/request_permission', request, context)
-      .then((reply) => RequestPermissionResponseSchema.parse(reply))
+    // poe2: refuse unconditionally before any full-access auto-approval can ever grant permission.
+    if (!child.spec.dialect.request?.('session/request_permission', request)) {
+      return opencodeHelperAnswer(request)
+    }
+    return askPerson(request)
   }
 }

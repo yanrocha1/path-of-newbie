@@ -1,0 +1,125 @@
+// O que se repete no roteiro: passar pelo primeiro uso, abrir Ajustes, começar uma conversa e perguntar.
+import { existsSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { deflateSync } from 'node:zlib'
+import { RAIZ } from './combinados.mjs'
+import { conferir } from './livro.mjs'
+import { ate } from './tela.mjs'
+
+const exemplo = () => {
+  const testes = readFileSync(join(RAIZ, 'src/main/poe2/engine/pob-engine.test.ts'), 'utf8')
+  const xml = /SAMPLE_RANGER_XML = `([\s\S]*?)`/.exec(testes)?.[1]
+  conferir(xml, 'não achei a build de exemplo nos testes do motor')
+  return xml
+}
+/** A build que os testes do motor usam. */
+export const xmlDaBuild = exemplo
+export const PERGUNTA = 'textarea[aria-label^="Pergunte"]'
+
+export function pessoa(tela, pastaDaIa) {
+  const { naJanela } = tela
+  const passoAtual = () => naJanela(`return document.querySelector('.setup')?.dataset.step ?? null`)
+  const continuar = () =>
+    naJanela(`
+      const botao = document.querySelector('.setup main > footer > button')
+      if (botao && !botao.disabled) botao.click()
+      await wait(700)
+    `)
+
+  /** Anda no primeiro uso até o passo pedido (null: até o fim). O que cada passo pede vem em `fazer`. */
+  async function andar(alvo, segundos, fazer = {}) {
+    const vistos = []
+    await ate(segundos, async () => {
+      const passo = await passoAtual()
+      if (passo === alvo) {
+        return true
+      }
+      if (vistos.at(-1) !== passo) {
+        vistos.push(passo)
+        await fazer[passo]?.()
+      }
+      await continuar()
+      return false
+    })
+    conferir(
+      (await passoAtual()) === alvo,
+      `parou no passo ${await passoAtual()}: ${vistos.join(', ')}`
+    )
+    return vistos
+  }
+
+  /** Fecha o que estiver aberto por cima da tela. */
+  async function limpar() {
+    for (let vez = 0; vez < 4; vez += 1) {
+      const aberto = await naJanela(
+        `return !!document.querySelector('dialog[open], [role=dialog], [role=menu]')`
+      )
+      if (!aberto) {
+        return
+      }
+      await tela.tecla('Escape')
+    }
+  }
+  const aba = (nome) =>
+    naJanela(`
+      const aba = document.querySelector('.tab-band [data-tab="${nome}"]')
+      if (!aba) throw new Error('não há a aba ${nome}')
+      aba.click(); await wait(1500)
+    `)
+  async function ajustes(pagina) {
+    await tela.apertar('.profile-bar button', /^Ajustes/)
+    await naJanela(`await click('nav button', ${pagina}); await wait(500)`)
+  }
+
+  async function novaConversa(acessoTotal) {
+    // Logo depois de trocar de build, o app ainda volta para a conversa de antes.
+    const vazia = await ate(20, async () => {
+      await naJanela(`named('button', /^\\+?\\s*Nova( conversa)?$/)?.click(); await wait(1200)`)
+      return /Por onde começamos\?/.test(await tela.texto())
+    })
+    conferir(vazia, 'a conversa nova não abriu')
+    if (acessoTotal) {
+      await tela.apertar('form button', /^Permissões/)
+      await tela.apertar('[role^=menuitem]', /^Acesso total/)
+      await tela.apertar('dialog button, [role=alertdialog] button', /^Ligar Acesso total/)
+    }
+  }
+  async function perguntar(texto) {
+    await tela.escrever(PERGUNTA, texto)
+    await tela.tecla('Enter')
+  }
+
+  /** Manda a IA de mentira usar estas ferramentas. `antes` é o que a pessoa faz enquanto ela espera. */
+  async function mandar(ordens, antes = async () => {}) {
+    const respostas = join(pastaDaIa, 'respostas.json')
+    rmSync(respostas, { force: true })
+    writeFileSync(join(pastaDaIa, 'ordens.parte'), JSON.stringify(ordens))
+    renameSync(join(pastaDaIa, 'ordens.parte'), join(pastaDaIa, 'ordens.json'))
+    await perguntar('Faça a próxima parte da prova.')
+    await antes()
+    conferir(
+      await ate(90, async () => existsSync(respostas)),
+      'a IA de mentira não terminou em 90 s'
+    )
+    await naJanela('await wait(1500)')
+    return JSON.parse(readFileSync(respostas, 'utf8'))
+  }
+
+  async function trazerBuild() {
+    await naJanela(`await click('main button', /^Colar o link/)`)
+    await tela.escrever(
+      'textarea[aria-label="Cole o link do guia"]',
+      deflateSync(Buffer.from(exemplo())).toString('base64url')
+    )
+    await tela.tecla('Enter')
+    // Com o personagem já reconhecido pelo registro do jogo, o app não pergunta o nível.
+    await naJanela(`
+      const proximo = await find('button', /^(Ainda não comecei|Me apresente a build)/)
+      if (/^Ainda/.test(proximo.innerText.trim())) proximo.click()
+      await wait(1500)
+    `)
+    await naJanela(`named('button', /^Voltar para a conversa/)?.click(); await wait(500)`)
+  }
+
+  return { andar, limpar, aba, ajustes, novaConversa, perguntar, mandar, trazerBuild }
+}

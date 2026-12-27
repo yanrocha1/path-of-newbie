@@ -346,7 +346,9 @@ describe('main-push lint attribution report', { timeout: GIT_TEST_TIMEOUT_MS }, 
       .toString()
       .trim()
     for (const file of [touchedFile, governedFile, slashFile, backslashFile]) {
-      execFileSync('git', ['update-index', '--add', '--index-info'], {
+      // poe2: Git for Windows skips a name with a backslash ("Ignoring path") unless told otherwise.
+      const allowBackslash = ['-c', 'core.protectNTFS=false']
+      execFileSync('git', [...allowBackslash, 'update-index', '--add', '--index-info'], {
         cwd: repo,
         input: `100644 ${blob}\t${file}\n`
       })

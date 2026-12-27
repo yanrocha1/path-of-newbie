@@ -1,3 +1,4 @@
+import { detailOfAsked } from '../../poe2/pc-tools/ask-person'
 import { z } from 'zod'
 import { lazyZodSchema } from '../../../shared/schema/lazy-zod-schema'
 import type { ProviderTimelineEvent } from '../../native-chat/agent-session-timeline/provider-timeline-event'
@@ -32,7 +33,8 @@ export function acpPermissionPresentation(
       kind: 'approval',
       title: toolCall.title ?? 'Permission requested',
       ...(description ? { description } : {}),
-      detail: null,
+      // poe2: the app shows what it would change in its own requests.
+      detail: detailOfAsked(toolCall.toolCallId),
       options: options.map((option) => ({
         id: option.optionId,
         label: option.name,

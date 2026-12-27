@@ -1,0 +1,157 @@
+/* The problem report's dialog. */
+@scope (.poe2) to (.poe2-native) {
+  dialog:has(.report) {
+    width: min(680px, calc(100vw - 32px));
+    max-height: calc(100vh - 32px);
+  }
+  .report,
+  .report form,
+  .report fieldset {
+    display: grid;
+    gap: var(--poe2-space-3);
+    min-width: 0;
+  }
+  .report fieldset {
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+  .report label {
+    display: grid;
+    gap: var(--poe2-space-1);
+    font-weight: 550;
+  }
+  .report .tick {
+    display: flex;
+    align-items: center;
+    gap: var(--poe2-space-1);
+    font-weight: 400;
+    cursor: pointer;
+  }
+  .report .tick input {
+    flex: none;
+    width: 18px;
+    height: 18px;
+    margin: 0;
+    accent-color: var(--poe2-accent);
+    cursor: pointer;
+  }
+  .report .extra {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--poe2-space-2) var(--poe2-space-4);
+  }
+  .report .signed {
+    flex: 1 1 180px;
+    min-width: 0;
+    height: 38px;
+    padding: 0 var(--poe2-space-2);
+    border: 1px solid var(--poe2-frame);
+    background: var(--poe2-well);
+    color: inherit;
+    font: inherit;
+    user-select: text;
+  }
+  .report .signed::placeholder {
+    color: var(--poe2-muted);
+  }
+  .report .poe2-compose {
+    max-width: none;
+    margin: 0;
+    padding: 0;
+  }
+  .report .compose-box textarea {
+    min-height: 6.2em;
+    outline: none;
+    font-size: 17px;
+  }
+  /* A low window keeps the buttons in sight, with the picture and what went wrong. */
+  @media (max-height: 700px) {
+    .report .compose-box:has(.photos) textarea {
+      min-height: 3em;
+    }
+  }
+  .report :is(.whole, .extras) {
+    width: 100%;
+    padding: var(--poe2-space-2) var(--poe2-space-3);
+    border: 1px solid var(--poe2-frame);
+    background: var(--poe2-well);
+    font-size: 15px;
+    font-weight: 400;
+    line-height: 1.5;
+    resize: vertical;
+    user-select: text;
+  }
+  .report .whole {
+    height: round(down, 42vh, 1px);
+  }
+  /* Both boxes, the buttons and what they answer fit without scrolling. */
+  .report .whole:has(+ label),
+  .report .whole:has(+ .photos) {
+    height: round(down, 34vh, 1px);
+  }
+  .report .extras {
+    height: round(down, 16vh, 1px);
+  }
+  .report .photos {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--poe2-space-2);
+    margin: 0;
+    padding: 0 var(--poe2-space-1);
+    list-style: none;
+  }
+  .report .photos li {
+    display: flex;
+    align-items: center;
+    gap: var(--poe2-space-1);
+  }
+  .report .photos img {
+    width: 84px;
+    height: 56px;
+    border: 1px solid var(--poe2-line);
+    object-fit: cover;
+  }
+  .report .care {
+    color: var(--poe2-hot);
+  }
+  .report .not-sent {
+    color: var(--poe2-loss);
+  }
+  .report .buttons {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--poe2-space-2);
+    margin: 0;
+  }
+  .report .buttons > .action {
+    border: 1px solid var(--poe2-frame);
+    padding: 0 var(--poe2-space-3);
+    display: flex;
+    align-items: center;
+    gap: var(--poe2-space-1);
+    min-height: 44px;
+  }
+  .report .buttons > .quiet {
+    margin-left: var(--poe2-space-1);
+  }
+  .report .received {
+    display: grid;
+    gap: var(--poe2-space-3);
+    justify-items: center;
+    padding: var(--poe2-space-4) 0 var(--poe2-space-1);
+    text-align: center;
+  }
+  .report .received svg {
+    color: var(--poe2-gain);
+  }
+  .report .received p {
+    font-family: var(--poe2-title-font);
+    font-size: 26px;
+  }
+  .report [role='status']:empty {
+    display: none;
+  }
+}

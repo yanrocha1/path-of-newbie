@@ -51,6 +51,8 @@ import {
 const PLUGIN_AUTO_UPDATE_STARTUP_DELAY_MS = 60_000
 // Why: the official catalog fetch must not compete with first paint; opening the marketplace seeds sooner.
 const PLUGIN_MARKETPLACE_SEED_STARTUP_DELAY_MS = 15_000
+// poe2: disable outbound requests to orca.dev and stablyai plugin repos on startup.
+const isOrcaPluginNetworkDisabled = (): boolean => true
 
 export async function initializeMainProcessPlugins(core: DesktopCore, store: Store): Promise<void> {
   const { keybindings, runtime } = core
@@ -65,8 +67,9 @@ export async function initializeMainProcessPlugins(core: DesktopCore, store: Sto
     core.pluginKillListService?.find(key) ?? findTeamPluginBlock(key)
   core.pluginInstallStatsService = new PluginInstallStatsService({
     pluginsDataDir,
-    // Why packaged only (like the safety list): dev and e2e runs must not reach the network unasked.
+    // poe2: never fetch https://orca.dev/plugins/stats.json.
     isFetchAllowed: () =>
+      !isOrcaPluginNetworkDisabled() &&
       store.getSettings().pluginSystemEnabled === true &&
       (app.isPackaged || process.env.ORCA_PLUGIN_INSTALL_STATS === '1')
   })
@@ -89,7 +92,9 @@ export async function initializeMainProcessPlugins(core: DesktopCore, store: Sto
   })
   core.ensurePluginMarketplaceServices = ensureMarketplaceServices
   const requestOfficialMarketplaceSeed = (): void => {
+    // poe2: never clone or refresh stablyai/orca-plugins or orca-community-plugins.
     if (
+      isOrcaPluginNetworkDisabled() ||
       store.getSettings().pluginSystemEnabled !== true ||
       core.ensurePluginMarketplaceServices !== ensureMarketplaceServices
     ) {
@@ -159,8 +164,10 @@ export async function initializeMainProcessPlugins(core: DesktopCore, store: Sto
   })
   core.pluginAutoUpdater = pluginAutoUpdater
   core.pluginUpdateReviewNotices = { take: () => pluginAutoUpdater.takeReviewNotices() }
-  // Why packaged only (like the safety list): dev and e2e runs must not update fixtures unasked.
-  const autoUpdateScheduled = app.isPackaged || process.env.ORCA_PLUGIN_AUTO_UPDATE === '1'
+  // poe2: disable plugin auto-update checks and fetches.
+  const autoUpdateScheduled =
+    !isOrcaPluginNetworkDisabled() &&
+    (app.isPackaged || process.env.ORCA_PLUGIN_AUTO_UPDATE === '1')
   const syncPluginAutoUpdate = (runNow: boolean): void => {
     if (!autoUpdateScheduled) {
       return
@@ -214,14 +221,18 @@ export async function initializeMainProcessPlugins(core: DesktopCore, store: Sto
       requestBundledPluginBootstrap()
       requestOfficialMarketplaceSeed()
     }
-    if (app.isPackaged && updates.pluginSystemEnabled === true) {
+    if (!isOrcaPluginNetworkDisabled() && app.isPackaged && updates.pluginSystemEnabled === true) {
       void core.pluginKillListService
         ?.refresh()
         .catch((error) =>
           console.warn('[plugins] failed to refresh plugin safety list; using cached state:', error)
         )
     }
-    if (app.isPackaged && updates.pluginSystemEnabled !== undefined) {
+    if (
+      !isOrcaPluginNetworkDisabled() &&
+      app.isPackaged &&
+      updates.pluginSystemEnabled !== undefined
+    ) {
       core.pluginKillListService?.syncPeriodicRefresh(updates.pluginSystemEnabled === true)
     }
     if (updates.pluginSystemEnabled !== undefined || updates.pluginUpdatePolicy !== undefined) {
@@ -250,7 +261,12 @@ export async function initializeMainProcessPlugins(core: DesktopCore, store: Sto
       setTimeout(() => syncPluginAutoUpdate(true), PLUGIN_AUTO_UPDATE_STARTUP_DELAY_MS).unref?.()
     })
     .catch((error) => console.warn('[plugins] failed to initialize plugin service:', error))
-  if (app.isPackaged && store.getSettings().pluginSystemEnabled === true) {
+  // poe2: never fetch https://orca.dev/plugins/kill-list.json at startup.
+  if (
+    !isOrcaPluginNetworkDisabled() &&
+    app.isPackaged &&
+    store.getSettings().pluginSystemEnabled === true
+  ) {
     void core.pluginKillListService
       .refresh()
       .catch((error) =>

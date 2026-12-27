@@ -1,0 +1,40 @@
+import type { ptAppVersion } from './pt-app-version'
+
+export const enAppVersion: Record<keyof typeof ptAppVersion, string> = {
+  versionOut: 'Version {version} is out',
+  versionNew: 'New version',
+  versionDownload: 'Download',
+  versionLater: 'Later',
+  versionThen: 'Close the app and open the downloaded file over it. Nothing is lost.',
+  versionOk: 'Got it',
+  versionNotOpened: 'The browser did not open. Try again.',
+  versionCheck: 'Check the file',
+  versionFileRight: 'It is the right file. You can open it.',
+  versionFileWrong: 'It is not the file of this version. Do not open it; download it again.',
+  versionFileUnreadable: 'The file could not be read. Try again.',
+  updateGet: 'Update',
+  updateGetting: 'Downloading: {percent}% of {size} MB. You can go on using the app.',
+  updateCancel: 'Cancel',
+  updateReady: 'Downloaded. The app closes, installs and comes back by itself. Nothing is lost.',
+  updateInstall: 'Install and reopen',
+  updatePlaying: 'Downloaded. Close the game to install, because the PC is busy for a moment.',
+  updateInstalling: 'Checking the file. The app will close and come back by itself.',
+  updateAgain: 'Try again',
+  updateBrowser: 'Download in the browser',
+  updateNoInternet: 'The internet failed and the file did not come whole.',
+  updateOtherPlace:
+    'The file would come from a place that is not ours, so the app stopped to be safe.',
+  updateWrongFile: 'It was not the right file. The app deleted it and installed nothing.',
+  updateNoDisk: 'The file could not be written. See if the disk has room.',
+  updateNotOpened: 'Windows did not open the installer. You are still on version {version}.',
+  versionYours: 'You have version {version}',
+  versionAsk: 'Look now',
+  versionAsking: 'Looking…',
+  versionSame: 'It is the newest.',
+  versionFailed: 'There is no answer right now. Try later.',
+  setNewVersion: 'Tell me when a new version is out',
+  setNewVersionText:
+    'Once a day the app reads a public file on the internet. Nothing of yours is sent, and nothing is downloaded by itself.',
+  setNewVersionFailed: 'It could not be changed now. Try again.',
+  findVersion: 'update upgrade download install new'
+}

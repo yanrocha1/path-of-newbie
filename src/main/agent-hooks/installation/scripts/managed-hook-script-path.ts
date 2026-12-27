@@ -1,7 +1,8 @@
 import { homedir } from 'node:os'
 import { join } from 'node:path'
+import { POE2_APP_IDENTITY } from '../../../../shared/poe2/app-identity'
 
-// Parallel Orca instances must share one user-wide script path.
+// poe2: keep any managed hook script path under our own HOME dotdir instead of ~/.orca.
 export function getSharedManagedScriptPath(scriptFileName: string): string {
-  return join(homedir(), '.orca', 'agent-hooks', scriptFileName)
+  return join(homedir(), POE2_APP_IDENTITY.homeDirName, 'agent-hooks', scriptFileName)
 }

@@ -1,0 +1,30 @@
+@scope (.poe2) to (.poe2-native) {
+  .version-notes {
+    display: grid;
+    gap: 2px;
+    margin: 0;
+    padding-left: var(--poe2-space-3);
+    list-style: disc;
+    overflow-wrap: anywhere;
+  }
+  /* The whole of it is in the settings: here the buttons stay in sight on a small screen. */
+  .version-notes span {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+  }
+  .status-notice p.version-good {
+    color: var(--poe2-text);
+  }
+  .status-notice p.version-bad {
+    color: var(--poe2-hot);
+  }
+  @media (max-height: 620px) {
+    .version-notes {
+      font-size: 14px;
+      line-height: 1.4;
+    }
+  }
+}

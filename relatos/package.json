@@ -1,0 +1,16 @@
+{
+  "name": "relatos-path-of-newbie",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "experimentar": "wrangler dev --local",
+    "publicar": "wrangler deploy",
+    "ler": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON ler-relatos.ts"
+  },
+  "devDependencies": {
+    "wrangler": "4.177.0"
+  },
+  "engines": {
+    "node": ">=22.19"
+  }
+}

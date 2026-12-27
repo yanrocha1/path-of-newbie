@@ -1,0 +1,23 @@
+/** The only way in for how the person's character is right now, whoever tells of it. A missing part
+ *  is not known: never a guess. */
+export type Poe2LiveCharacter = {
+  readonly level: number | null
+  /** Numbers of the tree's points the person already has, the ascendancy's among them; null when
+   *  that is not known. */
+  readonly taken: readonly number[] | null
+  readonly source: 'game-log' | 'build-file' | 'by-hand'
+  readonly at: string | null
+  /** How many tree points the person said to have, with what the game told after that. It never takes
+   *  one of `taken` away: which the others are is not known. Missing while they said none. */
+  readonly said?: number
+  /** What the person marked with a click, already in `taken`. Missing while they marked none. */
+  readonly marked?: {
+    readonly taken: readonly number[]
+    /** Marked as not taken, the last one first: the next to take again. */
+    readonly dropped: readonly number[]
+    /** How many tree points the game alone told of. */
+    readonly read: number
+  }
+  /** Their class begins in another place of the tree: this build has no way for them. */
+  readonly elsewhere?: true
+}

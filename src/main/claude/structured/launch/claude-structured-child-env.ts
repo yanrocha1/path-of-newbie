@@ -17,6 +17,8 @@ import { resolveClaudeCommandAsync } from '../../../codex-cli/command'
 import { withoutInheritedClaudeConfigDir } from './claude-config-dir-pin'
 import { stripInheritedAgentSessionEnv } from '../../../../shared/agent-launch/startup/parent-agent-session-env'
 import { overlayEnvironmentVariables } from '../../../../shared/shell/launch/environment-overlay'
+// poe2: keep only allowlisted OS + Claude runtime env vars (strip personal API keys & cloud tokens).
+import { filterClaudeHelperEnv } from '../../../poe2/ai/child-env-allowlist'
 
 function cloneDefinedEnv(env: NodeJS.ProcessEnv | Record<string, string>): Record<string, string> {
   const next: Record<string, string> = {}
@@ -101,7 +103,10 @@ export function claudeChildEnv(
 ): Record<string, string> {
   const inherited = withoutInheritedClaudeConfigDir(sources.inheritedEnv, process.platform)
   stripInheritedAgentSessionEnv(inherited)
-  const env = decorateEnv(overlayEnvironmentVariables(inherited, sources.overlay, process.platform))
+  const merged = decorateEnv(
+    overlayEnvironmentVariables(inherited, sources.overlay, process.platform)
+  )
+  const env = filterClaudeHelperEnv(merged)
   return runtimeOnPath
     ? withCliRuntimeOnPath(sources.command, env, { platform: process.platform })
     : env
@@ -115,7 +120,10 @@ export async function claudeChildEnvAsync(
 ): Promise<Record<string, string>> {
   const inherited = withoutInheritedClaudeConfigDir(sources.inheritedEnv, process.platform)
   stripInheritedAgentSessionEnv(inherited)
-  const env = decorateEnv(overlayEnvironmentVariables(inherited, sources.overlay, process.platform))
+  const merged = decorateEnv(
+    overlayEnvironmentVariables(inherited, sources.overlay, process.platform)
+  )
+  const env = filterClaudeHelperEnv(merged)
   return runtimeOnPath
     ? withCliRuntimeOnPathAsync(sources.command, env, {
         platform: process.platform,

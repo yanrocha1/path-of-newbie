@@ -28,6 +28,7 @@ import { mainProcessState as state } from '../main-process-state'
 import { logStartupMilestone } from '../diagnostics/startup-diagnostics'
 import { scheduleAgentLaunchRecordWarmup } from '../agent-accounts/agent-launch-record-warmup'
 import { beginChatJournalStartup, chatJournalHostServing } from './chat-journal-startup'
+import { POE2_APP_IDENTITY } from '../../../shared/poe2/app-identity'
 
 type RuntimeService = NonNullable<typeof state.core.runtime>
 
@@ -50,8 +51,8 @@ function installRuntimeRpc(
   if (isE2E && (!Number.isInteger(e2eWsPort) || e2eWsPort < 0 || e2eWsPort > 65_535)) {
     throw new Error(`Invalid ORCA_E2E_RUNTIME_WS_PORT value: ${requestedE2EWsPort}`)
   }
-  // STA-1511: separate dev port from packaged Orca so pairing/repro URLs do not fall back unpredictably.
-  const devWsPort = !app.isPackaged && !isE2E ? 6769 : undefined
+  // poe2: separate dev WebSocket port from both installed Orca (6768/6769) and our packaged port.
+  const devWsPort = !app.isPackaged && !isE2E ? POE2_APP_IDENTITY.devWsPort : undefined
   const pinnedBindHost = resolveServePinnedBindHost({
     orcadSidecar: isOrcadSidecarLaunch(),
     serveOptions
@@ -61,7 +62,8 @@ function installRuntimeRpc(
     runtime,
     // Pairing must use pre-setName canonical userData or restarts can lose devices.
     userDataPath: getCanonicalUserDataPath(),
-    enableWebSocket: true,
+    // poe2: desktop app uses in-process Electron IPC only; never open a WebSocket port.
+    enableWebSocket: false,
     // STA-2370: desktop stays loopback until pairing; serve explicitly opts into remote access and E2E needs harness-wide bind.
     exposeNetworkByDefault: Boolean(serveOptions) || isE2E,
     onRemoteRuntimeClientReady: installRemoteHooks && {
@@ -166,31 +168,13 @@ async function launchDesktopMode(
   if (!runtimeRpc) {
     throw new Error('runtime_rpc_unavailable')
   }
-  // PTY spawn gates permit parallel window/RPC startup without racing daemon-provider adoption.
-  const [win, runtimeRpcStartResult] = await Promise.all([
+  // poe2: no CLI named pipe or WebSocket server is needed by Path of Newbie desktop mode.
+  const [win] = await Promise.all([
     Promise.resolve(desktopWindow ?? openMainWindow()),
     shellPathReady
-      .then(() => runtimeRpc.start())
-      .then(
-        () => ({ ok: true as const }),
-        async (error: unknown) => {
-          const { recordRuntimeRpcStartFailure } =
-            await import('../../runtime/rpc/server/runtime-rpc-startup-failure')
-          recordRuntimeRpcStartFailure(error)
-          return { ok: false as const, error }
-        }
-      )
   ])
   scheduleAgentLaunchRecordWarmup(win)
   chatJournalHostServing()
-  if (!runtimeRpcStartResult.ok) {
-    // Await i18n only for the failure dialog; parallel launch must not show English fallback to non-English users.
-    void state.mainProcessI18nReady.then(async () => {
-      const { showRuntimeRpcStartupFailureDialog } =
-        await import('../../host/electron-runtime-rpc-startup-failure-dialog')
-      showRuntimeRpcStartupFailureDialog(win, runtimeRpcStartResult.error)
-    })
-  }
   // Register before proxy await so concurrent token mints wait rather than fail provider_missing; installer requests are already guarded.
   startMainProcessRelayService(runtimeRpc)
   connectMainProcessConnectorCloud()

@@ -1,0 +1,68 @@
+{
+  "setupDone": true,
+  "language": "pt",
+  "gameLanguage": "en",
+  "spoilers": false,
+  "character": "build",
+  "build": "39ntaq-3th",
+  "forgets": 0,
+  "nickname": "Pessoa",
+  "agentName": "",
+  "agentFace": "newbie",
+  "agentStyle": "direct",
+  "aboutMe": "Jogo de arco",
+  "storageRenewed": false,
+  "ai": "claude",
+  "art": "class",
+  "textSize": "large",
+  "aiOptions": {},
+  "chatWidth": null,
+  "panelHidden": false,
+  "chats": {
+    "b610c9e1-5fc1-4ae7-b92e-cb5b8d30a214": "pt|safe|build|4a0x5n-2v7",
+    "cb394f5c-d65c-40dc-a1b3-3b5c8a5a0acf": "pt|safe|build|4a0x5n-2v7",
+    "e17bd896-58fc-4cc8-8039-9b7afdcceb36": "pt|safe|build|4a0x5n-2v7",
+    "4e4192dc-3785-4fe0-95c2-e724725eb5d0": "pt|safe|build|imnesm-2xn"
+  },
+  "chatCharacters": {
+    "b610c9e1-5fc1-4ae7-b92e-cb5b8d30a214": "Gemling Legionnaire · Nível 80",
+    "cb394f5c-d65c-40dc-a1b3-3b5c8a5a0acf": "Gemling Legionnaire · Nível 80",
+    "e17bd896-58fc-4cc8-8039-9b7afdcceb36": "Gemling Legionnaire · Nível 80",
+    "4e4192dc-3785-4fe0-95c2-e724725eb5d0": "Gemling Legionnaire · Nível 13"
+  },
+  "chatFaces": {
+    "b610c9e1-5fc1-4ae7-b92e-cb5b8d30a214": "newbie",
+    "cb394f5c-d65c-40dc-a1b3-3b5c8a5a0acf": "newbie",
+    "e17bd896-58fc-4cc8-8039-9b7afdcceb36": "newbie",
+    "4e4192dc-3785-4fe0-95c2-e724725eb5d0": "newbie"
+  },
+  "chatFollows": {},
+  "chatBuilds": {
+    "builds": {
+      "[\"mercenary\",\"gemling legionnaire\",\"\"]": {
+        "label": "Mercenary · Gemling Legionnaire",
+        "main": {
+          "claude": "4e4192dc-3785-4fe0-95c2-e724725eb5d0"
+        },
+        "level": 80,
+        "latest": "4e4192dc-3785-4fe0-95c2-e724725eb5d0"
+      }
+    },
+    "of": {
+      "[\"mercenary\",\"gemling legionnaire\",\"\"]|at 2026-12-24T17:58:45.209Z": "[\"mercenary\",\"gemling legionnaire\",\"\"]",
+      "[\"mercenary\",\"gemling legionnaire\",\"\"]|same dcpppp-eqp": "[\"mercenary\",\"gemling legionnaire\",\"\"]",
+      "[\"mercenary\",\"gemling legionnaire\",\"\"]|same qkp92p-esl": "[\"mercenary\",\"gemling legionnaire\",\"\"]"
+    },
+    "whose": {
+      "b610c9e1-5fc1-4ae7-b92e-cb5b8d30a214": "[\"mercenary\",\"gemling legionnaire\",\"\"]",
+      "cb394f5c-d65c-40dc-a1b3-3b5c8a5a0acf": "[\"mercenary\",\"gemling legionnaire\",\"\"]",
+      "e17bd896-58fc-4cc8-8039-9b7afdcceb36": "[\"mercenary\",\"gemling legionnaire\",\"\"]",
+      "4e4192dc-3785-4fe0-95c2-e724725eb5d0": "[\"mercenary\",\"gemling legionnaire\",\"\"]"
+    },
+    "current": "[\"mercenary\",\"gemling legionnaire\",\"\"]"
+  },
+  "chatListOpen": false,
+  "buildId": "imnesm-2xn",
+  "atlas": "pykr1c-3gs",
+  "atlasOpen": true
+}

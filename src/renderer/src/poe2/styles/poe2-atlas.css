@@ -1,0 +1,310 @@
+/* The Atlas map: the tree's frame and notes, with a plan beside it. */
+@scope (.poe2) to (.poe2-native) {
+  /* The notes are longer than the map, which stays in sight beside them. */
+  .atlas-map {
+    position: sticky;
+    top: 16px;
+    display: flex;
+    flex-direction: column;
+    align-self: start;
+    min-width: 0;
+  }
+  .atlas-map > .tree-map {
+    min-height: 0;
+    height: clamp(400px, calc(100vh - 500px), 900px);
+  }
+  .atlas-choice {
+    margin-top: var(--poe2-space-3);
+    padding-top: var(--poe2-space-3);
+    border-top: 1px solid var(--poe2-line);
+  }
+  .atlas-choice > h2 {
+    margin: 0 0 var(--poe2-space-2);
+  }
+  .atlas-choice .buttons,
+  .atlas-in-use,
+  .atlas-asked {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--poe2-space-2) var(--poe2-space-3);
+  }
+  .atlas-choice .buttons > button {
+    margin: 0;
+  }
+  .atlas-in-use {
+    justify-content: space-between;
+  }
+  .atlas-in-use > b {
+    overflow-wrap: anywhere;
+    font: 600 18px/1.3 var(--poe2-title-font);
+  }
+  .atlas-asked {
+    margin: var(--poe2-space-2) 0;
+    color: var(--poe2-muted);
+  }
+  .atlas-asked p {
+    margin: 0;
+  }
+  .atlas-in-use + h2,
+  .atlas-asked + h2 {
+    margin-top: var(--poe2-space-3);
+  }
+  .atlas-mechanics {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+    gap: var(--poe2-space-2);
+    margin-top: var(--poe2-space-3);
+  }
+  .atlas-mechanics button {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: var(--poe2-space-2);
+    min-width: 0;
+    padding: var(--poe2-space-2);
+    border: 1px solid var(--poe2-line);
+    text-align: left;
+  }
+  .atlas-mechanics button:hover {
+    border-color: var(--poe2-hot);
+    background: var(--poe2-tint);
+  }
+  .atlas-mechanics .emblem {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+  }
+  .atlas-mechanics small {
+    display: block;
+    margin-top: 2px;
+    color: var(--poe2-muted);
+    font-weight: 400;
+    font-size: 15px;
+    line-height: 1.35;
+  }
+  .atlas-recommended p {
+    margin: var(--poe2-space-2) 0 2px;
+  }
+  .atlas-recommended small {
+    color: var(--poe2-muted);
+    font-size: 14px;
+  }
+  .atlas-notes {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .atlas-next {
+    margin: var(--poe2-space-1) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .atlas-next button {
+    align-items: baseline;
+    width: 100%;
+    padding: var(--poe2-space-2) 0;
+    border-top: 1px solid var(--poe2-line);
+    text-align: left;
+  }
+  .atlas-next button:hover {
+    color: var(--poe2-hot);
+  }
+  .atlas-next b {
+    flex: none;
+    min-width: 20px;
+    color: var(--poe2-hot);
+  }
+  .atlas-next small {
+    display: block;
+    margin-top: 3px;
+    color: var(--poe2-muted);
+    font-size: 15px;
+    line-height: 1.4;
+  }
+  /* The whole of it is in the hint of its point on the map. */
+  .atlas-next small {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+  .atlas-effects {
+    margin: 4px 0 0;
+    padding: 0;
+    color: var(--poe2-muted);
+    list-style: none;
+  }
+  .atlas-effects li + li {
+    margin-top: var(--poe2-space-1);
+  }
+  .atlas-trees {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(84px, 1fr));
+    margin-top: var(--poe2-space-3);
+    border: 1px solid var(--poe2-line);
+  }
+  .atlas-trees button {
+    flex-direction: column;
+    justify-content: flex-start;
+    gap: 2px;
+    min-width: 0;
+    padding: var(--poe2-space-1) 4px var(--poe2-space-1);
+    color: var(--poe2-muted);
+    font-weight: 550;
+    font-size: 15px;
+    text-align: center;
+  }
+  .atlas-trees button:hover,
+  .atlas-trees button[aria-pressed='true'] {
+    background: var(--poe2-tint);
+    color: var(--poe2-hot);
+  }
+  .atlas-trees button[aria-pressed='true'] {
+    box-shadow: inset 0 -2px var(--poe2-hot);
+  }
+  .atlas-trees .emblem {
+    display: grid;
+    place-items: center;
+    height: 44px;
+    color: var(--poe2-muted);
+  }
+  .atlas-trees small {
+    display: block;
+    font-weight: 400;
+    font-size: 14px;
+  }
+  .atlas-owner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--poe2-space-1) var(--poe2-space-2);
+    margin: var(--poe2-space-2) 0 0;
+  }
+  .atlas-part > h2,
+  .atlas-question > h2,
+  .atlas-gate > h2 {
+    margin: 0 0 4px;
+  }
+  .atlas-part {
+    margin-top: var(--poe2-space-3);
+  }
+  .atlas-warning b {
+    color: var(--poe2-loss);
+  }
+  .atlas-opinion {
+    color: var(--poe2-planned);
+  }
+  .atlas-step {
+    margin-top: var(--poe2-space-3);
+    padding: var(--poe2-space-3) 0 4px;
+    border-top: 1px solid var(--poe2-line);
+  }
+  .atlas-step-name {
+    display: flex;
+    align-items: baseline;
+    gap: var(--poe2-space-2);
+    width: 100%;
+    color: var(--poe2-focus);
+    font: 600 20px/1.3 var(--poe2-title-font);
+    text-align: left;
+  }
+  .atlas-step-name b {
+    flex: none;
+    color: var(--poe2-hot);
+  }
+  .atlas-gate {
+    margin-top: var(--poe2-space-3);
+    padding: var(--poe2-space-3) var(--poe2-space-3) var(--poe2-space-1);
+    border: 1px solid var(--poe2-hot);
+    background: var(--poe2-tint);
+  }
+  .atlas-step + .atlas-next {
+    margin-top: var(--poe2-space-3);
+  }
+  .atlas-options {
+    margin: var(--poe2-space-2) 0;
+  }
+  .atlas-options button {
+    display: block;
+    width: 100%;
+    padding: var(--poe2-space-2) var(--poe2-space-2);
+    border: 1px solid var(--poe2-line);
+    text-align: left;
+  }
+  .atlas-options button + button {
+    margin-top: var(--poe2-space-1);
+  }
+  .atlas-options button:disabled {
+    cursor: default;
+    opacity: 1;
+  }
+  .atlas-options small,
+  .atlas-made small {
+    display: block;
+    margin-top: 3px;
+    color: var(--poe2-muted);
+    font-size: 15px;
+    line-height: 1.4;
+  }
+  .atlas-question {
+    margin-top: var(--poe2-space-3);
+  }
+  .atlas-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--poe2-space-1);
+    margin-top: var(--poe2-space-1);
+  }
+  .atlas-chips button {
+    padding: var(--poe2-space-1) var(--poe2-space-2);
+    border: 1px solid var(--poe2-line);
+    color: var(--poe2-muted);
+    font-size: 15px;
+  }
+  .atlas-chips button[aria-pressed='true'],
+  .atlas-options button[aria-pressed='true'] {
+    border-color: var(--poe2-hot);
+    background: var(--poe2-tint);
+    color: var(--poe2-hot);
+  }
+  .atlas-made {
+    margin: var(--poe2-space-1) 0;
+    padding: 0;
+    list-style: none;
+  }
+  .atlas-made li {
+    padding: var(--poe2-space-1) 0;
+    border-top: 1px solid var(--poe2-line);
+  }
+  .atlas-notes .primary,
+  .atlas-notes .secondary {
+    margin-top: 0;
+    text-align: left;
+  }
+  .atlas-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--poe2-space-2) var(--poe2-space-3);
+    margin-top: var(--poe2-space-3);
+    font-size: 15px;
+  }
+  .atlas-notes input {
+    width: 100%;
+    margin-top: var(--poe2-space-2);
+    padding: var(--poe2-space-2) var(--poe2-space-2);
+    border: 1px solid var(--poe2-frame);
+    background: var(--poe2-well);
+    user-select: text;
+  }
+  .atlas-notes input::placeholder {
+    color: var(--poe2-muted);
+  }
+}
+
+@container panel (max-width: 860px) {
+  .poe2 .atlas-map {
+    position: static;
+  }
+}

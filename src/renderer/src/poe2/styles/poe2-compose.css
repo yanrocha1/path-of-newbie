@@ -1,0 +1,587 @@
+/* The field where the person writes. On its own because it also sits inside Orca's conversation,
+   which our other styles leave alone. Its buttons and menus are Orca's. */
+@scope (.poe2-compose) {
+  :scope {
+    container: compose / inline-size;
+    /* Orca sizes its controls by the message text; here only the text grows. */
+    --spacing: 4px;
+    --text-sm: 14px;
+    --text-xs: 13px;
+    --text-2xs: 12px;
+    flex: none;
+    width: 100%;
+    max-width: calc(var(--poe2-chat-column) + 2 * var(--poe2-chat-gutter));
+    margin: var(--poe2-space-1) auto 0;
+    padding: 0 var(--poe2-chat-gutter) var(--poe2-space-2);
+    color: var(--poe2-text);
+    font-family: var(--poe2-font);
+  }
+  .compose-note {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--poe2-space-3);
+    margin-bottom: var(--poe2-space-1);
+    color: var(--poe2-muted);
+    font-size: 13px;
+  }
+  .compose-note > * {
+    display: flex;
+    align-items: center;
+    gap: var(--poe2-space-1);
+    min-width: 0;
+    white-space: nowrap;
+  }
+  .build-of-chat {
+    min-height: 34px;
+    padding: 0 var(--poe2-space-2);
+    border: 1px solid var(--poe2-line);
+  }
+  .build-of-chat > span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .build-of-chat:hover {
+    border-color: var(--poe2-frame);
+    color: var(--poe2-hot);
+  }
+  .compose-problem {
+    margin-bottom: var(--poe2-space-1);
+    color: var(--poe2-loss);
+    font-size: 13px;
+  }
+  .compose-box {
+    display: flex;
+    flex-direction: column;
+    gap: var(--poe2-space-1);
+    padding: var(--poe2-space-2) var(--poe2-space-1) var(--poe2-space-1);
+    border: 1px solid var(--poe2-frame);
+    background: var(--poe2-well);
+    transition: border-color 120ms ease;
+  }
+  .compose-box:focus-within {
+    border-color: var(--poe2-hot);
+  }
+  .compose-prints {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--poe2-space-1) var(--poe2-space-2);
+    /* Many files never push the text or the buttons out of sight. */
+    max-height: clamp(84px, calc(40vh - 162px), 186px);
+    padding: 6px var(--poe2-space-1) 2px;
+    overflow-y: auto;
+    scrollbar-width: thin;
+  }
+  .compose-problem p + p,
+  .compose-unread p + p {
+    margin-top: 2px;
+  }
+  .compose-unread {
+    margin-bottom: var(--poe2-space-1);
+    color: var(--poe2-muted);
+    font-size: 13px;
+  }
+  .compose-box[data-dropping] {
+    border-color: var(--poe2-hot);
+    border-style: dashed;
+  }
+  .compose-drop {
+    padding: 0 var(--poe2-space-1);
+    color: var(--poe2-hot);
+    font-size: 13px;
+  }
+  textarea {
+    min-width: 0;
+    min-height: 2.8em;
+    max-height: 220px;
+    padding: 0 var(--poe2-space-1);
+    border: 0;
+    outline: none;
+    background: none;
+    color: inherit;
+    font: inherit;
+    font-size: var(--poe2-chat-size, 15px);
+    line-height: 1.4;
+    resize: none;
+    field-sizing: content;
+    user-select: text;
+    scrollbar-width: thin;
+  }
+  textarea::placeholder {
+    color: var(--poe2-muted);
+  }
+  /* The suggestion is the placeholder; over it, Orca's Tab key lands where the words end. */
+  .compose-words {
+    display: grid;
+    position: relative;
+  }
+  .compose-words > div {
+    display: block;
+    inset: 0;
+    padding: 0 var(--poe2-space-1);
+    font-size: var(--poe2-chat-size, 15px);
+    line-height: 1.4;
+  }
+  .compose-words > div button {
+    border-color: var(--poe2-line);
+    color: var(--poe2-muted);
+  }
+  .compose-tools {
+    display: flex;
+    align-items: center;
+    gap: var(--poe2-space-1);
+    min-width: 0;
+  }
+  .compose-tools[hidden] {
+    display: none;
+  }
+  .compose-mic {
+    border: 1px solid var(--poe2-line);
+  }
+  .voice-bar {
+    display: flex;
+    align-items: center;
+    gap: var(--poe2-space-2);
+    min-height: 32px;
+    padding: 0 2px;
+    color: var(--poe2-muted);
+    font-size: 13px;
+    line-height: 1.4;
+  }
+  .voice-bar p {
+    flex: 1;
+    padding-left: var(--poe2-space-1);
+  }
+  .voice-bar time {
+    color: var(--poe2-text);
+    font-variant-numeric: tabular-nums;
+  }
+  .voice-waves {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 2px;
+    height: 26px;
+    min-width: 0;
+    overflow: hidden;
+  }
+  .voice-waves i {
+    flex: none;
+    width: 3px;
+    background: var(--poe2-hot);
+  }
+  .compose-space {
+    flex: 1;
+  }
+  .compose-footer {
+    display: flex;
+    margin-top: var(--poe2-space-1);
+    min-width: 0;
+    color: var(--poe2-muted);
+    font-size: 12.5px;
+  }
+  .compose-account {
+    gap: var(--poe2-space-1);
+    height: 34px;
+    padding: 0 var(--poe2-space-1);
+    border: 1px solid var(--poe2-line);
+    color: var(--poe2-muted);
+    font-size: 12.5px;
+  }
+  .compose-account b {
+    color: var(--poe2-text);
+    font-weight: 600;
+  }
+  .compose-account .account-in-use {
+    overflow: hidden;
+    max-width: 22ch;
+    color: var(--poe2-text);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .compose-limits {
+    display: flex;
+    align-items: center;
+    gap: var(--poe2-space-1);
+    height: 34px;
+    padding: 0 var(--poe2-space-1);
+  }
+  /* A disc that fills from below; the conversation's own gauge is a hollow ring. */
+  .limit-disc {
+    width: 14px;
+    height: 14px;
+    border: 1px solid var(--poe2-muted);
+    border-radius: 50%;
+    background: linear-gradient(to top, var(--limit) var(--used), transparent 0);
+  }
+  [data-level='usual'] {
+    --limit: var(--poe2-text);
+  }
+  [data-level='attention'] {
+    --limit: #f2c14e;
+  }
+  [data-level='alert'] {
+    --limit: var(--poe2-loss);
+  }
+  .compose-account:not([data-level='usual']) {
+    border-color: var(--limit);
+  }
+  .compose-account:not([data-level='usual']) :is(b, svg) {
+    color: var(--limit);
+  }
+  [data-access] {
+    flex: none;
+    gap: 6px;
+  }
+  [data-access='full-access'] {
+    color: #f2c14e;
+  }
+  /* The icon says the mode by itself; the name goes first when there is no room. */
+  @container compose (max-width: 520px) {
+    .access-name {
+      display: none;
+    }
+  }
+  /* In a narrow conversation the model's name gives way; the logo and the arrow stay. */
+  button:has(> [data-composer-label]) {
+    flex: 0 1 auto;
+    min-width: 0;
+  }
+  @container compose (max-width: 380px) {
+    button:has(> [data-composer-label]) {
+      padding-inline: 4px;
+    }
+    [data-composer-label] > .truncate ~ span {
+      display: none;
+    }
+  }
+}
+
+.ai-logo {
+  display: inline-flex;
+  flex: none;
+}
+/* Its drawing leaves a wide margin; the others fill theirs. */
+.ai-logo[data-ai='opencode'] svg {
+  transform: scale(1.4);
+}
+/* The program an AI comes by, under its name. */
+.ai-name {
+  display: inline-flex;
+  flex-direction: column;
+  line-height: 1.15;
+}
+.ai-name i {
+  color: var(--poe2-muted, var(--muted-foreground));
+  font: 400 11px var(--poe2-font);
+}
+.ai-choice .ai-name {
+  align-items: center;
+}
+/* The AIs, side by side on top of the models. */
+.ai-choice {
+  padding: var(--poe2-space-1);
+  border-bottom: 1px solid var(--poe2-line);
+  color: var(--poe2-text);
+}
+.ai-choice > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--poe2-space-1);
+}
+.ai-choice button {
+  display: flex;
+  flex: 1 1 calc(25% - var(--poe2-space-1));
+  min-width: 0;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--poe2-space-1);
+  min-height: 74px;
+  padding: var(--poe2-space-2) 4px var(--poe2-space-1);
+  border: 1px solid var(--poe2-line);
+  font-size: 13px;
+  cursor: pointer;
+}
+/* A key is not one more account: it has a line of its own, under them. */
+.ai-choice button[data-account='key'] {
+  flex: 1 0 100%;
+  flex-direction: row;
+  gap: var(--poe2-space-2);
+  min-height: 48px;
+  padding: var(--poe2-space-1) var(--poe2-space-2);
+}
+.ai-choice button[data-account='key'] .ai-name {
+  align-items: flex-start;
+}
+.ai-choice button[data-account='key'] small {
+  margin-left: auto;
+}
+.ai-choice button:hover {
+  border-color: var(--poe2-frame);
+}
+.ai-choice button[aria-pressed='true'] {
+  border-color: var(--poe2-hot);
+  background: var(--poe2-tint);
+}
+.ai-choice b {
+  font-weight: 600;
+}
+.ai-choice small {
+  color: var(--poe2-hot);
+  font-size: 12px;
+}
+.ai-choice p {
+  padding: var(--poe2-space-1) 4px 0;
+  color: var(--poe2-muted);
+  font-size: 12.5px;
+  line-height: 1.4;
+}
+
+.poe2-native .companion-composer {
+  flex: none;
+}
+.poe2-native .companion-composer > :not(.poe2-compose, .sr-only) {
+  width: calc(100% - 2 * var(--poe2-chat-gutter));
+  max-width: var(--poe2-chat-column);
+  margin-inline: auto;
+}
+.poe2-native .companion-composer > .taking-long {
+  margin-block: var(--poe2-space-1) 0;
+  color: var(--poe2-muted);
+  font-size: 14px;
+  line-height: 1.45;
+}
+.poe2-native .companion-composer > .note-taken {
+  display: flex;
+  align-items: center;
+  gap: var(--poe2-space-2);
+  margin-block: var(--poe2-space-1) 0;
+  color: var(--poe2-muted);
+  font-size: 13px;
+}
+.poe2-native .note-taken button {
+  min-height: 28px;
+  padding: 0 var(--poe2-space-1);
+  color: var(--poe2-hot);
+  cursor: pointer;
+}
+.poe2-native .note-taken button:hover {
+  text-decoration: underline;
+}
+/* The search and what waits have the corners of the app. */
+.poe2-native [data-native-chat-find-bar] {
+  border-radius: var(--poe2-corner);
+  corner-shape: bevel;
+}
+/* What waits for the AI to finish, right above the field. */
+.poe2-native [data-native-chat-queue] {
+  margin-top: var(--poe2-space-2);
+}
+.poe2-native [data-native-chat-queue] > div {
+  padding-inline: var(--poe2-chat-gutter);
+}
+.poe2-native [data-native-chat-queue] > div > div {
+  max-width: var(--poe2-chat-column);
+  border-color: var(--poe2-line);
+  border-radius: var(--poe2-corner);
+  corner-shape: bevel;
+  background: var(--poe2-surface);
+  box-shadow: none;
+}
+.poe2-native .answer-failed {
+  display: grid;
+  gap: var(--poe2-space-2);
+  justify-items: start;
+  padding: var(--poe2-space-3) var(--poe2-space-3);
+  border: 1px solid color-mix(in srgb, var(--poe2-loss) 65%, black);
+  background: var(--poe2-surface);
+  color: var(--poe2-text);
+  font-size: 15px;
+  line-height: 1.5;
+}
+.poe2-native .answer-failed button {
+  min-height: 40px;
+  padding: var(--poe2-space-1) var(--poe2-space-3);
+  border: 1px solid var(--poe2-accent);
+  color: var(--poe2-accent);
+  cursor: pointer;
+}
+.poe2-native .answer-failed .ai-choice {
+  width: min(100%, 420px);
+  padding: 0;
+  border-bottom: 0;
+}
+.poe2-native .answer-failed .ai-choice button {
+  border-color: var(--poe2-line);
+  color: var(--poe2-text);
+}
+.poe2-native .answer-failed .ai-choice button:hover {
+  border-color: var(--poe2-frame);
+}
+.poe2-native .answer-failed details {
+  max-width: 100%;
+  color: var(--poe2-muted);
+  font-size: 13px;
+}
+.poe2-native .answer-failed summary {
+  cursor: pointer;
+}
+.poe2-native .answer-failed details p {
+  margin-top: var(--poe2-space-1);
+  overflow-wrap: anywhere;
+  user-select: text;
+}
+
+.poe2-native .companion-composer > .chat-ended {
+  display: grid;
+  gap: var(--poe2-space-2);
+  margin-block: var(--poe2-space-1) var(--poe2-space-3);
+  padding: var(--poe2-space-2) var(--poe2-space-3);
+  border: 1px solid var(--poe2-frame);
+  color: var(--poe2-muted);
+  font-size: 13.5px;
+  line-height: 1.45;
+}
+.poe2-native .chat-ended > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--poe2-space-1);
+}
+.poe2-native .chat-ended button {
+  min-height: 36px;
+  padding: 0 var(--poe2-space-3);
+  border: 1px solid var(--poe2-hot);
+  color: var(--poe2-hot);
+  cursor: pointer;
+}
+.poe2-native .chat-ended button:hover {
+  background: var(--poe2-tint);
+}
+
+/* The ring fills in colour, so it reads as a gauge and not as an empty circle. */
+.poe2-native [data-native-chat-context-usage] circle:last-child {
+  stroke: var(--poe2-hot);
+}
+.poe2-native [data-native-chat-context-usage] circle:first-child {
+  opacity: 0.4;
+}
+/* What can be done with a message is a row of buttons, not faded marks. */
+.poe2-native [data-native-chat-reply-actions] {
+  gap: var(--poe2-space-1);
+}
+.poe2-native [data-native-chat-reply-action],
+.poe2-native [data-native-chat-reply-actions] > button,
+.poe2-native :has(> [data-native-chat-reply-action]) > button {
+  border: 1px solid var(--poe2-line);
+  color: var(--poe2-muted);
+}
+.poe2-native [data-native-chat-reply-actions] > button:hover,
+.poe2-native :has(> [data-native-chat-reply-action]) > button:hover {
+  border-color: var(--poe2-frame);
+  color: var(--poe2-text);
+}
+/* What the AI read, and its request to read, inside Orca's conversation. */
+.poe2-native .files-read {
+  color: var(--poe2-muted);
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.poe2-native .game-files-request {
+  display: grid;
+  gap: var(--poe2-space-1);
+  margin-top: var(--poe2-space-2);
+  padding: var(--poe2-space-3) var(--poe2-space-3);
+  border: 1px solid var(--poe2-frame);
+  background: var(--poe2-surface);
+  color: var(--poe2-text);
+  font-size: 15px;
+  line-height: 1.5;
+}
+.poe2-native .game-files-request .note {
+  color: var(--poe2-muted);
+  font-size: 14px;
+}
+.poe2-native .game-files-request > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--poe2-space-2);
+  margin-top: var(--poe2-space-1);
+}
+.poe2-native .game-files-request button {
+  min-height: 40px;
+  padding: var(--poe2-space-1) var(--poe2-space-3);
+  border: 1px solid var(--poe2-accent);
+  color: var(--poe2-accent);
+  cursor: pointer;
+}
+.poe2-native .game-files-request button.quiet {
+  border-color: var(--poe2-line);
+  color: var(--poe2-muted);
+}
+
+/* The same chip in the field and in the first message on its way. */
+.poe2 .attached-files {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--poe2-space-1);
+  margin-top: var(--poe2-space-1);
+}
+.poe2 .attached-file {
+  display: flex;
+  align-items: center;
+  gap: var(--poe2-space-1);
+  min-width: 0;
+  max-width: min(260px, 100%);
+  min-height: 44px;
+  padding: 4px var(--poe2-space-1);
+  border: 1px solid var(--poe2-line);
+  background: var(--poe2-soft);
+  color: var(--poe2-text);
+  font-family: var(--poe2-font);
+}
+.poe2 .attached-file > :is(svg, .poe2-ember) {
+  flex: none;
+  color: var(--poe2-muted);
+}
+.poe2 .attached-file[data-kind='build'] > svg {
+  color: var(--poe2-hot);
+}
+.poe2 .attached-words {
+  display: grid;
+  min-width: 0;
+  line-height: 1.3;
+}
+.poe2 .attached-words > * {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.poe2 .attached-words b {
+  font-size: 13px;
+  font-weight: 500;
+}
+.poe2 .attached-words small {
+  color: var(--poe2-muted);
+  font-size: 12px;
+}
+.poe2 .attached-file button {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--poe2-muted);
+  cursor: pointer;
+}
+.poe2 .attached-file button:is(:hover, :focus-visible) {
+  color: var(--poe2-hot);
+}
+
+/* Once sent: Orca's cards, apart from the words and from each other. */
+.poe2-chat [data-native-chat-prompt-row] div[aria-disabled][title] {
+  margin-top: var(--poe2-space-1);
+  border-radius: 0;
+}

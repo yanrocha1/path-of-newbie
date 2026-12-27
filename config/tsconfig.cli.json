@@ -6,6 +6,9 @@
     "../src/cli/**/*",
     "../src/shared/**/*",
     "../src/shared/editor-language/monaco-language-associations.json",
+    // poe2: include single-source identity JSON in CLI/shared compilation.
+    "../src/shared/poe2/app-identity.json",
+    "../src/shared/poe2/build/game-names.json",
     "../src/packages/process-host/src/__fixtures__/**/*",
     // Loaded by path beside its launcher, so no import reaches it.
     "../src/main/persistence/profile-state/backup/profile-state-backup-worker-entry.ts"

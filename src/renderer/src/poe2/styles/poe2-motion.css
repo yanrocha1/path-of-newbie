@@ -1,0 +1,124 @@
+/* The app's light animations: only `transform` and `opacity`. motion/motion.ts writes on the page
+   whether they may run: `on`, `still` (the window is not in use) or `off` (the person, or the system,
+   asked for none). None of these repeats for ever, so a window left open goes quiet by itself. */
+.living-face {
+  position: relative;
+  display: inline-grid;
+  flex: none;
+}
+.living-face > span {
+  position: relative;
+  display: block;
+  transform-origin: 50% 88%;
+}
+.living-face img {
+  display: block;
+  max-width: none;
+}
+.living-face .closed {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+}
+/* The ember behind it, seen only while it moves. */
+.living-face > i {
+  position: absolute;
+  inset: -32%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, #ff883873 30%, #ff883800);
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* About a minute each time the window comes back into use. The steps are smaller than a third of a
+   pixel: the screen is drawn some ten times a second and not sixty. */
+:root[data-poe2-motion='on'] .living-face[data-mood='rest'] > span {
+  animation: face-breathe 4.6s steps(4) 13;
+}
+:root[data-poe2-motion='on'] .living-face[data-mood='rest'] .closed {
+  animation: face-blink 5.9s linear 10;
+}
+/* About four minutes: longer than an answer takes. */
+:root[data-poe2-motion='on'] .living-face[data-mood='think'] > span {
+  animation: face-think 3.2s steps(4) 75;
+}
+:root[data-poe2-motion='on'] .living-face[data-mood='think'] > i {
+  animation: face-glow 1.6s steps(16) 150 alternate;
+}
+:root[data-poe2-motion='on'] .living-face[data-mood='think'] .closed {
+  animation: face-blink 4.3s linear 55;
+}
+@keyframes face-breathe {
+  0%,
+  100% {
+    transform: scale(1, 1);
+  }
+  12.5%,
+  87.5% {
+    transform: scale(1.0032, 1.0066);
+  }
+  25%,
+  75% {
+    transform: scale(1.011, 1.0225);
+  }
+  37.5%,
+  62.5% {
+    transform: scale(1.0188, 1.0384);
+  }
+  50% {
+    transform: scale(1.022, 1.045);
+  }
+}
+@keyframes face-blink {
+  0%,
+  93% {
+    opacity: 0;
+  }
+  94.2%,
+  96% {
+    opacity: 1;
+  }
+  97.4%,
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes face-think {
+  0%,
+  100% {
+    transform: rotate(-7deg);
+  }
+  12.5%,
+  87.5% {
+    transform: rotate(-4.9497deg) translateY(-0.5858%);
+  }
+  25%,
+  75% {
+    transform: rotate(0deg) translateY(-2%);
+  }
+  37.5%,
+  62.5% {
+    transform: rotate(4.9497deg) translateY(-3.4142%);
+  }
+  50% {
+    transform: rotate(7deg) translateY(-4%);
+  }
+}
+@keyframes face-glow {
+  from {
+    opacity: 0.15;
+  }
+  to {
+    opacity: 0.8;
+  }
+}
+
+/* What already repeated while something is awaited stops with the window too. */
+:root:is([data-poe2-motion='still'], [data-poe2-motion='off'])
+  :is(.poe2-ember-1, .poe2-ember-2, .poe2-ember-3, .plan-dot, .web-loading) {
+  animation: none;
+}
+:root[data-poe2-motion='off'] .poe2 :is(*, ::before, ::after) {
+  animation: none !important;
+  transition: none !important;
+}

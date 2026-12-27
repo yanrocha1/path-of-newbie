@@ -1,0 +1,56 @@
+/* Unscoped: the conversation, which keeps Orca's own styles, shows the ember while it opens. */
+.poe2-ember {
+  display: inline-grid;
+  flex: none;
+}
+.poe2-ember > img {
+  grid-area: 1 / 1;
+  max-width: none;
+}
+/* At rest, and for people who prefer less motion, only the middle frame shows. */
+.poe2-ember-1,
+.poe2-ember-3 {
+  visibility: hidden;
+}
+/* Frames 1, 2, 3, 2, each for 300 ms. */
+@media (prefers-reduced-motion: no-preference) {
+  .poe2-ember-1 {
+    animation: poe2-ember-1 1.2s step-end infinite;
+  }
+  .poe2-ember-2 {
+    animation: poe2-ember-2 1.2s step-end infinite;
+  }
+  .poe2-ember-3 {
+    animation: poe2-ember-3 1.2s step-end infinite;
+  }
+}
+@keyframes poe2-ember-1 {
+  0% {
+    visibility: visible;
+  }
+  25%,
+  100% {
+    visibility: hidden;
+  }
+}
+@keyframes poe2-ember-2 {
+  0%,
+  50% {
+    visibility: hidden;
+  }
+  25%,
+  75%,
+  100% {
+    visibility: visible;
+  }
+}
+@keyframes poe2-ember-3 {
+  0%,
+  75%,
+  100% {
+    visibility: hidden;
+  }
+  50% {
+    visibility: visible;
+  }
+}

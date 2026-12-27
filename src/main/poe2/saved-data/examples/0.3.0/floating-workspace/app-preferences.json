@@ -1,0 +1,39 @@
+{
+  "setupDone": true,
+  "language": "pt",
+  "spoilers": false,
+  "character": "build",
+  "build": "c4c8q5-3th",
+  "forgets": 0,
+  "nickname": "Pessoa",
+  "agentName": "",
+  "agentFace": "newbie",
+  "agentStyle": "direct",
+  "aboutMe": "Jogo de arco",
+  "storageRenewed": false,
+  "ai": "claude",
+  "art": "class",
+  "textSize": "large",
+  "aiOptions": {},
+  "chatWidth": null,
+  "panelHidden": false,
+  "chats": {
+    "8fecb997-ff90-4138-9d1f-ead12ac96f6a": "pt|safe|build|4a0x5n-2v7",
+    "9d95488e-4149-4ca3-930a-b695f23f206c": "pt|safe|build|4a0x5n-2v7",
+    "83cf8b92-5598-45ac-bb26-8494e5ff6c28": "pt|safe|build|imnesm-2xn"
+  },
+  "chatCharacters": {
+    "8fecb997-ff90-4138-9d1f-ead12ac96f6a": "Gemling Legionnaire · Nível 80",
+    "9d95488e-4149-4ca3-930a-b695f23f206c": "Gemling Legionnaire · Nível 80",
+    "83cf8b92-5598-45ac-bb26-8494e5ff6c28": "Gemling Legionnaire · Nível 80"
+  },
+  "chatFaces": {
+    "8fecb997-ff90-4138-9d1f-ead12ac96f6a": "newbie",
+    "9d95488e-4149-4ca3-930a-b695f23f206c": "newbie",
+    "83cf8b92-5598-45ac-bb26-8494e5ff6c28": "newbie"
+  },
+  "chatListOpen": false,
+  "buildId": "imnesm-2xn",
+  "atlas": "pykr1c-3gs",
+  "atlasOpen": true
+}

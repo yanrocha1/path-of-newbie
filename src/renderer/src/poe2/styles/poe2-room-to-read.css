@@ -1,0 +1,245 @@
+/* What is above the messages is one line, or stays under a third of the conversation, and opens over
+   them. How much fits is measured in shell/use-room-to-read.ts. */
+.poe2 .chat-column {
+  position: relative;
+}
+/* Folded, a notice is still measured, and still listens. */
+.poe2 .chat-column > .app-notices[data-fold='closed'] {
+  position: absolute;
+  inset: 0 0 auto;
+  display: block;
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+}
+.poe2 .chat-column > .app-notices[data-fold='closed'] > :not([hidden]) {
+  position: absolute;
+  inset: 0 0 auto;
+}
+/* Opened, it covers the messages for a moment and moves none of them. */
+.poe2 .chat-column > .app-notices[data-fold='open'] {
+  position: absolute;
+  inset: 48px 0 auto;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  border-bottom: 1px solid var(--poe2-frame);
+  background: var(--poe2-background);
+}
+.poe2 .chat-column > .app-notices[data-fold='open'] .panel-notice {
+  border-bottom: 0;
+}
+/* Low as the window may be, it starts with the answer, and all of it scrolls. */
+.poe2 .app-notices[data-fold='open'] .copied-item {
+  flex: none;
+}
+.poe2 .app-notices[data-fold='open'] .copied-found {
+  overflow: visible;
+}
+.poe2 .fold-notice,
+.poe2 .notice-line {
+  display: flex;
+  flex: none;
+  align-items: center;
+  color: var(--poe2-focus);
+  cursor: pointer;
+}
+.poe2 .app-notices > .fold-notice:not([hidden]) {
+  flex: none;
+  flex-direction: row;
+  justify-content: center;
+  gap: 4px;
+  min-height: 36px;
+  font-size: 13px;
+}
+.poe2 .notice-line {
+  gap: var(--poe2-space-1);
+  min-height: 44px;
+  margin: var(--poe2-space-1) auto 0;
+  padding: 0 var(--poe2-space-2);
+  border: 1px solid var(--poe2-line);
+  background: var(--poe2-surface);
+  font-size: 14px;
+  text-align: left;
+}
+.poe2 .notice-line > span {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--poe2-text);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.poe2 .notice-line > b {
+  color: var(--poe2-hot);
+  font-weight: 550;
+}
+.poe2 :is(.notice-line, button.copied-row):hover {
+  background: var(--poe2-tint);
+}
+.poe2 :is(.notice-line, .fold-notice, .copied-row):focus-visible {
+  outline: 2px solid var(--poe2-focus);
+  outline-offset: -2px;
+}
+/* In line with the messages when the conversation has the whole window. */
+.poe2 .folded > * {
+  width: calc(100% - 2 * var(--poe2-chat-gutter));
+  max-width: var(--poe2-chat-column);
+}
+/* The messages scroll under it. */
+.poe2 .folded:not(:has(~ .more-notices)) {
+  padding-bottom: var(--poe2-space-1);
+}
+
+.poe2 .chat-column .copied-line {
+  container: copied-line / inline-size;
+  flex: none;
+  min-height: 0;
+  margin: var(--poe2-space-1) auto 0;
+  border: 1px solid var(--poe2-frame);
+  overflow: hidden;
+}
+.poe2 .copied-line[data-line='true'] {
+  flex-direction: row;
+  align-items: center;
+  gap: var(--poe2-space-1);
+  padding-inline: var(--poe2-space-1);
+}
+.poe2 .copied-row {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: var(--poe2-space-1);
+  min-width: 0;
+  min-height: 42px;
+  padding: 0 var(--poe2-space-2);
+  cursor: pointer;
+  text-align: left;
+}
+.poe2 .copied-line[data-line='true'] > .copied-row {
+  padding: 0;
+}
+.poe2 .copied-line > header + .copied-row {
+  flex: none;
+  border-top: 1px solid var(--poe2-line);
+  background: var(--poe2-surface);
+}
+.poe2 .copied-row > svg {
+  flex: none;
+  color: var(--poe2-focus);
+}
+.poe2 .copied-row .copied-image {
+  width: 32px;
+  height: 32px;
+}
+.poe2 .copied-row .copied-image :is(img, svg) {
+  max-width: 24px;
+  max-height: 24px;
+}
+.poe2 .copied-line[data-line='true'] .copied-words {
+  padding-block: var(--poe2-space-1);
+  line-height: 1.2;
+
+  > * {
+    line-height: inherit;
+  }
+}
+/* Side by side where both fit, and else the answer under the name: neither is cut for the other. */
+.poe2 .copied-words {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 var(--poe2-space-1);
+  min-width: 0;
+}
+.poe2 .copied-words > .copied-name {
+  flex: 0 1 auto;
+}
+.poe2 .copied-said {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  font: 600 15px/1.25 var(--poe2-title-font);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.poe2 .copied-line > header + .copied-row {
+  gap: var(--poe2-space-2);
+}
+.poe2 .copied-line > header + .copied-row .copied-said {
+  font-size: 17px;
+}
+/* The answer is never cut: with little room it is smaller, and then takes two lines. */
+@container copied-line (max-width: 480px) {
+  .poe2 .copied-line > header + .copied-row .copied-said {
+    font-size: 15px;
+    line-height: 1.2;
+    white-space: normal;
+  }
+}
+.poe2 .copied-said[data-tone='use'] {
+  color: var(--poe2-gain);
+}
+.poe2 .copied-said:is([data-tone='choose'], [data-tone='keep']) {
+  color: var(--poe2-hot);
+}
+.poe2 .copied-value {
+  flex: none;
+  color: var(--poe2-muted);
+  font-size: 13px;
+  white-space: nowrap;
+}
+.poe2 b.copied-value {
+  color: var(--poe2-text);
+  font-weight: 650;
+}
+.poe2 .copied-more {
+  margin-left: auto;
+  color: var(--poe2-hot);
+  font-size: 13px;
+  white-space: nowrap;
+}
+.poe2 .copied-line[data-line='true'] > .copied-ask {
+  min-height: 32px;
+  width: 32px;
+  padding: 0;
+}
+
+/* In a narrow conversation the button to ask is in what opens. */
+@container copied-line (max-width: 350px) {
+  .poe2 .copied-line[data-line='true'] > .copied-ask {
+    display: none;
+  }
+}
+
+/* A long text being written scrolls in its field before it takes the place of the messages. */
+.poe2-chat .poe2-compose textarea {
+  max-height: min(220px, 18vh);
+}
+
+/* Of the questions to begin with, only those that fit whole. */
+@media (max-height: 1000px) {
+  .poe2 .chat-column:has(.folded) .welcome:has(.back-to-last) .starters > :nth-child(n + 3) {
+    display: none;
+  }
+}
+/* Under the two rows of an item two of them fit, once the window has the height. */
+@media (min-height: 880px) and (max-height: 1000px) {
+  .poe2
+    .chat-column:has(> .app-notices > :not([hidden])):has(.folded[data-line='false'])
+    .welcome:not(:has(.back-to-last))
+    .starters {
+    display: grid;
+
+    > :nth-child(n + 3) {
+      display: none;
+    }
+  }
+}
+@media (max-height: 620px) {
+  .poe2 .chat-column:has(.folded) .welcome:has(.back-to-last) .starters > :nth-child(n + 2) {
+    display: none;
+  }
+}

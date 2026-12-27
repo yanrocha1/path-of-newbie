@@ -48,14 +48,17 @@ export function registerCodexAccountHandlers(
     forgetStaleCodexPanes(args.ptyIds.filter((ptyId): ptyId is string => typeof ptyId === 'string'))
   })
   ipc.handle('codexAccounts:list', () => codexAccounts.listAccounts())
-  ipc.handle('codexAccounts:add', (_event, args?: CodexAccountAddTarget) =>
-    codexAccounts.addAccount(args)
+  ipc.handle(
+    'codexAccounts:add',
+    (_event, args?: CodexAccountAddTarget) =>
+      codexAccounts.signInKeeping?.(null) ?? codexAccounts.addAccount(args)
   )
   ipc.handle('codexAccounts:cancelPendingLogin', () => codexAccounts.cancelPendingLogin())
   ipc.handle('codexAccounts:pendingLoginUrl', () => codexAccounts.getPendingLoginUrl())
   ipc.handle(
     'codexAccounts:reauthenticate',
     (_event, args: { accountId: string; activateIfSelectionWasEmpty?: boolean }) =>
+      codexAccounts.signInKeeping?.(args.accountId) ??
       codexAccounts.reauthenticateAccount(args.accountId, {
         activateIfSelectionWasEmpty: args.activateIfSelectionWasEmpty === true
       })

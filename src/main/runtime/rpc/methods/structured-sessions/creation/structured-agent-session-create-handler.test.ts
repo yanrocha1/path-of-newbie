@@ -54,4 +54,21 @@ describe('handleStructuredAgentSessionCreateSupport', () => {
     expect(assertWriters).toHaveBeenCalledWith('copilot', 'session-1', undefined)
     expect(assertFolder).toHaveBeenCalledWith('id:wt-1', 'copilot', 'session-1')
   })
+
+  it.each([
+    [{ agent: 'opencode', installedVersion: '1.0.0', minimumVersion: '1.2.0' }, 'agent-too-old'],
+    [undefined, 'agent']
+  ])('tells an old program apart from one this PC cannot run: %o', async (installation, reason) => {
+    const { ctx } = makeCreateSupportCtx()
+    vi.mocked(ctx.runtime.getStructuredAgentSessionCreateSupport).mockResolvedValue({
+      supported: false,
+      reason: 'agent',
+      ...(installation && { installation })
+    } as never)
+    const reply = await handleStructuredAgentSessionCreateSupport(
+      { worktree: 'id:wt-1', agent: 'opencode' },
+      ctx
+    )
+    expect(reply).toEqual({ supported: false, reason })
+  })
 })

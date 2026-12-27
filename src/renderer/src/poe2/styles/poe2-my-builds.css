@@ -1,0 +1,209 @@
+/* Minhas builds: one card for each, and the one on the screens larger than the others. */
+.poe2 .my-builds > .primary {
+  margin-top: var(--poe2-space-4);
+}
+.poe2 .my-builds > ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr));
+  gap: var(--poe2-space-3);
+  margin-top: var(--poe2-space-4);
+}
+.poe2 .build-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 262px;
+  padding: var(--poe2-space-3) var(--poe2-space-4);
+  overflow: clip;
+  border: 1px solid var(--poe2-line);
+  border-radius: var(--poe2-corner);
+  corner-shape: bevel;
+  background: var(--poe2-surface);
+}
+.poe2 .build-card:has(> .build-open:hover) {
+  border-color: var(--poe2-hot);
+}
+.poe2 .build-card > :not(.build-art, .build-open) {
+  position: relative;
+}
+/* Behind the words, and lit out of the card's own darkness as in the other screens. */
+.poe2 .build-art {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: min(84%, 380px);
+  aspect-ratio: 16 / 9;
+  background: var(--art) right top / 100% auto no-repeat var(--poe2-surface);
+  background-blend-mode: lighten;
+  mask-image:
+    linear-gradient(0deg, transparent 14%, #000 72%),
+    linear-gradient(90deg, transparent 38%, #000 78%);
+  mask-composite: intersect;
+  pointer-events: none;
+}
+.poe2 .build-open {
+  position: absolute;
+  inset: 0;
+  cursor: pointer;
+}
+.poe2 .build-open:focus-visible {
+  outline: 2px solid var(--poe2-focus);
+  outline-offset: -3px;
+}
+/* The whole card is pressed; only its own buttons come before it. */
+.poe2 .build-card:has(> .build-open) > :not(.build-open, .build-tools) {
+  pointer-events: none;
+}
+.poe2 .build-marks {
+  display: flex;
+  gap: var(--poe2-space-2);
+  min-height: 20px;
+  font-size: 13px;
+}
+.poe2 .build-marks .is-open {
+  color: var(--poe2-hot);
+  font-weight: 600;
+}
+.poe2 .build-marks .is-played {
+  display: flex;
+  align-items: center;
+  gap: var(--poe2-space-1);
+  color: var(--poe2-muted);
+}
+.poe2 .build-marks .is-played::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  rotate: 45deg;
+  background: var(--poe2-accent);
+}
+.poe2 .build-card :is(h2, h3) {
+  max-width: 66%;
+  margin: var(--poe2-space-1) 0 0;
+  overflow-wrap: anywhere;
+  font: 500 24px/1.15 var(--poe2-title-font);
+}
+.poe2 .build-class {
+  margin-top: var(--poe2-space-1);
+  color: var(--poe2-muted);
+  font-size: 14px;
+}
+.poe2 .build-card dl {
+  display: grid;
+  /* A long file name gives way, or it pushes the character out of the card. */
+  grid-template-columns: minmax(0, max-content) fit-content(65%);
+  gap: var(--poe2-space-2) var(--poe2-space-4);
+  margin: auto 0 0;
+  padding-top: var(--poe2-space-3);
+}
+.poe2 .build-card dt {
+  color: var(--poe2-quiet);
+  font-size: 12.5px;
+}
+.poe2 .build-card dd {
+  margin: 0;
+  overflow: hidden;
+  font-size: 14.5px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* Which character it is must be read whole: only an address may be cut. */
+.poe2 .build-card dd.build-character {
+  white-space: normal;
+}
+.poe2 .build-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--poe2-space-2);
+  align-self: flex-start;
+  margin-top: var(--poe2-space-3);
+}
+.poe2 .build-tools .action {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--poe2-space-1);
+  min-width: 40px;
+}
+.poe2 .build-card:not([data-current]) .build-tools .action {
+  padding: 0;
+}
+.poe2 .build-edit {
+  display: grid;
+  gap: var(--poe2-space-2);
+  margin-top: auto;
+  padding-top: var(--poe2-space-3);
+  font-size: 14px;
+}
+.poe2 .build-edit > p:focus {
+  outline: none;
+}
+.poe2 .build-edit > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--poe2-space-2);
+}
+.poe2 .build-edit .action {
+  padding-block: var(--poe2-space-1);
+}
+.poe2 .build-edit .field {
+  width: 100%;
+  max-width: 420px;
+  min-height: 40px;
+  padding: 0 var(--poe2-space-2);
+  border: 1px solid var(--poe2-frame);
+  background: var(--poe2-well);
+}
+.poe2 .build-edit .danger {
+  border-color: var(--poe2-loss);
+  color: var(--poe2-loss);
+}
+
+/* The one on the screens. */
+.poe2 .build-card[data-current] {
+  grid-column: 1 / -1;
+  min-height: 300px;
+  padding: var(--poe2-space-4) var(--poe2-space-4);
+  border-color: var(--poe2-frame);
+}
+.poe2 .build-card[data-current] > .build-art {
+  width: min(72%, 620px);
+}
+.poe2 .build-card[data-current] h2 {
+  max-width: 60%;
+  font-size: var(--poe2-title-size);
+}
+.poe2 .build-card[data-current] .build-class {
+  font-size: 16px;
+}
+.poe2 .build-card[data-current] dl {
+  grid-template-columns: repeat(4, auto);
+  justify-content: start;
+  gap: var(--poe2-space-3) var(--poe2-space-5);
+}
+.poe2 .build-card[data-current] dd {
+  font-size: 16px;
+}
+@container panel (max-width: 760px) {
+  .poe2 .my-builds > ul {
+    grid-template-columns: repeat(auto-fill, minmax(min(250px, 100%), 1fr));
+  }
+  .poe2 .build-card[data-current] dl {
+    grid-template-columns: repeat(2, minmax(0, auto));
+  }
+  /* Their names stay in the hint and for who listens. */
+  .poe2 .build-card[data-current] .build-tools span {
+    display: none;
+  }
+  .poe2 .build-card[data-current] .build-tools .action {
+    padding: 0;
+  }
+  .poe2 .build-card[data-current] {
+    min-height: 0;
+    padding: var(--poe2-space-3) var(--poe2-space-4);
+  }
+  .poe2 .build-card[data-current] h2 {
+    font-size: 32px;
+  }
+}

@@ -1,0 +1,68 @@
+import type { ListedRange } from './listed-range'
+import type { TradeQuery } from './trade-link'
+
+/** What a closer look did, and what it changed. `looser`: with none for sale, the weakest of its mods was
+ *  let go. `tighter`: only those as good as the item or better were asked for. */
+export const CHECKS = ['looser', 'tighter'] as const
+export const CHECK_CHANGES = [
+  'found',
+  'surer',
+  'less-sure',
+  'higher',
+  'lower',
+  'same',
+  'nothing'
+] as const
+export type Checked = {
+  readonly how: (typeof CHECKS)[number]
+  readonly change: (typeof CHECK_CHANGES)[number]
+}
+
+/** What the official trade site says of the copied item. Any window may show it: `sayWorth`, in the
+ *  window's code, has its words. It is what people ask for others like it, never what one was sold for. */
+export type CopiedWorth =
+  /** The game keeps back what it has, so there is nothing to look for. */
+  | { readonly is: 'identify' }
+  /** The app knows no search for one like it. */
+  | { readonly is: 'unasked' }
+  | {
+      readonly is:
+        | 'looking'
+        /** Its turn comes in a few seconds: the app leaves a pause between two searches. */
+        | 'queued'
+        /** Others like it are for sale, and none with a price that can be compared. */
+        | 'no-price'
+        /** The site did not answer, or not with what is expected. */
+        | 'failed'
+        /** The site no longer knows the league of this version of the app. */
+        | 'league'
+      readonly search: TradeQuery
+    }
+  | ({
+      /** Nothing like it for sale. */
+      readonly is: 'none'
+      readonly search: TradeQuery
+    } & CloserLook)
+  | {
+      /** `wait`: the site allows no more for a while. `stopped`: it refused, and the app asks nothing for
+       *  hours. */
+      readonly is: 'wait' | 'stopped'
+      /** In ms. */
+      readonly until: number
+      readonly search: TradeQuery
+    }
+  | ({
+      readonly is: 'range'
+      /** How many are for sale. */
+      readonly total: number
+      readonly at: number
+      readonly league: string
+      readonly search: TradeQuery
+    } & ListedRange &
+      CloserLook)
+
+type CloserLook = {
+  /** Once more may be asked of the site, and only when the person presses it. */
+  readonly canCheck?: true
+  readonly checked?: Checked
+}

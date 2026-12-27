@@ -1,3 +1,5 @@
+import type { AgentSessionConversationOutlineEntry } from '../../../shared/agent-session/view/messages/agent-session-conversation-outline'
+
 /** Saved facts a resume decision reads by name, without opening or restoring the chat's journal. */
 export type SavedProviderTurnReads = {
   /** Whether any saved turn belongs to the provider session with this native id, or, with
@@ -5,6 +7,8 @@ export type SavedProviderTurnReads = {
   hasProviderTurn(sessionId: string, nativeId: string, sinceFence?: number): Promise<boolean>
   /** Whether an item with this exact journal key has been recorded in the chat's journal. */
   hasRecordedItem?(sessionId: string, itemId: string): Promise<boolean>
+  /** poe2: the person's messages with the replies, shortened, oldest first. */
+  outline?(sessionId: string): Promise<readonly AgentSessionConversationOutlineEntry[]>
 }
 
 /** Unreadable journals cannot prove no exchange. */

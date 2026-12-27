@@ -1,3 +1,5 @@
+import { useInsideCompanion } from '@/poe2/chat/companion-surface'
+import { useOffersFind } from '@/poe2/chat/find-in-chat'
 import type { ReactNode } from 'react'
 import { cn } from '@/lib/class-names'
 import { LinkActionPopover } from '@/components/link-actions/LinkActionPopover'
@@ -92,6 +94,8 @@ export function NativeChatSurfaceFindBar({
   surface: NativeChatSurfaceState
   isVisible: boolean
 }): React.JSX.Element | null {
+  // poe2: the button above our conversations opens this same search.
+  useOffersFind(useInsideCompanion() && isVisible ? surface.find.open : undefined)
   return surface.find.isOpen ? (
     <NativeChatFindBar key={surface.findKey} find={surface.find} isVisible={isVisible} />
   ) : null

@@ -45,22 +45,22 @@ describe('scheduleMainWindowAutoUpdaterSetup', () => {
     return window
   }
 
-  it('starts updater setup a few seconds after first paint, not on the paint tick', async () => {
+  it('never starts updater setup after first paint while auto-update is disabled', async () => {
+    // poe2: auto-update is permanently disabled in this fork.
     await scheduleForShownWindow()
 
-    await vi.advanceTimersByTimeAsync(2_999)
+    await vi.advanceTimersByTimeAsync(20_000)
     expect(loadUpdaterService).not.toHaveBeenCalled()
-    await vi.advanceTimersByTimeAsync(1)
-    expect(loadUpdaterService).toHaveBeenCalledTimes(1)
   })
 
-  it('still sets up after a quit another handler canceled', async () => {
+  it('stays disabled after a quit another handler canceled', async () => {
+    // poe2: auto-update stays disabled regardless of quit cancellation.
     await scheduleForShownWindow()
     // A canceled quit emits before-quit but never will-quit.
     electronApp.emit('before-quit', { defaultPrevented: true })
 
-    await vi.advanceTimersByTimeAsync(3_000)
-    expect(loadUpdaterService).toHaveBeenCalledTimes(1)
+    await vi.advanceTimersByTimeAsync(20_000)
+    expect(loadUpdaterService).not.toHaveBeenCalled()
   })
 
   it('never sets up once the quit is final', async () => {
@@ -72,21 +72,16 @@ describe('scheduleMainWindowAutoUpdaterSetup', () => {
     expect(loadUpdaterService).not.toHaveBeenCalled()
   })
 
-  it('reruns setup before a menu check when the first service load failed', async () => {
-    const calls: string[] = []
-    const updaterService = { setupAutoUpdater: () => calls.push('setup') }
-    loadUpdaterService
-      .mockRejectedValueOnce(new Error('simulated chunk load failure'))
-      .mockResolvedValue(updaterService)
+  it('keeps ensureAutoUpdaterConfigured as a no-op without loading the updater service', async () => {
+    // poe2: menu checks never load electron-updater because auto-update is disabled in this fork.
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
     await scheduleForShownWindow()
     await vi.advanceTimersByTimeAsync(3_000)
-    expect(warn).toHaveBeenCalledWith('[updater] deferred setup failed:', expect.any(Error))
-    expect(calls).toEqual([])
 
     const { ensureAutoUpdaterConfigured } = await import('./main-window-updater')
     await ensureAutoUpdaterConfigured()
-    expect(calls).toEqual(['setup'])
+    expect(loadUpdaterService).not.toHaveBeenCalled()
+    expect(warn).not.toHaveBeenCalled()
     warn.mockRestore()
   })
 })

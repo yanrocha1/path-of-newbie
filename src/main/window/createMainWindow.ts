@@ -27,6 +27,9 @@ import type { NativeSettingsProjection } from '../core-desktop/native-settings-p
 import { closeDashboardPopout } from './dashboard-popout-window'
 import { closeWorkspaceSpaceWindow } from './workspace-space-window'
 import { installMainWindowCloseLifecycle } from './main-window/main-window-close-lifecycle'
+import { POE2_APP_IDENTITY } from '../../shared/poe2/app-identity'
+import { closePoe2Windows } from '../poe2/windows/poe2-windows'
+import { installWebTabs } from '../poe2/web/web-tabs'
 import type {
   CreateMainWindowOptions,
   MainWindowLoadObserver
@@ -144,7 +147,8 @@ export function createMainWindow(
     ...(savedBounds ? { x: savedBounds.x, y: savedBounds.y } : {}),
     minWidth: MIN_WIDTH,
     minHeight: MIN_HEIGHT,
-    title: opts?.title ?? 'Orca',
+    // poe2: default main window title from our single identity source.
+    title: opts?.title ?? POE2_APP_IDENTITY.displayName,
     show: false,
     // Deliver the app-activating click on macOS instead of requiring a second click.
     acceptFirstMouse: true,
@@ -153,7 +157,8 @@ export function createMainWindow(
     ...windowMaterialOptions(
       windowMaterial,
       process.platform,
-      nativeTheme.shouldUseDarkColors ? '#0a0a0a' : '#ffffff'
+      // poe2: the app is always dark; a light Windows theme would flash white while it loads.
+      '#151312'
     ),
     ...nativeTitleBarOptions(
       process.platform,
@@ -247,6 +252,8 @@ export function createMainWindow(
     savedFullScreen,
     nativeSettings
   })
+  // poe2: the Browser tab's pages, under rules of their own; any other embedded page is refused.
+  installWebTabs(mainWindow)
   installMainWindowWebviewSecurity(mainWindow)
   installNativeUnloadCoordinator(mainWindow, opts?.onBeforeReload)
   const activity = installMainWindowActivityRelay(mainWindow)
@@ -277,6 +284,8 @@ export function createMainWindow(
     setUnreadDockBadgeCount(0)
     closeDashboardPopout()
     closeWorkspaceSpaceWindow()
+    // poe2: the second screen and the mini window only show what this window tells them.
+    closePoe2Windows()
     state.clearInitialRevealFallbackTimer()
     closeLifecycle.dispose()
     activity.dispose()

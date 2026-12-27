@@ -4,7 +4,6 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import type { BrowserWindow, IpcMainInvokeEvent } from 'electron'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
-import { z } from 'zod'
 import { CONNECTOR_PATHS } from '../../../shared/connectors/connector-cloud-contract'
 import type { ConnectorCloud } from '../../connector-cloud/connector-cloud'
 import type { ConnectorHostOptions } from '../../connector-cloud/connector-host-install'
@@ -214,6 +213,8 @@ beforeEach(() => {
   vi.resetModules()
   fixture.userDataPath = mkdtempSync(join(tmpdir(), 'orca-cloud-quit-'))
   fixture.account = 'ada'
+  fixture.connector = null
+  fixture.relay = null
   fixture.pollSignal = null
   fixture.sharesStopped = false
   fixture.hookUpdates = true
@@ -237,7 +238,8 @@ afterEach(() => {
 
 async function install() {
   const { installMainProcessConnectorCloud } = await import('./main-process-connector-startup')
-  const { fenceMainProcessCloudOnQuit } = await import('./cloud-lifecycle')
+  const { fenceMainProcessCloudOnQuit, isMainProcessCloudFenced } =
+    await import('./cloud-lifecycle')
   const { startMainProcessRelayService } = await import('./main-process-relay-startup')
   const { mainProcessState: state } = await import('../main-process-state')
   const { installMainProcessQuitHandlers } = await import('../quit/main-process-quit')
@@ -268,22 +270,22 @@ async function install() {
   installMainProcessConnectorCloud(false)
   // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the relay fixture reads only its install predicate.
   startMainProcessRelayService({} as never)
-  const connector = fixture.connector!
-  connector.connect()
-  await vi.waitFor(() => expect(wire.requestsTo(CONNECTOR_PATHS.poll)).toHaveLength(1))
+  // poe2: Orca Cloud connector and relay are disabled at startup in this fork.
+  expect(fixture.connector).toBeNull()
+  expect(fixture.relay).toBeNull()
+  expect(wire.requestsTo(CONNECTOR_PATHS.poll)).toHaveLength(0)
   return {
-    connector,
     fenceMainProcessCloudOnQuit,
+    isMainProcessCloudFenced,
     disposeClose,
     state,
     window,
-    webContents,
-    probe: () => connector.call('/quit-control', undefined, z.object({ live: z.literal(true) }))
+    webContents
   }
 }
 
-it('keeps cloud and agent services through a quit veto and saves after a stop throws on update quit', async () => {
-  const { window, webContents, disposeClose, connector, probe } = await install()
+it('keeps agent services through a quit veto while never starting Orca Cloud connector or relay', async () => {
+  const { window, webContents, disposeClose, isMainProcessCloudFenced } = await install()
   try {
     fixture.app.quit()
     window.emit('close', { preventDefault: () => {} })
@@ -291,8 +293,6 @@ it('keeps cloud and agent services through a quit veto and saves after a stop th
       ([channel]) => channel === 'window:close-requested'
     )!
     expect(request.isQuitting).toBe(true)
-    expect(connector.knownAccount()).toBe('ada')
-    expect(await probe()).toMatchObject({ ok: true, value: { live: true } })
     fixture.ipcMain.emit(
       'window:close-request-received',
       { sender: webContents },
@@ -305,7 +305,7 @@ it('keeps cloud and agent services through a quit veto and saves after a stop th
       hookUpdates: true,
       awake: true
     })
-    expect(fixture.pollSignal?.aborted).toBe(false)
+    expect(isMainProcessCloudFenced()).toBe(false)
 
     const { registerUpdaterService } = await import('../../updater/updater-service-slot')
     registerUpdaterService({
@@ -316,41 +316,41 @@ it('keeps cloud and agent services through a quit veto and saves after a stop th
       applyAutomaticUpdatesSetting: () => {}
     })
     fixture.app.quit()
-    expect(fixture.relay?.isFenced()).toBe(false)
-    expect(wire.hellos).toHaveLength(1)
+    expect(wire.hellos).toHaveLength(0)
     const { structuredAgentSessionTeardownTrigger } =
       await import('../../runtime/agent-session/installation/structured-agent-session-runtime-teardown')
     const finished = once(fixture.app, 'before-quit')
     fixture.app.emit('will-quit', { preventDefault: () => {} })
     expect(fixture).toMatchObject({
-      sharesStopped: true,
-      relayStops: 1,
+      sharesStopped: false,
+      relayStops: 0,
       hookUpdates: false,
       awake: false
     })
-    expect(fixture.pollSignal?.aborted).toBe(true)
-    expect(fixture.relay?.isFenced()).toBe(true)
-    expect(connector.knownAccount()).toBeNull()
-    expect(await probe()).toMatchObject({ ok: false })
+    expect(isMainProcessCloudFenced()).toBe(true)
     await finished
     expect(fixture.saved).toBe(true)
     expect(structuredAgentSessionTeardownTrigger()).toBe('update')
     fixture.app.emit('will-quit', { preventDefault: () => {} })
-    expect(fixture.relayStops).toBe(1)
+    expect(fixture.relayStops).toBe(0)
   } finally {
     disposeClose()
   }
 })
 
 it('keeps a switched profile fenced when unload is vetoed after restart-committed', async () => {
-  const { webContents, disposeClose, connector, probe, fenceMainProcessCloudOnQuit, state } =
-    await install()
+  const {
+    webContents,
+    disposeClose,
+    fenceMainProcessCloudOnQuit,
+    isMainProcessCloudFenced,
+    state
+  } = await install()
   const { registerOrcaProfileActionHandlers } =
     await import('../../ipc/profiles/orca-profile-action-handlers')
   vi.useFakeTimers({ toFake: ['setTimeout'] })
   try {
     let profileAtPreservation: string | null = null
-    let accountAtPreservation: string | null = 'ada'
     registerOrcaProfileActionHandlers(
       // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the switch only hands the store to the mocked persistence boundary.
       state.store as Store,
@@ -363,7 +363,6 @@ it('keeps a switched profile fenced when unload is vetoed after restart-committe
         },
         onBeforeRelaunch: () => {
           profileAtPreservation = fixture.account
-          accountAtPreservation = connector.knownAccount()
         }
       }
     )
@@ -371,7 +370,6 @@ it('keeps a switched profile fenced when unload is vetoed after restart-committe
     const event = { sender: webContents } as unknown as IpcMainInvokeEvent
     await fixture.handlers.get('orcaProfiles:switch')!(event, { profileId: 'next' })
     expect(profileAtPreservation).toBe('next')
-    expect(accountAtPreservation).toBeNull()
     expect(webContents.send).toHaveBeenCalledWith('app:restart-committed')
     const requestedQuit = vi.fn()
     fixture.app.once('before-quit', requestedQuit)
@@ -379,9 +377,10 @@ it('keeps a switched profile fenced when unload is vetoed after restart-committe
     expect(requestedQuit).toHaveBeenCalledOnce()
     webContents.emit('will-prevent-unload')
     expect(state.isQuitting).toBe(false)
-    expect(connector.status()).toBe('unreachable')
-    expect(await probe()).toMatchObject({ ok: false })
-    expect(fixture.relay?.isFenced()).toBe(true)
+    // poe2: cloud remains fenced and neither connector nor relay was ever created.
+    expect(isMainProcessCloudFenced()).toBe(true)
+    expect(fixture.connector).toBeNull()
+    expect(fixture.relay).toBeNull()
   } finally {
     disposeClose()
   }

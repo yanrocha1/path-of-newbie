@@ -1,0 +1,65 @@
+{
+  "version": 1,
+  "values": [
+    {
+      "at": 1798113600000,
+      "league": "Conquerors of Wraeclast",
+      "card": {
+        "id": "kept-1",
+        "head": {
+          "name": "Doom Loop",
+          "base": "Sapphire Ring",
+          "kind": "ring",
+          "rarity": "rare",
+          "unusable": false
+        },
+        "text": "Item Class: Rings\nRarity: Rare\nDoom Loop\nSapphire Ring\n--------\n+55 to maximum Life",
+        "missed": [],
+        "result": {
+          "of": null,
+          "place": null,
+          "alone": {
+            "slot": "Ring 1",
+            "why": "unknown",
+            "goal": null,
+            "meets": "some",
+            "lacks": []
+          },
+          "against": null,
+          "wornUnknown": null,
+          "needs": [],
+          "reasons": [],
+          "moreWorse": 0,
+          "also": null,
+          "rewardsMayCover": false,
+          "endPenalty": false,
+          "withRunes": [],
+          "unsure": false,
+          "again": [],
+          "unread": null,
+          "missed": [],
+          "sale": null,
+          "search": null,
+          "answer": "alone"
+        },
+        "worth": {
+          "is": "range",
+          "low": 3,
+          "high": 5,
+          "currency": "exalted",
+          "trust": "high",
+          "why": "many-near",
+          "sellers": 9,
+          "total": 20,
+          "at": 1798113600000,
+          "league": "Conquerors of Wraeclast",
+          "search": {
+            "status": { "option": "available" },
+            "stats": [],
+            "filters": { "type_filters": { "filters": {} } }
+          }
+        }
+      }
+    }
+  ]
+}

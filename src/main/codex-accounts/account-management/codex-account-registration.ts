@@ -10,6 +10,7 @@ import type {
   CodexManagedAccount,
   CodexRateLimitAccountsState
 } from '../../../shared/agent-accounts/managed-account-types'
+import { loginFilesClosed } from '../../../shared/poe2/login-files'
 import type { Store } from '../../persistence/loading-store/store'
 import type { RateLimitService } from '../../rate-limits/service/rate-limit-service'
 import type { CodexRuntimeHomeService } from '../runtime-home-service'
@@ -123,7 +124,7 @@ export class CodexAccountRegistration {
     )
     await this.loginThroughStagingHome(managedHomePath, account.id, login)
     const identity = await this.dependencies.readIdentityFromHome(managedHomePath, account.id)
-    if (!identity.email) {
+    if (!identity.email && !loginFilesClosed()) {
       throw new Error('Codex login completed, but Orca could not resolve the account email.')
     }
 
@@ -133,7 +134,7 @@ export class CodexAccountRegistration {
       entry.id === accountId
         ? {
             ...entry,
-            email: identity.email!,
+            email: identity.email ?? '',
             providerAccountId: identity.providerAccountId,
             workspaceLabel: identity.workspaceLabel,
             workspaceAccountId: identity.workspaceAccountId,
@@ -219,13 +220,13 @@ export class CodexAccountRegistration {
       managedHome.managedHomePath,
       accountId
     )
-    if (!identity.email) {
+    if (!identity.email && !loginFilesClosed()) {
       throw new Error('Codex login completed, but Orca could not resolve the account email.')
     }
     const now = Date.now()
     const account: CodexManagedAccount = {
       id: accountId,
-      email: identity.email,
+      email: identity.email ?? '',
       managedHomePath: managedHome.managedHomePath,
       managedHomeRuntime: managedHome.managedHomeRuntime,
       wslDistro: managedHome.wslDistro,

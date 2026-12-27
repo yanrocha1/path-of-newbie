@@ -1,5 +1,7 @@
 // Project every human-authored journal user row, including unloaded pages, with the transcript projection so rail identity, order and preview cannot disagree.
 
+import { withoutAnswerBlocks } from '../../../poe2/answer-blocks'
+import { withoutMarks } from '../../../poe2/read-marks'
 import type { AgentJournalCursor } from '../../journal/agent-session-journal-identity'
 import type {
   AgentJournalRenderItem,
@@ -82,7 +84,11 @@ export function assistantReplyProse(blocks: readonly NativeChatBlock[]): string 
   let length = 0
   const fences = createMarkdownFenceTracker()
   // Lazily, stopping at the cap: a reply can be many thousands of lines.
-  for (const raw of iterateProcessOutputLines(deriveNativeChatRowContent(blocks).markdown)) {
+  // poe2: previews show the words of the AI's marks, never the marks nor a block left open.
+  const markdown = withoutMarks(
+    withoutAnswerBlocks(deriveNativeChatRowContent(blocks).markdown, true)
+  )
+  for (const raw of iterateProcessOutputLines(markdown)) {
     const line = raw.trim()
     if (fences.consume(line) || fences.insideFence) {
       continue

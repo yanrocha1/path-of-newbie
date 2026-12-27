@@ -1,0 +1,1138 @@
+/* The conversation's own column: its top line, the first message and Orca's menus over it. */
+@scope (.poe2) to (.poe2-native) {
+  .chat-body {
+    position: relative;
+    display: flex;
+    flex: 1;
+    min-height: 0;
+  }
+  .chat-column {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
+  }
+  .chat-list {
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    width: var(--poe2-list-width);
+    border-right: 1px solid var(--poe2-line);
+    background: color-mix(in srgb, var(--poe2-well) 45%, transparent);
+  }
+  [data-list='over'] > .chat-list {
+    position: absolute;
+    inset: 48px 0 0;
+    z-index: 6;
+    width: auto;
+    border-right: 0;
+    background: var(--poe2-surface);
+  }
+  /* Covered, so the Tab key must not walk behind the list. */
+  [data-list='over'] > .chat-column > :not(.chat-top) {
+    visibility: hidden;
+  }
+  .chat-list h2 {
+    flex: none;
+    height: 48px;
+    padding: 0 var(--poe2-space-3);
+    font: 600 13px/48px var(--poe2-font);
+    color: var(--poe2-muted);
+  }
+  .chat-list > p {
+    padding: 0 var(--poe2-space-3);
+    color: var(--poe2-muted);
+    font-size: 13px;
+  }
+  .chat-list ul {
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
+    padding: 0 var(--poe2-space-1) var(--poe2-space-2);
+    list-style: none;
+    scrollbar-width: thin;
+  }
+  .chat-row {
+    display: flex;
+    align-items: center;
+    margin-bottom: 2px;
+    border: 1px solid transparent;
+    font-size: 13.5px;
+  }
+  .chat-row:is(:hover, :focus-within) {
+    border-color: var(--poe2-line);
+    background: var(--poe2-soft);
+  }
+  .chat-row[data-current='true'] {
+    border-color: var(--poe2-frame);
+    background: var(--poe2-tint);
+  }
+  .chat-row > button {
+    display: none;
+    flex: none;
+    place-items: center;
+    width: 26px;
+    height: 32px;
+    color: var(--poe2-muted);
+  }
+  .chat-row:is(:hover, :focus-within, [data-current='true']) > button {
+    display: grid;
+  }
+  .chat-row > button:hover {
+    color: var(--poe2-hot);
+  }
+  .chat-row > button.chat-open {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    gap: var(--poe2-space-1);
+    min-width: 0;
+    height: auto;
+    min-height: 46px;
+    padding: var(--poe2-space-1) 4px var(--poe2-space-1) var(--poe2-space-1);
+    color: var(--poe2-text);
+    text-align: left;
+  }
+  .chat-open > span {
+    min-width: 0;
+  }
+  .chat-row :is(b, small) {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .chat-row b {
+    font-weight: 550;
+  }
+  .chat-row small {
+    color: var(--poe2-muted);
+    font-size: 12px;
+  }
+  .chat-row em {
+    color: var(--poe2-hot);
+    font-style: normal;
+  }
+  .chat-row em[data-sign='answering'] {
+    color: var(--poe2-text);
+  }
+  .chat-row em::after {
+    color: var(--poe2-muted);
+    content: ' · ';
+  }
+  .chat-row input {
+    width: 100%;
+    height: 44px;
+    padding: 0 var(--poe2-space-2);
+    border: 1px solid var(--poe2-hot);
+    background: var(--poe2-well);
+    color: var(--poe2-text);
+    font: inherit;
+  }
+  .chat-row.is-asking {
+    display: block;
+    padding: var(--poe2-space-2);
+    border-color: var(--poe2-frame);
+    background: var(--poe2-soft);
+  }
+  .is-asking p {
+    margin: 4px 0 var(--poe2-space-2);
+    color: var(--poe2-muted);
+    font-size: 12.5px;
+  }
+  .is-asking div {
+    display: flex;
+    gap: var(--poe2-space-1);
+  }
+  .is-asking button {
+    min-height: 32px;
+    padding: 0 var(--poe2-space-2);
+    border: 1px solid var(--poe2-frame);
+  }
+  .is-asking button:hover {
+    background: var(--poe2-tint);
+  }
+  .is-asking .danger {
+    border-color: var(--poe2-loss);
+    color: var(--poe2-loss);
+  }
+  .welcome .back-to-last {
+    display: flex;
+    align-items: center;
+    gap: var(--poe2-space-1);
+    width: fit-content;
+    min-height: 36px;
+    padding: 0 var(--poe2-space-3);
+    border: 1px solid var(--poe2-line);
+    color: var(--poe2-hot);
+    font-size: 14px;
+  }
+  .welcome .back-to-last:hover {
+    border-color: var(--poe2-frame);
+    background: var(--poe2-soft);
+  }
+  .chat-stage {
+    position: relative;
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-height: 0;
+  }
+  /* What is missing shows above a conversation already begun. In a low window it scrolls, and the
+     field to write in stays whole. */
+  .chat-stage > .account {
+    flex: 0 1 auto;
+    min-height: 0;
+    overflow: auto;
+    /* In line with the messages, also when the conversation has the whole window. */
+    padding-inline: max(var(--poe2-chat-gutter), calc((100% - var(--poe2-chat-column)) / 2));
+    scrollbar-width: thin;
+  }
+  .chat-stage > .account + .poe2-chat {
+    flex: 1 0 auto;
+    min-height: calc(190px + 4.2 * var(--poe2-chat-size, 15px));
+  }
+  /* The sign-in above an open conversation: always whole, and small enough to leave it readable. */
+  .account-strip {
+    display: grid;
+    flex: none;
+    gap: var(--poe2-space-2);
+    padding-block: var(--poe2-space-2);
+    padding-inline: max(var(--poe2-chat-gutter), calc((100% - var(--poe2-chat-column)) / 2));
+    border-bottom: 1px solid var(--poe2-line);
+    background: var(--poe2-soft);
+    font-size: 14px;
+  }
+  .strip-line,
+  .account-strip .buttons {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--poe2-space-1) var(--poe2-space-2);
+  }
+  .strip-line p {
+    flex: 1 1 180px;
+  }
+  .account-strip .loss {
+    color: var(--poe2-loss);
+  }
+  .account-strip :is(.primary, .secondary) {
+    padding: var(--poe2-space-1) var(--poe2-space-3);
+  }
+  /* Many saved accounts scroll here, and never push the sign-in away. */
+  .account-strip .saved-accounts .buttons {
+    max-height: 88px;
+    overflow-y: auto;
+    scrollbar-width: thin;
+  }
+  /* Over the conversation while it opens, with everything already in its final place. */
+  .chat-stage:has(.opening) .poe2-chat {
+    visibility: hidden;
+  }
+  .welcome-layer {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+  }
+  .welcome {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    /* Taller than its place, it starts at the top instead of hiding it. */
+    justify-content: safe center;
+    gap: var(--poe2-space-4);
+    min-height: 0;
+    overflow: auto;
+    padding: var(--poe2-space-3) var(--poe2-chat-gutter) var(--poe2-space-1);
+    font-size: var(--poe2-chat-size, 15px);
+  }
+  .welcome > * {
+    width: 100%;
+    max-width: var(--poe2-chat-column);
+    margin-inline: auto;
+  }
+  .welcome > [role='status'] {
+    text-align: center;
+  }
+  /* Nothing to say while the step by step shows: no gap for it either. */
+  .welcome > [role='status']:empty {
+    display: none;
+  }
+  .face-choice > .living-face {
+    display: grid;
+    margin: 0 auto var(--poe2-space-2);
+  }
+  .face-choice .square {
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    border-color: var(--poe2-line);
+  }
+  .face-choice .square[aria-pressed='true'] {
+    border-color: var(--poe2-hot);
+    background: var(--poe2-tint);
+  }
+  .face-choice > div {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--poe2-space-1);
+  }
+  .welcome h2 {
+    margin: var(--poe2-space-2) 0 var(--poe2-space-1);
+    font-size: 23px;
+    font-weight: 550;
+  }
+  .welcome p {
+    color: var(--poe2-muted);
+  }
+  .welcome p.loss {
+    color: var(--poe2-loss);
+  }
+  .welcome p + p {
+    margin-top: var(--poe2-space-2);
+  }
+  .welcome > [role='status'] > .primary {
+    margin: var(--poe2-space-3) auto 0;
+  }
+  .welcome .account {
+    padding-inline: 0;
+  }
+  .starters {
+    display: grid;
+    gap: var(--poe2-space-1);
+  }
+  .starters button {
+    gap: var(--poe2-space-2);
+    min-height: 44px;
+    padding: var(--poe2-space-1) var(--poe2-space-3);
+    border: 1px solid var(--poe2-line);
+    background: var(--poe2-surface);
+    text-align: left;
+    transition: 120ms ease;
+    transition-property: background, border-color;
+  }
+  .starters button > span {
+    flex: 1;
+  }
+  .starters button:hover {
+    border-color: var(--poe2-frame);
+    background: var(--poe2-soft);
+  }
+  .starters button:active {
+    background: var(--poe2-tint);
+  }
+
+  /* Measured against Orca's own first message, so nothing moves when it takes over. */
+  .opening {
+    flex: 1;
+    width: 100%;
+    max-width: calc(var(--poe2-chat-column) + 2 * var(--poe2-chat-gutter));
+    min-height: 0;
+    overflow: hidden;
+    margin-inline: auto;
+    padding: calc(var(--poe2-chat-size) * 40 / 14) calc(var(--poe2-chat-gutter) + 5px) 0;
+    font-size: var(--poe2-chat-size, 15px);
+    font-variant-numeric: normal;
+    line-height: round(1.55em, 1px);
+    user-select: text;
+  }
+  .opening-message {
+    width: fit-content;
+    max-width: 80%;
+    margin-left: auto;
+    padding: 0.7143em 1em;
+    border: 1px solid var(--poe2-line);
+    background: var(--poe2-soft);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: normal;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+  }
+  .opening-prints {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4286em;
+    margin-bottom: 0.5714em;
+  }
+  .opening-prints img {
+    width: 5.7143em;
+    height: 5.7143em;
+    border: 1px solid var(--poe2-line);
+    object-fit: cover;
+  }
+  .opening-thinking {
+    display: flex;
+    align-items: center;
+    min-height: calc(var(--poe2-chat-size) * 24 / 14);
+    margin-top: calc(var(--poe2-chat-size) * 16 / 14);
+  }
+}
+
+/* A notebook: what can be asked comes before the faces, which are also in Settings. */
+@media (max-height: 780px) {
+  .poe2 .welcome {
+    gap: var(--poe2-space-2);
+    scrollbar-width: thin;
+  }
+  .poe2 .welcome .face-choice > .living-face {
+    display: none;
+  }
+  .poe2 .welcome h2 {
+    margin-top: 4px;
+  }
+}
+@media (max-height: 700px) {
+  .poe2 .welcome {
+    gap: var(--poe2-space-1);
+    padding-block: 8px 4px;
+  }
+  .poe2 .welcome .face-choice {
+    display: none;
+  }
+  .poe2 .welcome h2 {
+    margin: 0 0 2px;
+    font-size: 20px;
+  }
+  .poe2 .welcome p {
+    line-height: 1.35;
+  }
+  .poe2 .starters button {
+    min-height: 36px;
+    font-size: 14px;
+  }
+  .poe2 .welcome-layer .poe2-compose textarea {
+    min-height: 1.4em;
+  }
+}
+
+/* Beside what is missing there is room for two or three lines; a longer text scrolls in the field. */
+.chat-stage > .account + .poe2-chat .poe2-compose textarea {
+  max-height: 4.2em;
+}
+/* The messages sit on the panel's own surface, in line with the field under them. */
+.poe2-chat :is(.native-chat-appearance.bg-chat-canvas, .bg-chat-pane) {
+  background-color: transparent;
+}
+.poe2-chat .native-chat-transcript-inset {
+  /* Orca keeps 10px for the scrollbar on each side. */
+  padding-inline: calc(var(--poe2-chat-gutter) - 10px);
+}
+/* In the margin: in the middle it covered the buttons of a suggested swap, and further in, the end
+   of its warning. */
+.poe2-chat [data-native-chat-jump-latest] {
+  right: 8px;
+  width: 28px;
+  height: 28px;
+  left: auto;
+  translate: 0 var(--tw-translate-y, 0);
+}
+/* Not a box of its own: the line it sits in keeps its height when the time taken replaces it. */
+.poe2-answer-line {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--poe2-space-1);
+  max-width: 100%;
+  color: var(--poe2-muted);
+}
+.poe2-answer-line > span {
+  flex: none;
+  white-space: nowrap;
+}
+.poe2-answer-line b {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--poe2-text);
+  font-weight: 600;
+}
+.poe2-answer-line .answer-face {
+  margin-block: -5px;
+}
+.poe2-chat:has([data-native-chat-turn-status='active']) [data-companion-thinking] {
+  display: none;
+}
+/* Orca's shortcuts between messages: a few unlabelled dashes at the edge. */
+.poe2-chat [data-native-chat-rail] {
+  display: none;
+}
+
+/* A piece of the app that shows Orca's controls: their styles, in a normal box. */
+.poe2-native.is-field {
+  position: static;
+  display: block;
+  flex: none;
+  overflow: visible;
+}
+
+.poe2-native.chat-top {
+  display: flex;
+  align-items: center;
+  gap: var(--poe2-space-1);
+  height: 48px;
+  padding: 0 calc(var(--poe2-chat-gutter) - 8px);
+  border-bottom: 1px solid var(--poe2-line);
+}
+.chat-top h2 {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font: 600 17px var(--poe2-title-font);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* Another conversation is answering, or has an answer nobody read. */
+.chat-top button[data-news] {
+  position: relative;
+}
+.chat-top button[data-news]::after {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  width: 7px;
+  height: 7px;
+  border: 1px solid var(--poe2-hot);
+  border-radius: 50%;
+  content: '';
+}
+.chat-top button[data-news='news']::after {
+  background: var(--poe2-hot);
+}
+.chat-top button {
+  color: var(--poe2-muted);
+}
+.chat-top button:hover {
+  color: var(--poe2-text);
+}
+.chat-top .chat-new {
+  min-height: 34px;
+  border: 1px solid color-mix(in srgb, var(--poe2-accent) 60%, transparent);
+  color: var(--poe2-hot);
+}
+
+/* Orca's menus open outside the app's own box, so they take its colours here. */
+[data-activity-portal-container],
+[data-slot='dialog-content'] {
+  font-family: var(--poe2-font);
+}
+[data-slot='dialog-content'] [data-variant='destructive'] {
+  background: var(--poe2-accent);
+  color: var(--poe2-ink);
+}
+.poe2-menu-row {
+  display: flex;
+  align-items: center;
+  gap: var(--poe2-space-2);
+  width: 100%;
+  min-height: 40px;
+  padding: var(--poe2-space-1) var(--poe2-space-2);
+  font-size: 14px;
+  text-align: left;
+  cursor: pointer;
+}
+.poe2-menu-row:hover,
+.poe2-menu-row:focus-visible {
+  outline: none;
+  background: var(--accent);
+}
+.poe2-menu-row:active {
+  background: var(--secondary);
+}
+.poe2-menu-row > span {
+  flex: 1;
+  min-width: 0;
+}
+.poe2-menu-row b {
+  display: block;
+  overflow: hidden;
+  font-weight: 600;
+  text-overflow: ellipsis;
+}
+.poe2-menu-row small,
+.poe2-menu-note {
+  color: var(--muted-foreground);
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+.poe2-menu-note {
+  padding: var(--poe2-space-1) var(--poe2-space-2);
+}
+.poe2-menu-note b {
+  color: var(--foreground);
+  font-weight: 600;
+}
+.poe2-menu-row.is-action {
+  margin-top: 2px;
+  color: var(--primary);
+}
+.my-asks ul {
+  display: grid;
+  gap: 2px;
+  max-height: min(360px, 50vh);
+  overflow: auto;
+  scrollbar-width: thin;
+}
+.my-asks li span {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+/* An only account is told, not offered. */
+.poe2-menu-row.is-only {
+  background: none;
+  cursor: default;
+}
+.poe2-menu-row .in-use {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--foreground);
+}
+.poe2-menu-row:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+.build-switch ul {
+  display: grid;
+  gap: 2px;
+  max-height: min(320px, 50vh);
+  overflow: auto;
+  scrollbar-width: thin;
+}
+.kept-build:not(.is-asking) {
+  display: flex;
+  align-items: center;
+}
+.kept-build > .poe2-menu-row {
+  flex: 1;
+  min-width: 0;
+  min-height: 48px;
+}
+.kept-build[data-current='true'] > .poe2-menu-row {
+  background: var(--accent);
+}
+.kept-build b {
+  white-space: nowrap;
+}
+.kept-build .in-use {
+  flex: none;
+  font-size: 12.5px;
+}
+.kept-remove {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 32px;
+  height: 40px;
+  color: var(--muted-foreground);
+}
+.kept-remove:is(:hover, :focus-visible) {
+  color: var(--primary);
+}
+.kept-build.is-asking {
+  padding: var(--poe2-space-2);
+  border: 1px solid var(--border);
+  font-size: 14px;
+}
+.kept-build.is-asking p {
+  margin: 4px 0 var(--poe2-space-2);
+  color: var(--muted-foreground);
+  font-size: 12.5px;
+}
+.kept-build.is-asking div {
+  display: flex;
+  gap: var(--poe2-space-1);
+}
+.kept-build.is-asking button {
+  min-height: 36px;
+  padding: 0 var(--poe2-space-2);
+  border: 1px solid var(--border);
+  font-size: 13px;
+}
+.kept-build.is-asking button:hover {
+  background: var(--accent);
+}
+.kept-build.is-asking .danger {
+  border-color: var(--destructive);
+  color: var(--destructive);
+}
+.poe2-menu-note.is-news {
+  color: var(--foreground);
+}
+.poe2-menu-title {
+  display: flex;
+  align-items: center;
+  gap: var(--poe2-space-1);
+  padding: 4px 4px var(--poe2-space-1) var(--poe2-space-2);
+  font-size: 13px;
+  font-weight: 600;
+}
+.poe2-menu-title button {
+  margin-left: auto;
+}
+.account-row {
+  display: grid;
+  gap: var(--poe2-space-1);
+  padding-bottom: var(--poe2-space-2);
+}
+.poe2-build-offer {
+  display: grid;
+  gap: 2px;
+  margin-top: var(--poe2-space-2);
+  padding: var(--poe2-space-1);
+  border: 1px solid var(--poe2-line);
+  background: var(--poe2-surface);
+}
+.poe2-build-offer > header,
+.poe2-build-offer > p {
+  padding: var(--poe2-space-1) var(--poe2-space-2);
+}
+.poe2-build-offer > header {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 2px var(--poe2-space-1);
+  align-items: center;
+}
+.poe2-build-offer > header small {
+  grid-column: 1 / -1;
+}
+.poe2-build-offer small,
+.poe2-build-offer > p {
+  color: var(--poe2-muted);
+  font-size: 13px;
+}
+.poe2-build-offer > [role='alert'] {
+  color: var(--poe2-loss);
+}
+.limit-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 3px var(--poe2-space-2);
+  padding: 0 var(--poe2-space-2);
+  color: var(--muted-foreground);
+  font-size: 12.5px;
+  white-space: nowrap;
+}
+.limit-row[data-level='attention'] > span:nth-child(2) {
+  color: #f2c14e;
+}
+.limit-row[data-level='alert'] > span:nth-child(2) {
+  color: var(--poe2-loss);
+}
+.limit-read {
+  padding: 0 var(--poe2-space-2);
+  color: var(--muted-foreground);
+  font-size: 12px;
+}
+.saved-accounts {
+  display: grid;
+  gap: var(--poe2-space-1);
+  justify-items: start;
+  max-width: 100%;
+}
+.saved-accounts .buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--poe2-space-1);
+}
+.saved-accounts button {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+[data-activity-portal-container] .choices {
+  display: flex;
+  gap: 4px;
+}
+[data-activity-portal-container] .choices button {
+  padding: var(--poe2-space-1) var(--poe2-space-2);
+  border: 1px solid var(--border);
+  font-size: 13px;
+  cursor: pointer;
+}
+[data-activity-portal-container] .choices button:hover {
+  background: var(--accent);
+}
+[data-activity-portal-container] .choices button[aria-pressed='true'] {
+  border-color: var(--primary);
+  background: var(--accent);
+  color: var(--primary);
+}
+.poe2-swap-past {
+  margin-top: var(--poe2-space-1);
+  color: var(--poe2-muted);
+  font-size: 13px;
+}
+.poe2-swap {
+  container: swap / inline-size;
+  margin-top: var(--poe2-space-2);
+  padding: var(--poe2-space-3) var(--poe2-space-3);
+  border: 1px solid var(--poe2-line);
+  background: var(--poe2-surface);
+  color: var(--poe2-text);
+  font-size: 14px;
+}
+/* Seen only as the person decides (swap/use-swap-moves.ts). */
+.poe2-swap {
+  position: relative;
+}
+.poe2-swap::before {
+  content: '';
+  position: absolute;
+  inset: -1px -1px auto;
+  height: 2px;
+  background: linear-gradient(90deg, var(--poe2-accent), var(--poe2-hot));
+  opacity: 0;
+  transform-origin: 0 50%;
+  pointer-events: none;
+}
+.poe2-swap > header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px var(--poe2-space-1);
+  margin-bottom: var(--poe2-space-2);
+}
+.poe2-swap > header > b {
+  font: 600 18px var(--poe2-title-font);
+}
+.poe2-swap > header > .poe2-mark {
+  margin-left: auto;
+}
+.poe2-swap small,
+.poe2-swap p {
+  color: var(--poe2-muted);
+  font-size: 13px;
+}
+.poe2-swap p {
+  margin: var(--poe2-space-1) 0 0;
+}
+.poe2-swap p.swap-warning {
+  color: var(--poe2-hot);
+}
+.atlas-steps {
+  margin: var(--poe2-space-2) 0 0;
+  padding: 0;
+  list-style: none;
+  overflow-wrap: anywhere;
+}
+.atlas-steps li {
+  padding: var(--poe2-space-1) 0;
+  border-top: 1px solid var(--poe2-line);
+}
+.atlas-steps b,
+.atlas-steps small {
+  display: block;
+}
+.swap-sides {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  gap: var(--poe2-space-2);
+  align-items: center;
+}
+.swap-side {
+  display: grid;
+  gap: var(--poe2-space-1);
+  align-self: start;
+  min-width: 0;
+}
+.swap-side p {
+  margin: 0;
+}
+.swap-piece {
+  display: flex;
+  align-items: center;
+  gap: var(--poe2-space-2);
+  min-width: 0;
+}
+.swap-piece > span:last-child {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.swap-piece b,
+.swap-piece small {
+  display: block;
+}
+.swap-piece b {
+  line-height: 1.3;
+}
+.swap-piece-image {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border: 1px solid var(--poe2-frame);
+  background: var(--poe2-well);
+  color: var(--poe2-hot);
+}
+/* The same three colours as in the inventory. */
+.swap-piece-image[data-rarity='magic'] {
+  --tone: #8d99e0;
+}
+.swap-piece-image[data-rarity='rare'] {
+  --tone: #c79a57;
+}
+.swap-piece-image[data-rarity='unique'] {
+  --tone: #e0763a;
+}
+.swap-piece-image:is([data-rarity='magic'], [data-rarity='rare'], [data-rarity='unique']) {
+  border-color: color-mix(in srgb, var(--tone) 80%, black);
+}
+.swap-piece-image img {
+  max-width: 40px;
+  max-height: 40px;
+}
+.swap-lines {
+  margin-top: var(--poe2-space-2);
+}
+.swap-lines ul {
+  margin: 4px 0 0;
+  padding: 0;
+  list-style: none;
+  overflow-wrap: anywhere;
+}
+.swap-numbers {
+  margin-top: var(--poe2-space-3);
+}
+.swap-numbers > p {
+  margin: 0 0 var(--poe2-space-1);
+}
+.swap-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2px var(--poe2-space-2);
+  padding: var(--poe2-space-1) 0;
+  border-top: 1px solid var(--poe2-line);
+}
+.swap-row > span {
+  display: flex;
+  align-items: center;
+  gap: var(--poe2-space-1);
+}
+.swap-change {
+  display: inline-flex;
+  margin-left: auto;
+  align-items: center;
+  gap: var(--poe2-space-1);
+  font-variant-numeric: tabular-nums;
+}
+.swap-change > .was {
+  color: var(--poe2-muted);
+  font-weight: 400;
+}
+.swap-change > .icon {
+  width: 14px;
+  height: 14px;
+}
+.poe2-swap [data-change='gain'] small {
+  color: var(--poe2-gain);
+}
+.poe2-swap [data-change='loss'] small {
+  color: var(--poe2-loss);
+}
+.swap-worse {
+  margin-top: var(--poe2-space-2);
+  padding: var(--poe2-space-1) var(--poe2-space-2) 2px;
+  border: 1px solid color-mix(in srgb, var(--poe2-loss) 65%, black);
+}
+.swap-worse > .swap-row:first-of-type {
+  margin-top: 4px;
+}
+.swap-change > .worse {
+  color: var(--poe2-loss);
+}
+.swap-attributes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--poe2-space-1);
+  margin: var(--poe2-space-2) 0 0;
+  padding: 0;
+  border: 0;
+}
+.swap-attributes legend {
+  margin-bottom: var(--poe2-space-1);
+  padding: 0;
+}
+.swap-attributes small {
+  flex-basis: 100%;
+}
+.swap-attributes button {
+  min-height: 36px;
+  padding: 0 var(--poe2-space-3);
+  border: 1px solid var(--poe2-line);
+  cursor: pointer;
+}
+.swap-attributes button:hover {
+  background: var(--poe2-soft);
+}
+.swap-attributes button[aria-pressed='true'] {
+  border-color: var(--poe2-accent);
+  background: var(--poe2-tint);
+  color: var(--poe2-hot);
+}
+.swap-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--poe2-space-2);
+  margin-top: var(--poe2-space-2);
+}
+.swap-buttons button {
+  display: flex;
+  align-items: center;
+  gap: var(--poe2-space-1);
+  min-height: 40px;
+  padding: 0 var(--poe2-space-3);
+  border: 1px solid var(--poe2-frame);
+  color: var(--poe2-focus);
+  font-weight: 650;
+  cursor: pointer;
+  transition: background-color 0.12s;
+}
+.swap-buttons button:hover:enabled {
+  background: var(--poe2-tint);
+}
+.swap-buttons .primary {
+  border-color: var(--poe2-hot);
+  background: var(--poe2-accent);
+  color: var(--poe2-ink);
+}
+.swap-buttons .quiet {
+  padding: 0 var(--poe2-space-1);
+  border-color: transparent;
+  color: var(--poe2-muted);
+  font-weight: 550;
+  text-decoration: underline;
+  text-decoration-color: var(--poe2-frame);
+  text-underline-offset: 4px;
+}
+.swap-buttons .primary:hover:enabled {
+  background: var(--poe2-hot);
+}
+.swap-buttons button:disabled,
+.swap-buttons .primary:disabled {
+  border-color: var(--poe2-line);
+  background: none;
+  color: var(--poe2-off);
+  cursor: default;
+}
+.swap-buttons button:focus-visible,
+.swap-attributes button:focus-visible {
+  outline: 2px solid var(--poe2-focus);
+  outline-offset: 2px;
+}
+.plan-progress {
+  display: flex;
+  gap: var(--poe2-space-1);
+  margin: 0 0 var(--poe2-space-2);
+  padding: 0;
+  list-style: none;
+}
+.plan-progress li {
+  flex: 1;
+  max-width: 72px;
+  height: 4px;
+  background: var(--poe2-line);
+}
+/* Seen only as a step is taken or undone (plan/use-step-taken.ts). */
+.plan-progress li {
+  position: relative;
+}
+.plan-progress li::after {
+  content: '';
+  position: absolute;
+  inset: -1px 0;
+  background: var(--poe2-focus);
+  box-shadow: 0 0 8px 1px var(--poe2-accent);
+  opacity: 0;
+  transform-origin: 0 50%;
+}
+.plan-progress li[data-step='done'] {
+  background: var(--poe2-accent);
+}
+.plan-progress li[data-step='now'] {
+  background: var(--poe2-focus);
+}
+.plan-so-far {
+  margin-bottom: var(--poe2-space-2);
+}
+.swap-buttons + .plan-so-far {
+  margin: var(--poe2-space-3) 0 0;
+}
+.plan-so-far div {
+  display: flex;
+  align-items: center;
+  gap: var(--poe2-space-1);
+  margin-top: 4px;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.plan-so-far div > span:first-child {
+  margin-right: auto;
+}
+.poe2-swap p.plan-notice {
+  margin: 0 0 var(--poe2-space-2);
+}
+.poe2-swap p.plan-working {
+  display: flex;
+  align-items: center;
+  gap: var(--poe2-space-2);
+  margin-top: 0;
+  color: var(--poe2-text);
+  font-size: 14px;
+}
+.plan-working > span:last-child {
+  margin-left: auto;
+  color: var(--poe2-muted);
+  font-variant-numeric: tabular-nums;
+}
+.plan-dot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--poe2-hot);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .plan-dot {
+    animation: plan-dot 1.6s ease-in-out infinite;
+  }
+}
+@keyframes plan-dot {
+  50% {
+    opacity: 0.25;
+  }
+}
+/* A small point takes one line. */
+.swap-piece > span:only-child {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 var(--poe2-space-1);
+}
+.swap-rest {
+  border-top: 1px solid var(--poe2-line);
+}
+.swap-rest summary,
+.swap-side summary {
+  min-height: 32px;
+  color: var(--poe2-focus);
+  font-size: 13px;
+  line-height: 32px;
+  cursor: pointer;
+}
+/* Beside each other the names would break in the middle of a word. */
+@container swap (max-width: 340px) {
+  .swap-sides {
+    grid-template-columns: 1fr;
+  }
+  .swap-sides > .icon {
+    display: none;
+  }
+}

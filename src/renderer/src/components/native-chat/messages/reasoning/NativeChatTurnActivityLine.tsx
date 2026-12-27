@@ -5,7 +5,8 @@ import {
   useNativeChatHeldReveals
 } from '../../markdown/native-chat-reply-reveals'
 import type { NativeChatTranscriptRowContext } from '../rows/NativeChatTranscriptRow'
-import { useId } from 'react'
+import { useContext, useId } from 'react'
+import { CompanionSurface } from '@/poe2/chat/companion-surface'
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { translate } from '@/i18n/i18n'
@@ -137,11 +138,20 @@ export function NativeChatTurnActivityLine({
   const labelId = useId()
   // The body unmounts when collapsed; this line outlives it, so its reveal resumes on reopening.
   const heldReveals = useNativeChatHeldReveals(disclosureKey)
+  const Thinking = useContext(CompanionSurface)?.Thinking
 
   if (resolved.source === 'compacting') {
     return (
       <div aria-live="polite" aria-atomic="true" data-native-chat-turn-activity="true">
         <NativeChatCompactionRow state="running" label={label} />
+      </div>
+    )
+  }
+  if (Thinking && resolved.source !== 'retry') {
+    // poe2: it only stands in until the turn's own line, above the answer, says the same.
+    return (
+      <div className="flex min-h-6 items-center text-sm" data-companion-thinking="true">
+        <Thinking startedAt={null} />
       </div>
     )
   }

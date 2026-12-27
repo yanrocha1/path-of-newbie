@@ -135,25 +135,26 @@ describe('bot folder names', () => {
     expect(folder).toBe('a'.repeat(39))
   })
 
-  it.each(['Orca', 'orca-dev'])('keeps the %s profile on ~/.orca/bots', (profile) => {
+  // poe2: every profile keeps its files in its own data folder; ~/.orca belongs to the installed Orca.
+  it.each(['Orca', 'orca-dev'])('keeps the %s profile inside its own data folder', (profile) => {
     const appData = join('home', 'me', 'Library', 'Application Support')
     const home = join('home', 'me')
     expect(botsRootFolder({ userData: join(appData, profile), appData, home })).toBe(
-      join('home', 'me', '.orca', 'bots')
+      join(appData, profile, 'bots')
     )
   })
 
   it.each([
     ['orcad under XDG_DATA_HOME', join('home', 'me', '.local', 'share', 'Orca')],
     ['a shared-home server', join('home', 'me', '.orca-0a1b2c3d')]
-  ])('keeps %s on ~/.orca/bots', (_label, userData) => {
+  ])('keeps %s inside its own data folder', (_label, userData) => {
     const paths = {
       userData,
       appData: join('home', 'me', '.config'),
       home: join('home', 'me'),
       xdgDataHome: join('home', 'me', '.local', 'share')
     }
-    expect(botsRootFolder(paths)).toBe(join('home', 'me', '.orca', 'bots'))
+    expect(botsRootFolder(paths)).toBe(join(userData, 'bots'))
   })
 
   it('keeps an isolated data folder out of ~/.orca', () => {
@@ -171,18 +172,14 @@ describe('bot folder names', () => {
     ['default ~/.orca', join('home', 'me', '.orca')],
     ['orcad under XDG_DATA_HOME', join('home', 'me', '.local', 'share', 'Orca')],
     ['a shared-home server', join('home', 'me', '.orca-0a1b2c3d')]
-  ])('keeps connector folders for %s under ~/.orca', (_label, userData) => {
+  ])('keeps connector folders for %s inside its own data folder', (_label, userData) => {
     const envPaths = {
       appData: join('home', 'me', 'Library', 'Application Support'),
       home: join('home', 'me'),
       xdgDataHome: join('home', 'me', '.local', 'share')
     }
-    expect(connectorStateFolder('telegram', userData, envPaths)).toBe(
-      join('home', 'me', '.orca', 'telegram')
-    )
-    expect(connectorStateFolder('lark', userData, envPaths)).toBe(
-      join('home', 'me', '.orca', 'lark')
-    )
+    expect(connectorStateFolder('telegram', userData, envPaths)).toBe(join(userData, 'telegram'))
+    expect(connectorStateFolder('lark', userData, envPaths)).toBe(join(userData, 'lark'))
   })
 
   it('isolates connector folders under <userData> for non-standard profiles', () => {

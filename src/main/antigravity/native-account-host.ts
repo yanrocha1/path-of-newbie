@@ -16,6 +16,7 @@ import {
   type AntigravityLaunchRestore
 } from './native-account-service'
 import { antigravitySignInHoldsNativeLogin } from './antigravity-chat-sign-in'
+import { loginFilesClosed } from '../../shared/poe2/login-files'
 
 let service: AntigravityAccountService | null = null
 const wslServices = new Map<string, AntigravityAccountService>()
@@ -88,6 +89,9 @@ async function resolveWslAccountDistro(wslDistro: string | null | undefined): Pr
 export async function getAntigravityAccountService(
   target: AntigravityAccountTarget
 ): Promise<AntigravityAccountService> {
+  if (loginFilesClosed()) {
+    throw new Error('This app does not keep Antigravity accounts.')
+  }
   if (target.runtime === 'wsl') {
     const distro = await resolveWslAccountDistro(target.wslDistro)
     const key = distro.toLowerCase()

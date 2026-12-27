@@ -1,0 +1,51 @@
+/* Clicking the points of a tree, in every place that shows one. */
+.poe2 {
+  .point-keys {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .point-clicked {
+    position: absolute;
+    z-index: 1;
+    inset: 14px 12px 64px;
+    display: flex;
+    align-items: start;
+    justify-content: center;
+    pointer-events: none;
+  }
+  /* What the person opened, or a new level, has that place: then over the tools. */
+  .pl-path:has(> :is(.pl-opened, .pl-level)) .point-clicked {
+    align-items: end;
+  }
+  /* In a low window a part of the map is out of sight, and this must be seen. */
+  .point-clicked p {
+    position: sticky;
+    top: 14px;
+    bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: var(--poe2-space-3);
+    margin: 0;
+    padding: var(--poe2-space-2) var(--poe2-space-3);
+    border: 1px solid var(--poe2-line);
+    background: #151312;
+    color: var(--poe2-text);
+    font-size: 15px;
+    pointer-events: auto;
+  }
+  .point-clicked button {
+    min-height: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--poe2-hot);
+    font-size: inherit;
+  }
+  .point-clicked button:hover {
+    text-decoration: underline;
+  }
+}

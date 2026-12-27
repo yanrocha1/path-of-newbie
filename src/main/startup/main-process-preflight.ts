@@ -7,6 +7,7 @@ import { maybeRedirectCliLaunch } from './cli-launch/cli-launch-redirect'
 import { runProfileStateRecoveryPreflight } from './profile-startup/profile-state-recovery-preflight'
 import { argvRequestsServeMode, normalizeServeModeArgv } from './serve-launch/serve-mode-argv'
 import {
+  applyDevAppNameBeforePreflight,
   configureDevUserDataPath,
   configureDisabledChromiumFeatures,
   configureElectronNetworkCompatibility,
@@ -116,7 +117,8 @@ export function runMainProcessPreflight(options: MainProcessPreflightOptions): b
 
 function initializeMainProcessPreflight(options: MainProcessPreflightOptions): boolean {
   const isDev = !app.isPackaged
-  // Resolve Windows appData before recovery/instance-lock steps can read userData.
+  // poe2: isolate dev userData from installed Orca before preflight reads app.getName().
+  applyDevAppNameBeforePreflight(isDev)
   ensureWindowsAppDataPath(app)
   if (runProfileStateRecoveryPreflight()) {
     return false

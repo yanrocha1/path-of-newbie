@@ -1,0 +1,74 @@
+/* The way of the build into the game: a link beside whose build it is, and its short window. */
+@scope (.poe2) to (.poe2-native) {
+  .to-game-open {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--poe2-hot);
+    font-size: 14px;
+    font-weight: 550;
+    text-decoration: underline;
+    text-decoration-color: var(--poe2-frame);
+    text-underline-offset: 4px;
+    cursor: pointer;
+  }
+  .to-game-open:hover {
+    color: var(--poe2-focus);
+    text-decoration-color: currentcolor;
+  }
+  dialog:has(> .to-game) {
+    max-height: calc(100vh - 32px);
+    overflow-y: auto;
+  }
+  .to-game {
+    display: grid;
+    gap: var(--poe2-space-3);
+  }
+  .to-game h3 {
+    margin: 0 0 var(--poe2-space-1);
+    font-size: 14px;
+    font-weight: 650;
+  }
+  .to-game :is(p, ul) {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .to-game section > p {
+    margin-top: var(--poe2-space-1);
+    font-size: 14px;
+  }
+  .to-game-stages li {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0 var(--poe2-space-3);
+    font-variant-numeric: tabular-nums;
+  }
+  .to-game-stages b {
+    font-weight: 550;
+  }
+  .to-game-stages span {
+    color: var(--poe2-muted);
+  }
+  .to-game-said {
+    overflow-wrap: anywhere;
+  }
+  /* Always there, for what it says later to be read aloud. */
+  .to-game-said:empty {
+    margin-top: -16px;
+  }
+  .to-game-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--poe2-space-2);
+  }
+  .to-game-buttons button {
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
+  .to-game[aria-busy='true'] .to-game-buttons button {
+    opacity: 0.6;
+    cursor: progress;
+  }
+}

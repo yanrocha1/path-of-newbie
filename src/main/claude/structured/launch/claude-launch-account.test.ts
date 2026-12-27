@@ -1,6 +1,7 @@
 import { homedir } from 'node:os'
 import { join } from 'node:path'
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { OWN_HOUSE_ENV } from '@orca/process-host/ai-child-env'
 import { CLAUDE_PROFILE_POINTER_ENV } from '../../../../shared/agent-accounts/claude/claude-profile-routing'
 import { ORCAD_WSL_HOST_ENV } from '../../../../shared/remote-runtime/serve-supervisor/orcad-server-launch-env'
 import {
@@ -70,4 +71,41 @@ describe('Claude chat resume on a desktop-managed WSL host', () => {
       ).rejects.toThrow('claude transcript is not in the selected account')
     }
   )
+})
+
+describe('a chat that began on another account, in the app with a house of its own', () => {
+  afterEach(() => vi.unstubAllEnvs())
+  const input = {
+    router: undefined,
+    leafUuid: 'last-message',
+    providerSessionId: 'existing-chat',
+    claudeConfigDir: 'C:\\app\\new\\home',
+    recordHome: 'C:\\person\\.claude',
+    followDesktopSelection: true
+  }
+
+  it('says so instead of trying a resume that can only fail, and never looks at the other folder', async () => {
+    vi.stubEnv(OWN_HOUSE_ENV, 'C:\\app\\ai-home')
+    const hasTranscript = vi.fn(async () => false)
+    await expect(claudeLaunchResumesTranscript({ ...input, hasTranscript })).rejects.toMatchObject({
+      reason: 'historyInOtherAccount'
+    })
+    expect(hasTranscript).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({ claudeConfigDir: input.claudeConfigDir })
+    )
+  })
+
+  it('goes on when the history is shared or the account is the same', async () => {
+    vi.stubEnv(OWN_HOUSE_ENV, 'C:\\app\\ai-home')
+    await expect(
+      claudeLaunchResumesTranscript({ ...input, hasTranscript: async () => true })
+    ).resolves.toBe(true)
+    await expect(
+      claudeLaunchResumesTranscript({
+        ...input,
+        recordHome: input.claudeConfigDir,
+        hasTranscript: async () => false
+      })
+    ).resolves.toBe(true)
+  })
 })

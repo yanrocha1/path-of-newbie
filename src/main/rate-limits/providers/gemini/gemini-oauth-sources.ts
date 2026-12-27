@@ -6,6 +6,7 @@ import { getMainHttpClient } from '../../../network/http-client'
 import { extractOAuthClientCredentials } from './gemini-cli-oauth-extractor'
 import { writeCredentialFileAtomic } from '../../../credentials/integration-credential-file'
 import { lazyZodSchema } from '../../../../shared/schema/lazy-zod-schema'
+import { loginFilesClosed } from '../../../../shared/poe2/login-files'
 
 const API_TIMEOUT_MS = 10_000
 
@@ -52,6 +53,9 @@ const LoadCodeAssistResponseSchema = lazyZodSchema(() =>
 )
 
 export async function readAuthJson(): Promise<AuthJson | null> {
+  if (loginFilesClosed()) {
+    return null
+  }
   const candidates = [
     process.env.APPDATA ? path.join(process.env.APPDATA, 'opencode', 'auth.json') : null,
     process.env.XDG_DATA_HOME
@@ -80,6 +84,9 @@ export async function readAuthJson(): Promise<AuthJson | null> {
 export type GeminiCredentialsSnapshot = { credentials: GeminiCredentials; raw: string }
 
 export async function readGeminiCredentials(): Promise<GeminiCredentialsSnapshot | null> {
+  if (loginFilesClosed()) {
+    return null
+  }
   try {
     const raw = await readFile(OAUTH_CREDS_PATH, 'utf-8')
     const parsed = GeminiCredentialsSchema.safeParse(JSON.parse(raw))

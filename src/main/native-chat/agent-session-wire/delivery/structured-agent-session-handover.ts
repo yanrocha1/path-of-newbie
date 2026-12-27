@@ -1,5 +1,6 @@
 // Commit pending/settlement around an external provider call so concurrent sends remain acceptable.
 
+import { settleNotHandedOver } from '../../../poe2/chat/not-handed-over'
 import {
   abortedDispatch,
   dispatchSafely,
@@ -128,6 +129,13 @@ export async function beginSubmissionHandover(
   )
   const attempt = ctx.acquireAborts?.begin(ctx.sessionId, true, false, isBound)
   const queued = submission.queuedMessageId !== undefined
+  // poe2: it has left the queue, so unless it is settled here the chat waits on it for ever.
+  const neverLeft = async (error: unknown): Promise<null> => {
+    attempt?.end()
+    release?.()
+    released()
+    return settleNotHandedOver(ctx, clientMessageId, !closing && stillCurrent(), error)
+  }
   try {
     carried = await ctx.journal.prepareHandover({
       clientMessageId,
@@ -138,10 +146,7 @@ export async function beginSubmissionHandover(
     await loadProviderHandoff()
     await rideAlong.claim(ctx.fence, turnScope)
   } catch (error) {
-    attempt?.end()
-    release?.()
-    released()
-    throw error
+    return neverLeft(error)
   }
   let baselineCaptured = false
   const ensurePreDispatchBaseline = async (allowSnapshot: boolean): Promise<void> => {
@@ -174,10 +179,7 @@ export async function beginSubmissionHandover(
   try {
     requestedAt = await structuredAgentSessionHandoverOrigin(ctx.journal, submission)
   } catch (error) {
-    attempt?.end()
-    release?.()
-    released()
-    throw error
+    return neverLeft(error)
   }
   return {
     run: async (commit) => {

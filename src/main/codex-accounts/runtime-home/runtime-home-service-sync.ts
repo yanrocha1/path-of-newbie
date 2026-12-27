@@ -1,6 +1,7 @@
 import { existsSync } from 'node:fs'
 import { normalizeCodexRuntimeSelection } from '../account-management/runtime-selection'
 import type { CodexAccountSelectionTarget } from '../../../shared/agent-accounts/codex/codex-selection-lane'
+import { loginFilesClosed } from '../../../shared/poe2/login-files'
 import { recoverInterruptedGuardedFileOperation } from '../../filesystem/atomic-file-publication'
 import type { CodexSharedRuntimeAuthProvenanceStatus } from './runtime-home-service-types'
 import { codexAuthIsMonotonicallyFresher } from './credentials/runtime-home-service-auth-sync-identity'
@@ -63,6 +64,11 @@ export abstract class CodexRuntimeHomeSync extends CodexRuntimeHomeWsl {
           host: null
         }
       })
+    }
+    if (loginFilesClosed()) {
+      // Every account of the app has a folder of its own: there is no shared login to keep in step.
+      this.lastSyncedAccountId = null
+      return
     }
     // Restore snapshots only when leaving managed selection; later syncs follow current system auth.
     if (this.lastSyncedAccountId !== null) {
@@ -135,6 +141,9 @@ export abstract class CodexRuntimeHomeSync extends CodexRuntimeHomeWsl {
   }
 
   protected safeRecoverInterruptedRuntimeAuthOperation(): void {
+    if (loginFilesClosed()) {
+      return
+    }
     try {
       recoverInterruptedGuardedFileOperation(this.getRuntimeAuthPath(), { credential: true })
     } catch (error) {

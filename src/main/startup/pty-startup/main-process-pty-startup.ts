@@ -31,7 +31,7 @@ import {
   listLiveDaemonPtyIds
 } from '../../daemon/providers/lifecycle/daemon-provider-state'
 import { reportDaemonPtyCwdVerdict } from '../../daemon/observability/daemon-adoption-telemetry-event'
-import { initDaemonPtyProvider } from '../../daemon/providers/lifecycle/daemon-provider-init'
+import { AI_OUTLIVES_APP, startBackgroundProgram } from '../../poe2/ai/ends-with-app'
 import { newerDaemonUnreachable } from '../../daemon/providers/routing/daemon-newer-protocol-relay-clients'
 import { resolveTerminalSpawnAdmissionMode } from '../../daemon/admission/terminal-spawn-admission-mode'
 import {
@@ -40,10 +40,7 @@ import {
   reconcileCodexPaneAccountsWithLivePtys
 } from '../../codex/configuration/homes/codex-pane-account-registry'
 import type { CodexPaneHomeRoute } from '../../codex/configuration/homes/codex-pane-account-registry-types'
-import {
-  isAgentStatusHooksEnabled,
-  isAgentStatusHooksEnabledForAgent
-} from '../../../shared/agent-hook-listener/configuration/agent-status-hooks-setting'
+import { isAgentStatusHooksEnabledForAgent } from '../../../shared/agent-hook-listener/configuration/agent-status-hooks-setting'
 import { agentHookServer } from '../../agent-hooks/server/agent-hook-server'
 import { createLocalTmuxManagedPtyResolver } from '../../agent-hooks/observations/local-tmux-managed-pty'
 import { installLocalHookRootEvidence } from '../../agent-hooks/observations/local-hook-root-evidence'
@@ -144,7 +141,8 @@ export function startTerminalRuntimeStartupServices(): WindowsDesktopStartupServ
     startDaemonPtyProvider: async (signal) => {
       logStartupMilestone('startup-service-start', { service: 'daemon-pty-provider' })
       // Only GUI macOS daemons follow login-session death; serve must survive SSH disconnect.
-      await initDaemonPtyProvider(signal, {
+      // poe2: no background program keeps running after the app closes.
+      await startBackgroundProgram(signal, {
         macosLoginSessionWatch: process.platform === 'darwin' && !state.isServeMode,
         // Desktop and serve share one per-machine restore budget (D1 Q1).
         spawnAdmission: resolveTerminalSpawnAdmissionMode()
@@ -190,21 +188,8 @@ export function startTerminalRuntimeStartupServices(): WindowsDesktopStartupServ
       state.core.codexRuntimeHome?.reconcileLegacySharedHomeForRetainedPanes()
       logStartupMilestone('startup-service-done', { service: 'daemon-pty-provider' })
     },
-    // Restored PTYs need live ORCA_AGENT_HOOK_* endpoint state before reconnecting.
+    // poe2: no terminals or PTY status hooks, so never open the local HTTP agent-hook port.
     startAgentHookServer: async () => {
-      const settings = state.store?.getSettings()
-      logStartupMilestone('startup-service-start', { service: 'agent-hook-server' })
-      // #11217: IDS resets of loopback POSTs otherwise silently stale all agent status; log/track transport interference.
-      agentHookServer.setTransportInterferenceListener((report) => {
-        track('agent_hook_transport_blocked', { count: report.count })
-      })
-      await agentHookServer.start({
-        statusHooksEnabled: isAgentStatusHooksEnabled(settings),
-        env: app.isPackaged ? 'production' : 'development',
-        // Hooks read this file at invocation to reach the new process after restart; namespace dev worktrees sharing orca-dev.
-        userDataPath: app.getPath('userData'),
-        endpointNamespace: state.devAgentHookEndpointNamespace
-      })
       logStartupMilestone('startup-service-done', { service: 'agent-hook-server' })
     },
     onDaemonError: (error) => {
@@ -273,8 +258,8 @@ export function bindTerminalRuntimeStartupServices(
       wrapProviderOwnerInTerminalScope(file, args, env)
     )
   }
-  // Chat agents run under the terminal daemon so they outlive a restart.
-  if (!state.isServeMode) {
+  // poe2: without this route each AI is a child of the app and ends with it.
+  if (!state.isServeMode && AI_OUTLIVES_APP) {
     installProviderRelayRoute({
       current: async () => {
         await state.localPtyProviderStartupReady

@@ -24,6 +24,7 @@ import { sayNativeChatSessionOptionTranslated as say } from './native-chat-sessi
 import type { NativeChatOptionPickerRequest } from './native-chat-option-picker-request'
 import { runSessionOptionSurfaceCall } from './native-chat-session-option-surface-call'
 import { NativeChatModelCombobox } from './NativeChatModelCombobox'
+import { usePickerParts } from '@/poe2/chat/compose/picker-parts'
 import { useNativeChatPickerFocusReturn } from '../../../composer/focus/native-chat-picker-focus-return'
 import { NativeChatSessionOptionRows } from './NativeChatSessionOptionRows'
 import { NativeChatSessionOptionWriteGroup } from './NativeChatSessionOptionWriteGroup'
@@ -81,28 +82,29 @@ function withPendingValue(
   return descriptor
 }
 
-function SessionOptionPopover(props: {
-  demandModelCatalog?: () => void
-  checkCliUpdate?: () => void
-  cliUpdate?: SessionOptionsCliUpdate
-  model: SessionOptionDescriptor
-  options: readonly SessionOptionDescriptor[]
-  isWorking: boolean
-  /** Only the descriptor being saved holds its write controls. */
-  pendingIds: ReadonlySet<string>
-  request: NativeChatOptionPickerRequest | null
-  onSet: (descriptor: SessionOptionDescriptor, value: SessionOptionValue) => void
-  onAction: (descriptor: SessionOptionDescriptor) => void
-  focusComposer?: () => void
-  harnessSwitch?: NativeChatHarnessSwitchControl | null
-  defaultOpen?: boolean
-}): React.JSX.Element {
+function SessionOptionPopover(
+  props: {
+    demandModelCatalog?: () => void
+    checkCliUpdate?: () => void
+    cliUpdate?: SessionOptionsCliUpdate
+    model: SessionOptionDescriptor
+    options: readonly SessionOptionDescriptor[]
+    isWorking: boolean
+    /** Only the descriptor being saved holds its write controls. */
+    pendingIds: ReadonlySet<string>
+    request: NativeChatOptionPickerRequest | null
+    onSet: (descriptor: SessionOptionDescriptor, value: SessionOptionValue) => void
+    onAction: (descriptor: SessionOptionDescriptor) => void
+    focusComposer?: () => void
+  } & Pick<NativeChatSessionOptionPickersProps, 'harnessSwitch' | 'defaultOpen'>
+): React.JSX.Element {
   const t = useTranslate()
   const { model, options, pendingIds, demandModelCatalog, checkCliUpdate } = props
   // Until released, the pill and picker stay as they were before switching: no agent icon or tabs.
   const harnessSwitch = isAgentSessionProviderSwitchReleased() ? props.harnessSwitch : null
+  const companion = usePickerParts()
   const canOpen =
-    Boolean(harnessSwitch) ||
+    Boolean(harnessSwitch ?? companion) ||
     [model, ...options].some(
       (descriptor) =>
         descriptor.settable &&
@@ -310,6 +312,7 @@ function SessionOptionPopover(props: {
           ) : null
         ) : (
           <>
+            {companion?.header(() => setOpen(false))}
             {model.kind.type === 'select' && !model.action ? (
               <NativeChatModelCombobox
                 choices={model.kind.choices}
@@ -347,6 +350,7 @@ function SessionOptionPopover(props: {
               onSet={set}
               onAction={act}
             />
+            {companion?.footer}
           </>
         )}
       </PopoverContent>

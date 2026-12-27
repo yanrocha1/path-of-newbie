@@ -1,9 +1,11 @@
 import { createHash } from 'node:crypto'
 import path from 'node:path'
 import type { AppIdentity } from '../../../shared/app-lifecycle/identity/app-identity'
+import { POE2_APP_IDENTITY } from '../../../shared/poe2/app-identity'
 
-const BASE_APP_NAME = 'Orca'
-const BASE_APP_USER_MODEL_ID = 'com.stablyai.orca'
+// poe2: source app name and AppUserModelId from our single identity file.
+const BASE_APP_NAME = POE2_APP_IDENTITY.displayName
+const BASE_APP_USER_MODEL_ID = POE2_APP_IDENTITY.appId
 const MAX_LABEL_LENGTH = 80
 
 export type DevInstanceIdentity = AppIdentity & {

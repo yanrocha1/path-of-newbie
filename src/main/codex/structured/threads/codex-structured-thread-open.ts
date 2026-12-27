@@ -16,6 +16,10 @@ import {
 } from '../../app-server/codex-thread-closings'
 import type { CodexStructuredPermissionPolicy } from '../../../../shared/agent-launch/permissions/codex-permission-policy'
 import { readCodexThreadId } from '../../app-server/codex-structured-thread-facts'
+import type { ReadOnlySessionMode } from '../../../bots/bot-look-around-policy'
+import { assertPoe2GameHelperMode } from '../../../poe2/ai/allowed-agents'
+import { assertCodexHelperIsolated } from '../../../poe2/ai/codex'
+import { codexHelperThreadStart } from '../../../poe2/ai/codex-thread-start'
 import {
   readCodexSandboxPolicy,
   type CodexSandboxPolicy
@@ -102,6 +106,8 @@ export async function openCodexThread(
     commandEnv?: Record<string, string>
     developerInstructions?: string
     ephemeral?: boolean
+    readOnly?: ReadOnlySessionMode
+    history?: Record<string, unknown>[]
     resumeEvidence?: CodexResumeEvidence
   },
   /** null: no deadline; the start that opens the thread bounds it (`signal`). */
@@ -109,6 +115,9 @@ export async function openCodexThread(
   signal?: AbortSignal
 ): Promise<CodexOpenedThread> {
   const resumeThreadId = launch.resumeThreadId
+  // poe2: fail closed — every Codex thread in this app must be an isolated game-helper thread.
+  assertPoe2GameHelperMode('codex', launch.readOnly)
+  const isolated = true
   const config = { ...launch.threadConfig, ...shellEnvironmentSetConfig(launch.commandEnv) }
   const threadSettings = {
     cwd: launch.cwd,
@@ -128,7 +137,8 @@ export async function openCodexThread(
         // A resumed thread keeps the instructions it started with; Codex ignores new ones.
         ...(launch.developerInstructions
           ? { developerInstructions: launch.developerInstructions }
-          : {})
+          : {}),
+        ...(isolated ? codexHelperThreadStart(launch.developerInstructions) : {})
       },
       { timeoutMs }
     )
@@ -136,6 +146,9 @@ export async function openCodexThread(
   let supersededThreadId: string | undefined
   let opened: unknown
   if (!resumeThreadId) {
+    opened = await startThread()
+  } else if (isolated) {
+    supersededThreadId = resumeThreadId
     opened = await startThread()
   } else {
     // Omitting model preserves the resumed thread's model, provider and effort.
@@ -225,6 +238,16 @@ export async function openCodexThread(
   const threadId = readCodexThreadId(opened)
   if (!threadId) {
     throw new Error('codex app-server did not name the thread it opened')
+  }
+  if (isolated) {
+    assertCodexHelperIsolated(opened)
+    if (launch.history?.length) {
+      await connection.request(
+        'thread/inject_items',
+        { threadId, items: launch.history },
+        { timeoutMs }
+      )
+    }
   }
   if (supersededThreadId === undefined && resumeThreadId && threadId !== resumeThreadId) {
     throw new Error(`codex app-server resumed ${threadId} instead of ${resumeThreadId}`)

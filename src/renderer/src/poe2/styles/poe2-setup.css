@@ -1,0 +1,502 @@
+/* The first run: one thing per screen, over a full-height painting, with the way along the foot. */
+@scope (.poe2) to (.poe2-native) {
+  .setup-layer {
+    position: absolute;
+    z-index: 5;
+    inset: 0;
+    background: var(--poe2-background);
+  }
+  .setup {
+    --setup-gutter: clamp(20px, 6.6cqw, 96px);
+    position: relative;
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    height: 100%;
+    overflow: hidden;
+  }
+  .setup::before {
+    content: '';
+    position: absolute;
+    z-index: 1;
+    inset: 0 var(--window-controls-width, 0px) auto 0;
+    height: 36px;
+    -webkit-app-region: drag;
+  }
+  .setup > * {
+    position: relative;
+  }
+  /* As behind the screens: the app's own darkness takes the place of the painting's. */
+  .setup > .setup-art {
+    position: absolute;
+    inset: 0;
+    background: var(--art) right center / auto 100% no-repeat var(--poe2-background);
+    background-blend-mode: lighten;
+    mask-image: linear-gradient(90deg, transparent 30%, #000 68%);
+  }
+  .setup > .setup-art::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 0;
+    height: 46%;
+    background: linear-gradient(transparent, var(--poe2-background) 82%);
+  }
+  .setup > header {
+    display: flex;
+    align-items: center;
+    gap: var(--poe2-space-4);
+    padding: var(--poe2-space-5) var(--setup-gutter) 0;
+  }
+  .setup > header > .eyebrow {
+    padding-left: var(--poe2-space-4);
+    border-left: 1px solid var(--poe2-line);
+    line-height: 30px;
+  }
+  .setup > main {
+    display: flex;
+    flex-direction: column;
+    /* A step taller than its room scrolls, instead of going under the way along the foot. */
+    justify-content: safe center;
+    align-items: start;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    width: min(100%, calc(640px + 2 * var(--setup-gutter)));
+    min-height: 0;
+    padding: 0 var(--setup-gutter);
+  }
+  /* The talk fills the height: its title would touch the header. */
+  .setup > main:has(.talk) {
+    padding-top: var(--poe2-space-3);
+  }
+  .setup h1 {
+    font-size: 46px;
+    line-height: 1.15;
+    text-wrap: balance;
+  }
+  .setup h1:focus {
+    outline: none;
+  }
+  .setup > main > .poe2-ember {
+    margin: 0 0 var(--poe2-space-1) -14px;
+  }
+  .setup > main > .muted {
+    max-width: 580px;
+    margin-top: var(--poe2-space-2);
+    font-size: 17px;
+  }
+  .setup-body {
+    display: grid;
+    gap: var(--poe2-space-3);
+    justify-items: start;
+    width: 100%;
+    margin-top: var(--poe2-space-5);
+  }
+  .setup-body > p {
+    max-width: 580px;
+    color: var(--poe2-muted);
+  }
+  .setup-body > p.loss {
+    color: var(--poe2-loss);
+  }
+  .setup > main > footer {
+    display: flex;
+    align-items: center;
+    gap: var(--poe2-space-5);
+    margin-top: var(--poe2-space-5);
+  }
+  .setup > main > footer > button:is(.primary, .secondary) {
+    justify-content: center;
+    min-width: 196px;
+    padding: var(--poe2-space-3) var(--poe2-space-5);
+    font-size: 17px;
+  }
+  .setup .fine-print {
+    font-size: 14px;
+    line-height: 1.5;
+  }
+  .setup .buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--poe2-space-2);
+  }
+
+  /* The app's language and the game's, side by side while there is room. */
+  .languages {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr));
+    gap: var(--poe2-space-4) var(--poe2-space-5);
+    width: 100%;
+  }
+  .languages h2 {
+    margin: 0 0 var(--poe2-space-2);
+    font: 550 19px var(--poe2-title-font);
+  }
+  .languages .fine-print {
+    margin-top: var(--poe2-space-2);
+  }
+
+  .cards {
+    display: grid;
+    gap: var(--poe2-space-2);
+    width: 100%;
+  }
+  .card {
+    display: flex;
+    align-items: center;
+    gap: var(--poe2-space-4);
+    padding: var(--poe2-space-3) var(--poe2-space-4);
+    border: 1px solid var(--poe2-line);
+    background: color-mix(in srgb, var(--poe2-well) 82%, transparent);
+    cursor: pointer;
+  }
+  .card:hover {
+    border-color: var(--poe2-frame);
+  }
+  .card:has(input:checked) {
+    border-color: var(--poe2-lit);
+    background: var(--poe2-lit-background);
+  }
+  .card:has(input:focus-visible) {
+    outline: 2px solid var(--poe2-focus);
+    outline-offset: 3px;
+  }
+  .card input {
+    order: 2;
+    flex: none;
+    width: 14px;
+    height: 14px;
+    margin: 0 4px 0 auto;
+    border: 1px solid var(--poe2-frame);
+    border-radius: 50%;
+    outline: none;
+    appearance: none;
+  }
+  .card input:checked {
+    border-color: var(--poe2-hot);
+    background: var(--poe2-hot);
+  }
+  .card b {
+    display: flex;
+    align-items: baseline;
+    gap: var(--poe2-space-3);
+    font: 600 21px var(--poe2-title-font);
+  }
+  .card b small {
+    color: var(--poe2-hot);
+    font: 600 14px var(--poe2-font);
+  }
+  .card .ai-name {
+    flex-direction: row;
+    align-items: baseline;
+    gap: var(--poe2-space-1);
+    margin: 0;
+    color: inherit;
+    line-height: inherit;
+  }
+  .card .ai-name i {
+    font-size: 14px;
+  }
+  .card > span > span {
+    display: block;
+    margin-top: var(--poe2-space-1);
+    color: var(--poe2-muted);
+    line-height: 1.45;
+  }
+
+  .setup .guide-progress {
+    gap: var(--poe2-space-2);
+  }
+  .setup progress {
+    height: 14px;
+    border: 1px solid var(--poe2-frame);
+  }
+  .setup .guide-progress .row {
+    font-size: 17px;
+  }
+  .solution {
+    display: flex;
+    align-items: center;
+    gap: var(--poe2-space-3);
+  }
+  .setup-body > .solution {
+    color: var(--poe2-text);
+    font: 550 21px var(--poe2-title-font);
+  }
+  .waiting {
+    display: flex;
+    align-items: center;
+    gap: var(--poe2-space-3);
+  }
+  .setup .waiting p {
+    font-size: 17px;
+  }
+  .code-field {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: var(--poe2-space-2);
+    width: 100%;
+  }
+  .code-field label {
+    display: grid;
+    flex: 1 1 240px;
+    gap: var(--poe2-space-1);
+  }
+  .code-field input {
+    width: 100%;
+    padding: var(--poe2-space-2) var(--poe2-space-3);
+    border: 1px solid var(--poe2-frame);
+    outline-offset: 2px;
+    background: var(--poe2-well);
+    user-select: text;
+  }
+  .code-field > p {
+    flex-basis: 100%;
+  }
+
+  .summary {
+    display: grid;
+    width: 100%;
+    margin: 0;
+  }
+  .summary > div {
+    display: grid;
+    grid-template-columns: 20px 128px 1fr;
+    align-items: center;
+    gap: var(--poe2-space-3);
+    padding: var(--poe2-space-3) 0;
+    border-top: 1px solid var(--poe2-line);
+  }
+  .summary dt {
+    color: var(--poe2-muted);
+  }
+  .summary dd {
+    margin: 0;
+    font-weight: 550;
+  }
+
+  .trail {
+    display: flex;
+    margin: 0;
+    padding: 0 calc(var(--setup-gutter) - 24px) 30px;
+    list-style: none;
+  }
+  .trail li {
+    position: relative;
+    flex: 1;
+    color: var(--poe2-muted);
+    text-align: center;
+  }
+  /* The road between two nodes; what was walked is lit. */
+  .trail li + li::before {
+    content: '';
+    position: absolute;
+    top: 27px;
+    right: calc(50% + 28px);
+    left: calc(-50% + 28px);
+    height: 1px;
+    background: var(--poe2-line);
+    transform-origin: 0 50%;
+  }
+  .trail li:is(.done, [aria-current]) + li::before {
+    background: var(--poe2-line);
+  }
+  .trail li.done + li::before {
+    height: 2px;
+    background: var(--poe2-accent);
+  }
+  .trail li > button {
+    flex-direction: column;
+    gap: 0;
+    width: 100%;
+  }
+  .trail .node {
+    position: relative;
+    display: grid;
+    place-items: center;
+    height: 56px;
+  }
+  .trail .node::before {
+    content: '';
+    position: absolute;
+    width: 28px;
+    height: 28px;
+    border: 1px solid var(--poe2-frame);
+    border-radius: var(--poe2-corner);
+    corner-shape: bevel;
+    background: var(--poe2-well);
+  }
+  .trail .node > * {
+    position: relative;
+  }
+  .trail .done .node::before {
+    border-color: var(--poe2-accent);
+    background: var(--poe2-tint);
+  }
+  .trail [aria-current] .node::before {
+    width: 38px;
+    height: 38px;
+    border-color: var(--poe2-lit);
+  }
+  .trail-name {
+    display: block;
+    margin-top: var(--poe2-space-1);
+    font: 500 16px var(--poe2-title-font);
+  }
+  .trail [aria-current] .trail-name {
+    color: var(--poe2-hot);
+  }
+  .trail button:hover .trail-name {
+    color: var(--poe2-text);
+  }
+
+  @media (max-height: 800px) {
+    .setup > header {
+      padding-top: 28px;
+    }
+    /* Never against the logo or the way. */
+    .setup > main {
+      padding-block: 6px 10px;
+    }
+    .setup h1 {
+      font-size: 38px;
+    }
+    .setup > main > .muted {
+      margin-top: 8px;
+      font-size: 16px;
+    }
+    .setup-body {
+      gap: 13px;
+      margin-top: 20px;
+    }
+    .setup > main > footer {
+      margin-top: 22px;
+    }
+    /* Small enough for each explanation to take one line. */
+    .card {
+      gap: 14px;
+      padding: 11px 16px;
+    }
+    .card > span > span {
+      margin-top: 3px;
+      font-size: 14px;
+    }
+    .trail {
+      padding-bottom: 18px;
+    }
+  }
+  /* Four AIs or more in a usual window: one line each, so the button below stays whole. */
+  @media (min-height: 681px) and (max-height: 960px) {
+    .cards:has(> :nth-child(4)) .card {
+      gap: 14px;
+      padding: 9px 16px;
+    }
+    .cards:has(> :nth-child(4)) .card > span > span {
+      margin-top: 3px;
+      font-size: 14px;
+    }
+  }
+  /* A small notebook with Windows enlarging everything: the way keeps only its marks. */
+  @media (max-height: 680px) {
+    /* Five AIs and the button below them: only the chosen one explains itself. */
+    .cards:has(> :nth-child(5)) .card:not(:has(input:checked)) > span > span {
+      display: none;
+    }
+    .cards:has(> :nth-child(5)) {
+      gap: var(--poe2-space-1);
+    }
+    .setup-body:has(> .cards > :nth-child(5)) {
+      gap: var(--poe2-space-1);
+      margin-top: var(--poe2-space-1);
+    }
+    .cards:has(> :nth-child(5)) img {
+      height: 28px;
+      object-fit: contain;
+    }
+    .setup > header {
+      padding-top: 10px;
+    }
+    .setup h1 {
+      font-size: 32px;
+    }
+    .setup > main > .muted {
+      max-width: none;
+      margin-top: 4px;
+      font-size: 15px;
+    }
+    .setup-body {
+      gap: 9px;
+      margin-top: 12px;
+    }
+    .setup > main > footer {
+      margin-top: 14px;
+    }
+    .setup:has(.cards > :nth-child(5)) > main > footer {
+      margin-top: var(--poe2-space-1);
+    }
+    .card {
+      padding: 7px 16px;
+    }
+    .trail {
+      padding-bottom: 8px;
+    }
+    /* Still said aloud. */
+    .trail-name {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      margin: 0;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+  }
+}
+@container app (max-width: 760px) {
+  .poe2 .setup {
+    grid-template-rows: auto auto 1fr;
+    align-content: start;
+    overflow: auto;
+  }
+  .poe2 .setup > .setup-art {
+    /* The header and the way move up, and would be painted under it. */
+    order: -3;
+    height: 420px;
+    background-position: right top;
+    opacity: 0.34;
+  }
+  .poe2 .setup > header {
+    flex-wrap: wrap;
+    gap: var(--poe2-space-3);
+    padding-top: 44px;
+  }
+  .poe2 .setup > .trail {
+    order: -1;
+    padding: 0 var(--poe2-space-1);
+  }
+  .poe2 .setup > header {
+    order: -2;
+  }
+  .poe2 .setup > main {
+    justify-content: start;
+    padding-block: var(--poe2-space-4) var(--poe2-space-5);
+  }
+  .poe2 .setup > header > .eyebrow {
+    padding: 0;
+    border: 0;
+  }
+  .poe2 .setup h1 {
+    font-size: 32px;
+  }
+  .poe2 .setup-body {
+    margin-top: var(--poe2-space-4);
+  }
+  .poe2 .trail-name {
+    display: none;
+  }
+  .poe2 .trail li + li::before {
+    right: calc(50% + 22px);
+    left: calc(-50% + 22px);
+  }
+  .poe2 .summary > div {
+    grid-template-columns: 20px 92px 1fr;
+  }
+}

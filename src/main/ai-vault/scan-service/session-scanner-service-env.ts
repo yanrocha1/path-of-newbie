@@ -10,6 +10,7 @@ export const RUNTIME_ENV_ALLOWLIST = [
   'PATH',
   'HOME',
   'USERPROFILE',
+  'POE2_OWN_HOUSE',
   'LANG',
   'LC_ALL',
   'LC_CTYPE',

@@ -4,6 +4,7 @@ import { OMP_ACP_DIALECT } from '../acp-dialects/omp-dialect'
 import { OPENCODE_REACTIVE_ACP_DIALECT } from '../acp-dialects/opencode-dialect'
 import { directoryAccountBinding } from './acp-account-binding'
 import { openCodeAcpAccountBinding } from '../../opencode/accounts/opencode-structured-account-home'
+import { OPENCODE_SHUT } from '../../poe2/ai/opencode'
 import { scrubOpenCodeAcpEnvironment } from '../../opencode/acp/opencode-acp-environment'
 import { compareAppVersions } from '../../../shared/app-lifecycle/identity/app-version'
 import { agentCliMinimumVersion } from '../../agent-launch/preflight/agent-cli-minimum-version'
@@ -32,7 +33,8 @@ import { assertOpenCodeCopyUsesLocalStore } from '../../../shared/agent-launch/s
 import { ompAgentDir, readOmpMcpServers } from '../../omp/omp-mcp-servers'
 import { OMP_SESSION_HISTORY } from '../../omp/omp-session-history'
 import { OMP_TRANSCRIPT_IMPORT } from '../../omp/omp-transcript-import'
-import { ANTIGRAVITY_LAUNCH_SPEC } from '../../antigravity/antigravity-acp-launch-spec'
+// poe2: our own opening of Antigravity, never Orca's, which uses the person's login and settings.
+import { ANTIGRAVITY_LAUNCH_SPEC } from '../../poe2/antigravity/launch-spec'
 import { COPILOT_LAUNCH_SPEC } from '../../copilot/copilot-acp-launch-spec'
 import { KIMI_LAUNCH_SPEC } from '../../kimi/kimi-acp-launch-spec'
 import { CURSOR_LAUNCH_SPEC } from '../../cursor/cursor-acp-launch-spec'
@@ -103,7 +105,8 @@ function openCodeLaunchSpec(
     // No bypass flag; full access approves permission requests individually.
     args: () => ['acp'],
     // 1.x cannot answer ACP questions; 2.x ignores this guard and negotiates form support.
-    env: { OPENCODE_CLIENT: 'acp', OPENCODE_ENABLE_QUESTION_TOOL: 'false' },
+    // poe2: shut out the person's own plugins and settings in the listing of models too.
+    env: { OPENCODE_CLIENT: 'acp', OPENCODE_ENABLE_QUESTION_TOOL: 'false', ...OPENCODE_SHUT },
     scrubEnvironment: (env, inherited) => scrubOpenCodeAcpEnvironment(env, inherited),
     dialect: OPENCODE_REACTIVE_ACP_DIALECT,
     historyCatchUp: 'user-message-id',

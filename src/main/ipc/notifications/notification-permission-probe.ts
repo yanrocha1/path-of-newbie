@@ -1,5 +1,6 @@
 import { Notification } from 'electron'
 import { translateMain } from '../../i18n/main-i18n'
+import { POE2_APP_IDENTITY } from '../../../shared/poe2/app-identity'
 import type { NotificationDeliveryProbeResult } from '../../../shared/notifications/notification-settings-types'
 import { activeNotifications } from './native-notification-lifecycle'
 
@@ -37,11 +38,13 @@ export function probeNotificationDelivery(): Promise<NotificationDeliveryProbeRe
   }
   permissionDialogTriggeredThisSession = true
 
+  // poe2: show our app display name in notification permission probe banners.
+  const appName = POE2_APP_IDENTITY.displayName
   const probe = new Notification({
-    title: translateMain('notifications.test.title', 'Orca notifications are on'),
+    title: translateMain('notifications.test.title', `${appName} notifications are on`),
     body: translateMain(
       'notifications.permissionProbe.body',
-      'Orca will alert you when agents finish or terminals need attention.'
+      `${appName} will alert you when agents finish or terminals need attention.`
     ),
     silent: true
   })

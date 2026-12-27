@@ -1,3 +1,4 @@
+import { withAiChildEnv } from '@orca/process-host/ai-child-env'
 import { deleteEnvKeys } from '../../shared/runtime/install-sibling-require'
 import { removeAppImageRuntimeEnv } from '../pty/shell-startup/appimage-terminal-env'
 
@@ -25,4 +26,14 @@ export function resolveProviderChildEnv(
     delete childEnv[key]
   }
   return childEnv
+}
+
+/** poe2: outside Windows the program opened is a supervisor, so the cut beside the native spawn cannot
+ *  tell which AI is behind it. Here the AI is still named. */
+export function resolveProviderSpawnEnv(
+  launch: ProviderProcessLaunch,
+  baseEnv: NodeJS.ProcessEnv
+): NodeJS.ProcessEnv {
+  const env = resolveProviderChildEnv(launch, baseEnv)
+  return withAiChildEnv(launch.command, launch.args, { env }).env
 }

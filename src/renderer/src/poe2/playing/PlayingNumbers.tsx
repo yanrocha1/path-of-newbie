@@ -1,0 +1,105 @@
+import type { PlayingNumber } from '../../../../shared/poe2/windows/playing'
+import type { TextKey } from '../i18n/texts'
+import { NumberChange } from '../motion/NumberChange'
+import type { Gesture } from '../motion/symbol-gestures'
+import { LivingIcon } from '../shell/LivingIcon'
+import type { PlayingPart } from './playing-part'
+
+const LABELS = {
+  life: 'life',
+  shield: 'shieldShort',
+  mana: 'mana',
+  spirit: 'spiritAsked',
+  fire: 'fire',
+  cold: 'cold',
+  lightning: 'lightning',
+  chaos: 'chaos',
+  damage: 'damagePerSecond'
+} as const satisfies Record<PlayingNumber['id'], TextKey>
+const DAMAGE_OF = {
+  minions: 'minionsDamagePerSecond',
+  oneMinion: 'oneMinionDamagePerSecond'
+} as const satisfies Record<NonNullable<PlayingNumber['whose']>, TextKey>
+const labelOf = ({ id, whose }: PlayingNumber): TextKey => (whose ? DAMAGE_OF[whose] : LABELS[id])
+const RESISTANCES: readonly PlayingNumber['id'][] = ['fire', 'cold', 'lightning', 'chaos']
+
+/** A resistance only comes alive when it falls short. */
+function gestureOf({ id, value, short }: PlayingNumber): Gesture | undefined {
+  if (value === null) {
+    return undefined
+  }
+  return id === 'life' || id === 'shield' || id === 'mana' || id === 'spirit' || id === 'damage'
+    ? id
+    : short
+      ? 'heat'
+      : undefined
+}
+
+/** Only the numbers: red when the check-up says that it falls short. */
+export function PlayingNumbers({ view, texts, act }: PlayingPart): React.JSX.Element {
+  const { t, n } = texts
+  const { otherStage, numbers, numbersNote, numbersAre, calculating, unsaid } = view
+  const written = ({ id, value, of }: PlayingNumber): React.ReactNode =>
+    value === null ? (
+      <small>{calculating ? '…' : t('notInformed')}</small>
+    ) : RESISTANCES.includes(id) ? (
+      `${n(value)}%`
+    ) : (
+      <>
+        {n(value)}
+        {id === 'spirit' && of !== null ? <small> / {n(of)}</small> : null}
+      </>
+    )
+  // What comes from pieces the file does not bring is said once, under them.
+  const isKnown = ({ value }: PlayingNumber): boolean =>
+    value !== null || calculating || !unsaid?.pieces
+  return (
+    <section className="pl-numbers" aria-label={t('playNumbers')}>
+      {numbersNote ? <p>{numbersNote}</p> : null}
+      {/* Once: there is no room for the word in each place. */}
+      {calculating && numbers.some(({ value }) => value === null) ? (
+        <p role="status">{t('calculating')}</p>
+      ) : null}
+      {numbersAre === 'no-pieces' && !unsaid?.pieces ? (
+        <button
+          type="button"
+          className="action"
+          onClick={() => act({ name: 'playing-open', place: 'pieces' })}
+        >
+          {t('unsaidPiecesBring')}
+        </button>
+      ) : null}
+      <dl>
+        {numbers.filter(isKnown).map((number) => (
+          <div
+            key={number.id}
+            title={t(labelOf(number))}
+            data-short={number.short ? '' : undefined}
+            data-gesture={gestureOf(number)}
+          >
+            <dt>
+              <LivingIcon name={number.id} size={20} />
+              <span>
+                {t(labelOf(number))}
+                {number.id === 'spirit' ? null : (
+                  <NumberChange value={number.value} n={n} of={number.whose} />
+                )}
+              </span>
+            </dt>
+            <dd>{written(number)}</dd>
+          </div>
+        ))}
+      </dl>
+      {view.spirit ? (
+        <p className="pl-spirit" data-sure={view.spirit.sure ? '' : undefined}>
+          {view.spirit.text}
+        </p>
+      ) : null}
+      {otherStage && numbersAre === 'target' ? (
+        <button type="button" className="action" onClick={() => act({ name: 'playing-stage' })}>
+          {t('playNumbersOf', { phase: otherStage })}
+        </button>
+      ) : null}
+    </section>
+  )
+}

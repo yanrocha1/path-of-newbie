@@ -1,0 +1,80 @@
+// poe2: deny-by-default allowlist for runtime RPC methods, refused by ipc-guard.ts.
+
+import { AGENT_SESSION_AGENTS_METHOD } from '../agent-session/agent-discovery/agent-session-registered-agents'
+import { AGENT_SESSION_AVAILABILITY_METHOD } from '../agent-session/agent-discovery/agent-session-agent-availability'
+
+/** Exact RPC method names permitted through `runtime:call` and `runtime:subscribe`. */
+export const POE2_ALLOWED_RUNTIME_RPC_METHODS: ReadonlySet<string> = new Set([
+  'status.get',
+  AGENT_SESSION_AGENTS_METHOD,
+  AGENT_SESSION_AVAILABILITY_METHOD,
+  'agentSession.create',
+  'agentSession.createSupport',
+  'agentSession.ensure',
+  'agentSession.send',
+  'agentSession.cancel',
+  'agentSession.close',
+  'agentSession.delete',
+  'agentSession.sleepWorkspace',
+  'agentSession.history',
+  'agentSession.subscribe',
+  'agentSession.unsubscribe',
+  'agentSession.liveTextShown',
+  'agentSession.subscribeStatus',
+  'agentSession.subscribeTurnCompletions',
+  'agentSession.currentRequests',
+  'agentSession.earlierOperations',
+  'agentSession.item',
+  'agentSession.find',
+  'agentSession.acknowledgeAttention',
+  'agentSession.hold',
+  'agentSession.release',
+  'agentSession.rename',
+  // Edit and send again: messages only; ipc-guard.ts refuses anything about files.
+  'agentSession.rewind',
+  'agentSession.regenerateName',
+  'agentSession.modelCatalog',
+  'agentSession.options',
+  'agentSession.accountUsage',
+  'agentSession.commands',
+  'agentSession.conversationOutline',
+  'agentSession.threadGoal',
+  'agentSession.handoffStatus',
+  'agentSession.queuedMessageDelete',
+  'agentSession.queuedMessageEditHold',
+  'agentSession.queuedMessageMove',
+  'agentSession.queuedMessageSend',
+  'agentSession.queuedMessagesResume',
+  'agentSession.queuedMessagesSendAll',
+  'agentSession.queuedMessageUpdate',
+  // Allow or deny what the AI asked, and the shield; ipc-guard.ts lets this one change only the mode.
+  'agentSession.respondToApproval',
+  'agentSession.setOption',
+  'agentSession.respondToQuestion',
+  'agentSession.skipAsyncQuestions',
+  'agentSession.continueInterrupted',
+  'agentSession.continuationContext',
+  'agentSession.restartContinue',
+  'agentSession.restartLaunchSettled',
+  'agentSession.restartResumable',
+  'agentSession.restartResumableDismiss',
+  'agentSession.resumeUsageLimitContinue',
+  'agentSession.cancelUsageLimitContinue',
+  'session.tabs.list',
+  'session.tabs.listAll',
+  'session.tabs.subscribe',
+  'session.tabs.subscribeAll',
+  'session.tabs.unsubscribe',
+  'session.tabs.unsubscribeAll',
+  'session.tabs.close',
+  'session.tabs.closeLifecycle',
+  'session.tabs.setTabProps',
+  'session.tabs.activate',
+  'managedRuntime.subscribe',
+  'managedRuntime.install',
+  'managedRuntime.cancel'
+])
+
+export function isPoe2AllowedRuntimeRpcMethod(method: unknown): method is string {
+  return typeof method === 'string' && POE2_ALLOWED_RUNTIME_RPC_METHODS.has(method)
+}

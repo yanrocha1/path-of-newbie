@@ -1,0 +1,1103 @@
+{
+  "acts": [
+    {
+      "id": 1,
+      "from": 1,
+      "to": 15,
+      "penalty": [0],
+      "goal": null
+    },
+    {
+      "id": 2,
+      "from": 15,
+      "to": 31,
+      "penalty": [10],
+      "goal": 30
+    },
+    {
+      "id": 3,
+      "from": 31,
+      "to": 45,
+      "penalty": [20, 30],
+      "goal": 50
+    },
+    {
+      "id": 4,
+      "from": 45,
+      "to": 53,
+      "penalty": [30],
+      "goal": 50
+    },
+    {
+      "id": 5,
+      "from": 53,
+      "to": 60,
+      "penalty": [40, 50],
+      "goal": 60
+    },
+    {
+      "id": 6,
+      "from": 60,
+      "to": 65,
+      "penalty": [50],
+      "goal": 75
+    },
+    {
+      "id": 7,
+      "from": 65,
+      "to": null,
+      "penalty": [60],
+      "goal": 75
+    }
+  ],
+  "penalties": [
+    {
+      "upTo": 15,
+      "loses": 0
+    },
+    {
+      "upTo": 32,
+      "loses": 10
+    },
+    {
+      "upTo": 44,
+      "loses": 20
+    },
+    {
+      "upTo": 53,
+      "loses": 30
+    },
+    {
+      "upTo": 59,
+      "loses": 40
+    },
+    {
+      "upTo": 64,
+      "loses": 50
+    },
+    {
+      "upTo": null,
+      "loses": 60
+    }
+  ],
+  "rewards": [
+    {
+      "id": "a1-frio",
+      "act": 1,
+      "level": 2,
+      "title": {
+        "pt": "+10% de resistência a gelo",
+        "en": "+10% cold resistance"
+      },
+      "gains": ["cold"],
+      "gives": {
+        "cold": 10
+      },
+      "options": [],
+      "node": 34570,
+      "logId": "QuestFlagRewardPassiveCroneDropUsed",
+      "spoiler": {
+        "area": "Clearfell",
+        "target": "Beira of the Rotten Pack",
+        "how": {
+          "pt": "matar o chefe opcional; depois usar Head of the Winter Wolf com o botão direito",
+          "en": "kill the optional boss; then right-click Head of the Winter Wolf to use it"
+        }
+      }
+    },
+    {
+      "id": "a1-pontos-1",
+      "act": 1,
+      "level": 10,
+      "title": {
+        "pt": "+2 pontos de conjunto de armas",
+        "en": "+2 weapon set passive points"
+      },
+      "gains": ["points"],
+      "gives": {
+        "points": 2
+      },
+      "options": [],
+      "node": null,
+      "logId": null,
+      "spoiler": {
+        "area": "Hunting Grounds",
+        "target": "The Crowbell",
+        "how": {
+          "pt": "matar o chefe opcional; depois usar Book of Specialisation com o botão direito",
+          "en": "kill the optional boss; then right-click Book of Specialisation to use it"
+        }
+      }
+    },
+    {
+      "id": "a1-spirit",
+      "act": 1,
+      "level": 11,
+      "title": {
+        "pt": "+30 de Spirit",
+        "en": "+30 Spirit"
+      },
+      "gains": ["spirit"],
+      "gives": {
+        "spirit": 30
+      },
+      "options": [],
+      "node": 46213,
+      "logId": "QuestFlagRewardPassiveSpiritDraught1Used",
+      "spoiler": {
+        "area": "Freythorn",
+        "target": "The King in the Mists",
+        "how": {
+          "pt": "ativar os altares de ritual da área e matar o chefe; depois usar Gembloom Skull com o botão direito",
+          "en": "activate the ritual altars of the area and kill the boss; then right-click Gembloom Skull to use it"
+        }
+      }
+    },
+    {
+      "id": "a1-pontos-2",
+      "act": 1,
+      "level": 12,
+      "title": {
+        "pt": "+2 pontos de conjunto de armas",
+        "en": "+2 weapon set passive points"
+      },
+      "gains": ["points"],
+      "gives": {
+        "points": 2
+      },
+      "options": [],
+      "node": null,
+      "logId": null,
+      "spoiler": {
+        "area": "Ogham Farmlands",
+        "target": "Una's Lute",
+        "how": {
+          "pt": "achar o alaúde numa das cabanas e entregar a Una na cidade; depois usar Book of Specialisation com o botão direito",
+          "en": "find the lute in one of the huts and give it to Una in town; then right-click Book of Specialisation to use it"
+        }
+      }
+    },
+    {
+      "id": "a1-vida",
+      "act": 1,
+      "level": 15,
+      "title": {
+        "pt": "+20 de vida máxima",
+        "en": "+20 maximum life"
+      },
+      "gains": ["life"],
+      "gives": {
+        "life": 20
+      },
+      "options": [],
+      "node": 17386,
+      "logId": "QuestFlagRewardPassiveManorGargoyleUsed",
+      "spoiler": {
+        "area": "Ogham Manor",
+        "target": "Candlemass, the Living Rite",
+        "how": {
+          "pt": "ler o Psalm of Madness para acordar o chefe e matar; depois usar Candlemass' Essence com o botão direito",
+          "en": "read the Psalm of Madness to wake the boss, and kill it; then right-click Candlemass' Essence to use it"
+        }
+      }
+    },
+    {
+      "id": "a2-pontos-1",
+      "act": 2,
+      "level": 21,
+      "title": {
+        "pt": "+2 pontos de conjunto de armas",
+        "en": "+2 weapon set passive points"
+      },
+      "gains": ["points"],
+      "gives": {
+        "points": 2
+      },
+      "options": [],
+      "node": null,
+      "logId": null,
+      "spoiler": {
+        "area": "Keth",
+        "target": "Kabala, Constrictor Queen",
+        "how": {
+          "pt": "matar a chefe opcional; depois usar Book of Specialisation com o botão direito",
+          "en": "kill the optional boss; then right-click Book of Specialisation to use it"
+        }
+      }
+    },
+    {
+      "id": "a2-charm",
+      "act": 2,
+      "level": 21,
+      "title": {
+        "pt": "+1 vaga de charm e um bônus de charm à escolha",
+        "en": "+1 charm slot and a charm bonus of your choice"
+      },
+      "gains": ["charm", "choice"],
+      "gives": {
+        "charms": 1
+      },
+      "options": [
+        {
+          "id": "charges",
+          "gives": {
+            "pt": "30% mais cargas de charm ganhas",
+            "en": "30% increased charm charges gained"
+          },
+          "adds": {}
+        },
+        {
+          "id": "duration",
+          "gives": {
+            "pt": "30% mais duração do efeito de charm",
+            "en": "30% increased charm effect duration"
+          },
+          "adds": {}
+        }
+      ],
+      "node": 22820,
+      "logId": "QuestFlagRewardPassiveMedallion",
+      "spoiler": {
+        "area": "Valley of the Titans",
+        "target": "Relic Altar",
+        "how": {
+          "pt": "juntar as duas relíquias (Kabala Clan Relic, em Keth; Sun Clan Relic, em The Bone Pits) e pôr uma no altar",
+          "en": "find both relics (Kabala Clan Relic, in Keth; Sun Clan Relic, in The Bone Pits) and place one on the altar"
+        }
+      }
+    },
+    {
+      "id": "a2-pontos-2",
+      "act": 2,
+      "level": 28,
+      "title": {
+        "pt": "+2 pontos de conjunto de armas",
+        "en": "+2 weapon set passive points"
+      },
+      "gains": ["points"],
+      "gives": {
+        "points": 2
+      },
+      "options": [],
+      "node": null,
+      "logId": null,
+      "spoiler": {
+        "area": "Deshar",
+        "target": "Final Letter",
+        "how": {
+          "pt": "pegar a carta no corpo e entregar a Shambrin na cidade; depois usar Book of Specialisation com o botão direito",
+          "en": "take the letter from the body and give it to Shambrin in town; then right-click Book of Specialisation to use it"
+        }
+      }
+    },
+    {
+      "id": "a2-raio",
+      "act": 2,
+      "level": 30,
+      "title": {
+        "pt": "+10% de resistência a raio",
+        "en": "+10% lightning resistance"
+      },
+      "gains": ["lightning"],
+      "gives": {
+        "lightning": 10
+      },
+      "options": [],
+      "node": 49308,
+      "logId": "QuestFlagRewardPassiveKinarhaShrineActivated",
+      "spoiler": {
+        "area": "The Spires of Deshar",
+        "target": "Sisters of Garukhan",
+        "how": {
+          "pt": "clicar no santuário",
+          "en": "click the shrine"
+        }
+      }
+    },
+    {
+      "id": "a3-pontos-1",
+      "act": 3,
+      "level": 34,
+      "title": {
+        "pt": "+2 pontos de conjunto de armas",
+        "en": "+2 weapon set passive points"
+      },
+      "gains": ["points"],
+      "gives": {
+        "points": 2
+      },
+      "options": [],
+      "node": null,
+      "logId": null,
+      "spoiler": {
+        "area": "Jungle Ruins",
+        "target": "Mighty Silverfist",
+        "how": {
+          "pt": "matar o chefe opcional; depois usar Book of Specialisation com o botão direito",
+          "en": "kill the optional boss; then right-click Book of Specialisation to use it"
+        }
+      }
+    },
+    {
+      "id": "a3-veneno",
+      "act": 3,
+      "level": 35,
+      "title": {
+        "pt": "Um bônus à escolha: atordoamento, efeitos elementais ou mana",
+        "en": "One bonus of your choice: stun, elemental ailments or mana"
+      },
+      "gains": ["choice"],
+      "gives": {},
+      "options": [
+        {
+          "id": "stun",
+          "gives": {
+            "pt": "25% mais limiar de atordoamento",
+            "en": "25% increased stun threshold"
+          },
+          "adds": {}
+        },
+        {
+          "id": "ailments",
+          "gives": {
+            "pt": "30% mais limiar de efeitos elementais",
+            "en": "30% increased elemental ailment threshold"
+          },
+          "adds": {}
+        },
+        {
+          "id": "mana",
+          "gives": {
+            "pt": "25% mais regeneração de mana",
+            "en": "25% increased mana regeneration rate"
+          },
+          "adds": {}
+        }
+      ],
+      "node": 52660,
+      "logId": "QuestFlagRewardPassiveSnakeLadyPotion_",
+      "spoiler": {
+        "area": "The Venom Crypts",
+        "target": "Corpse-snake Venom",
+        "how": {
+          "pt": "achar o veneno e entregar a Servi na cidade",
+          "en": "find the venom and give it to Servi in town"
+        }
+      }
+    },
+    {
+      "id": "a3-fogo",
+      "act": 3,
+      "level": 37,
+      "title": {
+        "pt": "+10% de resistência a fogo",
+        "en": "+10% fire resistance"
+      },
+      "gains": ["fire"],
+      "gives": {
+        "fire": 10
+      },
+      "options": [],
+      "node": 49123,
+      "logId": "QuestFlagRewardPassiveSoulCoreConsumableUsed",
+      "spoiler": {
+        "area": "Jiquani's Machinarium",
+        "target": "Blackjaw, the Remnant",
+        "how": {
+          "pt": "abrir a sala com um Small Soul Core extra e matar o chefe opcional; depois usar The Flame Core com o botão direito",
+          "en": "open the room with an extra Small Soul Core and kill the optional boss; then right-click The Flame Core to use it"
+        }
+      }
+    },
+    {
+      "id": "a3-spirit",
+      "act": 3,
+      "level": 40,
+      "title": {
+        "pt": "+30 de Spirit",
+        "en": "+30 Spirit"
+      },
+      "gains": ["spirit"],
+      "gives": {
+        "spirit": 30
+      },
+      "options": [],
+      "node": 14354,
+      "logId": "QuestFlagRewardPassiveSpiritDraught2Used",
+      "spoiler": {
+        "area": "The Azak Bog",
+        "target": "Ignagduk, the Bog Witch",
+        "how": {
+          "pt": "matar a chefe opcional; a área é um beco que sai de The Matlan Waterways; depois usar Gemrot Skull com o botão direito",
+          "en": "kill the optional boss; the area is a dead end off The Matlan Waterways; then right-click Gemrot Skull to use it"
+        }
+      }
+    },
+    {
+      "id": "a3-pontos-2",
+      "act": 3,
+      "level": 44,
+      "title": {
+        "pt": "+2 pontos de conjunto de armas",
+        "en": "+2 weapon set passive points"
+      },
+      "gains": ["points"],
+      "gives": {
+        "points": 2
+      },
+      "options": [],
+      "node": null,
+      "logId": null,
+      "spoiler": {
+        "area": "Aggorat",
+        "target": "Sacrificial Heart",
+        "how": {
+          "pt": "pegar o coração que os inimigos de Utzaal e Aggorat largam e usar no altar, com o Sacrificial Dagger na bolsa",
+          "en": "take the heart dropped by the enemies of Utzaal and Aggorat and use it on the altar, with the Sacrificial Dagger in the bag"
+        }
+      }
+    },
+    {
+      "id": "a4-pontos-1",
+      "act": 4,
+      "level": 47,
+      "title": {
+        "pt": "+2 pontos de conjunto de armas",
+        "en": "+2 weapon set passive points"
+      },
+      "gains": ["points"],
+      "gives": {
+        "points": 2
+      },
+      "options": [],
+      "node": null,
+      "logId": null,
+      "spoiler": {
+        "area": "Journey's End",
+        "target": "Omniphobia, Fear Manifest",
+        "how": {
+          "pt": "vencer Captain Hartlin, libertar Freya, vencer Omniphobia e falar com Tujen; depois usar Mist-shrouded Tome com o botão direito",
+          "en": "beat Captain Hartlin, free Freya, beat Omniphobia and talk to Tujen; then right-click Mist-shrouded Tome to use it"
+        }
+      }
+    },
+    {
+      "id": "a4-mana",
+      "act": 4,
+      "level": 46,
+      "title": {
+        "pt": "+5% de mana máxima",
+        "en": "+5% maximum mana"
+      },
+      "gains": ["mana"],
+      "gives": {
+        "manaPercent": 5
+      },
+      "options": [],
+      "node": 9654,
+      "logId": "QuestFlagRewardPassiveNavaliCorpseActivated",
+      "spoiler": {
+        "area": "Eye of Hinekora",
+        "target": "Navali's Rest (Silent Hall)",
+        "how": {
+          "pt": "prestar respeito no salão perto do fim da área",
+          "en": "pay respects in the hall near the end of the area"
+        }
+      }
+    },
+    {
+      "id": "a4-frasco",
+      "act": 4,
+      "level": 46,
+      "title": {
+        "pt": "Frascos de vida ou de mana recuperam 30% mais",
+        "en": "Life or mana flasks recover 30% more"
+      },
+      "gains": ["choice"],
+      "gives": {},
+      "options": [
+        {
+          "id": "life-flasks",
+          "gives": {
+            "pt": "Frascos de vida recuperam 30% mais",
+            "en": "30% increased life recovery from flasks"
+          },
+          "adds": {}
+        },
+        {
+          "id": "mana-flasks",
+          "gives": {
+            "pt": "Frascos de mana recuperam 30% mais",
+            "en": "30% increased mana recovery from flasks"
+          },
+          "adds": {}
+        }
+      ],
+      "node": 64768,
+      "logId": "QuestFlagRewardPassiveJusticeScaleActive",
+      "spoiler": {
+        "area": "Abandoned Prison",
+        "target": "Goddess of Justice",
+        "how": {
+          "pt": "abrir a capela com a chave achada na prisão e escolher",
+          "en": "open the chapel with the key found in the prison, and choose"
+        }
+      }
+    },
+    {
+      "id": "a4-licao",
+      "act": 4,
+      "level": 46,
+      "title": {
+        "pt": "Um bônus de defesa à escolha",
+        "en": "One defence bonus of your choice"
+      },
+      "gains": ["choice"],
+      "gives": {},
+      "options": [
+        {
+          "id": "one-defence",
+          "gives": {
+            "pt": "30% mais armadura, evasão e escudo de energia",
+            "en": "30% increased armour, evasion and energy shield"
+          },
+          "adds": {}
+        },
+        {
+          "id": "mixed-defence",
+          "gives": {
+            "pt": "15% da armadura vale contra dano elemental, deflexão igual a 12% da evasão, e a recarga do escudo de energia começa 12% antes",
+            "en": "15% of armour also applies to elemental damage, deflection equal to 12% of evasion, and 12% faster start of energy shield recharge"
+          },
+          "adds": {}
+        }
+      ],
+      "node": 61963,
+      "logId": "QuestFlagRewardPassiveAct4Totem",
+      "spoiler": {
+        "area": "Whakapanu Island",
+        "target": "Great White One",
+        "how": {
+          "pt": "matar o chefe opcional e levar a Shark Fin a Kaimana",
+          "en": "kill the optional boss and take the Shark Fin to Kaimana"
+        }
+      }
+    },
+    {
+      "id": "a4-tat-raio",
+      "act": 4,
+      "level": 47,
+      "title": {
+        "pt": "+5 de Destreza ou +5% de resistência a raio",
+        "en": "+5 Dexterity or +5% lightning resistance"
+      },
+      "gains": ["choice"],
+      "gives": {},
+      "options": [
+        {
+          "id": "dexterity",
+          "gives": {
+            "pt": "+5 de Destreza",
+            "en": "+5 Dexterity"
+          },
+          "adds": {}
+        },
+        {
+          "id": "lightning",
+          "gives": {
+            "pt": "+5% de resistência a raio",
+            "en": "+5% lightning resistance"
+          },
+          "adds": {
+            "lightning": 5
+          }
+        }
+      ],
+      "node": 30762,
+      "logId": "QuestFlagRewardPassiveTattoo1_",
+      "spoiler": {
+        "area": "Halls of the Dead",
+        "target": "Tawhoa's Test",
+        "how": {
+          "pt": "passar no teste",
+          "en": "pass the test"
+        }
+      }
+    },
+    {
+      "id": "a4-tat-frio",
+      "act": 4,
+      "level": 47,
+      "title": {
+        "pt": "+5 de Inteligência ou +5% de resistência a gelo",
+        "en": "+5 Intelligence or +5% cold resistance"
+      },
+      "gains": ["choice"],
+      "gives": {},
+      "options": [
+        {
+          "id": "intelligence",
+          "gives": {
+            "pt": "+5 de Inteligência",
+            "en": "+5 Intelligence"
+          },
+          "adds": {}
+        },
+        {
+          "id": "cold",
+          "gives": {
+            "pt": "+5% de resistência a gelo",
+            "en": "+5% cold resistance"
+          },
+          "adds": {
+            "cold": 5
+          }
+        }
+      ],
+      "node": 61559,
+      "logId": "QuestFlagRewardPassiveTattoo2",
+      "spoiler": {
+        "area": "Halls of the Dead",
+        "target": "Tasalio's Test",
+        "how": {
+          "pt": "passar no teste",
+          "en": "pass the test"
+        }
+      }
+    },
+    {
+      "id": "a4-tat-fogo",
+      "act": 4,
+      "level": 47,
+      "title": {
+        "pt": "+5 de Força ou +5% de resistência a fogo",
+        "en": "+5 Strength or +5% fire resistance"
+      },
+      "gains": ["choice"],
+      "gives": {},
+      "options": [
+        {
+          "id": "strength",
+          "gives": {
+            "pt": "+5 de Força",
+            "en": "+5 Strength"
+          },
+          "adds": {}
+        },
+        {
+          "id": "fire",
+          "gives": {
+            "pt": "+5% de resistência a fogo",
+            "en": "+5% fire resistance"
+          },
+          "adds": {
+            "fire": 5
+          }
+        }
+      ],
+      "node": 7855,
+      "logId": "QuestFlagRewardPassiveTattoo3",
+      "spoiler": {
+        "area": "Halls of the Dead",
+        "target": "Ngamahu's Test",
+        "how": {
+          "pt": "passar no teste",
+          "en": "pass the test"
+        }
+      }
+    },
+    {
+      "id": "a4-pontos-2",
+      "act": 4,
+      "level": 51,
+      "title": {
+        "pt": "+2 pontos de conjunto de armas",
+        "en": "+2 weapon set passive points"
+      },
+      "gains": ["points"],
+      "gives": {
+        "points": 2
+      },
+      "options": [],
+      "node": null,
+      "logId": null,
+      "spoiler": {
+        "area": "Trial of the Ancestors",
+        "target": "Yama the White",
+        "how": {
+          "pt": "vencer Yama em Halls of the Dead, entregar a Silver Coin e terminar a prova; depois usar Tattoo of Hinekora com o botão direito",
+          "en": "beat Yama in Halls of the Dead, hand over the Silver Coin and finish the trial; then right-click Tattoo of Hinekora to use it"
+        }
+      }
+    },
+    {
+      "id": "a5-vida",
+      "act": 5,
+      "level": 55,
+      "title": {
+        "pt": "+5% de vida máxima",
+        "en": "+5% maximum life"
+      },
+      "gains": ["life"],
+      "gives": {
+        "lifePercent": 5
+      },
+      "options": [],
+      "node": 48343,
+      "logId": "QuestFlagRewardPassiveWaterWheelVial-TitansHeadUsed",
+      "spoiler": {
+        "area": "The Cisterns",
+        "target": "Roach Nests (Waterwheel)",
+        "how": {
+          "pt": "falar com Elwynian, limpar os ninhos na roda-d’água e voltar a Elwynian; depois usar Mysterious Vial com o botão direito",
+          "en": "talk to Elwynian, clear the nests at the waterwheel and go back to Elwynian; then right-click Mysterious Vial to use it"
+        }
+      }
+    },
+    {
+      "id": "a5-pontos-1",
+      "act": 5,
+      "level": 56,
+      "title": {
+        "pt": "+2 pontos de conjunto de armas",
+        "en": "+2 weapon set passive points"
+      },
+      "gains": ["points"],
+      "gives": {
+        "points": 2
+      },
+      "options": [],
+      "node": null,
+      "logId": null,
+      "spoiler": {
+        "area": "The Grand Arena",
+        "target": "Thrax, Cyclops of Trarthus",
+        "how": {
+          "pt": "vencer o chefe opcional, pegar Veronica e devolver a Cedrus ou Elwynian; depois usar Book of Specialisation com o botão direito",
+          "en": "beat the optional boss, take Veronica and return her to Cedrus or Elwynian; then right-click Book of Specialisation to use it"
+        }
+      }
+    },
+    {
+      "id": "a5-spirit",
+      "act": 5,
+      "level": 58,
+      "title": {
+        "pt": "+40 de Spirit",
+        "en": "+40 Spirit"
+      },
+      "gains": ["spirit"],
+      "gives": {
+        "spirit": 40
+      },
+      "options": [],
+      "node": 55625,
+      "logId": "QuestFlagRewardPassiveGemcrustSkullUsed",
+      "spoiler": {
+        "area": "Blighted Crypt",
+        "target": "Blighted Revulsion",
+        "how": {
+          "pt": "destruir o Heart of the Blight e vencer o chefe; a missão principal nunca manda ir lá; depois usar Gemcrust Skull com o botão direito",
+          "en": "destroy the Heart of the Blight and beat the boss; the main quest never sends you there; then right-click Gemcrust Skull to use it"
+        }
+      }
+    },
+    {
+      "id": "a5-pontos-2",
+      "act": 5,
+      "level": 59,
+      "title": {
+        "pt": "+2 pontos de conjunto de armas",
+        "en": "+2 weapon set passive points"
+      },
+      "gains": ["points"],
+      "gives": {
+        "points": 2
+      },
+      "options": [],
+      "node": null,
+      "logId": null,
+      "spoiler": {
+        "area": "Den of Pleasure",
+        "target": "Armando, the Showman",
+        "how": {
+          "pt": "vencer o chefe opcional; depois usar Book of Specialisation com o botão direito",
+          "en": "beat the optional boss; then right-click Book of Specialisation to use it"
+        }
+      }
+    },
+    {
+      "id": "a6-pontos-1",
+      "act": 6,
+      "level": 63,
+      "title": {
+        "pt": "+2 pontos de conjunto de armas",
+        "en": "+2 weapon set passive points"
+      },
+      "gains": ["points"],
+      "gives": {
+        "points": 2
+      },
+      "options": [],
+      "node": null,
+      "logId": null,
+      "spoiler": {
+        "area": "Oriana's Dream",
+        "target": "Oriana, the Fractured",
+        "how": {
+          "pt": "vencer a chefe (é do caminho) e esperar o livro, que pode demorar uns 30 segundos; depois usar Book of Specialisation com o botão direito",
+          "en": "beat the boss (it is on the way) and wait for the book, which may take about 30 seconds; then right-click Book of Specialisation to use it"
+        }
+      }
+    },
+    {
+      "id": "a6-pontos-2",
+      "act": 6,
+      "level": 65,
+      "title": {
+        "pt": "+2 pontos de conjunto de armas",
+        "en": "+2 weapon set passive points"
+      },
+      "gains": ["points"],
+      "gives": {
+        "points": 2
+      },
+      "options": [],
+      "node": null,
+      "logId": null,
+      "spoiler": {
+        "area": "The Ziggurat Refuge",
+        "target": "Doryani",
+        "how": {
+          "pt": "depois de vencer The Beast, conferir a bolsa e falar com Doryani em The Ziggurat Refuge; depois usar Book of Specialisation com o botão direito",
+          "en": "after beating The Beast, check the bag and talk to Doryani in The Ziggurat Refuge; then right-click Book of Specialisation to use it"
+        }
+      }
+    },
+    {
+      "id": "fim-ponto",
+      "act": 7,
+      "level": null,
+      "title": {
+        "pt": "+1 ponto de conjunto de armas",
+        "en": "+1 weapon set passive point"
+      },
+      "gains": ["points"],
+      "gives": {
+        "points": 1
+      },
+      "options": [],
+      "node": null,
+      "logId": null,
+      "spoiler": {
+        "area": "Expedition",
+        "target": "Olroth's Boon",
+        "how": {
+          "pt": "encontros de Expedition Remnant no endgame; depois usar com o botão direito",
+          "en": "Expedition Remnant encounters in the endgame; then right-click it to use it"
+        }
+      }
+    },
+    {
+      "id": "fim-res",
+      "act": 7,
+      "level": null,
+      "title": {
+        "pt": "+5% em fogo, gelo e raio",
+        "en": "+5% fire, cold and lightning resistance"
+      },
+      "gains": ["fire", "cold", "lightning"],
+      "gives": {
+        "fire": 5,
+        "cold": 5,
+        "lightning": 5
+      },
+      "options": [],
+      "node": 44745,
+      "logId": "QuestFlagRewardPassiveLogbookQuestRune2Used_",
+      "spoiler": {
+        "area": "Expedition",
+        "target": "Vorana's Boon",
+        "how": {
+          "pt": "encontros de Expedition Remnant no endgame; depois usar com o botão direito",
+          "en": "Expedition Remnant encounters in the endgame; then right-click it to use it"
+        }
+      }
+    },
+    {
+      "id": "fim-spirit",
+      "act": 7,
+      "level": null,
+      "title": {
+        "pt": "+10 de Spirit",
+        "en": "+10 Spirit"
+      },
+      "gains": ["spirit"],
+      "gives": {
+        "spirit": 10
+      },
+      "options": [],
+      "node": 7753,
+      "logId": "QuestFlagRewardPassiveLogbookQuestRune3Used",
+      "spoiler": {
+        "area": "Expedition",
+        "target": "Uhtred's Boon",
+        "how": {
+          "pt": "encontros de Expedition Remnant no endgame; depois usar com o botão direito",
+          "en": "Expedition Remnant encounters in the endgame; then right-click it to use it"
+        }
+      }
+    },
+    {
+      "id": "fim-vida",
+      "act": 7,
+      "level": null,
+      "title": {
+        "pt": "+5% de vida e de mana máximas",
+        "en": "+5% maximum life and mana"
+      },
+      "gains": ["life", "mana"],
+      "gives": {
+        "lifePercent": 5,
+        "manaPercent": 5
+      },
+      "options": [],
+      "node": 57906,
+      "logId": "QuestFlagRewardPassiveLogbookQuestRune4Used__",
+      "spoiler": {
+        "area": "Expedition",
+        "target": "Medved's Boon",
+        "how": {
+          "pt": "encontros de Expedition Remnant no endgame; depois usar com o botão direito",
+          "en": "Expedition Remnant encounters in the endgame; then right-click it to use it"
+        }
+      }
+    }
+  ],
+  "ascensions": [
+    {
+      "upTo": 2,
+      "act": 2,
+      "level": 22,
+      "title": {
+        "pt": "Primeira ascensão: 2 pontos",
+        "en": "First ascension: 2 points"
+      },
+      "spoiler": {
+        "area": "Trial of the Sekhemas",
+        "target": null,
+        "how": {
+          "pt": "1 andar, com a Balbala's Barya, que cai de Balbala em Traitor's Passage",
+          "en": "1 floor, with Balbala's Barya, dropped by Balbala in Traitor's Passage"
+        }
+      }
+    },
+    {
+      "upTo": 4,
+      "act": 3,
+      "level": 38,
+      "title": {
+        "pt": "Segunda ascensão: +2 pontos",
+        "en": "Second ascension: +2 points"
+      },
+      "spoiler": {
+        "area": "The Temple of Chaos",
+        "target": "Trial of Chaos",
+        "how": {
+          "pt": "4 salas, com o Chimeral Inscribed Ultimatum, que cai de Xyclucian em Chimeral Wetlands",
+          "en": "4 rooms, with the Chimeral Inscribed Ultimatum, dropped by Xyclucian in Chimeral Wetlands"
+        }
+      }
+    },
+    {
+      "upTo": 6,
+      "act": 7,
+      "level": null,
+      "title": {
+        "pt": "Terceira ascensão: +2 pontos, nos primeiros mapas",
+        "en": "Third ascension: +2 points, in the first maps"
+      },
+      "spoiler": {
+        "area": null,
+        "target": null,
+        "how": {
+          "pt": "Trial of the Sekhemas com 3 andares (Djinn Barya de nível 60 ou mais) ou Trial of Chaos com 10 salas (Inscribed Ultimatum de nível 65 ou mais)",
+          "en": "Trial of the Sekhemas with 3 floors (Djinn Barya of level 60 or more) or Trial of Chaos with 10 rooms (Inscribed Ultimatum of level 65 or more)"
+        }
+      }
+    },
+    {
+      "upTo": 8,
+      "act": 7,
+      "level": null,
+      "title": {
+        "pt": "Quarta ascensão: +2 pontos, nos mapas avançados",
+        "en": "Fourth ascension: +2 points, in advanced maps"
+      },
+      "spoiler": {
+        "area": null,
+        "target": null,
+        "how": {
+          "pt": "Trial of the Sekhemas com 4 andares (Barya de nível 75 ou mais) vencendo Zarokh, ou vencer The Trialmaster no Trial of Chaos com três fragmentos",
+          "en": "Trial of the Sekhemas with 4 floors (Barya of level 75 or more) beating Zarokh, or beat The Trialmaster in the Trial of Chaos with three fragments"
+        }
+      }
+    }
+  ],
+  "flasks": [
+    {
+      "level": 1,
+      "name": "Lesser",
+      "life": 50,
+      "mana": 50
+    },
+    {
+      "level": 4,
+      "name": "Medium",
+      "life": 90,
+      "mana": 70
+    },
+    {
+      "level": 10,
+      "name": "Greater",
+      "life": 150,
+      "mana": 90
+    },
+    {
+      "level": 16,
+      "name": "Grand",
+      "life": 260,
+      "mana": 110
+    },
+    {
+      "level": 23,
+      "name": "Giant",
+      "life": 340,
+      "mana": 165
+    },
+    {
+      "level": 30,
+      "name": "Colossal",
+      "life": 450,
+      "mana": 165
+    },
+    {
+      "level": 40,
+      "name": "Gargantuan",
+      "life": 710,
+      "mana": 185
+    },
+    {
+      "level": 50,
+      "name": "Transcendent",
+      "life": 840,
+      "mana": 285
+    },
+    {
+      "level": 60,
+      "name": "Ultimate",
+      "life": 920,
+      "mana": 310
+    }
+  ]
+}

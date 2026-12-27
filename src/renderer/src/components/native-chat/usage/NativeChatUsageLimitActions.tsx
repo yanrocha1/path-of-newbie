@@ -31,6 +31,7 @@ import type { NativeChatFileLinkContext } from '@/components/native-chat/links/a
 import { structuredAgentLabel } from '@/lib/agent-session/launch/structured-agent-session-launch-label'
 import { NativeChatDock } from '@/components/native-chat/pane/dock/NativeChatDock'
 import { NativeChatUsageLimitDock } from './NativeChatUsageLimitDock'
+import { useInsideCompanion } from '@/poe2/chat/companion-surface'
 import { useStructuredUsageLimitDockBinding } from './native-chat-usage-limit-dock-focus'
 import {
   isAutomaticAccountSwitchProvider,
@@ -43,6 +44,8 @@ import {
 } from './native-chat-usage-limit-actions-context'
 
 export { UsageLimitActionsContext, useNativeChatUsageLimitActions, type UsageLimitActions }
+
+const NO_MESSAGES: readonly NativeChatMessage[] = []
 
 export function NativeChatUsageLimitActionsProvider({
   pane,
@@ -306,6 +309,7 @@ export function NativeChatUsageLimitActionsProvider({
       pane.agent
     ]
   )
+  const insideCompanion = useInsideCompanion()
   const stopView = useMemo(
     () => ({
       ...view,
@@ -327,7 +331,8 @@ export function NativeChatUsageLimitActionsProvider({
           keepFloatingTerminalTriggerClear={pane.isVisible}
         >
           <NativeChatUsageLimitDock
-            messages={messages}
+            // poe2: no card here; the conversation itself says it (poe2/chat/AnswerFailed.tsx).
+            messages={insideCompanion ? NO_MESSAGES : messages}
             agentName={structuredAgentLabel(pane.agent)}
             joinTo={joinTo}
             scopeKey={scopeKey}

@@ -10,6 +10,7 @@ import { appMenuShortcutHint } from './app-menu-shortcut-hint'
 import { labeledAppMenuRole } from './labeled-app-menu-role'
 import { sendAppMenuPasteRequest } from '../window/editing/app-menu-paste-request'
 import { createAppWindowMenu } from './app-menu-window'
+import { POE2_APP_IDENTITY } from '../../shared/poe2/app-identity'
 
 export type AppearanceMenuState = {
   showTasksButton: boolean
@@ -50,84 +51,24 @@ type RegisterAppMenuOptions = AppMenuQuitHandlers & {
 }
 
 function buildAndApplyMenu(options: RegisterAppMenuOptions): void {
-  const {
-    onOpenSettings,
-    onOpenWorktreePalette,
-    onOpenSetupGuide,
-    onOpenFeatureTour,
-    onOpenCrashReport,
-    onCheckForUpdates,
-    onBeforeReload,
-    onZoomIn,
-    onZoomOut,
-    onZoomReset,
-    onToggleLeftSidebar,
-    onToggleRightSidebar,
-    onToggleAppearance,
-    getAppearanceState,
-    getKeybindings
-  } = options
+  const { onBeforeReload, onZoomIn, onZoomOut, onZoomReset, getKeybindings } = options
 
   const isMac = process.platform === 'darwin'
-  const appearance = getAppearanceState()
   const actionBindings = (actionId: KeybindingActionId): readonly string[] =>
     getEffectiveKeybindingsForAction(actionId, process.platform, getKeybindings?.())
   const shortcutHint = (label: string, actionId: KeybindingActionId) =>
     appMenuShortcutHint(label, actionBindings(actionId), process.platform)
 
-  // Share modifier-click release-channel routing across platform-specific update menu locations.
-  const checkForUpdatesClick: Electron.MenuItemConstructorOptions['click'] = (
-    _menuItem,
-    _window,
-    event
-  ) => {
-    const modifierClick = !event.triggeredByAccelerator
-    const localBuild = isMac && modifierClick && event.altKey === true
-    const includePerfPrerelease =
-      !localBuild && modifierClick && (isMac ? event.metaKey === true : event.ctrlKey === true)
-    const includePrerelease = !localBuild && modifierClick && event.shiftKey === true
-    onCheckForUpdates({
-      includePrerelease,
-      includePerfPrerelease,
-      ...(localBuild ? { localBuild: true } : {})
-    })
-  }
+  const appDisplayName = POE2_APP_IDENTITY.displayName
 
-  const checkForUpdatesItem: Electron.MenuItemConstructorOptions = {
-    label: translateMain('menu.checkForUpdates', 'Check for Updates...'),
-    click: checkForUpdatesClick
-  }
-
-  const settingsItem: Electron.MenuItemConstructorOptions = {
-    ...shortcutHint(translateMain('menu.settings', 'Settings'), 'app.settings'),
-    click: () => onOpenSettings()
-  }
-
-  const featureTourItem: Electron.MenuItemConstructorOptions = {
-    label: translateMain('menu.exploreOrca', 'Explore Orca'),
-    click: (_menuItem, window) => onOpenFeatureTour(window)
-  }
-
-  const setupGuideItem: Electron.MenuItemConstructorOptions = {
-    label: translateMain('menu.gettingStarted', 'Getting Started with Orca'),
-    click: (_menuItem, window) => onOpenSetupGuide(window)
-  }
-
-  const crashReportItem: Electron.MenuItemConstructorOptions = {
-    label: translateMain('menu.reportCrash', 'Report Crash...'),
-    click: (_menuItem, window) => onOpenCrashReport(window)
-  }
-
+  // poe2: auto-update menu item removed and app labels use our single-source display name.
   const macAppMenu: Electron.MenuItemConstructorOptions = {
     label: options.appMenuLabel ?? app.name,
     submenu: [
-      labeledAppMenuRole('about', 'menu.about', 'About Orca'),
-      checkForUpdatesItem,
-      settingsItem,
-      { type: 'separator' },
+      labeledAppMenuRole('about', 'menu.about', `About ${appDisplayName}`),
       labeledAppMenuRole('services', 'menu.services', 'Services'),
       { type: 'separator' },
-      labeledAppMenuRole('hide', 'menu.hide', 'Hide Orca'),
+      labeledAppMenuRole('hide', 'menu.hide', `Hide ${appDisplayName}`),
       labeledAppMenuRole('hideOthers', 'menu.hideOthers', 'Hide Others'),
       labeledAppMenuRole('unhide', 'menu.unhide', 'Show All'),
       { type: 'separator' },
@@ -137,7 +78,8 @@ function buildAndApplyMenu(options: RegisterAppMenuOptions): void {
 
   const fileMenu: Electron.MenuItemConstructorOptions = {
     label: translateMain('menu.file', 'File'),
-    submenu: [settingsItem, { type: 'separator' }, ...createAppMenuQuitItems(options)]
+    // poe2: Orca's settings have no page here.
+    submenu: createAppMenuQuitItems(options)
   }
 
   // Keep menu hints while non-macOS Ctrl+Z/Ctrl+Y reach focused terminal or DOM controls.
@@ -186,59 +128,6 @@ function buildAndApplyMenu(options: RegisterAppMenuOptions): void {
     ]
   }
 
-  // Electron menus are not reactive; rebuild after appearance settings change.
-  const appearanceSubmenu: Electron.MenuItemConstructorOptions = {
-    label: translateMain('menu.appearance', 'Appearance'),
-    submenu: [
-      {
-        // Display hints only: native accelerators bypass markdown bold handling and renderer-owned sidebar state.
-        ...shortcutHint(
-          translateMain('menu.toggleLeftSidebar', 'Toggle Left Sidebar'),
-          'sidebar.left.toggle'
-        ),
-        click: () => onToggleLeftSidebar()
-      },
-      {
-        ...shortcutHint(
-          translateMain('menu.toggleRightSidebar', 'Toggle Right Sidebar'),
-          'sidebar.right.toggle'
-        ),
-        click: () => onToggleRightSidebar()
-      },
-      {
-        label: translateMain('menu.showStatusBar', 'Show Status Bar'),
-        type: 'checkbox',
-        checked: appearance.statusBarVisible,
-        click: () => onToggleAppearance('statusBarVisible')
-      },
-      { type: 'separator' },
-      {
-        label: translateMain('menu.showTasksButton', 'Show Tasks Button'),
-        type: 'checkbox',
-        checked: appearance.showTasksButton,
-        click: () => onToggleAppearance('showTasksButton')
-      },
-      {
-        label: translateMain('menu.showAutomationsButton', 'Show Automations Button'),
-        type: 'checkbox',
-        checked: appearance.showAutomationsButton,
-        click: () => onToggleAppearance('showAutomationsButton')
-      },
-      {
-        label: translateMain('menu.showMobileButton', 'Show Orca Mobile Button'),
-        type: 'checkbox',
-        checked: appearance.showMobileButton,
-        click: () => onToggleAppearance('showMobileButton')
-      },
-      {
-        label: translateMain('menu.showTitlebarAppName', 'Show Titlebar App Name'),
-        type: 'checkbox',
-        checked: appearance.showTitlebarAppName,
-        click: () => onToggleAppearance('showTitlebarAppName')
-      }
-    ]
-  }
-
   const viewMenu: Electron.MenuItemConstructorOptions = {
     label: translateMain('menu.view', 'View'),
     submenu: [
@@ -260,19 +149,9 @@ function buildAndApplyMenu(options: RegisterAppMenuOptions): void {
         ...shortcutHint(translateMain('menu.zoomOut', 'Zoom Out'), 'zoom.out'),
         click: () => onZoomOut()
       },
+      // poe2: no worktree palette or appearance items.
       { type: 'separator' },
-      {
-        // Native accelerators would bypass the renderer's overlay mutual-exclusion handling.
-        ...shortcutHint(
-          translateMain('menu.openWorktreePalette', 'Open Worktree Palette'),
-          'worktree.palette'
-        ),
-        click: (_menuItem, window) => onOpenWorktreePalette(window)
-      },
-      { type: 'separator' },
-      labeledAppMenuRole('togglefullscreen', 'menu.toggleFullScreen', 'Toggle Full Screen'),
-      { type: 'separator' },
-      appearanceSubmenu
+      labeledAppMenuRole('togglefullscreen', 'menu.toggleFullScreen', 'Toggle Full Screen')
     ]
   }
 
@@ -280,19 +159,8 @@ function buildAndApplyMenu(options: RegisterAppMenuOptions): void {
 
   const helpMenu: Electron.MenuItemConstructorOptions = {
     label: translateMain('menu.help', 'Help'),
-    submenu: [
-      crashReportItem,
-      { type: 'separator' },
-      featureTourItem,
-      setupGuideItem,
-      ...(isMac
-        ? []
-        : ([
-            { type: 'separator' },
-            labeledAppMenuRole('about', 'menu.about', 'About Orca'),
-            checkForUpdatesItem
-          ] satisfies Electron.MenuItemConstructorOptions[]))
-    ]
+    // poe2: no Orca tour, setup guide, crash form, or auto-update item.
+    submenu: [labeledAppMenuRole('about', 'menu.about', `About ${appDisplayName}`)]
   }
 
   const template: Electron.MenuItemConstructorOptions[] = [

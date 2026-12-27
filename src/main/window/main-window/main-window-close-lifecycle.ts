@@ -1,5 +1,6 @@
 import { ipcMain, Menu, Notification, type BrowserWindow } from 'electron'
 import { QUIT_RENDERER_ACK_TIMEOUT_MS } from '../../../shared/app-lifecycle/shutdown/quit-teardown-deadline'
+import { POE2_APP_IDENTITY } from '../../../shared/poe2/app-identity'
 import { translateMain } from '../../i18n/main-i18n'
 import { canHideToSystemTray } from '../../tray/system-tray'
 import { cancelPendingTrayClose, requestTrayClose } from './pending-tray-close'
@@ -136,11 +137,12 @@ export function installMainWindowCloseLifecycle(args: {
     // Persist the one-time tray notice so later minimize actions stay quiet.
     if (nativeSettings && nativeSettings.getUI().trayMinimizeNoticeShown !== true) {
       try {
+        // poe2: show our app display name in the minimize-to-tray notice.
         new Notification({
-          title: 'Orca',
+          title: POE2_APP_IDENTITY.displayName,
           body: translateMain(
             'tray.minimizeNotice.body',
-            'Orca is still running in the system tray'
+            `${POE2_APP_IDENTITY.displayName} is still running in the system tray`
           )
         }).show()
       } catch {

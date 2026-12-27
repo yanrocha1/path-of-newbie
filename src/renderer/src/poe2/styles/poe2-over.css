@@ -1,0 +1,166 @@
+/* The answer to a copied item, over the game. The window is not seen: only the card is. */
+html[data-view='over'],
+html[data-view='over'] :is(body, #root) {
+  background: transparent;
+}
+.poe2.over-view {
+  height: 100%;
+  background: transparent;
+  cursor: none;
+}
+.poe2 .over-item.copied-item {
+  box-sizing: border-box;
+  max-height: 100%;
+  padding-bottom: var(--poe2-space-2);
+  overflow: hidden;
+  border: 1px solid var(--poe2-frame);
+  font-size: 16px;
+}
+.poe2 .over-item > header {
+  gap: var(--poe2-space-2);
+  padding: var(--poe2-space-2) var(--poe2-space-3);
+}
+.poe2 .over-item .copied-image {
+  width: 52px;
+  height: 52px;
+}
+.poe2 .over-item .copied-image img {
+  max-width: 42px;
+  max-height: 42px;
+}
+.poe2 .over-item .copied-name b {
+  font-size: 17px;
+}
+.poe2 .over-item .copied-name small {
+  font-size: 14px;
+}
+.poe2 .over-item h1 {
+  --word: var(--poe2-text);
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--poe2-space-2);
+  margin: 0;
+  padding: var(--poe2-space-2) var(--poe2-space-3) 0;
+  border-top: 1px solid var(--poe2-line);
+  color: var(--word);
+  font: 600 30px/1.15 var(--poe2-title-font);
+}
+.poe2 .over-item h1 .icon {
+  flex: none;
+}
+.poe2 .over-item h1[data-tone='use'] {
+  --word: var(--poe2-gain);
+}
+.poe2 .over-item h1:is([data-tone='choose'], [data-tone='keep']) {
+  --word: var(--poe2-hot);
+}
+/* All in the one cell, as tall as the tallest: what is not seen only keeps the room. */
+.poe2 .over-steady {
+  display: grid;
+  flex: none;
+}
+.poe2 .over-steady > div {
+  grid-area: 1 / 1;
+  min-width: 0;
+}
+.poe2 .over-steady > [aria-hidden] {
+  visibility: hidden;
+}
+.poe2 .over-item > p,
+.poe2 .over-steady p {
+  flex: none;
+  margin: 0;
+  padding: 0 var(--poe2-space-3);
+  color: var(--poe2-muted);
+  font-size: 14px;
+  line-height: 1.4;
+}
+.poe2 .over-item :is(.over-text, .over-note) {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+.poe2 .over-item .over-text {
+  padding-top: var(--poe2-space-1);
+}
+.poe2 .over-item .over-lead {
+  padding-top: var(--poe2-space-1);
+}
+.poe2 .over-item > .copied-last {
+  flex: none;
+  padding: 0 var(--poe2-space-3);
+  font-size: 15px;
+}
+.poe2 .over-item > .copied-reasons {
+  flex: none;
+  padding: var(--poe2-space-1) var(--poe2-space-3) 0;
+}
+.poe2 .over-item > .over-worse {
+  padding-top: var(--poe2-space-1);
+  color: var(--poe2-loss);
+  font-weight: 650;
+}
+.poe2 .over-item .over-note {
+  margin-top: var(--poe2-space-1);
+  font-size: 13px;
+}
+.poe2 .over-item > .over-place {
+  display: flex;
+  align-items: center;
+  gap: var(--poe2-space-1);
+  margin-top: var(--poe2-space-1);
+  color: var(--poe2-text);
+  font-weight: 650;
+}
+.poe2 .over-item > .over-value {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  justify-content: center;
+  box-sizing: border-box;
+  /* The number comes a second later: its room is there from the start. */
+  min-height: 82px;
+  padding: 0 var(--poe2-space-3) var(--poe2-space-1);
+}
+.poe2 .over-item > .over-value b {
+  color: var(--poe2-text);
+  font: 600 32px/1.15 var(--poe2-title-font);
+  font-variant-numeric: lining-nums;
+}
+/* Longer words, in the same line and the same height. */
+.poe2 .over-item > .over-value b[data-from] {
+  font-size: 27px;
+  line-height: 36.8px;
+  white-space: nowrap;
+}
+.poe2 .over-item > .over-value :is(small, span) {
+  color: var(--poe2-muted);
+  font-size: 13px;
+  line-height: 1.4;
+}
+/* Three lines under the number, in the same 82px. */
+.poe2 .over-item > .over-value:has(> .value-why) {
+  padding-bottom: 0;
+}
+.poe2 .over-item > .over-value > .value-coins:has(+ .value-why) {
+  min-height: 0;
+  line-height: 1.3;
+}
+.poe2 .over-item > .over-value > .value-why {
+  font-size: 12px;
+  line-height: 1.15;
+}
+.poe2 .over-item > .over-teach {
+  margin-top: var(--poe2-space-1);
+  font-size: 13px;
+}
+.poe2 .over-item > .over-looking {
+  display: flex;
+  align-items: center;
+  gap: var(--poe2-space-1);
+  padding: var(--poe2-space-2) var(--poe2-space-3) 0;
+  border-top: 1px solid var(--poe2-line);
+  font-size: 18px;
+}

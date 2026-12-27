@@ -1,0 +1,100 @@
+/* The first run with a guide open: the conversation keeps the left, the site takes the rest. */
+@scope (.poe2) to (.poe2-native) {
+  .beside-guide {
+    display: contents;
+  }
+  .setup:has(> .guide-pane) {
+    --setup-gutter: clamp(20px, 2.6cqw, 48px);
+    grid-template-columns: minmax(340px, 36%) minmax(0, 1fr);
+  }
+  .setup:has(> .guide-pane) > :is(header, main) {
+    grid-column: 1;
+  }
+  .setup:has(> .guide-pane) > main {
+    /* A long conversation starts at its top instead of leaving by it. */
+    padding-block: var(--poe2-space-3);
+  }
+  .setup:has(> .guide-pane) h1 {
+    font-size: 32px;
+  }
+  .setup:has(> .guide-pane) > .trail {
+    grid-column: 1 / -1;
+    grid-row: 3;
+  }
+  .setup:has(> .guide-pane) > .setup-art {
+    opacity: 0.3;
+  }
+  .setup > .guide-pane {
+    container: panel / inline-size;
+    grid-row: 1 / 3;
+    grid-column: 2;
+    /* Below the strip that moves the window. */
+    margin: var(--poe2-space-5) var(--poe2-space-5) var(--poe2-space-3) 0;
+    border: 1px solid var(--poe2-line);
+    background: var(--poe2-surface);
+  }
+  .guide-pane > .web-bar {
+    height: 48px;
+    padding: 0 var(--poe2-space-1);
+  }
+  .guide-site {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    gap: var(--poe2-space-1);
+    min-width: 0;
+    margin: 0 var(--poe2-space-1);
+    overflow: hidden;
+    color: var(--poe2-muted);
+    font-size: 14px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .guide-hint {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: var(--poe2-space-2);
+    padding: var(--poe2-space-1) var(--poe2-space-3);
+    border-bottom: 1px solid var(--poe2-line);
+    font-size: 14px;
+  }
+  .guide-hint p {
+    flex: 1;
+    min-width: 0;
+    margin: 0;
+  }
+  .guide-hint .icon {
+    flex: none;
+  }
+  .guide-hint .action {
+    flex: none;
+  }
+  @media (max-height: 800px) {
+    .setup > .guide-pane {
+      margin-bottom: 10px;
+    }
+  }
+}
+/* The way along the foot already says the step. */
+@container app (max-width: 1300px) {
+  .poe2 .setup:has(> .guide-pane) > header > .eyebrow {
+    display: none;
+  }
+}
+/* Too narrow for two: the guide goes under the conversation, with a height of its own. */
+@container app (max-width: 760px) {
+  .poe2 .setup:has(> .guide-pane) {
+    grid-template-rows: auto auto auto auto;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .poe2 .setup:has(> .guide-pane) > .trail {
+    grid-row: auto;
+  }
+  .poe2 .setup > .guide-pane {
+    grid-row: auto;
+    grid-column: 1;
+    height: 70vh;
+    margin: 0 var(--poe2-space-2) var(--poe2-space-4);
+  }
+}

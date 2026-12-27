@@ -301,3 +301,25 @@ it('alerts on a viewed prompt only while focus suppression is off, and never onc
     useAppStore.setState({ settings })
   }
 })
+
+it('keeps what the AI of the companion asks in the app, never over the game', () => {
+  // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: a chat tab, made as one.
+  const tab = makeStructuredChatTab({
+    id: 'companion-tab',
+    worktreeId: 'global-floating-terminal',
+    entityId: 'companion'
+  }) as StructuredTab
+  const noticesIn = (asked: StructuredTab): number => {
+    delivered.length = 0
+    turn += 1
+    useAppStore.setState({ unifiedTabsByWorktree: { [asked.worktreeId]: [asked] } })
+    dispatchStructuredPromptAttention(
+      asked,
+      { scope, sessionId: 'companion', promptId: `p${turn}`, raisedAt: turn },
+      { kind: 'local' }
+    )
+    return delivered.length
+  }
+  expect(noticesIn(tab)).toBe(0)
+  expect(noticesIn({ ...tab, worktreeId: HOME })).toBe(1)
+})

@@ -1,5 +1,6 @@
 import { mkdirSync } from 'node:fs'
 import { win32 } from 'node:path'
+import { POE2_APP_IDENTITY } from '../../../shared/poe2/app-identity'
 
 export type WindowsAppDataPathHost = {
   getPath(name: 'appData'): string
@@ -50,5 +51,10 @@ export function ensureWindowsAppDataPath(
     return
   }
   // Use Electron's own value while bypassing its unsafe provider.
-  host.setPath('userData', win32.join(appData, host.getName()))
+  const name = host.getName()
+  // poe2: the installed app's folder is fixed, so changing the name people see never moves their data.
+  // A package that still carries Orca's name must not open the installed Orca's profile either.
+  const isInstalledApp = name === POE2_APP_IDENTITY.displayName || name.toLowerCase() === 'orca'
+  const folder = isInstalledApp ? POE2_APP_IDENTITY.userDataDirName : name
+  host.setPath('userData', win32.join(appData, folder))
 }

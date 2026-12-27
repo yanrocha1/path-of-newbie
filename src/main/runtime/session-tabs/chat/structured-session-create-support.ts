@@ -20,6 +20,7 @@ import { resolveHostStructuredAgentLaunchEnvironment } from '../../agent-session
 import { structuredAgentCreateSupportAt } from '../../agent-session/launch/structured-agent-create-support-at'
 import type { StructuredAgentCreateSupportOptions } from '../../agent-session/launch/structured-agent-create-support-at'
 import { structuredAgentRuntimeMetadata } from '../../agent-session/installation/structured-agent-runtime-metadata'
+import { withAccessMode } from '../../../poe2/access/ai-access'
 import { structuredLaunchSeedOptions } from '../../../../shared/native-chat/input/session-options/native-chat-session-option-defaults'
 import { hasPersistedStructuredAgentSessionStore as hasPersistedStructuredAgentSessionStoreOnDisk } from '../../agent-session/records/agent-session-record-store-slot'
 import { ensureStructuredAgentSessionHostUnlessRefused } from '../../agent-session/installation/structured-agent-session-host-refusal'
@@ -80,7 +81,8 @@ export abstract class OrcaRuntimeWithGetStructuredAgentSessionCreateSupport exte
   structuredAgentSessionLaunchSeedOptions(
     agent: StructuredAgentId
   ): Record<string, string> | undefined {
-    return structuredLaunchSeedOptions(this.requireStore().getSettings(), agent)
+    // poe2: the person's choice of access, never the one in Orca's settings.
+    return withAccessMode(structuredLaunchSeedOptions(this.requireStore().getSettings(), agent))
   }
 
   async resolveStructuredAgentSessionCreateIntent(

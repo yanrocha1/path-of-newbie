@@ -27,9 +27,10 @@ import {
 } from '../../orchestration/terminal-authority/structured-sessions/structured-worker-custody'
 import { resolveStructuredWorkerIdentityForRoot } from '../../orchestration/terminal-authority/structured-sessions/structured-worker-authority'
 import { structuredAgentSettingGates } from '../launch/structured-agent-setting-gates'
+import { NO_FOLDER_TRUST } from '../../../poe2/ai/folder-trust'
+import { appIdleSweep, withOneProgram } from '../../../poe2/chat/one-program'
 import { structuredChatWorkspaceTrustDecision } from '../../../agent-launch/trust/agent-workspace-trust-spawn'
 import { claudeCliFlagSupport } from '../../../claude/cli-capabilities/claude-cli-flag-support'
-import { nativeChatIdleStopMs } from '../../../../shared/native-chat/settings/native-chat-idle-stop'
 import { prWatchWorkspaceSources } from '../lifecycle/pr-watch-workspace-sources'
 import { startPRWatchRuntime } from '../lifecycle/pr-watch-runtime'
 import { workerDockFailureSink } from '../../orchestration/dock/worker-dock-provider-failures'
@@ -180,13 +181,12 @@ export async function ensureRuntimeStructuredAgentSessionHost(
       claimKeyId: context.claimKeyId,
       logger,
       ...context.structuredAgentCatalogDependencies(),
-      ...context.botStructuredSessionHostDeps(() => context.requireStore()),
+      // poe2: one AI program at a time, or each conversation would keep its own beside the game.
+      ...withOneProgram(context.botStructuredSessionHostDeps(() => context.requireStore())),
       claudeCliFlags: claudeCliFlagSupport,
       usageLimitAutoContinue: context.usageLimitAutoContinueHostDeps(),
-      idleSweep: {
-        idleMs: () => nativeChatIdleStopMs(context.requireStore().getSettings()),
-        onTick: context.onIdleSweepTick
-      },
+      // poe2: this app's own idle time, shorter than Orca's setting.
+      idleSweep: appIdleSweep(context.onIdleSweepTick),
       idleCompaction: {
         enabled: () => context.requireStore().getSettings().nativeChatIdleCompaction !== false
       },
@@ -195,7 +195,8 @@ export async function ensureRuntimeStructuredAgentSessionHost(
       },
       ...structuredAgentSettingGates(() => context.requireStore().getSettings()),
       workspaceTrust: {
-        workspaceTrustSettings: () => context.requireStore().getSettings(),
+        // poe2: no folder trust in the person's own config.
+        workspaceTrustSettings: () => NO_FOLDER_TRUST,
         workspaceTrustRepoDecision: (location) =>
           structuredChatWorkspaceTrustDecision(location, context.requireStore())
       },

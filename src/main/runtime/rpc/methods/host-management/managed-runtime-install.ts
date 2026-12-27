@@ -37,6 +37,8 @@ import { noteManagedReleasesRead, provideManagedAgentDetection } from './managed
 import { hasExplicitTuiLaunchCommand } from '../../../../../shared/agent-launch/startup/tui-agent-launch-command-override'
 import { agentSessionInstallCommand } from '../../../../../shared/agent-session/lifecycle/launch/agent-session-setup-commands'
 import { removeTree } from '../../../../../shared/file-write/windows-transient-lock-removal'
+// poe2: only allow managed downloads for claude, codex, opencode, and opencode2.
+import { assertPoe2AllowedAiAgent, isPoe2AllowedAiAgent } from '../../../../poe2/ai/allowed-agents'
 
 const installations = new Map<string, ManagedRuntimeInstallation>()
 const revisionClocks = new Map<string, RevisionClock>()
@@ -201,10 +203,12 @@ function agentCliInstallation(
 export function reclaimManagedRuntimeReleasesAtLaunch(runtime: OrcaRuntimeService): void {
   provideManagedAgentDetection()
   void removeRetiredAgyCopies(getProfileUserDataPath())
-  const agents = new Set([
-    ...ACP_LAUNCH_SPECS.filter((spec) => spec.managedRuntime).map((spec) => spec.agent),
-    ...MANAGED_AGENT_CLI_IDS
-  ])
+  const agents = new Set(
+    [
+      ...ACP_LAUNCH_SPECS.filter((spec) => spec.managedRuntime).map((spec) => spec.agent),
+      ...MANAGED_AGENT_CLI_IDS
+    ].filter(isPoe2AllowedAiAgent)
+  )
   for (const agent of agents) {
     for (const program of installationPrograms(agent)) {
       try {
@@ -252,20 +256,12 @@ function checkForUpdate(key: string): void {
 /** Keep Orca's own copies current without a client ever prompting: once after launch, then as they're used.
  *  Installs only add a release folder, so chats on the older one keep running it. */
 export function startManagedRuntimeAutoUpdates(): void {
-  if (autoUpdatesStarted) {
-    return
-  }
-  autoUpdatesStarted = true
-  // Wait out startup so the first check never competes with launching the app.
-  setTimeout(() => {
-    for (const key of installations.keys()) {
-      checkForUpdate(key)
-    }
-    // A server's download is large, so a chat started during startup never begins it early.
-    onManagedServerUse((agent) => checkForUpdateOnUse(`server:${agent}`))
-  }, AUTO_UPDATE_FIRST_CHECK_MS).unref()
-  // The release lookup itself is cached for an hour.
-  onManagedAgentUse((agent) => checkForUpdateOnUse(`cli:${agent}`))
+  // poe2: managed AI downloads happen ONLY when the player explicitly starts them.
+  void AUTO_UPDATE_FIRST_CHECK_MS
+  void checkForUpdateOnUse
+  void onManagedServerUse
+  void onManagedAgentUse
+  void autoUpdatesStarted
 }
 
 export const MANAGED_RUNTIME_INSTALL_METHODS = [
@@ -274,14 +270,16 @@ export const MANAGED_RUNTIME_INSTALL_METHODS = [
     permission: 'workspace',
     share: 'not-shared',
     params: ManagedRuntimeAgentParams,
-    handler: async ({ agent }, ctx, emit) =>
-      streamManagedRuntimeInstall(agent, ctx, emit, {
+    handler: async ({ agent }, ctx, emit) => {
+      assertPoe2AllowedAiAgent(agent)
+      return streamManagedRuntimeInstall(agent, ctx, emit, {
         selected: async () => selectedInstallation(agent, ctx.runtime),
         all: installationPrograms(agent).map((program) =>
           installationOf(agent, program, ctx.runtime)
         ),
         revisions: revisionClockFor(agent)
       })
+    }
   }),
   defineMethod({
     name: 'managedRuntime.install',
@@ -289,6 +287,7 @@ export const MANAGED_RUNTIME_INSTALL_METHODS = [
     share: 'not-shared',
     params: ManagedRuntimeAgentParams,
     handler: async ({ agent, program }, { runtime }) => {
+      assertPoe2AllowedAiAgent(agent)
       const installation = selectedInstallation(agent, runtime, program)
       installation.install()
       return installation.status()
@@ -300,6 +299,7 @@ export const MANAGED_RUNTIME_INSTALL_METHODS = [
     share: 'not-shared',
     params: ManagedRuntimeCancelParams,
     handler: async ({ agent, operationId }, { runtime }) => {
+      assertPoe2AllowedAiAgent(agent)
       // The outcome once the run has unwound: `cancelled`, or `succeeded` if it had committed.
       const running = installationPrograms(agent)
         .map((program) => installationOf(agent, program, runtime))
@@ -313,6 +313,7 @@ export const MANAGED_RUNTIME_INSTALL_METHODS = [
     share: 'not-shared',
     params: ManagedRuntimeAgentParams,
     handler: async ({ agent, program }, { runtime }) => {
+      assertPoe2AllowedAiAgent(agent)
       // An older client names a program this host no longer has; removing another would surprise.
       if (program && !installationPrograms(agent).includes(program)) {
         throw new Error('That runtime is no longer used on this host.')

@@ -1,0 +1,1018 @@
+{
+  "accessory.amulet": {
+    "styles": ["bow", "crossbow", "mace", "minion", "quarterstaff", "shapeshift", "spear", "spell"],
+    "wanted": {
+      "1671376347": {
+        "mod": "#% to Lightning Resistance",
+        "styles": [
+          "bow",
+          "crossbow",
+          "mace",
+          "minion",
+          "quarterstaff",
+          "shapeshift",
+          "spear",
+          "spell"
+        ]
+      },
+      "2901986750": {
+        "mod": "#% to all Elemental Resistances",
+        "styles": [
+          "bow",
+          "crossbow",
+          "mace",
+          "minion",
+          "quarterstaff",
+          "shapeshift",
+          "spear",
+          "spell"
+        ]
+      },
+      "3372524247": {
+        "mod": "#% to Fire Resistance",
+        "styles": [
+          "bow",
+          "crossbow",
+          "mace",
+          "minion",
+          "quarterstaff",
+          "shapeshift",
+          "spear",
+          "spell"
+        ]
+      },
+      "3917489142": {
+        "mod": "#% increased Rarity of Items found",
+        "styles": [
+          "bow",
+          "crossbow",
+          "mace",
+          "minion",
+          "quarterstaff",
+          "shapeshift",
+          "spear",
+          "spell"
+        ]
+      },
+      "3981240776": {
+        "mod": "# to Spirit",
+        "styles": [
+          "bow",
+          "crossbow",
+          "mace",
+          "minion",
+          "quarterstaff",
+          "shapeshift",
+          "spear",
+          "spell"
+        ]
+      },
+      "4220027924": {
+        "mod": "#% to Cold Resistance",
+        "styles": [
+          "bow",
+          "crossbow",
+          "mace",
+          "minion",
+          "quarterstaff",
+          "shapeshift",
+          "spear",
+          "spell"
+        ]
+      },
+      "2482852589": {
+        "mod": "#% increased maximum Energy Shield",
+        "styles": ["minion", "quarterstaff", "shapeshift", "spear", "spell"]
+      },
+      "3299347043": {
+        "mod": "# to maximum Life",
+        "styles": ["bow", "crossbow", "mace", "shapeshift", "spear"]
+      },
+      "983749596": {
+        "mod": "#% increased maximum Life",
+        "styles": ["bow", "crossbow", "mace", "shapeshift", "spear"]
+      },
+      "2106365538": {
+        "mod": "#% increased Evasion Rating",
+        "styles": ["bow", "crossbow", "quarterstaff", "spear"]
+      },
+      "2923486259": {
+        "mod": "#% to Chaos Resistance",
+        "styles": ["bow", "mace", "minion", "shapeshift"]
+      },
+      "3489782002": {
+        "mod": "# to maximum Energy Shield",
+        "styles": ["minion", "quarterstaff", "shapeshift", "spell"]
+      },
+      "3556824919": {
+        "mod": "#% increased Critical Damage Bonus",
+        "styles": ["bow", "quarterstaff", "spear", "spell"]
+      },
+      "1202301673": {
+        "mod": "# to Level of all Projectile Skills",
+        "styles": ["bow", "crossbow", "spear"]
+      },
+      "2866361420": { "mod": "#% increased Armour", "styles": ["crossbow", "mace", "shapeshift"] },
+      "4080418644": { "mod": "# to Strength", "styles": ["bow", "crossbow", "spear"] },
+      "587431675": {
+        "mod": "#% increased Critical Hit Chance",
+        "styles": ["bow", "quarterstaff", "spell"]
+      },
+      "9187492": {
+        "mod": "# to Level of all Melee Skills",
+        "styles": ["mace", "quarterstaff", "shapeshift"]
+      },
+      "124131830": { "mod": "# to Level of all Spell Skills", "styles": ["quarterstaff", "spell"] },
+      "1379411836": { "mod": "# to all Attributes", "styles": ["shapeshift", "spear"] },
+      "3261801346": { "mod": "# to Dexterity", "styles": ["shapeshift", "spear"] },
+      "2162097452": { "mod": "# to Level of all Minion Skills", "styles": ["minion"] },
+      "2974417149": { "mod": "#% increased Spell Damage", "styles": ["spell"] },
+      "328541901": { "mod": "# to Intelligence", "styles": ["spear"] },
+      "803737631": { "mod": "# to Accuracy Rating", "styles": ["shapeshift"] }
+    },
+    "unwanted": [
+      "1050105434",
+      "1444556985",
+      "239953100",
+      "2748665614",
+      "2891184298",
+      "3325883026",
+      "472520716",
+      "789117908"
+    ]
+  },
+  "accessory.belt": {
+    "styles": ["bow", "crossbow", "mace", "minion", "quarterstaff", "shapeshift", "spear", "spell"],
+    "wanted": {
+      "1671376347": {
+        "mod": "#% to Lightning Resistance",
+        "styles": [
+          "bow",
+          "crossbow",
+          "mace",
+          "minion",
+          "quarterstaff",
+          "shapeshift",
+          "spear",
+          "spell"
+        ]
+      },
+      "3372524247": {
+        "mod": "#% to Fire Resistance",
+        "styles": [
+          "bow",
+          "crossbow",
+          "mace",
+          "minion",
+          "quarterstaff",
+          "shapeshift",
+          "spear",
+          "spell"
+        ]
+      },
+      "4220027924": {
+        "mod": "#% to Cold Resistance",
+        "styles": [
+          "bow",
+          "crossbow",
+          "mace",
+          "minion",
+          "quarterstaff",
+          "shapeshift",
+          "spear",
+          "spell"
+        ]
+      },
+      "3299347043": {
+        "mod": "# to maximum Life",
+        "styles": ["bow", "crossbow", "mace", "shapeshift", "spear"]
+      },
+      "2923486259": {
+        "mod": "#% to Chaos Resistance",
+        "styles": ["bow", "mace", "minion", "shapeshift"]
+      },
+      "3489782002": {
+        "mod": "# to maximum Energy Shield",
+        "styles": ["minion", "quarterstaff", "shapeshift", "spell"]
+      },
+      "458438597": {
+        "mod": "#% of Damage is taken from Mana before Life",
+        "styles": ["bow", "crossbow", "shapeshift", "spear"]
+      },
+      "809229260": { "mod": "# to Armour", "styles": ["bow", "crossbow", "shapeshift"] },
+      "4080418644": { "mod": "# to Strength", "styles": ["bow", "crossbow"] },
+      "1014398896": {
+        "mod": "#% increased Spell Damage during any Flask Effect",
+        "styles": ["spell"]
+      },
+      "2162097452": { "mod": "# to Level of all Minion Skills", "styles": ["minion"] },
+      "770672621": { "mod": "Minions have #% increased maximum Life", "styles": ["minion"] }
+    },
+    "unwanted": [
+      "1050105434",
+      "1389754388",
+      "1412217137",
+      "145581225",
+      "1485480327",
+      "1493485657",
+      "1570770415",
+      "174664100",
+      "1836676211",
+      "2639966148",
+      "2881298780",
+      "2957407601",
+      "3325883026",
+      "3422093970",
+      "3585532255",
+      "3742865955",
+      "3811191316",
+      "51994685",
+      "644456512",
+      "731781020",
+      "789117908",
+      "915769802"
+    ]
+  },
+  "accessory.ring": {
+    "styles": ["bow", "crossbow", "mace", "minion", "quarterstaff", "shapeshift", "spear", "spell"],
+    "wanted": {
+      "1671376347": {
+        "mod": "#% to Lightning Resistance",
+        "styles": [
+          "bow",
+          "crossbow",
+          "mace",
+          "minion",
+          "quarterstaff",
+          "shapeshift",
+          "spear",
+          "spell"
+        ]
+      },
+      "2144192055": {
+        "mod": "# to Evasion Rating",
+        "styles": [
+          "bow",
+          "crossbow",
+          "mace",
+          "minion",
+          "quarterstaff",
+          "shapeshift",
+          "spear",
+          "spell"
+        ]
+      },
+      "2901986750": {
+        "mod": "#% to all Elemental Resistances",
+        "styles": [
+          "bow",
+          "crossbow",
+          "mace",
+          "minion",
+          "quarterstaff",
+          "shapeshift",
+          "spear",
+          "spell"
+        ]
+      },
+      "3372524247": {
+        "mod": "#% to Fire Resistance",
+        "styles": [
+          "bow",
+          "crossbow",
+          "mace",
+          "minion",
+          "quarterstaff",
+          "shapeshift",
+          "spear",
+          "spell"
+        ]
+      },
+      "3917489142": {
+        "mod": "#% increased Rarity of Items found",
+        "styles": [
+          "bow",
+          "crossbow",
+          "mace",
+          "minion",
+          "quarterstaff",
+          "shapeshift",
+          "spear",
+          "spell"
+        ]
+      },
+      "4220027924": {
+        "mod": "#% to Cold Resistance",
+        "styles": [
+          "bow",
+          "crossbow",
+          "mace",
+          "minion",
+          "quarterstaff",
+          "shapeshift",
+          "spear",
+          "spell"
+        ]
+      },
+      "1573130764": {
+        "mod": "Adds # to # Fire damage to Attacks",
+        "styles": ["bow", "crossbow", "mace", "quarterstaff", "shapeshift", "spear"]
+      },
+      "3032590688": {
+        "mod": "Adds # to # Physical Damage to Attacks",
+        "styles": ["bow", "crossbow", "mace", "quarterstaff", "shapeshift", "spear"]
+      },
+      "2923486259": {
+        "mod": "#% to Chaos Resistance",
+        "styles": ["bow", "crossbow", "mace", "minion", "shapeshift"]
+      },
+      "3299347043": {
+        "mod": "# to maximum Life",
+        "styles": ["bow", "crossbow", "mace", "shapeshift", "spear"]
+      },
+      "1754445556": {
+        "mod": "Adds # to # Lightning damage to Attacks",
+        "styles": ["bow", "crossbow", "quarterstaff", "spear"]
+      },
+      "4067062424": {
+        "mod": "Adds # to # Cold damage to Attacks",
+        "styles": ["bow", "crossbow", "quarterstaff", "spear"]
+      },
+      "124131830": { "mod": "# to Level of all Spell Skills", "styles": ["quarterstaff", "spell"] },
+      "2231156303": { "mod": "#% increased Lightning Damage", "styles": ["bow", "spear"] },
+      "3261801346": { "mod": "# to Dexterity", "styles": ["shapeshift", "spear"] },
+      "3962278098": { "mod": "#% increased Fire Damage", "styles": ["shapeshift", "spell"] },
+      "1379411836": { "mod": "# to all Attributes", "styles": ["spear"] },
+      "1423639565": { "mod": "Minions have #% to all Elemental Resistances", "styles": ["minion"] },
+      "1589917703": { "mod": "Minions deal #% increased Damage", "styles": ["minion"] },
+      "2353576063": { "mod": "#% increased Curse Magnitudes", "styles": ["spell"] },
+      "274716455": { "mod": "#% increased Critical Spell Damage Bonus", "styles": ["spell"] },
+      "2974417149": { "mod": "#% increased Spell Damage", "styles": ["spell"] },
+      "3091578504": {
+        "mod": "Minions have #% increased Attack and Cast Speed",
+        "styles": ["minion"]
+      },
+      "328541901": { "mod": "# to Intelligence", "styles": ["spear"] },
+      "3291658075": { "mod": "#% increased Cold Damage", "styles": ["quarterstaff"] },
+      "4080418644": { "mod": "# to Strength", "styles": ["spear"] },
+      "737908626": { "mod": "#% increased Critical Hit Chance for Spells", "styles": ["spell"] },
+      "770672621": { "mod": "Minions have #% increased maximum Life", "styles": ["minion"] },
+      "803737631": { "mod": "# to Accuracy Rating", "styles": ["shapeshift"] }
+    },
+    "unwanted": [
+      "1050105434",
+      "1263695895",
+      "1368271171",
+      "1854213750",
+      "1967040409",
+      "2103650854",
+      "2557965901",
+      "2653231923",
+      "2891184298",
+      "3325883026",
+      "3482326075",
+      "3695891184",
+      "491450213",
+      "707457662",
+      "736967255",
+      "789117908"
+    ]
+  },
+  "armour.boots": {
+    "styles": ["bow", "crossbow", "mace", "minion", "quarterstaff", "shapeshift", "spear", "spell"],
+    "wanted": {
+      "1671376347": {
+        "mod": "#% to Lightning Resistance",
+        "styles": [
+          "bow",
+          "crossbow",
+          "mace",
+          "minion",
+          "quarterstaff",
+          "shapeshift",
+          "spear",
+          "spell"
+        ]
+      },
+      "2250533757": {
+        "mod": "#% increased Movement Speed",
+        "styles": [
+          "bow",
+          "crossbow",
+          "mace",
+          "minion",
+          "quarterstaff",
+          "shapeshift",
+          "spear",
+          "spell"
+        ]
+      },
+      "3372524247": {
+        "mod": "#% to Fire Resistance",
+        "styles": [
+          "bow",
+          "crossbow",
+          "mace",
+          "minion",
+          "quarterstaff",
+          "shapeshift",
+          "spear",
+          "spell"
+        ]
+      },
+      "4220027924": {
+        "mod": "#% to Cold Resistance",
+        "styles": [
+          "bow",
+          "crossbow",
+          "mace",
+          "minion",
+          "quarterstaff",
+          "shapeshift",
+          "spear",
+          "spell"
+        ]
+      },
+      "3299347043": {
+        "mod": "# to maximum Life",
+        "styles": ["bow", "crossbow", "mace", "shapeshift", "spear"]
+      },
+      "2923486259": {
+        "mod": "#% to Chaos Resistance",
+        "styles": ["bow", "mace", "minion", "shapeshift"]
+      },
+      "3033371881": {
+        "mod": "Gain Deflection Rating equal to #% of Evasion Rating",
+        "styles": ["bow", "crossbow", "quarterstaff", "spear"]
+      },
+      "3362812763": {
+        "mod": "#% of Armour also applies to Elemental Damage",
+        "styles": ["crossbow", "mace", "shapeshift"]
+      },
+      "4052037485": {
+        "mod": "# to maximum Energy Shield (Local)",
+        "styles": ["minion", "quarterstaff", "spell"]
+      },
+      "53045048": {
+        "mod": "# to Evasion Rating (Local)",
+        "styles": ["bow", "quarterstaff", "spear"]
+      },
+      "1999113824": {
+        "mod": "#% increased Evasion and Energy Shield",
+        "styles": ["bow", "quarterstaff"]
+      },
+      "124859000": { "mod": "#% increased Evasion Rating (Local)", "styles": ["spear"] },
+      "2451402625": { "mod": "#% increased Armour and Evasion", "styles": ["crossbow"] },
+      "3321629045": { "mod": "#% increased Armour and Energy Shield", "styles": ["shapeshift"] },
+      "4015621042": { "mod": "#% increased Energy Shield", "styles": ["spell"] }
+    },
+    "unwanted": [
+      "1050105434",
+      "1062208444",
+      "1874553720",
+      "2160282525",
+      "2339757871",
+      "3261801346",
+      "328541901",
+      "3325883026",
+      "3484657501",
+      "3639275092",
+      "3917489142",
+      "4080418644",
+      "915769802",
+      "99927264"
+    ]
+  },
+  "armour.chest": {
+    "styles": ["bow", "crossbow", "mace", "minion", "quarterstaff", "shapeshift", "spear", "spell"],
+    "wanted": {
+      "1671376347": {
+        "mod": "#% to Lightning Resistance",
+        "styles": [
+          "bow",
+          "crossbow",
+          "mace",
+          "minion",
+          "quarterstaff",
+          "shapeshift",
+          "spear",
+          "spell"
+        ]
+      },
+      "3372524247": {
+        "mod": "#% to Fire Resistance",
+        "styles": [
+          "bow",
+          "crossbow",
+          "mace",
+          "minion",
+          "quarterstaff",
+          "shapeshift",
+          "spear",
+          "spell"
+        ]
+      },
+      "3981240776": {
+        "mod": "# to Spirit",
+        "styles": [
+          "bow",
+          "crossbow",
+          "mace",
+          "minion",
+          "quarterstaff",
+          "shapeshift",
+          "spear",
+          "spell"
+        ]
+      },
+      "4220027924": {
+        "mod": "#% to Cold Resistance",
+        "styles": [
+          "bow",
+          "crossbow",
+          "mace",
+          "minion",
+          "quarterstaff",
+          "shapeshift",
+          "spear",
+          "spell"
+        ]
+      },
+      "3299347043": {
+        "mod": "# to maximum Life",
+        "styles": ["bow", "crossbow", "mace", "minion", "shapeshift", "spear"]
+      },
+      "3033371881": {
+        "mod": "Gain Deflection Rating equal to #% of Evasion Rating",
+        "styles": ["bow", "crossbow", "quarterstaff", "spear"]
+      },
+      "4052037485": {
+        "mod": "# to maximum Energy Shield (Local)",
+        "styles": ["minion", "quarterstaff", "shapeshift", "spell"]
+      },
+      "53045048": {
+        "mod": "# to Evasion Rating (Local)",
+        "styles": ["bow", "crossbow", "quarterstaff", "spear"]
+      },
+      "2923486259": { "mod": "#% to Chaos Resistance", "styles": ["mace", "minion", "shapeshift"] },
+      "3362812763": {
+        "mod": "#% of Armour also applies to Elemental Damage",
+        "styles": ["crossbow", "mace", "shapeshift"]
+      },
+      "3484657501": { "mod": "# to Armour (Local)", "styles": ["mace", "shapeshift"] },
+      "3523867985": {
+        "mod": "#% increased Armour, Evasion and Energy Shield",
+        "styles": ["quarterstaff", "spear"]
+      },
+      "4015621042": { "mod": "#% increased Energy Shield", "styles": ["minion", "spell"] },
+      "1062208444": { "mod": "#% increased Armour (Local)", "styles": ["mace"] },
+      "124859000": { "mod": "#% increased Evasion Rating (Local)", "styles": ["bow"] },
+      "2451402625": { "mod": "#% increased Armour and Evasion", "styles": ["crossbow"] },
+      "3321629045": { "mod": "#% increased Armour and Energy Shield", "styles": ["shapeshift"] }
+    },
+    "unwanted": [
+      "1692879867",
+      "2339757871",
+      "2881298780",
+      "3261801346",
+      "328541901",
+      "3301100256",
+      "3325883026",
+      "3639275092",
+      "4080418644",
+      "915769802",
+      "986397080"
+    ]
+  },
+  "armour.gloves": {
+    "styles": ["bow", "crossbow", "mace", "minion", "quarterstaff", "shapeshift", "spear", "spell"],
+    "wanted": {
+      "1671376347": {
+        "mod": "#% to Lightning Resistance",
+        "styles": [
+          "bow",
+          "crossbow",
+          "mace",
+          "minion",
+          "quarterstaff",
+          "shapeshift",
+          "spear",
+          "spell"
+        ]
+      },
+      "3372524247": {
+        "mod": "#% to Fire Resistance",
+        "styles": [
+          "bow",
+          "crossbow",
+          "mace",
+          "minion",
+          "quarterstaff",
+          "shapeshift",
+          "spear",
+          "spell"
+        ]
+      },
+      "3917489142": {
+        "mod": "#% increased Rarity of Items found",
+        "styles": [
+          "bow",
+          "crossbow",
+          "mace",
+          "minion",
+          "quarterstaff",
+          "shapeshift",
+          "spear",
+          "spell"
+        ]
+      },
+      "4220027924": {
+        "mod": "#% to Cold Resistance",
+        "styles": [
+          "bow",
+          "crossbow",
+          "mace",
+          "minion",
+          "quarterstaff",
+          "shapeshift",
+          "spear",
+          "spell"
+        ]
+      },
+      "1573130764": {
+        "mod": "Adds # to # Fire damage to Attacks",
+        "styles": ["bow", "crossbow", "mace", "quarterstaff", "shapeshift", "spear"]
+      },
+      "2923486259": {
+        "mod": "#% to Chaos Resistance",
+        "styles": ["bow", "crossbow", "mace", "minion", "shapeshift"]
+      },
+      "3032590688": {
+        "mod": "Adds # to # Physical Damage to Attacks",
+        "styles": ["bow", "crossbow", "mace", "quarterstaff", "spear"]
+      },
+      "3299347043": {
+        "mod": "# to maximum Life",
+        "styles": ["bow", "crossbow", "mace", "shapeshift", "spear"]
+      },
+      "681332047": {
+        "mod": "#% increased Attack Speed",
+        "styles": ["bow", "crossbow", "mace", "quarterstaff", "spear"]
+      },
+      "1754445556": {
+        "mod": "Adds # to # Lightning damage to Attacks",
+        "styles": ["bow", "crossbow", "quarterstaff", "spear"]
+      },
+      "3033371881": {
+        "mod": "Gain Deflection Rating equal to #% of Evasion Rating",
+        "styles": ["bow", "crossbow", "quarterstaff", "spear"]
+      },
+      "3362812763": {
+        "mod": "#% of Armour also applies to Elemental Damage",
+        "styles": ["crossbow", "mace", "shapeshift"]
+      },
+      "4067062424": {
+        "mod": "Adds # to # Cold damage to Attacks",
+        "styles": ["bow", "crossbow", "quarterstaff"]
+      },
+      "9187492": {
+        "mod": "# to Level of all Melee Skills",
+        "styles": ["mace", "quarterstaff", "shapeshift"]
+      },
+      "1999113824": {
+        "mod": "#% increased Evasion and Energy Shield",
+        "styles": ["quarterstaff", "spear"]
+      },
+      "4015621042": { "mod": "#% increased Energy Shield", "styles": ["minion", "spell"] },
+      "4052037485": { "mod": "# to maximum Energy Shield (Local)", "styles": ["minion", "spell"] },
+      "53045048": { "mod": "# to Evasion Rating (Local)", "styles": ["bow", "spear"] },
+      "587431675": {
+        "mod": "#% increased Critical Hit Chance",
+        "styles": ["quarterstaff", "spell"]
+      },
+      "124859000": { "mod": "#% increased Evasion Rating (Local)", "styles": ["bow"] },
+      "2451402625": { "mod": "#% increased Armour and Evasion", "styles": ["crossbow"] },
+      "3261801346": { "mod": "# to Dexterity", "styles": ["shapeshift"] },
+      "328541901": { "mod": "# to Intelligence", "styles": ["spear"] },
+      "3321629045": { "mod": "#% increased Armour and Energy Shield", "styles": ["shapeshift"] },
+      "803737631": { "mod": "# to Accuracy Rating", "styles": ["shapeshift"] }
+    },
+    "unwanted": [
+      "1050105434",
+      "1062208444",
+      "1368271171",
+      "2339757871",
+      "2557965901",
+      "2797971005",
+      "3484657501",
+      "3639275092",
+      "3695891184",
+      "4080418644",
+      "707457662"
+    ]
+  },
+  "armour.helmet": {
+    "styles": ["bow", "crossbow", "mace", "minion", "quarterstaff", "shapeshift", "spear", "spell"],
+    "wanted": {
+      "1671376347": {
+        "mod": "#% to Lightning Resistance",
+        "styles": [
+          "bow",
+          "crossbow",
+          "mace",
+          "minion",
+          "quarterstaff",
+          "shapeshift",
+          "spear",
+          "spell"
+        ]
+      },
+      "3372524247": {
+        "mod": "#% to Fire Resistance",
+        "styles": [
+          "bow",
+          "crossbow",
+          "mace",
+          "minion",
+          "quarterstaff",
+          "shapeshift",
+          "spear",
+          "spell"
+        ]
+      },
+      "3917489142": {
+        "mod": "#% increased Rarity of Items found",
+        "styles": [
+          "bow",
+          "crossbow",
+          "mace",
+          "minion",
+          "quarterstaff",
+          "shapeshift",
+          "spear",
+          "spell"
+        ]
+      },
+      "4220027924": {
+        "mod": "#% to Cold Resistance",
+        "styles": [
+          "bow",
+          "crossbow",
+          "mace",
+          "minion",
+          "quarterstaff",
+          "shapeshift",
+          "spear",
+          "spell"
+        ]
+      },
+      "3299347043": {
+        "mod": "# to maximum Life",
+        "styles": ["bow", "crossbow", "mace", "shapeshift", "spear"]
+      },
+      "124859000": {
+        "mod": "#% increased Evasion Rating (Local)",
+        "styles": ["bow", "crossbow", "spear"]
+      },
+      "2923486259": { "mod": "#% to Chaos Resistance", "styles": ["mace", "minion", "shapeshift"] },
+      "3033371881": {
+        "mod": "Gain Deflection Rating equal to #% of Evasion Rating",
+        "styles": ["bow", "crossbow", "spear"]
+      },
+      "4015621042": {
+        "mod": "#% increased Energy Shield",
+        "styles": ["minion", "quarterstaff", "spell"]
+      },
+      "4052037485": {
+        "mod": "# to maximum Energy Shield (Local)",
+        "styles": ["minion", "quarterstaff", "spell"]
+      },
+      "53045048": { "mod": "# to Evasion Rating (Local)", "styles": ["bow", "crossbow", "spear"] },
+      "3362812763": {
+        "mod": "#% of Armour also applies to Elemental Damage",
+        "styles": ["mace", "shapeshift"]
+      },
+      "587431675": {
+        "mod": "#% increased Critical Hit Chance",
+        "styles": ["quarterstaff", "spell"]
+      },
+      "1062208444": { "mod": "#% increased Armour (Local)", "styles": ["mace"] },
+      "2162097452": { "mod": "# to Level of all Minion Skills", "styles": ["minion"] },
+      "328541901": { "mod": "# to Intelligence", "styles": ["spear"] },
+      "3321629045": { "mod": "#% increased Armour and Energy Shield", "styles": ["shapeshift"] },
+      "803737631": { "mod": "# to Accuracy Rating", "styles": ["shapeshift"] }
+    },
+    "unwanted": [
+      "1050105434",
+      "1263695895",
+      "2339757871",
+      "3261801346",
+      "3325883026",
+      "3484657501",
+      "3639275092",
+      "4080418644"
+    ]
+  },
+  "armour.shield": {
+    "styles": ["mace", "minion", "spear"],
+    "wanted": {
+      "1671376347": { "mod": "#% to Lightning Resistance", "styles": ["mace", "minion", "spear"] },
+      "2481353198": {
+        "mod": "#% increased Block chance (Local)",
+        "styles": ["mace", "minion", "spear"]
+      },
+      "3372524247": { "mod": "#% to Fire Resistance", "styles": ["mace", "minion", "spear"] },
+      "4220027924": { "mod": "#% to Cold Resistance", "styles": ["mace", "minion", "spear"] },
+      "2923486259": { "mod": "#% to Chaos Resistance", "styles": ["mace", "minion"] },
+      "3299347043": { "mod": "# to maximum Life", "styles": ["mace", "spear"] },
+      "1062208444": { "mod": "#% increased Armour (Local)", "styles": ["mace"] },
+      "124859000": { "mod": "#% increased Evasion Rating (Local)", "styles": ["spear"] },
+      "2901986750": { "mod": "#% to all Elemental Resistances", "styles": ["minion"] },
+      "3033371881": {
+        "mod": "Gain Deflection Rating equal to #% of Evasion Rating",
+        "styles": ["spear"]
+      },
+      "3321629045": { "mod": "#% increased Armour and Energy Shield", "styles": ["minion"] },
+      "3362812763": { "mod": "#% of Armour also applies to Elemental Damage", "styles": ["mace"] },
+      "3771516363": { "mod": "#% additional Physical Damage Reduction", "styles": ["mace"] },
+      "53045048": { "mod": "# to Evasion Rating (Local)", "styles": ["spear"] }
+    },
+    "unwanted": [
+      "1011760251",
+      "1301765461",
+      "1978899297",
+      "2339757871",
+      "2881298780",
+      "3261801346",
+      "328541901",
+      "3484657501",
+      "3639275092",
+      "3676141501",
+      "4052037485",
+      "4080418644",
+      "4095671657",
+      "915769802"
+    ]
+  },
+  "attack": {
+    "styles": ["bow", "crossbow", "mace", "quarterstaff", "shapeshift", "spear"],
+    "wanted": {
+      "1037193709": {
+        "mod": "Adds # to # Cold Damage",
+        "styles": ["bow", "mace", "quarterstaff", "shapeshift", "spear"]
+      },
+      "1509134228": {
+        "mod": "#% increased Physical Damage",
+        "styles": ["bow", "mace", "quarterstaff", "shapeshift", "spear"]
+      },
+      "1940865751": {
+        "mod": "Adds # to # Physical Damage",
+        "styles": ["bow", "mace", "quarterstaff", "shapeshift", "spear"]
+      },
+      "3336890334": {
+        "mod": "Adds # to # Lightning Damage",
+        "styles": ["bow", "mace", "quarterstaff", "shapeshift", "spear"]
+      },
+      "387439868": {
+        "mod": "#% increased Elemental Damage with Attacks",
+        "styles": ["bow", "mace", "quarterstaff", "shapeshift", "spear"]
+      },
+      "709508406": {
+        "mod": "Adds # to # Fire Damage",
+        "styles": ["bow", "mace", "quarterstaff", "shapeshift", "spear"]
+      },
+      "210067635": {
+        "mod": "#% increased Attack Speed (Local)",
+        "styles": ["bow", "mace", "quarterstaff", "spear"]
+      },
+      "2375316951": {
+        "mod": "#% increased Critical Hit Chance",
+        "styles": ["quarterstaff", "shapeshift", "spear"]
+      },
+      "9187492": {
+        "mod": "# to Level of all Melee Skills",
+        "styles": ["mace", "quarterstaff", "shapeshift"]
+      },
+      "1202301673": { "mod": "# to Level of all Projectile Skills", "styles": ["bow", "spear"] },
+      "1434716233": {
+        "mod": "Warcries Empower an additional Attack",
+        "styles": ["mace", "shapeshift"]
+      },
+      "2694482655": { "mod": "#% to Critical Damage Bonus", "styles": ["quarterstaff", "spear"] },
+      "4080418644": { "mod": "# to Strength", "styles": ["shapeshift", "spear"] },
+      "2045949233": {
+        "mod": "#% Surpassing chance for Slam Skills you use yourself to cause an Aftershock",
+        "styles": ["mace"]
+      },
+      "691932474": { "mod": "# to Accuracy Rating (Local)", "styles": ["shapeshift"] }
+    },
+    "unwanted": [
+      "1181501418",
+      "1228682002",
+      "1263695895",
+      "1368271171",
+      "1381474422",
+      "1702986429",
+      "1745542449",
+      "1776411443",
+      "1967051901",
+      "2250681686",
+      "2463230181",
+      "2544540062",
+      "2590797182",
+      "2916861134",
+      "3261801346",
+      "328541901",
+      "3537994888",
+      "3639275092",
+      "3695891184",
+      "55876295",
+      "669069897",
+      "791928121",
+      "821021828"
+    ]
+  },
+  "caster": {
+    "styles": ["spell"],
+    "wanted": {
+      "124131830": { "mod": "# to Level of all Spell Skills", "styles": ["spell"] },
+      "1545858329": { "mod": "# to Level of all Lightning Spell Skills", "styles": ["spell"] },
+      "2074866941": { "mod": "#% increased Exposure Effect", "styles": ["spell"] },
+      "2254480358": { "mod": "# to Level of all Cold Spell Skills", "styles": ["spell"] },
+      "2353576063": { "mod": "#% increased Curse Magnitudes", "styles": ["spell"] },
+      "2505884597": { "mod": "Gain #% of Damage as Extra Cold Damage", "styles": ["spell"] },
+      "274716455": { "mod": "#% increased Critical Spell Damage Bonus", "styles": ["spell"] },
+      "293638271": { "mod": "#% increased chance to Shock", "styles": ["spell"] },
+      "3015669065": { "mod": "Gain #% of Damage as Extra Fire Damage", "styles": ["spell"] },
+      "3278136794": { "mod": "Gain #% of Damage as Extra Lightning Damage", "styles": ["spell"] },
+      "586295982": { "mod": "#% more Spell Damage", "styles": ["spell"] },
+      "591105508": { "mod": "# to Level of all Fire Spell Skills", "styles": ["spell"] },
+      "737908626": { "mod": "#% increased Critical Hit Chance for Spells", "styles": ["spell"] }
+    },
+    "unwanted": [
+      "1050105434",
+      "1263695895",
+      "1368271171",
+      "1600707273",
+      "2891184298",
+      "2910761524",
+      "2968503605",
+      "328541901",
+      "3537994888",
+      "3639275092",
+      "3659499601",
+      "3695891184",
+      "3973629633",
+      "4097212302",
+      "4226189338",
+      "473429811",
+      "789117908"
+    ]
+  },
+  "weapon.sceptre": {
+    "styles": ["minion", "spell"],
+    "wanted": {
+      "3984865854": { "mod": "#% increased Spirit", "styles": ["minion", "spell"] },
+      "1574590649": {
+        "mod": "Allies in your Presence deal # to # added Attack Physical Damage",
+        "styles": ["minion"]
+      },
+      "1798257884": {
+        "mod": "Allies in your Presence deal #% increased Damage",
+        "styles": ["minion"]
+      },
+      "1998951374": {
+        "mod": "Allies in your Presence have #% increased Attack Speed",
+        "styles": ["minion"]
+      },
+      "2162097452": { "mod": "# to Level of all Minion Skills", "styles": ["minion"] },
+      "2347036682": {
+        "mod": "Allies in your Presence deal # to # added Attack Cold Damage",
+        "styles": ["minion"]
+      },
+      "2854751904": {
+        "mod": "Allies in your Presence deal # to # added Attack Lightning Damage",
+        "styles": ["minion"]
+      },
+      "770672621": { "mod": "Minions have #% increased maximum Life", "styles": ["minion"] },
+      "849987426": {
+        "mod": "Allies in your Presence deal # to # added Attack Fire Damage",
+        "styles": ["minion"]
+      }
+    },
+    "unwanted": [
+      "101878827",
+      "1050105434",
+      "1250712710",
+      "1263695895",
+      "289128254",
+      "3057012405",
+      "328541901",
+      "3639275092",
+      "3850614073",
+      "4010677958",
+      "4080418644",
+      "789117908"
+    ]
+  }
+}

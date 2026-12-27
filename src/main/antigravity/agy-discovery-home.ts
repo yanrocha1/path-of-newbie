@@ -21,6 +21,7 @@ import {
 } from './native-file-credential-switch-wait'
 import { reconcileAbandonedAntigravityCredentialSwitch } from './native-file-credentials'
 import { AGY_UNIFIED_SESSION_FLAG, syncAgyUnifiedSessionFlag } from './agy-unified-session'
+import { loginFilesClosed } from '../../shared/poe2/login-files'
 
 // A crashed host's stdio child can briefly outlive it while its supervisor drains.
 const CRASH_GRACE_MS = 5 * 60_000
@@ -124,7 +125,10 @@ export async function agyDiscoveryHomeArgs(
     await copyFile(join(from, 'settings.json'), join(target, 'settings.json')).catch(ignoreMissing)
     await shareAntigravityInstallationId(from, target)
     const tokenSource = join(from, 'antigravity-oauth-token')
-    await copyFile(tokenSource, join(target, 'antigravity-oauth-token')).catch(async (error) => {
+    const copied = loginFilesClosed()
+      ? Promise.resolve()
+      : copyFile(tokenSource, join(target, 'antigravity-oauth-token'))
+    await copied.catch(async (error) => {
       if (isMissing(error) && appData === 'antigravity-cli' && process.platform !== 'win32') {
         const settlement = await waitForAntigravityCredentialSwitchSettlement(tokenSource)
         if (settlement === 'pending') {

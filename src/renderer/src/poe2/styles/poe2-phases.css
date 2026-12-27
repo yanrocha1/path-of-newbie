@@ -1,0 +1,99 @@
+/* The build's stages, one point each, joined by a line. */
+@scope (.poe2) to (.poe2-native) {
+  .phases {
+    display: flex;
+    flex-wrap: wrap;
+    row-gap: var(--poe2-space-1);
+    max-width: 620px;
+    margin-bottom: var(--poe2-space-3);
+  }
+  .phases button {
+    flex: 1 0 auto;
+    gap: var(--poe2-space-1);
+    min-height: 28px;
+    color: var(--poe2-muted);
+    font-size: 14px;
+    /* Readable where the row reaches the drawing. */
+    text-shadow:
+      0 0 5px var(--poe2-background),
+      0 0 9px var(--poe2-background);
+  }
+  .phases button:last-child {
+    flex-grow: 0;
+  }
+  .phases button::before {
+    content: '';
+    flex: none;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--poe2-frame);
+  }
+  .phases button:not(:last-child)::after {
+    content: '';
+    flex: 1;
+    min-width: 14px;
+    height: 1px;
+    margin-right: var(--poe2-space-2);
+    background: var(--poe2-line);
+  }
+  .phases button:hover {
+    color: var(--poe2-focus);
+  }
+  .phases button[aria-pressed='true'] {
+    color: var(--poe2-hot);
+    font-weight: 650;
+  }
+  .phases button[aria-pressed='true']::before {
+    background: currentColor;
+  }
+
+  /* Each stage in a plate of its own, with what it brings. */
+  .phases.detailed {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(104px, 1fr));
+    gap: var(--poe2-space-1);
+    max-width: 700px;
+    margin-bottom: var(--poe2-space-2);
+  }
+  .phases.detailed button {
+    min-height: 46px;
+    padding: 4px var(--poe2-space-1) var(--poe2-space-1) var(--poe2-space-2);
+    border: 1px solid var(--poe2-line);
+    background: color-mix(in srgb, var(--poe2-surface) 92%, transparent);
+    text-align: left;
+    text-shadow: none;
+  }
+  .phases.detailed button::before,
+  .phases.detailed button::after {
+    display: none;
+  }
+  .phases.detailed b {
+    display: block;
+    color: var(--poe2-text);
+    overflow: hidden;
+    font-size: 15px;
+    font-weight: 650;
+    line-height: 1.25;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .phases.detailed small {
+    display: block;
+    color: var(--poe2-muted);
+    font-size: 13px;
+    font-weight: 400;
+    line-height: 1.25;
+    white-space: nowrap;
+  }
+  .phases.detailed button:hover {
+    border-color: var(--poe2-frame);
+  }
+  .phases.detailed button[aria-pressed='true'] {
+    border-color: var(--poe2-hot);
+    background: var(--poe2-lit-background);
+  }
+  .phases.detailed button[aria-pressed='true'] b {
+    color: var(--poe2-hot);
+  }
+}

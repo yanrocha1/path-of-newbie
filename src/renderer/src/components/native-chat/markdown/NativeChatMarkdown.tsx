@@ -50,6 +50,7 @@ import {
 import type { SlackPeople } from '../../../../../shared/connectors/slack-message-markup'
 import { NativeChatLinkPeekContext } from '../links/previews/native-chat-link-peek-context'
 import { useNativeChatLinkClick } from '../links/actions/native-chat-link-click-context'
+import { useMarkExtension } from '@/poe2/highlight/mark-extension'
 import './native-chat-markdown.css'
 
 /** Existing words stay opaque when a reply first starts growing. */
@@ -303,7 +304,7 @@ export function NativeChatMarkdown({
   // A Slack message's drawn form has its tokens drawn already.
   const chatSlackPeople = useContext(NativeChatSlackPeopleContext)
   const slackPeople = slackMentions ? null : chatSlackPeople
-  const extension = useMemo(
+  const orcaExtension = useMemo(
     () =>
       createNativeChatImageExtension(
         visualExtension,
@@ -326,6 +327,8 @@ export function NativeChatMarkdown({
       visualExtension
     ]
   )
+  // poe2: draws the AI's marks as numbers in its answers, and as plain words anywhere else.
+  const extension = useMarkExtension(orcaExtension, visualMessageId)
   const fileLinkExists = useNativeChatFileLinkExists(
     linkifyFilePaths && onLinkClick !== undefined,
     streaming

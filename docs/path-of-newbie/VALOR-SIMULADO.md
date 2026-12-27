@@ -1,0 +1,114 @@
+# O valor do item num mercado inventado
+
+**Isto não prova o mercado de verdade.** Não há venda confirmada para comparar, então montamos um mercado em teste (`src/shared/poe2/trade/pretend-sales.test.ts`): cada item tem um valor que só o simulador sabe, com vendedores com pressa, encalhados, iscas, preços manipulados, a mesma pessoa repetida, moedas misturadas, poucos anúncios e atributos que não importam. As proporções são invenção nossa. Serve para comparar dois jeitos de fazer a conta e para achar quebras, não para dizer quanto o app acerta no jogo.
+
+Os limites foram escolhidos nas sementes 1 a 20. As tabelas são de sementes que não serviram para escolher: 101 a 120 e, numa segunda conferência, 301 a 320. São mil itens de cada tipo.
+
+Para repetir: `POE2_PRETEND_SEEDS=101-120` e o teste acima. `POE2_PRETEND_MARKET` troca o mercado:
+
+- **comum**, sem dizer nada: dois em cada três vendedores pedem perto do valor justo, e as pessoas querem quase o que o app supõe. Favorece um pouco a conta;
+- **`other`**: menos da metade dos anúncios, quase o dobro deles encalhados ou longe do valor, e gostos bem diferentes do que o app supõe;
+- **`crowded`**: o comum com cinco vezes mais anúncios. É o do caso real que motivou a mudança, em que os dez mais baratos eram todos piores que o item. Medido em 500 itens de cada tipo, sementes 101 a 110.
+
+O "antes" é a versão da junta da 0.9.0, medida com o mesmo teste e o mesmo mercado.
+
+## Depois da conferência na junção
+
+As tabelas abaixo são de antes de três mudanças pequenas: o "a partir de" tem teto de uma vez e meia o começo da faixa dos piores, dois anúncios que não concordam não viram preço, e a busca mais larga não troca mais a linha boa por uma fraca que veio no máximo. Medido de novo nas sementes 101 a 120, no mercado diferente (101 a 110) e no cheio (101 a 105), cada número mudou no máximo dois pontos, para um lado ou para o outro. No mercado comum, quando só vinham dois piores longe um do outro, o "a partir de" passava do dobro em seis de sete itens.
+
+No mercado diferente com as sementes 101 a 110, o teste acusa que a confiança boa passa do dobro em 23% dos casos, e o limite dele é 15%. Já era assim antes destas mudanças. Só 2% dos itens recebem essa confiança ali.
+
+## Mostrar menos do que vale: antes → depois
+
+"Baixo" é o valor mostrado (o meio da faixa, ou o número de "a partir de") abaixo de 70% do verdadeiro. "Alto" é acima do dobro. "No máximo" são os itens com duas linhas ou mais perto do máximo.
+
+| Mercado e itens     | Baixo     | Alto      | Diz algum valor |
+| ------------------- | --------- | --------- | --------------- |
+| 101 a 120, todos    | 23% → 14% | 29% → 36% | 98% → 94%       |
+| — nenhuma no máximo | 24% → 20% | 24% → 27% | 99% → 99%       |
+| — uma no máximo     | 24% → 13% | 29% → 35% | 98% → 96%       |
+| — **no máximo**     | 20% → 7%  | 36% → 50% | 96% → 86%       |
+| 301 a 320, todos    | 22% → 14% | 31% → 37% | 98% → 94%       |
+| — **no máximo**     | 18% → 7%  | 38% → 50% | 96% → 85%       |
+| Diferente, todos    | 21% → 13% | 43% → 49% | 94% → 89%       |
+| — **no máximo**     | 18% → 7%  | 47% → 53% | 90% → 76%       |
+| Cheio, todos        | 46% → 35% | 11% → 18% | 100% → 98%      |
+| — nenhuma no máximo | 47% → 43% | 8% → 9%   | 100% → 100%     |
+| — uma no máximo     | 46% → 38% | 10% → 14% | 100% → 99%      |
+| — **no máximo**     | 43% → 22% | 15% → 34% | 99% → 94%       |
+
+- Nos itens com linhas no máximo, mostrar barato demais caiu para perto de um terço do que era, e para a metade no mercado cheio.
+- **O preço disso é errar mais para cima**: nesses itens, um em cada dois valores passa do dobro no mercado comum. Já era um em cada três. É o que os iguais pedem quando há poucos, e quem tem pouco concorrente pede alto. Contando todos os itens, três em cada quatro desses erros vêm com confiança baixa.
+- No mercado cheio ainda sai barato em um de cada três itens. Quando nenhuma linha está no máximo, quase não melhorou: os dez mais baratos continuam sendo o que há de pior entre centenas, e uma leitura só não alcança os outros.
+- O app também se cala mais: nos itens no máximo, 14% ficam sem valor (eram 4%).
+
+## Preço para anunciar: antes → depois
+
+O preço rápido, só nos itens em que o app diz um. É o número que a pessoa de fato usa.
+
+| Mercado e itens  | Diz um preço | Abaixo de 70% | Acima do dobro |
+| ---------------- | ------------ | ------------- | -------------- |
+| 101 a 120, todos | 55% → 49%    | 18% → 9%      | 5% → 8%        |
+| — **no máximo**  | 39% → 28%    | 13% → 3%      | 5% → 8%        |
+| 301 a 320, todos | 55% → 49%    | 18% → 10%     | 6% → 9%        |
+| — **no máximo**  | 39% → 28%    | 12% → 4%      | 5% → 9%        |
+| Diferente, todos | 34% → 30%    | 12% → 7%      | 7% → 8%        |
+| — **no máximo**  | 20% → 13%    | 6% → 2%       | 5% → 6%        |
+| Cheio, todos     | 74% → 64%    | 38% → 24%     | 3% → 5%        |
+| — **no máximo**  | 66% → 48%    | 37% → 16%     | 3% → 8%        |
+
+As porcentagens são de todos os itens do grupo, com ou sem preço. No preço para anunciar, a troca vale a pena: os baratos demais caem bem mais do que sobem os caros demais. A maior parte dos valores muito altos fica com confiança baixa, que não dá preço.
+
+## Conferir melhor: antes → depois
+
+Agora procura os iguais ou melhores.
+
+| Mercado e itens  | Baixo     | Baixo, numa faixa fechada | Alto      | Diz "a partir de" |
+| ---------------- | --------- | ------------------------- | --------- | ----------------- |
+| 101 a 120, todos | 25% → 10% | 25% → 6%                  | 24% → 43% | 0% → 19%          |
+| — **no máximo**  | 27% → 7%  | 27% → 5%                  | 29% → 54% | 0% → 16%          |
+| 301 a 320, todos | 25% → 10% | 25% → 6%                  | 25% → 44% | 0% → 20%          |
+| Diferente, todos | 27% → 10% | 27% → 7%                  | 36% → 55% | 0% → 18%          |
+| Cheio, todos     | 42% → 27% | 42% → 14%                 | 9% → 24%  | 0% → 28%          |
+
+**O erro mediano do Conferir melhor piorou:** de 65% para 95% nas sementes 101 a 120. Ele não chega mais perto do valor; ele evita vender barato. Serve para saber o que pedem os iguais, não para acertar o preço.
+
+## Por tipo, sementes 101 a 120: antes → depois
+
+| Tipo     | Baixo     | Alto      | Preço abaixo de 70% | Preço acima do dobro |
+| -------- | --------- | --------- | ------------------- | -------------------- |
+| Joia     | 33% → 12% | 15% → 28% | 26% → 8%            | 3% → 5%              |
+| Anel     | 10% → 4%  | 39% → 48% | 7% → 2%             | 6% → 9%              |
+| Amuleto  | 15% → 8%  | 41% → 51% | 10% → 3%            | 8% → 12%             |
+| Bota     | 9% → 5%   | 51% → 56% | 6% → 3%             | 10% → 13%            |
+| Luva     | 10% → 4%  | 50% → 58% | 6% → 2%             | 9% → 12%             |
+| Cinto    | 18% → 12% | 18% → 26% | 19% → 9%            | 5% → 8%              |
+| Peitoral | 16% → 11% | 35% → 41% | 11% → 7%            | 6% → 8%              |
+| Varinha  | 24% → 16% | 25% → 32% | 19% → 9%            | 5% → 10%             |
+| Arco     | 29% → 26% | 19% → 24% | 25% → 21%           | 3% → 5%              |
+| Único    | 64% → 38% | 0% → 1%   | 53% → 30%           | 0% → 0%              |
+
+Único e arco continuam saindo baratos demais com frequência.
+
+## Quanto confiar: antes → depois
+
+Do meio da faixa. "Erro mediano" é a distância do valor verdadeiro, para cima ou para baixo: 50% é vez e meia, ou dois terços.
+
+| Mercado e confiança                   | Itens     | Erro mediano | Menos da metade | Mais do dobro |
+| ------------------------------------- | --------- | ------------ | --------------- | ------------- |
+| 101 a 120, boa                        | 11% → 8%  | 40% → 41%    | 4% → 3%         | 6% → 8%       |
+| 101 a 120, média                      | 44% → 40% | 56% → 47%    | 12% → 5%        | 14% → 20%     |
+| 101 a 120, baixa                      | 43% → 46% | 164% → 208%  | 10% → 7%        | 52% → 60%     |
+| 101 a 120, boa, com Conferir melhor   | 7% → 7%   | 37% → 36%    | 2% → 2%         | 7% → 9%       |
+| 101 a 120, média, com Conferir melhor | 48% → 31% | 51% → 47%    | 9% → 2%         | 15% → 26%     |
+| 101 a 120, baixa, com Conferir melhor | 45% → 59% | 108% → 180%  | 17% → 6%        | 35% → 58%     |
+| 301 a 320, boa                        | 10% → 8%  | 41% → 40%    | 6% → 2%         | 6% → 8%       |
+| 301 a 320, média                      | 45% → 41% | 57% → 53%    | 12% → 6%        | 15% → 21%     |
+| 301 a 320, baixa                      | 43% → 45% | 166% → 208%  | 8% → 6%         | 55% → 61%     |
+| Diferente, boa                        | 2% → 2%   | 58% → 57%    | 7% → 7%         | 14% → 15%     |
+| Diferente, média                      | 32% → 29% | 71% → 68%    | 13% → 8%        | 24% → 29%     |
+| Diferente, baixa                      | 60% → 59% | 239% → 311%  | 11% → 7%        | 58% → 68%     |
+
+- A nota continua dizendo a verdade: boa erra menos que média, e média muito menos que baixa.
+- "Boa" exige 100 ou mais à venda e todos os anúncios lidos quase no mesmo preço. Mesmo assim metade desses valores erra mais de 40%, por isso não se chama "alta".
+- Confiança baixa não dá preço para anunciar, e a tela diz para começar mais alto e ir baixando. No simulador ela erra mais para cima do que antes: é um ponto de partida, não um valor.

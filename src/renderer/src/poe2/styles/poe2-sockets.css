@@ -1,0 +1,75 @@
+/* The small box beside a socket of the tree: its jewel, or the wait for one. */
+.poe2 {
+  .socket-box {
+    position: absolute;
+    z-index: 3;
+    top: 0;
+    left: 0;
+    display: grid;
+    gap: var(--poe2-space-3);
+    box-sizing: border-box;
+    width: min(288px, calc(100% - 24px));
+    padding: var(--poe2-space-3);
+    border: 1px solid var(--poe2-line);
+    background: #151312;
+    color: var(--poe2-text);
+    font-size: 15px;
+    outline: none;
+  }
+  .socket-box header {
+    display: flex;
+    align-items: start;
+    justify-content: space-between;
+    gap: var(--poe2-space-3);
+  }
+  .socket-box header b {
+    min-width: 0;
+    overflow-wrap: anywhere;
+    font-weight: 600;
+  }
+  .socket-box p {
+    margin: 0;
+    color: var(--poe2-muted);
+    line-height: 1.45;
+  }
+  .socket-box .socket-waits {
+    display: flex;
+    align-items: center;
+    gap: var(--poe2-space-2);
+  }
+  .socket-box .socket-ways {
+    display: flex;
+    gap: var(--poe2-space-3);
+  }
+  .socket-box .socket-ways > button {
+    flex: 1;
+  }
+  .socket-box .secondary {
+    min-height: 36px;
+    overflow-wrap: anywhere;
+  }
+  .socket-box :is(.socket-close, .socket-unmark) {
+    min-height: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--poe2-muted);
+    font-size: 14px;
+  }
+  .socket-box .socket-close {
+    flex: none;
+    margin: -4px;
+    padding: 4px;
+  }
+  .socket-box .socket-unmark {
+    justify-self: start;
+  }
+  .socket-box .socket-unmark:hover {
+    color: var(--poe2-text);
+    text-decoration: underline;
+  }
+  /* Only the sockets matter while one is chosen. */
+  .pl-map.choosing .pl-spot {
+    display: none;
+  }
+}

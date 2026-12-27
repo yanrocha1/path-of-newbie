@@ -4,6 +4,7 @@ import type {
   ClaudeManagedAccount,
   CodexManagedAccount
 } from '../../../shared/agent-accounts/managed-account-types'
+import { loginFilesClosed, loginFileState } from '../../../shared/poe2/login-files'
 import type { getClaudeProfileRouter } from '../../claude-accounts/profiles/routing/claude-profile-installed-router'
 import { claudeLaunchDestinationHome } from '../../claude/structured/launch/claude-launch-destination-home'
 import {
@@ -44,6 +45,9 @@ const codexHomes = new CodexManagedHomePath()
 export async function hasCodexSubscription(account: CodexManagedAccount): Promise<boolean> {
   try {
     const home = await codexHomes.readHostOwnership(account.managedHomePath, account.id)
+    if (loginFilesClosed()) {
+      return Boolean(home && loginFileState(join(home, 'auth.json')) === 'present')
+    }
     const auth = home && (await readFile(join(home, 'auth.json'), 'utf8'))
     return Boolean(
       auth &&

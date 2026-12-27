@@ -23,34 +23,37 @@ describe('Orca cloud auth config read from the installed app environment', () =>
 
     expect(isOrcaCloudDevAuthEnabled(DEV_OVERRIDES)).toBe(false)
     expect(allowsPlaintextOrcaCloudSession(DEV_OVERRIDES)).toBe(false)
+    // poe2: Orca Cloud sign-in is disabled in this fork across packaged and unpackaged builds.
     expect(getOrcaCloudAuthConfig(DEV_OVERRIDES)).toEqual({
       configured: false,
-      setupMessage: 'Orca Cloud sign-in is not configured for this build.'
+      setupMessage: 'Orca Cloud sign-in is disabled in this build.'
     })
     expect(getOrcaPushGatewayUrl({ ORCA_PUSH_GATEWAY_URL: 'http://127.0.0.1:9000' })).toBe(
       'https://push.onorca.dev'
     )
-    expect(getOrcaCloudAuthConfig({})).toMatchObject({
-      configured: true,
-      config: { apiBaseUrl: 'https://login.onorca.dev', clientId: 'orca-desktop' }
+    expect(getOrcaCloudAuthConfig({})).toEqual({
+      configured: false,
+      setupMessage: 'Orca Cloud sign-in is disabled in this build.'
     })
   })
 
-  it('allows the dev overrides in an unpackaged host', () => {
+  it('allows the dev overrides in an unpackaged host while keeping Orca Cloud sign-in disabled', () => {
     installFakeAppEnvironment({ isPackaged: () => false })
 
     expect(isOrcaCloudDevAuthEnabled(DEV_OVERRIDES)).toBe(true)
     expect(allowsPlaintextOrcaCloudSession(DEV_OVERRIDES)).toBe(true)
-    expect(getOrcaCloudAuthConfig(DEV_OVERRIDES)).toMatchObject({
-      configured: true,
-      config: { apiBaseUrl: 'http://127.0.0.1:8787', clientId: 'local-client' }
+    // poe2: Orca Cloud sign-in stays disabled even when dev overrides are present.
+    expect(getOrcaCloudAuthConfig(DEV_OVERRIDES)).toEqual({
+      configured: false,
+      setupMessage: 'Orca Cloud sign-in is disabled in this build.'
     })
     expect(getOrcaCloudAuthConfig({})).toMatchObject({ configured: false })
   })
 
-  it('ignores ORCA_CLOUD_* env overrides in a packaged managed host', () => {
+  it('ignores ORCA_CLOUD_* env overrides in a packaged managed host and keeps cloud auth disabled', () => {
     installFakeAppEnvironment({ isPackaged: () => true })
 
+    // poe2: Orca Cloud endpoints stay disabled in this fork.
     expect(
       getOrcaCloudAuthConfig(
         {
@@ -60,13 +63,9 @@ describe('Orca cloud auth config read from the installed app environment', () =>
         true,
         true
       )
-    ).toMatchObject({
-      configured: true,
-      config: {
-        apiBaseUrl: 'https://login.onorca.dev',
-        authorizeEndpoint: 'https://login.onorca.dev/v1/desktop/auth/authorize',
-        clientId: 'orca-desktop'
-      }
+    ).toEqual({
+      configured: false,
+      setupMessage: 'Orca Cloud sign-in is disabled in this build.'
     })
   })
 

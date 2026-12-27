@@ -8,6 +8,7 @@ import {
   type SharedAuthFilesystemOperation
 } from '../auth-filesystem-operation'
 import type { CodexRateLimitFetchOptions } from './codex-rate-limit-fetch-options'
+import { loginFilesClosed, loginFileStamp } from '../../../../shared/poe2/login-files'
 
 export const CODEX_BACKEND_TIMEOUT_MS = 10_000
 
@@ -86,6 +87,9 @@ export async function readCodexBackendTokens(
   options: CodexRateLimitFetchOptions | { codexHomePath?: string | null } | undefined,
   signal: AbortSignal
 ): Promise<CodexBackendTokens | null> {
+  if (loginFilesClosed()) {
+    return null
+  }
   const authPath = join(getCodexHomePath(options?.codexHomePath), 'auth.json')
   const auth: CodexAuthFile = JSON.parse(await readCodexBackendFile(authPath, signal))
   if (!isCodexSubscriptionAuth(auth)) {
@@ -124,7 +128,7 @@ export async function isCodexAuthFreshForAppServer(
   options: CodexRateLimitFetchOptions | undefined,
   outerSignal?: AbortSignal
 ): Promise<boolean> {
-  if (outerSignal?.aborted) {
+  if (outerSignal?.aborted || loginFilesClosed()) {
     return false
   }
   const timeout = AbortSignal.timeout(5_000)
@@ -156,6 +160,9 @@ export async function readCodexStoredLogin(
   codexHomePath: string | null | undefined,
   outerSignal?: AbortSignal
 ): Promise<string | null> {
+  if (loginFilesClosed()) {
+    return loginFileStamp(join(getCodexHomePath(codexHomePath), 'auth.json')) ?? null
+  }
   const timeout = AbortSignal.timeout(5_000)
   const signal = outerSignal ? AbortSignal.any([outerSignal, timeout]) : timeout
   try {

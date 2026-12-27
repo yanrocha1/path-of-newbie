@@ -1,0 +1,142 @@
+/* The answer beside the game (copied-item/CopiedBrief.tsx): all of it in the room there is on a
+   1440 x 900 screen, with nothing to scroll. What does not fit is left out, never made smaller. */
+.poe2 .copied-brief {
+  container: copied-brief / inline-size;
+}
+.poe2 .copied-brief .copied-answer > * {
+  margin-top: 2px;
+}
+.poe2 .copied-brief .copied-answer > h3 {
+  margin-top: 0;
+}
+.poe2 .copied-brief > header {
+  padding-block: 7px;
+}
+.poe2 .copied-brief .copied-image {
+  width: 36px;
+  height: 36px;
+}
+/* The value comes later than the verdict, into a line that is already there. */
+.poe2 .copied-brief .value-line {
+  min-height: 1.4em;
+  line-height: 1.4;
+}
+.poe2 .copied-brief .value-line:has(b) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* Which piece it takes the place of is short; a reason with no number under it has room. */
+.poe2 .copied-brief .copied-answer > p {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+}
+.poe2 .copied-brief .copied-answer:has(+ .copied-told) > p {
+  -webkit-line-clamp: 2;
+}
+/* With nothing under it, the edge of the card is line enough. */
+.poe2 .copied-brief .copied-found:last-child > .copied-answer:last-child {
+  border-bottom: 0;
+  background: none;
+}
+.poe2 .copied-brief .copied-settle {
+  margin-top: var(--poe2-space-1);
+}
+
+/* The numbers as in the rest of the tab: a word, and the number under it, two in a row. */
+.poe2 .copied-told {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--poe2-space-1) var(--poe2-space-2);
+  padding: var(--poe2-space-1) var(--poe2-space-2);
+}
+.poe2 .copied-told > .copied-reasons {
+  display: block;
+  grid-column: 1 / -1;
+  padding: 0;
+  border: 0;
+}
+.poe2 .copied-told > .copied-lead {
+  grid-column: 1 / -1;
+  padding: 0;
+}
+/* To choose, what it gives stands beside what it takes. */
+.poe2 .copied-told[data-answer='trade-off'] > .copied-reasons:has(> small) {
+  grid-column: auto;
+}
+.poe2 .copied-told .copied-reasons > small {
+  display: block;
+  padding: 0 0 2px;
+}
+.poe2 .copied-told ul {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--poe2-space-1) var(--poe2-space-2);
+}
+.poe2 .copied-told[data-answer='trade-off'] small + ul {
+  grid-template-columns: minmax(0, 1fr);
+}
+.poe2 .copied-told li:is(li, li + li) {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0 6px;
+  align-content: start;
+  padding: 0;
+  border: 0;
+  line-height: 1.3;
+}
+/* With no number to put under it, its words take the whole line. */
+.poe2 .copied-told li:not(:has(> b)) {
+  grid-column: 1 / -1;
+}
+.poe2 .copied-told li > .icon {
+  width: 16px;
+  height: 16px;
+}
+.poe2 .copied-told li > span:has(+ b) {
+  min-width: 0;
+  color: var(--poe2-muted);
+  font-size: 12.5px;
+}
+/* One alone in its line has all of it. */
+.poe2 .copied-told li:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
+.poe2 .copied-told li > b {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+
+/* The buttons in one line, and under them whose the item will be. */
+.poe2 .copied-brief > footer button:not(.quiet) {
+  padding-inline: var(--poe2-space-1);
+}
+.poe2 .copied-brief > footer > .copied-wear:has(> .piece-owner) {
+  display: contents;
+}
+.poe2 .copied-brief > footer .piece-owner {
+  flex: 1 1 100%;
+  justify-content: space-between;
+  font-size: 13px;
+}
+.poe2 .copied-brief > footer .piece-owner > .quiet {
+  min-height: 24px;
+}
+.poe2 .copied-brief > footer .piece-owner > span:first-child {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.poe2 .copied-brief > footer > p:first-child {
+  flex-basis: 100%;
+}
+/* The narrowest column: the word still says that it leaves the app. */
+@container copied-brief (max-width: 315px) {
+  .poe2 .copied-brief > footer button > .icon {
+    display: none;
+  }
+}

@@ -340,6 +340,8 @@ export type AcpDialect = {
   detachedReplies?: Readonly<Record<string, unknown>>
   /** A retry of a failed model call this update announces; null when the agent says retrying is over. */
   providerRetry?(update: SessionUpdate): AgentSessionProviderRetry | null | undefined
+  /** poe2: this retry only repeats a limit's refusal, so the turn ends there, as a usage limit. */
+  retriesInVain?(update: SessionUpdate, at: number): boolean
   promptErrorDetail?(error: AcpAgentError): string | undefined
   promptFailure?(
     error: AcpAgentError,
@@ -384,6 +386,8 @@ export type AcpDialect = {
   compactionUsageIsStale?: true
   /** The agent's own compaction report, read as the standard `compaction_update`. */
   compactionUpdate?(update: SessionUpdate): CompactionUpdate | undefined
+  /** poe2: the agent shortened the conversation by itself, in the middle of a turn; its id. */
+  ownCompaction?(update: SessionUpdate): string | undefined
   /** The agent's own command for /compact. */
   compactCommand?: string
   /** Orca's catalog ids (the agent CLI's) its chat server names differently, as the server's ids. */

@@ -1,5 +1,6 @@
 import type { MessageBoxOptions, MessageBoxReturnValue } from 'electron'
 import { translateMain } from '../../i18n/main-i18n'
+import { POE2_APP_IDENTITY } from '../../../shared/poe2/app-identity'
 import type { InstalledBundleChange } from './installed-bundle-replacement'
 
 export type InstalledBundleReplacedPromptDeps = {
@@ -60,28 +61,30 @@ async function presentInstalledBundleReplacedPrompt(
   change: InstalledBundleChange,
   deps: Pick<InstalledBundleReplacedPromptDeps, 'isQuitting' | 'showMessageBox' | 'restart'>
 ): Promise<void> {
+  // poe2: show our app display name in the updated-on-disk prompt.
+  const appName = POE2_APP_IDENTITY.displayName
   const detail = change.installedVersion
     ? translateMain(
         'installedBundleReplaced.detailWithVersions',
-        'Version {{installedVersion}} is now installed, but this window is still running {{runningVersion}}. Until Orca restarts, some panels and files may fail to open.',
+        `Version {{installedVersion}} is now installed, but this window is still running {{runningVersion}}. Until ${appName} restarts, some panels and files may fail to open.`,
         { installedVersion: change.installedVersion, runningVersion: change.runningVersion }
       )
     : translateMain(
         'installedBundleReplaced.detail',
-        'The installed files no longer match the build this window is running. Until Orca restarts, some panels and files may fail to open.'
+        `The installed files no longer match the build this window is running. Until ${appName} restarts, some panels and files may fail to open.`
       )
   const { response } = await deps.showMessageBox({
     type: 'info',
     buttons: [
-      translateMain('installedBundleReplaced.restart', 'Restart Orca'),
+      translateMain('installedBundleReplaced.restart', `Restart ${appName}`),
       translateMain('installedBundleReplaced.later', 'Later')
     ],
     defaultId: 0,
     cancelId: 1,
-    title: translateMain('installedBundleReplaced.title', 'Orca was updated on disk'),
+    title: translateMain('installedBundleReplaced.title', `${appName} was updated on disk`),
     message: translateMain(
       'installedBundleReplaced.message',
-      'Orca was updated on this computer while it was running.'
+      `${appName} was updated on this computer while it was running.`
     ),
     detail
   })

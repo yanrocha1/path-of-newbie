@@ -6,6 +6,9 @@ import {
 import { nativeChatReplyQuoteOf } from '../composer/reply/native-chat-reply-quote'
 import type { QueuedMessageDragPresentation } from '@/components/native-chat/queue/NativeChatQueuedMessageRows'
 import { useId, useState } from 'react'
+import { attachedNamesForPlaces } from '../../../../../shared/poe2/attached-names'
+import { useInsideCompanion } from '@/poe2/chat/companion-surface'
+import { useCannotSend } from '@/poe2/chat/use-cannot-send'
 import { AlertCircle, ListEnd, Pencil, Trash2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
@@ -138,11 +141,15 @@ export function NativeChatQueuedMessageCard({
 }): React.JSX.Element {
   const t = useTranslate()
   const caption = queuedMessageCardCaption(card, agentName, statedFailures, t)
-  const cardText = queuedMessageCardLine(card, nativeChatImageLabelCopy(t))
+  // poe2: a file by its name, never by its place on the PC.
+  const cardText = attachedNamesForPlaces(queuedMessageCardLine(card, nativeChatImageLabelCopy(t)))
   // A reply's card leads with the user's own words; its quote sits under them, muted, and opens
   // in full so the user can check what the agent will read.
   const replyQuote = nativeChatReplyQuoteOf(cardText)
   const line = replyQuote ? replyQuote.rest.trim() : cardText
+  // poe2: editing in place would open Orca's own field, with its commands.
+  const plain = useInsideCompanion()
+  const unsendable = useCannotSend()(card.returnedRejection)
   const returned = card.state === 'returned'
   const attention = queuedMessageCardNeedsAttention(card)
   const failed = attention && caption !== null
@@ -184,7 +191,7 @@ export function NativeChatQueuedMessageCard({
       </li>
     )
   }
-  const editable = card.hold !== 'sending' && !card.notEditable && onEdit !== undefined
+  const editable = !plain && card.hold !== 'sending' && !card.notEditable && onEdit !== undefined
   const toolCount = editable ? 2 : 1
   const toolStyle: React.CSSProperties & {
     '--queued-tools-mask': string
@@ -242,6 +249,7 @@ export function NativeChatQueuedMessageCard({
             'min-w-0 flex-1',
             // The line fades out under the revealed tools; shown while acting, so a pressed tool never vanishes.
             toolCount > 0 &&
+              !plain &&
               (expanded
                 ? '[padding-right:var(--queued-tools-width)]'
                 : busy
@@ -307,8 +315,11 @@ export function NativeChatQueuedMessageCard({
           {toolCount > 0 ? (
             <div
               className={cn(
-                'absolute inset-y-0 right-[calc(100%+1px)] flex items-center gap-px transition-opacity motion-reduce:transition-none',
-                !busy && QUEUED_ROW_REVEAL
+                'flex items-center gap-px',
+                // poe2: the way out of the queue is always in sight.
+                !plain &&
+                  'absolute inset-y-0 right-[calc(100%+1px)] transition-opacity motion-reduce:transition-none',
+                !plain && !busy && QUEUED_ROW_REVEAL
               )}
             >
               {editable ? (
@@ -352,7 +363,8 @@ export function NativeChatQueuedMessageCard({
           ) : null}
           {/* Every row keeps its own Steer at rest, since each sends that one message. A command
               never steers: its Send shows only while the agent is idle. */}
-          {!card.waitsForAgent ? (
+          {/* poe2: while the AI answers, a message only waits its turn. */}
+          {!card.waitsForAgent && !unsendable && !(plain && agentWorking) ? (
             <Tooltip>
               <TooltipTrigger asChild>
                 <Button

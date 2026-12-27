@@ -1,0 +1,127 @@
+/* poe2: same colours as styles/poe2-theme.css, repeated because the app's own CSS may not have loaded. */
+#poe2-start-failure {
+  position: fixed;
+  color-scheme: dark;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 32px;
+  background: #151312;
+  color: #f8eadd;
+  font-family: Arial, sans-serif;
+  text-align: center;
+}
+#poe2-start-failure img {
+  width: 96px;
+  height: 96px;
+}
+#poe2-start-failure h1 {
+  margin: 0;
+  font:
+    600 28px Georgia,
+    serif;
+}
+#poe2-start-failure p,
+#poe2-start-failure small {
+  max-width: 46ch;
+  margin: 0;
+  color: #d1bfb1;
+  font-size: 16px;
+  line-height: 1.5;
+}
+#poe2-start-failure small {
+  font-size: 14px;
+}
+#poe2-start-failure button {
+  margin: 6px 0;
+  padding: 12px 24px;
+  border: 0;
+  border-radius: 8px;
+  background: #ffac71;
+  color: #24180f;
+  font:
+    600 16px Arial,
+    sans-serif;
+  cursor: pointer;
+}
+#poe2-start-failure :focus-visible {
+  outline: 3px solid #ffcfaa;
+  outline-offset: 3px;
+}
+#poe2-start-failure button.quiet {
+  border: 1px solid #785c45;
+  background: none;
+  color: #ffcfaa;
+}
+#poe2-start-failure button:disabled {
+  opacity: 0.6;
+}
+#poe2-start-failure:has(.report) {
+  justify-content: flex-start;
+  overflow: auto;
+}
+#poe2-start-failure .report,
+#poe2-start-failure form {
+  display: grid;
+  gap: 14px;
+  width: min(640px, 100%);
+  text-align: left;
+}
+#poe2-start-failure .report {
+  margin: auto 0;
+}
+#poe2-start-failure .report p {
+  max-width: none;
+}
+#poe2-start-failure label {
+  display: grid;
+  gap: 6px;
+  font-size: 16px;
+}
+#poe2-start-failure label.tick {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+#poe2-start-failure label.tick input {
+  width: 18px;
+  height: 18px;
+  accent-color: #ffac71;
+}
+#poe2-start-failure textarea {
+  box-sizing: border-box;
+  width: 100%;
+  margin: 0;
+  padding: 12px;
+  border: 1px solid #785c45;
+  background: #100f0e;
+  color: inherit;
+  font:
+    16px/1.5 Arial,
+    sans-serif;
+}
+#poe2-start-failure .buttons span {
+  align-self: center;
+  color: #d1bfb1;
+}
+#poe2-start-failure .report img {
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: 200px;
+}
+#poe2-start-failure .buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+#poe2-start-failure .report button {
+  justify-self: start;
+  margin: 0;
+}
+#poe2-start-failure [hidden] {
+  display: none;
+}

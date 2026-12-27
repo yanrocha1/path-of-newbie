@@ -4,6 +4,7 @@ import { writeStructuredAgentSessionOrcaNote } from '../../../native-chat/agent-
 import { subscribeTurnContextFeeds } from './structured-agent-session-turn-context-feeds'
 import { bindAtRestCommandContexts } from '../../../native-chat/agent-session-wire/options/at-rest-command-context'
 import { StructuredAgentSessionHost } from '../../../native-chat/agent-session-wire/host/structured-agent-session-host'
+import { stoppingAppTools } from '../../../poe2/stop-app-tools'
 import { StructuredAgentSessionAdapterRouter } from '../../../native-chat/agent-session-wire/providers/structured-agent-session-adapter-router'
 import { StructuredAgentRegistry } from '../../../native-chat/agent-session-wire/providers/structured-agent-registry'
 import {
@@ -40,6 +41,7 @@ import type { CatalogOwner } from '../model-catalog/structured-agent-model-catal
 import type { StructuredAgentSessionRuntimeDeps } from './structured-agent-session-runtime-contract'
 import type { AgentSessionRecord } from '../../../../shared/agent-session/lifecycle/agent-session-record'
 import { observePRWatchCommittedRows } from '../lifecycle/pr-watch-runtime'
+import { setChatsOfAccess } from '../../../poe2/access/ai-access'
 import { toolFreeSession } from '../../../bots/bot-look-around-policy'
 
 export async function installOnJournal(
@@ -61,6 +63,8 @@ export async function installOnJournal(
       )
     }
   })
+  // poe2: each conversation's record says how much its AI may do.
+  setChatsOfAccess((sessionId) => store.getRecord(sessionId))
   const context: StructuredAgentAdapterContext = {
     deps,
     store,
@@ -77,9 +81,12 @@ export async function installOnJournal(
     ({ definition, createAdapter }) => ({ definition, adapter: createAdapter(context) })
   )
   const agents = new StructuredAgentRegistry(registrations)
-  const adapter = new StructuredAgentSessionAdapterRouter(agents, async () => {
-    await Promise.all(registrations.map((registration) => registration.adapter.closeAll()))
-  })
+  // poe2: Stop also ends what the app itself calculates for the AI.
+  const adapter = stoppingAppTools(
+    new StructuredAgentSessionAdapterRouter(agents, async () => {
+      await Promise.all(registrations.map((registration) => registration.adapter.closeAll()))
+    })
+  )
   const providerNaming = createStructuredAgentSessionProviderNaming({
     adapter,
     logger: deps.logger

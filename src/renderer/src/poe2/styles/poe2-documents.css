@@ -1,0 +1,389 @@
+/* Documents: everything the AI made, and one of them open under its buttons. */
+@scope (.poe2) to (.poe2-native) {
+  .docs {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+  }
+  .docs-list {
+    flex: 1;
+    width: 100%;
+    min-height: 0;
+    max-width: 1480px;
+    padding: 36px var(--poe2-gutter) 64px;
+    overflow: auto;
+  }
+  .docs-list > header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--poe2-space-3) var(--poe2-space-4);
+    min-height: 46px;
+  }
+  .docs-list h1:focus-visible {
+    outline: none;
+  }
+  .docs-search {
+    display: flex;
+    align-items: center;
+    gap: var(--poe2-space-1);
+    width: min(280px, 100%);
+    height: 42px;
+    padding: 0 var(--poe2-space-2);
+    border: 1px solid var(--poe2-frame);
+    background: var(--poe2-well);
+    color: var(--poe2-quiet);
+  }
+  .docs-search:focus-within {
+    border-color: var(--poe2-focus);
+  }
+  .docs-search input {
+    flex: 1;
+    color: var(--poe2-text);
+    font-size: 15px;
+    outline: none;
+  }
+  .docs-search input::placeholder {
+    color: var(--poe2-quiet);
+  }
+
+  .docs-newest {
+    position: relative;
+    display: flex;
+    min-height: 236px;
+    margin-top: var(--poe2-space-4);
+    overflow: clip;
+    border: 1px solid var(--poe2-frame);
+    background: var(--poe2-surface);
+  }
+  .docs-newest:has(> .docs-open:hover) {
+    border-color: var(--poe2-hot);
+  }
+  .docs-art {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: min(70%, 640px);
+    aspect-ratio: 16 / 9;
+    background: var(--art) right top / 100% auto no-repeat var(--poe2-surface);
+    background-blend-mode: lighten;
+    mask-image:
+      linear-gradient(0deg, transparent 14%, #000 60%),
+      linear-gradient(90deg, transparent 40%, #000 72%);
+    mask-composite: intersect;
+    pointer-events: none;
+  }
+  .docs-newest > .docs-open {
+    position: relative;
+    display: grid;
+    flex: 1;
+    align-content: end;
+    justify-items: start;
+    gap: var(--poe2-space-1);
+    /* The button that takes it away has the end to itself. */
+    padding: var(--poe2-space-4) 96px var(--poe2-space-4) var(--poe2-space-4);
+    text-align: left;
+  }
+  .docs-newest .docs-open small {
+    display: flex;
+    align-items: center;
+    gap: var(--poe2-space-2);
+    color: var(--poe2-hot);
+    font-size: 14px;
+    font-weight: 550;
+  }
+  .docs-newest .docs-sign {
+    width: 24px;
+    height: 24px;
+    border: 0;
+    background: none;
+  }
+  .docs-newest .docs-sign > .icon {
+    width: 22px;
+    height: 22px;
+  }
+  .docs-newest .docs-open b {
+    max-width: 15em;
+    font: 550 36px/1.15 var(--poe2-title-font);
+    font-variant-numeric: normal;
+    text-wrap: balance;
+  }
+  .docs-newest .docs-open > span {
+    display: -webkit-box;
+    max-width: min(34em, 66%);
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    color: var(--poe2-muted);
+    line-height: 1.5;
+  }
+  .docs-newest > .docs-remove {
+    position: absolute;
+    right: var(--poe2-space-3);
+    bottom: var(--poe2-space-3);
+    /* Over the painting, whatever its colors are there. */
+    border-color: var(--poe2-frame);
+    background: var(--poe2-background);
+    color: var(--poe2-text);
+    opacity: 1;
+  }
+  .docs-newest > .docs-remove:hover {
+    border-color: var(--poe2-loss);
+    color: var(--poe2-loss);
+  }
+
+  .docs-list > ul {
+    display: grid;
+    margin: var(--poe2-space-3) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .docs-list li {
+    display: flex;
+    align-items: center;
+    gap: var(--poe2-space-4);
+    min-width: 0;
+    padding-right: var(--poe2-space-3);
+    border-bottom: 1px solid var(--poe2-line);
+  }
+  .docs-list li:has(> .docs-open:hover) {
+    background: linear-gradient(to right, var(--poe2-tint), #0000 90%);
+  }
+  .docs-list li > .docs-open {
+    flex: 1;
+    gap: var(--poe2-space-3);
+    min-height: 78px;
+    padding: var(--poe2-space-2) 0 var(--poe2-space-2) var(--poe2-space-2);
+    text-align: left;
+  }
+  .docs-list li > .docs-open > span:not(.docs-sign) {
+    display: grid;
+    flex: 1;
+    gap: 3px;
+    min-width: 0;
+  }
+  .docs-list li b {
+    overflow: hidden;
+    font: 550 19px/1.3 var(--poe2-title-font);
+    font-variant-numeric: normal;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .docs-list li small {
+    overflow: hidden;
+    color: var(--poe2-muted);
+    font-size: 14.5px;
+    line-height: 1.4;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .docs-list time {
+    flex: none;
+    min-width: 48px;
+    color: var(--poe2-quiet);
+    font-size: 14px;
+    text-align: right;
+  }
+  .docs-open:focus-visible {
+    outline-offset: -3px;
+  }
+  .docs-sign {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border: 1px solid var(--poe2-line);
+    border-radius: 50%;
+    background: var(--poe2-surface);
+    color: var(--poe2-italic);
+  }
+  .docs-sign[data-state='failed'] {
+    color: var(--poe2-loss);
+  }
+  .docs-remove {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border: 1px solid transparent;
+    color: var(--poe2-muted);
+    /* Always in sight: nobody looks for a button that only shows under the mouse. */
+    opacity: 0.6;
+    transition: opacity 0.12s;
+  }
+  :is(.docs-newest, .docs-list li):is(:hover, :focus-within) > .docs-remove {
+    opacity: 1;
+  }
+  .docs-remove:hover {
+    border-color: var(--poe2-loss);
+    background: var(--poe2-background);
+    color: var(--poe2-loss);
+  }
+  .docs-remove:focus-visible {
+    outline-offset: 0;
+  }
+  @media (hover: none) {
+    .docs-remove {
+      opacity: 1;
+    }
+  }
+
+  .docs-none {
+    display: grid;
+    gap: var(--poe2-space-4);
+    max-width: 620px;
+    margin-top: var(--poe2-space-2);
+  }
+  .docs-none > p {
+    color: var(--poe2-muted);
+    font-size: 18px;
+  }
+  .docs-none > div {
+    display: grid;
+    gap: var(--poe2-space-2);
+  }
+  .docs-none button {
+    justify-content: space-between;
+    gap: var(--poe2-space-3);
+    min-height: 58px;
+    padding: var(--poe2-space-2) 20px;
+    border: 1px solid var(--poe2-frame);
+    background: var(--poe2-surface);
+    line-height: 1.4;
+    text-align: left;
+  }
+  .docs-none button:hover {
+    border-color: var(--poe2-hot);
+    background: var(--poe2-tint);
+  }
+
+  /* Under the list and never over it: what it would cover is what the person came to see. */
+  .docs-removed {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--poe2-space-4);
+    padding: var(--poe2-space-2) var(--poe2-gutter);
+    border-top: 1px solid var(--poe2-frame);
+    background: var(--poe2-surface);
+  }
+  .docs-removed > p {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .docs-removed > button {
+    flex: none;
+  }
+
+  .docs-view {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-height: 0;
+  }
+  .docs-tools {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: var(--poe2-space-2);
+    min-height: 58px;
+    padding: var(--poe2-space-1) var(--poe2-gutter);
+    border-bottom: 1px solid var(--poe2-line);
+  }
+  .docs-back {
+    gap: var(--poe2-space-1);
+    min-height: 40px;
+    margin-right: auto;
+    color: var(--poe2-muted);
+    font-weight: 550;
+  }
+  .docs-back:hover {
+    color: var(--poe2-text);
+  }
+  .docs-tools > .action {
+    gap: var(--poe2-space-1);
+    white-space: nowrap;
+  }
+  /* It is not one more of the others. */
+  .docs-tools > .docs-alone {
+    margin-left: var(--poe2-space-3);
+    border-color: transparent;
+    background: none;
+    color: var(--poe2-muted);
+  }
+  .docs-tools > .docs-alone:hover {
+    border-color: var(--poe2-loss);
+    color: var(--poe2-loss);
+  }
+  .docs-making {
+    display: flex;
+    align-items: center;
+    gap: var(--poe2-space-1);
+    color: var(--poe2-hot);
+    font-weight: 550;
+  }
+  .docs-room {
+    /* What stands beside the steps is never taller than this. */
+    container-type: size;
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    overflow: hidden auto;
+  }
+  .docs-room > .doc-coming {
+    margin: 48px var(--poe2-gutter);
+  }
+  .docs-notice {
+    padding: var(--poe2-space-3) var(--poe2-gutter);
+    color: var(--poe2-loss);
+  }
+  .docs-notice[data-saved='true'] {
+    color: var(--poe2-muted);
+  }
+  .docs-failed {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--poe2-space-3) var(--poe2-space-4);
+    margin: var(--poe2-space-4) var(--poe2-gutter) 0;
+    padding: var(--poe2-space-3) 20px;
+    border-left: 2px solid var(--poe2-loss);
+    background: var(--poe2-surface);
+  }
+  .docs-failed p {
+    color: var(--poe2-muted);
+  }
+}
+@container panel (max-width: 860px) {
+  .poe2 .docs-list {
+    padding-top: var(--poe2-space-4);
+  }
+  .poe2 .docs-newest {
+    min-height: 188px;
+  }
+  .poe2 .docs-newest .docs-open b {
+    font-size: 29px;
+  }
+  .poe2 .docs-newest > .docs-open {
+    padding-right: 72px;
+  }
+  .poe2 :is(.docs-tools, .docs-list, .docs-room, .docs-removed) {
+    --poe2-gutter: var(--poe2-space-4);
+  }
+}
+@container panel (max-width: 580px) {
+  .poe2 .docs-tools > .action > span {
+    position: absolute;
+    clip-path: inset(50%);
+  }
+  .poe2 .docs-list li {
+    gap: var(--poe2-space-1);
+    padding-right: 0;
+  }
+}

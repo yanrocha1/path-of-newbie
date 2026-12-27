@@ -11,8 +11,9 @@ export const CODEX_STRUCTURED_AGENT: DirectoryAccountAgentDefinition = {
   // A resumed thread keeps the developer instructions it started with.
   instructionsEachStart: false,
   capabilities: {
-    // A thread with legacy, unpaginated history narrows this to unsupported once it runs.
+    // poe2: Codex never saves our isolated threads, so going back continues in a fresh one.
     rewind: true,
+    portableRewind: true,
     fork: 'checkpoint',
     compact: true,
     mcpServers: true,

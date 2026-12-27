@@ -1,0 +1,728 @@
+/* A page made by the AI: the title with the painting, the tabs, the steps with what not to forget
+   beside them. The downloaded file carries this very sheet, so nothing here leans on the others: only
+   on the colours of poe2-theme.css. Everything goes by the page's own width, never the window's. */
+.doc {
+  container: doc / inline-size;
+  position: relative;
+  isolation: isolate;
+  max-width: 1480px;
+  padding: 0 var(--poe2-gutter) 64px;
+  overflow-wrap: anywhere;
+  user-select: text;
+}
+.doc :is(h1, h2, h3, h4, p, ul, ol) {
+  margin: 0;
+  padding: 0;
+}
+.doc :is(ul, ol) {
+  list-style: none;
+}
+.doc p {
+  line-height: 1.55;
+}
+.doc strong {
+  color: var(--poe2-text);
+  font-weight: 650;
+}
+.doc a {
+  color: var(--poe2-hot);
+  text-decoration: underline;
+  text-decoration-color: var(--poe2-frame);
+  text-underline-offset: 3px;
+}
+.doc a:hover {
+  color: var(--poe2-focus);
+  text-decoration-color: currentcolor;
+}
+
+/* The opening. */
+.doc-opening {
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  gap: var(--poe2-space-2);
+  min-height: 300px;
+  padding: 40px 0 var(--poe2-space-5);
+}
+.doc-opening > .class-art {
+  position: absolute;
+  z-index: -1;
+  top: 0;
+  right: 0;
+  width: min(52cqw, 680px);
+  height: auto;
+  aspect-ratio: 16 / 9;
+  background: var(--art) right top / 100% auto no-repeat var(--poe2-background);
+  background-blend-mode: lighten;
+  mask-image:
+    linear-gradient(0deg, transparent 12%, #000 52%),
+    linear-gradient(90deg, transparent 40%, #000 70%);
+  mask-composite: intersect;
+  pointer-events: none;
+}
+.doc .doc-about {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px var(--poe2-space-3);
+}
+.doc-about > span:first-child {
+  color: var(--poe2-hot);
+  font-size: 14px;
+  font-weight: 650;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+.doc-about small {
+  color: var(--poe2-quiet);
+  font-size: 14px;
+}
+.doc h1 {
+  max-width: min(13em, 68cqw);
+  font: 550 60px / 1.08 var(--poe2-title-font);
+  font-variant-numeric: normal;
+  text-wrap: balance;
+}
+.doc h1 strong {
+  color: var(--poe2-hot);
+  font-style: italic;
+  font-weight: 450;
+}
+.doc .doc-promise {
+  max-width: min(34em, 58cqw);
+  color: var(--poe2-muted);
+  font-size: 18px;
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+.doc-numbers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--poe2-space-2) 40px;
+}
+.doc .doc-numbers {
+  margin-top: var(--poe2-space-2);
+}
+.doc-numbers li {
+  display: flex;
+  align-items: baseline;
+  gap: var(--poe2-space-1);
+}
+.doc-numbers b {
+  font: 550 32px var(--poe2-title-font);
+  font-variant-numeric: normal;
+}
+.doc-numbers span {
+  color: var(--poe2-muted);
+  font-size: 15px;
+}
+
+/* The tabs stay on top while their page scrolls under them. */
+.doc-tabs {
+  position: sticky;
+  z-index: 2;
+  top: 0;
+  display: flex;
+  gap: var(--poe2-space-5);
+  align-items: stretch;
+  min-height: 60px;
+  margin-inline: calc(-1 * var(--poe2-gutter));
+  padding-inline: var(--poe2-gutter);
+  overflow-x: auto;
+  scrollbar-width: none;
+  border-block: 1px solid var(--poe2-line);
+  background: var(--poe2-background);
+}
+.doc-tabs > :is(button, label) {
+  position: relative;
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--poe2-space-1);
+  padding: 0;
+  color: var(--poe2-quiet);
+  font: 500 19px var(--poe2-title-font);
+  font-variant-numeric: normal;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.doc-tabs > :is(button, label):hover {
+  color: var(--poe2-text);
+}
+.doc-tabs > [aria-selected='true'] {
+  color: var(--poe2-hot);
+}
+.doc-tabs > [aria-selected='true']::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: 2px;
+  background: var(--poe2-accent);
+}
+.doc-tabs > :focus-visible {
+  outline: 2px solid var(--poe2-focus);
+  outline-offset: -4px;
+}
+
+/* One tab, or a page without them. */
+.doc-panel > .doc-lead:first-child {
+  padding-top: var(--poe2-space-4);
+}
+.doc .doc-lead {
+  max-width: 44em;
+  color: var(--poe2-muted);
+  font-size: 17px;
+}
+.doc-room {
+  display: grid;
+  gap: 40px;
+  padding-top: 36px;
+}
+.doc-main,
+.doc-beside {
+  display: grid;
+  align-content: start;
+  gap: 48px;
+  min-width: 0;
+}
+.doc-piece {
+  min-width: 0;
+}
+.doc-piece > h3 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--poe2-space-1) var(--poe2-space-2);
+  color: var(--poe2-text);
+  font: 550 27px / 1.2 var(--poe2-title-font);
+  font-variant-numeric: normal;
+}
+.doc-piece > h3 + * {
+  margin-top: var(--poe2-space-3);
+}
+.doc-piece > .doc-lead + :is(ol, ul, table) {
+  margin-top: var(--poe2-space-3);
+}
+.doc h4 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px var(--poe2-space-2);
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+.doc h4 small {
+  color: var(--poe2-quiet);
+  font-size: 14px;
+  font-weight: 450;
+}
+.doc-piece li p {
+  color: var(--poe2-muted);
+  font-size: 15.5px;
+}
+.doc-piece li :is(h4, p) + p {
+  margin-top: 6px;
+}
+
+/* What to say in one or two words beside a title. */
+.doc-tag {
+  display: inline-flex;
+  gap: 6px;
+  margin-block: -2px;
+  padding: 6px 11px;
+  border: 1px solid color-mix(in srgb, currentcolor 45%, transparent);
+  border-radius: 5px 0;
+  corner-shape: bevel;
+  color: var(--poe2-gain);
+  font: 550 13px/1.45 var(--poe2-font);
+}
+.doc-tag[data-kind='skip'] {
+  color: var(--poe2-loss);
+}
+.doc-tag b {
+  font-weight: 700;
+}
+.doc-unsure {
+  color: var(--poe2-quiet);
+  font: italic 13px var(--poe2-title-font);
+  white-space: nowrap;
+}
+.doc-unsure::before {
+  content: '? ';
+  color: var(--poe2-hot);
+  font-weight: 600;
+}
+.doc-name {
+  color: var(--poe2-italic);
+  font-weight: 550;
+  text-decoration: underline dotted var(--poe2-frame);
+  text-underline-offset: 4px;
+}
+.doc-name[role='button'] {
+  cursor: help;
+}
+.doc-name[role='button']:hover {
+  color: var(--poe2-focus);
+}
+.doc-spoiler {
+  display: inline;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--poe2-muted);
+  font: inherit;
+  font-style: italic;
+  text-decoration: underline dotted var(--poe2-frame);
+  text-underline-offset: 4px;
+  white-space: nowrap;
+}
+.doc-spoiler > .icon {
+  display: inline-block;
+  margin-right: 4px;
+  vertical-align: -1px;
+}
+button.doc-spoiler {
+  cursor: pointer;
+}
+button.doc-spoiler:hover {
+  color: var(--poe2-hot);
+}
+.doc-panel > .doc-spoiler,
+.doc-piece > .doc-spoiler {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border-radius: var(--poe2-corner);
+  corner-shape: bevel;
+  background: var(--poe2-soft);
+  font-style: normal;
+  text-decoration: none;
+  margin-top: var(--poe2-space-4);
+  padding: var(--poe2-space-2) var(--poe2-space-3);
+  font-size: 16px;
+}
+.doc-name:focus-visible,
+.doc a:focus-visible,
+.doc-spoiler:focus-visible {
+  outline: 2px solid var(--poe2-focus);
+  outline-offset: 2px;
+}
+.doc-piece li .doc-where b,
+.doc-piece li .doc-hint b {
+  color: var(--poe2-text);
+  font-weight: 600;
+}
+.doc-piece li .doc-gain {
+  display: flex;
+  gap: var(--poe2-space-1);
+  color: var(--poe2-gain);
+}
+.doc-gain > .icon {
+  flex: none;
+  margin-top: 5px;
+}
+.doc-gain .doc-name {
+  color: inherit;
+}
+.doc-piece li .doc-hint {
+  padding-left: var(--poe2-space-2);
+  border-left: 2px solid var(--poe2-accent);
+}
+
+/* Steps: all of them open, one under the other. */
+.doc-piece[data-kind='steps'] > ol {
+  counter-reset: step;
+}
+.doc-piece[data-kind='steps'] li {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr);
+  gap: var(--poe2-space-3);
+  padding-block: 22px;
+  border-top: 1px solid var(--poe2-line);
+  counter-increment: step;
+}
+.doc-piece[data-kind='steps'] li:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+.doc-piece[data-kind='steps'] li::before {
+  content: counter(step, decimal-leading-zero);
+  color: var(--poe2-hot);
+  font: 500 27px/1.1 var(--poe2-title-font);
+  font-variant-numeric: lining-nums;
+}
+.doc-piece[data-kind='steps'] h4 {
+  font: 550 22px/1.3 var(--poe2-title-font);
+  font-variant-numeric: normal;
+}
+.doc-piece[data-kind='steps'] h4 small {
+  font-family: var(--poe2-font);
+}
+.doc-piece[data-kind='steps'] li p {
+  max-width: 44em;
+}
+.doc-piece[data-kind='steps'] li .doc-do {
+  color: color-mix(in srgb, var(--poe2-text) 88%, transparent);
+  font-size: 17px;
+}
+.doc-piece[data-kind='steps'] li > div > p + p {
+  margin-top: 10px;
+}
+.doc-piece[data-kind='steps'] li[data-skip]::before,
+.doc-piece[data-kind='steps'] li[data-skip] h4 > span:first-child {
+  color: var(--poe2-quiet);
+}
+.doc-piece[data-kind='steps'] li[data-skip] .doc-do {
+  color: var(--poe2-quiet);
+  font-size: 15.5px;
+}
+
+/* Names with a drawing: what not to forget, items and gems. */
+.doc-piece > ul[data-pictures] > li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--poe2-space-2);
+}
+.doc-piece > ul:not([data-pictures]) > li > .doc-picture {
+  display: none;
+}
+.doc-picture {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border: 1px solid var(--poe2-frame);
+  border-radius: 50%;
+  background: var(--poe2-well);
+  color: var(--poe2-italic);
+}
+.doc-picture[data-kind='none'] {
+  border-color: transparent;
+  background: none;
+}
+.doc-picture > :is(img, .gem-stone) {
+  width: 76%;
+  height: 76%;
+  object-fit: contain;
+}
+.doc-picture > .gem-stone {
+  width: 88%;
+  height: 88%;
+}
+.doc-picture > .icon {
+  width: 52%;
+  height: 52%;
+}
+.doc-beside > .doc-piece {
+  padding: var(--poe2-space-4);
+  border: 1px solid var(--poe2-line);
+  border-radius: var(--poe2-corner);
+  corner-shape: bevel;
+  background: var(--poe2-surface);
+}
+.doc-beside h3 {
+  font-size: 22px;
+}
+.doc-piece[data-kind='aside'] > ul {
+  display: grid;
+  gap: 20px;
+}
+.doc-piece[data-kind='aside'] h4 {
+  gap: 2px var(--poe2-space-1);
+  font-size: 16px;
+}
+.doc-piece[data-kind='aside'] li p {
+  font-size: 14.5px;
+  line-height: 1.45;
+}
+.doc-piece[data-kind='items'] > ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(250px, 100%), 1fr));
+  gap: var(--poe2-space-4) var(--poe2-space-5);
+}
+.doc-piece[data-kind='items'] .doc-picture {
+  width: 60px;
+  height: 60px;
+}
+.doc-piece[data-kind='items'] > ul[data-pictures] > li {
+  gap: var(--poe2-space-3);
+}
+
+/* Not one the app knows: its words take the place of the drawing. */
+.doc-piece[data-kind='items'] > ul[data-pictures] > li:has(> .doc-picture[data-kind='none']) {
+  grid-template-columns: minmax(0, 1fr);
+}
+.doc-piece[data-kind='items'] .doc-picture[data-kind='none'] {
+  display: none;
+}
+
+/* Cards. */
+.doc-piece[data-kind='cards'] > ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
+  gap: var(--poe2-space-3);
+}
+.doc-piece[data-kind='cards'] li {
+  display: flex;
+  flex-direction: column;
+  padding: 20px var(--poe2-space-4) var(--poe2-space-4);
+  border: 1px solid var(--poe2-line);
+  border-radius: var(--poe2-corner);
+  corner-shape: bevel;
+  background: var(--poe2-surface);
+}
+.doc-piece[data-kind='cards'] h4 {
+  font: 550 20px/1.3 var(--poe2-title-font);
+}
+.doc-piece[data-kind='cards'] li .doc-gain {
+  margin-top: auto;
+  padding-top: var(--poe2-space-2);
+}
+
+/* What comes after what: a road, or a stair where there is no room for it. */
+.doc-piece[data-kind='flow'] > ol {
+  display: grid;
+  gap: var(--poe2-space-4);
+  counter-reset: step;
+}
+.doc-piece[data-kind='flow'] li {
+  position: relative;
+  display: grid;
+  grid-template-columns: 38px minmax(0, 1fr);
+  gap: var(--poe2-space-3);
+  counter-increment: step;
+}
+.doc-piece[data-kind='flow'] li::before {
+  content: counter(step);
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border: 1px solid var(--poe2-accent);
+  border-radius: 50%;
+  background: var(--poe2-lit-background);
+  color: var(--poe2-hot);
+  font: 550 19px var(--poe2-title-font);
+  font-variant-numeric: lining-nums;
+}
+.doc-piece[data-kind='flow'] li:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  inset: 46px auto calc(-1 * var(--poe2-space-4) + 8px) 19px;
+  width: 1px;
+  background: var(--poe2-frame);
+}
+.doc-piece[data-kind='flow'] li > div {
+  padding-top: 7px;
+}
+@container doc (min-width: 820px) {
+  .doc-main:only-child > .doc-piece[data-kind='flow'] > ol[data-count]:not([data-count='1']) {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--poe2-space-5) var(--poe2-space-4);
+  }
+  .doc-main:only-child > .doc-piece[data-kind='flow'] > ol[data-count='2'] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .doc-main:only-child > .doc-piece[data-kind='flow'] > ol:is([data-count='3'], [data-count='6']) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .doc-main:only-child > .doc-piece[data-kind='flow'] > ol[data-count] > li {
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    gap: var(--poe2-space-1);
+  }
+  .doc-main:only-child
+    > .doc-piece[data-kind='flow']
+    > ol[data-count]
+    > li:not(:last-child)::after {
+    inset: 19px calc(-1 * var(--poe2-space-4) + 8px) auto 46px;
+    width: auto;
+    height: 1px;
+  }
+}
+
+/* One beside the other. */
+.doc table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 16px;
+  line-height: 1.45;
+  text-align: left;
+}
+.doc :is(th, td) {
+  padding: 14px var(--poe2-space-4) 14px 0;
+  border-bottom: 1px solid var(--poe2-line);
+  color: var(--poe2-muted);
+  font-weight: 450;
+  vertical-align: baseline;
+}
+.doc thead th {
+  padding-top: 0;
+  color: var(--poe2-quiet);
+  font-size: 14px;
+}
+.doc tbody th {
+  color: var(--poe2-text);
+  font-weight: 600;
+}
+.doc tbody tr:last-child > * {
+  border-bottom: 0;
+}
+.doc :is(th, td) .doc-unsure {
+  margin-left: 10px;
+}
+.doc-cell + .doc-cell::before {
+  content: ' · ';
+}
+
+/* What can go wrong. */
+.doc-piece[data-kind='care'] > h3 > .icon {
+  color: var(--poe2-loss);
+}
+.doc-piece[data-kind='care'] > ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
+  gap: var(--poe2-space-3) var(--poe2-space-5);
+}
+.doc-piece[data-kind='care'] li {
+  padding-left: var(--poe2-space-3);
+  border-left: 2px solid color-mix(in srgb, var(--poe2-loss) 60%, transparent);
+}
+.doc-piece[data-kind='care'] li .doc-hint {
+  padding-left: 0;
+  border-left: 0;
+}
+
+.doc-sources {
+  margin-top: 56px;
+  padding-top: var(--poe2-space-4);
+  border-top: 1px solid var(--poe2-line);
+  font-size: 15px;
+}
+.doc-sources h3 {
+  color: var(--poe2-italic);
+  font: italic 19px var(--poe2-title-font);
+}
+.doc-sources ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--poe2-space-1) var(--poe2-space-5);
+}
+.doc .doc-sources :is(ul, p) {
+  margin-top: var(--poe2-space-1);
+  color: var(--poe2-muted);
+}
+
+/* Still being made: the shape of what comes next. */
+.doc-coming {
+  display: grid;
+  gap: var(--poe2-space-3);
+  max-width: 620px;
+}
+.doc-coming i {
+  height: 14px;
+  border-radius: 3px;
+  background: var(--poe2-soft);
+}
+.doc-coming i:nth-child(1) {
+  width: 46%;
+  height: 22px;
+}
+.doc-coming i:nth-child(3) {
+  width: 78%;
+}
+:root[data-poe2-motion='on'] .doc-coming {
+  animation: doc-coming 1.6s ease-in-out infinite alternate;
+}
+@keyframes doc-coming {
+  to {
+    opacity: 0.45;
+  }
+}
+
+/* Room for what not to forget beside the steps. */
+@container doc (min-width: 660px) {
+  .doc-room[data-beside] {
+    grid-template-columns: minmax(0, 1fr) clamp(220px, 31cqw, 350px);
+    gap: clamp(28px, 5cqw, 64px);
+  }
+  .doc-beside {
+    position: sticky;
+    /* Under the tabs. */
+    top: 84px;
+    align-self: start;
+    max-height: calc(100cqh - 108px);
+    overflow: hidden auto;
+    scrollbar-width: thin;
+    gap: var(--poe2-space-3);
+  }
+}
+@container doc (max-width: 860px) {
+  .doc-opening {
+    min-height: 0;
+    padding: 28px 0 var(--poe2-space-4);
+  }
+  .doc h1 {
+    font-size: 44px;
+  }
+  .doc .doc-promise {
+    font-size: 16.5px;
+  }
+  .doc-tabs {
+    min-height: 50px;
+    gap: var(--poe2-space-4);
+  }
+  .doc-tabs > :is(button, label) {
+    font-size: 17px;
+  }
+  .doc-room {
+    padding-top: 28px;
+  }
+  .doc-main {
+    gap: 40px;
+  }
+  .doc-piece[data-kind='steps'] li {
+    grid-template-columns: 34px minmax(0, 1fr);
+    gap: var(--poe2-space-2);
+    padding-block: 18px;
+  }
+  .doc-piece[data-kind='steps'] li::before {
+    font-size: 22px;
+  }
+  .doc-piece[data-kind='steps'] h4 {
+    font-size: 19.5px;
+  }
+  .doc-piece[data-kind='steps'] li .doc-do {
+    font-size: 16px;
+  }
+  .doc-beside > .doc-piece {
+    padding: var(--poe2-space-3);
+  }
+  .doc-beside h3 {
+    font-size: 19px;
+  }
+}
+@container doc (max-width: 520px) {
+  .doc h1 {
+    max-width: none;
+    font-size: 36px;
+  }
+  .doc .doc-promise {
+    max-width: none;
+  }
+  .doc-opening > .class-art {
+    width: 90cqw;
+    opacity: 0.3;
+  }
+  .doc-numbers {
+    gap: var(--poe2-space-1) var(--poe2-space-4);
+  }
+  .doc-numbers b {
+    font-size: 24px;
+  }
+  .doc :is(th, td) {
+    padding-right: var(--poe2-space-2);
+    font-size: 14.5px;
+  }
+}

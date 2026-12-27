@@ -180,3 +180,62 @@ it('a send joining a running turn carries nothing, and the next thread send carr
   expect(joined.blocks).toEqual(MAIL.blocks)
   expect(text((await bot.send(MAIL, 'agent')).blocks)).toContain(ADDED)
 })
+
+// poe2
+it('counts a message as read only when the agent said so, and no Stop took it back', async () => {
+  const states: Partial<AgentJournalSubmission>[] = [
+    { dispatchState: 'accepted' },
+    { dispatchState: 'accepted', notAnswered: 'stop' },
+    { dispatchState: 'pending' },
+    { dispatchState: 'rejected' },
+    { dispatchState: 'unknown' }
+  ]
+  const read: boolean[] = []
+  for (const state of [...states, undefined]) {
+    const ride = structuredAgentSessionRideAlong(
+      {
+        sessionId: 's1',
+        journal: { reads: { submission: async () => state } },
+        turnContext: {
+          plan: async () => null,
+          mentions: async (_, __, sent) => {
+            read.push(await sent.wasRead('before'))
+            return null
+          }
+        } satisfies AgentSessionHandoverContext['turnContext']
+      } as unknown as AgentSessionHandoverContext,
+      submission('user'),
+      ATTACHMENT
+    )
+    await ride.claim(1, AGENT_JOURNAL_THREAD_SCOPE)
+    await ride.taken(1)
+  }
+  expect(read).toEqual([true, false, false, false, false, false])
+})
+
+it('tells where the agent last shortened the conversation', async () => {
+  const rows = [
+    { kind: 'status', text: 'Context compacted', presentation: 'compaction' },
+    { kind: 'status', text: 'something else' }
+  ]
+  const at: number[] = []
+  const visitItems = async (_: unknown, visit: (...row: readonly unknown[]) => void) =>
+    rows.forEach((row, index) => visit(`row-${index}`, 7 + index, row))
+  const ride = structuredAgentSessionRideAlong(
+    {
+      sessionId: 's1',
+      journal: { reads: { visitItems } },
+      turnContext: {
+        plan: async () => null,
+        mentions: async (_, __, sent) => {
+          at.push(await sent.shortenedAt())
+          return null
+        }
+      } satisfies AgentSessionHandoverContext['turnContext']
+    } as unknown as AgentSessionHandoverContext,
+    submission('user'),
+    ATTACHMENT
+  )
+  await ride.claim(1, AGENT_JOURNAL_THREAD_SCOPE)
+  expect(at).toEqual([7])
+})

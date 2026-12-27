@@ -1,4 +1,5 @@
 import { join } from 'node:path'
+import { OWN_HOUSE_ENV } from '@orca/process-host/ai-child-env'
 import type { ClaudeProfileRouter } from '../../../claude-accounts/profiles/routing/claude-profile-router'
 import { AgentSessionPreSpawnError } from '../../../native-chat/agent-session-wire/providers/structured-agent-session-adapter-errors'
 import { resolveSessionFilePath } from '../../../native-chat/session-file-resolver'
@@ -50,6 +51,20 @@ export async function claudeLaunchResumesTranscript(input: {
   if (input.leafUuid === null && !input.followDesktopSelection) {
     return false
   }
+  const elsewhere = (): AgentSessionPreSpawnError =>
+    new AgentSessionPreSpawnError(new Error('claude transcript is not in the selected account'), {
+      reason: 'historyInOtherAccount'
+    })
+  // poe2: a chat that began on another account may have its history in the person's own folder, where
+  // the app does not look. Resuming it could only fail, so it says why.
+  if (
+    process.env[OWN_HOUSE_ENV] &&
+    input.leafUuid !== null &&
+    !input.ephemeral &&
+    input.recordHome !== claudeConfigDir
+  ) {
+    throw elsewhere()
+  }
   const otherHomes = router
     ? [input.recordHome, ...router.accountHomes(), router.systemDefaultHome()]
     : input.followDesktopSelection
@@ -57,10 +72,7 @@ export async function claudeLaunchResumesTranscript(input: {
       : []
   for (const home of otherHomes.filter((home) => home !== claudeConfigDir)) {
     if (await hasTranscript({ providerSessionId, claudeConfigDir: home, cwd })) {
-      throw new AgentSessionPreSpawnError(
-        new Error('claude transcript is not in the selected account'),
-        { reason: 'historyInOtherAccount' }
-      )
+      throw elsewhere()
     }
   }
   // Ephemeral runs write no transcript, so a saved leaf starts fresh when no home holds one.

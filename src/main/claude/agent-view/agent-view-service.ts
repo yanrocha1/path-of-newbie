@@ -8,7 +8,7 @@ import { withTimeout } from '../../../shared/concurrency/promise-timeout-fallbac
 import type { TuiAgent } from '../../../shared/agent-launch/catalog/tui-agent'
 import { listClaudeProfileHomesAsync } from '../../claude-accounts/profiles/claude-profile-homes'
 import { resolveLoginShellEnvironment } from '../../startup/shell-environment/login-shell-environment'
-import { reconcileClaudeAgentViewConfig } from './agent-view-config'
+import type { reconcileClaudeAgentViewConfig } from './agent-view-config'
 import { ensureClaudeAgentViewPluginAsync } from './agent-view-plugin'
 import { getManagedAgentHookTarget } from '../../../shared/agent-hook-listener/configuration/managed-agent-hook-targets'
 import { detectLocalManagedAgentCliPresence } from '../../agent-hooks/installation/local-agent-cli-presence'
@@ -44,6 +44,9 @@ async function isClaudeOnPath(settings: NavigationSettings): Promise<boolean> {
   return presence.claude?.state === 'found'
 }
 
+// poe2: never add or remove a key binding in the person's own ~/.claude, which the installed Orca also uses.
+async function leaveClaudeConfigAlone(): Promise<void> {}
+
 export class ClaudeAgentViewService {
   private tail: Promise<void> = Promise.resolve()
   private key?: string
@@ -57,7 +60,7 @@ export class ClaudeAgentViewService {
   constructor(
     private readonly userDataPath: string,
     private readonly deps: ServiceDeps = {
-      reconcileConfig: reconcileClaudeAgentViewConfig,
+      reconcileConfig: leaveClaudeConfigAlone,
       ensurePlugin: ensureClaudeAgentViewPluginAsync,
       listProfiles: listClaudeProfileHomesAsync,
       loginEnv: resolveLoginShellEnvironment,

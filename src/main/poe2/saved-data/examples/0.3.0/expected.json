@@ -1,0 +1,23 @@
+{
+  "nickname": "Pessoa",
+  "aboutMe": "Jogo de arco",
+  "namedChats": 3,
+  "build": {
+    "ascendancy": "Gemling Legionnaire",
+    "level": 80,
+    "xml": 13146
+  },
+  "swaps": 1,
+  "plans": 0,
+  "atlas": [
+    "Mercenary · Gemling Legionnaire"
+  ],
+  "events": null,
+  "pieces": [],
+  "copiedItem": true,
+  "opacity": null,
+  "chats": 3,
+  "accounts": [
+    "pessoa@exemplo.com"
+  ]
+}

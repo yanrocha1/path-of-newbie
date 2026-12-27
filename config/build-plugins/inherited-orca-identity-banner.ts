@@ -1,6 +1,7 @@
 // Rolldown loads a shared chunk's dependencies (thousands of modules) before an entry's first import
 // runs, so the built Electron host entries drop inherited Orca identity from their banner instead.
 import type { Plugin } from 'vite'
+import { LICENSE_NOTICE } from './license-notice'
 import {
   AGENT_TEAMS_TEAM_ID_ENV,
   INHERITED_ORCA_IDENTITY_ENV_KEYS,
@@ -29,9 +30,12 @@ export function createInheritedOrcaIdentityDropBanner(): string {
 `
 }
 
-/** Whether the drop is the first code `code` runs: only a hashbang or "use strict" may precede it. */
+/** Whether the drop is the first code `code` runs: only a hashbang, "use strict" or our notice may precede it. */
 export function runsInheritedOrcaIdentityDropFirst(code: string): boolean {
-  const head = code.replace(/^#![^\n]*\n/, '').replace(/^\s*(["'])use strict\1;?\s*/, '')
+  const head = code
+    .replace(LICENSE_NOTICE, '') // poe2: a comment runs nothing.
+    .replace(/^#![^\n]*\n/, '')
+    .replace(/^\s*(["'])use strict\1;?\s*/, '')
   return head.startsWith(MARKER)
 }
 

@@ -19,6 +19,7 @@ import {
   readPersistedHttp1CompatibilityMode
 } from './network-compatibility/http1-compatibility-profile-state'
 import { declineBackgroundClientCertificates } from './network-compatibility/background-client-certificate-guard'
+import { POE2_APP_IDENTITY } from '../../shared/poe2/app-identity'
 
 const DEV_PARENT_SHUTDOWN_GRACE_MS = 3000
 const HTTP1_COMPATIBILITY_ENV_VAR = 'ORCA_DISABLE_HTTP2'
@@ -197,6 +198,13 @@ export function patchPackagedProcessPath(): void {
   }
 }
 
+export function applyDevAppNameBeforePreflight(isDev: boolean): void {
+  // poe2: isolate dev userData from installed Orca before preflight reads app.getName().
+  if (isDev) {
+    app.setName(POE2_APP_IDENTITY.devUserDataDirName)
+  }
+}
+
 export function configureDevUserDataPath(isDev: boolean): void {
   const e2eConfig = getMainE2EConfig()
   if (e2eConfig.userDataDir) {
@@ -223,8 +231,8 @@ export function configureDevUserDataPath(isDev: boolean): void {
     app.setPath('userData', overrideUserDataPath)
     return
   }
-  // Why: launches that bypass the dev runner still need a dev-only path, or they overwrite the packaged app's runtime pointer under userData and break the orca CLI.
-  app.setPath('userData', join(app.getPath('appData'), 'orca-dev'))
+  // poe2: use our own dev userData directory so we never collide with installed Orca or orca-dev.
+  app.setPath('userData', join(app.getPath('appData'), POE2_APP_IDENTITY.devUserDataDirName))
 }
 
 function areSameE2EHomePath(left: string, right: string): boolean {
@@ -253,8 +261,8 @@ export function configureOrcaUserDataPathEnv(): void {
 
 export function shouldInstallManagedHooks(isDev: boolean): boolean {
   void isDev
-  // Codex hooks now target Orca-owned homes; retain installation until every agent has its own seam.
-  return true
+  // poe2: never write managed agent hooks into ~/.orca or external agent configs in HOME.
+  return false
 }
 
 export function installDevParentDisconnectQuit(isDev: boolean): void {

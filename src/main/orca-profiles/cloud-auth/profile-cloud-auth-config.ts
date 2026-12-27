@@ -37,11 +37,20 @@ function endpoint(baseUrl: string, path: string): string {
   return new URL(path, `${baseUrl}/`).toString()
 }
 
+// poe2: disable Orca Cloud endpoints (login.onorca.dev, relay.onorca.dev, connector.orca.dev).
+const isOrcaCloudDisabled = (): boolean => true
+
 export function getOrcaCloudAuthConfig(
   env: NodeJS.ProcessEnv = process.env,
   packaged: boolean = isPackagedOrcaBuild(),
   managed: boolean = isDeviceManaged()
 ): { configured: true; config: OrcaCloudAuthConfig } | { configured: false; setupMessage: string } {
+  if (isOrcaCloudDisabled()) {
+    return {
+      configured: false,
+      setupMessage: 'Orca Cloud sign-in is disabled in this build.'
+    }
+  }
   // Packaged managed builds pin first-party endpoints so local env vars cannot spoof orca-cloud.
   const effectiveEnv: NodeJS.ProcessEnv = packaged && managed ? {} : env
   // Plain HTTP token endpoints are development-only.

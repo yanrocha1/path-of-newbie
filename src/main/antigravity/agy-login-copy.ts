@@ -15,6 +15,7 @@ import {
 } from './native-file-credential-switch-wait'
 import { reconcileAbandonedAntigravityCredentialSwitch } from './native-file-credentials'
 import { AGY_UNIFIED_SESSION_FLAG, syncAgyUnifiedSessionFlag } from './agy-unified-session'
+import { loginFilesClosed } from '../../shared/poe2/login-files'
 
 const TOKEN_FILE = 'antigravity-oauth-token'
 const TEMP = new RegExp(`^${TOKEN_FILE}\\..+\\.tmp$`)
@@ -84,6 +85,9 @@ async function copyAgyLoginFile(
   userHome: string,
   google: boolean
 ): Promise<boolean | 'pending'> {
+  if (loginFilesClosed()) {
+    return false
+  }
   const file = join(folder, TOKEN_FILE)
   const target = join(userHome, '.gemini', 'antigravity-cli', TOKEN_FILE)
   let recoveredFromSwitch = false

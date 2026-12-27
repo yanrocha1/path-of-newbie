@@ -1,0 +1,96 @@
+/* The followed build file: one line above the conversation, or the card that asks. */
+.poe2 :is(.follow-line, .follow-choice) {
+  flex: none;
+  margin: var(--poe2-space-1) var(--poe2-chat-gutter) 0;
+  border: 1px solid var(--poe2-line);
+  border-radius: 10px;
+  background: var(--poe2-surface);
+  color: var(--poe2-text);
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.poe2 main > .app-notices :is(.follow-line, .follow-choice) {
+  margin: var(--poe2-space-2) var(--poe2-gutter) 0;
+}
+.poe2 .follow-line {
+  display: flex;
+  align-items: center;
+  gap: var(--poe2-space-2);
+  padding: var(--poe2-space-1) var(--poe2-space-1) var(--poe2-space-1) var(--poe2-space-2);
+}
+.poe2 .follow-line > .icon {
+  flex: none;
+}
+.poe2 .follow-line > p {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  padding: 3px 0;
+  color: var(--poe2-muted);
+  font-size: 13px;
+  line-height: 1.4;
+}
+.poe2 .follow-line[data-warning] > p {
+  color: var(--poe2-text);
+}
+.poe2 .follow-line > button {
+  flex: none;
+  min-height: 32px;
+  border-radius: 6px;
+  color: var(--poe2-focus);
+  cursor: pointer;
+}
+.poe2 .follow-line > .action {
+  padding: 0 var(--poe2-space-2);
+  font-weight: 650;
+}
+.poe2 .follow-line > .close {
+  display: grid;
+  place-items: center;
+  width: 32px;
+}
+.poe2 .follow-line > button:hover {
+  background: var(--poe2-tint);
+}
+.poe2 .follow-line > button:focus-visible {
+  outline: 2px solid var(--poe2-focus);
+  outline-offset: -2px;
+}
+.poe2 .follow-choice {
+  max-height: 60%;
+  overflow: auto;
+  padding: var(--poe2-space-2) var(--poe2-space-3) var(--poe2-space-3);
+  border-color: var(--poe2-frame);
+}
+.poe2 .follow-choice h3 {
+  margin: 0;
+  font: 600 18px/1.3 var(--poe2-title-font);
+}
+.poe2 .follow-choice p {
+  margin: 4px 0 0;
+  color: var(--poe2-muted);
+  font-size: 13px;
+  line-height: 1.45;
+}
+.poe2 .follow-choice p.warning {
+  color: var(--poe2-hot);
+}
+.poe2 .follow-choice ul {
+  margin: var(--poe2-space-1) 0;
+  padding: 0;
+  list-style: none;
+}
+.poe2 .follow-choice li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px var(--poe2-space-1);
+  padding: var(--poe2-space-1) 0;
+  border-top: 1px solid var(--poe2-line);
+}
+.poe2 .follow-choice li .was {
+  color: var(--poe2-muted);
+}
+.poe2 .follow-choice li > .icon {
+  flex: none;
+}

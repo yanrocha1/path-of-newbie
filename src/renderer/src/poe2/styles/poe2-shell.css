@@ -1,0 +1,543 @@
+/* The conversation on the left, the tabs on the right; narrow windows show one at a time. */
+@scope (.poe2) to (.poe2-native) {
+  .shell {
+    display: flex;
+    height: 100%;
+  }
+  aside {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    background: var(--poe2-chat-background);
+  }
+  aside > * {
+    position: relative;
+  }
+  /* Orca's drag handle: a thin line that lights up under the pointer. */
+  .chat-divider {
+    position: relative;
+    z-index: 5;
+    flex: none;
+    width: 1px;
+    /* It starts under the band, which runs from side to side without a seam. */
+    background: linear-gradient(
+      var(--poe2-surface) calc(var(--poe2-bar) - 1px),
+      var(--poe2-line) 0
+    );
+    outline: none;
+    cursor: col-resize;
+    -webkit-app-region: no-drag;
+  }
+  .chat-divider::before {
+    content: '';
+    position: absolute;
+    inset: 0 -5px;
+  }
+  /* Orca's own line is brighter and runs through the band: at rest ours is the one. */
+  .chat-divider:not(:hover, :focus-visible, .is-dragging) > .panel-drag-handle-band::before {
+    opacity: 0;
+  }
+  .alone > :is(main, .chat-divider) {
+    display: none;
+  }
+  .alone .brandbar {
+    padding-right: calc(var(--window-controls-width, 0px) + var(--poe2-chat-gutter));
+  }
+  main {
+    container: panel / inline-size;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-width: 0;
+  }
+
+  .brandbar .icons {
+    display: flex;
+    gap: var(--poe2-space-1);
+  }
+  .brandbar .icons button {
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border: 1px solid var(--poe2-line);
+  }
+  .brandbar .icons button:hover {
+    border-color: var(--poe2-frame);
+    background: var(--poe2-tint);
+  }
+  .brandbar .icons button:disabled {
+    border-color: var(--poe2-line);
+    background: none;
+    opacity: 0.45;
+  }
+  .brandbar .icons button:active {
+    background: var(--poe2-soft);
+  }
+  .brandbar {
+    container: brandbar / inline-size;
+    justify-content: space-between;
+    gap: var(--poe2-space-2);
+    padding: 0 var(--poe2-chat-gutter);
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: var(--poe2-space-2);
+    min-width: 0;
+    font: 600 24px var(--poe2-title-font);
+    white-space: nowrap;
+  }
+  .brand img {
+    flex: none;
+  }
+  .brand span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .brand i {
+    color: var(--poe2-hot);
+    font-weight: 400;
+  }
+  @container brandbar (max-width: 360px) {
+    .brand {
+      gap: var(--poe2-space-1);
+      font-size: 19px;
+    }
+    .brand img {
+      width: 48px;
+      height: 48px;
+    }
+  }
+  .brand-face {
+    display: none;
+  }
+  .brandbar .back {
+    display: none;
+    color: var(--poe2-hot);
+  }
+  .content {
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
+  }
+  .open-chat {
+    display: none;
+  }
+  .panel-notice {
+    padding: var(--poe2-space-3) var(--poe2-gutter);
+    border-bottom: 1px solid var(--poe2-line);
+  }
+  .app-notices {
+    display: contents;
+  }
+  .app-notices > :not([hidden]) {
+    display: flex;
+    flex: 0 1 auto;
+    flex-direction: column;
+    min-height: 0;
+  }
+  .app-notices > :focus-visible {
+    outline-offset: -2px;
+  }
+  .notice-spoken {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .chat-column .panel-notice {
+    padding-inline: var(--poe2-chat-gutter);
+  }
+  .chat-column .status-notice {
+    flex-wrap: wrap;
+    gap: var(--poe2-space-3);
+  }
+  .chat-column .campaign-answers {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+  .chat-column .campaign-answers > button {
+    min-width: min-content;
+    white-space: normal;
+  }
+  .chat-column .status-notice > div:not(.campaign-answers) {
+    flex: 1 1 220px;
+  }
+  /* As on the right side: cut corners would leave gaps in an outline. */
+  .chat-column .status-notice .secondary {
+    border-radius: 8px;
+    clip-path: none;
+  }
+  .more-notices {
+    flex: none;
+    flex-wrap: wrap;
+    gap: 2px var(--poe2-space-2);
+    min-height: 32px;
+    padding: 4px var(--poe2-gutter);
+    color: var(--poe2-muted);
+    font-size: 13px;
+    text-align: left;
+  }
+  .more-notices b {
+    color: var(--poe2-hot);
+    font-weight: 550;
+  }
+  .more-notices:hover b {
+    text-decoration: underline;
+  }
+  .more-notices:focus-visible {
+    outline-offset: -2px;
+  }
+  .chat-column > .more-notices {
+    padding-inline: var(--poe2-chat-gutter);
+  }
+  .campaign-answers {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--poe2-space-2);
+    margin-left: auto;
+  }
+  /* One above the other, both as wide. */
+  .campaign-answers > button {
+    flex-grow: 1;
+    justify-content: center;
+    white-space: nowrap;
+  }
+  .panel-empty {
+    max-width: 860px;
+    padding: 56px var(--poe2-gutter);
+  }
+
+  .poe2-chat {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+  }
+  .account {
+    display: grid;
+    gap: var(--poe2-space-2);
+    justify-items: start;
+    padding: var(--poe2-space-2) var(--poe2-chat-gutter);
+  }
+  .account h2 {
+    margin-bottom: 4px;
+  }
+  .account p {
+    color: var(--poe2-muted);
+  }
+  .account .buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--poe2-space-2);
+  }
+  /* The way to the first answer: one row per step, only the current one open. */
+  .guide {
+    display: grid;
+    width: 100%;
+    max-width: 650px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    text-align: left;
+  }
+  .guide li {
+    display: flex;
+    gap: var(--poe2-space-3);
+    padding: var(--poe2-space-3) 0;
+    border-top: 1px solid var(--poe2-line);
+  }
+  .guide li:not([aria-current]),
+  .guide li:not([aria-current]) h3 {
+    color: var(--poe2-muted);
+  }
+  .guide li > div {
+    display: grid;
+    flex: 1;
+    gap: var(--poe2-space-2);
+    justify-items: start;
+    min-width: 0;
+  }
+  .guide h3 small {
+    margin-left: var(--poe2-space-2);
+    color: var(--poe2-gain);
+    font: 14px var(--poe2-font);
+  }
+  .guide-icon {
+    flex: none;
+    width: 24px;
+  }
+  .guide li:not([aria-current]) .guide-icon {
+    opacity: 0.7;
+  }
+  .guide .loss {
+    color: var(--poe2-loss);
+  }
+  .guide .action {
+    display: flex;
+    align-items: center;
+    gap: var(--poe2-space-1);
+  }
+  .guide-progress {
+    display: grid;
+    gap: var(--poe2-space-1);
+    width: 100%;
+  }
+  .guide-progress progress {
+    width: 100%;
+    height: 8px;
+    appearance: none;
+    overflow: hidden;
+    background: var(--poe2-soft);
+  }
+  .guide-progress progress::-webkit-progress-bar {
+    background: var(--poe2-soft);
+  }
+  .guide-progress progress::-webkit-progress-value {
+    background: var(--poe2-hot);
+  }
+  details > summary {
+    width: fit-content;
+    color: var(--poe2-hot);
+    cursor: pointer;
+  }
+  details[open] > summary {
+    margin-bottom: var(--poe2-space-2);
+  }
+  details li + li {
+    margin-top: var(--poe2-space-2);
+  }
+  details > :not(summary) + * {
+    margin-top: var(--poe2-space-2);
+  }
+}
+
+@container app (max-width: 1240px) {
+  .poe2 .brandbar .brand {
+    font-size: 21px;
+  }
+}
+@container app (max-width: 1000px) {
+  .poe2 .brandbar .brand {
+    gap: var(--poe2-space-1);
+    font-size: 18px;
+  }
+  .poe2 .brandbar .brand img {
+    width: 48px;
+  }
+}
+/* A notice scrolls inside its own place, and never takes that of the field to write in. */
+.poe2 .app-notices > :not([hidden]) {
+  overflow: auto;
+  scrollbar-width: thin;
+}
+.poe2 main > .app-notices > :not([hidden]) {
+  max-height: 50%;
+}
+.poe2 .chat-column:has(> .app-notices > :not([hidden])) > .chat-stage {
+  /* The field with what is around it, at any size of the text. */
+  min-height: calc(164px + 2.8 * var(--poe2-chat-size, 15px));
+}
+/* Under a notice the first of the questions to begin with would be cut in half. */
+@media (max-height: 1000px) {
+  .poe2
+    .chat-column:has(> .app-notices > :not([hidden])):not(:has(.folded[data-line='true']))
+    .welcome
+    .starters {
+    display: none;
+  }
+}
+@media (max-height: 620px) {
+  .poe2 .app-notices .panel-notice {
+    padding-block: 8px;
+  }
+  .poe2 .app-notices .status-notice {
+    gap: 8px;
+  }
+  .poe2 .app-notices .status-notice > .icon {
+    display: none;
+  }
+  .poe2 .chat-column:has(> .app-notices > :not([hidden])) .poe2-compose textarea {
+    max-height: 2.8em;
+  }
+  /* The invitation would be cut in half under the notice; the field to write in says the same. */
+  .poe2
+    .chat-column:has(> .app-notices > :not([hidden])):not(:has(.folded[data-line='true']))
+    .welcome:has(.starters) {
+    :is(h2, p, .starters) {
+      display: none;
+    }
+  }
+  /* Under one line only the last question has no room. */
+  .poe2 .chat-column:has(.folded[data-line='true']) .starters > :nth-child(n + 3) {
+    display: none;
+  }
+  /* The account and its limit are also in Settings: the notice needs their line more. */
+  .poe2 .chat-column:has(> .app-notices > :not([hidden])) .compose-footer {
+    display: none;
+  }
+  .poe2 .chat-column:has(> .app-notices > :not([hidden])) > .chat-stage {
+    min-height: calc(126px + 2.8 * var(--poe2-chat-size, 15px));
+  }
+}
+/* Lower still, only the field itself is left under a notice. */
+@media (max-height: 520px) {
+  .poe2 .chat-column:has(> .app-notices > :not([hidden])) {
+    > .chat-stage {
+      min-height: calc(82px + 2.8 * var(--poe2-chat-size, 15px));
+    }
+    .poe2-compose :is(.compose-note, .compose-footer) {
+      display: none;
+    }
+    .welcome {
+      padding-block: 0;
+    }
+    .poe2-chat :has(> .companion-composer) {
+      padding-top: 0;
+    }
+  }
+}
+@container app (max-width: 760px) {
+  .poe2 .chat-divider {
+    display: none;
+  }
+  .poe2 .shell.chatting > main {
+    display: none;
+  }
+  .poe2 .brandbar {
+    padding-right: calc(var(--window-controls-width, 0px) + 20px);
+  }
+  .poe2 .brandbar .back {
+    display: flex;
+  }
+  .poe2 .brandbar .brand {
+    display: none;
+  }
+  .poe2 .brandbar .brand-face {
+    display: block;
+  }
+  /* The tabs move to the bottom, so the window needs its own strip to be dragged by. It says the
+     app's name, as a window's title does. */
+  .poe2 .shell > main::before {
+    content: 'Path of Newbie' / '';
+    flex: none;
+    height: 36px;
+    padding: 0 calc(var(--window-controls-width, 0px) + 16px) 0 16px;
+    overflow: hidden;
+    color: var(--poe2-muted);
+    font: 600 14px/36px var(--poe2-title-font);
+    white-space: nowrap;
+    background: var(--poe2-surface);
+    -webkit-app-region: drag;
+  }
+  .poe2 .open-chat {
+    display: flex;
+    flex: none;
+    order: 2;
+    height: 48px;
+    margin: var(--poe2-space-2) var(--poe2-space-3);
+    padding: 0 var(--poe2-space-3);
+    border: 1px solid var(--poe2-frame);
+    color: var(--poe2-hot);
+  }
+  .poe2 .open-chat .icon:last-child {
+    margin-left: auto;
+  }
+  /* An item copied while a tab is open: it has to be noticed. */
+  .poe2 .open-chat[data-item] {
+    height: auto;
+    min-height: 56px;
+    padding-block: var(--poe2-space-1);
+    border-color: var(--poe2-accent);
+    background: var(--poe2-accent);
+    color: var(--poe2-ink);
+    text-align: left;
+  }
+  .poe2 .open-chat .icon {
+    flex: none;
+  }
+  .poe2 .open-chat > span {
+    min-width: 0;
+    line-height: 1.3;
+  }
+  .poe2 .open-chat small {
+    display: block;
+    overflow: hidden;
+    font-size: 13px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
+/* The reused Orca conversation, in the app's colours. */
+.poe2-native,
+[data-activity-portal-container],
+[data-slot='dialog-content'] {
+  --background: var(--poe2-chat-background);
+  --foreground: var(--poe2-text);
+  --card: var(--poe2-surface);
+  --card-foreground: var(--poe2-text);
+  --popover: var(--poe2-surface);
+  --floating-surface: var(--poe2-surface);
+  --popover-foreground: var(--poe2-text);
+  --primary: var(--poe2-accent);
+  --primary-foreground: var(--poe2-ink);
+  --secondary: var(--poe2-soft);
+  --secondary-foreground: var(--poe2-text);
+  --muted: var(--poe2-soft);
+  --muted-foreground: var(--poe2-muted);
+  --accent: var(--poe2-tint);
+  --accent-foreground: var(--poe2-text);
+  --border: var(--poe2-line);
+  --input: var(--poe2-line);
+  --ring: var(--poe2-focus);
+  --chat-source-background: var(--poe2-chat-background);
+  --chat-source-foreground: var(--poe2-text);
+  --chat-source-muted-foreground: var(--poe2-muted);
+  --chat-user-message: var(--poe2-soft);
+}
+.poe2-native {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  overflow: hidden;
+  color: var(--foreground);
+  font-family: var(--poe2-font);
+  user-select: text;
+}
+
+/* A piece the AI points at. The number is drawn, not written, so copying takes only the words. */
+.poe2-native .poe2-mark {
+  display: inline;
+  color: var(--poe2-hot);
+  font: inherit;
+  font-weight: 650;
+  text-align: inherit;
+  text-decoration: underline dotted 1px;
+  text-underline-offset: 4px;
+  cursor: pointer;
+  user-select: text;
+}
+.poe2-native .poe2-mark:hover {
+  color: var(--poe2-focus);
+}
+.poe2-native .poe2-mark:focus-visible {
+  outline: 2px solid var(--poe2-focus);
+  outline-offset: 2px;
+}
+.poe2-native .poe2-mark::after {
+  content: attr(data-number);
+  display: inline-grid;
+  place-items: center;
+  width: 21px;
+  height: 21px;
+  margin-left: var(--poe2-space-1);
+  border-radius: 50%;
+  background: var(--poe2-accent);
+  color: var(--poe2-ink);
+  font: 750 14px/1 var(--poe2-font);
+  vertical-align: 1px;
+}

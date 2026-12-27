@@ -35,6 +35,8 @@ import type { StructuredAgentLaunchPartResolver } from '../../../runtime/agent-s
 import type { CodexStructuredLaunch } from '../session-lifecycle/codex-structured-session-state'
 import { codexStructuredPermissionPolicy } from '../../../../shared/agent-launch/permissions/codex-permission-policy'
 import { codexArgsMcpServerNames, codexStructuredLaunchArgs } from './codex-structured-launch-args'
+import { assertPoe2GameHelperMode } from '../../../poe2/ai/allowed-agents'
+import { CODEX_HELPER_PROGRAM_ARGS, codexHelperHistory } from '../../../poe2/ai/codex'
 import { codexReadOnlyThreadConfig } from '../prompts/codex-structured-read-only'
 import { codexOrcaHooksOffArgs } from './codex-structured-orca-hooks-off'
 import { getSystemCodexHomePath } from '../../configuration/homes/codex-home-paths'
@@ -146,6 +148,8 @@ export function codexStructuredLaunchPart(
   return async (basis) => {
     const { record } = basis
     const recordHome = requireLegacyAgentSessionAccountHome(record.accountHome)
+    // poe2: fail closed if Codex launch resolution is ever reached without game-helper locks.
+    assertPoe2GameHelperMode('codex', basis.readOnly)
     const { command, prefixArgs, configuredProgram } = await resolveCodexStructuredInvocation({
       ...(deps.resolveCommand ? { resolveCommand: deps.resolveCommand } : {}),
       refreshEnvironmentAfterMiss: basis.refreshAfterMissingProgram,
@@ -219,6 +223,12 @@ export function codexStructuredLaunchPart(
           resumeThreadId,
           head.mintedAtFence
         )))
+    // poe2: the helper's thread is never saved by Codex, so a new start is told what was said.
+    const helper = basis.readOnly === 'game-helper'
+    const history =
+      helper && resumeThreadId
+        ? codexHelperHistory((await deps.savedSession.outline?.(record.sessionId)) ?? [])
+        : []
     return {
       launch: {
         command,
@@ -228,7 +238,13 @@ export function codexStructuredLaunchPart(
         // A token this app's tool relay issued for this run ends with it, so the agent does too.
         ...(tools.appBound ? { appBoundGrants: true as const } : {}),
         // Before the user's args: a later -c table replaces this one, so their hooks.state wins.
-        args: [...prefixArgs, ...codexOrcaHooksOffArgs(codexHome), ...args, 'app-server'],
+        args: [
+          ...prefixArgs,
+          ...codexOrcaHooksOffArgs(codexHome),
+          ...args,
+          ...(helper ? CODEX_HELPER_PROGRAM_ARGS : []),
+          'app-server'
+        ],
         codexHome: accountHome.path,
         resumeThreadId,
         ...(supersedeIfUnsaved ? { supersedeIfUnsaved } : {}),
@@ -251,7 +267,8 @@ export function codexStructuredLaunchPart(
           : {}),
         ...(threadConfig ? { threadConfig } : {}),
         ...(basis.readOnly && threadConfig ? { readOnly: basis.readOnly } : {}),
-        ...(basis.toolFree ? { ephemeral: true as const } : {})
+        ...(basis.toolFree || helper ? { ephemeral: true as const } : {}),
+        ...(history.length > 0 ? { history } : {})
       },
       env: withNativeChatVisualsEnv(
         withSessionMcpToolsEnv(

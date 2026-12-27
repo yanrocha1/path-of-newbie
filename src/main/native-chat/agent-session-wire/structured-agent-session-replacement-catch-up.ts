@@ -48,7 +48,10 @@ export function owedHistoryCatchUp(
     : record?.forkedFrom?.portable && context === undefined
       ? `fork-${record.sessionId}`
       : undefined
-  return record && linkId ? { linkId, announce: formatAgentTypeLabel(record.provider) } : undefined
+  // poe2: the person just chose the message to edit; a notice about it would only confuse.
+  return record && linkId
+    ? { linkId, ...(rewound ? {} : { announce: formatAgentTypeLabel(record.provider) }) }
+    : undefined
 }
 
 type CatchUp = {

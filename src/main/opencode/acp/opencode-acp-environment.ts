@@ -1,6 +1,8 @@
 import { restoreOrStripOverlayEnv } from '../../../shared/agent-launch/startup/agent-overlay-env'
 import { getAppEnvironment } from '../../../shared/app-lifecycle/app-environment'
 import { isOpenCodeLegacySharedConfigDir } from '../status-hooks/legacy-shared-config-dir'
+// poe2: strip every env var outside the short OpenCode allowlist so no personal API keys leak.
+import { disallowedOpenCodeEnvKeys } from '../../poe2/ai/opencode'
 
 const ORCA_ENV_PREFIXES = ['ORCA_OPENCODE_', 'ORCA_DATA_ACCOUNT_']
 const ACCOUNT_ENV_KEYS = ['XDG_DATA_HOME', 'XDG_STATE_HOME', 'OPENCODE_DB', 'OPENCODE_AUTH_CONTENT']
@@ -52,7 +54,12 @@ export function scrubOpenCodeAcpEnvironment(
       removed.push(key)
     }
   }
-  return removed
+  // poe2: deny-by-default env allowlist — remove every API key / cloud token / non-allowed var.
+  for (const key of disallowedOpenCodeEnvKeys(env, inherited)) {
+    delete env[key]
+    removed.push(key)
+  }
+  return [...new Set(removed)]
 }
 
 function orcaUserDataPath(): string | null {

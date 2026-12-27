@@ -3,6 +3,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { LOCAL_EXECUTION_HOST_ID } from '../../../shared/execution-host/execution-host'
+import { hasAppEnvironment, setAppEnvironment } from '../../../shared/app-lifecycle/app-environment'
 import type { AgentSessionRecord } from '../../../shared/agent-session/lifecycle/agent-session-record'
 import type { DaemonClient } from '../../daemon/transport/client/daemon-client'
 import { resolveProviderChildEnv } from '../../provider-process/provider-process-launch'
@@ -12,6 +13,11 @@ import {
   createAcpStructuredLaunchResolver,
   TEST_SPAWN_TOKEN
 } from '../../runtime/agent-session/launch/structured-agent-launch-composition.test-support'
+import {
+  forgetPretendKeys,
+  keyChat,
+  pretendKeys
+} from '../../poe2/api-keys/pretend-keys.test-support'
 import { acpLaunchSpecFor } from './acp-launch-registry'
 import { resolveAcpLaunchInvocation } from './acp-structured-launch-resolution'
 
@@ -78,9 +84,23 @@ describe('opencode2 ACP launch OPENCODE_CONFIG_DIR delivery', () => {
     botHome = join(root, 'bot-home')
     await mkdir(dataDirectory, { recursive: true })
     await mkdir(botHome, { recursive: true })
+    // poe2: this name of OpenCode runs only on the person's own key.
+    pretendKeys(dataDirectory, ['deepseek'], keyChat('deepseek/inventado'))
+    if (!hasAppEnvironment()) {
+      setAppEnvironment({
+        getPath: () => dataDirectory,
+        getAppPath: () => root,
+        getVersion: () => '0.0.0-test',
+        isPackaged: () => false,
+        onWillQuit: () => {},
+        exit: () => {},
+        getAppMetrics: () => []
+      })
+    }
   })
 
   afterAll(async () => {
+    forgetPretendKeys()
     await rm(root, { recursive: true, force: true })
   })
 
@@ -90,9 +110,16 @@ describe('opencode2 ACP launch OPENCODE_CONFIG_DIR delivery', () => {
     inheritedEnv?: NodeJS.ProcessEnv
     launchEnv?: Record<string, string>
   }) {
-    const spec = acpLaunchSpecFor('opencode2')
-    if (!spec) {
+    const baseSpec = acpLaunchSpecFor('opencode2')
+    if (!baseSpec) {
       throw new Error('opencode2 launch spec missing')
+    }
+    const spec = {
+      ...baseSpec,
+      account: {
+        ...baseSpec.account,
+        environment: (_home: unknown, env: Record<string, string>) => env
+      }
     }
     const record = openCode2Record(options.sessionId)
     const resolve = createAcpStructuredLaunchResolver(spec, {
@@ -108,6 +135,8 @@ describe('opencode2 ACP launch OPENCODE_CONFIG_DIR delivery', () => {
       }),
       ...(options.launchEnv ? { resolveLaunchEnv: () => options.launchEnv! } : {}),
       resolveInstructions: async () => options.instructions,
+      // poe2: Path of Newbie requires game-helper mode on every AI launch.
+      readOnlySession: () => 'game-helper',
       savedSession: { hasProviderTurn: async () => false, hasRecordedItem: async () => false },
       resolveCommand: (command) => `/usr/local/bin/${command}`,
       inheritedEnv: options.inheritedEnv ?? {},
@@ -159,7 +188,7 @@ describe('opencode2 ACP launch OPENCODE_CONFIG_DIR delivery', () => {
     }
   })
 
-  it('preserves user-set OPENCODE_CONFIG_DIR as overlay source with instructions and verbatim without instructions', async () => {
+  it("leaves the user's own setup out with instructions (poe2) and keeps their folder verbatim without instructions", async () => {
     const userConfigDir = join(root, 'user-opencode-config')
     await mkdir(userConfigDir, { recursive: true })
     await writeFile(join(userConfigDir, 'AGENTS.md'), 'User global instructions.\n')
@@ -174,36 +203,35 @@ describe('opencode2 ACP launch OPENCODE_CONFIG_DIR delivery', () => {
       const childEnv = resolveProviderChildEnv(withInstructions, {})
       const overlayDir = childEnv.OPENCODE_CONFIG_DIR ?? ''
       expect(overlayDir.startsWith(join(dataDirectory, 'acp-instructions-folders'))).toBe(true)
-      expect(await readFile(join(overlayDir, 'AGENTS.md'), 'utf8')).toBe(
-        `User global instructions.\n\n${PREAMBLE}\n`
-      )
-      expect(await readFile(join(overlayDir, 'opencode.json'), 'utf8')).toBe('{"autoupdate":false}')
+      expect(await readFile(join(overlayDir, 'AGENTS.md'), 'utf8')).toBe(`${PREAMBLE}\n`)
+      await expect(readFile(join(overlayDir, 'opencode.json'), 'utf8')).rejects.toThrow('ENOENT')
     } finally {
       await withInstructions.release?.()
     }
 
-    const withoutInstructions = await resolveOpenCode2Launch({
-      sessionId: 'chat-user-dir-plain',
-      instructions: null,
-      launchEnv: { OPENCODE_CONFIG_DIR: userConfigDir }
-    })
-    const plainChildEnv = resolveProviderChildEnv(withoutInstructions, {})
-    expect(plainChildEnv.OPENCODE_CONFIG_DIR).toBe(userConfigDir)
+    // poe2: OpenCode fails closed without companion instructions instead of launching with user config.
+    await expect(
+      resolveOpenCode2Launch({
+        sessionId: 'chat-user-dir-plain',
+        instructions: null,
+        launchEnv: { OPENCODE_CONFIG_DIR: userConfigDir }
+      })
+    ).rejects.toThrow(/instruction/i)
   })
 
-  it('still strips an inherited terminal-hook OPENCODE_CONFIG_DIR when a launch has no standing instructions', async () => {
+  it('refuses launch when OpenCode has no standing instructions even with inherited env', async () => {
     const leakedHookOverlay = join(root, 'leaked-hook-plain')
     const inheritedEnv: NodeJS.ProcessEnv = {
       OPENCODE_CONFIG_DIR: leakedHookOverlay,
       ORCA_OPENCODE_CONFIG_DIR: leakedHookOverlay
     }
-    const launch = await resolveOpenCode2Launch({
-      sessionId: 'chat-plain-scrub',
-      instructions: null,
-      inheritedEnv
-    })
-    const childEnv = resolveProviderChildEnv(launch, inheritedEnv)
-    expect(childEnv.OPENCODE_CONFIG_DIR).toBeUndefined()
+    await expect(
+      resolveOpenCode2Launch({
+        sessionId: 'chat-plain-scrub',
+        instructions: null,
+        inheritedEnv
+      })
+    ).rejects.toThrow(/instruction/i)
   })
 
   it('keeps keys set by spec.env in resolveAcpLaunchInvocation even when scrubEnvironment marked them for deletion', async () => {
@@ -213,6 +241,10 @@ describe('opencode2 ACP launch OPENCODE_CONFIG_DIR delivery', () => {
     }
     const customSpec = {
       ...baseSpec,
+      account: {
+        ...baseSpec.account,
+        environment: (_home: unknown, env: Record<string, string>) => env
+      },
       env: { ...baseSpec.env, OPENCODE_CONFIG_DIR: '/explicit/spec/config' }
     }
     const invocation = await resolveAcpLaunchInvocation(

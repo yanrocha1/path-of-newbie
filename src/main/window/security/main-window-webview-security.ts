@@ -63,6 +63,7 @@ import {
   isPluginFramePartition
 } from '../../plugins/panels/guest-isolation/plugin-frame-guest-registry'
 import { WEB_CONTENTS_MAX_LISTENERS_PER_EVENT } from '../web-contents-listener-budget'
+import { isWebTabPartition, isWebTab } from '../../poe2/web/web-tabs'
 
 /** orca-preview is outside normal browser URL admission; require the doc partition and a main-minted user-preview grant. */
 function isAdmissibleDocPreviewAttach(partition: string, src: string): boolean {
@@ -136,6 +137,10 @@ export function installMainWindowWebviewSecurity(mainWindow: BrowserWindow): voi
     let attachArgument: string | null = null
     const normalizedSrc = normalizeBrowserNavigationUrl(src)
     const partition = typeof webPreferences.partition === 'string' ? webPreferences.partition : ''
+    // poe2: main/poe2/web already set this page's rules; Orca's preload must not reach it.
+    if (isWebTabPartition(partition)) {
+      return
+    }
     // Plugin partitions are their own rule: never a browser guest, never another plugin's origin.
     if (isPluginFramePartition(partition)) {
       if (!admitPluginFrameAttach(partition, src)) {
@@ -234,6 +239,10 @@ export function installMainWindowWebviewSecurity(mainWindow: BrowserWindow): voi
   })
 
   mainWindow.webContents.on('did-attach-webview', (_event, guest) => {
+    // poe2: no agent, password or grab service watches the Browser tab's pages.
+    if (isWebTab(guest)) {
+      return
+    }
     if (attachPluginFrameGuest(guest, mainWindow.webContents)) {
       return
     }

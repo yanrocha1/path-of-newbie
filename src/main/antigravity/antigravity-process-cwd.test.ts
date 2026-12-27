@@ -24,6 +24,7 @@ function readParamCwd(params: unknown): unknown {
 
 const hostPlatform = process.platform
 const originalPlatformDescriptor = Object.getOwnPropertyDescriptor(process, 'platform')
+const originalCwd = process.cwd()
 const folders: string[] = []
 
 function setPlatform(platform: NodeJS.Platform): void {
@@ -32,6 +33,10 @@ function setPlatform(platform: NodeJS.Platform): void {
 
 async function testWindowsProfileDir(): Promise<string> {
   if (hostPlatform !== 'win32') {
+    // poe2: off Windows this path is relative, and the launch writes in it: never in the repository.
+    const place = await mkdtemp(join(tmpdir(), 'orca-agy-relative-profile-'))
+    folders.push(place)
+    process.chdir(place)
     return 'C:\\Users\\tester'
   }
   const dir = await mkdtemp(join(tmpdir(), 'orca-agy-win-profile-'))
@@ -43,6 +48,7 @@ afterEach(async () => {
   if (originalPlatformDescriptor) {
     Object.defineProperty(process, 'platform', originalPlatformDescriptor)
   }
+  process.chdir(originalCwd)
   await Promise.all(folders.splice(0).map((dir) => rm(dir, { recursive: true, force: true })))
 })
 

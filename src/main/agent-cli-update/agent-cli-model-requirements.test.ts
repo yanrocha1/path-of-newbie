@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import bundled from './agent-cli-model-requirements.json'
 
 const { fetch } = vi.hoisted(() => ({ fetch: vi.fn() }))
 
@@ -16,77 +17,37 @@ describe('readModelsNeedingCliUpdate', () => {
     vi.useRealTimers()
   })
 
-  it('falls back to the bundled list on fetch failure, retries after backoff, and caches success hourly', async () => {
-    const published = {
-      models: [{ agent: 'codex', id: 'gpt-next', name: 'GPT-Next', minVersion: '0.171.0' }]
-    }
-    fetch
-      .mockResolvedValueOnce(new Response('unavailable', { status: 503 }))
-      .mockResolvedValueOnce(new Response(JSON.stringify(published)))
-
+  it('uses only the bundled list without fetching from Orca even after cache and backoff windows', async () => {
+    // poe2: remote fetches from stablyai/orca are disabled; the bundled list is always used.
     const { readModelsNeedingCliUpdate } = await import('./agent-cli-model-requirements')
 
     expect(await readModelsNeedingCliUpdate('codex', '0.170.0', '0.171.0')).toEqual([])
-    expect(fetch).toHaveBeenCalledTimes(1)
+    expect(fetch).not.toHaveBeenCalled()
 
-    vi.setSystemTime(Date.now() + 59_000)
+    vi.setSystemTime(Date.now() + 60_000)
+    expect(await readModelsNeedingCliUpdate('codex', '0.169.0', '0.169.1')).toEqual([
+      { id: 'gpt-6.2-sol', name: 'GPT-6.2-Sol', minVersion: '0.169.1' },
+      { id: 'gpt-6.2-astra', name: 'GPT-6.2-Astra', minVersion: '0.169.1' }
+    ])
+    expect(fetch).not.toHaveBeenCalled()
+
+    vi.setSystemTime(Date.now() + 60 * 60_000)
     expect(await readModelsNeedingCliUpdate('codex', '0.170.0', '0.171.0')).toEqual([])
-    expect(fetch).toHaveBeenCalledTimes(1)
-
-    vi.setSystemTime(Date.now() + 1_000)
-    expect(await readModelsNeedingCliUpdate('codex', '0.170.0', '0.171.0')).toEqual([
-      { id: 'gpt-next', name: 'GPT-Next', minVersion: '0.171.0' }
-    ])
-    expect(fetch).toHaveBeenCalledTimes(2)
-
-    vi.setSystemTime(Date.now() + 59 * 60_000)
-    expect(await readModelsNeedingCliUpdate('codex', '0.170.0', '0.171.0')).toEqual([
-      { id: 'gpt-next', name: 'GPT-Next', minVersion: '0.171.0' }
-    ])
-    expect(fetch).toHaveBeenCalledTimes(2)
+    expect(fetch).not.toHaveBeenCalled()
   })
 
-  it('refreshes on a 5-min on-demand TTL, keeps ordinary reads from consuming change signals, and preserves failure backoff', async () => {
-    const first = {
-      models: [{ agent: 'codex', id: 'gpt-a', name: 'GPT-A', minVersion: '0.171.0' }]
-    }
-    const second = {
-      models: [{ agent: 'codex', id: 'gpt-b', name: 'GPT-B', minVersion: '0.173.0' }]
-    }
-    fetch
-      .mockResolvedValueOnce(new Response(JSON.stringify(first)))
-      .mockResolvedValueOnce(new Response(JSON.stringify(first)))
-      .mockResolvedValueOnce(new Response(JSON.stringify(second)))
-      .mockResolvedValueOnce(new Response('unavailable', { status: 503 }))
-      .mockResolvedValueOnce(new Response('unavailable', { status: 503 }))
-      .mockResolvedValueOnce(new Response(JSON.stringify(second)))
+  it('keeps on-demand refresh on the bundled list with changed: false and no network call', async () => {
+    // poe2: on-demand refresh returns the bundled requirements without contacting GitHub.
     const { readModelsNeedingCliUpdate, refreshModelRequirementsOnDemand } =
       await import('./agent-cli-model-requirements')
+
     await readModelsNeedingCliUpdate('codex', '0.170.0', '0.171.0')
-    vi.setSystemTime(Date.now() + 4 * 60_000)
-    // Ordinary read fetched `first` without invalidating release caches; first on-demand refresh sees changed: true.
-    expect(await refreshModelRequirementsOnDemand()).toEqual({ list: first, changed: true })
-    expect(fetch).toHaveBeenCalledTimes(1)
-    vi.setSystemTime(Date.now() + 60_000)
-    expect(await refreshModelRequirementsOnDemand()).toEqual({ list: first, changed: false })
-    expect(fetch).toHaveBeenCalledTimes(2)
-    // An ordinary hourly refresh that picks up `second` still leaves changed: true for the next on-demand refresh.
+    vi.setSystemTime(Date.now() + 5 * 60_000)
+    expect(await refreshModelRequirementsOnDemand()).toEqual({ list: bundled, changed: false })
+
     vi.setSystemTime(Date.now() + 60 * 60_000)
-    await readModelsNeedingCliUpdate('codex', '0.170.0', '0.173.0')
-    expect(await refreshModelRequirementsOnDemand()).toEqual({ list: second, changed: true })
-    expect(fetch).toHaveBeenCalledTimes(3)
-    // Failure preserves last good list and respects exponential backoff (1m, then 2m).
-    for (const [stepMs, calls] of [
-      [5 * 60_000, 4],
-      [59_000, 4],
-      [1_000, 5],
-      [119_000, 5],
-      [1_000, 6]
-    ] as const) {
-      vi.setSystemTime(Date.now() + stepMs)
-      expect(await refreshModelRequirementsOnDemand()).toEqual({ list: second, changed: false })
-      expect(fetch).toHaveBeenCalledTimes(calls)
-    }
+    expect(await refreshModelRequirementsOnDemand()).toEqual({ list: bundled, changed: false })
+    expect(fetch).not.toHaveBeenCalled()
   })
 
   it('splits models into reachable updates vs. channel-lagged models', async () => {

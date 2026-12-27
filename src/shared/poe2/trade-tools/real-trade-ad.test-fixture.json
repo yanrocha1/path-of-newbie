@@ -1,0 +1,219 @@
+{
+  "id": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+  "listing": {
+    "method": "psapi",
+    "indexed": "2026-12-24T06:33:36Z",
+    "stash": {
+      "name": "left out",
+      "x": 0,
+      "y": 0
+    },
+    "price": {
+      "type": "~b/o",
+      "amount": 20,
+      "currency": "exalted"
+    },
+    "fee": 40136,
+    "account": {
+      "name": "SomeSeller#1234",
+      "online": null
+    }
+  },
+  "item": {
+    "realm": "poe2",
+    "verified": true,
+    "w": 2,
+    "h": 2,
+    "league": "Conquerors of Wraeclast",
+    "id": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+    "fractured": true,
+    "name": "Pretend Grip",
+    "typeLine": "Elegant Wraps",
+    "baseType": "Elegant Wraps",
+    "rarity": "Rare",
+    "ilvl": 84,
+    "identified": true,
+    "note": "~b/o 20 exalted",
+    "properties": [
+      {
+        "name": "Gloves",
+        "values": [],
+        "displayMode": 0,
+        "type": 109
+      },
+      {
+        "name": "[Evasion|Evasion Rating]",
+        "values": [["167", 1]],
+        "displayMode": 0,
+        "type": 17
+      },
+      {
+        "name": "[EnergyShield|Energy Shield]",
+        "values": [["51", 1]],
+        "displayMode": 0,
+        "type": 18
+      }
+    ],
+    "requirements": [
+      {
+        "name": "Level",
+        "values": [["70", 0]],
+        "displayMode": 0,
+        "type": 62
+      },
+      {
+        "name": "[Dexterity|Dex]",
+        "values": [["48", 0]],
+        "displayMode": 1,
+        "type": 64
+      },
+      {
+        "name": "[Intelligence|Int]",
+        "values": [["48", 0]],
+        "displayMode": 1,
+        "type": 65
+      }
+    ],
+    "explicitMods": [
+      {
+        "description": "Gain 75 Life per enemy killed",
+        "flags": {
+          "fractured": true,
+          "forgemarked": true
+        },
+        "domain": "fractured",
+        "hash": "stat.fractured.stat_3695891184",
+        "mods": [
+          {
+            "name": "of Legend",
+            "tier": "S1",
+            "level": 77,
+            "magnitudes": [
+              {
+                "min": "69",
+                "max": "84"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "description": "96% increased [Evasion] and [EnergyShield|Energy Shield]",
+        "domain": "explicit",
+        "hash": "stat.explicit.stat_1999113824",
+        "mods": [
+          {
+            "name": "Illusory",
+            "tier": "P1",
+            "level": 65,
+            "magnitudes": [
+              {
+                "min": "92",
+                "max": "100"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "description": "Adds 14 to 23 [Cold] damage to [Attack|Attacks]",
+        "domain": "explicit",
+        "hash": "stat.explicit.stat_4067062424",
+        "mods": [
+          {
+            "name": "Glaciated",
+            "tier": "P3",
+            "level": 60,
+            "magnitudes": [
+              {
+                "min": "14",
+                "max": "15"
+              },
+              {
+                "min": "22",
+                "max": "24"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "description": "+43% to [Resistances|Cold Resistance]",
+        "domain": "explicit",
+        "hash": "stat.explicit.stat_4220027924",
+        "mods": [
+          {
+            "name": "of Haast",
+            "tier": "S1",
+            "level": 82,
+            "magnitudes": [
+              {
+                "min": "41",
+                "max": "45"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "description": "+37% to [Resistances|Lightning Resistance]",
+        "domain": "explicit",
+        "hash": "stat.explicit.stat_1671376347",
+        "mods": [
+          {
+            "name": "of the Lightning",
+            "tier": "S2",
+            "level": 71,
+            "magnitudes": [
+              {
+                "min": "36",
+                "max": "40"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "description": "+118 to maximum Life",
+        "flags": {
+          "desecrated": true
+        },
+        "domain": "desecrated",
+        "hash": "stat.desecrated.stat_3299347043",
+        "mods": [
+          {
+            "name": "Rotund",
+            "tier": "P3",
+            "level": 46,
+            "magnitudes": [
+              {
+                "min": "100",
+                "max": "119"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "desecrated": true,
+    "forgemarked": true,
+    "frameType": 2,
+    "frameTypeId": "Rare",
+    "extended": {
+      "ev": 200,
+      "ev_aug": true,
+      "es": 61,
+      "es_aug": true,
+      "hashes": {
+        "explicit": [
+          ["explicit.stat_1999113824", [0]],
+          ["explicit.stat_4067062424", [3]],
+          ["explicit.stat_4220027924", [2]],
+          ["explicit.stat_1671376347", [1]]
+        ],
+        "fractured": [["fractured.stat_3695891184", [0]]],
+        "desecrated": [["desecrated.stat_3299347043", [0]]]
+      }
+    }
+  }
+}

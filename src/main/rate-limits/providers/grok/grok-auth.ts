@@ -3,6 +3,7 @@ import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { isDefinitiveAbsence } from '../../../../shared/errors/definitive-filesystem-absence'
 import { resolveGrokHomeDir } from '../../../../shared/agent-hook-listener/providers/grok/grok-session-paths'
+import { loginFilesClosed } from '../../../../shared/poe2/login-files'
 
 export function getGrokHome(): string {
   return resolveGrokHomeDir()
@@ -146,7 +147,7 @@ function parseGrokAuthJson(raw: string): GrokAuthReadResult {
 
 export function readGrokAuthSession(): GrokAuthReadResult {
   const path = getGrokAuthPath()
-  if (!existsSync(path)) {
+  if (loginFilesClosed() || !existsSync(path)) {
     return { status: 'missing' }
   }
   try {
@@ -160,6 +161,9 @@ export function readGrokAuthSession(): GrokAuthReadResult {
 }
 
 export async function readGrokAuthSessionAsync(): Promise<GrokAuthReadResult> {
+  if (loginFilesClosed()) {
+    return { status: 'missing' }
+  }
   try {
     return parseGrokAuthJson(await readFile(getGrokAuthPath(), 'utf-8'))
   } catch (err) {

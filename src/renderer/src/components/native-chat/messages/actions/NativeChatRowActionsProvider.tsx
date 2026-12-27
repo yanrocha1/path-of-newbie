@@ -1,5 +1,7 @@
 import type { NativeChatMessage } from '../../../../../../shared/native-chat/native-chat-types'
 import { useMemo } from 'react'
+import { useChatActions } from '@/poe2/chat/chat-actions'
+import { useInsideCompanion } from '@/poe2/chat/companion-surface'
 import { useAppStoreWithHostStatuses } from '@/store/slices/runtime-status/views/use-runtime-status-view'
 import { selectNativeChatForkSourceOpenable } from './native-chat-fork-source-openable'
 import { openDesktopStructuredSession } from '@/lib/agent-session/open/activate-ai-vault-structured-session'
@@ -37,6 +39,10 @@ export function NativeChatRowActionsProvider({
   forks: NativeChatPaneForks
   children: React.ReactNode
 }): React.JSX.Element {
+  // poe2: our conversations offer copy, reply, and editing a message to send it again.
+  const plain = useInsideCompanion()
+  // poe2: one that ended has no field to send from, so editing would only lose the messages.
+  const { reading: ended } = useChatActions()
   const worktreeId = useNativeChatTabOwnerWorktreeId(pane.tabId)
   const { agent, target } = pane
   // An unreachable host cannot open the source, so its divider shows plain words until it returns.
@@ -61,10 +67,12 @@ export function NativeChatRowActionsProvider({
     [agent, target, worktreeId, sourceOpenable]
   )
   return (
-    <NativeChatRewindContext.Provider value={chat.rewind.surface}>
-      <NativeChatForkContext.Provider value={forks.fork}>
-        <NativeChatSideChatForkPointContext.Provider value={forks.sideChat?.reportForkPoint}>
-          <NativeChatForkedFromContext.Provider value={openSource}>
+    <NativeChatRewindContext.Provider value={plain && ended ? undefined : chat.rewind.surface}>
+      <NativeChatForkContext.Provider value={plain ? undefined : forks.fork}>
+        <NativeChatSideChatForkPointContext.Provider
+          value={plain ? undefined : forks.sideChat?.reportForkPoint}
+        >
+          <NativeChatForkedFromContext.Provider value={plain ? undefined : openSource}>
             <NativeChatWaitingAgentMailContext.Provider value={chat.waitingAgentMail}>
               <NativeChatWaitingAgentMailRowsContext.Provider value={chat.waitingAgentRows}>
                 {children}

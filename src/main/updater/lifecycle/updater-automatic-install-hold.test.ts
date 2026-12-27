@@ -70,7 +70,8 @@ describe('automatic install held for live sessions', () => {
     vi.useRealTimers()
   })
 
-  it('keeps a held update ready, then installs it on a later check once sessions end', async () => {
+  it('stays idle and never checks or installs updates while auto-update is disabled', async () => {
+    // poe2: auto-update is permanently disabled in this fork, so neither check nor quitAndInstall runs.
     const updater = new UpdaterSetup()
     updater.setupAutoUpdater(null, {
       getAutomaticUpdateMode: () => 'auto',
@@ -78,18 +79,15 @@ describe('automatic install held for live sessions', () => {
     })
 
     await downloadAutomatically(updater)
+    expect(autoUpdater.checkForUpdates).not.toHaveBeenCalled()
     expect(autoUpdater.quitAndInstall).not.toHaveBeenCalled()
-    const held = updater.getUpdateStatus()
-    expect(held).toMatchObject({
-      state: 'downloaded',
-      version: '1.1.0',
-      automaticInstallHeld: true
-    })
-    expect(held).not.toHaveProperty('installing')
+    expect(updater.getUpdateStatus()).toEqual({ state: 'idle' })
 
     hasAutomaticInstallBlockingWork.mockReturnValue(false)
     await downloadAutomatically(updater)
-    expect(autoUpdater.quitAndInstall).toHaveBeenCalledTimes(1)
+    expect(autoUpdater.checkForUpdates).not.toHaveBeenCalled()
+    expect(autoUpdater.quitAndInstall).not.toHaveBeenCalled()
+    expect(updater.getUpdateStatus()).toEqual({ state: 'idle' })
   })
 })
 

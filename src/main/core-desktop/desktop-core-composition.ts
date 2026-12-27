@@ -13,9 +13,6 @@ import {
 } from '../runtime/rpc/callers/rpc-caller-identity'
 import { BrowserExpectedUrlMismatch } from '../../shared/browser/client-hosting/browser-expected-url'
 import { BrowserClientPageCommandError } from '../browser/client-pages/execution/browser-client-page-command-failure'
-import { startCodexHooks } from '../codex/hooks/reconciliation/codex-hook-reconcile'
-import { hydrateAgentCliShellPath } from '../agent-hooks/installation/local-agent-cli-presence'
-import { isAgentStatusHooksEnabledForAgent } from '../../shared/agent-hook-listener/configuration/agent-status-hooks-setting'
 import { reconcileStartupManagedAgentHooks } from '../agent-hooks/installation/managed-agent-hook-startup'
 import { shouldInstallManagedHooks } from '../startup/configure-process'
 import { installFirstWorkRenameHookSubscription } from '../agent-hooks/first-work/first-work-rename-hook-subscription'
@@ -248,11 +245,7 @@ export async function composeDesktopCore(
       ])
     startCodexStateDbBackfillRecoveryInBackground(getOrcaManagedCodexHomePath())
   })
-  // Grok's, Cursor's and Droid's own MCP files follow the host list.
-  void providerMaintenanceReady.then(async () => {
-    const { startMcpAgentFileSync } = await import('../mcp-servers/agent-files/mcp-agent-file-sync')
-    deps.registerCleanup(startMcpAgentFileSync())
-  })
+  // poe2: do not modify external agent MCP config files or ~/.codex hooks in HOME.
   if (process.platform === 'linux') {
     void providerMaintenanceReady
       .then(() => (native.isQuitting() ? null : import('../theme/external-palette-watcher')))
@@ -263,18 +256,7 @@ export async function composeDesktopCore(
         }
       })
   }
-  // Register launch reconciliation now; defer background probes and scratch cleanup until first paint.
-  startCodexHooks({
-    startAfter: providerMaintenanceReady,
-    pathReady: paths.isPackaged ? hydrateAgentCliShellPath() : Promise.resolve(),
-    isEnabled: () => isAgentStatusHooksEnabledForAgent(store.getSettings(), 'codex'),
-    resolveLaunchHome: () => {
-      if (!core.codexRuntimeHome) {
-        throw new Error('Codex runtime home service is not initialized')
-      }
-      return core.codexRuntimeHome.resolveHostCodexHomePathForLaunchReadOnly()
-    }
-  })
+  // poe2: skip ~/.codex hook reconciliation so we never write outside our userData.
   if (shouldInstallManagedHooks(!paths.isPackaged)) {
     reconcileStartupManagedAgentHooks({
       getSettings: () => store.getSettings(),

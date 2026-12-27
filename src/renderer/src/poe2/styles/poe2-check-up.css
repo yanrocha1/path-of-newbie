@@ -1,0 +1,223 @@
+/* Build: what the build lacks, in a thin band that opens into the whole list. */
+@scope (.poe2) to (.poe2-native) {
+  .check-up {
+    position: relative;
+    isolation: isolate;
+    padding: 1px;
+  }
+  /* Its line and surface are a piece of their own, which slides with the list; the second keeps the
+     top edge in its place meanwhile. */
+  .check-up::before,
+  .check-up::after {
+    content: '';
+    position: absolute;
+    border: 1px solid var(--poe2-line);
+    border-radius: var(--poe2-corner);
+    corner-shape: bevel;
+    pointer-events: none;
+  }
+  .check-up::before {
+    z-index: -1;
+    inset: 0;
+    background: var(--poe2-surface);
+  }
+  .check-up::after {
+    inset: 0 0 auto;
+    height: 20px;
+    border-bottom: 0;
+    border-bottom-right-radius: 0;
+  }
+  .check-drawer {
+    overflow: clip;
+  }
+  .check-band {
+    gap: var(--poe2-space-2);
+    width: 100%;
+    min-height: 44px;
+    padding: var(--poe2-space-1) var(--poe2-space-3) var(--poe2-space-1) var(--poe2-space-1);
+    text-align: left;
+  }
+  /* Inside the cut corner, not over its line. */
+  .check-band:last-child {
+    border-radius: var(--poe2-corner);
+    corner-shape: bevel;
+  }
+  .check-band:hover {
+    background: var(--poe2-tint);
+  }
+  .check-band > strong {
+    display: grid;
+    flex: none;
+    place-items: center;
+    min-width: 28px;
+    height: 28px;
+    padding: 0 var(--poe2-space-1);
+    border-radius: var(--poe2-corner);
+    corner-shape: bevel;
+    background: var(--poe2-accent);
+    color: var(--poe2-ink);
+    font-weight: 750;
+  }
+  .check-title {
+    flex: none;
+    color: var(--poe2-muted);
+  }
+  .check-band > b {
+    overflow: hidden;
+    font-weight: 600;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .check-band > svg {
+    flex: none;
+    margin-left: auto;
+    transform: rotate(90deg);
+  }
+  .check-band[aria-expanded='true'] > svg {
+    transform: rotate(-90deg);
+  }
+  .check-up ol {
+    margin: 0;
+    padding: 0 var(--poe2-space-3);
+    list-style: none;
+  }
+  .check-up ol + ul {
+    margin-top: var(--poe2-space-2);
+  }
+  .check-step {
+    flex: none;
+    width: 16px;
+    color: var(--tone);
+    font: 550 24px var(--poe2-title-font);
+    text-align: center;
+  }
+  .check-what .check-why {
+    margin: 0;
+    color: var(--poe2-muted);
+    font-size: 14px;
+    line-height: 1.4;
+  }
+  .check-what > svg {
+    flex: none;
+    margin-left: auto;
+    color: var(--poe2-muted);
+  }
+  .check-all {
+    min-height: 40px;
+    margin: 0 var(--poe2-space-1) var(--poe2-space-1);
+    padding: 0 var(--poe2-space-1);
+    color: var(--poe2-hot);
+    font-size: 14px;
+  }
+  .check-all:hover {
+    background: var(--poe2-tint);
+  }
+  .check-up ul {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 400px), 1fr));
+    gap: 0 var(--poe2-space-4);
+    margin: 0;
+    padding: 0 var(--poe2-space-3) var(--poe2-space-1);
+    list-style: none;
+  }
+  .check-up :is(ol, ul) > li {
+    --tone: #b99a80;
+    display: flex;
+    align-items: center;
+    gap: var(--poe2-space-1);
+    min-width: 0;
+    border-top: 1px solid var(--poe2-line);
+  }
+  .check-up li[data-basis='broken'] {
+    --tone: var(--poe2-loss);
+  }
+  .check-up li[data-basis='missing'] {
+    --tone: var(--poe2-hot);
+  }
+  .check-up li:has(.check-what:is(:hover, [aria-pressed='true'])) {
+    background: var(--poe2-lit-background);
+  }
+  .check-what {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    gap: var(--poe2-space-2);
+    align-self: stretch;
+    min-width: 0;
+    min-height: 58px;
+    padding: var(--poe2-space-1);
+    text-align: left;
+  }
+  .check-what > i {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--tone) 13%, transparent);
+  }
+  .check-what > span {
+    min-width: 0;
+  }
+  .check-what b,
+  .check-what small {
+    display: block;
+  }
+  .check-what b {
+    font-size: 16px;
+    font-weight: 650;
+    line-height: 1.3;
+  }
+  .check-what .check-basis {
+    margin: 0 0 2px;
+    color: var(--tone);
+    font-size: 13px;
+    line-height: 1.2;
+  }
+  .check-ask {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: var(--poe2-space-1);
+    min-height: 38px;
+    padding: 0 var(--poe2-space-2);
+    color: var(--poe2-hot);
+    font-size: 14px;
+  }
+  .check-ask:hover {
+    background: var(--poe2-tint);
+  }
+  .check-note {
+    padding: 4px var(--poe2-space-3) var(--poe2-space-2);
+    color: var(--poe2-muted);
+    font-size: 14px;
+    line-height: 1.45;
+  }
+  .check-note > span {
+    border-bottom: 1px dotted var(--poe2-frame);
+    cursor: help;
+  }
+  .check-fine {
+    display: flex;
+    align-items: center;
+    gap: var(--poe2-space-2);
+    min-height: 44px;
+    padding: var(--poe2-space-1) var(--poe2-space-3);
+  }
+  .check-coming {
+    color: var(--poe2-muted);
+  }
+  .more-numbers > div.checked,
+  .numbers-more.checked,
+  .tab-band button.checked {
+    outline: 1px solid var(--poe2-lit);
+    outline-offset: 4px;
+  }
+}
+
+@container panel (max-width: 520px) {
+  .poe2 .check-up .check-title {
+    display: none;
+  }
+}

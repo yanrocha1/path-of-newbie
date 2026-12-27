@@ -73,6 +73,11 @@ import { installStdioWriteErrorSink } from './startup/process-failure/main-proce
 import { installWorkerThreadDiagnostics } from './worker-threads/worker-thread-diagnostics'
 import { installNativeSha256Digest } from './startup/native-sha256'
 import { installAppImageMountExit } from './startup/quit/appimage-mount-exit'
+// poe2: deny-by-default IPC registration and parameter guard before any handler registers.
+import { installPoe2IpcGuard } from './poe2/ipc-guard'
+import { makeSavedDataReady } from './poe2/saved-data/make-saved-data-ready'
+
+installPoe2IpcGuard(ipcMain, () => app.getPath('userData'))
 
 // Before anything spawns, so no daemon, PTY or agent inherits it outside e2e.
 dropE2eSpawnLogOutsideE2e()
@@ -240,6 +245,8 @@ if (preflightReady) {
   void app.whenReady().then(async () => {
     try {
       await wslHostsGateReady
+      // poe2: a copy for a new version, and what does not open put aside, before anything reads it.
+      await makeSavedDataReady(state.isServeMode)
       await initializeMainProcessReady({
         openMainWindow,
         handleMacAppActivation

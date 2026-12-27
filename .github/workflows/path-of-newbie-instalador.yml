@@ -1,0 +1,230 @@
+name: Instalador e prova no Windows
+
+# Só roda quando alguém aperta "Run workflow". Não publica nada: monta o instalador, guarda por poucos
+# dias nesta execução e o prova em máquinas limpas. Sem segredos, sem assinatura e sem cache.
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: Ramo ou commit (vazio usa o ramo escolhido acima)
+        required: false
+        type: string
+        default: ''
+
+run-name: Instalador e prova de ${{ inputs.ref || github.ref_name }}
+
+permissions:
+  contents: read
+
+concurrency:
+  group: path-of-newbie-instalador-${{ inputs.ref || github.ref_name }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: pwsh
+
+jobs:
+  montar:
+    name: Montar o instalador
+    runs-on: windows-2022
+    timeout-minutes: 45
+    env:
+      CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+      ORCA_BACKGROUND_LAUNCH: '1'
+    outputs:
+      commit: ${{ steps.commit.outputs.commit }}
+      sha256: ${{ steps.sha.outputs.sha256 }}
+    steps:
+      - name: Baixar o projeto
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          ref: ${{ inputs.ref }}
+          persist-credentials: false
+
+      # As outras partes usam este mesmo commit, mesmo que o ramo ande no meio.
+      - name: Anotar o commit
+        id: commit
+        run: |
+          $commit = git rev-parse HEAD
+          "commit=$commit" >> $env:GITHUB_OUTPUT
+
+      - name: Preparar o pnpm
+        uses: pnpm/setup@703c52620218391530e48b9e8870d5c0082e1b9b # v2.1.0
+        with:
+          install: false
+
+      - name: Preparar o Node
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with:
+          node-version-file: package.json
+          package-manager-cache: false
+
+      - name: Baixar as dependências
+        run: pnpm install --frozen-lockfile
+
+      # Barato, antes da parte demorada: nome, pastas, links, atualização e telemetria.
+      - name: Conferir a identidade
+        run: node config/scripts/poe2/windows/conferir-pacote.mjs
+
+      # O empacotador do Orca exige a versão web do celular, que tem dependências próprias.
+      - name: Baixar as dependências da parte web
+        working-directory: mobile
+        run: pnpm install --frozen-lockfile
+
+      - name: Montar o app
+        run: pnpm run build:release
+
+      - name: Conferir as partes nativas
+        run: node config/scripts/native-build/node-addons/ensure-native-runtime.mjs --runtime=electron
+
+      - name: Fazer o instalador
+        env:
+          ORCA_REUSE_PREPARED_NATIVE_RUNTIME: '1'
+        run: pnpm exec electron-builder --config config/electron-builder.config.cjs --win --x64 --publish never
+
+      - name: Conferir o que foi dentro
+        run: node config/scripts/poe2/windows/conferir-pacote.mjs dist
+
+      - name: Escrever o SHA-256
+        id: sha
+        run: |
+          $arquivo = Get-Item dist/PathOfNewbie-Setup.exe
+          $sha = (Get-FileHash $arquivo).Hash.ToLowerInvariant()
+          "sha256=$sha" >> $env:GITHUB_OUTPUT
+          @"
+          ## Instalador
+
+          - Arquivo: ``PathOfNewbie-Setup.exe``, $([Math]::Round($arquivo.Length / 1MB)) MB
+          - SHA-256: ``$sha``
+          - Commit: ``${{ steps.commit.outputs.commit }}``
+
+          Ele fica guardado por 3 dias, no fim desta página. Só passe adiante se a prova passar.
+          "@ >> $env:GITHUB_STEP_SUMMARY
+
+      - name: Guardar o instalador
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: PathOfNewbie-Setup
+          path: dist/PathOfNewbie-Setup.exe
+          if-no-files-found: error
+          retention-days: 3
+          compression-level: 0
+
+      # Só para olhar por dentro quando a prova falhar.
+      - name: Guardar a pasta montada
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: pasta-montada
+          path: dist/win-unpacked
+          if-no-files-found: error
+          retention-days: 1
+          compression-level: 1
+
+  # Cada parte numa máquina nova: uma não deixa nada para a outra.
+  prova:
+    name: Prova (${{ matrix.parte }})
+    needs: montar
+    runs-on: windows-2022
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        parte: [instalar, roteiro, gratis, atualizar, contas]
+    steps:
+      - name: Baixar o projeto
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          ref: ${{ needs.montar.outputs.commit }}
+          persist-credentials: false
+
+      # Só a conferência do pacote usa dependências do projeto.
+      - name: Preparar as ferramentas
+        if: matrix.parte == 'instalar'
+        uses: ./.github/actions/poe2-preparar
+
+      - name: Preparar o Node
+        if: matrix.parte != 'instalar'
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with:
+          node-version-file: package.json
+          package-manager-cache: false
+
+      - name: Baixar o instalador
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: PathOfNewbie-Setup
+          path: baixado
+
+      - name: Conferir o SHA-256
+        env:
+          ESPERADO: ${{ needs.montar.outputs.sha256 }}
+        run: |
+          $sha = (Get-FileHash baixado/PathOfNewbie-Setup.exe).Hash
+          if ($sha -ne $env:ESPERADO) { throw "o instalador baixado é outro: $sha" }
+
+      # As três IAs de mentira, os logins-isca e a desinstalação, com um Orca de mentira ao lado.
+      - name: Instalar, entrar nas contas de mentira e desinstalar
+        if: matrix.parte == 'contas'
+        timeout-minutes: 15
+        env:
+          ORCA_BACKGROUND_LAUNCH: '1'
+        run: ./config/scripts/poe2/windows/provar-instalador.ps1 baixado/PathOfNewbie-Setup.exe
+
+      - name: Passar esta parte do roteiro
+        if: matrix.parte != 'contas'
+        timeout-minutes: 30
+        env:
+          PARTE: ${{ matrix.parte }}
+        run: ./config/scripts/poe2/windows/roteiro/provar-roteiro.ps1 -Instalador baixado/PathOfNewbie-Setup.exe -Saida resultado -Parte $env:PARTE
+
+      - name: Guardar as fotos e o resultado
+        if: always() && matrix.parte != 'contas'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: fotos-${{ matrix.parte }}
+          path: resultado
+          if-no-files-found: warn
+          retention-days: 7
+
+  resumo:
+    name: Resumo da prova
+    needs: [montar, prova]
+    if: always()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Baixar o projeto
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          ref: ${{ needs.montar.outputs.commit || inputs.ref }}
+          persist-credentials: false
+          sparse-checkout: |
+            config/scripts/poe2
+            src/shared/poe2
+
+      - name: Preparar o Node
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+
+      - name: Baixar os resultados
+        continue-on-error: true
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: fotos-*
+          path: resultado
+
+      - name: Escrever o resumo
+        env:
+          PARTES: ${{ toJSON(needs) }}
+        run: >-
+          node config/scripts/poe2/windows/roteiro/resumo-do-roteiro.mjs
+          resultado/fotos-instalar/livro.json
+          resultado/fotos-roteiro/livro.json
+          resultado/fotos-gratis/livro.json
+          resultado/fotos-atualizar/livro.json

@@ -1,0 +1,30 @@
+name: Problema
+description: Algo no app não funcionou
+labels:
+  - bug
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Não escreva aqui nome de conta, nome de personagem, senha ou chave, nem mande foto que mostre isso.
+        Falha de segurança não vai aqui: use a aba Security.
+  - type: textarea
+    id: o-que-houve
+    attributes:
+      label: O que aconteceu?
+      description: O que você fez, o que esperava e o que apareceu.
+    validations:
+      required: true
+  - type: input
+    id: versao
+    attributes:
+      label: Versão do app
+      description: Em Ajustes, Sobre.
+    validations:
+      required: false
+  - type: input
+    id: windows
+    attributes:
+      label: Versão do Windows
+    validations:
+      required: false

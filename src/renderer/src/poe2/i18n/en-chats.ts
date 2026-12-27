@@ -1,0 +1,66 @@
+import { enPaths } from './en-paths'
+import { enShots } from './en-shots'
+import { enTalk } from './en-talk'
+/** The history of conversations, and whose each one is. */
+export const enChats = {
+  ...enShots,
+  ...enTalk,
+  ...enPaths,
+  chats: 'History',
+  showChats: 'Show earlier conversations',
+  hideChats: 'Hide the history',
+  noChats: 'Your conversations are kept here.',
+  fromZero: 'Start from zero',
+  searchChats: 'Search the conversations',
+  searchingChats: 'Searching…',
+  noChatFound: 'No conversation has that.',
+  backToCurrent: 'Back to the current one',
+  goOnHere: 'Go on from here',
+  goOnWithSummary: 'Go on with a summary',
+  chatShortened: 'The AI summed up the chat so far',
+  chatReadEarlier: 'You are reading an earlier conversation.',
+  chatReadOther: 'This is the conversation of {build}. To go on with it, switch to that build.',
+  chatReadSpoilers:
+    'This conversation has heard spoilers, and now they are off. You can read it; to go on with it, turn spoilers on.',
+  chatReadForgot:
+    'After this conversation, you asked to forget what you wrote about yourself or reset the settings. Now it is only there to read.',
+  chatClosedSpoilers:
+    'You turned spoilers off, and the last conversation had already heard some. So this one starts from zero; the other is in the history.',
+  chatClosedForgot:
+    'You asked to forget what you told about yourself. So this one starts from zero; the last one is in the history.',
+  chatTwins:
+    'This build looks like one you already used here. If it is the same, go on with its conversation; if not, just write.',
+  goOnTwin: 'Go on with: {build}',
+  buildOfChat: 'Build of this conversation: {build}. Switch build',
+  switchToThat: 'Switch to that build',
+  buildUsed: 'used {when}',
+  yourBuilds: 'Your builds',
+  noKeptBuilds: 'Your builds are kept here.',
+  bringOneMore: 'Bring another build',
+  switchFailed: 'I could not open that build. Try again.',
+  removeKept: 'Remove build',
+  removeKeptAsk: 'Remove this build from the app? Its conversations and Atlas stay kept.',
+  removeKeptFailed: 'I could not remove the build. Try again.',
+  myBuilds: 'My builds',
+  buildsOpen: 'See my builds',
+  buildsFile: 'file {name}',
+  buildsOpenThis: 'Open the build {build}',
+  buildsPlaying: 'In the game now',
+  buildsPoints: 'Points taken',
+  buildsFrom: 'Came from',
+  buildsUsed: 'Used',
+  buildsCharacter: 'Game character',
+  buildsNoCharacter: 'none linked',
+  buildsLink: 'Link to a character',
+  buildsLinkWhich: 'Which character plays this build?',
+  buildsNobodySeen: 'No character seen yet. Turn on following the game and take a point.',
+  buildsUnlink: 'Unlink from {character}',
+  buildsIAmOn: 'I am playing this one',
+  buildsRename: 'Change the name',
+  buildsName: 'Name of the build',
+  buildsSave: 'Save',
+  buildsNotDone: 'I could not save it. Try again.',
+  switchOffer: 'You have a build for this character: {build}.',
+  switchYes: 'Switch build',
+  switchNo: 'Not now'
+}

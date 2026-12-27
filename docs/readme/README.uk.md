@@ -321,7 +321,7 @@ yay -S stably-orca-bin
 
 ## Розробка
 
-Хочете долучитися до розробки або запустити Orca локально? Див. посібник [CONTRIBUTING.md](../../.github/CONTRIBUTING.md).
+Хочете долучитися до розробки або запустити Orca локально? Див. посібник [CONTRIBUTING.md](../orca/CONTRIBUTING.md).
 
 <a href="https://github.com/stablyai/orca/graphs/contributors">
   <img src="https://contrib.rocks/image?repo=stablyai/orca&max=500&columns=30" alt="Учасники розробки Orca" />

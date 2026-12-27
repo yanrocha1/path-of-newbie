@@ -6,11 +6,13 @@ import {
   WINDOWS_REG_SZ,
   type WindowsNativeRegistryValue
 } from '../../windows/windows-native-registry'
+import { POE2_APP_IDENTITY } from '../../../shared/poe2/app-identity'
 
-export const MACOS_MANAGED_PREFERENCES_BUNDLE_ID = 'com.stablyai.orca'
+// poe2: isolate managed policy bundle id, registry key, and Linux path from StablyAI/Orca.
+export const MACOS_MANAGED_PREFERENCES_BUNDLE_ID = POE2_APP_IDENTITY.appId
 export const MACOS_MANAGED_PREFERENCES_DIR = '/Library/Managed Preferences'
-export const WINDOWS_MANAGED_POLICY_REG_KEY = 'HKLM\\SOFTWARE\\Policies\\StablyAI\\Orca'
-export const LINUX_MANAGED_POLICY_PATH = '/etc/orca/managed-policy.json'
+export const WINDOWS_MANAGED_POLICY_REG_KEY = `HKLM\\SOFTWARE\\Policies\\${POE2_APP_IDENTITY.managedPolicyVendor}\\${POE2_APP_IDENTITY.managedPolicySubkey}`
+export const LINUX_MANAGED_POLICY_PATH = `/etc/${POE2_APP_IDENTITY.slug}/managed-policy.json`
 
 /** Machine-level Managed Preferences take precedence over user-level Managed Preferences. */
 export function getMacOsManagedPreferencesPaths(username: string | undefined): string[] {

@@ -1,0 +1,31 @@
+import type { ptWishes } from './pt-wishes'
+
+export const enWishes: Record<keyof typeof ptWishes, string> = {
+  wishTitle: 'What to look for',
+  wishOfYours: 'With the pieces you wear',
+  wishOfYoursLent: 'With the pieces you wear; the rest is the build’s',
+  wishOfBuild: 'With the build’s pieces. The app does not know which one you wear here.',
+  wishCalculating: 'Calculating…',
+  wishGood: 'The app found nothing better for this piece.',
+  wishCosts: 'Nothing gets better here without making something else worse.',
+  wishUnique: 'Unique piece: the app suggests no swap.',
+  wishNotMeasured: 'Not informed: the app does not measure the modifiers of this piece.',
+  wishUnknown: 'Not informed: it could not be calculated now.',
+  wishNoLevel: 'Not informed: the app does not know your level.',
+  wishDamage: '+{n}% damage',
+  wishMinionDamage: '+{n}% minion damage',
+  wishEffectiveLife: '+{n}% effective life',
+  wishNumber: '+{n} {what}',
+  wishResistance: '+{n} {what} resistance',
+  wishWhole: 'Covers the {missing} {what} missing {whose}',
+  wishPart: 'Gives {n} {what}. {missing} missing {whose}.',
+  wishWholeMaybe: 'Covers the {missing} {what} that may be missing {whose}',
+  wishPartMaybe: 'Gives {n} {what}. {missing} may be missing {whose}.',
+  wishYours: 'with the pieces you wear',
+  wishBuilds: 'in the build',
+  wishBetter: 'Your piece has: {line}',
+  wishBetterInBuild: 'The build’s piece has: {line}',
+  wishInstead: 'In place of: {line}',
+  wishAbout: 'A middle value of what drops at your level. Each gain was measured alone.',
+  wishEndPenalty: 'What you lack already counts the {n}% the game takes at the end of the campaign.'
+}

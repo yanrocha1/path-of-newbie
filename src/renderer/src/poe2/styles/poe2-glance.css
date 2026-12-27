@@ -1,0 +1,442 @@
+/* The second screen and the small window over the game: pages of their own, without Orca's styles. */
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+  background: #131211;
+}
+body {
+  overflow: hidden;
+}
+#root > .poe2 {
+  box-sizing: border-box;
+}
+.poe2 :is(.answer, .asked) {
+  user-select: text;
+}
+
+/* The answer, in both. */
+.poe2 .answer {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  overflow-wrap: anywhere;
+}
+.poe2 .answer:focus-visible {
+  outline-offset: -2px;
+}
+.poe2 .answer > * + * {
+  margin-top: 0.6em;
+}
+.poe2 .answer :is(ul, ol) {
+  padding-left: 1.4em;
+}
+.poe2 .answer :is(ul, ol, blockquote, pre) {
+  margin-block: 0.4em 0;
+}
+.poe2 .answer ul {
+  list-style: disc;
+}
+.poe2 .answer ol {
+  list-style: decimal;
+}
+.poe2 .answer li + li {
+  margin-top: 0.25em;
+}
+.poe2 .answer li::marker {
+  color: var(--poe2-hot);
+}
+.poe2 .answer strong {
+  color: var(--poe2-focus);
+  font-weight: 650;
+}
+.poe2 .answer h3 {
+  font-size: 1.1em;
+}
+.poe2 .answer blockquote {
+  margin-left: 0;
+  padding-left: 0.8em;
+  border-left: 2px solid var(--poe2-frame);
+}
+.poe2 .answer pre {
+  white-space: pre-wrap;
+}
+.poe2 .answer code {
+  font-family: inherit;
+}
+.poe2 .answer hr {
+  border: 0;
+  border-top: 1px solid var(--poe2-line);
+}
+.poe2 .answer table {
+  border-collapse: collapse;
+}
+.poe2 .answer :is(th, td) {
+  padding: 0.25em 0.7em;
+  border: 1px solid var(--poe2-line);
+  text-align: left;
+}
+
+/* The second screen: the panel, and the conversation at its left when asked for. */
+.poe2.second-view {
+  display: flex;
+  overflow: hidden;
+}
+.poe2.second-view.waiting {
+  display: grid;
+  place-items: center;
+}
+.poe2.second-view > main {
+  flex: 1;
+  min-width: 0;
+}
+.poe2 .glance-chat {
+  display: flex;
+  flex: 0 0 clamp(300px, 27vw, 480px);
+  flex-direction: column;
+  min-height: 0;
+  border-right: 1px solid var(--poe2-frame);
+  background: var(--poe2-surface);
+  font-size: clamp(15px, 0.35vw + 11px, 19px);
+}
+.poe2 .glance-chat > header {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--poe2-space-2);
+  height: 48px;
+  margin-bottom: var(--poe2-space-2);
+  padding: 0 var(--poe2-space-3);
+  border-bottom: 1px solid var(--poe2-line);
+}
+/* The same line that tops the conversation in the app. */
+.poe2 .glance-chat > header h2 {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font: 600 17px var(--poe2-title-font);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.poe2 .glance-chat > header small {
+  color: var(--poe2-muted);
+}
+.poe2 .glance-chat > .asked {
+  flex: none;
+  max-height: 5.6em;
+  margin: 0 var(--poe2-space-3);
+  padding: var(--poe2-space-1) var(--poe2-space-2);
+  overflow: auto;
+  background: var(--poe2-tint);
+}
+.poe2 .glance-notice {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--poe2-space-3);
+  height: 100%;
+  padding: var(--poe2-space-4);
+  text-align: center;
+}
+.poe2.second-view .glance-chat :is(.answer, .quiet, .next, .cannot-ask) {
+  padding-inline: var(--poe2-space-3);
+}
+/* Esc only gives the keyboard back from the small window. */
+.poe2.second-view .glance-chat .escape {
+  display: none;
+}
+.poe2.second-view .glance-chat form {
+  padding-bottom: var(--poe2-space-2);
+}
+@media (max-width: 760px) {
+  .poe2.second-view.talking {
+    flex-direction: column;
+  }
+  .poe2 .glance-chat {
+    flex: 0 0 46%;
+    border-right: 0;
+    border-bottom: 1px solid var(--poe2-frame);
+  }
+  .poe2.second-view > main {
+    min-height: 0;
+  }
+}
+
+/* The small window over the game. */
+.poe2.mini-view {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--poe2-frame);
+  font-size: 15px;
+}
+.poe2.mini-view > header {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--poe2-space-1);
+  height: 34px;
+  padding: 0 4px 0 var(--poe2-space-2);
+  border-bottom: 1px solid var(--poe2-line);
+  background: var(--poe2-surface);
+  -webkit-app-region: drag;
+}
+.poe2.mini-view .who {
+  overflow: hidden;
+  color: var(--poe2-muted);
+  font-size: 13px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.poe2.mini-view .tools {
+  display: flex;
+  gap: 2px;
+  margin-left: auto;
+  -webkit-app-region: no-drag;
+}
+.poe2.mini-view .tools button {
+  justify-content: center;
+  width: 30px;
+  height: 28px;
+}
+.poe2.mini-view .tools button:hover,
+.poe2.mini-view .tools button[aria-pressed='true'] {
+  background: var(--poe2-tint);
+}
+.poe2.mini-view button:focus-visible {
+  outline-offset: -2px;
+}
+.poe2.mini-view .fading {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--poe2-space-2);
+  padding: var(--poe2-space-1) var(--poe2-space-2);
+  border-bottom: 1px solid var(--poe2-line);
+  color: var(--poe2-muted);
+  font-size: 13px;
+}
+.poe2.mini-view .fading input {
+  flex: 1;
+  accent-color: var(--poe2-accent);
+}
+.poe2.mini-view .fading b {
+  min-width: 34px;
+  text-align: right;
+}
+.poe2:is(.mini-view, .second-view) :is(.answer, .quiet) {
+  flex: 1;
+  min-height: 0;
+  padding: var(--poe2-space-2) var(--poe2-space-2);
+  line-height: 1.45;
+}
+.poe2:is(.mini-view, .second-view) .answer p {
+  line-height: inherit;
+}
+.poe2:is(.mini-view, .second-view) .quiet {
+  overflow: hidden;
+  color: var(--poe2-muted);
+}
+/* With little room the texts give way and scroll; the field and every button stay whole. */
+.poe2:is(.mini-view, .second-view) .next {
+  display: flex;
+  flex: 0 9999 auto;
+  align-items: flex-start;
+  gap: var(--poe2-space-1);
+  min-height: 34px;
+  max-height: 34%;
+  padding: var(--poe2-space-1) var(--poe2-space-2);
+  overflow: auto;
+  border-top: 1px solid var(--poe2-line);
+  background: var(--poe2-tint);
+  font-size: 14px;
+  line-height: 1.4;
+  text-align: left;
+}
+.poe2:is(.mini-view, .second-view) .next b {
+  color: var(--poe2-hot);
+}
+.poe2:is(.mini-view, .second-view) form {
+  display: flex;
+  flex: 0 1 auto;
+  flex-direction: column;
+  min-height: 0;
+  padding: var(--poe2-space-1) var(--poe2-space-2) var(--poe2-space-1);
+  border-top: 1px solid var(--poe2-line);
+}
+.poe2:is(.mini-view, .second-view) .field {
+  display: flex;
+  flex: none;
+  align-items: flex-end;
+  border: 1px solid var(--poe2-frame);
+  background: var(--poe2-well);
+}
+.poe2:is(.mini-view, .second-view) .field:focus-within {
+  border-color: var(--poe2-focus);
+}
+.poe2:is(.mini-view, .second-view) textarea {
+  flex: 1;
+  max-height: min(90px, 20vh);
+  padding: var(--poe2-space-1) var(--poe2-space-2);
+  outline: none;
+  field-sizing: content;
+  line-height: 1.35;
+  resize: none;
+}
+.poe2:is(.mini-view, .second-view) textarea::placeholder {
+  color: var(--poe2-off);
+}
+.poe2:is(.mini-view, .second-view) .field button {
+  justify-content: center;
+  width: 36px;
+  height: 34px;
+}
+.poe2:is(.mini-view, .second-view) .field button:disabled {
+  opacity: 0.45;
+}
+.poe2:is(.mini-view, .second-view) .escape {
+  display: block;
+  flex: none;
+  padding: 4px 2px 0;
+  color: var(--poe2-muted);
+  font-size: 12px;
+}
+.poe2.mini-view.passing > .escape {
+  padding: var(--poe2-space-1) var(--poe2-space-2);
+  border-top: 1px solid var(--poe2-line);
+}
+.poe2:is(.mini-view, .second-view) .notice {
+  display: flex;
+  flex: 0 1 auto;
+  flex-direction: column;
+  min-height: 0;
+  color: var(--poe2-muted);
+  font-size: 13px;
+  line-height: 1.4;
+}
+.poe2:is(.mini-view, .second-view) .notice p {
+  flex: 0 1 auto;
+  min-height: 19px;
+  overflow: auto;
+}
+.poe2:is(.mini-view, .second-view) .notice .actions {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  gap: 2px var(--poe2-space-2);
+}
+.poe2:is(.mini-view, .second-view) form .going {
+  margin: 0 0 var(--poe2-space-1);
+}
+.poe2:is(.mini-view, .second-view) .problem {
+  margin: 0 0 var(--poe2-space-1);
+  color: var(--poe2-loss);
+}
+.poe2:is(.mini-view, .second-view) > .problem {
+  padding: 4px var(--poe2-space-2) 0;
+}
+.poe2:is(.mini-view, .second-view) .action {
+  min-height: 28px;
+}
+.poe2:is(.mini-view, .second-view) :is(.cannot-ask, .no-keys) {
+  padding: var(--poe2-space-1) var(--poe2-space-2);
+}
+.poe2:is(.mini-view, .second-view) .cannot-ask {
+  border-top: 1px solid var(--poe2-line);
+}
+.poe2:is(.mini-view, .second-view) .no-keys {
+  flex: 0 10 auto;
+  flex-direction: row;
+  gap: var(--poe2-space-2);
+  align-items: center;
+  min-height: 34px;
+  padding-block: 3px;
+  border-bottom: 1px solid var(--poe2-line);
+}
+.poe2:is(.mini-view, .second-view) .no-keys p {
+  max-height: 100%;
+}
+/* Where the character is, in two lines over the answer. */
+.poe2 .mini-playing {
+  display: grid;
+  flex: none;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 3px var(--poe2-space-2);
+  padding: var(--poe2-space-1) var(--poe2-space-2) var(--poe2-space-1);
+  border-bottom: 1px solid var(--poe2-line);
+}
+.poe2 .mini-level {
+  color: var(--poe2-hot);
+  font: 600 32px / 1 var(--poe2-title-font);
+  font-variant-numeric: lining-nums;
+}
+.poe2 .mini-playing small {
+  display: block;
+  color: var(--poe2-muted);
+  font-size: 12px;
+  line-height: 1.2;
+}
+.poe2 .mini-playing strong {
+  display: block;
+  overflow: hidden;
+  font: 600 17px / 1.25 var(--poe2-title-font);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.poe2 .mini-take {
+  padding: var(--poe2-space-1) var(--poe2-space-2);
+  border: 1px solid var(--poe2-frame);
+  color: var(--poe2-hot);
+  font-size: 13px;
+  font-weight: 600;
+}
+.poe2 .mini-take:hover {
+  background: var(--poe2-tint);
+}
+.poe2 .mini-playing p {
+  grid-column: 1 / -1;
+  overflow: hidden;
+  font-size: 13px;
+  line-height: 1.35;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* All there is to do is in it. */
+.poe2 .mini-playing p[data-whole] {
+  white-space: normal;
+}
+.poe2 .mini-playing p::before {
+  content: '';
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-right: var(--poe2-space-1);
+  border-radius: 50%;
+  background: var(--poe2-loss);
+}
+.poe2 .mini-playing p:is([data-basis='unsure'], [data-basis='advice'])::before {
+  background: #f0bd6a;
+}
+/* The answer to what was just copied is what the eye looks for. */
+.poe2.mini-view .copied-item h3 {
+  font-size: 25px;
+}
+
+/* Smallest window with something to decide: what has to be read or pressed comes first. */
+@media (max-height: 330px) {
+  .poe2.mini-view .mini-playing p,
+  .poe2.mini-view:has(form .notice, .fading) .mini-playing {
+    display: none;
+  }
+  .poe2.mini-view:has(form .notice) > .problem,
+  .poe2.mini-view:has(form .notice):has(.fading) > .no-keys,
+  .poe2.mini-view:has(.no-keys, .fading):has(form .notice) > p.next,
+  .poe2.mini-view:has(form .notice .action:nth-child(3)) > p.next {
+    display: none;
+  }
+  .poe2.mini-view:has(.no-keys, .fading):has(form .notice) textarea {
+    max-height: 34px;
+  }
+}

@@ -1,0 +1,139 @@
+import {
+  isItemText,
+  isPortugueseItem,
+  isUnidentified,
+  itemAlone,
+  LONGEST_COPY,
+  saleAdvice
+} from '../../../shared/poe2/copied-item'
+import { shownAmount } from '../../../shared/poe2/prices'
+import {
+  reasonSaid,
+  type CopiedWorth,
+  type ReasonSaid,
+  type Trust
+} from '../../../shared/poe2/trade'
+import type { TradeValueDesk } from '../trade-value/trade-value-desk'
+import type { NotAnswered } from '../trade-value/trade-turns'
+import { MOST_WAIT_MS, type AskingForAi } from './asking-for-ai'
+import { WrongAsk } from './read-wanted'
+
+/** The best is only good: no price that others ask says for sure what one sells for. */
+const TRUST: Readonly<Record<Trust, string>> = { high: 'good', medium: 'medium', low: 'low' }
+/** The same reasons the player reads in the card. */
+const WHY: Readonly<Record<ReasonSaid, string>> = {
+  'unknown-mod': 'one of its lines cannot be compared, so it may be worth more',
+  'few-sellers': 'few sellers ask about the same',
+  'odd-coin': 'the cheapest ask in a coin few people use, a sign of made-up prices',
+  'no-rate': 'the rate of one of the coins is not known',
+  spread: 'the prices are far apart',
+  'old-ads': 'most of them have been there for days without selling, so what sells is below',
+  'old-rates': 'the rates of the coins are of yesterday',
+  'one-below': 'somebody asks far less, and nobody can tell why',
+  'dear-rare': 'it is a dear rare, and no two are alike',
+  'few-alike': 'few like it are for sale',
+  'only-worse': 'all that came are worse than it',
+  'under-many': 'fewer than a hundred like it are for sale',
+  'not-same': 'those for sale are like it, but not quite the same',
+  'some-spread': 'the prices vary a little',
+  'many-near': 'many sellers ask about the same',
+  'older-app': 'it was seen by an older version of the app'
+}
+
+const RULE =
+  'Never tell them to list it for less than the lowest number here. Say it is what others ask, not what it sells for. Never promise that it sells, nor say that it is the right value.'
+
+function toldRange(worth: Extract<CopiedWorth, { is: 'range' }>): string {
+  const { low, high, currency, total, sellers, trust, why, canCheck, checked, atLeast } = worth
+  const [from, to] = [shownAmount(low), shownAmount(high)]
+  const asked = from === to ? `${from}` : `${from} to ${to}`
+  const about = `${
+    atLeast
+      ? `The ones that came are worse than it and ask up to ${asked} ${currency}, so it is worth from ${asked} ${currency} up`
+      : `Others like it ask ${asked} ${currency}`
+  }: ${total} for sale, read from ${sellers} sellers. Trust in it: ${TRUST[trust]}, because ${WHY[reasonSaid(why, total)]}. The app shows the player the same trust and reason.`
+  const more =
+    canCheck && !checked && trust !== 'high'
+      ? ' To see only the ones as good or better you may call this once more with "look_closer" true.'
+      : ''
+  const advice = saleAdvice(worth)
+  if (advice.is === 'leave') {
+    return `${about} Others as good go for next to nothing: tell the player it is not worth the time to list it.`
+  }
+  if (advice.is === 'above') {
+    return `${about} Tell the player "from ${asked} ${currency} up", never a closed range or a lower number, and to list it above that and lower it little by little.${more} ${RULE}`
+  }
+  if (advice.is !== 'price') {
+    return `${about} Give the player only that range and the reason, and no price to list it for. When in doubt they start higher and lower it little by little.${more} ${RULE}`
+  }
+  const { quick, patient, currency: coin } = advice.prices
+  return `${about} To list it: ${quick} ${coin} to sell soon${
+    patient === null ? '' : `, or ${patient} ${coin} with patience`
+  }. Tell the player these, how much to trust them and why, in two short sentences, without a link.${more} ${RULE}`
+}
+
+const toldPaid = async (
+  text: string,
+  { paidFor }: Partial<Pick<TradeValueDesk, 'paidFor'>>
+): Promise<string> => {
+  const paid = await paidFor?.(text).catch(() => null)
+  return paid
+    ? ` The player paid ${shownAmount(paid.amount)} ${paid.currency} for this very item: say it beside the value.`
+    : ''
+}
+
+/** What to sell an item of the player for: the same search, value and trust their own Ctrl+C gives. Null
+ *  when the AI did not ask for it. */
+export async function toldItemToSell(
+  args: Record<string, unknown>,
+  outside: {
+    readonly value: Pick<TradeValueDesk, 'askedByAi'> & Partial<Pick<TradeValueDesk, 'paidFor'>>
+    readonly asking: AskingForAi
+    readonly now: () => number
+    readonly why: (wrong: NotAnswered) => string
+  }
+): Promise<{ readonly text: string; readonly ok: boolean } | null> {
+  const { item_to_sell: raw, look_closer: isCloser } = args
+  if (raw === undefined || raw === null || raw === '') {
+    return null
+  }
+  if (typeof raw !== 'string' || raw.length > LONGEST_COPY || !isItemText(raw)) {
+    throw new WrongAsk(
+      '"item_to_sell" must be the whole text of the item, as the game copies it with Ctrl+C.'
+    )
+  }
+  const text = itemAlone(raw)
+  if (isPortugueseItem(text)) {
+    throw new WrongAsk('"item_to_sell" must be in English, with the same lines.')
+  }
+  if (isUnidentified(text)) {
+    return { ok: true, text: 'The item is not identified yet: the player identifies it first.' }
+  }
+  const giveUpAt = outside.now() + MOST_WAIT_MS
+  const worth = await outside.value.askedByAi(text, isCloser === true, {
+    search: (query) => outside.asking.search(query, giveUpAt, 'asc'),
+    read: (found) => outside.asking.listed(found, giveUpAt)
+  })
+  switch (worth?.is) {
+    case 'range':
+      return { ok: true, text: `${toldRange(worth)}${await toldPaid(text, outside.value)}` }
+    case 'none':
+      return {
+        ok: true,
+        text: `Nothing like it is for sale, so the app has no price for it.${
+          worth.canCheck ? ' You may call this once more with "look_closer" true.' : ''
+        } Tell the player that, and give no number.`
+      }
+    case 'wait':
+    case 'stopped':
+      return { ok: false, text: outside.why({ is: worth.is, until: worth.until }) }
+    case 'league':
+    case 'failed':
+      return { ok: false, text: outside.why({ is: worth.is }) }
+    default:
+      return {
+        ok: true,
+        text: 'The app cannot compare this item with others. Tell the player that, and give no number.'
+      }
+  }
+}

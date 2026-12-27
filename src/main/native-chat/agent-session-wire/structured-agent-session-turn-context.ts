@@ -26,6 +26,16 @@ export type StructuredAgentSessionTurnContextPlan = {
  *  or before any); absent when unread. */
 type HeldInstructions = string | null | undefined
 
+/** poe2: for what is said once, which a message the agent never read did not say. */
+export type StructuredAgentSessionSentMessages = {
+  /** This message's; the same when it is handed over again. */
+  id: string
+  /** Whether the agent is known to have read the message of this id. */
+  wasRead: (id: string) => Promise<boolean>
+  /** Where the agent's program last shortened the conversation; 0 when it never did. */
+  shortenedAt: () => Promise<number>
+}
+
 export type StructuredAgentSessionTurnContext = {
   /** Read at handover of a person's message; null adds nothing. */
   plan: (
@@ -47,7 +57,11 @@ export type StructuredAgentSessionTurnContext = {
   launchedInstructions?: (sessionId: string) => { key: string; rebuilt: boolean } | null
   /** What this person's message alone needs said, such as who the bots it names are; rides with
    *  it whatever the turn, attachments too. Null adds nothing. */
-  mentions?: (sessionId: string, message: AgentJournalMessageItem) => Promise<string | null>
+  mentions?: (
+    sessionId: string,
+    message: AgentJournalMessageItem,
+    sent: StructuredAgentSessionSentMessages
+  ) => Promise<string | null>
   /** A person's message started a turn, whether or not it carries the plan (attachments don't). */
   handedOver?: (sessionId: string, message: AgentJournalMessageItem) => void
   /** A turn in this conversation ended, whoever started it; `readItems` reads its journal. */

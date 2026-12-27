@@ -1,0 +1,13 @@
+{
+  "version": 2,
+  "piles": {
+    "a1b55892bb5a3e55": {
+      "now": {
+        "Ring 1": "Item Class: Rings\nRarity: Rare\nOld Band\nSapphire Ring\n--------\n+20 to maximum Life",
+        "Ring 2": "Item Class: Rings\nRarity: Rare\nDim Loop\nSapphire Ring\n--------\n+12 to maximum Life"
+      },
+      "before": [{ "texts": {}, "at": 1798332227985 }],
+      "said": { "Ring 1": 1798332227985.861, "Ring 2": 1798332227985.861 }
+    }
+  }
+}

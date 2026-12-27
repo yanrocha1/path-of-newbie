@@ -1,0 +1,103 @@
+// The item another build of the person wants, and how much to ask for one worth selling. All invented.
+import type { CopiedItemCard, CopiedServes, LastValue } from '../../../../shared/poe2/copied-item'
+import {
+  CURRENT_TRADE_LEAGUE,
+  type CopiedWorth,
+  type TradeQuery
+} from '../../../../shared/poe2/trade'
+import { overTheGame } from '../glance/over-the-game.fixture-data'
+import type { Poe2Language } from '../preferences/preferences-store'
+import { CARD, inApp } from '../playing/pretend-app.fixture-data'
+
+const search: TradeQuery = {
+  status: { option: 'available' },
+  type: 'Bone Wand',
+  stats: [],
+  filters: { type_filters: { filters: {} } }
+}
+const RANGE: Extract<CopiedWorth, { is: 'range' }> = {
+  is: 'range',
+  total: 37,
+  at: 0,
+  league: CURRENT_TRADE_LEAGUE,
+  search,
+  low: 10,
+  high: 40,
+  currency: 'exalted',
+  trust: 'high',
+  why: 'many-near',
+  sellers: 9
+}
+const LICH = { className: 'lich', isAnother: false } as const
+const WAND: CopiedItemCard = {
+  ...CARD,
+  id: 'invented-wand',
+  head: { name: 'Doom Song', base: 'Bone Wand', kind: 'wand', rarity: 'rare', unusable: false },
+  text: 'Item Class: Wands\r\nRarity: Rare\r\nDoom Song\r\nBone Wand',
+  among: [LICH],
+  asksWorth: true,
+  worth: { ...RANGE, low: 0.2, high: 0.6 },
+  result: {
+    ...CARD.result!,
+    answer: 'other-build',
+    why: 'other-weapon',
+    of: { is: 'character', className: 'mercenary', level: 74 },
+    place: null,
+    reasons: [],
+    sale: { answer: 'vendor', why: 'nothing-wanted' }
+  }
+}
+const GAIN: CopiedServes = { ...LICH, gain: { what: 'damage', percent: 12 }, ready: false }
+const serves = (more: Partial<CopiedServes> = {}): CopiedItemCard => ({
+  ...WAND,
+  serves: { ...GAIN, ...more }
+})
+const { among: _none, ...ALONE } = WAND
+const SELL: CopiedItemCard = { ...ALONE, id: 'invented-wand-to-sell', worth: RANGE }
+
+const shown = (card: CopiedItemCard, language: Poe2Language = 'pt') =>
+  inApp({ language, isNew: true, asksSite: true, card })
+
+export const before = shown(WAND)
+export const after = shown(serves())
+export const ready = shown(serves({ ready: true }))
+export const english = shown(serves({ ready: true }), 'en')
+export const sellLooking = shown({ ...SELL, worth: { is: 'looking', search } })
+export const sell = shown(SELL)
+export const sellEnglish = shown(SELL, 'en')
+
+export const overBefore = overTheGame(WAND, 'dark')
+export const overAfter = overTheGame(serves(), 'dark')
+export const overReady = overTheGame(serves({ ready: true }), 'light')
+export const overSellLooking = overTheGame({ ...SELL, worth: { is: 'looking', search } }, 'dark')
+export const overSell = overTheGame(SELL, 'dark')
+
+const kept = (card: CopiedItemCard, ago: number): LastValue => {
+  const { id, head, text, missed, result, worth, serves: another } = card
+  const at = Date.now() - ago
+  return {
+    at,
+    league: CURRENT_TRADE_LEAGUE,
+    card: {
+      id,
+      head,
+      text,
+      missed,
+      result,
+      ...(another && { serves: another }),
+      ...(worth?.is === 'range' && { worth: { ...worth, at } })
+    }
+  }
+}
+const values = {
+  again: null,
+  values: [
+    kept({ ...serves(), worth: { is: 'none', search } }, 30_000),
+    kept({ ...serves({ ready: true }), id: 'with-value' }, 8 * 60_000),
+    kept(SELL, 40 * 60_000)
+  ]
+}
+const last = (more: Partial<Parameters<typeof inApp>[0]> = {}) =>
+  inApp({ tab: 'shop', asksSite: true, card: null, lastValues: values, ...more })
+export const lastValues = last()
+export const lastValuesEnglish = last({ language: 'en' })

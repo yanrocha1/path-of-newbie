@@ -5,6 +5,7 @@ import type { StructuredSessionBackgroundTasksView } from '../../../../../shared
 import type { StructuredPromptItem } from '../../../../../shared/agent-session/view/structured-agent-session-message-projection'
 import { NativeChatStructuredSessionStatus } from '../tools/tasks/NativeChatStructuredSessionStatus'
 import { useStructuredSessionTaskStop } from '../tools/tasks/use-structured-session-task-stop'
+import { isLeftOut } from '@/poe2/shell/left-out-calls' // poe2: never ask what main refuses
 import { useWorkerDockColdSeed } from '../tools/tasks/dock/worker-dock-feed'
 import { NativeChatStructuredDock } from './NativeChatStructuredDock'
 import { useNativeChatOpenSubagent } from './native-chat-open-subagent'
@@ -37,7 +38,8 @@ export function useStructuredNativeChatSubagents({
   const stop = useStructuredSessionTaskStop(sessionId, controller)
   const prompt = controller.prompts[0]
   const background = controller.backgroundTasks
-  useWorkerDockColdSeed(target, sessionId, isVisible, background.workerDock)
+  const seeds = isVisible && !isLeftOut('orchestration.workerDockRead')
+  useWorkerDockColdSeed(target, sessionId, seeds, background.workerDock)
   const hasWork = Boolean(
     background.workerDock?.open ||
     background.tasks.length ||

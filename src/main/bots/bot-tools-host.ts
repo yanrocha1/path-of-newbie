@@ -10,6 +10,7 @@ import type {
   BotToolServer,
   BotToolInput
 } from '../../shared/bot-tools'
+import { CODEX_HELPER_PROGRAM_ARGS } from '../poe2/ai/codex'
 import { runCodexAppServerSession } from '../codex/app-server/codex-app-server-session'
 import { readClaudeInheritedTools } from './bot-tools-claude'
 import {
@@ -66,7 +67,8 @@ export function codexSession<T>(
   return runCodexAppServerSession(
     {
       command: cli.command,
-      args: [...cli.prefixArgs, 'app-server'],
+      // poe2: never launch Codex app-server with plugins or notify enabled.
+      args: [...cli.prefixArgs, ...CODEX_HELPER_PROGRAM_ARGS, 'app-server'],
       cwd: cli.folder,
       cliPath: cli.command,
       env: cliEnv(cli),

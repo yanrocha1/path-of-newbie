@@ -1,4 +1,5 @@
-import type { RefObject } from 'react'
+import { useContext, type RefObject } from 'react'
+import { CompanionSurface } from '@/poe2/chat/companion-surface'
 import { BotServerOutageCard } from '@/components/bots/BotServerOutageCard'
 import { structuredAgentSessionDraftScopeKey } from '@/components/native-chat/drafts/native-chat-draft-scope'
 import { NativeChatComposer } from '../../composer/NativeChatComposer'
@@ -42,14 +43,31 @@ export function NativeChatStructuredDockFooter({
   notices: ComposerProps['notices']
   messages: NonNullable<ComposerProps['recallSource']>['messages']
 }): React.JSX.Element {
+  const companion = useContext(CompanionSurface)
   return (
     <>
       <NativeChatDockStandaloneJoinedCardSlot />
       {botServerDown && hostOutage ? (
         <BotServerOutageCard key={hostOutage.environmentId} outage={hostOutage} />
       ) : null}
-      {composerShown && <NativeChatInstallSlot install={install} inCard={setupFailedInCard} />}
-      {composerShown ? (
+      {/* poe2: the step by step above the conversation already offers this download. */}
+      {composerShown && !companion && (
+        <NativeChatInstallSlot install={install} inCard={setupFailedInCard} />
+      )}
+      {composerShown && companion && transport ? (
+        // poe2: our own field, with no commands, attachments, dictation or option pickers.
+        <companion.Composer
+          ref={composerRef}
+          agent={pane.agent}
+          scopeKey={structuredAgentSessionDraftScopeKey(pane.sessionId)}
+          transport={transport}
+          notices={notices}
+          unavailableHint={install.unavailableHint}
+          isWorking={composerStopControls.isWorking}
+          isStopping={composerStopControls.isStopping}
+          onStop={composerStopControls.onStop}
+        />
+      ) : composerShown ? (
         <NativeChatComposer
           ref={composerRef}
           terminalTabId={pane.tabId}

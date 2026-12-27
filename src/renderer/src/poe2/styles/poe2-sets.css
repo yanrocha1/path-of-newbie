@@ -1,0 +1,129 @@
+/* The two sets of weapons, in the colours the game gives them and with their number. */
+.poe2 {
+  .set-marks {
+    display: inline-flex;
+    flex: none;
+    gap: 4px;
+  }
+  .set-marks i,
+  .tree-legend .set::before {
+    display: inline-grid;
+    place-items: center;
+    box-sizing: border-box;
+    width: 17px;
+    height: 17px;
+    border: 0;
+    border-radius: 50%;
+    background: #ff5f57;
+    color: #17120f;
+    font: 700 12px/1 sans-serif;
+  }
+  .set-marks i[data-set='2'],
+  .tree-legend .set.two::before {
+    background: #5fd35f;
+  }
+  .tree-legend .set.one::before {
+    content: '1';
+  }
+  .tree-legend .set.two::before {
+    content: '2';
+  }
+  .next-set {
+    display: flex;
+    align-items: baseline;
+    gap: var(--poe2-space-1);
+    margin-top: var(--poe2-space-1);
+    color: var(--poe2-muted);
+    font-size: max(13px, 0.96em);
+  }
+  .mini-playing .next-set {
+    grid-column: 1 / -1;
+    margin-top: 0;
+    font-size: 13px;
+    line-height: 1.35;
+  }
+  /* A number in the queue: only the edge and the digit take the colour, for a full circle is the tag. */
+  .pl-map.with-sets .pl-spot[data-set] {
+    --set: #ff5f57;
+    --set-ground: #2b1514;
+    border: 3px solid var(--set);
+    background: var(--set-ground);
+    color: var(--set);
+    font-weight: 750;
+  }
+  .pl-map.with-sets .pl-spot[data-set='2'] {
+    --set: #5fd35f;
+    --set-ground: #14261a;
+  }
+  .pl-map.with-sets .pl-spot[data-set='both'] {
+    border-color: transparent;
+    background:
+      linear-gradient(#211a14, #211a14) padding-box,
+      linear-gradient(90deg, #ff5f57 50%, #5fd35f 50%) border-box;
+    color: #ffe3b8;
+  }
+  .pl-map.with-sets .pl-spot.now[data-set] {
+    border-width: 4px;
+    box-shadow:
+      0 0 0 2px #0d0a09,
+      0 0 26px 3px color-mix(in srgb, var(--set) 55%, transparent);
+  }
+  /* With no point to spend it keeps its colour: grey would say it is not the next one. */
+  .pl-map.with-sets .pl-spot.now.resting:not([data-set]) {
+    border: 3px solid var(--poe2-hot);
+    color: var(--poe2-hot);
+  }
+  /* The number of the set, for who does not tell the colours apart. */
+  .pl-map.with-sets .pl-spot[data-set='1']::before,
+  .pl-map.with-sets .pl-spot[data-set='both']::before,
+  .pl-map.with-sets .pl-spot[data-set='2']::before,
+  .pl-map.with-sets .pl-spot[data-set='both']::after {
+    content: '1';
+    position: absolute;
+    bottom: -6px;
+    left: -6px;
+    display: grid;
+    place-items: center;
+    width: 13px;
+    height: 13px;
+    border: 1.5px solid #17120f;
+    border-radius: 50%;
+    background: #ff5f57;
+    color: #17120f;
+    font: 700 10px/1 sans-serif;
+  }
+  .pl-map.with-sets .pl-spot[data-set='2']::before,
+  .pl-map.with-sets .pl-spot[data-set='both']::after {
+    content: '2';
+    background: #5fd35f;
+  }
+  .pl-map.with-sets .pl-spot[data-set='both']::after {
+    right: -6px;
+    left: auto;
+  }
+  .pl-map.with-sets .pl-spot.told::before,
+  .pl-map.with-sets .pl-spot.told::after {
+    display: none;
+  }
+  .pl-tools:has(> .pl-sets) {
+    flex-wrap: wrap-reverse;
+    align-items: center;
+    max-width: calc(100% - var(--gutter));
+  }
+  .pl-sets {
+    display: flex;
+    gap: var(--poe2-space-2);
+    margin-left: var(--poe2-space-2);
+    padding: 2px 6px;
+    background: #151312e0;
+    color: var(--poe2-muted);
+    font-size: 13px;
+    white-space: nowrap;
+    pointer-events: none;
+  }
+  .pl-sets > span {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--poe2-space-1);
+  }
+}

@@ -1,4 +1,5 @@
 import { useContext } from 'react'
+import { CompanionSurface } from '@/poe2/chat/companion-surface'
 import { NativeChatGoalCheckNotice } from './NativeChatGoalCheckNotice'
 import { NativeChatInSubagentSheet } from '../../subagents/native-chat-subagent-sheet-context'
 import { BotTidyUpLine } from '@/components/bots/BotTidyUpLine'
@@ -87,11 +88,12 @@ export function NativeChatNoticeRow({
   hostAgentName?: string
   /** Pure usage-limit rows live in the dock card; mixed-block system notices keep their full text. */
   suppressUsageLimitRow?: boolean
-}): React.JSX.Element {
+}): React.JSX.Element | null {
   const t = useTranslate()
   useTranslation()
   const inSubagentSheet = useContext(NativeChatInSubagentSheet)
   const orcaStopView = useNativeChatOrcaStopView()
+  const companion = useContext(CompanionSurface)
 
   if (block.presentation === NATIVE_CHAT_GOAL_CHECK_SUMMARY) {
     return <NativeChatGoalCheckNotice text={block.text} />
@@ -275,6 +277,17 @@ export function NativeChatNoticeRow({
         t
       })
   const failureDetail = agentSessionFailureDetailText(failure)
+  // poe2: a player gets one plain sentence and a way on, not the program's error.
+  const technicalTone = companion && !named && look.kind === 'line' ? look.tone : null
+  if (companion && (technicalTone === 'error' || failure?.kind === 'usageLimitReached')) {
+    return (
+      <companion.AnswerFailed
+        kind={failure?.kind}
+        words={[text, failureDetail].filter(Boolean).join('\n')}
+        resetsAt={failure?.usageLimit?.resetsAt}
+      />
+    )
+  }
   // The dock's card says the chat's current stop, and a past one leaves only Antigravity's sign-in
   // offer; a current notice the card is not saying (e.g. a /compact's) keeps its full row.
   // Mixed-block system messages and subagent sheets (no dock card) keep their full text and details.
@@ -286,6 +299,10 @@ export function NativeChatNoticeRow({
     block.usageLimitTurnItemId !== nativeChatTranscriptUsageLimitTurnItemId(orcaStopView)
   ) {
     return <NativeChatNoticeAuthRecovery block={block} agentName={agentName} standalone />
+  }
+  // poe2: a warning did not stop the answer; it is the program's own technical text.
+  if (technicalTone === 'warning') {
+    return null
   }
   const detail = failureDetail?.trim() !== text.trim() ? failureDetail : undefined
   const shownDetail = detail && nativeChatHostDetailText(detail, t)

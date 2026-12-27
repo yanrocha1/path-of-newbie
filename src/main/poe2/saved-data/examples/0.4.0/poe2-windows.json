@@ -1,0 +1,17 @@
+{
+  "mini": {
+    "on": true,
+    "shortcut": "F8",
+    "opacity": 70,
+    "clicksPass": false
+  },
+  "miniBounds": {
+    "x": 24,
+    "y": 206,
+    "width": 380,
+    "height": 340
+  },
+  "secondBounds": null,
+  "secondMaximized": false,
+  "secondChat": false
+}

@@ -128,22 +128,7 @@ function startThemeAndSpeech(store: Store, fallbackMs: number): void {
     })
     startWarmupOnce()
   }, fallbackMs)
-  runAfterFirstWindowShown(() => {
-    void import('../claude/theme-sync/claude-code-theme-sync-schedule')
-      .then(({ startClaudeCodeThemeSync }) => {
-        startClaudeCodeThemeSync({
-          getSettings: () => store.getSettings(),
-          onSettingsChanged: (listener) => store.onSettingsChanged(listener),
-          systemPrefersDark: () => nativeTheme.shouldUseDarkColors,
-          onSystemThemeChanged: (listener) => nativeTheme.on('updated', listener),
-          onAppFocused: (listener) => app.on('browser-window-focus', listener),
-          userDataPath: app.getPath('userData')
-        })
-      })
-      .catch((error: unknown) =>
-        console.warn('[claude] Could not load Claude Code theme sync:', error)
-      )
-  }, fallbackMs)
+  // poe2: do not write themes or edit ~/.claude/settings.json outside our userData.
   nativeTheme.themeSource = store.getSettings().theme ?? 'system'
 }
 

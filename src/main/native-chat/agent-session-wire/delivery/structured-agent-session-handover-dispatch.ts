@@ -9,6 +9,7 @@ import type {
   StructuredAgentSessionDispatchInput
 } from '../providers/structured-agent-session-dispatch-input'
 import type { AgentJournalMessageItem } from '../../../../shared/agent-session/journal/agent-session-journal-types'
+import { asPlainWords } from '../../../poe2/ai/plain-words'
 import { messageWords } from '../../../../shared/agent-session/lifecycle/stopping/agent-session-stopped-history'
 import { isBoundProviderChildExitedError } from '../startup/structured-agent-session-acquire-aborts'
 import { StructuredAgentSessionInputNotAdmitted } from './structured-agent-session-input-admission'
@@ -32,11 +33,14 @@ export async function dispatchSafely(
   signal?: AbortSignal
 ): Promise<AgentSessionDispatchOutcome> {
   const { admitFreshInput } = ctx
+  const dispatched = dispatchedBody(own, body)
   try {
     const outcome = await ctx.adapter.dispatch({
       sessionId: ctx.sessionId,
       clientMessageId,
-      ...dispatchedBody(own, body),
+      ...dispatched,
+      // poe2: no message runs a command of the AI's program.
+      body: asPlainWords(dispatched.body),
       ...(executionOptions ? { executionOptions } : {}),
       ...(signal ? { signal } : {}),
       ...(admitFreshInput

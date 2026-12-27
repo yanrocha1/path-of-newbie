@@ -54,7 +54,9 @@ function savedProviderTurns(context: StructuredAgentAdapterContext): SavedProvid
     hasProviderTurn: (sessionId, nativeId, sinceFence) =>
       journalSqlReads(readers, sessionId).hasProviderTurn(nativeId, sinceFence),
     hasRecordedItem: (sessionId, itemId) =>
-      journalSqlReads(readers, sessionId).hasRecordedItem(itemId)
+      journalSqlReads(readers, sessionId).hasRecordedItem(itemId),
+    outline: async (sessionId) =>
+      (await journalSqlReads(readers, sessionId).conversationOutline(64 * 1024)).entries
   }
 }
 

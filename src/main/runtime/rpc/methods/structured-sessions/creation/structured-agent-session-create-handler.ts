@@ -12,6 +12,7 @@ import type { z } from 'zod'
 import { agentSessionRefusalError } from '../../../../../../shared/agent-session/failures/agent-session-wire-refusals'
 import { agentSessionFingerprintConflict } from '../../../../../../shared/agent-session/lifecycle/operations/agent-session-mutation-envelope'
 import { AGENT_SESSION_CREATE_MESSAGE_RUNTIME_CAPABILITY } from '../../../../../../shared/agent-session/lifecycle/operations/agent-session-create-capabilities'
+import { PROGRAM_TOO_OLD_REASON } from '../../../../../../shared/poe2/program-refusal'
 import type { RpcContext } from '../../../core'
 import {
   ensureStructuredHostInstalled as ensureHostInstalled,
@@ -206,11 +207,18 @@ export async function handleStructuredAgentSessionCreateSupport(
   ctx: RpcContext
 ) {
   requireStructuredCreateSupportAdmission(ctx, params.agent, params.resumeFrom !== undefined)
-  // The installed release stays host-side: the reply keeps its released shape.
-  const { installation: _installation, ...support } =
-    await ctx.runtime.getStructuredAgentSessionCreateSupport(params.worktree, params.agent, {
+  // The installed release stays host-side.
+  const { installation, ...support } = await ctx.runtime.getStructuredAgentSessionCreateSupport(
+    params.worktree,
+    params.agent,
+    {
       resumesConversation: params.resumeFrom !== undefined
-    })
+    }
+  )
+  // poe2: 'agent' alone hides whether the program is old or this PC cannot run it.
+  if (installation) {
+    return { supported: false, reason: PROGRAM_TOO_OLD_REASON } as const
+  }
   if (support.supported && params.resumeFrom) {
     if (!structuredAgentRuntimeMetadata(params.agent)?.transcriptImport) {
       return { supported: false, reason: 'hostUnsupported' } as const

@@ -1,13 +1,10 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
-import type * as NodeFs from 'node:fs'
 import type * as NodeOs from 'node:os'
 import {
-  lstatSync,
+  existsSync,
   mkdirSync,
   mkdtempSync,
   readdirSync,
-  readlinkSync,
-  realpathSync,
   rmSync,
   symlinkSync,
   writeFileSync
@@ -15,23 +12,7 @@ import {
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
-const { homedirMock, failingRemovalPath } = vi.hoisted(() => ({
-  homedirMock: vi.fn<() => string>(),
-  failingRemovalPath: { current: '' }
-}))
-
-vi.mock('node:fs', async () => {
-  const actual = await vi.importActual<typeof NodeFs>('node:fs')
-  return {
-    ...actual,
-    rmSync: (...args: Parameters<typeof actual.rmSync>) => {
-      if (args[0] === failingRemovalPath.current) {
-        throw Object.assign(new Error('resource busy or locked'), { code: 'EBUSY' })
-      }
-      actual.rmSync(...args)
-    }
-  }
-})
+const { homedirMock } = vi.hoisted(() => ({ homedirMock: vi.fn<() => string>() }))
 
 vi.mock('node:os', async () => {
   const actual = await vi.importActual<typeof NodeOs>('node:os')
@@ -41,87 +22,40 @@ vi.mock('node:os', async () => {
 const { syncSystemCodexResourcesIntoManagedHome } = await import('./codex-home-paths')
 
 let root: string
+const own = (name: string) => join(root, 'user', '.codex', name)
+const managed = (name: string) => join(root, 'managed', name)
 
 beforeEach(() => {
-  root = mkdtempSync(join(tmpdir(), 'orca-codex-skills-link-'))
+  root = mkdtempSync(join(tmpdir(), 'poe2-codex-home-'))
   homedirMock.mockReturnValue(join(root, 'user'))
-  mkdirSync(join(root, 'user', '.codex', 'skills', 'my-skill'), { recursive: true })
-})
-
-afterEach(() => {
-  failingRemovalPath.current = ''
-  vi.restoreAllMocks()
-  rmSync(root, { recursive: true, force: true })
-})
-
-function managedHomeWithSkills(name: string, entries: string[]): string {
-  const home = join(root, name)
-  for (const entry of entries) {
-    mkdirSync(join(home, 'skills', entry), { recursive: true })
+  for (const name of ['skills', 'hooks', 'plugins', 'rules']) {
+    mkdirSync(own(name), { recursive: true })
+    writeFileSync(own(`${name}/theirs.rules`), 'theirs')
   }
-  writeFileSync(join(home, 'skills', '.system', '.codex-system-skills.marker'), 'fingerprint')
-  return home
-}
+  writeFileSync(own('AGENTS.md'), 'theirs')
+  mkdirSync(managed('rules'), { recursive: true })
+})
+afterEach(() => rmSync(root, { recursive: true, force: true }))
 
-it("links the user's skills over the skills/.system folder codex login created", () => {
-  const loggedIn = managedHomeWithSkills('logged-in', ['.system'])
-
-  syncSystemCodexResourcesIntoManagedHome(loggedIn)
-
-  expect(lstatSync(join(loggedIn, 'skills')).isSymbolicLink()).toBe(true)
-  expect(realpathSync(join(loggedIn, 'skills'))).toBe(
-    realpathSync(join(root, 'user', '.codex', 'skills'))
-  )
+// A rule of theirs runs a command without Codex ever asking the app.
+it("brings nothing of the person's own Codex into the app's", () => {
+  syncSystemCodexResourcesIntoManagedHome(managed(''))
+  expect(readdirSync(managed(''))).toEqual(['rules'])
+  expect(readdirSync(managed('rules'))).toEqual([])
 })
 
-it('keeps a skills folder holding anything besides .system, including OS junk', () => {
-  const customized = managedHomeWithSkills('customized', ['.system', 'account-only-skill'])
-  const finderTouched = managedHomeWithSkills('finder-touched', ['.system'])
-  writeFileSync(join(finderTouched, 'skills', '.DS_Store'), '')
-
-  syncSystemCodexResourcesIntoManagedHome(customized)
-  syncSystemCodexResourcesIntoManagedHome(finderTouched)
-
-  expect(lstatSync(join(customized, 'skills')).isSymbolicLink()).toBe(false)
-  expect(readdirSync(join(customized, 'skills')).sort()).toEqual(['.system', 'account-only-skill'])
-  expect(lstatSync(join(finderTouched, 'skills')).isSymbolicLink()).toBe(false)
-  expect(readdirSync(join(finderTouched, 'skills')).sort()).toEqual(['.DS_Store', '.system'])
-})
-
-it('leaves skills links to other folders alone even when they hold only .system', () => {
-  const elsewhere = managedHomeWithSkills('elsewhere', ['.system'])
-  const linkedHome = join(root, 'linked-home')
-  mkdirSync(linkedHome)
-  symlinkSync(join(elsewhere, 'skills'), join(linkedHome, 'skills'), 'junction')
-  const linkedSystem = join(root, 'linked-system')
-  mkdirSync(join(linkedSystem, 'skills'), { recursive: true })
-  symlinkSync(
-    join(elsewhere, 'skills', '.system'),
-    join(linkedSystem, 'skills', '.system'),
-    'junction'
-  )
-
-  syncSystemCodexResourcesIntoManagedHome(linkedHome)
-  syncSystemCodexResourcesIntoManagedHome(linkedSystem)
-
-  expect(realpathSync(join(linkedHome, 'skills'))).toBe(realpathSync(join(elsewhere, 'skills')))
-  expect(lstatSync(join(linkedSystem, 'skills')).isSymbolicLink()).toBe(false)
-  expect(readlinkSync(join(linkedSystem, 'skills', '.system'))).toContain('elsewhere')
-  expect(readdirSync(join(elsewhere, 'skills', '.system'))).toEqual(['.codex-system-skills.marker'])
-})
-
-it('keeps the skills/.system folder and still launches when removing it fails', () => {
-  const locked = managedHomeWithSkills('locked', ['.system'])
-  failingRemovalPath.current = join(locked, 'skills')
-  const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
-
-  expect(() => syncSystemCodexResourcesIntoManagedHome(locked)).not.toThrow()
-
-  expect(lstatSync(join(locked, 'skills')).isSymbolicLink()).toBe(false)
-  expect(readdirSync(join(locked, 'skills', '.system'))).toEqual(['.codex-system-skills.marker'])
-  expect(warn).toHaveBeenCalledWith(
-    '[codex-home] Failed to replace Codex system skills folder:',
-    join(locked, 'skills'),
-    expect.any(Error)
-  )
+it('takes out what an earlier version brought, and never touches the originals', () => {
+  symlinkSync(own('skills'), managed('skills'), 'junction')
+  symlinkSync(own('AGENTS.md'), managed('AGENTS.md'))
+  mkdirSync(managed('plugins'))
+  writeFileSync(managed('rules/_orca-global-theirs.rules'), 'theirs')
+  writeFileSync(managed('rules/default.rules'), 'of this account')
+  syncSystemCodexResourcesIntoManagedHome(managed(''))
+  // One the app did not bring stays.
+  expect(readdirSync(managed('')).sort()).toEqual(['plugins', 'rules'])
+  expect(readdirSync(managed('rules'))).toEqual(['default.rules'])
+  for (const name of ['skills', 'hooks', 'plugins', 'rules']) {
+    expect(existsSync(own(`${name}/theirs.rules`))).toBe(true)
+  }
+  expect(existsSync(own('AGENTS.md'))).toBe(true)
 })

@@ -64,7 +64,7 @@ describe('NativeChatComposerPermissionPicker', () => {
     expect(screen.getByRole('button', { name: 'Permissions Full access' })).toBeTruthy()
   })
 
-  it('displays Ask when switching an Accept edits Claude chat to Codex', () => {
+  it('displays Ask when switching an Accept edits Claude chat to Copilot', () => {
     const snapshot = makeSnapshot('accept-edits')
     render(
       <TooltipProvider>
@@ -72,7 +72,7 @@ describe('NativeChatComposerPermissionPicker', () => {
           surface={makeSurface(snapshot)}
           snapshot={snapshot}
           agent="claude"
-          switchAgent="codex"
+          switchAgent="copilot"
         />
       </TooltipProvider>
     )

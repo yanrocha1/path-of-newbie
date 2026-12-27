@@ -15,7 +15,6 @@ import { EMPTY_CODEX_RESET_CREDIT_ATTEMPT_LEDGER } from '../agent-accounts/codex
 import { DEFAULT_STATUS_BAR_ITEMS } from '../status-bar/status-bar-defaults'
 import type { VoiceSettings } from '../speech/speech-types'
 import { DICTATION_LANGUAGE_AUTO } from '../speech/models/dictation-language'
-import { DEFAULT_UNLOAD_MODEL_AFTER_MINUTES } from '../speech/models/voice-model-unload'
 import { cloneDefaultWorkspaceStatuses } from '../workspace/status/workspace-statuses'
 import { DEFAULT_WORKTREE_CARD_PROPERTIES } from '../worktree/row-display/card-properties'
 import { DEFAULT_BOT_SIDEBAR_VIEW } from '../bots/bot-sidebar-view'
@@ -81,7 +80,8 @@ export function getDefaultVoiceSettings(): VoiceSettings {
     openAiApiKeyConfigured: false,
     microphoneDeviceId: null,
     microphoneDeviceLabel: null,
-    unloadModelAfterMinutes: DEFAULT_UNLOAD_MODEL_AFTER_MINUTES
+    // poe2: gives the memory back to the game soon.
+    unloadModelAfterMinutes: 5
   }
 }
 

@@ -12,6 +12,13 @@ export async function saveRequestedClipboardImage(
   if (args?.png !== undefined) {
     return saveGeneratedNoteImage(args.png, save)
   }
+  if (args?.eventImageOnly) {
+    const own = await pasteEventImagePng(args.eventImageBytes)
+    if (!own) {
+      throw new Error('The picture could not be opened')
+    }
+    return save(own)
+  }
   // The paste event's own picture wins: the clipboard may hold a newer image by now.
   const png = (await pasteEventImagePng(args?.eventImageBytes)) ?? (await readClipboardImagePng())
   return png ? save(png) : null

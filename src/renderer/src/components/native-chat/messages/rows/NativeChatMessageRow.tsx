@@ -1,4 +1,9 @@
 import { memo, useRef } from 'react'
+import { AnswerStopped } from '@/poe2/chat/AnswerStopped'
+import { useInsideCompanion } from '@/poe2/chat/companion-surface'
+import { WentOn } from '@/poe2/chat/WentOn'
+import { restartWords } from '../../../../../../shared/poe2/restart-words'
+import { STOP_NOTE_CANCELLATION_REQUESTED } from '../../../../../../shared/agent-session/view/structured-agent-session-stop-note-identity'
 import type { AgentSessionAccountKind } from '../../../../../../shared/agent-session/failures/agent-session-availability'
 import type { AgentType } from '../../../../../../shared/agent-status/contracts/agent-status-types'
 import type { NativeChatRewindSurface } from '../actions/use-native-chat-rewind-host'
@@ -134,6 +139,7 @@ export const MessageRow = memo(function MessageRow(props: MessageRowProps): Reac
 
 function MessageRowContent(props: MessageRowProps): React.JSX.Element | null {
   const t = useTranslate()
+  const insideCompanion = useInsideCompanion()
   const {
     message,
     agentName,
@@ -314,6 +320,26 @@ function MessageRowContent(props: MessageRowProps): React.JSX.Element | null {
           runtimeContext={runtimeContext}
           onRefolded={returnToView}
         />
+      </div>
+    )
+  }
+
+  // poe2: Orca keeps this note in English.
+  if (insideCompanion && isSystem && markdown.trim() === STOP_NOTE_CANCELLATION_REQUESTED) {
+    return (
+      <div ref={rowRef}>
+        <AnswerStopped />
+      </div>
+    )
+  }
+  const goingOn =
+    insideCompanion && (isUser || isSystem)
+      ? restartWords(isUser ? 'user' : 'system', markdown)
+      : null
+  if (goingOn) {
+    return (
+      <div ref={rowRef} data-native-chat-message-id={message.id}>
+        <WentOn words={goingOn} />
       </div>
     )
   }

@@ -1,0 +1,33 @@
+{
+  "nickname": "Pessoa",
+  "aboutMe": "Jogo de arco",
+  "namedChats": 5,
+  "build": {
+    "ascendancy": "Gemling Legionnaire",
+    "level": 80,
+    "xml": 12671
+  },
+  "otherBuilds": 2,
+  "paths": [
+    "Anel de vida"
+  ],
+  "documents": 1,
+  "swaps": 1,
+  "plans": 0,
+  "atlas": [
+    "Mercenary · Gemling Legionnaire"
+  ],
+  "events": 25,
+  "wearer": "2026/12/01 11:00:20/59779",
+  "pieces": [
+    "Belt",
+    "Helmet"
+  ],
+  "copiedItem": true,
+  "opacity": 70,
+  "chats": 5,
+  "accounts": [
+    "pessoa@exemplo.com",
+    "outra@exemplo.com"
+  ]
+}

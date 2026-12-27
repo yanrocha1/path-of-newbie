@@ -1,3 +1,4 @@
+import { isFastServiceTier } from '../../../agent-session/options/model-catalog/structured-agent-session-discovered-model'
 import {
   isDefaultServiceTier,
   type SessionOptionDescriptor,
@@ -120,6 +121,9 @@ export function nativeChatSessionChoiceLabel(
   // `default` is only Standard inside a speed choice; other selects may use the value.
   if (optionId === 'serviceTier' && choice.value === 'default') {
     return say('standard')
+  }
+  if (optionId === 'serviceTier' && isFastServiceTier(choice)) {
+    return say('fast')
   }
   const id = levelId(LEVEL_IDS, choice.value)
   return id ? say(id) : choice.label

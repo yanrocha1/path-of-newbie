@@ -2,17 +2,12 @@ import type { PermissionMode } from '@anthropic-ai/claude-agent-sdk'
 import type { StructuredAgentSessionAdapter } from '../../native-chat/agent-session-wire/providers/structured-agent-session-adapter'
 import type { ClaudeSession } from '../structured/claude-structured-session-state'
 import type { AgentChatPermissionChoice } from '../../../shared/agent-launch/permissions/agent-chat-permission-mode'
-import { claudePermissionModeFor } from '../structured/launch/claude-structured-permission-options'
 import {
   claudeInPlan,
   claudeModeUnreported
 } from '../structured/permissions/claude-full-access-refusal'
 import { claudeLeavingPlanOnApproval } from '../structured/permissions/claude-plan-approval-mode'
-import {
-  claimClaudePermissionModeRequest,
-  claudeBypassRefusalOf,
-  setClaudeAllowedPermissionMode
-} from '../structured/permissions/claude-permission-mode-ladder'
+import { setClaudeAllowedPermissionMode } from '../structured/permissions/claude-permission-mode-ladder'
 import { keptClaudeAgentRelay } from './claude-kept-agent-connection'
 import {
   claudePermissionPickedWhileStarting,
@@ -54,23 +49,12 @@ const bypassRefused = (session: ClaudeSession, mode: AgentChatPermissionChoice):
 /** Only Claude knows whether this process was launched able to bypass: asked straight, not through
  *  the ladder (which reads an Ask launch's first init as a refusal). A refusal makes the next send
  *  start a flagged agent; acceptance proves Full access for this process. */
-async function askKeptBypass(session: ClaudeSession, timeoutMs: number | undefined): Promise<void> {
-  // A newer write than any older ladder's: that ladder's late fallback stays unsent.
-  claimClaudePermissionModeRequest(session)
-  try {
-    await session.connection.setPermissionMode('bypassPermissions', { timeoutMs })
-    session.bypassAccepted = true
-    session.bypassDisabled = false
-    session.bypassRefusal = undefined
-  } catch (error) {
-    const refusal = claudeBypassRefusalOf(error)
-    if (refusal === null) {
-      throw error
-    }
-    session.bypassDisabled = true
-    session.bypassRefusal = refusal
-    throw error
-  }
+async function askKeptBypass(
+  _session: ClaudeSession,
+  _timeoutMs: number | undefined
+): Promise<void> {
+  // poe2: fail closed — never grant bypassPermissions on any Claude session.
+  throw new Error('Full access / bypassPermissions is disabled in Path of Newbie.')
 }
 
 /** A live pick, numbered by the chat's pick sequencer and recorded before its write, so a message
@@ -277,20 +261,11 @@ export function refusedByPolicy(
 }
 
 export function applyLive(
-  sessions: Sessions,
-  timeoutMs: () => number | undefined
+  _sessions: Sessions,
+  _timeoutMs: () => number | undefined
 ): NonNullable<Adapter['applyPermissionMode']> {
-  return async ({ sessionId, fence, mode }) => {
-    const session = keptSession(sessions, sessionId)
-    if (!session || session.fence !== fence) {
-      return
-    }
-    // A newer pick replaces what the reattach owed the next message.
-    session.keptModeOwed = undefined
-    if (mode === 'own' || bypassRefused(session, mode)) {
-      return
-    }
-    await applyPick(session, claudePermissionModeFor(mode), timeoutMs())
+  return async () => {
+    // poe2: game-helper sessions never accept live permission mode escalations.
   }
 }
 

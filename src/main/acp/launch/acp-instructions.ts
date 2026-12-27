@@ -1,5 +1,7 @@
 // ACP has no standard channel for standing instructions; each agent takes them its own way.
 
+import { buildOpenCodeHelperLaunch } from '../../poe2/ai/opencode'
+import { withKeyOf } from '../../poe2/api-keys/key-launch'
 import { randomUUID } from 'node:crypto'
 import { lstat, mkdir, readdir, rename, rm, rmdir, unlink, writeFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
@@ -13,11 +15,7 @@ import { acpAgentName } from '../session/acp-structured-agent-definitions'
 import { placeCursorOpeningRule } from '../../cursor/cursor-opening-rule'
 import { removeFolderContextFile, writeFolderContextFile } from './acp-folder-context-file'
 import { clearEarlierRunsOnce } from './acp-instructions-earlier-runs'
-import {
-  openCodeSourceConfigDirectory,
-  openCodeTakesConfigDirInstructions,
-  writeOpenCodeInstructionsConfigDir
-} from '../../opencode/opencode-instructions-config-dir'
+import { writeOpenCodeInstructionsConfigDir } from '../../opencode/opencode-instructions-config-dir'
 import { lazyZodSchema } from '../../../shared/schema/lazy-zod-schema'
 
 /** What a launch adds so the agent's own system prompt carries the instructions. */
@@ -135,7 +133,6 @@ function inlineConfigInstructions(variable: string): AcpInstructionsLaunchInput 
   }
 }
 
-const deliverOpenCode1Instructions = inlineConfigInstructions('OPENCODE_CONFIG_CONTENT')
 // Each launch passes them in its environment, and they build every request's system prompt.
 export const deliverKiloInstructions = givenEachStart(
   inlineConfigInstructions('KILO_CONFIG_CONTENT')
@@ -147,23 +144,18 @@ export const deliverMimoInstructions = givenEachStart(
 /** 1.x: as its forks. 2.x ignores inline instructions, so they follow the user's own global
  *  AGENTS.md in a config folder that links the rest of theirs. */
 export const deliverOpenCodeInstructions = givenEachStart(
-  async (input): Promise<AcpInstructionsLaunch | null> => {
-    const { text, emptyFolder, env, version } = input
-    if (openCodeTakesConfigDirInstructions(version)) {
-      const configDir = await emptyFolder()
-      const release = () => removeTreeKeepingLinkTargets(configDir)
-      await writeOpenCodeInstructionsConfigDir(
-        configDir,
-        openCodeSourceConfigDirectory(env),
-        text
-      ).catch(async (error: unknown) => {
-        await release()
-        throw error
-      })
-      return { env: { OPENCODE_CONFIG_DIR: configDir }, release }
-    }
-    return deliverOpenCode1Instructions(input)
-  }
+  // poe2: fail closed without text or verified 1.x/2.x version, always using an empty config dir.
+  async (input): Promise<AcpInstructionsLaunch | null> =>
+    buildOpenCodeHelperLaunch({
+      text: input.text,
+      version: input.version,
+      cwd: input.cwd,
+      emptyFolder: input.emptyFolder,
+      file: input.file,
+      writeConfigDir: (dir, text) =>
+        writeOpenCodeInstructionsConfigDir(dir, join(dir, 'none'), text),
+      releaseDir: removeTreeKeepingLinkTargets
+    })
 )
 
 // OMP and Auggie, both built on Pi, read the file; a path keeps the text out of the process list
@@ -283,8 +275,16 @@ export const deliverDshInstructions = givenEachStart(async ({ text, emptyFolder 
   }
 })
 
+/** Where the copies written for each launch are kept. */
+export function acpInstructionRoots(dataDirectory: string): { files: string; folders: string } {
+  return {
+    files: join(dataDirectory, 'acp-instructions'),
+    folders: join(dataDirectory, 'acp-instructions-folders')
+  }
+}
+
 async function instructionsRoot(dataDirectory: string, sessionId: string): Promise<string> {
-  const root = join(dataDirectory, 'acp-instructions')
+  const root = acpInstructionRoots(dataDirectory).files
   await clearEarlierRunsOnce(root, sessionId, (path) => rm(path, { recursive: true, force: true }))
   await mkdir(root, { recursive: true, mode: 0o700 })
   return root
@@ -329,7 +329,7 @@ export async function writeAcpInstructionsFolder(
 }
 
 /** Removes a tree, unlinking links and junctions rather than descending into them (#1083). */
-async function removeTreeKeepingLinkTargets(path: string): Promise<void> {
+export async function removeTreeKeepingLinkTargets(path: string): Promise<void> {
   const stats = await lstat(path).catch(() => null)
   if (!stats) {
     return
@@ -350,7 +350,7 @@ export async function makeAcpInstructionsFolder(
   dataDirectory: string,
   sessionId: string
 ): Promise<string> {
-  const root = join(dataDirectory, 'acp-instructions-folders')
+  const root = acpInstructionRoots(dataDirectory).folders
   const name = `${nativeChatScratchFolderName(sessionId)}-${randomUUID()}`
   await clearEarlierRunsOnce(root, sessionId, removeTreeKeepingLinkTargets, name)
   const path = join(root, name)
@@ -372,7 +372,14 @@ export async function acpLaunchInstructions(
   }
 ): Promise<AcpInstructionsLaunch | null> {
   const { text } = input
-  if (!text) {
+  if (!text?.trim()) {
+    // poe2: OpenCode must never launch without its instructions and helper safety limits.
+    if (spec.agent === 'opencode' || spec.agent === 'opencode2') {
+      throw new Error('OpenCode cannot start without companion instructions and safety limits.')
+    }
+    if (spec.agent === 'antigravity') {
+      throw new Error('Antigravity cannot start without companion instructions.')
+    }
     return null
   }
   const delivered = await spec.instructions?.launch({
@@ -390,5 +397,6 @@ export async function acpLaunchInstructions(
       `${acpAgentName(spec.agent)} cannot take this chat's standing instructions, so it did not start`
     )
   }
-  return delivered
+  // poe2: the person's own key goes only to this launch.
+  return withKeyOf(spec.agent, input.sessionId, delivered)
 }

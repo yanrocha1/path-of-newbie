@@ -1,5 +1,8 @@
 import { shell, type WebContents } from 'electron'
 import { normalizeExternalBrowserUrl } from '../../../shared/browser/navigation/browser-url'
+// poe2: the official trade site has one way out, which opens once.
+import { tradePage } from '../../../shared/poe2/web'
+import { openTradeOutside } from '../../poe2/web/trade-outside'
 import { isRendererDocumentNavigation } from './renderer-document-navigation'
 
 // Allow only Orca's plain support address (no query string, headers, or other recipients).
@@ -13,12 +16,21 @@ export function normalizePrivilegedExternalUrl(rawUrl: string): string | null {
   return normalizeExternalBrowserUrl(rawUrl)
 }
 
+function openOutside(url: string): void {
+  const trade = tradePage(url)
+  if (trade) {
+    openTradeOutside(trade).catch(() => console.warn('[poe2] the browser did not open'))
+  } else {
+    void shell.openExternal(url)
+  }
+}
+
 /** Keep remote documents from inheriting an Orca window's privileged preload. */
 export function installPrivilegedWindowNavigationPolicy(contents: WebContents): void {
   contents.setWindowOpenHandler(({ url }) => {
     const externalUrl = normalizePrivilegedExternalUrl(url)
     if (externalUrl) {
-      void shell.openExternal(externalUrl)
+      openOutside(externalUrl)
     }
     return { action: 'deny' }
   })
@@ -30,7 +42,7 @@ export function installPrivilegedWindowNavigationPolicy(contents: WebContents): 
     }
     const externalUrl = normalizePrivilegedExternalUrl(url)
     if (externalUrl) {
-      void shell.openExternal(externalUrl)
+      openOutside(externalUrl)
     }
     event.preventDefault()
   })

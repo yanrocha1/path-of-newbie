@@ -3,6 +3,7 @@ import { structuredAgentRuntimeMetadata } from '../../agent-session/installation
 import { getProfileUserDataPath } from '../../../orca-profiles/profile-storage-paths'
 import { resolveHostStructuredAgentLaunchEnvironment } from '../../agent-session/launch/structured-agent-launch-support'
 import { structuredAgentConfiguredArgs } from '../../../native-chat/agent-launch/structured-agent-configured-args'
+import { NO_FOLDER_TRUST } from '../../../poe2/ai/folder-trust'
 import { structuredChatWorkspaceTrustDecision } from '../../../agent-launch/trust/agent-workspace-trust-spawn'
 import { OrcaRuntimeWithStructuredSessionCliWriterHost } from './structured-session-cli-writer-host'
 import type { AgentSessionAccountHome } from '../../../../shared/agent-session/lifecycle/accounts/agent-session-account-home'
@@ -57,7 +58,8 @@ export abstract class OrcaRuntimeWithStructuredSessionAccountHome extends OrcaRu
           getClaudeConfigDirectory: (target) => this.accounts.getClaudeConfigDirectory(target),
           prepareCodexLaunchHome: this.prepareCodexStructuredLaunchFn,
           readCodexLaunchHome: this.resolveCodexStructuredLaunchHomeFn,
-          workspaceTrustSettings: () => this.requireStore().getSettings(),
+          // poe2: no folder trust in the person's own config.
+          workspaceTrustSettings: () => NO_FOLDER_TRUST,
           workspaceTrustRepoDecision: (launchLocation) =>
             structuredChatWorkspaceTrustDecision(launchLocation, this.requireStore()),
           // The chat host's own state root (ensureStructuredAgentSessionHost).

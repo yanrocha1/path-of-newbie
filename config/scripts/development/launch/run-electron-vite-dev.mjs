@@ -59,6 +59,7 @@ import {
 delete process.env.ELECTRON_RUN_AS_NODE
 
 const require = createRequire(import.meta.url)
+const POE2_APP_IDENTITY = require('../../../../src/shared/poe2/app-identity.json')
 const repoRoot = path.resolve(import.meta.dirname, '../../../..')
 const STABLE_NAME_FLAG = '--stable-name'
 const rawForwardedArgs = process.argv.slice(2)
@@ -121,7 +122,8 @@ function formatDevInstanceLabel(branch, worktreeName) {
 }
 
 function createDockTitle(branch, label) {
-  return `Orca: ${branch || label || 'dev'}`
+  // poe2: our own name, from the single identity file.
+  return `${POE2_APP_IDENTITY.displayName}: ${branch || label || 'dev'}`
 }
 
 function seedDevInstanceIdentityEnv() {

@@ -16,6 +16,7 @@ import type { AcpAgentError } from '../transport/acp-errors'
 import { acpTurnEndEvents, AcpPromptTurns, type AcpPromptOpening } from './acp-prompt-turns'
 
 import { acpSteerReadRequest, translateAcpRequest } from '../requests/acp-timeline-requests'
+import { acpOwnCompaction } from '../turns/acp-compaction-turn'
 import type { AcpSteerReadRequest } from '../turns/acp-steer-read-point'
 import { AcpUrlElicitations } from '../requests/acp-url-elicitation'
 import {
@@ -245,6 +246,8 @@ export class AcpTimelineTranslator {
     this.agentTurns.commitWake(turn, events.length > 0)
     this.ownership.messages.observe(owner.turn, update)
     events.push(...acpExtensionSideEvents(extension, join, at, this.updateContext, compacting))
+    // poe2: said even while a /compact is open, whose own output is absorbed.
+    events.push(...acpOwnCompaction(update, this.dialect, join))
     if (settledCommand || this.prompts.absorbCompaction(owner.turn, extension, update)) {
       return events
     }

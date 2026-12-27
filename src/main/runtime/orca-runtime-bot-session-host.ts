@@ -1,3 +1,4 @@
+import { documentsAnswerEnded } from '../poe2/documents/documents-door'
 import { botGroupSessionMembershipCurrent } from '../bots/bot-group-session-access'
 import type { OrcaRuntimeService } from './orca-runtime'
 import { sessionRepliesInSlack } from '../external-conversations/external-conversation-links'
@@ -60,8 +61,11 @@ export abstract class OrcaRuntimeWithBotSessionHost extends OrcaRuntimeWithBots 
         chats: botChatJournal(),
         work: this.botWork,
         lookAround: this.lookAround,
-        requestTurnEnded: (sessionId, turnId, ended) =>
-          this.botSessions.turnEnded(sessionId, turnId, ended),
+        requestTurnEnded: (sessionId, turnId, ended) => {
+          // poe2: a page the AI was still making stops with its answer.
+          documentsAnswerEnded(sessionId, ended?.outcome === 'success')
+          this.botSessions.turnEnded(sessionId, turnId, ended)
+        },
         turnReplied: (sessionId, turnId) => this.botSessions.turnReplied(sessionId, turnId),
         recentChats: (botId, sessionId) => this.botSessions.recentChats(botId, sessionId),
         unansweredQuestionNote: (...args) => this.botSessions.unansweredQuestionNote(...args),

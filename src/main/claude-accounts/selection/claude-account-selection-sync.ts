@@ -1,5 +1,6 @@
 import { readClaudeOAuthCredentials } from '../../rate-limits/providers/claude/claude-oauth-credentials'
 import { resolveLoginShellEnvironment } from '../../startup/shell-environment/login-shell-environment'
+import { isOldAccount } from '../../poe2/accounts/old-accounts'
 import type { ClaudeAccountRuntime, ClaudeAccountSettings } from './claude-account-selection'
 import type { ClaudeAccountSelectionTarget } from './runtime-selection'
 
@@ -69,6 +70,10 @@ export function claudeSelectionApplier(
 
 /** The read usage already makes for this account; an unreadable store is no answer. */
 export async function accountHoldsNoLogin(home: string): Promise<boolean> {
+  // poe2: one of a test version is never used again, whatever it holds.
+  if (isOldAccount(home)) {
+    return true
+  }
   if ((await resolveLoginShellEnvironment()).CLAUDE_SECURESTORAGE_CONFIG_DIR !== undefined) {
     return false
   }

@@ -56,8 +56,9 @@ describe.skipIf(process.platform === 'win32')('detectOpenCodeCredentialBackend',
   it("reads the backend from Orca's copies without running them, before and after launch reclaim", async () => {
     profile.directory = root
     const runs = path.join(root, 'runs')
-    const installManagedCopy = async (agent: string, version: string): Promise<string> => {
-      const release = path.join(root, 'agent-runtimes', agent, version)
+    // poe2: both names are one program, in one folder.
+    const installManagedCopy = async (version: string): Promise<string> => {
+      const release = path.join(root, 'agent-runtimes', 'opencode', version)
       await writeScript(path.join(release, 'opencode'), `echo run >> "${runs}"\nexit 1`)
       const receipt = {
         releaseId: 'a'.repeat(64),
@@ -69,7 +70,7 @@ describe.skipIf(process.platform === 'win32')('detectOpenCodeCredentialBackend',
       await writeFile(path.join(release, RUNTIME_RELEASE_RECEIPT), JSON.stringify(receipt))
       return release
     }
-    const release = await installManagedCopy('opencode2', '2.4.3')
+    const release = await installManagedCopy('2.4.3')
     provideInstalledManagedAgents(async () => ['opencode2'])
     try {
       const environment = { PATH: path.join(root, 'empty') }
@@ -79,7 +80,7 @@ describe.skipIf(process.platform === 'win32')('detectOpenCodeCredentialBackend',
       noteLaunchReleasesRecorded()
       await expect(detectOpenCodeCredentialBackend(environment, root)).resolves.toEqual(expected)
 
-      const v1 = await installManagedCopy('opencode', '1.18.31')
+      const v1 = await installManagedCopy('1.18.31')
       rememberManagedAgentRelease('opencode', v1)
       await expect(detectOpenCodeCredentialBackend(environment, root)).resolves.toBeNull()
       rememberManagedAgentRelease('opencode2', null)

@@ -1,4 +1,4 @@
-import { useContext } from 'react'
+import { useContext, useMemo } from 'react'
 import { NativeChatInSubagentSheet } from '../../subagents/native-chat-subagent-sheet-context'
 import { cn } from '@/lib/class-names'
 import { quietBotAnswer } from '../../../../../../shared/bot-quiet-result'
@@ -22,6 +22,21 @@ import { NativeChatImageAttachments } from '../../media/images/NativeChatImageAt
 import { NativeChatForkAction } from '../actions/NativeChatForkAction'
 import type { useNativeChatWorkRun } from '../../tools/runs/use-native-chat-work-run'
 import { useTranslate } from '@/i18n/use-translate'
+import { CompanionSurface, useInsideCompanion } from '@/poe2/chat/companion-surface'
+import { CompanionToolRun } from '@/poe2/game-files/CompanionToolRun'
+import { DocumentCards } from '@/poe2/documents/DocumentCard'
+import { TradeOffers } from '@/poe2/trade-tools/TradeOffers'
+import { useAnswerMarks } from '@/poe2/highlight/answer-marks'
+import {
+  useAnswerStopped,
+  useDocumentsUnder,
+  useOffersUnder
+} from '@/poe2/chat/stopped-answers-context'
+import { readAnswerBlocks, withoutAnswerBlocks } from '../../../../../../shared/poe2/answer-blocks'
+import { withoutMarks } from '../../../../../../shared/poe2/read-marks'
+import { offersBuilds } from '../../../../../../shared/poe2/highlight-targets'
+import { swapIdOf } from '@/poe2/swap/swap-store'
+import { NativeChatViewTabContext } from '../../pane/ownership/native-chat-view-memory'
 import { NativeChatGalleryMessageContext } from '../../media/images/gallery/native-chat-image-gallery-context'
 
 function messageIsStreaming(
@@ -51,6 +66,8 @@ export function NativeChatAssistantMessageRow({
   scrollToTop: () => void
 }): React.JSX.Element {
   const t = useTranslate()
+  // poe2: tells what the AI read on this PC in the player's words.
+  const insideCompanion = useInsideCompanion()
   const {
     message,
     activeTurnIsWorking,
@@ -75,11 +92,30 @@ export function NativeChatAssistantMessageRow({
     inAutomationTurn: props.inAutomationTurn === true,
     inActingTurn: props.inActingTurn === true
   })
-  const shownWords = withLegacyNativeChatIdeasAsList(quiet.words)
   // Hide controls on system asides and the still-working frontier, where more content may arrive. In
   // a turn they belong to its holder, which may draw only images when folding hid its words.
   // A subagent's sheet is read-only history: its rows offer no turn actions.
   const inSheet = useContext(NativeChatInSubagentSheet)
+  const isLatestAnswer = latestResponse && !inSheet && message.role === 'assistant'
+  const offers = useOffersUnder(message.id)
+  const pages = useDocumentsUnder(message.id)
+  const writtenWords = withLegacyNativeChatIdeasAsList(quiet.words)
+  // poe2: takes out the blocks that propose Atlas steps or a swap; each shows as a card.
+  const stopped = useAnswerStopped(message.id)
+  const shownWords = useMemo(
+    () => readAnswerBlocks(writtenWords, streaming, stopped).text,
+    [writtenWords, streaming, stopped]
+  )
+  // poe2: keeps the AI's good marks, hides broken ones and lights the pieces of the latest answer.
+  const conversation = useContext(NativeChatViewTabContext)?.conversation
+  const markedWords = useAnswerMarks(message.id, shownWords, {
+    latest: isLatestAnswer,
+    arriving: streaming,
+    swapId: conversation && isLatestAnswer ? swapIdOf(conversation, message.id) : null
+  })
+  const { BuildOffer, SwapOffer, AtlasOffer } = useContext(CompanionSurface) ?? {}
+  const picksBuild =
+    latestResponse && !streaming && message.role === 'assistant' && offersBuilds(shownWords)
   const showControls =
     !isSystem &&
     !inSheet &&
@@ -116,7 +152,7 @@ export function NativeChatAssistantMessageRow({
           rowKey={message.id}
           data-native-chat-find-entry={isSystem ? undefined : message.id}
           savedRevision={message.journalRevision}
-          content={shownWords}
+          content={markedWords}
           variant="document"
           className="text-sm"
           renderCodeBlock={isSystem ? NativeChatPlainCodeBlock : NativeChatCodeBlock}
@@ -127,6 +163,23 @@ export function NativeChatAssistantMessageRow({
           streaming={streaming}
         />
       ) : null}
+      {/* poe2: under the words, where the conversation stops, however long they are. */}
+      <TradeOffers offers={offers} searching={false} />
+      <DocumentCards made={pages} />
+      {picksBuild && BuildOffer ? <BuildOffer /> : null}
+      {/* poe2: the swap and the Atlas steps the answer suggests, once the whole of it is here. */}
+      {SwapOffer && !streaming && !inSheet && message.role === 'assistant' ? (
+        <SwapOffer
+          answerId={message.id}
+          words={writtenWords}
+          latest={isLatestAnswer}
+          stopped={stopped}
+          writtenAt={message.timestamp}
+        />
+      ) : null}
+      {AtlasOffer && !streaming && !inSheet && message.role === 'assistant' ? (
+        <AtlasOffer answerId={message.id} words={writtenWords} stopped={stopped} />
+      ) : null}
       {quiet.nothingToReport ? (
         <p className="text-xs text-chat-foreground-faint">
           {t('bots.chat.nothingToReport', 'Nothing to report')}
@@ -135,12 +188,13 @@ export function NativeChatAssistantMessageRow({
       {/* Tool runs rebuild and reorder their images as reads finish. */}
       {toolRun ? (
         <NativeChatGalleryMessageContext value={null}>
-          <NativeChatToolRun {...toolRun} />
+          {insideCompanion ? <CompanionToolRun {...toolRun} /> : <NativeChatToolRun {...toolRun} />}
         </NativeChatGalleryMessageContext>
       ) : null}
       {showControls ? (
         <NativeChatAgentControls
-          markdown={words}
+          // poe2: a copy has the words alone.
+          markdown={withoutMarks(withoutAnswerBlocks(words, stopped))}
           messageId={message.role === 'assistant' ? message.id : undefined}
           timestamp={message.timestamp}
           onScrollToTop={scrollToTop}

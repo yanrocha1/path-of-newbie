@@ -1,0 +1,40 @@
+/* What the AI changed at once, told in one line of the conversation. */
+.change-line {
+  display: grid;
+  grid-template-columns: auto minmax(0, max-content) auto;
+  align-items: center;
+  justify-content: start;
+  gap: var(--poe2-space-1) var(--poe2-space-2);
+  margin-block: var(--poe2-space-2);
+  color: var(--poe2-muted);
+  font-size: 15px;
+  line-height: 1.5;
+}
+.change-line > span {
+  overflow-wrap: anywhere;
+}
+.change-line > em {
+  grid-column: 1 / -1;
+  color: var(--poe2-text);
+  font-style: normal;
+}
+.change-line button {
+  min-height: 32px;
+  padding: 8px 12px;
+  border: 1px solid var(--poe2-frame);
+  color: var(--poe2-focus);
+  font-weight: 600;
+  cursor: pointer;
+}
+.change-line button:hover:enabled {
+  border-color: var(--poe2-hot);
+  background: var(--poe2-tint);
+}
+.change-line button:focus-visible {
+  outline: 2px solid var(--poe2-focus);
+  outline-offset: 2px;
+}
+.change-line button:disabled {
+  color: var(--poe2-quiet);
+  cursor: default;
+}

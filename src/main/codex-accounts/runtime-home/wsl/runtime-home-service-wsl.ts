@@ -16,6 +16,7 @@ import type { WslCodexAuthRead } from './wsl-codex-auth-batch-reader'
 import type { CodexManagedAccount } from '../../../../shared/agent-accounts/managed-account-types'
 import type { CodexRateLimitHomeResolution } from '../runtime-home-service-types'
 import { CodexRuntimeHomeWslCore } from '../credentials/runtime-home-service-wsl-core'
+import { loginFilesClosed } from '../../../../shared/poe2/login-files'
 
 export abstract class CodexRuntimeHomeWsl extends CodexRuntimeHomeWslCore {
   protected getPreparedWslRateLimitHome(
@@ -101,7 +102,7 @@ export abstract class CodexRuntimeHomeWsl extends CodexRuntimeHomeWslCore {
     target: CodexAccountSelectionTarget,
     options: { throwOnFailure?: boolean } = {}
   ): Promise<void> {
-    if (process.platform !== 'win32') {
+    if (process.platform !== 'win32' || loginFilesClosed()) {
       return Promise.resolve()
     }
     const distro = target.wslDistro?.trim() || getDefaultWslDistro()

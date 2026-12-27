@@ -1,11 +1,12 @@
 import { EventEmitter } from 'node:events'
 import { access, chmod, mkdir, mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { dirname, join } from 'node:path'
 import { PassThrough } from 'node:stream'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { createClaudeChildTreeReaper } from '../../claude/child-process/claude-agent-sdk-exit-proof'
 import type { DaemonClient } from '../../daemon/transport/client/daemon-client'
+import * as durableWrite from '../../filesystem/durable-file-write'
 import type { ProviderRelayInfo } from '../../daemon/protocol/daemon-provider-relay-protocol'
 import { ProviderRelayHost } from '../../daemon/provider-relay/provider-relay-host'
 import type { ManagedProviderProcess } from '../../provider-process/managed-provider-process'
@@ -25,6 +26,8 @@ import {
   type AcpKeptTempOwner
 } from './acp-kept-temp-folders'
 import { sweepAcpKeptTempRoot as sweepBatches } from './acp-kept-temp-sweep'
+
+vi.mock('../../filesystem/durable-file-write', async (load) => ({ ...(await load<object>()) }))
 
 const tempDirs: string[] = []
 
@@ -47,6 +50,19 @@ async function exists(path: string): Promise<boolean> {
   return access(path).then(
     () => true,
     () => false
+  )
+}
+
+/** What the allocation refused with, or undefined when it did not. */
+async function allocateForAntigravity(dataDirectory: string): Promise<unknown> {
+  return allocateAcpKeptTempFolder({
+    dataDirectory,
+    agent: 'antigravity',
+    daemon: { instance: 'd-1', pid: 1001, startedAtMs: 10_000 },
+    attemptId: 'ro-attempt'
+  }).then(
+    () => undefined,
+    (error: unknown) => error
   )
 }
 
@@ -144,29 +160,40 @@ describe('acp-kept-temp-folders', () => {
     expect(await exists(second.path)).toBe(true)
   })
 
+  // A folder nobody can write in is not one on Windows, where its mode is ignored, so each step is
+  // made to fail by itself.
+  it('fails pre-spawn when no folder can be made', async () => {
+    const dataDir = await makeTempDir('orca-kept-temp-ro-')
+    const keptRoot = await acpKeptTempRoot(dataDir, 'antigravity')
+    await mkdir(dirname(keptRoot), { recursive: true })
+    await writeFile(keptRoot, 'in the way')
+    tempDirs.push(keptRoot)
+
+    const caught = await allocateForAntigravity(dataDir)
+
+    expect(isAgentSessionPreSpawnError(caught)).toBe(true)
+    expect(await readFile(keptRoot, 'utf8')).toBe('in the way')
+  })
+
   it('fails pre-spawn and cleans up the empty folder if owner metadata cannot be written', async () => {
     const dataDir = await makeTempDir('orca-kept-temp-ro-')
     const keptRoot = await acpKeptTempRoot(dataDir, 'antigravity')
-    await mkdir(keptRoot, { recursive: true, mode: 0o700 })
-    await chmod(keptRoot, 0o500)
+    // Another chat's folder keeps the root there, to see that only the new one goes.
+    await mkdir(join(keptRoot, 'run-other'), { recursive: true })
     tempDirs.push(keptRoot)
+    let made: string[] = []
+    const write = vi.spyOn(durableWrite, 'writeFileDurable').mockImplementationOnce(async () => {
+      made = await readdir(keptRoot)
+      throw Object.assign(new Error('no permission'), { code: 'EACCES' })
+    })
 
-    let caught: unknown
-    try {
-      await allocateAcpKeptTempFolder({
-        dataDirectory: dataDir,
-        agent: 'antigravity',
-        daemon: { instance: 'd-1', pid: 1001, startedAtMs: 10_000 },
-        attemptId: 'ro-attempt'
-      })
-    } catch (error) {
-      caught = error
-    } finally {
-      await chmod(keptRoot, 0o700).catch(() => undefined)
-    }
+    const caught = await allocateForAntigravity(dataDir)
 
+    expect(write).toHaveBeenCalledOnce()
+    write.mockRestore()
+    expect(made).toHaveLength(2)
     expect(isAgentSessionPreSpawnError(caught)).toBe(true)
-    expect(await readdir(keptRoot)).toEqual([])
+    expect(await readdir(keptRoot)).toEqual(['run-other'])
   })
 
   it('preserves unowned, corrupt, and unknown-owner folders while reclaiming only positively proven dead folders', async () => {

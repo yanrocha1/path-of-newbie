@@ -1,5 +1,6 @@
 import { resolve } from 'node:path'
 import { build, type Plugin } from 'vite'
+import { createLicenseNotice } from './license-notice'
 import { verifySandboxPreloadImports } from '../scripts/desktop-build/output-contracts/sandbox-preload-imports.mjs'
 import {
   BROWSER_EXTENSION_CONTENT_SCRIPT_FILE,
@@ -13,7 +14,8 @@ const SANDBOXED_MINIFY: 'oxc' | false = process.env.ORCA_UNMINIFIED_MAIN === '1'
 // Keep ASCII escapes so V8 stores preload scripts as one-byte strings in every renderer.
 export const ONE_BYTE_UNMINIFIED_OUTPUT = {
   charset: 'ascii',
-  comments: { legal: true, annotation: true, jsdoc: false }
+  comments: { legal: true, annotation: true, jsdoc: false },
+  postBanner: createLicenseNotice
 } as const
 
 const GUEST_PRELOADS = [
@@ -32,7 +34,9 @@ const GUEST_PRELOADS = [
     fileName: 'browser-system-dialogs-preload.js'
   },
   { entry: 'src/preload/doc-preview-link.ts', fileName: 'doc-preview-link-preload.js' },
-  { entry: 'src/preload/plugin-frame-guest.ts', fileName: 'plugin-frame-guest-preload.js' }
+  { entry: 'src/preload/plugin-frame-guest.ts', fileName: 'plugin-frame-guest-preload.js' },
+  // poe2: the second screen and the mini window.
+  { entry: 'src/preload/poe2-glance.ts', fileName: 'poe2-glance-preload.js' }
 ]
 
 const WORKER_SHIM = {

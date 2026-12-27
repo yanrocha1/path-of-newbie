@@ -756,8 +756,9 @@ it('hands a portable rewind its kept history once, and nothing when none was kep
         agentJournalSubmissionKey('history-catch-up:rewind-rewind-again')
       )
       expect(notice).toMatchObject({
-        presentation: AGENT_SESSION_TURN_NOTICE_PRESENTATION,
-        text: 'Pi got the earlier conversation as context.',
+        // poe2: nothing is said after a rewind; the person just chose it.
+        presentation: 'history-catch-up',
+        text: '',
         readWith: 'third'
       })
     } finally {

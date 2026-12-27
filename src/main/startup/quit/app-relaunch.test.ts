@@ -13,7 +13,7 @@ const { exit, relaunch, breadcrumb } = vi.hoisted(() => ({
 }))
 
 vi.mock('electron', () => ({
-  app: { relaunch, exit, commandLine: { hasSwitch: () => false } }
+  app: { relaunch, exit, quit: vi.fn(), commandLine: { hasSwitch: () => false } }
 }))
 vi.mock('../../crash-reporting/breadcrumbs/durable-crash-breadcrumb', () => ({
   recordDurableCrashBreadcrumb: breadcrumb
@@ -126,4 +126,17 @@ it('aborts a stalled settings flush and exits at the shutdown deadline', async (
     warn.mockRestore()
     vi.useRealTimers()
   }
+})
+
+it('is not opened by itself when an installer, or it, is already to open next', async () => {
+  vi.resetModules()
+  const toInstall = await import('./app-relaunch')
+  await toInstall.quitForInstaller()
+  toInstall.openAgainAfterQuit()
+  expect(relaunch).not.toHaveBeenCalled()
+  vi.resetModules()
+  const toRestart = await import('./app-relaunch')
+  toRestart.relaunchApp('renderer-request')
+  toRestart.openAgainAfterQuit()
+  expect(relaunch).toHaveBeenCalledOnce()
 })

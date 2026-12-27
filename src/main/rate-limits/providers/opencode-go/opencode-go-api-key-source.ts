@@ -13,6 +13,7 @@ import {
   detectOpenCodeCredentialBackend,
   type OpenCodeCredentialBackend
 } from '../../../opencode/accounts/opencode-credential-backend'
+import { loginFilesClosed } from '../../../../shared/poe2/login-files'
 
 const OPENCODE_GO_INTEGRATION_ID = 'opencode-go'
 // models.dev shares this variable between OpenCode and Go.
@@ -94,7 +95,7 @@ export function readOpenCodeAuthFileGoKey(
   homeDirectory?: string
 ): string | null {
   const path = getOpenCodeAuthFilePath(environment, homeDirectory)
-  if (!existsSync(path)) {
+  if (loginFilesClosed() || !existsSync(path)) {
     return null
   }
   try {
@@ -126,6 +127,9 @@ function isMissingPathError(error: unknown): boolean {
 export async function readOpenCodeCredentialDatabaseGoKey(
   environment: NodeJS.ProcessEnv = process.env
 ): Promise<OpenCodeCredentialDatabaseGoKeyRead> {
+  if (loginFilesClosed()) {
+    return { status: 'missing' }
+  }
   let sawUnreadable = false
   let paths: string[]
   try {

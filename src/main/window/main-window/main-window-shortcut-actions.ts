@@ -2,12 +2,21 @@ import type { BrowserWindow } from 'electron'
 import type { WindowShortcutAction } from '../../../shared/keybindings/window-shortcut-policy'
 import { reloadWithRendererCheckpoint } from '../renderer-relays/native-unload-coordinator'
 
+const POE2_WINDOW_ACTIONS: ReadonlySet<WindowShortcutAction['type']> = new Set([
+  'zoom',
+  'forceReload'
+])
+
 export function sendResolvedWindowShortcutAction(
   mainWindow: BrowserWindow,
   action: WindowShortcutAction,
   onBeforeReload?: (options: { ignoreCache: boolean; webContentsId: number }) => void,
   options?: { preferBrowserAddressBar?: boolean }
 ): void {
+  // poe2: every other chord opens a programmer surface that no longer exists.
+  if (!POE2_WINDOW_ACTIONS.has(action.type)) {
+    return
+  }
   switch (action.type) {
     // The renderer's DictationController re-checks enabled and ignores hold mode, so this path needs no voice guards.
     case 'dictationKeyDown':

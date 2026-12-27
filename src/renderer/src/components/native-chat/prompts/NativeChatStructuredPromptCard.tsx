@@ -1,4 +1,5 @@
-import type { RefObject } from 'react'
+import { useContext, type RefObject } from 'react'
+import { CompanionSurface } from '@/poe2/chat/companion-surface'
 import {
   KEPT_PROMPT_VIEWS,
   useNativeChatViewState
@@ -43,6 +44,7 @@ export function NativeChatStructuredPromptCard({
   answerInputRef: RefObject<HTMLTextAreaElement | null>
   attachTo?: NativeChatQuestionAttachTo
 }): React.JSX.Element | null {
+  const companion = useContext(CompanionSurface)
   const joined = useNativeChatDockJoinedCard('prompt')
   const declineWords = useNativeChatApprovalDeclineWords(prompt, promptResponse, declineReply)
   const promptKey = prompt ? `${prompt.itemId}:${prompt.revision}` : undefined
@@ -54,6 +56,20 @@ export function NativeChatStructuredPromptCard({
   )
   if (prompt?.body.kind === 'approval') {
     const busy = awaitingAuthority || promptResponse.holds(prompt)
+    if (companion) {
+      // poe2: our own card, in plain words.
+      return (
+        <companion.AccessCard
+          body={prompt.body}
+          busy={busy}
+          onChoose={(optionId) =>
+            busy || void promptResponse.respond(prompt, { kind: 'option', optionId })
+          }
+          onStop={awaitingAuthority ? () => {} : onCancel}
+          shouldFocus={shouldFocus}
+        />
+      )
+    }
     return (
       <>
         <NativeChatDockDetachedCardSlot card={joined} />

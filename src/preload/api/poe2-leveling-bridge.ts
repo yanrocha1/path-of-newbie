@@ -1,0 +1,17 @@
+import { ipcRenderer } from 'electron'
+import { POE2_LEVELING_CHANNELS } from '../../shared/poe2/leveling/leveling-ipc'
+import type { PreloadApi } from '../api-types'
+
+export const poe2LevelingApi = {
+  get: () => ipcRenderer.invoke(POE2_LEVELING_CHANNELS.get),
+  mark: (step, done) => ipcRenderer.invoke(POE2_LEVELING_CHANNELS.mark, step, done),
+  choose: (step, option) => ipcRenderer.invoke(POE2_LEVELING_CHANNELS.choose, step, option),
+  readCampaign: () => ipcRenderer.invoke(POE2_LEVELING_CHANNELS.readCampaign),
+  sayCampaign: (answer, whose) =>
+    ipcRenderer.invoke(POE2_LEVELING_CHANNELS.sayCampaign, answer, whose),
+  onChanged: (callback) => {
+    const listener = (): void => callback()
+    ipcRenderer.on(POE2_LEVELING_CHANNELS.changed, listener)
+    return () => ipcRenderer.removeListener(POE2_LEVELING_CHANNELS.changed, listener)
+  }
+} satisfies PreloadApi['poe2Leveling']

@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useSyncExternalStore } from 'r
 import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
 import { RuntimeRpcCallError } from '@/runtime/rpc/calls/runtime-rpc-result'
 import type { RuntimeClientTarget } from '../../../shared/remote-runtime/host-catalog/runtime-client-target'
+import { isLeftOut } from '@/poe2/shell/left-out-calls' // poe2: never ask what main refuses
 import {
   ORCHESTRATION_SESSION_WORKERS_METHOD,
   sessionWorkerIsRunning,
@@ -123,7 +124,7 @@ function schedule(feed: Feed): void {
 }
 
 async function readFeed(feed: Feed): Promise<void> {
-  if (feed.unsupported) {
+  if (feed.unsupported || isLeftOut(ORCHESTRATION_SESSION_WORKERS_METHOD)) {
     return
   }
   if (feed.reading) {

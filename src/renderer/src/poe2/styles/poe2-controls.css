@@ -1,0 +1,119 @@
+/* What can be pressed looks like it: an outline at rest, a fill on hover, a dip when pressed.
+   Plain text has none of this. Shared by the right side and, by class name, by the conversation:
+     .primary    the one main action of a screen
+     .secondary  any other action
+     .action     a small action beside a text
+     .quiet      what gives way to them: not now, close, change
+     .item       a whole row or tile that opens something
+     .square     an icon alone, with an aria-label */
+.poe2 .item,
+.poe2-native .poe2-item {
+  display: flex;
+  align-items: center;
+  gap: var(--poe2-space-2);
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition:
+    background-color 0.12s,
+    border-color 0.12s;
+}
+.poe2 .item:hover,
+.poe2-native .poe2-item:hover {
+  border-color: var(--poe2-frame);
+  background: var(--poe2-tint);
+}
+.poe2 .item:active,
+.poe2-native .poe2-item:active {
+  background: var(--poe2-soft);
+}
+.poe2 .item:focus-visible,
+.poe2-native .poe2-item:focus-visible {
+  outline: 2px solid var(--poe2-focus);
+  outline-offset: -2px;
+}
+
+/* The right side. */
+@scope (.poe2 main:not(.setup-layer *)) to (.poe2-native) {
+  .primary,
+  .secondary {
+    transition: background-color 0.12s;
+  }
+  .primary:active {
+    background: #e8925a;
+  }
+  .secondary:active {
+    background: var(--poe2-soft);
+  }
+  .action,
+  .choices button,
+  .tools button,
+  .panel-row {
+    transition:
+      background-color 0.12s,
+      border-color 0.12s;
+  }
+  .action {
+    min-height: 38px;
+    padding: 0 var(--poe2-space-3);
+    border: 1px solid var(--poe2-frame);
+    background: color-mix(in srgb, var(--poe2-surface) 92%, transparent);
+    font-weight: 550;
+  }
+  .action:hover {
+    border-color: var(--poe2-hot);
+    background: var(--poe2-tint);
+  }
+  .action:active,
+  .choices button:active,
+  .tools button:active,
+  button.panel-row:active {
+    background: var(--poe2-soft);
+  }
+  .action:disabled {
+    border-color: var(--poe2-line);
+    background: none;
+  }
+  .choices button:hover {
+    color: var(--poe2-focus);
+  }
+  .choices button + button {
+    border-left: 1px solid var(--poe2-line);
+  }
+  /* Read rows keep a plain line; the ones that open something are boxes. */
+  button.panel-row {
+    margin: var(--poe2-space-1) 0;
+    padding: var(--poe2-space-2) var(--poe2-space-3);
+    border: 1px solid var(--poe2-frame);
+    background: color-mix(in srgb, var(--poe2-surface) 92%, transparent);
+  }
+  button.panel-row:hover {
+    border-color: var(--poe2-hot);
+    background: var(--poe2-tint);
+  }
+  .phases button {
+    min-height: 34px;
+  }
+  .phases button:hover::before {
+    background: var(--poe2-focus);
+  }
+  .action:focus-visible,
+  button.panel-row:focus-visible {
+    outline-offset: 2px;
+  }
+
+  .panel-grid {
+    gap: var(--poe2-space-1) var(--poe2-space-3);
+  }
+}
+/* Between the two layouts the words stay on their side of the drawing. */
+@container panel (min-width: 581px) and (max-width: 860px) {
+  .poe2 .intro-screen > .intro > :is(.screen-title, h2, p) {
+    max-width: 48cqw;
+  }
+}
+@container panel (max-width: 580px) {
+  .poe2 .orb > b {
+    font-size: 16px;
+    white-space: nowrap;
+  }
+}

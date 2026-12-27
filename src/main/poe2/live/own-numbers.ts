@@ -1,0 +1,179 @@
+import type { Poe2CalculatedStats, Poe2PhaseSelection } from '../../../shared/poe2/engine'
+import type { ClassNameId } from '../../../shared/poe2/class-names'
+import { onBody, type OwnNumbers, type OwnSlot, type WornPiece } from '../../../shared/poe2/live'
+import { plannerGameDataReader, type PlannerGameData } from '../build/planner-game-data'
+import { GAVE_WAY } from '../engine/pob-engine-loan'
+import { getPobEngineResourcePaths } from '../engine/pob-engine-paths'
+import type { PobEngineService } from '../engine/pob-engine-service'
+import { jewelsLeftOut } from './jewels-left-out'
+import { ownOnlyXml, progressAt, type Progress } from './own-only-xml'
+import type { PassivePoints } from './passive-points'
+
+export type OwnCharacter = {
+  readonly level: number
+  readonly taken: readonly number[]
+  readonly className: ClassNameId | null
+  readonly pieces: readonly WornPiece[]
+  readonly points: PassivePoints
+  /** What the elemental resistances lose, by the areas of the game's log: only the AI's tools use it. */
+  readonly penalty?: number | null
+}
+
+const nothing = <T extends object>(all: T): T =>
+  Object.fromEntries(Object.keys(all).map((key) => [key, null])) as T
+
+/** Without what nobody told: a number that leans on it would be of nobody. */
+export function onlyKnown(
+  stats: Poe2CalculatedStats,
+  progress: Progress,
+  isArmed: boolean
+): Poe2CalculatedStats {
+  const { resources, resistances, defences, offence } = stats
+  const { fire, cold, lightning, chaos } = resistances
+  const { armour, physicalDamageReduction, evasion, evadeChance, physMaxHit } = defences
+  return {
+    ...stats,
+    ...(progress === 'unknown' && {
+      resistances: {
+        fire: { ...fire, value: null, overCap: null },
+        cold: { ...cold, value: null, overCap: null },
+        lightning: { ...lightning, value: null, overCap: null },
+        chaos
+      },
+      defences: {
+        ...nothing(defences),
+        armour,
+        physicalDamageReduction,
+        evasion,
+        evadeChance,
+        physMaxHit
+      }
+    }),
+    // Spirit is all given by the campaign and the pieces.
+    ...(progress !== 'end' && {
+      resources: { ...resources, spirit: null, spiritReserved: null, spiritUnreserved: null }
+    }),
+    ...(!isArmed && {
+      offence: {
+        ...nothing(offence),
+        damageSource: offence.damageSource,
+        fullDpsSource: offence.fullDpsSource,
+        skills: []
+      }
+    })
+  }
+}
+
+/** The numbers of the person as they are now: their level, their points and the pieces they said they
+ *  wear, with the skills of the build their level allows. Without any piece there is no honest one. */
+export function ownNumbers(
+  service: Pick<PobEngineService, 'borrowAside'>,
+  gameData: () => Promise<PlannerGameData> = plannerGameDataReader(
+    getPobEngineResourcePaths().pobRoot
+  )
+) {
+  let asked = 0
+  return async (
+    stage: Poe2PhaseSelection,
+    own: OwnCharacter,
+    /** Of their build, when it is not the one on the screens. */
+    other: string | null = null
+  ): Promise<OwnNumbers> => {
+    asked += 1
+    const mine = asked
+    const worn = onBody(own.pieces)
+    if (worn.length === 0) {
+      return { status: 'not-calculated', reason: 'no-pieces' }
+    }
+    const game = await gameData()
+    const progress = progressAt(own.level)
+    const measured = await service.borrowAside<OwnNumbers>(async (engine, saved, isAwaited) => {
+      // While this waited for its turn the person took another point.
+      if (mine !== asked) {
+        return { status: 'not-calculated', reason: 'replaced' }
+      }
+      const measure = async (withSkills: boolean) => {
+        const { xml, withoutAscendancy } = ownOnlyXml(other ?? saved, stage, own, game, withSkills)
+        if (isAwaited()) {
+          return GAVE_WAY
+        }
+        await engine.loadBuild(xml, { cleanAfter: false })
+        if (isAwaited()) {
+          return GAVE_WAY
+        }
+        const { spec, skillSet } = stage
+        const phase = { spec, itemSet: 1, configSet: 1, level: own.level }
+        let { stats } = (
+          await engine.selectPhase(withSkills && skillSet ? { ...phase, skillSet } : phase)
+        ).data
+        const unread: OwnSlot[] = []
+        for (const { slot, text } of worn) {
+          if (isAwaited()) {
+            return GAVE_WAY
+          }
+          try {
+            stats = (await engine.swapItem({ slot, raw: text })).data.stats
+          } catch (error) {
+            // The place stays empty, and the screen says so.
+            unread.push(slot)
+            console.error('[poe2] a worn piece was not measured', slot, error)
+          }
+        }
+        return { stats, unread, withoutAscendancy }
+      }
+      let found = await measure(true)
+      if (found === GAVE_WAY) {
+        return found
+      }
+      // Nobody can reserve more Spirit than they have: these are not the skills they use.
+      if ((found.stats.resources.spiritUnreserved ?? 0) < 0) {
+        found = await measure(false)
+        if (found === GAVE_WAY) {
+          return found
+        }
+      }
+      const { stats, unread, withoutAscendancy } = found
+      if (unread.length === worn.length) {
+        return { status: 'not-calculated', reason: 'engine-error' }
+      }
+      const jewels = await engine.read((send) => jewelsLeftOut(send, own.pieces))
+      const isArmed = worn.some(({ slot }) => slot === 'Weapon 1' && !unread.includes(slot))
+      return {
+        status: 'calculated',
+        stats: onlyKnown(stats, progress, isArmed),
+        ownPieces: worn.length - unread.length,
+        unread,
+        ...(jewels.length > 0 && { jewels }),
+        withoutAscendancy,
+        progress
+      }
+    })
+    return 'reason' in measured && !('status' in measured)
+      ? { status: 'not-calculated', reason: measured.reason }
+      : (measured as OwnNumbers)
+  }
+}
+
+/** The screens and the AI ask for the same numbers: they are measured once while nothing changes. */
+export function measuredOnce(measure: ReturnType<typeof ownNumbers>) {
+  let last: { readonly of: string; readonly numbers: Promise<OwnNumbers> } | null = null
+  return (
+    buildId: number | string,
+    stage: Poe2PhaseSelection,
+    own: OwnCharacter,
+    other: string | null = null
+  ): Promise<OwnNumbers> => {
+    const { level, taken, className, pieces } = own
+    const of = JSON.stringify([buildId, stage, level, taken, className, pieces])
+    if (last?.of !== of) {
+      const mine = { of, numbers: measure(stage, own, other) }
+      last = mine
+      const forget = (): void => {
+        last = last === mine ? null : last
+      }
+      // What could not be measured now may be in a moment.
+      mine.numbers.then(({ status }) => status === 'calculated' || forget(), forget)
+    }
+    return last.numbers
+  }
+}

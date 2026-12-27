@@ -154,8 +154,9 @@ export function buildDefaultSettings(args: {
     ...DEFAULT_LINK_OPENING_SETTINGS,
     browserExtensionsEnabled: true,
     agentDefaultSurface: 'terminal',
-    nativeChatResumeWorkOnRestart: true,
-    nativeChatAutoContinueAfterUsageLimit: true,
+    // poe2: the app never writes to the AI by itself; it would spend the player's plan with English text they did not type.
+    nativeChatResumeWorkOnRestart: false,
+    nativeChatAutoContinueAfterUsageLimit: false,
     nativeChatAutoContinueAfterUsageLimitDefaultedOn: true,
     nativeChatIdleStopMinutes: DEFAULT_NATIVE_CHAT_IDLE_STOP_MINUTES,
     nativeChatIdleCompaction: true,

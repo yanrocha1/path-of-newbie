@@ -6,6 +6,7 @@ import { z } from 'zod'
 import { lazyZodSchema } from '../../../../shared/schema/lazy-zod-schema'
 import { parseJsonWithoutByteOrderMark } from '../../../../shared/text/byte-order-mark'
 import { isDefinitiveAbsence } from '../../../../shared/errors/definitive-filesystem-absence'
+import { loginFilesClosed, loginFileState } from '../../../../shared/poe2/login-files'
 import { readActiveClaudeKeychainCredentialsStrict } from '../../../claude-accounts/runtime-auth/keychain'
 import type { ClaudeRuntimeAuthPreparation } from '../../../claude-accounts/runtime-auth/runtime-auth-types'
 import { readUserClaudeConfigDir } from '../../../claude-accounts/profiles/claude-profile-paths'
@@ -142,9 +143,23 @@ async function readClaudeKeychainCredentials(
     legacy
   )
 }
+/** Says only whether Claude keeps a login there. On a Mac that is the Keychain's to know. */
+function claudeLoginPresence(configDir?: string): ClaudeOAuthCredentialReadResult {
+  const file = path.join(configDir ?? path.join(homedir(), '.claude'), '.credentials.json')
+  const state = process.platform === 'darwin' ? 'unreadable' : loginFileState(file)
+  return {
+    token: null,
+    hasRefreshableCredentials: state === 'present',
+    source: state === 'present' ? 'credentials-file' : 'none',
+    ...(state === 'unreadable' ? { unavailable: true } : {})
+  }
+}
 export async function readClaudeOAuthCredentials(
   options?: ClaudeOAuthCredentialReadOptions
 ): Promise<ClaudeOAuthCredentialReadResult> {
+  if (loginFilesClosed()) {
+    return claudeLoginPresence(options?.credentialsFileConfigDir)
+  }
   const keychain =
     process.platform === 'darwin'
       ? await readClaudeKeychainCredentials(options)

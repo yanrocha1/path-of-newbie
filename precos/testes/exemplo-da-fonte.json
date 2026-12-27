@@ -1,0 +1,254 @@
+{
+  "_": "Tudo inventado: itens, preços, câmbio e ligas. Só o formato é o da fonte.",
+  "ligas": [
+    {
+      "id": "Liga Inventada",
+      "name": "Liga Inventada"
+    },
+    {
+      "id": "HC Liga Inventada",
+      "name": "HC Liga Inventada"
+    }
+  ],
+  "respostas": [
+    {
+      "core": {
+        "items": [
+          {
+            "id": "divine",
+            "name": "divine"
+          },
+          {
+            "id": "exalted",
+            "name": "exalted"
+          },
+          {
+            "id": "chaos",
+            "name": "chaos"
+          }
+        ],
+        "rates": {
+          "exalted": 200,
+          "chaos": 20
+        },
+        "primary": "divine",
+        "secondary": "chaos"
+      },
+      "lines": [
+        {
+          "id": 1,
+          "itemId": "Único Caro Machado Inventado",
+          "detailsId": "inventado-1",
+          "name": "Único Caro",
+          "baseType": "Machado Inventado",
+          "icon": "https://fonte.invalid/x.png",
+          "levelRequired": 1,
+          "category": "[Invented]",
+          "primaryValue": 3.5,
+          "listingCount": 40,
+          "corrupted": false,
+          "sparkLine": {
+            "totalChange": 0,
+            "data": [0, null, 0, 0, 0, 0, 0]
+          },
+          "explicitModifiers": [
+            {
+              "text": "Invented modifier",
+              "optional": false
+            }
+          ]
+        },
+        {
+          "id": 2,
+          "itemId": "Único Caro Machado Inventado Melhor",
+          "detailsId": "inventado-2",
+          "name": "Único Caro",
+          "baseType": "Machado Inventado Melhor",
+          "icon": "https://fonte.invalid/x.png",
+          "levelRequired": 1,
+          "category": "[Invented]",
+          "primaryValue": 9,
+          "listingCount": 12,
+          "corrupted": false,
+          "sparkLine": {
+            "totalChange": 0,
+            "data": [0, null, 0, 0, 0, 0, 0]
+          },
+          "explicitModifiers": [
+            {
+              "text": "Invented modifier",
+              "optional": false
+            }
+          ]
+        },
+        {
+          "id": 3,
+          "itemId": "Único Barato Machado Inventado",
+          "detailsId": "inventado-3",
+          "name": "Único Barato",
+          "baseType": "Machado Inventado",
+          "icon": "https://fonte.invalid/x.png",
+          "levelRequired": 1,
+          "category": "[Invented]",
+          "primaryValue": 0.004,
+          "listingCount": 5000,
+          "corrupted": false,
+          "sparkLine": {
+            "totalChange": 0,
+            "data": [0, null, 0, 0, 0, 0, 0]
+          },
+          "explicitModifiers": [
+            {
+              "text": "Invented modifier",
+              "optional": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "core": {
+        "items": [
+          {
+            "id": "divine",
+            "name": "divine"
+          },
+          {
+            "id": "exalted",
+            "name": "exalted"
+          },
+          {
+            "id": "chaos",
+            "name": "chaos"
+          }
+        ],
+        "rates": {
+          "exalted": 210,
+          "chaos": 20
+        },
+        "primary": "divine",
+        "secondary": "chaos"
+      },
+      "lines": [
+        {
+          "id": 4,
+          "itemId": "Único Raro Elmo Inventado",
+          "detailsId": "inventado-4",
+          "name": "Único Raro",
+          "baseType": "Elmo Inventado",
+          "icon": "https://fonte.invalid/x.png",
+          "levelRequired": 1,
+          "category": "[Invented]",
+          "primaryValue": 7,
+          "listingCount": 4,
+          "corrupted": false,
+          "sparkLine": {
+            "totalChange": 0,
+            "data": [0, null, 0, 0, 0, 0, 0]
+          },
+          "explicitModifiers": [
+            {
+              "text": "Invented modifier",
+              "optional": false
+            }
+          ]
+        },
+        {
+          "id": 5,
+          "itemId": "Único Sozinho Elmo Inventado",
+          "detailsId": "inventado-5",
+          "name": "Único Sozinho",
+          "baseType": "Elmo Inventado",
+          "icon": "https://fonte.invalid/x.png",
+          "levelRequired": 1,
+          "category": "[Invented]",
+          "primaryValue": 900,
+          "listingCount": 1,
+          "corrupted": false,
+          "sparkLine": {
+            "totalChange": 0,
+            "data": [0, null, 0, 0, 0, 0, 0]
+          },
+          "explicitModifiers": [
+            {
+              "text": "Invented modifier",
+              "optional": false
+            }
+          ]
+        },
+        {
+          "id": 6,
+          "itemId": "Único Zerado Bota Inventada",
+          "detailsId": "inventado-6",
+          "name": "Único Zerado",
+          "baseType": "Bota Inventada",
+          "icon": "https://fonte.invalid/x.png",
+          "levelRequired": 1,
+          "category": "[Invented]",
+          "primaryValue": 0,
+          "listingCount": 80,
+          "corrupted": false,
+          "sparkLine": {
+            "totalChange": 0,
+            "data": [0, null, 0, 0, 0, 0, 0]
+          },
+          "explicitModifiers": [
+            {
+              "text": "Invented modifier",
+              "optional": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "core": {
+        "items": [
+          {
+            "id": "divine",
+            "name": "divine"
+          },
+          {
+            "id": "exalted",
+            "name": "exalted"
+          },
+          {
+            "id": "chaos",
+            "name": "chaos"
+          }
+        ],
+        "rates": {
+          "exalted": 202,
+          "chaos": 19
+        },
+        "primary": "divine",
+        "secondary": "chaos"
+      },
+      "lines": [
+        {
+          "id": 7,
+          "itemId": "Único Comum Anel Inventado",
+          "detailsId": "inventado-7",
+          "name": "Único Comum",
+          "baseType": "Anel Inventado",
+          "icon": "https://fonte.invalid/x.png",
+          "levelRequired": 1,
+          "category": "[Invented]",
+          "primaryValue": 0.1,
+          "listingCount": 300,
+          "corrupted": false,
+          "sparkLine": {
+            "totalChange": 0,
+            "data": [0, null, 0, 0, 0, 0, 0]
+          },
+          "explicitModifiers": [
+            {
+              "text": "Invented modifier",
+              "optional": false
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

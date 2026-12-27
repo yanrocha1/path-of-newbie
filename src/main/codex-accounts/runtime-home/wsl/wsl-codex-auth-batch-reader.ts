@@ -1,4 +1,5 @@
 import { runWslProcess } from '../../../wsl/execution/wsl-runner'
+import { loginFilesClosed } from '../../../../shared/poe2/login-files'
 
 export type WslCodexAuthRead =
   | { kind: 'missing' | 'unreadable' }
@@ -10,6 +11,9 @@ export async function readWslCodexAuths(
 ): Promise<WslCodexAuthRead[]> {
   if (linuxHomePaths.length === 0) {
     return []
+  }
+  if (loginFilesClosed()) {
+    return linuxHomePaths.map(() => ({ kind: 'unreadable' }))
   }
   const result = await runWslProcess({
     distro,

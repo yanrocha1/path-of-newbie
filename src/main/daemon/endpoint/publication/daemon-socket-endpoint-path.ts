@@ -6,9 +6,10 @@ import { posix } from 'node:path'
 import { unixSocketPathFits } from '../../../../shared/network/unix-socket-path-limit'
 import { errnoCodeOrUnknown } from '../../../../shared/errors/errno-code'
 import { PRIVATE_DIR_MODE } from './daemon-private-file-modes'
+import { POE2_APP_IDENTITY } from '../../../../shared/poe2/app-identity'
 
-// Keep the fallback path independent of user-directory length.
-export const SHORT_DAEMON_SOCKET_DIR_PREFIX = '/tmp/.orca-daemon-'
+// poe2: isolate short daemon socket dir from installed Orca.
+export const SHORT_DAEMON_SOCKET_DIR_PREFIX = `/tmp/.${POE2_APP_IDENTITY.tempDirPrefix}-daemon-`
 
 export function shortDaemonSocketDir(runtimeDir: string, uid: number): string {
   const runtimeHash = createHash('sha256').update(runtimeDir).digest('hex').slice(0, 12)

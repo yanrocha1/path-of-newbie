@@ -6,6 +6,7 @@ import { promisify } from 'node:util'
 import { buildPosixCommandPathLookupScript } from '../../../shared/shell/command-resolution/posix-command-path-lookup'
 import { getSystemCliInstallDirectories } from '../../../shared/shell/command-resolution/system-cli-install-dirs'
 import { runProcess } from '@orca/process-host'
+import { withAiChildEnv } from '@orca/process-host/ai-child-env'
 import {
   beginLocalCommandSelection,
   isCommandOnLocalPath,
@@ -97,7 +98,8 @@ export async function execLocalPreflightCommandOrThrow(
     timeout: timeoutMs,
     // Hide Windows console probes so startup cannot steal focus (#10488).
     windowsHide: true,
-    ...(env ? { env } : {})
+    // poe2: an AI probed here loses the personal keys; other tools pass untouched.
+    ...withAiChildEnv(command, args, env ? { env } : {})
   })
 
   return withPreflightTimeout(command, commandPromise, timeoutMs)

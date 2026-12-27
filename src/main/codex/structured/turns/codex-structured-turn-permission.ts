@@ -11,11 +11,13 @@ import type { AgentChatPermissionChoice } from '../../../../shared/agent-launch/
 import type { CodexSession } from '../session-lifecycle/codex-structured-session-state'
 import { readCodexAutoSandbox } from '../launch/codex-structured-auto-sandbox'
 import { codexStructuredPermissionPolicy } from '../../../../shared/agent-launch/permissions/codex-permission-policy'
+import { codexHelperTurn } from '../../../poe2/ai/codex'
 import type { CodexSandboxPolicy } from '../launch/codex-structured-sandbox-policy'
 
 type PermissionHost = {
   connection: Pick<CodexSession['connection'], 'request'>
   permissions?: CodexSession['permissions']
+  readOnly?: CodexSession['readOnly']
 }
 
 /** Prepared outside the host serialize so a configuration request never holds up accepting sends. */
@@ -56,6 +58,10 @@ export function codexTurnPermission(
   session: PermissionHost,
   mode: AgentChatPermissionChoice
 ): { approvalPolicy?: string; approvalsReviewer?: string; sandboxPolicy?: CodexSandboxPolicy } {
+  // poe2: Codex always asks, and the app answers by the conversation's mode.
+  if (session.readOnly === 'game-helper') {
+    return codexHelperTurn()
+  }
   if (mode === 'own') {
     return {}
   }

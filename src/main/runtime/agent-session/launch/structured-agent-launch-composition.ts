@@ -176,7 +176,7 @@ async function composedPart<L>(
   StructuredAgentLaunchPart<L> & { cwd: string; explicitLaunchEnv: Record<string, string> }
 > {
   const read = spawnToken === undefined
-  const record = admittedRecord(definition, sources.store, identity.sessionId)
+  const record = admittedRecord(definition, sources, identity.sessionId)
   const launchEnv = once(() => sources.resolveAgentLaunchEnv?.(definition.agent) ?? {})
   const launchDirectory = once(() => resolveAgentSessionLaunchDirectory(sources, record))
   // The launch after one refused its daemon front gets its tools at the app's own address.
@@ -277,7 +277,7 @@ export function composeStructuredLaunch<L>(
       permissionMode,
       spawnToken
     )
-    const record = admittedRecord(definition, sources.store, identity.sessionId)
+    const record = admittedRecord(definition, sources, identity.sessionId)
     const sessionEnv = sources.resolveSessionEnv ? await sources.resolveSessionEnv(record) : null
     const child = await sealStructuredLaunchChildAsync({
       agent: definition.agent,
@@ -291,7 +291,7 @@ export function composeStructuredLaunch<L>(
       prepareSelectedCodexHomeForChat: sources.prepareSelectedCodexHomeForChat,
       logger: sources.logger
     })
-    admittedRecord(definition, sources.store, identity.sessionId)
+    admittedRecord(definition, sources, identity.sessionId)
     return {
       ...resolved.launch,
       cwd: resolved.cwd,
@@ -316,7 +316,7 @@ export function composeStructuredLaunchRead<L>(
       undefined,
       undefined
     )
-    admittedRecord(definition, sources.store, identity.sessionId)
+    admittedRecord(definition, sources, identity.sessionId)
     return { ...launch, cwd, env, envToDelete: [...inheritedEnvToDelete] }
   }
 }

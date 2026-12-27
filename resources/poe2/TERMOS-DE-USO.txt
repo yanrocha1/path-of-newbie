@@ -1,0 +1,37 @@
+﻿TERMOS DE USO DO PATH OF NEWBIE
+
+1. Grátis e de código aberto
+O app é grátis. A parte feita para o Path of Newbie tem a licença MIT: qualquer um pode ler, usar, mudar e repartir, mantendo o aviso de licença. O texto da licença vem com o app, na pasta resources\licenses, e o código está no GitHub.
+
+2. O que tem licença própria
+O Orca e o Path of Building também são MIT, com os avisos deles. As outras partes de terceiros seguem as licenças delas, que estão em CREDITS e NOTICE, na mesma pasta.
+
+3. O que é do jogo
+A arte, os nomes e os textos do Path of Exile 2 são da Grinding Gear Games. Nenhuma licença daqui vale para eles.
+
+4. Por sua conta e risco
+O app é entregue como está, sem garantia. Você usa por sua conta e risco.
+
+5. Projeto de fãs
+O Path of Newbie é um projeto de fãs, sem fins comerciais. Não tem ligação com a Grinding Gear Games.
+
+
+========================================
+
+
+PATH OF NEWBIE TERMS OF USE
+
+1. Free and open source
+The app is free. The part made for Path of Newbie is under the MIT License: anyone can read, use, change and share it, keeping the license notice. The license text comes with the app, in the resources\licenses folder, and the code is on GitHub.
+
+2. What has its own license
+Orca and Path of Building are also MIT, with their own notices. The other third-party parts follow their own licenses, listed in CREDITS and NOTICE, in the same folder.
+
+3. What belongs to the game
+The art, names and texts of Path of Exile 2 belong to Grinding Gear Games. No license here covers them.
+
+4. At your own risk
+The app is provided as is, without warranty. You use it at your own risk.
+
+5. A fan project
+Path of Newbie is a non-commercial fan project. It has no connection with Grinding Gear Games.

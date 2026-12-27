@@ -19,6 +19,9 @@ const PREDICTION_PROMPT = [
   'Write the message the user is most likely to send you next, worded the way they write to',
   'you: a short, direct request of at most 20 words. Prefer a concrete next step that follows',
   'from your last reply. Reply with only that message, no quotes or preamble.',
+  // poe2: the app's own rules, said again where the sample is asked for.
+  'Write it in the language of your last reply, about the game, and never name a story event,',
+  'area or boss of the campaign that the user has not named.',
   `Reply ${NO_PREDICTION} only if the user has said they are done.`
 ].join(' ')
 

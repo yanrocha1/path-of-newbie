@@ -1,0 +1,137 @@
+name: Conferir
+
+# Roda em cada pull request para main, em cada envio para main e pelo botão "Run workflow".
+# Só lê o projeto: sem segredos, sem cache e sem publicar nada.
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Um envio novo no mesmo ramo cancela a rodada velha.
+concurrency:
+  group: conferir-${{ github.event_name }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  ORCA_BACKGROUND_LAUNCH: '1'
+
+jobs:
+  codigo:
+    name: ${{ matrix.nome }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - parte: tipos
+            nome: Tipos
+            comando: node config/scripts/typecheck/project-execution/run-typecheck-projects-in-parallel.mjs --compiler=bun
+          - parte: lint
+            nome: Lint
+            comando: pnpm exec oxlint --quiet
+          # Fora daqui: documentos escritos à mão e dados que chegam prontos de fora, que já nasceram
+          # em outro formato. Todo o código entra.
+          - parte: formatacao
+            nome: Formatação
+            comando: >-
+              pnpm exec oxfmt --check . '!README.md' '!docs/path-of-newbie/**'
+              '!resources/pob-engine/**' '!resources/poe2-trees/**'
+    steps:
+      - name: Baixar o projeto
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+      - name: Preparar
+        uses: ./.github/actions/poe2-preparar
+      - name: Conferir ${{ matrix.nome }}
+        run: |
+          mkdir -p resultado
+          set +e
+          ${{ matrix.comando }} 2>&1 | tee "resultado/${{ matrix.parte }}.txt"
+          codigo=${PIPESTATUS[0]}
+          echo "$codigo" > "resultado/${{ matrix.parte }}.codigo"
+          exit "$codigo"
+      - name: Guardar o resultado
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: conferir-${{ matrix.parte }}
+          path: resultado
+          if-no-files-found: ignore
+          retention-days: 3
+
+  testes:
+    name: Testes ${{ matrix.sistema }} ${{ matrix.parte }}
+    runs-on: ${{ matrix.maquina }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { sistema: Ubuntu, maquina: ubuntu-24.04, parte: 1, partes: 4 }
+          - { sistema: Ubuntu, maquina: ubuntu-24.04, parte: 2, partes: 4 }
+          - { sistema: Ubuntu, maquina: ubuntu-24.04, parte: 3, partes: 4 }
+          - { sistema: Ubuntu, maquina: ubuntu-24.04, parte: 4, partes: 4 }
+          - { sistema: Windows, maquina: windows-2022, parte: 1, partes: 6 }
+          - { sistema: Windows, maquina: windows-2022, parte: 2, partes: 6 }
+          - { sistema: Windows, maquina: windows-2022, parte: 3, partes: 6 }
+          - { sistema: Windows, maquina: windows-2022, parte: 4, partes: 6 }
+          - { sistema: Windows, maquina: windows-2022, parte: 5, partes: 6 }
+          - { sistema: Windows, maquina: windows-2022, parte: 6, partes: 6 }
+    steps:
+      - name: Baixar o projeto
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+      - name: Preparar
+        uses: ./.github/actions/poe2-preparar
+        with:
+          nativas: 'true'
+      - name: Rodar os testes poe2
+        run: >-
+          node node_modules/vitest/vitest.mjs run --config config/vitest.config.ts --maxWorkers=4
+          --shard=${{ matrix.parte }}/${{ matrix.partes }} poe2
+          --reporter=default --reporter=json
+          --outputFile.json=resultado/testes-${{ matrix.sistema }}-${{ matrix.parte }}.json
+      - name: Guardar o resultado
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: conferir-testes-${{ matrix.sistema }}-${{ matrix.parte }}
+          path: resultado
+          if-no-files-found: ignore
+          retention-days: 3
+
+  resumo:
+    name: Resumo
+    needs: [codigo, testes]
+    if: always()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Baixar o projeto
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+          sparse-checkout: config/scripts/poe2/github
+      - name: Juntar os resultados
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: conferir-*
+          path: resultados
+          merge-multiple: true
+      - name: Escrever o resumo
+        env:
+          CODIGO: ${{ needs.codigo.result }}
+          TESTES: ${{ needs.testes.result }}
+        run: node config/scripts/poe2/github/resumo-da-conferencia.mjs resultados

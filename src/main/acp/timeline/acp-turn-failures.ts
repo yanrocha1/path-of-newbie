@@ -38,6 +38,8 @@ export class AcpTurnFailures {
   private retryRun?: { item: string; turn: string | undefined; attempt: number }
   private retryRuns = 0
   private lost?: Error
+  /** poe2: the turn being ended because its retries only met a limit. */
+  private inVain?: { turn: string; taken: boolean }
 
   constructor(
     private readonly sessionId: string,
@@ -58,6 +60,15 @@ export class AcpTurnFailures {
     const lost = this.lost ?? pendingLost
     this.lost = undefined
     return lost
+  }
+
+  /** poe2: once per turn, that the agent must be told to stop trying again. */
+  takeVainRetry(): boolean {
+    if (!this.inVain || this.inVain.taken || this.inVain.turn !== this.activeTurn()) {
+      return false
+    }
+    this.inVain.taken = true
+    return true
   }
 
   resolveNotification(
@@ -141,6 +152,12 @@ export class AcpTurnFailures {
       }
     }
     this.retryRun.attempt = retry.attempt ?? this.retryRun.attempt + 1
+    if (turn && this.dialect.retriesInVain?.(update, at)) {
+      if (this.inVain?.turn !== turn) {
+        this.inVain = { turn, taken: false }
+      }
+      return this.row(turn, { stopReason: 'rate_limit', failureDetail: retry.cause })
+    }
     const failure = agentSessionFailureFact('providerRetrying', {
       retry: { ...retry, attempt: this.retryRun.attempt }
     })
@@ -160,6 +177,9 @@ export class AcpTurnFailures {
 
   /** A failure reported mid-turn still fails a turn the agent closes with end_turn. */
   ending(turn: string, reported: AcpTurnEnding): AcpTurnEnding {
+    if (reported.stopReason === 'cancelled' && this.inVain?.turn === turn) {
+      return { ...reported, stopReason: 'rate_limit' }
+    }
     return reported.stopReason === 'end_turn' && this.rows.has(turn)
       ? { ...reported, stopReason: 'error' }
       : reported

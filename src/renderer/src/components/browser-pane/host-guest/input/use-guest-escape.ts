@@ -11,7 +11,8 @@ export function useGuestEscape(
     if (!enabled) {
       return
     }
-    return window.api.browser.onGuestEscape((event) => {
+    // poe2: our window has no channel to Orca's browser; the Browser tab hears Escape by itself.
+    return window.api.browser?.onGuestEscape((event) => {
       if (event.browserPageId === browserPageId) {
         handleEscape()
       }

@@ -1,0 +1,233 @@
+/* What helps while playing: a switch per line, in the first run and in the screen of who updates. */
+@scope (.poe2) to (.poe2-native) {
+  dialog.ready-screen {
+    width: 100%;
+    max-width: none;
+    height: 100%;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: var(--poe2-background);
+  }
+  .setup[data-step='play'] > main {
+    width: min(100%, calc(760px + 2 * var(--setup-gutter)));
+  }
+  @media (min-width: 1800px) {
+    .setup[data-step='play'] > main {
+      width: min(100%, calc(840px + 2 * var(--setup-gutter)));
+    }
+  }
+  /* The words go further here, and the painting starts after them. */
+  .setup[data-step='play'] > .setup-art {
+    mask-image: linear-gradient(90deg, transparent 52%, #000 94%);
+  }
+  .setup[data-step='play'] > main > footer > .primary {
+    padding-block: var(--poe2-space-2);
+  }
+  .ready-rows {
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .ready-row {
+    display: flex;
+    align-items: center;
+    gap: var(--poe2-space-3);
+    padding: var(--poe2-space-2) 0;
+    border-top: 1px solid var(--poe2-line);
+  }
+  .ready-row:first-child {
+    border-top: 0;
+  }
+  .ready-row > div {
+    flex: 1;
+    min-width: 0;
+  }
+  .ready-row > button {
+    flex: none;
+  }
+  .ready-row b {
+    font: 600 18px var(--poe2-title-font);
+  }
+  .ready-row p {
+    margin: 2px 0 0;
+    color: var(--poe2-muted);
+    font-size: 14.5px;
+    line-height: 1.45;
+    /* A long filter name breaks the line without leaving one word alone. */
+    text-wrap: pretty;
+  }
+  .ready-row .ready-note p {
+    color: var(--poe2-italic);
+  }
+  .ready-name,
+  .ready-note {
+    display: flex;
+    align-items: baseline;
+    gap: var(--poe2-space-2);
+  }
+  .ready-row p.loss {
+    color: var(--poe2-loss);
+  }
+  .ready-row > div button {
+    flex: none;
+    color: var(--poe2-hot);
+    font-size: 14px;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .ready-row > div button:hover {
+    color: var(--poe2-text);
+  }
+  .ready-switch {
+    position: relative;
+    width: 46px;
+    height: 26px;
+    border: 1px solid var(--poe2-frame);
+    border-radius: 13px;
+    background: var(--poe2-well);
+  }
+  .ready-switch::before {
+    content: '';
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: var(--poe2-off);
+    transition: transform 140ms ease-out;
+  }
+  .ready-switch[aria-checked='true'] {
+    border-color: var(--poe2-lit);
+    background: var(--poe2-accent);
+  }
+  .ready-switch[aria-checked='true']::before {
+    background: var(--poe2-ink);
+    transform: translateX(20px);
+  }
+  .ready-more {
+    display: grid;
+    gap: var(--poe2-space-3);
+  }
+  .ready-more p {
+    margin: 0;
+  }
+  .ready-access {
+    display: grid;
+    gap: var(--poe2-space-1);
+    width: 100%;
+    padding-top: var(--poe2-space-3);
+    border-top: 1px solid var(--poe2-frame);
+  }
+  .ready-access h2 {
+    margin: 0;
+    font: 600 18px var(--poe2-title-font);
+  }
+  .ready-access > div {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--poe2-space-1) var(--poe2-space-4);
+  }
+  .ready-access label {
+    display: flex;
+    align-items: center;
+    gap: var(--poe2-space-1);
+    padding: 4px 0;
+    cursor: pointer;
+  }
+  .ready-access input {
+    accent-color: var(--poe2-hot);
+    width: 16px;
+    height: 16px;
+    margin: 0;
+  }
+  .ready-access > p {
+    margin: 0;
+    color: var(--poe2-muted);
+    font-size: 14.5px;
+  }
+  .turn-on-here {
+    display: flex;
+    align-items: center;
+    gap: var(--poe2-space-3);
+    margin-block: var(--poe2-space-2);
+  }
+  /* Under the card of the copied item, in line with it. */
+  .chat-column .turn-on-here {
+    margin-inline: var(--poe2-chat-gutter);
+  }
+  .turn-on-here p {
+    flex: 1;
+    margin: 0;
+    color: var(--poe2-muted);
+  }
+  .turn-on-here b {
+    display: block;
+    color: var(--poe2-text);
+  }
+  .turn-on-here button {
+    flex: none;
+  }
+
+  @media (max-height: 980px) {
+    .ready-row {
+      padding: 9px 0;
+    }
+    .ready-row p {
+      font-size: 14px;
+    }
+    .setup[data-step='play'] > main {
+      padding-top: var(--poe2-space-3);
+    }
+    .setup[data-step='play'] .setup-body {
+      margin-top: var(--poe2-space-3);
+    }
+    .setup[data-step='play'] > main > footer {
+      margin-top: var(--poe2-space-4);
+    }
+  }
+  /* All of them in sight on a small notebook, with the button that goes on. */
+  @media (max-height: 680px) {
+    .setup[data-step='play'] > main {
+      padding-top: 6px;
+    }
+    .setup[data-step='play'] .setup-body {
+      gap: 4px;
+      margin-top: 6px;
+    }
+    .setup[data-step='play'] > main > footer {
+      margin-top: 8px;
+    }
+    .setup[data-step='play'] > main > footer > .primary {
+      padding-block: 8px;
+    }
+    .ready-row {
+      padding: 3px 0;
+      /* So close, the lines would touch the words. */
+      border-color: transparent;
+    }
+    .ready-row b,
+    .ready-access h2 {
+      font-size: 16px;
+      line-height: 1.3;
+    }
+    .ready-row p,
+    .ready-access > p {
+      margin: 0;
+      font-size: 13.5px;
+      line-height: 1.35;
+    }
+    .ready-row > div button {
+      font-size: 13.5px;
+    }
+    .ready-access {
+      gap: 0;
+      padding-top: 2px;
+      border-color: transparent;
+    }
+  }
+}

@@ -38,12 +38,17 @@ const LEGACY_CLAUDE_BUILTIN_TOOLS = [
 ]
 
 /** Background policy is generated separately from user arguments. */
-export function claudeBackgroundArgs(strictMcp = true, userArgs: readonly string[] = []): string[] {
-  // A literal option value also preserves existing hooks; never interpret user argument grammar.
-  const hasSettings = userArgs.some((arg) => arg === '--settings' || arg.startsWith('--settings='))
+export function claudeBackgroundArgs(
+  strictMcp = true,
+  _userArgs: readonly string[] = []
+): string[] {
+  // poe2: always enforce zero personal setting sources, hooks off, and no claude.ai connectors.
   return [
     ...(strictMcp ? ['--strict-mcp-config'] : []),
-    ...(hasSettings ? [] : ['--settings', '{"disableAllHooks":true}'])
+    '--setting-sources',
+    '',
+    '--settings',
+    '{"disableAllHooks":true,"autoMemoryEnabled":false,"disableClaudeAiConnectors":true}'
   ]
 }
 

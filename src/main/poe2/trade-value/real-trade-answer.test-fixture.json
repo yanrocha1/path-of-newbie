@@ -1,0 +1,205 @@
+{
+  "search": {
+    "headers": {
+      "content-type": "application/json",
+      "x-rate-limit-ip": "5:10:60,15:60:300,30:300:1800,600:21600:3600",
+      "x-rate-limit-ip-state": "1:10:0,3:60:0,12:300:0,17:21600:0",
+      "x-rate-limit-policy": "trade-search-request-limit",
+      "x-rate-limit-rules": "Ip"
+    },
+    "body": {
+      "id": "H4sIAAAAAAAAA3WP4YrCQAyE3yW_Rax6nvRVREps4xFYN9vdbFXKvvttW5AW6b-E-SYz6SEoagxQ9iBOWSyUgB2ywZshSJtRz_KlB307ymot0SpsoEMTafA9OJuKjN7ZKPkJ5iaj9HKGa9btcKQq9rv9YVecfg9f7p-Uruk6uzClVbN9Ntao9Cf-vSj9JHRit7WXEG7yHKp79KxLyoqNltscnVImqI3sHmR1Jck1LnxKHs-n0eSpXcFNZ0YaX1CeixFWj83qH2IMukCLhuqncin9A6hcB52cAQAA",
+      "complexity": 24,
+      "result": [
+        "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+        "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+        "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+        "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+        "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+        "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+        "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+        "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+        "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+        "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+      ],
+      "total": 180
+    }
+  },
+  "fetch": {
+    "headers": {
+      "content-type": "application/json",
+      "x-rate-limit-ip": "12:4:10,16:12:300,50:300:300,1000:21600:1800",
+      "x-rate-limit-ip-state": "1:4:0,1:12:0,11:300:0,15:21600:0",
+      "x-rate-limit-policy": "trade-fetch-request-limit",
+      "x-rate-limit-rules": "Ip"
+    },
+    "body": {
+      "result": [
+        {
+          "id": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+          "listing": {
+            "method": "psapi",
+            "price": {
+              "type": "~price",
+              "amount": 1,
+              "currency": "divine"
+            },
+            "whisper": "left out"
+          },
+          "item": {
+            "rarity": "Rare",
+            "baseType": "Trarthan Cannon"
+          }
+        },
+        {
+          "id": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+          "listing": {
+            "method": "psapi",
+            "price": {
+              "type": "~b/o",
+              "amount": 9,
+              "currency": "divine"
+            },
+            "fee": 88982,
+            "whisper": "left out"
+          },
+          "item": {
+            "rarity": "Rare",
+            "baseType": "Gemini Crossbow"
+          }
+        },
+        {
+          "id": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+          "listing": {
+            "method": "psapi",
+            "price": {
+              "type": "~b/o",
+              "amount": 10,
+              "currency": "divine"
+            },
+            "fee": 109064,
+            "whisper": "left out"
+          },
+          "item": {
+            "rarity": "Rare",
+            "baseType": "Extravagant Crossbow"
+          }
+        },
+        {
+          "id": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+          "listing": {
+            "method": "psapi",
+            "price": {
+              "type": "~b/o",
+              "amount": 10,
+              "currency": "divine"
+            },
+            "fee": 79661,
+            "whisper": "left out"
+          },
+          "item": {
+            "rarity": "Rare",
+            "baseType": "Trarthan Cannon"
+          }
+        },
+        {
+          "id": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+          "listing": {
+            "method": "psapi",
+            "price": {
+              "type": "~b/o",
+              "amount": 12,
+              "currency": "divine"
+            },
+            "fee": 95388
+          },
+          "item": {
+            "rarity": "Rare",
+            "baseType": "Trarthan Cannon"
+          }
+        },
+        {
+          "id": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+          "listing": {
+            "method": "psapi",
+            "price": {
+              "type": "~b/o",
+              "amount": 15,
+              "currency": "divine"
+            },
+            "fee": 74817,
+            "whisper": "left out"
+          },
+          "item": {
+            "rarity": "Rare",
+            "baseType": "Trarthan Cannon"
+          }
+        },
+        {
+          "id": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+          "listing": {
+            "method": "psapi",
+            "price": {
+              "type": "~b/o",
+              "amount": 15,
+              "currency": "divine"
+            },
+            "fee": 87390
+          },
+          "item": {
+            "rarity": "Rare",
+            "baseType": "Elegant Crossbow"
+          }
+        },
+        {
+          "id": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+          "listing": {
+            "method": "psapi",
+            "price": {
+              "type": "~b/o",
+              "amount": 15,
+              "currency": "divine"
+            },
+            "fee": 79947
+          },
+          "item": {
+            "rarity": "Rare",
+            "baseType": "Desolate Crossbow"
+          }
+        },
+        {
+          "id": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+          "listing": {
+            "method": "psapi",
+            "price": {
+              "type": "~b/o",
+              "amount": 18,
+              "currency": "divine"
+            },
+            "fee": 104988
+          },
+          "item": {
+            "rarity": "Rare",
+            "baseType": "Elegant Crossbow"
+          }
+        },
+        {
+          "id": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+          "listing": {
+            "method": "psapi",
+            "price": {
+              "type": "~b/o",
+              "amount": 20,
+              "currency": "divine"
+            },
+            "fee": 101996
+          },
+          "item": {
+            "rarity": "Rare",
+            "baseType": "Esoteric Crossbow"
+          }
+        }
+      ]
+    }
+  }
+}

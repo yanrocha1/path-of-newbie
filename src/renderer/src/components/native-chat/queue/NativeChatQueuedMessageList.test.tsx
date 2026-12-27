@@ -4,6 +4,7 @@ import React, { useRef } from 'react'
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach, expect, it, vi } from 'vitest'
 import { TooltipProvider } from '@/components/ui/tooltip'
+import { CompanionSurface } from '@/poe2/chat/companion-surface'
 import { NativeChatQueuedMessageList } from './NativeChatQueuedMessageList'
 import { NativeChatDock } from '../pane/dock/NativeChatDock'
 import { NativeChatStructuredPromptCard } from '../prompts/NativeChatStructuredPromptCard'
@@ -421,4 +422,40 @@ it('keeps every control in a queued row a 24px target', () => {
       expect([...target.classList].some((name) => /^w-\d/.test(name))).toBe(false)
     }
   }
+})
+
+// poe2: the person sees how to take a message out, and nothing that would cut the answer short.
+it('leaves only the way out of the queue inside the companion while the AI answers', () => {
+  const queue = controller([card(1), card(2)], {
+    isWorking: true,
+    sendAll: { block: undefined, send: vi.fn(async () => true) }
+  })
+  const none = (): null => null
+  const surface = {
+    Composer: none,
+    AnswerFailed: none,
+    Thinking: none,
+    AnswerLine: none,
+    BuildOffer: none,
+    SwapOffer: none,
+    AtlasOffer: none,
+    AccessCard: none,
+    AccessRecord: none
+  }
+  render(
+    <CompanionSurface value={surface}>
+      <TooltipProvider>
+        <NativeChatQueuedMessageList controller={queue} chatWorktreeId={null} />
+      </TooltipProvider>
+    </CompanionSurface>
+  )
+  const row = screen.getByText('Queued message 1').closest('li')!
+  const names = within(row)
+    .getAllByRole('button')
+    .map((button) => button.getAttribute('aria-label'))
+  expect(names.filter((name) => name !== null && !/reorder/i.test(name))).toEqual(['Delete'])
+  expect(within(row).getByRole('button', { name: 'Delete' }).closest('.opacity-0')).toBeNull()
+  expect(screen.queryByRole('button', { name: 'Send all' })).toBeNull()
+  fireEvent.click(within(row).getByRole('button', { name: 'Delete' }))
+  expect(queue.remove).toHaveBeenCalledWith('m1')
 })

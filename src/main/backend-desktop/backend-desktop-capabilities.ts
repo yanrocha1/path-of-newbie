@@ -52,6 +52,10 @@ export function backendDocumentRole(contents: WebContents): BackendDocumentRole 
     return null
   }
   const page = new URL(url).pathname.split('/').at(-1)
+  // poe2: the second screen and the mini window never hold one; in development they share the origin.
+  if (page === 'glance.html') {
+    return null
+  }
   return page === 'space.html' ? 'space' : page === 'popout.html' ? 'popout' : 'main'
 }
 

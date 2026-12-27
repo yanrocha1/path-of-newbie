@@ -2,11 +2,13 @@ import type { ChildProcess } from 'node:child_process'
 import { randomUUID } from 'node:crypto'
 import { EventEmitter } from 'node:events'
 import { connect, type Socket } from 'node:net'
+import { withAiChildEnv } from '@orca/process-host/ai-child-env'
 import { resolveSpawn } from '@orca/process-host/spawn-resolution'
 import { quoteWindowsArgumentLikeLibuv } from '@orca/process-host/windows-command-line'
 import type { ProcessSpec } from '@orca/process-host/process-spec'
 import { detachInheritedReadable } from '../provider-process/provider-child'
 import type { WindowsJobObjectApi } from './windows-job-object'
+import { POE2_APP_IDENTITY } from '../../shared/poe2/app-identity'
 
 /** Top-level so an inherited output socket retains no reference to its departed child. */
 function destroyEndedSocket(this: Socket): void {
@@ -230,7 +232,8 @@ export function spawnSuspendedChildInJob(
   api: WindowsJobObjectApi,
   job: unknown,
   spec: ProcessSpec,
-  pipePrefix = `\\\\.\\pipe\\orca-agent-${process.pid}-${randomUUID()}`
+  // poe2: isolate child-process Windows named pipes from installed Orca.
+  pipePrefix = `\\\\.\\pipe\\${POE2_APP_IDENTITY.pipePrefix}-agent-${process.pid}-${randomUUID()}`
 ): SuspendedJobSpawn | null {
   const { spawnSuspendedInJob, resumeSpawned, terminateSpawned } = api
   const stdio = spec.stdio ?? ['pipe', 'pipe', 'pipe']
@@ -245,7 +248,8 @@ export function spawnSuspendedChildInJob(
     return null
   }
   const resolved = resolveSpawn(spec, 'win32')
-  const env = resolved.options.env ?? process.env
+  // poe2: this native start skips process-host's spawn, so the personal keys are cut here too.
+  const env = withAiChildEnv(resolved.file, resolved.args, resolved.options).env ?? process.env
   const argv = [resolved.file, ...resolved.args]
   const environment = environmentBlock(env)
   if (environment === null || argv.some(hasNul)) {

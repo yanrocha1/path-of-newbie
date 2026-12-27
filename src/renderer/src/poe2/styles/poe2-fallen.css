@@ -1,0 +1,64 @@
+/* Help after a death: one line under the next point, and at most two weak points over the tree. */
+@scope (.poe2) to (.poe2-native) {
+  .pl-fallen-offer {
+    display: flex;
+    align-items: center;
+    gap: var(--poe2-space-1);
+  }
+  /* An offer, and not something wrong. */
+  .pl-fallen-offer > .pl-ahead > svg {
+    color: var(--poe2-hot);
+  }
+  .pl-fallen-close {
+    flex: none;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    color: var(--poe2-muted);
+  }
+  .pl-fallen-close:hover {
+    color: var(--poe2-text);
+  }
+  .pl-fallen {
+    padding: var(--poe2-space-3);
+  }
+  .pl-fallen h2 {
+    margin: 0;
+    font: 550 1.35em / 1.2 var(--poe2-title-font);
+  }
+  .pl-fallen p {
+    margin: 0;
+  }
+  .pl-fallen ul {
+    display: grid;
+    gap: var(--poe2-space-2);
+    margin: var(--poe2-space-2) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .pl-fallen li {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: var(--poe2-space-2);
+  }
+  .pl-fallen li :is(strong, span) {
+    display: block;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+  }
+  .pl-fallen strong {
+    font-weight: 600;
+  }
+  .pl-fallen span {
+    color: var(--poe2-muted);
+    font-size: max(12.5px, 0.92em);
+  }
+  .pl-fallen footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--poe2-space-1) var(--poe2-space-2);
+    margin-top: var(--poe2-space-3);
+  }
+}

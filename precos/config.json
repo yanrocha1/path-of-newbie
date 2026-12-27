@@ -1,0 +1,80 @@
+{
+  "contato": "https://github.com/yanrocha1",
+  "regrasConferidasEm": "2026-12-24",
+  "liga": "Conquerors of Wraeclast",
+  "horasEntreColetas": 12,
+  "fonte": {
+    "nome": "poe.ninja",
+    "pagina": "https://poe.ninja/poe2/economy",
+    "credito": "Preços de poe.ninja",
+    "ligas": {
+      "pedido": "https://poe.ninja/poe2/api/economy/leagues",
+      "campo": "id"
+    },
+    "pedidos": [
+      "https://poe.ninja/poe2/api/economy/stash/current/item/overview?league={liga}&type=UniqueWeapons",
+      "https://poe.ninja/poe2/api/economy/stash/current/item/overview?league={liga}&type=UniqueArmours",
+      "https://poe.ninja/poe2/api/economy/stash/current/item/overview?league={liga}&type=UniqueAccessories",
+      "https://poe.ninja/poe2/api/economy/stash/current/item/overview?league={liga}&type=UniqueFlasks",
+      "https://poe.ninja/poe2/api/economy/stash/current/item/overview?league={liga}&type=UniqueCharms",
+      "https://poe.ninja/poe2/api/economy/stash/current/item/overview?league={liga}&type=UniqueJewels"
+    ],
+    "campos": {
+      "lista": "lines",
+      "nome": "name",
+      "base": "baseType",
+      "valor": "primaryValue",
+      "moeda": "",
+      "moedaDaResposta": "core.primary",
+      "cambio": "core.rates",
+      "amostras": "listingCount",
+      "liga": ""
+    },
+    "moedaFixa": "",
+    "moedas": {
+      "chaos": "chaos",
+      "exalted": "exalted",
+      "divine": "divine"
+    },
+    "empilhaveis": {
+      "pedido": "https://poe.ninja/poe2/api/economy/exchange/current/overview?league={liga}&type={tipo}",
+      "tipos": [
+        "Currency",
+        "Runes",
+        "Essences",
+        "UncutGems",
+        "LineageSupportGems",
+        "SoulCores",
+        "Ritual",
+        "Delirium",
+        "Breach",
+        "Abyss",
+        "Expedition",
+        "Fragments",
+        "Idols"
+      ],
+      "campos": {
+        "lista": "lines",
+        "codigo": "id",
+        "valor": "primaryValue",
+        "nomes": "items",
+        "codigoDoNome": "id",
+        "nome": "name",
+        "moedaDaResposta": "core.primary"
+      }
+    }
+  },
+  "limites": {
+    "minimoDeItens": 200,
+    "minimoDeAmostras": 3,
+    "amostrasParaCerteza": 10,
+    "menorValor": 0.0001,
+    "maiorValor": 100000,
+    "vezesQueUmPrecoPodeMudar": 5,
+    "leiturasParaAceitarMudanca": 6,
+    "vezesQueOCambioPodeMudar": 2,
+    "parteInvalidaAceita": 0.1,
+    "parteQuePodeSumir": 0.4,
+    "parteQuePodeMudarDeUmaVez": 0.2
+  }
+}

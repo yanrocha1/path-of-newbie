@@ -31,3 +31,19 @@ describe('nativeChatFindSource with carded text attachments', () => {
     )
   })
 })
+
+// poe2
+describe('nativeChatFindSource with what the app hides', () => {
+  const block = '```poe2-atlas\n{"tree":1,"steps":[{"point":101,"reason":"Secret Place"}]}\n```'
+
+  it('does not find the words of a block, whole or cut short', () => {
+    for (const hidden of [block, block.slice(0, 60)]) {
+      expect(nativeChatFindSource(message('assistant', `Try this.\n\n${hidden}`))).toBe('Try this.')
+    }
+    expect(nativeChatFindSource(message('assistant', block))).toBeNull()
+  })
+
+  it('still finds what the person wrote and shows', () => {
+    expect(nativeChatFindSource(message('user', block))).toBe(block)
+  })
+})

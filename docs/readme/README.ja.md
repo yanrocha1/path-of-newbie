@@ -250,7 +250,7 @@ yay -S stably-orca-bin
 
 ## 開発について
 
-貢献したい、またはローカルで実行したいですか？ [CONTRIBUTING.md](../../.github/CONTRIBUTING.md) ガイドをご覧ください。
+貢献したい、またはローカルで実行したいですか？ [CONTRIBUTING.md](../orca/CONTRIBUTING.md) ガイドをご覧ください。
 
 <a href="https://github.com/stablyai/orca/graphs/contributors">
   <img src="https://contrib.rocks/image?repo=stablyai/orca" alt="Orca のコントリビューター" />

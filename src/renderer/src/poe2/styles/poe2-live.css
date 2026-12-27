@@ -1,0 +1,223 @@
+/* Following the game: its first screen, and the person's own tree. */
+@scope (.poe2) to (.poe2-native) {
+  .live-consent {
+    display: grid;
+    gap: var(--poe2-space-3);
+  }
+  .live-consent p,
+  .live-consent dl,
+  .live-consent dd {
+    margin: 0;
+  }
+  .live-consent dt {
+    color: var(--poe2-focus);
+    font-weight: 600;
+  }
+  .live-consent dd + dt {
+    margin-top: var(--poe2-space-2);
+  }
+  .live-consent .campaign-answers {
+    margin-left: 0;
+  }
+  /* Playing with the app beside: the offer above the conversation. */
+  .beside p {
+    margin: var(--poe2-space-1) 0 0;
+  }
+  .beside [role='status'] {
+    text-wrap: balance;
+  }
+  .beside-link {
+    display: inline;
+    padding: 0;
+    color: var(--poe2-hot);
+    font: inherit;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .beside-link:hover {
+    color: var(--poe2-text);
+  }
+  /* Two short columns, as the numbers of the Playing tab. */
+  .own-numbers {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--poe2-space-1) var(--poe2-space-4);
+    margin: var(--poe2-space-2) 0 var(--poe2-space-1);
+  }
+  .own-numbers > div {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--poe2-space-1);
+    min-width: 0;
+  }
+  .own-numbers dt {
+    display: flex;
+    align-items: center;
+    gap: var(--poe2-space-1);
+    min-width: 0;
+    color: var(--poe2-muted);
+    font-size: 13px;
+    line-height: 18px;
+  }
+  .own-numbers dt .icon {
+    flex: none;
+  }
+  .own-numbers dd {
+    margin: 0;
+    font-weight: 650;
+  }
+  .tree-notes .piece-owner,
+  .tree-notes .own-stage {
+    color: var(--poe2-quiet);
+    font-size: 13px;
+  }
+  .tree-notes p > small {
+    display: block;
+    color: var(--poe2-quiet);
+    font-size: 13px;
+  }
+  .tree-notes :is(.own-check, .own-stage > .quiet) {
+    padding: 0;
+    font-size: 13px;
+  }
+  .tree-notes form.count {
+    justify-content: start;
+  }
+  .count-fix {
+    color: var(--poe2-focus);
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  dialog:has(.piece-check) {
+    width: min(660px, calc(100vw - 32px));
+    max-height: calc(100vh - 16px);
+    padding: var(--poe2-space-4) var(--poe2-space-4);
+  }
+  .piece-check,
+  .piece-keep {
+    display: grid;
+    gap: var(--poe2-space-3);
+  }
+  .piece-check p {
+    margin: 0;
+  }
+  /* The board of the Build tab gets smaller with its panel, and here this is it. */
+  .piece-board {
+    --board-spill: -12px -20px;
+    container: panel / inline-size;
+  }
+  .piece-board button[data-state='kept'] :is(.silhouette, img) {
+    opacity: 0.6;
+  }
+  .piece-board button > .icon {
+    position: absolute;
+    z-index: 1;
+    right: 5px;
+    bottom: 5px;
+    color: var(--poe2-hot);
+  }
+  /* On a small laptop the board goes under it: what was copied and its buttons stay in sight. */
+  @media (max-height: 760px) {
+    .piece-keep {
+      position: sticky;
+      z-index: 2;
+      bottom: -20px;
+      margin: 0 -24px -20px;
+      padding: var(--poe2-space-2) var(--poe2-space-4) var(--poe2-space-3);
+      border-top: 1px solid var(--poe2-frame);
+      background: var(--poe2-surface);
+      gap: 8px;
+    }
+  }
+  .piece-said {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0 var(--poe2-space-3);
+    min-height: 54px;
+  }
+  .piece-said > * {
+    grid-column: 1;
+  }
+  .piece-said small,
+  .piece-said s {
+    color: var(--poe2-muted);
+  }
+  .piece-said b {
+    color: var(--poe2-hot);
+    font: 600 20px/1.3 var(--poe2-title-font);
+  }
+  .piece-said > button {
+    grid-area: 1 / 2 / span 3;
+  }
+  .piece-owner .campaign-answers {
+    flex-basis: 100%;
+    margin: var(--poe2-space-1) 0 0;
+  }
+  .piece-owner:not(:has(> p)) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 var(--poe2-space-2);
+  }
+  /* The words give way, so the button stays in their line. */
+  .piece-owner > span:first-child {
+    max-width: calc(100% - 72px);
+  }
+  .piece-owner > .quiet {
+    padding: 0;
+  }
+  .piece-owner .campaign-answers > button {
+    flex-grow: 0;
+  }
+  .piece-partly {
+    color: var(--poe2-focus);
+  }
+  .piece-answers {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--poe2-space-1) var(--poe2-space-4);
+  }
+  .piece-said > button,
+  .piece-answers > button:not(.primary) {
+    color: var(--poe2-focus);
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  form.count {
+    display: flex;
+    align-items: center;
+    gap: var(--poe2-space-2);
+  }
+  form.count input {
+    width: 2.4em;
+    padding: 0 var(--poe2-space-1);
+    border: 1px solid var(--poe2-frame);
+    background: #0003;
+    color: var(--poe2-hot);
+    font: 600 34px var(--poe2-title-font);
+  }
+  .tree-notes .next-point {
+    margin: var(--poe2-space-2) 0 0;
+    padding: 0;
+    color: var(--poe2-hot);
+    font: 600 22px var(--poe2-title-font);
+    text-align: left;
+  }
+  .tree-notes .next-point:hover {
+    color: var(--poe2-focus);
+  }
+}
+@container panel (max-width: 580px) {
+  /* The two trees side by side under the title, which then fits in one line. */
+  .poe2 .tree-screen > .screen-title.row {
+    flex-wrap: wrap;
+  }
+  .poe2 .tree-screen > .screen-title.row > :first-child {
+    flex-basis: 100%;
+  }
+}

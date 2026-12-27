@@ -89,9 +89,11 @@ export function resolveObservabilityConsent(): ObservabilityConsent {
     }
   }
 
+  // poe2: disable crash/diagnostic bundle uploads to Orca servers in fork.
   return {
     localFileEnabled: true,
-    bundleEnabled: true
+    bundleEnabled: false,
+    disabledReason: 'orca_telemetry_disabled'
   }
 }
 

@@ -1,0 +1,70 @@
+import type { Poe2Need } from './asks'
+import type { CopiedHead } from '../copied-item'
+import type { SwapWorseId } from '../swap/swap-worse'
+import type { Poe2Attribute } from './item-mod-values'
+
+/** What one mod changes in the character of today, as PoB2 measured it. */
+export type Poe2WishGain =
+  | {
+      /** Something the build is short of; `left` is zero when this solves it. */
+      readonly is: 'mend'
+      readonly what: Poe2Attribute | 'spirit'
+      readonly missing: number
+      readonly left: number
+    }
+  | {
+      readonly is: 'number'
+      /** More than one only for resistances that rise by the same. */
+      readonly what: readonly SwapWorseId[]
+      readonly minion: boolean
+      readonly by: number
+      /** How far one resistance is from its limit today; null when that is not what it is for. */
+      readonly short: number | null
+    }
+  /** A fraction of today's (0.12 = +12%). */
+  | {
+      readonly is: 'share'
+      readonly what: 'damage' | 'effectiveLife'
+      readonly minion: boolean
+      readonly by: number
+    }
+
+/** One thing to look for, measured by itself on the worn piece with all the rest as it is. */
+export type Poe2PieceWish = {
+  /** The mod in the game's English, with the middle roll of a tier the level allows. */
+  readonly lines: readonly string[]
+  /** The line of the worn piece that gives it room; null when there is room already. */
+  readonly instead: string | null
+  /** `instead` is the same mod with a lower roll. */
+  readonly better: boolean
+  readonly gain: Poe2WishGain
+}
+
+export type Poe2PieceWishes = {
+  /** `good`: no mod helps more than those it has. `costs`: some do, but each takes something away.
+   *  `unique`: it is worn for what no other piece does, so nothing is suggested. `not-measured`: PoB2
+   *  has no numbers for the mods of a flask or a charm. */
+  readonly status: 'wishes' | 'good' | 'costs' | 'unique' | 'not-measured'
+  /** At most three, the most helpful first, and all of them fit in one piece. */
+  readonly wishes: readonly Poe2PieceWish[]
+}
+
+/** An answer always says which piece it is about: the person's own, or the one the build asks for. */
+export type Poe2WishesOfPiece = Poe2PieceWishes & {
+  /** The piece the person said they wear there, `head` as the game writes it. Null when they said
+   *  nothing of that place. */
+  readonly own: { readonly head: CopiedHead; readonly lent?: true } | null
+}
+
+export type Poe2PieceWishesRequest = {
+  readonly slot: string
+  /** Of the person, who may be below the stage of the build. */
+  readonly level: number
+}
+
+/** One part of the reading, from the place where the last one stopped. */
+export type Poe2PieceWishesParams = Poe2PieceWishesRequest & {
+  /** Only the mods that give this. */
+  readonly only?: Poe2Need
+  readonly cursor: number
+}

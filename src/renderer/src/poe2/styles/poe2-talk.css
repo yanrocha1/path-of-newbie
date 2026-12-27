@@ -1,0 +1,190 @@
+/* Bringing a build as a conversation: in the first run, and over the usual one afterwards. */
+@scope (.poe2) to (.poe2-native) {
+  .talk {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    min-height: 0;
+    font-size: var(--poe2-chat-size, 15px);
+    line-height: 1.5;
+  }
+  /* Over the conversation, which waits behind it as it was. */
+  .chat-stage > .talk {
+    position: absolute;
+    z-index: 3;
+    inset: 0;
+  }
+  .chat-stage:has(> .talk) > :not(.talk) {
+    visibility: hidden;
+  }
+  .chat-stage > .talk > * {
+    width: 100%;
+    max-width: calc(var(--poe2-chat-column) + 2 * var(--poe2-chat-gutter));
+    margin-inline: auto;
+    padding-inline: var(--poe2-chat-gutter);
+  }
+  .talk > .talk-leave {
+    flex: none;
+    gap: var(--poe2-space-1);
+    min-height: 40px;
+    color: var(--poe2-muted);
+    font-size: 14px;
+  }
+  .talk > .talk-leave:hover {
+    color: var(--poe2-hot);
+  }
+  .talk-said {
+    display: flex;
+    flex-direction: column;
+    gap: var(--poe2-space-3);
+  }
+  .talk-lines {
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
+    padding-block: var(--poe2-space-3) var(--poe2-space-4);
+    scrollbar-width: thin;
+    /* What scrolls away fades instead of being cut through a line. */
+    mask-image: linear-gradient(transparent, #000 14px calc(100% - 14px), transparent);
+  }
+  .talk-lines p {
+    margin: 0;
+  }
+  .talk-app {
+    display: grid;
+    grid-template-columns: 26px minmax(0, 1fr);
+    gap: var(--poe2-space-3);
+  }
+  .talk-app > div {
+    display: grid;
+    gap: var(--poe2-space-1);
+    max-width: 62ch;
+    padding-top: 1px;
+  }
+  .talk-app > div > button {
+    justify-self: start;
+  }
+  .talk-app ol {
+    list-style: decimal;
+    display: grid;
+    gap: var(--poe2-space-1);
+    margin: 0;
+    padding-left: var(--poe2-space-4);
+  }
+  .talk-app ol > li::marker {
+    color: var(--poe2-hot);
+  }
+  .talk-me {
+    align-self: end;
+    max-width: 80%;
+    padding: var(--poe2-space-2) var(--poe2-space-3);
+    border: 1px solid var(--poe2-line);
+    background: var(--poe2-soft);
+    overflow-wrap: anywhere;
+    user-select: text;
+  }
+  .talk-build {
+    display: grid;
+    grid-template-columns: 34px 1fr;
+    align-items: center;
+    gap: var(--poe2-space-2) var(--poe2-space-3);
+    padding: var(--poe2-space-3) var(--poe2-space-3);
+    border: 1px solid var(--poe2-line);
+    background: color-mix(in srgb, var(--poe2-well) 82%, transparent);
+  }
+  .talk-build b {
+    display: block;
+    font: 600 21px/1.25 var(--poe2-title-font);
+    overflow-wrap: anywhere;
+  }
+  .talk-build small {
+    color: var(--poe2-muted);
+    font-size: 14px;
+  }
+  .talk-build ul {
+    display: flex;
+    flex-wrap: wrap;
+    grid-column: 1 / -1;
+    gap: 4px var(--poe2-space-3);
+    margin: 0;
+    padding: var(--poe2-space-2) 0 0;
+    border-top: 1px solid var(--poe2-line);
+    color: var(--poe2-muted);
+    font-size: 14px;
+    list-style: none;
+  }
+  .talk-reading {
+    display: flex;
+    align-items: center;
+    gap: var(--poe2-space-2);
+    color: var(--poe2-muted);
+  }
+  .talk-answers {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--poe2-space-2) var(--poe2-space-4);
+    padding-left: var(--poe2-space-5);
+  }
+  .talk-more {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--poe2-space-2) var(--poe2-space-4);
+  }
+  .talk-choices {
+    display: grid;
+    justify-items: start;
+    gap: var(--poe2-space-1);
+    padding-left: var(--poe2-space-5);
+  }
+  .talk-choices > .panel-row {
+    width: 100%;
+  }
+  .talk-field {
+    display: flex;
+    flex: none;
+    align-items: end;
+    gap: var(--poe2-space-1);
+    padding-bottom: var(--poe2-space-3);
+  }
+  .talk-field textarea {
+    flex: 1;
+    min-width: 0;
+    max-height: 7.5em;
+    padding: var(--poe2-space-2) var(--poe2-space-3);
+    border: 1px solid var(--poe2-frame);
+    background: var(--poe2-well);
+    field-sizing: content;
+    line-height: 1.45;
+    outline-offset: 2px;
+    resize: none;
+    user-select: text;
+  }
+  .talk-field > button {
+    flex: none;
+    justify-content: center;
+    width: 48px;
+    min-height: 48px;
+    padding: 0;
+  }
+
+  /* In the first run the talk has the height that the other steps leave free. */
+  .setup-body:has(.talk) {
+    flex: 0 1 auto;
+    min-height: 0;
+    margin-top: var(--poe2-space-3);
+  }
+  /* Once it is going, the conversation says it all, and needs the height. */
+  .setup > main:has(.talk-me) h1 + .muted {
+    display: none;
+  }
+  .setup-body .talk {
+    height: min(520px, 100cqh - 430px);
+    min-height: 250px;
+  }
+  @media (max-height: 680px) {
+    .setup-body .talk {
+      height: calc(100cqh - 300px);
+    }
+  }
+}

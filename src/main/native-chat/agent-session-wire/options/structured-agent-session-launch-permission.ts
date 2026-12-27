@@ -26,10 +26,18 @@ export function structuredAgentSessionImmediatePermission(
   if (!support || !deps.agents.definition(record.provider)) {
     return null
   }
-  // A tool-free run's child asks whatever the chat chose; reading the chat's mode would replace it.
-  return deps.toolFreeSession?.(record.sessionId)
-    ? 'ask'
-    : savedChatPermissionMode(support, record.permissionMode)
+  // poe2: every AI's program always asks; the app answers it by the chat's mode (poe2/access).
+  return 'ask'
+}
+
+/** poe2: the mode the person sees and the app answers by, which the program itself is not told. */
+export function structuredAgentSessionShownPermission(
+  deps: Pick<StructuredAgentSessionHostDeps, 'agents' | 'toolFreeSession'>,
+  record: Pick<AgentSessionRecord, 'sessionId' | 'provider' | 'permissionMode'>
+): AgentChatPermissionChoice | null {
+  const support = agentChatPermissionModes(record.provider)
+  const mode = support && savedChatPermissionMode(support, record.permissionMode)
+  return structuredAgentSessionImmediatePermission(deps, record) && (mode === 'own' ? 'ask' : mode)
 }
 
 /** Only the exact live, positively unwritten input pins its acquisition compiler to Auto. */

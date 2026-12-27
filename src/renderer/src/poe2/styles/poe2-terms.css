@@ -1,0 +1,25 @@
+/* The terms of use, in a dialog over the settings. */
+@scope (.poe2) to (.poe2-native) {
+  dialog:has(> .terms-of-use) {
+    width: min(720px, calc(100vw - 32px));
+    max-height: calc(100vh - 32px);
+  }
+  dialog[open]:has(> .terms-of-use) {
+    display: flex;
+    flex-direction: column;
+  }
+  .terms-of-use {
+    display: grid;
+    gap: var(--poe2-space-3);
+    min-height: 0;
+    padding-right: var(--poe2-space-2);
+    overflow-y: auto;
+    user-select: text;
+  }
+  .terms-of-use h3 {
+    font-weight: 550;
+  }
+  .terms-of-use p {
+    white-space: pre-line;
+  }
+}

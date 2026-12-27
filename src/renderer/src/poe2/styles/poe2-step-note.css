@@ -1,0 +1,30 @@
+/* Under the title of a step, in Leveling and in Playing alike: two lines at most. */
+@scope (.poe2) to (.poe2-native) {
+  .lv-note {
+    display: -webkit-box;
+    margin: 0;
+    overflow: hidden;
+    color: var(--poe2-muted);
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+  /* The button comes last: cut there, nobody could ask where the step is. */
+  .lv-note:has(> .lv-reveal) {
+    -webkit-line-clamp: none;
+  }
+  .lv-reveal {
+    display: inline;
+    color: var(--poe2-text);
+    font: inherit;
+    text-decoration: underline;
+    text-decoration-color: var(--poe2-accent);
+    text-underline-offset: 3px;
+    white-space: nowrap;
+  }
+  .lv-reveal:hover {
+    color: var(--poe2-focus);
+  }
+  .lv-reveal:focus-visible {
+    outline-offset: -2px;
+  }
+}

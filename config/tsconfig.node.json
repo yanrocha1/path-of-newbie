@@ -19,6 +19,9 @@
     "./scripts/test-runtime/node-worker/vitest-node-runtime-pool.ts",
     "./scripts/test-runtime/module-cache/vitest-module-cache-resolution-key.ts",
     "../src/main/**/*",
+    // poe2: the service that takes the reports, held to what the app sends by the tests in main.
+    "../relatos/porteiro.ts",
+    "../relatos/receber.ts",
     "../src/cli/runtime/connection/transport.ts",
     "../src/cli/runtime/connection/types.ts",
     "../src/cli/runtime/connection/runtime-access-denied.ts",

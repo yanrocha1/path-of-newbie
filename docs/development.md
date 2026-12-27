@@ -1,6 +1,6 @@
 # Orca Development Environment
 
-Setup details beyond [`CONTRIBUTING.md`](../.github/CONTRIBUTING.md).
+Setup details beyond [`CONTRIBUTING.md`](orca/CONTRIBUTING.md).
 
 ## Prerequisites
 

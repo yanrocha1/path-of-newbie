@@ -7,6 +7,7 @@ import {
   type ZcodeCredentialHost
 } from '../../../zcode/zcode-v2-plan-credentials'
 import type { ProviderRateLimits } from '../../../../shared/agent-usage/rate-limits/rate-limit-types'
+import { loginFilesClosed } from '../../../../shared/poe2/login-files'
 
 const SUPPORTED_HOSTS = new Set(['api.z.ai', 'open.bigmodel.cn', 'dev.bigmodel.cn'])
 const CREDENTIAL_IDENTITY_KEY = randomBytes(32)
@@ -101,6 +102,9 @@ export function resolveUsageCredentials(
 export function readZcodeUsageCredentials(
   options: ZcodeUsageCredentialOptions = {}
 ): ZcodeUsageCredentialRead {
+  if (loginFilesClosed()) {
+    return { status: 'unavailable' }
+  }
   const host = options.credentialHost ?? localZcodeCredentialHost()
   const configPath = options.configPath ?? join(host.home, '.zcode', 'cli', 'config.json')
   // An explicit legacy fixture path never probes the developer's credential store.

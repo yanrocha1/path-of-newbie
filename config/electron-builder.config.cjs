@@ -9,6 +9,8 @@ const {
 } = require('node:fs')
 const { execFileSync } = require('node:child_process')
 const { join, resolve } = require('node:path')
+// poe2: single source of truth for appId, productName, protocol scheme, and executableName.
+const poe2AppIdentity = require('../src/shared/poe2/app-identity.json')
 const {
   MACOS_FOLDER_USAGE_DESCRIPTIONS,
   applyMacHelperFolderUsageDescriptions
@@ -104,11 +106,7 @@ const {
   verifySkillsCliRuntime
 } = require('./scripts/runtime-verification/skills-cli/verify-skills-cli-runtime.cjs')
 const { assertNotDarkBuild } = require('./dark-build-switches.cjs')
-const {
-  applyWindowsInstallerArchiveFilter,
-  getWindowsInstallerArtifactName,
-  getWindowsUpdateChannelPublishOptions
-} = require('./windows-package-architecture.cjs')
+const { applyWindowsInstallerArchiveFilter } = require('./windows-package-architecture.cjs')
 
 applyWindowsInstallerArchiveFilter()
 const {
@@ -178,13 +176,23 @@ const rootPackageVersion = JSON.parse(
   readFileSync(join(__dirname, '..', 'package.json'), 'utf8')
 ).version
 const isWindowsBuild = isWindowsElectronBuilderTarget()
-const extraMetadata = buildElectronBuilderExtraMetadata({
-  versionOverride: devChannelBuildVersion ?? localBuildVersion,
-  packageVersion: rootPackageVersion
-})
-// Separate dev-channel repos: 24 hourly tags/day would evict stable/RC from the ten-entry release feed; isolate adhoc from hourly subscribers too.
-const devChannelRepo = isHourlyChannel ? 'orca-hourly' : isAdhocChannel ? 'orca-adhoc' : null
-const appId = 'com.stablyai.orca'
+const extraMetadata = {
+  ...buildElectronBuilderExtraMetadata({
+    // poe2: people see our version. package.json keeps Orca's, which the native parts are built for.
+    versionOverride: devChannelBuildVersion ?? localBuildVersion ?? poe2AppIdentity.version,
+    packageVersion: rootPackageVersion
+  }),
+  // poe2: package.json still says "orca", and that name picks the install folder (Programs\orca) and the
+  // data folder (%APPDATA%\orca), both of the installed Orca. The packaged app must carry our own.
+  orcaVersion: rootPackageVersion,
+  name: poe2AppIdentity.slug,
+  productName: poe2AppIdentity.displayName,
+  description: poe2AppIdentity.displayName,
+  author: poe2AppIdentity.displayName,
+  homepage: ''
+}
+// poe2: use our own appId from src/shared/poe2/app-identity.json (publish disabled below).
+const appId = poe2AppIdentity.appId
 const featureWallResources = {
   from: 'resources/onboarding/feature-wall',
   to: 'onboarding/feature-wall'
@@ -246,6 +254,25 @@ function createPlatformRustHelperResources(platform) {
   ]
 }
 
+// poe2: PoB2 headless runtime + compact passive trees stay on real disk (LoadLibrary cannot read app.asar).
+const poe2EngineResources = [
+  { from: 'resources/pob-engine', to: 'pob-engine' },
+  { from: 'resources/poe2-trees', to: 'poe2-trees' },
+  { from: 'resources/poe2-atlas', to: 'poe2-atlas' }
+]
+
+// poe2: the terms of use of the app we distribute. BOM and CRLF, or NSIS shows broken accents.
+const poe2TermsFile = 'resources/poe2/TERMOS-DE-USO.txt'
+
+// poe2: readable next to the app, not only inside app.asar. PoB's own license ships inside pob-engine.
+const poe2LicenseResources = [
+  { from: 'LICENSE', to: 'licenses/LICENSE-Orca.txt' },
+  { from: 'CREDITS.md', to: 'licenses/CREDITS.md' },
+  // poe2: where the game's drawings and the Atlas data came from.
+  { from: 'NOTICE', to: 'licenses/NOTICE' },
+  { from: poe2TermsFile, to: 'licenses/TERMOS-DE-USO.txt' }
+]
+
 const commonExtraResources = [
   {
     from: `${journalFileLockBuildDir}/\${arch}`,
@@ -261,7 +288,9 @@ const commonExtraResources = [
   skillFreshnessResources,
   ...agentBrowserSkillResources,
   nativeChatVisualsResource,
-  emojiShortcodeDatasetResource
+  emojiShortcodeDatasetResource,
+  ...poe2EngineResources,
+  ...poe2LicenseResources
 ]
 // electron-builder replaces these defaults when `depends` is configured; retain
 // Electron's loader requirements alongside Orca's headless-host dependencies.
@@ -343,8 +372,9 @@ const ORCA_MAC_TEAM_ID = '6CX3WHS9HZ'
 /** @type {import('electron-builder').Configuration} */
 module.exports = {
   appId,
-  productName: 'Orca',
-  protocols: [{ name: 'Orca', schemes: ['orca'] }],
+  // poe2: use our provisional display name and custom protocol scheme.
+  productName: poe2AppIdentity.displayName,
+  protocols: [{ name: poe2AppIdentity.displayName, schemes: [poe2AppIdentity.protocolScheme] }],
   releaseInfo: createUpdateManifestReleaseInfo(),
   toolsets: { appimage: '1.0.3' },
   // Temporary while on SignPath quota: omit the INTEGRITY/ELECTRONASAR resource from Orca.exe
@@ -370,6 +400,10 @@ module.exports = {
     '!config{,/**/*}',
     // Cloud services deploy separately; their sources are not desktop runtime resources.
     '!cloud{,/**/*}',
+    // The routine that collects the prices runs on GitHub.
+    '!precos{,/**/*}',
+    // The service that takes the reports runs at Cloudflare.
+    '!relatos{,/**/*}',
     // Release archives and other build staging are not runtime resources.
     '!.build{,/**/*}',
     // Worktree-local build, typecheck, test, and lint caches are development inputs.
@@ -419,6 +453,11 @@ module.exports = {
     '!resources/native-chat-visuals/**',
     // extraResources already ships plugin bytes; exclude source duplicates.
     '!resources/plugins/launch/**',
+    // poe2: extraResources already ships PoB engine and compact trees on real disk.
+    '!resources/pob-engine/**',
+    '!resources/poe2-trees/**',
+    '!resources/poe2-atlas/**',
+    `!${poe2TermsFile}`,
     // extraResources/afterPack copy pruned runtime deps to resources/node_modules; exclude node_modules from app.asar so CI does not duplicate unpruned deps.
     '!node_modules{,/**/*}',
     // CLI shim belongs beside resources/bin/orca.exe; unpacking source creates a second .cmd without its executable (#7351).
@@ -488,6 +527,8 @@ module.exports = {
     'out/main/browser-extension-native-host-supervisor-entry.js',
     'out/main/computer-sidecar.js',
     'out/main/parcel-watcher-process-entry.js',
+    // poe2: PoB2 calculation worker runs in utilityProcess and loads koffi + lua51.dll from real disk.
+    'out/main/pob-engine-worker-entry.js',
     'out/main/orcad/orcad-local-serve-selection-entry.js',
     'out/main/orcad/instance-lock/orcad-stale-lock-reclaim.js',
     'out/main/orcad/profile-state/orcad-host-identity-reset.js',
@@ -861,7 +902,10 @@ module.exports = {
     })
   },
   win: {
-    executableName: 'Orca',
+    // poe2: own executable name so Windows installs stay separate from Orca.exe.
+    executableName: poe2AppIdentity.executableName,
+    // poe2: the executable, installer, shortcuts and notifications take this icon.
+    icon: 'resources/poe2/path-of-newbie.ico',
     // SignPath signs Windows installers after packaging, so set release publisherName explicitly.
     // Unsigned dev channels omit it or updater signature checks reject dev updates and return to stable.
     // Sign hook signs nothing: it relays transient NSIS uninstaller files to CI SignPath; unset relay env leaves local/dev builds inert.
@@ -870,6 +914,8 @@ module.exports = {
       ...(isWinDevChannel ? {} : { publisherName: WINDOWS_RELEASE_PUBLISHER_NAMES })
     },
     ...(isWinDevChannel ? { verifyUpdateCodeSignature: false } : {}),
+    // poe2: beside the executable, where the person finds it.
+    extraFiles: [{ from: poe2TermsFile, to: 'TERMOS-DE-USO.txt' }],
     extraResources: [
       ...commonExtraResources,
       ...createPlatformRustHelperResources('win32'),
@@ -904,12 +950,14 @@ module.exports = {
     ]
   },
   nsis: {
-    artifactName: getWindowsInstallerArtifactName(),
+    // poe2: our own installer name.
+    artifactName: `${poe2AppIdentity.executableName}-Setup.\${ext}`,
     shortcutName: '${productName}',
     uninstallDisplayName: '${productName}',
     createDesktopShortcut: 'always',
-    // One NSIS include hosts update-guarded daemon cleanup and additive markdown Open With registration.
-    // Avoid fileAssociations: it would steal default .md ownership; see the include’s header.
+    // poe2: the page with the accept button. The template skips it with --updated (our own update) and /S.
+    license: resolve(__dirname, '..', poe2TermsFile),
+    // poe2: the include touches only our own folders and processes; see its header.
     include: resolve(__dirname, 'nsis', 'orca-installer-hooks.nsh')
   },
   mac: {
@@ -1126,14 +1174,8 @@ module.exports = {
   // Dual-arch builds need target node-pty rebuilds or Intel Macs get arm64 binaries and posix_spawnp failure.
   // beforeBuild performs targeted rebuild then returns false to skip optional cpu-features.
   npmRebuild: true,
-  publish: {
-    provider: 'github',
-    owner: 'stablyai',
-    repo: devChannelRepo ?? 'orca',
-    // Keep main-repo releases draft until release-cut verifies all assets; early --publish always would expose missing Windows installers.
-    releaseType: devChannelRepo ? 'prerelease' : 'draft',
-    ...getWindowsUpdateChannelPublishOptions()
-  }
+  // poe2: disable publishing and update manifest uploads to stablyai/orca.
+  publish: null
 }
 
 // Stamp the effective channel version where node-mode CLI code can read it.

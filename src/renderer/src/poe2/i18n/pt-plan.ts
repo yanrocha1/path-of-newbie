@@ -1,0 +1,51 @@
+/** The plan of small steps the conversation shows. */
+export const ptPlan = {
+  planTitle: 'Plano em passos',
+  planStep: 'Passo {step} de {all}',
+  planDone: 'Plano completo: {all} passos',
+  planSearching: 'Procurando o que mais melhora a sua build…',
+  planSplitting: 'Separando em passos pequenos…',
+  planChecking: 'Conferindo cada passo…',
+  planTakes: 'Leva de 20 segundos a uns 5 minutos. Pode continuar usando o app e a conversa.',
+  planSoFar: 'Até aqui',
+  planInAll: 'No total',
+  planAccept: 'Aceitar passo {step}',
+  planUndo: 'Desfazer passo {step}',
+  planMayStop: 'Pode parar aqui se quiser: o que você já aceitou fica valendo.',
+  planAllDone:
+    'Você aceitou todos os passos. Eles valem só aqui no app: no jogo, quem troca é você.',
+  planHidden: 'No fim sobraram mudanças que dariam menos de 1%. Elas ficaram de fora.',
+  planGivesBack:
+    'Este passo perde de um lado para ganhar no outro. Veja o que cai antes de aceitar. Se já gostou de como está, pare aqui.',
+  planFeel: 'Pode mudar o seu jeito de jogar: {list}. Quer mesmo assim?',
+  planSmallGain: 'O ganho deste passo é pequeno.',
+  planFeelSpeed: 'a skill principal fica {n}% mais lenta',
+  planFeelArea: 'a skill principal pega uma área {n}% menor',
+  planFeelDuration: 'a skill principal dura {n}% menos',
+  planFeelSkillLost: 'uma skill sai junto com o item',
+  planFeelSkillNew: 'entra uma skill nova com o item',
+  planFeelNoAilments: 'a skill com o suporte novo deixa de congelar, dar choque e incendiar',
+  planExplain: 'Pedir explicação',
+  planExplainQuestion: 'Me explica o passo {step} do plano em palavras simples?',
+  planNewerFirst:
+    'Você aceitou outra troca depois deste plano. Desfaça ela para continuar daqui, ou peça um plano novo.',
+  planOtherBuild: 'Este plano é de outra build, ou a sua mudou depois dele. Peça um plano novo.',
+  planFailed: 'A busca parou com um erro. Sua build não mudou. Tente de novo.',
+  planBuildChanged:
+    'A build mudou no meio da busca, então ela parou. Sua build está como você deixou.',
+  planCancelled: 'Busca cancelada. Nada mudou na sua build.',
+  planInterrupted: 'O app fechou no meio da busca. Nada mudou na sua build.',
+  planNothingBetter:
+    'Não achei uma mudança que melhore sua build sem piorar outra coisa. Bom sinal!',
+  planDiffers: 'Ao conferir, os números do plano não bateram. Por segurança, ele não foi mostrado.',
+  planAgain: 'Buscar um plano',
+  planNotKept: 'Plano pedido antes. Peça de novo se ainda quiser ver.',
+  planMore: 'Mais {n}',
+  planSupport: 'Suporte',
+  planRune: 'Runa',
+  planAnoint: 'Unção',
+  planJewel: 'Joia',
+  planAttribute: 'Ponto de atributo',
+  planRecipe: 'Leva: {list}.',
+  swapOfAllMinions: 'É a soma dos golpes de todos os seus Minions.'
+}

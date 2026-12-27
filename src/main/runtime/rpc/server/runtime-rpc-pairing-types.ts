@@ -19,8 +19,10 @@ import type {
   RelayRevokeOutboxItem
 } from '../../mobile-cloud-relay/pairing/relay-revoke-outbox'
 import type { PairingOfferUnavailableReason } from '../../../../shared/remote-runtime/orcad-distribution/orcad-health-types'
+import { POE2_APP_IDENTITY } from '../../../../shared/poe2/app-identity'
 
-export const DEFAULT_WS_PORT = 6768
+// poe2: use a dedicated WebSocket port so we never collide with installed Orca (6768).
+export const DEFAULT_WS_PORT = POE2_APP_IDENTITY.wsPort
 
 // Unpaired desktop starts on loopback; explicit network pairing or serve may expose interfaces (STA-2370).
 export const WS_BIND_HOST_LOOPBACK = '127.0.0.1'

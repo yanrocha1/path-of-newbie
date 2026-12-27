@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "activeProfileId": "local-default",
+  "profiles": [
+    {
+      "id": "local-default",
+      "name": "Personal",
+      "avatar": {
+        "kind": "initials",
+        "initials": "P",
+        "color": "neutral"
+      },
+      "kind": "local",
+      "createdAt": 1798135115943,
+      "updatedAt": 1798135115943,
+      "lastOpenedAt": 1798135115943
+    }
+  ]
+}

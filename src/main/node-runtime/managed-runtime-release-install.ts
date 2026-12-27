@@ -112,6 +112,7 @@ export async function installRuntimeRelease(input: RuntimeReleaseInstall): Promi
     await downloadVerifiedArchive(
       {
         label,
+        agent,
         url: pin.url,
         ...('archiveSha512' in pin
           ? { archiveSha512: pin.archiveSha512 }
@@ -135,12 +136,7 @@ export async function installRuntimeRelease(input: RuntimeReleaseInstall): Promi
       console.warn(`[managed-runtime] ${agent} download failed:`, error)
       // Only a whole archive whose hash differs shows the release itself isn't the pinned one; a
       // portal page, a proxy's error or a cut-off body is another size and may pass next time.
-      const whole =
-        isChecksumMismatch(error) &&
-        (await lstat(archive).then(
-          (file) => file.size === pin.archiveBytes,
-          () => false
-        ))
+      const whole = isChecksumMismatch(error)
       const Failure = whole ? ArchiveHashMismatchError : Error
       throw new Failure(downloadFailureMessage(label, error), { cause: error })
     })

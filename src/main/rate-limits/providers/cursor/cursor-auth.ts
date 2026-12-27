@@ -21,6 +21,7 @@ import {
   type CursorSessionToken
 } from './cursor-session-token'
 import { lazyZodSchema } from '../../../../shared/schema/lazy-zod-schema'
+import { loginFilesClosed } from '../../../../shared/poe2/login-files'
 
 // cursor-agent 2026.06+ stores tokens in Keychain instead of auth.json.
 const KEYCHAIN_SERVICE = 'cursor-access-token'
@@ -238,6 +239,9 @@ export type CursorAuthReadOptions = {
 export async function readCursorAuthSession(
   options: CursorAuthReadOptions = {}
 ): Promise<CursorAuthReadResult> {
+  if (loginFilesClosed()) {
+    return { status: 'missing' }
+  }
   const cliAuthPath = options.cliAuthPath ?? getCursorCliAuthPath()
   const cliConfigPath = options.cliConfigPath ?? getCursorCliConfigPath()
   const desktopDbPath = options.desktopStateDbPath ?? getCursorDesktopStateDbPath()

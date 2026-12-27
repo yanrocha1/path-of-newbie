@@ -18,6 +18,7 @@ import {
   recentAutomaticAdmits,
   type OtherAutomaticWork
 } from '../../../shared/terminal/pty/admission/host-automatic-work-budget'
+import { POE2_APP_IDENTITY } from '../../../shared/poe2/app-identity'
 
 // Leave roughly half the default macOS PTY limit for other terminals and agent-owned PTYs.
 export const DEFAULT_MAX_HOST_TERMINALS = 256
@@ -43,7 +44,8 @@ export function defaultHostTerminalLedgerDir(
   uid: number | undefined = process.getuid?.()
 ): string | null {
   if (platform === 'win32') {
-    return join(tmpdir(), 'orca-daemon-host-terminals')
+    // poe2: isolate host terminal ledger in %TEMP% from installed Orca.
+    return join(tmpdir(), `${POE2_APP_IDENTITY.tempDirPrefix}-daemon-host-terminals`)
   }
   // Network-mounted home directories can span hosts; the ledger must stay machine-local.
   return uid === undefined

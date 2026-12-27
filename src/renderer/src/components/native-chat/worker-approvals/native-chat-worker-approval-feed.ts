@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from 'react'
+import { isLeftOut } from '@/poe2/shell/left-out-calls' // poe2: never ask what main refuses
 import { subscribeRuntimeRpc } from '@/runtime/rpc/subscriptions/runtime-rpc-subscribe'
 import { runtimeEnvironmentSupportsCapability } from '@/runtime/rpc/compatibility/runtime-capability-proof'
 import { ORCHESTRATION_PAIRED_WORKER_APPROVALS_RUNTIME_CAPABILITY } from '../../../../../shared/orchestration/orchestration-runtime-capabilities'
@@ -225,7 +226,7 @@ function useFeedPart(
   const environmentId = target.kind === 'environment' ? target.environmentId : null
   const subscribe = useCallback(
     (listener: () => void) =>
-      party
+      party && !isLeftOut('orchestration.workerApprovalsSubscribe')
         ? observeWorkerApprovals(
             environmentId === null ? { kind: 'local' } : { kind: 'environment', environmentId },
             party,

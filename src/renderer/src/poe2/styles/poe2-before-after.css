@@ -1,0 +1,77 @@
+/* Antes e depois, inside Minhas builds: the numbers of a character at two moments. */
+.poe2 .before-back {
+  display: flex;
+  align-items: center;
+  gap: var(--poe2-space-1);
+  margin-bottom: var(--poe2-space-2);
+}
+.poe2 .before-back > svg {
+  rotate: 180deg;
+}
+.poe2 .before-after .screen-title > div {
+  flex-shrink: 0;
+}
+.poe2 .before-with {
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--poe2-space-1) var(--poe2-space-2);
+  color: var(--poe2-muted);
+}
+.poe2 .before-one {
+  margin-top: var(--poe2-space-3);
+}
+.poe2 .before-after select {
+  min-height: 40px;
+  max-width: 100%;
+  padding: 0 var(--poe2-space-2);
+  border: 1px solid var(--poe2-frame);
+  background: var(--poe2-well);
+  color: var(--poe2-text);
+}
+.poe2 .before-after table {
+  width: min(100%, 760px);
+  margin: var(--poe2-space-2) 0 var(--poe2-space-3);
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+.poe2 .before-after :is(td, th) {
+  padding: var(--poe2-space-1) var(--poe2-space-2);
+  font-weight: 400;
+  text-align: right;
+}
+.poe2 .before-after thead th {
+  color: var(--poe2-muted);
+}
+.poe2 .before-after thead small {
+  display: block;
+  font-size: 13px;
+}
+.poe2 .before-after tbody tr {
+  border-top: 1px solid var(--poe2-line);
+}
+.poe2 .before-after tbody th {
+  padding-left: 0;
+  text-align: left;
+}
+.poe2 .before-after tbody th > span {
+  display: flex;
+  align-items: center;
+  gap: var(--poe2-space-1);
+}
+.poe2 .before-after tbody td {
+  color: var(--poe2-muted);
+  font-size: 18px;
+}
+.poe2 .before-after tbody td:nth-of-type(2) {
+  color: var(--poe2-text);
+  font-size: 22px;
+  font-weight: 600;
+}
+.poe2 .before-after [data-change='gain'] {
+  color: var(--poe2-gain);
+}
+.poe2 .before-after [data-change='loss'] {
+  color: var(--poe2-loss);
+}

@@ -4,6 +4,7 @@ import {
   throwIfSignalAborted,
   waitForPromiseWithSignal
 } from '../../../shared/concurrency/abort-signal-reason'
+import { loginFilesClosed } from '../../../shared/poe2/login-files'
 import { readClaudeOAuthCredentials } from '../../rate-limits/providers/claude/claude-oauth-credentials'
 
 // Claude renews at 5 minutes left; the extra margin covers the helper run itself.
@@ -77,6 +78,10 @@ export async function claudeLoginRenewalDue(
   })
     .then(
       ({ hasRefreshableCredentials, accessTokenExpiresAt, refreshTokenExpiresAt, unavailable }) => {
+        if (loginFilesClosed() && (hasRefreshableCredentials || unavailable)) {
+          // Nobody tells when it renews, so a short run could cut a renewal in half and lose the login.
+          return true
+        }
         if (loginRevision !== revision) {
           return true
         }

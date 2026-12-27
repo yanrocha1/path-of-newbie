@@ -5,14 +5,8 @@ import {
 } from 'node:child_process'
 import { dirname, resolve } from 'node:path'
 import { app, BrowserWindow, nativeImage } from 'electron'
-import classicIcon from '../../../../resources/icon.png?asset'
-import classicDevIcon from '../../../../resources/icon-dev.png?asset'
-import classicDevMacIcon from '../../../../resources/icon-dev-mac.png?asset'
-import watercolorIcon from '../../../../resources/app-icons/orca-watercolor.png?asset'
-import watercolorMacIcon from '../../../../resources/app-icons/orca-watercolor-mac.png?asset'
-import watercolorMacDockIcon from '../../../../resources/app-icons/orca-watercolor-mac.png?asset&asarUnpack'
-import blueIcon from '../../../../resources/app-icons/orca-blue.png?asset'
-import blueMacDockIcon from '../../../../resources/app-icons/orca-blue.png?asset&asarUnpack'
+import brandDockIcon from '../../../../resources/poe2/logo-512.png?asset&asarUnpack'
+import { BRAND_ICON_PATH, createBrandTrayImage } from '../../poe2/brand-icons'
 import {
   CUSTOM_APP_ICON_ID,
   normalizeAppIconId,
@@ -21,18 +15,16 @@ import {
 import { getCustomAppIconPath, getCustomAppIconRevision, hasCustomAppIcon } from './custom-app-icon'
 import { fitAppIconToPlatformShape } from './platform-app-icon-shape'
 
-const isMac = process.platform === 'darwin'
-
-// The -mac variants sit in Apple's 824/1024 icon tile; Windows and Linux keep their larger tiles (#5357).
+// poe2: every built-in choice is our own icon, so no saved setting brings Orca's back.
 const APP_ICON_PATHS = {
-  classic: app.isPackaged ? classicIcon : isMac ? classicDevMacIcon : classicDevIcon,
-  watercolor: isMac ? watercolorMacIcon : watercolorIcon,
-  blue: blueIcon
+  classic: BRAND_ICON_PATH,
+  watercolor: BRAND_ICON_PATH,
+  blue: BRAND_ICON_PATH
 } satisfies Record<BuiltInAppIconId, string>
 
 const MAC_DOCK_ICON_PATHS = {
-  watercolor: watercolorMacDockIcon,
-  blue: blueMacDockIcon
+  watercolor: brandDockIcon,
+  blue: brandDockIcon
 } satisfies Record<Exclude<BuiltInAppIconId, 'classic'>, string>
 
 type ExecFile = (
@@ -107,6 +99,13 @@ export function createAppIconImage(value: unknown): Electron.NativeImage {
     customAppIconImageCache = { revision, image }
   }
   return customAppIconImageCache.image
+}
+
+/** poe2: the tray has its own drawing for small sizes; an imported icon still wins. */
+export function createTrayIconImage(value: unknown, size: number): Electron.NativeImage {
+  return getAppIconPath(value) === BRAND_ICON_PATH
+    ? createBrandTrayImage()
+    : createAppIconImage(value).resize({ width: size, height: size })
 }
 
 function getMacAppBundlePath(): string | undefined {

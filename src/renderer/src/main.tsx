@@ -4,53 +4,36 @@ import './diagnostics/react-commits/react-commit-cascade-observer'
 import './assets/renderer.css'
 
 import { StrictMode } from 'react'
-import { useTranslation } from 'react-i18next'
 import App from './App'
-import { RecoverableRenderErrorBoundary } from './components/error-boundaries/RecoverableRenderErrorBoundary'
+import { leaveOutRefusedCalls } from './poe2/shell/left-out-calls'
+import { AppRootBoundary } from './poe2/shell/AppRootBoundary'
 import { installRendererCrashDiagnostics } from './diagnostics/crash-reporting/crash-diagnostics'
 import { recordRendererCrashBreadcrumb } from './diagnostics/crash-reporting/crash-breadcrumb-recorder'
-import { installAutomationHostDiagnostic } from './components/automations/hosts/automation-host-diagnostics'
 import {
   applyCachedPluginAppTheme,
   applyDocumentTheme,
   readCachedPluginAppTheme
 } from './app-shell/appearance/document-theme'
-import { installTypingLatencyDiagnostic } from './diagnostics/typing-latency/diagnostic'
 import { installFocusedHostGestureWake } from './runtime/rpc/calls/focused-host-gesture-wake'
-import { installRelayedWslHostStatuses } from './runtime/hosts/relayed-wsl-hosts/relayed-wsl-host-status-install'
 import { installAppKeyboardRouter } from './lib/keyboard/app-keyboard-router'
-import { installOwnerNoticeSound } from './attention/owner-notice-sound'
 import { I18nProvider } from './i18n/I18nProvider'
-import { useTranslate } from './i18n/use-translate'
 import { getOrCreateRendererRoot } from './app-shell/startup/react-renderer-root'
-import { SkillWarningPreviewLauncher } from './components/skills/installation/preview/SkillWarningPreviewLauncher'
-import { installBrowserClientPageRenderer } from './components/browser-pane/host-guest/client-pages/browser-client-page-renderer-installation'
-import { registerBrowserClientPageGuestMessageHandler } from './components/browser-pane/host-guest/client-pages/browser-client-page-retained-elements'
-import { handleGuestWindowCloseMessage } from './components/browser-pane/host-guest/lifecycle/browser-page-window-close'
 import { installOsFileDropCancellationGuard } from './lib/files/drop/os-file-drop-cancellation-guard'
 import { installBodyOverlayAttributes } from './lib/overlay-interaction/body-overlay-attributes'
 import { applyWindowMaterialToDocument } from './app-shell/appearance/window-material-runtime'
-import {
-  trackPageFocusLossForTerminalIme,
-  trackWindowMoveTerminalFocusRelease
-} from './components/terminal-pane/input/focus/regular-terminal-focus-ownership'
 
 const disposeOsFileDropGuard = installOsFileDropCancellationGuard()
 import.meta.hot?.dispose(disposeOsFileDropGuard)
 const disposeBodyOverlayAttributes = installBodyOverlayAttributes()
 import.meta.hot?.dispose(disposeBodyOverlayAttributes)
+// poe2: Orca's conversation asks for bots, workers and program updates, which this app does not have.
+leaveOutRefusedCalls()
 recordRendererCrashBreadcrumb('renderer_bootstrap_started', { dev: import.meta.env.DEV })
 installRendererCrashDiagnostics()
-installTypingLatencyDiagnostic()
+// poe2: no typing-latency, WSL, notice-sound, automation, terminal or browser-page setup here. The app has
+// none of those, and they reach window.api modules that src/shared/poe2/ipc-allowlist.ts hides.
 installFocusedHostGestureWake()
-const disposeRelayedWslHostStatuses = installRelayedWslHostStatuses()
-import.meta.hot?.dispose(disposeRelayedWslHostStatuses)
 installAppKeyboardRouter()
-installOwnerNoticeSound()
-installAutomationHostDiagnostic()
-// Track from startup: a browser page can take focus before the lazy terminal chunk mounts.
-trackPageFocusLossForTerminalIme()
-trackWindowMoveTerminalFocusRelease()
 
 applyWindowMaterialToDocument()
 const cachedPluginTheme = readCachedPluginAppTheme()
@@ -58,9 +41,6 @@ applyDocumentTheme(cachedPluginTheme?.base ?? 'system', { disableTransitions: fa
 if (cachedPluginTheme) {
   applyCachedPluginAppTheme(cachedPluginTheme)
 }
-registerBrowserClientPageGuestMessageHandler(handleGuestWindowCloseMessage)
-const browserClientPageRenderer = installBrowserClientPageRenderer()
-import.meta.hot?.dispose(() => browserClientPageRenderer?.dispose())
 
 const rootElement = document.getElementById('root')
 if (!rootElement) {
@@ -69,21 +49,10 @@ if (!rootElement) {
 }
 
 function RendererRoot(): React.JSX.Element {
-  const t = useTranslate()
-  useTranslation()
   return (
-    <RecoverableRenderErrorBoundary
-      boundaryId="app.root"
-      surface="app-root"
-      title={t('app.recoverableError.rootTitle', 'Orca hit a renderer error.')}
-      description={t(
-        'app.recoverableError.rootDescription',
-        'The app shell could not finish rendering. Retry to remount it, or relaunch Orca if the error persists.'
-      )}
-    >
+    <AppRootBoundary>
       <App />
-      <SkillWarningPreviewLauncher />
-    </RecoverableRenderErrorBoundary>
+    </AppRootBoundary>
   )
 }
 
@@ -95,8 +64,3 @@ getOrCreateRendererRoot(rootElement, import.meta.hot?.data).render(
   </StrictMode>
 )
 recordRendererCrashBreadcrumb('renderer_bootstrap_rendered')
-
-// Defer pane-webgl-renderer and the 243KB WebGL addon until after first render; keeps pane-manager off boot’s import graph (matches web/main.tsx).
-void import('./lib/pane-manager/terminal-rendering/pane-webgl-renderer').then(
-  ({ primeTerminalWebglAddon }) => primeTerminalWebglAddon()
-)

@@ -1,0 +1,34 @@
+import type { StatId } from '../highlight-targets'
+import type { Poe2CalculatedStats } from './engine-types'
+
+/** Whose damage the screens show: the player's, all the minions' together, or a single minion's. */
+export type DamageOf = 'player' | 'minions' | 'oneMinion'
+
+export function shownDamageOf(stats: Poe2CalculatedStats): DamageOf {
+  const { fullDps, fullDpsSource, damageSource } = stats.offence
+  if (fullDps) {
+    // A total that also counts the player's own skills is not the minions'.
+    return fullDpsSource === 'minion' ? 'minions' : 'player'
+  }
+  return damageSource === 'minion' ? 'oneMinion' : 'player'
+}
+
+/** The numbers the screens show, from the engine's. A missing one stays missing, never zero. */
+export function shownNumbers(stats: Poe2CalculatedStats): Partial<Record<StatId, number>> {
+  const { fullDps, combinedDps, totalDps } = stats.offence
+  const all: Record<StatId, number | null> = {
+    life: stats.resources.life,
+    shield: stats.resources.energyShield,
+    // Full damage is zero until the file includes a skill in it.
+    damage: fullDps || combinedDps || totalDps,
+    fire: stats.resistances.fire.value,
+    cold: stats.resistances.cold.value,
+    lightning: stats.resistances.lightning.value,
+    chaos: stats.resistances.chaos.value
+  }
+  return Object.fromEntries(
+    Object.entries(all).flatMap(([stat, value]) =>
+      value === null || !Number.isFinite(value) ? [] : [[stat, Math.round(value)]]
+    )
+  )
+}

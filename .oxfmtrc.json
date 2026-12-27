@@ -7,6 +7,7 @@
   "ignorePatterns": [
     "cloud/**",
     "resources/licenses/**",
+    "src/renderer/src/poe2/game-tip/data/**",
     "resources/plugins/launch/*/**",
     ".github/actions/cloud-sql-rollout-lease/**",
     ".anti-slop-plugin/**",
@@ -21,6 +22,9 @@
     "docs/reference/plugin-catalog.md",
     "docs/reference/plugin-host-api.md",
     "resources/plugins/types/orca-host.d.ts",
-    "docs/reference/plugin-theme-tokens.md"
+    "docs/reference/plugin-theme-tokens.md",
+    "src/renderer/src/poe2/assets/game-art/*.json",
+    "resources/poe2-atlas/*.json",
+    "src/main/poe2/saved-data/examples/**"
   ]
 }

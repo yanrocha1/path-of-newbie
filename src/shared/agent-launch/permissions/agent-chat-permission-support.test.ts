@@ -18,15 +18,12 @@ const ALL_CHOICES = [
 const FALLBACKS: Partial<
   Record<NativeChatAgent, Partial<Record<AgentChatPermissionChoice, AgentChatPermissionChoice>>>
 > = {
-  codex: { 'accept-edits': 'ask' },
   copilot: { 'accept-edits': 'ask' },
   kimi: { 'accept-edits': 'ask' },
   goose: { 'accept-edits': 'ask' },
   droid: { 'accept-edits': 'ask' },
   hermes: { auto: 'ask' },
   grok: { 'accept-edits': 'ask', auto: 'ask' },
-  opencode: { 'accept-edits': 'ask', auto: 'ask' },
-  opencode2: { 'accept-edits': 'ask', auto: 'ask' },
   omp: { 'accept-edits': 'ask', auto: 'ask' },
   cursor: { 'accept-edits': 'ask', auto: 'ask' },
   kiro: { 'accept-edits': 'ask', auto: 'ask' },

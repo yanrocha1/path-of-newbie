@@ -5,6 +5,7 @@ import net from 'node:net'
 import { dirname, join } from 'node:path'
 import { resolveDaemonUnixSocketPath } from '../../daemon/endpoint/publication/daemon-socket-endpoint-path'
 import { isRecord } from './rust-pty-wire'
+import { POE2_APP_IDENTITY } from '../../../shared/poe2/app-identity'
 
 const HOST_READY_TIMEOUT_MS = 8_000
 const HOST_CONNECT_TIMEOUT_MS = 5_000
@@ -74,7 +75,8 @@ export function resolveDetachedRustPtyHostEndpoint(runtimeDir: string): RustPtyH
   if (process.platform === 'win32') {
     const suffix = createHash('sha256').update(runtimeDir).digest('hex').slice(0, 12)
     return {
-      socketPath: `\\\\.\\pipe\\orca-pty-host-v1-${suffix}`,
+      // poe2: isolate Windows PTY host named pipe from installed Orca.
+      socketPath: `\\\\.\\pipe\\${POE2_APP_IDENTITY.pipePrefix}-pty-host-v1-${suffix}`,
       tokenPath: join(runtimeDir, 'pty-host-v1.token'),
       pidPath: join(runtimeDir, 'pty-host-v1.pid')
     }

@@ -4,6 +4,7 @@ import { PopoverTrigger } from '@/components/ui/popover'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { useTranslate } from '@/i18n/use-translate'
 import { AgentVariantIcon } from '@/components/agent/icons/AgentVariantIcon'
+import { usePickerParts } from '@/poe2/chat/compose/picker-parts'
 import { isTuiAgent } from '../../../../../../../shared/agent-launch/catalog/tui-agent-config'
 
 export function NativeChatSessionOptionPickerTrigger({
@@ -25,6 +26,7 @@ export function NativeChatSessionOptionPickerTrigger({
   onKeyDown: React.KeyboardEventHandler<HTMLButtonElement>
 }): React.JSX.Element {
   const t = useTranslate()
+  const companionIcon = usePickerParts()?.icon
   return (
     <Tooltip>
       <TooltipTrigger asChild>
@@ -54,6 +56,7 @@ export function NativeChatSessionOptionPickerTrigger({
             }}
           >
             <span data-composer-label className="flex min-w-0 items-center gap-1">
+              {companionIcon}
               {props.agentIcon && isTuiAgent(props.agentIcon) ? (
                 <span
                   data-agent-icon={props.agentIcon}

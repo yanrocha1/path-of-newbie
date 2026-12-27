@@ -18,6 +18,7 @@ import {
   nativeChatModelSearchMatcher,
   nativeChatModelSearchText
 } from '../../../../../../../shared/native-chat/input/session-options/native-chat-model-search'
+import { usePickerParts } from '@/poe2/chat/compose/picker-parts'
 import { sayNativeChatSessionOptionTranslated as say } from './native-chat-session-option-labels-text'
 import { NativeChatSessionOptionWriteGroup } from './NativeChatSessionOptionWriteGroup'
 import { modelPickerSections } from '../../../../../../../shared/agent-session/options/model-catalog/legacy-agent-models'
@@ -93,6 +94,7 @@ export function NativeChatModelCombobox({
     () => resolveModelCliUpdatePrompt(cliUpdate, listedModelIds, query),
     [cliUpdate, listedModelIds, query]
   )
+  const companion = usePickerParts()
   const duplicateDetails = nativeChatModelDuplicateNameDetails(
     [...sections.rows, ...(sections.legacy?.rows ?? [])],
     (choice) => nativeChatSessionChoiceLabel(choice, say)
@@ -105,7 +107,7 @@ export function NativeChatModelCombobox({
         key={choice.value}
         value={choice.value}
         label={label}
-        detail={duplicateDetails.get(choice.value)}
+        detail={duplicateDetails.get(choice.value) ?? companion?.modelDetail(choice.value)}
         legacy={Boolean(searching && choice.legacy)}
         current={current}
         disabled={readOnly}

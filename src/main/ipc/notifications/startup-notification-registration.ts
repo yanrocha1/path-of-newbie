@@ -1,5 +1,6 @@
 import { Notification } from 'electron'
 import { translateMain } from '../../i18n/main-i18n'
+import { POE2_APP_IDENTITY } from '../../../shared/poe2/app-identity'
 import type { Store } from '../../persistence/loading-store/store'
 import { activeNotifications, logNativeNotificationFailure } from './native-notification-lifecycle'
 import { recordNotificationDeliveryOutcome } from './notification-permission-probe'
@@ -17,11 +18,16 @@ export function triggerStartupNotificationRegistration(store: Store): void {
   }
   store.updateUI({ notificationPermissionRequested: true })
 
+  // poe2: show our app display name in startup notification permission banners.
+  const appName = POE2_APP_IDENTITY.displayName
   const notification = new Notification({
-    title: translateMain('notifications.startupRegistration.title', 'Orca is ready to notify you'),
+    title: translateMain(
+      'notifications.startupRegistration.title',
+      `${appName} is ready to notify you`
+    ),
     body: translateMain(
       'notifications.startupRegistration.body',
-      'Allow notifications so Orca can alert you when agents finish or terminals need attention.'
+      `Allow notifications so ${appName} can alert you when agents finish or terminals need attention.`
     )
   })
 

@@ -42,9 +42,9 @@ afterEach(() => {
 })
 
 it.runIf(process.platform === 'darwin')(
-  'keeps a timed-out attempt as the only owner of native staging',
+  'stays idle and never stages native updates while auto-update is disabled',
   async () => {
-    // Keep the unrelated nudge fetch inside its startup cooldown.
+    // poe2: auto-update is permanently disabled in this fork; macOS staging never runs.
     vi.useFakeTimers({ now: 0 })
     const updater = new UpdaterSetup()
     updater.setupAutoUpdater(null, { getLastUpdateCheckAt: () => Date.now() })
@@ -54,31 +54,11 @@ it.runIf(process.platform === 'darwin')(
     updater.downloadUpdate()
     jsUpdater.emit('update-downloaded', { version })
     vi.advanceTimersByTime(MAC_DEFERRED_STAGING_TIMEOUT_MS)
-    expect(updater.getUpdateStatus()).toMatchObject({ state: 'error', version, retryable: false })
-
-    updater.downloadUpdate()
-    expect(updater.getUpdateStatus().state).toBe('error')
+    expect(updater.getUpdateStatus()).toEqual({ state: 'idle' })
     expect(isMacInstallerReady(version)).toBe(false)
 
     autoUpdater.emit('update-downloaded')
-    expect(updater.getUpdateStatus()).toMatchObject({
-      state: 'downloaded',
-      version,
-      installOnQuit: true
-    })
-
-    updater.checkForUpdatesFromMenu()
-    await vi.advanceTimersByTimeAsync(0)
-    updater.downloadUpdate()
-    autoUpdater.emit('update-downloaded')
-    expect(updater.getUpdateStatus()).toEqual({ state: 'downloading', version, percent: 0 })
-
-    jsUpdater.emit('update-downloaded', { version })
-    autoUpdater.emit('update-downloaded')
-    expect(updater.getUpdateStatus()).toMatchObject({
-      state: 'downloaded',
-      version,
-      installOnQuit: true
-    })
+    expect(updater.getUpdateStatus()).toEqual({ state: 'idle' })
+    expect(isMacInstallerReady(version)).toBe(false)
   }
 )

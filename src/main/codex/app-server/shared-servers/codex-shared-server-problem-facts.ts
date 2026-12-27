@@ -18,6 +18,7 @@ import type {
   CodexSharedServerProblemStage
 } from '../codex-server-launch-telemetry'
 import type { CodexSharedServer } from './codex-shared-server'
+import { loginFilesClosed } from '../../../../shared/poe2/login-files'
 
 const MAX_AUTH_BYTES = 64 * 1024
 const joinStages = [
@@ -192,7 +193,7 @@ function errorClass(
 async function readStoredAuthMode(
   home: string | undefined
 ): ReturnType<CodexSharedServerProblemFacts['readAuthMode']> {
-  if (!home || !isAbsolute(home)) {
+  if (!home || !isAbsolute(home) || loginFilesClosed()) {
     return 'unknown'
   }
   try {

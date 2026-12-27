@@ -1,0 +1,12 @@
+{
+  "name": "precos-de-unicos",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "coletar": "node coletar.mjs",
+    "test": "node --test \"testes/*.test.mjs\""
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

@@ -1,0 +1,333 @@
+/* The copied items in order, over the Playing tab: one of them large, the others a line each. */
+@scope (.poe2) to (.poe2-native) {
+  .copied-list {
+    display: flex;
+    flex-direction: column;
+    width: min(760px, 100%);
+    max-height: 100%;
+    border: 1px solid var(--poe2-frame);
+    background: var(--poe2-background);
+    font-size: 15px;
+  }
+  .copied-list p,
+  .copied-list h2,
+  .copied-list h3,
+  .copied-list h4 {
+    margin: 0;
+  }
+  .copied-list > header {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: var(--poe2-space-2);
+    padding: var(--poe2-space-3) var(--poe2-space-3) var(--poe2-space-3) var(--poe2-space-4);
+    border-bottom: 1px solid var(--poe2-line);
+  }
+  .copied-list > header > div {
+    flex: 1;
+    min-width: 0;
+  }
+  .copied-list h2 {
+    font-family: var(--poe2-title-font);
+    font-size: 22px;
+    font-weight: 500;
+    line-height: 1.25;
+  }
+  .copied-list > header p:empty {
+    display: none;
+  }
+  .copied-list > header p:not(:empty) {
+    display: flex;
+    align-items: center;
+    gap: var(--poe2-space-1);
+    color: var(--poe2-muted);
+  }
+  .cl-drop {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    color: var(--poe2-muted);
+    cursor: pointer;
+  }
+  .cl-drop:hover {
+    background: var(--poe2-tint);
+    color: var(--poe2-text);
+  }
+  .cl-body {
+    display: flex;
+    flex: 0 1 auto;
+    flex-direction: column;
+    gap: var(--poe2-space-4);
+    min-height: 0;
+    padding: var(--poe2-space-4);
+    overflow: hidden auto;
+  }
+  .cl-body > * {
+    flex: none;
+  }
+  .copied-list [data-rarity='magic'] {
+    --tone: #8d99e0;
+  }
+  .copied-list [data-rarity='rare'] {
+    --tone: #c79a57;
+  }
+  .copied-list [data-rarity='unique'] {
+    --tone: #e0763a;
+  }
+
+  .cl-best {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: start;
+    gap: var(--poe2-space-4);
+  }
+  .cl-best > .copied-image {
+    width: 148px;
+    height: 148px;
+  }
+  .cl-best > .copied-image > :is(img, svg) {
+    width: 112px;
+    max-width: none;
+    height: 112px;
+    max-height: none;
+    object-fit: contain;
+  }
+  .cl-label {
+    color: var(--poe2-hot);
+    font-size: 14px;
+    font-weight: 600;
+  }
+  .cl-best h3 {
+    color: color-mix(in srgb, var(--tone, var(--poe2-text)) 55%, white);
+    font-family: var(--poe2-title-font);
+    font-size: 30px;
+    font-weight: 500;
+    line-height: 1.2;
+    overflow-wrap: anywhere;
+  }
+  .cl-base {
+    display: block;
+    color: var(--poe2-muted);
+    font-size: 14px;
+  }
+  .cl-best .cl-gives {
+    margin-top: var(--poe2-space-2);
+    color: var(--poe2-gain);
+    font-size: 19px;
+    font-weight: 600;
+    line-height: 1.35;
+  }
+  .cl-best:is([data-group='takes'], [data-group='later']) .cl-gives {
+    color: var(--poe2-text);
+  }
+  .cl-best p {
+    color: var(--poe2-muted);
+  }
+  .cl-numbers {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--poe2-space-3);
+  }
+  .cl-numbers b {
+    color: var(--poe2-hot);
+    font-weight: 600;
+  }
+  .cl-best footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--poe2-space-1) var(--poe2-space-3);
+    margin-top: var(--poe2-space-3);
+  }
+
+  .copied-list .copied-wear {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--poe2-space-1) var(--poe2-space-2);
+  }
+  .copied-list .copied-wear > button:not(.primary, .quiet) {
+    min-height: 38px;
+    padding: 0 var(--poe2-space-3);
+    border: 1px solid var(--poe2-frame);
+  }
+  .copied-list .copied-wear > button:not(.primary, .quiet):hover {
+    border-color: var(--poe2-hot);
+    background: var(--poe2-tint);
+  }
+
+  .copied-list h4 {
+    margin-bottom: var(--poe2-space-1);
+    color: var(--poe2-muted);
+    font-size: 14px;
+    font-weight: 550;
+  }
+  .copied-list ol {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .copied-list li {
+    border-top: 1px solid var(--poe2-line);
+  }
+  .copied-list li:last-child {
+    border-bottom: 1px solid var(--poe2-line);
+  }
+  .cl-line {
+    display: flex;
+    align-items: center;
+    gap: var(--poe2-space-1);
+  }
+  .cl-row {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    gap: var(--poe2-space-2);
+    min-width: 0;
+    min-height: 60px;
+    padding: var(--poe2-space-1) var(--poe2-space-1) var(--poe2-space-1) 0;
+    text-align: left;
+  }
+  button.cl-row {
+    cursor: pointer;
+  }
+  button.cl-row:hover {
+    background: var(--poe2-tint);
+  }
+  .cl-rank {
+    flex: none;
+    width: 28px;
+    color: var(--poe2-quiet);
+    font-family: var(--poe2-title-font);
+    font-size: 19px;
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+  }
+  .cl-said {
+    flex: 1;
+    min-width: 0;
+    line-height: 1.35;
+  }
+  .cl-said > b {
+    display: block;
+    overflow: hidden;
+    color: color-mix(in srgb, var(--tone, var(--poe2-text)) 55%, white);
+    font-weight: 600;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .cl-said > span:not(.sr-only) {
+    display: block;
+    color: var(--poe2-muted);
+    font-size: 14px;
+  }
+  .cl-value {
+    flex: none;
+    color: var(--poe2-hot);
+    font-size: 14px;
+    white-space: nowrap;
+  }
+  .cl-more {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--poe2-space-1) var(--poe2-space-3);
+    /* Under the name. */
+    padding: 0 var(--poe2-space-1) var(--poe2-space-3) calc(28px + 40px + 2 * var(--poe2-space-2));
+    color: var(--poe2-muted);
+  }
+  /* The one large button is the best one's. */
+  .cl-more .primary {
+    border-color: var(--poe2-frame);
+    background: none;
+    color: var(--poe2-focus);
+  }
+  .cl-more .primary:hover {
+    background: var(--poe2-tint);
+  }
+  .cl-chevron {
+    flex: none;
+    width: 8px;
+    height: 8px;
+    margin: 0 var(--poe2-space-1) 4px;
+    border: solid var(--poe2-muted);
+    border-width: 0 1.5px 1.5px 0;
+    transform: rotate(45deg);
+  }
+  [aria-expanded='true'] > .cl-chevron {
+    margin-bottom: -4px;
+    transform: rotate(225deg);
+  }
+  .cl-all {
+    align-self: center;
+  }
+  .cl-hint {
+    color: var(--poe2-muted);
+  }
+  .cl-worn {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--poe2-space-1) var(--poe2-space-2);
+  }
+
+  .cl-none h3 {
+    font-family: var(--poe2-title-font);
+    font-size: 24px;
+    font-weight: 500;
+    line-height: 1.3;
+  }
+  .cl-none p {
+    max-width: 56ch;
+    margin-top: var(--poe2-space-1);
+    color: var(--poe2-muted);
+  }
+  .cl-none .secondary {
+    margin: var(--poe2-space-2) var(--poe2-space-2) 0 0;
+  }
+  .cl-none[data-empty] {
+    display: grid;
+    justify-items: center;
+    padding: var(--poe2-space-5) var(--poe2-space-3);
+    text-align: center;
+  }
+  .cl-none[data-empty] > svg {
+    margin-bottom: var(--poe2-space-3);
+    color: var(--poe2-quiet);
+  }
+  .copied-list .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+@container playing (max-width: 620px) {
+  .poe2 .cl-best {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--poe2-space-2);
+  }
+  .poe2 .cl-best > .copied-image {
+    width: 88px;
+    height: 88px;
+  }
+  .poe2 .cl-best > .copied-image > :is(img, svg) {
+    width: 68px;
+    height: 68px;
+  }
+}
+/* From the card of the last item to all of them. */
+.poe2 .pl-many {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: var(--poe2-space-1);
+  width: 100%;
+  margin-top: var(--poe2-space-1);
+}

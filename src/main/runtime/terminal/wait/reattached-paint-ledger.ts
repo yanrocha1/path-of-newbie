@@ -106,6 +106,10 @@ export class ReattachedPaintLedger {
         const kept = [...previous].filter(
           ([ptyId, entry]) => !tracked.has(ptyId) && now - (entry.savedAt ?? 0) < UNTRACKED_ENTRY_MS
         )
+        // poe2: with nothing kept, now or before, a busy disk is not waited on for an empty list.
+        if (previous.size === 0 && entries.size === 0) {
+          return undefined
+        }
         const saved = [...entries].map(([ptyId, entry]) => [ptyId, { ...entry, savedAt: now }])
         const file: LedgerFile = {
           version: LEDGER_VERSION,

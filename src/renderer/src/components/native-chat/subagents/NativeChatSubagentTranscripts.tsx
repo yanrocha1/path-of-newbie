@@ -1,3 +1,4 @@
+import { StoppedAnswersProvider } from '@/poe2/chat/stopped-answers-context'
 import {
   NativeChatMcpAppChatContext,
   useNativeChatMcpAppChat
@@ -228,5 +229,10 @@ export function NativeChatSubagentTranscripts({
       ) : null}
     </NativeChatToolRunWindowProvider>
   )
-  return <NativeChatMcpAppChatContext value={mcpAppChat}>{transcripts}</NativeChatMcpAppChatContext>
+  return (
+    <NativeChatMcpAppChatContext value={mcpAppChat}>
+      {/* poe2: an interrupted answer hides the block it left open. */}
+      <StoppedAnswersProvider items={props.journalItems}>{transcripts}</StoppedAnswersProvider>
+    </NativeChatMcpAppChatContext>
+  )
 }

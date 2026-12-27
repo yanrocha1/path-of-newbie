@@ -1,3 +1,4 @@
+import { wantsNextPrompt } from '@/poe2/chat/next-prompt-wanted'
 import type { AgentProviderSessionMetadata } from '../../../../../../../shared/agent-session/lifecycle/agent-session-resume'
 import { startStructuredAgentSessionReadTransport } from './structured-agent-session-read-transport'
 import { nativeChatShowsPromptSuggestions } from '../../../../../../../shared/native-chat/settings/native-chat-appearance-settings'
@@ -55,7 +56,9 @@ export function createReadOwnerTransport(
       apply({ type: 'loading' })
     }
     const transport = startStructuredAgentSessionReadTransport({
-      showsPromptSuggestions: nativeChatShowsPromptSuggestions(effects.getState().settings),
+      // poe2: each one costs a request, so only for the conversation on the screen.
+      showsPromptSuggestions:
+        wantsNextPrompt(sessionId) && nativeChatShowsPromptSuggestions(effects.getState().settings),
       replyText: getReplyText(),
       subscribeRetryNow: effects.subscribeRetryNow,
       applyRequests: apply,

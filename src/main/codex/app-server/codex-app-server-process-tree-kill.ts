@@ -1,3 +1,5 @@
+import { withCodexHelperProgramArgs } from '../../poe2/ai/codex'
+import { filterCodexHelperEnv } from '../../poe2/ai/child-env-allowlist'
 import { spawnProcess } from '@orca/process-host'
 import { windowsSystem32Binary } from '@orca/process-host/windows-system-binary'
 import type { ChildProcess } from 'node:child_process'
@@ -12,8 +14,17 @@ export type CodexAppServerSpawn = (
   options: Record<string, unknown>
 ) => ChildProcess
 
-export const spawnCodexAppServerProcess: CodexAppServerSpawn = (program, args, options) =>
-  spawnProcess({ program, args, ...options } as ProcessSpec)
+export const spawnCodexAppServerProcess: CodexAppServerSpawn = (program, args, options) => {
+  const isAppServer = args.includes('app-server')
+  const rawEnv = (options.env as NodeJS.ProcessEnv | undefined) ?? process.env
+  return spawnProcess({
+    program,
+    // poe2: central choke point — every Codex app-server spawn disables plugins, remote_plugin, notify, and strips personal API keys.
+    args: isAppServer ? withCodexHelperProgramArgs(args) : args,
+    ...options,
+    ...(isAppServer ? { env: filterCodexHelperEnv(rawEnv) } : {})
+  } as ProcessSpec)
+}
 
 export function killCodexAppServerProcessTree(
   child: Pick<ChildProcess, 'pid' | 'kill' | 'exitCode' | 'signalCode'>,

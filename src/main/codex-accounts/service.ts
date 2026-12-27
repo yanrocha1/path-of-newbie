@@ -1,18 +1,17 @@
-import { spawn } from 'node:child_process'
+import { spawnNativeProcess } from '@orca/process-host/native-process-spawn'
 import { windowsSystem32Binary } from '@orca/process-host/windows-system-binary'
 import { assertWslDistroAllowed } from '@orca/process-host/wsl-distro-allowlist'
-import type { WindowsHostInteractiveLoginSpawn } from '../providers/shell-launch/windows/windows-interactive-login-spawn'
 import type { CodexRateLimitAccountsState } from '../../shared/agent-accounts/managed-account-types'
 import type { CodexRateLimitResetResult } from '../../shared/agent-usage/rate-limits/rate-limit-types'
 import type { CodexResetCreditExpectedScope } from '../../shared/agent-accounts/codex/codex-reset-credit-scope'
 import type { CodexRuntimeHomeService } from './runtime-home-service'
 import type { Store } from '../persistence/loading-store/store'
 import type { RateLimitService } from '../rate-limits/service/rate-limit-service'
-import { terminateWindowsProcessTree } from '../pty/process-retirement/windows-process-tree-kill'
 import type { CodexAccountSelectionTarget } from '../../shared/agent-accounts/codex/codex-selection-lane'
 import { CodexAccountIdentity } from './credentials/codex-account-identity'
 import { CodexConfigMirror } from './managed-homes/codex-config-mirror'
-import { runCodexLoginSession, type CodexLoginChild } from './login/codex-login-session'
+import { killLoginProcessTree } from './login/codex-login-process-kill'
+import { runCodexLoginSession } from './login/codex-login-session'
 import { CodexManagedHomePath } from './managed-homes/codex-managed-home-path'
 import { CodexManagedHomeLifecycle } from './managed-homes/codex-managed-home-lifecycle'
 import { CodexResetCreditCoordinator } from './reset-credits/codex-reset-credit-coordinator'
@@ -30,27 +29,10 @@ import type {
 } from './account-management/codex-account-service-types'
 import { toCodexManagedAccountSummary } from './account-management/codex-account-service-types'
 import { CODEX_LOGIN_CANCELLED_MESSAGE } from '../../shared/agent-accounts/codex/codex-auth-errors'
+import { parseWslUncPath } from '../../shared/file-access/wsl-paths'
+import type { BrowserLogin, SetCancel } from '../poe2/sign-in/sign-in-program'
+import { SignInWaiting } from '../poe2/sign-in/sign-in-waiting'
 import type { HostAccountSignInChannel } from '../../shared/agent-accounts/host-account-sign-in-types'
-
-async function killLoginProcessTree(
-  child: CodexLoginChild,
-  interactiveLogin?: WindowsHostInteractiveLoginSpawn | null
-): Promise<void> {
-  const pid = interactiveLogin?.getTerminationPid?.() ?? child.pid
-  if (
-    process.platform === 'win32' &&
-    typeof pid === 'number' &&
-    (child.exitCode ?? child.signalCode) === null
-  ) {
-    const killed = await terminateWindowsProcessTree(pid, {
-      site: 'codex-account-login-teardown'
-    }).catch(() => false)
-    if (killed) {
-      return
-    }
-  }
-  child.kill()
-}
 
 export class CodexAccountService {
   // Serialize settings read-modify-write operations to prevent overlapping account changes losing updates.
@@ -65,6 +47,11 @@ export class CodexAccountService {
   private pendingLoginUrl: string | null = null
   private readonly pendingLoginUrlListeners = new Set<(url: string | null) => void>()
   private openWslLoginUrl: ((url: string) => void) | null = null
+  /** poe2: signs in on this PC with no console, the app opening the page itself. */
+  browserLogin: BrowserLogin | null = null
+  /** poe2: signs in without ever overwriting another account; null adds one. */
+  signInKeeping: ((again: string | null) => Promise<CodexRateLimitAccountsState>) | null = null
+  private readonly signInWaiting = new SignInWaiting()
   private readonly identity: CodexAccountIdentity
   private readonly configMirror: CodexConfigMirror
   private readonly managedHomePaths: CodexManagedHomePath
@@ -140,7 +127,17 @@ export class CodexAccountService {
 
   async addAccount(target?: CodexAccountAddTarget): Promise<CodexRateLimitAccountsState> {
     this.supersedePendingLogin()
-    return this.serializeMutation(() => this.registration.add(target))
+    return this.signInHere((login) => this.registration.add(target, login))
+  }
+
+  /** poe2: can be cancelled from the request on, not only once the program is open. */
+  private signInHere<T>(
+    signIn: (login: (home: string) => Promise<void>) => Promise<T>
+  ): Promise<T> {
+    const login = (home: string) => this.runCodexLogin(home)
+    return this.signInWaiting.guard(CODEX_LOGIN_CANCELLED_MESSAGE, login, (guarded) =>
+      this.serializeMutation(() => signIn(guarded))
+    )
   }
 
   /** Adds a host account, or re-authenticates `accountId`, through a device code opened on another device. */
@@ -158,7 +155,8 @@ export class CodexAccountService {
   }
 
   cancelPendingLogin(): boolean {
-    return this.cancelPendingCodexLogin?.() ?? false
+    const waiting = this.signInWaiting.cancel()
+    return this.cancelPendingCodexLogin?.() || waiting
   }
 
   /** Pending sign-in link for late-joining renderers. */
@@ -208,7 +206,7 @@ export class CodexAccountService {
     options?: CodexAccountReauthenticateOptions
   ): Promise<CodexRateLimitAccountsState> {
     this.supersedePendingLogin()
-    return this.serializeMutation(() => this.registration.reauthenticate(accountId, options))
+    return this.signInHere((login) => this.registration.reauthenticate(accountId, options, login))
   }
 
   async removeAccount(accountId: string): Promise<CodexRateLimitAccountsState> {
@@ -292,6 +290,11 @@ export class CodexAccountService {
     if (deviceChannel?.signal.aborted) {
       throw new Error(CODEX_LOGIN_CANCELLED_MESSAGE)
     }
+    if (this.browserLogin && !deviceChannel && !parseWslUncPath(managedHomePath)) {
+      const setCancel: SetCancel = (cancel) => (this.cancelPendingCodexLogin = cancel)
+      await this.browserLogin(managedHomePath, setCancel, this.store.getSettings())
+      return
+    }
     // Capture this login so a late abort cannot cancel a newer flow.
     let cancelThisLogin: (() => boolean) | null = null
     const cancelForChannel = (): void => {
@@ -303,7 +306,7 @@ export class CodexAccountService {
         wslCommand: windowsSystem32Binary('wsl.exe'),
         spawn: ({ command, args, env, stdio }) => {
           assertWslDistroAllowed(command, args)
-          return spawn(command, args, {
+          return spawnNativeProcess(command, args, {
             stdio,
             // Hide the outer wrapper; the dedicated login console remains visible.
             windowsHide: true,

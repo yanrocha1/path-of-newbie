@@ -5,6 +5,7 @@ import {
   resolveDaemonUnixSocketPath,
   shortDaemonSocketDir
 } from '../../../daemon/endpoint/publication/daemon-socket-endpoint-path'
+import { POE2_APP_IDENTITY } from '../../../../shared/poe2/app-identity'
 
 // MUST match createRuntimeTransportMetadata's o-${pid}-${suffix}.sock naming; unit tests enforce parity.
 export const RUNTIME_SOCKET_NAME_REGEX = /^o-(\d+)-[A-Za-z0-9_-]+\.sock$/
@@ -65,8 +66,8 @@ export function createRuntimeTransportMetadata(
   if (platform === 'win32') {
     return {
       kind: 'named-pipe',
-      // Named pipes lack Unix chmod; use per-runtime suffixes to avoid stable, guessable endpoints.
-      endpoint: `\\\\.\\pipe\\orca-${pid}-${endpointSuffix}`
+      // poe2: isolate runtime RPC Windows named pipe from installed Orca.
+      endpoint: `\\\\.\\pipe\\${POE2_APP_IDENTITY.pipePrefix}-${pid}-${endpointSuffix}`
     }
   }
   return {

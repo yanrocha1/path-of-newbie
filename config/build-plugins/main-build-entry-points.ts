@@ -23,6 +23,8 @@ export const MAIN_BUILD_ENTRY_POINTS: Record<string, string> = {
     'src/main/claude/transcripts/claude-conversation-fork-worker-entry.ts'
   ),
   'stt-worker': resolve('src/main/speech/stt-worker.ts'),
+  // poe2: isolated utilityProcess running PoB 0.28.0 via koffi + lua51.dll.
+  'pob-engine-worker-entry': resolve('src/main/poe2/engine/pob-engine-worker-entry.ts'),
   'warp-theme-parser-worker': resolve('src/main/warp-themes/warp-theme-parser-worker.ts'),
   'session-search-worker-entry': resolve(
     'src/main/ai-vault-search/worker/session-search-worker-entry.ts'

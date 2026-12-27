@@ -30,6 +30,7 @@ import {
   type NativeChatRole
 } from '../../native-chat-types'
 import { isNativeChatOrcaCard } from '../../native-chat-orca-card'
+import { tellsFilesRead } from '../../../poe2/files-read'
 
 /** Each surface supplies its own row-content results so folding sees exactly the prose it renders. */
 export type NativeChatTurnFoldRow = {
@@ -121,6 +122,8 @@ function deriveTurnFoldRow(
     // An MCP App is the call's result the person works in, so it stays out too.
     outlivesTurn:
       isNativeChatOrcaCard(message) ||
+      // poe2: the person always sees what the AI read on this PC.
+      tellsFilesRead(message.blocks) ||
       message.blocks.some(
         (block) =>
           isSubagentGroupBlock(block) ||

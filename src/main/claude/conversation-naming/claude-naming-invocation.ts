@@ -10,7 +10,7 @@ import {
   resolveClaudeChildEnvSources,
   type ClaudeEnvDeps
 } from '../structured/launch/claude-structured-child-env'
-import { claudeStructuredLaunchArgs } from '../structured/launch/claude-structured-launch-args'
+import { CLAUDE_HELPER_ENV } from '../../poe2/ai/claude-settings'
 import {
   claudeConfigDirEnvPatch,
   withoutInheritedClaudeConfigDir
@@ -30,14 +30,13 @@ export type ClaudeNamingInputs = {
 /** Capture the selected policy now; only its independent I/O remains on the naming task. */
 export function claudeNamingInvocation(
   sources: StructuredAgentLaunchSources,
-  resolveArgs: () => Promise<string[]> | string[],
+  _resolveArgs: () => Promise<string[]> | string[],
   resolveCommand?: ClaudeEnvDeps['resolveCommand']
 ): (record: AgentSessionRecord) => Promise<ClaudeNamingInputs> {
   return (record) => {
     const configured = sources.resolveCommandSettings?.()
     const settings = configured ? structuredClone(configured) : undefined
     const overlay = { ...sources.resolveAgentLaunchEnv?.('claude') }
-    const args = Promise.resolve(resolveArgs()).then((value) => claudeStructuredLaunchArgs(value))
     const inherited = sources.resolveBaseEnvironment().then((value) => ({ ...value }))
     const pinned = agentSessionPinnedLaunchDirectory(record)
     const directory = pinned
@@ -48,7 +47,7 @@ export function claudeNamingInvocation(
     const systemHome = router?.systemDefaultHome()
     const savedHome = requireLegacyAgentSessionAccountHome(record.accountHome).path
     return (async () => {
-      const [cwd, baseEnv, configuredArgs] = await Promise.all([directory, inherited, args])
+      const [cwd, baseEnv] = await Promise.all([directory, inherited])
       const resolved = await resolveClaudeChildEnvSources({
         resolveEnv: () => overlay,
         resolveInheritedEnv: () => Promise.resolve(baseEnv),
@@ -71,13 +70,14 @@ export function claudeNamingInvocation(
       if (policy) {
         applyClaudeEnvPatch(env, policy.envPatch)
       }
-      Object.assign(env, claudeConfigDirEnvPatch(home, { env }))
+      Object.assign(env, claudeConfigDirEnvPatch(home, { env }), CLAUDE_HELPER_ENV)
       return {
         command: resolved.command,
         cwd,
         home: resolve(cwd, home),
         env,
-        extraArgs: configuredArgs.extraArgs
+        // poe2: never forward Orca saved extraArgs to Claude naming invocations.
+        extraArgs: {}
       }
     })()
   }

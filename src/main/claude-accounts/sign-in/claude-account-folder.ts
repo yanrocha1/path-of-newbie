@@ -3,36 +3,21 @@ import { readdirSync, statSync } from 'node:fs'
 import { lstat, readdir, rm, rmdir, stat, unlink } from 'node:fs/promises'
 import { homedir } from 'node:os'
 import { dirname, join } from 'node:path'
-import { z } from 'zod'
 import { isDefinitiveAbsence } from '../../../shared/errors/definitive-filesystem-absence'
-import { lazyZodSchema } from '../../../shared/schema/lazy-zod-schema'
+import { loginFilesClosed } from '../../../shared/poe2/login-files'
+import { savedClaudeLogin } from '../../poe2/accounts/saved-claude-login'
 import { resolveClaudeGlobalConfigFile } from '../../claude/configuration/claude-folder-trust-file'
 import { resolveClaudeGlobalConfigFileAsync } from '../../claude/configuration/claude-folder-trust-file-async'
 import { execSecurityCommand } from '../../macos-keychain/generic-password'
 import { describeClaudeProfile, readClaudeProfileObject } from '../profiles/claude-profile-paths'
 import { claudeConfigDirSpellings, claudeKeychainService } from '../runtime-auth/keychain'
-import { readClaudeStateObjectAsync } from './claude-state-login'
+import { claudeStateLogin, readClaudeStateObjectAsync } from './claude-state-login'
 
 export type ClaudeFolderLogin = {
   email: string
   organizationUuid: string | null
   organizationName: string | null
 }
-
-const text = lazyZodSchema(() =>
-  z
-    .string()
-    .transform((value) => value.trim() || null)
-    .nullish()
-    .catch(null)
-)
-const oauthAccount = lazyZodSchema(() =>
-  z.object({
-    emailAddress: text,
-    organizationUuid: text,
-    organizationName: text
-  })
-)
 
 const IO_FAILURE_COOLDOWN_MS = 2_000
 
@@ -95,7 +80,9 @@ export function isSameClaudeLogin(
   left: { email: string; organizationUuid?: string | null },
   right: { email: string; organizationUuid?: string | null }
 ): boolean {
+  // An email the program did not tell never makes two accounts one.
   return (
+    left.email.trim() !== '' &&
     left.email.trim().toLowerCase() === right.email.trim().toLowerCase() &&
     (!left.organizationUuid ||
       !right.organizationUuid ||
@@ -103,20 +90,11 @@ export function isSameClaudeLogin(
   )
 }
 
-export function claudeStateLogin(state: Record<string, unknown>): ClaudeFolderLogin | null {
-  const parsed = oauthAccount.safeParse(state.oauthAccount)
-  const email = parsed.success ? parsed.data.emailAddress : null
-  return parsed.success && email
-    ? {
-        email,
-        organizationUuid: parsed.data.organizationUuid ?? null,
-        organizationName: parsed.data.organizationName ?? null
-      }
-    : null
-}
-
 /** `maxAgeMs` also skips stat calls while the cached login is fresh. */
 export function readClaudeFolderLogin(stateFile: string, maxAgeMs = 0): ClaudeFolderLogin | null {
+  if (loginFilesClosed()) {
+    return savedClaudeLogin(dirname(stateFile))
+  }
   const now = Date.now()
   const recent = logins.get(stateFile)
   if (recent && isCacheFresh(recent, now, maxAgeMs)) {
@@ -175,6 +153,9 @@ const pendingLogins = new Map<
 export async function readClaudeFolderLoginAsync(
   stateFile: string
 ): Promise<ClaudeFolderLogin | null> {
+  if (loginFilesClosed()) {
+    return savedClaudeLogin(dirname(stateFile))
+  }
   const observation = loginObservations.get(stateFile) ?? { generation: 0, readers: 0 }
   loginObservations.set(stateFile, observation)
   observation.readers += 1

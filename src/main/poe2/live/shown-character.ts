@@ -1,0 +1,172 @@
+import type { Poe2Build } from '../../../shared/poe2/build'
+import { END_RESISTANCE_PENALTY } from '../../../shared/poe2/build/campaign-rewards'
+import {
+  CAMPAIGN,
+  ENDGAME_ACT,
+  NOBODY,
+  penaltyOfArea,
+  whereOf
+} from '../../../shared/poe2/leveling'
+import type { LiveOption, LiveState } from '../../../shared/poe2/live'
+import { mostShownAt } from '../../../shared/poe2/live/level-points'
+import { takenFrom } from './build-start'
+import type { LiveDesk } from './live-desk-type'
+import type { LiveMemory } from './live-memory'
+import { isoOf, optionOf, questionOf } from './log-events'
+import type { WhoPlays } from './own-pieces'
+import { ownerOfBuild } from './piece-piles'
+import type { PassivePoints } from './passive-points'
+import type { Rebuilt, RebuiltCharacter } from './rebuilt'
+import { countNow, treePointsOf } from './said-count'
+import { withSets } from './set-costs'
+
+/** The one shown first, then the last played. */
+export function optionsOf({ characters, current }: Rebuilt): LiveOption[] {
+  const isShown = ({ key }: { key: string }): number => Number(key === current)
+  return characters
+    .toSorted((a, b) => isShown(b) - isShown(a) || b.at.localeCompare(a.at))
+    .map((one) => {
+      const playedAt = isoOf(one.at)
+      return { ...optionOf(one), ...(playedAt ? { playedAt } : {}) }
+    })
+}
+
+/** More than fits the level was not all told: some of it is of another, or was given back unseen. */
+const hasTooMany = (one: RebuiltCharacter, points: PassivePoints): boolean =>
+  one.level !== null && (one.marked?.read ?? treePointsOf(one, points)) > mostShownAt(one.level)
+
+/** The points of a character for everybody who asks: the screens, the engine and the copied item. */
+export const takenNow = (
+  one: RebuiltCharacter,
+  points: PassivePoints,
+  build: Poe2Build | null,
+  said: number | null
+): readonly number[] | null =>
+  one.missing === 'beginning' ? takenFrom(build, points, one, said) : one.taken
+
+/** What the log told of this character, whole, with what the person marked: nothing here is supposed
+ *  from a build. */
+export function toldPoints(
+  now: Rebuilt | null,
+  points: PassivePoints,
+  character: string
+): { readonly taken: readonly number[]; readonly points: PassivePoints } | null {
+  const one = now?.characters.find(({ key }) => key === character)
+  return one && one.missing === null && !hasTooMany(one, points)
+    ? { taken: one.taken, points }
+    : null
+}
+
+/** How far the character got, with the rewards by our own ids: the game's have names in them. */
+function campaignOf({ reached }: Rebuilt, key: string): LiveState['campaign'] {
+  const found = reached.get(key)
+  return (
+    found && {
+      act: found.act,
+      actNow: found.actNow,
+      area: found.area,
+      rewards: CAMPAIGN.rewards.flatMap(({ id, logId }) =>
+        logId !== null && found.rewards.includes(logId) ? [id] : []
+      )
+    }
+  )
+}
+
+/** What the screens hear of the character being played, and of the others. */
+export function shownPart(
+  now: Rebuilt,
+  every: PassivePoints,
+  counts: LiveMemory['counts'],
+  build: Poe2Build | null
+): Partial<LiveState> {
+  const { characters, current: key, doubt, isToldNow } = now
+  const current = characters.find((one) => one.key === key)
+  if (!current) {
+    // The one there was is gone, and nothing told yet who is played now.
+    return { characters: optionsOf(now) }
+  }
+  const { level, className, missing } = current
+  const points = withSets(every, build, level)
+  const said = countNow(current, counts?.[current.key], points)
+  const taken = takenNow(current, points, build, said)
+  const campaign = campaignOf(now, current.key)
+  const isTooMany = missing === null && hasTooMany(current, points)
+  return {
+    character: {
+      level,
+      taken,
+      source: missing === 'beginning' && taken ? 'build-file' : 'game-log',
+      at: isoOf(current.at),
+      ...(said !== null && { said }),
+      ...(current.marked && { marked: current.marked })
+    },
+    className,
+    ...(campaign && { campaign }),
+    missing: isTooMany ? 'middle' : missing,
+    question: doubt && questionOf(doubt),
+    characters: optionsOf(now),
+    ...(!isToldNow && characters.length > 1 && { isSupposed: true })
+  }
+}
+
+/** Whose the pieces the person keeps are: when the game is opened, the last one played, until it shows
+ *  another. `isAsked`: the app is asking which character this is; who
+ *  reached a level beside them is another question, of the same character. */
+export function whoPlays(
+  { on, isReading, characters, character, saidBuild }: LiveState,
+  isAsked: boolean
+): WhoPlays {
+  const known = characters.map(({ id }) => id)
+  const [key] = known
+  if (!on || (!isReading && key === undefined)) {
+    return { is: 'anyone' }
+  }
+  if (saidBuild !== undefined && character === null && !isReading) {
+    // The person said it: none of those the game told of.
+    return { is: 'character', key: ownerOfBuild(saidBuild), known }
+  }
+  return key === undefined || isReading || isAsked || character === null
+    ? { is: 'unsure', known }
+    : { is: 'character', key, known }
+}
+
+/** The game showed another character than the one before: the app goes along, and the person can go
+ *  back. Not while it is still being asked. */
+export function switchOf(before: string | undefined, now: Rebuilt | null): LiveState['switched'] {
+  const to = now?.current
+  const isKnown = now?.characters.some(({ key }) => key === before)
+  return before !== undefined && isKnown && to && to !== before && !now.doubt
+    ? { id: `${now.now}`, from: before, to }
+    : undefined
+}
+
+/** What the elemental resistances lose where the character is; null when the game did not tell it. */
+function penaltyOf({ character, campaign }: LiveState): number | null {
+  const level = character?.level ?? null
+  const { act = null, actNow = null, area = null } = campaign ?? {}
+  const { nowFrom } = whereOf({ ...NOBODY, level, act, actNow }, null)
+  if (nowFrom !== 'game' || act === null) {
+    return null
+  }
+  return act === ENDGAME_ACT ? END_RESISTANCE_PENALTY : area === null ? null : penaltyOfArea(area)
+}
+
+export function ownOf(state: LiveState, points: PassivePoints | null): ReturnType<LiveDesk['own']> {
+  const { character, className } = state
+  return points && character?.level && character.taken
+    ? {
+        level: character.level,
+        taken: character.taken,
+        className,
+        points,
+        penalty: penaltyOf(state)
+      }
+    : null
+}
+
+const timeOf = (at: string | null | undefined): number => Date.parse((at && isoOf(at)) || '') || 0
+
+export function vouchedAt(rebuilt: Rebuilt | null, character: string): number {
+  const own = rebuilt?.characters.find(({ key }) => key === character)
+  return Math.max(timeOf(own?.at), timeOf(rebuilt?.opened))
+}

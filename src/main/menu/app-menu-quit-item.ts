@@ -1,4 +1,5 @@
 import { translateMain } from '../i18n/main-i18n'
+import { POE2_APP_IDENTITY } from '../../shared/poe2/app-identity'
 
 // The label is localized, so E2E finds the item by id.
 const QUIT_AND_STOP_ALL_SESSIONS_MENU_ITEM_ID = 'quit-and-stop-all-sessions'
@@ -36,9 +37,10 @@ export function quitAndStopAllSessionsMenuText(): Pick<
 > {
   return {
     label: translateMain('menu.quitAndStopAllSessions', 'Quit Completely...'),
+    // poe2: show our app display name in the quit tooltip.
     toolTip: translateMain(
       'menu.quitAndStopAllSessionsTooltip',
-      'Also stops every terminal session, including running agents. Plain Quit keeps them running so Orca reattaches on next launch.'
+      `Also stops every terminal session, including running agents. Plain Quit keeps them running so ${POE2_APP_IDENTITY.displayName} reattaches on next launch.`
     )
   }
 }

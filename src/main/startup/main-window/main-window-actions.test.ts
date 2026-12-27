@@ -1,8 +1,16 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import type { BrowserWindow } from 'electron'
+import { app, type BrowserWindow } from 'electron'
 
+vi.mock('../../crash-reporting/breadcrumbs/durable-crash-breadcrumb', () => ({
+  recordDurableCrashBreadcrumb: vi.fn()
+}))
 vi.mock('electron', () => ({
-  app: { focus: vi.fn(), isReady: () => true },
+  app: {
+    focus: vi.fn(),
+    isReady: () => true,
+    relaunch: vi.fn(),
+    commandLine: { hasSwitch: () => false }
+  },
   clipboard: { writeText: vi.fn() },
   dialog: { showMessageBox: vi.fn() }
 }))
@@ -11,6 +19,7 @@ import { mainProcessState } from '../main-process-state'
 import { quitTeardownStartGate } from '../quit/quit-teardown-start-gate'
 import { registerUpdaterService } from '../../updater/updater-service-slot'
 import {
+  focusExistingWindow,
   openSettingsFromSystemMenu,
   sendOpenWorktreePalette,
   setMainWindowOpener,
@@ -74,6 +83,19 @@ describe('main-window-actions update quit guards', () => {
     vi.unstubAllEnvs()
     quitTeardownStartGate.resetForTests()
     mainProcessState.mainWindow = null
+  })
+
+  it('comes back by itself, once, when it is opened again while it still closes', () => {
+    focusExistingWindow()
+    expect(openWindow).toHaveBeenCalledOnce()
+    expect(app.relaunch).not.toHaveBeenCalled()
+    quitTeardownStartGate.tryStart({ preventDefault: () => {} })
+    focusExistingWindow({ background: true })
+    expect(app.relaunch).not.toHaveBeenCalled()
+    focusExistingWindow()
+    focusExistingWindow()
+    expect(app.relaunch).toHaveBeenCalledOnce()
+    expect(openWindow).toHaveBeenCalledOnce()
   })
 
   it('does not reveal an existing main window or open one once the native install is closing windows', () => {

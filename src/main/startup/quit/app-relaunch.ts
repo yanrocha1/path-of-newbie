@@ -12,6 +12,8 @@ import type { Store } from '../../persistence/loading-store/store'
 import { withinProfilePersistenceDeadline } from '../../orca-profiles/storage/profile-persistence-deadline'
 import { quitProcess } from './process-quit-request'
 
+// poe2: who opens the app next is already known: this app itself, or an installer.
+let isNextOpeningSettled = false
 let beforeRelaunchHook: (() => void | Promise<void>) | undefined
 
 export function setBeforeRelaunchHook(hook: (() => void | Promise<void>) | undefined): void {
@@ -27,10 +29,18 @@ export async function restartApp(reason: AppRelaunchReason): Promise<void> {
   setTimeout(quitProcess, 150)
 }
 
+/** poe2: closes as a restart does, to open the installer of a new version instead of this app. */
+export async function quitForInstaller(): Promise<void> {
+  isNextOpeningSettled = true
+  await runBeforeRelaunchCleanup(beforeRelaunchHook)
+  setTimeout(quitProcess, 150)
+}
+
 export type AppRelaunchReason =
   | 'admin-restart'
   | 'gpu-fallback'
   | 'installed-bundle-replaced'
+  | 'opened-while-closing'
   | 'profile-switch'
   | 'profile-transfer'
   | 'renderer-request'
@@ -48,6 +58,7 @@ export function relaunchApp(
     if (!runWithLaunchPath(() => relaunchWithoutNoNewPrivs(options ?? defaultRelaunchOptions()))) {
       throw new Error('Orca could not register the relaunch')
     }
+    isNextOpeningSettled = true
   } catch (error) {
     const cause = error instanceof Error ? error.name : typeof error
     recordDurableCrashBreadcrumb('app_relaunch_failed', { reason }, cause)
@@ -64,6 +75,13 @@ export function relaunchAppIfPossible(
     relaunchApp(reason, data)
   } catch {
     // relaunchApp recorded app_relaunch_failed.
+  }
+}
+
+/** poe2: opened again while this one still writes, with no window left: it comes back by itself at the end. */
+export function openAgainAfterQuit(): void {
+  if (!isNextOpeningSettled) {
+    relaunchAppIfPossible('opened-while-closing')
   }
 }
 

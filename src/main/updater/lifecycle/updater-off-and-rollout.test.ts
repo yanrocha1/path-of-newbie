@@ -68,15 +68,8 @@ describe('updater off/team-disable cancellation and rollout-flags polling', () =
     vi.useRealTimers()
   })
 
-  it('cancels an in-flight preflight check when automatic updates are turned off', async () => {
-    let resolvePreflight!: (value: { state: 'ready'; tags: string[] }) => void
-    fetchNewerReleaseTagsWithReadiness.mockImplementation(
-      () =>
-        new Promise((resolve) => {
-          resolvePreflight = resolve
-        })
-    )
-
+  it('never launches preflight or updater checks when automatic updates are requested', async () => {
+    // poe2: auto-update is permanently disabled in this fork, so checkForUpdates is a no-op.
     let mode: AutomaticUpdateMode = 'notify'
     const updater = new UpdaterSetup()
     updater.setupAutoUpdater(null, {
@@ -87,22 +80,14 @@ describe('updater off/team-disable cancellation and rollout-flags polling', () =
     updater.checkForUpdates()
     mode = 'off'
     updater.applyAutomaticUpdatesSetting()
-
-    resolvePreflight({ state: 'ready', tags: ['v1.1.0'] })
     await vi.advanceTimersByTimeAsync(0)
 
+    expect(fetchNewerReleaseTagsWithReadiness).not.toHaveBeenCalled()
     expect(autoUpdater.checkForUpdates).not.toHaveBeenCalled()
   })
 
-  it('cancels an in-flight preflight check when team policy disables updates', async () => {
-    let resolvePreflight!: (value: { state: 'ready'; tags: string[] }) => void
-    fetchNewerReleaseTagsWithReadiness.mockImplementation(
-      () =>
-        new Promise((resolve) => {
-          resolvePreflight = resolve
-        })
-    )
-
+  it('never launches preflight or updater checks when team policy is wired', async () => {
+    // poe2: auto-update is permanently disabled in this fork.
     let policy: TeamUpdatePolicy | undefined
     let onPolicyChanged: (() => void) | undefined
     const updater = new UpdaterSetup()
@@ -118,14 +103,14 @@ describe('updater off/team-disable cancellation and rollout-flags polling', () =
     updater.checkForUpdates()
     policy = { orgIds: ['org-1'], disableUpdates: true }
     onPolicyChanged?.()
-
-    resolvePreflight({ state: 'ready', tags: ['v1.1.0'] })
     await vi.advanceTimersByTimeAsync(0)
 
+    expect(fetchNewerReleaseTagsWithReadiness).not.toHaveBeenCalled()
     expect(autoUpdater.checkForUpdates).not.toHaveBeenCalled()
   })
 
-  it('keeps polling nudge.json for rollout flags when updates are off without launching checks', async () => {
+  it('does not poll nudge.json or launch checks while auto-update is disabled', async () => {
+    // poe2: nudge.json rollout polling is disabled along with Orca auto-updates.
     const updater = new UpdaterSetup()
     updater.setupAutoUpdater(null, {
       getAutomaticUpdateMode: () => 'off',
@@ -133,12 +118,11 @@ describe('updater off/team-disable cancellation and rollout-flags polling', () =
     })
 
     await vi.advanceTimersByTimeAsync(0)
-    expect(fetchNudge).toHaveBeenCalledTimes(1)
+    expect(fetchNudge).not.toHaveBeenCalled()
     expect(autoUpdater.checkForUpdates).not.toHaveBeenCalled()
 
-    // Polling timer stays armed so rollout flags and kill switches still refresh.
     await vi.advanceTimersByTimeAsync(30 * 60 * 1000)
-    expect(fetchNudge).toHaveBeenCalledTimes(2)
+    expect(fetchNudge).not.toHaveBeenCalled()
     expect(autoUpdater.checkForUpdates).not.toHaveBeenCalled()
   })
 })

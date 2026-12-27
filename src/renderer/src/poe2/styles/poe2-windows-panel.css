@@ -1,0 +1,20 @@
+/* The panel of the second screen and the small window, in a dialog of the app. */
+.poe2 dialog:has(> .windows-panel) {
+  width: min(620px, calc(100vw - 32px));
+  max-height: calc(100vh - 32px);
+  overflow: auto;
+}
+.poe2-native.windows-panel {
+  display: block;
+  height: auto;
+  overflow: visible;
+  background: none;
+}
+.windows-panel > * + * {
+  margin-top: var(--poe2-space-3);
+}
+.windows-needs {
+  display: block;
+  margin: var(--poe2-space-1) 0;
+  color: var(--poe2-hot);
+}

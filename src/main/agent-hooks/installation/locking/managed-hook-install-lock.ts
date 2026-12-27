@@ -14,6 +14,7 @@ import {
   readManagedHookHostIdentity,
   readManagedHookProcessIdentity
 } from './managed-hook-owner-identity'
+import { POE2_APP_IDENTITY } from '../../../../shared/poe2/app-identity'
 
 const LOCK_WAIT_TIMEOUT_MS = 10_000
 const LOCK_RETRY_MS = 20
@@ -49,7 +50,8 @@ async function acquireInstallLock(
   suppliedHostIdentity?: string,
   waitTimeoutMs = LOCK_WAIT_TIMEOUT_MS
 ): Promise<() => Promise<void>> {
-  const lockParent = join(home, '.orca')
+  // poe2: keep any hook install lock under our own HOME dotdir instead of ~/.orca.
+  const lockParent = join(home, POE2_APP_IDENTITY.homeDirName)
   const lockPath = join(lockParent, 'managed-hook-install.lock')
   await mkdir(lockParent, { recursive: true })
   const hostIdentity = suppliedHostIdentity ?? (await readManagedHookHostIdentity())

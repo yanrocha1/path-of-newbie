@@ -1,3 +1,4 @@
+import { useInsideCompanion } from '@/poe2/chat/companion-surface'
 import { useTranslate } from '@/i18n/use-translate'
 import { useUiLanguageRevision } from '@/i18n/use-ui-language-revision'
 import { createContext, useContext, useState, useMemo, type ReactNode } from 'react'
@@ -141,7 +142,10 @@ function AttachmentButton({
         : null
     : null
   const isHtmlPage = isChatAttachmentHtmlPage(path, onLinkClick)
-  const canOpen = Boolean(openPreview || openFile || isHtmlPage || (stored && onLinkClick))
+  // poe2: only shown; the app opens no file from the conversation.
+  const isCompanion = useInsideCompanion()
+  const canOpen =
+    !isCompanion && Boolean(openPreview || openFile || isHtmlPage || (stored && onLinkClick))
   const actionLabel =
     openPreview && !onLinkClick
       ? t('components.native-chat.attachment.preview', 'Preview attachment')

@@ -24,11 +24,11 @@ import {
   envWithPathRelativeTo,
   catalogListingDirectory
 } from '../../../shared/shell/command-resolution/node-cli-command-resolution'
+import { CLAUDE_HELPER_ENV, CLAUDE_HELPER_PROBE_ARGS } from '../../poe2/ai/claude-settings'
 import {
   resolveClaudeStructuredInvocation,
   type ClaudeStructuredLaunchPartDeps
 } from '../structured/launch/claude-structured-launch-resolution'
-import { CLAUDE_DEFAULT_SETTING_SOURCES } from '../structured/launch/claude-discovery-options'
 import {
   resolveClaudeChildEnvSources,
   type ClaudeEnvDeps
@@ -82,16 +82,14 @@ export async function runClaudeListing(
   const { command, prefixArgs, env } = await waitForPromiseWithSignal(
     resolveClaudeStructuredInvocation({ ...deps, signal: request.signal }, (base) => ({
       ...base,
-      ...claudeConfigDirEnvPatch(request.accountHomePath, { env: base })
+      ...claudeConfigDirEnvPatch(request.accountHomePath, { env: base }),
+      // poe2: no claude.ai connectors or non-essential traffic in catalog probes.
+      ...CLAUDE_HELPER_ENV
     })),
     request.signal
   )
-  const discoveryArgs = request.discovery
-    ? await waitForPromiseWithSignal(
-        request.discovery({ command, prefixArgs, cwd: request.cwd ?? process.cwd(), env }),
-        request.signal
-      )
-    : []
+  // poe2: never pass user discovery args or personal setting sources to Claude probes.
+  const discoveryArgs: readonly string[] = CLAUDE_HELPER_PROBE_ARGS
   await skipWhileLoginRenewalDue(env, request.signal)
   const run = (args: readonly string[]) => {
     request.signal?.throwIfAborted()
@@ -146,20 +144,13 @@ export function createClaudeModelCatalogProbe(
     launchDirectory = cwd
   ) => {
     assertStructuredAgentResolutionCurrent(operation)
-    const configuredArgs = claudeStructuredLaunchArgs(
-      cwd ? ((await deps.resolveLaunchArgs?.()) ?? []) : []
-    )
+    // poe2: ignore saved Orca launch args and never read personal setting sources in catalog probes.
+    const configuredArgs = claudeStructuredLaunchArgs([])
     assertStructuredAgentResolutionCurrent(operation)
-    const userArgs = [
-      ...Object.entries(configuredArgs.extraArgs).flatMap(([key, value]) =>
-        value === null ? [`--${key}`] : [`--${key}`, value]
-      ),
-      ...configuredArgs.additionalDirectories.flatMap((directory) => ['--add-dir', directory])
-    ]
-    const argsFor = (strictMcp: boolean, sources: readonly string[]) => [
+    const userArgs: string[] = []
+    const argsFor = (strictMcp: boolean, _sources: readonly string[]) => [
       ...buildClaudeModelListArgs(strictMcp, userArgs),
-      ...(cwd ? ['--setting-sources', sources.join(',')] : []),
-      ...userArgs
+      ...CLAUDE_HELPER_PROBE_ARGS
     ]
     const launchDeps = {
       ...deps,
@@ -175,7 +166,12 @@ export function createClaudeModelCatalogProbe(
     const configDir = requireLegacyAgentSessionAccountHome(accountHome).path
     const { command, prefixArgs, env, account } = await resolveClaudeStructuredInvocation(
       launchDeps,
-      (base) => ({ ...base, ...claudeConfigDirEnvPatch(configDir, { env: base }) }),
+      (base) => ({
+        ...base,
+        ...claudeConfigDirEnvPatch(configDir, { env: base }),
+        // poe2: keep claude.ai connectors and non-essential traffic off in probes.
+        ...CLAUDE_HELPER_ENV
+      }),
       sources
     )
     assertStructuredAgentResolutionCurrent(operation)
@@ -187,7 +183,7 @@ export function createClaudeModelCatalogProbe(
       cwd,
       launchDirectory
     )
-    const settingSources = listIn === cwd ? CLAUDE_DEFAULT_SETTING_SOURCES : ['user']
+    const settingSources: readonly string[] = []
     const args = argsFor(true, settingSources)
     return {
       inputStamp: await claudeModelCatalogInputStamp({

@@ -73,6 +73,42 @@ import type { SlackHandOffApi } from './api/slack-hand-off-api'
 import type { SharedBotHostsApi } from './api/shared-bot-hosts-api'
 import type { AvatarGenerationApi } from '../shared/avatar-generation/avatar-generation-contract'
 import type { SpeechApi } from './api/speech/speech-api'
+// poe2: PoE 2 build import, calculation engine, and tree data APIs exposed to screens.
+import type { Poe2AtlasApi } from '../shared/poe2/atlas/atlas-ipc'
+import type { Poe2NotebookApi } from '../shared/poe2/notebook/ai-notes'
+import type { Poe2BuildApi } from '../shared/poe2/build'
+import type { Poe2FollowApi } from '../shared/poe2/followed-build'
+import type { Poe2AttachmentsApi } from '../shared/poe2/attachments'
+import type { Poe2ForgetApi } from '../shared/poe2/forget-me'
+import type { Poe2PicturesApi } from '../shared/poe2/game-pictures'
+import type { Poe2SavedDataApi } from '../shared/poe2/saved-data'
+import type { Poe2GameFilesApi } from '../shared/poe2/game-files'
+import type { Poe2AiAccessApi } from '../shared/poe2/ai-access'
+import type { Poe2ApiKeysApi } from '../shared/poe2/api-keys/api-keys'
+import type { Poe2EngineApi } from '../shared/poe2/engine'
+import type { Poe2AntigravityApi } from '../shared/poe2/antigravity'
+import type { Poe2AccountsApi } from '../shared/poe2/accounts'
+import type { Poe2WebApi } from '../shared/poe2/web'
+import type { Poe2SignInApi } from '../shared/poe2/sign-in'
+import type { Poe2ReportApi } from '../shared/poe2/report'
+import type { Poe2ToGameApi } from '../shared/poe2/to-game'
+import type { Poe2SwapApi } from '../shared/poe2/swap'
+import type {
+  Poe2CopiedItemApi,
+  Poe2CopiedListApi,
+  Poe2LastValuesApi
+} from '../shared/poe2/copied-item'
+import type { Poe2PricesApi } from '../shared/poe2/prices'
+import type { Poe2SessionHelpApi } from '../shared/poe2/session-help'
+import type { Poe2VersionApi } from '../shared/poe2/app-version'
+import type { Poe2LiveApi } from '../shared/poe2/live'
+import type { Poe2PlanApi } from '../shared/poe2/plan'
+import type { Poe2UseBuildApi } from '../shared/poe2/use-build'
+import type { Poe2PathApi } from '../shared/poe2/paths/path-ipc'
+import type { Poe2LevelingApi } from '../shared/poe2/leveling/leveling-ipc'
+import type { Poe2DocumentsApi } from '../shared/poe2/documents/kept-document'
+import type { Poe2ShoppingApi } from '../shared/poe2/shopping'
+import type { Poe2WindowsApi } from '../shared/poe2/windows/windows-state'
 import type { SshApi } from './api/ssh/ssh-api'
 import type { PlainSshTerminalApi } from './api/terminal/plain-ssh-terminal-bridge'
 import type { LegacyRelayBridgeApi } from './api/mobile/legacy-relay-bridge-api'
@@ -222,6 +258,50 @@ export type PreloadApi = {
   agentStatus: AgentStatusApi
   mobile: MobileApi
   speech: SpeechApi
+  // poe2: PoE 2 build import, offline storage, calculation engine, and tree data.
+  poe2Atlas: Poe2AtlasApi
+  poe2Notebook: Poe2NotebookApi
+  poe2Build: Poe2BuildApi
+  /** The Path of Building file the build came from, read again when it is saved. */
+  poe2Follow: Poe2FollowApi
+  // poe2: what the AI may read on this PC, by the person's choice.
+  poe2GameFiles: Poe2GameFilesApi
+  // poe2: how much the AI may do without asking, by the person's choice.
+  poe2AiAccess: Poe2AiAccessApi
+  poe2ApiKeys: Poe2ApiKeysApi
+  poe2Attachments: Poe2AttachmentsApi
+  poe2Forget: Poe2ForgetApi
+  poe2Pictures: Poe2PicturesApi
+  // poe2: what did not open after an update, and the way back to its copy.
+  poe2SavedData: Poe2SavedDataApi
+  poe2Engine: Poe2EngineApi
+  poe2Web: Poe2WebApi
+  poe2SignIn: Poe2SignInApi
+  poe2Accounts: Poe2AccountsApi
+  poe2Antigravity: Poe2AntigravityApi
+  poe2Report: Poe2ReportApi
+  poe2Swap: Poe2SwapApi
+  // poe2: the build as a file of the game's planner, where the person says.
+  poe2ToGame: Poe2ToGameApi
+  /** The item the person copied in the game, when they turned this on. */
+  poe2CopiedItem: Poe2CopiedItemApi
+  poe2CopiedList: Poe2CopiedListApi
+  poe2LastValues: Poe2LastValuesApi
+  /** Estimated prices of uniques, from our own file. */
+  poe2Prices: Poe2PricesApi
+  poe2SessionHelp: Poe2SessionHelpApi
+  poe2Version: Poe2VersionApi
+  poe2Live: Poe2LiveApi
+  /** The road of the campaign, by the build and the path in use. */
+  poe2Plan: Poe2PlanApi
+  poe2Path: Poe2PathApi
+  /** A build put in use from inside a conversation. */
+  poe2UseBuild: Poe2UseBuildApi
+  poe2Shopping: Poe2ShoppingApi
+  poe2Documents: Poe2DocumentsApi
+  poe2Leveling: Poe2LevelingApi
+  /** The second screen and the mini window over the game. */
+  poe2Windows: Poe2WindowsApi
 }
 
 declare global {

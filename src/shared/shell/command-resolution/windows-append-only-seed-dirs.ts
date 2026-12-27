@@ -1,11 +1,14 @@
 import { join } from 'node:path'
+import { codexAppProgramDirectories } from '../../poe2/codex-app-program'
 import { getFnmPathSeedDirectories } from './fnm-default-alias-dirs'
 
 export function getWindowsPackageManagerBinDirectories(homePath: string): string[] {
   return [
     join(homePath, 'AppData', 'Roaming', 'npm'),
     join(homePath, 'AppData', 'Local', 'pnpm'),
-    join(homePath, 'AppData', 'Local', 'Yarn', 'bin')
+    join(homePath, 'AppData', 'Local', 'Yarn', 'bin'),
+    // poe2: the Codex program that comes with OpenAI's desktop app.
+    ...codexAppProgramDirectories(homePath)
   ]
 }
 

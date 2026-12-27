@@ -14,6 +14,7 @@ import {
   type NativeExecutableSelection
 } from './native-executable-resolution'
 import { resolveWindowsPathExecutable } from './windows-path-executable'
+import { withAiChildEnv } from './ai-child-env'
 
 type AttemptObserver = (file: string, args: readonly string[], blockMs: number) => void
 
@@ -68,10 +69,11 @@ export function dropInheritedNiceBoost(pid: number | undefined): void {
 export function spawnNativeProcess(
   program: string,
   args: readonly string[],
-  options: SpawnOptions,
+  callerOptions: SpawnOptions,
   selection?: NativeExecutableSelection,
   observe?: AttemptObserver
 ): ChildProcess {
+  const options = withAiChildEnv(program, args, callerOptions)
   let startedAt = performance.now()
   // A shell owns lookup of its command line; qualifying it would corrupt the command.
   const safeProgram = options.shell ? program : resolveWindowsPathExecutable(program, options.env)
@@ -153,11 +155,12 @@ function logicalError(error: unknown, file: string, program: string): void {
 function runNativeSync<T>(
   program: string,
   args: readonly string[],
-  options: SpawnSyncOptions,
+  callerOptions: SpawnSyncOptions,
   run: (file: string, options: SpawnSyncOptions) => T,
   started: (result: T) => boolean,
   observe?: AttemptObserver
 ): T {
+  const options = withAiChildEnv(program, args, callerOptions)
   let startedAt = performance.now()
   // A shell owns lookup of its command line; qualifying it would corrupt the command.
   const safeProgram = options.shell ? program : resolveWindowsPathExecutable(program, options.env)

@@ -10,6 +10,7 @@ import type { CodexManagedAccount } from '../../../../shared/agent-accounts/mana
 import type { CodexReadBackMatch } from '../runtime-home-service-types'
 import type { WslCodexAuthRead } from '../wsl/wsl-codex-auth-batch-reader'
 import { CodexRuntimeHomeAuthProvenance } from './runtime-home-service-auth-provenance'
+import { loginFilesClosed } from '../../../../shared/poe2/login-files'
 
 export abstract class CodexRuntimeHomeWslCore extends CodexRuntimeHomeAuthProvenance {
   protected getActiveAccount(
@@ -49,6 +50,9 @@ export abstract class CodexRuntimeHomeWslCore extends CodexRuntimeHomeAuthProven
       authReads: ReadonlyMap<string, WslCodexAuthRead>
     }
   ): CodexReadBackMatch {
+    if (loginFilesClosed()) {
+      return { kind: 'none' }
+    }
     const matches: {
       account: CodexManagedAccount
       managedAuthPath: string

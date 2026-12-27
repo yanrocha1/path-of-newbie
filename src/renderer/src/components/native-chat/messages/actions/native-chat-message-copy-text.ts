@@ -1,4 +1,6 @@
 import { translate } from '@/i18n/i18n'
+import { withoutAnswerBlocks } from '../../../../../../shared/poe2/answer-blocks'
+import { withoutMarks } from '../../../../../../shared/poe2/read-marks'
 import { agentMessageTranscriptText } from '../../../../../../shared/agent-session/view/messages/agent-message-display-text'
 import type { NativeChatMessage } from '../../../../../../shared/native-chat/native-chat-types'
 import { nativeChatMessageCopyText } from '../../../../../../shared/native-chat/transcript/messages/native-chat-message-copy-text'
@@ -17,14 +19,17 @@ import { agentSessionFailureDetailText } from '../../../../../../shared/agent-se
 /** The copy text of the transcript row drawing `messageId`, or null when no row draws it. */
 export function nativeChatSlotCopyText(
   slots: readonly NativeChatTranscriptSlot[],
-  messageId: string
+  messageId: string,
+  stopped = false
 ): string | null {
   const slot = slots.find((entry) => entry.kind === 'message' && entry.message.id === messageId)
-  return slot?.kind === 'message' && slot.drawsMessage ? nativeChatRowCopyText(slot.message) : null
+  return slot?.kind === 'message' && slot.drawsMessage
+    ? nativeChatRowCopyText(slot.message, stopped)
+    : null
 }
 
 /** What "Copy message" copies for a row drawing `message`. */
-export function nativeChatRowCopyText(message: NativeChatMessage): string {
+export function nativeChatRowCopyText(message: NativeChatMessage, stopped = false): string {
   const usageLimit = nativeChatUsageLimitNoticeBlock(message)
   if (usageLimit) {
     // The notice row's own words: its sentence, the detail it shows and its provider frame.
@@ -39,7 +44,9 @@ export function nativeChatRowCopyText(message: NativeChatMessage): string {
     )
   }
   if (!message.from || !(message.role === 'user' || message.agentStart)) {
-    return nativeChatMessageCopyText(message, nativeChatStoppedBeforeStartLabel())
+    // poe2: a copy has the words alone.
+    const words = nativeChatMessageCopyText(message, nativeChatStoppedBeforeStartLabel())
+    return withoutMarks(withoutAnswerBlocks(words, stopped))
   }
   const text = agentMessageTranscriptText(message.blocks, message.from, message.shortened)
   const items = message.agentStartItems ?? []

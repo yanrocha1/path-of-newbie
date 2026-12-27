@@ -26,6 +26,11 @@ import { resolveRemoteSshEditorLaunchSpec } from '../../external-editors/remote-
 import { resolveOpenInEditorCommand } from '../../external-editors/open-in-editor-command'
 import { openPathInDefaultApp } from '../../external-editors/default-app-location-open'
 import { registerForwardedUrlOpenHandler } from './forwarded-url-open-handler'
+// poe2: reject non-http(s) external URLs explicitly.
+import { isAllowedExternalHttpUrl } from '../../../shared/poe2/external-url'
+import { openInBrowser } from '../../poe2/sign-in/open-in-browser'
+import { openTradeOutside } from '../../poe2/web/trade-outside'
+import { tradePage } from '../../../shared/poe2/web'
 import { toSshExecutionHostId } from '../../../shared/execution-host/execution-host'
 import {
   isEditorSshHostForOwner,
@@ -173,18 +178,12 @@ export function registerShellHandlers(
   registerForwardedUrlOpenHandler(ipc)
 
   ipc.handle('shell:openUrl', (_event, rawUrl: string) => {
-    let parsed: URL
-    try {
-      parsed = new URL(rawUrl)
-    } catch {
-      return
+    // poe2: only http and https external URLs are allowed; reject everything else explicitly.
+    if (!isAllowedExternalHttpUrl(rawUrl)) {
+      throw new Error('Blocked by Path of Newbie IPC policy: only http and https URLs are allowed')
     }
-
-    if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') {
-      return
-    }
-
-    return shell.openExternal(parsed.toString())
+    const trade = tradePage(rawUrl.trim())
+    return trade ? openTradeOutside(trade) : openInBrowser(new URL(rawUrl.trim()).toString())
   })
 
   ipc.handle(

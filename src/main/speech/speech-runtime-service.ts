@@ -80,7 +80,8 @@ export function getSpeechSttService(store: SpeechSettingsStore): SttService {
   if (!sttService) {
     sttService = requireFactories().createSttService(
       getSpeechModelManager(store),
-      () => store.getSettings().voice?.speechGpu !== 'off'
+      // poe2: the graphics card belongs to the game.
+      () => false
     )
   }
   return sttService

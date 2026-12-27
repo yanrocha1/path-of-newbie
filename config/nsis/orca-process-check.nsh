@@ -26,7 +26,8 @@
   !error "orca-process-check.nsh assumes a 32-bit NSIS (PROCESSENTRY32W is 556 bytes)"
 !endif
 
-; Sync %LOCALAPPDATA%\Orca\install.lock with windowsInstallLockPath() in
+; poe2: the folder is POE2_LOCAL_DIR (orca-installer-hooks.nsh), never the installed Orca's.
+; Sync the lock with windowsInstallLockPath() in
 ; src/shared/remote-runtime/serve-supervisor/serve-bundle-coordination.ts.
 !macro ORCA_WRITE_INSTALL_LOCK PID_REG
   Push $R4
@@ -35,9 +36,9 @@
   ${If} $installMode == "all"
     SetShellVarContext current
   ${EndIf}
-  CreateDirectory "$LOCALAPPDATA\Orca"
-  StrCpy $R5 "$LOCALAPPDATA\Orca\install.lock.${PID_REG}.tmp"
-  StrCpy $R6 "$LOCALAPPDATA\Orca\install.lock"
+  CreateDirectory "$LOCALAPPDATA\${POE2_LOCAL_DIR}"
+  StrCpy $R5 "$LOCALAPPDATA\${POE2_LOCAL_DIR}\install.lock.${PID_REG}.tmp"
+  StrCpy $R6 "$LOCALAPPDATA\${POE2_LOCAL_DIR}\install.lock"
   ClearErrors
   FileOpen $R4 "$R5" w
   ${IfNot} ${Errors}
@@ -66,7 +67,7 @@
   ${If} $installMode == "all"
     SetShellVarContext current
   ${EndIf}
-  Delete "$LOCALAPPDATA\Orca\install.lock"
+  Delete "$LOCALAPPDATA\${POE2_LOCAL_DIR}\install.lock"
   ClearErrors
   ${If} $installMode == "all"
     SetShellVarContext all

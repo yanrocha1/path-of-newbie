@@ -368,6 +368,7 @@ describe('automatic account switch telemetry schemas', () => {
   })
 })
 
+// poe2: telemetry is off in this app (TELEMETRY_ENABLED = false), so consent never starts a sender.
 describe('automatic account switch telemetry end-to-end client behavior', () => {
   const CLEAR_ENV_VARS = [
     'ORCA_TELEMETRY_DISABLED',
@@ -398,7 +399,7 @@ describe('automatic account switch telemetry end-to-end client behavior', () => 
     vi.resetModules()
   })
 
-  it('emits app_opened flag and strips display names from moved, skipped, and continued events', async () => {
+  it('sends no app_opened, moved, skipped, or continued event even with consent', async () => {
     const client = await import('./client')
     const helper = await import('./automatic-account-switch-telemetry')
 
@@ -408,9 +409,7 @@ describe('automatic account switch telemetry end-to-end client behavior', () => 
       return () => {}
     })
     runStart?.()
-    await vi.waitFor(() => {
-      expect(fakeInstances).toHaveLength(1)
-    })
+    expect(fakeInstances).toHaveLength(0)
 
     client.trackAppOpenedOnce()
 
@@ -470,54 +469,7 @@ describe('automatic account switch telemetry end-to-end client behavior', () => 
       runtime: 'local'
     })
 
-    const captured = fakeInstances[0]?.captured ?? []
-    const serialized = JSON.stringify(captured)
-    for (const secret of [
-      'alice.secret@example.com',
-      'bob.secret@example.com',
-      'carol.secret@example.com',
-      'session-secret-123',
-      'turn-secret-9',
-      'secret-person',
-      'movedTo',
-      'movedFrom',
-      'onwardFrom'
-    ]) {
-      expect(serialized).not.toContain(secret)
-    }
-
-    const appOpened = captured.find((m) => m.event === 'app_opened')
-    expect(appOpened?.properties.automatic_account_switching).toBe(true)
-
-    const attempts = captured.filter((m) => m.event === 'automatic_account_switch_attempt')
-    expect(attempts).toHaveLength(2)
-    expect(attempts[0]?.properties).toMatchObject({
-      provider: 'claude',
-      surface: 'chat',
-      outcome: 'moved',
-      onward: true,
-      hop: 1,
-      runtime: 'local'
-    })
-    expect(attempts[1]?.properties).toMatchObject({
-      provider: 'antigravity',
-      surface: 'terminal',
-      outcome: 'skipped',
-      skip_reason: 'all-cooling-down',
-      onward: true,
-      hop: 2,
-      runtime: 'local'
-    })
-
-    const continued = captured.filter((m) => m.event === 'automatic_account_switch_continued')
-    expect(continued).toHaveLength(1)
-    expect(continued[0]?.properties).toMatchObject({
-      provider: 'claude',
-      surface: 'chat',
-      hop: 1,
-      result: 'turn_started',
-      recover_ms_bucket: '10-60s'
-    })
+    expect(fakeInstances).toHaveLength(0)
 
     await client.shutdownTelemetry()
   })
@@ -532,9 +484,7 @@ describe('automatic account switch telemetry end-to-end client behavior', () => 
       return () => {}
     })
     runStart?.()
-    await vi.waitFor(() => {
-      expect(fakeInstances).toHaveLength(1)
-    })
+    expect(fakeInstances).toHaveLength(0)
 
     client.trackAppOpenedOnce()
     helper.trackAutomaticAccountSwitchAttemptResult({
@@ -558,7 +508,7 @@ describe('automatic account switch telemetry end-to-end client behavior', () => 
     await client.shutdownTelemetry()
   })
 
-  it('emits automatic_account_switch_limit_reached once per run when enabled or disabled', async () => {
+  it('sends no automatic_account_switch_limit_reached when enabled or disabled', async () => {
     const client = await import('./client')
     const { TerminalUsageLimit } = await import('../runtime/terminal/recovery/terminal-usage-limit')
     const { StructuredAgentSessionUsageLimitContinue } =
@@ -580,9 +530,7 @@ describe('automatic account switch telemetry end-to-end client behavior', () => 
       return () => {}
     })
     runStart?.()
-    await vi.waitFor(() => {
-      expect(fakeInstances).toHaveLength(1)
-    })
+    expect(fakeInstances).toHaveLength(0)
 
     const NOW = 1_700_000_000_000
     const rows = new Map<string, AgentStatusIpcPayload>()
@@ -754,40 +702,12 @@ describe('automatic account switch telemetry end-to-end client behavior', () => 
     await remoteChat.tick()
     remoteChat.dispose()
 
-    const captured = (fakeInstances[0]?.captured ?? []).filter(
-      (m) => m.event === 'automatic_account_switch_limit_reached'
-    )
-    expect(captured.map((m) => m.properties)).toEqual([
-      expect.objectContaining({
-        provider: 'codex',
-        surface: 'terminal',
-        runtime: 'local',
-        automatic_switching_enabled: false
-      }),
-      expect.objectContaining({
-        provider: 'antigravity',
-        surface: 'terminal',
-        runtime: 'remote',
-        automatic_switching_enabled: true
-      }),
-      expect.objectContaining({
-        provider: 'claude',
-        surface: 'chat',
-        runtime: 'local',
-        automatic_switching_enabled: false
-      }),
-      expect.objectContaining({
-        provider: 'codex',
-        surface: 'chat',
-        runtime: 'remote',
-        automatic_switching_enabled: true
-      })
-    ])
+    expect(fakeInstances).toHaveLength(0)
 
     await client.shutdownTelemetry()
   })
 
-  it('emits automatic_account_switching_setting_changed only when the setting changes', async () => {
+  it('sends no automatic_account_switching_setting_changed when the setting changes', async () => {
     const client = await import('./client')
     const { applySettingsUpdateSideEffects } =
       await import('../ipc/settings/settings-update-side-effects')
@@ -806,9 +726,7 @@ describe('automatic account switch telemetry end-to-end client behavior', () => 
       return () => {}
     })
     runStart?.()
-    await vi.waitFor(() => {
-      expect(fakeInstances).toHaveLength(1)
-    })
+    expect(fakeInstances).toHaveLength(0)
 
     const base = getDefaultSettings('/home')
     const enabledSettings = { ...base, automaticAccountSwitching: true }
@@ -836,13 +754,7 @@ describe('automatic account switch telemetry end-to-end client behavior', () => 
       result: disabledSettings
     })
 
-    const captured = (fakeInstances[0]?.captured ?? []).filter(
-      (m) => m.event === 'automatic_account_switching_setting_changed'
-    )
-    expect(captured.map((m) => m.properties)).toEqual([
-      expect.objectContaining({ enabled: true, source: 'settings' }),
-      expect.objectContaining({ enabled: false, source: 'settings' })
-    ])
+    expect(fakeInstances).toHaveLength(0)
 
     await client.shutdownTelemetry()
   })

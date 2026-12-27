@@ -3,17 +3,46 @@ import { join } from 'node:path'
 import { getCatalogModel } from './model-catalog'
 import { SILERO_VAD_MODEL, type SpeechModelDownload } from './model-download-catalog'
 import type { ModelManager } from './model-manager'
+import { hasSpeechModelFiles } from './speech-model-files'
 
 /** A catalog model, or the VAD helper the model manager downloads the same way but never lists. */
 export function speechModelDownload(modelId: string): SpeechModelDownload | undefined {
   return modelId === SILERO_VAD_MODEL.id ? SILERO_VAD_MODEL : getCatalogModel(modelId)
 }
 
-/** Fetch the VAD for later dictations; until it lands, offline text arrives at stop as before. */
-export function downloadSileroVadInBackground(models: Pick<ModelManager, 'downloadModel'>): void {
-  models.downloadModel(SILERO_VAD_MODEL.id).catch((error: unknown) => {
-    console.warn('[speech] Silero VAD download failed:', error)
-  })
+/** Whether a catalog model listens for pauses, and so needs the VAD file beside it. */
+function needsSileroVad(modelId: string): boolean {
+  return getCatalogModel(modelId)?.files?.some((file) => file.endsWith('.gguf')) ?? false
+}
+
+/** poe2: with this file missing the model is offered again, not completed without asking. */
+export function lacksSileroVad(
+  models: Pick<ModelManager, 'getModelDir'>,
+  modelId: string
+): boolean {
+  return (
+    needsSileroVad(modelId) &&
+    !hasSpeechModelFiles(SILERO_VAD_MODEL.downloadFiles, models.getModelDir(SILERO_VAD_MODEL.id))
+  )
+}
+
+/** Part of the same click as its model, so a failure is that download's failure. */
+export async function downloadSileroVadFor(
+  models: Pick<ModelManager, 'downloadModel'>,
+  modelId: string
+): Promise<void> {
+  if (needsSileroVad(modelId)) {
+    await models.downloadModel(SILERO_VAD_MODEL.id)
+  }
+}
+
+export function cancelSileroVadFor(
+  models: Pick<ModelManager, 'cancelDownload'>,
+  modelId: string
+): void {
+  if (needsSileroVad(modelId)) {
+    models.cancelDownload(SILERO_VAD_MODEL.id)
+  }
 }
 
 // Settings never lists the VAD, so once its file is in place it stays; only a new models folder rechecks.
@@ -44,13 +73,7 @@ export function sileroVadLanded(
   return modelId === SILERO_VAD_MODEL.id && placedSileroVadPath(models) !== undefined
 }
 
-/** The downloaded Silero VAD file; when it's missing, starts fetching it and returns undefined. */
-export function sileroVadModelPath(
-  models: Pick<ModelManager, 'downloadModel' | 'getModelDir'>
-): string | undefined {
-  const path = placedSileroVadPath(models)
-  if (!path) {
-    downloadSileroVadInBackground(models)
-  }
-  return path
+/** The downloaded Silero VAD file. poe2: never fetched from here, a download needs the person's click. */
+export function sileroVadModelPath(models: Pick<ModelManager, 'getModelDir'>): string | undefined {
+  return placedSileroVadPath(models)
 }

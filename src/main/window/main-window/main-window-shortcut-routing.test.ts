@@ -52,8 +52,9 @@ it('leaves Ctrl+K on a non-Latin layout to the focused Markdown editor', () => {
   expect(send).not.toHaveBeenCalled()
 })
 
-it('still opens the palette on Ctrl+K outside a Markdown editor', () => {
+// poe2: the palette is a programmer surface.
+it('never opens the palette on Ctrl+K', () => {
   const { preventDefault, send } = pressCtrlK('л', false)
   expect(preventDefault).toHaveBeenCalled()
-  expect(send).toHaveBeenCalledWith('ui:toggleWorktreePalette')
+  expect(send).not.toHaveBeenCalled()
 })

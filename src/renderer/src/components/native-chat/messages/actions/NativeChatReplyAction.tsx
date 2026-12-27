@@ -1,5 +1,6 @@
 import { Reply } from 'lucide-react'
 import { cn } from '@/lib/class-names'
+import { useChatActions } from '@/poe2/chat/chat-actions'
 import { useTranslate } from '@/i18n/use-translate'
 import {
   startNativeChatReply,
@@ -13,9 +14,14 @@ export function NativeChatReplyAction({
 }: {
   source: NativeChatReplySource
   className?: string
-}): React.JSX.Element {
+}): React.JSX.Element | null {
   const t = useTranslate()
   const label = t('components.native-chat.reply.action', 'Reply')
+  // poe2: a conversation that ended has no field to answer from.
+  const { reading: ended } = useChatActions()
+  if (ended) {
+    return null
+  }
   return (
     <button
       type="button"

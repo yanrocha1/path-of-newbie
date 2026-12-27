@@ -11,6 +11,7 @@ import {
   agentSessionSendDeliversStoppedHistory,
   isPromptCommand
 } from '../../../shared/agent-session/lifecycle/stopping/agent-session-stopped-history'
+import { isAgentSessionCompactionRow } from '../../../shared/agent-session/conversation-context/agent-session-compaction'
 import type { AgentJournalTurnScope } from '../../../shared/agent-session/journal/agent-session-journal-turn-scope'
 import type { AgentSessionHandoverContext } from './host/structured-agent-session-host-types'
 import { agentSessionInstructionsContext } from '../../runtime/agent-session/records/agent-session-instructions-receipt'
@@ -107,7 +108,26 @@ export function structuredAgentSessionRideAlong(
       const [read, named] = await Promise.all([
         readPlan(scope),
         agentSessionSendDeliversStoppedHistory(submission, body)
-          ? ctx.turnContext?.mentions?.(ctx.sessionId, body).catch(() => null)
+          ? ctx.turnContext
+              ?.mentions?.(ctx.sessionId, body, {
+                id: submission.clientMessageId,
+                // poe2: `taken` comes before the agent reads it, and a Stop can still take it back.
+                wasRead: async (id) => {
+                  const sent = await ctx.journal.reads.submission(id)
+                  return sent?.dispatchState === 'accepted' && sent.notAnswered === undefined
+                },
+                shortenedAt: async () => {
+                  let at = 0
+                  await ctx.journal.reads.visitItems(
+                    { kinds: ['status'] },
+                    (_id, sequence, row) => {
+                      at = isAgentSessionCompactionRow(row) ? Math.max(at, sequence) : at
+                    }
+                  )
+                  return at
+                }
+              })
+              .catch(() => null)
           : null
       ])
       plan = read

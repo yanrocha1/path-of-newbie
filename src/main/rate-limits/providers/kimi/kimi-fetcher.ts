@@ -16,6 +16,7 @@ import {
 } from '../auth-filesystem-operation'
 import { classifyThrownUsageRequestError } from '../usage-request-failure-kind'
 import { mapKimiUsageResponse } from './kimi-usage-mapping'
+import { loginFilesClosed } from '../../../../shared/poe2/login-files'
 
 const API_TIMEOUT_MS = 10_000
 const CREDENTIALS_READ_TIMEOUT_MS = 5_000
@@ -75,6 +76,9 @@ function getTextRead(path: string): SharedAuthFilesystemOperation<TextReadResult
   }
   // Share UNC reads until native settlement; aborting a waiter does not cancel issued I/O.
   const read = createAuthFilesystemOperation(path, async (): Promise<TextReadResult> => {
+    if (loginFilesClosed()) {
+      return { status: 'missing' }
+    }
     try {
       return { status: 'ok', raw: await readFile(path, 'utf-8') }
     } catch (err) {

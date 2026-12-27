@@ -1,0 +1,66 @@
+Path of Newbie
+Third-party game art and data
+
+Path of Newbie is a fan project. It is not affiliated with or endorsed by Grinding Gear Games.
+
+The game's art, names and texts belong to Grinding Gear Games. They are here without a license from
+it, for non-commercial use by fans. No license in this repository covers them: not the MIT License in
+LICENSE, nor those of the projects below, which cover only their code.
+
+They leave the repository and the app if Grinding Gear Games asks. To ask, open an issue in this
+repository saying what has to go.
+
+The paintings of the classes and the symbols made for this app are ours and are under the MIT License:
+src/renderer/src/poe2/assets/classes, class-symbols, brand and forge.
+
+1. Passive tree art
+   Files:   src/renderer/src/poe2/assets/game-art/*
+            (icons, frames, jewels, cluster patterns, central ring, class and ascendancy backgrounds,
+            and tree-1_0.json, which says which drawing goes on which point)
+   Source:  https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2
+            tag v0.27.0, commit fe64d19f40608af7595d4a737441c7651aa33e2f, folder src/TreeData/1_0
+   Changed: read from .dds.zst (BC1 and BC7), made smaller and joined into WebP sheets
+   Made by: config/scripts/poe2/generate-game-art.py
+   The project's own code is under the MIT License: resources/pob-engine/pob/LICENSE.md
+
+2. Atlas trees
+   Files:   resources/poe2-atlas/en.json, resources/poe2-atlas/pt-BR.json
+            src/renderer/src/poe2/assets/game-art/emblems.webp
+   Source:  https://github.com/repoe-fork/poe2, served at https://repoe-fork.github.io/poe2
+            commit 3e883fe521578ea6edbbcfc55c6848b354966724, game version in each file
+   Changed: only the points, lines, names and effects were kept; markup was taken out of the texts
+   Made by: config/scripts/poe2/generate-atlas.mjs
+   The repository states no license.
+   Not there: the number of points each tree gives. The app does not make up what is missing.
+   The game has no book for the Incursion tree: its emblem is the game's Incursion tablet.
+
+3. Atlas point icons
+   Files:   src/renderer/src/poe2/assets/game-art/atlas-128.webp and atlas-88.webp (85 icons; the other
+            2 of the 87 are among the passive tree's, section 1)
+   Source:  84 from https://github.com/natedunn/exile.sh
+            commit b6cf52d181f9286f3e7cbbd184fca37a7fa1eac7, folder public/data-releases/atlas-1-0-r1,
+            which copied them from https://cdn.poe2db.tw/image/
+            1 (MapDuplication) from https://cdn.poe2db.tw/image/Art/2DArt/SkillIcons/passives/AtlasTrees/
+   Changed: made smaller and joined into WebP sheets
+   Made by: config/scripts/poe2/generate-game-art.py
+   Checked: the 64 that Grinding Gear Games also publishes, under the same path, in
+            https://github.com/grindinggear/atlastree-export are the same drawings
+   The project's own code is under the MIT License, and its notice says the art is Grinding Gear Games'.
+
+4. Addresses of the pictures of gems, pieces, uniques and what comes in piles
+   Files:   src/main/poe2/game-pictures/data/pictures.json (addresses only: this file has no picture)
+   Source:  https://github.com/Kvan7/Exiled-Exchange-2, renderer/public/data/en/items.ndjson, at the
+            commit written in the file, under the MIT License; what comes in piles, from the public list of the
+            trade site (config/scripts/poe2/game-text/site-static-list.json)
+   Made by: config/scripts/poe2/generate-game-pictures.mjs
+   The app gets each picture from web.poecdn.com when it shows, and keeps it on the person's PC. With
+   gamePictures off in src/shared/poe2/app-identity.json it never does.
+
+5. Pictures of a few pieces, gems and passive points
+   Files:   src/renderer/src/poe2/assets/*.webp (39 files, only those directly in that folder)
+   Source:  Path of Exile 2. Where each file was copied from was not written down when they came in.
+   Changed: converted to WebP
+
+6. Pictures of the app
+   Files:   docs/path-of-newbie/visual
+   The builds and people in them are invented. The game's art that shows in them is Grinding Gear Games'.

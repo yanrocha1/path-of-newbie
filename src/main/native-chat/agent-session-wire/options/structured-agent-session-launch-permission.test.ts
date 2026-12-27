@@ -17,8 +17,9 @@ it('reads the ask a tool-free run launches with, not its chat’s full access (#
   expect(structuredAgentSessionImmediatePermission(deps, record)).toBe('ask')
 })
 
-it('keeps an ordinary chat’s full access', async () => {
+// poe2: Orca keeps the saved mode; here no chat gets automatic approval.
+it('asks whatever an ordinary chat saved', async () => {
   const deps = { agents: NO_STRUCTURED_AGENTS, toolFreeSession: () => false }
-  await expect(structuredAgentSessionLaunchPermission(deps, record)).resolves.toBe('full-access')
-  expect(structuredAgentSessionImmediatePermission(deps, record)).toBe('full-access')
+  await expect(structuredAgentSessionLaunchPermission(deps, record)).resolves.toBe('ask')
+  expect(structuredAgentSessionImmediatePermission(deps, record)).toBe('ask')
 })

@@ -2,6 +2,7 @@ import type { SpawnOptions as NodeSpawnOptions } from 'node:child_process'
 import { buildWindowsCmdShimCommandLine, isCmdInterpretedProgram } from './windows-command-line'
 import { resolveWindowsCmdShim } from './windows-cmd-shim-resolution'
 import { resolveWindowsPathExecutable } from './windows-path-executable'
+import { withAiChildEnv } from './ai-child-env'
 import { windowsComSpec } from './windows-system-binary'
 import type { ProcessSpec } from './process-spec'
 import { assertWslDistroAllowed } from './wsl-distro-allowlist'
@@ -41,12 +42,15 @@ export function resolveSpawn(spec: ProcessSpec, platform: NodeJS.Platform): Reso
   // Direct shim resolution avoids cmd escaping, EDR obfuscation flags, and multiline-argument limits.
   const shim = resolveWindowsCmdShim(program, spec.env ?? process.env)
   if (shim) {
+    const shimEnv = shim.env ?? base.env
+    // poe2: the shim's own name says it is an AI; what it opens may be called anything.
+    const { env } = withAiChildEnv(program, args, { env: shimEnv })
     return {
       file: shim.program,
       args: [...shim.prefixArgs, ...args],
       options: {
         ...base,
-        ...(shim.env ? { env: shim.env } : {}),
+        ...(env === undefined ? {} : { env }),
         // Node must quote argv normally after replacing the caller-owned cmd line.
         windowsVerbatimArguments: undefined
       }

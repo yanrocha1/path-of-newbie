@@ -1,6 +1,41 @@
 import { registerAgentCliAutoUpdate } from '../settings/agent-cli-auto-update'
 import { app } from 'electron'
 import { registerAppHandlers } from '../app'
+// poe2: register Path of Building 2 build import/storage and calculation engine IPC.
+import { chatAttachmentStoreOf } from '../../poe2/attachments/chat-attachment-store'
+import { registerPoe2Attachments } from '../../poe2/attachments/attachments-ipc'
+import { registerPoe2AtlasHandlers } from '../../poe2/atlas/atlas-ipc'
+import { registerPoe2NotebookHandlers } from '../../poe2/notebook/notebook-ipc'
+import { registerPoe2GamePictures } from '../../poe2/game-pictures/game-pictures-ipc'
+import { registerPoe2BuildHandlers } from '../../poe2/build/build-ipc'
+import { accountNicknames } from '../../poe2/accounts/account-nicknames'
+import { registerPoe2Accounts } from '../../poe2/accounts/accounts-ipc'
+import { registerPoe2SignIn } from '../../poe2/sign-in/sign-in-ipc'
+import { registerPoe2EngineHandlers } from '../../poe2/engine/pob-engine-ipc'
+import { registerPoe2SwapHandlers } from '../../poe2/swap/swap-ipc'
+import { registerPoe2BuildTools } from '../../poe2/build-tools/build-tools-ipc'
+import { registerPoe2PathHandlers } from '../../poe2/paths/path-ipc'
+import { registerPoe2ToGameHandlers } from '../../poe2/to-game/to-game-ipc'
+import { registerPoe2Version } from '../../poe2/app-version/version-ipc'
+import { registerPoe2CopiedItem } from '../../poe2/copied-item/copied-item-ipc'
+import { registerPoe2Live } from '../../poe2/live/live-ipc'
+import { registerPieceWishes } from '../../poe2/live/piece-wishes-ipc'
+import { openTradeValues } from '../../poe2/trade-value'
+import { registerPoe2Prices } from '../../poe2/prices/prices-ipc'
+import { registerPoe2SessionHelp } from '../../poe2/session-help/session-help-ipc'
+import { registerPoe2WebHandlers } from '../../poe2/web/web-ipc'
+import { registerPoe2ReportHandlers } from '../../poe2/report/report-ipc'
+// poe2: what the AI may read on this PC, by the person's choice.
+import { registerPoe2ForgetHandler } from '../../poe2/forget-me'
+import { registerPoe2Documents } from '../../poe2/documents/documents-ipc'
+import { registerPoe2SavedDataHandlers } from '../../poe2/saved-data/saved-data-ipc'
+import { restartApp } from '../../startup/quit/app-relaunch'
+import { registerPoe2ApiKeys } from '../../poe2/api-keys/api-keys-ipc'
+import { registerPoe2GameFilesHandlers } from '../../poe2/game-files/game-files-ipc'
+import { getProfileUserDataPath } from '../../orca-profiles/profile-storage-paths'
+import { showApp } from '../../poe2/windows/glance-window'
+import { forgetWindowQuestion } from '../../poe2/windows/window-question'
+import { registerPoe2WindowsHandlers } from '../../poe2/windows/windows-ipc'
 import { registerBunAotRuntimeHandlers } from '../bun-aot-runtime'
 import { registerWslDistroUnregisteredHandler } from '../wsl/wsl-distro-unregistered-handler'
 import { canCreateWslHostService } from '../wsl/wsl-host-service-availability'
@@ -177,6 +212,45 @@ export async function registerCoreHandlers(
     registerBrowserHandlers(store)
     registerSessionHandlers(store, runtime)
     registerUIHandlers(store, { isDashboardPopoutRenderer })
+    // poe2: PoE 2 build import, offline storage, calculation engine, and change broadcast.
+    registerPoe2AtlasHandlers()
+    registerPoe2NotebookHandlers()
+    registerPoe2GamePictures()
+    const poe2BuildStore = registerPoe2BuildHandlers()
+    const poe2Folder = (): string => poe2BuildStore.getUserDataDir()
+    const poe2Engine = registerPoe2EngineHandlers(poe2BuildStore)
+    registerPoe2SwapHandlers(poe2BuildStore, poe2Engine)
+    const poe2Measurer = registerPoe2PathHandlers(poe2BuildStore, poe2Engine)
+    const poe2Live = registerPoe2Live(poe2BuildStore, poe2Engine, showApp)
+    registerPieceWishes(poe2Engine, poe2Live.wishes)
+    const poe2Prices = registerPoe2Prices(poe2Folder)
+    registerPoe2BuildTools(poe2BuildStore, poe2Engine, poe2Measurer, poe2Live, poe2Prices)
+    registerPoe2SessionHelp(poe2Folder, poe2Live.session, poe2Prices)
+    const poe2Copied = registerPoe2CopiedItem(
+      poe2BuildStore,
+      poe2Engine,
+      poe2Live.copied,
+      undefined,
+      poe2Prices,
+      openTradeValues(poe2BuildStore, poe2Prices, () => poe2Live.desk.state())
+    )
+    registerPoe2ToGameHandlers(poe2BuildStore)
+    registerPoe2Version(poe2Folder)
+    registerPoe2WebHandlers()
+    const antigravity = registerPoe2SignIn(claudeAccounts, codexAccounts, store)
+    registerPoe2Accounts(claudeAccounts, codexAccounts, store, antigravity)
+    registerPoe2ReportHandlers(poe2BuildStore, () => accountNicknames(store.getSettings()))
+    registerPoe2GameFilesHandlers()
+    registerPoe2ApiKeys()
+    const poe2Documents = registerPoe2Documents(getProfileUserDataPath)
+    registerPoe2ForgetHandler(getProfileUserDataPath, [
+      forgetWindowQuestion,
+      () => poe2Copied.forgetValues(),
+      () => poe2Live.forget(),
+      () => poe2Documents.forget()
+    ])
+    registerPoe2SavedDataHandlers(getProfileUserDataPath(), () => restartApp('renderer-request'))
+    registerPoe2WindowsHandlers((version) => poe2Engine.getTreeData(version))
     registerLazyEmulatorHandlers((id) => runtime.getEmulatorBridge()?.getIosVideoStreamUrl(id))
     registerLazyWorkspacePortHandlers(store)
     registerFilesystemHandlers(store, commitMessageAgentEnv, (path) =>
@@ -217,21 +291,13 @@ export async function registerCoreHandlers(
     })
     registerLazyNativeChatHandlers()
     registerLazyNativeChatFrameCaptureHandler()
+    // poe2: apart, because our attachments use it too.
+    const localChatAttachmentStore = chatAttachmentStoreOf(runtime)
     registerLazyClipboardHandlers((path) => resolveDesktopAuthorizedPath(path, store), {
-      localChatAttachmentStore: async () => {
-        const [
-          { ensureStructuredAgentSessionHostUnlessRefused },
-          { getAgentSessionAttachmentStore }
-        ] = await Promise.all([
-          import('../../runtime/agent-session/installation/structured-agent-session-host-refusal'),
-          import('../../native-chat/agent-session-attachments/agent-session-attachment-store-registry')
-        ])
-        await ensureStructuredAgentSessionHostUnlessRefused(() =>
-          runtime.ensureStructuredAgentSessionHost()
-        )
-        return getAgentSessionAttachmentStore()
-      }
+      localChatAttachmentStore
     })
+    // poe2: any file the person attaches, kept in the same store.
+    registerPoe2Attachments(localChatAttachmentStore, poe2Engine)
     registerUpdaterHandlers()
     registerLazySpeechHandlers(store, commitMessageAgentEnv)
     void hostsReady.catch((error: unknown) =>

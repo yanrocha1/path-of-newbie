@@ -1,5 +1,34 @@
-import { describe, expect, it } from 'vitest'
-import { normalizePrivilegedExternalUrl } from './privileged-window-navigation'
+import { describe, expect, it, vi } from 'vitest'
+import {
+  installPrivilegedWindowNavigationPolicy,
+  normalizePrivilegedExternalUrl
+} from './privileged-window-navigation'
+
+const opened = vi.hoisted(() => ({ system: vi.fn(), browser: vi.fn(async () => undefined) }))
+vi.mock('electron', () => ({ shell: { openExternal: opened.system } }))
+vi.mock('../../poe2/sign-in/open-in-browser', () => ({ openInBrowser: opened.browser }))
+
+it('poe2: opens the trade site once, and every other address as before', () => {
+  const trade = 'https://www.pathofexile.com/trade2'
+  const login = 'https://claude.ai/login'
+  let open = (_details: { url: string }): unknown => null
+  let navigate = (_event: unknown, _url: string): void => {}
+  installPrivilegedWindowNavigationPolicy({
+    getURL: () => 'file:///C:/app/index.html',
+    setWindowOpenHandler: (handler: typeof open) => (open = handler),
+    on: (_name: string, handler: typeof navigate) => (navigate = handler)
+  } as never)
+  const preventDefault = vi.fn()
+  expect(open({ url: trade })).toEqual({ action: 'deny' })
+  open({ url: trade })
+  navigate({ preventDefault }, trade)
+  expect(preventDefault).toHaveBeenCalledOnce()
+  expect(opened.browser).toHaveBeenCalledExactlyOnceWith(trade)
+  expect(opened.system).not.toHaveBeenCalled()
+  open({ url: login })
+  navigate({ preventDefault }, login)
+  expect(opened.system.mock.calls).toEqual([[login], [login]])
+})
 
 describe('normalizePrivilegedExternalUrl', () => {
   it('allows exact Orca support mailto and safe http(s) URLs', () => {

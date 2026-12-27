@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024"><defs><linearGradient id="hood" x2=".45" y2="1"><stop stop-color="#b84324"/><stop offset="1" stop-color="#76251b"/></linearGradient><linearGradient id="rim" x2=".45" y2="1"><stop stop-color="#ffad58"/><stop offset="1" stop-color="#ed602c"/></linearGradient><linearGradient id="bone" x2=".45" y2="1"><stop stop-color="#ffebd0"/><stop offset="1" stop-color="#e9bf95"/></linearGradient></defs>
+<path fill="#1b1413" stroke="#df783b" stroke-width="34" stroke-linejoin="round" d="M486 210Q440 70 580 58Q700 40 830 110Q952 180 944 330Q900 270 846 262L856 330Q800 280 760 282Q850 380 860 540L872 850Q800 936 520 962Q236 940 158 850L166 540Q190 260 486 210Z"/>
+<path fill="url(#hood)" d="M520 224Q490 96 590 90Q700 78 808 140Q896 194 910 268Q850 226 800 230L812 276Q720 220 650 236Z"/>
+<path fill="url(#bone)" d="M202 544Q226 262 520 250Q800 262 824 544L832 640L520 700L196 640Z"/>
+<path fill="#c98f63" d="M650 270Q806 330 824 544L832 640L690 668Q740 440 650 270Z" opacity=".6"/>
+<path fill="#1b1413" d="M206 480Q510 400 820 480Q836 560 820 640Q520 590 206 640Q190 560 206 480Z"/>
+<ellipse cx="388" cy="546" rx="82" ry="66" fill="#fbe4ce"/><ellipse cx="424" cy="562" rx="32" ry="34" fill="#1b1413"/>
+<ellipse cx="650" cy="542" rx="70" ry="56" fill="#fbe4ce"/><ellipse cx="620" cy="560" rx="27" ry="29" fill="#1b1413"/>
+<path fill="url(#rim)" d="M176 464Q510 376 846 464L842 508Q510 424 180 508Z"/>
+<path fill="url(#rim)" d="M484 244L560 244L572 450L548 760L520 800L492 760L470 450Z"/>
+<path fill="url(#bone)" d="M194 654Q360 612 484 616L496 770L520 830L546 770L556 616Q680 612 834 654L840 832Q740 906 520 926Q290 906 190 832Z"/>
+<path fill="#c98f63" d="M700 624L834 654L840 832Q760 890 640 912Q720 780 700 624Z" opacity=".6"/>
+<path stroke="#1b1413" stroke-width="22" stroke-linecap="round" d="M286 716L300 838M362 704L374 858M668 704L658 858M746 716L732 838"/>
+<circle cx="226" cy="480" r="17" fill="#76251b"/><circle cx="800" cy="480" r="17" fill="#76251b"/>
+</svg>

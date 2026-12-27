@@ -3,11 +3,20 @@ import { homedir } from 'node:os'
 import { join } from 'node:path'
 import { isDefinitiveAbsence } from '../../../shared/errors/definitive-filesystem-absence'
 import type { CodexSystemDefaultIdentity } from '../../../shared/agent-accounts/managed-account-types'
+import { loginFilesClosed, loginFileState } from '../../../shared/poe2/login-files'
+import { readOfficialCodexIdentity } from '../../poe2/accounts/official-identity'
 import {
   readCodexAuthIdentity,
   type CodexAuthIdentity as ResolvedCodexIdentity
 } from './codex-auth-identity'
 import { ManagedCodexHomeTemporarilyUnavailableError } from '../managed-homes/host-codex-managed-home-ownership'
+
+const NOT_TOLD: ResolvedCodexIdentity = {
+  email: null,
+  providerAccountId: null,
+  workspaceLabel: null,
+  workspaceAccountId: null
+}
 
 const API_KEY_AUTH_MODES = new Set(['apikey', 'bedrockApiKey', 'bedrockAccessKeys'])
 
@@ -54,9 +63,8 @@ export class CodexAccountIdentity {
     managedHomePath: string,
     expectedAccountId: string
   ): Promise<ResolvedCodexIdentity> {
-    return this.readFromTrustedHome(
-      await this.assertManagedHomePath(managedHomePath, expectedAccountId)
-    )
+    const home = await this.assertManagedHomePath(managedHomePath, expectedAccountId)
+    return loginFilesClosed() ? readOfficialCodexIdentity(home) : this.readFromTrustedHome(home)
   }
 
   /** `trustedHomePath` has already passed the managed-home ownership check. */
@@ -65,6 +73,9 @@ export class CodexAccountIdentity {
     validate?: (auth: string) => boolean
   ): ResolvedCodexIdentity {
     const authFilePath = join(trustedHomePath, 'auth.json')
+    if (loginFilesClosed()) {
+      return NOT_TOLD
+    }
     let contents: string
     try {
       contents = readFileSync(authFilePath, 'utf-8')
@@ -107,6 +118,10 @@ export class CodexAccountIdentity {
 
   // Resolve the system default live from ~/.codex rather than stored managed-account identity.
   resolveSystemDefault(usesProviderAuth: boolean): CodexSystemDefaultIdentity {
+    if (loginFilesClosed()) {
+      const present = loginFileState(join(homedir(), '.codex', 'auth.json')) === 'present'
+      return this.systemDefaultIdentity(present, present ? 'oauth' : 'none')
+    }
     let contents: string
     try {
       contents = readFileSync(join(homedir(), '.codex', 'auth.json'), 'utf-8')

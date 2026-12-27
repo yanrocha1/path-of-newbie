@@ -252,7 +252,7 @@ Conecte ao app desktop para monitorar e conduzir seus agentes pelo celular.
 
 ## Desenvolvimento
 
-Quer contribuir ou rodar localmente? Veja nosso guia [CONTRIBUTING.md](../../.github/CONTRIBUTING.md).
+Quer contribuir ou rodar localmente? Veja nosso guia [CONTRIBUTING.md](../orca/CONTRIBUTING.md).
 
 <a href="https://github.com/stablyai/orca/graphs/contributors">
   <img src="https://contrib.rocks/image?repo=stablyai/orca" alt="Contribuidores do Orca" />

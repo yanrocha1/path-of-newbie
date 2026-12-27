@@ -1,0 +1,45 @@
+import type { LevelingPlan, LevelingText } from './leveling-types'
+
+export const POE2_LEVELING_CHANNELS = {
+  get: 'poe2-leveling:get',
+  mark: 'poe2-leveling:mark',
+  choose: 'poe2-leveling:choose',
+  readCampaign: 'poe2-leveling:read-campaign',
+  sayCampaign: 'poe2-leveling:say-campaign',
+  /** Main to window: the plan is another one now. */
+  changed: 'poe2-leveling:changed'
+} as const
+
+/** What the person said of the campaign; null until they answer. */
+export type SaidCampaign = 'done' | 'not-yet' | null
+
+/** The answer of whoever plays the build on the screens. */
+export type CampaignNow = {
+  readonly answer: SaidCampaign
+  /** To give back with an answer, so that it is never of another one who came in meanwhile. */
+  readonly whose: string
+  /** Nobody ever answered in this version of the app. */
+  readonly isNew: boolean
+}
+
+export type Poe2LevelingApi = {
+  /** Of the build on the screens, by the path in use. Null without a build. */
+  get: () => Promise<LevelingPlan | null>
+  /** Marks a step or takes its mark away, also one the game told. False when it was not saved. The
+   *  marks are of the build: another path of it has the same ones. */
+  mark: (step: string, done: boolean) => Promise<boolean>
+  /** Says which option of a bonus the person took, and marks it. Null takes only the option away. */
+  choose: (step: string, option: string | null) => Promise<boolean>
+  readCampaign: () => Promise<CampaignNow>
+  /** On the disk before it answers. False when the screens are of another one now. A null `whose` is
+   *  the one answer an older version had for every character, and it goes over nothing. */
+  sayCampaign: (answer: Exclude<SaidCampaign, null>, whose: string | null) => Promise<boolean>
+  /** Another build, path, level or act, a mark, or what the AI wrote: ask again with `get`. */
+  onChanged: (callback: () => void) => () => void
+}
+
+/** What the button that asks for the leveling writes in the conversation. */
+export const LEVELING_ASK: LevelingText = {
+  pt: 'Monta o leveling da minha build, ato por ato.',
+  en: 'Set up the leveling of my build, act by act.'
+}

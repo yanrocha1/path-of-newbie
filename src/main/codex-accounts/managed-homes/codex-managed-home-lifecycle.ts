@@ -1,6 +1,14 @@
-import { mkdirSync, readFileSync, realpathSync, rmSync, writeFileSync, type Dirent } from 'node:fs'
+import {
+  mkdirSync,
+  readFileSync,
+  realpathSync,
+  renameSync,
+  rmSync,
+  writeFileSync,
+  type Dirent
+} from 'node:fs'
 import { readdir, rm } from 'node:fs/promises'
-import { join, resolve, sep } from 'node:path'
+import { dirname, join, resolve, sep } from 'node:path'
 import { isDefinitiveAbsence } from '../../../shared/errors/definitive-filesystem-absence'
 import {
   WINDOWS_RM_MAX_RETRIES,
@@ -23,6 +31,7 @@ import {
 } from '../../codex/history/shared-store/codex-account-history-cleanup-manifest'
 import { ManagedCodexHomeTemporarilyUnavailableError } from './host-codex-managed-home-ownership'
 import type { CodexManagedHomePath } from './codex-managed-home-path'
+import { loginFilesClosed } from '../../../shared/poe2/login-files'
 
 const WSL_MANAGED_HOME_TIMEOUT_MS = 5_000
 
@@ -139,6 +148,17 @@ export class CodexManagedHomeLifecycle {
       throw new Error('A Codex home directory path is required.')
     }
     const resolvedSourceHome = resolve(trimmed)
+    if (loginFilesClosed()) {
+      const target = await this.paths.assert(managedHomePath, accountId)
+      // Only a sign-in this app has just finished inside the account's own folder may move up.
+      if (dirname(resolvedSourceHome) !== resolve(target)) {
+        throw new Error(
+          'Sign in to the account here. A login is never brought from another folder.'
+        )
+      }
+      renameSync(join(resolvedSourceHome, 'auth.json'), join(target, 'auth.json'))
+      return
+    }
     let sourceAuthContents: string
     try {
       sourceAuthContents = readFileSync(join(resolvedSourceHome, 'auth.json'), 'utf-8')

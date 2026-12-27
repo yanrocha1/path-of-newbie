@@ -34,6 +34,7 @@ import {
   processHostExportsPresentAsync
 } from './daemon-host-inventory-roots'
 import { daemonHostStagingName } from './daemon-host-reclaim'
+import { POE2_APP_IDENTITY } from '../../../../shared/poe2/app-identity'
 
 // Copy the Electron runtime outside NSIS's install-directory kill zone; failures fall back to the install runtime.
 
@@ -43,8 +44,8 @@ export type RelocatedDaemonHost = {
 }
 
 const HOST_SUBDIR = 'daemon-host'
-// Keep runtimes out of roaming storage; match the NSIS uninstall root in config/nsis/orca-installer-hooks.nsh.
-const LOCAL_HOST_ROOT_NAME = 'Orca'
+// poe2: isolate %LOCALAPPDATA% daemon-host mirror from installed Orca.
+const LOCAL_HOST_ROOT_NAME = POE2_APP_IDENTITY.localDataDirName
 
 // Match getDaemonEntryPath() so relocation copies the same entry the install runtime would fork.
 function resolveEntrySourcePath(resourcesPath: string, observedEntryPath?: string): string {

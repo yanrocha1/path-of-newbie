@@ -1,0 +1,34 @@
+# Recebe os relatos do Path of Newbie. Sem número de conta, de armazém nem chave: o programa da
+# Cloudflare acha a conta por quem entrou nele e cria o armazém na primeira publicação.
+# Se ele escrever um "id" aqui depois de publicar, não mande essa linha para o repositório.
+name = "relatos-path-of-newbie"
+main = "servico.ts"
+compatibility_date = "2026-11-01"
+workers_dev = true
+preview_urls = false
+send_metrics = false
+
+[[kv_namespaces]]
+binding = "RELATOS"
+
+# Quem conta os relatos, um de cada vez. "sqlite" é o tipo que existe no plano gratuito.
+[[durable_objects.bindings]]
+name = "PORTEIRO"
+class_name = "Porteiro"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Porteiro"]
+
+# Nada do que chega vai para os registros da Cloudflare.
+[observability]
+enabled = false
+
+[vars]
+# Relatos aceitos de um mesmo endereço de internet em uma hora.
+POR_HORA = "10"
+# Relatos aceitos por dia, de todo mundo junto.
+POR_DIA = "40"
+# Megabytes aceitos por dia, e guardados ao todo.
+MB_POR_DIA = "100"
+MB_AO_TODO = "900"

@@ -1,0 +1,49 @@
+import { ipcMain } from 'electron'
+import { POE2_LAST_VALUES_CHANNELS } from '../../../shared/poe2/copied-item'
+import { sendToTrustedUIRenderer } from '../../ipc/ui'
+import type { PriceDesk } from '../prices/price-desk'
+import type { TradeValueDesk } from '../trade-value'
+import { onlyApp } from '../live/live-ipc-guards'
+import { knownId } from './known-id'
+import { createLastValues } from './last-values-desk'
+
+type LastValues = ReturnType<typeof createLastValues>
+
+export function openLastValues(of: {
+  readonly folder: () => string
+  readonly asksSite: () => boolean
+  readonly values: TradeValueDesk | null
+  readonly prices: Pick<PriceDesk, 'of' | 'ofStack'> | null
+}): LastValues {
+  const { folder, asksSite, values, prices } = of
+  const lastValues = createLastValues({
+    folder,
+    asksSite,
+    worthOf: values?.of ?? null,
+    priceOf: ({ head: { name, base, rarity }, text }) =>
+      rarity === 'unique'
+        ? name && base
+          ? (prices?.of(name, base) ?? null)
+          : null
+        : (prices?.ofStack(text) ?? null),
+    changed: () => sendToTrustedUIRenderer(POE2_LAST_VALUES_CHANNELS.changed, lastValues.state())
+  })
+  return lastValues
+}
+
+export function registerLastValues(
+  lastValues: Pick<LastValues, 'state' | 'searchAgain'>,
+  ready: Promise<unknown>
+): void {
+  ipcMain.handle(POE2_LAST_VALUES_CHANNELS.get, async (event) => {
+    onlyApp(event)
+    await ready
+    return lastValues.state()
+  })
+  ipcMain.handle(POE2_LAST_VALUES_CHANNELS.searchAgain, async (event, raw: unknown) => {
+    onlyApp(event)
+    const id = knownId(raw)
+    await ready
+    await lastValues.searchAgain(id)
+  })
+}

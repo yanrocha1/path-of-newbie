@@ -18,7 +18,7 @@ import {
   markCopiedResource,
   targetIsOwnedFallbackCopy
 } from './codex-managed-home-resource-copy-marker'
-import { syncSystemCodexRulesIntoManagedHome } from './codex-managed-home-rules'
+import { removeSystemCodexRulesFromManagedHome } from './codex-managed-home-rules'
 import { observe, observeResolvedPathEntry } from '../codex-path-observation'
 
 const CODEX_GLOBAL_INSTRUCTIONS_ENTRY = 'AGENTS.md'
@@ -93,10 +93,12 @@ export function getOrcaUserDataPath(): string {
 export function syncSystemCodexResourcesIntoManagedHome(managedHomePath?: string): void {
   const targetHome = managedHomePath ?? getOrcaManagedCodexHomePath()
   const systemHomePath = getSystemCodexHomePath()
+  // poe2: nothing of the person's own Codex comes in; a rule of theirs would skip the app's question.
   for (const entryName of CODEX_SYSTEM_RESOURCE_ENTRIES) {
-    linkSystemCodexResource(systemHomePath, targetHome, entryName)
+    const [target, source] = [join(targetHome, entryName), join(systemHomePath, entryName)]
+    removeCopiedResourceIfOwned(target, targetHome, entryName, source)
   }
-  syncSystemCodexRulesIntoManagedHome(systemHomePath, targetHome)
+  removeSystemCodexRulesFromManagedHome(targetHome)
 }
 
 export function syncCodexGlobalInstructionsIntoManagedHome({

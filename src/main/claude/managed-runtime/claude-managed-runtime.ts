@@ -12,6 +12,8 @@ import { followLatestRelease } from '../../node-runtime/managed-runtime-latest-r
 import { requireRuntimeAnswersVersion } from '../../node-runtime/managed-runtime-version-check'
 import { isMuslHost } from '../../node-runtime/linux-libc-probe'
 import { claudeManagedSettingsFile } from '../configuration/claude-managed-settings-file'
+// poe2: verify every hop and final URL on Claude release metadata lookups too.
+import { fetchAllowedManagedRuntimeResponse } from '../../poe2/ai/managed-runtime-policy'
 
 const RELEASES = 'https://downloads.claude.ai/claude-code-releases'
 
@@ -77,12 +79,23 @@ async function fetchLatestPin(signal?: AbortSignal): Promise<ManagedRuntimePin |
     return null
   }
   const { fetch } = getMainHttpClient()
-  const versionResponse = await fetch(`${RELEASES}/${await claudeUpdateChannel()}`, { signal })
+  // poe2: manual redirects and non-empty HTTPS final URL check on release and manifest lookups.
+  const versionResponse = await fetchAllowedManagedRuntimeResponse({
+    agent: 'claude',
+    url: `${RELEASES}/latest`,
+    purpose: 'metadata',
+    fetcher: fetch,
+    signal
+  })
   if (!versionResponse.ok) {
     throw new Error(`Claude release lookup failed (${versionResponse.status})`)
   }
   const version = (await versionResponse.text()).trim()
-  const manifestResponse = await fetch(`${RELEASES}/${encodeURIComponent(version)}/manifest.json`, {
+  const manifestResponse = await fetchAllowedManagedRuntimeResponse({
+    agent: 'claude',
+    url: `${RELEASES}/${encodeURIComponent(version)}/manifest.json`,
+    purpose: 'metadata',
+    fetcher: fetch,
     signal
   })
   if (!manifestResponse.ok) {

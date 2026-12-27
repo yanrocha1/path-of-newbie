@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import type * as CloudAuthConfigModule from './profile-cloud-auth-config'
 import type { OrcaCloudSession } from '../cloud-session/profile-cloud-session-store'
 import type { OrcaProfileSummary } from '../../../shared/orca-profiles/orca-profiles'
 
@@ -11,6 +12,33 @@ const state = vi.hoisted(
     profile: null
   })
 )
+
+// poe2: Orca Cloud is off in this app; a fixture config keeps the code behind it covered.
+vi.mock('./profile-cloud-auth-config', async (importOriginal) => {
+  const base = 'https://auth.example.test'
+  const auth = `${base}/v1/desktop/auth`
+  return {
+    ...(await importOriginal<typeof CloudAuthConfigModule>()),
+    getOrcaCloudAuthConfig: () => ({
+      configured: true,
+      config: {
+        apiBaseUrl: base,
+        authorizeEndpoint: `${auth}/authorize`,
+        sessionEndpoint: `${auth}/session`,
+        refreshEndpoint: `${auth}/refresh`,
+        capabilitiesEndpoint: `${auth}/capabilities`,
+        profileEndpoint: `${auth}/profile`,
+        orgEndpoint: `${auth}/org`,
+        logoutEndpoint: `${auth}/logout`,
+        relayTokenEndpoint: `${auth}/relay-token`,
+        connectorTokenEndpoint: `${auth}/connector-token`,
+        relayDirectorUrl: base,
+        clientId: 'orca-desktop',
+        scope: 'openid'
+      }
+    })
+  }
+})
 
 vi.mock('../profile-index-store', () => ({
   ensureActiveOrcaProfile: () => ({

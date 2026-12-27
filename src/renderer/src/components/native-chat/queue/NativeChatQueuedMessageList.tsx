@@ -2,6 +2,8 @@ import { NativeChatQueuedMessageRows } from './NativeChatQueuedMessageRows'
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
 import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
+import { useInsideCompanion } from '@/poe2/chat/companion-surface'
+import { useCannotSend } from '@/poe2/chat/use-cannot-send'
 import {
   NativeChatQueuedMessageCard,
   queuedMessageCardCaption
@@ -48,7 +50,14 @@ export function NativeChatQueuedMessageList({
   const unitRef = useRef<HTMLSpanElement>(null)
   const listRef = useRef<HTMLUListElement>(null)
   const moreRef = useRef<HTMLButtonElement>(null)
-  const { cards, pause, sendAll } = controller
+  const { cards, pause } = controller
+  const cannotSend = useCannotSend()
+  const plain = useInsideCompanion()
+  // poe2: one that cannot be sent would hold all of them; and while the AI answers ours just wait.
+  const sendAll =
+    (plain && controller.isWorking) || cards.some((card) => cannotSend(card.returnedRejection))
+      ? undefined
+      : controller.sendAll
   const listId = useId()
   const [expanded, setExpanded] = useState(true)
   // The person unfolded a queue the dock had folded for room; that choice wins until the queue empties.

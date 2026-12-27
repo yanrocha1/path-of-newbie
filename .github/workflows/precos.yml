@@ -1,0 +1,55 @@
+name: Preços
+
+# Só roda no repositório que tem a variável PRECOS_GIST. Sem ela o trabalho é pulado: termina sem erro,
+# não abre máquina nenhuma e não pede nada à fonte.
+# Duas vezes por dia (6h23 e 18h23 de Brasília), para pedir pouco à fonte, e fora da virada da hora, quando o GitHub mais atrasa.
+# Mudou aqui, mude também "horasEntreColetas" no config.json.
+on:
+  schedule:
+    - cron: '23 9,21 * * *'
+  workflow_dispatch:
+    inputs:
+      liberar:
+        description: 'Gravar sem comparar com o arquivo no ar (primeira vez, liga nova ou depois de conferir os preços)'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: precos
+  cancel-in-progress: false
+
+jobs:
+  precos:
+    if: vars.PRECOS_GIST != ''
+    # A máquina menor, que já traz o Node.
+    runs-on: ubuntu-slim
+    timeout-minutes: 5
+    defaults:
+      run:
+        working-directory: precos
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: precos
+      - name: Coletar
+        id: coleta
+        run: node coletar.mjs
+        env:
+          PRECOS_NO_AR: https://gist.githubusercontent.com/${{ github.repository_owner }}/${{ vars.PRECOS_GIST }}/raw/unicos.json
+          PRECOS_A_MAO: ${{ github.event_name == 'workflow_dispatch' }}
+          PRECOS_LIBERAR: ${{ inputs.liberar || false }}
+      # O único passo que recebe a chave. Não usa nada de terceiros.
+      - name: Gravar no gist
+        if: steps.coleta.outputs.publicar == 'true'
+        run: node gravar-gist.mjs
+        env:
+          PRECOS_GIST: ${{ vars.PRECOS_GIST }}
+          PRECOS_GIST_CHAVE: ${{ secrets.PRECOS_GIST_CHAVE }}
+      # Deixa a execução vermelha, depois de gravar o estado, para o GitHub avisar por e-mail.
+      - name: Avisar
+        if: steps.coleta.outputs.alerta == 'true'
+        run: echo 'Sem preços novos. O motivo está no passo Coletar e no estado do arquivo.'; exit 1

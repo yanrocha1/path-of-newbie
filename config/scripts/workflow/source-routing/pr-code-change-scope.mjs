@@ -17,7 +17,8 @@ const DOCS_ONLY_FILES = new Set([
   'CLAUDE.md',
   'Agents.md',
   'Claude.md',
-  '.github/CONTRIBUTING.md',
+  'CONTRIBUTING.md', // poe2: ours, at the root
+  'SECURITY.md',
   '.github/pull_request_template.md',
   '.github/CODEOWNERS'
 ])

@@ -1,0 +1,29 @@
+/* The card of a build to put in use, over the look of .poe2-swap. */
+.use-build > header > b {
+  overflow-wrap: anywhere;
+}
+.use-build .use-sides {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: var(--poe2-space-2) var(--poe2-space-3);
+  margin: 0 0 var(--poe2-space-2);
+}
+.use-build .use-sides > div {
+  min-width: 0;
+  padding-top: var(--poe2-space-1);
+  border-top: 1px solid var(--poe2-line);
+}
+.use-build .use-sides > [data-next] {
+  border-top-color: var(--poe2-accent);
+}
+.use-build .use-sides dt {
+  color: var(--poe2-muted);
+  font-size: 13px;
+}
+.use-build .use-sides dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.use-build .swap-buttons {
+  margin-top: var(--poe2-space-3);
+}

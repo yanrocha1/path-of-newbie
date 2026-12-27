@@ -1,6 +1,7 @@
 import type { Options as ClaudeAgentSdkOptions } from '@anthropic-ai/claude-agent-sdk'
 import { claudeLaunchServers } from '../../../bots/bot-tools-claude'
 import { botToolsOffInstruction } from '../../../bots/bot-launch-tools'
+import { GAME_FILES_SERVER } from '../../../../shared/poe2/game-files'
 import type { SessionMcpTools } from '../../../mcp-servers/session-mcp-tools'
 import type { ReadOnlySessionMode } from '../../../bots/bot-look-around-policy'
 import {
@@ -11,6 +12,7 @@ import {
   type ClaudeReadOnlyOptions,
   claudeReadOnlyOptions
 } from '../../claude-structured-read-only-options'
+import { claudeGameFilesServer } from '../../../poe2/game-files/mcp-answers'
 import type { ClaudeLaunchFlags } from './claude-structured-launch-flags'
 
 /** What a chat adds over the base launch: its instructions, a read-only session's limits, and a
@@ -20,6 +22,7 @@ export async function claudeBotSessionOptions(
   basis: {
     instructions(linkedSkills?: string | null): Promise<string | null>
     readOnly?: ReadOnlySessionMode | null
+    record?: { sessionId: string }
   },
   linked: readonly LinkedSkillProject[],
   tools: SessionMcpTools,
@@ -30,6 +33,10 @@ export async function claudeBotSessionOptions(
 > {
   // Claude loads every linked project's skills, so the section lists none as unloaded.
   const own = await basis.instructions(linkedSkillsSection(linked, []))
+  // poe2: fail closed if companion instructions are missing for a game-helper launch.
+  if (basis.readOnly === 'game-helper' && !own?.trim()) {
+    throw new Error('Claude cannot start without companion instructions.')
+  }
   // Managed settings that refuse --mcp-config would stop Claude starting; it starts without them.
   const toolsOff = tools.servers.length > 0 && refused.mcpConfig
   // Only a bot's own tools are announced off; the host list's go quietly (its settings page says why).
@@ -43,9 +50,13 @@ export async function claudeBotSessionOptions(
     ...(instructions
       ? { systemPrompt: { type: 'preset', preset: 'claude_code', append: instructions } }
       : {}),
-    ...(basis.readOnly ? claudeReadOnlyOptions(basis.readOnly) : {}),
+    ...(basis.readOnly ? claudeReadOnlyOptions(basis.readOnly, basis.record?.sessionId) : {}),
     ...(tools.servers.length > 0 && !toolsOff
       ? { mcpServers: claudeLaunchServers(tools), mcpServersDelivery }
+      : {}),
+    // poe2: the app's own reading tools, the only server a game-helper launch has.
+    ...(basis.readOnly === 'game-helper' && basis.record
+      ? { mcpServers: { [GAME_FILES_SERVER]: claudeGameFilesServer(basis.record.sessionId) } }
       : {})
   }
 }

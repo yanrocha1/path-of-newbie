@@ -23,7 +23,8 @@ export const LOOK_AROUND_REFUSAL =
 
 /** How a read-only session is held: a look reads through the allow-list below; a reply-only run
  *  (a tidy-up, whose inputs are all in its prompt) gets no tools, hooks or Orca commands at all. */
-export type ReadOnlySessionMode = 'look-around' | 'reply-only'
+// poe2: 'game-helper' is every conversation of this app; its limits are in main/poe2/ai.
+export type ReadOnlySessionMode = 'look-around' | 'reply-only' | 'game-helper'
 
 /** A reply-only run needs no tools at all, so every agent runs it tool-free: launches that can't
  *  turn tools off refuse every request and are stopped at their first tool call. */

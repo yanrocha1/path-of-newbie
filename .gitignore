@@ -3,6 +3,9 @@ tsconfig.*.tsbuildinfo
 # Exclude accidental tsc output; retain hand-authored declarations below.
 src/**/*.js
 src/**/*.d.ts
+# poe2: written by hand; index.html loads it as is.
+!src/renderer/public/poe2-start-failure.js
+!src/renderer/public/poe2-start-report.js
 /electron.vite.config.js
 /electron.vite.config.d.ts
 !src/main/types/hosted-git-info.d.ts
@@ -110,11 +113,16 @@ docs/**
 !docs/mobile-terminal-shortcut-bar.md
 !docs/connectors/
 !docs/connectors/**
+# poe2: our own documents.
+!docs/path-of-newbie/
+!docs/path-of-newbie/**
 
 .stably/*
 !.stably/docs/
 .playwright-cli
 .validate-ui-screenshots/
+# poe2: the person's own Atlas data (docs/path-of-newbie/ATLAS.md) never goes to the repository.
+atlas.json
 validation-screenshots/
 .stably-browser
 
@@ -163,3 +171,6 @@ ci-shards/
 /.build/windows-native-benchmark/
 
 .local/static-analysis-research/
+
+# poe2: a test off Windows writes to a folder literally named like a Windows path
+/C:*

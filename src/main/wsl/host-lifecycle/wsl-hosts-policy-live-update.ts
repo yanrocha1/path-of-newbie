@@ -89,9 +89,16 @@ export class WslHostsPolicyLiveUpdater extends ReleaseAssetPolicyLiveUpdater<Wsl
   }
 }
 
+// poe2: never download wsl-hosts-policy from stablyai/orca GitHub releases.
+const isWslPolicyLiveUpdateDisabled = (): boolean => true
+
 /** Fetches only where the launch environment opened the gate, even while a cached block closes it. */
 export function startWslHostsPolicyLiveUpdates(): void {
-  if (process.platform !== 'win32' || !isWslHostsInternalGateOpen(process.env)) {
+  if (
+    isWslPolicyLiveUpdateDisabled() ||
+    process.platform !== 'win32' ||
+    !isWslHostsInternalGateOpen(process.env)
+  ) {
     return
   }
   const environment = getAppEnvironment()

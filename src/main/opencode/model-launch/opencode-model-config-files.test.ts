@@ -5,6 +5,11 @@ import { expect, it } from 'vitest'
 import { openCodeModelConfigFiles } from './opencode-model-config-files'
 import { createAcpModelCatalogProbe } from '../../acp/discovery/acp-model-catalog-probe'
 import { acpLaunchSpecFor } from '../../acp/launch/acp-launch-registry'
+import {
+  forgetPretendKeys,
+  keyChat,
+  pretendKeys
+} from '../../poe2/api-keys/pretend-keys.test-support'
 import type { AcpLaunchSpec } from '../../acp/launch/acp-launch-contract'
 import type { OpenCodeAgentSessionAccountHome } from '../../../shared/agent-session/lifecycle/accounts/agent-session-account-home'
 
@@ -17,6 +22,8 @@ it.each(['opencode', 'opencode2'])(
   're-stamps the %s catalog when an OpenCode config file it reads changes',
   async (agent) => {
     const root = await mkdtemp(join(tmpdir(), 'orca-opencode-catalog-stamp-'))
+    // poe2: `opencode2` is the AI of the person's own key, and lists nothing without one.
+    pretendKeys(root, ['deepseek'], keyChat('deepseek/deepseek-chat'))
     try {
       const home = join(root, 'home')
       const workspace = join(root, 'work', 'repo')
@@ -71,6 +78,7 @@ it.each(['opencode', 'opencode2'])(
         previous = next
       }
     } finally {
+      forgetPretendKeys()
       await rm(root, { recursive: true, force: true })
     }
   }

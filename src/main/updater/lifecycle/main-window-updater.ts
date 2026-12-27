@@ -173,12 +173,18 @@ async function setupAutoUpdaterWithAppProxy(
   )
 }
 
+// poe2: auto-update is permanently disabled in this fork.
+const isAutoUpdateDisabled = (): boolean => true
+
 /** Headless serve has no window-driven setup; defer the slow require past readiness so remote updater support becomes available (#22261). */
 export function setupHeadlessServeAutoUpdater(
   nativeSettings: NativeSettingsProjection,
   runtime: Pick<OrcaRuntimeService, 'getAgentStatusSnapshotFn'>,
   options: UpdaterSetupHooks
 ): void {
+  if (isAutoUpdateDisabled()) {
+    return
+  }
   setImmediate(() => {
     void setupAutoUpdaterWithAppProxy(null, nativeSettings, {
       ...options,
@@ -201,6 +207,10 @@ export function scheduleMainWindowAutoUpdaterSetup(
   nativeSettings: NativeSettingsProjection,
   options?: UpdaterSetupHooks
 ): void {
+  // poe2: auto-update disabled in fork.
+  if (isAutoUpdateDisabled()) {
+    return
+  }
   // Cold Windows/Defender makes electron-updater require slow (#7225); defer past paint, with a timer for crash-looping renderers.
   let updaterSetupFallback: ReturnType<typeof setTimeout> | null = null
   let updaterSetupAfterPaint: ReturnType<typeof setTimeout> | null = null

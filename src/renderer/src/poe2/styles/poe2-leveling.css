@@ -1,0 +1,539 @@
+/* The leveling: the next step as the title, the road of its act, the gems and the acts. */
+@scope (.poe2) to (.poe2-native) {
+  .lv-atlas {
+    display: flex;
+    flex-direction: column;
+    min-height: 100%;
+  }
+  .lv-atlas > :last-child {
+    flex: 1;
+    min-height: 0;
+  }
+  .lv-parts {
+    display: flex;
+    flex: none;
+    gap: var(--poe2-space-4);
+    padding: var(--poe2-space-1) var(--poe2-gutter);
+    border-bottom: 1px solid var(--poe2-line);
+  }
+  .lv-parts button {
+    gap: var(--poe2-space-1);
+    min-height: 36px;
+    color: var(--poe2-quiet);
+    font-size: 15px;
+  }
+  .lv-parts button:hover {
+    color: var(--poe2-text);
+  }
+  .lv-parts button[aria-pressed='true'] {
+    color: var(--poe2-hot);
+    font-weight: 600;
+  }
+
+  .lv-way {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    grid-template-rows: auto minmax(236px, 1fr) auto auto;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--poe2-space-4);
+    min-height: 100%;
+    padding: var(--poe2-space-5) var(--poe2-gutter) var(--poe2-space-4);
+    overflow: clip;
+  }
+  .lv-way > .class-art {
+    position: absolute;
+    z-index: -1;
+    width: min(46%, 640px);
+  }
+  .lv-way > header {
+    display: grid;
+    align-content: start;
+    gap: var(--poe2-space-2);
+    justify-items: start;
+    /* The road stays where it is while the title speaks of another step. */
+    min-height: 264px;
+  }
+  .lv-way > header[data-tall] {
+    min-height: 304px;
+  }
+  .lv-way h1 {
+    max-width: 17em;
+    font-size: 60px;
+    line-height: 1.12;
+    text-wrap: balance;
+  }
+  .lv-way h1[data-long] {
+    font-size: 42px;
+  }
+  .lv-spoilers {
+    gap: var(--poe2-space-1);
+    min-height: 28px;
+    color: var(--poe2-quiet);
+    font-size: 14px;
+  }
+  .lv-spoilers:hover,
+  .lv-spoilers[data-on] {
+    color: var(--poe2-hot);
+  }
+  .lv-more,
+  .lv-note {
+    max-width: min(640px, 62%);
+    margin: 0;
+    color: var(--poe2-muted);
+    font-size: 16px;
+  }
+  .lv-more > span {
+    display: -webkit-box;
+    margin-top: 4px;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+  .lv-do {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--poe2-space-2) var(--poe2-space-3);
+    margin-top: var(--poe2-space-1);
+  }
+  .lv-do > :is(.primary, .secondary) {
+    white-space: nowrap;
+  }
+  .lv-options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--poe2-space-2);
+    max-width: min(760px, 80%);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .lv-options .item {
+    gap: var(--poe2-space-1);
+    min-height: 40px;
+    padding: 0 var(--poe2-space-3);
+    border-color: var(--poe2-line);
+    background: var(--poe2-behind-words);
+    color: var(--poe2-muted);
+    font-size: 15px;
+    text-align: left;
+  }
+  .lv-options .item[data-advised] {
+    border-color: var(--poe2-hot);
+    color: var(--poe2-text);
+    font-weight: 600;
+  }
+  .lv-options .item[aria-pressed='true'] {
+    background: var(--poe2-lit-background);
+    color: var(--poe2-text);
+  }
+  .lv-options small {
+    color: var(--poe2-hot);
+    font-size: 13.5px;
+    font-weight: 500;
+  }
+
+  .lv-picture {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: var(--picture, 44px);
+    height: var(--picture, 44px);
+    border: 1px solid var(--poe2-frame);
+    border-radius: 50%;
+    background: var(--poe2-surface);
+  }
+  .lv-picture > .icon {
+    width: 54%;
+    height: 54%;
+  }
+  .lv-picture > .icon:not(:only-child) {
+    width: 29%;
+    height: 29%;
+  }
+  .lv-picture > .gem-stone {
+    width: 80%;
+    height: 80%;
+  }
+  .lv-picture > :is(img, .silhouette) {
+    width: 72%;
+    height: 72%;
+    object-fit: contain;
+    filter: drop-shadow(0 3px 4px #000c);
+  }
+  .lv-picture > .class-symbol {
+    color: var(--poe2-hot);
+    scale: calc(var(--symbol-scale, 1));
+  }
+  .lv-mark {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 20px;
+    height: 20px;
+    border-radius: 5px 0;
+    corner-shape: bevel;
+    background: #24382c;
+    color: var(--poe2-gain);
+  }
+
+  .lv-road {
+    position: relative;
+    margin-inline: calc(var(--poe2-gutter) * -1);
+  }
+  .lv-road-view {
+    position: absolute;
+    inset: 0;
+    overflow: auto hidden;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+    cursor: grab;
+    user-select: none;
+    mask-image: linear-gradient(to right, #0000, #000 56px calc(100% - 56px), #0000);
+  }
+  .lv-road-view[data-dragging],
+  .lv-road-view[data-dragging] button {
+    cursor: grabbing;
+  }
+  .lv-road-view img {
+    -webkit-user-drag: none;
+  }
+  .lv-road,
+  .lv-road-all {
+    /* Under the lowest step there is room for its name. */
+    --under: 0px;
+  }
+  .lv-road-all {
+    position: relative;
+    height: 100%;
+    margin-inline: var(--poe2-gutter);
+  }
+  .lv-road svg:not(.icon, .silhouette, .gem-stone svg) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: calc(100% - var(--under));
+    overflow: visible;
+    pointer-events: none;
+  }
+  .lv-road path[data-kind] {
+    fill: none;
+    stroke: var(--poe2-frame);
+    stroke-width: 2;
+    vector-effect: non-scaling-stroke;
+  }
+  .lv-road path[data-kind='done'] {
+    stroke: #daa377;
+    stroke-width: 3;
+  }
+  .lv-road path[data-kind='next'] {
+    stroke: var(--poe2-accent);
+    stroke-width: 3;
+  }
+  .lv-stop {
+    --picture: 72px;
+    position: absolute;
+    top: max((100% - var(--under)) * var(--y), var(--picture) / 2 + 4px);
+    display: block;
+    translate: -50% calc(var(--picture) / -2);
+    text-align: center;
+  }
+  .lv-stop > .lv-picture {
+    margin: auto;
+    transition: border-color 0.12s;
+  }
+  .lv-stop:hover > .lv-picture {
+    border-color: var(--poe2-hot);
+  }
+  .lv-stop[aria-pressed='true'] > .lv-picture {
+    outline: 2px solid var(--poe2-focus);
+    outline-offset: 4px;
+  }
+  .lv-stop:focus-visible {
+    outline: none;
+  }
+  .lv-stop:focus-visible > .lv-picture {
+    outline: 2px solid var(--poe2-focus);
+    outline-offset: 2px;
+  }
+  .lv-name {
+    display: block;
+    width: 136px;
+    margin-top: var(--poe2-space-1);
+  }
+  .lv-name > * {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    text-wrap: balance;
+  }
+  .lv-name b {
+    font-size: 15px;
+    line-height: 1.25;
+  }
+  .lv-name small {
+    margin-top: 2px;
+    color: var(--poe2-muted);
+    font-size: 13.5px;
+    line-height: 1.35;
+    -webkit-line-clamp: 1;
+  }
+  .lv-stop[data-kind='done'] {
+    --picture: 52px;
+    --symbol-scale: 0.75;
+  }
+  .lv-stop[data-kind='done'] > .lv-picture {
+    border-color: #daa377;
+  }
+  .lv-stop[data-kind='done'] > .lv-mark {
+    position: absolute;
+    right: -6px;
+    bottom: -6px;
+  }
+  .lv-stop[data-kind='next'] {
+    --picture: 144px;
+    --symbol-scale: 2;
+  }
+  .lv-stop[data-kind='next'] > .lv-picture {
+    border: 2px solid var(--poe2-accent);
+    background: var(--poe2-lit-background);
+    box-shadow: 0 0 44px #ff883838;
+  }
+  .lv-stop[data-kind='empty'] {
+    --picture: 44px;
+    width: 44px;
+    height: 44px;
+    border: 1px dashed var(--poe2-frame);
+    border-radius: 50%;
+    background: var(--poe2-background);
+  }
+
+  .lv-in-use {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--poe2-space-4);
+  }
+  .lv-skills {
+    display: flex;
+    flex: 1;
+    flex-wrap: wrap;
+    gap: var(--poe2-space-3) var(--poe2-space-5);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .lv-skill {
+    display: flex;
+    align-items: center;
+    gap: var(--poe2-space-2);
+  }
+  .lv-skill b {
+    display: block;
+    font-size: 15px;
+    white-space: nowrap;
+  }
+  .lv-skill[data-waits] b {
+    color: var(--poe2-quiet);
+  }
+  .lv-supports {
+    display: flex;
+    gap: var(--poe2-space-1);
+    min-height: 26px;
+    margin-top: 4px;
+  }
+  .lv-stone {
+    display: grid;
+    border-radius: 50%;
+  }
+  .lv-stone:focus-visible {
+    outline: 2px solid var(--poe2-focus);
+    outline-offset: 2px;
+  }
+  .lv-stone > .gem-stone {
+    width: 48px;
+    height: 48px;
+  }
+  .lv-stone > .gem-stone.support {
+    width: 26px;
+    height: 26px;
+  }
+  .lv-stone[data-waits] > .gem-stone {
+    opacity: 0.35;
+    filter: grayscale(0.6);
+  }
+  .lv-unknown {
+    margin: 0;
+    color: var(--poe2-quiet);
+    font-size: 15px;
+  }
+
+  .lv-acts {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--poe2-space-2);
+    min-height: 56px;
+    border-top: 1px solid var(--poe2-line);
+  }
+  .lv-acts button {
+    gap: var(--poe2-space-1);
+    min-height: 36px;
+    padding: 0 4px;
+    color: var(--poe2-quiet);
+    font-size: 15px;
+    white-space: nowrap;
+  }
+  .lv-acts button:hover {
+    color: var(--poe2-text);
+  }
+  .lv-acts button[data-state='now'] {
+    color: var(--poe2-hot);
+    font: 550 21px var(--poe2-title-font);
+  }
+  .lv-acts button[aria-pressed='true']:not([data-state='now']) {
+    color: var(--poe2-text);
+    font-weight: 600;
+    box-shadow: 0 2px 0 -0.5px var(--poe2-text);
+  }
+
+  .lv-left {
+    position: relative;
+  }
+  .lv-left-list {
+    position: absolute;
+    z-index: 3;
+    top: calc(100% + var(--poe2-space-1));
+    left: 0;
+    width: 400px;
+    max-height: 300px;
+    padding: var(--poe2-space-2);
+    overflow: auto;
+    border: 1px solid var(--poe2-line);
+    background: var(--poe2-surface);
+  }
+  .lv-left-list > ul {
+    display: grid;
+    gap: var(--poe2-space-1);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .lv-left-list li {
+    display: flex;
+    align-items: center;
+    gap: var(--poe2-space-2);
+  }
+  .lv-left-list .item {
+    flex: 1;
+    min-width: 0;
+    padding: var(--poe2-space-1);
+    text-align: left;
+  }
+  .lv-left-list small {
+    display: block;
+    color: var(--poe2-muted);
+    font-size: 13.5px;
+  }
+}
+
+/* A notebook: the road keeps its room, and the words give way. */
+@container panel (max-width: 860px) {
+  .poe2 .lv-way {
+    grid-template-rows: auto minmax(158px, 1fr) auto auto;
+    gap: var(--poe2-space-2);
+    padding: var(--poe2-space-3) var(--poe2-space-4) var(--poe2-space-1);
+  }
+  .poe2 .lv-way > header {
+    gap: var(--poe2-space-1);
+    min-height: 231px;
+  }
+  .poe2 .lv-way > header[data-tall] {
+    min-height: 234px;
+  }
+  /* The parts of the Atlas over it take their height from here, and the acts stay on the screen. */
+  .poe2 .lv-atlas .lv-way > header {
+    min-height: 186px;
+  }
+  .poe2 .lv-more > span {
+    margin-top: 0;
+    -webkit-line-clamp: 1;
+  }
+  .poe2 .lv-way h1 {
+    font-size: 44px;
+  }
+  .poe2 .lv-way h1[data-long] {
+    font-size: 30px;
+  }
+  .poe2 .lv-more,
+  .poe2 .lv-note {
+    font-size: 15px;
+  }
+  .poe2 .lv-more:has(> .lv-how:only-child),
+  .poe2 .lv-how {
+    display: none;
+  }
+  .poe2 .lv-options {
+    max-width: none;
+    margin-top: 4px;
+  }
+  .poe2 .lv-options .item {
+    padding-inline: 11px;
+  }
+  .poe2 .lv-road {
+    margin-inline: calc(var(--poe2-space-4) * -1);
+  }
+  .poe2 .lv-road-all {
+    --under: 34px;
+    margin-inline: var(--poe2-space-4);
+  }
+  .poe2 .lv-parts {
+    padding-inline: var(--poe2-space-4);
+  }
+  .poe2 .lv-stop {
+    --picture: 50px;
+    --symbol-scale: 0.7;
+  }
+  .poe2 .lv-stop[data-kind='done'] {
+    --picture: 38px;
+    --symbol-scale: 0.55;
+  }
+  .poe2 .lv-stop[data-kind='next'] {
+    --picture: 96px;
+    --symbol-scale: 1.3;
+  }
+  .poe2 .lv-name b {
+    font-size: 14px;
+  }
+  .poe2 .lv-skills {
+    gap: var(--poe2-space-2) var(--poe2-space-4);
+  }
+  .poe2 .lv-stone > .gem-stone {
+    width: 36px;
+    height: 36px;
+  }
+  .poe2 .lv-stone > .gem-stone.support {
+    width: 22px;
+    height: 22px;
+  }
+  .poe2 .lv-supports {
+    min-height: 22px;
+  }
+  .poe2 .lv-acts {
+    min-height: 44px;
+  }
+  .poe2 .lv-acts button {
+    font-size: 14px;
+  }
+  .poe2 .lv-acts button[data-state='now'] {
+    font-size: 18px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .poe2 .lv-stop > .lv-picture {
+    transition: none;
+  }
+}

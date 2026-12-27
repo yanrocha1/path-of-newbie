@@ -2,6 +2,7 @@ import { EventEmitter } from 'node:events'
 import { win32 } from 'node:path'
 import type { ProcessSpec } from './process-spec'
 import { spawnProcess } from './run-process'
+import { withAiChildEnv } from './ai-child-env'
 import { resolveSpawn } from './spawn-resolution'
 import { hasSpawnObserver, notifySpawnObserver } from './spawn-observer'
 import { quoteWindowsArgumentLikeLibuv } from './windows-command-line'
@@ -114,7 +115,9 @@ export function spawnDetachedWithoutInheritance(spec: DetachedSpec): DetachedChi
       resolved.file,
       commandLine,
       spec.cwd ?? '',
-      buildWindowsEnvironmentBlock(resolved.options.env ?? process.env),
+      buildWindowsEnvironmentBlock(
+        withAiChildEnv(resolved.file, resolved.args, resolved.options).env ?? process.env
+      ),
       onExit
     )
     pid = spawned.pid

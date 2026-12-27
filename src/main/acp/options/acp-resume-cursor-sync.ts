@@ -14,6 +14,7 @@ import {
   acpIsBackendReplacementReason,
   type acpReopenTakeover
 } from '../session/start/acp-session-reopen-failure'
+import { startOnGemini } from '../../poe2/antigravity/start-on-gemini'
 import { applyAcpConfiguredModel, restoreReplacementModel } from './acp-new-session-model'
 import { applyAcpSessionOption } from './acp-session-option-write'
 import type { AcpStructuredOptions } from './acp-structured-options'
@@ -74,13 +75,18 @@ export async function completeAcpHandshakeLink(
       throw new Error(`${spec.agent} did not restore the saved model ${restoredModel}`)
     }
   }
+  // poe2: no message ever goes to a model of Antigravity's that is not Gemini.
+  const movedToGemini =
+    spec.agent === 'antigravity' && !kept
+      ? await startOnGemini(options, (value) => write('model', value))
+      : undefined
   return buildAcpHandshakeLink({
     backend,
     kept,
     launch,
     started,
     options,
-    restoredModel,
+    restoredModel: movedToGemini ?? restoredModel,
     takeover,
     fence: acquire.fence,
     now: (deps.now ?? Date.now)(),

@@ -1,0 +1,199 @@
+import { useEffect, useRef } from 'react'
+import type { PlayingJewels } from '../../../../shared/poe2/windows/playing-jewels'
+import type { PlayingAct } from '../../../../shared/poe2/windows/playing-acts'
+import type { Poe2Texts } from '../i18n/texts'
+import { Ember } from '../shell/Ember'
+import { Icon } from '../shell/Icon'
+import { inSight, type Part } from './in-sight'
+import type { Camera, Size } from './tree-camera'
+import type { TreePoint } from './tree-scene'
+import '../styles/poe2-sockets.css'
+
+type SocketParts = {
+  readonly jewels: PlayingJewels
+  readonly act: (act: PlayingAct) => void
+  readonly texts: Pick<Poe2Texts, 't'>
+}
+
+const GAP = 12
+const between = (value: number, least: number, most: number): number =>
+  Math.max(least, Math.min(value, most))
+
+/** Under the socket, or over it near the end of the map, and always whole. */
+export function putBeside(
+  box: HTMLElement | null,
+  point: TreePoint | undefined,
+  now: Camera | null,
+  size: Size | null,
+  free: Part | null = null
+): void {
+  if (!box || !point || !now || !size) {
+    return
+  }
+  const { left, right, top, bottom } = inSight(box.parentElement, size, free)
+  const x = (point.x - now.x) * now.scale + size.width / 2
+  const y = (point.y - now.y) * now.scale + size.height / 2
+  const reach = Math.max(point.radius * now.scale, 8) + GAP
+  const { offsetWidth, offsetHeight } = box
+  const isUnder = y + reach + offsetHeight <= bottom - GAP
+  const atX = between(x - offsetWidth / 2, left + GAP, right - offsetWidth - GAP)
+  const atY = between(
+    isUnder ? y + reach : y - reach - offsetHeight,
+    top + GAP,
+    bottom - offsetHeight - GAP
+  )
+  box.style.transform = `translate(${Math.round(atX)}px, ${Math.round(atY)}px)`
+}
+
+/** A socket of the person's: the jewel in it, or the wait for one. */
+export function SocketBox(
+  props: SocketParts & {
+    keep: (box: HTMLElement | null) => void
+    /** Without it the point cannot be let go here. */
+    onUnmark?: (socket: number) => void
+  }
+): React.JSX.Element | null {
+  const { jewels, act, texts, onUnmark } = props
+  const { t } = texts
+  const { open, off } = jewels
+  const box = useRef<HTMLDivElement>(null)
+  const socket = open?.socket
+  useEffect(() => {
+    if (socket !== undefined) {
+      box.current?.focus({ preventScroll: true })
+    }
+  }, [socket])
+  if (!open) {
+    return null
+  }
+  const { waits, recent } = open
+  const jewel = jewels.mine.find((one) => one.socket === open.socket)
+  const press = (name: Extract<PlayingAct, { id: number }>['name']) => () =>
+    act({ name, id: open.socket })
+  return (
+    <div
+      ref={(element) => {
+        box.current = element
+        props.keep(element)
+      }}
+      className="socket-box"
+      role="group"
+      aria-label={jewel?.name ?? t('socketEmpty')}
+      tabIndex={-1}
+    >
+      <header>
+        <b>{jewel?.name ?? t('socketEmpty')}</b>
+        <button
+          type="button"
+          className="socket-close"
+          aria-label={t('close')}
+          title={t('close')}
+          onClick={() => act({ name: 'playing-socket-close' })}
+        >
+          <Icon name="close" size={16} />
+        </button>
+      </header>
+      {waits && off ? (
+        <>
+          <p>{t('playCopyOff')}</p>
+          <button
+            type="button"
+            className="secondary"
+            onClick={() => act({ name: 'playing-open', place: 'copied-setting' })}
+          >
+            {t('liveTurnOn')}
+          </button>
+        </>
+      ) : waits ? (
+        <p className="socket-waits" role="status">
+          <Ember moving size={20} />
+          {t('socketCopy')}
+        </p>
+      ) : null}
+      {waits && recent ? (
+        <button type="button" className="secondary" onClick={press('playing-socket-recent')}>
+          {t('socketUse', { name: recent })}
+        </button>
+      ) : null}
+      {jewel && !waits ? (
+        <div className="socket-ways">
+          <button type="button" className="secondary" onClick={press('playing-socket-swap')}>
+            {t('socketSwap')}
+          </button>
+          <button type="button" className="secondary" onClick={press('playing-socket-empty')}>
+            {t('socketTake')}
+          </button>
+        </div>
+      ) : null}
+      {onUnmark ? (
+        <button type="button" className="socket-unmark" onClick={() => onUnmark(open.socket)}>
+          {t('socketUnmark')}
+        </button>
+      ) : null}
+    </div>
+  )
+}
+
+const NEWS = {
+  placed: 'jewelPlaced',
+  out: 'jewelOut',
+  unidentified: 'jewelUnidentified',
+  elsewhere: 'jewelElsewhere',
+  who: 'jewelWho',
+  'no-socket': 'jewelNoSocket',
+  failed: 'jewelFailed'
+} as const
+
+export const sayJewelNews = (
+  { is, name }: NonNullable<PlayingJewels['news']>,
+  { t }: Pick<Poe2Texts, 't'>
+): string => t(NEWS[is], { name })
+
+/** Over the map: the jewel that looks for its socket, or what came of the last one. */
+export function SocketNews(
+  props: SocketParts & {
+    /** What is said when there is nothing of jewels. */
+    children?: React.ReactNode
+  }
+): React.JSX.Element {
+  const { jewels, act, texts } = props
+  const { t } = texts
+  const { choosing, news, open } = jewels
+  const isAsking = choosing !== undefined || open !== undefined
+  useEffect(() => {
+    if (!isAsking) {
+      return
+    }
+    const leave = (event: KeyboardEvent): void => {
+      if (event.key === 'Escape' && !event.defaultPrevented) {
+        act({ name: 'playing-socket-close' })
+      }
+    }
+    window.addEventListener('keydown', leave)
+    return () => window.removeEventListener('keydown', leave)
+  })
+  if (choosing === undefined && !news) {
+    return <>{props.children}</>
+  }
+  return (
+    <div className="point-clicked" role="status">
+      {choosing !== undefined ? (
+        <p>
+          {t('jewelChoose', { name: choosing })}
+          <button type="button" onClick={() => act({ name: 'playing-socket-close' })}>
+            {t('cancel')}
+          </button>
+        </p>
+      ) : news ? (
+        <p>
+          {sayJewelNews(news, texts)}
+          {news.is === 'placed' || news.is === 'out' ? (
+            <button type="button" onClick={() => act({ name: 'playing-unwear' })}>
+              {t('undo')}
+            </button>
+          ) : null}
+        </p>
+      ) : null}
+    </div>
+  )
+}

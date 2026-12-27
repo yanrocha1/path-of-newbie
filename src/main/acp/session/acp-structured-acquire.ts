@@ -1,5 +1,6 @@
 // Publish and track the child before handshaking so startup cancellation can reach it.
 
+import { noteSpend } from '../../poe2/api-keys/key-spend'
 import { initializeAcpStructuredSession } from './start/acp-structured-handshake'
 import '../../native-chat/agent-session-wire/providers/structured-agent-session-adapter'
 import { AgentSessionPreSpawnError } from '../../native-chat/agent-session-wire/providers/structured-agent-session-adapter-errors'
@@ -26,6 +27,7 @@ import { AcpStructuredOptions } from '../options/acp-structured-options'
 import { disposeAcpPermissionMode } from '../options/acp-deferred-permission-mode'
 import { AcpStructuredPrompts } from '../requests/acp-structured-prompts'
 import { acpToolFreeRun, stopAtToolWork } from './acp-tool-free-run'
+import { watchAntigravity } from '../../poe2/antigravity/watch'
 import {
   reportAcpReadySessionUpdate,
   routeAcpSessionEvent
@@ -118,6 +120,16 @@ export async function acquireAcpStructuredSession(input: {
     ...(input.sharedServers ? { sharedServers: input.sharedServers } : {})
   })
   stopAtToolWork(launch, connection, (reason) => input.interrupt(sessionId, reason))
+  // poe2: what Antigravity runs without the app's answer ends the turn.
+  watchAntigravity(connection, {
+    agent: launch.spec.agent,
+    sessionId,
+    cwd: launch.cwd,
+    isLive: () => childState.isAcpReadySession(session) && !slot.reattaching,
+    isAnswering: () => childState.isAcpReadySession(session) && session.turns.running,
+    hasEnded: () => connection.exited || connection.closed || session?.ended === true,
+    stop: (reason) => input.interrupt(sessionId, reason)
+  })
   connection.subscribe((event: AcpSessionEvent) =>
     whenLane(() => {
       const update = event.kind === 'known' ? event.notification : event.raw
@@ -127,11 +139,16 @@ export async function acquireAcpStructuredSession(input: {
           slot.history?.keep('session/update', update)
         }
         routeAcpSessionEvent({ lane: slot.lane, options }, event, now(), slot.reattaching)
+        if (!slot.reattaching && slot.lane.translator.failures.takeVainRetry()) {
+          void connection.cancel().catch(() => undefined)
+        }
         if (event.kind === 'known') {
           const isReplay =
             acpNotificationEnvelopeSchema.safeParse(event.notification).data?._meta?.isReplay ===
             true
           slot.observeChildUpdate(event.notification.update, isReplay)
+          // poe2: what a key of the person's own is paying for.
+          noteSpend(deps.spec.agent, sessionId, event.notification.update)
           const providerSessionId = slot.lane.translator.providerSessionId
           if (!session?.ended && event.notification.sessionId === providerSessionId) {
             titleTracker.observeUpdate({

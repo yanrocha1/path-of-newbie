@@ -34,8 +34,13 @@ export type AgentCliModelRequirementList = z.infer<typeof listSchema>
 
 const BUNDLED_LIST = listSchema.parse(bundled)
 let lastInvalidatedSignature = JSON.stringify(BUNDLED_LIST)
+// poe2: use the bundled agent-cli-model-requirements.json instead of fetching from stablyai/orca.
+const isPublishedModelListDisabled = (): boolean => true
 
 async function fetchList(): Promise<AgentCliModelRequirementList> {
+  if (isPublishedModelListDisabled()) {
+    return BUNDLED_LIST
+  }
   const response = await getMainHttpClient().fetch(LIST_URL, {
     signal: AbortSignal.timeout(LIST_TIMEOUT_MS)
   })

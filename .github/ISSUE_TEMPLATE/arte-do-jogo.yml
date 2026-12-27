@@ -1,0 +1,10 @@
+name: Retirada de material
+description: Para donos de arte, nomes, textos ou código que estão aqui
+body:
+  - type: textarea
+    id: material
+    attributes:
+      label: O que deve sair e por quê?
+      description: Diga o arquivo ou a imagem e quem é o dono. O que é da Grinding Gear Games sai se ela pedir.
+    validations:
+      required: true

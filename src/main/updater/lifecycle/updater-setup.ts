@@ -59,42 +59,38 @@ export type UpdaterSetupOptions = {
 }
 
 export class UpdaterSetup extends UpdaterDownloadInstall {
+  // poe2: auto-update is permanently disabled in this fork.
+  private isAutoUpdateDisabled(): boolean {
+    return true
+  }
+
   checkForUpdates(): void {
-    this.checkForUpdatesInBackground()
+    // poe2: auto-update disabled in fork.
   }
 
   checkForUpdatesFromMenu(options?: UpdateCheckOptions): void {
-    super.checkForUpdatesFromMenu(options)
+    // poe2: auto-update disabled in fork.
+    void options
   }
 
   downloadUpdate(automatic = false): void {
-    super.downloadUpdate(automatic)
+    // poe2: auto-update disabled in fork.
+    void automatic
   }
 
   applyAutomaticUpdatesSetting(): void {
-    if (!this.areBackgroundUpdateChecksEnabled()) {
-      this.clearAutomaticUpdateTimers()
-      this.cancelInFlightBackgroundUpdateCheck()
-      return
-    }
-    if (this.autoUpdaterInitialized) {
-      this.armAutomaticUpdateSchedules()
-    }
-    if (!this.isAutomaticDownloadAndInstallEnabled()) {
-      return
-    }
-    if (this.currentStatus.state === 'downloaded' && !this.currentStatus.installing) {
-      this.publishDownloadStatus(this.currentStatus)
-    } else {
-      this.downloadAvailableUpdateAutomatically()
-    }
+    // poe2: auto-update disabled in fork.
+    this.clearAutomaticUpdateTimers()
+    this.cancelInFlightBackgroundUpdateCheck()
   }
 
   override quitAndInstall(
     trigger: UpdateInstallTrigger,
     isCurrentTeamRestart?: () => boolean
   ): void {
-    super.quitAndInstall(trigger, isCurrentTeamRestart)
+    // poe2: auto-update disabled in fork.
+    void trigger
+    void isCurrentTeamRestart
   }
 
   isQuittingForUpdate(): boolean {
@@ -159,6 +155,10 @@ export class UpdaterSetup extends UpdaterDownloadInstall {
   }
 
   setupAutoUpdater(mainWindow: BrowserWindow | null, opts?: UpdaterSetupOptions): void {
+    // poe2: auto-update disabled in fork; never contact stablyai/orca release feeds.
+    if (this.isAutoUpdateDisabled()) {
+      return
+    }
     // Keep direct-window callers compatible; desktop composition supplies the lifecycle getter.
     this.getMainWindow = opts?.getMainWindow ?? (mainWindow ? () => mainWindow : this.getMainWindow)
     this.onBeforeQuitCleanup = opts?.onBeforeQuit ?? null

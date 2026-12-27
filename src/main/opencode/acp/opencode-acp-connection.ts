@@ -1,3 +1,4 @@
+import { hideKeys, withoutKeys } from '../../poe2/api-keys/key-store'
 import { homedir } from 'node:os'
 import { resolve } from 'node:path'
 import { spawnProcess } from '@orca/process-host'
@@ -106,9 +107,16 @@ class OpenCodeAcpConnection extends AcpAgentConnection {
     this.prompting = true
     try {
       return await this.withNativeFailure(() => super.prompt(prompt, meta))
+    } catch (error) {
+      throw withoutKeys(error)
     } finally {
       this.prompting = false
     }
+  }
+
+  // poe2: a company may repeat the refused key in its answer.
+  override stderrTail(): string {
+    return hideKeys(super.stderrTail())
   }
 
   /** A kept agent's earlier prompt, sent before this app started, fails as one sent here would. */

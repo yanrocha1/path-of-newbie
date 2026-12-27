@@ -29,6 +29,7 @@ import {
 } from '../../window/activation/focus-existing-window'
 import { isWindowShownAndVisible } from '../../window/visibility/main-window-visibility'
 import { mainProcessState as state } from '../main-process-state'
+import { openAgainAfterQuit } from '../quit/app-relaunch'
 import { quitTeardownStartGate } from '../quit/quit-teardown-start-gate'
 import { getDashboardPopoutWindow } from '../../window/dashboard-popout-window'
 import { getWorkspaceSpaceWindow } from '../../window/workspace-space-window'
@@ -56,6 +57,12 @@ const isWindowRevealBlocked = (): boolean =>
   isNativeUpdateInstallUnderWay() || quitTeardownStartGate.hasStarted()
 
 export function focusExistingWindow(request: DesktopActivationRequest = {}): void {
+  if (quitTeardownStartGate.hasStarted() && !state.isServeMode) {
+    if (request.background !== true) {
+      openAgainAfterQuit()
+    }
+    return
+  }
   focusExistingMainWindow({
     app,
     background: request.background === true,

@@ -1,0 +1,40 @@
+/* Seen only while it moves (motion/NumberChange.tsx), and it takes no room. */
+.poe2 .number-change {
+  position: absolute;
+  z-index: 1;
+  opacity: 0;
+  color: var(--poe2-gain);
+  font-size: 13px;
+  font-weight: 650;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.poe2 .number-change[data-change='loss'] {
+  color: var(--poe2-loss);
+}
+/* In the place of the icon, so it never covers a word nor another number. */
+.poe2 :is(.orb, .resistance) > span:has(> .number-change) {
+  position: relative;
+}
+.poe2 :is(.orb, .resistance) .number-change {
+  display: grid;
+  place-items: center;
+  min-width: 100%;
+  height: 100%;
+  padding: 0 4px;
+  border-radius: 99px;
+  background: var(--poe2-well);
+}
+.poe2 .pl-numbers dt > span {
+  position: relative;
+}
+/* Without room beside the number, in the place of its name: the icon still says which one it is. */
+.poe2 .pl-numbers .number-change {
+  inset: 0 auto 0 0;
+  min-width: 100%;
+  background: var(--poe2-background);
+  font-size: inherit;
+  line-height: inherit;
+}

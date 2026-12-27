@@ -1,0 +1,57 @@
+/** The game's own build file, and how to bring a build found on the internet. */
+export const ptPlanner = {
+  levelUnsaid: 'nível não informado',
+  buildReadyNoLevel: 'Pronto: {name}. Falta o seu nível.',
+  buildBadFile:
+    'O app não conseguiu ler esse arquivo. Ele abre arquivos .build, do planejador do jogo, e .xml, do Path of Building. Se veio de um guia, baixe de novo.',
+  pieceUnsaid: 'Não informado',
+  authorTip: 'Dica de quem fez a build',
+  ownPieceHere: 'Peça sua, copiada do jogo',
+  plannerTitle: 'O que falta saber',
+  unsaidBoth: 'Faltam o seu nível e as suas peças.',
+  unsaidLevel: 'Falta o seu nível.',
+  unsaidPieces: 'Faltam as suas peças.',
+  unsaidLevelHow: 'Para o nível, deixe o app acompanhar o jogo.',
+  unsaidPiecesHow:
+    'Para as peças, aperte “Trazer minhas peças” e, no jogo, Ctrl+C com o mouse em cima de cada uma.',
+  unsaidPiecesBring: 'Trazer minhas peças',
+  plannerEstimate: 'Build pronta no nível {n}: é o destino, não você.',
+  plannerNotes: 'Mais dicas de quem criou esta build',
+  plannerNotesMore: 'Ver mais {n} dicas',
+  plannerNotesMoreOne: 'Ver mais 1 dica',
+  phaseLevels: 'Nv {n}–{to}',
+  winPhaseLevels: 'Fase da build: nível {n} a {to}',
+  plannerFile: 'planejador do jogo',
+  plannerMore: 'Ver mais',
+  plannerHow:
+    'Números estimados: usam as gemas no maior nível possível e só os itens únicos citados, com valores médios. Com as suas gemas e peças, podem ser bem diferentes. As resistências dependem das peças que faltam.',
+  plannerUnknown: 'O app não reconheceu: {what}.',
+  plannerUnknownPoints: 'pontos da árvore ({n})',
+  plannerUnknownGems: 'gemas ({n})',
+  plannerUnknownItems: 'peças ({n})',
+  plannerAttributes:
+    'Pontos sem atributo marcado na build: {n}. Eles ficam fora da conta. Escolha o que faltar para suas gemas e peças.',
+  plannerClass: 'A build não marcou a classe.',
+  plannerAscendancy: 'O app não reconheceu a ascendência desta build.',
+  plannerApart: 'Pontos que não se ligam ao começo da classe: {n}.',
+  plannerLeftOut: 'Não couberam nas 10 fases: {what}.',
+  dropHere: 'Solte aqui o arquivo da build ou a página salva do guia',
+  guideTitle: 'Achou uma build na internet?',
+  guideSites: 'De onde vem a build',
+  guideNotOpened: 'O app não abre páginas de guia. Baixe o arquivo da build e traga para cá:',
+  guideOpen: 'Abrir o guia no {site}',
+  guideProgram: 'Path of Building',
+  guideMaxroll1:
+    'No guia, vá até o quadro de peças ou de gemas e aperte o ícone no canto de cima, à direita. Ele abre o planejador.',
+  guideMaxroll2: 'No planejador, aperte “Export Build Planner (GGG)”. O arquivo .build é baixado.',
+  guideMobalytics1: 'No guia, procure a parte “Build Planner Export”.',
+  guideMobalytics2: 'Aperte “Download Build File”. O arquivo .build é baixado.',
+  guideBring: 'Arraste o arquivo para esta janela, ou aperte “Escolher arquivo”.',
+  guideProgram1: 'Abra a build no programa e entre em “Import/Export Build”.',
+  guideProgram2: 'Aperte “Generate” e depois “Copy”.',
+  guidePaste: 'Cole no campo do app e aperte “Ler build”.',
+  guidePobbin1: 'Procure no guia o link do pobb.in e copie o endereço dele.',
+  guideFolder:
+    'Se guardar o arquivo em Documentos, My Games, Path of Exile 2, BuildPlanner, o app acha sozinho e o jogo também mostra.',
+  guideOld: 'O arquivo baixado não muda quando o guia muda. Para atualizar, baixe de novo.'
+}

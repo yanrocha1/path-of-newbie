@@ -11,6 +11,8 @@ import {
   isSameClaudeLogin,
   readClaudeFolderLoginAsync
 } from './claude-account-folder'
+import { loginFilesClosed } from '../../../shared/poe2/login-files'
+import { readOfficialClaudeIdentity } from '../../poe2/accounts/official-identity'
 import { claudeGlobalConfigCandidates } from '../../claude/configuration/claude-folder-trust-file'
 import type {
   ClaudeAccountRuntime,
@@ -40,6 +42,8 @@ export class ClaudeAccountRegistration {
       rateLimits: ClaudeAccountUsage
       runtimeAuth: ClaudeAccountRuntime
       selection: ClaudeAccountSelection
+      /** poe2: whoever signs in takes the older copy of the same account away afterwards. */
+      allowsCopy?: () => boolean
     }
   ) {}
 
@@ -98,7 +102,9 @@ export class ClaudeAccountRegistration {
     // Merge onboarding into the state file created by login.
     const folder = await runtimeAuth.prepareAccountFolder(signIn.accountId, target)
     const stateFile = await claudeStateFileAsync(folder.readPath)
-    const login = await readClaudeFolderLoginAsync(stateFile)
+    const login = loginFilesClosed()
+      ? await readOfficialClaudeIdentity(folder.readPath)
+      : await readClaudeFolderLoginAsync(stateFile)
     if (!login) {
       const { legacyFile, primaryFile } = claudeGlobalConfigCandidates({
         env: { CLAUDE_CONFIG_DIR: folder.readPath },
@@ -125,6 +131,7 @@ export class ClaudeAccountRegistration {
     if (
       // A saved account may sign in again as itself even when another folder now shares its login.
       !(saved && isSameClaudeLogin(saved, login)) &&
+      !(!saved && this.deps.allowsCopy?.()) &&
       // Host rows list their folder login; WSL rows list their saved identity.
       findDuplicateClaudeAccount(
         selection.list().accounts.filter((entry) => entry.id !== signIn.accountId),

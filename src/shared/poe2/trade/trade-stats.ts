@@ -1,0 +1,66 @@
+/** The site's names of a line of an item, by what the line says without its numbers. */
+export type TradeStats = ReadonlyMap<string, readonly string[]>
+
+const ENTRY = /\["id"\] = "([^"|]+)",\s*\["text"\] = "((?:[^"\\]|\\.)*)"/g
+/** For the site a line is "explicit" however it was made, and has a second name when it was crafted,
+ *  fractured or desecrated. Asked by both names, one line would count as two. */
+const KIND = 'explicit'
+/** Which map a tablet changes, and how many more. No other mod of a base is asked for. */
+const TABLET_KIND = 'implicit'
+const TABLET_ENDS = ' # use remaining'
+const OTHER_KINDS = ['fractured', 'crafted', 'desecrated']
+const NUMBER = /[+-]?\d+(?:\.\d+)?(?:\(-?\d[^()]*\))?/g
+
+/** The names to ask for one mod by: of each name of the site, "explicit" alone, or an item whose mod was
+ *  crafted, fractured or desecrated would answer twice. */
+export function namesToAsk(ids: readonly string[]): readonly string[] {
+  const all = new Set(ids)
+  return [...all].filter((id) => {
+    const [kind, name] = id.split('.')
+    return !OTHER_KINDS.includes(kind!) || !all.has(`${KIND}.${name}`)
+  })
+}
+
+const plain = (text: string): string => text.replaceAll('+#', '#').toLowerCase()
+
+/** "+55(50-59) to maximum Life" is "# to maximum life", and 55. */
+export function readLine(line: string): {
+  readonly shape: string
+  readonly numbers: readonly number[]
+} {
+  const numbers: number[] = []
+  const shape = line.replace(NUMBER, (said) => {
+    numbers.push(Number.parseFloat(said))
+    return '#'
+  })
+  return { shape: plain(shape), numbers }
+}
+
+/** The name of what a tablet does to a map, by the line the game writes. */
+export const tabletShape = (line: string): string => `${plain(line).trim()}${TABLET_ENDS}`
+
+/** The site tells two kinds of gold apart where the game writes only one. */
+const GOLD = ' (gold piles)'
+
+/** Reads the list of the site that comes with Path of Building, so the app never asks the site for it. */
+export function readTradeStats(file: string): TradeStats {
+  const read = (isWanted: (kind: string) => boolean): Map<string, string[]> => {
+    const stats = new Map<string, string[]>()
+    for (const [, id = '', text = ''] of file.matchAll(ENTRY)) {
+      if (isWanted(id.split('.')[0]!)) {
+        const shape = plain(text)
+        stats.set(shape, [...(stats.get(shape) ?? []), id])
+      }
+    }
+    return stats
+  }
+  const tablets = [...read((kind) => kind === TABLET_KIND)]
+    .map(([shape, ids]) => [shape.replaceAll(/\s+/g, ' '), ids] as const)
+    .filter(([shape]) => shape.endsWith(TABLET_ENDS))
+  const own = read((kind) => kind === KIND)
+  const gold = [...own]
+    .filter(([shape]) => shape.endsWith(GOLD))
+    .map(([shape, ids]) => [shape.slice(0, -GOLD.length), ids] as const)
+  // The other names are only for the lines that have no other.
+  return new Map([...tablets, ...read((kind) => OTHER_KINDS.includes(kind)), ...gold, ...own])
+}

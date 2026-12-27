@@ -18,6 +18,7 @@ import * as adapterDeps from './acp-structured-session-adapter-deps'
 import { readAcpLiveOptions } from '../options/acp-live-options'
 import * as perm from '../options/acp-deferred-permission-mode'
 import { trackAcpBackgroundWrite } from '../options/acp-resume-cursor-sync'
+import { needsNewProgram } from '../../poe2/api-keys/key-launch'
 import { acpControlsSettled, applyAcpSessionOption } from '../options/acp-session-option-write'
 import { reportAcpModelOptionSwitch } from '../timeline/acp-session-event-routing'
 import { acpOptionWriteBound, withAcpModelFallback } from '../turns/acp-model-command'
@@ -253,6 +254,9 @@ export class AcpStructuredSessionAdapter implements SessionAdapter {
     const hooks = perm.acpDeferredPermissionHooks(s, this.deps)
     await perm.applyAcpPermissionModeWithDeferral(s, input.mode, this.writeBound(s), hooks)
   }
+
+  // poe2: the settings of a key's program name the model, so another one opens it anew.
+  requiresModelTransitionRestart = needsNewProgram(() => this.deps.spec.agent)
 
   answerPrompt: SessionAdapter['answerPrompt'] = (input) =>
     this.live(input.sessionId).prompts.answer(input)

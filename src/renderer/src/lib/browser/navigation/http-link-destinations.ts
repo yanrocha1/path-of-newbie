@@ -11,6 +11,7 @@ import type { HttpLinkSourceOwner } from '@/lib/browser/navigation/http-link-rou
 import type { BrowserLinkOpenContext } from './browser-link-destination'
 import type { HttpLinkBrowserRequestFields } from './http-link-browser-placement'
 import type { Translate } from '@/i18n/use-translate'
+import { appLinkOpener, appLinkWords, onlyOpensOutside } from '@/poe2/browser/app-links'
 
 export type OpenHttpLinkOptions = {
   worktreeId?: string | null
@@ -81,10 +82,13 @@ export function httpLinkActionDestinationsFor(
   url?: string,
   worktreeId?: string | null
 ): HttpLinkActionDestinations {
-  if (!canSourceOwnerOpenInOrca(sourceOwner, canOpenOwnedBrowser)) {
+  if (!canSourceOwnerOpenInOrca(sourceOwner, canOpenOwnedBrowser) || onlyOpensOutside(url)) {
     return { primary: 'system' }
   }
-  return settings?.openLinksInApp === true || isRemoteLoopbackHttpLink(url, sourceOwner, worktreeId)
+  // poe2: here first, and the person's own browser as the other choice, whatever was saved.
+  return appLinkOpener() !== null ||
+    settings?.openLinksInApp === true ||
+    isRemoteLoopbackHttpLink(url, sourceOwner, worktreeId)
     ? { primary: 'orca', alternate: 'system' }
     : { primary: 'system', alternate: 'orca' }
 }
@@ -100,6 +104,10 @@ export function httpLinkDestinationLabel(
   destination: HttpLinkDestination,
   t: Translate = translate
 ): string {
+  const named = appLinkWords()
+  if (named) {
+    return named[destination]
+  }
   return destination === 'orca'
     ? t('auto.components.terminal.pane.TerminalLinkActionPopover.orcaBrowser', 'Orca Browser')
     : t('auto.components.terminal.pane.TerminalLinkActionPopover.systemBrowser', 'System Browser')

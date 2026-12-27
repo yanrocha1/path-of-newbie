@@ -13,6 +13,8 @@ import {
   codexManagedTarget
 } from '../codex/managed-runtime/codex-managed-runtime'
 import { acpRegistryManagedRuntime } from '../acp/registry/acp-registry-managed-runtime'
+// poe2: fetch OpenCode releases directly from github.com/anomalyco/opencode (never third-party registry).
+import { openCodeGitHubManagedRuntime } from '../poe2/ai/opencode-managed-runtime'
 import { COPILOT_MANAGED_CLI } from '../copilot/copilot-managed-runtime'
 import { GROK_MANAGED_CLI } from '../grok/grok-managed-runtime'
 import { KIMI_MANAGED_CLI } from '../kimi/kimi-managed-runtime'
@@ -40,9 +42,6 @@ export const MANAGED_AGENT_CLI_IDS = [
 ] as const
 export type ManagedAgentCliId = (typeof MANAGED_AGENT_CLI_IDS)[number]
 
-const openCodeBinary = (platform: NodeJS.Platform): string =>
-  platform === 'win32' ? 'opencode.exe' : 'opencode'
-
 const MANAGED_AGENT_CLIS: Record<ManagedAgentCliId, ManagedAgentCli> = {
   claude: {
     runtime: CLAUDE_MANAGED_RUNTIME,
@@ -54,19 +53,16 @@ const MANAGED_AGENT_CLIS: Record<ManagedAgentCliId, ManagedAgentCli> = {
     available: () => codexManagedTarget() !== null,
     executable: codexManagedExecutable
   },
-  opencode: acpRegistryManagedRuntime({
+  // poe2: direct official GitHub releases on anomalyco/opencode with SHA256SUMS + asset digest check.
+  opencode: openCodeGitHubManagedRuntime({
     label: 'OpenCode',
     agent: 'opencode',
-    registryId: 'opencode',
-    command: openCodeBinary,
     minimumVersions: OPENCODE_MINIMUM_VERSIONS
   }),
   // The 2.x listing ships the `opencode` binary; `opencode2` is the name its own installer adds.
-  opencode2: acpRegistryManagedRuntime({
+  opencode2: openCodeGitHubManagedRuntime({
     label: 'OpenCode 2',
     agent: 'opencode2',
-    registryId: 'opencode-v2',
-    command: openCodeBinary,
     minimumVersions: OPENCODE2_MINIMUM_VERSIONS,
     alias: (platform) => (platform === 'win32' ? 'opencode2.exe' : 'opencode2')
   }),

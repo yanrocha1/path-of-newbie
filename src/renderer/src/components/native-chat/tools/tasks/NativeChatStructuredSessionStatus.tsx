@@ -2,6 +2,7 @@ import { Suspense, useCallback, useEffect, useMemo, useState } from 'react'
 import { lazyWithRetry } from '@/app-shell/startup/lazy-with-retry'
 import type { RuntimeClientTarget } from '../../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
 import { useNativeChatPinnedWorkerApprovals } from '../../worker-approvals/native-chat-worker-approval-feed'
+import { isLeftOut } from '@/poe2/shell/left-out-calls' // poe2: never ask what main refuses
 import { useWorkerDockFeed } from './dock/worker-dock-feed'
 import type { WorkerDockRowView } from './dock/WorkerDockRow'
 import type {
@@ -80,7 +81,7 @@ export function NativeChatStructuredSessionStatus(props: {
   const feed = useWorkerDockFeed(
     target,
     props.sessionId,
-    props.isVisible,
+    props.isVisible && !isLeftOut('orchestration.workerDockSubscribe'),
     backgroundTasks.workerDock,
     expandedHere
   )

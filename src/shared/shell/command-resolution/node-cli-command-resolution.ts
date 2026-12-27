@@ -1,4 +1,4 @@
-import { homedir } from 'node:os'
+import { programsHome } from '../../poe2/person-home'
 import { delimiter, dirname, isAbsolute, join, posix, resolve, win32 } from 'node:path'
 import { firstWindowsPathEnvKey } from '../launch/cli-runtime-pairing-inputs'
 import { fnmDefaultAliasDirectories, getFnmPathSeedDirectories } from './fnm-default-alias-dirs'
@@ -204,7 +204,7 @@ export function* cliCommandLookup(
     (yield* firstRunnable(platform, splitPath(pathEnv, platform), names)) ??
     (yield* firstRunnable(
       platform,
-      (yield* cliInstallDirectories(platform, options.homePath ?? homedir())).filter(
+      (yield* cliInstallDirectories(platform, options.homePath ?? programsHome())).filter(
         options.installDirAllowed ?? (() => true)
       ),
       names
@@ -228,7 +228,7 @@ export function* executableCommandLookup(
   const platform = options.platform ?? process.platform
   const expanded =
     command.startsWith('~/') || command.startsWith('~\\')
-      ? join(options.homePath ?? homedir(), command.slice(2))
+      ? join(options.homePath ?? programsHome(), command.slice(2))
       : command
   if (isAbsolute(expanded)) {
     return (yield { kind: 'runnable', platform, path: expanded }) === true ? expanded : null
@@ -252,7 +252,7 @@ export function resolveExecutableCommand(
 /** Command-setting arguments get the `~/` a shell would expand. */
 export function expandHomeArgs(args: readonly string[], homePath?: string): string[] {
   return args.map((token) =>
-    token.startsWith('~/') ? resolve(homePath ?? homedir(), token.slice(2)) : token
+    token.startsWith('~/') ? resolve(homePath ?? programsHome(), token.slice(2)) : token
   )
 }
 
@@ -270,7 +270,7 @@ export function* cliCommandsLookup(
   const platform = options.platform ?? process.platform
   const pathEnv = options.pathEnv ?? process.env.PATH ?? process.env.Path ?? null
   const pathDirectories = splitPath(pathEnv, platform)
-  const homePath = options.homePath ?? homedir()
+  const homePath = options.homePath ?? programsHome()
   const installDirectories = (yield* cliInstallDirectories(platform, homePath)).filter(
     options.installDirAllowed ?? (() => true)
   )
@@ -359,7 +359,7 @@ export function* cliRuntimePathPairing<T extends NodeJS.ProcessEnv>(
 // Why: Node-script CLIs need their version-manager sibling `node` on PATH.
 export function getVersionManagerBinPaths(options: ResolveCommandOptions = {}): string[] {
   const platform = options.platform ?? process.platform
-  const homePath = options.homePath ?? homedir()
+  const homePath = options.homePath ?? programsHome()
   const nodeNames = getExecutableNames(platform, 'node')
   return getVersionManagerDirectories(platform, homePath, nodeNames)
 }

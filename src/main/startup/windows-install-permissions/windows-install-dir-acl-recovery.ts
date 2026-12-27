@@ -2,6 +2,7 @@
 import { dirname } from 'node:path'
 import type { CrashReportBreadcrumbData } from '../../../shared/crash-reporting/crash-reporting'
 import { translateMain } from '../../i18n/main-i18n'
+import { POE2_APP_IDENTITY } from '../../../shared/poe2/app-identity'
 import { logStartupMilestone } from '../diagnostics/startup-diagnostics'
 import {
   clearGpuFallbackMarker,
@@ -252,27 +253,29 @@ export function describeInstallDirAclPoison(): InstallDirAclPoisonDiagnosis | nu
   if (!poison) {
     return null
   }
+  // poe2: show our app display name in install-dir ACL recovery dialogs.
+  const appName = POE2_APP_IDENTITY.displayName
   const commands = buildInstallDirAclRepairCommands(poison.installDir)
   const cause = translateMain(
     'installDirAcl.cause',
-    "Windows permissions on Orca's install folder are blocking its own sandboxed processes from reading the files it shipped with."
+    `Windows permissions on ${appName}'s install folder are blocking its own sandboxed processes from reading the files it shipped with.`
   )
   if (poison.stage === 'repaired') {
     return {
-      detail: `${cause}\n\n${translateMain('installDirAcl.repaired', 'Orca repaired the permissions. Reload to use them.')}`,
+      detail: `${cause}\n\n${translateMain('installDirAcl.repaired', `${appName} repaired the permissions. Reload to use them.`)}`,
       commands
     }
   }
   const status =
     poison.stage === 'pending'
-      ? translateMain('installDirAcl.repairing', 'Orca is repairing the permissions now.')
+      ? translateMain('installDirAcl.repairing', `${appName} is repairing the permissions now.`)
       : translateMain(
           'installDirAcl.repairFailed',
-          'Orca could not repair them, which usually means the folder needs an administrator.'
+          `${appName} could not repair them, which usually means the folder needs an administrator.`
         )
   const runCommands = translateMain(
     'installDirAcl.runCommands',
-    'Run these in an Administrator Command Prompt, then relaunch Orca:'
+    `Run these in an Administrator Command Prompt, then relaunch ${appName}:`
   )
   return {
     detail: `${cause} ${status}\n\n${runCommands}\n\n${commands.join('\n')}`,

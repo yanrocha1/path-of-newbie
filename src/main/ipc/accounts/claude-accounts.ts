@@ -21,12 +21,13 @@ export function registerClaudeAccountIpcHandlers(
   ipc.handle(
     'claudeAccounts:add',
     (_event, args?: ClaudeAccountSelectionTarget & { copyLink?: boolean }) =>
-      claudeAccounts.addAccount(args, args?.copyLink)
+      claudeAccounts.signInKeeping?.(null) ?? claudeAccounts.addAccount(args, args?.copyLink)
   )
   ipc.handle('claudeAccounts:cancelPendingLogin', () => claudeAccounts.cancelPendingLogin())
   ipc.handle(
     'claudeAccounts:reauthenticate',
     (_event, args: { accountId: string; copyLink?: boolean }) =>
+      claudeAccounts.signInKeeping?.(args.accountId) ??
       claudeAccounts.reauthenticateAccount(args.accountId, args.copyLink)
   )
   ipc.handle('claudeAccounts:waitForSignInLink', () => claudeAccounts.waitForSignInLink())

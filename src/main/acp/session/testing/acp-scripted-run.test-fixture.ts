@@ -22,6 +22,8 @@ export async function acquireScriptedAcpRun(input: {
   toolFree: boolean
   spec?: AcpLaunchSpec
   permissionMode?: 'full-access'
+  /** What the agent lists, the first being the one it starts on. */
+  models?: readonly string[]
 }) {
   const spec = input.spec ?? KILO_LAUNCH_SPEC
   const dataDirectory = await mkdtemp(join(tmpdir(), 'orca-acp-scripted-data-'))
@@ -81,10 +83,27 @@ export async function acquireScriptedAcpRun(input: {
   agent.on('initialize', (frame) =>
     agent.reply(frame, { protocolVersion: ACP_PROTOCOL_VERSION, agentCapabilities: {} })
   )
-  agent.on('session/new', (frame) => agent.reply(frame, { sessionId: 'agent-1' }))
+  const modelOption = (currentValue: string) => ({
+    id: 'model',
+    name: 'Model',
+    type: 'select',
+    category: 'model',
+    currentValue,
+    options: input.models?.map((value) => ({ value, name: value }))
+  })
+  agent.on('session/new', (frame) =>
+    agent.reply(frame, {
+      sessionId: 'agent-1',
+      ...(input.models?.[0] ? { configOptions: [modelOption(input.models[0])] } : {})
+    })
+  )
   agent.on('session/set_config_option', (frame) => {
     const { configId, value } = ConfigOption.parse(frame.params)
     configured.push(value)
+    if (configId === 'model') {
+      agent.reply(frame, { configOptions: [modelOption(value)] })
+      return
+    }
     agent.reply(frame, {
       configOptions: [
         {

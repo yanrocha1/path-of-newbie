@@ -1,0 +1,151 @@
+/* The light of the few symbols that come alive. Every layer is ready and unseen (`opacity: 0`);
+   motion/symbol-gestures.ts moves them with `transform` and `opacity` only. */
+/* Not a piece: the light under one that lands has to stay behind its case (poe2-gear.css). */
+[data-gesture]:not(.slot) {
+  /* The light behind a symbol goes under the words and the number beside it. */
+  isolation: isolate;
+}
+.living {
+  position: relative;
+  display: grid;
+  flex: none;
+}
+.living > svg {
+  display: block;
+  transform-origin: 50% 62%;
+}
+.symbol-light {
+  /* How far it goes past the symbol. */
+  --reach: -34%;
+  display: contents;
+}
+.symbol-light :is(i, b) {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+.symbol-light > i {
+  z-index: -1;
+  inset: 0;
+}
+.symbol-light > .fill > b {
+  inset: 0;
+  opacity: 1;
+}
+.orb .symbol-light {
+  --reach: -62%;
+}
+
+[data-gesture='life'] .glow {
+  inset: var(--reach);
+  background: radial-gradient(closest-side, #ff5f58a6 20%, #ff5f5800);
+}
+[data-gesture='life'] .fill {
+  background: linear-gradient(#ffb0a4, #e2473f 70%);
+  clip-path: shape(
+    from 50% 8.33%,
+    curve to 20.83% 62.5% with 41.67% 29.17% / 20.83% 41.67%,
+    arc to 79.17% 62.5% of 29.17% ccw,
+    curve to 50% 8.33% with 79.17% 41.67% / 58.33% 29.17%,
+    close
+  );
+}
+
+[data-gesture='shield'] .fill {
+  z-index: 1;
+  clip-path: shape(
+    from 12.5% 25%,
+    line to 50% 8.33%,
+    line to 87.5% 25%,
+    curve to 50% 91.67% with 83.33% 70.83%,
+    curve to 12.5% 25% with 16.67% 70.83%,
+    close
+  );
+}
+[data-gesture='shield'] .fill > b {
+  inset: 0 auto 0 -50%;
+  width: 45%;
+  background: linear-gradient(90deg, #eaf7ff00, #eaf7ffd9 50%, #eaf7ff00);
+}
+
+[data-gesture='mana'] .glow {
+  inset: var(--reach);
+  background: radial-gradient(closest-side, #5da8ff80 20%, #5da8ff00);
+}
+[data-gesture='mana'] .fill {
+  clip-path: shape(
+    from 50% 8.33%,
+    curve to 50% 91.67% with -8.33% 75%,
+    curve to 50% 8.33% with 108.33% 75%,
+    close
+  );
+}
+/* Wider than the drop, so its corners never show as it sways. */
+[data-gesture='mana'] .fill > b {
+  inset: 0 -40% -30%;
+  background: linear-gradient(#e4f3ff 5%, #78bdff 11%, #3a78d8 80%);
+}
+
+[data-gesture='spirit'] .glow {
+  inset: calc(var(--reach) - 6%);
+  background: radial-gradient(closest-side, #ffd9a800 52%, #ffd9a873 76%, #ffb46a40 84%, #ffb46a00);
+}
+[data-gesture='spirit'] .fill {
+  background: radial-gradient(closest-side, #ffcf98b3, #ffcf9800);
+}
+
+/* The blade is on the diagonal of the symbol: turned, the light only has to go along it. */
+[data-gesture='damage'] .fill {
+  z-index: 1;
+  rotate: -45deg;
+}
+[data-gesture='damage'] .fill > b {
+  inset: 43% auto auto 0;
+  width: 30%;
+  height: 14%;
+  border-radius: 50%;
+  background: linear-gradient(90deg, #ffd9a800, #fffaf2 80%);
+}
+[data-gesture='damage'] .glow {
+  z-index: 1;
+  inset: -29% -29% 54% 54%;
+  background:
+    radial-gradient(50% 7% at center, #fff6e8 35%, #ffb46a00),
+    radial-gradient(7% 50% at center, #fff6e8 35%, #ffb46a00),
+    radial-gradient(closest-side, #ffa04fb3, #ffa04f00 70%);
+}
+
+[data-gesture='heat'] .glow {
+  inset: var(--reach);
+  background: radial-gradient(50% 50% at 50% 50%, #ff7a2ed9, #ff7a2e59 50%, #ff7a2e00);
+  transform-origin: 50% 80%;
+}
+
+/* Over the whole piece and under its name. */
+.slot[data-gesture='unique'] .symbol-light {
+  position: absolute;
+  display: block;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  corner-shape: inherit;
+  pointer-events: none;
+}
+.slot[data-gesture='unique'] .fill {
+  z-index: 0;
+}
+.slot[data-gesture='unique'] .fill > b {
+  inset: 0 auto 0 -60%;
+  width: 55%;
+  background: linear-gradient(
+    90deg,
+    #ffc58a00,
+    #ffc58a2e 35%,
+    #ffe6c870 50%,
+    #ffc58a2e 65%,
+    #ffc58a00
+  );
+}
+.slot[data-gesture='unique'] .slot-name {
+  position: relative;
+}

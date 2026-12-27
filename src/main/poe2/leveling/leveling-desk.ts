@@ -1,0 +1,175 @@
+import {
+  choiceOf,
+  type CampaignNow,
+  guideActs,
+  makePlan,
+  NO_EDITS,
+  NO_MARKS,
+  NOBODY,
+  type GameOfGuide,
+  type LevelingEdits,
+  type LevelingMarks,
+  type LevelingPerson,
+  type LevelingPlan,
+  type SaidCampaign
+} from '../../../shared/poe2/leveling'
+import type { Poe2Build } from '../../../shared/poe2/build'
+import type { BuildPlace } from '../build/kept-shelf'
+import { answerFor, nameOf, withAnswer, type CampaignOwner } from './campaign-answers'
+import type { LevelingFiles } from './leveling-files'
+
+export type LevelingOutside = {
+  /** The app's own folder. */
+  readonly root: string
+  /** The build on the screens and all its places, as they are at one moment. */
+  readonly place: () => Promise<BuildPlace | null>
+  readonly files: LevelingFiles
+  readonly game: () => Promise<GameOfGuide>
+  /** Whoever plays the build on the screens; nobody when it is of another. */
+  readonly person: () => Promise<LevelingPerson>
+  /** Whose answer about the campaign is asked and kept. */
+  readonly owner: () => Promise<CampaignOwner>
+  readonly changed: () => void
+}
+
+/** The leveling of the build on the screens, by the path in use. */
+export function levelingDesk({
+  root,
+  place: placeNow,
+  files,
+  game,
+  person,
+  owner,
+  changed
+}: LevelingOutside) {
+  /** What the person keeps on the disk and does not open now is not a reason to show no plan. */
+  const orNone = <T>(reading: Promise<T | null>): Promise<T | null> =>
+    reading.catch((error: unknown) => {
+      console.error('[poe2] a file of the leveling did not open', (error as { code?: string }).code)
+      return null
+    })
+  /** A path with nothing of its own goes by what was written for the build. */
+  const editsOf = async ({ folder, ownFolder }: BuildPlace): Promise<LevelingEdits | null> =>
+    (await files.edits.read(folder)) ?? (folder === ownFolder ? null : files.edits.read(ownFolder))
+
+  const said = async (): Promise<CampaignNow> => {
+    const [file, whose, who] = await Promise.all([files.campaign.read(root), owner(), person()])
+    return { answer: answerFor(file, whose, who), whose: nameOf(whose), isNew: file === null }
+  }
+
+  async function planOf(place: BuildPlace, edits?: LevelingEdits): Promise<LevelingPlan> {
+    const { build } = place.saved
+    const [known, marks, written, who, answer] = await Promise.all([
+      game(),
+      orNone(files.marks.read(place.ownFolder)),
+      edits ?? orNone(editsOf(place)),
+      person(),
+      orNone(said())
+    ])
+    return makePlan({
+      build: place.id,
+      path: place.path,
+      guide: guideActs(build, known),
+      edits: written ?? NO_EDITS,
+      marks: marks ?? NO_MARKS,
+      person: who,
+      said: answer?.answer ?? null
+    })
+  }
+
+  async function mark(
+    step: string,
+    alter: (marks: LevelingMarks) => LevelingMarks
+  ): Promise<boolean> {
+    const place = await placeNow()
+    if (!place) {
+      return false
+    }
+    const { acts } = await planOf(place)
+    if (!acts.some(({ steps }) => steps.some(({ id }) => id === step))) {
+      return false
+    }
+    await files.marks.change(place.ownFolder, (marks) => alter(marks ?? NO_MARKS))
+    changed()
+    return true
+  }
+
+  return {
+    said,
+    get: async (): Promise<LevelingPlan | null> => {
+      const place = await placeNow()
+      return place && planOf(place)
+    },
+    mark: (step: string, done: boolean): Promise<boolean> =>
+      mark(step, (marks) => ({ ...marks, steps: { ...marks.steps, [step]: done } })),
+    choose: async (step: string, option: string | null): Promise<boolean> => {
+      if (option !== null && !choiceOf(step)?.options.some(({ id }) => id === option)) {
+        return false
+      }
+      return mark(step, (marks) => {
+        const { [step]: _, ...others } = marks.options
+        return option === null
+          ? { ...marks, options: others }
+          : {
+              ...marks,
+              steps: { ...marks.steps, [step]: true },
+              options: { ...others, [step]: option }
+            }
+      })
+    },
+    say: async (answer: Exclude<SaidCampaign, null>, whose: string | null): Promise<boolean> => {
+      const now = await owner()
+      if (whose !== null && whose !== nameOf(now)) {
+        return false
+      }
+      await files.campaign.change(root, (file) =>
+        whose === null
+          ? (file ?? { version: 1, answer, at: new Date().toISOString() })
+          : withAnswer(file, now, answer)
+      )
+      changed()
+      return true
+    },
+    /** The marks of an older version of a build that still have a step in this one, which is new here. */
+    carryMarks: async (from: string, to: { build: Poe2Build; folder: string }): Promise<void> => {
+      const marks = await orNone(files.marks.read(from))
+      if (!marks) {
+        return
+      }
+      const { acts } = makePlan({
+        build: '',
+        path: '',
+        guide: guideActs(to.build, await game()),
+        edits: NO_EDITS,
+        marks,
+        person: NOBODY,
+        said: null
+      })
+      const steps = new Set(acts.flatMap((act) => act.steps.map(({ id }) => id)))
+      const still = <T>(all: Readonly<Record<string, T>>): Record<string, T> =>
+        Object.fromEntries(Object.entries(all).filter(([id]) => steps.has(id)))
+      await files.marks.change(to.folder, () => ({
+        ...marks,
+        steps: still(marks.steps),
+        options: still(marks.options)
+      }))
+    },
+    /** For the AI's tool: `alter` may refuse by throwing, and then nothing is written. The plan is the
+     *  one that build and path have after it. */
+    write: async (
+      alter: (edits: LevelingEdits, place: BuildPlace) => Promise<LevelingEdits>
+    ): Promise<LevelingPlan | null> => {
+      const place = await placeNow()
+      if (!place) {
+        return null
+      }
+      const own = place.folder === place.ownFolder ? null : files.edits.read(place.ownFolder)
+      const after = await files.edits.change(place.folder, async (edits) =>
+        alter(edits ?? (await own) ?? NO_EDITS, place)
+      )
+      changed()
+      return planOf(place, after)
+    }
+  }
+}
+export type LevelingDesk = ReturnType<typeof levelingDesk>

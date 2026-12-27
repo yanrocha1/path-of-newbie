@@ -8,6 +8,8 @@ import type { BotChatRow } from '../../shared/bots/bot-chat-row'
 import { createBotLookupIndex } from '../../shared/bots/bot-lookup-index'
 import type { BotLookAroundStore } from './bot-look-around-store'
 import type { BotTurnNoteRead } from './bot-active-work'
+import { isFloatingWorkspaceId } from '../../shared/workspace/identity/floating-workspace-worktree'
+import { createCompanionSession } from '../poe2/atlas/companion-session'
 import {
   createSessionLaunchedToolsStore,
   sessionHostMcpChanges,
@@ -194,8 +196,16 @@ export function botStructuredSessionWiring(deps: {
     pairedBotRosters: deps.pairedBotRosters,
     clientName: deps.clientName
   })
+  // poe2: the Atlas's details go ahead of the messages that need them; a bot's chat has none.
+  const companion = createCompanionSession(mentions, (id) => launchedBotIds.has(id))
   return {
     resolveSessionInstructions: async (record, launchDirectory, linkedSkills, eachStart) => {
+      // poe2: the app's own instructions, read fresh at each launch.
+      if (isFloatingWorkspaceId(record.location.workspaceId)) {
+        // Codex keeps no thread of ours: each launch starts one, with the instructions of that day.
+        const getsThem = eachStart || record.provider === 'codex'
+        return companion.instructions(record, launchDirectory, getsThem)
+      }
       const bot = botOfRecord(record)
       const base = await botSessionInstructions(
         turnContext,
@@ -295,7 +305,7 @@ export function botStructuredSessionWiring(deps: {
     },
     turnContext: {
       ...turnContext,
-      mentions,
+      mentions: companion.mentions,
       handedOver: (sessionId, message) => {
         deps.work.handedOver(sessionId, message)
         turnContext.handedOver?.(sessionId, message)
@@ -316,7 +326,8 @@ export function botStructuredSessionWiring(deps: {
         ? 'look-around'
         : deps.lookAround.botOfTidyUp(sessionId) !== null
           ? 'reply-only'
-          : null,
+          : // poe2: every other conversation is the game helper.
+            'game-helper',
     quietTurnEnd: (sessionId, outcome, usageLimited) =>
       deps.lookAround.lookTurnIsQuiet(sessionId, outcome, usageLimited === true),
     isBotHome: (workspaceId) => lookup.byHome(workspaceId) !== null

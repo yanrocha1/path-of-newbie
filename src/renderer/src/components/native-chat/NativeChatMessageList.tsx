@@ -56,6 +56,7 @@ import { useNativeChatTurnOpenedPullRequests } from './tools/pull-requests/use-n
 import { NativeChatPullRequestChangeContext } from './tools/pull-requests/NativeChatOpenedPullRequestCard'
 import { useNativeChatTranscriptTail } from './conversation/slots/native-chat-transcript-tail-row'
 import { useRereadWorkersOnNewRows } from './native-chat-workers-context'
+import { EarlierMessages } from '@/poe2/chat/EarlierMessages'
 import { NativeChatBotHomeScope } from './NativeChatBotHomeScope'
 
 const NO_SLOTS: readonly NativeChatTranscriptSlot[] = []
@@ -366,6 +367,11 @@ export function NativeChatMessageList({
               >
                 <NativeChatBotFindUnfoldedContext value={botChat ? unfoldedForFind : undefined}>
                   {scope.lead}
+                  {/* poe2: what was said in the conversation this one goes on from. */}
+                  <EarlierMessages
+                    sessionId={session.sessionId ?? ''}
+                    shown={!showOlderHistory && !scope.inSheet}
+                  />
                   <NativeChatTranscriptItems
                     transcriptKey={transcriptKey}
                     navigationRequest={navigationRequest}

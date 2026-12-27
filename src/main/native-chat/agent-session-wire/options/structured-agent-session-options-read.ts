@@ -27,7 +27,7 @@ import {
   type StructuredAgentSessionLiveOptions,
   type StructuredAgentSessionRestingOptions as RestingOptions
 } from './structured-agent-session-option-models'
-import { structuredAgentSessionImmediatePermission } from './structured-agent-session-launch-permission'
+import { structuredAgentSessionShownPermission } from './structured-agent-session-launch-permission'
 import type { StructuredAgentSessionMutationContext } from '../operations/structured-agent-session-mutation-context'
 import { readStructuredSessionRecovery } from '../recovery/structured-agent-session-recovery-read'
 import { fillUnknownModelEfforts } from '../../../../shared/agent-session/options/model-catalog/agent-session-model-efforts'
@@ -151,9 +151,7 @@ export async function readStructuredAgentSessionOptions(
   }
   const resting = live ? restingOptions : null
   const record = store.getConversation(sessionId)
-  const permissionMode = record
-    ? structuredAgentSessionImmediatePermission(context.deps, record)
-    : null
+  const permissionMode = record ? structuredAgentSessionShownPermission(context.deps, record) : null
   const phase = record?.rewind?.phase
   const selected = resting ?? options
   const independent = independentAgentModelCatalog(agent)

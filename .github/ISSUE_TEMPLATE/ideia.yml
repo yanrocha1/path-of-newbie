@@ -1,0 +1,12 @@
+name: Ideia
+description: Algo que falta ou que pode melhorar
+labels:
+  - enhancement
+body:
+  - type: textarea
+    id: ideia
+    attributes:
+      label: O que você queria conseguir fazer?
+      description: Conte o caso, não só a solução. Se quer fazer você mesmo, diga.
+    validations:
+      required: true

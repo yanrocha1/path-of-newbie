@@ -1,7 +1,11 @@
 import { readFileSync } from 'node:fs'
+import { loginFilesClosed, loginFileStamp } from '../../../shared/poe2/login-files'
 
 /** The bytes of a managed home's auth.json, null when absent, undefined when unreadable. */
 export function readLoginAuthSnapshot(authJsonPath: string): string | null | undefined {
+  if (loginFilesClosed()) {
+    return loginFileStamp(authJsonPath)
+  }
   try {
     return readFileSync(authJsonPath, 'utf-8')
   } catch (error) {

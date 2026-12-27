@@ -1,0 +1,77 @@
+/* The history of conversations: beginning from zero, the search and the list. */
+.poe2 .chat-list {
+  .from-zero {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: var(--poe2-space-1);
+    min-height: 40px;
+    margin: 0 var(--poe2-space-2) var(--poe2-space-1);
+    padding: 0 var(--poe2-space-2);
+    border: 1px solid var(--poe2-line);
+    color: var(--poe2-text);
+    font-size: 13.5px;
+  }
+  .from-zero:hover {
+    border-color: var(--poe2-frame);
+    background: var(--poe2-soft);
+  }
+  .chat-search {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: var(--poe2-space-1);
+    height: 36px;
+    margin: 0 var(--poe2-space-2) var(--poe2-space-1);
+    padding: 0 var(--poe2-space-2);
+    border: 1px solid var(--poe2-line);
+    background: var(--poe2-well);
+    color: var(--poe2-muted);
+  }
+  .chat-search:focus-within {
+    border-color: var(--poe2-hot);
+  }
+  .chat-search input {
+    flex: 1;
+    min-width: 0;
+    border: 0;
+    outline: 0;
+    background: none;
+    color: var(--poe2-text);
+    font: inherit;
+    font-size: 13px;
+  }
+  > p {
+    margin: 0 0 var(--poe2-space-1);
+  }
+  > p:empty {
+    display: none;
+  }
+}
+
+/* What was said in the conversation this one goes on from, above its first message. */
+.poe2-native .earlier-messages {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--poe2-space-3);
+  padding-bottom: var(--poe2-space-4);
+}
+.poe2-native .earlier-asked {
+  justify-self: end;
+  max-width: 85%;
+  padding: var(--poe2-space-1) var(--poe2-space-3);
+  background: var(--poe2-soft);
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+.poe2 .twin-chats .back-to-last {
+  padding-block: var(--poe2-space-1);
+  line-height: 1.35;
+  text-align: left;
+}
+.poe2 .twin-chats {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--poe2-space-1);
+}

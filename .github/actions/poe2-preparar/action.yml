@@ -1,0 +1,38 @@
+name: Preparar o Path of Newbie
+description: pnpm, Node e dependências para as rotinas do Path of Newbie, com cada ação presa por commit.
+
+inputs:
+  nativas:
+    description: Prepara também as partes nativas para o Node, que os testes usam.
+    required: false
+    default: 'false'
+
+runs:
+  using: composite
+  steps:
+    - name: Preparar o pnpm
+      uses: pnpm/setup@703c52620218391530e48b9e8870d5c0082e1b9b # v2.1.0
+      with:
+        install: false
+
+    - name: Preparar o Node
+      uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+      with:
+        node-version-file: package.json
+        package-manager-cache: false
+
+    # Sem os scripts dos pacotes o bun fica só como um aviso: refazer só ele basta para tipos e lint.
+    - name: Baixar as dependências
+      if: inputs.nativas != 'true'
+      shell: bash
+      run: |
+        pnpm install --frozen-lockfile --ignore-scripts
+        pnpm rebuild bun
+        pnpm run build:packages
+
+    - name: Baixar as dependências e compilar as partes nativas
+      if: inputs.nativas == 'true'
+      shell: bash
+      run: |
+        pnpm install --frozen-lockfile
+        node config/scripts/native-build/node-addons/ensure-native-runtime.mjs --runtime=node

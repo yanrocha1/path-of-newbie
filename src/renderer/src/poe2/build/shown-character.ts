@@ -1,0 +1,119 @@
+import { useMemo } from 'react'
+import type { Poe2Build } from '../../../../shared/poe2/build'
+import type { StatId } from '../../../../shared/poe2/highlight-targets'
+import { buildName } from '../../../../shared/poe2/build/build-name'
+import { saidLevel } from '../../../../shared/poe2/build/build-view'
+import { EXAMPLE_CHARACTER } from '../data/example-build'
+import { useText } from '../i18n/use-text'
+import { liveCharacter, useLive } from '../playing/live-character'
+import { ownerOf } from '../playing/live-owner'
+import { usePoe2Preferences } from '../preferences/preferences-store'
+import { shownDamageOf, shownNumbers, stageKey, useCalculated, type DamageOf } from './calculated'
+import { useBuild } from './current-build'
+import { momentOf, useKeptBuilds } from './kept-builds'
+import { keptName } from './kept-words'
+import { moreNumbers, type MoreNumbers } from './more-numbers'
+
+export type ShownCharacter = {
+  name: string
+  className: string
+  /** Null before the first one is chosen. */
+  ascendancy: string | null
+  /** Null when the file does not say it. */
+  level: number | null
+  /** A missing number is not known: never zero. */
+  stats: Partial<Record<StatId, number>>
+  damageOf: DamageOf
+  /** Null until the engine worked them out. */
+  more: MoreNumbers | null
+  /** The engine is still at it. */
+  calculating: boolean
+  example: boolean
+  /** The file does not say the ordinary items: what comes from them is not known. */
+  withoutItems: boolean
+}
+
+/** The level the game or the person said; null when only the build has one. */
+export function useOwnLevel(): number | null {
+  const build = useBuild((state) => state.build)
+  return useLive((live) => ownLevel(build, live))
+}
+
+export const ownLevelNow = (): number | null =>
+  ownLevel(useBuild.getState().build, useLive.getState())
+
+function ownLevel(
+  build: Poe2Build | null,
+  { game, byHand }: ReturnType<typeof useLive.getState>
+): number | null {
+  const own = {
+    game: game?.elsewhere ? null : game,
+    byHand: build ? byHand[ownerOf(build)] : undefined
+  }
+  return liveCharacter(own, null).level
+}
+
+/** Whose data the right side shows: the imported build's, the example's, or nobody's. */
+export function useShownCharacter(): ShownCharacter | null {
+  const { t, l } = useText()
+  const source = usePoe2Preferences((state) => state.character)
+  const build = useBuild((state) => state.build)
+  const selection = useBuild((state) => state.selection)
+  const label = useKeptBuilds(
+    ({ kept }) => kept.find((one) => momentOf(one) === build?.source.importedAt)?.label ?? ''
+  )
+  const buildKey = useBuild((state) => state.told?.key ?? '')
+  const calculated = useCalculated()
+  const game = useLive((state) => state.game)
+  const byHand = useLive((state) => (build ? state.byHand[ownerOf(build)] : undefined))
+  return useMemo(() => {
+    if (source === 'example') {
+      return {
+        ...EXAMPLE_CHARACTER,
+        name: l(EXAMPLE_CHARACTER.name),
+        level: EXAMPLE_CHARACTER.stats.level,
+        damageOf: 'player',
+        calculating: false,
+        example: true,
+        withoutItems: false
+      }
+    }
+    if (source !== 'build' || !build || !selection) {
+      return null
+    }
+    const { className, ascendancy } = build.character
+    // The same one as in Playing: what the game or the person said, else the file's.
+    // A character of another class has a level of its own.
+    const own = game?.elsewhere ? null : game
+    const { level } = liveCharacter({ game: own, byHand }, saidLevel(build))
+    const current = calculated.of === stageKey(buildKey, selection) ? calculated : null
+    const calculating = current?.working ?? false
+    // Never the file's own: they are old, and belong to the stage it was saved with.
+    const worked = current?.stats ? shownNumbers(current.stats) : {}
+    // They come from the items, which a file of the game's planner does not have.
+    const { fire: _f, cold: _c, lightning: _l, chaos: _h, ...withoutItems } = worked
+    const isPlanner = build.source.kind === 'planner'
+    const stats = isPlanner ? withoutItems : worked
+    const more = current?.stats ? moreNumbers(current.stats) : null
+    return {
+      name: keptName({ t }, { label, name: buildName(build) }),
+      className,
+      ascendancy: ascendancy === 'None' ? null : ascendancy,
+      level,
+      stats,
+      damageOf: current?.stats ? shownDamageOf(current.stats) : 'player',
+      // The gems reserve Spirit that the pieces would give: less than none is of nobody.
+      more:
+        more && isPlanner
+          ? {
+              ...more,
+              effectiveLife: null,
+              spirit: more.spirit && more.spirit.free < 0 ? null : more.spirit
+            }
+          : more,
+      calculating,
+      example: false,
+      withoutItems: isPlanner
+    }
+  }, [source, build, selection, label, buildKey, calculated, game, byHand, t, l])
+}

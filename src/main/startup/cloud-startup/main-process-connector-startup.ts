@@ -22,8 +22,16 @@ import {
  * The desktop's or Electron `orca serve`'s connector, as this process's own Orca account.
  * Created before the window exists, so its sign-in and sign-out hooks always find it.
  */
+// poe2: disable Orca Cloud connector at startup so connector.orca.dev is never contacted.
+const isOrcaConnectorDisabled = (): boolean => true
+
 export function installMainProcessConnectorCloud(serve: boolean): void {
-  if (isMainProcessCloudFenced() || !state.core.runtime || !state.store) {
+  if (
+    isOrcaConnectorDisabled() ||
+    isMainProcessCloudFenced() ||
+    !state.core.runtime ||
+    !state.store
+  ) {
     return
   }
   const runtime = state.core.runtime
@@ -92,5 +100,8 @@ const SHARED_BOT_HOSTS_FOCUS_READ_GAP_MS = 60_000
 
 // Registered with the relay; like it, the first request waits for the persisted proxy.
 export function connectMainProcessConnectorCloud(): void {
+  if (isOrcaConnectorDisabled()) {
+    return
+  }
   void state.initialProxyApplicationReady.then(() => mainProcessConnectorCloud()?.connect())
 }

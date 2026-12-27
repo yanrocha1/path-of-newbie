@@ -1,6 +1,7 @@
 import type { BotChatIdentity } from '../../../bots/use-bot-chat-identity'
 import { BotAvatarTile } from '../../../bots/BotAvatar'
-import type { ReactNode } from 'react'
+import { useContext, type ReactNode } from 'react'
+import { CompanionSurface } from '@/poe2/chat/companion-surface'
 import { ChevronRight } from 'lucide-react'
 import { translate } from '@/i18n/i18n'
 import { useTranslate, type Translate } from '@/i18n/use-translate'
@@ -111,11 +112,24 @@ export function NativeChatWorkingStatus({
       />
     ) : null
   const active = workedSeconds == null && !pendingLabel
+  // poe2: a face, the AI and plain words, in the place where the time taken will stay.
+  const companion = useContext(CompanionSurface)
   const content = (
     <>
       {identity}
       {bot?.showName ? <span className="mr-1 text-chat-foreground">{bot.name}</span> : null}
-      <span>{label}</span>
+      {!companion ? (
+        <span>{label}</span>
+      ) : active ? (
+        <companion.Thinking startedAt={startedAt} />
+      ) : (
+        <companion.AnswerLine
+          finishedFrom={workedSeconds != null && key === 'workedFor' ? startedAt : null}
+          failedFrom={key === 'failedAfter' ? startedAt : null}
+        >
+          {label}
+        </companion.AnswerLine>
+      )}
       {caret}
     </>
   )

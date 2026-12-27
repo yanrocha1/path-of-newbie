@@ -1,5 +1,6 @@
 import { app, dialog } from 'electron'
 import { prepareEarlyMainUiLanguage, translateMain } from '../i18n/main-i18n'
+import { POE2_APP_IDENTITY } from '../../shared/poe2/app-identity'
 import { formatProfileStateStartupFailure } from '../persistence/profile-state/startup/profile-state-startup-failure'
 import { isBackgroundLaunch } from '../window/activation/foreground-activation-policy'
 import { mainProcessState as state } from './main-process-state'
@@ -37,7 +38,11 @@ export function handleMainProcessPreflightFailure(error: unknown, exitCode = 1):
       const message =
         formatProfileStateStartupFailure(error, translateMain) ??
         (error instanceof Error ? error.message : String(error))
-      dialog.showErrorBox(translateMain('startupFailure.title', 'Orca could not start'), message)
+      // poe2: show our app display name in startup error dialogs.
+      dialog.showErrorBox(
+        translateMain('startupFailure.title', `${POE2_APP_IDENTITY.displayName} could not start`),
+        message
+      )
     } catch (dialogError) {
       console.warn('[startup] Could not show startup failure:', dialogError)
     } finally {

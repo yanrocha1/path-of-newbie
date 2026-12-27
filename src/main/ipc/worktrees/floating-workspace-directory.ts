@@ -1,9 +1,10 @@
 import { constants as fsConstants } from 'node:fs'
-import { access, mkdir, realpath, stat } from 'node:fs/promises'
+import { access, realpath, stat } from 'node:fs/promises'
 import path from 'node:path'
 import { getAppEnvironment } from '../../../shared/app-lifecycle/app-environment'
 import type { GlobalSettings } from '../../../shared/settings/global-settings-types'
 import type { FloatingTerminalCwdRequest } from '../../../shared/ui-chrome/ui-chrome-types'
+import { ensureCompanionFolder } from '../../poe2/companion-folder'
 import type { Store } from '../../persistence/loading-store/store'
 import { resolveFloatingWorkspacePath } from '../../persistence/restoring-sessions/floating-workspace-normalization'
 
@@ -111,9 +112,11 @@ export async function getFloatingWorkspaceFileRoots(store: {
 }
 
 export async function ensureDefaultFloatingWorkspacePath(): Promise<string> {
-  const cwd = getDefaultFloatingWorkspacePath()
-  await mkdir(cwd, { recursive: true })
-  return cwd
+  // poe2: the AI's folder is checked, and never swapped for another.
+  return ensureCompanionFolder(
+    getDefaultFloatingWorkspacePath(),
+    getAppEnvironment().getPath('userData')
+  )
 }
 
 export async function resolveFloatingTerminalCwd(

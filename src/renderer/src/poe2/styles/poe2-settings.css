@@ -1,0 +1,147 @@
+/* The settings window: Orca's own rows and menus, over the app. */
+.poe2 dialog.settings-window {
+  width: min(1080px, calc(100vw - 48px));
+  max-width: none;
+  height: min(760px, calc(100vh - 72px));
+  max-height: none;
+  padding: 0;
+  overflow: hidden;
+  box-shadow: 0 24px 80px #000c;
+}
+.poe2-native.settings-body {
+  --background: var(--poe2-chat-background);
+  --card: var(--poe2-surface);
+  --popover: var(--poe2-surface);
+  --floating-surface: var(--poe2-surface);
+  --floating-border: var(--poe2-frame);
+  --radius: 0.625rem;
+  position: static;
+  height: 100%;
+  background: var(--background);
+  font-size: 14px;
+  line-height: 1.45;
+  user-select: none;
+}
+.settings-menu {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  width: 236px;
+  border-right: 1px solid var(--border);
+  background: var(--poe2-surface);
+}
+.settings-page {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+/* It starts as every screen does: a small ember label over a large serif title. */
+.settings-top {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--poe2-space-1);
+  padding: var(--poe2-space-4) var(--poe2-space-2) var(--poe2-space-3) var(--poe2-space-4);
+  border-bottom: 1px solid var(--border);
+}
+.settings-top h2 {
+  font: 550 28px/1.15 var(--poe2-title-font);
+}
+.settings-top h2 small {
+  display: block;
+  margin-bottom: 4px;
+  color: var(--poe2-hot);
+  font: 650 13px/1.3 var(--poe2-font);
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+.settings-scroll h3 {
+  color: var(--poe2-italic);
+  font: italic 19px/1.35 var(--poe2-title-font);
+}
+.settings-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: var(--poe2-space-3) var(--poe2-space-4) var(--poe2-space-5);
+}
+.settings-back,
+.settings-menu-title,
+.settings-menu-arrow {
+  display: none;
+}
+
+/* Orca's smaller buttons get the height of the others here, so their words have room. */
+.settings-body
+  :is([data-slot='button'], [data-slot='select-trigger'], [role='radio'], .settings-report) {
+  min-height: 36px;
+}
+.settings-search input {
+  padding-left: var(--poe2-space-5);
+}
+.settings-body [data-slot='switch'][data-state='checked'] {
+  background: var(--primary);
+}
+
+/* The app's own forms, inside the window. */
+.poe2.settings-inset {
+  flex: none;
+  height: auto;
+  overflow: visible;
+  container: none;
+  background: none;
+  font-size: 14px;
+}
+.poe2.settings-inset .primary,
+.poe2.settings-inset .secondary {
+  min-height: 40px;
+  padding: 0 var(--poe2-space-3);
+  font-size: 14px;
+}
+.poe2.settings-inset .account {
+  padding: 0;
+}
+
+@media (max-width: 760px) {
+  .poe2 dialog.settings-window {
+    width: 100vw;
+    height: 100vh;
+    margin: 0;
+    border: 0;
+    border-radius: 0;
+  }
+  .settings-body[data-menu='true'] {
+    flex-direction: column-reverse;
+  }
+  .settings-body[data-menu='true'] .settings-page {
+    flex: none;
+  }
+  .settings-body[data-menu='true'] .settings-scroll,
+  .settings-body[data-menu='true'] .settings-page-title,
+  .settings-body[data-menu='false'] .settings-menu {
+    display: none;
+  }
+  .settings-body[data-menu='true'] .settings-menu {
+    flex: 1;
+    width: 100%;
+    min-height: 0;
+    border: 0;
+  }
+  .settings-body[data-menu='true'] .settings-menu nav button {
+    min-height: 44px;
+    font-size: 15px;
+  }
+  .settings-menu-arrow {
+    display: block;
+  }
+  .settings-body[data-menu='true'] .settings-menu-title {
+    display: inline;
+  }
+  .settings-body[data-menu='false'] .settings-back {
+    display: inline-flex;
+  }
+  .settings-scroll {
+    padding: var(--poe2-space-3) var(--poe2-space-3) var(--poe2-space-5);
+  }
+}

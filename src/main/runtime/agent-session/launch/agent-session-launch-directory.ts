@@ -6,6 +6,7 @@ import type { AgentSessionRecordStore } from '../records/agent-session-record-st
 import { agentSessionPinnedLaunchDirectory } from '../records/agent-session-record-launch-directory'
 import { LOCAL_EXECUTION_HOST_ID } from '../../../../shared/execution-host/execution-host'
 import { isFloatingWorkspaceId } from '../../../../shared/workspace/identity/floating-workspace-worktree'
+import { assertCompanionFolder } from '../../../poe2/companion-folder'
 import { isLocalBotHomeDirectory } from '../../../workspaces/cleanup/chat-history/deleted-bot-home-paths'
 
 /** Resuming a missing floating launch directory elsewhere would change the conversation. */
@@ -44,6 +45,13 @@ export async function resolveAgentSessionLaunchDirectory(
   record: AgentSessionRecord
 ): Promise<string> {
   const pinned = agentSessionPinnedLaunchDirectory(record)
+  // poe2: a conversation runs in the app's own folder or not at all.
+  if (isFloatingWorkspaceId(record.location.workspaceId)) {
+    return assertCompanionFolder(
+      await deps.resolveWorkspacePath(record.location.workspaceId),
+      pinned
+    )
+  }
   if (pinned !== undefined) {
     if (!(await isDirectory(pinned))) {
       throw agentSessionLaunchFolderMissing(pinned)
@@ -53,11 +61,10 @@ export async function resolveAgentSessionLaunchDirectory(
   const resolved = await deps.resolveWorkspacePath(record.location.workspaceId)
   const shouldPin =
     record.launchDirectory === undefined &&
-    (isFloatingWorkspaceId(record.location.workspaceId) ||
-      (record.location.workspaceKind === 'folder' &&
-        record.location.executionHostId === LOCAL_EXECUTION_HOST_ID &&
-        record.location.wslDistro === null &&
-        isLocalBotHomeDirectory(resolved)))
+    record.location.workspaceKind === 'folder' &&
+    record.location.executionHostId === LOCAL_EXECUTION_HOST_ID &&
+    record.location.wslDistro === null &&
+    isLocalBotHomeDirectory(resolved)
   if (shouldPin) {
     try {
       await deps.store.pinLaunchDirectory(record.sessionId, resolved)

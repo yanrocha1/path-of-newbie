@@ -5,7 +5,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { useAppStore } from './store'
 
 const keybindingMountSpy = vi.fn()
-const keybindingUnmountSpy = vi.fn()
 const mountOrder: string[] = []
 
 vi.mock('./hooks/app-commands/use-global-keybindings', () => ({
@@ -13,9 +12,6 @@ vi.mock('./hooks/app-commands/use-global-keybindings', () => ({
     useEffect(() => {
       keybindingMountSpy()
       mountOrder.push('global-keybindings')
-      return () => {
-        keybindingUnmountSpy()
-      }
     }, [])
   }
 }))
@@ -76,13 +72,16 @@ vi.mock('./attention/unread/UnreadDockBadgeSync', () => ({
 vi.mock('./app-shell/AppBackgroundServices', () => ({
   AppBackgroundServices: () => null
 }))
-vi.mock('./app-shell/AppRootSurfaces', () => ({
-  AppRootSurfaces: () => null
+vi.mock('./poe2/shell/Poe2RootSurfaces', () => ({
+  Poe2RootSurfaces: () => null
 }))
-vi.mock('./app-shell/AppWorkspaceShell', () => ({
-  AppWorkspaceShell: function AppWorkspaceShellStub() {
+vi.mock('./poe2/shell/Poe2Shell', () => ({
+  Poe2Shell: function Poe2ShellStub() {
     useEffect(() => {
       mountOrder.push('workspace-shell')
+      return () => {
+        mountOrder.push('workspace-shell-unmount')
+      }
     }, [])
     return null
   }
@@ -128,9 +127,6 @@ vi.mock('./components/floating-terminal/workspace/use-floating-workspace-panel',
     cancelReturnFocusFrame: () => {}
   })
 }))
-vi.mock('./app-shell/startup/use-onboarding-and-feature-tips', () => ({
-  useOnboardingAndFeatureTips: () => ({ applyStartupOnboardingState: () => {} })
-}))
 vi.mock('./app-shell/storage/use-persisted-ui-writer', () => ({
   usePersistedUIWriter: () => {}
 }))
@@ -158,21 +154,31 @@ vi.mock('./lib/workspace/activation/active-worktree-removal-successor', () => ({
 
 import App from './App'
 
-describe('App global keybindings behind ManagedSignInGate', () => {
+/** The menu's channels that App listens to, with nothing ever sent. */
+const ui: Pick<
+  typeof window.api.ui,
+  'onAppMenuPaste' | 'onAppMenuSelectionAction' | 'onEditableContextPaste'
+> = {
+  onAppMenuPaste: () => () => {},
+  onAppMenuSelectionAction: () => () => {},
+  onEditableContextPaste: () => () => {}
+}
+
+describe('App without the sign-in gate and the global shortcuts of Orca', () => {
   const originalApi = window.api
 
   beforeEach(() => {
     keybindingMountSpy.mockClear()
-    keybindingUnmountSpy.mockClear()
     mountOrder.length = 0
-    // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: test stub only supplies window.api.orcaProfiles.initialManagedDevice read by App.
+    // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: test stub only supplies what App reads: initialManagedDevice and the paste menu.
     window.api = {
       ...originalApi,
       orcaProfiles: {
         ...originalApi?.orcaProfiles,
         initialManagedDevice: true
-      }
-    } as typeof window.api
+      },
+      ui
+    } as unknown as typeof window.api
     useAppStore.setState({ orcaProfileAuthStatus: null })
   })
 
@@ -181,30 +187,15 @@ describe('App global keybindings behind ManagedSignInGate', () => {
     window.api = originalApi
   })
 
-  it('does not mount useGlobalKeybindings while managedAuthBlocked is true and unmounts it on re-block', () => {
-    render(<App />)
-    expect(keybindingMountSpy).not.toHaveBeenCalled()
-
-    act(() => {
-      useAppStore.setState({
-        orcaProfileAuthStatus: {
-          activeProfileId: 'profile-1',
-          persistence: 'encrypted',
-          state: 'connected',
-          configured: true,
-          managedGate: {
-            managed: true,
-            blocked: false,
-            source: 'macos-mdm',
-            offlineGraceHours: 72
-          }
-        }
-      })
-    })
-    expect(keybindingMountSpy).toHaveBeenCalledTimes(1)
-    expect(keybindingUnmountSpy).not.toHaveBeenCalled()
-    // Key owners run in registration order: the global handler must register after every other subtree.
-    expect(mountOrder).toEqual(['workspace-shell', 'last-sibling', 'global-keybindings'])
+  // poe2: Orca's sign-in for company devices left App on purpose, with the channels it needs.
+  it('shows only our shell, and keeps it through a company sign-in of Orca', () => {
+    const { queryByTestId } = render(<App />)
+    const showsOnlyOurs = (): void => {
+      expect(queryByTestId('managed-signin-gate-stub')).toBeNull()
+      expect(mountOrder).toEqual(['workspace-shell'])
+      expect(keybindingMountSpy).not.toHaveBeenCalled()
+    }
+    showsOnlyOurs()
 
     act(() => {
       useAppStore.setState({
@@ -223,6 +214,6 @@ describe('App global keybindings behind ManagedSignInGate', () => {
         }
       })
     })
-    expect(keybindingUnmountSpy).toHaveBeenCalledTimes(1)
+    showsOnlyOurs()
   })
 })

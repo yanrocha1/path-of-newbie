@@ -13,6 +13,7 @@ import { join } from 'node:path'
 import { PROTOCOL_VERSION } from '../protocol/daemon-protocol-version'
 import { resolveDaemonUnixSocketPath } from '../endpoint/publication/daemon-socket-endpoint-path'
 import { DaemonCrashLoopError, DaemonRespawnThrottle } from './daemon-respawn-throttle'
+import { POE2_APP_IDENTITY } from '../../../shared/poe2/app-identity'
 
 export type DaemonConnectionInfo = {
   socketPath: string
@@ -176,7 +177,8 @@ export function getDaemonSocketPath(
   // Version the Windows pipe to exclude daemons with incompatible protocols; preserve released hashing for upgrades.
   if (process.platform === 'win32') {
     const suffix = createHash('sha256').update(runtimeDir).digest('hex').slice(0, 12)
-    return `\\\\?\\pipe\\orca-terminal-host-v${protocolVersion}-${suffix}`
+    // poe2: use our own Windows named pipe prefix so we never collide with installed Orca.
+    return `\\\\?\\pipe\\${POE2_APP_IDENTITY.pipePrefix}-terminal-host-v${protocolVersion}-${suffix}`
   }
   return resolveDaemonUnixSocketPath(runtimeDir, `daemon-v${protocolVersion}.sock`)
 }

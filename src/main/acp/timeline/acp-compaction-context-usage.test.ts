@@ -6,6 +6,7 @@ import {
   ANTIGRAVITY_ACP_DIALECT,
   ANTIGRAVITY_AGY_ORCA_HOME_DIALECT
 } from '../acp-dialects/antigravity-dialect'
+import { OPENCODE_ACP_DIALECT } from '../acp-dialects/opencode-dialect'
 import { OMP_ACP_DIALECT } from '../acp-dialects/omp-dialect'
 import { AcpTimelineTranslator } from './acp-timeline-translator'
 
@@ -92,5 +93,28 @@ describe('ACP compaction context usage', () => {
         { type: 'turn.end', at: 6, state: 'interrupted', outcome: 'cancellation' }
       ])
     }
+  })
+
+  it("writes a row for OpenCode's own compaction, in the turn it happened in", () => {
+    const lane = new AcpTimelineTranslator({ sessionId: SESSION, dialect: OPENCODE_ACP_DIALECT })
+    lane.openPrompt('prompt-1', 1)
+    const marker = (status: string, reason: string) =>
+      lane.notification(
+        'session/update',
+        update({
+          sessionUpdate: 'session_info_update',
+          _meta: { 'opencode/compaction': { status, messageId: 'm1', reason } }
+        }),
+        2
+      )
+    expect(marker('started', 'auto')).toEqual([])
+    expect(marker('completed', 'manual')).toEqual([])
+    expect(marker('completed', 'auto')).toEqual([
+      expect.objectContaining({
+        type: 'item.close',
+        item: 'compaction:m1',
+        body: expect.objectContaining({ presentation: 'compaction' })
+      })
+    ])
   })
 })

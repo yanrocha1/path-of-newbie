@@ -5,10 +5,7 @@ import type {
   AgentJournalQuestionItem
 } from '../../../../shared/agent-session/journal/agent-session-journal-types'
 import type { AgentJournalItemIdentity } from '../../../../shared/agent-session/journal/agent-session-journal-identity'
-import {
-  formatToolInput,
-  truncateToolDetail
-} from '../../../../shared/native-chat/tools/native-chat-tool-summary'
+import { formatToolInput } from '../../../../shared/native-chat/tools/native-chat-tool-summary'
 import { isPlanApprovalSubject } from '../../../../shared/agent-session/requests/prompts/agent-session-approval-subject'
 import { askOptionPreview } from '../../../../shared/native-chat/input/questions/native-chat-ask-option-preview'
 import { boundJournalPromptBody } from '../../../native-chat/agent-session-journal/item-lifecycle/journal-prompt-body-bounds'
@@ -48,7 +45,8 @@ export function claudePromptIdentity(input: {
 
 export function claudeApprovalItem(prompt: ClaudePendingPrompt): AgentJournalApprovalItem {
   const planSubject = isPlanApprovalSubject(prompt.subject) ? prompt.subject : null
-  const detail = truncateToolDetail(planSubject?.text ?? formatToolInput(prompt.input))
+  // poe2: whole, bounded only below; the end of a command must not be missing from its card.
+  const detail = planSubject?.text ?? formatToolInput(prompt.input)
   return boundJournalPromptBody({
     kind: 'approval',
     title: prompt.title ?? (planSubject ? 'Review proposed plan' : `Allow ${prompt.toolName}?`),

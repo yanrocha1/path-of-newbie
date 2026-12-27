@@ -1,0 +1,235 @@
+/* Shared pieces of the approved look. Scoped so Orca surfaces (the native chat) keep their own. */
+@scope (.poe2) to (.poe2-native) {
+  * {
+    box-sizing: border-box;
+    scrollbar-width: thin;
+  }
+  :scope {
+    scrollbar-color: var(--poe2-frame) transparent;
+    color-scheme: dark;
+    position: relative;
+    flex: 1;
+    height: 100%;
+    min-height: 0;
+    overflow: hidden;
+    /* Named: an unnamed query inside the right side would measure that side instead. */
+    container: app / inline-size;
+    background: var(--poe2-background);
+    color: var(--poe2-text);
+    font: 16px var(--poe2-font);
+    font-variant-numeric: tabular-nums;
+    user-select: none;
+    -webkit-font-smoothing: antialiased;
+  }
+  h1,
+  h2,
+  h3,
+  p {
+    margin: 0;
+  }
+  h1,
+  h2 {
+    font-family: var(--poe2-title-font);
+    /* Lora's tabular figures also widen the space between words. */
+    font-variant-numeric: normal;
+    font-weight: 600;
+  }
+  h1 {
+    font-size: var(--poe2-title-size);
+    font-weight: 550;
+    line-height: 1.12;
+    text-wrap: balance;
+  }
+  h2 {
+    font-size: 21px;
+  }
+  h3 {
+    color: var(--poe2-italic);
+    font: italic 19px var(--poe2-title-font);
+  }
+  p {
+    line-height: 1.6;
+  }
+  b {
+    font-weight: 550;
+  }
+  img,
+  svg {
+    flex-shrink: 0;
+    object-fit: contain;
+  }
+  button,
+  input,
+  select,
+  textarea {
+    min-width: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+  }
+  button {
+    display: flex;
+    align-items: center;
+    gap: var(--poe2-space-2);
+    padding: 0;
+    cursor: pointer;
+  }
+  button:disabled {
+    color: var(--poe2-off);
+    cursor: default;
+  }
+  :focus-visible {
+    outline: 2px solid var(--poe2-focus);
+    outline-offset: 4px;
+  }
+
+  .row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--poe2-space-3);
+  }
+  .icons {
+    display: flex;
+    align-items: center;
+    gap: var(--poe2-space-4);
+  }
+  .rule {
+    border-top: 1px solid var(--poe2-line);
+  }
+  .muted {
+    color: var(--poe2-muted);
+  }
+  .gain {
+    color: var(--poe2-gain);
+  }
+  .loss {
+    color: var(--poe2-loss);
+  }
+  .eyebrow {
+    color: var(--poe2-hot);
+    font-size: 14px;
+    font-weight: 650;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+  .example-tag {
+    padding: 2px var(--poe2-space-1);
+    border: 1px solid var(--poe2-line);
+    background: var(--poe2-background);
+    color: var(--poe2-muted);
+    font-size: 14px;
+  }
+
+  .primary,
+  .secondary {
+    padding: var(--poe2-space-2) var(--poe2-space-3);
+    border: 1px solid var(--poe2-hot);
+    font-weight: 650;
+  }
+  .primary {
+    background: var(--poe2-accent);
+    color: var(--poe2-ink);
+  }
+  .secondary {
+    border-color: var(--poe2-frame);
+    color: var(--poe2-focus);
+  }
+  .primary:focus-visible,
+  .secondary:focus-visible {
+    outline-offset: 2px;
+  }
+  .primary:disabled,
+  .primary:disabled:hover {
+    border-color: var(--poe2-frame);
+    background: none;
+  }
+  .primary:hover {
+    background: var(--poe2-hot);
+  }
+  .secondary:hover {
+    background: var(--poe2-tint);
+  }
+  /* Not now, close, change: what gives way to the buttons beside it. */
+  button.quiet {
+    min-height: 40px;
+    padding: 0 var(--poe2-space-1);
+    color: var(--poe2-muted);
+    font-weight: 550;
+    text-decoration: underline;
+    text-decoration-color: var(--poe2-frame);
+    text-underline-offset: 4px;
+  }
+  button.quiet:hover {
+    color: var(--poe2-focus);
+    text-decoration-color: currentcolor;
+  }
+  .action {
+    color: var(--poe2-hot);
+  }
+  .action:hover {
+    color: var(--poe2-focus);
+  }
+
+  .choices {
+    display: flex;
+    border: 1px solid var(--poe2-line);
+    color: var(--poe2-muted);
+  }
+  .choices button {
+    padding: var(--poe2-space-2) var(--poe2-space-3);
+    font-weight: 550;
+  }
+  /* The top of the screen keeps its height, whichever of them is chosen. */
+  .screen-title > .choices {
+    flex: none;
+  }
+  .screen-title > .choices button {
+    white-space: nowrap;
+  }
+  .choices button[aria-pressed='true'] {
+    background: var(--poe2-tint);
+    color: var(--poe2-hot);
+  }
+
+  .status-notice {
+    display: flex;
+    align-items: center;
+    gap: var(--poe2-space-4);
+    color: var(--poe2-muted);
+    line-height: 1.5;
+  }
+  .status-notice h2 {
+    margin-bottom: var(--poe2-space-1);
+    color: var(--poe2-text);
+    line-height: 1.3;
+  }
+  .status-notice > button {
+    margin-left: auto;
+    flex-shrink: 0;
+  }
+
+  dialog {
+    width: min(480px, calc(100vw - 32px));
+    margin: auto;
+    padding: var(--poe2-space-4);
+    border: 1px solid var(--poe2-frame);
+    background: var(--poe2-surface);
+    color: var(--poe2-text);
+    line-height: 1.6;
+  }
+  dialog > header h2 {
+    font-size: 24px;
+    font-weight: 550;
+  }
+  dialog::backdrop {
+    background: #0c0a09bf;
+  }
+  dialog > header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: var(--poe2-space-3);
+  }
+}

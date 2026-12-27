@@ -1,3 +1,5 @@
+import { useContext } from 'react'
+import { CompanionSurface } from '@/poe2/chat/companion-surface'
 import { NativeChatQuestionText } from './NativeChatQuestionText'
 import { NativeChatQuestionAttachmentChips } from './NativeChatQuestionAttachments'
 import { NativeChatImageAttachments } from '../media/images/NativeChatImageAttachments'
@@ -36,6 +38,7 @@ export function NativeChatResolutionReceipt({
   awaiting?: boolean
 }): React.JSX.Element | null {
   const t = useTranslate()
+  const companion = useContext(CompanionSurface)
   const askDisclosureKey = disclosureId === undefined ? undefined : `ask:${disclosureId}`
   const subject = nativeChatReceiptSubject(body)
   if (body.resolution.state === 'pending') {
@@ -53,6 +56,10 @@ export function NativeChatResolutionReceipt({
   }
   // A plan review keeps its full receipt: the plan is what was answered.
   if (body.kind === 'approval' && !isPlanApprovalSubject(body.subject)) {
+    // poe2: our own line, in plain words.
+    if (companion) {
+      return <companion.AccessRecord body={body} />
+    }
     return <NativeChatApprovalRecord line={ownApprovalRecordLine(body, t)} />
   }
   const { resolution } = body

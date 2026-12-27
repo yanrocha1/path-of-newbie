@@ -10,8 +10,11 @@ import { isMainProcessCloudFenced } from './cloud-lifecycle'
  * The desktop's or Electron `orca serve`'s relay, as this process's own Orca account, so phones
  * reach it without a direct path. Register before proxy readiness; the install waits for it.
  */
+// poe2: disable Orca Cloud relay at startup so relay.onorca.dev is never contacted.
+const isOrcaRelayDisabled = (): boolean => true
+
 export function startMainProcessRelayService(runtimeRpc: OrcaRuntimeRpcServer): void {
-  if (isMainProcessCloudFenced()) {
+  if (isOrcaRelayDisabled() || isMainProcessCloudFenced()) {
     return
   }
   state.core.relayHost = installRelayHost({

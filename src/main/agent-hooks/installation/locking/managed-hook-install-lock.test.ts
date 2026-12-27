@@ -3,6 +3,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import type * as NodeTimersPromises from 'node:timers/promises'
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { POE2_APP_IDENTITY } from '../../../../shared/poe2/app-identity'
 import './managed-hook-owner-identity'
 import { withManagedHookInstallLock } from './managed-hook-install-lock'
 
@@ -91,7 +92,8 @@ describe.skipIf(process.platform === 'win32')('withManagedHookInstallLock', () =
 
   it('does not let a late release delete a replacement owner lock', async () => {
     const home = await createTempHome()
-    const lockPath = join(home, '.orca', 'managed-hook-install.lock')
+    // poe2: hook install lock lives under our own HOME dotdir instead of ~/.orca.
+    const lockPath = join(home, POE2_APP_IDENTITY.homeDirName, 'managed-hook-install.lock')
     let releaseFirst!: () => void
     let markFirstStarted!: () => void
     const firstStarted = new Promise<void>((resolve) => (markFirstStarted = resolve))

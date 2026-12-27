@@ -1,0 +1,238 @@
+/* The hint over an item, a gem or a point of the tree. */
+@scope (.poe2) to (.poe2-native) {
+  /* The hint opens beside the gem, not at the end of its empty row. */
+  .gem[role='group'] {
+    justify-self: start;
+    max-width: 100%;
+  }
+  .game-tip {
+    --tone: #a9805f;
+    --tone-text: #f3d9c2;
+    --altered: #8fc0ff;
+    position: fixed;
+    z-index: 60;
+    box-sizing: border-box;
+    width: max-content;
+    min-width: 230px;
+    max-width: min(370px, calc(100vw - 16px));
+    padding: 3px 0 var(--poe2-space-1);
+    overflow: hidden;
+    border: 1px solid color-mix(in srgb, var(--tone) 80%, black);
+    background: var(--poe2-surface);
+    box-shadow:
+      0 14px 40px #000000b0,
+      0 2px 8px #00000080;
+    color: var(--poe2-text);
+    font-size: 14px;
+    line-height: 1.5;
+    pointer-events: none;
+  }
+  .game-tip[data-tone='magic'] {
+    --tone: #8d99e0;
+    --tone-text: #cdd5ff;
+  }
+  .game-tip[data-tone='rare'] {
+    --tone: #c79a57;
+    --tone-text: #ffe09b;
+  }
+  .game-tip[data-tone='unique'] {
+    --tone: #e0763a;
+    --tone-text: #ffc199;
+  }
+  .game-tip[data-tone='gem'] {
+    --tone: #9363ae;
+    --tone-text: #e3c6fa;
+  }
+  /* Its lines are the longest, and wider means shorter. */
+  .game-tip[data-tone='gem'] {
+    max-width: min(460px, calc(100vw - 16px));
+  }
+  .game-tip[data-pinned] {
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    border-color: var(--tone);
+    pointer-events: auto;
+    user-select: text;
+  }
+  /* There is more under the edge; at the end it sits below the last line. */
+  .game-tip[data-pinned][data-cut]::after {
+    content: '';
+    position: sticky;
+    bottom: -5px;
+    display: block;
+    height: 26px;
+    background: linear-gradient(transparent, var(--poe2-surface));
+    pointer-events: none;
+  }
+  .game-tip:focus-visible {
+    outline: 2px solid var(--poe2-focus);
+    outline-offset: 2px;
+  }
+  .game-tip > header {
+    padding: var(--poe2-space-1) var(--poe2-space-3) var(--poe2-space-1);
+    border-bottom: 1px solid var(--poe2-line);
+  }
+  .game-tip[data-pinned] > header {
+    padding-right: var(--poe2-space-5);
+  }
+  .game-tip h3 {
+    margin: 0;
+    color: var(--tone-text);
+    font-family: var(--poe2-title-font);
+    font-size: 18px;
+    font-weight: 550;
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+  }
+  .game-tip > header p {
+    margin: 1px 0 0;
+    color: var(--tone-text);
+  }
+  .game-tip > header small {
+    display: block;
+    margin-top: 2px;
+    color: var(--poe2-muted);
+    font-size: 12.5px;
+    line-height: 1.4;
+  }
+  .game-tip > section {
+    margin: 0 var(--poe2-space-3);
+    padding: var(--poe2-space-1) 0;
+  }
+  .game-tip > section + section {
+    border-top: 1px solid var(--poe2-line);
+  }
+  .game-tip > section p {
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+  .game-tip > section p + p {
+    margin-top: 1px;
+  }
+  /* One effect of a point may be a list of its own. */
+  .game-tip[data-tone='point'] > section p {
+    white-space: pre-line;
+  }
+  .game-tip b {
+    color: var(--altered);
+    font-weight: 600;
+  }
+  .game-tip h4 {
+    margin: var(--poe2-space-1) 0 1px;
+    color: var(--tone-text);
+    font-size: 14px;
+    font-weight: 600;
+  }
+  .game-tip h4:first-child {
+    margin-top: 0;
+  }
+  .game-tip .tip-fact {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--poe2-space-3);
+    color: var(--poe2-muted);
+  }
+  .game-tip .tip-fact b {
+    color: var(--poe2-text);
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+  .game-tip .tip-fact[data-look='altered'] b {
+    color: var(--altered);
+  }
+  .game-tip .tip-fact[data-look='unknown'] b {
+    color: var(--poe2-off);
+    font-weight: 400;
+    font-style: italic;
+  }
+  .game-tip .tip-needs {
+    color: var(--poe2-muted);
+  }
+  .game-tip .tip-needs span {
+    color: var(--poe2-text);
+  }
+  .game-tip .tip-needs b {
+    color: var(--poe2-loss);
+  }
+  .game-tip [data-look='muted'] {
+    color: var(--poe2-muted);
+    font-size: 13px;
+  }
+  .game-tip [data-look='about'] {
+    color: var(--poe2-italic);
+    font-style: italic;
+  }
+  .game-tip [data-look='author'] {
+    color: var(--poe2-text);
+    font-size: 15px;
+    white-space: pre-line;
+  }
+  .game-tip > section p[data-look='author'] + p {
+    margin-top: var(--poe2-space-1);
+  }
+  .author-mark {
+    display: inline-grid;
+    flex: none;
+    place-items: center;
+    color: var(--poe2-hot);
+  }
+  :is(.slot, .flask-belt button) > .author-mark {
+    position: absolute;
+    top: 4px;
+    right: 4px;
+  }
+  .game-tip [data-look='extra'] {
+    color: var(--altered);
+  }
+  .game-tip :is([data-look='str'], [data-look='dex'], [data-look='int'])::before {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    margin-right: var(--poe2-space-1);
+    border-radius: 50%;
+    background: var(--attribute);
+    content: '';
+  }
+  .game-tip [data-look='str'] {
+    --attribute: #d9503f;
+  }
+  .game-tip [data-look='dex'] {
+    --attribute: #4fae62;
+  }
+  .game-tip [data-look='int'] {
+    --attribute: #5b84e6;
+  }
+  .game-tip [data-look='warning'] {
+    color: var(--poe2-hot);
+  }
+  .game-tip [data-look='bad'] {
+    color: var(--poe2-loss);
+  }
+  .game-tip .tip-close {
+    position: sticky;
+    z-index: 1;
+    top: 0;
+    float: right;
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border: 0;
+    background: none;
+    color: var(--poe2-muted);
+    cursor: pointer;
+  }
+  .game-tip .tip-close:hover {
+    color: var(--poe2-text);
+  }
+  .game-tip .tip-more {
+    position: absolute;
+    inset: auto 0 0;
+    margin: 0;
+    padding: var(--poe2-space-4) var(--poe2-space-3) var(--poe2-space-1);
+    background: linear-gradient(transparent, #171311 55%);
+    color: var(--poe2-hot);
+    font-size: 13px;
+    text-align: center;
+  }
+}

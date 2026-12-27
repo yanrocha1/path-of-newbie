@@ -4,6 +4,13 @@ import { z } from 'zod'
 import { lazyZodSchema } from '../../shared/schema/lazy-zod-schema'
 import { fetchGitHubPublicApiJson } from '../github/api/github-release-fetch'
 import { getMainHttpClient } from '../network/http-client'
+// poe2: manual redirects and non-empty HTTPS final URL checks for Codex and OpenCode GitHub releases.
+import { fetchAllowedManagedRuntimeResponse } from '../poe2/ai/managed-runtime-policy'
+
+const GITHUB_REPO_TO_POE2_AGENT: Readonly<Record<string, string>> = {
+  'openai/codex': 'codex',
+  'anomalyco/opencode': 'opencode'
+}
 
 const SHA256 = /^[a-f0-9]{64}$/
 
@@ -35,12 +42,28 @@ export async function githubLatestReleaseAsset(input: {
 }): Promise<GithubReleaseAsset | null> {
   const { label, signal } = input
   const { fetch } = getMainHttpClient()
-  const release = releaseSchema.parse(
-    await fetchGitHubPublicApiJson(`https://api.github.com/repos/${input.repo}/releases/latest`, {
-      signal,
-      errorLabel: label
-    })
-  )
+  const managedAgent = GITHUB_REPO_TO_POE2_AGENT[input.repo]
+  const releaseUrl = `https://api.github.com/repos/${input.repo}/releases/latest`
+  const releaseJson = managedAgent
+    ? await fetchAllowedManagedRuntimeResponse({
+        agent: managedAgent,
+        url: releaseUrl,
+        purpose: 'metadata',
+        fetcher: fetch,
+        headers: { Accept: 'application/vnd.github+json', 'User-Agent': 'path-of-newbie' },
+        signal
+      }).then(async (res) => {
+        if (!res.ok) {
+          await res.body?.cancel().catch(() => undefined)
+          throw new Error(`${label} release lookup failed (${res.status})`)
+        }
+        return res.json()
+      })
+    : await fetchGitHubPublicApiJson(releaseUrl, {
+        signal,
+        errorLabel: label
+      })
+  const release = releaseSchema.parse(releaseJson)
   const version = input.version(release.tag_name)
   if (!version) {
     throw new Error(`${label} release ${release.tag_name} has an unexpected tag`)
@@ -50,7 +73,15 @@ export async function githubLatestReleaseAsset(input: {
   if (!asset || !sums) {
     return null
   }
-  const sumsResponse = await fetch(sums.browser_download_url, { signal })
+  const sumsResponse = managedAgent
+    ? await fetchAllowedManagedRuntimeResponse({
+        agent: managedAgent,
+        url: sums.browser_download_url,
+        purpose: 'metadata',
+        fetcher: fetch,
+        signal
+      })
+    : await fetch(sums.browser_download_url, { signal })
   if (!sumsResponse.ok) {
     await sumsResponse.body?.cancel().catch(() => undefined)
     throw new Error(`${label} ${version} checksum lookup failed (${sumsResponse.status})`)

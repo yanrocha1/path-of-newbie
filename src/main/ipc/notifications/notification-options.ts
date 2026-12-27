@@ -1,4 +1,5 @@
 import { formatAgentTypeLabel } from '../../../shared/agent-status/presentation/agent-type-label'
+import { POE2_APP_IDENTITY } from '../../../shared/poe2/app-identity'
 import type { NotificationDispatchRequest } from '../../../shared/notifications/notification-settings-types'
 import {
   hasSlackMentionMarkup,
@@ -52,9 +53,11 @@ export function buildNotificationOptions(
   }
 
   if (args.source === 'test') {
+    // poe2: show our app display name in test notifications.
+    const appName = POE2_APP_IDENTITY.displayName
     return {
-      title: translate('notifications.test.title', 'Orca notifications are on'),
-      body: translate('notifications.test.body', 'This is a test notification from Orca.')
+      title: translate('notifications.test.title', `${appName} notifications are on`),
+      body: translate('notifications.test.body', `This is a test notification from ${appName}.`)
     }
   }
 

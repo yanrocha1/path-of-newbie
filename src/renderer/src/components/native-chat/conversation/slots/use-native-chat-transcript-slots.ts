@@ -25,6 +25,7 @@ import {
 import { useNativeChatAntigravityAuth } from '../../antigravity-auth/native-chat-antigravity-auth'
 import { antigravityNoticeOffersAuthRecovery } from '../../antigravity-auth/NativeChatAntigravityAuthRecovery'
 import { NativeChatInSubagentSheet } from '../../subagents/native-chat-subagent-sheet-context'
+import { useInsideCompanion } from '@/poe2/chat/companion-surface'
 import { nativeChatUsageLimitNoticeDraws } from './native-chat-usage-limit-notice-row'
 import { useNativeChatOrcaStopView } from '../../messages/notices/native-chat-orca-stop-context'
 import { nativeChatTranscriptUsageLimitTurnItemId } from '../../usage/native-chat-usage-limit-dock-state'
@@ -88,10 +89,12 @@ export function useNativeChatTranscriptSlots({
       ? usageLimitContinueAt
       : undefined
   const usageLimitContinueReady = useUsageLimitContinueClock(usageLimitContinueClockAt)
+  // poe2: our conversation has no dock card either.
+  const insideCompanion = useInsideCompanion()
   // Subagent sheets have no dock card of their own, so keep their usage-limit rows visible.
   const usageLimitNoticeDraws = useMemo<((message: NativeChatMessage) => boolean) | undefined>(
     () =>
-      inSubagentSheet
+      inSubagentSheet || insideCompanion
         ? ALWAYS_DRAW_USAGE_LIMIT
         : nativeChatUsageLimitNoticeDraws(
             transcriptUsageLimitTurn,
@@ -120,6 +123,7 @@ export function useNativeChatTranscriptSlots({
               : undefined
           ),
     [
+      insideCompanion,
       inSubagentSheet,
       transcriptUsageLimitTurn,
       authDetection,

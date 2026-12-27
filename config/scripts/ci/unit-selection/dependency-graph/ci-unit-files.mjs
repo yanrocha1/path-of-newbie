@@ -21,6 +21,8 @@ export const UNIT_SETUP_FILES = [
   'config/scripts/test-runtime/environment/vitest-host-ports-setup.ts',
   'config/scripts/test-runtime/environment/vitest-caller-identity-env-setup.ts',
   'config/scripts/test-runtime/environment/inherited-git-env-setup.ts',
+  // poe2: Orca's tests of Antigravity keep Orca's opening.
+  'config/scripts/test-runtime/environment/poe2-orca-antigravity.ts',
   'config/scripts/test-runtime/environment/vitest-process-worker-setup.ts',
   'config/scripts/test-runtime/environment/vitest-orcad-feature-readiness-reset.ts'
 ]

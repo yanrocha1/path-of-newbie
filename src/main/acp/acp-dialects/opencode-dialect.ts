@@ -173,10 +173,26 @@ function compactionUpdate(update: SessionUpdate): CompactionUpdate | undefined {
   }
 }
 
+// poe2: the compaction OpenCode starts by itself; without its row nobody learns of it.
+const ownCompactionSchema = lazyZodSchema(() =>
+  z.object({
+    status: z.literal('completed'),
+    messageId: z.string(),
+    reason: z.string().refine((reason) => reason !== 'manual')
+  })
+)
+
+function ownCompaction(update: SessionUpdate): string | undefined {
+  return update.sessionUpdate === 'session_info_update'
+    ? ownCompactionSchema.safeParse(update._meta?.['opencode/compaction']).data?.messageId
+    : undefined
+}
+
 const RETRY_META = 'opencode/retry'
 const retrySchema = lazyZodSchema(() =>
   z.looseObject({
     attempt: z.number().optional().catch(undefined),
+    nextRetryAt: z.string().optional().catch(undefined),
     error: z
       .looseObject({
         type: z.string().optional().catch(undefined),
@@ -206,6 +222,20 @@ function providerRetry(update: SessionUpdate): AgentSessionProviderRetry | null 
   })
 }
 
+const LIMIT_TRIES = 3
+const LONGEST_LIMIT_WAIT_MS = 10_000
+
+/** poe2: OpenCode never stops trying again at a limit; the person would wait for nothing. */
+function retriesInVain(update: SessionUpdate, at: number): boolean {
+  const meta = update.sessionUpdate === 'session_info_update' ? update._meta : undefined
+  const retry = retrySchema.safeParse(meta?.[RETRY_META]).data
+  if (retry?.error?.type !== 'provider.rate-limit' && retry?.error?.status !== 429) {
+    return false
+  }
+  const next = Date.parse(retry.nextRetryAt ?? '')
+  return (retry.attempt ?? 0) >= LIMIT_TRIES || next - at > LONGEST_LIMIT_WAIT_MS
+}
+
 export const OPENCODE_ACP_DIALECT: AcpDialect = {
   clientCapabilities: {
     elicitation: { form: {} },
@@ -217,6 +247,7 @@ export const OPENCODE_ACP_DIALECT: AcpDialect = {
     supported: (initialized) => initialized.agentCapabilities?.sessionCapabilities?.close != null
   },
   compactionUpdate,
+  ownCompaction,
   diffNullOldTextIsNewFile: true,
   effortChangesModel: true,
   interactionModes: { default: 'build', plan: 'plan' },
@@ -233,6 +264,7 @@ export const OPENCODE_ACP_DIALECT: AcpDialect = {
 export const OPENCODE_REACTIVE_ACP_DIALECT: AcpDialect = {
   ...OPENCODE_ACP_DIALECT,
   reactiveWakeups: true,
+  retriesInVain,
   // Settle pinned shells on reactive wake until upstream adds completion notices (anomalyco/opencode#67647).
   wakeSettlesBackgroundTasks: true,
   toolBackgroundTasks: opencodeToolBackgroundTasks,

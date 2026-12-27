@@ -9,11 +9,20 @@ import { getTarProgram, getZipExtractorCommand } from '../../shared/archives/zip
 import type { MainHttpClient } from '../network/http-client'
 import { isRetryableDownloadError, type HttpStatusError } from '../network/transient-download-error'
 import type { PinnedRuntimeArchive, PinnedRuntimeExecutable } from './pinned-runtime-materializer'
+// poe2: enforce fixed company HTTPS origins, manual redirect checks, non-empty final URL, and mandatory checksums.
+import {
+  assertValidArchiveDigest,
+  fetchAllowedManagedRuntimeResponse
+} from '../poe2/ai/managed-runtime-policy'
 
 /** Hex digest of a download; npm publishes only a sha512 (its `dist.integrity`). */
 export type ArchiveDigest = { archiveSha256: string } | { archiveSha512: string }
 
-export type VerifiedArchive = Omit<PinnedRuntimeArchive, 'archiveSha256'> & ArchiveDigest
+export type VerifiedArchive = Omit<PinnedRuntimeArchive, 'archiveSha256'> &
+  ArchiveDigest & {
+    /** poe2: when set, enforces fixed official company HTTPS origin and redirect host allowlist. */
+    agent?: string
+  }
 
 const MAX_RUNTIME_ARCHIVE_BYTES = 200 * 1024 * 1024
 export const RUNTIME_ARCHIVE_RETRY_DELAYS_MS = [1_000, 3_000, 9_000]
@@ -111,11 +120,13 @@ async function downloadVerifiedArchiveOnce(
   onBytes?: (bytes: number) => void,
   connectTimeoutMs?: number
 ): Promise<void> {
-  const { label, url } = archive
+  const { label, url, agent } = archive
   const [algorithm, expected] =
     'archiveSha512' in archive
-      ? ['sha512', archive.archiveSha512]
-      : ['sha256', archive.archiveSha256]
+      ? (['sha512', archive.archiveSha512] as const)
+      : (['sha256', archive.archiveSha256] as const)
+  // poe2: mandatory checksum before touching the network.
+  assertValidArchiveDigest(algorithm, expected)
   const maxBytes = archive.maxArchiveBytes ?? MAX_RUNTIME_ARCHIVE_BYTES
   const stall = new AbortController()
   const downloadSignal = signal ? AbortSignal.any([signal, stall.signal]) : stall.signal
@@ -134,11 +145,31 @@ async function downloadVerifiedArchiveOnce(
       : setTimeout(() => stall.abort(unanswered), connectTimeoutMs)
   try {
     // Verified files own the cache; no-store lets Remove free space and retries refetch.
-    const response = await fetcher(url, {
-      redirect: 'follow',
-      cache: 'no-store',
-      signal: downloadSignal
-    }).finally(() => clearTimeout(connectTimer))
+    // poe2: managed AI downloads check every redirect hop manually and refuse empty/untrusted final URLs.
+    const response = await (
+      agent
+        ? fetchAllowedManagedRuntimeResponse({
+            agent,
+            url,
+            purpose: 'download',
+            fetcher,
+            cache: 'no-store',
+            signal: downloadSignal
+          }).catch((error: unknown) => {
+            if (
+              error instanceof Error &&
+              /^Refused managed|^Refused (Claude|Codex|OpenCode)/.test(error.message)
+            ) {
+              throw new ReleaseMismatchError(error.message, { cause: error })
+            }
+            throw error
+          })
+        : fetcher(url, {
+            redirect: 'follow',
+            cache: 'no-store',
+            signal: downloadSignal
+          })
+    ).finally(() => clearTimeout(connectTimer))
     if (!response.ok || !response.body) {
       await response.body?.cancel().catch(() => undefined)
       const text = `${label} download failed: ${response.status} ${response.statusText}`
@@ -186,7 +217,9 @@ async function downloadVerifiedArchiveOnce(
       await handle.close()
     }
     const actual = hash.digest('hex')
-    if (actual !== expected) {
+    if (actual !== expected.toLowerCase()) {
+      // poe2: delete any tampered or mismatched file immediately so nothing can extract or run it.
+      await rm(destination, { force: true }).catch(() => undefined)
       throw new ReleaseMismatchError(
         `${label} archive checksum mismatch: expected ${expected}, got ${actual}`
       )

@@ -16,6 +16,7 @@ import { CODEX_CLI_CONVERSATIONS } from '../../../codex/history/journal-views/co
 import { isNativeLocalLocation as supportsCodexStructuredLocation } from '../../../../shared/execution-host/execution-host'
 import { supportsClaudeStructuredLocation } from '../../../claude/structured/launch/claude-structured-location-support'
 import { supportsAcpStructuredLocation } from '../../../acp/session/acp-structured-location-support'
+import { isPoe2AllowedAiAgent } from '../../../poe2/ai/allowed-agents'
 import { PI_RPC_RUNTIME_METADATA } from '../../../pi/rpc-runtime-metadata'
 import { getClaudeProfileRouter } from '../../../claude-accounts/profiles/routing/claude-profile-installed-router'
 import {
@@ -176,52 +177,55 @@ async function resolveCodexAccountHomePath(
 }
 
 // One roster supplies both metadata readers and the host's synchronous adapter factories.
-export const STRUCTURED_AGENT_RUNTIME_CATALOG: readonly StructuredAgentRuntimeCatalogEntry[] = [
-  { kind: 'pi', metadata: PI_RPC_RUNTIME_METADATA },
-  {
-    kind: 'codex',
-    metadata: {
-      definition: CODEX_STRUCTURED_AGENT,
-      chatProgram: cliChatProgram('codex'),
-      modelCatalog: codexModelCatalogDiscovery,
-      ...CODEX_CLI_CONVERSATIONS,
-      supportsLocation: (location) => supportsCodexStructuredLocation(location),
-      launchFollowsSelection: () => true,
-      resolveAccountHome: async (request, services) =>
-        agentSessionAccountHome(
-          CODEX_STRUCTURED_AGENT,
-          await resolveCodexAccountHomePath(request, services)
-        )
-    }
-  },
-  {
-    kind: 'claude',
-    metadata: {
-      definition: CLAUDE_STRUCTURED_AGENT,
-      chatProgram: cliChatProgram('claude'),
-      modelCatalog: claudeModelCatalogDiscovery,
-      ...CLAUDE_CLI_CONVERSATIONS,
-      supportsLocation: supportsClaudeStructuredLocation,
-      // Without a router a launch keeps the record's home (resolveClaudeStructuredLaunchHome).
-      launchFollowsSelection: () => getClaudeProfileRouter() !== undefined,
-      resolveAccountHome: async ({ launchEnv, location, purpose }, services) =>
-        agentSessionAccountHome(
-          CLAUDE_STRUCTURED_AGENT,
-          await resolveStructuredClaudeAccountHomePath({
-            launchEnv,
-            wslDistro: location?.wslDistro ?? null,
-            ...(purpose === 'launch' || purpose === 'identity' ? { purpose: 'identity' } : {}),
-            getClaudeConfigDirectory: services.getClaudeConfigDirectory
-          })
-        )
-    }
-  },
-  ...ACP_LAUNCH_SPECS.map((spec): StructuredAgentRuntimeCatalogEntry => ({
-    kind: 'acp',
-    metadata: acpMetadata(spec),
-    spec
-  }))
-]
+// poe2: only register the three AIs that carry our game-helper safety locks (claude, codex, opencode).
+export const STRUCTURED_AGENT_RUNTIME_CATALOG: readonly StructuredAgentRuntimeCatalogEntry[] = (
+  [
+    { kind: 'pi', metadata: PI_RPC_RUNTIME_METADATA },
+    {
+      kind: 'codex',
+      metadata: {
+        definition: CODEX_STRUCTURED_AGENT,
+        chatProgram: cliChatProgram('codex'),
+        modelCatalog: codexModelCatalogDiscovery,
+        ...CODEX_CLI_CONVERSATIONS,
+        supportsLocation: (location) => supportsCodexStructuredLocation(location),
+        launchFollowsSelection: () => true,
+        resolveAccountHome: async (request, services) =>
+          agentSessionAccountHome(
+            CODEX_STRUCTURED_AGENT,
+            await resolveCodexAccountHomePath(request, services)
+          )
+      }
+    },
+    {
+      kind: 'claude',
+      metadata: {
+        definition: CLAUDE_STRUCTURED_AGENT,
+        chatProgram: cliChatProgram('claude'),
+        modelCatalog: claudeModelCatalogDiscovery,
+        ...CLAUDE_CLI_CONVERSATIONS,
+        supportsLocation: supportsClaudeStructuredLocation,
+        // Without a router a launch keeps the record's home (resolveClaudeStructuredLaunchHome).
+        launchFollowsSelection: () => getClaudeProfileRouter() !== undefined,
+        resolveAccountHome: async ({ launchEnv, location, purpose }, services) =>
+          agentSessionAccountHome(
+            CLAUDE_STRUCTURED_AGENT,
+            await resolveStructuredClaudeAccountHomePath({
+              launchEnv,
+              wslDistro: location?.wslDistro ?? null,
+              ...(purpose === 'launch' || purpose === 'identity' ? { purpose: 'identity' } : {}),
+              getClaudeConfigDirectory: services.getClaudeConfigDirectory
+            })
+          )
+      }
+    },
+    ...ACP_LAUNCH_SPECS.map((spec): StructuredAgentRuntimeCatalogEntry => ({
+      kind: 'acp',
+      metadata: acpMetadata(spec),
+      spec
+    }))
+  ] satisfies readonly StructuredAgentRuntimeCatalogEntry[]
+).filter((entry) => isPoe2AllowedAiAgent(entry.metadata.definition.agent))
 
 export const STRUCTURED_AGENT_RUNTIME_METADATA: readonly StructuredAgentRuntimeMetadata[] =
   STRUCTURED_AGENT_RUNTIME_CATALOG.map(({ metadata }) => metadata)

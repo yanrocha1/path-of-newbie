@@ -29,7 +29,9 @@ const balancedShards = process.env.ORCA_BALANCE_UNIT_SHARDS === '1'
 const testEnv = {
   ...gitSigningOffEnv(),
   ORCA_WSL_HOSTS_GATE_STATE: '',
-  ORCA_BACKGROUND_LAUNCH: '1'
+  ORCA_BACKGROUND_LAUNCH: '1',
+  // poe2: the app keeps login files closed; Orca's own tests go on checking the readers it left unused.
+  POE2_LOGIN_FILES: 'orca-tests'
 }
 const moduleCachePath = process.env.ORCA_UNIT_MODULE_CACHE_PATH
 const phoneContractPattern = /\/mobile\/src\/.*\.(?:ts|tsx)(?:\?.*)?$/

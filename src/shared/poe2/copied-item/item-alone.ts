@@ -37,8 +37,8 @@ const linesIn = (text: string): readonly string[] => {
 /** Of the item and not of what it does. */
 const STATE = /^(?:Corrupted$|Mirrored|Fractured Item|Sanctified|Historic|Unidentified)\b/
 
-/** Every line of what it does, as the game writes them. */
-function modLines(text: string): readonly string[] {
+/** Every line of what it does, with the ending that says where it is from. */
+export function writtenMods(text: string): readonly string[] {
   const lines = linesIn(text).map((line) => line.trim())
   const after = lines.findIndex((line) => line.startsWith('Item Level:'))
   const sections: string[][] = [[]]
@@ -55,10 +55,12 @@ function modLines(text: string): readonly string[] {
   return sections
     .filter((section) => section !== story || section.some((line) => /\d/.test(line)))
     .flat()
-    .map((line) =>
-      line.replace(ROLLED, '$1').replace(ENDING, '').replace(' — Unscalable Value', '')
-    )
 }
+
+export const withoutEnding = (line: string): string =>
+  line.replace(ROLLED, '$1').replace(ENDING, '').replace(' — Unscalable Value', '')
+
+const modLines = (text: string): readonly string[] => writtenMods(text).map(withoutEnding)
 
 /** A jewel is all in its few lines, and the one that matters is seldom one of the usual ones: what has
  *  no icon goes as it is written, damage before the rest, and what does not fit is counted. */

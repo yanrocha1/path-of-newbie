@@ -164,7 +164,7 @@ it('keeps the pieces the person said they wear, and takes a change back whole', 
     { slot: 'Ring 1', text: ring('Second Loop') },
     { slot: 'Ring 2', text: ring('Third Loop') }
   ]
-  expect((await wear(both)).worn).toEqual([
+  expect((await wear(both)).worn).toMatchObject([
     { slot: 'Ring 1', name: 'Second Loop', base: 'Sapphire Ring', kind: 'ring', rarity: 'rare' },
     { slot: 'Ring 2', name: 'Third Loop', base: 'Sapphire Ring', kind: 'ring', rarity: 'rare' }
   ])

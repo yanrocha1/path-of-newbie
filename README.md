@@ -23,9 +23,9 @@ Path of Newbie is a free Windows app for people who enjoy Path of Exile 2 and ge
 
 It works without any AI. If you want one, it sits on the left side of the screen and you talk to it.
 
-![The Playing tab: the next passive point, the tree and the gear of a made-up build](docs/path-of-newbie/visual/090/junta/ranking-em-jogando-1440.webp)
+![The Playing tab: the next passive point, the tree with both weapon sets, the gear and the numbers of a made-up build](docs/path-of-newbie/visual/readme/playing.webp)
 
-<sub>The build, items and prices in this picture are made up. The app speaks English and Portuguese; this picture is in Portuguese.</sub>
+<sub>Every build, item and price in these pictures is made up.</sub>
 
 ## What it does
 
@@ -39,6 +39,35 @@ It works without any AI. If you want one, it sits on the left side of the screen
 | **Shopping**      | What to buy first and how much to pay at most. The links open the trade site in your browser.                   |
 | **Item filter**   | A filter on top of the newest NeverSink that also shows what your build is looking for.                         |
 | **Over the game** | A small card and an optional window for your second screen.                                                     |
+
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <img src="docs/path-of-newbie/visual/readme/leveling.webp" alt="The Leveling tab, with the road of the campaign and the next step"><br>
+      <b>Leveling</b><br>One step at a time, with places hidden until you ask.
+    </td>
+    <td width="50%" valign="top">
+      <img src="docs/path-of-newbie/visual/readme/build.webp" alt="The Build tab, with the gems in the order to raise them"><br>
+      <b>Build</b><br>Which gem to raise first and which support comes next.
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <img src="docs/path-of-newbie/visual/readme/tree.webp" alt="The Tree tab, with the points of each weapon set in its own color"><br>
+      <b>Tree</b><br>Red for weapon set 1, green for weapon set 2.
+    </td>
+    <td width="50%" valign="top">
+      <img src="docs/path-of-newbie/visual/readme/atlas.webp" alt="The Atlas tab, with a numbered Breach route"><br>
+      <b>Atlas</b><br>A numbered route for the mechanic you like.
+    </td>
+  </tr>
+</table>
+
+### The card over the game
+
+<img src="docs/path-of-newbie/visual/readme/item-card.webp" alt="The item card: asking price for similar rings, and what changes in life, cold resistance and mana" width="420">
+
+Copy an item with Ctrl+C and the card shows up over the game: what people ask for similar ones, whether it is worth using, and what goes up or down.
 
 ### The optional AI
 

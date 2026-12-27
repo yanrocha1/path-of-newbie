@@ -68,7 +68,9 @@ it.runIf(process.platform === 'win32')(
   'takes the short name Windows gives for the same place, and never a link by it',
   async ({ skip }) => {
     const home = short(at(HOME))
-    skip(!home.includes('~'), 'this disk gives no short names')
+    // GitHub's own disk gives them: there, a test that did not run says nothing.
+    skip(!process.env.CI && !home.includes('~'), 'this disk gives no short names')
+    expect(home).toContain('~')
     const file = path.join(home, 'Minhas Builds', 'Minha Lich.xml')
     const reader = new PatientReader({ look: 5000, read: 5000 })
     expect(await ownPlace(file)).toBe(at(HOME, 'Minhas Builds', 'Minha Lich.xml'))

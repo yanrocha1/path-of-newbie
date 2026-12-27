@@ -16,9 +16,9 @@ const withSystem = (system: () => string[]) => {
 }
 
 it('adds what Windows trusts to what the app already did, each one once', () => {
-  const put = withSystem(() => [own[0]!, own[1]!])
+  const put = withSystem(() => [own[0]!, 'of an antivirus']).mockImplementation(() => undefined)
   trustWhatWindowsTrusts('win32')
-  expect(put).toHaveBeenCalledExactlyOnceWith([...new Set(own)])
+  expect(put).toHaveBeenCalledExactlyOnceWith([...new Set(own), 'of an antivirus'])
 })
 
 it('changes nothing elsewhere, nor when Windows does not answer', () => {

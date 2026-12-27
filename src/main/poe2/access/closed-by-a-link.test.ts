@@ -46,6 +46,25 @@ it('finds where a link leads, with and without spaces in its name', () => {
   expect(links.flatMap(ways).filter((command) => closed(command) === null)).toEqual([])
 })
 
+it('goes with the command from the folder it starts in, and only the AI own one is free', () => {
+  const appData = join(home, 'app')
+  const workspace = join(appData, 'own')
+  const from = (cwd: string, command: string): string | null =>
+    closedInCommand(command, { homes: [home], appData, cwd, workspace, env: {} })
+  const commands = [
+    'cat ./link/x',
+    'cat app/accounts.json',
+    'cat "./app/accounts.json"',
+    `tar -c -C '${inBash(home)}' ./link`,
+    `'C:\\Program Files\\Git\\bin\\bash.exe' -c " cd '${inBash(home)}' ; cat ./link/x"`,
+    `bash -c "cd '${inBash(home)}'; cat ./link/x"`
+  ]
+  expect(commands.filter((command) => from(home, command) === null)).toEqual([])
+  expect(commands.slice(3).filter((command) => from(workspace, command) === null)).toEqual([])
+  expect(from(home, 'cat ./free/x')).toBeNull()
+  expect(from(workspace, 'cat ./notes.txt')).toBeNull()
+})
+
 it('leaves a free folder free in the same ways', () => {
   expect(ways(join(home, 'free', 'x')).filter((command) => closed(command) !== null)).toEqual([])
 })

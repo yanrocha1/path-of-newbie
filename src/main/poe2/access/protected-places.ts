@@ -19,6 +19,8 @@ export type ProtectedPlaces = {
   program?: string
   /** Where a path without a folder starts from. */
   cwd: string
+  /** The app's own folder for the AI, when a command starts from another one. */
+  workspace?: string
   env?: NodeJS.ProcessEnv
 }
 

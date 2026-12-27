@@ -49,8 +49,18 @@ const PRIVATE_WORDS = [
   /\b(?:deepseek|openrouter|google_generative_ai|gemini)_api_key\b/
 ]
 
-const GOES_TO =
-  /(?:(?:^|[\s;&|({])(?:cd|chdir|pushd|sl|set-location|push-location)\s+(?:--\s+|\/d\s+|-\w+\s+)?|(?<=\b(?:tar|env|git|make)\b[^\n;|&]{0,300})\s(?:-C\s*|--(?:directory|chdir)[=\s]))("[^"]*"|'[^']*'|[^\s;&|)}]+)/gi
+const PLACE = String.raw`("[^"]*"|'[^']*'|[^\s;&|)}]+)`
+const GOES_TO = [
+  new RegExp(
+    String.raw`(?:^|[\s;&|({"'])(?:cd|chdir|pushd|sl|set-location|push-location)\s+(?:--\s+|\/d\s+|-\w+\s+)?${PLACE}`,
+    'gi'
+  ),
+  // With no `i`: `git -C` goes to a folder, and `Git\bin\bash.exe -c` runs what comes after it.
+  new RegExp(
+    String.raw`(?<=\b(?:[Tt][Aa][Rr]|[Ee][Nn][Vv]|[Gg][Ii][Tt]|[Mm][Aa][Kk][Ee])\b[^\n;|&]{0,300})\s(?:-C\s*|--(?:directory|chdir)[=\s])${PLACE}`,
+    'g'
+  )
+]
 /** Where the shell is after these depends on more than the order of the words. */
 const NOT_IN_ORDER =
   /[(){}`]|(?<!&)&(?!&)|(?<!\|)\|(?!\|)|\b(?:if|then|else|for|foreach|while|until|do|case|popd|pop-location|bash|sh|cmd|pwsh|powershell|echo)\b/i
@@ -117,10 +127,9 @@ const OWN_TASK = /\/temp\/claude(?:-\d+)?\/[^/]*floating-workspace\/[^/]+\/tasks
 
 function isOwn(word: string, places: ProtectedPlaces): boolean {
   const all = placesOf(word, places).map(plain)
-  const [app, here] = [places.appData, places.cwd].map((each) => spellingsOf(each, places)) as [
-    readonly string[],
-    readonly string[]
-  ]
+  const [app, here] = [places.appData, places.workspace ?? places.cwd].map((each) =>
+    spellingsOf(each, places)
+  ) as [readonly string[], readonly string[]]
   return (
     isOwnToolResult(word, places) ||
     all.every((place) => OWN_FOLDER.test(place) && app.some((each) => isInside(each, place))) ||
@@ -173,7 +182,7 @@ function isClosed(
   const named = placesOf(word, at)
   return named.some((place) => {
     const known = plain(place)
-    // The folder a command runs in is the app's, so a bare name there says nothing.
+    // The AI's own folder is inside the app's, so a bare name there says nothing.
     return here.some((each) => isInside(each, known)) && !isWhole
       ? isPrivateName(known.split('/').at(-1) ?? '')
       : isPrivatePlace(known, folders) ||
@@ -196,7 +205,7 @@ const isFolderNow = (place: string): boolean => {
  *  not sure, from every place it may be in. */
 function closedOnTheWay(text: string, places: ProtectedPlaces, temporary: string): string | null {
   const folders = privateFolders(places)
-  const here = spellingsOf(places.cwd, places)
+  const here = spellingsOf(places.workspace ?? places.cwd, places)
   let from: readonly string[] = [places.cwd]
   let inOrder = true
   let begins = 0
@@ -223,9 +232,9 @@ function closedOnTheWay(text: string, places: ProtectedPlaces, temporary: string
       null
     )
   }
-  for (const found of text.matchAll(GOES_TO)) {
-    // `git -C` goes to a folder; `Git\bin\bash.exe -c` runs what comes after it.
-    if (/^\s-c/.test(found[0])) {
+  const goings = GOES_TO.flatMap((rule) => [...text.matchAll(rule)])
+  for (const found of goings.toSorted((one, other) => one.index - other.index)) {
+    if (found.index < begins) {
       continue
     }
     const between = text.slice(begins, found.index)

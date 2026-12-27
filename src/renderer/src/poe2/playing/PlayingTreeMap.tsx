@@ -15,7 +15,6 @@ import {
   ClickedNews,
   clickWords,
   CLICK_TONE,
-  handPress,
   isPressedTwice,
   PointKeys,
   type PointClick,
@@ -33,19 +32,17 @@ import { isCountToAsk } from './count-to-ask'
 import { drawLeads, type Lead } from './draw-leads'
 import { lightPoint } from './light-point'
 import { MapTool } from './MapTool'
-import { PlayingSpot } from './PlayingSpot'
-import { placeSetSpots } from './set-spots'
+import { PlayingSpots } from './PlayingSpots'
+import { placePlainSpots, placeSetSpots } from './set-spots'
 import { SetsKey } from './SetsKey'
 import { NUMBERED, useSceneOf, type PlayingTreeData } from './playing-scene'
 import { pointName } from './point-name'
 import { NO_JEWELS, socketsOn, useSocketView } from './use-socket-view'
-import { around, boundsBeside, UNDER_THE_WORDS, useUncovered } from './uncovered'
+import { around, boundsBeside, useUncovered } from './uncovered'
 import type { PointAhead } from './use-point-ahead'
 
 /** Around the whole tree. */
 const EDGE = 56
-/** Closer than this, in pixels, one number would cover another. */
-const SPOTS_APART = 22
 
 /** What the map last showed, to know what changed and who asked for it. */
 type Shown = {
@@ -74,7 +71,7 @@ export function PlayingTreeMap(props: {
   notice?: HTMLElement | null
 }): React.JSX.Element {
   const { data, path, ahead, texts } = props
-  const { look, asked } = ahead
+  const { look, asked, back } = ahead
   const { t } = texts
   const jewels = props.jewels ?? NO_JEWELS
   const isChoosing = jewels.choosing !== undefined
@@ -95,13 +92,13 @@ export function PlayingTreeMap(props: {
   const [isAway, setAway] = useState(false)
   /** The next point changed while the person was looking elsewhere. */
   const [isCalled, setCalled] = useState(false)
-  const numbered = path.ahead.slice(0, NUMBERED).flatMap((id) => scene.byId.get(id) ?? [])
+  const numbered = (back?.ids ?? path.ahead.slice(0, NUMBERED)).flatMap(
+    (id) => scene.byId.get(id) ?? []
+  )
   /** The point the person clicked, until the drawing has it. */
   const pressed = useRef<number | null>(null)
   const isAsking = isCountToAsk(path)
   const hasSets = path.sets !== undefined
-  const setName = ({ set }: TreePoint): string | null =>
-    set ? t(set === 'both' ? 'setInBoth' : 'setOnlyInBuild', { n: set === 'both' ? 0 : set }) : null
   const clicks: PointClicks = {
     on: ({ node, marked, planned }) => {
       if (jewels.sockets.includes(node.id) && (marked || isChoosing)) {
@@ -180,30 +177,18 @@ export function PlayingTreeMap(props: {
       const y = (litPoint.current.y - now.y) * now.scale + size.height / 2
       lit.current.style.transform = `translate(${x}px, ${y}px)`
     }
+    if (!now || !size) {
+      return []
+    }
     if (hasSets) {
-      return now && size
-        ? placeSetSpots(numbered, spots.current, { now, size, map: map.current, key: key.current })
-        : []
+      return placeSetSpots(numbered, spots.current, {
+        now,
+        size,
+        map: map.current,
+        key: key.current
+      })
     }
-    const placed: { x: number; y: number }[] = []
-    for (const { node, x: atX, y: atY } of numbered) {
-      const spot = spots.current.get(node.id)
-      if (!spot || !now || !size) {
-        continue
-      }
-      const x = (atX - now.x) * now.scale + size.width / 2
-      const y = (atY - now.y) * now.scale + size.height / 2
-      const isSeen = x > 0 && y > UNDER_THE_WORDS && x < size.width && y < size.height
-      // From afar they would pile up: the first of them stands for the others.
-      const isApart = placed.every((other) => Math.hypot(other.x - x, other.y - y) > SPOTS_APART)
-      if (isSeen && isApart) {
-        placed.push({ x, y })
-      }
-      // Hidden, it would lose the keyboard.
-      const isKept = (isSeen && isApart) || document.activeElement === spot
-      spot.style.visibility = isKept ? 'visible' : 'hidden'
-      spot.style.transform = `translate(-50%, -50%) translate(${x}px, ${y}px)`
-    }
+    placePlainSpots(numbered, spots.current, { now, size })
     return []
   }
   useLayoutEffect(() => {
@@ -226,7 +211,7 @@ export function PlayingTreeMap(props: {
       setAway(camera.isMoved)
     }
   })
-  const home = numbered[0]?.node.id ?? null
+  const home = back ? null : (numbered[0]?.node.id ?? null)
   const shown = useRef<Shown | null>(null)
   useEffect(() => {
     if (!size) {
@@ -331,40 +316,17 @@ export function PlayingTreeMap(props: {
           <i />
           <b />
         </span>
-        {numbered.toReversed().map((point) => {
-          const { id } = point.node
-          const place = path.ahead.indexOf(id)
-          const values = { n: place + 1, name: pointName(texts, point.node, path.attributes) }
-          return (
-            <PlayingSpot
-              key={id}
-              className={
-                place === 0 ? (props.isResting ? 'pl-spot now resting' : 'pl-spot now') : 'pl-spot'
-              }
-              id={id}
-              number={place + 1}
-              set={point.set}
-              said={[t('playMarkTake', values), setName(point)].filter(Boolean).join('. ')}
-              tip={subjectOf(point)}
-              canvas={canvas}
-              keep={(element) => {
-                if (element) {
-                  spots.current.set(id, element)
-                } else {
-                  spots.current.delete(id)
-                }
-              }}
-              onPress={(event) => {
-                const isKey = event.detail === 0
-                clicks.press(point, 'take', isKey ? null : handPress(event))
-                if (isKey) {
-                  // Once taken it goes away, and the keyboard with it.
-                  canvas.current?.focus({ preventScroll: true })
-                }
-              }}
-            />
-          )
-        })}
+        <PlayingSpots
+          numbered={numbered}
+          path={path}
+          isBack={back !== null}
+          isResting={props.isResting}
+          clicks={clicks}
+          tipOf={subjectOf}
+          canvas={canvas}
+          spots={spots.current}
+          texts={texts}
+        />
         <PointKeys
           points={others}
           clicks={clicks}
@@ -402,7 +364,7 @@ export function PlayingTreeMap(props: {
         <span className="pl-zoom">
           <MapTool icon="less" label={t('zoomOut')} onPress={() => zoom(1 / ZOOM_STEP)} />
           <MapTool icon="new" label={t('zoomIn')} onPress={() => zoom(ZOOM_STEP)} />
-          {isAway ? (
+          {isAway || back ? (
             <MapTool
               icon="target"
               label={t('playNow')}
@@ -417,7 +379,7 @@ export function PlayingTreeMap(props: {
             />
           ) : null}
         </span>
-        {hasSets ? <SetsKey place={key} texts={texts} /> : null}
+        {hasSets ? <SetsKey place={key} now={path.setsNow} act={props.act} texts={texts} /> : null}
       </div>
     </>
   )

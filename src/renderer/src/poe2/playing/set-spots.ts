@@ -50,3 +50,32 @@ export function placeSetSpots(
     return isAside ? [{ from: { x, y }, to, set: point.set }] : []
   })
 }
+
+/** Closer than this, in pixels, one number would cover another. */
+const SPOTS_APART = 22
+
+/** In a build without sets, from afar the first of them stands for the others. */
+export function placePlainSpots(
+  numbered: readonly TreePoint[],
+  spots: ReadonlyMap<number, HTMLElement>,
+  { now, size }: { now: Camera; size: Size }
+): void {
+  const placed: { x: number; y: number }[] = []
+  for (const { node, x: atX, y: atY } of numbered) {
+    const spot = spots.get(node.id)
+    if (!spot) {
+      continue
+    }
+    const x = (atX - now.x) * now.scale + size.width / 2
+    const y = (atY - now.y) * now.scale + size.height / 2
+    const isSeen = x > 0 && y > UNDER_THE_WORDS && x < size.width && y < size.height
+    const isApart = placed.every((other) => Math.hypot(other.x - x, other.y - y) > SPOTS_APART)
+    if (isSeen && isApart) {
+      placed.push({ x, y })
+    }
+    // Hidden, it would lose the keyboard.
+    const isKept = (isSeen && isApart) || document.activeElement === spot
+    spot.style.visibility = isKept ? 'visible' : 'hidden'
+    spot.style.transform = `translate(-50%, -50%) translate(${x}px, ${y}px)`
+  }
+}

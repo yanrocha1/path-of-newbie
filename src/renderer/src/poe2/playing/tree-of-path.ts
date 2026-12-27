@@ -7,8 +7,10 @@ import {
 import { ascendancyOrder } from '../../../../shared/poe2/live/ascendancy-order'
 import type { Poe2LiveCharacter } from '../../../../shared/poe2/live/live-character'
 import type { SetPath } from '../../../../shared/poe2/live/set-path'
+import type { SetsNow } from '../../../../shared/poe2/live/sets-now'
 import { put, unitsOf, type Placed } from '../../../../shared/poe2/live/weapon-sets'
 import type { PlayingTree } from '../../../../shared/poe2/windows/playing'
+import type { PlayingSetsNow } from '../../../../shared/poe2/windows/playing-sets'
 import { levelWords, stageOf } from '../build/author-notes'
 import { phaseName } from '../build/PhaseStrip'
 import type { Poe2Texts } from '../i18n/texts'
@@ -51,6 +53,22 @@ function drawnSets(path: SetPath): NonNullable<PlayingTree['sets']> {
   const of = (wanted: 1 | 2): number[] =>
     units.filter(({ set }) => set === wanted).map(({ id }) => id)
   return { one: of(1), two: of(2) }
+}
+
+/** Of `sets-now`, what the panel says of each. */
+function setsShown({ sets, paid }: SetsNow): PlayingSetsNow {
+  const [one, two] = sets.map(({ set, has, of, open, missing, said, back, unnamed, off }) => ({
+    has,
+    of,
+    open,
+    missing,
+    ...(said && { said }),
+    ...(back.length > 0 && { back: [...new Set(back.map(({ id }) => id))] }),
+    ...(unnamed > 0 && { unnamed }),
+    ...(off && { off }),
+    ...(paid[set - 1]! > 0 && { paid: paid[set - 1] })
+  }))
+  return [one!, two!]
 }
 
 /** The points somebody told the person has; null for those that only stand in for them. */
@@ -125,6 +143,7 @@ export function treeOfPath(
           })
         ),
         ...(path.sets && { sets: drawnSets(path.sets) }),
+        ...(path.setsNow && { setsNow: setsShown(path.setsNow) }),
         tips: plan
           ? pointTips(
               plan,

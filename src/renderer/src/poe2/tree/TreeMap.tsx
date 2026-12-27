@@ -246,7 +246,7 @@ export function TreeMap(props: TreeMapProps): React.JSX.Element {
           ) : null
         )}
         {scene.marked.some(({ leaving }) => leaving) ? (
-          <span className="leaving">{t('treeGiveBack')}</span>
+          <span className={hasSets ? 'leaving in-sets' : 'leaving'}>{t('treeGiveBack')}</span>
         ) : null}
         {hasSets ? (
           <>

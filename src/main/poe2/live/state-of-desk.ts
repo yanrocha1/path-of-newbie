@@ -1,5 +1,6 @@
 import type { Poe2Build } from '../../../shared/poe2/build'
 import { LIVE_OFF, type LiveState, type LiveTrouble } from '../../../shared/poe2/live'
+import { atlasHeard, type AtlasIds } from './atlas-lines'
 import type { LevelFollower } from './level-follower'
 import type { LiveMemory } from './live-memory'
 import type { PassivePoints } from './passive-points'
@@ -19,6 +20,7 @@ type Now = {
   readonly memory: LiveMemory | null
   readonly rebuilt: Rebuilt | null
   readonly points: PassivePoints | null
+  readonly atlas: AtlasIds | null
   readonly build: Poe2Build | null
   readonly isReading: boolean
   readonly trouble: LiveTrouble | null
@@ -27,7 +29,7 @@ type Now = {
 }
 
 function plainState(now: Now): LiveState {
-  const { memory, rebuilt, points, build, isReading, trouble, switched, picked } = now
+  const { memory, rebuilt, points, atlas, build, isReading, trouble, switched, picked } = now
   return memory
     ? {
         ...LIVE_OFF,
@@ -42,6 +44,7 @@ function plainState(now: Now): LiveState {
           picked.key === rebuilt?.current &&
           picked.opened === rebuilt.opened &&
           (picked.isSupposed ? { isSupposed: true } : { isSaid: true })),
+        ...(rebuilt && atlas && rebuilt.atlas.length > 0 && { atlas: atlasHeard(rebuilt, atlas) }),
         ...saidPart(memory.said)
       }
     : LIVE_OFF

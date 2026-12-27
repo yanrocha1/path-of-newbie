@@ -1,12 +1,12 @@
 import { classNameId } from '../class-names'
-import type { Poe2CalculatedStats, Poe2Unrecognised } from '../engine'
+import type { Poe2CalculatedStats } from '../engine'
 import { ITEM_SLOTS } from '../highlight-targets'
 import type { GameWords, NameKind } from '../game-language'
 import { ofFileSaid } from '../live/sets-told'
-import { OWN_SLOTS } from '../live/own-pieces'
 import type { Poe2CompactTree } from '../tree'
 import type { Poe2Build, Poe2BuildItem, Poe2TreeSpec } from './build-types'
 import { officialBase, officialGem, officialUnique } from './game-names'
+import { calculatedNumbersSummary, UNKNOWN_NAME } from './summary-numbers'
 import {
   buildPieces,
   gemsIn,
@@ -27,7 +27,6 @@ const MAX_SUPPORTS = 6
 const MAX_KEYSTONES = 16
 const MAX_NOTABLES = 60
 const MAX_ASCENDANCY_NODES = 24
-const MAX_SKILLS_DPS = 12
 export const MAX_SUMMARY_CHARS = 40_000
 
 /** The words item properties are made of. A line with any other word stays out: anyone can write
@@ -46,9 +45,6 @@ const PROPERTY_WORDS: ReadonlySet<string> = new Set(
   spell spells spirit stagger start strength strike stun suppression taken targets the thorns
   threshold to totem totems trap traps unarmed ward weapon while with you your`.split(/\s+/)
 )
-
-/** Said of any name the game does not have: the written one may be somebody's sentence. */
-export const UNKNOWN_NAME = 'not recognised'
 
 /** Of what a file has no place for: nobody knows it, so it must not sound like a lack. */
 const NOT_SAID = 'not in the file'
@@ -82,84 +78,6 @@ export type BuildSummaryOptions = {
   readonly selection?: BuildSelection
   readonly calculated?: Poe2CalculatedStats | null
   readonly tree?: Poe2CompactTree | null
-}
-
-function round1(value: number | null): number | null {
-  return value === null ? null : Math.round(value * 10) / 10
-}
-
-function round0(value: number | null): number | null {
-  return value === null ? null : Math.round(value)
-}
-
-/** Never as the file names them: a name nobody knows may be somebody's sentence. */
-function leftOutSummary({ pieces, gems, points }: Poe2Unrecognised): Record<string, unknown> {
-  const known: readonly string[] = OWN_SLOTS
-  const placeSaid = (place: string): string =>
-    known.includes(place)
-      ? place
-      : place.startsWith('Jewel ')
-        ? 'a jewel in the tree'
-        : 'another place'
-  return {
-    why: 'the app does not know these, so no number above counts them: say so when it matters',
-    ...(pieces.length > 0 ? { itemsIn: pieces.map(({ place }) => placeSaid(place)) } : {}),
-    ...(gems.length > 0 ? { gems: gems.length } : {}),
-    ...(points.length > 0 ? { passivePoints: points.length } : {})
-  }
-}
-
-export function calculatedNumbersSummary(calculated: Poe2CalculatedStats): Record<string, unknown> {
-  const skills = calculated.offence.skills.slice(0, MAX_SKILLS_DPS).map((sk) => ({
-    name: officialGem(sk.name) ?? UNKNOWN_NAME,
-    dps: round1(sk.dps),
-    ...(sk.count > 1 ? { count: sk.count } : {})
-  }))
-  return {
-    source: 'calculated-now',
-    pobVersion: calculated.pobVersion,
-    life: round0(calculated.resources.life),
-    energyShield: round0(calculated.resources.energyShield),
-    mana: round0(calculated.resources.mana),
-    spirit: round0(calculated.resources.spirit),
-    spiritUnreserved: round0(calculated.resources.spiritUnreserved),
-    attributes: {
-      str: round0(calculated.attributes.str),
-      dex: round0(calculated.attributes.dex),
-      int: round0(calculated.attributes.int)
-    },
-    resistances: {
-      fire: calculated.resistances.fire,
-      cold: calculated.resistances.cold,
-      lightning: calculated.resistances.lightning,
-      chaos: calculated.resistances.chaos
-    },
-    totalEhp: round0(calculated.defences.totalEhp),
-    armour: round0(calculated.defences.armour),
-    physicalDamageReduction: round0(calculated.defences.physicalDamageReduction),
-    evasion: round0(calculated.defences.evasion),
-    evadeChance: round0(calculated.defences.evadeChance),
-    regeneration: {
-      life: round1(calculated.regeneration.life),
-      energyShield: round1(calculated.regeneration.energyShield),
-      mana: round1(calculated.regeneration.mana)
-    },
-    offence: {
-      // Whose numbers these are: fullDps on its own, and the ones after it, which are one minion's.
-      fullDpsSource: calculated.offence.fullDpsSource ?? 'player',
-      mainSkillSource: calculated.offence.damageSource ?? 'player',
-      fullDps: round1(calculated.offence.fullDps),
-      combinedDps: round1(calculated.offence.combinedDps),
-      totalDps: round1(calculated.offence.totalDps),
-      averageHit: round1(calculated.offence.averageHit),
-      speed: round1(calculated.offence.speed),
-      critChance: round1(calculated.offence.critChance),
-      critMultiplier: round1(calculated.offence.critMultiplier),
-      hitChance: round1(calculated.offence.hitChance),
-      ...(skills.length > 0 ? { skills } : {})
-    },
-    ...(calculated.unrecognised ? { leftOut: leftOutSummary(calculated.unrecognised) } : {})
-  }
 }
 
 /** Resolves allocated numeric IDs strictly against our own official tree table (zero XML text). */
@@ -230,6 +148,12 @@ export function buildSummary(build: Poe2Build, options?: BuildSummaryOptions): s
     const item = wornItem(build, selection, slot)
     return item ? [{ target: `item:${slot}`, ...itemSummary(item) }] : []
   })
+  const otherSet = selection.weaponSet === 1 ? 2 : 1
+  // With no target: the screen may be showing the first pair.
+  const otherWeapons = (['weapon', 'offhand'] as const).flatMap((slot) => {
+    const item = wornItem(build, { ...selection, weaponSet: otherSet }, slot)
+    return item ? [{ place: slot, ...itemSummary(item) }] : []
+  })
   const allGems = gemsIn(build, selection.skillSetId)
   const gems = allGems.slice(0, MAX_GEMS).map((gem) => ({
     target: `gem:${gem.id}`,
@@ -263,6 +187,7 @@ export function buildSummary(build: Poe2Build, options?: BuildSummaryOptions): s
       : { numbersSavedInFile: savedStats(build, selection) }),
     itemsThePlayerWears: 'not in this data',
     itemsOfTheBuild,
+    ...(otherWeapons.length > 0 ? { itemsOfTheBuildInTheOtherWeaponSet: otherWeapons } : {}),
     gems,
     ...(allGems.length > gems.length ? { gemsNotShown: allGems.length - gems.length } : {}),
     ...(tree ? { passiveTree: passiveTreeSummary(build, tree, options?.tree) } : {})
@@ -271,6 +196,7 @@ export function buildSummary(build: Poe2Build, options?: BuildSummaryOptions): s
 
 type ToldNames = {
   itemsOfTheBuild?: readonly { base?: string; name?: string }[]
+  itemsOfTheBuildInTheOtherWeaponSet?: readonly { base?: string; name?: string }[]
   gems?: readonly { name?: string; supports?: readonly string[] }[]
   passiveTree?: { keystones?: string[]; notables?: string[]; ascendancyNodes?: string[] }
 }
@@ -284,10 +210,10 @@ export function withGameNames(summary: string, words: GameWords): string {
   const told = JSON.parse(summary) as ToldNames
   const { keystones = [], notables = [], ascendancyNodes = [] } = told.passiveTree ?? {}
   const said: readonly (readonly [NameKind, string | undefined])[] = [
-    ...(told.itemsOfTheBuild ?? []).flatMap(({ base, name }) => [
-      ['bases', base] as const,
-      ['uniques', name] as const
-    ]),
+    ...[
+      ...(told.itemsOfTheBuild ?? []),
+      ...(told.itemsOfTheBuildInTheOtherWeaponSet ?? [])
+    ].flatMap(({ base, name }) => [['bases', base] as const, ['uniques', name] as const]),
     ...(told.gems ?? []).flatMap(({ name, supports = [] }) =>
       [name, ...supports].map((gem) => ['gems', gem] as const)
     ),

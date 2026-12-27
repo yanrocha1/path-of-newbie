@@ -1,3 +1,4 @@
+import type { WantedItem } from '../../../shared/poe2/trade-tools'
 import { saidLevel } from '../../../shared/poe2/build/build-view'
 import type { LiveState } from '../../../shared/poe2/live'
 import type { Poe2BuildStore } from '../build/build-store'
@@ -60,4 +61,27 @@ export function playerReader(
     const { character } = await readCompanionChoices(folder())
     return character === 'build' ? playerFrom(await played(), state()) : NOT_KNOWN
   }
+}
+
+/** What is asked for, up to what the player has. What the AI said goes before what the app knows: the player
+ *  may have told it something newer. */
+export function forPlayer(asked: WantedItem, player: PlayerNow) {
+  const { max_level, max_strength, max_dexterity, max_intelligence } = asked.numbers
+  const most = {
+    level: max_level ?? player.level,
+    str: max_strength ?? player.str,
+    dex: max_dexterity ?? player.dex,
+    int: max_intelligence ?? player.int
+  }
+  const wanted: WantedItem = {
+    ...asked,
+    numbers: {
+      ...asked.numbers,
+      ...(most.level !== null && { max_level: most.level }),
+      ...(most.str !== null && { max_strength: most.str }),
+      ...(most.dex !== null && { max_dexterity: most.dex }),
+      ...(most.int !== null && { max_intelligence: most.int })
+    }
+  }
+  return { most, wanted }
 }

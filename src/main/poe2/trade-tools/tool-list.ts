@@ -88,6 +88,14 @@ export const TRADE_TOOL_DEFINITIONS: readonly TradeToolDefinition[] = [
       min_gem_level: integer('Of a gem.'),
       min_quality: integer('Quality.'),
       min_uses: integer('Maps a tablet still changes.'),
+      min_pack_size: integer(
+        'Pack Size of a waystone, in percent. A waystone shows this and the five below above its lines: never ask for them in "lines".'
+      ),
+      min_item_rarity: integer('Item Rarity of a waystone, in percent.'),
+      min_monster_rarity: integer('Monster Rarity of a waystone, in percent.'),
+      min_monster_effectiveness: integer('Monster Effectiveness of a waystone, in percent.'),
+      min_waystone_drop_chance: integer('Waystone Drop Chance of a waystone, in percent.'),
+      min_revives: integer('Revives a waystone gives.'),
       max_price: {
         type: 'number',
         description: 'The most the player accepts to pay. Always give it when they said it.'

@@ -2,6 +2,7 @@ import { givenBy, type GivenId } from '../copied-item/item-gives'
 import type { TradeQuery, TradeStatFilter, TradeStatGroup } from '../trade/trade-link'
 import { readLine } from '../trade/trade-stats'
 import { officialGem } from '../build/game-names'
+import { onlyHeader, WAYSTONE_HEADER, type HeaderName } from '../trade/waystone-header'
 import { ownLines } from './exact-search'
 import { valueIn, type StatTexts } from './stat-texts'
 import { isMade, type TradeAd } from './trade-ad'
@@ -134,18 +135,19 @@ export function asGoodAs(query: TradeQuery, ad: TradeAd, texts: StatTexts): AsGo
         numbers += 1
         const range = atLeast(asked as Range, own[name] ?? -Infinity)
         if (range === null) {
-          unread.push(name)
+          unread.push(WAYSTONE_HEADER[name as HeaderName]?.label ?? name)
         }
         return [name, range ?? asked]
       })
     )
   })
-  const { type_filters, equipment_filters, misc_filters, ...others } = query.filters
+  const { type_filters, equipment_filters, misc_filters, map_filters, ...others } = query.filters
   const filters: TradeQuery['filters'] = {
     ...others,
     type_filters: raised(type_filters),
     ...(equipment_filters && { equipment_filters: raised(equipment_filters) }),
-    ...(misc_filters && { misc_filters: raised(misc_filters) })
+    ...(misc_filters && { misc_filters: raised(misc_filters) }),
+    ...(map_filters && { map_filters: raised(map_filters) })
   }
   // The level is what a gem costs: without it, the cheapest would be one of level 1.
   if (
@@ -178,10 +180,16 @@ export function asGoodAs(query: TradeQuery, ad: TradeAd, texts: StatTexts): AsGo
   if (lines === null) {
     return { unread: ['one of its lines'] }
   }
-  const equipment = Object.fromEntries(
-    Object.entries({ ...ad.totals, rune_sockets: runeSockets })
-      .filter(([name, value]) => name !== 'gem_level' && value > 0)
-      .map(([name, value]) => [name, { min: leastFor(value) }])
+  const leastOf = (all: Readonly<Record<string, number>>, but: object): Record<string, Range> =>
+    Object.fromEntries(
+      Object.entries(all)
+        .filter(([name, value]) => !(name in but) && value > 0)
+        .map(([name, value]) => [name, { min: leastFor(value) }])
+    )
+  const header = leastOf(onlyHeader(ad.totals), {})
+  const equipment = leastOf(
+    { ...ad.totals, rune_sockets: runeSockets },
+    { gem_level: true, ...WAYSTONE_HEADER }
   )
   return {
     query: {
@@ -191,6 +199,7 @@ export function asGoodAs(query: TradeQuery, ad: TradeAd, texts: StatTexts): AsGo
       filters: {
         ...filters,
         ...(Object.keys(equipment).length > 0 && { equipment_filters: { filters: equipment } }),
+        ...(Object.keys(header).length > 0 && { map_filters: { filters: header } }),
         type_filters: {
           filters: {
             ...filters.type_filters.filters,

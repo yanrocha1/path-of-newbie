@@ -1,9 +1,16 @@
 import type { TradeQuery, TradeStatGroup } from './trade-link'
 import type { ValueSearch } from './value-search'
+import { HEADER_NAMES } from './waystone-header'
 
 export const USES_LEFT = 'pseudo.pseudo_number_of_uses_remaining'
 /** The app could not see the site take these. Without one of them the item is still compared, only worse. */
-const CAN_DO_WITHOUT: readonly string[] = ['mirrored', 'sanctified', 'gem_sockets', USES_LEFT]
+const CAN_DO_WITHOUT: readonly string[] = [
+  'mirrored',
+  'sanctified',
+  'gem_sockets',
+  USES_LEFT,
+  ...HEADER_NAMES
+]
 /** Without it, a gem would be compared with those of any level. */
 const CANNOT_DO_WITHOUT: readonly string[] = ['gem_level']
 
@@ -14,6 +21,7 @@ const isOf = ({ filters }: TradeStatGroup, refused: ReadonlySet<string>): boolea
   filters.some(({ id }) => refused.has(id))
 const namesIn = ({ stats, filters }: TradeQuery): readonly string[] => [
   ...Object.keys(filters.misc_filters?.filters ?? {}),
+  ...Object.keys(filters.map_filters?.filters ?? {}),
   ...stats.flatMap((group) => group.filters.map(({ id }) => id))
 ]
 
@@ -29,14 +37,17 @@ export function toDoWithout(query: TradeQuery): readonly string[] {
 }
 
 function without(query: TradeQuery, refused: ReadonlySet<string>): TradeQuery {
-  const { misc_filters: misc } = query.filters
-  const left = Object.entries(misc?.filters ?? {}).filter(([name]) => !refused.has(name))
+  const { misc_filters: misc, map_filters: map, ...others } = query.filters
+  const left = <T>(all: Readonly<Record<string, T>> = {}): Record<string, T> =>
+    Object.fromEntries(Object.entries(all).filter(([name]) => !refused.has(name)))
+  const header = left(map?.filters)
   return {
     ...query,
     stats: query.stats.filter((group) => !isOf(group, refused)),
     filters: {
-      ...query.filters,
-      ...(misc && { misc_filters: { filters: Object.fromEntries(left) } })
+      ...others,
+      ...(misc && { misc_filters: { filters: left(misc.filters) } }),
+      ...(Object.keys(header).length > 0 && { map_filters: { filters: header } })
     }
   }
 }

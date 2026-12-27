@@ -14,11 +14,11 @@ const show = (result: Partial<CopiedResult>, more: Partial<CopiedItemCard> = {})
   return on
 }
 
-it('says the verdict, the value first in its line, and in whose place it goes', () => {
+it('says the verdict, the value, and in whose place it goes', () => {
   show({ answer: 'better' }, { worth: { ...copiedWorth, trust: 'low' } })
   expect(screen.getByRole('heading').textContent).toBe('Vale usar')
   expect(document.querySelector('.value-line')?.textContent).toBe(
-    '0,7 a 1,1 Exalted · confiança baixa · pedem por parecidos'
+    'pedem 0,7 a 1,1 Exalted · confiança baixa'
   )
   expect(screen.getByText('No lugar de Old Loop.')).toBeTruthy()
 })

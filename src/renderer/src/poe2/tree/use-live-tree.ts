@@ -40,6 +40,8 @@ export function useLiveTree(
   const taken = useLive(({ state }) => state?.character?.taken ?? null)
   const said = useLive(({ state }) => state?.character?.said)
   const dropped = useLive(({ state }) => state?.character?.marked?.dropped)
+  const rooms = useLive(({ state }) => state?.character?.rooms)
+  const setPlaces = useLive(({ state }) => state?.character?.setPlaces)
   const level = useLive(({ state }) => state?.character?.level ?? null)
   const className = useLive(({ state }) => state?.className ?? null)
   const isOther = useIsOther()
@@ -101,9 +103,9 @@ export function useLiveTree(
   const goal = useMemo(
     () =>
       isBuild && build && data && counted
-        ? goalOf(build, data, { taken: counted, level, className, dropped })
+        ? goalOf(build, data, { taken: counted, level, className, dropped, rooms, setPlaces })
         : null,
-    [isBuild, build, data, counted, level, className, dropped]
+    [isBuild, build, data, counted, level, className, dropped, rooms, setPlaces]
   )
   return useMemo(
     () =>

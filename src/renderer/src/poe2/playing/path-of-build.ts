@@ -7,6 +7,7 @@ import { mostPointsAt } from '../../../../shared/poe2/live/level-points'
 import { supposedFrom } from '../../../../shared/poe2/live/point-clicks'
 import { pathStages, stepsWithin } from '../../../../shared/poe2/live/said-points'
 import { setPath, type SetPath } from '../../../../shared/poe2/live/set-path'
+import { setsNow, type SetsNow } from '../../../../shared/poe2/live/sets-now'
 import { countSets } from '../../../../shared/poe2/live/weapon-sets'
 import { inOrder, TREE_NOW } from '../../../../shared/poe2/live/way-ahead'
 import { stageKey } from '../build/calculated'
@@ -43,6 +44,8 @@ export type Path = {
   readonly begins: boolean
   /** Only of a build with points of one set of weapons: in which each point goes. */
   readonly sets: SetPath | null
+  /** How each set is, and what stops it. */
+  readonly setsNow: SetsNow | null
   /** Which points they would be with another number of them. */
   readonly pointsFor: (count: number) => readonly number[] | null
   readonly canUndo: boolean
@@ -97,11 +100,23 @@ export function usePath(): Path | null {
     const isAscendancy = (id: number): boolean => Boolean(data?.nodes[String(id)]?.ascendancy)
     const countOf = (taken: readonly number[]): number =>
       data ? pointsSpent(data, taken, build, who.level) : 0
-    const setsOf = ({ stage, taken }: Pick<PointsAhead, 'stage' | 'taken'>): SetPath | null =>
-      data ? setPath(build, data, { level: who.level, dropped, stage, taken }) : null
-    const nextOf = (from: PointsAhead): PointsAhead['next'] => {
+    const setsOf = (
+      { stage, taken }: Pick<PointsAhead, 'stage' | 'taken'>,
+      /** What they read of each set has all they have in it: never while points are being supposed. */
+      rooms?: typeof live.rooms
+    ): SetPath | null =>
+      data
+        ? setPath(build, data, {
+            level: who.level,
+            dropped,
+            stage,
+            taken,
+            rooms,
+            setPlaces: isElsewhere ? undefined : live.setPlaces
+          })
+        : null
+    const nextOf = (from: PointsAhead, sets = setsOf(from)): PointsAhead['next'] => {
       const { next, taken } = from
-      const sets = setsOf(from)
       if (sets) {
         const stageOf = new Map(
           sets.steps.flatMap(({ put, stage }) => put.map(({ id }) => [id, stage] as const))
@@ -158,8 +173,10 @@ export function usePath(): Path | null {
     // A number never takes away a point the game told; more of them are the next ones of the way.
     const isGuessed = said > toldCount || (said < toldCount && game?.taken == null)
     const found = isGuessed ? follow(countedFrom(told, said - (toldCount - read))) : told
-    const next = found ? nextOf(found) : []
-    const sets = found && !isElsewhere ? setsOf(found) : null
+    const walked = found && setsOf(found, isElsewhere ? undefined : live.rooms)
+    const next = found ? nextOf(found, walked) : []
+    const sets = isElsewhere ? null : walked
+    const isEstimated = isSupposed && live.said === undefined
     const alone = isElsewhere ? (game.taken ?? []) : null
     const points =
       found && data
@@ -178,7 +195,7 @@ export function usePath(): Path | null {
                 })),
             next,
             nextStage: next[0]?.stage ?? found.nextStage,
-            estimated: isSupposed && live.said === undefined,
+            estimated: isEstimated,
             // Of this build there is nothing for them: only what they have, as in the Tree tab.
             ...(alone && {
               taken: alone,
@@ -199,6 +216,8 @@ export function usePath(): Path | null {
       owner,
       points,
       sets,
+      // Of points only supposed from the build there is nothing to say as theirs.
+      setsNow: sets && !isEstimated && !begins ? setsNow(sets, build, { ...who, level }) : null,
       spec: treeIn(build, wanted?.selection.treeIndex ?? build.sets.activeTreeIndex),
       data,
       inGame,

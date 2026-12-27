@@ -1,0 +1,26 @@
+/** The main tree of the Atlas: its map, its parts and the choice in a point. */
+export const enAtlasMain = {
+  atlasToNext: 'Go to the next',
+  atlasPointOf: 'Next · {n} of {total}',
+  atlasChooseNumber: 'Choose number {n}',
+  atlasYourChoice: 'Your choice: number {n}',
+  atlasChose: 'You chose number {n}',
+  atlasRouteAsks: 'The route asks for number {n}.',
+  atlasSeeOthers: 'See the others',
+  atlasSeeOther: 'See the other',
+  atlasHideOthers: 'Hide',
+  atlasChooseShort: 'choose number {n}',
+  atlasAway: 'Points before this one: {n}',
+  atlasWithinReach: 'You can take it now',
+  atlasTreeParts: 'Parts of the tree',
+  atlasPartDone: 'Part {n}, complete',
+  atlasPartLeft: 'Part {n}, {left} left',
+  atlasPartMissing: '{n} left',
+  atlasPartWhole: 'Complete',
+  atlasMainDone: 'Tree complete',
+  atlasMainDoneNote: 'All {n} points are in place. Now come the mechanics.',
+  atlasToMechanics: 'Choose the mechanic',
+  atlasPlacedOf: '{n} of {total} points',
+  atlasCannotYet: 'I cannot yet',
+  atlasThen: 'Then'
+}

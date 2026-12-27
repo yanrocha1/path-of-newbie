@@ -1,0 +1,26 @@
+/** The main tree of the Atlas: its map, its parts and the choice in a point. */
+export const ptAtlasMain = {
+  atlasToNext: 'Ir ao próximo',
+  atlasPointOf: 'Próximo · {n} de {total}',
+  atlasChooseNumber: 'Escolha a {n}',
+  atlasYourChoice: 'Sua escolha: a {n}',
+  atlasChose: 'Você escolheu a {n}',
+  atlasRouteAsks: 'A rota pede a {n}.',
+  atlasSeeOthers: 'Ver as outras',
+  atlasSeeOther: 'Ver a outra',
+  atlasHideOthers: 'Esconder',
+  atlasChooseShort: 'escolha a {n}',
+  atlasAway: 'Pontos antes deste: {n}',
+  atlasWithinReach: 'Já dá para pegar',
+  atlasTreeParts: 'Partes da árvore',
+  atlasPartDone: 'Parte {n}, completa',
+  atlasPartLeft: 'Parte {n}, faltam {left}',
+  atlasPartMissing: 'Faltam {n}',
+  atlasPartWhole: 'Completa',
+  atlasMainDone: 'Árvore completa',
+  atlasMainDoneNote: 'Os {n} pontos estão no lugar. Agora é a vez das mecânicas.',
+  atlasToMechanics: 'Escolher a mecânica',
+  atlasPlacedOf: '{n} de {total} pontos',
+  atlasCannotYet: 'Ainda não posso',
+  atlasThen: 'Depois'
+}

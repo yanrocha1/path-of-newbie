@@ -1,0 +1,115 @@
+/* A low window: the band above already says Atlas, and the map needs the room. */
+@media (max-height: 760px) {
+  .poe2 .main-first .screen-title,
+  .poe2 .main-first .atlas-trees .emblem {
+    display: none;
+  }
+  .poe2 .main-first .atlas-trees {
+    margin-top: 0;
+  }
+  .poe2 .main-first .atlas-trees button {
+    min-height: 52px;
+    line-height: 1.1;
+  }
+  .poe2 .main-tree {
+    --strip: 52px;
+  }
+  .poe2 .main-first {
+    padding-inline: var(--poe2-space-4);
+  }
+  .poe2 .map-design {
+    margin-inline: calc(-1 * var(--poe2-space-4));
+  }
+  .poe2 .map-design .main-foot {
+    padding-left: var(--poe2-space-4);
+  }
+  .poe2 .steps-design {
+    grid-template-columns: minmax(0, 1fr) clamp(320px, 35%, 400px);
+    gap: var(--poe2-space-3);
+  }
+  .poe2 .main-guide > .point-card > header {
+    min-height: 22px;
+  }
+  .poe2 .main-guide > .point-card h2 {
+    font-size: 22px;
+  }
+  .poe2 .main-guide .main-choice > p {
+    margin-top: 2px;
+    font-size: 15px;
+    line-height: 1.33;
+  }
+  .poe2 .main-guide .atlas-effects {
+    margin-top: 4px;
+  }
+  .poe2 .main-guide .main-choice {
+    margin-top: 12px;
+    padding-top: var(--poe2-space-1);
+  }
+  /* Lying down under its point, for the row of the point to stay in sight. */
+  .poe2 .main-card {
+    width: min(560px, calc(100% - 24px));
+  }
+  .poe2 .main-card > .point-card {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    grid-template-rows: auto auto minmax(0, 1fr);
+    column-gap: var(--poe2-space-3);
+    padding: 12px var(--poe2-space-3);
+  }
+  .poe2 .main-card .square {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    margin: 0;
+  }
+  .poe2 .main-card > .point-card > :is(.main-choice, .atlas-effects) {
+    grid-row: 1 / span 3;
+    grid-column: 2;
+    margin: 0;
+    padding: 0 32px 0 var(--poe2-space-3);
+    border-top: 0;
+    border-left: 1px solid var(--poe2-line);
+  }
+  .poe2 .main-card > .has-choice > .main-choice {
+    padding-right: 0;
+  }
+  .poe2 .main-card .main-choice-head {
+    column-gap: 8px;
+    padding-right: 28px;
+  }
+  .poe2 .main-card .main-choice strong {
+    font-size: 22px;
+  }
+  .poe2 .main-card > .has-choice > .atlas-effects {
+    grid-row: 3;
+    grid-column: 1;
+    margin-top: var(--poe2-space-1);
+    padding: 0;
+    border: 0;
+  }
+  .poe2 .main-card > .point-card > p {
+    grid-column: 1 / -1;
+  }
+  .poe2 .main-card .buttons {
+    align-content: start;
+    margin: 0 0 -12px;
+    padding: 12px 0;
+  }
+  .poe2 .main-card > .has-choice > .buttons {
+    grid-column: 1 / -1;
+  }
+  .poe2 .main-guide {
+    padding-bottom: 0;
+  }
+  .poe2 .main-guide > .point-card {
+    padding-top: 0;
+  }
+  .poe2 .main-guide .buttons {
+    margin-top: 0;
+    padding: 11px 0 8px;
+  }
+  /* Their numbers are on the map. */
+  .poe2 .main-guide > :is(h3, .main-then) {
+    display: none;
+  }
+}

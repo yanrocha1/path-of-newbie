@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, expect, it } from 'vitest'
 import type { Poe2Build, Poe2KeptBuild } from '../../../../shared/poe2/build'
 import { LIVE_OFF, type AtlasHeard, type LiveOption } from '../../../../shared/poe2/live'
-import { onlyWayTo, planSteps, stepsLeft } from '../../../../shared/poe2/atlas'
+import { onlyWayTo, planSteps, stepsLeft, type AtlasGraph } from '../../../../shared/poe2/atlas'
 import { useBuild } from '../build/current-build'
 import { tellKept } from '../build/kept-builds'
 import { useLive } from '../live/live-store'
@@ -33,7 +33,13 @@ let P: readonly number[]
 
 const build = (fileName: string, className: string): Poe2Build => ({
   schemaVersion: 1,
-  character: { className, ascendancy: 'None', level: 80 },
+  character: {
+    className,
+    ascendancy: 'None',
+    level: 80,
+    mainSocketGroup: 1,
+    targetVersion: ''
+  },
   source: { kind: 'file', importedAt: `2026-12-01 ${fileName}`, fileName },
   sets: {
     items: [],
@@ -50,24 +56,34 @@ const build = (fileName: string, className: string): Poe2Build => ({
 })
 const WITCH = build('A.xml', 'Witch')
 const MONK = build('B.xml', 'Monk')
-const keptOf = (one: Poe2Build, current: boolean, characters: string[] = []) =>
-  ({
-    id: one.character.className,
-    current,
-    className: one.character.className,
-    ascendancy: null,
-    characters,
-    refused: [],
-    owner: atlasOwner(one),
-    stage: null
-  }) as unknown as Poe2KeptBuild
+const keptOf = (one: Poe2Build, current: boolean, characters: string[] = []): Poe2KeptBuild => ({
+  id: one.character.className,
+  current,
+  name: '',
+  label: '',
+  origin: { kind: 'file', from: '' },
+  className: one.character.className,
+  ascendancy: null,
+  level: 80,
+  characters,
+  refused: [],
+  marked: null,
+  usedAt: 0,
+  broughtAt: '',
+  owner: atlasOwner(one),
+  stage: null,
+  isPlanner: false,
+  guide: '',
+  parts: [],
+  reach: null
+})
 
-function show(current: Poe2Build, all: readonly Poe2Build[] = [current], said: object = {}): void {
-  tellKept(
-    all.map((one) =>
-      keptOf(one, one === current, (said as Record<string, string[]>)[one.character.className])
-    )
-  )
+function show(
+  current: Poe2Build,
+  all: readonly Poe2Build[] = [current],
+  said: Record<string, string[]> = {}
+): void {
+  tellKept(all.map((one) => keptOf(one, one === current, said[one.character.className])))
   useBuild.setState({ build: current, loaded: true })
   settleAtlas()
 }
@@ -168,18 +184,18 @@ it('fills the only way to a point a cut log tells of, and never chooses between 
 })
 
 it('does not go through a point the game says is not taken', () => {
-  const square = {
+  const edges = { 1: [2, 3], 2: [1, 4], 3: [1, 4], 4: [2, 3, 5], 5: [4] }
+  const square: AtlasGraph = {
+    id: 'square',
+    points: 5,
     starts: [1],
     nodes: Object.fromEntries(
-      [
-        [1, 2, 3],
-        [2, 1, 4],
-        [3, 1, 4],
-        [4, 2, 3, 5],
-        [5, 4]
-      ].map(([id, ...edges]) => [id, { id, edges, point: 'small' }])
+      Object.entries(edges).map(([id, to]) => [
+        id,
+        { id: Number(id), edges: to, point: 'small', options: [] }
+      ])
     )
-  } as unknown as Parameters<typeof onlyWayTo>[0]
+  }
   expect(onlyWayTo(square, [], 5, new Set())).toBeNull()
   expect(onlyWayTo(square, [], 5, new Set([3]))).toEqual([2, 4])
   expect(onlyWayTo(square, [3], 5, new Set())).toEqual([4])
@@ -249,7 +265,7 @@ it('gives each build its own, and one Atlas to two builds only when the person s
 it('waits while only the person can say whose the points are', () => {
   changeAtlas('main', { placed: [P[0]!] })
   const again = { ...WITCH, character: { ...WITCH.character, level: 3 } }
-  show({ ...again, source: { ...WITCH.source, importedAt: '2026-12-20' } } as Poe2Build)
+  show({ ...again, source: { ...WITCH.source, importedAt: '2026-12-20' } })
   const before = useAtlasStore.getState().atlases
   say([line(P[1]!, 1)])
   expect(useAtlasStore.getState().atlases).toEqual(before)

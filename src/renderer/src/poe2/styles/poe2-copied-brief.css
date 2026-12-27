@@ -21,10 +21,26 @@
   min-height: 1.4em;
   line-height: 1.4;
 }
-.poe2 .copied-brief .value-line:has(b) {
+/* Broken only between its parts. The dot of each lies over the end of the one before it and, at the
+   beginning of a line, out of sight. */
+.poe2 .copied-brief .value-line:has(.value-part) {
+  display: flex;
+  flex-wrap: wrap;
   overflow: hidden;
-  text-overflow: ellipsis;
+}
+.poe2 .copied-brief .value-part {
   white-space: nowrap;
+}
+.poe2 .copied-brief .value-part:not(:last-child) {
+  padding-right: 0.8em;
+}
+.poe2 .copied-brief .value-part + .value-part {
+  margin-left: -0.8em;
+}
+.poe2 .copied-brief .value-dot {
+  display: inline-block;
+  width: 0.8em;
+  text-align: center;
 }
 /* Which piece it takes the place of is short; a reason with no number under it has room. */
 .poe2 .copied-brief .copied-answer > p {
@@ -33,7 +49,8 @@
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 4;
 }
-.poe2 .copied-brief .copied-answer:has(+ .copied-told) > p {
+/* A line that was not understood is said whole. */
+.poe2 .copied-brief .copied-answer:has(+ .copied-told) > p:not([data-missed]) {
   -webkit-line-clamp: 2;
 }
 /* With nothing under it, the edge of the card is line enough. */

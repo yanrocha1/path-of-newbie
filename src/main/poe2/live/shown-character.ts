@@ -17,6 +17,7 @@ import type { WhoPlays } from './own-pieces'
 import { ownerOfBuild } from './piece-piles'
 import type { PassivePoints } from './passive-points'
 import type { Rebuilt, RebuiltCharacter } from './rebuilt'
+import { roomsOf } from './rooms-of-sets'
 import { countNow, treePointsOf } from './said-count'
 import { withSets } from './set-costs'
 
@@ -76,7 +77,7 @@ function campaignOf({ reached }: Rebuilt, key: string): LiveState['campaign'] {
 export function shownPart(
   now: Rebuilt,
   every: PassivePoints,
-  counts: LiveMemory['counts'],
+  { counts, rooms: kept }: Pick<LiveMemory, 'counts' | 'rooms'>,
   build: Poe2Build | null
 ): Partial<LiveState> {
   const { characters, current: key, doubt, isToldNow } = now
@@ -90,6 +91,7 @@ export function shownPart(
   const said = countNow(current, counts?.[current.key], points)
   const taken = takenNow(current, points, build, said)
   const campaign = campaignOf(now, current.key)
+  const rooms = roomsOf(current, kept?.[current.key])
   const isTooMany = missing === null && hasTooMany(current, points)
   return {
     character: {
@@ -98,6 +100,7 @@ export function shownPart(
       source: missing === 'beginning' && taken ? 'build-file' : 'game-log',
       at: isoOf(current.at),
       ...(said !== null && { said }),
+      ...(rooms && { rooms }),
       ...(current.marked && { marked: current.marked })
     },
     className,

@@ -1,5 +1,5 @@
 import type { Poe2Build, Poe2KeptBuild } from '../../../shared/poe2/build'
-import type { LiveAnswer, LiveState, PointClick } from '../../../shared/poe2/live'
+import type { LiveAnswer, LiveState, PointClick, RoomSaid } from '../../../shared/poe2/live'
 import type { LevelDone } from '../../../shared/poe2/live/level-news'
 import type { PlayedWith } from './level-follower'
 import type { OwnCharacter } from './own-numbers'
@@ -29,6 +29,8 @@ export type LiveDesk = {
   readonly mark: (click: PointClick) => Promise<void>
   /** Puts back what the last click changed, in the same character. */
   readonly undoMark: (of: string) => Promise<void>
+  /** How many points the person read in the game that a set of weapons still takes, or no longer that. */
+  readonly sayRoom: (said: RoomSaid) => Promise<void>
   /** Erases when the person plays, that they died and the points they marked. False when a file of it may be left. */
   readonly forgetSession: () => Promise<boolean>
   /** The person did what the last levels changed. */

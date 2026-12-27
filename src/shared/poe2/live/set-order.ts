@@ -118,7 +118,12 @@ export type PointStep = {
   readonly points: 0 | 1
   /** No way to it in the game's tree as the app knows it. */
   readonly isLoose?: boolean
+  /** Its set has no place left: something of it has to be given back first. */
+  readonly isShut?: boolean
 }
+
+/** How many more points each of the two sets can hold. */
+export type Room = readonly [one: number, two: number]
 
 const isGoal = (node: Poe2TreeNode | undefined): boolean =>
   node?.kind === 'notable' || node?.kind === 'keystone' || node?.kind === 'jewel'
@@ -137,14 +142,17 @@ export function putInOrder(
   all: readonly PointIn[],
   {
     isOrdered = false,
-    first = []
+    first = [],
+    room = [Infinity, Infinity]
   }: {
     readonly isOrdered?: boolean
     /** Before any other, once within reach. */
     readonly first?: readonly number[]
+    readonly room?: Room
   } = {}
 ): readonly PointStep[] {
   const { tree, starts } = ground
+  const open = [Infinity, ...room]
   let now = placed
   let left = [...all]
   const steps: PointStep[] = []
@@ -152,8 +160,10 @@ export function putInOrder(
   const take = (one: PointIn): PointIn => {
     left = left.filter((other) => other !== one)
     now = put(now, one)
+    open[one.set]! -= 1
     return one
   }
+  const fits = ({ set }: PointIn): boolean => open[set]! > 0
   const wayIn = (some: readonly PointIn[]): readonly PointIn[] =>
     wayThrough(ground, now, some, ({ id }) => isGoal(tree.nodes[String(id)])) ??
     wayThrough(ground, now, some, () => true) ??
@@ -173,24 +183,33 @@ export function putInOrder(
   }
   while (left.length > 0) {
     const { canHold } = standing(tree, now, starts)
+    const some = left.filter(fits)
     const paid = paidSet(now)
     const next =
-      first.flatMap((id) => left.find((one) => one.id === id && canHold(one)) ?? [])[0] ??
+      first.flatMap((id) => some.find((one) => one.id === id && canHold(one)) ?? [])[0] ??
       (paid === 0
         ? undefined
         : nextOf(
-            left.filter(({ set }) => set === paid),
+            some.filter(({ set }) => set === paid),
             canHold
           )) ??
-      nextOf(left, canHold)
+      nextOf(some, canHold)
     if (!next) {
-      return [...steps, ...left.map((one) => ({ put: [one], points: 1 as const, isLoose: true }))]
+      return [
+        ...steps,
+        ...left.map((one) => ({
+          put: [one],
+          points: 1 as const,
+          isLoose: true,
+          ...(!fits(one) && { isShut: true })
+        }))
+      ]
     }
     const points = costOf(next) > 0 ? 1 : 0
     const step = [take(next)]
     if (next.set !== 0 && points === 1) {
       const after = standing(tree, now, starts)
-      const others = left.filter(({ set }) => set !== 0 && set !== next.set)
+      const others = left.filter((one) => one.set !== 0 && one.set !== next.set && fits(one))
       const other = nextOf(others, after.canHold)
       if (other && costOf(other) === 0) {
         step.push(take(other))

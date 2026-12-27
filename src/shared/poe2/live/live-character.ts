@@ -1,3 +1,5 @@
+import type { SaidRooms } from './said-rooms'
+
 /** The only way in for how the person's character is right now, whoever tells of it. A missing part
  *  is not known: never a guess. */
 export type Poe2LiveCharacter = {
@@ -10,6 +12,9 @@ export type Poe2LiveCharacter = {
   /** How many tree points the person said to have, with what the game told after that. It never takes
    *  one of `taken` away: which the others are is not known. Missing while they said none. */
   readonly said?: number
+  /** How many points the game still lets them put in each set of weapons, as they read it there, with
+   *  what changed since. Missing while they said none. */
+  readonly rooms?: SaidRooms
   /** What the person marked with a click, already in `taken`. Missing while they marked none. */
   readonly marked?: {
     readonly taken: readonly number[]

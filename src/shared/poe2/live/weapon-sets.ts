@@ -50,6 +50,10 @@ export function placedIn(tree: Poe2CompactTree, spec: Poe2TreeSpec): Placed {
   return placed
 }
 
+/** Whether the game lets one choose a set for it. */
+export const canBeOfSet = (node: Poe2TreeNode | undefined): boolean =>
+  isPaid(node) && !isAlwaysOfAll(node)
+
 /** Where the points somebody has are. The game never says it: each is supposed to be where the first of
  *  these trees that has it wants it. */
 export function placedAs(

@@ -3,6 +3,7 @@ import {
   asHeld,
   countSets,
   keyOf,
+  MOST_SLOTS,
   put,
   standing,
   toGiveBack,
@@ -27,6 +28,12 @@ export type TreeChange = {
   /** What the points they have now pay, and what waits for the next levels. */
   readonly now: readonly PointStep[]
   readonly later: readonly PointStep[]
+}
+
+/** A set takes no more points than it has places, whatever the levels could pay. */
+function fitsIn(after: Placed, before: Placed): boolean {
+  const [has, had] = [countSets(after), countSets(before)]
+  return has.one <= Math.max(MOST_SLOTS, had.one) && has.two <= Math.max(MOST_SLOTS, had.two)
 }
 
 /** From one tree to another without ever leaving a point loose nor using more points than there are. */
@@ -86,7 +93,7 @@ export function changeTree(
     const steps =
       around && around.length > 0 ? putInOrder(ground, now, around, { isOrdered: true }) : []
     const cost = countSets(around?.reduce(put, now) ?? now).points
-    if (steps.length > 0 && cost <= most) {
+    if (steps.length > 0 && cost <= most && fitsIn(around?.reduce(put, now) ?? now, now)) {
       now = around!.reduce(put, now)
       more = more.filter((one) => !around!.includes(one))
       turns.at(-1)!.bridge.push(...steps)

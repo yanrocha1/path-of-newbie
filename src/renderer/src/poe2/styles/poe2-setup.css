@@ -396,23 +396,54 @@
       padding-bottom: 18px;
     }
   }
-  /* Four AIs or more in a usual window: one line each, so the button below stays whole. */
-  @media (min-height: 681px) and (max-height: 960px) {
+  /* Four AIs or more in a usual window: one line each, so the title and the button below breathe. */
+  @media (min-height: 681px) and (max-height: 1100px) {
+    .setup > main:where(:has(.cards > :nth-child(5))) {
+      padding-block: 10px 0;
+    }
+    .cards:has(> :nth-child(5)) {
+      gap: var(--poe2-space-1);
+    }
+    .setup:has(.cards > :nth-child(5)) > main > .muted {
+      max-width: none;
+    }
+    .setup-body:has(> .cards > :nth-child(5)) {
+      margin-top: var(--poe2-space-4);
+    }
+    .setup:has(.cards > :nth-child(5)) > main > footer {
+      margin-top: var(--poe2-space-4);
+    }
     .cards:has(> :nth-child(4)) .card {
       gap: 14px;
-      padding: 9px 16px;
+      padding: 7px 16px;
     }
     .cards:has(> :nth-child(4)) .card > span > span {
       margin-top: 3px;
       font-size: 14px;
     }
   }
-  /* A small notebook with Windows enlarging everything: the way keeps only its marks. */
-  @media (max-height: 680px) {
-    /* Five AIs and the button below them: only the chosen one explains itself. */
+  /* Room for five AIs and the button below them, away from the logo and from the way. */
+  @media (max-height: 880px) {
+    .setup-body:has(> .cards > :nth-child(5)),
+    .setup:has(.cards > :nth-child(5)) > main > footer {
+      margin-top: var(--poe2-space-3);
+    }
+  }
+  @media (max-height: 800px) {
+    /* Only the chosen one explains itself. */
     .cards:has(> :nth-child(5)) .card:not(:has(input:checked)) > span > span {
       display: none;
     }
+    .cards:has(> :nth-child(5)) img {
+      height: 24px;
+      object-fit: contain;
+    }
+    .setup > main > footer > button:is(.primary, .secondary) {
+      padding-block: 8px;
+    }
+  }
+  /* A small notebook with Windows enlarging everything: the way keeps only its marks. */
+  @media (max-height: 680px) {
     .cards:has(> :nth-child(5)) {
       gap: var(--poe2-space-1);
     }
@@ -420,9 +451,8 @@
       gap: var(--poe2-space-1);
       margin-top: var(--poe2-space-1);
     }
-    .cards:has(> :nth-child(5)) img {
-      height: 28px;
-      object-fit: contain;
+    .setup > main:where(:has(.cards > :nth-child(5))) {
+      padding-block: 12px 4px;
     }
     .setup > header {
       padding-top: 10px;
@@ -443,10 +473,18 @@
       margin-top: 14px;
     }
     .setup:has(.cards > :nth-child(5)) > main > footer {
-      margin-top: var(--poe2-space-1);
+      margin-top: 10px;
     }
     .card {
       padding: 7px 16px;
+    }
+    /* All that was chosen, and the button below it. */
+    .setup > main > .poe2-ember img {
+      width: 72px;
+      height: 72px;
+    }
+    .summary > div {
+      padding-block: 9px;
     }
     .trail {
       padding-bottom: 8px;

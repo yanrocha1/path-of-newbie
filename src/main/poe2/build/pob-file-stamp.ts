@@ -1,6 +1,7 @@
-import { lstat, realpath } from 'node:fs/promises'
+import { lstat } from 'node:fs/promises'
 import path from 'node:path'
 import type { FollowTrouble } from '../../../shared/poe2/followed-build'
+import { ownPlace } from '../game-files/own-place'
 import { isOnThisPc, readBuildFile } from './pob-file'
 
 /** Changes whenever the file is saved, by whatever way: a program can give a file back the time it
@@ -43,10 +44,10 @@ export class PatientReader {
       return true
     }
     // A disk that does not answer says nothing of links, and each reading asks again.
-    const real = await this.ask(`real ${place}`, this.patience.look, () =>
-      realpath(place).catch(() => null)
+    const own = await this.ask(`real ${place}`, this.patience.look, () =>
+      ownPlace(path.normalize(place))
     ).catch(() => place)
-    return real?.toLowerCase() !== path.normalize(place).toLowerCase()
+    return own === null
   }
 
   private async ask<T>(what: string, patience: number, work: () => Promise<T>): Promise<T> {

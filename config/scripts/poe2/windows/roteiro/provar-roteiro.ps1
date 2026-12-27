@@ -170,9 +170,9 @@ function Prepara-Mentiras {
   $certificado = New-SelfSignedCertificate -DnsName $combinados.sites -CertStoreLocation Cert:\LocalMachine\My `
     -TextExtension '2.5.29.37={text}1.3.6.1.5.5.7.3.1'
   $senha = ConvertTo-SecureString $combinados.senha -AsPlainText -Force
-  Export-PfxCertificate $certificado "$sites\c.pfx" -Password $senha -CryptoAlgorithmOption AES256_SHA256 | Out-Null
-  Export-Certificate $certificado "$sites\c.cer" | Out-Null
-  Import-Certificate "$sites\c.cer" -CertStoreLocation Cert:\LocalMachine\Root | Out-Null
+  Export-PfxCertificate -Cert $certificado -FilePath "$sites\c.pfx" -Password $senha -CryptoAlgorithmOption AES256_SHA256 | Out-Null
+  Export-Certificate -Cert $certificado -FilePath "$sites\c.cer" | Out-Null
+  Import-Certificate -FilePath "$sites\c.cer" -CertStoreLocation Cert:\LocalMachine\Root | Out-Null
   $pem = [Convert]::ToBase64String($certificado.RawData, 'InsertLineBreaks')
   [IO.File]::WriteAllText("$sites\ca.pem", "-----BEGIN CERTIFICATE-----`n$pem`n-----END CERTIFICATE-----`n")
   $env:NODE_EXTRA_CA_CERTS = "$sites\ca.pem"

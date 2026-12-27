@@ -15,6 +15,7 @@ import {
   plain,
   privateFolders,
   slashes,
+  spellingsOf,
   withoutVariables,
   type ProtectedPlaces
 } from './protected-places'
@@ -129,12 +130,15 @@ const OWN_TASK = /\/temp\/claude(?:-\d+)?\/[^/]*floating-workspace\/[^/]+\/tasks
 
 function isOwn(word: string, places: ProtectedPlaces): boolean {
   const all = placesOf(word, places).map(plain)
-  const [app, here] = [plain(places.appData), plain(places.cwd)]
+  const [app, here] = [places.appData, places.cwd].map((each) => spellingsOf(each, places)) as [
+    readonly string[],
+    readonly string[]
+  ]
   return (
     isOwnToolResult(word, places) ||
-    all.every((place) => OWN_FOLDER.test(place) && isInside(app, place)) ||
+    all.every((place) => OWN_FOLDER.test(place) && app.some((each) => isInside(each, place))) ||
     all.every((place) => OWN_TASK.test(place)) ||
-    all.every((place) => place === here)
+    all.every((place) => here.includes(place))
   )
 }
 
@@ -169,7 +173,12 @@ const withoutWritten = (text: string): string =>
         )
   }, text)
 
-function isClosed(word: string, at: ProtectedPlaces, here: string, folders: readonly string[]) {
+function isClosed(
+  word: string,
+  at: ProtectedPlaces,
+  here: readonly string[],
+  folders: readonly string[]
+) {
   if (isOwnToolResult(word, at)) {
     return false
   }
@@ -178,7 +187,7 @@ function isClosed(word: string, at: ProtectedPlaces, here: string, folders: read
   return named.some((place) => {
     const known = plain(place)
     // The folder a command runs in is the app's, so a bare name there says nothing.
-    return isInside(here, known) && !isWhole
+    return here.some((each) => isInside(each, known)) && !isWhole
       ? isPrivateName(known.split('/').at(-1) ?? '')
       : isPrivatePlace(known, folders) ||
           (/[*?[]/.test(word) &&
@@ -200,7 +209,7 @@ const isFolderNow = (place: string): boolean => {
  *  not sure, from every place it may be in. */
 function closedOnTheWay(text: string, places: ProtectedPlaces, temporary: string): string | null {
   const folders = privateFolders(places)
-  const here = plain(places.cwd)
+  const here = spellingsOf(places.cwd, places)
   let from: readonly string[] = [places.cwd]
   let inOrder = true
   let begins = 0
@@ -217,7 +226,7 @@ function closedOnTheWay(text: string, places: ProtectedPlaces, temporary: string
       ) ??
       // A name alone says something only away from the app's own folder.
       from
-        .filter((cwd) => plain(cwd) !== here)
+        .filter((cwd) => !here.includes(plain(cwd)))
         .flatMap((cwd) =>
           [...new Set(wordsOf(bare))].filter((word) =>
             folders.includes(plain(path.join(cwd, word)))

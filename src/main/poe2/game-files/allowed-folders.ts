@@ -1,9 +1,9 @@
-import { realpathSync } from 'node:fs'
 import { realpath, stat } from 'node:fs/promises'
 import path from 'node:path'
 import type { FolderRefusal } from '../../../shared/poe2/game-files'
 import { documentFolders } from '../build/found-builds'
 import { isNetworkOrDevicePath, samePath } from './folder-jail'
+import { ownPlace, ownPlaceSync } from './own-place'
 
 /** Where this person's things are; the app may run with another home than theirs. */
 export type PersonFolders = {
@@ -33,15 +33,6 @@ function isTestLaunch(env: NodeJS.ProcessEnv, isPackaged: boolean): boolean {
   return !isPackaged && (env.ORCA_BACKGROUND_LAUNCH === '1' || !env.POE2_PERSON_USERPROFILE)
 }
 
-/** Whether the folder is there and is itself: no link on the way leads to another place. */
-function isItsOwnPlace(folder: string): boolean {
-  try {
-    return samePath(realpathSync.native(folder), path.resolve(folder))
-  } catch {
-    return false
-  }
-}
-
 function testPersonFolders(input: PersonInput): PersonFolders {
   const home = input.env[TEST_PERSON_HOME]
   const real = present([input.home, input.documents, input.env.POE2_PERSON_USERPROFILE])
@@ -51,7 +42,8 @@ function testPersonFolders(input: PersonInput): PersonFolders {
     !isNetworkOrDevicePath(home) &&
     !real.some((each) => contains(home, each)) &&
     !contains(input.documents, home) &&
-    isItsOwnPlace(home)
+    // No link on the way leads to another place.
+    ownPlaceSync(path.resolve(home)) !== null
   return {
     documents: usable
       ? documentFolders({ documents: path.join(home, 'Documents'), homes: [home], env: {} })
@@ -141,13 +133,10 @@ export async function checkFolder(
     return { refused: 'network' }
   }
   if (person.onlyInside !== undefined) {
-    const inside = person.onlyInside === null ? null : await realFolder(person.onlyInside)
+    const inside =
+      person.onlyInside === null ? null : await ownPlace(path.resolve(person.onlyInside))
     // It was no link when the app opened, so another place means it became one.
-    if (
-      inside === null ||
-      !samePath(inside, path.resolve(person.onlyInside ?? '')) ||
-      !contains(inside, real)
-    ) {
+    if (inside === null || !contains(inside, real)) {
       return { refused: 'not-found' }
     }
   }

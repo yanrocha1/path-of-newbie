@@ -63,6 +63,18 @@
     min-height: 0;
     padding: 0 var(--setup-gutter);
   }
+  /* On a notebook the words reach the painting: the page's darkness goes behind them. */
+  .setup > main > .muted,
+  .setup-body {
+    text-shadow:
+      0 0 3px var(--poe2-background),
+      0 0 6px var(--poe2-background),
+      0 0 10px var(--poe2-background),
+      0 0 14px var(--poe2-background);
+  }
+  .setup-body .primary {
+    text-shadow: none;
+  }
   /* The talk fills the height: its title would touch the header. */
   .setup > main:has(.talk) {
     padding-top: var(--poe2-space-3);

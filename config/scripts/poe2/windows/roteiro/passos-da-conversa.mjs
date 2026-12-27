@@ -121,7 +121,7 @@ export async function passosDaConversa({ tela, eu, passo, pronto }) {
     'A chave não aparece no ambiente que a IA vê',
     async () => {
       const ver = noWindows
-        ? 'Get-ChildItem Env: | Format-Table -AutoSize | Out-String -Width 4000'
+        ? 'Get-ChildItem Env: | ForEach-Object { "$($_.Name)=$($_.Value)" }'
         : 'env'
       const { respostas, chaveNosArgumentos, chaveNoAmbiente } = await eu.mandar([
         { tool: 'pc_run', args: { command: ver } }

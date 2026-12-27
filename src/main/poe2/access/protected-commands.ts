@@ -1,6 +1,7 @@
 import { statSync } from 'node:fs'
 import path from 'node:path'
 import { hiddenTexts, withValues } from './command-values'
+import { gluedIn, handedOver, wordsOf } from './command-words'
 import {
   entriesOf,
   isAnotherPc,
@@ -110,20 +111,6 @@ const withoutFields = (text: string): string =>
     )
     .replace(/(?<=[([])\w+\.key(?=[)\]])/gi, ' ')
 
-function wordsOf(text: string): string[] {
-  const words = text.match(/"[^"]*"|'[^']*'|[^\s"'|&;<>(),]+/g) ?? []
-  return words.flatMap((word) => {
-    const inner = word.replace(/^["']|["']$/g, '')
-    return [inner, inner.replace(/^[-/\w]+[=:](?=[\\/~.]|[a-z]:)/i, '')]
-  })
-}
-
-/** `"a b/"c*` is one word to a shell. */
-const gluedIn = (text: string): string[] =>
-  (text.match(/(?:"[^"]*"|'[^']*'|[^\s"'|&;<>(),]+)+/g) ?? [])
-    .filter((word) => /[^"']["']|["'][^"']/.test(word.slice(1, -1)))
-    .map((word) => word.replace(/["']/g, ''))
-
 /** What a program of the AI left for it to read again, by whatever name this shell has for it. */
 const OWN_FOLDER = /\/projects\/[^/]+\/[^/]+\/tool-results$/
 const OWN_TASK = /\/temp\/claude(?:-\d+)?\/[^/]*floating-workspace\/[^/]+\/tasks\/[^/]+\.output$/
@@ -218,7 +205,8 @@ function closedOnTheWay(text: string, places: ProtectedPlaces, temporary: string
     const words = [
       ...wordsOf(bare),
       ...wordsOf(bare.replace(/["'`^]/g, '')),
-      ...gluedIn(bare)
+      ...gluedIn(bare),
+      ...handedOver(bare)
     ].filter((word) => /[\\/.~*?[]/.test(word) && !/^https?:/i.test(word) && word !== '.')
     return (
       [...new Set(words)].find((word) =>
@@ -236,6 +224,10 @@ function closedOnTheWay(text: string, places: ProtectedPlaces, temporary: string
     )
   }
   for (const found of text.matchAll(GOES_TO)) {
+    // `git -C` goes to a folder; `Git\bin\bash.exe -c` runs what comes after it.
+    if (/^\s-c/.test(found[0])) {
+      continue
+    }
     const between = text.slice(begins, found.index)
     const closed = wordIn(between)
     if (closed !== null) {

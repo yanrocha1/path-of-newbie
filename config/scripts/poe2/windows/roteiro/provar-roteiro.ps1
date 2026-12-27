@@ -166,16 +166,16 @@ function Prepara-Mentiras {
   $script:jogo = Join-Path $env:RUNNER_TEMP 'jogo-de-mentira'
   New-Item -ItemType Directory -Force $sites, $ias, $jogo | Out-Null
 
-  # O certificado só existe nesta máquina e morre com ela.
+  # Os certificados só existem nesta máquina e morrem com ela. Quem assina é outro: o Node recusa o de um
+  # site que assina a si mesmo. Só o Windows confia nele, como no PC de quem tem um antivírus que olha a internet.
+  $assina = New-SelfSignedCertificate -Subject 'CN=Prova do Path of Newbie' -CertStoreLocation Cert:\LocalMachine\My `
+    -KeyUsage CertSign, CRLSign -TextExtension '2.5.29.19={text}CA=true'
   $certificado = New-SelfSignedCertificate -DnsName $combinados.sites -CertStoreLocation Cert:\LocalMachine\My `
-    -TextExtension '2.5.29.37={text}1.3.6.1.5.5.7.3.1'
+    -Signer $assina -TextExtension '2.5.29.37={text}1.3.6.1.5.5.7.3.1'
   $senha = ConvertTo-SecureString $combinados.senha -AsPlainText -Force
   Export-PfxCertificate -Cert $certificado -FilePath "$sites\c.pfx" -Password $senha -CryptoAlgorithmOption AES256_SHA256 | Out-Null
-  Export-Certificate -Cert $certificado -FilePath "$sites\c.cer" | Out-Null
+  Export-Certificate -Cert $assina -FilePath "$sites\c.cer" | Out-Null
   Import-Certificate -FilePath "$sites\c.cer" -CertStoreLocation Cert:\LocalMachine\Root | Out-Null
-  $pem = [Convert]::ToBase64String($certificado.RawData, 'InsertLineBreaks')
-  [IO.File]::WriteAllText("$sites\ca.pem", "-----BEGIN CERTIFICATE-----`n$pem`n-----END CERTIFICATE-----`n")
-  $env:NODE_EXTRA_CA_CERTS = "$sites\ca.pem"
   $nomes = $combinados.sites | ForEach-Object { "127.0.0.1 $_" }
   [IO.File]::AppendAllText("$env:WINDIR\System32\drivers\etc\hosts", "`r`n$($nomes -join "`r`n")`r`n")
   Clear-DnsClientCache

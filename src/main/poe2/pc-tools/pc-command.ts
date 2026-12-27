@@ -28,8 +28,12 @@ function shellFor(command: string, env: Record<string, string>): [string, string
     return ['/bin/sh', ['-c', command]]
   }
   const root = Object.entries(env).find(([name]) => name.toUpperCase() === 'SYSTEMROOT')?.[1]
+  // By their folder: a PC with many modules has PowerShell read every one, for a minute or more, before
+  // it finds even `echo`.
   const start =
-    "$ProgressPreference='SilentlyContinue';[Console]::OutputEncoding=[Text.Encoding]::UTF8;"
+    "$ProgressPreference='SilentlyContinue';[Console]::OutputEncoding=[Text.Encoding]::UTF8;" +
+    'Import-Module "$PSHOME\\Modules\\Microsoft.PowerShell.Management",' +
+    '"$PSHOME\\Modules\\Microsoft.PowerShell.Utility" -ErrorAction SilentlyContinue;'
   return [
     win32.join(root ?? 'C:\\Windows', 'System32', 'WindowsPowerShell', 'v1.0', 'powershell.exe'),
     ['-NoLogo', '-NoProfile', '-NonInteractive', '-Command', `${start}\n${command}`]

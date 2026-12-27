@@ -197,7 +197,6 @@ it('does not take a file held for a moment for an empty one', async () => {
   expect(await readFile(path.join(folder, 'poe2-play-time.json'), 'utf8')).toBe(kept)
   await again.look({ ...open, tick: 1000 }, later, now)
   expect(again.part(later, now).playTime).toMatchObject({ level: 22, since: '19:30' })
-  // The file is tried again for some seconds before it is given up.
 }, 10_000)
 
 it('never says that today began later than now, after the clock was set back', async () => {

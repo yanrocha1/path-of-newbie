@@ -1,8 +1,6 @@
 import { create } from 'zustand'
 import type { CopiedItemCard } from '../../../../shared/poe2/copied-item'
-import type { Poe2Build } from '../../../../shared/poe2/build'
 import {
-  newerInBuild,
   NO_PIECES,
   type JewelSlot,
   type OwnPieces,
@@ -12,9 +10,6 @@ import {
   type PiecesMoved,
   type WornPiece
 } from '../../../../shared/poe2/live'
-import { useKeptBuilds } from '../build/kept-builds'
-import { useLive } from './live-store'
-import { isOfOtherBuild } from './other-build'
 
 /** The question of which character is being played, among those left for later. */
 export const WHO = 'who'
@@ -26,8 +21,6 @@ export const useOwnPieces = create<{
   change: number
   /** The copied item that was just put on, and where, while its card is there. */
   worn: { readonly card: string; readonly slot: OwnPlace } | null
-  /** Places where the build, saved again, took over from the person's piece. */
-  tookOver: readonly OwnSlot[]
   /** What the person said they wear while the app does not know which character they play: it is kept
    *  once they say, or the game does. */
   waiting: { readonly card: string; readonly done: (isKept: boolean) => void } | null
@@ -39,7 +32,6 @@ export const useOwnPieces = create<{
   pieces: NO_PIECES,
   change: 0,
   worn: null,
-  tookOver: [],
   waiting: null,
   later: null,
   seenChange: null
@@ -51,8 +43,8 @@ function take(pieces: OwnPieces): void {
   useOwnPieces.setState(({ change }) => ({
     pieces,
     change: change + 1,
-    // What was just put on, or gave way, is of the character before.
-    ...(isSame ? {} : { worn: null, tookOver: [], later: later === WHO ? null : later })
+    // What was just put on is of the character before.
+    ...(isSame ? {} : { worn: null, later: later === WHO ? null : later })
   }))
   if (waiting && pieces.whose !== 'unsure') {
     waiting.done(true)
@@ -87,7 +79,6 @@ export async function wearPieces(pieces: readonly WornPiece[]): Promise<boolean>
     if (whose === 'unsure' || character !== of) {
       return false
     }
-    useOwnPieces.setState({ tookOver: [] })
     return true
   } catch (error) {
     console.error('[poe2] the piece was not kept', error)
@@ -98,7 +89,7 @@ export async function wearPieces(pieces: readonly WornPiece[]): Promise<boolean>
 export async function undoWear(): Promise<boolean> {
   try {
     await window.api.poe2Live.undoWear(shownNow())
-    useOwnPieces.setState({ worn: null, tookOver: [] })
+    useOwnPieces.setState({ worn: null })
     return true
   } catch (error) {
     console.error('[poe2] the piece was not taken back', error)
@@ -115,7 +106,7 @@ export async function takeJewelOut(slot: JewelSlot): Promise<boolean> {
     if (character !== of || jewels.some((one) => one.slot === slot)) {
       return false
     }
-    useOwnPieces.setState({ worn: null, tookOver: [] })
+    useOwnPieces.setState({ worn: null })
     return true
   } catch (error) {
     console.error('[poe2] the jewel was not taken out', error)
@@ -131,7 +122,7 @@ export async function takeAllOff(): Promise<boolean> {
       worn.map(({ slot }) => slot),
       character
     )
-    useOwnPieces.setState({ worn: null, tookOver: [] })
+    useOwnPieces.setState({ worn: null })
     return true
   } catch (error) {
     console.error('[poe2] the pieces were not taken off', error)
@@ -190,7 +181,7 @@ export async function rightPlace(card: CopiedItemCard, slot: OwnSlot): Promise<b
       useOwnPieces.setState({ worn: null })
       return false
     }
-    useOwnPieces.setState({ worn: { card: card.id, slot }, tookOver: [] })
+    useOwnPieces.setState({ worn: { card: card.id, slot } })
     return true
   } catch (error) {
     console.error('[poe2] the piece did not change its place', error)
@@ -212,31 +203,7 @@ export function wearThere(card: CopiedItemCard, slot: OwnSlot): Promise<boolean>
  *  the screen. */
 export function keptByCopying({ id, kept }: CopiedItemCard): void {
   if (kept?.is === 'kept' && !kept.already && kept.character === shownNow()) {
-    useOwnPieces.setState({ worn: { card: id, slot: kept.slot }, tookOver: [] })
-  }
-}
-
-/** The build's file was saved again: in each place the newest piece counts, and the person is told
- *  which of theirs gave way. Call it with the build and the set of items shown until now. */
-export async function buildSavedAgain(
-  before: Poe2Build,
-  after: Poe2Build,
-  itemSetId: string
-): Promise<void> {
-  // The pieces are of whoever is being played, and this build is of somebody else.
-  if (isOfOtherBuild(useLive.getState().state, before, useKeptBuilds.getState().kept)) {
-    return
-  }
-  const { pieces } = useOwnPieces.getState()
-  const slots = newerInBuild(before, after, itemSetId, pieces)
-  if (slots.length === 0) {
-    return
-  }
-  try {
-    await window.api.poe2Live.takeOff(slots, pieces.character)
-    useOwnPieces.setState({ worn: null, tookOver: slots })
-  } catch (error) {
-    console.error('[poe2] the pieces of the build did not take over', error)
+    useOwnPieces.setState({ worn: { card: id, slot: kept.slot } })
   }
 }
 
@@ -244,7 +211,7 @@ export async function buildSavedAgain(
 export async function forgetPieces(): Promise<boolean> {
   try {
     await window.api.poe2Live.forgetPieces()
-    useOwnPieces.setState({ worn: null, tookOver: [] })
+    useOwnPieces.setState({ worn: null })
     return true
   } catch (error) {
     console.error('[poe2] the pieces were not forgotten', error)

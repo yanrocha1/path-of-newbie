@@ -1,8 +1,10 @@
 import { ptAhead } from './pt-ahead'
+import { ptGear } from './pt-gear'
 
 /** The panel to play beside: read from afar, so few words. */
 export const ptPlaying = {
   ...ptAhead,
+  ...ptGear,
   playing: 'Jogando',
   playLevel: 'Seu nível',
   playMoreOf: 'Skill',

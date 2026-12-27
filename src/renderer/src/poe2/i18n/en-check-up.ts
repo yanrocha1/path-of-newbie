@@ -8,7 +8,7 @@ export const enCheckUp: Record<keyof typeof ptCheckUp, string> = {
   checkMissing: 'Missing',
   checkUnsure: 'May be missing',
   checkAdvice: 'Advice',
-  checkFine: 'Nothing missing in what the app checks.',
+  checkFine: 'Build checked: nothing missing.',
   checkAsk: 'Ask',
   checkAskAbout: 'Take to the conversation: {what}',
   checkCampaignShort: 'Fire, cold and lightning already leave out {n}% for the campaign.',

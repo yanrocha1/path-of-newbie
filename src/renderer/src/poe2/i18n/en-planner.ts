@@ -7,7 +7,6 @@ export const enPlanner: Record<keyof typeof ptPlanner, string> = {
     'The app could not read this file. It opens .build files, from the game’s planner, and .xml files, from Path of Building. If it came from a guide, download it again.',
   pieceUnsaid: 'Not given',
   authorTip: 'Tip from the build’s author',
-  ownPieceHere: 'Your item, copied from the game',
   plannerTitle: 'What is still missing',
   unsaidBoth: 'Your level and your items are missing.',
   unsaidLevel: 'Your level is missing.',

@@ -93,7 +93,7 @@ afterEach(() => {
 
 it('is one quiet line when nothing is missing', async () => {
   await show([])
-  expect(document.body.textContent).toBe('Nothing missing in what the app checks.')
+  expect(document.body.textContent).toBe('Build checked: nothing missing.')
 })
 
 it('lights the number of the notice pressed, until it is pressed again', async () => {

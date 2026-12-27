@@ -214,7 +214,7 @@ it('says that the plan was of the build before', async () => {
   expect(screen.getByText(pt.followPlanWasOld, { exact: false })).toBeTruthy()
 })
 
-it('lets the piece of a build saved again take over from the one the person wears', async () => {
+it('keeps what the person wears when the build is saved again with another piece there', async () => {
   const before = saved('Old Belt')
   const after = saved('New Belt')
   const takeOff = vi.fn(async () => ({ worn: [], canUndo: true }))
@@ -229,14 +229,15 @@ it('lets the piece of a build saved again take over from the one the person wear
     kind: null,
     rarity: 'rare' as const
   }))
-  useOwnPieces.setState({ pieces: { ...NO_PIECES, worn, canUndo: true }, tookOver: [] })
+  useOwnPieces.setState({ pieces: { ...NO_PIECES, worn, canUndo: true } })
   useBuild.setState({ build: before, selection: savedSelection(before), loaded: true })
   render(<App />)
   await pass(0)
   await say(news('n1'))
   await pass(500)
-  expect(takeOff).toHaveBeenCalledExactlyOnceWith(['Belt'], null)
-  expect(useOwnPieces.getState().tookOver).toEqual(['Belt'])
+  expect(useBuild.getState().build).toBe(after)
+  expect(takeOff).not.toHaveBeenCalled()
+  expect(useOwnPieces.getState().pieces.worn).toEqual(worn)
 })
 
 it('never takes a build without the accepted swaps by itself', async () => {

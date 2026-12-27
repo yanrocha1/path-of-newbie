@@ -8,10 +8,13 @@ import type {
 import { isStage, sameStage } from './same-stage'
 import { tellBrought } from './just-brought'
 import { takeFiles } from './several-files'
-import { savedSelection, type BuildSelection } from '../../../../shared/poe2/build/build-view'
+import {
+  savedSelection,
+  withItemSet,
+  type BuildSelection
+} from '../../../../shared/poe2/build/build-view'
 import { summariseBuild, type SummarisedBuild } from '../../../../shared/poe2/build/build-summary'
 import { keptStage } from './kept-builds'
-import { buildSavedAgain } from '../live/own-pieces-store'
 import {
   keepBuildSummary,
   updatePreferences,
@@ -65,7 +68,8 @@ function startSelection(build: Poe2Build): BuildSelection {
     sets.items.some(({ id }) => id === stage.itemSetId) &&
     sets.skills.some(({ id }) => id === stage.skillSetId) &&
     sets.trees[stage.treeIndex - 1]
-    ? stage
+    ? // An older version kept which weapons were being looked at here, and only those in hand have numbers.
+      withItemSet(build, stage, stage.itemSetId)
     : savedSelection(build)
 }
 
@@ -138,9 +142,6 @@ export async function changingBuild<T>(change: () => Promise<T>): Promise<T> {
 /** The same character, saved again in its own file: the stage being looked at stays. */
 function applySavedAgain(build: Poe2Build): void {
   const { build: old, selection } = useBuild.getState()
-  if (old && selection) {
-    void buildSavedAgain(old, build, selection.itemSetId)
-  }
   const told = hold(
     build,
     (next) => (old && selection && sameStage(old, selection, next)) || savedSelection(next)

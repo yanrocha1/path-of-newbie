@@ -7,7 +7,7 @@ export const ptCheckUp = {
   checkMissing: 'Está faltando',
   checkUnsure: 'Talvez falte',
   checkAdvice: 'Conselho',
-  checkFine: 'Nada faltando no que o app confere.',
+  checkFine: 'Build conferida: nada faltando.',
   checkAsk: 'Perguntar',
   checkAskAbout: 'Levar para a conversa: {what}',
   checkCampaignShort: 'Fogo, gelo e raio já descontam {n}% da campanha.',

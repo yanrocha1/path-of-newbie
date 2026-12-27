@@ -1,4 +1,5 @@
 import { create } from 'zustand'
+import { showGearOf } from '../build/gear-view'
 import { closeTip } from '../game-tip/tip-store'
 import { openTab, useShellPlace } from '../shell/shell-place'
 import type { CheckNotice } from './check-notice'
@@ -27,13 +28,17 @@ export function goToChecked({ goesTo, targets, point }: CheckNotice): void {
     return
   }
   const place = target?.startsWith('item:') ? target.slice('item:'.length) : null
+  // What is checked is the build, not what the person wears.
+  if (place) {
+    showGearOf('goal')
+  }
   // It is lit first, and only what is lit is on the screen.
   requestAnimationFrame(() => {
     // What it is about scrolls away, and the hint would be left over something else.
     closeTip()
     const lit = document.querySelector<HTMLElement>(
       place
-        ? `.build [data-place="${place}"]`
+        ? `.build [data-whose="goal"] [data-place="${place}"]`
         : target?.startsWith('gem:')
           ? '.build .gem.checked'
           : '.build .checked'

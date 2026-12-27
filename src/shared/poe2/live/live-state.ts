@@ -74,7 +74,7 @@ export type LiveTrouble =
   /** The game tells of levels or points in words, or of a tree, that the app does not know. */
   | 'odd-words'
 
-/** The last the game's log said of one point of the Atlas, by who took it. */
+/** The last time somebody took one point of the Atlas, or gave it back. */
 export type AtlasHeard = {
   /** A character (`LiveOption.id`); null when the log did not tell which. */
   readonly who: string | null

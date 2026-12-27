@@ -1,12 +1,16 @@
 import { useRef, type ReactNode } from 'react'
-import type { ShownItem } from '../build/shown-pieces'
+import type { ItemSlot } from '../../../../shared/poe2/highlight-targets'
+import type { GearOf } from '../../../../shared/poe2/windows/playing-gear'
+import { useBuild } from '../build/current-build'
+import type { GearView } from '../build/gear-view'
+import { useGoalItems } from '../build/goal-items'
+import { useOwnItems } from '../build/own-items'
+import type { ShownItem } from '../build/shown-item'
 import { useText } from '../i18n/use-text'
 import { useMoveOnChange } from '../motion/use-motion'
 import { ANOTHER, SHORT } from '../motion/use-opens'
-import { GamePicture } from '../pictures/GamePicture'
-import { ItemImage } from '../shell/item-images'
-import { Silhouette } from '../shell/Silhouette'
-import { RuledTitle } from './Panel'
+import { PieceFigure } from '../shell/PieceFigure'
+import { ToChangeMark } from './ToChangeMark'
 import '../styles/poe2-focus.css'
 
 const NUMBERS = /([+−-]?\d+(?:[.,]\d+)*%?)/
@@ -31,46 +35,106 @@ function Lines(props: { title?: string; lines: readonly string[] }): React.JSX.E
   )
 }
 
-/** Everything the file says of one piece. `children`: what the engine measured of it. */
-export function PieceInFocus(props: {
-  item: ShownItem | null
+/** Everything known of one piece, under whose it is. `children`: what the engine measured of it. */
+function PieceCard(props: {
+  slot: ItemSlot
+  item: ShownItem
+  /** Null in the example, which is of nobody. */
+  whose: GearOf | null
+  isToChange?: boolean
   children?: ReactNode
 }): React.JSX.Element {
-  const { item } = props
+  const { slot, item, whose, isToChange } = props
   const { t } = useText()
+  const isPlanner = useBuild((state) => state.build?.source.kind === 'planner')
   const piece = useRef<HTMLElement>(null)
-  useMoveOnChange(piece, item ? `${item.slotName} ${item.name}` : undefined, ANOTHER, SHORT)
-  if (!item) {
-    return (
-      <section className="piece">
-        <RuledTitle>{t('pieceInFocus')}</RuledTitle>
-        <p className="muted">{t('noPieces')}</p>
-      </section>
-    )
-  }
-  const { parts } = item
+  useMoveOnChange(piece, `${item.slotName} ${item.name}`, ANOTHER, SHORT)
+  const { parts, name, author = [] } = item
   const hasLines = item.lines.length + parts.runes.length > 0
+  const isOwn = whose === 'own'
   return (
-    <section ref={piece} className={`piece ${item.rarity ?? ''}`} aria-live="polite">
-      <div className="piece-case">
-        {item.image ? (
-          <ItemImage name={item.image} />
-        ) : item.kind ? (
-          <GamePicture of={item.picture ?? null}>
-            <Silhouette kind={item.kind} />
-          </GamePicture>
+    <section
+      ref={piece}
+      className={`piece ${item.rarity ?? 'nothing'}`}
+      data-whose={whose ?? undefined}
+      aria-live="polite"
+    >
+      <h3>
+        <span>{whose ? t(isOwn ? 'gearYours' : 'gearAsked') : item.slotName}</span>
+        {isToChange ? (
+          <small>
+            <ToChangeMark label={t('gearNotYet')} />
+            {t('gearToChange')}
+          </small>
         ) : null}
-        <small>{item.slotName}</small>
-      </div>
+      </h3>
       <header>
-        <h2>{item.name}</h2>
-        <small>{item.facts.join(' · ')}</small>
+        <div className="piece-case">
+          <PieceFigure
+            slot={slot}
+            image={item.image}
+            picture={item.picture}
+            kind={item.kind}
+            empty={name === null}
+          />
+        </div>
+        <div>
+          <h2>{name ?? t(isOwn ? 'gearUnknown' : isPlanner ? 'gearUnsaid' : 'gearNone')}</h2>
+          <small className="piece-facts">
+            {(name === null ? [item.slotName] : item.facts).map((fact) => (
+              <span key={fact}>{fact}</span>
+            ))}
+          </small>
+        </div>
       </header>
       {props.children}
       <Lines title={t('runes')} lines={[...parts.runes, ...parts.runeLines]} />
       <Lines title={t('ofTheBase')} lines={parts.base} />
       <Lines title={t('ownBonuses')} lines={parts.own} />
-      {hasLines || item.own ? null : <p className="muted">{t('noModifiers')}</p>}
+      {name === null ? (
+        <>
+          {isOwn ? <p className="muted">{item.locked}</p> : null}
+          <Lines title={t('authorTip')} lines={author} />
+        </>
+      ) : hasLines ? null : (
+        <p className="muted">{t(isOwn ? 'gearNoLines' : 'noModifiers')}</p>
+      )}
     </section>
+  )
+}
+
+/** The chosen place on both sides: the person's piece and the one the build asks for, each with its own
+ *  lines. The person's is only there once they copied any. */
+export function PieceInFocus(props: {
+  slot: ItemSlot | null
+  gear: GearView
+  isExample: boolean
+  children?: ReactNode
+}): React.JSX.Element {
+  const { slot, gear, isExample } = props
+  const { t } = useText()
+  const ownIn = useOwnItems(gear.weaponSet)
+  const goalIn = useGoalItems({ weaponSet: gear.weaponSet })
+  if (!slot) {
+    return (
+      <section className="piece nothing">
+        <p className="muted">{t('noPieces')}</p>
+      </section>
+    )
+  }
+  return (
+    <div className="both-pieces">
+      {gear.hasOwn ? (
+        <PieceCard
+          slot={slot}
+          item={ownIn(slot)}
+          whose="own"
+          isToChange={gear.toChange.has(slot)}
+        />
+      ) : null}
+      <PieceCard slot={slot} item={goalIn(slot)} whose={isExample ? null : 'goal'}>
+        {props.children}
+      </PieceCard>
+    </div>
   )
 }

@@ -69,7 +69,8 @@ export type ValueSearch = {
   readonly byBase: boolean
   /** One of its mods has no name on the site's list, so the item may be worth more than what is found. */
   readonly blind: boolean
-  /** What it shows of itself was not all understood: those found only say what it is worth at least. */
+  /** What it shows of itself was not all understood, or has no name on that list: those found only say
+   *  what it is worth at least. */
   readonly isUnread?: true
   /** It has mods of its own, so no other is just like it. */
   readonly isOwn: boolean
@@ -291,6 +292,7 @@ export function valueSearch(item: ItemLines, stats: TradeStats): ValueSearch | n
   const usual = search('usual')
   return {
     ...usual,
+    ...(usual.blind && { isUnread: true }),
     isOwn: !usual.byBase,
     ...(!usual.byBase && {
       closer: { looser: search('looser').query, tighter: search('tighter').query }

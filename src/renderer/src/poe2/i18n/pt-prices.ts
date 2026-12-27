@@ -19,6 +19,7 @@ export const ptPrices = {
   /** From the official trade site. */
   worthTitle: 'Valor',
   worthLike: 'Pedem por parecidos',
+  worthAsked: 'pedem',
   worthShort: 'pedem {value}',
   worthRange: '{low} a {high} {currency}',
   worthOne: '{low} {currency}',

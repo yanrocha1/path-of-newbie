@@ -4,7 +4,7 @@
 
 <p align="center">
   <a href="https://github.com/yanrocha1/path-of-newbie-instalador/releases/latest"><img src="https://img.shields.io/github/v/release/yanrocha1/path-of-newbie-instalador?label=version&color=ffa764&labelColor=1b1613" alt="Latest version"></a>
-  <a href="https://github.com/yanrocha1/path-of-newbie/actions/workflows/conferir.yml"><img src="https://github.com/yanrocha1/path-of-newbie/actions/workflows/conferir.yml/badge.svg?branch=main" alt="Tests"></a>
+  <a href="https://github.com/yanrocha1/path-of-newbie/actions/workflows/conferir.yml"><img src="https://img.shields.io/github/actions/workflow/status/yanrocha1/path-of-newbie/conferir.yml?branch=main&label=tests&labelColor=1b1613" alt="Tests"></a>
   <img src="https://img.shields.io/badge/Windows-10%20%7C%2011-ffa764?labelColor=1b1613" alt="Windows 10 and 11">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-ffa764?labelColor=1b1613" alt="MIT license"></a>
 </p>

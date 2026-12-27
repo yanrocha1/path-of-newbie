@@ -1,4 +1,5 @@
 import { create } from 'zustand'
+import { LATE_MS } from './late'
 import type { Poe2CalculatedStats } from '../../../../shared/poe2/engine'
 import {
   savedSelection,
@@ -26,6 +27,8 @@ type Calculated = {
   isShortOfMemory: boolean
   /** The engine was asked and gave no numbers. */
   isFailed: boolean
+  /** The last numbers of a build, to stay on the screen until the next ones come. */
+  last?: { readonly buildKey: string; readonly stats: Poe2CalculatedStats } | null
 }
 
 const NOTHING: Calculated = {
@@ -33,7 +36,8 @@ const NOTHING: Calculated = {
   stats: null,
   working: false,
   isShortOfMemory: false,
-  isFailed: false
+  isFailed: false,
+  last: null
 }
 
 /** The numbers the engine worked out for the stage on the screen. */
@@ -72,7 +76,18 @@ export async function calculate(
   const turn = ++latest
   const of = stageKey(buildKey, selection)
   const asked = engineSelection(build, selection)
-  useCalculated.setState({ ...NOTHING, of, working: true })
+  const { last } = useCalculated.getState()
+  useCalculated.setState({
+    ...NOTHING,
+    of,
+    working: true,
+    last: last?.buildKey === buildKey ? last : null
+  })
+  const late = setTimeout(() => {
+    if (turn === latest) {
+      useCalculated.setState({ working: false, isFailed: true })
+    }
+  }, LATE_MS)
   let isShortOfMemory = false
   let isAsked = true
   let stats: Poe2CalculatedStats | null = null
@@ -94,12 +109,14 @@ export async function calculate(
   } catch (error) {
     console.error('[poe2] the numbers were not calculated', error)
   }
+  clearTimeout(late)
   if (turn !== latest) {
     return
   }
   useCalculated.setState({
     of,
     stats,
+    ...(stats && { last: { buildKey, stats } }),
     working: false,
     isShortOfMemory,
     isFailed: isAsked && !stats

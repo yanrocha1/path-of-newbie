@@ -26,7 +26,7 @@ export type ShownCharacter = {
   damageOf: DamageOf
   /** Null until the engine worked them out. */
   more: MoreNumbers | null
-  /** The engine is still at it. */
+  /** The engine is still at it; until it ends, the numbers are the last ones. */
   calculating: boolean
   example: boolean
   /** The file does not say the ordinary items: what comes from them is not known. */
@@ -89,19 +89,23 @@ export function useShownCharacter(): ShownCharacter | null {
     const current = calculated.of === stageKey(buildKey, selection) ? calculated : null
     const calculating = current?.working ?? false
     // Never the file's own: they are old, and belong to the stage it was saved with.
-    const worked = current?.stats ? shownNumbers(current.stats) : {}
+    // While new ones are worked out, the last ones of this build stay.
+    const found =
+      current?.stats ??
+      (calculating && calculated.last?.buildKey === buildKey ? calculated.last.stats : null)
+    const worked = found ? shownNumbers(found) : {}
     // They come from the items, which a file of the game's planner does not have.
     const { fire: _f, cold: _c, lightning: _l, chaos: _h, ...withoutItems } = worked
     const isPlanner = build.source.kind === 'planner'
     const stats = isPlanner ? withoutItems : worked
-    const more = current?.stats ? moreNumbers(current.stats) : null
+    const more = found ? moreNumbers(found) : null
     return {
       name: keptName({ t }, { label, name: buildName(build) }),
       className,
       ascendancy: ascendancy === 'None' ? null : ascendancy,
       level,
       stats,
-      damageOf: current?.stats ? shownDamageOf(current.stats) : 'player',
+      damageOf: found ? shownDamageOf(found) : 'player',
       // The gems reserve Spirit that the pieces would give: less than none is of nobody.
       more:
         more && isPlanner

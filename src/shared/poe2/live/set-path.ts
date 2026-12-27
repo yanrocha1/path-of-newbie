@@ -5,14 +5,17 @@ import type { Poe2PlannerPlan } from '../build/planner-plan'
 import { mostInStages, type StageOfPoints } from '../leveling/guide-points'
 import type { Poe2CompactTree } from '../tree'
 import { heldStage } from './points-ahead'
+import { roomNow, type RoomNow, type SaidRooms } from './said-rooms'
 import { changeTree, type TreeChange } from './set-change'
-import { leavingIn, putInOrder, wayThrough, type PointStep } from './set-order'
+import { leavingIn, putInOrder, wayThrough, type PointStep, type Room } from './set-order'
 import {
   asHeld,
   beginningOf,
   buildHasSets,
+  canBeOfSet,
   countSets,
   freeAt,
+  MOST_SLOTS,
   placedAs,
   placedIn,
   put,
@@ -43,6 +46,10 @@ export type SetPath = {
   readonly steps: readonly SetStep[]
   /** What no way leads to yet, in the order it would follow: never offered. */
   readonly waiting: readonly PointIn[]
+  /** Of the stage they are in, those a set has no place for before something of it is given back. */
+  readonly shut: readonly PointIn[]
+  /** What the person read in the game of each set, while it still makes sense. */
+  readonly rooms: readonly [one: RoomNow | null, two: RoomNow | null]
 }
 
 type Who = {
@@ -52,6 +59,7 @@ type Who = {
   readonly dropped?: readonly number[]
   /** The stage they are in, when it is known by something else than the level. */
   readonly stage?: number
+  readonly rooms?: SaidRooms
 }
 
 /** The trees of the build in the order they are played. */
@@ -86,6 +94,18 @@ function sorterOf(
 const planOf = ({ source }: Poe2Build): Poe2PlannerPlan | null =>
   source.kind === 'planner' ? source.plan : null
 
+/** The person's number for each set, moved along with the points since: each is supposed to be where
+ *  these trees want it. */
+function roomsNow(
+  tree: Poe2CompactTree,
+  said: SaidRooms | undefined,
+  trees: readonly Placed[]
+): SetPath['rooms'] {
+  const setOf = (id: number): SetId | 'both' | undefined =>
+    canBeOfSet(tree.nodes[String(id)]) ? placedAs(tree, [id], trees).get(id) : undefined
+  return [roomNow(said?.[1], 1, setOf), roomNow(said?.[2], 2, setOf)]
+}
+
 /** What they already have in one set or in all cannot be put in another before it comes out. */
 const isOpen = (placed: Placed, { id, set }: PointIn): boolean => {
   const held = placed.get(id)
@@ -109,19 +129,33 @@ export function setPath(build: Poe2Build, tree: Poe2CompactTree, who: Who): SetP
   const sort = sorterOf(planOf(build), who.level)
   const steps: SetStep[] = []
   const waiting: PointIn[] = []
+  const shut: PointIn[] = []
+  const counts = countSets(placed)
+  const rooms = roomsNow(tree, who.rooms, near)
+  let room: Room = [
+    rooms[0]?.open ?? MOST_SLOTS - counts.one,
+    rooms[1]?.open ?? MOST_SLOTS - counts.two
+  ]
   let now = placed
   for (let at = stage; at < wanted.length; at += 1) {
     const missing = toPut(now, asHeld(ground, now, wanted[at]!)).filter((one) => isOpen(now, one))
     const all = putInOrder(ground, now, sort?.(missing) ?? missing, {
       isOrdered: sort !== null,
-      first: who.dropped
+      first: who.dropped,
+      room
     })
     const more = all.filter((step) => !step.isLoose)
     waiting.push(...all.filter((step) => step.isLoose).flatMap((step) => step.put))
-    now = more.flatMap((step) => step.put).reduce(put, now)
+    if (at === stage) {
+      shut.push(...all.filter((step) => step.isShut).flatMap((step) => step.put))
+    }
+    const units = more.flatMap((step) => step.put)
+    const usedOf = (set: SetId): number => units.filter((one) => one.set === set).length
+    room = [room[0] - usedOf(1), room[1] - usedOf(2)]
+    now = units.reduce(put, now)
     steps.push(...more.map((step) => ({ ...step, stage: at })))
   }
-  return { ground, stage, wanted, placed, counts: countSets(placed), steps, waiting }
+  return { ground, stage, wanted, placed, counts, steps, waiting, shut, rooms }
 }
 
 /** The one of their level, or a later one they already have whole. */

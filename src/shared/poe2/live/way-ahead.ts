@@ -11,6 +11,7 @@ import { classNameId, type ClassNameId } from '../class-names'
 import type { Poe2CompactTree, Poe2TreeNode } from '../tree'
 import { baseClassOf } from './game-class-names'
 import { nextPoint, type NextPoint, type PlanAhead } from './next-point'
+import type { SaidRooms } from './said-rooms'
 import { dueNow, leftUntil, setPath, type SetPath } from './set-path'
 import { toPut } from './weapon-sets'
 
@@ -49,6 +50,8 @@ export type PointsOwner = {
   readonly className: ClassNameId | null
   /** Taken back by the person, the last one first. */
   readonly dropped?: readonly number[]
+  /** How many points the game still let them put in each set of weapons, as they read it there. */
+  readonly rooms?: SaidRooms
 }
 
 /** What the person has, with where it begins: nobody spends a point there, so the game never says

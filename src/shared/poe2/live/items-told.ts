@@ -1,4 +1,5 @@
-import { isPropertyLine, UNKNOWN_NAME } from '../build/build-summary'
+import { isPropertyLine } from '../build/build-summary'
+import { UNKNOWN_NAME } from '../build/summary-numbers'
 import { officialBase, officialUnique } from '../build/game-names'
 import { headOfItem, itemAlone } from '../copied-item'
 import type { Poe2TreeNode } from '../tree'

@@ -9,7 +9,6 @@ import { oneItemLink } from './one-item-link'
 import type { PlayerNow } from './player-now'
 import { toldLink } from './told-link'
 import type { SeenAd, TradeMarket } from './trade-market'
-import type { HeaderFilters } from './wanted-searches'
 
 const MINUTE = 60_000
 const KEEP_FOUND_MS = 5 * MINUTE
@@ -42,7 +41,6 @@ export function createLinks(of: {
   readonly texts: () => Promise<StatTexts>
   readonly inExalted: (currency: string) => number | null
   readonly patience?: number
-  readonly ofHeader: HeaderFilters
 }) {
   const { asking, league, now, why, seen, referenceOf, known, keep, instead, playerNow } = of
   const settled = new BoundedMap<string, Settled & { readonly until: number }>({
@@ -78,8 +76,7 @@ export function createLinks(of: {
       asking,
       inExalted: of.inExalted,
       now,
-      why,
-      ofHeader: of.ofHeader
+      why
     })
     const isOther = !('unknown' in came) && came.foundBy !== null
     const made = {

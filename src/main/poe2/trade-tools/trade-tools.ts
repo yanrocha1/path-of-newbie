@@ -66,7 +66,7 @@ export function createTradeTools(outside: {
   const asking = createAskingForAi(turns)
   const seen = new BoundedMap<string, Seen>({ maxEntries: MOST_ADS })
   const kept = new BoundedMap<string, Kept>({ maxEntries: MOST_ANSWERS })
-  const { searchFor, blame, doubtOf, took, ofHeader } = createWantedSearches(outside)
+  const { searchFor, blame, doubtOf, took } = createWantedSearches(outside)
   let last = 0
 
   const known = (key: string): FileAnswer | null => {
@@ -252,8 +252,7 @@ export function createTradeTools(outside: {
     playerNow,
     texts: outside.texts,
     inExalted: outside.inExalted,
-    patience: outside.patience,
-    ofHeader
+    patience: outside.patience
   })
 
   const shopping = createTradeMarket({

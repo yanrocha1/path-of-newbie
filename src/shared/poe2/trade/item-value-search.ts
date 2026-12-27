@@ -34,7 +34,9 @@ export async function searchOfItem(
     return null
   }
   const stats = await known.stats()
-  return item.rarity === 'Unique'
-    ? uniqueSearch(item, stats, await known.uniques())
-    : valueSearch(item, stats)
+  const search =
+    item.rarity === 'Unique'
+      ? uniqueSearch(item, stats, await known.uniques())
+      : valueSearch(item, stats)
+  return search && item.isHeaderUnread ? { ...search, blind: true, isUnread: true } : search
 }

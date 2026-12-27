@@ -149,20 +149,23 @@ describe('what a waystone shows above its lines', () => {
     }
   })
 
-  it('once the site refuses it, is left out and never insisted on', async () => {
+  it('goes on being asked for after the site refuses a search with it', async () => {
     sell(waystone(1, 1, 30))
     const { search } = site.replies
     site.replies.search = { status: 400, body: {} }
     const run = open()
-    const first = await run({ piece: 'waystone', min_pack_size: 20 })
-    expect(first.text).toContain('probably for the numbers a waystone shows above its lines.')
+    await run({ piece: 'waystone', min_pack_size: 20 })
     site.replies.search = search
     clock += 60_000
-    const second = await run({ piece: 'waystone', min_pack_size: 20, max_price: 9 })
-    expect(second.text).toContain('did not take the numbers a waystone shows above its lines')
-    expect(searches()[1]!.filters).toMatchObject({
-      type_filters: { filters: { category: { option: 'map.waystone' } } }
+    const { text } = await run({
+      piece: 'waystone',
+      min_pack_size: 20,
+      max_price: 9,
+      currency: 'divine'
     })
-    expect(searches()[1]!.filters).not.toHaveProperty('map_filters')
+    expect(text).toContain('1 for sale')
+    expect(searches()[1]!.filters.map_filters).toEqual({
+      filters: { map_packsize: { min: 20 } }
+    })
   })
 })

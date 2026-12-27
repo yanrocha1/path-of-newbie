@@ -11,8 +11,6 @@ export const UNSURE_ASKS = {
   tabletName: 'the name of the tablet',
   gemLevel: 'the level of the gem',
   gemSockets: 'the sockets of the gem',
-  /** Read on the site's own page, and never seen in a search. */
-  waystoneNumbers: 'the numbers a waystone shows above its lines',
   /** The names with "|" on the site's list. */
   choice: 'the line of a timeless jewel, or that allocates a passive'
 } as const

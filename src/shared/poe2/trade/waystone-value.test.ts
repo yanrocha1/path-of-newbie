@@ -5,7 +5,7 @@ import { adValues } from './ad-values'
 import { linesOfItem } from './copied-lines'
 import { isWorse } from './likeness'
 import { readTradeStats } from './trade-stats'
-import { toDoWithout, withoutRefused } from './unsure-filters'
+import { toDoWithout } from './unsure-filters'
 import { valueSearch } from './value-search'
 
 const STATS = readTradeStats(
@@ -24,6 +24,8 @@ const waystone = (above: readonly string[], lines: readonly string[]): string =>
 const HEADER = [
   'Item Rarity: +20% (augmented)',
   'Pack Size: +40% (augmented)',
+  'Monster Rarity: +12% (augmented)',
+  'Monster Effectiveness: +30% (augmented)',
   'Waystone Drop Chance: +100% (augmented)'
 ]
 const HARD = 'Monsters deal 28% of Damage as Extra Cold'
@@ -31,15 +33,19 @@ const PACK = '40% increased Pack Size in Map'
 const searchOf = (text: string) => valueSearch(linesOfItem(text)!, STATS)!
 
 describe('the value of a waystone by what it shows above its lines', () => {
-  it('asks the filters of the site for a little less than it has, and for all of it from a closer look', () => {
+  it('asks only for its three biggest numbers, and without the weakest of them when nothing came', () => {
     const { query, closer, blind, byBase } = searchOf(waystone(HEADER, [HARD]))
     expect(query).toMatchObject({ type: 'Waystone (Tier 15)', stats: [] })
     expect(query.filters.map_filters).toEqual({
-      filters: { map_packsize: { min: 34 }, map_iir: { min: 17 }, map_bonus: { min: 85 } }
+      filters: { map_packsize: { min: 34 }, map_magic_monsters: { min: 25 }, map_iir: { min: 17 } }
     })
-    expect(closer!.tighter.filters.map_filters!.filters.map_packsize).toEqual({ min: 40 })
-    // Nobody saw the site take these yet.
-    expect([blind, byBase]).toEqual([true, false])
+    expect(closer!.looser.filters.map_filters).toEqual({
+      filters: { map_packsize: { min: 30 }, map_magic_monsters: { min: 22 } }
+    })
+    expect(closer!.tighter.filters.map_filters).toEqual({
+      filters: { map_packsize: { min: 40 }, map_magic_monsters: { min: 30 }, map_iir: { min: 20 } }
+    })
+    expect([blind, byBase]).toEqual([false, false])
   })
 
   it('never asks for one of them as a line, also when the text has it as one', () => {
@@ -50,20 +56,26 @@ describe('the value of a waystone by what it shows above its lines', () => {
     }
   })
 
-  it('takes one for sale with less of them for a worse one', () => {
+  it('takes one for sale with less of any of them for a worse one, asked for or not', () => {
     const { query, like } = searchOf(waystone(HEADER, [HARD]))
-    const ad = (pack: number) => adValues([], { map_packsize: pack, map_iir: 20, map_bonus: 100 })
-    expect(isWorse(ad(40), like!, query)).toBe(false)
-    expect(isWorse(ad(20), like!, query)).toBe(true)
+    const all = {
+      map_packsize: 40,
+      map_magic_monsters: 30,
+      map_iir: 20,
+      map_rare_monsters: 12,
+      map_bonus: 100
+    }
+    const ad = (less: object) => adValues([], { ...all, ...less })
+    expect(isWorse(ad({}), like!, query)).toBe(false)
+    expect(isWorse(ad({ map_packsize: 20 }), like!, query)).toBe(true)
+    expect(isWorse(ad({ map_bonus: 20 }), like!, query)).toBe(true)
   })
 
-  it('does without them once the site calls the search wrong', () => {
-    const search = searchOf(waystone(HEADER, [HARD]))
-    const refused = new Set(toDoWithout(search.query))
-    const after = withoutRefused(search, refused)!
-    for (const query of [after.query, after.closer!.looser, after.closer!.tighter]) {
-      expect(query.filters).not.toHaveProperty('map_filters')
-    }
-    expect(after.query.type).toBe('Waystone (Tier 15)')
+  it('stays asked for when the site calls a search wrong: these were seen working', () => {
+    expect(toDoWithout(searchOf(waystone(HEADER, [HARD])).query)).toEqual([])
+  })
+
+  it('is not sure of one with a line that has no name on the site', () => {
+    expect(searchOf(waystone(HEADER, [HARD, 'Pretend line of 9%'])).blind).toBe(true)
   })
 })

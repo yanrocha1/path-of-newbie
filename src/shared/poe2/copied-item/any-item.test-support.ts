@@ -23,7 +23,8 @@ export const UNWORN_ITEMS = {
       [
         'Nível da Pedra-guia: 15',
         'Renascimentos Disponíveis: 3',
-        'Chance de Queda de Pedra-guia: +45% (augmented)'
+        // The name seen on the official site; "Chance de Queda de Pedra-guia" is taken too.
+        'Chance de obtenção de Pedra-guia: +45% (augmented)'
       ],
       ['Nível do Item: 80'],
       [

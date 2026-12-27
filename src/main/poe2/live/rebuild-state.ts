@@ -1,3 +1,4 @@
+import type { AtlasLine } from './atlas-lines'
 import {
   doubtChange,
   latestOf,
@@ -8,7 +9,7 @@ import {
   type Thread
 } from './character-thread'
 import type { PassivePoints } from './passive-points'
-import { ReachedBook } from './reached'
+import { mayHaveAtlas, ReachedBook } from './reached'
 import type { LiveAnswers, LiveDoubt, Rebuilt, RebuiltCharacter } from './rebuilt'
 import {
   characterDoubt,
@@ -176,6 +177,14 @@ export class RebuildState {
       this.giveTo(told)
       return
     }
+    if (isLast && this.viable.length === 0) {
+      const able = [...this.threads.values()].filter((one) =>
+        mayHaveAtlas(this.characterOf(one).level)
+      )
+      if (able.length === 1) {
+        this.book.giveAtlas(able[0]!.key)
+      }
+    }
     // Nobody told, and there is only one it can be.
     const [only, ...others] = this.threads.values()
     if (isLast && only && others.length === 0 && this.viable.length === 0) {
@@ -187,7 +196,7 @@ export class RebuildState {
     this.book.give(thread.key, this.characterOf(thread).level)
   }
 
-  result(): Rebuilt {
+  result(atlas: readonly AtlasLine[] = []): Rebuilt {
     this.giveAsides(true)
     const chosen = this.choose()
     if (chosen) {
@@ -206,6 +215,7 @@ export class RebuildState {
       doubt: this.doubt(),
       reached: this.book.all(),
       usefulAreas: this.book.useful,
+      atlas: atlas.map((line) => ({ line, who: this.book.atlas.get(line) ?? null })),
       people: peopleOf(this.threads.values(), this.answers.owners, [
         ...this.begunAgain,
         ...this.asked

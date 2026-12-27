@@ -8,6 +8,7 @@ import { setTimeout as delay } from 'node:timers/promises'
 import { createTradeSite, type Answer } from '../../../src/main/poe2/trade-value/trade-site'
 import {
   CURRENT_TRADE_LEAGUE,
+  onlyHeader,
   readTradeStats,
   type TradeQuery
 } from '../../../src/shared/poe2/trade'
@@ -43,7 +44,6 @@ const known = {
 const ANY = { lines: [], unwanted: [], numbers: {}, currency: 'exalted' } as const
 const line = (said: string) => [{ line: said }]
 
-const PACK_SIZE = line('#% increased Pack Size in Map')
 /** The most accepted, so that these begin by what costs closest to it, as the app does. */
 const MOST = { maxPrice: 20 } as const
 
@@ -55,10 +55,10 @@ const TRIES: readonly {
   readonly reads?: true
 }[] = [
   {
-    name: 'Waystone de até 20 Exalted, com uma linha e sem outra',
+    name: 'Waystone de até 20 Exalted, com Pack Size de 10% ou mais e sem uma linha',
     wanted: {
       piece: 'waystone',
-      lines: PACK_SIZE,
+      numbers: { min_pack_size: 10 },
       unwanted: line('Map has #% increased number of Rare Monsters'),
       ...MOST
     },
@@ -135,7 +135,9 @@ async function tryAll(): Promise<readonly Read[] | null> {
           ? `ACEITO, ${found.value.total} à venda`
           : 'SEM RESULTADO: não prova nada, confira no navegador'
         : 'RECUSADO'
-    console.log(`${at + 1}. ${name}: ${said}\n   prova: ${sayUnsure(search.unsure)}`)
+    console.log(
+      `${at + 1}. ${name}: ${said}\n   prova: ${sayUnsure(search.unsure) || 'só o que já foi visto funcionar'}`
+    )
     if (!goesOn(found)) {
       return null
     }
@@ -149,6 +151,11 @@ async function tryAll(): Promise<readonly Read[] | null> {
           : '   anúncio NÃO lido'
       )
       if (ad) {
+        if (ad.base.startsWith('Waystone')) {
+          // Diz se o app lê o cabeçalho da waystone como o site o escreve.
+          const header = Object.keys(onlyHeader(ad.totals)).join(', ')
+          console.log(`   cabeçalho: ${ad.shows.join('; ')}\n   entendido: ${header || 'nada'}`)
+        }
         read.push({ name, search: search.query, ad })
       }
       if (!goesOn(ads)) {

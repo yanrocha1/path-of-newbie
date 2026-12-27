@@ -6,6 +6,7 @@ import { askedBy, basesOf, requirements } from './portuguese-base'
 import { only, own, type PortugueseItems } from './portuguese-data'
 import { sentencesOf, type Item, type Origin } from './portuguese-sentence'
 import { RARITIES_BACK } from './portuguese-words'
+import { unreadHeader } from '../trade/waystone-header'
 
 export type { PortugueseItems }
 
@@ -154,7 +155,9 @@ export function portugueseItems(data: PortugueseItems): (text: string) => ItemIn
       isPastLevel ||= seen.said.some((line) => line.startsWith('Item Level:'))
     }
     const isMeasured = !NEVER_WORN.includes(rarity ?? '') && !isNotWorn(said[0] ?? '')
-    return { text: said.join('\n'), missed: isMeasured ? [...new Set(missed)] : [] }
+    const english = said.join('\n')
+    // Of what nobody wears, only what makes its price is told.
+    return { text: english, missed: isMeasured ? [...new Set(missed)] : unreadHeader(english) }
   }
 
   /** `isAround` when it has none of the item's own mods; `isRead` when something in it was understood. */

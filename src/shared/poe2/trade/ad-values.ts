@@ -1,5 +1,6 @@
 import type { AdLine } from '../trade-tools/trade-ad'
 import { readLine } from './trade-stats'
+import type { HeaderNumbers } from './waystone-header'
 
 /** The site's own numbers of a piece, with 20 of quality. */
 export const SHOWN_BY_SITE = ['ar', 'ev', 'es', 'pdps', 'dps'] as const
@@ -28,7 +29,7 @@ const asExplicit = (stat: string): string => stat.replace(/^[a-z]+\./, 'explicit
 
 export function adValues(
   lines: readonly Pick<AdLine, 'text' | 'kind' | 'stat'>[],
-  shown: Partial<Readonly<Record<ShownBySite, number>>>
+  shown: Partial<Readonly<Record<ShownBySite, number>>> & HeaderNumbers
 ): AdValues {
   const values = new Map<string, number>()
   const add = (key: string, value: number): void => {

@@ -43,6 +43,8 @@ export type AboutListed = {
   readonly total?: number
   readonly now?: number
   readonly isBlind?: boolean
+  /** What the item shows was not all understood, so what is found is only the least it is worth. */
+  readonly isUnread?: boolean
   readonly hasOldRates?: boolean
   /** With mods of its own. */
   readonly isOwn?: boolean
@@ -130,6 +132,15 @@ export function listedRange(
   listed: readonly Listed[],
   inExalted: RateOf,
   about: AboutListed = {}
+): ListedRange | null {
+  const range = foundRange(listed, inExalted, about)
+  return range && about.isUnread && !range.atLeast ? asFloor(range) : range
+}
+
+function foundRange(
+  listed: readonly Listed[],
+  inExalted: RateOf,
+  about: AboutListed
 ): ListedRange | null {
   const { like, query, total = listed.length } = about
   const worse =

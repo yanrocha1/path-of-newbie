@@ -1,3 +1,4 @@
+import { headerNumbers, onlyHeader, type HeaderName } from '../trade/waystone-header'
 import { withoutHiddenCharacters } from '../hidden-characters'
 
 const KINDS = {
@@ -63,7 +64,7 @@ const TOTALS = {
   pdps: null,
   gem_level: 'Level'
 } as const
-export type AdTotal = keyof typeof TOTALS
+export type AdTotal = keyof typeof TOTALS | HeaderName
 
 const REQUIREMENTS = { lev: 'level', str: 'str', dex: 'dex', int: 'int' } as const
 type Requirement = (typeof REQUIREMENTS)[keyof typeof REQUIREMENTS]
@@ -180,6 +181,7 @@ export function readTradeAd(raw: unknown): TradeAd | null {
     RARITIES[Number(item.frameType)] ??
     'rare'
   const shows = shownBy(list(item.properties))
+  const shown = shows.map(([label, said]) => `${label}: ${said}`)
   const requires = Object.fromEntries(
     shownBy(list(item.requirements)).flatMap(([label, said]) => {
       const of = REQUIREMENTS[label.slice(0, 3).toLowerCase() as keyof typeof REQUIREMENTS]
@@ -199,9 +201,9 @@ export function readTradeAd(raw: unknown): TradeAd | null {
     runeSockets: list(item.sockets).length,
     corrupted: item.corrupted === true,
     requires,
-    shows: shows.slice(0, MOST_SHOWN).map(([label, said]) => `${label}: ${said}`),
+    shows: shown.slice(0, MOST_SHOWN),
     lines: linesOf(item),
-    totals: totalsOf(item, shows),
+    totals: { ...totalsOf(item, shows), ...headerNumbers(shown) },
     amount,
     currency,
     // Only what is bought at once has a fee in gold, or a way into the seller's hideout.
@@ -224,6 +226,7 @@ export function isSameItem(one: TradeAd, other: TradeAd): boolean {
       ad.quality,
       ad.runeSockets,
       ad.corrupted,
+      Object.entries(onlyHeader(ad.totals)).toSorted(),
       ad.lines.map(({ text, kind }) => `${kind} ${text}`).toSorted()
     ])
   return told(one) === told(other)

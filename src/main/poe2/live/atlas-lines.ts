@@ -95,19 +95,26 @@ export function atlasToKeep(
     : { version, lines: lines.slice(-MOST_LINES) }
 }
 
-const isLine = (raw: unknown): boolean => {
-  const { kind, at, id, taken } = (raw ?? {}) as Record<string, unknown>
-  return (
-    kind === 'point' &&
-    typeof at === 'string' &&
-    typeof id === 'string' &&
-    typeof taken === 'boolean'
-  )
-}
-export function isKeptAtlasLines(raw: unknown): raw is KeptAtlasLines {
-  const { version, lines } = (raw ?? {}) as Record<string, unknown>
-  return typeof version === 'string' && Array.isArray(lines) && lines.every(isLine)
-}
+const isLine = (raw: unknown): boolean =>
+  typeof raw === 'object' &&
+  raw !== null &&
+  'kind' in raw &&
+  raw.kind === 'point' &&
+  'at' in raw &&
+  typeof raw.at === 'string' &&
+  'id' in raw &&
+  typeof raw.id === 'string' &&
+  'taken' in raw &&
+  typeof raw.taken === 'boolean'
+
+export const isKeptAtlasLines = (raw: unknown): raw is KeptAtlasLines =>
+  typeof raw === 'object' &&
+  raw !== null &&
+  'version' in raw &&
+  typeof raw.version === 'string' &&
+  'lines' in raw &&
+  Array.isArray(raw.lines) &&
+  raw.lines.every(isLine)
 
 /** The last time each one took each point, and the last they gave it back, in the order of the log:
  *  two who took the same one with nobody giving it back are of different leagues. */

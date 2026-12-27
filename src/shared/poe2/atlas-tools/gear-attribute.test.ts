@@ -3,6 +3,7 @@ import type { Poe2Build, Poe2ItemHeader } from '../build'
 import { gearAttribute } from './gear-attribute'
 
 const wearing = (slots: Record<string, Poe2ItemHeader>): Poe2Build =>
+  // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: only the worn pieces are read.
   ({
     sets: {
       activeItemSetId: '1',

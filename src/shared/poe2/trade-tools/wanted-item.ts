@@ -2,10 +2,12 @@ import { itemKind, type ItemKind } from '../build/item-kinds'
 import type { TradeQuery, TradeStatFilter, TradeStatGroup } from '../trade/trade-link'
 import type { TradeStats } from '../trade/trade-stats'
 import type { UniqueRolls } from '../trade/unique-rolls'
+import { byName, LEAST_OF, mostOf, WAYSTONE_FIELDS, type AskedNumbers } from './asked-numbers'
 import type { NamesInEnglish } from './names-in-english'
 import { PIECES, type AnyPiece, type Mechanic } from './pieces'
 import { readAskedLine, type AskedLine, type StatTexts } from './stat-texts'
 import type { UnsureAsk } from './unsure-asks'
+import { askedOfWaystone, onlyOfWaystone } from './waystone-asked'
 import {
   ASK_FIRST,
   baseOfUnique,
@@ -17,27 +19,6 @@ import {
   type Sought
 } from './wanted-parts'
 
-/** What the player is short of, by the site's names. */
-export const MOST_OF = {
-  max_level: 'lvl',
-  max_strength: 'str',
-  max_dexterity: 'dex',
-  max_intelligence: 'int'
-} as const
-export const LEAST_OF = {
-  min_armour: 'ar',
-  min_evasion: 'ev',
-  min_energy_shield: 'es',
-  min_block: 'block',
-  min_spirit: 'spirit',
-  min_damage_per_second: 'dps',
-  min_physical_damage_per_second: 'pdps',
-  min_rune_sockets: 'rune_sockets'
-} as const
-/** Asked for each in its own way. */
-export const OTHER_NUMBERS = ['tier', 'min_gem_level', 'min_uses', 'min_quality'] as const
-type NumberField = keyof typeof MOST_OF | keyof typeof LEAST_OF | (typeof OTHER_NUMBERS)[number]
-
 export type WantedItem = {
   readonly piece?: AnyPiece
   readonly base?: string
@@ -45,7 +26,7 @@ export type WantedItem = {
   readonly mechanic?: Mechanic
   readonly lines: readonly AskedLine[]
   readonly unwanted: readonly AskedLine[]
-  readonly numbers: Readonly<Partial<Record<NumberField, number>>>
+  readonly numbers: AskedNumbers
   readonly maxPrice?: number
   readonly currency: string
   readonly instantOnly: boolean
@@ -70,34 +51,6 @@ export type WantedSearch =
   | { readonly wrong: readonly string[] }
 
 const MOST_IDS = 30
-/** No base of these asks for an attribute, and the site finds none of them when told the most it may ask
- *  for. What a rune in one asks is seen in the ad. */
-const WITHOUT_ATTRIBUTES: ReadonlySet<ItemKind | null> = new Set<ItemKind>([
-  'ring',
-  'amulet',
-  'belt',
-  'quiver',
-  'charm',
-  'jewel',
-  'lifeFlask',
-  'manaFlask'
-])
-
-const byName = (
-  numbers: WantedItem['numbers'],
-  names: Readonly<Partial<Record<NumberField, string>>>,
-  end: 'min' | 'max'
-): Record<string, { readonly min?: number; readonly max?: number }> =>
-  Object.fromEntries(
-    Object.entries(names).flatMap(([field, name]) => {
-      const value = numbers[field as NumberField]
-      return value === undefined ? [] : [[name, { [end]: value }]]
-    })
-  )
-
-const mostOf = (kind: ItemKind | null): Readonly<Partial<typeof MOST_OF>> =>
-  kind === 'jewel' ? {} : WITHOUT_ATTRIBUTES.has(kind) ? { max_level: MOST_OF.max_level } : MOST_OF
-
 const orNothing = <K extends string, V extends object>(
   key: K,
   filters: V
@@ -133,6 +86,7 @@ export function wantedSearch(asked: WantedItem, known: KnownNames): WantedSearch
       }
     : asked
   const { numbers, maxPrice, currency, mechanic } = wanted
+  const isOfWaystone = WAYSTONE_FIELDS.some((field) => numbers[field] !== undefined)
   const isNamed = wanted.base !== undefined || wanted.unique !== undefined
   const piece =
     wanted.piece ??
@@ -140,10 +94,11 @@ export function wantedSearch(asked: WantedItem, known: KnownNames): WantedSearch
       ? undefined
       : mechanic !== undefined || numbers.min_uses !== undefined
         ? 'tablet'
-        : numbers.tier !== undefined
+        : numbers.tier !== undefined || isOfWaystone
           ? 'waystone'
           : undefined)
-  const wrong: string[] = []
+  const ofWaystone = piece === 'waystone' ? askedOfWaystone(wanted, inEnglish) : null
+  const wrong: string[] = [...(ofWaystone?.wrong ?? onlyOfWaystone(numbers))]
   const unsure = new Set<UnsureAsk>()
   const leftOut = new Set<UnsureAsk>()
   const may: MayAsk = (what) => {
@@ -207,6 +162,7 @@ export function wantedSearch(asked: WantedItem, known: KnownNames): WantedSearch
     const other = piece as keyof typeof ASK_FIRST
     const isVague =
       wanted.lines.length + wanted.unwanted.length === 0 &&
+      !isOfWaystone &&
       [mechanic, numbers.tier, numbers.min_uses].every((one) => one === undefined)
     if (isVague && !wanted.isOpen) {
       return { ask: ASK_FIRST[other] }
@@ -244,7 +200,7 @@ export function wantedSearch(asked: WantedItem, known: KnownNames): WantedSearch
     })
   const single: TradeStatFilter[] = []
   const oneOf: TradeStatGroup[] = []
-  for (const filters of filtersOf(wanted.lines)) {
+  for (const filters of filtersOf(ofWaystone?.lines ?? wanted.lines)) {
     if (filters.length === 1) {
       single.push(...filters)
     } else {
@@ -252,8 +208,7 @@ export function wantedSearch(asked: WantedItem, known: KnownNames): WantedSearch
     }
   }
   const unwanted = filtersOf(wanted.unwanted).flat()
-  const not: TradeStatGroup[] =
-    unwanted.length > 0 && may('unwanted') ? [{ type: 'not', filters: unwanted }] : []
+  const not: TradeStatGroup[] = unwanted.length > 0 ? [{ type: 'not', filters: unwanted }] : []
   const many = [...oneOf, ...not].reduce((sum, { filters }) => sum + filters.length, single.length)
   if (many > MOST_IDS) {
     wrong.push('Too many lines for one search. Keep the ones that matter most.')
@@ -282,6 +237,8 @@ export function wantedSearch(asked: WantedItem, known: KnownNames): WantedSearch
           ...(sockets !== undefined && may('gemSockets') && { gem_sockets: { min: sockets } })
         }
   const { type, category, stats = [] } = sought
+  const header = ofWaystone?.filters ?? {}
+  const hasHeader = Object.keys(header).length > 0
   const query: TradeQuery = {
     status: { option: wanted.instantOnly ? 'securable' : 'available' },
     ...(unique !== undefined && { name: unique }),
@@ -303,6 +260,7 @@ export function wantedSearch(asked: WantedItem, known: KnownNames): WantedSearch
         ...ofGem,
         ...(!wanted.corruptedToo && { corrupted: { option: 'false' } })
       }),
+      ...(hasHeader && { map_filters: { filters: header } }),
       ...orNothing('trade_filters', price)
     }
   }

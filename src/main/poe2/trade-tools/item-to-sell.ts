@@ -49,7 +49,11 @@ function toldRange(worth: Extract<CopiedWorth, { is: 'range' }>): string {
   const asked = from === to ? `${from}` : `${from} to ${to}`
   const about = `${
     atLeast
-      ? `The ones that came are worse than it and ask up to ${asked} ${currency}, so it is worth from ${asked} ${currency} up`
+      ? `${
+          why === 'unknown-mod'
+            ? 'The app did not understand all of it. The ones that came may be worse than it and'
+            : 'The ones that came are worse than it and'
+        } ask up to ${asked} ${currency}, so it is worth from ${asked} ${currency} up`
       : `Others like it ask ${asked} ${currency}`
   }: ${total} for sale, read from ${sellers} sellers. Trust in it: ${TRUST[trust]}, because ${WHY[reasonSaid(why, total)]}. The app shows the player the same trust and reason.`
   const more =

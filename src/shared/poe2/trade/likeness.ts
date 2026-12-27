@@ -22,7 +22,8 @@ const MOST_OF_ONE = 1.15
 export const MATTERS = 0.5
 
 /** The search asked for this very line, so the site says it is there. */
-const isAskedFor = ({ stats }: TradeQuery, { keys }: LikePart): boolean =>
+const isAskedFor = ({ stats, filters: groups }: TradeQuery, { keys }: LikePart): boolean =>
+  keys.some((key) => groups.map_filters?.filters[key] !== undefined) ||
   stats.some(({ filters }) => filters.length > 0 && filters.every(({ id }) => keys.includes(id)))
 
 /** Whether what is for sale is clearly worse than the item in what makes the price: then its price only

@@ -33,8 +33,8 @@ const AFTER_FAILURE_MS = MINUTE
 const MOST_KEPT = 60
 
 /** With what the item gives: two that are searched alike may be worth more or less than the same ads. */
-const keyOf = ({ query, blind, like }: Pick<ValueSearch, 'query' | 'blind' | 'like'>): string =>
-  JSON.stringify([query, blind, like])
+const keyOf = ({ query, blind, like, isUnread }: ValueSearch): string =>
+  JSON.stringify([query, blind, like, isUnread])
 
 type Asked<T> = { readonly is: 'ok'; readonly value: T } | NotAnswered
 type Kept = { readonly worth: CopiedWorth; readonly until: number }
@@ -108,11 +108,12 @@ export function createTradeValueDesk(
     keep(keyOf(of), { is: 'none', search: of.query, ...canCheck(of, 0) }, keepMs(of))
 
   function worthOf(of: ValueSearch, listed: readonly Listed[], total: number): CopiedWorth {
-    const { query: search, blind: isBlind, isOwn, like } = of
+    const { query: search, blind: isBlind, isUnread, isOwn, like } = of
     const range = listedRange(listed, outside.inExalted, {
       total,
       now: now(),
       isBlind,
+      ...(isUnread && { isUnread }),
       isOwn,
       isUnique: search.name !== undefined,
       like,

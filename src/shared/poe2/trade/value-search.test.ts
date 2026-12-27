@@ -600,8 +600,9 @@ describe('the search of a tablet and of a waystone', () => {
     ])
     for (const one of [en, pt]) {
       expect(one?.query.type).toBe('Waystone (Tier 15)')
-      expect(one?.blind).toBe(true)
     }
+    // One of its lines in Portuguese has no sure English.
+    expect([en?.blind, pt?.blind]).toEqual([false, true])
     expect(en?.query.stats).toEqual([
       {
         type: 'count',

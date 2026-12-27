@@ -4,7 +4,6 @@
 export const UNSURE_ASKS = {
   /** Path of Building calls it only a flask. */
   charm: 'the kind "charm"',
-  waystone: 'the kind "waystone"',
   relic: 'the kind "relic"',
   logbook: 'the kind "logbook"',
   /** Its number is on the site's own list, and was never seen in a search. */
@@ -12,7 +11,6 @@ export const UNSURE_ASKS = {
   tabletName: 'the name of the tablet',
   gemLevel: 'the level of the gem',
   gemSockets: 'the sockets of the gem',
-  unwanted: 'the lines the player does not want',
   /** The names with "|" on the site's list. */
   choice: 'the line of a timeless jewel, or that allocates a passive'
 } as const
@@ -20,10 +18,12 @@ export type UnsureAsk = keyof typeof UNSURE_ASKS
 
 export const UNSURE_CATEGORIES = {
   charm: 'flask',
-  waystone: 'map.waystone',
   relic: 'sanctum.relic',
   logbook: 'map.logbook'
 } as const
+
+/** Seen working: it finds waystones of any tier. */
+export const WAYSTONE_CATEGORY = 'map.waystone'
 
 /** The page where currency is exchanged. It opens empty: how to fill it in is not known. */
 export const exchangeLink = (league: string): string =>

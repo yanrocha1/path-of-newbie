@@ -18,6 +18,7 @@ import {
   isAtBest,
   leastGiven,
   likeOf,
+  nameOnSite,
   NOTHING_GIVEN,
   withLine
 } from './asked-lines'
@@ -29,6 +30,7 @@ import { isInDamage, isInDefences } from './line-worth'
 import type { TradeQuery, TradeStatGroup } from './trade-link'
 import { readLine, tabletShape, type TradeStats } from './trade-stats'
 import { USES_LEFT } from './unsure-filters'
+import { hasUnknownLine, headerSearch, isPaidFor } from './waystone-value'
 
 const LEVELS_ABOVE = 2
 const MOST_WEAPON_MODS = 3
@@ -59,7 +61,7 @@ const TWO_PLACES: ReadonlySet<CopiedKind | null> = new Set<CopiedKind>([
 /** Only made of mods that go together: with one of them alone, it is worth little. */
 const JEWEL: CopiedKind = 'jewel'
 
-export { nameOnSite } from './asked-lines'
+export { nameOnSite }
 
 export type ValueSearch = {
   readonly query: TradeQuery
@@ -67,6 +69,8 @@ export type ValueSearch = {
   readonly byBase: boolean
   /** One of its mods has no name on the site's list, so the item may be worth more than what is found. */
   readonly blind: boolean
+  /** What it shows of itself was not all understood: those found only say what it is worth at least. */
+  readonly isUnread?: true
   /** It has mods of its own, so no other is just like it. */
   readonly isOwn: boolean
   /** What makes its price, to tell those as good as it from the worse ones. */
@@ -166,9 +170,6 @@ function levelFrom({ itemLevel, itemClass }: ItemLines): { ilvl?: { min: number 
 /** The level of these changes nothing in what they do. */
 const UNWORN: readonly string[] = ['Waystones', 'Tablet']
 
-/** Of a waystone, what makes the map give more. The rest only makes it harder, and nobody pays for that. */
-const GIVES_MORE = /(?: found in |pack size|experience gain|number of (?:magic|rare) )/
-
 /** Which tablet it is, by what it does to a map, and at least as many uses as this one has. */
 export function usesLeft({ uses, implicits }: ItemLines, stats: TradeStats): TradeStatGroup[] {
   const value = uses !== null && uses > 0 ? { value: { min: uses } } : {}
@@ -214,9 +215,11 @@ function pieceQuery(
   const { least: defences, like: likeDefences } = defencesOf(item, share)
   const hasDefences = Object.keys(defences).length > 0
   const isWaystone = item.itemClass === 'Waystones'
+  const isOnSite = (line: string): boolean => nameOnSite(readLine(line).shape, item, stats) !== null
+  const header = headerSearch(item, step, share)
   const { asked: mods, blind } = askedOf(
     item.mods
-      .filter((line) => !isWaystone || GIVES_MORE.test(readLine(line).shape))
+      .filter((line) => !isWaystone || isPaidFor(line))
       .filter((line) => resistanceIn(line) === 0)
       .filter((line) => !hasDefences || !isInDefences(readLine(line).shape)),
     item,
@@ -238,14 +241,15 @@ function pieceQuery(
   }
   // One that is still to be made is bought for its base; with nothing to ask for, so is any other.
   const isToMake = item.rarity === 'Magic'
-  const isPlain = asked.length === 0 && !hasDefences
+  const isPlain = asked.length + header.like.length === 0 && !hasDefences
   const category = isToMake || isPlain ? undefined : CATEGORIES.get(item.kind ?? '')
   const isAll = item.kind === JEWEL && step !== 'looser'
   return {
     byBase: isPlain,
-    // What a waystone gives in all is not in its mods, and no filter for that was ever seen working.
-    blind: blind || isWaystone,
-    ...(!isPlain && { like: [...likeDefences, ...asked.flatMap(({ like }) => like ?? [])] }),
+    blind: blind || (isWaystone && hasUnknownLine(item, isOnSite)),
+    ...(!isPlain && {
+      like: [...likeDefences, ...header.like, ...asked.flatMap(({ like }) => like ?? [])]
+    }),
     query: {
       status: { option: 'available' },
       ...(category === undefined && item.base !== null && { type: item.base }),
@@ -261,6 +265,7 @@ function pieceQuery(
             ...(isToMake && levelFrom(item))
           }
         },
+        ...header.filters,
         ...equipment({ ...defences, ...(isToMake && moreSockets(item)) }),
         ...offersLike(item)
       }

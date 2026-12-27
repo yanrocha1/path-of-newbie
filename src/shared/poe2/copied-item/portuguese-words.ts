@@ -21,7 +21,17 @@ export const LABELS_BACK: Readonly<Record<string, string>> = {
   Espírito: 'Spirit',
   'Espaços de Patuás': 'Charm Slots',
   'Tamanho da Pilha': 'Stack Size',
-  Nota: 'Note'
+  Nota: 'Note',
+  // Of a waystone, as the official site in Portuguese writes them.
+  'Nível dos Monstros': 'Monster Level',
+  'Renascimentos Disponíveis': 'Revives Available',
+  'Raridade de Itens': 'Item Rarity',
+  'Tamanho de Grupos de Monstros': 'Pack Size',
+  'Raridade de Monstros': 'Monster Rarity',
+  'Efetividade dos Monstros': 'Monster Effectiveness',
+  'Chance de obtenção de Pedra-guia': 'Waystone Drop Chance',
+  // Not seen on the site.
+  'Chance de Queda de Pedra-guia': 'Waystone Drop Chance'
 }
 
 export const RARITIES_BACK: Readonly<Record<string, string>> = {

@@ -41,6 +41,8 @@ export type TradeQuery = {
     readonly req_filters?: Filters<Range>
     readonly equipment_filters?: Filters<Range>
     readonly misc_filters?: Filters<{ readonly option: string } | Range>
+    /** What a waystone shows above its lines. */
+    readonly map_filters?: Filters<Range>
     readonly trade_filters?: Filters<
       { readonly option: string } | { readonly input: string } | Range
     >

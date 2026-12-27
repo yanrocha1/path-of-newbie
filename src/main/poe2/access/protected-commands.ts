@@ -1,6 +1,8 @@
 import { statSync } from 'node:fs'
 import path from 'node:path'
 import { hiddenTexts, withValues } from './command-values'
+import { gluedIn, handedOver, MAY_BE_COMMAND, nextGoing, wordsOf } from './command-words'
+import { withoutWritten } from './written-text'
 import {
   entriesOf,
   isAnotherPc,
@@ -15,6 +17,7 @@ import {
   plain,
   privateFolders,
   slashes,
+  spellingsOf,
   withoutVariables,
   type ProtectedPlaces
 } from './protected-places'
@@ -47,8 +50,9 @@ const PRIVATE_WORDS = [
   /\b(?:deepseek|openrouter|google_generative_ai|gemini)_api_key\b/
 ]
 
-const GOES_TO =
-  /(?:(?:^|[\s;&|({])(?:cd|chdir|pushd|sl|set-location|push-location)\s+(?:--\s+|\/d\s+|-\w+\s+)?|(?<=\b(?:tar|env|git|make)\b[^\n;|&]{0,300})\s(?:-C\s*|--(?:directory|chdir)[=\s]))("[^"]*"|'[^']*'|[^\s;&|)}]+)/gi
+/** Each `cd` that is not sure doubles where the shell may be, and each folder of a place is one more
+ *  question to the disk: past this a command is refused, for it would stop the app for seconds. */
+const MOST_LOOKS = 6000
 /** Where the shell is after these depends on more than the order of the words. */
 const NOT_IN_ORDER =
   /[(){}`]|(?<!&)&(?!&)|(?<!\|)\|(?!\|)|\b(?:if|then|else|for|foreach|while|until|do|case|popd|pop-location|bash|sh|cmd|pwsh|powershell|echo)\b/i
@@ -109,32 +113,22 @@ const withoutFields = (text: string): string =>
     )
     .replace(/(?<=[([])\w+\.key(?=[)\]])/gi, ' ')
 
-function wordsOf(text: string): string[] {
-  const words = text.match(/"[^"]*"|'[^']*'|[^\s"'|&;<>(),]+/g) ?? []
-  return words.flatMap((word) => {
-    const inner = word.replace(/^["']|["']$/g, '')
-    return [inner, inner.replace(/^[-/\w]+[=:](?=[\\/~.]|[a-z]:)/i, '')]
-  })
-}
-
-/** `"a b/"c*` is one word to a shell. */
-const gluedIn = (text: string): string[] =>
-  (text.match(/(?:"[^"]*"|'[^']*'|[^\s"'|&;<>(),]+)+/g) ?? [])
-    .filter((word) => /[^"']["']|["'][^"']/.test(word.slice(1, -1)))
-    .map((word) => word.replace(/["']/g, ''))
-
 /** What a program of the AI left for it to read again, by whatever name this shell has for it. */
 const OWN_FOLDER = /\/projects\/[^/]+\/[^/]+\/tool-results$/
 const OWN_TASK = /\/temp\/claude(?:-\d+)?\/[^/]*floating-workspace\/[^/]+\/tasks\/[^/]+\.output$/
 
 function isOwn(word: string, places: ProtectedPlaces): boolean {
   const all = placesOf(word, places).map(plain)
-  const [app, here] = [plain(places.appData), plain(places.cwd)]
+  // `.` takes the place of what is own, so here it is where the command starts.
+  const [app, here] = [places.appData, places.cwd].map((each) => spellingsOf(each, places)) as [
+    readonly string[],
+    readonly string[]
+  ]
   return (
     isOwnToolResult(word, places) ||
-    all.every((place) => OWN_FOLDER.test(place) && isInside(app, place)) ||
+    all.every((place) => OWN_FOLDER.test(place) && app.some((each) => isInside(each, place))) ||
     all.every((place) => OWN_TASK.test(place)) ||
-    all.every((place) => place === here)
+    all.every((place) => here.includes(place))
   )
 }
 
@@ -150,26 +144,12 @@ const withoutOwn = (text: string, places: ProtectedPlaces): string =>
       : all
   )
 
-/** Text put in a plain file by the command itself: it is written, not run nor followed. */
-const WRITTEN = [
-  /(\b(?:cat|tee)\b[^\n|;&]*\.(?:md|txt|filter|csv|json|html)\b["']?\s*<<-?\s*(["']?)(\w+)\2[^\n]*\n)[^]*?\n\s*\3(?=\s|$)/gi,
-  /(\b(?:cat|tee)\b[^\n|;&]*<<-?\s*(["']?)(\w+)\2\s*>+\s*\S[^\n|;&]*\.(?:md|txt|filter|csv|json|html)\b["']?[^\n]*\n)[^]*?\n\s*\3(?=\s|$)/gi
-]
-/** What runs a file whatever its name, or gives it a name that runs. */
-const RUNS_A_FILE =
-  /(?:^|[\s;&|({"'/])(?:(?:ba|z|da|k)?sh|source|eval|exec|chmod|python[\d.]*|py|node|perl|ruby|php|pwsh|powershell|cmd|iex|invoke-expression|start|xargs|awk|sed)(?:\.exe)?(?=$|[\s;&|)"'])|(?:^|[\n;&|({])[ \t]*\.[ \t]|\.(?:sh|bash|ps1|bat|cmd|py|js|pl|rb|vbs)\b/im
-const withoutWritten = (text: string): string =>
-  WRITTEN.reduce((left, rule) => {
-    const isRunLater = RUNS_A_FILE.test(left.replace(rule, (_all, head: string) => head))
-    return isRunLater
-      ? left
-      : left.replace(rule, (all, head: string, quote: string) =>
-          // Without quotes a shell still runs what is inside `$( )`.
-          quote || !/\$\(|`/.test(all.slice(head.length)) ? head : all
-        )
-  }, text)
-
-function isClosed(word: string, at: ProtectedPlaces, here: string, folders: readonly string[]) {
+function isClosed(
+  word: string,
+  at: ProtectedPlaces,
+  here: readonly string[],
+  folders: readonly string[]
+) {
   if (isOwnToolResult(word, at)) {
     return false
   }
@@ -177,8 +157,8 @@ function isClosed(word: string, at: ProtectedPlaces, here: string, folders: read
   const named = placesOf(word, at)
   return named.some((place) => {
     const known = plain(place)
-    // The folder a command runs in is the app's, so a bare name there says nothing.
-    return isInside(here, known) && !isWhole
+    // The AI's own folder is inside the app's, so a bare name there says nothing.
+    return here.some((each) => isInside(each, known)) && !isWhole
       ? isPrivateName(known.split('/').at(-1) ?? '')
       : isPrivatePlace(known, folders) ||
           (/[*?[]/.test(word) &&
@@ -200,24 +180,41 @@ const isFolderNow = (place: string): boolean => {
  *  not sure, from every place it may be in. */
 function closedOnTheWay(text: string, places: ProtectedPlaces, temporary: string): string | null {
   const folders = privateFolders(places)
-  const here = plain(places.cwd)
+  const here = spellingsOf(places.workspace ?? places.cwd, places)
   let from: readonly string[] = [places.cwd]
   let inOrder = true
   let begins = 0
+  let looks = 0
+  const shut = new Map<string, boolean>()
+  const isShut = (place: string): boolean => {
+    const known = shut.get(place)
+    if (known !== undefined) {
+      return known
+    }
+    looks += place.split(/[\\/]/).length
+    const isHere = isInsideFolder(places.workspace ?? places.cwd, place, places)
+    const is = !isHere && !isOwn(place, places) && isProtectedPlace(place, places)
+    shut.set(place, is)
+    return is
+  }
   const wordIn = (part: string): string | null => {
     const bare = withoutFields(part).replace(/\$\{?pwd\}?(?=[/\\"'\s]|$)|\$\(pwd\)/gi, '.')
     const words = [
       ...wordsOf(bare),
       ...wordsOf(bare.replace(/["'`^]/g, '')),
-      ...gluedIn(bare)
+      ...gluedIn(bare),
+      ...handedOver(bare)
     ].filter((word) => /[\\/.~*?[]/.test(word) && !/^https?:/i.test(word) && word !== '.')
+    const each = [...new Set(words)]
+    looks += each.length * (from.length - 1) * 4
+    if (looks > MOST_LOOKS) {
+      return each[0] ?? null
+    }
     return (
-      [...new Set(words)].find((word) =>
-        from.some((cwd) => isClosed(word, { ...places, cwd }, here, folders))
-      ) ??
+      each.find((word) => from.some((cwd) => isClosed(word, { ...places, cwd }, here, folders))) ??
       // A name alone says something only away from the app's own folder.
       from
-        .filter((cwd) => plain(cwd) !== here)
+        .filter((cwd) => !here.includes(plain(cwd)))
         .flatMap((cwd) =>
           [...new Set(wordsOf(bare))].filter((word) =>
             folders.includes(plain(path.join(cwd, word)))
@@ -226,15 +223,23 @@ function closedOnTheWay(text: string, places: ProtectedPlaces, temporary: string
       null
     )
   }
-  for (const found of text.matchAll(GOES_TO)) {
+  for (let found = nextGoing(text, 0); found; found = nextGoing(text, begins)) {
     const between = text.slice(begins, found.index)
     const closed = wordIn(between)
     if (closed !== null) {
       return closed
     }
     inOrder &&= !NOT_IN_ORDER.test(between)
-    begins = found.index + found[0].length
-    const to = (found[1] ?? '').replace(/^["']|["']$/g, '')
+    const said = found[1] ?? ''
+    const ends = found.index + found[0].length
+    const mayBeCommand = MAY_BE_COMMAND.test(said)
+    inOrder &&= !mayBeCommand
+    begins = mayBeCommand ? ends - said.length + 1 : ends
+    const to = said.replace(/^["']|["']$/g, '')
+    const among = /\s/.test(to) ? wordIn(to) : null
+    if (among !== null) {
+      return among
+    }
     if (to === '-') {
       inOrder = false
       from = [...new Set([places.cwd, ...from])]
@@ -242,12 +247,14 @@ function closedOnTheWay(text: string, places: ProtectedPlaces, temporary: string
     }
     const next = from.map((cwd) => namedPlace(to, { ...places, cwd }))
     for (const [each, place] of next.entries()) {
-      const isHere = isInsideFolder(places.cwd, place, places)
-      if (!isHere && !isOwn(place, places) && isProtectedPlace(place, places)) {
+      if (isShut(place)) {
         return isProtectedPlace(to, { ...places, cwd: from[each]! }) ? to : place
       }
+      if (looks > MOST_LOOKS) {
+        return to
+      }
     }
-    const rest = text.slice(begins)
+    const rest = text.slice(ends)
     const isSure =
       inOrder &&
       /^\s*(?:&&|;|\n|$)/.test(rest) &&

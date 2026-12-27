@@ -108,7 +108,7 @@ function refusalFor(
   mode: AiAccessMode
 ): string | null {
   const from = request.from ? namedPlace(request.from, places) : places.cwd
-  const at = { ...places, cwd: from }
+  const at = { ...places, cwd: from, workspace: places.cwd }
   if (request.kind === 'run') {
     if (request.command.length > (mode === 'full-access' ? LONGEST_UNREAD : LONGEST_COMMAND)) {
       return commandRefusal(TOO_LONG_REFUSAL, request.command)

@@ -25,6 +25,7 @@ import { registerPoe2Prices } from '../../poe2/prices/prices-ipc'
 import { registerPoe2SessionHelp } from '../../poe2/session-help/session-help-ipc'
 import { registerPoe2WebHandlers } from '../../poe2/web/web-ipc'
 import { registerPoe2ReportHandlers } from '../../poe2/report/report-ipc'
+import { trustWhatWindowsTrusts } from '../../poe2/windows-certificates'
 // poe2: what the AI may read on this PC, by the person's choice.
 import { registerPoe2ForgetHandler } from '../../poe2/forget-me'
 import { registerPoe2Documents } from '../../poe2/documents/documents-ipc'
@@ -216,6 +217,7 @@ export async function registerCoreHandlers(
     registerPoe2AtlasHandlers()
     registerPoe2NotebookHandlers()
     registerPoe2GamePictures()
+    trustWhatWindowsTrusts()
     const poe2BuildStore = registerPoe2BuildHandlers()
     const poe2Folder = (): string => poe2BuildStore.getUserDataDir()
     const poe2Engine = registerPoe2EngineHandlers(poe2BuildStore)

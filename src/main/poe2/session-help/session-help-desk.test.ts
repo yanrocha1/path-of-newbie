@@ -256,8 +256,10 @@ it('comes in by itself when the folder of the game appears', async () => {
   await desk.setFilter(true)
   expect((await settle()).filter).toMatchObject({ on: true, trouble: 'no-folder', made: null })
   await mkdir(game, { recursive: true })
-  await expect.poll(async () => (await desk.get()).filter.made?.level).toBe(20)
-  expect((await desk.get()).filter).toMatchObject({ trouble: null, todo: 'choose' })
+  // The file is there a moment before what is left to do is noted.
+  await expect
+    .poll(async () => (await desk.get()).filter)
+    .toMatchObject({ made: { level: 20 }, trouble: null, todo: 'choose' })
 })
 
 it.each([

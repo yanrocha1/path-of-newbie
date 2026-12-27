@@ -1,5 +1,6 @@
 import { type Dirent, readdirSync, readlinkSync, realpathSync, statSync } from 'node:fs'
 import path from 'node:path'
+import { ownPlaceSync } from '../game-files/own-place'
 import {
   PATH_OF_BUILDING_SETTINGS,
   PRIVATE_BY_VARIABLE,
@@ -18,6 +19,8 @@ export type ProtectedPlaces = {
   program?: string
   /** Where a path without a folder starts from. */
   cwd: string
+  /** The app's own folder for the AI, when a command starts from another one. */
+  workspace?: string
   env?: NodeJS.ProcessEnv
 }
 
@@ -141,6 +144,22 @@ export function placesOf(asked: string, places: ProtectedPlaces): string[] {
     namedPlace(each, { ...places, homes: ['~'], env: {} })
   ])
   return [...new Set(named.flatMap((each) => [each, realPlace(each)]))]
+}
+
+/** A folder of the app as it is written and, when it is that very one, by its real name: Windows also
+ *  gives short names, and the whole of the app's data may be on another disk by a link. A link of the
+ *  folder itself gives it no other name. */
+export function spellingsOf(folder: string, { appData }: ProtectedPlaces): readonly string[] {
+  const [written, real, app] = [folder, realPlace(folder), appData].map(plain) as [
+    string,
+    string,
+    string
+  ]
+  const isItself =
+    (isInside(app, written) &&
+      real === `${plain(realPlace(appData))}${written.slice(app.length)}`) ||
+    ownPlaceSync(path.resolve(folder)) !== null
+  return isItself ? [...new Set([written, real])] : [written]
 }
 
 export function isInsideFolder(outer: string, asked: string, places: ProtectedPlaces): boolean {

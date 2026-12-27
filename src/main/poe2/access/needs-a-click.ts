@@ -73,7 +73,7 @@ function erasesForGood(command: string, places: ProtectedPlaces, workspace: stri
   const text = withoutVariables(inTemporary(valued, places), places)
   const moves = [...text.matchAll(GOES)]
   return [...text.matchAll(ERASES)].some((found) => {
-    const words = (found[1]?.match(/"[^"]*"|'[^']*'|[^\s"',]+/g) ?? [])
+    const words = [...new Set(found[1]?.match(/"[^"]*"|'[^']*'|[^\s"',]+/g))]
       .filter((word) => !/^(?:-|\/[a-z]$|\d?>)/i.test(word) && !/^\$(?:true|null)$/i.test(word))
       .map(bare)
     const before = moves.filter((move) => move.index < found.index)

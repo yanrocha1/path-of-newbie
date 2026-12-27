@@ -25,11 +25,14 @@ static class JogoDeMentira {
         File.Delete(pedido);
       } catch (IOException) { return; }
       relogio.Stop();
-      // O Windows só deixa trocar a janela da frente logo depois de uma tecla.
-      keybd_event(0x12, 0, 0, UIntPtr.Zero);
-      SetForegroundWindow(janela.Handle);
-      keybd_event(0x12, 0, 2, UIntPtr.Zero);
-      janela.Activate();
+      // O Windows só deixa trocar a janela da frente logo depois de uma tecla. Se ela já está na
+      // frente, o Alt abriria o menu dela e pararia tudo.
+      if (GetForegroundWindow() != janela.Handle) {
+        keybd_event(0x12, 0, 0, UIntPtr.Zero);
+        SetForegroundWindow(janela.Handle);
+        keybd_event(0x12, 0, 2, UIntPtr.Zero);
+        janela.Activate();
+      }
       Application.DoEvents();
       // O app olha quem está na frente antes de ler a cópia.
       System.Threading.Thread.Sleep(1500);

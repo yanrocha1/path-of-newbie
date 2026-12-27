@@ -19,10 +19,14 @@ export const PERGUNTA = 'textarea[aria-label^="Pergunte"]'
 export function pessoa(tela, pastaDaIa) {
   const { naJanela } = tela
   const passoAtual = () => naJanela(`return document.querySelector('.setup')?.dataset.step ?? null`)
-  const continuar = () =>
+  /** Só no passo que foi visto: alguns passam sozinhos, e o clique pularia o seguinte. Enquanto o app
+   *  procura o programa da IA, o botão diz Pular, e quem quer a IA espera. */
+  const continuar = (passo) =>
     naJanela(`
+      if ((document.querySelector('.setup')?.dataset.step ?? null) !== ${JSON.stringify(passo)}) return
       const botao = document.querySelector('.setup main > footer > button')
-      if (botao && !botao.disabled) botao.click()
+      const pularia = ${passo === 'connector'} && botao?.classList.contains('action')
+      if (botao && !botao.disabled && !pularia) botao.click()
       await wait(700)
     `)
 
@@ -38,7 +42,7 @@ export function pessoa(tela, pastaDaIa) {
         vistos.push(passo)
         await fazer[passo]?.()
       }
-      await continuar()
+      await continuar(passo)
       return false
     })
     conferir(

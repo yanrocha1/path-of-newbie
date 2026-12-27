@@ -68,6 +68,7 @@ it('tells a point of the Atlas at once, of the main tree and of a mechanic, and 
   await appendFile(log, pretendLog('2026/12/01 11:10:00').giveBack(DOWSING).text())
   await desk.look(true)
   expect(heard(desk).at(-1)).toEqual(['witch', 'main', 63810, false])
+  expect(heard(desk)).toHaveLength(4)
   // None of them is a point of the character, nor of a tree the app does not know.
   expect(desk.state()).toMatchObject({ character: { taken: [101] }, trouble: null })
 })
@@ -80,7 +81,7 @@ it('finds the ones an older version read past, once, and what it writes still op
   expect(before.version).toBe(1)
   expect(JSON.stringify(before)).not.toContain('Essences')
   const updated = await open()
-  expect(heard(updated)).toHaveLength(2)
+  expect(heard(updated).map(([, , , taken]) => taken)).toEqual([false, true, true])
   expect(updated.state().character?.taken).toEqual([101, 102])
   const { lines } = (await kept()).atlas
   expect(lines).toHaveLength(4)

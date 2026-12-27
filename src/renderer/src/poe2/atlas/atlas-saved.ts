@@ -31,6 +31,8 @@ export type AtlasProgress = {
 export type TreeState = AtlasProgress & {
   /** What each change replaced, the latest last. */
   past: readonly Partial<AtlasProgress>[]
+  /** By point, the last line of the game's log that was followed: see `atlas-from-game`. */
+  game?: Readonly<Record<string, string>>
 }
 
 /** A whole route: what each tree follows in it. */
@@ -158,13 +160,15 @@ function savedChange(value: unknown): Partial<AtlasProgress> {
 export function savedTrees(value: unknown): Readonly<Record<string, TreeState>> {
   return Object.fromEntries(
     Object.entries(asObject(value)).map(([tree, kept]) => {
-      const { past }: Loose<TreeState> = asObject(kept)
+      const { past, game }: Loose<TreeState> = asObject(kept)
+      const followed = savedOptions(game)
       return [
         tree,
         {
           ...EMPTY_TREE,
           ...savedChange(kept),
-          past: Array.isArray(past) ? past.slice(-KEPT_CHANGES).map(savedChange) : []
+          past: Array.isArray(past) ? past.slice(-KEPT_CHANGES).map(savedChange) : [],
+          ...(Object.keys(followed).length > 0 ? { game: followed } : {})
         }
       ]
     })

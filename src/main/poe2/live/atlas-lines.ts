@@ -109,7 +109,8 @@ export function isKeptAtlasLines(raw: unknown): raw is KeptAtlasLines {
   return typeof version === 'string' && Array.isArray(lines) && lines.every(isLine)
 }
 
-/** The last the log said of each point, by who took it, in the order it said it. */
+/** The last time each one took each point, and the last they gave it back, in the order of the log:
+ *  two who took the same one with nobody giving it back are of different leagues. */
 export function atlasHeard(
   { atlas }: Pick<Rebuilt, 'atlas'>,
   ids: AtlasIds
@@ -118,7 +119,7 @@ export function atlasHeard(
   for (const { line, who } of atlas) {
     const known = ids.byLogId.get(line.id)
     if (known) {
-      const key = `${who} ${line.id}`
+      const key = `${who} ${line.id} ${line.taken}`
       last.delete(key)
       last.set(key, { who, ...known, taken: line.taken, at: line.at })
     }

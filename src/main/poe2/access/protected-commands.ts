@@ -1,7 +1,7 @@
 import { statSync } from 'node:fs'
 import path from 'node:path'
 import { hiddenTexts, withValues } from './command-values'
-import { gluedIn, handedOver, wordsOf } from './command-words'
+import { gluedIn, handedOver, MAY_BE_COMMAND, nextGoing, wordsOf } from './command-words'
 import {
   entriesOf,
   isAnotherPc,
@@ -49,18 +49,6 @@ const PRIVATE_WORDS = [
   /\b(?:deepseek|openrouter|google_generative_ai|gemini)_api_key\b/
 ]
 
-const PLACE = String.raw`("[^"]*"|'[^']*'|[^\s;&|)}]+)`
-const GOES_TO = [
-  new RegExp(
-    String.raw`(?:^|[\s;&|({"'])(?:cd|chdir|pushd|sl|set-location|push-location)\s+(?:--\s+|\/d\s+|-\w+\s+)?${PLACE}`,
-    'gi'
-  ),
-  // With no `i`: `git -C` goes to a folder, and `Git\bin\bash.exe -c` runs what comes after it.
-  new RegExp(
-    String.raw`(?<=\b(?:[Tt][Aa][Rr]|[Ee][Nn][Vv]|[Gg][Ii][Tt]|[Mm][Aa][Kk][Ee])\b[^\n;|&]{0,300})\s(?:-C\s*|--(?:directory|chdir)[=\s])${PLACE}`,
-    'g'
-  )
-]
 /** Where the shell is after these depends on more than the order of the words. */
 const NOT_IN_ORDER =
   /[(){}`]|(?<!&)&(?!&)|(?<!\|)\|(?!\|)|\b(?:if|then|else|for|foreach|while|until|do|case|popd|pop-location|bash|sh|cmd|pwsh|powershell|echo)\b/i
@@ -232,19 +220,23 @@ function closedOnTheWay(text: string, places: ProtectedPlaces, temporary: string
       null
     )
   }
-  const goings = GOES_TO.flatMap((rule) => [...text.matchAll(rule)])
-  for (const found of goings.toSorted((one, other) => one.index - other.index)) {
-    if (found.index < begins) {
-      continue
-    }
+  for (let found = nextGoing(text, 0); found; found = nextGoing(text, begins)) {
     const between = text.slice(begins, found.index)
     const closed = wordIn(between)
     if (closed !== null) {
       return closed
     }
     inOrder &&= !NOT_IN_ORDER.test(between)
-    begins = found.index + found[0].length
-    const to = (found[1] ?? '').replace(/^["']|["']$/g, '')
+    const said = found[1] ?? ''
+    const ends = found.index + found[0].length
+    const mayBeCommand = MAY_BE_COMMAND.test(said)
+    inOrder &&= !mayBeCommand
+    begins = mayBeCommand ? ends - said.length + 1 : ends
+    const to = said.replace(/^["']|["']$/g, '')
+    const among = /\s/.test(to) ? wordIn(to) : null
+    if (among !== null) {
+      return among
+    }
     if (to === '-') {
       inOrder = false
       from = [...new Set([places.cwd, ...from])]
@@ -252,12 +244,12 @@ function closedOnTheWay(text: string, places: ProtectedPlaces, temporary: string
     }
     const next = from.map((cwd) => namedPlace(to, { ...places, cwd }))
     for (const [each, place] of next.entries()) {
-      const isHere = isInsideFolder(places.cwd, place, places)
+      const isHere = isInsideFolder(places.workspace ?? places.cwd, place, places)
       if (!isHere && !isOwn(place, places) && isProtectedPlace(place, places)) {
         return isProtectedPlace(to, { ...places, cwd: from[each]! }) ? to : place
       }
     }
-    const rest = text.slice(begins)
+    const rest = text.slice(ends)
     const isSure =
       inOrder &&
       /^\s*(?:&&|;|\n|$)/.test(rest) &&

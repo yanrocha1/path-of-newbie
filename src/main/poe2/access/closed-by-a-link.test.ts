@@ -48,7 +48,7 @@ it('finds where a link leads, with and without spaces in its name', () => {
 
 it('goes with the command from the folder it starts in, and only the AI own one is free', () => {
   const appData = join(home, 'app')
-  const workspace = join(appData, 'own')
+  const workspace = join(appData, 'floating-workspace')
   const from = (cwd: string, command: string): string | null =>
     closedInCommand(command, { homes: [home], appData, cwd, workspace, env: {} })
   const commands = [
@@ -63,6 +63,38 @@ it('goes with the command from the folder it starts in, and only the AI own one 
   expect(commands.slice(3).filter((command) => from(workspace, command) === null)).toEqual([])
   expect(from(home, 'cat ./free/x')).toBeNull()
   expect(from(workspace, 'cat ./notes.txt')).toBeNull()
+})
+
+it('is not misled by quotes, nor by going to the folder first', () => {
+  const appData = join(home, 'app')
+  const workspace = join(appData, 'floating-workspace')
+  const from = (cwd: string, command: string): string | null =>
+    closedInCommand(command, { homes: [home], appData, cwd, workspace, env: {} })
+  const at = inBash(base)
+  const quoted = [
+    `echo "cd " ; cat ${at}/link/config "x"`,
+    `echo 'cd ' && cat ${at}/link/config 'x'`,
+    `echo "cd " ; cd ${at} ; cat "./link/config"`,
+    `cat "cd "/a ${at}/link/config" y"`,
+    `git -C "x cd " status ; cd ${at} && cat "./link/config"`
+  ]
+  expect(quoted.filter((command) => from(workspace, command) === null)).toEqual([])
+  const first = [
+    'cd link && cat config',
+    'cd app && cat accounts',
+    'git -C link show x',
+    'tar -cf a.tar -C link config'
+  ]
+  expect(first.filter((command) => from(home, command) === null)).toEqual([])
+  const everyday = [
+    `cd '${inBash(home)}/free' && cat x`,
+    `cd "${inBash(home)}" ; ls free`,
+    'git commit -m "cd to the folder; then build"',
+    `cd "${inBash(workspace)}" && cat notes.txt`,
+    'cd "D:/Program Files (x86)/Game" && ls'
+  ]
+  expect(everyday.filter((command) => from(workspace, command) !== null)).toEqual([])
+  expect(everyday.filter((command) => from(home, command) !== null)).toEqual([])
 })
 
 it('leaves a free folder free in the same ways', () => {

@@ -19,8 +19,10 @@ export const PERGUNTA = 'textarea[aria-label^="Pergunte"]'
 export function pessoa(tela, pastaDaIa) {
   const { naJanela } = tela
   const passoAtual = () => naJanela(`return document.querySelector('.setup')?.dataset.step ?? null`)
-  const continuar = () =>
+  /** Só no passo que foi visto: alguns passam sozinhos, e o clique pularia o seguinte. */
+  const continuar = (passo) =>
     naJanela(`
+      if ((document.querySelector('.setup')?.dataset.step ?? null) !== ${JSON.stringify(passo)}) return
       const botao = document.querySelector('.setup main > footer > button')
       if (botao && !botao.disabled) botao.click()
       await wait(700)
@@ -38,7 +40,7 @@ export function pessoa(tela, pastaDaIa) {
         vistos.push(passo)
         await fazer[passo]?.()
       }
-      await continuar()
+      await continuar(passo)
       return false
     })
     conferir(

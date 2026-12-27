@@ -1,17 +1,20 @@
 import type { AtlasPackage, AtlasPlan, AtlasStep, AtlasText } from '../atlas/atlas-types'
-import { makeRoute, type WantedPoint } from './route-maker'
-import { RECOMMENDED_MAIN } from './recommended-order'
+import { makeRoute, type RouteAsked } from './route-maker'
+import {
+  optionPicker,
+  priceReasonIn,
+  REASONS,
+  type AboutPlayer,
+  type AppLanguage
+} from './recommended-options'
+import { OPENS_LAST, RECOMMENDED_MAIN } from './recommended-order'
 
 // The routes the app makes by itself, with no AI: the order for the main tree and one whole mechanic.
 
-export type AppLanguage = 'pt' | 'en'
+export type { AppLanguage } from './recommended-options'
 
 const own = (text: string): AtlasText => ({ text, safe: true })
 
-const CHOOSE: Record<AppLanguage, (what: string) => string> = {
-  pt: (what) => `No jogo, escolha ${what}.`,
-  en: (what) => `In the game, choose ${what}.`
-}
 export const MAIN_NAME: Record<AppLanguage, string> = {
   pt: 'Ordem recomendada',
   en: 'Recommended order'
@@ -20,11 +23,6 @@ export const MAIN_NAME: Record<AppLanguage, string> = {
 export const mechanicName = (language: AppLanguage, tree: string): string =>
   language === 'pt' ? `Rota de ${tree}` : `${tree} route`
 
-type SaidIn = Record<AppLanguage, string>
-const CHOICES: readonly SaidIn[] = RECOMMENDED_MAIN.flatMap(({ choose }) =>
-  choose ? [{ pt: CHOOSE.pt(choose.pt), en: CHOOSE.en(choose.en) }] : []
-)
-
 /** A route is kept with its words in the language of that day: those the app itself wrote are said in
  *  the one it is in now, and all others stay. `trees`: each mechanic's name now, and all it may have. */
 export function appWordsIn(
@@ -32,7 +30,7 @@ export function appWordsIn(
   trees: readonly { readonly now: string; readonly names: readonly string[] }[]
 ): (text: AtlasText) => AtlasText {
   const said = new Map<string, string>()
-  for (const own of [MAIN_NAME, ...CHOICES]) {
+  for (const own of [MAIN_NAME, ...REASONS]) {
     said.set(own.pt, own[language]).set(own.en, own[language])
   }
   for (const { now, names } of trees) {
@@ -42,7 +40,7 @@ export function appWordsIn(
     }
   }
   return (text) => {
-    const own = said.get(text.text)
+    const own = said.get(text.text) ?? priceReasonIn(language, text.text) ?? undefined
     return own === undefined ? text : { ...text, text: own }
   }
 }
@@ -56,24 +54,25 @@ export type NowInTree = {
 export const mainTreeOf = ({ trees }: AtlasPackage): Tree | undefined =>
   trees.find(({ kind }) => kind === 'main')
 
-/** The names of the recommended order this Atlas has, and the ones it does not. `english`: the same
- *  Atlas in the language of that list. */
+/** What the recommendation asks of a route in the main tree, and its names this Atlas does not have.
+ *  `english`: the same Atlas in the language of that list. */
 export function recommendedIn(
   english: Tree,
-  language: AppLanguage
-): { readonly points: readonly WantedPoint[]; readonly missing: readonly string[] } {
+  language: AppLanguage,
+  placed: readonly number[] = [],
+  about?: AboutPlayer
+): Required<Pick<RouteAsked, 'inOrder' | 'pick' | 'late'>> & {
+  readonly missing: readonly string[]
+} {
   const byName = new Map(Object.values(english.nodes).map(({ id, name }) => [name.text, id]))
-  const points: WantedPoint[] = []
-  const missing: string[] = []
-  for (const { name, choose } of RECOMMENDED_MAIN) {
-    const point = byName.get(name)
-    if (point === undefined) {
-      missing.push(name)
-    } else {
-      points.push({ point, ...(choose ? { reason: own(CHOOSE[language](choose[language])) } : {}) })
-    }
+  const idsOf = (names: readonly string[]): readonly number[] =>
+    names.flatMap((name) => byName.get(name) ?? [])
+  return {
+    inOrder: idsOf(RECOMMENDED_MAIN).map((point) => ({ point })),
+    pick: optionPicker(english, language, placed, about),
+    late: new Set(idsOf(OPENS_LAST)),
+    missing: RECOMMENDED_MAIN.filter((name) => !byName.has(name))
   }
-  return { points, missing }
 }
 
 const GIVES =
@@ -90,14 +89,17 @@ export const worthIn =
 export function recommendedPlan(
   english: AtlasPackage,
   language: AppLanguage,
-  now: NowInTree = { placed: [], options: {} }
+  now: NowInTree = { placed: [], options: {} },
+  about?: AboutPlayer
 ): AtlasPlan | null {
   const tree = mainTreeOf(english)
-  const { points } = tree ? recommendedIn(tree, language) : { points: [] }
-  if (!tree || points.length === 0) {
+  const { missing: _missing, ...asked } = tree
+    ? recommendedIn(tree, language, now.placed, about)
+    : { missing: [], inOrder: [] }
+  if (!tree || asked.inOrder.length === 0) {
     return null
   }
-  const { after } = makeRoute(tree, { ...now, wanted: [], inOrder: points, rest: worthIn(tree) })
+  const { after } = makeRoute(tree, { ...now, ...asked, wanted: [], rest: worthIn(tree) })
   return planOf(tree.id, own(MAIN_NAME[language]), after)
 }
 

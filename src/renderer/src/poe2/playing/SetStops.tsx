@@ -34,6 +34,7 @@ export function SetStops(props: {
             </button>
           </span>
         </p>
+        <p className="set-wait">{t('setCost')}</p>
       </div>
     )
   }

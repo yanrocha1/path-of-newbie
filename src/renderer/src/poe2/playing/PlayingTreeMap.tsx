@@ -38,7 +38,7 @@ import { SetsKey } from './SetsKey'
 import { NUMBERED, useSceneOf, type PlayingTreeData } from './playing-scene'
 import { pointName } from './point-name'
 import { NO_JEWELS, socketsOn, useSocketView } from './use-socket-view'
-import { around, boundsBeside, useUncovered } from './uncovered'
+import { around, boundsBeside, middleOfAll, useUncovered } from './uncovered'
 import type { PointAhead } from './use-point-ahead'
 
 /** Around the whole tree. */
@@ -224,7 +224,10 @@ export function PlayingTreeMap(props: {
     const isSame = !isNew && before.home === home
     const isElsewhere = camera.isMoved || (!isSame && camera.isHeld)
     if (isNew || !isElsewhere) {
-      camera.lookAt(around(numbered, size, free) ?? fit(scene.used, size, EDGE / 2))
+      camera.lookAt(
+        around(back ? [middleOfAll(numbered), ...numbered] : numbered, size, free) ??
+          fit(scene.used, size, EDGE / 2)
+      )
       if (!canMove()) {
         camera.step(Infinity)
       }

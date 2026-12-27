@@ -21,7 +21,7 @@ export const ptSets = {
   setBackOrder: 'Devolva na ordem dos números, para nenhum ponto ficar solto.',
   setBackUnknown:
     'O app não sabe quais {n} são. Devolva na ordem dos números até o jogo abrir as vagas.',
-  setBackDone: 'Voltar ao próximo ponto',
+  setBackDone: 'Voltar',
   setBackAt: 'Devolver, {n}: {name}',
   setBackFirst: 'Devolva pontos para seguir'
 }

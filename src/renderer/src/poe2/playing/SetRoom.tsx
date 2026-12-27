@@ -4,6 +4,9 @@ import { isRoom, type WeaponSet } from '../../../../shared/poe2/live/said-rooms'
 import type { PlayingSetNow } from '../../../../shared/poe2/windows/playing-sets'
 import type { PlayingPart } from './playing-part'
 
+/** In a low window it opens under what is seen. */
+const isOpened = (form: HTMLElement | null): void => form?.scrollIntoView({ block: 'nearest' })
+
 /** Where the person writes how many points the game still lets them put in a set of weapons. */
 export function SetRoom(
   props: Pick<PlayingPart, 'act' | 'texts'> & {
@@ -22,6 +25,7 @@ export function SetRoom(
   }
   return (
     <form
+      ref={isOpened}
       className="set-room"
       aria-label={t('setShort', { n: set })}
       onSubmit={(event) => {

@@ -61,7 +61,8 @@ export function SetsKey(
           >
             <SetMark set={set} />
             <span>
-              {name} <b>{points}</b>
+              <span className="set-name">{name} </span>
+              <b>{points}</b>
               {one.said === 'unsure' ? ' ?' : null}
             </span>
           </button>

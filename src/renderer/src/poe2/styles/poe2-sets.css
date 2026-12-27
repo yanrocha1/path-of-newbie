@@ -135,6 +135,12 @@
     color: inherit;
     font: inherit;
   }
+  /* Beside a narrow map only the number of the set has room. */
+  @container playing (max-width: 900px) {
+    .pl-sets > button .set-name {
+      display: none;
+    }
+  }
   .pl-sets b {
     color: var(--poe2-text);
     font-weight: 650;
@@ -150,6 +156,8 @@
     z-index: 3;
     bottom: calc(100% + 8px);
     left: 0;
+    /* The name of the set stays in sight under it. */
+    scroll-margin: 12px 0 90px;
     display: grid;
     gap: var(--poe2-space-2);
     box-sizing: border-box;
@@ -178,6 +186,7 @@
     color: var(--poe2-text);
     font: 650 20px/1.2 inherit;
     text-align: center;
+    outline-offset: -1px;
   }
   .set-room p {
     color: var(--poe2-muted);
@@ -203,6 +212,10 @@
     font-size: inherit;
   }
   .set-stops button {
+    display: inline;
+    min-height: 0;
+    padding: 0;
+    white-space: nowrap;
     color: var(--poe2-hot);
     font: inherit;
     text-decoration: underline;
@@ -214,6 +227,10 @@
   /* To give back: a square light tag, never taken for the round number of a point to put. */
   .pl-map.with-sets .pl-spot.back,
   .pl-map.with-sets .pl-spot.back[data-set] {
+    width: auto;
+    min-width: calc(var(--u) * 1.5);
+    height: calc(var(--u) * 1.5);
+    padding: 0 3px;
     border: 2px solid #17120f;
     border-radius: 4px;
     background: #f3ead8;

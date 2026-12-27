@@ -29,7 +29,7 @@ export function setsNowSaid(
   if (!path) {
     return {}
   }
-  const { sets, paid, change } = setsNow(path, build, who)
+  const { sets, paid, change, isRead } = setsNow(path, build, who)
   const nameOf = ({ id, set }: PointIn): string =>
     `${tree.nodes[String(id)]?.name ?? 'unknown'} (${id}, ${set === 0 ? 'common' : `set ${set}`})`
   const listed = (all: readonly PointIn[]): readonly string[] => [
@@ -39,6 +39,11 @@ export function setsNowSaid(
   const setSaid = (one: SetNow): Record<string, unknown> => ({
     points: `${one.has} of ${one.of}`,
     howKnown: saidOf(one),
+    ...(one.off
+      ? {
+          appWasWrongBy: `the game has ${one.has} in it and the app supposed ${one.has - one.off}: ${Math.abs(one.off)} ${one.off > 0 ? 'that the app takes for common ones or of the other set are in this one' : 'that the app puts in it are common ones or of the other set'}. Which ones is not known: never name them`
+        }
+      : {}),
     stillAskedByTheStage: one.missing,
     ...(one.back.length > 0 || one.unnamed > 0
       ? {
@@ -55,6 +60,9 @@ export function setsNowSaid(
   const isStopped = sets.some((one) => one.back.length > 0 || one.unnamed > 0)
   return {
     weaponSetsNow: {
+      placesInEachSet: isRead
+        ? "read in the game's log: what the campaign gave them"
+        : 'supposed by the table of the campaign',
       set1: setSaid(sets[0]),
       set2: setSaid(sets[1]),
       ...(isStopped && canWait

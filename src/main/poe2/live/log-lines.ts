@@ -44,8 +44,8 @@ export type OddLine = { readonly kind: 'odd'; readonly at: string } & (
 export type AreaNote = { readonly kind: 'area' } & AreaLine
 
 /** Only a real line break begins a line: other marks that JavaScript also takes for one can be typed. */
-const START = String.raw`(?:^\uFEFF?|\n)(\d{4}/\d\d/\d\d \d\d:\d\d:\d\d) `
-const TAG = String.raw`\d+ [0-9a-f]+ \[\w+ Client \d+\] `
+export const START = String.raw`(?:^\uFEFF?|\n)(\d{4}/\d\d/\d\d \d\d:\d\d:\d\d) `
+export const TAG = String.raw`\d+ [0-9a-f]+ \[\w+ Client \d+\] `
 
 /** The line has to be exactly one of these from its first letter. What people write begins with their
  *  name or with a channel's mark, so nobody can write one of these in the chat. The level's sentence

@@ -57,6 +57,20 @@ it('never offers more than the game shows, and says the other two have to come o
   expect(ids(sets[0].back)).toEqual(OLD_ONE.toReversed())
 })
 
+it('knows by how many it was wrong once the log told the places, but never which ones', () => {
+  const who = { ...FULL_WHO, rooms: { 2: said(5) }, setPlaces: 24 }
+  const { sets, isRead } = setsNow(setPath(FULL_BUILD, FULL_TREE, who)!, FULL_BUILD, who)
+  expect(isRead).toBe(true)
+  expect(sets[1]).toMatchObject({ has: 19, of: 24, off: 2, unnamed: 2 })
+  expect(lookAt({ 2: said(5) }).sets[1].off).toBeNull()
+  const told = JSON.stringify(setsNowSaid(FULL_BUILD, FULL_TREE, who))
+  expect(told).toContain('the game has 19 in it and the app supposed 17: 2 that the app takes for')
+  expect(told).toContain("read in the game's log")
+  // With fewer places than the number they typed, the number cannot be.
+  const few = { ...who, setPlaces: 20, rooms: { 2: said(21) } }
+  expect(setPath(FULL_BUILD, FULL_TREE, few)!.rooms).toEqual([null, null])
+})
+
 it('goes along with each point, and says it only supposes in which set it went', () => {
   const one = lookAt({ 2: said(5, { put: [NEW_TWO[0]!] }) }, [...FULL_WHO.taken, NEW_TWO[0]!])
   expect(one.sets[1]).toMatchObject({ open: 4, said: 'unsure' })

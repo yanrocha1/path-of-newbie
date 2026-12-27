@@ -1,4 +1,4 @@
-import type { AreaLine } from './area-lines'
+import { isGain, type AsideLine } from './set-gains'
 import { Rebuild } from './character-rebuild'
 import type { LogEvent } from './log-lines'
 import type { PassivePoints } from './passive-points'
@@ -29,14 +29,19 @@ export function rebuildCharacters(
   events: readonly LogEvent[],
   points: PassivePoints,
   answers: LiveAnswers,
-  areas: readonly AreaLine[] = []
+  asides: readonly AsideLine[] = []
 ): Rebuilt {
   const rebuild = new Rebuild(points, answers)
   const picks = picksInOrder(answers, events)
-  const places = [...areas]
+  const places = [...asides]
   const walkTo = (at: string | null): void => {
     while (places[0] && (at === null || places[0].at < at)) {
-      rebuild.aside(places.shift()!)
+      const line = places.shift()!
+      if (isGain(line)) {
+        rebuild.gain(line)
+      } else {
+        rebuild.aside(line)
+      }
     }
   }
   for (const [place, event] of events.entries()) {

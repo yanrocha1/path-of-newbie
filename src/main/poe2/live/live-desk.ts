@@ -12,6 +12,7 @@ import { lookAgain } from './look-again'
 import { LogWatch } from './log-watch'
 import { answerTo, withAnswer, type PersonAnswer } from './person-answer'
 import { stateOf, type Picked } from './state-of-desk'
+import { inTime } from './set-gains'
 import { isToKeep, readNewEvents } from './new-events'
 import { OddLines } from './odd-lines'
 import { oneAtATime } from './one-at-a-time'
@@ -86,8 +87,8 @@ export function createLiveDesk(outside: Outside): LiveDesk {
   }
 
   function rebuild(kept: LiveMemory, known: PassivePoints): Rebuilt {
-    const { events, answers, areas } = kept
-    read = rebuildCharacters(events, known, answers, areas)
+    const { events, answers, areas, gains } = kept
+    read = rebuildCharacters(events, known, answers, inTime(areas ?? [], gains ?? []))
     rebuilt = withMarks(read, kept.marks, known)
     return read
   }
@@ -116,9 +117,9 @@ export function createLiveDesk(outside: Outside): LiveDesk {
     const before = shown()?.key
     const next = { ...kept, log, place: read.place }
     if (isToKeep(read, kept, log)) {
-      const { areas, events } = read
+      const { areas, events, gains } = read
       await keep(
-        { ...next, ...(areas.length > 0 && { areas }), events: events ?? kept.events },
+        { ...next, ...(areas.length > 0 && { areas }), gains, events: events ?? kept.events },
         known
       )
       switched = switchOf(before, rebuilt) ?? switched

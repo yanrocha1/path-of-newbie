@@ -4,6 +4,7 @@ import type { LiveMemory } from './live-memory'
 import { joined } from './log-events'
 import { readLogLines, type DeathLine, type LogEvent, type OddLine } from './log-lines'
 import { notKnown, stampOf } from './log-overlap'
+import { beginningOfLog, gainsIn, gainsUntil, withGains, type GainLine } from './set-gains'
 import { readNextLines, type LogPlace } from './log-tail'
 import type { PassivePoints } from './passive-points'
 
@@ -17,6 +18,8 @@ type Read = {
   readonly deaths: readonly DeathLine[]
   /** All known now; the same list when none came. */
   readonly areas: readonly AreaLine[]
+  /** The same of the points of the campaign for the sets of weapons. */
+  readonly gains: readonly GainLine[]
   readonly place: LogPlace | null
 }
 
@@ -26,6 +29,7 @@ export const isToKeep = (read: Read, kept: LiveMemory, log: string): boolean =>
   read.events !== null ||
   read.deaths.length > 0 ||
   read.areas !== (kept.areas ?? NONE) ||
+  read.gains !== kept.gains ||
   log !== kept.log ||
   (kept.place === null && read.place !== null)
 
@@ -52,6 +56,7 @@ export async function readNewEvents(
   const deaths: DeathLine[] = []
   const areas: AreaLine[] = []
   const opened: string[] = []
+  const gains: GainLine[] = []
   const settle = (): void => {
     const now = stampOf(new Date())
     events = joined(events, isFromStart ? notKnown(events, found, { isSameLog, now }) : found)
@@ -70,6 +75,10 @@ export async function readNewEvents(
       isSameLog = isFromStart ? true : isSameLog
       isFromStart = true
     }
+    if (piece.isNewFile || place === null) {
+      gains.push(...beginningOfLog(piece.text))
+    }
+    gains.push(...gainsIn(piece.text))
     place = piece.place
     const lines: (LogEvent | OddLine)[] = []
     for (const line of readLogLines(piece.text, whoIs, isPoint)) {
@@ -94,12 +103,18 @@ export async function readNewEvents(
     )
   }
   settle()
+  const isUnread = !kept.gains && kept.place !== null && log === kept.log
+  const before = isUnread ? await gainsUntil(log, kept.place, isWanted) : []
+  if (!before) {
+    return null
+  }
   const isMore = events.length > kept.events.length
   return {
     events: isMore ? events : null,
     heard,
     deaths,
     areas: withAreas(kept.areas ?? NONE, areas, [...openedIn(kept.events), ...opened]),
+    gains: withGains(kept.gains ?? [], [...before, ...gains]),
     place
   }
 }

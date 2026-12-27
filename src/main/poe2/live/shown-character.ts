@@ -92,6 +92,7 @@ export function shownPart(
   const taken = takenNow(current, points, build, said)
   const campaign = campaignOf(now, current.key)
   const rooms = roomsOf(current, kept?.[current.key])
+  const setPlaces = missing === null ? now.setsGiven.get(current.key) : undefined
   const isTooMany = missing === null && hasTooMany(current, points)
   return {
     character: {
@@ -101,6 +102,7 @@ export function shownPart(
       at: isoOf(current.at),
       ...(said !== null && { said }),
       ...(rooms && { rooms }),
+      ...(setPlaces !== undefined && { setPlaces }),
       ...(current.marked && { marked: current.marked })
     },
     className,

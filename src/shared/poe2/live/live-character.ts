@@ -15,6 +15,9 @@ export type Poe2LiveCharacter = {
   /** How many points the game still lets them put in each set of weapons, as they read it there, with
    *  what changed since. Missing while they said none. */
   readonly rooms?: SaidRooms
+  /** How many points the campaign gave them for each set of weapons, read whole in the game's log.
+   *  Missing while the log does not tell all of it. */
+  readonly setPlaces?: number
   /** What the person marked with a click, already in `taken`. Missing while they marked none. */
   readonly marked?: {
     readonly taken: readonly number[]

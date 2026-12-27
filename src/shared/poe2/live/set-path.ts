@@ -7,7 +7,7 @@ import type { Poe2CompactTree } from '../tree'
 import { heldStage } from './points-ahead'
 import { roomNow, type RoomNow, type SaidRooms } from './said-rooms'
 import { changeTree, type TreeChange } from './set-change'
-import { leavingIn, putInOrder, wayThrough, type PointStep, type Room } from './set-order'
+import { putInOrder, type PointStep, type Room } from './set-order'
 import {
   asHeld,
   beginningOf,
@@ -20,9 +20,7 @@ import {
   placedIn,
   put,
   toGiveBack,
-  standing,
   toPut,
-  unitsOf,
   type Ground,
   type Placed,
   type PointIn,
@@ -50,6 +48,8 @@ export type SetPath = {
   readonly shut: readonly PointIn[]
   /** What the person read in the game of each set, while it still makes sense. */
   readonly rooms: readonly [one: RoomNow | null, two: RoomNow | null]
+  /** How many places each set has, as the game's log told it. Null while that is only supposed. */
+  readonly places: number | null
 }
 
 type Who = {
@@ -60,6 +60,7 @@ type Who = {
   /** The stage they are in, when it is known by something else than the level. */
   readonly stage?: number
   readonly rooms?: SaidRooms
+  readonly setPlaces?: number
 }
 
 /** The trees of the build in the order they are played. */
@@ -98,12 +99,16 @@ const planOf = ({ source }: Poe2Build): Poe2PlannerPlan | null =>
  *  these trees want it. */
 function roomsNow(
   tree: Poe2CompactTree,
-  said: SaidRooms | undefined,
+  { rooms, setPlaces = MOST_SLOTS }: Pick<Who, 'rooms' | 'setPlaces'>,
   trees: readonly Placed[]
 ): SetPath['rooms'] {
   const setOf = (id: number): SetId | 'both' | undefined =>
     canBeOfSet(tree.nodes[String(id)]) ? placedAs(tree, [id], trees).get(id) : undefined
-  return [roomNow(said?.[1], 1, setOf), roomNow(said?.[2], 2, setOf)]
+  const roomOf = (set: 1 | 2): RoomNow | null => {
+    const now = roomNow(rooms?.[set], set, setOf)
+    return now && now.open <= setPlaces ? now : null
+  }
+  return [roomOf(1), roomOf(2)]
 }
 
 /** What they already have in one set or in all cannot be put in another before it comes out. */
@@ -131,7 +136,7 @@ export function setPath(build: Poe2Build, tree: Poe2CompactTree, who: Who): SetP
   const waiting: PointIn[] = []
   const shut: PointIn[] = []
   const counts = countSets(placed)
-  const rooms = roomsNow(tree, who.rooms, near)
+  const rooms = roomsNow(tree, who, near)
   let room: Room = [
     rooms[0]?.open ?? MOST_SLOTS - counts.one,
     rooms[1]?.open ?? MOST_SLOTS - counts.two
@@ -155,7 +160,18 @@ export function setPath(build: Poe2Build, tree: Poe2CompactTree, who: Who): SetP
     now = units.reduce(put, now)
     steps.push(...more.map((step) => ({ ...step, stage: at })))
   }
-  return { ground, stage, wanted, placed, counts, steps, waiting, shut, rooms }
+  return {
+    ground,
+    stage,
+    wanted,
+    placed,
+    counts,
+    steps,
+    waiting,
+    shut,
+    rooms,
+    places: who.setPlaces ?? null
+  }
 }
 
 /** The one of their level, or a later one they already have whole. */
@@ -277,75 +293,3 @@ export const costOfIds = (
   taken: Iterable<number>,
   trees: readonly Placed[]
 ): number => countSets(placedAs(tree, taken, trees)).points
-
-/** What a click on a point takes: it, and the points that lead to it in a set that can hold them. */
-export function takenWith(
-  { ground, wanted, stage, steps }: SetPath,
-  id: number,
-  /** `named`: of `held`, those the game or the person named; the rest stand for a number typed. */
-  {
-    held,
-    named,
-    shown = []
-  }: {
-    readonly held: readonly number[]
-    readonly named: readonly number[]
-    /** The points of the stage they clicked on, which goes before any other. */
-    readonly shown?: readonly number[]
-  }
-): readonly number[] {
-  const trees = [...wanted.slice(stage), ...wanted.slice(0, stage).toReversed()]
-  const isHeld = new Set(held)
-  const isIt = (one: PointIn): boolean => one.id === id
-  /** Whether all of these would hang from the beginning, in each set they are of. */
-  const stand = (has: readonly number[], way: readonly number[]): boolean => {
-    const loose = standing(
-      ground.tree,
-      placedAs(ground.tree, [...has, ...way], trees),
-      ground.starts
-    ).loose
-    return !loose.some((one) => way.includes(one.id))
-  }
-  const find = (has: readonly number[], through: readonly PointIn[]): readonly number[] | null => {
-    const placed = placedAs(ground.tree, has, trees)
-    const short = wayThrough(ground, placed, through, isIt)?.map((one) => one.id)
-    if (short && stand(has, short)) {
-      return short
-    }
-    // One put in each set may be reached by a side of its own in each: all of them, less what is not needed.
-    let way = [...new Set(through.map((one) => one.id))]
-    if (!way.includes(id) || !stand(has, way)) {
-      return null
-    }
-    for (const one of way.toReversed()) {
-      const less = way.filter((other) => other !== one)
-      way = one !== id && stand(has, less) ? less : way
-    }
-    return way
-  }
-  const at = steps.findIndex(({ put: some }) => some.some(isIt))
-  const ways = [
-    unitsOf(placedAs(ground.tree, shown, trees)),
-    steps.slice(0, at + 1).flatMap((step) => step.put),
-    ...trees.map((all) => unitsOf(all))
-  ].map((all) => all.filter((one) => !isHeld.has(one.id)))
-  const next = isHeld.has(id)
-    ? [id]
-    : (ways.reduce<readonly number[] | null>((way, all) => way ?? find(held, all), null) ?? [id])
-  const isNamed = new Set(named)
-  const supposed = held.filter((one) => !isNamed.has(one))
-  return supposed.length > 0
-    ? (find(named, unitsOf(placedAs(ground.tree, [...supposed, ...next], trees))) ?? next)
-    : next
-}
-
-/** What goes with a point let go: it first, and what only it was holding in a set. */
-export function letGoWith(
-  { ground, wanted, stage }: SetPath,
-  id: number,
-  held: readonly number[]
-): readonly number[] {
-  const trees = [...wanted.slice(stage), ...wanted.slice(0, stage).toReversed()]
-  const gone = leavingIn(ground, placedAs(ground.tree, held, trees), id)
-  return [id, ...gone.filter((one) => one !== id)]
-}

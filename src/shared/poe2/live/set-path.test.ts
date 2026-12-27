@@ -1,7 +1,8 @@
 import { expect, it } from 'vitest'
 import { guideOf, ofNow } from './full-set.test-fixture'
 import { anyPlaced, anyTree, dice, node, START, treeOf } from './random-sets.test-fixture'
-import { letGoWith, setPath, takenWith } from './set-path'
+import { letGoWith, takenWith } from './set-clicks'
+import { setPath } from './set-path'
 import { goalOf } from './way-ahead'
 import { placedAs, standing, without, type Placed } from './weapon-sets'
 

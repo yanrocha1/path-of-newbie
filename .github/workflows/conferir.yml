@@ -97,6 +97,16 @@ jobs:
         uses: ./.github/actions/poe2-preparar
         with:
           nativas: 'true'
+      # A máquina do GitHub traz centenas de módulos, e o PowerShell do Windows os lê todos na primeira
+      # vez, o que leva mais do que um comando do app espera. Num PC comum isso não acontece.
+      - name: Acordar o PowerShell do Windows
+        if: matrix.sistema == 'Windows'
+        shell: powershell
+        run: |
+          foreach ($vez in 1, 2) {
+            $quanto = Measure-Command { powershell.exe -NoProfile -NonInteractive -Command "Get-ChildItem Env: | Out-String | Out-Null; Get-Command ps, echo | Out-Null" }
+            "vez ${vez}: $([Math]::Round($quanto.TotalSeconds, 1)) s"
+          }
       - name: Rodar os testes poe2
         run: >-
           node node_modules/vitest/vitest.mjs run --config config/vitest.config.ts --maxWorkers=4

@@ -2,6 +2,7 @@ import type { ArtState } from '../art/game-art/game-art'
 import type { Box, TreeLine, TreePoint } from './tree-scene'
 
 type LineOf = 'tree' | 'ascendancy'
+export type LineKey = `${LineOf} ${ArtState}` | `set ${1 | 2} ${'on' | 'asked'}`
 
 /** One square of the tree, with everything that starts in it. */
 export type SceneCell = {
@@ -11,7 +12,7 @@ export type SceneCell = {
   /** Each a dot when seen from far. */
   smallDots: Path2D
   bigDots: Path2D
-  lines: ReadonlyMap<`${LineOf} ${ArtState}`, Path2D>
+  lines: ReadonlyMap<LineKey, Path2D>
 }
 
 const CELL = 2600
@@ -21,7 +22,7 @@ type Making = {
   plain: TreePoint[]
   smallDots: Path2D
   bigDots: Path2D
-  lines: Map<`${LineOf} ${ArtState}`, Path2D>
+  lines: Map<LineKey, Path2D>
 }
 
 export const stateOf = (point: TreePoint): ArtState =>
@@ -36,6 +37,17 @@ function lineState({ from, to, marked }: TreeLine): ArtState {
     return 'off'
   }
   return a === 'next' || b === 'next' ? 'next' : 'later'
+}
+
+/** The way to a point of a set of weapons counts only with it, and has its colour. */
+function keyOf(line: TreeLine): LineKey {
+  const { from, to } = line
+  const state = lineState(line)
+  const set = [from.set, to.set].find((one) => one === 1 || one === 2)
+  if (set && state !== 'off') {
+    return `set ${set as 1 | 2} ${state === 'on' ? 'on' : 'asked'}`
+  }
+  return `${from.node.ascendancy ? 'ascendancy' : 'tree'} ${state}`
 }
 
 function grow(box: Box, x: number, y: number): void {
@@ -103,7 +115,7 @@ export function cellsOf(
   for (const line of lines) {
     const { from, to } = line
     const cell = cellAt(from)
-    const key = `${from.node.ascendancy ? 'ascendancy' : 'tree'} ${lineState(line)}` as const
+    const key = keyOf(line)
     const path = cell.lines.get(key) ?? new Path2D()
     cell.lines.set(key, path)
     addLine(path, line)

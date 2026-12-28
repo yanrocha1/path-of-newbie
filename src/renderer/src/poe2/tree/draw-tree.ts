@@ -1,8 +1,10 @@
-import { gameArt, type ArtRequest, type ArtState } from '../art/game-art/game-art'
+import { gameArt, type ArtRequest } from '../art/game-art/game-art'
 import { drawNames } from './draw-names'
 import { drawFarDots, drawPoints, halfDrawn } from './draw-points'
+import { drawLight, drawNext } from './draw-light'
+import { setColor, themeColor } from './draw-set'
 import { drawTrials } from './draw-trials'
-import type { SceneCell } from './scene-cells'
+import type { LineKey, SceneCell } from './scene-cells'
 import { seenBy, type Camera, type Size } from './tree-camera'
 import type { Box, TreePoint, TreeScene } from './tree-scene'
 
@@ -28,6 +30,8 @@ export type TreeMarks = {
   chosen: TreePoint | null
   under: TreePoint | null
   names: boolean
+  /** The one to take now, larger than the others and with its light. */
+  next?: TreePoint | null
   light?: TreeLight | null
   /** Lit alone, with nothing stepping back. */
   spot?: TreeLight | null
@@ -114,35 +118,62 @@ function drawPatterns(view: View, patterns: NonNullable<TreeScene['backdrop']['p
   context.globalAlpha = 1
 }
 
-const ORDER: readonly ArtState[] = ['off', 'later', 'next', 'on']
-/** Thinner than this the strokes of a line cannot be told apart. */
-const LAYERS_FROM = 1.6
-const FAR_LINES: Record<ArtState, { color: string; pixels: number }> = {
-  off: { color: '#4f4738', pixels: 0.8 },
-  later: { color: '#7fa3bd', pixels: 1.4 },
-  next: { color: '#ffb37d', pixels: 1.8 },
-  on: { color: '#ffcf7d', pixels: 2.4 }
+/** What nobody has, and then what the person has over it. */
+const ORDER: readonly LineKey[] = [
+  ...(['off', 'later', 'next', 'on'] as const).flatMap(
+    (state) => [`tree ${state}`, `ascendancy ${state}`] as const
+  ),
+  'set 1 asked',
+  'set 2 asked',
+  'set 1 on',
+  'set 2 on'
+]
+/** A road the person has: dark around it, its light and the line itself, in pixels. */
+const OWN = [
+  ['--poe2-background', 7, 0.7],
+  [null, 7, 0.24],
+  [null, 2.8, 1]
+] as const
+
+function strokesOf(
+  context: CanvasRenderingContext2D,
+  key: LineKey
+): readonly { color: string; pixels: number; strength: number; isBroken?: true }[] {
+  const [of, second, third] = key.split(' ')
+  const state = of === 'set' ? third : second
+  if (state === 'off') {
+    return [{ color: themeColor(context, '--poe2-tree-road'), pixels: 1, strength: 0.75 }]
+  }
+  const color =
+    of === 'set'
+      ? setColor(context, second === '1' ? 1 : 2)
+      : themeColor(context, `--poe2-tree-${state === 'on' ? 'own' : 'missing'}`)
+  return state === 'on'
+    ? OWN.map(([name, pixels, strength]) => ({
+        color: name ? themeColor(context, name) : color,
+        pixels,
+        strength
+      }))
+    : [{ color, pixels: 1.4, strength: 0.9, isBroken: true }]
 }
 
 function drawLines(view: View, cells: readonly SceneCell[]): void {
   const { context, scale } = view
-  for (const state of ORDER) {
-    for (const of of ['tree', 'ascendancy'] as const) {
-      const paths = cells.flatMap((cell) => cell.lines.get(`${of} ${state}`) ?? [])
-      if (paths.length === 0) {
-        continue
-      }
-      const look = gameArt({ kind: 'line', state, ...(of === 'tree' ? {} : { of }) })
-      const isFar = (look.at(-2)?.width ?? 0) * scale < LAYERS_FROM
-      const { color, pixels } = FAR_LINES[state]
-      const strokes = isFar ? [{ color, width: pixels / scale }] : look
-      for (const { color: strokeStyle, width } of strokes) {
-        context.strokeStyle = strokeStyle
-        context.lineWidth = width
-        paths.forEach((path) => context.stroke(path))
-      }
+  for (const key of ORDER) {
+    const paths = cells.flatMap((cell) => cell.lines.get(key) ?? [])
+    if (paths.length === 0) {
+      continue
+    }
+    for (const { color, pixels, strength, isBroken } of strokesOf(context, key)) {
+      context.strokeStyle = color
+      context.globalAlpha = strength
+      context.lineWidth = pixels / scale
+      context.setLineDash(isBroken ? [5 / scale, 4 / scale] : [])
+      paths.forEach((path) => context.stroke(path))
     }
   }
+  context.globalAlpha = 1
+  context.setLineDash([])
 }
 
 function drawGlow(
@@ -192,6 +223,9 @@ export function drawTree(
   context.setTransform(density, 0, 0, density, 0, 0)
   context.clearRect(0, 0, size.width, size.height)
   context.imageSmoothingQuality = 'medium'
+  if (!marks.light) {
+    drawLight(context, scene, { camera, size, next: marks.next })
+  }
   context.translate(size.width / 2, size.height / 2)
   context.scale(scale, scale)
   context.translate(-camera.x, -camera.y)
@@ -207,6 +241,10 @@ export function drawTree(
     return isSeen ? { ...point, x, y } : null
   }
   drawPoints(context, scene, cells, { scale, density, room, toScreen })
+  const nextAt = marks.next && toScreen(marks.next)
+  if (nextAt) {
+    drawNext(context, nextAt, Math.max(24, halfDrawn(nextAt, scale, room) * 1.25), density)
+  }
   const { light } = marks
   if (light) {
     context.fillStyle = SHADE

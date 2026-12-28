@@ -12,6 +12,8 @@ const HEIGHT = 17
 /** Between two names one over the other, or they read as one text. */
 const APART = 4
 const EDGE = 6
+/** The ring of the next point is this big on the screen, even from far. */
+const LEAST_NEXT = 10
 const COLORS = { on: '#ffe3b8', next: '#ffb37d', later: '#b9d3e6', off: '#c9bba6' } as const
 const HALO = '#0d0a09'
 /** Where two do not fit: where to go comes before where they have been. */
@@ -63,7 +65,8 @@ export function drawNames(
         Number(b.node.kind === 'keystone') - Number(a.node.kind === 'keystone')
     )
   const own = [...scene.marked, ...scene.planned]
-  const ownNamed = own.filter(isNamed)
+  // Where to go next is never touched, however small it is.
+  const ownNamed = own.filter((point) => isNamed(point) || stateOf(point) === 'next')
   /** Over another point's frame a name says nothing well; closer, both fit. Those of the person and of
    *  the way only keep off each other: between them there are small points all along. */
   const isOverPoint = (point: TreePoint, x: number, y: number, half: number): boolean =>
@@ -72,7 +75,8 @@ export function drawNames(
         points.some((other) => {
           const across = Math.abs((other.x - camera.x) * scale + size.width / 2 - x) - half
           const down = Math.abs((other.y - camera.y) * scale + size.height / 2 - y) - HEIGHT / 2
-          const reach = other.radius * scale
+          const radius = other.radius * scale
+          const reach = stateOf(other) === 'next' ? Math.max(radius, LEAST_NEXT) : radius
           return other !== point && Math.hypot(Math.max(0, across), Math.max(0, down)) < reach
         })
     )

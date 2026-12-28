@@ -55,3 +55,12 @@ it('writes no name over another named point of the person or of the way', () => 
   expect(written(below, 0.1)).toEqual(['Beside', 'Below'])
   expect(written(below, 0.3)).toEqual(['Beside', 'Above', 'Below'])
 })
+
+it('keeps every other name off the ring of the next point, though that one is small and has none', () => {
+  const small = point('Attribute', 0, 230, { planned: 'next', radius: 40 })
+  const next = { ...small, node: { ...small.node, kind: 'small' } } as TreePoint
+  const taken = point('Taken', 0, 0, { marked: true })
+  expect(written([taken], 0.17)).toEqual(['Taken'])
+  expect(written([taken, next], 0.17)).toEqual([])
+  expect(written([taken, next], 0.6)).toEqual(['Taken'])
+})

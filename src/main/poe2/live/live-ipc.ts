@@ -12,7 +12,7 @@ import { getPobEngineResourcePaths } from '../engine/pob-engine-paths'
 import { plannerGameDataReader } from '../build/planner-game-data'
 import type { PobEngineService } from '../engine/pob-engine-service'
 import { appPersonFolders } from '../game-files/app-person-folders'
-import { readAtlasIds } from '../atlas/bundled-atlas'
+import { atlasIdsOnce } from '../atlas/bundled-atlas'
 import { betweenCharacters } from './between-characters'
 import { isGameOpen } from './game-open'
 import { registerChooseFolder } from './choose-folder-ipc'
@@ -105,7 +105,7 @@ export function registerPoe2Live(
     // A test launch must not notice the real game.
     ...(onlyInside === undefined && { isGameOpen }),
     loadPoints: () => loadPassivePoints(getPobEngineResourcePaths().pobRoot),
-    loadAtlas: () => readAtlasIds(folder),
+    loadAtlas: atlasIdsOnce(folder),
     loadGems: async () => gemLevelsOf(await gameData()),
     changed: (state, isClick) => {
       sendToTrustedUIRenderer(POE2_LIVE_CHANNELS.changed, state)

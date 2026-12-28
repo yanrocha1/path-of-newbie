@@ -125,6 +125,12 @@ async function press(frame: ParentNode, words: string): Promise<void> {
   await pause()
 }
 
+/** What is rare is in the menu of the main tree. */
+async function pressRare(frame: HTMLElement, more: string, words: string): Promise<void> {
+  await press(frame, more)
+  await press(frame, words)
+}
+
 function write(field: HTMLInputElement | HTMLTextAreaElement | null, text: string): void {
   if (!field) {
     throw new Error('No field')
@@ -176,14 +182,14 @@ export const build420 = shown({
   plan: null,
   placed: [],
   answers: ANSWERS,
-  interact: (frame) => press(frame, 'Montar pela minha build')
+  interact: (frame) => pressRare(frame, 'Mais', 'Montar pela minha build')
 })
 export const build1100 = shown({
   width: 1100,
   plan: null,
   placed: [],
   answers: ANSWERS,
-  interact: (frame) => press(frame, 'Montar pela minha build')
+  interact: (frame) => pressRare(frame, 'Mais', 'Montar pela minha build')
 })
 export const buildEnglish700 = shown({
   width: 700,
@@ -192,7 +198,7 @@ export const buildEnglish700 = shown({
   language: 'en',
   spoilers: true,
   answers: { ...ANSWERS, profile: { ...NO_PROFILE, damage: 'fire', survival: 'sturdy' } },
-  interact: (frame) => press(frame, 'Make one for my build')
+  interact: (frame) => pressRare(frame, 'More', 'Make one for my build')
 })
 export const buildUsed1100 = shown({
   width: 1100,
@@ -200,7 +206,7 @@ export const buildUsed1100 = shown({
   placed: [],
   answers: ANSWERS,
   interact: async (frame) => {
-    await press(frame, 'Montar pela minha build')
+    await pressRare(frame, 'Mais', 'Montar pela minha build')
     await press(frame, 'Usar esta rota')
   }
 })
@@ -215,7 +221,7 @@ export const chosenOptions700 = shown({
   width: 700,
   ...SECOND_PART,
   interact: async (frame) => {
-    write(frame.querySelector('.atlas-search'), 'point 1-4')
+    write(frame.querySelector('.main-side input'), 'point 1-4')
     await pause()
     await press(frame, 'Test Point 1-4')
   }
@@ -224,7 +230,7 @@ export const chosenOptions700 = shown({
 export const importProblem420 = shown({
   width: 420,
   interact: async (frame) => {
-    await press(frame, 'Importar rota')
+    await pressRare(frame, 'Mais', 'Importar rota')
     const dialog = document.querySelector('dialog')
     write(
       dialog?.querySelector('textarea') ?? null,
@@ -288,7 +294,7 @@ export const draftFull420 = shown({
   width: 420,
   placed: [101, 102, 103, 104, 105, 106, 201, 202, 203, 204, 205, 206, 301, 302],
   plan: { ...PLAN, parts: [{ steps: [{ point: 303 }, { point: 304 }, { point: 305 }] }] },
-  interact: (frame) => press(frame, 'Mudar rota')
+  interact: (frame) => pressRare(frame, 'Mais', 'Mudar rota')
 })
 /** Placed, and nobody said with which option. */
 export const optionLeft420 = shown({
@@ -299,7 +305,7 @@ export const optionLeft420 = shown({
 export const noFit420 = shown({
   width: 420,
   atlas: { ...ATLAS, segments: ATLAS.segments.filter(({ fit }) => !fit) },
-  interact: (frame) => press(frame, 'Montar pela minha build')
+  interact: (frame) => pressRare(frame, 'Mais', 'Montar pela minha build')
 })
 /** The person marked another option than the route asks for. */
 export const optionApart420 = shown({
@@ -312,7 +318,7 @@ export const optionApart420 = shown({
 export const gateOnWay1100 = shown({
   width: 1100,
   interact: async (frame) => {
-    write(frame.querySelector('.atlas-search'), 'point 1-5')
+    write(frame.querySelector('.main-side input'), 'point 1-5')
     await pause()
     await press(frame, 'Test Point 1-5')
   }

@@ -1,13 +1,10 @@
 import { useState } from 'react'
-import {
-  optionsApart,
-  textWithin,
-  writePlanText,
-  type AtlasNode,
-  type AtlasPackage,
-  type AtlasPlan,
-  type AtlasShownPart,
-  type AtlasTree
+import type {
+  AtlasNode,
+  AtlasPackage,
+  AtlasPlan,
+  AtlasShownPart,
+  AtlasTree
 } from '../../../../shared/poe2/atlas'
 import { useText } from '../i18n/use-text'
 import { usePoe2Preferences } from '../preferences/preferences-store'
@@ -17,8 +14,10 @@ import { Icon } from '../shell/Icon'
 import { RECOMMENDED_VERSION } from '../../../../shared/poe2/atlas-tools/recommended-order'
 import { isRecommended, useRecommended } from './atlas-recommended'
 import { followRecommended } from './atlas-routes'
+import { copyPlan } from './copy-plan'
 import { AtlasNextStep, AtlasPartHead } from './AtlasNextStep'
 import { AtlasPlanImport } from './AtlasPlanImport'
+import { OptionsApart } from './OptionsApart'
 import { changeAtlas, undoAtlas, useTreeProgress, type AtlasProgress } from './atlas-progress'
 import { pointsLeft } from './route-points'
 import { useAtlasWords } from './use-atlas-words'
@@ -53,49 +52,6 @@ function LaterList(props: {
         )
       })}
     </ol>
-  )
-}
-
-/** The route goes on, but the person must know they chose something else than it asks for. */
-function OptionsApart(props: {
-  tree: AtlasTree
-  progress: AtlasProgress
-  parts: readonly AtlasShownPart[]
-  numbers: ReadonlyMap<number, number>
-  onOpen: (id: number) => void
-}): React.JSX.Element | null {
-  const { t } = useText()
-  const { pointTitle } = useAtlasWords()
-  const { tree, progress, parts } = props
-  const steps = parts.flatMap((part) => part.steps)
-  const apart = optionsApart(tree, steps, progress)
-  if (apart.length === 0) {
-    return null
-  }
-  const optionName = (node: AtlasNode, id: string): string => {
-    const at = node.options.findIndex((option) => option.id === id)
-    return node.options[at]?.name || t('atlasOption', { n: at + 1 })
-  }
-  return (
-    <section aria-label={t('atlasOptionApart')}>
-      <p className="atlas-warning">
-        <b>{t('atlasOptionApart')}</b>
-      </p>
-      <div className="named-points">
-        {apart.map(({ point, asked, chosen }) => {
-          const node = tree.nodes[String(point)]
-          return node ? (
-            <button key={point} type="button" onClick={() => props.onOpen(point)}>
-              {t('atlasOptionApartLine', {
-                point: pointTitle(node, props.numbers.get(point)),
-                asked: optionName(node, asked),
-                chosen: optionName(node, chosen)
-              })}
-            </button>
-          ) : null
-        })}
-      </div>
-    </section>
   )
 }
 
@@ -161,12 +117,8 @@ export function AtlasPlanPanel(props: {
   const recommended = useRecommended()
   const hasSegments = atlas.segments.some((segment) => segment.tree === tree.id)
   const copy = async (shown: AtlasPlan): Promise<void> => {
-    try {
-      const text = writePlanText(tree, textWithin(shown.name, spoilers), parts, progress)
-      await window.api.ui.writeClipboardText(text)
+    if (await copyPlan(tree, shown, parts, progress, spoilers)) {
       setCopied(shown)
-    } catch (error) {
-      console.error('[poe2] the plan was not copied', error)
     }
   }
   return (

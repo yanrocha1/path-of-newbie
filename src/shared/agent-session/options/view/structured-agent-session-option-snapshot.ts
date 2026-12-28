@@ -30,7 +30,7 @@ import { structuredAgentSessionPermissionDescriptor } from '../permissions/struc
 import { structuredAgentSessionInteractionDescriptor } from '../permissions/agent-session-interaction-mode'
 import type { StructuredAgentSessionOptionState } from '../structured-agent-session-options'
 import { modelPlaceholder } from './structured-agent-session-model-placeholder'
-import { claudeReserveCatalog } from '../../../poe2/claude-family-row'
+import { claudeReserveCatalog, withClaudeEffortToRun } from '../../../poe2/claude-family-row'
 
 /** A session that lists no models picks one itself; display-only, so Send never captures it. */
 const AGENT_CHOSEN_MODEL: SessionOptionDescriptor = {
@@ -191,6 +191,8 @@ function drawnModelControls(state: StructuredAgentSessionOptionState) {
       values = { ...values, effort: { ...requested, value: effort } }
     }
   }
+  // poe2: Claude runs a lower level in place of a saved one the model lacks.
+  values = withClaudeEffortToRun(record.agent, values, shown.controlsModelId, controls)
   return { catalog, models, ...shown, controls, values }
 }
 

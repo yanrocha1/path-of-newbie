@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest'
 import { structuredAgentSessionSeedCatalog } from '../agent-session/options/model-catalog/structured-agent-session-seed-catalog'
-import { claudeReserveCatalog } from './claude-family-row'
+import { claudeEffortToRun, claudeReserveCatalog } from './claude-family-row'
 
 const reserve = structuredAgentSessionSeedCatalog('claude')
 const ALIASES = ['fable', 'opus', 'sonnet', 'haiku']
@@ -27,7 +27,9 @@ it.each([
   ['claude-opus-5-6[1m]', 1],
   ['claude-sonnet-5-20260401', 2],
   ['claude-haiku-5-5', 3],
-  ['haiku', 3]
+  ['haiku', 3],
+  ['opus[1m]', 1],
+  ['sonnet[1m]', 2]
 ])('gives %s the row and every level of its family', (modelId, index) => {
   expect(drawn(modelId)).toEqual({ ids: ALIASES.with(index, modelId), levels: EVERY })
 })
@@ -48,4 +50,17 @@ it.each(['claude-haiku-4-5-20251001', 'claude-opus-4-1', 'claude-saga-7', 'gpt-5
 it('leaves a list that came from the account alone', () => {
   const account = { agent: 'claude', source: 'host', modelId: 'claude-opus-5-6' }
   expect(claudeReserveCatalog(reserve, account)).toBe(reserve)
+})
+
+it.each([
+  ['claude-opus-4-6', 'xhigh', 'high'],
+  ['claude-opus-4-6', 'max', 'max'],
+  ['claude-opus-4-5', 'max', 'high'],
+  ['claude-opus-5-6', 'xhigh', 'xhigh'],
+  ['claude-haiku-4-5', 'high', undefined],
+  ['claude-saga-7', 'xhigh', 'xhigh']
+])('says what Claude Code runs for %s at %s', (modelId, saved, runs) => {
+  const rows = claudeReserveCatalog(reserve, { agent: 'claude', source: 'builtin', modelId }).models
+  const options = rows.find((row) => row.id === modelId)?.options ?? []
+  expect(claudeEffortToRun(modelId, options, saved)).toBe(runs)
 })

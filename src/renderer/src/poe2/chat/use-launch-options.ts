@@ -12,6 +12,7 @@ import {
   structuredAgentSessionOptionView,
   structuredAgentSessionShownSnapshot
 } from '../../../../shared/agent-session/options/view/structured-agent-session-option-view'
+import { claudeDefaultModelEffort } from '../../../../shared/poe2/claude-family-row'
 import { keyModelToUse } from '../../../../shared/poe2/api-keys/key-models'
 import { providerOfModel } from '../../../../shared/poe2/api-keys/providers'
 import { freeModelToUse } from '../../../../shared/poe2/free-models'
@@ -33,13 +34,19 @@ import { lookForModels, modelListKey, useModelLists } from './model-lists'
 const NO_PICKS: AiOptions = {}
 const target = structuredAgentSessionTargetForHost(LOCAL_EXECUTION_HOST_ID)
 
-/** Picks the account no longer offers would refuse the launch, so they stay out of it. */
+/** Picks the account no longer offers would refuse the launch, so they stay out of it. The effort
+ *  goes as it is shown, which is the level that runs. */
 export function offeredPicks(
   picks: AiOptions,
   snapshot: readonly SessionOptionDescriptor[]
 ): AiOptions {
+  const effort = snapshot.find((option) => option.id === 'effort')?.kind
+  const shown =
+    picks.effort !== undefined && effort?.type === 'select' && effort.currentValue !== undefined
+      ? { ...picks, effort: effort.currentValue }
+      : picks
   return Object.fromEntries(
-    Object.entries(picks).filter(([id, value]) => {
+    Object.entries(shown).filter(([id, value]) => {
       const kind = snapshot.find((option) => option.id === id)?.kind
       return kind?.type === 'select'
         ? kind.choices.some((choice) => choice.value === value)
@@ -112,7 +119,9 @@ export function useLaunchOptions(
   const answer = isReady ? (list?.answer ?? null) : null
   const isLooking = isReady && (list?.state ?? 'looking') === 'looking'
   const state = useMemo(() => {
-    if (!seed || (!answer && (!installed || isLooking))) {
+    // A reserve list serves while the account's own is looked for; without one there is only waiting.
+    const hasReserve = (seed?.catalog?.models.length ?? 0) > 0
+    if (!seed || (!answer && (hasReserve ? installed === false : !installed || isLooking))) {
       return seed
     }
     return answer
@@ -138,15 +147,21 @@ export function useLaunchOptions(
         : saved,
     [launchSeed, saved, state, withModel]
   )
-  const snapshot = useMemo(
-    () =>
-      state
-        ? structuredAgentSessionShownSnapshot(
-            structuredAgentSessionOptionView(state, launchSeed, picks)
-          )
-        : [],
-    [launchSeed, picks, state]
-  )
+  const snapshot = useMemo(() => {
+    if (!state) {
+      return []
+    }
+    const shown = structuredAgentSessionShownSnapshot(
+      structuredAgentSessionOptionView(state, launchSeed, picks)
+    )
+    const usual =
+      agent === 'claude' && picks.model === undefined && launchSeed?.model === undefined
+        ? claudeDefaultModelEffort(state.catalog, state.catalogSource, picks.effort)
+        : null
+    return usual && !shown.some((option) => option.id === 'effort' && option.settable)
+      ? [...shown.filter((option) => option.id !== 'effort'), usual]
+      : shown
+  }, [agent, launchSeed, picks, state])
   const surface = useMemo<SessionOptionsSurface>(
     () => ({
       getSnapshot: () => snapshot,

@@ -57,6 +57,13 @@
   font: var(--poe2-letter-1);
   letter-spacing: 0;
 }
+/* In the place of a number there are words, which take two lines. */
+.poe2 .bd-number b > .unknown {
+  display: block;
+  font: var(--poe2-letter-1);
+  letter-spacing: 0;
+  white-space: normal;
+}
 .poe2 .bd-number dd > :is(small, em) {
   display: block;
   overflow: hidden;

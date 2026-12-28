@@ -31,7 +31,8 @@ export function registerPoe2Leveling(
     }))
   const person = async () =>
     (await played()).kept?.current ? personOf(live.desk.state(), await points()) : NOBODY
-  const owner = async () => ownerOf(await played(), await store.listKept())
+  const owner = async () =>
+    ownerOf(await played(), await store.listKept(), personOf(live.desk.state(), null))
   const changed = (): void => sendToTrustedUIRenderer(POE2_LEVELING_CHANNELS.changed, null)
   const desk = levelingDesk({
     root: store.getUserDataDir(),
@@ -49,7 +50,8 @@ export function registerPoe2Leveling(
   store.subscribe(changed)
   let lastPerson = ''
   const look = async (): Promise<void> => {
-    const now = `${nameOf(await owner())} ${personKey(await person())}`
+    const whose = await owner()
+    const now = `${nameOf(whose)} ${whose.asked?.isOver ?? ''} ${personKey(await person())}`
     if (now !== lastPerson) {
       lastPerson = now
       changed()

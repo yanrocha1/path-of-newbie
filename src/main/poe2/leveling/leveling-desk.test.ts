@@ -4,7 +4,7 @@ import path from 'node:path'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { NOBODY, type GameOfGuide, type LevelingPerson } from '../../../shared/poe2/leveling'
 import type { BuildPlace } from '../build/kept-shelf'
-import { NO_OWNER, type CampaignOwner } from './campaign-answers'
+import { NO_OWNER, ownerOf, type CampaignOwner } from './campaign-answers'
 import { levelingDesk } from './leveling-desk'
 import { levelingFiles } from './leveling-files'
 import { pretendGuide } from './leveling-pretend.test-support'
@@ -109,6 +109,28 @@ it('asks each character of its own end, and still knows the one of who went befo
   person = NOBODY
   expect(await saidNow()).toBe('done')
   owner = FINISHED
+  expect(await saidNow()).toBe('done')
+})
+
+it('knows the campaign is over while it asks which build the character plays', async () => {
+  const build = { id: 'new', current: true, broughtAt: '2026-12-25T00:00:00.000Z' }
+  const asking = (id: string, level: number, act: LevelingPerson['act'] = null) =>
+    ownerOf(
+      { who: { is: 'which-build', character: { id }, among: [build] }, kept: null } as never,
+      [build] as never,
+      { ...NOBODY, level, act }
+    )
+  owner = asking('lich', 92)
+  expect(await saidNow()).toBe('done')
+  owner = asking('lich', 66, 7)
+  expect(await saidNow()).toBe('done')
+  owner = asking('monk', 66)
+  expect(await saidNow()).toBeNull()
+  // What they say meanwhile is of this character, and of no other.
+  owner = asking('lich', 92)
+  expect(await answers('not-yet')).toBe(true)
+  expect(await saidNow()).toBe('not-yet')
+  owner = asking('witch', 92)
   expect(await saidNow()).toBe('done')
 })
 

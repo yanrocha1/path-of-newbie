@@ -32,7 +32,7 @@ const monk = (story: Story, shown: Shown = {}): ReturnType<typeof defineFixture>
       await pause()
       await pause()
       const place = document.querySelector<HTMLElement>(`.build [data-place="${shown.focus}"]`)
-      place?.focus()
+      place?.focus({ preventScroll: true })
       // Without the hint, which would cover the pieces being compared.
       place?.blur()
       await pause()

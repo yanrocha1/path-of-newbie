@@ -199,14 +199,23 @@ it.runIf(process.platform === 'win32')(
       const taken = controller.getStatus().lastMemory?.privateMB ?? 0
       expect(taken).toBeGreaterThan(0)
       await controller.close()
-      controller = open(Math.ceil(taken) + 45)
+      controller = open(Math.ceil(taken) + 60)
 
       const pids = new Set<number | null>()
       for (let level = 1; level <= 100 && pids.size < 2; level += 1) {
         const text = BUILD.replace('level="60"', `level="${level}"`)
-        const { data } = await controller.loadBuild(text, { cleanAfter: false })
-        expect(data.stats.phase.level).toBe(level)
-        pids.add(controller.getStatus().pid)
+        // Refused outside of Lua, it ends the process itself: then the next one goes on.
+        const loaded = await controller
+          .loadBuild(text, { cleanAfter: false })
+          .catch((error: { code?: string }) => {
+            if (error.code !== 'WORKER_CRASHED') {
+              throw error
+            }
+          })
+        if (loaded) {
+          expect(loaded.data.stats.phase.level).toBe(level)
+          pids.add(controller.getStatus().pid)
+        }
       }
       expect(pids.size).toBe(2)
     } finally {

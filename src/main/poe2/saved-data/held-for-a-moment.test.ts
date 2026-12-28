@@ -124,7 +124,9 @@ it('knows the files it wrote for the game, and how the person left the windows',
   const written = { owner: 'one', path: path.join(folder, 'one.build'), digest: 'a', look: 'b' }
   await new WrittenFiles(folder).keep(written)
   held.add('poe2-to-game.json')
-  expect(await new WrittenFiles(folder).lastOf('one')).toEqual(written)
+  expect(
+    await new WrittenFiles(folder).lastOf({ id: null, family: new Set(), owner: 'one' })
+  ).toEqual(written)
   expect(held.size).toBe(0)
 
   vi.doMock('electron', () => ({ app: { getPath: () => folder } }))

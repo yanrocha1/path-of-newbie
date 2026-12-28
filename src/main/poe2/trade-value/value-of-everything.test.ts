@@ -53,8 +53,10 @@ beforeEach(async () => {
 afterEach(() => site.close())
 
 const never = new AbortController().signal
+const isSearch = (body: unknown): body is { query: TradeQuery } =>
+  typeof body === 'object' && body !== null && 'query' in body
 const searches = (): TradeQuery[] =>
-  site.asked.flatMap(({ body }) => (body ? [(body as { query: TradeQuery }).query] : []))
+  site.asked.flatMap(({ body }) => (isSearch(body) ? [body.query] : []))
 async function copy(said: string) {
   const { text, missed, isUnnamed } = isPortugueseItem(said)
     ? await itemInEnglish(said)
@@ -144,13 +146,16 @@ describe('a waystone', () => {
 
   it('with nothing like it for sale shows the price of its base, by the press, and says so', async () => {
     site.replies.search = ({ body }) =>
-      (body as { query: TradeQuery }).query.filters.map_filters ? found(0) : found(6, 60)
+      isSearch(body) && body.query.filters.map_filters ? found(0) : found(6, 60)
     const text = waystone('en', 'rare', 15)
     const { worth: none } = await copy(text)
     expect(none).toMatchObject({ is: 'none', canCheck: true })
     // One search for each copy, always.
     expect(searches()).toHaveLength(1)
-    const base = await desk.closer(text, none as Extract<CopiedWorth, { is: 'none' }>, never)
+    if (none?.is !== 'none') {
+      throw new Error('it found one')
+    }
+    const base = await desk.closer(text, none, never)
     expect(base).toMatchObject({
       is: 'range',
       ofBase: true,
@@ -287,10 +292,10 @@ describe('the rest that nobody wears', () => {
   })
 
   it('a pile is worth all of it together, whatever the size of the ones for sale', async () => {
-    const of = (stackSize: number, amount: number): object => {
-      const one = ad(amount, 'exalted') as { item: object }
-      return { ...one, item: { ...one.item, stackSize } }
-    }
+    const of = (stackSize: number, amount: number): object => ({
+      ...ad(amount, 'exalted'),
+      item: { typeLine: 'Pretend Catalyst', stackSize }
+    })
     // Each asks two for one of them.
     site.replies.fetch = read(of(1, 2), of(5, 10), of(10, 20), ad(2, 'exalted'))
     const { worth } = await copy(

@@ -170,7 +170,7 @@ O que se aperta tem 44 px de altura (`press`). Não coube? Tire da vista o que �
 ## Bonequinhos, logo e pinturas
 
 - **Bonequinho** (`system/Bot.tsx`): fica parado. Com o mouse ou o foco do teclado no botão, toca os seis quadros uma vez, em 850 ms, e para. Enquanto responde, repete com pausa. Um novo é um `webp` em `assets/bots`, com os seis quadros de 256 px lado a lado, o primeiro parado, e a frase que o leitor de tela diz.
-- **Logo** (`shell/Brand.tsx`): a definitiva ainda vai chegar. Aceita SVG ou `webp`, com ou sem quadros.
+- **Logo** (`shell/Brand.tsx`): nenhuma nova foi decidida. O topo usa a que o app já tem, e toda tela usa este componente, para a troca ser num lugar só. Aceita SVG ou `webp`, com ou sem quadros.
 - **Pinturas**: estão em [visual/novo/pinturas](visual/novo/LEIA.md). Cada uma vai para `assets` junto com a sua tela, dentro do `PicturePlace`, que não mostra nada enquanto ela não chega. O catálogo lê a da forja direto dessa pasta; quando ela for para `assets`, mude o endereço lá.
 
 ## Também vale em todas as telas

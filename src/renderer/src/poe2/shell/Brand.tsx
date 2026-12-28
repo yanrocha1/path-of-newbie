@@ -3,7 +3,7 @@ import face from '../assets/brand/pequena.svg'
 import logo from '../assets/brand/logo.svg'
 import { Drawing, type Art } from '../system/Drawing'
 
-/** To be drawn again: an image, with its frames, or an SVG. Only these two lines change. */
+/** Not decided yet: an SVG or an image, with its frames. Only these two lines change. */
 const LOGO: Art = { image: logo }
 const FACE: Art = { image: face }
 

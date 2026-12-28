@@ -11,8 +11,9 @@ Fotos e estilo do desenho escolhido em 28/12/2026. São desenhos com dados inven
 - **`arvore` e `atlas` usam o mesmo molde**: título em cima do mapa, coluna do ponto à direita, faixa embaixo. No endgame, a aba Leveling vira Atlas.
 - **Barra da esquerda** só com ícones: os bots da pessoa (pode ter vários), o mais, o besourinho e os Ajustes. Sem IA (`sem-ia`), fica só o mais.
 - **O chat é uma coluna** (`chat`) que abre ao clicar no bot e empurra a tela; nunca janela flutuante.
-- **Bonequinhos**: oito, sem nome na tela; a pessoa dá o nome. Cada um tem um movimento curto com o mouse ou o foco (`bonecos-movimento`). Os desenhos de `bonecos` e a logo são provisórios.
+- **Bonequinhos**: oito, no estilo tinta e guache, em `bonecos` (`bonecos-quadros` mostra todos). `nome-parado.webp` é o quadro parado; `nome-tira.webp` tem seis quadros de 256 px lado a lado, tocados uma vez com o mouse ou o foco, cerca de 850 ms, voltando ao parado. Sem nome na tela: a pessoa dá o nome. Nas fotos das telas ainda aparecem os desenhos antigos.
 - **Movimento discreto**: o próximo ponto respira, faíscas raras nas pinturas, o bot se mexe quando responde. Nada disso com "reduzir movimento" ligado.
 - **Contraste**: o menor nas telas do app é 5,7:1.
 
-Em `leveling`, `atlas`, `primeiro-uso` e `criar-bot` o espaço vazio é o lugar de uma pintura que ainda não entrou.
+- **Pinturas** das telas em `pinturas`: estrada e viajante (Leveling), atlas, forja (O que melhorar), acampamento (primeiro uso), mesa (Trazer a build). A foto de `primeiro-uso` usa o mesmo acampamento de `criar-bot`.
+- A logo nova está em desenho limpo e chega em seguida; a das fotos é a antiga.

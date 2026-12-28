@@ -8,6 +8,7 @@ export const poe2EngineApi = {
   swapItem: (params) => ipcRenderer.invoke(POE2_ENGINE_CHANNELS.swapItem, params),
   swapNode: (params) => ipcRenderer.invoke(POE2_ENGINE_CHANNELS.swapNode, params),
   undo: () => ipcRenderer.invoke(POE2_ENGINE_CHANNELS.undo),
+  numbersAt: (selection) => ipcRenderer.invoke(POE2_ENGINE_CHANNELS.numbersAt, selection),
   checkUp: () => ipcRenderer.invoke(POE2_ENGINE_CHANNELS.checkUp),
   pieceWishes: (asked) => ipcRenderer.invoke(POE2_ENGINE_CHANNELS.pieceWishes, asked),
   gemGains: () => ipcRenderer.invoke(POE2_ENGINE_CHANNELS.gemGains),

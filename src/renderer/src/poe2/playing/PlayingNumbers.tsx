@@ -51,6 +51,8 @@ export function PlayingNumbers({ view, texts, act }: PlayingPart): React.JSX.Ele
         {id === 'spirit' && of !== null ? <small> / {n(of)}</small> : null}
       </>
     )
+  // The person's and the build's differ, and so do those with the other weapons: none is a gain.
+  const owner = `${numbersAre} ${view.board?.weaponSet}`
   const isFirst = numbers.every(({ value }) => value === null)
   // What comes from pieces the file does not bring is said once, under them.
   const isGoal = view.board?.whose === 'goal' && numbersAre === 'target'
@@ -91,7 +93,7 @@ export function PlayingNumbers({ view, texts, act }: PlayingPart): React.JSX.Ele
               <span>
                 {t(labelOf(number))}
                 {number.id === 'spirit' ? null : (
-                  <NumberChange value={number.value} n={n} of={number.whose} />
+                  <NumberChange value={number.value} n={n} of={`${owner} ${number.whose}`} />
                 )}
               </span>
             </dt>

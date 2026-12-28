@@ -1,5 +1,4 @@
 import type { CSSProperties } from 'react'
-import type { GearOf } from '../../../../shared/poe2/windows/playing-gear'
 import type { ResistanceId } from '../build/more-numbers'
 import { useCheckedClass } from '../check-up/check-light'
 import { HighlightMark } from '../highlight/HighlightMark'
@@ -7,7 +6,7 @@ import { useHighlightNumber } from '../highlight/highlight-store'
 import { useText } from '../i18n/use-text'
 import { NumberChange } from '../motion/NumberChange'
 import { LivingIcon } from '../shell/LivingIcon'
-import { useNumbersOf, type NumbersOwner } from './numbers-of'
+import { numberOf, useNumbersOf, type NumbersFrom, type NumbersOwner } from './numbers-of'
 import { StatValue } from './screen-parts'
 import '../styles/poe2-vitals.css'
 
@@ -17,6 +16,8 @@ const RESISTANCES = [
   ['lightning', '#f6d77b'],
   ['chaos', '#d7a2ff']
 ] as const satisfies readonly (readonly [ResistanceId, string])[]
+
+const OF_BUILD: NumbersFrom = { whose: 'goal' }
 
 type ResistanceState = 'below-zero' | 'short' | 'full' | 'unknown'
 
@@ -34,13 +35,13 @@ function stateOf(id: ResistanceId, value: number | undefined, max: number | null
 function Resistance(props: {
   id: ResistanceId
   tone: string
-  whose: GearOf
+  from: NumbersFrom
   character: NumbersOwner
 }): React.JSX.Element {
   const { t, n } = useText()
-  const { id, whose, character } = props
+  const { id, from, character } = props
   // The conversation and the check-up speak of the build.
-  const isGoal = whose === 'goal'
+  const isGoal = from.whose === 'goal'
   const pointedAt = useHighlightNumber(`stat:${id}`)
   const number = isGoal ? pointedAt : null
   const lit = useCheckedClass(`stat:${id}`)
@@ -67,7 +68,7 @@ function Resistance(props: {
     >
       <span>
         <LivingIcon name={id} size={20} />
-        <NumberChange value={value} n={n} />
+        <NumberChange value={value} of={numberOf(from)} n={n} />
       </span>
       <small>{t(id)}</small>
       <b>
@@ -80,9 +81,9 @@ function Resistance(props: {
 }
 
 /** In one line under the pieces. */
-export function Resistances({ whose = 'goal' }: { whose?: GearOf }): React.JSX.Element | null {
+export function Resistances({ from = OF_BUILD }: { from?: NumbersFrom }): React.JSX.Element | null {
   const { t } = useText()
-  const { character } = useNumbersOf(whose)
+  const { character } = useNumbersOf(from)
   // What the file does not say is told beside the pieces.
   if (!character || character.withoutItems) {
     return null
@@ -90,7 +91,7 @@ export function Resistances({ whose = 'goal' }: { whose?: GearOf }): React.JSX.E
   return (
     <section className="resistances" aria-label={t('resistances')}>
       {RESISTANCES.map(([id, tone]) => (
-        <Resistance key={id} id={id} tone={tone} whose={whose} character={character} />
+        <Resistance key={id} id={id} tone={tone} from={from} character={character} />
       ))}
     </section>
   )

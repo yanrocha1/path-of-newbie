@@ -8,11 +8,13 @@ import { useText } from '../i18n/use-text'
 import { liveCharacter, useLive } from '../playing/live-character'
 import { ownerOf } from '../playing/live-owner'
 import { usePoe2Preferences } from '../preferences/preferences-store'
-import { shownDamageOf, shownNumbers, stageKey, useCalculated, type DamageOf } from './calculated'
+import type { WeaponSet } from '../../../../shared/poe2/live'
+import { shownDamageOf, shownNumbers, type DamageOf } from './calculated'
 import { useBuild } from './current-build'
 import { momentOf, useKeptBuilds } from './kept-builds'
 import { keptName } from './kept-words'
 import { moreNumbers, type MoreNumbers } from './more-numbers'
+import { useCalculatedWith } from './other-weapons'
 
 export type ShownCharacter = {
   name: string
@@ -53,8 +55,9 @@ function ownLevel(
   return liveCharacter(own, null).level
 }
 
-/** Whose data the right side shows: the imported build's, the example's, or nobody's. */
-export function useShownCharacter(): ShownCharacter | null {
+/** Whose data the right side shows: the imported build's, the example's, or nobody's. The numbers are
+ *  with the weapons in hand, or with those of `weaponSet`. */
+export function useShownCharacter(weaponSet?: WeaponSet): ShownCharacter | null {
   const { t, l } = useText()
   const source = usePoe2Preferences((state) => state.character)
   const build = useBuild((state) => state.build)
@@ -63,7 +66,7 @@ export function useShownCharacter(): ShownCharacter | null {
     ({ kept }) => kept.find((one) => momentOf(one) === build?.source.importedAt)?.label ?? ''
   )
   const buildKey = useBuild((state) => state.told?.key ?? '')
-  const calculated = useCalculated()
+  const { of, stage, stats: now, working, last } = useCalculatedWith(weaponSet)
   const game = useLive((state) => state.game)
   const byHand = useLive((state) => (build ? state.byHand[ownerOf(build)] : undefined))
   return useMemo(() => {
@@ -86,13 +89,12 @@ export function useShownCharacter(): ShownCharacter | null {
     // A character of another class has a level of its own.
     const own = game?.elsewhere ? null : game
     const { level } = liveCharacter({ game: own, byHand }, saidLevel(build))
-    const current = calculated.of === stageKey(buildKey, selection) ? calculated : null
-    const calculating = current?.working ?? false
+    const isCurrent = of === stage
+    const calculating = isCurrent && working
     // Never the file's own: they are old, and belong to the stage it was saved with.
     // While new ones are worked out, the last ones of this build stay.
     const found =
-      current?.stats ??
-      (calculating && calculated.last?.buildKey === buildKey ? calculated.last.stats : null)
+      (isCurrent ? now : null) ?? (calculating && last?.buildKey === buildKey ? last.stats : null)
     const worked = found ? shownNumbers(found) : {}
     // They come from the items, which a file of the game's planner does not have.
     const { fire: _f, cold: _c, lightning: _l, chaos: _h, ...withoutItems } = worked
@@ -119,5 +121,5 @@ export function useShownCharacter(): ShownCharacter | null {
       example: false,
       withoutItems: isPlanner
     }
-  }, [source, build, selection, label, buildKey, calculated, game, byHand, t, l])
+  }, [source, build, selection, label, buildKey, of, stage, now, working, last, game, byHand, t, l])
 }

@@ -28,7 +28,8 @@ beforeEach(() => {
   numbers.mockClear()
   asked.length = 0
   Object.assign(window, { api: { poe2Live: { numbers } } })
-  useOwnNumbers.setState({ of: null, numbers: null, last: null })
+  const none = { of: null, numbers: null, last: null }
+  useOwnNumbers.setState({ 1: none, 2: none })
   usePoe2Preferences.setState({ character: 'build' })
   const build = { build: {}, told: { key: 'a' }, selection: {} }
   useBuild.setState(build as unknown as Parameters<typeof useBuild.setState>[0])
@@ -42,7 +43,7 @@ it('measures a run of changes once, and nothing at all while nobody shows it', a
   reach(9)
   await wait(5000)
   expect(numbers).not.toHaveBeenCalled()
-  const { unmount } = renderHook(useOwnMeasuring)
+  const { unmount } = renderHook(() => useOwnMeasuring())
   for (let level = 10; level < 20; level += 1) {
     reach(level)
     await wait(300)
@@ -57,7 +58,7 @@ it('measures a run of changes once, and nothing at all while nobody shows it', a
 })
 
 it('does not wait for ever when it goes back to what was already measured', async () => {
-  const { result } = renderHook(useOwnMeasuring)
+  const { result } = renderHook(() => useOwnMeasuring())
   reach(30)
   await wait(1200)
   await answer(0, of('low-memory'))
@@ -70,7 +71,7 @@ it('does not wait for ever when it goes back to what was already measured', asyn
 })
 
 it('does not show as a failure one that a later one replaced', async () => {
-  const { result } = renderHook(useOwnMeasuring)
+  const { result } = renderHook(() => useOwnMeasuring())
   for (const level of [40, 41, 40]) {
     reach(level)
     await wait(1200)
@@ -90,7 +91,7 @@ it('never shows the numbers of one build under another that is told the same way
     })
   use('2026-01-01T00:00:00.000Z')
   reach(50)
-  const { result } = renderHook(useOwnMeasuring)
+  const { result } = renderHook(() => useOwnMeasuring())
   await wait(1200)
   await answer(0, of('low-memory'))
   expect(result.current.isMeasuring).toBe(false)
@@ -149,4 +150,21 @@ it('keeps the last numbers while it measures again, never those of another build
     useBuild.setState(other as unknown as Parameters<typeof useBuild.setState>[0])
   })
   expect(result.current).toEqual({ numbers: null, isMeasuring: true })
+})
+
+it('measures each set of weapons apart, and never shows one as the other', async () => {
+  reach(60)
+  const { result, rerender } = renderHook(({ set }) => useOwnMeasuring(true, set), {
+    initialProps: { set: 1 as 1 | 2 }
+  })
+  await wait(1200)
+  await answer(0, known(1000))
+  rerender({ set: 2 })
+  expect(result.current).toEqual({ numbers: null, isMeasuring: true })
+  await wait(1200)
+  expect(numbers).toHaveBeenLastCalledWith(2)
+  await answer(1, known(900))
+  expect(result.current.numbers).toEqual(known(900))
+  rerender({ set: 1 })
+  expect(result.current).toEqual({ numbers: known(1000), isMeasuring: false })
 })

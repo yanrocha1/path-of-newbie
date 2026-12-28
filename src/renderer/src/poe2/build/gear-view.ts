@@ -50,7 +50,7 @@ export function useGearView(stage?: BuildSelection | null): GearView {
     const hasOwn = worn.length > 0
     const hasSecond = isBuild && hasSecondSet(build, selection, worn)
     const inHand = selection?.weaponSet ?? 1
-    const weaponSet = hasSecond ? (asked ?? inHand) : inHand
+    const weaponSet = hasSecond ? (asked ?? inHand) : 1
     return {
       whose: hasOwn ? (whose ?? 'own') : 'goal',
       hasOwn,

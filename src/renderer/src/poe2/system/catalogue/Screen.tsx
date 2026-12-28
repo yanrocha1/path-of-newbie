@@ -13,6 +13,7 @@ import { AmountStrip } from '../Numbers'
 import { PicturePlace } from '../PicturePlace'
 import { WornOrGoal, type BoardPiece, type Whose } from '../PieceBoard'
 import { PieceFrame } from '../PieceFrame'
+import { ListRow, Rows } from '../Rows'
 import { ScreenTitle } from '../ScreenTitle'
 import { Gem, Skill, Skills } from '../Skills'
 import { goalAmounts, useAmounts, useLines } from './Numbers'
@@ -107,6 +108,17 @@ export function Screen(): React.JSX.Element {
               <Gem name="Contagion" picture={<GemStone name="Contagion" image={null} />} />
             </Skill>
           </Skills>
+        </Block>
+        <Block title={say('Gemas em ordem', 'Gems in order')}>
+          <Rows label={say('Gemas em ordem', 'Gems in order')}>
+            <ListRow
+              tip={tip}
+              lit={1}
+              title="Contagion"
+              text="Magnified Area II"
+              picture={<ItemImage name="Contagion" />}
+            />
+          </Rows>
         </Block>
       </div>
       <Leather label={say('Comparação da peça', 'Comparison of the piece')}>

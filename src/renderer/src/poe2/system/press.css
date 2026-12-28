@@ -188,7 +188,7 @@
   padding: var(--poe2-space-1);
   border: 0;
   border-radius: var(--poe2-corner);
-  background: var(--poe2-raised);
+  background: var(--poe2-tint);
   box-shadow: var(--poe2-shadow-window);
   color: var(--poe2-text);
   font: var(--poe2-letter-2);

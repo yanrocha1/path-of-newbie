@@ -110,11 +110,11 @@ for (const id of ['playing', 'playingPair', 'second']) {
   }
 }
 
-test('the next one is not grey with no point to spend', async ({ page }) => {
+test('the next one stays lit on the map with no point to spend', async ({ page }) => {
   await open(page, 'weapon-sets:playingResting', SIZES[1]!)
   const next = (await spotsOf(page)).find(({ order }) => order === '1')!
   await expect(page.locator('.pl-spot.now')).toHaveClass(/resting/)
-  expect(next).toMatchObject({ set: '1', color: CREAM, border: ONE })
+  expect(next).toMatchObject({ set: '1', isSeen: true, isOnMap: true })
 })
 
 test('a build without sets has no key and hides what would pile up, as before', async ({

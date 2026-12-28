@@ -119,9 +119,10 @@ export function useLaunchOptions(
   const answer = isReady ? (list?.answer ?? null) : null
   const isLooking = isReady && (list?.state ?? 'looking') === 'looking'
   const state = useMemo(() => {
-    // A reserve list serves while the account's own is looked for; without one there is only waiting.
-    const hasReserve = (seed?.catalog?.models.length ?? 0) > 0
-    if (!seed || (!answer && (hasReserve ? installed === false : !installed || isLooking))) {
+    // Claude's list may never come, so its reserve serves meanwhile. Another AI's is waited for: its
+    // reserve may name a model this account lacks.
+    const servesReserve = agent === 'claude'
+    if (!seed || (!answer && (servesReserve ? installed === false : !installed || isLooking))) {
       return seed
     }
     return answer

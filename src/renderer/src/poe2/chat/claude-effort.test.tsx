@@ -33,13 +33,11 @@ afterEach(async () => {
   vi.useRealTimers()
 })
 
-function menu(picks: Record<string, string>) {
-  for (const [id, value] of Object.entries(picks)) {
-    rememberAiOption('claude', id, value)
+function menu(picks: Record<string, string>, id: 'claude' | 'chatgpt' = 'claude') {
+  for (const [option, value] of Object.entries(picks)) {
+    rememberAiOption(id, option, value)
   }
-  const hook = renderHook(() =>
-    useLaunchOptions(aiById('claude'), { installed: true, signedIn: true })
-  )
+  const hook = renderHook(() => useLaunchOptions(aiById(id), { installed: true, signedIn: true }))
   const option = (id: string) => {
     const found = hook.result.current.snapshot.find((entry) => entry.id === id)
     return found?.kind.type === 'select' ? { ...found, kind: found.kind } : undefined
@@ -150,4 +148,14 @@ it('offers the effort of the default model without naming a level nobody picked'
   expect(option('model')?.kind.currentValue).toBeUndefined()
   expect(option('effort')?.kind.currentValue).toBe('high')
   expect(hook.result.current.launchOptions).toEqual({ effort: 'high' })
+})
+
+it('offers no ChatGPT model of the reserve while the account list is looked for', async () => {
+  const account = { id: 'b', person: 'someone', ai: 'chatgpt', active: true } as Poe2Account
+  useAccountsState.setState({ state: { accounts: [account], withoutAccount: [] } })
+  ask.mockReturnValue(new Promise(() => {}))
+  const { hook, option, open } = menu({}, 'chatgpt')
+  await open()
+  expect(hook.result.current.models?.isLooking).toBe(true)
+  expect(option('model')?.kind.choices).toEqual([])
 })

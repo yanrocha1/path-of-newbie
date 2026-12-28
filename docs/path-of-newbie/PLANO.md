@@ -1,6 +1,6 @@
 # Plano
 
-Situação da versão 0.9.0, em dezembro de 2026.
+Situação da versão 0.10.0, em dezembro de 2026.
 
 **A direção:** o app tem de ser útil sem IA nenhuma. A IA é um extra.
 
@@ -16,6 +16,10 @@ Situação da versão 0.9.0, em dezembro de 2026.
 - Pinturas e símbolos próprios de cada classe.
 - **Uma conversa por build:** cada build tem a sua, que continua sempre; sem build, uma geral. Conversa longa se resume sozinha, e as antigas ficam no histórico.
 - Jogando, Build e Árvore mostram a build de verdade, calculada pelo motor do Path of Building dentro do app.
+- **Você usa e Objetivo:** as peças da pessoa e as da build ficam em quadros separados, com Conjunto 1 e 2, e os números são os do conjunto na tela.
+- **Pontos por conjunto de armas:** quantos cada um tem, por que um parou e o que devolver. A pessoa pode informar o número que o jogo mostra.
+- **A build dentro do jogo:** o app grava o arquivo que o planejador do próprio jogo mostra, e ele acompanha as mudanças da build.
+- **O que o jogo já diz:** recompensas de pontos da campanha, pontos do Atlas, tempo e mortes do último mapa e filtro errado se marcam sozinhos pelo registro.
 - Ajustes em janela, com perfil, jeito de falar e "esquecer o que sabe de mim". Se o app fechar no meio, ele pergunta ao abrir se deve terminar; sozinho, não apaga nada.
 - A IA lê, muda e abre coisas no PC pedindo antes. A pessoa escolhe, em cada conversa, o quanto ela faz sozinha, e em Ajustes quais pastas já ficam liberadas para ler.
 - Relatar um problema pelo besouro, com os dados pessoais cortados antes. Só sai quando a pessoa aperta Mandar.
@@ -33,13 +37,12 @@ Situação da versão 0.9.0, em dezembro de 2026.
 - **Filtro de itens da build:** desligado de início. Um arquivo só do app na pasta do jogo, por cima do filtro da pessoa, que muda com o nível e a fase (`src/main/poe2/session-help`). Acompanha as versões do NeverSink quando a pessoa aceita (`src/main/poe2/neversink`).
 - Últimos avisos do app, e um lembrete de olhar os vendedores ao subir de nível.
 - Janelinha por cima do jogo e segunda tela.
-- Atlas por build: pontos, rota pelo que a pessoa quer e importação de rota. Os pontos do mapa ainda precisam de um arquivo que a pessoa traz.
+- **Atlas:** a árvore principal é um mapa que se arrasta e dá zoom, com o próximo ponto e a opção a escolher. Uma rota para cada mecânica, rota pelo que a pessoa quer e importação de rota. Os personagens da mesma liga podem usar um Atlas só.
 
 ## Falta
 
 - **Provar no Windows, com o jogo, o site de trocas e as contas de verdade.** A lista inteira, em ordem, está no [roteiro de prova](provas/090-roteiro-windows.md).
 - A lista de Compras e o conjunto com uma IA de verdade, e ver como o site responde quando um item já vendeu ([Compras](COMPRAS.md)).
-- Uma fonte dos pontos do Atlas que possa ir junto com o app ([Atlas](ATLAS.md)).
 - Levar para as telas, sem IA, mais do que hoje só a conversa responde.
 - Polimento: animações leves e textos.
 

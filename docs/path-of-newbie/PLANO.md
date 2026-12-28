@@ -1,6 +1,6 @@
 # Plano
 
-Situação da versão 0.10.1, em dezembro de 2026.
+Situação da versão 0.10.2, em dezembro de 2026.
 
 **A direção:** o app tem de ser útil sem IA nenhuma. A IA é um extra.
 
@@ -37,7 +37,7 @@ Situação da versão 0.10.1, em dezembro de 2026.
 - **Filtro de itens da build:** desligado de início. Um arquivo só do app na pasta do jogo, por cima do filtro da pessoa, que muda com o nível e a fase (`src/main/poe2/session-help`). Acompanha as versões do NeverSink quando a pessoa aceita (`src/main/poe2/neversink`).
 - Últimos avisos do app, e um lembrete de olhar os vendedores ao subir de nível.
 - Janelinha por cima do jogo e segunda tela.
-- **Atlas:** a árvore principal é um mapa que se arrasta e dá zoom, com o próximo ponto e a opção a escolher. Uma rota para cada mecânica, rota pelo que a pessoa quer e importação de rota. Os personagens da mesma liga podem usar um Atlas só.
+- **Atlas:** a árvore principal é um mapa que se arrasta e dá zoom, com o próximo ponto e a opção a escolher. Uma rota para cada mecânica, rota pelo que a pessoa quer e importação de rota. Os personagens da mesma liga usam um Atlas só, sem pergunta: pontos, rota e passos.
 
 ## Falta
 

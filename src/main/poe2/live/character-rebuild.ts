@@ -55,10 +55,7 @@ export class Rebuild extends RebuildState {
   aside(line: Aside): void {
     this.book.add(line)
     this.giveAsides()
-  }
-
-  told(): void {
-    this.giveAsides()
+    this.book.passed()
   }
 
   private forget(who: string): void {

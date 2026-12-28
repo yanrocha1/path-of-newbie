@@ -192,6 +192,16 @@ export class RebuildState {
     }
   }
 
+  /** `who`: of a level, which may be of a friend; without it, a point, which never is. */
+  told(who?: string): void {
+    const [only] = this.viable
+    const isOwn = who === undefined || (only !== undefined && this.ownerOf(only) === who)
+    if (only && isOwn && this.viable.length === 1 && this.before === null) {
+      this.book.told(only.key)
+    }
+    this.giveAsides()
+  }
+
   private giveTo(thread: Thread): void {
     this.book.give(thread.key, this.characterOf(thread).level)
   }
@@ -209,6 +219,12 @@ export class RebuildState {
       characters: [...this.threads.values()].map((thread) => this.characterOf(thread)),
       current,
       owner: this.ownerNow(current),
+      owners: new Map(
+        [...this.threads.values()].flatMap((thread) => {
+          const who = this.ownerOf(thread)
+          return who === null ? [] : [[thread.key, who] as const]
+        })
+      ),
       now: this.stretch === null ? this.opened : pickAfter(this.lastAt),
       isToldNow: this.stretch !== null || said !== undefined || this.opened === null,
       opened: this.opened,
@@ -216,6 +232,7 @@ export class RebuildState {
       reached: this.book.all(),
       usefulAreas: this.book.useful,
       atlas: atlas.map((line) => ({ line, who: this.book.atlas.get(line) ?? null })),
+      lostPlaces: this.book.lost,
       people: peopleOf(this.threads.values(), this.answers.owners, [
         ...this.begunAgain,
         ...this.asked

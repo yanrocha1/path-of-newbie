@@ -14,6 +14,7 @@ export type LiveForSession = {
   readonly isBuildGone: (buildKey: string | null) => Promise<boolean>
   readonly measure: MeasurePiece
   readonly isGameOpen: () => boolean | null
+  readonly launchedAt: () => number | null
   readonly onChanged: (listener: () => void) => void
   /** The game is no longer followed: what was kept of the person goes. */
   readonly onForget: (listener: () => Promise<boolean>) => void
@@ -22,7 +23,7 @@ export type LiveForSession = {
 /** The person in play, for the filter and the vendors: with the build they play, even while another one
  *  is on the screens. */
 export function liveForSession(of: {
-  readonly desk: Pick<LiveDesk, 'state' | 'who'>
+  readonly desk: Pick<LiveDesk, 'state' | 'who'> & Partial<Pick<LiveDesk, 'launchedAt'>>
   readonly service: Pick<PobEngineService, 'readAs'>
   readonly played: () => Promise<Played>
   readonly own: (now: Played) => Promise<OwnForCopied | null>
@@ -68,6 +69,7 @@ export function liveForSession(of: {
       return reading?.status === 'calculated' ? reading.values.status : null
     },
     isGameOpen: () => desk.state().playTime?.isOpen ?? null,
+    launchedAt: () => desk.launchedAt?.() ?? null,
     onChanged: (listener) => void listeners.add(listener),
     onForget: (listener) => void forgetters.add(listener)
   }

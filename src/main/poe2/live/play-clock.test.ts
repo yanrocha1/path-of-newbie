@@ -54,6 +54,8 @@ const ana = (level: number, levelAt: string, more: Partial<Rebuilt> = {}): Rebui
   reached: new Map(),
   usefulAreas: new Set(),
   atlas: [],
+  lostPlaces: new Set(),
+  owners: new Map(),
   ...more
 })
 

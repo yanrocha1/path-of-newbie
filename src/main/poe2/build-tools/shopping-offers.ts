@@ -217,7 +217,7 @@ export async function pickPiece(
     numbersText(table, isShown),
     made.told,
     ...(best ? [best.told] : []),
-    `It is in the "Compras" ("Shopping") tab too: ${adTitle(made.ad)}, ${amount} ${currency}${currency === list.currency ? '' : `, about ${costNow} ${list.currency}`}. After it, ${leftBeside(done ?? list, null)} ${list.currency} would be left.`,
+    `It is in the "O que melhorar" ("What to improve") tab too: ${adTitle(made.ad)}, ${amount} ${currency}${currency === list.currency ? '' : `, about ${costNow} ${list.currency}`}. After it, ${leftBeside(done ?? list, null)} ${list.currency} would be left.`,
     ...(done ? [balanceWords(done)] : []),
     ...shortOf(after.measured).filter((line) => !line.startsWith('It is short')),
     `Say in one line why this one.${isShown ? ' Do not write its numbers again: the player sees them.' : ''}`

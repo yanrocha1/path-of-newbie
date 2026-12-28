@@ -1,6 +1,6 @@
 import type { ptShopping } from './pt-shopping'
 
-/** The Shopping tab: the list made in the conversation. */
+/** The tab What to improve: the next thing, and the list made in the conversation. */
 export const enShopping: typeof ptShopping = {
   shopEmpty: 'Say how much you have and the AI puts what to buy in order.',
   shopEmptyBlock:

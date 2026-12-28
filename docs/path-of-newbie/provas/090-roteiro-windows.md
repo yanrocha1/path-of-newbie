@@ -111,7 +111,7 @@ No máximo oito buscas. Cada Ctrl+C num item novo é uma, e cada Conferir melhor
 | 4     | Bota, luva ou peitoral com linhas medianas                                   | Acha vários e dá uma faixa                                           |
 | 5     | Arma com dano alto                                                           | O começo da faixa bate com armas parecidas no navegador              |
 | 6     | Único com número variável alto                                               | O número alto está pedido inteiro                                    |
-| 7     | Peça marcada **Comprei** na lista de Compras                                 | Dentro do app, "Você pagou" certo                                    |
+| 7     | Peça marcada **Comprei** na lista de O que melhorar                                 | Dentro do app, "Você pagou" certo                                    |
 | 8     | Peça boa ainda não copiada, e a pergunta à IA: "por quanto vendo este item?" | A IA não diz preço abaixo do menor número do cartão                  |
 
 O cartão por cima do jogo tem o mesmo tamanho e lugar em 100%, 125% e 150%, e o número cabe em uma linha. Se vender depois, anote por quanto.

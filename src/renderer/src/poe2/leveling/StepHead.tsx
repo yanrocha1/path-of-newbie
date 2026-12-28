@@ -9,12 +9,18 @@ import { useTipAnchor } from '../game-tip/use-tip-anchor'
 import { useText } from '../i18n/use-text'
 import { useMoveOnChange } from '../motion/use-motion'
 import { Icon } from '../shell/Icon'
+import { Button } from '../system/Button'
+import { ScreenTitle } from '../system/ScreenTitle'
+import { emberOf } from '../system/Titled'
 import { chooseOption, markStep } from './leveling-store'
 import { isDone } from './road-plan'
 import { showPlaceOf } from './shown-places'
 import { shortOption } from './short-names'
 import { StepNote } from './StepNote'
 import { DID, type LevelingWords } from './step-words'
+
+/** Longer than this, it would not be alone on its line. */
+const SHORT_NAME = 22
 
 const ARRIVES = [
   { opacity: 0.1, transform: 'translateY(0.45em)' },
@@ -40,7 +46,7 @@ function Option(props: {
     <li>
       <button
         type="button"
-        className="item"
+        className="lv-option"
         aria-pressed={isTaken}
         data-advised={isAdvised || undefined}
         {...tip}
@@ -78,14 +84,13 @@ export function DidButton({ step }: { step: LevelingStep }): React.JSX.Element {
   const { t } = useText()
   const done = isDone(step)
   return (
-    <button
-      type="button"
-      className={done ? 'secondary' : 'primary'}
+    <Button
+      className="lv-did"
+      symbol={done ? 'undo' : 'accept'}
       onClick={() => void markStep(step.id, !done)}
     >
-      <Icon name={done ? 'undo' : 'accept'} size={18} inherit />
       {t(done ? 'levelUnmark' : DID[step.kind])}
-    </button>
+    </Button>
   )
 }
 
@@ -95,33 +100,44 @@ export function Why({ text }: { text: string }): React.JSX.Element {
   return <span {...tip}>{text}</span>
 }
 
+/** Its parts in one sentence, or in two when the next begins like one. */
+const oneLine = (parts: readonly string[]): string | null =>
+  parts.reduce((said, part) => `${said}${/^\p{Lu}/u.test(part) ? '. ' : ', '}${part}`, '').slice(2) ||
+  null
+
 /** One step as the title of the screen. */
 export function StepHead(props: {
   step: LevelingStep
   words: LevelingWords
-  eyebrow: React.ReactNode
+  above: string
   children: React.ReactNode
 }): React.JSX.Element {
   const { step, words } = props
   const { t } = useText()
   const { name, why } = words.step(step)
-  const { text, how, hides } = words.note(step)
-  const title = useRef<HTMLHeadingElement>(null)
+  const { parts, how, hides } = words.note(step)
+  const [first, last] = emberOf(name)
+  const title = useRef<HTMLDivElement>(null)
   useMoveOnChange(title, step.id, ARRIVES, { duration: 280 })
   return (
     <>
-      {props.eyebrow}
-      <h1 ref={title} data-long={name.length > 22 || undefined}>
-        {name}
-      </h1>
-      <StepNote
-        id={step.id}
-        note={text}
-        hides={hides}
-        how={how}
-        where={t('levelWhere')}
-        onWhere={() => showPlaceOf(step.id)}
-      />
+      <div ref={title}>
+      <ScreenTitle
+        above={props.above}
+        title={first}
+        ember={last ?? undefined}
+        long={name.length > SHORT_NAME}
+      >
+        <StepNote
+          id={step.id}
+          note={oneLine(parts)}
+          hides={hides}
+          how={how}
+          where={t('levelWhere')}
+          onWhere={() => showPlaceOf(step.id)}
+        />
+      </ScreenTitle>
+      </div>
       {how || why ? (
         <p className="lv-more">
           {how ? <span className="lv-how">{how}</span> : null}

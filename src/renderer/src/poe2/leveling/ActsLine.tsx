@@ -24,9 +24,7 @@ export function ActsLine(props: {
           onClick={() => props.onLook(id)}
         >
           {state === 'done' && id !== props.home ? (
-            <i className="lv-mark" aria-hidden="true">
-              <Icon name="accept" size={12} inherit />
-            </i>
+            <Icon name="accept" size={20} inherit />
           ) : null}
           {props.words.act(id)}
         </button>

@@ -1,7 +1,7 @@
 import type { LevelingText } from '../../../../shared/poe2/leveling'
 
 const both = (pt: string, en: string): LevelingText => ({ pt, en })
-const SPIRIT = (n: number): LevelingText => both(`+${n} de Spirit`, `+${n} Spirit`)
+const SPIRIT = (n: number): LevelingText => both(`+${n} Spirit`, `+${n} Spirit`)
 
 /** The bonuses of the campaign in the few words that fit the road, by their step's id. */
 const BONUSES: Readonly<Record<string, LevelingText>> = {

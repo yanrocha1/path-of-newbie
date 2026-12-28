@@ -18,7 +18,9 @@ import {
   pretendStats
 } from '../playing/pretend-build.fixture-data'
 import { pretendAlso, type MainAnswers } from '../playing/pretend-main.fixture-data'
+import { useLeveling } from '../leveling/leveling-store'
 import { usePoe2Preferences } from '../preferences/preferences-store'
+import { APPROVED_ROAD, APPROVED_ROAD_LEVEL } from './approved-leveling.fixture-data'
 
 const TREE = savedTree as unknown as Poe2CompactTree
 const START = 54447
@@ -260,21 +262,22 @@ const { build: APPROVED, taken: TAKEN } = buildOf(TREE)
 export { APPROVED }
 
 const PIECES: OwnPieces = { ...NO_PIECES, worn: WORN, everyone: WORN.length }
-const FOLLOWED = {
+const followedAt = (level: number) => ({
   ...LIVE_OFF,
   on: true,
   ai: 'on' as const,
   className: 'lich' as const,
   characters: [
-    { id: 'one', name: '', className: 'lich' as const, level: LEVEL, points: TAKEN.length }
+    { id: 'one', name: '', className: 'lich' as const, level, points: TAKEN.length }
   ],
   character: {
-    level: LEVEL,
+    level,
     taken: TAKEN,
     source: 'game-log' as const,
     at: '2026-01-01T00:00:00Z'
   }
-}
+})
+const FOLLOWED = followedAt(LEVEL)
 const calculated = { status: 'calculated' as const, phaseKey: 'pretend' }
 
 /** What the main process would answer about this person. */
@@ -309,4 +312,17 @@ export function showApproved(story: Story = {}): void {
   usePoe2Preferences.setState({ chatOpen: false })
   pretendAlso(APPROVED_MAIN)
   tellApproved()
+}
+
+/** The same person some levels before, on the road. */
+export function showApprovedRoad(story: Story = {}): void {
+  showApproved({ tab: 'leveling', ...story })
+  const followed = followedAt(APPROVED_ROAD_LEVEL)
+  pretendAlso({
+    poe2Live: { ...APPROVED_MAIN.poe2Live, get: async () => followed },
+    poe2Leveling: { get: async () => APPROVED_ROAD }
+  })
+  useLive.setState({ state: followed })
+  useLeveling.setState({ plan: APPROVED_ROAD, isRead: true, failed: false })
+  usePoe2Preferences.setState({ levelingView: 'road', spoilers: false })
 }

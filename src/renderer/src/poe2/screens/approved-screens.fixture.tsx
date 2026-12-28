@@ -11,15 +11,17 @@ import {
   APPROVED_BOT,
   APPROVED_MAIN,
   showApproved,
+  showApprovedRoad,
   tellApproved
 } from './approved-screens.fixture-data'
 
 const approved = (
   story: Story,
-  whose: 'own' | 'goal' = 'own'
+  whose: 'own' | 'goal' = 'own',
+  showStory = showApproved
 ): ReturnType<typeof defineFixture> => {
   const show = (): void => {
-    showApproved(story)
+    showStory(story)
     showGearOf(whose)
   }
   return defineFixture({
@@ -83,4 +85,6 @@ export const build = approved({ tab: 'build' })
 export const buildEnglish = approved({ tab: 'build', language: 'en' })
 export const buildGoal = approved({ tab: 'build' }, 'goal')
 export const buildGoalEnglish = approved({ tab: 'build', language: 'en' }, 'goal')
+export const leveling = approved({}, 'own', showApprovedRoad)
+export const levelingEnglish = approved({ language: 'en' }, 'own', showApprovedRoad)
 export const buildWithChat = talking('pt', 'build')

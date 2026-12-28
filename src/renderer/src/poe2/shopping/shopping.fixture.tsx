@@ -1,4 +1,4 @@
-// The Shopping tab with invented lists: nobody's items, prices or links.
+// The tab What to improve with invented lists: nobody's items, prices or links.
 import {
   tally,
   type Offer,

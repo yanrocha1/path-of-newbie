@@ -271,7 +271,7 @@ async function give(
   return [
     numbersText(table, saysSomething(table)),
     ...links.map(({ receipt }) => receipt),
-    `${unsure.length > 0 ? 'The best set found' : 'The whole set was read on the site a moment ago and'} closes: ${lackWords(lacksOf(picked.balance)) || 'nothing is missing'}. It costs ${money(picked.set.cost)} ${list.currency}. The player sees one button for each link here and in the "Compras" ("Shopping") tab, in this order:`,
+    `${unsure.length > 0 ? 'The best set found' : 'The whole set was read on the site a moment ago and'} closes: ${lackWords(lacksOf(picked.balance)) || 'nothing is missing'}. It costs ${money(picked.set.cost)} ${list.currency}. The player sees one button for each link here and in the "O que melhorar" ("What to improve") tab, in this order:`,
     ...links.map(
       ({ place, ad }, at) =>
         `${at + 1}. ${place}: ${adTitle(ad)}, ${ad.amount} ${ad.currency}, ${spares.get(place)} substitutes`

@@ -226,7 +226,7 @@ export const minhaTela = defineFixture({
 
 ## Faixa das telas
 
-Jogando, Leveling, Build, Árvore e Compras; o app abre na Jogando. Quando a campanha termina, o Atlas entra no lugar da Leveling e guarda dentro dele o começo do endgame e a campanha. O topo (`shell/ShellTop.tsx`) fica por cima da tela, sem fundo: a logo, as telas e quem está jogando, que abre o perfil. Navegador, Documentos e Minhas builds são três símbolos pequenos antes do nome, com o nome na dica e no leitor de tela; um ponto no Documentos diz que a IA terminou um. A tela aberta é a escolhida: creme, com a linha embaixo. Com pouco espaço saem os símbolos; no celular, a faixa desce para o pé.
+Jogando, Leveling, Build, Árvore e O que melhorar; o app abre na Jogando. Quando a campanha termina, o Atlas entra no lugar da Leveling e guarda dentro dele o começo do endgame e a campanha. O topo (`shell/ShellTop.tsx`) fica por cima da tela, sem fundo: a logo, as telas e quem está jogando, que abre o perfil. Navegador, Documentos e Minhas builds são três símbolos pequenos antes do nome, com o nome na dica e no leitor de tela; um ponto no Documentos diz que a IA terminou um. A tela aberta é a escolhida: creme, com a linha embaixo. Com pouco espaço saem os símbolos; no celular, a faixa desce para o pé.
 
 À esquerda, a barra fina (`shell/ShellBar.tsx`) tem o bot, o relato de problema e os Ajustes. O bot abre e fecha a conversa, que é uma coluna e empurra a tela. Sem IA, o lugar do bot leva a escolher uma. O que uma tela precisa deixar livre está em `--shell-top` e `--shell-left`.
 
@@ -349,7 +349,7 @@ A regra dos grupos mora só em `tree/point-group.ts`, e o teste ao lado guarda a
 
 ![Meu personagem](visual/042/junta-4/arvore-ao-vivo-1440x900.webp)
 
-## Compras e Navegador
+## O que melhorar e Navegador
 
 Em Compras, a coisa grande é a peça para comprar agora, com três botões: abrir o item, Comprei e Já vendeu. Em cima, o que sobra do dinheiro e uma linha por resistência com tem, falta e folga, sempre em %; sem nada gasto, só o que você tem; com pouco espaço, essas linhas vão para baixo da peça, para os botões caberem sem rolar. As outras peças são uma linha cada. Substitutas aparecem só como número. Sem lista, há uma frase e um botão que começa a conversa. Nada na aba é de exemplo.
 
@@ -437,7 +437,7 @@ Na aba Jogando, com a conversa ao lado, a resposta fica embaixo do equipamento e
 
 ### Comparar os itens copiados
 
-Embaixo do item copiado, em Jogando, "Comparar os 10 copiados" abre a lista por cima da aba. O link fica mesmo depois de fechar o cartão. A lista mora ali porque é onde a pessoa está ao voltar do mapa; Últimos valores, em Compras, é só de preço, guarda dez e atravessa os dias.
+Embaixo do item copiado, em Jogando, "Comparar os 10 copiados" abre a lista por cima da aba. O link fica mesmo depois de fechar o cartão. A lista mora ali porque é onde a pessoa está ao voltar do mapa; Últimos valores, em O que melhorar, é só de preço, guarda dez e atravessa os dias.
 
 - **Uma coisa grande:** o primeiro, com foto, uma frase do que ele faz, o lugar, a peça que sai, o valor já calculado e "Estou usando". Os outros são uma linha cada, quatro à vista, e abrem com um clique.
 - **Só o que se sabe.** Sem saber o que a pessoa usa naquele lugar, o item vai para "Fora da ordem", sem número e com o motivo. Se nenhum melhora, a tela diz isso e nenhum fica grande.
@@ -507,7 +507,7 @@ Em "Vale vender", uma linha discreta diz por quanto anunciar: rápido e com calm
 
 ### Últimos valores
 
-Em cima, na aba Compras: os dez últimos itens que tiveram valor, guardados só neste PC. Aparecem três; "Ver todos" abre o resto, com as outras ligas embaixo, cada uma com o nome dela.
+Em cima, na aba O que melhorar: os dez últimos itens que tiveram valor, guardados só neste PC. Aparecem três; "Ver todos" abre o resto, com as outras ligas embaixo, cada uma com o nome dela.
 
 - Clicar abre a resposta que o item teve, com há quanto tempo. Nada é buscado sozinho; "Buscar outra vez" some em item de outra liga e, com a busca desligada, dá lugar ao botão que liga ali mesmo.
 - Se a nova busca não der certo, o valor antigo e a data dele ficam.
@@ -658,6 +658,6 @@ Antes e depois: o botão só aparece no cartão da build cujo personagem já tem
 - A tabela só aparece para quem pede números ou quando o assunto é trocar algo. Pergunta de orientação é respondida em texto, mesmo que a IA tenha feito a conta.
 - A tabela só tem o que serve para aquela build: com Chaos Inoculation a vida não é ganho nem perda, quem não usa Energy Shield não vê a linha, e o dano diz se é da pessoa ou dos minions. O que fica igual vem recolhido. Ganho e perda têm cor e sinal.
 - O que o motor não calcula é "não informado". Lados medidos com penalidades diferentes, ou com donos de dano diferentes, não ganham diferença.
-- A marca do caminho em uso não tem moldura e fica ao lado do nível em Build, Árvore e Compras, e sob o anel de pontos em Jogando. Só existe quando a build tem mais de um caminho. O botão ao lado dela volta ao original com um clique.
+- A marca do caminho em uso não tem moldura e fica ao lado do nível em Build, Árvore e O que melhorar, e sob o anel de pontos em Jogando. Só existe quando a build tem mais de um caminho. O botão ao lado dela volta ao original com um clique.
 - Em Minhas builds, "Caminhos" abre a lista dentro da própria tela, e apagar pergunta no próprio cartão.
 - Enquanto a IA pede permissão, em janela baixa os avisos somem para dar lugar ao pedido.

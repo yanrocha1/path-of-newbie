@@ -164,7 +164,7 @@ export const ptSettings = {
   forgetsDocs: 'Os documentos que a IA montou',
   forgetsAtlas: 'Suas respostas no Atlas',
   staysBuild: 'Suas builds, com os caminhos guardados e as trocas aceitas',
-  staysPieces: 'As peças que você usa e a lista de Compras',
+  staysPieces: 'As peças que você usa e a lista de O que melhorar',
   staysChats: 'As conversas, só para reler',
   staysAtlas: 'Os pontos e a rota do Atlas',
   forgetMeDone: 'Pronto. As próximas conversas começam sem nada disso.',

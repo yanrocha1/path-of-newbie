@@ -23,11 +23,11 @@ export type ShellTab = {
 
 export const TABS: readonly ShellTab[] = [
   { id: 'playing', label: 'playing', short: 'playing', icon: 'playing' },
-  { id: 'leveling', label: 'leveling', short: 'leveling', icon: 'otherWay' },
+  { id: 'leveling', label: 'leveling', short: 'leveling', icon: 'way' },
   { id: 'atlas', label: 'atlas', short: 'atlas', icon: 'atlas' },
   { id: 'build', label: 'build', short: 'build', icon: 'build' },
   { id: 'tree', label: 'tree', short: 'tree', icon: 'tree' },
-  { id: 'shop', label: 'shop', short: 'shop', icon: 'shop' },
+  { id: 'shop', label: 'shop', short: 'shopShort', icon: 'improve' },
   { id: 'web', label: 'web', short: 'webShort', icon: 'browser', small: true },
   { id: 'documents', label: 'documents', short: 'documentsShort', icon: 'documents', small: true },
   { id: 'builds', label: 'myBuilds', short: 'myBuilds', icon: 'followers', small: true }

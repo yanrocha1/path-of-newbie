@@ -18,7 +18,7 @@ const CHAT: GlanceChat = {
   title: 'Anel com resistência a fogo',
   question: 'Onde eu acho um anel com resistência a fogo?',
   answer:
-    'Procure um **Ruby Ring**: ele já vem com resistência a fogo.\n\n- Olhe primeiro nos vendedores da cidade.\n- Se nada servir, use a aba Compras.',
+    'Procure um **Ruby Ring**: ele já vem com resistência a fogo.\n\n- Olhe primeiro nos vendedores da cidade.\n- Se nada servir, use a aba O que melhorar.',
   problem: null
 }
 const inWindow = (view: 'second' | 'mini', story: Story, more?: () => void) =>

@@ -18,7 +18,7 @@ export const enPaths: Pick<Poe2Text, keyof typeof ptPaths> = {
   pathKeep: 'Keep',
   pathKept: 'Kept in My builds.',
   pathKeptShort: 'Kept',
-  pathNowInUse: 'In use in Playing, Build, Tree and Shopping.',
+  pathNowInUse: 'In use in Playing, Build, Tree and What to improve.',
   pathBack: 'Back to the original',
   pathNotUsed: 'This path could not be used now. Nothing changed.',
   pathNotDone: 'That did not work now. Try again.',

@@ -9,7 +9,7 @@ const at = (update: UpdateStep): VersionState => ({
     notes: {
       pt: [
         'O app agora se atualiza sozinho, com o seu clique.',
-        'A tela de Compras abre mais rápido.'
+        'A tela O que melhorar abre mais rápido.'
       ],
       en: ['The app now updates itself, when you press.', 'The Shop screen opens faster.']
     },

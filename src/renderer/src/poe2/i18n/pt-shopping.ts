@@ -1,4 +1,4 @@
-/** The Shopping tab: the list made in the conversation. */
+/** The tab What to improve: the next thing, and the list made in the conversation. */
 export const ptShopping = {
   shopEmpty: 'Diga quanto você tem e a IA monta a ordem do que comprar.',
   shopEmptyBlock:

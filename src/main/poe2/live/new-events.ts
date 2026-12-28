@@ -5,6 +5,7 @@ import type { LiveMemory } from './live-memory'
 import { joined } from './log-events'
 import { readLogLines, type DeathLine, type LogEvent, type OddLine } from './log-lines'
 import { notKnown, stampOf } from './log-overlap'
+import { beginningOfLog, gainsIn, gainsUntil, withGains, type GainLine } from './set-gains'
 import { readNextLines, type LogPlace } from './log-tail'
 import { beginningOf, readLogNotes, type LogNote } from './log-notes'
 import type { PassivePoints } from './passive-points'
@@ -21,6 +22,8 @@ export type NewsRead = {
   readonly deaths: readonly DeathLine[]
   /** All known now; the same list when none came. */
   readonly areas: readonly AreaLine[]
+  /** The same of the points of the campaign for the sets of weapons. */
+  readonly gains: readonly GainLine[]
   /** Every point of the Atlas known now. */
   readonly atlas: readonly AtlasLine[]
   /** The same ones when nothing came. */
@@ -36,6 +39,7 @@ export const isToKeep = (read: NewsRead, kept: LiveMemory, log: string): boolean
   read.events !== null ||
   read.deaths.length > 0 ||
   read.areas !== (kept.areas ?? NONE) ||
+  read.gains !== kept.gains ||
   read.signs?.list !== kept.signs?.list ||
   log !== kept.log ||
   (kept.place === null && read.place !== null)
@@ -71,6 +75,13 @@ export async function readNewEvents(
   const notes: LogNote[] = []
   let from: string | null = null
   const opened: string[] = []
+  const isUnread = !kept.gains && kept.place !== null && log === kept.log
+  const before = isUnread ? await gainsUntil(log, kept.place, isWanted) : []
+  if (!before) {
+    return null
+  }
+  let gains = kept.gains ?? before
+  let foundGains: GainLine[] = []
   const settle = (): void => {
     const now = stampOf(new Date())
     const from = { isSameLog, now }
@@ -79,6 +90,8 @@ export async function readNewEvents(
     const news = isFromStart ? notKnown(atlasLines!, foundInAtlas, from) : foundInAtlas
     atlasLines = news.length > 0 ? [...atlasLines!, ...news] : atlasLines
     foundInAtlas = []
+    gains = withGains(gains, foundGains, isFromStart)
+    foundGains = []
   }
   for (;;) {
     if (!isWanted()) {
@@ -95,7 +108,9 @@ export async function readNewEvents(
     }
     if (piece.isNewFile || place === null) {
       from ??= beginningOf(piece.text)
+      foundGains.push(...beginningOfLog(piece.text))
     }
+    foundGains.push(...gainsIn(piece.text))
     place = piece.place
     notes.push(...readLogNotes(piece.text))
     const lines: (LogEvent | OddLine)[] = []
@@ -131,6 +146,7 @@ export async function readNewEvents(
     heard,
     deaths,
     areas: withAreas(kept.areas ?? NONE, areas, [...openedIn(kept.events), ...opened]),
+    gains,
     atlas: atlasLines,
     signs,
     notes,

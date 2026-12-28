@@ -6,6 +6,7 @@ import type { LevelingActId } from '../leveling/leveling-types'
 import type { Poe2LiveCharacter } from './live-character'
 import type { LevelDone, LevelNews } from './level-news'
 import type { AheadWhere, LiveAhead } from './look-ahead'
+import { isRoom, isWeaponSet, type WeaponSet } from './said-rooms'
 import { isJewelSlot, isOwnSlot } from './own-pieces'
 import type {
   JewelSlot,
@@ -27,6 +28,7 @@ export const POE2_LIVE_CHANNELS = {
   correct: 'poe2Live:correct',
   mark: 'poe2Live:mark',
   undoMark: 'poe2Live:undoMark',
+  sayRoom: 'poe2Live:sayRoom',
   levelDone: 'poe2Live:levelDone',
   numbers: 'poe2Live:numbers',
   ahead: 'poe2Live:ahead',
@@ -256,6 +258,26 @@ export function isPointClick(value: unknown): value is PointClick {
   )
 }
 
+/** How many points the person read in the game that a set still takes; null takes that back. */
+export type RoomSaid = {
+  readonly of: string
+  readonly set: WeaponSet
+  readonly open: number | null
+}
+
+export function isRoomSaid(value: unknown): value is RoomSaid {
+  if (typeof value !== 'object' || value === null) {
+    return false
+  }
+  const { of, set, open, ...rest } = value as Record<string, unknown>
+  return (
+    isId(of) &&
+    isWeaponSet(set) &&
+    (open === null || isRoom(open)) &&
+    Object.keys(rest).length === 0
+  )
+}
+
 /** `whole`: the engine does not know it. `around`: it changes the points around it by a number the
  *  engine has no table for, as the timeless ones do. */
 export type JewelLeftOut = {
@@ -300,6 +322,8 @@ export type Poe2LiveApi = {
   mark: (click: PointClick) => Promise<LiveState>
   /** Puts back the last click in that character. */
   undoMark: (of: string) => Promise<LiveState>
+  /** In the character they saw. */
+  sayRoom: (said: RoomSaid) => Promise<LiveState>
   /** The person came in with a character the game told nothing of yet: of which kept build it is. */
   playing: (build: string) => Promise<LiveState>
   /** The person did what the level changed. */

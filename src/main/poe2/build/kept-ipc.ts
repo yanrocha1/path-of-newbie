@@ -1,5 +1,6 @@
 import { ipcMain } from 'electron'
 import { POE2_BUILD_CHANNELS, type Poe2BuildImportResult } from '../../../shared/poe2/build'
+import { keptRoomsIn } from '../../../shared/poe2/live/said-rooms'
 import { assertAppRenderer, failureResult, LONGEST_ID, withoutPlaces } from './build-ipc-guards'
 import type { Poe2BuildStore } from './build-store'
 import { isCharacterId, labelIn, markedIn, stageIn } from './kept-list'
@@ -77,6 +78,18 @@ export function registerKeptHandlers(store: Poe2BuildStore): void {
         throw new Error('Blocked by Path of Newbie: invalid points')
       }
       await withoutPlaces(() => store.edits.keepMarked(at, marked))
+    }
+  )
+  ipcMain.handle(
+    POE2_BUILD_CHANNELS.keepRooms,
+    async (event, importedAt: unknown, raw: unknown): Promise<void> => {
+      assertAppRenderer(event.sender)
+      const at = keptId(importedAt)
+      const rooms = keptRoomsIn(raw)
+      if (raw !== null && !rooms) {
+        throw new Error('Blocked by Path of Newbie: invalid points of a set')
+      }
+      await withoutPlaces(() => store.edits.keepRooms(at, rooms))
     }
   )
 }

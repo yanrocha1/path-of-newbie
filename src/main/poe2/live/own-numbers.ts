@@ -7,6 +7,7 @@ import { getPobEngineResourcePaths } from '../engine/pob-engine-paths'
 import type { PobEngineService } from '../engine/pob-engine-service'
 import { jewelsLeftOut } from './jewels-left-out'
 import { ownOnlyXml, progressAt, type Progress } from './own-only-xml'
+import type { EnteredAt } from '../../../shared/poe2/live/entered-at'
 import type { PassivePoints } from './passive-points'
 
 export type OwnCharacter = {
@@ -17,6 +18,8 @@ export type OwnCharacter = {
   readonly points: PassivePoints
   /** What the elemental resistances lose, by the areas of the game's log: only the AI's tools use it. */
   readonly penalty?: number | null
+  /** The level they were when each point went in. */
+  readonly enteredAt?: EnteredAt
 }
 
 const nothing = <T extends object>(all: T): T =>

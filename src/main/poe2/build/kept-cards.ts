@@ -79,7 +79,8 @@ export function keptBuilds(
     ...(entry.site && { origin: { kind: 'guide' as const, from: entry.site } }),
     characters: entry.characters,
     refused: entry.refused,
-    marked: entry.marked
+    marked: entry.marked,
+    ...(entry.rooms && { rooms: entry.rooms })
   }))
   return kept.toSorted((one, other) => Number(other.current) - Number(one.current))
 }
@@ -106,6 +107,7 @@ export type Bringing = {
    *  in its folder before it counts as brought. */
   readonly label?: string
   readonly marked?: KeptEntry['marked']
+  readonly rooms?: KeptEntry['rooms']
   readonly character?: string
   readonly prepare?: (id: string, build: Poe2Build, folder: string) => Promise<void>
 }
@@ -170,7 +172,8 @@ export function placeOf(
         characters: [
           ...new Set([...inside.flatMap((one) => one.entry.characters), ...entry.characters])
         ].slice(-MOST_LINKED),
-        marked: entry.marked ?? inside.find((one) => one.entry.marked)?.entry.marked ?? null
+        marked: entry.marked ?? inside.find((one) => one.entry.marked)?.entry.marked ?? null,
+        rooms: entry.rooms ?? inside.find((one) => one.entry.rooms)?.entry.rooms
       }),
       names: [...new Set([...lastingNames(owner), ...entry.names])].slice(0, MOST_NAMES)
     }
@@ -205,11 +208,12 @@ export function besideOthers(
 export function broughtAs(
   list: KeptList,
   id: string,
-  { label, marked, character }: Pick<Bringing, 'label' | 'marked' | 'character'>
+  { label, marked, rooms, character }: Pick<Bringing, 'label' | 'marked' | 'rooms' | 'character'>
 ): KeptList {
   const named = withEntry(list, id, {
     ...(label && { label: labelIn(label) }),
-    ...(marked && { marked })
+    ...(marked && { marked }),
+    ...(rooms && { rooms })
   })
   return character ? withCharacter(named, character, id) : named
 }

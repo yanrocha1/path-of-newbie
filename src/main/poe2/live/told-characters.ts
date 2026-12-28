@@ -44,6 +44,12 @@ export function caughtUp(thread: Thread, owner: Known | undefined): void {
   }
 }
 
+/** Whether the log tells every level of theirs, one by one: what the campaign gave is then all there. */
+export const isFollowed = (levels: readonly { readonly level: number }[]): boolean =>
+  levels.length > 0 &&
+  levels[0]!.level <= 2 &&
+  levels.every(({ level }, at) => level <= (levels[at - 1]?.level ?? level) + 1)
+
 export function characterOf(
   thread: Thread,
   owner: Known | undefined,

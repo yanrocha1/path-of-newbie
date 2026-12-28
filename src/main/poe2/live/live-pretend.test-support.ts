@@ -73,6 +73,12 @@ export function pretendLog(from = '2026/12/01 10:00:00') {
       said(`: ${name} (${className}) chegou ao nível ${level}`),
       log
     ),
+    /** The points of the campaign, as the game tells them: the common ones and those of the sets. */
+    given: (count: number) => (
+      said(`: You have received ${count} Passive Skill Points.`),
+      said(`: You have received ${count} Weapon Set Passive Skill Points.`),
+      log
+    ),
     area: (code: string, level: number) => (
       add(
         `1234567 2caa1afc [DEBUG Client 4242] Generating level ${level} area "${code}" with seed 123456789`

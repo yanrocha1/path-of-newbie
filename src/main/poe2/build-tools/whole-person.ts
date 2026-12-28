@@ -69,7 +69,7 @@ export function wholePerson(
     build: parsePob2Xml(xml, saved.build.source),
     isPenaltyUnknown: isBetween && !isKnown,
     notes: [
-      `Of the player: level ${own.level}, ${buildHasSets(saved.build) ? treePointsOf(own, withSets(own.points, saved.build, own.level)) : own.taken.length} passive points and the items kept in ${places.join(', ')}. Every other place counts as empty. ${jewels > 0 ? `Jewels of theirs counted: ${jewels}.` : 'No jewel is counted: they told of none.'}`,
+      `Of the player: level ${own.level}, ${buildHasSets(saved.build) ? treePointsOf(own, withSets(own.points, saved.build, own.level, own.enteredAt)) : own.taken.length} passive points and the items kept in ${places.join(', ')}. Every other place counts as empty. ${jewels > 0 ? `Jewels of theirs counted: ${jewels}.` : 'No jewel is counted: they told of none.'}`,
       withSkills
         ? `The skills are those of the build "${plainName(buildName)}" their level allows, not necessarily theirs.`
         : 'The skills of their build would need more Spirit than they have, so no skill is counted.',

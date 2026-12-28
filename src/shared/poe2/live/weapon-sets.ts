@@ -31,7 +31,8 @@ export const isPaid = (node: Poe2TreeNode | undefined): node is Poe2TreeNode =>
   node.kind !== 'mastery'
 
 /** The game puts these in every set, whatever the file writes. */
-const isAlwaysOfAll = ({ kind }: Poe2TreeNode): boolean => kind === 'keystone' || kind === 'jewel'
+export const isAlwaysOfAll = ({ kind }: Poe2TreeNode): boolean =>
+  kind === 'keystone' || kind === 'jewel'
 
 /** In which set each paid point of a tree is. */
 export function placedIn(tree: Poe2CompactTree, spec: Poe2TreeSpec): Placed {

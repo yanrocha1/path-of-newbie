@@ -1,14 +1,16 @@
 import { createHash } from 'node:crypto'
 import { treeIn, type Poe2Build } from '../../../shared/poe2/build'
 import { savedSelection } from '../../../shared/poe2/build/build-view'
-import type {
-  ToGameGain,
-  ToGameGem,
-  ToGameLook,
-  ToGamePoint,
-  ToGameWhy
+import {
+  ABOUT_KEY,
+  type ToGameGain,
+  type ToGameGem,
+  type ToGameLook,
+  type ToGamePoint,
+  type ToGameWhy
 } from '../../../shared/poe2/to-game'
 import type { PlannerClass, PlannerGameData } from '../build/planner-game-data'
+import type { Poe2CompactTree } from '../../../shared/poe2/tree'
 import { attributeNote, plainNote } from '../build/planner-words'
 import { sanitizePlainText } from '../build/pob-item-parser'
 import type { AcceptedGains } from './accepted-gains'
@@ -24,7 +26,7 @@ const ATTRIBUTE_NAMES = { str: 'Strength', dex: 'Dexterity', int: 'Intelligence'
 
 /** Everything of the build the game's file can tell, and how to write it. */
 export type PlannedFile = {
-  readonly look: Omit<ToGameLook, 'written'>
+  readonly look: Omit<ToGameLook, 'written' | 'hasPlace' | 'offers' | 'mayFollow'>
   /** The file's text, with the words the window gave to its entries. */
   readonly write: (notes: Readonly<Record<string, string>>) => string
 }
@@ -59,13 +61,15 @@ const entry = (
 export function plannedFile(
   build: Poe2Build,
   game: PlannerGameData,
-  accepted: AcceptedGains
+  accepted: AcceptedGains,
+  tree: Poe2CompactTree | null
 ): PlannedFile | null {
   const { stages, unsaid } = levelledStages(build)
   const isPlanner = build.source.kind === 'planner'
   const notes = build.source.kind === 'planner' ? build.source.plan.notes : []
   const own = whoIs(build, game)
-  const { points, stringIds, left: pointsLeft } = pointsIn(build, stages, own?.who ?? null, game)
+  const who = own?.who ?? null
+  const { points, stringIds, left: pointsLeft } = pointsIn(build, stages, who, game, tree)
   const gems = gemsIn(build, stages, game)
   const swapped = (gains: readonly ToGameGain[] | undefined): ToGameWhy =>
     gains ? { from: 'swap', gains } : null
@@ -133,6 +137,7 @@ export function plannedFile(
       gems: skills.filter(isAt(to)).length,
       items: items.filter(isAt(to)).length
     })),
+    isGuessed: tree !== null && !isPlanner && points.length > 0,
     points: shownPoints,
     skills,
     items,
@@ -156,6 +161,7 @@ export function plannedFile(
     )
     .digest('hex')
 
+  const link = build.source.kind === 'link' ? build.source.url : null
   const write: PlannedFile['write'] = (written) => {
     const wordsOf = (key: string): string =>
       Object.hasOwn(written, key) ? plainNote(written[key] ?? '') : ''
@@ -164,6 +170,8 @@ export function plannedFile(
     return `${JSON.stringify(
       {
         name: told.name,
+        ...(link ? { link } : {}),
+        ...(wordsOf(ABOUT_KEY) ? { description: wordsOf(ABOUT_KEY) } : {}),
         ...(own ? { ascendancy: own.id } : {}),
         passives: shownPoints.map((point) => {
           const { node, weaponSet, attribute, key } = point

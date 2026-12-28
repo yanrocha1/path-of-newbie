@@ -111,6 +111,21 @@
   color: var(--poe2-quiet);
   opacity: 1;
 }
+.po-field textarea {
+  flex: 1;
+  min-width: 0;
+  padding: var(--poe2-space-1) 0;
+  border: 0;
+  outline: none;
+  resize: none;
+  background: none;
+  color: var(--poe2-text);
+  font: inherit;
+}
+.po-field textarea::placeholder {
+  color: var(--poe2-quiet);
+  opacity: 1;
+}
 .po-field-box:has(:disabled) {
   background: color-mix(in srgb, var(--poe2-raised) 50%, transparent);
 }
@@ -183,6 +198,22 @@
 }
 .po-switch[aria-busy='true']::after {
   animation: po-breathe 0.8s ease-in-out infinite alternate;
+}
+.po-slide {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--poe2-space-2);
+  color: var(--poe2-text);
+}
+.po-slide > input {
+  width: calc(var(--poe2-unit) * 11);
+  height: var(--poe2-press);
+  accent-color: var(--poe2-chosen);
+  cursor: pointer;
+}
+.po-slide > span {
+  min-width: 3em;
+  text-align: right;
 }
 .po-pick {
   position: relative;

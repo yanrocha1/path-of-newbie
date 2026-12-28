@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import type { GlanceView } from '../../../../shared/poe2/windows/glance'
 import { LEAST_OPACITY } from '../../../../shared/poe2/windows/windows-state'
-import { AgentFace } from '../agent/AgentFace'
+import { BOT_OF_FACE } from '../agent/bot-look'
+import { Bot } from '../system/Bot'
 import { CopiedItem } from '../copied-item/CopiedItem'
 import { textsIn } from '../i18n/texts'
 import { jewelNote } from '../live/jewel-note'
@@ -62,7 +63,7 @@ export function MiniView(view: GlanceView): React.JSX.Element {
       lang={snapshot?.language === 'en' ? 'en' : 'pt-BR'}
     >
       <header>
-        <AgentFace face={snapshot?.agent.face ?? 'newbie'} size={20} />
+        <Bot look={BOT_OF_FACE[snapshot?.agent.face ?? 'newbie']} size={32} silent />
         <span className="who" role="status">
           {answering ? t('winAnswering') : (snapshot?.agent.name ?? '')}
         </span>

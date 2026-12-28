@@ -17,6 +17,7 @@ import { SLOT_WORDS } from '../live/slot-words'
 import { ValueLines } from '../prices/ValueLines'
 import { Ember } from '../shell/Ember'
 import { Icon } from '../shell/Icon'
+import { Engraving } from '../system/Engraving'
 import { fewReasons } from './over-reasons'
 import '../styles/poe2-edges.css'
 import '../styles/poe2-over.css'
@@ -56,7 +57,7 @@ function Answer({ said, more }: { said: CopiedSaid; more?: string | null }): Rea
   return (
     <>
       <h1 data-tone={tone}>
-        <Icon name={icon} size={24} inherit />
+        <Icon name={icon} size={28} inherit />
         {answer}
       </h1>
       {text ? (
@@ -153,6 +154,7 @@ function Over({ card, texts }: { card: CopiedItemCard; texts: Poe2Texts }): Reac
   }
   return (
     <section className="copied-item over-item" role="status" aria-label={t('copiedTitle')}>
+      <Engraving />
       <header>
         <Drawing head={card.head} about={card.about} />
         <span className="copied-name" data-rarity={card.head.rarity}>
@@ -161,7 +163,7 @@ function Over({ card, texts }: { card: CopiedItemCard; texts: Poe2Texts }): Reac
         </span>
       </header>
       {value.price || value.worth || (card.asksWorth && worth?.is !== 'identify') ? (
-        <div className="over-value">
+        <div className="copied-price over-value">
           <ValueLines card={{ ...value, head: card.head }} texts={texts} large />
         </div>
       ) : null}

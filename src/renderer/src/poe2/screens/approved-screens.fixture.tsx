@@ -5,6 +5,10 @@ import { defineFixture } from '../../component-fixtures/component-fixture'
 import { scene } from '../chat/ChatPanel.fixture'
 import { showGearOf } from '../build/gear-view'
 import { Full, pause, type Story } from '../playing/pretend-app.fixture-data'
+import { useCopiedItem } from '../copied-item/copied-item-store'
+import { usePoe2Preferences } from '../preferences/preferences-store'
+import { useWindows } from '../windows/windows-store'
+import { useSettingsPlace, type SettingsPageId } from '../settings/settings-place'
 import { Poe2Shell } from '../shell/Poe2Shell'
 import {
   APPROVED,
@@ -16,7 +20,8 @@ import {
 
 const approved = (
   story: Story,
-  whose: 'own' | 'goal' = 'own'
+  whose: 'own' | 'goal' = 'own',
+  after?: () => Promise<void>
 ): ReturnType<typeof defineFixture> => {
   const show = (): void => {
     showApproved(story)
@@ -31,6 +36,7 @@ const approved = (
       await pause()
       await pause()
       await pause()
+      await after?.()
     },
     render: () => (
       <Full>
@@ -84,3 +90,29 @@ export const buildEnglish = approved({ tab: 'build', language: 'en' })
 export const buildGoal = approved({ tab: 'build' }, 'goal')
 export const buildGoalEnglish = approved({ tab: 'build', language: 'en' }, 'goal')
 export const buildWithChat = talking('pt', 'build')
+
+/** The settings over the tab, at the top of the page and at its end. */
+const settings = (language: 'pt' | 'en', page: SettingsPageId = 'general', toEnd = false) =>
+  approved({ tab: 'playing', over: 'settings', language, asksSite: true }, 'own', async () => {
+    useCopiedItem.setState({ state: { on: true, broken: false, card: null, asksSite: true } })
+    useWindows.setState(({ state }) => ({
+      state: state && { ...state, over: { ...state.over, on: true } }
+    }))
+    usePoe2Preferences.setState({ lastMap: true, spoilers: false })
+    useSettingsPlace.setState({ open: true, page, menu: false })
+    await pause()
+    const scroller = document.querySelector('.settings-body .po-window > div > div')
+    scroller?.scrollTo(0, toEnd ? scroller.scrollHeight : 0)
+  })
+export const settingsGeneral = settings('pt')
+export const settingsGeneralEnglish = settings('en')
+export const settingsGeneralEnd = settings('pt', 'general', true)
+export const settingsAgent = settings('pt', 'agent')
+export const settingsAccounts = settings('pt', 'accounts')
+export const settingsLook = settings('pt', 'look')
+export const settingsFilter = settings('pt', 'filter')
+export const settingsNotebook = settings('pt', 'notebook')
+export const settingsCharacter = settings('pt', 'character')
+export const settingsData = settings('pt', 'data')
+export const settingsAbout = settings('pt', 'about')
+export const settingsFolders = settings('pt', 'folders')

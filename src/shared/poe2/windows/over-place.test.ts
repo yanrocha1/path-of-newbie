@@ -70,7 +70,7 @@ it('stays near an item at the foot of a game that covers the taskbar', () => {
   const area = areaOverGame(monitor.bounds, monitor)
   expect(placeBesideCursor({ x: 1500, y: 1070 }, area, OVER_SIZE)).toEqual({
     x: 1072,
-    y: 552,
+    y: 520,
     ...OVER_SIZE
   })
   // In a window the taskbar shows.

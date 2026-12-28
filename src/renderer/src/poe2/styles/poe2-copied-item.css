@@ -1,12 +1,29 @@
-/* The item the person copied: in the small window over the game and above the conversation. */
+/* The item the person copied, on one leather: in the app, in the small window and over the game. */
 .poe2 .copied-item {
+  position: relative;
   display: flex;
   flex: 1;
   flex-direction: column;
   min-height: 0;
-  background: var(--poe2-background);
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--poe2-engraving) 50%, var(--poe2-background));
+  border-radius: var(--poe2-cut-big);
+  corner-shape: bevel;
+  background: radial-gradient(
+    ellipse at 50% 40%,
+    var(--poe2-leather),
+    var(--poe2-leather-edge) 80%
+  );
   color: var(--poe2-text);
-  font-size: 14px;
+  font: var(--poe2-letter-2);
+}
+.poe2 .copied-item > .po-engraving {
+  width: 132%;
+  opacity: 0.11;
+  pointer-events: none;
+}
+.poe2 .copied-item > :not(.po-engraving) {
+  position: relative;
 }
 .poe2 .copied-item .sr-only {
   position: absolute;
@@ -20,38 +37,36 @@
   display: flex;
   flex: none;
   align-items: center;
-  gap: var(--poe2-space-2);
-  padding: var(--poe2-space-1) var(--poe2-space-1) var(--poe2-space-1) var(--poe2-space-2);
+  gap: var(--poe2-space-3);
+  padding: var(--poe2-space-3) var(--poe2-space-3) var(--poe2-space-1);
 }
 .poe2 .copied-image {
-  --tone: var(--poe2-frame);
   display: grid;
   flex: none;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
   place-items: center;
-  width: 40px;
-  height: 40px;
-  border: 1px solid color-mix(in srgb, var(--tone) 80%, black);
-  background: var(--poe2-well);
+  width: calc(var(--poe2-unit) * 4.5);
+  height: calc(var(--poe2-unit) * 4.5);
+  border-radius: var(--poe2-corner);
+  background: var(--poe2-place);
+  box-shadow: inset 0 0 0 1px var(--tone, var(--poe2-place-line));
   color: var(--poe2-focus);
 }
-.poe2 .copied-item [data-rarity='magic'] {
-  --tone: #8d99e0;
-}
-.poe2 .copied-item [data-rarity='rare'] {
-  --tone: #c79a57;
-}
-.poe2 .copied-item [data-rarity='unique'] {
-  --tone: #e0763a;
-}
 .poe2 .copied-image img {
-  max-width: 30px;
-  max-height: 30px;
+  width: 88%;
+  height: 88%;
+  object-fit: contain;
+  filter: brightness(1.32) contrast(1.04) var(--poe2-shadow-piece);
+}
+/* Long and thin: across the place, so that it is seen. */
+.poe2 .copied-image[data-kind='wand'] img {
+  height: 112%;
+  filter: brightness(1.7) var(--poe2-shadow-piece);
+  rotate: 38deg;
 }
 .poe2 .copied-name {
-  --tone: var(--poe2-text);
   flex: 1;
   min-width: 0;
-  line-height: 1.25;
 }
 .poe2 .copied-name :is(b, small) {
   display: block;
@@ -60,23 +75,27 @@
   white-space: nowrap;
 }
 .poe2 .copied-name b {
-  color: color-mix(in srgb, var(--tone) 75%, white);
-  font-weight: 650;
+  color: var(--poe2-text);
+  font: var(--poe2-title-2);
+  letter-spacing: var(--poe2-title-tight);
 }
 .poe2 .copied-name small {
   color: var(--poe2-muted);
-  font-size: 13px;
+  font: var(--poe2-letter-2);
 }
 .poe2 .copied-close {
   display: grid;
   flex: none;
+  align-self: flex-start;
   place-items: center;
-  width: 34px;
-  height: 34px;
+  width: var(--poe2-press);
+  height: var(--poe2-press);
+  margin: calc(var(--poe2-space-1) * -1) calc(var(--poe2-space-1) * -1) 0 0;
+  border-radius: var(--poe2-corner);
   cursor: pointer;
 }
 .poe2 .copied-close:hover {
-  background: var(--poe2-tint);
+  background: var(--poe2-raised-hover);
 }
 .poe2 .copied-found {
   flex: 1;
@@ -84,10 +103,25 @@
   overflow: auto;
   overflow-wrap: anywhere;
 }
+/* The one number, and how far to trust it under it. */
 .poe2 .copied-price {
-  padding: var(--poe2-space-1) var(--poe2-space-2);
-  border-bottom: 1px solid var(--poe2-line);
-  line-height: 1.4;
+  padding: var(--poe2-space-1) var(--poe2-space-3) var(--poe2-space-3);
+}
+.poe2 .copied-price > b {
+  display: block;
+  color: var(--poe2-text);
+  font: var(--poe2-title-3);
+  font-variant-numeric: lining-nums;
+  letter-spacing: var(--poe2-title-tight);
+}
+/* Longer words, in the same line. */
+.poe2 .copied-price > b[data-from] {
+  font: var(--poe2-title-2);
+}
+.poe2 .copied-price > :is(small, span) {
+  display: block;
+  color: var(--poe2-muted);
+  font: var(--poe2-letter-1);
 }
 .poe2 .value-line {
   display: block;
@@ -95,49 +129,41 @@
 }
 .poe2 .value-line b {
   color: var(--poe2-text);
-  font-weight: 650;
+  font-weight: 600;
 }
 .poe2 .value-line .value-about {
   white-space: nowrap;
 }
-.poe2 .value-line em {
-  color: var(--poe2-hot);
+/* What is not to be trusted. */
+.poe2 :is(.value-line, .copied-price) em {
+  color: var(--poe2-warning);
   font-style: normal;
 }
-.poe2 .value-coins {
+.poe2 .value-coins,
+.poe2 .copied-price > .value-coins {
   display: block;
   overflow: hidden;
   min-height: 1.4em;
   color: var(--poe2-muted);
-  font-size: 13px;
-  line-height: 1.4;
+  font: var(--poe2-letter-1);
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-.poe2 .copied-price .warning {
-  color: var(--poe2-hot);
-}
-.poe2 .copied-price small {
-  color: var(--poe2-muted);
-  font-size: 12.5px;
-}
-.poe2 .copied-price .copied-paid {
-  display: block;
 }
 .poe2 .copied-check {
   display: flex;
   align-items: center;
-  gap: 6px;
-  min-height: 32px;
-  margin: 4px 0 2px;
-  padding: 0 10px;
-  border: 1px solid var(--poe2-line);
-  border-radius: 6px;
+  gap: var(--poe2-space-1);
+  min-height: var(--poe2-press);
+  margin-top: var(--poe2-space-1);
+  padding: 0 var(--poe2-space-3);
+  border-radius: var(--poe2-corner);
+  background: var(--poe2-raised);
   color: var(--poe2-text);
-  font-size: 13px;
+  font: var(--poe2-letter-2);
+  font-weight: 600;
 }
 .poe2 .copied-check:hover {
-  border-color: var(--poe2-frame);
+  background: var(--poe2-raised-hover);
 }
 .poe2 .copied-check[aria-disabled='true'] {
   color: var(--poe2-muted);
@@ -147,29 +173,29 @@
 .poe2 .copied-checked {
   display: flex;
   align-items: center;
-  min-height: 32px;
-  margin: 4px 0 2px;
-  color: var(--poe2-text);
-  font-size: 13px;
+  min-height: var(--poe2-press);
+  margin: var(--poe2-space-1) 0 0;
 }
 .poe2 .copied-looking {
   display: flex;
   align-items: center;
   gap: var(--poe2-space-1);
-  padding: var(--poe2-space-2) var(--poe2-space-2);
+  margin: 0 var(--poe2-space-3);
+  padding: var(--poe2-space-3) 0;
+  border-top: 1px solid var(--poe2-line);
   color: var(--poe2-muted);
 }
 .poe2 .copied-answer {
   --word: var(--poe2-text);
-  padding: var(--poe2-space-1) var(--poe2-space-2) var(--poe2-space-1);
-  border-block: 1px solid var(--poe2-line);
-  background: var(--poe2-surface);
+  margin: 0 var(--poe2-space-3);
+  padding: var(--poe2-space-3) 0 var(--poe2-space-2);
+  border-top: 1px solid var(--poe2-line);
 }
 .poe2 .copied-answer[data-tone='use'] {
   --word: var(--poe2-gain);
 }
 .poe2 .copied-answer:is([data-tone='choose'], [data-tone='keep']) {
-  --word: var(--poe2-hot);
+  --word: var(--poe2-warning);
 }
 .poe2 .copied-answer h3 {
   display: flex;
@@ -177,24 +203,22 @@
   gap: var(--poe2-space-1);
   margin: 0;
   color: var(--word);
-  font: 600 18px/1.25 var(--poe2-title-font);
+  font: var(--poe2-title-3);
+  letter-spacing: var(--poe2-title-tight);
 }
 .poe2 .copied-answer h3 .icon {
   flex: none;
 }
 .poe2 .copied-answer p {
-  margin: var(--poe2-space-1) 0 0;
+  margin: var(--poe2-space-0) 0 0;
   color: var(--poe2-muted);
-  font-size: 13px;
-  line-height: 1.4;
 }
 /* About another build, or how much to ask: it comes after the answer, into the room of the longest
    that may come. */
 .poe2 .copied-last {
   display: grid;
   margin-top: var(--poe2-space-1);
-  font-size: 13px;
-  line-height: 1.4;
+  font: var(--poe2-letter-2);
 }
 .poe2 .copied-last > span {
   grid-area: 1 / 1;
@@ -204,7 +228,7 @@
 }
 .poe2 .copied-last > [data-is='serves'] {
   color: var(--poe2-text);
-  font-weight: 650;
+  font-weight: 600;
 }
 .poe2 .copied-last > [data-is='ask-for'] {
   overflow: hidden;
@@ -213,38 +237,27 @@
   white-space: nowrap;
 }
 .poe2 .copied-reasons {
-  padding: var(--poe2-space-1) var(--poe2-space-2);
+  padding: 0 var(--poe2-space-3);
 }
 .poe2 .copied-answer .copied-reasons {
   padding: var(--poe2-space-1) 0 0;
 }
 .poe2 .copied-when {
   margin: 0;
-  padding: var(--poe2-space-1) var(--poe2-space-2) 0;
-  font-size: 13px;
-  font-weight: 650;
+  padding: var(--poe2-space-1) var(--poe2-space-3);
+  font-weight: 600;
 }
 /* It announces the list under it. */
 .poe2 .copied-lead {
   margin: 0;
-  padding: var(--poe2-space-1) var(--poe2-space-2) 0;
+  padding: 0 var(--poe2-space-3) var(--poe2-space-1);
   color: var(--poe2-muted);
-  font-size: 13px;
-  line-height: 1.4;
-}
-/* What is gained and what is lost, each beside its word. */
-.poe2 .copied-reasons:has(> small) {
-  display: grid;
-  grid-template-columns: 3.4em minmax(0, 1fr);
-  padding-block: 0;
-}
-.poe2 .copied-reasons + .copied-reasons {
-  border-top: 1px solid var(--poe2-line);
 }
 .poe2 .copied-reasons > small {
-  padding-top: var(--poe2-space-1);
+  display: block;
+  padding: var(--poe2-space-1) 0;
   color: var(--poe2-muted);
-  font-size: 12px;
+  font: var(--poe2-letter-1);
 }
 .poe2 .copied-item ul {
   margin: 0;
@@ -257,8 +270,6 @@
   align-items: center;
   gap: 0 var(--poe2-space-1);
   padding: var(--poe2-space-1) 0;
-}
-.poe2 .copied-reasons li + li {
   border-top: 1px solid var(--poe2-line);
 }
 .poe2 .copied-reasons li > .icon {
@@ -271,75 +282,67 @@
 .poe2 .copied-reasons li > b {
   display: inline-flex;
   align-items: center;
-  gap: var(--poe2-space-1);
+  gap: var(--poe2-space-3);
   margin-left: auto;
   font-variant-numeric: tabular-nums;
-  font-weight: 650;
 }
 .poe2 .copied-reasons .was {
   color: var(--poe2-muted);
   font-weight: 400;
 }
-.poe2 .copied-reasons [data-change='gain'] .is {
-  color: var(--poe2-gain);
+.poe2 .copied-reasons .is {
+  min-width: 4.25em;
+  text-align: right;
 }
-.poe2 .copied-reasons [data-change='loss'] .is,
 .poe2 .copied-reasons [data-change='loss'] > span:last-child {
   color: var(--poe2-loss);
 }
 .poe2 .copied-also {
-  padding-top: var(--poe2-space-1);
-  border-top: 1px solid var(--poe2-line);
+  margin-top: var(--poe2-space-2);
 }
 .poe2 .copied-also h4 {
   margin: 0;
-  padding: 0 var(--poe2-space-2);
-  font-size: 14px;
-  font-weight: 650;
+  padding: var(--poe2-space-2) var(--poe2-space-3) 0;
+  font: var(--poe2-letter-2);
+  font-weight: 600;
 }
 .poe2 .copied-also > p {
-  margin: var(--poe2-space-1) 0 0;
-  padding: 0 var(--poe2-space-2);
+  margin: 0;
+  padding: var(--poe2-space-0) var(--poe2-space-3) var(--poe2-space-1);
   color: var(--poe2-muted);
-  font-size: 13px;
-  line-height: 1.4;
 }
 .poe2 .copied-item .copied-notes {
-  padding: var(--poe2-space-1) var(--poe2-space-2);
+  padding: var(--poe2-space-2) var(--poe2-space-3);
   color: var(--poe2-muted);
-  font-size: 13px;
-  line-height: 1.4;
+  font: var(--poe2-letter-1);
 }
 .poe2 .copied-notes li + li {
   margin-top: var(--poe2-space-1);
 }
 .poe2 .copied-item .copied-gesture {
   margin: 0;
-  padding: 0 var(--poe2-space-2) var(--poe2-space-2);
+  padding: var(--poe2-space-1) var(--poe2-space-3) var(--poe2-space-2);
   color: var(--poe2-muted);
-  font-size: 13px;
+  font: var(--poe2-letter-1);
 }
 .poe2 .copied-item .copied-gesture[data-is='not-kept'] {
-  color: var(--poe2-hot);
+  color: var(--poe2-warning);
 }
 .poe2 .copied-item > footer {
   display: flex;
   flex: none;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--poe2-space-1) var(--poe2-space-2);
-  padding: var(--poe2-space-1) var(--poe2-space-2);
+  margin: 0 var(--poe2-space-3);
+  padding: var(--poe2-space-2) 0 var(--poe2-space-3);
   border-top: 1px solid var(--poe2-line);
 }
 .poe2 .copied-item > footer p {
   flex: 1 1 0;
   margin: 0;
   color: var(--poe2-loss);
-  font-size: 13px;
-  font-weight: 650;
-  line-height: 1.3;
-}
-.poe2 .copied-item > footer {
-  flex-wrap: wrap;
+  font-weight: 600;
 }
 .poe2 .copied-item > footer p:nth-last-child(n + 3) {
   flex-basis: 100%;
@@ -350,12 +353,10 @@
   flex-wrap: wrap;
   align-items: center;
   gap: var(--poe2-space-1) var(--poe2-space-2);
-  font-size: 14px;
 }
 .poe2 .copied-wear > .piece-owner {
   flex: 1 1 100%;
   justify-content: space-between;
-  font-size: 13px;
 }
 .poe2 .copied-item > footer .piece-owner > .quiet {
   padding: 0;
@@ -374,41 +375,42 @@
   align-items: center;
   justify-content: center;
   gap: var(--poe2-space-1);
-  min-height: 36px;
-  padding: 0 var(--poe2-space-2);
-  border: 1px solid var(--poe2-frame);
-  color: var(--poe2-focus);
-  line-height: 1.25;
+  min-height: var(--poe2-press);
+  padding: 0 var(--poe2-space-3);
+  border-radius: var(--poe2-corner);
+  background: var(--poe2-raised);
+  color: var(--poe2-text);
+  font: var(--poe2-letter-2);
+  font-weight: 600;
   cursor: pointer;
   white-space: nowrap;
 }
 .poe2 .copied-ask {
   flex: none;
+  align-self: flex-start;
 }
-/* The one main button of the card. */
+.poe2 :is(.copied-item > footer button, .copied-ask):hover {
+  background: var(--poe2-raised-hover);
+}
+/* The one main button of the card. The full ember is of the screen behind it. */
 .poe2 .copied-item > footer .primary {
-  min-height: 40px;
-  border-color: var(--poe2-hot);
-  background: var(--poe2-accent);
+  background: var(--poe2-chosen);
   color: var(--poe2-ink);
-  font-weight: 650;
 }
 .poe2 .copied-item > footer .primary:hover {
-  background: var(--poe2-hot);
+  background: var(--poe2-focus);
 }
 .poe2 .copied-item > footer .quiet {
   flex: none;
   padding: 0 var(--poe2-space-1);
-  border-color: transparent;
+  background: none;
   color: var(--poe2-muted);
+  font-weight: 400;
   text-decoration: underline;
   text-underline-offset: 3px;
 }
 .poe2 .copied-item > footer .short {
   display: none;
-}
-.poe2 :is(.copied-item > footer button, .copied-ask):hover {
-  background: var(--poe2-tint);
 }
 .poe2 .copied-item button:focus-visible {
   outline: 2px solid var(--poe2-focus);
@@ -423,7 +425,11 @@
   content: '';
   position: absolute;
   inset: -7px;
-  background: radial-gradient(closest-side, #ff8838b3 25%, #ff883800);
+  background: radial-gradient(
+    closest-side,
+    color-mix(in srgb, var(--poe2-accent) 60%, transparent) 25%,
+    transparent
+  );
   opacity: 0;
   pointer-events: none;
 }
@@ -438,20 +444,17 @@
   /* Its name, a line of the answer and its buttons; lower, its place scrolls. */
   min-height: 220px;
   margin: var(--poe2-space-1) var(--poe2-chat-gutter) 0;
-  overflow: hidden;
-  border: 1px solid var(--poe2-frame);
 }
 /* Why the answer was not seen over the game: the notice after the item. */
 .poe2 .copied-hidden {
   color: var(--poe2-text);
-  font-size: 13px;
-  line-height: 1.4;
+  font: var(--poe2-letter-2);
 }
 .poe2 .copied-hidden button {
   min-height: 24px;
   margin-top: var(--poe2-space-1);
   color: var(--poe2-focus);
-  font-weight: 650;
+  font-weight: 600;
   cursor: pointer;
 }
 .poe2 .copied-hidden button:hover {
@@ -473,47 +476,26 @@
   }
   /* What gets worse has to fit without scrolling, so everything around it is tighter. */
   .poe2.mini-view .copied-item > header {
-    padding-block: 2px;
+    padding-block: var(--poe2-space-1) 0;
   }
   .poe2.mini-view .copied-image {
-    width: 34px;
-    height: 34px;
-  }
-  .poe2.mini-view .copied-image img {
-    max-width: 26px;
-    max-height: 26px;
+    width: calc(var(--poe2-unit) * 3.5);
+    height: calc(var(--poe2-unit) * 3.5);
   }
   .poe2.mini-view .copied-answer {
-    padding-block: 3px 4px;
+    padding-block: var(--poe2-space-1);
   }
   .poe2.mini-view .copied-answer h3 {
-    font-size: 16px;
-  }
-  .poe2.mini-view .copied-answer[data-tone='choose'] {
-    display: flex;
-    align-items: baseline;
-    gap: 10px;
-  }
-  .poe2.mini-view .copied-answer[data-tone='choose'] h3 {
-    flex: none;
-  }
-  .poe2.mini-view .copied-answer[data-tone='choose'] p {
-    overflow: hidden;
-    margin: 0;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    font: var(--poe2-title-2);
   }
   .poe2.mini-view .copied-reasons li {
-    padding: 2px 0;
-  }
-  .poe2.mini-view .copied-reasons > small {
-    padding-top: 4px;
+    padding: var(--poe2-space-0) 0;
   }
   .poe2.mini-view .copied-item > footer {
-    padding-block: 3px;
+    padding-block: var(--poe2-space-1);
   }
   .poe2.mini-view:has(.copied-item) form:not(:has(.notice)) {
-    padding-block: 5px;
+    padding-block: var(--poe2-space-1);
   }
 }
 @media (max-width: 340px) {
@@ -533,7 +515,7 @@
   display: block;
   margin-top: var(--poe2-space-1);
   color: var(--poe2-muted);
-  font-size: 13px;
+  font: var(--poe2-letter-1);
 }
 .poe2 .copied-settle {
   display: flex;

@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
-import { ConfirmButton } from './rows'
+import { ConfirmButton } from './ConfirmButton'
 
 const onConfirm = vi.fn()
 const onCancel = vi.fn()

@@ -1,12 +1,10 @@
 import { useEffect, useState } from 'react'
 import { Gem } from 'lucide-react'
-import { SettingsGroup } from '@/components/settings/section-layout/SettingsGroup'
-import { Switch } from '@/components/ui/switch'
 import { POE2_APP_IDENTITY } from '../../../../shared/poe2/app-identity'
 import { useText } from '../i18n/use-text'
 import { readPicturesSetting, usePicturesSetting } from '../pictures/pictures-setting'
 import { THINGS } from '../ready-to-play/things'
-import { OptionRow, RowIcon } from './rows'
+import { SettingGroup, SettingRow } from '../system/Settings'
 
 function PicturesRow(): React.JSX.Element {
   const { t } = useText()
@@ -14,36 +12,32 @@ function PicturesRow(): React.JSX.Element {
   const [failed, setFailed] = useState(false)
   useEffect(() => void readPicturesSetting().then((isRead) => setFailed(!isRead)), [])
   return (
-    <OptionRow
-      icon={<RowIcon icon={Gem} />}
-      label={t(THINGS.pictures.name)}
-      htmlFor="settings-pictures"
+    <SettingRow
+      symbol={Gem}
+      name={t(THINGS.pictures.name)}
       text={
         <>
           {t('setPicturesText')}
           {failed ? (
-            <span role="alert" className="mt-1 block text-destructive">
+            <span role="alert" data-problem="">
               {t('setPicturesFailed')}
             </span>
           ) : null}
         </>
       }
-    >
-      <Switch
-        id="settings-pictures"
-        checked={on ?? false}
-        disabled={on === null}
-        onCheckedChange={(next) => void THINGS.pictures.turn(next).then((done) => setFailed(!done))}
-      />
-    </OptionRow>
+      id="settings-pictures"
+      on={on ?? false}
+      disabled={on === null}
+      onChange={(next) => void THINGS.pictures.turn(next).then((done) => setFailed(!done))}
+    />
   )
 }
 
 /** Not there in a version of the app without the game's pictures. */
 export function GamePicturesSetting(): React.JSX.Element | null {
   return POE2_APP_IDENTITY.gamePictures ? (
-    <SettingsGroup>
+    <SettingGroup>
       <PicturesRow />
-    </SettingsGroup>
+    </SettingGroup>
   ) : null
 }

@@ -3,6 +3,7 @@ import './common.css'
 import './set-in.css'
 
 type SwitchProps = Look & {
+  id?: string
   on: boolean
   onChange: (on: boolean) => void
   disabled?: boolean

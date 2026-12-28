@@ -1,7 +1,5 @@
 import { useEffect, useMemo } from 'react'
 import { NotebookPen } from 'lucide-react'
-import { Switch } from '@/components/ui/switch'
-import { SettingsGroup } from '@/components/settings/section-layout/SettingsGroup'
 import {
   ASK_LETTERS,
   MOST_ASKS,
@@ -26,7 +24,8 @@ import { FoundLines, LearnRow } from '../../notebook/LearnRow'
 import { LineField, LineRows, Told } from '../../notebook/LineRows'
 import { RepeatedAsks } from '../../notebook/RepeatedAsks'
 import { updatePreferences, usePoe2Preferences } from '../../preferences/preferences-store'
-import { ConfirmButton, OptionRow, RowIcon } from '../rows'
+import { SettingGroup, SettingNote, SettingRow } from '../../system/Settings'
+import { ConfirmButton } from '../ConfirmButton'
 
 const TITLES: Record<NoteKind, TextKey> = {
   play: 'notesPlay',
@@ -51,35 +50,30 @@ function AboutYou(): React.JSX.Element {
   useEffect(() => () => notesSeen(notesOf(usePoe2Preferences.getState()).map(({ id }) => id)), [])
   return (
     <>
-      <SettingsGroup title={t('notebookTitle')} description={t('notebookText')}>
-        <OptionRow
-          icon={<RowIcon icon={NotebookPen} />}
-          label={t('notesAlone')}
-          labelId="notes-alone"
+      <SettingGroup title={t('notebookTitle')} about={t('notebookText')}>
+        <SettingRow
+          symbol={NotebookPen}
+          name={t('notesAlone')}
           text={t('notesAloneText')}
-        >
-          <Switch
-            aria-labelledby="notes-alone"
-            checked={learns}
-            onCheckedChange={(on) => updatePreferences({ learns: on })}
-          />
-        </OptionRow>
+          on={learns}
+          onChange={(on) => updatePreferences({ learns: on })}
+        />
         <LearnRow />
-      </SettingsGroup>
+      </SettingGroup>
       <FoundLines />
       {NOTE_KINDS.map((kind) => {
         const own = notes.filter((note) => note.kind === kind)
         return own.length === 0 ? null : (
-          <SettingsGroup key={kind} title={t(TITLES[kind])}>
+          <SettingGroup key={kind} title={t(TITLES[kind])}>
             <LineRows
               lines={own}
               letters={NOTE_LETTERS}
               onChange={(id, words) => why(changeNote(id, words))}
             />
-          </SettingsGroup>
+          </SettingGroup>
         )
       })}
-      <SettingsGroup>
+      <SettingGroup>
         {notes.length === 0 && !isChoosing ? (
           <Told>{t(learns ? 'notebookEmpty' : 'notebookEmptyOff')}</Told>
         ) : null}
@@ -91,15 +85,17 @@ function AboutYou(): React.JSX.Element {
           onSave={(line) => why(keepNotes([line]))}
         />
         {notes.length > 0 ? (
-          <div data-settings-row="" className="flex flex-wrap justify-end gap-3 py-3">
-            <ConfirmButton
-              label={t('notesEraseAll')}
-              confirm={t('notesEraseAllYes')}
-              onConfirm={eraseNotes}
-            />
-          </div>
+          <SettingNote>
+            <div className="po-setting-end">
+              <ConfirmButton
+                label={t('notesEraseAll')}
+                confirm={t('notesEraseAllYes')}
+                onConfirm={eraseNotes}
+              />
+            </div>
+          </SettingNote>
         ) : null}
-      </SettingsGroup>
+      </SettingGroup>
     </>
   )
 }
@@ -110,11 +106,11 @@ export function NotebookPage(): React.JSX.Element {
   const asks = usePoe2Preferences((state) => state.asks)
   return (
     <>
-      <SettingsGroup title={t('myCharacters')} description={t('charactersText')}>
+      <SettingGroup title={t('myCharacters')} about={t('charactersText')}>
         <CharacterRows />
-      </SettingsGroup>
+      </SettingGroup>
       <AboutYou />
-      <SettingsGroup title={t('asksTitle')} description={t('asksText')}>
+      <SettingGroup title={t('asksTitle')} about={t('asksText')}>
         {asks.length === 0 ? <Told>{t('asksEmpty')}</Told> : null}
         <LineRows
           lines={asks.map((text) => ({ id: text, text }))}
@@ -139,7 +135,7 @@ export function NotebookPage(): React.JSX.Element {
             }}
           />
         )}
-      </SettingsGroup>
+      </SettingGroup>
     </>
   )
 }

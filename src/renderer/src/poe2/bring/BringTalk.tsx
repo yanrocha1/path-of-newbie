@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import { AgentFace } from '../agent/AgentFace'
+import { BOT_OF_FACE } from '../agent/bot-look'
+import { Bot } from '../system/Bot'
 import { useAgent } from '../agent/use-agent'
 import { useBuild } from '../build/current-build'
 import { useText } from '../i18n/use-text'
@@ -119,7 +120,7 @@ export function BringTalk(props: {
               </div>
             ) : (
               <div key={at} className="talk-app">
-                <AgentFace face={face} size={26} />
+                <Bot look={BOT_OF_FACE[face]} size={34} silent />
                 <div>
                   {/* Only the last one: the app has one build at a time. */}
                   {line.who === 'app' ? (

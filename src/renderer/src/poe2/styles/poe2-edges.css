@@ -53,15 +53,9 @@
     .mini-take,
     .field,
     .mini-view .tools button,
-    .copied-ask,
-    .copied-item > footer button,
-    .chat-column > .copied-item,
-    .pl-over > :is(.copied-item, .copied-list),
+    .pl-over > .copied-list,
     .copied-list .copied-wear > button,
     .game-tip,
-    .copied-image,
-    .kept-value .copied-item,
-    .over-item,
     .code-field input,
     .setup .card,
     .setup .help,
@@ -73,7 +67,6 @@
     .path-side,
     .trade-offers button,
     .notice-line,
-    .copied-brief,
     .docs-newest,
     .docs-search,
     .docs-none button,
@@ -117,11 +110,6 @@
     .doc-card button,
     .bg-chat-user-surface,
     [data-native-chat-reply-actions] button
-  ),
-.settings-body
-  :is([class*='rounded-'], [data-slot='input'], [data-slot='button']):not(
-    [class*='rounded-full'],
-    [data-slot='switch']
   ),
 [data-activity-portal-container] [class*='rounded-']:not([class*='rounded-full']),
 .ai-choice button,

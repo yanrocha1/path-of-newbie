@@ -83,7 +83,7 @@ const settings = (scene: Scene): ReturnType<typeof defineFixture> =>
     interact: async () => {
       await press()
       document
-        .querySelector('.settings-page [data-settings-row] .ai-name')
+        .querySelector('.settings-body .po-setting .ai-name')
         ?.scrollIntoView({ block: 'start' })
     },
     render: app

@@ -166,7 +166,7 @@ export async function passosDaConversa({ tela, eu, passo, pronto }) {
     async () => {
       await eu.ajustes(/^Geral/)
       await naJanela(`
-    const linha = [...document.querySelectorAll('[data-settings-row]')].find((e) =>
+    const linha = [...document.querySelectorAll('.settings-body .po-setting')].find((e) =>
       /Já terminei a campanha/.test(e.innerText))
     const chave = linha.querySelector('[role=switch]')
     if (chave.ariaChecked !== 'true') chave.click()

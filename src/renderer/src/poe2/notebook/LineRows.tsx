@@ -1,8 +1,9 @@
 import { useState } from 'react'
-import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
 import { oneLine } from '../../../../shared/poe2/notebook'
 import { useText } from '../i18n/use-text'
+import { Button } from '../system/Button'
+import { Field } from '../system/Field'
+import { SettingNote } from '../system/Settings'
 
 export function LineField(props: {
   label: string
@@ -19,8 +20,7 @@ export function LineField(props: {
   const written = oneLine(words, props.letters)
   return (
     <form
-      data-settings-row=""
-      className="flex flex-wrap items-center gap-3 py-3"
+      className="po-setting settings-write"
       onSubmit={(event) => {
         event.preventDefault()
         if (written) {
@@ -32,9 +32,9 @@ export function LineField(props: {
         }
       }}
     >
-      <Input
-        className="h-8 min-w-48 flex-1 select-text"
-        aria-label={props.label}
+      <Field
+        label={props.label}
+        labelHidden
         placeholder={props.example}
         maxLength={props.letters}
         // eslint-disable-next-line jsx-a11y/no-autofocus -- asked for by the button just pressed
@@ -49,27 +49,21 @@ export function LineField(props: {
           }
         }}
       />
-      <Button type="submit" variant="outline-strong" size="sm" disabled={!written}>
+      <Button type="submit" disabled={!written}>
         {t('noteSave')}
       </Button>
       {props.onCancel ? (
-        <Button type="button" variant="ghost" size="sm" onClick={props.onCancel}>
+        <Button type="button" kind="word" onClick={props.onCancel}>
           {t('cancel')}
         </Button>
       ) : null}
-      {refused === null ? null : (
-        <p role="status" className="basis-full text-settings-detail text-muted-foreground">
-          {refused}
-        </p>
-      )}
+      {refused === null ? null : <p role="status">{refused}</p>}
     </form>
   )
 }
 
 export const Told = ({ children }: { children: React.ReactNode }): React.JSX.Element => (
-  <p role="status" data-settings-row="" className="py-3 text-settings-detail text-muted-foreground">
-    {children}
-  </p>
+  <SettingNote role="status">{children}</SettingNote>
 )
 
 /** Words on the left and what is done with them on the right. */
@@ -80,19 +74,12 @@ export function LineRow(props: {
 }): React.JSX.Element {
   const { t } = useText()
   return (
-    <div data-settings-row="" className="flex flex-wrap items-center gap-x-3.5 gap-y-2 py-2.5">
-      <p className="min-w-0 flex-1 basis-60 text-sm wrap-anywhere select-text">
+    <div className="po-setting">
+      <div className="settings-line">
         {props.line}
-        {props.isNew ? (
-          <span
-            data-slot="badge"
-            className="ml-2 rounded-full border border-border px-2 py-px text-xs text-primary select-none"
-          >
-            {t('noteIsNew')}
-          </span>
-        ) : null}
-      </p>
-      <span className="ml-auto flex gap-3">{props.children}</span>
+        {props.isNew ? <em className="settings-in-use">{t('noteIsNew')}</em> : null}
+      </div>
+      <div className="po-setting-end">{props.children}</div>
     </div>
   )
 }
@@ -128,16 +115,14 @@ export function LineRows(props: {
         ) : (
           <LineRow key={id} line={text} isNew={isNew}>
             <Button
-              variant="ghost"
-              size="sm"
+              kind="word"
               aria-label={`${t('noteEdit')}: ${text}`}
               onClick={() => setEditing(id)}
             >
               {t('noteEdit')}
             </Button>
             <Button
-              variant="ghost"
-              size="sm"
+              kind="word"
               aria-label={`${t('noteErase')}: ${text}`}
               onClick={() => props.onChange(id, null)}
             >

@@ -1,7 +1,4 @@
 import { useId, useState } from 'react'
-import { UserRoundPlus } from 'lucide-react'
-import { Button } from '@/components/ui/button'
-import { SettingsGroup } from '@/components/settings/section-layout/SettingsGroup'
 import { AI_GUIDES } from '../../ai/ai-guide'
 import { AiName } from '../../ai/AiName'
 import { AiLogo } from '../../ai/AiLogo'
@@ -15,32 +12,29 @@ import { useText } from '../../i18n/use-text'
 import { pickAi, usePoe2Preferences } from '../../preferences/preferences-store'
 import { KeySettings } from '../../api-keys/KeySettings'
 import { AccountRow } from '../accounts/AccountRow'
-import { RadioRow } from '../rows'
+import { Button } from '../../system/Button'
+import { SettingGroup, SettingNote, SettingOption } from '../../system/Settings'
 
 function AiPicker(): React.JSX.Element {
   const { t } = useText()
   const inUse = usePoe2Preferences((state) => (state.aiLater ? null : state.ai))
   const group = useId()
   return (
-    <SettingsGroup title={t('aiInUse')} description={t('aiInUseText')}>
+    <SettingGroup title={t('aiInUse')} about={t('aiInUseText')}>
       <div role="radiogroup" aria-label={t('aiInUse')}>
         {AIS.map((ai) => (
-          <RadioRow
+          <SettingOption
             key={ai.id}
             group={group}
-            label={<AiName ai={ai} explained />}
+            name={<AiName ai={ai} explained />}
             text={t(AI_GUIDES[ai.id].needs)}
-            picture={
-              <span className="grid size-8 shrink-0 place-items-center rounded-lg border border-border bg-background/60">
-                <AiLogo ai={ai} size={18} />
-              </span>
-            }
+            picture={<AiLogo ai={ai} size={18} />}
             checked={ai.id === inUse}
             onPick={() => pickAi(ai.id)}
           />
         ))}
       </div>
-    </SettingsGroup>
+    </SettingGroup>
   )
 }
 
@@ -69,44 +63,32 @@ function AccountsOf({ ai }: { ai: AiEntry }): React.JSX.Element {
     signIn.connectTo(id)
   }
   return (
-    <SettingsGroup
+    <SettingGroup
       title={t('accountsOf', { ai: ai.name })}
       action={
         // Its program keeps one account only.
         ai.account === 'antigravity' && accounts.length > 0 ? null : (
-          <Button
-            variant="outline-strong"
-            size="sm"
-            disabled={connecting}
-            onClick={() => connectTo(null)}
-          >
-            <UserRoundPlus />
+          <Button symbol="new" disabled={connecting} onClick={() => connectTo(null)}>
             {t('accountAdd')}
           </Button>
         )
       }
     >
       {connecting ? (
-        <div data-settings-row="" className="py-4">
-          <div className="poe2 settings-inset">
-            <div className="account">
-              <AccountStep ai={ai} account={signIn} />
-            </div>
+        <SettingNote>
+          <div className="account">
+            <AccountStep ai={ai} account={signIn} />
           </div>
-        </div>
+        </SettingNote>
       ) : SIGN_IN_PROBLEMS.has(signIn.notice) ? (
-        <p data-settings-row="" role="alert" className="py-3 text-sm text-destructive">
-          {t(signIn.notice, { ai: ai.name })}
-        </p>
+        <SettingNote role="alert">{t(signIn.notice, { ai: ai.name })}</SettingNote>
       ) : asked && signIn.notice === 'notInstalled' ? (
-        <div data-settings-row="" className="py-4">
-          <div className="poe2 settings-inset">
-            <div className="account">
-              <p role="alert">{t('notInstalled', { ai: ai.name })}</p>
-              <ConnectorStep ai={ai} />
-            </div>
+        <SettingNote>
+          <div className="account">
+            <p role="alert">{t('notInstalled', { ai: ai.name })}</p>
+            <ConnectorStep ai={ai} />
           </div>
-        </div>
+        </SettingNote>
       ) : null}
       {accounts.map((account) => (
         <AccountRow
@@ -117,11 +99,9 @@ function AccountsOf({ ai }: { ai: AiEntry }): React.JSX.Element {
         />
       ))}
       {read && accounts.length === 0 ? (
-        <p data-settings-row="" className="py-3 text-sm text-muted-foreground">
-          {t('accountsNone', { ai: ai.name })}
-        </p>
+        <SettingNote>{t('accountsNone', { ai: ai.name })}</SettingNote>
       ) : null}
-    </SettingsGroup>
+    </SettingGroup>
   )
 }
 
@@ -137,7 +117,7 @@ export function AccountsPage(): React.JSX.Element {
           <AccountsOf key={entry.id} ai={entry} />
         )
       )}
-      <p className="-mt-3 text-settings-detail text-muted-foreground">{t('accountsNote')}</p>
+      <p className="settings-foot">{t('accountsNote')}</p>
     </>
   )
 }

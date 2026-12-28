@@ -169,13 +169,15 @@ const OWN_NUMBERS: OwnNumbers = {
 
 const SECOND_NUMBERS: OwnNumbers = {
   ...OWN_NUMBERS,
-  stats: statsOf({ spec: 5, itemSet: 1, skillSet: 5 }, 1384, 902, [41, 63, 58, -9])
+  stats: statsOf({ spec: 5, itemSet: 1, skillSet: 5, weaponSet: 2 }, 1384, 902, [41, 63, 58, -9])
 }
 
 export function showMonk(
   story: Story,
   pieces: OwnPieces = SIX_PIECES,
-  shown: Poe2Build = MONK
+  shown: Poe2Build = MONK,
+  /** No skill works with the weapons of the second set. */
+  onlyFirst = false
 ): void {
   prepare({ card: null, canFollow: true, ...story })
   const state = {
@@ -201,7 +203,7 @@ export function showMonk(
       numbers: async (weaponSet) =>
         pieces.worn.length === 0
           ? { status: 'not-calculated', reason: 'no-pieces' }
-          : weaponSet === 2
+          : weaponSet === 2 && !onlyFirst
             ? SECOND_NUMBERS
             : OWN_NUMBERS
     },
@@ -215,7 +217,9 @@ export function showMonk(
       numbersAt: async (stage) => ({
         status: 'calculated',
         phaseKey: 'pretend',
-        values: statsOf(stage, 2210, 1888, [78, 82, 75, 34])
+        values: onlyFirst
+          ? statsOf({ ...stage, weaponSet: 1 }, 2210, 1745, [78, 82, 75, 34])
+          : statsOf(stage, 2210, 1888, [78, 82, 75, 34])
       }),
       checkUp: async () => ({
         status: 'calculated',

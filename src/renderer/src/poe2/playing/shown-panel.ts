@@ -4,10 +4,11 @@ import type {
   PlayingUnsaid,
   PlayingView
 } from '../../../../shared/poe2/windows/playing'
-import type { OwnNumbers } from '../../../../shared/poe2/live'
+import type { OwnNumbers, WeaponSet } from '../../../../shared/poe2/live'
 import { shownDamageOf, shownNumbers } from '../build/calculated'
 import { moreNumbers } from '../build/more-numbers'
 import type { ShownCharacter } from '../build/shown-character'
+import { weaponsInstead } from '../build/weapons-counted'
 import type { CheckNotice, CheckTarget } from '../check-up/check-notice'
 import type { Poe2Texts } from '../i18n/texts'
 import { ownNumbersNote } from '../live/live-words'
@@ -76,8 +77,12 @@ export function numbersPart(
   notices: readonly CheckNotice[] | null,
   unsaid: PlayingUnsaid | null,
   /** What does not fit of the Spirit is said under the numbers. */
-  saysSpirit = false
-): Pick<PlayingView, 'numbers' | 'numbersNote' | 'numbersAre' | 'calculating' | 'spirit'> {
+  saysSpirit = false,
+  weaponSet?: WeaponSet
+): Pick<
+  PlayingView,
+  'numbers' | 'numbersNote' | 'numbersAre' | 'numbersSet' | 'calculating' | 'spirit'
+> {
   if (!own || (!own.isMeasuring && !own.numbers)) {
     const fit = notices?.find(({ key }) => key === 'spirit')
     return {
@@ -85,6 +90,7 @@ export function numbersPart(
       numbers: numbersOf(character, notices),
       numbersNote: character.example ? null : t('playNumbersTarget'),
       numbersAre: 'target',
+      ...(character.weaponsInstead && { numbersSet: character.weaponsInstead }),
       calculating: character.calculating
     }
   }
@@ -92,6 +98,7 @@ export function numbersPart(
   const isKnown = numbers?.status === 'calculated'
   if (!numbers || isKnown || last) {
     const shown = isKnown ? numbers : last
+    const instead = weaponsInstead(shown?.stats, weaponSet)
     return {
       numbers: ownNumbersOf(shown),
       numbersNote:
@@ -100,6 +107,7 @@ export function numbersPart(
           ? ownNumbersNote({ t }, shown, saysSpirit)
           : t('numbersNotUpdated')),
       numbersAre: 'mine',
+      ...(instead && { numbersSet: instead }),
       calculating
     }
   }

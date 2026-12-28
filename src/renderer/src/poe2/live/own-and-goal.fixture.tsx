@@ -25,6 +25,7 @@ type Shown = {
   /** What is kept after the app itself moved one. */
   readonly later?: OwnPieces
   readonly build?: Poe2Build
+  readonly onlyFirst?: boolean
   readonly set?: 1 | 2
   readonly whose?: 'own' | 'goal'
   readonly focus?: string
@@ -33,7 +34,7 @@ type Shown = {
 const monk = (story: Story, shown: Shown = {}): ReturnType<typeof defineFixture> => {
   const { pieces = SIX_PIECES, set = 1, whose = pieces === NO_PIECES ? 'goal' : 'own' } = shown
   const show = (kept: OwnPieces): void => {
-    showMonk(story, kept, shown.build)
+    showMonk(story, kept, shown.build, shown.onlyFirst)
     showGearOf(whose)
     showWeaponSet(set)
   }
@@ -105,3 +106,9 @@ export const plannedEnglish = monk(
   { build: MONK_PLANNED, whose: 'goal', focus: 'gloves' }
 )
 export const plannedPlaying = monk({ tab: 'playing' }, { build: MONK_PLANNED, whose: 'goal' })
+const FIRST_ONLY: Shown = { set: 2, onlyFirst: true }
+export const buildFirstOnly = monk({ tab: 'build' }, FIRST_ONLY)
+export const buildGoalFirstOnly = monk({ tab: 'build' }, { ...FIRST_ONLY, whose: 'goal' })
+export const buildFirstOnlyEnglish = monk({ tab: 'build', language: 'en' }, FIRST_ONLY)
+export const playingFirstOnly = monk({ tab: 'playing' }, FIRST_ONLY)
+export const playingGoalFirstOnly = monk({ tab: 'playing' }, { ...FIRST_ONLY, whose: 'goal' })

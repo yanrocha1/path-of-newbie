@@ -65,6 +65,9 @@ export function PlayingNumbers({ view, texts, act }: PlayingPart): React.JSX.Ele
       aria-label={t('playNumbers')}
     >
       {isGoal ? <b>{t('gearNumbersBuild')}</b> : numbersNote ? <p>{numbersNote}</p> : null}
+      {view.numbersSet ? (
+        <p className="other-weapons">{t('numbersWithSet', { set: view.numbersSet })}</p>
+      ) : null}
       {/* Once: there is no room for the word in each place. */}
       {calculating ? (
         <p role="status" className="updating">

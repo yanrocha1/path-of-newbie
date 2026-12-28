@@ -67,6 +67,12 @@
     font: italic 17px/1.4 var(--poe2-title-font);
   }
 
+  .numbers-title strong,
+  .pl-numbers > p.other-weapons {
+    color: var(--poe2-hot);
+    font-weight: 600;
+  }
+
   .choices.gear-of button {
     padding: 8px var(--poe2-space-3);
     font: 600 20px/1.3 var(--poe2-title-font);

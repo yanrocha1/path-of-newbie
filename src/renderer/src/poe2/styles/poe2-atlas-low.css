@@ -1,3 +1,5 @@
+/* The rooms that are small, after the other files because they undo some of them. */
+
 /* A low window: the band above already says Atlas, and the map needs the room. */
 @media (max-height: 760px) {
   .poe2 .main-first .screen-title,
@@ -60,5 +62,37 @@
   /* Their numbers are on the map. */
   .poe2 .main-guide > :is(h3, h3 + .main-then) {
     display: none;
+  }
+}
+
+/* One under the other: the page rolls, and the map keeps its size. */
+@container panel (max-width: 690px) {
+  .poe2 .main-first {
+    height: auto;
+  }
+  .poe2 .main-first .atlas-trees .emblem {
+    display: none;
+  }
+  .poe2 .main-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .poe2 .main-body > .main-tree {
+    height: clamp(340px, 50vh, 640px);
+  }
+  /* The whole panel turns, not the guide alone. */
+  .poe2 .main-guide {
+    overflow: visible;
+  }
+  .poe2 .main-guide .main-words {
+    overflow: visible;
+  }
+}
+@container panel (max-width: 420px) {
+  .poe2 .main-foot {
+    gap: 8px;
+  }
+  .poe2 .main-foot .tools > .fit {
+    padding-inline: 8px;
+    font-size: 13px;
   }
 }

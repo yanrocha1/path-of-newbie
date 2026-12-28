@@ -49,8 +49,9 @@
     mask-composite: intersect;
     pointer-events: none;
   }
+  /* Over before the row of the numbers, whose last button stands under it. */
   .build > .class-art {
-    width: min(39%, 640px);
+    width: min(39%, 420px);
   }
   .character-top {
     padding: var(--poe2-space-4) var(--poe2-gutter) 0;

@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react'
-import type { Bounds, Camera, Size } from '../tree/tree-camera'
+import type { Bounds, Camera, Part, Size } from '../tree/tree-camera'
+
+export type { Part }
 import type { TreePoint } from '../tree/tree-scene'
 
 const NEAREST = 0.3
@@ -22,14 +24,6 @@ export const UNDER_THE_WORDS = 18
 const LEAST_SEEN = 140
 /** Half of a point, and a little under it. */
 const UNDER_THE_POINT = 24
-
-/** A part of the map, in its own pixels. */
-export type Part = {
-  readonly left: number
-  readonly top: number
-  readonly right: number
-  readonly bottom: number
-}
 
 const narrowest = ({ left, top, right, bottom }: Part): number =>
   Math.min(right - left, bottom - top)

@@ -13,10 +13,13 @@ import { putBeside } from './SocketBox'
 import { stateOf } from './scene-cells'
 import { pointAt, seenBy } from './tree-camera'
 import type { TreePoint, TreeScene } from './tree-scene'
-import '../styles/poe2-sets.css'
+import { useFree } from '../map-room/use-free'
+import { MapZoom } from '../map-room/MapZoom'
+import { aroundAll } from '../playing/uncovered'
 import { useCanvasSize } from './use-canvas-size'
 import { useMapFrames } from './use-map-frames'
 import { useMapHand, ZOOM_STEP } from './use-map-hand'
+import { MAP_AREA } from './use-map-wheel'
 
 export type TreeMapControls = {
   center: (point: TreePoint) => void
@@ -24,12 +27,14 @@ export type TreeMapControls = {
   spot: (light: TreeLight | null) => void
   /** Steps back only when some of them are out of sight. */
   showAll: (points: readonly TreePoint[]) => void
-  /** Brings the map itself back into sight, when the notes are under it. */
+  /** Brings the map itself back into sight, when the column is under it. */
   reveal: () => void
 }
 
 /** Close enough to read the names. */
 const NAMED_SCALE = 0.2
+/** How much closer than the whole of the person's points the map opens, at most. */
+const OPENS = 1.3
 
 export type TreeMapProps = {
   scene: TreeScene
@@ -42,7 +47,7 @@ export type TreeMapProps = {
   label?: string
   /** What the hint over a point is about. */
   tipOf: (point: TreePoint) => TipSubject | null
-  /** The name of each state, for the legend and the hint. Without one it is in neither. */
+  /** The name of each state, for the hint. */
   states: Partial<Record<ArtState, string>>
   /** Where a click marks a point as taken, or takes the mark back. */
   clicks?: PointClicks
@@ -53,6 +58,8 @@ export type TreeMapProps = {
   }
   /** Over the map. */
   news?: React.ReactNode
+  /** What the button of the whole map says. */
+  all?: string
   /** Drawings with the same key keep the place where the person left the map. */
   view?: string
 }
@@ -65,6 +72,7 @@ export function TreeMap(props: TreeMapProps): React.JSX.Element {
   const view = props.view ?? scene
   const canvas = useRef<HTMLCanvasElement>(null)
   const size = useCanvasSize(canvas)
+  const over = useFree(canvas, size)
   const setName = ({ set }: TreePoint): string | null =>
     set ? t(set === 'both' ? 'setInBoth' : 'setOnlyInBuild', { n: set === 'both' ? 0 : set }) : null
   const [camera] = useState(() => new MovingCamera())
@@ -97,27 +105,52 @@ export function TreeMap(props: TreeMapProps): React.JSX.Element {
         chosen: scene.byId.get(besideId ?? -1) ?? chosen,
         under,
         names: true,
+        over,
+        next: scene.planned.find(({ planned, order }) => planned === 'next' && order === undefined),
         light,
         spot: spot ?? lit
       })
-      putBeside(besideBox.current, scene.byId.get(besideId ?? -1), camera.now, size)
+      putBeside(besideBox.current, scene.byId.get(besideId ?? -1), camera.now, size, over?.free)
     }
   })
 
+  const goAround = (point: TreePoint, least = 0): void => {
+    const there = camera.around(point, least)
+    if (there) {
+      camera.goTo(there)
+      redraw()
+    }
+  }
   const shownView = useRef<TreeScene | string | null>(null)
   useEffect(() => {
     if (!size) {
       return
     }
-    camera.frame(scene.all, size)
+    camera.frame(scene.all, size, over?.free)
     // Another stage shows its own part of the tree; the same one stays where the person left it.
     if (shownView.current !== view || !camera.isMoved) {
       camera.rest(scene.used)
+      const inSets = scene.marked.filter(({ set }) => set !== undefined)
+      const next = scene.planned.find(({ planned }) => planned === 'next')
+      const near =
+        over && aroundAll(next, inSets, size, { ...over, seen: over.free, isBeside: false })
+      const whole = camera.now
+      if (near && whole) {
+        // The way there is in sight too: farther, with what is at the top kept in its place.
+        const scale = Math.min(near.scale, whole.scale * OPENS)
+        const back = 1 / near.scale - 1 / scale
+        const { left, right, top } = over.free
+        camera.now = {
+          scale,
+          x: near.x + ((left + right - size.width) / 2) * back,
+          y: near.y + (top - size.height / 2) * back
+        }
+      }
       closeTip.current()
     }
     shownView.current = view
-  }, [camera, scene, size, view])
-  useEffect(redraw, [redraw, scene, size, chosen, under, light, spot, art, props.beside])
+  }, [camera, scene, size, over, view])
+  useEffect(redraw, [redraw, scene, size, over, chosen, under, light, spot, art, props.beside])
 
   useEffect(() => {
     const point = scene.byId.get(besideId ?? -1)
@@ -126,8 +159,7 @@ export function TreeMap(props: TreeMapProps): React.JSX.Element {
       const isSeen =
         point.x > seen.minX && point.x < seen.maxX && point.y > seen.minY && point.y < seen.maxY
       if (!isSeen) {
-        camera.goTo({ x: point.x, y: point.y, scale: camera.now!.scale })
-        redraw()
+        goAround(point)
       }
     }
     // Only when another socket has its turn.
@@ -135,10 +167,9 @@ export function TreeMap(props: TreeMapProps): React.JSX.Element {
   }, [besideId])
 
   useImperativeHandle(props.controls, () => ({
-    center: ({ x, y }) => {
+    center: (point) => {
       tip.close()
-      camera.goTo({ x, y, scale: Math.max(camera.now?.scale ?? 0, NAMED_SCALE) })
-      redraw()
+      goAround(point, NAMED_SCALE)
     },
     spot: setSpot,
     showAll: (points) => {
@@ -198,9 +229,8 @@ export function TreeMap(props: TreeMapProps): React.JSX.Element {
     camera.zoom(factor)
     move()
   }
-  const hasSets = [...scene.marked, ...scene.planned].some(({ set }) => set !== undefined)
   return (
-    <div className="tree-map">
+    <div className="mr-map" {...MAP_AREA}>
       <canvas
         ref={canvas}
         role="img"
@@ -223,11 +253,7 @@ export function TreeMap(props: TreeMapProps): React.JSX.Element {
           onFocus={(point) => {
             setUnder(point)
             if (point) {
-              camera.goTo({
-                x: point.x,
-                y: point.y,
-                scale: Math.max(camera.now?.scale ?? 0, NAMED_SCALE)
-              })
+              goAround(point, NAMED_SCALE)
             }
           }}
           texts={texts}
@@ -237,53 +263,15 @@ export function TreeMap(props: TreeMapProps): React.JSX.Element {
         besideBox.current = box
       })}
       {props.news}
-      <small className="tree-legend">
-        {(['on', 'next', 'later'] as const).map((state) =>
-          states[state] ? (
-            <span key={state} className={state}>
-              {states[state]}
-            </span>
-          ) : null
-        )}
-        {scene.marked.some(({ leaving }) => leaving) ? (
-          <span className={hasSets ? 'leaving in-sets' : 'leaving'}>{t('treeGiveBack')}</span>
-        ) : null}
-        {hasSets ? (
-          <>
-            <span className="set one">{t('setOnly', { n: 1 })}</span>
-            <span className="set two">{t('setOnly', { n: 2 })}</span>
-          </>
-        ) : null}
-      </small>
-      <div className="tools">
-        <button
-          type="button"
-          aria-label={t('zoomOut')}
-          title={t('zoomOut')}
-          onClick={() => zoom(1 / ZOOM_STEP)}
-        >
-          −
-        </button>
-        <button
-          type="button"
-          className="fit"
-          title={t('showMyPoints')}
-          onClick={() => {
-            camera.goHome(scene.used)
-            move()
-          }}
-        >
-          {t('showMyPoints')}
-        </button>
-        <button
-          type="button"
-          aria-label={t('zoomIn')}
-          title={t('zoomIn')}
-          onClick={() => zoom(ZOOM_STEP)}
-        >
-          +
-        </button>
-      </div>
+      <MapZoom
+        onCloser={() => zoom(ZOOM_STEP)}
+        onFarther={() => zoom(1 / ZOOM_STEP)}
+        onAll={() => {
+          camera.goHome(scene.used)
+          move()
+        }}
+        all={props.all ?? t('showMyPoints')}
+      />
     </div>
   )
 }

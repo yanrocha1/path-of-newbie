@@ -1,0 +1,87 @@
+/* The named points of a build, by what they are for. Each kind brings its colour in --kind. */
+.new-dot {
+  flex: none;
+  width: 6px;
+  height: 6px;
+  margin-right: var(--poe2-space-1);
+  border-radius: var(--poe2-round);
+  background: var(--poe2-accent);
+}
+.main-points {
+  display: grid;
+  gap: var(--poe2-space-3);
+}
+.point-group {
+  min-width: 0;
+}
+.main-points h4 {
+  margin: 0 0 var(--poe2-space-1);
+}
+:is(.main-points, .label-ruler) h4 {
+  font: var(--poe2-letter-2);
+  font-weight: 600;
+}
+.main-points h4 button {
+  display: flex;
+  align-items: center;
+  gap: var(--poe2-space-1);
+  min-height: var(--poe2-press);
+  font: inherit;
+}
+.main-points h4 button:is(:hover, [aria-pressed='true']) {
+  color: var(--kind);
+}
+.main-points h4 button[aria-pressed='true'] {
+  text-decoration: underline;
+  text-underline-offset: 0.3em;
+}
+.main-points .icon {
+  color: var(--kind);
+}
+.main-points h4 span {
+  color: var(--poe2-muted);
+  font-weight: 400;
+}
+.point-labels {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--poe2-space-1);
+}
+.point-label,
+.more-points {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--poe2-press);
+  padding: 0 var(--poe2-space-2);
+  border-radius: var(--poe2-corner);
+  background: var(--poe2-raised);
+  font: var(--poe2-letter-1);
+  text-align: left;
+}
+.point-label:hover {
+  background: var(--poe2-raised-hover);
+}
+.point-label[aria-pressed='true'] {
+  background: var(--poe2-chosen);
+  color: var(--poe2-ink);
+}
+.more-points {
+  background: none;
+  color: var(--poe2-muted);
+}
+.more-points:hover {
+  color: var(--poe2-text);
+  text-decoration: underline;
+}
+/* Where the labels are measured before they are shared out. */
+.label-ruler {
+  position: absolute;
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+  white-space: nowrap;
+}
+.label-ruler > div {
+  display: flex;
+  width: max-content;
+}

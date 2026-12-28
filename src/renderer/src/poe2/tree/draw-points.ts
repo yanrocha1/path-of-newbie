@@ -37,7 +37,7 @@ const PLAIN = 0.42
 const FULL_TURN = Math.PI * 2
 const DOTS: Record<ArtState, string> = {
   off: '#6e644f',
-  later: '#91b6d0',
+  later: '#b7a894',
   next: '#ffb37d',
   on: '#ffd785'
 }
@@ -239,9 +239,11 @@ export function drawPoints(
     /** 1, or less in a small frame, where the least sizes would cover each other. */
     room: number
     toScreen: (point: TreePoint) => TreePoint | null
+    /** The marks of the sets have to be read from far. */
+    isFar?: boolean
   }
 ): void {
-  const { scale, density, room, toScreen } = view
+  const { scale, density, room, toScreen, isFar } = view
   if (scale >= ICONS_FROM) {
     // The tree nobody asked for is there, and steps back.
     context.globalAlpha = PLAIN
@@ -289,7 +291,7 @@ export function drawPoints(
       drawPoint(context, at, half / FRAME_HALF[point.node.kind], density)
     }
     if (point.set) {
-      drawSet(context, at, half)
+      drawSet(context, at, half, isFar)
     }
     if (point.leaving) {
       drawLeaving(context, at, point.set ? half + 4 : half, hasSets)

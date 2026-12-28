@@ -104,6 +104,10 @@ export const ICON_SHAPES = {
   fitAll: { tone: 'muted', line: 'M3 9V3H9M15 3H21V9M21 15V21H15M9 21H3V15M9 12h6M12 9v6' },
   change: { tone: 'muted', line: 'M3 8H20M15 3L20 8L15 13M21 17H4M9 12L4 17L9 22' },
   more: { tone: 'muted', line: 'M6 9L12 15L18 9' },
+  dots: {
+    tone: 'muted',
+    line: 'M6 12A1 1 0 1 1 4 12A1 1 0 1 1 6 12M13 12A1 1 0 1 1 11 12A1 1 0 1 1 13 12M20 12A1 1 0 1 1 18 12A1 1 0 1 1 20 12'
+  },
   arrow: { tone: 'muted', line: 'M2 12L21 12M14 5L21 12L14 19' },
   chat: { tone: 'muted', line: 'M3 4H21V17H11L5 22V17H3ZM7 9H17M7 13H13' },
   book: {

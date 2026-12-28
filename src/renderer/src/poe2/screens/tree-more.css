@@ -1,0 +1,82 @@
+/* What the column of the tree says besides the point: the counts, the numbers and the stages. */
+.tree-more {
+  display: grid;
+  gap: var(--poe2-space-3);
+  justify-items: start;
+}
+.tree-more > :is(.phases, .own-numbers, .ruled, .main-points, .count) {
+  width: 100%;
+  margin: 0;
+}
+.tree-more .count {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--poe2-space-1) var(--poe2-space-2);
+}
+.tree-more .count strong {
+  font: var(--poe2-title-3);
+}
+.tree-more .count small {
+  display: grid;
+  gap: var(--poe2-space-0);
+  color: var(--poe2-muted);
+  font: var(--poe2-letter-1);
+}
+.tree-more .count small > span {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--poe2-space-2);
+}
+.tree-more .count small .po-button {
+  min-height: 0;
+  color: inherit;
+  font: inherit;
+}
+.tree-more form.count {
+  justify-content: start;
+}
+.tree-more form.count input {
+  width: 3em;
+  padding: var(--poe2-space-0) var(--poe2-space-1);
+  border: 1px solid var(--poe2-line);
+  border-radius: var(--poe2-corner);
+  background: var(--poe2-background);
+  color: var(--poe2-text);
+  font: var(--poe2-title-3);
+}
+.tree-more .own-numbers {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--poe2-space-1) var(--poe2-space-3);
+}
+.tree-more .own-numbers > div,
+.tree-more .own-numbers dt {
+  display: flex;
+  align-items: center;
+  gap: var(--poe2-space-1);
+  min-width: 0;
+}
+.tree-more .own-numbers > div {
+  justify-content: space-between;
+}
+.tree-more .own-numbers :is(dt, small) {
+  color: var(--poe2-muted);
+  font: var(--poe2-letter-1);
+}
+.tree-more .own-numbers dt small {
+  display: block;
+}
+.tree-more .own-numbers dt .icon {
+  flex: none;
+}
+.tree-more .own-numbers dd {
+  margin: 0;
+  font-weight: 600;
+}
+.tree-more .piece-owner {
+  color: var(--poe2-muted);
+  font: var(--poe2-letter-1);
+}

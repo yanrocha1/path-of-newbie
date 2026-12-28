@@ -1,4 +1,5 @@
 import { gameArt, type ArtRequest } from '../art/game-art/game-art'
+import type { Free } from '../map-room/use-free'
 import { drawNames } from './draw-names'
 import { drawFarDots, drawPoints, halfDrawn } from './draw-points'
 import { drawLight, drawNext } from './draw-light'
@@ -30,6 +31,8 @@ export type TreeMarks = {
   chosen: TreePoint | null
   under: TreePoint | null
   names: boolean
+  /** What of the map nothing covers: the names stay in it. */
+  over?: Free
   /** The one to take now, larger than the others and with its light. */
   next?: TreePoint | null
   light?: TreeLight | null
@@ -240,7 +243,7 @@ export function drawTree(
     const isSeen = x > -room && y > -room && x < size.width + room && y < size.height + room
     return isSeen ? { ...point, x, y } : null
   }
-  drawPoints(context, scene, cells, { scale, density, room, toScreen })
+  drawPoints(context, scene, cells, { scale, density, room, toScreen, isFar: marks.names })
   const nextAt = marks.next && toScreen(marks.next)
   if (nextAt) {
     drawNext(context, nextAt, Math.max(24, halfDrawn(nextAt, scale, room) * 1.25), density)
@@ -250,13 +253,13 @@ export function drawTree(
     context.fillStyle = SHADE
     context.fillRect(0, 0, size.width, size.height)
     const lit = { ...scene, marked: light.points, planned: [] }
-    drawPoints(context, lit, [], { scale, density, room, toScreen })
+    drawPoints(context, lit, [], { scale, density, room, toScreen, isFar: marks.names })
     if (marks.names) {
-      drawNames(context, lit, [], camera, size)
+      drawNames(context, lit, [], camera, size, marks.over)
     }
   } else {
     const plain = marks.names ? cells.flatMap((cell) => cell.plain) : []
-    const names = marks.names ? drawNames(context, scene, plain, camera, size) : []
+    const names = marks.names ? drawNames(context, scene, plain, camera, size, marks.over) : []
     const halfOf = (point: TreePoint): number => halfDrawn(point, scale, room)
     drawTrials(context, scene, names, { camera, size, halfOf })
   }

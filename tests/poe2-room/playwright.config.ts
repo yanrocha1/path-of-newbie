@@ -19,9 +19,13 @@ export default defineConfig({
     baseURL: PAGES,
     headless: true,
     contextOptions: { reducedMotion: 'reduce' },
-    launchOptions: process.env.ORCA_FIXTURES_BROWSER
-      ? { executablePath: process.env.ORCA_FIXTURES_BROWSER }
-      : undefined
+    launchOptions: {
+      // The app on Windows has a scrollbar, and it takes its room.
+      ignoreDefaultArgs: ['--hide-scrollbars'],
+      ...(process.env.ORCA_FIXTURES_BROWSER && {
+        executablePath: process.env.ORCA_FIXTURES_BROWSER
+      })
+    }
   },
   webServer: {
     command: `${vite('build')} && ${vite('preview')}`,

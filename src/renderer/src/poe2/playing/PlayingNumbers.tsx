@@ -58,13 +58,29 @@ export function PlayingNumbers({ view, texts, act }: PlayingPart): React.JSX.Ele
   const isGoal = view.board?.whose === 'goal' && numbersAre === 'target'
   const isKnown = ({ value }: PlayingNumber): boolean =>
     value !== null || calculating || !(unsaid?.pieces || isGoal)
+  /** The Spirit is in the Build tab, and here only while it is a problem. */
+  const isWanted = ({ id, short }: PlayingNumber): boolean => id !== 'spirit' || short
+  /** Of a resistance, how much is missing to its limit. */
+  const missing = ({ id, value, of }: PlayingNumber): React.ReactNode =>
+    RESISTANCES.includes(id) && value !== null && of !== null ? (
+      <small className="pl-missing" data-full={value >= of ? '' : undefined}>
+        {value >= of ? t('atLimit') : t('playLeft', { n: of - value })}
+      </small>
+    ) : null
+  // What was counted is told to who asks for it; a doubt about it is always in sight.
+  const isPlain = numbersAre === 'mine' && view.isCounted === true
   return (
     <section
+      title={isPlain ? (numbersNote ?? undefined) : undefined}
       className="pl-numbers"
       data-whose={isGoal ? 'goal' : undefined}
       aria-label={t('playNumbers')}
     >
-      {isGoal ? <b>{t('gearNumbersBuild')}</b> : numbersNote ? <p>{numbersNote}</p> : null}
+      {isGoal ? (
+        <b>{t('gearNumbersBuild')}</b>
+      ) : numbersNote ? (
+        <p className={isPlain ? 'pl-counted' : undefined}>{numbersNote}</p>
+      ) : null}
       {view.numbersSet ? (
         <p className="other-weapons">{t('numbersWithSet', { set: view.numbersSet })}</p>
       ) : null}
@@ -84,30 +100,35 @@ export function PlayingNumbers({ view, texts, act }: PlayingPart): React.JSX.Ele
         </button>
       ) : null}
       <dl>
-        {numbers.filter(isKnown).map((number) => (
-          <div
-            key={number.id}
-            title={t(labelOf(number))}
-            data-short={number.short ? '' : undefined}
-            data-gesture={gestureOf(number)}
-          >
-            <dt>
-              <LivingIcon name={number.id} size={20} />
-              <span>
-                {t(labelOf(number))}
-                {number.id === 'spirit' ? null : (
-                  <NumberChange
-                    value={number.value}
-                    n={n}
-                    of={`${owner} ${number.whose} ${number.skill}`}
-                  />
-                )}
-              </span>
-            </dt>
-            <dd>{written(number)}</dd>
-            {number.skill ? <small title={number.skill}>{number.skill}</small> : null}
-          </div>
-        ))}
+        {numbers
+          .filter((one) => isKnown(one) && isWanted(one))
+          .map((number) => (
+            <div
+              key={number.id}
+              title={t(labelOf(number))}
+              data-short={number.short ? '' : undefined}
+              data-gesture={gestureOf(number)}
+            >
+              <dt>
+                <LivingIcon name={number.id} size={20} />
+                <span>
+                  {t(labelOf(number))}
+                  {number.id === 'spirit' ? null : (
+                    <NumberChange
+                      value={number.value}
+                      n={n}
+                      of={`${owner} ${number.whose} ${number.skill}`}
+                    />
+                  )}
+                </span>
+              </dt>
+              <dd>{written(number)}</dd>
+              {missing(number)}
+              {number.skill && number.skill !== t('numbersTotal') ? (
+                <small title={number.skill}>{number.skill}</small>
+              ) : null}
+            </div>
+          ))}
       </dl>
       {view.spirit ? (
         <p className="pl-spirit" data-sure={view.spirit.sure ? '' : undefined}>

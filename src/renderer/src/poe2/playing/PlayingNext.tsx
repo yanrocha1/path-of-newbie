@@ -1,4 +1,5 @@
 import { useRef } from 'react'
+import { Titled } from '../system/Titled'
 import { useMoveOnChange } from '../motion/use-motion'
 import { NextSet } from './NextSet'
 import { SetStops, stopsIn } from './SetStops'
@@ -88,7 +89,7 @@ export function PlayingNext(
                   title={t('playShowInTree')}
                   onClick={ahead.look}
                 >
-                  {shown?.name ?? '…'}
+                  <Titled>{shown?.name ?? '…'}</Titled>
                 </button>
               )}
             </h1>

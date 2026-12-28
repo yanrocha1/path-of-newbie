@@ -94,7 +94,7 @@ export function numbersPart(
   weaponSet?: WeaponSet
 ): Pick<
   PlayingView,
-  'numbers' | 'numbersNote' | 'numbersAre' | 'numbersSet' | 'calculating' | 'spirit'
+  'numbers' | 'numbersNote' | 'isCounted' | 'numbersAre' | 'numbersSet' | 'calculating' | 'spirit'
 > {
   if (!own || (!own.isMeasuring && !own.numbers)) {
     const fit = notices?.find(({ key }) => key === 'spirit')
@@ -124,6 +124,7 @@ export function numbersPart(
           : calculating
             ? unknownNote({ t }, shown.progress, saysSpirit)
             : t('numbersNotUpdated')),
+      isCounted: isKnown && numbers.progress !== 'unknown',
       numbersAre: 'mine',
       ...(instead && { numbersSet: instead }),
       calculating

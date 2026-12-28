@@ -29,6 +29,7 @@ import { useNewLevel, useNewPhase } from './use-new-phase'
 import { useRoomSize } from './use-room-size'
 import { usePointAhead } from './use-point-ahead'
 import '../styles/poe2-playing.css'
+import './playing-look.css'
 
 /** Only the worst of what is missing; the Build tab has the rest. */
 function Lack({ view, texts, act }: PlayingPart): React.JSX.Element | null {
@@ -229,6 +230,7 @@ export function PlayingPanel(
             </>
           }
         />
+        <PlayingNumbers {...part} />
         <div className="pl-side">
           {size === 'low' ? happened : null}
           <PlayingGear {...part} />
@@ -241,7 +243,6 @@ export function PlayingPanel(
               {hasOwnNumbers ? null : <Unsaid {...part} />}
             </>
           )}
-          <PlayingNumbers {...part} />
           {!card && hasOwnNumbers ? <Unsaid {...part} /> : null}
         </div>
         {more ? <PlayingSkill {...part} onClose={() => setMore(false)} /> : null}

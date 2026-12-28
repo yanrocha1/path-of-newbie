@@ -33,12 +33,13 @@ import { drawLeads, type Lead } from './draw-leads'
 import { lightPoint } from './light-point'
 import { MapTool } from './MapTool'
 import { PlayingSpots } from './PlayingSpots'
+import { placeSetNames } from './set-names'
 import { placePlainSpots, placeSetSpots } from './set-spots'
 import { SetsKey } from './SetsKey'
 import { NUMBERED, useSceneOf, type PlayingTreeData } from './playing-scene'
 import { pointName } from './point-name'
 import { NO_JEWELS, socketsOn, useSocketView } from './use-socket-view'
-import { around, boundsBeside, middleOfAll, useUncovered } from './uncovered'
+import { around, aroundAll, boundsBeside, middleOfAll, useUncovered } from './uncovered'
 import type { PointAhead } from './use-point-ahead'
 
 /** Around the whole tree. */
@@ -85,7 +86,8 @@ export function PlayingTreeMap(props: {
   const lit = useRef<HTMLSpanElement>(null)
   const litPoint = useRef<TreePoint | null>(null)
   const size = useCanvasSize(canvas)
-  const free = useUncovered(map, props.notice ?? null)
+  const room = useUncovered(map, props.notice ?? null)
+  const { free } = room
   const drawings = useGameArt()
   const [camera] = useState(() => new MovingCamera())
   const [under, setUnder] = useState<TreePoint | null>(null)
@@ -95,6 +97,7 @@ export function PlayingTreeMap(props: {
   const numbered = (back?.ids ?? path.ahead.slice(0, NUMBERED)).flatMap(
     (id) => scene.byId.get(id) ?? []
   )
+  const inSets = scene.marked.filter(({ set }) => set !== undefined)
   /** The point the person clicked, until the drawing has it. */
   const pressed = useRef<number | null>(null)
   const isAsking = isCountToAsk(path)
@@ -181,6 +184,7 @@ export function PlayingTreeMap(props: {
       return []
     }
     if (hasSets) {
+      placeSetNames(key.current, scene, { now, size, room })
       return placeSetSpots(numbered, spots.current, {
         now,
         size,
@@ -202,6 +206,7 @@ export function PlayingTreeMap(props: {
       drawTree(context, scene, camera.now, size, {
         chosen: scene.byId.get(openId ?? -1) ?? null,
         under,
+        next: back ? null : numbered[0],
         names: false,
         spot,
         light: isChoosing ? { points: socketsOn(scene, jewels), tone: CLICK_TONE } : null
@@ -225,7 +230,13 @@ export function PlayingTreeMap(props: {
     const isElsewhere = camera.isMoved || (!isSame && camera.isHeld)
     if (isNew || !isElsewhere) {
       camera.lookAt(
-        around(back ? [middleOfAll(numbered), ...numbered] : numbered, size, free) ??
+        (back || props.notice ? null : aroundAll(numbered[0], inSets, size, room)) ??
+          around(
+            back ? [middleOfAll(numbered), ...numbered] : numbered,
+            size,
+            free,
+            room.isBeside
+          ) ??
           fit(scene.used, size, EDGE / 2)
       )
       if (!canMove()) {
@@ -382,10 +393,10 @@ export function PlayingTreeMap(props: {
             />
           ) : null}
         </span>
-        {hasSets ? (
-          <SetsKey place={key} now={path.setsNow} ahead={ahead} act={props.act} texts={texts} />
-        ) : null}
       </div>
+      {hasSets ? (
+        <SetsKey place={key} now={path.setsNow} ahead={ahead} act={props.act} texts={texts} />
+      ) : null}
     </>
   )
 }

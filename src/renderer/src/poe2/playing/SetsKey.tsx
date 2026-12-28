@@ -21,6 +21,7 @@ export function SetsKey(
   const shown = open && now?.[open - 1]
   const close = (): void => ask(null)
   return (
+    // Its three parts are put in their places by set-names.ts.
     <small
       ref={props.place}
       className="pl-sets"
@@ -54,9 +55,8 @@ export function SetsKey(
           >
             <SetMark set={set} size="small" />
             <span>
-              {/* The name is of the chooser of the pieces, beside the map: here, only points. */}
-              <b>{points}</b>
-              <span className="set-unit"> {t('playPointsWord')}</span>
+              <strong>{name}</strong>
+              <b>{points}</b> {t('playPointsWord')}
               {one.said === 'unsure' ? ' ?' : null}
             </span>
           </button>

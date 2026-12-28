@@ -14,7 +14,8 @@ function partsOf(key: HTMLElement | null, map: HTMLElement | null): readonly Par
     return []
   }
   const whole = map.getBoundingClientRect()
-  return [...(key.parentElement?.children ?? [key])].map((one) => {
+  const around = map.parentElement?.querySelectorAll('.pl-tools') ?? []
+  return [...around, ...key.children].map((one) => {
     const part = one.getBoundingClientRect()
     return {
       left: part.left - whole.left - BESIDE,

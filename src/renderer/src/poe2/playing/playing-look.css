@@ -1,0 +1,601 @@
+/* Wide enough for the tree to be the whole screen: the words, the numbers and the pieces lie over
+   it, each in its corner (docs/path-of-newbie/visual/novo/jogando.webp). A room as tall as it is
+   wide keeps one thing under the other (styles/poe2-playing.css). */
+.poe2 .content:has(> .pl-room) {
+  /* Under the top and the bar: the tree goes on behind them. */
+  --over-top: var(--shell-top);
+  --over-left: var(--shell-left);
+  margin: calc(-1 * var(--shell-top)) 0 0 calc(-1 * var(--shell-left));
+  overflow: hidden;
+}
+/* What the app has to say takes the room of the top, and the tree begins under it. */
+.poe2 main:has(> .app-notices > :not([hidden])) > .content:has(> .pl-room) {
+  --over-top: 0px;
+  margin-top: 0;
+}
+.poe2 .pl-panel {
+  --u: max(12px, var(--poe2-unit));
+}
+/* The pieces, over the leather. */
+.poe2 .pl-gear {
+  display: flex;
+  flex-direction: column;
+  gap: var(--poe2-space-2);
+  padding: var(--poe2-space-3);
+}
+.poe2 .pl-gear > .pl-gear-top {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--poe2-space-1);
+  min-height: var(--poe2-press);
+  margin: 0;
+}
+.poe2 .pl-gear-top h3 {
+  color: var(--poe2-text);
+  font: var(--poe2-title-2);
+  letter-spacing: var(--poe2-title-tight);
+}
+.poe2 .pl-gear-top > button {
+  min-height: 0;
+  padding: var(--poe2-space-1);
+  border: 0;
+  background: none;
+  color: var(--poe2-muted);
+  font: var(--poe2-letter-1);
+  text-decoration: underline;
+  text-decoration-color: var(--poe2-frame);
+  text-underline-offset: 3px;
+}
+.poe2 .pl-gear-top > button:hover {
+  color: var(--poe2-text);
+}
+.poe2 .pl-gear-top > button > [aria-hidden] {
+  display: none;
+}
+.poe2 .pl-gear-top > p {
+  flex: 1 0 100%;
+  color: var(--poe2-muted);
+  font: var(--poe2-letter-1);
+}
+.poe2 .pl-gear-top .weapon-sets {
+  display: flex;
+  gap: var(--poe2-space-1);
+  margin-left: auto;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+.poe2 .pl-gear-top .weapon-sets button {
+  justify-content: center;
+  width: var(--poe2-press);
+  height: var(--poe2-press);
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--poe2-corner);
+  background: var(--poe2-raised);
+  font-size: 0;
+}
+.poe2 .pl-gear-top .weapon-sets button:hover {
+  background: var(--poe2-raised-hover);
+}
+.poe2 .pl-gear-top .weapon-sets button[aria-pressed='true'] {
+  background: var(--poe2-chosen);
+}
+.poe2 .pl-gear .inventory {
+  display: grid;
+  flex: 1 1 auto;
+  grid-template: repeat(3, minmax(0, 1fr)) / repeat(4, minmax(0, 1fr));
+  grid-template-areas: 'weapon helmet amulet offhand' 'weapon body ring1 offhand' 'gloves belt ring2 boots';
+  gap: var(--poe2-space-1);
+  min-height: 0;
+}
+.poe2 .pl-gear .slot {
+  place-self: stretch;
+  width: auto;
+  height: auto;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--poe2-corner);
+  corner-shape: round;
+  background: var(--poe2-place);
+  box-shadow: var(--poe2-shadow-place);
+}
+.poe2 .pl-gear button.slot:hover {
+  background: var(--poe2-place-hover);
+}
+.poe2 .pl-gear .slot > img {
+  inset: 6% 8%;
+  width: 84%;
+  height: 88%;
+  object-fit: contain;
+  filter: brightness(1.32) contrast(1.04) var(--poe2-shadow-piece);
+}
+.poe2 .pl-gear .flask-belt {
+  flex: none;
+  justify-content: center;
+  grid-auto-columns: calc(var(--poe2-unit) * 2.5);
+  gap: var(--poe2-space-1);
+  margin: 0;
+}
+.poe2 .pl-gear .flask-belt i {
+  width: 100%;
+  height: calc(var(--poe2-unit) * 2.5);
+  padding: var(--poe2-space-0);
+  border: 0;
+  background: var(--poe2-place);
+}
+/* The only mark: a piece worth another. */
+.poe2 .pl-swap {
+  position: absolute;
+  z-index: 1;
+  top: 4%;
+  right: 4%;
+  display: grid;
+  place-items: center;
+  width: max(18px, calc(var(--poe2-unit) * 1.4));
+  height: max(18px, calc(var(--poe2-unit) * 1.4));
+  border-radius: 50%;
+  background: var(--poe2-chosen);
+  color: var(--poe2-ink);
+}
+.poe2 .pl-swap .icon {
+  width: 68%;
+  height: 68%;
+}
+
+/* The points, and how far the build is. */
+.poe2 .pl-progress {
+  display: grid;
+  gap: var(--poe2-space-1);
+  width: max(calc(var(--poe2-unit) * 19), 214px);
+  max-width: 100%;
+  color: var(--poe2-muted);
+  font: var(--poe2-letter-2);
+  font-variant-numeric: tabular-nums;
+}
+.poe2 .pl-count {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--poe2-space-3);
+}
+.poe2 .pl-count > span,
+.poe2 .pl-count .pl-number {
+  color: var(--poe2-text);
+  font: inherit;
+  font-weight: 600;
+}
+.poe2 .pl-count .pl-number {
+  display: inline-block;
+  min-width: 2ch;
+  max-width: 4ch;
+  padding: 0;
+  letter-spacing: 0;
+  text-align: left;
+}
+.poe2 .pl-count > * {
+  white-space: nowrap;
+}
+.poe2 .pl-count .pl-way {
+  max-width: none;
+  color: var(--poe2-muted);
+  font: inherit;
+  text-align: right;
+}
+.poe2 .pl-count .pl-way b {
+  display: inline;
+  color: inherit;
+  font: inherit;
+}
+.poe2 .pl-bar {
+  position: relative;
+  height: 4px;
+  background: var(--poe2-line);
+}
+.poe2 .pl-bar i {
+  display: block;
+  height: 100%;
+  background: var(--poe2-chosen);
+  transition: width var(--poe2-slow);
+}
+.poe2 .pl-progress > .pl-more {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--poe2-space-3);
+}
+.poe2 .pl-progress > .pl-more:empty {
+  display: none;
+}
+
+/* The numbers in one row: a symbol and its word, the number, and what is missing. */
+.poe2 .pl-numbers {
+  position: relative;
+  padding: var(--poe2-space-1) var(--poe2-space-2);
+  border-radius: var(--poe2-corner);
+  background: color-mix(in srgb, var(--poe2-surface) 88%, transparent);
+  color: var(--poe2-muted);
+  font: var(--poe2-letter-1);
+  font-variant-numeric: tabular-nums;
+}
+.poe2 .pl-numbers dl {
+  display: grid;
+  grid-template: auto / none;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  gap: 0;
+  height: auto;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.poe2 .pl-numbers dl > div {
+  display: block;
+  grid-area: auto;
+  width: auto;
+  min-width: 0;
+  padding: var(--poe2-space-0) 0 var(--poe2-space-0) calc(var(--poe2-unit) * 0.875);
+  border-left: 1px solid var(--poe2-line);
+  white-space: nowrap;
+}
+.poe2 .pl-numbers dl > div:first-child {
+  border-left-color: transparent;
+}
+.poe2 .pl-numbers dl > [data-gesture='damage'] {
+  order: -1;
+}
+.poe2 .pl-numbers dl:has([data-gesture='damage']) > div:first-child:not([data-gesture='damage']) {
+  border-left-color: var(--poe2-line);
+}
+.poe2 .pl-numbers dl > [data-gesture='damage'] {
+  border-left-color: transparent;
+}
+.poe2 .pl-numbers dt {
+  gap: var(--poe2-space-0);
+  color: var(--poe2-muted);
+  font: var(--poe2-letter-1);
+}
+.poe2 .pl-numbers dt svg {
+  width: calc(var(--poe2-unit) * 0.95);
+  height: calc(var(--poe2-unit) * 0.95);
+}
+.poe2 .pl-numbers dl dd {
+  margin: 0;
+  color: var(--poe2-text);
+  font: 600 max(15px, calc(var(--poe2-unit) * 1.625)) / 1.2 var(--poe2-font);
+  letter-spacing: -0.02em;
+}
+.poe2 .pl-numbers dl > div:has(> .pl-missing) dd {
+  font-size: max(14px, calc(var(--poe2-unit) * 1.375));
+}
+.poe2 .pl-numbers dl small {
+  overflow: hidden;
+  color: var(--poe2-muted);
+  font: var(--poe2-letter-1);
+  letter-spacing: 0;
+  text-overflow: ellipsis;
+}
+.poe2 .pl-numbers dl small[data-full] {
+  color: var(--poe2-gain);
+}
+.poe2 .pl-numbers > :is(p, b) {
+  margin: 0 0 var(--poe2-space-0) calc(var(--poe2-unit) * 0.875);
+  font: var(--poe2-letter-1);
+}
+
+.poe2 .pl-numbers > .pl-counted {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+/* Only near and far are asked for all the time; the others stay quiet over them. */
+.poe2 .pl-tools > .pl-tool {
+  color: var(--poe2-quiet);
+}
+
+@container playing (min-width: 621px) and (min-aspect-ratio: 1 / 1) {
+  .poe2 .pl-tools > .pl-tool {
+    background: none;
+  }
+  .poe2 .pl-panel.pl-panel {
+    --edge: calc(var(--poe2-unit) * 1.25);
+    --start: calc(var(--over-left, 0px) + var(--poe2-unit) * 1.75);
+    --pieces: calc(var(--poe2-unit) * 26.5);
+    --gutter: var(--start);
+    display: grid;
+    grid-template: auto minmax(calc(var(--poe2-unit) * 14), 1fr) auto / minmax(0, 1fr) var(--pieces);
+    gap: 0 calc(var(--poe2-unit) * 0.75);
+    height: auto;
+    min-height: 100%;
+    padding: calc(var(--over-top, 0px) + var(--poe2-unit)) var(--edge) var(--edge) var(--start);
+    font-size: var(--u);
+  }
+  .poe2 .pl-room > .pl-panel {
+    height: 100%;
+  }
+  /* The painting comes in from the right, behind the pieces. */
+  .poe2 .pl-panel > .class-art {
+    z-index: 1;
+    top: calc(var(--poe2-unit) * 1.25);
+    right: calc(var(--poe2-unit) * -11.75);
+    left: auto;
+    width: calc(var(--poe2-unit) * 80);
+    height: auto;
+    aspect-ratio: 16 / 9;
+    opacity: 1;
+    background: var(--art) center / 100% auto no-repeat;
+    mask:
+      linear-gradient(90deg, #0000 49%, #000 64%),
+      linear-gradient(#0000 1%, #000 14%, #000 62%, #0000 96%);
+    mask-composite: intersect;
+    pointer-events: none;
+  }
+  /* The dark of the page under the words, and towards the edges. */
+  .poe2 .pl-panel::before {
+    --veil: color-mix(in srgb, var(--poe2-background) 82%, transparent);
+    --none: color-mix(in srgb, var(--poe2-background) 0%, transparent);
+    content: '';
+    position: absolute;
+    z-index: 2;
+    inset: 0;
+    background:
+      linear-gradient(var(--poe2-background), var(--none) calc(var(--poe2-unit) * 7.5)),
+      radial-gradient(
+        calc(var(--poe2-unit) * 42) calc(var(--poe2-unit) * 20) at
+          calc(var(--start) + var(--poe2-unit) * 13) calc(var(--poe2-unit) * 11),
+        var(--veil) 35%,
+        var(--none)
+      ),
+      linear-gradient(0deg, var(--poe2-background), var(--none) calc(var(--poe2-unit) * 12)),
+      linear-gradient(
+        270deg,
+        color-mix(in srgb, var(--poe2-background) 50%, transparent),
+        var(--none) calc(var(--poe2-unit) * 9)
+      );
+    pointer-events: none;
+  }
+  .poe2 .pl-panel > .pl-path {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+  }
+  .poe2 .pl-map canvas {
+    mask: linear-gradient(
+      90deg,
+      #000 calc(100% - var(--poe2-unit) * 25),
+      #0003 calc(100% - var(--poe2-unit) * 20),
+      #0000 calc(100% - var(--poe2-unit) * 16)
+    );
+  }
+  .poe2 .pl-panel > .pl-top {
+    z-index: 3;
+    display: flex;
+    grid-area: 1 / 1;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0;
+    justify-self: start;
+    width: auto;
+    max-width: 100%;
+    min-height: 0;
+    padding: 0;
+    text-shadow: 0 1px 10px var(--poe2-background);
+    /* A drag of the tree begins anywhere around the words. */
+    pointer-events: none;
+  }
+  .poe2 .pl-top :is(button, input, a, [title]) {
+    pointer-events: auto;
+  }
+  .poe2 .pl-next {
+    display: grid;
+    grid-template-columns: minmax(0, auto) auto;
+    gap: 0 var(--poe2-space-4);
+    max-width: 100%;
+  }
+  .poe2 .pl-next .eyebrow {
+    color: var(--poe2-muted);
+    font: var(--poe2-letter-2);
+    letter-spacing: 0;
+    text-transform: none;
+  }
+  .poe2 .pl-next h1 {
+    margin: calc(var(--poe2-unit) * 0.125) 0 calc(var(--poe2-unit) * 0.625)
+      calc(var(--poe2-unit) * -0.1875);
+    font: var(--poe2-title-5);
+    letter-spacing: var(--poe2-title-tight);
+  }
+  .poe2 .pl-next h1[data-long] {
+    min-height: 0;
+    font: var(--poe2-title-3);
+  }
+  .poe2 .pl-next h1 i {
+    color: var(--poe2-accent);
+    font-weight: 400;
+  }
+  .poe2 .pl-effect {
+    contain: none;
+    max-width: calc(var(--poe2-unit) * 34);
+  }
+  .poe2 .pl-next p {
+    color: var(--poe2-text);
+    font: var(--poe2-letter-3);
+  }
+  .poe2 .pl-next .primary {
+    grid-row: 1;
+    grid-column: 2;
+    margin: 0 0 calc(var(--poe2-unit) * 1.2);
+    align-self: end;
+    font-size: max(13px, var(--poe2-unit));
+  }
+  .poe2 .pl-next .primary.pl-starting {
+    grid-row: 3;
+    grid-column: 1;
+    margin: var(--poe2-space-2) 0 0;
+  }
+  .poe2 .pl-tells {
+    max-width: calc(var(--poe2-unit) * 36);
+    margin: var(--poe2-space-1) 0 0;
+  }
+  .poe2 .pl-top > .pl-progress {
+    margin-top: var(--poe2-space-3);
+  }
+  .poe2 .pl-panel > .pl-numbers {
+    z-index: 3;
+    grid-area: 3 / 1;
+    align-self: end;
+  }
+  .poe2 .pl-panel > .pl-side {
+    z-index: 3;
+    display: flex;
+    grid-area: 1 / 2 / -1 / 2;
+    flex-direction: column;
+    justify-content: flex-end;
+    gap: var(--poe2-space-2);
+    min-height: 0;
+    pointer-events: none;
+  }
+  .poe2 .pl-side > * {
+    pointer-events: auto;
+  }
+  .poe2 .pl-side > .pl-gear {
+    flex: 0 1 calc(var(--poe2-unit) * 27.25);
+    order: 9;
+    height: auto;
+    min-height: calc(var(--poe2-unit) * 13);
+    max-height: none;
+  }
+  .poe2 .pl-side > :is(.pl-unsaid, .pl-lack, .pl-gear-more, .copied-many) {
+    padding: var(--poe2-space-1) var(--poe2-space-2);
+    border-radius: var(--poe2-corner);
+    background: var(--poe2-behind-words);
+  }
+  .poe2 .pl-panel .pl-tools.pl-tools {
+    z-index: 3;
+    right: calc(var(--edge) + var(--pieces) + var(--poe2-unit) * 0.75);
+    bottom: calc(var(--poe2-unit) * 7);
+    left: auto;
+    display: flex;
+    flex-direction: column-reverse;
+    gap: var(--poe2-space-0);
+    max-width: none;
+  }
+  .poe2 .pl-zoom {
+    flex-direction: column-reverse;
+    gap: var(--poe2-space-0);
+    margin: 0;
+  }
+  .poe2 .pl-tool {
+    width: var(--poe2-press);
+    height: var(--poe2-press);
+    min-height: 0;
+    border: 0;
+    border-radius: var(--poe2-corner);
+    background: color-mix(in srgb, var(--poe2-surface) 80%, transparent);
+    color: var(--poe2-text);
+  }
+  .poe2 :is(.pl-level, .pl-opened) {
+    z-index: 3;
+    top: auto;
+    bottom: calc(var(--poe2-unit) * 7);
+    left: var(--start);
+  }
+}
+/* The conversation is open: everything keeps its place, a little closer. */
+@container playing (min-width: 621px) and (max-width: 1100px) and (min-aspect-ratio: 1 / 1) {
+  .poe2 .talking .pl-panel.pl-panel {
+    --pieces: calc(var(--poe2-unit) * 24);
+  }
+}
+.poe2 .talking .pl-panel > .class-art {
+  opacity: 0.85;
+}
+@container playing (min-width: 621px) and (min-aspect-ratio: 1 / 1) {
+  .poe2 .talking .pl-panel > .class-art {
+    top: calc(var(--poe2-unit) * 17.75);
+    right: calc(var(--poe2-unit) * -10.75);
+    width: calc(var(--poe2-unit) * 62);
+  }
+  .poe2 .talking .pl-numbers dt svg {
+    display: none;
+  }
+  .poe2 .talking .pl-numbers dl > div {
+    padding-left: calc(var(--poe2-unit) * 0.55);
+  }
+}
+
+/* The name of each set beside its points, wherever the map is. */
+.poe2 .pl-sets.pl-sets {
+  position: absolute;
+  z-index: 3;
+  inset: 0;
+  display: block;
+  margin: 0;
+  padding: 0;
+  overflow: clip;
+  background: none;
+  color: var(--poe2-muted);
+  font: var(--poe2-letter-2);
+  pointer-events: none;
+}
+.poe2 .pl-sets > :is(button, span) {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: flex;
+  gap: var(--poe2-space-2);
+  min-height: 0;
+  padding: var(--poe2-space-0);
+  line-height: 1.25;
+  text-align: left;
+  text-shadow: 0 0 6px var(--poe2-background);
+}
+.poe2 .pl-sets > button:is(:hover, [aria-expanded='true']) {
+  text-decoration: none;
+}
+.poe2 .pl-sets > button:hover strong {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.poe2 .pl-sets .po-set {
+  --size: calc(var(--poe2-unit) * 2.375);
+}
+.poe2 .pl-sets strong {
+  display: block;
+  color: var(--poe2-text);
+  font-weight: 600;
+}
+.poe2 .pl-sets b {
+  color: inherit;
+  font-weight: inherit;
+}
+.poe2 .pl-sets > .set-room {
+  top: 0;
+  bottom: auto;
+  left: 0;
+}
+.poe2 .pl-map .pl-spot {
+  width: max(20px, calc(var(--poe2-unit) * 1.4));
+  height: max(20px, calc(var(--poe2-unit) * 1.4));
+  border: 1.5px solid var(--poe2-tree-missing);
+  background: var(--poe2-background);
+  color: var(--poe2-text);
+  font: 600 12px / 1 var(--poe2-font);
+}
+/* Its own drawing is under it, larger (tree/draw-light.ts): the button only takes the press. */
+.poe2 .pl-map .pl-spot.now,
+.poe2 .pl-map.with-sets .pl-spot.now[data-set] {
+  width: 56px;
+  height: 56px;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  color: transparent;
+}
+.poe2 .pl-map .pl-spot.now:focus-visible {
+  outline: 2px solid var(--poe2-focus);
+}

@@ -113,7 +113,8 @@ export function useShownTree(
       return undefined
     }
     const [own, later] = [placedIn(english, spec), wanted ? placedIn(english, wanted) : null]
-    const theirs = taken && placedAs(english, taken, [own, ...treesNear(build, english, null)])
+    const near = treesNear(build, english, null)
+    const theirs = taken && placedAs(english, taken, (id) => [own, ...(near?.(id) ?? [])])
     return new Map([...(later ?? []), ...own, ...(theirs ?? [])])
   }, [build, english, spec, wanted, taken])
   const scene = useMemo(

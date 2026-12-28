@@ -9,11 +9,11 @@ import { prepare, type Story } from './pretend-app.fixture-data'
 import { PRETEND_BUILD } from './pretend-build.fixture-data'
 import { pretendAlso } from './pretend-main.fixture-data'
 
-const START = 54447
+export const START = 54447
 const OWNER = 'invented-sets'
 
 /** So many points from those already there, from one named point to the next, without the ones in use. */
-function grown(
+export function grown(
   tree: Poe2CompactTree,
   from: readonly number[],
   used: ReadonlySet<number>,

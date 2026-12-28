@@ -1,5 +1,8 @@
+import { ptSets } from './pt-sets'
+
 /** The maps of the tree and of the Atlas. */
 export const ptTree = {
+  ...ptSets,
   treeNext: 'Próximo',
   treeGiveBack: 'Devolver',
   treeGiveBackThis: 'Devolva quando der: esta fase não usa este ponto',

@@ -1,6 +1,7 @@
 import { useRef } from 'react'
 import { useMoveOnChange } from '../motion/use-motion'
 import { NextSet } from './NextSet'
+import { SetStops, stopsIn } from './SetStops'
 import { isCountToAsk } from './count-to-ask'
 import type { PlayingPart } from './playing-part'
 import type { PointAhead } from './use-point-ahead'
@@ -49,6 +50,8 @@ export function PlayingNext(
   const sets = id !== undefined && id === path.ahead[0] ? view.next?.sets : undefined
   const isAsking = !path.elsewhere && isCountToAsk(path)
   const isUnseen = isAsking && path.unseen === true
+  const stop = isAsking ? null : stopsIn(path.setsNow)
+  const stops = stop && path.setsNow
   const isTrial = trial !== null && ascendancy !== null
   return (
     <>
@@ -72,7 +75,11 @@ export function PlayingNext(
                       ? 'playWho'
                       : isAsking
                         ? 'playHowMany'
-                        : 'playBuildWhole'
+                        : stop
+                          ? stop !== 'stopped'
+                            ? 'setCheckFirst'
+                            : 'setBackFirst'
+                          : 'playBuildWhole'
                 )
               ) : (
                 <button
@@ -119,7 +126,7 @@ export function PlayingNext(
           </button>
         ) : null}
       </header>
-      {isTrial || path.trialOpen || notice ? (
+      {isTrial || path.trialOpen || notice || stops ? (
         <div className="pl-tells">
           {isTrial ? (
             path.markable ? (
@@ -137,6 +144,7 @@ export function PlayingNext(
           ) : path.trialOpen ? (
             <p className="pl-trial">{t('playAscendancyOpen')}</p>
           ) : null}
+          {stops ? <SetStops now={stops} ahead={ahead} texts={texts} /> : null}
           {notice}
         </div>
       ) : null}

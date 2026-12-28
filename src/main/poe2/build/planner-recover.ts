@@ -4,7 +4,7 @@ import {
   type Poe2PlannerNote,
   type PointAttribute
 } from '../../../shared/poe2/build'
-import { BELT, PLACES } from './planner-build'
+import { BELT, PLACES } from './planner-places'
 import type { PlannerGameData } from './planner-game-data'
 import { attributeNote } from './planner-words'
 

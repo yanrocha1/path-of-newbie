@@ -50,12 +50,16 @@ function pointWithin(point: AtlasPackagePoint, spoilers: boolean): AtlasNode {
     kind: DRAWN_AS[point.point],
     name: shown(point.name),
     stats: all(point.effects),
-    options: point.options.map((option) => ({
-      id: option.id,
-      ...secret(option.name, spoilers),
-      name: shown(option.name),
-      stats: all(option.effects)
-    })),
+    options: point.options.map((option) => {
+      const stats = all(option.effects)
+      return {
+        id: option.id,
+        ...secret(option.name, spoilers),
+        name: shown(option.name),
+        stats,
+        ...(stats.length < option.effects.length ? { hides: true as const } : {})
+      }
+    }),
     ...(requires ? { requires: shown(requires) } : {}),
     ...(level === undefined ? {} : { level }),
     ...(icon === undefined || (iconTells && secret(point.name, spoilers).codeHidden)

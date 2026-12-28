@@ -24,6 +24,8 @@ Para ver o catálogo: `node node_modules/vite/bin/vite.js --config tests/poe2-ro
 ![Peças](visual/sistema/pecas.webp)
 ![Bots, chat e Ajustes](visual/sistema/bots-e-chat.webp)
 ![Juntas](visual/sistema/juntas.webp)
+![Uma tela inteira só com as peças](visual/sistema/tela.webp)
+![A mesma tela no notebook](visual/sistema/tela-1093.webp)
 
 ## Montar uma tela
 
@@ -162,7 +164,7 @@ Falta uma peça? Veja se uma tela vai usar mesmo. Se vai, ela entra em `system`,
 
 O que se aperta tem 44 px de altura (`press`). Não coube? Tire da vista o que é secundário e deixe a um clique; não aperte.
 
-**Camadas**, de baixo para cima: `layer-picture`, `layer-over`, `layer-chat`, `layer-bar`, `layer-top`, `layer-window`, `layer-tip`.
+**Camadas**, de baixo para cima: `layer-picture`, `layer-over`, `layer-chat`, `layer-bar`, `layer-top`, `layer-window`, `layer-tip`. A pintura fica embaixo de tudo o que está no mesmo lugar que ela; por cima dela vem só o escuro do título.
 
 ## O que confere sozinho
 

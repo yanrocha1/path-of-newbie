@@ -15,3 +15,14 @@ O jogo escreve `You have received a Genesis Tree Currency Skill Point.`, e o mes
 - **Mostrar na aba de Breach levaria ao erro:** a pessoa procuraria no Atlas um ponto que não se gasta lá.
 
 Vale voltar a isso quando houver uma fonte com os pontos dela que possa ir junto com o app. A linha diz o tipo e a hora, então o resto seria simples.
+
+## Filtro
+
+Das configurações do jogo só saem três campos: idioma, `item_filter` e `item_filter_loaded_successfully`. Com o filtro do app ligado (`src/main/poe2/session-help/filter-in-game.ts`):
+
+- **O certo está em uso:** o aviso de escolher some sozinho.
+- **Outro está em uso:** uma linha diz isso e onde escolher. "Quero o outro" cala o aviso de vez; desligar e ligar o filtro o traz de volta.
+- **O carregamento falhou** (`false`, em configuração mais nova que o arquivo do app): uma linha pede para recarregar.
+- **Recarregou depois da última mudança?** O jogo não diz. A configuração traz qual filtro e se ele carregou, sem dizer quando, e o jogo a reescreve por outros motivos. Só uma coisa prova: o jogo ter sido aberto depois da mudança, pelo começo do registro (`LOG FILE OPENING`). Fora isso, o aviso fica até a pessoa dizer que recarregou.
+
+O app olha a hora do arquivo a cada 10 segundos e só o lê se ela mudou. Falta conferir no Windows em que momento o jogo escreve esse arquivo: se for só ao fechar, o aviso some mais tarde, nunca errado.

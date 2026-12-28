@@ -324,6 +324,7 @@ export function createLiveDesk(outside: Outside): LiveDesk {
     levelDone: (did) => changeLevels((kept, now) => levels.done(kept, now, did) ?? kept),
     own: () => ownOf(state(), points),
     pointsOf: (character) => points && toldPoints(rebuilt, points, character),
+    launchedAt: () => session.launchedAt(),
     vouchedAt: (character) => vouchedAt(rebuilt, character),
     who: () => whoPlays(state(), rebuilt?.doubt?.about === 'characters'),
     buildChanged: (next, played) => {

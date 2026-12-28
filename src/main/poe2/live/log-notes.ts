@@ -11,7 +11,8 @@ export type LogNote = { readonly at: string } & (
   | { readonly is: 'points' }
   /** An achievement: of the account, so it only says something at the moment it comes. */
   | { readonly is: 'act' | 'trial'; readonly n: number }
-  | { readonly is: 'opened' }
+  /** It signed in or, `launched`, the program itself began. */
+  | { readonly is: 'opened' | 'launched' }
 )
 
 /** As in `log-lines`: only the whole line counts, and what people write begins with their name or with
@@ -24,14 +25,14 @@ const WANTED = new RegExp(
     String.raw`|(?:: )?(You have received 2 Weapon Set Passive Skill Points)\.`,
     String.raw`|Achivement stored: FR(?:Act([1-6])Complete|Ascend([12]))`,
     String.raw`|Async connecting to [^\n]*`,
-    String.raw`)|\*+ LOG FILE OPENING \*+)(?=\r?\n)`
+    String.raw`)|\*+ (LOG FILE OPENING) \*+)(?=\r?\n)`
   ].join(''),
   'gu'
 )
 
 export function readLogNotes(text: string): LogNote[] {
   return Array.from(text.matchAll(WANTED), (line): LogNote => {
-    const [, at = '', level, code, seed = '', points, act, trial] = line
+    const [, at = '', level, code, seed = '', points, act, trial, launched] = line
     if (code) {
       return { at, is: 'place', code, level: Number(level), seed }
     }
@@ -40,7 +41,7 @@ export function readLogNotes(text: string): LogNote[] {
     }
     return act || trial
       ? { at, is: act ? 'act' : 'trial', n: Number(act ?? trial) }
-      : { at, is: 'opened' }
+      : { at, is: launched ? 'launched' : 'opened' }
   })
 }
 

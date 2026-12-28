@@ -25,6 +25,11 @@ export type FiltersThere = {
   readonly isOursInUse: boolean
   /** It was left with another one than the app's. False also when it does not say. */
   readonly isOtherInUse: boolean
+  /** The game says it could not load the app's filter as it is now. */
+  readonly hasFailed: boolean
+  /** When the game last wrote its settings, and when the app's file last changed. */
+  readonly saidAt: number | null
+  readonly oursAt: number | null
   /** The app's file is there, as the app wrote it. */
   readonly hasOurs: boolean
 }
@@ -92,13 +97,19 @@ export function filterFolder(person: PersonFolders) {
         }))
       ))
     ].slice(0, MOST_FILTERS)
-    const said = settings
+    const lines = settings
       ? harmlessSettings(
           decodeText(await whileHeld(() => readFile(path.join(folder, settings.file))))
         )
-          .find((line) => line.startsWith('item_filter='))
-          ?.slice('item_filter='.length)
-      : undefined
+      : []
+    const valueOf = (field: string): string | undefined =>
+      lines.find((line) => line.startsWith(`${field}=`))?.slice(field.length + 1)
+    const said = valueOf('item_filter')
+    const oursAt = await stat(path.join(folder, FILTER_FILE)).then(
+      ({ mtimeMs }) => mtimeMs,
+      () => null
+    )
+    const isRefused = /^(?:false|0)$/i.test(valueOf('item_filter_loaded_successfully') ?? '')
     const isSaid = (file: string): boolean =>
       said !== undefined &&
       [file, file.replace(/\.filter$/i, '')].some((one) => samePath(one, said))
@@ -107,6 +118,10 @@ export function filterFolder(person: PersonFolders) {
       inUse: bases.find(({ id }) => isSaid(partsOf(id).at(-1) ?? id))?.id ?? null,
       isOursInUse: isSaid(FILTER_FILE),
       isOtherInUse: said !== undefined && said !== '' && !isSaid(FILTER_FILE),
+      // Of the file before the last change it says nothing.
+      hasFailed: isRefused && isSaid(FILTER_FILE) && oursAt !== null && settings!.at > oursAt,
+      saidAt: settings?.at ?? null,
+      oursAt,
       hasOurs: isAsWritten(await ours(path.join(folder, FILTER_FILE)))
     }
   }
@@ -127,6 +142,8 @@ export function filterFolder(person: PersonFolders) {
 
   return {
     look,
+    /** Only when the game last wrote its settings. */
+    saidAt: async (): Promise<number | null> => (await find())?.settings?.at ?? null,
     /** The person's own filter, only to be read. Null when it is no longer there. */
     async read(id: string): Promise<string | null> {
       const [found, there] = [await find(), await look()]

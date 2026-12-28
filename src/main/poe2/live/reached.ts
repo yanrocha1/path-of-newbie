@@ -1,6 +1,7 @@
 import { CAMPAIGN } from '../../../shared/poe2/leveling/campaign-table'
 import type { LevelingActId } from '../../../shared/poe2/leveling/leveling-types'
 import type { AreaLine } from './area-lines'
+import type { AtlasLine } from './atlas-lines'
 
 /** How far a character got, by the areas and the rewards the game wrote down. */
 export type Reached = {
@@ -14,11 +15,15 @@ export type Reached = {
 }
 
 type RewardLine = { readonly reward: string; readonly taken: boolean }
-export type Aside = AreaLine | RewardLine
+export type Aside = AreaLine | RewardLine | AtlasLine
 
 const NOWHERE: Reached = { act: null, area: null, actNow: null, rewards: [] }
 /** Nobody is in an area this far above them: it is of another character. */
 const TOO_FAR = 12
+
+/** Whether one of this level may be in the endgame, and so in the Atlas. */
+export const mayHaveAtlas = (level: number | null): boolean =>
+  level === null || level + TOO_FAR >= (CAMPAIGN.acts.at(-1)?.from ?? 0)
 
 /** The lines that say nothing of whose they are wait here until one that does comes. */
 export class ReachedBook {
@@ -26,6 +31,8 @@ export class ReachedBook {
   private readonly of = new Map<string, Reached>()
   /** The lines that took somebody further: the rest need not be kept. */
   readonly useful = new Set<AreaLine>()
+  /** Who took each point of the Atlas, or gave it back. */
+  readonly atlas = new Map<AtlasLine, string>()
 
   add(line: Aside): void {
     this.waiting.push(line)
@@ -35,13 +42,17 @@ export class ReachedBook {
    *  one is played now, and they wait for who can be there. */
   give(who: string, level: number | null): void {
     const isFar = (line: Aside): boolean =>
-      'act' in line &&
-      level !== null &&
-      (line.level ?? CAMPAIGN.acts[line.act - 1]?.from ?? 0) > level + TOO_FAR
+      'kind' in line
+        ? !mayHaveAtlas(level)
+        : 'act' in line &&
+          level !== null &&
+          (line.level ?? CAMPAIGN.acts[line.act - 1]?.from ?? 0) > level + TOO_FAR
     const theirs = this.waiting.filter((line) => !isFar(line))
     let now = this.of.get(who) ?? NOWHERE
     for (const line of theirs) {
-      if ('reward' in line) {
+      if ('kind' in line) {
+        this.atlas.set(line, who)
+      } else if ('reward' in line) {
         const others = now.rewards.filter((one) => one !== line.reward)
         now = { ...now, rewards: line.taken ? [...others, line.reward] : others }
       } else {
@@ -57,10 +68,15 @@ export class ReachedBook {
         }
       }
     }
-    if (theirs.length > 0) {
+    if (theirs.some((line) => !('kind' in line))) {
       this.of.set(who, now)
     }
     this.waiting = this.waiting.filter(isFar)
+  }
+
+  /** The only one of all who can have an Atlas. */
+  giveAtlas(who: string): void {
+    this.waiting = this.waiting.filter((line) => !('kind' in line && this.atlas.set(line, who)))
   }
 
   /** The game was opened again: nobody is anywhere yet, and nobody will say whose those were. */
@@ -73,6 +89,7 @@ export class ReachedBook {
 
   forget(who: string): void {
     this.of.delete(who)
+    this.atlas.forEach((one, line) => one === who && this.atlas.delete(line))
   }
 
   all(): ReadonlyMap<string, Reached> {

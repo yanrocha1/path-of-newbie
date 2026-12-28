@@ -1,6 +1,6 @@
 # Aba Atlas: como está
 
-Situação em 26/12/2026.
+Situação em 27/12/2026.
 
 O app já traz o Atlas do jogo em `resources/poe2-atlas`, em português e inglês: a árvore principal e as de Fenda, Delírio, Ritual, Expedição, Abismo e Templo. Um `atlas.json` da própria pessoa, quando existe e está certo, vale no lugar dele. Antes de a pessoa dizer que terminou a campanha, a aba não aparece.
 
@@ -10,6 +10,8 @@ Os dados vêm do RePoE (repoe-fork.github.io/poe2) e saem de `config/scripts/poe
 - O livro do Templo: o jogo não tem um. O símbolo da árvore é a tábua dela no próprio jogo.
 
 **Templo é a árvore que os dados chamam de Incursion.** No jogo ela aparece como Temple, então o app mostra Temple em inglês e Templo em português. A troca está na lista `TREES` do gerador, para não se perder quando os dados forem gerados de novo. O código `tree-7` e o desenho `incursion` ficam como estavam, e por isso as rotas já guardadas abrem. As que o app chamou de "Rota de Incursão" aparecem com o nome novo (`formerNames`, em `atlas-words.ts`). A IA e a busca entendem Incursion, Incursão, Temple e Templo. Itens e modificadores com a palavra Incursion não mudam.
+
+**As opções dos pontos de escolha e o que cada ponto pede** estão em `config/scripts/poe2/atlas-options/options.json`, e os códigos do jogo em `log-ids.json`, na mesma pasta. O gerador junta os dois. Com os arquivos já gerados, `node config/scripts/poe2/apply-atlas-options.mjs` faz só essa junção. São 48 pontos com opções, 30 deles na principal. Texto que conta chefe, lugar ou história sai sem `safe`, e a lista do que conta está em `game-texts.mjs`.
 
 Os 87 ícones de ponto vêm de `config/scripts/poe2/generate-game-art.py`, pelo número do ponto e pelo caminho inteiro do desenho no jogo. As origens estão no `NOTICE`. Ponto com desenho que o app não tem aparece com a moldura e uma marca simples.
 
@@ -23,10 +25,13 @@ Todo mundo preenche a árvore principal inteira, e só a ordem muda. Quem nunca 
 
 - **No mapa, só os oito próximos têm número e nome.** Os outros pontos da rota ficam acesos, e o número e o nome aparecem ao passar o mouse. O mapa abre com a árvore inteira.
 - **A tela e a IA contam pontos, não passos.** Os cinco pontos que o jogo dá de graça na principal não têm número nem entram na conta: são 75 pontos, nos dois lugares da tela. O código está em `route-points.ts`.
-- **Onde muda:** `src/shared/poe2/atlas-tools/recommended-order.ts`. São os nomes em inglês, na ordem, com a versão dos guias (1.0, de dezembro de 2026) e a opção de cada ponto de escolha. O arquivo do jogo não traz a lista de opções: a troca é feita no jogo, é grátis, e a tela diz isso. Nome que some num Atlas novo é pulado, e um teste confere todos contra o Atlas do app.
+- **Onde muda:** `src/shared/poe2/atlas-tools/recommended-order.ts`. Ele lê a ordem e as escolhas de `config/scripts/poe2/atlas-options/recommended.json`. Nome que some num Atlas novo é pulado, e um teste confere todos contra o Atlas do app.
+- **Divine Power é o último a abrir no jogo.** A rota nunca passa por ele para chegar em Matriarch's Power ou Patriarch's Power, com qualquer conjunto de pontos já colocados.
+- **Qual opção a rota pede** (`recommended-options.ts`): a mais cara, quando depende do preço e o app tem preços; a do atributo da armadura da build, quando depende dele; a que ainda não foi tomada, quando dois pontos dividem a lista. Sem saber, vale a sugestão da lista, e o motivo diz isso. Onde tanto faz, a rota não pede nenhuma.
+- **A rota guardada não muda depois.** A opção é decidida quando a rota é feita, com os preços daquele momento.
 - **Quem já tinha rota ou pontos** fica com o que tem, e a recomendada aparece como botão.
 - **O que o mapa obriga:** Cataclysm's Wake e Civil Turmoil vêm antes do pedido, porque ficam no caminho de Environment of the Exceptional e de Spires of the Precursors.
-- **O que o ponto exige antes:** o arquivo não diz. O botão "Ainda não posso pegar este" passa o ponto para depois dos três próximos possíveis.
+- **O que o ponto exige antes:** quando o jogo diz, está em `requires`. O botão "Ainda não posso pegar este" passa o ponto para depois dos três próximos possíveis.
 - **A árvore principal não tem ponto que fale das seis mecânicas**, então escolher uma não muda a ordem dela.
 
 ### Mecânicas: aqui há escolha
@@ -181,11 +186,12 @@ Quando o nome está escondido, o app também esconde o código: a tela e o texto
 - **`points`**: o máximo de pontos que se pode colocar naquela árvore. Sem ele, a tela diz que o total não é informado.
 - **`bends`** (da árvore): linhas curvas, como `[ponto, vizinho, raio]`. O raio negativo curva para o outro lado.
 - **`kind` do ponto**: `start` (início), `free` (grátis), `choice` (escolha), `notable` (notável) ou `small` (pequeno). Início e grátis custam 0; os outros custam 1.
+- **`log`** (do ponto): como o registro do jogo chama aquele ponto, em letras, números e `_`. Não chega à tela nem à IA. Sem ele, o app não marca o ponto sozinho.
 - **`x` e `y`**: de -1.000.000 a 1.000.000, em qualquer unidade. Um valor diferente de zero, mas menor que 1e-30, é recusado. O app ajusta a distância para o mapa. Pontos quase colados perto de outros muito distantes são recusados, porque o mapa não caberia na tela.
 - **`edges`**: os vizinhos. Basta listar de um lado, e o app completa o outro.
 - **`requires`**: texto do que é preciso antes. **`level`**: número só para mostrar. **`icon`**: uma chave curta, nunca endereço, das artes que o app já tem. Na árvore, é o livro dela. **`iconTells`**: `true` quando o desenho é o retrato de alguém; com o nome escondido, o desenho também fica escondido.
 - **`id` de árvore, rota, trecho e opção**: letras minúsculas sem acento, números e hífen, até 40.
-- Opcionais: `effects`, `options`, `requires`, `level`, `icon`, `iconTells`, `routes`, `segments`, `fit`, e tudo da parte e do passo menos `steps` e `point`.
+- Opcionais: `effects`, `options`, `requires`, `log`, `level`, `icon`, `iconTells`, `routes`, `segments`, `fit`, e tudo da parte e do passo menos `steps` e `point`.
 
 ### Os dois erros mais prováveis na conversão
 
@@ -225,6 +231,23 @@ Ao converter o guia: a rota de quem o escreveu vai em `routes`, como rota pronta
 - Se há uma pergunta no meio do caminho, ela aparece antes do botão.
 - Se a rota pede uma opção que não existe mais no arquivo, a tela avisa e nenhuma é marcada.
 - Se a pessoa marcou uma opção diferente da que a rota pede, a aba avisa e a rota continua.
+
+## O app marca sozinho
+
+Com o app acompanhando o jogo, cada ponto do Atlas tomado ou devolvido no jogo muda no app na hora. Ao abrir, o app também recupera o que já estava no registro, uma vez só, mesmo de antes desta versão.
+
+**No programa principal** (`live/atlas-lines.ts`): a linha é a mesma dos pontos da árvore do personagem, reconhecida pelo campo `log`. Conversa não passa, e nada dela é lido, guardado ou mostrado. As linhas ficam em `poe2-live.json`, no campo `atlas`, com a versão do Atlas; se ela muda, o registro é lido de novo do começo. Cada linha é do personagem que jogava. Quando o registro não diz quem era, a linha fica sem dono.
+
+**Na janela** (`follow-game.ts` escolhe as linhas, `atlas-from-game.ts` aplica):
+
+- **De quem é:** vale a regra de "Um Atlas para cada build". Entram as linhas dos personagens das builds que usam o Atlas aberto. Enquanto o app pergunta de quem é o Atlas, ou oferece continuar em outro, nada é marcado.
+- **Dois personagens na mesma build:** só se juntam se a pessoa disse que os dois são dela. Sem isso, vale o que jogou por último. Se os dois tomaram o mesmo ponto sem ninguém devolver, são de ligas diferentes, e o mais antigo fica de fora.
+- **Linha sem dono:** só entra quando há uma build só e nenhum outro personagem.
+- **O que a pessoa marcou à mão nunca sai por causa do registro.** O jogo só tira o ponto que ele mesmo marcou ou confirmou. Um ponto só marcado à mão e devolvido no jogo continua marcado, e a pessoa o tira na tela.
+- **Linha velha não volta.** Cada ponto guarda a última linha seguida (`game`, em cada árvore). Se a pessoa tira o ponto depois, ele fica fora até o jogo dizer algo novo. Apagar o registro não muda nada.
+- **Registro cortado:** se o ponto está longe dos outros e só há um caminho até ele, o caminho entra junto. Com dois caminhos, entra só o ponto.
+- **Ponto de escolha:** o jogo não diz a opção. O ponto entra sem ela, e a rota segue adiante. Uma rota feita depois, que peça a opção daquele ponto, volta a perguntar.
+- **Desfazer** volta o que a pessoa fez, e o que o jogo disse continua.
 
 ## Copiar a rota
 

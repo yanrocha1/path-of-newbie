@@ -6,6 +6,7 @@ import { isClassNameId } from '../../../shared/poe2/class-names'
 import { eraseFromCopies } from '../saved-data/erase-from-copies'
 import { isHeld, readText } from '../saved-data/held-files'
 import { LIVE_FILE, LIVE_OFF_FILE } from '../saved-data/saved-files'
+import { isKeptAtlasLines, type KeptAtlasLines } from './atlas-lines'
 import { isAreaLine, type AreaLine } from './area-lines'
 import { isLevelSeen, type LevelsSeen } from './level-seen'
 import type { LogEvent } from './log-lines'
@@ -32,6 +33,8 @@ export type LiveMemory = {
   /** The areas that say how far each one is. Missing in a file from before 0.6, and apart from the
    *  events: an older version of the app throws away a memory with one it does not know. */
   readonly areas?: readonly AreaLine[]
+  /** The points of the Atlas. Missing in a file from before 0.10, apart as the areas are. */
+  readonly atlas?: KeptAtlasLines
   readonly answers: LiveAnswers
   /** By character: how many points the person said it has. Missing in a file from before that. */
   readonly counts?: Readonly<Record<string, SaidCount>>
@@ -92,12 +95,13 @@ export async function readMemory(folder: string): Promise<LiveMemory | null> {
     if (!isWhole) {
       return newMemory()
     }
-    const { ai, areas, counts, levels, marks, said, untold, ...rest } = saved
+    const { ai, areas, atlas, counts, levels, marks, said, untold, ...rest } = saved
     return {
       ...rest,
       ...(untold === true && { untold }),
       ...(typeof ai === 'boolean' && { ai }),
       ...(Array.isArray(areas) && { areas: areas.filter(isAreaLine) }),
+      ...(isKeptAtlasLines(atlas) && { atlas }),
       ...(isSaidBuild(said) && { said }),
       ...(isRecord(counts) && Object.values(counts).every(isSaidCount) && { counts }),
       ...(isRecord(marks) && Object.values(marks).every(isMarkList) && { marks }),

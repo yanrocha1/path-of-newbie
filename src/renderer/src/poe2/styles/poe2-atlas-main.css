@@ -170,22 +170,3 @@
     white-space: nowrap;
   }
 }
-
-/* One under the other: the page rolls, and the map keeps its size. */
-@container panel (max-width: 640px) {
-  .poe2 .main-first {
-    height: auto;
-  }
-  .poe2 .main-first .atlas-trees .emblem {
-    display: none;
-  }
-  .poe2 .main-body {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .poe2 .main-body > .main-tree {
-    height: clamp(340px, 50vh, 640px);
-  }
-  .poe2 .main-guide {
-    overflow: visible;
-  }
-}

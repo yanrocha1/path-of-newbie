@@ -123,6 +123,10 @@
     flex-shrink: 1;
     min-height: 0;
   }
+  /* A question has more to read than fits under short words. */
+  .main-guide > .point-card:has(.atlas-gate) {
+    flex-shrink: 0;
+  }
   .main-guide .main-words {
     display: block;
     flex-shrink: 1;

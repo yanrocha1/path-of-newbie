@@ -1,4 +1,4 @@
-import { readNext, readSets, type PlayingNext, type PlayingSets } from './playing-sets'
+import { readNext, readTreeSets, type PlayingNext, type PlayingTreeSets } from './playing-sets'
 import { readUnsaid, type PlayingUnsaid } from './playing-unsaid'
 import { readAhead, readSpirit, type PlayingAhead, type PlayingSpirit } from './playing-ahead'
 import { readJewels, readPlace, type PlayingJewels } from './playing-jewels'
@@ -67,54 +67,53 @@ export type { PlayingUnsaid }
 /** A stage of the build, with the points of its own tree. */
 export type PlayingStage = { readonly name: string; readonly points: number }
 
-export type PlayingTree = PlayingTrials & {
-  readonly version: Poe2TreeVersion
-  readonly taken: readonly number[]
-  /** Of the passive tree alone, as the game counts them, and how many the build ends with. */
-  readonly count: number
-  readonly total: number
-  /** The build's stages in order, empty when it has none, and the one the character is in. */
-  readonly stages: readonly PlayingStage[]
-  readonly stage: number
-  /** The stage being filled: the same one until it is whole, then the next. Null with nothing left. */
-  readonly goal: number | null
-  /** How many points until that stage is whole. */
-  readonly left: number
-  /** The points still to take, in order. */
-  readonly ahead: readonly number[]
-  /** The one of the ascendancy that this stage has and the person does not; its trials give it. */
-  readonly ascendancy: number | null
-  readonly offPath: number
-  /** The person plays a class this build has no way for. */
-  readonly elsewhere?: boolean
-  /** The app does not know yet who plays this build: `doubt` says what to do for it to know. */
-  readonly unseen?: boolean
-  /** Nobody the app knows plays it yet: what is shown is where the build begins, and not where the
-   *  person is. */
-  readonly begins?: boolean
-  /** The game is followed, and `doubt` only says that the build was made for an older tree. */
-  readonly oldTree?: boolean
-  readonly giveBack: number
-  /** Which ones those are. */
-  readonly leaving?: readonly number[]
-  /** Worked out from the level, for nobody said which points are taken. */
-  readonly estimated: boolean
-  /** The number is the person's, with what the game told after they said it. */
-  readonly corrected: boolean
-  /** False when the game tells, so nothing has to be marked. */
-  readonly markable: boolean
-  /** A click on a point marks it, or takes the mark back, also while the game tells. */
-  readonly clickable?: boolean
-  /** Why the count may be wrong, or is no longer followed, in one short sentence of the person's
-   *  language. */
-  readonly doubt: string | null
-  /** What the build chooses at the points that let one choose. */
-  readonly attributes: Readonly<Record<'str' | 'dex' | 'int', readonly number[]>>
-  /** What the build's author wrote about points of this stage. */
-  readonly tips?: readonly { readonly point: number; readonly texts: readonly string[] }[]
-  /** Only in a build with points of one set of weapons: which ones are of each. One may be in both. */
-  readonly sets?: PlayingSets
-}
+export type PlayingTree = PlayingTrials &
+  PlayingTreeSets & {
+    readonly version: Poe2TreeVersion
+    readonly taken: readonly number[]
+    /** Of the passive tree alone, as the game counts them, and how many the build ends with. */
+    readonly count: number
+    readonly total: number
+    /** The build's stages in order, empty when it has none, and the one the character is in. */
+    readonly stages: readonly PlayingStage[]
+    readonly stage: number
+    /** The stage being filled: the same one until it is whole, then the next. Null with nothing left. */
+    readonly goal: number | null
+    /** How many points until that stage is whole. */
+    readonly left: number
+    /** The points still to take, in order. */
+    readonly ahead: readonly number[]
+    /** The one of the ascendancy that this stage has and the person does not; its trials give it. */
+    readonly ascendancy: number | null
+    readonly offPath: number
+    /** The person plays a class this build has no way for. */
+    readonly elsewhere?: boolean
+    /** The app does not know yet who plays this build: `doubt` says what to do for it to know. */
+    readonly unseen?: boolean
+    /** Nobody the app knows plays it yet: what is shown is where the build begins, and not where the
+     *  person is. */
+    readonly begins?: boolean
+    /** The game is followed, and `doubt` only says that the build was made for an older tree. */
+    readonly oldTree?: boolean
+    readonly giveBack: number
+    /** Which ones those are. */
+    readonly leaving?: readonly number[]
+    /** Worked out from the level, for nobody said which points are taken. */
+    readonly estimated: boolean
+    /** The number is the person's, with what the game told after they said it. */
+    readonly corrected: boolean
+    /** False when the game tells, so nothing has to be marked. */
+    readonly markable: boolean
+    /** A click on a point marks it, or takes the mark back, also while the game tells. */
+    readonly clickable?: boolean
+    /** Why the count may be wrong, or is no longer followed, in one short sentence of the person's
+     *  language. */
+    readonly doubt: string | null
+    /** What the build chooses at the points that let one choose. */
+    readonly attributes: Readonly<Record<'str' | 'dex' | 'int', readonly number[]>>
+    /** What the build's author wrote about points of this stage. */
+    readonly tips?: readonly { readonly point: number; readonly texts: readonly string[] }[]
+  }
 
 /** The name the person reads, and the English one, which the picture and the colour go by. */
 export type PlayingGem = {
@@ -257,7 +256,7 @@ function readTree(raw: unknown): PlayingTree | null {
         int: points(chosen.int)
       },
       ...(from.tips !== undefined && { tips: listOf(from.tips, MOST_TIPS, readPointTip) }),
-      ...(from.sets !== undefined && { sets: readSets(from.sets, points) })
+      ...readTreeSets(from, points)
     }
   )
 }

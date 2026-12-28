@@ -1,5 +1,6 @@
 import { treeIn, type Poe2Build } from '../../../shared/poe2/build'
-import { phaseAtLevel, phasesOf } from '../../../shared/poe2/build/phases'
+import { phasesOf, phaseAtLevel } from '../../../shared/poe2/build/phases'
+import { stagesFor, type EnteredAt } from '../../../shared/poe2/live/entered-at'
 import { buildHasSets } from '../../../shared/poe2/live/weapon-sets'
 import type { PassivePoints } from './passive-points'
 
@@ -8,7 +9,8 @@ import type { PassivePoints } from './passive-points'
 export function withSets(
   points: PassivePoints,
   build: Poe2Build | null,
-  level: number | null
+  level: number | null,
+  enteredAt?: EnteredAt
 ): PassivePoints {
   if (!build || !buildHasSets(build)) {
     return points
@@ -16,25 +18,20 @@ export function withSets(
   const phases = phasesOf(build)
   const now = level === null ? null : phaseAtLevel(phases, level)
   const at = now ? phases.indexOf(now) : 0
-  const near = [...phases.slice(at), ...phases.slice(0, at).toReversed()]
   const indexes =
-    near.length > 0 ? near.map((one) => one.selection.treeIndex) : [build.sets.activeTreeIndex]
-  const trees = indexes.flatMap((index) => {
+    phases.length > 0 ? phases.map((one) => one.selection.treeIndex) : [build.sets.activeTreeIndex]
+  const stages = stagesFor(phases, at, enteredAt)
+  const trees = indexes.map((index) => {
     const spec = treeIn(build, index)
-    return spec
-      ? [
-          {
-            all: new Set([...spec.nodes, ...spec.weaponSet1Nodes, ...spec.weaponSet2Nodes]),
-            one: new Set(spec.weaponSet1Nodes),
-            two: new Set(spec.weaponSet2Nodes)
-          }
-        ]
-      : []
+    const [one, two] = [new Set(spec?.weaponSet1Nodes), new Set(spec?.weaponSet2Nodes)]
+    return { all: new Set([...(spec?.nodes ?? []), ...one, ...two]), one, two }
   })
   return {
     ...points,
     setOf: (id) => {
-      const tree = trees.find(({ all }) => all.has(id))
+      const tree = stages(id)
+        .map((stage) => trees[stage])
+        .find((one) => one?.all.has(id))
       const [one, two] = [tree?.one.has(id), tree?.two.has(id)]
       return points.byId.get(id)?.isOfAll ? 0 : one && two ? 'both' : one ? 1 : two ? 2 : 0
     }

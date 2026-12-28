@@ -14,6 +14,7 @@ import {
 } from './character-thread'
 import { RebuildState } from './rebuild-state'
 import type { Aside } from './reached'
+import type { GainLine } from './set-gains'
 import { strangersBeside } from './stranger-beside'
 import { caughtUp, onlyOne, pickAfter } from './told-characters'
 
@@ -38,6 +39,7 @@ export class Rebuild extends RebuildState {
   entered(at: string): void {
     this.giveAsides(true)
     this.book.opened()
+    this.gains.opened(this.keys())
     this.lastAt = at
     const said = this.stretch === null ? this.saidAtOpening() : undefined
     this.close()
@@ -58,14 +60,22 @@ export class Rebuild extends RebuildState {
     this.book.passed()
   }
 
+  /** Points the campaign gave them for the sets of weapons. */
+  gain(line: GainLine): void {
+    this.gains.add(line, this.keys())
+    this.giveAsides()
+  }
+
   private forget(who: string): void {
     this.begunAgain.add(who)
     this.people.delete(who)
+    this.levels.delete(who)
     this.viable = this.viable.filter((thread) => this.ownerOf(thread) !== who)
     for (const [key, thread] of this.threads) {
       if (this.ownerOf(thread) === who) {
         this.threads.delete(key)
         this.book.forget(key)
+        this.gains.forget(key)
         this.current = this.current === key ? null : this.current
       } else {
         thread.votes.delete(who)
@@ -83,6 +93,7 @@ export class Rebuild extends RebuildState {
     }
     const before = this.people.get(line.who)
     this.people.set(line.who, { ...line, at, first: before?.first ?? line.level })
+    this.levels.set(line.who, [...(this.levels.get(line.who) ?? []), { at, level: line.level }])
     this.reached.push(line)
     const own = this.all().find((thread) => this.ownerOf(thread) === line.who)
     if (!own) {

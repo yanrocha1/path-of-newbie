@@ -38,9 +38,7 @@ function plainState(now: Now): LiveState {
         isReading,
         trouble,
         ...(memory.untold && { untold: true }),
-        ...(rebuilt &&
-          points &&
-          shownPart(rebuilt, points, memory.counts, build, memory.signs?.isWhole)),
+        ...(rebuilt && points && shownPart(rebuilt, points, memory, build)),
         ...(switched && switched.to === rebuilt?.current && { switched }),
         ...(picked &&
           picked.key === rebuilt?.current &&

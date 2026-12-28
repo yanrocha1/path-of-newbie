@@ -1,9 +1,16 @@
 import { create } from 'zustand'
 import { heldWithout, wayUpTo } from '../../../../shared/poe2/live/point-clicks'
 import { pathStages } from '../../../../shared/poe2/live/said-points'
-import { letGoWith, takenWith } from '../../../../shared/poe2/live/set-path'
-import { correctPoints, markPoints, undoMarked, useLive as useLog } from '../live/live-store'
-import { markByHand, undoByHand, useLive } from './live-character'
+import type { WeaponSet } from '../../../../shared/poe2/live/said-rooms'
+import { letGoWith, takenWith } from '../../../../shared/poe2/live/set-clicks'
+import {
+  correctPoints,
+  markPoints,
+  sayRoom,
+  undoMarked,
+  useLive as useLog
+} from '../live/live-store'
+import { markByHand, sayRoomByHand, undoByHand, useLive } from './live-character'
 import type { Path } from './path-of-build'
 import { backToTheFile, tellByHand } from './told-by-hand'
 
@@ -131,6 +138,15 @@ export function takePoint(path: Path, id: number): void {
     clickPoint(path, id, true, null, isStep ? step.map((one) => one.id) : [])
   } else if (points && place >= 0 && !useLive.getState().game?.elsewhere) {
     void correctPoints(points.count + place + 1)
+  }
+}
+
+/** What the person reads in the game of a set of weapons, or null to go by the app's count again. */
+export function sayRoomOf(path: Path, set: WeaponSet, open: number | null): void {
+  if (useLive.getState().game) {
+    void sayRoom({ of: whoseOf(path), set, open })
+  } else {
+    sayRoomByHand(path.owner, set, open)
   }
 }
 

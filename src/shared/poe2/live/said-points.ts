@@ -85,7 +85,8 @@ export function takenAsSaid(
     return who.taken
   }
   const { level, taken, dropped } = who
-  const sets = setPath(build, tree, who)
+  // What they said of each set already has these points in it.
+  const sets = setPath(build, tree, { ...who, rooms: undefined })
   if (sets) {
     return [...taken, ...stepsWithin(sets.steps, said - sets.counts.points)]
   }

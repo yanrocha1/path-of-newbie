@@ -19,6 +19,7 @@ import {
   chatOwner,
   currentPlace,
   makeMain,
+  placeKnown,
   restoreMain,
   settleChat,
   useChatPlace,
@@ -32,7 +33,9 @@ import {
   newQuestion,
   newQuestionScope,
   takeDraftAlong,
-  useNewQuestionGoesAlong
+  useNewQuestionGoesAlong,
+  useNewQuestionScope,
+  WITHOUT_BUILD
 } from './new-question'
 import {
   chatSelection,
@@ -73,6 +76,10 @@ export type CompanionChat = {
   goBack: (() => void) | null
 }
 
+/** What each build has of a first message on its way, by where its words are kept. */
+type Launch = Pick<CompanionChat, 'status' | 'opening'>
+const NO_LAUNCH: Launch = { status: 'idle', opening: null }
+
 const isOpen = (id: string): boolean => companionTabs().some(({ entityId }) => entityId === id)
 
 export function useCompanionChat(ai: AiEntry): CompanionChat {
@@ -80,14 +87,19 @@ export function useCompanionChat(ai: AiEntry): CompanionChat {
   const selection = useChatSelection(ai.id)
   useReturnToNewQuestion(ai.id)
   const characterLine = useCharacterLine()
-  const [status, setStatus] = useState<CompanionChat['status']>('idle')
-
-  const [opening, setOpening] = useState<OpeningMessage | null>(null)
+  const scope = useNewQuestionScope()
+  const [launches, setLaunches] = useState<Readonly<Record<string, Launch>>>({})
+  const { status, opening } = launches[scope] ?? NO_LAUNCH
+  const put = useCallback(
+    (at: string, change: Partial<Launch>): void =>
+      setLaunches((all) => ({ ...all, [at]: { ...(all[at] ?? NO_LAUNCH), ...change } })),
+    []
+  )
   const onOpened = useCallback(() => {
-    setOpening(null)
+    put(scope, { opening: null })
     // Only now: until here the opening message shows the face that was picked.
     useNextFace.setState({ face: null })
-  }, [])
+  }, [put, scope])
 
   const chats = tabs.filter(isChatWith(ai.agent))
   const known = usePoe2Preferences()
@@ -97,7 +109,7 @@ export function useCompanionChat(ai: AiEntry): CompanionChat {
   const { chat: tab, reading } = shown
   const closed = shown.closed?.chat.entityId
   const mainId = tab && !reading ? tab.entityId : undefined
-  useNewQuestionGoesAlong(!tab && !opening)
+  useNewQuestionGoesAlong(!tab && !opening && !launches[WITHOUT_BUILD]?.opening)
 
   useEffect(() => {
     if (closed !== undefined) {
@@ -114,10 +126,10 @@ export function useCompanionChat(ai: AiEntry): CompanionChat {
 
   if (opening && !tab && (status === 'failed' || status === 'unconfirmed')) {
     // No conversation shows it: the notice says why, and the words are still in the field.
-    setOpening(null)
+    put(scope, { opening: null })
   }
 
-  const launching = useRef(false)
+  const launching = useRef(new Set<string>())
 
   /** The one with another AI, when this build has none with this one yet. */
   const lastWithOther = (): string | null => {
@@ -138,18 +150,31 @@ export function useCompanionChat(ai: AiEntry): CompanionChat {
     goesOnFrom?: string
   ): Promise<void> => {
     // A second Enter lands before the disabled button renders.
-    if (launching.current) {
+    let at = newQuestionScope()
+    if (launching.current.has(at)) {
       return
     }
-    launching.current = true
+    launching.current.add(at)
     conversationBegins()
-    setStatus('starting')
-    setOpening(message)
+    put(at, { status: 'starting', opening: message })
+    void placeKnown().then(() => {
+      const known = newQuestionScope()
+      if (known !== at) {
+        // Asked before the saved build was read: it is of that build.
+        put(at, NO_LAUNCH)
+        put(known, { status: 'starting', opening: message })
+        launching.current.delete(at)
+        launching.current.add(known)
+        at = known
+      }
+    })
     let shownByChat = false
     try {
       const ready = await readyToLaunch(ai, message.text, goesOnFrom)
       if (typeof ready === 'string') {
-        setStatus(ready === 'not-installed' || ready === 'other-build' ? 'idle' : ready)
+        put(at, {
+          status: ready === 'not-installed' || ready === 'other-build' ? 'idle' : ready
+        })
         return
       }
       const mode = takeNextMode(ready.atMost)
@@ -220,24 +245,25 @@ export function useCompanionChat(ai: AiEntry): CompanionChat {
       if (refused) {
         // Its own notice says what to do, and what they wrote stays in the field.
         programRefused(ai, refused)
-        setStatus('idle')
-        setOpening(null)
+        put(at, NO_LAUNCH)
         return
       }
-      setStatus(
-        outcome.kind === 'visibility-unknown'
-          ? 'unconfirmed'
-          : outcome.kind === 'failed' || outcome.kind === 'terminal'
-            ? 'failed'
-            : 'idle'
-      )
+      put(at, {
+        status:
+          outcome.kind === 'visibility-unknown'
+            ? 'unconfirmed'
+            : outcome.kind === 'failed' || outcome.kind === 'terminal'
+              ? 'failed'
+              : 'idle'
+      })
     } catch (error) {
       console.error('[poe2] conversation launch failed', error)
-      setStatus('failed')
+      put(at, { status: 'failed' })
     } finally {
-      launching.current = false
-      if (!shownByChat) {
-        setOpening(null)
+      launching.current.delete(at)
+      // In front of another build nobody waits for it: its conversation is there when they come back.
+      if (!shownByChat || newQuestionScope() !== at) {
+        put(at, { opening: null })
       }
     }
   }
@@ -259,7 +285,7 @@ export function useCompanionChat(ai: AiEntry): CompanionChat {
       ),
     startNew: () => {
       selectChat(ai.id, { kind: 'new' })
-      setStatus('idle')
+      put(scope, { status: 'idle' })
     },
     followUp: (question, launchOptions, hadPrints) => {
       if (mainId === undefined) {

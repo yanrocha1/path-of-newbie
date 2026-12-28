@@ -346,3 +346,33 @@ it('asks nothing of a build that came while the access of the conversation befor
   expect(mocks.begin).not.toHaveBeenCalled()
   await showBuild(null)
 })
+
+it('thinks only in the build the message was asked in, and is still there when that build comes back', async () => {
+  await showBuild(made('Witch'))
+  const { now, settle } = await begin()
+  expect(now()).toMatchObject({ status: 'starting', opening: MESSAGE })
+  await showBuild(made('Monk'))
+  expect(now()).toMatchObject({ tab: null, status: 'idle', opening: null })
+  await showBuild(made('Witch'))
+  expect(now()).toMatchObject({ status: 'starting', opening: MESSAGE })
+  await showBuild(made('Monk'))
+  await settle({ kind: 'failed', error: new Error('refused') })
+  expect(now()).toMatchObject({ status: 'idle', opening: null })
+  await showBuild(made('Witch'))
+  expect(now()).toMatchObject({ status: 'failed', opening: null })
+  await showBuild(null)
+})
+
+it('begins in the build on the screen while the message of another one is still on its way', async () => {
+  await showBuild(made('Witch'))
+  const { now } = await begin()
+  await showBuild(made('Monk'))
+  mocks.begin.mockReturnValue({ sessionId: 'chat-two', settlement: new Promise(() => {}) })
+  const other = { text: 'E esta?', prints: [] }
+  await act(async () => now().start(other, {} as never))
+  await vi.waitFor(() => expect(mocks.begin).toHaveBeenCalledTimes(2))
+  expect(now()).toMatchObject({ status: 'starting', opening: other })
+  await showBuild(made('Witch'))
+  expect(now()).toMatchObject({ status: 'starting', opening: MESSAGE })
+  await showBuild(null)
+})

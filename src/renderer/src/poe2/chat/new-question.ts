@@ -13,7 +13,7 @@ import { readPrints, setPrints } from './compose/prints'
 // What is being written before a conversation exists: kept like any other draft, each build's own, so
 // changing the AI or the build, or closing the app, loses nothing.
 
-const WITHOUT_BUILD = 'poe2-new-chat'
+export const WITHOUT_BUILD = 'poe2-new-chat'
 /** Until the saved build is read nobody knows whose the words are. */
 const NOT_YET_KNOWN = `${WITHOUT_BUILD}:reading`
 

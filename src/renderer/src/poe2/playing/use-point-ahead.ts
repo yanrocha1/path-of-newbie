@@ -12,6 +12,9 @@ export type PointAhead = {
   /** What to give back for a set of weapons to go on, in order, while the person looks at it. */
   readonly back: { readonly set: WeaponSet; readonly ids: readonly number[] } | null
   readonly lookBack: (set: WeaponSet) => void
+  /** The set whose number of the game is being asked. */
+  readonly asking: WeaponSet | null
+  readonly ask: (set: WeaponSet | null) => void
   /** Undefined with nothing left to take. */
   readonly id: number | undefined
   readonly shown: { readonly name: string; readonly stats: readonly string[] } | null
@@ -25,6 +28,7 @@ export function usePointAhead(
   const path = view.tree
   const [asked, setAsked] = useState(0)
   const [backOf, setBackOf] = useState<WeaponSet | null>(null)
+  const [asking, ask] = useState<WeaponSet | null>(null)
   const back = backOf && path?.setsNow?.[backOf - 1]?.back
   const id = path?.ahead[0]
   const node = id === undefined ? undefined : data?.shown.nodes[String(id)]
@@ -39,6 +43,8 @@ export function usePointAhead(
       setAsked((times) => times + 1)
     },
     asked,
+    asking,
+    ask,
     id,
     shown:
       node && path

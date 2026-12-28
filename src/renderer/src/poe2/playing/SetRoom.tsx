@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { isImeOwnedKeyboardEvent } from '@/lib/text-input/ime/ime-composition-keyboard-event'
-import { isRoom, type WeaponSet } from '../../../../shared/poe2/live/said-rooms'
+import { isRoom, MOST_ROOM, type WeaponSet } from '../../../../shared/poe2/live/said-rooms'
 import type { PlayingSetNow } from '../../../../shared/poe2/windows/playing-sets'
 import type { PlayingPart } from './playing-part'
 
@@ -19,6 +19,8 @@ export function SetRoom(
   const { t } = props.texts
   const [typed, setTyped] = useState(now.said ? String(now.open) : '')
   const value = typed === '' ? null : Number(typed)
+  const { most = MOST_ROOM } = now
+  const isTooMany = value !== null && value > most
   const say = (open: number | null): void => {
     act({ name: 'playing-room', set, open })
     onClose()
@@ -27,10 +29,11 @@ export function SetRoom(
     <form
       ref={isOpened}
       className="set-room"
+      role="dialog"
       aria-label={t('setShort', { n: set })}
       onSubmit={(event) => {
         event.preventDefault()
-        if (isRoom(value)) {
+        if (isRoom(value) && !isTooMany) {
           say(value)
         }
       }}
@@ -53,18 +56,22 @@ export function SetRoom(
         />
       </label>
       <p>
-        {t(
-          now.said === 'sure'
-            ? 'setRoomYours'
-            : now.said === 'unsure'
-              ? 'setLookAgain'
-              : 'setRoomSupposed',
-          { n: now.open }
-        )}
-        {now.off ? ` ${t('setRoomOff', { n: now.has, was: now.has - now.off })}` : null}
+        {isTooMany
+          ? t('setRoomMost', { n: most })
+          : t(
+              now.said === 'sure'
+                ? 'setRoomYours'
+                : now.said === 'unsure'
+                  ? 'setLookAgain'
+                  : 'setRoomSupposed',
+              { n: now.open }
+            )}
+        {now.off && !isTooMany
+          ? ` ${t('setRoomOff', { n: now.has, was: now.has - now.off })}`
+          : null}
       </p>
       <div>
-        <button type="submit" className="primary" disabled={!isRoom(value)}>
+        <button type="submit" className="primary" disabled={!isRoom(value) || isTooMany}>
           {t('setRoomUse')}
         </button>
         {now.said ? (

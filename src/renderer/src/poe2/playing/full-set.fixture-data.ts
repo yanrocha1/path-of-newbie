@@ -1,4 +1,4 @@
-// An invented person of level 83 whose first set of weapons is full of points of the stage before.
+// An invented person of level 83 whose second set of weapons has two points of the stage before in the way.
 import type { Poe2Build } from '../../../../shared/poe2/build'
 import { summariseBuild } from '../../../../shared/poe2/build/build-summary'
 import { savedSelection } from '../../../../shared/poe2/build/build-view'
@@ -12,7 +12,12 @@ import { PRETEND_BUILD } from './pretend-build.fixture-data'
 import { pretendAlso } from './pretend-main.fixture-data'
 import { grown, START } from './weapon-sets.fixture-data'
 
-function fullSet(tree: Poe2CompactTree): { build: Poe2Build; taken: readonly number[] } {
+function fullSet(tree: Poe2CompactTree): {
+  build: Poe2Build
+  /** What the first stage asks for, all of it put before level 80. */
+  old: readonly number[]
+  taken: readonly number[]
+} {
   const used = new Set([START])
   const grow = (
     from: readonly number[],
@@ -23,15 +28,16 @@ function fullSet(tree: Poe2CompactTree): { build: Poe2Build; taken: readonly num
     all.forEach((id) => used.add(id))
     return all
   }
-  const common = grow([START], 76, [900, -5200])
+  const common = grow([START], 80, [900, -5200])
   const held = [START, ...common]
-  const one = grow(held, 20, [-4200, -6200])
-  const two = grow(held, 17, [5200, -4600])
-  const oldOne = grow([...held, ...one], 4, [-5200, -3600])
-  const newOne = grow([...held, ...one], 4, [-5200, -9000])
-  const newTwo = grow([...held, ...two], 7, [7400, -6800])
-  const oldCommon = grow(held, 6, [900, -2200])
-  const newCommon = grow(held, 6, [900, -9200])
+  const one = grow(held, 17, [-4200, -6200])
+  const two = grow(held, 15, [5200, -4600])
+  const toOne = grow(held, 5, [900, -2200])
+  const newOne = grow([...held, ...one], 2, [-5200, -9000])
+  const oldTwo = grow([...held, ...two], 1, [7400, -3600])
+  const toCommon = grow(held, 1, [5200, -2600])
+  const newTwo = grow([...held, ...two], 9, [7400, -6800])
+  const newCommon = grow(held, 4, [900, -9200])
   const stage = (
     title: string,
     every: readonly number[],
@@ -46,6 +52,7 @@ function fullSet(tree: Poe2CompactTree): { build: Poe2Build; taken: readonly num
     weaponSet2Nodes: [...second],
     attributeOverrides: { str: [], dex: [], int: [] }
   })
+  const old = [...common, ...toOne, ...one, ...two, ...oldTwo, ...toCommon]
   return {
     build: {
       ...PRETEND_BUILD,
@@ -54,13 +61,19 @@ function fullSet(tree: Poe2CompactTree): { build: Poe2Build; taken: readonly num
         ...PRETEND_BUILD.sets,
         skills: PRETEND_BUILD.sets.skills.slice(1, 2),
         trees: [
-          stage('Level 65-80', [...common, ...oldCommon], [...one, ...oldOne], two),
-          stage('Level 80-100', [...common, ...newCommon], [...one, ...newOne], [...two, ...newTwo])
+          stage('Level 65-80', [...common, ...toOne], one, [...two, ...oldTwo, ...toCommon]),
+          stage(
+            'Level 80-100',
+            [...common, ...newCommon, ...toCommon],
+            [...one, ...toOne, ...newOne],
+            [...two, ...newTwo]
+          )
         ].map((spec, at) => ({ ...spec, index: at + 1 })),
         activeTreeIndex: 2
       }
     },
-    taken: [...common, ...oldCommon, ...one, ...oldOne, ...two]
+    old,
+    taken: [...old, ...newCommon.slice(0, 2), ...newTwo.slice(0, 2)]
   }
 }
 
@@ -69,7 +82,7 @@ export async function showFullSet(story: Story, rooms?: SaidRooms): Promise<void
   prepare({ card: null, tab: 'playing', ...story })
   const tree = (await import('../../../../../resources/poe2-trees/1_0.json'))
     .default as unknown as Poe2CompactTree
-  const { build, taken } = fullSet(tree)
+  const { build, old, taken } = fullSet(tree)
   pretendAlso({
     poe2Build: { getCurrent: async () => build },
     poe2Engine: { getTreeData: async () => tree }
@@ -86,6 +99,7 @@ export async function showFullSet(story: Story, rooms?: SaidRooms): Promise<void
     source: 'game-log',
     at: '2026-01-01T00:00:00Z',
     setPlaces: 24,
+    enteredAt: Object.fromEntries(taken.map((id) => [id, old.includes(id) ? 70 : 82])),
     ...(rooms && { rooms })
   }
   useLive.setState({ game })

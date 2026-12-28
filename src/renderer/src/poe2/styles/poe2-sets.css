@@ -114,7 +114,7 @@
     display: flex;
     gap: var(--poe2-space-2);
     margin-left: var(--poe2-space-2);
-    padding: 2px 6px;
+    padding: 4px 8px;
     background: #151312e0;
     color: var(--poe2-muted);
     font-size: 13px;
@@ -180,7 +180,7 @@
   }
   .set-room input {
     width: 3em;
-    padding: 4px;
+    padding: 8px;
     border: 1px solid var(--poe2-line);
     background: var(--poe2-background);
     color: var(--poe2-text);
@@ -221,7 +221,9 @@
     text-decoration: underline;
     text-underline-offset: 3px;
   }
+  /* Under the words of the line above, and not under its mark. */
   .set-stops .set-wait {
+    padding-left: calc(17px + var(--poe2-space-1));
     color: var(--poe2-muted);
   }
   /* To give back: a square light tag, never taken for the round number of a point to put. */

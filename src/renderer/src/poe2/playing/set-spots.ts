@@ -5,19 +5,24 @@ import type { Lead } from './draw-leads'
 import { placeNumbers } from './number-places'
 import { UNDER_THE_WORDS, type Part } from './uncovered'
 
-function partOf(over: HTMLElement | null, map: HTMLElement | null): readonly Part[] {
-  if (!over || !map) {
+/** As far as two things to press are apart. */
+const BESIDE = 9
+
+/** The name of the sets, and the buttons in its row: no number goes over them. */
+function partsOf(key: HTMLElement | null, map: HTMLElement | null): readonly Part[] {
+  if (!key || !map) {
     return []
   }
-  const [part, whole] = [over.getBoundingClientRect(), map.getBoundingClientRect()]
-  return [
-    {
-      left: part.left - whole.left,
-      top: part.top - whole.top,
-      right: part.right - whole.left,
-      bottom: part.bottom - whole.top
+  const whole = map.getBoundingClientRect()
+  return [...(key.parentElement?.children ?? [key])].map((one) => {
+    const part = one.getBoundingClientRect()
+    return {
+      left: part.left - whole.left - BESIDE,
+      top: part.top - whole.top - BESIDE,
+      right: part.right - whole.left + BESIDE,
+      bottom: part.bottom - whole.top + BESIDE
     }
-  ]
+  })
 }
 
 /** In a build with sets each number tells one, so from afar they step aside instead of hiding. */
@@ -36,7 +41,7 @@ export function placeSetSpots(
   })
   const seen = all.filter(({ isSeen }) => isSeen)
   const frame = { left: 0, top: UNDER_THE_WORDS / 2, right: size.width, bottom: size.height }
-  const places = placeNumbers(seen, frame, partOf(view.key, view.map))
+  const places = placeNumbers(seen, frame, partsOf(view.key, view.map))
   return all.flatMap((one) => {
     const { point, spot, x, y, half, isSeen } = one
     const to = places[seen.indexOf(one)] ?? { x, y }

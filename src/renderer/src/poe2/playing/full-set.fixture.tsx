@@ -6,6 +6,7 @@ import { showFullSet } from './full-set.fixture-data'
 import { Full, pause, type Story } from './pretend-app.fixture-data'
 
 const FIVE: SaidRooms = { 2: { open: 5, put: [], back: [] } }
+const THREE: SaidRooms = { 2: { open: 3, put: [], back: [] } }
 
 const press = async (text: string, index = 0): Promise<void> => {
   const all = [...document.querySelectorAll<HTMLElement>('.pl-panel button')]
@@ -34,13 +35,16 @@ const full = (
     )
   })
 
+/** Nothing but the build says the second set has points in the way: the number is asked first. */
 export const stopped = full()
 export const stoppedEnglish = full({ language: 'en' })
-/** The points to give back, in their order, in the place of the next ones. */
-export const giveBack = full({}, { after: () => press('Ver quais') })
-export const correcting = full({}, { after: () => press('Conjunto 2') })
-/** The game shows five where the app supposed seven. */
+export const correcting = full({}, { after: () => press('Informar') })
+/** The game shows five, as the app supposed: two have to come out. */
 export const corrected = full({}, { rooms: FIVE })
-export const correctedOpen = full({}, { rooms: FIVE, after: () => press('Conjunto 2') })
-export const giveBackUnknown = full({}, { rooms: FIVE, after: () => press('Ver quais', 1) })
 export const correctedEnglish = full({ language: 'en' }, { rooms: FIVE })
+export const correctedOpen = full({}, { rooms: FIVE, after: () => press('Conjunto 2') })
+/** The points to give back, in their order, in the place of the next ones. */
+export const giveBack = full({}, { rooms: FIVE, after: () => press('Ver quais') })
+/** The game shows three: two more are in it than the app can tell. */
+export const unknown = full({}, { rooms: THREE })
+export const giveBackUnknown = full({}, { rooms: THREE, after: () => press('Ver quais') })

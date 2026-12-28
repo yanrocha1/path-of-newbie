@@ -51,7 +51,9 @@
   width: 100%;
   height: 100%;
 }
+/* Nothing of it is seen behind the column: what is not drawn costs nothing. */
 .mr-map > canvas {
+  width: calc(100% - var(--column) * 0.8);
   cursor: grab;
   touch-action: none;
 }
@@ -198,7 +200,6 @@
   padding: 0;
   list-style: none;
   font: var(--poe2-letter-3);
-  line-height: 1.6;
   white-space: pre-line;
 }
 .mr-said {
@@ -316,6 +317,13 @@
   background: none;
 }
 
+/* The key goes on to a second line, and the map ends above the two. */
+@container map-room (max-width: 900px) {
+  .mr-page:has(.mr-key) {
+    --strip: calc(var(--poe2-unit) * 4.25);
+  }
+}
+
 /* A room as tall as it is wide, or a narrow one: one thing under the other, and the page rolls. */
 @container map-room not ((min-width: 620px) and (min-aspect-ratio: 1/1)) {
   .mr-page {
@@ -336,6 +344,9 @@
   }
   .mr-page > .mr-words {
     order: -1;
+  }
+  .mr-page .mr-map > canvas {
+    width: 100%;
   }
   .mr-page > .mr-place {
     height: max(320px, 62cqh);

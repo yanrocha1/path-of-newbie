@@ -12,8 +12,8 @@
 /* The trees, in the strip. */
 .ar-trees {
   display: grid;
-  grid-template-columns: 1.25fr;
-  grid-auto-columns: 1fr;
+  grid-template-columns: minmax(max-content, 1.25fr);
+  grid-auto-columns: minmax(max-content, 1fr);
   grid-auto-flow: column;
   gap: calc(var(--poe2-unit) * 0.25);
   min-height: var(--strip);
@@ -179,7 +179,7 @@
 }
 
 /* With the conversation open the names take the room of the emblems. */
-@container map-room (min-width: 760px) and (max-width: 1240px) {
+@container map-room (min-width: 760px) and (max-width: 1320px) {
   .ar-trees .ar-emblem {
     display: none;
   }

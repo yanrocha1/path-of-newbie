@@ -36,6 +36,9 @@ const NAMED_SCALE = 0.2
 /** How much closer than the whole of the person's points the map opens, at most. */
 const OPENS = 1.3
 
+/** Milliseconds without a new size, for the drawing to be sharp again. */
+const REST = 120
+
 export type TreeMapProps = {
   scene: TreeScene
   chosen: TreePoint | null
@@ -97,10 +100,21 @@ export function TreeMap(props: TreeMapProps): React.JSX.Element {
   })
   const closeTip = useRef(tip.close)
 
+  // Quick while it gets closer or farther, and sharp once it stops.
+  const drawn = useRef({ scale: 0, timer: 0 })
+  useEffect(() => () => window.clearTimeout(drawn.current.timer), [])
+
   const redraw = useMapFrames(camera, () => {
     const context = canvas.current?.getContext('2d')
     if (context && size && camera.now) {
       const lit = under && clicks?.on(under) ? { points: [under], tone: CLICK_TONE } : null
+      const last = drawn.current
+      const isRough = last.scale !== 0 && last.scale !== camera.now.scale
+      if (isRough) {
+        window.clearTimeout(last.timer)
+        last.timer = window.setTimeout(redraw, REST)
+      }
+      last.scale = camera.now.scale
       drawTree(context, scene, camera.now, size, {
         chosen: scene.byId.get(besideId ?? -1) ?? chosen,
         under,
@@ -108,7 +122,8 @@ export function TreeMap(props: TreeMapProps): React.JSX.Element {
         over,
         next: scene.planned.find(({ planned, order }) => planned === 'next' && order === undefined),
         light,
-        spot: spot ?? lit
+        spot: spot ?? lit,
+        isRough
       })
       putBeside(besideBox.current, scene.byId.get(besideId ?? -1), camera.now, size, over?.free)
     }

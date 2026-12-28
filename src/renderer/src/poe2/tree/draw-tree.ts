@@ -1,7 +1,8 @@
 import { gameArt, type ArtRequest } from '../art/game-art/game-art'
 import type { Free } from '../map-room/use-free'
+import { drawBehind } from './draw-behind'
 import { drawNames } from './draw-names'
-import { drawFarDots, drawPoints, halfDrawn } from './draw-points'
+import { drawFarDots, drawPlain, drawPoints, halfDrawn } from './draw-points'
 import { drawLight, drawNext } from './draw-light'
 import { setColor, themeColor } from './draw-set'
 import { drawTrials } from './draw-trials'
@@ -38,6 +39,8 @@ export type TreeMarks = {
   light?: TreeLight | null
   /** Lit alone, with nothing stepping back. */
   spot?: TreeLight | null
+  /** Getting closer or farther: the drawings are cut to size in the quickest way. */
+  isRough?: boolean
 }
 
 type View = { context: CanvasRenderingContext2D; seen: Box; scale: number; density: number }
@@ -121,9 +124,9 @@ function drawPatterns(view: View, patterns: NonNullable<TreeScene['backdrop']['p
   context.globalAlpha = 1
 }
 
-/** What nobody has, and then what the person has over it. */
-const ORDER: readonly LineKey[] = [
-  ...(['off', 'later', 'next', 'on'] as const).flatMap(
+const NOBODY: readonly LineKey[] = ['tree off', 'ascendancy off']
+const OWNED: readonly LineKey[] = [
+  ...(['later', 'next', 'on'] as const).flatMap(
     (state) => [`tree ${state}`, `ascendancy ${state}`] as const
   ),
   'set 1 asked',
@@ -160,9 +163,9 @@ function strokesOf(
     : [{ color, pixels: 1.4, strength: 0.9, isBroken: true }]
 }
 
-function drawLines(view: View, cells: readonly SceneCell[]): void {
+function drawLines(view: View, cells: readonly SceneCell[], keys: readonly LineKey[]): void {
   const { context, scale } = view
-  for (const key of ORDER) {
+  for (const key of keys) {
     const paths = cells.flatMap((cell) => cell.lines.get(key) ?? [])
     if (paths.length === 0) {
       continue
@@ -210,40 +213,61 @@ function drawRings(context: CanvasRenderingContext2D, marks: TreeMarks, scale: n
   }
 }
 
+const pointOn =
+  ({ x, y, scale }: Camera, size: Size) =>
+  (point: TreePoint): TreePoint | null => {
+    const atX = (point.x - x) * scale + size.width / 2
+    const atY = (point.y - y) * scale + size.height / 2
+    const room = Math.max(20, 130 * scale)
+    const isSeen = atX > -room && atY > -room && atX < size.width + room && atY < size.height + room
+    return isSeen ? { ...point, x: atX, y: atY } : null
+  }
+
+function toTree(context: CanvasRenderingContext2D, { x, y, scale }: Camera, size: Size): void {
+  context.translate(size.width / 2, size.height / 2)
+  context.scale(scale, scale)
+  context.translate(-x, -y)
+}
+
+const cellsSeen = (scene: TreeScene, seen: Box): readonly SceneCell[] =>
+  scene.cells.filter(({ box }) => touches(box, seen, EDGE))
+
 export function drawTree(
   context: CanvasRenderingContext2D,
   scene: TreeScene,
-  camera: Camera,
+  asked: Camera,
   size: Size,
   marks: TreeMarks
 ): void {
   const density = window.devicePixelRatio || 1
-  const { scale } = camera
+  const { scale } = asked
   const room = Math.min(1, Math.max(0.6, size.width / 620))
-  const seen = seenBy(camera, size)
-  const view: View = { context, seen, scale, density }
-  const cells = scene.cells.filter(({ box }) => touches(box, seen, EDGE))
   context.setTransform(density, 0, 0, density, 0, 0)
   context.clearRect(0, 0, size.width, size.height)
-  context.imageSmoothingQuality = 'medium'
   if (!marks.light) {
-    drawLight(context, scene, { camera, size, next: marks.next })
+    drawLight(context, scene, { camera: asked, size, next: marks.next })
   }
-  context.translate(size.width / 2, size.height / 2)
-  context.scale(scale, scale)
-  context.translate(-camera.x, -camera.y)
-  drawBackdrop(view, scene)
-  drawLines(view, cells)
-  drawFarDots(context, cells, scale, room)
+  const camera = drawBehind(context, asked, { scene, size, density }, (own, from, whole) => {
+    const seen = seenBy(from, whole)
+    const cells = cellsSeen(scene, seen)
+    const view: View = { context: own, seen, scale, density }
+    own.setTransform(density, 0, 0, density, 0, 0)
+    own.imageSmoothingQuality = marks.isRough ? 'low' : 'medium'
+    toTree(own, from, whole)
+    drawBackdrop(view, scene)
+    drawLines(view, cells, NOBODY)
+    drawFarDots(own, cells, scale, room, marks.isRough)
+    own.setTransform(density, 0, 0, density, 0, 0)
+    drawPlain(own, cells, { scale, density, toScreen: pointOn(from, whole) })
+  })
+  const seen = seenBy(camera, size)
+  const cells = cellsSeen(scene, seen)
+  const toScreen = pointOn(camera, size)
+  context.imageSmoothingQuality = marks.isRough ? 'low' : 'medium'
+  toTree(context, camera, size)
+  drawLines({ context, seen, scale, density }, cells, OWNED)
   context.setTransform(density, 0, 0, density, 0, 0)
-  const toScreen = (point: TreePoint): TreePoint | null => {
-    const x = (point.x - camera.x) * scale + size.width / 2
-    const y = (point.y - camera.y) * scale + size.height / 2
-    const room = Math.max(20, 130 * scale)
-    const isSeen = x > -room && y > -room && x < size.width + room && y < size.height + room
-    return isSeen ? { ...point, x, y } : null
-  }
-  drawPoints(context, scene, cells, { scale, density, room, toScreen, isFar: marks.names })
+  drawPoints(context, scene, { scale, density, room, toScreen, isFar: marks.names })
   const nextAt = marks.next && toScreen(marks.next)
   if (nextAt) {
     drawNext(context, nextAt, Math.max(24, halfDrawn(nextAt, scale, room) * 1.25), density)
@@ -253,7 +277,7 @@ export function drawTree(
     context.fillStyle = SHADE
     context.fillRect(0, 0, size.width, size.height)
     const lit = { ...scene, marked: light.points, planned: [] }
-    drawPoints(context, lit, [], { scale, density, room, toScreen, isFar: marks.names })
+    drawPoints(context, lit, { scale, density, room, toScreen, isFar: marks.names })
     if (marks.names) {
       drawNames(context, lit, [], camera, size, marks.over)
     }
@@ -263,9 +287,7 @@ export function drawTree(
     const halfOf = (point: TreePoint): number => halfDrawn(point, scale, room)
     drawTrials(context, scene, names, { camera, size, halfOf })
   }
-  context.translate(size.width / 2, size.height / 2)
-  context.scale(scale, scale)
-  context.translate(-camera.x, -camera.y)
+  toTree(context, camera, size)
   for (const glow of [light, marks.spot]) {
     if (glow) {
       drawGlow(context, glow, glow === light ? 2 : 3.5, scale)

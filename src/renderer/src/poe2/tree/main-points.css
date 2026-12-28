@@ -8,6 +8,7 @@
   background: var(--poe2-accent);
 }
 .main-points {
+  --kind: var(--poe2-muted);
   display: grid;
   gap: var(--poe2-space-3);
 }

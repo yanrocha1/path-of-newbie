@@ -9,13 +9,22 @@ import {
 import { useLive } from '../live/live-store'
 import { usePoe2Preferences } from '../preferences/preferences-store'
 import { useAtlasData } from './atlas-data'
-import { toldByGame } from './atlas-from-game'
+import { toldByGame, withGameLines } from './atlas-from-game'
 import { changeAtlas, treeProgress } from './atlas-progress'
-import { atlasOnDisk, currentAtlas, currentAtlasId, startEmptyAtlas } from './atlas-store'
+import { EMPTY_TREE, NO_PROFILE } from './atlas-saved'
+import {
+  atlasOnDisk,
+  changeKept,
+  currentAtlas,
+  currentAtlasId,
+  startEmptyAtlas,
+  useAtlasStore
+} from './atlas-store'
+import { OLD_ID } from './atlas-whose'
 import { bothAtlases } from './both-atlases.test-support'
 import { followGameInAtlas } from './follow-game'
 import { heldByOther, useGameInAtlas } from './game-in-atlas'
-import { line, MONK, person, say, show, WITCH } from './game-lines.test-support'
+import { build, line, MONK, person, say, show, WITCH } from './game-lines.test-support'
 import { openPointsAgain, pretendPointsFile } from './pretend-points-file.test-support'
 import { keepPlayersApart, shareAtlas } from './share-atlas'
 
@@ -183,17 +192,57 @@ it('never gives a point an older date when it is the way to another', () => {
   const { tree, id, way } = both.pt.trees
     .flatMap((one) =>
       Object.values(one.nodes).map((node) => ({
-        tree: one.id,
+        tree: one,
         id: node.id,
         way: onlyWayTo(one, [], node.id, new Set()) ?? []
       }))
     )
     .find((one) => one.way.length > 1)!
-  const near = way[0]!
-  const taken = { ...line(near, 9), tree }
-  say([taken])
-  changeAtlas(tree, { placed: [] })
-  say([{ ...line(id, 5), tree }, taken])
-  expect(treeProgress(tree).placed).toEqual([...way, id])
-  expect(currentAtlas().trees[tree]?.game?.[near]).toBe(`+${taken.at}|ana`)
+  const [near, between] = way
+  const newer = `+${line(near!, 9).at}|ana`
+  const far = { ...line(id, 5), tree: tree.id }
+  const after = withGameLines(tree, { ...EMPTY_TREE, game: { [near!]: newer } }, [far])
+  expect(after.placed).toEqual([...way, id])
+  expect(after.game?.[near!]).toBe(newer)
+  expect(after.game?.[between!]).toBe(`+${far.at}|`)
+})
+
+it('fills the answers missing here with the ones of the other, and never changes one', () => {
+  show(MONK, [WITCH, MONK])
+  changeKept((atlas) => ({
+    ...atlas,
+    answers: { goals: ['bosses'], profile: { ...NO_PROFILE, clear: 'slow', survival: 'sturdy' } }
+  }))
+  show(WITCH, [WITCH, MONK])
+  changeKept((atlas) => ({
+    ...atlas,
+    answers: { goals: [], profile: { ...NO_PROFILE, clear: 'fast' } }
+  }))
+  say(eighteen(), [ANA, RUI])
+  answer(shareAtlas)
+  expect(currentAtlas().answers).toEqual({
+    goals: ['bosses'],
+    profile: { ...NO_PROFILE, clear: 'fast', survival: 'sturdy' }
+  })
+})
+
+it('does not give the joined Atlas from before builds to a new build', () => {
+  show(MONK, [WITCH, MONK])
+  changeAtlas('main', { placed: [P[0]!] })
+  const { atlases, of } = useAtlasStore.getState()
+  const monks = currentAtlasId()
+  const { [monks]: old, ...others } = atlases
+  useAtlasStore.setState({
+    atlases: { ...others, [OLD_ID]: old! },
+    of: Object.fromEntries(
+      Object.entries(of).map(([name, id]) => [name, id === monks ? OLD_ID : id])
+    )
+  })
+  show(WITCH, [WITCH, MONK])
+  say(eighteen(), [ANA, RUI])
+  answer(shareAtlas)
+  expect(Object.values(useAtlasStore.getState().atlases)).toContainEqual(old)
+  useLive.setState({ state: null })
+  show(build('C.xml', 'Ranger'), [WITCH, MONK, build('C.xml', 'Ranger')])
+  expect(placed()).toEqual([])
 })

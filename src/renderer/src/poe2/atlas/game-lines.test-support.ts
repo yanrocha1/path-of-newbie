@@ -6,7 +6,7 @@ import { useLive } from '../live/live-store'
 import { atlasOwner } from './atlas-owner'
 import { settleAtlas } from './atlas-store'
 
-const build = (fileName: string, className: string): Poe2Build => ({
+export const build = (fileName: string, className: string): Poe2Build => ({
   schemaVersion: 1,
   character: {
     className,

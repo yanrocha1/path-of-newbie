@@ -5,7 +5,7 @@ import { useLive } from '../live/live-store'
 import { newerOf } from './atlas-from-game'
 import { isRecommended } from './atlas-recommended'
 import { setAside } from './atlas-routes'
-import { EMPTY_TREE, type TreeState } from './atlas-saved'
+import { EMPTY_TREE, type AtlasAnswers, type TreeState } from './atlas-saved'
 import {
   currentAtlas,
   currentAtlasId,
@@ -15,7 +15,7 @@ import {
   setPlayersApart,
   useAtlasStore
 } from './atlas-store'
-import { isAtlasInDoubt, own, resolveAtlas, type KeptAtlas } from './atlas-whose'
+import { isAtlasInDoubt, OLD_ID, own, resolveAtlas, type KeptAtlas } from './atlas-whose'
 
 const joined = <T>(one: readonly T[], other: readonly T[]): readonly T[] => [
   ...new Set([...one, ...other])
@@ -42,6 +42,16 @@ function joinedTree(mine: TreeState, theirs: TreeState): TreeState {
 const hasRoute = ({ route, trees }: KeptAtlas): boolean =>
   route !== undefined || Object.values(trees).some(({ plan }) => plan && !isRecommended(plan))
 
+/** What the person never answered in the one on the screen, they may have answered in the other. */
+function joinedAnswers(mine: AtlasAnswers, theirs: AtlasAnswers): AtlasAnswers {
+  const said = Object.entries(mine.profile).filter(([, answer]) => answer !== null)
+  return {
+    ...mine,
+    profile: { ...theirs.profile, ...Object.fromEntries(said) },
+    goals: mine.goals.length > 0 ? mine.goals : theirs.goals
+  }
+}
+
 /** The route of the one on the screen goes on, and the other one's stays among the kept ones. When only
  *  the other has a route of its own, that one goes on. */
 export function joinedAtlas(mine: KeptAtlas, theirs: KeptAtlas): KeptAtlas {
@@ -62,10 +72,19 @@ export function joinedAtlas(mine: KeptAtlas, theirs: KeptAtlas): KeptAtlas {
   return {
     ...rest,
     trees: Object.fromEntries(trees),
+    answers: joinedAnswers(mine.answers, theirs.answers),
     ...(routes.length > 0 ? { routes } : {}),
     ...(route === undefined ? {} : { route }),
     ...(before === undefined ? {} : { before })
   }
+}
+
+function freeId(atlases: Readonly<Record<string, KeptAtlas>>): string {
+  let count = 1
+  while (own(atlases, `${OLD_ID}#${count}`)) {
+    count += 1
+  }
+  return `${OLD_ID}#${count}`
 }
 
 /** The Atlas on the screen, joined with these, is of whoever used them. They are kept as they were. */
@@ -78,9 +97,14 @@ function shareCurrent(atlas: KeptAtlas, ids: readonly string[], names: readonly 
   }
   const theirs = Object.keys(of).filter((name) => ids.includes(of[name]!))
   const all = [...theirs, ...names, ...owner.exact]
+  // Left with no build, the one from before builds would go to the next new build.
+  const kept = Object.entries(atlases).map(([one, was]) => [
+    one === OLD_ID && ids.includes(one) ? freeId(atlases) : one,
+    was
+  ])
   saveTied(id, {
     atlases: {
-      ...atlases,
+      ...Object.fromEntries(kept),
       [id]: { ...atlas, label: atlas.label || newLabel(owner), at: new Date().toISOString() }
     },
     of: { ...of, ...Object.fromEntries(all.map((name) => [name, id])) },

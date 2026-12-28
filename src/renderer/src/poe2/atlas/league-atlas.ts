@@ -2,6 +2,7 @@ import { linesFollowed, newerOf, withoutLinesOf } from './atlas-from-game'
 import { isRecommended } from './atlas-recommended'
 import { EMPTY_TREE, type AtlasAnswers, type KeptRoute, type TreeState } from './atlas-saved'
 import { own, type KeptAtlas } from './atlas-whose'
+import { dated, hasRoute, idInUse, isOfLeague, leadOf, routesSeen } from './league-routes'
 
 // Each build keeps what was done with it on the screens, and what shows is all of the league: the points
 // and the answers of every one, and one route. Nothing is ever moved from one to another, so a character
@@ -11,14 +12,6 @@ const joined = <T>(one: readonly T[], other: readonly T[]): readonly T[] => [
   ...new Set([...one, ...other])
 ]
 const treeOf = ({ trees }: KeptAtlas, tree: string): TreeState => own(trees, tree) ?? EMPTY_TREE
-
-const hasRoute = ({ route, trees }: KeptAtlas): boolean =>
-  route !== undefined ||
-  Object.values(trees).some(({ plan }) => plan !== null && !isRecommended(plan))
-
-/** Whose route shows: the one chosen here, or else the last one chosen with any of the others. */
-export const leadOf = (mine: KeptAtlas, others: readonly KeptAtlas[]): KeptAtlas =>
-  [mine, ...others].find(hasRoute) ?? mine
 
 function joinedTree(mine: TreeState, theirs: TreeState): TreeState {
   const { game, isOut } = newerOf(mine, theirs)
@@ -46,10 +39,12 @@ function joinedAnswers(mine: AtlasAnswers, theirs: AtlasAnswers): AtlasAnswers {
   }
 }
 
-/** The Atlas of the league as the build of `mine` sees it. `strangers`: the characters who have another. */
+/** The Atlas of the league as the build of `mine` sees it. `ids`: of `mine` and of the others.
+ *  `strangers`: the characters who have another. */
 export function seenAtlas(
   mine: KeptAtlas,
   others: readonly KeptAtlas[],
+  ids: readonly string[],
   strangers: readonly string[]
 ): KeptAtlas {
   const lead = leadOf(mine, others)
@@ -64,16 +59,16 @@ export function seenAtlas(
         : null
     return [tree, { ...rest.reduce(joinedTree, first!), plan: plan ?? ready ?? null, passed }]
   })
-  const routes = new Map(
-    all.toReversed().flatMap((one) => (one.routes ?? []).map((route) => [route.id, route]))
-  )
+  const routes = routesSeen(all, ids)
   const { route: _route, before: _before, routes: _routes, ...rest } = mine
-  const { route, before } = lead
+  const route =
+    lead !== mine && hasRoute(lead) ? idInUse(lead, ids[all.indexOf(lead)] ?? '') : lead.route
+  const before = mine.before ?? lead.before
   return {
     ...rest,
     trees: Object.fromEntries(trees),
     answers: others.reduce((sum, one) => joinedAnswers(sum, one.answers), mine.answers),
-    ...(routes.size > 0 ? { routes: [...routes.values()] } : {}),
+    ...(routes.length > 0 ? { routes } : {}),
     ...(route === undefined ? {} : { route }),
     ...(before === undefined ? {} : { before })
   }
@@ -135,29 +130,24 @@ function withDone(state: TreeState, change: Change, others: readonly TreeState[]
   }
 }
 
-const plansOf = ({ trees }: KeptAtlas): string =>
-  JSON.stringify(
-    Object.keys(trees)
-      .toSorted()
-      .flatMap((tree) => (trees[tree]!.plan ? [[tree, trees[tree]!.plan]] : []))
-  )
-
-/** Whether the route on the screen is the one the others have: then there is none of this build alone. */
-const isOfLeague = (after: KeptAtlas, [first, ...rest]: readonly KeptAtlas[]): boolean =>
-  first !== undefined &&
-  hasRoute(leadOf(first, rest)) &&
-  plansOf(after) === plansOf(seenAtlas(first, rest, []))
+/** Of a tree whose route is the one of the league: only the recommended one, which is of nobody. */
+const followed = ({ plan }: TreeState): Pick<TreeState, 'plan' | 'passed'> => ({
+  plan: plan && isRecommended(plan) ? plan : null,
+  passed: []
+})
 
 /** What changed on the screen, back in the Atlases it is made of; the first one is of the build on it.
  *  Another route chosen is of this build alone, and a change to the one of the league is of all. */
 export function atlasesWritten(
   before: KeptAtlas,
   after: KeptAtlas,
-  [mine, ...others]: readonly [KeptAtlas, ...KeptAtlas[]]
+  [mine, ...others]: readonly [KeptAtlas, ...KeptAtlas[]],
+  [, ...ids]: readonly string[]
 ): readonly [KeptAtlas, ...KeptAtlas[]] {
   const isChosen = after.route !== before.route
-  const isBack = isChosen && isOfLeague(after, others)
-  const lead = isBack ? null : isChosen ? mine : leadOf(mine, others)
+  const isBack = isChosen && isOfLeague(after, others, ids)
+  const shown = leadOf(mine, others)
+  const lead = isBack ? null : isChosen ? mine : shown
   const trees = [...new Set([...Object.keys(before.trees), ...Object.keys(after.trees)])]
   const changed = trees.filter((tree) => own(before.trees, tree) !== own(after.trees, tree))
   // Changed by the person, a route the app had ready is one they chose.
@@ -165,13 +155,15 @@ export function atlasesWritten(
     const { plan } = treeOf(before, tree)
     return plan !== null && plan !== treeOf(after, tree).plan
   })
-  const route = after.route ?? (isTouched ? '' : undefined)
+  // Undone where it was made, it leaves nothing; where it only showed, this build has none from now on.
+  const undone = shown === mine ? undefined : ''
+  const route = isChosen ? (after.route ?? undone) : (shown.route ?? (isTouched ? '' : undefined))
   const written = (atlas: KeptAtlas, points: (tree: string, change: Change) => TreeState) => ({
     ...atlas.trees,
     ...Object.fromEntries(
       (isChosen && atlas === mine ? trees : changed).map((tree) => {
         const change = { before: treeOf(before, tree), after: treeOf(after, tree) }
-        const { plan, passed } = isBack && atlas === mine ? EMPTY_TREE : change.after
+        const { plan, passed } = isBack ? followed(change.after) : change.after
         const isRouted = atlas === lead || (isBack && atlas === mine)
         return [tree, { ...points(tree, change), ...(isRouted ? { plan, passed } : {}) }]
       })
@@ -185,9 +177,10 @@ export function atlasesWritten(
     (isChosen && (one.id === after.route || one.id === after.before))
   const routes = (after.routes ?? []).filter(isMine)
   const { route: _route, before: _before, routes: _routes, ...rest } = after
-  const inUse = lead === mine ? { route, before: after.before } : isBack ? {} : mine
+  const inUse =
+    lead === mine ? { route, before: after.before } : isBack ? { before: after.before } : mine
   const { answers } = mine
-  return [
+  const [first, ...more]: [KeptAtlas, ...KeptAtlas[]] = [
     {
       ...rest,
       trees: written(mine, (tree, change) =>
@@ -212,6 +205,7 @@ export function atlasesWritten(
       ...(one === lead && isTouched && after.at ? { at: after.at } : {})
     }))
   ]
+  return [dated(mine, first), ...more.map((one, at) => dated(others[at]!, one))]
 }
 
 /** Of what shows, only what is of one build: what was done with it, and what the game told of its players. */

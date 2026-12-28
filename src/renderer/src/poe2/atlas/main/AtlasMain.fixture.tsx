@@ -210,7 +210,7 @@ export const setApart = shown({
   placed: 0,
   after: async (frame) => {
     await eighteen()
-    await button(frame, /^Este personagem é de outra liga$/)
+    await button(frame, /^Separar: é de outra liga$/)
   }
 })
 export const setApartEnglish = shown({
@@ -218,7 +218,7 @@ export const setApartEnglish = shown({
   placed: 0,
   after: async (frame) => {
     await eighteen()
-    await button(frame, /^This character is in another league$/)
+    await button(frame, /^Separate: it is in another league$/)
   }
 })
 /** Another witch takes again a point that nobody gave back: the app sees another league by itself. */

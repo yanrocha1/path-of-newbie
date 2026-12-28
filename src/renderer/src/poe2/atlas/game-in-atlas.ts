@@ -4,7 +4,7 @@ import { create } from 'zustand'
 export type League = {
   /** The Atlas on the screen: what is here is of no other. */
   readonly id: string
-  /** The other Atlases of the same league, the last one changed first. */
+  /** The other Atlases of the same league, the last one whose route was chosen first. */
   readonly others: readonly string[]
   /** The characters who play this build, and those who have another Atlas. */
   readonly mine: readonly string[]

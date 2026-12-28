@@ -1,3 +1,4 @@
+import { connectedPoints, type AtlasPackageTree } from '../../../../shared/poe2/atlas'
 import type { AtlasHeard } from '../../../../shared/poe2/live'
 
 // The characters of one account have one Atlas in each league. The game never says who is in which
@@ -6,10 +7,8 @@ import type { AtlasHeard } from '../../../../shared/poe2/live'
 
 type Lines = readonly AtlasHeard[]
 
-const isBetween = ({ at }: AtlasHeard, one: AtlasHeard, other: AtlasHeard): boolean =>
-  (one.at <= at && at <= other.at) || (other.at <= at && at <= one.at)
-
-/** Whether one took a point that another of these had, and nobody gave it back in between. */
+/** Whether one took a point that another of these had, and nobody gave it back after the first time. Only
+ *  the last time each one gave it back is known, so it may be after both. */
 function hasTakenAgain(who: string, group: readonly string[], lines: Lines): boolean {
   const isSame = (one: AtlasHeard, other: AtlasHeard): boolean =>
     one.tree === other.tree && one.point === other.point
@@ -24,9 +23,37 @@ function hasTakenAgain(who: string, group: readonly string[], lines: Lines): boo
           // At the same moment it is one line, of a character the app knew by another key.
           other.at !== line.at &&
           group.includes(other.who ?? '') &&
-          !lines.some((back) => !back.taken && isSame(back, line) && isBetween(back, line, other))
+          !lines.some(
+            (back) =>
+              !back.taken && isSame(back, line) && (back.at >= line.at || back.at >= other.at)
+          )
       )
   )
+}
+
+/** Whether a point of one reaches the start of its tree only through points another had before it. Then it
+ *  is one Atlas, whatever the log lost. */
+function leansOn(
+  who: string,
+  other: string,
+  lines: Lines,
+  trees: readonly AtlasPackageTree[]
+): boolean {
+  return trees.some((tree) => {
+    const taken = lines.filter((line) => line.taken && line.tree === tree.id)
+    const theirs = taken.filter((line) => line.who === who)
+    // One of nobody known may be of this one too.
+    const mine = [
+      ...Object.values(tree.nodes).flatMap(({ id, point }) => (point === 'free' ? [id] : [])),
+      ...taken.flatMap((line) => (line.who === who || line.who === null ? [line.point] : []))
+    ]
+    const tied = new Set(theirs.length > 0 ? connectedPoints(tree, mine) : [])
+    return theirs.some(({ point, at }) => {
+      const before = taken.filter((line) => line.who === other && line.at < at)
+      const all = [...mine, ...before.map((line) => line.point)]
+      return !tied.has(point) && connectedPoints(tree, all).includes(point)
+    })
+  })
 }
 
 type Apart = Readonly<Record<string, readonly string[]>>
@@ -68,12 +95,17 @@ export function leagueOf(
   sure: readonly string[],
   others: readonly string[],
   lines: Lines,
-  isApart: (one: string, other: string) => boolean
+  isApart: (one: string, other: string) => boolean,
+  trees: readonly AtlasPackageTree[]
 ): readonly string[] {
+  const isTied = (one: string, other: string): boolean =>
+    leansOn(one, other, lines, trees) || leansOn(other, one, lines, trees)
   const league = [...sure]
   const strangers: string[] = []
   for (const who of others.filter((one) => !sure.includes(one))) {
-    const isOther = league.some((one) => isApart(one, who)) || hasTakenAgain(who, league, lines)
+    const isOther = league.some(
+      (one) => isApart(one, who) || (hasTakenAgain(who, [one], lines) && !isTied(who, one))
+    )
     ;(isOther ? strangers : league).push(who)
   }
   // Nothing tells these from the ones here, but they played with somebody of an earlier league.
@@ -81,7 +113,10 @@ export function leagueOf(
     const gap = gapOf([who], sure, lines)
     return (
       gap > LONG_MS &&
-      strangers.some((one) => gapOf([who], [one], lines) < gap && !hasTakenAgain(who, [one], lines))
+      strangers.some(
+        (one) => gapOf([who], [one], lines) < gap && !hasTakenAgain(who, [one], lines)
+      ) &&
+      !sure.some((one) => isTied(who, one))
     )
   }
   return league.filter((who) => sure.includes(who) || !isOfEarlier(who))

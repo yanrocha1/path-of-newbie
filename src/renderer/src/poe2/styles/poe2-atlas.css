@@ -180,7 +180,7 @@
     flex-wrap: wrap;
     align-items: center;
     gap: var(--poe2-space-1) var(--poe2-space-2);
-    margin: var(--poe2-space-2) 0 0;
+    margin: var(--poe2-space-2) 0 var(--poe2-space-3);
   }
   .atlas-part > h2,
   .atlas-question > h2,

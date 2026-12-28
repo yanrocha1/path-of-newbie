@@ -11,7 +11,8 @@ import { forgotten, withoutAnswers } from './atlas-forgotten'
 import { NO_PROFILE } from './atlas-saved'
 import { isUsedAtlas, own, resolveAtlas, withoutEmpty, type KeptAtlas } from './atlas-whose'
 import { useLeague, type League } from './game-in-atlas'
-import { atlasesWritten, leadOf, seenAtlas } from './league-atlas'
+import { atlasesWritten, seenAtlas } from './league-atlas'
+import { dated, leadOf } from './league-routes'
 
 type AtlasStore = KeptPoints & {
   /** False when this PC refused to keep the latest change. */
@@ -63,9 +64,12 @@ const othersOf = (atlases: Atlases, id: string, league: League): readonly string
 /** The Atlas of the league as the build of `id` sees it. */
 function seenIn(atlases: Atlases, id: string, league: League): KeptAtlas {
   const mine = own(atlases, id) ?? EMPTY
-  const others = othersOf(atlases, id, league).map((one) => atlases[one]!)
+  const ids = othersOf(atlases, id, league)
+  const others = ids.map((one) => atlases[one]!)
   const strangers = league.id === id ? league.strangers : []
-  return others.length === 0 && strangers.length === 0 ? mine : seenAtlas(mine, others, strangers)
+  return others.length === 0 && strangers.length === 0
+    ? mine
+    : seenAtlas(mine, others, [id, ...ids], strangers)
 }
 
 export const currentAtlas = (): KeptAtlas =>
@@ -210,18 +214,15 @@ export const namesOf = ({ exact }: AtlasOwner, id: string): Record<string, strin
 
 /** `seen` changed, back in each of the Atlases it is made of. */
 function writtenIn(atlases: Atlases, id: string, seen: KeptAtlas): Atlases {
-  const league = useLeague.getState()
-  const before = seenIn(atlases, id, league)
+  const before = seenIn(atlases, id, useLeague.getState())
   const mine = own(atlases, id) ?? EMPTY
   if (before === mine) {
-    return { ...atlases, [id]: seen }
+    return { ...atlases, [id]: dated(mine, seen) }
   }
-  const ids = othersOf(atlases, id, league)
-  const written = atlasesWritten(before, seen, [mine, ...ids.map((one) => atlases[one]!)])
-  return {
-    ...atlases,
-    ...Object.fromEntries([id, ...ids].map((one, at) => [one, written[at]!]))
-  }
+  const ids = [id, ...othersOf(atlases, id, useLeague.getState())]
+  const all = ids.slice(1).map((one) => atlases[one]!)
+  const written = atlasesWritten(before, seen, [mine, ...all], ids)
+  return { ...atlases, ...Object.fromEntries(ids.map((one, at) => [one, written[at]!])) }
 }
 
 /** Ties the build on the screen to its Atlas. A guess is kept as one, and the level goes back with it. */

@@ -64,7 +64,7 @@ Elas rodam na janela (`answer-ai.ts`), onde estão os pontos e os spoilers. O pr
 
 ### Rotas guardadas
 
-Cada Atlas guarda as rotas em `routes`, a que está em uso em `route` e a de antes em `before`. Usar uma rota muda todas as árvores numa gravação só. **Os pontos já colocados nunca mudam**, e a rota que estava em uso fica guardada. Uma rota do cartão, usada mais tarde, só muda as árvores para as quais foi feita. Ficam até 20 cartões não usados e 40 rotas já usadas. O código está em `atlas-routes.ts`.
+Cada Atlas guarda as rotas em `routes`, a que está em uso em `route`, a de antes em `before` e a hora em que a de agora foi escolhida em `routeAt`. Usar uma rota muda todas as árvores numa gravação só. **Os pontos já colocados nunca mudam**, e a rota que estava em uso fica guardada. Uma rota do cartão, usada mais tarde, só muda as árvores para as quais foi feita. Ficam até 20 cartões não usados e 40 rotas já usadas. O código está em `atlas-routes.ts`.
 
 ## Onde fica o arquivo da pessoa
 
@@ -253,13 +253,13 @@ Com o app acompanhando o jogo, cada ponto do Atlas tomado ou devolvido no jogo m
 
   ![Os pontos de dois personagens](visual/atlas-novo/uma-liga-1440x900.webp)
 
-- **Outra liga:** o registro não diz a liga. O app só separa quando os pontos provam: alguém tomou de novo um ponto que já estava tomado, e ninguém o devolveu no meio. A prova fica em `apart`, no arquivo, e continua valendo se o registro for apagado. Quem jogou há mais de 30 dias, perto de um personagem já separado, vai com ele. Antes do primeiro ponto repetido, os pontos da liga velha ainda aparecem.
-- **A pessoa corrige:** embaixo do mapa, "Este personagem é de outra liga" separa o personagem da tela, com os pontos dele, e "É da mesma liga" junta de volta. O que a pessoa diz vale mais do que os pontos. Quem já tinha respondido "sim" ou "não" em versões antigas continua como estava.
+- **Outra liga:** o registro não diz a liga. O app só separa quando os pontos provam: alguém tomou de novo um ponto que já estava tomado, e ninguém o devolveu. Se um personagem só chega ao começo da árvore pelos pontos do outro, os dois são da mesma liga, mesmo com um ponto repetido. A prova fica em `apart`, no arquivo, e continua valendo se o registro for apagado. Quem jogou há mais de 30 dias, perto de um personagem já separado, vai com ele. Antes do primeiro ponto repetido, os pontos da liga velha ainda aparecem.
+- **A pessoa corrige:** embaixo do mapa, "Separar: é de outra liga" separa o personagem da tela, com os pontos dele, e "Juntar: é da mesma liga" junta de volta. O que a pessoa diz vale mais do que os pontos. Quem já tinha respondido "sim" ou "não" em versões antigas continua como estava.
 
   ![O botão, embaixo do mapa](visual/atlas-novo/outra-liga-1440x900.webp)
 
 - **Nada muda de lugar:** cada build guarda o que foi feito com ela, e a tela mostra a soma. Por isso separar e juntar não perde ponto. Tirar um ponto da tela tira de todos.
-- **A rota é da liga.** Mudar a rota da liga muda para todos. Escolher outra rota vale só para aquele personagem.
+- **A rota é da liga.** Mudar a rota da liga muda para todos. Escolher outra rota vale só para aquele personagem, e voltar à da liga faz ele acompanhar a liga de novo. Quem não tem rota própria vê a última escolhida, e marcar um ponto não muda isso. A lista mostra também a rota em uso nos outros, até de uma build que saiu da lista (`league-routes.ts`).
 - **O que continua de cada personagem:** campanha, recompensas da campanha e do endgame que o jogo dá a cada um, nível, árvore, itens e gemas. Quem ainda está na campanha não vê o Atlas porque outro chegou lá.
 - **Linha sem dono:** só entra quando todos os personagens que podem estar no fim de jogo são desta liga.
 - **O que a pessoa marcou à mão nunca sai por causa do registro.** O jogo só tira o ponto que ele mesmo marcou ou confirmou. Um ponto só marcado à mão e devolvido no jogo continua marcado, e a pessoa o tira na tela.

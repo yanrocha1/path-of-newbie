@@ -37,7 +37,8 @@ const isPoints = only(
           players: isTexts,
           routes: isList,
           route: isText,
-          before: isText
+          before: isText,
+          routeAt: isText
         }
       )
     ),

@@ -24,6 +24,8 @@ export type KeptAtlas = {
   readonly route?: string
   /** The one used before it; empty when there was no route at all. */
   readonly before?: string
+  /** When the one in use was chosen, or last changed. */
+  readonly routeAt?: string
 }
 
 type Tieable = Pick<KeptAtlas, 'level' | 'isApart'>

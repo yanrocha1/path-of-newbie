@@ -53,7 +53,7 @@ const eighteen = () =>
   P.slice(0, 18).map((point, at) => line(point, at + 1, OF_RUI.includes(at) ? 'rui' : 'ana'))
 
 let stop: () => void
-beforeEach(() => {
+function open(): void {
   pretendPointsFile()
   useLive.setState({ state: null })
   useAtlasData.setState({ atlas: both.pt, both, pointsRead: true })
@@ -63,7 +63,8 @@ beforeEach(() => {
   P = steps().filter((point) => main.nodes[String(point)]?.point !== 'free')
   ruis = OF_RUI.map((at) => P[at]!)
   anas = P.slice(0, 18).filter((point) => !ruis.includes(point))
-})
+}
+beforeEach(open)
 afterEach(() => stop())
 
 it('shows the points of all the characters with any of their builds, with nobody asked', async () => {
@@ -147,6 +148,57 @@ it('takes for one league a point given back, by any of them, before it was taken
   say([...lines, line(P[0]!, 21)], [ANA, RUI])
   expect(sorted(placed())).toEqual(sorted(P.slice(0, 2)))
   expect(league().isShared).toBe(true)
+})
+
+/** Every order in which two characters of one league may take a point and give it back, up to five times. */
+const TURNS = (() => {
+  type Turn = readonly [who: string, taken: boolean]
+  const all: (readonly Turn[])[] = []
+  const go = (turns: readonly Turn[]): void => {
+    for (const who of turns.length < 5 ? ['ana', 'rui'] : []) {
+      const more = [...turns, [who, turns.length % 2 === 0] as const]
+      all.push(more)
+      go(more)
+    }
+  }
+  go([])
+  return all
+})()
+
+it('never takes for two leagues a point taken and given back by turns in one', () => {
+  expect(TURNS).toHaveLength(62)
+  const split = TURNS.filter((turns) => {
+    // The log keeps only the last time each one took it, and the last time each gave it back.
+    const last = new Map(
+      turns.map(([who, taken], at) => [`${who} ${taken}`, line(P[0]!, at + 10, who, taken)])
+    )
+    stop()
+    open()
+    say([line(P[1]!, 1, 'rui'), line(P[2]!, 2), ...last.values()], [ANA, RUI])
+    return league().strangers.length > 0
+  })
+  expect(split).toEqual([])
+})
+
+it('takes for one league whose points only reach the start through the points of the other', () => {
+  const far = both.pt.trees
+    .flatMap((tree) =>
+      Object.values(tree.nodes).map(({ id }) => ({
+        tree: tree.id,
+        way: [...(onlyWayTo(tree, [], id, new Set()) ?? []), id]
+      }))
+    )
+    .find(({ way }) => way.length > 2)!
+  const [first, second, third] = far.way
+  const on = (...all: Parameters<typeof line>) => ({ ...line(...all), tree: far.tree })
+  const lost = [on(first!, 1, 'rui'), on(second!, 2, 'rui')]
+  // Rui gave the first one back and Ana took it, but the log lost that.
+  say([...lost, on(third!, 3), on(first!, 4)], [ANA, RUI])
+  expect(league().strangers).toEqual([])
+  expect(sorted(placed(far.tree))).toEqual(sorted([first!, second!, third!]))
+  // With a way of her own, it is another Atlas.
+  say([...lost, on(first!, 4), on(second!, 5), on(third!, 6)], [ANA, RUI])
+  expect(league().strangers).toEqual(['rui'])
 })
 
 it('goes on with the new league when the same build is played in it, and loses nothing of the old', async () => {

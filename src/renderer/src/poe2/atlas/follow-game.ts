@@ -82,6 +82,9 @@ function homesOf(
   return { homes, onScreen }
 }
 
+/** Until 0.10.1 nobody wrote when the route was chosen. */
+const chosenAt = (atlas: KeptAtlas | undefined): string => atlas?.routeAt ?? atlas?.at ?? ''
+
 /** Reads whose the Atlas on the screen is and tells it. Gives the characters of its league, and the others. */
 function readLeague(
   characters: readonly LiveOption[],
@@ -112,14 +115,15 @@ function readLeague(
   const isApart = (a: string, b: string): boolean =>
     apart[a]?.includes(b) === true || apart[b]?.includes(a) === true
   const known = [...new Set(sure)].filter((who) => able.includes(who))
-  const league = leagueOf(known, able, lines, isApart)
+  const trees = useAtlasData.getState().atlas?.trees ?? []
+  const league = leagueOf(known, able, lines, isApart, trees)
   const others = Object.keys(atlases)
     .filter((one) => {
       const player = everyone.find((who) => homes.get(who) === one)
       const isOfLeague = player === undefined || league.includes(player)
       return one !== id && !isOther(id) && !isOther(one) && isOfLeague
     })
-    .toSorted((a, b) => (atlases[b]?.at ?? '').localeCompare(atlases[a]?.at ?? ''))
+    .toSorted((a, b) => chosenAt(atlases[b]).localeCompare(chosenAt(atlases[a])))
   const strangers = everyone.filter((who) => !league.includes(who))
   const mine = first === undefined || homes.get(first) !== id ? [] : [first]
   const hasTaken = (all: readonly string[]): boolean =>
@@ -133,7 +137,7 @@ function readLeague(
     others,
     mine,
     strangers,
-    last: leagueOf(strangers.slice(0, 1), strangers, lines, isApart),
+    last: leagueOf(strangers.slice(0, 1), strangers, lines, isApart, trees),
     isShared,
     isAlone: now?.isOtherLeague === true || (!isShared && hasTaken(strangers))
   })

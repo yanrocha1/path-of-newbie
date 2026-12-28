@@ -1,4 +1,4 @@
-import type { Poe2Build } from '../../../shared/poe2/build'
+import type { Poe2Build, Poe2KeptBuild } from '../../../shared/poe2/build'
 import type { Poe2BuildStore } from '../build/build-store'
 import { readUsed, type UsedBuild } from '../use-build/used-file'
 import { nameOf } from './planner-text'
@@ -32,10 +32,11 @@ export function familyOf(id: string, used: readonly UsedBuild[]): ReadonlySet<st
   return family
 }
 
-export async function whichBuild(
-  store: Pick<Poe2BuildStore, 'listKept' | 'getUserDataDir'>,
-  build: Poe2Build
-): Promise<WhichBuild> {
+export type KeptIds = Pick<Poe2BuildStore, 'getUserDataDir'> & {
+  readonly listKept: () => Promise<readonly Pick<Poe2KeptBuild, 'id' | 'current'>[]>
+}
+
+export async function whichBuild(store: KeptIds, build: Poe2Build): Promise<WhichBuild> {
   const id = (await store.listKept()).find(({ current }) => current)?.id ?? null
   // Without what tells them apart, a newer version is only one more build.
   const used = id === null ? [] : await readUsed(store.getUserDataDir()).catch(() => [])

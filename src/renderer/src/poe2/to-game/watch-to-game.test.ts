@@ -2,7 +2,9 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import type { ToGameLook, ToGameRequest, ToGameSaved } from '../../../../shared/poe2/to-game'
 import { useBuild } from '../build/current-build'
+import { PRETEND_BUILD } from '../playing/pretend-build.fixture-data'
 import { usePoe2Preferences } from '../preferences/preferences-store'
+import { LOOK } from './pretend-to-game.fixture-data'
 import { useToGame } from './to-game-store'
 import { watchToGame } from './watch-to-game'
 
@@ -18,19 +20,19 @@ let build: string
 let written: string[]
 let stop: () => void
 
-const look = async (): Promise<ToGameLook> =>
-  ({
-    id: build,
-    points: [],
-    skills: [],
-    items: [],
-    written: onDisk && {
-      fileName: 'a.build',
-      isOld: onDisk.of !== build,
-      follows: onDisk.follows,
-      isTouched: onDisk.isTouched
-    }
-  }) as unknown as ToGameLook
+const look = async (): Promise<ToGameLook> => ({
+  ...LOOK,
+  id: build,
+  points: [],
+  skills: [],
+  items: [],
+  written: onDisk && {
+    fileName: 'a.build',
+    isOld: onDisk.of !== build,
+    follows: onDisk.follows,
+    isTouched: onDisk.isTouched
+  }
+})
 const save = async ({ id, to }: ToGameRequest): Promise<ToGameSaved> => {
   written.push(`${to} ${id}`)
   onDisk = { ...onDisk!, of: id }
@@ -38,7 +40,7 @@ const save = async ({ id, to }: ToGameRequest): Promise<ToGameSaved> => {
 }
 function change(to: string): void {
   build = to
-  useBuild.setState({ build: { source: { importedAt: 'invented' } } as never })
+  useBuild.setState({ build: { ...PRETEND_BUILD } })
 }
 
 beforeEach(() => {

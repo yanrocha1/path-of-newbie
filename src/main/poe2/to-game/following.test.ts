@@ -38,7 +38,7 @@ const open = (): ToGameDesk =>
       getCurrentXml: async () => '<xml/>',
       getUserDataDir: () => data,
       folder: async () => data,
-      listKept: async () => [{ id: kept, current: true }] as never
+      listKept: async () => [{ id: kept, current: true }]
     }
   })
 beforeEach(async () => {

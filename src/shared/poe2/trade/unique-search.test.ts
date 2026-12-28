@@ -109,7 +109,7 @@ describe('the search for a unique', () => {
       '+60 to maximum Mana',
       '40% de Resistência'
     )
-    expect(found?.blind).toBe(true)
+    expect(found).toMatchObject({ blind: true, isUnread: true })
   })
 
   it('is none for what does not vary, or is not known', () => {

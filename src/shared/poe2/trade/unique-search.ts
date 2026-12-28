@@ -62,7 +62,9 @@ const tabletByName = (
 export function uniqueSearch(
   item: ItemLines,
   stats: TradeStats,
-  uniques: UniqueRolls
+  uniques: UniqueRolls,
+  /** One of its lines was not understood: the average of its name could be of worse ones. */
+  isUnread = false
 ): ValueSearch | null {
   const { name, base, mods } = item
   if (name === null || base === null) {
@@ -114,7 +116,7 @@ export function uniqueSearch(
       return [{ worth, filters, isTop, like, isForm: mod.optional }]
     })
   // Its name alone says what it is worth, unless the average of the name mixes it with others.
-  if (askedBy('usual').length === 0 && !isAnotherState) {
+  if (askedBy('usual').length === 0 && !isAnotherState && !isUnread) {
     return null
   }
   const queryBy = (step: SearchStep): TradeQuery => {
@@ -142,6 +144,7 @@ export function uniqueSearch(
   return {
     byBase: false,
     blind,
+    ...((blind || isUnread) && { isUnread: true }),
     isOwn: false,
     like: bestOf(askedBy('usual'), MOST_MODS, 0).flatMap(({ like }) => like ?? []),
     query: queryBy('usual'),

@@ -1,8 +1,8 @@
 import type { LogEvent, OddLine } from './log-lines'
 import type { PassivePoints } from './passive-points'
 
-/** Points of another kind of tree, whose names say so, are none of the app's business. */
-const OF_ANOTHER_TREE = /^atlas/i
+/** Points of the Atlas, whose names say so, also in a version of it the app does not have. */
+const OF_THE_ATLAS = /^(?:atlas|(?:White|Yellow|Red)[A-Z]\w*(?:Notable|Multichoice|Small))/i
 /** One may be of something else in the game; a few in a row are a tree the app does not have. */
 const MANY = 3
 
@@ -40,7 +40,7 @@ export class OddLines {
       } else if (byLogId.has(line.id)) {
         this.odd.delete('point')
         this.ids.clear()
-      } else if (!OF_ANOTHER_TREE.test(line.id) && this.ids.add(line.id).size >= MANY) {
+      } else if (!OF_THE_ATLAS.test(line.id) && this.ids.add(line.id).size >= MANY) {
         this.odd.add('point')
       }
     }

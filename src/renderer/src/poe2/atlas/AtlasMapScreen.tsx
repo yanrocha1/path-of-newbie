@@ -23,6 +23,7 @@ import { RouteChoice } from './RouteChoice'
 import { TreeRoute } from './TreeRoute'
 import { AtlasSearch } from './AtlasSearch'
 import { changeAtlas, editedPlan, useTreeProgress, type AtlasProgress } from './atlas-progress'
+import { toldByGame } from './atlas-from-game'
 import { toggledDraft, type AtlasDraft } from './atlas-draft'
 import { buildAtlasScene } from './atlas-scene'
 import { pointNumbers } from './route-points'
@@ -82,7 +83,8 @@ export function AtlasMapScreen(props: {
   const { pointTitle, effectLines } = useAtlasWords()
   const { tree, atlas } = props
   const spoilers = usePoe2Preferences((state) => state.spoilers)
-  const { placed: marked, plan, options, passed } = useTreeProgress(tree.id)
+  const state = useTreeProgress(tree.id)
+  const { placed: marked, plan, options, passed } = state
   const map = useRef<TreeMapControls>(null)
   const [chosenId, setChosenId] = useState<number | null>(null)
   const [making, setMaking] = useState<Making>(null)
@@ -98,8 +100,8 @@ export function AtlasMapScreen(props: {
     [tree, plan]
   )
   const left = useMemo(
-    () => stepsLeft(tree, planSteps(plan), { placed, options }),
-    [tree, plan, placed, options]
+    () => stepsLeft(tree, planSteps(plan), { placed, options, told: toldByGame(state) }),
+    [tree, plan, placed, options, state]
   )
   const progress: AtlasProgress = { placed, plan, options, passed }
 

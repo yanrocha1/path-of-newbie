@@ -18,7 +18,7 @@ export {
   type DamageOf
 } from '../../../../shared/poe2/engine/shown-numbers'
 
-type Calculated = {
+export type Calculated = {
   /** The stage the numbers belong to; any other stage must not show them. */
   of: string | null
   stats: Poe2CalculatedStats | null
@@ -28,10 +28,15 @@ type Calculated = {
   /** The engine was asked and gave no numbers. */
   isFailed: boolean
   /** The last numbers of a build, to stay on the screen until the next ones come. */
-  last?: { readonly buildKey: string; readonly stats: Poe2CalculatedStats } | null
+  last?: {
+    readonly buildKey: string
+    /** Of the other weapons the numbers are others. */
+    readonly weaponSet?: BuildSelection['weaponSet']
+    readonly stats: Poe2CalculatedStats
+  } | null
 }
 
-const NOTHING: Calculated = {
+export const NOTHING: Calculated = {
   of: null,
   stats: null,
   working: false,

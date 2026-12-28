@@ -59,7 +59,6 @@ export function usePlaying(): {
   const write = useTipWriter()
   const path = usePath()
   const clicked = useLastClicked(path)
-  const character = useShownCharacter()
   const notices = useCheckNotices()
   const selection = useBuild((state) => state.selection)
   const looksElsewhere =
@@ -72,7 +71,9 @@ export function usePlaying(): {
   const copiedOn = useCopiedItem(({ state }) => state?.on === true && !state.broken)
   const copied = useLastCopied((state) => state.card)
   const worn = useOwnPieces((state) => state.worn)
-  const own = useOwnMeasuring()
+  const weaponSet = gear.board?.weaponSet ?? undefined
+  const character = useShownCharacter(weaponSet)
+  const own = useOwnMeasuring(true, weaponSet)
   const coming = useComing(texts, words, path?.phases ?? null)
   const wearer = usePiecesOwner()
   const checkPieces = usePieceCheck()

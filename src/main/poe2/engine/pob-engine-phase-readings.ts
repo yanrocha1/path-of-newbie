@@ -2,6 +2,7 @@ import type {
   Poe2AscendancyOptions,
   Poe2AscendancyRequest,
   Poe2AssumptionValues,
+  Poe2CalculatedStats,
   Poe2CheckUp,
   Poe2EngineUnavailableReason,
   Poe2FlaskValues,
@@ -45,6 +46,7 @@ import {
 } from './pob-engine-readings'
 import { flaskValues } from './pob-engine-flasks'
 import { assumptionValues, notCounted } from './pob-engine-not-counted'
+import { normalizeEngineSnapshot } from './pob-engine-stats-normalize'
 import { phaseSelectionKey } from './pob-engine-summary-sync'
 
 export type ReadyBuild = {
@@ -69,6 +71,9 @@ export type PhaseReadingsHost = {
   readonly read: <T>(reading: EngineReading<T>, build: ReadyBuild) => Promise<T | null>
 }
 
+const numbers: EngineReading<Poe2CalculatedStats> = async (send) =>
+  normalizeEngineSnapshot(await send({ op: 'recalc' })).stats
+
 const notRead = (reason: Poe2UnreadReason): Poe2PhaseReading<never> => ({
   status: 'not-calculated',
   reason
@@ -85,6 +90,11 @@ export class PhaseReadings {
 
   clear(): void {
     this.cache.clear()
+  }
+
+  /** The numbers of `phase`, whatever stage is on the screens. */
+  numbersAt(phase: Poe2PhaseSelection): Promise<Poe2PhaseReading<Poe2CalculatedStats>> {
+    return this.read('numbers', numbers, 'engine-error', phase)
   }
 
   /** What each mod is worth on one worn piece. */
@@ -202,18 +212,20 @@ export class PhaseReadings {
   private read<T>(
     name: string,
     reading: EngineReading<T>,
-    unsupported: Poe2UnreadReason
+    unsupported: Poe2UnreadReason,
+    phase?: Poe2PhaseSelection
   ): Promise<Poe2PhaseReading<T>> {
-    return this.host.inTurn(() => this.readOnce(name, reading, unsupported, 2))
+    return this.host.inTurn(() => this.readOnce(name, reading, unsupported, 2, phase))
   }
 
   private async readOnce<T>(
     name: string,
     reading: EngineReading<T>,
     unsupported: Poe2UnreadReason,
-    tries: number
+    tries: number,
+    phase?: Poe2PhaseSelection
   ): Promise<Poe2PhaseReading<T>> {
-    const build = await this.host.readyBuild()
+    const build = await this.host.readyBuild(phase && (() => phase))
     if ('reason' in build) {
       return notRead(build.reason)
     }
@@ -231,7 +243,7 @@ export class PhaseReadings {
       // Only a new build can arrive halfway: phases and swaps wait their turn.
       if (!this.host.isLatest(build)) {
         return tries > 1
-          ? await this.readOnce(name, reading, unsupported, tries - 1)
+          ? await this.readOnce(name, reading, unsupported, tries - 1, phase)
           : notRead('engine-error')
       }
       if (!values) {

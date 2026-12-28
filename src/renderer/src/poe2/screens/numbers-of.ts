@@ -1,7 +1,9 @@
 import { useMemo } from 'react'
+import type { WeaponSet } from '../../../../shared/poe2/live'
 import type { GearOf } from '../../../../shared/poe2/windows/playing-gear'
-import { shownDamageOf, shownNumbers, useCalculated } from '../build/calculated'
+import { shownDamageOf, shownNumbers } from '../build/calculated'
 import { moreNumbers } from '../build/more-numbers'
+import { useCalculatedWith } from '../build/other-weapons'
 import { useShownCharacter, type ShownCharacter } from '../build/shown-character'
 import { useText } from '../i18n/use-text'
 import { ownNumbersNote } from '../live/live-words'
@@ -18,13 +20,15 @@ export type NumbersOf = {
   readonly note: string | null
 }
 
+/** Whose the numbers are, and with which weapons. */
+export type NumbersFrom = { readonly whose: GearOf; readonly weaponSet?: WeaponSet }
+
 /** Life, resistances and the rest of the person or of the build, never one in the place of the other. */
-export function useNumbersOf(whose: GearOf): NumbersOf {
+export function useNumbersOf({ whose, weaponSet }: NumbersFrom): NumbersOf {
   const { t } = useText()
-  const goal = useShownCharacter()
-  const isFailed = useCalculated((state) => state.isFailed)
-  const isShort = useCalculated((state) => state.isShortOfMemory)
-  const { numbers, isMeasuring, last = null } = useOwnMeasuring(whose === 'own')
+  const goal = useShownCharacter(weaponSet)
+  const { isFailed, isShortOfMemory: isShort } = useCalculatedWith(weaponSet)
+  const { numbers, isMeasuring, last = null } = useOwnMeasuring(whose === 'own', weaponSet)
   return useMemo(() => {
     if (whose === 'goal') {
       const isOld = isFailed && goal?.stats.life !== undefined
@@ -59,3 +63,7 @@ export function useNumbersOf(whose: GearOf): NumbersOf {
     }
   }, [whose, goal, isFailed, isShort, numbers, isMeasuring, last, t])
 }
+
+/** What a number is of, for a change of owner or of weapons not to look like a gain. */
+export const numberOf = ({ whose, weaponSet }: NumbersFrom): string =>
+  `${whose} ${weaponSet ?? 'in hand'}`

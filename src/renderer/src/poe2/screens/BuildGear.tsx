@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { ITEM_SLOTS, type ItemSlot } from '../../../../shared/poe2/highlight-targets'
 import { usePlannerPlan } from '../build/author-notes'
+import { useBuild } from '../build/current-build'
 import { showGearOf, type GearView } from '../build/gear-view'
 import { useGoalItems } from '../build/goal-items'
 import { useOwnItems } from '../build/own-items'
@@ -36,6 +37,7 @@ export function BuildGear({ gear }: { gear: GearView }): React.JSX.Element {
   const plan = usePlannerPlan()
   const ownIn = useOwnItems(gear.weaponSet)
   const goalIn = useGoalItems({ weaponSet: gear.weaponSet })
+  const inHand = useBuild(({ selection }) => selection?.weaponSet)
   const [wanted, setWanted] = useState<ItemSlot>('weapon')
   const [opened, setOpened] = useState<ItemSlot | null>(null)
   // Another stage may have nothing in the chosen place: then the first piece it does have.
@@ -44,7 +46,9 @@ export function BuildGear({ gear }: { gear: GearView }): React.JSX.Element {
     goalIn(slot).noted === true ||
     (gear.hasOwn && ownIn(slot).name !== null)
   const slot = [wanted, ...ITEM_SLOTS].find(isThere) ?? null
-  const canAsk = useCanAskWishes() && slot !== null && goalIn(slot).name !== null
+  // What to look for is measured with the weapons in hand, and would be of the other ones.
+  const isOtherWeapon = (slot === 'weapon' || slot === 'offhand') && inHand !== gear.weaponSet
+  const canAsk = useCanAskWishes() && slot !== null && goalIn(slot).name !== null && !isOtherWeapon
   const isOpened = slot !== null && opened === slot
   const open = (place: ItemSlot): void => {
     setWanted(place)
@@ -69,7 +73,7 @@ export function BuildGear({ gear }: { gear: GearView }): React.JSX.Element {
           )}
           {isExample || gear.hasOwn ? null : <p className="gear-note">{t('gearNothing')}</p>}
         </section>
-        <Resistances whose={gear.whose} />
+        <Resistances from={gear} />
         <UnrecognisedLine />
       </div>
       <div className="beside-pieces">

@@ -1,7 +1,6 @@
 import { useId, useState, type CSSProperties, type ReactNode } from 'react'
-import type { GearOf } from '../../../../shared/poe2/windows/playing-gear'
-import { calculate, useCalculated, type DamageOf } from '../build/calculated'
-import { useBuild } from '../build/current-build'
+import type { DamageOf } from '../build/calculated'
+import { useCalculatedWith } from '../build/other-weapons'
 import { useCheckedClass, useIsChecked, type CheckTarget } from '../check-up/check-light'
 import { HighlightMark } from '../highlight/HighlightMark'
 import { useHighlightNumber } from '../highlight/highlight-store'
@@ -11,7 +10,7 @@ import type { Gesture } from '../motion/symbol-gestures'
 import { usePoe2Preferences } from '../preferences/preferences-store'
 import { Icon } from '../shell/Icon'
 import { LivingIcon } from '../shell/LivingIcon'
-import { useNumbersOf, type NumbersOf } from './numbers-of'
+import { numberOf, useNumbersOf, type NumbersFrom, type NumbersOf } from './numbers-of'
 import { useFurtherNumbers, type FurtherNumber } from './more-numbers-shown'
 import { StatValue } from './screen-parts'
 import '../styles/poe2-vitals.css'
@@ -21,6 +20,8 @@ const DAMAGE_LABEL = {
   minions: 'minionsDamagePerSecond',
   oneMinion: 'oneMinionDamagePerSecond'
 } as const satisfies Record<DamageOf, TextKey>
+
+const OF_BUILD: NumbersFrom = { whose: 'goal' }
 
 const toned = (tone: string): CSSProperties => ({ '--tone': tone }) as CSSProperties
 
@@ -36,7 +37,7 @@ function Orb(props: {
   target: CheckTarget
   /** The bare number, to tell how much it changes. Of the Spirit more is no gain, so it has none. */
   value?: number | null | undefined
-  /** What it counts, when that can change. */
+  /** What it counts and whose it is, when that can change. */
   of?: string
   number?: number | null
   /** False for the person's: what the check-up lights is the build's. */
@@ -75,20 +76,21 @@ function Further({ label, value, target }: FurtherNumber): React.JSX.Element {
 }
 
 /** The five numbers that matter at a glance, and the others the engine knows when asked for. */
-export function Vitals({ whose = 'goal' }: { whose?: GearOf }): React.JSX.Element {
+export function Vitals({ from = OF_BUILD }: { from?: NumbersFrom }): React.JSX.Element {
+  const { whose, weaponSet } = from
   const { t } = useText()
   const [open, setOpen] = useState(false)
   const list = useId()
-  const numbers = useNumbersOf(whose)
-  const ofBuild = useFurtherNumbers()
+  const numbers = useNumbersOf(from)
+  const ofBuild = useFurtherNumbers(weaponSet)
   const further = whose === 'goal' ? ofBuild : []
   // A notice that points at one of the hidden ones lights the way to it.
   const isChecked = useIsChecked(further.flatMap(({ target }) => target ?? []))
   return (
     <>
-      <NumbersTitle whose={whose} numbers={numbers} />
+      <NumbersTitle from={from} numbers={numbers} />
       <div className="vitals">
-        <Orbs whose={whose} numbers={numbers} />
+        <Orbs from={from} numbers={numbers} />
         {further.length > 0 ? (
           <button
             type="button"
@@ -113,14 +115,9 @@ export function Vitals({ whose = 'goal' }: { whose?: GearOf }): React.JSX.Elemen
   )
 }
 
-function TryAgain(): React.JSX.Element {
+function TryAgain({ weaponSet }: Pick<NumbersFrom, 'weaponSet'>): React.JSX.Element {
   const { t } = useText()
-  const again = (): void => {
-    const { build, selection, told } = useBuild.getState()
-    if (build && selection && told) {
-      void calculate(told.key, build, selection)
-    }
-  }
+  const { again } = useCalculatedWith(weaponSet)
   return (
     <button type="button" className="action" onClick={again}>
       {t('winTryAgain')}
@@ -129,24 +126,26 @@ function TryAgain(): React.JSX.Element {
 }
 
 /** In place of the numbers, which would each only say that they are not known. */
-function NotCalculated(): React.JSX.Element {
+function NotCalculated({ weaponSet }: Pick<NumbersFrom, 'weaponSet'>): React.JSX.Element {
   const { t } = useText()
-  const isShort = useCalculated((state) => state.isShortOfMemory)
+  const { isShortOfMemory: isShort } = useCalculatedWith(weaponSet)
   return (
     <div className="not-calculated">
       <p role="status">{t(isShort ? 'swapLowMemory' : 'numbersFailed')}</p>
-      <TryAgain />
+      <TryAgain weaponSet={weaponSet} />
     </div>
   )
 }
 
 /** Whose the numbers under it are, and whether newer ones are on their way. */
-function NumbersTitle(props: { whose: GearOf; numbers: NumbersOf }): React.JSX.Element | null {
+function NumbersTitle(props: { from: NumbersFrom; numbers: NumbersOf }): React.JSX.Element | null {
   const { t } = useText()
-  const { whose, numbers } = props
+  const { from, numbers } = props
+  const { whose, weaponSet } = from
   const { character, note } = numbers
   const isExample = usePoe2Preferences((state) => state.character !== 'build')
-  const worked = useCalculated((state) => (state.stats ?? state.last?.stats)?.phase.level)
+  const { stats, last } = useCalculatedWith(weaponSet)
+  const worked = (stats ?? last?.stats)?.phase.level
   if (isExample) {
     return null
   }
@@ -160,7 +159,7 @@ function NumbersTitle(props: { whose: GearOf; numbers: NumbersOf }): React.JSX.E
           : t(whose === 'own' ? 'gearNumbersYours' : 'gearNumbersBuild')}
       </b>
       {note ? <span>{note}</span> : null}
-      {note && whose === 'goal' ? <TryAgain /> : null}
+      {note && whose === 'goal' ? <TryAgain weaponSet={weaponSet} /> : null}
       {character?.calculating && hasAny ? (
         <small role="status" className="updating">
           {t('numbersUpdating')}
@@ -171,21 +170,23 @@ function NumbersTitle(props: { whose: GearOf; numbers: NumbersOf }): React.JSX.E
 }
 
 /** Life, shield, mana, Spirit and damage. The circles are icons: they do not show a charge. */
-function Orbs({ whose, numbers }: { whose: GearOf; numbers: NumbersOf }): React.JSX.Element | null {
+function Orbs(props: { from: NumbersFrom; numbers: NumbersOf }): React.JSX.Element | null {
+  const { from, numbers } = props
   const { t, n } = useText()
   const { character } = numbers
   const more = character?.more
   // The conversation speaks of the build.
-  const isGoal = whose === 'goal'
+  const isGoal = from.whose === 'goal'
+  const of = numberOf(from)
   const life = useHighlightNumber('stat:life')
   const shield = useHighlightNumber('stat:shield')
   const damage = useHighlightNumber('stat:damage')
-  const isFailed = useCalculated((state) => state.isFailed)
+  const { isFailed } = useCalculatedWith(from.weaponSet)
   if (!isGoal && !character) {
     return null
   }
   if (isGoal && isFailed && !more && character?.stats.life === undefined) {
-    return <NotCalculated />
+    return <NotCalculated weaponSet={from.weaponSet} />
   }
   return (
     <div className="orbs">
@@ -196,6 +197,7 @@ function Orbs({ whose, numbers }: { whose: GearOf; numbers: NumbersOf }): React.
         label={t('life')}
         tone="#ff8681"
         value={character?.stats.life}
+        of={of}
         number={isGoal ? life : null}
       >
         <StatValue stat="life" of={character} />
@@ -207,6 +209,7 @@ function Orbs({ whose, numbers }: { whose: GearOf; numbers: NumbersOf }): React.
         label={t('shieldShort')}
         tone="#9cd6ff"
         value={character?.stats.shield}
+        of={of}
         number={isGoal ? shield : null}
       >
         <StatValue stat="shield" of={character} />
@@ -218,6 +221,7 @@ function Orbs({ whose, numbers }: { whose: GearOf; numbers: NumbersOf }): React.
         label={t('mana')}
         tone="#abbbff"
         value={more?.mana}
+        of={of}
       >
         {more?.mana == null ? <Unknown calculating={character?.calculating} /> : n(more.mana)}
       </Orb>
@@ -228,18 +232,21 @@ function Orbs({ whose, numbers }: { whose: GearOf; numbers: NumbersOf }): React.
           <Unknown calculating={character?.calculating} />
         )}
       </Orb>
-      <Orb
-        ofBuild={isGoal}
-        target="stat:damage"
-        icon="damage"
-        label={t(DAMAGE_LABEL[character?.damageOf ?? 'player'])}
-        tone="#ffc182"
-        value={character?.stats.damage}
-        of={character?.damageOf}
-        number={isGoal ? damage : null}
-      >
-        <StatValue stat="damage" of={character} />
-      </Orb>
+      {/* The engine says zero when it does not know how the person hits. */}
+      {character?.stats.damage === 0 ? null : (
+        <Orb
+          ofBuild={isGoal}
+          target="stat:damage"
+          icon="damage"
+          label={t(DAMAGE_LABEL[character?.damageOf ?? 'player'])}
+          tone="#ffc182"
+          value={character?.stats.damage}
+          of={`${of} ${character?.damageOf}`}
+          number={isGoal ? damage : null}
+        >
+          <StatValue stat="damage" of={character} />
+        </Orb>
+      )}
     </div>
   )
 }

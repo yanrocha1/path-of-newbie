@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
 import { create } from 'zustand'
-import type { OwnNumbers } from '../../../../shared/poe2/live'
+import type { OwnNumbers, WeaponSet } from '../../../../shared/poe2/live'
 import { buildMark, useBuild } from '../build/current-build'
 import { LATE_MS } from '../build/late'
 import { usePoe2Preferences } from '../preferences/preferences-store'
@@ -20,20 +20,25 @@ const NOT_NOW: OwnNumbers = { status: 'not-calculated', reason: 'engine-error' }
 /** After these the last numbers are of nobody any more: the person took their pieces off. */
 const DROPS_LAST: ReadonlySet<string> = new Set(['no-pieces', 'not-known', 'no-build'])
 
-/** The person's own numbers. `of` names what they are the numbers of; null is still being measured.
- *  `last`: the last ones measured, with the person and the build they are of. */
-export const useOwnNumbers = create<{
-  of: string | null
-  numbers: OwnNumbers | null
-  last?: { readonly who: string; readonly numbers: Known } | null
-}>(() => ({
-  of: null,
-  numbers: null,
-  last: null
-}))
+/** `of` names what they are the numbers of; null is still being measured. `last`: the last ones
+ *  measured, with the person and the build they are of. */
+type Measured = {
+  readonly of: string | null
+  readonly numbers: OwnNumbers | null
+  readonly last?: { readonly who: string; readonly numbers: Known } | null
+}
+const NOTHING: Measured = { of: null, numbers: null, last: null }
 
-let wanted: string | null = null
-let asked = 0
+/** The person's own numbers with each set of weapons. */
+export const useOwnNumbers = create<Record<WeaponSet, Measured>>(() => ({
+  1: NOTHING,
+  2: NOTHING
+}))
+const keep = (weaponSet: WeaponSet, found: Measured): void =>
+  useOwnNumbers.setState((all) => ({ [weaponSet]: { ...all[weaponSet], ...found } }))
+
+const wanted: Record<WeaponSet, string | null> = { 1: null, 2: null }
+const asked: Record<WeaponSet, number> = { 1: 0, 2: 0 }
 
 /** What the numbers would be of now, or null while there is nothing to measure. */
 export function useOwnNumbersKey(): string | null {
@@ -59,26 +64,25 @@ function whoIs(key: string): string {
 
 const wait = (ms: number): Promise<void> => new Promise((done) => setTimeout(done, ms))
 
-async function measure(key: string): Promise<void> {
-  asked += 1
-  const mine = asked
+async function measure(key: string, weaponSet: WeaponSet): Promise<void> {
+  const mine = (asked[weaponSet] += 1)
   // The engine may be busy for long with the game open: the screen stops waiting, and a late answer
   // still counts.
   const late = setTimeout(() => {
-    if (wanted === key && useOwnNumbers.getState().of !== key) {
-      useOwnNumbers.setState({ of: key, numbers: NOT_NOW })
+    if (wanted[weaponSet] === key && useOwnNumbers.getState()[weaponSet].of !== key) {
+      keep(weaponSet, { of: key, numbers: NOT_NOW })
     }
   }, LATE_MS)
   let numbers: OwnNumbers = NOT_NOW
   for (let again = 0; again <= MOST_AGAIN; again += 1) {
     try {
-      numbers = await window.api.poe2Live.numbers()
+      numbers = await window.api.poe2Live.numbers(weaponSet)
     } catch (error) {
       console.error('[poe2] the own numbers were not measured', error)
       numbers = NOT_NOW
     }
     // One asked later is on its way when main says that this one was replaced.
-    if (wanted !== key || (mine !== asked && isReplaced(numbers))) {
+    if (wanted[weaponSet] !== key || (mine !== asked[weaponSet] && isReplaced(numbers))) {
       clearTimeout(late)
       return
     }
@@ -88,8 +92,8 @@ async function measure(key: string): Promise<void> {
     await wait(AGAIN_MS)
   }
   clearTimeout(late)
-  if (wanted === key) {
-    useOwnNumbers.setState({
+  if (wanted[weaponSet] === key) {
+    keep(weaponSet, {
       of: key,
       numbers: isReplaced(numbers) ? NOT_NOW : numbers,
       ...(numbers.status === 'calculated' && { last: { who: whoIs(key), numbers } })
@@ -108,27 +112,27 @@ export type OwnMeasuring = {
 }
 
 /** Measures while somebody shows them: with nothing open, playing costs the engine nothing. */
-export function useOwnMeasuring(isShown = true): OwnMeasuring {
+export function useOwnMeasuring(isShown = true, weaponSet: WeaponSet = 1): OwnMeasuring {
   const known = useOwnNumbersKey()
   const key = isShown ? known : null
-  const { of, numbers, last } = useOwnNumbers()
+  const { of, numbers, last } = useOwnNumbers((state) => state[weaponSet])
   useEffect(() => {
     if (key === null) {
       return
     }
-    if (useOwnNumbers.getState().of === key) {
+    if (useOwnNumbers.getState()[weaponSet].of === key) {
       // Back to what is already measured: the answer still on its way is of something else.
-      wanted = key
+      wanted[weaponSet] = key
       return
     }
     const timer = setTimeout(() => {
-      if (wanted !== key) {
-        wanted = key
-        void measure(key)
+      if (wanted[weaponSet] !== key) {
+        wanted[weaponSet] = key
+        void measure(key, weaponSet)
       }
     }, WAIT_MS)
     return () => clearTimeout(timer)
-  }, [key])
+  }, [key, weaponSet])
   const isMine = key !== null && of === key
   const isWithout =
     !isMine || (numbers?.status === 'not-calculated' && !DROPS_LAST.has(numbers.reason))

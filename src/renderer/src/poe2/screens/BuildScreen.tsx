@@ -53,7 +53,7 @@ export function BuildScreen({ onSetup }: ScreenProps): React.JSX.Element {
         />
         <PhaseStrip detailed />
         <PhasesLine />
-        <Vitals whose={gear.whose} />
+        <Vitals from={gear} />
         <CheckUpPanel />
       </section>
       <BuildGear gear={gear} />

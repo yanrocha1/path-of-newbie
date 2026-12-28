@@ -34,6 +34,10 @@ the characters.
    Changed: only the points, lines, names and effects were kept; markup was taken out of the texts
    Made by: config/scripts/poe2/generate-atlas.mjs
    The repository states no license.
+   The options of each point, what a point asks for and its id in the game's log:
+            config/scripts/poe2/atlas-options/options.json and log-ids.json, joined into the files above
+            The texts are Grinding Gear Games', read once from https://poe2db.tw on 27 December 2026.
+            Neither the app nor its build asks that site for anything.
    Not there: the number of points each tree gives. The app does not make up what is missing.
    The game has no book for the Incursion tree: its emblem is the game's Incursion tablet.
 

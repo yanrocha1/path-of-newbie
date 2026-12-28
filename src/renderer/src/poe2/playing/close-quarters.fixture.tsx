@@ -167,6 +167,23 @@ export const itemEnglish = at({ card: BETTER, language: 'en' })
 export const itemLooking = at({
   card: { ...BETTER, worth: { is: 'looking', search: RANGE.search } }
 })
+/** The value, how far to trust it and what it is of are longer than the card. */
+const MEDIUM: CopiedItemCard = {
+  ...BETTER,
+  worth: {
+    ...RANGE,
+    low: 5,
+    high: 8,
+    trust: 'medium',
+    why: 'few-alike',
+    also: [
+      { low: 0.02, high: 0.03, currency: 'divine' },
+      { low: 0.4, high: 0.7, currency: 'chaos' }
+    ]
+  }
+}
+export const itemMedium = at({ card: MEDIUM })
+export const itemMediumEnglish = at({ card: MEDIUM, language: 'en' })
 export const itemMost = at({ card: MOST }, { hasOther: true })
 export const itemMostEnglish = at({ card: MOST, language: 'en' }, { hasOther: true })
 /** Not for this build, but another one the person kept wants it. */

@@ -95,7 +95,8 @@ function withoutLines(result: CopiedResult, missed: readonly string[]): CopiedRe
   }
   const { answer, why, needs, sale } = result
   if (!DEPENDS.includes(answer) && why !== 'not-counted') {
-    return { ...result, missed }
+    // The line may be what others want: without it nothing says that it is worth little.
+    return { ...result, missed, sale: sale?.answer === 'vendor' ? null : sale }
   }
   return {
     ...NOTHING,

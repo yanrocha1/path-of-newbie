@@ -86,6 +86,8 @@ export function portugueseItems(data: PortugueseItems): (text: string) => ItemIn
       .split(/\r?\n/)
       .map((line) => line.trim())
     const missed: string[] = []
+    /** Of a waystone: only what may make its price, and not how it is used. */
+    const missedOfMap: string[] = []
     const said: string[] = []
     const miss = (line: string): string => {
       missed.push(line)
@@ -150,6 +152,12 @@ export function portugueseItems(data: PortugueseItems): (text: string) => ItemIn
       said.push(...seen.said)
       if (!isStory) {
         missed.push(...seen.missed)
+        // Its labels are of `unreadHeader`.
+        missedOfMap.push(
+          ...seen.missed.filter(
+            (line) => !line.endsWith('.') && (isPastLevel || !line.includes(':'))
+          )
+        )
       }
       isPastMods ||= isPastLevel && !isOfMods && !seen.isAround
       isPastLevel ||= seen.said.some((line) => line.startsWith('Item Level:'))
@@ -157,7 +165,12 @@ export function portugueseItems(data: PortugueseItems): (text: string) => ItemIn
     const isMeasured = !NEVER_WORN.includes(rarity ?? '') && !isNotWorn(said[0] ?? '')
     const english = said.join('\n')
     // Of what nobody wears, only what makes its price is told.
-    return { text: english, missed: isMeasured ? [...new Set(missed)] : unreadHeader(english) }
+    const told = isMeasured
+      ? missed
+      : itemClass === 'Waystones'
+        ? [...unreadHeader(english), ...missedOfMap]
+        : []
+    return { text: english, missed: [...new Set(told)] }
   }
 
   /** `isAround` when it has none of the item's own mods; `isRead` when something in it was understood. */

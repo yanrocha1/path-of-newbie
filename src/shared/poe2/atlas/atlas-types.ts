@@ -79,6 +79,8 @@ export type AtlasPackagePoint = {
   readonly icon?: string
   /** The drawing is someone's portrait: it stays hidden together with the name. */
   readonly iconTells?: true
+  /** What the game calls it in its log. It can tell of the story, so no screen and no AI gets it. */
+  readonly log?: string
 }
 
 /** A curved line between two neighbours: the circle's radius, negative on the other side. */

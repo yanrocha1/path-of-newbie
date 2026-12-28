@@ -1,6 +1,5 @@
 import { planSteps, pointsUsed } from '../atlas/atlas-paths'
 import type {
-  AtlasNode,
   AtlasPackage,
   AtlasPart,
   AtlasPlan,
@@ -9,10 +8,12 @@ import type {
   AtlasTree
 } from '../atlas/atlas-types'
 import { planName } from '../atlas/atlas-plan-text'
-import { plainText, pointsNamed, similarNames, treeNamed } from './atlas-words'
+import { treeNamed } from './atlas-words'
 import type { AtlasNow } from './find-points'
 import { mainTreeOf, recommendedIn, worthIn, type AppLanguage } from './ready-routes'
-import { makeRoute, type RouteMade, type WantedPoint } from './route-maker'
+import type { AboutPlayer } from './recommended-options'
+import { line, nameOfTree, pointName, quoted, readPoints } from './read-points'
+import { makeRoute, type RouteMade } from './route-maker'
 
 export type RouteWish = {
   readonly name: string
@@ -47,120 +48,21 @@ export type RouteResult =
   | { readonly ok: true; readonly route: RouteDone }
   | { readonly ok: false; readonly told: string }
 
-type Around = AtlasNow & {
+export type Around = AtlasNow & {
   /** For the recommended order and what each point gives. */
   readonly english: AtlasPackage
   readonly language: AppLanguage
+  /** For the options that depend on who plays. */
+  readonly about?: AboutPlayer
   /** Whether a text of the AI may show with spoilers off. */
   readonly isSafe: (text: string) => boolean
 }
 
-const LONGEST_WHY = 300
 const MOST_TOLD = 12
-
-const line = (text: string): string =>
-  text
-    .replace(/[\p{C}\s]+/gu, ' ')
-    .trim()
-    .slice(0, LONGEST_WHY)
-const quoted = (text: string): string => `"${line(text).slice(0, 80)}"`
 
 const TO_FILL: Record<AppLanguage, string> = {
   pt: 'Depois, o resto da árvore',
   en: 'Then, the rest of the tree'
-}
-
-const nameOfTree = (tree: AtlasTree): string =>
-  tree.kind === 'main' ? 'main' : tree.name || tree.id
-const pointName = (node: AtlasNode | undefined, id: number): string =>
-  node?.name ? `${node.name} (#${id})` : `#${id}`
-
-type Found = WantedPoint & { readonly tree: string }
-
-function readPoints(
-  around: Around,
-  asked: RouteWish['points'],
-  notes: string[]
-): { readonly found: readonly Found[]; readonly wrong: readonly string[] } {
-  const wrong: string[] = []
-  const found: Found[] = []
-  const text = (said: string): AtlasText | undefined => {
-    const own = line(said)
-    return own ? { text: own, ...(around.isSafe(own) ? { safe: true as const } : {}) } : undefined
-  }
-  for (const { point, tree: said, option, why } of asked) {
-    const tree = said ? treeNamed(around, said) : undefined
-    if (said && !tree) {
-      wrong.push(`there is no tree ${quoted(said)}`)
-      continue
-    }
-    const all = pointsNamed(around, point, tree?.id)
-    if (all.length === 0) {
-      const elsewhere = tree ? pointsNamed(around, point)[0] : undefined
-      const alike = similarNames(around, point, tree?.id)
-      wrong.push(
-        elsewhere
-          ? `${quoted(point)} is in the ${nameOfTree(elsewhere.tree)} tree`
-          : `there is no point ${quoted(point)}${alike.length > 0 ? ` (names like it: ${alike.join('; ')})` : ''}`
-      )
-      continue
-    }
-    const effects = new Set(all.map((one) => `${one.tree.id} ${plainText(one.node.stats.join())}`))
-    if (effects.size > 1) {
-      wrong.push(
-        `${all.length} points are called ${quoted(point)}: say which by its number, ${all.map((one) => `#${one.node.id} in ${nameOfTree(one.tree)}`).join(', ')}`
-      )
-      continue
-    }
-    const taken = new Set(found.map((one) => one.point))
-    const one = all.find(({ node }) => !taken.has(node.id)) ?? all[0]!
-    const before = found.find((each) => each.tree === one.tree.id && each.point === one.node.id)
-    const choice = option ? optionOf(around, one.tree, one.node, option) : undefined
-    if (choice === null) {
-      if (one.node.options.length > 0) {
-        wrong.push(
-          `${pointName(one.node, one.node.id)} has no option ${quoted(option)}; it has: ${one.node.options.map(({ name }, at) => `${at + 1}) ${name || 'hidden name'}`).join('; ')}`
-        )
-        continue
-      }
-      notes.push(
-        `The app does not have the options of ${pointName(one.node, one.node.id)}: ${quoted(option)} was not checked, so the player reads it only in your "why".`
-      )
-    }
-    if (before) {
-      if (choice && before.option !== choice) {
-        notes.push(`${pointName(one.node, one.node.id)} came twice: the first option stayed.`)
-      }
-      continue
-    }
-    const reason = text(why)
-    found.push({
-      tree: one.tree.id,
-      point: one.node.id,
-      ...(choice ? { option: choice } : {}),
-      ...(reason ? { reason } : {})
-    })
-  }
-  return { found, wrong }
-}
-
-/** Null when the point does not list it. */
-function optionOf(
-  { other }: Around,
-  tree: AtlasTree,
-  node: AtlasNode,
-  said: string
-): string | null {
-  const words = plainText(said)
-  const twin = other.find(({ id }) => id === tree.id)?.nodes[String(node.id)]
-  const at = node.options.findIndex(
-    ({ id, name }, index) =>
-      words === String(index + 1) ||
-      words === plainText(id) ||
-      (words !== '' &&
-        [name, twin?.options[index]?.name ?? ''].some((one) => plainText(one) === words))
-  )
-  return node.options[at]?.id ?? null
 }
 
 const partsOf = (made: RouteMade, language: AppLanguage): readonly AtlasPart[] => [
@@ -238,7 +140,7 @@ export function routeFromWish(around: Around, wish: RouteWish, only?: string): R
     const made = makeRoute(tree, {
       ...now,
       wanted: found.filter((one) => one.tree === tree.id),
-      inOrder: isMain ? recommendedIn(english, around.language).points : [],
+      ...(isMain ? recommendedIn(english, around.language, now.placed, around.about) : {}),
       rest: worthIn(english),
       ...(limit === undefined ? {} : { limit })
     })
@@ -308,7 +210,10 @@ function tellTree(
   const named = (step: AtlasStep, at: number): string => {
     const { point, onTheWay } = step
     const number = count([step]) > 0 ? `${count(steps.slice(0, at + 1))}.` : 'free:'
-    return `${number} ${pointName(tree.nodes[String(point)], point)}${onTheWay ? ' (on the way)' : asked.has(point) ? '*' : ''}`
+    const choice =
+      tree.nodes[String(point)]?.options.findIndex(({ id }) => id === step.option) ?? -1
+    const option = choice === -1 ? '' : `, option ${choice + 1}`
+    return `${number} ${pointName(tree.nodes[String(point)], point)}${option}${onTheWay ? ' (on the way)' : asked.has(point) ? '*' : ''}`
   }
   const more = count(steps.slice(MOST_TOLD))
   const out = made.leftOut.map(

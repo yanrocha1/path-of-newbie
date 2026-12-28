@@ -30,7 +30,7 @@ export const ATLAS_TOOL_DEFINITIONS: readonly {
             {
               point: text('Its name or number.'),
               tree: text('Only when the name is in two.'),
-              option: text('For a point with options.'),
+              option: text('Its number, or the app takes the one it recommends.'),
               why: text('One short sentence.')
             },
             ['point']

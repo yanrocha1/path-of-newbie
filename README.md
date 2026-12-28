@@ -33,7 +33,7 @@ It works without any AI. If you want one, it sits on the left side of the screen
 | ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Playing**       | Your next passive point, the gear you wear with its numbers, and how much is left to finish the build. In the endgame, how your last map went.        |
 | **Leveling**      | The campaign step by step: what to pick up, when to change gear and gems. No spoilers until you ask for them.                                         |
-| **Build**         | What you wear and the goal, kept apart, for weapon set 1 and weapon set 2. The numbers come from the Path of Building engine.                         |
+| **Build**         | What you wear and the goal, kept apart, for both weapon sets. Your numbers, from the Path of Building engine, show as soon as you open the app.       |
 | **Tree**          | The path of the build, with each weapon set in its own color. One click puts it in the tree planner inside the game, and the app keeps it up to date. |
 | **Item copy**     | Press Ctrl+C on an item in the game. A card tells you if it beats what you wear, even if it is another type of weapon, and what people ask for it.    |
 | **Atlas**         | The main tree is a map you drag and zoom. It shows the next point and which option to pick. Breach, Delirium, Ritual and the others have routes too.  |

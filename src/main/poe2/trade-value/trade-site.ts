@@ -2,7 +2,7 @@ import {
   adValues,
   onlyHeader,
   SHOWN_BY_SITE,
-  type PiledListed,
+  type Listed,
   type TradeQuery
 } from '../../../shared/poe2/trade'
 import { readTradeAd, type TradeAd } from '../../../shared/poe2/trade-tools'
@@ -153,7 +153,7 @@ const shownBySite = (raw: unknown) => {
 
 /** Only the price of each, what it gives, and since when. Who sells it is left out here: each gets a number that is
  *  only of this answer, so two ads of one person are not taken for two people. */
-function readListed(raw: unknown): readonly PiledListed[] | null {
+function readListed(raw: unknown): readonly Listed[] | null {
   const { result } = record(raw)
   if (!Array.isArray(result)) {
     return null
@@ -170,7 +170,6 @@ function readListed(raw: unknown): readonly PiledListed[] | null {
   return result.slice(0, MOST_READ).flatMap((one) => {
     const listing = record(record(one).listing)
     const { amount, currency } = record(listing.price)
-    const { stackSize } = record(record(one).item)
     const { lines = [], totals = {} } = readTradeAd(one) ?? {}
     const header = onlyHeader(totals)
     const at = typeof listing.indexed === 'string' ? Date.parse(listing.indexed) : Number.NaN
@@ -187,7 +186,6 @@ function readListed(raw: unknown): readonly PiledListed[] | null {
             instant: typeof listing.fee === 'number' || typeof listing.hideout_token === 'string',
             seller: markOf(record(listing.account).name),
             listedAt: Number.isFinite(at) ? at : null,
-            ...(typeof stackSize === 'number' && stackSize > 1 && { pile: stackSize }),
             ...(lines.length + Object.keys(header).length > 0 && {
               gives: adValues(lines, { ...shownBySite(one), ...header })
             })
@@ -231,7 +229,7 @@ export function createTradeSite(
         fetchFn,
         patience
       ),
-    read: (found: Found): Promise<Answer<readonly PiledListed[]>> => fetchItems(found, readListed),
+    read: (found: Found): Promise<Answer<readonly Listed[]>> => fetchItems(found, readListed),
     ads: (found: Found): Promise<Answer<readonly TradeAd[]>> => fetchItems(found, readAds)
   }
 }

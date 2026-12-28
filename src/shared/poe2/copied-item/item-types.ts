@@ -89,6 +89,22 @@ const BOUND = /^[^\S\n]*(?:Account Bound|Vinculado à Conta)\.?[^\S\n]*$/im
 export const isForTrade = (type: ItemType, english: string): boolean =>
   type !== 'coin' && !isBound(type, english)
 
+/** These come in piles, so they change hands in the currency exchange of the game, and almost never at
+ *  once on the site: seen there of a logbook and of a Simulacrum. */
+const EXCHANGED: ReadonlySet<ItemType> = new Set([
+  'currency',
+  'essence',
+  'rune',
+  'socketed',
+  'omen',
+  'uncut',
+  'fragment',
+  'breachstone',
+  'logbook'
+])
+export const isExchanged = (type: ItemType, english: string): boolean =>
+  isForTrade(type, english) && (EXCHANGED.has(type) || /^\s*Stack Size: /m.test(english))
+
 /** Nobody can buy it. */
 export const isBound = (type: ItemType, english: string): boolean =>
   type === 'quest' ||

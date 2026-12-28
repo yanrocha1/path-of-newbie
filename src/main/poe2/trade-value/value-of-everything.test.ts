@@ -40,7 +40,7 @@ beforeEach(async () => {
     uniques: async () => new Map(),
     site: createTradeSite(site.address),
     league: 'Pretend League',
-    inExalted: (coin) => (coin === 'exalted' ? 1 : null),
+    inExalted: (coin) => ({ exalted: 1, vaal: 2, chaos: 10, divine: 200 })[coin] ?? null,
     hasOldRates: () => false,
     remember: async () => NO_LIMITS,
     save: async () => {},
@@ -136,6 +136,18 @@ describe('a waystone', () => {
         ? undefined
         : { map_packsize: { min: 35 }, map_bonus: { min: 93 } }
     )
+  })
+
+  it('not identified and asked for in Vaal Orbs counts them by the rate of the day', async () => {
+    site.replies.fetch = read(...[2, 2, 2, 2.5].map((amount) => ad(amount, 'vaal')))
+    const { worth } = await copy(waystone('en', 'unidentified', 15))
+    expect(worth).toMatchObject({
+      is: 'range',
+      currency: 'exalted',
+      low: 4,
+      high: 5,
+      why: 'odd-coin'
+    })
   })
 
   it('unique is looked for by its name', async () => {
@@ -263,11 +275,7 @@ describe('the rest that nobody wears', () => {
       relic.pt,
       { filters: { type_filters: { filters: { category: { option: 'sanctum.relic' } } } } }
     ],
-    ['logbook', logbook.en, { type: 'Expedition Logbook', ...level(79) }],
-    ['logbook in Portuguese', logbook.pt, { type: 'Expedition Logbook', ...level(79) }],
     ['way into a trial', trial('en'), { type: 'Djinn Barya', ...level(75) }],
-    ['fragment', fragment.en, { type: 'Simulacrum' }],
-    ['breachstone', breachstone.en, { type: 'Pretend Breachstone' }],
     ['wombgift', plain('Wombgifts', 'Lavish Wombgift'), { type: 'Lavish Wombgift' }],
     [
       'key',
@@ -275,14 +283,6 @@ describe('the rest that nobody wears', () => {
       { type: "Pretend's Reliquary Key: Of Tests" }
     ],
     ['support gem', supportGem.pt, { type: 'Controlled Destruction' }],
-    [
-      'uncut gem',
-      uncutGem.pt,
-      {
-        type: 'Uncut Skill Gem',
-        filters: { misc_filters: { filters: { gem_level: { min: 14 } } } }
-      }
-    ],
     ['kind the app never saw', unknown.en, { type: 'Pretend Gadget' }]
   ])('a %s is looked for once and has a value', async (_what, said, query) => {
     const { worth, isAsked } = await copy(said)
@@ -291,17 +291,21 @@ describe('the rest that nobody wears', () => {
     expect(searches()).toMatchObject([{ status: { option: 'securable' }, ...query }])
   })
 
-  it('a pile is worth all of it together, whatever the size of the ones for sale', async () => {
-    const of = (stackSize: number, amount: number): object => ({
-      ...ad(amount, 'exalted'),
-      item: { typeLine: 'Pretend Catalyst', stackSize }
-    })
-    // Each asks two for one of them.
-    site.replies.fetch = read(of(1, 2), of(5, 10), of(10, 20), ad(2, 'exalted'))
-    const { worth } = await copy(
-      item(inEnglish('Stackable Currency', 'Currency', 'Pretend Catalyst'), ['Stack Size: 7/20'])
-    )
-    expect(worth).toMatchObject({ is: 'range', low: 14, high: 14, pile: 7 })
+  it('a pile the file has no price for is sold in the exchange: said so, and never searched', async () => {
+    const catalyst = item(inEnglish('Stackable Currency', 'Currency', 'Pretend Catalyst'), [
+      'Stack Size: 7/20'
+    ])
+    for (const text of [
+      catalyst,
+      fragment.en,
+      breachstone.en,
+      uncutGem.pt,
+      logbook.en,
+      logbook.pt
+    ]) {
+      expect(await copy(text)).toEqual({ worth: { is: 'exchange' }, isAsked: false })
+    }
+    expect(site.asked).toEqual([])
   })
 
   it('a name the site does not know is said so, and is not asked again', async () => {
@@ -317,7 +321,7 @@ describe('the rest that nobody wears', () => {
     const coin = item(inEnglish('Stackable Currency', 'Currency', 'Divine Orb'), [
       'Stack Size: 1/10'
     ])
-    for (const text of [UNWORN_ITEMS.quest.en, bound, coin, unknown.pt, fragment.pt]) {
+    for (const text of [UNWORN_ITEMS.quest.en, bound, coin, unknown.pt]) {
       expect((await copy(text)).isAsked).toBe(false)
     }
   })
@@ -408,19 +412,7 @@ describe('every class of the game', () => {
     'Charms',
     'Life Flasks',
     'Mana Flasks',
-    'Currency',
-    'Stackable Currency',
     'Support Gems',
-    'Augment',
-    'Uncut Skill Gems',
-    'Uncut Support Gems',
-    'Uncut Spirit Gems',
-    'Omen',
-    'Map Fragments',
-    'Misc Map Items',
-    'Breachstones',
-    'Expedition Logbook',
-    'Expedition Logbooks',
     'Memories',
     'Inscribed Ultimatum',
     'Trial Coins',
@@ -457,6 +449,24 @@ describe('every class of the game', () => {
     expect(card(text).asksWorth).toBe(true)
     expect((await copy(text)).worth).toMatchObject({ is: 'range' })
     expect(searches()).toHaveLength(1)
+  })
+
+  it.each([
+    'Currency',
+    'Stackable Currency',
+    'Augment',
+    'Uncut Skill Gems',
+    'Uncut Support Gems',
+    'Uncut Spirit Gems',
+    'Omen',
+    'Map Fragments',
+    'Misc Map Items',
+    'Breachstones',
+    'Expedition Logbook',
+    'Expedition Logbooks'
+  ])('%s is said to be of the exchange when the file has no price for it', (itemClass) => {
+    const { asksWorth, worth } = card(plain(itemClass, 'Pretend Thing'))
+    expect([asksWorth, worth]).toEqual([undefined, { is: 'exchange' }])
   })
 
   it.each([

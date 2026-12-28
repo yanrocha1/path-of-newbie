@@ -85,8 +85,6 @@ export type ValueSearch = {
   }
   /** It has lines of its own, and none of them is asked for: what comes is of its base. */
   readonly ofBase?: true
-  /** Of what comes in piles, how many were copied together: its value is of them all. */
-  readonly pile?: number
   /** The app is not sure that the site knows it by this name. */
   readonly mayBeUnknown?: true
 }
@@ -264,7 +262,8 @@ export function valueSearch(item: ItemLines, stats: TradeStats): ValueSearch | n
   if (isNothing(item, stats)) {
     return null
   }
-  const unsure = isRelic(item) && ({ mayBeUnknown: true } as const)
+  // Its base is read out of a name; that the site has relics apart was seen.
+  const unsure = isRelic(item) && item.base !== null && ({ mayBeUnknown: true } as const)
   if (item.unidentified) {
     return { byBase: true, blind: false, isOwn: false, ...unsure, query: baseQuery(item, stats) }
   }

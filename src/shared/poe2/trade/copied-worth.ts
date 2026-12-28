@@ -28,6 +28,8 @@ export type CopiedWorth =
   | { readonly is: 'identify' }
   /** The app knows no search for one like it. */
   | { readonly is: 'unasked' }
+  /** It comes in piles, which are not sold by ads, and the file of the day has no price for it. */
+  | { readonly is: 'exchange' }
   | {
       readonly is:
         | 'looking'

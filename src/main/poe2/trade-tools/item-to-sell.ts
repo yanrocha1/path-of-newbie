@@ -7,6 +7,7 @@ import {
   LONGEST_COPY,
   saleAdvice
 } from '../../../shared/poe2/copied-item'
+import { isExchanged, typeOfItem } from '../../../shared/poe2/copied-item/item-types'
 import { shownAmount, stackNames, type ItemPrice } from '../../../shared/poe2/prices'
 import {
   reasonSaid,
@@ -46,20 +47,8 @@ const RULE =
   'Never tell them to list it for less than the lowest number here. Say it is what others ask, not what it sells for. Never promise that it sells, nor say that it is the right value.'
 
 function toldRange(worth: Extract<CopiedWorth, { is: 'range' }>): string {
-  const {
-    low,
-    high,
-    currency,
-    total,
-    sellers,
-    trust,
-    why,
-    canCheck,
-    checked,
-    atLeast,
-    pile,
-    ofBase
-  } = worth
+  const { low, high, currency, total, sellers, trust, why, canCheck, checked, atLeast, ofBase } =
+    worth
   const reason =
     ofBase && why === 'without-one'
       ? 'it is the price of its base alone, without what its lines add'
@@ -74,9 +63,7 @@ function toldRange(worth: Extract<CopiedWorth, { is: 'range' }>): string {
             : 'The ones that came are worse than it and'
         } ask up to ${asked} ${currency}, so it is worth from ${asked} ${currency} up`
       : `Others like it ask ${asked} ${currency}`
-  }: ${total} for sale, read from ${sellers} sellers.${
-    pile ? ` That is for all ${pile} of them together.` : ''
-  } Trust in it: ${TRUST[trust]}, because ${reason}. The app shows the player the same trust and reason.`
+  }: ${total} for sale, read from ${sellers} sellers. Trust in it: ${TRUST[trust]}, because ${reason}. The app shows the player the same trust and reason.`
   const more =
     canCheck && !checked && trust !== 'high'
       ? ' To see only the ones as good or better you may call this once more with "look_closer" true.'
@@ -110,18 +97,19 @@ const toldPaid = async (
 const NOT_COMPARED =
   'The app cannot compare this item with others. Tell the player that, and give no number.'
 
-/** What has its price in the app's own file is never looked for on the site. */
-function priceInFile(
+/** What has its price in the app's own file is never looked for on the site, nor what comes in piles. */
+function pileOf(
   text: string,
   ofPile: ((name: string) => ItemPrice | null) | undefined
-): { readonly name: string; readonly price: ItemPrice } | null {
+): { readonly name: string; readonly price: ItemPrice | null } | null {
   if (!isNotWorn(text)) {
     return null
   }
+  const names = stackNames(text).map((name) => ({ name, price: ofPile?.(name) ?? null }))
+  const type = typeOfItem(text)
   return (
-    stackNames(text)
-      .map((name) => ({ name, price: ofPile?.(name) ?? null }))
-      .find((one): one is { name: string; price: ItemPrice } => one.price?.is === 'price') ?? null
+    names.find(({ price }) => price?.is === 'price') ??
+    (type && isExchanged(type, text) ? (names[0] ?? null) : null)
   )
 }
 
@@ -152,9 +140,9 @@ export async function toldItemToSell(
   if (isPortugueseItem(text)) {
     throw new WrongAsk('"item_to_sell" must be in English, with the same lines.')
   }
-  const inFile = priceInFile(text, outside.ofPile)
-  if (inFile) {
-    return { ok: true, text: toldPile(inFile.name, inFile.price, outside.league, outside.now()) }
+  const pile = pileOf(text, outside.ofPile)
+  if (pile) {
+    return { ok: true, text: toldPile(pile.name, pile.price, outside.league, outside.now()) }
   }
   const giveUpAt = outside.now() + MOST_WAIT_MS
   const worth = await outside.value.askedByAi(text, isCloser === true, {

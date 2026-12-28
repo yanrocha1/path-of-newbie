@@ -1,18 +1,18 @@
 import { isUnidentified } from '../../../shared/poe2/copied-item/item-text'
+import { isExchanged, typeOfItem } from '../../../shared/poe2/copied-item/item-types'
 import type { CopiedCloser } from '../../../shared/poe2/copied-item/copied-item'
 import type { Paid } from '../../../shared/poe2/shopping/paid-for'
 import {
   asBase,
   closerLook,
   closerSearch,
-  forPile,
   listedRange,
   searchOfItem,
   toDoWithout,
   withoutRefused,
   type Checkable,
   type CopiedWorth,
-  type PiledListed,
+  type Listed,
   type TradeQuery,
   type TradeStats,
   type UniqueRolls,
@@ -35,11 +35,20 @@ export const KEEP_BASE_MS = 30 * MINUTE
 const AFTER_FAILURE_MS = MINUTE
 
 /** With what the item gives: two that are searched alike may be worth more or less than the same ads. */
-const keyOf = ({ query, blind, like, isUnread, ofBase, pile }: ValueSearch): string =>
-  JSON.stringify([query, blind, like, isUnread, ofBase, pile])
+const keyOf = ({ query, blind, like, isUnread, ofBase }: ValueSearch): string =>
+  JSON.stringify([query, blind, like, isUnread, ofBase])
 /** The name of it alone, for the ones the site turned out not to know. */
 const nameOf = ({ query: { name, type, filters } }: ValueSearch): string =>
   JSON.stringify([name, type, filters.type_filters.filters.category])
+
+function whyNoSearch(text: string): 'identify' | 'exchange' | 'unasked' {
+  const type = typeOfItem(text)
+  return type && isExchanged(type, text)
+    ? 'exchange'
+    : isUnidentified(text)
+      ? 'identify'
+      : 'unasked'
+}
 
 type Asked<T> = { readonly is: 'ok'; readonly value: T } | NotAnswered
 
@@ -104,9 +113,9 @@ export function createTradeValueDesk(
     return base?.is === 'range' ? next!.both(base) : keep(keyOf(of), none, keepMs(of))
   }
 
-  function worthOf(of: ValueSearch, listed: readonly PiledListed[], total: number): CopiedWorth {
-    const { query: search, blind: isBlind, isUnread, isOwn, like, ofBase, pile } = of
-    const found = listedRange(pile ? forPile(listed, pile) : listed, outside.inExalted, {
+  function worthOf(of: ValueSearch, listed: readonly Listed[], total: number): CopiedWorth {
+    const { query: search, blind: isBlind, isUnread, isOwn, like, ofBase } = of
+    const found = listedRange(listed, outside.inExalted, {
       total,
       now: now(),
       isBlind,
@@ -117,10 +126,7 @@ export function createTradeValueDesk(
       query: search,
       hasOldRates: outside.hasOldRates()
     })
-    const range = found && {
-      ...(ofBase ? asBase(found) : found),
-      ...(pile && pile > 1 && { pile })
-    }
+    const range = found && (ofBase ? asBase(found) : found)
     return keep(
       keyOf(of),
       range
@@ -234,7 +240,7 @@ export function createTradeValueDesk(
       }
       const search = await searchFor(text, missed)
       if (!search) {
-        say({ is: isUnidentified(text) ? 'identify' : 'unasked' })
+        say({ is: whyNoSearch(text) })
         return
       }
       const { query } = search
@@ -294,7 +300,7 @@ export function createTradeValueDesk(
       isCloser: boolean,
       by: {
         readonly search: (query: TradeQuery) => Promise<Asked<Found>>
-        readonly read: (found: Found) => Promise<Asked<readonly PiledListed[]>>
+        readonly read: (found: Found) => Promise<Asked<readonly Listed[]>>
       }
     ): Promise<CopiedWorth | null> {
       const search = await searchFor(text)

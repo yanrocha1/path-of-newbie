@@ -4,7 +4,7 @@ import type {
   CopiedHead,
   CopiedItemCard
 } from '../../../shared/poe2/copied-item'
-import { isForTrade } from '../../../shared/poe2/copied-item/item-types'
+import { isExchanged, isForTrade } from '../../../shared/poe2/copied-item/item-types'
 import type { ItemPrice } from '../../../shared/poe2/prices'
 import { isSearched, type Checkable, type CopiedWorth } from '../../../shared/poe2/trade'
 
@@ -140,6 +140,6 @@ export function priceAtHand(
     ...(isAsked &&
       (!about || isSearched(text, head, isUnnamed)
         ? { asksWorth: true }
-        : { worth: { is: 'unasked' } }))
+        : { worth: { is: about && isExchanged(about.type, text) ? 'exchange' : 'unasked' } }))
   }
 }

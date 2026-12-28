@@ -279,13 +279,13 @@ export function sayWorth(worth: CopiedWorth, texts: Poe2Texts, now = Date.now())
   const after = (until: number): string => minuteAfter(until, texts, now)
   switch (worth.is) {
     case 'range': {
-      const { total, trust, also, at, atLeast, ofBase, pile } = worth
+      const { total, trust, also, at, atLeast, ofBase } = worth
       const say = atLeast ? sayFrom : sayRange
       const why = sayWhy(worth, texts)
       return {
         title: atLeast || ofBase ? 'worthTitle' : 'worthLike',
         value: say(worth, worth.currency, texts),
-        of: ofBase ? t('worthOfBase') : pile ? t('worthOfPile', { n: n(pile) }) : null,
+        of: ofBase ? t('worthOfBase') : null,
         known: true,
         others: sayOthers(also, (one) => say(one, one.currency, texts), texts, atLeast),
         trust: t(TRUST[trust]),
@@ -303,6 +303,8 @@ export function sayWorth(worth: CopiedWorth, texts: Poe2Texts, now = Date.now())
       return without(t('worthNoPrice'))
     case 'none':
       return without(t('worthNone'))
+    case 'exchange':
+      return without(t('worthExchange'))
     case 'unasked':
       return without(t('worthUnasked'))
     case 'identify':

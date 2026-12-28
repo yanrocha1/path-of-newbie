@@ -1,4 +1,4 @@
-import { expect, it } from 'vitest'
+import { expect, it, vi } from 'vitest'
 import { saleAdvice } from '../../../shared/poe2/copied-item'
 import type { CopiedWorth, TradeQuery } from '../../../shared/poe2/trade'
 import type { AskingForAi } from './asking-for-ai'
@@ -21,17 +21,18 @@ const range = (more: Partial<Range>): Range => ({
 })
 const RING =
   'Item Class: Rings\nRarity: Rare\nDoom Loop\nSapphire Ring\n--------\nItem Level: 75\n--------\n+90 to maximum Life'
-const told = async (worth: Range): Promise<string> =>
+const toldOf = async (text: string, askedByAi: () => Promise<CopiedWorth>): Promise<string> =>
   (await toldItemToSell(
-    { item_to_sell: RING },
+    { item_to_sell: text },
     {
-      value: { askedByAi: async () => worth },
+      value: { askedByAi },
       asking: {} as AskingForAi,
       now: () => 0,
       league: 'Pretend League',
       why: () => ''
     }
   ))!.text
+const told = (worth: Range): Promise<string> => toldOf(RING, async () => worth)
 
 const SAYS = {
   price: /To list it: \d/,
@@ -56,4 +57,14 @@ it.each([
   for (const [one, says] of Object.entries(SAYS)) {
     expect(says.test(text), one).toBe(one === is)
   }
+})
+
+it('says of a pile without a price that it has no ads, and asks the site nothing', async () => {
+  const askedByAi = vi.fn()
+  const said = await toldOf(
+    'Item Class: Stackable Currency\nRarity: Currency\nPretend Catalyst\n--------\nStack Size: 7/20',
+    askedByAi
+  )
+  expect(said).toMatch(/comes in piles, so it has no ads\. The app has no price of today/)
+  expect(askedByAi).not.toHaveBeenCalled()
 })

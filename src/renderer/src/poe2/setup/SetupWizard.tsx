@@ -297,7 +297,7 @@ export function SetupWizard(props: {
       ref={screen}
       step={step}
       painting={step === 'character' ? 'table' : 'camp'}
-      bot={step === 'bot' || (open === 'character' && !withoutAi) ? agentFace : null}
+      bot={step === 'bot' ? agentFace : null}
       aside={
         props.only ? null : (
           <Button

@@ -85,8 +85,6 @@ export const pt = {
   chat: 'Conversa',
   setupAi: 'Escolha *sua IA*',
   setupCharacter: 'Traga *sua build*',
-  noSpoilersHint: 'Ocultar nomes e surpresas do jogo.',
-  spoilersHint: 'Permitir detalhes do jogo nas respostas.',
   aiNotice:
     'As IAs grátis são por tempo limitado, e algumas guardam as conversas para melhorar. Não escreva dados pessoais.',
   useExample: 'Usar personagem de exemplo',

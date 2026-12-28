@@ -1,7 +1,6 @@
 /** What the hint says around the game's own words, and the choice of the game's language. */
 export const ptGameTip = {
   gameLanguage: 'Idioma do jogo',
-  appLanguage: 'Idioma do app',
   setGameLanguageText: 'Nomes e textos de itens, gemas e pontos.',
   gameLanguageMissing: 'Os textos oficiais em português ainda não vieram. Por enquanto, em inglês.',
 

@@ -39,7 +39,6 @@ export const enParts: Record<keyof typeof ptParts, string> = {
   partsEdit: 'These are the phases of your build. What do you want to change?',
   partsTooMany: 'A build takes up to {n} phases. Remove the ones you will not use.',
   partsList: 'Phases of the guide',
-  partsLevel: 'Level',
   partsLevelOf: 'Level at which {name} begins',
   partsByFile: 'Written in the file',
   partsByName: 'From the phase’s name',

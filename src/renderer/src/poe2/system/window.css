@@ -67,7 +67,7 @@
   align-items: center;
   gap: var(--poe2-space-1);
   min-height: calc(var(--poe2-unit) * 2.375);
-  padding: 0 var(--poe2-space-2);
+  padding: var(--poe2-space-1) var(--poe2-space-2);
   border: 0;
   border-radius: var(--poe2-corner);
   background: none;

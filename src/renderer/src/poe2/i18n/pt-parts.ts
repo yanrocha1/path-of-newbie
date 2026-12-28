@@ -37,7 +37,6 @@ export const ptParts = {
   partsEdit: 'Estas são as fases da sua build. O que você quer mudar?',
   partsTooMany: 'Uma build leva até {n} fases. Tire as que você não vai usar.',
   partsList: 'Fases do guia',
-  partsLevel: 'Nível',
   partsLevelOf: 'Nível em que {name} começa',
   partsByFile: 'Está no arquivo',
   partsByName: 'Pelo nome da fase',

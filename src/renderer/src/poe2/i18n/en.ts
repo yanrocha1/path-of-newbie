@@ -86,8 +86,6 @@ export const en: Poe2Text = {
   chat: 'Conversation',
   setupAi: 'Choose *your AI*',
   setupCharacter: 'Bring *your build*',
-  noSpoilersHint: 'Hide names and surprises from the game.',
-  spoilersHint: 'Allow game details in answers.',
   aiNotice:
     'The free AIs are for a limited time, and some keep conversations to improve. Do not write personal data.',
   useExample: 'Use the example character',

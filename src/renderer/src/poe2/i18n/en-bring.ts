@@ -14,7 +14,6 @@ export const enBring: Record<keyof typeof ptBring, string> = {
   ...enParts,
   bringField: 'Paste the guide’s link',
   bringFieldLevel: 'Type the level',
-  bringHaveFile: 'I already have the file',
   bringNotYet: 'I have not chosen yet',
   bringLater:
     'No rush. Sites like Maxroll and Mobalytics have build guides. Once you choose one, paste the link in the chat. Until then, you can get to know the app with an example character.',

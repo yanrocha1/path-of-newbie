@@ -65,8 +65,6 @@ export const ptFirstSteps = {
   setupAccount: 'Entre na sua conta do *{ai}*',
   setupReady: 'Tudo *pronto*',
   setupAiNote: 'É ela que conversa com você sobre o jogo. Dá para trocar quando quiser.',
-  setupCharacterNote:
-    'É o plano do personagem: habilidades, pontos e peças. Dá para trazer depois.',
   setupAlmostReady: 'Quase *pronto*',
   setupReadyNote: 'Suas escolhas ficam em Ajustes, para mudar quando quiser.',
   readyAi: '{ai}, pronto para conversar',

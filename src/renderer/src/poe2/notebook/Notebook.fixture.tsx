@@ -58,7 +58,7 @@ const own = { ...keptFrom(NOTES), asks: ['Explique em uma frase.'] }
 const open = (to?: string) => async (): Promise<void> => {
   openSettings('notebook')
   await wait(900)
-  const title = [...document.querySelectorAll('.settings-scroll h3')].find(
+  const title = [...document.querySelectorAll('.settings-body h3')].find(
     (one) => one.textContent === to
   )
   title?.scrollIntoView({ block: 'start' })
@@ -80,7 +80,7 @@ const found = async (): Promise<void> => {
 }
 const refuse = async (): Promise<void> => {
   await open('O que a IA aprendeu sobre você')()
-  const field = document.querySelector<HTMLInputElement>('.settings-scroll form input')
+  const field = document.querySelector<HTMLInputElement>('.settings-body .po-settings form input')
   if (!field?.form) {
     throw new Error('No field to write in')
   }

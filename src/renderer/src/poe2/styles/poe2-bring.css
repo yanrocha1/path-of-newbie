@@ -11,6 +11,10 @@
     padding: var(--shell-top) 0 var(--shell-foot) var(--shell-bar);
     background: var(--poe2-background);
   }
+  /* Still there for later, and neither the mouse nor the keyboard reaches it now. */
+  .shell:has(> .bring-screen) > main {
+    visibility: hidden;
+  }
   .no-build {
     position: relative;
     isolation: isolate;

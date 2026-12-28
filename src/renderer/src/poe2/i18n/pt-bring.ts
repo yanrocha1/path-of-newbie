@@ -14,7 +14,6 @@ export const ptBring = {
   ...ptParts,
   bringField: 'Cole o link do guia',
   bringFieldLevel: 'Escreva o nível',
-  bringHaveFile: 'Já tenho o arquivo',
   bringNotYet: 'Ainda não escolhi',
   bringLater:
     'Sem pressa. Sites como o Maxroll e o Mobalytics têm guias de build. Quando escolher um, cole o link na conversa. Até lá, dá para conhecer o app com um personagem de exemplo.',

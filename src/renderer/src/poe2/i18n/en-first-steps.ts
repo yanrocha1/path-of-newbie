@@ -66,8 +66,6 @@ export const enFirstSteps = {
   setupReady: 'All *ready*',
   setupAiNote:
     'It is the one that talks with you about the game. You can change it whenever you want.',
-  setupCharacterNote:
-    'It is the plan of a character: skills, points and items. You can bring it later.',
   setupAlmostReady: 'Almost *ready*',
   setupReadyNote: 'Your choices are kept in Settings, to change whenever you want.',
   readyAi: '{ai}, ready to chat',

@@ -23,7 +23,16 @@ As telas foram conferidas num navegador escondido, com marcações inventadas. F
 
 Todo mundo preenche a árvore principal inteira, e só a ordem muda. Quem nunca mexeu nela já vê a **Ordem recomendada** no mapa, acesa, sem IA e sem pergunta. Nada é gravado até a pessoa fazer algo.
 
-- **No mapa, só os oito próximos têm número e nome.** Os outros pontos da rota ficam acesos, e o número e o nome aparecem ao passar o mouse. O mapa abre com a árvore inteira.
+- **A tela é um mapa só, como o da aba Árvore** (`atlas/main`): arrastar, roda do mouse no ponto do cursor, mais e menos, com as mesmas peças de `tree/`. As árvores das mecânicas continuam em `AtlasMapScreen`.
+- **O mapa abre perto do próximo ponto.** "Árvore inteira" mostra tudo e "Ir ao próximo" volta. Depois que a pessoa mexe no mapa, ele só anda quando ela pede, nem quando o jogo marca um ponto.
+- **O quadro ao lado é fixo e nunca fica por cima da árvore.** Ele mostra o próximo ponto ou o que a pessoa clicou, e a opção a pegar. Em "Ver as outras", a recomendada vem primeiro e as outras seguem a ordem do jogo. Em janela estreita, o quadro vai para baixo do mapa.
+- **A opção mostra tudo o que faz,** também a segunda linha, e avisa quando algo dela está escondido.
+- **Marcar o ponto aberto fecha o quadro dele** e o próximo aparece. "Árvore completa" só é dito com a árvore cheia; no fim de uma rota menor é "Rota concluída".
+- **Esc fecha uma coisa por vez:** a lista de opções, a busca, o ponto aberto e a rota sendo feita. O foco vai para o que ficou no lugar.
+- **O que é raro fica no menu "Mais":** mudar, montar, importar, copiar e remover rota, recomeçar e, quando há, as opções diferentes da rota.
+- **No mapa, só os seis próximos têm número, e só o próximo tem nome.** O número conta primeiro o que a pessoa já colocou, na ordem que for, e a rota segue daí. De longe, os pontos viram bolinhas da cor do estado.
+- **Com o app acompanhando o jogo,** o ponto é marcado sozinho e "Já coloquei" deixa de ser o botão principal. Se faltar saber a opção, a tela pergunta embaixo do quadro, com a recomendada a um clique, e o próximo passo não espera.
+- **Ponto com nome escondido** aparece como "Ponto" e o número dele, com uma linha dizendo por que o nome está guardado.
 - **A tela e a IA contam pontos, não passos.** Os cinco pontos que o jogo dá de graça na principal não têm número nem entram na conta: são 75 pontos, nos dois lugares da tela. O código está em `route-points.ts`.
 - **Onde muda:** `src/shared/poe2/atlas-tools/recommended-order.ts`. Ele lê a ordem e as escolhas de `config/scripts/poe2/atlas-options/recommended.json`. Nome que some num Atlas novo é pulado, e um teste confere todos contra o Atlas do app.
 - **Divine Power é o último a abrir no jogo.** A rota nunca passa por ele para chegar em Matriarch's Power ou Patriarch's Power, com qualquer conjunto de pontos já colocados.

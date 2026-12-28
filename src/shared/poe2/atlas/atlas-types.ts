@@ -127,6 +127,8 @@ export type AtlasOption = {
   readonly codeHidden?: true
   readonly name: string
   readonly stats: readonly string[]
+  /** Not all it does is in `stats`. */
+  readonly hides?: true
 }
 
 /** A point as the screen may show it: a hidden text is empty, and `hides` says there was one. */

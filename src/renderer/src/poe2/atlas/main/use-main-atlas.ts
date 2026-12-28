@@ -36,7 +36,7 @@ export type MainAtlas = {
   /** Placed, with an option in the route, and nobody said which was taken: the last one first. */
   readonly unsaid: readonly number[]
   readonly numbers: ReadonlyMap<number, number>
-  /** Points of the route, and how many of them are placed. */
+  /** Points placed and to place, and how many are placed. */
   readonly total: number
   readonly done: number
   /** The app is reading the game, and marks the points by itself. */

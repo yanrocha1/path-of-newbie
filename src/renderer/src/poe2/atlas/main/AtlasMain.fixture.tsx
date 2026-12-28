@@ -97,6 +97,11 @@ const search = async (frame: ParentNode, words: string): Promise<void> => {
   await pause(400)
 }
 
+const pressFirst = async (frame: ParentNode): Promise<void> => {
+  frame.querySelector<HTMLElement>('.main-then button')!.click()
+  await pause(500)
+}
+
 /** Essence Dowsing, with its eight options, is the next one after these. */
 const EIGHT = (recommendedPlan(both.en, 'pt')?.parts.flatMap((part) => part.steps) ?? []).findIndex(
   ({ point }) => point === 63810
@@ -129,4 +134,21 @@ export const strong = shown({
   placed: (recommendedPlan(both.en, 'pt')?.parts.flatMap((part) => part.steps) ?? []).findIndex(
     ({ point }) => point === 5401
   )
+})
+/** Another point, open from the search. */
+export const opened = shown({
+  placed: HALF,
+  after: async (frame) => {
+    await search(frame, 'altar')
+    await button(frame, /Massas Reunidas/)
+  }
+})
+/** A recommended option that gives with one hand and takes with the other. */
+export const bothSides = shown({
+  placed: HALF,
+  after: async (frame) => {
+    await search(frame, 'tábua adicional pode ser usada')
+    await pressFirst(frame)
+    await others(frame)
+  }
 })

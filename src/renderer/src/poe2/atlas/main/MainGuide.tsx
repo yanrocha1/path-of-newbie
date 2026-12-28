@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import { findAtlasPoints } from '../../../../../shared/poe2/atlas'
 import { useText } from '../../i18n/use-text'
 import { Icon } from '../../shell/Icon'
@@ -11,6 +11,8 @@ import { MainFinish } from './MainFinish'
 import { MainMenu, type MenuEntry } from './MainMenu'
 import { optionOf } from './mark-point'
 import { PointCard } from './PointCard'
+import { useEscape } from './use-escape'
+import { useKeptFocus } from './use-kept-focus'
 import type { MainAtlas } from './use-main-atlas'
 
 const THEN = 2
@@ -96,14 +98,27 @@ export function MainGuide(props: {
   const { atlas, openId, copied, making, onOpen } = props
   const { tree, next, left, canUndo } = atlas
   const [asked, setAsked] = useState('')
-  const node = tree.nodes[String(openId)]
-  const then = left.slice(1, THEN + 1)
+  /** The point whose other options are in sight. */
+  const [listOf, setListOf] = useState<number | null>(null)
+  const box = useRef<HTMLDivElement>(null)
+  const kept = useKeptFocus(box)
+  const opened = tree.nodes[String(openId)]
+  const node = opened ?? next
+  const isOther = node?.id !== next?.id
+  // With another point open, the next one is in no card.
+  const first = isOther ? 0 : 1
+  const then = left.slice(first, first + THEN)
+  const isSearching = !making && asked.trim() !== ''
+  const isListed = !making && !isSearching && node !== undefined && listOf === node.id
+  useEscape(isListed, () => setListOf(null))
+  useEscape(isSearching, () => setAsked(''))
   const open = (id: number): void => {
     setAsked('')
+    setListOf(null)
     onOpen(id)
   }
   return (
-    <div className="main-side">
+    <div className="main-side" ref={box} {...kept}>
       {making ? null : (
         <div className="main-bar">
           <input
@@ -133,14 +148,18 @@ export function MainGuide(props: {
           {copied ? t(copied === 'yes' ? 'atlasCopied' : 'atlasNotCopied') : null}
         </p>
         {making ??
-          (asked.trim() ? (
+          (isSearching ? (
             <Found atlas={atlas} asked={asked} onOpen={open} />
           ) : (
             <>
-              {node && node.id !== next?.id ? (
-                <PointCard atlas={atlas} node={node} onClose={props.onClose} />
-              ) : next ? (
-                <PointCard atlas={atlas} node={next} />
+              {node ? (
+                <PointCard
+                  atlas={atlas}
+                  node={node}
+                  isListed={isListed}
+                  onList={(shown) => setListOf(shown ? node.id : null)}
+                  onClose={isOther ? props.onClose : undefined}
+                />
               ) : (
                 <MainFinish atlas={atlas} />
               )}

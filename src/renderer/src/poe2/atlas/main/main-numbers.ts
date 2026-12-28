@@ -7,8 +7,9 @@ export function mainNumbers(
   route: readonly number[],
   placed: readonly number[]
 ): { readonly numbers: ReadonlyMap<number, number>; readonly done: number } {
-  const paid = new Set(route.filter((id) => pointsUsed(tree, [id]) > 0))
-  const had = [...new Set(placed)].filter((id) => paid.has(id))
-  const all = [...new Set([...had, ...paid])]
+  const isPaid = (id: number): boolean => pointsUsed(tree, [id]) > 0
+  // Also those outside the route: one that starts later goes on from them.
+  const had = [...new Set(placed)].filter(isPaid)
+  const all = [...new Set([...had, ...route.filter(isPaid)])]
   return { numbers: new Map(all.map((id, index) => [id, index + 1])), done: had.length }
 }

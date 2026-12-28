@@ -1,19 +1,38 @@
-import { useState } from 'react'
-import type { AtlasNode } from '../../../../../shared/poe2/atlas'
+import type { AtlasNode, AtlasOption } from '../../../../../shared/poe2/atlas'
 import { useText } from '../../i18n/use-text'
 import { choose, optionOf, reasonsOf } from './mark-point'
 import type { MainAtlas } from './use-main-atlas'
+
+/** The rest of what an option does, and that some of it is hidden. */
+function OptionEffects(props: { option: AtlasOption | undefined; language: string }) {
+  const { t } = useText()
+  const { option, language } = props
+  return (
+    <>
+      {option?.stats.map((line) => (
+        <span key={line} className="main-effect" lang={language}>
+          {line}
+        </span>
+      ))}
+      {option && (option.hides || !option.name) ? (
+        <span className="main-effect">{t('atlasOptionSecret')}</span>
+      ) : null}
+    </>
+  )
+}
 
 /** Which option of a point to take, and the others a click away. The number is its place in the
  *  game's own list. */
 export function PointChoice(props: {
   atlas: MainAtlas
   node: AtlasNode
+  /** The others are in sight. */
+  isOpen: boolean
+  onOpen: (isOpen: boolean) => void
 }): React.JSX.Element | null {
   const { t } = useText()
-  const { atlas, node } = props
+  const { atlas, node, isOpen, onOpen } = props
   const { tree, steps, options, placed } = atlas
-  const [isOpen, setOpen] = useState(false)
   if (node.options.length === 0) {
     return null
   }
@@ -46,7 +65,7 @@ export function PointChoice(props: {
             type="button"
             className="quiet"
             aria-expanded={isOpen}
-            onClick={() => setOpen(!isOpen)}
+            onClick={() => onOpen(!isOpen)}
           >
             {t(
               isOpen
@@ -70,13 +89,14 @@ export function PointChoice(props: {
                   aria-pressed={index === at}
                   onClick={() => {
                     choose(tree, node.id, node.options[index]!.id)
-                    setOpen(false)
+                    onOpen(false)
                   }}
                 >
                   <b>{index + 1}</b>
                   <span>
                     {index === asked ? <small>{t('atlasRecommended')}</small> : null}
                     <span lang={langOf(index)}>{words(index)}</span>
+                    <OptionEffects option={node.options[index]} language={tree.language} />
                   </span>
                 </button>
               </li>
@@ -85,7 +105,10 @@ export function PointChoice(props: {
         </>
       ) : (
         <>
-          <p lang={langOf(at)}>{words(at)}</p>
+          <p>
+            <span lang={langOf(at)}>{words(at)}</span>
+            <OptionEffects option={node.options[at]} language={tree.language} />
+          </p>
           {isOther ? (
             <p className="muted">{t('atlasRouteAsks', { n: asked + 1 })}</p>
           ) : why ? (

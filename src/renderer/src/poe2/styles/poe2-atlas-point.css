@@ -21,10 +21,9 @@
   .point-card > header .square {
     display: grid;
     flex: none;
-    place-items: center;
+    place-items: center end;
     width: 28px;
     height: 28px;
-    margin-right: -6px;
     color: var(--poe2-muted);
   }
   .point-card > header .square:hover {
@@ -55,7 +54,7 @@
     margin-top: var(--poe2-space-3);
   }
   .point-card .buttons .quiet:first-child {
-    margin-left: calc(-1 * var(--poe2-space-1));
+    padding-left: 0;
   }
   /* A card that turns as a whole does not need the words apart. */
   .main-words {
@@ -72,7 +71,7 @@
     gap: 0 var(--poe2-space-2);
   }
   .main-choice-head > .quiet {
-    margin-right: calc(-1 * var(--poe2-space-1));
+    padding-right: 0;
   }
   .main-choice strong {
     color: var(--poe2-hot);
@@ -91,6 +90,15 @@
   }
   .main-choice > p.muted {
     font-size: 15px;
+  }
+  .main-effect {
+    display: block;
+    margin-top: 2px;
+    color: var(--poe2-muted);
+    font-size: 14px;
+  }
+  .point-card h2:focus {
+    outline: none;
   }
   .main-options,
   .main-then {
@@ -132,6 +140,8 @@
     flex-shrink: 1;
     min-height: 88px;
     overflow: auto;
+    /* Room for the scrollbar beside the words. */
+    padding-right: 8px;
   }
   .main-guide .buttons {
     margin-top: 0;

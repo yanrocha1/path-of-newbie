@@ -69,15 +69,21 @@ const isForYou = ({ answer }: CopiedResult): boolean =>
 export type MeasuredCard = Pick<
   CopiedItemCard,
   'about' | 'price' | 'worth' | 'asksWorth' | 'serves'
-> & {
-  readonly result: CopiedResult
-}
+> &
+  Partial<Pick<CopiedItemCard, 'head'>> & {
+    readonly result: CopiedResult
+  }
 
 export function sayCopied(card: MeasuredCard, texts: Poe2Texts): CopiedSaid {
-  const { result, serves, about } = card
+  const { serves, about, result, worth, price } = card
   const sale = saleOf({ ...card, missed: result.missed })
   if (about) {
-    return withMissed(sayAbout(about, sale, !card.worth, texts), result, sale, texts)
+    return withMissed(
+      sayAbout(about, sale, !worth && price?.is !== 'price', texts),
+      result,
+      sale,
+      texts
+    )
   }
   const said = sayWith(result, sale, texts)
   return serves && isLetGo(result, sale)

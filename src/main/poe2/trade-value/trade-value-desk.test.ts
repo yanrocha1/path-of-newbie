@@ -123,7 +123,7 @@ describe('one copied item', () => {
     }
     expect(site.asked[0]!.body).toEqual({
       query: {
-        status: { option: 'available' },
+        status: { option: 'securable' },
         stats: [
           {
             type: 'count',

@@ -46,7 +46,7 @@ const tabletByName = (
   blind: true,
   isOwn: false,
   query: {
-    status: { option: 'available' },
+    status: { option: 'securable' },
     name,
     type,
     stats: usesLeft(item, stats),
@@ -127,7 +127,7 @@ export function uniqueSearch(
     const room = Math.max(1, MOST_MODS - forms.length)
     const sockets = moreSockets(item)
     return {
-      status: { option: 'available' },
+      status: { option: 'securable' },
       name,
       type: base,
       stats: [

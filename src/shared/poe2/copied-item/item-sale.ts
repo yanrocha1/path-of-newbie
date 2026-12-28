@@ -11,7 +11,9 @@ export const ITEM_SALES: readonly ItemSale[] = ['sell', 'may-sell', 'leave', 'lo
 const LEAST_TO_SELL = 1
 
 type Valued = Pick<CopiedItemCard, 'price' | 'worth' | 'asksWorth'> &
-  Partial<Pick<CopiedItemCard, 'missed'>>
+  Partial<Pick<CopiedItemCard, 'missed'>> & {
+    readonly head?: Pick<CopiedItemCard['head'], 'rarity'>
+  }
 
 /** The least that is asked, in exalted; null when the app has no rate to tell it by. */
 function leastAsked({ price, worth }: Valued): { least: number | null; isSure: boolean } | null {
@@ -43,9 +45,21 @@ function leastAsked({ price, worth }: Valued): { least: number | null; isSure: b
   }
 }
 
+/** The one rule of telling to leave it, for every way a value comes: only what is asked at once, low and to
+ *  be trusted, for one just like it. What comes in piles is always the same, so its price in the file says
+ *  so too; the price of the name of a unique does not. */
+function isWorthLittle({ worth, price, head, missed = [] }: Valued): boolean {
+  if (missed.length > 0) {
+    return false
+  }
+  return worth
+    ? worth.is === 'range' && worth.trust !== 'low' && worth.atLeast !== true
+    : price?.is === 'price' && !price.uncertain && head !== undefined && head.rarity !== 'unique'
+}
+
 /** The one rule of whether it is worth selling, for every place that says it. */
 export function saleOf(card: Valued): ItemSale {
-  const { worth, asksWorth, missed = [] } = card
+  const { worth, asksWorth } = card
   if (worth ? worth.is === 'looking' || worth.is === 'queued' : asksWorth) {
     return 'looking'
   }
@@ -54,14 +68,9 @@ export function saleOf(card: Valued): ItemSale {
     return 'unknown'
   }
   const { least, isSure } = asked
-  return least === null
-    ? 'may-sell'
-    : shownAmount(least) < LEAST_TO_SELL
-      ? // It is worth more than the ones that ask so little, or may be for a line not understood.
-        missed.length > 0 || (worth?.is === 'range' && worth.atLeast)
-        ? 'may-sell'
-        : 'leave'
-      : isSure
-        ? 'sell'
-        : 'may-sell'
+  if (least !== null && shownAmount(least) < LEAST_TO_SELL) {
+    // A low number that is not to be trusted says nothing, and one of the name alone even less.
+    return isWorthLittle(card) ? 'leave' : worth?.is === 'range' ? 'may-sell' : 'unknown'
+  }
+  return least !== null && isSure ? 'sell' : 'may-sell'
 }

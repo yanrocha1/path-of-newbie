@@ -2,6 +2,7 @@ import { cp, mkdtemp, readdir, readFile, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { afterEach, expect, it } from 'vitest'
+import type { LastValue } from '../../../shared/poe2/copied-item'
 import { ownPieces } from '../live/own-pieces'
 import { readCopiedItemSaved } from './copied-item-setting'
 import { createCopiedList } from './copied-list-desk'
@@ -30,11 +31,10 @@ it('opens what 0.7.1 kept of copied and worn items, and the list writes nothing 
     changed: () => {}
   })
   await last.load()
-  const [value] = last.state().values
-  expect(value?.card).toMatchObject({
-    head: { name: 'Doom Loop' },
-    worth: { is: 'range', low: 3, high: 5 }
-  })
+  // Its value also counted who has to be met, so it may be far too low.
+  expect(last.state().values).toEqual([])
+  const { card } = JSON.parse(await readFile(path.join(folder, 'poe2-last-values.json'), 'utf8'))
+    .values[0] as LastValue
   expect(await readCopiedItemSaved(folder)).toEqual({ on: true, knowsGesture: true })
   const own = ownPieces(folder, () => ({ is: 'character', key: 'invented', known: ['invented'] }))
   expect((await own.state()).worn.map(({ slot, name }) => `${slot} ${name}`)).toEqual([
@@ -46,13 +46,13 @@ it('opens what 0.7.1 kept of copied and worn items, and the list writes nothing 
     stand: async () => ({ key: 'one', owner: 'invented', level: 30, why: null }),
     judge: async () => ({ reading: null }),
     build: async () => null,
-    valueOf: () => value?.card ?? null,
+    valueOf: () => card,
     isBusy: () => false,
     changed: () => {}
   })
   // Items of another day are not of this session.
   expect(list.state().items).toEqual([])
-  list.taken({ ...value!.card, id: 'copy-1', result: null })
+  list.taken({ ...card, id: 'copy-1', result: null })
   await list.ordered(AbortSignal.timeout(2000))
   // The value is the one already kept: nothing is asked again.
   expect(list.state().items[0]?.worth).toMatchObject({ is: 'range', low: 3 })

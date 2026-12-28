@@ -59,10 +59,7 @@ export const ptCopiedItem = {
   copiedBase: 'mas a base serve para quem fabrica itens.',
   copiedBestForOthers: 'mas é bom para outra build:',
   copiedUnsureSale: 'mas uma linha pode ser boa, e o texto não diz o quanto.',
-  copiedNoSign:
-    'Não melhora a sua build. O app não tem o valor dele e não vi sinal de que venda bem.',
-  copiedOtherNoSign:
-    'Não serve para a sua build. O app não tem o valor dele e não vi sinal de que venda bem.',
+  copiedNoSign: 'O app não tem o valor dele e não vi sinal de que venda bem.',
   copiedSaleUnknown: 'O app não sabe se outra pessoa pagaria por ele.',
 
   copiedEnglishText:

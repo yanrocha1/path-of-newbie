@@ -123,7 +123,7 @@ export function exactQuery(ad: TradeAd, lines: readonly ExactLine[], step: Exact
     ...(isTight && { price: { ...only(amount), option: currency } })
   }
   return {
-    status: { option: ad.instant ? 'securable' : 'available' },
+    status: { option: 'securable' },
     ...(isUnique && ad.name !== null && { name: ad.name }),
     type: ad.base,
     stats: [{ type: 'and', filters: asked.map(({ filter }) => filter) }],

@@ -24,6 +24,8 @@ Para ver o catálogo: `node node_modules/vite/bin/vite.js --config tests/poe2-ro
 ![Peças](visual/sistema/pecas.webp)
 ![Bots, chat e Ajustes](visual/sistema/bots-e-chat.webp)
 ![Juntas](visual/sistema/juntas.webp)
+![Uma tela inteira só com as peças](visual/sistema/tela.webp)
+![A mesma tela no notebook](visual/sistema/tela-1093.webp)
 
 ## Montar uma tela
 
@@ -107,6 +109,10 @@ Falta uma peça? Veja se uma tela vai usar mesmo. Se vai, ela entra em `system`,
 - Certo: `<SetMark set={2} />` ao lado de "Conjunto 2". Em cima do creme ele ganha sozinho um contorno escuro.
 - Errado: uma bolinha da cor, ou a cor do conjunto em outra coisa.
 
+**A peça e a linha levam a dica do jogo e o destaque da IA.** Toda peça que o jogo conhece abre a dica com o mouse, o teclado e o toque; quando a IA ou um aviso fala dela, ela acende.
+- Certo: `<PieceFrame tip={useTipAnchor(item.tip)} lit={useHighlightNumber('item:helmet')} />`, e os mesmos dois no `ListRow`. O `onPress` continua valendo junto.
+- Errado: converter uma tela e deixar a dica ou o número da conversa para trás.
+
 **O couro é um desenho só, atrás do quadro inteiro.** A peça não tem fundo próprio: tem uma claridade e um fio.
 - Certo: um `Leather` com o título, o seletor e as dez peças dentro.
 - Errado: um couro, um quadrado liso ou um medalhão atrás de cada peça.
@@ -120,8 +126,8 @@ Falta uma peça? Veja se uma tela vai usar mesmo. Se vai, ela entra em `system`,
 - Errado: canto cortado em botão comum, campo ou bloco; pílula em botão.
 
 **Letra sobre pintura precisa de escuro atrás**, com contraste de pelo menos 4,5. Nada passa por cima de rosto.
-- Certo: `ScreenTitle overPicture`.
-- Errado: letra direto na parte clara da pintura.
+- Certo: `ScreenTitle overPicture`, com o botão de palavra dentro dele; `AmountStrip goal`, que já traz o escuro.
+- Errado: letra ou `Button kind="word"` direto na parte clara da pintura.
 
 **Movimento curto e com motivo.** `--poe2-quick` na cor, `--poe2-slow` no que anda. Nada se repete sem parar, fora a espera. Com "reduzir movimento", no Windows ou no app, tudo fica parado no estado final; as peças já fazem isso.
 - Certo: o bot se mexe uma vez com o mouse em cima, e enquanto responde.
@@ -158,14 +164,33 @@ Falta uma peça? Veja se uma tela vai usar mesmo. Se vai, ela entra em `system`,
 
 O que se aperta tem 44 px de altura (`press`). Não coube? Tire da vista o que é secundário e deixe a um clique; não aperte.
 
-**Camadas**, de baixo para cima: `layer-picture`, `layer-over`, `layer-chat`, `layer-bar`, `layer-top`, `layer-window`, `layer-tip`.
+**Camadas**, de baixo para cima: `layer-picture`, `layer-over`, `layer-chat`, `layer-bar`, `layer-top`, `layer-window`, `layer-tip`. A pintura fica embaixo de tudo o que está no mesmo lugar que ela; por cima dela vem só o escuro do título.
 
 ## O que confere sozinho
 
-- **A trava** (`system/keeps-to-the-system.test.ts`, na conferência do GitHub) falha com cor, letra, espaço, canto ou sombra escritos à mão, e diz o que usar no lugar. Arquivo novo começa em zero. Os antigos estão em `system/debt.json` com a conta de cada um, que só diminui. Ao converter um arquivo, rode e envie a lista menor:
+- **A trava** (`system/keeps-to-the-system.test.ts`, na conferência do GitHub) só deixa passar os nomes do tema em cor, letra, espaço, canto e sombra; o resto falha, e ela diz o que usar no lugar. Vale no arquivo de estilo, no `style` da peça e nas classes do Tailwind. Um nome do próprio arquivo (`--largo`) vale o que foi posto nele. Tamanho e posição ficam livres. O que pode está em `system/allowed-values.ts`. Arquivo novo começa em zero. Os antigos estão em `system/debt.json` com a conta de cada um, que só diminui. Ao converter um arquivo, rode e envie a lista menor:
   `POE2_DIVIDA_BAIXAR=1 node node_modules/vitest/vitest.mjs run --config config/vitest.config.ts src/renderer/src/poe2/system`
 - **O respiro** (`tests/poe2-room`) abre toda página de prova nos três tamanhos e falha com menos de 8 px entre dois botões, 8 px do texto à borda da caixa ou 16 px entre dois blocos: `node node_modules/@playwright/test/cli.js test --config tests/poe2-room/playwright.config.ts --trace off`. Com `POE2_ROOM_REPORT=<pasta>` só lista; com `POE2_ROOM_PHOTOS=<pasta>` guarda as fotos. O que fica junto de propósito está em `tests/poe2-room/kept-together.ts`, com o motivo.
 - **O catálogo** (`tests/poe2-room/catalogue.spec.ts`) é conferido com o teclado, os nomes lidos em voz alta e o contraste, nas duas línguas.
+
+## Fazer a página de prova de uma tela
+
+Um arquivo `NomeDaTela.fixture.tsx` ao lado da tela, com dados inventados:
+
+```tsx
+import { defineFixture } from '../../component-fixtures/component-fixture'
+import { ProofPage } from '../system/catalogue/ProofPage'
+
+export const minhaTela = defineFixture({
+  render: () => <ProofPage>…</ProofPage>
+})
+```
+
+- `ProofPage` já traz os estilos do app e ocupa a janela inteira. Sem ela a página abre preta: a que mostra a prova tem a altura do conteúdo, e uma tela sem altura some.
+- Um estilo que é só daquela tela entra pela própria tela.
+- A tela que rola tem uma coluna com `min-height: 0` e `overflow-y: auto`, como a folha **Tela** do catálogo, que junta título, pintura, números, quadro e frascos.
+- Dica do jogo na prova? Ponha `<GameTipLayer />` dentro da página.
+- Para ver: `node node_modules/vite/bin/vite.js build --config tests/poe2-room/vite.config.mts`, depois `preview` com o mesmo `--config`, e abra `http://127.0.0.1:5198/fixtures.html?theme=dark&id=poe2/pasta/NomeDaTela:minhaTela`.
 
 ## Bonequinhos, logo e pinturas
 

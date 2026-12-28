@@ -3,7 +3,8 @@
   position: relative;
   min-width: 0;
   padding: var(--poe2-space-3);
-  overflow: hidden;
+  /* Clipped and not hidden: `hidden` lets a column that scrolls squeeze it instead. */
+  overflow: clip;
   border-radius: var(--poe2-corner);
   background: radial-gradient(
     ellipse at 50% 58%,
@@ -141,6 +142,17 @@ button.po-piece:is(:active, [data-look='press']) {
   border: 2px dashed var(--poe2-chosen);
 }
 
+/* What the AI or a notice speaks of. */
+.po-piece[data-lit] {
+  outline: 2px solid var(--poe2-accent);
+  background: color-mix(in srgb, var(--poe2-accent) 14%, var(--poe2-background));
+}
+.po-piece > mark {
+  position: absolute;
+  bottom: var(--poe2-space-0);
+  left: var(--poe2-space-0);
+}
+
 .po-piece-mark {
   position: absolute;
   top: var(--poe2-space-0);
@@ -269,6 +281,6 @@ li:is([style*='weapon'], [style*='offhand']) > .po-piece[data-words] > :is(img, 
 .po-whose footer {
   margin-top: auto;
 }
-.po-whose .po-board ul {
+.po-whose .po-board ul:not([data-low]) {
   aspect-ratio: 1.8;
 }

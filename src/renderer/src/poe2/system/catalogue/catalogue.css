@@ -1,10 +1,38 @@
 /* Only the page of the catalogue: where each piece goes in it. */
-.poe2.cat {
+.poe2.cat-proof {
   position: fixed;
   inset: 0;
+  height: auto;
+}
+.poe2.cat {
   display: flex;
   flex-direction: column;
-  height: auto;
+}
+.cat > main:has(> .cat-full) {
+  padding: 0;
+}
+.cat-full {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(220px, 0.33fr);
+  gap: var(--poe2-space-3);
+  height: 100%;
+  padding: var(--poe2-space-2);
+}
+/* As in a real screen: what does not fit is scrolled to. */
+.cat-column {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--poe2-space-3);
+  min-height: 0;
+  padding: var(--poe2-space-2);
+  overflow-y: auto;
+}
+.cat-column > .po-picture {
+  height: 100%;
+}
+.cat-column > .po-block {
+  flex: none;
 }
 .cat > header {
   display: flex;

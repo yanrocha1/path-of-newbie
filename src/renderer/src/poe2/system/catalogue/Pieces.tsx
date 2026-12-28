@@ -16,7 +16,7 @@ import { PieceBoard, WornOrGoal, type BoardPiece, type Whose } from '../PieceBoa
 import { PieceFrame, type PieceFrameProps } from '../PieceFrame'
 import { PointHead, PointOptions } from '../PointColumn'
 import { SetMark } from '../SetMark'
-import { useAmounts, useLines } from './Numbers'
+import { goalAmounts, useAmounts, useLines } from './Numbers'
 import { useSay } from './Sheet'
 
 const nothing = (): void => {}
@@ -45,7 +45,7 @@ export const WORN: readonly BoardPiece[] = [
   piece('boots', 'Elaborate_Sandals', { state: 'swap' })
 ]
 
-const GOAL: readonly BoardPiece[] = [
+export const GOAL: readonly BoardPiece[] = [
   piece('weapon', 'Attuned_Wand', { state: 'new', dark: true }),
   piece('helmet', 'Magus_Tiara', { state: 'new' }),
   piece('amulet', 'Solar_Amulet', { state: 'have' }),
@@ -120,12 +120,7 @@ export function Pieces(): React.JSX.Element {
         <AmountStrip
           goal
           label={say('Números da build', 'Numbers of the build')}
-          amounts={amounts.map(({ name, symbol, value }) => ({
-            name,
-            symbol,
-            value: value.endsWith('%') ? '75%' : value.replace(/^./, '9'),
-            note: say(`hoje ${value}`, `today ${value}`)
-          }))}
+          amounts={goalAmounts(amounts, say)}
         />
         <Board start="goal" />
       </div>
@@ -178,6 +173,7 @@ const STATES: readonly (Partial<PieceFrameProps> & {
   { image: 'Adorned_Gloves', 'data-look': 'focus', dark: true, stateName: ['foco', 'focus'] },
   { image: 'Amethyst_Ring', state: 'new', stateName: ['ainda não tem', 'not owned yet'] },
   { image: 'Sapphire_Ring', state: 'have', stateName: ['já é sua', 'already yours'] },
+  { image: 'Solar_Amulet', lit: 2, stateName: ['a IA falou dela', 'the AI spoke of it'] },
   { stateName: ['vazia', 'empty'] },
   { waiting: true, stateName: ['esperando a imagem', 'waiting for its picture'] }
 ]

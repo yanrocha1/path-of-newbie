@@ -8,6 +8,18 @@ import { Phases } from '../Phases'
 import { SetMark } from '../SetMark'
 import { useSay } from './Sheet'
 
+/** The same numbers in the build, over the ones of today. */
+export const goalAmounts = (
+  amounts: readonly AmountProps[],
+  say: ReturnType<typeof useSay>
+): AmountProps[] =>
+  amounts.map(({ name, symbol, value }) => ({
+    name,
+    symbol,
+    value: value.endsWith('%') ? '75%' : value.replace(/^./, '9'),
+    note: say(`hoje ${value}`, `today ${value}`)
+  }))
+
 export function useAmounts(): readonly AmountProps[] {
   const say = useSay()
   const missing = (n: number): string => say(`faltam ${n}`, `${n} missing`)
@@ -15,6 +27,7 @@ export function useAmounts(): readonly AmountProps[] {
     { name: say('Dano/s', 'Damage/s'), value: say('4.180', '4,180'), symbol: 'damage' },
     { name: say('Vida', 'Life'), value: say('1.284', '1,284'), symbol: 'life' },
     { name: say('Escudo', 'Shield'), value: '647', symbol: 'shield' },
+    { name: 'Mana', symbol: 'mana', value: '806' },
     { name: 'Spirit', value: '60', of: '100', symbol: 'spirit' },
     { name: say('Fogo', 'Fire'), value: '58%', symbol: 'fire', note: missing(17) },
     {

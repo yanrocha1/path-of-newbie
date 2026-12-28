@@ -244,7 +244,7 @@
   margin: 0;
   color: var(--poe2-text);
   font: var(--poe2-letter-4);
-  letter-spacing: -0.02em;
+  letter-spacing: var(--poe2-number-tight);
 }
 .poe2 .pl-numbers dl small {
   overflow: hidden;
@@ -303,6 +303,7 @@
     height: auto;
     aspect-ratio: 16 / 9;
     opacity: 1;
+    --art: none;
     background: var(--art) center / 100% auto no-repeat;
     mask:
       linear-gradient(90deg, #0000 49%, #000 64%),
@@ -533,7 +534,6 @@
   gap: var(--poe2-space-2);
   min-height: 0;
   padding: var(--poe2-space-0);
-  line-height: 1.25;
   text-align: left;
   text-shadow: var(--poe2-shadow-words);
 }

@@ -130,6 +130,7 @@ html:root {
   --poe2-title-4: 500 calc(var(--poe2-unit) * 4) / 1.08 var(--poe2-title-font);
   --poe2-title-5: 500 calc(var(--poe2-unit) * 5) / 1.08 var(--poe2-title-font);
   --poe2-title-tight: -0.035em;
+  --poe2-number-tight: -0.02em;
 
   /* ── Spaces ("Respiro" in VISUAL.md), checked by tests/poe2-room ── */
   /* Two lines of the same thing; never between two things that can be pressed. */
@@ -166,7 +167,7 @@ html:root {
   --poe2-shadow-chosen: inset 0 0 0 2px var(--poe2-chosen);
 
   /* ── Layers, from the picture up ── */
-  --poe2-layer-picture: 0;
+  --poe2-layer-picture: -1;
   --poe2-layer-over: 2;
   --poe2-layer-chat: 4;
   --poe2-layer-bar: 5;

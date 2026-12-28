@@ -1,4 +1,5 @@
 import { useText } from '../i18n/use-text'
+import { HighlightMark } from '../highlight/HighlightMark'
 import { Icon } from '../shell/Icon'
 import type { Look } from './Button'
 import './common.css'
@@ -23,7 +24,26 @@ export type PieceFrameProps = Look & {
   /** Alone, out of a board: beside a name, or the big one of a column. */
   size?: 'small' | 'tall'
   onPress?: () => void
+} & PointedAt
+
+/** What ties a piece to the rest of the app: the hint of the game and the words of the AI. */
+export type PointedAt = {
+  /** What `useTipAnchor` gives, whole: the hint opens with the mouse, the keyboard and a touch. */
+  tip?: React.HTMLAttributes<HTMLElement>
+  /** Spoken of now: its number in the conversation, or `true` for a notice of the app. */
+  lit?: number | boolean
 }
+
+export const numberOf = (lit: PointedAt['lit']): number | null =>
+  typeof lit === 'number' ? lit : null
+
+/** The press of the screen first, and then the hint, which stays open with a click. */
+export const pressAndTip =
+  (onPress?: () => void, tip?: PointedAt['tip']): React.MouseEventHandler<HTMLElement> =>
+  (event) => {
+    onPress?.()
+    tip?.onClick?.(event)
+  }
 
 const MARK = {
   swap: { icon: 'change', said: 'sysSwap', word: 'sysSwapWord' },
@@ -34,16 +54,23 @@ const MARK = {
 /** One piece on a `Leather`. No ground of its own: the one drawing shows behind it. */
 export function PieceFrame(props: PieceFrameProps): React.JSX.Element {
   const { t } = useText()
-  const { name, picture, state, words, chosen, dark, waiting, size, onPress } = props
+  const { name, picture, state, words, chosen, dark, waiting, size, onPress, tip, lit } = props
   const mark = state ? MARK[state] : null
-  const said = mark ? `${name}, ${t(mark.said)}` : name
+  const number = numberOf(lit)
+  const said = [
+    name,
+    ...(mark ? [t(mark.said)] : []),
+    ...(number === null ? [] : [t('inConversation', { n: number })])
+  ].join(', ')
   const all = {
     className: 'po-piece',
-    title: name,
+    // The hint of the game says it already, and better.
+    title: tip ? undefined : name,
     'data-state': state,
     'data-look': props['data-look'],
     'data-dark': dark || undefined,
     'data-size': size,
+    'data-lit': lit ? '' : undefined,
     'data-words': (mark && words) || undefined,
     'aria-busy': waiting || undefined
   }
@@ -56,10 +83,18 @@ export function PieceFrame(props: PieceFrameProps): React.JSX.Element {
           {words ? <b>{t(mark.word)}</b> : null}
         </span>
       ) : null}
+      <HighlightMark number={number} />
     </>
   )
-  return onPress ? (
-    <button type="button" {...all} aria-label={said} aria-pressed={chosen} onClick={onPress}>
+  return onPress || tip ? (
+    <button
+      type="button"
+      {...all}
+      {...tip}
+      aria-label={said}
+      aria-pressed={chosen}
+      onClick={pressAndTip(onPress, tip)}
+    >
       {inside}
     </button>
   ) : (

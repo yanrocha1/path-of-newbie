@@ -25,8 +25,18 @@
 }
 .po-title[data-over-picture] {
   position: relative;
-  z-index: var(--poe2-layer-over);
+  width: fit-content;
   text-shadow: var(--poe2-shadow-words);
+}
+/* The dark goes past the words and ends softly. Over the painting and under all the rest, so that
+   what is beside the title keeps its light. */
+.po-title[data-over-picture]::before {
+  content: '';
+  position: absolute;
+  z-index: var(--poe2-layer-picture);
+  inset: calc(-1 * var(--poe2-space-5));
+  background: var(--poe2-behind-words);
+  filter: blur(var(--poe2-space-3));
 }
 .po-title[data-over-picture] :is(button, label) {
   text-shadow: none;

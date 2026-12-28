@@ -33,6 +33,7 @@
   width: calc(var(--wide) * 1.04);
   height: auto;
   aspect-ratio: 16 / 9;
+  --art: none;
   background: var(--art) center / 100% auto no-repeat;
   mask:
     linear-gradient(90deg, #0000 50%, #000 64%, #000 80%, #0000 97%),
@@ -374,7 +375,6 @@
 .poe2 .bd-skills li li .bd-gem {
   color: var(--poe2-muted);
   font: var(--poe2-letter-1);
-  line-height: 1.35;
 }
 .poe2 .bd-skills li li .gem-stone {
   flex: none;

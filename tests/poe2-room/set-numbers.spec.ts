@@ -6,8 +6,10 @@ const SIZES = [
   { width: 1440, height: 900 },
   { width: 1920, height: 1080 }
 ]
-const RED = 'rgb(255, 95, 87)'
-const GREEN = 'rgb(95, 211, 95)'
+/** The colours of the two sets in styles/poe2-theme.css. */
+const ONE = 'rgb(111, 124, 224)'
+const TWO = 'rgb(189, 143, 46)'
+const CREAM = 'rgb(255, 244, 233)'
 /** From as far as the map goes, so many times closer each. */
 const CLOSER = [0, 1, 2, 3, 4]
 
@@ -82,11 +84,12 @@ for (const id of ['playing', 'playingPair', 'second']) {
         }
         for (const spot of seen) {
           seenSets.add(spot.set)
-          const color = spot.set === '1' ? RED : spot.set === '2' ? GREEN : null
+          const color = spot.set === '1' ? ONE : spot.set === '2' ? TWO : null
           if (color) {
-            expect(spot).toMatchObject({ color, border: color })
+            expect(spot).toMatchObject({ color: CREAM, border: color })
             expect(spot.thick).toBeGreaterThanOrEqual(3)
-            expect([RED, GREEN]).not.toContain(spot.ground)
+            // Cream has 15 on the dark of either set; in the colour of the set it had 4.4.
+            expect([ONE, TWO]).not.toContain(spot.ground)
           }
           const covering = seen.filter(
             (other) =>
@@ -107,7 +110,7 @@ test('the next one is not grey with no point to spend', async ({ page }) => {
   await open(page, 'weapon-sets:playingResting', SIZES[1]!)
   const next = (await spotsOf(page)).find(({ order }) => order === '1')!
   await expect(page.locator('.pl-spot.now')).toHaveClass(/resting/)
-  expect(next).toMatchObject({ set: '1', color: RED, border: RED })
+  expect(next).toMatchObject({ set: '1', color: CREAM, border: ONE })
 })
 
 test('a build without sets has no key and hides what would pile up, as before', async ({

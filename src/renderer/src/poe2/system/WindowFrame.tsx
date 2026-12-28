@@ -35,13 +35,30 @@ export function WindowFrame(props: {
   )
 }
 
+/** One of ours, or the drawing the page has today (settings/settings-pages.ts). */
+export type MenuSymbol =
+  | IconName
+  | React.ComponentType<{
+      className?: string
+      strokeWidth?: number
+      'aria-hidden'?: boolean
+    }>
+
+export function SymbolOf({ of: Symbol }: { of: MenuSymbol }): React.JSX.Element {
+  return typeof Symbol === 'string' ? (
+    <Icon name={Symbol} inherit size={18} />
+  ) : (
+    <Symbol className="po-symbol" strokeWidth={1.5} aria-hidden />
+  )
+}
+
 /** The pages of a window, in groups, with the field that searches them on top. */
 export function SideMenu<Id extends string>(props: {
   label: string
   search?: React.ReactNode
   groups: readonly {
     name?: string
-    pages: readonly { id: Id; name: string; symbol?: IconName; disabled?: boolean }[]
+    pages: readonly { id: Id; name: string; symbol?: MenuSymbol; disabled?: boolean }[]
   }[]
   open: Id
   onOpen: (id: Id) => void
@@ -61,7 +78,7 @@ export function SideMenu<Id extends string>(props: {
               aria-current={page.id === open ? 'page' : undefined}
               onClick={() => onOpen(page.id)}
             >
-              {page.symbol ? <Icon name={page.symbol} inherit /> : null}
+              {page.symbol ? <SymbolOf of={page.symbol} /> : null}
               {page.name}
             </button>
           ))}

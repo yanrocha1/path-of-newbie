@@ -48,7 +48,7 @@
   display: block;
   color: var(--poe2-text);
   font: var(--poe2-letter-4);
-  letter-spacing: -0.02em;
+  letter-spacing: var(--poe2-number-tight);
 }
 .poe2 .bd-number b > small {
   color: var(--poe2-quiet);

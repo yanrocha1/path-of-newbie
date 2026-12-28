@@ -67,15 +67,15 @@ function lacksAttribute(text: string, { build }: SavedBuild): boolean {
 const percentOf = (was = 0, is = 0): number => (was > 0 ? Math.round((is / was - 1) * 100) : 0)
 
 function gainIn({ judged, numbers }: MeasuredAside['piece']): CopiedServes['gain'] {
-  // Of the other weapon set, the number is of a skill the line has no room to name.
+  // Of the other weapon set, the number is of a skill, and the line has no room to name one.
   if (!numbers || judged.places[0]?.otherSetSkill) {
     return null
   }
-  const { before, after, minion } = numbers
+  const { before, after, minion, damageSkill = null } = numbers
   const hits = minion ? 'hits' : 'damage'
   const damage = percentOf(before[hits], after[hits])
   const life = percentOf(before.toughness, after.toughness)
-  return damage >= 1
+  return damage >= 1 && damageSkill === null
     ? { what: 'damage', percent: damage }
     : life >= 1
       ? { what: 'effectiveLife', percent: life }

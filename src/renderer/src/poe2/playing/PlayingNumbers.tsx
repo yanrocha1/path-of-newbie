@@ -96,11 +96,16 @@ export function PlayingNumbers({ view, texts, act }: PlayingPart): React.JSX.Ele
               <span>
                 {t(labelOf(number))}
                 {number.id === 'spirit' ? null : (
-                  <NumberChange value={number.value} n={n} of={`${owner} ${number.whose}`} />
+                  <NumberChange
+                    value={number.value}
+                    n={n}
+                    of={`${owner} ${number.whose} ${number.skill}`}
+                  />
                 )}
               </span>
             </dt>
             <dd>{written(number)}</dd>
+            {number.skill ? <small title={number.skill}>{number.skill}</small> : null}
           </div>
         ))}
       </dl>

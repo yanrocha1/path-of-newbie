@@ -53,8 +53,8 @@ function readShot(raw: unknown): KeptShot[] {
   if (!isRecord(raw) || !isNumber(raw.at) || !isNumber(raw.level) || !isRecord(raw.numbers)) {
     return []
   }
-  const { at, level, numbers, pieces, build, stage, worn, taken, why, damageOf, pointsOfBuild } =
-    raw
+  const { at, level, numbers, pieces, build, stage, worn, taken, why, pointsOfBuild } = raw
+  const { damageOf, damageSkill } = raw
   return [
     {
       at,
@@ -65,6 +65,7 @@ function readShot(raw: unknown): KeptShot[] {
         SHOT_NUMBERS.flatMap((id) => (isNumber(numbers[id]) ? [[id, numbers[id]]] : []))
       ),
       damageOf: damageOf === 'minions' || damageOf === 'oneMinion' ? damageOf : 'player',
+      ...((typeof damageSkill === 'string' || damageSkill === null) && { damageSkill }),
       ...(pointsOfBuild === true && { pointsOfBuild }),
       build: String(build),
       stage: String(stage),
@@ -119,7 +120,7 @@ function withShot(shots: readonly KeptShot[], next: KeptShot): readonly KeptShot
 }
 
 const seen = (shot: KeptShot): CharacterShot => {
-  const { at, why, level, pieces, numbers, damageOf, pointsOfBuild } = shot
+  const { at, why, level, pieces, numbers, damageOf, damageSkill, pointsOfBuild } = shot
   return {
     at,
     why,
@@ -127,6 +128,7 @@ const seen = (shot: KeptShot): CharacterShot => {
     pieces,
     numbers,
     damageOf,
+    ...(damageSkill !== undefined && { damageSkill }),
     ...(pointsOfBuild && { pointsOfBuild })
   }
 }
@@ -161,6 +163,8 @@ export function shotBook(folder: string) {
         const { stage, worn, taken } = marksOf(of)
         return (
           last?.level === of.level &&
+          // One of before the skill was kept is made again, and written over.
+          (last.numbers.damage === undefined || last.damageSkill !== undefined) &&
           last.stage === stage &&
           last.worn === worn &&
           last.taken === taken
@@ -169,7 +173,10 @@ export function shotBook(folder: string) {
     add: (
       character: string,
       of: ShotOf,
-      numbers: Pick<CharacterShot, 'numbers' | 'damageOf' | 'pieces' | 'pointsOfBuild'>
+      numbers: Pick<
+        CharacterShot,
+        'numbers' | 'damageOf' | 'damageSkill' | 'pieces' | 'pointsOfBuild'
+      >
     ): Promise<void> =>
       next(async () => {
         const id = pileOf(character)

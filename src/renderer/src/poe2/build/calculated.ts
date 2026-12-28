@@ -14,8 +14,10 @@ import { engineSelection } from '../../../../shared/poe2/build/phases'
 
 export {
   shownDamageOf,
+  shownDamageSkill,
   shownNumbers,
-  type DamageOf
+  type DamageOf,
+  type DamageSkill
 } from '../../../../shared/poe2/engine/shown-numbers'
 
 export type Calculated = {

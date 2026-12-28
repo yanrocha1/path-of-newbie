@@ -1,5 +1,6 @@
 import type { Poe2Need } from './asks'
 import type { CopiedHead } from '../copied-item'
+import type { DamageSkill } from './shown-numbers'
 import type { SwapWorseId } from '../swap/swap-worse'
 import type { Poe2Attribute } from './item-mod-values'
 
@@ -27,6 +28,8 @@ export type Poe2WishGain =
       readonly what: 'damage' | 'effectiveLife'
       readonly minion: boolean
       readonly by: number
+      /** Only of a damage. */
+      readonly skill?: DamageSkill
     }
 
 /** One thing to look for, measured by itself on the worn piece with all the rest as it is. */

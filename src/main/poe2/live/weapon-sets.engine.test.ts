@@ -2,6 +2,7 @@ import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import { shownNumbers } from '../../../shared/poe2/engine/shown-numbers'
 import type { WeaponSet, WornPiece } from '../../../shared/poe2/live'
 import { Poe2BuildStore } from '../build/build-store'
 import { getPobEngineResourcePaths } from '../engine/pob-engine-paths'
@@ -77,10 +78,16 @@ describe.runIf(process.platform === 'win32' || ELSEWHERE)('the numbers of each s
     await rm(folder, { recursive: true, force: true })
   })
 
-  const own = async (service: PobEngineService, weaponSet: WeaponSet, pieces = WORN) => {
+  const own = async (
+    service: PobEngineService,
+    weaponSet: WeaponSet,
+    pieces = WORN,
+    mainSocketGroup?: number,
+    level = 90
+  ) => {
     const found = await ownNumbers(service)(
-      { ...STAGE, weaponSet },
-      { level: 90, taken: [44683], className: 'monk', pieces, points }
+      { ...STAGE, weaponSet, ...(mainSocketGroup !== undefined && { mainSocketGroup }) },
+      { level, taken: [44683], className: 'monk', pieces, points }
     )
     if (found.status !== 'calculated') {
       throw new Error(found.reason)
@@ -110,7 +117,12 @@ describe.runIf(process.platform === 'win32' || ELSEWHERE)('the numbers of each s
       const mine = await own(service, weaponSet)
       expect(told(mine.stats)).toEqual(right)
       expect(mine.ownPieces).toBe(weaponSet === 1 ? 2 : 1)
-      expect(told(await goal(service, weaponSet))).toEqual(right)
+      const theirs = await goal(service, weaponSet)
+      expect(told(theirs)).toEqual(right)
+      // Nobody chose the attack the staff brings by itself: its damage is not theirs.
+      for (const stats of [mine.stats, theirs]) {
+        expect(shownNumbers(stats).damage !== undefined).toBe(weaponSet === 1)
+      }
     }
   }, 60_000)
 
@@ -151,6 +163,61 @@ describe.runIf(process.platform === 'win32' || ELSEWHERE)('the numbers of each s
     expect(told(await goal(service, 2))).toEqual(right)
     expect(told((await own(service, 2)).stats)).toEqual(right)
     expect(told(await goal(service, 1))).toEqual({ set: 1, skill: 'Spark', shield: 120 })
+  }, 60_000)
+
+  it('are with the main skill of the build, and not with the first one of the file', async () => {
+    const first = build(
+      `<Skill enabled="true" mainActiveSkill="1">${gem('Comet', 'Comet')}</Skill>`
+    )
+    const service = await opened(first)
+    expect((await own(service, 1, WORN, 2)).stats.phase.mainSkill).toBe('Comet')
+  }, 60_000)
+
+  it('leave out a skill the weapons do not suit, and one of an item they do not wear', async () => {
+    const skill = (name: string, id: string): string =>
+      `<Skill enabled="true" mainActiveSkill="1">${gem(name, id)}</Skill>`
+    const sword: WornPiece = {
+      slot: 'Weapon 1 Swap',
+      text: copied('One Hand Swords', 'Shortsword', SECOND)
+    }
+    const blades = skill('Whirling Blades', 'WhirlingBlades')
+    const ofAnItem = skill('Tear Through Reality', 'TearThroughReality')
+    const service = await opened(build(blades + ofAnItem))
+    const nothing = (await own(service, 2, [sword], 2)).stats
+    expect(nothing.phase.mainSkill).not.toBe('Tear Through Reality')
+    expect(shownNumbers(nothing).damage).toBeUndefined()
+    const other = await opened(build(blades + ofAnItem + skill('Comet', 'Comet')))
+    const { stats } = await own(other, 2, [sword], 2)
+    expect(stats.phase.mainSkill).toBe('Comet')
+    expect(shownNumbers(stats).damage).toBeGreaterThan(0)
+  }, 60_000)
+
+  it('never tell a punch as the damage, whatever the level leaves of the gems', async () => {
+    const group = (...gems: string[]): string =>
+      `<Skill enabled="true" mainActiveSkill="1">${gems.join('')}</Skill>`
+    const support = gem('Controlled Destruction', 'ControlledDestruction').replace(
+      'Skill',
+      'Support'
+    )
+    // At these levels of the two only the support is left, and the engine punches in its place.
+    const ahead = group(gem('Comet', 'Comet'), support)
+    const unsuited = group(gem('Falling Thunder', 'FallingThunder'))
+    const contagion = group(gem('Contagion', 'Contagion'))
+    const dagger: WornPiece[] = [{ slot: 'Weapon 1', text: copied('Daggers', 'Glass Shank', LEFT) }]
+    const of = (groups: string) => opened(build(groups).replace(gem('Spark', 'Spark'), ''))
+    const allowed = await of(unsuited + ahead + contagion)
+    const none = await of(unsuited + ahead)
+    for (const level of [5, 8, 9]) {
+      // The main skill: one the dagger does not suit, and one ahead of the level.
+      for (const main of [2, 3]) {
+        const { stats } = await own(allowed, 1, dagger, main, level)
+        expect(stats.phase.mainSkill).toBe('Contagion')
+        expect(shownNumbers(stats).damage).toBeGreaterThan(0)
+        const nothing = (await own(none, 1, dagger, main, level)).stats
+        expect(shownNumbers(nothing).damage).toBeUndefined()
+        expect(told(nothing)).toMatchObject({ set: 1, shield: 20 })
+      }
+    }
   }, 60_000)
 
   it('leave the stage on the screen as it was', async () => {

@@ -6,6 +6,7 @@ import {
   type TableValues
 } from '../../../shared/poe2/paths'
 import { FIRST_AT_THE_END, OWN_SLOTS, type OwnSlot } from '../../../shared/poe2/live'
+import { isSameDamage } from '../../../shared/poe2/live/character-shots'
 import type {
   CharacterShot,
   PiecesChange,
@@ -54,11 +55,16 @@ function changeTable(change: PiecesChange, whole: PathNumbers): NumbersTable {
   }
   const was = valuesOf(before)
   // Only what is known of both moments: the rest did not appear with the pieces.
+  const isSame = isSameDamage(before, now)
   const both = (values: Partial<TableValues>): TableValues =>
     Object.fromEntries(
       TABLE_NUMBERS.map((id) => [
         id,
-        typeof was[id] === 'number' && typeof is[id] === 'number' ? values[id] : null
+        typeof was[id] === 'number' &&
+        typeof is[id] === 'number' &&
+        (id !== COLUMN.damage || isSame)
+          ? values[id]
+          : null
       ])
     ) as TableValues
   return {
@@ -100,7 +106,7 @@ export function worstProblem(
       ['damage', 'Damage']
     ] as const) {
       const [was, is] = [before.numbers[id], change.now.numbers[id]]
-      const isSame = id !== 'damage' || before.damageOf === change.now.damageOf
+      const isSame = id !== 'damage' || isSameDamage(before, change.now)
       if (isSame && was !== undefined && is !== undefined && is < was * FELL) {
         return `${name} fell from ${was} to ${is} with the new items.`
       }

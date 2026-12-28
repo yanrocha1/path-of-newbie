@@ -1,4 +1,5 @@
 import { hasNumber, type CopiedReason, type GivenId } from '../../../../shared/poe2/copied-item'
+import { ENGLISH_WORDS, type GameWords } from '../../../../shared/poe2/game-language'
 import type { Poe2Texts, TextKey } from '../i18n/texts'
 import type { IconName } from '../shell/Icon'
 import { NUMBER_LOOKS, writtenChange } from '../swap/number-looks'
@@ -46,18 +47,38 @@ const isSaid = (reason: CopiedReason): boolean => reason.is !== 'gives' || hasNu
 
 export const sayReasons = (
   reasons: readonly CopiedReason[],
-  texts: Poe2Texts
-): readonly SaidReason[] => reasons.filter(isSaid).map((one) => sayReason(one, texts))
+  texts: Poe2Texts,
+  words: Pick<GameWords, 'name'> = ENGLISH_WORDS
+): readonly SaidReason[] => reasons.filter(isSaid).map((one) => sayReason(one, texts, words))
 
-function sayReason(reason: CopiedReason, texts: Poe2Texts): SaidReason {
+type NumberReason = Extract<CopiedReason, { is: 'number' }>
+
+/** A damage says of which skill it is, or that it adds up several. */
+function labelOf(
+  { what, minion, skill }: NumberReason,
+  { t }: Poe2Texts,
+  words: Pick<GameWords, 'name'>
+): string {
+  if (skill) {
+    return t(minion ? 'numbersSkillMinion' : 'numbersSkill', { skill: words.name('gems', skill) })
+  }
+  const label = t(skill === null ? 'numbersTotal' : NUMBER_LOOKS[what][0])
+  return minion ? t('swapOfMinion', { what: label }) : label
+}
+
+function sayReason(
+  reason: CopiedReason,
+  texts: Poe2Texts,
+  words: Pick<GameWords, 'name'>
+): SaidReason {
   const { t, n } = texts
   switch (reason.is) {
     case 'number': {
-      const [label, icon] = NUMBER_LOOKS[reason.what]
+      const [, icon] = NUMBER_LOOKS[reason.what]
       const written = writtenChange(reason, texts)
       return {
         icon,
-        label: reason.minion ? t('swapOfMinion', { what: t(label) }) : t(label),
+        label: labelOf(reason, texts, words),
         before: written?.before ?? null,
         after: written?.after ?? null,
         change: reason.better ? 'gain' : 'loss'

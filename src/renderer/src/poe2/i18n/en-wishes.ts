@@ -13,6 +13,7 @@ export const enWishes: Record<keyof typeof ptWishes, string> = {
   wishUnknown: 'Not informed: it could not be calculated now.',
   wishNoLevel: 'Not informed: the app does not know your level.',
   wishDamage: '+{n}% damage',
+  wishSkillDamage: '+{n}% damage of {skill}',
   wishMinionDamage: '+{n}% minion damage',
   wishEffectiveLife: '+{n}% effective life',
   wishNumber: '+{n} {what}',

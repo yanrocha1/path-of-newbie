@@ -9,7 +9,13 @@ import { liveCharacter, useLive } from '../playing/live-character'
 import { ownerOf } from '../playing/live-owner'
 import { usePoe2Preferences } from '../preferences/preferences-store'
 import type { WeaponSet } from '../../../../shared/poe2/live'
-import { shownDamageOf, shownNumbers, type DamageOf } from './calculated'
+import {
+  shownDamageOf,
+  shownDamageSkill,
+  shownNumbers,
+  type DamageOf,
+  type DamageSkill
+} from './calculated'
 import { useBuild } from './current-build'
 import { momentOf, useKeptBuilds } from './kept-builds'
 import { keptName } from './kept-words'
@@ -27,6 +33,8 @@ export type ShownCharacter = {
   /** A missing number is not known: never zero. */
   stats: Partial<Record<StatId, number>>
   damageOf: DamageOf
+  /** The skill the damage is of; null when it adds up several, and missing when there is none. */
+  damageSkill?: DamageSkill | undefined
   /** Null until the engine worked them out. */
   more: MoreNumbers | null
   /** The engine is still at it; until it ends, the numbers are the last ones. */
@@ -111,6 +119,7 @@ export function useShownCharacter(weaponSet?: WeaponSet): ShownCharacter | null 
       level,
       stats,
       damageOf: found ? shownDamageOf(found) : 'player',
+      damageSkill: found ? shownDamageSkill(found) : undefined,
       // The gems reserve Spirit that the pieces would give: less than none is of nobody.
       more:
         more && isPlanner

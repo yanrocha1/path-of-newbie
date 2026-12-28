@@ -52,8 +52,10 @@ export function comparedNumbers(
 ): Pick<SwapCard, 'before' | 'after' | 'effectiveLife' | 'damage' | 'lacks'> {
   const field = DAMAGE.find((name) => before.offence[name] || after.offence[name]) ?? 'combinedDps'
   const isTotal = field === 'fullDps'
+  // What one skill did says nothing of what another does.
+  const isSame = isTotal || before.phase.mainSkill === after.phase.mainSkill
   return {
-    before: numbersOf(before, field),
+    before: { ...numbersOf(before, field), ...(!isSame && { damage: null }) },
     after: numbersOf(after, field),
     effectiveLife: {
       before: rounded(before.defences.totalEhp),

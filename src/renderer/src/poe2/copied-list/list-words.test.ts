@@ -64,6 +64,10 @@ function listed(
   ])
   return item!
 }
+const withSkill = (item: ListedCopy, damageSkill: string): ListedCopy => ({
+  ...item,
+  result: { ...item.result!, damageSkill }
+})
 const both = (item: ListedCopy): readonly string[] => [
   sayOf(item, textsIn('pt')),
   sayOf(item, textsIn('en'))
@@ -111,4 +115,11 @@ it('says what would be missing with an item that solves another need', () => {
   expect(both(listed({ damage: 0.2 }, { lacks: { dex: 5 } }))[0]).toBe(
     'Mais dano, mas fica faltando Destreza'
   )
+})
+
+it('says of which skill the damage is', () => {
+  expect(both(withSkill(listed({ damage: 0.2 }, {}), 'Comet'))).toEqual([
+    'Mais dano de Comet',
+    'More damage of Comet'
+  ])
 })

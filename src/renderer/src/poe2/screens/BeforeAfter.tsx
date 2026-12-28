@@ -2,6 +2,7 @@ import { useRef, useState } from 'react'
 import type { Poe2KeptBuild } from '../../../../shared/poe2/build'
 import type { CharacterShot } from '../../../../shared/poe2/live'
 import { comparedNumbers, type ShotNumber } from '../../../../shared/poe2/live/character-shots'
+import { useDamageSkill } from '../build/damage-skill'
 import { keptName, usedText } from '../build/kept-words'
 import { useText, type TextKey } from '../i18n/use-text'
 import { useOpens } from '../motion/use-opens'
@@ -43,6 +44,7 @@ export function BeforeAfter(props: {
   const text = useText()
   const { t, n } = text
   const now = shots.at(-1)!
+  const skill = useDamageSkill(now.damageSkill)
   const earlier = shots.slice(0, -1).toReversed()
   const [asked, setAsked] = useState<number | null>(null)
   // Right before the last change, unless they chose another.
@@ -107,6 +109,7 @@ export function BeforeAfter(props: {
                     <span>
                       <Icon name={id} size={20} />
                       {t(id === 'damage' ? DAMAGE_OF[now.damageOf] : LABELS[id])}
+                      {id === 'damage' && skill ? <small>{skill}</small> : null}
                     </span>
                   </th>
                   <td>{written(id, was)}</td>

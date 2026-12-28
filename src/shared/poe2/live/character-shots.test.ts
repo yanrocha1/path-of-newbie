@@ -8,6 +8,7 @@ const shot = (change: Partial<CharacterShot> = {}): CharacterShot => ({
   pieces: 3,
   numbers: {},
   damageOf: 'player',
+  damageSkill: 'Comet',
   ...change
 })
 
@@ -30,4 +31,9 @@ it('compares at most six numbers, and only those known at both moments', () => {
   expect(ids({ numbers: { life: 2, mana: 3 } })).toEqual(['life', 'mana'])
   // The damage of the minions is no change of the player's own.
   expect(ids({ damageOf: 'minions' })).not.toContain('damage')
+  // Nor is that of one skill of another's, or of one nobody knows.
+  expect(ids({ damageSkill: 'Fireball' })).not.toContain('damage')
+  expect(ids({ damageSkill: null })).not.toContain('damage')
+  const { damageSkill: _, ...older } = before
+  expect(comparedNumbers(older, older).map(({ id }) => id)).not.toContain('damage')
 })

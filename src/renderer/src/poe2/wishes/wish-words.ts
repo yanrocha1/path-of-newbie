@@ -3,6 +3,7 @@ import {
   type UncountedRewards
 } from '../../../../shared/poe2/build/campaign-rewards'
 import type { Poe2WishGain } from '../../../../shared/poe2/engine'
+import type { GameWords } from '../../../../shared/poe2/game-language'
 import type { Poe2Texts, TextKey } from '../i18n/use-text'
 import type { IconName } from '../shell/Icon'
 import { NUMBER_LOOKS } from '../swap/number-looks'
@@ -27,7 +28,8 @@ export function wishWords(
   list: (names: readonly string[]) => string,
   uncounted: UncountedRewards,
   /** Measured on the person's own piece, and not on the build's. */
-  isOwn: boolean
+  isOwn: boolean,
+  words: Pick<GameWords, 'name'>
 ): WishWords {
   /** Never more than was measured, and never a zero for something that was. */
   const written = (value: number): string => n(value, Math.abs(value) < 10 ? 1 : 0)
@@ -63,6 +65,10 @@ export function wishWords(
   }
   if (gain.is === 'share') {
     const isLife = gain.what === 'effectiveLife'
+    if (!isLife && gain.skill) {
+      const skill = words.name('gems', gain.skill)
+      return { icon: 'damage', text: t('wishSkillDamage', { n: written(gain.by * 100), skill }) }
+    }
     const key = isLife ? 'wishEffectiveLife' : gain.minion ? 'wishMinionDamage' : 'wishDamage'
     return { icon: isLife ? 'life' : 'damage', text: t(key, { n: written(gain.by * 100) }) }
   }

@@ -115,7 +115,8 @@ function itemText(item: ListedCopy): string {
       `${place.emptyHand ? '' : 'it takes both hands: '}${plainName(place.outToo)} comes off too, and the numbers count that`,
     place?.emptyHand &&
       'the numbers leave the other hand empty: it may do better with something there',
-    damage !== null && `damage ${percent(damage)}`,
+    damage !== null &&
+      `damage ${percent(damage)}${result?.damageSkill ? ` (of the skill ${result.damageSkill} alone)` : ''}`,
     toughness !== null && `effective life ${percent(toughness)}`,
     result?.answer === 'with-runes' &&
       `only with these runes in it: ${result.withRunes.map(plainName).join(', ')}`,

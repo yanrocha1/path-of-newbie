@@ -49,6 +49,7 @@ export const ptCopiedList = {
   listOnceAble: 'Quando puder usar: {gives}',
   listOtherSet: 'Só ajuda no seu outro conjunto de armas',
   listDamageBy: '{n}% de dano',
+  listSkillDamageBy: '{n}% de dano de {skill}',
   listLifeBy: '{n}% de vida efetiva',
   listInstead: 'no lugar de {name}',
   listInsteadBoth: 'no lugar de {name} e {other}',

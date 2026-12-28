@@ -63,6 +63,18 @@ it('keeps how each character was before each change, apart from the others', asy
   expect(await readFile(path.join(folder, FILE), 'utf8')).not.toMatch(/Ana|Bia|"two"/)
 })
 
+it('makes again a damage kept without its skill, and only once', async () => {
+  const book = shotBook(folder)
+  const hit = { ...life(100), numbers: { life: 100, damage: 0 } }
+  await book.add('Ana', of(), hit)
+  expect(await book.has('Ana', of())).toBe(false)
+  const comet = { ...hit, numbers: { life: 100, damage: 92 }, damageSkill: 'Comet' }
+  await book.add('Ana', of(), comet)
+  const again = shotBook(folder)
+  expect(await again.has('Ana', of())).toBe(true)
+  expect(await again.of('Ana')).toMatchObject([{ numbers: { damage: 92 }, damageSkill: 'Comet' }])
+})
+
 it('forgets the shot of a piece that was taken back', async () => {
   const book = shotBook(folder)
   await book.add('Ana', of(), life(100))

@@ -169,6 +169,7 @@ export function usePlaying(): {
       // The numbers are of whoever the pieces above them are.
       ...numbersPart(
         texts,
+        words,
         gear.board?.whose === 'goal' && gear.board.hasOwn ? null : path && own,
         character,
         notices,

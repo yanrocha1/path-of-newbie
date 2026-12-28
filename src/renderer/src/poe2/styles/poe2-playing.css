@@ -1183,6 +1183,10 @@
       grid-column: 1;
       margin-top: 0.4em;
     }
+    /* The button is the last thing over the tree, and the points keep off it. */
+    .pl-top:has(.pl-next .primary) + .pl-path {
+      margin-top: calc(var(--u) * -1.5);
+    }
   }
   /* One column, on a phone or a thin window: there it scrolls. */
   @container playing (max-width: 620px) {
@@ -1322,6 +1326,10 @@
       }
       .pl-time {
         display: none;
+      }
+      /* Under the face, so its words take the room beside the scrollbar too. */
+      .pl-tells {
+        margin-right: calc(var(--u) * -3);
       }
     }
   }

@@ -152,6 +152,8 @@ A pessoa anda pela árvore com liberdade: arrastar, roda do mouse e pinça (semp
 
 **Conjuntos de arma na fila.** Em qualquer zoom, o círculo do número tem borda grossa e número na cor do conjunto (1 vermelho, 2 verde), sobre um fundo escuro da mesma cor; o ponto comum é brasa. Círculo cheio é só a etiqueta do conjunto, que fica pequena no pé do número e some quando a do desenho já aparece. Números que se cobririam se afastam, com uma linha até o ponto. A legenda fica ao lado dos botões do mapa. Na aba Árvore, o próximo ponto de um conjunto tem o anel da cor e, por fora, o de brasa. Nada disso existe numa build sem conjuntos.
 
+**Pontos por conjunto.** A legenda diz quantos pontos cada conjunto tem do total ("24 de 24") e, tocada, recebe o número que o jogo mostra. Abaixo de 900 px de área fica só a etiqueta com a conta. Conjunto parado ganha uma linha com quantos devolver; "Ver quais" troca a árvore para os pontos a devolver: número em quadrado claro com um sinal de menos, nunca o círculo dos que faltam pôr, e os dois nunca aparecem juntos. O que o app só supõe é dito como suposição. Fotos em `visual/pontos-por-conjunto`.
+
 Quando o jogo mostra um nível novo, um bloco pequeno no canto da árvore diz o que a build pede a partir dele: o próximo ponto, as gemas e os suportes que entram (a skill principal primeiro) e a fase que começou. No máximo três linhas; o resto espera em "e mais N". Fica até a pessoa clicar em Feito, e o que não foi feito soma com o próximo nível. Se nada muda, não aparece. Nunca vai para a janelinha.
 
 O bloco nunca cobre o próximo ponto: o mapa se centra no maior pedaço que sobra ao lado ou embaixo dele (`playing/uncovered.ts`). Num mapa pequeno, o bloco mostra só os desenhos e os nomes, e "Detalhes" abre o resto.

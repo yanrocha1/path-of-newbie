@@ -82,6 +82,28 @@ it('counts a place visited before the game was opened again, though nobody said 
   expect((await told(text))?.rewards).toEqual([])
 })
 
+it('marks nothing where a book kept from another place may have been used', async () => {
+  const carried = ana().area('G1_11', 10).area('G2_4_1', 21).points().take('w2')
+  await writeFile(log, carried.text())
+  const desk = await open()
+  expect(desk.state().campaign?.rewards).toEqual([])
+  await writeFile(log, carried.points().take('w3').text())
+  await desk.look(true)
+  expect(desk.state().campaign?.rewards).toEqual(['a1-pontos-1', 'a2-pontos-1'])
+})
+
+it('goes on marking after a boss that was passed by', async () => {
+  const passed = ana().area('G1_11', 10).area('G2_4_1', 21).points().take('w2')
+  for (let level = 13; level < 25; level += 1) {
+    passed.level('Ana', 'Witch', level)
+  }
+  const next = passed.area('G3_3', 34).points().take('w3')
+  expect((await told(next.text()))?.rewards).toEqual(['a3-pontos-1'])
+  await rm(file())
+  const back = next.area('G1_11', 10).points().take('w4')
+  expect((await told(back.text()))?.rewards).toEqual(['a1-pontos-1', 'a2-pontos-1', 'a3-pontos-1'])
+})
+
 it('believes nobody who writes the same words in the chat', async () => {
   const words = 'You have received 2 Weapon Set Passive Skill Points.'
   const chat = ana().area('G1_11', 10)
@@ -220,6 +242,16 @@ it('rules nothing out when the log begins after what 0.9 kept', async () => {
   const later = pretendLog('2026/12/02 10:00:00').opened().entered().area('G1_13_1', 12)
   await writeFile(log, later.area('G1_town', 15).take('w3').points().take('w4').text())
   expect((await open()).state().campaign?.rewards).toEqual([])
+})
+
+it('rules nothing out when the log was erased with the app closed', async () => {
+  await writeFile(log, ana().area('G1_11', 10).take('w2').text())
+  await open()
+  expect((await kept()).signs.isWhole).toBe(true)
+  const later = pretendLog('2026/12/02 10:00:00').opened().entered().area('G1_13_1', 12)
+  await writeFile(log, later.area('G1_town', 15).take('w3').points().take('w4').text())
+  expect((await open()).state().campaign?.rewards).toEqual([])
+  expect((await kept()).signs.isWhole).toBe(false)
 })
 
 it('is still the same after the whole log is read again', async () => {

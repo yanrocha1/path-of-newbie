@@ -47,8 +47,12 @@ export async function signsAfter(
   const isFromStart = isBehind || from !== null
   const before = kept.signs ?? NO_SIGNS
   // What is known from before the log begins may have had signs that are gone.
-  const first = kept.events[0]?.at
-  const isGone = kept.signs === undefined && first !== undefined && (from === null || from > first)
+  const [first, last] = [kept.events[0]?.at, kept.events.at(-1)?.at]
+  const isGone =
+    kept.signs === undefined
+      ? first !== undefined && (from === null || from > first)
+      : // Another log, and nobody knows what came between the two.
+        last !== undefined && from !== null && from > last
   const next = withNotes(
     {
       ...before,

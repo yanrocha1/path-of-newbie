@@ -388,10 +388,10 @@
   },
   "styles/poe2-panels.css": {
     "colour": 1,
-    "letter": 6,
+    "letter": 5,
     "space": 4,
     "shadow": 1,
-    "oldName": 5
+    "oldName": 3
   },
   "styles/poe2-parts.css": {
     "letter": 13,

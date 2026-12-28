@@ -25,19 +25,18 @@ function OwnerList({ ids, onDone }: { ids: readonly string[]; onDone: () => void
   return (
     <>
       <p className="muted">{t('atlasOwnerHelp')}</p>
-      <div className="named-points">
+      <div className="mr-line ar-owners">
         {ids.map((id) => (
-          <button
+          <Button
             key={id}
-            type="button"
-            aria-pressed={id === current}
+            chosen={id === current}
             onClick={() => {
               chooseAtlas(id)
               onDone()
             }}
           >
             {entry(atlases[id]!)}
-          </button>
+          </Button>
         ))}
       </div>
     </>

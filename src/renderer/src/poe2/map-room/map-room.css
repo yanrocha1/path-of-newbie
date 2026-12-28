@@ -23,7 +23,7 @@
   font: var(--poe2-letter-2);
 }
 .mr-room[data-tall-foot] {
-  --strip: calc(var(--poe2-unit) * 5);
+  --strip: max(62px, calc(var(--poe2-unit) * 5));
 }
 .mr-size {
   height: 100%;

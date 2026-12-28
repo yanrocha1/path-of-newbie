@@ -5,6 +5,7 @@ import {
   type AtlasTree
 } from '../../../../shared/poe2/atlas'
 import { useText } from '../i18n/use-text'
+import { Button } from '../system/Button'
 import type { AtlasProgress } from './atlas-progress'
 import { useAtlasWords } from './use-atlas-words'
 
@@ -32,17 +33,17 @@ export function ApartLines(props: Apart): React.JSX.Element {
     return node.options[at]?.name || t('atlasOption', { n: at + 1 })
   }
   return (
-    <div className="named-points">
+    <div className="mr-line">
       {pointsApart(props).map(({ point, asked, chosen }) => {
         const node = props.tree.nodes[String(point)]
         return node ? (
-          <button key={point} type="button" onClick={() => props.onOpen(point)}>
+          <Button key={point} onClick={() => props.onOpen(point)}>
             {t('atlasOptionApartLine', {
               point: pointTitle(node, props.numbers.get(point)),
               asked: optionName(node, asked),
               chosen: optionName(node, chosen)
             })}
-          </button>
+          </Button>
         ) : null
       })}
     </div>

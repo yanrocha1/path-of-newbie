@@ -99,27 +99,6 @@
   }
 }
 
-/* Points and routes to press, in a dialog. */
-@scope (.poe2) to (.poe2-native) {
-  .named-points {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--poe2-space-1);
-    max-height: 176px;
-    margin-top: var(--poe2-space-2);
-    overflow: auto;
-  }
-  .named-points button {
-    padding: var(--poe2-space-1) var(--poe2-space-2);
-    border: 1px solid var(--poe2-line);
-    font-size: 14px;
-  }
-  .named-points button:hover,
-  .named-points button[aria-pressed='true'] {
-    border-color: var(--poe2-hot);
-    color: var(--poe2-hot);
-  }
-}
 @container panel (max-width: 580px) {
   .poe2 .intro {
     padding-bottom: var(--poe2-space-4);

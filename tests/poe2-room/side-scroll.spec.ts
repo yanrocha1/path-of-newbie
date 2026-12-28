@@ -17,8 +17,8 @@ const PAGES = [
   'strong',
   'drawing',
   'bothSides',
-  'oneAtlas',
-  'takenAgain'
+  'joined',
+  'newLeague'
 ]
 
 const executablePath = process.env.ORCA_FIXTURES_BROWSER

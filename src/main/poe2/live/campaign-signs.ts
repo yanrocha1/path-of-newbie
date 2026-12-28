@@ -62,16 +62,18 @@ export function withNotes(kept: CampaignSigns, notes: readonly LogNote[]): Campa
     }
   }
   for (const note of notes) {
-    if (note.is === 'opened') {
-      area = null
-    } else if (note.is === 'place') {
+    if (note.is === 'place') {
       const isSame = area === note.code
       area = note.code
       if (!isSame && isPointPlace(area)) {
         add({ at: note.at, is: 'place', area })
       }
+    } else if (note.is === 'points') {
+      add({ at: note.at, is: 'points', area })
+    } else if (note.is === 'act' || note.is === 'trial') {
+      add({ at: note.at, is: note.is, n: note.n, area })
     } else {
-      add({ ...note, area })
+      area = null
     }
   }
   if (found.length === 0) {

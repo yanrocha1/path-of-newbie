@@ -20,6 +20,10 @@ export type HelpChoices = {
   readonly suggests: boolean
   /** And may do it without asking. */
   readonly byItself: boolean
+  /** The settings of the game the person already answered about, by when it wrote them. */
+  readonly seenAt: number
+  /** They use another filter on purpose. */
+  readonly quietOther: boolean
 }
 
 export const FIRST_CHOICES: HelpChoices = {
@@ -30,7 +34,9 @@ export const FIRST_CHOICES: HelpChoices = {
   vendors: true,
   turnedOff: false,
   suggests: true,
-  byItself: false
+  byItself: false,
+  seenAt: 0,
+  quietOther: false
 }
 /** Who turned something off does not have it on again for a damaged file. */
 const DAMAGED: HelpChoices = { ...FIRST_CHOICES, vendors: false, suggests: false }
@@ -48,9 +54,8 @@ export function helpChoices(folder: string) {
   return {
     async read(): Promise<HelpChoices> {
       try {
-        const { on, base, todo, todoAbout, vendors, turnedOff, suggests, byItself } = object(
-          await readText(file)
-        )
+        const saved = object(await readText(file))
+        const { on, base, todo, todoAbout, vendors, turnedOff, suggests, byItself } = saved
         return {
           on: on === true,
           base: typeof base === 'string' ? base : null,
@@ -60,6 +65,8 @@ export function helpChoices(folder: string) {
           // Before 0.6.1 nobody was asked: it comes on with the filter.
           suggests: suggests !== false,
           byItself: byItself === true,
+          seenAt: typeof saved.seenAt === 'number' ? saved.seenAt : 0,
+          quietOther: saved.quietOther === true,
           // Before 0.6 only a filter that was once on left its base behind.
           turnedOff: on !== true && (turnedOff === true || typeof base === 'string')
         }

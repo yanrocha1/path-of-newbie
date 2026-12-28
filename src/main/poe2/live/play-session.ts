@@ -1,5 +1,6 @@
 import type { LiveState } from '../../../shared/poe2/live'
 import type { LiveMemory } from './live-memory'
+import { isoOf } from './log-events'
 import type { LogWatch } from './log-watch'
 import type { readNewEvents } from './new-events'
 import { OwnDeath } from './own-death'
@@ -13,6 +14,7 @@ type Read = NonNullable<Awaited<ReturnType<typeof readNewEvents>>>
 export class PlaySession {
   private readonly death = new OwnDeath()
   private readonly clock: PlayClock
+  private launched: string | null = null
 
   constructor(folder: string) {
     this.clock = new PlayClock(folder)
@@ -20,9 +22,14 @@ export class PlaySession {
 
   hear(read: Read, rebuilt: Rebuilt | null): void {
     this.clock.hear(read.heard)
+    this.launched = read.notes.findLast(({ is }) => is === 'launched')?.at ?? this.launched
     if (rebuilt) {
       this.death.hear(read.deaths, rebuilt)
     }
+  }
+
+  launchedAt(): number | null {
+    return Date.parse(isoOf(this.launched ?? '') ?? '') || null
   }
 
   async look(watch: LogWatch, memory: LiveMemory | null, rebuilt: Rebuilt | null): Promise<void> {

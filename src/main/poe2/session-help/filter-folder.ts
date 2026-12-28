@@ -25,8 +25,10 @@ export type FiltersThere = {
   readonly isOursInUse: boolean
   /** It was left with another one than the app's. False also when it does not say. */
   readonly isOtherInUse: boolean
-  /** The game says it could not load the app's filter as it is now. */
+  /** The app's was chosen, but the game says that what it loaded is another. */
   readonly hasFailed: boolean
+  /** What the settings say of the filter, to tell a whole reading from one cut in the middle. */
+  readonly said: string
   /** When the game last wrote its settings, and when the app's file last changed. */
   readonly saidAt: number | null
   readonly oursAt: number | null
@@ -109,17 +111,21 @@ export function filterFolder(person: PersonFolders) {
       ({ mtimeMs }) => mtimeMs,
       () => null
     )
-    const isRefused = /^(?:false|0)$/i.test(valueOf('item_filter_loaded_successfully') ?? '')
-    const isSaid = (file: string): boolean =>
-      said !== undefined &&
-      [file, file.replace(/\.filter$/i, '')].some((one) => samePath(one, said))
+    // The name of the filter it loaded. What it writes when none loads nobody saw yet.
+    const loaded = valueOf('item_filter_loaded_successfully')
+    const isNamed = (name: string | undefined, file: string): boolean =>
+      name !== undefined &&
+      [file, file.replace(/\.filter$/i, '')].some((one) => samePath(one, name))
+    const isSaid = (file: string): boolean => isNamed(said, file)
+    const isOtherLoaded = Boolean(loaded) && !isNamed(loaded, FILTER_FILE)
     return {
       bases,
       inUse: bases.find(({ id }) => isSaid(partsOf(id).at(-1) ?? id))?.id ?? null,
       isOursInUse: isSaid(FILTER_FILE),
       isOtherInUse: said !== undefined && said !== '' && !isSaid(FILTER_FILE),
       // Of the file before the last change it says nothing.
-      hasFailed: isRefused && isSaid(FILTER_FILE) && oursAt !== null && settings!.at > oursAt,
+      hasFailed: isOtherLoaded && isSaid(FILTER_FILE) && oursAt !== null && settings!.at > oursAt,
+      said: JSON.stringify([said, loaded]),
       saidAt: settings?.at ?? null,
       oursAt,
       hasOurs: isAsWritten(await ours(path.join(folder, FILTER_FILE)))

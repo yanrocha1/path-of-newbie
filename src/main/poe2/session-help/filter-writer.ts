@@ -13,7 +13,7 @@ import type { filterCleaner } from './filter-cleaner'
 import type { FilterFolder } from './filter-folder'
 import type { StepOf } from './filter-steps-file'
 import { filterText, withUnder } from './filter-text'
-import { todoLeft, wrongInGame } from './filter-in-game'
+import { areTheSame, todoLeft, wrongInGame } from './filter-in-game'
 import { todoAfter } from './filter-todo'
 import type { HelpChoices } from './session-help-file'
 import type { HelpedPerson, pieceStatuses } from './piece-statuses'
@@ -44,6 +44,8 @@ export function filterWriter(of: {
   const { files, cleaner, statuses, person, kept, choose } = of
   let there: Awaited<ReturnType<FilterFolder['look']>> = null
   let hasLooked = false
+  /** The last two readings of the game's settings say the same. */
+  let isSure = false
   let trouble: FilterTrouble | null = null
   let isWorking = false
   let last: Written | null = null
@@ -53,7 +55,9 @@ export function filterWriter(of: {
   let isRebasing = false
 
   const wrong = (): FilterState['inGame'] =>
-    kept().on && isMade && trouble === null ? wrongInGame(kept(), there, of.isGameOpen()) : null
+    kept().on && isMade && isSure && trouble === null
+      ? wrongInGame(kept(), there, of.isGameOpen())
+      : null
 
   const state = (): NowOfWriter => ({
     on: kept().on,
@@ -87,8 +91,12 @@ export function filterWriter(of: {
     )
   })
 
+  const saw = (now: typeof there): void => {
+    isSure = areTheSame(there, now)
+    there = now
+  }
   async function look(): Promise<void> {
-    there = await files.look()
+    saw(await files.look())
     hasLooked = true
     await settle()
   }
@@ -96,7 +104,7 @@ export function filterWriter(of: {
   async function write(text: string): ReturnType<FilterFolder['write']> {
     const done = await files.write(text)
     if (done === 'new' || done === 'changed') {
-      there = (await files.look()) ?? there
+      saw((await files.look()) ?? there)
     }
     return done
   }
@@ -258,7 +266,8 @@ export function filterWriter(of: {
     trouble: (): FilterTrouble | null => trouble,
     /** Whether the game says something new of the filter, without writing anything. */
     async glance(): Promise<void> {
-      await ((await files.saidAt()) === (there?.saidAt ?? null) ? settle() : look())
+      const isRead = isSure && (await files.saidAt()) === (there?.saidAt ?? null)
+      await (isRead ? settle() : look())
     },
     /** The person did it, or wants to hear no more of it until the game says it again. */
     seen: (isOnPurpose = false): Promise<void> =>

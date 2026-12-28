@@ -35,7 +35,7 @@ export function marksDesk(desk: {
       const shown = plain?.read.characters.find(({ key }) => key === plain.read.current)
       const now = plain && {
         ...plain,
-        points: withSets(plain.points, plain.build, shown?.level ?? null)
+        points: withSets(plain.points, plain.build, shown?.level ?? null, shown?.enteredAt)
       }
       const memory = now && next(now)
       if (now && memory) {

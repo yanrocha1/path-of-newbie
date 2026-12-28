@@ -1,11 +1,10 @@
-import { backInOrder, isSafe, putInOrder, wayThrough, type PointStep } from './set-order'
+import { backInOrder, fallsWith, isSafe, putInOrder, wayThrough, type PointStep } from './set-order'
 import {
   asHeld,
   countSets,
   keyOf,
   MOST_SLOTS,
   put,
-  standing,
   toGiveBack,
   toPut,
   without,
@@ -48,7 +47,6 @@ export function changeTree(
     readonly sort?: (all: readonly PointIn[]) => readonly PointIn[]
   } = {}
 ): TreeChange {
-  const { tree, starts } = ground
   const { sort = (all) => all, ...rest } = order
   const to = asHeld(ground, from, target)
   const most = countSets(from).points + free
@@ -73,19 +71,20 @@ export function changeTree(
       giveBack(safe)
       continue
     }
-    const before = standing(tree, now, starts)
     const hanging = back
       .map((one) => ({
         one,
-        falls: standing(tree, without(now, one), starts).loose.filter(before.has)
+        falls: fallsWith(ground, now, one)
       }))
       .toSorted((a, b) => a.falls.length - b.falls.length)
     const { one: bridge, falls } = hanging[0]!
     const isFalling = new Set(falls.map(keyOf))
     // A point that changes set has to come out before it goes in the other.
-    const open = more.filter(({ id, set }) => {
+    // One that already came out for a while is no way around: it would come out and go in forever.
+    const open = more.filter((one) => {
+      const { id, set } = one
       const held = now.get(id)
-      return held === undefined || (held !== 0 && set !== 0)
+      return !again.includes(one) && (held === undefined || (held !== 0 && set !== 0))
     })
     const around = wayThrough(ground, without(now, bridge), [...open, ...falls], (one) =>
       isFalling.has(keyOf(one))

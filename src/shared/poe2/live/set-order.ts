@@ -13,22 +13,43 @@ import {
   type SetId
 } from './weapon-sets'
 
-/** The point and what hangs only from it, the farthest first: given back in this order, nothing is ever
- *  left loose. */
-export function backWith(
-  { tree, starts }: Ground,
-  placed: Placed,
-  one: PointIn
-): readonly PointIn[] {
-  const before = standing(tree, placed, starts)
-  const after = standing(tree, without(placed, one), starts)
-  const falling = after.loose.filter(before.has)
-  return backInOrder({ tree, starts }, placed, [...falling, one])
+const plainOf = (placed: Placed): Placed => new Map([...placed.keys()].map((id) => [id, 0]))
+
+/** What was joined and no longer is, set by set and also in the plain tree: a point supposed in the wrong
+ *  set still hangs from somewhere in the game. */
+function fallen({ tree, starts }: Ground, before: Placed, after: Placed): readonly PointIn[] {
+  const stood = standing(tree, before, starts)
+  const bySet = new Set(standing(tree, after, starts).loose.filter(stood.has).map(keyOf))
+  if (stood.loose.length === 0) {
+    // All of it stands by the sets, which is more than standing in the plain tree.
+    return unitsOf(after).filter((one) => bySet.has(keyOf(one)))
+  }
+  const wasIn = standing(tree, plainOf(before), starts)
+  const cut = new Set(standing(tree, plainOf(after), starts).loose.filter(wasIn.has).map(keyOf))
+  return unitsOf(after).filter((one) => bySet.has(keyOf(one)) || cut.has(keyOf({ ...one, set: 0 })))
 }
 
-/** These, each before what it hangs from. What was loose already holds nothing back. */
+/** What giving this one back leaves loose, with all that those were holding in their turn. */
+export function fallsWith(ground: Ground, placed: Placed, one: PointIn): readonly PointIn[] {
+  const all: PointIn[] = []
+  let now = without(placed, one)
+  for (let more = fallen(ground, placed, now); more.length > 0;) {
+    all.push(...more)
+    now = more.reduce(without, now)
+    more = fallen(ground, placed, now)
+  }
+  return all
+}
+
+/** The point and what hangs only from it, the farthest first: given back in this order, nothing is ever
+ *  left loose. */
+export function backWith(ground: Ground, placed: Placed, one: PointIn): readonly PointIn[] {
+  return backInOrder(ground, placed, [...fallsWith(ground, placed, one), one])
+}
+
+/** These, each before what it hangs from. */
 export function backInOrder(
-  { tree, starts }: Ground,
+  ground: Ground,
   placed: Placed,
   all: readonly PointIn[]
 ): readonly PointIn[] {
@@ -36,7 +57,7 @@ export function backInOrder(
   const order: PointIn[] = []
   let now = placed
   while (left.length > 0) {
-    const at = left.findIndex((one) => isSafe({ tree, starts }, now, one))
+    const at = left.findIndex((one) => isSafe(ground, now, one))
     if (at === -1) {
       // What is to stay hangs from them: who asks has to look at it.
       return [...order, ...left]
@@ -51,13 +72,12 @@ export function backInOrder(
 /** The point, out of every set, and all that hangs only from it: the farthest first, as the game lets
  *  them be given back. */
 export function leavingIn(ground: Ground, placed: Placed, id: number): readonly number[] {
-  const before = standing(ground.tree, placed, ground.starts)
   const left = new Map(placed)
   const gone = [id]
   for (const one of gone) {
     left.delete(one)
-    for (const loose of standing(ground.tree, left, ground.starts).loose) {
-      if (before.has(loose) && !gone.includes(loose.id)) {
+    for (const loose of fallen(ground, placed, left)) {
+      if (!gone.includes(loose.id)) {
         gone.push(loose.id)
       }
     }
@@ -67,10 +87,8 @@ export function leavingIn(ground: Ground, placed: Placed, id: number): readonly 
 }
 
 /** Whether giving this one back leaves everything else as joined as it is. */
-export function isSafe({ tree, starts }: Ground, placed: Placed, one: PointIn): boolean {
-  const before = standing(tree, placed, starts)
-  return !standing(tree, without(placed, one), starts).loose.some(before.has)
-}
+export const isSafe = (ground: Ground, placed: Placed, one: PointIn): boolean =>
+  fallsWith(ground, placed, one).length === 0
 
 /** The shortest way through these to one of those wanted, from what stands. */
 export function wayThrough(

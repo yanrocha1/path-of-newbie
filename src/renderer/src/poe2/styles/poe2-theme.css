@@ -78,6 +78,8 @@ html:root {
   /* As wide as Orca lets a message be. */
   --poe2-chat-column: 746px;
   --poe2-gutter: 48px;
+  /* The painting of the class beside words and buttons that leave it little room: one size for all 37. */
+  --poe2-art-narrow: 26%;
   --poe2-bar: 76px;
   /* The one corner of the app: cut on two opposite sides, as on its main button. */
   --poe2-corner: 9px 0;

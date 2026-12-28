@@ -447,6 +447,10 @@
     gap: var(--poe2-space-2);
     padding: var(--poe2-space-3) var(--poe2-space-4) var(--poe2-space-1);
   }
+  /* The switch of the two views ends before the painting begins. */
+  .poe2 .lv-way > .class-art {
+    width: var(--poe2-art-narrow);
+  }
   .poe2 .lv-way > header {
     gap: var(--poe2-space-1);
     min-height: 231px;

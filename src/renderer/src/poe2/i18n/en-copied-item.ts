@@ -60,10 +60,7 @@ export const enCopiedItem: Record<keyof typeof ptCopiedItem, string> = {
   copiedBase: 'but the base is useful to people who craft.',
   copiedBestForOthers: 'but it is good for another build:',
   copiedUnsureSale: 'but one line may be good, and the text does not say how good.',
-  copiedNoSign:
-    'It does not improve your build. The app has no value for it, and I saw no sign that it sells well.',
-  copiedOtherNoSign:
-    'It is not for your build. The app has no value for it, and I saw no sign that it sells well.',
+  copiedNoSign: 'The app has no value for it, and I saw no sign that it sells well.',
   copiedSaleUnknown: 'The app does not know if someone else would pay for it.',
 
   copiedEnglishText:

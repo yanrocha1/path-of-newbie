@@ -26,7 +26,7 @@ export function saySale(sale: 'sell' | 'may-sell', { t }: Poe2Texts): Omit<Copie
   return { tone: 'keep', icon: 'shop', answer: t(sale === 'sell' ? 'copiedSell' : 'copiedMaySell') }
 }
 
-/** The person is told to leave it or to sell it: what another build of theirs would take back. */
+/** Told to leave it or to sell it, or with no sign of a value: what another build of theirs takes back. */
 export const isLetGo = ({ answer, sale: signs }: CopiedResult, sale: ItemSale): boolean =>
   (answer === 'not-better' || answer === 'other-build') &&
   (sale === 'sell' || sale === 'leave' || (sale === 'unknown' && signs?.answer === 'vendor'))
@@ -63,7 +63,7 @@ export function sayNotForYou(result: CopiedResult, sale: ItemSale, texts: Poe2Te
 }
 
 function bySigns(result: CopiedResult, first: string, { t }: Poe2Texts): CopiedSaid {
-  const { answer, sale } = result
+  const { sale } = result
   switch (sale?.answer) {
     case 'check-price':
     case 'maybe': {
@@ -75,12 +75,13 @@ function bySigns(result: CopiedResult, first: string, { t }: Poe2Texts): CopiedS
         text: why ? `${first}, ${t(why)}` : first
       }
     }
+    // No good sign is no price: only a value ever says to leave it.
     case 'vendor':
       return {
         tone: 'quiet',
         icon: 'close',
-        answer: t('copiedVendor'),
-        text: t(answer === 'other-build' ? 'copiedOtherNoSign' : 'copiedNoSign')
+        answer: first,
+        text: t('copiedNoSign')
       }
     default:
       return {

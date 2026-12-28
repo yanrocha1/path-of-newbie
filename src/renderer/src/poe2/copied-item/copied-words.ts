@@ -69,20 +69,21 @@ const isForYou = ({ answer }: CopiedResult): boolean =>
 export type MeasuredCard = Pick<
   CopiedItemCard,
   'about' | 'price' | 'worth' | 'asksWorth' | 'serves'
-> & {
-  readonly result: CopiedResult
-}
-
-/** Looked for, and nobody sells one: a rare thing is not a worthless one, whatever its modifiers say. */
-const withoutLeave = (result: CopiedResult): CopiedResult =>
-  result.sale?.answer === 'vendor' ? { ...result, sale: null } : result
+> &
+  Partial<Pick<CopiedItemCard, 'head'>> & {
+    readonly result: CopiedResult
+  }
 
 export function sayCopied(card: MeasuredCard, texts: Poe2Texts): CopiedSaid {
-  const { serves, about, worth } = card
-  const result = worth?.is === 'none' ? withoutLeave(card.result) : card.result
+  const { serves, about, result, worth, price } = card
   const sale = saleOf({ ...card, missed: result.missed })
   if (about) {
-    return withMissed(sayAbout(about, sale, !card.worth, texts), result, sale, texts)
+    return withMissed(
+      sayAbout(about, sale, !worth && price?.is !== 'price', texts),
+      result,
+      sale,
+      texts
+    )
   }
   const said = sayWith(result, sale, texts)
   return serves && isLetGo(result, sale)
@@ -92,12 +93,10 @@ export function sayCopied(card: MeasuredCard, texts: Poe2Texts): CopiedSaid {
 
 /** All that may be said of it, whatever its value turns out to be. */
 export const sayAnyCopied = (card: MeasuredCard, texts: Poe2Texts): readonly CopiedSaid[] =>
-  [card.result, withoutLeave(card.result)].flatMap((result) =>
-    ITEM_SALES.map((sale) =>
-      card.about
-        ? withMissed(sayAbout(card.about, sale, true, texts), result, sale, texts)
-        : sayWith(result, sale, texts)
-    )
+  ITEM_SALES.map((sale) =>
+    card.about
+      ? withMissed(sayAbout(card.about, sale, true, texts), card.result, sale, texts)
+      : sayWith(card.result, sale, texts)
   )
 
 /** Of what nobody wears, the lines matter more than what it is: beside a value there is only room for them. */

@@ -32,6 +32,19 @@ Medido nas sementes 101 a 105, 2.500 itens por mercado, quando o valor passou a 
 - O mercado inventado quase não tem muitas iscas iguais no mesmo item, que foi o caso real. Esse está em `belt-sold-cheap.test.ts`.
 - No mercado diferente o teste acusa, antes e depois, um limite passado. Antes era o de preço acima do dobro. Agora é o erro mediano da confiança boa, 71%, com só 1% dos itens nela.
 
+### Dois baratos não derrubam o preço: antes → depois
+
+Mesmas sementes, quando um ou dois anúncios muito abaixo dos outros deixaram de começar a faixa. "Antes" é o "depois" da tabela acima.
+
+| Mercado   | Baixo     | Alto      | Diz algum valor | Diz um preço | Preço abaixo de 70% | Preço acima do dobro |
+| --------- | --------- | --------- | --------------- | ------------ | ------------------- | -------------------- |
+| Comum     | 13% → 12% | 37% → 39% | 93% → 93%       | 47% → 45%    | 9% → 8%             | 8% → 7%              |
+| Diferente | 10% → 9%  | 50% → 52% | 83% → 83%       | 21% → 18%    | 5% → 4%             | 5% → 4%              |
+| Cheio     | 30% → 30% | 21% → 22% | 98% → 98%       | 65% → 64%    | 23% → 23%           | 6% → 6%              |
+
+- O que passou a sair alto tem confiança baixa, sem preço para anunciar. O preço que o app manda anunciar erra igual ou menos, para os dois lados.
+- No mercado diferente o teste acusa o mesmo limite de antes.
+
 ## Mostrar menos do que vale: antes → depois
 
 "Baixo" é o valor mostrado (o meio da faixa, ou o número de "a partir de") abaixo de 70% do verdadeiro. "Alto" é acima do dobro. "No máximo" são os itens com duas linhas ou mais perto do máximo.

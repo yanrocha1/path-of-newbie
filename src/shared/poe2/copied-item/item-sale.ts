@@ -1,5 +1,4 @@
 import { shownAmount, type InCoin } from '../prices'
-import type { TrustReason } from '../trade/trust'
 import type { CopiedItemCard } from './copied-item'
 
 /** What the value found for a copied item says of selling it. `unknown`: there is no value, so only its
@@ -11,11 +10,10 @@ export const ITEM_SALES: readonly ItemSale[] = ['sell', 'may-sell', 'leave', 'lo
 /** In exalted. */
 const LEAST_TO_SELL = 1
 
-/** Of a value like these, that it is low says nothing of the item. */
-const UNSURE_LOW: readonly TrustReason[] = ['few-sellers', 'odd-coin', 'no-rate', 'unknown-mod']
-
 type Valued = Pick<CopiedItemCard, 'price' | 'worth' | 'asksWorth'> &
-  Partial<Pick<CopiedItemCard, 'missed'>>
+  Partial<Pick<CopiedItemCard, 'missed'>> & {
+    readonly head?: Pick<CopiedItemCard['head'], 'rarity'>
+  }
 
 /** The least that is asked, in exalted; null when the app has no rate to tell it by. */
 function leastAsked({ price, worth }: Valued): { least: number | null; isSure: boolean } | null {
@@ -47,18 +45,21 @@ function leastAsked({ price, worth }: Valued): { least: number | null; isSure: b
   }
 }
 
-/** Too little is known to say that it is worth nothing. */
-function mayBeMore(worth: Extract<NonNullable<Valued['worth']>, { is: 'range' }>): boolean {
-  const { atLeast, trust, why, glut, high, currency, also } = worth
-  const most = [{ high, currency }, ...(also ?? [])].find((one) => one.currency === 'exalted')?.high
-  // Far apart, the first of them says nothing: the last one still sells.
-  const isWide = !glut && most !== undefined && shownAmount(most) >= LEAST_TO_SELL
-  return atLeast === true || (trust === 'low' && (UNSURE_LOW.includes(why) || isWide))
+/** The one rule of telling to leave it, for every way a value comes: only what is asked at once, low and to
+ *  be trusted, for one just like it. What comes in piles is always the same, so its price in the file says
+ *  so too; the price of the name of a unique does not. */
+function isWorthLittle({ worth, price, head, missed = [] }: Valued): boolean {
+  if (missed.length > 0) {
+    return false
+  }
+  return worth
+    ? worth.is === 'range' && worth.trust !== 'low' && worth.atLeast !== true
+    : price?.is === 'price' && !price.uncertain && head !== undefined && head.rarity !== 'unique'
 }
 
 /** The one rule of whether it is worth selling, for every place that says it. */
 export function saleOf(card: Valued): ItemSale {
-  const { worth, asksWorth, missed = [] } = card
+  const { worth, asksWorth } = card
   if (worth ? worth.is === 'looking' || worth.is === 'queued' : asksWorth) {
     return 'looking'
   }
@@ -67,14 +68,9 @@ export function saleOf(card: Valued): ItemSale {
     return 'unknown'
   }
   const { least, isSure } = asked
-  return least === null
-    ? 'may-sell'
-    : shownAmount(least) < LEAST_TO_SELL
-      ? // It is worth more than the ones that ask so little, or may be for a line not understood.
-        missed.length > 0 || (worth?.is === 'range' && mayBeMore(worth))
-        ? 'may-sell'
-        : 'leave'
-      : isSure
-        ? 'sell'
-        : 'may-sell'
+  if (least !== null && shownAmount(least) < LEAST_TO_SELL) {
+    // A low number that is not to be trusted says nothing, and one of the name alone even less.
+    return isWorthLittle(card) ? 'leave' : worth?.is === 'range' ? 'may-sell' : 'unknown'
+  }
+  return least !== null && isSure ? 'sell' : 'may-sell'
 }

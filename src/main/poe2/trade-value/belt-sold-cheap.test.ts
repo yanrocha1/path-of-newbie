@@ -140,6 +140,66 @@ it('is not worthless because the cheapest are in a coin that costs nothing', asy
   expect(saleOf({ worth })).toBe('may-sell')
 })
 
+const FAR_ABOVE = [22, 23, 23, 24, 25, 25, 25, 25]
+it.each([
+  ['25 for sale', [0.5, 0.5, ...FAR_ABOVE], 25],
+  ['two at 1', [1, 1, ...FAR_ABOVE], 25],
+  ['200 for sale', [0.5, 0.5, ...FAR_ABOVE], 200],
+  ['only two others, of few', [0.5, 0.5, 22, 23], 4],
+  ['only two others, of many', [0.5, 0.5, 22, 23], 200],
+  ['others that hardly agree', [0.5, 0.5, 22, 23, 40, 60], 200]
+])('is not brought down by two cheap ones: %s', async (_what, asked, total) => {
+  sells(asked, total)
+  const worth = (await worthOf(BELT)) as Range
+  expect(worth.low).toBe(22)
+  expect(saleOf({ worth })).not.toBe('leave')
+})
+
+it.each([
+  ['one alone far above two', [0.5, 0.5, 22], 25],
+  ['two and a third in between', [0.5, 0.5, 0.9, ...FAR_ABOVE.slice(1)], 200],
+  ['three together', [0.5, 0.5, 0.5, ...FAR_ABOVE.slice(1)], 200]
+])('in doubt gives no low price to go by: %s', async (_what, asked, total) => {
+  sells(asked, total)
+  const worth = (await worthOf(BELT)) as Range
+  expect(worth.trust).toBe('low')
+  expect(saleAdvice(worth)).toEqual({ is: 'high' })
+})
+
+it('of ads in a coin nobody can compare, or already gone, knows nothing', async () => {
+  sells([3, 3, 4, 4], 40, 'pretend-coin')
+  const worth = await worthOf(BELT)
+  expect(worth.is).toBe('no-price')
+  expect(saleOf({ worth })).toBe('unknown')
+})
+
+it('one in a coin without a rate does not make tens that cost nothing worth listing', async () => {
+  site.replies.search = found(10, 500)
+  site.replies.fetch = read(
+    ...Array.from({ length: 9 }, () => ad(1, 'exalted')),
+    ad(1, 'pretend-coin')
+  )
+  const worth = await worthOf(BELT)
+  expect(worth).toMatchObject({ is: 'range', trust: 'high', glut: true })
+  expect(saleOf({ worth })).toBe('leave')
+})
+
+it('found only by letting one of its lines go is never told to be left', async () => {
+  const text =
+    'Item Class: Belts\nRarity: Rare\nDoom Loop\nHeavy Belt\n--------\nItem Level: 79\n--------\n+50 to maximum Life\n+38 to maximum Mana'
+  const desk = open()
+  sells([])
+  expect(await worthOf(text, desk)).toMatchObject({ is: 'none', canCheck: true })
+  sells([0.5, 0.5, 0.5, 0.6, 0.6, 0.6], 40)
+  const worth = (await desk.askedByAi(text, true, {
+    search: async (query) =>
+      (await createTradeSite(site.address).search(query, 'Pretend League')) as never,
+    read: async (one) => (await createTradeSite(site.address).read(one)) as never
+  })) as Range
+  expect(worth).toMatchObject({ is: 'range', trust: 'low', why: 'without-one' })
+  expect(saleOf({ worth })).toBe('may-sell')
+})
+
 const LINES = '--------\nItem Level: 79\n--------\n+50 to maximum Life\n+40 to maximum Mana'
 it.each([
   ['a plain base', BELT],

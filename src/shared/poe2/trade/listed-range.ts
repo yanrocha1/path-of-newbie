@@ -3,7 +3,7 @@ import { PRICE_CURRENCIES, type PriceCurrency } from '../prices/price-file'
 import type { AdValues } from './ad-values'
 import { isWorse, type Likeness } from './likeness'
 import type { TradeQuery } from './trade-link'
-import { ENOUGH_ALIKE, trustOf, type Trusted } from './trust'
+import { ENOUGH_ALIKE, FAR_BELOW, trustOf, type Trusted } from './trust'
 
 /** One thing for sale, as the site answers it, without anything that says who sells it. */
 export type Listed = {
@@ -111,20 +111,35 @@ function oneOfEach(ads: readonly Ask[]): readonly Ask[] {
     .filter(({ seller }) => seller === null || (!seen.has(seller) && seen.add(seller)))
 }
 
-/** Where the price begins: the first ad with enough others near it. One alone far below may be bait, a
- *  mistake or a bargain. Zero when nobody is near anybody. */
+/** How many ask about as much as this one, the ones after it far above; all count when nobody is far. */
+function peopleFrom(ads: readonly Ask[], from: number): number {
+  const beyond = ads.findIndex(({ asks }) => asks > ads[from]!.asks * FAR)
+  return beyond === -1 ? Infinity : beyond - from
+}
+
+/** Where the price begins: the first ad with enough others near it. One or two far below the rest may be
+ *  bait, a mistake or a bargain. Zero when nobody is near anybody. */
 function whereItBegins(ads: readonly Ask[], total: number): number {
   const isScarce = total < ENOUGH_ALIKE
   const nearby = isScarce ? NEAR_OF_FEW : NEAR
-  const enough = ads.length >= MANY_SELLERS && !isScarce ? TOGETHER : TOGETHER_OF_FEW
-  const firstWith = (ofOld: number): number =>
+  const usual = ads.length >= MANY_SELLERS && !isScarce ? TOGETHER : TOGETHER_OF_FEW
+  const firstWith = (enough: number, ofOld: number, after = 0): number =>
     ads.findIndex(({ asks }, from) => {
       const near = ads.slice(from).filter((one) => one.asks <= asks * nearby)
-      return near.reduce((sum, { isOld }) => sum + (isOld ? ofOld : 1), 0) >= enough
+      return (
+        from >= after && near.reduce((sum, { isOld }) => sum + (isOld ? ofOld : 1), 0) >= enough
+      )
     })
-  const at = firstWith(0.5)
   // Old ads that agree still say more than one alone below them.
-  return Math.max(0, at < 0 ? firstWith(1) : at)
+  const first = [firstWith(usual, 0.5), firstWith(usual, 1), 0].find((at) => at >= 0)!
+  const people = peopleFrom(ads, first)
+  if (people >= TOGETHER) {
+    return first
+  }
+  const next = firstWith(TOGETHER_OF_FEW, 1, first + people)
+  // Most of the ones above must agree: each asking more than the one before is no other price.
+  const above = ads.length - first - people
+  return next >= 0 && Math.min(peopleFrom(ads, next), ads.length - next) > above / 2 ? next : first
 }
 
 /** What people ask, from where a few of them agree. Null when nothing has a price that can be compared.
@@ -240,21 +255,25 @@ function rangeOf(
     only === null ? inExalted(currency) : currency === only ? 1 : null
   const known = comparable(listed, rateOf, now)
   const ads = oneOfEach(known)
-  const begins = whereItBegins(ads, total)
-  const [first, ...rest] = ads.slice(begins)
-  if (!first) {
+  if (ads.length === 0) {
     return null
   }
+  const begins = whereItBegins(ads, total)
+  const [first, ...rest] = ads.slice(begins) as [Ask, ...Ask[]]
   const low = first.asks
   const inRange = [first]
+  const isTwo = peopleFrom(ads, begins) < TOGETHER
   for (const one of rest.slice(0, MOST_IN_RANGE - 1)) {
-    // With nobody near, what the next ones ask is all there is to say.
-    if (inRange.length >= FEW - 1 && one.asks > inRange.at(-1)!.asks * IN_LINE) {
+    // With nobody near, or two that may be bait, what the next ones ask is all there is to say.
+    const isEnough =
+      inRange.length >= FEW || (inRange.length === 2 && !(isTwo && one.asks > low * FAR_BELOW))
+    if (isEnough && one.asks > inRange.at(-1)!.asks * IN_LINE) {
       break
     }
     inRange.push(one)
   }
   const high = inRange.at(-1)!.asks
+  const middle = ads[Math.floor((begins + ads.length) / 2)]!.asks
   const rates = { exalted: rateOf('exalted'), chaos: rateOf('chaos'), divine: rateOf('divine') }
   const said = inCoins({ low, high }, rates, askedIn(inRange))
   if (!said) {
@@ -271,8 +290,10 @@ function rangeOf(
     sellers: ads.length,
     near: near.length,
     below: begins,
+    isTwo,
     width: high / low,
     reach: ads.at(-1)!.asks / low,
+    middle: middle / low,
     total,
     old,
     isOdd,
@@ -288,11 +309,11 @@ function rangeOf(
   // Of a unique the cheapest have the worst numbers, so the first of them is no price for a better one.
   const isMiddle = about.isUnique === true || ads.at(-1)!.asks > low * FAR
   const quick = isMiddle ? Math.sqrt(low * high) : low
-  // Made-up prices and what cannot be compared never say that it is worth nothing.
+  // Made-up prices never say that it is worth nothing, nor do several that cannot be compared.
   const isGlut =
     only === null &&
     !isOdd &&
-    known.length === listed.length &&
+    listed.length - known.length <= 1 &&
     total >= MANY_FOR_SALE &&
     ads.length >= FEW &&
     ads.at(-1)!.asks <= NEXT_TO_NOTHING

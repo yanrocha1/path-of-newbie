@@ -15,14 +15,15 @@ import { NOTHING_KNOWN, type AboutPlayer } from './recommended-options'
 import { RECOMMENDED_CHOICES, RECOMMENDED_MAIN } from './recommended-order'
 import { postponed } from './route-maker'
 
-const [EN, PT] = ['en', 'pt-BR'].map((language) => {
+const bundled = (language: string): AtlasPackage => {
   const url = new URL(`../../../../resources/poe2-atlas/${language}.json`, import.meta.url)
   const read = readAtlasPackage(readFileSync(url, 'utf8'))
   if (!read.ok) {
     throw new Error(read.problem)
   }
   return read.atlas
-}) as [AtlasPackage, AtlasPackage]
+}
+const [EN, PT] = [bundled('en'), bundled('pt-BR')]
 const main = mainTreeOf(EN)!
 const idOf = (name: string): number =>
   Object.values(main.nodes).find((node) => node.name.text === name)!.id
@@ -168,7 +169,7 @@ describe('the option of each choice point', () => {
   })
 
   it('goes with the points the person has, and by the list with both or none', () => {
-    const [desert, mountain] = ['Desert Adept', 'Mountain Adept'].map(idOf) as [number, number]
+    const [desert, mountain] = ['Desert Adept', 'Mountain Adept'].map(idOf)
     const optionWith = (placed: readonly number[]): string | undefined =>
       stepAt('History of the Faridun', placed)?.option
     expect([[], [desert], [mountain], [desert, mountain]].map(optionWith)).toEqual([

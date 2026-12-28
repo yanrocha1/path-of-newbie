@@ -37,17 +37,15 @@ export async function readAtlas(userDataDir: string): Promise<AtlasByLanguage | 
   return readBundledAtlas(path.join(path.dirname(treesDir), 'poe2-atlas'))
 }
 
-/** How the game's log calls each point. Null when this Atlas does not say it, undefined when it was not
+/** How the game's log calls each point, looked for once. Null when this Atlas does not say it or was not
  *  read: the rest of the log is read all the same. */
-async function readAtlasIds(userDataDir: string): Promise<AtlasIds | null | undefined> {
-  try {
-    const both = await readAtlas(userDataDir)
-    return both ? atlasIdsOf(both.en) : undefined
-  } catch (error) {
-    console.error('[poe2] the points of the Atlas were not read', error)
-    return undefined
-  }
-}
-
 export const atlasIdsOnce = (userDataDir: string): (() => Promise<AtlasIds | null>) =>
-  idsOnce(() => readAtlasIds(userDataDir))
+  idsOnce(async () => {
+    try {
+      const both = await readAtlas(userDataDir)
+      return both ? atlasIdsOf(both.en) : undefined
+    } catch (error) {
+      console.error('[poe2] the points of the Atlas were not read', error)
+      return undefined
+    }
+  })

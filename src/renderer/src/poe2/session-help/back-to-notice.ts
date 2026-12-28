@@ -22,6 +22,7 @@ const PLACE: Readonly<Record<NoticeKind, { page: SettingsPageId } | { tab: TabId
   version: { page: 'about' },
   filter: { page: 'filter' },
   vendors: { tab: 'build' },
+  'to-game': { tab: 'build' },
   level: { tab: 'playing' }
 }
 

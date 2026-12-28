@@ -16,6 +16,7 @@ import { ScreenTitle } from '../screens/screen-parts'
 import { TreeMap, type TreeMapControls } from '../tree/TreeMap'
 import { AtlasBuildPanel, useBuildRoute } from './AtlasBuildPanel'
 import { AtlasChosenPoint } from './AtlasChosenPoint'
+import { AtlasNotices } from './AtlasNotices'
 import { AtlasDraftPanel } from './AtlasDraftPanel'
 import { AtlasOwnerRow } from './AtlasOwnerRow'
 import { AtlasPlanPanel } from './AtlasPlanPanel'
@@ -28,7 +29,6 @@ import { toggledDraft, type AtlasDraft } from './atlas-draft'
 import { buildAtlasScene } from './atlas-scene'
 import { pointNumbers } from './route-points'
 import { useAtlasWords } from './use-atlas-words'
-import { noteLossSeen, useAtlasStore } from './atlas-store'
 import '../styles/poe2-panels.css'
 import '../styles/poe2-atlas.css'
 
@@ -37,8 +37,6 @@ type Making = { kind: 'draft'; draft: AtlasDraft } | { kind: 'build' } | null
 
 function MyAtlas({ tree, placed }: { tree: AtlasTree; placed: readonly number[] }) {
   const { t } = useText()
-  const saved = useAtlasStore((state) => state.saved)
-  const isNewLoss = useAtlasStore((state) => state.hasDamaged && state.lossSeen !== true)
   return (
     <>
       <RuledTitle>{t('atlasPlaced')}</RuledTitle>
@@ -46,19 +44,7 @@ function MyAtlas({ tree, placed }: { tree: AtlasTree; placed: readonly number[] 
         <strong>{pointsUsed(tree, placed)}</strong>{' '}
         {tree.pointsUnknown ? t('atlasPlacedUnknown') : t('atlasOfPoints', { total: tree.points })}
       </div>
-      {isNewLoss ? (
-        <div role="alert">
-          <p className="loss">{t('atlasDamaged')}</p>
-          <button type="button" className="action" onClick={noteLossSeen}>
-            {t('atlasDamagedSeen')}
-          </button>
-        </div>
-      ) : null}
-      {saved ? null : (
-        <p className="loss" role="alert">
-          {t('atlasNotSaved')}
-        </p>
-      )}
+      <AtlasNotices />
       {placed.length > 0 ? (
         <button
           type="button"

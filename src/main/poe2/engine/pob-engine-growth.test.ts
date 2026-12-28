@@ -198,23 +198,30 @@ it.runIf(process.platform === 'win32')(
       await controller.loadBuild(BUILD, { cleanAfter: false })
       const taken = controller.getStatus().lastMemory?.privateMB ?? 0
       expect(taken).toBeGreaterThan(0)
-      await controller.close()
-      controller = open(Math.ceil(taken) + 60)
 
-      const pids = new Set<number | null>()
-      for (let level = 1; level <= 100 && pids.size < 2; level += 1) {
-        const text = BUILD.replace('level="60"', `level="${level}"`)
-        // Refused outside of Lua, it ends the process itself: then the next one goes on.
-        const loaded = await controller
-          .loadBuild(text, { cleanAfter: false })
-          .catch((error: { code?: string }) => {
-            if (error.code !== 'WORKER_CRASHED') {
-              throw error
-            }
-          })
-        if (loaded) {
-          expect(loaded.data.stats.phase.level).toBe(level)
-          pids.add(controller.getStatus().pid)
+      // Lua gives some of it back now and then. When it never got to the limit, a lower one is tried.
+      let pids = new Set<number | null>()
+      for (const more of [60, 45, 30]) {
+        await controller.close()
+        controller = open(Math.ceil(taken) + more)
+        pids = new Set()
+        for (let level = 1; level <= 33 && pids.size < 2; level += 1) {
+          const text = BUILD.replace('level="60"', `level="${level}"`)
+          // Refused outside of Lua, it ends the process itself: then the next one goes on.
+          const loaded = await controller
+            .loadBuild(text, { cleanAfter: false })
+            .catch((error: { code?: string }) => {
+              if (error.code !== 'WORKER_CRASHED') {
+                throw error
+              }
+            })
+          if (loaded) {
+            expect(loaded.data.stats.phase.level).toBe(level)
+            pids.add(controller.getStatus().pid)
+          }
+        }
+        if (pids.size === 2) {
+          break
         }
       }
       expect(pids.size).toBe(2)

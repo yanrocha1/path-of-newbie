@@ -6,17 +6,10 @@ import { useAtlasData } from './atlas-data'
 import { toldByGame } from './atlas-from-game'
 import { changeAtlas, placePath, treeProgress, undoAtlas } from './atlas-progress'
 import { offerRoute, putInUse } from './atlas-routes'
-import {
-  atlasOnDisk,
-  chooseAtlas,
-  currentAtlasId,
-  forgetAtlasAnswers,
-  startEmptyAtlas,
-  useAtlasStore
-} from './atlas-store'
+import { atlasOnDisk, forgetAtlasAnswers, useAtlasStore } from './atlas-store'
 import { bothAtlases } from './both-atlases.test-support'
 import { followGameInAtlas } from './follow-game'
-import { line, MONK, person, say, show, WITCH } from './game-lines.test-support'
+import { line, say, show, WITCH } from './game-lines.test-support'
 import { openPointsAgain, pretendPointsFile } from './pretend-points-file.test-support'
 
 const both = bothAtlases()
@@ -138,60 +131,6 @@ it('leaves an option not told out of what is next, until a new route asks for it
   const plan = { ...treeProgress('main').plan!, parts: [{ steps: [choice] }] }
   putInUse(offerRoute({ name: { text: 'x' }, plans: { main: plan }, changed: ['main'] }, 'ai'))
   expect(left()).toEqual([choice.point])
-})
-
-it('keeps apart two characters of the same class who took the same point: they are of two leagues', () => {
-  const people = [person('bia'), person('ana')]
-  show(WITCH, [WITCH], { Witch: ['ana', 'bia'] })
-  say([line(P[0]!, 1, 'ana'), line(P[1]!, 2, 'ana'), line(P[0]!, 9, 'bia')], people)
-  expect(placed()).toEqual([P[0]])
-  // The same when the first one was marked long before the other came.
-  useLive.setState({ state: null })
-  pretendPointsFile()
-  useAtlasData.setState({ atlas: both.pt, both })
-  show(WITCH, [WITCH], { Witch: ['ana', 'bia'] })
-  say([line(P[0]!, 1), line(P[1]!, 2)])
-  say([line(P[0]!, 9, 'bia'), line(P[2]!, 10, 'bia')], [person('bia')])
-  expect(placed()).toEqual([P[0], P[1]])
-})
-
-it('joins two of the same league: what one gave back the other may take', () => {
-  show(WITCH, [WITCH], { Witch: ['ana', 'bia'] })
-  say(
-    [
-      line(P[0]!, 1, 'ana'),
-      line(P[1]!, 2, 'ana'),
-      line(P[1]!, 3, 'bia', false),
-      line(P[1]!, 4, 'bia')
-    ],
-    [person('bia'), person('ana')]
-  )
-  expect(placed()).toEqual([P[0], P[1]])
-})
-
-it('gives each build its own, and one Atlas to two builds only when the person said so', () => {
-  const people = [person('ana'), person('rui', 'monk')]
-  const lines = [line(P[0]!, 1, 'ana'), line(P[1]!, 2, 'rui'), line(P[2]!, 3, null)]
-  show(WITCH, [WITCH, MONK])
-  say(lines, people)
-  expect(placed()).toEqual([P[0]])
-  const witch = currentAtlasId()
-  show(MONK, [WITCH, MONK])
-  expect(placed()).toEqual([P[1]])
-  chooseAtlas(witch)
-  // With one Atlas for both, a line of nobody known is of it too.
-  expect(placed()).toEqual([P[0], P[1], P[2]])
-  startEmptyAtlas()
-  expect(placed()).toEqual([P[1]])
-})
-
-it('waits while only the person can say whose the points are', () => {
-  changeAtlas('main', { placed: [P[0]!] })
-  const again = { ...WITCH, character: { ...WITCH.character, level: 3 } }
-  show({ ...again, source: { ...WITCH.source, importedAt: '2026-12-20' } })
-  const before = useAtlasStore.getState().atlases
-  say([line(P[1]!, 1)])
-  expect(useAtlasStore.getState().atlases).toEqual(before)
 })
 
 it('changes nothing before the file was read, nor tells the AI again of who was forgotten', async () => {

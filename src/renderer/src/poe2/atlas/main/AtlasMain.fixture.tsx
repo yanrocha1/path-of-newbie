@@ -1,12 +1,16 @@
 // The main tree of the Atlas in the window of the app, with the app's own Atlas and invented points.
 // oxlint-disable-next-line no-restricted-imports -- the same window, for other pictures.
 import { build, scene } from '../../chat/ChatPanel.fixture'
+import { summariseBuild } from '../../../../../shared/poe2/build/build-summary'
+import { savedSelection } from '../../../../../shared/poe2/build/build-view'
 import { readAtlasPackage, type AtlasPackage } from '../../../../../shared/poe2/atlas'
 import type { AtlasByLanguage } from '../../../../../shared/poe2/atlas/atlas-ipc'
 import { recommendedPlan } from '../../../../../shared/poe2/atlas-tools/ready-routes'
 import { LIVE_OFF, type AtlasHeard, type LiveOption } from '../../../../../shared/poe2/live'
 import enText from '../../../../../../resources/poe2-atlas/en.json?raw'
 import ptText from '../../../../../../resources/poe2-atlas/pt-BR.json?raw'
+import { useBuild } from '../../build/current-build'
+import { tellKept, useKeptBuilds } from '../../build/kept-builds'
 import { useLive } from '../../live/live-store'
 import { usePoe2Preferences, type Poe2Language } from '../../preferences/preferences-store'
 import { useAtlasData } from '../atlas-data'
@@ -23,6 +27,8 @@ const read = (text: string): AtlasPackage => {
 }
 const both: AtlasByLanguage = { en: read(enText), pt: read(ptText) }
 const WITCH = build('Bruxa de Fogo.xml', 'Witch', 'Infernalist', 88)
+/** As the window has it in its list. */
+const MONK = build('Monge Gelado.xml', 'Monk', 'Invoker', 61)
 const pause = (ms: number): Promise<void> => new Promise((done) => setTimeout(done, ms))
 
 type Shown = {
@@ -179,24 +185,44 @@ const eighteen = (): Promise<void> =>
   )
 const wholeTree = (frame: HTMLElement): Promise<void> => button(frame, /^Árvore inteira$/)
 
-/** The points of the witch reach the start only through the ones of the monk. */
-export const oneAtlas = shown({ placed: 0, after: eighteen })
-export const oneAtlasWhole = shown({
+/** Both the witch and the monk are played, and the Atlas has the points of the two. */
+export const joined = shown({ placed: 0, after: eighteen })
+export const joinedWhole = shown({
   placed: 0,
   after: async (frame) => {
     await eighteen()
     await wholeTree(frame)
   }
 })
-export const oneAtlasYes = shown({
+/** The same Atlas with the build of the monk, who has no route of their own. */
+export const joinedMonk = shown({
+  placed: 0,
+  after: async () => {
+    await eighteen()
+    const { kept } = useKeptBuilds.getState()
+    tellKept(kept.map((one) => ({ ...one, current: one.className === 'Monk' })))
+    useBuild.setState({ build: MONK, told: summariseBuild(MONK), selection: savedSelection(MONK) })
+    await pause(600)
+  }
+})
+/** The person said that this one is of another league. */
+export const setApart = shown({
   placed: 0,
   after: async (frame) => {
     await eighteen()
-    await button(frame, /^Sim, é o mesmo$/)
+    await button(frame, /^Separar: é de outra liga$/)
   }
 })
-/** Another witch takes again a point that is here: another league. */
-export const takenAgain = shown({
+export const setApartEnglish = shown({
+  language: 'en',
+  placed: 0,
+  after: async (frame) => {
+    await eighteen()
+    await button(frame, /^Separate: it is in another league$/)
+  }
+})
+/** Another witch takes again a point that nobody gave back: the app sees another league by itself. */
+export const newLeague = shown({
   placed: 0,
   after: async () => {
     const before = ROUTE.slice(0, 6).map((point, at) => took('ana', point, at))

@@ -5,7 +5,6 @@ import { atlasWithin, partWithin, suggestedPart } from '../../../../shared/poe2/
 import { useAtlasData, useAtlasOpen } from '../atlas/atlas-data'
 import { useTreeProgress } from '../atlas/atlas-progress'
 import { useAtlasId } from '../atlas/atlas-store'
-import { isAtlasInDoubt } from '../atlas/atlas-whose'
 import { useBuild } from '../build/current-build'
 import { useNewestAtlasAnswer } from '../chat/stopped-answers-context'
 import { useText, type TextKey } from '../i18n/use-text'
@@ -34,12 +33,8 @@ export type AtlasOfferProps = {
 
 type Offer = { answerId: string; suggestion: unknown; isCut: boolean }
 
-/** False while the saved build is still being read, or while only the person can say whose it is. */
-function useIsAtlasKnown(): boolean {
-  const isReading = useBuild((state) => state.build === null && !state.loaded)
-  const id = useAtlasId()
-  return !isReading && !isAtlasInDoubt(id)
-}
+/** False while the saved build is still being read. */
+const useIsAtlasKnown = (): boolean => useBuild((state) => state.build !== null || state.loaded)
 
 /** What the steps say now: on top of what the person has, or as they were taken in. */
 function useSteps(suggestion: unknown, added: readonly number[] | null) {

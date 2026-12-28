@@ -1,3 +1,4 @@
+import { useMemo } from 'react'
 import { create } from 'zustand'
 import { useBuild } from '../build/current-build'
 import { useKeptBuilds } from '../build/kept-builds'
@@ -8,15 +9,10 @@ import { textsNumbered, textsOfFile } from './atlas-kept-texts'
 import { keepPoints, NO_POINTS, readPoints, type KeptPoints } from './atlas-points'
 import { forgotten, withoutAnswers } from './atlas-forgotten'
 import { NO_PROFILE } from './atlas-saved'
-import {
-  emptyId,
-  isAtlasInDoubt,
-  isUsedAtlas,
-  own,
-  resolveAtlas,
-  withoutEmpty,
-  type KeptAtlas
-} from './atlas-whose'
+import { isUsedAtlas, own, resolveAtlas, withoutEmpty, type KeptAtlas } from './atlas-whose'
+import { useLeague, type League } from './game-in-atlas'
+import { atlasesWritten, seenAtlas } from './league-atlas'
+import { dated, leadOf, withOwnIds } from './league-routes'
 
 type AtlasStore = KeptPoints & {
   /** False when this PC refused to keep the latest change. */
@@ -25,7 +21,11 @@ type AtlasStore = KeptPoints & {
   readonly hasDamaged: boolean
 }
 
-const EMPTY: KeptAtlas = { label: '', trees: {}, answers: { profile: NO_PROFILE, goals: [] } }
+export const EMPTY: KeptAtlas = {
+  label: '',
+  trees: {},
+  answers: { profile: NO_PROFILE, goals: [] }
+}
 
 /** Empty until the file is read, and nothing changes before that: see `pointsRead`. */
 export const useAtlasStore = create<AtlasStore>(() => ({
@@ -45,16 +45,35 @@ export function currentOwner(): AtlasOwner | null {
   return build && atlasOwner(build)
 }
 
-const otherNames = (): readonly string[] => useKeptBuilds.getState().others
-export const useOtherNames = (): readonly string[] => useKeptBuilds(({ others }) => others)
+export const otherNames = (): readonly string[] => useKeptBuilds.getState().others
+const useOtherNames = (): readonly string[] => useKeptBuilds(({ others }) => others)
 
 export function currentAtlasId(): string {
   return resolveAtlas(useAtlasStore.getState(), currentOwner(), otherNames()).id
 }
 
-export function currentAtlas(): KeptAtlas {
-  return own(useAtlasStore.getState().atlases, currentAtlasId()) ?? EMPTY
+type Atlases = KeptPoints['atlases']
+
+/** What was done with the build on the screen alone. */
+export const ownAtlas = (): KeptAtlas =>
+  own(useAtlasStore.getState().atlases, currentAtlasId()) ?? EMPTY
+
+const othersOf = (atlases: Atlases, id: string, league: League): readonly string[] =>
+  league.id === id ? league.others.filter((one) => own(atlases, one) !== undefined) : []
+
+/** The Atlas of the league as the build of `id` sees it. */
+function seenIn(atlases: Atlases, id: string, league: League): KeptAtlas {
+  const mine = own(atlases, id) ?? EMPTY
+  const ids = othersOf(atlases, id, league)
+  const others = ids.map((one) => atlases[one]!)
+  const strangers = league.id === id ? league.strangers : []
+  return others.length === 0 && strangers.length === 0
+    ? mine
+    : seenAtlas(mine, others, [id, ...ids], strangers)
 }
+
+export const currentAtlas = (): KeptAtlas =>
+  seenIn(useAtlasStore.getState().atlases, currentAtlasId(), useLeague.getState())
 
 export function useAtlasId(): string {
   const build = useBuild((state) => state.build)
@@ -64,7 +83,21 @@ export function useAtlasId(): string {
 
 export function useCurrentAtlas(): KeptAtlas {
   const id = useAtlasId()
-  return useAtlasStore((state) => own(state.atlases, id) ?? EMPTY)
+  const atlases = useAtlasStore((state) => state.atlases)
+  const league = useLeague()
+  return useMemo(() => seenIn(atlases, id, league), [atlases, id, league])
+}
+
+/** Whose route shows. */
+export function useRouteLabel(): string {
+  const id = useAtlasId()
+  const atlases = useAtlasStore((state) => state.atlases)
+  const league = useLeague()
+  const mine = own(atlases, id) ?? EMPTY
+  return leadOf(
+    mine,
+    othersOf(atlases, id, league).map((one) => atlases[one]!)
+  ).label
 }
 
 /** With spoilers off, no hidden text is written: only its number. */
@@ -176,30 +209,39 @@ export function loadAtlasPoints(): Promise<boolean> {
   return reading
 }
 
-const namesOf = ({ exact }: AtlasOwner, id: string): Record<string, string> =>
+export const namesOf = ({ exact }: AtlasOwner, id: string): Record<string, string> =>
   Object.fromEntries(exact.map((name) => [name, id]))
 
-/** Ties the build on the screen to its Atlas. A guess is kept as one, so the person can undo it. */
-function keepFor(
-  owner: AtlasOwner | null,
-  id: string,
-  atlas: KeptAtlas,
-  more: Partial<KeptPoints> = {}
-): void {
-  if (isAtlasInDoubt(id)) {
-    return
+/** `seen` changed, back in each of the Atlases it is made of. */
+function writtenIn(atlases: Atlases, id: string, seen: KeptAtlas): Atlases {
+  const before = seenIn(atlases, id, useLeague.getState())
+  const mine = own(atlases, id) ?? EMPTY
+  if (before === mine) {
+    return withOwnIds(atlases, { [id]: dated(mine, seen) })
   }
+  const ids = [id, ...othersOf(atlases, id, useLeague.getState())]
+  const all = ids.slice(1).map((one) => atlases[one]!)
+  const written = atlasesWritten(before, seen, [mine, ...all], ids)
+  return withOwnIds(atlases, Object.fromEntries(ids.map((one, at) => [one, written[at]!])))
+}
+
+/** Ties the build on the screen to its Atlas. A guess is kept as one, and the level goes back with it. */
+function keepSeen(seen: KeptAtlas, more: Partial<KeptPoints> = {}): void {
   const store = useAtlasStore.getState()
+  const owner = currentOwner()
+  const id = currentAtlasId()
+  const atlases = writtenIn(store.atlases, id, seen)
   if (!owner) {
-    save({ atlases: { ...store.atlases, [id]: atlas }, ...more })
+    save({ atlases, ...more })
     return
   }
+  const atlas = atlases[id]!
   const { level = owner.level } = atlas
   const kept = { ...atlas, level: Math.max(level, owner.level) }
   const [name] = owner.exact
   const isGuess = name !== undefined && resolveAtlas(store, owner, otherNames()).isGuess === true
   const tied = {
-    atlases: { ...store.atlases, [id]: atlas.label ? kept : { ...kept, label: newLabel(owner) } },
+    atlases: { ...atlases, [id]: atlas.label ? kept : { ...kept, label: newLabel(owner) } },
     of: { ...store.of, ...namesOf(owner, id) },
     guessed: isGuess ? { ...store.guessed, [name]: level } : store.guessed
   }
@@ -209,7 +251,8 @@ function keepFor(
 type Tied = Pick<AtlasStore, 'atlases' | 'of' | 'guessed'>
 
 /** With the build on the screen tied to `id`. */
-export const saveTied = (id: string, tied: Tied): void => save(withoutEmpty(tied, id))
+export const saveTied = (id: string, tied: Tied, more: Partial<KeptPoints> = {}): void =>
+  save({ ...withoutEmpty(tied, id), ...more })
 
 /** Numbered when another one is called the same. */
 export function newLabel({ label }: AtlasOwner): string {
@@ -223,16 +266,15 @@ export function newLabel({ label }: AtlasOwner): string {
   return name
 }
 
-/** Changes only the Atlas of the build on the screen. */
+/** Changes the Atlas on the screen. */
 export function changeKept(change: (atlas: KeptAtlas) => KeptAtlas): void {
-  const changed = { ...change(currentAtlas()), at: new Date().toISOString() }
-  keepFor(currentOwner(), currentAtlasId(), changed)
+  keepSeen({ ...change(currentAtlas()), at: new Date().toISOString() })
 }
 
 /** What the game marked by itself: it is not the person coming back after "forget me". */
-export function changeByGame(trees: KeptAtlas['trees']): void {
+export function changeByGame(trees: KeptAtlas['trees'], apart: KeptPoints['apart']): void {
   const { untold } = useAtlasStore.getState()
-  keepFor(currentOwner(), currentAtlasId(), { ...currentAtlas(), trees }, { untold })
+  keepSeen({ ...currentAtlas(), trees }, { untold, apart })
 }
 
 /** Ties the build to the Atlas it opened with, so the next build does not take the same one. */
@@ -241,14 +283,14 @@ export function settleAtlas(): void {
   const { of } = useAtlasStore.getState()
   const id = currentAtlasId()
   if (owner?.exact.some((name) => own(of, name) !== id)) {
-    keepFor(owner, id, currentAtlas())
+    keepSeen(currentAtlas())
   }
 }
 
 /** For the same character, saved again in its own file: whatever it became since, also another
  *  ascendancy, its Atlas goes on. Call it before the new build, and what it gives after. */
 export function holdAtlas(): () => void {
-  const isUsed = isUsedAtlas(currentAtlas())
+  const isUsed = isUsedAtlas(ownAtlas())
   if (isUsed) {
     settleAtlas()
   }
@@ -297,31 +339,6 @@ export function chooseAtlas(id: string): void {
       guessed
     })
   }
-}
-
-export const setPlayersApart = (apart: KeptPoints['apart']): void => save({ apart })
-
-/** An empty one for this build: it is another character. */
-export function startEmptyAtlas(): void {
-  const { of } = useAtlasStore.getState()
-  const owner = currentOwner()
-  if (owner) {
-    const { atlases, guessed } = withoutGuess(owner)
-    const id = emptyId({ atlases, of }, owner, otherNames())
-    const label = own(atlases, id)?.label || newLabel(owner)
-    // An empty one it had already is only this build's now: the others were never said to be it.
-    const others = Object.entries(of).filter(([, used]) => used !== id)
-    saveTied(id, {
-      atlases: { ...atlases, [id]: { ...EMPTY, label, level: owner.level, isApart: true } },
-      of: { ...Object.fromEntries(others), ...namesOf(owner, id) },
-      guessed
-    })
-  }
-}
-
-/** This build's own Atlas goes on, and the ones alike are not offered again. */
-export function keepAtlasApart(): void {
-  keepFor(currentOwner(), currentAtlasId(), { ...currentAtlas(), isApart: true })
 }
 
 export function useHasAtlasAnswers(): boolean {

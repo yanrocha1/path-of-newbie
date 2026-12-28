@@ -32,8 +32,6 @@ export type MainPoint = TreePoint & {
   readonly title: string
   /** The place in the game's list of the option chosen in it, from 1. */
   readonly choice?: number
-  /** Taken by another character, and not marked here. */
-  readonly isHeld?: true
   /** Where its number has room, in radians. */
   readonly aside: number
 }
@@ -72,7 +70,6 @@ function asideOf(point: TreePoint, byId: ReadonlyMap<number, TreePoint>): number
 export function mainScene(props: {
   tree: AtlasTree
   placed: readonly number[]
-  held: readonly number[]
   options: Readonly<Record<string, string>>
   left: readonly number[]
   next: number | undefined
@@ -83,7 +80,6 @@ export function mainScene(props: {
 }): MainScene {
   const { tree, placed, options, left, next, numbers, titleOf } = props
   const waiting = new Set(left)
-  const held = new Set(props.held)
   const soon = new Set(left.filter((id) => numbers.has(id)).slice(0, props.soon))
   const drawn = placePoints(tree, new Set([...tree.starts, ...placed]), null).map(
     (point): TreePoint => {
@@ -111,7 +107,6 @@ export function mainScene(props: {
       point: node?.point ?? 'small',
       title: titleOf(id),
       aside: asideOf(point, byDrawn),
-      ...(held.has(id) ? { isHeld: true } : {}),
       ...(at >= 0 ? { choice: at + 1 } : {})
     }
   })

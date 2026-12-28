@@ -17,6 +17,7 @@ import { usePoe2Preferences } from '../preferences/preferences-store'
 import { useAtlasData } from './atlas-data'
 import type { TreeState } from './atlas-saved'
 import type { KeptAtlas } from './atlas-whose'
+import { isHandRoute } from './league-routes'
 
 // Everybody fills the whole main tree, so its route is there from the start, with nobody asking. It is
 // written on this PC only once the person does something with it.
@@ -97,7 +98,7 @@ export function withRecommended(atlas: KeptAtlas, tree: string, state: TreeState
     state.plan === null &&
     state.placed.length === 0 &&
     state.past.length === 0 &&
-    atlas.route === undefined
+    (atlas.route === undefined || isHandRoute(atlas.route))
   if (!english || !isUntouched || mainTreeOf(english)?.id !== tree) {
     return state
   }

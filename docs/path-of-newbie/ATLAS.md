@@ -64,7 +64,7 @@ Elas rodam na janela (`answer-ai.ts`), onde estão os pontos e os spoilers. O pr
 
 ### Rotas guardadas
 
-Cada Atlas guarda as rotas em `routes`, a que está em uso em `route` e a de antes em `before`. Usar uma rota muda todas as árvores numa gravação só. **Os pontos já colocados nunca mudam**, e a rota que estava em uso fica guardada. Uma rota do cartão, usada mais tarde, só muda as árvores para as quais foi feita. Ficam até 20 cartões não usados e 40 rotas já usadas. O código está em `atlas-routes.ts`.
+Cada Atlas guarda as rotas em `routes`, a que está em uso em `route`, a de antes em `before` e a hora em que a de agora foi escolhida em `routeAt`. Usar uma rota muda todas as árvores numa gravação só. **Os pontos já colocados nunca mudam**, e a rota que estava em uso fica guardada. Uma rota do cartão, usada mais tarde, só muda as árvores para as quais foi feita. Ficam até 20 cartões não usados e 40 rotas já usadas. O código está em `atlas-routes.ts`.
 
 ## Onde fica o arquivo da pessoa
 
@@ -249,18 +249,22 @@ Com o app acompanhando o jogo, cada ponto do Atlas tomado ou devolvido no jogo m
 
 **Na janela** (`follow-game.ts` escolhe as linhas, `atlas-from-game.ts` aplica):
 
-- **De quem é:** vale a regra de "Um Atlas para cada build". Entram as linhas dos personagens das builds que usam o Atlas aberto. Enquanto o app pergunta de quem é o Atlas, ou oferece continuar em outro, nada é marcado.
-- **Dois personagens na mesma build:** só se juntam se a pessoa disse que os dois são dela. Sem isso, vale o que jogou por último. Se os dois tomaram o mesmo ponto sem ninguém devolver, são de ligas diferentes, e o mais antigo fica de fora.
-- **Uma liga, um Atlas** (`one-league.ts`, `share-atlas.ts`): os personagens da mesma liga usam o mesmo Atlas no jogo, mesmo de classes diferentes. Quando os pontos de um só se ligam ao começo passando pelos do outro, e nenhum ponto foi tomado pelos dois sem ser devolvido, o app oferece usar um Atlas só. O caminho do outro só conta se já existia quando o ponto foi tomado: um personagem de liga nova não explica o registro cortado de uma liga velha. O app guarda só a última vez de cada ponto; se antes dela há uma devolução, o ponto já existia. Até a resposta, os pontos do outro não são marcados, e a rota não os pede nem os conta como faltando (`held`, em `game-in-atlas.ts`). No mapa eles têm um contorno tracejado, e a pergunta fica embaixo do quadro ao lado, no lugar da pergunta da opção. Com o "sim", os dois Atlas viram um: o que a pessoa marcou em cada um fica, a rota da tela continua, e a outra vai para as rotas guardadas. As respostas que faltavam vêm do outro Atlas. Os personagens ficam em `players`, no Atlas. Com o "não", o par fica em `apart`, no arquivo, e a pergunta não volta.
+- **Uma liga, um Atlas** (`one-league.ts`, `league-atlas.ts`): no jogo, todos os personagens da conta na mesma liga usam o mesmo Atlas. O app junta tudo sozinho, sem perguntar: pontos, opções, rota, passos feitos e respostas. Vale para as sete árvores e para o que a IA lê. Um personagem novo continua de onde os outros estão.
 
-  ![A pergunta](visual/atlas-novo/um-atlas-so-pergunta-1440x900.webp)
-  ![Depois do sim](visual/atlas-novo/um-atlas-so-depois-do-sim-1440x900.webp)
+  ![Os pontos de dois personagens](visual/atlas-novo/uma-liga-1440x900.webp)
 
-- **Ponto tomado de novo:** se o personagem toma um ponto que já está aqui e ninguém devolveu, é outra liga, ou a chave dele mudou e a devolução sumiu do registro. O app para de marcar, avisa em uma linha e oferece começar um Atlas vazio ou dizer que é o mesmo.
-- **Linha sem dono:** só entra quando todos os personagens que podem estar no fim de jogo usam este Atlas.
+- **Outra liga:** o registro não diz a liga. O app só separa quando os pontos provam: alguém tomou de novo um ponto que já estava tomado, e ninguém o devolveu. Se um personagem só chega ao começo da árvore pelos pontos do outro, os dois são da mesma liga, mesmo com um ponto repetido. A prova fica em `apart`, no arquivo, e continua valendo se o registro for apagado. Quem jogou há mais de 30 dias, perto de um personagem já separado, vai com ele. Antes do primeiro ponto repetido, os pontos da liga velha ainda aparecem.
+- **A pessoa corrige:** embaixo do mapa, "Separar: é de outra liga" separa o personagem da tela, com os pontos dele, e "Juntar: é da mesma liga" junta de volta. O que a pessoa diz vale mais do que os pontos. Quem já tinha respondido "sim" ou "não" em versões antigas continua como estava.
+
+  ![O botão, embaixo do mapa](visual/atlas-novo/outra-liga-1440x900.webp)
+
+- **Nada muda de lugar:** cada build guarda o que foi feito com ela, e a tela mostra a soma. Por isso separar e juntar não perde ponto. Tirar um ponto da tela tira de todos.
+- **A rota é da liga.** Mudar a rota da liga muda para todos. Escolher outra rota vale só para aquele personagem, e voltar à da liga faz ele acompanhar a liga de novo. Quem não tem rota própria vê a última escolhida, e marcar um ponto não muda isso. A lista mostra também a rota em uso nos outros, até de uma build que saiu da lista (`league-routes.ts`). Se duas builds usam ou guardam a mesma rota e uma delas a muda, a mudada ganha um id novo, e nenhuma apaga a outra.
+- **O que continua de cada personagem:** campanha, recompensas da campanha e do endgame que o jogo dá a cada um, nível, árvore, itens e gemas. Quem ainda está na campanha não vê o Atlas porque outro chegou lá.
+- **Linha sem dono:** só entra quando todos os personagens que podem estar no fim de jogo são desta liga.
 - **O que a pessoa marcou à mão nunca sai por causa do registro.** O jogo só tira o ponto que ele mesmo marcou ou confirmou. Um ponto só marcado à mão e devolvido no jogo continua marcado, e a pessoa o tira na tela.
 - **Linha velha não volta.** Cada ponto guarda a última linha seguida (`game`, em cada árvore). Se a pessoa tira o ponto depois, ele fica fora até o jogo dizer algo novo. Apagar o registro não muda nada.
-- **Registro cortado:** se o ponto está longe dos outros e só há um caminho até ele, o caminho entra junto. Com dois caminhos, entra só o ponto. A data que o registro já deu a um ponto do caminho nunca é trocada por uma mais velha. Enquanto o app pergunta se o Atlas é um só, nada é completado passando pelos pontos do outro.
+- **Registro cortado:** se o ponto está longe dos outros e só há um caminho até ele, o caminho entra junto. Com dois caminhos, entra só o ponto. A data que o registro já deu a um ponto do caminho nunca é trocada por uma mais velha.
 - **Ponto de escolha:** o jogo não diz a opção. O ponto entra sem ela, e a rota segue adiante. Uma rota feita depois, que peça a opção daquele ponto, volta a perguntar.
 - **Desfazer** volta o que a pessoa fez, e o que o jogo disse continua.
 
@@ -268,9 +272,9 @@ Com o app acompanhando o jogo, cada ponto do Atlas tomado ou devolvido no jogo m
 
 O texto copiado sempre cabe no que o app aceita de volta. Em rotas enormes, os motivos e títulos são encurtados com "…"; pontos, opções, perguntas e avisos ficam.
 
-## Um Atlas para cada build
+## O que cada build guarda
 
-Pontos, rota e respostas ficam guardados por personagem. Importar de novo o mesmo personagem não apaga nada. O que já estava guardado antes desta mudança passa para a primeira build aberta.
+O que foi feito com cada build fica guardado com ela, e a tela junta o que é da mesma liga (veja "O app marca sozinho"). Importar de novo o mesmo personagem não apaga nada. O que já estava guardado antes desta mudança passa para a primeira build aberta.
 
 Desde a 0.2.3 isso mora num arquivo do app, `poe2-atlas-points.json`, na pasta de dados e fora da pasta onde as IAs trabalham. Antes ficava no armazenamento da janela, que leva segundos para chegar ao disco: um ponto marcado pouco antes de uma queda se perdia.
 
@@ -283,16 +287,9 @@ Desde a 0.2.3 isso mora num arquivo do app, `poe2-atlas-points.json`, na pasta d
 
 A resposta "terminei a campanha" e a decisão de cada cartão continuam no armazenamento da janela. Se uma queda levar a decisão de um cartão aceito, os passos continuam na rota: o cartão diz que não há nada novo, e eles não entram duas vezes.
 
-Qual Atlas abre quando chega uma build:
+Quando chega uma build, a mesma importação, o mesmo link, o mesmo conteúdo ou o mesmo arquivo em nível maior continua com o que já tinha. Qualquer outra começa sem nada próprio e mostra o Atlas da liga. O app nunca pergunta.
 
-1. **Mesma importação, mesmo link ou mesmo conteúdo:** o dela, sem perguntar.
-2. **Arquivo com a mesma classe, ascendência e nome, e nível que não caiu:** o app continua no mesmo Atlas, sem perguntar. A linha "Você continua no Atlas de: …" diz qual é, e "Não é a mesma" oferece os outros da mesma classe e ascendência; se não há nenhum, começa um vazio. Nada é apagado.
-3. **Não dá para saber:** o app pergunta "É a mesma build?". Acontece quando há mais de um já usado com a mesma classe, ascendência e nome, com build por link ou código, com nível menor, quando a build acabou de ganhar a ascendência, e uma vez com o que foi guardado antes de o app anotar o nível. Até a resposta, a aba não mostra nem muda ponto nenhum, e a IA não recebe nada do Atlas.
-4. **Outro nome de arquivo:** abre um Atlas vazio e oferece continuar em um já usado da mesma classe e ascendência. Quem responde "Não, é outro personagem" não vê a oferta de novo.
-
-Um Atlas vazio nunca passa na frente de um já usado, e os vazios não se acumulam: fica só o da build aberta e os que a pessoa separou de propósito, no máximo um para cada classe, ascendência e nome.
-
-A linha "Pontos e rota de: …" mostra de quem é o Atlas, e "Trocar" escolhe outro ou começa um vazio. Nas listas, cada Atlas mostra o nível, os pontos e o dia da última mudança.
+A linha embaixo do mapa diz de quem são os pontos e a rota. "Trocar" só aparece quando há um Atlas de fora da liga.
 
 ### Textos escondidos na rota guardada
 

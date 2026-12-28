@@ -11,12 +11,10 @@ import {
   currentAtlas,
   currentAtlasId,
   holdAtlas,
-  keepAtlasApart,
   settleAtlas,
-  startEmptyAtlas,
   useAtlasStore
 } from './atlas-store'
-import { alikeAtlases, isAtlasInDoubt, OLD_ID, othersAlike, resolveAtlas } from './atlas-whose'
+import { OLD_ID } from './atlas-whose'
 import { openPointsAgain, pointsFile, pretendPointsFile } from './pretend-points-file.test-support'
 
 const plan = {
@@ -29,9 +27,6 @@ const plan = {
 const store = () => useAtlasStore.getState()
 const owner = () => atlasOwner(useBuild.getState().build!)
 const guessed = (): boolean => Object.hasOwn(store().guessed, owner().exact[0]!)
-const offered = (): readonly string[] => alikeAtlases(store(), owner())
-const inDoubt = (): boolean => isAtlasInDoubt(currentAtlasId())
-const asked = (): readonly string[] => resolveAtlas(store(), owner()).twins
 const count = (): number => Object.keys(store().atlases).length
 let imports = 0
 
@@ -134,7 +129,6 @@ describe('the Atlas of each build', () => {
     expect(treeProgress('main').placed).toEqual([101, 102])
     open(null, 70, 'Test Path', 'monday')
     expect(treeProgress('main').placed).toEqual([101, 102])
-    expect(inDoubt()).toBe(false)
   })
 
   it('goes on without asking with a file alike whose level did not go down', () => {
@@ -150,64 +144,28 @@ describe('the Atlas of each build', () => {
     expect(treeProgress('main').placed).toEqual([101, 102])
     // Lower: it can be another character with the same file name.
     open('A.xml', 84)
-    expect(inDoubt()).toBe(true)
+    expect(currentAtlasId()).not.toBe(first)
     chooseAtlas(first)
     expect(guessed()).toBe(false)
     open('A.xml', 84.5)
     expect(currentAtlasId()).toBe(first)
   })
 
-  it('never opens an empty one for the character whose points are in another', () => {
+  it('takes a new one, and changes none, when more than one alike was used', () => {
     open('A.xml', 70)
     changeAtlas('main', { placed: [101] })
     const first = currentAtlasId()
-    open('A.xml', 85, 'Test Path', 'not the same')
-    startEmptyAtlas()
-    expect(guessed()).toBe(false)
-    expect(treeProgress('main').placed).toEqual([])
-    // Nobody used the other one: the points go on, and the row says with which Atlas.
-    open('A.xml', 86)
-    expect(currentAtlasId()).toBe(first)
-    expect(guessed()).toBe(true)
-    // The build the person answered about stays as they said.
-    open('A.xml', 85, 'Test Path', 'not the same')
-    expect(currentAtlasId()).not.toBe(first)
-    expect(treeProgress('main').placed).toEqual([])
-  })
-
-  it('asks which one when more than one alike was used, and mixes none', () => {
-    open('A.xml', 70)
-    changeAtlas('main', { placed: [101] })
-    const first = currentAtlasId()
-    open('A.xml', 85)
-    startEmptyAtlas()
+    open('A.xml', 60)
     changeAtlas('main', { placed: [201] })
     const second = currentAtlasId()
     reopen()
-    for (const level of [60, 71, 87]) {
+    for (const level of [50, 65, 87]) {
       open('A.xml', level)
-      expect(inDoubt()).toBe(true)
-      expect(asked()).toEqual([first, second])
-      expect(treeProgress('main').placed).toEqual([])
+      expect([first, second]).not.toContain(currentAtlasId())
     }
+    expect(count()).toBe(3)
     chooseAtlas(second)
     expect(treeProgress('main').placed).toEqual([201])
-    expect(store().atlases[first]?.level).toBe(70)
-  })
-
-  it('has the others alike to offer when the one it went on with is not the same', () => {
-    open('B.xml', 60)
-    changeAtlas('main', { placed: [301] })
-    const other = currentAtlasId()
-    open('A.xml', 70)
-    keepAtlasApart()
-    changeAtlas('main', { placed: [101] })
-    const first = currentAtlasId()
-    open('A.xml', 71)
-    expect(currentAtlasId()).toBe(first)
-    expect(othersAlike(store(), owner(), first)).toEqual([other])
-    chooseAtlas(other)
-    expect(treeProgress('main').placed).toEqual([301])
     expect(store().atlases[first]?.level).toBe(70)
   })
 
@@ -216,39 +174,16 @@ describe('the Atlas of each build', () => {
     changeAtlas('main', { placed: [101] })
     for (let level = 71; level < 76; level += 1) {
       open('A.xml', level)
-      startEmptyAtlas()
-      startEmptyAtlas()
       open(`Other ${level}.xml`, level)
       open(null, level)
-      startEmptyAtlas()
     }
-    // The used one, and one set apart for the file and one for the links.
-    expect(count()).toBe(3)
+    // The used one, and the one on the screen.
+    expect(count()).toBe(2)
     const { atlases, of, guessed: before } = store()
     expect(Object.values(of).every((id) => Object.hasOwn(atlases, id))).toBe(true)
     expect(Object.keys(before).every((name) => Object.hasOwn(of, name))).toBe(true)
     open('A.xml', 80)
     expect(treeProgress('main').placed).toEqual([101])
-  })
-
-  it('offers the Atlas of the same class and ascendancy when the file has another name', () => {
-    open('A.xml', 70)
-    changeAtlas('main', { placed: [101] })
-    const first = currentAtlasId()
-    open('Other.xml', 71, 'Other Path')
-    expect(offered()).toEqual([])
-    open('B.xml', 71)
-    expect(treeProgress('main').placed).toEqual([])
-    expect(offered()).toEqual([first])
-    chooseAtlas(first)
-    expect(offered()).toEqual([])
-    open('B.xml', 72)
-    expect(treeProgress('main').placed).toEqual([101])
-    open('C.xml', 72)
-    keepAtlasApart()
-    reopen()
-    expect(offered()).toEqual([])
-    expect(treeProgress('main').placed).toEqual([])
   })
 
   it('keeps the level and the day of the last change, to tell one from another', () => {
@@ -260,23 +195,20 @@ describe('the Atlas of each build', () => {
     expect(Date.parse(at ?? '')).toBeGreaterThan(Date.now() - 60_000)
   })
 
-  it('asks once if a changed import is the same character, and changes nothing until then', () => {
+  it('changes nothing of the Atlas a changed import may have had, and goes on with it when chosen', () => {
     open('A.xml', 70, 'None')
     changeAtlas('main', { placed: [101] })
     const first = currentAtlasId()
-    const before = useAtlasStore.getState()
+    const before = store().atlases[first]
     // It got its ascendancy.
     open('A.xml', 85)
-    expect(inDoubt()).toBe(true)
-    changeAtlas('main', { placed: [999] })
-    expect(useAtlasStore.getState()).toEqual(before)
-    expect(treeProgress('main').placed).toEqual([])
+    changeAtlas('main', { placed: [201] })
+    expect(store().atlases[first]).toEqual(before)
     chooseAtlas(first)
     expect(treeProgress('main').placed).toEqual([101])
-    expect(currentAtlas().label).toBe('Tester · Test Path · A')
+    expect(currentAtlas().label).toBe('Tester · Test Path · A (2)')
     reopen()
     open('A.xml', 85)
-    expect(inDoubt()).toBe(false)
     expect(treeProgress('main').placed).toEqual([101])
   })
 
@@ -285,8 +217,6 @@ describe('the Atlas of each build', () => {
     changeAtlas('main', { placed: [101] })
     const first = currentAtlasId()
     open(null, 90)
-    expect(inDoubt()).toBe(true)
-    startEmptyAtlas()
     changeAtlas('main', { placed: [201] })
     reopen()
     // Importing the first again used to open the points of the second.
@@ -296,24 +226,10 @@ describe('the Atlas of each build', () => {
     open(null, 90)
     expect(treeProgress('main').placed).toEqual([201])
     open(null, 95)
-    expect(inDoubt()).toBe(true)
+    expect(treeProgress('main').placed).toEqual([])
   })
 
-  it('does not ask while nobody used the Atlas, and keeps two builds by link apart', () => {
-    open(null, 60)
-    open(null, 90)
-    expect(inDoubt()).toBe(false)
-    changeAtlas('main', { placed: [201] })
-    // Its own was empty, so only the person knows.
-    open(null, 60)
-    expect(inDoubt()).toBe(true)
-    startEmptyAtlas()
-    changeAtlas('main', { placed: [101] })
-    open(null, 90)
-    expect(treeProgress('main').placed).toEqual([201])
-  })
-
-  it('asks too about what an older version kept only by class and name', () => {
+  it('leaves what an older version kept only by class and name for the person to choose', () => {
     const trees = { main: { placed: [101], options: {}, passed: [], plan: null, past: [] } }
     const key = '["tester","test path",""]'
     pointsFile.text = JSON.stringify({
@@ -322,7 +238,7 @@ describe('the Atlas of each build', () => {
     })
     reopen()
     open(null, 60)
-    expect(inDoubt()).toBe(true)
+    expect(treeProgress('main').placed).toEqual([])
     chooseAtlas(key)
     expect(treeProgress('main').placed).toEqual([101])
   })
@@ -348,8 +264,7 @@ describe('the Atlas of each build', () => {
     open(null, 60)
     changeAtlas('main', { placed: [101] })
     const first = currentAtlasId()
-    startEmptyAtlas()
-    expect(treeProgress('main').placed).toEqual([])
+    open(null, 70)
     changeAtlas('main', { placed: [201] })
     chooseAtlas(first)
     reopen()
@@ -371,7 +286,6 @@ describe('the followed file is saved again', () => {
     open('Mine.xml', level, ascendancy, 'same import')
     keep()
     expect(currentAtlasId()).toBe(id)
-    expect(inDoubt()).toBe(false)
     expect(guessed()).toBe(false)
     expect(count()).toBe(1)
     expect(currentAtlas().trees.main?.plan).toEqual(plan)

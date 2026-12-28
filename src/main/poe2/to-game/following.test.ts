@@ -1,12 +1,13 @@
-import { mkdir, mkdtemp, readdir, readFile, rm, symlink, writeFile } from 'node:fs/promises'
+import { mkdir, mkdtemp, readdir, readFile, rename, rm, symlink, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
-import { afterEach, beforeEach, expect, it } from 'vitest'
+import { afterEach, beforeAll, beforeEach, expect, it } from 'vitest'
 import type { Poe2Build } from '../../../shared/poe2/build'
 import type { ToGameRequest } from '../../../shared/poe2/to-game'
+import type { Poe2CompactTree } from '../../../shared/poe2/tree'
 import { plannerGameDataReader } from '../build/planner-game-data'
 import { parsePob2Xml } from '../build/pob-parser'
-import { getPobEngineResourcePaths } from '../engine/pob-engine-paths'
+import { getCompactTreeJsonPath, getPobEngineResourcePaths } from '../engine/pob-engine-paths'
 import { USED_BUILDS_FILE } from '../use-build/used-file'
 import { gamePlace } from './game-place'
 import { ToGameDesk } from './to-game-desk'
@@ -28,10 +29,15 @@ let folder: string
 let current: Poe2Build
 let kept: string
 let desk: ToGameDesk
+let hasTree: boolean
+let tree: Poe2CompactTree
+beforeAll(async () => {
+  tree = JSON.parse(await readFile(getCompactTreeJsonPath('1_0'), 'utf8'))
+})
 const open = (): ToGameDesk =>
   new ToGameDesk({
     gameData,
-    tree: async () => null,
+    tree: async () => (hasTree ? tree : null),
     place: gamePlace(async () => path.join(root, 'game')),
     store: {
       getCurrent: async () => current,
@@ -48,6 +54,7 @@ beforeEach(async () => {
   await Promise.all([mkdir(data), mkdir(path.join(root, 'game'))])
   current = FIRST
   kept = 'first'
+  hasTree = true
   desk = open()
 })
 afterEach(() => rm(root, { recursive: true, force: true }))
@@ -103,6 +110,29 @@ it('does not follow over a file somebody changed, nor make again one they erased
   await rm(path.join(folder, NAME))
   expect(await save('follow')).toBe('cancelled')
   expect(await readdir(folder)).toEqual([])
+})
+
+it('waits while the tree cannot be read', async () => {
+  await save('game')
+  const first = await content()
+  current = CHANGED
+  hasTree = false
+  expect(await save('follow')).toBe('cancelled')
+  expect(await content()).toBe(first)
+  hasTree = true
+  expect(await save('follow')).toBe('saved')
+})
+
+it('does not follow into a folder that became a link', async () => {
+  await save('game')
+  const first = await content()
+  const elsewhere = path.join(root, 'elsewhere')
+  await rename(folder, elsewhere)
+  await symlink(elsewhere, folder, 'junction')
+  current = CHANGED
+  expect((await desk.look())?.written).toMatchObject({ follows: false })
+  expect(await save('follow')).toBe('cancelled')
+  expect(await readFile(path.join(elsewhere, NAME), 'utf8')).toBe(first)
 })
 
 it('stops when it is turned off, or when the person leaves that file alone', async () => {
@@ -182,6 +212,61 @@ it('offers once for each build, and never again after a no', async () => {
   desk = open()
   kept = 'third'
   expect(await desk.look()).toMatchObject({ offers: false })
+})
+
+it('does not offer what was taken already, wherever that file is now', async () => {
+  await save('game')
+  await rm(path.join(folder, NAME))
+  expect(await desk.look()).toMatchObject({ offers: false, written: null })
+  // What cannot be read does not say it never was.
+  await rm(path.join(data, 'poe2-to-game.json'))
+  await mkdir(path.join(data, 'poe2-to-game.json'))
+  expect(await desk.look()).toMatchObject({ offers: false, written: null })
+})
+
+it('does not offer a build that came from the game’s own planner', async () => {
+  const plan = {
+    points: [],
+    starts: [],
+    gems: [],
+    notes: [],
+    unknown: { points: 0, gems: 0, items: 0 },
+    leftOut: { points: 0, gems: 0, items: 0 },
+    apart: 0,
+    attributesUnsaid: 0,
+    classKnown: true,
+    ascendancy: 'known'
+  } as const
+  const { importedAt } = FIRST.source
+  current = { ...FIRST, source: { kind: 'planner', importedAt, fileName: NAME, plan } }
+  expect(await desk.look()).toMatchObject({ offers: false, hasPlace: true })
+})
+
+it('asks before the file of the same link brought another time', async () => {
+  const url = 'https://rentry.co/invented'
+  const { importedAt } = FIRST.source
+  const linked = (build: Poe2Build): Poe2Build => ({
+    ...build,
+    source: { kind: 'link', site: 'rentry.co', url, importedAt }
+  })
+  current = linked(FIRST)
+  await save('game')
+  const [name] = await readdir(folder)
+  const first = await content(name)
+  kept = 'again'
+  current = linked(CHANGED)
+  expect(await save('same')).toBe('asks')
+  expect(await save('follow')).toBe('cancelled')
+  expect(await content(name)).toBe(first)
+})
+
+it('only goes back to a file of the game’s planner', async () => {
+  await save('game')
+  const saved = path.join(data, 'poe2-to-game.json')
+  const [file] = JSON.parse(await readFile(saved, 'utf8'))
+  await writeFile(saved, JSON.stringify([{ ...file, path: path.join(root, 'notes.txt') }]))
+  expect(await save('same')).toBe('cancelled')
+  expect(await readdir(root)).toEqual(['data', 'game'])
 })
 
 it('turns nothing on again when its choices are damaged', async () => {

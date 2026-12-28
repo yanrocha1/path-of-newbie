@@ -79,6 +79,9 @@ Valem para as pessoas e para as IAs.
 - A tela só pede ao programa o que está em `src/shared/poe2/ipc-allowlist.ts`. Item novo nessa lista precisa de motivo no pull request.
 - **A build dentro do jogo** (`src/main/poe2/to-game`) só vai com o clique da pessoa, para a subpasta `BuildPlanner` da pasta do jogo ou para a que ela escolher. O clique também deixa aquele arquivo acompanhar a build, e isso se desliga nos Ajustes.
   - Sem clique, o app só troca o arquivo que ele escreveu, que continua como ele deixou e que é da mesma build, contando as versões que a pessoa aceitou da IA. Mexido por fora, pergunta. Apagado, não volta.
+  - O mesmo link trazido duas vezes são duas builds: o arquivo de uma só dá lugar à outra depois da pergunta.
+  - Não acompanha por atalho no lugar da pasta, nem enquanto a árvore do jogo não puder ser lida.
+  - A oferta é só para build que nunca foi levada e que não veio do planejador do jogo. Registro que não pôde ser lido não conta como "nunca", e nada é gravado por cima dele.
   - Arquivo levado pela 0.9.0 só acompanha depois de um clique novo.
   - A IA não tem ferramenta para isso. Uma mudança dela só chega ao arquivo que a pessoa já levou, e quando a build entra em uso: pelo clique ou, em Acesso total, pelo pedido da pessoa na conversa.
   - O nível de cada ponto é estimado pela regra do próximo ponto do app, e a tela e o arquivo dizem isso. Arquivo que veio do planejador do jogo guarda os níveis de quem o fez.

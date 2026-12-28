@@ -1,6 +1,6 @@
 import path from 'node:path'
 import type { ToGameChoice } from '../../../shared/poe2/to-game'
-import { isMissing, readText, writeWhole } from '../saved-data/held-files'
+import { isMissing, readText, readTextPatiently, writeWhole } from '../saved-data/held-files'
 
 export const TO_GAME_CHOICES_FILE = 'poe2-to-game-choices.json'
 const MOST_OFFERED = 200
@@ -21,9 +21,9 @@ const DAMAGED: Choices = { follows: false, offers: false, offered: [] }
 export function toGameChoices(folder: string) {
   const file = path.join(folder, TO_GAME_CHOICES_FILE)
   let turn: Promise<unknown> = Promise.resolve()
-  async function read(): Promise<Choices> {
+  async function readWith(textOf: (file: string) => Promise<string>): Promise<Choices> {
     try {
-      const saved: unknown = JSON.parse(await readText(file))
+      const saved: unknown = JSON.parse(await textOf(file))
       if (typeof saved !== 'object' || saved === null || Array.isArray(saved)) {
         return DAMAGED
       }
@@ -34,11 +34,23 @@ export function toGameChoices(folder: string) {
         offered: Array.isArray(offered) ? offered.filter((id) => typeof id === 'string') : []
       }
     } catch (error) {
-      return isMissing(error) ? FIRST : DAMAGED
+      if (isMissing(error)) {
+        return FIRST
+      }
+      if (error instanceof SyntaxError) {
+        return DAMAGED
+      }
+      throw error
     }
   }
+  /** One nobody can read now may have a no in it. */
+  const read = (): Promise<Choices> => readWith(readText).catch(() => DAMAGED)
   const change = (what: (now: Choices) => Choices): Promise<void> => {
-    const next = turn.then(async () => writeWhole(file, JSON.stringify(what(await read()))))
+    const next = turn.then(async () => {
+      // Never over what could not be read.
+      const now = await readWith(readTextPatiently)
+      await writeWhole(file, JSON.stringify(what(now)))
+    })
     turn = next.catch(() => undefined)
     return next
   }

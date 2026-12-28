@@ -133,7 +133,7 @@
   border-color: var(--poe2-accent);
   background: var(--poe2-accent);
   color: var(--poe2-ink);
-  font-weight: 650;
+  font-weight: 600;
 }
 .poe2-native .access-card button:disabled {
   opacity: 0.5;

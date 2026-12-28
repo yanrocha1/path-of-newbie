@@ -80,7 +80,7 @@
     color: var(--tone-text);
     font-family: var(--poe2-title-font);
     font-size: 18px;
-    font-weight: 550;
+    font-weight: 600;
     line-height: 1.25;
     overflow-wrap: anywhere;
   }

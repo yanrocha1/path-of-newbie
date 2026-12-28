@@ -61,7 +61,7 @@
 }
 .poe2 .copied-name b {
   color: color-mix(in srgb, var(--tone) 75%, white);
-  font-weight: 650;
+  font-weight: 600;
 }
 .poe2 .copied-name small {
   color: var(--poe2-muted);
@@ -95,7 +95,7 @@
 }
 .poe2 .value-line b {
   color: var(--poe2-text);
-  font-weight: 650;
+  font-weight: 600;
 }
 .poe2 .value-line .value-about {
   white-space: nowrap;
@@ -204,7 +204,7 @@
 }
 .poe2 .copied-last > [data-is='serves'] {
   color: var(--poe2-text);
-  font-weight: 650;
+  font-weight: 600;
 }
 .poe2 .copied-last > [data-is='ask-for'] {
   overflow: hidden;
@@ -222,7 +222,7 @@
   margin: 0;
   padding: var(--poe2-space-1) var(--poe2-space-2) 0;
   font-size: 13px;
-  font-weight: 650;
+  font-weight: 600;
 }
 /* It announces the list under it. */
 .poe2 .copied-lead {
@@ -274,7 +274,7 @@
   gap: var(--poe2-space-1);
   margin-left: auto;
   font-variant-numeric: tabular-nums;
-  font-weight: 650;
+  font-weight: 600;
 }
 .poe2 .copied-reasons .was {
   color: var(--poe2-muted);
@@ -295,7 +295,7 @@
   margin: 0;
   padding: 0 var(--poe2-space-2);
   font-size: 14px;
-  font-weight: 650;
+  font-weight: 600;
 }
 .poe2 .copied-also > p {
   margin: var(--poe2-space-1) 0 0;
@@ -335,7 +335,7 @@
   margin: 0;
   color: var(--poe2-loss);
   font-size: 13px;
-  font-weight: 650;
+  font-weight: 600;
   line-height: 1.3;
 }
 .poe2 .copied-item > footer {
@@ -391,7 +391,7 @@
   border-color: var(--poe2-hot);
   background: var(--poe2-accent);
   color: var(--poe2-ink);
-  font-weight: 650;
+  font-weight: 600;
 }
 .poe2 .copied-item > footer .primary:hover {
   background: var(--poe2-hot);
@@ -451,7 +451,7 @@
   min-height: 24px;
   margin-top: var(--poe2-space-1);
   color: var(--poe2-focus);
-  font-weight: 650;
+  font-weight: 600;
   cursor: pointer;
 }
 .poe2 .copied-hidden button:hover {

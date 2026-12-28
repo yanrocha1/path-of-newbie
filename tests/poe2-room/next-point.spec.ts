@@ -17,6 +17,8 @@ for (const { name, history } of [...ALONE, ...WITH_HISTORY]) {
     test(`${name}${history ? ' with the history' : ''} ${size.width}`, async ({ page }) => {
       await page.setViewportSize(size)
       await page.goto(`/fixtures.html?id=poe2/playing/one-notice:${name}&theme=dark`)
+      // The page is told its story twice, and the second would close the conversation again.
+      await page.waitForFunction(() => document.documentElement.dataset.fixtureState === 'ready')
       await page.locator('.pl-spot.now').waitFor()
       if (name.startsWith('help') || name.startsWith('where')) {
         await page.locator('.pl-opened').waitFor()

@@ -97,7 +97,8 @@
   justify-content: center;
   grid-auto-columns: calc(var(--poe2-unit) * 2.5);
   gap: var(--poe2-space-1);
-  margin: 0;
+  /* The mark on a flask stands above it. */
+  margin: var(--poe2-space-0) 0 0;
 }
 .poe2 .pl-gear .flask-belt i {
   width: 100%;

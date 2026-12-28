@@ -38,7 +38,7 @@
   .gems-next b {
     display: block;
     font-size: 19px;
-    font-weight: 650;
+    font-weight: 600;
     overflow-wrap: anywhere;
   }
   .gems-next .muted {
@@ -108,7 +108,7 @@
   .gem > header > div b {
     display: block;
     font-size: 17px;
-    font-weight: 650;
+    font-weight: 600;
     overflow-wrap: anywhere;
   }
   .gem small {
@@ -132,7 +132,7 @@
   .gem-damage b {
     color: #ffc182;
     font-size: 18px;
-    font-weight: 650;
+    font-weight: 600;
   }
   .gem > :is(ul, p) {
     margin: 0;

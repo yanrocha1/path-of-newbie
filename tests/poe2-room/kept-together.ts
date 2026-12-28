@@ -8,6 +8,10 @@ export const KEPT_TOGETHER: readonly Kept[] = [
     why: 'The numbers sit on the points of the drawing, wherever the tree has them.'
   },
   {
+    where: '.po-skills',
+    why: 'A skill and its supports are one list to read: each only opens its hint.'
+  },
+  {
     where: '.status-notice:has(.phase-change)',
     why: 'Its one button stays in front of the list, which scrolls below it.'
   }

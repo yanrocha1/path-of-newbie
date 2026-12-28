@@ -9,10 +9,13 @@ const ALL_FROM = 0.17
 const FONT_BIG = "650 15px 'Poe2 Inter', Arial, sans-serif"
 const FONT = "550 13px 'Poe2 Inter', Arial, sans-serif"
 const HEIGHT = 17
+/** Between two names one over the other, or they read as one text. */
+const APART = 4
 const EDGE = 6
 const COLORS = { on: '#ffe3b8', next: '#ffb37d', later: '#b9d3e6', off: '#c9bba6' } as const
 const HALO = '#0d0a09'
-const RANK = { on: 0, next: 1, later: 2, off: 3 } as const
+/** Where two do not fit: where to go comes before where they have been. */
+const RANK = { next: 0, later: 1, on: 2, off: 3 } as const
 
 const widths = new Map<string, number>()
 
@@ -59,15 +62,19 @@ export function drawNames(
         RANK[stateOf(a)] - RANK[stateOf(b)] ||
         Number(b.node.kind === 'keystone') - Number(a.node.kind === 'keystone')
     )
-  /** Over another point's frame a name says nothing well; closer, both fit. */
+  const own = [...scene.marked, ...scene.planned]
+  const ownNamed = own.filter(isNamed)
+  /** Over another point's frame a name says nothing well; closer, both fit. Those of the person and of
+   *  the way only keep off each other: between them there are small points all along. */
   const isOverPoint = (point: TreePoint, x: number, y: number, half: number): boolean =>
-    [plain, scene.marked, scene.planned].some((points) =>
-      points.some((other) => {
-        const across = Math.abs((other.x - camera.x) * scale + size.width / 2 - x) - half
-        const down = Math.abs((other.y - camera.y) * scale + size.height / 2 - y) - HEIGHT / 2
-        const reach = other.radius * scale
-        return other !== point && Math.hypot(Math.max(0, across), Math.max(0, down)) < reach
-      })
+    (stateOf(point) === 'off' || point.order !== undefined ? [plain, own] : [ownNamed]).some(
+      (points) =>
+        points.some((other) => {
+          const across = Math.abs((other.x - camera.x) * scale + size.width / 2 - x) - half
+          const down = Math.abs((other.y - camera.y) * scale + size.height / 2 - y) - HEIGHT / 2
+          const reach = other.radius * scale
+          return other !== point && Math.hypot(Math.max(0, across), Math.max(0, down)) < reach
+        })
     )
   const taken: NameBox[] = []
   context.textAlign = 'center'
@@ -87,8 +94,10 @@ export function drawNames(
     // Beside the edge it moves in, so that no name is cut.
     const x = Math.max(half + EDGE, Math.min(size.width - half - EDGE, at))
     if (
-      taken.some((one) => Math.abs(x - one.x) < half + one.half && Math.abs(y - one.y) < HEIGHT) ||
-      ((stateOf(point) === 'off' || point.order !== undefined) && isOverPoint(point, x, y, half))
+      taken.some(
+        (one) => Math.abs(x - one.x) < half + one.half && Math.abs(y - one.y) < HEIGHT + APART
+      ) ||
+      (stateOf(point) !== 'next' && isOverPoint(point, x, y, half))
     ) {
       continue
     }

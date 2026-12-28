@@ -119,9 +119,8 @@ export function setsNow(
     const isProved = room !== null && fresh > room.most
     const isGuess = over > 0 && !isProved && said?.isSure !== true
     const toFree = isProved ? over : 0
-    const { back: named, freed } = backFor(path, change ?? { turns: [], again: [] }, set, toFree)
+    const { back, freed } = backFor(path, change ?? { turns: [], again: [] }, set, toFree)
     const unnamed = toFree - freed
-    const back = unnamed > 0 ? (change?.turns[0]?.back ?? []) : named
     return {
       set,
       has,

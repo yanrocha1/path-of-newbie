@@ -1,6 +1,10 @@
 import type { Poe2CompactTree } from '../tree'
 import { ascendancySaid } from './ascendancy-order'
 import type { Poe2Build, Poe2TreeSpec } from '../build'
+import { mostEverAt } from './level-points'
+import type { SetPath } from './set-path'
+import { setsNow } from './sets-now'
+import { LOST } from './sets-now-told'
 import type { NextPoint } from './next-point'
 import { countSets, hasSets, placedIn, slotsOf, type Placed, type SetId } from './weapon-sets'
 
@@ -12,13 +16,25 @@ const HOW =
 const NOT_KNOWN =
   'the game does not tell in which set a point was taken: this follows the build. The file does not say which skill is of which set either: ask, never guess'
 
+/** How many points each set has by the numbers of the player; null where they gave none. */
+type ToldCounts = readonly [one: number | null, two: number | null]
+
+/** The app took some points for others: then what it adds up is of nobody. */
+const isOtherThan = (placed: Placed, [one, two]: ToldCounts): boolean => {
+  const counts = countSets(placed)
+  return (one ?? counts.one) !== counts.one || (two ?? counts.two) !== counts.two
+}
+
 /** The three groups of a tree by name, for the AI. `level` only of the player. */
 export function setsSaid(
   tree: Poe2CompactTree,
   placed: Placed,
-  level: number | null = null
+  level: number | null = null,
+  /** What the player read in the game, where they did. */
+  told: ToldCounts = [null, null]
 ): Record<string, unknown> {
   const counts = countSets(placed)
+  const isOther = isOtherThan(placed, told)
   const slots = slotsOf(level, counts)
   const named = (set: 1 | 2): readonly string[] =>
     [...placed]
@@ -30,13 +46,31 @@ export function setsSaid(
       .toSorted()
       .slice(0, MOST_NAMES)
   return {
-    commonPoints: counts.every,
-    set1: { points: counts.one, notables: named(1) },
-    set2: { points: counts.two, notables: named(2) },
-    normalPointsAllThisCosts: counts.points,
+    ...(isOther ? {} : { commonPoints: counts.every }),
+    set1: { points: told[0] ?? counts.one, notables: named(1) },
+    set2: { points: told[1] ?? counts.two, notables: named(2) },
+    ...(isOther ? {} : { normalPointsAllThisCosts: counts.points }),
     ...(slots === null ? {} : { placesInEachSetByNow: `about ${slots}` }),
     how: HOW,
     notKnown: NOT_KNOWN
+  }
+}
+
+/** The same of the player. `isMadeUp`: what the app adds up of all their points is not theirs. */
+export function inSetsSaid(
+  path: SetPath,
+  build: Poe2Build,
+  tree: Poe2CompactTree,
+  who: { readonly level: number | null }
+): { readonly weaponSets: unknown; readonly isMadeUp: boolean } {
+  const { placed, counts, isLost } = path
+  const { level } = who
+  const [one, two] = setsNow(path, build, who).sets
+  const told: ToldCounts = [one.said ? one.has : null, two.said ? two.has : null]
+  const isTooMany = level !== null && counts.points > mostEverAt(level)
+  return {
+    weaponSets: isLost ? LOST : setsSaid(tree, placed, level, told),
+    isMadeUp: isLost || isTooMany || isOtherThan(placed, told)
   }
 }
 

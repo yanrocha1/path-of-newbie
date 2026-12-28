@@ -31,8 +31,7 @@ export const ptSets = {
   setCanWait: 'Pode ser depois: ainda dá para pôr {what}.',
   setCost: 'Devolver custa ouro no jogo.',
   setBackOrder: 'Devolva na ordem dos números, para nenhum ponto ficar solto.',
-  setBackUnknown:
-    'O app não sabe quais {n} são. Devolva na ordem dos números até o jogo abrir as vagas.',
+  setBackUnknown: 'Devolva estes na ordem dos números. Quais são os outros {n}, o app não sabe.',
   setBackDone: 'Voltar',
   setBackAt: 'Devolver, {n}: {name}',
   setBackFirst: 'Devolva pontos para seguir'

@@ -11,9 +11,13 @@
   --veu-0: #0b0a0a00;
   --lado: #12100e;                  /* conversa */
   --bloco: #15110ef0;               /* bloco de informação sobre a pintura */
-  --peca-clara: #453528;            /* luz no meio do lugar da peça */
-  --peca-escura: #221a14;           /* beira do lugar da peça */
-  --gravura: #d9a878;               /* linha do desenho gravado */
+  --couro-claro: #3d2e22;           /* couro do quadro inteiro, luz no meio */
+  --couro-escuro: #1b1511;          /* couro do quadro inteiro, beira */
+  --gravura: #d9a878;               /* linha do desenho gravado: um só por quadro */
+  --gravura-forca: .25;
+  --lugar: #fff4e90d;               /* lugar da peça: só uma claridade, o desenho do quadro passa por trás */
+  --lugar-mouse: #fff4e91f;
+  --lugar-fio: #fff4e91a;           /* o fio que diz onde a peça começa */
   --relevo: #fff4e914;              /* botão comum, campo */
   --relevo-mouse: #fff4e926;
   --ligado: #fff4e9;                /* o que está escolhido: creme, nunca brasa */
@@ -32,8 +36,8 @@
   --perda: #ff9d8c;                 /* sempre com seta para baixo */
 
   /* conjuntos de arma: cor, número e forma */
-  --conjunto-1: #ea5f66;            /* losango */
-  --conjunto-2: #8fc26a;            /* hexágono */
+  --conjunto-1: #6f7ce0;            /* losango, índigo */
+  --conjunto-2: #bd8f2e;            /* hexágono, ouro velho */
   --conjunto-tinta: #1a0f0a;
 
   /* símbolos pequenos do jogo */
@@ -70,6 +74,7 @@
   --desligado: .42;
 }
 
+
 html { font-size: clamp(11.5px, min(1.1111vw, 1.7778vh), 20px); }
 * { box-sizing: border-box; margin: 0; }
 body { background: var(--fundo); color: var(--texto); font: 400 var(--t-2)/1.45 var(--letra); overflow: hidden; height: 100vh; font-variant-numeric: lining-nums tabular-nums; }
@@ -81,6 +86,10 @@ svg.i { width: 1.375em; height: 1.375em; fill: none; stroke: currentColor; strok
 
 /* ── bloco ── */
 .bloco { background: var(--bloco); border-radius: var(--canto); padding: var(--e-4); }
+/* quadro de peças: couro com um desenho só, atrás de tudo */
+.couro { position: relative; overflow: hidden; background: radial-gradient(ellipse at 50% 58%, var(--couro-claro), var(--couro-escuro) 82%); }
+.couro > * { position: relative; }
+.couro > .medalhao { position: absolute; left: 50%; top: 58%; width: 31rem; height: 31rem; translate: -50% -50%; color: var(--gravura); opacity: var(--gravura-forca); }
 
 /* ── os três botões ── */
 .b { display: inline-flex; align-items: center; justify-content: center; gap: var(--e-2); min-height: 2.75rem; font-size: var(--t-2); font-weight: 600; white-space: nowrap; border-radius: var(--canto); }
@@ -101,15 +110,16 @@ svg.i { width: 1.375em; height: 1.375em; fill: none; stroke: currentColor; strok
 .selo-1 { background: var(--conjunto-1); clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); }
 .selo-2 { background: var(--conjunto-2); clip-path: polygon(50% 2%, 93% 26%, 93% 74%, 50% 98%, 7% 74%, 7% 26%); }
 
-/* ── lugar da peça: couro escuro com um desenho gravado, claro no meio para a peça escura aparecer ── */
-.peca { position: relative; min-width: 0; min-height: 0; clip-path: var(--cortado); background: radial-gradient(ellipse at 50% 46%, var(--peca-clara), var(--peca-escura) 78%); }
-.peca > .gravado { position: absolute; inset: 0; width: 100%; height: 100%; color: var(--gravura); opacity: .3; }
-.peca img { position: absolute; inset: 0; margin: auto; max-width: 86%; max-height: 88%; filter: brightness(1.32) contrast(1.04) var(--sombra-peca); }
+/* ── lugar da peça: sem fundo próprio. O desenho do quadro passa por trás; um fio e uma claridade dizem onde ela começa ── */
+.peca { position: relative; min-width: 0; min-height: 0; border-radius: var(--canto); background: var(--lugar); box-shadow: inset 0 0 0 1px var(--lugar-fio); }
+.peca img { position: absolute; inset: 0; margin: auto; max-width: 84%; max-height: 88%; filter: brightness(1.32) contrast(1.04) var(--sombra-peca); }
 .peca .escura { filter: brightness(1.75) contrast(1.02) var(--sombra-peca); }
-.peca:hover, .peca.mouse { background: radial-gradient(ellipse at 50% 46%, color-mix(in srgb, var(--peca-clara) 80%, var(--texto)), var(--peca-escura) 85%); }
-.peca.aberta { background: radial-gradient(ellipse at 50% 46%, color-mix(in srgb, var(--peca-clara) 62%, var(--texto)), var(--peca-clara) 85%); }
-.peca.escolhida::after { content: ""; position: absolute; inset: 0; border: 2px solid var(--brasa); background: linear-gradient(135deg, transparent calc(var(--corte) * .707), var(--brasa) 0 calc(var(--corte) * .707 + 2px), transparent 0), linear-gradient(-45deg, transparent calc(var(--corte) * .707), var(--brasa) 0 calc(var(--corte) * .707 + 2px), transparent 0); }
-.peca.foco::after { content: ""; position: absolute; inset: 3px; outline: 2px solid var(--foco); }
+.peca:hover, .peca.mouse { background: var(--lugar-mouse); }
+.peca.escolhida { box-shadow: inset 0 0 0 2px var(--ligado); background: var(--lugar-mouse); }
+.peca.foco { outline: 2px solid var(--foco); outline-offset: 2px; }
+/* o que a build pede e a pessoa ainda não tem: tracejado, como o ponto que falta na árvore */
+.peca.falta { background: none; box-shadow: none; outline: 1.5px dashed var(--arvore-falta); outline-offset: -1.5px; }
+.peca.falta.escolhida { outline: 2px dashed var(--ligado); outline-offset: -2px; background: var(--lugar); }
 .troca { position: absolute; z-index: 1; top: .3125rem; right: .3125rem; width: 1.375rem; height: 1.375rem; display: grid; place-items: center; background: var(--ligado); color: var(--texto-no-claro); border-radius: 50%; }
 .troca svg.i { width: .875rem; height: .875rem; stroke-width: 2.4; }
 

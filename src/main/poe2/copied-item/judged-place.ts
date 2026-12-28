@@ -20,10 +20,17 @@ export type KeptPiece = {
   readonly kind: CopiedKind | null
 }
 
-export const placeOf = ({ slot, out, outToo, otherSetSkill }: Poe2JudgedPlace): CopiedPlace => ({
+export const placeOf = ({
+  slot,
+  out,
+  outToo,
+  emptyHand,
+  otherSetSkill
+}: Poe2JudgedPlace): CopiedPlace => ({
   slot,
   out,
   ...(outToo && { outToo }),
+  ...(emptyHand && { emptyHand }),
   skill: otherSetSkill
 })
 
@@ -31,6 +38,9 @@ export const placeOf = ({ slot, out, outToo, otherSetSkill }: Poe2JudgedPlace): 
 export const against = ({ out }: Poe2JudgedPlace): CopiedResult['against'] => (out ? 'mine' : null)
 
 const MOST_SHOWN = 3
+
+const otherHand = (slot: string): string =>
+  slot.includes('1') ? slot.replace('1', '2') : slot.replace('2', '1')
 
 const COMPARED: readonly Poe2PieceAnswer[] = [
   'better',
@@ -49,7 +59,8 @@ export function unknownWorn(
 ): string | null {
   const [best] = judged.places
   // With a two-handed weapon both hands were compared.
-  const places = best ? [best.slot, ...(best.outToo ? [best.slot.replace('1', '2')] : [])] : []
+  const isBoth = best?.outToo || best?.emptyHand
+  const places = best ? [best.slot, ...(isBoth ? [otherHand(best.slot)] : [])] : []
   const unknown = places.find((place) => numbers?.unknownPlaces?.includes(place))
   return unknown && COMPARED.includes(judged.answer)
     ? (kept.find(({ slot }) => slot === unknown)?.name ?? null)

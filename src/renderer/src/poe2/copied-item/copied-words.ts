@@ -39,6 +39,7 @@ const WHY: Readonly<Record<Why, TextKey>> = {
   'loses-skill': 'copiedLosesSkill',
   'changes-tree': 'copiedChangesTree',
   'other-weapon': 'copiedOtherBuild',
+  'needs-main': 'copiedNeedsMain',
   'wrong-slot': 'copiedOtherBuild',
   'other-set': 'copiedOtherSet',
   // Said with the lines themselves.
@@ -150,6 +151,12 @@ const AGAINST_BOTH = {
   only: 'copiedAgainstBoth'
 } as const satisfies Record<string, TextKey>
 
+/** The numbers leave the other hand empty, and say so: a one-handed piece is rarely worn alone. */
+const AGAINST_TWO_HANDED = {
+  put: 'copiedInPlaceOfTwoHanded',
+  only: 'copiedAgainstTwoHanded'
+} as const satisfies Record<string, TextKey>
+
 /** Which piece of the person it was compared with. `put` when it may take that place. */
 function sayAgainst(
   { against, place }: Pick<CopiedResult, 'against' | 'place'>,
@@ -160,9 +167,14 @@ function sayAgainst(
     return ''
   }
   const name = shortName(place.out)
-  return place.outToo
-    ? t(AGAINST_BOTH[as], { name, other: shortName(place.outToo) })
-    : t(AGAINST[as], { name })
+  const other = place.outToo && shortName(place.outToo)
+  if (place.emptyHand) {
+    const said = other
+      ? t(as === 'put' ? 'copiedInPlaceOfPair' : 'copiedAgainstPair', { name, other })
+      : t(AGAINST_TWO_HANDED[as], { name })
+    return `${said} ${t('copiedEmptyHand')}`
+  }
+  return other ? t(AGAINST_BOTH[as], { name, other }) : t(AGAINST[as], { name })
 }
 
 const setOf = ({ slot }: CopiedPlace): number => (slot.endsWith('Swap') ? 2 : 1)

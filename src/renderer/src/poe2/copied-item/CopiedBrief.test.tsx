@@ -71,3 +71,16 @@ it('closes', () => {
   fireEvent.click(screen.getByRole('button', { name: 'Fechar este item' }))
   expect(on.onClose).toHaveBeenCalledOnce()
 })
+
+it('says that the other hand counts as empty, and never to leave what was measured like that', () => {
+  show({
+    answer: 'not-better',
+    place: { slot: 'Weapon 1', out: 'Old Tree, Ashen Staff', emptyHand: true, skill: null },
+    reasons: [],
+    sale: { answer: 'vendor', why: 'nothing-wanted' }
+  })
+  expect(screen.getByRole('heading').textContent).toBe('Não melhora a sua build')
+  expect(
+    screen.getByText(/Comparado com Old Tree, de duas mãos\. A outra mão conta vazia/)
+  ).toBeTruthy()
+})

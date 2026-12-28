@@ -243,6 +243,8 @@ O lugar do valor já nasce com a altura final, com "vendo no site de trocas", e 
 
 O item copiado só é comparado com o que a pessoa disse que usa, por personagem. Sem peça guardada ali, o cartão diz isso, mostra o que o item dá e chama a peça da build de destino. Nunca diz "não melhora" nem "pode largar" por causa dela.
 
+Uma arma de duas mãos é comparada com as duas mãos de hoje. No contrário, quem usa uma de duas mãos e copia uma de uma mão, escudo ou foco vê a conta com a outra mão vazia: o cartão diz o que sai, que a outra mão conta vazia, e nunca "Pode largar" por essa conta. Se a skill precisa de outra arma junto, ou se é uma aljava sem arco, a resposta é que não dá para comparar. O app não inventa o par.
+
 Ctrl+C duas vezes no mesmo item, em até dois segundos e com o jogo na frente, guarda a peça. O cartão diz o lugar e o que saiu; o Desfazer fica no app. Uma linha ensina o gesto até ele ser usado. Em anéis, charms e mãos, ao lado do Desfazer há "Era o Anel 2": troca o lugar na hora, e volta ao outro o que estava lá. A peça fica com o personagem em jogo, ou com a build escolhida à mão enquanto o jogo não disse quem é. Com os lugares iguais cheios, sai a peça confirmada há mais tempo, nunca a que a pessoa acabou de confirmar; copiar duas vezes uma peça já guardada também confirma. Sem nenhuma confirmada nos últimos dez minutos, sai a do lugar comparado. Uma arma nova troca a do primeiro conjunto, menos quando essa acabou de ser confirmada e as duas cabem nas mãos; só vai para o segundo quando a build usa ali uma arma daquele tipo e o lugar está vazio.
 
 ![Guardado](visual/042/peca-em-uso/cartao-trocou-1440.webp)

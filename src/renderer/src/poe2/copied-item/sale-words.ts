@@ -38,6 +38,11 @@ export function sayNotForYou(result: CopiedResult, sale: ItemSale, texts: Poe2Te
   const first = t(other ? 'copiedOtherBuild' : 'copiedNotBetter')
   // The modifiers under it are of what others look for.
   const wanted = listsWanted(result) ? t('copiedOthersWant') : ''
+  // Measured beside an empty hand, it may still be of use: never told to be left behind.
+  const mayServe = result.answer === 'not-better' && result.place?.emptyHand === true
+  if (mayServe && (sale === 'leave' || (sale === 'unknown' && result.sale?.answer === 'vendor'))) {
+    return { tone: 'quiet', icon: 'close', answer: first, text: wanted }
+  }
   switch (sale) {
     case 'sell':
     case 'may-sell':

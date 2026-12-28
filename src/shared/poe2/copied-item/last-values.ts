@@ -199,6 +199,7 @@ const isPlace = (raw: unknown): boolean =>
   isWords(raw.slot) &&
   isOrNull(isWords, raw.out) &&
   (raw.outToo === undefined || isOrNull(isWords, raw.outToo)) &&
+  (raw.emptyHand === undefined || raw.emptyHand === true) &&
   isOrNull(isWords, raw.skill)
 
 const ANSWERS: Readonly<Record<CopiedResult['answer'], true>> = {

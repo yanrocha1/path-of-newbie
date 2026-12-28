@@ -39,6 +39,13 @@ export const ptCopiedItem = {
   copiedAgainstMine: 'Comparado com {name}.',
   copiedInPlaceOfBoth: 'Ocupa as duas mãos: saem {name} e {other}.',
   copiedAgainstBoth: 'Ocupa as duas mãos. Comparado com {name} e {other}.',
+  copiedInPlaceOfTwoHanded: 'Sai {name}, de duas mãos.',
+  copiedAgainstTwoHanded: 'Comparado com {name}, de duas mãos.',
+  copiedInPlaceOfPair: 'Saem {name} e {other}.',
+  copiedAgainstPair: 'Comparado com {name} e {other}.',
+  copiedEmptyHand: 'A outra mão conta vazia: com algo nela, pode melhorar.',
+  copiedNeedsMain:
+    'A sua arma ocupa as duas mãos. Ele vai junto com outra, e sem ela não dá para comparar.',
   copiedInEmpty: 'Esse lugar está vazio hoje.',
   copiedSet: 'A conta é do conjunto de armas {set}.',
   copiedSetSkill: 'A conta é do conjunto de armas {set}, com a skill {skill}.',

@@ -8,6 +8,8 @@ export type Poe2PieceRefusal =
   | 'wrong-slot'
   | 'level'
   | 'other-weapon'
+  /** It goes beside a weapon, and the one in use takes both hands and is what the skill works with. */
+  | 'needs-main'
   | 'loses-skill'
   | 'changes-tree'
 
@@ -40,8 +42,10 @@ export type Poe2PiecePlace = {
   readonly opens: number | null
   /** The piece that comes out; null when nothing is worn there. */
   readonly out: string | null
-  /** What leaves the other hand with it, for a two-handed weapon. */
+  /** What leaves the other hand with it, when one of the two weapons takes both. */
   readonly outToo?: string | null
+  /** A weapon for both hands comes off, and the numbers have nothing in the hand beside this piece. */
+  readonly emptyHand?: true
   /** Lines of the worn piece that PoB2 does not read: whatever they do is lost unseen. */
   readonly outUnread: readonly string[]
   /** Skills that go away with the worn piece. The numbers already count it. */

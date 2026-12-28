@@ -8,6 +8,7 @@ const REFUSALS: readonly Poe2PieceRefusal[] = [
   'wrong-slot',
   'level',
   'other-weapon',
+  'needs-main',
   'loses-skill',
   'changes-tree'
 ]
@@ -39,6 +40,7 @@ export function normalizeReadPieces(raw: unknown, count: number): readonly Poe2R
         opens: numOrNull(place.opens),
         out: typeof place.out === 'string' ? place.out : null,
         ...(typeof place.outToo === 'string' && { outToo: place.outToo }),
+        ...(place.emptyHand === true && { emptyHand: true }),
         outUnread: texts(place.outUnread),
         lostSkills: texts(place.lostSkills),
         newSkills: texts(place.newSkills),

@@ -138,3 +138,60 @@ export const twoHandsNot = shown({
   result: { ...GREATCLUB.result!, answer: 'not-better' }
 })
 export const overTwoHands = overTheGame(GREATCLUB, 'dark')
+
+// And the other way round: the weapon in use takes both hands, and what is copied takes one.
+const { reasons: _reasons, ...COMPARED } = GREATCLUB.result!
+const ONE_CLUB: CopiedItemCard = {
+  ...CARD,
+  id: 'invented-club',
+  head: { name: 'Storm Song', base: 'Wooden Club', kind: 'mace', rarity: 'rare', unusable: false },
+  text: 'Item Class: One Hand Maces\r\nRarity: Rare\r\nStorm Song\r\nWooden Club',
+  result: {
+    ...COMPARED,
+    answer: 'not-better',
+    place: { slot: 'Weapon 1', out: 'Doom Crack, Felled Greatclub', emptyHand: true, skill: null },
+    reasons: [
+      { is: 'number', what: 'damage', minion: false, before: 1740, after: 1210, better: false }
+    ],
+    sale: { answer: 'vendor', why: 'nothing-wanted' }
+  }
+}
+const SHIELD: CopiedItemCard = {
+  ...ONE_CLUB,
+  id: 'invented-shield',
+  head: {
+    name: 'Dusk Ward',
+    base: 'Splintered Tower Shield',
+    kind: 'shield',
+    rarity: 'rare',
+    unusable: false
+  },
+  text: 'Item Class: Shields\r\nRarity: Rare\r\nDusk Ward\r\nSplintered Tower Shield',
+  result: {
+    ...COMPARED,
+    answer: 'trade-off',
+    place: { slot: 'Weapon 2', out: 'Doom Branch, Ashen Staff', emptyHand: true, skill: null },
+    reasons: [
+      { is: 'number', what: 'damage', minion: false, before: 1740, after: 1210, better: false },
+      { is: 'number', what: 'life', minion: false, before: 1400, after: 1820, better: true }
+    ]
+  }
+}
+const NEEDS_MAIN: CopiedItemCard = {
+  ...SHIELD,
+  result: {
+    ...SHIELD.result!,
+    answer: 'cannot-tell',
+    why: 'needs-main',
+    against: null,
+    place: null,
+    reasons: []
+  }
+}
+export const oneHand = shown(ONE_CLUB)
+export const oneHandEnglish = shown(ONE_CLUB, 'en')
+export const overOneHand = overTheGame(ONE_CLUB, 'dark')
+export const shieldAlone = shown(SHIELD)
+export const overShieldAlone = overTheGame(SHIELD, 'dark')
+export const needsMain = shown(NEEDS_MAIN)
+export const needsMainEnglish = shown(NEEDS_MAIN, 'en')

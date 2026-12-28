@@ -13,14 +13,18 @@ export const isSearched = (text: string, head: CopiedHead): boolean =>
   !isUnidentified(text) &&
   (gemSearch(text) !== null ? !isUnreadGem(head) : linesOfItem(text) !== null)
 
+/** What its runes give is no part of the item. */
+const isOfItem = (line: string): boolean => !line.includes('(rune)')
+
 /** The one way from a copied item to what is looked for of it, for the screen and for the AI. Null when
- *  the app knows no search for one like it. */
+ *  the app knows no search for one like it. `missed`: its lines that have no certain English. */
 export async function searchOfItem(
   text: string,
   known: {
     readonly stats: () => Promise<TradeStats>
     readonly uniques: () => Promise<UniqueRolls>
-  }
+  },
+  missed: readonly string[] = []
 ): Promise<ValueSearch | null> {
   if (isUnidentified(text)) {
     return null
@@ -34,9 +38,10 @@ export async function searchOfItem(
     return null
   }
   const stats = await known.stats()
+  const isUnread = item.isHeaderUnread || missed.some(isOfItem)
   const search =
     item.rarity === 'Unique'
-      ? uniqueSearch(item, stats, await known.uniques())
+      ? uniqueSearch(item, stats, await known.uniques(), isUnread)
       : valueSearch(item, stats)
-  return search && item.isHeaderUnread ? { ...search, blind: true, isUnread: true } : search
+  return search && isUnread ? { ...search, blind: true, isUnread: true } : search
 }

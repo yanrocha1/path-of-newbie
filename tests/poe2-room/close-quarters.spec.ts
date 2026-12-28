@@ -19,6 +19,8 @@ for (const name of [
   'item',
   'itemEnglish',
   'itemLooking',
+  'itemMedium',
+  'itemMediumEnglish',
   'itemAndNotice',
   'itemMost',
   'itemMostEnglish',
@@ -130,6 +132,28 @@ for (const size of [LAPTOP, ...DESKTOPS]) {
       expect(
         await announced.evaluate((said) => said.nextElementSibling?.querySelector('li') !== null)
       ).toBe(true)
+    }
+  })
+
+  test(`the value is read whole, broken only between its parts ${size.width}`, async ({ page }) => {
+    for (const name of ['itemMedium', 'itemMediumEnglish', 'itemMost', 'itemMostEnglish']) {
+      await open(page, `close-quarters:${name}`, size)
+      const line = page.locator('.copied-brief .value-line')
+      await expect(line).toContainText(/confiança|confidence/)
+      const cut = await line.evaluate((one) => {
+        const { right, bottom } = one.getBoundingClientRect()
+        return [...one.children]
+          .filter((part) => {
+            const box = part.getBoundingClientRect()
+            return (
+              part.getClientRects().length !== 1 ||
+              box.right > right + 0.5 ||
+              box.bottom > bottom + 0.5
+            )
+          })
+          .map((part) => part.textContent)
+      })
+      expect(cut, name).toEqual([])
     }
   })
 

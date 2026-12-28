@@ -1,5 +1,6 @@
 /* Build: the numbers in one row (docs/path-of-newbie/visual/novo/build.webp). */
 .poe2 .bd-numbers {
+  container: numbers / inline-size;
   position: relative;
   min-width: 0;
   padding: var(--poe2-space-1) var(--poe2-space-2);
@@ -141,23 +142,28 @@
   font: var(--poe2-letter-4);
 }
 
-/* Beside the conversation there is no room for the symbols. */
-@container panel (max-width: 1000px) {
-  .poe2 .shell.talking .bd-number dt > svg {
+/* Less room, beside the conversation or in a bigger size: first the symbols go, then two rows. */
+@container numbers (min-width: 661px) and (max-width: 770px) {
+  .poe2 .bd-number dt > svg {
     display: none;
   }
-  .poe2 .shell.talking .bd-number {
+  .poe2 .bd-number {
     padding-left: calc(var(--poe2-unit) * 0.5);
   }
-  .poe2 .shell.talking .bd-numbers {
-    padding-inline: 0;
+}
+@container numbers (max-width: 660px) {
+  .poe2 .bd-numbers > dl {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    grid-auto-flow: row;
+    gap: var(--poe2-space-1) 0;
+  }
+  .poe2 .bd-number:nth-child(5n + 1) {
+    border-left-color: transparent;
   }
 }
 @container panel (max-width: 700px) {
   .poe2 .bd-numbers > dl {
     grid-template-columns: repeat(auto-fit, minmax(84px, 1fr));
-    grid-auto-flow: row;
-    gap: var(--poe2-space-1) 0;
   }
   .poe2 .bd-number {
     border-left-color: transparent;

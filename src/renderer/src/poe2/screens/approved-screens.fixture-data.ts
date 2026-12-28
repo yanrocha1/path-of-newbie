@@ -306,6 +306,7 @@ export function tellApproved(): void {
 
 export function showApproved(story: Story = {}): void {
   prepare({ card: null, ...story })
+  usePoe2Preferences.setState({ chatOpen: false })
   pretendAlso(APPROVED_MAIN)
   tellApproved()
 }

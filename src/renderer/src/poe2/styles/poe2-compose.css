@@ -248,6 +248,10 @@
     min-width: 0;
   }
   @container compose (max-width: 380px) {
+    /* The name of the model stays whole; it is a button without the arrow too. */
+    .compose-tools > :not(ul) .lucide-chevron-down {
+      display: none;
+    }
     button:has(> [data-composer-label]) {
       padding-inline: 4px;
     }

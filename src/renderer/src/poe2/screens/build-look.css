@@ -27,10 +27,10 @@
   --wide: calc(100% - var(--compare));
   position: absolute;
   z-index: 0;
-  top: 0;
+  top: calc(var(--poe2-unit) * -2.5);
   right: auto;
   left: calc(var(--poe2-unit) * -1.75);
-  width: calc(var(--wide) * 1.04);
+  width: calc(var(--wide) * 0.96);
   height: auto;
   aspect-ratio: 16 / 9;
   --art: none;
@@ -238,22 +238,29 @@
 }
 .poe2 .bd-compare-inside {
   flex: 1 1 0;
+  display: flex;
+  flex-direction: column;
   min-height: calc(var(--poe2-unit) * 30);
   overflow: auto;
   scrollbar-width: thin;
 }
+/* The room left over goes to the two pieces. */
 .poe2 .bd-compare .po-side-by-side {
+  flex: 1 0 auto;
+  grid-template-rows: minmax(auto, calc(var(--poe2-unit) * 28)) auto;
+  align-content: start;
   gap: calc(var(--poe2-unit) * 0.75);
 }
 .poe2 .bd-compare .po-side-by-side[data-one] {
   grid-template-columns: 1fr;
 }
 .poe2 .bd-compare figure {
-  align-content: start;
+  grid-template-rows: 1fr auto;
   gap: calc(var(--poe2-unit) * 0.75);
 }
 .poe2 .bd-compare .po-piece[data-size='tall'] {
-  height: calc(var(--poe2-unit) * 18.5);
+  height: auto;
+  min-height: calc(var(--poe2-unit) * 18.5);
 }
 /* A piece as long as a wand crosses its place. */
 .poe2 .bd-compare .po-piece[data-size='tall'] > img {
@@ -361,9 +368,7 @@
 }
 .poe2 .bd-gem > span:last-child {
   min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 .poe2 .bd-skills > ul > li > .bd-gem > .gem-stone {
   position: absolute;

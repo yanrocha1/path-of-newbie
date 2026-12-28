@@ -191,6 +191,7 @@
 
 /* The numbers in one row: a symbol and its word, the number, and what is missing. */
 .poe2 .pl-numbers {
+  container: numbers / inline-size;
   position: relative;
   padding: var(--poe2-space-1) var(--poe2-space-2);
   border-radius: var(--poe2-corner);
@@ -453,7 +454,7 @@
   .poe2 .pl-panel .pl-tools.pl-tools {
     z-index: 3;
     right: calc(var(--edge) + var(--pieces) + var(--poe2-unit) * 0.75);
-    bottom: calc(var(--poe2-unit) * 7);
+    bottom: calc(var(--poe2-unit) * 8);
     left: auto;
     display: flex;
     flex-direction: column-reverse;
@@ -477,8 +478,14 @@
   .poe2 :is(.pl-level, .pl-opened) {
     z-index: 3;
     top: auto;
-    bottom: calc(var(--poe2-unit) * 7);
+    bottom: calc(var(--poe2-unit) * 8);
     left: var(--start);
+  }
+}
+/* No room for the symbols beside the words. */
+@container numbers (max-width: 600px) {
+  .poe2 .pl-numbers dt svg {
+    display: none;
   }
 }
 /* The conversation is open: everything keeps its place, a little closer. */

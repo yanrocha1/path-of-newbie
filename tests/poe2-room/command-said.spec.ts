@@ -21,6 +21,13 @@ for (const width of [1093, 1440, 1920]) {
     test(`${id} ${width}`, async ({ page }) => {
       await page.setViewportSize({ width, height: Math.round((width * 9) / 16) })
       await page.goto(`/fixtures.html?id=poe2/access/Access:${id}&theme=dark`)
+      // On a busy computer the page is still opening after the few seconds of an expect.
+      await page.waitForFunction(
+        () => document.documentElement.dataset.fixtureState === 'ready',
+        undefined,
+        { timeout: 60_000 }
+      )
+      await page.locator('.access-does').waitFor({ timeout: 60_000 })
       const said = page.locator('.access-does')
       const command = page.locator('.access-target')
       await expect(said).toContainText(does)

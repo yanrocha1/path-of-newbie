@@ -227,6 +227,8 @@ function prepare(scene: Scene): void {
     chatBuilds,
     aiOptions: hasKey ? { key: { model: 'deepseek/inventado' } } : {},
     chatListOpen: scene.history === undefined ? null : true,
+    // Said here too: told twice, the place below does not open the column again.
+    chatOpen: scene.side !== 'tabs',
     ...scene.own
   })
   useBuild.setState({

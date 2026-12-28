@@ -64,14 +64,11 @@ export const enScreens = {
   minionsDamagePerSecond: 'Minion damage/s',
   oneMinionDamagePerSecond: 'Damage/s per minion',
   overLimit: '{n}% to spare',
-  resistanceShort: '{n}% short',
   atLimit: 'at the limit',
-  resistanceOf: 'of {n}%',
   strength: 'Strength',
   dexterity: 'Dexterity',
   intelligence: 'Intelligence',
   effectiveLife: 'Effective life',
-  seeMore: 'See more',
   seeLess: 'See less',
   pointCount: '{n} points',
   pointCountOne: '1 point',
@@ -87,7 +84,5 @@ export const enScreens = {
   ofMinion: 'minion',
   armour: 'Armour',
   evasion: 'Evasion',
-  ofTheBase: 'From the base',
-  ownBonuses: 'Bonuses',
   needsLevel: 'Needs level {n}'
 } satisfies Record<keyof typeof ptScreens, string>

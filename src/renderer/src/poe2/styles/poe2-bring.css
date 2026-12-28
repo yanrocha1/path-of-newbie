@@ -132,11 +132,6 @@
     /* The drop goes to what is under it, so the conversation keeps its own. */
     pointer-events: none;
   }
-  .beside-pieces {
-    display: grid;
-    align-content: start;
-    gap: var(--poe2-space-4);
-  }
   .planner-says .unsaid-line p:first-child {
     color: var(--poe2-text);
     font-size: 18px;

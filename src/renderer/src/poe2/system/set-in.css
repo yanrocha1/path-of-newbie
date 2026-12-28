@@ -27,8 +27,21 @@
   cursor: pointer;
   transition: background-color var(--poe2-quick);
 }
-.po-choice[data-marks] label {
+/* Marks alone are each a button of its own. */
+.po-choice[data-marks] {
+  gap: var(--poe2-space-1);
   padding: 0;
+  background: none;
+  box-shadow: none;
+}
+.po-choice[data-marks] label {
+  justify-content: center;
+  width: calc(var(--poe2-press) + var(--poe2-space-0));
+  height: calc(var(--poe2-press) + var(--poe2-space-0));
+  padding: 0;
+}
+.po-choice[data-marks] label:not(:has(:checked)) {
+  background: var(--poe2-raised);
 }
 .po-choice input {
   position: absolute;

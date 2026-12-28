@@ -131,11 +131,6 @@
     font: inherit;
   }
   /* Beside a narrow map only the numbers have room. */
-  @container playing (max-width: 900px) {
-    .pl-sets > button .set-unit {
-      display: none;
-    }
-  }
   .pl-sets b {
     color: var(--poe2-text);
     font-weight: 650;

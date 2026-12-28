@@ -62,14 +62,11 @@ export const ptScreens = {
   minionsDamagePerSecond: 'Dano/s dos Minions',
   oneMinionDamagePerSecond: 'Dano/s por Minion',
   overLimit: 'sobram {n}%',
-  resistanceShort: 'faltam {n}%',
   atLimit: 'no limite',
-  resistanceOf: 'de {n}%',
   strength: 'Força',
   dexterity: 'Destreza',
   intelligence: 'Inteligência',
   effectiveLife: 'Vida efetiva',
-  seeMore: 'Ver mais',
   seeLess: 'Ver menos',
   pointCount: '{n} pontos',
   pointCountOne: '1 ponto',
@@ -85,7 +82,5 @@ export const ptScreens = {
   ofMinion: 'Minion',
   armour: 'Armadura',
   evasion: 'Evasão',
-  ofTheBase: 'Da base',
-  ownBonuses: 'Bônus',
   needsLevel: 'Pede nível {n}'
 }

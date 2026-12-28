@@ -274,5 +274,6 @@ it('says once that the numbers are being worked out, and not in each place', () 
   const view = { numbers, numbersNote: null, calculating: true } as unknown as PlayingView
   render(<PlayingNumbers view={view} texts={texts} act={() => {}} />)
   expect(screen.getAllByText(t('calculating'))).toHaveLength(1)
-  expect(document.querySelectorAll('dd')).toHaveLength(8)
+  // The Spirit is here only while it lacks.
+  expect(document.querySelectorAll('dd')).toHaveLength(7)
 })

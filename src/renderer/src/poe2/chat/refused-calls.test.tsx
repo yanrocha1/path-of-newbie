@@ -11,6 +11,7 @@ import { getDefaultSettings } from '../../../../shared/orca-profiles/constants'
 import { isPoe2AllowedRuntimeRpcMethod } from '../../../../shared/poe2/rpc-allowlist'
 import { leaveOutRefusedCalls } from '../shell/left-out-calls'
 import { Conversation } from './Conversation'
+import { usePoe2Preferences } from '../preferences/preferences-store'
 
 afterEach(() => {
   cleanup()
@@ -49,6 +50,7 @@ it('asks main for nothing that main refuses when a conversation opens', async ()
   vi.stubGlobal('api', new Proxy({}, { get: (_target, key) => api(String(key)) }))
   vi.spyOn(console, 'error').mockImplementation(() => {})
   useAppStore.setState({ settings: getDefaultSettings('/pretend') })
+  usePoe2Preferences.setState({ chatOpen: true })
   leaveOutRefusedCalls()
   render(
     <TooltipProvider>

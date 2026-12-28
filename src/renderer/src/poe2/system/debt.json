@@ -19,12 +19,6 @@
   "playing/draw-leads.ts": {
     "colour": 2
   },
-  "screens/Resistances.tsx": {
-    "colour": 4
-  },
-  "screens/Vitals.tsx": {
-    "colour": 5
-  },
   "styles/poe2-access.css": {
     "colour": 1,
     "letter": 10,
@@ -62,12 +56,6 @@
     "shadow": 1,
     "oldName": 10
   },
-  "styles/poe2-band.css": {
-    "letter": 2,
-    "space": 4,
-    "shadow": 1,
-    "oldName": 1
-  },
   "styles/poe2-base.css": {
     "letter": 7,
     "space": 1,
@@ -96,9 +84,9 @@
   },
   "styles/poe2-character.css": {
     "letter": 3,
-    "space": 2,
+    "space": 1,
     "shadow": 1,
-    "oldName": 4
+    "oldName": 2
   },
   "styles/poe2-chat-history.css": {
     "letter": 2,
@@ -106,10 +94,10 @@
   },
   "styles/poe2-chat.css": {
     "colour": 6,
-    "letter": 31,
-    "space": 29,
+    "letter": 30,
+    "space": 28,
     "shadow": 1,
-    "oldName": 33
+    "oldName": 32
   },
   "styles/poe2-check-up.css": {
     "colour": 1,
@@ -172,13 +160,6 @@
     "letter": 2,
     "oldName": 1
   },
-  "styles/poe2-focus.css": {
-    "colour": 13,
-    "letter": 6,
-    "space": 2,
-    "shadow": 1,
-    "oldName": 4
-  },
   "styles/poe2-follow.css": {
     "letter": 4,
     "space": 3,
@@ -194,7 +175,7 @@
   },
   "styles/poe2-gear.css": {
     "colour": 22,
-    "letter": 6,
+    "letter": 3,
     "space": 1,
     "shadow": 2,
     "oldName": 3
@@ -265,11 +246,10 @@
     "oldName": 1
   },
   "styles/poe2-own-goal.css": {
-    "colour": 5,
-    "letter": 11,
-    "space": 6,
-    "shadow": 1,
-    "oldName": 9
+    "colour": 4,
+    "letter": 9,
+    "space": 4,
+    "oldName": 5
   },
   "styles/poe2-panels.css": {
     "colour": 6,
@@ -295,21 +275,16 @@
     "oldName": 4
   },
   "styles/poe2-playing.css": {
-    "colour": 20,
-    "letter": 41,
+    "colour": 16,
+    "letter": 39,
     "space": 18,
     "shadow": 6,
-    "oldName": 16
+    "oldName": 15
   },
   "styles/poe2-point-clicks.css": {
     "colour": 1,
     "letter": 1,
     "oldName": 1
-  },
-  "styles/poe2-profile.css": {
-    "letter": 4,
-    "space": 2,
-    "oldName": 3
   },
   "styles/poe2-ready-to-play.css": {
     "letter": 9,
@@ -358,10 +333,10 @@
     "oldName": 7
   },
   "styles/poe2-shell.css": {
-    "letter": 9,
-    "space": 8,
+    "letter": 4,
+    "space": 6,
     "corner": 1,
-    "oldName": 19
+    "oldName": 14
   },
   "styles/poe2-shopping.css": {
     "letter": 8,
@@ -396,12 +371,6 @@
   "styles/poe2-use-build.css": {
     "letter": 1
   },
-  "styles/poe2-vitals.css": {
-    "letter": 14,
-    "space": 3,
-    "shadow": 2,
-    "oldName": 6
-  },
   "styles/poe2-windows-panel.css": {
     "oldName": 1
   },
@@ -428,7 +397,7 @@
     "colour": 5
   },
   "tree/draw-tree.ts": {
-    "colour": 9
+    "colour": 5
   },
   "tree/draw-trials.ts": {
     "colour": 5

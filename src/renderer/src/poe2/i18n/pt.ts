@@ -247,7 +247,6 @@ export const pt = {
   readingBuild: 'Lendo sua build…',
   buildReady: 'Pronto: {name}, nível {n}.',
   useMyBuild: 'Voltar para a minha build',
-  changeBuild: 'Trocar build',
   buildFrom: 'Lida de {from} em {date}',
   pastedCode: 'um código colado',
   buildInvalid:

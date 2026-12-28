@@ -1,6 +1,6 @@
 import type { Camera, Size } from '../tree/tree-camera'
 import type { TreeScene } from '../tree/tree-scene'
-import type { Room } from './uncovered'
+import type { Part, Room } from './uncovered'
 
 const GAP = 14
 /** Between the name of one set and what is pressed around it. */
@@ -16,6 +16,30 @@ const touches = (one: Box, other: Box): boolean =>
   one.y < other.y + other.height + APART &&
   one.y + one.height + APART > other.y
 
+const STEP = 16
+
+/** The free place nearest to where the name should be. */
+function nearestFree(props: {
+  from: Box
+  seen: Part
+  isFree: (box: Box) => boolean
+}): Box | undefined {
+  const { from, seen, isFree } = props
+  let best: Box | undefined
+  let least = Infinity
+  for (let y = seen.top + GAP; y <= seen.bottom - from.height - GAP; y += STEP) {
+    for (let x = seen.left + GAP; x <= seen.right - from.width - GAP; x += STEP) {
+      const far = Math.hypot(x - from.x, y - from.y)
+      const box = { ...from, x, y }
+      if (far < least && isFree(box)) {
+        best = box
+        least = far
+      }
+    }
+  }
+  return best
+}
+
 /** Under the points of each set its name, or at the edge nearest to them while they are not in
  *  sight. Straight on the page, as the numbers of the map. */
 export function placeSetNames(
@@ -29,6 +53,12 @@ export function placeSetNames(
   const seen = room.seen ?? { left: 0, top: 0, right: size.width, bottom: size.height }
   const points = [...scene.marked, ...scene.planned]
   const placed: Box[] = []
+  const spots = points.map(({ x, y }): Box => ({
+    x: (x - now.x) * now.scale + size.width / 2 - HALF,
+    y: (y - now.y) * now.scale + size.height / 2 - HALF,
+    width: HALF * 2,
+    height: HALF * 2
+  }))
   const words = room.words && {
     x: room.words.left,
     y: room.words.top,
@@ -41,12 +71,6 @@ export function placeSetNames(
     const xs = own.map(({ x }) => (x - now.x) * now.scale + size.width / 2)
     const ys = own.map(({ y }) => (y - now.y) * now.scale + size.height / 2)
     const [width, height] = [name.offsetWidth, name.offsetHeight]
-    const spots = xs.map((x, one) => ({
-      x: x - HALF,
-      y: ys[one]! - HALF,
-      width: HALF * 2,
-      height: HALF * 2
-    }))
     const [left, right] = [Math.min(...xs), Math.max(...xs)]
     const [top, bottom] = [Math.min(...ys), Math.max(...ys)]
     const middle = (left + right) / 2 - width * 0.35
@@ -67,7 +91,8 @@ export function placeSetNames(
     }))
     const isFree = (box: Box): boolean =>
       ![...spots, ...placed, ...(words ? [words] : [])].some((one) => touches(one, box))
-    const box = inside.find(isFree) ?? inside.at(-1)!
+    const box =
+      inside.find(isFree) ?? nearestFree({ from: inside[0]!, seen, isFree }) ?? inside.at(-1)!
     placed.push(box)
     name.style.transform = `translate(${Math.round(box.x)}px, ${Math.round(box.y)}px)`
   })

@@ -1,0 +1,165 @@
+/* Build: the numbers in one row (docs/path-of-newbie/visual/novo/build.webp). */
+.poe2 .bd-numbers {
+  position: relative;
+  min-width: 0;
+  padding: var(--poe2-space-1) var(--poe2-space-2);
+  border-radius: var(--poe2-corner);
+  background: color-mix(in srgb, var(--poe2-surface) 88%, transparent);
+  color: var(--poe2-muted);
+  font: var(--poe2-letter-1);
+  font-variant-numeric: tabular-nums;
+}
+/* The numbers of the build are still to be reached: dashed, as its pieces. */
+.poe2 .bd-numbers[data-goal] {
+  outline: 1.5px dashed var(--poe2-tree-missing);
+  outline-offset: -1.5px;
+}
+.poe2 .bd-numbers > dl {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  margin: 0;
+}
+.poe2 .bd-number {
+  position: relative;
+  min-width: 0;
+  padding: var(--poe2-space-0) 0 var(--poe2-space-0) calc(var(--poe2-unit) * 0.75);
+  border-left: 1px solid var(--poe2-line);
+  white-space: nowrap;
+}
+.poe2 .bd-number:first-child {
+  border-left-color: transparent;
+}
+.poe2 .bd-number dt {
+  display: flex;
+  align-items: center;
+  gap: var(--poe2-space-0);
+  color: var(--poe2-muted);
+}
+.poe2 .bd-number dt > svg {
+  flex: none;
+  width: calc(var(--poe2-unit) * 0.95);
+  height: calc(var(--poe2-unit) * 0.95);
+}
+.poe2 .bd-number dd {
+  margin: 0;
+}
+.poe2 .bd-number dd > b {
+  display: block;
+  color: var(--poe2-text);
+  font: var(--poe2-letter-4);
+  letter-spacing: -0.02em;
+}
+.poe2 .bd-number b > small {
+  color: var(--poe2-quiet);
+  font: var(--poe2-letter-1);
+  letter-spacing: 0;
+}
+.poe2 .bd-number dd > :is(small, em) {
+  display: block;
+  overflow: hidden;
+  color: var(--poe2-muted);
+  font: var(--poe2-letter-1);
+  text-overflow: ellipsis;
+}
+.poe2 .bd-number dd > .po-said {
+  position: absolute;
+}
+.poe2 .bd-number [data-full] {
+  color: var(--poe2-gain);
+}
+.poe2 .bd-number[data-state='below-zero'] dd > * {
+  color: var(--poe2-loss);
+}
+.poe2 .bd-number.lit {
+  border-radius: var(--poe2-corner);
+  outline: 1px solid var(--poe2-accent);
+  background: color-mix(in srgb, var(--poe2-accent) 14%, var(--poe2-background));
+}
+.poe2 .bd-numbers > .numbers-title:not(.po-said) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--poe2-space-2);
+  margin: 0 0 var(--poe2-space-0) calc(var(--poe2-unit) * 0.75);
+  color: var(--poe2-muted);
+  font: var(--poe2-letter-1);
+}
+.poe2 .bd-numbers > .numbers-title :is(b, strong) {
+  color: var(--poe2-text);
+  font: inherit;
+  font-weight: 600;
+}
+.poe2 .bd-numbers .not-calculated {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--poe2-space-1) var(--poe2-space-3);
+  font: var(--poe2-letter-2);
+}
+.poe2 .bd-numbers .not-calculated p {
+  margin: 0;
+}
+
+.poe2 .bd-further {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--poe2-space-2) var(--poe2-space-5);
+  color: var(--poe2-muted);
+  font: var(--poe2-letter-2);
+}
+.poe2 .bd-further .numbers-more {
+  gap: var(--poe2-space-1);
+  min-height: var(--poe2-press);
+  padding: 0;
+  color: var(--poe2-muted);
+  font: inherit;
+}
+.poe2 .bd-further .numbers-more:hover {
+  color: var(--poe2-text);
+}
+.poe2 .bd-further .numbers-more svg {
+  transform: rotate(90deg);
+}
+.poe2 .bd-further .numbers-more[aria-expanded='true'] svg {
+  transform: rotate(-90deg);
+}
+.poe2 .bd-further .checked {
+  outline: 1px solid var(--poe2-accent);
+  outline-offset: 4px;
+}
+.poe2 .bd-further dl {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--poe2-space-1) var(--poe2-space-5);
+  margin: 0;
+}
+.poe2 .bd-further dd {
+  margin: 0;
+  color: var(--poe2-text);
+  font: var(--poe2-letter-4);
+}
+
+/* Beside the conversation there is no room for the symbols. */
+@container panel (max-width: 1000px) {
+  .poe2 .shell.talking .bd-number dt > svg {
+    display: none;
+  }
+  .poe2 .shell.talking .bd-number {
+    padding-left: calc(var(--poe2-unit) * 0.5);
+  }
+  .poe2 .shell.talking .bd-numbers {
+    padding-inline: 0;
+  }
+}
+@container panel (max-width: 700px) {
+  .poe2 .bd-numbers > dl {
+    grid-template-columns: repeat(auto-fit, minmax(84px, 1fr));
+    grid-auto-flow: row;
+    gap: var(--poe2-space-1) 0;
+  }
+  .poe2 .bd-number {
+    border-left-color: transparent;
+  }
+}

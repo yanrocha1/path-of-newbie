@@ -16,6 +16,7 @@ import { useText, type TextKey } from '../i18n/use-text'
 import { usePoe2Preferences } from '../preferences/preferences-store'
 import { Ember } from '../shell/Ember'
 import { Icon } from '../shell/Icon'
+import { Button } from '../system/Button'
 import { usePieceWishes, type WishesRead } from './use-piece-wishes'
 import { wishWords } from './wish-words'
 import '../styles/poe2-wishes.css'
@@ -140,12 +141,12 @@ export function PieceWishes(props: {
         <>
           <h4>{t('wishTitle')}</h4>
           <Read read={read} />
+          <Button onClick={props.onOpen}>{t('buildSeeLines')}</Button>
         </>
       ) : (
-        <button type="button" className="action" onClick={props.onOpen}>
+        <Button kind="main" onClick={props.onOpen}>
           {t('wishTitle')}
-          <Icon name="arrow" size={16} />
-        </button>
+        </Button>
       )}
     </div>
   )

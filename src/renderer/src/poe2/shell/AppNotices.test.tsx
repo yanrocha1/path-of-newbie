@@ -5,6 +5,7 @@ import { create } from 'zustand'
 import { NOTICE_WAITS_MS } from '../browser/PageNotices'
 import { copiedCard } from '../copied-item/copied-item.fixture'
 import { useCopiedItem } from '../copied-item/copied-item-store'
+import { usePoe2Preferences } from '../preferences/preferences-store'
 import { useWindows } from '../windows/windows-store'
 import { AppNotices } from './AppNotices'
 import { useShellPlace } from './shell-place'
@@ -111,6 +112,7 @@ beforeEach(() => {
   useCopiedItem.setState({ state: null, seen: null })
   useWindows.setState({ state: null })
   useShellPlace.setState({ tab: 'tree', chatting: false })
+  usePoe2Preferences.setState({ chatOpen: true })
 })
 
 it('says nothing with nothing to say', async () => {

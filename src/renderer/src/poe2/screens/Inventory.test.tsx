@@ -58,7 +58,7 @@ async function belt(
   )
   Object.assign(window, { api: { poe2Engine: { checkUp } } })
   await act(async () => root.render(<Inventory />))
-  return document.querySelector('.flask-belt')?.textContent ?? ''
+  return document.querySelector('.bd-pieces')?.textContent ?? ''
 }
 
 it.each(['pt', 'en'] as const)(

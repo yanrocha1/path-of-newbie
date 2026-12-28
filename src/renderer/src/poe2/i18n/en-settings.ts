@@ -61,8 +61,6 @@ export const enSettings: Record<keyof typeof ptSettings, string> = {
   setInUse: 'In use',
   setBring: 'Bring',
   setLanguageText: 'For the app and for the AI’s answers.',
-  setSecondText: 'Shows only the essentials, to keep beside the game.',
-  setSecondNeeds: 'Bring a build to use it.',
   setHideSpoilers: 'Hide spoilers',
   setLastMap: 'Last map',
   setLastMapText: 'In the endgame, Playing shows how long it took and how many times you died.',

@@ -84,9 +84,17 @@
   gap: var(--poe2-space-2);
   min-width: max-content;
   padding-left: var(--poe2-space-1);
-  font: 500 calc(var(--poe2-unit) * 1.375) / 1.2 var(--poe2-title-font);
+  font: var(--poe2-title-1);
   letter-spacing: -0.02em;
   white-space: nowrap;
+}
+/* The screens begin where the conversation ends. */
+.poe2 .shell.talking > .shell-top .brand {
+  flex: none;
+  width: max(
+    var(--poe2-unit) * 25.375,
+    var(--shell-bar) + var(--poe2-chat-width, 300px) - var(--poe2-unit) * 0.125
+  );
 }
 .poe2 .shell-top .brand > .po-drawing {
   width: calc(var(--poe2-unit) * 2.625);

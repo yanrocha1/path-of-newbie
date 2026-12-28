@@ -20,7 +20,6 @@ export const ptSystem = {
   sysTheySaid: '{name} disse:',
   sysAnswering: '{name}, respondendo',
   sysBots: 'Seus bots',
-  sysAddBot: 'Criar um bot',
   sysReport: 'Contar um problema',
   sysPhaseMissing: 'falta esta fase',
   botCandle: 'Vela derretida, preocupada com a chama',

@@ -21,7 +21,6 @@ export const enSystem: Record<keyof typeof ptSystem, string> = {
   sysTheySaid: '{name} said:',
   sysAnswering: '{name}, answering',
   sysBots: 'Your bots',
-  sysAddBot: 'Create a bot',
   sysReport: 'Report a problem',
   sysPhaseMissing: 'this phase is missing',
   botCandle: 'Melting candle, worried about its flame',

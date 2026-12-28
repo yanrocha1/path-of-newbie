@@ -1,8 +1,6 @@
 import type { ptWindows } from './pt-windows'
 
 export const enWindows: Record<keyof typeof ptWindows, string> = {
-  winTitle: 'Windows beside the game',
-  winOpenPanel: 'Second screen and small window',
   winSecond: 'Open in its own window',
   winSecondText:
     'The panel to play beside, in large letters. Opens on the other monitor, if there is one.',

@@ -120,7 +120,7 @@ html:root {
   --poe2-letter-1: 400 max(12px, calc(var(--poe2-unit) * 0.8125)) / 1.4 var(--poe2-font);
   --poe2-letter-2: 400 max(12px, calc(var(--poe2-unit) * 0.9375)) / 1.45 var(--poe2-font);
   --poe2-letter-3: 400 max(13px, calc(var(--poe2-unit) * 1.125)) / 1.45 var(--poe2-font);
-  --poe2-letter-4: 600 max(14px, calc(var(--poe2-unit) * 1.375)) / 1.25 var(--poe2-font);
+  --poe2-letter-4: 600 max(14px, calc(var(--poe2-unit) * 1.5)) / 1.25 var(--poe2-font);
   /* The one big number of a screen. */
   --poe2-letter-5: 600 calc(var(--poe2-unit) * 2.25) / 1.2 var(--poe2-font);
   /* Of a small part; of a block; of one thing in a block; of a long and of a common screen. */

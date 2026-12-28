@@ -91,9 +91,10 @@ const ASKED: Readonly<Record<string, Poe2BuildItem>> = {
   'Ring 1': piece('Old Loop', 'Sapphire Ring'),
   Gloves: piece('Pale Grip', 'Adorned Gloves'),
   Belt: piece('Bramble Cord', 'Fine Belt'),
-  'Ring 2': piece('Doom Loop', 'Sapphire Ring', ['+38% to Lightning Resistance']),
+  'Ring 2': piece('Doom Loop', 'Amethyst Ring', ['+38% to Lightning Resistance']),
   Boots: piece('Doom Stride', 'Elaborate Sandals', ['30% increased Movement Speed'])
 }
+const SECOND_SET = { 'Weapon 1 Swap': piece('Grave Song', 'Bone Wand') }
 /** What the person wears where the build asks for another. */
 const OTHERS: Readonly<Record<string, Poe2BuildItem>> = {
   'Weapon 1': piece('Dusk Branch', 'Attuned Wand', [
@@ -172,7 +173,13 @@ function buildOf(tree: Poe2CompactTree): { build: Poe2Build; taken: readonly num
     character: { ...PRETEND_BUILD.character, level: LEVEL },
     sets: {
       ...PRETEND_BUILD.sets,
-      items: [{ ...PRETEND_BUILD.sets.items[0]!, title: 'Voidbound Lich', slots: ASKED }],
+      items: [
+        {
+          ...PRETEND_BUILD.sets.items[0]!,
+          title: 'Voidbound Lich',
+          slots: { ...ASKED, ...SECOND_SET }
+        }
+      ],
       skills: [
         {
           id: '1',

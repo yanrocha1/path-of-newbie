@@ -248,7 +248,6 @@ export const en: Poe2Text = {
   readingBuild: 'Reading your build…',
   buildReady: 'Ready: {name}, level {n}.',
   useMyBuild: 'Go back to my build',
-  changeBuild: 'Change build',
   buildFrom: 'Read from {from} on {date}',
   pastedCode: 'a pasted code',
   buildInvalid:

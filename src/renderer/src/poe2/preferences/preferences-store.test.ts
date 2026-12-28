@@ -30,6 +30,7 @@ const FIRST_RUN = {
   aiLater: false,
   chatWidth: null,
   panelHidden: false,
+  chatOpen: false,
   chats: {},
   chatCharacters: {},
   chatFaces: {},

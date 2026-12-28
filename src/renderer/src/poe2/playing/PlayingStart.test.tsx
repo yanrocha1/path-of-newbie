@@ -118,8 +118,8 @@ it.each([FROM_A_GUIDE, NO_LEVEL])(
     render(<Panel />)
     expect(saysItIsWhole()).toBe(false)
     expect(screen.queryByText(t('playHowMany'))).toBeNull()
-    // Worked out from the level: the ring says so, and what corrects it waits in the number.
-    expect(document.querySelector('.pl-ring')?.textContent).toBe(`4${t('playEstimated')}`)
+    // Worked out from the level: the count says so, and what corrects it waits in the number.
+    expect(document.querySelector('.pl-count > span')?.textContent).toBe(`4 ${t('playEstimated')}`)
     act(() => document.querySelector<HTMLElement>('.pl-number')!.click())
     expect(screen.getByRole<HTMLInputElement>('textbox').value).toBe('4')
     // How many they have is known only by the level, so there is no point to click on.
@@ -128,7 +128,7 @@ it.each([FROM_A_GUIDE, NO_LEVEL])(
   }
 )
 
-it('keeps beside the ring only how much is missing, and an old tree in the number', () => {
+it('keeps beside the count only how much is missing, and an old tree in the number', () => {
   const character = told({ level: 5, taken: [] })
   const log = (more: Partial<LiveState>): void =>
     useLog.setState({
@@ -145,7 +145,7 @@ it('keeps beside the ring only how much is missing, and an old tree in the numbe
   log({})
   render(<Panel />)
   const beside = (): string => document.querySelector('.pl-progress')!.textContent!
-  expect(beside()).toMatch(/^0pontosFaltam? /)
+  expect(beside()).toMatch(/^0 pontosfaltam? /)
   expect(beside()).not.toContain(t('liveOldTree'))
   const number = document.querySelector<HTMLElement>('.pl-number')!
   expect(number.title).toContain(t('liveOldTree'))

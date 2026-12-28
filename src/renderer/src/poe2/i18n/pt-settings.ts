@@ -60,8 +60,6 @@ export const ptSettings = {
   setInUse: 'Em uso',
   setBring: 'Trazer',
   setLanguageText: 'Vale para o app e para as respostas da IA.',
-  setSecondText: 'Mostra só o essencial, para deixar ao lado do jogo.',
-  setSecondNeeds: 'Traga uma build para usar.',
   setHideSpoilers: 'Esconder spoilers',
   setLastMap: 'Último mapa',
   setLastMapText: 'No fim de jogo, Jogando mostra quanto durou e quantas vezes você morreu.',

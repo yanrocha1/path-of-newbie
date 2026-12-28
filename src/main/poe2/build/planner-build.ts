@@ -33,17 +33,21 @@ export const PLACES: Readonly<Record<string, string>> = {
   Ring2: 'Ring 2',
   Ring3: 'Ring 3'
 }
-export const BELT = ['Flask 1', 'Flask 2', 'Charm 1', 'Charm 2', 'Charm 3']
+const CHARMS = ['Charm 1', 'Charm 2', 'Charm 3']
+export const BELT = ['Flask 1', 'Flask 2', ...CHARMS]
 
-/** Flasks and charms share one inventory in the game; some sites write the second flask apart. */
+/** Flasks and charms share one inventory in the game; some sites write the second flask apart, or the
+ *  charms, by the game's old name for a place that no other item of this one goes in. */
 function placeOf({ id, place }: PlannerItem): string | null {
   return id === 'Flask1'
     ? (BELT[place ?? 0] ?? null)
-    : id === 'Flask2'
-      ? 'Flask 2'
-      : Object.hasOwn(PLACES, id)
-        ? (PLACES[id] ?? null)
-        : null
+    : id === 'Trinket1'
+      ? (CHARMS[place ?? 0] ?? null)
+      : id === 'Flask2'
+        ? 'Flask 2'
+        : Object.hasOwn(PLACES, id)
+          ? (PLACES[id] ?? null)
+          : null
 }
 
 /** The ascendancy whose points the file has, when it does not say one and they are all of the same. */

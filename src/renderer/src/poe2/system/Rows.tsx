@@ -3,7 +3,7 @@ import { HighlightMark } from '../highlight/HighlightMark'
 import { Icon, type IconName } from '../shell/Icon'
 import { Ember } from '../shell/Ember'
 import type { Look } from './Button'
-import { numberOf, pressAndTip, type PointedAt } from './PieceFrame'
+import { numberOf, pressAndTip, tipThatOpens, type PointedAt } from './PieceFrame'
 import './common.css'
 import './rows.css'
 
@@ -26,7 +26,8 @@ export function ListRow(
       waiting?: boolean
     }
 ): React.JSX.Element {
-  const { picture, order, title, text, aside, onPress, chosen, disabled, waiting, tip, lit } = props
+  const { picture, order, title, text, aside, onPress, chosen, disabled, waiting, lit } = props
+  const tip = tipThatOpens(props.tip)
   const inside = (
     <>
       {order === undefined ? null : <span>{order}</span>}

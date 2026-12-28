@@ -1,4 +1,5 @@
 import type { LiveMap } from './live-map'
+import type { ItemSlot } from '../highlight-targets'
 import type { ClassNameId } from '../class-names'
 import type { Poe2CalculatedStats, Poe2EngineUnavailableReason } from '../engine'
 import type { CharacterShots } from './character-shots'
@@ -33,6 +34,7 @@ export const POE2_LIVE_CHANNELS = {
   levelDone: 'poe2Live:levelDone',
   numbers: 'poe2Live:numbers',
   lastNumbers: 'poe2Live:lastNumbers',
+  numbersWith: 'poe2Live:numbersWith',
   ahead: 'poe2Live:ahead',
   whereToGet: 'poe2Live:whereToGet',
   shots: 'poe2Live:shots',
@@ -312,6 +314,13 @@ export type OwnNumbers =
       readonly reason: Poe2EngineUnavailableReason | 'not-known' | 'replaced' | 'no-pieces'
     }
 
+/** One place of the build, in one of its sets of items. */
+export type GoalPlace = {
+  readonly slot: ItemSlot
+  readonly weaponSet: WeaponSet
+  readonly itemSetId: string
+}
+
 export type LastOwnNumbers = Extract<OwnNumbers, { status: 'calculated' }>
 
 export type Poe2LiveApi = {
@@ -339,6 +348,8 @@ export type Poe2LiveApi = {
   /** Those measured last, also before the app was closed; null when they are of another build, character
    *  or pieces. */
   lastNumbers: (weaponSet: WeaponSet) => Promise<LastOwnNumbers | null>
+  /** The same person with the piece the build asks for in that one place, to put beside `numbers`. */
+  numbersWith: (place: GoalPlace) => Promise<OwnNumbers>
   /** What the build will ask that they do not have yet, and the Spirit that does not fit. Null when it
    *  could not be measured now. */
   ahead: () => Promise<LiveAhead | null>

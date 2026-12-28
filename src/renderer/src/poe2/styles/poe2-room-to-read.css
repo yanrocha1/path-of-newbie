@@ -19,7 +19,8 @@
 /* Opened, it covers the messages for a moment and moves none of them. */
 .poe2 .chat-column > .app-notices[data-fold='open'] {
   position: absolute;
-  inset: 48px 0 auto;
+  /* As tall as .chat-top. */
+  inset: calc(var(--poe2-unit) * 3) 0 auto;
   z-index: 5;
   display: flex;
   flex-direction: column;
@@ -202,6 +203,12 @@
     font-size: 15px;
     line-height: 1.2;
     white-space: normal;
+  }
+}
+/* The arrow alone says that there is more. */
+@container copied-line (max-width: 320px) {
+  .poe2 .copied-more {
+    display: none;
   }
 }
 .poe2 .copied-said[data-tone='use'] {

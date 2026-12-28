@@ -215,18 +215,20 @@ export function registerPoe2Live(
   )
 
   const last = lastNumbersBook(folder)
-  const { numbers, lastNumbers, ownOf } = personNow({
+  const { numbers, lastNumbers, numbersWith, ownOf } = personNow({
     desk,
     pieces: counted.texts,
     played,
     buildId: () => buildId,
     measure: ownNumbers(service, gameData),
+    // Its own turn: asked with the other, each would let go of the one before.
+    measureWith: ownNumbers(service, gameData),
     measured: () => makeReady(),
     last
   })
   const shots = characterShots({ folder, desk, played, pieces: counted.texts, numbers, last })
   shots.forgetWhenOff(ready)
-  registerNumbers({ ready, numbers, lastNumbers })
+  registerNumbers({ ready, numbers, lastNumbers, numbersWith })
   tellLiveFrom(
     liveTelling({
       state: desk.state,

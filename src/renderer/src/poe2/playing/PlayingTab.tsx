@@ -8,7 +8,6 @@ import { useItemHere } from '../copied-item/use-item-here'
 import { useShowsWhole } from '../copied-item/whole-beside'
 import { useText } from '../i18n/use-text'
 import { openSettings } from '../settings/settings-place'
-import { Icon } from '../shell/Icon'
 import { PathMark } from '../paths/PathMark'
 import { useBothSides } from '../shell/use-chat-visible'
 import { useTreeArt } from '../tree/use-tree-art'
@@ -58,28 +57,14 @@ export function PlayingTab(): React.JSX.Element | null {
           </>
         )
       }
-      tools={
-        <>
-          <button
-            type="button"
-            className="pl-tool"
-            aria-label={texts.t('noticesLast')}
-            title={texts.t('noticesLast')}
-            onClick={() => openSettings('notices')}
-          >
-            <Icon name="bell" size={19} />
-          </button>
-          <button
-            type="button"
-            className="pl-tool"
-            aria-label={label}
-            title={label}
-            onClick={() => void changeWindows({ name: 'second', value: true })}
-          >
-            <Icon name="secondScreen" size={19} />
-          </button>
-        </>
-      }
+      tools={[
+        { symbol: 'bell', name: texts.t('noticesLast'), onPress: () => openSettings('notices') },
+        {
+          symbol: 'secondScreen',
+          name: label,
+          onPress: () => void changeWindows({ name: 'second', value: true })
+        }
+      ]}
     />
   ) : null
 }

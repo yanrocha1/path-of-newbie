@@ -206,6 +206,10 @@
     bottom: calc(var(--poe2-unit) * 8);
     left: var(--start);
   }
+  /* Over the line that the numbers may have on top of them. */
+  .poe2 .pl-panel:has(.pl-numbers > :is(p, b)) :is(.pl-level, .pl-opened) {
+    bottom: calc(var(--poe2-unit) * 10.75);
+  }
 }
 /* No room for the symbols beside the words. */
 @container numbers (max-width: 600px) {

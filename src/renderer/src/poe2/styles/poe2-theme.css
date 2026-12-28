@@ -146,7 +146,7 @@ html:root {
   /* Between sections. */
   --poe2-space-5: max(20px, calc(var(--poe2-unit) * 2));
   /* The least height of what is pressed. */
-  --poe2-press: max(34px, calc(var(--poe2-unit) * 2.75));
+  --poe2-press: max(28px, calc(var(--poe2-unit) * 2.75));
 
   /* ── Corners: almost straight; cut only on the main button and behind the pieces ── */
   --poe2-corner: 6px;

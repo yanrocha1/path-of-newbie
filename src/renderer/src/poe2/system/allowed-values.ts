@@ -7,7 +7,10 @@ export type Locals = ReadonlyMap<string, readonly string[]>
 
 const PROPERTIES: readonly (readonly [RegExp, Kind])[] = [
   [/^(box|text)-shadow$/, 'shadow'],
-  [/^(font(-size|-family)?|line-height|letter-spacing|word-spacing)$/, 'letter'],
+  [
+    /^(font(-size|-family|-weight)?|text-transform|line-height|letter-spacing|word-spacing)$/,
+    'letter'
+  ],
   [/^border(-\w+)*-radius$/, 'corner'],
   [/^((scroll-)?(margin|padding)(-\w+)*|(grid-)?(row-|column-)?gap)$/, 'space'],
   [
@@ -51,7 +54,9 @@ function isPlain(kind: Kind, property: string, piece: string): boolean {
   if (kind === 'space' || kind === 'corner') {
     return unit === '' || unit === '%' || (unit === 'px' && Number(size) <= 1)
   }
-  return /^(line-height|letter-spacing)$/.test(property) && /^[01]$/.test(piece)
+  return property === 'font-weight'
+    ? /^[4-7]00$/.test(piece)
+    : /^(line-height|letter-spacing)$/.test(property) && /^[01]$/.test(piece)
 }
 
 export function isAllowed(

@@ -1,6 +1,7 @@
 import { readFile } from 'node:fs/promises'
 import { beforeAll, expect, it } from 'vitest'
 import { graphIn } from '../../../shared/poe2/live/points-ahead'
+import { put, standing, type Placed } from '../../../shared/poe2/live/weapon-sets'
 import type { Poe2CompactTree } from '../../../shared/poe2/tree'
 import type { PlannerPoint } from '../build/planner-points'
 import { getCompactTreeJsonPath } from '../engine/pob-engine-paths'
@@ -84,6 +85,64 @@ it('keeps each point inside its stage, and what was there before at its beginnin
   expect(levelled.filter(({ to }) => to === 29).every(({ from }) => from < 30)).toBe(true)
   expect(levelled.filter(({ to }) => to === 100).every(({ from }) => from >= 30)).toBe(true)
   expect(levelled.find(({ to }) => to === 100)).toEqual(kept)
+})
+
+/** The shortest way from the start to a point, both out of it, by small and big points only. */
+function wayTo(start: number, end: number, not: readonly number[] = []): number[] | null {
+  const from = new Map<number, number>()
+  const queue = [start]
+  for (const id of queue) {
+    for (const next of graphIn(tree).near(id)) {
+      const node = tree.nodes[String(next)]
+      const isOpen = node && ['small', 'notable'].includes(node.kind) && !node.ascendancy
+      if (isOpen && next !== start && !from.has(next) && !not.includes(next)) {
+        from.set(next, id)
+        queue.push(next)
+      }
+    }
+  }
+  const way: number[] = []
+  for (let at = from.get(end); at !== start; at = from.get(at)) {
+    if (at === undefined) {
+      return null
+    }
+    way.unshift(at)
+  }
+  return way
+}
+
+it('leaves no point loose at any level when the new stage comes to it by another way', () => {
+  const { start, nodes } = around(60)
+  const changes = nodes.flatMap((end) => {
+    const old = wayTo(start, end)
+    const other = old && old.length > 0 ? wayTo(start, end, old) : null
+    return old && other ? [{ end, old, other }] : []
+  })
+  expect(changes.length).toBeGreaterThan(5)
+  for (const { end, old, other } of changes) {
+    const joinedTo = (all: ReadonlySet<number>): number[] => {
+      const placed = [...all].reduce<Placed>((now, id) => put(now, { id, set: 0 }), new Map())
+      const { has } = standing(tree, placed, [start])
+      return [...all].filter((id) => has({ id, set: 0 }))
+    }
+    const later = joinedTo(new Set([...nodes.filter((id) => !old.includes(id)), ...other, end]))
+    const all = [
+      ...[...old, end].map((id) => point(id, 1, 29)),
+      ...later.map((id) => point(id, 30, 100))
+    ]
+    // The point both have is one stay, as pointsIn makes it.
+    const joined = all.flatMap((one) =>
+      one.node !== end ? [one] : one.from === 1 ? [{ ...one, to: 100 }] : []
+    )
+    const levelled = levelledPoints(joined, [stage(1, 29), stage(30, 100)], [start], tree)
+    expect(new Set(levelled.map(({ node }) => node))).toEqual(new Set([...old, end, ...later]))
+    for (let level = 1; level <= 100; level += 1) {
+      const here = new Set(
+        levelled.filter(({ from, to }) => from <= level && level <= to).map(({ node }) => node)
+      )
+      expect(joinedTo(here), `level ${level}, to ${end}`).toHaveLength(here.size)
+    }
+  }
 })
 
 it('gives the points of the ascendancy the levels of its trials', () => {

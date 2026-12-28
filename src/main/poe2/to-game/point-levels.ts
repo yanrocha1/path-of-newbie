@@ -1,11 +1,14 @@
 import { CAMPAIGN } from '../../../shared/poe2/leveling/campaign-table'
 import { levelForPoints } from '../../../shared/poe2/live/level-points'
-import { putInOrder } from '../../../shared/poe2/live/set-order'
+import { graphIn } from '../../../shared/poe2/live/points-ahead'
+import { putInOrder, wayThrough } from '../../../shared/poe2/live/set-order'
 import {
   countSets,
   isPaid,
   keyOf,
   put,
+  standing,
+  type Ground,
   type Placed,
   type PointIn
 } from '../../../shared/poe2/live/weapon-sets'
@@ -23,6 +26,27 @@ const unitOf = ({ node, weaponSet }: PlannerPoint): PointIn => ({ id: node, set:
 function trialLevel(point: number): number {
   const trial = CAMPAIGN.ascensions.find(({ upTo }) => point <= upTo)
   return trial?.level ?? MAPS_FROM
+}
+
+/** The new points that join again what lost its way here: the old way left with the stage before. */
+function joining(ground: Ground, placed: Placed, fresh: readonly PointIn[]): readonly PointIn[] {
+  const { near } = graphIn(ground.tree)
+  const joined: PointIn[] = []
+  let now = placed
+  while (true) {
+    const { loose } = standing(ground.tree, now, ground.starts)
+    const left = fresh.filter((one) => !joined.includes(one))
+    const isBesideLoose = ({ id, set }: PointIn): boolean =>
+      loose.some(
+        (one) => (set === 0 || one.set === 0 || set === one.set) && near(id).includes(one.id)
+      )
+    const way = loose.length > 0 ? wayThrough(ground, now, left, isBesideLoose) : null
+    if (!way) {
+      return joined
+    }
+    joined.push(...way)
+    now = way.reduce(put, now)
+  }
 }
 
 /** Path of Building keeps the points of a stage, not when each one is taken: all of them from its first
@@ -54,8 +78,12 @@ export function levelledPoints(
       ...point,
       from: Math.min(stage.to, Math.max(stage.from, level))
     })
-    let count = countSets(placed).points
-    const ofTree = putInOrder(ground, placed, [...paid.values()].map(unitOf)).flatMap((step) => {
+    const units = [...paid.values()].map(unitOf)
+    const first = joining(ground, placed, units)
+    const joined = first.reduce(put, placed)
+    const rest = units.filter((one) => !first.includes(one))
+    let count = countSets(joined).points
+    const ofTree = putInOrder(ground, joined, rest).flatMap((step) => {
       count += step.points
       return step.put.map((one) => at(paid.get(keyOf(one))!, levelForPoints(count) - LEAD))
     })
@@ -64,6 +92,7 @@ export function levelledPoints(
       .filter(({ ofAscendancy }) => ofAscendancy)
       .map((point, index) => at(point, trialLevel(trialsDone + index + 1)))
     const others = fresh.filter((point) => !point.ofAscendancy && !isOfLevels(point))
-    return [...kept, ...others, ...ofTree, ...ofTrials].toSorted((a, b) => a.from - b.from)
+    const back = first.map((one) => at(paid.get(keyOf(one))!, stage.from))
+    return [...kept, ...back, ...others, ...ofTree, ...ofTrials].toSorted((a, b) => a.from - b.from)
   })
 }

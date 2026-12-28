@@ -1,3 +1,4 @@
+import { lstat } from 'node:fs/promises'
 import path from 'node:path'
 import type {
   ToGameAnswer,
@@ -35,6 +36,13 @@ export type ToGameDeskOptions = {
 type PickFolder = () => Promise<string | null>
 
 type Asked = { readonly filePath: string; readonly found: string }
+type Planned = {
+  readonly file: PlannedFile
+  readonly which: WhichBuild
+  readonly hasTree: boolean
+  /** It came from the game's own planner, and is there already. */
+  readonly isOfGame: boolean
+}
 type Place = { readonly folder: string; readonly filePath?: string; readonly replaces?: string }
 
 /** Writes the current build as a file of the game's planner, where the person took it. Without their
@@ -57,7 +65,7 @@ export class ToGameDesk {
     this.swaps = new SwapHistory(() => options.store.folder())
   }
 
-  private async planned(): Promise<{ file: PlannedFile; which: WhichBuild } | null> {
+  private async planned(): Promise<Planned | null> {
     const { store, gameData, tree } = this.options
     const build = await store.getCurrent()
     if (!build) {
@@ -66,34 +74,57 @@ export class ToGameDesk {
     const xml = await store.getCurrentXml()
     const behind = xml === null ? [] : await this.swaps.behind(xml)
     const gains = acceptedGains(behind.map(({ card }) => card))
-    const file = plannedFile(build, await gameData(), gains, await tree().catch(() => null))
-    return file && { file, which: await whichBuild(store, build) }
+    const inTree = await tree().catch(() => null)
+    const file = plannedFile(build, await gameData(), gains, inTree)
+    return (
+      file && {
+        file,
+        which: await whichBuild(store, build),
+        hasTree: inTree !== null,
+        isOfGame: build.source.kind === 'planner'
+      }
+    )
   }
 
-  private async writtenOf(which: WhichBuild, look: string): Promise<ToGameWritten | null> {
-    const last = await this.files.lastOf(which)
-    const found = last && (await digestAt(last.path).catch(() => null))
+  private async writtenOf(
+    last: WrittenFile | null,
+    which: WhichBuild,
+    look: string
+  ): Promise<ToGameWritten | null> {
+    const found = last && (await whileHeld(() => digestAt(last.path)).catch(() => null))
     return last && found !== null
       ? {
           fileName: path.basename(last.path),
           isOld: last.look !== look,
-          follows: this.goesAlong(last, which) && (await this.choices.read()).follows,
+          follows: await this.goesAlong(last, which),
           isTouched: found !== last.digest
         }
       : null
   }
 
-  private readonly goesAlong = (file: WrittenFile, which: WhichBuild): boolean =>
-    file.follows === true && isOfFamily(file, which)
+  /** Not through a link either, which may have taken the place of the folder since. */
+  private async goesAlong(file: WrittenFile, which: WhichBuild): Promise<boolean> {
+    return (
+      file.follows === true &&
+      isOfFamily(file, which) &&
+      (await this.choices.read()).follows &&
+      (await lstat(path.dirname(file.path)).then(
+        (folder) => folder.isDirectory(),
+        () => false
+      ))
+    )
+  }
 
   async look(): Promise<ToGameAnswer> {
     const planned = await this.planned()
     if (!planned) {
       return null
     }
-    const { file, which } = planned
+    const { file, which, isOfGame } = planned
+    // Undefined when what was written cannot be known now: that is not "never".
+    const last = await this.files.lastOf(which).catch(() => undefined)
     const [written, place, { offers, offered, follows }] = await Promise.all([
-      this.writtenOf(which, file.look.id),
+      this.writtenOf(last ?? null, which, file.look.id),
       this.options.place.find().catch(() => null),
       this.choices.read()
     ])
@@ -104,7 +135,7 @@ export class ToGameDesk {
       written,
       hasPlace: place !== null,
       mayFollow: follows,
-      offers: offers && isNew && written === null && place !== null
+      offers: offers && isNew && last === null && !isOfGame && place !== null
     }
   }
 
@@ -163,18 +194,26 @@ export class ToGameDesk {
     if (planned?.file.look.id !== id) {
       return { status: 'build-changed' }
     }
-    const { file, which } = planned
+    const { file, which, hasTree } = planned
+    // Without the tree the levels would be other ones: the file waits for it.
+    if (!isPressed && !hasTree) {
+      return { status: 'cancelled' }
+    }
     const filePath = place.filePath ?? path.join(place.folder, buildFileName(file.look.name))
     const found = await whileHeld(() => digestAt(filePath))
     // What is no plain file is never replaced, whatever the answer.
     if (found === 'other' && place.replaces === found) {
       return { status: 'failed' }
     }
-    const last = await this.files.at(filePath)
+    // Not knowing whose it is, a press only asks before it touches it.
+    const last = await this.files.at(filePath).catch(() => null)
     if (!isPressed && !(await this.mayFollow(last, which, found))) {
       return { status: 'cancelled' }
     }
-    const isOwn = last !== null && (isOfFamily(last, which) || last.owner === which.owner)
+    // One link brought twice is two builds: only what 0.9.0 wrote has nothing better to tell by.
+    const isOwn =
+      last !== null &&
+      (isOfFamily(last, which) || (last.build === undefined && last.owner === which.owner))
     if (found !== null && found !== place.replaces && !(isOwn && found === last.digest)) {
       return this.ask(filePath, found)
     }
@@ -214,12 +253,7 @@ export class ToGameDesk {
     which: WhichBuild,
     found: string | null
   ): Promise<boolean> {
-    return (
-      last !== null &&
-      found === last.digest &&
-      this.goesAlong(last, which) &&
-      (await this.choices.read()).follows
-    )
+    return last !== null && found === last.digest && (await this.goesAlong(last, which))
   }
 
   private ask(filePath: string, found: string): ToGameSaved {

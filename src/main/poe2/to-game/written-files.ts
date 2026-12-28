@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto'
 import { rm, writeFile } from 'node:fs/promises'
 import path from 'node:path'
-import { putInPlace, readText } from '../saved-data/held-files'
+import { isMissing, putInPlace, readText } from '../saved-data/held-files'
 import type { WhichBuild } from './which-build'
 
 export const POE2_TO_GAME_FILE = 'poe2-to-game.json'
@@ -28,6 +28,7 @@ function isWritten(value: unknown): value is WrittenFile {
   return (
     typeof file.path === 'string' &&
     path.isAbsolute(file.path) &&
+    /[^\\/]\.build$/i.test(file.path) &&
     typeof file.digest === 'string' &&
     typeof file.look === 'string' &&
     typeof file.owner === 'string' &&
@@ -54,8 +55,12 @@ export class WrittenFiles {
     try {
       const saved: unknown = JSON.parse(await readText(this.filePath))
       return Array.isArray(saved) ? saved.filter(isWritten) : []
-    } catch {
-      return []
+    } catch (error) {
+      // One that is there and cannot be read is not an empty one: the next write would go over it.
+      if (isMissing(error) || error instanceof SyntaxError) {
+        return []
+      }
+      throw error
     }
   }
 

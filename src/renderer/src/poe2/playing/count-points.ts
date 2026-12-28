@@ -1,5 +1,6 @@
 import { mostInStages } from '../../../../shared/poe2/leveling'
 import type { PathStage, PointsAhead } from '../../../../shared/poe2/live/points-ahead'
+import type { Poe2LiveCharacter } from '../../../../shared/poe2/live/live-character'
 import type { Poe2Build } from '../../../../shared/poe2/build'
 import {
   costOfIds,
@@ -27,10 +28,10 @@ export const pointsSpent = (
   tree: Poe2CompactTree,
   taken: Iterable<number>,
   build: Poe2Build | null,
-  level: number | null
+  { level, enteredAt }: Pick<Poe2LiveCharacter, 'level' | 'enteredAt'>
 ): number => {
-  const trees = build ? treesNear(build, tree, level) : []
-  return trees.length > 0 ? costOfIds(tree, taken, trees) : passivesOf(tree, taken).length
+  const trees = build && treesNear(build, tree, level, enteredAt)
+  return trees ? costOfIds(tree, taken, trees) : passivesOf(tree, taken).length
 }
 
 /** `stageCounts` for a build with points of one set of weapons. */

@@ -6,16 +6,17 @@ import type { PointAhead } from './use-point-ahead'
 
 const SETS = [1, 2] as const
 
-const isStopped = ({ back = [] }: PlayingSetNow): boolean => back.length > 0
+const isStopped = ({ free = 0 }: PlayingSetNow): boolean => free > 0
 
-export const hasStops = (now: PlayingSetsNow | undefined): now is PlayingSetsNow =>
-  now?.some(isStopped) ?? false
+/** `check`: only the number of the game may tell whether something is in the way. */
+export const stopsIn = (now: PlayingSetsNow | undefined): 'stopped' | 'check' | null =>
+  now?.some(isStopped) ? 'stopped' : now?.some(({ check }) => check) ? 'check' : null
 
 /** Why a set of weapons does not go on and what to do for it, in a line each; while the person looks at
  *  the points to give back, only how to. */
 export function SetStops(props: {
   now: PlayingSetsNow
-  ahead: Pick<PointAhead, 'back' | 'look' | 'lookBack'>
+  ahead: Pick<PointAhead, 'back' | 'look' | 'lookBack' | 'ask'>
   texts: Pick<Poe2Texts, 't'>
 }): React.JSX.Element {
   const { now, ahead, texts } = props
@@ -38,33 +39,62 @@ export function SetStops(props: {
       </div>
     )
   }
-  const lineOf = (
-    set: WeaponSet,
-    { back: all = [], open, missing, unnamed = 0 }: PlayingSetNow
-  ) => {
-    const n = unnamed > 0 ? missing - open : all.length
+  const linesOf = (set: WeaponSet, now: PlayingSetNow): string => {
+    const { back: which = [], free = 0, open, missing, returning = 0, unnamed = 0 } = now
+    const n = unnamed > 0 ? free : which.length
+    const isOne = n === 1
     const line =
-      unnamed > 0 ? (n === 1 ? 'setTightOne' : 'setTight') : n === 1 ? 'setFullOne' : 'setFull'
-    return t(line, { set, n, open, all: missing })
+      open > 0
+        ? isOne
+          ? 'setTightOne'
+          : 'setTight'
+        : unnamed > 0 || returning > 0
+          ? isOne
+            ? 'setFullSomeOne'
+            : 'setFullSome'
+          : isOne
+            ? 'setFullOne'
+            : 'setFull'
+    const more =
+      which.length === 0
+        ? t('setNoWhich')
+        : unnamed > 0 || returning === 0
+          ? null
+          : isOne
+            ? t('setReturnsIt')
+            : t(returning === 1 ? 'setReturnsOne' : 'setReturns', { n: returning })
+    return [t(line, { set, n, open, all: missing }), more].filter(Boolean).join(' ')
   }
+  const isAnyStopped = now.some(isStopped)
   const paid = SETS.filter((set) => (now[set - 1]?.paid ?? 0) > 0)
   const wait = paid.map((set) => t('setPaidIn', { set, n: now[set - 1]!.paid! })).join(t('setAnd'))
   return (
     <div className="set-stops">
-      {SETS.filter((set) => isStopped(now[set - 1]!)).map((set) => (
-        <p key={set}>
-          <SetMark set={set} />
-          <span>
-            {lineOf(set, now[set - 1]!)}{' '}
-            <button type="button" onClick={() => ahead.lookBack(set)}>
-              {t('setSeeWhich')}
-            </button>
-          </span>
+      {SETS.map((set) => {
+        const one = now[set - 1]!
+        const isHere = isStopped(one)
+        return isHere || one.check ? (
+          <p key={set}>
+            <SetMark set={set} />
+            <span>
+              {isHere ? linesOf(set, one) : t('setCheck', { set })}{' '}
+              {isHere && !one.back ? null : (
+                <button
+                  type="button"
+                  onClick={() => (isHere ? ahead.lookBack(set) : ahead.ask(set))}
+                >
+                  {t(isHere ? 'setSeeWhich' : 'setTell')}
+                </button>
+              )}
+            </span>
+          </p>
+        ) : null
+      })}
+      {isAnyStopped ? (
+        <p className="set-wait">
+          {[wait && t('setCanWait', { what: wait }), t('setCost')].filter(Boolean).join(' ')}
         </p>
-      ))}
-      <p className="set-wait">
-        {[wait && t('setCanWait', { what: wait }), t('setCost')].filter(Boolean).join(' ')}
-      </p>
+      ) : null}
     </div>
   )
 }

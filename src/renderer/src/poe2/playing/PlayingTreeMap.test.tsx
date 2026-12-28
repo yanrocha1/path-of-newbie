@@ -59,6 +59,8 @@ it('keeps the keyboard on the map after the next point is taken', async () => {
           asked: 0,
           back: null,
           lookBack: () => {},
+          asking: null,
+          ask: () => {},
           id: shown.ahead[0],
           shown: null
         }}

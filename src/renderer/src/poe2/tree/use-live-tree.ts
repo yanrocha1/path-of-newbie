@@ -42,6 +42,8 @@ export function useLiveTree(
   const dropped = useLive(({ state }) => state?.character?.marked?.dropped)
   const rooms = useLive(({ state }) => state?.character?.rooms)
   const setPlaces = useLive(({ state }) => state?.character?.setPlaces)
+  const enteredAt = useLive(({ state }) => state?.character?.enteredAt)
+  const setsFull = useLive(({ state }) => state?.character?.setsFull)
   const level = useLive(({ state }) => state?.character?.level ?? null)
   const className = useLive(({ state }) => state?.className ?? null)
   const isOther = useIsOther()
@@ -63,13 +65,15 @@ export function useLiveTree(
   const counted = useMemo(
     () =>
       isBuild && build && data && taken
-        ? takenAsSaid(build, data, { taken, level, className, said, dropped })
+        ? takenAsSaid(build, data, { taken, level, className, said, dropped, enteredAt })
         : taken,
-    [isBuild, build, data, taken, level, className, said, dropped]
+    [isBuild, build, data, taken, level, className, said, dropped, enteredAt]
   )
   const sets = useMemo(() => {
     const path =
-      isBuild && build && data && taken ? setPath(build, data, { taken, level, dropped }) : null
+      isBuild && build && data && taken
+        ? setPath(build, data, { taken, level, dropped, enteredAt })
+        : null
     const target = path && spec?.treeVersion === TREE_NOW && data ? placedIn(data, spec) : null
     if (!path || !data || !target) {
       return undefined
@@ -80,7 +84,7 @@ export function useLiveTree(
       points: path.counts.points,
       missing: costBetween(path, more, target).take
     }
-  }, [isBuild, build, data, taken, level, dropped, spec, counted])
+  }, [isBuild, build, data, taken, level, dropped, enteredAt, spec, counted])
   const look = useMemo(
     () => ({
       shown: data ? inGameWords(data, words) : undefined,
@@ -103,9 +107,30 @@ export function useLiveTree(
   const goal = useMemo(
     () =>
       isBuild && build && data && counted
-        ? goalOf(build, data, { taken: counted, level, className, dropped, rooms, setPlaces })
+        ? goalOf(build, data, {
+            taken: counted,
+            level,
+            className,
+            dropped,
+            rooms,
+            setPlaces,
+            setsFull,
+            enteredAt
+          })
         : null,
-    [isBuild, build, data, counted, level, className, dropped, rooms, setPlaces]
+    [
+      isBuild,
+      build,
+      data,
+      counted,
+      level,
+      className,
+      dropped,
+      rooms,
+      setPlaces,
+      setsFull,
+      enteredAt
+    ]
   )
   return useMemo(
     () =>

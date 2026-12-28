@@ -382,7 +382,9 @@ export function PlayingTreeMap(props: {
             />
           ) : null}
         </span>
-        {hasSets ? <SetsKey place={key} now={path.setsNow} act={props.act} texts={texts} /> : null}
+        {hasSets ? (
+          <SetsKey place={key} now={path.setsNow} ahead={ahead} act={props.act} texts={texts} />
+        ) : null}
       </div>
     </>
   )

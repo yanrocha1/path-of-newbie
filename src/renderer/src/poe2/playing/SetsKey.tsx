@@ -1,8 +1,8 @@
-import { useState } from 'react'
 import type { WeaponSet } from '../../../../shared/poe2/live/said-rooms'
 import type { PlayingSetsNow } from '../../../../shared/poe2/windows/playing-sets'
 import type { PlayingPart } from './playing-part'
 import { SetRoom } from './SetRoom'
+import type { PointAhead } from './use-point-ahead'
 import '../styles/poe2-sets.css'
 
 export function SetMark({ set }: { set: WeaponSet }): React.JSX.Element {
@@ -20,13 +20,14 @@ export function SetsKey(
     place: React.Ref<HTMLElement>
     /** Missing while nobody told which points the person has. */
     now: PlayingSetsNow | undefined
+    ahead: Pick<PointAhead, 'asking' | 'ask'>
   }
 ): React.JSX.Element {
-  const { now, act, texts } = props
+  const { now, act, texts, ahead } = props
   const { t } = texts
-  const [open, setOpen] = useState<WeaponSet | null>(null)
+  const { asking: open, ask } = ahead
   const shown = open && now?.[open - 1]
-  const close = (): void => setOpen(null)
+  const close = (): void => ask(null)
   return (
     <small
       ref={props.place}
@@ -57,7 +58,7 @@ export function SetsKey(
             aria-expanded={open === set}
             aria-label={`${name}: ${points}. ${t('setFix')}`}
             title={t(one.said === 'unsure' ? 'setLookAgain' : 'setFix')}
-            onClick={() => setOpen(open === set ? null : set)}
+            onClick={() => ask(open === set ? null : set)}
           >
             <SetMark set={set} />
             <span>

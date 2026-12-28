@@ -95,11 +95,12 @@ export function usePath(): Path | null {
     const who = {
       className: classNameId(ascendancy) ?? classNameId(className),
       level: live.level,
-      dropped
+      dropped,
+      enteredAt: isElsewhere ? undefined : live.enteredAt
     }
     const isAscendancy = (id: number): boolean => Boolean(data?.nodes[String(id)]?.ascendancy)
     const countOf = (taken: readonly number[]): number =>
-      data ? pointsSpent(data, taken, build, who.level) : 0
+      data ? pointsSpent(data, taken, build, who) : 0
     const setsOf = (
       { stage, taken }: Pick<PointsAhead, 'stage' | 'taken'>,
       /** What they read of each set has all they have in it: never while points are being supposed. */
@@ -107,12 +108,12 @@ export function usePath(): Path | null {
     ): SetPath | null =>
       data
         ? setPath(build, data, {
-            level: who.level,
-            dropped,
+            ...who,
             stage,
             taken,
             rooms,
-            setPlaces: isElsewhere ? undefined : live.setPlaces
+            setPlaces: isElsewhere ? undefined : live.setPlaces,
+            setsFull: isElsewhere ? undefined : live.setsFull
           })
         : null
     const nextOf = (from: PointsAhead, sets = setsOf(from)): PointsAhead['next'] => {
@@ -161,7 +162,7 @@ export function usePath(): Path | null {
     const told = follow(live.taken)
     const read = told ? countOf(told.taken) : 0
     const toldCount =
-      told && inGame && game?.taken ? pointsSpent(inGame, game.taken, build, who.level) : read
+      told && inGame && game?.taken ? pointsSpent(inGame, game.taken, build, who) : read
     // The points of the build stand in for those nobody told, and a stage may have more of them than
     // the level allows: only as many as fit are shown.
     const most = game?.level == null ? Infinity : mostPointsAt(game.level)

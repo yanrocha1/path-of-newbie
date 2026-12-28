@@ -56,17 +56,21 @@ function drawnSets(path: SetPath): NonNullable<PlayingTree['sets']> {
 }
 
 /** Of `sets-now`, what the panel says of each. */
-function setsShown({ sets, paid }: SetsNow): PlayingSetsNow {
-  const [one, two] = sets.map(({ set, has, of, open, missing, said, back, unnamed, off }) => ({
-    has,
-    of,
-    open,
-    missing,
-    ...(said && { said }),
-    ...(back.length > 0 && { back: [...new Set(back.map(({ id }) => id))] }),
-    ...(unnamed > 0 && { unnamed }),
-    ...(off && { off }),
-    ...(paid[set - 1]! > 0 && { paid: paid[set - 1] })
+function setsShown({ sets, paid }: SetsNow, most: number): PlayingSetsNow {
+  const [one, two] = sets.map((now) => ({
+    has: now.has,
+    of: now.of,
+    open: now.open,
+    missing: now.missing,
+    most,
+    ...(now.said && { said: now.said }),
+    ...(now.isToCheck && { check: true as const }),
+    ...(now.toFree > 0 && { free: now.toFree }),
+    ...(now.back.length > 0 && { back: [...new Set(now.back.map(({ id }) => id))] }),
+    ...(now.returning > 0 && { returning: now.returning }),
+    ...(now.unnamed > 0 && { unnamed: now.unnamed }),
+    ...(now.off && { off: now.off }),
+    ...(paid[now.set - 1]! > 0 && { paid: paid[now.set - 1] })
   }))
   return [one!, two!]
 }
@@ -143,7 +147,7 @@ export function treeOfPath(
           })
         ),
         ...(path.sets && { sets: drawnSets(path.sets) }),
-        ...(path.setsNow && { setsNow: setsShown(path.setsNow) }),
+        ...(path.sets && path.setsNow && { setsNow: setsShown(path.setsNow, path.sets.mostOpen) }),
         tips: plan
           ? pointTips(
               plan,

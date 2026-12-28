@@ -1,6 +1,6 @@
 import { swapRequest, type SwapCard } from '../../../shared/poe2/swap'
 import { ITEM_SLOTS } from '../../../shared/poe2/highlight-targets'
-import { checkedForAi, refusalTold } from '../swap/swap-told'
+import { checkedForAi, hidesItemCard, NO_ITEM_CARD, refusalTold } from '../swap/swap-told'
 import { nameIn } from './read-changes'
 import { ToolRefused } from './tool-refused'
 
@@ -52,6 +52,9 @@ export async function checkSwapTool(
     throw new ToolRefused(
       `Say one swap: "kind" support with "skill", point, or item with "slot" (${ITEM_SLOTS.join(', ')}) and "text"; names in English in "add" and "remove".`
     )
+  }
+  if (request.suggestion.kind === 'item' && (await hidesItemCard(request.suggestion.slot))) {
+    throw new ToolRefused(`REFUSED, there is no card to accept: ${NO_ITEM_CARD}`)
   }
   const answer = await checkedForAi(request)
   if (answer.status === 'refused') {

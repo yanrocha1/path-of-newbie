@@ -134,6 +134,10 @@ export const enSwap: Record<keyof typeof ptSwap, string> = {
   swapOtherAscendancy: '{name} is of an ascendancy this build does not use.',
   swapAscendancyFull:
     'The build already uses the 8 ascendancy points the game gives. For {name} to go in, another must leave.',
+  swapAscendancyUnsure:
+    'The file of the build does not say for sure if it is a Lich or an Abyssal Lich, and that passive is another one in each. Nothing was swapped.',
+  swapNeedsWhatLeaves:
+    'To reach {name}, the build needs a passive this same swap gives back. Ask for a swap that keeps it.',
   swapFreePoint:
     '{name} comes free with the ascendancy: it takes no point, and there is nothing to swap here. Just pick it in the game.',
   swapPointTaken: 'The build already has the passive {name}.',

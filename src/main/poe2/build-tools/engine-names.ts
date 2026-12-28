@@ -1,6 +1,12 @@
 import { readFile } from 'node:fs/promises'
 import path from 'node:path'
-import type { Poe2CompactTree } from '../../../shared/poe2/tree'
+import {
+  ABYSSAL_LICH,
+  differsByLich,
+  treeFor,
+  type Poe2CompactTree,
+  type Poe2TreeNode
+} from '../../../shared/poe2/tree'
 import { gemAsksLevel, gemLevelAt, gemUsableFrom } from '../build/planner-build'
 import type { PlannerGameData, PlannerGem } from '../build/planner-game-data'
 import type { SupportGems } from '../swap/support-gems'
@@ -124,6 +130,16 @@ function uniqueAsks(level: number | null | undefined, base: ItemBase | undefined
   return own === null ? `${asked} (no level of its own: these are of its base)` : asked
 }
 
+/** With those the Abyssal Lich has in place of the Lich's. */
+function pointsOfAll(tree: Poe2CompactTree | null): readonly Poe2TreeNode[] {
+  return tree
+    ? [
+        ...Object.values(tree.nodes),
+        ...Object.values(treeFor(tree, ABYSSAL_LICH).nodes).filter(({ id }) => differsByLich(id))
+      ]
+    : []
+}
+
 async function namesOf(kind: NameKind, sources: NameSources): Promise<readonly Known[]> {
   switch (kind) {
     case 'skill': {
@@ -158,7 +174,7 @@ async function namesOf(kind: NameKind, sources: NameSources): Promise<readonly K
       }))
     }
     case 'passive':
-      return Object.values(sources.tree?.nodes ?? {})
+      return pointsOfAll(sources.tree)
         .filter((node) => node.kind === 'notable' || node.kind === 'keystone')
         .map(({ name, stats, kind: size, ascendancy }) => ({
           name,

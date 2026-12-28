@@ -150,6 +150,13 @@ function pointEdits(xml: string, root: XmlPlace, edit: SwapEdit & { kind: 'point
     }
   }
   const overrides = one(spec, 'Overrides')
+  // What was chosen inside a point goes with it, and never waits for it to come back.
+  const changed = new Set([...edit.remove, ...edit.add])
+  for (const chosen of childrenOf(overrides, 'VariantOverride')) {
+    if (changed.has(Number(attributeOf(xml, chosen, 'nodeId')))) {
+      edits.push({ from: chosen.start, to: endOf(chosen), text: '' })
+    }
+  }
   const override = overrides && one(overrides, 'AttributeOverride')
   const lists = Object.entries(OVERRIDES).map(([attribute, name]) => {
     const kept = without(override ? attributeOf(xml, override, name) : null)

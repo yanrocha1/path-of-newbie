@@ -61,6 +61,10 @@ const NOBODY_TOLD: ToldLive = { known: {}, sent: null }
  *  the AI began with it. */
 type Told = Map<string, { data: string; id: string | null }>
 
+/** Why a card failed is of that one answer: said once, it is never news again. */
+const refusalKept = (told: Told | undefined): Told =>
+  new Map([...(told ?? [])].filter(([about]) => about === 'swap'))
+
 /** This message, which stops waiting for what goes ahead of it. */
 type Leaving = StructuredAgentSessionSentMessages & { readonly hasLeft: () => boolean }
 
@@ -82,7 +86,7 @@ function leaving(sent: StructuredAgentSessionSentMessages) {
 }
 
 type Chat = {
-  readonly told: Told
+  told: Told
   live: ToldLive
   /** It began with this launch, so its program kept nothing from before. */
   readonly isNew: boolean
@@ -131,7 +135,7 @@ export function createCompanionSession(
     }
     const at = await shortenedAt().catch(() => 0)
     if (chat.shortenedAt !== null && at > chat.shortenedAt) {
-      chat.told.clear()
+      chat.told = refusalKept(chat.told)
       chat.live = NOBODY_TOLD
     }
     chat.shortenedAt = at
@@ -227,6 +231,12 @@ export function createCompanionSession(
       const whole = await unlessKnown(chat, 'notebook', now.notebook, sent)
       return whole !== null && hasLast ? notebookChange(last.data, whole) : whole
     }
+    /** Another card refused for the same reason is told too. */
+    const swap = async (): Promise<string | null> => {
+      const last = readSwapAhead(sessionId)
+      const known = last && `${last.card} ${last.text}`
+      return (await unlessKnown(chat, 'swap', known, sent)) && (last?.text ?? null)
+    }
     const isFollowing = chat.isNew && now.before.length > 0
     const parts: readonly (() => Promise<string | null>)[] = [
       () => unlessKnown(chat, 'choices', now.told, sent),
@@ -241,7 +251,7 @@ export function createCompanionSession(
       () => liveAhead(chat, sent),
       atlas,
       async () => unlessKnown(chat, 'plan', await readPlan(sessionId), sent),
-      () => unlessKnown(chat, 'swap', readSwapAhead(sessionId), sent),
+      swap,
       async () => unlessKnown(chat, 'shopping', await readShoppingAhead(), sent)
     ]
     return Promise.all(parts.map((part) => inTime(part().catch(() => null))))
@@ -262,7 +272,7 @@ export function createCompanionSession(
         hasThem && data !== null ? [[about, { data, id: null }] as const] : []
       )
       chats.set(record.sessionId, {
-        told: new Map(known),
+        told: new Map([...refusalKept(chats.get(record.sessionId)?.told), ...known]),
         live: NOBODY_TOLD,
         isNew: goingOn === null,
         wentOn: goingOn !== null,

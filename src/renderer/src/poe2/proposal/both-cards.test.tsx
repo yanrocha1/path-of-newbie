@@ -28,7 +28,10 @@ beforeEach(() => {
   vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true)
   Object.assign(window, {
     api: {
-      poe2Swap: { check: async () => ({ status: 'refused', reason: 'unknown-point', name: 'X' }) }
+      poe2Swap: {
+        refused: async () => undefined,
+        check: async () => ({ status: 'refused', reason: 'unknown-point', name: 'X' })
+      }
     }
   })
   usePoe2Preferences.setState({ language: 'en', character: 'build', spoilers: false })

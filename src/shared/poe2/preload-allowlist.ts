@@ -77,7 +77,7 @@ export const POE2_ALLOWED_PRELOAD_API: Readonly<Record<string, readonly string[]
   // The swap the AI suggests, for the person to accept or undo in the conversation. It names pieces
   // and gives the person's own item; never a path, a number or a whole build. Only the app's copy
   // of the build changes, and undo gives back the earlier one.
-  poe2Swap: ['check', 'accept', 'undo'],
+  poe2Swap: ['check', 'accept', 'undo', 'refused'],
   // The build written as a file of the game's own planner, from a button of the Build tab. The window
   // gives only the words of each point and gem: the folder is the game's own, found by main, or comes
   // from the system's picker, and a file the app did not write is replaced only after the person says

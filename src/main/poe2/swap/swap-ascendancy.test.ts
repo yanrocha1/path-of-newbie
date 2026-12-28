@@ -7,7 +7,7 @@ import type { Poe2CompactTree } from '../../../shared/poe2/tree'
 import { Poe2BuildStore } from '../build/build-store'
 import { checkSwapTool } from '../build-tools/check-swap'
 import { SwapDesk } from './swap-desk'
-import { checkSwapsWith, noteCard, readSwapAhead } from './swap-told'
+import { checkSwapsWith, noteCard, readSwapAhead, tellSwapsOfPieces } from './swap-told'
 import { PRETEND_SUPPORTS, PRETEND_XML, pretendEngine } from './swap-pretend.test-support'
 
 let folder: string
@@ -35,11 +35,17 @@ const id = 'local:chat/answer-1'
 const ownNodes = async (): Promise<readonly number[]> =>
   (await store.getCurrent())?.sets.trees[1]?.nodes ?? []
 
-async function check(ascendancy: string, nodes: string, points: Points): Promise<SwapAnswer> {
+async function check(
+  ascendancy: string,
+  nodes: string,
+  points: Points,
+  { spec = '', overrides = '' } = {}
+): Promise<SwapAnswer> {
   const xml = PRETEND_XML.replace('ascendClassName="Lich"', `ascendClassName="${ascendancy}"`)
-    .replace('nodes="1,2,3,4,5"', `nodes="${nodes}"`)
+    .replace('nodes="1,2,3,4,5"', `nodes="${nodes}"${spec}`)
     .replace('<WeaponSet1 nodes="5"/>', '')
     .replace('strNodes="2"', 'strNodes=""')
+    .replace('<Overrides>', `<Overrides>${overrides}`)
   await store.importText(xml, 'mine.xml')
   const suggestion = { kind: 'point', ...points } as SwapSuggestion
   return desk.check({ id, suggestion, itemText: null, attribute: null, calculate: true })
@@ -133,6 +139,15 @@ const SWAPS: readonly (readonly [string, string, string, Points, number[], numbe
     [9798, 24868, 33736, 61991],
     [],
     { spent: 4, back: 0, total: 6 }
+  ],
+  [
+    'counts apart only what moves, when the other way brings back what left',
+    'Invoker',
+    '9994,17268,7621,55611,64031,29133',
+    { add: '...and I Shall Rage', remove: ['I am the Thunder...'] },
+    [25434, 23587],
+    [7621, 55611],
+    { spent: 2, back: 2, total: 5 }
   ]
 ]
 
@@ -164,6 +179,13 @@ describe('points of the ascendancy of the build', () => {
     ['any without an ascendancy', '', COMMON, { add: 'Stone Skin' }, 'other-ascendancy'],
     ['one already taken', 'Lich', `${COMMON},${FULL}`, { add: 'Blackened Heart' }, 'point-taken'],
     ['one not taken', 'Lich', COMMON, { remove: ['Blackened Heart'] }, 'point-not-taken'],
+    [
+      'a point that hangs from the one it gives back',
+      'Lich',
+      `${COMMON},23710,51142,26085,20772,2877`,
+      { add: 'Blackened Heart', remove: ['Necromantic Conduit'] },
+      'needs-what-leaves'
+    ],
     ['a free point', 'Smith of Kitava', SMITH, { add: "Smith's Masterwork" }, 'point-taken'],
     [
       'giving back a free one',
@@ -179,7 +201,92 @@ describe('points of the ascendancy of the build', () => {
   })
 })
 
+/** The place, the name of the Lich there, that of the Abyssal Lich and how its effect begins. */
+const OWN_OF_ABYSSAL: readonly (readonly [number, string, string, string])[] = [
+  [2877, 'Blackened Heart', 'Unwilling Offering', 'Your Offerings can target Enemies in Culling'],
+  [26085, 'Necromantic Conduit', 'Umbral Well', 'Skeletal Minions you would create instead'],
+  [2516, 'Price of Power', 'Steward of Kulemak', 'Damaging Spells consume a Power Charge'],
+  [23352, 'Rupture the Soul', 'Rupture the Flesh', 'Cursed Enemies Killed by you, or by Allies']
+]
+
+describe('the points the Abyssal Lich has in place of those of the Lich', () => {
+  it.each(OWN_OF_ABYSSAL)(
+    'knows %i as %s in one and %s in the other',
+    async (point, of, own, effect) => {
+      const nodes = `${COMMON},23710`
+      const refusal = { status: 'refused', reason: 'other-ascendancy' }
+      expect(await check('Abyssal Lich', nodes, { add: of })).toEqual({ ...refusal, name: of })
+      expect(await check('Abyssal Lich', nodes, { remove: [of] })).toEqual({ ...refusal, name: of })
+      expect(await check('Lich', nodes, { add: own })).toEqual({ ...refusal, name: own })
+
+      const added = await check('Abyssal Lich', nodes, { add: own })
+      expect('card' in added && added.card.in.at(-1)).toEqual({
+        name: own,
+        lines: expect.arrayContaining([expect.stringContaining(effect)])
+      })
+      await desk.accept(id)
+      expect((await ownNodes()).at(-1)).toBe(point)
+
+      const removed = await check('Abyssal Lich', `${COMMON},${FULL},2995,2516`, { remove: [own] })
+      expect('card' in removed && removed.card.out).toContainEqual({
+        name: own,
+        lines: expect.arrayContaining([expect.stringContaining(effect)])
+      })
+    }
+  )
+
+  it.each([
+    ['Abyssal Lich', ' ascendancyInternalId="Witch3"'],
+    ['Abyssal Lich', ' ascendClassId="3"'],
+    ['Lich', ' ascendClassId="3" ascendancyInternalId="Witch3b"'],
+    ['None', '']
+  ])('saves nothing when the build says %s and its tree says%s', async (name, spec) => {
+    const nodes = `${COMMON},23710,51142`
+    for (const add of ['Umbral Well', 'Necromantic Conduit']) {
+      const answer = await check(name, nodes, { add }, { spec })
+      expect(answer).toEqual({ status: 'refused', reason: 'ascendancy-unsure' })
+    }
+    expect(await check(name, nodes, { add: 'Crystalline Phylactery' }, { spec })).toMatchObject({
+      status: 'ready'
+    })
+  })
+})
+
+it('forgets the choice inside a point with the point, so that the warning is true', async () => {
+  const chosen = '<VariantOverride nodeId="42416" effectId="1"/>'
+  const point = 'Projectile Proximity Specialisation'
+  await check('Deadeye', '50459,46990,61461,42416', { remove: [point] }, { overrides: chosen })
+  const before = await store.getCurrentXml()
+  expect(before).toContain(chosen)
+  await desk.accept(id)
+  expect(await store.getCurrentXml()).not.toContain('VariantOverride')
+  const again = await desk.check({
+    id: `${id}0`,
+    suggestion: { kind: 'point', add: point },
+    itemText: null,
+    attribute: null,
+    calculate: true
+  })
+  expect('card' in again && again.card.points?.ascendancy?.choose).toEqual([point])
+  await desk.undo(id)
+  expect(await store.getCurrentXml()).toBe(before)
+})
+
 describe('what the AI is told', () => {
+  it('hears there is no card for an item where the window hides it, and only there', async () => {
+    const piece = { slot: 'Ring 1', text: 'Rarity: Rare' } as never
+    const ring = (slot: string): Promise<string> =>
+      checkSwapTool({ kind: 'item', slot, text: 'Rarity: Rare\nNew Loop\nSapphire Ring' }, 'chat')
+    await check('Lich', COMMON, {})
+    checkSwapsWith((request) => desk.check(request))
+    tellSwapsOfPieces(async () => ({ whose: 'character', worn: [piece] }))
+    await expect(ring('ring1')).rejects.toThrow(/no card to accept.*try_changes/)
+    expect(await ring('ring2')).toMatch(/can accept/)
+    // The window does not know whose they are, and shows the card.
+    tellSwapsOfPieces(async () => ({ whose: 'unsure', worn: [piece] }))
+    expect(await ring('ring1')).toMatch(/can accept/)
+  })
+
   it('knows before it writes whether there is a card to accept', async () => {
     await check('Lich', `${COMMON},${FULL}`, {})
     checkSwapsWith((request) => desk.check(request))
@@ -205,7 +312,7 @@ describe('what the AI is told', () => {
       )
     }
     await note('local:one/answer-1', { add: 'Stone Skin' })
-    expect(readSwapAhead('one')).toMatch(/nothing to accept: "Stone Skin": it belongs to/)
+    expect(readSwapAhead('one')?.text).toMatch(/nothing to accept: "Stone Skin": it belongs to/)
     expect(readSwapAhead('two')).toBeNull()
     await note('local:one/answer-2', { add: 'Necromantic Conduit' })
     expect(readSwapAhead('one')).toBeNull()

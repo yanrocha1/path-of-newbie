@@ -13,8 +13,7 @@ export function costsAscension({ nodes, version }: Poe2CompactTree, id: number):
   )
 }
 
-/** Where the build's ascendancy begins: its points say which one it is, else its name. The Abyssal
- *  Lich has the places of the Lich. */
+/** Where the build's ascendancy begins: its points say which one it is, else its name. */
 export function startOfOwn(
   tree: Poe2CompactTree,
   taken: Iterable<number>,
@@ -22,9 +21,7 @@ export function startOfOwn(
 ): Poe2TreeNode | null {
   const starts = Object.values(tree.nodes).filter(({ kind }) => kind === 'ascendancy-start')
   const own = [...taken].map((id) => tree.nodes[String(id)]?.ascendancy).find(Boolean) ?? name
-  const isOf = ({ ascendancy = '' }: Poe2TreeNode): boolean =>
-    ` ${own}`.toLowerCase().endsWith(` ${ascendancy}`.toLowerCase())
-  return starts.find(isOf) ?? null
+  return starts.find(({ ascendancy }) => ascendancy?.toLowerCase() === own.toLowerCase()) ?? null
 }
 
 /** What a build has without always listing it: where it begins, and the points that come free there. */
@@ -50,13 +47,15 @@ export function wayInside(
   tree: Poe2CompactTree,
   taken: ReadonlySet<number>,
   start: Poe2TreeNode,
-  point: number
+  point: number,
+  avoid: ReadonlySet<number> = new Set()
 ): readonly number[] | null {
   const graph = graphIn(tree)
   const near = new Set(graph.near(start.id))
   const through = new Set(
     Object.values(tree.nodes).flatMap(({ id }) =>
       isOwn(tree, start, id) &&
+      !avoid.has(id) &&
       (id === point ||
         (!isChosenInside(id, tree.version) && (near.has(id) || !isFreePoint(id, tree.version))))
         ? [id]

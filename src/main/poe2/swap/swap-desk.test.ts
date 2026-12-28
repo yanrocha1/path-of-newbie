@@ -379,7 +379,7 @@ describe('what is refused before the engine is asked', () => {
     [{ kind: 'point', add: 'Titan Power' }, 'other-ascendancy', 'Titan Power'],
     [{ kind: 'point', add: 'Old Leaf' }, 'point-taken', 'Old Leaf', {}, 5],
     [{ kind: 'point', add: 'Island' }, 'unreachable-point', 'Island', {}, 14],
-    [{ kind: 'point', remove: ['New Power'] }, 'point-not-taken', 'New Power'],
+    [{ kind: 'point', remove: ['New Power'] }, 'point-not-taken', 'New Power', {}, 8],
     [{ kind: 'item', slot: 'belt' }, 'no-item-text', undefined],
     [{ kind: 'item', slot: 'belt' }, 'unreadable-item', undefined, { itemText: 'me dá um cinto' }],
     [

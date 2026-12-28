@@ -1,5 +1,7 @@
 import { BoundedMap } from '../../../shared/collections/bounded-map'
-import type { SwapAnswer, SwapRefusal, SwapRequest } from '../../../shared/poe2/swap'
+import type { OwnPieces } from '../../../shared/poe2/live'
+import { isWornThere } from '../../../shared/poe2/live/worn-place'
+import type { SwapAnswer, SwapRefusal, SwapRequest, WindowRefusal } from '../../../shared/poe2/swap'
 
 const LATER = 'the app could not calculate now; the card has a button to try again.'
 const ITEM_AGAIN =
@@ -30,6 +32,10 @@ const TOLD: Readonly<Record<SwapRefusal, string>> = {
     'it belongs to an ascendancy this build does not have. Suggest one of its own.',
   'ascendancy-full':
     'the build already uses the 8 ascendancy points there are. Say in "remove" which one leaves.',
+  'ascendancy-unsure':
+    'the file does not say for sure if the build is a Lich or an Abyssal Lich, and that passive is another one in each. Ask the player to bring the build again, or say it in words.',
+  'needs-what-leaves':
+    'the only way to it goes through a passive the same swap gives back. Suggest one that keeps that passive.',
   'free-point':
     'it comes free with the ascendancy: no point pays for it and there is nothing to accept. The player takes it in the game.',
   'point-taken': 'the build already has it: there is nothing to accept.',
@@ -74,11 +80,37 @@ export function noteCard({ id, calculate }: SwapRequest, answer: SwapAnswer): vo
   }
 }
 
+/** The window gave no card, and the check never knew. */
+export function noteWindow(id: string, reason: WindowRefusal): void {
+  cards.set(id, reason === 'worn-known' ? NO_ITEM_CARD : TOLD[reason])
+}
+
+/** Says nothing of their pieces: they may not want the AI to know of them. */
+export const NO_ITEM_CARD =
+  'the app shows no card for an item in that place, because the item there may not be the one of the build. Compare it with try_changes and say in words what to put on in the game.'
+
+type Worn = () => Promise<Pick<OwnPieces, 'whose' | 'worn'>>
+let worn: Worn | null = null
+
+/** The pieces the window hides the card of an item by. */
+export function tellSwapsOfPieces(from: Worn): void {
+  worn = from
+}
+
+export async function hidesItemCard(place: string): Promise<boolean> {
+  return worn !== null && isWornThere(await worn(), place)
+}
+
 /** What goes ahead of the player's message when the card of the last swap could not be accepted. */
-export function readSwapAhead(sessionId: string): string | null {
+export function readSwapAhead(
+  sessionId: string
+): { readonly card: string; readonly text: string } | null {
   // A card is named by its conversation and the answer that suggested it.
-  const [, why] = cards.entries().findLast(([id]) => id.includes(`:${sessionId}/`)) ?? []
-  return why
-    ? `[From the app, not written by the player] The last swap you suggested gave the player nothing to accept: ${why} Never tell them to accept it.`
+  const [card, why] = cards.entries().findLast(([id]) => id.includes(`:${sessionId}/`)) ?? []
+  return card && why
+    ? {
+        card,
+        text: `[From the app, not written by the player] The last swap you suggested gave the player nothing to accept: ${why} Never tell them to accept it.`
+      }
     : null
 }

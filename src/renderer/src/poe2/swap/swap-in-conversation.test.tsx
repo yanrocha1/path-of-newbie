@@ -9,6 +9,8 @@ import type { AgentJournalRenderItem } from '../../../../shared/agent-session/jo
 import { projectStructuredItemToNativeChat } from '../../../../shared/agent-session/view/structured-agent-session-projection'
 import type { SwapCard, SwapRefusal, SwapRequest } from '../../../../shared/poe2/swap'
 import { useBuild } from '../build/current-build'
+import { closeBring } from '../bring/bring-store'
+import { useBring } from '../bring/bring-state'
 import { CompanionSurface } from '../chat/companion-surface'
 import { newQuestion, writeNewQuestion } from '../chat/new-question'
 import { useOwnPieces } from '../live/own-pieces-store'
@@ -46,7 +48,9 @@ const JOURNAL = [
 
 let root: Root
 let asked: SwapRequest[]
+let told: string[][]
 beforeEach(() => {
+  told = []
   vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true)
   asked = []
   Object.assign(window, {
@@ -58,6 +62,7 @@ beforeEach(() => {
         })
       },
       poe2Swap: {
+        refused: async (...why: string[]) => void told.push(why),
         check: async (request: SwapRequest) => {
           asked.push(request)
           return {
@@ -124,6 +129,7 @@ it('shows no card against the build for a place whose piece the person wears is 
   expect(asked.some(({ calculate }) => calculate)).toBe(false)
   expect(document.body.textContent).toContain('Try it.')
   expect(document.querySelector('.poe2-swap')).toBeNull()
+  expect(told.map(([, why]) => why)).toEqual(['worn-known'])
   act(() => useOwnPieces.setState(before, true))
 })
 
@@ -152,8 +158,9 @@ it.each(
     writeNewQuestion('')
     await act(async () => buttons()[0]?.click())
     const wrote = newQuestion() !== ''
-    const went = useShellPlace.getState().tab !== place.tab
+    const went = useBring.getState().open
     expect([wrote, went, check.mock.calls.length > asks].filter(Boolean)).toHaveLength(1)
+    act(closeBring)
     useShellPlace.setState(place, true)
   }
 )

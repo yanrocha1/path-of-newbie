@@ -4,7 +4,7 @@ import {
   plainName,
   type BuildTool
 } from '../../../shared/poe2/build-tools'
-import { treeIn, type Poe2Build } from '../../../shared/poe2/build'
+import type { Poe2Build } from '../../../shared/poe2/build'
 import type { PiecesChange } from '../../../shared/poe2/live/character-shots'
 import { buildTool } from '../../../shared/poe2/app-tools'
 import type { Poe2CompactTree } from '../../../shared/poe2/tree'
@@ -14,7 +14,7 @@ import type { FileAnswer } from '../game-files/game-files'
 import { statEdits } from '../swap/swap-xml'
 import { applyEdits, xmlPlaces } from '../swap/xml-places'
 import { AnswerTime, LAST_WORDS, MOST_TIME_MS } from './answer-time'
-import type { ChangeSources } from './apply-changes'
+import { ownTree, type ChangeSources } from './apply-changes'
 import { numbersAskedNow } from './asked-for-numbers'
 import { withStage } from './at-level'
 import { checkSwapTool } from './check-swap'
@@ -328,7 +328,6 @@ export class BuildTools {
   }
 
   private treeOf(build: Poe2Build): Promise<Poe2CompactTree | null> {
-    const version = treeIn(build, build.sets.activeTreeIndex)?.treeVersion
-    return version ? this.parts.readTree(version) : Promise.resolve(null)
+    return ownTree(build, this.parts.readTree)
   }
 }

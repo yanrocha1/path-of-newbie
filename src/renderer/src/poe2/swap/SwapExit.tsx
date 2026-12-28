@@ -1,7 +1,8 @@
 import type { SwapRefusal } from '../../../../shared/poe2/swap'
 import { askInConversation } from '../chat/ask-in-conversation'
 import { useText, type TextKey } from '../i18n/use-text'
-import { openTab } from '../shell/shell-place'
+import { startBring } from '../bring/bring-store'
+import { useGameWords } from '../game-tip/use-game-words'
 import { SeeInBuild } from './SeeInBuild'
 import { sayRefusal } from './swap-words'
 import type { SwapRefused } from './swap-store'
@@ -36,6 +37,7 @@ export function SwapExit(props: {
   again: (() => void) | undefined
 }): React.JSX.Element {
   const { t } = useText()
+  const words = useGameWords()
   const { refusal, again } = props
   const exit = EXITS[refusal.reason] ?? 'ask'
   const act = (): void => {
@@ -43,11 +45,11 @@ export function SwapExit(props: {
       case 'again':
         return again?.()
       case 'bring':
-        return openTab('build')
+        return startBring()
       case 'paste':
         return askInConversation(t('swapPasteWords'))
       case 'ask':
-        return askInConversation(t('swapAskWords', { why: sayRefusal({ t }, refusal) }))
+        return askInConversation(t('swapAskWords', { why: sayRefusal({ t }, words, refusal) }))
     }
   }
   return (

@@ -3,6 +3,7 @@ import { isPortugueseItem, itemAlone } from '../../../shared/poe2/copied-item'
 import {
   isSwapId,
   POE2_SWAP_CHANNELS,
+  WINDOW_REFUSALS,
   swapRequest,
   type SwapAnswer,
   type SwapRequest
@@ -15,7 +16,7 @@ import { itemInEnglish } from '../item-language'
 import { supportGemReader } from './support-gems'
 import { SwapDesk } from './swap-desk'
 import { swapEngine } from './swap-engine'
-import { checkSwapsWith, noteCard } from './swap-told'
+import { checkSwapsWith, noteCard, noteWindow } from './swap-told'
 import { registerPoe2PlanHandlers } from '../plan/plan-ipc'
 
 /** Registers the swaps the conversation suggests, alone or as the steps of a plan. The window sends names and the person's item;
@@ -73,4 +74,14 @@ export function registerPoe2SwapHandlers(
   })
   handle(POE2_SWAP_CHANNELS.accept, swapId, (id) => desk.accept(id))
   handle(POE2_SWAP_CHANNELS.undo, swapId, (id) => desk.undo(id))
+  ipcMain.handle(POE2_SWAP_CHANNELS.refused, (event, id: unknown, why: unknown): void => {
+    if (!isOrcaAppWindowRenderer(event.sender)) {
+      throw new Error('Unauthorized renderer for PoE 2 swap IPC')
+    }
+    const reason = WINDOW_REFUSALS.find((one) => one === why)
+    if (!isSwapId(id) || !reason) {
+      throw new Error('Invalid PoE 2 swap request')
+    }
+    noteWindow(id, reason)
+  })
 }

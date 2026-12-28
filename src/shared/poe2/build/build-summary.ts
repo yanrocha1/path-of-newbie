@@ -3,7 +3,7 @@ import type { Poe2CalculatedStats } from '../engine'
 import { ITEM_SLOTS } from '../highlight-targets'
 import type { GameWords, NameKind } from '../game-language'
 import { ofFileSaid } from '../live/sets-told'
-import type { Poe2CompactTree } from '../tree'
+import { treeFor, type Poe2CompactTree } from '../tree'
 import type { Poe2Build, Poe2BuildItem, Poe2TreeSpec } from './build-types'
 import { officialBase, officialGem, officialUnique } from './game-names'
 import { calculatedNumbersSummary, UNKNOWN_NAME } from './summary-numbers'
@@ -84,8 +84,9 @@ export type BuildSummaryOptions = {
 function passiveTreeSummary(
   build: Poe2Build,
   spec: Poe2TreeSpec,
-  compactTree: Poe2CompactTree | null | undefined
+  wholeTree: Poe2CompactTree | null | undefined
 ): Record<string, unknown> {
+  const compactTree = wholeTree && treeFor(wholeTree, build.character.ascendancy)
   const base: Record<string, unknown> = {
     version: spec.treeVersion.replace('_', '.'),
     pointsMarkedInFile: markedPoints(spec)

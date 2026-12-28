@@ -161,6 +161,7 @@ Implicits: 0
   // The engine picks a choice by itself, and drops what hangs from one: the card reads the text.
   it.each([
     ['Deadeye', 'Ranger', 2, 1, '50459,46990', 'Gathering Winds', undefined],
+    ['Abyssal Lich', 'Witch', 1, 4, '54447,23710', 'Umbral Well', undefined],
     ['Pathfinder', 'Ranger', 2, 2, '50459,1583', 'Path of the Sorceress', undefined],
     ['Acolyte of Chayula', 'Monk', 10, 3, '74', 'Lucid Dreaming', undefined],
     ['Deadeye', 'Ranger', 2, 1, '50459,46990,3987,30', 'Called Shots', ['Gathering Winds']]

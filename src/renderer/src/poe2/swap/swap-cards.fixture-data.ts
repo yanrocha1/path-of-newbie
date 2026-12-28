@@ -60,23 +60,41 @@ export const POINT: SwapCard = {
 }
 
 const ASCENDANCY_POINTS = { back: 0, total: 6, most: 8, choose: [] }
-/** Two points of the ascendancy, which the build does not have to spare in its file. */
+/** Two points of the Abyssal Lich, with the names and the effect the game shows in it, which the build does not have to spare in its file. */
 export const ASCENDANCY: SwapCard = {
   ...POINT,
-  in: [{ name: 'Energy Shield' }, { name: 'Eldritch Empowerment' }],
+  in: [
+    { name: 'Minion Reservation Efficiency' },
+    {
+      name: 'Umbral Well',
+      lines: [
+        'Skeletal Minions you would create instead grant you Umbral Souls for each Minion you would have created'
+      ]
+    }
+  ],
   points: {
     spent: 0,
     back: 0,
     attributes: 0,
     attribute: null,
-    node: 58932,
+    node: 26085,
     ascendancy: { ...ASCENDANCY_POINTS, spent: 2 }
   }
 }
 export const ASCENDANCY_SWAP: SwapCard = {
   ...ASCENDANCY,
   out: [{ name: 'Eldritch Empowerment' }, { name: 'Energy Shield' }],
-  in: [{ name: 'Energy Shield' }, { name: 'Crystalline Phylactery' }],
+  in: [
+    { name: 'Energy Shield' },
+    {
+      name: 'Crystalline Phylactery',
+      lines: [
+        'Can Socket a non-Unique Basic Jewel into the Phylactery',
+        '100% increased Effect of the Socketed Jewel',
+        '50% more Mana Cost of Skills if you have no Energy Shield'
+      ]
+    }
+  ],
   after: { ...numbers, chaos: 0, shield: 402 },
   points: {
     ...ASCENDANCY.points!,
@@ -120,7 +138,7 @@ export const BUILD: Poe2Build = {
   source: { kind: 'file', importedAt: '2026-01-01T00:00:00Z', fileName: 'Pretend.xml' },
   character: {
     className: 'Witch',
-    ascendancy: 'Lich',
+    ascendancy: 'Abyssal Lich',
     level: 42,
     mainSocketGroup: 1,
     targetVersion: '0_1'

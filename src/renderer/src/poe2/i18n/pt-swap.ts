@@ -130,6 +130,10 @@ export const ptSwap = {
   swapOtherAscendancy: '{name} é de uma ascendência que esta build não usa.',
   swapAscendancyFull:
     'A build já usa os 8 pontos de ascendência que o jogo dá. Para {name} entrar, outro precisa sair.',
+  swapAscendancyUnsure:
+    'O arquivo da build não diz com certeza se ela é Lich ou Abyssal Lich, e esse ponto muda de uma para a outra. Nada foi trocado.',
+  swapNeedsWhatLeaves:
+    'Para chegar em {name}, a build precisa de um ponto que esta mesma troca tira. Peça uma troca que deixe esse ponto.',
   swapFreePoint:
     '{name} vem de graça com a ascendência: não gasta ponto, e não há o que trocar aqui. É só escolher no jogo.',
   swapPointTaken: 'A build já tem o ponto {name}.',

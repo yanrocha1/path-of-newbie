@@ -4,9 +4,10 @@ import {
   readSwapBlock,
   type SwapAttribute,
   type SwapSuggestion,
+  type WindowRefusal,
   type WrittenSwap
 } from '../../../../shared/poe2/swap'
-import { placeOf } from '../check-up/check-places'
+import { isWornThere } from '../../../../shared/poe2/live/worn-place'
 import { askInConversation } from '../chat/ask-in-conversation'
 import { useGameWords } from '../game-tip/use-game-words'
 import { useText } from '../i18n/use-text'
@@ -19,6 +20,7 @@ import { personItem } from './person-item'
 import {
   acceptSwap,
   checkSwap,
+  tellRefused,
   swapIdOf,
   undoSwap,
   useSwaps,
@@ -83,12 +85,7 @@ function OneSwap(props: Found & { written: OneWritten }): React.JSX.Element | nu
   const shown = useSwaps((all) => all[id])
   // This card measures against the build: beside the numbers of what they wear it would say the opposite.
   const slot = written.ok && written.suggestion.kind === 'item' ? written.suggestion.slot : null
-  const isWorn = useOwnPieces(
-    ({ pieces }) =>
-      slot !== null &&
-      pieces.whose !== 'unsure' &&
-      pieces.worn.some((piece) => !piece.slot.endsWith(' Swap') && placeOf(piece.slot) === slot)
-  )
+  const isWorn = useOwnPieces(({ pieces }) => slot !== null && isWornThere(pieces, slot))
 
   const question = useMemo((): SwapQuestion | null => {
     if (!written.ok) {
@@ -117,6 +114,21 @@ function OneSwap(props: Found & { written: OneWritten }): React.JSX.Element | nu
       ? (shown?.answer ?? null)
       : ({ status: 'refused', reason: 'no-build' } as const)
   const refusal = answer?.status === 'refused' ? answer : null
+  // What only the window knows; a swap already accepted or undone still has its card.
+  const unseen: WindowRefusal | null = !latest
+    ? null
+    : !written.ok
+      ? written.reason
+      : !hasBuild
+        ? 'no-build'
+        : isWorn && refusal
+          ? 'worn-known'
+          : null
+  useEffect(() => {
+    if (unseen) {
+      tellRefused(id, unseen)
+    }
+  }, [id, unseen])
   if (isWorn && (refusal || !answer)) {
     return null
   }
@@ -166,7 +178,7 @@ function OneSwap(props: Found & { written: OneWritten }): React.JSX.Element | nu
           : busy || !answer
             ? t('swapCalculating')
             : refusal
-              ? sayRefusal({ t }, refusal)
+              ? sayRefusal({ t }, words, refusal)
               : problem
                 ? t(REFUSAL_TEXT[problem])
                 : answer.status === 'accepted'

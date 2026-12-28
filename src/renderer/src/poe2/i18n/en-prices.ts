@@ -19,6 +19,7 @@ export const enPrices: typeof ptPrices = {
 
   worthTitle: 'Value',
   worthLike: 'Asked for similar ones',
+  worthAsked: 'asked',
   worthShort: 'asked: {value}',
   worthRange: '{low} to {high} {currency}',
   worthOne: '{low} {currency}',

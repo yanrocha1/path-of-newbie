@@ -1,5 +1,6 @@
 import { CAMPAIGN } from '../../../shared/poe2/leveling/campaign-table'
 import type { LevelingActId } from '../../../shared/poe2/leveling/leveling-types'
+import { mayHaveAtlas, TOO_FAR } from '../../../shared/poe2/live/endgame-level'
 import type { AreaLine } from './area-lines'
 import type { AtlasLine } from './atlas-lines'
 
@@ -18,12 +19,6 @@ type RewardLine = { readonly reward: string; readonly taken: boolean }
 export type Aside = AreaLine | RewardLine | AtlasLine
 
 const NOWHERE: Reached = { act: null, area: null, actNow: null, rewards: [] }
-/** Nobody is in an area this far above them: it is of another character. */
-const TOO_FAR = 12
-
-/** Whether one of this level may be in the endgame, and so in the Atlas. */
-export const mayHaveAtlas = (level: number | null): boolean =>
-  level === null || level + TOO_FAR >= (CAMPAIGN.acts.at(-1)?.from ?? 0)
 
 /** The lines that say nothing of whose they are wait here until one that does comes. */
 export class ReachedBook {

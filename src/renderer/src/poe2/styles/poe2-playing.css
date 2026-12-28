@@ -1090,10 +1090,11 @@
     width: 100%;
   }
 
-  /* As in the Build tab: with little room the drawing steps back behind the words. */
+  /* With little room the drawing gets smaller, so that no word is over the face. */
   @container playing (max-width: 900px) {
     .pl-panel > .class-art {
-      opacity: 0.35;
+      width: var(--poe2-art-narrow);
+      opacity: 0.7;
     }
     .pl-panel > .pl-top {
       grid-template-columns: minmax(min-content, 1fr) auto;

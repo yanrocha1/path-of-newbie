@@ -32,7 +32,8 @@
   position: absolute;
   top: 0;
   right: 0;
-  width: min(84%, 380px);
+  /* The face starts after the longest line of the name. */
+  width: min(72%, 380px);
   aspect-ratio: 16 / 9;
   background: var(--art) right top / 100% auto no-repeat var(--poe2-surface);
   background-blend-mode: lighten;

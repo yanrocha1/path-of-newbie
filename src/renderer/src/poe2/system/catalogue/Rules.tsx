@@ -80,9 +80,7 @@ function Swatch(props: Colour & { ink?: string }): React.JSX.Element {
     <figure ref={ref} className="cat-colour">
       <i
         style={{
-          background: behind?.includes('surface')
-            ? `linear-gradient(var(--poe2-${name}), var(--poe2-${name})), var(--poe2-surface)`
-            : `var(--poe2-${name})`,
+          background: `linear-gradient(var(--poe2-${name}), var(--poe2-${name})), var(--poe2-surface)`,
           color: ink ? `var(--poe2-${ink})` : undefined
         }}
       >

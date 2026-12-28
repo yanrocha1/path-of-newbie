@@ -1,5 +1,7 @@
+import { isAllowed, kindOf, type Kind as Look, type Locals } from './allowed-values'
+
 /** What a file writes by hand that has a name in styles/poe2-theme.css. */
-export type Kind = 'colour' | 'letter' | 'space' | 'corner' | 'shadow' | 'oldName'
+export type Kind = Look | 'oldName'
 export type Loose = { kind: Kind; line: number; found: string; instead: string }
 
 export type Names = {
@@ -9,6 +11,8 @@ export type Names = {
   /** Names kept only for the screens of today (poe2-theme-today.css). */
   old: ReadonlySet<string>
 }
+/** What a class of Tailwind writes, or nothing for a word that is none. */
+export type Utility = (word: string) => string | undefined
 
 const DEFINED = /--poe2-([\w-]+):\s*([^;]+);/g
 
@@ -30,10 +34,9 @@ export function namesOf(theme: string, today: string): Names {
   }
 }
 
+/** Where the property does not tell, as in a name of the file or a pen: a colour with its numbers. */
 const COLOUR =
-  /#(?:[\da-f]{8}|[\da-f]{6}|[\da-f]{3,4})\b|\b(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch)\([^)]*\)|(?<![\w-])(?:white|black|red|green|blue|orange|yellow|gold|gray|grey|brown|purple)(?![\w-])/i
-const COLOURS = new RegExp(COLOUR.source, 'gi')
-const LENGTH = /(?<![\w.-])-?(\d*\.?\d+)(px|rem|em|ch|vw|vh|cqw|cqi)\b/g
+  /#(?:[\da-f]{8}|[\da-f]{6}|[\da-f]{3,4})\b|\b(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch|color)\([^)]*\)/i
 
 const channels = (hex: string): number[] => {
   const digits = hex.slice(1)
@@ -53,56 +56,48 @@ function nearestColour(found: string, names: Names): string {
   return near ? `${rest}; a mais parecida é var(--poe2-${near[0]})` : rest
 }
 
-function nearestSpace(size: number, names: Names): string {
+function nearestSpace(value: string, names: Names): string {
+  const [, size = '0', unit = 'px'] = /([\d.]+)([a-z]+)/.exec(value) ?? []
+  const wide = Number(size) * (unit === 'px' ? 1 : 16)
   const [near] = [...names.spaces].sort(
-    ([, one], [, other]) => Math.abs(one - size) - Math.abs(other - size)
+    ([, one], [, other]) => Math.abs(one - wide) - Math.abs(other - wide)
   )
   return near ? `var(--poe2-${near[0]}), ${near[1]} px` : 'var(--poe2-space-…)'
 }
 
-const withoutNames = (value: string): string => value.replace(/var\([^()]*\)/g, '')
-
-/** The size of a length by hand; a line of one pixel is not a space. */
-function lengthIn(value: string): number | null {
-  for (const [, size = '0', unit] of withoutNames(value).matchAll(LENGTH)) {
-    const wide = Number(size) * (unit === 'px' ? 1 : 16)
-    if (wide > 1) {
-      return wide
-    }
+function insteadOf(kind: Look, value: string, names: Names): string {
+  switch (kind) {
+    case 'colour':
+      return nearestColour(COLOUR.exec(value)?.[0] ?? '', names)
+    case 'space':
+      return nearestSpace(value, names)
+    case 'letter':
+      return 'font: var(--poe2-letter-1 a 5) no texto, var(--poe2-title-1 a 5) no título'
+    case 'corner':
+      return 'var(--poe2-corner); no redondo, var(--poe2-round); no couro, var(--poe2-cut)'
+    case 'shadow':
+      return 'var(--poe2-shadow-words, -piece ou -window)'
   }
-  return null
 }
 
-function looseIn(property: string, value: string, names: Names): Omit<Loose, 'line' | 'found'>[] {
-  const found: Omit<Loose, 'line' | 'found'>[] = []
-  if (!property.includes('mask')) {
-    for (const [colour] of value.matchAll(COLOURS)) {
-      found.push({ kind: 'colour', instead: nearestColour(colour, names) })
+type Found = Omit<Loose, 'line' | 'found'>
+
+function looseIn(property: string, value: string, names: Names, locals: Locals): Found[] {
+  const found: Found[] = []
+  const kind = kindOf(property)
+  const add = (one: Look): number =>
+    found.push({ kind: one, instead: insteadOf(one, value, names) })
+  if (kind) {
+    if (!isAllowed(kind, property, value, locals)) {
+      add(kind)
     }
+  } else if (value.includes('drop-shadow(')) {
+    add('shadow')
+  } else if (!property.includes('mask') && COLOUR.test(value)) {
+    add('colour')
   }
-  if (/^(font|font-size)$/.test(property) && !/^(inherit|unset)$/.test(value)) {
-    if (!/^var\(--poe2-(letter|title)-\d\)$/.test(value)) {
-      found.push({
-        kind: 'letter',
-        instead: 'font: var(--poe2-letter-1 a 5) no texto, var(--poe2-title-1 a 5) no título'
-      })
-    }
-  }
-  if (/^((margin|padding)(-\w+)*|(row-|column-)?gap)$/.test(property)) {
-    const size = lengthIn(value)
-    if (size !== null) {
-      found.push({ kind: 'space', instead: nearestSpace(size, names) })
-    }
-  }
-  if (/^border(-\w+)*-radius$/.test(property) && lengthIn(value) !== null) {
-    found.push({
-      kind: 'corner',
-      instead: 'var(--poe2-corner); no redondo, var(--poe2-round); no couro, var(--poe2-cut)'
-    })
-  }
-  const shadow = /^(box|text)-shadow$/.test(property) || value.includes('drop-shadow(')
-  if (shadow && /\d/.test(withoutNames(value)) && !/^(none|0)$/.test(value)) {
-    found.push({ kind: 'shadow', instead: 'var(--poe2-shadow-words, -piece ou -window)' })
+  if (property.startsWith('--poe2-')) {
+    found.push({ kind: 'oldName', instead: 'os nomes --poe2- só nascem em styles/poe2-theme.css' })
   }
   for (const [, name = ''] of value.matchAll(/var\(--poe2-([\w-]+)/g)) {
     if (names.old.has(name)) {
@@ -112,38 +107,132 @@ function looseIn(property: string, value: string, names: Names): Omit<Loose, 'li
   return found
 }
 
+const DECLARED = /(?<=[{;]\s*)([\w-]+)\s*:\s*([^;{}]+)(?=[;}])/g
+const declared = (css: string): { at: number; property: string; value: string }[] =>
+  [...css.matchAll(DECLARED)].map(({ index, 1: property = '', 2: value = '' }) => ({
+    at: index,
+    property,
+    value: value.trim()
+  }))
+
 const blank = (text: string): string => text.replace(/[^\n]/g, ' ')
 
-/** Each value by hand in a style file, or in the colours and styles inside a .ts or .tsx. */
-export function looseEnds(file: string, text: string, names: Names): Loose[] {
+/** From an opening bracket to the one that closes it. */
+function closedAt(code: string, from: number): number {
+  let deep = 0
+  for (let at = from; at < code.length; at += 1) {
+    deep += '{(['.includes(code[at]!) ? 1 : '})]'.includes(code[at]!) ? -1 : 0
+    if (deep === 0) {
+      return at
+    }
+  }
+  return code.length
+}
+
+const LITERAL = /'([^'\n]*)'|"([^"\n]*)"|`([^`]*)`|(?<![\w.$])(-?\d[\d.]*)(?![\w.])/g
+
+/** What an object of styles gives to a property: every value written in it, or the whole of it when
+ *  it comes from elsewhere and nobody can tell what it is. */
+function writtenIn(expression: string): string[] {
+  const written = [...expression.matchAll(LITERAL)].map(([, one, other, template, size]) =>
+    size === undefined
+      ? (one ?? other ?? template ?? '').replace(/var\(--poe2-\$\{[^}]*\}\)/g, 'inherit')
+      : Number(size) === 0
+        ? '0'
+        : `${size}px`
+  )
+  return written.length > 0 ? written : ['var(--unknown)']
+}
+
+const dashed = (name: string): string =>
+  name.replace(/^Webkit/, '-webkit').replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`)
+
+/** Each value by hand in a style file, or in the colours, styles and classes inside a .ts or .tsx. */
+export function looseEnds(
+  file: string,
+  text: string,
+  names: Names,
+  utility: Utility = () => undefined
+): Loose[] {
   const bare = text.replace(/\/\*[\s\S]*?\*\//g, blank)
   const loose: Loose[] = []
-  const add = (at: number, found: string, all: Omit<Loose, 'line' | 'found'>[]): void => {
+  const add = (at: number, found: string, all: readonly Found[]): void => {
     const line = bare.slice(0, at).split('\n').length
     loose.push(...all.map((one) => ({ ...one, line, found: found.replace(/\s+/g, ' ') })))
   }
+  const addClasses = (at: number, all: string): void => {
+    for (const word of new Set(all.split(/\s+/))) {
+      const kinds = new Map(
+        declared(utility(word) ?? '')
+          .flatMap(({ property, value }) =>
+            property.startsWith('--') ? [] : looseIn(property, value, names, new Map())
+          )
+          .map((one) => [one.kind, one])
+      )
+      add(at, word, [...kinds.values()])
+    }
+  }
   if (file.endsWith('.css')) {
-    for (const match of bare.matchAll(/(?<=[{;]\s*)([\w-]+)\s*:\s*([^;{}]+)(?=[;}])/g)) {
-      const [whole, property = '', value = ''] = match
-      add(match.index, whole, looseIn(property, value.trim(), names))
+    const all = declared(bare)
+    const locals = new Map<string, string[]>()
+    for (const { property, value } of all.filter((one) => one.property.startsWith('--'))) {
+      locals.set(property.slice(2), [...(locals.get(property.slice(2)) ?? []), value])
+    }
+    for (const { at, property, value } of all) {
+      add(at, `${property}: ${value}`, looseIn(property, value, names, locals))
+    }
+    for (const { index, 1: classes = '' } of bare.matchAll(/@apply\s+([^;}]+)/g)) {
+      addClasses(index, classes)
     }
     return loose
   }
+
   const code = bare.replace(/(?<=^|\s)\/\/.*$/gm, blank)
-  for (const match of code.matchAll(/(['"`])((?:(?!\1)[^\n\\])*)\1/g)) {
-    const [colour] = COLOUR.exec(match[2] ?? '') ?? []
-    // A word such as "green" may be anything; in code only a written value is a colour.
-    if (colour && /^#|\(/.test(colour) && !/^#\d{3,}$/.test(match[2] ?? '')) {
-      add(match.index, match[0], [{ kind: 'colour', instead: nearestColour(colour, names) }])
+  const inStyles: (readonly [number, number])[] = []
+  for (const { index, 0: opening } of code.matchAll(/\bstyle=\{|CSSProperties\s*=\s*\{/g)) {
+    const from = index + opening.length - 1
+    inStyles.push([from, closedAt(code, from)])
+  }
+  const isStyle = (at: number): boolean => inStyles.some(([from, to]) => at > from && at < to)
+  const seen: (readonly [number, number])[] = []
+  for (const { index, 1: name = '', 2: value = '' } of code.matchAll(
+    /(?<![\w.$?'"-])([a-zA-Z]+):\s*((?:'[^'\n]*'|"[^"\n]*"|`[^`]*`|\([^()]*\)|[^,;{}\n])+)/g
+  )) {
+    const property = dashed(name)
+    const strict = isStyle(index)
+    // Away from a `style`, only a measure or a colour with its numbers is surely one.
+    if (kindOf(property) && (strict || /^(-?\d|['"`][^'"`]*[\d#])/.test(value))) {
+      const all = writtenIn(value).flatMap((one) => looseIn(property, one, names, new Map()))
+      add(index, `${name}: ${value}`, all)
+      seen.push([index, index + name.length + value.length + 2])
     }
   }
-  const styles =
-    /\b(fontSize|padding|margin|gap|borderRadius|boxShadow)(?:Top|Left|Right|Bottom)?:\s*(\d+|'[^']*')/g
-  for (const match of code.matchAll(styles)) {
-    const [whole, name = '', written = ''] = match
-    const value = /^\d+$/.test(written) ? `${written}px` : written.slice(1, -1)
-    const property = name.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`)
-    add(match.index, whole, value === '0px' ? [] : looseIn(property, value, names))
+  for (const { index, 1: name = '', 2: value = '' } of code.matchAll(
+    /\.(fillStyle|strokeStyle|shadowColor)\s*=\s*'([^']*)'/g
+  )) {
+    add(index, `${name} = ${value}`, looseIn('color', value, names, new Map()))
+    seen.push([index, index + name.length + value.length + 6])
+  }
+  for (const match of code.matchAll(/(['"`])((?:(?!\1)[^\\])*)\1/g)) {
+    const words = match[2] ?? ''
+    // A lone word may be anything where no class is asked for.
+    const isClass = /class(Name)?=\{?\s*$/.test(
+      code.slice(Math.max(0, match.index - 20), match.index)
+    )
+    if (isClass || /^[\w\s:/.[\]()%#&>*!,-]+$/.test(words)) {
+      addClasses(
+        match.index,
+        words
+          .split(/\s+/)
+          .filter((word) => isClass || /[-:[]/.test(word))
+          .join(' ')
+      )
+    }
+    const [colour] = COLOUR.exec(words) ?? []
+    const isSeen = seen.some(([from, to]) => match.index >= from && match.index < to)
+    if (colour && !isSeen && !words.includes('\n') && !/^#\d{3,}$/.test(words)) {
+      add(match.index, match[0], [{ kind: 'colour', instead: nearestColour(colour, names) }])
+    }
   }
   return loose
 }

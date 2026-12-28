@@ -16,7 +16,7 @@
   justify-content: center;
   gap: var(--poe2-space-1);
   min-width: var(--poe2-press);
-  min-height: var(--poe2-press);
+  min-height: max(30px, var(--poe2-press));
   padding: 0 var(--poe2-space-3);
   border-radius: var(--poe2-corner);
   background: var(--poe2-raised);

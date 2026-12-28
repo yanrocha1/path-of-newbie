@@ -183,12 +183,12 @@
     left: auto;
     display: flex;
     flex-direction: column-reverse;
-    gap: var(--poe2-space-0);
+    gap: var(--poe2-space-1);
     max-width: none;
   }
   .poe2 .pl-zoom {
     flex-direction: column-reverse;
-    gap: var(--poe2-space-0);
+    gap: var(--poe2-space-1);
     margin: 0;
   }
   .poe2 .pl-tool {
@@ -200,6 +200,13 @@
     background: color-mix(in srgb, var(--poe2-surface) 80%, transparent);
     color: var(--poe2-text);
   }
+  /* The words of the next point have the top: this goes right over the numbers. */
+  .poe2 .pl-panel .point-clicked {
+    z-index: 3;
+    right: calc(var(--edge) + var(--pieces));
+    bottom: calc(var(--poe2-unit) * 8);
+    align-items: end;
+  }
   .poe2 :is(.pl-level, .pl-opened) {
     z-index: 3;
     top: auto;
@@ -207,7 +214,9 @@
     left: var(--start);
   }
   /* Over the line that the numbers may have on top of them. */
-  .poe2 .pl-panel:has(.pl-numbers > :is(p, b)) :is(.pl-level, .pl-opened) {
+  .poe2
+    .pl-panel.pl-panel:has(.pl-numbers > :is(p, b))
+    :is(.pl-level, .pl-opened, .point-clicked, .pl-tools.pl-tools) {
     bottom: calc(var(--poe2-unit) * 10.75);
   }
 }

@@ -42,7 +42,7 @@
   }
   .phases button[aria-pressed='true'] {
     color: var(--poe2-hot);
-    font-weight: 650;
+    font-weight: 600;
   }
   .phases button[aria-pressed='true']::before {
     background: currentColor;
@@ -73,7 +73,7 @@
     color: var(--poe2-text);
     overflow: hidden;
     font-size: 15px;
-    font-weight: 650;
+    font-weight: 600;
     line-height: 1.25;
     text-overflow: ellipsis;
     white-space: nowrap;

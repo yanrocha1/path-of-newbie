@@ -96,7 +96,7 @@
   }
   .more-notices b {
     color: var(--poe2-hot);
-    font-weight: 550;
+    font-weight: 600;
   }
   .more-notices:hover b {
     text-decoration: underline;
@@ -380,7 +380,7 @@
   display: inline;
   color: var(--poe2-hot);
   font: inherit;
-  font-weight: 650;
+  font-weight: 600;
   text-align: inherit;
   text-decoration: underline dotted 1px;
   text-underline-offset: 4px;

@@ -77,7 +77,7 @@ export function personNow(of: {
       const own = desk.own()
       const place = OWN_SLOTS.find((one) => one === fileSlot({ weaponSet }, slot))
       const goal = saved?.build.sets.items.find(({ id }) => id === itemSetId)?.slots[place ?? '']
-      const text = saved && goal ? itemTextIn(saved.xml, goal.id) : null
+      const text = saved?.xml && goal ? itemTextIn(saved.xml, goal.id) : null
       if (!own || !kept || !saved || !place || text === null) {
         return { status: 'not-calculated', reason: 'not-known' }
       }

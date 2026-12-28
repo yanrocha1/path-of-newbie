@@ -19,7 +19,7 @@
   .report label {
     display: grid;
     gap: var(--poe2-space-1);
-    font-weight: 550;
+    font-weight: 600;
   }
   .report .tick {
     display: flex;

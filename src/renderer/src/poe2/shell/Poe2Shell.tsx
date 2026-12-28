@@ -34,6 +34,7 @@ import { watchPrices } from '../prices/prices-store'
 import { noteLevels } from '../session-help/last-notices'
 import { watchSessionHelp } from '../session-help/session-help-store'
 import { watchShopping } from '../shopping/shopping-store'
+import { watchToGame } from '../to-game/watch-to-game'
 import { keepPlayingTold } from '../live/tell-playing'
 import { watchOwnPieces } from '../live/own-pieces-store'
 import { useLivingSymbols, useMotion, useMoveOnChange } from '../motion/use-motion'
@@ -329,6 +330,7 @@ export function Poe2Shell(): React.JSX.Element {
   useEffect(() => void loadAtlas(), [])
   useEffect(() => watchLive(), [])
   useEffect(() => watchPrices(), [])
+  useEffect(() => watchToGame(), [])
   useEffect(() => watchSessionHelp(), [])
   useEffect(() => noteLevels(), [])
   useEffect(() => watchCopiedList(), [])

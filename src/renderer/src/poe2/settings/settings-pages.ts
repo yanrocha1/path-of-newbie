@@ -137,7 +137,7 @@ export const SETTINGS_GROUPS: readonly {
         title: 'setCharacter',
         about: 'setCharacterAbout',
         icon: Shirt,
-        rows: ['bringAnother', 'useExample']
+        rows: ['bringAnother', 'useExample', 'setToGame']
       }
     ]
   },

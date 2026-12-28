@@ -13,7 +13,7 @@ export function CleanCard(props: {
   title: string
   lines: readonly string[]
   main: Press
-  other: Press
+  other?: Press
   isQuestion?: boolean
   isBusy?: boolean
 }): React.JSX.Element {
@@ -28,7 +28,7 @@ export function CleanCard(props: {
             <p key={line}>{line}</p>
           ))}
         </div>
-        <div className="campaign-answers">
+        <div className={other ? 'campaign-answers' : 'campaign-answers below'}>
           <button
             type="button"
             className={isQuestion ? 'primary' : 'secondary'}
@@ -37,9 +37,11 @@ export function CleanCard(props: {
           >
             {main.words}
           </button>
-          <button type="button" className="quiet" onClick={other.press}>
-            {other.words}
-          </button>
+          {other ? (
+            <button type="button" className="quiet" onClick={other.press}>
+              {other.words}
+            </button>
+          ) : null}
         </div>
       </section>
     </div>

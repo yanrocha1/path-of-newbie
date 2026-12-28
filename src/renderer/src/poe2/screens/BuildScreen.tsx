@@ -1,4 +1,4 @@
-import { useContext, useDeferredValue } from 'react'
+import { useDeferredValue } from 'react'
 import { ClassArt } from '../art/ClassArt'
 import { PhasesLine } from '../bring/PhasesLine'
 import { useBuildSource } from '../build/build-source'
@@ -13,7 +13,6 @@ import { ComparePaths } from '../paths/ComparePaths'
 import { PathMark } from '../paths/PathMark'
 import { ToGameButton } from '../to-game/ToGameButton'
 import { BuildGear } from './BuildGear'
-import { GearLayoutChoice } from './gear-layout'
 import { GemCards } from './GemCards'
 import { ScreenTitle, type ScreenProps } from './screen-parts'
 import { Vitals } from './Vitals'
@@ -35,13 +34,10 @@ function BuildOrigin({ onSetup }: ScreenProps): React.JSX.Element {
 }
 
 export function BuildScreen({ onSetup }: ScreenProps): React.JSX.Element {
-  const layout = useContext(GearLayoutChoice)
   const character = useShownCharacter()
   const gear = useGearView()
   // Below what is seen on opening: drawn right after it, so the tab does not wait for both.
   const isRestIn = useDeferredValue(true, false)
-  // Two boards bring their own numbers.
-  const isTwo = layout === 'A' && character?.example !== true
   return (
     <div className="character build">
       <ClassArt character={character} />
@@ -57,10 +53,10 @@ export function BuildScreen({ onSetup }: ScreenProps): React.JSX.Element {
         />
         <PhaseStrip detailed />
         <PhasesLine />
-        {isTwo ? null : <Vitals whose={gear.whose} />}
+        <Vitals whose={gear.whose} />
         <CheckUpPanel />
       </section>
-      <BuildGear gear={gear} layout={layout} />
+      <BuildGear gear={gear} />
       {isRestIn ? (
         <>
           <GemCards />

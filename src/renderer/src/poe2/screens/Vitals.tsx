@@ -75,12 +75,7 @@ function Further({ label, value, target }: FurtherNumber): React.JSX.Element {
 }
 
 /** The five numbers that matter at a glance, and the others the engine knows when asked for. */
-export function Vitals(props: {
-  whose?: GearOf
-  /** Life and shield are already said beside the pieces. */
-  isRest?: boolean
-}): React.JSX.Element {
-  const { whose = 'goal', isRest = false } = props
+export function Vitals({ whose = 'goal' }: { whose?: GearOf }): React.JSX.Element {
   const { t } = useText()
   const [open, setOpen] = useState(false)
   const list = useId()
@@ -92,7 +87,7 @@ export function Vitals(props: {
   return (
     <>
       <NumbersTitle whose={whose} numbers={numbers} />
-      <div className={isRest ? 'vitals rest' : 'vitals'}>
+      <div className="vitals">
         <Orbs whose={whose} numbers={numbers} />
         {further.length > 0 ? (
           <button
@@ -146,10 +141,7 @@ function NotCalculated(): React.JSX.Element {
 }
 
 /** Whose the numbers under it are, and whether newer ones are on their way. */
-export function NumbersTitle(props: {
-  whose: GearOf
-  numbers: NumbersOf
-}): React.JSX.Element | null {
+function NumbersTitle(props: { whose: GearOf; numbers: NumbersOf }): React.JSX.Element | null {
   const { t } = useText()
   const { whose, numbers } = props
   const { character, note } = numbers

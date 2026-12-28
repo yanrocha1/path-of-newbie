@@ -157,7 +157,15 @@ export function usePlaying(): {
         level: skill.level,
         supports: skill.supports.map((name) => gem(name, { skill: skill.name }))
       },
-      ...numbersPart(texts, path && own, character, notices, unsaid, coming.spirit !== undefined),
+      // The numbers are of whoever the pieces above them are.
+      ...numbersPart(
+        texts,
+        gear.board?.whose === 'goal' && gear.board.hasOwn ? null : path && own,
+        character,
+        notices,
+        unsaid,
+        coming.spirit !== undefined
+      ),
       ...coming,
       otherStage: looksElsewhere
         ? shownPhase

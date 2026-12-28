@@ -68,15 +68,17 @@ function BoardTop({ view, texts, act }: PlayingPart): React.JSX.Element | null {
   const { whose, hasOwn, weaponSet } = board
   const isOwn = whose === 'own'
   return (
-    <header className="pl-gear-top">
-      <h3>{t(isOwn ? 'gearOwn' : 'gearGoal')}</h3>
+    <header className="pl-gear-top" data-whose={whose}>
+      <h3>{t(isOwn ? 'gearOwn' : hasOwn ? 'gearGoalShort' : 'gearGoal')}</h3>
       {hasOwn ? (
         <button
           type="button"
           className="secondary"
           onClick={() => act({ name: 'playing-gear', whose: isOwn ? 'goal' : 'own' })}
         >
-          {t(isOwn ? 'gearSeeGoal' : 'gearSeeOwn')}
+          {/* As wide with either word: the way back is where the person has just pressed. */}
+          <span>{t(isOwn ? 'gearSeeGoal' : 'gearSeeOwn')}</span>
+          <span aria-hidden="true">{t(isOwn ? 'gearSeeOwn' : 'gearSeeGoal')}</span>
         </button>
       ) : null}
       {hasOwn ? null : (

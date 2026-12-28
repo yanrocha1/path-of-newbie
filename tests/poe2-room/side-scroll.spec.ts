@@ -16,7 +16,9 @@ const PAGES = [
   'opened',
   'strong',
   'drawing',
-  'bothSides'
+  'bothSides',
+  'oneAtlas',
+  'takenAgain'
 ]
 
 const executablePath = process.env.ORCA_FIXTURES_BROWSER
@@ -50,6 +52,15 @@ for (const name of PAGES) {
             .map((one) => `${one.className} ${one.scrollWidth} > ${one.clientWidth}`)
         }
       })
+      // The questions at the foot take no room from what the person presses.
+      const cut = await page.evaluate(() => {
+        const guide = document.querySelector('.main-side:has(.main-asked) .main-guide')
+        const end = guide?.getBoundingClientRect().bottom ?? Infinity
+        return [...(guide?.querySelectorAll('.point-card > .buttons button') ?? [])]
+          .filter((one) => one.getBoundingClientRect().bottom > end + 1)
+          .map((one) => one.textContent)
+      })
+      expect(cut, `${size.width}x${size.height}`).toEqual([])
       expect(wide.areas).toBeGreaterThan(0)
       expect(wide.found, `${size.width}x${size.height}`).toEqual([])
     }

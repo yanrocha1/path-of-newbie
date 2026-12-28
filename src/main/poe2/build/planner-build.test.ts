@@ -23,6 +23,56 @@ const read = (parts: object) => {
 }
 
 describe('a file of the game’s planner', () => {
+  it('reads the charms by either name of their place, counted along the belt', () => {
+    const placesOf = (slots: readonly object[]) => {
+      const { plan } = read({ passives: [{ id: 'p1' }], inventory_slots: slots })
+      return {
+        found: plan.notes.map(({ about, text }) => [about, text]),
+        lost: plan.unknown.items
+      }
+    }
+    const flasks = [
+      { inventory_id: 'Flask1', slot_x: 0, additional_text: 'life' },
+      { inventory_id: 'Flask1', slot_x: 1, additional_text: 'mana' }
+    ]
+    const flasksFound = [
+      ['Flask 1', 'life'],
+      ['Flask 2', 'mana']
+    ]
+    const charm = (at: number, text: string, more = {}) => ({
+      inventory_id: 'Trinket1',
+      slot_x: at,
+      slot_y: 0,
+      additional_text: text,
+      ...more
+    })
+    expect(placesOf([...flasks, charm(2, 'first'), charm(3, 'second'), charm(4, 'third')])).toEqual(
+      {
+        found: [...flasksFound, ['Charm 1', 'first'], ['Charm 2', 'second'], ['Charm 3', 'third']],
+        lost: 0
+      }
+    )
+    expect(placesOf([...flasks, charm(0, 'first'), charm(1, 'second')])).toEqual({
+      found: [...flasksFound, ['Charm 1', 'first'], ['Charm 2', 'second']],
+      lost: 0
+    })
+    // Counted from zero, it never takes the place of another at the same levels.
+    expect(
+      placesOf([
+        charm(0, 'early', { level_interval: [1, 39] }),
+        charm(0, 'late', { level_interval: [40, 100] }),
+        charm(2, 'own', { level_interval: [40, 100] })
+      ])
+    ).toEqual({
+      found: [
+        ['Charm 1', 'early'],
+        ['Charm 1', 'own']
+      ],
+      lost: 1
+    })
+    expect(placesOf([charm(5, 'no such place')])).toEqual({ found: [], lost: 1 })
+  })
+
   it('becomes a build with a stage where its gems change', () => {
     const { build } = read({
       passives: [

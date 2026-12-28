@@ -45,14 +45,14 @@ const SAID = {
 } as const
 
 /** What goes into the game's file and what has no place there, before anything is written. */
-export function ToGameDialog(): React.JSX.Element | null {
+export function ToGameDialog(props: { first?: ToGameSaved }): React.JSX.Element | null {
   const texts = useText()
   const { t } = texts
   const { close } = useDialog()
   const words = useGameWords()
   const isMissing = useMissingGameTexts()
   const look = useToGame((state) => state.look)
-  const [answer, setAnswer] = useState<ToGameSaved | null>(null)
+  const [answer, setAnswer] = useState<ToGameSaved | null>(props.first ?? null)
   const [busy, setBusy] = useState(false)
   const buttons = useRef<HTMLDivElement>(null)
   // The button that was pressed gives its place to others: the keyboard goes on from there.
@@ -64,7 +64,7 @@ export function ToGameDialog(): React.JSX.Element | null {
   if (!look) {
     return <p role="status">{t('toGameReading')}</p>
   }
-  const { stages, left, written } = look
+  const { stages, left, written, hasPlace, isGuessed, mayFollow } = look
   const lost = leftLines(left, texts, (name) => words.name('gems', name))
   const take = async (to: ToGameRequest['to']): Promise<void> => {
     if (busy) {
@@ -77,7 +77,9 @@ export function ToGameDialog(): React.JSX.Element | null {
   }
   const said =
     answer?.status === 'saved'
-      ? t('toGameSaved', { name: answer.fileName })
+      ? answer.isInGame
+        ? null
+        : t('toGameSaved', { name: answer.fileName })
       : answer?.status === 'asks'
         ? t('toGameAsks', { name: answer.fileName })
         : answer && answer.status !== 'cancelled'
@@ -97,12 +99,15 @@ export function ToGameDialog(): React.JSX.Element | null {
                 </li>
               ))}
             </ul>
-            <p className="muted">{t('toGameAsWords')}</p>
+            <p className="muted">
+              {t('toGameAsWords')} {isGuessed ? t('toGameGuessed') : null}
+            </p>
           </section>
           {lost.length > 0 ? (
             <section>
               <h3>{t('toGameLeft')}</h3>
-              <ul>
+              <p className="muted">{t('toGameLeftText')}</p>
+              <ul className="to-game-left">
                 {lost.map((line) => (
                   <li key={line}>{line}</li>
                 ))}
@@ -112,9 +117,17 @@ export function ToGameDialog(): React.JSX.Element | null {
           {isMissing ? <p className="muted">{t('gameLanguageMissing')}</p> : null}
         </>
       )}
-      <p className="to-game-said" role="status">
-        {said}
-      </p>
+      {answer === null && mayFollow ? <p className="muted">{t('toGameGoesAlong')}</p> : null}
+      <div className="to-game-said" role="status">
+        {said ? <p>{said}</p> : null}
+        {answer?.status === 'saved' && answer.isInGame ? (
+          <>
+            <h3>{t('toGameTaken')}</h3>
+            <p>{t('toGameStepOne')}</p>
+            <p>{t('toGameStepTwo', { name: look.name })}</p>
+          </>
+        ) : null}
+      </div>
       <div className="to-game-buttons" ref={buttons}>
         {answer?.status === 'saved' ? (
           <button type="button" className="primary" onClick={close}>
@@ -139,9 +152,20 @@ export function ToGameDialog(): React.JSX.Element | null {
             </button>
           </>
         ) : (
-          <button type="button" className="primary" onClick={() => void take('folder')}>
-            {t('toGameFolder')}
-          </button>
+          <>
+            {hasPlace ? (
+              <button type="button" className="primary" onClick={() => void take('game')}>
+                {t('toGame')}
+              </button>
+            ) : null}
+            <button
+              type="button"
+              className={hasPlace ? 'secondary' : 'primary'}
+              onClick={() => void take('folder')}
+            >
+              {t(hasPlace ? 'toGameOtherFolder' : 'toGameFolder')}
+            </button>
+          </>
         )}
       </div>
     </div>

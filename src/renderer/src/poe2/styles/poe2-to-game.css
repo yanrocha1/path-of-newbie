@@ -56,9 +56,29 @@
   }
   /* Always there, for what it says later to be read aloud. */
   .to-game-said:empty {
-    margin-top: -16px;
+    margin-top: calc(-1 * var(--poe2-space-3));
   }
+  .to-game .to-game-left {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--poe2-space-3);
+    margin-top: var(--poe2-space-1);
+    font-size: 14px;
+  }
+  .to-game > p {
+    font-size: 14px;
+  }
+  .to-game-said {
+    display: grid;
+    gap: var(--poe2-space-1);
+  }
+  /* In a low window the list scrolls behind them. */
   .to-game-buttons {
+    position: sticky;
+    bottom: calc(-1 * var(--poe2-space-4));
+    margin-bottom: calc(-1 * var(--poe2-space-4));
+    padding: var(--poe2-space-1) 0 var(--poe2-space-4);
+    background: var(--poe2-surface);
     display: flex;
     flex-wrap: wrap;
     gap: var(--poe2-space-2);
@@ -70,5 +90,9 @@
   .to-game[aria-busy='true'] .to-game-buttons button {
     opacity: 0.6;
     cursor: progress;
+  }
+  /* With the button beside it, what to do in the game would be a column of two words. */
+  .status-notice > .campaign-answers.below {
+    flex-basis: 100%;
   }
 }

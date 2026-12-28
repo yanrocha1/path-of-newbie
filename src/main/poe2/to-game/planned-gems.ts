@@ -1,7 +1,7 @@
 import type { Poe2Build } from '../../../shared/poe2/build'
 import { mainGroupOf } from '../../../shared/poe2/build/main-gem'
 import type { ToGameGem, ToGameSkill, ToGameWhy } from '../../../shared/poe2/to-game'
-import { gemFor } from '../build/planner-build'
+import { gemFor, gemUsableFrom } from '../build/planner-build'
 import type { PlannerGameData, PlannerGem } from '../build/planner-game-data'
 import { staysOf, type LevelledStage } from './stage-levels'
 
@@ -118,14 +118,16 @@ export function skillsOf(
         return found !== undefined && JSON.stringify(whyIn(found, index))
       }).map(({ from, to, first, last }) => {
         const there = sets.slice(first, last + 1).flatMap((set) => set?.get(id) ?? [])
-        const { name, gameId } = there[0]!.gem
+        const { gem } = there[0]!
+        const { name, gameId } = gem
         const key = `${inside ? `${inside.key}/` : 'gem:'}${id}@${from}`
         gemIds.set(key, gameId)
         return {
           key,
           id,
           name,
-          from,
+          // Before it can be used it would only be in the way.
+          from: saysLevel ? Math.min(to, Math.max(from, gemUsableFrom(gem))) : from,
           to,
           first,
           last,

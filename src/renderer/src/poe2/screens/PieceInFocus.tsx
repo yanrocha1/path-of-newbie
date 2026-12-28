@@ -10,6 +10,7 @@ import { useText } from '../i18n/use-text'
 import { useMoveOnChange } from '../motion/use-motion'
 import { ANOTHER, SHORT } from '../motion/use-opens'
 import { PieceFigure } from '../shell/PieceFigure'
+import { isEmpty } from './Inventory'
 import { ToChangeMark } from './ToChangeMark'
 import '../styles/poe2-focus.css'
 
@@ -49,13 +50,14 @@ function PieceCard(props: {
   const isPlanner = useBuild((state) => state.build?.source.kind === 'planner')
   const piece = useRef<HTMLElement>(null)
   useMoveOnChange(piece, `${item.slotName} ${item.name}`, ANOTHER, SHORT)
-  const { parts, name, author = [] } = item
+  const { parts, name, wanted } = item
+  const author = (item.author ?? []).flatMap((text) => text.split('\n'))
   const hasLines = item.lines.length + parts.runes.length > 0
   const isOwn = whose === 'own'
   return (
     <section
       ref={piece}
-      className={`piece ${item.rarity ?? 'nothing'}`}
+      className={`piece ${item.rarity ?? (wanted ? 'wanted' : 'nothing')}`}
       data-whose={whose ?? undefined}
       aria-live="polite"
     >
@@ -75,11 +77,13 @@ function PieceCard(props: {
             image={item.image}
             picture={item.picture}
             kind={item.kind}
-            empty={name === null}
+            empty={isEmpty(item)}
           />
         </div>
         <div>
-          <h2>{name ?? t(isOwn ? 'gearUnknown' : isPlanner ? 'gearUnsaid' : 'gearNone')}</h2>
+          <h2>
+            {name ?? wanted ?? t(isOwn ? 'gearUnknown' : isPlanner ? 'gearUnsaid' : 'gearNone')}
+          </h2>
           <small className="piece-facts">
             {(name === null ? [item.slotName] : item.facts).map((fact) => (
               <span key={fact}>{fact}</span>
@@ -94,7 +98,7 @@ function PieceCard(props: {
       {name === null ? (
         <>
           {isOwn ? <p className="muted">{item.locked}</p> : null}
-          <Lines title={t('authorTip')} lines={author} />
+          <Lines title={t('authorTip')} lines={author.filter((line) => line !== wanted)} />
         </>
       ) : hasLines ? null : (
         <p className="muted">{t(isOwn ? 'gearNoLines' : 'noModifiers')}</p>

@@ -1,92 +1,18 @@
 // An invented monk late in the game: a dagger and a staff, six pieces copied and the others not.
 import { summariseBuild } from '../../../../shared/poe2/build/build-summary'
 import { savedSelection } from '../../../../shared/poe2/build/build-view'
-import type { Poe2Build, Poe2BuildItem, Poe2ItemRarity } from '../../../../shared/poe2/build'
-import {
-  LIVE_OFF,
-  NO_PIECES,
-  type OwnNumbers,
-  type OwnPieces,
-  type OwnSlot
-} from '../../../../shared/poe2/live'
+import type { Poe2Build } from '../../../../shared/poe2/build'
+import { LIVE_OFF, NO_PIECES, type OwnNumbers, type OwnPieces } from '../../../../shared/poe2/live'
 import type { Poe2PhaseSelection } from '../../../../shared/poe2/engine'
 import type { Poe2CompactTree } from '../../../../shared/poe2/tree'
 import { useBuild } from '../build/current-build'
-import {
-  PRETEND_BUILD,
-  PRETEND_CHECK_UP,
-  pretendStats
-} from '../playing/pretend-build.fixture-data'
+import { PRETEND_CHECK_UP, pretendStats } from '../playing/pretend-build.fixture-data'
 import { prepare, type Story } from '../playing/pretend-app.fixture-data'
 import { pretendAlso } from '../playing/pretend-main.fixture-data'
 import { usePoe2Preferences } from '../preferences/preferences-store'
+import { GOAL, MONK } from './own-and-goal-builds.fixture-data'
 import { useOwnPieces } from './own-pieces-store'
 import { useLive } from './live-store'
-
-const asked = (
-  id: string,
-  base: string,
-  rarity: Poe2ItemRarity,
-  name: string,
-  lines: readonly string[]
-): Poe2BuildItem => ({
-  id,
-  name,
-  base,
-  rarity,
-  itemLevel: 80,
-  levelReq: 65,
-  quality: 20,
-  corrupted: false,
-  enchantLines: [],
-  runeLines: [],
-  implicitLines: [],
-  explicitLines: lines,
-  lines
-})
-
-const GOAL: Record<string, Poe2BuildItem> = {
-  'Weapon 1': asked('1', 'Cinquedea', 'RARE', 'Viper Needle', [
-    'Adds 41 to 78 Physical Damage',
-    '+4.1% to Critical Hit Chance',
-    '16% increased Attack Speed'
-  ]),
-  'Weapon 1 Swap': asked('2', 'Sinister Quarterstaff', 'RARE', 'Storm Branch', [
-    'Adds 12 to 204 Lightning Damage',
-    '+5 to Level of all Melee Skills',
-    '14% increased Attack Speed'
-  ]),
-  Helmet: asked('3', 'Jade Tiara', 'RARE', 'Crow Visage', [
-    '+92 to maximum Life',
-    '+41% to Cold Resistance'
-  ]),
-  'Body Armour': asked('4', "Pilgrim's Vestments", 'UNIQUE', 'Quiet Ember', [
-    '+120 to maximum Life',
-    '+30% to all Elemental Resistances'
-  ]),
-  Gloves: asked('5', 'Adorned Gloves', 'RARE', 'Gale Grip', ['+38% to Fire Resistance']),
-  Boots: asked('6', 'Elaborate Sandals', 'RARE', 'Drift Stride', ['35% increased Movement Speed']),
-  Belt: asked('7', 'Fine Belt', 'RARE', 'Knot Cord', ['+101 to maximum Life']),
-  Amulet: asked('8', 'Solar Amulet', 'RARE', 'Dawn Charm', ['+3 to Level of all Melee Skills']),
-  'Ring 1': asked('9', 'Sapphire Ring', 'RARE', 'Pale Loop', ['+45% to Cold Resistance']),
-  'Ring 2': asked('10', 'Topaz Ring', 'RARE', 'Sky Band', ['+45% to Lightning Resistance']),
-  'Flask 1': asked('11', 'Greater Life Flask', 'MAGIC', 'Greater Life Flask', []),
-  'Flask 2': asked('12', 'Greater Mana Flask', 'MAGIC', 'Greater Mana Flask', []),
-  'Charm 1': asked('13', 'Thawing Charm', 'NORMAL', 'Thawing Charm', [])
-}
-
-const [items] = PRETEND_BUILD.sets.items
-export const MONK: Poe2Build = {
-  ...PRETEND_BUILD,
-  source: { kind: 'file', importedAt: '2026-01-01T00:00:00Z', fileName: 'Pretend Invoker.xml' },
-  character: { ...PRETEND_BUILD.character, className: 'Monk', ascendancy: 'Invoker', level: 92 },
-  sets: {
-    ...PRETEND_BUILD.sets,
-    items: [{ ...items!, title: 'Endgame', slots: GOAL }],
-    activeSkillSetId: '5',
-    activeTreeIndex: 5
-  }
-}
 
 const copied = (kind: string, rarity: string, names: readonly string[], lines: string): string =>
   `Item Class: ${kind}\nRarity: ${rarity}\n${names.join('\n')}\n--------\nItem Level: 78\n--------\n${lines}`
@@ -182,6 +108,28 @@ export const STAFF_IN_FIRST: OwnPieces = {
   ...SIX_PIECES,
   worn: [{ ...STAFF, slot: 'Weapon 1' }, ...OTHERS]
 }
+/** Both hands go to the second set, which asks for what they hold. */
+const MACE: OwnPieces['worn'][number] = {
+  slot: 'Weapon 1',
+  name: 'Doom Crack',
+  base: 'Bandit Mace',
+  kind: 'mace',
+  rarity: 'rare',
+  text: copied('One Hand Maces', 'Rare', ['Doom Crack', 'Bandit Mace'], '+21 to Strength')
+}
+const SHIELD: OwnPieces['worn'][number] = {
+  slot: 'Weapon 2',
+  name: 'Grim Ward',
+  base: 'Aged Tower Shield',
+  kind: 'shield',
+  rarity: 'rare',
+  text: copied('Shields', 'Rare', ['Grim Ward', 'Aged Tower Shield'], '+64 to maximum Life')
+}
+export const MACE_AND_SHIELD: OwnPieces = { ...SIX_PIECES, worn: [MACE, SHIELD, ...OTHERS] }
+export const MACE_AND_SHIELD_MOVED: OwnPieces = {
+  ...SIX_PIECES,
+  worn: [{ ...MACE, slot: 'Weapon 1 Swap' }, { ...SHIELD, slot: 'Weapon 2 Swap' }, ...OTHERS]
+}
 export const STAFF_IN_SECOND: OwnPieces = { ...SIX_PIECES, worn: [STAFF, ...OTHERS] }
 /** The dagger took the place of the staff. */
 export const STAFF_DISPLACED: OwnPieces = {
@@ -219,7 +167,16 @@ const OWN_NUMBERS: OwnNumbers = {
   progress: 'end'
 }
 
-export function showMonk(story: Story, pieces: OwnPieces = SIX_PIECES): void {
+const SECOND_NUMBERS: OwnNumbers = {
+  ...OWN_NUMBERS,
+  stats: statsOf({ spec: 5, itemSet: 1, skillSet: 5 }, 1384, 902, [41, 63, 58, -9])
+}
+
+export function showMonk(
+  story: Story,
+  pieces: OwnPieces = SIX_PIECES,
+  shown: Poe2Build = MONK
+): void {
   prepare({ card: null, canFollow: true, ...story })
   const state = {
     ...LIVE_OFF,
@@ -228,18 +185,25 @@ export function showMonk(story: Story, pieces: OwnPieces = SIX_PIECES): void {
     character: { level: 92, taken: TAKEN, source: 'game-log' as const, at: '2026-01-01T00:00:00Z' }
   }
   pretendAlso({
-    poe2Build: { getCurrent: async () => MONK },
+    poe2Build: { getCurrent: async () => shown },
     poe2Live: {
       get: async () => state,
       getPieces: async () => pieces,
-      rightPlace: async ({ slot, text }, to) => ({
-        ...pieces,
-        worn: pieces.worn.map((one) =>
-          one.slot === slot && one.text === text ? { ...one, slot: to as OwnSlot } : one
-        )
-      }),
-      numbers: async () =>
-        pieces.worn.length > 0 ? OWN_NUMBERS : { status: 'not-calculated', reason: 'no-pieces' }
+      passWeapons: async (passes) => {
+        const worn = pieces.worn.map((one) => {
+          const pass = passes.find(({ slot, text }) => one.slot === slot && one.text === text)
+          return pass ? { ...one, slot: pass.to } : one
+        })
+        const now = { ...pieces, worn }
+        useOwnPieces.setState({ pieces: now })
+        return now
+      },
+      numbers: async (weaponSet) =>
+        pieces.worn.length === 0
+          ? { status: 'not-calculated', reason: 'no-pieces' }
+          : weaponSet === 2
+            ? SECOND_NUMBERS
+            : OWN_NUMBERS
     },
     poe2Engine: {
       selectPhase: async (stage) => ({
@@ -247,6 +211,11 @@ export function showMonk(story: Story, pieces: OwnPieces = SIX_PIECES): void {
         phaseKey: 'pretend',
         fromCache: false,
         stats: statsOf(stage, 2210, 1745, [78, 82, 75, 34])
+      }),
+      numbersAt: async (stage) => ({
+        status: 'calculated',
+        phaseKey: 'pretend',
+        values: statsOf(stage, 2210, 1888, [78, 82, 75, 34])
       }),
       checkUp: async () => ({
         status: 'calculated',
@@ -260,7 +229,7 @@ export function showMonk(story: Story, pieces: OwnPieces = SIX_PIECES): void {
   })
   useLive.setState({ state, seenTrouble: null })
   useOwnPieces.setState({ pieces, later: null, seenChange: null })
-  const told = summariseBuild(MONK)
+  const told = summariseBuild(shown)
   usePoe2Preferences.setState({ build: told.key })
-  useBuild.setState({ build: MONK, told, selection: savedSelection(MONK), loaded: true })
+  useBuild.setState({ build: shown, told, selection: savedSelection(shown), loaded: true })
 }

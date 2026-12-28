@@ -81,6 +81,12 @@ function hintOf(item: ShownItem): string | undefined {
   return item.name === null && !item.tip ? `${item.slotName}: ${item.locked ?? ''}` : undefined
 }
 
+const lookOf = (item: ShownItem): string => item.rarity ?? (item.wanted ? 'wanted' : 'empty')
+
+/** Without a kind the drawing would be of something nobody asked for. */
+export const isEmpty = (item: Pick<ShownItem, 'name' | 'wanted' | 'kind'>): boolean =>
+  item.name === null && !(item.wanted && item.kind)
+
 type PlaceProps = {
   slot: ItemSlot
   item: ShownItem
@@ -106,7 +112,7 @@ function Place({ slot, item, isOwn, isToChange, focus }: PlaceProps): React.JSX.
       className={[
         'slot',
         slot,
-        item.rarity ?? 'empty',
+        lookOf(item),
         chosen ? 'chosen' : '',
         number === null ? checked : 'lit'
       ]
@@ -114,7 +120,7 @@ function Place({ slot, item, isOwn, isToChange, focus }: PlaceProps): React.JSX.
         .join(' ')}
       disabled={item.name === null && !item.tip}
       aria-label={[
-        `${item.slotName}: ${item.name ?? item.locked ?? ''}`,
+        `${item.slotName}: ${item.name ?? item.wanted ?? item.locked ?? ''}`,
         ...(isToChange ? [t('gearNotYet')] : []),
         ...(item.noted ? [t('authorTip')] : []),
         ...(number === null ? [] : [t('inConversation', { n: number })])
@@ -129,12 +135,12 @@ function Place({ slot, item, isOwn, isToChange, focus }: PlaceProps): React.JSX.
         image={item.image}
         picture={item.picture}
         kind={item.kind}
-        empty={item.name === null}
-        words={<span className="slot-name">{item.shortName ?? item.slotName}</span>}
+        empty={isEmpty(item)}
+        words={<span className="slot-name">{item.shortName ?? item.wanted ?? item.slotName}</span>}
       />
       {item.rarity === 'unique' ? <SymbolLight /> : null}
       {isToChange ? <ToChangeMark label={t('gearNotYet')} /> : null}
-      {item.noted ? <AuthorMark label={t('authorTip')} /> : null}
+      {item.noted && !item.wanted ? <AuthorMark label={t('authorTip')} /> : null}
       <HighlightMark number={number} />
     </button>
   )
@@ -154,7 +160,7 @@ function BeltPlace({ slot, item, isOwn, isToChange, focus }: PlaceProps): React.
     <button
       type="button"
       data-place={slot}
-      className={[item.rarity ?? 'empty', chosen ? 'chosen' : '', number === null ? checked : 'lit']
+      className={[lookOf(item), chosen ? 'chosen' : '', number === null ? checked : 'lit']
         .filter(Boolean)
         .join(' ')}
       aria-pressed={focus ? chosen : undefined}
@@ -168,13 +174,15 @@ function BeltPlace({ slot, item, isOwn, isToChange, focus }: PlaceProps): React.
           picture={item.picture}
           slot={slot}
           kind={item.kind}
-          empty={item.name === null}
+          empty={isEmpty(item)}
         />
       </i>
       {/* Why it is empty is said once, beside the pieces. */}
-      <span>{item.shortName ?? (isPlanner || isOwn ? item.slotName : item.locked)}</span>
+      <span>
+        {item.shortName ?? item.wanted ?? (isPlanner || isOwn ? item.slotName : item.locked)}
+      </span>
       {isToChange ? <ToChangeMark label={t('gearNotYet')} /> : null}
-      {item.noted ? <AuthorMark label={t('authorTip')} /> : null}
+      {item.noted && !item.wanted ? <AuthorMark label={t('authorTip')} /> : null}
       <HighlightMark number={number} />
     </button>
   )

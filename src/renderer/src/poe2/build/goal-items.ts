@@ -19,7 +19,7 @@ import { useAuthorNotes } from './author-notes'
 import { useBuild } from './current-build'
 import { itemKind } from './item-look'
 import { emptyPlace, NO_PARTS, pieceShown, type ShownItem } from './shown-item'
-import { useWrittenArt } from './written-art'
+import { useWrittenPiece } from './written-piece'
 
 export const EXAMPLE_WORN: Record<ItemSlot, BuildItem> = {
   ...EXAMPLE_ITEMS,
@@ -68,7 +68,7 @@ export function useGoalItems(
   const build = useBuild((state) => state.build)
   const shown = useBuild((state) => state.selection)
   const notes = useAuthorNotes()
-  const writtenArt = useWrittenArt()
+  const writtenPiece = useWrittenPiece()
   const stage = at.stage ?? shown
   const weaponSet = at.weaponSet ?? stage?.weaponSet
   return useMemo(() => {
@@ -103,15 +103,19 @@ export function useGoalItems(
       if (!item || !saved) {
         const isPlanner = build?.source.kind === 'planner'
         const empty = emptyPlace(slotName, t(isPlanner ? 'pieceUnsaid' : 'emptySlot'))
-        return author.length === 0 || !selection
-          ? empty
-          : {
-              ...empty,
-              ...writtenArt(slot, fileSlot(selection, slot)),
-              noted: true,
-              author,
-              tip: { kind: 'words', title: slotName, lines: [], author }
-            }
+        if (author.length === 0 || !selection) {
+          return empty
+        }
+        const { art, kind, name } = writtenPiece(slot, fileSlot(selection, slot))
+        return {
+          ...empty,
+          ...art,
+          kind,
+          wanted: name ?? t('gearSeeWanted'),
+          noted: true,
+          author,
+          tip: { kind: 'words', title: slotName, lines: [], author }
+        }
       }
       return pieceShown({ t, words }, item, {
         slotName,
@@ -120,5 +124,5 @@ export function useGoalItems(
         author
       })
     }
-  }, [source, build, stage, weaponSet, notes, writtenArt, t, l, words])
+  }, [source, build, stage, weaponSet, notes, writtenPiece, t, l, words])
 }

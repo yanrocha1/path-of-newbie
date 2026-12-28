@@ -1,10 +1,18 @@
 // What the person uses and what the build asks for, never mixed: an invented monk with two weapon sets.
+import type { Poe2Build } from '../../../../shared/poe2/build'
 import { NO_PIECES, type OwnPieces } from '../../../../shared/poe2/live'
 import { defineFixture } from '../../component-fixtures/component-fixture'
 import { showGearOf, showWeaponSet } from '../build/gear-view'
 import { Full, pause, type Story } from '../playing/pretend-app.fixture-data'
 import { Poe2Shell } from '../shell/Poe2Shell'
 import {
+  MACE_AND_SHIELD_ASKED,
+  MONK_IN_PHASES,
+  MONK_PLANNED
+} from './own-and-goal-builds.fixture-data'
+import {
+  MACE_AND_SHIELD,
+  MACE_AND_SHIELD_MOVED,
   showMonk,
   SIX_PIECES,
   STAFF_DISPLACED,
@@ -16,6 +24,7 @@ type Shown = {
   readonly pieces?: OwnPieces
   /** What is kept after the app itself moved one. */
   readonly later?: OwnPieces
+  readonly build?: Poe2Build
   readonly set?: 1 | 2
   readonly whose?: 'own' | 'goal'
   readonly focus?: string
@@ -24,7 +33,7 @@ type Shown = {
 const monk = (story: Story, shown: Shown = {}): ReturnType<typeof defineFixture> => {
   const { pieces = SIX_PIECES, set = 1, whose = pieces === NO_PIECES ? 'goal' : 'own' } = shown
   const show = (kept: OwnPieces): void => {
-    showMonk(story, kept)
+    showMonk(story, kept, shown.build)
     showGearOf(whose)
     showWeaponSet(set)
   }
@@ -76,3 +85,23 @@ export const weaponAskedEnglish = monk(
   { tab: 'build', language: 'en' },
   { pieces: STAFF_DISPLACED, set: 2 }
 )
+export const weaponsMoved = monk(
+  { tab: 'build' },
+  { pieces: MACE_AND_SHIELD, later: MACE_AND_SHIELD_MOVED, build: MACE_AND_SHIELD_ASKED, set: 2 }
+)
+
+export const buildPhases = monk({ tab: 'build' }, { build: MONK_IN_PHASES, focus: 'body' })
+export const buildPhasesNothing = monk(
+  { tab: 'build', language: 'en' },
+  { build: MONK_IN_PHASES, pieces: NO_PIECES }
+)
+export const planned = monk(
+  { tab: 'build' },
+  { build: MONK_PLANNED, whose: 'goal', focus: 'weapon' }
+)
+export const plannedOwn = monk({ tab: 'build' }, { build: MONK_PLANNED, focus: 'boots' })
+export const plannedEnglish = monk(
+  { tab: 'build', language: 'en' },
+  { build: MONK_PLANNED, whose: 'goal', focus: 'gloves' }
+)
+export const plannedPlaying = monk({ tab: 'playing' }, { build: MONK_PLANNED, whose: 'goal' })

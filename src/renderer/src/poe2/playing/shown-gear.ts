@@ -39,6 +39,7 @@ const pieceOf = (
   rarity: item.rarity,
   image: item.image,
   picture: item.picture ?? null,
+  ...(item.wanted && { wanted: item.wanted }),
   ...rest
 })
 

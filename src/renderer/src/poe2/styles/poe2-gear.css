@@ -75,6 +75,11 @@
   .slot.empty {
     color: #c3ac97;
   }
+  /* The build asks for it only in its author's words. */
+  :is(.slot, .flask-belt button).wanted {
+    --tone: var(--poe2-goal-line);
+    --tone-text: var(--poe2-goal);
+  }
   .slot:not(.empty):hover,
   .flask-belt button:not(:disabled):hover i {
     border-color: var(--tone-text);

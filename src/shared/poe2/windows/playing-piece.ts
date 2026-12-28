@@ -18,6 +18,8 @@ export type PlayingPiece = {
   readonly place: string
   /** Null in an empty place. */
   readonly name: string | null
+  /** What the author's words ask for in a place the file names no piece in. */
+  readonly wanted?: string
   readonly kind: keyof typeof itemKinds | null
   readonly rarity: (typeof RARITIES)[number] | null
   /** The name of our drawing of this very piece. */
@@ -35,6 +37,7 @@ export function readPiece(raw: unknown): PlayingPiece | null {
   const from = fields(raw, 'piece')
   const slot = oneOf(ITEM_SLOTS, from.slot)
   const picture = pictureKeyOrNull(from.picture)
+  const wanted = wordsOrNull(from.wanted, NAME)
   return (
     slot && {
       slot,
@@ -46,7 +49,8 @@ export function readPiece(raw: unknown): PlayingPiece | null {
       mark: oneOf(PLAYING_MARKS, from.mark),
       why: wordsOrNull(from.why, LINE),
       tip: readTipView(from.tip),
-      ...(picture && { picture })
+      ...(picture && { picture }),
+      ...(wanted && { wanted })
     }
   )
 }

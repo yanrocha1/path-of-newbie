@@ -12,7 +12,6 @@ export const enAtlasMain = {
   atlasChooseShort: 'choose number {n}',
   atlasAway: 'Points before this one: {n}',
   atlasWithinReach: 'You can take it now',
-  atlasTakenByOther: 'Another character took it',
   atlasMainDone: 'Tree complete',
   atlasMainDoneNote: 'All {n} points are in place. Now come the mechanics.',
   atlasMainDoneNoteOne: 'The point is in place. Now come the mechanics.',

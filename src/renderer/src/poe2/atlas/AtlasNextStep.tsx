@@ -1,9 +1,10 @@
 import { useState } from 'react'
-import type {
-  AtlasNode,
-  AtlasShownPart,
-  AtlasShownStep,
-  AtlasTree
+import {
+  pathTo,
+  type AtlasNode,
+  type AtlasShownPart,
+  type AtlasShownStep,
+  type AtlasTree
 } from '../../../../shared/poe2/atlas'
 import { postponed } from '../../../../shared/poe2/atlas-tools/route-maker'
 import { useText } from '../i18n/use-text'
@@ -15,7 +16,6 @@ import {
   placePath,
   type AtlasProgress
 } from './atlas-progress'
-import { useHeldByOther, wayBeside } from './game-in-atlas'
 import { useAtlasWords } from './use-atlas-words'
 import { useWhyWords } from './use-why-words'
 
@@ -109,7 +109,7 @@ export function AtlasNextStep(props: {
   const step = part.steps.find(({ point }) => point === node.id)
   const optionIndex = node.options.findIndex(({ id }) => id === step?.option)
   const option = node.options[optionIndex]
-  const path = wayBeside(tree, placed, useHeldByOther(tree.id), node.id)
+  const path = pathTo(tree, placed, node.id)
   const asked = askedOnWay(path?.length ? path : [node.id], props.steps, passed)
   const askedNode = asked && asked.point !== node.id ? tree.nodes[String(asked.point)] : undefined
   const lang = tree.language

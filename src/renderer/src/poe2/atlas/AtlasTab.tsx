@@ -11,19 +11,15 @@ import { hasGameArt } from '../art/game-art/game-art'
 import { useText } from '../i18n/use-text'
 import { usePoe2Preferences } from '../preferences/preferences-store'
 import { Icon } from '../shell/Icon'
-import { AtlasGameQuestion } from './AtlasGameQuestion'
 import { AtlasMapScreen } from './AtlasMapScreen'
 import { MainAtlasScreen } from './main/MainAtlasScreen'
-import { AtlasAlikeOffer, AtlasTwinQuestion } from './AtlasOwnerRow'
 import { useAtlasData } from './atlas-data'
 import { useBuild } from '../build/current-build'
-import { useHeldByOther } from './game-in-atlas'
 import { showTree, useAtlasPlace } from './atlas-place'
 import { useTreeProgress } from './atlas-progress'
 import { pointsLeft } from './route-points'
 import { treeName } from './route-words'
 import { settleAtlas, useAtlasId } from './atlas-store'
-import { isAtlasInDoubt } from './atlas-whose'
 
 function TreeChoice(props: {
   tree: AtlasTree
@@ -36,7 +32,6 @@ function TreeChoice(props: {
   const emblem = { kind: 'emblem', name: tree.icon ?? '' } as const
   useGameArt()
   const { placed, plan } = useTreeProgress(tree.id)
-  const held = useHeldByOther(tree.id)
   const used = pointsUsed(
     tree,
     placed.filter((id) => isAtlasPoint(tree, id))
@@ -44,7 +39,7 @@ function TreeChoice(props: {
   const left = pointsLeft(
     tree,
     planSteps(plan).map(({ point }) => point),
-    [...placed, ...held]
+    placed
   )
   return (
     <button type="button" aria-pressed={isShown} onClick={onChoose}>
@@ -82,31 +77,20 @@ export function AtlasTab(): React.JSX.Element {
   if (!atlas || !tree) {
     return <div className="panel-empty" />
   }
-  if (isAtlasInDoubt(id)) {
-    return (
-      <div className="screen">
-        <AtlasTwinQuestion />
+  const above =
+    trees.length > 1 ? (
+      <div className="atlas-trees" role="group" aria-label={t('atlasTrees')}>
+        {trees.map((one) => (
+          <TreeChoice
+            key={one.id}
+            tree={one}
+            name={treeName(t, trees, one)}
+            isShown={one.id === tree.id}
+            onChoose={() => showTree(one.id)}
+          />
+        ))}
       </div>
-    )
-  }
-  const above = (
-    <>
-      {trees.length > 1 ? (
-        <div className="atlas-trees" role="group" aria-label={t('atlasTrees')}>
-          {trees.map((one) => (
-            <TreeChoice
-              key={one.id}
-              tree={one}
-              name={treeName(t, trees, one)}
-              isShown={one.id === tree.id}
-              onChoose={() => showTree(one.id)}
-            />
-          ))}
-        </div>
-      ) : null}
-      <AtlasAlikeOffer />
-    </>
-  )
+    ) : null
   // Keyed: a point chosen or a draft begun means nothing in another tree or for another build.
   const key = `${tree.id} ${id}`
   return tree.kind === 'main' ? (
@@ -116,7 +100,6 @@ export function AtlasTab(): React.JSX.Element {
   ) : (
     <AtlasMapScreen key={key} tree={tree} atlas={atlas}>
       {above}
-      <AtlasGameQuestion />
     </AtlasMapScreen>
   )
 }

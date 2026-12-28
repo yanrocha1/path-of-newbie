@@ -15,7 +15,6 @@ import { usePoe2Preferences } from '../../preferences/preferences-store'
 import { toldByGame } from '../atlas-from-game'
 import { withLater } from '../AtlasNextStep'
 import { useTreeProgress } from '../atlas-progress'
-import { useHeldByOther } from '../game-in-atlas'
 import { useAtlasWords } from '../use-atlas-words'
 import { mainNumbers } from './main-numbers'
 import { mainScene, SOON, type MainScene } from './main-scene'
@@ -23,8 +22,6 @@ import { mainScene, SOON, type MainScene } from './main-scene'
 export type MainAtlas = {
   readonly tree: AtlasTree
   readonly placed: readonly number[]
-  /** Taken by another character who may have this same Atlas, until the person says so or not. */
-  readonly held: readonly number[]
   readonly options: Readonly<Record<string, string>>
   readonly passed: readonly number[]
   readonly plan: AtlasPlan | null
@@ -52,7 +49,6 @@ export function useMainAtlas(tree: AtlasTree, drawing?: readonly number[]): Main
   const spoilers = usePoe2Preferences((state) => state.spoilers)
   const { pointTitle } = useAtlasWords()
   const state = useTreeProgress(tree.id)
-  const heldNow = useHeldByOther(tree.id)
   const isFollowing = useLive(
     ({ state: live }) => live !== null && live.on && live.trouble === null && !live.isReading
   )
@@ -60,7 +56,6 @@ export function useMainAtlas(tree: AtlasTree, drawing?: readonly number[]): Main
     const { placed: marked, plan, options, passed, past } = state
     const placed = marked.filter((id) => isAtlasPoint(tree, id))
     const has = new Set(placed)
-    const held = heldNow.filter((id) => !has.has(id))
     const parts = planPartsWithin(plan, spoilers)
     const steps = parts
       .flatMap((part) => part.steps)
@@ -68,23 +63,21 @@ export function useMainAtlas(tree: AtlasTree, drawing?: readonly number[]): Main
     const waiting = stepsLeft(tree, planSteps(plan), {
       placed,
       options,
-      told: toldByGame(state),
-      held
+      told: toldByGame(state)
     })
     // One that only lacks its option is asked aside and holds nothing.
     const left = waiting.filter((id) => !has.has(id))
     const next = tree.nodes[String(left[0])]
-    const ids = steps.flatMap(({ point }) => (held.includes(point) ? [] : [point]))
+    const ids = steps.map(({ point }) => point)
     const { numbers, done } = mainNumbers(tree, ids, placed)
     const asks = new Set(steps.flatMap(({ point, option }) => (option === null ? [] : [point])))
     return {
       tree,
       placed,
-      held,
       options,
       passed,
       plan,
-      later: next ? withLater(tree, { plan, placed: [...placed, ...held] }, next.id) : null,
+      later: next ? withLater(tree, { plan, placed }, next.id) : null,
       canUndo: past.length > 0,
       parts,
       steps,
@@ -102,17 +95,16 @@ export function useMainAtlas(tree: AtlasTree, drawing?: readonly number[]): Main
       total: numbers.size,
       done
     }
-  }, [tree, state, spoilers, heldNow])
+  }, [tree, state, spoilers])
   const numbers = useMemo(
     () => (drawing ? mainNumbers(tree, drawing, now.placed).numbers : now.numbers),
     [tree, now, drawing]
   )
   const scene = useMemo(() => {
-    const { placed, held, options, left } = now
+    const { placed, options, left } = now
     return mainScene({
       tree,
       placed,
-      held,
       options,
       left: drawing?.filter((id) => !placed.includes(id)) ?? left,
       // Whoever makes a route needs to see where each point goes in it.

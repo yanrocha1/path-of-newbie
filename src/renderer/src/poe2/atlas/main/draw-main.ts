@@ -11,7 +11,6 @@ const GOLD = '#ffcf7d'
 const EMBER = '#ffb37d'
 const LIGHT = '#fff6ea'
 /** Of another character: the gold of a placed one, faded and in dashes. */
-const HELD = '#a98f63'
 const FONT = "'Poe2 Inter', Arial, sans-serif"
 const TITLE_FONT = "'Poe2 Lora', Georgia, serif"
 /** What is out of the part on the screen. */
@@ -111,12 +110,6 @@ function drawGlow(context: CanvasRenderingContext2D, { at, half }: Drawn): void 
   context.fill()
 }
 
-function strokeOf(context: CanvasRenderingContext2D, { isHeld }: MainPoint): void {
-  context.setLineDash(isHeld ? [4, 3] : [])
-  context.stroke()
-  context.setLineDash([])
-}
-
 /** From afar there is no room for a drawing: gold is placed, and the next one stands out. */
 function drawDot(context: CanvasRenderingContext2D, drawn: Drawn): void {
   const { point, half } = drawn
@@ -127,9 +120,9 @@ function drawDot(context: CanvasRenderingContext2D, drawn: Drawn): void {
   outline(context, drawn, half)
   context.fillStyle = point.marked ? GOLD : isNext ? EMBER : DARK
   context.fill()
-  context.strokeStyle = point.marked ? GOLD : isNext ? EMBER : point.isHeld ? HELD : '#9a8b7c'
+  context.strokeStyle = point.marked ? GOLD : isNext ? EMBER : '#9a8b7c'
   context.lineWidth = 1.4
-  strokeOf(context, point)
+  context.stroke()
   if (isNext) {
     outline(context, drawn, half + 5)
     context.lineWidth = 2
@@ -152,15 +145,7 @@ function drawPoint(context: CanvasRenderingContext2D, drawn: Drawn, density: num
   const light = context.globalAlpha
   context.globalAlpha =
     light *
-    (point.choice
-      ? 0.16
-      : point.marked || isNext
-        ? 1
-        : isSoon
-          ? 0.9
-          : point.planned || point.isHeld
-            ? 0.5
-            : 0.25)
+    (point.choice ? 0.16 : point.marked || isNext ? 1 : isSoon ? 0.9 : point.planned ? 0.5 : 0.25)
   if (point.icon) {
     putArt(context, { kind: 'icon', name: point.icon }, at, half * 1.06, density)
   }
@@ -182,13 +167,11 @@ function drawPoint(context: CanvasRenderingContext2D, drawn: Drawn, density: num
       ? EMBER
       : isSoon
         ? '#c9b39c'
-        : point.isHeld
-          ? HELD
-          : point.planned
-            ? '#7d7064'
-            : '#4d453e'
-  context.lineWidth = isNext ? 3.4 : point.marked ? 2.4 : isSoon || point.isHeld ? 2 : 1.4
-  strokeOf(context, point)
+        : point.planned
+          ? '#7d7064'
+          : '#4d453e'
+  context.lineWidth = isNext ? 3.4 : point.marked ? 2.4 : isSoon ? 2 : 1.4
+  context.stroke()
   if (isNext) {
     outline(context, drawn, half + 6)
     context.lineWidth = 1.4

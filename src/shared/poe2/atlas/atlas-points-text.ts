@@ -33,6 +33,7 @@ const isPoints = only(
           level: isNumber,
           at: isText,
           isApart: isYesOrNo,
+          isOtherLeague: isYesOrNo,
           players: isTexts,
           routes: isList,
           route: isText,

@@ -1,182 +1,187 @@
-import type { AtlasPackageTree } from '../../../../shared/poe2/atlas'
-import type { Poe2KeptBuild } from '../../../../shared/poe2/build'
-import type { AtlasHeard, LiveState } from '../../../../shared/poe2/live'
+import type { AtlasHeard, LiveOption } from '../../../../shared/poe2/live'
 import { mayHaveAtlas } from '../../../../shared/poe2/live/endgame-level'
 import { buildOf } from '../../../../shared/poe2/live/played-build'
 import { useBuild } from '../build/current-build'
 import { useKeptBuilds } from '../build/kept-builds'
 import { useLive } from '../live/live-store'
 import { useAtlasData } from './atlas-data'
-import { isOfAnotherAtlas, withGameLines } from './atlas-from-game'
+import { linesFollowed, withGameLines } from './atlas-from-game'
 import { atlasOwner } from './atlas-owner'
 import { ofTree } from './atlas-progress'
 import type { TreeState } from './atlas-saved'
-import {
-  changeByGame,
-  chooseAtlas,
-  currentAtlas,
-  currentAtlasId,
-  useAtlasStore
-} from './atlas-store'
-import { alikeAtlases, isAtlasInDoubt, isUsedAtlas, resolveAtlas } from './atlas-whose'
-import { tellGameInAtlas, type AtlasQuestion } from './game-in-atlas'
-import { heldBy, ofOneLeague, partnersOf } from './one-league'
+import { changeByGame, currentAtlas, currentAtlasId, useAtlasStore } from './atlas-store'
+import { resolveAtlas, type KeptAtlas } from './atlas-whose'
+import { tellLeague } from './game-in-atlas'
+import { leagueOf, withProven } from './one-league'
 
-/** The builds that use the Atlas on the screen: one the person tied to two of them is of both. */
-function buildsOf(id: string, kept: readonly Poe2KeptBuild[]): readonly Poe2KeptBuild[] {
+type Atlases = Readonly<Record<string, KeptAtlas>>
+
+/** What the log says, and what it said of whoever is no longer in it. */
+function linesOf(atlases: Atlases, heard: readonly AtlasHeard[]): readonly AtlasHeard[] {
+  const momentOf = ({ tree, point, at }: AtlasHeard): string => `${tree} ${point} ${at}`
+  const told = new Set(heard.map(momentOf))
+  const inLog = new Set(heard.map(({ who }) => who))
+  const took = new Set(heard.flatMap((line) => (line.taken ? [`${line.who} ${line.point}`] : [])))
+  const followed = Object.values(atlases).flatMap(({ trees }) =>
+    Object.entries(trees).flatMap(([tree, state]) => linesFollowed(tree, state))
+  )
+  return [
+    ...heard,
+    ...followed.filter(
+      (line) =>
+        !told.has(momentOf(line)) &&
+        // Until 0.8 the way to a point was put here as taken by whoever took that one.
+        !(line.taken && inLog.has(line.who) && !took.has(`${line.who} ${line.point}`))
+    )
+  ]
+}
+
+type Homes = {
+  readonly homes: ReadonlyMap<string, string>
+  /** Who plays the build on the screen, the last one first. */
+  readonly onScreen: readonly string[]
+}
+
+/** Which Atlas each character plays with, where that is known. */
+function homesOf(
+  atlases: Atlases,
+  characters: readonly LiveOption[],
+  lines: readonly AtlasHeard[]
+): Homes {
+  const { kept } = useKeptBuilds.getState()
   const store = useAtlasStore.getState()
-  return kept.filter((one) => {
-    const others = kept.flatMap(({ id: other, owner }) => (other === one.id ? [] : owner.exact))
-    return one.current || resolveAtlas(store, one.owner, others).id === id
-  })
-}
-
-/** Who plays each of these builds, the one played last first. Only the person can say that two
- *  characters are of one build; by the class alone it is the last one, as the others may be of an
- *  earlier league. */
-function playersOf(
-  builds: readonly Poe2KeptBuild[],
-  kept: readonly Poe2KeptBuild[],
-  { characters }: LiveState
-): readonly string[] {
-  const { isApart } = currentAtlas()
-  const all = builds.flatMap((build) => {
-    const mine = characters.filter((one) => {
-      const found = buildOf(one, kept, characters)
-      return found.is === 'build' && found.build.id === build.id
-    })
-    const said = mine.filter(({ id }) => build.characters.includes(id))
-    return said.length > 0 && !isApart ? said : (said.length > 0 ? said : mine).slice(0, 1)
-  })
-  const ids = new Set(all.map(({ id }) => id))
-  return characters.flatMap(({ id }) => (ids.has(id) ? [id] : []))
-}
-
-/** What the log says of the Atlas on the screen: the lines surely of it, and what only the person knows. */
-function readGame(
-  state: LiveState,
-  trees: readonly AtlasTreeNow[]
-): { readonly lines: readonly AtlasHeard[]; readonly question: AtlasQuestion | null } {
-  const { kept } = useKeptBuilds.getState()
-  const { apart = {} } = useAtlasStore.getState()
-  const all = state.atlas ?? []
-  const ids = state.characters.map(({ id }) => id)
-  const sure = (currentAtlas().players ?? []).filter((who) => ids.includes(who))
-  const players = playersOf(buildsOf(currentAtlasId(), kept), kept, state)
-  const league = ofOneLeague(players, all, sure)
-
-  const isStranger = (who: string, group: readonly string[]): boolean =>
-    !sure.includes(who) &&
-    trees.some(({ tree, before }) => {
-      const own = all.filter(
-        (line) => line.tree === tree.id && (line.who === who || group.includes(line.who ?? ''))
-      )
-      return own.some((line) => line.who === who && isOfAnotherAtlas(before, line, own))
-    })
-  const strangers = league.filter((who) => isStranger(who, league))
-  // Only who plays now is worth a question: the ones before may be of an earlier league.
-  const [latest] = players
-  if (latest !== undefined && !league.includes(latest)) {
-    strangers.push(latest)
+  const homes = new Map<string, string>()
+  const onScreen: string[] = []
+  const settle = (who: string, id: string): void => {
+    if (!homes.has(who)) {
+      homes.set(who, id)
+    }
   }
-  const mine = league.filter((who) => !strangers.includes(who))
-
-  const endgame = state.characters.filter(({ level }) => mayHaveAtlas(level))
-  // A line of nobody known can only be of one of these.
-  const nobody = (group: readonly string[]): readonly null[] =>
-    (endgame.length > 0 || kept.length === 1) && endgame.every(({ id }) => group.includes(id))
-      ? [null]
-      : []
-  const here: readonly (string | null)[] = [...mine, ...nobody(mine)]
-  const lines = all.filter(({ who }) => here.includes(who))
-  if (strangers.length > 0) {
-    return { lines, question: { is: 'taken-again', who: strangers, mine } }
+  for (const one of characters) {
+    const played = buildOf(one, kept, characters)
+    if (played.is === 'build') {
+      const { build } = played
+      const others = kept.flatMap(({ id, owner }) => (id === build.id ? [] : owner.exact))
+      settle(one.id, build.current ? currentAtlasId() : resolveAtlas(store, build.owner, others).id)
+      if (build.current) {
+        onScreen.push(one.id)
+      }
+    }
   }
-  const others = ids.filter(
-    (who) =>
-      !mine.includes(who) &&
-      !players.includes(who) &&
-      !mine.some((one) => apart[one]?.includes(who)) &&
-      !isStranger(who, mine)
-  )
-  const graphs = trees.map(({ tree }) => tree)
-  const who = mine.length > 0 ? partnersOf(graphs, all, mine, others, nobody) : []
-  return { lines, question: who.length > 0 ? { is: 'one-atlas', who, mine } : null }
+  for (const [id, { players = [] }] of Object.entries(atlases)) {
+    players.forEach((who) => settle(who, id))
+  }
+  const known = new Set(characters.map(({ id }) => id))
+  const others = new Set(lines.flatMap(({ who }) => (who === null || known.has(who) ? [] : [who])))
+  for (const [id, { trees, isOtherLeague }] of Object.entries(atlases)) {
+    const here = Object.entries(trees).flatMap(([tree, state]) => linesFollowed(tree, state))
+    if (!isOtherLeague) {
+      here.forEach(({ who }) => who !== null && others.has(who) && settle(who, id))
+    }
+  }
+  return { homes, onScreen }
 }
 
-/** A build brought later, of a character the person said uses an Atlas, goes on with that one. */
-function goOnShared(state: LiveState): boolean {
-  const { atlases } = useAtlasStore.getState()
-  const { kept } = useKeptBuilds.getState()
+/** Reads whose the Atlas on the screen is and tells it. Gives the characters of its league, and the others. */
+function readLeague(
+  characters: readonly LiveOption[],
+  lines: readonly AtlasHeard[]
+): { readonly league: readonly string[]; readonly strangers: readonly string[] } {
+  const { atlases, apart = {} } = useAtlasStore.getState()
   const id = currentAtlasId()
-  const now = currentAtlas()
-  if (now.isApart || isUsedAtlas(now)) {
-    return false
-  }
-  const players = playersOf(buildsOf(id, kept), kept, state)
-  const shared = Object.keys(atlases).find(
-    (one) => one !== id && atlases[one]?.players?.some((who) => players.includes(who))
+  const now = atlases[id]
+  const { homes, onScreen } = homesOf(atlases, characters, lines)
+  // The one played last first, and then those the log no longer tells of.
+  const everyone = [
+    ...new Set([
+      ...characters.map((one) => one.id),
+      ...lines.toSorted((a, b) => b.at.localeCompare(a.at)).flatMap(({ who }) => who ?? []),
+      ...homes.keys()
+    ])
+  ]
+  const isOther = (one: string | undefined): boolean =>
+    one !== undefined && atlases[one]?.isOtherLeague === true
+  const here = everyone.filter((who) => homes.get(who) === id)
+  const able = isOther(id) ? here : everyone.filter((who) => !isOther(homes.get(who)))
+  // With nobody known to play this build, it is of the league played last.
+  const first = onScreen[0] ?? here[0] ?? able[0]
+  const said = Object.values(atlases).flatMap(({ players = [], isOtherLeague }) =>
+    !isOtherLeague && first !== undefined && players.includes(first) ? players : []
   )
-  if (shared === undefined) {
-    return false
-  }
-  chooseAtlas(shared)
-  return true
+  const sure = first === undefined ? [] : [first, ...(isOther(id) ? [] : said)]
+  const isApart = (a: string, b: string): boolean =>
+    apart[a]?.includes(b) === true || apart[b]?.includes(a) === true
+  const known = [...new Set(sure)].filter((who) => able.includes(who))
+  const league = leagueOf(known, able, lines, isApart)
+  const others = Object.keys(atlases)
+    .filter((one) => {
+      const player = everyone.find((who) => homes.get(who) === one)
+      const isOfLeague = player === undefined || league.includes(player)
+      return one !== id && !isOther(id) && !isOther(one) && isOfLeague
+    })
+    .toSorted((a, b) => (atlases[b]?.at ?? '').localeCompare(atlases[a]?.at ?? ''))
+  const strangers = everyone.filter((who) => !league.includes(who))
+  const mine = first === undefined || homes.get(first) !== id ? [] : [first]
+  const hasTaken = (all: readonly string[]): boolean =>
+    lines.some(({ who, taken }) => taken && who !== null && all.includes(who))
+  const isMarked = others.some((one) =>
+    Object.values(atlases[one]!.trees).some(({ placed }) => placed.length > 0)
+  )
+  const isShared = isMarked || hasTaken(league.filter((who) => !mine.includes(who)))
+  tellLeague({
+    id,
+    others,
+    mine,
+    strangers,
+    last: leagueOf(strangers.slice(0, 1), strangers, lines, isApart),
+    isShared,
+    isAlone: now?.isOtherLeague === true || (!isShared && hasTaken(strangers))
+  })
+  return { league, strangers }
 }
-
-type AtlasTreeNow = { readonly tree: AtlasPackageTree; readonly before: TreeState }
 
 function follow(): void {
   const { state } = useLive.getState()
   const { atlas, both, pointsRead } = useAtlasData.getState()
   const { build } = useBuild.getState()
-  const { kept, others } = useKeptBuilds.getState()
-  if (!state?.on || !state.atlas?.length || !atlas || !both || !pointsRead || !build) {
-    tellGameInAtlas()
-    return
-  }
-  const owner = atlasOwner(build)
+  const { kept } = useKeptBuilds.getState()
+  const owner = build && atlasOwner(build)
   const isKept = kept.some(
-    (one) => one.current && one.owner.exact.some((name) => owner.exact.includes(name))
+    (one) => one.current && one.owner.exact.some((name) => owner?.exact.includes(name))
   )
-  // While the app asks whose the points are, only the person answers.
-  if (!isKept || isAtlasInDoubt(currentAtlasId())) {
-    tellGameInAtlas()
+  if (!pointsRead || !isKept) {
+    tellLeague()
     return
   }
-  if (goOnShared(state)) {
-    // The change of the Atlas brought it here again already.
+  const characters = state?.on ? state.characters : []
+  const heard = state?.on ? (state.atlas ?? []) : []
+  const { atlases, apart } = useAtlasStore.getState()
+  const all = linesOf(atlases, heard)
+  const { league, strangers } = readLeague(characters, all)
+  if (heard.length === 0 || !atlas || !both) {
     return
   }
-  if (alikeAtlases(useAtlasStore.getState(), owner, others).length > 0) {
-    tellGameInAtlas()
-    return
-  }
+  const endgame = characters.filter(({ level }) => mayHaveAtlas(level))
+  // A line of nobody known can only be of one of these.
+  const isOfAll =
+    (endgame.length > 0 || kept.length === 1) && endgame.every(({ id }) => league.includes(id))
+  const lines = heard.filter(({ who }) => (who === null ? isOfAll : league.includes(who)))
   const now = currentAtlas()
-  const trees = atlas.trees.map((tree) => ({ tree, before: ofTree(now, tree.id) }))
-  const { lines, question } = readGame(state, trees)
-  const theirs =
-    question?.is === 'one-atlas'
-      ? heldBy([...question.who, ...question.mine, null], state.atlas)
-      : null
-  const held = heldOf(theirs)
-  const changed = trees.flatMap(({ tree, before }): [string, TreeState][] => {
+  const changed = atlas.trees.flatMap((tree): [string, TreeState][] => {
+    const before = ofTree(now, tree.id)
     const after = withGameLines(
       tree,
       before,
-      lines.filter((line) => line.tree === tree.id),
-      held[tree.id]
+      lines.filter((line) => line.tree === tree.id)
     )
     return after === before ? [] : [[tree.id, after]]
   })
-  tellGameInAtlas({ question, held })
   if (changed.length > 0) {
-    changeByGame({ ...now.trees, ...Object.fromEntries(changed) })
+    // One Atlas remembers only the last line of each point, and the log may be deleted.
+    const proven = withProven(apart, league, strangers, all)
+    changeByGame({ ...now.trees, ...Object.fromEntries(changed) }, proven)
   }
 }
-
-const heldOf = (held: ReturnType<typeof heldBy> | null): Record<string, readonly number[]> =>
-  Object.fromEntries([...(held ?? [])].map(([tree, points]) => [tree, [...points]]))
 
 /** Marks the points of the Atlas as the game writes them, and the ones it wrote before. */
 export function followGameInAtlas(): () => void {

@@ -5,12 +5,8 @@ import {
   updatePreferences,
   usePoe2Preferences
 } from '../preferences/preferences-store'
-import type { Poe2Build } from '../../../../shared/poe2/build'
-import { useBuild } from '../build/current-build'
 import { useShellPlace } from '../shell/shell-place'
 import { useAtlasData } from './atlas-data'
-import { savedAnswers } from './atlas-saved'
-import { useAtlasStore } from './atlas-store'
 import { changeAtlas } from './atlas-progress'
 import { answerCampaign, useCampaign } from './campaign'
 import { pretendPointsFile } from './pretend-points-file.test-support'
@@ -96,22 +92,4 @@ it('keeps the points placed during a conversation and whether the tab is open', 
   await savePreferences()
   expect(choices().atlasOpen).toBe(false)
   updatePreferences({ panelHidden: false })
-})
-
-it('tells of no points while the person did not say whose they are', async () => {
-  const trees = {
-    main: { placed: [101], options: {}, passed: [], plan: null, past: [] }
-  }
-  useAtlasStore.setState({
-    atlases: { a: { label: 'A', trees, answers: savedAnswers(null) } },
-    of: { '["tester","",""]': 'a' }
-  })
-  const build = {
-    character: { className: 'Tester', ascendancy: 'None', level: 90 },
-    source: { kind: 'code', importedAt: 'invented' }
-  }
-  useBuild.setState({ build: build as Poe2Build })
-  await savePreferences()
-  expect(summary()).toBe('')
-  useBuild.setState({ build: null })
 })

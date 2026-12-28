@@ -9,8 +9,7 @@ import { useAtlasData } from './atlas-data'
 import { showAtlas } from './atlas-place'
 import { ofTree } from './atlas-progress'
 import { canGoBack, goBack, isSamePlan, putInUse } from './atlas-routes'
-import { useAtlasId, useCurrentAtlas } from './atlas-store'
-import { isAtlasInDoubt } from './atlas-whose'
+import { useCurrentAtlas } from './atlas-store'
 import { useCampaign } from './campaign'
 import { treeName } from './route-words'
 import { useAtlasWords, useRouteTitle } from './use-atlas-words'
@@ -31,7 +30,6 @@ export function RouteOffer({
   const titleOf = useRouteTitle()
   const { pointTitle } = useAtlasWords()
   const mine = useCurrentAtlas()
-  const atlasId = useAtlasId()
   const atlas = useAtlasData((state) => state.atlas)
   const isRead = useAtlasData((state) => state.pointsRead)
   const spoilers = usePoe2Preferences((state) => state.spoilers)
@@ -51,7 +49,7 @@ export function RouteOffer({
       mine.route !== undefined &&
       isSamePlan(ofTree(mine, only.id).plan, route?.plans[only.id]))
   const isNone = id === NO_ROUTE
-  if (isDone && (route || isNone) && isOver && !isAtlasInDoubt(atlasId)) {
+  if (isDone && (route || isNone) && isOver) {
     const isLast = mine.route === (isNone ? '' : id)
     const isNow = isLast || isFollowed
     const name = route ? titleOf(route) : ''
@@ -69,7 +67,7 @@ export function RouteOffer({
       />
     )
   }
-  if (!route || !isOver || isAtlasInDoubt(atlasId)) {
+  if (!route || !isOver) {
     return <p className="poe2-swap-past">{t('atlasRouteGone')}</p>
   }
   const changed = route.changed.flatMap((key) => trees.find((tree) => tree.id === key) ?? [])

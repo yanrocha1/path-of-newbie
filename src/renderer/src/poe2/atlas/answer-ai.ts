@@ -12,9 +12,9 @@ import { useAtlasData } from './atlas-data'
 import { treeProgress } from './atlas-progress'
 import { aboutPlayer } from './atlas-recommended'
 import { canGoBack, goBack, offerRoute, putInUse } from './atlas-routes'
-import { atlasOnDisk, currentAtlas, currentAtlasId } from './atlas-store'
+import { atlasOnDisk, currentAtlas } from './atlas-store'
 import { treeAsked } from './route-words'
-import { isAtlasInDoubt, own } from './atlas-whose'
+import { own } from './atlas-whose'
 import { useCampaign } from './campaign'
 
 // The two Atlas tools of the AI run here, where the person's points, routes and spoilers are.
@@ -46,11 +46,9 @@ function whyNot(sessionId: string): string | null {
   }
   const whose = own(chatBuilds.whose, sessionId)
   if (whose !== undefined && whose !== currentPlace().id) {
-    return 'The player has another build on the screen now, with an Atlas of its own. Nothing was changed. Say it in one short sentence.'
+    return 'The player has another build on the screen now. Nothing was changed. Say it in one short sentence.'
   }
-  return isAtlasInDoubt(currentAtlasId())
-    ? 'The app does not know yet whose Atlas this is: the player answers it in the Atlas tab first.'
-    : null
+  return null
 }
 
 let vocabulary: { of: AtlasByLanguage; isSafe: SafeWords } | undefined

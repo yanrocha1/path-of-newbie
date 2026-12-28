@@ -1,9 +1,8 @@
-import { withoutPoint, type AtlasNode } from '../../../../../shared/poe2/atlas'
+import { pathTo, withoutPoint, type AtlasNode } from '../../../../../shared/poe2/atlas'
 import { useText } from '../../i18n/use-text'
 import { Icon } from '../../shell/Icon'
 import { AtlasGate } from '../AtlasNextStep'
 import { askedOnWay, changeAtlas, hasPointsFor } from '../atlas-progress'
-import { wayBeside } from '../game-in-atlas'
 import { useAtlasWords } from '../use-atlas-words'
 import { choose, markWay, optionOf } from './mark-point'
 import { PointChoice } from './PointChoice'
@@ -14,7 +13,7 @@ type About = { atlas: MainAtlas; node: AtlasNode }
 function PointButtons({ atlas, node }: About): React.JSX.Element | null {
   const { t } = useText()
   const { pointTitle } = useAtlasWords()
-  const { tree, placed, held, passed, steps, options, isFollowing } = atlas
+  const { tree, placed, passed, steps, options, isFollowing } = atlas
   if (placed.includes(node.id)) {
     const option = optionOf({}, steps, node.id)
     // Placed on the way to another, and nobody said with which option.
@@ -33,7 +32,7 @@ function PointButtons({ atlas, node }: About): React.JSX.Element | null {
       </button>
     )
   }
-  const way = wayBeside(tree, placed, held, node.id)
+  const way = pathTo(tree, placed, node.id)
   if (!way || !hasPointsFor(tree, [...placed, ...way])) {
     return <p className="muted">{t(way ? 'atlasNoPoints' : 'atlasNoPath')}</p>
   }
@@ -65,18 +64,15 @@ function PointButtons({ atlas, node }: About): React.JSX.Element | null {
 /** Where the point stands for the person, in a few words. */
 function usePointPlace({ atlas, node }: About): string {
   const { t } = useText()
-  const { tree, placed, held, next, numbers, total } = atlas
+  const { tree, placed, next, numbers, total } = atlas
   if (placed.includes(node.id)) {
     return t('legendPlaced')
-  }
-  if (held.includes(node.id)) {
-    return t('atlasTakenByOther')
   }
   const number = numbers.get(node.id)
   if (node.id === next?.id && number !== undefined) {
     return t('atlasPointOf', { n: number, total })
   }
-  const way = wayBeside(tree, placed, held, node.id)?.length ?? 0
+  const way = pathTo(tree, placed, node.id)?.length ?? 0
   return node.point === 'free'
     ? t('atlasFreePoint')
     : way > 1

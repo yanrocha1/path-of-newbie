@@ -12,7 +12,6 @@ import { useAtlasData } from '../atlas/atlas-data'
 import { changeAtlas, treeProgress } from '../atlas/atlas-progress'
 import { asObject } from '../atlas/atlas-saved'
 import { currentAtlasId } from '../atlas/atlas-store'
-import { isAtlasInDoubt } from '../atlas/atlas-whose'
 
 // What became of the Atlas steps of each answer. The steps themselves stay in the answer: here there
 // are only numbers, so nothing the AI wrote is kept twice.
@@ -89,7 +88,7 @@ export function noteAtlasCard(
   { chat, at, fitted }: Pick<AtlasCard, 'chat' | 'at' | 'fitted'>
 ): void {
   const atlas = currentAtlasId()
-  if (!useAtlasCards.getState()[id] && !isAtlasInDoubt(atlas)) {
+  if (!useAtlasCards.getState()[id]) {
     keep(id, { chat, at, atlas, decision: 'pending', fitted, added: [], passed: [] })
   }
 }

@@ -27,7 +27,7 @@ import '../styles/poe2-screens.css'
 
 const ATLAS = madeUpAtlas()
 const ROUTE = ATLAS.routes[0]!
-const TWIN: Poe2Build = {
+const NAMED: Poe2Build = {
   schemaVersion: 1,
   character: {
     className: 'Witch',
@@ -36,7 +36,7 @@ const TWIN: Poe2Build = {
     mainSocketGroup: 1,
     targetVersion: '0_1'
   },
-  source: { kind: 'code', importedAt: 'invented' },
+  source: { kind: 'file', importedAt: 'invented', fileName: 'invented.xml' },
   sets: {
     items: [],
     activeItemSetId: '1',
@@ -323,43 +323,26 @@ export const gateOnWay1100 = shown({
     await press(frame, 'Test Point 1-5')
   }
 })
-/** Two builds alike: the invented one was imported after the other got its points. */
-export const twins420 = shown({
-  width: 420,
-  interact: async () => {
-    const { atlases } = useAtlasStore.getState()
-    useAtlasStore.setState({
-      atlases: { a: atlases['']! },
-      of: { [atlasOwner(TWIN).key]: 'a' }
-    })
-    useBuild.setState({ build: TWIN })
-    await pause()
-  }
-})
-const NAMED: Poe2Build = {
-  ...TWIN,
-  source: { kind: 'file', importedAt: 'invented', fileName: 'invented.xml' }
-}
-const openNamed = async (fileName: string): Promise<void> => {
-  const { atlases } = useAtlasStore.getState()
-  const label = 'Witch · Teste · invented'
-  useAtlasStore.setState({
-    atlases: { a: { ...atlases['']!, label, level: 85, at: '2026-12-20T12:00:00Z' } },
-    of: { [atlasOwner(NAMED).key]: 'a' }
-  })
-  const build: Poe2Build = { ...NAMED, source: { kind: 'file', importedAt: 'later', fileName } }
-  usePoe2Preferences.setState({ character: 'build' })
-  useBuild.setState({ build, told: summariseBuild(build), selection: savedSelection(build) })
-  await pause()
-}
-/** The same file, at a higher level: it goes on, and says with which Atlas. */
-export const guessed420 = shown({ width: 420, interact: () => openNamed('invented.xml') })
-/** The file has another name: the empty Atlas offers the one that has points. */
-export const alike420 = shown({ width: 420, interact: () => openNamed('renamed.xml') })
+/** The person says which Atlas this build uses. */
 export const owner420 = shown({
   width: 420,
   interact: async (frame) => {
-    await openNamed('invented.xml')
+    const mine = useAtlasStore.getState().atlases['']!
+    const at = '2026-12-20T12:00:00Z'
+    useAtlasStore.setState({
+      atlases: {
+        a: { ...mine, label: 'Witch · Teste · invented', level: 85, at },
+        b: { ...mine, label: 'Monk · Teste · invented', level: 72, at }
+      },
+      of: { [atlasOwner(NAMED).exact[0]!]: 'a' }
+    })
+    usePoe2Preferences.setState({ character: 'build' })
+    useBuild.setState({
+      build: NAMED,
+      told: summariseBuild(NAMED),
+      selection: savedSelection(NAMED)
+    })
+    await pause()
     await press(frame, 'Trocar')
   }
 })

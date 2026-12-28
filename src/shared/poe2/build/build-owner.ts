@@ -24,10 +24,6 @@ const read = new WeakMap<Owned, BuildOwner>()
 export const isOfKey = (name: string, key: string): boolean =>
   name === key || name.startsWith(`${key}|`)
 
-/** Whether a kept name is of this class and ascendancy, whatever the file is called. */
-export const isAlike = (name: string, key: string): boolean =>
-  name.startsWith(`${JSON.stringify(JSON.parse(key).slice(0, 2)).slice(0, -1)},`)
-
 /** Level, items, points and the day change in the same character, so alike is not yet the same. */
 export function buildOwner(build: Owned): BuildOwner {
   const known = read.get(build)

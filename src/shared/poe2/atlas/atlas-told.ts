@@ -20,8 +20,6 @@ type Now = {
   readonly options: Readonly<Record<string, string>>
   /** Those the game itself marked. */
   readonly told?: readonly number[]
-  /** Those another character took, who may share this Atlas. */
-  readonly held?: readonly number[]
   /** The person's route, whole. */
   readonly steps: readonly { readonly point: number; readonly option?: string }[]
 }
@@ -80,7 +78,7 @@ function toldPoint(node: AtlasNode, touches: readonly number[], most: number): o
 export function atlasTold(trees: readonly AtlasTree[], nowIn: (tree: string) => Now): string {
   const read = trees.map((tree, index) => {
     const now = nowIn(tree.id)
-    const taken = [...now.placed, ...(now.held ?? []), ...now.steps.map(({ point }) => point)]
+    const taken = [...now.placed, ...now.steps.map(({ point }) => point)]
     const left = stepsLeft(tree, now.steps, now)
     const free = Math.max(tree.points - pointsUsed(tree, taken), 0)
     const own = {

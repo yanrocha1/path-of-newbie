@@ -12,7 +12,6 @@ export const ptAtlasMain = {
   atlasChooseShort: 'escolha a {n}',
   atlasAway: 'Pontos antes deste: {n}',
   atlasWithinReach: 'Já dá para pegar',
-  atlasTakenByOther: 'Outro personagem já pegou',
   atlasMainDone: 'Árvore completa',
   atlasMainDoneNote: 'Os {n} pontos estão no lugar. Agora é a vez das mecânicas.',
   atlasMainDoneNoteOne: 'O ponto está no lugar. Agora é a vez das mecânicas.',

@@ -229,7 +229,7 @@ export const textsIn = (value: unknown): readonly string[] =>
 
 export function savedAtlas(value: unknown): KeptAtlas {
   const { label, trees, answers, level, at, isApart, ...more }: Loose<KeptAtlas> = asObject(value)
-  const { route, before } = more
+  const { route, before, isOtherLeague } = more
   const players = textsIn(more.players)
   const routes = Array.isArray(more.routes) ? more.routes.flatMap(savedRoute) : []
   return {
@@ -239,6 +239,7 @@ export function savedAtlas(value: unknown): KeptAtlas {
     ...(typeof level === 'number' ? { level } : {}),
     ...(typeof at === 'string' && !Number.isNaN(Date.parse(at)) ? { at } : {}),
     ...(isApart === true ? { isApart } : {}),
+    ...(isOtherLeague === true ? { isOtherLeague } : {}),
     ...(players.length > 0 ? { players } : {}),
     ...(routes.length > 0 ? { routes } : {}),
     ...(typeof route === 'string' ? { route } : {}),

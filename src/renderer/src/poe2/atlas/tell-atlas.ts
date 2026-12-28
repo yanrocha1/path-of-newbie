@@ -8,9 +8,8 @@ import { useShellPlace } from '../shell/shell-place'
 import { useAtlasData } from './atlas-data'
 import { toldByGame } from './atlas-from-game'
 import { treeProgress } from './atlas-progress'
-import { currentAtlasId, tellAtlasAgain, useAtlasStore } from './atlas-store'
-import { heldByOther, useGameInAtlas } from './game-in-atlas'
-import { isAtlasInDoubt } from './atlas-whose'
+import { tellAtlasAgain, useAtlasStore } from './atlas-store'
+import { useLeague } from './game-in-atlas'
 import { useCampaign } from './campaign'
 
 function isTabOpen(): boolean {
@@ -25,8 +24,7 @@ function toldNow(): { told: string; isOpen: boolean } | null {
   if (!atlas || !pointsRead || character !== 'build' || useCampaign.getState().answer !== 'done') {
     return null
   }
-  // Until the person says whose it is, there are no points to tell of.
-  if (isAtlasInDoubt(currentAtlasId()) || useAtlasStore.getState().untold) {
+  if (useAtlasStore.getState().untold) {
     return null
   }
   const told = atlasTold(atlasWithin(atlas, spoilers), (id) => {
@@ -36,7 +34,6 @@ function toldNow(): { told: string; isOpen: boolean } | null {
       placed,
       options,
       told: toldByGame(state),
-      held: heldByOther(id),
       steps: planSteps(plan)
     }
   })
@@ -73,7 +70,7 @@ export function keepAiToldOfAtlas(): () => void {
     useCampaign.subscribe(saveNow),
     useAtlasData.subscribe(saveNow),
     useAtlasStore.subscribe(saveSoon),
-    useGameInAtlas.subscribe(saveSoon),
+    useLeague.subscribe(saveSoon),
     useBuild.subscribe((now, before) => now.build !== before.build && saveSoon()),
     useShellPlace.subscribe((now, before) => {
       tellIfBack()

@@ -20,7 +20,6 @@ import { AtlasPlanImport } from './AtlasPlanImport'
 import { OptionsApart } from './OptionsApart'
 import { changeAtlas, undoAtlas, useTreeProgress, type AtlasProgress } from './atlas-progress'
 import { pointsLeft } from './route-points'
-import { useHeldByOther } from './game-in-atlas'
 import { useAtlasWords } from './use-atlas-words'
 
 /** The next step and the ones listed after it, which the map lights up. */
@@ -108,12 +107,11 @@ export function AtlasPlanPanel(props: {
   const canUndo = useTreeProgress(props.tree.id).past.length > 0
   const [copied, setCopied] = useState<AtlasPlan | null>(null)
   const { tree, atlas, progress, parts, steps, numbers, left } = props
-  const held = useHeldByOther(tree.id)
   const { plan } = progress
   const first = left[0] === undefined ? undefined : tree.nodes[String(left[0])]
   const partIndex = parts.findIndex((one) => one.steps.some(({ point }) => point === first?.id))
   const part = parts[partIndex]
-  const toPlace = pointsLeft(tree, steps, [...progress.placed, ...held])
+  const toPlace = pointsLeft(tree, steps, progress.placed)
   const isMain = tree.kind === 'main'
   const isReady = plan !== null && isRecommended(plan)
   const recommended = useRecommended()

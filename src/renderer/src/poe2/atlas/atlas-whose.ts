@@ -1,4 +1,4 @@
-import { isAlike, isOfKey, type AtlasOwner } from './atlas-owner'
+import { isOfKey, type AtlasOwner } from './atlas-owner'
 import type { AtlasAnswers, KeptRoute, TreeState } from './atlas-saved'
 
 // Which of the kept Atlases a build uses, or whether only the person can say.
@@ -12,9 +12,11 @@ export type KeptAtlas = {
   readonly level?: number
   /** When the person last changed it. */
   readonly at?: string
-  /** The person said it is of another character than the ones alike. */
+  /** Until 0.10.1 the person could say it was of another character than the ones alike. */
   readonly isApart?: true
-  /** The characters the person said use it, by the ids the live state gives: one league, one Atlas. */
+  /** The person said that this build is played in another league: nothing here is of the others. */
+  readonly isOtherLeague?: true
+  /** The characters the person said use it, by the ids the live state gives. */
   readonly players?: readonly string[]
   /** Every route made or used for it, the newest last. */
   readonly routes?: readonly KeptRoute[]
@@ -34,7 +36,7 @@ type TiesOf<T extends Tieable> = {
 type Ties = TiesOf<KeptAtlas>
 
 export const OLD_ID = 'before-builds'
-/** Never kept: while the app asks whose Atlas it is, there is none to show or to change. */
+/** Never kept: only the person can say which. */
 const IN_DOUBT = '?'
 const NO_TWINS: readonly string[] = []
 
@@ -55,7 +57,7 @@ export function isUsedAtlas({ trees, answers, routes = [] }: KeptAtlas): boolean
   )
 }
 
-function newId(atlases: TiesOf<Tieable>['atlases'], owner: AtlasOwner): string {
+export function newId(atlases: TiesOf<Tieable>['atlases'], owner: AtlasOwner): string {
   let id = owner.key
   for (let count = 2; own(atlases, id); count += 1) {
     id = `${owner.key}#${count}`
@@ -73,13 +75,6 @@ type Resolved = {
 const usersOf = ({ of }: Pick<Ties, 'of'>, id: string): readonly string[] =>
   Object.keys(of).filter((name) => of[name] === id)
 
-/** The empty one this character already has, or a new one: empty ones do not pile up. */
-export const emptyId = (
-  ties: Ties,
-  owner: AtlasOwner,
-  others: readonly string[] = NO_TWINS
-): string => emptyIdOf(ties, owner, isUsedAtlas, others)
-
 /** Tied to another of the kept builds, and not to this one: never taken for its own. */
 function isOfOthers(
   { of }: Pick<Ties, 'of'>,
@@ -91,13 +86,18 @@ function isOfOthers(
   return others.some(isTied) && !exact.some(isTied)
 }
 
-function emptyIdOf<T extends Tieable>(
+/** The empty one this character already has, or a new one: empty ones do not pile up. By link or code,
+ *  two builds have nothing that tells one from the other. */
+function freshId<T extends Tieable>(
   ties: TiesOf<T>,
   owner: AtlasOwner,
   isUsed: (kept: T) => boolean,
   others: readonly string[]
 ): string {
   const { atlases } = ties
+  if (!owner.isNamed) {
+    return newId(atlases, owner)
+  }
   const had = Object.keys(atlases).find((id) => {
     const users = usersOf(ties, id)
     return (
@@ -117,7 +117,9 @@ export function withoutEmpty<
   const { atlases, of, guessed } = ties
   const kept = Object.entries(atlases).filter(
     ([id, atlas]) =>
-      id === current || isUsedAtlas(atlas) || (atlas.isApart && usersOf(ties, id).length > 0)
+      id === current ||
+      isUsedAtlas(atlas) ||
+      ((atlas.isApart || atlas.isOtherLeague) && usersOf(ties, id).length > 0)
   )
   const ids = new Set(kept.map(([id]) => id))
   const names = Object.entries(of).filter(([, id]) => ids.has(id))
@@ -130,18 +132,31 @@ export function withoutEmpty<
   }
 }
 
-/**
- * With points at stake, an empty Atlas is never taken for the owner. The only used one of the same
- * class, ascendancy and file name goes on, at a level that did not go down; when only the person can
- * say, `twins` has the ones to ask about. `others`: the names of the other builds the person keeps.
- */
-export const resolveAtlas = (
+/** The Atlas of a build is where what is done with it is kept. The points of the league show in any of them,
+ *  so when the app cannot tell which one it had, it takes a new one and nobody has to say. */
+export function resolveAtlas(
   ties: Ties,
   owner: AtlasOwner | null,
   others: readonly string[] = NO_TWINS
-): Resolved => resolveOwned(ties, owner, isUsedAtlas, others)
+): Resolved {
+  const tied = owner?.exact
+    .map((name) => own(ties.of, name))
+    .find((id) => id !== undefined && own(ties.atlases, id) !== undefined)
+  if (tied !== undefined) {
+    return { id: tied, twins: NO_TWINS }
+  }
+  const found = resolveOwned(ties, owner, isUsedAtlas, others)
+  return owner && isAtlasInDoubt(found.id)
+    ? { id: freshId(ties, owner, isUsedAtlas, others), twins: NO_TWINS }
+    : found
+}
 
-/** The same rule for anything kept for each build, such as its conversation. */
+/**
+ * For anything kept for each build, such as its conversation. With something at stake, an empty one is
+ * never taken for the owner. The only used one of the same class, ascendancy and file name goes on, at a
+ * level that did not go down; when only the person can say, `twins` has the ones to ask about. `others`:
+ * the names of the other builds the person keeps.
+ */
 export function resolveOwned<T extends Tieable>(
   ties: TiesOf<T>,
   owner: AtlasOwner | null,
@@ -180,36 +195,5 @@ export function resolveOwned<T extends Tieable>(
   if (used.includes(OLD_ID) && usersOf(ties, OLD_ID).length === 0) {
     return { id: OLD_ID, twins: NO_TWINS }
   }
-  return {
-    id: isNamed ? emptyIdOf(ties, owner, isUsed, others) : newId(atlases, owner),
-    twins: NO_TWINS
-  }
-}
-
-/** The used Atlases of the same class and ascendancy, whatever their files are called, but this one. */
-export function othersAlike(
-  { atlases, of }: Ties,
-  owner: AtlasOwner,
-  id: string
-): readonly string[] {
-  const alike = Object.entries(of).flatMap(([name, used]) =>
-    isAlike(name, owner.key) && used !== id ? [used] : []
-  )
-  return [...new Set(alike)].filter((one) => {
-    const atlas = own(atlases, one)
-    return atlas !== undefined && isUsedAtlas(atlas)
-  })
-}
-
-/** The ones to offer while this build's own is still empty. */
-export function alikeAtlases(
-  ties: Ties,
-  owner: AtlasOwner | null,
-  others: readonly string[] = NO_TWINS
-): readonly string[] {
-  const { id } = resolveAtlas(ties, owner, others)
-  const mine = own(ties.atlases, id)
-  return !owner || isAtlasInDoubt(id) || (mine && (mine.isApart || isUsedAtlas(mine)))
-    ? NO_TWINS
-    : othersAlike(ties, owner, id)
+  return { id: freshId(ties, owner, isUsed, others), twins: NO_TWINS }
 }

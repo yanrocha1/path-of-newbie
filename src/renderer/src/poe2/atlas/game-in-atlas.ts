@@ -1,48 +1,36 @@
 import { create } from 'zustand'
-import { pathTo, type AtlasGraph } from '../../../../shared/poe2/atlas'
 
-// What the game's log says of the Atlas on the screen and only the person can settle.
-
-export type AtlasQuestion = {
-  /** `one-atlas`: by their points, `who` and `mine` have the same one. `taken-again`: `who` took points
-   *  that are here already, and nothing of theirs is marked until it is answered. */
-  readonly is: 'one-atlas' | 'taken-again'
-  readonly who: readonly string[]
-  /** The characters whose points are here. */
+/** Whose the points of the Atlas on the screen are, as `follow-game` read it last. */
+export type League = {
+  /** The Atlas on the screen: what is here is of no other. */
+  readonly id: string
+  /** The other Atlases of the same league, the last one changed first. */
+  readonly others: readonly string[]
+  /** The characters who play this build, and those who have another Atlas. */
   readonly mine: readonly string[]
+  readonly strangers: readonly string[]
+  /** Of the strangers, the league of the one played last. */
+  readonly last: readonly string[]
+  /** Somebody else of the league took points, or marked them. */
+  readonly isShared: boolean
+  /** By their points, or by what the person said, the others who took some have another one. */
+  readonly isAlone: boolean
 }
 
-type GameInAtlas = {
-  readonly question: AtlasQuestion | null
-  /** By tree, while the question waits: the points another character took. The route does not ask for
-   *  them, and they are not marked either. */
-  readonly held: Readonly<Record<string, readonly number[]>>
+export const NO_LEAGUE: League = {
+  id: '',
+  others: [],
+  mine: [],
+  strangers: [],
+  last: [],
+  isShared: false,
+  isAlone: false
 }
 
-const NOTHING: GameInAtlas = { question: null, held: {} }
-const NONE: readonly number[] = []
+export const useLeague = create<League>(() => NO_LEAGUE)
 
-export const useGameInAtlas = create<GameInAtlas>(() => NOTHING)
-
-export function tellGameInAtlas(next: GameInAtlas = NOTHING): void {
-  if (JSON.stringify(next) !== JSON.stringify(useGameInAtlas.getState())) {
-    useGameInAtlas.setState(next)
+export function tellLeague(next: League = NO_LEAGUE): void {
+  if (JSON.stringify(next) !== JSON.stringify(useLeague.getState())) {
+    useLeague.setState(next)
   }
 }
-
-const heldIn = ({ held }: GameInAtlas, tree: string): readonly number[] =>
-  Object.hasOwn(held, tree) ? (held[tree] ?? NONE) : NONE
-
-export const heldByOther = (tree: string): readonly number[] =>
-  heldIn(useGameInAtlas.getState(), tree)
-export const useHeldByOther = (tree: string): readonly number[] =>
-  useGameInAtlas((state) => heldIn(state, tree))
-
-/** What is still to place to have this point, the ones another character took left out. */
-export const wayBeside = (
-  tree: AtlasGraph,
-  placed: readonly number[],
-  held: readonly number[],
-  point: number
-): readonly number[] | null =>
-  pathTo(tree, [...placed, ...held.filter((id) => id !== point)], point)

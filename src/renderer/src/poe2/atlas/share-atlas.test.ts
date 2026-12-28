@@ -129,6 +129,27 @@ it('does not offer it when both took one point, unless it was given back in betw
   expect(question()?.is).toBe('one-atlas')
 })
 
+it('offers it for a way that was there before, and not for one of a newer league', () => {
+  // What tied hers to the start may have been cut out of the log. His reach it alone.
+  const [way, beyond] = [P.slice(0, 8), P.slice(8, 18)]
+  const asked = (his: number, hers: number) => {
+    const lines = [
+      ...way.map((point, at) => line(point, his + at, 'rui')),
+      ...beyond.map((point, at) => line(point, hers + at, 'ana'))
+    ]
+    say(
+      lines.toSorted((a, b) => a.at.localeCompare(b.at)),
+      [ANA, RUI]
+    )
+    return question()?.is
+  }
+  expect(connectedPoints(main, beyond).length).toBeLessThan(10)
+  expect(asked(20, 1)).toBeUndefined()
+  show(MONK, [WITCH, MONK])
+  expect(asked(20, 1)).toBeUndefined()
+  expect(asked(1, 20)).toBe('one-atlas')
+})
+
 it('does not offer it when each one reaches the start alone', () => {
   const ways = P.map((point) => pathTo(main, [], point) ?? [])
   const mine = ways[0]!

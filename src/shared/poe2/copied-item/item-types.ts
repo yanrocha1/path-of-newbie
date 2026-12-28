@@ -75,6 +75,26 @@ function byName(type: ItemType, name: string): ItemType {
   return type === 'socketed' && RUNE.test(name) ? 'rune' : type
 }
 
+/** Of the character or of the account, so nobody can buy them. */
+const NOT_FOR_TRADE: ReadonlySet<string> = new Set([
+  'Hidden Items',
+  'Hideout Doodads',
+  'Microtransactions',
+  'Pantheon Souls'
+])
+/** The words of the game in English; those in Portuguese were not seen on an item. */
+const BOUND = /^[^\S\n]*(?:Account Bound|Vinculado à Conta)\.?[^\S\n]*$/im
+
+/** Whether it can be sold and has a price of its own: a coin is what the price is said in. */
+export const isForTrade = (type: ItemType, english: string): boolean =>
+  type !== 'coin' && !isBound(type, english)
+
+/** Nobody can buy it. */
+export const isBound = (type: ItemType, english: string): boolean =>
+  type === 'quest' ||
+  BOUND.test(english) ||
+  NOT_FOR_TRADE.has(/^\s*Item Class: *(.*)$/m.exec(english)?.[1]?.trim() ?? '')
+
 const RARITIES: ReadonlySet<string> = new Set([
   'Normal',
   'Magic',

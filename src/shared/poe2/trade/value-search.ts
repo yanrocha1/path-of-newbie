@@ -23,14 +23,14 @@ import {
   withLine
 } from './asked-lines'
 import { areAtBest, shownOf, type Shown } from './shown-numbers'
-import type { ItemLines } from './copied-lines'
+import { baseOf, baseQuery, isNothing, offersLike, usesLeft } from './base-search'
+import { isRelic, SEARCHED_UNWORN, type ItemLines } from './copied-lines'
 import { onEqualFooting } from './equal-footing'
 import type { Likeness } from './likeness'
 import { isInDamage, isInDefences } from './line-worth'
-import type { TradeQuery, TradeStatGroup } from './trade-link'
-import { readLine, tabletShape, type TradeStats } from './trade-stats'
-import { USES_LEFT } from './unsure-filters'
-import { hasUnknownLine, headerSearch, isPaidFor } from './waystone-value'
+import type { TradeQuery } from './trade-link'
+import { readLine, type TradeStats } from './trade-stats'
+import { hasUnknownLine, headerSearch, paidLines } from './waystone-value'
 
 const LEVELS_ABOVE = 2
 const MOST_WEAPON_MODS = 3
@@ -77,7 +77,18 @@ export type ValueSearch = {
   /** What makes its price, to tell those as good as it from the worse ones. */
   readonly like?: Likeness
   /** For a closer look; none when a wider or a narrower search would say nothing more. */
-  readonly closer?: { readonly looser: TradeQuery; readonly tighter: TradeQuery }
+  readonly closer?: {
+    readonly looser: TradeQuery
+    readonly tighter: TradeQuery
+    /** The wider one asks for the base alone. */
+    readonly isLooserOfBase?: true
+  }
+  /** It has lines of its own, and none of them is asked for: what comes is of its base. */
+  readonly ofBase?: true
+  /** Of what comes in piles, how many were copied together: its value is of them all. */
+  readonly pile?: number
+  /** The app is not sure that the site knows it by this name. */
+  readonly mayBeUnknown?: true
 }
 
 /** The defences the piece shows, when its own mods made them what they are; a plain base has them too. */
@@ -97,21 +108,6 @@ function defencesOf(item: ItemLines, share: number): Shown {
     areAtBest(item.mods, isInDefences)
   )
 }
-
-/** Which offers may answer for an item: only those in the same state. What is corrupted, mirrored or
- *  sanctified can no longer be changed and has another price, and the cheapest would answer for both. */
-export const offersLike = ({ corrupted, mirrored, sanctified }: ItemLines) =>
-  ({
-    misc_filters: {
-      filters: {
-        corrupted: { option: String(corrupted) },
-        ...(mirrored && { mirrored: { option: 'true' } }),
-        ...(sanctified && { sanctified: { option: 'true' } })
-      }
-    },
-    // One for each seller.
-    trade_filters: { filters: { collapse: { option: 'true' } } }
-  }) as const
 
 /** A place for runes more than the item usually has. */
 export function moreSockets({ kind, sockets }: ItemLines): { rune_sockets?: { min: number } } {
@@ -163,29 +159,14 @@ function weaponQuery(
   }
 }
 
-/** From this item level on, the same mods may come. Never a most: a higher one may have them too. */
+/** From this item level on, the same mods may come. Never a most: a higher one may have them too. Of what
+ *  nobody wears it changes nothing. */
 function levelFrom({ itemLevel, itemClass }: ItemLines): { ilvl?: { min: number } } {
   const from = ITEM_LEVELS.findLast((one) => one <= (itemLevel ?? 0))
-  return from === undefined || UNWORN.includes(itemClass) ? {} : { ilvl: { min: from } }
+  return from === undefined || SEARCHED_UNWORN.includes(itemClass) ? {} : { ilvl: { min: from } }
 }
-/** The level of these changes nothing in what they do. */
-const UNWORN: readonly string[] = ['Waystones', 'Tablet']
-
-/** Which tablet it is, by what it does to a map, and at least as many uses as this one has. */
-export function usesLeft({ uses, implicits }: ItemLines, stats: TradeStats): TradeStatGroup[] {
-  const value = uses !== null && uses > 0 ? { value: { min: uses } } : {}
-  const [id] = implicits.flatMap((line) => stats.get(tabletShape(line)) ?? [])
-  return id
-    ? [{ type: 'and', filters: [{ id, ...value }] }]
-    : value.value
-      ? [{ type: 'count', value: { min: 1 }, filters: [{ id: USES_LEFT, ...value }] }]
-      : []
-}
-
-/** Neither its base nor what it does to a map: anything for sale would answer for it. */
-const isNothing = (item: ItemLines, stats: TradeStats): boolean =>
-  item.base === null && !item.implicits.some((line) => stats.has(tabletShape(line)))
-
+/** With more of its lines asked for, almost no other tablet comes. */
+const MOST_TABLET_MODS = 2
 function plainSearch(item: ItemLines, stats: TradeStats): ValueSearch {
   return {
     byBase: true,
@@ -209,19 +190,19 @@ function pieceQuery(
   stats: TradeStats,
   step: SearchStep,
   share: number = LEAST[step].mod
-): Pick<ValueSearch, 'query' | 'blind' | 'byBase' | 'like'> {
+): Pick<ValueSearch, 'query' | 'blind' | 'byBase' | 'like' | 'ofBase'> {
+  const isUnworn = SEARCHED_UNWORN.includes(item.itemClass)
+  const isResistance = (line: string): boolean => !isUnworn && resistanceIn(line) > 0
   const resistance = [...item.implicits, ...item.mods]
-    .filter((line) => resistanceIn(line) > 0)
+    .filter(isResistance)
     .reduce((sum, line) => withLine(sum, line, resistanceIn(line)), NOTHING_GIVEN)
   const { least: defences, like: likeDefences } = defencesOf(item, share)
   const hasDefences = Object.keys(defences).length > 0
-  const isWaystone = item.itemClass === 'Waystones'
   const isOnSite = (line: string): boolean => nameOnSite(readLine(line).shape, item, stats) !== null
   const header = headerSearch(item, step, share)
   const { asked: mods, blind } = askedOf(
-    item.mods
-      .filter((line) => !isWaystone || isPaidFor(line))
-      .filter((line) => resistanceIn(line) === 0)
+    paidLines(item)
+      .filter((line) => !isResistance(line))
       .filter((line) => !hasDefences || !isInDefences(readLine(line).shape)),
     item,
     stats,
@@ -234,7 +215,8 @@ function pieceQuery(
     isTop: isAtBest(resistance),
     like: likeOf(resistance, worth, [ALL_RESISTANCES])
   }
-  const asked = bestOf(resistance.value > 0 ? [together, ...mods] : mods, MOST_MODS, WORTH_ASKING)
+  const most = item.itemClass === 'Tablet' ? MOST_TABLET_MODS : MOST_MODS
+  const asked = bestOf(resistance.value > 0 ? [together, ...mods] : mods, most, WORTH_ASKING)
   const hasBest =
     asked.some(({ isTop }) => isTop) || likeDefences.some(({ topFrom }) => topFrom !== undefined)
   if (hasBest && step === 'usual' && share !== BESIDE_BEST) {
@@ -244,16 +226,18 @@ function pieceQuery(
   const isToMake = item.rarity === 'Magic'
   const isPlain = asked.length + header.like.length === 0 && !hasDefences
   const category = isToMake || isPlain ? undefined : CATEGORIES.get(item.kind ?? '')
+  const { type, ...ofRelic } = baseOf(item)
   const isAll = item.kind === JEWEL && step !== 'looser'
   return {
     byBase: isPlain,
-    blind: blind || (isWaystone && hasUnknownLine(item, isOnSite)),
+    blind: blind || (isUnworn && hasUnknownLine(item, isOnSite)),
+    ...(isPlain && isUnworn && { ofBase: true }),
     ...(!isPlain && {
       like: [...likeDefences, ...header.like, ...asked.flatMap(({ like }) => like ?? [])]
     }),
     query: {
       status: { option: 'securable' },
-      ...(category === undefined && item.base !== null && { type: item.base }),
+      ...(category === undefined && type && { type }),
       stats: [
         ...(isAll ? allOf(asked) : stepOf(asked, step, hasDefences)),
         ...usesLeft(item, stats)
@@ -261,7 +245,7 @@ function pieceQuery(
       filters: {
         type_filters: {
           filters: {
-            ...(category !== undefined && { category: { option: category } }),
+            ...(category === undefined ? ofRelic : { category: { option: category } }),
             rarity: { option: isToMake ? 'magic' : 'nonunique' },
             ...(isToMake && levelFrom(item))
           }
@@ -280,8 +264,12 @@ export function valueSearch(item: ItemLines, stats: TradeStats): ValueSearch | n
   if (isNothing(item, stats)) {
     return null
   }
+  const unsure = isRelic(item) && ({ mayBeUnknown: true } as const)
+  if (item.unidentified) {
+    return { byBase: true, blind: false, isOwn: false, ...unsure, query: baseQuery(item, stats) }
+  }
   if (item.rarity === 'Normal') {
-    return plainSearch(item, stats)
+    return { ...plainSearch(item, stats), ...unsure }
   }
   const category = CATEGORIES.get(item.kind ?? '')
   const isWeapon = category?.startsWith('weapon.') && item.damagePerSecond !== null
@@ -290,12 +278,16 @@ export function valueSearch(item: ItemLines, stats: TradeStats): ValueSearch | n
       ? { byBase: false, ...weaponQuery(item, category, stats, step) }
       : pieceQuery(item, stats, step)
   const usual = search('usual')
+  const looser = SEARCHED_UNWORN.includes(item.itemClass)
+    ? { looser: baseQuery(item, stats), isLooserOfBase: true as const }
+    : { looser: search('looser').query }
   return {
     ...usual,
+    ...unsure,
     ...(usual.blind && { isUnread: true }),
     isOwn: !usual.byBase,
     ...(!usual.byBase && {
-      closer: { looser: search('looser').query, tighter: search('tighter').query }
+      closer: { ...looser, tighter: search('tighter').query }
     })
   }
 }

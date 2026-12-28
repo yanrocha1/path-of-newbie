@@ -3,8 +3,8 @@ import type { ValueSearch } from './value-search'
 
 const LIKE_A_NAME = /^\p{L}[\p{L}\d'’ :-]{1,60}$/u
 
-/** The search for a cut skill gem: its level, its quality and its places for supports are all there is to
- *  it. Null for anything else; what comes in piles has its price in our own file. */
+/** The search for a cut gem: its level, its quality and its places for supports are all there is to it, and
+ *  a support has only its name. Null for anything else; what comes in piles has its price in our own file. */
 export function gemSearch(text: string): ValueSearch | null {
   const lines = itemAlone(text)
     .trim()
@@ -14,11 +14,12 @@ export function gemSearch(text: string): ValueSearch | null {
   const after = (label: string): string =>
     lines.find((line) => line.startsWith(`${label}: `))?.slice(label.length + 2) ?? ''
   const level = Number.parseInt(after('Level'), 10)
+  const isSupport = itemClass === 'Item Class: Support Gems'
   if (
-    itemClass !== 'Item Class: Skill Gems' ||
+    (itemClass !== 'Item Class: Skill Gems' && !isSupport) ||
     rarity !== 'Rarity: Gem' ||
     !LIKE_A_NAME.test(name) ||
-    !(level > 0)
+    !(level > 0 || isSupport)
   ) {
     return null
   }
@@ -36,7 +37,7 @@ export function gemSearch(text: string): ValueSearch | null {
         type_filters: { filters: { ...(quality > 0 && { quality: { min: quality } }) } },
         misc_filters: {
           filters: {
-            gem_level: { min: level },
+            ...(level > 0 && { gem_level: { min: level } }),
             ...(sockets > 0 && { gem_sockets: { min: sockets } }),
             corrupted: { option: String(lines.includes('Corrupted')) }
           }

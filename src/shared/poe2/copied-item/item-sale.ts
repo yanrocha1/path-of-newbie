@@ -53,7 +53,10 @@ function isWorthLittle({ worth, price, head, missed = [] }: Valued): boolean {
     return false
   }
   return worth
-    ? worth.is === 'range' && worth.trust !== 'low' && worth.atLeast !== true
+    ? worth.is === 'range' &&
+        worth.trust !== 'low' &&
+        worth.atLeast !== true &&
+        worth.ofBase !== true
     : price?.is === 'price' && !price.uncertain && head !== undefined && head.rarity !== 'unique'
 }
 

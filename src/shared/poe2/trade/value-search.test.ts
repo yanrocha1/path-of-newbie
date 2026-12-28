@@ -558,28 +558,23 @@ describe('the search of a tablet and of a waystone', () => {
     }
   )
 
-  it('asks for what a magic one gives, also for the gold the site names in another way', async () => {
+  it('asks for what a magic one gives, and never for the gold, which nobody pays for', async () => {
     const found = await searched(TABLETS.magic.en)
     expect(found?.blind).toBe(false)
-    expect(found?.query.stats).toHaveLength(3)
+    expect(found?.query.stats).toHaveLength(2)
   })
 
-  it('of a unique one goes by its name, and never by a name the site does not know', async () => {
+  it('of a unique one goes by its name', async () => {
     expect((await searched(TABLETS.unique.en))?.query).toMatchObject({
       name: 'Invented Oath',
       type: 'Abyss Tablet',
       stats: [abyss(10)]
     })
-    expect(await searched(TABLETS.unique.pt)).toBeNull()
   })
 
-  it.each([
-    ['not identified', TABLETS.unidentified.en],
-    [
-      'that says neither its base nor what it does',
+  it('has none for one that says neither its base nor what it does', async () => {
+    const said =
       'Item Class: Tablet\nRarity: Magic\nStrange Tablet of Wonder\n--------\nItem Level: 70'
-    ]
-  ])('has none for one %s', async (_which, said) => {
     expect(await searched(said)).toBeNull()
   })
 

@@ -92,7 +92,7 @@ export function closerLook(
     return {
       ...found,
       ...(found.trust !== 'low' && ({ trust: 'low', why: 'without-one' } as const)),
-      checked: { how, change: 'found' }
+      checked: { how, change: second.ofBase ? 'base' : 'found' }
     }
   }
   const better = ofTheGood(first, second, inExalted)

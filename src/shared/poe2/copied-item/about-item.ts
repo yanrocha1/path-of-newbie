@@ -2,7 +2,7 @@ import type { CopiedReason } from './copied-item'
 import { officialGem } from '../build/game-names'
 import { withoutCampaignNames } from '../leveling/spoiler-names'
 import { isUnidentified, itemAlone, type CopiedHead } from './item-text'
-import { typeOfItem, type ItemType } from './item-types'
+import { isBound, typeOfItem, type ItemType } from './item-types'
 import { isPortugueseItem } from './portuguese-item'
 import { MARKS_BACK } from './portuguese-words'
 
@@ -22,6 +22,8 @@ export type CopiedAbout = {
   readonly unidentified?: true
   /** Its text names someone or somewhere of the campaign, and the person wants no spoilers. */
   readonly hidden?: true
+  /** Of the character or of the account: nobody can buy it. */
+  readonly bound?: true
   /** Of a gem, once the build of the person is known. */
   readonly gem?: CopiedGemPlace
 }
@@ -127,7 +129,8 @@ export function aboutItem(
       type,
       line: line && cut(line),
       ...(isUnidentified(english) && { unidentified: true as const }),
-      ...(isHidden && { hidden: true as const })
+      ...(isHidden && { hidden: true as const }),
+      ...(isBound(type, english) && { bound: true as const })
     },
     mods: all.mods
       .filter(isShown)

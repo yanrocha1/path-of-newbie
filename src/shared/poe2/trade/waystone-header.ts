@@ -60,8 +60,9 @@ export const headerNumbers = (shows: readonly string[]): HeaderNumbers =>
 
 const RULE = /^-{8}$/
 const NOT_ASKED = /^(?:Waystone Tier|Monster Level|Item Level|Quality|Requires|Note):/
-/** The tier is beside its name too, so it is known by its number in any language. */
-const TIER = /\((?:Tier|Nível) (\d{1,2})\)$/
+/** The tier is beside its name too, before the affixes of a magic one in Portuguese, so it is known by
+ *  its number in any language. */
+const TIER = /\((?:Tier|Nível) (\d{1,2})\)/
 
 /** The labels above the lines of a waystone that the app does not know: what they say may be what makes
  *  its price. */

@@ -39,9 +39,10 @@ export function firstCard(
   return {
     id: randomUUID(),
     head: headShown(head, unworn?.about),
-    ...english,
+    text,
+    missed: english.missed,
     ...(unworn && { about: unworn.about }),
-    ...priceAtHand(outside, text, head, isFromGame, unworn !== null),
+    ...priceAtHand(outside, text, head, isFromGame, unworn?.about, english.isUnnamed),
     ...(teach && { teach }),
     result: unworn && {
       ...NOTHING,

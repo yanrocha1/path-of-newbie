@@ -30,6 +30,18 @@ const WORTH: readonly (readonly [line: RegExp, weight: number, top: number])[] =
   [/^# to (?:strength|dexterity|intelligence)$/, 1, 33],
   [/^# to accuracy rating/, 1, 450],
   [/^#% increased mana regeneration rate$/, 1, 60],
+  // Of a tablet.
+  [/^#% increased quantity of items found in map$/, 3, 1],
+  [/(?:^#% increased pack size in map|^breaches in map have #% increased pack size)$/, 3, 1],
+  [/^#% increased rarity of items found in map$/, 2.5, 1],
+  [/^ritual favours in map have #% increased chance to be omens$/, 2.5, 1],
+  [
+    /^#% increased (?:quantity of (?:waystones|breach splinters|expedition (?:logbooks|artifacts)|hiveblood|wombgifts)|stack size of simulacrum splinters|chance for desecrated currency) .*in map$/,
+    2,
+    1
+  ],
+  [/^#% increased (?:number of (?:magic|rare) |effect of expedition remnants).*in map$/, 2, 1],
+  [/(?:additional rare monster|surpassing chance to have an additional modifier)/, 2, 1],
   [/(?:light radius|attribute requirements|thorns|stun threshold|flask|charm)/, 0.2, 1]
 ]
 const UNKNOWN = 0.8

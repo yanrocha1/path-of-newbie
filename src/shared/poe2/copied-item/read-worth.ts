@@ -97,6 +97,8 @@ export function readRange(raw: unknown): Range | null {
         ...readSale(raw.sale),
         ...(raw.atLeast === true && { atLeast: true as const }),
         ...(raw.glut === true && { glut: true as const }),
+        ...(raw.ofBase === true && { ofBase: true as const }),
+        ...(isAmount(raw.pile) && { pile: raw.pile }),
         total,
         at,
         league,

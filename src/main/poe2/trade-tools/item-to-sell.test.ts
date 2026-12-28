@@ -28,6 +28,7 @@ const told = async (worth: Range): Promise<string> =>
       value: { askedByAi: async () => worth },
       asking: {} as AskingForAi,
       now: () => 0,
+      league: 'Pretend League',
       why: () => ''
     }
   ))!.text

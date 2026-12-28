@@ -119,7 +119,7 @@ describe('what the card says of the rest that nobody wears', () => {
     for (const more of [{}, { worth: WORTH }]) {
       expect(sayCopied(cardOf(en, en, more), PT)).toMatchObject({
         answer: 'Item de missão',
-        text: 'A rusty key of a door that was never built.'
+        text: 'A rusty key of a door that was never built. Não dá para vender.'
       })
     }
   })

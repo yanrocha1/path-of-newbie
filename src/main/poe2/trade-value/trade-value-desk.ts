@@ -2,20 +2,23 @@ import { isUnidentified } from '../../../shared/poe2/copied-item/item-text'
 import type { CopiedCloser } from '../../../shared/poe2/copied-item/copied-item'
 import type { Paid } from '../../../shared/poe2/shopping/paid-for'
 import {
+  asBase,
   closerLook,
   closerSearch,
+  forPile,
   listedRange,
   searchOfItem,
   toDoWithout,
   withoutRefused,
   type Checkable,
   type CopiedWorth,
-  type Listed,
+  type PiledListed,
   type TradeQuery,
   type TradeStats,
   type UniqueRolls,
   type ValueSearch
 } from '../../../shared/poe2/trade'
+import { createKeptWorth } from './kept-worth'
 import type { Found } from './trade-site'
 import {
   BETWEEN_MS,
@@ -30,14 +33,15 @@ const MINUTE = 60_000
 export const KEEP_ITEM_MS = 10 * MINUTE
 export const KEEP_BASE_MS = 30 * MINUTE
 const AFTER_FAILURE_MS = MINUTE
-const MOST_KEPT = 60
 
 /** With what the item gives: two that are searched alike may be worth more or less than the same ads. */
-const keyOf = ({ query, blind, like, isUnread }: ValueSearch): string =>
-  JSON.stringify([query, blind, like, isUnread])
+const keyOf = ({ query, blind, like, isUnread, ofBase, pile }: ValueSearch): string =>
+  JSON.stringify([query, blind, like, isUnread, ofBase, pile])
+/** The name of it alone, for the ones the site turned out not to know. */
+const nameOf = ({ query: { name, type, filters } }: ValueSearch): string =>
+  JSON.stringify([name, type, filters.type_filters.filters.category])
 
 type Asked<T> = { readonly is: 'ok'; readonly value: T } | NotAnswered
-type Kept = { readonly worth: CopiedWorth; readonly until: number }
 
 /** What the trade site says of a copied item: one search and one reading for each copy, one copy at a
  *  time, and nothing without one. */
@@ -57,35 +61,18 @@ export function createTradeValueDesk(
   turns: TradeTurns = createTradeTurns(outside)
 ) {
   const { site, league, now, wait } = turns
-  const kept = new Map<string, Kept>()
+  const { keep, known } = createKeptWorth(now)
   /** Searched and not read, because another copy came: the same item copied again goes on from here. */
   let unread: { readonly key: string; readonly found: Found; readonly until: number } | null = null
   /** How many copies are being looked for, or waiting for their turn. */
   let waiting = 0
-
-  function keep(key: string, worth: CopiedWorth, ms: number): CopiedWorth {
-    kept.delete(key)
-    kept.set(key, { worth, until: now() + ms })
-    for (const old of kept.keys()) {
-      if (kept.size <= MOST_KEPT) {
-        break
-      }
-      kept.delete(old)
-    }
-    return worth
-  }
-
-  function known(key: string): CopiedWorth | null {
-    const found = kept.get(key)
-    return found && found.until > now() ? found.worth : null
-  }
 
   /** The filters the site does not take, until the app is closed. */
   const refused = new Set<string>()
 
   async function searchFor(text: string, missed?: readonly string[]): Promise<ValueSearch | null> {
     const search = await searchOfItem(text, outside, missed)
-    return search && withoutRefused(search, refused)
+    return search && !refused.has(nameOf(search)) ? withoutRefused(search, refused) : null
   }
 
   /** Never asked again by itself: what was learned here is for the next copy. */
@@ -95,7 +82,12 @@ export function createTradeValueDesk(
       return { ...wrong, search }
     }
     if (wrong.badSearch) {
-      toDoWithout(search).forEach((name) => refused.add(name))
+      const names = toDoWithout(search)
+      names.forEach((name) => refused.add(name))
+      if (names.length === 0 && of.mayBeUnknown) {
+        refused.add(nameOf(of))
+        return { is: 'unasked' }
+      }
     }
     return keep(keyOf(of), { is: 'failed', search }, AFTER_FAILURE_MS)
   }
@@ -104,12 +96,17 @@ export function createTradeValueDesk(
     closerSearch(of, total) ? { canCheck: true } : {}
   const keepMs = ({ byBase }: ValueSearch): number => (byBase ? KEEP_BASE_MS : KEEP_ITEM_MS)
 
-  const nothing = (of: ValueSearch): CopiedWorth =>
-    keep(keyOf(of), { is: 'none', search: of.query, ...canCheck(of, 0) }, keepMs(of))
+  function nothing(of: ValueSearch): CopiedWorth {
+    const none = { is: 'none', search: of.query, ...canCheck(of, 0) } as const
+    // Just seen for another item: the site is asked nothing more for it.
+    const next = of.closer?.isLooserOfBase ? closerOf(of, none) : null
+    const base = next && known(keyOf(next.of))
+    return base?.is === 'range' ? next!.both(base) : keep(keyOf(of), none, keepMs(of))
+  }
 
-  function worthOf(of: ValueSearch, listed: readonly Listed[], total: number): CopiedWorth {
-    const { query: search, blind: isBlind, isUnread, isOwn, like } = of
-    const range = listedRange(listed, outside.inExalted, {
+  function worthOf(of: ValueSearch, listed: readonly PiledListed[], total: number): CopiedWorth {
+    const { query: search, blind: isBlind, isUnread, isOwn, like, ofBase, pile } = of
+    const found = listedRange(pile ? forPile(listed, pile) : listed, outside.inExalted, {
       total,
       now: now(),
       isBlind,
@@ -120,6 +117,10 @@ export function createTradeValueDesk(
       query: search,
       hasOldRates: outside.hasOldRates()
     })
+    const range = found && {
+      ...(ofBase ? asBase(found) : found),
+      ...(pile && pile > 1 && { pile })
+    }
     return keep(
       keyOf(of),
       range
@@ -140,7 +141,18 @@ export function createTradeValueDesk(
     const next = first.checked ? null : closerSearch(of, first.is === 'range' ? first.total : 0)
     return (
       next && {
-        of: { ...of, query: next.query, closer: undefined },
+        of: {
+          ...of,
+          query: next.query,
+          closer: undefined,
+          ...(next.how === 'looser' &&
+            of.closer?.isLooserOfBase && {
+              byBase: true,
+              isOwn: false,
+              like: undefined,
+              ofBase: true
+            })
+        },
         both: (second) => {
           const both = closerLook(first, second, next.how, outside.inExalted)
           keep(keyOf(of), both, KEEP_ITEM_MS)
@@ -205,8 +217,8 @@ export function createTradeValueDesk(
   return {
     /** Asks the site nothing. */
     paidFor: async (text: string): Promise<Paid | null> => (await outside.paid?.(text)) ?? null,
-    /** Tells what is known of the item, at once and again when the site answers. Nothing at all for what
-     *  is not looked for there. */
+    /** Tells what is known of the item, at once and again when the site answers. `unasked` for what is not
+     *  looked for there. */
     async of(
       text: string,
       signal: AbortSignal,
@@ -220,12 +232,9 @@ export function createTradeValueDesk(
           tell(worth)
         }
       }
-      if (isUnidentified(text)) {
-        say({ is: 'identify' })
-        return
-      }
       const search = await searchFor(text, missed)
       if (!search) {
+        say({ is: isUnidentified(text) ? 'identify' : 'unasked' })
         return
       }
       const { query } = search
@@ -285,7 +294,7 @@ export function createTradeValueDesk(
       isCloser: boolean,
       by: {
         readonly search: (query: TradeQuery) => Promise<Asked<Found>>
-        readonly read: (found: Found) => Promise<Asked<readonly Listed[]>>
+        readonly read: (found: Found) => Promise<Asked<readonly PiledListed[]>>
       }
     ): Promise<CopiedWorth | null> {
       const search = await searchFor(text)

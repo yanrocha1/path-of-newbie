@@ -1,3 +1,4 @@
+import type { WorthOf } from './base-worth'
 import type { ListedRange } from './listed-range'
 import type { TradeQuery } from './trade-link'
 
@@ -6,6 +7,8 @@ import type { TradeQuery } from './trade-link'
 export const CHECKS = ['looser', 'tighter'] as const
 export const CHECK_CHANGES = [
   'found',
+  /** Only its base. */
+  'base',
   'surer',
   'less-sure',
   'higher',
@@ -59,6 +62,7 @@ export type CopiedWorth =
       readonly league: string
       readonly search: TradeQuery
     } & ListedRange &
+      WorthOf &
       CloserLook)
 
 type CloserLook = {

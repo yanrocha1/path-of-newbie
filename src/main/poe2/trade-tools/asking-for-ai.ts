@@ -1,4 +1,4 @@
-import type { Listed, TradeQuery } from '../../../shared/poe2/trade'
+import type { PiledListed, TradeQuery } from '../../../shared/poe2/trade'
 import type { TradeAd } from '../../../shared/poe2/trade-tools'
 import type { Answer, Found } from '../trade-value/trade-site'
 import { stopSignal } from './stop-signal'
@@ -89,7 +89,7 @@ export function createAskingForAi(turns: TradeTurns) {
     ads: (found: Found, giveUpAt: number, after = 0): Promise<Came<readonly TradeAd[]>> =>
       ask('read', () => site.ads(found), giveUpAt, { after }),
     /** Only their prices, for what the player sells. */
-    listed: (found: Found, giveUpAt: number): Promise<Came<readonly Listed[]>> =>
+    listed: (found: Found, giveUpAt: number): Promise<Came<readonly PiledListed[]>> =>
       ask('read', () => site.read(found), giveUpAt),
     /** These two hardly wait for the site: either it may be asked at this moment or it is not. */
     searchSoon: (query: TradeQuery): Promise<Came<Found>> =>

@@ -2,14 +2,29 @@ import type { SearchStep } from './asked-groups'
 import { leastGiven } from './asked-lines'
 import type { ItemLines } from './copied-lines'
 import type { Likeness } from './likeness'
+import { lineWorth } from './line-worth'
 import type { TradeQuery } from './trade-link'
 import { readLine } from './trade-stats'
 import { HEADER_NAMES, headerOf, type HeaderName, type HeaderNumbers } from './waystone-header'
 
 /** Of a waystone, what makes the map give more. The rest only makes it harder, and nobody pays for that. */
 const GIVES_MORE = /(?: found in |experience gain|number of (?:magic|rare) )/
-export const isPaidFor = (line: string): boolean =>
+const isPaidFor = (line: string): boolean =>
   GIVES_MORE.test(readLine(line).shape) && headerOf(line) === null
+
+/** Of a tablet, what people buy it for: the rest is no reason to find none like it. */
+const TABLET_PAYS = 2
+export const isPaidForInTablet = (line: string): boolean => {
+  const { shape } = readLine(line)
+  return / in map\b/.test(shape) && lineWorth(shape, 1) >= TABLET_PAYS
+}
+/** Which lines of what changes a map make its price. */
+export const paidLines = ({ itemClass, mods }: ItemLines): readonly string[] =>
+  itemClass === 'Waystones'
+    ? mods.filter(isPaidFor)
+    : itemClass === 'Tablet'
+      ? mods.filter(isPaidForInTablet)
+      : mods
 
 /** As much as the best line. */
 const WORTH = 3

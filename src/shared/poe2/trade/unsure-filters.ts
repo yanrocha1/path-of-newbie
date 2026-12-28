@@ -3,7 +3,14 @@ import type { ValueSearch } from './value-search'
 
 export const USES_LEFT = 'pseudo.pseudo_number_of_uses_remaining'
 /** The app could not see the site take these. Without one of them the item is still compared, only worse. */
-const CAN_DO_WITHOUT: readonly string[] = ['mirrored', 'sanctified', 'gem_sockets', USES_LEFT]
+const CAN_DO_WITHOUT: readonly string[] = [
+  'mirrored',
+  'sanctified',
+  'gem_sockets',
+  'identified',
+  'area_level',
+  USES_LEFT
+]
 /** Without it, a gem would be compared with those of any level. */
 const CANNOT_DO_WITHOUT: readonly string[] = ['gem_level']
 
@@ -65,6 +72,7 @@ export function withoutRefused(
     query: without(query, refused),
     ...(closer && {
       closer: {
+        ...closer,
         looser: without(closer.looser, refused),
         tighter: without(closer.tighter, refused)
       }

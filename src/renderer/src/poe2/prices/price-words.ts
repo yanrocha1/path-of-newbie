@@ -185,9 +185,12 @@ const WHY: Record<ReasonSaid, TextKey> = {
   'older-app': 'whyOlderApp'
 }
 function sayWhy(
-  { why, sellers, total }: Pick<Extract<CopiedWorth, { is: 'range' }>, 'why' | 'sellers' | 'total'>,
+  { why, sellers, total, ofBase }: Extract<CopiedWorth, { is: 'range' }>,
   { t, n }: Poe2Texts
 ): string {
+  if (ofBase && why === 'without-one') {
+    return t('whyOfBase')
+  }
   return why === 'few-sellers' && areSellersCounted(sellers, total)
     ? sellers === 1
       ? t('whyOneSeller')
@@ -197,6 +200,7 @@ function sayWhy(
 
 const CHANGE: Record<Checked['change'], TextKey> = {
   found: 'changeFound',
+  base: 'changeBase',
   surer: 'changeSurer',
   'less-sure': 'changeLessSure',
   higher: 'changeHigher',
@@ -243,6 +247,8 @@ export type WorthWords = {
   /** What the number is of. */
   readonly title: TextKey
   readonly value: string
+  /** What the number is of, when it is not of one just like it. */
+  readonly of: string | null
   /** A number, and not why there is none. */
   readonly known: boolean
   readonly others: OtherCoins | null
@@ -261,6 +267,7 @@ export function sayWorth(worth: CopiedWorth, texts: Poe2Texts, now = Date.now())
   const without = (value: string): WorthWords => ({
     title: 'worthTitle',
     value,
+    of: null,
     known: false,
     others: null,
     trust: null,
@@ -272,12 +279,13 @@ export function sayWorth(worth: CopiedWorth, texts: Poe2Texts, now = Date.now())
   const after = (until: number): string => minuteAfter(until, texts, now)
   switch (worth.is) {
     case 'range': {
-      const { total, trust, also, at, atLeast } = worth
+      const { total, trust, also, at, atLeast, ofBase, pile } = worth
       const say = atLeast ? sayFrom : sayRange
       const why = sayWhy(worth, texts)
       return {
-        title: atLeast ? 'worthTitle' : 'worthLike',
+        title: atLeast || ofBase ? 'worthTitle' : 'worthLike',
         value: say(worth, worth.currency, texts),
+        of: ofBase ? t('worthOfBase') : pile ? t('worthOfPile', { n: n(pile) }) : null,
         known: true,
         others: sayOthers(also, (one) => say(one, one.currency, texts), texts, atLeast),
         trust: t(TRUST[trust]),
@@ -326,9 +334,9 @@ export function shortValue(
 ): string | null {
   const { worth, price } = valueToShow(card)
   if (worth && !price) {
-    const { known, value, trust, isWeak } = sayWorth(worth, texts)
+    const { known, value, of, trust, isWeak } = sayWorth(worth, texts)
     return known
-      ? texts.t('worthShort', { value: [value, isWeak && trust].filter(Boolean).join(' · ') })
+      ? texts.t('worthShort', { value: [value, of, isWeak && trust].filter(Boolean).join(' · ') })
       : null
   }
   const value = price?.is === 'price' ? sayPrice({ ...price, pile: 1 }, texts).value : null

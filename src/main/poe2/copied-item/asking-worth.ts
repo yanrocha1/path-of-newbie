@@ -1,4 +1,10 @@
-import type { CopiedCloser, CopiedHead, CopiedItemCard } from '../../../shared/poe2/copied-item'
+import type {
+  CopiedAbout,
+  CopiedCloser,
+  CopiedHead,
+  CopiedItemCard
+} from '../../../shared/poe2/copied-item'
+import { isForTrade } from '../../../shared/poe2/copied-item/item-types'
 import type { ItemPrice } from '../../../shared/poe2/prices'
 import { isSearched, type Checkable, type CopiedWorth } from '../../../shared/poe2/trade'
 
@@ -114,18 +120,26 @@ export function priceAtHand(
   text: string,
   head: CopiedHead,
   isFromGame: boolean,
-  isUnworn = false
-): Pick<CopiedItemCard, 'price' | 'asksWorth'> {
+  /** Of what nobody wears. */
+  about?: CopiedAbout,
+  isUnnamed = false
+): Pick<CopiedItemCard, 'price' | 'asksWorth' | 'worth'> {
   const { name, base, rarity } = head
   const listed =
     rarity === 'unique' ? name && base && from.priceOf?.(name, base) : from.priceOfStack?.(text)
   // Of what is not worn, the card says by itself that the value is not known.
-  const price = isUnworn && listed && listed.is !== 'price' ? null : listed
-  // What comes in piles has its price in the file, and is never looked for on the site.
+  const price = about && listed && listed.is !== 'price' ? null : listed
+  // What has its price in the file is never looked for on the site, nor what nobody can buy.
   const isAsked =
     isFromGame &&
     (!price || rarity === 'unique') &&
-    (!isUnworn || isSearched(text, head)) &&
+    (!about || isForTrade(about.type, text)) &&
     from.asksWorth?.()
-  return { ...(price && { price }), ...(isAsked && { asksWorth: true }) }
+  return {
+    ...(price && { price }),
+    ...(isAsked &&
+      (!about || isSearched(text, head, isUnnamed)
+        ? { asksWorth: true }
+        : { worth: { is: 'unasked' } }))
+  }
 }

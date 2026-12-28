@@ -81,25 +81,40 @@ function looseIn(trees: readonly AtlasGraph[], points: Held, all: Held): number 
 
 type Players = readonly (string | null)[]
 
-/** Whether these took a point that at that moment only the others tied to the start. A way the others took
- *  later explains nothing: the log of these may be cut, and the others be of a newer league. */
-const tookThrough = (
+/** Whether one of these points, which their own do not tie to the start, was tied by those of `all` when it
+ *  was taken. A way the others took later explains nothing: the log of these may be cut, and the others be
+ *  of a newer league. Only the last time each point was taken is known: one given back before that was
+ *  already there. */
+function tookThrough(
   trees: readonly AtlasGraph[],
   lines: Lines,
   these: Players,
   all: Players
-): boolean =>
-  lines.some((line, at) => {
-    const tree = trees.find(({ id }) => id === line.tree)
-    if (!tree || !line.taken || !these.includes(line.who) || !isAtlasPoint(tree, line.point)) {
-      return false
+): boolean {
+  const theirs = heldBy(these, lines)
+  return trees.some((tree) => {
+    const own = lines.filter((line) => line.tree === tree.id && all.includes(line.who))
+    const tied = tiedIn(tree, theirs)
+    const isLoose = ({ who, point, taken }: AtlasHeard): boolean =>
+      taken && these.includes(who) && isAtlasPoint(tree, point) && !tied.has(point)
+    const seen = new Set<string>()
+    const held = new Set<number>()
+    for (const { who, point, taken } of own) {
+      if (!taken && !seen.has(`${who} ${point}`)) {
+        held.add(point)
+      }
+      seen.add(`${who} ${point}`)
     }
-    const until = lines.slice(0, at + 1)
-    return (
-      !tiedIn(tree, heldBy(these, until)).has(line.point) &&
-      tiedIn(tree, heldBy(all, until)).has(line.point)
-    )
+    return own.some((line) => {
+      if (line.taken) {
+        held.add(line.point)
+      } else {
+        held.delete(line.point)
+      }
+      return isLoose(line) && tiedIn(tree, new Map([[tree.id, held]])).has(line.point)
+    })
   })
+}
 
 /** Of `others`, the ones without whose points these, or theirs without these, do not reach the start.
  *  One when one is enough. `nobody`: a line of nobody known can only be of one of them all. */

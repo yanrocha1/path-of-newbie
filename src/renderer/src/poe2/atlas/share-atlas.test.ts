@@ -132,10 +132,11 @@ it('does not offer it when both took one point, unless it was given back in betw
 it('offers it for a way that was there before, and not for one of a newer league', () => {
   // What tied hers to the start may have been cut out of the log. His reach it alone.
   const [way, beyond] = [P.slice(0, 8), P.slice(8, 18)]
-  const asked = (his: number, hers: number) => {
+  const asked = (his: number, hers: number, later: ReturnType<typeof line>[] = []) => {
     const lines = [
-      ...way.map((point, at) => line(point, his + at, 'rui')),
-      ...beyond.map((point, at) => line(point, hers + at, 'ana'))
+      ...(later.length > 0 ? [] : way).map((point, at) => line(point, his + at, 'rui')),
+      ...beyond.map((point, at) => line(point, hers + at, 'ana')),
+      ...later
     ]
     say(
       lines.toSorted((a, b) => a.at.localeCompare(b.at)),
@@ -148,6 +149,9 @@ it('offers it for a way that was there before, and not for one of a newer league
   show(MONK, [WITCH, MONK])
   expect(asked(20, 1)).toBeUndefined()
   expect(asked(1, 20)).toBe('one-atlas')
+  // Given back and taken again later: the app hears only the last time, but it was there before.
+  const again = way.flatMap((point) => [line(point, 40, 'rui', false), line(point, 41, 'rui')])
+  expect(asked(1, 20, again)).toBe('one-atlas')
 })
 
 it('does not offer it when each one reaches the start alone', () => {

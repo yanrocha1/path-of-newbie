@@ -179,12 +179,45 @@
     display: none;
   }
   .setup-body .talk {
-    height: min(520px, 100cqh - 430px);
+    height: min(520px, 100cqh - 480px);
     min-height: 250px;
+  }
+  @media (max-height: 880px) {
+    /* The build that came fits whole, with the question about it. */
+    .setup > main:has(.talk-build) h1 + .muted {
+      display: none;
+    }
+    .setup-body .talk:has(.talk-build) {
+      height: calc(100cqh - 450px);
+    }
+  }
+  @media (max-height: 800px) {
+    .setup-body .talk {
+      height: calc(100cqh - 415px);
+    }
+    .setup-body .talk:has(.talk-build) {
+      height: calc(100cqh - 385px);
+    }
+    .setup-body .talk-build {
+      gap: var(--poe2-space-1) var(--poe2-space-3);
+      padding-block: 10px;
+    }
+    .setup-body .talk-build ul {
+      padding-top: var(--poe2-space-1);
+    }
+    .setup-body .talk-lines {
+      padding-block: 14px 12px;
+    }
+    .setup-body .talk-said {
+      gap: var(--poe2-space-1);
+    }
   }
   @media (max-height: 680px) {
     .setup-body .talk {
-      height: calc(100cqh - 300px);
+      height: calc(100cqh - 284px);
+    }
+    .setup-body .talk:has(.talk-build) {
+      height: calc(100cqh - 259px);
     }
   }
 }

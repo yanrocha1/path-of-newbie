@@ -71,8 +71,12 @@ export type PhaseReadingsHost = {
   readonly read: <T>(reading: EngineReading<T>, build: ReadyBuild) => Promise<T | null>
 }
 
-const numbers: EngineReading<Poe2CalculatedStats> = async (send) =>
-  normalizeEngineSnapshot(await send({ op: 'recalc' })).stats
+const numbersWith =
+  (weaponSet: 1 | 2 | undefined): EngineReading<Poe2CalculatedStats> =>
+  async (send) =>
+    normalizeEngineSnapshot(
+      await send({ op: 'recalc', ...(weaponSet && { params: { weaponSet } }) })
+    ).stats
 
 const notRead = (reason: Poe2UnreadReason): Poe2PhaseReading<never> => ({
   status: 'not-calculated',
@@ -92,9 +96,10 @@ export class PhaseReadings {
     this.cache.clear()
   }
 
-  /** The numbers of `phase`, whatever stage is on the screens. */
+  /** The numbers of `phase`, whatever stage is on the screens. `activeWeaponSet` says with which
+   *  weapons: when no skill works with those of the phase, they are of the others. */
   numbersAt(phase: Poe2PhaseSelection): Promise<Poe2PhaseReading<Poe2CalculatedStats>> {
-    return this.read('numbers', numbers, 'engine-error', phase)
+    return this.read('numbers', numbersWith(phase.weaponSet), 'engine-error', phase)
   }
 
   /** What each mod is worth on one worn piece. */

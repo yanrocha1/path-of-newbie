@@ -209,7 +209,8 @@ const PARAM_OPS = {
   planTexts: 'api_plan_texts',
   assumptionValues: 'api_assumption_values',
   flaskValues: 'api_flask_values',
-  nodeEffects: 'api_node_effects'
+  nodeEffects: 'api_node_effects',
+  recalc: 'api_recalc'
 } as const
 
 /** Long enough for the next request of a series to come first. */

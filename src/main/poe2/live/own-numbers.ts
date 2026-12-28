@@ -25,6 +25,9 @@ export type OwnCharacter = {
   readonly penalty?: number | null
 }
 
+const OF_FIRST: ReadonlySet<OwnSlot> = new Set(['Weapon 1', 'Weapon 2'])
+const OF_SECOND: ReadonlySet<OwnSlot> = new Set(['Weapon 1 Swap', 'Weapon 2 Swap'])
+
 const nothing = <T extends object>(all: T): T =>
   Object.fromEntries(Object.keys(all).map((key) => [key, null])) as T
 
@@ -87,7 +90,12 @@ export function ownNumbers(
   ): Promise<OwnNumbers> => {
     const weaponSet = stage.weaponSet ?? 1
     const mine = (asked[weaponSet] += 1)
-    const worn = onBody(own.pieces)
+    // With the weapons of the other set on, the engine may answer for that one: they stay only for
+    // who has none in this, and then the answer says so.
+    const others = weaponSet === 2 ? OF_FIRST : OF_SECOND
+    const known = onBody(own.pieces)
+    const isInHand = known.some(({ slot }) => (weaponSet === 2 ? OF_SECOND : OF_FIRST).has(slot))
+    const worn = isInHand ? known.filter(({ slot }) => !others.has(slot)) : known
     if (worn.length === 0) {
       return { status: 'not-calculated', reason: 'no-pieces' }
     }
@@ -124,6 +132,12 @@ export function ownNumbers(
             unread.push(slot)
             console.error('[poe2] a worn piece was not measured', slot, error)
           }
+        }
+        if (stats.phase.activeWeaponSet !== weaponSet) {
+          if (isAwaited()) {
+            return GAVE_WAY
+          }
+          ;({ stats } = (await engine.recalc({ weaponSet })).data)
         }
         return { stats, unread, withoutAscendancy }
       }

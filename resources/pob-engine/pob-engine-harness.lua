@@ -860,15 +860,6 @@ function api_select_phase(jsonPayload)
 	return toJson(ok and res or { ok = false, error = tostring(res) })
 end
 
-function api_recalc()
-	local ok, res = pcall(function()
-		local build = assert(state.build, "build nao carregada")
-		build.buildFlag = true
-		nextFrame()
-		return buildSnapshot(build)
-	end)
-	return toJson(ok and res or { ok = false, error = tostring(res) })
-end
 
 function api_swap_item(jsonPayload)
 	local ok, res = pcall(function()
@@ -2710,6 +2701,46 @@ local function inOtherSet(jsonPayload, answer)
 	for index, one in ipairs(groups) do one.includeInFullDPS = included[index] end
 	remade()
 	return done and res or toJson({ ok = false, error = tostring(res) })
+end
+
+-- poe2: PoB leaves the set asked for when the main skill does not work with it. Only for this answer, the strongest
+-- skill that works there goes in its place; without any, the answer says which set it is of.
+local function snapshotWith(build, set)
+	local best, most = nil, -1
+	for index, group in ipairs(build.skillsTab.socketGroupList) do
+		if group.enabled and group.gemList[1] and group["set" .. set] ~= false then
+			local damage = measureGroup(build, index).damage
+			if damage > most then best, most = index, damage end
+		end
+	end
+	if not best then return buildSnapshot(build) end
+	local items, wasMain = build.itemsTab.activeItemSet, build.mainSocketGroup
+	local wasSet = items.weaponSet
+	local function remade()
+		wipeGlobalCache()
+		build.calcsTab:BuildOutput()
+	end
+	items.weaponSet, build.mainSocketGroup = set, best
+	local done, res = pcall(function()
+		remade()
+		return buildSnapshot(build)
+	end)
+	items.weaponSet, build.mainSocketGroup = wasSet, wasMain
+	remade()
+	if not done then error(res, 0) end
+	return res
+end
+
+function api_recalc(jsonPayload)
+	local ok, res = pcall(function()
+		local build = assert(state.build, "build nao carregada")
+		build.buildFlag = true
+		nextFrame()
+		local set = jsonPayload and (dkjson.decode(jsonPayload) or {}).weaponSet
+		if set and build.calcsTab.mainEnv.weaponSet ~= set then return snapshotWith(build, set) end
+		return buildSnapshot(build)
+	end)
+	return toJson(ok and res or { ok = false, error = tostring(res) })
 end
 
 -- O que o motor entende de cada peca colada, e em que lugar ela entra.

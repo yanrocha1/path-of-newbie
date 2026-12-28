@@ -42,6 +42,10 @@
   outline: 2px solid var(--poe2-focus);
   outline-offset: -2px;
 }
+.po-row > [data-lit] {
+  outline: 2px solid var(--poe2-accent);
+  background: color-mix(in srgb, var(--poe2-accent) 14%, var(--poe2-background));
+}
 .po-row > button[aria-current] {
   background: var(--poe2-chosen);
   color: var(--poe2-ink);

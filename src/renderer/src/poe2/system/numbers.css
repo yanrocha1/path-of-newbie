@@ -1,9 +1,13 @@
 /* Numbers: alone, in a row, side by side and what is missing. */
+/* Clipped and not hidden: `hidden` lets a column that scrolls squeeze it instead. */
 .po-amounts {
-  overflow: hidden;
+  position: relative;
+  overflow: clip;
 }
+/* Its own dark: a painting may pass behind it. */
 .po-amounts[data-goal] {
   padding: var(--poe2-space-2);
+  background: var(--poe2-behind-words);
   border-radius: var(--poe2-corner);
   outline: 1.5px dashed var(--poe2-tree-missing);
   outline-offset: -1.5px;
@@ -11,12 +15,16 @@
 .po-amounts dl {
   display: grid;
   /* All in one row, or half in each of two: never one alone in the second. */
+  --least: 76px;
   --one-row: calc(100% / var(--count) - 1px);
   --two-rows: calc(100% / round(up, var(--count) / 2, 1) - 1px);
   grid-template-columns: repeat(
     auto-fit,
     minmax(
-      max(92px, clamp(var(--one-row), (var(--count) * 92px - 100%) * 999, var(--two-rows))),
+      max(
+        var(--least),
+        clamp(var(--one-row), (var(--count) * var(--least) - 100%) * 999, var(--two-rows))
+      ),
       1fr
     )
   );
@@ -45,7 +53,7 @@
   display: block;
   color: var(--poe2-text);
   font: var(--poe2-letter-4);
-  letter-spacing: -0.02em;
+  letter-spacing: var(--poe2-number-tight);
 }
 .po-amount small {
   color: var(--poe2-quiet);
@@ -84,7 +92,7 @@
 }
 .po-change[data-big] {
   font: var(--poe2-letter-5);
-  letter-spacing: -0.03em;
+  letter-spacing: var(--poe2-number-tight);
 }
 
 .po-progress {

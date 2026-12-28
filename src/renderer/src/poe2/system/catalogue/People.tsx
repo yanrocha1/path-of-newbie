@@ -1,4 +1,7 @@
 import { useState } from 'react'
+import { useText } from '../../i18n/use-text'
+import { SETTINGS_GROUPS, SETTINGS_PAGES } from '../../settings/settings-pages'
+import type { SettingsPageId } from '../../settings/settings-place'
 import { Block } from '../Block'
 import { Bot, BOT_LOOKS } from '../Bot'
 import { Button, IconButton } from '../Button'
@@ -71,7 +74,8 @@ export function ExampleBar(props: { alone?: boolean; open?: string }): React.JSX
 export function People(): React.JSX.Element {
   const say = useSay()
   const [hidden, setHidden] = useState(true)
-  const [page, setPage] = useState<'app' | 'sound' | 'chat'>('app')
+  const [page, setPage] = useState<SettingsPageId>('general')
+  const { t } = useText()
   const name = say('Meu bot', 'My bot')
   const bot = { look: 'candle', name, onPress: nothing } as const
   return (
@@ -119,7 +123,7 @@ export function People(): React.JSX.Element {
         <div className="cat-window">
           <WindowFrame
             above={say('Ajustes', 'Settings')}
-            title={say('Aplicativo', 'App')}
+            title={t(SETTINGS_PAGES.find(({ id }) => id === page)?.title ?? 'settings')}
             onClose={nothing}
             menu={
               <SideMenu
@@ -134,19 +138,14 @@ export function People(): React.JSX.Element {
                     placeholder={say('Buscar', 'Search')}
                   />
                 }
-                groups={[
-                  {
-                    name: say('Geral', 'General'),
-                    pages: [
-                      { id: 'app', name: say('Aplicativo', 'App'), symbol: 'settings' },
-                      { id: 'sound', name: say('Avisos', 'Notices'), symbol: 'bell' }
-                    ]
-                  },
-                  {
-                    name: say('Bots', 'Bots'),
-                    pages: [{ id: 'chat', name: say('Conversa', 'Chat'), symbol: 'chat' }]
-                  }
-                ]}
+                groups={SETTINGS_GROUPS.map((group) => ({
+                  name: t(group.title),
+                  pages: group.pages.map(({ id, title, icon }) => ({
+                    id,
+                    name: t(title),
+                    symbol: icon
+                  }))
+                }))}
               />
             }
           >

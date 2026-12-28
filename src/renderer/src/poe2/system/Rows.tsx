@@ -1,29 +1,32 @@
 import { useId } from 'react'
+import { HighlightMark } from '../highlight/HighlightMark'
 import { Icon, type IconName } from '../shell/Icon'
 import { Ember } from '../shell/Ember'
 import type { Look } from './Button'
+import { numberOf, pressAndTip, type PointedAt } from './PieceFrame'
 import './common.css'
 import './rows.css'
 
 /** One line of a list: only a thin line between it and the next. Goes inside a `Rows`. */
 export function ListRow(
-  props: Look & {
-    /** The picture of a gem or of a point; round. Or `PieceFrame size="small"`. */
-    picture?: React.ReactNode
-    /** Its place in the order. */
-    order?: number
-    title: string
-    text?: string
-    /** At the end: a price, what changes, a mark. */
-    aside?: React.ReactNode
-    onPress?: () => void
-    /** The open one. */
-    chosen?: boolean
-    disabled?: boolean
-    waiting?: boolean
-  }
+  props: Look &
+    PointedAt & {
+      /** The picture of a gem or of a point; round. Or `PieceFrame size="small"`. */
+      picture?: React.ReactNode
+      /** Its place in the order. */
+      order?: number
+      title: string
+      text?: string
+      /** At the end: a price, what changes, a mark. */
+      aside?: React.ReactNode
+      onPress?: () => void
+      /** The open one. */
+      chosen?: boolean
+      disabled?: boolean
+      waiting?: boolean
+    }
 ): React.JSX.Element {
-  const { picture, order, title, text, aside, onPress, chosen, disabled, waiting } = props
+  const { picture, order, title, text, aside, onPress, chosen, disabled, waiting, tip, lit } = props
   const inside = (
     <>
       {order === undefined ? null : <span>{order}</span>}
@@ -33,23 +36,28 @@ export function ListRow(
         {text ? <span>{text}</span> : null}
       </span>
       {aside ? <span className="po-row-aside">{aside}</span> : null}
+      <HighlightMark number={numberOf(lit)} />
     </>
   )
   return (
     <li className="po-row">
-      {onPress ? (
+      {onPress || tip ? (
         <button
           type="button"
+          {...tip}
+          data-lit={lit ? '' : undefined}
           data-look={props['data-look']}
           aria-current={chosen || undefined}
           aria-busy={waiting || undefined}
           disabled={disabled}
-          onClick={onPress}
+          onClick={pressAndTip(onPress, tip)}
         >
           {inside}
         </button>
       ) : (
-        <div aria-busy={waiting || undefined}>{inside}</div>
+        <div data-lit={lit ? '' : undefined} aria-busy={waiting || undefined}>
+          {inside}
+        </div>
       )}
     </li>
   )

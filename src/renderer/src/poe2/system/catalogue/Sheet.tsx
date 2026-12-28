@@ -1,9 +1,10 @@
 import { useState } from 'react'
+import { GameTipLayer } from '../../game-tip/GameTipLayer'
 import { usePoe2Preferences } from '../../preferences/preferences-store'
 import { Brand } from '../../shell/Brand'
 import { Button } from '../Button'
 import { Tabs } from '../Tabs'
-import './catalogue.css'
+import { ProofPage } from './ProofPage'
 
 /** The catalogue is only for who works on the app: its words live here, not in the app's texts. */
 export function useSay(): (pt: string, en: string) => string {
@@ -11,7 +12,15 @@ export function useSay(): (pt: string, en: string) => string {
   return (pt, en) => (language === 'pt' ? pt : en)
 }
 
-export type SheetName = 'rules' | 'press' | 'numbers' | 'build' | 'pieces' | 'people' | 'whole'
+export type SheetName =
+  | 'rules'
+  | 'press'
+  | 'numbers'
+  | 'build'
+  | 'pieces'
+  | 'people'
+  | 'whole'
+  | 'screen'
 
 /** The window of the catalogue, with one tab for each sheet. */
 export function Catalogue(props: {
@@ -21,7 +30,7 @@ export function Catalogue(props: {
   const [open, setOpen] = useState(props.start)
   const say = useSay()
   return (
-    <div className="poe2 cat">
+    <ProofPage className="cat">
       <header>
         <Brand />
         <Tabs
@@ -35,7 +44,8 @@ export function Catalogue(props: {
             { id: 'build', name: say('Quadro', 'Board') },
             { id: 'pieces', name: say('Peças', 'Pieces') },
             { id: 'people', name: say('Bots e chat', 'Bots and chat') },
-            { id: 'whole', name: say('Juntas', 'Together') }
+            { id: 'whole', name: say('Juntas', 'Together') },
+            { id: 'screen', name: say('Tela', 'Screen') }
           ]}
         />
         <Button
@@ -46,7 +56,8 @@ export function Catalogue(props: {
         </Button>
       </header>
       <main>{props.sheets[open]}</main>
-    </div>
+      <GameTipLayer />
+    </ProofPage>
   )
 }
 

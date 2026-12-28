@@ -1,6 +1,6 @@
 import { useId } from 'react'
-import { Icon, type IconName } from '../shell/Icon'
 import { Switch } from './Switch'
+import { SymbolOf, type MenuSymbol } from './WindowFrame'
 import './common.css'
 import './window.css'
 
@@ -22,7 +22,7 @@ export function SettingGroup(props: {
 
 /** One line of the settings: what it is, what it does and, at the end, what changes it. */
 export function SettingRow(props: {
-  symbol: IconName
+  symbol: MenuSymbol
   name: string
   text?: string
   /** A `Pick`, a `Choice` or a button; for a switch, `on` and `onChange` are enough. */
@@ -37,7 +37,7 @@ export function SettingRow(props: {
   return (
     <div className="po-setting">
       <span className="po-setting-symbol">
-        <Icon name={symbol} inherit size={18} />
+        <SymbolOf of={symbol} />
       </span>
       <div>
         <b id={id}>{name}</b>

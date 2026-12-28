@@ -95,6 +95,12 @@
   cursor: default;
 }
 
+.po-symbol {
+  flex: none;
+  width: 18px;
+  height: 18px;
+}
+
 .po-settings > h3 {
   margin: var(--poe2-space-4) 0 var(--poe2-space-1);
   color: var(--poe2-engraving);

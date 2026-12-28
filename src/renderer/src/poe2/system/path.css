@@ -205,6 +205,10 @@
   color: var(--poe2-gain);
 }
 
+/* Whatever holds a painting keeps it behind everything of its own. */
+:has(> .po-picture) {
+  isolation: isolate;
+}
 .po-picture {
   position: absolute;
   z-index: var(--poe2-layer-picture);

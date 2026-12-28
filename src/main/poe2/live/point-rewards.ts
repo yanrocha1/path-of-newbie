@@ -10,6 +10,8 @@ type Source = {
   readonly areas: readonly string[]
   /** What gives it falls right there. Otherwise somebody gives it, and the place alone proves nothing. */
   readonly isThere: boolean
+  /** No book that can be kept and used somewhere else. */
+  readonly isUsedThere?: boolean
 }
 
 /** The campaign's rewards of points, from `docs/path-of-newbie/campanha.json`. The last point, of the
@@ -20,7 +22,7 @@ const SOURCES: readonly Source[] = [
   { id: 'a2-pontos-1', act: 2, areas: ['G2_4_1'], isThere: true },
   { id: 'a2-pontos-2', act: 2, areas: ['G2_8', 'G2_8a'], isThere: false },
   { id: 'a3-pontos-1', act: 3, areas: ['G3_3'], isThere: true },
-  { id: 'a3-pontos-2', act: 3, areas: ['G3_16'], isThere: true },
+  { id: 'a3-pontos-2', act: 3, areas: ['G3_16'], isThere: true, isUsedThere: true },
   { id: 'a4-pontos-1', act: 4, areas: ['G4_2_2'], isThere: false },
   { id: 'a4-pontos-2', act: 4, areas: ['G4_4_3'], isThere: true },
   { id: 'a5-pontos-1', act: 5, areas: ['G5_6'], isThere: false },
@@ -47,21 +49,31 @@ export function takenBySigns(
   { isCut, act, lost }: Known
 ): readonly string[] {
   const been = new Set(lost)
+  /** Where a book they may still carry is from: whoever uses one uses all they have. */
+  let carried = new Set(lost)
+  let hasUsed = false
   const taken = new Set<string>()
   const open: (readonly string[])[] = []
   for (const { is, area } of signs) {
     if (is === 'place' && area) {
       been.add(area)
+      carried = hasUsed ? new Set() : carried
+      carried.add(area)
+      hasUsed = false
     } else if (is === 'points') {
       const untaken = SOURCES.filter(({ id }) => !taken.has(id))
       const here = untaken.find(({ areas, isThere }) => isThere && areas.includes(area ?? ''))
       const could = untaken.filter((one) =>
         isCut ? one.act <= (act ?? 7) : one.areas.some((code) => been.has(code))
       )
-      if (here) {
+      const books = untaken.filter(
+        (one) => one !== here && !one.isUsedThere && one.areas.some((code) => carried.has(code))
+      )
+      hasUsed = true
+      if (here && books.length === 0) {
         taken.add(here.id)
       } else {
-        open.push(could.map(({ id }) => id))
+        open.push((here ? [here, ...books] : could).map(({ id }) => id))
       }
     }
   }

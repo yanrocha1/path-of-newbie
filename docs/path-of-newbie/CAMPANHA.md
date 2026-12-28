@@ -328,8 +328,9 @@ O teste é procurar `QuestFlagReward` no Client.txt. Se aparecer, há também um
 Eles não têm nó na árvore, mas o jogo escreve, a cada recompensa, `You have received 2 Weapon Set Passive Skill Points.` e logo `You have received 2 Passive Skill Points.`. O app junta a primeira com a área em que o personagem estava (`src/main/poe2/live/point-rewards.ts`):
 
 - **Na área do chefe ou do altar que larga o prêmio:** é aquela recompensa.
+- **Livro guardado de outro lugar:** se a pessoa passou por outra área de recompensa desde o último livro usado, o livro pode ser de lá. Aí nenhuma é marcada até a conta fechar: duas chegadas para duas possíveis marcam as duas. Quem pulou um chefe perde só a marca seguinte, não as outras.
 - **Na cidade, no esconderijo ou onde alguém só entrega:** só marca quando, das áreas de recompensa por onde aquele personagem passou, sobra uma única possível. Duas chegadas para duas possíveis marcam as duas.
-- **Registro sem o começo do personagem:** nada pode ser descartado, então só vale o lugar.
+- **Registro sem o começo do personagem, ou apagado e começado de novo:** nada pode ser descartado, então só vale o lugar.
 - **Chegou logo antes de o jogo mostrar outro personagem:** não é de ninguém.
 - **Só em inglês.** Em outro idioma, a pessoa marca como antes. O +1 do endgame também: ninguém viu a linha dele.
 

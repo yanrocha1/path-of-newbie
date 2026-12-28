@@ -69,6 +69,26 @@ O desenho é nosso: `assets/forge/engraving.svg`, gravado por `generate-gear-bac
 
 Um lugar que a build só descreve em texto continua vazio, mas pode mostrar uma foto: a da base que o texto nomeia sem dúvida, ou a do frasco que o nível da fase permite.
 
+### O que você usa e o objetivo da build
+
+As duas leituras nunca dividem um quadro sem dizer. `useOwnItems` traz só as peças que a pessoa copiou; `useGoalItems`, só as que a build pede na fase. Quem precisa das duas mostra as duas, cada uma com o nome. A conta de dados é `shared/poe2/live/own-and-goal.ts`.
+
+- **Conjunto 1 e 2** aparecem só quando a build ou a pessoa tem segundo conjunto, nas cores da árvore. Só as mãos mudam.
+- A marca das duas setas diz que a peça da pessoa ainda não é a que a build pede. Só existe onde a build diz a peça e a pessoa já copiou a dela. Único vale pelo nome; as outras, pelo que dão. Anel serve em qualquer mão.
+- Na **Jogando**, o quadro é o da pessoa, com um botão para o objetivo. Sem nada copiado, é o objetivo, com esse nome.
+- Na **Build** há dois desenhos, escolhidos em `screens/gear-layout.ts`: `A`, dois quadros lado a lado; `B`, um quadro grande que troca. Os dois mostram a peça em foco dos dois lados. O que não for escolhido sai do código.
+- Os números dizem de quem são. Ao recalcular, os últimos ficam, com um ponto e "atualizando". Depois de 45 segundos a tela para de esperar, e a resposta que chegar tarde ainda vale.
+
+|                       | 1440                                                  | 1093                                          |
+| --------------------- | ----------------------------------------------------- | --------------------------------------------- |
+| Jogando, conjunto 1   | ![](visual/itens-novo/jogando-conjunto-1-1440.webp)   |                                               |
+| Jogando, conjunto 2   | ![](visual/itens-novo/jogando-conjunto-2-1440.webp)   |                                               |
+| Jogando, nada copiado | ![](visual/itens-novo/jogando-nada-copiado-1440.webp) |                                               |
+| Build A               | ![](visual/itens-novo/build-a-1440.webp)              | ![](visual/itens-novo/build-a-1093.webp)      |
+| Build A, peça em foco | ![](visual/itens-novo/build-a-foco-1440.webp)         | ![](visual/itens-novo/build-a-foco-1093.webp) |
+| Build B               | ![](visual/itens-novo/build-b-1440.webp)              | ![](visual/itens-novo/build-b-1093.webp)      |
+| Build B, peça em foco | ![](visual/itens-novo/build-b-foco-1440.webp)         | ![](visual/itens-novo/build-b-foco-1093.webp) |
+
 ## Build
 
 De cima para baixo: rótulo e nome, as fases em cartões baixos, os cinco números com símbolo colorido, uma linha com o que falta, e o painel de peças, que é a coisa grande da tela. As resistências são uma linha sob as peças. Tudo isso cabe em 1440 × 900.

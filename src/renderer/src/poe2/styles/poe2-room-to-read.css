@@ -90,6 +90,7 @@
   flex: 1;
   min-width: 0;
   margin: 0;
+  padding-block: var(--poe2-space-1);
 }
 /* Which set it is must be read before the answer. */
 .poe2 .notice-quick > .notice-line > span {

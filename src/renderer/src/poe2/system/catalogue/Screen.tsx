@@ -1,7 +1,8 @@
 // Read from the reference: a painting enters the app with its screen.
 import traveller from '../../../../../../docs/path-of-newbie/visual/novo/pinturas/viajante.webp'
 import { useState } from 'react'
-import { useTipAnchor } from '../../game-tip/use-tip-anchor'
+import { useTipAnchor, useTipPiece } from '../../game-tip/use-tip-anchor'
+import { GemStone } from '../../shell/GemStone'
 import { ItemImage } from '../../shell/item-images'
 import { PlaceSilhouette } from '../../shell/PieceFigure'
 import { Block } from '../Block'
@@ -12,13 +13,19 @@ import { AmountStrip } from '../Numbers'
 import { PicturePlace } from '../PicturePlace'
 import { WornOrGoal, type BoardPiece, type Whose } from '../PieceBoard'
 import { PieceFrame } from '../PieceFrame'
-import { ListRow, Rows } from '../Rows'
 import { ScreenTitle } from '../ScreenTitle'
+import { Gem, Skill, Skills } from '../Skills'
 import { goalAmounts, useAmounts, useLines } from './Numbers'
 import { GOAL, SetChoice, WORN } from './Pieces'
 import { useSay } from './Sheet'
 
 const LOW = ['lifeFlask', 'manaFlask', 'charm1', 'charm2', 'charm3'] as const
+
+const gems = (names: readonly string[]): { key: string; gem: React.ReactNode }[] =>
+  names.map((name) => ({
+    key: name,
+    gem: <Gem name={name} picture={<GemStone name={name} image={null} support />} />
+  }))
 
 /** A whole screen made only of the pieces: the numbers, the board and the painting meet, the pieces
  *  have the hint of the game, and what does not fit is scrolled to. Not a screen of the app. */
@@ -27,11 +34,13 @@ export function Screen(): React.JSX.Element {
   const [whose, setWhose] = useState<Whose>('goal')
   const amounts = useAmounts()
   const isGoal = whose === 'goal'
-  const tip = useTipAnchor({
+  const said = {
     kind: 'words',
     title: 'Hollow Song',
     lines: [say('A dica do jogo abre daqui.', 'The hint of the game opens from here.')]
-  })
+  } as const
+  const tip = useTipAnchor(said)
+  const gemTip = useTipPiece({ ...said, title: 'Essence Drain' })
   const flasks: readonly BoardPiece[] = LOW.map((slot) => ({
     slot,
     name: slot.startsWith('charm') ? say('Amuleto', 'Charm') : say('Frasco', 'Flask'),
@@ -86,20 +95,18 @@ export function Screen(): React.JSX.Element {
           sets={<SetChoice />}
         />
         <Block title={say('Habilidades', 'Skills')}>
-          <Rows label={say('Habilidades', 'Skills')}>
-            <ListRow
-              tip={tip}
-              title="Essence Drain"
-              text="Controlled Destruction"
-              picture={<ItemImage name="Essence_Drain" />}
-            />
-            <ListRow
-              lit={1}
-              title="Contagion"
-              text="Magnified Area II"
-              picture={<ItemImage name="Contagion" />}
-            />
-          </Rows>
+          <Skills label={say('Habilidades', 'Skills')}>
+            <Skill supports={gems(['Controlled Destruction', 'Rapid Casting II'])}>
+              <Gem
+                name="Essence Drain"
+                tip={gemTip}
+                picture={<GemStone name="Essence Drain" image={null} />}
+              />
+            </Skill>
+            <Skill supports={gems(['Magnified Area II'])}>
+              <Gem name="Contagion" picture={<GemStone name="Contagion" image={null} />} />
+            </Skill>
+          </Skills>
         </Block>
       </div>
       <Leather label={say('Comparação da peça', 'Comparison of the piece')}>

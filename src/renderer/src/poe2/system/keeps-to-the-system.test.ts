@@ -12,7 +12,6 @@ const read = (file: string): string =>
   readFileSync(path.join(ROOT, file), 'utf8').replaceAll('\r\n', '\n')
 
 const theme = read('styles/poe2-theme.css')
-const names = namesOf(theme, read('styles/poe2-theme-today.css'))
 const KINDS: Record<Kind, string> = {
   colour: 'cor',
   letter: 'letra',
@@ -33,6 +32,7 @@ const files = globSync('**/*.{css,ts,tsx}', { cwd: ROOT })
       !/^system\/(keeps-to-the-system|allowed-values)\.ts$/.test(file)
   )
   .sort()
+const names = namesOf(theme, read('styles/poe2-theme-today.css'), files.map(read))
 
 /** What each class writes, asked of the Tailwind of the app: a class it does not know is ours. */
 const tailwind = await compile(
@@ -119,6 +119,12 @@ describe('everything written in the look of the app', () => {
     ['corner', 'border-radius: 4px'],
     ['shadow', 'box-shadow: 0 0 9px var(--poe2-text)'],
     ['shadow', 'filter: drop-shadow(0 0 2px var(--poe2-text))'],
+    ['letter', 'text-transform: uppercase'],
+    ['letter', 'font-weight: 900'],
+    ['colour', 'color: var(--poe2-textt)'],
+    ['space', 'padding: var(--poe2-space-9)'],
+    ['letter', 'font: var(--poe2-letter-9)'],
+    ['oldName', 'width: var(--poe2-of-nobody)'],
     ['oldName', '--poe2-text: var(--poe2-muted)']
   ])('sees a %s by hand in a style file: %s', (kind, css) => {
     expect(kinds('a.css', `.a { ${css} }`)).toEqual([kind])
@@ -139,6 +145,17 @@ describe('everything written in the look of the app', () => {
     ['shadow', "boxShadow: '0 0 4px var(--poe2-text)'"]
   ])('sees a %s by hand in a style of a piece: %s', (kind, style) => {
     expect(kinds('a.tsx', `<i style={{ ${style} }} />`)).toEqual([kind])
+  })
+
+  it('sees what is given by its name, and what an attribute of a drawing says', () => {
+    expect(kinds('a.tsx', "const s = { color: 'tomato' }\nconst a = <i style={s} />")).toEqual([
+      'colour'
+    ])
+    expect(
+      kinds('a.tsx', 'const s = { padding: 7 }\nconst a = <i style={{ width: 3, ...s }} />')
+    ).toEqual(['space'])
+    expect(kinds('a.tsx', '<path fill="tomato" />')).toEqual(['colour'])
+    expect(kinds('a.tsx', '<path fill="none" stroke="currentColor" />')).toEqual([])
   })
 
   it('sees the classes of Tailwind that bring a look of their own, in any file', () => {

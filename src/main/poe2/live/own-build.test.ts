@@ -123,7 +123,7 @@ describe('the build with what the person really has', () => {
 
   it('has no number of them before their first piece', async () => {
     const own = { taken: [], level: 2, pieces: [], points, className: null }
-    const measure = ownNumbers({ borrowAside: () => Promise.reject(new Error('asked')) }, gameData)
+    const measure = ownNumbers({ borrowShown: () => Promise.reject(new Error('asked')) }, gameData)
     expect(await measure({}, own)).toEqual({ status: 'not-calculated', reason: 'no-pieces' })
   })
 

@@ -32,6 +32,7 @@ export const POE2_LIVE_CHANNELS = {
   sayRoom: 'poe2Live:sayRoom',
   levelDone: 'poe2Live:levelDone',
   numbers: 'poe2Live:numbers',
+  lastNumbers: 'poe2Live:lastNumbers',
   ahead: 'poe2Live:ahead',
   whereToGet: 'poe2Live:whereToGet',
   shots: 'poe2Live:shots',
@@ -311,6 +312,8 @@ export type OwnNumbers =
       readonly reason: Poe2EngineUnavailableReason | 'not-known' | 'replaced' | 'no-pieces'
     }
 
+export type LastOwnNumbers = Extract<OwnNumbers, { status: 'calculated' }>
+
 export type Poe2LiveApi = {
   get: () => Promise<LiveState>
   setOn: (on: boolean) => Promise<LiveState>
@@ -333,6 +336,9 @@ export type Poe2LiveApi = {
   onChanged: (callback: (state: LiveState) => void) => () => void
   /** Of their level, points and pieces, with the skills their level allows. */
   numbers: (weaponSet?: WeaponSet) => Promise<OwnNumbers>
+  /** Those measured last, also before the app was closed; null when they are of another build, character
+   *  or pieces. */
+  lastNumbers: (weaponSet: WeaponSet) => Promise<LastOwnNumbers | null>
   /** What the build will ask that they do not have yet, and the Spirit that does not fit. Null when it
    *  could not be measured now. */
   ahead: () => Promise<LiveAhead | null>

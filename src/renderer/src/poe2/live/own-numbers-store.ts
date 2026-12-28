@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
 import { create } from 'zustand'
-import type { OwnNumbers, WeaponSet } from '../../../../shared/poe2/live'
+import type { LastOwnNumbers, OwnNumbers, WeaponSet } from '../../../../shared/poe2/live'
 import { buildMark, useBuild } from '../build/current-build'
 import { LATE_MS } from '../build/late'
 import { usePoe2Preferences } from '../preferences/preferences-store'
@@ -15,7 +15,6 @@ const WAIT_MS = 1200
 const AGAIN_MS = 1500
 const MOST_AGAIN = 5
 
-type Known = Extract<OwnNumbers, { status: 'calculated' }>
 const NOT_NOW: OwnNumbers = { status: 'not-calculated', reason: 'engine-error' }
 /** After these the last numbers are of nobody any more: the person took their pieces off. */
 const DROPS_LAST: ReadonlySet<string> = new Set(['no-pieces', 'not-known', 'no-build'])
@@ -25,7 +24,7 @@ const DROPS_LAST: ReadonlySet<string> = new Set(['no-pieces', 'not-known', 'no-b
 type Measured = {
   readonly of: string | null
   readonly numbers: OwnNumbers | null
-  readonly last?: { readonly who: string; readonly numbers: Known } | null
+  readonly last?: { readonly who: string; readonly numbers: LastOwnNumbers } | null
 }
 const NOTHING: Measured = { of: null, numbers: null, last: null }
 
@@ -60,6 +59,27 @@ export function useOwnNumbersKey(): string | null {
 function whoIs(key: string): string {
   const [build, , , , played, character] = JSON.parse(key) as readonly unknown[]
   return JSON.stringify([build, played, character])
+}
+
+const lastAsked: Record<WeaponSet, string | null> = { 1: null, 2: null }
+
+/** The app was closed since: main still has the last ones of this person. */
+async function recall(who: string, weaponSet: WeaponSet): Promise<void> {
+  const hasSome = (): boolean => useOwnNumbers.getState()[weaponSet].last?.who === who
+  if (lastAsked[weaponSet] === who || hasSome()) {
+    return
+  }
+  lastAsked[weaponSet] = who
+  try {
+    const numbers = await window.api.poe2Live.lastNumbers(weaponSet)
+    if (numbers && lastAsked[weaponSet] === who && !hasSome()) {
+      useOwnNumbers.setState((all) => ({
+        [weaponSet]: { ...all[weaponSet], last: { who, numbers } }
+      }))
+    }
+  } catch (error) {
+    console.error('[poe2] the last own numbers were not read', error)
+  }
 }
 
 const wait = (ms: number): Promise<void> => new Promise((done) => setTimeout(done, ms))
@@ -108,7 +128,7 @@ export type OwnMeasuring = {
   readonly numbers: OwnNumbers | null
   readonly isMeasuring: boolean
   /** The last numbers of this person, only while there are no newer ones to show in their place. */
-  readonly last?: Known
+  readonly last?: LastOwnNumbers
 }
 
 /** Measures while somebody shows them: with nothing open, playing costs the engine nothing. */
@@ -125,6 +145,7 @@ export function useOwnMeasuring(isShown = true, weaponSet: WeaponSet = 1): OwnMe
       wanted[weaponSet] = key
       return
     }
+    void recall(whoIs(key), weaponSet)
     const timer = setTimeout(() => {
       if (wanted[weaponSet] !== key) {
         wanted[weaponSet] = key

@@ -165,7 +165,7 @@ function NumbersTitle(props: { from: NumbersFrom; numbers: NumbersOf }): React.J
       {note && whose === 'goal' ? <TryAgain weaponSet={weaponSet} /> : null}
       {character?.calculating && hasAny ? (
         <small role="status" className="updating">
-          {t('numbersUpdating')}
+          {t(whose === 'own' ? 'numbersLast' : 'numbersUpdating')}
         </small>
       ) : null}
     </p>

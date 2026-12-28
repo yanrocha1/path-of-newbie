@@ -38,5 +38,6 @@ export const ptGear = {
   numbersWithSet: 'com as armas do Conjunto {set}',
   numbersNeedGame: 'Para ver os seus números, deixe o app acompanhar o jogo.',
   numbersUpdating: 'atualizando',
+  numbersLast: 'são os últimos que calculei; atualizando',
   numbersNotUpdated: 'Não deu para atualizar agora. São os últimos que calculei.'
 }

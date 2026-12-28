@@ -144,7 +144,7 @@ function open(): void {
         return () => {}
       }
     },
-    { ...NO_ENGINE, borrowAside: (() => borrow()) as never, getTreeData: async () => TREE }
+    { ...NO_ENGINE, borrowShown: (() => borrow()) as never, getTreeData: async () => TREE }
   ).desk
   const session = createCompanionSession(
     async () => null,

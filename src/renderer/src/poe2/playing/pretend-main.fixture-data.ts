@@ -192,6 +192,7 @@ const QUIET: Main = {
     sayRoom: async () => LIVE_OFF,
     onChanged: never,
     numbers: async () => ({ status: 'not-calculated', reason: 'not-known' }),
+    lastNumbers: async () => null,
     ahead: async () => null,
     whereToGet: async () => ({ of: null, rows: [] }),
     shots: async () => [],

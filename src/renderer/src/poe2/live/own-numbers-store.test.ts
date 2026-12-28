@@ -1,7 +1,12 @@
 // @vitest-environment happy-dom
 import { act, cleanup, renderHook } from '@testing-library/react'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
-import { LIVE_OFF, type LiveState, type OwnNumbers } from '../../../../shared/poe2/live'
+import {
+  LIVE_OFF,
+  type LastOwnNumbers,
+  type LiveState,
+  type OwnNumbers
+} from '../../../../shared/poe2/live'
 import { useBuild } from '../build/current-build'
 import { usePoe2Preferences } from '../preferences/preferences-store'
 import { useLive } from './live-store'
@@ -11,6 +16,7 @@ vi.mock('../build/calculated', () => ({ engineSelection: () => ({ spec: 1 }) }))
 
 const asked: ((numbers: OwnNumbers) => void)[] = []
 const numbers = vi.fn(() => new Promise<OwnNumbers>((resolve) => asked.push(resolve)))
+const lastNumbers = vi.fn<() => Promise<LastOwnNumbers | null>>()
 const of = (reason: 'not-known' | 'replaced' | 'low-memory' | 'engine-error'): OwnNumbers => ({
   status: 'not-calculated',
   reason
@@ -27,7 +33,8 @@ beforeEach(() => {
   vi.useFakeTimers()
   numbers.mockClear()
   asked.length = 0
-  Object.assign(window, { api: { poe2Live: { numbers } } })
+  lastNumbers.mockReset().mockResolvedValue(null)
+  Object.assign(window, { api: { poe2Live: { numbers, lastNumbers } } })
   const none = { of: null, numbers: null, last: null }
   useOwnNumbers.setState({ 1: none, 2: none })
   usePoe2Preferences.setState({ character: 'build' })
@@ -101,8 +108,8 @@ it('never shows the numbers of one build under another that is told the same way
   expect(numbers).toHaveBeenCalledTimes(2)
 })
 
-const known = (life: number): OwnNumbers =>
-  ({ status: 'calculated', stats: { resources: { life } } }) as unknown as OwnNumbers
+const known = (life: number): LastOwnNumbers =>
+  ({ status: 'calculated', stats: { resources: { life } } }) as unknown as LastOwnNumbers
 
 it('asks again when main let go of the question and nothing newer was asked', async () => {
   const { result } = renderHook(() => useOwnMeasuring())
@@ -150,6 +157,36 @@ it('keeps the last numbers while it measures again, never those of another build
     useBuild.setState(other as unknown as Parameters<typeof useBuild.setState>[0])
   })
   expect(result.current).toEqual({ numbers: null, isMeasuring: true })
+})
+
+it('shows those of before the app was closed until the new ones come, and never in their place', async () => {
+  const use = (key: string): void =>
+    act(() => {
+      const next = { build: { source: { importedAt: key } }, told: { key } }
+      useBuild.setState(next as unknown as Parameters<typeof useBuild.setState>[0])
+    })
+  lastNumbers.mockResolvedValue(known(700))
+  use('kept')
+  reach(70)
+  const { result } = renderHook(() => useOwnMeasuring())
+  await wait(0)
+  expect(numbers).not.toHaveBeenCalled()
+  expect(result.current).toEqual({ numbers: null, isMeasuring: true, last: known(700) })
+  await wait(1200)
+  await answer(0, known(800))
+  expect(result.current).toEqual({ numbers: known(800), isMeasuring: false })
+
+  // The file answers after the engine did, and one of another build is not told of this one.
+  let late: (numbers: LastOwnNumbers) => void = () => {}
+  lastNumbers.mockReturnValue(new Promise((resolve) => (late = resolve)))
+  use('slow file')
+  await wait(1200)
+  await answer(1, known(900))
+  await act(async () => late(known(700)))
+  reach(71)
+  expect(result.current.last).toEqual(known(900))
+  use('another')
+  expect(result.current.last).toBeUndefined()
 })
 
 it('measures each set of weapons apart, and never shows one as the other', async () => {

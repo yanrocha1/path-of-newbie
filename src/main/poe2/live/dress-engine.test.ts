@@ -152,14 +152,15 @@ describe.runIf(process.platform === 'win32')('another piece on the person', () =
   it('says the same of an item when the engine closes while it puts the pieces on', async () => {
     const person = PEOPLE[2]!
     const calm = await withService((service) => told(service, person))
-    const { swapItem } = PobEngineController.prototype
-    const putOn = vi.spyOn(PobEngineController.prototype, 'swapItem')
-    putOn.mockImplementationOnce(function (this: PobEngineController, piece) {
-      const asked = swapItem.call(this, piece)
+    const { swapItems } = PobEngineController.prototype
+    const putOn = vi.spyOn(PobEngineController.prototype, 'swapItems')
+    putOn.mockImplementationOnce(function (this: PobEngineController, pieces) {
+      const asked = swapItems.call(this, pieces)
       process.kill(this.getStatus().pid!)
       return asked
     })
     const fell = await withService((service) => told(service, person))
+    expect(putOn).toHaveBeenCalled()
     putOn.mockRestore()
     expect(calm.ring?.reading.status).toBe('calculated')
     expect(fell).toEqual(calm)

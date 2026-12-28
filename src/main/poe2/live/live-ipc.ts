@@ -10,7 +10,6 @@ import { sendToTrustedUIRenderer } from '../../ipc/ui'
 import type { Poe2BuildStore } from '../build/build-store'
 import { getPobEngineResourcePaths } from '../engine/pob-engine-paths'
 import { plannerGameDataReader } from '../build/planner-game-data'
-import type { PobEngineService } from '../engine/pob-engine-service'
 import { appPersonFolders } from '../game-files/app-person-folders'
 import { atlasIdsOnce } from '../atlas/bundled-atlas'
 import { betweenCharacters } from './between-characters'
@@ -22,8 +21,10 @@ import { registerAhead } from './ahead-ipc'
 import { lookAhead } from './look-ahead'
 import { createLiveDesk } from './live-desk'
 import type { LiveDesk } from './live-desk-type'
+import type { LiveEngine } from './live-engine'
 import { onlyApp, quietly } from './live-ipc-guards'
 import { findLogIn, mayReadLog } from './log-places'
+import { lastNumbersBook } from './last-numbers'
 import { liveTelling, mayTellAi } from './live-telling'
 import { personForAi } from './person-for-ai'
 import type { PersonNow } from '../build-tools/choose-build'
@@ -42,7 +43,8 @@ import { withJewelHands } from './jewel-hands'
 import { ownPieces } from './own-pieces'
 import { missedBuild, playedKey, playedReader } from './played'
 import { tellUsedBuild } from './tell-used-build'
-import { personNow, weaponSetAsked } from './person-now'
+import { registerNumbers } from './numbers-ipc'
+import { personNow } from './person-now'
 import { characterShots, forgetPerson } from './character-shots'
 import { wearCopied } from './wear-copied'
 import { personAlong } from '../use-build/goes-along'
@@ -70,10 +72,7 @@ export function registerPoe2Live(
     | 'openKept'
     | 'getUserDataDir'
   >,
-  service: Pick<
-    PobEngineService,
-    'borrowAside' | 'hurryAside' | 'borrowAs' | 'prepareAs' | 'readAs' | 'readAside' | 'getTreeData'
-  >,
+  service: LiveEngine,
   /** Brings the app's window to the front: what the person has to answer is there. */
   showApp: () => void = () => {}
 ): {
@@ -215,20 +214,19 @@ export function registerPoe2Live(
     onPlayed.forEach((listener) => listener(character))
   )
 
-  const { numbers, ownOf } = personNow({
+  const last = lastNumbersBook(folder)
+  const { numbers, lastNumbers, ownOf } = personNow({
     desk,
     pieces: counted.texts,
     played,
     buildId: () => buildId,
     measure: ownNumbers(service, gameData),
-    measured: () => makeReady()
+    measured: () => makeReady(),
+    last
   })
-  const shots = characterShots({ folder, desk, played, pieces: counted.texts, numbers })
+  const shots = characterShots({ folder, desk, played, pieces: counted.texts, numbers, last })
   shots.forgetWhenOff(ready)
-  ipcMain.handle(POE2_LIVE_CHANNELS.numbers, async (event, weaponSet: unknown) => {
-    onlyApp(event)
-    return quietly(numbers(weaponSetAsked(weaponSet)))
-  })
+  registerNumbers({ ready, numbers, lastNumbers })
   tellLiveFrom(
     liveTelling({
       state: desk.state,

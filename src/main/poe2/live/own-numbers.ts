@@ -15,6 +15,7 @@ import { jewelsLeftOut } from './jewels-left-out'
 import { ownOnlyXml, progressAt, type Progress } from './own-only-xml'
 import type { EnteredAt } from '../../../shared/poe2/live/entered-at'
 import type { PassivePoints } from './passive-points'
+import { putOn } from './put-on'
 
 export type OwnCharacter = {
   readonly level: number
@@ -79,7 +80,7 @@ export function onlyKnown(
 /** The numbers of the person as they are now: their level, their points and the pieces they said they
  *  wear, with the skills of the build their level allows. Without any piece there is no honest one. */
 export function ownNumbers(
-  service: Pick<PobEngineService, 'borrowAside'>,
+  service: Pick<PobEngineService, 'borrowShown'>,
   gameData: () => Promise<PlannerGameData> = plannerGameDataReader(
     getPobEngineResourcePaths().pobRoot
   )
@@ -104,7 +105,7 @@ export function ownNumbers(
     }
     const game = await gameData()
     const progress = progressAt(own.level)
-    const measured = await service.borrowAside<OwnNumbers>(async (engine, saved, isAwaited) => {
+    const measured = await service.borrowShown<OwnNumbers>(async (engine, saved, isAwaited) => {
       // While this waited for its turn the person took another point.
       if (mine !== asked[weaponSet]) {
         return { status: 'not-calculated', reason: 'replaced' }
@@ -123,19 +124,13 @@ export function ownNumbers(
         let { stats } = (
           await engine.selectPhase(withSkills && skillSet ? { ...phase, skillSet } : phase)
         ).data
-        const unread: OwnSlot[] = []
-        for (const { slot, text } of worn) {
-          if (isAwaited()) {
-            return GAVE_WAY
-          }
-          try {
-            stats = (await engine.swapItem({ slot, raw: text })).data.stats
-          } catch (error) {
-            // The place stays empty, and the screen says so.
-            unread.push(slot)
-            console.error('[poe2] a worn piece was not measured', slot, error)
-          }
+        const on = await putOn(engine, worn, isAwaited)
+        if (!on) {
+          return GAVE_WAY
         }
+        // The place of an unread one stays empty, and the screen says so.
+        const { unread } = on
+        stats = on.stats ?? stats
         if (stats.phase.activeWeaponSet !== weaponSet) {
           if (isAwaited()) {
             return GAVE_WAY

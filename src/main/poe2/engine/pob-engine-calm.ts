@@ -60,37 +60,45 @@ export class EngineCalm {
     this.hurriedAt = performance.now()
   }
 
-  /** Does it once nobody copies, and again from the start each time it gave way. */
+  /** Does it once nobody copies, and again from the start each time it gave way. `isShown`: somebody
+   *  looks at it, so only a copied item goes before it. */
   async aside<T>(
     work: (isAwaited: () => boolean) => Promise<T | typeof GAVE_WAY>,
-    patience?: Patience
+    patience?: Patience,
+    isShown = false
   ): Promise<T> {
     const askedAt = performance.now()
     const last = (): number =>
       askedAt <= this.hurriedAt + ASKED_WITH_HURRY_MS ? this.hurriedAt + MOST_WAIT_MS : Infinity
     const first = patience && !patience.isInARow ? SOON_MS : QUIET_MS
     for (let calm = first; ; calm = Math.min(Math.max(calm * 2, QUIET_MS), MOST_QUIET_MS)) {
-      await this.quiet(calm, last, patience)
-      const done = await work(() => this.isWaitedFor() && performance.now() < last())
+      await this.quiet(calm, last, isShown, patience)
+      const done = await work(() => this.isWaitedFor(isShown) && performance.now() < last())
       if (done !== GAVE_WAY) {
         return done as T
       }
     }
   }
 
-  private isWaitedFor(): boolean {
-    return this.awaited > 0 || this.asked > 0 || this.arriving > 0
+  private isWaitedFor(isShown: boolean): boolean {
+    return this.awaited > 0 || (!isShown && (this.asked > 0 || this.arriving > 0))
   }
 
-  private async quiet(calm: number, last: () => number, patience?: Patience): Promise<void> {
+  private async quiet(
+    calm: number,
+    last: () => number,
+    isShown: boolean,
+    patience?: Patience
+  ): Promise<void> {
     for (;;) {
       patience?.signal.throwIfAborted()
       const now = performance.now()
       // Not every answer comes from the engine.
       const answeredAt = Math.max(this.answeredAt, patience?.since ?? -Infinity)
-      const free = this.isWaitedFor()
+      const servedAt = isShown ? -Infinity : this.servedAt
+      const free = this.isWaitedFor(isShown)
         ? Infinity
-        : Math.max(answeredAt + calm, this.servedAt + NEXT_ASKED_MS)
+        : Math.max(answeredAt + calm, servedAt + NEXT_ASKED_MS)
       const until = Math.min(free, last())
       if (now >= until) {
         return

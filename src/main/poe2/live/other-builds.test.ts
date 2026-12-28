@@ -140,7 +140,8 @@ function others() {
       order.push(`load ${found.inEngine}`)
     },
     selectPhase: async () => {},
-    swapItem: async () => {},
+    swapItem: async () => ({ data: {} }),
+    swapItems: async () => ({ stats: null, unread: [] }),
     putAside: async () => void order.push('beside'),
     takeBack: async () => order.push('back') > 0,
     read: async (reading: (send: () => Promise<object>) => unknown) =>
@@ -151,8 +152,7 @@ function others() {
       })
   }
   const dressed = new DressedEngine({
-    inTurn: (task) => turns.take(task, false),
-    inTurnFirst: (task) => turns.take(task, true),
+    inTurn: (task, of) => turns.take(task, of),
     readyBuild: async () => ({ xml: '', fp: 'a', phase: {}, arrival: 1 }),
     canRunWorker: async () => true,
     isLatest: () => true,

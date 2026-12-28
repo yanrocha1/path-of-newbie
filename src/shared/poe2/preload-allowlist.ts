@@ -205,6 +205,8 @@ export const POE2_ALLOWED_PRELOAD_API: Readonly<Record<string, readonly string[]
     'levelDone',
     'onChanged',
     'numbers',
+    // Those measured last, kept on this PC. It takes which set of weapons and only reads.
+    'lastNumbers',
     // What the build will ask of the person, and where to get it. Both take nothing and only read.
     'ahead',
     'whereToGet',

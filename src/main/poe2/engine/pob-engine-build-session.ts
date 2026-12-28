@@ -6,7 +6,7 @@ import {
   type Poe2EngineRequestBody
 } from './pob-engine-worker-session'
 
-type SwapOp = 'swapItem' | 'swapNode' | 'swapSupport'
+type SwapOp = 'swapItem' | 'swapItems' | 'swapNode' | 'swapSupport'
 type SwapRequest = Extract<Poe2EngineRequestBody, { op: SwapOp }>
 type Held = {
   readonly xml: string | null
@@ -123,6 +123,7 @@ export class PobEngineBuildSession extends PobEngineWorkerSession {
       this.swaps = []
     } else if (
       request.op === 'swapItem' ||
+      request.op === 'swapItems' ||
       request.op === 'swapNode' ||
       request.op === 'swapSupport'
     ) {

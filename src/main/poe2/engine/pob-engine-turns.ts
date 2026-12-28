@@ -1,16 +1,22 @@
-/** One at a time, in the order they came: only a copied item goes before all that still waits. */
+/** A copied item goes before all that still waits, and the person's numbers on the screen before the rest. */
+export type TurnOf = 'item' | 'numbers' | 'rest'
+const ORDER: readonly TurnOf[] = ['item', 'numbers', 'rest']
+
+/** One at a time, and those of the same kind in the order they came. */
 export class EngineTurns {
-  private readonly first: (() => Promise<void>)[] = []
-  private readonly rest: (() => Promise<void>)[] = []
+  private readonly waiting: Record<TurnOf, (() => Promise<void>)[]> = {
+    item: [],
+    numbers: [],
+    rest: []
+  }
   private isBusy = false
 
   constructor(private readonly asked: () => void = () => {}) {}
 
-  take<T>(task: () => Promise<T>, isFirst: boolean): Promise<T> {
+  take<T>(task: () => Promise<T>, of: TurnOf = 'rest'): Promise<T> {
     this.asked()
     return new Promise<T>((resolve, reject) => {
-      const waiting = isFirst ? this.first : this.rest
-      waiting.push(() => Promise.resolve().then(task).then(resolve, reject))
+      this.waiting[of].push(() => Promise.resolve().then(task).then(resolve, reject))
       void this.run()
     })
   }
@@ -27,6 +33,7 @@ export class EngineTurns {
   }
 
   private next(): (() => Promise<void>) | undefined {
-    return this.first.shift() ?? this.rest.shift()
+    const of = ORDER.find((kind) => this.waiting[kind].length > 0)
+    return of && this.waiting[of].shift()
   }
 }

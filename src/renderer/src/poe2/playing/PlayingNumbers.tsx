@@ -71,7 +71,7 @@ export function PlayingNumbers({ view, texts, act }: PlayingPart): React.JSX.Ele
       {/* Once: there is no room for the word in each place. */}
       {calculating ? (
         <p role="status" className="updating">
-          {t(isFirst ? 'calculating' : 'numbersUpdating')}
+          {t(isFirst ? 'calculating' : numbersAre === 'mine' ? 'numbersLast' : 'numbersUpdating')}
         </p>
       ) : null}
       {numbersAre === 'no-pieces' && !unsaid?.pieces ? (

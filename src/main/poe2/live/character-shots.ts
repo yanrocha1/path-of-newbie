@@ -27,9 +27,11 @@ export function characterShots(of: {
   readonly played: () => Promise<Played>
   readonly pieces: () => Promise<readonly WornPiece[]>
   readonly numbers: () => Promise<OwnNumbers>
+  /** Erased with the shots, for the same reasons. */
+  readonly last: { readonly forget: () => Promise<void> }
   readonly wait?: number
 }) {
-  const { folder, desk, played, pieces, numbers, wait = WAIT_MS } = of
+  const { folder, desk, played, pieces, numbers, last, wait = WAIT_MS } = of
   const book = shotBook(folder)
   let timer: NodeJS.Timeout | undefined
 
@@ -87,9 +89,9 @@ export function characterShots(of: {
     )
   })
   /** With the game no longer followed nothing says whose they are. */
-  function forget(): Promise<void> {
+  async function forget(): Promise<void> {
     clearTimeout(timer)
-    return book.forget()
+    await Promise.all([book.forget(), last.forget()])
   }
   return {
     look,

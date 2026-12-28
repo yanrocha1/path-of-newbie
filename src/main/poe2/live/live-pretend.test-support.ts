@@ -110,6 +110,7 @@ export function pretendLog(from = '2026/12/01 10:00:00') {
 /** An engine with no room to answer anything. */
 export const NO_ENGINE: Parameters<typeof registerPoe2Live>[1] = {
   borrowAside: async () => ({ reason: 'low-memory' }),
+  borrowShown: async () => ({ reason: 'low-memory' }),
   hurryAside: () => {},
   prepareAs: async () => {},
   borrowAs: async () => ({ reason: 'low-memory' }),

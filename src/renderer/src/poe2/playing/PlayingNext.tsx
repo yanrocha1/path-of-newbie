@@ -76,7 +76,7 @@ export function PlayingNext(
                       : isAsking
                         ? 'playHowMany'
                         : stop
-                          ? stop === 'check'
+                          ? stop !== 'stopped'
                             ? 'setCheckFirst'
                             : 'setBackFirst'
                           : 'playBuildWhole'

@@ -78,7 +78,12 @@ function fullSet(tree: Poe2CompactTree): {
 }
 
 /** `rooms`: what they read in the game of each set. */
-export async function showFullSet(story: Story, rooms?: SaidRooms): Promise<void> {
+export async function showFullSet(
+  story: Story,
+  rooms?: SaidRooms,
+  /** At 80 they have more points than the levels give. */
+  level = 83
+): Promise<void> {
   prepare({ card: null, tab: 'playing', ...story })
   const tree = (await import('../../../../../resources/poe2-trees/1_0.json'))
     .default as unknown as Poe2CompactTree
@@ -94,7 +99,7 @@ export async function showFullSet(story: Story, rooms?: SaidRooms): Promise<void
     loaded: true
   })
   const game: Poe2LiveCharacter = {
-    level: 83,
+    level,
     taken,
     source: 'game-log',
     at: '2026-01-01T00:00:00Z',

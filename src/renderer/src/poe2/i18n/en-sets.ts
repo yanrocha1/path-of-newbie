@@ -21,6 +21,8 @@ export const enSets: Record<keyof typeof ptSets, string> = {
   setReturnsIt: 'It comes back later.',
   setNoWhich: 'The app cannot tell which.',
   setCheck: 'Set {set}: check in the game how many points still fit.',
+  setLost: 'The app lost count of the sets. Enter how many points the game still lets you put:',
+  setRoomLost: 'The app lost count: what the game shows is what counts.',
   setTell: 'Enter it',
   setCheckFirst: 'Check the game to go on',
   setTight: 'Set {set}: {open} of the {all} still missing fit. Refund {n} for the rest.',

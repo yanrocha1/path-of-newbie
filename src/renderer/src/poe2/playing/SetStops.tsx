@@ -1,3 +1,4 @@
+import React from 'react'
 import type { WeaponSet } from '../../../../shared/poe2/live/said-rooms'
 import type { PlayingSetNow, PlayingSetsNow } from '../../../../shared/poe2/windows/playing-sets'
 import type { Poe2Texts } from '../i18n/texts'
@@ -9,8 +10,14 @@ const SETS = [1, 2] as const
 const isStopped = ({ free = 0 }: PlayingSetNow): boolean => free > 0
 
 /** `check`: only the number of the game may tell whether something is in the way. */
-export const stopsIn = (now: PlayingSetsNow | undefined): 'stopped' | 'check' | null =>
-  now?.some(isStopped) ? 'stopped' : now?.some(({ check }) => check) ? 'check' : null
+export const stopsIn = (now: PlayingSetsNow | undefined): 'lost' | 'stopped' | 'check' | null =>
+  now?.some(({ lost }) => lost)
+    ? 'lost'
+    : now?.some(isStopped)
+      ? 'stopped'
+      : now?.some(({ check }) => check)
+        ? 'check'
+        : null
 
 /** Why a set of weapons does not go on and what to do for it, in a line each; while the person looks at
  *  the points to give back, only how to. */
@@ -36,6 +43,25 @@ export function SetStops(props: {
           </span>
         </p>
         <p className="set-wait">{t('setCost')}</p>
+      </div>
+    )
+  }
+  if (stopsIn(now) === 'lost') {
+    return (
+      <div className="set-stops">
+        <p>
+          <span>
+            {t('setLost')}
+            {SETS.filter((set) => !now[set - 1]!.said).map((set) => (
+              <React.Fragment key={set}>
+                {' '}
+                <button type="button" onClick={() => ahead.ask(set)}>
+                  {t('setShort', { n: set })}
+                </button>
+              </React.Fragment>
+            ))}
+          </span>
+        </p>
       </div>
     )
   }

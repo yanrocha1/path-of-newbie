@@ -375,14 +375,9 @@
   }
 }
 
-@container panel (max-width: 860px) {
-  .poe2 .lv-way .lv-views {
-    margin-block: -9px 3px;
-  }
-  .poe2 .lv-way .title-line:has(.lv-views) > :not(.lv-views) {
-    translate: 0 -6px;
-  }
-  /* Beside the longest title there is room for the symbols alone; the name is in their hint. */
+/* Beside the longest title there is room for the symbols alone, before the face of the class; the
+   name is in their hint. */
+@container panel (max-width: 1000px) {
   .poe2 .lv-atlas .lv-views span {
     position: absolute;
     clip-path: inset(50%);
@@ -390,6 +385,14 @@
   .poe2 .lv-atlas .lv-views button {
     min-width: 38px;
     justify-content: center;
+  }
+}
+@container panel (max-width: 860px) {
+  .poe2 .lv-way .lv-views {
+    margin-block: -9px 3px;
+  }
+  .poe2 .lv-way .title-line:has(.lv-views) > :not(.lv-views) {
+    translate: 0 -6px;
   }
   .poe2 .ll-room {
     padding-inline: var(--poe2-space-4);

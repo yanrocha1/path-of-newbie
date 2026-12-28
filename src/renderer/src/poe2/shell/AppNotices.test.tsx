@@ -89,9 +89,15 @@ async function seen(side: 'chat' | 'tabs'): Promise<{ shown: string[]; more: str
     more: place.querySelector('.more-notices span')?.textContent ?? ''
   }
 }
-/** Until the buttons of a notice that just came answer. */
+/** Until the buttons of a notice that just came answer. By the clock the app goes by: a timer counts whole
+ *  milliseconds, and may end a fraction before, when the app still drops the press. */
 const readIt = (): Promise<void> =>
-  act(() => new Promise<void>((resolve) => setTimeout(resolve, NOTICE_WAITS_MS)))
+  act(async () => {
+    const end = performance.now() + NOTICE_WAITS_MS
+    for (let left = NOTICE_WAITS_MS; left > 0; left = end - performance.now()) {
+      await new Promise((resolve) => setTimeout(resolve, Math.ceil(left)))
+    }
+  })
 
 beforeEach(() => {
   cleanup()

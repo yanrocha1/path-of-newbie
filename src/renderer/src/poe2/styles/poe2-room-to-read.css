@@ -162,6 +162,11 @@
   max-width: 24px;
   max-height: 24px;
 }
+.poe2 .copied-row .copied-name b {
+  font: var(--poe2-letter-2);
+  font-weight: 600;
+  letter-spacing: normal;
+}
 .poe2 .copied-line[data-line='true'] .copied-words {
   padding-block: var(--poe2-space-1);
   line-height: 1.2;

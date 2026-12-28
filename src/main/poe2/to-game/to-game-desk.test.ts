@@ -44,7 +44,7 @@ beforeEach(async () => {
     tree: async () => null,
     place: gamePlace(async () => game),
     store: {
-      listKept: async () => [{ id: kept, current: true }] as never,
+      listKept: async () => [{ id: kept, current: true }],
       getCurrent: async () => current,
       getCurrentXml: async () => '<xml/>',
       getUserDataDir: () => data,

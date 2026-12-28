@@ -18,16 +18,13 @@ import { buildFileName, digestAt, digestOf, FileInTheWay, putFile } from './game
 import type { GamePlace } from './game-place'
 import { plannedFile, type PlannedFile } from './planner-text'
 import { toGameChoices } from './to-game-choices'
-import { whichBuild, type WhichBuild } from './which-build'
+import { whichBuild, type KeptIds, type WhichBuild } from './which-build'
 import { isOfFamily, placeOf, WrittenFiles, type WrittenFile } from './written-files'
 
 const MOST_COPIES = 99
 
 export type ToGameDeskOptions = {
-  readonly store: Pick<
-    Poe2BuildStore,
-    'getCurrent' | 'getCurrentXml' | 'getUserDataDir' | 'folder' | 'listKept'
-  >
+  readonly store: Pick<Poe2BuildStore, 'getCurrent' | 'getCurrentXml' | 'folder'> & KeptIds
   readonly gameData: () => Promise<PlannerGameData>
   /** The game's tree; without it the points only have the levels of their stage. */
   readonly tree: () => Promise<Poe2CompactTree | null>

@@ -139,7 +139,10 @@ describe('a build written for the game and read again', () => {
     const url = 'https://example.com/invented'
     const file = JSON.parse(
       write(
-        { ...made, source: { kind: 'link', url, importedAt: '2026-01-01T00:00:00.000Z' } } as never,
+        {
+          ...made,
+          source: { kind: 'link', site: 'rentry.co', url, importedAt: '2026-01-01T00:00:00.000Z' }
+        },
         { about: 'Uma <b>{build} inventada' }
       )
     )

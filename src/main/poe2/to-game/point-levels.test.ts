@@ -12,7 +12,11 @@ beforeAll(async () => {
   tree = JSON.parse(await readFile(getCompactTreeJsonPath('1_0'), 'utf8'))
 })
 
-const stage = (from: number, to: number) => ({ from, to }) as LevelledStage
+const stage = (from: number, to: number): LevelledStage => ({
+  from,
+  to,
+  selection: { treeIndex: 1, skillSetId: '1', itemSetId: '1', weaponSet: 1 }
+})
 const point = (node: number, from: number, to: number, more = {}): PlannerPoint => ({
   node,
   from,

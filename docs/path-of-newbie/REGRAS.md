@@ -77,6 +77,14 @@ Valem para as pessoas e para as IAs.
 - **A IA só troca a build em uso por dois caminhos** (`src/main/poe2/use-build`): o clique da pessoa no cartão, ou, no acesso total, o pedido dela na conversa.
   - A build nova sempre entra ao lado. A antiga fica em Minhas builds com as marcas, as peças e as outras conversas dela.
 - A tela só pede ao programa o que está em `src/shared/poe2/ipc-allowlist.ts`. Item novo nessa lista precisa de motivo no pull request.
+- **A build dentro do jogo** (`src/main/poe2/to-game`) só vai com o clique da pessoa, para a subpasta `BuildPlanner` da pasta do jogo ou para a que ela escolher. O clique também deixa aquele arquivo acompanhar a build, e isso se desliga nos Ajustes.
+  - Sem clique, o app só troca o arquivo que ele escreveu, que continua como ele deixou e que é da mesma build, contando as versões que a pessoa aceitou da IA. Mexido por fora, pergunta. Apagado, não volta.
+  - O mesmo link trazido duas vezes são duas builds: o arquivo de uma só dá lugar à outra depois da pergunta.
+  - Não acompanha por atalho no lugar da pasta, nem enquanto a árvore do jogo não puder ser lida.
+  - A oferta é só para build que nunca foi levada e que não veio do planejador do jogo. Registro que não pôde ser lido não conta como "nunca", e nada é gravado por cima dele.
+  - Arquivo levado pela 0.9.0 só acompanha depois de um clique novo.
+  - A IA não tem ferramenta para isso. Uma mudança dela só chega ao arquivo que a pessoa já levou, e quando a build entra em uso: pelo clique ou, em Acesso total, pelo pedido da pessoa na conversa.
+  - O nível de cada ponto é estimado pela regra do próximo ponto do app, e a tela e o arquivo dizem isso. Arquivo que veio do planejador do jogo guarda os níveis de quem o fez.
 - **O relato de problema só sai quando a pessoa aperta Mandar** (`src/main/poe2/report`). Nunca sozinho, sem contagem de uso e sem nada que identifique o PC.
   - Vão o texto, as fotos e o nome que ela quis pôr, a versão do app e do Windows, a tela aberta e os últimos erros já sem dado pessoal. Build e conversa, só se ela marcar. O Caderno nunca vai, nem a conversa que o app abriu para aprender. "Ver o que vai junto" mostra tudo antes.
   - Vai só para o endereço https de `src/shared/poe2/report/send-address.json`. Vazio, a janela só salva arquivo.

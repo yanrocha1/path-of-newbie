@@ -75,9 +75,11 @@ export const POE2_ALLOWED_PRELOAD_API: Readonly<Record<string, readonly string[]
   // of the build changes, and undo gives back the earlier one.
   poe2Swap: ['check', 'accept', 'undo'],
   // The build written as a file of the game's own planner, from a button of the Build tab. The window
-  // gives only the words of each point and gem: the folder comes from the system's picker, opened by
-  // main, and a file the app did not write is replaced only after the person says so.
-  poe2ToGame: ['look', 'save'],
+  // gives only the words of each point and gem: the folder is the game's own, found by main, or comes
+  // from the system's picker, and a file the app did not write is replaced only after the person says
+  // so. `choose` takes one of five fixed words: turn the following on or off, the offer was seen or
+  // refused, leave a file alone.
+  poe2ToGame: ['look', 'save', 'choices', 'choose'],
   // The plan of small steps, for the same purpose. The window asks for one, may stop the search, and
   // accepts or undoes the step on its screen; the engine alone finds the changes and their numbers.
   poe2Plan: ['start', 'cancel', 'get', 'accept', 'undo', 'onChanged'],

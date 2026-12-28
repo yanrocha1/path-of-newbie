@@ -30,6 +30,7 @@ import { FilterNews } from '../session-help/FilterNews'
 import { noticesSaid, useLastNotices, type NoticeKind } from '../session-help/last-notices'
 import { VendorNews } from '../session-help/VendorNews'
 import { UnfinishedForget } from '../settings/UnfinishedForget'
+import { ToGameNotice } from '../to-game/ToGameNotice'
 import { NoticeLine } from './NoticeLine'
 import { NoticeShown } from './notice-shown'
 import { useShellPlace } from './shell-place'
@@ -70,6 +71,7 @@ const NOTICES = [
   UnrecognisedNotice,
   VendorNews,
   FilterNews,
+  ToGameNotice,
   CampaignQuestion,
   Offline,
   NewVersionNotice
@@ -96,6 +98,7 @@ const KIND = new Map<() => React.ReactNode, NoticeKind>([
   [UnrecognisedNotice, 'unrecognised'],
   [VendorNews, 'vendors'],
   [FilterNews, 'filter'],
+  [ToGameNotice, 'to-game'],
   [CampaignQuestion, 'campaign'],
   [NewVersionNotice, 'version']
 ])

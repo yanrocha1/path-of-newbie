@@ -117,9 +117,15 @@ De cima para baixo: rótulo e nome, as fases em cartões baixos, os cinco númer
 ![Dica de um aviso](visual/040/final/dica-aviso-1440.webp)
 ![Dica do mouse](visual/040/final/dica-do-mouse-1440.webp)
 
-- **Levar para o jogo** é um link ao lado do nível. Vira **Atualizar no jogo** quando a build mudou depois do arquivo gravado. A janela diz o que vai e o que não cabe antes de gravar.
+- **Levar para o jogo** é um link ao lado do nível. Gravado, vira **Em dia no jogo**, e **Atualizar no jogo** quando a build mudou depois. A janela diz o que vai e o que continua só no app, com os botões sempre à vista na janela pequena. O botão grava na pasta do jogo; **Outra pasta** é a segunda opção.
+- A oferta de ver a build dentro do jogo é um aviso como os outros, no fim da fila, só em Jogando, Build e Árvore. Aparece uma vez por build, e **Não, obrigado** vale para sempre. Depois de gravar, o mesmo lugar diz em dois passos o que fazer no jogo.
+- O arquivo que acompanha a build não avisa quando grava. Só há aviso quando alguém mexeu nele: escolher o que fazer, ou deixar como está.
 
-![Levar para o jogo](visual/041/levar-ao-jogo/janela-1440.webp)
+![A oferta](visual/no-jogo/oferta-1440.webp)
+![O que fazer no jogo](visual/no-jogo/pronto-1440.webp)
+![Levar para o jogo](visual/no-jogo/janela-1440.webp)
+![O arquivo foi mudado](visual/no-jogo/mudado-1440.webp)
+![A chave nos Ajustes](visual/no-jogo/ajustes-1440.webp)
 
 - Uma dica só (`game-tip`), que abre com mouse, teclado e toque.
 - As gemas usam a imagem do jogo; sem ela, a do mesmo suporte em outro nível; sem nenhuma, o nosso símbolo na cor da gema. A lista do que vem no app está em [GEMAS-SEM-ARTE.md](GEMAS-SEM-ARTE.md).

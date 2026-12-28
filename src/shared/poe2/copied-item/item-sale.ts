@@ -1,4 +1,5 @@
 import { shownAmount, type InCoin } from '../prices'
+import type { ListedRange } from '../trade/listed-range'
 import type { CopiedItemCard } from './copied-item'
 
 /** What the value found for a copied item says of selling it. `unknown`: there is no value, so only its
@@ -52,8 +53,11 @@ function isWorthLittle({ worth, price, head, missed = [] }: Valued): boolean {
   if (missed.length > 0) {
     return false
   }
+  // Tens that cost next to nothing and do not sell are worth even less: their age is no doubt then.
+  const isTrusted = (range: ListedRange): boolean =>
+    range.trust !== 'low' || (range.glut === true && range.why === 'old-ads')
   return worth
-    ? worth.is === 'range' && worth.trust !== 'low' && worth.atLeast !== true
+    ? worth.is === 'range' && worth.atLeast !== true && isTrusted(worth)
     : price?.is === 'price' && !price.uncertain && head !== undefined && head.rarity !== 'unique'
 }
 

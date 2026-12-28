@@ -49,7 +49,10 @@ it.each([
   // Low, and nobody can tell by how much.
   ['may-sell', range({ low: 0.2, high: 0.5, trust: 'low' })],
   ['may-sell', range({ low: 0.2, high: 0.5, trust: 'low', why: 'without-one' })],
-  ['may-sell', range({ low: 0.2, high: 0.5, trust: 'low', why: 'old-ads', glut: true })],
+  // Tens of them at next to nothing, and only their age in doubt.
+  ['leave', range({ low: 0.2, high: 0.5, trust: 'low', why: 'old-ads', glut: true })],
+  ['may-sell', range({ low: 0.2, high: 0.5, trust: 'low', why: 'old-ads' })],
+  ['may-sell', range({ low: 0.2, high: 0.5, trust: 'low', why: 'spread', glut: true })],
   ['leave', range({ low: 0.2, high: 0.5, trust: 'medium' })],
   ['may-sell', range({ low: 0.2, high: 0.2, trust: 'low', why: 'only-worse', atLeast: true })],
   // Too few, or in coins nobody can compare: that they ask little says nothing.

@@ -73,8 +73,8 @@ const ALL_NEAR = 1.2
 const MOST_BELOW = 2
 const FAR_APART = 2
 const MOSTLY = 0.5
-/** With half of them this far above, the cheapest are more likely bait than the price. */
-export const FAR_BELOW = 5
+/** With half of them this far above, the cheapest may be bait, and too low a price is the worst error. */
+const FAR_BELOW = 2
 
 /** The exact rule, as `REGRAS.md` says it: the first line that holds is the answer. */
 export function trustOf(seen: Seen): Trusted {

@@ -166,6 +166,35 @@ it.each([
   expect(saleAdvice(worth)).toEqual({ is: 'high' })
 })
 
+it.each([
+  ['three at 0.9 and the rest at 4.4', [0.9, 0.9, 0.9, ...Array.from({ length: 7 }, () => 4.4)]],
+  ['three at 5 and the rest at 24', [5, 5, 5, ...Array.from({ length: 7 }, () => 24)]]
+])('is not sure of a few cheap ones with most far above: %s', async (_what, asked) => {
+  sells(asked, 200)
+  const worth = (await worthOf(BELT)) as Range
+  expect(worth).toMatchObject({ trust: 'low', why: 'spread' })
+  expect(worth).not.toHaveProperty('sale')
+  expect(saleOf({ worth })).toBe('may-sell')
+  expect(saleAdvice(worth)).toEqual({ is: 'high' })
+})
+
+it('never shows as its price what one alone asks far above two', async () => {
+  sells([20, 20, 5000])
+  const worth = (await worthOf(BELT)) as Range
+  expect(worth).toMatchObject({ low: 20, high: 20, trust: 'low' })
+  expect(saleOf({ worth })).toBe('may-sell')
+})
+
+it('may be left when tens cost next to nothing, however old, and for no other doubt', async () => {
+  now = NOW + 5 * DAY
+  sells(BAIT, 500)
+  const worth = (await worthOf(BELT)) as Range
+  expect(worth).toMatchObject({ glut: true, trust: 'low', why: 'old-ads' })
+  expect(saleOf({ worth })).toBe('leave')
+  sells([0.1, 0.1, 0.1, 0.9, 0.9, 0.9, 0.9, 0.9, 0.9, 0.9], 500)
+  expect(saleOf({ worth: await worthOf(BELT) })).toBe('may-sell')
+})
+
 it('of ads in a coin nobody can compare, or already gone, knows nothing', async () => {
   sells([3, 3, 4, 4], 40, 'pretend-coin')
   const worth = await worthOf(BELT)

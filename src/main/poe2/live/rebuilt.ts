@@ -55,6 +55,8 @@ export type Rebuilt = {
   readonly characters: readonly RebuiltCharacter[]
   /** The one played last. */
   readonly current: string | null
+  /** By character: who it surely is among those the log names. */
+  readonly owners: ReadonlyMap<string, string>
   /** What the person's own choice of character is kept under, until the log says otherwise. */
   readonly now: string | null
   /** False from when the game is opened until it, or the person, tells which one is played. */

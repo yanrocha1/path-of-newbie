@@ -8,15 +8,15 @@ export const enLive: Record<keyof typeof ptLive, string> = {
     'The game itself writes what happens to a file of its own, on your PC. With this on, the app reads that file and your tree moves along with you.',
   liveReads: 'What the app uses',
   liveReadsText:
-    'Your level, the passive points you take or give back, the rewards of the campaign, when your character dies, and when the game is open.',
+    'Your level, the passive points you take or give back, the rewards of the campaign, the maps you go into, when your character dies, and when the game is open.',
   liveNever: 'What it throws away at once',
   liveNeverText: 'Conversations, players’ names and everything else in the file.',
   liveStays: 'Where it goes',
   liveStaysText:
-    'It stays on this PC. Only when you ask something, your class, level, points and the items you kept go along to the AI you chose. You can turn this off in Settings.',
+    'It stays on this PC. Only when you ask something, your class, level, points, the items you kept and how your last maps went go along to the AI you chose. You can turn this off in Settings.',
   liveAi: 'The AI knows how I am in the game',
   liveAiText:
-    'When you ask something, your class, level, points and the items you kept go along. Off, nothing more is sent; what already went stays in that conversation.',
+    'When you ask something, your class, level, points, the items you kept and how your last maps went go along. Off, nothing more is sent; what already went stays in that conversation.',
   liveAiAsk: 'May the AI know how you are in the game?',
   liveAiYes: 'Yes',
   liveAiNo: 'No',

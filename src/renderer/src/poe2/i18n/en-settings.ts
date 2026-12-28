@@ -64,6 +64,8 @@ export const enSettings: Record<keyof typeof ptSettings, string> = {
   setSecondText: 'Shows only the essentials, to keep beside the game.',
   setSecondNeeds: 'Bring a build to use it.',
   setHideSpoilers: 'Hide spoilers',
+  setLastMap: 'Last map',
+  setLastMapText: 'In the endgame, Playing shows how long it took and how many times you died.',
   setHideSpoilersText: 'The AI does not tell names of bosses, places or the story.',
   setSizes: 'Sizes',
   setChatText: 'Conversation text',

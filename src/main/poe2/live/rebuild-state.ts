@@ -219,6 +219,12 @@ export class RebuildState {
       characters: [...this.threads.values()].map((thread) => this.characterOf(thread)),
       current,
       owner: this.ownerNow(current),
+      owners: new Map(
+        [...this.threads.values()].flatMap((thread) => {
+          const who = this.ownerOf(thread)
+          return who === null ? [] : [[thread.key, who] as const]
+        })
+      ),
       now: this.stretch === null ? this.opened : pickAfter(this.lastAt),
       isToldNow: this.stretch !== null || said !== undefined || this.opened === null,
       opened: this.opened,

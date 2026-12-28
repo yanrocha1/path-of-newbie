@@ -172,3 +172,4 @@ Valem para as pessoas e para as IAs.
 - A nossa parte é MIT, como a do Orca e a do Path of Building. Quem manda código aceita essa licença.
 - Chave, senha, arquivo de login e dado de jogador (conta, personagem, conversa, registro do jogo) nunca entram, nem em teste, foto ou issue. Use sempre gente inventada.
 - Publicar uma versão do app é decisão de quem cuida do projeto.
+- Versão que muda uma tela das fotos do `README.md` ou traz função nova atualiza o README no mesmo ramo: o texto e as fotos de `docs/path-of-newbie/visual/readme`, em inglês e com gente inventada.

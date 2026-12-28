@@ -44,6 +44,16 @@ it('keeps the level each point went in at, with what was given back since', () =
   expect(shown(read(log.text()))?.enteredAt).toEqual({ 101: 2, 102: 3, 103: 4, 104: 6 })
 })
 
+it('takes a point told twice as of its new level once it is given back and put again', () => {
+  const log = ana().level('Ana', 'Witch', 3).take('w2', 'w2')
+  expect(shown(read(log.text()))?.enteredAt).toEqual({ 101: 2, 102: 3 })
+  // One of the two came out: the other may still be there, since the first.
+  log.level('Ana', 'Witch', 8).giveBack('w2')
+  expect(shown(read(log.text()))?.enteredAt).toEqual({ 101: 2, 102: 3 })
+  log.take('w2')
+  expect(shown(read(log.text()))?.enteredAt).toEqual({ 101: 2, 102: 8 })
+})
+
 it('keeps the places of the sets with a piece of the points missing, if each level was told', () => {
   const gap = (...levels: readonly number[]): string => {
     const log = ana().given(2)

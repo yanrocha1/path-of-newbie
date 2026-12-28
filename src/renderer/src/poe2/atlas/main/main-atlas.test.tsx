@@ -12,6 +12,7 @@ import { withGameLines } from '../atlas-from-game'
 import { changeAtlas, treeProgress } from '../atlas-progress'
 import { changeByGame, currentAtlas } from '../atlas-store'
 import { AtlasTab } from '../AtlasTab'
+import { tellGameInAtlas } from '../game-in-atlas'
 import { useAtlasPlace } from '../atlas-place'
 import { bothAtlases } from '../both-atlases.test-support'
 import { pretendPointsFile } from '../pretend-points-file.test-support'
@@ -102,6 +103,7 @@ beforeEach(async () => {
   vi.spyOn(proto, 'clientHeight', 'get').mockReturnValue(FRAME.height)
   proto.setPointerCapture = () => {}
   useLive.setState({ state: null })
+  tellGameInAtlas()
   useAtlasData.setState({ atlas: both.pt, both, pointsRead: true })
   useAtlasPlace.setState({ tree: null })
   usePoe2Preferences.setState({ language: 'pt', gameLanguage: 'pt', spoilers: true })
@@ -336,4 +338,18 @@ it('lists the next point under another that is open', async () => {
   const next = heading()
   await open(ESSENCES)
   expect(document.querySelector('.main-then li span')!.textContent).toBe(next)
+})
+
+it('neither asks for nor counts what another character took, while the person has not answered', async () => {
+  const all = ROUTE.filter(paid)
+  const [first, second, third] = all
+  await act(async () => tellGameInAtlas({ question: null, held: { main: [first!, second!] } }))
+  await frames()
+  expect(scene().byId.get(third!)).toMatchObject({ planned: 'next' })
+  expect(place()).toBe(`Próximo · 1 de ${all.length - 2}`)
+  expect(scene().byId.get(first!)).toMatchObject({ isHeld: true, marked: false })
+  // The way goes through them, so only the third is marked.
+  fireEvent.click(button(/^Já coloquei/))
+  await frames()
+  expect(treeProgress('main').placed.filter(paid)).toEqual([third])
 })

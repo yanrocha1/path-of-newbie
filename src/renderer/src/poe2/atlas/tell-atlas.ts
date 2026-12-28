@@ -9,6 +9,7 @@ import { useAtlasData } from './atlas-data'
 import { toldByGame } from './atlas-from-game'
 import { treeProgress } from './atlas-progress'
 import { currentAtlasId, tellAtlasAgain, useAtlasStore } from './atlas-store'
+import { heldByOther, useGameInAtlas } from './game-in-atlas'
 import { isAtlasInDoubt } from './atlas-whose'
 import { useCampaign } from './campaign'
 
@@ -31,7 +32,13 @@ function toldNow(): { told: string; isOpen: boolean } | null {
   const told = atlasTold(atlasWithin(atlas, spoilers), (id) => {
     const state = treeProgress(id)
     const { placed, options, plan } = state
-    return { placed, options, told: toldByGame(state), steps: planSteps(plan) }
+    return {
+      placed,
+      options,
+      told: toldByGame(state),
+      held: heldByOther(id),
+      steps: planSteps(plan)
+    }
   })
   return { told, isOpen: isTabOpen() }
 }
@@ -66,6 +73,7 @@ export function keepAiToldOfAtlas(): () => void {
     useCampaign.subscribe(saveNow),
     useAtlasData.subscribe(saveNow),
     useAtlasStore.subscribe(saveSoon),
+    useGameInAtlas.subscribe(saveSoon),
     useBuild.subscribe((now, before) => now.build !== before.build && saveSoon()),
     useShellPlace.subscribe((now, before) => {
       tellIfBack()

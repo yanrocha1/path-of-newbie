@@ -24,6 +24,11 @@ export class KeptEdits {
     await this.changeOf(importedAt, { marked })
   }
 
+  /** What they read in the game of each set of weapons, there too. */
+  async keepRooms(importedAt: string, rooms: KeptEntry['rooms']): Promise<void> {
+    await this.changeOf(importedAt, { rooms })
+  }
+
   async rename(id: string, label: string): Promise<void> {
     await this.changeList((list) =>
       this.deps.shelf.cards.has(id) ? withEntry(list, id, { label }) : null

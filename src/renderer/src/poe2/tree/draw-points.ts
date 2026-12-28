@@ -1,5 +1,6 @@
 import { gameArt, type ArtRequest, type ArtState, type FrameOf } from '../art/game-art/game-art'
 import { drawGem, drawMine } from './draw-jewel'
+import { drawLeaving } from './draw-leaving'
 import { drawSet } from './draw-set'
 import { stateOf, type SceneCell } from './scene-cells'
 import type { TreePoint, TreeScene } from './tree-scene'
@@ -41,7 +42,6 @@ const DOTS: Record<ArtState, string> = {
 }
 const BIG_DOT = '#988560'
 const EMPTY = '#17120f'
-const LEAVING = '#ff6b57'
 
 /** The least half width in pixels, so that what matters is seen from any distance. */
 const LEAST: Record<'on' | 'next' | 'later', Partial<Record<Kind, number>>> = {
@@ -113,27 +113,6 @@ function drawNoted(context: CanvasRenderingContext2D, { x, y }: TreePoint, half:
   context.fill()
   context.strokeStyle = EMPTY
   context.lineWidth = 1.5
-  context.stroke()
-}
-
-/** A point to give back: a red ring, and a minus on it for who does not see the colour. */
-function drawLeaving(context: CanvasRenderingContext2D, { x, y }: TreePoint, half: number): void {
-  context.strokeStyle = LEAVING
-  context.lineWidth = 2.4
-  context.beginPath()
-  context.arc(x, y, half + 2.5, 0, FULL_TURN)
-  context.stroke()
-  const badge = Math.max(5, half * 0.3)
-  const [atX, atY] = [x + (half + 2.5) * 0.7, y + (half + 2.5) * 0.7]
-  context.beginPath()
-  context.arc(atX, atY, badge, 0, FULL_TURN)
-  context.fillStyle = LEAVING
-  context.fill()
-  context.strokeStyle = EMPTY
-  context.lineWidth = Math.max(1.6, badge * 0.3)
-  context.beginPath()
-  context.moveTo(atX - badge * 0.55, atY)
-  context.lineTo(atX + badge * 0.55, atY)
   context.stroke()
 }
 
@@ -279,7 +258,8 @@ export function drawPoints(
   )
   const numbers: (() => void)[] = []
   const inOrder = [...planned, ...scene.marked]
-  if (inOrder.some(({ set }) => set)) {
+  const hasSets = inOrder.some(({ set }) => set)
+  if (hasSets) {
     // From far the thick rings of what they have would cover the next one.
     inOrder.sort((a, b) => Number(a.planned === 'next') - Number(b.planned === 'next'))
   }
@@ -303,7 +283,7 @@ export function drawPoints(
       drawSet(context, at, half)
     }
     if (point.leaving) {
-      drawLeaving(context, at, point.set ? half + 4 : half)
+      drawLeaving(context, at, point.set ? half + 4 : half, hasSets)
     }
     if (point.order !== undefined) {
       numbers.push(() => drawOrder(context, at, half, scale, point.order ?? 0))

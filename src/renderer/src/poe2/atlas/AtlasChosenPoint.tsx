@@ -1,5 +1,4 @@
 import {
-  pathTo,
   withoutPoint,
   type AtlasNode,
   type AtlasShownPart,
@@ -10,6 +9,7 @@ import { RuledTitle } from '../screens/Panel'
 import { Icon } from '../shell/Icon'
 import { AtlasGate } from './AtlasNextStep'
 import { askedOnWay, changeAtlas, hasPointsFor, placePath, useTreeProgress } from './atlas-progress'
+import { useHeldByOther, wayBeside } from './game-in-atlas'
 import { useAtlasWords } from './use-atlas-words'
 
 type Point = { tree: AtlasTree; node: AtlasNode; parts: readonly AtlasShownPart[] }
@@ -18,6 +18,7 @@ function PointActions({ tree, node, parts }: Point): React.JSX.Element | null {
   const { t } = useText()
   const { pointTitle } = useAtlasWords()
   const { placed, passed } = useTreeProgress(tree.id)
+  const held = useHeldByOther(tree.id)
   if (tree.starts.includes(node.id)) {
     return null
   }
@@ -35,7 +36,7 @@ function PointActions({ tree, node, parts }: Point): React.JSX.Element | null {
       </>
     )
   }
-  const path = pathTo(tree, placed, node.id)
+  const path = wayBeside(tree, placed, held, node.id)
   if (!path || !hasPointsFor(tree, [...placed, ...path])) {
     return <p className="muted">{t(path ? 'atlasNoPoints' : 'atlasNoPath')}</p>
   }

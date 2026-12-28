@@ -16,6 +16,7 @@ import { mapsSaid } from './maps-told'
 import { othersSaid } from './others-told'
 import { missingOf, takenAsSaid } from './said-points'
 import { setPath } from './set-path'
+import { LOST, setsNowSaid } from './sets-now-told'
 import { nextPointSaid, noNextSaid, setsSaid } from './sets-told'
 import { goalOf, pointsHeld } from './way-ahead'
 
@@ -135,7 +136,7 @@ function pointsSaid({ state, tree, build, pieces }: LiveFacts): Said {
   const named = (isWanted: (node: Poe2TreeNode) => boolean): readonly Said[] =>
     own.filter(isWanted).slice(0, MAX_POINTS).map(pointSaid)
   const { level } = character
-  const sets = build && setPath(build, tree, { taken: character.taken, level })
+  const sets = build && setPath(build, tree, { ...character, taken: character.taken })
   const inTree = sets?.counts.points ?? spent.size - inAscendancy
   // Before the end of the campaign its rewards are still to come.
   const unspent =
@@ -158,7 +159,7 @@ function pointsSaid({ state, tree, build, pieces }: LiveFacts): Said {
             'they marked some points as taken or not by hand, in the app, and the game did not confirm those yet'
         }
       : {}),
-    ...(sets ? { weaponSets: setsSaid(tree, sets.placed, level) } : {}),
+    ...(sets ? { weaponSets: sets.isLost ? LOST : setsSaid(tree, sets.placed, level) } : {}),
     keystones: named(({ kind }) => kind === 'keystone'),
     notables: named(({ kind, ascendancy }) => kind === 'notable' && !ascendancy),
     ...emptySockets(own, pieces),
@@ -253,15 +254,16 @@ function targetSaid({ state, tree, build, whichBuild }: LiveFacts): Said {
     taken,
     level,
     className: state.className,
-    dropped: character.marked?.dropped
+    dropped: character.marked?.dropped,
+    rooms: character.rooms,
+    setPlaces: character.setPlaces,
+    setsFull: character.setsFull,
+    enteredAt: character.enteredAt
   }
-  const goal =
-    owner && tree
-      ? goalOf(build, tree, {
-          ...owner,
-          taken: takenAsSaid(build, tree, { ...owner, said: character.said })
-        })
-      : null
+  // The very points the screens walk on from.
+  const walker = owner &&
+    tree && { ...owner, taken: takenAsSaid(build, tree, { ...owner, said: character.said }) }
+  const goal = walker && tree ? goalOf(build, tree, walker) : null
   if (!goal || !tree) {
     return { ...stages, way: 'not known' }
   }
@@ -286,6 +288,7 @@ function targetSaid({ state, tree, build, whichBuild }: LiveFacts): Said {
     nextPoint: goal.next
       ? nextPointSaid(goal.next, nodeOf(goal.next.point).stats, (id) => pointSaid(nodeOf(id)))
       : noNextSaid(goal.left),
+    ...(walker ? setsNowSaid(build, tree, walker) : {}),
     ...(goal.ahead
       ? {
           orderOfTheBuild: {

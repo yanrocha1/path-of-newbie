@@ -45,8 +45,38 @@ export function optionsAsked(
   )
 }
 
+/** Two states of one Atlas: the newest line of each point, and the points it says are out. One the person
+ *  marked by themself stays. */
+export function newerOf(
+  one: TreeState,
+  other: TreeState
+): {
+  readonly game: Readonly<Record<string, string>>
+  readonly isOut: (point: number) => boolean
+} {
+  const game = { ...one.game }
+  for (const [point, kept] of Object.entries(other.game ?? {})) {
+    if ((followedOf(other, Number(point))?.at ?? '') > (followedOf(one, Number(point))?.at ?? '')) {
+      game[point] = kept
+    }
+  }
+  const isByHand = (state: TreeState, point: number): boolean =>
+    state.placed.includes(point) && (followedOf(state, point)?.mark ?? GIVEN) === GIVEN
+  return {
+    game,
+    isOut: (point) =>
+      game[point]?.startsWith(GIVEN) === true && !isByHand(one, point) && !isByHand(other, point)
+  }
+}
+
 const isNews = (followed: Followed | null, { at, taken }: AtlasHeard): boolean =>
   !followed || at > followed.at || (at === followed.at && taken === (followed.mark === GIVEN))
+
+/** Put here as the way to another point: whose it is was never known. Older files say the other's. */
+const wasSupposed = (who: string, point: number, lines: readonly AtlasHeard[]): boolean => {
+  const own = lines.filter((line) => line.who === who)
+  return own.length > 0 && !own.some((line) => line.taken && line.point === point)
+}
 
 /** Nobody takes twice a point never given back: then it is the Atlas of another league. */
 export const isOfAnotherAtlas = (
@@ -62,6 +92,7 @@ export const isOfAnotherAtlas = (
     followed.mark !== GIVEN &&
     followed.who !== '' &&
     followed.who !== line.who &&
+    !wasSupposed(followed.who, line.point, lines) &&
     line.at > followed.at &&
     state.placed.includes(line.point) &&
     !lines.some(
@@ -70,11 +101,13 @@ export const isOfAnotherAtlas = (
   )
 }
 
-/** One tree with what the log says of it, in its order; the same state when it says nothing new. */
+/** One tree with what the log says of it, in its order; the same state when it says nothing new. `held`:
+ *  the points of another character, and no way through them is put here. */
 export function withGameLines(
   tree: AtlasGraph,
   state: TreeState,
-  lines: readonly AtlasHeard[]
+  lines: readonly AtlasHeard[],
+  held: readonly number[] = []
 ): TreeState {
   const game: Record<string, string> = { ...state.game }
   const put = new Map<number, string>()
@@ -116,12 +149,16 @@ export function withGameLines(
   for (let waiting = [...put]; waiting.length > 0;) {
     const still = waiting.filter(([point, from]) => {
       const way = onlyWayTo(tree, placed, point, barred)
-      if (!way) {
+      if (!way || way.some((id) => held.includes(id))) {
         return true
       }
       placed = placed.toSpliced(placed.indexOf(point), 0, ...way)
+      const [at = ''] = from.split('|')
       for (const id of way) {
-        game[id] = `${TAKEN}${from}`
+        // What the log itself said of it later is never put back in time.
+        if ((followedOf({ ...state, game }, id)?.at ?? '') < at) {
+          game[id] = `${TAKEN}${at}|`
+        }
         put.set(id, from)
       }
       return false

@@ -31,8 +31,15 @@ import { useFollowOffer } from './follow-offer'
 import { openPlace } from './open-place'
 import { backToTheFile, tellByHand } from './told-by-hand'
 import { levelLines } from './level-lines'
-import { clickPoint, forgetClicked, takePoint, undoClick, useLastClicked } from './click-point'
-import { markByHand, useLive } from './live-character'
+import {
+  clickPoint,
+  forgetClicked,
+  sayRoomOf,
+  takePoint,
+  undoClick,
+  useLastClicked
+} from './click-point'
+import { forgetRoomsByHand, markByHand, useLive } from './live-character'
 import { mainSkill, skillChange, type MainSkill } from './main-skill'
 import { nextShown } from './next-set'
 import { showStage, usePath } from './path-of-build'
@@ -139,6 +146,7 @@ export function usePlaying(): {
       byHand:
         path?.live.source === 'by-hand' ||
         path?.live.said !== undefined ||
+        path?.live.rooms !== undefined ||
         game?.marked !== undefined,
       ...(clicked && { clicked: { n: clicked.n, taken: clicked.taken } }),
       stage: stage && phaseName(texts, stage),
@@ -273,18 +281,22 @@ export function usePlaying(): {
         }
         break
       }
+      case 'playing-room':
+        sayRoomOf(path, asked.set, asked.open)
+        break
       case 'playing-undo':
         undoClick(path)
         break
       case 'playing-forget':
         forgetClicked()
-        if (game?.said !== undefined || game?.marked) {
+        if (game?.said !== undefined || game?.marked || game?.rooms) {
           void correctPoints(null)
         }
         if (useLive.getState().byHand[owner]) {
           markByHand(owner, { level: null, taken: null })
           tellByHand(path)
         }
+        forgetRoomsByHand(owner)
         backToTheFile(owner, path.build)
         break
       case 'playing-stage':

@@ -34,6 +34,8 @@ export const POE2_ALLOWED_PRELOAD_API: Readonly<Record<string, readonly string[]
     'renameKept',
     'linkCharacter',
     'keepMarked',
+    // The number of free points of each set of weapons, beside those points.
+    'keepRooms',
     'clear',
     'onChanged',
     'onKeptChanged',
@@ -197,6 +199,8 @@ export const POE2_ALLOWED_PRELOAD_API: Readonly<Record<string, readonly string[]
     'correct',
     'mark',
     'undoMark',
+    // One small number, of one of the two sets of weapons of the character on the screen.
+    'sayRoom',
     'playing',
     'levelDone',
     'onChanged',

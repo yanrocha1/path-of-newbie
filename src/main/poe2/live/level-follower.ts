@@ -79,7 +79,7 @@ export function levelFollower(): LevelFollower {
       }
       const one = shownIn(rebuilt)
       const build = buildOf(one)
-      const costed = withSets(points, build ?? null, one?.level ?? null)
+      const costed = withSets(points, build ?? null, one?.level ?? null, one?.enteredAt)
       const levels = levelsLookedAt(memory.levels, rebuilt.characters, costed, memory.counts)
       const seen = one && levels[one.key]
       const isNewLevel = one && seen?.level !== memory.levels?.[one.key]?.level

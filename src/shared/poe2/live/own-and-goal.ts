@@ -4,9 +4,10 @@ import { itemKind } from '../build/item-kinds'
 import { itemByItself } from '../copied-item'
 import { ITEM_SLOTS, type ItemSlot } from '../highlight-targets'
 import { canHoldTogether, type SeenPiece } from './own-pieces'
+import type { WeaponSet } from './said-rooms'
 
+export type { WeaponSet }
 export const WEAPON_SETS = [1, 2] as const
-export type WeaponSet = (typeof WEAPON_SETS)[number]
 
 /** What the person wears in a place: never a piece of the build. Only the hands change with the set. */
 export const ownPieceIn = (

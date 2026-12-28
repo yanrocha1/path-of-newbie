@@ -56,7 +56,7 @@ function withinLimits(atlas: KeptAtlas): KeptAtlas {
 }
 
 /** The atlas with the route it has now kept as it is, and its id; an empty one when it has none. */
-function setAside(atlas: KeptAtlas): { readonly atlas: KeptAtlas; readonly left: string } {
+export function setAside(atlas: KeptAtlas): { readonly atlas: KeptAtlas; readonly left: string } {
   const { routes = [] } = atlas
   const now = plansNow(atlas)
   if (routes.some(({ id }) => id === atlas.route)) {

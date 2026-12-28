@@ -1,6 +1,6 @@
 import { readLevelDone, type LevelDone } from '../live/level-news'
 import { OWN_SLOTS, type OwnSlot } from '../live/own-pieces'
-import { WEAPON_SETS, type WeaponSet } from '../live/own-and-goal'
+import { isRoom, isWeaponSet, type WeaponSet } from '../live/said-rooms'
 import { fields, oneOf, wholeOrNull } from './fields'
 import { GEAR_OF, type GearOf } from './playing-gear'
 import { MOST_POINTS, readPoint } from './playing'
@@ -32,6 +32,8 @@ export type PlayingAct =
   | { name: 'playing-take' | 'playing-drop'; id: number }
   /** Has this many points: the way is walked, or walked back, up to there. */
   | { name: 'playing-count'; value: number }
+  /** The game still lets them put so many points in this set of weapons; null is what the app counts. */
+  | { name: 'playing-room'; set: WeaponSet; open: number | null }
   | { name: 'playing-undo' }
   /** The step of the campaign in the title is done, or where it is should show. */
   | { name: 'playing-step-done' | 'playing-step-where'; step: string }
@@ -96,6 +98,12 @@ export function readPlayingAct(raw: unknown): PlayingAct | null {
       const value = wholeOrNull(from.value, MOST_POINTS)
       return value === null || value < 0 ? refuse() : { name: from.name, value }
     }
+    case 'playing-room': {
+      const { set, open } = from
+      return isWeaponSet(set) && (open === null || isRoom(open))
+        ? { name: from.name, set, open }
+        : refuse()
+    }
     case 'playing-level-done': {
       const done = readLevelDone(raw)
       return done === null ? refuse() : { name: from.name, ...done }
@@ -105,8 +113,8 @@ export function readPlayingAct(raw: unknown): PlayingAct | null {
       return whose === null ? refuse() : { name: from.name, whose }
     }
     case 'playing-weapons': {
-      const set = WEAPON_SETS.find((one) => one === from.set)
-      return set === undefined ? refuse() : { name: from.name, set }
+      const { set } = from
+      return isWeaponSet(set) ? { name: from.name, set } : refuse()
     }
     case 'playing-open': {
       const place = oneOf(PLAYING_PLACES, from.place)

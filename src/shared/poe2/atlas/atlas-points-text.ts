@@ -8,6 +8,7 @@ const isFields: Check = (value) =>
 const isText: Check = (value) => typeof value === 'string'
 const isNumber: Check = (value) => typeof value === 'number'
 const isList: Check = (value) => Array.isArray(value) && value.every(isFields)
+const isTexts: Check = (value) => Array.isArray(value) && value.every(isText)
 const isYesOrNo: Check = (value) => typeof value === 'boolean'
 const each =
   (check: Check): Check =>
@@ -32,6 +33,7 @@ const isPoints = only(
           level: isNumber,
           at: isText,
           isApart: isYesOrNo,
+          players: isTexts,
           routes: isList,
           route: isText,
           before: isText
@@ -42,7 +44,7 @@ const isPoints = only(
     guessed: each(isNumber),
     untold: isYesOrNo
   },
-  { lossSeen: isYesOrNo }
+  { lossSeen: isYesOrNo, apart: each(isTexts) }
 )
 
 /** Whether a file with this text still opens. One of another version may have more, or less. */

@@ -182,6 +182,12 @@ export const enAtlas = {
     'This Atlas is empty, but you already used another with the same class and ascendancy. The file’s name may have changed.',
   atlasAlikeYes: 'Go on with: {name}',
   atlasAlikeNo: 'No, it is another character',
+  atlasOneTitle: 'Use one Atlas?',
+  atlasOneWhy: 'By the points, {character} is in the same league.',
+  atlasOneYes: 'Yes, the same one',
+  atlasOneNo: 'No',
+  atlasAgain: 'I stopped marking: {character} took points from here again.',
+  atlasAgainSame: 'It is the same',
   atlasOwnerUnnamed: 'Unnamed',
   atlasTwinTitle: 'Is it the same build?',
   atlasTwinWhy:

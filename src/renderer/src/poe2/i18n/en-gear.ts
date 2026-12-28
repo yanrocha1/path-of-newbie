@@ -40,5 +40,6 @@ export const enGear: Record<keyof typeof ptGear, string> = {
   numbersWithSet: 'with the weapons of Set {set}',
   numbersNeedGame: 'To see your numbers, let the app follow the game.',
   numbersUpdating: 'updating',
+  numbersLast: 'the last ones worked out; updating',
   numbersNotUpdated: 'Could not update now. These are the last ones worked out.'
 }

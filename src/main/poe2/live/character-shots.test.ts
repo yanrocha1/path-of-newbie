@@ -4,6 +4,7 @@ import path from 'node:path'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import type { CharacterShots, OwnNumbers, WornPiece } from '../../../shared/poe2/live'
 import { characterShots } from './character-shots'
+import { lastNumbersBook } from './last-numbers'
 import { shotBook, type ShotOf } from './shot-book'
 
 const mocks = vi.hoisted(() => ({ handlers: new Map<string, unknown>() }))
@@ -105,6 +106,7 @@ function follow(numbers: () => Promise<OwnNumbers>) {
       }) as never,
     pieces: async () => ring('one'),
     numbers,
+    last: lastNumbersBook(folder),
     wait: 1
   })
   const read = async (): Promise<readonly CharacterShots[]> =>

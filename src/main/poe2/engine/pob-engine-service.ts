@@ -79,8 +79,7 @@ export class PobEngineService {
   /** The engine lent to others, and the person as they are now in it. */
   private readonly dressed = new DressedEngine({
     ...this.readingsHost,
-    inTurn: (task) => this.turns.take(task, false),
-    inTurnFirst: (task) => this.turns.take(task, true),
+    inTurn: (task, of) => this.turns.take(task, of),
     engine: () => this.controller,
     loaded: () => this.loadedXmlFingerprint,
     setLoaded: (what) => (this.loadedXmlFingerprint = what)
@@ -88,6 +87,7 @@ export class PobEngineService {
   readonly borrow: DressedEngine['borrow'] = (loan) => this.dressed.borrow(loan)
   readonly borrowAside: DressedEngine['borrowAside'] = (...asked) =>
     this.dressed.borrowAside(...asked)
+  readonly borrowShown: DressedEngine['borrowShown'] = (loan) => this.dressed.borrowShown(loan)
   readonly hurryAside = (): void => this.dressed.hurryAside()
   readonly prepareAs: DressedEngine['prepare'] = (dressed) => this.dressed.prepare(dressed)
   readonly borrowAs: DressedEngine['borrowAs'] = (...asked) => this.dressed.borrowAs(...asked)
@@ -339,7 +339,7 @@ export class PobEngineService {
 
   /** Somebody waits for all that is asked here: what can wait gives it the engine. */
   private inTurn<T>(task: () => Promise<T>): Promise<T> {
-    return this.dressed.whileAsked(() => this.turns.take(task, false))
+    return this.dressed.whileAsked(() => this.turns.take(task))
   }
 
   /** Once another build arrived it is only for who asked: the screens already show that one. */

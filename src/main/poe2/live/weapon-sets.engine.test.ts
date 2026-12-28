@@ -8,6 +8,7 @@ import { getPobEngineResourcePaths } from '../engine/pob-engine-paths'
 import { PobEngineService } from '../engine/pob-engine-service'
 import { ownNumbers } from './own-numbers'
 import { loadPassivePoints, type PassivePoints } from './passive-points'
+import { putOn, type PutOn } from './put-on'
 
 /** Another copy of the engine, for where the one of Windows does not open. */
 const ELSEWHERE = process.env.POE2_TEST_POB_ROOT
@@ -111,6 +112,35 @@ describe.runIf(process.platform === 'win32' || ELSEWHERE)('the numbers of each s
       expect(mine.ownPieces).toBe(weaponSet === 1 ? 2 : 1)
       expect(told(await goal(service, weaponSet))).toEqual(right)
     }
+  }, 60_000)
+
+  it('are the same with all the pieces put on at once as one at a time', async () => {
+    const service = await opened(build())
+    const pieces = [
+      { slot: 'Weapon 1', text: copied('Daggers', 'Cinquedea', ['+7 to maximum Life']) },
+      { slot: 'Belt', text: 'nonsense' },
+      { slot: 'Weapon 2', text: copied('Daggers', 'Cinquedea', FIRST) },
+      { slot: 'Ring 1', text: copied('Rings', 'Sapphire Ring', ['+50 to maximum Life']) }
+    ]
+    const found = await service.borrow(async (engine, xml) => {
+      const afresh = async (): Promise<void> => {
+        await engine.loadBuild(xml)
+        await engine.selectPhase({ ...STAGE, weaponSet: 1 })
+      }
+      await afresh()
+      const each: (PutOn<string> | null)[] = []
+      for (const piece of pieces) {
+        each.push(await putOn(engine, [piece]))
+      }
+      await afresh()
+      return { each, all: await putOn(engine, pieces) }
+    })
+    if ('reason' in found) {
+      throw new Error(found.reason)
+    }
+    expect(found.each.map((one) => one?.unread)).toEqual([[], ['Belt'], [], []])
+    expect(found.all).toEqual({ stats: found.each.at(-1)?.stats, unread: ['Belt'] })
+    expect(found.all?.stats?.resources.energyShield).toBe(100)
   }, 60_000)
 
   it('are with the strongest skill that works there', async () => {

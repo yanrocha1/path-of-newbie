@@ -72,7 +72,7 @@ export function OwnNumbersPart(): React.JSX.Element | null {
       <RuledTitle>{t('liveNow')}</RuledTitle>
       {isMeasuring ? (
         <p className="muted" role="status">
-          <Ember moving size={18} /> {t(known ? 'numbersUpdating' : 'calculating')}
+          <Ember moving size={18} /> {t(known ? 'numbersLast' : 'calculating')}
         </p>
       ) : last ? (
         <p className="muted">{t('numbersNotUpdated')}</p>

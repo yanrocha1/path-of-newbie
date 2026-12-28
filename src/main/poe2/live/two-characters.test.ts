@@ -81,8 +81,13 @@ let session: ReturnType<typeof registerPoe2Live>['session']
 const engine = {
   loadBuild: async (xml: string) => void loaded.push(xml),
   selectPhase: async (phase: { level?: number }) => void atLevels.push(phase.level),
-  swapItem: async ({ slot, raw }: { slot: string; raw: string }) =>
-    void swapped.push(`${slot}: ${headOfItem(raw).name}`),
+  swapItem: async ({ slot, raw }: { slot: string; raw: string }) => ({
+    data: { stats: null, put: swapped.push(`${slot}: ${headOfItem(raw).name}`) }
+  }),
+  swapItems: async (pieces: readonly { slot: string; raw: string }[]) => {
+    await Promise.all(pieces.map(engine.swapItem))
+    return { stats: null, unread: [] }
+  },
   read: async () => {
     await whileMeasuring()
     return { judged: {} }
@@ -123,9 +128,11 @@ beforeEach(async () => {
   store = new Poe2BuildStore({ userDataDir: root })
   await store.importText(LICH, 'Lich.xml')
   await store.importText(MONK, 'Monk.xml')
+  const lend = (async (loan: (one: unknown, xml: string, isAwaited: () => boolean) => unknown) =>
+    loan(engine, (await store.getSaved())!.xml!, () => false)) as never
   service = {
-    borrowAside: (async (loan: (one: unknown, xml: string, isAwaited: () => boolean) => unknown) =>
-      loan(engine, (await store.getSaved())!.xml!, () => false)) as never,
+    borrowAside: lend,
+    borrowShown: lend,
     hurryAside: () => {},
     prepareAs: async () => {},
     borrowAs: (async (

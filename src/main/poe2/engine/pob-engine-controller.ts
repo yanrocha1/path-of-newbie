@@ -8,6 +8,7 @@ import {
   type Poe2LeafNodeCandidate,
   type Poe2NodeSwapParams,
   type Poe2PhaseSelection,
+  type Poe2PiecesToWear,
   type Poe2SupportSwapParams
 } from '../../../shared/poe2/engine'
 import {
@@ -188,6 +189,21 @@ export class PobEngineController {
     options?: { timeoutMs?: number }
   ): Promise<PobEngineCallResult<Poe2EnginePhaseSnapshot>> {
     return this.snapshot({ op: 'swapItem', params }, options?.timeoutMs)
+  }
+
+  /** All of them with the numbers worked out once. `unread`: the places of those PoB does not read,
+   *  left as they were. */
+  async swapItems(
+    items: Poe2PiecesToWear['items']
+  ): Promise<{ readonly stats: Poe2CalculatedStats; readonly unread: readonly string[] }> {
+    return this.enqueue(async () => {
+      const { data } = await this.session.send<unknown>({ op: 'swapItems', params: { items } })
+      const { unread } = (data ?? {}) as { readonly unread?: unknown }
+      return {
+        stats: normalizeEngineSnapshot(data).stats,
+        unread: Array.isArray(unread) ? unread.map(String) : []
+      }
+    })
   }
 
   async swapNode(

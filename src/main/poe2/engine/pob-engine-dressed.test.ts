@@ -36,8 +36,7 @@ function dressedEngine() {
     }
   }
   const dressed = new DressedEngine({
-    inTurn: (task) => turns.take(task, false),
-    inTurnFirst: (task) => turns.take(task, true),
+    inTurn: (task, of) => turns.take(task, of),
     readyBuild: async () => ({ xml: '', fp: 'a', phase: {}, arrival: 1 }),
     canRunWorker: async () => true,
     isLatest: () => true,
@@ -170,6 +169,26 @@ it('lets a copied item go before what can wait, which begins again when nobody c
   expect(await numbers).toBe('numbers')
   expect(order).toEqual(['begins', 'item', 'begins', 'ends'])
 })
+
+it('gives the numbers on the screen their turn before the rest, and after a copied item', async () => {
+  const { dressed, person } = dressedEngine()
+  const order: string[] = []
+  let free = (): void => {}
+  const busy = dressed.borrow(() => new Promise<void>((resolve) => (free = resolve)))
+  const rest = [
+    dressed.readAs(person('someone'), async (send) => {
+      await send({ op: 'recalc' })
+      order.push('filter')
+    }),
+    dressed.borrowAside(async () => order.push('aside')),
+    dressed.borrowShown(async () => order.push('numbers'))
+  ]
+  await new Promise((resolve) => setTimeout(resolve, 20))
+  const copied = dressed.borrowAs(person('me'), now(), async () => order.push('item'))
+  free()
+  await Promise.all([busy, copied, ...rest])
+  expect(order.slice(0, 2)).toEqual(['item', 'numbers'])
+}, 15_000)
 
 it('keeps what can wait for after the copying, however long that takes', async () => {
   vi.useFakeTimers()

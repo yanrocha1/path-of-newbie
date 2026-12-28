@@ -1,9 +1,9 @@
 import { isJewelSlot, jewelsOf, type OwnPlace } from '../../../shared/poe2/live'
-import { hasFallen } from '../engine/pob-engine-guard'
 import type { DressedBuild } from '../engine/pob-engine-loan'
 import { fingerprintXml } from '../engine/pob-engine-xml'
 import { ownBuildXml } from './own-build-xml'
 import type { OwnForCopied } from './own-copied'
+import { putOn } from './put-on'
 
 /** The person as they are now, and which of their pieces the engine could read. A copied item and what
  *  to look for both go by this, so one never loads again what the other left there. */
@@ -33,25 +33,11 @@ export function dressedAs(own: OwnForCopied): DressedBuild<readonly OwnPlace[]> 
       // It also takes off all that was put on since the build was loaded.
       await engine.selectPhase(phase)
       const mine: OwnPlace[] = jewels.map(({ slot }) => slot)
-      for (const { slot, text: raw } of pieces) {
-        if (isJewelSlot(slot)) {
-          continue
-        }
-        if (isAwaited?.()) {
-          break
-        }
-        try {
-          await engine.swapItem({ slot, raw })
-          mine.push(slot)
-        } catch (error) {
-          // What was already on them went with it: skipped, they would be left with nothing on.
-          if (hasFallen(error)) {
-            throw error
-          }
-          console.error('[poe2] a worn piece was not measured', slot, error)
-        }
-      }
-      return mine
+      const worn = pieces.filter(({ slot }) => !isJewelSlot(slot))
+      const on = await putOn(engine, worn, isAwaited)
+      return on
+        ? [...mine, ...worn.map(({ slot }) => slot).filter((slot) => !on.unread.includes(slot))]
+        : mine
     }
   }
 }

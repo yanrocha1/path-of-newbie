@@ -799,12 +799,12 @@ local function restoreSnapshot(build, snapshot)
 end
 
 -- A swap that fails half way leaves nothing behind.
-local function simulate(build, change)
+local function simulate(build, change, isCalculated)
 	local snapshot = takeSnapshot(build)
 	local ok, err = pcall(function()
 		change()
-		build.buildFlag = true
-		nextFrame()
+		build.buildFlag = build.buildFlag or not isCalculated
+		if build.buildFlag then nextFrame() end
 	end)
 	if not ok then
 		restoreSnapshot(build, snapshot)
@@ -878,6 +878,48 @@ function api_swap_item(jsonPayload)
 			end
 			build.itemsTab:PopulateSlots()
 		end)
+	end)
+	return toJson(ok and res or { ok = false, error = tostring(res) })
+end
+
+-- poe2: several pieces at once, with the numbers worked out once and not again after each. They go in one by one, as
+-- `api_swap_item` puts them. A piece PoB does not read leaves its place as it was, and is told in `unread`.
+function api_swap_items(jsonPayload)
+	local ok, res = pcall(function()
+		local build = assert(state.build, "build nao carregada")
+		local items, unread = build.itemsTab, {}
+		local function chosen()
+			local ids = {}
+			for name, slot in pairs(items.slots) do ids[#ids + 1] = name .. "=" .. (slot.selItemId or 0) end
+			table.sort(ids)
+			return table.concat(ids, ",")
+		end
+		local snapshot = simulate(build, function()
+			for _, piece in ipairs((dkjson.decode(jsonPayload) or {}).items or {}) do
+				local slotCtl = items.slots[piece.slot or ""]
+				local isRead, item = pcall(function() return new("Item"):Item(piece.raw) end)
+				if slotCtl and isRead and item and item.base then
+					items:AddItem(item, true)
+					slotCtl:SetSelItemId(item.id)
+					items:PopulateSlots()
+					-- The skills of the pieces join the list in the order the pieces came.
+					if item.grantedSkills and item.grantedSkills[1] then
+						build.buildFlag = true
+						nextFrame()
+					end
+				else
+					unread[#unread + 1] = tostring(piece.slot)
+				end
+			end
+			build.buildFlag = true
+			nextFrame()
+			-- What fits in a hand depends on what the other pieces give, known only now.
+			local before = chosen()
+			items:PopulateSlots()
+			build.buildFlag = chosen() ~= before
+		end, true)
+		snapshot.unread = unread
+		return snapshot
 	end)
 	return toJson(ok and res or { ok = false, error = tostring(res) })
 end

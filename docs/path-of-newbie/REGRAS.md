@@ -22,6 +22,7 @@ Valem para as pessoas e para as IAs.
 - **A arte, os nomes e os textos do jogo são da GGG.** Estão aqui sem licença dela, para uso de fãs sem fins comerciais, e saem se ela pedir. A licença do projeto não vale para eles. O que é e de onde veio está em `NOTICE`; arte nova entra lá também.
 - Uma dica só (`game-tip`) em todas as telas: mouse, teclado e toque. A tela mostra uma frase curta; a explicação e as ressalvas ficam na dica.
 - Nível, fase e números são os mesmos em Build, Árvore, Jogando e segunda tela.
+- Ao abrir, os números da pessoa aparecem como os últimos calculados até os novos chegarem, e só para a mesma build, o mesmo personagem e as mesmas peças (`last-numbers.ts`). No motor eles vêm antes do que ninguém está olhando; só um item copiado passa na frente.
 - O app abre na Jogando, com ou sem o acompanhamento do jogo. Ela diz o que fazer agora; a Build diz como a build está.
 - A árvore anda sozinha até o próximo ponto, mas nunca durante um arrasto nem enquanto a pessoa olha outro lugar.
 

@@ -15,15 +15,16 @@ import {
 import type { PhaseReadingsHost, ReadyBuild } from './pob-engine-phase-readings'
 import type { EngineReading } from './pob-engine-readings'
 import { phaseSelectionKey } from './pob-engine-summary-sync'
+import type { TurnOf } from './pob-engine-turns'
 
 /** Each time the person is put in the engine leaves some 40 MB behind, and what its memory grew it never
  *  gives back: cleaned this often, it stays far from the size that asks for another process. */
 const DRESSED_BEFORE_CLEANING = 2
 
-type Host = PhaseReadingsHost & {
+type Host = Omit<PhaseReadingsHost, 'inTurn'> & {
   readonly engine: () => PobEngineController
-  /** As `inTurn`, before all that still waits for its turn. */
-  readonly inTurnFirst: PhaseReadingsHost['inTurn']
+  /** Before what still waits for its turn and is of less hurry. */
+  readonly inTurn: <T>(task: () => Promise<T>, of?: TurnOf) => Promise<T>
   /** What the engine has loaded now; null when nobody can tell. */
   readonly loaded: () => string | null
   readonly setLoaded: (what: string | null) => void
@@ -79,23 +80,33 @@ export class DressedEngine {
     needsBuild = true
   ): Promise<LentEngine<T>> {
     return this.calm.aside(
-      (isAwaited) =>
-        this.host.inTurn(async (): Promise<LentEngine<T | typeof GAVE_WAY>> => {
-          await this.cleanUnless(isAwaited)
-          if (isAwaited()) {
-            return GAVE_WAY
-          }
-          const lent = await this.host
-            .engine()
-            .keepOpen(() =>
-              this.lendBeside((engine, xml) => loan(engine, xml, isAwaited), needsBuild)
-            )
-          await this.cleanUnless(isAwaited)
-          this.renewWhenCalm()
-          return lent
-        }),
+      (isAwaited) => this.host.inTurn(() => this.lendUnlessAwaited(loan, isAwaited, needsBuild)),
       patience
     )
+  }
+
+  /** As `borrowAside`, for the numbers somebody looks at: only a copied item goes before them. */
+  borrowShown<T>(loan: PatientLoan<T>): Promise<LentEngine<T>> {
+    const lend = (isAwaited: () => boolean): Promise<LentEngine<T | typeof GAVE_WAY>> =>
+      this.host.inTurn(() => this.lendUnlessAwaited(loan, isAwaited, true), 'numbers')
+    return this.calm.whileAsked(() => this.calm.aside(lend, undefined, true))
+  }
+
+  private async lendUnlessAwaited<T>(
+    loan: PatientLoan<T>,
+    isAwaited: () => boolean,
+    needsBuild: boolean
+  ): Promise<LentEngine<T | typeof GAVE_WAY>> {
+    await this.cleanUnless(isAwaited)
+    if (isAwaited()) {
+      return GAVE_WAY
+    }
+    const lent = await this.host
+      .engine()
+      .keepOpen(() => this.lendBeside((engine, xml) => loan(engine, xml, isAwaited), needsBuild))
+    await this.cleanUnless(isAwaited)
+    this.renewWhenCalm()
+    return lent
   }
 
   /** Its process grew too much: another one takes over while nobody copies, and not at the next item. */
@@ -226,7 +237,7 @@ export class DressedEngine {
     signal: AbortSignal,
     loan: (engine: PobEngineController, found: D) => Promise<T>
   ): Promise<T | { readonly reason: Poe2UnreadReason }> {
-    return this.host.inTurnFirst(async () => {
+    return this.host.inTurn(async () => {
       // A newer one took its place while this waited for its turn.
       if (signal.aborted) {
         return { reason: 'cancelled' }
@@ -240,7 +251,7 @@ export class DressedEngine {
               this.unlessFallen(async () => loan(engine, await this.dress(dressed, ready)))
             )
           )
-    })
+    }, 'item')
   }
 
   /** Questions about the person, each in its own turn: a copied item never waits for all. */

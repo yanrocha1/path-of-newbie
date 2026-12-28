@@ -1,12 +1,8 @@
 import type { Poe2TreeVersion } from '../build'
 import type { Poe2CompactTree } from '../tree'
 import type { Poe2CheckUp } from './check-up'
-import type {
-  Poe2CalculatedStats,
-  Poe2ItemSwapParams,
-  Poe2NodeSwapParams,
-  Poe2PhaseSelection
-} from './engine-types'
+import type { Poe2CalculatedStats, Poe2NodeSwapParams, Poe2PhaseSelection } from './engine-types'
+import type { Poe2ItemSwapParams } from './piece-swaps'
 import type { Poe2GemGain } from './gem-upgrades'
 import type { Poe2PieceWishesRequest, Poe2WishesOfPiece } from './piece-wishes'
 import type { Poe2PhaseReading } from './upgrade-values'

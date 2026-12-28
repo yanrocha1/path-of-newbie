@@ -76,7 +76,11 @@ export function AtlasGate(props: {
 
 /** The plan with this point after the next ones, for one the game does not give the person yet: the
  *  data does not say what a point asks for. Null when nothing can go ahead of it. */
-function withLater(tree: AtlasTree, { plan, placed }: AtlasProgress, point: number) {
+export function withLater(
+  tree: AtlasTree,
+  { plan, placed }: Pick<AtlasProgress, 'plan' | 'placed'>,
+  point: number
+) {
   const at = plan?.parts.findIndex(({ steps }) => steps.some((step) => step.point === point)) ?? -1
   const part = plan?.parts[at]
   if (!plan || !part) {

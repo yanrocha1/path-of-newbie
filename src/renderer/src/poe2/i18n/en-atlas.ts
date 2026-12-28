@@ -1,7 +1,10 @@
+import { enAtlasMain } from './en-atlas-main'
+
 import type { ptAtlas } from './pt-atlas'
 
 /** The Atlas map's texts. The points' names never go here: they are the game's own words. */
 export const enAtlas = {
+  ...enAtlasMain,
   atlasMapLabel: 'Atlas map. Points marked: {n}. Use the arrow keys to move and + or − to zoom.',
   atlasLegendNext: 'Next',
   atlasLegendPlan: 'In the route',

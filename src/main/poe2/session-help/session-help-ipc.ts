@@ -52,12 +52,14 @@ export function registerPoe2SessionHelp(
     isBuildGone: live.isBuildGone,
     measure: live.measure,
     isGameOpen: live.isGameOpen,
+    launchedAt: live.launchedAt,
     changed: (state) => sendToTrustedUIRenderer(CHANNELS.changed, state)
   })
   live.onChanged(desk.follow)
   live.onForget(desk.forget)
   desk.follow()
   desk.watchNeverSink()
+  desk.watchGame()
   setFilterTools(
     filterTool({
       desk,

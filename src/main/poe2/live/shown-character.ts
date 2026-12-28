@@ -16,6 +16,7 @@ import { isoOf, optionOf, questionOf } from './log-events'
 import type { WhoPlays } from './own-pieces'
 import { ownerOfBuild } from './piece-piles'
 import type { PassivePoints } from './passive-points'
+import { actBySigns, takenBySigns, trialsBySigns } from './point-rewards'
 import type { Rebuilt, RebuiltCharacter } from './rebuilt'
 import { countNow, treePointsOf } from './said-count'
 import { withSets } from './set-costs'
@@ -58,16 +59,28 @@ export function toldPoints(
 }
 
 /** How far the character got, with the rewards by our own ids: the game's have names in them. */
-function campaignOf({ reached }: Rebuilt, key: string): LiveState['campaign'] {
+function campaignOf(
+  { reached, lostPlaces }: Rebuilt,
+  { key, missing }: RebuiltCharacter,
+  isWhole: boolean
+): LiveState['campaign'] {
   const found = reached.get(key)
+  const signs = found?.signs ?? []
+  const trials = trialsBySigns(signs)
+  const points = takenBySigns(signs, {
+    isCut: missing !== null || !isWhole,
+    act: found?.act ?? null,
+    lost: lostPlaces
+  })
   return (
     found && {
-      act: found.act,
+      act: actBySigns(signs, found.act),
       actNow: found.actNow,
       area: found.area,
       rewards: CAMPAIGN.rewards.flatMap(({ id, logId }) =>
-        logId !== null && found.rewards.includes(logId) ? [id] : []
-      )
+        points.includes(id) || (logId !== null && found.rewards.includes(logId)) ? [id] : []
+      ),
+      ...(trials > 0 && { trials })
     }
   )
 }
@@ -77,7 +90,8 @@ export function shownPart(
   now: Rebuilt,
   every: PassivePoints,
   counts: LiveMemory['counts'],
-  build: Poe2Build | null
+  build: Poe2Build | null,
+  isWhole = true
 ): Partial<LiveState> {
   const { characters, current: key, doubt, isToldNow } = now
   const current = characters.find((one) => one.key === key)
@@ -89,7 +103,7 @@ export function shownPart(
   const points = withSets(every, build, level)
   const said = countNow(current, counts?.[current.key], points)
   const taken = takenNow(current, points, build, said)
-  const campaign = campaignOf(now, current.key)
+  const campaign = campaignOf(now, current, isWhole)
   const isTooMany = missing === null && hasTooMany(current, points)
   return {
     character: {

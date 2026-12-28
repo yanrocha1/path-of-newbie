@@ -38,6 +38,8 @@ export type Poe2Preferences = PlayerProfile &
     spoilers: boolean
     /** How the Leveling tab shows the plan. */
     levelingView: LevelingView
+    /** The Playing tab tells how the last map of the endgame went. */
+    lastMap: boolean
     ai: AiId
     /** They left the choice of an AI for later: `ai` is only the one a later choice starts from. */
     aiLater: boolean
@@ -90,6 +92,7 @@ export const DEFAULTS: Poe2Preferences = {
   gameLanguage: 'en',
   spoilers: false,
   levelingView: 'road',
+  lastMap: true,
   ai: DEFAULT_AI_ID,
   aiLater: false,
   character: 'none',
@@ -144,6 +147,7 @@ export function parsePreferences(raw: string | null): Poe2Preferences {
     ai: AIS.find(({ id }) => id === saved.ai)?.id ?? DEFAULTS.ai,
     aiLater: saved.aiLater === true,
     levelingView: saved.levelingView === 'list' ? 'list' : DEFAULTS.levelingView,
+    lastMap: saved.lastMap !== false,
     art: isArtChoice(saved.art) ? saved.art : DEFAULTS.art,
     textSize: TEXT_SIZES.find((size) => size === saved.textSize) ?? DEFAULTS.textSize,
     motion: saved.motion !== false,

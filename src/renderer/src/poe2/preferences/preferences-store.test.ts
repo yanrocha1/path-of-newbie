@@ -25,6 +25,7 @@ const FIRST_RUN = {
   textSize: 'normal',
   motion: true,
   levelingView: 'road',
+  lastMap: true,
   aiOptions: {},
   aiLater: false,
   chatWidth: null,

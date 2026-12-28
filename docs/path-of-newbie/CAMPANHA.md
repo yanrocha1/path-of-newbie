@@ -323,7 +323,18 @@ O app já lê as linhas de ponto de passiva, e cada recompensa com nó tem um no
 
 O teste é procurar `QuestFlagReward` no Client.txt. Se aparecer, há também um risco: essas linhas entrariam hoje na conta de pontos gastos na árvore, porque `passive-points.ts` conhece esses nomes e `said-count.ts` só separa os de ascensão.
 
-Os 24 pontos não têm nó. Para eles, sobra perguntar.
+### Os 24 pontos: agora têm sinal
+
+Eles não têm nó na árvore, mas o jogo escreve, a cada recompensa, `You have received 2 Weapon Set Passive Skill Points.` e logo `You have received 2 Passive Skill Points.`. O app junta a primeira com a área em que o personagem estava (`src/main/poe2/live/point-rewards.ts`):
+
+- **Na área do chefe ou do altar que larga o prêmio:** é aquela recompensa.
+- **Livro guardado de outro lugar:** se a pessoa passou por outra área de recompensa desde o último livro usado, o livro pode ser de lá. Aí nenhuma é marcada até a conta fechar: duas chegadas para duas possíveis marcam as duas. Quem pulou um chefe perde só a marca seguinte, não as outras.
+- **Na cidade, no esconderijo ou onde alguém só entrega:** só marca quando, das áreas de recompensa por onde aquele personagem passou, sobra uma única possível. Duas chegadas para duas possíveis marcam as duas.
+- **Registro sem o começo do personagem, ou apagado e começado de novo:** nada pode ser descartado, então só vale o lugar.
+- **Chegou logo antes de o jogo mostrar outro personagem:** não é de ninguém.
+- **Só em inglês.** Em outro idioma, a pessoa marca como antes. O +1 do endgame também: ninguém viu a linha dele.
+
+`Achivement stored: FRAct1Complete` e `FRAscend1` (com essa grafia) são da conta. Valem só na primeira vez, para quem está jogando naquele momento e no lugar certo: o ato em que ele está, ou a área da prova.
 
 ### Sem e com spoilers
 

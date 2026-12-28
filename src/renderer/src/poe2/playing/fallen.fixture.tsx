@@ -50,3 +50,17 @@ export const timeEnglish = at(
 export const timeStopped = at({}, alive({ level: 38, since: '19:05', isOpen: false }))
 /** Of the level the app only knows from now on. */
 export const timeOfToday = at({}, alive({ level: null, since: '19:05', isOpen: true }))
+
+const endgame = (maps: LiveState['maps']) => ({
+  more: {
+    death: undefined,
+    playTime: { level: 145, since: '19:05', isOpen: true },
+    maps
+  }
+})
+const MAP = { level: 79, minutes: 6, deaths: 1 }
+const LATE: Story = { gameLevel: 82 }
+export const lastMap = at(LATE, endgame([MAP]))
+export const lastMapEnglish = at({ ...LATE, language: 'en' }, endgame([{ ...MAP, deaths: 0 }]))
+/** The longest it may be. */
+export const lastMapUnknown = at(LATE, endgame([{ level: 79, minutes: 83, deaths: null }]))

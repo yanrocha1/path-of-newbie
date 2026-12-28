@@ -22,6 +22,41 @@ const changedText = ({ t }: Poe2Texts, about: TodoAbout, { using }: NeverSinkSta
       ? t('sinkChanged', { version: using })
       : t('sinkChangedOther')
 
+/** The game itself says that the app's filter is not the one that counts. */
+function WrongInGame({ isOther }: { isOther: boolean }): React.JSX.Element {
+  const { t } = useText()
+  const title = t(isOther ? 'filterOther' : 'filterNotLoaded')
+  return (
+    <div className="panel-notice">
+      <section className="status-notice" aria-label={title}>
+        <Icon name="alert" size={32} />
+        <div>
+          <h2>{title}</h2>
+          {t(isOther ? 'filterOtherText' : 'filterReloadText', NAMED)}
+        </div>
+        <div className="campaign-answers">
+          <button
+            type="button"
+            className="secondary"
+            onClick={() => void askHelp((api) => api.seen('filter'))}
+          >
+            {t(isOther ? 'filterChosen' : 'filterReloaded')}
+          </button>
+          {isOther ? (
+            <button
+              type="button"
+              className="quiet"
+              onClick={() => void askHelp((api) => api.seen('other-filter'))}
+            >
+              {t('filterOtherWanted')}
+            </button>
+          ) : null}
+        </div>
+      </section>
+    </div>
+  )
+}
+
 /** What the person has to do in the game for the filter to count, or why it stopped. */
 export function FilterNews(): React.JSX.Element | null {
   const text = useText()
@@ -31,7 +66,7 @@ export function FilterNews(): React.JSX.Element | null {
   if (!filter?.on) {
     return null
   }
-  const { trouble, todo, todoAbout, cleaning, neverSink } = filter
+  const { trouble, todo, todoAbout, inGame, cleaning, neverSink } = filter
   // Before the first file nothing stopped: the game was never opened here, and the filter goes in by
   // itself when it is.
   const isWaiting = trouble === 'no-folder' && filter.made === null
@@ -69,6 +104,9 @@ export function FilterNews(): React.JSX.Element | null {
   }
   if (!cleaning.asked && neverSink.asked) {
     return <NeverSinkNews now={neverSink} />
+  }
+  if (!cleaning.asked && inGame) {
+    return <WrongInGame isOther={inGame === 'other'} />
   }
   if (cleaning.asked || !todo) {
     // One at a time: a new version waits for what is about how the person plays.

@@ -1,6 +1,8 @@
 import type { AreaLine } from './area-lines'
 import type { AtlasLine } from './atlas-lines'
+import type { CampaignSign } from './campaign-signs'
 import { Rebuild } from './character-rebuild'
+import type { LiveMemory } from './live-memory'
 import type { LogEvent } from './log-lines'
 import type { PassivePoints } from './passive-points'
 import type { LiveAnswers, Rebuilt } from './rebuilt'
@@ -24,6 +26,18 @@ function picksInOrder(
     .toSorted((a, b) => a.to - b.to)
 }
 
+/** An achievement is of the account: only the first time can be of who is played then. */
+function firstOnes(signs: readonly CampaignSign[]): CampaignSign[] {
+  const first = new Map<string, CampaignSign>()
+  for (const sign of signs) {
+    const key = 'n' in sign ? `${sign.is} ${sign.n}` : null
+    if (key !== null && !first.has(key)) {
+      first.set(key, sign)
+    }
+  }
+  return signs.filter((sign) => !('n' in sign) || first.get(`${sign.is} ${sign.n}`) === sign)
+}
+
 /** Every character's points, from all the log ever said. It is done again from the beginning each
  *  time: a few thousand lines are nothing, and a later one may settle what an earlier left open. */
 export function rebuildCharacters(
@@ -31,20 +45,20 @@ export function rebuildCharacters(
   points: PassivePoints,
   answers: LiveAnswers,
   areas: readonly AreaLine[] = [],
-  atlas: readonly AtlasLine[] = []
+  atlas: readonly AtlasLine[] = [],
+  signs: readonly CampaignSign[] = []
 ): Rebuilt {
   const rebuild = new Rebuild(points, answers)
   const picks = picksInOrder(answers, events)
-  const waiting = { areas: 0, atlas: 0 }
+  // Stable: of the same second, the place comes before what was taken in it.
+  const asides = [...areas, ...firstOnes(signs), ...atlas].toSorted((a, b) =>
+    a.at < b.at ? -1 : a.at > b.at ? 1 : 0
+  )
+  let next = 0
   const walkTo = (at: string | null): void => {
-    for (;;) {
-      const [area, point] = [areas[waiting.areas], atlas[waiting.atlas]]
-      const next = point && (!area || point.at < area.at) ? point : area
-      if (!next || (at !== null && next.at >= at)) {
-        return
-      }
-      waiting[next === point ? 'atlas' : 'areas'] += 1
-      rebuild.aside(next)
+    while (asides[next] && (at === null || asides[next]!.at < at)) {
+      rebuild.aside(asides[next]!)
+      next += 1
     }
   }
   for (const [place, event] of events.entries()) {
@@ -57,7 +71,7 @@ export function rebuildCharacters(
       rebuild.entered(event.at)
     } else if (event.kind === 'level') {
       rebuild.level(event, event.at)
-      rebuild.told()
+      rebuild.told(event.who)
     } else {
       const point = points.byLogId.get(event.id)
       if (point?.isReward) {
@@ -75,3 +89,13 @@ export function rebuildCharacters(
   walkTo(null)
   return rebuild.result(atlas)
 }
+
+export const rebuildKept = (kept: LiveMemory, points: PassivePoints): Rebuilt =>
+  rebuildCharacters(
+    kept.events,
+    points,
+    kept.answers,
+    kept.areas,
+    kept.atlas?.lines,
+    kept.signs?.list
+  )

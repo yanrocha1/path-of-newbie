@@ -8,6 +8,7 @@ import { plannerGameDataReader } from '../build/planner-game-data'
 import { parsePob2Xml } from '../build/pob-parser'
 import { getPobEngineResourcePaths } from '../engine/pob-engine-paths'
 import { buildFileName, FileInTheWay, putFile } from './game-file'
+import { gamePlace } from './game-place'
 import { nameOf } from './planner-text'
 import { ToGameDesk } from './to-game-desk'
 
@@ -27,6 +28,8 @@ const CHANGED = withGems(gem('Essence Drain', 'SkillGemEssenceDrain'))
 let root: string
 let folder: string
 let current: Poe2Build
+let kept: string
+let game: string | null
 let desk: ToGameDesk
 beforeEach(async () => {
   root = await mkdtemp(path.join(tmpdir(), 'poe2-to-game-'))
@@ -34,9 +37,14 @@ beforeEach(async () => {
   const data = path.join(root, 'data')
   await Promise.all([mkdir(folder), mkdir(data)])
   current = BUILD
+  kept = 'first'
+  game = root
   desk = new ToGameDesk({
     gameData,
+    tree: async () => null,
+    place: gamePlace(async () => game),
     store: {
+      listKept: async () => [{ id: kept, current: true }],
       getCurrent: async () => current,
       getCurrentXml: async () => '<xml/>',
       getUserDataDir: () => data,
@@ -55,12 +63,12 @@ const contentOf = (name: string): Promise<string> => readFile(path.join(folder, 
 
 it('writes, tells when the build changed, and updates its own file without asking', async () => {
   expect((await desk.look())?.written).toBeNull()
-  expect(await save('folder')).toEqual({ status: 'saved', fileName: NAME })
-  expect((await desk.look())?.written).toEqual({ fileName: NAME, isOld: false })
+  expect(await save('folder')).toEqual({ status: 'saved', fileName: NAME, isInGame: true })
+  expect((await desk.look())?.written).toMatchObject({ fileName: NAME, isOld: false })
   current = CHANGED
-  expect((await desk.look())?.written).toEqual({ fileName: NAME, isOld: true })
+  expect((await desk.look())?.written).toMatchObject({ fileName: NAME, isOld: true })
   expect(await contentOf(NAME)).toContain('SkillGemContagion')
-  expect(await save('same')).toEqual({ status: 'saved', fileName: NAME })
+  expect(await save('same')).toEqual({ status: 'saved', fileName: NAME, isInGame: true })
   expect(await contentOf(NAME)).toContain('SkillGemEssenceDrain')
   expect(await readdir(folder)).toEqual([NAME])
 })
@@ -69,13 +77,17 @@ it('asks before a file it did not write, and leaves it alone until answered', as
   await writeFile(path.join(folder, NAME), 'somebody’s')
   expect(await save('folder')).toEqual({ status: 'asks', fileName: NAME })
   expect(await contentOf(NAME)).toBe('somebody’s')
-  expect(await save('beside')).toEqual({ status: 'saved', fileName: 'Invented (2).build' })
+  expect(await save('beside')).toEqual({
+    status: 'saved',
+    fileName: 'Invented (2).build',
+    isInGame: true
+  })
   expect(await contentOf(NAME)).toBe('somebody’s')
   // An answer is good only once.
   expect(await save('replace')).toEqual({ status: 'cancelled' })
   expect(await contentOf(NAME)).toBe('somebody’s')
   await save('folder')
-  expect(await save('replace')).toEqual({ status: 'saved', fileName: NAME })
+  expect(await save('replace')).toEqual({ status: 'saved', fileName: NAME, isInGame: true })
   expect(await contentOf(NAME)).toContain('SkillGemContagion')
 })
 
@@ -134,7 +146,7 @@ it('takes no place from the window', () => {
 it('says it wrote the file even when it cannot remember where', async () => {
   const quiet = vi.spyOn(console, 'error').mockImplementation(() => {})
   await mkdir(path.join(root, 'data', 'poe2-to-game.json'))
-  expect(await save('folder')).toEqual({ status: 'saved', fileName: NAME })
+  expect(await save('folder')).toEqual({ status: 'saved', fileName: NAME, isInGame: true })
   expect(await contentOf(NAME)).toContain('SkillGemContagion')
   quiet.mockRestore()
 })
@@ -142,6 +154,7 @@ it('says it wrote the file even when it cannot remember where', async () => {
 it('never takes the file of another build for its own, though the class or the name is the same', async () => {
   await save('folder')
   const first = await contentOf(NAME)
+  kept = 'another'
   current = { ...CHANGED, source: { ...CHANGED.source, fileName: 'Another.xml' } as never }
   expect((await desk.look())?.written).toBeNull()
   expect(await save('same')).not.toMatchObject({ status: 'saved' })

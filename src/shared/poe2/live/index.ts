@@ -1,5 +1,6 @@
 export * from './campaign-end'
 export * from './live-character'
+export * from './live-map'
 export * from './live-state'
 export * from './look-ahead'
 export * from './marked-by-hand'

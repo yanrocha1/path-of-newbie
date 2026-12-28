@@ -2,14 +2,17 @@ import type { ptToGame } from './pt-to-game'
 
 export const enToGame: Record<keyof typeof ptToGame, string> = {
   toGame: 'Take to the game',
+  toGameThere: 'Up to date in the game',
   toGameUpdate: 'Update in the game',
   toGameReading: 'Reading the build…',
   toGameGoes: 'What goes, by stage',
   toGameStage: 'Level {from} to {to}',
   toGameHolds: 'points {points} · skills {gems} · pieces {items}',
-  toGameAsWords:
-    'The ordinary pieces go in the text of each one. So do the level and quality of the skills, when they do not change between stages.',
-  toGameLeft: 'What the file has no place for',
+  toGameAsWords: 'Ordinary pieces, and the level and quality of gems, go in the text of each one.',
+  toGameGuessed: 'The level of each point is an estimate.',
+  toGameGoesAlong: 'The file goes along with the build. Turn it off in Settings.',
+  toGameLeftText: 'The game’s planner has no place for this.',
+  toGameLeft: 'Stays only here in the app',
   toGameJewels: 'Jewels: {n}',
   toGameMeta: 'Meta gems: {list}. The skills inside them go on their own.',
   toGameSupportsAlone: 'Supports of a skill that does not go: {list}',
@@ -20,12 +23,30 @@ export const enToGame: Record<keyof typeof ptToGame, string> = {
   toGameItemsLost: 'Pieces in places the file does not have: {n}',
   toGameStagesLost: 'Stages with no level, or with the same one as another: {list}',
   toGameNoAscendancy: 'The class: the file only tells the ascendancy, and this build has none.',
+  toGameOffer: 'See the build inside the game',
+  toGameOfferGain: 'The next points and gems show on the game’s passive tree.',
+  toGameOfferAlong: 'When the build changes, the file goes along. You can turn it off in Settings.',
+  toGameNo: 'No, thanks',
+  toGameTaken: 'Done, the build is in the game',
+  toGameStepOne: 'In the game, open the passive tree and click the planner, in the top corner.',
+  toGameStepTwo: 'Choose {name} in the list.',
+  toGameGotIt: 'Got it',
+  toGameTouched: 'The file in the game was changed',
+  toGameTouchedText:
+    '{name} is no longer as the app left it, and the build changed since. Nothing was written over it.',
+  toGameChoose: 'Choose what to do',
+  toGameLeave: 'Leave it as it is',
+  setToGameTitle: 'Build inside the game',
+  setToGame: 'Keep the build up to date in the game',
+  setToGameText:
+    'After you take a build to the game, the app updates that file when the build changes. If something else changed the file, the app asks first.',
+  setToGameFailed: 'That choice could not be kept. Try again.',
   toGameFolder: 'Choose the folder',
   toGameOtherFolder: 'Another folder',
   toGameUpdateFile: 'Update {name}',
   toGameAgain: 'Write {name} again',
   toGameSaved:
-    'Done: {name}. The game reads the folder Documents, My Games, Path of Exile 2, BuildPlanner. It is only a plan: your character does not change.',
+    'Done: {name}. The game only reads the folder Documents, My Games, Path of Exile 2, BuildPlanner. If you wrote it in another one, take the file there.',
   toGameAsks:
     '{name} is already in that folder and is not the file the app left for this build. Replacing it erases what it has.',
   toGameBeside: 'Keep under another name',
@@ -34,5 +55,7 @@ export const enToGame: Record<keyof typeof ptToGame, string> = {
   toGameFailed: 'It could not be written in that folder. Nothing there changed. Try another one.',
   toGameWhySwap: 'From a swap accepted in the app. {gains}',
   toGameLevel: 'Level {n} in the build',
-  toGameLevelQuality: 'Level {n} in the build, quality {quality}%'
+  toGameLevelQuality: 'Level {n} in the build, quality {quality}%',
+  toGameAbout: 'Build from Path of Newbie.',
+  toGameAboutLevels: 'The level of each point is an estimate.'
 }

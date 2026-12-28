@@ -79,6 +79,13 @@ export function pretendLog(from = '2026/12/01 10:00:00') {
       ),
       log
     ),
+    /** What the game writes when the campaign gives points, both lines. */
+    points: () => (
+      said(': You have received 2 Weapon Set Passive Skill Points.'),
+      said(': You have received 2 Passive Skill Points.'),
+      log
+    ),
+    stored: (what: string) => (said(`Achivement stored: ${what}`), log),
     died: (name: string) => (said(`: ${name} has been slain.`), log),
     diedInPortuguese: (name: string) => (said(`: ${name} morreu.`), log),
     take: (...ids: string[]) => {

@@ -77,6 +77,13 @@ export const enPlaying: Record<keyof typeof ptPlaying, string> = {
   timeMinutes: '{m} min',
   timeHours: '{h} h {m} min',
 
+  mapLast: 'Last map: {how}',
+  mapNoTime: 'time not known',
+  mapNoDeath: 'no deaths',
+  mapDeath: '1 death',
+  mapDeaths: '{n} deaths',
+  mapDeathsUnknown: 'deaths not known',
+
   fallenOffer: 'Died? What to strengthen',
   fallenTitle: 'What protects you most now',
   fallenOwn: 'Strengthen first',

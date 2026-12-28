@@ -9,6 +9,7 @@ import { readSavedValues, saveLastValues } from '../copied-item/last-values-file
 import { fingerprintXml } from '../engine/pob-engine-xml'
 import { newMemory, readMemory, saveMemory } from '../live/live-memory'
 import { PlanShelf } from '../plan/plan-shelf'
+import { TO_GAME_CHOICES_FILE, toGameChoices } from '../to-game/to-game-choices'
 import { WrittenFiles } from '../to-game/written-files'
 import { SwapHistory } from '../swap/swap-history'
 import { PRETEND_XML } from '../swap/swap-pretend.test-support'
@@ -17,6 +18,8 @@ import { readAsksSite, saveAsksSite } from '../trade-value/trade-value-setting'
 
 /** Each name here is refused once, as Windows does while an antivirus reads the file. */
 const held = vi.hoisted(() => new Set<string>())
+/** And this one cannot be read at all. */
+const broken = vi.hoisted(() => new Set<string>())
 vi.mock('node:fs/promises', async (load) => {
   const real = await load<typeof Files>()
   const once =
@@ -26,6 +29,9 @@ vi.mock('node:fs/promises', async (load) => {
       if ([...held].some((one) => name.endsWith(one) && held.delete(one))) {
         throw Object.assign(new Error('held'), { code: 'EBUSY' })
       }
+      if (act === (real.readFile as unknown) && [...broken].some((one) => name.endsWith(one))) {
+        throw Object.assign(new Error('broken'), { code: 'EIO' })
+      }
       return act(...all)
     }
   return { ...real, readFile: once(real.readFile as never), rename: once(real.rename as never) }
@@ -34,6 +40,7 @@ vi.mock('node:fs/promises', async (load) => {
 let folder: string
 beforeEach(async () => {
   held.clear()
+  broken.clear()
   folder = await mkdtemp(path.join(tmpdir(), 'poe2-held-'))
 })
 afterEach(() => rm(folder, { recursive: true, force: true, maxRetries: 5 }))
@@ -124,7 +131,9 @@ it('knows the files it wrote for the game, and how the person left the windows',
   const written = { owner: 'one', path: path.join(folder, 'one.build'), digest: 'a', look: 'b' }
   await new WrittenFiles(folder).keep(written)
   held.add('poe2-to-game.json')
-  expect(await new WrittenFiles(folder).lastOf('one')).toEqual(written)
+  expect(
+    await new WrittenFiles(folder).lastOf({ id: null, family: new Set(), owner: 'one' })
+  ).toEqual(written)
   expect(held.size).toBe(0)
 
   vi.doMock('electron', () => ({ app: { getPath: () => folder } }))
@@ -134,4 +143,22 @@ it('knows the files it wrote for the game, and how the person left the windows',
   await windows.loadSavedWindows()
   expect(windows.savedWindows().secondChat).toBe(true)
   expect(held.size).toBe(0)
+})
+
+it('never writes over what the person chose about the game while it cannot be read', async () => {
+  await toGameChoices(folder).choose('no-offer', null)
+  held.add(TO_GAME_CHOICES_FILE)
+  await toGameChoices(folder).choose('no-follow', null)
+  expect(held.size).toBe(0)
+  const written = { owner: 'one', path: path.join(folder, 'one.build'), digest: 'a', look: 'b' }
+  await new WrittenFiles(folder).keep(written)
+
+  broken.add(TO_GAME_CHOICES_FILE).add('poe2-to-game.json')
+  expect(await toGameChoices(folder).read()).toMatchObject({ offers: false, follows: false })
+  await expect(toGameChoices(folder).choose('follow', null)).rejects.toThrow('broken')
+  const other = { ...written, path: path.join(folder, 'two.build') }
+  await expect(new WrittenFiles(folder).keep(other)).rejects.toThrow('broken')
+  broken.clear()
+  expect(await toGameChoices(folder).read()).toMatchObject({ offers: false, follows: false })
+  expect(await new WrittenFiles(folder).at(written.path)).toEqual(written)
 })

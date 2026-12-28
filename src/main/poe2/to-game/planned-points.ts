@@ -1,14 +1,18 @@
 import { attributeOfPoint, treeIn, type Poe2Build } from '../../../shared/poe2/build'
+import { isAlwaysOfAll } from '../../../shared/poe2/live/weapon-sets'
+import type { Poe2CompactTree } from '../../../shared/poe2/tree'
 import type { PlannerClass, PlannerGameData } from '../build/planner-game-data'
 import { inOrder, type PlannerPoint } from '../build/planner-points'
 import type { PlannerAttribute } from '../build/planner-words'
+import { levelledPoints } from './point-levels'
 import { staysOf, type LevelledStage } from './stage-levels'
 
 export function pointsIn(
   build: Poe2Build,
   stages: readonly LevelledStage[],
   who: PlannerClass | null,
-  game: PlannerGameData
+  game: PlannerGameData,
+  tree: Poe2CompactTree | null
 ): { points: readonly PlannerPoint[]; stringIds: ReadonlyMap<number, string>; left: number } {
   const byId = new Map([...game.nodes].map(([id, node]) => [node.id, { id, node }]))
   const lost = new Set<number>()
@@ -32,7 +36,12 @@ export function pointsIn(
         lost.add(node)
         continue
       }
-      const sets = ([1, 2] as const).filter((set) => (set === 1 ? first : second).has(node))
+      const inTree = tree?.nodes[String(node)]
+      // The file may have one of these in a single set, and the game never does.
+      const isOfAll = known.ascendancy !== null || (inTree && isAlwaysOfAll(inTree))
+      const sets = isOfAll
+        ? []
+        : ([1, 2] as const).filter((set) => (set === 1 ? first : second).has(node))
       for (const set of sets.length > 0 ? sets : ([0] as const)) {
         const place = places.get(`${node}:${set}`) ?? { node, set, stages: new Set() }
         place.stages.add(index)
@@ -75,8 +84,13 @@ export function pointsIn(
       ? [start]
       : []
   )
+  const ordered = inOrder(points, starts)
   return {
-    points: inOrder(points, starts),
+    // Who wrote the game's file already gave each point its level.
+    points:
+      tree && build.source.kind !== 'planner'
+        ? levelledPoints(ordered, stages, starts, tree)
+        : ordered,
     stringIds: new Map([...byId].map(([node, { id }]) => [node, id])),
     left: lost.size
   }

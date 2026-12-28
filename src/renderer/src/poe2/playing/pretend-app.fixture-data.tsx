@@ -210,6 +210,7 @@ export function prepare(story: Story): void {
     // Its own pages show it.
     readyToPlaySeen: true,
     aiLater: story.withoutAi === true && story.over !== 'first-use',
+    chatOpen: story.chatting ?? false,
     character
   })
   useSettingsPlace.setState({ open: story.over === 'settings', page: 'look', menu: false })

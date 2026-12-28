@@ -104,18 +104,23 @@ for (const size of SIZES) {
       // Neither a number of the map nor its tools are under it.
       const covered = await page.evaluate(() => {
         const news = document.querySelector('.point-clicked p')!.getBoundingClientRect()
-        return [...document.querySelectorAll<HTMLElement>('.pl-spot, .pl-tool')]
-          .filter((one) => one.style.visibility !== 'hidden')
-          .filter((one) => {
-            const box = one.getBoundingClientRect()
-            return (
-              box.left < news.right &&
-              box.right > news.left &&
-              box.top < news.bottom &&
-              box.bottom > news.top
+        return (
+          [...document.querySelectorAll<HTMLElement>('.pl-spot, .pl-tool')]
+            // The order of the others only shows with the mouse on the next point.
+            .filter((one) =>
+              one.checkVisibility({ opacityProperty: true, visibilityProperty: true })
             )
-          })
-          .map((one) => one.getAttribute('aria-label'))
+            .filter((one) => {
+              const box = one.getBoundingClientRect()
+              return (
+                box.left < news.right &&
+                box.right > news.left &&
+                box.top < news.bottom &&
+                box.bottom > news.top
+              )
+            })
+            .map((one) => one.getAttribute('aria-label'))
+        )
       })
       expect(covered).toEqual([])
       await undo.click()

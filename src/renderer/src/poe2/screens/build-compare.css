@@ -10,7 +10,9 @@
 .poe2 .bd-compare > .po-engraving {
   mask: linear-gradient(#000 80%, transparent);
 }
+/* The two pieces are as tall as this lets them, with the lines under them in sight. */
 .poe2 .bd-compare-inside {
+  container: compare / size;
   flex: 1 1 0;
   display: flex;
   flex-direction: column;
@@ -18,10 +20,9 @@
   overflow: auto;
   scrollbar-width: thin;
 }
-/* The room left over goes to the two pieces. */
 .poe2 .bd-compare .po-side-by-side {
-  flex: 1 0 auto;
-  grid-template-rows: minmax(min-content, 1fr) auto;
+  flex: none;
+  grid-template-rows: auto auto;
   align-content: start;
   gap: calc(var(--poe2-unit) * 0.75);
 }
@@ -33,9 +34,7 @@
   gap: calc(var(--poe2-unit) * 0.75);
 }
 .poe2 .bd-compare .po-piece[data-size='tall'] {
-  height: auto;
-  min-height: calc(var(--poe2-unit) * 17);
-  max-height: calc(var(--poe2-unit) * 25.5);
+  height: clamp(var(--poe2-unit) * 17, 100cqh - var(--poe2-unit) * 26.5, var(--poe2-unit) * 25.5);
 }
 /* A piece as long as a wand crosses its place. */
 .poe2 .bd-compare .po-piece[data-size='tall'] > img {

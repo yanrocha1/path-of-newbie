@@ -78,7 +78,8 @@ for (const id of ['playing', 'playingPair', 'second']) {
       for (const closer of CLOSER) {
         await press(page, /Aproximar|Aumentar/, closer === 0 ? 0 : 1)
         // Only the next one is there at rest; under the mouse it tells the order of the others.
-        await page.locator('.pl-spot.now').first().hover()
+        // Told, not moved there: up close it may be under the pieces.
+        await page.locator('.pl-spot.now').first().dispatchEvent('pointerover')
         await page.waitForTimeout(300)
         const spots = await spotsOf(page)
         const seen = spots.filter(({ isSeen }) => isSeen)

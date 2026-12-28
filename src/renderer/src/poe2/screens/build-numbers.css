@@ -156,7 +156,7 @@
     display: none;
   }
   .poe2 .bd-number {
-    padding-left: calc(var(--poe2-unit) * 0.5);
+    padding-left: var(--poe2-space-1);
   }
 }
 @container numbers (max-width: 660px) {

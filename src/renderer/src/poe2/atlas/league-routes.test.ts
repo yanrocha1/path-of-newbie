@@ -152,6 +152,81 @@ it('goes back to the route the person had, and the AI names that one', async () 
   expect(steps(ONE!)).toHaveLength(6)
 })
 
+it('never loses a drawn route when another build has the same one in use', () => {
+  makeByApp(TWO!)
+  const shared = currentAtlas().route!
+  // The last one chosen is of a third build, so the monk has the one of the witch as its own.
+  show(RANGER, ALL)
+  makeByApp(ONE!)
+  show(MONK, ALL)
+  putInUse(shared)
+  expect(kept().route).toBe(shared)
+  draw(ONE!, 6, 'of the monk')
+  makeByApp(THREE!)
+  goBack()
+  expect(steps(ONE!)).toHaveLength(6)
+  show(WITCH, ALL)
+  expect(currentAtlas().route).toBe(shared)
+  expect(steps(ONE!)).toEqual([])
+  expect(listed('of the monk')).not.toEqual([])
+})
+
+it('never loses a drawn route, whatever is done with three builds', () => {
+  let seed = 11
+  const pick = (count: number) => {
+    seed = (Math.imul(seed, 1_103_515_245) + 12_345) >>> 0
+    return (seed >>> 16) % count
+  }
+  const others = () => (currentAtlas().routes ?? []).filter(({ id }) => id !== currentAtlas().route)
+  const names = () => {
+    const plans = [
+      ...Object.values(currentAtlas().trees).map(({ plan }) => plan),
+      ...others().flatMap((route) => Object.values(route.plans))
+    ]
+    return new Set(plans.flatMap((plan) => (plan?.origin === 'own' ? [plan.name.text] : [])))
+  }
+  const doing: Record<string, () => void> = {
+    show: () => show(ALL[pick(3)]!, ALL),
+    make: () => makeByApp([ONE!, TWO!, THREE!][pick(3)]!),
+    use: () => others().length > 0 && putInUse(others()[pick(others().length)]!.id),
+    back: goBack
+  }
+  for (let game = 0; game < 150; game += 1) {
+    stop()
+    open()
+    const done: string[] = []
+    for (let step = 0; step < 12; step += 1) {
+      const what = ['show', 'show', 'make', 'draw', 'use', 'use', 'back'][pick(7)]!
+      const before = names()
+      done.push(what)
+      if (what === 'draw') {
+        draw([ONE!, TWO!][pick(2)]!, 2 + pick(9), `drawn ${step}`)
+      } else {
+        doing[what]!()
+        expect(
+          [...before].filter((name) => !names().has(name)),
+          done.join(' ')
+        ).toEqual([])
+      }
+    }
+  }
+})
+
+it('still goes back to a route that was undone with the build it changed in', () => {
+  makeByApp(ONE!)
+  const first = currentAtlas().route!
+  makeByApp(TWO!)
+  show(MONK, ALL)
+  putInUse(first)
+  draw(THREE!, 4, 'of the monk')
+  undoMade()
+  show(WITCH, ALL)
+  expect(steps(TWO!).length).toBeGreaterThan(0)
+  goBack()
+  expect(steps(TWO!)).toEqual([])
+  expect(steps(ONE!).length).toBeGreaterThan(0)
+})
+
 it('shows the last route chosen, whoever marks a point after it', async () => {
   const seen = () => [steps(ONE!).length, steps(TWO!).length]
   const wait = () => new Promise((resolve) => setTimeout(resolve, 5))

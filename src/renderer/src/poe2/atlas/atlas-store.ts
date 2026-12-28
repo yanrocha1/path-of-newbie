@@ -12,7 +12,7 @@ import { NO_PROFILE } from './atlas-saved'
 import { isUsedAtlas, own, resolveAtlas, withoutEmpty, type KeptAtlas } from './atlas-whose'
 import { useLeague, type League } from './game-in-atlas'
 import { atlasesWritten, seenAtlas } from './league-atlas'
-import { dated, leadOf } from './league-routes'
+import { dated, leadOf, withOwnIds } from './league-routes'
 
 type AtlasStore = KeptPoints & {
   /** False when this PC refused to keep the latest change. */
@@ -217,12 +217,12 @@ function writtenIn(atlases: Atlases, id: string, seen: KeptAtlas): Atlases {
   const before = seenIn(atlases, id, useLeague.getState())
   const mine = own(atlases, id) ?? EMPTY
   if (before === mine) {
-    return { ...atlases, [id]: dated(mine, seen) }
+    return withOwnIds(atlases, { [id]: dated(mine, seen) })
   }
   const ids = [id, ...othersOf(atlases, id, useLeague.getState())]
   const all = ids.slice(1).map((one) => atlases[one]!)
   const written = atlasesWritten(before, seen, [mine, ...all], ids)
-  return { ...atlases, ...Object.fromEntries(ids.map((one, at) => [one, written[at]!])) }
+  return withOwnIds(atlases, Object.fromEntries(ids.map((one, at) => [one, written[at]!])))
 }
 
 /** Ties the build on the screen to its Atlas. A guess is kept as one, and the level goes back with it. */

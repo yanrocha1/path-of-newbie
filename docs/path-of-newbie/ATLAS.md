@@ -259,7 +259,7 @@ Com o app acompanhando o jogo, cada ponto do Atlas tomado ou devolvido no jogo m
   ![O botão, embaixo do mapa](visual/atlas-novo/outra-liga-1440x900.webp)
 
 - **Nada muda de lugar:** cada build guarda o que foi feito com ela, e a tela mostra a soma. Por isso separar e juntar não perde ponto. Tirar um ponto da tela tira de todos.
-- **A rota é da liga.** Mudar a rota da liga muda para todos. Escolher outra rota vale só para aquele personagem, e voltar à da liga faz ele acompanhar a liga de novo. Quem não tem rota própria vê a última escolhida, e marcar um ponto não muda isso. A lista mostra também a rota em uso nos outros, até de uma build que saiu da lista (`league-routes.ts`).
+- **A rota é da liga.** Mudar a rota da liga muda para todos. Escolher outra rota vale só para aquele personagem, e voltar à da liga faz ele acompanhar a liga de novo. Quem não tem rota própria vê a última escolhida, e marcar um ponto não muda isso. A lista mostra também a rota em uso nos outros, até de uma build que saiu da lista (`league-routes.ts`). Se duas builds usam ou guardam a mesma rota e uma delas a muda, a mudada ganha um id novo, e nenhuma apaga a outra.
 - **O que continua de cada personagem:** campanha, recompensas da campanha e do endgame que o jogo dá a cada um, nível, árvore, itens e gemas. Quem ainda está na campanha não vê o Atlas porque outro chegou lá.
 - **Linha sem dono:** só entra quando todos os personagens que podem estar no fim de jogo são desta liga.
 - **O que a pessoa marcou à mão nunca sai por causa do registro.** O jogo só tira o ponto que ele mesmo marcou ou confirmou. Um ponto só marcado à mão e devolvido no jogo continua marcado, e a pessoa o tira na tela.

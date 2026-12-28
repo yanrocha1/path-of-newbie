@@ -1,3 +1,4 @@
+import { createNonSecureContextUuid } from '../../../../shared/identifiers/non-secure-context-uuid'
 import type { AtlasPlan } from '../../../../shared/poe2/atlas'
 import { isRecommended } from './atlas-recommended'
 import type { KeptRoute } from './atlas-saved'
@@ -116,18 +117,69 @@ export function isOfLeague(
   )
 }
 
+const hasSamePlans = (before: KeptAtlas, after: KeptAtlas): boolean =>
+  Object.keys({ ...before.trees, ...after.trees }).every(
+    (tree) => chosenPlan(before, tree) === chosenPlan(after, tree)
+  )
+
 /** `after` with when its route was chosen. Marking a point does not make it the last one. */
 export function dated(before: KeptAtlas, after: KeptAtlas): KeptAtlas {
   const { routeAt: _routeAt, ...rest } = after
   if (!hasRoute(after)) {
     return rest
   }
-  const isSame =
-    hasRoute(before) &&
-    before.route === after.route &&
-    Object.keys({ ...before.trees, ...after.trees }).every(
-      (tree) => chosenPlan(before, tree) === chosenPlan(after, tree)
-    )
+  const isSame = hasRoute(before) && before.route === after.route && hasSamePlans(before, after)
   const routeAt = isSame ? (before.routeAt ?? before.at) : after.at
   return routeAt === undefined ? rest : { ...rest, routeAt }
+}
+
+type Atlases = Readonly<Record<string, KeptAtlas>>
+
+const routesOf = (atlases: Atlases): readonly KeptRoute[] =>
+  Object.entries(atlases).flatMap(([id, one]) => {
+    const now = routeInUse(one, id)
+    return [...(now ? [now] : []), ...(one.routes ?? [])]
+  })
+
+/** A route taken out with one build stays with whoever still goes back to it. */
+function withWayBack(before: Atlases, after: Atlases): Atlases {
+  const there = new Set(routesOf(after).map(({ id }) => id))
+  const lost = Object.entries(after).flatMap(([id, one]): [string, KeptAtlas][] => {
+    const route = there.has(one.before ?? '')
+      ? undefined
+      : routesOf(before).find((kept) => kept.id === one.before)
+    return route ? [[id, { ...one, routes: [...(one.routes ?? []), route] }]] : []
+  })
+  return lost.length > 0 ? { ...after, ...Object.fromEntries(lost) } : after
+}
+
+/** With what was `written`. A route that changed while another build uses or keeps it gets a new id: one id
+ *  is always one route, so neither takes the place of the other. Going back leads to the changed one. */
+export function withOwnIds(before: Atlases, written: Atlases): Atlases {
+  let all: Atlases = { ...before, ...written }
+  for (const [id, atlas] of Object.entries(written)) {
+    const was = before[id]
+    const isChanged = was && was.route === atlas.route && !hasSamePlans(was, atlas)
+    const now = isChanged ? routeInUse(atlas, id) : null
+    if (!now) {
+      continue
+    }
+    const isThere = ([other, one]: readonly [string, KeptAtlas]): boolean =>
+      other !== id &&
+      (idInUse(one, other) === now.id || one.routes?.some((route) => route.id === now.id) === true)
+    if (!Object.entries(all).some(isThere)) {
+      continue
+    }
+    const route = createNonSecureContextUuid()
+    const others = Object.entries(all).map(([other, one]) => [
+      other,
+      one.before === now.id ? { ...one, before: route } : one
+    ])
+    const routes = (atlas.routes ?? []).filter((one) => one.id !== now.id)
+    all = {
+      ...Object.fromEntries(others),
+      [id]: { ...atlas, route, routes: [...routes, { ...now, id: route }] }
+    }
+  }
+  return withWayBack(before, all)
 }

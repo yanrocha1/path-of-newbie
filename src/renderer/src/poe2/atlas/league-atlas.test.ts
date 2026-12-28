@@ -201,6 +201,28 @@ it('takes for one league whose points only reach the start through the points of
   expect(league().strangers).toEqual(['rui'])
 })
 
+it('keeps two of a new league apart from one of the old, who had the points one of them leans on', () => {
+  const old = P.slice(0, 12).map((point, at) => line(point, at + 1, 'rui'))
+  const now = P.slice(0, 6).map((point, at) => line(point, at + 30, at < 3 ? 'ana' : 'lia'))
+  for (const people of [
+    [ANA, LIA, RUI],
+    [LIA, RUI, ANA],
+    [RUI, LIA, ANA]
+  ]) {
+    for (const [one, count] of [
+      [WITCH, 6],
+      [RANGER, 6],
+      [MONK, 12]
+    ] as const) {
+      stop()
+      open()
+      show(one, ALL)
+      say([...old, ...now], people)
+      expect(placed()).toHaveLength(count)
+    }
+  }
+})
+
 it('goes on with the new league when the same build is played in it, and loses nothing of the old', async () => {
   const BIA = person('bia')
   const old = [line(P[0]!, 1), line(P[1]!, 2)]
@@ -407,7 +429,7 @@ it('keeps the route each one already had, and gives a new one the last chosen', 
   const ids = Object.keys(atlases)
   useAtlasStore.setState({
     atlases: Object.fromEntries(
-      ids.map((id, at) => [id, { ...atlases[id]!, at: `2026-12-0${at + 1}T00:00:00Z` }])
+      ids.map((id, at) => [id, { ...atlases[id]!, routeAt: `2026-12-0${at + 1}T00:00:00Z` }])
     )
   })
   stop = followGameInAtlas()

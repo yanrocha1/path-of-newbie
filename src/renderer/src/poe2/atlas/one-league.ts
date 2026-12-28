@@ -37,7 +37,8 @@ function leansOn(
   who: string,
   other: string,
   lines: Lines,
-  trees: readonly AtlasPackageTree[]
+  trees: readonly AtlasPackageTree[],
+  friends: readonly string[]
 ): boolean {
   return trees.some((tree) => {
     const taken = lines.filter((line) => line.taken && line.tree === tree.id)
@@ -45,7 +46,9 @@ function leansOn(
     // One of nobody known may be of this one too.
     const mine = [
       ...Object.values(tree.nodes).flatMap(({ id, point }) => (point === 'free' ? [id] : [])),
-      ...taken.flatMap((line) => (line.who === who || line.who === null ? [line.point] : []))
+      ...taken.flatMap((line) =>
+        line.who === who || line.who === null || friends.includes(line.who) ? [line.point] : []
+      )
     ]
     const tied = new Set(theirs.length > 0 ? connectedPoints(tree, mine) : [])
     return theirs.some(({ point, at }) => {
@@ -98,8 +101,20 @@ export function leagueOf(
   isApart: (one: string, other: string) => boolean,
   trees: readonly AtlasPackageTree[]
 ): readonly string[] {
+  const every = [...new Set([...sure, ...others])]
+  // Whoever has no point again with one of them may have the same Atlas as that one.
+  const friendsOf = (one: string, other: string): readonly string[] =>
+    every.filter(
+      (who) =>
+        who !== one &&
+        who !== other &&
+        !isApart(one, who) &&
+        !hasTakenAgain(who, [one], lines) &&
+        !hasTakenAgain(one, [who], lines)
+    )
   const isTied = (one: string, other: string): boolean =>
-    leansOn(one, other, lines, trees) || leansOn(other, one, lines, trees)
+    leansOn(one, other, lines, trees, friendsOf(one, other)) ||
+    leansOn(other, one, lines, trees, friendsOf(other, one))
   const league = [...sure]
   const strangers: string[] = []
   for (const who of others.filter((one) => !sure.includes(one))) {

@@ -9,6 +9,7 @@ import {
   type OwnPlace,
   type PiecesGiven,
   type PiecesMoved,
+  type WeaponPass,
   type WornPiece
 } from '../../../shared/poe2/live/own-pieces'
 import type { Held } from '../../../shared/poe2/live/own-places'
@@ -36,7 +37,7 @@ import {
   type Texts
 } from './piece-piles'
 import { wornAndDisplaced } from './displaced-weapons'
-import { putInSocket, putOn, putRight, putWhereFits, type WornWhere } from './worn-places'
+import { passed, putInSocket, putOn, putRight, putWhereFits, type WornWhere } from './worn-places'
 
 const FILE = 'poe2-own-pieces.json'
 
@@ -205,15 +206,11 @@ export function ownPieces(
     wearInSocket: (text: string, sockets: readonly JewelSlot[], id = mine()) =>
       putFor(id, (from) => putInSocket(from, text, sockets)),
     /** The item just put in one place is in another one like it. Null when it is no longer there. */
-    async rightPlace(piece: WornPiece, to: OwnPlace, isAlone = false): Promise<WornWhere | null> {
-      let done: WornWhere | null = null
-      await changeMine((from) => {
-        const put = putRight(from, piece, to, isAlone)
-        done = put?.where ?? null
-        return put?.pile ?? from
-      })
-      return done
-    },
+    rightPlace: (piece: WornPiece, to: OwnPlace): Promise<WornWhere | null> =>
+      putFor(mine(), (from) => putRight(from, piece, to)),
+    /** Whether they went. */
+    passWeapons: async (passes: readonly WeaponPass[]): Promise<boolean> =>
+      (await putFor(mine(), (from) => passed(from, passes))) !== null,
     takeOff: (slots: readonly OwnPlace[]): Promise<void> =>
       changeMine((from) => {
         const rest = Object.entries(from.now).filter(([slot]) => !slots.some((one) => one === slot))

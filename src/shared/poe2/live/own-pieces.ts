@@ -119,6 +119,9 @@ export type WornPiece<Place extends OwnPlace = OwnPlace> = {
   readonly text: string
 }
 
+/** A weapon that goes to another hand and leaves its place empty. */
+export type WeaponPass = WornPiece<OwnSlot> & { readonly to: OwnSlot }
+
 /** Without the jewels, which say nothing of what is on the body. */
 export const onBody = (pieces: readonly WornPiece[]): readonly WornPiece<OwnSlot>[] =>
   pieces.filter((piece): piece is WornPiece<OwnSlot> => isOwnSlot(piece.slot))

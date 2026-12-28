@@ -12,7 +12,9 @@ export type LiveForCopied = {
   readonly judge: ReturnType<typeof judgeForPlayed>
   /** Told each time the person changes the pieces they said they wear, with the texts of them all, and
    *  the one they said to be in another place. */
-  readonly onPieces: (listener: (texts: readonly string[], righted?: Righted) => void) => void
+  readonly onPieces: (
+    listener: (texts: readonly string[], ...righted: readonly Righted[]) => void
+  ) => void
   /** Told when another character is in play, or its build is another one. */
   readonly onPlayed: (listener: (character: string | null) => void) => void
   /** What is sure of an item before it is measured. */

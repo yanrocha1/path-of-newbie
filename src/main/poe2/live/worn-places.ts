@@ -5,6 +5,7 @@ import {
   type JewelSlot,
   type OwnPlace,
   type OwnSlot,
+  type WeaponPass,
   type WornPiece
 } from '../../../shared/poe2/live/own-pieces'
 import {
@@ -172,12 +173,7 @@ export function putWhereFits(
 }
 
 /** Null when it is no longer where the person saw it. */
-export function putRight(
-  from: Pile,
-  { slot, text }: WornPiece,
-  to: OwnPlace,
-  isAlone = false
-): Put | null {
+export function putRight(from: Pile, { slot, text }: WornPiece, to: OwnPlace): Put | null {
   const kept = from.now[slot]
   if (
     kept === undefined ||
@@ -188,19 +184,30 @@ export function putRight(
   ) {
     return null
   }
-  if (isAlone) {
-    const { [slot]: _, ...rest } = from.now
-    // Something got there first.
-    if (rest[to] !== undefined) {
-      return null
-    }
-    const now = wornWith(rest, { [to]: kept })
-    return {
-      pile: saidNow(changed(from, now), [to]),
-      where: { slot: to, instead: cameOff(from.now, now), already: false }
-    }
-  }
   const pile = righted(from, slot, to)
   const before = pile.before[0]?.texts ?? from.now
   return { pile, where: { slot: to, instead: cameOff(before, pile.now), already: false } }
+}
+
+/** Null when one is no longer where the person saw it, or finds something in its place. */
+export function passed(from: Pile, passes: readonly WeaponPass[]): Put | null {
+  const rest: Record<string, string | undefined> = { ...from.now }
+  for (const { slot, text } of passes) {
+    const kept = rest[slot]
+    if (kept === undefined || !sameItem(kept, text)) {
+      return null
+    }
+    delete rest[slot]
+  }
+  for (const { slot, to } of passes) {
+    if (rest[to] !== undefined) {
+      return null
+    }
+    rest[to] = from.now[slot]!
+  }
+  const pile = saidNow(
+    changed(from, rest),
+    passes.map(({ to }) => to)
+  )
+  return { pile, where: { slot: passes[0]!.to, instead: [], already: false } }
 }

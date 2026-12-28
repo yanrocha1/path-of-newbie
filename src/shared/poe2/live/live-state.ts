@@ -5,6 +5,7 @@ import type { LevelingActId } from '../leveling/leveling-types'
 import type { Poe2LiveCharacter } from './live-character'
 import type { LevelDone, LevelNews } from './level-news'
 import type { AheadWhere, LiveAhead } from './look-ahead'
+import type { WeaponSet } from './own-and-goal'
 import { isJewelSlot, isOwnSlot } from './own-pieces'
 import type {
   JewelSlot,
@@ -13,6 +14,7 @@ import type {
   OwnSlot,
   PiecesGiven,
   PiecesMoved,
+  WeaponPass,
   WornPiece
 } from './own-pieces'
 
@@ -35,6 +37,7 @@ export const POE2_LIVE_CHANNELS = {
   wear: 'poe2Live:wear',
   undoWear: 'poe2Live:undoWear',
   rightPlace: 'poe2Live:rightPlace',
+  passWeapons: 'poe2Live:passWeapons',
   takeOff: 'poe2Live:takeOff',
   givePieces: 'poe2Live:givePieces',
   forgetPieces: 'poe2Live:forgetPieces',
@@ -301,7 +304,7 @@ export type Poe2LiveApi = {
   levelDone: (done: LevelDone) => Promise<LiveState>
   onChanged: (callback: (state: LiveState) => void) => () => void
   /** Of their level, points and pieces, with the skills their level allows. */
-  numbers: () => Promise<OwnNumbers>
+  numbers: (weaponSet?: WeaponSet) => Promise<OwnNumbers>
   /** What the build will ask that they do not have yet, and the Spirit that does not fit. Null when it
    *  could not be measured now. */
   ahead: () => Promise<LiveAhead | null>
@@ -315,13 +318,10 @@ export type Poe2LiveApi = {
   wear: (pieces: readonly WornPiece[], of: string | null) => Promise<OwnPieces>
   undoWear: (of: string | null) => Promise<OwnPieces>
   /** The piece just put in its place is in the place `to`: what was in each one before comes back. One
-   *  undo takes both back. `isAlone`: it only goes there, and leaves its place empty. */
-  rightPlace: (
-    piece: WornPiece,
-    to: OwnPlace,
-    of: string | null,
-    isAlone?: boolean
-  ) => Promise<OwnPieces>
+   *  undo takes both back. */
+  rightPlace: (piece: WornPiece, to: OwnPlace, of: string | null) => Promise<OwnPieces>
+  /** All of them in one change, or none when one is not where it was or finds its place taken. */
+  passWeapons: (passes: readonly WeaponPass[], of: string | null) => Promise<OwnPieces>
   /** Leaves these places to the build's own pieces; `undoWear` puts them back. */
   takeOff: (slots: readonly OwnPlace[], of: string | null) => Promise<OwnPieces>
   /** Says whose the pieces with nobody are. */

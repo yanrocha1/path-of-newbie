@@ -2,7 +2,7 @@ import { expect, it } from 'vitest'
 import type { CopiedKind } from '../copied-item'
 import type { OwnSlot, SeenPiece } from './own-pieces'
 import { placeToWear, type Held } from './own-places'
-import { weaponToPlace } from './second-weapons'
+import { weaponsToPlace } from './second-weapons'
 
 const MONK: Held = { 'Weapon 1': 'dagger', 'Weapon 1 Swap': 'quarterstaff' }
 const at = (slot: OwnSlot, kind: CopiedKind): SeenPiece => ({
@@ -46,6 +46,41 @@ it.each<[string, SeenPiece[], SeenPiece[], Held, string | null]>([
   ['with nothing worn an old one is not brought up', [], [staff], MONK, null],
   ['a build without weapons says nothing', [staff], [dagger], {}, null],
   [
+    'a mace and its shield go together',
+    [at('Weapon 2', 'shield'), at('Weapon 1', 'mace')],
+    [],
+    { 'Weapon 1': 'dagger', 'Weapon 1 Swap': 'mace', 'Weapon 2 Swap': 'shield' },
+    'Weapon 1 > Weapon 1 Swap, Weapon 2 > Weapon 2 Swap sure'
+  ],
+  [
+    'a quiver whose bow has no place does not go either',
+    [at('Weapon 1', 'bow'), at('Weapon 2', 'quiver'), at('Weapon 1 Swap', 'staff')],
+    [],
+    { 'Weapon 1': 'dagger', 'Weapon 1 Swap': 'bow', 'Weapon 2 Swap': 'quiver' },
+    null
+  ],
+  [
+    'asked for in the first set later, the one in the second is asked about',
+    [at('Weapon 1 Swap', 'quarterstaff')],
+    [],
+    { 'Weapon 1': 'quarterstaff' },
+    'Weapon 1 Swap > Weapon 1 ask'
+  ],
+  [
+    'and changes places with the one that is there',
+    [dagger, at('Weapon 1 Swap', 'quarterstaff')],
+    [],
+    { 'Weapon 1': 'quarterstaff', 'Weapon 1 Swap': 'dagger' },
+    'Weapon 1 Swap > Weapon 1, Weapon 1 > Weapon 1 Swap ask'
+  ],
+  [
+    'but not when nobody asks for that one elsewhere',
+    [dagger, at('Weapon 1 Swap', 'quarterstaff')],
+    [],
+    { 'Weapon 1': 'quarterstaff' },
+    null
+  ],
+  [
     'a shield is not put beside a staff',
     [at('Weapon 1', 'mace'), at('Weapon 2', 'shield'), at('Weapon 1 Swap', 'quarterstaff')],
     [],
@@ -53,8 +88,9 @@ it.each<[string, SeenPiece[], SeenPiece[], Held, string | null]>([
     null
   ]
 ])('%s', (_what, worn, displaced, goal, said) => {
-  const found = weaponToPlace(worn, displaced, goal)
-  expect(found && `${found.from} > ${found.to} ${found.isSure ? 'sure' : 'ask'}`).toBe(said)
+  const found = weaponsToPlace(worn, displaced, goal)
+  const moves = found?.moves.map(({ from, to }) => `${from} > ${to}`).join(', ')
+  expect(found && `${moves} ${found.isSure ? 'sure' : 'ask'}`).toBe(said)
 })
 
 it('puts a copied weapon straight in the only set that asks for its kind', () => {

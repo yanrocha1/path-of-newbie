@@ -5,7 +5,7 @@ import {
   LIVE_OFF,
   NO_PIECES,
   type OwnPieces,
-  type OwnPlace,
+  type WeaponPass,
   type WornPiece
 } from '../../../../shared/poe2/live'
 import type { Poe2Build } from '../../../../shared/poe2/build'
@@ -39,12 +39,12 @@ const STAFF_DISPLACED: OwnPieces = {
 }
 
 let kept: OwnPieces
-const rightPlace = vi.fn(async (piece: WornPiece, to: OwnPlace) => {
-  kept = {
-    ...kept,
-    worn: kept.worn.map((one) => (one.slot === piece.slot ? { ...one, slot: to as never } : one))
-  }
-  useOwnPieces.setState({ pieces: kept })
+const passWeapons = vi.fn(async (passes: readonly WeaponPass[]) => {
+  const worn = kept.worn.map((one) => {
+    const pass = passes.find(({ slot }) => slot === one.slot)
+    return pass ? { ...one, slot: pass.to } : one
+  })
+  useOwnPieces.setState({ pieces: (kept = { ...kept, worn }) })
   return kept
 })
 const wear = vi.fn(async (_pieces: readonly WornPiece[]) => kept)
@@ -64,7 +64,7 @@ beforeEach(() => {
   cleanup()
   localStorage.clear()
   vi.clearAllMocks()
-  Object.assign(window, { api: { poe2Live: { rightPlace, wear } } })
+  Object.assign(window, { api: { poe2Live: { passWeapons, wear } } })
   updatePreferences({ language: 'pt', character: 'build' })
   useLive.setState({ state: LIVE_OFF })
   useBuild.setState({ build: MONK })
@@ -73,25 +73,23 @@ beforeEach(() => {
 it('moves the sure one alone, and never again once taken back', async () => {
   show(STAFF_IN_FIRST)
   await waitFor(() => expect(title()).toBe('Storm Branch foi para o Conjunto 2'))
-  expect(rightPlace.mock.calls[0]).toEqual([
-    { slot: 'Weapon 1', text: STAFF_IN_FIRST.worn[0]!.text },
-    'Weapon 1 Swap',
-    null,
-    true
+  expect(passWeapons.mock.calls[0]).toEqual([
+    [{ slot: 'Weapon 1', text: 'the staff', to: 'Weapon 1 Swap' }],
+    null
   ])
   press('Desfazer')
   await waitFor(() => expect(title()).toBeNull())
   expect(kept.worn[0]!.slot).toBe('Weapon 1')
   again()
   await act(async () => {})
-  expect(rightPlace).toHaveBeenCalledTimes(2)
+  expect(passWeapons).toHaveBeenCalledTimes(2)
   expect(title()).toBeNull()
 })
 
 it('asks about the one in doubt, once, and touches nothing before the answer', async () => {
   show(STAFF_DISPLACED)
   expect(title()).toBe('Storm Branch é do Conjunto 2?')
-  expect(rightPlace).not.toHaveBeenCalled()
+  expect(passWeapons).not.toHaveBeenCalled()
   press('Não uso')
   expect(title()).toBeNull()
   again()
@@ -110,5 +108,46 @@ it('puts it there in one press', async () => {
 it('moves nothing while it is not known whose the pieces are', async () => {
   show({ ...STAFF_IN_FIRST, whose: 'unsure' })
   await act(async () => {})
-  expect(rightPlace).not.toHaveBeenCalled()
+  expect(passWeapons).not.toHaveBeenCalled()
+})
+
+it('takes both hands back with one press', async () => {
+  const both = {
+    'Weapon 1 Swap': asked('Bandit Mace'),
+    'Weapon 2 Swap': asked('Aged Tower Shield')
+  }
+  const items = MONK.sets.items.map((set) => ({ ...set, slots: { ...slots, ...both } }))
+  useBuild.setState({ build: { ...MONK, sets: { ...MONK.sets, items } } })
+  const mace = { ...STAFF, name: 'Doom Crack', base: 'Bandit Mace', kind: 'mace', text: 'the mace' }
+  const shield = {
+    ...mace,
+    slot: 'Weapon 2',
+    name: 'Grim Ward',
+    kind: 'shield',
+    text: 'the shield'
+  }
+  show({ ...NO_PIECES, worn: [mace, shield] as OwnPieces['worn'] })
+  await waitFor(() => expect(title()).toBe('Doom Crack e Grim Ward foram para o Conjunto 2'))
+  press('Desfazer')
+  await waitFor(() => expect(title()).toBeNull())
+  expect(kept.worn.map(({ slot }) => slot)).toEqual(['Weapon 1', 'Weapon 2'])
+  expect(passWeapons).toHaveBeenCalledTimes(2)
+})
+
+it.each([
+  ['the general undo', [STAFF]],
+  ['another weapon in its place', [{ ...STAFF, slot: 'Weapon 1 Swap', text: 'another' }]],
+  [
+    'another weapon where it was',
+    [
+      { ...STAFF, slot: 'Weapon 1 Swap' },
+      { ...STAFF, kind: 'dagger', text: 'the dagger' }
+    ]
+  ]
+])('says nothing more of it after %s', async (_what, worn) => {
+  show(STAFF_IN_FIRST)
+  await waitFor(() => expect(title()).toBe('Storm Branch foi para o Conjunto 2'))
+  act(() => useOwnPieces.setState({ pieces: { ...kept, worn: worn as OwnPieces['worn'] } }))
+  expect(title()).toBeNull()
+  expect(screen.queryByRole('alert')).toBeNull()
 })

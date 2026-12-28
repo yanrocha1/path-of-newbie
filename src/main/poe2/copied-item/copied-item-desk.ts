@@ -324,8 +324,9 @@ export function createCopiedItemDesk(outside: {
       }
     },
     /** The person kept other pieces. Putting on the very item of the card changes nothing in it. */
-    piecesChanged(texts: readonly string[], righted?: Righted): void {
-      const next = card && righted && saidInPlace(card, righted)
+    piecesChanged(texts: readonly string[], ...righted: readonly Righted[]): void {
+      const now = card
+      const next = now && righted.map((one) => saidInPlace(now, one)).find(Boolean)
       if (next) {
         show(next)
       } else if (card && !isWornStill(card, texts)) {

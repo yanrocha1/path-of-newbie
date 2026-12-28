@@ -224,9 +224,13 @@ function savedRoute(value: unknown): readonly KeptRoute[] {
   ]
 }
 
+export const textsIn = (value: unknown): readonly string[] =>
+  Array.isArray(value) ? value.filter((one) => typeof one === 'string') : []
+
 export function savedAtlas(value: unknown): KeptAtlas {
   const { label, trees, answers, level, at, isApart, ...more }: Loose<KeptAtlas> = asObject(value)
   const { route, before } = more
+  const players = textsIn(more.players)
   const routes = Array.isArray(more.routes) ? more.routes.flatMap(savedRoute) : []
   return {
     label: typeof label === 'string' ? label : '',
@@ -235,6 +239,7 @@ export function savedAtlas(value: unknown): KeptAtlas {
     ...(typeof level === 'number' ? { level } : {}),
     ...(typeof at === 'string' && !Number.isNaN(Date.parse(at)) ? { at } : {}),
     ...(isApart === true ? { isApart } : {}),
+    ...(players.length > 0 ? { players } : {}),
     ...(routes.length > 0 ? { routes } : {}),
     ...(typeof route === 'string' ? { route } : {}),
     ...(typeof before === 'string' ? { before } : {})

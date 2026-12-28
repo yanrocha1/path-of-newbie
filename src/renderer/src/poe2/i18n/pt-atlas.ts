@@ -175,6 +175,12 @@ export const ptAtlas = {
     'Este Atlas está vazio, mas você já usou outro com a mesma classe e ascendência. O nome do arquivo pode ter mudado.',
   atlasAlikeYes: 'Continuar em: {name}',
   atlasAlikeNo: 'Não, é outro personagem',
+  atlasOneTitle: 'Usar um Atlas só?',
+  atlasOneWhy: 'Na mesma liga, o Atlas é um só. Pelos pontos, este é o mesmo de: {character}.',
+  atlasOneYes: 'Sim, é o mesmo',
+  atlasOneNo: 'Não, são separados',
+  atlasAgain: 'Parei de marcar: {character} pegou de novo pontos que já estão aqui.',
+  atlasAgainSame: 'É o mesmo Atlas',
   atlasOwnerUnnamed: 'Sem nome',
   atlasTwinTitle: 'É a mesma build?',
   atlasTwinWhy:

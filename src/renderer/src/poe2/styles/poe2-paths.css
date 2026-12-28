@@ -52,7 +52,6 @@
 }
 .path-menu-box {
   border-radius: var(--poe2-corner);
-  corner-shape: bevel;
   font-family: var(--poe2-font);
 }
 .path-menu {

@@ -90,10 +90,11 @@
     font: 600 24px var(--poe2-title-font);
     white-space: nowrap;
   }
-  .brand img {
-    flex: none;
+  .brand > .po-drawing {
+    width: 64px;
+    height: 64px;
   }
-  .brand span {
+  .brand > span:last-child {
     overflow: hidden;
     text-overflow: ellipsis;
   }
@@ -106,7 +107,7 @@
       gap: var(--poe2-space-1);
       font-size: 19px;
     }
-    .brand img {
+    .brand > .po-drawing {
       width: 48px;
       height: 48px;
     }
@@ -325,7 +326,7 @@
     gap: var(--poe2-space-1);
     font-size: 18px;
   }
-  .poe2 .brandbar .brand img {
+  .poe2 .brandbar .brand > .po-drawing {
     width: 48px;
   }
 }

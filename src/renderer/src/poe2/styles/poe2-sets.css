@@ -1,26 +1,21 @@
 /* The two sets of weapons, in the colours the game gives them and with their number. */
 .poe2 {
-  .set-marks {
-    display: inline-flex;
-    flex: none;
-    gap: 4px;
-  }
-  .set-marks i,
+  /* The same shapes as system/SetMark.tsx, in the key of the tree. */
   .tree-legend .set::before {
     display: inline-grid;
     place-items: center;
-    box-sizing: border-box;
-    width: 17px;
-    height: 17px;
+    width: 20px;
+    height: 20px;
     border: 0;
-    border-radius: 50%;
-    background: #ff5f57;
-    color: #17120f;
-    font: 700 12px/1 sans-serif;
+    background: var(--poe2-set-1);
+    color: var(--poe2-set-ink);
+    font: var(--poe2-letter-1);
+    font-weight: 700;
+    clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
   }
-  .set-marks i[data-set='2'],
   .tree-legend .set.two::before {
-    background: #5fd35f;
+    background: var(--poe2-set-2);
+    clip-path: polygon(50% 2%, 93% 26%, 93% 74%, 50% 98%, 7% 74%, 7% 26%);
   }
   .tree-legend .set.one::before {
     content: '1';
@@ -44,22 +39,22 @@
   }
   /* A number in the queue: only the edge and the digit take the colour, for a full circle is the tag. */
   .pl-map.with-sets .pl-spot[data-set] {
-    --set: #ff5f57;
-    --set-ground: #2b1514;
+    --set: var(--poe2-set-1);
+    --set-ground: var(--poe2-set-1-deep);
     border: 3px solid var(--set);
     background: var(--set-ground);
     color: var(--set);
     font-weight: 750;
   }
   .pl-map.with-sets .pl-spot[data-set='2'] {
-    --set: #5fd35f;
-    --set-ground: #14261a;
+    --set: var(--poe2-set-2);
+    --set-ground: var(--poe2-set-2-deep);
   }
   .pl-map.with-sets .pl-spot[data-set='both'] {
     border-color: transparent;
     background:
       linear-gradient(#211a14, #211a14) padding-box,
-      linear-gradient(90deg, #ff5f57 50%, #5fd35f 50%) border-box;
+      linear-gradient(90deg, var(--poe2-set-1) 50%, var(--poe2-set-2) 50%) border-box;
     color: #ffe3b8;
   }
   .pl-map.with-sets .pl-spot.now[data-set] {
@@ -88,14 +83,14 @@
     height: 13px;
     border: 1.5px solid #17120f;
     border-radius: 50%;
-    background: #ff5f57;
+    background: var(--poe2-set-1);
     color: #17120f;
     font: 700 10px/1 sans-serif;
   }
   .pl-map.with-sets .pl-spot[data-set='2']::before,
   .pl-map.with-sets .pl-spot[data-set='both']::after {
     content: '2';
-    background: #5fd35f;
+    background: var(--poe2-set-2);
   }
   .pl-map.with-sets .pl-spot[data-set='both']::after {
     right: -6px;
@@ -226,7 +221,7 @@
     margin-left: 12px;
   }
   .set-stops .set-wait {
-    padding-left: calc(17px + var(--poe2-space-1));
+    padding-left: calc(22px + var(--poe2-space-1));
     color: var(--poe2-muted);
   }
   /* To give back: a square light tag, never taken for the round number of a point to put. */

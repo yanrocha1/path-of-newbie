@@ -1,0 +1,190 @@
+/* Numbers: alone, in a row, side by side and what is missing. */
+.po-amounts {
+  overflow: hidden;
+}
+.po-amounts[data-goal] {
+  padding: var(--poe2-space-2);
+  border-radius: var(--poe2-corner);
+  outline: 1.5px dashed var(--poe2-tree-missing);
+  outline-offset: -1.5px;
+}
+.po-amounts dl {
+  display: grid;
+  /* All in one row, or half in each of two: never one alone in the second. */
+  --one-row: calc(100% / var(--count) - 1px);
+  --two-rows: calc(100% / round(up, var(--count) / 2, 1) - 1px);
+  grid-template-columns: repeat(
+    auto-fit,
+    minmax(
+      max(92px, clamp(var(--one-row), (var(--count) * 92px - 100%) * 999, var(--two-rows))),
+      1fr
+    )
+  );
+  gap: var(--poe2-space-2) 0;
+  /* The line of the first of each row is left outside. */
+  margin: 0 0 0 calc(-1 * var(--poe2-space-2) - 1px);
+}
+.po-amount {
+  min-width: 0;
+  padding-left: var(--poe2-space-2);
+  border-left: 1px solid var(--poe2-line);
+  color: var(--poe2-muted);
+  font: var(--poe2-letter-1);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.po-amount dt {
+  display: flex;
+  align-items: center;
+  gap: var(--poe2-space-0);
+}
+.po-amount dd {
+  margin: 0;
+}
+.po-amount b {
+  display: block;
+  color: var(--poe2-text);
+  font: var(--poe2-letter-4);
+  letter-spacing: -0.02em;
+}
+.po-amount small {
+  color: var(--poe2-quiet);
+  font: var(--poe2-letter-1);
+  letter-spacing: 0;
+}
+.po-amount [data-full] {
+  color: var(--poe2-gain);
+}
+
+.po-change {
+  position: relative;
+  color: var(--poe2-text);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.po-change[data-turn='better'] {
+  color: var(--poe2-gain);
+}
+.po-change[data-turn='worse'] {
+  color: var(--poe2-loss);
+}
+.po-change:not([data-turn='same'])::before {
+  content: '';
+  display: inline-block;
+  width: 0.56em;
+  height: 0.48em;
+  margin-right: var(--poe2-space-0);
+  background: currentcolor;
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+  vertical-align: 0.08em;
+}
+.po-change[data-turn='worse']::before {
+  transform: rotate(180deg);
+}
+.po-change[data-big] {
+  font: var(--poe2-letter-5);
+  letter-spacing: -0.03em;
+}
+
+.po-progress {
+  max-width: 100%;
+  color: var(--poe2-muted);
+  font: var(--poe2-letter-2);
+  font-variant-numeric: tabular-nums;
+}
+.po-progress p {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--poe2-space-3);
+  margin: 0 0 var(--poe2-space-1);
+}
+.po-progress b {
+  color: var(--poe2-text);
+  font-weight: 600;
+}
+.po-progress > span {
+  display: block;
+  height: 4px;
+  background: var(--poe2-line);
+}
+.po-progress i {
+  display: block;
+  height: 100%;
+  background: var(--poe2-chosen);
+}
+
+.po-compare {
+  position: relative;
+  width: 100%;
+  border-collapse: collapse;
+  color: var(--poe2-text);
+  font: var(--poe2-letter-2);
+  font-variant-numeric: tabular-nums;
+}
+.po-compare tbody tr {
+  border-top: 1px solid var(--poe2-line);
+}
+.po-compare tbody :is(th, td) {
+  padding: var(--poe2-space-1) 0;
+  font-weight: 400;
+  text-align: right;
+}
+.po-compare tbody td {
+  padding-left: var(--poe2-space-3);
+  color: var(--poe2-muted);
+  white-space: nowrap;
+}
+.po-compare tbody th {
+  display: flex;
+  align-items: center;
+  gap: var(--poe2-space-1);
+  text-align: left;
+}
+.po-compare[data-stacked] tbody tr {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 var(--poe2-space-2);
+  padding: var(--poe2-space-1) 0;
+}
+.po-compare[data-stacked] tbody :is(th, td) {
+  padding: 0;
+  text-align: left;
+}
+.po-compare[data-stacked] tbody th {
+  grid-column: 1 / -1;
+  color: var(--poe2-muted);
+  font: var(--poe2-letter-1);
+}
+.po-compare[data-stacked] tbody td {
+  font: var(--poe2-letter-4);
+}
+
+.po-side-by-side {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--poe2-space-2);
+}
+.po-side-by-side figure {
+  display: grid;
+  gap: var(--poe2-space-2);
+  min-width: 0;
+  margin: 0;
+}
+.po-side-by-side figcaption {
+  color: var(--poe2-muted);
+  font: var(--poe2-letter-1);
+}
+.po-side-by-side figcaption b {
+  display: block;
+  color: var(--poe2-text);
+  font: var(--poe2-title-1);
+  letter-spacing: var(--poe2-title-tight);
+  overflow-wrap: anywhere;
+}
+.po-side-by-side figure:first-child b {
+  color: var(--poe2-muted);
+}
+.po-side-by-side table {
+  grid-column: 1 / -1;
+}

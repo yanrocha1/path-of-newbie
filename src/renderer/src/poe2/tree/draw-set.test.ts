@@ -1,7 +1,13 @@
-import { expect, it } from 'vitest'
+import { afterAll, beforeAll, expect, it, vi } from 'vitest'
 import { halfDrawn } from './draw-points'
 import { drawSet } from './draw-set'
 import type { TreePoint } from './tree-scene'
+
+// Each colour of the theme is read here as its own name.
+beforeAll(() => {
+  vi.stubGlobal('getComputedStyle', () => ({ getPropertyValue: (name: string) => name }))
+})
+afterAll(() => vi.unstubAllGlobals())
 
 /** What was written and the colours of the lines, by a pen that draws nowhere. */
 function drawn(set: 1 | 2, scale: number): { words: string[]; colors: string[] } {
@@ -35,12 +41,12 @@ function drawn(set: 1 | 2, scale: number): { words: string[]; colors: string[] }
 
 it.each([0.02, 0.05, 0.1, 0.25, 0.7])('says the set of the next point at %s', (scale) => {
   for (const [set, color] of [
-    [1, '#ff5f57'],
-    [2, '#5fd35f']
+    [1, '--poe2-set-1'],
+    [2, '--poe2-set-2']
   ] as const) {
     const { words, colors } = drawn(set, scale)
     expect(words).toEqual([String(set)])
     // The set, and still the next one.
-    expect(colors).toEqual(expect.arrayContaining([color, '#ffb37d']))
+    expect(colors).toEqual(expect.arrayContaining([color, '--poe2-accent']))
   }
 })

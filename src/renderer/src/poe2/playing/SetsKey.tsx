@@ -1,17 +1,9 @@
-import type { WeaponSet } from '../../../../shared/poe2/live/said-rooms'
 import type { PlayingSetsNow } from '../../../../shared/poe2/windows/playing-sets'
 import type { PlayingPart } from './playing-part'
+import { SetMark } from '../system/SetMark'
 import { SetRoom } from './SetRoom'
 import type { PointAhead } from './use-point-ahead'
 import '../styles/poe2-sets.css'
-
-export function SetMark({ set }: { set: WeaponSet }): React.JSX.Element {
-  return (
-    <span className="set-marks" aria-hidden="true">
-      <i data-set={set}>{set}</i>
-    </span>
-  )
-}
 
 /** Which colour is each set of weapons and how many points it has, in one line beside the buttons of
  *  the map. Pressed, it takes the number the person reads in the game. */
@@ -45,7 +37,7 @@ export function SetsKey(
         if (!one) {
           return (
             <span key={set}>
-              <SetMark set={set} />
+              <SetMark set={set} size="small" />
               {name}
             </span>
           )
@@ -60,7 +52,7 @@ export function SetsKey(
             title={t(one.said === 'unsure' ? 'setLookAgain' : 'setFix')}
             onClick={() => ask(open === set ? null : set)}
           >
-            <SetMark set={set} />
+            <SetMark set={set} size="small" />
             <span>
               {/* The name is of the chooser of the pieces, beside the map: here, only points. */}
               <b>{points}</b>

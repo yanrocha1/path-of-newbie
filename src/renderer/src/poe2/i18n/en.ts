@@ -30,6 +30,7 @@ import { enSessionHelp } from './en-session-help'
 import { enShopping } from './en-shopping'
 import { enTree } from './en-tree'
 import { enWindows } from './en-windows'
+import { enSystem } from './en-system'
 import { enWishes } from './en-wishes'
 import type { Poe2Text } from './pt'
 
@@ -66,9 +67,9 @@ export const en: Poe2Text = {
   ...enShopping,
   ...enTree,
   ...enWindows,
+  ...enSystem,
   ...enWishes,
   example: 'example',
-  close: 'Close',
   back: 'Back',
   next: 'Continue',
   secondScreen: 'Second screen',
@@ -127,7 +128,6 @@ export const en: Poe2Text = {
   zoomIn: 'Zoom in',
   zoomOut: 'Zoom out',
   askAi: 'Ask the AI…',
-  send: 'Send',
   stop: 'Stop',
   sendRefused: 'Your message was not sent. Wait a moment and try again.',
   voiceSpeak: 'Speak instead of typing',

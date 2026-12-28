@@ -11,16 +11,6 @@
   .equipment-line .choices button {
     margin: 0;
   }
-  .weapon-sets button[aria-pressed='true'] {
-    box-shadow: inset 0 -2px #ff5f57;
-    color: var(--poe2-text);
-  }
-  .weapon-sets button[data-set='2'][aria-pressed='true'] {
-    box-shadow: inset 0 -2px #5fd35f;
-  }
-  .weapon-sets button[aria-pressed='false'] .set-marks {
-    opacity: 0.55;
-  }
 
   .to-change {
     display: inline-grid;
@@ -104,7 +94,6 @@
       inset: -8px;
       border: 1px solid var(--poe2-goal-line);
       border-radius: var(--poe2-corner);
-      corner-shape: bevel;
       background: var(--poe2-goal-wash);
       pointer-events: none;
     }

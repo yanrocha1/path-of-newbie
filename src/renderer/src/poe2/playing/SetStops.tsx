@@ -2,7 +2,7 @@ import React from 'react'
 import type { WeaponSet } from '../../../../shared/poe2/live/said-rooms'
 import type { PlayingSetNow, PlayingSetsNow } from '../../../../shared/poe2/windows/playing-sets'
 import type { Poe2Texts } from '../i18n/texts'
-import { SetMark } from './SetsKey'
+import { SetMark } from '../system/SetMark'
 import type { PointAhead } from './use-point-ahead'
 
 const SETS = [1, 2] as const
@@ -34,7 +34,7 @@ export function SetStops(props: {
     return (
       <div className="set-stops">
         <p>
-          <SetMark set={back.set} />
+          <SetMark set={back.set} size="small" />
           <span>
             {t(unnamed > 0 ? 'setBackUnknown' : 'setBackOrder', { n: unnamed })}{' '}
             <button type="button" onClick={ahead.look}>
@@ -101,7 +101,7 @@ export function SetStops(props: {
         const isHere = isStopped(one)
         return isHere || one.check ? (
           <p key={set}>
-            <SetMark set={set} />
+            <SetMark set={set} size="small" />
             <span>
               {isHere ? linesOf(set, one) : t('setCheck', { set })}{' '}
               {isHere && !one.back ? null : (

@@ -1,5 +1,5 @@
 import type { TreePoint } from '../tree/tree-scene'
-import { SET_COLORS } from '../tree/draw-set'
+import { setColor } from '../tree/draw-set'
 import type { Spot } from './number-places'
 
 /** From a point to its number, when the number had to step aside. */
@@ -13,7 +13,7 @@ export function drawLeads(context: CanvasRenderingContext2D, leads: readonly Lea
   const density = window.devicePixelRatio || 1
   context.setTransform(density, 0, 0, density, 0, 0)
   for (const { from, to, set } of leads) {
-    const color = set === 1 || set === 2 ? SET_COLORS[set] : COMMON
+    const color = set === 1 || set === 2 ? setColor(context, set) : COMMON
     for (const [style, wide] of [
       [HALO, 2],
       [color, 0]

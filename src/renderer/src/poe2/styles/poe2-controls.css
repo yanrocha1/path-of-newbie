@@ -39,7 +39,7 @@
     transition: background-color 0.12s;
   }
   .primary:active {
-    background: #e8925a;
+    background: var(--poe2-accent-press);
   }
   .secondary:active {
     background: var(--poe2-soft);

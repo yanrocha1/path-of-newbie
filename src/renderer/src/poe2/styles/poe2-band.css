@@ -47,7 +47,6 @@
   inset-inline: 0;
   inset-block: var(--tab-block);
   border-radius: var(--poe2-corner);
-  corner-shape: bevel;
   outline: 2px solid var(--poe2-focus);
   outline-offset: 2px;
 }
@@ -65,17 +64,16 @@
   pointer-events: none;
 }
 
-/* The corner of the app's main button in a deeper ember, so that it does not pass for one. */
+/* What is chosen is cream. */
 .poe2 .tab-band [aria-current],
 .poe2 .tab-band [aria-current]:hover {
-  color: var(--poe2-open-ink);
+  color: var(--poe2-ink);
   font-weight: 600;
 }
 .poe2 .tab-band::after {
   inset-block: var(--tab-block);
   border-radius: var(--poe2-corner);
-  corner-shape: bevel;
-  background: var(--poe2-open);
+  background: var(--poe2-chosen);
 }
 
 /* What is not a screen of the build: only its symbol, at the end. */

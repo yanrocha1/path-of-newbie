@@ -1,8 +1,18 @@
 import type { TreePoint } from './tree-scene'
 
-export const SET_COLORS = { 1: '#ff5f57', 2: '#5fd35f' } as const
-const DARK = '#17120f'
-const NEXT = '#ffb37d'
+const known = new Map<string, string>()
+
+/** A colour of the theme, for what is drawn and not styled. Read once: asking the page is slow. */
+export function themeColor({ canvas }: CanvasRenderingContext2D, name: string): string {
+  const color = known.get(name) ?? getComputedStyle(canvas).getPropertyValue(name).trim()
+  if (color) {
+    known.set(name, color)
+  }
+  return color
+}
+export const setColor = (context: CanvasRenderingContext2D, set: 1 | 2): string =>
+  themeColor(context, `--poe2-set-${set}`)
+
 const FULL_TURN = Math.PI * 2
 
 /** The ring in the game's colour of the set, and its number for who does not tell the colours apart.
@@ -20,8 +30,8 @@ export function drawSet(
   if (isNext && sets.length > 0) {
     // The ember of the next one goes around the colour of its set, apart from its neighbours.
     for (const [style, wide, out] of [
-      [DARK, 9, 3.5],
-      [NEXT, 2, 5.5]
+      [themeColor(context, '--poe2-set-ink'), 9, 3.5],
+      [themeColor(context, '--poe2-accent'), 2, 5.5]
     ] as const) {
       context.strokeStyle = style
       context.lineWidth = wide
@@ -32,7 +42,7 @@ export function drawSet(
   }
   sets.forEach((one, at) => {
     const from = Math.PI / 2 + turn * at
-    context.strokeStyle = SET_COLORS[one]
+    context.strokeStyle = setColor(context, one)
     context.lineWidth = marked || isNext ? 3 : 2
     context.setLineDash(marked || isNext ? [] : [4, 3])
     context.beginPath()
@@ -52,12 +62,12 @@ export function drawSet(
     const atY = y + ring * 0.72
     context.beginPath()
     context.arc(atX, atY, badge, 0, FULL_TURN)
-    context.fillStyle = SET_COLORS[one]
+    context.fillStyle = setColor(context, one)
     context.fill()
-    context.strokeStyle = DARK
+    context.strokeStyle = themeColor(context, '--poe2-set-ink')
     context.lineWidth = 1.2
     context.stroke()
-    context.fillStyle = DARK
+    context.fillStyle = themeColor(context, '--poe2-set-ink')
     context.fillText(String(one), atX, atY + badge * 0.08)
   })
   context.textAlign = 'start'

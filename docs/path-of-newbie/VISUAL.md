@@ -167,9 +167,11 @@ O que se aperta tem 44 px de altura (`press`). Não coube? Tire da vista o que �
 - **O respiro** (`tests/poe2-room`) abre toda página de prova nos três tamanhos e falha com menos de 8 px entre dois botões, 8 px do texto à borda da caixa ou 16 px entre dois blocos: `node node_modules/@playwright/test/cli.js test --config tests/poe2-room/playwright.config.ts --trace off`. Com `POE2_ROOM_REPORT=<pasta>` só lista; com `POE2_ROOM_PHOTOS=<pasta>` guarda as fotos. O que fica junto de propósito está em `tests/poe2-room/kept-together.ts`, com o motivo.
 - **O catálogo** (`tests/poe2-room/catalogue.spec.ts`) é conferido com o teclado, os nomes lidos em voz alta e o contraste, nas duas línguas.
 
-## Desenhos que vão mudar
+## Bonequinhos, logo e pinturas
 
-Os bots e a logo são provisórios. Um bot novo troca uma linha em `system/Bot.tsx`: `{ svg }`, com as partes que mexem nomeadas em `system/bots.css`, ou `{ image, frames }`, com os quadros lado a lado num arquivo só, o primeiro parado. A logo troca em `shell/Brand.tsx`, com os mesmos dois tipos. O lugar de uma pintura que ainda não existe é o `PicturePlace`, que não mostra nada até ela chegar.
+- **Bonequinho** (`system/Bot.tsx`): fica parado. Com o mouse ou o foco do teclado no botão, toca os seis quadros uma vez, em 850 ms, e para. Enquanto responde, repete com pausa. Um novo é um `webp` em `assets/bots`, com os seis quadros de 256 px lado a lado, o primeiro parado, e a frase que o leitor de tela diz.
+- **Logo** (`shell/Brand.tsx`): a definitiva ainda vai chegar. Aceita SVG ou `webp`, com ou sem quadros.
+- **Pinturas**: estão em [visual/novo/pinturas](visual/novo/LEIA.md). Cada uma vai para `assets` junto com a sua tela, dentro do `PicturePlace`, que não mostra nada enquanto ela não chega. O catálogo lê a da forja direto dessa pasta; quando ela for para `assets`, mude o endereço lá.
 
 ## Também vale em todas as telas
 

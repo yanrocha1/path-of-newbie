@@ -49,7 +49,8 @@
   height: calc(var(--poe2-unit) * 4.5);
   border-radius: var(--poe2-corner);
   background: var(--poe2-place);
-  box-shadow: inset 0 0 0 1px var(--tone, var(--poe2-place-line));
+  outline: 1px solid var(--tone, var(--poe2-place-line));
+  outline-offset: -1px;
   color: var(--poe2-focus);
 }
 .poe2 .copied-image img {

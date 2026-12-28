@@ -59,6 +59,7 @@ import { TreeScreen } from '../screens/TreeScreen'
 import { loadKeptBuilds, watchKeptBuilds } from '../build/kept-builds'
 import { moveChats, watchChatMoves } from '../use-build/chat-moves'
 import { watchPaths } from '../paths/path-store'
+import { BringScreen } from '../bring/BringScreen'
 import { startBring, watchBrought } from '../bring/bring-store'
 import { SetupWizard, type SetupStep } from '../setup/SetupWizard'
 import { ChatDivider } from './ChatDivider'
@@ -164,7 +165,7 @@ function TabScreen(props: {
     return <LoneTreeScreen />
   }
   if (source === 'none') {
-    return <NoCharacterScreen onSetup={props.onSetup} />
+    return <NoCharacterScreen />
   }
   const Screen = (source === 'build' ? BUILD_SCREENS : EXAMPLE_SCREENS)[props.tab]
   return <Screen onSetup={props.onSetup} />
@@ -262,9 +263,10 @@ function Workspace(props: {
       <ShellTop
         tabs={tabs}
         tab={tab}
-        onOpen={(next) => useShellPlace.setState({ tab: next, chatting: false })}
+        onOpen={(next) => useShellPlace.setState({ tab: next, chatting: false, bringing: false })}
       />
       <ShellBar onConnectAi={chooseAi} />
+      <BringScreen />
       <div className="left-side">
         <ChatPanel onChooseAi={chooseAi} />
         <WindowsFeed />

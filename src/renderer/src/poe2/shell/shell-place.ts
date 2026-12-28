@@ -10,18 +10,24 @@ type ShellPlace = {
   /** Somebody asked for the conversation. A narrow window shows only it until this is false; in a
    *  wide one it opens the column, which stays until the person closes it. */
   chatting: boolean
+  /** The screen that brings a build is over the tabs, until they or the conversation are asked for. */
+  bringing: boolean
 }
 
 /** What the right side shows. */
 export const useShellPlace = create<ShellPlace>(() => ({
   tab: FIRST_TAB,
   view: 'tabs',
-  chatting: false
+  chatting: false,
+  bringing: false
 }))
 
 useShellPlace.subscribe((now, before) => {
   if (now.chatting && !before.chatting) {
     updatePreferences({ chatOpen: true })
+  }
+  if (now.bringing && before.bringing && (now.chatting || now.tab !== before.tab)) {
+    useShellPlace.setState({ bringing: false })
   }
 })
 
@@ -32,8 +38,8 @@ export function closeChat(): void {
 
 /** The bot in the bar: one press opens its column, and another gives the room back. */
 export function toggleChat(): void {
-  const { chatting } = useShellPlace.getState()
-  const isOpen = isNarrow() ? chatting : usePoe2Preferences.getState().chatOpen
+  const { chatting, bringing } = useShellPlace.getState()
+  const isOpen = bringing ? false : isNarrow() ? chatting : usePoe2Preferences.getState().chatOpen
   if (isOpen) {
     closeChat()
   } else {
@@ -88,7 +94,8 @@ export function showPiece(target: HighlightTarget, number: number): void {
   useShellPlace.setState({
     tab: view === 'tabs' && tabs.includes(tab) ? tab : tabs[0],
     view: 'tabs',
-    chatting: false
+    chatting: false,
+    bringing: false
   })
   showPanel()
   bringMark(number, MARK_FRAMES)
@@ -96,6 +103,6 @@ export function showPiece(target: HighlightTarget, number: number): void {
 
 /** Opens a tab from the conversation, also where only one side fits. */
 export function openTab(tab: TabId): void {
-  useShellPlace.setState({ tab, view: 'tabs', chatting: false })
+  useShellPlace.setState({ tab, view: 'tabs', chatting: false, bringing: false })
   showPanel()
 }

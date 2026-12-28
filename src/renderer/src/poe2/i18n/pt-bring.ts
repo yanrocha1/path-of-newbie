@@ -2,13 +2,18 @@ import { ptParts } from './pt-parts'
 
 /** The conversation that brings a build. The words are the app's own, with an AI or without one. */
 export const ptBring = {
+  bringArrived: 'Sua build chegou',
+  bringTalk: 'Trazer uma build',
+  bringChoose: 'Escolher',
+  bringDropPageText: 'É o arquivo que o Ctrl+S salvou.',
+  bringDropPage: 'Solte a página salva aqui',
+  bringDropAll: 'Pode soltar todos de uma vez.',
+  bringDropFiles: 'Ou solte os arquivos .build aqui',
+  bringTake: 'Trazer',
+  bringBeside: 'Abrir ao lado',
   ...ptParts,
-  bringTalk: 'Conversa sobre a sua build',
-  bringAsk: 'Qual build você quer jogar? Cole o link do guia.',
-  bringAskNamed: '{name}, qual build você quer jogar? Cole o link do guia.',
   bringField: 'Cole o link do guia',
   bringFieldLevel: 'Escreva o nível',
-  bringFieldOther: 'Cole outro link, se quiser',
   bringHaveFile: 'Já tenho o arquivo',
   bringNotYet: 'Ainda não escolhi',
   bringLater:
@@ -23,7 +28,6 @@ export const ptBring = {
   bringMobalytics:
     'Procure na página o botão de exportar para o planejador do jogo (“Build Planner Export” ou um nome parecido) e baixe o arquivo da build.',
   bringDrag: 'Depois, arraste os arquivos baixados para esta janela. Pode ser todos de uma vez.',
-  bringTrouble: 'Não funcionou? Abrir no meu navegador',
   bringNoButton: 'Não achei o botão',
   bringNoButtonEnd:
     'A página salva também não traz a build. Se o guia tiver um código do Path of Building, cole aqui. Se não, cole o link de outro guia.',
@@ -38,7 +42,6 @@ export const ptBring = {
   bringOtherSiteLink:
     'Se a página mostrar um código do Path of Building ou um link do pobb.in, cole aqui: é mais rápido.',
   bringOpenPage: 'Abrir a página',
-  bringChoosePage: 'Escolher o arquivo salvo',
   bringPageNone:
     'Li a página salva e não achei a build nela. Procure no guia um botão de exportar, ou um link do pobb.in para colar aqui.',
   bringPageMany: 'Achei {n} builds nesta página. Qual você quer jogar?',
@@ -48,7 +51,6 @@ export const ptBring = {
   bringKeep: 'Ficar com a minha',
   bringPoint: '1 ponto',
   bringPoints: '{n} pontos',
-  bringArrived: 'Sua build chegou:',
   bringFactPoints: '{n} pontos na árvore',
   bringFactPoint: '1 ponto na árvore',
   bringFactGem: '1 gema de habilidade',
@@ -75,7 +77,6 @@ export const ptBring = {
   bringOdd:
     'Não achei um link aí. Abra o guia no navegador, copie o endereço no alto da janela e cole aqui.',
   bringOddAsk: 'Quer perguntar algo? Guarde para a conversa com a IA, logo depois desta parte.',
-  bringBack: 'Voltar para a conversa',
   bringKept: 'Vindas de guias',
   bringKeptRow: 'Versões guardadas',
   bringKeptText: 'Builds que você exportou num site. Aperte uma para usar.',

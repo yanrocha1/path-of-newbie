@@ -8,13 +8,28 @@ import { useBuild } from '../build/current-build'
 import { textsIn } from '../i18n/texts'
 import { useLive } from '../playing/live-character'
 import { updatePreferences, usePoe2Preferences } from '../preferences/preferences-store'
-import { BringTalk } from './BringTalk'
+import { BringPlace } from './BringPlace'
 import { useBring } from './bring-state'
 import { wentOutside } from './bring-guide'
 import { bringFiles, closeBring, startBring, takeAsking, watchBrought } from './bring-store'
 
-const opened = vi.hoisted(() => ({ here: vi.fn(), outside: vi.fn() }))
-vi.mock('../browser/open-page', () => ({ openPage: opened.here }))
+const opened = vi.hoisted(() => ({ outside: vi.fn() }))
+vi.mock('../browser/GuideBeside', () => ({
+  GuideBeside: (props: {
+    address: string | null
+    onNoButton: () => void
+    children: React.ReactNode
+  }) => (
+    <>
+      {props.children}
+      {props.address ? (
+        <button type="button" onClick={props.onNoButton}>
+          Não achei o botão
+        </button>
+      ) : null}
+    </>
+  )
+}))
 vi.mock('../screens/open-outside', () => ({ openOutside: opened.outside }))
 vi.mock('../live/LiveConsent', () => ({ useLiveConsent: () => () => {} }))
 
@@ -75,7 +90,9 @@ const { t } = textsIn('pt')
 const settle = (): Promise<void> =>
   act(async () => void (await new Promise((r) => setTimeout(r, 5))))
 const write = async (text: string): Promise<void> => {
-  const field = screen.getByRole('textbox')
+  const isLevel =
+    /^(?:nível )?-?\d+$|^doze$|^acho/.test(text) && useBring.getState().wait === 'level'
+  const field = screen.getByRole('textbox', { name: t(isLevel ? 'bringLevel' : 'bringField') })
   fireEvent.change(field, { target: { value: text } })
   fireEvent.submit(field)
   await settle()
@@ -126,10 +143,9 @@ beforeEach(() => {
 
 it('goes from the link of an open site to the next step, without the AI', async () => {
   api.importLink.mockResolvedValueOnce(OK)
-  updatePreferences({ nickname: 'Brasa', setupDone: false })
+  updatePreferences({ setupDone: false })
   startBring()
-  render(<BringTalk hasAi={false} />)
-  expect(screen.getByText(t('bringAskNamed', { name: 'Brasa' }))).toBeTruthy()
+  render(<BringPlace hasAi={false} />)
   await write('quero esta: pobb.in/AbCd12')
   expect(api.importLink).toHaveBeenCalledWith('https://pobb.in/AbCd12')
   expect(screen.getByText('Minha Lich')).toBeTruthy()
@@ -153,11 +169,9 @@ it('goes from the link of an open site to the next step, without the AI', async 
 
 it('opens a guide as a visit of the person and waits for the file of its button', async () => {
   startBring()
-  render(<BringTalk hasAi />)
+  render(<BringPlace hasAi />)
   await write('https://maxroll.gg/poe2/build-guides/minha-build')
-  expect(opened.here).toHaveBeenCalledExactlyOnceWith(
-    'https://maxroll.gg/poe2/build-guides/minha-build'
-  )
+  expect(useBring.getState().guide).toBe('https://maxroll.gg/poe2/build-guides/minha-build')
   expect(screen.getByText(t('bringMaxroll'))).toBeTruthy()
   // What came another day is not of this guide.
   api.listBrought.mockResolvedValue([came('a'), came('velha', 1)])
@@ -167,7 +181,7 @@ it('opens a guide as a visit of the person and waits for the file of its button'
   expect(api.importBrought).not.toHaveBeenCalled()
   expect(screen.getByText('Versão a')).toBeTruthy()
   expect(screen.queryByText('Versão velha')).toBeNull()
-  await press(t('partsDone'))
+  await press(t('partsUseOne'))
   expect(api.importBrought).toHaveBeenCalledExactlyOnceWith('a')
   // How to bring it was read: it leaves room for the build.
   expect(screen.queryByText(t('bringMaxroll'))).toBeNull()
@@ -179,7 +193,7 @@ it('sends one message to the AI, and only when pressed', async () => {
   const onAsked = vi.fn()
   api.importLink.mockResolvedValueOnce(OK)
   startBring()
-  render(<BringTalk hasAi onAsked={onAsked} />)
+  render(<BringPlace hasAi onAsked={onAsked} />)
   await write('https://pobb.in/AbCd12')
   await write('12')
   expect(useBring.getState().asking).toBeNull()
@@ -195,7 +209,7 @@ it('never puts a build that came by itself in the place of the one in use', asyn
   api.listBrought.mockResolvedValue([came('a')])
   tell({ id: 'a' })
   await settle()
-  render(<BringTalk hasAi leaves />)
+  render(<BringPlace hasAi />)
   expect(api.importBrought).not.toHaveBeenCalled()
   expect(screen.getByText(t('partsYoursKept'))).toBeTruthy()
   await press(t('bringKeep'))
@@ -204,9 +218,8 @@ it('never puts a build that came by itself in the place of the one in use', asyn
 
 it('explains the way round where the app cannot take the build, and reads the saved page', async () => {
   startBring()
-  render(<BringTalk hasAi={false} />)
+  render(<BringPlace hasAi={false} />)
   await write('https://guia.example/minha-build')
-  expect(opened.here).not.toHaveBeenCalled()
   expect(screen.getByText(t('bringOtherSite1'))).toBeTruthy()
   await press(t('bringOpenPage'))
   expect(opened.outside).toHaveBeenCalledWith('https://guia.example/minha-build')
@@ -222,7 +235,7 @@ it('explains the way round where the app cannot take the build, and reads the sa
 
 it('says what went wrong, and that no link was found', async () => {
   startBring()
-  render(<BringTalk hasAi={false} />)
+  render(<BringPlace hasAi={false} />)
   await write('uma bruxa')
   expect(screen.getByText(t('bringOdd'))).toBeTruthy()
   api.importLink.mockResolvedValueOnce(refused('offline'))
@@ -237,18 +250,17 @@ it('says what went wrong, and that no link was found', async () => {
 it('opens the guide beside the first run, and goes on when it has no button', async () => {
   updatePreferences({ setupDone: false })
   startBring()
-  render(<BringTalk hasAi={false} />)
+  render(<BringPlace hasAi={false} />)
   await write('mobalytics.gg/poe-2/builds/minha')
   expect(useBring.getState().guide).toBe('https://mobalytics.gg/poe-2/builds/minha')
   expect(opened.outside).not.toHaveBeenCalled()
-  expect(opened.here).not.toHaveBeenCalled()
   // What came needs the room; the guide is one press away, for another version.
   api.listBrought.mockResolvedValue([came('a')])
   act(() => tell({ id: 'a' }))
   await settle()
   // The next phase is in the same page.
   expect(useBring.getState().guide).not.toBeNull()
-  await press(t('partsDone'))
+  await press(t('partsUseOne'))
   expect(useBring.getState().guide).toBeNull()
   await press(t('bringReopen'))
   expect(useBring.getState().guide).toBe('https://mobalytics.gg/poe-2/builds/minha')
@@ -260,7 +272,7 @@ it('opens the guide beside the first run, and goes on when it has no button', as
   // Not every guide there has the button; the page saved by the person does instead.
   await press(t('bringNoButton'))
   expect(screen.getByText(t('bringWithoutButton'))).toBeTruthy()
-  expect(screen.getByRole('button', { name: t('bringChoosePage') })).toBeTruthy()
+  expect(screen.getByRole('button', { name: t('bringChoose') })).toBeTruthy()
 })
 
 it('goes on from the build that is already there when the first run opens again', () => {
@@ -275,7 +287,7 @@ it('does not ask again, when the first run opens again, for the level it was tol
   updatePreferences({ setupDone: false, character: 'build' })
   useBuild.setState({ build: BUILD })
   startBring()
-  render(<BringTalk hasAi={false} />)
+  render(<BringPlace hasAi={false} />)
   await write('21')
   act(closeBring)
   act(startBring)
@@ -286,7 +298,7 @@ it('does not ask again, when the first run opens again, for the level it was tol
 it('takes only a level of the game, and lets the person correct it', async () => {
   api.importLink.mockResolvedValueOnce(OK)
   startBring()
-  render(<BringTalk hasAi={false} />)
+  render(<BringPlace hasAi={false} />)
   await write('https://pobb.in/AbCd12')
   for (const odd of ['0', '101', '-5', 'doze']) {
     await write(odd)
@@ -302,14 +314,12 @@ it.each([
   'https://mobalytics.gg/poe-2/builds/minha'
 ])('never goes round in circles when %s has no button', async (guide) => {
   startBring()
-  render(<BringTalk hasAi={false} />)
+  render(<BringPlace hasAi={false} />)
   await write(guide)
-  const how = t(guide.includes('maxroll') ? 'bringMaxroll' : 'bringMobalytics')
   await press(t('bringNoButton'))
   // Another way, and not the same words and the same question again.
   expect(screen.getByText(t('bringOtherSite1'))).toBeTruthy()
   expect(screen.getByText(t('bringOtherSiteLink'))).toBeTruthy()
-  expect(screen.getAllByText(how)).toHaveLength(1)
   expect(screen.queryByRole('button', { name: t('bringNoButton') })).toBeNull()
   expect(opened.outside).not.toHaveBeenCalled()
   // The page did not have it either: the button is not sent for again.
@@ -327,23 +337,22 @@ it('never says the guide opened without internet, and opens it when tried again'
   updatePreferences({ setupDone: true })
   const offline = t('bringOffline', { site: 'Maxroll' })
   const online = vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false)
-  opened.here.mockClear()
   startBring()
-  render(<BringTalk hasAi={false} />)
+  render(<BringPlace hasAi={false} />)
   const link = 'https://maxroll.gg/poe2/build-guides/spark'
   await write(link)
   expect(screen.queryByText(offline)).not.toBeNull()
   expect(screen.queryByText(t('bringHere', { site: 'Maxroll' }))).toBeNull()
-  expect(opened.here).not.toHaveBeenCalled()
 
   // The PC says it has a network, and only the page finds out that it leads nowhere.
   online.mockReturnValue(true)
-  opened.here.mockImplementation((url: string) => addTab(url))
   fireEvent.click(screen.getByRole('button', { name: t('tryPageAgain') }))
-  expect(opened.here).toHaveBeenLastCalledWith(link)
+  expect(useBring.getState().guide).toBe(link)
+  act(() => void addTab(link))
   act(() => patchTab(useBrowser.getState().active!, { trouble: 'offline', loading: false }))
-  expect(screen.getAllByText(offline)).toHaveLength(2)
+  expect(screen.getByText(offline)).toBeTruthy()
+  expect(useBring.getState().guide).toBeNull()
   fireEvent.click(screen.getByRole('button', { name: t('tryPageAgain') }))
-  expect(opened.here).toHaveBeenCalledTimes(2)
+  expect(useBring.getState().guide).toBe(link)
   online.mockRestore()
 })

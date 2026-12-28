@@ -83,11 +83,8 @@ export const pt = {
   shop: 'Compras',
   web: 'Navegador',
   chat: 'Conversa',
-  step: 'Passo {n} de {total}',
-  setupLanguage: 'Qual é seu idioma?',
-  setupSpoilers: 'Quer evitar spoilers?',
-  setupAi: 'Escolha sua IA',
-  setupCharacter: 'Traga sua build',
+  setupAi: 'Escolha *sua IA*',
+  setupCharacter: 'Traga *sua build*',
   noSpoilersHint: 'Ocultar nomes e surpresas do jogo.',
   spoilersHint: 'Permitir detalhes do jogo nas respostas.',
   aiNotice:
@@ -238,7 +235,6 @@ export const pt = {
   passwordTitle: 'Sua senha fica com você',
   passwordText:
     'Você entra na conta na página oficial da IA, no seu navegador. Este app nunca pede, vê ou guarda sua senha.',
-  setupChangeLater: 'Você pode mudar de ideia depois em Ajustes.',
   done: 'Pronto',
   showPiece: '{piece}, número {n}. Mostrar na tela',
   yourBuild: 'Sua build',

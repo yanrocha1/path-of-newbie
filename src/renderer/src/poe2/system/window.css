@@ -190,7 +190,7 @@
 /* Under the words, not under the symbol. */
 .po-setting-symbol ~ .po-setting-below {
   flex-basis: calc(100% - 32px - var(--poe2-space-2));
-  margin-left: calc(32px + var(--poe2-space-2));
+  margin-left: calc(var(--poe2-space-5) + var(--poe2-space-2));
 }
 .po-setting b {
   color: var(--poe2-text);

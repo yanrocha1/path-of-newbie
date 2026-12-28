@@ -2,13 +2,18 @@ import { enParts } from './en-parts'
 import type { ptBring } from './pt-bring'
 
 export const enBring: Record<keyof typeof ptBring, string> = {
+  bringArrived: 'Your build is here',
+  bringTalk: 'Bring a build',
+  bringChoose: 'Choose',
+  bringDropPageText: 'It is the file Ctrl+S saved.',
+  bringDropPage: 'Drop the saved page here',
+  bringDropAll: 'You can drop them all at once.',
+  bringDropFiles: 'Or drop the .build files here',
+  bringTake: 'Bring it',
+  bringBeside: 'Open beside',
   ...enParts,
-  bringTalk: 'Talk about your build',
-  bringAsk: 'Which build do you want to play? Paste the guide’s link.',
-  bringAskNamed: '{name}, which build do you want to play? Paste the guide’s link.',
   bringField: 'Paste the guide’s link',
   bringFieldLevel: 'Type the level',
-  bringFieldOther: 'Paste another link, if you want',
   bringHaveFile: 'I already have the file',
   bringNotYet: 'I have not chosen yet',
   bringLater:
@@ -23,7 +28,6 @@ export const enBring: Record<keyof typeof ptBring, string> = {
   bringMobalytics:
     'Look in the page for the button that exports to the game’s planner (“Build Planner Export” or a similar name) and download the build file.',
   bringDrag: 'Then drag the downloaded files onto this window. All at once is fine.',
-  bringTrouble: 'Did not work? Open in my browser',
   bringNoButton: 'I did not find the button',
   bringNoButtonEnd:
     'The saved page does not have the build either. If the guide shows a Path of Building code, paste it here. If not, paste the link of another guide.',
@@ -38,7 +42,6 @@ export const enBring: Record<keyof typeof ptBring, string> = {
   bringOtherSiteLink:
     'If the page shows a Path of Building code or a pobb.in link, paste it here: that is quicker.',
   bringOpenPage: 'Open the page',
-  bringChoosePage: 'Choose the saved file',
   bringPageNone:
     'I read the saved page and did not find the build in it. Look in the guide for an export button, or for a pobb.in link to paste here.',
   bringPageMany: 'I found {n} builds in this page. Which one do you want to play?',
@@ -47,7 +50,6 @@ export const enBring: Record<keyof typeof ptBring, string> = {
   bringKeep: 'Keep mine',
   bringPoint: '1 point',
   bringPoints: '{n} points',
-  bringArrived: 'Your build is here:',
   bringFactPoints: '{n} points in the tree',
   bringFactPoint: '1 point in the tree',
   bringFactGem: '1 skill gem',
@@ -74,7 +76,6 @@ export const enBring: Record<keyof typeof ptBring, string> = {
   bringOdd:
     'I did not find a link there. Open the guide in your browser, copy the address at the top of the window and paste it here.',
   bringOddAsk: 'Have a question? Keep it for the chat with the AI, right after this part.',
-  bringBack: 'Back to the chat',
   bringKept: 'From guides',
   bringKeptRow: 'Kept versions',
   bringKeptText: 'Builds you exported on a site. Press one to use it.',

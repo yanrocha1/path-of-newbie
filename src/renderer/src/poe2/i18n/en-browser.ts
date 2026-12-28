@@ -2,6 +2,7 @@ import type { ptBrowser } from './pt-browser'
 
 /** The Browser tab. */
 export const enBrowser = {
+  besideOnlyShows: 'The app only shows the site. You do the download.',
   webTitle: 'Browse without leaving the app',
   webAddress: 'Paste an address here',
   webText: 'Pick a shortcut or paste an address. The page opens here, beside the chat.',

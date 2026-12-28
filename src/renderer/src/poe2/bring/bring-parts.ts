@@ -9,10 +9,9 @@ import {
 import { importBroughtBuild, joinPartsOfGuide, useBuild } from '../build/current-build'
 import { useKeptBuilds } from '../build/kept-builds'
 import { usePoe2Preferences } from '../preferences/preferences-store'
-import { useShellPlace } from '../shell/shell-place'
-import { arrived, begin, readingEnds, take, tellError } from './bring-flow'
+import { arrived, begin, endBring, readingEnds, showBring, take, tellError } from './bring-flow'
 import { openGuide } from './bring-guide'
-import { add, EMPTY, say, useBring, type Say } from './bring-state'
+import { add, say, useBring, type Say } from './bring-state'
 import { once } from './one-answer'
 import { draftWith, isOfManyGuides, toChoose, withPart, type DraftPart } from './parts-draft'
 import { targetOf } from './parts-target'
@@ -27,10 +26,9 @@ export async function trayTakes({ ids, refused }: KeptFiles): Promise<void> {
   if (!wasOpen) {
     begin([])
   }
-  useShellPlace.setState({ chatting: true })
+  showBring()
   const brought = await window.api.poe2Build.listBrought()
-  const before = useBring.getState()
-  const inTray = new Set([...before.tray.map(({ id }) => id), ...ids])
+  const inTray = new Set([...useBring.getState().tray.map(({ id }) => id), ...ids])
   const tray = brought.filter(({ id }) => inTray.has(id)).toReversed()
   if (refused > 0) {
     add(say({ key: refused === 1 ? 'partsRefusedOne' : 'partsRefused', params: { n: refused } }))
@@ -38,12 +36,8 @@ export async function trayTakes({ ids, refused }: KeptFiles): Promise<void> {
   if (tray.length === 0) {
     return
   }
-  // A tray already in front only grows: no word for each file that comes.
-  if (before.wait !== 'guide' || !wasOpen) {
-    const hasOwn = usePoe2Preferences.getState().character === 'build'
-    add(
-      say({ key: 'partsCame' }, ...(!wasOpen && hasOwn ? [{ key: 'partsYoursKept' } as const] : []))
-    )
+  if (!wasOpen && usePoe2Preferences.getState().character === 'build') {
+    add(say({ key: 'partsYoursKept' }))
   }
   useBring.setState({ tray, wait: 'guide', draft: [], groups: [] })
 }
@@ -57,7 +51,7 @@ export const finishParts = once(async (): Promise<void> => {
   if (tray.length === 0 || useBuild.getState().reading) {
     return
   }
-  tell('partsDone')
+  tell('partsArrived', { n: tray.length })
   const { groups, isSure } = groupParts(tray)
   if (groups.length > 1) {
     add(say({ key: 'partsGuides', params: { n: groups.length } }), { wait: 'group', groups })
@@ -249,16 +243,14 @@ async function join(withoutSwaps: boolean): Promise<void> {
 }
 
 /** Leaves the build as it was. */
-export function leaveParts(): void {
-  useBring.setState(EMPTY)
-}
+export const leaveParts = endBring
 
 function open(): void {
   if (!useBring.getState().open) {
     begin([])
     return
   }
-  useShellPlace.setState({ chatting: true })
+  showBring()
 }
 
 const current = (): Poe2KeptBuild | undefined =>

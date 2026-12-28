@@ -4,7 +4,7 @@
 - `Lora.ttf`, `Lora-Italic.ttf`: Lora, SIL Open Font License 1.1 (`Lora-OFL.txt`).
 - `classes/*.webp`: this app's own class paintings (visual-v9), not game art.
 - `class-symbols/*.svg`: this app's own class symbols, one path each, named as the paintings, not game art.
-
+- `bots/*`, `acampamento.webp`, `mesa.webp`: this app's own bots and paintings, made for it, not game art.
 - `forge/*.svg` and the silhouettes and gem stones in `shell`: this app's own drawings, not game art.
 - `brand/*` and `resources/poe2`: this app's own logo and ember.
 - `ia/*.svg`: official marks of OpenCode, OpenAI and Anthropic, used only to identify each service. `ia/gemini.svg` is Gemini's four-pointed mark (Google) redrawn here in one colour, for the same use.

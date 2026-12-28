@@ -1,26 +1,23 @@
-import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react'
-import { artUrl } from '../art/class-art'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useText } from '../i18n/use-text'
-import { usePoe2Preferences } from '../preferences/preferences-store'
-import { Brand } from '../shell/Brand'
+import { SetupScreen, titleParts } from '../setup/SetupScreen'
+import { Button } from '../system/Button'
+import { ScreenTitle } from '../system/ScreenTitle'
 import { AccessChoice } from './AccessChoice'
 import { closeReadyScreen, useReadyScreen } from './ready-screen'
 import { ThingRows } from './ThingRows'
 import { shownThings, turnThings, waitingThings, type ThingId } from './things'
 import { useFilterLook, useKnownThings } from './use-things'
-import '../styles/poe2-setup.css'
 
 function OpenScreen({ isAsked }: { isAsked: boolean }): React.JSX.Element {
   const { t } = useText()
   const known = useKnownThings()
-  const art = usePoe2Preferences((state) => state.art)
   const things = shownThings(known)
   // What was off when it opened stays in sight after it is turned on.
   const [listed] = useState(() => things.filter(({ isOn }) => !isOn).map(({ id }) => id))
   const [failed, setFailed] = useState<readonly ThingId[]>([])
   const [isBusy, setBusy] = useState(false)
   const dialog = useRef<HTMLDialogElement>(null)
-  const heading = useRef<HTMLHeadingElement>(null)
   useFilterLook()
   useLayoutEffect(() => {
     const element = dialog.current
@@ -34,7 +31,11 @@ function OpenScreen({ isAsked }: { isAsked: boolean }): React.JSX.Element {
     }
   }, [])
   // It is read from its title.
-  useEffect(() => heading.current?.focus(), [])
+  useEffect(() => {
+    const heading = dialog.current?.querySelector('h1')
+    heading?.setAttribute('tabindex', '-1')
+    heading?.focus()
+  }, [])
 
   const shown = isAsked ? things : things.filter(({ id }) => listed.includes(id))
   const waiting = waitingThings(shown)
@@ -55,7 +56,6 @@ function OpenScreen({ isAsked }: { isAsked: boolean }): React.JSX.Element {
       closeReadyScreen()
     }
   }
-  const url = art === 'off' ? null : artUrl('huntress')
   return (
     <dialog
       ref={dialog}
@@ -69,22 +69,15 @@ function OpenScreen({ isAsked }: { isAsked: boolean }): React.JSX.Element {
         }
       }}
     >
-      <div className="setup" data-step="play">
-        {url ? (
-          <div
-            className="setup-art"
-            style={{ '--art': `url("${url}")` } as CSSProperties}
-            aria-hidden="true"
-          />
-        ) : null}
-        <header>
-          <Brand />
-        </header>
+      <SetupScreen step="play" painting="camp">
         <main>
-          <h1 ref={heading} tabIndex={-1}>
-            {t(isAsked ? 'readyOpen' : 'readyUpdated')}
-          </h1>
-          <p className="muted">{t(isAsked ? 'readyOpenNote' : 'readyUpdatedNote')}</p>
+          <ScreenTitle
+            long
+            overPicture
+            {...titleParts(t(isAsked ? 'readyOpenTitle' : 'readyUpdated'))}
+          >
+            <p>{t(isAsked ? 'readyOpenNote' : 'readyUpdatedNote')}</p>
+          </ScreenTitle>
           <div className="setup-body">
             <ThingRows
               rows={shown}
@@ -100,26 +93,21 @@ function OpenScreen({ isAsked }: { isAsked: boolean }): React.JSX.Element {
           <footer>
             {waiting.length > 0 ? (
               <>
-                <button
-                  type="button"
-                  className="primary"
-                  disabled={isBusy}
-                  onClick={() => void turnAll()}
-                >
+                <Button kind="main" disabled={isBusy} onClick={() => void turnAll()}>
                   {t('readyAll')}
-                </button>
-                <button type="button" className="action" onClick={closeReadyScreen}>
+                </Button>
+                <Button kind="word" onClick={closeReadyScreen}>
                   {t(isAsked || shown.some(({ isOn }) => isOn) ? 'done' : 'notNow')}
-                </button>
+                </Button>
               </>
             ) : (
-              <button type="button" className="primary" onClick={closeReadyScreen}>
+              <Button kind="main" onClick={closeReadyScreen}>
                 {t('done')}
-              </button>
+              </Button>
             )}
           </footer>
         </main>
-      </div>
+      </SetupScreen>
     </dialog>
   )
 }

@@ -116,3 +116,23 @@ export const settingsCharacter = settings('pt', 'character')
 export const settingsData = settings('pt', 'data')
 export const settingsAbout = settings('pt', 'about')
 export const settingsFolders = settings('pt', 'folders')
+
+/** The first run at one of its steps: `press` are the words of the buttons that lead there. */
+const firstRun = (language: 'pt' | 'en', ...press: string[]) =>
+  approved({ tab: 'playing', over: 'first-use', character: 'none', language }, 'own', async () => {
+    for (const words of press) {
+      const button = [...document.querySelectorAll<HTMLElement>('.setup button')].find(
+        ({ textContent }) => textContent?.includes(words)
+      )
+      button?.click()
+      await pause()
+    }
+    usePoe2Preferences.setState({ agentName: '' })
+    await pause()
+  })
+export const firstUse = firstRun('pt')
+export const firstUseEnglish = firstRun('en')
+export const chooseAi = firstRun('pt', 'Quero um bot')
+export const createBot = firstRun('pt', 'Quero um bot', 'Continuar', 'Continuar', 'Continuar')
+export const createBotEnglish = firstRun('en', 'I want a bot', 'Continue', 'Continue', 'Continue')
+export const withoutBot = firstRun('pt', 'Agora não')

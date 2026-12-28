@@ -1,7 +1,7 @@
 import { LAST_LEVEL, MOST_PARTS, type PartLevelFrom } from '../../../../shared/poe2/build'
 import { useKeptBuilds } from '../build/kept-builds'
 import { useText, type TextKey } from '../i18n/use-text'
-import { Icon } from '../shell/Icon'
+import { Button, IconButton } from '../system/Button'
 import {
   changePart,
   confirmOrder,
@@ -26,10 +26,9 @@ function Part(props: { part: DraftPart; guide: string; canLeave: boolean }): Rea
   const { id, name, level, by, isSure, used } = part
   const { t } = useText()
   return (
-    <li className={used ? 'part' : 'part unused'} data-unsure={!isSure}>
+    <li className="part" data-unused={!used} data-unsure={!isSure}>
       {used ? (
         <label>
-          <small>{t('partsLevel')}</small>
           <input
             type="number"
             min={1}
@@ -49,32 +48,21 @@ function Part(props: { part: DraftPart; guide: string; canLeave: boolean }): Rea
           />
         </label>
       ) : (
-        <label>
-          <small>{t('partsLevel')}</small>
-          <b>{level}</b>
-        </label>
+        <b>{level}</b>
       )}
       <span>
-        <b>{name}</b>
+        {name}
         <small>
           {[t(used ? SAID[by] : 'partsUnused'), guide].filter(Boolean).join(' \u00b7 ')}
         </small>
       </span>
       {used ? null : (
-        <button type="button" className="action" onClick={() => takeInstead(id)}>
+        <Button kind="word" onClick={() => takeInstead(id)}>
           {t('partsUseThis')}
-        </button>
+        </Button>
       )}
       {canLeave ? (
-        <button
-          type="button"
-          className="part-out"
-          aria-label={t('partsOut', { name })}
-          title={t('partsOut', { name })}
-          onClick={() => outOfDraft(id)}
-        >
-          <Icon name="close" size={16} />
-        </button>
+        <IconButton symbol="close" name={t('partsOut', { name })} onClick={() => outOfDraft(id)} />
       ) : null}
     </li>
   )
@@ -89,6 +77,10 @@ export function PartsOrder(): React.JSX.Element {
   const inUse = draft.filter(({ used }) => used).length
   return (
     <section className="parts" aria-label={t('partsList')}>
+      <header>
+        <h2>{t('partsList')}</h2>
+        <span>{t('partsInOrder')}</span>
+      </header>
       <ol>
         {draft.map((part) => (
           <Part
@@ -100,22 +92,21 @@ export function PartsOrder(): React.JSX.Element {
         ))}
       </ol>
       <div className="parts-end">
-        <button
-          type="button"
-          className="primary"
+        <Button
+          kind="main"
           disabled={draft.length > MOST_PARTS}
           onClick={() => void confirmOrder()}
         >
           {t('partsOrderYes')}
-        </button>
+        </Button>
         {isEdit ? (
-          <button type="button" className="action" onClick={morePartsOfList}>
+          <Button kind="word" onClick={morePartsOfList}>
             {t('partsAdd')}
-          </button>
+          </Button>
         ) : null}
-        <button type="button" className="action" onClick={leaveParts}>
+        <Button kind="word" onClick={leaveParts}>
           {t('partsLeave')}
-        </button>
+        </Button>
       </div>
     </section>
   )

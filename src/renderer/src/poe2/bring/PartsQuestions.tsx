@@ -2,6 +2,7 @@ import type { Poe2BroughtBuild } from '../../../../shared/poe2/build'
 import { ClassSymbol } from '../art/ClassSymbol'
 import { useText } from '../i18n/use-text'
 import { PanelRow } from '../screens/Panel'
+import { Button } from '../system/Button'
 import {
   answerTarget,
   chooseEither,
@@ -29,7 +30,7 @@ function Groups(): React.JSX.Element {
           .filter(Boolean)
           .join(' \u00b7 ')
   return (
-    <div className="talk-choices">
+    <div className="bring-choices">
       {groups.map((group) => {
         const [first] = group
         const name = nameOf(group)
@@ -58,9 +59,9 @@ function Groups(): React.JSX.Element {
       })}
       {/* Two classes never are one build. */}
       {isOneClass(groups.flat()) ? (
-        <button type="button" className="action" onClick={() => void sameGuide('partsAllSame')}>
+        <Button kind="word" onClick={() => void sameGuide('partsAllSame')}>
           {t('partsAllSame')}
-        </button>
+        </Button>
       ) : null}
     </div>
   )
@@ -70,7 +71,7 @@ function Either(): React.JSX.Element {
   const { t } = useText()
   const draft = useBring((state) => state.draft)
   return (
-    <div className="talk-choices">
+    <div className="bring-choices">
       {toChoose(draft).map((part) => (
         <PanelRow
           key={part.id}
@@ -96,13 +97,11 @@ function Either(): React.JSX.Element {
 export function PartsQuestions({ wait }: { wait: Wait }): React.JSX.Element | null {
   const { t } = useText()
   const two = (yes: [string, () => void], no: [string, () => void]): React.JSX.Element => (
-    <div className="talk-answers">
-      <button type="button" className="primary" onClick={yes[1]}>
+    <div className="bring-answers">
+      <Button kind="main" onClick={yes[1]}>
         {yes[0]}
-      </button>
-      <button type="button" className="secondary" onClick={no[1]}>
-        {no[0]}
-      </button>
+      </Button>
+      <Button onClick={no[1]}>{no[0]}</Button>
     </div>
   )
   switch (wait) {

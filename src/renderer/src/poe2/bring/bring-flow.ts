@@ -3,12 +3,28 @@ import { forgetImportError, useBuild } from '../build/current-build'
 import { useLive } from '../playing/live-character'
 import { ownerOf } from '../playing/live-owner'
 import { useShellPlace } from '../shell/shell-place'
-import { add, EMPTY, say, useBring, type Line } from './bring-state'
+import { add, EMPTY, say, useBring, type Line, type Wait } from './bring-state'
 
 export function begin(lines: readonly Line[]): void {
   useBring.setState({ ...EMPTY, open: true, lines })
-  useShellPlace.setState({ chatting: true })
+  showBring()
 }
+
+/** Also back to one already going on. */
+export const showBring = (): void => useShellPlace.setState({ bringing: true, chatting: false })
+
+export function endBring(): void {
+  useBring.setState(EMPTY)
+  useShellPlace.setState({ bringing: false })
+}
+
+const NOTHING_TO_LOSE: ReadonlySet<Wait> = new Set<Wait>(['link', 'later', 'level', 'next'])
+// Left for a tab: what waits for the person stays as it was, and the rest is over.
+useShellPlace.subscribe((now, before) => {
+  if (before.bringing && !now.bringing && NOTHING_TO_LOSE.has(useBring.getState().wait)) {
+    useBring.setState(EMPTY)
+  }
+})
 
 /** Says why the last build did not come, once. */
 export function tellError(): boolean {

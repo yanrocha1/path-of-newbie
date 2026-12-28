@@ -6,13 +6,13 @@ import path from 'node:path'
 import { chromium } from '@playwright/test'
 
 const DOCS = path.resolve('docs/path-of-newbie/visual')
-const PAGES = 'http://127.0.0.1:5198/fixtures.html?theme=dark&id=poe2/screens/approved-screens:'
+const PAGES = 'http://127.0.0.1:5198/fixtures.html?theme=dark&id='
 const SIZES = [
   { width: 1093, height: 614 },
   { width: 1440, height: 900 },
   { width: 1920, height: 1080 }
 ]
-/** The approved picture, and the one drawn for the small window when there is one. */
+/** The proof page, here in approved-screens or with its whole name; the approved picture, and the one drawn for the small window when there is one. */
 const SCREENS = {
   jogando: { page: 'playing', approved: 'jogando', small: 'jogando-1093' },
   chat: { page: 'playingWithChat', approved: 'chat' },
@@ -22,7 +22,13 @@ const SCREENS = {
     page: 'buildGoal',
     approved: 'build-objetivo',
     small: 'build-objetivo-1093'
-  }
+  },
+  ajustes: { page: 'settingsGeneral', approved: 'ajustes' },
+  'ajustes-fim': { page: 'settingsGeneralEnd', approved: 'ajustes-fim' },
+  'primeiro-uso': { page: 'firstUse', approved: 'primeiro-uso' },
+  'criar-bot': { page: 'createBot', approved: 'criar-bot' },
+  'trazer-build': { page: 'poe2/bring/BringParts:bringBuild', approved: 'trazer-build' },
+  cartao: { page: 'poe2/glance/over:approved', approved: 'cartao' }
 }
 const MOST_BYTES = 250_000
 

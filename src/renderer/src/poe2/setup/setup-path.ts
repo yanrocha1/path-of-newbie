@@ -1,49 +1,53 @@
 import type { AiEntry } from '../ai/ai-registry'
 
-/** One line, one step per screen. */
+/** `want` asks whether to have an AI at all; `ai` is which one. */
 export type SetupStep =
-  | 'name'
-  | 'language'
-  | 'spoilers'
+  | 'want'
   | 'ai'
   | 'connector'
   | 'account'
+  | 'bot'
   | 'character'
   | 'play'
   | 'ready'
 
-/** What the person counts: the AI's program and account are inside the choice of the AI. */
-export type CountedStep = Exclude<SetupStep, 'connector' | 'account'>
+/** What the person counts: each of the three takes one or a few screens. */
+export type CountedStep = 'ai' | 'bot' | 'character'
 
 export const countedStep = (step: SetupStep): CountedStep =>
-  step === 'connector' || step === 'account' ? 'ai' : step
+  step === 'bot'
+    ? 'bot'
+    : step === 'character' || step === 'play' || step === 'ready'
+      ? 'character'
+      : 'ai'
 
 export const countedPath = (path: readonly SetupStep[]): readonly CountedStep[] => [
   ...new Set(path.map(countedStep))
 ]
 
-/** What the app can see for itself, so the person is never asked for it. */
-export type Solved = { connector: boolean; account: boolean }
+/** What the app can see for itself, so the person is never asked for it; without an AI, all that is
+ *  about one. */
+export type Solved = { connector: boolean; account: boolean; withoutAi?: boolean }
 
-/** The steps this person walks: a free AI has no account, and the preferences reopen only a piece.
- *  Who began before the app asked for a name is not asked. */
-export function setupPath(
-  ai: AiEntry,
-  only: SetupStep | null,
-  asksName = true
-): readonly SetupStep[] {
+/** The steps this person walks: a free AI has no account, and what is already used reopens only a
+ *  piece. */
+export function setupPath(ai: AiEntry, only: SetupStep | null): readonly SetupStep[] {
   const connection: SetupStep[] =
     ai.account === 'free' ? ['ai', 'connector'] : ['ai', 'connector', 'account']
   if (only) {
     return only === 'ai' ? connection : [only]
   }
   // The build comes when there is already someone to talk to about it.
-  const steps: SetupStep[] = ['language', 'spoilers', ...connection, 'character', 'play', 'ready']
-  return asksName ? ['name', ...steps] : steps
+  return ['want', ...connection, 'bot', 'character', 'play', 'ready']
 }
 
 export function isSolved(step: SetupStep, solved: Solved): boolean {
-  return (step === 'connector' && solved.connector) || (step === 'account' && solved.account)
+  return (
+    (solved.withoutAi === true &&
+      (countedStep(step) === 'ai' ? step !== 'want' : step === 'bot')) ||
+    (step === 'connector' && solved.connector) ||
+    (step === 'account' && solved.account)
+  )
 }
 
 /** The next screen that still has something to ask, or null at the end. */
@@ -55,15 +59,15 @@ export function stepAfter(
   return path.slice(path.indexOf(step) + 1).find((next) => !isSolved(next, solved)) ?? null
 }
 
-/** Without an AI there is no connector, and without the connector no signing in: they wait together. */
+/** Without the connector there is no signing in: they wait together. */
 export function stepAfterSkipping(
   path: readonly SetupStep[],
   step: SetupStep,
   solved: Solved
 ): SetupStep | null {
   return stepAfter(path, step, {
-    connector: solved.connector || step === 'ai',
-    account: solved.account || step === 'ai' || step === 'connector'
+    ...solved,
+    account: solved.account || step === 'connector'
   })
 }
 

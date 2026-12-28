@@ -1,20 +1,22 @@
 import type { ptParts } from './pt-parts'
 
 export const enParts: Record<keyof typeof ptParts, string> = {
+  partsUseOne: 'Use with 1 phase',
+  partsUse: 'Use with {n} phases',
+  partsFind: 'Find in the guide',
+  partsLack: 'This phase is missing',
+  partsFromTo: '{from} to {to}',
+  partsInOrder: 'in level order',
+  partsMore: 'Missing one from the guide? You can bring it later.',
+  partsMissing: 'You can bring the missing one later.',
+  partsArrive: 'Each one shows here as it arrives.',
   partsHow:
     'If the guide has a list of phases, download them all, one by one. I put them in one build.',
-  partsArrive: 'Each one shows up here when it arrives. After the last one, press I’m done.',
-  partsHaveFiles: 'I have the files',
-  partsCame:
-    'A phase of the guide arrived. Download the others in the list and then press I’m done.',
   partsYoursKept: 'Your current build stays kept.',
   partsTray: 'Phases that arrived',
   partsArrivedOne: '1 phase arrived',
   partsArrived: '{n} phases arrived',
-  partsFromLevel: 'From level {n}',
   partsOut: 'Remove {name}',
-  partsDone: 'I’m done',
-  partsMissing: 'Is one of the guide’s list missing? Download it first.',
   partsRefusedOne: 'One file was not a build of the game’s planner. I left it out.',
   partsRefused: '{n} files were not builds of the game’s planner. I left them out.',
   partsGuides: 'These are {n} different builds. Which one do you want to play?',

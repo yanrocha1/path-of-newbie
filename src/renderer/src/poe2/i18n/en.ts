@@ -84,11 +84,8 @@ export const en: Poe2Text = {
   shop: 'Shopping',
   web: 'Browser',
   chat: 'Conversation',
-  step: 'Step {n} of {total}',
-  setupLanguage: 'What is your language?',
-  setupSpoilers: 'Want to avoid spoilers?',
-  setupAi: 'Choose your AI',
-  setupCharacter: 'Bring your build',
+  setupAi: 'Choose *your AI*',
+  setupCharacter: 'Bring *your build*',
   noSpoilersHint: 'Hide names and surprises from the game.',
   spoilersHint: 'Allow game details in answers.',
   aiNotice:
@@ -239,7 +236,6 @@ export const en: Poe2Text = {
   passwordTitle: 'Your password stays with you',
   passwordText:
     'You sign in on the AI’s official page, in your browser. This app never asks for, sees or keeps your password.',
-  setupChangeLater: 'You can change your mind later in Settings.',
   done: 'Done',
   showPiece: '{piece}, number {n}. Show on the screen',
   yourBuild: 'Your build',

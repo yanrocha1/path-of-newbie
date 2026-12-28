@@ -1,8 +1,8 @@
 import type { ptReadyToPlay } from './pt-ready-to-play'
 
 export const enReadyToPlay: Record<keyof typeof ptReadyToPlay, string> = {
-  trailPlay: 'Play',
-  setupPlay: 'All set to play',
+  readyOpenTitle: 'Get *ready to play*',
+  setupPlay: 'All ready *to play*',
   setupPlayNote: 'I left these on. Turn off what you do not want.',
   readyGo: 'Turn on and continue',
   readyFollow:
@@ -25,7 +25,7 @@ export const enReadyToPlay: Record<keyof typeof ptReadyToPlay, string> = {
   readyMore: 'Learn more',
   readyMoreOf: 'Learn more: {name}',
   readyFailed: 'I could not change that now. Try again.',
-  readyUpdated: 'Want everything set to play?',
+  readyUpdated: 'Want everything *ready to play?*',
   readyUpdatedNote: 'These are off. Nothing turns on without your click.',
   readyAll: 'Turn everything on',
   readyOpen: 'Get set to play',

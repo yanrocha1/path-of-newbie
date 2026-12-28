@@ -1,7 +1,4 @@
 {
-  "api-keys/KeySettings.tsx": {
-    "space": 1
-  },
   "art/game-art/line-look.ts": {
     "colour": 27
   },
@@ -42,151 +39,14 @@
     "shadow": 3,
     "oldName": 16
   },
-  "notebook/CharacterRows.tsx": {
-    "colour": 1,
-    "letter": 1,
-    "space": 1
-  },
-  "notebook/LearnRow.tsx": {
-    "space": 2
-  },
-  "notebook/LineRows.tsx": {
-    "colour": 4,
-    "letter": 4,
-    "space": 9,
-    "corner": 1
-  },
   "paths/PathMark.tsx": {
     "space": 1
   },
   "playing/draw-leads.ts": {
     "colour": 2
   },
-  "settings/CopiedItemSetting.tsx": {
-    "colour": 1,
-    "space": 1
-  },
-  "settings/FollowSetting.tsx": {
-    "colour": 4,
-    "space": 2
-  },
-  "settings/GamePicturesSetting.tsx": {
-    "colour": 1,
-    "space": 1
-  },
-  "settings/LiveSetting.tsx": {
-    "colour": 3,
-    "space": 3
-  },
-  "settings/OverGameSetting.tsx": {
-    "colour": 1,
-    "space": 2
-  },
-  "settings/SettingsWindow.tsx": {
-    "colour": 12,
-    "letter": 7,
-    "space": 13,
-    "corner": 1,
-    "shadow": 1
-  },
-  "settings/ToGameSetting.tsx": {
-    "colour": 1,
-    "space": 1
-  },
-  "settings/TradeSiteSetting.tsx": {
-    "colour": 1,
-    "space": 1
-  },
-  "settings/VersionSetting.tsx": {
-    "colour": 6,
-    "space": 6
-  },
   "settings/accounts/AccountRow.tsx": {
-    "colour": 10,
-    "letter": 8,
-    "space": 19,
-    "corner": 3
-  },
-  "settings/pages/AboutPage.tsx": {
-    "colour": 10,
-    "letter": 5,
-    "space": 11,
-    "corner": 3,
-    "shadow": 1
-  },
-  "settings/pages/AccountsPage.tsx": {
-    "colour": 5,
-    "letter": 3,
-    "space": 5,
-    "corner": 1
-  },
-  "settings/pages/AgentPage.tsx": {
-    "colour": 18,
-    "letter": 7,
-    "space": 15,
-    "corner": 3,
-    "shadow": 1
-  },
-  "settings/pages/CleanRows.tsx": {
-    "colour": 4,
-    "letter": 1,
-    "space": 7,
-    "corner": 2,
-    "shadow": 1
-  },
-  "settings/pages/DataPage.tsx": {
-    "colour": 2,
-    "letter": 3,
-    "space": 6
-  },
-  "settings/pages/FilterPage.tsx": {
-    "colour": 1,
-    "space": 2
-  },
-  "settings/pages/FoldersPage.tsx": {
-    "colour": 3,
-    "letter": 3,
-    "space": 3
-  },
-  "settings/pages/LookPage.tsx": {
-    "colour": 1,
-    "letter": 1,
-    "space": 1,
-    "corner": 1
-  },
-  "settings/pages/NeverSinkRow.tsx": {
     "colour": 1
-  },
-  "settings/pages/NotebookPage.tsx": {
-    "space": 2
-  },
-  "settings/pages/NoticesPage.tsx": {
-    "colour": 4,
-    "letter": 2,
-    "space": 2
-  },
-  "settings/pages/ProfilePage.tsx": {
-    "colour": 2,
-    "letter": 1,
-    "space": 1
-  },
-  "settings/pages/ShortcutsPage.tsx": {
-    "colour": 3,
-    "letter": 2,
-    "space": 3,
-    "corner": 1
-  },
-  "settings/pages/VoicePage.tsx": {
-    "colour": 1,
-    "letter": 1,
-    "space": 2
-  },
-  "settings/rows.tsx": {
-    "colour": 13,
-    "letter": 4,
-    "space": 10,
-    "corner": 2,
-    "shadow": 1
   },
   "styles/poe2-access.css": {
     "colour": 1,
@@ -289,15 +149,13 @@
     "oldName": 2
   },
   "styles/poe2-copied-brief.css": {
-    "letter": 4,
-    "space": 6
+    "letter": 2,
+    "space": 2
   },
   "styles/poe2-copied-item.css": {
-    "colour": 6,
-    "letter": 33,
-    "space": 12,
-    "corner": 1,
-    "oldName": 7
+    "colour": 1,
+    "space": 1,
+    "oldName": 1
   },
   "styles/poe2-copied-list.css": {
     "colour": 5,
@@ -364,7 +222,6 @@
     "oldName": 5
   },
   "styles/poe2-guide-beside.css": {
-    "letter": 3,
     "space": 1
   },
   "styles/poe2-last-values.css": {
@@ -413,7 +270,7 @@
     "corner": 1
   },
   "styles/poe2-over.css": {
-    "letter": 18,
+    "letter": 1,
     "oldName": 1
   },
   "styles/poe2-own-goal.css": {
@@ -430,9 +287,8 @@
     "oldName": 9
   },
   "styles/poe2-parts.css": {
-    "letter": 13,
-    "space": 5,
-    "oldName": 5
+    "letter": 3,
+    "space": 1
   },
   "styles/poe2-paths.css": {
     "letter": 11,
@@ -447,7 +303,7 @@
   },
   "styles/poe2-playing.css": {
     "colour": 10,
-    "letter": 54,
+    "letter": 52,
     "space": 50,
     "shadow": 6,
     "oldName": 15
@@ -458,10 +314,8 @@
     "oldName": 1
   },
   "styles/poe2-ready-to-play.css": {
-    "letter": 12,
-    "space": 11,
-    "corner": 1,
-    "oldName": 6
+    "space": 1,
+    "oldName": 1
   },
   "styles/poe2-report.css": {
     "letter": 4,
@@ -490,17 +344,10 @@
     "shadow": 2,
     "oldName": 3
   },
-  "styles/poe2-settings.css": {
-    "letter": 9,
-    "space": 1,
-    "shadow": 1,
-    "oldName": 2
-  },
   "styles/poe2-setup.css": {
-    "letter": 23,
-    "space": 31,
-    "shadow": 1,
-    "oldName": 7
+    "letter": 1,
+    "space": 1,
+    "shadow": 1
   },
   "styles/poe2-shell.css": {
     "letter": 5,
@@ -526,11 +373,6 @@
   "styles/poe2-symbols.css": {
     "colour": 11
   },
-  "styles/poe2-talk.css": {
-    "letter": 7,
-    "space": 4,
-    "oldName": 6
-  },
   "styles/poe2-to-game.css": {
     "letter": 5,
     "oldName": 1
@@ -540,9 +382,6 @@
   },
   "styles/poe2-use-build.css": {
     "letter": 1
-  },
-  "styles/poe2-windows-panel.css": {
-    "oldName": 1
   },
   "styles/poe2-wishes.css": {
     "letter": 16,
@@ -575,16 +414,5 @@
   },
   "tree/point-kinds.ts": {
     "colour": 9
-  },
-  "windows/ShortcutField.tsx": {
-    "colour": 3,
-    "letter": 2,
-    "space": 3,
-    "corner": 1
-  },
-  "windows/WindowsPanel.tsx": {
-    "colour": 3,
-    "letter": 2,
-    "space": 2
   }
 }

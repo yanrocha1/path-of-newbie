@@ -11,25 +11,29 @@ import { giveFilesTo } from '../build/several-files'
 import { markByHand } from '../playing/live-character'
 import { ownerOf } from '../playing/live-owner'
 import { updatePreferences, usePoe2Preferences } from '../preferences/preferences-store'
-import { useShellPlace } from '../shell/shell-place'
-import { arrived, askLevel, begin, goOn, readingEnds, take, tellError } from './bring-flow'
+import {
+  arrived,
+  askLevel,
+  begin,
+  endBring,
+  goOn,
+  readingEnds,
+  showBring,
+  take,
+  tellError
+} from './bring-flow'
 import { openGuide, saysToSave } from './bring-guide'
 import { trayTakes } from './bring-parts'
-import { add, EMPTY, say, useBring, type AppLine, type Choice } from './bring-state'
+import { add, say, useBring, type Choice } from './bring-state'
 import { isVideoLink, linkInWords } from './build-in-text'
 
 const FIRST_LEVEL = 1
 const LAST_LEVEL = 100
 
-const question = (): AppLine => {
-  const name = usePoe2Preferences.getState().nickname.trim()
-  return say(name ? { key: 'bringAskNamed', params: { name } } : { key: 'bringAsk' })
-}
-
-/** Opens the talk with its question. One already going on stays where it is. */
+/** Opens the screen that brings a build. One already going on stays where it is. */
 export function startBring(): void {
   if (useBring.getState().open) {
-    useShellPlace.setState({ chatting: true })
+    showBring()
     return
   }
   const { setupDone, character } = usePoe2Preferences.getState()
@@ -39,13 +43,11 @@ export function startBring(): void {
     askLevel(true)
     return
   }
-  begin([question()])
+  begin([])
   tellError()
 }
 
-export function closeBring(): void {
-  useBring.setState(EMPTY)
-}
+export const closeBring = endBring
 
 async function readLink(link: string): Promise<void> {
   if (isVideoLink(link)) {
@@ -72,7 +74,7 @@ const MOST_SHOWN = 120
 const LONE_LEVEL = /^(?:n[i\u00ed]vel|level|lvl|nv)?\.?\s*\d{1,3}$/i
 const isQuestion = (text: string): boolean => text.includes('?') || text.split(/\s+/).length > 3
 
-/** What the person wrote in the talk's field. */
+/** What the person wrote in one of the fields. */
 export async function answerBring(written: string): Promise<void> {
   const text = written.trim()
   if (!text || useBuild.getState().reading) {
@@ -127,16 +129,13 @@ export function takeExample(): void {
   add(say({ key: 'bringExampleOn' }))
 }
 
-/** Asks for the file where the computer keeps it. */
-export const chooseBuildFile = (): Promise<void> => take(() => importBuild())
-
 /** As many, and as heavy, as the main process takes. */
 const MOST_FILES = 20
 const MOST_FILE_BYTES = 4 * 1024 * 1024
 
 const isPage = (name: string): boolean => /\.x?html?$/i.test(name)
 const isPhase = (name: string): boolean => /\.(?:build|zip)$/i.test(name)
-/** What the talk takes when it is dropped in the conversation. */
+/** What a drop or a paste may bring. */
 export const isBuildFile = (name: string): boolean =>
   /\.xml$/i.test(name) || isPhase(name) || isPage(name)
 
@@ -246,7 +245,7 @@ async function fromSite(news: Poe2BroughtNews): Promise<void> {
   if (!useBring.getState().open) {
     begin([])
   }
-  useShellPlace.setState({ chatting: true })
+  showBring()
   add(say({ key: news.error === 'site-unreachable' ? 'bringCutShort' : BUILD_ERRORS[news.error] }))
 }
 
@@ -267,7 +266,8 @@ export function watchBrought(): () => void {
 
 /** The one message to the AI. It goes only because the person pressed for it. */
 export function askAboutBuild(text: string): void {
-  useBring.setState({ ...EMPTY, asking: text, askedAlone: false })
+  endBring()
+  useBring.setState({ asking: text, askedAlone: false })
 }
 
 /** Hands the question over once, to the conversation that will send it. */

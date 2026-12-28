@@ -9,6 +9,7 @@ import { LIVE_FILE, LIVE_OFF_FILE } from '../saved-data/saved-files'
 import { isKeptAtlasLines, type KeptAtlasLines } from './atlas-lines'
 import { isAreaLine, type AreaLine } from './area-lines'
 import { isLevelSeen, type LevelsSeen } from './level-seen'
+import { isCampaignSigns, type CampaignSigns } from './campaign-signs'
 import type { LogEvent } from './log-lines'
 import type { LogPlace } from './log-tail'
 import { isMarkList, type PointMarks } from './marked-points'
@@ -35,6 +36,8 @@ export type LiveMemory = {
   readonly areas?: readonly AreaLine[]
   /** The points of the Atlas. Missing in a file from before 0.10, apart as the areas are. */
   readonly atlas?: KeptAtlasLines
+  /** What says which points of the campaign each one took. Missing in a file from before 0.10. */
+  readonly signs?: CampaignSigns
   readonly answers: LiveAnswers
   /** By character: how many points the person said it has. Missing in a file from before that. */
   readonly counts?: Readonly<Record<string, SaidCount>>
@@ -95,13 +98,14 @@ export async function readMemory(folder: string): Promise<LiveMemory | null> {
     if (!isWhole) {
       return newMemory()
     }
-    const { ai, areas, atlas, counts, levels, marks, said, untold, ...rest } = saved
+    const { ai, areas, atlas, counts, levels, marks, said, signs, untold, ...rest } = saved
     return {
       ...rest,
       ...(untold === true && { untold }),
       ...(typeof ai === 'boolean' && { ai }),
       ...(Array.isArray(areas) && { areas: areas.filter(isAreaLine) }),
       ...(isKeptAtlasLines(atlas) && { atlas }),
+      ...(isCampaignSigns(signs) && { signs }),
       ...(isSaidBuild(said) && { said }),
       ...(isRecord(counts) && Object.values(counts).every(isSaidCount) && { counts }),
       ...(isRecord(marks) && Object.values(marks).every(isMarkList) && { marks }),

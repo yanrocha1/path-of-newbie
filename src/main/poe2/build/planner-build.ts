@@ -3,7 +3,7 @@ import {
   type Poe2PlannedGem,
   type Poe2PlannerPlan
 } from '../../../shared/poe2/build'
-import { readPlannerFile, type PlannerFile, type PlannerItem } from './planner-file'
+import { readPlannerFile, type PlannerFile } from './planner-file'
 import {
   gemKey,
   PLANNER_TREE_VERSION,
@@ -14,37 +14,10 @@ import {
 } from './planner-game-data'
 import { countApart, inOrder, pointsOf, type PlannerPoint } from './planner-points'
 import { noteList } from './planner-note-list'
+import { placeAmong } from './planner-places'
 import { isAt, levelsHeld, stagesOf, type PlannerStage } from './planner-stages'
 import { plainNote, type PlannerAttribute } from './planner-words'
 import { sanitizePlainText } from './pob-item-parser'
-
-export const PLACES: Readonly<Record<string, string>> = {
-  Weapon1: 'Weapon 1',
-  Offhand1: 'Weapon 2',
-  Weapon2: 'Weapon 1 Swap',
-  Offhand2: 'Weapon 2 Swap',
-  Helm1: 'Helmet',
-  BodyArmour1: 'Body Armour',
-  Gloves1: 'Gloves',
-  Boots1: 'Boots',
-  Belt1: 'Belt',
-  Amulet1: 'Amulet',
-  Ring1: 'Ring 1',
-  Ring2: 'Ring 2',
-  Ring3: 'Ring 3'
-}
-export const BELT = ['Flask 1', 'Flask 2', 'Charm 1', 'Charm 2', 'Charm 3']
-
-/** Flasks and charms share one inventory in the game; some sites write the second flask apart. */
-function placeOf({ id, place }: PlannerItem): string | null {
-  return id === 'Flask1'
-    ? (BELT[place ?? 0] ?? null)
-    : id === 'Flask2'
-      ? 'Flask 2'
-      : Object.hasOwn(PLACES, id)
-        ? (PLACES[id] ?? null)
-        : null
-}
 
 /** The ascendancy whose points the file has, when it does not say one and they are all of the same. */
 function ascendancyByPoints(file: PlannerFile, game: PlannerGameData): string | null {
@@ -244,7 +217,7 @@ export function buildOfPlanner(
     }
   }
   const worn = file.items.flatMap((item) => {
-    const place = placeOf(item)
+    const place = placeAmong(item, file.items)
     const unique = item.unique ? game.uniques.get(item.unique.toLowerCase()) : undefined
     if (!place) {
       lostItems.add(item.id)

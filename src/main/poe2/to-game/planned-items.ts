@@ -2,7 +2,7 @@ import type { Poe2Build, Poe2BuildItem, Poe2PlannerNote } from '../../../shared/
 import { fileSlot, savedSelection } from '../../../shared/poe2/build/build-view'
 import type { ItemSlot } from '../../../shared/poe2/highlight-targets'
 import type { ToGameItem } from '../../../shared/poe2/to-game'
-import { BELT, PLACES } from '../build/planner-build'
+import { BELT, PLACES } from '../build/planner-places'
 import type { PlannerGameData } from '../build/planner-game-data'
 import { overlaps, staysOf, type LevelledStage } from './stage-levels'
 

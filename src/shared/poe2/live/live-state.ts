@@ -1,3 +1,4 @@
+import type { LiveMap } from './live-map'
 import type { ClassNameId } from '../class-names'
 import type { Poe2CalculatedStats, Poe2EngineUnavailableReason } from '../engine'
 import type { CharacterShots } from './character-shots'
@@ -110,6 +111,8 @@ export type LiveState = {
     readonly area: number | null
     /** The bonuses the game wrote as taken, by the ids of the campaign table. */
     readonly rewards: readonly string[]
+    /** The trials of the ascendancy the game wrote as passed, while they were played. */
+    readonly trials?: number
   }
   /** What the log does not tell: the first points of this character, or some in between. */
   readonly missing: 'beginning' | 'middle' | null
@@ -147,6 +150,8 @@ export type LiveState = {
     readonly since: string | null
     readonly isOpen: boolean
   }
+  /** The ones this character left in these hours, the last one first. */
+  readonly maps?: readonly LiveMap[]
 }
 
 export const LIVE_OFF: LiveState = {

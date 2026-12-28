@@ -28,6 +28,8 @@ import { vendorReminders } from './vendor-reminders'
 const WAIT_MS = 1_500
 /** The game makes its folder the first time it opens. */
 const LOOK_AGAIN_MS = 30_000
+/** The settings of the game are only read when it wrote them again. */
+const GLANCE_MS = 10_000
 /** For a later version of NeverSink's filter: the project itself is asked once a day at most. */
 const FIRST_ASK_MS = 45_000
 const NEXT_ASK_MS = 60 * 60_000
@@ -49,6 +51,8 @@ export function createSessionHelpDesk(of: {
   readonly measure: MeasurePiece
   /** Null when nobody knows. */
   readonly isGameOpen: () => boolean | null
+  /** When the game open now, or the last one, began; null when its log did not tell. */
+  readonly launchedAt?: () => number | null
   readonly changed: (state: SessionHelp) => void
   readonly wait?: number
   readonly lookAgain?: number
@@ -211,6 +215,14 @@ export function createSessionHelpDesk(of: {
       await inLine(writer.look)
       return tell()
     },
+    /** From now on, what the game says of its filter is seen by itself. */
+    watchGame(): void {
+      const glance = async (): Promise<void> => {
+        await inLine(async () => kept.on && writer.glance())
+        tell()
+      }
+      setInterval(() => void glance().catch(failed), GLANCE_MS).unref()
+    },
     /** From now on, once in a while, a later version of NeverSink's filter is asked for. */
     watchNeverSink: (): void => askLater(FIRST_ASK_MS),
     /** The same, now, for who waits for it. */
@@ -244,7 +256,7 @@ export function createSessionHelpDesk(of: {
           // First of all: if the file cannot go now, the switch stays on for the person to try again.
           await writer.clear()
         }
-        await choose({ on, todo: null, turnedOff: !on })
+        await choose({ on, todo: null, turnedOff: !on, seenAt: 0, quietOther: false })
         writer.begin(on)
       })
       if (on) {
@@ -284,7 +296,7 @@ export function createSessionHelpDesk(of: {
         if (what === 'vendors') {
           vendors.seen()
         } else {
-          await choose({ todo: null })
+          await writer.seen(what === 'other-filter')
         }
       })
       return tell()

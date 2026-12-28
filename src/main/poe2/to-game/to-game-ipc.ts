@@ -3,15 +3,21 @@ import path from 'node:path'
 import { app, BrowserWindow, dialog, ipcMain } from 'electron'
 import {
   POE2_TO_GAME_CHANNELS,
+  TO_GAME_CHOICES,
   toGameRequest,
   type ToGameAnswer,
+  type ToGameChoices,
   type ToGameSaved
 } from '../../../shared/poe2/to-game'
 import { isOrcaAppWindowRenderer } from '../../ipc/renderer-requests/app-restart-request'
 import type { Poe2BuildStore } from '../build/build-store'
 import { PLANNER_FOLDERS } from '../build/found-builds'
-import { plannerGameDataReader } from '../build/planner-game-data'
+import { PLANNER_TREE_VERSION, plannerGameDataReader } from '../build/planner-game-data'
 import { getPobEngineResourcePaths } from '../engine/pob-engine-paths'
+import type { PobEngineService } from '../engine/pob-engine-service'
+import { appPersonFolders } from '../game-files/app-person-folders'
+import { filterFolder } from '../session-help/filter-folder'
+import { gamePlace } from './game-place'
 import { ToGameDesk } from './to-game-desk'
 
 function assertAppRenderer(sender: Electron.WebContents): void {
@@ -36,15 +42,36 @@ async function startingFolder(documents: string): Promise<string> {
   return documents
 }
 
-/** Registers the way back to the game. Only the app's own window asks, after the person's click, and
- *  the folder is the one they pick in the system's window. */
-export function registerPoe2ToGameHandlers(store: Poe2BuildStore): void {
-  const gameData = plannerGameDataReader(getPobEngineResourcePaths().pobRoot)
-  const desk = new ToGameDesk({ store, gameData })
+/** Registers the way back to the game. Only the app's own window asks, and the folder is the game's own
+ *  or the one the person picks in the system's window. */
+export function registerPoe2ToGameHandlers(
+  store: Poe2BuildStore,
+  engine: Pick<PobEngineService, 'getTreeData'>
+): void {
+  const desk = new ToGameDesk({
+    store,
+    gameData: plannerGameDataReader(getPobEngineResourcePaths().pobRoot),
+    tree: () => engine.getTreeData(PLANNER_TREE_VERSION),
+    place: gamePlace(() => filterFolder(appPersonFolders()).folder())
+  })
 
   ipcMain.handle(POE2_TO_GAME_CHANNELS.look, (event): Promise<ToGameAnswer> => {
     assertAppRenderer(event.sender)
     return desk.look()
+  })
+
+  ipcMain.handle(POE2_TO_GAME_CHANNELS.choices, (event): Promise<ToGameChoices> => {
+    assertAppRenderer(event.sender)
+    return desk.getChoices()
+  })
+
+  ipcMain.handle(POE2_TO_GAME_CHANNELS.choose, (event, raw: unknown): Promise<ToGameChoices> => {
+    assertAppRenderer(event.sender)
+    const choice = TO_GAME_CHOICES.find((one) => one === raw)
+    if (!choice) {
+      throw new Error('Invalid PoE 2 to-game choice')
+    }
+    return desk.choose(choice)
   })
 
   ipcMain.handle(POE2_TO_GAME_CHANNELS.save, (event, raw: unknown): Promise<ToGameSaved> => {

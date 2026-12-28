@@ -194,7 +194,8 @@ it('tells of the character only what the AI does not know yet', async () => {
     numbers: '{}',
     target: '{}',
     assumed: '{}',
-    others: '[]'
+    others: '[]',
+    maps: '[]'
   })
   let now: LiveTold | null = null
   const readLive = async (): Promise<LiveTold | null> => now

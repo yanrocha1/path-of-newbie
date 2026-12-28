@@ -75,19 +75,23 @@ As duas leituras nunca dividem um quadro sem dizer. `useOwnItems` traz só as pe
 
 - **Conjunto 1 e 2** aparecem só quando a build ou a pessoa tem segundo conjunto, nas cores da árvore. Só as mãos mudam.
 - A marca das duas setas diz que a peça da pessoa ainda não é a que a build pede. Só existe onde a build diz a peça e a pessoa já copiou a dela. Único vale pelo nome; as outras, pelo que dão. Anel serve em qualquer mão.
-- Na **Jogando**, o quadro é o da pessoa, com um botão para o objetivo. Sem nada copiado, é o objetivo, com esse nome.
-- Na **Build** há dois desenhos, escolhidos em `screens/gear-layout.ts`: `A`, dois quadros lado a lado; `B`, um quadro grande que troca. Os dois mostram a peça em foco dos dois lados. O que não for escolhido sai do código.
+- **O objetivo é frio, o que a pessoa usa é quente.** No objetivo, o fundo do quadro, a linha em volta, o título e o nome dos números usam `--poe2-goal*`. Essa cor não serve para mais nada.
+- Na **Jogando**, o quadro é o da pessoa, com um botão para o objetivo; a volta fica no mesmo lugar e do mesmo tamanho. Os números embaixo são sempre de quem é o quadro. Sem nada copiado, é o objetivo, com esse nome.
+- Na **Build**, um quadro grande com o seletor **Você usa** e **Objetivo**. A peça em foco mostra os dois lados.
 - Os números dizem de quem são. Ao recalcular, os últimos ficam, com um ponto e "atualizando". Depois de 45 segundos a tela para de esperar, e a resposta que chegar tarde ainda vale.
+- **A segunda arma** (`shared/poe2/live/second-weapons.ts`): se a build pede aquele tipo só no Conjunto 2, o app põe a arma lá e avisa, com **Desfazer**. Na dúvida pergunta uma vez, com um clique. O que a pessoa desfez ou recusou não volta.
 
-|                       | 1440                                                  | 1093                                          |
-| --------------------- | ----------------------------------------------------- | --------------------------------------------- |
-| Jogando, conjunto 1   | ![](visual/itens-novo/jogando-conjunto-1-1440.webp)   |                                               |
-| Jogando, conjunto 2   | ![](visual/itens-novo/jogando-conjunto-2-1440.webp)   |                                               |
-| Jogando, nada copiado | ![](visual/itens-novo/jogando-nada-copiado-1440.webp) |                                               |
-| Build A               | ![](visual/itens-novo/build-a-1440.webp)              | ![](visual/itens-novo/build-a-1093.webp)      |
-| Build A, peça em foco | ![](visual/itens-novo/build-a-foco-1440.webp)         | ![](visual/itens-novo/build-a-foco-1093.webp) |
-| Build B               | ![](visual/itens-novo/build-b-1440.webp)              | ![](visual/itens-novo/build-b-1093.webp)      |
-| Build B, peça em foco | ![](visual/itens-novo/build-b-foco-1440.webp)         | ![](visual/itens-novo/build-b-foco-1093.webp) |
+|                       | 1093                                              | 1440                                                  | 1920                                              |
+| --------------------- | ------------------------------------------------- | ----------------------------------------------------- | ------------------------------------------------- |
+| Build, você usa       | ![](visual/itens-novo/build-voce-usa-1093.webp)   | ![](visual/itens-novo/build-voce-usa-1440.webp)       | ![](visual/itens-novo/build-voce-usa-1920.webp)   |
+| Build, objetivo       | ![](visual/itens-novo/build-objetivo-1093.webp)   | ![](visual/itens-novo/build-objetivo-1440.webp)       | ![](visual/itens-novo/build-objetivo-1920.webp)   |
+| Build, peça em foco   | ![](visual/itens-novo/build-foco-1093.webp)       | ![](visual/itens-novo/build-foco-1440.webp)           |                                                   |
+| Jogando, você usa     | ![](visual/itens-novo/jogando-voce-usa-1093.webp) | ![](visual/itens-novo/jogando-voce-usa-1440.webp)     | ![](visual/itens-novo/jogando-voce-usa-1920.webp) |
+| Jogando, objetivo     | ![](visual/itens-novo/jogando-objetivo-1093.webp) | ![](visual/itens-novo/jogando-objetivo-1440.webp)     | ![](visual/itens-novo/jogando-objetivo-1920.webp) |
+| Jogando, conjunto 2   |                                                   | ![](visual/itens-novo/jogando-conjunto-2-1440.webp)   |                                                   |
+| Jogando, nada copiado |                                                   | ![](visual/itens-novo/jogando-nada-copiado-1440.webp) |                                                   |
+| A segunda arma        |                                                   | ![](visual/itens-novo/segunda-arma-1440.webp)         |                                                   |
+| Em inglês             |                                                   | ![](visual/itens-novo/build-ingles-1440.webp)         |                                                   |
 
 ## Build
 

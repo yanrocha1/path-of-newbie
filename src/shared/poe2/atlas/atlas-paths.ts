@@ -103,6 +103,42 @@ export function pathTo(
   return null
 }
 
+/** What is surely placed between the placed points and this one, in order: null when there is more than
+ *  one way there, or none. Nothing goes through `barred`. */
+export function onlyWayTo(
+  tree: AtlasGraph,
+  placed: readonly number[],
+  target: number,
+  barred: ReadonlySet<number>
+): readonly number[] | null {
+  const have = new Set([...tree.starts, ...connectedPoints(tree, placed)])
+  const loose = new Set(placed)
+  if (have.has(target)) {
+    return []
+  }
+  const wayWithout = (shut?: number): readonly number[] | null => {
+    const from = new Map<number, number>([[target, target]])
+    for (const id of from.keys()) {
+      if (id !== target && have.has(id)) {
+        const way: number[] = []
+        for (let step = from.get(id)!; step !== target; step = from.get(step)!) {
+          way.push(step)
+        }
+        return way
+      }
+      for (const next of neighbours(tree, id)) {
+        const isOpen = have.has(next) || loose.has(next) || !barred.has(next)
+        if (!from.has(next) && next !== shut && isOpen && isAtlasPoint(tree, next)) {
+          from.set(next, id)
+        }
+      }
+    }
+    return null
+  }
+  const missing = wayWithout()?.filter((id) => !loose.has(id))
+  return missing?.every((id) => wayWithout(id) === null) ? missing : null
+}
+
 /** For each point, what to place to have it after all before it: nothing when it is there. */
 export function waysTo(
   tree: AtlasGraph,
@@ -138,7 +174,12 @@ export function planSteps(plan: AtlasPlan | null): readonly AtlasStep[] {
 export function stepsLeft(
   tree: AtlasGraph,
   steps: readonly { readonly point: number; readonly option?: string | null }[],
-  now: { readonly placed: readonly number[]; readonly options: Readonly<Record<string, string>> }
+  now: {
+    readonly placed: readonly number[]
+    readonly options: Readonly<Record<string, string>>
+    /** Placed by the game, which never says the option: it is not waited for. */
+    readonly told?: readonly number[]
+  }
 ): readonly number[] {
   const done = new Set([...tree.starts, ...now.placed])
   return steps
@@ -146,7 +187,8 @@ export function stepsLeft(
       const node = tree.nodes[String(point)]
       // An option this version does not have can never be chosen, so it is not waited for.
       const asks = option != null && node?.options.some(({ id }) => id === option) === true
-      return node && (!done.has(point) || (asks && !Object.hasOwn(now.options, point)))
+      const isAsked = asks && !Object.hasOwn(now.options, point) && !now.told?.includes(point)
+      return node && (!done.has(point) || isAsked)
     })
     .map(({ point }) => point)
 }

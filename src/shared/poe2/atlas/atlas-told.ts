@@ -18,6 +18,8 @@ const TEXT_LETTERS = [600, 160, 60] as const
 type Now = {
   readonly placed: readonly number[]
   readonly options: Readonly<Record<string, string>>
+  /** Those the game itself marked. */
+  readonly told?: readonly number[]
   /** The person's route, whole. */
   readonly steps: readonly { readonly point: number; readonly option?: string }[]
 }

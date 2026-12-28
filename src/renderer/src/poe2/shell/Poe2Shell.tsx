@@ -18,6 +18,7 @@ import { speakPlayerWords } from '../i18n/player-words'
 import { GameTipLayer } from '../game-tip/GameTipLayer'
 import { useText } from '../i18n/use-text'
 import { loadAtlas, useAtlasOpen } from '../atlas/atlas-data'
+import { followGameInAtlas } from '../atlas/follow-game'
 import { loadAtlasPoints } from '../atlas/atlas-store'
 import { watchCampaign } from '../atlas/campaign'
 import { eraseLearnChats } from '../notebook/ask-hidden'
@@ -354,11 +355,13 @@ export function Poe2Shell(): React.JSX.Element {
       const stopKept = watchKeptBuilds()
       const stopBuild = watchBuildChanges()
       const stopAnswering = answerAiInAtlas()
+      const stopFollowing = followGameInAtlas()
       const stopNoting = answerAiOnNotes()
       stop = () => {
         stopKept()
         stopBuild()
         stopAnswering()
+        stopFollowing()
         stopNoting()
       }
       // The list first: it says at which stage the person left the build.

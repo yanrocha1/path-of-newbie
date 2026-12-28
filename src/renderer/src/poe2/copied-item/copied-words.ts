@@ -74,9 +74,9 @@ export type MeasuredCard = Pick<
 
 export function sayCopied(card: MeasuredCard, texts: Poe2Texts): CopiedSaid {
   const { result, serves, about } = card
-  const sale = saleOf(card)
+  const sale = saleOf({ ...card, missed: result.missed })
   if (about) {
-    return sayAbout(about, sale, !card.worth, texts)
+    return withMissed(sayAbout(about, sale, !card.worth, texts), result, sale, texts)
   }
   const said = sayWith(result, sale, texts)
   return serves && isLetGo(result, sale)
@@ -87,8 +87,25 @@ export function sayCopied(card: MeasuredCard, texts: Poe2Texts): CopiedSaid {
 /** All that may be said of it, whatever its value turns out to be. */
 export const sayAnyCopied = (card: MeasuredCard, texts: Poe2Texts): readonly CopiedSaid[] =>
   ITEM_SALES.map((sale) =>
-    card.about ? sayAbout(card.about, sale, true, texts) : sayWith(card.result, sale, texts)
+    card.about
+      ? withMissed(sayAbout(card.about, sale, true, texts), card.result, sale, texts)
+      : sayWith(card.result, sale, texts)
   )
+
+/** Of what nobody wears, the lines matter more than what it is: beside a value there is only room for them. */
+function withMissed(
+  said: CopiedSaid,
+  result: CopiedResult,
+  sale: ItemSale,
+  texts: Poe2Texts
+): CopiedSaid {
+  if (result.missed.length === 0) {
+    return said
+  }
+  const lines = sayMissed(result, texts)
+  const isValued = sale === 'sell' || sale === 'may-sell'
+  return { ...said, text: isValued ? lines : `${lines}. ${said.text}` }
+}
 
 /** What is missing for the swap comes before any answer, but for an item that does not suit. */
 function sayWith(result: CopiedResult, sale: ItemSale, texts: Poe2Texts): CopiedSaid {
@@ -166,15 +183,20 @@ export function sayAlso(also: Also, texts: Poe2Texts): { title: string; text: st
 const MOST_MISSED = 3
 const LONGEST_MISSED = 120
 
+/** Said with the answer, and not as a note under it. */
+const isMissedInAnswer = ({ why }: CopiedResult): boolean =>
+  why === 'lines-missed' || why === 'not-equipment'
+
 /** How many lines were not understood, and which. */
-function sayMissed({ missed, why }: CopiedResult, { t }: Poe2Texts): string {
+function sayMissed(result: CopiedResult, { t }: Poe2Texts): string {
+  const { missed } = result
   const shown = missed
     .slice(0, MOST_MISSED)
     .map((line) => `“${line.length > LONGEST_MISSED ? `${line.slice(0, LONGEST_MISSED)}…` : line}”`)
     .join('; ')
   const more = missed.length - MOST_MISSED
   const list = more > 0 ? t('copiedMissedMore', { list: shown, n: more }) : shown
-  const matters = why === 'lines-missed'
+  const matters = isMissedInAnswer(result)
   return missed.length === 1
     ? t(matters ? 'copiedOneMissed' : 'copiedOneMissedToo', { list })
     : t(matters ? 'copiedMissed' : 'copiedMissedToo', { n: missed.length, list })
@@ -260,7 +282,7 @@ export function copiedNotes(card: MeasuredCard, texts: Poe2Texts): string[] {
   return [
     result.alone ? sayGoal(result.alone, texts) : '',
     result.answer === 'cannot-tell' && mayBeWorth ? t('copiedMayBeWorth') : '',
-    result.missed.length > 0 && result.why !== 'lines-missed' ? sayMissed(result, texts) : '',
+    result.missed.length > 0 && !isMissedInAnswer(result) ? sayMissed(result, texts) : '',
     unread ? t('copiedUnread', { line: unread }) : result.unsure ? t('copiedUnsure') : '',
     result.again.length > 0 ? t('copiedAgain', { list: result.again.join(', ') }) : '',
     result.rewardsMayCover ? t('copiedRewards') : '',

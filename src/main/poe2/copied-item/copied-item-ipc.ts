@@ -96,13 +96,13 @@ export function registerPoe2CopiedItem(
     priceOf: (name, base) => prices?.of(name, base) ?? null,
     priceOfStack: (text) => prices?.ofStack(text) ?? null,
     asksWorth: () => values !== null && asksSite,
-    worthOf: async (text, signal, tell) => {
+    worthOf: async (text, signal, tell, missed) => {
       if (asksSite) {
-        await values?.of(text, signal, tell)
+        await values?.of(text, signal, tell, missed)
       }
     },
-    closerOf: async (text, first, signal) =>
-      asksSite && values ? values.closer(text, first, signal) : null,
+    closerOf: async (text, first, signal, missed) =>
+      asksSite && values ? values.closer(text, first, signal, missed) : null,
     ...(values && { paidFor: values.paidFor }),
     ...(list && { taken: list.taken, measured: list.measured }),
     changed: () => {

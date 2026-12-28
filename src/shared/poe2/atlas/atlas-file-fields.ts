@@ -7,6 +7,7 @@ const FARTHEST = 1_000_000
 /** Rounding leaves up to about 1e-17 where a zero was meant; less than this is a damaged number. */
 const NEAREST = 1e-30
 export const SLUG = /^[a-z0-9][a-z0-9-]{0,39}$/
+export const LOG_ID = /^[A-Za-z]\w{0,79}$/
 export const LANGUAGE = /^[a-z]{2}(-[A-Z]{2})?$/
 /** Markup, a script address or a template: a game text has none of them. */
 const CODE = /<\/?[a-z!][^<]*>|\b(javascript|vbscript|data):\S|\$\{|\{\{/i

@@ -5,6 +5,7 @@ import { usePoe2Preferences } from '../preferences/preferences-store'
 import { useAtlasData } from './atlas-data'
 import { ofTree } from './atlas-progress'
 import { isRecommended, recommendedNow } from './atlas-recommended'
+import { optionsAsked } from './atlas-from-game'
 import { EMPTY_TREE, type KeptRoute, type TreeState } from './atlas-saved'
 import { changeKept, currentAtlas } from './atlas-store'
 import { own, type KeptAtlas } from './atlas-whose'
@@ -79,7 +80,11 @@ function setAside(atlas: KeptAtlas): { readonly atlas: KeptAtlas; readonly left:
   return { atlas: { ...atlas, routes: [...routes, made] }, left: made.id }
 }
 
-function followed(atlas: KeptAtlas, next: Pick<KeptRoute, 'plans' | 'passed'>): KeptAtlas['trees'] {
+function followed(
+  atlas: KeptAtlas,
+  next: Pick<KeptRoute, 'plans' | 'passed'>,
+  asking: readonly string[]
+): KeptAtlas['trees'] {
   return Object.fromEntries(
     treesOf(atlas).flatMap((tree): [string, TreeState][] => {
       const state = own(atlas.trees, tree)
@@ -87,7 +92,7 @@ function followed(atlas: KeptAtlas, next: Pick<KeptRoute, 'plans' | 'passed'>): 
       if (!state && !plan) {
         return []
       }
-      const { placed, options, past } = state ?? EMPTY_TREE
+      const { placed, options, past, game } = state ?? EMPTY_TREE
       return [
         [
           tree,
@@ -95,6 +100,7 @@ function followed(atlas: KeptAtlas, next: Pick<KeptRoute, 'plans' | 'passed'>): 
             placed,
             options,
             plan,
+            ...(game ? { game: asking.includes(tree) ? optionsAsked(game, plan) : game } : {}),
             passed: own(next.passed, tree) ?? [],
             // An undo from before belongs to the other route: only the points can still be undone.
             past: past
@@ -129,7 +135,7 @@ function using(atlas: KeptAtlas, id: string): KeptAtlas {
   const taken = offered && next ? { ...route, ...laid(atlas, next) } : route
   return withinLimits({
     ...kept,
-    trees: followed(kept, taken),
+    trees: followed(kept, taken, offered && next ? next.changed : []),
     routes: (kept.routes ?? []).map((one) => (one.id === id && next ? (taken as KeptRoute) : one)),
     route: id,
     before: left

@@ -187,13 +187,22 @@ it.runIf(process.platform === 'win32')(
     const isolatedDir = await mkdtemp(path.join(tmpdir(), 'poe2-engine-growth-'))
     const { pobRoot, harnessPath } = getPobEngineResourcePaths()
     const workerEntryPath = path.resolve(import.meta.dirname, 'pob-engine-worker-entry.ts')
-    const controller = new PobEngineController({
-      spawnConfig: { pobRoot, harnessPath, isolatedDir, workerEntryPath, mostMemoryMB: 330 },
-      idleTimeoutMs: 0
-    })
+    const open = (mostMemoryMB?: number): PobEngineController =>
+      new PobEngineController({
+        spawnConfig: { pobRoot, harnessPath, isolatedDir, workerEntryPath, mostMemoryMB },
+        idleTimeoutMs: 0
+      })
+    let controller = open()
     try {
+      // What one build takes differs by some 30 MB from one process to the next, so the limit follows it.
+      await controller.loadBuild(BUILD, { cleanAfter: false })
+      const taken = controller.getStatus().lastMemory?.privateMB ?? 0
+      expect(taken).toBeGreaterThan(0)
+      await controller.close()
+      controller = open(Math.ceil(taken) + 45)
+
       const pids = new Set<number | null>()
-      for (let level = 1; level <= 40 && pids.size < 2; level += 1) {
+      for (let level = 1; level <= 100 && pids.size < 2; level += 1) {
         const text = BUILD.replace('level="60"', `level="${level}"`)
         const { data } = await controller.loadBuild(text, { cleanAfter: false })
         expect(data.stats.phase.level).toBe(level)
@@ -205,5 +214,5 @@ it.runIf(process.platform === 'win32')(
       await rm(isolatedDir, { recursive: true, force: true })
     }
   },
-  60_000
+  120_000
 )

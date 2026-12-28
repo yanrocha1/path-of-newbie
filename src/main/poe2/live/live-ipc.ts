@@ -12,6 +12,7 @@ import { getPobEngineResourcePaths } from '../engine/pob-engine-paths'
 import { plannerGameDataReader } from '../build/planner-game-data'
 import type { PobEngineService } from '../engine/pob-engine-service'
 import { appPersonFolders } from '../game-files/app-person-folders'
+import { readAtlasIds } from '../atlas/bundled-atlas'
 import { betweenCharacters } from './between-characters'
 import { isGameOpen } from './game-open'
 import { registerChooseFolder } from './choose-folder-ipc'
@@ -48,6 +49,11 @@ import { personAlong } from '../use-build/goes-along'
 import { registerPiecesHandlers } from './pieces-ipc'
 import type { Righted } from './worn-places'
 import { LIVE_TREE_VERSION, loadPassivePoints } from './passive-points'
+
+const failed =
+  (what: string) =>
+  (error: NodeJS.ErrnoException): void =>
+    console.error(`[poe2] ${what}`, error.code)
 
 /** The game's log is found, opened and understood here. The screens hear only of the level and the
  *  points. The AI is told of those with the person's messages, while they let it know; its tools and
@@ -99,12 +105,11 @@ export function registerPoe2Live(
     // A test launch must not notice the real game.
     ...(onlyInside === undefined && { isGameOpen }),
     loadPoints: () => loadPassivePoints(getPobEngineResourcePaths().pobRoot),
+    loadAtlas: () => readAtlasIds(folder),
     loadGems: async () => gemLevelsOf(await gameData()),
     changed: (state, isClick) => {
       sendToTrustedUIRenderer(POE2_LIVE_CHANNELS.changed, state)
-      whoChanged().catch((error: NodeJS.ErrnoException) =>
-        console.error('[poe2] the worn pieces were not read', error.code)
-      )
+      whoChanged().catch(failed('the worn pieces were not read'))
       followPlayed()
       onState.forEach((listener) => listener())
       // Before their numbers, which can wait: with a level or a point more it is another person.
@@ -115,9 +120,7 @@ export function registerPoe2Live(
   const kept = ownPieces(folder, desk.who, between.strayed)
   const { pieces, counted, noted } = withJewelHands(desk, kept, () => told())
   const ready = desk.start()
-  ready.catch((error: NodeJS.ErrnoException) =>
-    console.error('[poe2] the game log did not start', error.code)
-  )
+  ready.catch(failed('the game log did not start'))
   /** Grows with each build: the same stage of another one has other numbers. */
   let buildId = 0
   const misses = missedBuild(followPlayed)
@@ -162,9 +165,7 @@ export function registerPoe2Live(
     session.changed()
   }
   function followPlayed(): void {
-    readPlayed().catch((error: NodeJS.ErrnoException) =>
-      console.error('[poe2] the build being played was not read', error.code)
-    )
+    readPlayed().catch(failed('the build being played was not read'))
   }
   followPlayed()
   store.subscribe(() => {

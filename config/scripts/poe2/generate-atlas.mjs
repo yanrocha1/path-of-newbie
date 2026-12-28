@@ -5,9 +5,12 @@
  *   git clone --depth 1 --filter=blob:none --no-checkout https://github.com/repoe-fork/poe2 <folder>
  *   git -C <folder> checkout HEAD -- data/passive_skill_trees data/Portuguese/passive_skill_trees version.txt
  *   node config/scripts/poe2/generate-atlas.mjs <folder>
+ * What each choice point offers is not in that folder: it comes from atlas-options/options.json.
  */
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
+import { withOptions } from './atlas-options/join-options.mjs'
+import { linesOf, mark, plain, tells } from './atlas-options/game-texts.mjs'
 
 const OUT = path.resolve(import.meta.dirname, '../../../resources/poe2-atlas')
 const LANGUAGES = { en: 'data', 'pt-BR': 'data/Portuguese' }
@@ -43,81 +46,8 @@ const TREES = [
 ]
 const START = { en: 'Start', 'pt-BR': 'Início' }
 
-/**
- * Someone read the 191 texts of 1.0.1: these words name a boss, a person, a faction, a place or the
- * story. A text with one of them stays hidden while spoilers are off, in every language.
- */
-const TELLS = [
-  'Abyssal Depths',
-  'Adversary',
-  'Ailith',
-  'Amanamu',
-  'Anomaly Map',
-  'Apex Predators',
-  'Architect',
-  'Atziri',
-  'Audience',
-  'Azmeri',
-  'Bardiyan',
-  'Citadel',
-  'Cleansed',
-  'Corrupted Nexus',
-  'Deadly Map Boss',
-  'Delwyn',
-  'Draíocht',
-  'Edict',
-  'Ezomyte',
-  'Fallen Knight',
-  'Faridun',
-  'Farrow',
-  'Feeling Lucky',
-  'Fractured Lake',
-  'Genesis Tree',
-  'Grasping Orchid',
-  'Head',
-  'Healing the Land',
-  'Hive',
-  'Incubator',
-  'Kalguuran',
-  'King',
-  'Kurgal',
-  'Lichborn',
-  'Matriarch',
-  'Megalith',
-  'Moment of Zen',
-  'Nameless',
-  'Overlord',
-  'Patriarch',
-  'Precursor',
-  'Queen',
-  'Royal',
-  'Sacred',
-  'Seer',
-  'Sentr',
-  'Serle',
-  'Shape the Chains',
-  'Silent Cave',
-  'Simulacrum',
-  'Study the Chains',
-  'Swarm',
-  'Temple',
-  'The Lost',
-  'Ulaman',
-  'Undead',
-  'Unseen',
-  'Untainted Paradise',
-  'Vaal',
-  'Verisium',
-  'Viridi',
-  'Vruun',
-  'Wildwood',
-  'Xesht',
-  'Xipocado',
-  'Zantipi'
-]
 /** The drawings that are the portrait of someone the hidden names tell of. */
 const PORTRAITS = new Set(['disablingmasteralva', 'expeditiondannig'])
-const tells = new RegExp(`\\b(${TELLS.join('|')})`, 'i')
 
 const source = process.argv[2]
 if (!source) {
@@ -126,28 +56,6 @@ if (!source) {
 }
 
 const read = (folder, file) => JSON.parse(readFileSync(path.join(source, folder, file), 'utf8'))
-const plain = (text) =>
-  text
-    .replace(/\[([^|\]]+)\|([^\]]+)\]/g, '$2')
-    .replace(/\[([^\]]+)\]/g, '$1')
-    .replace(/\s+/g, ' ')
-    .trim()
-const UNFINISHED = /\b(a|by|for|in|nearby|of|the|to|da|de|do|em|na|no|o|por|um|uma)$/
-/** One line of the game is one effect; a line cut only to fit the game's box is put together. */
-function linesOf(texts) {
-  const lines = []
-  for (const line of texts
-    .flatMap((text) => text.split(/\r?\n/))
-    .map(plain)
-    .filter(Boolean)) {
-    if (lines.length > 0 && (/^\p{Ll}/u.test(line) || UNFINISHED.test(lines.at(-1)))) {
-      lines.push(`${lines.pop()} ${line}`)
-    } else {
-      lines.push(line)
-    }
-  }
-  return lines
-}
 /** The drawing's own file name: the 88 of them are all different. */
 const iconSlug = (icon) => path.posix.basename(icon.toLowerCase(), '.dds')
 
@@ -214,8 +122,7 @@ function write(language) {
       const saidLines = linesOf(said.stat_text)
       // Line by line only when both languages have the same lines; else one secret hides them all.
       const matched = lines.length === saidLines.length
-      const isSafe = (index) => !tells.test(matched ? lines[index] : lines.join(' '))
-      const mark = (text, safe) => (safe ? { text, safe } : { text })
+      const isSafe = (index) => !tells(matched ? lines[index] : lines.join(' '))
       const isRoot = roots.has(node.hash)
       const drawn = iconSlug(node.icon)
       const links = place.links.filter(({ to }) => inTree.has(to))
@@ -225,17 +132,18 @@ function write(language) {
           bends.push([node.hash, to, bend])
         }
       }
-      return {
+      const point = {
         id: node.hash,
         x: round(place.x),
         y: round(place.y),
         kind: kindOf(node, isRoot),
-        name: isRoot ? mark(START[language], true) : mark(plain(said.name), !tells.test(node.name)),
+        name: isRoot ? mark(START[language], true) : mark(plain(said.name), !tells(node.name)),
         effects: saidLines.map((line, index) => mark(line, isSafe(index))),
         edges: links.map(({ to }) => to),
         ...(isRoot || drawn === 'masteryblank' ? {} : { icon: drawn }),
         ...(PORTRAITS.has(drawn) ? { iconTells: true } : {})
       }
+      return withOptions(point, language, { log: node.id, name: plain(node.name) })
     })
     return {
       id,

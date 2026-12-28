@@ -22,10 +22,11 @@ Das configurações do jogo só saem três campos: idioma, `item_filter` e `item
 
 - **O certo está em uso:** o aviso de escolher some sozinho.
 - **Outro está em uso:** uma linha diz isso e onde escolher. "Quero o outro" cala o aviso de vez; desligar e ligar o filtro o traz de volta.
-- **O carregamento falhou** (`false`, em configuração mais nova que o arquivo do app): uma linha pede para recarregar.
-- **Recarregou depois da última mudança?** O jogo não diz. A configuração traz qual filtro e se ele carregou, sem dizer quando, e o jogo a reescreve por outros motivos. Só uma coisa prova: o jogo ter sido aberto depois da mudança, pelo começo do registro (`LOG FILE OPENING`). Fora isso, o aviso fica até a pessoa dizer que recarregou.
+- **O jogo carregou outro no lugar:** `item_filter_loaded_successfully` traz o nome do filtro que carregou, não `true` ou `false`. Se o escolhido é o do app e o carregado é outro, em configuração mais nova que o arquivo do app, uma linha pede para recarregar. Vazio ou ausente não acusa nada: ninguém viu ainda o que o jogo grava quando nenhum carrega.
+- **Leitura cortada:** o jogo pode estar escrevendo o arquivo na hora em que o app lê, e meio nome parece outro filtro. O app só avisa quando duas leituras seguidas dizem o mesmo.
+- **Recarregou depois da última mudança?** O jogo não diz. A configuração traz qual filtro foi escolhido e qual carregou, sem dizer quando, e o jogo a reescreve por outros motivos. Só uma coisa prova: o jogo ter sido aberto depois da mudança, pelo começo do registro (`LOG FILE OPENING`). Fora isso, o aviso fica até a pessoa dizer que recarregou.
 
-O app olha a hora do arquivo a cada 10 segundos e só o lê se ela mudou. Falta conferir no Windows em que momento o jogo escreve esse arquivo: se for só ao fechar, o aviso some mais tarde, nunca errado.
+O app olha a hora do arquivo a cada 10 segundos e só o lê se ela mudou, ou se falta a segunda leitura. Falta conferir no Windows em que momento o jogo escreve esse arquivo: se for só ao fechar, o aviso some mais tarde, nunca errado.
 
 ## Mapas
 

@@ -22,6 +22,12 @@ export function todoLeft(
   return todo === 'choose' || isReadAnew ? null : todo
 }
 
+/** The game may be writing its settings at that very moment, and half a name is another name. */
+export const areTheSame = (
+  one: Pick<FiltersThere, 'said'> | null,
+  other: Pick<FiltersThere, 'said'> | null
+): boolean => one !== null && one.said === other?.said
+
 /** What is wrong in the game, by what it last wrote of itself. Nothing while the app still waits for the
  *  person to choose the filter, nor of what they already answered. */
 export function wrongInGame(

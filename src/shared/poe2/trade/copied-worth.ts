@@ -30,6 +30,8 @@ export type CopiedWorth =
   | { readonly is: 'unasked' }
   /** It comes in piles, which are not sold by ads, and the file of the day has no price for it. */
   | { readonly is: 'exchange' }
+  /** Of the character or of the account: nobody can buy it. */
+  | { readonly is: 'bound' }
   | {
       readonly is:
         | 'looking'

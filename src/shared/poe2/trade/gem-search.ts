@@ -1,4 +1,5 @@
 import { itemAlone } from '../copied-item/item-text'
+import { areCorrupted } from './copied-lines'
 import type { ValueSearch } from './value-search'
 
 const LIKE_A_NAME = /^\p{L}[\p{L}\d'’ :-]{1,60}$/u
@@ -39,7 +40,7 @@ export function gemSearch(text: string): ValueSearch | null {
           filters: {
             ...(level > 0 && { gem_level: { min: level } }),
             ...(sockets > 0 && { gem_sockets: { min: sockets } }),
-            corrupted: { option: String(lines.includes('Corrupted')) }
+            corrupted: { option: String(areCorrupted(lines)) }
           }
         },
         trade_filters: { filters: { collapse: { option: 'true' } } }

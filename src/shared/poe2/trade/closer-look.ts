@@ -16,11 +16,11 @@ const ALL_READ = 10
 /** The second search of an item, for when the person asks for it: those as good as it or better and, when
  *  nothing came, worse ones, to know from where its price goes up. Null when it would find the same. */
 export function closerSearch(
-  { query, closer, isUnread }: ValueSearch,
+  { query, closer, isUnread, isPartial }: ValueSearch,
   total: number
 ): { readonly how: Checked['how']; readonly query: TradeQuery } | null {
-  // What was not understood stays so: as good in the rest says no more than the first look did.
-  if (total > 0 && (total <= ALL_READ || isUnread)) {
+  // What was not understood or not asked for stays so: as good in the rest says no more than the first look did.
+  if (total > 0 && (total <= ALL_READ || isUnread || isPartial)) {
     return null
   }
   const how = total === 0 ? 'looser' : 'tighter'

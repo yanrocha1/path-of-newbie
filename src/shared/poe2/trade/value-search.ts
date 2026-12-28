@@ -30,7 +30,7 @@ import type { Likeness } from './likeness'
 import { isInDamage, isInDefences } from './line-worth'
 import type { TradeQuery } from './trade-link'
 import { readLine, type TradeStats } from './trade-stats'
-import { hasUnknownLine, headerSearch, paidLines } from './waystone-value'
+import { hasUnknownLine, headerSearch, isPaidForInTablet, paidLines } from './waystone-value'
 
 const LEVELS_ABOVE = 2
 const MOST_WEAPON_MODS = 3
@@ -83,8 +83,10 @@ export type ValueSearch = {
     /** The wider one asks for the base alone. */
     readonly isLooserOfBase?: true
   }
-  /** It has lines of its own, and none of them is asked for: what comes is of its base. */
+  /** Only its base, its name or its category is asked for. */
   readonly ofBase?: true
+  /** Some of its lines are left out of the search. */
+  readonly isPartial?: true
   /** The app is not sure that the site knows it by this name. */
   readonly mayBeUnknown?: true
 }
@@ -188,7 +190,7 @@ function pieceQuery(
   stats: TradeStats,
   step: SearchStep,
   share: number = LEAST[step].mod
-): Pick<ValueSearch, 'query' | 'blind' | 'byBase' | 'like' | 'ofBase'> {
+): Pick<ValueSearch, 'query' | 'blind' | 'byBase' | 'like' | 'ofBase' | 'isPartial'> {
   const isUnworn = SEARCHED_UNWORN.includes(item.itemClass)
   const isResistance = (line: string): boolean => !isUnworn && resistanceIn(line) > 0
   const resistance = [...item.implicits, ...item.mods]
@@ -198,8 +200,11 @@ function pieceQuery(
   const hasDefences = Object.keys(defences).length > 0
   const isOnSite = (line: string): boolean => nameOnSite(readLine(line).shape, item, stats) !== null
   const header = headerSearch(item, step, share)
+  // Whatever is not asked for of these is still compared, and then the item may be worth more.
+  const isCompared = isUnworn && item.itemClass !== 'Waystones'
+  const own = paidLines(item).filter((line) => !isCompared || !line.endsWith('.'))
   const { asked: mods, blind } = askedOf(
-    paidLines(item)
+    own
       .filter((line) => !isResistance(line))
       .filter((line) => !hasDefences || !isInDefences(readLine(line).shape)),
     item,
@@ -214,7 +219,16 @@ function pieceQuery(
     like: likeOf(resistance, worth, [ALL_RESISTANCES])
   }
   const most = item.itemClass === 'Tablet' ? MOST_TABLET_MODS : MOST_MODS
-  const asked = bestOf(resistance.value > 0 ? [together, ...mods] : mods, most, WORTH_ASKING)
+  const isWanted = ({ like }: Asked): boolean =>
+    item.itemClass !== 'Tablet' || isPaidForInTablet(like?.keys[0] ?? '')
+  const asked = bestOf(
+    resistance.value > 0 ? [together, ...mods] : mods.filter(isWanted),
+    most,
+    WORTH_ASKING
+  )
+  const isAsked = (line: string): boolean =>
+    asked.some(({ like }) => like?.keys.includes(readLine(line).shape))
+  const isLeftOut = isCompared && ((isRelic(item) && item.base === null) || !own.every(isAsked))
   const hasBest =
     asked.some(({ isTop }) => isTop) || likeDefences.some(({ topFrom }) => topFrom !== undefined)
   if (hasBest && step === 'usual' && share !== BESIDE_BEST) {
@@ -230,8 +244,13 @@ function pieceQuery(
     byBase: isPlain,
     blind: blind || (isUnworn && hasUnknownLine(item, isOnSite)),
     ...(isPlain && isUnworn && { ofBase: true }),
-    ...(!isPlain && {
-      like: [...likeDefences, ...header.like, ...asked.flatMap(({ like }) => like ?? [])]
+    ...(isLeftOut && { isPartial: true }),
+    ...((!isPlain || isCompared) && {
+      like: [
+        ...likeDefences,
+        ...header.like,
+        ...(isCompared ? mods : asked).flatMap(({ like }) => like ?? [])
+      ]
     }),
     query: {
       status: { option: 'securable' },
@@ -265,10 +284,21 @@ export function valueSearch(item: ItemLines, stats: TradeStats): ValueSearch | n
   // Its base is read out of a name; that the site has relics apart was seen.
   const unsure = isRelic(item) && item.base !== null && ({ mayBeUnknown: true } as const)
   if (item.unidentified) {
-    return { byBase: true, blind: false, isOwn: false, ...unsure, query: baseQuery(item, stats) }
+    return {
+      byBase: true,
+      blind: false,
+      isOwn: false,
+      ofBase: true,
+      ...unsure,
+      query: baseQuery(item, stats)
+    }
   }
   if (item.rarity === 'Normal') {
-    return { ...plainSearch(item, stats), ...unsure }
+    return {
+      ...plainSearch(item, stats),
+      ...unsure,
+      ...(isRelic(item) && item.base === null && { ofBase: true })
+    }
   }
   const category = CATEGORIES.get(item.kind ?? '')
   const isWeapon = category?.startsWith('weapon.') && item.damagePerSecond !== null

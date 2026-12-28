@@ -185,11 +185,11 @@ const WHY: Record<ReasonSaid, TextKey> = {
   'older-app': 'whyOlderApp'
 }
 function sayWhy(
-  { why, sellers, total, ofBase }: Extract<CopiedWorth, { is: 'range' }>,
+  { why, sellers, total, ofBase, ofPart }: Extract<CopiedWorth, { is: 'range' }>,
   { t, n }: Poe2Texts
 ): string {
-  if (ofBase && why === 'without-one') {
-    return t('whyOfBase')
+  if ((ofBase || ofPart) && why === 'without-one') {
+    return t(ofBase ? 'whyOfBase' : 'whyOfPart')
   }
   return why === 'few-sellers' && areSellersCounted(sellers, total)
     ? sellers === 1
@@ -283,7 +283,7 @@ export function sayWorth(worth: CopiedWorth, texts: Poe2Texts, now = Date.now())
       const say = atLeast ? sayFrom : sayRange
       const why = sayWhy(worth, texts)
       return {
-        title: atLeast || ofBase ? 'worthTitle' : 'worthLike',
+        title: atLeast ? 'worthTitle' : 'worthLike',
         value: say(worth, worth.currency, texts),
         of: ofBase ? t('worthOfBase') : null,
         known: true,
@@ -303,6 +303,8 @@ export function sayWorth(worth: CopiedWorth, texts: Poe2Texts, now = Date.now())
       return without(t('worthNoPrice'))
     case 'none':
       return without(t('worthNone'))
+    case 'bound':
+      return without(t('worthBound'))
     case 'exchange':
       return without(t('worthExchange'))
     case 'unasked':

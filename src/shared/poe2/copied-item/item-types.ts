@@ -123,6 +123,12 @@ const RARITIES: ReadonlySet<string> = new Set([
   'Quest'
 ])
 
+/** The same of any item, worn or not. */
+export function isBoundItem(english: string): boolean {
+  const type = typeOfItem(english)
+  return type ? isBound(type, english) : BOUND.test(english)
+}
+
 /** By its text in English. Null for what is worn, for what only the engine can tell, and for a language
  *  the app does not read. */
 export function typeOfItem(english: string): ItemType | null {

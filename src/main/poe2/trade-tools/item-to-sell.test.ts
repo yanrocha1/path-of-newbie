@@ -68,3 +68,13 @@ it('says of a pile without a price that it has no ads, and asks the site nothing
   expect(said).toMatch(/comes in piles, so it has no ads\. The app has no price of today/)
   expect(askedByAi).not.toHaveBeenCalled()
 })
+
+it('says of what is bound to the account that it cannot be sold, and asks the site nothing', async () => {
+  const askedByAi = vi.fn()
+  const WAYSTONE =
+    'Item Class: Waystones\nRarity: Normal\nWaystone (Tier 15)\n--------\nItem Level: 80'
+  for (const text of [RING, WAYSTONE]) {
+    expect(await toldOf(`${text}\n--------\nAccount Bound`, askedByAi)).toMatch(/cannot be sold/)
+  }
+  expect(askedByAi).not.toHaveBeenCalled()
+})

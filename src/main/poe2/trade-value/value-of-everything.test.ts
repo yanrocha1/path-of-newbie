@@ -115,7 +115,11 @@ describe('a waystone', () => {
     const [, state, tier] = of
     const { worth, isAsked } = await copy(waystone(...of))
     expect(isAsked).toBe(true)
-    expect(worth).toMatchObject({ is: 'range', low: 4, high: 5, trust: 'medium' })
+    expect(worth).toMatchObject(
+      state === 'unidentified'
+        ? { is: 'range', atLeast: true, ofBase: true, trust: 'low' }
+        : { is: 'range', low: 4, high: 5, trust: 'medium' }
+    )
     const [query, ...more] = searches()
     expect(more).toEqual([])
     expect(query).toMatchObject({
@@ -144,9 +148,8 @@ describe('a waystone', () => {
     expect(worth).toMatchObject({
       is: 'range',
       currency: 'exalted',
-      low: 4,
-      high: 5,
-      why: 'odd-coin'
+      low: 5,
+      atLeast: true
     })
   })
 
@@ -171,7 +174,7 @@ describe('a waystone', () => {
     expect(base).toMatchObject({
       is: 'range',
       ofBase: true,
-      low: 4,
+      atLeast: true,
       trust: 'low',
       why: 'without-one',
       checked: { change: 'base' }
@@ -227,7 +230,7 @@ describe('a tablet', () => {
 
   it('never asks for a line that makes no price', async () => {
     const { worth } = await copy(tablet(GOLD, '20% increased Quantity of Items found in Map'))
-    expect(worth).toMatchObject({ is: 'range', trust: 'medium' })
+    expect(worth).toMatchObject({ is: 'range', atLeast: true, ofPart: true })
     expect(searches()[0]!.stats).toEqual([
       {
         type: 'count',
@@ -484,5 +487,144 @@ describe('every class of the game', () => {
   it('a name of the campaign stays hidden on the card that looks for its value', () => {
     const { about, asksWorth, head } = card(plain('Vault Keys', "Count Geonor's Pretend Key"))
     expect([about?.hidden, asksWorth, head.name]).toEqual([true, true, null])
+  })
+})
+
+describe('what was left out of the search', () => {
+  const adWith = (amount: number, ...explicitMods: string[]): object => ({
+    ...ad(amount, 'exalted'),
+    item: { name: 'Pretend', typeLine: 'Pretend Tablet', explicitMods }
+  })
+  const tablet = (...lines: string[]): string =>
+    item(
+      inEnglish('Tablet', 'Rare', 'Pretend Chart', 'Abyss Tablet'),
+      ['Item Level: 80'],
+      ['Adds Abysses to a Map (implicit)', '10 uses remaining (implicit)'],
+      lines
+    )
+  const ASKED = [
+    '20% increased Quantity of Items found in Map',
+    '12% increased Pack Size in Map'
+  ] as const
+  const ALL = [
+    ...ASKED,
+    '40% increased Rarity of Items found in Map',
+    '30% increased Quantity of Waystones found in Map'
+  ] as const
+  const cheap = (many: number, ...lines: string[]): object[] =>
+    Array.from({ length: many }, () => adWith(0.1, ...lines))
+  async function isOnlyLeast(said: string, of: object): Promise<void> {
+    const { worth } = await copy(said)
+    expect(worth).toMatchObject({ is: 'range', low: 0.1, atLeast: true, trust: 'low', ...of })
+    expect(worth).not.toHaveProperty('sale')
+    expect(worth).not.toHaveProperty('glut')
+    expect(saleOf({ worth: worth! })).toBe('may-sell')
+  }
+
+  it('of a tablet is still compared: those with less of it are worse', async () => {
+    site.replies.search = found(10, 60)
+    site.replies.fetch = read(...cheap(10, ...ASKED))
+    await isOnlyLeast(tablet(...ALL), { ofPart: true })
+    expect(searches()[0]!.stats).toHaveLength(3)
+  })
+
+  it('of a tablet makes the price of those that have it', async () => {
+    site.replies.search = found(10, 60)
+    site.replies.fetch = read(
+      ...cheap(5, ...ASKED),
+      ...[10, 10, 10, 10, 10].map((amount) => adWith(amount, ...ALL))
+    )
+    const { worth } = await copy(tablet(...ALL))
+    expect(worth).toMatchObject({ is: 'range', low: 10, atLeast: true, trust: 'low' })
+  })
+
+  it('of a tablet counts when nothing is known of the line', async () => {
+    site.replies.fetch = read(...cheap(10, ASKED[0]))
+    await isOnlyLeast(tablet(ASKED[0], 'Map contains 2 additional Abysses'), { ofPart: true })
+  })
+
+  it('of a relic not identified, in Portuguese, is all but its category', async () => {
+    site.replies.fetch = read(...cheap(10))
+    await isOnlyLeast(
+      item(
+        inPortuguese('Relíquias', 'Mágico', 'Relíquia Urna'),
+        ['Nível do Item: 60'],
+        ['Sem Identificação']
+      ),
+      { ofBase: true }
+    )
+  })
+
+  it('of a unique of a class the app never saw is all but its name', async () => {
+    site.replies.fetch = read(...cheap(10))
+    await isOnlyLeast(
+      item(
+        inEnglish('Some Class Of Tomorrow', 'Unique', 'Pretend Wonder', 'Pretend Gadget'),
+        ['Item Level: 80'],
+        ['+80 to maximum Life']
+      ),
+      { ofBase: true }
+    )
+  })
+
+  it('never is the level of a wombgift', async () => {
+    await copy(item(inEnglish('Wombgifts', 'Normal', 'Lavish Wombgift'), ['Item Level: 82']))
+    expect(searches()).toMatchObject([
+      { filters: { type_filters: { filters: { ilvl: { min: 82 } } } } }
+    ])
+  })
+
+  it('never is that it was corrupted twice', async () => {
+    await copy(
+      item(
+        inEnglish('Vault Keys', 'Normal', 'Pretend Key'),
+        ['Item Level: 80'],
+        ['Twice Corrupted']
+      )
+    )
+    expect(searches()).toMatchObject([
+      { filters: { misc_filters: { filters: { corrupted: { option: 'true' } } } } }
+    ])
+  })
+})
+
+describe('what is bound to the account', () => {
+  const cardOf = (text: string) =>
+    firstCard(
+      {
+        asksWorth: () => true,
+        priceOfStack: () => ({
+          is: 'price',
+          amount: 2,
+          currency: 'exalted',
+          uncertain: false,
+          at: 0,
+          league: 'Pretend League'
+        })
+      },
+      { alone: text, english: { text, missed: [] }, said: headOfItem(text)!, isFromGame: true }
+    )
+
+  it('has no search when it is worn, and is said to be not for sale', async () => {
+    const ring = item(
+      inEnglish('Rings', 'Rare', 'Pretend Loop', 'Sapphire Ring'),
+      ['Item Level: 75'],
+      ['+90 to maximum Life'],
+      ['Account Bound']
+    )
+    expect(cardOf(ring)).toMatchObject({ worth: { is: 'bound' } })
+    expect(cardOf(ring).asksWorth).toBeUndefined()
+    expect((await copy(ring)).worth).toEqual({ is: 'bound' })
+    expect(site.asked).toEqual([])
+  })
+
+  it('has no price when it comes in piles, though the file has one', () => {
+    const pile = item(
+      inEnglish('Stackable Currency', 'Currency', 'Pretend Catalyst'),
+      ['Stack Size: 7/20'],
+      ['Account Bound']
+    )
+    const { about, price, asksWorth } = cardOf(pile)
+    expect([about?.bound, price, asksWorth]).toEqual([true, undefined, undefined])
   })
 })

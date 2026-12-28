@@ -64,6 +64,10 @@ function isWorthLittle({ worth, price, head, missed = [] }: Valued): boolean {
 /** The one rule of whether it is worth selling, for every place that says it. */
 export function saleOf(card: Valued): ItemSale {
   const { worth, asksWorth } = card
+  if (worth?.is === 'bound') {
+    // Nothing is said of selling it, nor by its modifiers.
+    return 'looking'
+  }
   if (worth ? worth.is === 'looking' || worth.is === 'queued' : asksWorth) {
     return 'looking'
   }

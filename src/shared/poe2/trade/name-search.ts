@@ -1,5 +1,6 @@
 import { headOfItem, isUnidentified, itemAlone } from '../copied-item/item-text'
 import { isExchanged, isForTrade, typeOfItem, type ItemType } from '../copied-item/item-types'
+import { areCorrupted } from './copied-lines'
 import type { ValueSearch } from './value-search'
 
 /** These have a search of their own. */
@@ -37,25 +38,31 @@ export function nameSearch(text: string): ValueSearch | null {
   }
   // What is inside has this level, and that makes the price.
   const areaLevel = type === 'entry' ? numberOf('Area Level') || numberOf('Item Level') : 0
+  const itemLevel = type === 'other' ? numberOf('Item Level') : 0
   return {
     byBase: true,
     blind: false,
     isOwn: false,
     mayBeUnknown: true,
-    // Its mods are not asked for.
-    ...((rarity === 'magic' || rarity === 'rare') && !isHidden && { ofBase: true }),
+    // Nothing else of it is asked for.
+    ofBase: true,
     query: {
       status: { option: 'securable' },
       ...(isUnique && name && { name }),
       type: known,
       stats: [],
       filters: {
-        type_filters: { filters: { ...(rarity !== 'normal' && { rarity: { option: rarity } }) } },
+        type_filters: {
+          filters: {
+            ...(rarity !== 'normal' && { rarity: { option: rarity } }),
+            ...(itemLevel > 0 && { ilvl: { min: itemLevel } })
+          }
+        },
         misc_filters: {
           filters: {
             ...(areaLevel > 0 && { area_level: { min: areaLevel } }),
             ...(isHidden && { identified: { option: 'false' } }),
-            corrupted: { option: String(lines.includes('Corrupted')) }
+            corrupted: { option: String(areCorrupted(lines)) }
           }
         },
         trade_filters: { filters: { collapse: { option: 'true' } } }

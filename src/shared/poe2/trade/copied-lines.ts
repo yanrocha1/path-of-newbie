@@ -31,6 +31,8 @@ const ENDING = /(?: \((?:implicit|rune|enchant|crafted|fractured|desecrated|muta
 const NOT_MODS = /^[{(]|^(?:Note|Grants Skill|Requires|Sockets):/
 const LIKE_A_NAME = /^\p{L}[\p{L}\d'’() -]*$/u
 const CORRUPTED = /^(?:Twice )?Corrupted$/
+export const areCorrupted = (lines: readonly string[]): boolean =>
+  lines.some((line) => CORRUPTED.test(line))
 /** What the game writes of the item as a whole, on lines of their own. */
 const MARKS =
   /^(?:(?:Twice )?Corrupted|Mirrored|Sanctified|Fractured Item|Unmodifiable|Foil Unique|Desecrated (?:Prefix|Suffix))$/
@@ -207,7 +209,7 @@ export function linesOfItem(text: string): ItemLines | null {
     name: rarity === 'Unique' ? head.name : null,
     base: known,
     unidentified: isUnidentified(text),
-    corrupted: lines.some((line) => CORRUPTED.test(line)),
+    corrupted: areCorrupted(lines),
     mirrored: lines.includes('Mirrored'),
     sanctified: lines.includes('Sanctified'),
     quality: shown(lines, 'Quality'),

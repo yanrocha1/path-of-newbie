@@ -14,17 +14,11 @@ const isPaidFor = (line: string): boolean =>
 
 /** Of a tablet, what people buy it for: the rest is no reason to find none like it. */
 const TABLET_PAYS = 2
-export const isPaidForInTablet = (line: string): boolean => {
-  const { shape } = readLine(line)
-  return / in map\b/.test(shape) && lineWorth(shape, 1) >= TABLET_PAYS
-}
-/** Which lines of what changes a map make its price. */
+export const isPaidForInTablet = (shape: string): boolean =>
+  / in map\b/.test(shape) && lineWorth(shape, 1) >= TABLET_PAYS
+/** Which lines make its price. */
 export const paidLines = ({ itemClass, mods }: ItemLines): readonly string[] =>
-  itemClass === 'Waystones'
-    ? mods.filter(isPaidFor)
-    : itemClass === 'Tablet'
-      ? mods.filter(isPaidForInTablet)
-      : mods
+  itemClass === 'Waystones' ? mods.filter(isPaidFor) : mods
 
 /** As much as the best line. */
 const WORTH = 3

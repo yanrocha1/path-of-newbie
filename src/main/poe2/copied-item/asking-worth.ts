@@ -4,7 +4,7 @@ import type {
   CopiedHead,
   CopiedItemCard
 } from '../../../shared/poe2/copied-item'
-import { isExchanged, isForTrade } from '../../../shared/poe2/copied-item/item-types'
+import { isBoundItem, isExchanged, isForTrade } from '../../../shared/poe2/copied-item/item-types'
 import type { ItemPrice } from '../../../shared/poe2/prices'
 import { isSearched, type Checkable, type CopiedWorth } from '../../../shared/poe2/trade'
 
@@ -124,6 +124,10 @@ export function priceAtHand(
   about?: CopiedAbout,
   isUnnamed = false
 ): Pick<CopiedItemCard, 'price' | 'asksWorth' | 'worth'> {
+  if (isBoundItem(text)) {
+    // Of what nobody wears, the card says it by itself.
+    return about ? {} : { worth: { is: 'bound' } }
+  }
   const { name, base, rarity } = head
   const listed =
     rarity === 'unique' ? name && base && from.priceOf?.(name, base) : from.priceOfStack?.(text)

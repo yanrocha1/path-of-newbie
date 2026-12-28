@@ -1,5 +1,6 @@
 import { isUnreadGem } from '../copied-item/about-item'
 import type { CopiedHead } from '../copied-item/item-text'
+import { isBoundItem } from '../copied-item/item-types'
 import { linesOfItem, SEARCHED_UNWORN, type ItemLines } from './copied-lines'
 import { gemSearch } from './gem-search'
 import { nameSearch } from './name-search'
@@ -37,6 +38,9 @@ export async function searchOfItem(
   },
   missed: readonly string[] = []
 ): Promise<ValueSearch | null> {
+  if (isBoundItem(text)) {
+    return null
+  }
   const gem = gemSearch(text)
   if (gem) {
     return gem

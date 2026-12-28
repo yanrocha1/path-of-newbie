@@ -7,7 +7,7 @@ import {
   LONGEST_COPY,
   saleAdvice
 } from '../../../shared/poe2/copied-item'
-import { isExchanged, typeOfItem } from '../../../shared/poe2/copied-item/item-types'
+import { isBoundItem, isExchanged, typeOfItem } from '../../../shared/poe2/copied-item/item-types'
 import { shownAmount, stackNames, type ItemPrice } from '../../../shared/poe2/prices'
 import {
   reasonSaid,
@@ -47,12 +47,26 @@ const RULE =
   'Never tell them to list it for less than the lowest number here. Say it is what others ask, not what it sells for. Never promise that it sells, nor say that it is the right value.'
 
 function toldRange(worth: Extract<CopiedWorth, { is: 'range' }>): string {
-  const { low, high, currency, total, sellers, trust, why, canCheck, checked, atLeast, ofBase } =
-    worth
-  const reason =
-    ofBase && why === 'without-one'
-      ? 'it is the price of its base alone, without what its lines add'
-      : WHY[reasonSaid(why, total)]
+  const {
+    low,
+    high,
+    currency,
+    total,
+    sellers,
+    trust,
+    why,
+    canCheck,
+    checked,
+    atLeast,
+    ofBase,
+    ofPart
+  } = worth
+  const isLeftOut = (ofBase || ofPart) && why === 'without-one'
+  const reason = !isLeftOut
+    ? WHY[reasonSaid(why, total)]
+    : ofBase
+      ? 'only its base was looked for, without what the rest of it adds'
+      : 'some of its lines were left out of the search'
   const [from, to] = [shownAmount(low), shownAmount(high)]
   const asked = from === to ? `${from}` : `${from} to ${to}`
   const about = `${
@@ -60,7 +74,9 @@ function toldRange(worth: Extract<CopiedWorth, { is: 'range' }>): string {
       ? `${
           why === 'unknown-mod'
             ? 'The app did not understand all of it. The ones that came may be worse than it and'
-            : 'The ones that came are worse than it and'
+            : isLeftOut
+              ? 'The search left part of it out. The ones that came may be worse than it and'
+              : 'The ones that came are worse than it and'
         } ask up to ${asked} ${currency}, so it is worth from ${asked} ${currency} up`
       : `Others like it ask ${asked} ${currency}`
   }: ${total} for sale, read from ${sellers} sellers. Trust in it: ${TRUST[trust]}, because ${reason}. The app shows the player the same trust and reason.`
@@ -139,6 +155,9 @@ export async function toldItemToSell(
   const text = itemAlone(raw)
   if (isPortugueseItem(text)) {
     throw new WrongAsk('"item_to_sell" must be in English, with the same lines.')
+  }
+  if (isBoundItem(text)) {
+    return { ok: true, text: 'It is bound to the character or the account, so it cannot be sold.' }
   }
   const pile = pileOf(text, outside.ofPile)
   if (pile) {

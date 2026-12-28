@@ -53,6 +53,7 @@ const unwornByName = (
 ): ValueSearch => ({
   byBase: false,
   blind: true,
+  isPartial: true,
   isOwn: false,
   mayBeUnknown: true,
   query: {

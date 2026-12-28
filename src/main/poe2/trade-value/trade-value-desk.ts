@@ -1,9 +1,9 @@
 import { isUnidentified } from '../../../shared/poe2/copied-item/item-text'
-import { isExchanged, typeOfItem } from '../../../shared/poe2/copied-item/item-types'
+import { isBoundItem, isExchanged, typeOfItem } from '../../../shared/poe2/copied-item/item-types'
 import type { CopiedCloser } from '../../../shared/poe2/copied-item/copied-item'
 import type { Paid } from '../../../shared/poe2/shopping/paid-for'
 import {
-  asBase,
+  asLeast,
   closerLook,
   closerSearch,
   listedRange,
@@ -35,19 +35,21 @@ export const KEEP_BASE_MS = 30 * MINUTE
 const AFTER_FAILURE_MS = MINUTE
 
 /** With what the item gives: two that are searched alike may be worth more or less than the same ads. */
-const keyOf = ({ query, blind, like, isUnread, ofBase }: ValueSearch): string =>
-  JSON.stringify([query, blind, like, isUnread, ofBase])
+const keyOf = ({ query, blind, like, isUnread, ofBase, isPartial }: ValueSearch): string =>
+  JSON.stringify([query, blind, like, isUnread, ofBase, isPartial])
 /** The name of it alone, for the ones the site turned out not to know. */
 const nameOf = ({ query: { name, type, filters } }: ValueSearch): string =>
   JSON.stringify([name, type, filters.type_filters.filters.category])
 
-function whyNoSearch(text: string): 'identify' | 'exchange' | 'unasked' {
+function whyNoSearch(text: string): 'bound' | 'identify' | 'exchange' | 'unasked' {
   const type = typeOfItem(text)
-  return type && isExchanged(type, text)
-    ? 'exchange'
-    : isUnidentified(text)
-      ? 'identify'
-      : 'unasked'
+  return isBoundItem(text)
+    ? 'bound'
+    : type && isExchanged(type, text)
+      ? 'exchange'
+      : isUnidentified(text)
+        ? 'identify'
+        : 'unasked'
 }
 
 type Asked<T> = { readonly is: 'ok'; readonly value: T } | NotAnswered
@@ -114,7 +116,7 @@ export function createTradeValueDesk(
   }
 
   function worthOf(of: ValueSearch, listed: readonly Listed[], total: number): CopiedWorth {
-    const { query: search, blind: isBlind, isUnread, isOwn, like, ofBase } = of
+    const { query: search, blind: isBlind, isUnread, isOwn, like } = of
     const found = listedRange(listed, outside.inExalted, {
       total,
       now: now(),
@@ -126,7 +128,7 @@ export function createTradeValueDesk(
       query: search,
       hasOldRates: outside.hasOldRates()
     })
-    const range = found && (ofBase ? asBase(found) : found)
+    const range = found && asLeast(found, of)
     return keep(
       keyOf(of),
       range
@@ -156,7 +158,8 @@ export function createTradeValueDesk(
               byBase: true,
               isOwn: false,
               like: undefined,
-              ofBase: true
+              ofBase: true,
+              isPartial: undefined
             })
         },
         both: (second) => {

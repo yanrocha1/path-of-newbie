@@ -30,6 +30,7 @@ import { structuredAgentSessionPermissionDescriptor } from '../permissions/struc
 import { structuredAgentSessionInteractionDescriptor } from '../permissions/agent-session-interaction-mode'
 import type { StructuredAgentSessionOptionState } from '../structured-agent-session-options'
 import { modelPlaceholder } from './structured-agent-session-model-placeholder'
+import { claudeReserveCatalog } from '../../../poe2/claude-family-row'
 
 /** A session that lists no models picks one itself; display-only, so Send never captures it. */
 const AGENT_CHOSEN_MODEL: SessionOptionDescriptor = {
@@ -144,7 +145,13 @@ function drawnModelControls(state: StructuredAgentSessionOptionState) {
   }
   // Before discovery, name only accepted input; static rows cannot supply installed capabilities.
   const catalog =
-    state.catalogSource === 'seed' ? { ...displayCatalog, models: [] } : displayCatalog
+    state.catalogSource === 'seed'
+      ? { ...displayCatalog, models: [] }
+      : claudeReserveCatalog(displayCatalog, {
+          agent: record.agent,
+          source: state.catalogSource,
+          modelId: structuredAgentSessionModelId(record, 'any')
+        }) // poe2: Claude reports a full name the reserve has only as a family.
   const models = withTrackedNativeChatModel(catalog, catalog.models, {
     agent: record.agent,
     model: record.values.model

@@ -53,11 +53,16 @@ export function PlayingNumbers({ view, texts, act }: PlayingPart): React.JSX.Ele
     )
   const isFirst = numbers.every(({ value }) => value === null)
   // What comes from pieces the file does not bring is said once, under them.
+  const isGoal = view.board?.whose === 'goal' && numbersAre === 'target'
   const isKnown = ({ value }: PlayingNumber): boolean =>
-    value !== null || calculating || !unsaid?.pieces
+    value !== null || calculating || !(unsaid?.pieces || isGoal)
   return (
-    <section className="pl-numbers" aria-label={t('playNumbers')}>
-      {numbersNote ? <p>{numbersNote}</p> : null}
+    <section
+      className="pl-numbers"
+      data-whose={isGoal ? 'goal' : undefined}
+      aria-label={t('playNumbers')}
+    >
+      {isGoal ? <b>{t('gearNumbersBuild')}</b> : numbersNote ? <p>{numbersNote}</p> : null}
       {/* Once: there is no room for the word in each place. */}
       {calculating ? (
         <p role="status" className="updating">

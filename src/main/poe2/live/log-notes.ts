@@ -11,8 +11,10 @@ export type LogNote = { readonly at: string } & (
   | { readonly is: 'points' }
   /** An achievement: of the account, so it only says something at the moment it comes. */
   | { readonly is: 'act' | 'trial'; readonly n: number }
-  /** It signed in or, `launched`, the program itself began. */
-  | { readonly is: 'opened' | 'launched' }
+  /** It signed in. */
+  | { readonly is: 'opened' }
+  /** The program itself began. `before`: the last line of the time before, when it is there. */
+  | { readonly is: 'launched'; readonly before: string | null }
 )
 
 /** As in `log-lines`: only the whole line counts, and what people write begins with their name or with
@@ -30,6 +32,15 @@ const WANTED = new RegExp(
   'gu'
 )
 
+/** Longer than any line the game writes on its own. */
+const A_FEW_LINES = 4_000
+const lastBefore = (text: string, to: number): string | null =>
+  Array.from(
+    text
+      .slice(Math.max(0, to - A_FEW_LINES), to)
+      .matchAll(/^(\d{4}\/\d\d\/\d\d \d\d:\d\d:\d\d) /gmu)
+  ).at(-1)?.[1] ?? null
+
 export function readLogNotes(text: string): LogNote[] {
   return Array.from(text.matchAll(WANTED), (line): LogNote => {
     const [, at = '', level, code, seed = '', points, act, trial, launched] = line
@@ -41,7 +52,9 @@ export function readLogNotes(text: string): LogNote[] {
     }
     return act || trial
       ? { at, is: act ? 'act' : 'trial', n: Number(act ?? trial) }
-      : { at, is: launched ? 'launched' : 'opened' }
+      : launched
+        ? { at, is: 'launched', before: lastBefore(text, line.index) }
+        : { at, is: 'opened' }
   })
 }
 

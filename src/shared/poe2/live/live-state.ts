@@ -1,3 +1,4 @@
+import type { LiveMap } from './live-map'
 import type { ClassNameId } from '../class-names'
 import type { Poe2CalculatedStats, Poe2EngineUnavailableReason } from '../engine'
 import type { CharacterShots } from './character-shots'
@@ -149,6 +150,8 @@ export type LiveState = {
     readonly since: string | null
     readonly isOpen: boolean
   }
+  /** The ones this character left in these hours, the last one first. */
+  readonly maps?: readonly LiveMap[]
 }
 
 export const LIVE_OFF: LiveState = {

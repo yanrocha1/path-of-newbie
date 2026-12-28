@@ -26,3 +26,20 @@ Das configurações do jogo só saem três campos: idioma, `item_filter` e `item
 - **Recarregou depois da última mudança?** O jogo não diz. A configuração traz qual filtro e se ele carregou, sem dizer quando, e o jogo a reescreve por outros motivos. Só uma coisa prova: o jogo ter sido aberto depois da mudança, pelo começo do registro (`LOG FILE OPENING`). Fora isso, o aviso fica até a pessoa dizer que recarregou.
 
 O app olha a hora do arquivo a cada 10 segundos e só o lê se ela mudou. Falta conferir no Windows em que momento o jogo escreve esse arquivo: se for só ao fechar, o aviso some mais tarde, nunca errado.
+
+## Mapas
+
+Só no endgame, por personagem (`src/main/poe2/live/map-runs.ts`):
+
+- **O mesmo mapa** tem o mesmo código, nível e semente. Voltar pelo portal continua a contagem.
+- **O tempo** é só o de dentro do mapa. Esconderijo, cidade e jogo fechado não contam. Se o jogo fechou no meio, vale até a última linha que ele escreveu.
+- **As mortes** só são contadas quando o app sabe com certeza qual nome é o da pessoa. Senão, são "não informadas", nunca zero.
+- **O mapa em que a pessoa está** ainda não aparece: só o que ela já deixou, nas últimas 12 horas.
+- **Área à parte aberta de dentro do mapa** não é contada no tempo nem nas mortes dele.
+- **Guardado** em `poe2-last-maps.json`, só no PC, no máximo 30, sem nome de ninguém e sem a hora das mortes. Desligar a leitura do jogo apaga o arquivo; pedir para o app esquecer a pessoa também limpa.
+- **A IA** recebe os cinco últimos, só com nível da área, minutos e mortes, e só se a pessoa deixou a IA saber como ela está no jogo.
+- **A linha em Jogando** não empurra nada. Em painel pequeno, como a 1093 por 614, não aparece. Desliga em Ajustes > Geral > Último mapa.
+
+## Fotos
+
+Com dados inventados, em [visual/leituras](visual/leituras): [a campanha se marcando](visual/leituras/campanha.webp), [o filtro errado](visual/leituras/filtro.webp), [o filtro que não carregou](visual/leituras/filtro-nao-carregou.webp) e [a linha do mapa](visual/leituras/mapa.webp).

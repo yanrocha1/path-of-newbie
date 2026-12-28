@@ -339,7 +339,7 @@
   "styles/poe2-sets.css": {
     "colour": 13,
     "letter": 8,
-    "space": 6,
+    "space": 5,
     "corner": 1,
     "shadow": 2,
     "oldName": 3

@@ -109,7 +109,7 @@
     display: flex;
     gap: var(--poe2-space-2);
     margin-left: var(--poe2-space-2);
-    padding: 4px 8px;
+    padding: var(--poe2-space-1);
     background: #151312e0;
     color: var(--poe2-muted);
     font-size: 13px;

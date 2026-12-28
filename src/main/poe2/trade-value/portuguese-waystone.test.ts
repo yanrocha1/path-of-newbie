@@ -59,6 +59,8 @@ const portuguese = (
     ['Pode ser usada em um Dispositivo de Mapas, permitindo que você entre em um mapa.']
   )
 const UNKNOWN = portuguese('Rótulo Inventado')
+const ODD = 'Dança inventada aumentada em 12%'
+const SPOKEN = 'Jogadores são amaldiçoados com Enfraquecimento'
 
 let site: Awaited<ReturnType<typeof openPretendSite>>
 beforeEach(async () => {
@@ -81,30 +83,45 @@ it('makes the same search of a waystone copied in Portuguese and in English', as
   }
 })
 
-it('tells the label it does not know, and never says that waystone is not worth the time', async () => {
-  const { text, missed } = await itemInEnglish(UNKNOWN)
-  expect(missed).toEqual(['Rótulo Inventado: +42% (augmented)'])
-  // Tens of others for next to nothing: of one that was read whole, it is not worth the time.
-  site.replies.search = found(4, 5000)
-  site.replies.fetch = read(...[0.1, 0.1, 0.2, 0.2].map((amount) => ad(amount, 'exalted')))
-  const worthOf = async (copied: string): Promise<CopiedWorth | undefined> => {
-    const desk = createTradeValueDesk({
-      ...known,
-      site: createTradeSite(site.address),
-      league: 'Pretend League',
-      inExalted: () => 1,
-      hasOldRates: () => false,
-      remember: async () => NO_LIMITS,
-      save: async () => {},
-      now: () => Date.parse('2030-01-01T12:00:00Z'),
-      wait: async () => {}
-    })
-    const told: CopiedWorth[] = []
-    await desk.of(copied, new AbortController().signal, (worth) => told.push(worth))
-    return told.at(-1)
+const RING = item(
+  inPortuguese('Anéis', 'Raro', 'Laço Inventado', 'Anel de Safira'),
+  ['Nível do Item: 80'],
+  ['+30 de vida máxima', ODD]
+)
+
+it.each([
+  ['the label of a waystone', UNKNOWN, 'Rótulo Inventado: +42% (augmented)'],
+  ['the line of a waystone', portuguese().replace(SPOKEN, ODD), ODD],
+  ['the line of a ring', RING, ODD]
+])(
+  'tells %s it does not know, and never says it is not worth the time',
+  async (_what, said, odd) => {
+    const { text, missed } = await itemInEnglish(said)
+    expect(missed).toEqual([odd])
+    // Tens of others for next to nothing: of one that was read whole, it is not worth the time.
+    site.replies.search = found(4, 5000)
+    site.replies.fetch = read(...[0.1, 0.1, 0.2, 0.2].map((amount) => ad(amount, 'exalted')))
+    const worthOf = async (copied: string): Promise<CopiedWorth | undefined> => {
+      const desk = createTradeValueDesk({
+        ...known,
+        site: createTradeSite(site.address),
+        league: 'Pretend League',
+        inExalted: () => 1,
+        hasOldRates: () => false,
+        remember: async () => NO_LIMITS,
+        save: async () => {},
+        now: () => Date.parse('2030-01-01T12:00:00Z'),
+        wait: async () => {}
+      })
+      const told: CopiedWorth[] = []
+      await desk.of(copied, new AbortController().signal, (worth) => told.push(worth), missed)
+      return told.at(-1)
+    }
+    const unread = await worthOf(text)
+    expect(unread).toMatchObject({ is: 'range', trust: 'low', why: 'unknown-mod', atLeast: true })
+    // Without the list too: what is left in Portuguese has no name on the site.
+    expect((await searchOfItem(text, known))?.isUnread).toBe(true)
+    expect(saleOf({ worth: unread! })).toBe('may-sell')
+    expect(saleAdvice(unread as Extract<CopiedWorth, { is: 'range' }>)).toEqual({ is: 'above' })
   }
-  const unread = await worthOf(text)
-  expect(unread).toMatchObject({ is: 'range', trust: 'low', why: 'unknown-mod', atLeast: true })
-  expect(saleOf({ worth: unread! })).toBe('may-sell')
-  expect(saleAdvice(unread as Extract<CopiedWorth, { is: 'range' }>)).toEqual({ is: 'above' })
-})
+)

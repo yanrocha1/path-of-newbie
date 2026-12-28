@@ -6,6 +6,7 @@ import { useBuild } from '../build/current-build'
 import { useSettingsPlace } from '../settings/settings-place'
 import { useShellPlace } from '../shell/shell-place'
 import { useAtlasData } from './atlas-data'
+import { toldByGame } from './atlas-from-game'
 import { treeProgress } from './atlas-progress'
 import { currentAtlasId, tellAtlasAgain, useAtlasStore } from './atlas-store'
 import { isAtlasInDoubt } from './atlas-whose'
@@ -28,8 +29,9 @@ function toldNow(): { told: string; isOpen: boolean } | null {
     return null
   }
   const told = atlasTold(atlasWithin(atlas, spoilers), (id) => {
-    const { placed, options, plan } = treeProgress(id)
-    return { placed, options, steps: planSteps(plan) }
+    const state = treeProgress(id)
+    const { placed, options, plan } = state
+    return { placed, options, told: toldByGame(state), steps: planSteps(plan) }
   })
   return { told, isOpen: isTabOpen() }
 }

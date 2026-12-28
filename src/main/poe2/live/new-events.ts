@@ -1,4 +1,5 @@
 import { createHash } from 'node:crypto'
+import { atlasLinesKept, type AtlasIds, type AtlasLine } from './atlas-lines'
 import { withAreas, type AreaLine } from './area-lines'
 import type { LiveMemory } from './live-memory'
 import { joined } from './log-events'
@@ -9,7 +10,7 @@ import type { PassivePoints } from './passive-points'
 
 const NONE: readonly AreaLine[] = []
 
-type Read = {
+export type NewsRead = {
   /** All that is known now, or null when nothing came. */
   readonly events: readonly LogEvent[] | null
   readonly heard: readonly (LogEvent | OddLine)[]
@@ -17,12 +18,14 @@ type Read = {
   readonly deaths: readonly DeathLine[]
   /** All known now; the same list when none came. */
   readonly areas: readonly AreaLine[]
+  /** Every point of the Atlas known now. */
+  readonly atlas: readonly AtlasLine[]
   readonly place: LogPlace | null
 }
 
 /** Whether the file must know of it. After a death too, or the app, opened again, would read as news one
  *  the person already answered. */
-export const isToKeep = (read: Read, kept: LiveMemory, log: string): boolean =>
+export const isToKeep = (read: NewsRead, kept: LiveMemory, log: string): boolean =>
   read.events !== null ||
   read.deaths.length > 0 ||
   read.areas !== (kept.areas ?? NONE) ||
@@ -37,8 +40,9 @@ export async function readNewEvents(
   kept: LiveMemory,
   log: string,
   known: PassivePoints,
+  atlas: AtlasIds | null,
   isWanted: () => boolean
-): Promise<Read | null> {
+): Promise<NewsRead | null> {
   const whoIs = (name: string): string =>
     createHash('sha256').update(`${kept.salt}${name}`).digest('hex').slice(0, 12)
   const isPoint = (id: string): boolean => known.byLogId.has(id)
@@ -46,6 +50,11 @@ export async function readNewEvents(
   let isSameLog = kept.place !== null && log === kept.log
   let isFromStart = kept.place === null
   let { place } = kept
+  let atlasLines = await atlasLinesKept(kept, log === kept.log ? log : null, atlas, isWanted)
+  if (!atlasLines) {
+    return null
+  }
+  let foundInAtlas: AtlasLine[] = []
   let events: readonly LogEvent[] = kept.events
   let found: LogEvent[] = []
   let heard: (LogEvent | OddLine)[] = []
@@ -54,8 +63,12 @@ export async function readNewEvents(
   const opened: string[] = []
   const settle = (): void => {
     const now = stampOf(new Date())
-    events = joined(events, isFromStart ? notKnown(events, found, { isSameLog, now }) : found)
+    const from = { isSameLog, now }
+    events = joined(events, isFromStart ? notKnown(events, found, from) : found)
     found = []
+    const news = isFromStart ? notKnown(atlasLines!, foundInAtlas, from) : foundInAtlas
+    atlasLines = news.length > 0 ? [...atlasLines!, ...news] : atlasLines
+    foundInAtlas = []
   }
   for (;;) {
     if (!isWanted()) {
@@ -83,6 +96,9 @@ export async function readNewEvents(
           opened.push(line.at)
         }
         lines.push(line)
+        if (line.kind === 'point' && atlas?.byLogId.has(line.id)) {
+          foundInAtlas.push(line)
+        }
       }
     }
     heard = [...heard, ...lines]
@@ -100,6 +116,7 @@ export async function readNewEvents(
     heard,
     deaths,
     areas: withAreas(kept.areas ?? NONE, areas, [...openedIn(kept.events), ...opened]),
+    atlas: atlasLines,
     place
   }
 }

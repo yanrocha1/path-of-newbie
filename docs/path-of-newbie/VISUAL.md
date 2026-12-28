@@ -7,7 +7,7 @@ As regras de aparência estão em [REGRAS.md](REGRAS.md). As fotos usam builds e
 ## O que é igual em todas as telas
 
 - **Começo**: rótulo pequeno em brasa, título grande em Lora (`--poe2-title-size`) e, quando ajuda, uma linha de texto. Subtítulos em Lora itálica; o resto em Inter.
-- **Arte da classe** (`art/ClassArt.tsx`): inteira, no canto de cima à direita. Com pouco espaço ela recua atrás das palavras. Nenhum texto passa por cima do rosto, e o que passar pela pintura precisa de contraste de pelo menos 4,5. As 37 pinturas (`assets/classes`) têm a mesma composição: metade esquerda escura, rosto e arma à direita.
+- **Arte da classe** (`art/ClassArt.tsx`): inteira, no canto de cima à direita. Com pouco espaço ela recua atrás das palavras; na Jogando e na Leveling do notebook ela fica menor (`--poe2-art-narrow`, uma medida só para as 37), para o rosto não ficar atrás de palavra nem de botão. Nenhum texto passa por cima do rosto, e o que passar pela pintura precisa de contraste de pelo menos 4,5. As 37 pinturas (`assets/classes`) têm a mesma composição: metade esquerda escura, rosto e arma à direita.
 - **Símbolo da classe** (`ClassSymbol`, `assets/class-symbols`): para lugares pequenos, na cor do texto ao lado. O nome da classe vai sempre escrito junto.
 - **Uma borda só** (`styles/poe2-edges.css`): linha de 1 px (`--poe2-line`; `--poe2-frame` no que se aperta ou escreve) e o canto cortado do botão principal (`--poe2-corner`). Caixa nova entra nessa lista; não invente raio, sombra ou cor de linha.
 - **Moldura não imita material**: nada de pedra, viga, metal, rebite, tecido, losango de enfeite ou borda dupla. O desenho gravado atrás do equipamento é fundo, não moldura.

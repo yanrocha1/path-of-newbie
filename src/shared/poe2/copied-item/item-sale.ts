@@ -10,7 +10,8 @@ export const ITEM_SALES: readonly ItemSale[] = ['sell', 'may-sell', 'leave', 'lo
 /** In exalted. */
 const LEAST_TO_SELL = 1
 
-type Valued = Pick<CopiedItemCard, 'price' | 'worth' | 'asksWorth'>
+type Valued = Pick<CopiedItemCard, 'price' | 'worth' | 'asksWorth'> &
+  Partial<Pick<CopiedItemCard, 'missed'>>
 
 /** The least that is asked, in exalted; null when the app has no rate to tell it by. */
 function leastAsked({ price, worth }: Valued): { least: number | null; isSure: boolean } | null {
@@ -44,7 +45,7 @@ function leastAsked({ price, worth }: Valued): { least: number | null; isSure: b
 
 /** The one rule of whether it is worth selling, for every place that says it. */
 export function saleOf(card: Valued): ItemSale {
-  const { worth, asksWorth } = card
+  const { worth, asksWorth, missed = [] } = card
   if (worth ? worth.is === 'looking' || worth.is === 'queued' : asksWorth) {
     return 'looking'
   }
@@ -56,8 +57,8 @@ export function saleOf(card: Valued): ItemSale {
   return least === null
     ? 'may-sell'
     : shownAmount(least) < LEAST_TO_SELL
-      ? // It is worth more than the ones that ask so little.
-        worth?.is === 'range' && worth.atLeast
+      ? // It is worth more than the ones that ask so little, or may be for a line not understood.
+        missed.length > 0 || (worth?.is === 'range' && worth.atLeast)
         ? 'may-sell'
         : 'leave'
       : isSure

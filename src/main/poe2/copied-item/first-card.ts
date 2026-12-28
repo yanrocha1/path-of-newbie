@@ -12,6 +12,11 @@ import { unreadHeader } from '../../../shared/poe2/trade'
 import { priceAtHand } from './asking-worth'
 import { NOTHING } from './copied-result'
 
+/** Copied in English too, its header may have a label the app does not know. */
+const missedOf = ({ text, missed }: ItemInEnglish): readonly string[] => [
+  ...new Set([...unreadHeader(text), ...missed])
+]
+
 /** The card as the copy comes: of what nobody wears, it already has the whole answer. */
 export function firstCard(
   outside: Parameters<typeof priceAtHand>[0] & { readonly teaches?: () => boolean },
@@ -42,7 +47,7 @@ export function firstCard(
       ...NOTHING,
       answer: 'cannot-tell',
       why: 'not-equipment',
-      missed: unreadHeader(text),
+      missed: unworn.about.type === 'waystone' ? missedOf(english) : [],
       reasons: unworn.mods
     }
   }

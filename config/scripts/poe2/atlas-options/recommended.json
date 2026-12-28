@@ -1,0 +1,398 @@
+{
+  "comment": "Opinion of an experienced player, 2026-12-27, game 1.0. pick = the number the game shows (1 = first). strong = only for who already clears maps without dying.",
+  "order": [
+    "Scattered Relics",
+    "Seasonal Blessing",
+    "Edict's Aftermath",
+    "Multi-Dimensional Lattice",
+    "Essence Dowsing",
+    "Serle's Legacy",
+    "Energised Runes",
+    "Eons of Domination",
+    "Divined Blessing",
+    "Eons of Contamination",
+    "Water Adept",
+    "Adaptive Biology",
+    "Nemesis Rising",
+    "Fellow Outcasts",
+    "Dressed in Fineries",
+    "Forest Adept",
+    "Mutating Monsters",
+    "The Journey Ahead",
+    "Evolving Throngs",
+    "Eons of Escalation",
+    "Environment of the Exceptional",
+    "Spires of the Precursors",
+    "Precursor Influence",
+    "Cataclysm's Wake",
+    "Civil Turmoil",
+    "Matriarch's Power",
+    "Patriarch's Power",
+    "Divine Power"
+  ],
+  "points": {
+    "717": {
+      "name": "Grass Mastery",
+      "pick": 1,
+      "why": {
+        "pt": "Melhora orbes comuns, que caem o tempo todo.",
+        "en": "Upgrades common orbs, which drop all the time."
+      }
+    },
+    "1242": {
+      "name": "Well-equipped Opponents",
+      "pick": null,
+      "why": {
+        "pt": "Pegue o atributo do equipamento que a sua build usa.",
+        "en": "Pick the attribute of the gear your build wears."
+      },
+      "byAttribute": {
+        "strength": 1,
+        "dexterity": 2,
+        "intelligence": 3,
+        "note": "main attribute of the gear in the build in use; without a build, show no number and say to pick the attribute of your gear"
+      }
+    },
+    "2427": {
+      "name": "Water Mastery",
+      "pick": 1,
+      "why": {
+        "pt": "Mais moeda nos baús. Se faltar ouro, troque para a 3.",
+        "en": "More currency in chests. If you run out of gold, switch to 3."
+      }
+    },
+    "5401": {
+      "name": "Forest Mastery",
+      "pick": 1,
+      "why": {
+        "pt": "Mais gemas para você usar.",
+        "en": "More gems for you to use."
+      },
+      "strong": {
+        "pick": 2,
+        "why": {
+          "pt": "Os suportes de linhagem são para vender.",
+          "en": "Lineage supports are for selling."
+        }
+      }
+    },
+    "8652": {
+      "name": "Craftsman's Creed",
+      "pick": null,
+      "why": {
+        "pt": "Pegue o atributo do equipamento que a sua build usa.",
+        "en": "Pick the attribute of the gear your build wears."
+      },
+      "byAttribute": {
+        "strength": 1,
+        "dexterity": 2,
+        "intelligence": 3,
+        "note": "main attribute of the gear in the build in use; without a build, show no number and say to pick the attribute of your gear"
+      }
+    },
+    "14472": {
+      "name": "Fabled Showdown",
+      "pick": 1,
+      "why": {
+        "pt": "A ajuda do santuário pode voltar na luta final do mapa.",
+        "en": "The help from the shrine can come back for the last fight of the map."
+      },
+      "strong": {
+        "pick": 2,
+        "why": {
+          "pt": "O chefe do mapa pode ficar mais forte e dar uma recompensa a mais.",
+          "en": "The map boss can get stronger and give an extra reward."
+        }
+      }
+    },
+    "16758": {
+      "name": "The Journey Ahead",
+      "pick": 3,
+      "why": {
+        "pt": "Mais itens bons sem deixar os mapas mais perigosos.",
+        "en": "Better drops without making your maps more dangerous."
+      },
+      "strong": {
+        "pick": 1,
+        "why": {
+          "pt": "Mais monstros por grupo rendem mais quando você já limpa sem morrer.",
+          "en": "Bigger packs pay more once you clear without dying."
+        }
+      }
+    },
+    "26531": {
+      "name": "Sacred Sap",
+      "pick": 1,
+      "why": {
+        "pt": "As outras duas deixam os monstros possuídos mais fortes.",
+        "en": "The other two make possessed monsters stronger."
+      }
+    },
+    "26988": {
+      "name": "Crystalline Patterns",
+      "pick": 6,
+      "why": {
+        "pt": "É a essência maior mais valiosa daqui, com folga.",
+        "en": "It is the most valuable greater essence here, by far."
+      },
+      "byPrice": {
+        "of": [
+          ["Greater Essence of Battle"],
+          ["Greater Essence of Sorcery"],
+          ["Greater Essence of Haste", "Greater Essence of Alacrity"],
+          ["Greater Essence of the Infinite"],
+          ["Greater Essence of Seeking"],
+          ["Greater Essence of Opulence"],
+          ["Greater Essence of Command"]
+        ],
+        "note": "highest price now; two names in one option = their average; without prices, use pick"
+      }
+    },
+    "30270": {
+      "name": "History of the Faridun",
+      "pick": 2,
+      "why": {
+        "pt": "Combina com mais tábuas e baús.",
+        "en": "Goes well with more tablets and chests."
+      },
+      "byTaken": {
+        "of": [
+          ["Desert Adept", "Desert Mastery"],
+          ["Mountain Adept", "Mountain Mastery"]
+        ],
+        "note": "the option whose points the person already has; with both or none, use pick"
+      }
+    },
+    "32649": {
+      "name": "Overlord's Domain",
+      "pick": 1,
+      "why": {
+        "pt": "Essência é luta opcional: você abre só se quiser.",
+        "en": "Essences are an optional fight: open them only if you want."
+      }
+    },
+    "35272": {
+      "name": "Gift of the Cleansed",
+      "pick": 1,
+      "why": {
+        "pt": "Mais santuários, e eles ajudam mais.",
+        "en": "More shrines, and they help more."
+      }
+    },
+    "35678": {
+      "name": "Divined Blessing",
+      "pick": 1,
+      "why": {
+        "pt": "Itens melhores, sem risco a mais. Se quer subir de nível, pegue a 2.",
+        "en": "Better items at no extra risk. If you want levels, take 2."
+      }
+    },
+    "36527": {
+      "name": "Overlord's Influence",
+      "pick": 2,
+      "why": {
+        "pt": "O santuário ajuda você neste mapa.",
+        "en": "The shrine helps you in this map."
+      },
+      "strong": {
+        "pick": 1,
+        "why": {
+          "pt": "A caixa-forte dá mais itens, mas vem com monstros.",
+          "en": "The strongbox gives more items, but comes with monsters."
+        }
+      }
+    },
+    "39487": {
+      "name": "Unseen Rivers",
+      "pick": 1,
+      "why": {
+        "pt": "As três dão o mesmo bônus: pode pegar qualquer uma.",
+        "en": "All three give the same bonus: any of them is fine."
+      },
+      "anyIsFine": true
+    },
+    "39795": {
+      "name": "Mountain Mastery",
+      "pick": 1,
+      "why": {
+        "pt": "Mais tábuas, que melhoram os próximos mapas.",
+        "en": "More tablets, which improve your next maps."
+      }
+    },
+    "45387": {
+      "name": "Corrupted Lattices",
+      "pick": 1,
+      "why": {
+        "pt": "Corromper sempre troca as essências e não solta o monstro na hora.",
+        "en": "Corrupting always changes the essences and does not release the monster at once."
+      }
+    },
+    "45795": {
+      "name": "On the Wind",
+      "pick": 3,
+      "why": {
+        "pt": "O espírito fica preso até você soltar: a hora é sua.",
+        "en": "The spirit stays trapped until you free it: you choose when."
+      },
+      "strong": {
+        "pick": 2,
+        "why": {
+          "pt": "O espírito não some quando você fica longe.",
+          "en": "The spirit does not vanish when you are far away."
+        }
+      }
+    },
+    "45829": {
+      "name": "History of the Precursors",
+      "pick": 1,
+      "why": {
+        "pt": "Só rende se você encher todos os espaços de tábua.",
+        "en": "Only pays off if you fill every tablet slot."
+      }
+    },
+    "49430": {
+      "name": "Swamp Mastery",
+      "pick": 2,
+      "why": {
+        "pt": "Transforma um orbe barato em um mais caro.",
+        "en": "Turns a cheap orb into a more valuable one."
+      },
+      "byPrice": {
+        "of": [["Exalted Orb"], ["Chaos Orb"], null],
+        "note": "1 or 2: the one that ends in the more valuable orb"
+      }
+    },
+    "52474": {
+      "name": "Evolving Throngs",
+      "pick": 2,
+      "why": {
+        "pt": "Mais monstros mágicos, sem dar poder extra a eles.",
+        "en": "More magic monsters, without giving them extra power."
+      }
+    },
+    "54111": {
+      "name": "Desert Mastery",
+      "pick": 1,
+      "why": {
+        "pt": "Termina no orbe mais caro dos dois. A diferença é pequena.",
+        "en": "Ends in the more valuable of the two orbs. The difference is small."
+      },
+      "byPrice": {
+        "of": [["Orb of Alchemy"], ["Regal Orb"], null],
+        "note": "1 or 2: the one that ends in the more valuable orb"
+      }
+    },
+    "54245": {
+      "name": "History of the Ezomytes",
+      "pick": 1,
+      "why": {
+        "pt": "É o lado mais calmo.",
+        "en": "It is the calmer side."
+      },
+      "byTaken": {
+        "of": [
+          ["Grass Adept", "Grass Mastery"],
+          ["Swamp Adept", "Swamp Mastery"]
+        ],
+        "note": "the option whose points the person already has; with both or none, use pick"
+      }
+    },
+    "54341": {
+      "name": "Blood on the Stones",
+      "pick": 2,
+      "why": {
+        "pt": "Grupos comuns são mais fáceis que um chefe mais forte.",
+        "en": "Ordinary packs are easier than a stronger boss."
+      },
+      "strong": {
+        "pick": 1,
+        "why": {
+          "pt": "Vale se você faz os círculos de propósito.",
+          "en": "Worth it if you go after the circles on purpose."
+        }
+      }
+    },
+    "55675": {
+      "name": "The Chosen Path",
+      "pick": 2,
+      "why": {
+        "pt": "Santuário é ajuda de graça dentro do mapa.",
+        "en": "Shrines are free help inside the map."
+      },
+      "strong": {
+        "pick": 5,
+        "why": {
+          "pt": "Essência dá lucro, e você só luta se quiser abrir.",
+          "en": "Essences pay well, and you only fight if you open them."
+        }
+      }
+    },
+    "62587": {
+      "name": "Heart of Corruption",
+      "pick": 2,
+      "why": {
+        "pt": "Mais essências, e você decide quais abrir.",
+        "en": "More essences, and you decide which to open."
+      }
+    },
+    "63810": {
+      "name": "Essence Dowsing",
+      "pick": 8,
+      "why": {
+        "pt": "É a essência maior mais valiosa daqui.",
+        "en": "It is the most valuable greater essence here."
+      },
+      "byPrice": {
+        "of": [
+          ["Greater Essence of the Body"],
+          ["Greater Essence of the Mind"],
+          ["Greater Essence of Enhancement"],
+          ["Greater Essence of Abrasion"],
+          ["Greater Essence of Flames", "Greater Essence of Insulation"],
+          ["Greater Essence of Ice", "Greater Essence of Thawing"],
+          ["Greater Essence of Electricity", "Greater Essence of Grounding"],
+          ["Greater Essence of Ruin"]
+        ],
+        "note": "highest price now; two names in one option = their average; without prices, use pick"
+      }
+    },
+    "64253": {
+      "name": "Legendary Duels",
+      "pick": 3,
+      "why": {
+        "pt": "Joia serve em qualquer build.",
+        "en": "Jewellery fits any build."
+      }
+    },
+    "64675": {
+      "name": "History of the Vaal",
+      "pick": 2,
+      "why": {
+        "pt": "Combina com santuários e com moeda nos baús.",
+        "en": "Goes well with shrines and currency in chests."
+      },
+      "byTaken": {
+        "of": [
+          ["Forest Adept", "Forest Mastery"],
+          ["Water Adept", "Water Mastery"]
+        ],
+        "note": "the option whose points the person already has; with both or none, use pick"
+      }
+    },
+    "64838": {
+      "name": "Nemesis Rising",
+      "pick": 4,
+      "why": {
+        "pt": "Os raros soltam itens melhores e não ficam mais fortes.",
+        "en": "Rares drop better items and do not get stronger."
+      },
+      "strong": {
+        "pick": 2,
+        "why": {
+          "pt": "Raros com mais modificadores soltam mais, mas batem mais forte.",
+          "en": "Rares with more modifiers drop more, but hit harder."
+        }
+      }
+    }
+  }
+}

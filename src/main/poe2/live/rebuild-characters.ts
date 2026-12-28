@@ -1,4 +1,5 @@
 import type { AreaLine } from './area-lines'
+import type { AtlasLine } from './atlas-lines'
 import { Rebuild } from './character-rebuild'
 import type { LogEvent } from './log-lines'
 import type { PassivePoints } from './passive-points'
@@ -29,14 +30,21 @@ export function rebuildCharacters(
   events: readonly LogEvent[],
   points: PassivePoints,
   answers: LiveAnswers,
-  areas: readonly AreaLine[] = []
+  areas: readonly AreaLine[] = [],
+  atlas: readonly AtlasLine[] = []
 ): Rebuilt {
   const rebuild = new Rebuild(points, answers)
   const picks = picksInOrder(answers, events)
-  const places = [...areas]
+  const waiting = { areas: 0, atlas: 0 }
   const walkTo = (at: string | null): void => {
-    while (places[0] && (at === null || places[0].at < at)) {
-      rebuild.aside(places.shift()!)
+    for (;;) {
+      const [area, point] = [areas[waiting.areas], atlas[waiting.atlas]]
+      const next = point && (!area || point.at < area.at) ? point : area
+      if (!next || (at !== null && next.at >= at)) {
+        return
+      }
+      waiting[next === point ? 'atlas' : 'areas'] += 1
+      rebuild.aside(next)
     }
   }
   for (const [place, event] of events.entries()) {
@@ -65,5 +73,5 @@ export function rebuildCharacters(
     rebuild.pick(key)
   }
   walkTo(null)
-  return rebuild.result()
+  return rebuild.result(atlas)
 }

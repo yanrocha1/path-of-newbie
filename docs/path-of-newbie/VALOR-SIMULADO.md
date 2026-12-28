@@ -112,3 +112,13 @@ Do meio da faixa. "Erro mediano" é a distância do valor verdadeiro, para cima 
 - A nota continua dizendo a verdade: boa erra menos que média, e média muito menos que baixa.
 - "Boa" exige 100 ou mais à venda e todos os anúncios lidos quase no mesmo preço. Mesmo assim metade desses valores erra mais de 40%, por isso não se chama "alta".
 - Confiança baixa não dá preço para anunciar, e a tela diz para começar mais alto e ir baixando. No simulador ela erra mais para cima do que antes: é um ponto de partida, não um valor.
+
+## Item com uma linha não lida: antes → depois
+
+Mercados 201 a 203, 1.500 itens de dez tipos. Cada item foi medido inteiro e, de novo, com uma linha a mais que o app não conhece.
+
+- **Itens inteiramente entendidos:** nenhum dos 1.500 mudou, e as buscas são as mesmas.
+- **Com a linha não lida:** 1.374 dos 1.500 mudaram. Dos outros, 49 já eram piso e 77 não têm valor. Os 1.423 com valor são agora "a partir de" com confiança baixa.
+- Antes, 112 desses itens ouviam que não valiam o tempo e 138, todos únicos, ganhavam preço para anunciar como se a linha não existisse. Agora são zero e zero.
+- As buscas também são as mesmas: nenhuma a mais por cópia.
+- O mercado simulado não tem waystone. Ela é conferida só em `portuguese-waystone.test.ts`.

@@ -274,7 +274,8 @@ export type Poe2EngineRequest =
       readonly params: { readonly plan: Poe2BuildPlan; readonly cursor: number }
     }
   | { readonly id: number; readonly op: 'undo' }
-  | { readonly id: number; readonly op: 'recalc' }
+  // `params`: with these weapons, even when the main skill does not work with them.
+  | { readonly id: number; readonly op: 'recalc'; readonly params?: { weaponSet: 1 | 2 } }
   | { readonly id: number; readonly op: 'leafNodes' }
   | { readonly id: number; readonly op: 'gemLevels' | 'ascendancies' }
   | { readonly id: number; readonly op: 'notCounted' }

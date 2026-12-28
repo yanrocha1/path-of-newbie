@@ -17,6 +17,7 @@ import '../styles/poe2-base.css'
 import '../styles/poe2-edges.css'
 import '../styles/poe2-controls.css'
 import '../styles/poe2-shell.css'
+import '../shell/shell.css'
 import '../styles/poe2-character.css'
 import '../styles/poe2-screens.css'
 

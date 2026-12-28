@@ -8,7 +8,7 @@
   }
   /* Taller than its line, it takes the empty room over it: the title and the road keep their place. */
   .lv-way .lv-views {
-    margin-top: -6px;
+    margin-block: -6px 2px;
   }
   .lv-way .title-line:has(.lv-views) > :not(.lv-views) {
     translate: 0 -3px;

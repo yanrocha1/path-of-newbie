@@ -114,7 +114,7 @@
 }
 /* The messages scroll under it. */
 .poe2 .folded:not(:has(~ .more-notices)) {
-  padding-bottom: var(--poe2-space-1);
+  padding-bottom: var(--poe2-space-3);
 }
 
 .poe2 .chat-column .copied-line {
@@ -147,6 +147,7 @@
 }
 .poe2 .copied-line > header + .copied-row {
   flex: none;
+  padding-block: var(--poe2-space-1);
   border-top: 1px solid var(--poe2-line);
   background: var(--poe2-surface);
 }

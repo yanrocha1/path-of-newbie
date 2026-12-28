@@ -42,15 +42,43 @@ it('does not bring up a weapon only taken off, nor a piece that is no weapon', a
   expect(await displaced()).toEqual([])
 })
 
-it('passes a weapon alone to the other set and back, and never over another', async () => {
-  await pieces.wear([{ slot: 'Weapon 1', text: dagger }])
-  await pieces.wear([{ slot: 'Weapon 1', text: staff }])
-  await pieces.rightPlace({ slot: 'Weapon 1', text: staff }, 'Weapon 1 Swap', true)
-  // The older one is asked about, not put back by itself.
-  expect(await worn()).toEqual({ 'Weapon 1 Swap': 'Old Staff' })
-  await pieces.rightPlace({ slot: 'Weapon 1 Swap', text: staff }, 'Weapon 1', true)
-  expect(await worn()).toEqual({ 'Weapon 1': 'Old Staff' })
-  await pieces.wear([{ slot: 'Weapon 1 Swap', text: dagger }])
-  await pieces.rightPlace({ slot: 'Weapon 1', text: staff }, 'Weapon 1 Swap', true)
+it('passes both hands to the other set in one change, or none of them', async () => {
+  const mace = item('One Hand Maces', 'Old Mace')
+  const shield = item('Shields', 'Old Shield')
+  await pieces.wear([
+    { slot: 'Weapon 1', text: mace },
+    { slot: 'Weapon 2', text: shield }
+  ])
+  const there = [
+    { slot: 'Weapon 1', text: mace, to: 'Weapon 1 Swap' },
+    { slot: 'Weapon 2', text: shield, to: 'Weapon 2 Swap' }
+  ] as const
+  const back = there.map(({ slot, text, to }) => ({ slot: to, text, to: slot }))
+  const [first, second] = [
+    { 'Weapon 1': 'Old Mace', 'Weapon 2': 'Old Shield' },
+    { 'Weapon 1 Swap': 'Old Mace', 'Weapon 2 Swap': 'Old Shield' }
+  ]
+  expect(await pieces.passWeapons(there)).toBe(true)
+  expect(await worn()).toEqual(second)
+  expect(await pieces.passWeapons(back)).toBe(true)
+  expect(await worn()).toEqual(first)
+  await pieces.undo()
+  expect(await worn()).toEqual(second)
+  await pieces.undo()
+  expect(await worn()).toEqual(first)
+  await pieces.wear([{ slot: 'Weapon 2 Swap', text: dagger }])
+  expect(await pieces.passWeapons(there)).toBe(false)
+  expect(await worn()).toEqual({ ...first, 'Weapon 2 Swap': 'New Dagger' })
+})
+
+it('lets two weapons take the place of each other', async () => {
+  await pieces.wear([
+    { slot: 'Weapon 1', text: dagger },
+    { slot: 'Weapon 1 Swap', text: staff }
+  ])
+  await pieces.passWeapons([
+    { slot: 'Weapon 1', text: dagger, to: 'Weapon 1 Swap' },
+    { slot: 'Weapon 1 Swap', text: staff, to: 'Weapon 1' }
+  ])
   expect(await worn()).toEqual({ 'Weapon 1': 'Old Staff', 'Weapon 1 Swap': 'New Dagger' })
 })

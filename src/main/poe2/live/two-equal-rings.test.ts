@@ -22,7 +22,7 @@ const kept = (): CopiedItemCard['kept'] => cards.card()?.kept
 /** What pressing the button of the card does. */
 async function press(slot: 'Ring 1' | 'Ring 2'): Promise<void> {
   const where = await pieces.wear([{ slot, text: RING }])
-  cards.piecesChanged(await texts(), where ? { text: RING, where } : undefined)
+  cards.piecesChanged(await texts(), ...(where ? [{ text: RING, where }] : []))
 }
 
 beforeEach(() => {

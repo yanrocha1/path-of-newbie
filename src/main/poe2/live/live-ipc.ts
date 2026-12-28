@@ -42,7 +42,7 @@ import { withJewelHands } from './jewel-hands'
 import { ownPieces } from './own-pieces'
 import { missedBuild, playedKey, playedReader } from './played'
 import { tellUsedBuild } from './tell-used-build'
-import { personNow } from './person-now'
+import { personNow, weaponSetAsked } from './person-now'
 import { characterShots, forgetPerson } from './character-shots'
 import { wearCopied } from './wear-copied'
 import { personAlong } from '../use-build/goes-along'
@@ -225,9 +225,9 @@ export function registerPoe2Live(
   })
   const shots = characterShots({ folder, desk, played, pieces: counted.texts, numbers })
   shots.forgetWhenOff(ready)
-  ipcMain.handle(POE2_LIVE_CHANNELS.numbers, async (event) => {
+  ipcMain.handle(POE2_LIVE_CHANNELS.numbers, async (event, weaponSet: unknown) => {
     onlyApp(event)
-    return quietly(numbers())
+    return quietly(numbers(weaponSetAsked(weaponSet)))
   })
   tellLiveFrom(
     liveTelling({
@@ -268,11 +268,11 @@ export function registerPoe2Live(
   })
   const onPieces = new Set<Parameters<LiveForCopied['onPieces']>[0]>()
   let lastTold: string | null = null
-  const told = async (righted?: Righted): Promise<OwnPieces> => {
+  const told = async (...righted: readonly Righted[]): Promise<OwnPieces> => {
     const state = await pieces.state()
     lastTold = JSON.stringify(state)
     const texts = (await counted.texts()).map(({ text }) => text)
-    onPieces.forEach((listener) => listener(texts, ...(righted ? [righted] : [])))
+    onPieces.forEach((listener) => listener(texts, ...righted))
     makeReady()
     shots.look()
     session.changed()

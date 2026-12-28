@@ -8,7 +8,7 @@ import {
   type OwnSlot,
   type PiecesGiven,
   type PiecesMoved,
-  type SeenPiece,
+  type WeaponPass,
   type WornPiece
 } from '../../../../shared/poe2/live'
 
@@ -190,22 +190,24 @@ export async function rightPlace(card: CopiedItemCard, slot: OwnSlot): Promise<b
   }
 }
 
-/** The weapon goes to the other set, and nothing takes its place. */
-export async function passToSet(piece: SeenPiece, from: OwnSlot, to: OwnSlot): Promise<boolean> {
+/** The weapons go to the other set in one change, and nothing takes their places. */
+export async function passToSet(passes: readonly WeaponPass[]): Promise<boolean> {
   const { worn: last } = useOwnPieces.getState()
   const of = shownNow()
   try {
-    const put = { slot: from, text: piece.text ?? '' }
-    const { character, worn } = await window.api.poe2Live.rightPlace(put, to, of, true)
-    if (character !== of || !worn.some((one) => one.slot === to && one.name === piece.name)) {
+    const { character, worn } = await window.api.poe2Live.passWeapons(passes, of)
+    const isThere = ({ to, text }: WeaponPass): boolean =>
+      worn.some((one) => one.slot === to && one.text === text)
+    if (character !== of || !passes.every(isThere)) {
       return false
     }
-    if (last?.slot === from) {
-      useOwnPieces.setState({ worn: { card: last.card, slot: to } })
+    const now = passes.find(({ slot }) => slot === last?.slot)
+    if (last && now) {
+      useOwnPieces.setState({ worn: { card: last.card, slot: now.to } })
     }
     return true
   } catch (error) {
-    console.error('[poe2] the weapon did not change its set', error)
+    console.error('[poe2] the weapons did not change their set', error)
     return false
   }
 }

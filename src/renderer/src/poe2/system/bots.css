@@ -13,6 +13,11 @@
 .po-drawing[data-frames]:hover:not(:disabled *) {
   animation: po-frames var(--long) steps(6, jump-none);
 }
+/* The logo blinks too, and its own time is a little longer. */
+:is(.brand, .brand-face) > .po-drawing {
+  --long: 0.92s;
+  -webkit-app-region: no-drag;
+}
 /* While it answers: the frames, and a rest three times as long. */
 .po-drawing[data-frames][data-moving][data-moving] {
   animation: po-frames-and-rest calc(var(--long) * 4) infinite;

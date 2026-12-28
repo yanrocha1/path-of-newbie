@@ -195,7 +195,7 @@ export const minhaTela = defineFixture({
 ## Bonequinhos, logo e pinturas
 
 - **Bonequinho** (`system/Bot.tsx`): fica parado. Com o mouse ou o foco do teclado no botão, toca os seis quadros uma vez, em 850 ms, e para. Enquanto responde, repete com pausa. Um novo é um `webp` em `assets/bots`, com os seis quadros de 256 px lado a lado, o primeiro parado, e a frase que o leitor de tela diz.
-- **Logo** (`shell/Brand.tsx`): nenhuma nova foi decidida. O topo usa a que o app já tem, e toda tela usa este componente, para a troca ser num lugar só. Aceita SVG ou `webp`, com ou sem quadros.
+- **Logo** (`shell/Brand.tsx`): o mascote atrás do mapa, em `assets/brand/mascote.webp`, com o nome escrito em texto. Toda tela usa este componente. Com o mouse em cima ele levanta os olhos e pisca, uma vez, em 920 ms. O ícone do Windows é `resources/poe2/path-of-newbie.ico`. Os outros tamanhos estão em `visual/novo/logo`.
 - **Pinturas**: estão em [visual/novo/pinturas](visual/novo/LEIA.md). Cada uma vai para `assets` junto com a sua tela, dentro do `PicturePlace`, que não mostra nada enquanto ela não chega. O catálogo lê a da forja direto dessa pasta; quando ela for para `assets`, mude o endereço lá.
 
 ## Também vale em todas as telas

@@ -1,11 +1,9 @@
 import { POE2_APP_IDENTITY } from '../../../../shared/poe2/app-identity'
-import face from '../assets/brand/pequena.svg'
-import logo from '../assets/brand/logo.svg'
+import mascot from '../assets/brand/mascote.webp'
 import { Drawing, type Art } from '../system/Drawing'
 
-/** Not decided yet: an SVG or an image, with its frames. Only these two lines change. */
-const LOGO: Art = { image: logo }
-const FACE: Art = { image: face }
+/** Behind its map: under the mouse it looks up and blinks. */
+const LOGO: Art = { image: mascot, moves: true }
 
 /** The logo and the app's name. The name is text, so the drawing beside it stays silent. */
 export function Brand(): React.JSX.Element {
@@ -30,7 +28,7 @@ export function Brand(): React.JSX.Element {
 export function BrandFace(): React.JSX.Element {
   return (
     <span className="brand-face">
-      <Drawing art={FACE} size={36} said={POE2_APP_IDENTITY.displayName} />
+      <Drawing art={LOGO} size={36} said={POE2_APP_IDENTITY.displayName} />
     </span>
   )
 }

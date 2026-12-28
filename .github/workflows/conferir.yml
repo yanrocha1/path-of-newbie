@@ -4,9 +4,9 @@ name: Conferir
 # Só lê o projeto: sem segredos, sem cache e sem publicar nada.
 on:
   pull_request:
-    branches: [main]
+    branches: [main, claude/visual-novo]
   push:
-    branches: [main]
+    branches: [main, claude/visual-novo]
   workflow_dispatch:
 
 permissions:

@@ -136,5 +136,10 @@ export function changeTree(
     spent += step.points
     ;(spent <= most && later.length === 0 && !step.isShut ? affordable : later).push(step)
   }
-  return { turns: turns.filter((one) => one.back.length > 0), again, now: affordable, later }
+  return {
+    turns: turns.filter((one) => one.back.length + one.bridge.length > 0),
+    again,
+    now: affordable,
+    later
+  }
 }

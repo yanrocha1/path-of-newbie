@@ -16,8 +16,8 @@ import { mapsSaid } from './maps-told'
 import { othersSaid } from './others-told'
 import { missingOf, takenAsSaid } from './said-points'
 import { setPath } from './set-path'
-import { LOST, setsNowSaid } from './sets-now-told'
-import { nextPointSaid, noNextSaid, setsSaid } from './sets-told'
+import { setsNowSaid } from './sets-now-told'
+import { inSetsSaid, nextPointSaid, noNextSaid } from './sets-told'
 import { goalOf, pointsHeld } from './way-ahead'
 
 const MAX_POINTS = 60
@@ -138,15 +138,23 @@ function pointsSaid({ state, tree, build, pieces }: LiveFacts): Said {
   const { level } = character
   const sets = build && setPath(build, tree, { ...character, taken: character.taken })
   const inTree = sets?.counts.points ?? spent.size - inAscendancy
+  const inSets = sets && inSetsSaid(sets, build, tree, character)
+  const isMadeUp = inSets?.isMadeUp === true
   // Before the end of the campaign its rewards are still to come.
   const unspent =
-    level !== null && level >= FIRST_AT_THE_END && !missing && !question && !character.said
+    !isMadeUp &&
+    level !== null &&
+    level >= FIRST_AT_THE_END &&
+    !missing &&
+    !question &&
+    !character.said
       ? mostPointsAt(level) - inTree
       : 0
   return {
     known: howKnown(state),
     // Of supposed points the number may not even fit the level.
-    ...(missing === 'beginning' ? {} : { spent: inTree, spentInAscendancy: inAscendancy }),
+    ...(missing === 'beginning' || isMadeUp ? {} : { spent: inTree }),
+    ...(missing === 'beginning' ? {} : { spentInAscendancy: inAscendancy }),
     ...(unspent > 0 ? { mayHaveToSpend: `up to ${unspent}: the game does not tell how many` } : {}),
     ...(character.said === undefined
       ? {}
@@ -159,7 +167,7 @@ function pointsSaid({ state, tree, build, pieces }: LiveFacts): Said {
             'they marked some points as taken or not by hand, in the app, and the game did not confirm those yet'
         }
       : {}),
-    ...(sets ? { weaponSets: sets.isLost ? LOST : setsSaid(tree, sets.placed, level) } : {}),
+    ...(inSets && { weaponSets: inSets.weaponSets }),
     keystones: named(({ kind }) => kind === 'keystone'),
     notables: named(({ kind, ascendancy }) => kind === 'notable' && !ascendancy),
     ...emptySockets(own, pieces),

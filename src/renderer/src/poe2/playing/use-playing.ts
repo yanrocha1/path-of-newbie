@@ -4,6 +4,7 @@ import type { PlayingGem, PlayingView } from '../../../../shared/poe2/windows/pl
 import type { PlayingAct } from '../../../../shared/poe2/windows/playing-acts'
 import { stageKey } from '../build/calculated'
 import { useBuild } from '../build/current-build'
+import { showGearOf, showWeaponSet } from '../build/gear-view'
 import { phaseName } from '../build/PhaseStrip'
 import { gemNotes, usePlannerPlan } from '../build/author-notes'
 import { useUnsaid } from '../build/unsaid'
@@ -42,7 +43,8 @@ import { forgetRoomsByHand, markByHand, useLive } from './live-character'
 import { mainSkill, skillChange, type MainSkill } from './main-skill'
 import { nextShown } from './next-set'
 import { showStage, usePath } from './path-of-build'
-import { numbersPart, usePieces } from './shown-panel'
+import { usePlayingGear } from './shown-gear'
+import { numbersPart } from './shown-panel'
 import { actOnStep, useWithRoad } from './step-in-playing'
 import { treeOfPath } from './tree-of-path'
 
@@ -64,17 +66,21 @@ export function usePlaying(): {
   const write = useTipWriter()
   const path = usePath()
   const clicked = useLastClicked(path)
-  const character = useShownCharacter()
   const notices = useCheckNotices()
-  const { pieces, first } = usePieces(notices)
-  const gems = useShownGems()
   const selection = useBuild((state) => state.selection)
+  const looksElsewhere =
+    path?.stage && selection && stageKey('', path.stage.selection) !== stageKey('', selection)
+  // The check-up is of the stage on the screen, and the board of the one the person is in.
+  const gear = usePlayingGear(looksElsewhere ? null : notices, path?.stage?.selection ?? null)
+  const gems = useShownGems()
   const game = useLive((state) => state.game)
   const isTold = (game?.level ?? game?.taken ?? null) !== null
   const copiedOn = useCopiedItem(({ state }) => state?.on === true && !state.broken)
   const copied = useLastCopied((state) => state.card)
   const worn = useOwnPieces((state) => state.worn)
-  const { numbers: ownNumbers, isMeasuring } = useOwnMeasuring()
+  const weaponSet = gear.board?.weaponSet ?? undefined
+  const character = useShownCharacter(weaponSet)
+  const own = useOwnMeasuring(true, weaponSet)
   const coming = useComing(texts, words, path?.phases ?? null)
   const wearer = usePiecesOwner()
   const checkPieces = usePieceCheck()
@@ -92,10 +98,10 @@ export function usePlaying(): {
     const { t } = texts
     const stage = path?.stage ?? null
     const later = path && stage ? path.phases[path.phases.indexOf(stage) + 1] : undefined
+    const stageNow = stage?.selection ?? (path && savedSelection(path.build))
     const doubt = path && notFollowing
     const tree = path && treeOfPath(texts, path, plan, doubt)
     const nextNode = tree?.ahead[0] !== undefined && path?.data?.nodes[String(tree.ahead[0])]
-    const stageNow = stage?.selection ?? (path && savedSelection(path.build))
     const skill =
       path && stageNow
         ? mainSkill(path.build, stageNow.skillSetId)
@@ -119,8 +125,6 @@ export function usePlaying(): {
     })
     const change =
       path && stageNow && later ? skillChange(path.build, stageNow, later.selection) : null
-    const looksElsewhere =
-      stage && selection && stageKey('', stage.selection) !== stageKey('', selection)
     const shownPhase = path?.phases.find(
       (phase) => selection && stageKey('', phase.selection) === stageKey('', selection)
     )
@@ -162,13 +166,15 @@ export function usePlaying(): {
         level: skill.level,
         supports: skill.supports.map((name) => gem(name, { skill: skill.name }))
       },
+      // The numbers are of whoever the pieces above them are.
       ...numbersPart(
         texts,
-        path && { numbers: ownNumbers, isMeasuring },
+        gear.board?.whose === 'goal' && gear.board.hasOwn ? null : path && own,
         character,
         notices,
         unsaid,
-        coming.spirit !== undefined
+        coming.spirit !== undefined,
+        weaponSet
       ),
       ...coming,
       otherStage: looksElsewhere
@@ -176,8 +182,7 @@ export function usePlaying(): {
           ? phaseName(texts, shownPhase)
           : t('playOtherStage')
         : null,
-      pieces,
-      swapFirst: first,
+      ...gear,
       ...(unsaid && { unsaid }),
       lacks:
         notices &&
@@ -206,19 +211,19 @@ export function usePlaying(): {
     gems,
     selection,
     notices,
-    pieces,
-    first,
+    gear,
+    looksElsewhere,
     copied,
     copiedOn,
     worn,
     wearer,
     coming,
-    ownNumbers,
-    isMeasuring,
+    own,
     canTurnOn,
     unsaid,
     plan,
-    jewels
+    jewels,
+    weaponSet
   ])
 
   const view = useWithRoad(alone)
@@ -236,6 +241,12 @@ export function usePlaying(): {
       }
       showPanel()
       return checkPieces()
+    }
+    if (asked.name === 'playing-gear') {
+      return showGearOf(asked.whose)
+    }
+    if (asked.name === 'playing-weapons') {
+      return showWeaponSet(asked.set)
     }
     if (asked.name === 'playing-where') {
       void askWhereToGet()

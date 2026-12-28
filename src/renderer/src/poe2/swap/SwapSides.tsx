@@ -2,7 +2,7 @@ import type { SwapAttribute, SwapCard as Card, SwapPiece } from '../../../../sha
 import type { GameWords } from '../../../../shared/poe2/game-language'
 import { itemKind, rarityLook } from '../build/item-look'
 import { pieceArt } from '../build/piece-art'
-import { useShownItems } from '../build/shown-pieces'
+import { useGoalItems } from '../build/goal-items'
 import { useGameWords } from '../game-tip/use-game-words'
 import { useTipPiece } from '../game-tip/use-tip-anchor'
 import { useText, type Poe2Texts, type TextKey } from '../i18n/use-text'
@@ -95,7 +95,7 @@ function Piece(props: {
 }): React.JSX.Element {
   const { t } = useText()
   const words = useGameWords()
-  const itemIn = useShownItems()
+  const itemIn = useGoalItems()
   const { piece } = props.one
   const label = piece.kind && KIND_TEXT[piece.kind]
   const facts = [

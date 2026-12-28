@@ -205,6 +205,7 @@ export const pretendStats = (asked: Poe2PhaseSelection): Poe2CalculatedStats => 
     activeConfigSet: 1,
     mainSocketGroup: 1,
     mainSkill: 'Essence Drain',
+    activeWeaponSet: asked.weaponSet ?? 1,
     allocatedNodeCount: 32
   },
   resources: {

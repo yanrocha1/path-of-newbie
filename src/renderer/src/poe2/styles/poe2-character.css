@@ -99,6 +99,7 @@
     display: flex;
     align-items: center;
     gap: var(--poe2-space-3);
+    flex-wrap: wrap;
     min-height: 36px;
     margin-bottom: var(--poe2-space-2);
     color: var(--poe2-muted);
@@ -122,11 +123,14 @@
     padding: 4px var(--poe2-space-1);
   }
   .set-picker {
-    min-width: 0;
+    min-width: 150px;
     max-width: 190px;
     height: 36px;
     padding-block: 0;
     text-overflow: ellipsis;
+  }
+  .equipment-line > :is(.choices, h2):first-child + * {
+    margin-left: auto;
   }
   .equipment-line .on {
     color: var(--poe2-hot);

@@ -75,6 +75,11 @@
   .slot.empty {
     color: #c3ac97;
   }
+  /* The build asks for it only in its author's words. */
+  :is(.slot, .flask-belt button).wanted {
+    --tone: var(--poe2-goal-line);
+    --tone-text: var(--poe2-goal);
+  }
   .slot:not(.empty):hover,
   .flask-belt button:not(:disabled):hover i {
     border-color: var(--tone-text);
@@ -113,7 +118,7 @@
   }
   :is(.ring1, .ring2, .amulet) .slot-name {
     font-size: 12px;
-    line-height: 13px;
+    line-height: 15px;
   }
   .slot img {
     position: absolute;
@@ -247,7 +252,7 @@
   }
   .poe2 .slot .slot-name.slot-name {
     font-size: 11px;
-    line-height: 12px;
+    line-height: 14px;
   }
   .poe2 .flask-belt {
     gap: var(--poe2-space-1);

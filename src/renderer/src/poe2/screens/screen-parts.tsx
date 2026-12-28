@@ -1,4 +1,4 @@
-import { useShownCharacter } from '../build/shown-character'
+import { useShownCharacter, type ShownCharacter } from '../build/shown-character'
 import type { StatId } from '../../../../shared/poe2/highlight-targets'
 import { useText } from '../i18n/use-text'
 import type { SetupStep } from '../setup/SetupWizard'
@@ -45,10 +45,15 @@ export function isPercentStat(stat: StatId): boolean {
   return PERCENT.has(stat)
 }
 
-/** The number of the stage on the screen. */
-export function StatValue({ stat }: { stat: StatId }): React.JSX.Element {
+/** The number of whoever it is given, or of the build at the stage on the screen. */
+export function StatValue(props: {
+  stat: StatId
+  of?: Pick<ShownCharacter, 'stats' | 'calculating' | 'withoutItems'> | null
+}): React.JSX.Element {
+  const { stat } = props
   const { t, n } = useText()
-  const character = useShownCharacter()
+  const shown = useShownCharacter()
+  const character = props.of ?? shown
   const value = character?.stats[stat]
   const unsaid = character?.withoutItems && PERCENT.has(stat)
   return value === undefined ? (

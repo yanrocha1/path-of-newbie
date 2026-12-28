@@ -1,9 +1,10 @@
 import { useMemo } from 'react'
 import type { ItemSlot } from '../../../../shared/poe2/highlight-targets'
+import { ownPieceIn } from '../../../../shared/poe2/live'
 import type { PlayingUnsaid } from '../../../../shared/poe2/windows/playing'
+import { useOwnPieces } from '../live/own-pieces-store'
 import { usePlannerPlan } from './author-notes'
 import { useShownCharacter } from './shown-character'
-import { useShownItems } from './shown-pieces'
 
 /** The places everybody fills: a second hand, flasks and charms may be empty by choice. */
 const USUAL: readonly ItemSlot[] = [
@@ -25,12 +26,12 @@ const MOST_LEFT = USUAL.length / 2
 export function useUnsaid({ level: asksLevel } = { level: true }): PlayingUnsaid | null {
   const isPlanner = usePlannerPlan() !== null
   const level = useShownCharacter()?.level ?? null
-  const itemIn = useShownItems({ withOwn: true })
+  const worn = useOwnPieces(({ pieces }) => pieces.worn)
   return useMemo(() => {
     const unsaid = {
       level: asksLevel && level === null,
-      pieces: USUAL.filter((slot) => itemIn(slot).name === null).length > MOST_LEFT
+      pieces: USUAL.filter((slot) => ownPieceIn(worn, 1, slot) === null).length > MOST_LEFT
     }
     return isPlanner && (unsaid.level || unsaid.pieces) ? unsaid : null
-  }, [isPlanner, asksLevel, level, itemIn])
+  }, [isPlanner, asksLevel, level, worn])
 }

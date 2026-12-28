@@ -1,17 +1,16 @@
 import { useId, useState, type CSSProperties, type ReactNode } from 'react'
-import { calculate, useCalculated, type DamageOf } from '../build/calculated'
-import { useBuild } from '../build/current-build'
-import type { ResistanceId } from '../build/more-numbers'
-import { useShownCharacter } from '../build/shown-character'
+import type { DamageOf } from '../build/calculated'
+import { useCalculatedWith } from '../build/other-weapons'
 import { useCheckedClass, useIsChecked, type CheckTarget } from '../check-up/check-light'
 import { HighlightMark } from '../highlight/HighlightMark'
 import { useHighlightNumber } from '../highlight/highlight-store'
 import { useText, type TextKey } from '../i18n/use-text'
 import { NumberChange } from '../motion/NumberChange'
 import type { Gesture } from '../motion/symbol-gestures'
-import { useLive } from '../playing/live-character'
+import { usePoe2Preferences } from '../preferences/preferences-store'
 import { Icon } from '../shell/Icon'
 import { LivingIcon } from '../shell/LivingIcon'
+import { numberOf, useNumbersOf, type NumbersFrom, type NumbersOf } from './numbers-of'
 import { useFurtherNumbers, type FurtherNumber } from './more-numbers-shown'
 import { StatValue } from './screen-parts'
 import '../styles/poe2-vitals.css'
@@ -22,11 +21,12 @@ const DAMAGE_LABEL = {
   oneMinion: 'oneMinionDamagePerSecond'
 } as const satisfies Record<DamageOf, TextKey>
 
+const OF_BUILD: NumbersFrom = { whose: 'goal' }
+
 const toned = (tone: string): CSSProperties => ({ '--tone': tone }) as CSSProperties
 
-function Unknown(): React.JSX.Element {
+function Unknown({ calculating }: { calculating: boolean | undefined }): React.JSX.Element {
   const { t } = useText()
-  const calculating = useShownCharacter()?.calculating
   return <small className="unknown">{t(calculating ? 'calculating' : 'notInformed')}</small>
 }
 
@@ -37,14 +37,17 @@ function Orb(props: {
   target: CheckTarget
   /** The bare number, to tell how much it changes. Of the Spirit more is no gain, so it has none. */
   value?: number | null | undefined
-  /** What it counts, when that can change. */
+  /** What it counts and whose it is, when that can change. */
   of?: string
   number?: number | null
+  /** False for the person's: what the check-up lights is the build's. */
+  ofBuild?: boolean
   children: ReactNode
 }): React.JSX.Element {
   const { n } = useText()
   const number = props.number ?? null
-  const checked = useCheckedClass(props.target)
+  const lit = useCheckedClass(props.target)
+  const checked = props.ofBuild === false ? '' : lit
   return (
     <div
       className={`orb ${number === null ? checked : 'lit'}`.trim()}
@@ -73,17 +76,21 @@ function Further({ label, value, target }: FurtherNumber): React.JSX.Element {
 }
 
 /** The five numbers that matter at a glance, and the others the engine knows when asked for. */
-export function Vitals(): React.JSX.Element {
+export function Vitals({ from = OF_BUILD }: { from?: NumbersFrom }): React.JSX.Element {
+  const { whose, weaponSet } = from
   const { t } = useText()
   const [open, setOpen] = useState(false)
   const list = useId()
-  const further = useFurtherNumbers()
+  const numbers = useNumbersOf(from)
+  const ofBuild = useFurtherNumbers(weaponSet)
+  const further = whose === 'goal' ? ofBuild : []
   // A notice that points at one of the hidden ones lights the way to it.
   const isChecked = useIsChecked(further.flatMap(({ target }) => target ?? []))
   return (
     <>
+      <NumbersTitle from={from} numbers={numbers} />
       <div className="vitals">
-        <Orbs />
+        <Orbs from={from} numbers={numbers} />
         {further.length > 0 ? (
           <button
             type="button"
@@ -108,165 +115,141 @@ export function Vitals(): React.JSX.Element {
   )
 }
 
-/** In place of the numbers, which would each only say that they are not known. */
-function NotCalculated(): React.JSX.Element {
+function TryAgain({ weaponSet }: Pick<NumbersFrom, 'weaponSet'>): React.JSX.Element {
   const { t } = useText()
-  const isShort = useCalculated((state) => state.isShortOfMemory)
-  const again = (): void => {
-    const { build, selection, told } = useBuild.getState()
-    if (build && selection && told) {
-      void calculate(told.key, build, selection)
-    }
-  }
+  const { again } = useCalculatedWith(weaponSet)
+  return (
+    <button type="button" className="action" onClick={again}>
+      {t('winTryAgain')}
+    </button>
+  )
+}
+
+/** In place of the numbers, which would each only say that they are not known. */
+function NotCalculated({ weaponSet }: Pick<NumbersFrom, 'weaponSet'>): React.JSX.Element {
+  const { t } = useText()
+  const { isShortOfMemory: isShort } = useCalculatedWith(weaponSet)
   return (
     <div className="not-calculated">
       <p role="status">{t(isShort ? 'swapLowMemory' : 'numbersFailed')}</p>
-      <button type="button" className="action" onClick={again}>
-        {t('winTryAgain')}
-      </button>
+      <TryAgain weaponSet={weaponSet} />
     </div>
   )
 }
 
+/** Whose the numbers under it are, and whether newer ones are on their way. */
+function NumbersTitle(props: { from: NumbersFrom; numbers: NumbersOf }): React.JSX.Element | null {
+  const { t } = useText()
+  const { from, numbers } = props
+  const { whose, weaponSet } = from
+  const { character, note } = numbers
+  const isExample = usePoe2Preferences((state) => state.character !== 'build')
+  const { stats, last } = useCalculatedWith(weaponSet)
+  const worked = (stats ?? last?.stats)?.phase.level
+  if (isExample) {
+    return null
+  }
+  const hasAny = character?.stats.life !== undefined
+  const estimatedFor = whose === 'goal' && character?.withoutItems && hasAny && worked
+  return (
+    <p className="numbers-title" data-whose={whose}>
+      <b>
+        {estimatedFor
+          ? t('plannerEstimate', { n: estimatedFor })
+          : t(whose === 'own' ? 'gearNumbersYours' : 'gearNumbersBuild')}
+      </b>
+      {character?.weaponsInstead ? (
+        <strong>{t('numbersWithSet', { set: character.weaponsInstead })}</strong>
+      ) : null}
+      {note ? <span>{note}</span> : null}
+      {note && whose === 'goal' ? <TryAgain weaponSet={weaponSet} /> : null}
+      {character?.calculating && hasAny ? (
+        <small role="status" className="updating">
+          {t('numbersUpdating')}
+        </small>
+      ) : null}
+    </p>
+  )
+}
+
 /** Life, shield, mana, Spirit and damage. The circles are icons: they do not show a charge. */
-function Orbs(): React.JSX.Element {
+function Orbs(props: { from: NumbersFrom; numbers: NumbersOf }): React.JSX.Element | null {
+  const { from, numbers } = props
   const { t, n } = useText()
-  const character = useShownCharacter()
+  const { character } = numbers
   const more = character?.more
+  // The conversation speaks of the build.
+  const isGoal = from.whose === 'goal'
+  const of = numberOf(from)
   const life = useHighlightNumber('stat:life')
   const shield = useHighlightNumber('stat:shield')
   const damage = useHighlightNumber('stat:damage')
-  const worked = useCalculated((state) => state.stats?.phase.level)
-  const isFollowing = useLive(({ game }) => (game?.level ?? game?.taken ?? null) !== null)
-  const isFailed = useCalculated((state) => state.isFailed)
-  const estimatedFor = character?.withoutItems && character.stats.life !== undefined && worked
-  if (isFailed && !more && character?.stats.life === undefined) {
-    return <NotCalculated />
+  const { isFailed } = useCalculatedWith(from.weaponSet)
+  if (!isGoal && !character) {
+    return null
+  }
+  if (isGoal && isFailed && !more && character?.stats.life === undefined) {
+    return <NotCalculated weaponSet={from.weaponSet} />
   }
   return (
     <div className="orbs">
       <Orb
+        ofBuild={isGoal}
         target="stat:life"
         icon="life"
         label={t('life')}
         tone="#ff8681"
         value={character?.stats.life}
-        number={life}
+        of={of}
+        number={isGoal ? life : null}
       >
-        <StatValue stat="life" />
+        <StatValue stat="life" of={character} />
       </Orb>
       <Orb
+        ofBuild={isGoal}
         target="stat:shield"
         icon="shield"
         label={t('shieldShort')}
         tone="#9cd6ff"
         value={character?.stats.shield}
-        number={shield}
+        of={of}
+        number={isGoal ? shield : null}
       >
-        <StatValue stat="shield" />
+        <StatValue stat="shield" of={character} />
       </Orb>
-      <Orb target="mana" icon="mana" label={t('mana')} tone="#abbbff" value={more?.mana}>
-        {more?.mana == null ? <Unknown /> : n(more.mana)}
+      <Orb
+        ofBuild={isGoal}
+        target="mana"
+        icon="mana"
+        label={t('mana')}
+        tone="#abbbff"
+        value={more?.mana}
+        of={of}
+      >
+        {more?.mana == null ? <Unknown calculating={character?.calculating} /> : n(more.mana)}
       </Orb>
-      <Orb target="spirit" icon="spirit" label={t('spiritAsked')} tone="#96e7bf">
+      <Orb ofBuild={isGoal} target="spirit" icon="spirit" label={t('spiritAsked')} tone="#96e7bf">
         {more?.spirit ? (
           `${n(more.spirit.all - more.spirit.free)} / ${n(more.spirit.all)}`
         ) : (
-          <Unknown />
+          <Unknown calculating={character?.calculating} />
         )}
       </Orb>
-      <Orb
-        target="stat:damage"
-        icon="damage"
-        label={t(DAMAGE_LABEL[character?.damageOf ?? 'player'])}
-        tone="#ffc182"
-        value={character?.stats.damage}
-        of={character?.damageOf}
-        number={damage}
-      >
-        <StatValue stat="damage" />
-      </Orb>
-      {estimatedFor ? (
-        <p className="estimate">{t('plannerEstimate', { n: estimatedFor })}</p>
-      ) : isFollowing && character && !character.example ? (
-        <p className="estimate">{t('playNumbersTarget')}</p>
-      ) : null}
+      {/* The engine says zero when it does not know how the person hits. */}
+      {character?.stats.damage === 0 ? null : (
+        <Orb
+          ofBuild={isGoal}
+          target="stat:damage"
+          icon="damage"
+          label={t(DAMAGE_LABEL[character?.damageOf ?? 'player'])}
+          tone="#ffc182"
+          value={character?.stats.damage}
+          of={`${of} ${character?.damageOf}`}
+          number={isGoal ? damage : null}
+        >
+          <StatValue stat="damage" of={character} />
+        </Orb>
+      )}
     </div>
-  )
-}
-
-const RESISTANCES = [
-  ['fire', '#ff945e'],
-  ['cold', '#84dfeb'],
-  ['lightning', '#f6d77b'],
-  ['chaos', '#d7a2ff']
-] as const satisfies readonly (readonly [ResistanceId, string])[]
-
-type ResistanceState = 'below-zero' | 'short' | 'full' | 'unknown'
-
-/** Chaos has no level everyone wants, so only below zero does it count as short. */
-function stateOf(id: ResistanceId, value: number | undefined, max: number | null): ResistanceState {
-  if (value === undefined) {
-    return 'unknown'
-  }
-  if (value < 0) {
-    return 'below-zero'
-  }
-  return id !== 'chaos' && max !== null && value < max ? 'short' : 'full'
-}
-
-function Resistance(props: { id: ResistanceId; tone: string }): React.JSX.Element {
-  const { t, n } = useText()
-  const { id } = props
-  const character = useShownCharacter()
-  const number = useHighlightNumber(`stat:${id}`)
-  const checked = useCheckedClass(`stat:${id}`)
-  const value = character?.stats[id]
-  const { max, over } = character?.more?.limits[id] ?? { max: null, over: 0 }
-  const state = stateOf(id, value, max)
-  const said =
-    value === undefined || max === null
-      ? null
-      : over > 0
-        ? t('overLimit', { n: over })
-        : value < max && state !== 'full'
-          ? t('resistanceShort', { n: max - value })
-          : value < max
-            ? t('resistanceOf', { n: max })
-            : t('atLimit')
-  return (
-    <div
-      className={`resistance ${number === null ? checked : 'lit'}`.trim()}
-      data-state={state}
-      data-gesture={state === 'short' || state === 'below-zero' ? 'heat' : undefined}
-      style={toned(props.tone)}
-    >
-      <span>
-        <LivingIcon name={id} size={20} />
-        <NumberChange value={value} n={n} />
-      </span>
-      <small>{t(id)}</small>
-      <b>
-        <StatValue stat={id} />
-      </b>
-      {said ? <em>{said}</em> : null}
-      <HighlightMark number={number} />
-    </div>
-  )
-}
-
-/** In one line under the pieces. */
-export function Resistances(): React.JSX.Element | null {
-  const { t } = useText()
-  // What the file does not say is told beside the pieces.
-  if (useShownCharacter()?.withoutItems) {
-    return null
-  }
-  return (
-    <section className="resistances" aria-label={t('resistances')}>
-      {RESISTANCES.map(([id, tone]) => (
-        <Resistance key={id} id={id} tone={tone} />
-      ))}
-    </section>
   )
 }

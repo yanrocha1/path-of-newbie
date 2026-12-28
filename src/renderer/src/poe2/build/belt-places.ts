@@ -5,7 +5,7 @@ import { ITEM_SLOTS, type ItemSlot } from '../../../../shared/poe2/highlight-tar
 import { usePoe2Preferences } from '../preferences/preferences-store'
 import { useBuild } from './current-build'
 import { charmPlaces, charmsInBelt } from './item-look'
-import { EXAMPLE_WORN } from './shown-pieces'
+import { EXAMPLE_WORN } from './goal-items'
 
 const FLASKS = ['lifeFlask', 'manaFlask'] as const satisfies readonly ItemSlot[]
 const CHARMS = ['charm1', 'charm2', 'charm3'] as const satisfies readonly ItemSlot[]

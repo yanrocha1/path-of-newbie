@@ -1,4 +1,5 @@
 import { create } from 'zustand'
+import { LATE_MS } from './late'
 import type { Poe2CalculatedStats } from '../../../../shared/poe2/engine'
 import {
   savedSelection,
@@ -17,7 +18,7 @@ export {
   type DamageOf
 } from '../../../../shared/poe2/engine/shown-numbers'
 
-type Calculated = {
+export type Calculated = {
   /** The stage the numbers belong to; any other stage must not show them. */
   of: string | null
   stats: Poe2CalculatedStats | null
@@ -26,14 +27,22 @@ type Calculated = {
   isShortOfMemory: boolean
   /** The engine was asked and gave no numbers. */
   isFailed: boolean
+  /** The last numbers of a build, to stay on the screen until the next ones come. */
+  last?: {
+    readonly buildKey: string
+    /** Of the other weapons the numbers are others. */
+    readonly weaponSet?: BuildSelection['weaponSet']
+    readonly stats: Poe2CalculatedStats
+  } | null
 }
 
-const NOTHING: Calculated = {
+export const NOTHING: Calculated = {
   of: null,
   stats: null,
   working: false,
   isShortOfMemory: false,
-  isFailed: false
+  isFailed: false,
+  last: null
 }
 
 /** The numbers the engine worked out for the stage on the screen. */
@@ -72,7 +81,18 @@ export async function calculate(
   const turn = ++latest
   const of = stageKey(buildKey, selection)
   const asked = engineSelection(build, selection)
-  useCalculated.setState({ ...NOTHING, of, working: true })
+  const { last } = useCalculated.getState()
+  useCalculated.setState({
+    ...NOTHING,
+    of,
+    working: true,
+    last: last?.buildKey === buildKey ? last : null
+  })
+  const late = setTimeout(() => {
+    if (turn === latest) {
+      useCalculated.setState({ working: false, isFailed: true })
+    }
+  }, LATE_MS)
   let isShortOfMemory = false
   let isAsked = true
   let stats: Poe2CalculatedStats | null = null
@@ -94,12 +114,14 @@ export async function calculate(
   } catch (error) {
     console.error('[poe2] the numbers were not calculated', error)
   }
+  clearTimeout(late)
   if (turn !== latest) {
     return
   }
   useCalculated.setState({
     of,
     stats,
+    ...(stats && { last: { buildKey, stats } }),
     working: false,
     isShortOfMemory,
     isFailed: isAsked && !stats

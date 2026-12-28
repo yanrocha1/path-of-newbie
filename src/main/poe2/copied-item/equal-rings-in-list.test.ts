@@ -26,7 +26,7 @@ const listed = (): unknown => list.state().items.map(({ group, place }) => [grou
 async function told(where?: Parameters<typeof cards.piecesChanged>[1]): Promise<void> {
   cards.piecesChanged(
     (await pieces.texts()).map(({ text }) => text),
-    where
+    ...(where ? [where] : [])
   )
   list.standingChanged()
 }

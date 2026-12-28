@@ -1,6 +1,6 @@
 import type { Poe2CalculatedStats } from '../../../../shared/poe2/engine'
-import { stageKey, useCalculated } from './calculated'
-import { useBuild } from './current-build'
+import type { WeaponSet } from '../../../../shared/poe2/live'
+import { useCalculatedWith } from './other-weapons'
 
 /** What the Build says of the stage beyond its main numbers. Null is not known. */
 export type BuildNumbers = {
@@ -47,10 +47,7 @@ export function buildNumbers({ offence, defences }: Poe2CalculatedStats): BuildN
 }
 
 /** Those of the stage on the screen, and of no other. */
-export function useBuildNumbers(): BuildNumbers {
-  const stage = useBuild(({ told, selection }) =>
-    told && selection ? stageKey(told.key, selection) : null
-  )
-  const stats = useCalculated((state) => (state.of === stage ? state.stats : null))
-  return stats ? buildNumbers(stats) : NOT_KNOWN
+export function useBuildNumbers(weaponSet?: WeaponSet): BuildNumbers {
+  const { of, stage, stats } = useCalculatedWith(weaponSet)
+  return stats && of === stage ? buildNumbers(stats) : NOT_KNOWN
 }

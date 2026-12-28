@@ -1,6 +1,12 @@
 import type { Poe2CalculatedStats, Poe2PhaseSelection } from '../../../shared/poe2/engine'
 import type { ClassNameId } from '../../../shared/poe2/class-names'
-import { onBody, type OwnNumbers, type OwnSlot, type WornPiece } from '../../../shared/poe2/live'
+import {
+  onBody,
+  type OwnNumbers,
+  type OwnSlot,
+  type WeaponSet,
+  type WornPiece
+} from '../../../shared/poe2/live'
 import { plannerGameDataReader, type PlannerGameData } from '../build/planner-game-data'
 import { GAVE_WAY } from '../engine/pob-engine-loan'
 import { getPobEngineResourcePaths } from '../engine/pob-engine-paths'
@@ -21,6 +27,9 @@ export type OwnCharacter = {
   /** The level they were when each point went in. */
   readonly enteredAt?: EnteredAt
 }
+
+const OF_FIRST: ReadonlySet<OwnSlot> = new Set(['Weapon 1', 'Weapon 2'])
+const OF_SECOND: ReadonlySet<OwnSlot> = new Set(['Weapon 1 Swap', 'Weapon 2 Swap'])
 
 const nothing = <T extends object>(all: T): T =>
   Object.fromEntries(Object.keys(all).map((key) => [key, null])) as T
@@ -75,16 +84,21 @@ export function ownNumbers(
     getPobEngineResourcePaths().pobRoot
   )
 ) {
-  let asked = 0
+  const asked = { 1: 0, 2: 0 }
   return async (
     stage: Poe2PhaseSelection,
     own: OwnCharacter,
     /** Of their build, when it is not the one on the screens. */
     other: string | null = null
   ): Promise<OwnNumbers> => {
-    asked += 1
-    const mine = asked
-    const worn = onBody(own.pieces)
+    const weaponSet = stage.weaponSet ?? 1
+    const mine = (asked[weaponSet] += 1)
+    // With the weapons of the other set on, the engine may answer for that one: they stay only for
+    // who has none in this, and then the answer says so.
+    const others = weaponSet === 2 ? OF_FIRST : OF_SECOND
+    const known = onBody(own.pieces)
+    const isInHand = known.some(({ slot }) => (weaponSet === 2 ? OF_SECOND : OF_FIRST).has(slot))
+    const worn = isInHand ? known.filter(({ slot }) => !others.has(slot)) : known
     if (worn.length === 0) {
       return { status: 'not-calculated', reason: 'no-pieces' }
     }
@@ -92,7 +106,7 @@ export function ownNumbers(
     const progress = progressAt(own.level)
     const measured = await service.borrowAside<OwnNumbers>(async (engine, saved, isAwaited) => {
       // While this waited for its turn the person took another point.
-      if (mine !== asked) {
+      if (mine !== asked[weaponSet]) {
         return { status: 'not-calculated', reason: 'replaced' }
       }
       const measure = async (withSkills: boolean) => {
@@ -105,7 +119,7 @@ export function ownNumbers(
           return GAVE_WAY
         }
         const { spec, skillSet } = stage
-        const phase = { spec, itemSet: 1, configSet: 1, level: own.level }
+        const phase = { spec, itemSet: 1, weaponSet, configSet: 1, level: own.level }
         let { stats } = (
           await engine.selectPhase(withSkills && skillSet ? { ...phase, skillSet } : phase)
         ).data
@@ -121,6 +135,12 @@ export function ownNumbers(
             unread.push(slot)
             console.error('[poe2] a worn piece was not measured', slot, error)
           }
+        }
+        if (stats.phase.activeWeaponSet !== weaponSet) {
+          if (isAwaited()) {
+            return GAVE_WAY
+          }
+          ;({ stats } = (await engine.recalc({ weaponSet })).data)
         }
         return { stats, unread, withoutAscendancy }
       }
@@ -140,7 +160,8 @@ export function ownNumbers(
         return { status: 'not-calculated', reason: 'engine-error' }
       }
       const jewels = await engine.read((send) => jewelsLeftOut(send, own.pieces))
-      const isArmed = worn.some(({ slot }) => slot === 'Weapon 1' && !unread.includes(slot))
+      const weapon = weaponSet === 2 ? 'Weapon 1 Swap' : 'Weapon 1'
+      const isArmed = worn.some(({ slot }) => slot === weapon && !unread.includes(slot))
       return {
         status: 'calculated',
         stats: onlyKnown(stats, progress, isArmed),
@@ -157,9 +178,11 @@ export function ownNumbers(
   }
 }
 
-/** The screens and the AI ask for the same numbers: they are measured once while nothing changes. */
+/** The screens and the AI ask for the same numbers: each set of weapons is measured once
+ *  while nothing changes. */
 export function measuredOnce(measure: ReturnType<typeof ownNumbers>) {
-  let last: { readonly of: string; readonly numbers: Promise<OwnNumbers> } | null = null
+  type Asked = { readonly of: string; readonly numbers: Promise<OwnNumbers> }
+  const last: Record<WeaponSet, Asked | null> = { 1: null, 2: null }
   return (
     buildId: number | string,
     stage: Poe2PhaseSelection,
@@ -168,15 +191,18 @@ export function measuredOnce(measure: ReturnType<typeof ownNumbers>) {
   ): Promise<OwnNumbers> => {
     const { level, taken, className, pieces } = own
     const of = JSON.stringify([buildId, stage, level, taken, className, pieces])
-    if (last?.of !== of) {
-      const mine = { of, numbers: measure(stage, own, other) }
-      last = mine
-      const forget = (): void => {
-        last = last === mine ? null : last
-      }
-      // What could not be measured now may be in a moment.
-      mine.numbers.then(({ status }) => status === 'calculated' || forget(), forget)
+    const set = stage.weaponSet ?? 1
+    const before = last[set]
+    if (before?.of === of) {
+      return before.numbers
     }
-    return last.numbers
+    const mine = { of, numbers: measure(stage, own, other) }
+    last[set] = mine
+    const forget = (): void => {
+      last[set] = last[set] === mine ? null : last[set]
+    }
+    // What could not be measured now may be in a moment.
+    mine.numbers.then(({ status }) => status === 'calculated' || forget(), forget)
+    return mine.numbers
   }
 }

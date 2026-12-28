@@ -187,8 +187,9 @@ export const heldIn = ({ now }: Pile): Held =>
 
 export const seen = ({ now }: Pile): readonly SeenPiece<OwnPlace>[] =>
   placesIn(now).map((slot) => {
-    const { name, base, kind, rarity } = headOfItem(now[slot]!)
-    return { slot, name, base, kind, rarity }
+    const text = now[slot]!
+    const { name, base, kind, rarity } = headOfItem(text)
+    return { slot, name, base, kind, rarity, text }
   })
 
 /** The pile with the times of the pieces that stay in their place in one of those they come from. */

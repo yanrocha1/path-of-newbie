@@ -1,3 +1,4 @@
+import type { WeaponSet } from '../../../../shared/poe2/live'
 import { useBuildNumbers } from '../build/build-numbers'
 import { useShownCharacter } from '../build/shown-character'
 import type { CheckTarget } from '../check-up/check-light'
@@ -13,10 +14,10 @@ export type FurtherNumber = {
 const ATTRIBUTES = ['strength', 'dexterity', 'intelligence'] as const
 
 /** What else the engine knows of the stage. A number it did not give is not in the list. */
-export function useFurtherNumbers(): readonly FurtherNumber[] {
+export function useFurtherNumbers(weaponSet?: WeaponSet): readonly FurtherNumber[] {
   const { t, n } = useText()
-  const { ofMinion, critChance, uses, effectiveLife, armour, evasion } = useBuildNumbers()
-  const character = useShownCharacter()
+  const { ofMinion, critChance, uses, effectiveLife, armour, evasion } = useBuildNumbers(weaponSet)
+  const character = useShownCharacter(weaponSet)
   const more = character?.more
   // Without the pieces these would be far below what the person has.
   const ofPieces = (value: number | null | undefined) => (character?.withoutItems ? null : value)

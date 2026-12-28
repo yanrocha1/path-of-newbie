@@ -1,4 +1,4 @@
-import { calculatedNumbersSummary, UNKNOWN_NAME } from '../build/build-summary'
+import { calculatedNumbersSummary, UNKNOWN_NAME } from '../build/summary-numbers'
 import { attributesAt, type Poe2Build, type PointAttribute } from '../build'
 import { officialGem } from '../build/game-names'
 import { phaseAtLevel, phasesOf, type BuildPhase } from '../build/phases'

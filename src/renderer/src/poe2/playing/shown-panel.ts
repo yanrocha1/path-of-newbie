@@ -1,24 +1,18 @@
-import { useMemo } from 'react'
-import { ITEM_SLOTS, type ItemSlot } from '../../../../shared/poe2/highlight-targets'
 import type {
   PlayingNumber,
   PlayingNumberId,
-  PlayingPiece,
   PlayingUnsaid,
   PlayingView
 } from '../../../../shared/poe2/windows/playing'
-import type { TipView } from '../../../../shared/poe2/windows/tip-view'
-import type { OwnNumbers } from '../../../../shared/poe2/live'
+import type { OwnNumbers, WeaponSet } from '../../../../shared/poe2/live'
 import { shownDamageOf, shownNumbers } from '../build/calculated'
 import { moreNumbers } from '../build/more-numbers'
-import { usePlannerPlan } from '../build/author-notes'
 import type { ShownCharacter } from '../build/shown-character'
-import { useShownItems, type ShownItem } from '../build/shown-pieces'
+import { weaponsInstead } from '../build/weapons-counted'
 import type { CheckNotice, CheckTarget } from '../check-up/check-notice'
-import { useTipWriter } from '../game-tip/use-tip-view'
 import type { Poe2Texts } from '../i18n/texts'
-import { useText } from '../i18n/use-text'
 import { ownNumbersNote } from '../live/live-words'
+import type { OwnMeasuring } from '../live/own-numbers-store'
 
 export function numbersOf(
   character: Pick<ShownCharacter, 'stats' | 'more' | 'damageOf'>,
@@ -78,13 +72,17 @@ export function ownNumbersOf(
  *  another level, while the game tells of the person. */
 export function numbersPart(
   { t }: Poe2Texts,
-  own: { readonly numbers: OwnNumbers | null; readonly isMeasuring: boolean } | null,
+  own: OwnMeasuring | null,
   character: ShownCharacter,
   notices: readonly CheckNotice[] | null,
   unsaid: PlayingUnsaid | null,
   /** What does not fit of the Spirit is said under the numbers. */
-  saysSpirit = false
-): Pick<PlayingView, 'numbers' | 'numbersNote' | 'numbersAre' | 'calculating' | 'spirit'> {
+  saysSpirit = false,
+  weaponSet?: WeaponSet
+): Pick<
+  PlayingView,
+  'numbers' | 'numbersNote' | 'numbersAre' | 'numbersSet' | 'calculating' | 'spirit'
+> {
   if (!own || (!own.isMeasuring && !own.numbers)) {
     const fit = notices?.find(({ key }) => key === 'spirit')
     return {
@@ -92,15 +90,24 @@ export function numbersPart(
       numbers: numbersOf(character, notices),
       numbersNote: character.example ? null : t('playNumbersTarget'),
       numbersAre: 'target',
+      ...(character.weaponsInstead && { numbersSet: character.weaponsInstead }),
       calculating: character.calculating
     }
   }
-  const { numbers, isMeasuring: calculating } = own
-  if (!numbers || numbers.status === 'calculated') {
+  const { numbers, isMeasuring: calculating, last = null } = own
+  const isKnown = numbers?.status === 'calculated'
+  if (!numbers || isKnown || last) {
+    const shown = isKnown ? numbers : last
+    const instead = weaponsInstead(shown?.stats, weaponSet)
     return {
-      numbers: ownNumbersOf(numbers),
-      numbersNote: numbers && ownNumbersNote({ t }, numbers, saysSpirit),
+      numbers: ownNumbersOf(shown),
+      numbersNote:
+        shown &&
+        (isKnown || calculating
+          ? ownNumbersNote({ t }, shown, saysSpirit)
+          : t('numbersNotUpdated')),
       numbersAre: 'mine',
+      ...(instead && { numbersSet: instead }),
       calculating
     }
   }
@@ -113,61 +120,4 @@ export function numbersPart(
     numbersAre: lacksPieces ? 'no-pieces' : 'mine',
     calculating
   }
-}
-
-/** One thing to do with a piece at a time: an empty place first, then a piece worth another. */
-export function usePieces(notices: readonly CheckNotice[] | null): {
-  pieces: readonly PlayingPiece[]
-  first: ItemSlot | null
-} {
-  const { t } = useText()
-  const write = useTipWriter()
-  const itemIn = useShownItems({ withOwn: true })
-  const isPlanner = usePlannerPlan() !== null
-  return useMemo(() => {
-    const about = (slot: ItemSlot): CheckNotice | undefined =>
-      notices?.find(({ targets, key }) => key !== 'freeze' && targets.includes(`item:${slot}`))
-    // The game's own hint, and under it what the check-up says of the piece.
-    const tipOf = (item: ShownItem, notice: CheckNotice | undefined): TipView => {
-      const own = write(
-        item.tip ?? { kind: 'words', title: item.slotName, lines: [item.locked ?? t('emptySlot')] }
-      )
-      return notice
-        ? {
-            ...own,
-            sections: [...own.sections, [{ kind: 'text', text: notice.title, look: 'warning' }]]
-          }
-        : own
-    }
-    const pieces = ITEM_SLOTS.map((slot): PlayingPiece => {
-      const item = itemIn(slot)
-      // Of a build with no pieces, every place would be called empty.
-      const notice = isPlanner ? undefined : about(slot)
-      const isCharm = slot.startsWith('charm')
-      // A unique pair of slow boots may be worn for what else it does; runes only want filling.
-      const swaps = notice?.key === 'slots' || (notice?.key === 'boots' && item.rarity !== 'unique')
-      const isEmpty = item.name === null
-      return {
-        slot,
-        place: item.slotName,
-        name: item.shortName,
-        kind: item.kind,
-        rarity: item.rarity,
-        image: item.image,
-        picture: item.picture ?? null,
-        mark:
-          !notices || isPlanner || (isEmpty && !notice)
-            ? null
-            : !notice
-              ? 'good'
-              : swaps && !isCharm
-                ? 'swap'
-                : 'ok',
-        why: notice?.title ?? null,
-        tip: tipOf(item, notice)
-      }
-    })
-    const swaps = pieces.filter(({ mark }) => mark === 'swap')
-    return { pieces, first: (swaps.find(({ name }) => !name) ?? swaps[0])?.slot ?? null }
-  }, [itemIn, notices, isPlanner, t, write])
 }

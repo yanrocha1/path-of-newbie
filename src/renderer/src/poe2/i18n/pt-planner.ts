@@ -6,7 +6,6 @@ export const ptPlanner = {
     'O app não conseguiu ler esse arquivo. Ele abre arquivos .build, do planejador do jogo, e .xml, do Path of Building. Se veio de um guia, baixe de novo.',
   pieceUnsaid: 'Não informado',
   authorTip: 'Dica de quem fez a build',
-  ownPieceHere: 'Peça sua, copiada do jogo',
   plannerTitle: 'O que falta saber',
   unsaidBoth: 'Faltam o seu nível e as suas peças.',
   unsaidLevel: 'Falta o seu nível.',

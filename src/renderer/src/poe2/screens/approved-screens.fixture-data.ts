@@ -231,6 +231,10 @@ const OWN: OwnNumbers = {
   withoutAscendancy: false,
   progress: 'end'
 }
+const WITH_WAND: OwnNumbers = {
+  ...OWN,
+  stats: statsOf([5560, 1284, 647, 806, 60], [58, 75, 66, 19])
+}
 const GOAL = statsOf([9870, 1640, 905, 870, 100], [75, 75, 75, 41])
 
 const { build: APPROVED, taken: TAKEN } = buildOf(TREE)
@@ -259,7 +263,8 @@ export const APPROVED_MAIN: MainAnswers = {
   poe2Live: {
     get: async () => FOLLOWED,
     getPieces: async () => PIECES,
-    numbers: async () => OWN
+    numbers: async () => OWN,
+    numbersWith: async ({ slot }) => (slot === 'weapon' ? WITH_WAND : OWN)
   },
   poe2Engine: {
     getTreeData: async () => TREE,

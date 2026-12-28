@@ -218,7 +218,7 @@
     "oldName": 10
   },
   "styles/poe2-base.css": {
-    "letter": 13,
+    "letter": 12,
     "space": 1,
     "oldName": 7
   },
@@ -303,7 +303,7 @@
     "oldName": 1
   },
   "styles/poe2-document.css": {
-    "letter": 44,
+    "letter": 43,
     "space": 31,
     "corner": 2,
     "oldName": 15
@@ -468,7 +468,7 @@
     "oldName": 3
   },
   "styles/poe2-settings.css": {
-    "letter": 9,
+    "letter": 8,
     "space": 1,
     "shadow": 1,
     "oldName": 2

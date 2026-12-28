@@ -7,7 +7,10 @@ export type Locals = ReadonlyMap<string, readonly string[]>
 
 const PROPERTIES: readonly (readonly [RegExp, Kind])[] = [
   [/^(box|text)-shadow$/, 'shadow'],
-  [/^(font(-size|-family)?|line-height|letter-spacing|word-spacing)$/, 'letter'],
+  [
+    /^(font(-size|-family|-weight)?|text-transform|line-height|letter-spacing|word-spacing)$/,
+    'letter'
+  ],
   [/^border(-\w+)*-radius$/, 'corner'],
   [/^((scroll-)?(margin|padding)(-\w+)*|(grid-)?(row-|column-)?gap)$/, 'space'],
   [
@@ -51,7 +54,12 @@ function isPlain(kind: Kind, property: string, piece: string): boolean {
   if (kind === 'space' || kind === 'corner') {
     return unit === '' || unit === '%' || (unit === 'px' && Number(size) <= 1)
   }
-  return /^(line-height|letter-spacing)$/.test(property) && /^[01]$/.test(piece)
+  if (property === 'text-transform') {
+    return piece === 'none'
+  }
+  return property === 'font-weight'
+    ? /^[4-7]00$/.test(piece)
+    : /^(line-height|letter-spacing)$/.test(property) && /^[01]$/.test(piece)
 }
 
 export function isAllowed(
@@ -61,7 +69,10 @@ export function isAllowed(
   locals: Locals,
   depth = 0
 ): boolean {
-  let rest = value.toLowerCase().replace(/!important|url\([^)]*\)/g, ' ')
+  let rest = value
+    .toLowerCase()
+    // The four weights by the names of Tailwind: 400 to 700.
+    .replace(/!important|url\([^)]*\)|var\(--font-weight-(normal|medium|(semi)?bold)\)/g, ' ')
   for (let before = ''; before !== rest;) {
     before = rest
     for (const [, name = ''] of rest.matchAll(VARIABLE)) {

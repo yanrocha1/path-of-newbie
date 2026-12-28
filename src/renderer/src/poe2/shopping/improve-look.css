@@ -211,7 +211,7 @@
 /* Four at a time, as many as the eye takes. */
 .poe2 .im-rows {
   min-height: 0;
-  max-height: calc(var(--poe2-unit) * 22.75);
+  max-height: calc(var(--poe2-unit) * 29);
   margin-inline: calc(-1 * var(--poe2-space-1));
   padding-inline: var(--poe2-space-1);
   overflow: hidden auto;
@@ -233,10 +233,7 @@
   font-weight: 600;
 }
 
-/* Inside the three dots. */
-.im-money {
-  padding: var(--poe2-space-2);
-}
+/* From the three dots, in its own window. */
 .im-money > p {
   margin: 0;
   color: var(--poe2-muted);

@@ -150,14 +150,16 @@ const done: ShoppingList = {
   }))
 }
 
-const shop = (shopping?: ShoppingList, language: 'pt' | 'en' = 'pt') =>
-  inApp({ tab: 'shop', level: 30, language, ...(shopping && { shopping }) })
+const shop = (shopping?: ShoppingList, language: 'pt' | 'en' = 'pt', press: string[] = []) =>
+  inApp({ tab: 'shop', level: 30, language, press, ...(shopping && { shopping }) })
 
 export const empty = shop()
 export const emptyEnglish = shop(undefined, 'en')
 export const plan = shop(planned)
 export const list = shop(PT)
 export const listEnglish = shop(EN, 'en')
+export const more = shop(PT, 'pt', ['Mais opções'])
+export const money = shop(PT, 'pt', ['Mais opções', 'Seu dinheiro'])
 export const set = shop(inSet)
 export const allBought = shop(done)
 export const example = inApp({ tab: 'shop', character: 'example' })

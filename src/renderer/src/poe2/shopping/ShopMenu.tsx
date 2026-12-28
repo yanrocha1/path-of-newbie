@@ -10,9 +10,9 @@ import { useText } from '../i18n/use-text'
 import { useLastValues } from '../last-values/last-values-store'
 import { PathMark } from '../paths/PathMark'
 import { Icon } from '../shell/Icon'
-import { Menu, MenuRow } from '../system/Menu'
-import { joined, sayAmount, sayMoney, sayNeed, sayPlace } from './shopping-words'
-import { useBlock } from './use-block'
+import { useDialog } from '../shell/dialog'
+import { MoreMenu, type MoreItem } from '../system/MoreMenu'
+import { sayAmount, sayMoney, sayNeed } from './shopping-words'
 
 /** The elemental resistances always, and of the rest only what is missing. */
 function BalanceLines({ balance }: { balance: Balance }): React.JSX.Element {
@@ -51,7 +51,7 @@ function Money({ list }: { list: ShoppingList }): React.JSX.Element {
   const { currency, budget, balance } = list
   const isSpent = leftOf(list) !== budget
   return (
-    <section className="im-money" aria-label={t('improveMoney')}>
+    <section className="im-money">
       <p>
         {t(isSpent ? 'shopLeft' : 'shopYouHave')} <b>{sayMoney(leftOf(list), currency, texts)}</b>{' '}
         {isSpent ? t('shopOf', { total: sayMoney(budget, currency, texts) }) : null}
@@ -66,56 +66,37 @@ export function ShopMenu(props: {
   list: ShoppingList | null
   withoutAi: boolean
   onValues: () => void
-}): React.JSX.Element | null {
+}): React.JSX.Element {
   const { list, withoutAi, onValues } = props
-  const texts = useText()
-  const { t } = texts
+  const { t } = useText()
+  const { open } = useDialog()
   const hasValues = useLastValues((state) => state.values.length > 0)
-  const places = useBlock(null)
-  if (!list && withoutAi && !hasValues) {
-    return <PathMark />
-  }
+  const money: MoreItem[] = list
+    ? [
+        {
+          symbol: 'shop',
+          name: t('improveMoney'),
+          onPress: () => open({ title: t('improveMoney'), body: <Money list={list} /> })
+        }
+      ]
+    : []
+  const begin: MoreItem[] =
+    list || withoutAi
+      ? []
+      : [
+          {
+            symbol: 'chat',
+            name: t('shopStart'),
+            onPress: () => askInConversation(t('shopStartAsk'))
+          }
+        ]
+  const values: MoreItem[] = hasValues
+    ? [{ symbol: 'list', name: t('lastValues'), onPress: onValues }]
+    : []
   return (
     <>
       <PathMark />
-      <Menu name={t('improveMore')}>
-        {(close) => (
-          <>
-            {list ? <Money list={list} /> : null}
-            {list || withoutAi ? null : (
-              <MenuRow
-                symbol="chat"
-                title={t('shopStart')}
-                text={
-                  places && places.places.length > 0
-                    ? t('shopEmptyBlock', {
-                        level: places.at,
-                        places: joined(
-                          places.places.map((place) => sayPlace(place, texts).toLowerCase()),
-                          texts
-                        )
-                      })
-                    : t('shopEmpty')
-                }
-                onPress={() => {
-                  close()
-                  askInConversation(t('shopStartAsk'))
-                }}
-              />
-            )}
-            {hasValues ? (
-              <MenuRow
-                symbol="list"
-                title={t('lastValues')}
-                onPress={() => {
-                  close()
-                  onValues()
-                }}
-              />
-            ) : null}
-          </>
-        )}
-      </Menu>
+      <MoreMenu name={t('improveMore')} items={[...money, ...begin, ...values]} />
     </>
   )
 }

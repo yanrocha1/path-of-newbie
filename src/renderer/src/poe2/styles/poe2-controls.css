@@ -57,7 +57,7 @@
     padding: 0 var(--poe2-space-3);
     border: 1px solid var(--poe2-frame);
     background: color-mix(in srgb, var(--poe2-surface) 92%, transparent);
-    font-weight: 550;
+    font-weight: 600;
   }
   .action:hover {
     border-color: var(--poe2-hot);

@@ -1,0 +1,54 @@
+/* The skills side by side, each with its supports under its name. */
+.po-skills,
+.po-skills ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.po-skills {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--poe2-space-3);
+}
+.po-skills > li {
+  --stone: calc(var(--poe2-unit) * 3.75);
+  position: relative;
+  min-width: 0;
+  min-height: var(--stone);
+  padding-left: calc(var(--stone) + var(--poe2-space-2));
+}
+.po-gem {
+  display: flex;
+  align-items: center;
+  gap: var(--poe2-space-1);
+  color: var(--poe2-text);
+  font: var(--poe2-letter-2);
+  font-weight: 600;
+}
+.po-gem[tabindex] {
+  cursor: help;
+}
+.po-gem:focus-visible {
+  outline: 2px solid var(--poe2-focus);
+  outline-offset: 2px;
+}
+.po-gem > span:last-child {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.po-skills > li > .po-gem > :first-child {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: var(--stone);
+  height: var(--stone);
+}
+.po-skills li li .po-gem {
+  color: var(--poe2-muted);
+  font: var(--poe2-letter-1);
+}
+.po-skills li li .po-gem > :first-child {
+  flex: none;
+  width: calc(var(--poe2-unit) * 1.25);
+  height: calc(var(--poe2-unit) * 1.25);
+}

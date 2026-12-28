@@ -77,7 +77,6 @@
     display: block;
   }
   .value-news > span::first-letter {
-    text-transform: uppercase;
   }
   .kept-value .copied-item {
     max-height: calc(100vh - 260px);

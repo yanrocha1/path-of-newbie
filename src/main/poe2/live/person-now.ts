@@ -1,4 +1,13 @@
-import type { LastOwnNumbers, OwnNumbers, WeaponSet, WornPiece } from '../../../shared/poe2/live'
+import { fileSlot } from '../../../shared/poe2/build/build-view'
+import {
+  OWN_SLOTS,
+  type GoalPlace,
+  type LastOwnNumbers,
+  type OwnNumbers,
+  type WeaponSet,
+  type WornPiece
+} from '../../../shared/poe2/live'
+import { itemTextIn } from '../build/item-text'
 import type { LastNumbers, NumbersOwner } from './last-numbers'
 import type { LiveDesk } from './live-desk-type'
 import { measuredOnce, type ownNumbers } from './own-numbers'
@@ -13,12 +22,14 @@ export function personNow(of: {
   /** Another one for each build on the screens. */
   readonly buildId: () => number
   readonly measure: ReturnType<typeof ownNumbers>
+  readonly measureWith: ReturnType<typeof ownNumbers>
   /** Somebody else's numbers may be in the engine now. */
   readonly measured: () => void
   readonly last: Pick<LastNumbers, 'of' | 'keep'>
 }) {
   const { desk, pieces, played, buildId, last } = of
   const measure = measuredOnce(of.measure)
+  const measureWith = measuredOnce(of.measureWith)
   /** Null while it is not known which character it is. */
   const ownerNow = ({ kept, saved }: Played, worn: readonly WornPiece[]): NumbersOwner | null => {
     const who = desk.who()
@@ -58,6 +69,35 @@ export function personNow(of: {
         })
       }
       return found
+    },
+    async numbersWith({ slot, weaponSet, itemSetId }: GoalPlace): Promise<OwnNumbers> {
+      const mine = buildId()
+      const { kept, saved } = await played()
+      const worn = await pieces()
+      const own = desk.own()
+      const place = OWN_SLOTS.find((one) => one === fileSlot({ weaponSet }, slot))
+      const goal = saved?.build.sets.items.find(({ id }) => id === itemSetId)?.slots[place ?? '']
+      const text = saved?.xml && goal ? itemTextIn(saved.xml, goal.id) : null
+      if (!own || !kept || !saved || !place || text === null) {
+        return { status: 'not-calculated', reason: 'not-known' }
+      }
+      const found = await measureWith(
+        `${kept.id}/${mine}`,
+        { ...stageOf(saved.build, own.level), weaponSet },
+        {
+          ...own,
+          pieces: [...worn.filter((piece) => piece.slot !== place), { slot: place, text }]
+        },
+        kept.current ? null : saved.xml
+      )
+      of.measured()
+      if (mine !== buildId()) {
+        return { status: 'not-calculated', reason: 'replaced' }
+      }
+      // Without the very piece, it would tell of an empty place.
+      return found.status === 'calculated' && found.unread.includes(place)
+        ? { status: 'not-calculated', reason: 'engine-error' }
+        : found
     },
     /** Those of the last time, only while the build, the character and the pieces are the same. */
     async lastNumbers(weaponSet: WeaponSet): Promise<LastOwnNumbers | null> {

@@ -91,7 +91,7 @@
     gap: var(--poe2-space-2);
     color: var(--poe2-hot);
     font-size: 14px;
-    font-weight: 550;
+    font-weight: 600;
   }
   .docs-newest .docs-sign {
     width: 24px;
@@ -300,7 +300,7 @@
     min-height: 40px;
     margin-right: auto;
     color: var(--poe2-muted);
-    font-weight: 550;
+    font-weight: 600;
   }
   .docs-back:hover {
     color: var(--poe2-text);
@@ -325,7 +325,7 @@
     align-items: center;
     gap: var(--poe2-space-1);
     color: var(--poe2-hot);
-    font-weight: 550;
+    font-weight: 600;
   }
   .docs-room {
     /* What stands beside the steps is never taller than this. */

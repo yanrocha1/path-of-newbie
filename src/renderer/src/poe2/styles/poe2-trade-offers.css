@@ -41,7 +41,7 @@
 .trade-offers button > b {
   flex: none;
   color: var(--poe2-text);
-  font-weight: 650;
+  font-weight: 600;
 }
 .trade-offers button > .icon {
   flex: none;

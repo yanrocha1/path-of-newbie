@@ -19,7 +19,8 @@
 /* Opened, it covers the messages for a moment and moves none of them. */
 .poe2 .chat-column > .app-notices[data-fold='open'] {
   position: absolute;
-  inset: 48px 0 auto;
+  /* As tall as .chat-top. */
+  inset: calc(var(--poe2-unit) * 3) 0 auto;
   z-index: 5;
   display: flex;
   flex-direction: column;
@@ -72,7 +73,7 @@
 }
 .poe2 .notice-line > b {
   color: var(--poe2-hot);
-  font-weight: 550;
+  font-weight: 600;
 }
 .poe2 :is(.notice-line, button.copied-row):hover {
   background: var(--poe2-tint);
@@ -204,6 +205,12 @@
     white-space: normal;
   }
 }
+/* The arrow alone says that there is more. */
+@container copied-line (max-width: 320px) {
+  .poe2 .copied-more {
+    display: none;
+  }
+}
 .poe2 .copied-said[data-tone='use'] {
   color: var(--poe2-gain);
 }
@@ -218,7 +225,7 @@
 }
 .poe2 b.copied-value {
   color: var(--poe2-text);
-  font-weight: 650;
+  font-weight: 600;
 }
 .poe2 .copied-more {
   margin-left: auto;

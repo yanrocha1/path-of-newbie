@@ -156,7 +156,7 @@
 .poe2 .lv-option {
   gap: var(--poe2-space-1);
   min-height: var(--poe2-press);
-  padding: 0 var(--poe2-space-2);
+  padding: var(--poe2-space-1) var(--poe2-space-2);
   border-radius: var(--poe2-corner);
   background: var(--poe2-tint);
   color: var(--poe2-text);

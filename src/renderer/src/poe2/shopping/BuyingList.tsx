@@ -140,6 +140,7 @@ function Row(props: {
   const { status, offer, isWorn, mayWear } = piece
   const figure = useFigure(piece)
   const place = sayPlace(piece.place, texts)
+  const said = sayStatus(piece, currency, texts)
   const isToCopy = status === 'bought' && !isWorn
   const act =
     isToCopy && offer
@@ -156,23 +157,24 @@ function Row(props: {
   return (
     <ListRow
       picture={<PieceFrame name={place} picture={figure?.drawing} size="small" />}
-      title={isToCopy && offer ? `${place}: ${offer.name}` : place}
+      title={act ? `${place} · ${said}` : place}
       text={
         isToCopy
-          ? t(mayWear === false ? 'shopKeepOld' : 'shopCopyIt')
+          ? [offer && `${offer.name}.`, t(mayWear === false ? 'shopKeepOld' : 'shopCopyIt')]
+              .filter(Boolean)
+              .join(' ')
           : (status === 'bought' || status === 'waiting') && offer
             ? offer.name
             : piece.what
       }
       aside={
-        <>
-          <span>{sayStatus(piece, currency, texts)}</span>
-          {act ? (
-            <Button kind="word" aria-label={`${act.said}: ${place}`} onClick={act.run}>
-              {act.said}
-            </Button>
-          ) : null}
-        </>
+        act ? (
+          <Button kind="word" aria-label={`${act.said}: ${place}`} onClick={act.run}>
+            {act.said}
+          </Button>
+        ) : (
+          <span>{said}</span>
+        )
       }
       onPress={onPress}
     />

@@ -10,18 +10,26 @@ export type Names = {
   spaces: ReadonlyMap<string, number>
   /** Names kept only for the screens of today (poe2-theme-today.css). */
   old: ReadonlySet<string>
+  /** Every name that exists. */
+  all: ReadonlySet<string>
 }
 /** What a class of Tailwind writes, or nothing for a word that is none. */
 export type Utility = (word: string) => string | undefined
 
 const DEFINED = /--poe2-([\w-]+):\s*([^;]+);/g
 
-export function namesOf(theme: string, today: string): Names {
+/** `others`: the other files, where a few old names are still born. */
+export function namesOf(theme: string, today: string, others: readonly string[] = []): Names {
   const all = [...theme.matchAll(DEFINED)].map(
     ([, name = '', value = '']) => [name, value] as const
   )
   const now = new Set(all.map(([name]) => name))
   return {
+    all: new Set(
+      [theme, today, ...others].flatMap((text) =>
+        [...text.matchAll(/--poe2-([\w-]+)['"]?\]?\s*[:,]/g)].map(([, name = '']) => name)
+      )
+    ),
     colours: new Map(all.filter(([, value]) => /^#[\da-f]{6}$/i.test(value))),
     spaces: new Map(
       all
@@ -80,6 +88,9 @@ function insteadOf(kind: Look, value: string, names: Names): string {
   }
 }
 
+/** A whole name: one put together by the code, as in `--poe2-${tone}`, is nobody's to check here. */
+const NAMED = /var\(\s*--poe2-([\w-]+)(?![\w-]|\$\{)/g
+
 type Found = Omit<Loose, 'line' | 'found'>
 
 function looseIn(property: string, value: string, names: Names, locals: Locals): Found[] {
@@ -87,7 +98,10 @@ function looseIn(property: string, value: string, names: Names, locals: Locals):
   const kind = kindOf(property)
   const add = (one: Look): number =>
     found.push({ kind: one, instead: insteadOf(one, value, names) })
-  if (kind) {
+  const unknown = [...value.matchAll(NAMED)].find(([, name = '']) => !names.all.has(name))?.[1]
+  if (unknown) {
+    found.push({ kind: kind ?? 'oldName', instead: `--poe2-${unknown} não existe no tema` })
+  } else if (kind) {
     if (!isAllowed(kind, property, value, locals)) {
       add(kind)
     }
@@ -203,6 +217,19 @@ export function looseEnds(
     const from = index + opening.length - 1
     inStyles.push([from, closedAt(code, from)])
   }
+  // Written apart and given by its name, whole or spread in another.
+  const given = [
+    ...code.matchAll(/\bstyle=\{\s*(\w+)\s*\}/g),
+    ...inStyles.flatMap(([from, to]) => [...code.slice(from, to).matchAll(/\.\.\.\(?(\w+)/g)])
+  ].map(([, name]) => name)
+  for (const name of new Set(given)) {
+    for (const { index, 0: opening } of code.matchAll(
+      new RegExp(`\\bconst ${name}\\b[^={]*=\\s*\\{`, 'g')
+    )) {
+      const from = index + opening.length - 1
+      inStyles.push([from, closedAt(code, from)])
+    }
+  }
   const isStyle = (at: number): boolean => inStyles.some(([from, to]) => at > from && at < to)
   const seen: (readonly [number, number])[] = []
   for (const { index, 1: name = '', 2: value = '' } of code.matchAll(
@@ -216,6 +243,12 @@ export function looseEnds(
       add(index, `${name}: ${value}`, all)
       seen.push([index, index + name.length + value.length + 2])
     }
+  }
+  for (const { index, 1: name = '', 2: value = '' } of code.matchAll(
+    /(?<=\s)(fill|stroke|color|stopColor|floodColor)="([^"]*)"/g
+  )) {
+    add(index, `${name}="${value}"`, looseIn(dashed(name), value, names, new Map()))
+    seen.push([index, index + name.length + value.length + 3])
   }
   for (const { index, 1: name = '', 2: value = '' } of code.matchAll(
     /\.(fillStyle|strokeStyle|shadowColor)\s*=\s*'([^']*)'/g

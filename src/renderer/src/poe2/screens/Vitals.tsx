@@ -13,7 +13,7 @@ import { Resistances } from './Resistances'
 import { StatValue } from './screen-parts'
 import './build-numbers.css'
 
-const DAMAGE_LABEL = {
+export const DAMAGE_LABEL = {
   player: 'damagePerSecond',
   minions: 'minionsDamagePerSecond',
   oneMinion: 'oneMinionDamagePerSecond'

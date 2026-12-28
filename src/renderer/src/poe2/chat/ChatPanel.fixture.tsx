@@ -289,7 +289,7 @@ const scene = (told: Scene) =>
       const isWanted = told.history !== undefined
       if (isWanted && !frame.querySelector('.chat-list')) {
         // Where it does not fit beside, it opens over the conversation.
-        frame.querySelector<HTMLElement>('.chat-top button[aria-expanded="false"]')?.click()
+        frame.querySelector<HTMLElement>('.chat-top [data-item="history"]')?.click()
         await wait(300)
       }
       const search = frame.querySelector<HTMLInputElement>('.chat-search input')

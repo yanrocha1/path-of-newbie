@@ -23,6 +23,7 @@ export const poe2LiveApi = {
   onChanged: (callback) => listen<LiveState>(POE2_LIVE_CHANNELS.changed, callback),
   numbers: (weaponSet) => ipcRenderer.invoke(POE2_LIVE_CHANNELS.numbers, weaponSet),
   lastNumbers: (weaponSet) => ipcRenderer.invoke(POE2_LIVE_CHANNELS.lastNumbers, weaponSet),
+  numbersWith: (place) => ipcRenderer.invoke(POE2_LIVE_CHANNELS.numbersWith, place),
   ahead: () => ipcRenderer.invoke(POE2_LIVE_CHANNELS.ahead),
   whereToGet: () => ipcRenderer.invoke(POE2_LIVE_CHANNELS.whereToGet),
   shots: () => ipcRenderer.invoke(POE2_LIVE_CHANNELS.shots),

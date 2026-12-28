@@ -7,6 +7,7 @@ export const ptPlaying = {
   ...ptGear,
   playing: 'Jogando',
   playLevel: 'Seu nível',
+  playMoreTools: 'Mais desta tela',
   playMoreOf: 'Skill',
   playPoints: '{n} de {all} pontos de passiva',
   playPointsWord: 'pontos',

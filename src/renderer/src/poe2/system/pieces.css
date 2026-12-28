@@ -221,6 +221,11 @@ li:is([style*='weapon'], [style*='offhand']) > .po-piece[data-words] > :is(img, 
   height: calc(var(--poe2-unit) * 19);
 }
 
+/* Beside the one worn it is plain which is which: the dashed line is enough. */
+.po-piece[data-size='tall'] > .po-piece-mark {
+  display: none;
+}
+
 .po-whose {
   display: grid;
   grid-template-columns: minmax(calc(var(--poe2-unit) * 12.5), 0.4fr) minmax(0, 1fr);

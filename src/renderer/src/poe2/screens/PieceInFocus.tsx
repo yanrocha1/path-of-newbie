@@ -12,6 +12,8 @@ import { ANOTHER, SHORT } from '../motion/use-opens'
 import { PieceFigure } from '../shell/PieceFigure'
 import { CompareLines } from '../system/Compare'
 import { Leather } from '../system/Leather'
+import { useNumbersWith } from '../live/numbers-with-piece'
+import { changesOfBuild } from './changes-of-build'
 import { compareLines } from './compare-lines'
 import { isEmpty } from './Inventory'
 
@@ -80,11 +82,18 @@ export function PieceInFocus(props: {
   children?: ReactNode
 }): React.JSX.Element {
   const { slot, gear, isExample, isAsking } = props
-  const { t } = useText()
+  const texts = useText()
+  const { t } = texts
   const isPlanner = useBuild((state) => state.build?.source.kind === 'planner')
   const ownIn = useOwnItems(gear.weaponSet)
   const goalIn = useGoalItems({ weaponSet: gear.weaponSet })
   const inside = useRef<HTMLDivElement>(null)
+  const itemSetId = useBuild((state) => state.selection?.itemSetId)
+  const measured = useNumbersWith(
+    slot && itemSetId && gear.hasOwn && gear.toChange.has(slot)
+      ? { slot, weaponSet: gear.weaponSet, itemSetId }
+      : null
+  )
   useMoveOnChange(inside, `${slot} ${gear.weaponSet}`, ANOTHER, SHORT)
   if (!slot) {
     return (
@@ -101,6 +110,7 @@ export function PieceInFocus(props: {
     .filter((line) => line !== goal.wanted)
   const ownLines = own ? linesOf(own) : []
   const goalLines = linesOf(goal)
+  const ofBuild = measured ? changesOfBuild(measured.now.stats, measured.withIt.stats, texts) : []
   // A list with nothing in it would read as a piece that gives nothing.
   const isKnown = ownLines.length > 0 && goalLines.length > 0
   const noGoal = t(isPlanner ? 'gearUnsaid' : 'gearNone')
@@ -120,10 +130,13 @@ export function PieceInFocus(props: {
             <CompareLines
               stacked
               label={goal.slotName}
-              lines={compareLines(ownLines, goalLines, {
-                has: t('buildHas'),
-                hasNot: t('buildHasNot')
-              })}
+              lines={[
+                ...ofBuild,
+                ...compareLines(ownLines, goalLines, {
+                  has: t('buildHas'),
+                  hasNot: t('buildHasNot')
+                })
+              ]}
             />
           ) : (
             <div className="bd-known">

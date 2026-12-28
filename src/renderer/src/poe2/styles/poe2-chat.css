@@ -103,7 +103,7 @@
     white-space: nowrap;
   }
   .chat-row b {
-    font-weight: 550;
+    font-weight: 600;
   }
   .chat-row small {
     color: var(--poe2-muted);
@@ -283,7 +283,7 @@
   .welcome h2 {
     margin: var(--poe2-space-2) 0 var(--poe2-space-1);
     font-size: 23px;
-    font-weight: 550;
+    font-weight: 600;
   }
   .welcome p {
     color: var(--poe2-muted);
@@ -986,7 +986,7 @@
   padding: 0 var(--poe2-space-3);
   border: 1px solid var(--poe2-frame);
   color: var(--poe2-focus);
-  font-weight: 650;
+  font-weight: 600;
   cursor: pointer;
   transition: background-color 0.12s;
 }
@@ -1002,7 +1002,7 @@
   padding: 0 var(--poe2-space-1);
   border-color: transparent;
   color: var(--poe2-muted);
-  font-weight: 550;
+  font-weight: 600;
   text-decoration: underline;
   text-decoration-color: var(--poe2-frame);
   text-underline-offset: 4px;

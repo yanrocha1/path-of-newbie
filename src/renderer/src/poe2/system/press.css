@@ -174,3 +174,68 @@
 .po-tabs [data-done] .icon {
   color: var(--poe2-gain);
 }
+
+/* Three dots, and what they open over everything else. */
+.po-more {
+  position-area: bottom span-left;
+  position-try-fallbacks:
+    flip-block,
+    flip-inline,
+    flip-block flip-inline;
+  min-width: 13em;
+  max-width: 24em;
+  margin: var(--poe2-space-0) 0;
+  padding: var(--poe2-space-1);
+  border: 0;
+  border-radius: var(--poe2-corner);
+  background: var(--poe2-tint);
+  box-shadow: var(--poe2-shadow-window);
+  color: var(--poe2-text);
+  font: var(--poe2-letter-2);
+}
+.po-more > button {
+  display: flex;
+  align-items: center;
+  gap: var(--poe2-space-2);
+  width: 100%;
+  min-height: var(--poe2-press);
+  padding: var(--poe2-space-0) var(--poe2-space-2);
+  border: 0;
+  border-radius: var(--poe2-corner);
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.po-more > button:is(:hover, :focus-visible) {
+  outline: none;
+  background: var(--poe2-raised-hover);
+}
+.po-more > button:focus-visible {
+  outline: 2px solid var(--poe2-focus);
+  outline-offset: -2px;
+}
+.po-more > button:active {
+  background: var(--poe2-soft);
+}
+.po-more span {
+  flex: 1;
+}
+.po-more kbd {
+  color: var(--poe2-quiet);
+  font: var(--poe2-letter-1);
+}
+.po-icon-button[data-news]::after {
+  content: '';
+  position: absolute;
+  top: 15%;
+  right: 15%;
+  width: 7px;
+  height: 7px;
+  border: 1px solid var(--poe2-accent);
+  border-radius: var(--poe2-round);
+}
+.po-icon-button[data-news='news']::after {
+  background: var(--poe2-accent);
+}

@@ -20,6 +20,7 @@ Para ver o catálogo: `node node_modules/vite/bin/vite.js --config tests/poe2-ro
 ![Apertar](visual/sistema/apertar.webp)
 ![Números](visual/sistema/numeros.webp)
 ![O quadro da Build](visual/sistema/quadro.webp)
+![O mesmo quadro em inglês](visual/sistema/quadro-ingles.webp)
 ![Peças](visual/sistema/pecas.webp)
 ![Bots, chat e Ajustes](visual/sistema/bots-e-chat.webp)
 ![Juntas](visual/sistema/juntas.webp)

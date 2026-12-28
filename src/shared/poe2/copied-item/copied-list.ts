@@ -166,7 +166,13 @@ export function orderCopies(copies: readonly CopyToOrder[]): readonly ListedCopy
           damage,
           toughness,
           place: place
-            ? { slot: place.slot, out: place.out, skill: place.otherSetSkill }
+            ? {
+                slot: place.slot,
+                out: place.out,
+                ...(place.outToo && { outToo: place.outToo }),
+                ...(place.emptyHand && { emptyHand: true }),
+                skill: place.otherSetSkill
+              }
             : result.place,
           reasons: slot ? reasonsIn(result, slot) : [],
           ...changesIn({ change, toughness }),

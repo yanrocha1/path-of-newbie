@@ -52,5 +52,7 @@ export const ptCopiedList = {
   listSkillDamageBy: '{n}% de dano de {skill}',
   listLifeBy: '{n}% de vida efetiva',
   listInstead: 'no lugar de {name}',
+  listInsteadBoth: 'no lugar de {name} e {other}',
+  listEmptyHand: 'com a outra mão vazia',
   listInEmpty: 'esse lugar está vazio'
 }

@@ -2373,6 +2373,7 @@ local function runeCounts(build, pieces)
 	for _, slotName in ipairs(PIECE_SLOTS) do
 		local slot = build.itemsTab.slots[slotName]
 		local item = pieces[slotName] and pieces[slotName].item or slot and build.itemsTab.items[slot.selItemId]
+		for _, piece in pairs(pieces) do if piece.frees == slotName then item = nil end end
 		for index = 1, item and item.itemSocketCount or 0 do count(item.runes[index]) end
 	end
 	if build.calcsTab.mainEnv.modDB:Flag(nil, "SocketRunesOnCharacter") then
@@ -2434,7 +2435,7 @@ end
 -- As skills que a peca de agora da, e o que acontece com cada uma quando a nova entra.
 local function grantedBy(build, slotName, item, worn)
 	local moves, news, fresh = {}, {}, {}
-	for _, skill in ipairs(item.grantedSkills or {}) do fresh[skill.skillId] = skill end
+	for _, skill in ipairs(item and item.grantedSkills or {}) do fresh[skill.skillId] = skill end
 	for index, group in ipairs(build.skillsTab.socketGroupList) do
 		local gem = group.gemList[1]
 		if group.slot == slotName and gem and (group.sourceItem or group.source == "Default Attack") then
@@ -2459,13 +2460,85 @@ end
 -- Ligado so durante o veredito de um item: medir tambem o que a pessoa ainda nao tem nivel para usar.
 local aheadOfLevel = false
 
+-- poe2: another kind of weapon, or a piece that takes the place of one. Only in the verdict on one item: a plan never
+-- changes what the build fights with, nor empties a hand by itself.
+local twoHands, withPieces = {}
+
+-- Goes in the second hand and is no weapon.
+function twoHands.isBeside(item) return HAND_ARMOUR[kindOf(item)] or item.type == "Quiver" or false end
+
+-- Nil when nothing changes but the piece itself. `slot` and `item`: what has to leave the other hand, if anything does.
+-- `emptyHand`: nothing is left in that one. `second`: the copied piece goes beside a weapon that is not the one in use.
+function twoHands.of(build, slotName, item, worn)
+	if not aheadOfLevel or not slotName:find("^Weapon") or kindOf(worn) == kindOf(item) then return nil end
+	local tab, second = build.itemsTab, slotName:find("^Weapon 2") ~= nil
+	local other = second and slotName:gsub("2", "1", 1) or slotName:gsub("1", "2", 1)
+	local held = tab.items[tab.slots[other].selItemId]
+	local goes = tab:IsItemValidForSlot(item, slotName)
+	if goes and second and twoHands.isBeside(item) and (not worn or HAND_ARMOUR[kindOf(worn)]) then return nil end
+	if not goes and not (second and twoHands.isBeside(item)) then return nil end
+	-- With one like it in the other weapon set, that is where it goes.
+	local spare = tab.items[tab.slots[slotName:find("Swap") and slotName:gsub(" Swap", "") or slotName .. " Swap"].selItemId]
+	if spare and (spare.type == item.type or HAND_ARMOUR[kindOf(spare)] and HAND_ARMOUR[kindOf(item)]) then return nil end
+	if not goes then return { slot = held and other, item = held, emptyHand = true, second = true } end
+	if second then return {} end
+	-- What is in the other hand may not go beside the new one; some passives let more of them.
+	local leaves = false
+	if held then
+		tab.items[item.id] = item
+		leaves = not tab:IsItemValidForSlot(held, other, setmetatable({ [slotName] = { selItemId = item.id } }, { __index = tab.activeItemSet }))
+		tab.items[item.id] = nil
+	end
+	local wide = worn and worn.base.tags.twohand and not held
+	return { slot = leaves and other or nil, item = leaves and held or nil, emptyHand = item.base.tags.onehand and (leaves or wide) and true or nil }
+end
+
+-- Whether every skill the damage counts could be used with some weapon that leaves room for this piece.
+function twoHands.hasMate(build, item, counted)
+	for _, index in ipairs(counted) do
+		local gem = build.skillsTab.socketGroupList[index].gemList[1]
+		local types, found = gem and effectOf(gem).weaponTypes, false
+		for name in pairs(types or {}) do
+			local info = data.weaponTypeInfo[name]
+			if item.type == "Quiver" then
+				found = found or name == "Bow"
+			else
+				found = found or info and info.oneHand and name ~= "None" or false
+			end
+		end
+		if types and not found then return false end
+	end
+	return true
+end
+
+-- The skills that stop working with it. True when the numbers of the build are of one of them.
+function twoHands.stops(build, slotName, piece, counted)
+	local function working()
+		local skill, on = measureGroup(build, build.mainSocketGroup).skill, {}
+		for _, active in ipairs(skill and skill.actor.activeSkillList or {}) do
+			if active.socketGroup and not active.activeEffect.statSet.skillFlags.disable then on[active.socketGroup] = true end
+		end
+		return on
+	end
+	local before, after, left = working(), withPieces(build, { [slotName] = piece }, working), {}
+	for _, move in ipairs(piece.moves) do left[move.group] = true end
+	for index, group in ipairs(build.skillsTab.socketGroupList) do
+		if before[group] and not after[group] and not left[group] then
+			if isValueInArray(counted, index) then return true end
+			-- Hitting without a skill is of each weapon.
+			if group.source ~= "Default Attack" then piece.stopped[#piece.stopped + 1] = effectOf(group.gemList[1]).name end
+		end
+	end
+	return false
+end
+
 -- Por que esta peca nao serve neste lugar, que ja esta em uso, ou nil.
-local function pieceRefused(build, slotName, item, worn, moves, counted)
-	if not build.itemsTab:IsItemValidForSlot(item, slotName) then return "wrong-slot" end
+local function pieceRefused(build, slotName, item, worn, moves, counted, both)
+	if not (both and both.second) and not build.itemsTab:IsItemValidForSlot(item, slotName) then return "wrong-slot" end
 	if changesTree(item) or changesTree(worn) then return "changes-tree" end
 	-- Outro tipo de arma muda as skills que funcionam: isso e outra build, nao uma troca de peca.
-	if slotName:find("^Weapon") and kindOf(worn) ~= kindOf(item)
-		and not (slotName:find("^Weapon 2") and HAND_ARMOUR[kindOf(item)] and (not worn or HAND_ARMOUR[kindOf(worn)])) then
+	if slotName:find("^Weapon") and kindOf(worn) ~= kindOf(item) and not both
+		and not (slotName:find("^Weapon 2") and twoHands.isBeside(item) and (not worn or HAND_ARMOUR[kindOf(worn)])) then
 		return "other-weapon"
 	end
 	if not aheadOfLevel and (item.requirements.level or 0) > (build.characterLevel or 1) then return "level" end
@@ -2550,13 +2623,27 @@ local function pieceFor(build, slotName, raw, counted, made, craft)
 	item.id = TEST_ITEM_ID - made.count
 	item:BuildModList()
 	piece.moves, piece.news = grantedBy(build, slotName, item, worn)
-	piece.refused = pieceRefused(build, slotName, item, worn, piece.moves, counted)
+	local both = twoHands.of(build, slotName, item, worn)
+	if both and both.slot then
+		piece.frees, piece.outToo = both.slot, both.item
+		for _, move in ipairs((grantedBy(build, both.slot, nil, both.item))) do piece.moves[#piece.moves + 1] = move end
+	end
+	piece.stopped = {}
+	piece.refused = pieceRefused(build, slotName, item, worn, piece.moves, counted, both)
+	if piece.outToo and changesTree(piece.outToo) then piece.refused = "changes-tree" end
+	if both then
+		piece.emptyHand = both.emptyHand
+		-- A quiver does nothing without its bow.
+		if not piece.refused and (both.second and item.type == "Quiver" or twoHands.stops(build, slotName, piece, counted)) then
+			piece.refused = both.second and twoHands.hasMate(build, item, counted) and "needs-main" or "other-weapon"
+		end
+	end
 	made[key] = piece
 	return piece
 end
 
 -- As pecas so ficam no lugar durante a conta, e tudo volta mesmo se ela falhar.
-local function withPieces(build, pieces, measure)
+function withPieces(build, pieces, measure)
 	local items, undo = build.itemsTab.items, {}
 	local function put(tbl, key, value)
 		undo[#undo + 1] = { tbl, key, tbl[key] }
@@ -2566,6 +2653,7 @@ local function withPieces(build, pieces, measure)
 		for slotName, piece in pairs(pieces) do
 			put(items, piece.item.id, piece.item)
 			put(build.itemsTab.slots[slotName], "selItemId", piece.item.id)
+			if piece.frees then put(build.itemsTab.slots[piece.frees], "selItemId", 0) end
 			for _, move in ipairs(piece.moves) do
 				if not move.kept then
 					put(move.group, "enabled", false)
@@ -2629,6 +2717,7 @@ local function planPieces(build, plan, counted, made)
 			end
 		end
 	end
+	for _, piece in pairs(pieces) do if piece.frees and pieces[piece.frees] then return nil end end
 	return runesFit(build, pieces) and (next(pieces) == nil or jewelsFit(build, pieces, coming)) and pieces or nil
 end
 
@@ -2710,14 +2799,16 @@ end
 
 -- O outro conjunto de armas, quando a build ja usa nele uma arma deste tipo, e a skill mais forte que so funciona com ele.
 local function otherSetFor(build, item)
-	local mainSet, fits = build.calcsTab.mainEnv.weaponSet, false
+	local mainSet, fits, both = build.calcsTab.mainEnv.weaponSet, false, false
 	local set = mainSet == 1 and 2 or 1
 	for _, slotName in ipairs(PIECE_SLOTS) do
 		local slot = build.itemsTab.slots[slotName]
 		local worn = slot and slot.weaponSet == set and build.itemsTab.items[slot.selItemId]
 		fits = fits or worn and (worn.type == item.type or HAND_ARMOUR[worn.type] and HAND_ARMOUR[item.type]) or false
+		-- poe2: one of another kind may serve there too, when a skill of that set can say how it does.
+		both = both or worn and (item.base.tags.onehand or item.base.tags.twohand or twoHands.isBeside(item)) or false
 	end
-	if not fits then return nil end
+	if not fits and not both then return nil end
 	local best, most = nil, 0
 	for index, group in ipairs(build.skillsTab.socketGroupList) do
 		local gem = group.gemList[1]
@@ -2726,7 +2817,7 @@ local function otherSetFor(build, item)
 			if read.damage > most then best, most = { group = index, skill = gem.nameSpec or effectOf(gem).name }, read.damage end
 		end
 	end
-	return best or {}
+	return best or fits and {} or nil
 end
 
 -- Responde o mesmo pedido como se a pessoa estivesse com o outro conjunto de armas, pela skill dada. Nada fica mudado.
@@ -2846,8 +2937,12 @@ function api_read_pieces(jsonPayload)
 					if piece and piece.refused ~= "wrong-slot" then
 						local lost = {}
 						for _, move in ipairs(piece.moves) do
-							if not move.kept then lost[#lost + 1] = effectOf(move.gem).name end
+							-- Bater sem skill cada arma traz o seu.
+							if not move.kept and move.group.source ~= "Default Attack" then lost[#lost + 1] = effectOf(move.gem).name end
 						end
+						for _, name in ipairs(piece.stopped) do lost[#lost + 1] = name end
+						local outUnread = piece.worn and unreadLines(piece.worn) or {}
+						for _, line in ipairs(piece.outToo and unreadLines(piece.outToo) or {}) do outUnread[#outUnread + 1] = line end
 						one.unread = unreadLines(piece.item)
 						local opens = 0
 						if opensTree(piece.item) then
@@ -2856,9 +2951,11 @@ function api_read_pieces(jsonPayload)
 								for node in pairs(list) do if node.type == "Notable" and not node.alloc then opens = opens + 1 end end
 							end
 						end
+						-- With nothing worn in this place, what comes off is the weapon that took both.
+						local out, outToo = piece.worn or piece.outToo, piece.worn and piece.outToo
 						one.places[#one.places + 1] = {
-							slot = slotName, refused = piece.refused, path = paths[slotName] or {}, opens = opensTree(piece.item) and opens or nil, out = piece.worn and pieceName(piece.worn) or nil,
-							outUnread = piece.worn and unreadLines(piece.worn) or {}, lostSkills = lost, newSkills = piece.news, runes = piece.runes, anoint = piece.anoint,
+							slot = slotName, refused = piece.refused, path = paths[slotName] or {}, opens = opensTree(piece.item) and opens or nil, out = out and pieceName(out) or nil,
+							outToo = outToo and pieceName(outToo) or nil, emptyHand = piece.emptyHand and true or nil, outUnread = outUnread, lostSkills = lost, newSkills = piece.news, runes = piece.runes, anoint = piece.anoint,
 						}
 					end
 				end

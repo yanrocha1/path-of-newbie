@@ -1,4 +1,9 @@
-import { mayBeOver, type LevelingPerson, type SaidCampaign } from '../../../shared/poe2/leveling'
+import {
+  hasEnded,
+  mayBeOver,
+  type LevelingPerson,
+  type SaidCampaign
+} from '../../../shared/poe2/leveling'
 import type { Poe2KeptBuild } from '../../../shared/poe2/build'
 import { ownerOfBuild, pileOf } from '../live/piece-piles'
 import type { Played } from '../live/played'
@@ -22,6 +27,8 @@ export type CampaignOwner = {
   readonly character: string | null
   readonly build: string | null
   readonly broughtAt: string | null
+  /** The character in play while the app asks which build is theirs: the tabs are already of them. */
+  readonly asked?: { readonly character: string; readonly isOver: boolean } | null
 }
 export const NO_OWNER: CampaignOwner = { character: null, build: null, broughtAt: null }
 
@@ -52,27 +59,34 @@ export function campaignIn(raw: unknown): CampaignFile | null {
  *  tell nothing of the game's log, which the person can have forgotten. */
 export function ownerOf(
   { who, kept }: Pick<Played, 'who' | 'kept'>,
-  all: readonly Poe2KeptBuild[]
+  all: readonly Poe2KeptBuild[],
+  inPlay: Pick<LevelingPerson, 'level' | 'act'>
 ): CampaignOwner {
   const shown = all.find(({ current }) => current)
   const isPlayed = kept?.current === true && who.is === 'build'
   return {
     character: isPlayed ? pileOf(who.character.id) : null,
     build: shown ? pileOf(ownerOfBuild(shown.id)) : null,
-    broughtAt: shown?.broughtAt ?? null
+    broughtAt: shown?.broughtAt ?? null,
+    asked:
+      who.is === 'which-build'
+        ? { character: pileOf(who.character.id), isOver: hasEnded(inPlay) }
+        : null
   }
 }
 
-export const nameOf = ({ character, build }: CampaignOwner): string =>
-  `${character ?? ''}|${build ?? ''}`
+/** Apart while it is asked, or the answer to it would look like the end of the campaign just now. */
+export const nameOf = ({ character, build, asked }: CampaignOwner): string =>
+  `${asked ? `?${asked.character}` : (character ?? '')}|${build ?? ''}`
 
 export function answerFor(
   file: CampaignFile | null,
-  { character, build, broughtAt }: CampaignOwner,
+  { character, build, broughtAt, asked }: CampaignOwner,
   person: LevelingPerson
 ): SaidCampaign {
-  if (!file) {
-    return null
+  const askedSaid = asked ? (file?.of?.[asked.character] ?? (asked.isOver ? 'done' : null)) : null
+  if (askedSaid || !file) {
+    return askedSaid
   }
   const { answer = null, at, of = {}, last = {} } = file
   const own = character === null ? undefined : of[character]
@@ -89,10 +103,10 @@ export function answerFor(
 
 export function withAnswer(
   file: CampaignFile | null,
-  { character, build }: CampaignOwner,
+  { character, build, asked }: CampaignOwner,
   answer: Answer
 ): CampaignFile {
-  const whose = character ?? build
+  const whose = character ?? asked?.character ?? build
   return whose === null
     ? { ...file, version: 1, answer }
     : {

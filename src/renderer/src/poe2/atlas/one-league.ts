@@ -61,19 +61,59 @@ export function heldBy(who: readonly (string | null)[], lines: Lines): Held {
   return held
 }
 
-/** How many of these points no path of `all` ties to the start. The game writes nothing of the points it
- *  gives, so they never cut a path. */
+/** The points that a path of `all` ties to the start. The game writes nothing of the points it gives, so
+ *  they never cut a path. */
+function tiedIn(tree: AtlasGraph, all: Held): ReadonlySet<number> {
+  const free = Object.values(tree.nodes).flatMap(({ id, point }) => (point === 'free' ? [id] : []))
+  return new Set(connectedPoints(tree, [...(all.get(tree.id) ?? []), ...free]))
+}
+
+/** How many of these points no path of `all` ties to the start. */
 function looseIn(trees: readonly AtlasGraph[], points: Held, all: Held): number {
   return trees.reduce((loose, tree) => {
     const own = [...(points.get(tree.id) ?? [])].filter(
       (id) => isAtlasPoint(tree, id) && !tree.starts.includes(id)
     )
-    const free = Object.values(tree.nodes).flatMap(({ id, point }) =>
-      point === 'free' ? [id] : []
-    )
-    const tied = new Set(connectedPoints(tree, [...(all.get(tree.id) ?? []), ...free]))
+    const tied = tiedIn(tree, all)
     return loose + own.filter((id) => !tied.has(id)).length
   }, 0)
+}
+
+type Players = readonly (string | null)[]
+
+/** Whether one of these points, which their own do not tie to the start, was tied by those of `all` when it
+ *  was taken. A way the others took later explains nothing: the log of these may be cut, and the others be
+ *  of a newer league. Only the last time each point was taken is known: one given back before that was
+ *  already there. */
+function tookThrough(
+  trees: readonly AtlasGraph[],
+  lines: Lines,
+  these: Players,
+  all: Players
+): boolean {
+  const theirs = heldBy(these, lines)
+  return trees.some((tree) => {
+    const own = lines.filter((line) => line.tree === tree.id && all.includes(line.who))
+    const tied = tiedIn(tree, theirs)
+    const isLoose = ({ who, point, taken }: AtlasHeard): boolean =>
+      taken && these.includes(who) && isAtlasPoint(tree, point) && !tied.has(point)
+    const seen = new Set<string>()
+    const held = new Set<number>()
+    for (const { who, point, taken } of own) {
+      if (!taken && !seen.has(`${who} ${point}`)) {
+        held.add(point)
+      }
+      seen.add(`${who} ${point}`)
+    }
+    return own.some((line) => {
+      if (line.taken) {
+        held.add(line.point)
+      } else {
+        held.delete(line.point)
+      }
+      return isLoose(line) && tiedIn(tree, new Map([[tree.id, held]])).has(line.point)
+    })
+  })
 }
 
 /** Of `others`, the ones without whose points these, or theirs without these, do not reach the start.
@@ -87,10 +127,16 @@ export function partnersOf(
 ): readonly string[] {
   const isTiedBy = (who: readonly string[]): boolean => {
     const unknown = nobody([...mine, ...who])
-    const all = heldBy([...mine, ...who, ...unknown], lines)
+    const both = [...mine, ...who, ...unknown]
+    const all = heldBy(both, lines)
     return [mine, who].some((side) => {
-      const own = heldBy([...side, ...unknown], lines)
-      return looseIn(trees, own, own) > 0 && looseIn(trees, own, all) === 0
+      const these = [...side, ...unknown]
+      const own = heldBy(these, lines)
+      return (
+        looseIn(trees, own, own) > 0 &&
+        looseIn(trees, own, all) === 0 &&
+        tookThrough(trees, lines, these, both)
+      )
     })
   }
   const able = others.filter((who) => !hasTakenAgain(who, mine, lines))

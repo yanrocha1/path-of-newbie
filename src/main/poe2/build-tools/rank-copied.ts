@@ -52,6 +52,8 @@ const WHY: Partial<Record<NonNullable<CopiedResult['why']>, string>> = {
   'no-open-socket': 'there is no open jewel socket in their tree',
   'worn-unknown': 'the app does not know the item they wear there',
   'not-counted': 'it does something the numbers leave out',
+  'needs-main':
+    'it goes beside another weapon than the one they wear: it may be good with that one',
   'lines-missed': 'some of its lines were not understood',
   'loses-skill': 'they would lose a skill that comes from what they wear',
   'changes-tree': 'it changes the passive tree',
@@ -109,6 +111,10 @@ function itemText(item: ListedCopy): string {
         : GROUP[group],
     isUnsure(item) && 'one of the two items does something the numbers leave out',
     place && `goes in ${place.slot}${place.out ? `, in place of ${plainName(place.out)}` : ''}`,
+    place?.outToo &&
+      `${place.emptyHand ? '' : 'it takes both hands: '}${plainName(place.outToo)} comes off too, and the numbers count that`,
+    place?.emptyHand &&
+      'the numbers leave the other hand empty: it may do better with something there',
     damage !== null &&
       `damage ${percent(damage)}${result?.damageSkill ? ` (of the skill ${result.damageSkill} alone)` : ''}`,
     toughness !== null && `effective life ${percent(toughness)}`,

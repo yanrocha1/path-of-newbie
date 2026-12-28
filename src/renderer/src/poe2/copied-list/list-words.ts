@@ -184,11 +184,17 @@ export function sayPlace({ place }: ListedCopy, { t }: Poe2Texts): string | null
 /** The piece of the person that would come off. */
 export function sayInstead(item: ListedCopy, { t }: Poe2Texts): string | null {
   const { place, rank } = item
-  return place && rank !== null
-    ? place.out
-      ? t('listInstead', { name: shortName(place.out) })
-      : t('listInEmpty')
-    : null
+  if (!place || rank === null) {
+    return null
+  }
+  if (!place.out) {
+    return t('listInEmpty')
+  }
+  const name = shortName(place.out)
+  const said = place.outToo
+    ? t('listInsteadBoth', { name, other: shortName(place.outToo) })
+    : t('listInstead', { name })
+  return place.emptyHand ? `${said}, ${t('listEmptyHand')}` : said
 }
 
 /** What its own card warns of: what they would be short of with it, and what the numbers leave out. */

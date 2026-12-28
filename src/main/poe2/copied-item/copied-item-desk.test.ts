@@ -274,7 +274,7 @@ describe.runIf(process.platform === 'win32')('what a young character is told', (
       reasons: []
     })
     const bow = await judge(copied('Bows', 'Composite Bow', 20, '60% increased Physical Damage'))
-    expect(bow.result.answer).toBe('other-build')
+    expect(bow.result.answer).toBe('not-better')
   }, 60_000)
 
   describe('with a skill of its own in each weapon set', () => {

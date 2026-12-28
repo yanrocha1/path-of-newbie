@@ -54,6 +54,10 @@ const EARLIEST_END = 50
 
 type Where = Pick<LevelingPlan, 'now' | 'nowFrom' | 'backIn' | 'over'>
 
+/** The game itself shows that the campaign is over. */
+export const hasEnded = ({ level, act }: Pick<LevelingPerson, 'level' | 'act'>): boolean =>
+  act === ENDGAME_ACT || (level ?? 0) >= SURELY_OVER
+
 /** The act they are in. The app may have begun to read the areas only now, with the person back in an
  *  early one: an act far behind their level is not their highest. */
 export function whereOf(person: LevelingPerson, said: SaidCampaign): Where {
@@ -61,7 +65,7 @@ export function whereOf(person: LevelingPerson, said: SaidCampaign): Where {
   const byLevel = level === null ? null : actOfLevel(level)
   const isBehind = act !== null && byLevel !== null && byLevel - act > 1
   const game = isBehind ? null : act
-  const isOver = act === ENDGAME_ACT || (level ?? 0) >= SURELY_OVER
+  const isOver = hasEnded(person)
   // Said of another character: the level of this one is still far from the end.
   const isOfAnother = level !== null && level < EARLIEST_END
   if (isOver || (said === 'done' && !isOfAnother)) {

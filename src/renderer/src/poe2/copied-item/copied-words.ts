@@ -39,6 +39,7 @@ const WHY: Readonly<Record<Why, TextKey>> = {
   'loses-skill': 'copiedLosesSkill',
   'changes-tree': 'copiedChangesTree',
   'other-weapon': 'copiedOtherBuild',
+  'needs-main': 'copiedNeedsMain',
   'wrong-slot': 'copiedOtherBuild',
   'other-set': 'copiedOtherSet',
   // Said with the lines themselves.
@@ -145,6 +146,16 @@ const AGAINST = {
   put: 'copiedInPlaceOfMine',
   only: 'copiedAgainstMine'
 } as const satisfies Record<string, TextKey>
+const AGAINST_BOTH = {
+  put: 'copiedInPlaceOfBoth',
+  only: 'copiedAgainstBoth'
+} as const satisfies Record<string, TextKey>
+
+/** The numbers leave the other hand empty, and say so: a one-handed piece is rarely worn alone. */
+const AGAINST_TWO_HANDED = {
+  put: 'copiedInPlaceOfTwoHanded',
+  only: 'copiedAgainstTwoHanded'
+} as const satisfies Record<string, TextKey>
 
 /** Which piece of the person it was compared with. `put` when it may take that place. */
 function sayAgainst(
@@ -152,7 +163,19 @@ function sayAgainst(
   { t }: Poe2Texts,
   as: 'put' | 'only' = 'only'
 ): string {
-  return against && place?.out ? t(AGAINST[as], { name: shortName(place.out) }) : ''
+  if (!against || !place?.out) {
+    return ''
+  }
+  const name = shortName(place.out)
+  const other = place.outToo && shortName(place.outToo)
+  if (place.emptyHand) {
+    const said = other
+      ? t(as === 'put' ? 'copiedInPlaceOfPair' : 'copiedAgainstPair', { name, other })
+      : t(AGAINST_TWO_HANDED[as], { name })
+    // First, for a small card cuts the end.
+    return `${t('copiedEmptyHand')} ${said}`
+  }
+  return other ? t(AGAINST_BOTH[as], { name, other }) : t(AGAINST[as], { name })
 }
 
 const setOf = ({ slot }: CopiedPlace): number => (slot.endsWith('Swap') ? 2 : 1)

@@ -314,6 +314,21 @@ it('says nothing of what lacks an attribute or takes an empty place', async () =
   expect(found.only).toEqual([['Weapon 1']])
 })
 
+it('says nothing when the engine does not know the other piece that comes off with it', async () => {
+  keep('Lich', 1)
+  const { judged, numbers } = DAMAGE
+  const places = [{ ...judged.places[0]!, outToo: 'Old Focus' }]
+  const knowing = (unknownPlaces: readonly string[]): CopiedPiece => ({
+    ...DAMAGE,
+    judged: { ...judged, places },
+    numbers: { ...numbers!, unknownPlaces }
+  })
+  found.pieces.set('Lich', knowing(['Boots']))
+  expect(await after(others().tried.find(wand(), now()))).not.toBeNull()
+  found.pieces.set('Lich', knowing(['Weapon 2']))
+  expect(await after(others().tried.find(wand(), now()))).toBeNull()
+})
+
 it('never makes the next copied item wait: it stops at the question being asked, and begins again', async () => {
   keep('Lich', 1)
   found.pieces.set('Lich', DAMAGE)

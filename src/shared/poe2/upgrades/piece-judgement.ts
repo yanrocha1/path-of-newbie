@@ -71,7 +71,9 @@ export function noPlaceReason(
   if (name === null) {
     return 'not-recognised'
   }
-  const refused = places.flatMap((one) => (one.refused ? [one.refused] : []))[0]
+  const all = places.flatMap((one) => (one.refused ? [one.refused] : []))
+  // A place that only cannot be measured says more than one where it does not serve.
+  const refused = all.find((one) => one !== 'other-weapon' && one !== 'level') ?? all[0]
   if (refused && refused !== 'level') {
     return refused
   }

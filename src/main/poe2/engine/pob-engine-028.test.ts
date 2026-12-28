@@ -89,9 +89,11 @@ describe.runIf(process.platform === 'win32')('what 0.28.0 renamed', () => {
 
   it('takes a staff and a quarterstaff for different weapons', async () => {
     await controller.loadBuild(build('Gothic Quarterstaff', ''))
-    expect((await judge(copied('Staves', 'Ashen Staff', '+5 to Strength')))?.answer).toBe(
-      'other-build'
-    )
+    // With no skill in the build, all it does is hit with the weapon in use, and that goes with it.
+    expect(await judge(copied('Staves', 'Ashen Staff', '+5 to Strength'))).toMatchObject({
+      answer: 'cannot-tell',
+      reason: 'loses-skill'
+    })
   }, 60_000)
 
   it('keeps a piece saved with a base name PoB forgot it renamed', async () => {

@@ -101,3 +101,102 @@ const last = (more: Partial<Parameters<typeof inApp>[0]> = {}) =>
   inApp({ tab: 'shop', asksSite: true, card: null, lastValues: values, ...more })
 export const lastValues = last()
 export const lastValuesEnglish = last({ language: 'en' })
+
+// A two-handed weapon for who holds a one-handed one and a shield.
+const GREATCLUB: CopiedItemCard = {
+  ...CARD,
+  id: 'invented-greatclub',
+  head: {
+    name: 'Doom Crack',
+    base: 'Felled Greatclub',
+    kind: 'twoHandMace',
+    rarity: 'rare',
+    unusable: false
+  },
+  text: 'Item Class: Two Hand Maces\r\nRarity: Rare\r\nDoom Crack\r\nFelled Greatclub',
+  result: {
+    ...CARD.result!,
+    answer: 'trade-off',
+    why: null,
+    against: 'mine',
+    place: {
+      slot: 'Weapon 1',
+      out: 'Storm Song, Wooden Club',
+      outToo: 'Dusk Ward, Splintered Tower Shield',
+      skill: null
+    },
+    reasons: [
+      { is: 'number', what: 'damage', minion: false, before: 1210, after: 1740, better: true },
+      { is: 'number', what: 'life', minion: false, before: 1490, after: 1400, better: false }
+    ]
+  }
+}
+export const twoHands = shown(GREATCLUB)
+export const twoHandsEnglish = shown(GREATCLUB, 'en')
+export const twoHandsNot = shown({
+  ...GREATCLUB,
+  result: { ...GREATCLUB.result!, answer: 'not-better' }
+})
+export const overTwoHands = overTheGame(GREATCLUB, 'dark')
+
+// And the other way round: the weapon in use takes both hands, and what is copied takes one.
+const { reasons: _reasons, ...COMPARED } = GREATCLUB.result!
+const ONE_CLUB: CopiedItemCard = {
+  ...CARD,
+  id: 'invented-club',
+  head: { name: 'Storm Song', base: 'Wooden Club', kind: 'mace', rarity: 'rare', unusable: false },
+  text: 'Item Class: One Hand Maces\r\nRarity: Rare\r\nStorm Song\r\nWooden Club',
+  result: {
+    ...COMPARED,
+    answer: 'not-better',
+    place: { slot: 'Weapon 1', out: 'Doom Crack, Felled Greatclub', emptyHand: true, skill: null },
+    reasons: [
+      { is: 'number', what: 'damage', minion: false, before: 1740, after: 1210, better: false }
+    ],
+    sale: { answer: 'vendor', why: 'nothing-wanted' }
+  }
+}
+/** With the bow goes its quiver: the longest thing said of what comes off. */
+const FOR_PAIR: CopiedItemCard = {
+  ...ONE_CLUB,
+  id: 'invented-pair',
+  result: {
+    ...ONE_CLUB.result!,
+    place: {
+      slot: 'Weapon 1',
+      out: 'Doom Thunder, Crude Bow',
+      outToo: 'Dusk Feather, Broadhead Quiver',
+      emptyHand: true,
+      skill: null
+    }
+  }
+}
+const NEEDS_MAIN: CopiedItemCard = {
+  ...ONE_CLUB,
+  id: 'invented-quiver',
+  head: {
+    name: 'Dusk Feather',
+    base: 'Broadhead Quiver',
+    kind: 'quiver',
+    rarity: 'rare',
+    unusable: false
+  },
+  text: 'Item Class: Quivers\r\nRarity: Rare\r\nDusk Feather\r\nBroadhead Quiver',
+  result: {
+    ...COMPARED,
+    answer: 'cannot-tell',
+    why: 'needs-main',
+    against: null,
+    place: null,
+    reasons: []
+  }
+}
+export const oneHand = shown(ONE_CLUB)
+export const oneHandEnglish = shown(ONE_CLUB, 'en')
+export const overOneHand = overTheGame(ONE_CLUB, 'dark')
+export const forPair = shown(FOR_PAIR)
+export const forPairSold = shown({ ...FOR_PAIR, worth: RANGE })
+export const forPairEnglish = shown(FOR_PAIR, 'en')
+export const overForPair = overTheGame(FOR_PAIR, 'dark')
+export const needsMain = shown(NEEDS_MAIN)
+export const needsMainEnglish = shown(NEEDS_MAIN, 'en')

@@ -9,7 +9,14 @@ import {
   type CopiedResult
 } from '../../../shared/poe2/copied-item'
 import type { Poe2JudgedPlace, Poe2PieceAnswer } from '../../../shared/poe2/engine'
-import { isJewelSlot, placeUnknown, type Held, type OwnPlace } from '../../../shared/poe2/live'
+import {
+  isJewelSlot,
+  isOwnSlot,
+  placeUnknown,
+  type Held,
+  type OwnPlace,
+  type OwnSlot
+} from '../../../shared/poe2/live'
 import { unreadableText } from '../../../shared/poe2/upgrades'
 import type { CopiedPiece } from '../engine/build-copied-piece'
 
@@ -20,9 +27,17 @@ export type KeptPiece = {
   readonly kind: CopiedKind | null
 }
 
-export const placeOf = ({ slot, out, otherSetSkill }: Poe2JudgedPlace): CopiedPlace => ({
+export const placeOf = ({
   slot,
   out,
+  outToo,
+  emptyHand,
+  otherSetSkill
+}: Poe2JudgedPlace): CopiedPlace => ({
+  slot,
+  out,
+  ...(outToo && { outToo }),
+  ...(emptyHand && { emptyHand }),
   skill: otherSetSkill
 })
 
@@ -30,6 +45,26 @@ export const placeOf = ({ slot, out, otherSetSkill }: Poe2JudgedPlace): CopiedPl
 export const against = ({ out }: Poe2JudgedPlace): CopiedResult['against'] => (out ? 'mine' : null)
 
 const MOST_SHOWN = 3
+
+const otherHand = (slot: string): string =>
+  slot.includes('1') ? slot.replace('1', '2') : slot.replace('2', '1')
+
+/** The place it goes in and, when both hands change, the other one. */
+export const placesCompared = ({
+  slot,
+  outToo,
+  emptyHand
+}: Pick<Poe2JudgedPlace, 'slot' | 'outToo' | 'emptyHand'>): readonly string[] =>
+  outToo || emptyHand ? [slot, otherHand(slot)] : [slot]
+
+/** The other hand, when what comes off there is of the build and not something the person said they wear. */
+export function unsaidHand(
+  place: Pick<Poe2JudgedPlace, 'slot' | 'outToo'>,
+  kept: readonly KeptPiece[]
+): OwnSlot | null {
+  const other = otherHand(place.slot)
+  return place.outToo && isOwnSlot(other) && !kept.some(({ slot }) => slot === other) ? other : null
+}
 
 const COMPARED: readonly Poe2PieceAnswer[] = [
   'better',
@@ -47,8 +82,11 @@ export function unknownWorn(
   kept: readonly KeptPiece[]
 ): string | null {
   const [best] = judged.places
-  return best && COMPARED.includes(judged.answer) && numbers?.unknownPlaces?.includes(best.slot)
-    ? (kept.find(({ slot }) => slot === best.slot)?.name ?? null)
+  const unknown = (best ? placesCompared(best) : []).find((place) =>
+    numbers?.unknownPlaces?.includes(place)
+  )
+  return unknown && COMPARED.includes(judged.answer)
+    ? (kept.find(({ slot }) => slot === unknown)?.name ?? null)
     : null
 }
 
@@ -84,7 +122,10 @@ export function unknownPlace(
 /** What the item gives and how far it goes towards the build's piece, which is never called today's. */
 export function aloneResult(
   text: string,
-  where: Pick<NonNullable<CopiedResult['alone']>, 'slot' | 'why'>,
+  where: Pick<NonNullable<CopiedResult['alone']>, 'slot' | 'why'> & {
+    /** Where the item itself goes, when it is not the place nothing is known of. */
+    readonly goes?: OwnSlot
+  },
   has: {
     readonly build: Poe2Build | null
     readonly itemSetId: string | null
@@ -94,7 +135,7 @@ export function aloneResult(
   const { build, level } = has
   const setId = has.itemSetId ?? (build && savedSelection(build).itemSetId)
   const slots = build?.sets.items.find(({ id }) => id === setId)?.slots
-  const goal = (where.slot && slots?.[where.slot]) || null
+  const goal = (where.slot && slots?.[where.goes ?? where.slot]) || null
   const asks = levelAsked(text)
   const needs: CopiedResult['needs'] =
     asks !== null && level !== null && asks > level ? [{ is: 'level', asks, has: level }] : []
@@ -104,7 +145,7 @@ export function aloneResult(
     ...(where.why === 'jewel'
       ? jewelByItself(text, MOST_SHOWN - needs.length)
       : itemByItself(text, where, goal)),
-    place: where.slot && { slot: where.slot, out: null, skill: null },
+    place: where.slot && { slot: where.goes ?? where.slot, out: null, skill: null },
     needs
   }
 }

@@ -87,7 +87,7 @@ it.each([
 
 it('sends the person to look at the price when it does not know whether it sells', () => {
   show({ answer: 'not-better', sale: { answer: 'cannot-tell', why: 'nothing-wanted' }, search })
-  expect(answer()).toBe('Não serve para a sua build')
+  expect(answer()).toBe('Não melhora a sua build')
   expect(screen.getByRole('status').textContent).toContain('não sabe se outra pessoa pagaria')
   expect(screen.getByRole('button', { name: 'Ver parecidos no navegador' })).toBeTruthy()
 })
@@ -252,18 +252,22 @@ it.each<Partial<CopiedResult>>([
   { answer: 'not-better', sale: { answer: 'cannot-tell', why: 'nothing-wanted' } },
   { answer: 'not-better', sale: null }
 ])('says first that it does not suit, and only then what is missing: %o', (result) => {
+  const [pt, en] =
+    result.answer === 'other-build'
+      ? ['Não serve para a sua build', 'It is not for your build']
+      : ['Não melhora a sua build', 'It does not improve your build']
   show({ ...result, needs: [LEVEL] })
-  expect(answer()).toBe('Não serve para a sua build')
+  expect(answer()).toBe(pt)
   expect(screen.getByRole('status').textContent).toMatch(
-    /^Não serve para a sua buildPede nível 90você: 40O app não sabe/
+    new RegExp(`^${pt}Pede nível 90você: 40O app não sabe`)
   )
   cleanup()
   show({ ...result, needs: [{ is: 'game' }] }, 'en')
-  expect(answer()).toBe('It is not for your build')
+  expect(answer()).toBe(en)
   expect(screen.getByRole('status').textContent).toContain('The game says you lack level')
   cleanup()
   show({ ...result, needs: [{ is: 'lack', what: 'str', missing: 25 }] })
-  expect(answer()).toBe('Não serve para a sua build')
+  expect(answer()).toBe(pt)
   expect(screen.getByRole('status').textContent).toContain('Faltam 25 de ForçaSem isso,')
 })
 

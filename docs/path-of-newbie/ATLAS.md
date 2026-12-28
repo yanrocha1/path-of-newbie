@@ -245,16 +245,22 @@ Ao converter o guia: a rota de quem o escreveu vai em `routes`, como rota pronta
 
 Com o app acompanhando o jogo, cada ponto do Atlas tomado ou devolvido no jogo muda no app na hora. Ao abrir, o app também recupera o que já estava no registro, uma vez só, mesmo de antes desta versão.
 
-**No programa principal** (`live/atlas-lines.ts`): a linha é a mesma dos pontos da árvore do personagem, reconhecida pelo campo `log`. Conversa não passa, e nada dela é lido, guardado ou mostrado. As linhas ficam em `poe2-live.json`, no campo `atlas`, com a versão do Atlas; se ela muda, o registro é lido de novo do começo. Cada linha é do personagem que jogava. Quando o registro não diz quem era, a linha fica sem dono.
+**No programa principal** (`live/atlas-lines.ts`): a linha é a mesma dos pontos da árvore do personagem, reconhecida pelo campo `log`. Conversa não passa, e nada dela é lido, guardado ou mostrado. Um `atlas.json` próprio sem o campo `log` é lido uma vez só. As linhas ficam em `poe2-live.json`, no campo `atlas`, com a versão do Atlas; se ela muda, o registro é lido de novo do começo. Cada linha é do personagem que jogava. Quando o registro não diz quem era, a linha fica sem dono.
 
 **Na janela** (`follow-game.ts` escolhe as linhas, `atlas-from-game.ts` aplica):
 
 - **De quem é:** vale a regra de "Um Atlas para cada build". Entram as linhas dos personagens das builds que usam o Atlas aberto. Enquanto o app pergunta de quem é o Atlas, ou oferece continuar em outro, nada é marcado.
 - **Dois personagens na mesma build:** só se juntam se a pessoa disse que os dois são dela. Sem isso, vale o que jogou por último. Se os dois tomaram o mesmo ponto sem ninguém devolver, são de ligas diferentes, e o mais antigo fica de fora.
-- **Linha sem dono:** só entra quando há uma build só e nenhum outro personagem.
+- **Uma liga, um Atlas** (`one-league.ts`, `share-atlas.ts`): os personagens da mesma liga usam o mesmo Atlas no jogo, mesmo de classes diferentes. Quando os pontos de um só se ligam ao começo passando pelos do outro, e nenhum ponto foi tomado pelos dois sem ser devolvido, o app oferece usar um Atlas só. Até a resposta, os pontos do outro não são marcados, e a rota não os pede nem os conta como faltando (`held`, em `game-in-atlas.ts`). No mapa eles têm um contorno tracejado, e a pergunta fica embaixo do quadro ao lado, no lugar da pergunta da opção. Com o "sim", os dois Atlas viram um: o que a pessoa marcou em cada um fica, a rota da tela continua, e a outra vai para as rotas guardadas. As respostas que faltavam vêm do outro Atlas. Os personagens ficam em `players`, no Atlas. Com o "não", o par fica em `apart`, no arquivo, e a pergunta não volta.
+
+  ![A pergunta](visual/atlas-novo/um-atlas-so-pergunta-1440x900.webp)
+  ![Depois do sim](visual/atlas-novo/um-atlas-so-depois-do-sim-1440x900.webp)
+
+- **Ponto tomado de novo:** se o personagem toma um ponto que já está aqui e ninguém devolveu, é outra liga, ou a chave dele mudou e a devolução sumiu do registro. O app para de marcar, avisa em uma linha e oferece começar um Atlas vazio ou dizer que é o mesmo.
+- **Linha sem dono:** só entra quando todos os personagens que podem estar no fim de jogo usam este Atlas.
 - **O que a pessoa marcou à mão nunca sai por causa do registro.** O jogo só tira o ponto que ele mesmo marcou ou confirmou. Um ponto só marcado à mão e devolvido no jogo continua marcado, e a pessoa o tira na tela.
 - **Linha velha não volta.** Cada ponto guarda a última linha seguida (`game`, em cada árvore). Se a pessoa tira o ponto depois, ele fica fora até o jogo dizer algo novo. Apagar o registro não muda nada.
-- **Registro cortado:** se o ponto está longe dos outros e só há um caminho até ele, o caminho entra junto. Com dois caminhos, entra só o ponto.
+- **Registro cortado:** se o ponto está longe dos outros e só há um caminho até ele, o caminho entra junto. Com dois caminhos, entra só o ponto. A data que o registro já deu a um ponto do caminho nunca é trocada por uma mais velha. Enquanto o app pergunta se o Atlas é um só, nada é completado passando pelos pontos do outro.
 - **Ponto de escolha:** o jogo não diz a opção. O ponto entra sem ela, e a rota segue adiante. Uma rota feita depois, que peça a opção daquele ponto, volta a perguntar.
 - **Desfazer** volta o que a pessoa fez, e o que o jogo disse continua.
 

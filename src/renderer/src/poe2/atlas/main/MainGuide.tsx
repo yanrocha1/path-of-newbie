@@ -2,9 +2,11 @@ import { useMemo, useRef, useState } from 'react'
 import { findAtlasPoints } from '../../../../../shared/poe2/atlas'
 import { useText } from '../../i18n/use-text'
 import { Icon } from '../../shell/Icon'
+import { AtlasGameQuestion } from '../AtlasGameQuestion'
 import { AtlasNotices } from '../AtlasNotices'
 import { AtlasPartHead } from '../AtlasNextStep'
 import { undoAtlas } from '../atlas-progress'
+import { useGameInAtlas } from '../game-in-atlas'
 import { useAtlasWords } from '../use-atlas-words'
 import { AskedOption } from './AskedOption'
 import { MainFinish } from './MainFinish'
@@ -97,6 +99,8 @@ export function MainGuide(props: {
   const { t } = useText()
   const { atlas, openId, copied, making, onOpen } = props
   const { tree, next, left, canUndo } = atlas
+  // One question at a time, and whose the points are comes first.
+  const isAsked = useGameInAtlas(({ question }) => question !== null)
   const [asked, setAsked] = useState('')
   /** The point whose other options are in sight. */
   const [listOf, setListOf] = useState<number | null>(null)
@@ -173,7 +177,11 @@ export function MainGuide(props: {
             </>
           ))}
       </div>
-      {making ? null : <AskedOption atlas={atlas} onOpen={open} />}
+      {making ? null : isAsked ? (
+        <AtlasGameQuestion isAside />
+      ) : (
+        <AskedOption atlas={atlas} onOpen={open} />
+      )}
     </div>
   )
 }

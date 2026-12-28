@@ -1,3 +1,4 @@
+import { mayHaveAtlas } from '../../../shared/poe2/live/endgame-level'
 import type { AtlasLine } from './atlas-lines'
 import {
   doubtChange,
@@ -10,7 +11,7 @@ import {
 } from './character-thread'
 import { enteredAt, type LevelAt } from './entered-at'
 import type { PassivePoints } from './passive-points'
-import { mayHaveAtlas, ReachedBook } from './reached'
+import { ReachedBook } from './reached'
 import { GainsBook } from './set-gains'
 import type { LiveAnswers, LiveDoubt, Rebuilt, RebuiltCharacter } from './rebuilt'
 import {

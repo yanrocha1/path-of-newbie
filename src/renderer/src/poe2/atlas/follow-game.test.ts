@@ -1,14 +1,9 @@
 import { afterEach, beforeEach, expect, it } from 'vitest'
-import type { Poe2Build, Poe2KeptBuild } from '../../../../shared/poe2/build'
-import { LIVE_OFF, type AtlasHeard, type LiveOption } from '../../../../shared/poe2/live'
 import { onlyWayTo, planSteps, stepsLeft, type AtlasGraph } from '../../../../shared/poe2/atlas'
-import { useBuild } from '../build/current-build'
-import { tellKept } from '../build/kept-builds'
 import { useLive } from '../live/live-store'
 import { usePoe2Preferences } from '../preferences/preferences-store'
 import { useAtlasData } from './atlas-data'
 import { toldByGame } from './atlas-from-game'
-import { atlasOwner } from './atlas-owner'
 import { changeAtlas, placePath, treeProgress, undoAtlas } from './atlas-progress'
 import { offerRoute, putInUse } from './atlas-routes'
 import {
@@ -16,12 +11,12 @@ import {
   chooseAtlas,
   currentAtlasId,
   forgetAtlasAnswers,
-  settleAtlas,
   startEmptyAtlas,
   useAtlasStore
 } from './atlas-store'
 import { bothAtlases } from './both-atlases.test-support'
 import { followGameInAtlas } from './follow-game'
+import { line, MONK, person, say, show, WITCH } from './game-lines.test-support'
 import { openPointsAgain, pretendPointsFile } from './pretend-points-file.test-support'
 
 const both = bothAtlases()
@@ -30,79 +25,6 @@ const steps = () => planSteps(treeProgress('main').plan)
 const placed = () => treeProgress('main').placed
 /** The first points of the recommended order: each touches the start or one before it. */
 let P: readonly number[]
-
-const build = (fileName: string, className: string): Poe2Build => ({
-  schemaVersion: 1,
-  character: {
-    className,
-    ascendancy: 'None',
-    level: 80,
-    mainSocketGroup: 1,
-    targetVersion: ''
-  },
-  source: { kind: 'file', importedAt: `2026-12-01 ${fileName}`, fileName },
-  sets: {
-    items: [],
-    activeItemSetId: '1',
-    skills: [],
-    activeSkillSetId: '1',
-    trees: [],
-    activeTreeIndex: 1,
-    configs: [],
-    activeConfigSetId: '1'
-  },
-  savedFileStats: { kind: 'saved-in-file', calculatedNow: false, stats: {} },
-  notes: { trust: 'untrusted-third-party', text: '' }
-})
-const WITCH = build('A.xml', 'Witch')
-const MONK = build('B.xml', 'Monk')
-const keptOf = (one: Poe2Build, current: boolean, characters: string[] = []): Poe2KeptBuild => ({
-  id: one.character.className,
-  current,
-  name: '',
-  label: '',
-  origin: { kind: 'file', from: '' },
-  className: one.character.className,
-  ascendancy: null,
-  level: 80,
-  characters,
-  refused: [],
-  marked: null,
-  usedAt: 0,
-  broughtAt: '',
-  owner: atlasOwner(one),
-  stage: null,
-  isPlanner: false,
-  guide: '',
-  parts: [],
-  reach: null
-})
-
-function show(
-  current: Poe2Build,
-  all: readonly Poe2Build[] = [current],
-  said: Record<string, string[]> = {}
-): void {
-  tellKept(all.map((one) => keptOf(one, one === current, said[one.character.className])))
-  useBuild.setState({ build: current, loaded: true })
-  settleAtlas()
-}
-
-const person = (id: string, className: LiveOption['className'] = 'witch'): LiveOption => ({
-  id,
-  className,
-  level: 80,
-  points: null
-})
-const line = (point: number, at: number, who: string | null = 'ana', taken = true): AtlasHeard => ({
-  who,
-  tree: 'main',
-  point,
-  taken,
-  at: `2026/12/01 10:00:${String(at).padStart(2, '0')}`
-})
-const say = (atlas: readonly AtlasHeard[], characters = [person('ana')]): void =>
-  useLive.setState({ state: { ...LIVE_OFF, on: true, characters, atlas } })
 
 let stop: () => void
 beforeEach(() => {
@@ -257,7 +179,8 @@ it('gives each build its own, and one Atlas to two builds only when the person s
   show(MONK, [WITCH, MONK])
   expect(placed()).toEqual([P[1]])
   chooseAtlas(witch)
-  expect(placed()).toEqual([P[0], P[1]])
+  // With one Atlas for both, a line of nobody known is of it too.
+  expect(placed()).toEqual([P[0], P[1], P[2]])
   startEmptyAtlas()
   expect(placed()).toEqual([P[1]])
 })

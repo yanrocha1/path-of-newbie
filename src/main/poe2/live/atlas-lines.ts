@@ -31,6 +31,20 @@ export function atlasIdsOf({ version, trees }: AtlasPackage): AtlasIds | null {
   return byLogId.size > 0 ? { version: `${version}/${byLogId.size}`, byLogId } : null
 }
 
+/** Looks for them once: a person's own Atlas may not have them, and its file is read whole. Undefined is
+ *  a file that did not open, which is tried again. */
+export function idsOnce(
+  load: () => Promise<AtlasIds | null | undefined>
+): () => Promise<AtlasIds | null> {
+  let ids: AtlasIds | null | undefined
+  return async () => {
+    if (ids === undefined) {
+      ids = await load()
+    }
+    return ids ?? null
+  }
+}
+
 /** Many times what a person moves in a league. */
 const MOST_LINES = 5000
 

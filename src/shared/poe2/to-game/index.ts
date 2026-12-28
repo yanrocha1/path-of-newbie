@@ -3,7 +3,9 @@ import type { StatId } from '../highlight-targets'
 
 export const POE2_TO_GAME_CHANNELS = {
   look: 'poe2-to-game:look',
-  save: 'poe2-to-game:save'
+  save: 'poe2-to-game:save',
+  choices: 'poe2-to-game:choices',
+  choose: 'poe2-to-game:choose'
 } as const
 
 /** What the engine measured when the person accepted a swap that brought this. */
@@ -15,6 +17,8 @@ export type ToGameWhy =
   /** Written by whoever made the build, in the file it came from. */
   | { readonly from: 'author'; readonly text: string }
   | null
+
+const WAYS = ['game', 'folder', 'same', 'replace', 'beside', 'follow'] as const
 
 type Stay = {
   /** Names the entry, for its words to come back to it. */
@@ -83,6 +87,8 @@ export type ToGameLook = {
   readonly id: string
   readonly name: string
   readonly stages: readonly ToGameStage[]
+  /** The build does not say when each point is taken: the levels are the app's guess. */
+  readonly isGuessed: boolean
   readonly points: readonly ToGamePoint[]
   /** By the point's English name: the swaps name points, not numbers. */
   readonly pointGains: Readonly<Record<string, readonly ToGameGain[]>>
@@ -91,36 +97,68 @@ export type ToGameLook = {
   readonly skills: readonly ToGameSkill[]
   readonly items: readonly ToGameItem[]
   readonly left: ToGameLeft
-  /** The file the app wrote before for this character. Its folder stays with the main process. */
-  readonly written: { readonly fileName: string; readonly isOld: boolean } | null
+  /** The file the app wrote before for this build. Its folder stays with the main process. */
+  readonly written: ToGameWritten | null
+  /** The game's own folder of builds was found: a file goes there with no window to pick one. */
+  readonly hasPlace: boolean
+  /** The app may offer to take it, once for each build and never after a no. */
+  readonly offers: boolean
+  /** The person did not turn off that their files go along with the build. */
+  readonly mayFollow: boolean
+}
+
+export type ToGameWritten = {
+  readonly fileName: string
+  readonly isOld: boolean
+  /** It goes along with the build by itself: the person took it to the game and did not turn it off. */
+  readonly follows: boolean
+  /** Somebody changed it after the app: it is only replaced when the person says so. */
+  readonly isTouched: boolean
 }
 
 /** Null without a build, or with one that has nothing the file could tell. */
 export type ToGameAnswer = ToGameLook | null
 
+/** Where the words about the whole build go, among those of the entries. */
+export const ABOUT_KEY = 'about'
+
 export type ToGameRequest = {
   readonly id: string
   /** The words of each entry, by its key. */
   readonly notes: Readonly<Record<string, string>>
-  /** `folder` opens the system's picker, `same` is the file written before, and the other two answer
-   *  what `save` asked last. */
-  readonly to: 'folder' | 'same' | 'replace' | 'beside'
+  /** `game` is the game's own folder, `folder` opens the system's picker, `same` is the file written
+   *  before, and `replace` and `beside` answer what `save` asked last. `follow` is the only one
+   *  nobody pressed: main takes it just for a file the person let go along. */
+  readonly to: (typeof WAYS)[number]
 }
 
 export type ToGameSaved =
-  | { readonly status: 'saved'; readonly fileName: string }
+  | { readonly status: 'saved'; readonly fileName: string; readonly isInGame: boolean }
   /** A file of this name is there, and the app did not write it as it is now. */
   | { readonly status: 'asks'; readonly fileName: string }
   | { readonly status: 'cancelled' | 'build-changed' | 'failed' }
 
+export const TO_GAME_CHOICES = [
+  'follow',
+  'no-follow',
+  /** It was on the screen. */
+  'offered',
+  'no-offer',
+  /** This one file stays as somebody left it, and no longer goes along. */
+  'leave-file'
+] as const
+export type ToGameChoice = (typeof TO_GAME_CHOICES)[number]
+export type ToGameChoices = { readonly follows: boolean }
+
 export type Poe2ToGameApi = {
   look: () => Promise<ToGameAnswer>
   save: (request: ToGameRequest) => Promise<ToGameSaved>
+  choices: () => Promise<ToGameChoices>
+  choose: (choice: ToGameChoice) => Promise<ToGameChoices>
 }
 
 const MOST_NOTES = 3_000
 const LONGEST_NOTE = 1_000
-const WAYS = ['folder', 'same', 'replace', 'beside'] as const
 
 /** A copy with only what a request has, or null. */
 export function toGameRequest(value: unknown): ToGameRequest | null {

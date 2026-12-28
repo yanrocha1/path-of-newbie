@@ -3,7 +3,7 @@ import { PRICE_CURRENCIES, type PriceCurrency } from '../prices/price-file'
 import type { AdValues } from './ad-values'
 import { isWorse, type Likeness } from './likeness'
 import type { TradeQuery } from './trade-link'
-import { ENOUGH_ALIKE, FAR_BELOW, trustOf, type Trusted } from './trust'
+import { ENOUGH_ALIKE, trustOf, type Trusted } from './trust'
 
 /** One thing for sale, as the site answers it, without anything that says who sells it. */
 export type Listed = {
@@ -74,6 +74,8 @@ const NEXT_TO_NOTHING = 1
 
 /** With the last of them this far, the cheapest are of who was in a hurry, or worse than the item. */
 const FAR = 2
+/** This far above two that may be bait, what is asked is said beside them. */
+const FAR_FROM_TWO = 5
 
 type Ask = {
   readonly asks: number
@@ -263,10 +265,13 @@ function rangeOf(
   const low = first.asks
   const inRange = [first]
   const isTwo = peopleFrom(ads, begins) < TOGETHER
+  // Two that may be bait: the ones above say the rest, but not one alone, whose number is no price.
+  const isDoubted = isTwo && rest.length > TOGETHER_OF_FEW
   for (const one of rest.slice(0, MOST_IN_RANGE - 1)) {
-    // With nobody near, or two that may be bait, what the next ones ask is all there is to say.
+    // With nobody near, what the next ones ask is all there is to say.
     const isEnough =
-      inRange.length >= FEW || (inRange.length === 2 && !(isTwo && one.asks > low * FAR_BELOW))
+      inRange.length >= FEW ||
+      (inRange.length === 2 && !(isDoubted && one.asks > low * FAR_FROM_TWO))
     if (isEnough && one.asks > inRange.at(-1)!.asks * IN_LINE) {
       break
     }

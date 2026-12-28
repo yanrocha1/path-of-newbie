@@ -45,6 +45,18 @@ Mesmas sementes, quando um ou dois anúncios muito abaixo dos outros deixaram de
 - O que passou a sair alto tem confiança baixa, sem preço para anunciar. O preço que o app manda anunciar erra igual ou menos, para os dois lados.
 - No mercado diferente o teste acusa o mesmo limite de antes.
 
+### Poucos baratos com a maioria acima do dobro: antes → depois
+
+Mesmas sementes, quando a confiança passou a ser baixa se metade dos lidos pede mais do dobro do começo (antes, cinco vezes). "Antes" é o "depois" da tabela acima. Baixo, Alto e quantos itens têm algum valor não mudaram.
+
+| Mercado   | Diz um preço | Preço abaixo de 70% | Preço acima do dobro |
+| --------- | ------------ | ------------------- | -------------------- |
+| Comum     | 45% → 41%    | 8% → 8%             | 7% → 6%              |
+| Diferente | 18% → 14%    | 4% → 3%             | 4% → 3%              |
+| Cheio     | 64% → 61%    | 23% → 22%           | 6% → 5%              |
+
+- O limite de três vezes também foi medido: diria preço em 44%, 16% e 63%, com os mesmos erros. Ficou o dobro, porque vender barato não tem volta.
+
 ## Mostrar menos do que vale: antes → depois
 
 "Baixo" é o valor mostrado (o meio da faixa, ou o número de "a partir de") abaixo de 70% do verdadeiro. "Alto" é acima do dobro. "No máximo" são os itens com duas linhas ou mais perto do máximo.

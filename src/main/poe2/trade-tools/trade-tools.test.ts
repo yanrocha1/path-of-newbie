@@ -576,14 +576,6 @@ describe('the most the player accepts to pay is not the price to reach', () => {
     expect(text).toContain('1 for sale, from 20 divine')
   })
 
-  it('of almost the same price takes what is bought at once', async () => {
-    const waits = { ...half, instant: false }
-    const atOnce = { ...half, id: idOf(4), name: 'Quick Loop', amount: 10.5 }
-    sell([dear, waits, atOnce])
-    const { offer } = await linkTo(20, open(), { ...JEWELS, instant_only: false })
-    expect(offer?.title).toBe('Quick Loop, Sapphire Ring')
-  })
-
   it('without lines goes by those of the item, not by any that costs less', async () => {
     sell([dear, half, poor])
     const { offer } = await linkTo(20, open(), { ...JEWELS, lines: [] })
@@ -682,13 +674,13 @@ describe('the most the player accepts to pay is not the price to reach', () => {
     expect(text).toMatch(/item level 75;.*; corrupted/)
   })
 
-  it('who has to be met comes in only when asked for, and the player is told', async () => {
+  it('who has to be met never comes in, in no search and in no link', async () => {
     sell([dear, { ...half, instant: false }])
-    expect((await linkTo(20, open(), JEWELS)).offer?.title).toContain('Dear Loop')
-    clock += 60_000
-    const { offer, text } = await linkTo(20, open(), { ...JEWELS, instant_only: false })
-    expect(offer?.title).toContain('Half Loop')
-    expect(text).toContain('has to be arranged with who sells')
+    const { offer } = await linkTo(20, open(), { ...JEWELS, instant_only: false })
+    expect(offer?.title).toContain('Dear Loop')
+    for (const { status } of [...searches(), queryIn(offer!), inLink(offer!.spare!)]) {
+      expect(status).toEqual({ option: 'securable' })
+    }
   })
 
   it('says it could not check when the site asks to wait, and still links to the chosen one', async () => {
@@ -787,7 +779,7 @@ describe('the rules of the site', () => {
     await copied
     // The AI's search, then the whole of the copy, and only then the AI's reading.
     expect(site.asked.map(({ method }) => method)).toEqual(['POST', 'POST', 'GET', 'GET'])
-    expect(searches()[1]!.status.option).toBe('available')
+    expect(searches()[1]!.status.option).toBe('securable')
     expect(tell.mock.calls.at(-1)![0]).toMatchObject({ is: 'range' })
   })
 })

@@ -60,7 +60,8 @@ describe('triagePiece', () => {
     ['maybe', ring([mod(LIFE, null)])],
     ['maybe', ring([], { itemLevel: 82 })],
     ['maybe', ring([], { exceptional: true })],
-    ['vendor', ring([])],
+    // A plain base may be worth a lot, and its mods say nothing of it.
+    ['cannot-tell', ring([])],
     // No sample wants these, but there is only one that casts.
     ['maybe', ring([mod(MANA, 1), mod(CAST_SPEED, 1)])],
     ['vendor', ring([mod(MANA, 1), mod(CAST_SPEED, 3)])],

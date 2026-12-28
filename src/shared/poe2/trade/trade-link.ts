@@ -29,7 +29,8 @@ export type TradeStatGroup =
     }
 
 export type TradeQuery = {
-  /** `securable` is only what is bought at once; `available` also has who has to be met. */
+  /** `securable` is only what is bought at once, and all that the app asks for. `available` also has who
+   *  has to be met, and is only in what older versions kept. */
   readonly status: { readonly option: 'securable' | 'available' }
   /** One exact unique, which also needs its base in `type`. */
   readonly name?: string

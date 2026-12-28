@@ -91,7 +91,6 @@ export function closerLook(
     const { canCheck: _no, sale: _sale, ...found } = second
     return {
       ...found,
-      search: first.search,
       ...(found.trust !== 'low' && ({ trust: 'low', why: 'without-one' } as const)),
       checked: { how, change: 'found' }
     }

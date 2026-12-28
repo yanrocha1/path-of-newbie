@@ -149,7 +149,7 @@ function weaponQuery(
     blind: mods.blind,
     like: [...damage.like, ...asked.flatMap(({ like }) => like ?? [])],
     query: {
-      status: { option: 'available' },
+      status: { option: 'securable' },
       stats: allOf(step === 'looser' && asked.length > 0 ? withoutWeakest(asked) : asked),
       filters: {
         type_filters: {
@@ -192,7 +192,7 @@ function plainSearch(item: ItemLines, stats: TradeStats): ValueSearch {
     blind: false,
     isOwn: false,
     query: {
-      status: { option: 'available' },
+      status: { option: 'securable' },
       ...(item.base !== null && { type: item.base }),
       stats: usesLeft(item, stats),
       filters: {
@@ -252,7 +252,7 @@ function pieceQuery(
       like: [...likeDefences, ...header.like, ...asked.flatMap(({ like }) => like ?? [])]
     }),
     query: {
-      status: { option: 'available' },
+      status: { option: 'securable' },
       ...(category === undefined && item.base !== null && { type: item.base }),
       stats: [
         ...(isAll ? allOf(asked) : stepOf(asked, step, hasDefences)),

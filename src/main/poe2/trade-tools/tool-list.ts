@@ -30,7 +30,7 @@ export const TRADE_TOOL_DEFINITIONS: readonly TradeToolDefinition[] = [
   {
     name: 'find_items_for_sale',
     description:
-      'Looks on the official Path of Exile 2 trade site for items on sale now and gives up to ten, the cheapest first, or with max_price the ones that cost closest to it: a reference for each and all the ad says. Only when the player asked for an item and is ready to buy it now, or asked what to sell one for. It never buys.',
+      'Looks on the official Path of Exile 2 trade site for items on sale now, only those bought at once, and gives up to ten, the cheapest first, or with max_price the ones that cost closest to it: a reference for each and all the ad says. Only when the player asked for an item and is ready to buy it now, or asked what to sell one for. It never buys.',
     inputSchema: object({
       piece: {
         type: 'string',
@@ -104,11 +104,6 @@ export const TRADE_TOOL_DEFINITIONS: readonly TradeToolDefinition[] = [
         type: 'string',
         description:
           'Of max_price, by the short name of the site: exalted (the default), divine, chaos.'
-      },
-      instant_only: {
-        type: 'boolean',
-        description:
-          'Only what is bought at once, without waiting for who sells. True unless the player wants others too.'
       },
       corrupted_too: {
         type: 'boolean',

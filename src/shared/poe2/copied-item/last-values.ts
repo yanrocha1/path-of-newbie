@@ -278,13 +278,17 @@ function readAbout(raw: unknown, text: string): CopiedAbout | null {
     : (aboutItem(text, text)?.about ?? null)
 }
 
+/** Older versions also counted who has to be met, and their bait: such a value may be far too low. */
+const isOfBait = ({ search }: Range): boolean => search.status?.option !== 'securable'
+
 function readValue(raw: unknown): LastValue | null {
   if (!isObject(raw) || !isObject(raw.card) || !isNumber(raw.at)) {
     return null
   }
   const { id, text, head, missed } = raw.card
   const price = readPrice(raw.card.price)
-  const worth = readRange(raw.card.worth)
+  const kept = readRange(raw.card.worth)
+  const worth = kept && isOfBait(kept) ? null : kept
   const serves = readServes(raw.card.serves)
   const league = worth?.league ?? price?.league ?? (serves && wordsOrNull(raw.league, LONGEST_NAME))
   if (!isWords(text) || text.length > LONGEST_COPY || !league) {

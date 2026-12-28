@@ -132,8 +132,8 @@
 [data-activity-portal-container] .choices button {
   border-radius: var(--poe2-corner);
 }
-/* Cut only on the main button. */
-.poe2 .primary {
+/* Cut only on the main button. Said three times to win over the longest place of the list above. */
+.poe2 .primary.primary.primary {
   border-radius: var(--poe2-cut);
   corner-shape: bevel;
 }

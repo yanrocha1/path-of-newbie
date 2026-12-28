@@ -79,6 +79,9 @@
   padding: var(--poe2-space-3) 0;
   border-top: 1px solid var(--poe2-line);
 }
+.cat-letter {
+  padding: var(--poe2-space-4) 0;
+}
 .cat-letter small {
   text-align: right;
 }

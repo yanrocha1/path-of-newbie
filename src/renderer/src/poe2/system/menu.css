@@ -1,0 +1,50 @@
+/* What opens from the three dots. */
+.po-menu {
+  display: grid;
+  gap: var(--poe2-space-1);
+  min-width: calc(var(--poe2-unit) * 18);
+  max-width: calc(var(--poe2-unit) * 28);
+  max-height: 70vh;
+  padding: var(--poe2-space-1);
+  border-radius: var(--poe2-corner);
+  background: var(--poe2-surface);
+  box-shadow: var(--poe2-shadow-window);
+  color: var(--poe2-text);
+  font: var(--poe2-letter-2);
+}
+.po-menu-row {
+  display: flex;
+  align-items: center;
+  gap: var(--poe2-space-2);
+  width: 100%;
+  min-height: var(--poe2-press);
+  padding: var(--poe2-space-1) var(--poe2-space-2);
+  border: 0;
+  border-radius: var(--poe2-corner);
+  background: none;
+  color: var(--poe2-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.po-menu-row:hover {
+  background: var(--poe2-raised);
+}
+.po-menu-row:active {
+  background: var(--poe2-raised-hover);
+}
+.po-menu-row:focus-visible {
+  outline: 2px solid var(--poe2-focus);
+  outline-offset: -2px;
+}
+.po-menu-row > .icon {
+  flex: none;
+}
+.po-menu-row b {
+  display: block;
+  font-weight: 600;
+}
+.po-menu-row small {
+  color: var(--poe2-muted);
+  font: var(--poe2-letter-1);
+}

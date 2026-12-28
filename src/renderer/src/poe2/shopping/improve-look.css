@@ -1,0 +1,310 @@
+/* The tab What to improve as in docs/path-of-newbie/visual/novo/melhorar.webp: one thing over the
+   forge, its piece on the medallion and the others in the corner. */
+.poe2 .content:has(> .im) {
+  /* The painting goes on behind the tabs and the bar. */
+  --over-top: var(--shell-top);
+  --over-left: var(--shell-left);
+  margin-top: calc(-1 * var(--shell-top));
+  margin-left: calc(-1 * var(--shell-left));
+}
+.poe2 .im {
+  --edge: calc(var(--poe2-unit) * 1.25);
+  /* The middle of the medallion, and how far it goes. */
+  --at: 55%;
+  --down: max(calc(var(--poe2-unit) * 33.5), 48dvh);
+  --round: calc(var(--poe2-unit) * 47);
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template: 'next rest' 1fr / minmax(0, 1fr) max(290px, calc(var(--poe2-unit) * 25.5));
+  gap: var(--edge);
+  min-height: 100%;
+  padding: calc(var(--over-top, 0px) + var(--poe2-unit) * 0.75) var(--edge) var(--edge)
+    calc(var(--over-left, 0px) + var(--poe2-unit) * 1.75);
+  overflow: clip;
+  background: radial-gradient(
+    calc(var(--poe2-unit) * 38) calc(var(--poe2-unit) * 34) at var(--at) var(--down),
+    color-mix(in srgb, var(--poe2-accent) 17%, transparent),
+    transparent
+  );
+  color: var(--poe2-text);
+  font: var(--poe2-letter-2);
+}
+.poe2 .im > .po-picture {
+  position: absolute;
+  z-index: -2;
+  inset: 0;
+  mask: none;
+}
+.poe2 .im-forge {
+  /* As high as the window, also when the page is longer than it. */
+  height: min(100%, 100dvh);
+  object-position: 100% 0;
+  opacity: 0.85;
+}
+.poe2 .im-place {
+  position: absolute;
+  z-index: -1;
+  top: var(--down);
+  left: var(--at);
+  width: 0;
+  height: 0;
+}
+.poe2 .im-place > .po-engraving {
+  width: var(--round);
+  opacity: 0.34;
+  mask: radial-gradient(#000 45%, #0000 70%);
+}
+.poe2 .im-piece {
+  position: absolute;
+  width: calc(var(--poe2-unit) * 18);
+  height: calc(var(--poe2-unit) * 18);
+  translate: -50% -50%;
+}
+.poe2 .im-piece::before {
+  /* The light of the forge on the leather under it. */
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    closest-side,
+    color-mix(in srgb, var(--poe2-accent) 15%, transparent),
+    transparent
+  );
+}
+.poe2 .im-piece > :is(img, svg) {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: brightness(1.45) var(--poe2-shadow-piece);
+}
+.poe2 .im-piece[data-long] {
+  height: calc(var(--poe2-unit) * 33);
+  rotate: 24deg;
+}
+
+.poe2 .im-next {
+  grid-area: next;
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  max-width: calc(var(--poe2-unit) * 46);
+  text-shadow: var(--poe2-shadow-words);
+}
+.poe2 .im-next > .po-title > p:not(:first-child) {
+  max-width: calc(var(--poe2-unit) * 24);
+  margin: 0;
+}
+.poe2 .im-gain {
+  display: grid;
+  margin: calc(var(--poe2-unit) * 1.75) 0 0;
+}
+.poe2 .im-gain > :is(span:first-child, small) {
+  color: var(--poe2-muted);
+  font: var(--poe2-letter-2);
+  font-variant-numeric: tabular-nums;
+}
+.poe2 .im-look {
+  width: min(100%, max(300px, var(--poe2-unit) * 25));
+  margin-top: calc(var(--poe2-unit) * 1.75);
+}
+.poe2 .im-look > h2 {
+  margin-bottom: calc(var(--poe2-unit) * 0.625);
+  color: var(--poe2-text);
+  font: var(--poe2-title-1);
+  letter-spacing: var(--poe2-title-tight);
+}
+.poe2 .im-look table {
+  width: 100%;
+  border-collapse: collapse;
+  font: var(--poe2-letter-2);
+  font-variant-numeric: tabular-nums;
+}
+.poe2 .im-look tr {
+  border-top: 1px solid var(--poe2-line);
+}
+.poe2 .im-look :is(th, td) {
+  padding: calc(var(--poe2-unit) * 0.75) 0;
+  font-weight: 400;
+  text-align: right;
+  vertical-align: baseline;
+}
+.poe2 .im-look :is(th, td) + :is(th, td) {
+  padding-left: var(--poe2-space-2);
+  white-space: nowrap;
+}
+.poe2 .im-look tbody th {
+  text-align: left;
+}
+.poe2 .im-look b {
+  font-weight: 600;
+}
+.poe2 .im-look thead :is(th, td) {
+  padding-block: var(--poe2-space-1);
+  color: var(--poe2-quiet);
+  font: var(--poe2-letter-1);
+}
+.poe2 .im-price {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 var(--poe2-space-3);
+  margin: calc(var(--poe2-unit) * 1.25) 0 0;
+  color: var(--poe2-muted);
+}
+.poe2 .im-price > b {
+  color: var(--poe2-text);
+  font: var(--poe2-letter-4);
+}
+.poe2 .im-old {
+  max-width: calc(var(--poe2-unit) * 24);
+  margin: var(--poe2-space-2) 0 0;
+  color: var(--poe2-muted);
+}
+.poe2 .im-acts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--poe2-space-2) calc(var(--poe2-unit) * 1);
+  margin-top: calc(var(--poe2-unit) * 1.125);
+}
+.poe2 .im-acts > .po-button {
+  text-shadow: none;
+}
+.poe2 .im-acts > small {
+  color: var(--poe2-quiet);
+  font: var(--poe2-letter-1);
+}
+
+.poe2 .im-menu {
+  position: absolute;
+  z-index: 1;
+  top: calc(var(--over-top, 0px) + var(--poe2-unit) * 0.75);
+  right: var(--edge);
+  display: flex;
+  align-items: center;
+  gap: var(--poe2-space-2);
+}
+.poe2 .im-rest {
+  --engraving-top: 54%;
+  grid-area: rest;
+  display: flex;
+  flex-direction: column;
+  align-self: end;
+  max-height: calc(100dvh - var(--shell-top) - var(--shell-foot) - var(--poe2-unit) * 7);
+  padding: calc(var(--poe2-unit) * 1);
+}
+.poe2 .im-rest > .po-engraving {
+  opacity: 0.14;
+}
+.poe2 .im-rest > h2 {
+  margin-bottom: calc(var(--poe2-unit) * 0.5);
+  color: var(--poe2-text);
+  font: var(--poe2-title-2);
+  letter-spacing: var(--poe2-title-tight);
+}
+.poe2 .im-rest > p {
+  margin: 0 0 var(--poe2-space-1);
+  color: var(--poe2-muted);
+}
+/* Four at a time, as many as the eye takes. */
+.poe2 .im-rows {
+  min-height: 0;
+  max-height: calc(var(--poe2-unit) * 22.75);
+  margin-inline: calc(-1 * var(--poe2-space-1));
+  padding-inline: var(--poe2-space-1);
+  overflow: hidden auto;
+}
+.poe2 .im-rows .po-row > :is(button, div) {
+  gap: calc(var(--poe2-unit) * 1);
+  padding-block: calc(var(--poe2-unit) * 0.5);
+}
+.poe2 .im-rows .po-row .po-row-words > span {
+  font: var(--poe2-letter-2);
+}
+.poe2 .im-rows .po-row-aside {
+  display: grid;
+  justify-items: end;
+  max-width: 50%;
+}
+.poe2 .im-rows .po-change {
+  font: var(--poe2-letter-3);
+  font-weight: 600;
+}
+
+/* Inside the three dots. */
+.im-money {
+  padding: var(--poe2-space-2);
+}
+.im-money > p {
+  margin: 0;
+  color: var(--poe2-muted);
+}
+.im-money b {
+  color: var(--poe2-text);
+  font-weight: 600;
+}
+.im-balance {
+  margin: var(--poe2-space-2) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.im-balance > li {
+  display: grid;
+  grid-template-columns: auto 1fr auto auto;
+  align-items: center;
+  gap: var(--poe2-space-2);
+  padding: var(--poe2-space-1) 0;
+  border-top: 1px solid var(--poe2-line);
+}
+.im-balance > [data-short] > b {
+  color: var(--poe2-loss);
+}
+
+/* A low window: the button stays in sight. */
+@media (max-height: 700px) {
+  .poe2 .im-look :is(th, td) {
+    padding-block: calc(var(--poe2-unit) * 0.5);
+  }
+  .poe2 :is(.im-gain, .im-look) {
+    margin-top: calc(var(--poe2-unit) * 1);
+  }
+  .poe2 .im-look > h2 {
+    margin-bottom: calc(var(--poe2-unit) * 0.25);
+  }
+}
+
+@media (max-height: 500px) {
+  .poe2 .im-next > .po-title > h1 {
+    font: var(--poe2-title-4);
+  }
+  .poe2 .im-look :is(th, td) {
+    padding-block: var(--poe2-space-0);
+  }
+}
+
+/* The conversation is open: the medallion goes to the corner, and the others under it all. */
+@container panel (max-width: 1000px) {
+  .poe2 .im {
+    --at: 78%;
+    --down: calc(var(--over-top, 0px) + var(--poe2-unit) * 17);
+    --round: calc(var(--poe2-unit) * 34);
+    grid-template: 'next' auto 'rest' auto / minmax(0, 1fr);
+  }
+  .poe2 .im-piece {
+    scale: 0.7;
+  }
+  .poe2 .im-rest {
+    align-self: start;
+    max-height: none;
+  }
+  .poe2 .im-rows {
+    max-height: none;
+  }
+}
+@container panel (max-width: 620px) {
+  .poe2 .im-place {
+    opacity: 0.3;
+  }
+}

@@ -1,16 +1,8 @@
-/* The last items that had a value, at the top of the Shop tab, and the answer one of them had. */
+/* The last items that had a value, over the tab What to improve, and the answer one of them had. */
 @scope (.poe2) to (.poe2-native) {
   .last-values {
-    max-width: 640px;
-    margin: var(--poe2-space-3) 0 var(--poe2-space-5);
-  }
-  .last-values .ruled button {
-    min-height: 32px;
-    padding: 0 var(--poe2-space-1);
-    color: var(--poe2-hot);
-  }
-  .last-values .ruled button:hover {
-    background: var(--poe2-tint);
+    display: grid;
+    min-width: 0;
   }
   .last-values h4 {
     margin: var(--poe2-space-3) 0 0;

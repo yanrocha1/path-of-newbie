@@ -3,6 +3,7 @@ import { Block } from '../Block'
 import { Button, IconButton } from '../Button'
 import { Choice } from '../Choice'
 import { Field } from '../Field'
+import { Menu, MenuRow } from '../Menu'
 import { NameTip } from '../NameTip'
 import { Pick } from '../Pick'
 import { SetMark } from '../SetMark'
@@ -111,6 +112,15 @@ export function Press(): React.JSX.Element {
               >
                 <IconButton symbol="find" name={say('Procurar', 'Search')} />
               </NameTip>
+              <Menu name={say('Mais opções', 'More options')}>
+                {(close) => (
+                  <MenuRow
+                    symbol="list"
+                    title={say('Últimos valores', 'Last values')}
+                    onPress={close}
+                  />
+                )}
+              </Menu>
             </div>
             <Choice
               label={say('Como mostrar', 'How to show')}

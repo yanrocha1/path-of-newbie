@@ -23,9 +23,7 @@ export function ActsLine(props: {
           aria-pressed={id === props.shown}
           onClick={() => props.onLook(id)}
         >
-          {state === 'done' && id !== props.home ? (
-            <Icon name="accept" size={20} inherit />
-          ) : null}
+          {state === 'done' && id !== props.home ? <Icon name="accept" size={20} inherit /> : null}
           {props.words.act(id)}
         </button>
       ))}

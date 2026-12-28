@@ -1,7 +1,7 @@
 // The invented person of the approved pictures (docs/path-of-newbie/visual/novo): the same tree, the
 // same pieces and the same numbers, so that a picture of the app can be put beside each of them.
 import savedTree from '../../../../../resources/poe2-trees/1_0.json'
-import type { Poe2Build, Poe2BuildItem, Poe2SkillGroup } from '../../../../shared/poe2/build'
+import type { Poe2Build, Poe2BuildItem } from '../../../../shared/poe2/build'
 import { summariseBuild } from '../../../../shared/poe2/build/build-summary'
 import { savedSelection } from '../../../../shared/poe2/build/build-view'
 import type { Poe2CalculatedStats } from '../../../../shared/poe2/engine'
@@ -20,6 +20,8 @@ import {
 import { pretendAlso, type MainAnswers } from '../playing/pretend-main.fixture-data'
 import { useLeveling } from '../leveling/leveling-store'
 import { usePoe2Preferences } from '../preferences/preferences-store'
+import { approvedSkill as skill } from './approved-skill.fixture-data'
+import { APPROVED_WISHES } from './approved-wishes.fixture-data'
 import { APPROVED_ROAD, APPROVED_ROAD_LEVEL } from './approved-leveling.fixture-data'
 
 const TREE = savedTree as unknown as Poe2CompactTree
@@ -134,33 +136,6 @@ const WORN: OwnPieces['worn'] = Object.entries({ ...ASKED, ...OTHERS }).map(
   }
 )
 
-const skill = (index: number, name: string, supports: readonly string[]): Poe2SkillGroup => {
-  const gem = (of: string, isSupport: boolean) => ({
-    name: of,
-    level: isSupport ? 1 : 11,
-    quality: 0,
-    enabled: true,
-    isSupport,
-    count: 1,
-    gemId: of,
-    skillId: of,
-    variantId: of
-  })
-  const activeGems = [gem(name, false)]
-  const supportGems = supports.map((support) => gem(support, true))
-  return {
-    index,
-    label: '',
-    slot: null,
-    enabled: true,
-    includeInFullDps: index === 1,
-    mainActiveSkill: 1,
-    gems: [...activeGems, ...supportGems],
-    activeGems,
-    supportGems
-  }
-}
-
 function buildOf(tree: Poe2CompactTree): { build: Poe2Build; taken: readonly number[] } {
   const none = new Set<number>([NEXT])
   const common = joined(tree, [START], COMMON, none)
@@ -267,9 +242,7 @@ const followedAt = (level: number) => ({
   on: true,
   ai: 'on' as const,
   className: 'lich' as const,
-  characters: [
-    { id: 'one', name: '', className: 'lich' as const, level, points: TAKEN.length }
-  ],
+  characters: [{ id: 'one', name: '', className: 'lich' as const, level, points: TAKEN.length }],
   character: {
     level,
     taken: TAKEN,
@@ -291,6 +264,10 @@ export const APPROVED_MAIN: MainAnswers = {
   poe2Engine: {
     getTreeData: async () => TREE,
     selectPhase: async () => ({ ...calculated, fromCache: false, stats: GOAL }),
+    pieceWishes: async ({ slot }) => ({
+      ...calculated,
+      values: { status: 'wishes', wishes: APPROVED_WISHES[slot] ?? [], own: null }
+    }),
     numbersAt: async () => ({ ...calculated, values: GOAL }),
     checkUp: async () => ({ ...calculated, values: { ...PRETEND_CHECK_UP, findings: [] } })
   }

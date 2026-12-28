@@ -61,7 +61,7 @@ const SAID = {
     ['ai', 'The **ring**. It costs less.']
   ]
 } as const
-const talking = (language: 'pt' | 'en', tab: 'playing' | 'build' = 'playing') =>
+const talking = (language: 'pt' | 'en', tab: 'playing' | 'build' | 'shop' = 'playing') =>
   scene({
     language,
     tab,
@@ -87,4 +87,8 @@ export const buildGoal = approved({ tab: 'build' }, 'goal')
 export const buildGoalEnglish = approved({ tab: 'build', language: 'en' }, 'goal')
 export const leveling = approved({}, 'own', showApprovedRoad)
 export const levelingEnglish = approved({ language: 'en' }, 'own', showApprovedRoad)
+export const improve = approved({ tab: 'shop' })
+export const improveEnglish = approved({ tab: 'shop', language: 'en' })
+export const improveWithoutAi = approved({ tab: 'shop', withoutAi: true })
+export const improveWithChat = talking('pt', 'shop')
 export const buildWithChat = talking('pt', 'build')

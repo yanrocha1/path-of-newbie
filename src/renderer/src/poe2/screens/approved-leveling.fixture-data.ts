@@ -20,11 +20,7 @@ const done = (id: string, level: number) => ({
 const reward = (id: string): (typeof CAMPAIGN.rewards)[number] =>
   CAMPAIGN.rewards.find((one) => one.id === id)!
 
-function bonus(
-  of: string,
-  state: LevelingStep['state'],
-  level = reward(of).level
-): LevelingStep {
+function bonus(of: string, state: LevelingStep['state'], level = reward(of).level): LevelingStep {
   const { title, gains, spoiler } = reward(of)
   return {
     kind: 'bonus',

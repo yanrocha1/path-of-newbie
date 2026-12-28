@@ -121,6 +121,8 @@ export function measureRoom(rules: RoomRules): CloseThing[] {
     const parts = [
       ...linesIn(element).map(({ seen }) => seen.whole),
       ...[...element.querySelectorAll('*')]
+        // A mark over a button is no part of its box, and takes no press.
+        .filter((part) => !marks || !part.matches(marks))
         .filter((part) => (part.matches('img, svg, canvas') || isBoxed(part)) && isShown(part))
         .map((part) => part.getBoundingClientRect())
     ].filter((box) => !isEmpty(box))

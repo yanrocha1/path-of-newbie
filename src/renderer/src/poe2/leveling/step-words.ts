@@ -237,7 +237,9 @@ export function useLevelingWords(inList = false): LevelingWords {
         : place
           ? [how]
           : [clue && t(CLUES[clue]), level]
-      const parts = [...more, ...where].filter((one) => typeof one === 'string' && one !== '')
+      const parts = [...more, ...where].filter(
+        (one): one is string => typeof one === 'string' && one !== ''
+      )
       return {
         text: parts.length > 0 ? parts.join(' · ') : null,
         parts,

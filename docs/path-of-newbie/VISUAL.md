@@ -54,6 +54,7 @@ Para ver o catálogo: `node node_modules/vite/bin/vite.js --config tests/poe2-ro
 | Qualquer outra ação | `Button` | |
 | Adiar, trocar, ver mais | `Button kind="word"` | A ação que a pessoa veio fazer |
 | Fechar, copiar, aumentar | `IconButton`, sempre com `name` | Ação que o símbolo sozinho não diz |
+| O que a tela também faz e não precisa aparecer | `Menu` com `MenuRow`, os três pontos | O próximo passo |
 | Ir de uma tela a outra | `Tabs` | Escolher um valor |
 | Uma entre poucas, todas à vista | `Choice` (`marksOnly` nos conjuntos) | Mais de quatro |
 | Uma entre muitas | `Pick` | Duas ou três |
@@ -232,16 +233,18 @@ Jogando, Leveling, Build, Árvore e O que melhorar; o app abre na Jogando. Quand
 
 ## Leveling
 
-- O próximo passo é o título, com o botão de marcar. Embaixo vêm a estrada do ato, as gemas em uso e a linha dos atos.
+- O próximo passo é o título, com o botão de marcar. Embaixo vêm a estrada do ato, pintada, com quem viaja parado sobre o próximo passo, as gemas de agora e a linha dos atos. A brasa cheia é só o círculo do próximo passo.
 - Na estrada, o feito é pequeno e só diz o nome na dica, o próximo é o maior, e o que falta tem nome e nível embaixo.
 - A estrada anda com a mão, com a roda e com o teclado. Sozinha ela só vai ao próximo passo, e nunca enquanto a pessoa olha outro lugar: aí aparece "Voltar para o agora".
 - Os nomes na estrada são curtos (`leveling/short-names.ts`); o nome inteiro fica sob o título ou na dica.
 - Sob o passo há uma observação de até duas linhas, a mesma na Jogando e na segunda tela (`leveling/StepNote.tsx`). Com spoilers, a área e o chefe. Sem spoilers, uma pista sem nome nenhum e "Mostrar onde", que abre só aquele passo.
 - Na Jogando, o passo entra no título quando não há ponto para gastar, e o "1" da árvore fica só no contorno; numa build com conjuntos de arma, esse contorno tem a cor do conjunto ou a brasa, nunca cinza. O cadeado ao lado do ato mostra o estado e abre a chave em Ajustes.
-- Ao lado dos spoilers há dois jeitos de ver o mesmo plano: **Caminho**, a estrada, que abre na primeira vez, e **Lista**. O app lembra (`levelingView`). Onde o título é comprido e falta espaço, ficam só os símbolos, com o nome na dica.
+- Ao lado dos spoilers há dois jeitos de ver o mesmo plano: **Estrada**, que abre na primeira vez, e **Lista**. O app lembra (`levelingView`).
 - **A Lista** (`leveling/CampaignList.tsx`) tem três alturas e mais nenhuma: ato em serifa grande, grupo em itálico com símbolo (Gemas, Peças, Campanha, Árvore) e linha. Só a linha de agora tem fundo e botão com palavra. Sem caixa em volta de linha, grupo ou ato.
 - A Lista abre no passo de agora e depois só anda quando a pessoa pede. "Voltar para o agora" fica na linha do alto, para não cobrir nada. Ato concluído é uma linha que abre; o que ficou para trás continua embaixo dela.
 - Sem spoilers, a Lista não tem "Mostrar onde" nem repete o lugar aberto na estrada.
+
+![Leveling, com a foto aprovada à esquerda](visual/telas/leveling-1440.webp)
 
 ## Painel de peças
 
@@ -351,9 +354,15 @@ A regra dos grupos mora só em `tree/point-group.ts`, e o teste ao lado guarda a
 
 ## O que melhorar e Navegador
 
-Em Compras, a coisa grande é a peça para comprar agora, com três botões: abrir o item, Comprei e Já vendeu. Em cima, o que sobra do dinheiro e uma linha por resistência com tem, falta e folga, sempre em %; sem nada gasto, só o que você tem; com pouco espaço, essas linhas vão para baixo da peça, para os botões caberem sem rolar. As outras peças são uma linha cada. Substitutas aparecem só como número. Sem lista, há uma frase e um botão que começa a conversa. Nada na aba é de exemplo.
+Uma coisa grande de cada vez, sobre a pintura da forja (`shopping/Showcase.tsx`): o que trocar, quanto a build ganha e a peça no medalhão. O resto fica no couro do canto, e clicar numa linha traz a peça dela para o centro.
 
-![Compras](visual/050/compras/lista-1440.webp)
+- **Sem lista** (`shopping/WeakestPiece.tsx`), funciona sem IA nenhuma: entram as peças que a pessoa usa e a build troca. O motor mede uma por vez, só com a aba aberta, e a que mais ajuda vem primeiro; primeiro o que falta para a build funcionar, depois a parte que ela cresce (`shopping/improve-order.ts`). Enquanto mede, nenhuma linha troca de lugar. Se o motor não responde, a tela mostra o que a build pede, sem ganho inventado.
+- **O que procurar** são as linhas que o motor mediu, ao lado das da peça de hoje. O que pode sair diz "pode perder".
+- **Ver preço** escreve o pedido na conversa, e só a pessoa envia. Sem IA, abre o site de trocas no navegador dela.
+- **Com lista** (`shopping/BuyingList.tsx`), a coisa grande é a peça para comprar agora: preço, o que muda, abrir o item, Comprei e Já vendeu. As outras ficam no canto, com o que falta fazer em cada uma. Substitutas aparecem só como número.
+- **Os três pontos** (`shopping/ShopMenu.tsx`) guardam o dinheiro que sobra, a conta das resistências, Montar minha lista e Últimos valores.
+
+![O que melhorar, com a foto aprovada à esquerda](visual/telas/melhorar-1440.webp)
 ![Navegador](visual/040/final/navegador-1440.webp)
 
 ## Documentos
@@ -507,7 +516,7 @@ Em "Vale vender", uma linha discreta diz por quanto anunciar: rápido e com calm
 
 ### Últimos valores
 
-Em cima, na aba O que melhorar: os dez últimos itens que tiveram valor, guardados só neste PC. Aparecem três; "Ver todos" abre o resto, com as outras ligas embaixo, cada uma com o nome dela.
+Nos três pontos da aba O que melhorar, por cima dela: os dez últimos itens que tiveram valor, guardados só neste PC. Aparecem três; "Ver todos" abre o resto, com as outras ligas embaixo, cada uma com o nome dela.
 
 - Clicar abre a resposta que o item teve, com há quanto tempo. Nada é buscado sozinho; "Buscar outra vez" some em item de outra liga e, com a busca desligada, dá lugar ao botão que liga ali mesmo.
 - Se a nova busca não der certo, o valor antigo e a data dele ficam.

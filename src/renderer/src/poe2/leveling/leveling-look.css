@@ -43,7 +43,7 @@
   --begin: calc(var(--over-left, 0px) + var(--poe2-unit) * 1.75);
   /* The circles, and the names under them. */
   --circle: calc(var(--poe2-unit) * 6.75);
-  --names: max(46px, calc(var(--poe2-unit) * 3.25));
+  --names: max(46px, calc(var(--poe2-unit) * 3.75));
   /* What the title takes at most, so that whoever walks never reaches it. */
   --words: calc(var(--poe2-unit) * 9 + 82px);
   position: relative;
@@ -411,7 +411,6 @@
 }
 .poe2 .lv-name b {
   font-weight: 400;
-  line-height: 1.25;
 }
 .poe2 .lv-stop[data-kind='next'] b {
   font-weight: 600;

@@ -9,13 +9,13 @@ const NOT_BY_MORE =
 /** What only ties the number to its name. */
 const TIES = /^(?:(?:to|of|de|em|ao|à|increased)\s+)+/i
 
-type Read = { name: string; value: string; amount: number | null }
+export type Read = { name: string; value: string; amount: number | null }
 
 const amountOf = (value: string): number =>
   Number(value.replace('−', '-').replace('%', '').replace(',', '.'))
 
 /** A line of the game as a name and its number. With none, or with several, the name is the line. */
-function read(line: string): Read {
+export function readLine(line: string): Read {
   const plain = line.replace(RANGE, '$1–$2')
   const range = /(\d[\d.,]*%?)–(\d[\d.,]*%?)/.exec(plain)
   if (range) {
@@ -60,7 +60,7 @@ export function compareLines(
     ['after', after]
   ] as const) {
     for (const line of lines) {
-      const one = read(line)
+      const one = readLine(line)
       // The same thing twice in a piece keeps its two lines.
       let key = one.name
       while (both.get(key)?.[side]) {

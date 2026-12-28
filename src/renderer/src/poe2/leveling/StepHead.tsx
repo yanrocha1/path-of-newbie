@@ -102,8 +102,9 @@ export function Why({ text }: { text: string }): React.JSX.Element {
 
 /** Its parts in one sentence, or in two when the next begins like one. */
 const oneLine = (parts: readonly string[]): string | null =>
-  parts.reduce((said, part) => `${said}${/^\p{Lu}/u.test(part) ? '. ' : ', '}${part}`, '').slice(2) ||
-  null
+  parts
+    .reduce((said, part) => `${said}${/^\p{Lu}/u.test(part) ? '. ' : ', '}${part}`, '')
+    .slice(2) || null
 
 /** One step as the title of the screen. */
 export function StepHead(props: {
@@ -122,21 +123,21 @@ export function StepHead(props: {
   return (
     <>
       <div ref={title}>
-      <ScreenTitle
-        above={props.above}
-        title={first}
-        ember={last ?? undefined}
-        long={name.length > SHORT_NAME}
-      >
-        <StepNote
-          id={step.id}
-          note={oneLine(parts)}
-          hides={hides}
-          how={how}
-          where={t('levelWhere')}
-          onWhere={() => showPlaceOf(step.id)}
-        />
-      </ScreenTitle>
+        <ScreenTitle
+          above={props.above}
+          title={first}
+          ember={last ?? undefined}
+          long={name.length > SHORT_NAME}
+        >
+          <StepNote
+            id={step.id}
+            note={oneLine(parts)}
+            hides={hides}
+            how={how}
+            where={t('levelWhere')}
+            onWhere={() => showPlaceOf(step.id)}
+          />
+        </ScreenTitle>
       </div>
       {how || why ? (
         <p className="lv-more">

@@ -1,0 +1,187 @@
+import type { Poe2PieceWish, Poe2WishGain } from '../../../../shared/poe2/engine'
+import type { GameWords } from '../../../../shared/poe2/game-language'
+import type { ItemKind } from '../../../../shared/poe2/build/item-kinds'
+import type { ItemSlot, StatId } from '../../../../shared/poe2/highlight-targets'
+import type { Poe2Texts, TextKey } from '../i18n/texts'
+import { readLine } from '../screens/compare-lines'
+import { NUMBER_LOOKS } from '../swap/number-looks'
+
+type Texts = Pick<Poe2Texts, 't' | 'n'>
+
+const PLACE = {
+  weapon: 'improveWeapon',
+  offhand: 'improveOffhand',
+  helmet: 'improveHelmet',
+  body: 'improveBody',
+  gloves: 'improveGloves',
+  boots: 'improveBoots',
+  belt: 'improveBelt',
+  amulet: 'improveAmulet',
+  ring1: 'improveRing1',
+  ring2: 'improveRing2',
+  lifeFlask: 'improveLifeFlask',
+  manaFlask: 'improveManaFlask',
+  charm1: 'improveCharm',
+  charm2: 'improveCharm',
+  charm3: 'improveCharm'
+} as const satisfies Record<ItemSlot, TextKey>
+const HELD: Partial<Record<ItemKind, TextKey>> = {
+  wand: 'improveWand',
+  staff: 'improveStaff',
+  quarterstaff: 'improveStaff',
+  bow: 'improveBow',
+  focus: 'improveFocus',
+  shield: 'improveShield',
+  buckler: 'improveShield'
+}
+
+/** The piece of a place inside a sentence, with its little word: "a varinha". */
+export function thePiece(slot: ItemSlot, kind: ItemKind | null, { t }: Pick<Texts, 't'>): string {
+  const held = (slot === 'weapon' || slot === 'offhand') && kind ? HELD[kind] : undefined
+  return t(held ?? PLACE[slot])
+}
+
+/** A title with its last part in italic ember: the piece, and not only its last word. */
+export function swapTitle(key: TextKey, piece: string, { t }: Pick<Texts, 't'>): [string, string] {
+  return [t(key, { piece: '' }).trim(), piece]
+}
+
+const SHORT: Partial<Record<string, TextKey>> = {
+  moveSpeed: 'improveSpeed',
+  shield: 'shieldShort',
+  fire: 'fire',
+  cold: 'cold',
+  lightning: 'lightning',
+  chaos: 'chaos'
+}
+const LITTLE: Partial<Record<string, TextKey>> = {
+  life: 'improveLittleLife',
+  shield: 'improveLittleShield',
+  moveSpeed: 'improveLittleSpeed'
+}
+const MENDED = {
+  str: 'strength',
+  dex: 'dexterity',
+  int: 'intelligence',
+  spirit: 'swapSpirit'
+} as const satisfies Record<string, TextKey>
+const RESISTS: readonly string[] = ['fire', 'cold', 'lightning', 'chaos']
+
+export type GainWords = {
+  /** What grows, over the big number. */
+  readonly name: string
+  readonly value: string
+  /** The same in a line: "17 fogo". */
+  readonly short: string
+  /** What the piece is wanting, in two or three words. */
+  readonly why: string
+  /** The person's number today and with it, or how much is missing. */
+  readonly detail: string | null
+}
+
+const lower = (word: string): string => word.toLowerCase()
+
+/** The engine's number, short, and never a zero for something that was measured. */
+export function gainWords(
+  gain: Poe2WishGain,
+  texts: Texts,
+  words: Pick<GameWords, 'name'>,
+  own: Partial<Readonly<Record<StatId, number>>>
+): GainWords {
+  const { t, n } = texts
+  const written = (value: number): string => n(value, Math.abs(value) < 10 ? 1 : 0)
+  const from = (before: number | undefined, after: (was: number) => number, unit = '') =>
+    before === undefined ? null : `${n(before)}${unit} → ${n(Math.round(after(before)))}${unit}`
+  if (gain.is === 'mend') {
+    const name = t(MENDED[gain.what])
+    const value = written(gain.missing - gain.left)
+    return {
+      name,
+      value,
+      short: `${value} ${gain.what === 'spirit' ? name : lower(name)}`,
+      why: t('improveLacks', { what: gain.what === 'spirit' ? name : lower(name) }),
+      detail: gain.left > 0 ? t('improveMissing', { n: written(gain.missing) }) : null
+    }
+  }
+  if (gain.is === 'share') {
+    const value = `${written(gain.by * 100)}%`
+    if (gain.what === 'effectiveLife') {
+      return {
+        name: t('effectiveLife'),
+        value,
+        short: `${value} ${lower(t('life'))}`,
+        why: t('improveLittleLife'),
+        detail: null
+      }
+    }
+    return {
+      name: gain.skill
+        ? t('improveOfSkill', { skill: words.name('gems', gain.skill) })
+        : t(gain.minion ? 'improveMinions' : 'damagePerSecond'),
+      value,
+      short: `${value} ${lower(t('damageShort'))}`,
+      why: t('improveLittleDamage'),
+      detail: gain.skill || gain.minion ? null : from(own.damage, (was) => was * (1 + gain.by))
+    }
+  }
+  const [what] = gain.what
+  const isResistance = RESISTS.includes(what)
+  const value =
+    what === 'moveSpeed'
+      ? `${written(gain.by * 100)}%`
+      : `${written(gain.by)}${isResistance ? '%' : ''}`
+  const name = t(NUMBER_LOOKS[what][0])
+  const short = SHORT[what]
+  return {
+    name,
+    value,
+    short: `${isResistance ? written(gain.by) : value} ${lower(short ? t(short) : name)}`,
+    why: isResistance
+      ? gain.short === null
+        ? t('improveLittleResistance')
+        : t('improveLacks', { what: lower(name) })
+      : t(LITTLE[what] ?? 'improveLittle'),
+    detail:
+      what === 'life' || what === 'shield'
+        ? from(own[what], (was) => was + gain.by)
+        : isResistance
+          ? from(own[what as StatId], (was) => was + gain.by, '%')
+          : null
+  }
+}
+
+export type LookLine = {
+  readonly name: string
+  readonly now: string
+  readonly wanted: string
+  /** Free to go: nothing to look for. */
+  readonly goes?: true
+}
+
+/** The lines to look for beside those of the worn piece, and at the end what may go for them. */
+export function lookLines(
+  wishes: readonly Pick<Poe2PieceWish, 'lines' | 'instead' | 'better'>[],
+  worn: readonly string[],
+  { t }: Pick<Texts, 't'>
+): readonly LookLine[] {
+  const has = new Map(worn.map(readLine).map((line) => [line.name, line.value]))
+  const wanted = wishes
+    .flatMap(({ lines }) => lines)
+    .map(readLine)
+    .map(({ name, value }) => ({
+      name,
+      now: has.get(name) ?? (value ? '0' : t('buildHasNot')),
+      wanted: value ? t('improveOrMore', { n: value }) : t('buildHas')
+    }))
+  const named = new Set(wanted.map(({ name }) => name))
+  const gone = wishes
+    .flatMap(({ instead, better }) => (instead === null || better ? [] : [readLine(instead)]))
+    .filter(({ name }) => !named.has(name) && named.add(name))
+    .map(({ name, value }) => ({
+      name,
+      now: value || t('buildHas'),
+      wanted: t('improveMayLose'),
+      goes: true as const
+    }))
+  return [...wanted, ...gone]
+}

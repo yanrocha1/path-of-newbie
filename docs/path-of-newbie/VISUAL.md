@@ -67,7 +67,7 @@ O mesmo na Build, na Jogando e na segunda tela: quadros finos de canto cortado, 
 
 O desenho é nosso: `assets/forge/engraving.svg`, gravado por `generate-gear-backdrop.py` em `backdrop.webp`.
 
-Um lugar que a build só descreve em texto continua vazio, mas pode mostrar uma foto: a da base que o texto nomeia sem dúvida, ou a do frasco que o nível da fase permite.
+Um lugar que a build só descreve em texto não é vazio (`build/written-piece.ts`): mostra o desenho do tipo de peça, em tom de objetivo, com o nome curto que o texto der ou **Ver o que procurar**. Em foco, as linhas do autor. A foto só aparece quando o texto nomeia a base sem dúvida, ou é a do frasco que o nível da fase permite. Vazio é só o lugar de que a build não fala nada.
 
 ### O que você usa e o objetivo da build
 
@@ -78,8 +78,8 @@ As duas leituras nunca dividem um quadro sem dizer. `useOwnItems` traz só as pe
 - **O objetivo é frio, o que a pessoa usa é quente.** No objetivo, o fundo do quadro, a linha em volta, o título e o nome dos números usam `--poe2-goal*`. Essa cor não serve para mais nada.
 - Na **Jogando**, o quadro é o da pessoa, com um botão para o objetivo; a volta fica no mesmo lugar e do mesmo tamanho. Os números embaixo são sempre de quem é o quadro. Sem nada copiado, é o objetivo, com esse nome.
 - Na **Build**, um quadro grande com o seletor **Você usa** e **Objetivo**. A peça em foco mostra os dois lados.
-- Os números dizem de quem são. Ao recalcular, os últimos ficam, com um ponto e "atualizando". Depois de 45 segundos a tela para de esperar, e a resposta que chegar tarde ainda vale.
-- **A segunda arma** (`shared/poe2/live/second-weapons.ts`): se a build pede aquele tipo só no Conjunto 2, o app põe a arma lá e avisa, com **Desfazer**. Na dúvida pergunta uma vez, com um clique. O que a pessoa desfez ou recusou não volta.
+- Os números dizem de quem são e são calculados com as armas do conjunto mostrado. Trocar de dono ou de conjunto não é ganho nem perda: `NumberChange` recebe os dois no `of`. Ao recalcular, os últimos ficam, com um ponto e "atualizando". Depois de 45 segundos a tela para de esperar, e a resposta que chegar tarde ainda vale.
+- **A segunda arma** (`shared/poe2/live/second-weapons.ts`): se a build pede aquele tipo só no Conjunto 2, o app põe a arma lá e avisa, com **Desfazer**. Arma e escudo, ou arco e aljava, vão juntos, com um **Desfazer** só. Vale também no sentido contrário, quando a build passa a pedir no Conjunto 1. Na dúvida pergunta uma vez, com um clique. O que a pessoa desfez ou recusou não volta.
 
 |                       | 1093                                              | 1440                                                  | 1920                                              |
 | --------------------- | ------------------------------------------------- | ----------------------------------------------------- | ------------------------------------------------- |
@@ -90,6 +90,11 @@ As duas leituras nunca dividem um quadro sem dizer. `useOwnItems` traz só as pe
 | Jogando, objetivo     | ![](visual/itens-novo/jogando-objetivo-1093.webp) | ![](visual/itens-novo/jogando-objetivo-1440.webp)     | ![](visual/itens-novo/jogando-objetivo-1920.webp) |
 | Jogando, conjunto 2   |                                                   | ![](visual/itens-novo/jogando-conjunto-2-1440.webp)   |                                                   |
 | Jogando, nada copiado |                                                   | ![](visual/itens-novo/jogando-nada-copiado-1440.webp) |                                                   |
+| Texto do autor        | ![](visual/itens-novo/build-autor-1093.webp)      | ![](visual/itens-novo/build-autor-1440.webp)          | ![](visual/itens-novo/build-autor-1920.webp)      |
+| Texto do autor, foco  | ![](visual/itens-novo/build-autor-foco-1093.webp) | ![](visual/itens-novo/build-autor-foco-1440.webp)     |                                                   |
+| Jogando, texto        |                                                   | ![](visual/itens-novo/jogando-autor-1440.webp)        |                                                   |
+| Várias fases de peças | ![](visual/itens-novo/build-fases-1093.webp)      | ![](visual/itens-novo/build-fases-1440.webp)          |                                                   |
+| O par de armas        |                                                   | ![](visual/itens-novo/par-de-armas-1440.webp)         |                                                   |
 | A segunda arma        |                                                   | ![](visual/itens-novo/segunda-arma-1440.webp)         |                                                   |
 | Em inglês             |                                                   | ![](visual/itens-novo/build-ingles-1440.webp)         |                                                   |
 

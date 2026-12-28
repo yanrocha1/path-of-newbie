@@ -1,0 +1,130 @@
+/* Path of Newbie · direção D, "A imagem manda"
+   As cores, as letras e o corte vêm da página de divulgação. Trocar o app inteiro: só neste :root. */
+@font-face { font-family: Lora; src: url(arte/Lora.ttf); font-weight: 400 700; }
+@font-face { font-family: Lora; src: url(arte/Lora-Italic.ttf); font-weight: 400 700; font-style: italic; }
+@font-face { font-family: Inter; src: url(arte/Inter.ttf); font-weight: 100 900; }
+
+:root {
+  /* fundo e superfícies: um preto quente, em três degraus */
+  --fundo: #0b0a0a;                 /* o mesmo da página */
+  --veu: #0b0a0ae0;                 /* escurece a pintura atrás de palavra */
+  --veu-0: #0b0a0a00;
+  --lado: #12100e;                  /* conversa */
+  --bloco: #15110ef0;               /* bloco de informação sobre a pintura */
+  --peca-clara: #453528;            /* luz no meio do lugar da peça */
+  --peca-escura: #221a14;           /* beira do lugar da peça */
+  --gravura: #d9a878;               /* linha do desenho gravado */
+  --relevo: #fff4e914;              /* botão comum, campo */
+  --relevo-mouse: #fff4e926;
+  --ligado: #fff4e9;                /* o que está escolhido: creme, nunca brasa */
+  --risco: #fff4e91f;               /* linha que separa números */
+
+  /* texto */
+  --texto: #fff4e9;
+  --texto-2: #cfc4ba;
+  --texto-3: #a89d94;
+  --texto-no-claro: #24180f;
+
+  /* função */
+  --brasa: #ffac71;                 /* cheia: só o próximo passo. Letra: só a parte em itálico do título */
+  --brasa-mouse: #ffc296;
+  --ganho: #a4dcb6;                 /* sempre com seta para cima */
+  --perda: #ff9d8c;                 /* sempre com seta para baixo */
+
+  /* conjuntos de arma: cor, número e forma */
+  --conjunto-1: #ea5f66;            /* losango */
+  --conjunto-2: #8fc26a;            /* hexágono */
+  --conjunto-tinta: #1a0f0a;
+
+  /* símbolos pequenos do jogo */
+  --vida: #f18a80; --escudo: #a8cbe6; --mana: #8fb2ea; --spirit: #ecd9bd; --dano: #ecd9bd;
+  --fogo: #f79a68; --gelo: #9cdbe4; --raio: #eed07c; --caos: #c8a4ec;
+
+  /* árvore */
+  --arvore-linha: #4a413a; --arvore-meu: #f6dfb6; --arvore-falta: #b7a894;
+
+  /* letra */
+  --titulo: Lora, Georgia, serif;
+  --letra: Inter, "Segoe UI", sans-serif;
+  --aperto: -.04em;                 /* o título junto, como na página */
+  --t-1: max(12px, .8125rem);
+  --t-2: max(13px, .9375rem);
+  --t-3: 1.125rem;
+  --t-4: 1.625rem;
+  --t-5: 5rem;
+
+  /* espaço */
+  --e-1: .25rem; --e-2: .5rem; --e-3: .75rem; --e-4: 1rem; --e-5: 1.5rem; --e-6: 2rem;
+
+  /* canto: cortado em dois lados só no botão principal e no lugar da peça. O resto é quase reto */
+  --corte: .5625rem;
+  --cortado: polygon(var(--corte) 0, 100% 0, 100% calc(100% - var(--corte)), calc(100% - var(--corte)) 100%, 0 100%, 0 var(--corte));
+  --canto: .375rem;
+  --borda: 0;
+
+  /* luz e sombra */
+  --sombra-texto: 0 0 .625rem #0b0a0a, 0 .0625rem .1875rem #0b0a0a, 0 0 1.75rem #0b0a0a;
+  --sombra-peca: drop-shadow(0 .375rem .375rem #000000b3);
+
+  --foco: #ffcfaa;
+  --desligado: .42;
+}
+
+html { font-size: clamp(11.5px, min(1.1111vw, 1.7778vh), 20px); }
+* { box-sizing: border-box; margin: 0; }
+body { background: var(--fundo); color: var(--texto); font: 400 var(--t-2)/1.45 var(--letra); overflow: hidden; height: 100vh; font-variant-numeric: lining-nums tabular-nums; }
+button { font: inherit; color: inherit; background: none; border: var(--borda); cursor: pointer; }
+h1, h2, h3 { font-family: var(--titulo); font-weight: 500; letter-spacing: var(--aperto); word-spacing: -.12em; line-height: 1.08; }
+h1 i { color: var(--brasa); font-weight: 400; }
+b { font-weight: 600; }
+svg.i { width: 1.375em; height: 1.375em; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+
+/* ── bloco ── */
+.bloco { background: var(--bloco); border-radius: var(--canto); padding: var(--e-4); }
+
+/* ── os três botões ── */
+.b { display: inline-flex; align-items: center; justify-content: center; gap: var(--e-2); min-height: 2.75rem; font-size: var(--t-2); font-weight: 600; white-space: nowrap; border-radius: var(--canto); }
+.b-principal { background: var(--brasa); color: var(--texto-no-claro); padding: 0 var(--e-5); clip-path: var(--cortado); border-radius: 0; }
+.b-comum { background: var(--relevo); padding: 0 var(--e-4); }
+.b-texto { color: var(--texto-2); padding: 0 var(--e-1); text-decoration: underline; text-decoration-color: var(--texto-3); text-decoration-thickness: 1px; text-underline-offset: .3em; }
+.b-principal:hover, .b-principal.mouse { background: var(--brasa-mouse); }
+.b-comum:hover, .b-comum.mouse { background: var(--relevo-mouse); }
+.b-texto:hover, .b-texto.mouse { color: var(--texto); text-decoration-color: currentColor; }
+.b-comum.ligado { background: var(--ligado); color: var(--texto-no-claro); }
+.b.so { padding: 0; width: 2.75rem; text-decoration: none; }
+.b:focus-visible, .b.foco { outline: 2px solid var(--foco); outline-offset: 3px; }
+.b-principal:focus-visible, .b-principal.foco { outline-color: var(--texto-no-claro); outline-offset: -5px; }
+.b:disabled, .b.desligado { opacity: var(--desligado); pointer-events: none; }
+
+/* ── selo do conjunto: 1 é losango, 2 é hexágono ── */
+.selo { display: inline-grid; place-items: center; width: 1.75rem; height: 1.75rem; font: 700 var(--t-1)/1 var(--letra); color: var(--conjunto-tinta); flex: none; }
+.selo-1 { background: var(--conjunto-1); clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); }
+.selo-2 { background: var(--conjunto-2); clip-path: polygon(50% 2%, 93% 26%, 93% 74%, 50% 98%, 7% 74%, 7% 26%); }
+
+/* ── lugar da peça: couro escuro com um desenho gravado, claro no meio para a peça escura aparecer ── */
+.peca { position: relative; min-width: 0; min-height: 0; clip-path: var(--cortado); background: radial-gradient(ellipse at 50% 46%, var(--peca-clara), var(--peca-escura) 78%); }
+.peca > .gravado { position: absolute; inset: 0; width: 100%; height: 100%; color: var(--gravura); opacity: .3; }
+.peca img { position: absolute; inset: 0; margin: auto; max-width: 80%; max-height: 84%; filter: brightness(1.32) contrast(1.04) var(--sombra-peca); }
+.peca .escura { filter: brightness(1.75) contrast(1.02) var(--sombra-peca); }
+.peca:hover, .peca.mouse { background: radial-gradient(ellipse at 50% 46%, color-mix(in srgb, var(--peca-clara) 80%, var(--texto)), var(--peca-escura) 85%); }
+.peca.aberta { background: radial-gradient(ellipse at 50% 46%, color-mix(in srgb, var(--peca-clara) 62%, var(--texto)), var(--peca-clara) 85%); }
+.peca.foco::after { content: ""; position: absolute; inset: 3px; outline: 2px solid var(--foco); }
+.troca { position: absolute; z-index: 1; top: .3125rem; right: .3125rem; width: 1.375rem; height: 1.375rem; display: grid; place-items: center; background: var(--ligado); color: var(--texto-no-claro); border-radius: 50%; }
+.troca svg.i { width: .875rem; height: .875rem; stroke-width: 2.4; }
+
+/* ── aviso ── */
+.aviso { display: flex; align-items: center; gap: var(--e-4); }
+.aviso > svg.i { width: 1.625rem; height: 1.625rem; color: var(--raio); }
+.aviso .b { margin-left: auto; }
+
+/* ── progresso ── */
+.progresso { height: .25rem; background: var(--risco); }
+.progresso i { display: block; height: 100%; background: var(--texto); }
+
+.rotulo { display: flex; align-items: center; gap: var(--e-2); color: var(--texto-2); font-weight: 500; }
+.rotulo svg.i { width: 1.25rem; height: 1.25rem; }
+.sub { color: var(--texto-2); }
+.quieto { color: var(--texto-3); font-size: var(--t-1); }
+.sobe { color: var(--ganho); } .desce { color: var(--perda); }
+.sobe::before, .desce::before { content: ""; display: inline-block; width: .56em; height: .48em; margin-right: .3em; vertical-align: .08em; background: currentColor; clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+.desce::before { transform: rotate(180deg); }

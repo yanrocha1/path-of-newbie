@@ -18,6 +18,20 @@ As tabelas abaixo são de antes de três mudanças pequenas: o "a partir de" tem
 
 No mercado diferente com as sementes 101 a 110, o teste acusa que a confiança boa passa do dobro em 23% dos casos, e o limite dele é 15%. Já era assim antes destas mudanças. Só 2% dos itens recebem essa confiança ali.
 
+## Só compra na hora: antes → depois
+
+Medido nas sementes 101 a 105, 2.500 itens por mercado, quando o valor passou a contar só quem vende na hora. "Baixo" e "Alto" como na tabela seguinte.
+
+| Mercado   | Baixo     | Alto      | Diz algum valor | Diz um preço | Preço abaixo de 70% | Preço acima do dobro |
+| --------- | --------- | --------- | --------------- | ------------ | ------------------- | -------------------- |
+| Comum     | 14% → 13% | 34% → 37% | 94% → 93%       | 50% → 47%    | 9% → 9%             | 8% → 8%              |
+| Diferente | 14% → 10% | 48% → 50% | 89% → 83%       | 31% → 21%    | 6% → 5%             | 9% → 5%              |
+| Cheio     | 34% → 30% | 18% → 21% | 98% → 98%       | 64% → 65%    | 25% → 23%           | 5% → 6%              |
+
+- Sai barato demais menos vezes nos três. Em troca, erra um pouco mais para cima e, onde pouca gente vende na hora, diz preço menos vezes.
+- O mercado inventado quase não tem muitas iscas iguais no mesmo item, que foi o caso real. Esse está em `belt-sold-cheap.test.ts`.
+- No mercado diferente o teste acusa, antes e depois, um limite passado. Antes era o de preço acima do dobro. Agora é o erro mediano da confiança boa, 71%, com só 1% dos itens nela.
+
 ## Mostrar menos do que vale: antes → depois
 
 "Baixo" é o valor mostrado (o meio da faixa, ou o número de "a partir de") abaixo de 70% do verdadeiro. "Alto" é acima do dobro. "No máximo" são os itens com duas linhas ou mais perto do máximo.

@@ -2,6 +2,7 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, expect, it, vi } from 'vitest'
 import type { CopiedResult } from '../../../../shared/poe2/copied-item'
+import type { CopiedWorth } from '../../../../shared/poe2/trade'
 import { piecePicture } from '../build/item-look'
 import { pt } from '../i18n/pt'
 import { textsIn } from '../i18n/texts'
@@ -66,6 +67,14 @@ it.each<[string, string, Partial<CopiedResult>]>([
   cleanup()
   show(result, 'en')
   expect(answer()).toBe(en)
+})
+
+it('goes by the value, and never says to leave what nobody sells at once', () => {
+  const signs = { answer: 'not-better', sale: { answer: 'vendor', why: 'nothing-wanted' } } as const
+  const said = (worth: CopiedWorth): string =>
+    sayCopied({ ...copiedCard(signs), result: copiedResult(signs), worth }, textsIn('pt')).answer
+  expect(said({ ...copiedWorth, low: 22, high: 24 })).toBe('Vale vender')
+  expect(said({ is: 'none', search })).toBe('Não melhora a sua build')
 })
 
 it('says that it has no value before what it guesses by the modifiers', () => {

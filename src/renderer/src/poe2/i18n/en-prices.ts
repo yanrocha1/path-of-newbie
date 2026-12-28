@@ -72,7 +72,7 @@ export const enPrices: typeof ptPrices = {
   worthFew: 'only {n} for sale',
   worthLooking: 'looking at the trade site…',
   worthQueued: 'waiting its turn, a few seconds…',
-  worthNone: 'nothing similar for sale now',
+  worthNone: 'nobody is selling one like it instantly',
   worthNoPrice: 'similar ones are for sale, but with no price to compare',
   worthUnasked: 'I cannot look for one like this',
   worthIdentify: 'identify the item first',

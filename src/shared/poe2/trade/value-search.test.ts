@@ -317,10 +317,11 @@ describe('the range of what is asked', () => {
     })
     expect(range(5, 8, 9, 9)).toMatchObject({ currency: 'exalted' })
   })
-  it('prefers what is bought at once from three up', () => {
+  it('is only of what is bought at once, however few', () => {
     const slow = [0.1, 'exalted', false] as [number, string, boolean]
     expect(range(slow, 2, 2, 2)).toMatchObject({ low: 2 })
-    expect(range([1.9, 'exalted', false], 2, 2)).toMatchObject({ low: 1.9 })
+    expect(range(slow, slow, 2)).toMatchObject({ low: 2, trust: 'low', why: 'few-sellers' })
+    expect(range(slow, slow, slow)).toBeNull()
   })
   it('begins where a few people ask nearly the same, and not at one far below', () => {
     expect(range(0.01, 5, 6, 7)).toMatchObject({ low: 5, high: 7 })

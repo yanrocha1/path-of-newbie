@@ -139,6 +139,10 @@ export function triagePiece({
   if (bare && (facts.exceptional || (facts.itemLevel ?? 0) >= CRAFTING_LEVEL)) {
     return { answer: 'maybe', why: 'crafting-base', ...NOBODY }
   }
+  // Only its base has a price, and nothing here knows it.
+  if (bare && unread.length === 0) {
+    return { answer: 'cannot-tell', why: 'not-measured', ...NOBODY }
+  }
   if (asked.some(({ mod }) => mod.likeTier === null)) {
     return { answer: 'maybe', why: 'unsure-tier', ...NOBODY }
   }

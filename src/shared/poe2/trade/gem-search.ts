@@ -29,7 +29,7 @@ export function gemSearch(text: string): ValueSearch | null {
     blind: false,
     isOwn: false,
     query: {
-      status: { option: 'available' },
+      status: { option: 'securable' },
       type: name,
       stats: [],
       filters: {

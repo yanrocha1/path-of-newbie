@@ -262,7 +262,10 @@ export function pretendMarket(
     oldRates,
     inExalted: (currency) => believed[currency] ?? null,
     search: (query) => {
-      const found = ads.filter(({ good }) => answers(good, query, shapeOf))
+      const found = ads.filter(
+        ({ good, instant }) =>
+          (instant || query.status.option === 'available') && answers(good, query, shapeOf)
+      )
       const sellers = new Set<string>()
       const listed = found
         .filter(({ seller }) => !sellers.has(seller!) && sellers.add(seller!))

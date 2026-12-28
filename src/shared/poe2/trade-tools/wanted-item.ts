@@ -29,7 +29,6 @@ export type WantedItem = {
   readonly numbers: AskedNumbers
   readonly maxPrice?: number
   readonly currency: string
-  readonly instantOnly: boolean
   readonly corruptedToo: boolean
   /** Only for a link to look through: it may be as wide as the player likes. */
   readonly isOpen?: boolean
@@ -240,7 +239,7 @@ export function wantedSearch(asked: WantedItem, known: KnownNames): WantedSearch
   const header = ofWaystone?.filters ?? {}
   const hasHeader = Object.keys(header).length > 0
   const query: TradeQuery = {
-    status: { option: wanted.instantOnly ? 'securable' : 'available' },
+    status: { option: 'securable' },
     ...(unique !== undefined && { name: unique }),
     ...(type !== undefined && { type }),
     stats: [{ type: 'and', filters: single }, ...oneOf, ...stats, ...not],

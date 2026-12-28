@@ -217,7 +217,7 @@ const DAY = 24 * 60 * 60_000
 const OLD_MS = 2 * DAY
 
 /** The one to buy among those as good, given from the cheapest on: of almost the same price, first what
- *  is bought at once and was listed lately. Null when the chosen one is not there and costs no more. */
+ *  was listed lately. Null when the chosen one is not there and costs no more. */
 export function cheapestOf(
   asGood: readonly TradeAd[],
   chosen: TradeAd,
@@ -240,7 +240,6 @@ export function cheapestOf(
   }
   const most = Math.min(low.amount * ALMOST, cost)
   const rank = (ad: TradeAd): readonly number[] => [
-    Number(!ad.instant),
     Number(ad.listedAt === null || now - ad.listedAt > OLD_MS),
     costIn(ad) ?? Infinity,
     Number(ad.id !== chosen.id),

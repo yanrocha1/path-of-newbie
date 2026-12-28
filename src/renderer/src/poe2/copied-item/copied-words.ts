@@ -73,8 +73,13 @@ export type MeasuredCard = Pick<
   readonly result: CopiedResult
 }
 
+/** Looked for, and nobody sells one: a rare thing is not a worthless one, whatever its modifiers say. */
+const withoutLeave = (result: CopiedResult): CopiedResult =>
+  result.sale?.answer === 'vendor' ? { ...result, sale: null } : result
+
 export function sayCopied(card: MeasuredCard, texts: Poe2Texts): CopiedSaid {
-  const { result, serves, about } = card
+  const { serves, about, worth } = card
+  const result = worth?.is === 'none' ? withoutLeave(card.result) : card.result
   const sale = saleOf({ ...card, missed: result.missed })
   if (about) {
     return withMissed(sayAbout(about, sale, !card.worth, texts), result, sale, texts)
@@ -87,10 +92,12 @@ export function sayCopied(card: MeasuredCard, texts: Poe2Texts): CopiedSaid {
 
 /** All that may be said of it, whatever its value turns out to be. */
 export const sayAnyCopied = (card: MeasuredCard, texts: Poe2Texts): readonly CopiedSaid[] =>
-  ITEM_SALES.map((sale) =>
-    card.about
-      ? withMissed(sayAbout(card.about, sale, true, texts), card.result, sale, texts)
-      : sayWith(card.result, sale, texts)
+  [card.result, withoutLeave(card.result)].flatMap((result) =>
+    ITEM_SALES.map((sale) =>
+      card.about
+        ? withMissed(sayAbout(card.about, sale, true, texts), result, sale, texts)
+        : sayWith(result, sale, texts)
+    )
   )
 
 /** Of what nobody wears, the lines matter more than what it is: beside a value there is only room for them. */

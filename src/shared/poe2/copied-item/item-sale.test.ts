@@ -47,6 +47,11 @@ it.each([
   ['leave', range({ low: 0.4, high: 1.2, ...DIVINE, ...inExalted(0.4, 200) })],
   ['leave', range({ low: 0.2, high: 0.5, trust: 'low' })],
   ['may-sell', range({ low: 0.2, high: 0.2, trust: 'low', why: 'only-worse', atLeast: true })],
+  // Too few, or in coins nobody can compare: that they ask little says nothing.
+  ['may-sell', range({ low: 0.2, high: 0.5, trust: 'low', why: 'few-sellers' })],
+  ['may-sell', range({ low: 0.2, high: 0.5, trust: 'low', why: 'odd-coin' })],
+  // Nobody agrees, and the last of them still sells.
+  ['may-sell', range({ low: 0.2, high: 9, trust: 'low', why: 'spread' })],
   ['may-sell', range({ trust: 'low' })],
   ['sell', range({ trust: 'medium' })],
   ['leave', range({ glut: true })],

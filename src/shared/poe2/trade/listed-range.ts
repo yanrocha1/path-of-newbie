@@ -117,11 +117,14 @@ function whereItBegins(ads: readonly Ask[], total: number): number {
   const isScarce = total < ENOUGH_ALIKE
   const nearby = isScarce ? NEAR_OF_FEW : NEAR
   const enough = ads.length >= MANY_SELLERS && !isScarce ? TOGETHER : TOGETHER_OF_FEW
-  const at = ads.findIndex(({ asks }, from) => {
-    const near = ads.slice(from).filter((one) => one.asks <= asks * nearby)
-    return near.reduce((sum, { isOld }) => sum + (isOld ? 0.5 : 1), 0) >= enough
-  })
-  return Math.max(0, at)
+  const firstWith = (ofOld: number): number =>
+    ads.findIndex(({ asks }, from) => {
+      const near = ads.slice(from).filter((one) => one.asks <= asks * nearby)
+      return near.reduce((sum, { isOld }) => sum + (isOld ? ofOld : 1), 0) >= enough
+    })
+  const at = firstWith(0.5)
+  // Old ads that agree still say more than one alone below them.
+  return Math.max(0, at < 0 ? firstWith(1) : at)
 }
 
 /** What people ask, from where a few of them agree. Null when nothing has a price that can be compared.
@@ -133,7 +136,9 @@ export function listedRange(
   inExalted: RateOf,
   about: AboutListed = {}
 ): ListedRange | null {
-  const range = foundRange(listed, inExalted, about)
+  // Who has to be met may never answer, so bait lives there. The search leaves them out already.
+  const atOnce = listed.filter(({ instant }) => instant)
+  const range = foundRange(atOnce, inExalted, about)
   return range && about.isUnread && !range.atLeast ? asFloor(range) : range
 }
 
@@ -234,8 +239,7 @@ function rangeOf(
   const rateOf: RateOf = (currency) =>
     only === null ? inExalted(currency) : currency === only ? 1 : null
   const known = comparable(listed, rateOf, now)
-  const atOnce = oneOfEach(known.filter(({ instant }) => instant))
-  const ads = atOnce.length >= FEW ? atOnce : oneOfEach(known)
+  const ads = oneOfEach(known)
   const begins = whereItBegins(ads, total)
   const [first, ...rest] = ads.slice(begins)
   if (!first) {
@@ -261,6 +265,8 @@ function rangeOf(
   const cheapest = listed.slice(0, FEW)
   const isOddCoin = ({ currency }: Listed): boolean =>
     !PRICE_CURRENCIES.some((one) => one === currency)
+  const isOdd =
+    total >= MANY_FOR_SALE && listed.slice(0, FIRST).filter(isOddCoin).length >= MOSTLY_ODD
   const trusted = trustOf({
     sellers: ads.length,
     near: near.length,
@@ -269,7 +275,7 @@ function rangeOf(
     reach: ads.at(-1)!.asks / low,
     total,
     old,
-    isOdd: total >= MANY_FOR_SALE && listed.slice(0, FIRST).filter(isOddCoin).length >= MOSTLY_ODD,
+    isOdd,
     // The site gives the cheapest first: one of those that cannot be compared could change the answer.
     isPartial: comparable(cheapest, rateOf, now).length < cheapest.length,
     isBlind: about.isBlind === true,
@@ -282,8 +288,11 @@ function rangeOf(
   // Of a unique the cheapest have the worst numbers, so the first of them is no price for a better one.
   const isMiddle = about.isUnique === true || ads.at(-1)!.asks > low * FAR
   const quick = isMiddle ? Math.sqrt(low * high) : low
+  // Made-up prices and what cannot be compared never say that it is worth nothing.
   const isGlut =
     only === null &&
+    !isOdd &&
+    known.length === listed.length &&
     total >= MANY_FOR_SALE &&
     ads.length >= FEW &&
     ads.at(-1)!.asks <= NEXT_TO_NOTHING

@@ -89,31 +89,33 @@ export function SideMenu<Id extends string>(props: {
   return (
     <nav className="po-menu" aria-label={label}>
       {search}
-      {groups.map(({ name, pages }) => (
-        <div key={name ?? pages[0]?.id} role="group" aria-label={name}>
-          {name ? <h3>{name}</h3> : null}
-          {pages.map((page) => (
-            <button
-              key={page.id}
-              type="button"
-              disabled={page.disabled}
-              aria-current={page.id === open ? 'page' : undefined}
-              onClick={() => onOpen(page.id)}
-            >
-              {page.symbol ? <SymbolOf of={page.symbol} /> : null}
-              {page.text ? (
-                <span>
-                  {page.name}
-                  <small>{page.text}</small>
-                </span>
-              ) : (
-                page.name
-              )}
-            </button>
-          ))}
-        </div>
-      ))}
-      {children}
+      <div>
+        {groups.map(({ name, pages }) => (
+          <div key={name ?? pages[0]?.id} role="group" aria-label={name}>
+            {name ? <h3>{name}</h3> : null}
+            {pages.map((page) => (
+              <button
+                key={page.id}
+                type="button"
+                disabled={page.disabled}
+                aria-current={page.id === open ? 'page' : undefined}
+                onClick={() => onOpen(page.id)}
+              >
+                {page.symbol ? <SymbolOf of={page.symbol} /> : null}
+                {page.text ? (
+                  <span>
+                    {page.name}
+                    <small>{page.text}</small>
+                  </span>
+                ) : (
+                  page.name
+                )}
+              </button>
+            ))}
+          </div>
+        ))}
+        {children}
+      </div>
     </nav>
   )
 }

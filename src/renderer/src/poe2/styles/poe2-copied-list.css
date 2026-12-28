@@ -190,6 +190,10 @@
     padding: var(--poe2-space-1) var(--poe2-space-1) var(--poe2-space-1) 0;
     text-align: left;
   }
+  .cl-row .copied-image {
+    width: 40px;
+    height: 40px;
+  }
   button.cl-row {
     cursor: pointer;
   }

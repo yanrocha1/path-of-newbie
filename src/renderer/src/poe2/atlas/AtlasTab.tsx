@@ -11,6 +11,7 @@ import { hasGameArt } from '../art/game-art/game-art'
 import { useText } from '../i18n/use-text'
 import { usePoe2Preferences } from '../preferences/preferences-store'
 import { Icon } from '../shell/Icon'
+import { AtlasGameQuestion } from './AtlasGameQuestion'
 import { AtlasMapScreen } from './AtlasMapScreen'
 import { MainAtlasScreen } from './main/MainAtlasScreen'
 import { AtlasAlikeOffer, AtlasTwinQuestion } from './AtlasOwnerRow'
@@ -115,6 +116,7 @@ export function AtlasTab(): React.JSX.Element {
   ) : (
     <AtlasMapScreen key={key} tree={tree} atlas={atlas}>
       {above}
+      <AtlasGameQuestion />
     </AtlasMapScreen>
   )
 }

@@ -4,7 +4,7 @@ import { build, scene } from '../../chat/ChatPanel.fixture'
 import { readAtlasPackage, type AtlasPackage } from '../../../../../shared/poe2/atlas'
 import type { AtlasByLanguage } from '../../../../../shared/poe2/atlas/atlas-ipc'
 import { recommendedPlan } from '../../../../../shared/poe2/atlas-tools/ready-routes'
-import { LIVE_OFF } from '../../../../../shared/poe2/live'
+import { LIVE_OFF, type AtlasHeard, type LiveOption } from '../../../../../shared/poe2/live'
 import enText from '../../../../../../resources/poe2-atlas/en.json?raw'
 import ptText from '../../../../../../resources/poe2-atlas/pt-BR.json?raw'
 import { useLive } from '../../live/live-store'
@@ -150,5 +150,57 @@ export const bothSides = shown({
     await search(frame, 'tábua adicional pode ser usada')
     await pressFirst(frame)
     await others(frame)
+  }
+})
+
+const ANA: LiveOption = { id: 'ana', className: 'infernalist', level: 88, points: 101 }
+const BIA: LiveOption = { id: 'bia', className: 'infernalist', level: 71, points: 84 }
+const RUI: LiveOption = { id: 'rui', className: 'invoker', level: 82, points: 96 }
+const ROUTE = (recommendedPlan(both.en, 'pt')?.parts.flatMap((part) => part.steps) ?? []).flatMap(
+  ({ point }) => (both.en.trees[0]!.nodes[String(point)]?.point === 'free' ? [] : [point])
+)
+const took = (who: string, point: number, second: number): AtlasHeard => ({
+  who,
+  tree: both.en.trees[0]!.id,
+  point,
+  taken: true,
+  at: `2026/12/01 10:00:${String(second).padStart(2, '0')}`
+})
+/** Eighteen points of one league: 8 of the monk and 10 of the witch. */
+const OF_RUI = [0, 3, 4, 7, 8, 11, 12, 15]
+const tellGame = async (characters: readonly LiveOption[], atlas: readonly AtlasHeard[]) => {
+  useLive.setState({ state: { ...LIVE_OFF, on: true, characters, atlas } })
+  await pause(600)
+}
+const eighteen = (): Promise<void> =>
+  tellGame(
+    [ANA, RUI],
+    ROUTE.slice(0, 18).map((point, at) => took(OF_RUI.includes(at) ? 'rui' : 'ana', point, at))
+  )
+const wholeTree = (frame: HTMLElement): Promise<void> => button(frame, /^Árvore inteira$/)
+
+/** The points of the witch reach the start only through the ones of the monk. */
+export const oneAtlas = shown({ placed: 0, after: eighteen })
+export const oneAtlasWhole = shown({
+  placed: 0,
+  after: async (frame) => {
+    await eighteen()
+    await wholeTree(frame)
+  }
+})
+export const oneAtlasYes = shown({
+  placed: 0,
+  after: async (frame) => {
+    await eighteen()
+    await button(frame, /^Sim, é o mesmo$/)
+  }
+})
+/** Another witch takes again a point that is here: another league. */
+export const takenAgain = shown({
+  placed: 0,
+  after: async () => {
+    const before = ROUTE.slice(0, 6).map((point, at) => took('ana', point, at))
+    await tellGame([ANA], before)
+    await tellGame([BIA, ANA], [...before, took('bia', ROUTE[0]!, 30)])
   }
 })

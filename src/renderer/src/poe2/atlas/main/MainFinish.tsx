@@ -29,7 +29,9 @@ export function MainFinish({ atlas }: { atlas: MainAtlas }): React.JSX.Element {
   const isPaid = (id: number): boolean => pointsUsed(atlas.tree, [id]) > 0
   const paid = Object.keys(atlas.tree.nodes).map(Number).filter(isPaid)
   const isWhole = paid.every((id) => atlas.placed.includes(id))
-  const route = atlas.steps.map(({ point }) => point).filter(isPaid)
+  const route = atlas.steps
+    .map(({ point }) => point)
+    .filter((id) => isPaid(id) && !atlas.held.includes(id))
   const count = isWhole ? paid.length : route.length
   const goesOn = !isWhole && recommended && !isRecommended(atlas.plan)
   const note = isWhole

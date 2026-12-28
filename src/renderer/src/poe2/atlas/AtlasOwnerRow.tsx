@@ -8,7 +8,6 @@ import {
   useAtlasStore
 } from './atlas-store'
 import { useAlikeAtlases, useAtlasTwins, useIsAtlasGuessed, useOthersAlike } from './atlas-in-doubt'
-import { AtlasGameQuestion } from './AtlasGameQuestion'
 import { isUsedAtlas, type KeptAtlas } from './atlas-whose'
 
 function useOwnerEntry(): (atlas: KeptAtlas) => string {
@@ -90,13 +89,13 @@ export function AtlasTwinQuestion(): React.JSX.Element {
 }
 
 /** This build's file can only have another name: its empty Atlas must not look like lost points. */
-export function AtlasAlikeOffer(): React.JSX.Element {
+export function AtlasAlikeOffer(): React.JSX.Element | null {
   const { t } = useText()
   const entry = useOwnerEntry()
   const alike = useAlikeAtlases()
   const atlases = useAtlasStore((state) => state.atlases)
   if (alike.length === 0) {
-    return <AtlasGameQuestion />
+    return null
   }
   return (
     <section className="atlas-gate" aria-label={t('atlasAlikeTitle')}>

@@ -19,8 +19,9 @@ export function shownNumbers(stats: Poe2CalculatedStats): Partial<Record<StatId,
   const all: Record<StatId, number | null> = {
     life: stats.resources.life,
     shield: stats.resources.energyShield,
-    // Full damage is zero until the file includes a skill in it.
-    damage: fullDps || combinedDps || totalDps,
+    // Full damage is zero until the file includes a skill in it, and the others are when the engine
+    // does not know how the person hits: nobody hits for nothing.
+    damage: fullDps || combinedDps || totalDps || null,
     fire: stats.resistances.fire.value,
     cold: stats.resistances.cold.value,
     lightning: stats.resistances.lightning.value,

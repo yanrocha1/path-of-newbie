@@ -1,5 +1,5 @@
 import { useMemo } from 'react'
-import { STATS } from '../../../../shared/poe2/highlight-targets'
+import { STATS, type StatId } from '../../../../shared/poe2/highlight-targets'
 import type { JewelLeftOut, OwnSlot } from '../../../../shared/poe2/live'
 import { shownDamageOf, shownNumbers } from '../build/calculated'
 import { useTipPiece } from '../game-tip/use-tip-anchor'
@@ -46,7 +46,8 @@ export function OwnNumbersPart(): React.JSX.Element | null {
   const check = usePieceCheck()
   const { numbers, isMeasuring, last = null } = useOwnMeasuring()
   const isUnsure = useOwnPieces(({ pieces }) => pieces.whose === 'unsure' && pieces.everyone > 0)
-  const known = numbers?.status === 'calculated' ? numbers : last
+  const isKnown = numbers?.status === 'calculated'
+  const known = isKnown ? numbers : last
   // What the numbers count is only for who asks.
   const tip = useTipPiece(
     useMemo(
@@ -55,11 +56,11 @@ export function OwnNumbersPart(): React.JSX.Element | null {
           kind: 'words',
           title: t('liveNow'),
           lines: [
-            ownNumbersNote({ t }, known),
+            ...(isKnown ? [ownNumbersNote({ t }, known)] : []),
             t(known.progress === 'end' ? 'liveCountsAll' : 'liveCountsSome')
           ]
         },
-      [known, t]
+      [isKnown, known, t]
     )
   )
   if (!isMeasuring && !numbers) {
@@ -67,6 +68,8 @@ export function OwnNumbersPart(): React.JSX.Element | null {
   }
   const lacksPieces = numbers?.status === 'not-calculated' && numbers.reason === 'no-pieces'
   const stats = known ? shownNumbers(known.stats) : {}
+  const said = (value: number | undefined, stat: StatId): string =>
+    value === undefined ? t('notInformed') : isPercentStat(stat) ? `${value}%` : n(value)
   return (
     <>
       <RuledTitle>{t('liveNow')}</RuledTitle>
@@ -80,7 +83,7 @@ export function OwnNumbersPart(): React.JSX.Element | null {
       {known ? (
         <>
           <dl className="own-numbers" {...tip}>
-            {STATS.filter((stat) => stats[stat] !== undefined).map((stat) => (
+            {STATS.filter((stat) => stats[stat] !== undefined || stat === 'damage').map((stat) => (
               <div key={stat}>
                 <dt>
                   <Icon name={stat} size={16} />
@@ -92,7 +95,7 @@ export function OwnNumbersPart(): React.JSX.Element | null {
                         : stat
                   )}
                 </dt>
-                <dd>{isPercentStat(stat) ? `${stats[stat]}%` : n(stats[stat] ?? 0)}</dd>
+                <dd>{said(stats[stat], stat)}</dd>
               </div>
             ))}
           </dl>

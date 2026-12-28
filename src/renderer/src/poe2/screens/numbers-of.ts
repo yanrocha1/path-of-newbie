@@ -7,7 +7,7 @@ import { useCalculatedWith } from '../build/other-weapons'
 import { useShownCharacter, type ShownCharacter } from '../build/shown-character'
 import { weaponsInstead } from '../build/weapons-counted'
 import { useText } from '../i18n/use-text'
-import { ownNumbersNote } from '../live/live-words'
+import { ownNumbersNote, unknownNote } from '../live/live-words'
 import { useOwnMeasuring } from '../live/own-numbers-store'
 
 export type NumbersOwner = Pick<
@@ -59,9 +59,11 @@ export function useNumbersOf({ whose, weaponSet }: NumbersFrom): NumbersOf {
       },
       note: !known
         ? null
-        : isKnown || isMeasuring
+        : isKnown
           ? ownNumbersNote({ t }, known)
-          : t('numbersNotUpdated')
+          : isMeasuring
+            ? unknownNote({ t }, known.progress)
+            : t('numbersNotUpdated')
     }
   }, [whose, goal, isFailed, isShort, numbers, isMeasuring, last, weaponSet, t])
 }

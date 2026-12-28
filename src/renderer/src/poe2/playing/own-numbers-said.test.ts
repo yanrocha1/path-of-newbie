@@ -1,0 +1,42 @@
+import { expect, it } from 'vitest'
+import type { OwnNumbers } from '../../../../shared/poe2/live'
+import { textsIn } from '../i18n/texts'
+import type { OwnMeasuring } from '../live/own-numbers-store'
+import { pretendStats } from './pretend-build.fixture-data'
+import { numbersPart } from './shown-panel'
+
+const texts = textsIn('pt')
+const stats = pretendStats({ spec: 1, itemSet: 1, skillSet: 1 })
+const KNOWN = {
+  status: 'calculated',
+  stats,
+  ownPieces: 9,
+  unread: [],
+  withoutAscendancy: false,
+  progress: 'end'
+} as const satisfies OwnNumbers
+const say = (own: OwnMeasuring): ReturnType<typeof numbersPart> =>
+  numbersPart(texts, own, { stats: {} } as never, null, null)
+const damageIn = (offence: Partial<typeof stats.offence>): number | null | undefined => {
+  const numbers = { ...KNOWN, stats: { ...stats, offence: { ...stats.offence, ...offence } } }
+  return say({ numbers, isMeasuring: false }).numbers.find(({ id }) => id === 'damage')?.value
+}
+
+it('says what the numbers count only when they are the ones of now', () => {
+  expect(say({ numbers: KNOWN, isMeasuring: false }).numbersNote).toMatch(/^Contando seu nível/)
+  expect(say({ numbers: null, isMeasuring: true, last: KNOWN }).numbersNote).toBeNull()
+  const unknown = { ...KNOWN, progress: 'unknown' } as const
+  expect(say({ numbers: null, isMeasuring: true, last: unknown }).numbersNote).toBe(
+    texts.t('liveSeeInGame')
+  )
+})
+
+it('never tells a damage of zero: it is one the app does not know', () => {
+  expect(damageIn({ fullDps: 0, combinedDps: 120, totalDps: 90 })).toBe(120)
+  expect(damageIn({ fullDps: 0, combinedDps: 0, totalDps: 0 })).toBeNull()
+  expect(damageIn({ fullDps: null, combinedDps: null, totalDps: null })).toBeNull()
+  // Before anything is known there is nothing to say of it.
+  expect(say({ numbers: null, isMeasuring: true }).numbers.map(({ id }) => id)).not.toContain(
+    'damage'
+  )
+})

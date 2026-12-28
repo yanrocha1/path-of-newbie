@@ -30,4 +30,6 @@ it('compares at most six numbers, and only those known at both moments', () => {
   expect(ids({ numbers: { life: 2, mana: 3 } })).toEqual(['life', 'mana'])
   // The damage of the minions is no change of the player's own.
   expect(ids({ damageOf: 'minions' })).not.toContain('damage')
+  // Older versions kept zero for the one the engine did not know.
+  expect(ids({ numbers: { ...all, damage: 0 } })).not.toContain('damage')
 })

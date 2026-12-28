@@ -62,9 +62,18 @@ export function ownNumbersNote(
   saysSpirit = false
 ): string {
   const counted = t(n === 1 ? 'livePiecesOne' : 'livePiecesSome', { n })
-  return progress === 'unknown'
-    ? `${counted} ${t(saysSpirit ? 'liveSeeResistances' : 'liveSeeInGame')}`
-    : counted
+  const unsaid = unknownNote({ t }, progress, saysSpirit)
+  return unsaid ? `${counted} ${unsaid}` : counted
+}
+
+/** Where to see what the app cannot know. It goes alone with the last numbers worked out: what they
+ *  counted may no longer be what the person has. */
+export function unknownNote(
+  { t }: Pick<Poe2Texts, 't'>,
+  progress: Extract<OwnNumbers, { status: 'calculated' }>['progress'],
+  saysSpirit = false
+): string | null {
+  return progress === 'unknown' ? t(saysSpirit ? 'liveSeeResistances' : 'liveSeeInGame') : null
 }
 
 /** Why the app no longer sees what the person does in the game, or null while it does. */

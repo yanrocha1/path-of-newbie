@@ -235,21 +235,18 @@ function Orbs(props: { from: NumbersFrom; numbers: NumbersOf }): React.JSX.Eleme
           <Unknown calculating={character?.calculating} />
         )}
       </Orb>
-      {/* The engine says zero when it does not know how the person hits. */}
-      {character?.stats.damage === 0 ? null : (
-        <Orb
-          ofBuild={isGoal}
-          target="stat:damage"
-          icon="damage"
-          label={t(DAMAGE_LABEL[character?.damageOf ?? 'player'])}
-          tone="#ffc182"
-          value={character?.stats.damage}
-          of={`${of} ${character?.damageOf}`}
-          number={isGoal ? damage : null}
-        >
-          <StatValue stat="damage" of={character} />
-        </Orb>
-      )}
+      <Orb
+        ofBuild={isGoal}
+        target="stat:damage"
+        icon="damage"
+        label={t(DAMAGE_LABEL[character?.damageOf ?? 'player'])}
+        tone="#ffc182"
+        value={character?.stats.damage}
+        of={`${of} ${character?.damageOf}`}
+        number={isGoal ? damage : null}
+      >
+        <StatValue stat="damage" of={character} />
+      </Orb>
     </div>
   )
 }

@@ -58,6 +58,10 @@ export function comparedNumbers(
     const [was, is] = [before.numbers[id], now.numbers[id]]
     // The damage of a minion is no change of the player's own.
     const isSame = id !== 'damage' || before.damageOf === now.damageOf
+    // Shots of older versions kept zero for a damage the engine did not know.
+    if (id === 'damage' && (!was || !is)) {
+      return []
+    }
     return was === undefined || is === undefined || !isSame || (was === 0 && is === 0)
       ? []
       : [{ id, before: was, now: is }]

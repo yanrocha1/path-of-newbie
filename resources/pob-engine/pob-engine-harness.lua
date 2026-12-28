@@ -2746,15 +2746,32 @@ local function inOtherSet(jsonPayload, answer)
 end
 
 -- poe2: PoB leaves the set asked for when the main skill does not work with it. Only for this answer, the strongest
--- skill that works there goes in its place; without any, the answer says which set it is of.
+-- skill that works there goes in its place; without any, the answer says which set it is of. The attack a weapon
+-- brings by itself only holds the place, for the other numbers: nobody chose it, so its damage is not told.
 local function snapshotWith(build, set)
-	local best, most = nil, -1
+	-- A guide lists as a gem the skill of an item or of the tree: it is there only while they are, which then bring one too.
+	local function isAtHand(group)
+		local effect = effectOf(group.gemList[1])
+		if group.source or not effect or not (effect.fromItem or effect.fromTree) then return true end
+		for _, other in ipairs(build.skillsTab.socketGroupList) do
+			local given = other.source and other.gemList[1] and effectOf(other.gemList[1])
+			if given and given.id == effect.id then return true end
+		end
+		return false
+	end
+	local best, most, bare = nil, -1, nil
 	for index, group in ipairs(build.skillsTab.socketGroupList) do
 		if group.enabled and group.gemList[1] and group["set" .. set] ~= false then
-			local damage = measureGroup(build, index).damage
-			if damage > most then best, most = index, damage end
+			if group.source == "Default Attack" then
+				bare = bare or index
+			elseif isAtHand(group) then
+				local damage = measureGroup(build, index).damage
+				if damage > most then best, most = index, damage end
+			end
 		end
 	end
+	local isBare = not best
+	best = best or bare
 	if not best then return buildSnapshot(build) end
 	local items, wasMain = build.itemsTab.activeItemSet, build.mainSocketGroup
 	local wasSet = items.weaponSet
@@ -2770,6 +2787,7 @@ local function snapshotWith(build, set)
 	items.weaponSet, build.mainSocketGroup = wasSet, wasMain
 	remade()
 	if not done then error(res, 0) end
+	if isBare and res.stats and res.stats.offence then res.stats.offence = { skills = {} } end
 	return res
 end
 
@@ -2779,7 +2797,11 @@ function api_recalc(jsonPayload)
 		build.buildFlag = true
 		nextFrame()
 		local set = jsonPayload and (dkjson.decode(jsonPayload) or {}).weaponSet
-		if set and build.calcsTab.mainEnv.weaponSet ~= set then return snapshotWith(build, set) end
+		local env = build.calcsTab.mainEnv
+		local main = env.player.mainSkill
+		-- Idle: the main skill does not work with the weapons in hand.
+		local isIdle = main and main.activeEffect.statSet.skillFlags.disable
+		if set and (env.weaponSet ~= set or isIdle) then return snapshotWith(build, set) end
 		return buildSnapshot(build)
 	end)
 	return toJson(ok and res or { ok = false, error = tostring(res) })

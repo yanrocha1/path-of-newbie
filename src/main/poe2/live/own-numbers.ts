@@ -1,5 +1,6 @@
 import type { Poe2CalculatedStats, Poe2PhaseSelection } from '../../../shared/poe2/engine'
 import type { ClassNameId } from '../../../shared/poe2/class-names'
+import { shownNumbers } from '../../../shared/poe2/engine/shown-numbers'
 import {
   onBody,
   type OwnNumbers,
@@ -39,7 +40,7 @@ const nothing = <T extends object>(all: T): T =>
 export function onlyKnown(
   stats: Poe2CalculatedStats,
   progress: Progress,
-  isArmed: boolean
+  knowsHits: boolean
 ): Poe2CalculatedStats {
   const { resources, resistances, defences, offence } = stats
   const { fire, cold, lightning, chaos } = resistances
@@ -66,7 +67,7 @@ export function onlyKnown(
     ...(progress !== 'end' && {
       resources: { ...resources, spirit: null, spiritReserved: null, spiritUnreserved: null }
     }),
-    ...(!isArmed && {
+    ...(!knowsHits && {
       offence: {
         ...nothing(offence),
         damageSource: offence.damageSource,
@@ -119,11 +120,16 @@ export function ownNumbers(
         if (isAwaited()) {
           return GAVE_WAY
         }
-        const { spec, skillSet } = stage
+        const { spec, skillSet, mainSocketGroup } = stage
         const phase = { spec, itemSet: 1, weaponSet, configSet: 1, level: own.level }
-        let { stats } = (
-          await engine.selectPhase(withSkills && skillSet ? { ...phase, skillSet } : phase)
-        ).data
+        // Without the main skill of the build the engine goes by the first one of the file, which in a
+        // planner's may be a Herald or an aura: its zero would be told as the damage of the person.
+        const skills = {
+          ...(skillSet !== undefined && { skillSet }),
+          ...(mainSocketGroup !== undefined && { mainSocketGroup })
+        }
+        let { stats } = (await engine.selectPhase(withSkills ? { ...phase, ...skills } : phase))
+          .data
         const on = await putOn(engine, worn, isAwaited)
         if (!on) {
           return GAVE_WAY
@@ -131,13 +137,14 @@ export function ownNumbers(
         // The place of an unread one stays empty, and the screen says so.
         const { unread } = on
         stats = on.stats ?? stats
-        if (stats.phase.activeWeaponSet !== weaponSet) {
+        // Also when their weapons do not suit the main skill: another one of the build may.
+        if (stats.phase.activeWeaponSet !== weaponSet || !shownNumbers(stats).damage) {
           if (isAwaited()) {
             return GAVE_WAY
           }
           ;({ stats } = (await engine.recalc({ weaponSet })).data)
         }
-        return { stats, unread, withoutAscendancy }
+        return { stats, unread, withoutAscendancy, withSkills }
       }
       let found = await measure(true)
       if (found === GAVE_WAY) {
@@ -150,7 +157,7 @@ export function ownNumbers(
           return found
         }
       }
-      const { stats, unread, withoutAscendancy } = found
+      const { stats, unread, withoutAscendancy, withSkills } = found
       if (unread.length === worn.length) {
         return { status: 'not-calculated', reason: 'engine-error' }
       }
@@ -159,7 +166,8 @@ export function ownNumbers(
       const isArmed = worn.some(({ slot }) => slot === weapon && !unread.includes(slot))
       return {
         status: 'calculated',
-        stats: onlyKnown(stats, progress, isArmed),
+        // Without the skills what is left is the attack of the weapon, which is not how they hit.
+        stats: onlyKnown(stats, progress, isArmed && withSkills),
         ownPieces: worn.length - unread.length,
         unread,
         ...(jewels.length > 0 && { jewels }),

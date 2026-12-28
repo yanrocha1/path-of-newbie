@@ -2,10 +2,11 @@
 import { act, cleanup, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { savedSelection } from '../../../../shared/poe2/build/build-view'
+import { engineSelection } from '../../../../shared/poe2/build/phases'
 import { calculate, forgetCalculated } from '../build/calculated'
 import { useBuild } from '../build/current-build'
 import { textsIn } from '../i18n/texts'
-import { PRETEND_BUILD } from '../playing/pretend-build.fixture-data'
+import { PRETEND_BUILD, pretendStats } from '../playing/pretend-build.fixture-data'
 import { usePoe2Preferences } from '../preferences/preferences-store'
 import { Vitals } from './Vitals'
 
@@ -47,4 +48,18 @@ it('does not blame the memory for anything else', async () => {
   render(<Vitals />)
   await failWith('engine-error')
   expect(screen.queryByText(t('swapLowMemory'))).toBeNull()
+})
+
+it('says that it does not know the damage when the engine tells none', async () => {
+  const stats = pretendStats(engineSelection(PRETEND_BUILD, savedSelection(PRETEND_BUILD)))
+  const offence = { ...stats.offence, fullDps: 0, combinedDps: 0, totalDps: 0 }
+  render(<Vitals />)
+  selectPhase.mockResolvedValueOnce({
+    status: 'calculated',
+    phaseKey: '',
+    fromCache: false,
+    stats: { ...stats, offence }
+  })
+  await act(() => calculate('mine', PRETEND_BUILD, savedSelection(PRETEND_BUILD)))
+  expect(document.querySelector('[data-gesture="damage"]')?.textContent).toContain(t('notInformed'))
 })

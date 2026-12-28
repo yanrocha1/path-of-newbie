@@ -85,11 +85,12 @@ export class DressedEngine {
     )
   }
 
-  /** As `borrowAside`, for the numbers somebody looks at: only a copied item goes before them. */
+  /** As `borrowAside`, for the numbers somebody looks at: only a copied item goes before them, and what
+   *  completes its card goes in while they wait for the copying to end. */
   borrowShown<T>(loan: PatientLoan<T>): Promise<LentEngine<T>> {
     const lend = (isAwaited: () => boolean): Promise<LentEngine<T | typeof GAVE_WAY>> =>
       this.host.inTurn(() => this.lendUnlessAwaited(loan, isAwaited, true), 'numbers')
-    return this.calm.whileAsked(() => this.calm.aside(lend, undefined, true))
+    return this.calm.aside((isBusy) => this.calm.whileAsked(() => lend(isBusy)), undefined, true)
   }
 
   private async lendUnlessAwaited<T>(

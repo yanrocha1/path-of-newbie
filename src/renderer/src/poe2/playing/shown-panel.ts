@@ -11,7 +11,7 @@ import type { ShownCharacter } from '../build/shown-character'
 import { weaponsInstead } from '../build/weapons-counted'
 import type { CheckNotice, CheckTarget } from '../check-up/check-notice'
 import type { Poe2Texts } from '../i18n/texts'
-import { ownNumbersNote } from '../live/live-words'
+import { ownNumbersNote, unknownNote } from '../live/live-words'
 import type { OwnMeasuring } from '../live/own-numbers-store'
 
 export function numbersOf(
@@ -42,8 +42,8 @@ export function numbersOf(
     ...(['fire', 'cold', 'lightning', 'chaos'] as const).map((id) =>
       number(id, stats[id], more?.limits[id].max ?? null)
     ),
-    // Said only when there is one: the app does not always know how the person hits.
-    ...(stats.damage
+    // The app does not always know how the person hits, and says so once it knows the rest.
+    ...(stats.damage !== undefined || stats.life !== undefined
       ? [{ ...number('damage', stats.damage), ...(damageOf !== 'player' && { whose: damageOf }) }]
       : [])
   ]
@@ -63,7 +63,7 @@ export function ownNumbersOf(
   // What the app cannot know is said once, under them.
   return measured
     ? all
-        .filter(({ value }) => value !== null)
+        .filter(({ id, value }) => value !== null || id === 'damage')
         .map((one) => (one.id === 'spirit' ? { ...one, short: one.value! > (one.of ?? 0) } : one))
     : all
 }
@@ -103,9 +103,11 @@ export function numbersPart(
       numbers: ownNumbersOf(shown),
       numbersNote:
         shown &&
-        (isKnown || calculating
+        (isKnown
           ? ownNumbersNote({ t }, shown, saysSpirit)
-          : t('numbersNotUpdated')),
+          : calculating
+            ? unknownNote({ t }, shown.progress, saysSpirit)
+            : t('numbersNotUpdated')),
       numbersAre: 'mine',
       ...(instead && { numbersSet: instead }),
       calculating

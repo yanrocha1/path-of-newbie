@@ -23,6 +23,7 @@ Valem para as pessoas e para as IAs.
 - Uma dica só (`game-tip`) em todas as telas: mouse, teclado e toque. A tela mostra uma frase curta; a explicação e as ressalvas ficam na dica.
 - Nível, fase e números são os mesmos em Build, Árvore, Jogando e segunda tela.
 - Ao abrir, os números da pessoa aparecem como os últimos calculados até os novos chegarem, e só para a mesma build, o mesmo personagem e as mesmas peças (`last-numbers.ts`). No motor eles vêm antes do que ninguém está olhando; só um item copiado passa na frente.
+- O dano é o da habilidade principal da build. Zero quer dizer que o motor não sabe, e a tela diz "não informado"; o golpe básico da arma nunca conta como dano da pessoa.
 - O app abre na Jogando, com ou sem o acompanhamento do jogo. Ela diz o que fazer agora; a Build diz como a build está.
 - A árvore anda sozinha até o próximo ponto, mas nunca durante um arrasto nem enquanto a pessoa olha outro lugar.
 

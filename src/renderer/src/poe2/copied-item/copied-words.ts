@@ -145,6 +145,10 @@ const AGAINST = {
   put: 'copiedInPlaceOfMine',
   only: 'copiedAgainstMine'
 } as const satisfies Record<string, TextKey>
+const AGAINST_BOTH = {
+  put: 'copiedInPlaceOfBoth',
+  only: 'copiedAgainstBoth'
+} as const satisfies Record<string, TextKey>
 
 /** Which piece of the person it was compared with. `put` when it may take that place. */
 function sayAgainst(
@@ -152,7 +156,13 @@ function sayAgainst(
   { t }: Poe2Texts,
   as: 'put' | 'only' = 'only'
 ): string {
-  return against && place?.out ? t(AGAINST[as], { name: shortName(place.out) }) : ''
+  if (!against || !place?.out) {
+    return ''
+  }
+  const name = shortName(place.out)
+  return place.outToo
+    ? t(AGAINST_BOTH[as], { name, other: shortName(place.outToo) })
+    : t(AGAINST[as], { name })
 }
 
 const setOf = ({ slot }: CopiedPlace): number => (slot.endsWith('Swap') ? 2 : 1)

@@ -109,6 +109,8 @@ function itemText(item: ListedCopy): string {
         : GROUP[group],
     isUnsure(item) && 'one of the two items does something the numbers leave out',
     place && `goes in ${place.slot}${place.out ? `, in place of ${plainName(place.out)}` : ''}`,
+    place?.outToo &&
+      `it takes both hands: ${plainName(place.outToo)} comes off too, and the numbers count that`,
     damage !== null && `damage ${percent(damage)}`,
     toughness !== null && `effective life ${percent(toughness)}`,
     result?.answer === 'with-runes' &&

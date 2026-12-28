@@ -38,6 +38,8 @@ export const enCopiedItem: Record<keyof typeof ptCopiedItem, string> = {
 
   copiedInPlaceOfMine: 'In place of {name}.',
   copiedAgainstMine: 'Compared with {name}.',
+  copiedInPlaceOfBoth: 'It takes both hands: {name} and {other} come off.',
+  copiedAgainstBoth: 'It takes both hands. Compared with {name} and {other}.',
   copiedInEmpty: 'That place is empty today.',
   copiedSet: 'These numbers are for weapon set {set}.',
   copiedSetSkill: 'These numbers are for weapon set {set}, with the skill {skill}.',

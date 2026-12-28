@@ -38,6 +38,7 @@ export function normalizeReadPieces(raw: unknown, count: number): readonly Poe2R
         path: numbers(place.path),
         opens: numOrNull(place.opens),
         out: typeof place.out === 'string' ? place.out : null,
+        ...(typeof place.outToo === 'string' && { outToo: place.outToo }),
         outUnread: texts(place.outUnread),
         lostSkills: texts(place.lostSkills),
         newSkills: texts(place.newSkills),

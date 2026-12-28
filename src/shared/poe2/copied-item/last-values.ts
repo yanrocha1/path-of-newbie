@@ -195,7 +195,11 @@ function isReason(raw: unknown): raw is CopiedReason {
 const areReasons = (raw: unknown): boolean => Array.isArray(raw) && raw.every(isReason)
 
 const isPlace = (raw: unknown): boolean =>
-  isObject(raw) && isWords(raw.slot) && isOrNull(isWords, raw.out) && isOrNull(isWords, raw.skill)
+  isObject(raw) &&
+  isWords(raw.slot) &&
+  isOrNull(isWords, raw.out) &&
+  (raw.outToo === undefined || isOrNull(isWords, raw.outToo)) &&
+  isOrNull(isWords, raw.skill)
 
 const ANSWERS: Readonly<Record<CopiedResult['answer'], true>> = {
   better: true,

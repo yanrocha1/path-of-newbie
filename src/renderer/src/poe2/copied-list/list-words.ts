@@ -171,7 +171,9 @@ export function sayInstead(item: ListedCopy, { t }: Poe2Texts): string | null {
   const { place, rank } = item
   return place && rank !== null
     ? place.out
-      ? t('listInstead', { name: shortName(place.out) })
+      ? place.outToo
+        ? t('listInsteadBoth', { name: shortName(place.out), other: shortName(place.outToo) })
+        : t('listInstead', { name: shortName(place.out) })
       : t('listInEmpty')
     : null
 }

@@ -40,6 +40,8 @@ export type Poe2PiecePlace = {
   readonly opens: number | null
   /** The piece that comes out; null when nothing is worn there. */
   readonly out: string | null
+  /** What leaves the other hand with it, for a two-handed weapon. */
+  readonly outToo?: string | null
   /** Lines of the worn piece that PoB2 does not read: whatever they do is lost unseen. */
   readonly outUnread: readonly string[]
   /** Skills that go away with the worn piece. The numbers already count it. */

@@ -20,9 +20,10 @@ export type KeptPiece = {
   readonly kind: CopiedKind | null
 }
 
-export const placeOf = ({ slot, out, otherSetSkill }: Poe2JudgedPlace): CopiedPlace => ({
+export const placeOf = ({ slot, out, outToo, otherSetSkill }: Poe2JudgedPlace): CopiedPlace => ({
   slot,
   out,
+  ...(outToo && { outToo }),
   skill: otherSetSkill
 })
 
@@ -47,8 +48,11 @@ export function unknownWorn(
   kept: readonly KeptPiece[]
 ): string | null {
   const [best] = judged.places
-  return best && COMPARED.includes(judged.answer) && numbers?.unknownPlaces?.includes(best.slot)
-    ? (kept.find(({ slot }) => slot === best.slot)?.name ?? null)
+  // With a two-handed weapon both hands were compared.
+  const places = best ? [best.slot, ...(best.outToo ? [best.slot.replace('1', '2')] : [])] : []
+  const unknown = places.find((place) => numbers?.unknownPlaces?.includes(place))
+  return unknown && COMPARED.includes(judged.answer)
+    ? (kept.find(({ slot }) => slot === unknown)?.name ?? null)
     : null
 }
 

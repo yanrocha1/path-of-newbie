@@ -66,6 +66,8 @@ export type CopiedPlace = {
   /** The engine's name of the place, and what is worn there today. */
   readonly slot: string
   readonly out: string | null
+  /** What leaves the other hand with it, for a two-handed weapon. */
+  readonly outToo?: string | null
   /** Only in the weapon set the main skill does not use: the skill its numbers are about. */
   readonly skill: string | null
 }

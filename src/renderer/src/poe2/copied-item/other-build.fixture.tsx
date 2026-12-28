@@ -101,3 +101,40 @@ const last = (more: Partial<Parameters<typeof inApp>[0]> = {}) =>
   inApp({ tab: 'shop', asksSite: true, card: null, lastValues: values, ...more })
 export const lastValues = last()
 export const lastValuesEnglish = last({ language: 'en' })
+
+// A two-handed weapon for who holds a one-handed one and a shield.
+const GREATCLUB: CopiedItemCard = {
+  ...CARD,
+  id: 'invented-greatclub',
+  head: {
+    name: 'Doom Crack',
+    base: 'Felled Greatclub',
+    kind: 'twoHandMace',
+    rarity: 'rare',
+    unusable: false
+  },
+  text: 'Item Class: Two Hand Maces\r\nRarity: Rare\r\nDoom Crack\r\nFelled Greatclub',
+  result: {
+    ...CARD.result!,
+    answer: 'trade-off',
+    why: null,
+    against: 'mine',
+    place: {
+      slot: 'Weapon 1',
+      out: 'Storm Song, Wooden Club',
+      outToo: 'Dusk Ward, Splintered Tower Shield',
+      skill: null
+    },
+    reasons: [
+      { is: 'number', what: 'damage', minion: false, before: 1210, after: 1740, better: true },
+      { is: 'number', what: 'life', minion: false, before: 1490, after: 1400, better: false }
+    ]
+  }
+}
+export const twoHands = shown(GREATCLUB)
+export const twoHandsEnglish = shown(GREATCLUB, 'en')
+export const twoHandsNot = shown({
+  ...GREATCLUB,
+  result: { ...GREATCLUB.result!, answer: 'not-better' }
+})
+export const overTwoHands = overTheGame(GREATCLUB, 'dark')

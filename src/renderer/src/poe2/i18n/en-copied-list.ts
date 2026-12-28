@@ -52,5 +52,6 @@ export const enCopiedList: Record<keyof typeof ptCopiedList, string> = {
   listDamageBy: '{n}% damage',
   listLifeBy: '{n}% effective life',
   listInstead: 'in place of {name}',
+  listInsteadBoth: 'in place of {name} and {other}',
   listInEmpty: 'that place is empty'
 }

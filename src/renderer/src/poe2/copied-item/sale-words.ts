@@ -80,7 +80,7 @@ function bySigns(result: CopiedResult, first: string, { t }: Poe2Texts): CopiedS
       return {
         tone: 'quiet',
         icon: 'close',
-        answer: t('copiedOtherBuild'),
+        answer: first,
         text: t('copiedSaleUnknown')
       }
   }

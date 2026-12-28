@@ -37,6 +37,8 @@ export const ptCopiedItem = {
 
   copiedInPlaceOfMine: 'No lugar de {name}.',
   copiedAgainstMine: 'Comparado com {name}.',
+  copiedInPlaceOfBoth: 'Ocupa as duas mãos: saem {name} e {other}.',
+  copiedAgainstBoth: 'Ocupa as duas mãos. Comparado com {name} e {other}.',
   copiedInEmpty: 'Esse lugar está vazio hoje.',
   copiedSet: 'A conta é do conjunto de armas {set}.',
   copiedSetSkill: 'A conta é do conjunto de armas {set}, com a skill {skill}.',

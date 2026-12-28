@@ -13,7 +13,7 @@ type About = { atlas: MainAtlas; node: AtlasNode }
 function PointButtons({ atlas, node }: About): React.JSX.Element | null {
   const { t } = useText()
   const { pointTitle } = useAtlasWords()
-  const { tree, placed, passed, steps, options } = atlas
+  const { tree, placed, passed, steps, options, isFollowing } = atlas
   if (placed.includes(node.id)) {
     const option = optionOf({}, steps, node.id)
     // Placed on the way to another, and nobody said with which option.
@@ -48,8 +48,13 @@ function PointButtons({ atlas, node }: About): React.JSX.Element | null {
       />
     )
   }
+  // The game marks it, so the button is only for when it did not.
   return (
-    <button type="button" className="primary" onClick={() => markWay(tree, way, steps)}>
+    <button
+      type="button"
+      className={isFollowing ? 'secondary' : 'primary'}
+      onClick={() => markWay(tree, way, steps)}
+    >
       <Icon name="accept" inherit />
       {way.length === 1 ? t('atlasMark') : t('atlasMarkPath', { n: way.length })}
     </button>
@@ -78,7 +83,7 @@ function usePointPlace({ atlas, node }: About): string {
 /** One point of the main tree: what it is, what to choose in it and how to mark it. */
 export function PointCard(props: About & { onClose?: () => void }): React.JSX.Element {
   const { t } = useText()
-  const { pointTitle, effectLines } = useAtlasWords()
+  const { pointTitle } = useAtlasWords()
   const { atlas, node, onClose } = props
   const place = usePointPlace(props)
   const { tree, numbers, steps } = atlas
@@ -100,19 +105,31 @@ export function PointCard(props: About & { onClose?: () => void }): React.JSX.El
         ) : null}
       </header>
       <h2 lang={node.name ? tree.language : undefined}>{pointTitle(node, numbers.get(node.id))}</h2>
-      <ul className="atlas-effects" lang={tree.language}>
-        {effectLines(node).map((line) => (
-          <li key={line}>{line}</li>
-        ))}
-      </ul>
-      {node.requires === undefined ? null : (
-        <p>
-          <b>{t('atlasRequires')}</b> {node.requires || t('atlasRequiresHidden')}
-        </p>
-      )}
-      <PointChoice key={node.id} atlas={atlas} node={node} />
-      {/* The choice says its own reason. */}
-      {node.options.length === 0 && step?.reason ? <p>{step.reason}</p> : null}
+      <div className="main-words">
+        {/* Before what the point does: in a low window what comes after may be out of sight. */}
+        <PointChoice key={node.id} atlas={atlas} node={node} />
+        <ul className="atlas-effects" lang={tree.language}>
+          {node.stats.map((line) => (
+            <li key={line}>{line}</li>
+          ))}
+        </ul>
+        {node.hides ? (
+          <p className="main-secret">
+            <Icon name="locked" size={18} />
+            {t(node.name ? 'atlasSecretPart' : 'atlasSecret')}
+          </p>
+        ) : null}
+        {node.requires === undefined ? null : (
+          <p>
+            <b>{t('atlasRequires')}</b> {node.requires || t('atlasRequiresHidden')}
+          </p>
+        )}
+        {/* The choice says its own reason. */}
+        {node.options.length === 0 && (step?.onTheWay || step?.reason) ? (
+          <p>{step.onTheWay ? t('atlasIsOnTheWay') : step.reason}</p>
+        ) : null}
+        {isNext && atlas.isFollowing ? <p className="muted">{t('atlasMarksItself')}</p> : null}
+      </div>
       <div className="buttons">
         <PointButtons atlas={atlas} node={node} />
         {isNext && atlas.later ? (

@@ -1,8 +1,8 @@
 import { useImperativeHandle, useRef, type Ref } from 'react'
-import { useText } from '../../i18n/use-text'
-import type { Box } from '../../tree/tree-scene'
-import { SPREAD, type MainScene } from './main-scene'
-import type { PartNow } from './use-main-atlas'
+import { useText } from '../../../i18n/use-text'
+import type { Box } from '../../../tree/tree-scene'
+import { SPREAD, type MainScene } from '../main-scene'
+import type { PartNow } from './tree-parts'
 
 export type RulerControls = { see: (seen: Box) => void }
 

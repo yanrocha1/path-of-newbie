@@ -1,25 +1,17 @@
 import { useEffect, useImperativeHandle, useRef, useState, type Ref } from 'react'
-import { useGameArt } from '../../art/game-art/GameArtImage'
-import { useText } from '../../i18n/use-text'
-import { MovingCamera } from '../../tree/moving-camera'
-import { pointAt, seenBy, type Size } from '../../tree/tree-camera'
-import type { Box } from '../../tree/tree-scene'
-import { useCanvasSize } from '../../tree/use-canvas-size'
-import { useMapFrames } from '../../tree/use-map-frames'
-import { useMapHand, ZOOM_STEP } from '../../tree/use-map-hand'
-import { MAP_AREA } from '../../tree/use-map-wheel'
+import { useGameArt } from '../../../art/game-art/GameArtImage'
+import { useText } from '../../../i18n/use-text'
+import { MovingCamera } from '../../../tree/moving-camera'
+import { pointAt, seenBy, type Size } from '../../../tree/tree-camera'
+import type { Box } from '../../../tree/tree-scene'
+import { useCanvasSize } from '../../../tree/use-canvas-size'
+import { useMapFrames } from '../../../tree/use-map-frames'
+import { useMapHand, ZOOM_STEP } from '../../../tree/use-map-hand'
+import { MAP_AREA } from '../../../tree/use-map-wheel'
 import { placeCard } from './card-place'
-import { drawMain, screenOf } from './draw-main'
-import {
-  halfOf,
-  homeCamera,
-  LOW_FRAME,
-  underTop,
-  wideCamera,
-  type Home,
-  type MainPoint,
-  type MainScene
-} from './main-scene'
+import { drawMain, screenOf } from '../draw-main'
+import { halfOf, type MainPoint, type MainScene } from '../main-scene'
+import { homeCamera, LOW_FRAME, underTop, wideCamera, type Home } from './wide-camera'
 
 export type MainMapControls = {
   /** Looks at a height of the tree, or at one of its points. */
@@ -42,7 +34,7 @@ const weightOf = (point: MainPoint): number =>
           : 1
 
 /** The main tree of the Atlas, as wide as its frame, one stretch at a time. */
-export function MainTreeMap(props: {
+export function CardMap(props: {
   scene: MainScene
   /** What it opens on and comes back to. */
   home: Home

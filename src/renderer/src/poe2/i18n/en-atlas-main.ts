@@ -1,4 +1,4 @@
-/** The main tree of the Atlas: its map, its parts and the choice in a point. */
+/** The main tree of the Atlas: its map, what is beside it and the choice in a point. */
 export const enAtlasMain = {
   atlasToNext: 'Go to the next',
   atlasPointOf: 'Next · {n} of {total}',
@@ -22,5 +22,21 @@ export const enAtlasMain = {
   atlasToMechanics: 'Choose the mechanic',
   atlasPlacedOf: '{n} of {total} points',
   atlasCannotYet: 'I cannot yet',
-  atlasThen: 'Then'
+  atlasThen: 'Then',
+  atlasWholeTree: 'Whole tree',
+  atlasMore: 'More',
+  atlasChooseOne: 'Choose one',
+  atlasRecommended: 'Recommended',
+  atlasOptionInGame: 'Number {n} on the list, in the game',
+  atlasStrong: 'Already clearing maps without dying? Take {n}.',
+  atlasTookThis: 'In {point}, did you take number {n}, the recommended one?',
+  atlasTookYes: 'Yes, that one',
+  atlasTookOther: 'It was another',
+  atlasAskLater: 'Not now',
+  atlasMarksItself: 'Take it in the game: the app marks it by itself.',
+  atlasSecret: 'The name tells of the story, so it is kept hidden. The game shows it.',
+  atlasSecretPart: 'A part of it tells of the story, so it is kept hidden. The game shows it.',
+  atlasIsOnTheWay: 'It is on the way to the next one.',
+  atlasNotCopied: 'The route was not copied. Try again.',
+  atlasGoesOnFrom: 'Your points are kept. The recommended order goes on from where you are.'
 }

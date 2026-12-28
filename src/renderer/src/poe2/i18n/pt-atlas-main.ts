@@ -1,4 +1,4 @@
-/** The main tree of the Atlas: its map, its parts and the choice in a point. */
+/** The main tree of the Atlas: its map, what is beside it and the choice in a point. */
 export const ptAtlasMain = {
   atlasToNext: 'Ir ao próximo',
   atlasPointOf: 'Próximo · {n} de {total}',
@@ -22,5 +22,21 @@ export const ptAtlasMain = {
   atlasToMechanics: 'Escolher a mecânica',
   atlasPlacedOf: '{n} de {total} pontos',
   atlasCannotYet: 'Ainda não posso',
-  atlasThen: 'Depois'
+  atlasThen: 'Depois',
+  atlasWholeTree: 'Árvore inteira',
+  atlasMore: 'Mais',
+  atlasChooseOne: 'Escolha uma',
+  atlasRecommended: 'Recomendada',
+  atlasOptionInGame: 'A {n} da lista, no jogo',
+  atlasStrong: 'Já limpa mapas sem morrer? Pegue a {n}.',
+  atlasTookThis: 'Em {point}, você pegou a {n}, a recomendada?',
+  atlasTookYes: 'Sim, essa',
+  atlasTookOther: 'Foi outra',
+  atlasAskLater: 'Agora não',
+  atlasMarksItself: 'Pegue no jogo: o app marca sozinho.',
+  atlasSecret: 'O nome conta algo da história, então fica guardado. No jogo ele aparece.',
+  atlasSecretPart: 'Uma parte conta algo da história, então fica guardada. No jogo ela aparece.',
+  atlasIsOnTheWay: 'Fica no caminho do próximo.',
+  atlasNotCopied: 'Não consegui copiar a rota. Tente de novo.',
+  atlasGoesOnFrom: 'Seus pontos estão guardados. A ordem recomendada segue de onde você está.'
 }

@@ -7,10 +7,10 @@ import type { MainAtlas } from './use-main-atlas'
 export function MainFinish({ atlas }: { atlas: MainAtlas }): React.JSX.Element {
   const { t } = useText()
   const recommended = useRecommended()
-  if (!atlas.hasPlan) {
+  if (!atlas.plan) {
     return (
       <section className="point-card">
-        <p>{t('atlasNoPlan')}</p>
+        <p>{atlas.placed.length > 0 && recommended ? t('atlasGoesOnFrom') : t('atlasNoPlan')}</p>
         {recommended ? (
           <div className="buttons">
             <button

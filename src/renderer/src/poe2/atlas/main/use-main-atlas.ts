@@ -3,97 +3,112 @@ import {
   isAtlasPoint,
   planPartsWithin,
   planSteps,
-  pointsUsed,
   stepsLeft,
   type AtlasNode,
   type AtlasPlan,
+  type AtlasShownPart,
   type AtlasShownStep,
   type AtlasTree
 } from '../../../../../shared/poe2/atlas'
+import { useLive } from '../../live/live-store'
 import { usePoe2Preferences } from '../../preferences/preferences-store'
+import { toldByGame } from '../atlas-from-game'
 import { withLater } from '../AtlasNextStep'
 import { useTreeProgress } from '../atlas-progress'
-import { pointNumbers, pointsLeft } from '../route-points'
 import { useAtlasWords } from '../use-atlas-words'
-import { mainScene, type MainScene } from './main-scene'
-import { partsOf, partWith, type TreePart } from './tree-parts'
-
-export type PartNow = TreePart & {
-  /** Points still to place in it, without those the game gives. */
-  readonly left: number
-  readonly total: number
-  readonly isHere: boolean
-}
+import { mainNumbers } from './main-numbers'
+import { mainScene, SOON, type MainScene } from './main-scene'
 
 export type MainAtlas = {
   readonly tree: AtlasTree
   readonly placed: readonly number[]
   readonly options: Readonly<Record<string, string>>
   readonly passed: readonly number[]
-  readonly hasPlan: boolean
+  readonly plan: AtlasPlan | null
   /** The route with the next point after others, for one the game does not give yet. */
   readonly later: AtlasPlan | null
   readonly canUndo: boolean
+  readonly parts: readonly AtlasShownPart[]
   readonly steps: readonly AtlasShownStep[]
-  /** What the route still asks for, in its order. */
+  /** What the route still has to place, in its order. */
   readonly left: readonly number[]
   readonly next: AtlasNode | undefined
+  /** Placed, with an option in the route, and nobody said which was taken: the last one first. */
+  readonly unsaid: readonly number[]
   readonly numbers: ReadonlyMap<number, number>
   /** Points of the route, and how many of them are placed. */
   readonly total: number
   readonly done: number
-  readonly parts: readonly PartNow[]
+  /** The app is reading the game, and marks the points by itself. */
+  readonly isFollowing: boolean
   readonly scene: MainScene
 }
 
-/** Everything both designs show of the main tree. */
-export function useMainAtlas(tree: AtlasTree): MainAtlas {
+/** Everything the screen shows of the main tree. `drawing`: the route being made on the map. */
+export function useMainAtlas(tree: AtlasTree, drawing?: readonly number[]): MainAtlas {
   const spoilers = usePoe2Preferences((state) => state.spoilers)
   const { pointTitle } = useAtlasWords()
-  const { placed: marked, plan, options, passed, past } = useTreeProgress(tree.id)
-  return useMemo(() => {
+  const state = useTreeProgress(tree.id)
+  const isFollowing = useLive(
+    ({ state: live }) => live !== null && live.on && live.trouble === null && !live.isReading
+  )
+  const now = useMemo(() => {
+    const { placed: marked, plan, options, passed, past } = state
     const placed = marked.filter((id) => isAtlasPoint(tree, id))
-    const steps = planPartsWithin(plan, spoilers)
+    const has = new Set(placed)
+    const parts = planPartsWithin(plan, spoilers)
+    const steps = parts
       .flatMap((part) => part.steps)
       .filter(({ point }) => isAtlasPoint(tree, point))
-    const ids = steps.map(({ point }) => point)
-    const numbers = pointNumbers(tree, ids)
-    const left = stepsLeft(tree, planSteps(plan), { placed, options })
+    const waiting = stepsLeft(tree, planSteps(plan), { placed, options, told: toldByGame(state) })
+    // One that only lacks its option is asked aside and holds nothing.
+    const left = waiting.filter((id) => !has.has(id))
     const next = tree.nodes[String(left[0])]
-    const has = new Set(placed)
-    const parts = partsOf(tree)
-    const here = partWith(parts, next?.id) ?? parts.at(-1)
+    const ids = steps.map(({ point }) => point)
+    const { numbers, done } = mainNumbers(tree, ids, placed)
+    const asks = new Set(steps.flatMap(({ point, option }) => (option === null ? [] : [point])))
     return {
       tree,
       placed,
       options,
       passed,
-      hasPlan: plan !== null,
+      plan,
       later: next ? withLater(tree, { plan, placed }, next.id) : null,
       canUndo: past.length > 0,
+      parts,
       steps,
       left,
       next,
+      unsaid: placed
+        .filter(
+          (id) =>
+            asks.has(id) &&
+            !Object.hasOwn(options, id) &&
+            tree.nodes[String(id)]!.options.length > 0
+        )
+        .toReversed(),
       numbers,
       total: numbers.size,
-      done: numbers.size - pointsLeft(tree, ids, placed),
-      parts: parts.map((part) => ({
-        ...part,
-        left: pointsUsed(
-          tree,
-          part.ids.filter((id) => !has.has(id))
-        ),
-        total: pointsUsed(tree, part.ids),
-        isHere: part === here
-      })),
-      scene: mainScene({
-        tree,
-        placed,
-        options,
-        left,
-        numbers,
-        titleOf: (id) => pointTitle(tree.nodes[String(id)]!, numbers.get(id))
-      })
+      done
     }
-  }, [tree, marked, plan, options, passed, past, spoilers, pointTitle])
+  }, [tree, state, spoilers])
+  const numbers = useMemo(
+    () => (drawing ? mainNumbers(tree, drawing, now.placed).numbers : now.numbers),
+    [tree, now, drawing]
+  )
+  const scene = useMemo(() => {
+    const { placed, options, left } = now
+    return mainScene({
+      tree,
+      placed,
+      options,
+      left: drawing?.filter((id) => !placed.includes(id)) ?? left,
+      // Whoever makes a route needs to see where each point goes in it.
+      soon: drawing ? Infinity : SOON,
+      next: drawing ? undefined : left[0],
+      numbers,
+      titleOf: (id) => pointTitle(tree.nodes[String(id)]!, numbers.get(id))
+    })
+  }, [tree, now, drawing, numbers, pointTitle])
+  return { ...now, numbers, scene, isFollowing }
 }

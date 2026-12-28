@@ -1,17 +1,21 @@
-import { useRef, useState } from 'react'
-import { useText } from '../../i18n/use-text'
-import { MainFinish } from './MainFinish'
-import { MainTreeMap, type MainMapControls } from './MainTreeMap'
-import { SPREAD } from './main-scene'
+import { useMemo, useRef, useState } from 'react'
+import { useText } from '../../../i18n/use-text'
+import { MainFinish } from '../MainFinish'
+import { CardMap, type MainMapControls } from './CardMap'
+import { SPREAD } from '../main-scene'
 import { MainProgress } from './MainProgress'
-import { PointCard } from './PointCard'
+import { PointCard } from '../PointCard'
+import { partsNow } from './tree-parts'
 import { TreeRuler, type RulerControls } from './TreeRuler'
-import type { MainAtlas } from './use-main-atlas'
+import type { AtlasTree } from '../../../../../../shared/poe2/atlas'
+import { useMainAtlas } from '../use-main-atlas'
 
 /** The map as the game has it: the tree from side to side, and a card beside the point. */
-export function MapDesign({ atlas }: { atlas: MainAtlas }): React.JSX.Element {
+export function MapDesign({ tree }: { tree: AtlasTree }): React.JSX.Element {
   const { t } = useText()
-  const { tree, scene, next, parts, done } = atlas
+  const atlas = useMainAtlas(tree)
+  const { scene, next, placed, done } = atlas
+  const parts = useMemo(() => partsNow(tree, placed, next?.id), [tree, placed, next])
   const map = useRef<MainMapControls>(null)
   const ruler = useRef<RulerControls>(null)
   // A new next point opens its card; until then the person's own click stands.
@@ -23,7 +27,7 @@ export function MapDesign({ atlas }: { atlas: MainAtlas }): React.JSX.Element {
   const last = parts.at(-1)
   return (
     <div className="map-design">
-      <MainTreeMap
+      <CardMap
         scene={scene}
         home={here ?? { x: 0, y: ((last?.minY ?? 0) + (last?.maxY ?? 0)) * (SPREAD / 2) }}
         homeKey={String(next?.id)}
@@ -37,7 +41,7 @@ export function MapDesign({ atlas }: { atlas: MainAtlas }): React.JSX.Element {
         onSeen={(seen) => ruler.current?.see(seen)}
       >
         <MainProgress atlas={atlas} />
-      </MainTreeMap>
+      </CardMap>
       <TreeRuler
         scene={scene}
         parts={parts}

@@ -4,11 +4,11 @@ import {
   readAtlasPackage,
   type AtlasPackage,
   type AtlasPlan
-} from '../../../../../shared/poe2/atlas'
-import { recommendedPlan } from '../../../../../shared/poe2/atlas-tools/ready-routes'
-import type { AtlasByLanguage } from '../../../../../shared/poe2/atlas/atlas-ipc'
-import enText from '../../../../../../resources/poe2-atlas/en.json?raw'
-import ptText from '../../../../../../resources/poe2-atlas/pt-BR.json?raw'
+} from '../../../../../../shared/poe2/atlas'
+import { recommendedPlan } from '../../../../../../shared/poe2/atlas-tools/ready-routes'
+import type { AtlasByLanguage } from '../../../../../../shared/poe2/atlas/atlas-ipc'
+import enText from '../../../../../../../resources/poe2-atlas/en.json?raw'
+import ptText from '../../../../../../../resources/poe2-atlas/pt-BR.json?raw'
 
 type Choice = { names: readonly string[]; choose: number; why: string }
 

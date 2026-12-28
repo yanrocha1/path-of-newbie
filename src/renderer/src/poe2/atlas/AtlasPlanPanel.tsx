@@ -1,8 +1,6 @@
 import { useState } from 'react'
 import {
   optionsApart,
-  textWithin,
-  writePlanText,
   type AtlasNode,
   type AtlasPackage,
   type AtlasPlan,
@@ -17,6 +15,7 @@ import { Icon } from '../shell/Icon'
 import { RECOMMENDED_VERSION } from '../../../../shared/poe2/atlas-tools/recommended-order'
 import { isRecommended, useRecommended } from './atlas-recommended'
 import { followRecommended } from './atlas-routes'
+import { copyPlan } from './copy-plan'
 import { AtlasNextStep, AtlasPartHead } from './AtlasNextStep'
 import { AtlasPlanImport } from './AtlasPlanImport'
 import { changeAtlas, undoAtlas, useTreeProgress, type AtlasProgress } from './atlas-progress'
@@ -161,12 +160,8 @@ export function AtlasPlanPanel(props: {
   const recommended = useRecommended()
   const hasSegments = atlas.segments.some((segment) => segment.tree === tree.id)
   const copy = async (shown: AtlasPlan): Promise<void> => {
-    try {
-      const text = writePlanText(tree, textWithin(shown.name, spoilers), parts, progress)
-      await window.api.ui.writeClipboardText(text)
+    if (await copyPlan(tree, shown, parts, progress, spoilers)) {
       setCopied(shown)
-    } catch (error) {
-      console.error('[poe2] the plan was not copied', error)
     }
   }
   return (

@@ -1,9 +1,5 @@
 /* The conversation on the left, the tabs on the right; narrow windows show one at a time. */
 @scope (.poe2) to (.poe2-native) {
-  .shell {
-    display: flex;
-    height: 100%;
-  }
   aside {
     position: relative;
     display: flex;
@@ -20,11 +16,7 @@
     z-index: 5;
     flex: none;
     width: 1px;
-    /* It starts under the band, which runs from side to side without a seam. */
-    background: linear-gradient(
-      var(--poe2-surface) calc(var(--poe2-bar) - 1px),
-      var(--poe2-line) 0
-    );
+    background: var(--poe2-line);
     outline: none;
     cursor: col-resize;
     -webkit-app-region: no-drag;
@@ -37,87 +29,6 @@
   /* Orca's own line is brighter and runs through the band: at rest ours is the one. */
   .chat-divider:not(:hover, :focus-visible, .is-dragging) > .panel-drag-handle-band::before {
     opacity: 0;
-  }
-  .alone > :is(main, .chat-divider) {
-    display: none;
-  }
-  .alone .brandbar {
-    padding-right: calc(var(--window-controls-width, 0px) + var(--poe2-chat-gutter));
-  }
-  main {
-    container: panel / inline-size;
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    flex: 1;
-    min-width: 0;
-  }
-
-  .brandbar .icons {
-    display: flex;
-    gap: var(--poe2-space-1);
-  }
-  .brandbar .icons button {
-    display: grid;
-    place-items: center;
-    width: 36px;
-    height: 36px;
-    border: 1px solid var(--poe2-line);
-  }
-  .brandbar .icons button:hover {
-    border-color: var(--poe2-frame);
-    background: var(--poe2-tint);
-  }
-  .brandbar .icons button:disabled {
-    border-color: var(--poe2-line);
-    background: none;
-    opacity: 0.45;
-  }
-  .brandbar .icons button:active {
-    background: var(--poe2-soft);
-  }
-  .brandbar {
-    container: brandbar / inline-size;
-    justify-content: space-between;
-    gap: var(--poe2-space-2);
-    padding: 0 var(--poe2-chat-gutter);
-  }
-  .brand {
-    display: flex;
-    align-items: center;
-    gap: var(--poe2-space-2);
-    min-width: 0;
-    font: 600 24px var(--poe2-title-font);
-    white-space: nowrap;
-  }
-  .brand > .po-drawing {
-    width: 64px;
-    height: 64px;
-  }
-  .brand > span:last-child {
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-  .brand i {
-    color: var(--poe2-hot);
-    font-weight: 400;
-  }
-  @container brandbar (max-width: 360px) {
-    .brand {
-      gap: var(--poe2-space-1);
-      font-size: 19px;
-    }
-    .brand > .po-drawing {
-      width: 48px;
-      height: 48px;
-    }
-  }
-  .brand-face {
-    display: none;
-  }
-  .brandbar .back {
-    display: none;
-    color: var(--poe2-hot);
   }
   .content {
     flex: 1;
@@ -316,20 +227,6 @@
   }
 }
 
-@container app (max-width: 1240px) {
-  .poe2 .brandbar .brand {
-    font-size: 21px;
-  }
-}
-@container app (max-width: 1000px) {
-  .poe2 .brandbar .brand {
-    gap: var(--poe2-space-1);
-    font-size: 18px;
-  }
-  .poe2 .brandbar .brand > .po-drawing {
-    width: 48px;
-  }
-}
 /* A notice scrolls inside its own place, and never takes that of the field to write in. */
 .poe2 .app-notices > :not([hidden]) {
   overflow: auto;
@@ -402,38 +299,6 @@
   }
 }
 @container app (max-width: 760px) {
-  .poe2 .chat-divider {
-    display: none;
-  }
-  .poe2 .shell.chatting > main {
-    display: none;
-  }
-  .poe2 .brandbar {
-    padding-right: calc(var(--window-controls-width, 0px) + 20px);
-  }
-  .poe2 .brandbar .back {
-    display: flex;
-  }
-  .poe2 .brandbar .brand {
-    display: none;
-  }
-  .poe2 .brandbar .brand-face {
-    display: block;
-  }
-  /* The tabs move to the bottom, so the window needs its own strip to be dragged by. It says the
-     app's name, as a window's title does. */
-  .poe2 .shell > main::before {
-    content: 'Path of Newbie' / '';
-    flex: none;
-    height: 36px;
-    padding: 0 calc(var(--window-controls-width, 0px) + 16px) 0 16px;
-    overflow: hidden;
-    color: var(--poe2-muted);
-    font: 600 14px/36px var(--poe2-title-font);
-    white-space: nowrap;
-    background: var(--poe2-surface);
-    -webkit-app-region: drag;
-  }
   .poe2 .open-chat {
     display: flex;
     flex: none;

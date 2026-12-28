@@ -3,16 +3,20 @@ import {
   PanelLeftOpen,
   PanelRightClose,
   PanelRightOpen,
-  Plus,
-  Search
+  Search,
+  SquarePen,
+  X
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { useText } from '../i18n/use-text'
+import { closeChat } from '../shell/shell-place'
 import { useFindInChat } from './find-in-chat'
 import { updatePreferences, usePoe2Preferences } from '../preferences/preferences-store'
 
 /** One thin line above the messages: what this conversation is and what can be done with it. */
 export function ChatTop(props: {
+  /** The bot's. What it is about is in the history, and under the mouse. */
+  name: string
   title: string
   /** What another conversation has to say, while the history is closed. */
   news: 'answering' | 'news' | null
@@ -38,6 +42,7 @@ export function ChatTop(props: {
   )
   return (
     <div className="poe2-native is-field chat-top">
+      <h2 title={props.title}>{props.name}</h2>
       <Button
         type="button"
         variant="ghost"
@@ -50,12 +55,12 @@ export function ChatTop(props: {
       >
         <ListIcon className="size-4" />
       </Button>
-      <h2 title={props.title}>{props.title}</h2>
       {find ? (
         <Button
           type="button"
           variant="ghost"
           size="icon-sm"
+          className="chat-find"
           aria-label={t('findInChat')}
           title={`${t('findInChat')} (Ctrl+F)`}
           onClick={find}
@@ -68,13 +73,12 @@ export function ChatTop(props: {
         <Button
           type="button"
           variant="ghost"
-          size="sm"
-          className="chat-new"
+          size="icon-sm"
+          aria-label={t('newChat')}
           title={t('newChat')}
           onClick={props.onNew}
         >
-          <Plus className="size-4" />
-          {t('new')}
+          <SquarePen className="size-4" />
         </Button>
       ) : null}
       <Button
@@ -89,6 +93,16 @@ export function ChatTop(props: {
       >
         <PanelIcon className="size-4" />
         {panelHidden ? t('showPanel') : null}
+      </Button>
+      <Button
+        type="button"
+        variant="ghost"
+        size="icon-sm"
+        aria-label={t('closeChat')}
+        title={t('closeChat')}
+        onClick={closeChat}
+      >
+        <X className="size-4" />
       </Button>
     </div>
   )

@@ -1,0 +1,261 @@
+/* The top and the bar lie over the picture of the screen; the conversation is a column that pushes
+   it. What a screen must keep free is in --shell-top and --shell-left. */
+.poe2 .shell {
+  --shell-top: calc(var(--poe2-unit) * 4.25);
+  --shell-bar: calc(var(--poe2-unit) * 3.5);
+  --shell-left: var(--shell-bar);
+  --shell-foot: 0px;
+  position: relative;
+  display: flex;
+  height: 100%;
+}
+.poe2 .shell.talking {
+  --shell-left: 0px;
+}
+.poe2 .shell > main {
+  container: panel / inline-size;
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  padding: var(--shell-top) 0 var(--shell-foot) var(--shell-left);
+}
+.poe2 .shell > .po-bar {
+  position: absolute;
+  z-index: 5;
+  top: var(--shell-top);
+  bottom: 0;
+  left: 0;
+  height: auto;
+}
+.poe2 .shell > .left-side {
+  position: relative;
+  display: none;
+  flex: none;
+  flex-direction: column;
+  width: calc(var(--shell-bar) + var(--poe2-chat-width, 300px) + var(--poe2-list-width, 0px));
+  min-width: 0;
+  min-height: 0;
+  padding: var(--shell-top) 0 0 var(--shell-bar);
+  background: var(--poe2-chat-background);
+}
+.poe2 .shell.talking > .left-side {
+  display: flex;
+}
+.poe2 .shell.talking.alone > .left-side {
+  width: 100%;
+}
+.poe2 .shell:is(.alone, :not(.talking)) > .chat-divider,
+.poe2 .shell.alone > main {
+  display: none;
+}
+
+.poe2 .shell-top {
+  position: absolute;
+  z-index: 6;
+  inset: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: calc(var(--poe2-unit) * 1.875);
+  height: var(--shell-top);
+  padding-right: calc(var(--window-controls-width, 0px) + var(--poe2-space-4));
+  font: var(--poe2-letter-2);
+  pointer-events: none;
+}
+/* The empty part of the top moves the window. */
+.poe2 .shell-top::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  -webkit-app-region: drag;
+}
+.poe2 .shell-top > * {
+  pointer-events: auto;
+}
+.poe2 .shell-top button {
+  -webkit-app-region: no-drag;
+}
+.poe2 .shell-top .brand {
+  display: flex;
+  flex: 0 1 calc(var(--poe2-unit) * 25.375);
+  align-items: center;
+  gap: var(--poe2-space-2);
+  min-width: max-content;
+  padding-left: var(--poe2-space-1);
+  font: 500 calc(var(--poe2-unit) * 1.375) / 1.2 var(--poe2-title-font);
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+.poe2 .shell-top .brand > .po-drawing {
+  width: calc(var(--poe2-unit) * 2.625);
+  height: calc(var(--poe2-unit) * 2.625);
+}
+.poe2 .shell-top .brand i {
+  color: var(--poe2-accent);
+  font-weight: 400;
+}
+.poe2 .brand-face {
+  display: none;
+  padding-left: var(--poe2-space-1);
+}
+
+.poe2 .tab-band {
+  position: relative;
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  gap: calc(var(--poe2-unit) * 1.875);
+  min-width: 0;
+}
+.poe2 .tab-band button {
+  position: relative;
+  flex: none;
+  gap: var(--poe2-space-1);
+  height: var(--poe2-press);
+  padding: 0;
+  color: var(--poe2-muted);
+  font: inherit;
+  font-weight: 500;
+  white-space: nowrap;
+  transition: color var(--poe2-quick);
+}
+.poe2 .tab-band .icon {
+  width: calc(var(--poe2-unit) * 1.25);
+  height: calc(var(--poe2-unit) * 1.25);
+}
+.poe2 .tab-band button:hover,
+.poe2 .tab-band [aria-current] {
+  color: var(--poe2-text);
+}
+.poe2 .tab-band [aria-current] {
+  anchor-name: --poe2-open-tab;
+  font-weight: 600;
+}
+.poe2 .tab-band .short {
+  display: none;
+}
+/* The line under the open screen slides from the one before. */
+.poe2 .tab-band::after {
+  content: '';
+  position: absolute;
+  position-anchor: --poe2-open-tab;
+  inset: auto anchor(right) anchor(bottom) anchor(left);
+  height: 2px;
+  background: var(--poe2-chosen);
+  pointer-events: none;
+}
+/* What is not a screen of the build: only its symbol, at the end. */
+.poe2 .band-end {
+  display: flex;
+  flex: none;
+  gap: var(--poe2-space-1);
+  margin-left: auto;
+}
+.poe2 .tab-band button.small {
+  justify-content: center;
+  width: calc(var(--poe2-unit) * 2.25);
+}
+/* One of the documents is finished and was not seen yet. */
+.poe2 .band-news {
+  position: absolute;
+  top: calc(50% - var(--poe2-unit) * 0.8);
+  left: calc(50% + var(--poe2-unit) * 0.4);
+  width: calc(var(--poe2-unit) * 0.5);
+  height: calc(var(--poe2-unit) * 0.5);
+  border-radius: 50%;
+  background: var(--poe2-accent);
+}
+.poe2 .shell-top > :is(.who, .new-version) {
+  flex: none;
+  gap: var(--poe2-space-1);
+  height: var(--poe2-press);
+  padding: 0;
+  color: var(--poe2-muted);
+  font: inherit;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.poe2 .shell-top > .new-version,
+.poe2 .shell-top > :is(.who, .new-version):hover {
+  color: var(--poe2-text);
+}
+.poe2 .po-bar [data-waiting] {
+  position: relative;
+}
+.poe2 .po-bar [data-waiting]::after {
+  content: '';
+  position: absolute;
+  top: var(--poe2-space-1);
+  right: var(--poe2-space-1);
+  width: calc(var(--poe2-unit) * 0.5);
+  height: calc(var(--poe2-unit) * 0.5);
+  border-radius: 50%;
+  background: var(--poe2-loss);
+}
+
+/* The window's own buttons take part of the top: first the gaps give way, then the name. */
+@container app (max-width: 1200px) {
+  .poe2 :is(.shell-top, .tab-band) {
+    gap: var(--poe2-space-3);
+  }
+  .poe2 .band-end {
+    gap: 0;
+  }
+}
+@container app (max-width: 1060px) {
+  .poe2 .shell-top .brand {
+    display: none;
+  }
+  .poe2 .brand-face {
+    display: block;
+  }
+}
+@container app (max-width: 900px) {
+  .poe2 .tab-band .icon {
+    display: none;
+  }
+  .poe2 .tab-band .small .icon {
+    display: block;
+  }
+}
+/* One side at a time, and the screens at the foot, where the thumb and the eye are. */
+@container app (max-width: 760px) {
+  .poe2 .shell {
+    --shell-foot: calc(var(--poe2-unit) * 5);
+    --shell-left: var(--shell-bar);
+  }
+  .poe2 .tab-band {
+    position: fixed;
+    inset: auto 0 0 var(--shell-bar);
+    justify-content: space-between;
+    height: var(--shell-foot);
+    padding: 0 var(--poe2-space-2);
+    background: var(--poe2-surface);
+  }
+  .poe2 .tab-band .full {
+    display: none;
+  }
+  .poe2 .tab-band .short {
+    display: inline;
+  }
+  .poe2 .shell-top > .who {
+    margin-left: auto;
+  }
+  .poe2 .shell.talking > .left-side {
+    width: 100%;
+    padding-bottom: var(--shell-foot);
+  }
+  .poe2 .shell.talking > main {
+    display: none;
+  }
+  .poe2 .shell > .chat-divider {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .poe2 .tab-band button {
+    transition: none;
+  }
+}

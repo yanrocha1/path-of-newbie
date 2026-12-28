@@ -4,7 +4,7 @@ import { afterEach, expect, it } from 'vitest'
 import type { VersionState } from '../../../../shared/poe2/app-version'
 import { useVersion } from '../app-version/version-store'
 import { useSettingsPlace } from '../settings/settings-place'
-import { ProfileBar } from './ProfileBar'
+import { NewVersionSign } from './ShellTop'
 
 afterEach(cleanup)
 
@@ -19,7 +19,7 @@ const say = (state: VersionState): void => act(() => useVersion.setState({ state
 const sign = (): HTMLElement | null => screen.queryByTitle('Saiu a versão 0.4.3')
 
 it('keeps a sign of a new version even with its notice behind others, or closed', () => {
-  render(<ProfileBar />)
+  render(<NewVersionSign />)
   expect(sign()).toBeNull()
   say(told)
   act(() => sign()!.click())

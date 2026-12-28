@@ -1,12 +1,14 @@
 import { create } from 'zustand'
 import type { HighlightTarget } from '../../../../shared/poe2/highlight-targets'
 import { updatePreferences, usePoe2Preferences } from '../preferences/preferences-store'
+import { isNarrow } from './narrow-window'
 import { FIRST_TAB, type TabId } from './tabs'
 
 type ShellPlace = {
   tab: TabId
   view: 'tabs' | 'second'
-  /** Only narrow windows act on this: wide ones always show both sides. */
+  /** Somebody asked for the conversation. A narrow window shows only it until this is false; in a
+   *  wide one it opens the column, which stays until the person closes it. */
   chatting: boolean
 }
 
@@ -16,6 +18,30 @@ export const useShellPlace = create<ShellPlace>(() => ({
   view: 'tabs',
   chatting: false
 }))
+
+useShellPlace.subscribe((now, before) => {
+  if (now.chatting && !before.chatting) {
+    updatePreferences({ chatOpen: true })
+  }
+})
+
+export function closeChat(): void {
+  useShellPlace.setState({ chatting: false })
+  updatePreferences({ chatOpen: false, panelHidden: false })
+}
+
+/** The bot in the bar: one press opens its column, and another gives the room back. */
+export function toggleChat(): void {
+  const { chatting } = useShellPlace.getState()
+  const isOpen = isNarrow() ? chatting : usePoe2Preferences.getState().chatOpen
+  if (isOpen) {
+    closeChat()
+  } else {
+    // Already asked for, only the column was closed in between.
+    useShellPlace.setState({ chatting: false })
+    useShellPlace.setState({ chatting: true })
+  }
+}
 
 /** The first tab is the one to open; a piece already on the open tab changes nothing. */
 export function tabsShowing(target: HighlightTarget): readonly [TabId, ...TabId[]] {

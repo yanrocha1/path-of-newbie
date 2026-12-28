@@ -25,7 +25,7 @@ import { useLaunchOptions } from './use-launch-options'
 import { useReadingText } from './use-reading-text'
 import { Welcome } from './Welcome'
 
-type ChatPanelProps = { header: React.ReactNode; onChooseAi: () => void }
+type ChatPanelProps = { onChooseAi: () => void }
 
 function AiConversation(props: ChatPanelProps & { ai: AiEntry }): React.JSX.Element {
   const { t } = useText()
@@ -37,7 +37,7 @@ function AiConversation(props: ChatPanelProps & { ai: AiEntry }): React.JSX.Elem
     starting: chat.status === 'starting',
     question: chat.opening?.text ?? null
   })
-  const usualFace = useAgent().face
+  const { name, face: usualFace } = useAgent()
   const nextFace = useNextFace((state) => state.face)
   const keptFace = usePoe2Preferences((state) => state.chatFaces[chat.tab?.entityId ?? ''])
   const face = (chat.tab ? keptFace : nextFace) ?? usualFace
@@ -93,11 +93,11 @@ function AiConversation(props: ChatPanelProps & { ai: AiEntry }): React.JSX.Elem
   )
   return (
     <ChatActionsContext value={actions}>
-      {props.header}
       <div className="chat-body" data-list={list.shown ? list.place : undefined}>
         {list.shown ? <ChatHistory currentId={chat.tab?.entityId} onDone={list.closeOver} /> : null}
         <div className="chat-column">
           <ChatTop
+            name={name}
             title={chat.tab?.customLabel ?? chat.tab?.label ?? t('newChat')}
             news={news}
             listShown={list.shown}

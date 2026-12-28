@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs'
 import path from 'node:path'
 import { beforeEach, expect, it } from 'vitest'
 
-const FILES = ['poe2-shell.css', 'poe2-chat.css', 'poe2-profile.css']
+const FILES = ['poe2-shell.css', 'poe2-chat.css', '../shell/shell.css']
 
 /** The rules without their @scope, which this DOM does not know. */
 const unscoped = (css: string): string =>

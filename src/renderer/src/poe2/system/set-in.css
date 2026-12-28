@@ -226,3 +226,7 @@
   font: var(--poe2-letter-1);
   font-weight: 600;
 }
+/* It leaves at once: opened again while it still fades, it would close itself. */
+.poe2-tip.poe2-tip[data-state='closed'] {
+  animation: none;
+}

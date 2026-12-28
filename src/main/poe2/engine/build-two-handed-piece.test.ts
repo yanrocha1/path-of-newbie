@@ -25,6 +25,7 @@ const buildWith = (skills: readonly string[], main: string, off?: string): strin
 
 const CLUB = item(1, 'Wooden Club', '20% increased Physical Damage')
 const SHIELD = item(2, 'Splintered Tower Shield', '+90 to maximum Life')
+const FOCUS = item(2, 'Antler Focus', '+20 to maximum Energy Shield')
 
 const copied = (itemClass: string, base: string, ...mods: string[]): string =>
   [
@@ -102,6 +103,60 @@ describe.runIf(process.platform === 'win32')(
       const { judged } = await judge(buildWith(['Fireball'], wand, focus), staff)
       expect(judged.answer).toBe('trade-off')
       expect(judged.places[0]).toMatchObject({ outToo: 'Old 2, Antler Focus' })
+    }, 60_000)
+
+    // Saying that it does not serve makes the person sell it cheap.
+    it.each([
+      [
+        'a sceptre for a wand',
+        ['Fireball', item(1, 'Bone Wand', '10% increased Spell Damage'), FOCUS],
+        copied('Sceptres', 'Rattling Sceptre', '60% increased Spell Damage'),
+        { slot: 'Weapon 1', out: 'Old 1, Bone Wand' },
+        [item(1, 'Rattling Sceptre', '60% increased Spell Damage'), FOCUS]
+      ],
+      [
+        'a staff for a bow and its quiver',
+        ['Fireball', item(1, 'Crude Bow'), item(2, 'Broadhead Quiver', '+40 to maximum Life')],
+        copied('Staves', 'Ashen Staff', '90% increased Spell Damage'),
+        { slot: 'Weapon 1', out: 'Old 1, Crude Bow', outToo: 'Old 2, Broadhead Quiver' },
+        [item(1, 'Ashen Staff', '90% increased Spell Damage'), undefined]
+      ],
+      [
+        'a shield for the second mace',
+        ['Boneshatter', CLUB, item(2, 'Wooden Club', '20% increased Physical Damage')],
+        copied('Shields', 'Splintered Tower Shield', '+90 to maximum Life'),
+        { slot: 'Weapon 2', out: 'Old 2, Wooden Club', lostSkills: [] },
+        [CLUB, SHIELD]
+      ],
+      [
+        'a wand for two maces, which cannot be held beside one',
+        ['Fireball', CLUB, item(2, 'Wooden Club', '20% increased Physical Damage')],
+        copied('Wands', 'Bone Wand', '90% increased Spell Damage'),
+        { out: 'Old 1, Wooden Club', outToo: 'Old 2, Wooden Club', emptyHand: true },
+        [item(1, 'Bone Wand', '90% increased Spell Damage'), undefined]
+      ]
+    ] as const)(
+      'counts %s, when the skill works with both',
+      async (_what, [main, ...worn], raw, place, then) => {
+        const found = await judge(buildWith([main], ...worn), raw)
+        expect(found.judged.answer).not.toBe('other-build')
+        expect(found.judged.places[0]).toMatchObject(place)
+        const { data } = await controller.loadBuild(buildWith([main], then[0], then[1]))
+        const { offence, resources } = data.stats
+        const damage = main === 'Fireball' ? offence.combinedDps : offence.totalDps
+        expect(found.numbers?.after.damage).toBeCloseTo(damage ?? 0, 4)
+        expect(found.numbers?.after['=Life']).toBe(resources.life)
+      },
+      60_000
+    )
+
+    it('says what goes with a quiver to who holds no bow, and that it is not for a skill of maces', async () => {
+      const quiver = copied('Quivers', 'Broadhead Quiver', '+40 to maximum Life')
+      const wand = item(1, 'Bone Wand', '10% increased Spell Damage')
+      const { judged } = await judge(buildWith(['Fireball'], wand, FOCUS), quiver)
+      expect(judged).toMatchObject({ answer: 'cannot-tell', reason: 'needs-main', places: [] })
+      const { judged: other } = await judge(buildWith(['Boneshatter'], CLUB, SHIELD), quiver)
+      expect(other).toMatchObject({ answer: 'other-build', reason: 'other-weapon' })
     }, 60_000)
 
     it.each([

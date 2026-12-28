@@ -99,7 +99,9 @@ export async function judgePiece(
     return { ...nothing, ...measured, facts, unread, answer: 'cannot-tell', reason }
   }
   if (!best) {
-    const reason = noPlaceReason((other ?? main).piece, facts)
+    const reasons = [other ?? main, main].map((one) => noPlaceReason(one.piece, facts))
+    // Only what is so in both weapon sets is said not to serve.
+    const reason = reasons.find((one) => !OTHER_BUILD.includes(one)) ?? reasons[0]!
     const answer = OTHER_BUILD.includes(reason) ? 'other-build' : 'cannot-tell'
     return { ...nothing, facts, unread, answer, reason }
   }

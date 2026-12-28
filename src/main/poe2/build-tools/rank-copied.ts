@@ -53,7 +53,7 @@ const WHY: Partial<Record<NonNullable<CopiedResult['why']>, string>> = {
   'worn-unknown': 'the app does not know the item they wear there',
   'not-counted': 'it does something the numbers leave out',
   'needs-main':
-    'it goes beside a one-handed weapon or a bow, and the weapon they wear takes both hands: it may be good with another weapon',
+    'it goes beside another weapon than the one they wear: it may be good with that one',
   'lines-missed': 'some of its lines were not understood',
   'loses-skill': 'they would lose a skill that comes from what they wear',
   'changes-tree': 'it changes the passive tree',
@@ -114,7 +114,7 @@ function itemText(item: ListedCopy): string {
     place?.outToo &&
       `${place.emptyHand ? '' : 'it takes both hands: '}${plainName(place.outToo)} comes off too, and the numbers count that`,
     place?.emptyHand &&
-      'what comes off took both hands, and the numbers leave the other hand empty: it may do better with something there',
+      'the numbers leave the other hand empty: it may do better with something there',
     damage !== null && `damage ${percent(damage)}`,
     toughness !== null && `effective life ${percent(toughness)}`,
     result?.answer === 'with-runes' &&

@@ -1,6 +1,7 @@
 import type { Poe2Build } from '../../../shared/poe2/build'
 import type { CopiedItemCard, CopiedResult } from '../../../shared/poe2/copied-item'
 import type { Poe2PieceJudgement } from '../../../shared/poe2/engine'
+import { isOwnSlot } from '../../../shared/poe2/live'
 import { itemSetInPhaseKey } from '../engine/pob-engine-summary-sync'
 import {
   asTheGameSays,
@@ -10,7 +11,7 @@ import {
   unreadResult,
   type JudgedCopy
 } from './copied-result'
-import { aloneResult, unknownPlace } from './judged-place'
+import { aloneResult, unknownPlace, unsaidHand } from './judged-place'
 import { knownUnidentified } from './unidentified-known'
 
 export type FoundOfCopy = {
@@ -37,8 +38,18 @@ export function resultOfCopy(
   }
   const { text, head, missed } = card
   const judgement = reading?.status === 'calculated' ? reading.values.judged : null
-  const measured = reading && copiedResult(reading, build, head, missed, kept, level)
-  const where = measured && SERVES.includes(measured.answer) ? null : unknownPlace(card, kept)
+  const found = reading && copiedResult(reading, build, head, missed, kept, level)
+  const [best] = judgement?.places ?? []
+  const unsaid = best ? unsaidHand(best, kept) : null
+  const also = reading?.status === 'calculated' ? reading.values.also : null
+  const measured = found && also && unsaidHand(also.place, kept) ? { ...found, also: null } : found
+  const where =
+    best && unsaid
+      ? // Compared with a piece they never spoke of: no verdict comes from that.
+        { slot: unsaid, why: 'unknown' as const, ...(isOwnSlot(best.slot) && { goes: best.slot }) }
+      : measured && SERVES.includes(measured.answer)
+        ? null
+        : unknownPlace(card, kept)
   if (where) {
     const isOpen = of?.is !== 'character'
     const shown = isOpen && shownPhase !== null ? itemSetInPhaseKey(shownPhase) : null

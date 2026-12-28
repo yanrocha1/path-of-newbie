@@ -20,6 +20,7 @@ import { unreadableText } from '../../../shared/poe2/upgrades'
 import type { SavedBuild } from '../build/build-files'
 import type { Poe2BuildStore } from '../build/build-store'
 import { copiedResult } from '../copied-item/copied-result'
+import { placesCompared } from '../copied-item/judged-place'
 import { holdsKind } from '../copied-item/unidentified-known'
 import type { Patience } from '../engine/pob-engine-loan'
 import type { PobEngineService } from '../engine/pob-engine-service'
@@ -191,7 +192,8 @@ export function otherBuilds(of: {
       [],
       own.level
     )
-    const isSure = best?.out && !piece.numbers?.unknownPlaces?.includes(best.slot)
+    const unknown = piece.numbers?.unknownPlaces ?? []
+    const isSure = best?.out && !placesCompared(best).some((slot) => unknown.includes(slot))
     return answer === 'better' && needs.length === 0 && isSure
       ? { ...one.said, gain: gainIn(piece), ready: own.lent === true || !isWhole }
       : 'no'

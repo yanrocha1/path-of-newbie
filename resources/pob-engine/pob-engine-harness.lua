@@ -2454,36 +2454,37 @@ end
 -- Ligado so durante o veredito de um item: medir tambem o que a pessoa ainda nao tem nivel para usar.
 local aheadOfLevel = false
 
--- poe2: a two-handed weapon for who holds a one-handed one, and the other way round. Only in the verdict on one item:
--- a plan never empties a hand by itself.
+-- poe2: another kind of weapon, or a piece that takes the place of one. Only in the verdict on one item: a plan never
+-- changes what the build fights with, nor empties a hand by itself.
 local twoHands, withPieces = {}
 
 -- Goes in the second hand and is no weapon.
 function twoHands.isBeside(item) return HAND_ARMOUR[kindOf(item)] or item.type == "Quiver" or false end
 
--- Nil for any other swap. `slot` and `item`: what has to leave the other hand, if anything does. `emptyHand`: nothing
--- is left in that one. `second`: the copied piece goes beside a weapon, and the one in use leaves no room for it.
+-- Nil when nothing changes but the piece itself. `slot` and `item`: what has to leave the other hand, if anything does.
+-- `emptyHand`: nothing is left in that one. `second`: the copied piece goes beside a weapon that is not the one in use.
 function twoHands.of(build, slotName, item, worn)
-	if not aheadOfLevel or not slotName:find("^Weapon") then return nil end
+	if not aheadOfLevel or not slotName:find("^Weapon") or kindOf(worn) == kindOf(item) then return nil end
 	local tab, second = build.itemsTab, slotName:find("^Weapon 2") ~= nil
 	local other = second and slotName:gsub("2", "1", 1) or slotName:gsub("1", "2", 1)
 	local held = tab.items[tab.slots[other].selItemId]
-	local wide = worn and worn.base.tags.twohand
-	if second then
-		if not twoHands.isBeside(item) or not held or not held.base.tags.twohand or tab:IsItemValidForSlot(item, slotName) then return nil end
-	elseif not worn or not (worn.base.tags.onehand and item.base.tags.twohand or wide and item.base.tags.onehand) then
-		return nil
-	end
+	local goes = tab:IsItemValidForSlot(item, slotName)
+	if goes and second and twoHands.isBeside(item) and (not worn or HAND_ARMOUR[kindOf(worn)]) then return nil end
+	if not goes and not (second and twoHands.isBeside(item)) then return nil end
 	-- With one like it in the other weapon set, that is where it goes.
 	local spare = tab.items[tab.slots[slotName:find("Swap") and slotName:gsub(" Swap", "") or slotName .. " Swap"].selItemId]
 	if spare and (spare.type == item.type or HAND_ARMOUR[kindOf(spare)] and HAND_ARMOUR[kindOf(item)]) then return nil end
-	if second then return { slot = other, item = held, emptyHand = true, second = true } end
-	if not held then return { emptyHand = wide } end
-	-- Some passives let a two-handed weapon go with something in the other hand.
-	tab.items[item.id] = item
-	local stays = tab:IsItemValidForSlot(held, other, setmetatable({ [slotName] = { selItemId = item.id } }, { __index = tab.activeItemSet }))
-	tab.items[item.id] = nil
-	return stays and {} or { slot = other, item = held, emptyHand = wide }
+	if not goes then return { slot = held and other, item = held, emptyHand = true, second = true } end
+	if second then return {} end
+	-- What is in the other hand may not go beside the new one; some passives let more of them.
+	local leaves = false
+	if held then
+		tab.items[item.id] = item
+		leaves = not tab:IsItemValidForSlot(held, other, setmetatable({ [slotName] = { selItemId = item.id } }, { __index = tab.activeItemSet }))
+		tab.items[item.id] = nil
+	end
+	local wide = worn and worn.base.tags.twohand and not held
+	return { slot = leaves and other or nil, item = leaves and held or nil, emptyHand = item.base.tags.onehand and (leaves or wide) and true or nil }
 end
 
 -- Whether every skill the damage counts could be used with some weapon that leaves room for this piece.
@@ -2518,7 +2519,8 @@ function twoHands.stops(build, slotName, piece, counted)
 	for index, group in ipairs(build.skillsTab.socketGroupList) do
 		if before[group] and not after[group] and not left[group] then
 			if isValueInArray(counted, index) then return true end
-			piece.stopped[#piece.stopped + 1] = effectOf(group.gemList[1]).name
+			-- Hitting without a skill is of each weapon.
+			if group.source ~= "Default Attack" then piece.stopped[#piece.stopped + 1] = effectOf(group.gemList[1]).name end
 		end
 	end
 	return false
@@ -2794,9 +2796,8 @@ local function otherSetFor(build, item)
 		local slot = build.itemsTab.slots[slotName]
 		local worn = slot and slot.weaponSet == set and build.itemsTab.items[slot.selItemId]
 		fits = fits or worn and (worn.type == item.type or HAND_ARMOUR[worn.type] and HAND_ARMOUR[item.type]) or false
-		-- poe2: a two-handed one may take the place of both, or give way to one hand, when a skill of that set can say how it does.
-		both = both or worn and slotName:find("^Weapon 1") and (worn.base.tags.onehand and item.base.tags.twohand
-			or worn.base.tags.twohand and (item.base.tags.onehand or twoHands.isBeside(item))) or false
+		-- poe2: one of another kind may serve there too, when a skill of that set can say how it does.
+		both = both or worn and (item.base.tags.onehand or item.base.tags.twohand or twoHands.isBeside(item)) or false
 	end
 	if not fits and not both then return nil end
 	local best, most = nil, 0

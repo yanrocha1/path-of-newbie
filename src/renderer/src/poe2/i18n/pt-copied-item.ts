@@ -43,9 +43,9 @@ export const ptCopiedItem = {
   copiedAgainstTwoHanded: 'Comparado com {name}, de duas mãos.',
   copiedInPlaceOfPair: 'Saem {name} e {other}.',
   copiedAgainstPair: 'Comparado com {name} e {other}.',
-  copiedEmptyHand: 'A outra mão conta vazia: com algo nela, pode melhorar.',
+  copiedEmptyHand: 'Outra mão vazia: pode melhorar.',
   copiedNeedsMain:
-    'A sua arma ocupa as duas mãos. Ele vai junto com outra, e sem ela não dá para comparar.',
+    'Ele vai junto com outra arma, que você não usa hoje. Sem ela, não dá para comparar.',
   copiedInEmpty: 'Esse lugar está vazio hoje.',
   copiedSet: 'A conta é do conjunto de armas {set}.',
   copiedSetSkill: 'A conta é do conjunto de armas {set}, com a skill {skill}.',

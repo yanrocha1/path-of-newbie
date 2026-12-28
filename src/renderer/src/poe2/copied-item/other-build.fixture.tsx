@@ -156,31 +156,34 @@ const ONE_CLUB: CopiedItemCard = {
     sale: { answer: 'vendor', why: 'nothing-wanted' }
   }
 }
-const SHIELD: CopiedItemCard = {
+/** With the bow goes its quiver: the longest thing said of what comes off. */
+const FOR_PAIR: CopiedItemCard = {
   ...ONE_CLUB,
-  id: 'invented-shield',
-  head: {
-    name: 'Dusk Ward',
-    base: 'Splintered Tower Shield',
-    kind: 'shield',
-    rarity: 'rare',
-    unusable: false
-  },
-  text: 'Item Class: Shields\r\nRarity: Rare\r\nDusk Ward\r\nSplintered Tower Shield',
+  id: 'invented-pair',
   result: {
-    ...COMPARED,
-    answer: 'trade-off',
-    place: { slot: 'Weapon 2', out: 'Doom Branch, Ashen Staff', emptyHand: true, skill: null },
-    reasons: [
-      { is: 'number', what: 'damage', minion: false, before: 1740, after: 1210, better: false },
-      { is: 'number', what: 'life', minion: false, before: 1400, after: 1820, better: true }
-    ]
+    ...ONE_CLUB.result!,
+    place: {
+      slot: 'Weapon 1',
+      out: 'Doom Thunder, Crude Bow',
+      outToo: 'Dusk Feather, Broadhead Quiver',
+      emptyHand: true,
+      skill: null
+    }
   }
 }
 const NEEDS_MAIN: CopiedItemCard = {
-  ...SHIELD,
+  ...ONE_CLUB,
+  id: 'invented-quiver',
+  head: {
+    name: 'Dusk Feather',
+    base: 'Broadhead Quiver',
+    kind: 'quiver',
+    rarity: 'rare',
+    unusable: false
+  },
+  text: 'Item Class: Quivers\r\nRarity: Rare\r\nDusk Feather\r\nBroadhead Quiver',
   result: {
-    ...SHIELD.result!,
+    ...COMPARED,
     answer: 'cannot-tell',
     why: 'needs-main',
     against: null,
@@ -191,7 +194,9 @@ const NEEDS_MAIN: CopiedItemCard = {
 export const oneHand = shown(ONE_CLUB)
 export const oneHandEnglish = shown(ONE_CLUB, 'en')
 export const overOneHand = overTheGame(ONE_CLUB, 'dark')
-export const shieldAlone = shown(SHIELD)
-export const overShieldAlone = overTheGame(SHIELD, 'dark')
+export const forPair = shown(FOR_PAIR)
+export const forPairSold = shown({ ...FOR_PAIR, worth: RANGE })
+export const forPairEnglish = shown(FOR_PAIR, 'en')
+export const overForPair = overTheGame(FOR_PAIR, 'dark')
 export const needsMain = shown(NEEDS_MAIN)
 export const needsMainEnglish = shown(NEEDS_MAIN, 'en')

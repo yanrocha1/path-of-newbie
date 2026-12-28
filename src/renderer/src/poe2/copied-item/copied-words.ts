@@ -172,7 +172,8 @@ function sayAgainst(
     const said = other
       ? t(as === 'put' ? 'copiedInPlaceOfPair' : 'copiedAgainstPair', { name, other })
       : t(AGAINST_TWO_HANDED[as], { name })
-    return `${said} ${t('copiedEmptyHand')}`
+    // First, for a small card cuts the end.
+    return `${t('copiedEmptyHand')} ${said}`
   }
   return other ? t(AGAINST_BOTH[as], { name, other }) : t(AGAINST[as], { name })
 }

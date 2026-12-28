@@ -81,6 +81,6 @@ it('says that the other hand counts as empty, and never to leave what was measur
   })
   expect(screen.getByRole('heading').textContent).toBe('Não melhora a sua build')
   expect(
-    screen.getByText(/Comparado com Old Tree, de duas mãos\. A outra mão conta vazia/)
+    screen.getByText(/^Outra mão vazia: pode melhorar\. Comparado com Old Tree, de duas mãos\.$/)
   ).toBeTruthy()
 })

@@ -41,7 +41,7 @@ It works without any AI. If you want one, it sits on the left side of the screen
 | **Item filter**   | A filter on top of the newest NeverSink that also shows what your build is looking for. The app warns you if the game has another one loaded.         |
 | **Over the game** | A small card and an optional window for your second screen.                                                                                           |
 
-The app follows the game by reading the log file the game writes on your PC. The points you take in the passive tree and in the Atlas mark themselves. So do the campaign's point rewards, if your game is in English. You can turn this off.
+The app follows the game by reading the log file the game writes on your PC. The points you take in the passive tree and in the Atlas mark themselves. So do the campaign's point rewards, if your game is in English. You can turn this off. All your characters in the same league share one Atlas.
 
 <table>
   <tr>

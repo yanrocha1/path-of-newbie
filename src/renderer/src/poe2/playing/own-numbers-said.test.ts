@@ -1,4 +1,5 @@
 import { expect, it } from 'vitest'
+import { ENGLISH_WORDS } from '../../../../shared/poe2/game-language'
 import type { OwnNumbers } from '../../../../shared/poe2/live'
 import { textsIn } from '../i18n/texts'
 import type { OwnMeasuring } from '../live/own-numbers-store'
@@ -16,7 +17,7 @@ const KNOWN = {
   progress: 'end'
 } as const satisfies OwnNumbers
 const say = (own: OwnMeasuring): ReturnType<typeof numbersPart> =>
-  numbersPart(texts, own, { stats: {} } as never, null, null)
+  numbersPart(texts, ENGLISH_WORDS, own, { stats: {} } as never, null, null)
 const damageIn = (offence: Partial<typeof stats.offence>): number | null | undefined => {
   const numbers = { ...KNOWN, stats: { ...stats, offence: { ...stats.offence, ...offence } } }
   return say({ numbers, isMeasuring: false }).numbers.find(({ id }) => id === 'damage')?.value
@@ -29,6 +30,19 @@ it('says what the numbers count only when they are the ones of now', () => {
   expect(say({ numbers: null, isMeasuring: true, last: unknown }).numbersNote).toBe(
     texts.t('liveSeeInGame')
   )
+})
+
+it('says of which skill the damage is, or that it adds up several', () => {
+  const skillIn = (offence: Partial<typeof stats.offence>): string | null | undefined => {
+    const numbers = { ...KNOWN, stats: { ...stats, offence: { ...stats.offence, ...offence } } }
+    return say({ numbers, isMeasuring: false }).numbers.find(({ id }) => id === 'damage')?.skill
+  }
+  const one = [{ name: 'Comet', dps: 120, count: 1 }]
+  const two = [...one, { name: 'Fireball', dps: 90, count: 1 }]
+  expect(skillIn({ fullDps: 0, combinedDps: 120 })).toBe('Essence Drain')
+  expect(skillIn({ fullDps: 120, skills: one })).toBe('Comet')
+  expect(skillIn({ fullDps: 120, skills: two })).toBe(texts.t('numbersTotal'))
+  expect(skillIn({ fullDps: 0, combinedDps: 0, totalDps: 0 })).toBeFalsy()
 })
 
 it('never tells a damage of zero: it is one the app does not know', () => {

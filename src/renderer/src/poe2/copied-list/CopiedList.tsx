@@ -3,6 +3,7 @@ import type { ListedCopy } from '../../../../shared/poe2/copied-item'
 import { Drawing } from '../copied-item/CopiedItem'
 import { sayCopied } from '../copied-item/copied-words'
 import { WearHere } from '../copied-item/WearHere'
+import { useGameWords } from '../game-tip/use-game-words'
 import { useText } from '../i18n/use-text'
 import type { Poe2Texts, TextKey } from '../i18n/texts'
 import { useOwnPieces } from '../live/own-pieces-store'
@@ -68,9 +69,10 @@ function Best(props: {
   const { item, isWhole, isOnly } = props
   const texts = useText()
   const { t } = texts
+  const words = useGameWords()
   const value = shortValue(cardOf(item), texts)
   const { base } = item.head.said ?? item.head
-  const numbers = sayNumbers(item, texts)
+  const numbers = sayNumbers(item, texts, words)
   return (
     <article className="cl-best" data-group={item.group} data-rarity={item.head.rarity}>
       <Drawing head={item.head} />
@@ -82,7 +84,7 @@ function Best(props: {
         </small>
         <h3>{nameOf(item, texts)}</h3>
         {base ? <small className="cl-base">{base}</small> : null}
-        <p className="cl-gives">{sayOf(item, texts)}</p>
+        <p className="cl-gives">{sayOf(item, texts, words)}</p>
         <p>{listed(sayPlace(item, texts), sayInstead(item, texts), sayWarnings(item, texts))}</p>
         {numbers || value ? (
           <p className="cl-numbers">
@@ -118,6 +120,7 @@ function Row(props: {
   const { item, isTie, under, isOrdered, isOpen, onOpen } = props
   const texts = useText()
   const { t } = texts
+  const words = useGameWords()
   const value = shortValue(cardOf(item), texts)
   const said = item.rank === null ? null : sayPlace(item, texts)
   const place = said === under ? null : said
@@ -133,7 +136,7 @@ function Row(props: {
           <span className="sr-only">{t('listPosition', { n: item.rank })}: </span>
         ) : null}
         <b>{nameOf(item, texts)}</b>
-        <span>{listed(isTie ? t('listTie') : sayOf(item, texts), place)}</span>
+        <span>{listed(isTie ? t('listTie') : sayOf(item, texts, words), place)}</span>
       </span>
       {value ? <span className="cl-value">{value}</span> : null}
     </>
@@ -154,7 +157,11 @@ function Row(props: {
       {isOpen && opens ? (
         <div className="cl-more">
           <p>
-            {listed(sayNumbers(item, texts), sayInstead(item, texts), sayWarnings(item, texts))}
+            {listed(
+              sayNumbers(item, texts, words),
+              sayInstead(item, texts),
+              sayWarnings(item, texts)
+            )}
           </p>
           <WearHere card={cardOf(item)} />
         </div>

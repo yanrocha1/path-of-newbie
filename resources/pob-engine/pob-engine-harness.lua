@@ -2630,6 +2630,9 @@ end
 local function planMeter(build)
 	local measure, measured, wornOutput, counted = treeMeter(build)
 	local meter = { measure = measure, measured = measured, counted = counted, worn = measure(), wornOutput = wornOutput, groups = {} }
+	-- De que skill e o dano. Sem nome quando ele soma varias.
+	local main = build.calcsTab.mainEnv.player.mainSkill
+	if measured == "main-skill" and main then meter.skill = main.activeEffect.grantedEffect.name end
 	local made, madePieces = {}, {}
 	function meter.pieces(plan) return planPieces(build, plan, counted, madePieces) end
 	function meter.wornGroup(index)
@@ -3485,7 +3488,7 @@ do
 				cursor = cursor + 1
 			end
 			return {
-				ok = true, supported = true, level = level, room = room, before = before, minion = meter.wornOutput.Minion ~= nil,
+				ok = true, supported = true, level = level, room = room, before = before, minion = meter.wornOutput.Minion ~= nil, skill = meter.skill,
 				results = results, nextCursor = wishes[cursor] and cursor or nil,
 			}
 		end)
@@ -3616,7 +3619,7 @@ function api_node_effects(jsonPayload)
 		return {
 			ok = true, nodes = (tonumber(opts.cursor) or 1) <= 1 and list or nil,
 			mostSetPoints = (build.maxWeaponSets or 0) + (build.calcsTab.mainOutput.PassivePointsToWeaponSetPoints or 0), effects = effects, before = before, floors = planFloors(meter.worn), worn = planValues(meter.worn),
-			minion = meter.wornOutput.Minion ~= nil, nextCursor = probes[cursor] and cursor or nil,
+			minion = meter.wornOutput.Minion ~= nil, skill = meter.skill, nextCursor = probes[cursor] and cursor or nil,
 		}
 	end)
 	aheadOfLevel = false

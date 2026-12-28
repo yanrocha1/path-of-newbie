@@ -65,6 +65,11 @@ const DAMAGE = piece('better', {
   before: { damage: 100, toughness: 50 },
   after: { damage: 112, toughness: 60 }
 })
+/** The same, of one skill alone: the line has no room to name it. */
+const ONE_SKILL = {
+  ...DAMAGE,
+  numbers: { ...DAMAGE.numbers, damageSkill: 'Comet' }
+} as CopiedPiece
 const LIFE = piece('better', {
   before: { damage: 100, toughness: 50 },
   after: { damage: 100, toughness: 54 }
@@ -288,6 +293,14 @@ it('goes by the pieces kept for a build the game never told the character of', a
   pieces.set(ownerOfBuild('Lich'), [{ slot: 'Weapon 1', text: wand(1, 1, 'My Song') }])
   expect(await after(others().tried.find(wand(1, 1, 'My Song'), now()))).toBeNull()
   expect(order).toEqual([])
+})
+
+it('does not tell a damage of one skill alone, for which the line has no room', async () => {
+  keep('Lich', 1)
+  found.pieces.set('Lich', ONE_SKILL)
+  expect(await after(others().tried.find(wand(), now()))).toMatchObject({
+    gain: { what: 'effectiveLife', percent: 20 }
+  })
 })
 
 it('says nothing of what lacks an attribute or takes an empty place', async () => {

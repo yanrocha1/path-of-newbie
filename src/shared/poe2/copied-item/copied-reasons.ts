@@ -1,4 +1,5 @@
 import type { Poe2JudgedPlace, Poe2PieceFacts, Poe2PieceJudgement } from '../engine'
+import type { DamageSkill } from '../engine/shown-numbers'
 import { isShownChange, type SwapWorseId } from '../swap'
 import type { PieceTriage } from '../upgrades'
 import type { CopiedNeed, CopiedReason, CopiedResult } from './copied-item'
@@ -8,6 +9,7 @@ export type CopiedNumbers = {
   readonly before: Readonly<Record<string, number>>
   readonly after: Readonly<Record<string, number>>
   readonly minion: boolean
+  readonly damageSkill?: DamageSkill
   /** Chaos damage does nothing to this build, so its resistance is not spoken of. */
   readonly chaosImmune: boolean
   /** The elemental resistances count what the game takes from them after the campaign. */
@@ -58,7 +60,8 @@ const LESS_IS_BETTER: readonly SwapWorseId[] = ['cooldown', 'shieldDelay', 'revi
 const slack = (what: SwapWorseId, was: number): number =>
   what === 'spirit' ? 1e-6 : Math.max(0.01 * Math.abs(was), 0.001)
 
-function changed({ before, after, minion, chaosImmune }: CopiedNumbers): NumberReason[] {
+function changed(numbers: CopiedNumbers): NumberReason[] {
+  const { before, after, minion, damageSkill, chaosImmune } = numbers
   const main = [
     [minion ? 'hits' : 'damage', 'damage', minion],
     ['toughness', 'effectiveLife', false]
@@ -81,7 +84,8 @@ function changed({ before, after, minion, chaosImmune }: CopiedNumbers): NumberR
               minion: ofIt,
               before: was * written,
               after: is * written,
-              better: is > was
+              better: is > was,
+              ...(what === 'damage' && damageSkill !== undefined && { skill: damageSkill })
             }
           ]
     }

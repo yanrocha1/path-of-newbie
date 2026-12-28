@@ -109,7 +109,8 @@ function itemText(item: ListedCopy): string {
         : GROUP[group],
     isUnsure(item) && 'one of the two items does something the numbers leave out',
     place && `goes in ${place.slot}${place.out ? `, in place of ${plainName(place.out)}` : ''}`,
-    damage !== null && `damage ${percent(damage)}`,
+    damage !== null &&
+      `damage ${percent(damage)}${result?.damageSkill ? ` (of the skill ${result.damageSkill} alone)` : ''}`,
     toughness !== null && `effective life ${percent(toughness)}`,
     result?.answer === 'with-runes' &&
       `only with these runes in it: ${result.withRunes.map(plainName).join(', ')}`,

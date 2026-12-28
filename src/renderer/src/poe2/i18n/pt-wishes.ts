@@ -12,6 +12,7 @@ export const ptWishes = {
   wishUnknown: 'Não informado: não deu para calcular agora.',
   wishNoLevel: 'Não informado: o app não sabe seu nível.',
   wishDamage: '+{n}% de dano',
+  wishSkillDamage: '+{n}% de dano de {skill}',
   wishMinionDamage: '+{n}% de dano dos Minions',
   wishEffectiveLife: '+{n}% de vida efetiva',
   wishNumber: '+{n} de {what}',

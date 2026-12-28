@@ -1,5 +1,11 @@
 import type { Poe2CalculatedStats } from '../engine'
-import { shownDamageOf, shownNumbers, type DamageOf } from '../engine/shown-numbers'
+import {
+  shownDamageOf,
+  shownDamageSkill,
+  shownNumbers,
+  type DamageOf,
+  type DamageSkill
+} from '../engine/shown-numbers'
 
 export const SHOT_NUMBERS = [
   'life',
@@ -27,6 +33,8 @@ export type CharacterShot = {
   /** What is not known is missing, never zero. */
   readonly numbers: Partial<Record<ShotNumber, number>>
   readonly damageOf: DamageOf
+  /** Missing in the shots of older versions, whose damage nobody can compare. */
+  readonly damageSkill?: DamageSkill
   /** The game did not tell their points: they are those of the build. */
   readonly pointsOfBuild?: true
 }
@@ -39,15 +47,28 @@ export type CharacterShots = {
 
 export function shotNumbers(
   stats: Poe2CalculatedStats
-): Pick<CharacterShot, 'numbers' | 'damageOf'> {
+): Pick<CharacterShot, 'numbers' | 'damageOf' | 'damageSkill'> {
   const { mana } = stats.resources
+  const damageSkill = shownDamageSkill(stats)
   return {
-    numbers: { ...shownNumbers(stats), ...(mana !== null && { mana: Math.round(mana) }) },
-    damageOf: shownDamageOf(stats)
+    numbers: {
+      ...shownNumbers(stats),
+      ...(mana !== null && { mana: Math.round(mana) }),
+      // A damage of nobody knows what is compared with nothing.
+      ...(damageSkill === undefined && { damage: undefined })
+    },
+    damageOf: shownDamageOf(stats),
+    ...(damageSkill !== undefined && { damageSkill })
   }
 }
 
 export const MOST_COMPARED = 6
+
+/** The damage of a minion is no change of the player's own, nor is that of one skill of another's. */
+export const isSameDamage = (before: CharacterShot, now: CharacterShot): boolean =>
+  before.damageOf === now.damageOf &&
+  before.damageSkill !== undefined &&
+  before.damageSkill === now.damageSkill
 
 /** The numbers known at both moments, the most important first. */
 export function comparedNumbers(
@@ -56,12 +77,7 @@ export function comparedNumbers(
 ): readonly { readonly id: ShotNumber; readonly before: number; readonly now: number }[] {
   return SHOT_NUMBERS.flatMap((id) => {
     const [was, is] = [before.numbers[id], now.numbers[id]]
-    // The damage of a minion is no change of the player's own.
-    const isSame = id !== 'damage' || before.damageOf === now.damageOf
-    // Shots of older versions kept zero for a damage the engine did not know.
-    if (id === 'damage' && (!was || !is)) {
-      return []
-    }
+    const isSame = id !== 'damage' || isSameDamage(before, now)
     return was === undefined || is === undefined || !isSame || (was === 0 && is === 0)
       ? []
       : [{ id, before: was, now: is }]

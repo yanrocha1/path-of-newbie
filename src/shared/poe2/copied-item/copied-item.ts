@@ -2,6 +2,7 @@ import type { Paid } from '../shopping/paid-for'
 import type { ClassNameId } from '../class-names'
 import type { OwnPlace, OwnSlot } from '../live/own-pieces'
 import type { Poe2CannotTell, Poe2PieceAnswer, Poe2UnreadReason } from '../engine'
+import type { DamageSkill } from '../engine/shown-numbers'
 import type { ItemPrice } from '../prices'
 import type { SwapWorseId } from '../swap'
 import type { TradeQuery } from '../trade/trade-link'
@@ -38,6 +39,8 @@ export type CopiedReason =
       readonly before: number
       readonly after: number
       readonly better: boolean
+      /** Only of a damage, and missing in what older versions kept. */
+      readonly skill?: DamageSkill
     }
   | { readonly is: 'lack'; readonly what: CopiedNeed; readonly missing: number }
   /** The build is short of it today. With the item, `left` is what still is: zero when it is solved. */
@@ -117,6 +120,8 @@ export type CopiedResult = {
   /** Only a piece the person said they wear is ever compared with. */
   readonly against: 'mine' | null
   readonly wornUnknown: string | null
+  /** The skill whose damage was measured, also when it is not among the reasons. */
+  readonly damageSkill?: DamageSkill
   /** What is missing for the swap, whatever the answer is. Without the level, or when the game says so,
    *  the item cannot be used yet. Short of an attribute it is worn, and something else may stop. */
   readonly needs: readonly CopiedReason[]

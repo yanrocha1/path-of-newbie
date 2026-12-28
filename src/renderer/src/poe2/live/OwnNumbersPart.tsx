@@ -1,7 +1,8 @@
 import { useMemo } from 'react'
 import { STATS, type StatId } from '../../../../shared/poe2/highlight-targets'
 import type { JewelLeftOut, OwnSlot } from '../../../../shared/poe2/live'
-import { shownDamageOf, shownNumbers } from '../build/calculated'
+import { shownDamageOf, shownDamageSkill, shownNumbers } from '../build/calculated'
+import { useDamageSkill } from '../build/damage-skill'
 import { useTipPiece } from '../game-tip/use-tip-anchor'
 import type { Poe2Texts } from '../i18n/texts'
 import { useText } from '../i18n/use-text'
@@ -63,6 +64,7 @@ export function OwnNumbersPart(): React.JSX.Element | null {
       [isKnown, known, t]
     )
   )
+  const skill = useDamageSkill(known ? shownDamageSkill(known.stats) : undefined)
   if (!isMeasuring && !numbers) {
     return null
   }
@@ -87,13 +89,16 @@ export function OwnNumbersPart(): React.JSX.Element | null {
               <div key={stat}>
                 <dt>
                   <Icon name={stat} size={16} />
-                  {t(
-                    stat === 'damage'
-                      ? DAMAGE[shownDamageOf(known.stats)]
-                      : stat === 'shield'
-                        ? 'shieldShort'
-                        : stat
-                  )}
+                  <span>
+                    {t(
+                      stat === 'damage'
+                        ? DAMAGE[shownDamageOf(known.stats)]
+                        : stat === 'shield'
+                          ? 'shieldShort'
+                          : stat
+                    )}
+                    {stat === 'damage' && skill ? <small>{skill}</small> : null}
+                  </span>
                 </dt>
                 <dd>{said(stats[stat], stat)}</dd>
               </div>

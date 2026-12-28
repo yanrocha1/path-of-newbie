@@ -198,6 +198,7 @@ function measuredResult(
     needs,
     reasons,
     moreWorse,
+    ...(numbers?.damageSkill !== undefined && { damageSkill: numbers.damageSkill }),
     also,
     rewardsMayCover: [...needs, ...(also?.needs ?? []), ...shown].some(
       (one) => 'missing' in one && rewardsMayCover(uncounted, one.what, one.missing)

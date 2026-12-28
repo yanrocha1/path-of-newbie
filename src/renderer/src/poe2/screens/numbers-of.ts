@@ -1,7 +1,7 @@
 import { useMemo } from 'react'
 import type { WeaponSet } from '../../../../shared/poe2/live'
 import type { GearOf } from '../../../../shared/poe2/windows/playing-gear'
-import { shownDamageOf, shownNumbers } from '../build/calculated'
+import { shownDamageOf, shownDamageSkill, shownNumbers } from '../build/calculated'
 import { moreNumbers } from '../build/more-numbers'
 import { useCalculatedWith } from '../build/other-weapons'
 import { useShownCharacter, type ShownCharacter } from '../build/shown-character'
@@ -12,7 +12,7 @@ import { useOwnMeasuring } from '../live/own-numbers-store'
 
 export type NumbersOwner = Pick<
   ShownCharacter,
-  'stats' | 'more' | 'damageOf' | 'calculating' | 'withoutItems' | 'weaponsInstead'
+  'stats' | 'more' | 'damageOf' | 'damageSkill' | 'calculating' | 'withoutItems' | 'weaponsInstead'
 >
 
 export type NumbersOf = {
@@ -53,6 +53,7 @@ export function useNumbersOf({ whose, weaponSet }: NumbersFrom): NumbersOf {
         stats: known ? shownNumbers(known.stats) : {},
         more: known && moreNumbers(known.stats),
         damageOf: known ? shownDamageOf(known.stats) : 'player',
+        damageSkill: known ? shownDamageSkill(known.stats) : undefined,
         calculating: isMeasuring,
         withoutItems: false,
         weaponsInstead: weaponsInstead(known?.stats, weaponSet)

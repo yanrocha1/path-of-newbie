@@ -927,6 +927,14 @@
     align-items: baseline;
     gap: 0.7em;
   }
+  .pl-numbers [data-gesture='damage'] > small {
+    overflow: hidden;
+    min-width: 0;
+    color: var(--poe2-muted);
+    font-size: max(12.5px, 0.85em);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
   .pl-numbers [data-short] dd {
     color: var(--poe2-loss);
   }

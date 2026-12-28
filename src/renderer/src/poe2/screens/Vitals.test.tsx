@@ -63,3 +63,21 @@ it('says that it does not know the damage when the engine tells none', async () 
   await act(() => calculate('mine', PRETEND_BUILD, savedSelection(PRETEND_BUILD)))
   expect(document.querySelector('[data-gesture="damage"]')?.textContent).toContain(t('notInformed'))
 })
+
+it('says of which skill the damage is, or that it adds up several', async () => {
+  const stats = pretendStats(engineSelection(PRETEND_BUILD, savedSelection(PRETEND_BUILD)))
+  const shown = async (offence: object): Promise<string | null | undefined> => {
+    selectPhase.mockResolvedValueOnce({
+      status: 'calculated',
+      phaseKey: '',
+      fromCache: false,
+      stats: { ...stats, offence: { ...stats.offence, ...offence } }
+    })
+    forgetCalculated()
+    await act(() => calculate('mine', PRETEND_BUILD, savedSelection(PRETEND_BUILD)))
+    return document.querySelector('[data-gesture="damage"] em')?.textContent
+  }
+  render(<Vitals />)
+  expect(await shown({ fullDps: 0, combinedDps: 92 })).toBe('Essence Drain')
+  expect(await shown({ fullDps: 1830 })).toBe(t('numbersTotal'))
+})

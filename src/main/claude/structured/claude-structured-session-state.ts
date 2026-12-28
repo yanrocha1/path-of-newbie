@@ -117,6 +117,8 @@ export type ClaudeSession = {
     fastMode?: boolean
     reportedPermissionMode?: string | null
   }
+  /** poe2: the held effort a readback showed Claude running at another level, without an error. */
+  refusedEffort?: string
   /** CLI-resolved env/settings for the next request; lower priority than held options and turn reports. */
   appliedOptions?: { model?: string; effort?: string; ultracode?: boolean }
   /** CLI settings resolved before a turn changed them, when no launch override hid that value. */

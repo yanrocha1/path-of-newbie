@@ -124,7 +124,7 @@ export async function toldItemToSell(
     case 'none':
       return {
         ok: true,
-        text: `Nothing like it is for sale, so the app has no price for it.${
+        text: `Nobody is selling one like it to be bought at once, so the app has no price for it. That does not mean it is worth nothing.${
           worth.canCheck ? ' You may call this once more with "look_closer" true.' : ''
         } Tell the player that, and give no number.`
       }

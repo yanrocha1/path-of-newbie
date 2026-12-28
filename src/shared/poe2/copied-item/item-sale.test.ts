@@ -2,6 +2,7 @@ import { expect, it } from 'vitest'
 import type { ItemPrice } from '../prices'
 import type { CopiedWorth } from '../trade/copied-worth'
 import type { TradeQuery } from '../trade/trade-link'
+import type { CopiedHead } from './item-text'
 import { saleOf } from './item-sale'
 
 const search = {} as TradeQuery
@@ -45,8 +46,20 @@ it.each([
   ['sell', range({ low: 30, high: 90, currency: 'chaos', ...inExalted(0.97, 3) })],
   ['sell', range({ low: 0.97, high: 2, currency: 'divine' })],
   ['leave', range({ low: 0.4, high: 1.2, ...DIVINE, ...inExalted(0.4, 200) })],
-  ['leave', range({ low: 0.2, high: 0.5, trust: 'low' })],
+  // Low, and nobody can tell by how much.
+  ['may-sell', range({ low: 0.2, high: 0.5, trust: 'low' })],
+  ['may-sell', range({ low: 0.2, high: 0.5, trust: 'low', why: 'without-one' })],
+  // Tens of them at next to nothing, and only their age in doubt.
+  ['leave', range({ low: 0.2, high: 0.5, trust: 'low', why: 'old-ads', glut: true })],
+  ['may-sell', range({ low: 0.2, high: 0.5, trust: 'low', why: 'old-ads' })],
+  ['may-sell', range({ low: 0.2, high: 0.5, trust: 'low', why: 'spread', glut: true })],
+  ['leave', range({ low: 0.2, high: 0.5, trust: 'medium' })],
   ['may-sell', range({ low: 0.2, high: 0.2, trust: 'low', why: 'only-worse', atLeast: true })],
+  // Too few, or in coins nobody can compare: that they ask little says nothing.
+  ['may-sell', range({ low: 0.2, high: 0.5, trust: 'low', why: 'few-sellers' })],
+  ['may-sell', range({ low: 0.2, high: 0.5, trust: 'low', why: 'odd-coin' })],
+  // Nobody agrees, and the last of them still sells.
+  ['may-sell', range({ low: 0.2, high: 9, trust: 'low', why: 'spread' })],
   ['may-sell', range({ trust: 'low' })],
   ['sell', range({ trust: 'medium' })],
   ['leave', range({ glut: true })],
@@ -71,15 +84,27 @@ it.each(['none', 'no-price', 'failed', 'league'] as const)('knows no value with 
 })
 
 it('goes by the price in the file for a unique and for a whole pile', () => {
+  const of = (more: Partial<Price>, rarity: CopiedHead['rarity'] = 'normal') =>
+    saleOf({ price: price(more), head: { rarity } })
   expect(saleOf({})).toBe('unknown')
   expect(saleOf({ price: { is: 'old' } })).toBe('unknown')
-  expect(saleOf({ price: price({}) })).toBe('sell')
-  expect(saleOf({ price: price({ uncertain: true }) })).toBe('may-sell')
-  expect(saleOf({ price: price({ amount: null }) })).toBe('leave')
-  expect(saleOf({ price: price({ amount: 0.4 }) })).toBe('leave')
+  expect(of({})).toBe('sell')
+  expect(of({ uncertain: true })).toBe('may-sell')
+  expect(of({ amount: null })).toBe('leave')
+  expect(of({ amount: 0.4 })).toBe('leave')
   // Shown as 1 Exalted, alone or as the whole pile.
-  expect(saleOf({ price: price({ amount: 0.97 }) })).toBe('sell')
-  expect(saleOf({ price: price({ amount: 0.32, pile: 3 }) })).toBe('sell')
-  expect(saleOf({ price: price({ amount: 0.31, pile: 3 }) })).toBe('leave')
-  expect(saleOf({ price: price({ amount: 0.4, pile: 12 }) })).toBe('sell')
+  expect(of({ amount: 0.97 })).toBe('sell')
+  expect(of({ amount: 0.32, pile: 3 })).toBe('sell')
+  expect(of({ amount: 0.31, pile: 3 })).toBe('leave')
+  expect(of({ amount: 0.4, pile: 12 })).toBe('sell')
+  expect(of({ amount: 0.4, uncertain: true })).toBe('unknown')
 })
+
+it.each([undefined, 'none', 'no-price', 'failed', 'wait'] as const)(
+  'never says to leave a unique by what its name goes for, with %s',
+  (is) => {
+    const worth = is && ({ is, search, until: 0 } as CopiedWorth)
+    const card = { head: { rarity: 'unique' }, price: price({ amount: 0.4 }) } as const
+    expect(saleOf({ ...card, ...(worth && { worth }) })).toBe('unknown')
+  }
+)

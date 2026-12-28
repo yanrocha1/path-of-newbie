@@ -114,10 +114,7 @@ type Read = { readonly name: string; readonly search: TradeQuery; readonly ad: T
 async function tryAll(): Promise<readonly Read[] | null> {
   const read: Read[] = []
   for (const [at, { name, wanted, reads }] of TRIES.entries()) {
-    const search = wantedSearch(
-      { ...ANY, instantOnly: false, corruptedToo: true, ...wanted },
-      known
-    )
+    const search = wantedSearch({ ...ANY, corruptedToo: true, ...wanted }, known)
     if (!('query' in search)) {
       throw new Error(`${name}: ${JSON.stringify(search)}`)
     }

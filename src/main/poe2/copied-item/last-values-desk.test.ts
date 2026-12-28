@@ -20,7 +20,7 @@ const FILE = 'poe2-last-values.json'
 const HOUR = 3_600_000
 const START = Date.parse('2026-12-24T12:00:00Z')
 const search: TradeQuery = {
-  status: { option: 'available' },
+  status: { option: 'securable' },
   stats: [],
   filters: { type_filters: { filters: {} } }
 }
@@ -325,6 +325,28 @@ it('opens the values an older version kept, and the three coins of now', async (
   expect(older!.card.worth).toMatchObject({ low: 3, currency: 'divine', also: [also[1]] })
   expect(older!.card.worth).not.toHaveProperty('exalted')
   expect(now!.card.worth?.also).toEqual(also)
+})
+
+it('forgets a value an older version took from who has to be met, and keeps the rest of the item', async () => {
+  const desk = await open()
+  const serves = { className: 'lich', isAnother: false, gain: null, ready: true } as const
+  desk.note(card('Belt', { worth: range(1) }))
+  desk.note(card('Priced', { worth: range(1), price: average(9) }))
+  desk.note(card('Of use', { worth: range(1), serves }))
+  desk.note(card('Of now', { worth: range(22) }))
+  await vi.waitFor(async () => expect(await saved()).toContain('Of now'))
+  const read = JSON.parse(await saved())
+  for (const { card: old } of read.values.slice(1)) {
+    old.worth.search.status.option = 'available'
+  }
+  await writeFile(path.join(folder, FILE), JSON.stringify(read))
+  const left = (await open()).state().values
+  expect(left.map((one) => [one.card.head.name, one.card.worth?.low])).toEqual([
+    ['Of now', 22],
+    ['Of use', undefined],
+    ['Priced', undefined]
+  ])
+  expect(left[2]!.card.price?.amount).toBe(9)
 })
 
 it('opens again an answer that tells the level of the item and not of the person', async () => {

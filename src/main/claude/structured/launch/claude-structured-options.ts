@@ -81,6 +81,10 @@ export function beginClaudeInputWrite(session: ClaudeSession, key: string, value
     session.appliedInputOptions.delete(input)
     session.confirmedOptions.delete(input)
   }
+  // poe2: a new write is tried again, whatever Claude ran before.
+  if (affected.includes('effort')) {
+    delete session.refusedEffort
+  }
   const sequence = beginClaudeOptionMutation(session, key)
   session.settingsObservation = { pending: true }
   return sequence
@@ -230,8 +234,9 @@ async function confirmClaudeOption(
 ): Promise<void> {
   const token = { pending: false }
   session.settingsObservation = token
+  // poe2: `max` too, since only this read tells that Claude lowered it.
   const settings =
-    (input.key === 'effort' && input.value !== 'max') || input.key === 'fastMode'
+    input.key === 'effort' || input.key === 'fastMode'
       ? await session.connection.getSettings({ timeoutMs }).catch(() => null)
       : null
   if (

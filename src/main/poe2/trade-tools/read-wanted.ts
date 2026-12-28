@@ -147,7 +147,6 @@ export function readWanted(raw: Record<string, unknown>): WantedItem {
     ),
     ...(maxPrice !== undefined && { maxPrice }),
     currency,
-    instantOnly: raw.instant_only !== false,
     corruptedToo: raw.corrupted_too === true,
     isOpen: raw.open_search === true
   }

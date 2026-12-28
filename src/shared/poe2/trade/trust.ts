@@ -41,10 +41,14 @@ export type Seen = {
   readonly near: number
   /** How many are cheaper than the first that counts. */
   readonly below: number
+  /** No more than two ask about that much, and all the others far more. */
+  readonly isTwo: boolean
   /** Those that ask nearly the same go this far, from the least to the most. */
   readonly width: number
   /** All that was read goes this far, from the first that counts to the last. */
   readonly reach: number
+  /** Half of what was read from there asks at least this many times the first that counts. */
+  readonly middle: number
   /** For sale in all. */
   readonly total: number
   /** The part of those near that has been there for days. */
@@ -69,6 +73,8 @@ const ALL_NEAR = 1.2
 const MOST_BELOW = 2
 const FAR_APART = 2
 const MOSTLY = 0.5
+/** With half of them this far above, the cheapest may be bait, and too low a price is the worst error. */
+const FAR_BELOW = 2
 
 /** The exact rule, as `REGRAS.md` says it: the first line that holds is the answer. */
 export function trustOf(seen: Seen): Trusted {
@@ -91,7 +97,16 @@ export function trustOf(seen: Seen): Trusted {
   }
   const isScarce = seen.total < ENOUGH_ALIKE
   const isPassedOver = seen.below > (seen.isOwn && isScarce ? 0 : MOST_BELOW)
-  if (seen.near < 2 || seen.width > FAR_APART || isPassedOver) {
+  // As many far below as agree on the price: nobody can tell which of them is right.
+  const isTied = seen.below > 1 && seen.below >= seen.near
+  if (
+    seen.near < 2 ||
+    seen.width > FAR_APART ||
+    isPassedOver ||
+    isTied ||
+    seen.isTwo ||
+    seen.middle > FAR_BELOW
+  ) {
     return low('spread')
   }
   if (seen.old > MOSTLY) {

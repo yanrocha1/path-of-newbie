@@ -2,6 +2,7 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, expect, it, vi } from 'vitest'
 import type { CopiedResult } from '../../../../shared/poe2/copied-item'
+import type { CopiedWorth } from '../../../../shared/poe2/trade'
 import { piecePicture } from '../build/item-look'
 import { pt } from '../i18n/pt'
 import { textsIn } from '../i18n/texts'
@@ -44,8 +45,8 @@ it.each<[string, string, Partial<CopiedResult>]>([
     { answer: 'not-better', sale: { answer: 'maybe', why: 'crafting-base' } }
   ],
   [
-    'Pode largar',
-    'You can leave it',
+    'Não melhora a sua build',
+    'It does not improve your build',
     { answer: 'not-better', sale: { answer: 'vendor', why: 'nothing-wanted' } }
   ],
   [
@@ -66,6 +67,29 @@ it.each<[string, string, Partial<CopiedResult>]>([
   cleanup()
   show(result, 'en')
   expect(answer()).toBe(en)
+})
+
+it('goes by the value, and without one never says to leave it, whatever its modifiers say', () => {
+  const signs = { sale: { answer: 'vendor', why: 'nothing-wanted' } } as const
+  const said = (worth?: CopiedWorth, answer: 'not-better' | 'other-build' = 'not-better') =>
+    sayCopied(
+      { ...copiedCard(null), result: copiedResult({ ...signs, answer }), ...(worth && { worth }) },
+      textsIn('pt')
+    ).answer
+  expect(said({ ...copiedWorth, low: 22, high: 24 })).toBe('Vale vender')
+  const until = 0
+  for (const worth of [
+    undefined,
+    { is: 'none', search },
+    { is: 'no-price', search },
+    { is: 'failed', search },
+    { is: 'league', search },
+    { is: 'wait', search, until },
+    { is: 'stopped', search, until }
+  ] as readonly (CopiedWorth | undefined)[]) {
+    expect(said(worth)).toBe('Não melhora a sua build')
+    expect(said(worth, 'other-build')).toBe('Não serve para a sua build')
+  }
 })
 
 it('says that it has no value before what it guesses by the modifiers', () => {
@@ -716,7 +740,7 @@ it('says nothing of leaving it while the value is on its way', () => {
   }
   const failed = { ...card, worth: { ...LOOKING, is: 'failed' } } as const
   expect(sayCard(failed, textsIn('pt'))).toMatchObject({
-    answer: 'Pode largar',
+    answer: 'Não melhora a sua build',
     text: expect.stringContaining('O app não tem o valor dele')
   })
 })

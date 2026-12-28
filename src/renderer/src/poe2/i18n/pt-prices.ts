@@ -72,7 +72,7 @@ export const ptPrices = {
   worthFew: 'só {n} à venda',
   worthLooking: 'vendo no site de trocas…',
   worthQueued: 'esperando a vez, alguns segundos…',
-  worthNone: 'nenhum parecido à venda agora',
+  worthNone: 'ninguém está vendendo um igual na hora',
   worthNoPrice: 'há parecidos à venda, mas sem preço que dê para comparar',
   worthUnasked: 'não sei procurar o deste item',
   worthIdentify: 'identifique o item primeiro',

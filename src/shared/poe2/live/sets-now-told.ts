@@ -85,7 +85,7 @@ export function setsNowSaid(
           stopped: `it takes ${one.open} of the ${one.missing} still asked: ${one.toFree} of its points have to come out for the rest to go in`,
           ...(one.unnamed > 0
             ? {
-                whichOnesAreNotKnown: `the app cannot tell ${one.unnamed} of them, for the game has them in this set and the app took them for others${one.back.length > 0 ? '. Going through giveBackInOrder, the number in the game goes up when one of them was of this set' : ''}`
+                whichOnesAreNotKnown: `the app cannot tell ${one.unnamed} of them, for the game has them in this set and the app took them for others${one.back.length > 0 ? '. giveBackInOrder has only the others' : ''}`
               }
             : {}),
           ...(one.back.length > 0
@@ -115,7 +115,7 @@ export function setsNowSaid(
         ? {
             ...partsOf(turns.flatMap(({ back }) => back)),
             wholeChangeOfTheStage: turns.map(({ back, bridge }) => ({
-              giveBackInOrder: listed(back),
+              ...(back.length > 0 ? { giveBackInOrder: listed(back) } : {}),
               ...(bridge.length > 0
                 ? { thenPutBeforeGoingOn: listed(bridge.flatMap((step) => step.put)) }
                 : {})

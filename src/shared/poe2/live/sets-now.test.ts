@@ -13,7 +13,9 @@ import {
   TO_COMMON,
   TWO
 } from './full-set.test-fixture'
-import { anyPlaced, anyTree, dice, START } from './random-sets.test-fixture'
+import { anyPlaced, anyTree, dice, node, START, treeOf } from './random-sets.test-fixture'
+import { LIVE_OFF, type LiveState } from './live-state'
+import { liveTold } from './live-told'
 import type { SaidRoom } from './said-rooms'
 import { changeTree } from './set-change'
 import { setPath } from './set-path'
@@ -96,6 +98,8 @@ it('knows by how many it was wrong once the log told the places, but never which
   const { sets, isRead, told } = lookAt({ rooms: { 2: said(3) }, setPlaces: 24 })
   expect(isRead).toBe(true)
   expect(sets[1]).toMatchObject({ has: 21, of: 24, off: 2, toFree: 4, unnamed: 2 })
+  // Only those it knows to be of that set: any other would cost gold for nothing.
+  expect(ids(sets[1].back).toSorted()).toEqual([OLD_TWO, TO_COMMON])
   expect(lookAt({ rooms: { 2: said(3) } }).sets[1].off).toBeNull()
   expect(told).toContain('the game has 21 in it and the app supposed 19: 2 that the app takes for')
   expect(told).toContain('the app cannot tell 2 of them')
@@ -144,6 +148,35 @@ it('gives the conversation the same numbers', () => {
   expect(told).toContain('"points":"19 of 24","howKnown":"the player read in the game')
   expect(told).toContain('2 in set 1 and 0 in set 2 are already paid')
   expect(ids(lookAt().path.steps[0]!.put)).toEqual([NEW_ONE[0]])
+})
+
+it('tells of the points only what the numbers of the player leave true', () => {
+  const pointsSaid = (level: number, rooms?: Known['rooms']) => {
+    const character = { ...FULL_WHO, level, source: 'game-log', at: '', ...(rooms && { rooms }) }
+    const state = { ...LIVE_OFF, on: true, character } as LiveState
+    const facts = {
+      state,
+      tree: FULL_TREE,
+      build: FULL_BUILD,
+      whichBuild: 'build' as const,
+      pieces: [],
+      isWhoKnown: true,
+      numbers: null
+    }
+    return JSON.parse(liveTold(facts)!.points)
+  }
+  const supposed = pointsSaid(83)
+  expect(supposed).toMatchObject({ spent: 106, weaponSets: { commonPoints: 87 } })
+  const told = pointsSaid(83, { 1: said(4), 2: said(2) })
+  expect(told.weaponSets).toMatchObject({ set1: { points: 20 }, set2: { points: 22 } })
+  expect(told.weaponSets).not.toHaveProperty('commonPoints')
+  expect(told.weaponSets).not.toHaveProperty('normalPointsAllThisCosts')
+  expect(told).not.toHaveProperty('spent')
+  // The very numbers it supposed prove it right.
+  expect(pointsSaid(83, { 1: said(7), 2: said(5) })).toMatchObject({ spent: 106 })
+  // At 80 nobody has 106: with the count lost, no number of them is told.
+  expect(pointsSaid(80)).not.toHaveProperty('spent')
+  expect(JSON.stringify(pointsSaid(80))).not.toContain('106')
 })
 
 it('says nothing of a build without points of one set', () => {
@@ -263,6 +296,24 @@ it('leaves no point of the whole tree loose nor goes over a set, in any tree and
   expect(silent).toBeGreaterThan(50)
 })
 
+it('tells what to put first when nothing can be given back before it', () => {
+  // The third hangs from the second, which goes: only by the fourth does it stay.
+  const tree = treeOf([
+    node(START, [2, 4], 'class-start'),
+    node(2, [START, 3]),
+    node(3, [2, 4]),
+    node(4, [START, 3])
+  ])
+  const from: Placed = new Map([2, 3].map((id) => [id, 0]))
+  const target: Placed = new Map([3, 4].map((id) => [id, 0]))
+  const { turns } = changeTree({ tree, starts: new Set([START]) }, from, target, 1)
+  const told = turns.map(({ back, bridge }) => [ids(back), ids(bridge.flatMap((step) => step.put))])
+  expect(told).toEqual([
+    [[], [4]],
+    [[2], []]
+  ])
+})
+
 it('ends, and never cuts the tree of the game, also from points supposed in the wrong set', () => {
   let loose = 0
   for (let seed = 1; seed <= 400; seed += 1) {
@@ -274,7 +325,8 @@ it('ends, and never cuts the tree of the game, also from points supposed in the 
       [...drawn].map(([id, set]) => [id, roll(3) === 0 ? ([0, 1, 2] as const)[roll(3)]! : set])
     )
     loose += Number(standing(tree, from, starts).loose.length > 0)
-    const { turns } = changeTree({ tree, starts }, from, anyPlaced(tree, roll, 30), roll(3))
+    const target = anyPlaced(tree, roll, 30)
+    const { turns, now: puts, later } = changeTree({ tree, starts }, from, target, roll(3))
     let now = from
     for (const { back, bridge } of turns) {
       for (const one of back) {
@@ -283,6 +335,9 @@ it('ends, and never cuts the tree of the game, also from points supposed in the 
       }
       now = bridge.flatMap((step) => step.put).reduce(put, now)
     }
+    // Nothing to put is left out of what is told, not even before the first one given back.
+    const end = [...puts, ...later].flatMap((step) => step.put).reduce(put, now)
+    expect(toPut(end, asHeld({ tree, starts }, from, target)), `tree ${seed}`).toEqual([])
   }
   expect(loose).toBeGreaterThan(200)
 })

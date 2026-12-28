@@ -34,7 +34,7 @@ export const enSets: Record<keyof typeof ptSets, string> = {
   setCost: 'Refunding costs gold in the game.',
   setBackOrder: 'Refund them in the order of the numbers, so no point is left loose.',
   setBackUnknown:
-    'The app cannot tell which {n} they are. Refund in the order of the numbers until the game opens the places.',
+    'Refund these in the order of the numbers. The app cannot tell which the other {n} are.',
   setBackDone: 'Go back',
   setBackAt: 'Refund, {n}: {name}',
   setBackFirst: 'Refund points to go on'

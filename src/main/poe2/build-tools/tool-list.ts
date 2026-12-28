@@ -1,6 +1,7 @@
 import { MOST_OPTIONS, type BuildTool } from '../../../shared/poe2/build-tools'
 import { PRICE_CURRENCIES } from '../../../shared/poe2/prices'
 import { CHANGE_KINDS } from './change-kinds'
+import { CHECK_SWAP_TOOL } from './check-swap-tool-list'
 import { ASKED } from './read-changes'
 import { LEVELING_TOOL } from './leveling-tool-list'
 import { object, text, type Field, type ObjectSchema } from './tool-schema'
@@ -140,6 +141,7 @@ export const BUILD_TOOL_DEFINITIONS: readonly BuildToolDefinition[] = [
       ['asked', 'options']
     )
   },
+  CHECK_SWAP_TOOL,
   {
     name: 'new_build',
     description:

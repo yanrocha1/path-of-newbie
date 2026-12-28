@@ -76,7 +76,7 @@ const NODES = [
   node(10, 'Life', 'small', [8, 9, 11]),
   node(11, 'Twice', 'notable', [10]),
   node(12, 'Twice', 'notable', [10]),
-  node(13, 'Lich Power', 'notable', [], 'Lich'),
+  node(13, 'Titan Power', 'notable', [], 'Titan'),
   node(14, 'Island', 'notable', [])
 ]
 export const PRETEND_TREE: Poe2CompactTree = {

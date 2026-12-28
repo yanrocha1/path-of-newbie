@@ -18,7 +18,7 @@ import type { SwapEngine } from './swap-engine'
 import { SwapHistory } from './swap-history'
 import { summariseBuild } from '../../../shared/poe2/build/build-summary'
 import { comparedNumbers, feltGain, sameReading } from './swap-numbers'
-import { alsoLeaving, planSwap, type Refused } from './swap-plan'
+import { alsoLeaving, planSwap } from './swap-plan'
 import { inOrder, worseNumbers } from './swap-watch'
 import { swappedXml } from './swap-xml'
 
@@ -42,11 +42,6 @@ export type SwapDeskParts = {
 const keyOf = (build: Poe2Build): string | null => summariseBuild(build)?.key ?? null
 
 const refuse = (reason: SwapRefusal): SwapAnswer => ({ status: 'refused', reason })
-const refusedAs = ({ reason, name }: Refused): SwapAnswer => ({
-  status: 'refused',
-  reason,
-  ...(name === undefined ? {} : { name })
-})
 
 /** Calculates, saves and takes back the swaps the conversation suggests. A name in a suggestion is
  *  only looked for: what is written comes from the engine's lists and from the person's own item. */
@@ -208,7 +203,7 @@ export class SwapDesk {
       request
     )
     if ('reason' in plan) {
-      return refusedAs(plan)
+      return { status: 'refused', ...plan }
     }
     const phase = defaultPhaseFromBuild(build)
     const measured = await engine.measure(xml, phase, plan)
@@ -230,7 +225,7 @@ export class SwapDesk {
     try {
       next = swapped(after)
       const { points } = plan.card
-      if (points?.attribute && points.attribute !== 'str') {
+      if (plan.fromText || (points?.attribute && points.attribute !== 'str')) {
         // The engine's swap gives every attribute point Strength; another choice is read from the text.
         const chosen = await engine.readWatched(xml, next.xml, phase)
         if ('reason' in chosen) {

@@ -4,7 +4,8 @@ import {
   isSwapId,
   POE2_SWAP_CHANNELS,
   swapRequest,
-  type SwapAnswer
+  type SwapAnswer,
+  type SwapRequest
 } from '../../../shared/poe2/swap'
 import { isOrcaAppWindowRenderer } from '../../ipc/renderer-requests/app-restart-request'
 import { tellSwapsFrom } from '../chat/carry-over'
@@ -14,6 +15,7 @@ import { itemInEnglish } from '../item-language'
 import { supportGemReader } from './support-gems'
 import { SwapDesk } from './swap-desk'
 import { swapEngine } from './swap-engine'
+import { checkSwapsWith, noteCard } from './swap-told'
 import { registerPoe2PlanHandlers } from '../plan/plan-ipc'
 
 /** Registers the swaps the conversation suggests, alone or as the steps of a plan. The window sends names and the person's item;
@@ -31,6 +33,20 @@ export function registerPoe2SwapHandlers(
   })
   tellSwapsFrom(desk)
   registerPoe2PlanHandlers(store, service, desk, readSupports)
+
+  const check = async (request: SwapRequest): Promise<SwapAnswer> => {
+    // The engine and the build's file only know the game's English.
+    const item =
+      request.itemText !== null && isPortugueseItem(request.itemText)
+        ? await itemInEnglish(itemAlone(request.itemText))
+        : null
+    return !item
+      ? desk.check(request)
+      : item.missed.length > 0
+        ? { status: 'refused', reason: 'lines-missed', name: item.missed.join(' / ') }
+        : desk.check({ ...request, itemText: item.text })
+  }
+  checkSwapsWith(check)
 
   const handle = <T>(
     channel: string,
@@ -51,16 +67,9 @@ export function registerPoe2SwapHandlers(
   const swapId = (raw: unknown): string | null => (isSwapId(raw) ? raw : null)
 
   handle(POE2_SWAP_CHANNELS.check, swapRequest, async (request) => {
-    // The engine and the build's file only know the game's English.
-    const item =
-      request.itemText !== null && isPortugueseItem(request.itemText)
-        ? await itemInEnglish(itemAlone(request.itemText))
-        : null
-    return !item
-      ? desk.check(request)
-      : item.missed.length > 0
-        ? { status: 'refused', reason: 'lines-missed', name: item.missed.join(' / ') }
-        : desk.check({ ...request, itemText: item.text })
+    const answer = await check(request)
+    noteCard(request, answer)
+    return answer
   })
   handle(POE2_SWAP_CHANNELS.accept, swapId, (id) => desk.accept(id))
   handle(POE2_SWAP_CHANNELS.undo, swapId, (id) => desk.undo(id))

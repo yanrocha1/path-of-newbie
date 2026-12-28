@@ -4,6 +4,16 @@ import type { ptSwap } from './pt-swap'
 export const enSwap: Record<keyof typeof ptSwap, string> = {
   ...enBuildTools,
   swapTitle: 'Suggested swap',
+  swapNotMade: 'This swap could not be made',
+  swapAskAnother: 'Ask for another suggestion',
+  swapAskWords:
+    'The app could not make the swap you suggested. The reason: “{why}” Suggest another I can accept, or tell me what to do in the game.',
+  swapPaste: 'Paste the item',
+  swapPasteWords: 'Check the swap again, with this item:',
+  swapSeePoint: 'See the passive on the tree',
+  swapAskUndo: 'Ask the AI for the way back',
+  swapUndoWords:
+    'I want to go back on the swap I accepted here, but the app can no longer undo it. Suggest the opposite swap.',
   swapSkill: 'in the skill {skill}',
   swapOut: 'Out',
   swapIn: 'In',
@@ -77,6 +87,11 @@ export const enSwap: Record<keyof typeof ptSwap, string> = {
   swapPoints: 'Passive points: spends {spent} and gives back {back}.',
   swapOnlyInSet:
     'Only for weapon set {set}: {list}. In the game, pick that set on the tree before you take it. It uses the points of the set itself.',
+  swapAscendancyPoints:
+    'Ascendancy points: spends {spent} and gives back {back}. The build ends with {total} of {most}.',
+  swapAscendancyNeeded:
+    'You need {n} to spare. Without that you cannot take it in the game yet, but you can accept it to plan ahead.',
+  swapChooseInside: 'In the game, {list} asks for a choice. The numbers here do not count one yet.',
   swapPointsNeeded: 'You need {n} to spare.',
   swapOnePointNeeded: 'You need 1 point to spare.',
   swapAttributes: 'On {n} points of the way you pick the attribute. Which one?',
@@ -116,8 +131,11 @@ export const enSwap: Record<keyof typeof ptSwap, string> = {
     'The passive the AI named does not exist in the tree. Ask for another suggestion.',
   swapWhichPoint:
     'The tree has more than one passive called {name}, and the app cannot tell which.',
-  swapAscendancyPoint:
-    '{name} is an ascendancy passive. The app only swaps those of the common tree.',
+  swapOtherAscendancy: '{name} is of an ascendancy this build does not use.',
+  swapAscendancyFull:
+    'The build already uses the 8 ascendancy points the game gives. For {name} to go in, another must leave.',
+  swapFreePoint:
+    '{name} comes free with the ascendancy: it takes no point, and there is nothing to swap here. Just pick it in the game.',
   swapPointTaken: 'The build already has the passive {name}.',
   swapPointNotTaken: 'The build does not have the passive {name}, so it cannot be given back.',
   swapUnreachablePoint: '{name} is too far from the build’s passives.',

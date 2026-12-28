@@ -1,5 +1,6 @@
 import { plainName } from '../../../shared/poe2/build-tools'
 import { treeIn, type Poe2Build } from '../../../shared/poe2/build'
+import { MOST_ASCENDANCY_POINTS } from '../../../shared/poe2/live/ascendancy-order'
 import { mostEverAt } from '../../../shared/poe2/live/level-points'
 import { leavingIn } from '../../../shared/poe2/live/set-order'
 import {
@@ -12,6 +13,7 @@ import {
 } from '../../../shared/poe2/live/weapon-sets'
 import type { SwapAttribute } from '../../../shared/poe2/swap'
 import type { Poe2CompactTree, Poe2TreeNode } from '../../../shared/poe2/tree'
+import { costsAscension } from '../swap/ascendancy-way'
 import type { SwapEdit } from '../swap/swap-xml'
 import { costsPoint, isAttributePoint, leavingWith, pointsNamed, wayTo } from '../swap/tree-way'
 import { orClosest } from './engine-names'
@@ -20,7 +22,6 @@ import { ToolRefused } from './tool-refused'
 
 /** A build begun here may be far from the point. */
 const LONGEST_WAY = 40
-const MOST_ASCENDANCY_POINTS = 8
 
 const nodeOf = (tree: Poe2CompactTree, id: number): Poe2TreeNode | undefined =>
   tree.nodes[String(id)]
@@ -249,7 +250,7 @@ export function pointsNote(build: Poe2Build, tree: Poe2CompactTree | null): stri
   const main = hasSets(spec)
     ? countSets(placedIn(tree, spec)).points
     : spent.filter(({ ascendancy }) => !ascendancy).length
-  const ascended = spent.filter(({ ascendancy }) => ascendancy).length
+  const ascended = spent.filter(({ id }) => costsAscension(tree, id)).length
   const { level } = build.character
   return main > mostEverAt(level)
     ? `It uses ${main} passive points, and level ${level} has at most ${mostEverAt(level)}: raise the level or give points back.`

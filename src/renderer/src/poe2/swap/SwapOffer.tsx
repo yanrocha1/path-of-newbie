@@ -7,6 +7,7 @@ import {
   type WrittenSwap
 } from '../../../../shared/poe2/swap'
 import { placeOf } from '../check-up/check-places'
+import { askInConversation } from '../chat/ask-in-conversation'
 import { useGameWords } from '../game-tip/use-game-words'
 import { useText } from '../i18n/use-text'
 import { usePoe2Preferences } from '../preferences/preferences-store'
@@ -25,6 +26,7 @@ import {
 } from './swap-store'
 import { SeeInBuild } from './SeeInBuild'
 import { SwapCard } from './SwapCard'
+import { SwapExit } from './SwapExit'
 import { useSwapDecided } from './use-swap-moves'
 import { REFUSAL_TEXT, sayRefusal } from './swap-words'
 
@@ -132,10 +134,15 @@ function OneSwap(props: Found & { written: OneWritten }): React.JSX.Element | nu
   }
   const mustChoose = Boolean(card?.points?.attributes && !card.points.attribute)
   const stale = problem === 'stale' || problem === 'numbers-differ' || later === 'gone'
+  // What cannot be accepted is never called a suggested swap.
+  const title = t(refusal && !busy ? 'swapNotMade' : 'swapTitle')
+  // Accepted, and the app no longer has the way back: the AI can still suggest it.
+  const noWayBack =
+    answer?.status === 'accepted' && (isTooOld || later === 'saved' || problem === 'changed-since')
   return (
-    <section ref={box} className="poe2-swap" aria-label={t('swapTitle')} aria-busy={busy !== null}>
+    <section ref={box} className="poe2-swap" aria-label={title} aria-busy={busy !== null}>
       <header>
-        <b>{t('swapTitle')}</b>
+        <b>{title}</b>
         {card?.skill ? (
           <small>{t('swapSkill', { skill: words.name('gems', card.skill.name) })}</small>
         ) : null}
@@ -196,14 +203,19 @@ function OneSwap(props: Found & { written: OneWritten }): React.JSX.Element | nu
             <Icon name="undo" inherit />
             {t('undo')}
           </button>
+          {noWayBack ? (
+            <button
+              type="button"
+              className="quiet"
+              onClick={() => askInConversation(t('swapUndoWords'))}
+            >
+              {t('swapAskUndo')}
+            </button>
+          ) : null}
         </div>
       ) : null}
-      {refusal && !busy && question && RETRY.has(refusal.reason) ? (
-        <div className="swap-buttons">
-          <button type="button" className="secondary" onClick={again}>
-            {t('swapAgain')}
-          </button>
-        </div>
+      {refusal && !busy ? (
+        <SwapExit id={id} answerId={answerId} refusal={refusal} again={again} />
       ) : null}
     </section>
   )
@@ -212,6 +224,3 @@ function OneSwap(props: Found & { written: OneWritten }): React.JSX.Element | nu
 const LATER_TEXT = { gone: 'swapGone', saved: 'swapSavedOver' } as const
 
 const shortened = (text: string): string => (text.length > 240 ? `${text.slice(0, 240)}…` : text)
-
-/** Reasons that may be gone a moment later. */
-const RETRY: ReadonlySet<string> = new Set(['low-memory', 'timeout', 'engine-error', 'stale'])

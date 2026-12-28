@@ -23,6 +23,7 @@ import { noteOwnWords } from '../notebook/own-words'
 import { documentsAhead } from '../documents/documents-door'
 import { readUsedAhead } from '../use-build/used-ahead'
 import { readPlanAhead } from '../plan/plan-ahead'
+import { readSwapAhead } from '../swap/swap-told'
 import { readShoppingAhead } from '../shopping/shopping-ahead'
 import {
   companionChatGoingOn,
@@ -94,7 +95,7 @@ type Chat = {
 /**
  * The game helper's side of a conversation: what goes ahead of a message, unseen by the person. The
  * choices and the build go when they are not the ones the AI knows, the plan of small steps when it
- * changes, the notebook of what the person asked to remember, and the Atlas when it is of use: the person speaks of it, or has its tab open. Of the
+ * changes, why the last swap gave no card, the notebook of what the person asked to remember, and the Atlas when it is of use: the person speaks of it, or has its tab open. Of the
  * person's own character, only what the AI does not know yet. All of it
  * goes again until the AI is known to have read it, and once more after its program started again or
  * shortened the conversation.
@@ -240,6 +241,7 @@ export function createCompanionSession(
       () => liveAhead(chat, sent),
       atlas,
       async () => unlessKnown(chat, 'plan', await readPlan(sessionId), sent),
+      () => unlessKnown(chat, 'swap', readSwapAhead(sessionId), sent),
       async () => unlessKnown(chat, 'shopping', await readShoppingAhead(), sent)
     ]
     return Promise.all(parts.map((part) => inTime(part().catch(() => null))))

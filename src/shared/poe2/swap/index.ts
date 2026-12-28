@@ -46,7 +46,9 @@ export type SwapRefusal =
   | 'support-does-not-fit'
   | 'unknown-point'
   | 'which-point'
-  | 'ascendancy-point'
+  | 'other-ascendancy'
+  | 'ascendancy-full'
+  | 'free-point'
   | 'point-taken'
   | 'point-not-taken'
   | 'unreachable-point'
@@ -154,6 +156,16 @@ export type SwapCard = {
     readonly attribute: SwapAttribute | null
     /** The one to show on the tree. */
     readonly node: number | null
+    /** The trials' own points, counted apart; absent when the swap touches none. */
+    readonly ascendancy?: {
+      readonly spent: number
+      readonly back: number
+      /** How many the build has after it, of the most there are. */
+      readonly total: number
+      readonly most: number
+      /** Points that ask for a choice inside, which the numbers do not count yet. */
+      readonly choose: readonly string[]
+    }
   } | null
 }
 
@@ -167,7 +179,13 @@ export type SwapAnswer =
       readonly build: string | null
     }
   | { readonly status: 'undone'; readonly card: SwapCard; readonly build: string | null }
-  | { readonly status: 'refused'; readonly reason: SwapRefusal; readonly name?: string }
+  | {
+      readonly status: 'refused'
+      readonly reason: SwapRefusal
+      readonly name?: string
+      /** The point it is about, for the person to see on the tree. */
+      readonly node?: number
+    }
 
 export type Poe2SwapApi = {
   check: (request: SwapRequest) => Promise<SwapAnswer>

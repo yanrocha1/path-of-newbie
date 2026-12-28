@@ -17,6 +17,7 @@ import { AnswerTime, LAST_WORDS, MOST_TIME_MS } from './answer-time'
 import type { ChangeSources } from './apply-changes'
 import { numbersAskedNow } from './asked-for-numbers'
 import { withStage } from './at-level'
+import { checkSwapTool } from './check-swap'
 import type { buildChooser, ChosenBuild, PersonNow } from './choose-build'
 import type { Drafts } from './drafts'
 import { findNames, type NameSources } from './engine-names'
@@ -159,6 +160,8 @@ export class BuildTools {
         return this.see(fieldsOf(args), sessionId, signal)
       case 'try_changes':
         return this.tryChanges(fieldsOf(args), sessionId, signal)
+      case 'check_swap':
+        return checkSwapTool(fieldsOf(args), sessionId)
       case 'new_build':
         return this.begin(args, sessionId, signal)
       case 'find_names':
@@ -239,9 +242,8 @@ export class BuildTools {
       made: [],
       notes: []
     })
-    const measured = await this.measured(draft, signal)
     return [
-      ...tableTold(comparison(draft, measured, []), false),
+      ...tableTold(comparison(draft, await this.measured(draft, signal), []), false),
       `This is ${draft.key}. ${notes.join(' ')}`,
       `Go on with try_changes and "build": "${draft.key}".`
     ].join('\n')

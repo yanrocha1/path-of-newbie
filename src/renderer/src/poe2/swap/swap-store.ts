@@ -131,6 +131,9 @@ export function useSwapTargets(id: string | null): readonly HighlightTarget[] {
       const step = plan.steps[plan.taken]
       return step && plan.place === 'here' && plan.build === shown ? swapTargets(step) : NOWHERE
     }
+    if (answer?.status === 'refused') {
+      return answer.node === undefined ? NOWHERE : [`tree:${answer.node}`]
+    }
     return (answer?.status === 'ready' || answer?.status === 'accepted') && answer.build === shown
       ? swapTargets(answer.card)
       : NOWHERE

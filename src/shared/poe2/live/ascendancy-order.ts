@@ -9,7 +9,7 @@ import { orderOf, pointsOf } from './way-ahead'
 // the Playing tab and the AI all read it here.
 
 export const POINTS_EACH_ASCENSION = 2
-const MOST_POINTS = 8
+export const MOST_ASCENDANCY_POINTS = 8
 
 export type AscendancyPlace = {
   readonly id: number
@@ -138,7 +138,7 @@ export function ascendancyOrder({ build, tree, taken }: AscendancyAsked): Ascend
       const place = count + [...(first ?? [])].filter(costs).length + 1
       const isSure =
         first !== null && [...first].filter(costs).length + after.length === paid.length - 1
-      if (isSure && place <= MOST_POINTS) {
+      if (isSure && place <= MOST_ASCENDANCY_POINTS) {
         placed.set(id, place)
         places.push({ id, place, ascension: Math.ceil(place / POINTS_EACH_ASCENSION) })
       } else {

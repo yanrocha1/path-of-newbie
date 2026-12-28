@@ -11,7 +11,8 @@
   .point-clicked {
     position: absolute;
     z-index: 1;
-    inset: 14px 12px 64px;
+    /* The map goes on behind the top of the app, and this does not. */
+    inset: calc(var(--over-top, 0px) + 14px) 12px 64px;
     display: flex;
     align-items: start;
     justify-content: center;

@@ -17,6 +17,8 @@ export function PlayingSpots(props: {
   canvas: React.RefObject<HTMLCanvasElement | null>
   /** By point: the map puts each in its place. */
   spots: Map<number, HTMLElement>
+  /** The next point is under the mouse or the keyboard: the order of the others shows. */
+  onOrder: (isShown: boolean) => void
   texts: Poe2Texts
 }): React.JSX.Element {
   const { numbered, path, isBack, clicks, canvas, spots, texts } = props
@@ -49,6 +51,7 @@ export function PlayingSpots(props: {
                 .join('. ')}
               tip={props.tipOf(point)}
               canvas={canvas}
+              onOver={place === 0 && !isBack ? props.onOrder : undefined}
               keep={(element) => {
                 if (element) {
                   spots.set(id, element)

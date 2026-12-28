@@ -7,6 +7,7 @@ import { UnsaidLine } from '../build/UnsaidLine'
 import { sayCard } from '../copied-item/kept-words'
 import { useWordsIn } from '../game-tip/game-texts'
 import { Icon } from '../shell/Icon'
+import { MoreMenu, type MoreItem } from '../system/MoreMenu'
 import { inGameWords } from '../tree/tree-words'
 import { AheadLine } from './AheadLine'
 import type { FallenHelp } from './Fallen'
@@ -106,7 +107,7 @@ export function PlayingPanel(
     fallen?: FallenHelp | null
     /** For how long, where the window has it. */
     time?: React.ReactNode
-    tools?: React.ReactNode
+    tools?: readonly MoreItem[]
   }
 ): React.JSX.Element {
   const { view, texts, act, tree, art, copied, fallen } = props
@@ -217,19 +218,14 @@ export function PlayingPanel(
           opened={opened}
           isLevelQuiet={Boolean(fallen) || !isWide}
           tools={
-            <>
-              <button
-                type="button"
-                className="pl-tool"
-                aria-label={t('playMoreOf')}
-                aria-expanded={more}
-                title={t('playMoreOf')}
-                onClick={() => setMore(!more)}
-              >
-                <Icon name="book" size={19} />
-              </button>
-              {props.tools}
-            </>
+            <MoreMenu
+              name={t('playMoreTools')}
+              className="pl-tool"
+              items={[
+                { symbol: 'book', name: t('playMoreOf'), onPress: () => setMore(!more) },
+                ...(props.tools ?? [])
+              ]}
+            />
           }
         />
         <PlayingNumbers {...part} />

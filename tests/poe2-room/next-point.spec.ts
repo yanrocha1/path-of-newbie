@@ -24,7 +24,8 @@ for (const { name, history } of [...ALONE, ...WITH_HISTORY]) {
       if (history) {
         // The conversation starts closed: the bot opens it.
         await page.locator('.po-bar button[aria-expanded="false"]').first().click()
-        await page.locator('.chat-top button[aria-expanded="false"]').click()
+        await page.locator('.chat-top [data-more]').click()
+        await page.locator('.chat-top [data-item="history"]').click()
         await page.locator('.chat-list').waitFor()
       }
       const hidden = (): Promise<string[]> =>

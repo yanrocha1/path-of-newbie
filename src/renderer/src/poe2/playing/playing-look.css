@@ -39,7 +39,7 @@
 }
 .poe2 .pl-gear-top > button {
   min-height: 0;
-  padding: var(--poe2-space-1);
+  padding: var(--poe2-space-1) 0;
   border: 0;
   background: none;
   color: var(--poe2-muted);
@@ -352,4 +352,9 @@
 }
 .poe2 .pl-map .pl-spot.now:focus-visible {
   outline: 2px solid var(--poe2-focus);
+}
+/* In order only beside the next point, or the tree would be full of numbers. */
+.poe2 .pl-map:not(.in-order) .pl-spot:not(.now, .back, :focus-visible) {
+  opacity: 0;
+  pointer-events: none;
 }

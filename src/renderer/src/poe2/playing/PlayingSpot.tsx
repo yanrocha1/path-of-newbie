@@ -17,6 +17,8 @@ export function PlayingSpot(props: {
   canvas: React.RefObject<HTMLCanvasElement | null>
   keep: (element: HTMLElement | null) => void
   onPress: (event: React.MouseEvent) => void
+  /** The mouse or the keyboard came to it, or left. */
+  onOver?: (isOver: boolean) => void
 }): React.JSX.Element {
   // Its click already takes the point or goes to it.
   const { onClick: _, ...tip } = useTipAnchor(props.tip)
@@ -46,6 +48,16 @@ export function PlayingSpot(props: {
       aria-label={props.said}
       onClick={props.onPress}
       {...tip}
+      onPointerEnter={() => props.onOver?.(true)}
+      onPointerLeave={() => props.onOver?.(false)}
+      onFocus={(event) => {
+        tip.onFocus?.(event)
+        props.onOver?.(event.currentTarget.matches(':focus-visible'))
+      }}
+      onBlur={(event) => {
+        tip.onBlur?.(event)
+        props.onOver?.(false)
+      }}
       onPointerDown={({ button, clientX: x, clientY: y, currentTarget, pointerId }) => {
         from.current = button === 0 ? { x, y } : null
         if (button === 0) {

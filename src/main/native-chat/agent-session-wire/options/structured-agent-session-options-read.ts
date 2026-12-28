@@ -24,6 +24,7 @@ import { journalOpenReadRefusal } from '../../agent-session-journal/replay/journ
 import {
   confirmedCurrentOptions,
   structuredAgentSessionCapabilityView,
+  structuredAgentSessionTakenOptions,
   type StructuredAgentSessionLiveOptions,
   type StructuredAgentSessionRestingOptions as RestingOptions
 } from './structured-agent-session-option-models'
@@ -115,7 +116,8 @@ export async function readStructuredAgentSessionOptions(
     ))
   let options: Omit<AgentSessionOptionsResult, 'rewind'>
   if (live) {
-    const { catalogListing, effortFixed: _fixed, projectCurrent: _project, ...answer } = live
+    const { refusedEffort: _refused, ...known } = live
+    const { catalogListing, effortFixed: _fixed, projectCurrent: _project, ...answer } = known
     options = answer
     // Fill missing live listings from saved catalog state; absent records keep the child’s answer.
     if (!catalogListing && !answer.listedModelIds && store.getConversation(sessionId)) {
@@ -161,7 +163,7 @@ export async function readStructuredAgentSessionOptions(
           (row) => row.isDefault
         )?.id
       : undefined
-  const stored = record?.options ?? {}
+  const stored = structuredAgentSessionTakenOptions(live, record?.options ?? {}) // poe2
   const { effort: storedEffort, ...choices } =
     agents.definition(agent)?.restingOptions.listedSelection?.(stored, options.models) ?? stored
   const model = choices.model ?? (options.current.model || selected.current.model || displayDefault)

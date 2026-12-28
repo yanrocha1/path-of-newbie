@@ -47,7 +47,7 @@ export function observeClaudeSettingsEffort(
   session: ClaudeSession,
   settings: unknown
 ): string | null | undefined {
-  const effort = readClaudeSettingsEffort(settings)
+  const { raw, observed: effort } = claudeSettingsEffortFacts(settings)
   if (effort === null) {
     delete session.reportedOptions.effort
   } else if (effort !== undefined) {
@@ -60,6 +60,9 @@ export function observeClaudeSettingsEffort(
   } else if (effort !== undefined) {
     session.confirmedOptions.add('effort')
   }
+  // poe2: Claude accepts a level the model lacks and runs another; only `applied` tells.
+  session.refusedEffort =
+    raw !== undefined && held !== undefined && effort !== held ? held : undefined
   return effort
 }
 
@@ -224,8 +227,9 @@ export function claudeStructuredSessionOptionsFrom(
     resolvedModel: null
   }))
   const changesLive = session.flagSettingsControl !== 'unsupported'
+  const { refusedEffort } = session
   const effort =
-    session.options.get('effort') ??
+    (refusedEffort === undefined ? session.options.get('effort') : undefined) ??
     session.reportedOptions.effort ??
     claudeObservedEffort(session.appliedOptions?.effort, session.appliedOptions?.ultracode)
   const desiredFastMode = decodedFastMode(session)
@@ -236,7 +240,9 @@ export function claudeStructuredSessionOptionsFrom(
     (session.fastModeState === undefined ? undefined : session.fastModeState !== 'off')
   const confirmed = [
     ...(current.confirmed ? ['model'] : []),
-    ...(effort && session.confirmedOptions.has('effort') ? ['effort'] : []),
+    ...(effort && (refusedEffort !== undefined || session.confirmedOptions.has('effort'))
+      ? ['effort']
+      : []),
     ...(fastMode !== undefined &&
     (session.confirmedOptions.has('fastMode') || !session.options.has('fastMode'))
       ? ['fastMode']
@@ -246,6 +252,9 @@ export function claudeStructuredSessionOptionsFrom(
     models: wireClaudeModels(models),
     ...(changesLive ? {} : { fastModeSupport: CLAUDE_CLI_UPDATE_REQUIRED }),
     ...(changesLive ? {} : { effortFixed: true as const }),
+    ...(refusedEffort !== undefined
+      ? { refusedEffort: { model: session.options.get('model'), effort: refusedEffort } }
+      : {}),
     current: {
       model,
       reportedPermissionMode: session.reportedOptions.reportedPermissionMode,

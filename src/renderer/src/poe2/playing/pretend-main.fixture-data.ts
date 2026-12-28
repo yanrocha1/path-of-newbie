@@ -23,6 +23,7 @@ import {
   DEFAULT_OVER,
   type Poe2WindowsState
 } from '../../../../shared/poe2/windows/windows-state'
+import { pretendToGame } from '../to-game/pretend-to-game.fixture-data'
 
 type Channel = Extract<keyof PreloadApi, `poe2${string}`>
 type Main = Pick<PreloadApi, Channel>
@@ -248,7 +249,7 @@ const QUIET: Main = {
     onChanged: never
   },
   poe2Swap: { check: async () => refused, accept: async () => refused, undo: async () => refused },
-  poe2ToGame: { look: async () => null, save: async () => ({ status: 'cancelled' }) },
+  poe2ToGame: pretendToGame,
   poe2Version: {
     get: async () => noVersion,
     setOn: async (on) => ({ ...noVersion, on }),

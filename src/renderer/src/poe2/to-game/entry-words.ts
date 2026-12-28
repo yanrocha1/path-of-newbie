@@ -1,19 +1,21 @@
 import type { GameWords } from '../../../../shared/poe2/game-language'
-import type {
-  ToGameGain,
-  ToGameGem,
-  ToGameItem,
-  ToGameLook,
-  ToGamePoint,
-  ToGameWhy
+import {
+  ABOUT_KEY,
+  type ToGameGain,
+  type ToGameGem,
+  type ToGameItem,
+  type ToGameLook,
+  type ToGamePoint,
+  type ToGameWhy
 } from '../../../../shared/poe2/to-game'
 import type { Poe2CompactTree } from '../../../../shared/poe2/tree'
 import type { GemRecord } from '../game-tip/game-texts'
 import { recordOf } from '../game-tip/tip-view'
 import type { Poe2Texts } from '../i18n/texts'
 
-const SHORT = 220
-const LONGEST = 580
+/** They are read over the tree, in the middle of a game. */
+const SHORT = 160
+const LONGEST = 300
 const MAIN_POINTS: ReadonlySet<string> = new Set(['notable', 'keystone'])
 const PERCENT: ReadonlySet<string> = new Set(['fire', 'cold', 'lightning', 'chaos'])
 const ATTRIBUTES = { str: 'Strength', dex: 'Dexterity', int: 'Intelligence' } as const
@@ -33,6 +35,22 @@ function cut(text: string, limit: number): string {
   const start = text.slice(0, limit)
   return `${start.slice(0, Math.max(start.lastIndexOf(' '), limit / 2)).trimEnd()}…`
 }
+
+/** Half a line of a piece would say another thing. */
+function wholeLines(lines: readonly string[], limit: number): string {
+  const kept: string[] = []
+  for (const line of lines) {
+    if (kept.length > 0 && [...kept, line].join('\n').length > limit) {
+      return [...kept, '…'].join('\n')
+    }
+    kept.push(line)
+  }
+  return cut(kept.join('\n'), limit)
+}
+
+/** What a gem does is told first; the rest of its text is for who looks at the gem itself. */
+const firstSentence = (text: string): string =>
+  cut(/^.{20,}?(?:[.!?](?=\s)|。)/su.exec(text)?.[0] ?? text, SHORT)
 
 function gained(gains: readonly ToGameGain[], { t, n }: EntryWords['texts']): string {
   const list = gains.map(({ stat, before, after }) => {
@@ -72,7 +90,10 @@ function pointWords(
     return gained(known, texts)
   }
   return MAIN_POINTS.has(node.kind)
-    ? cut(node.stats.map((line) => words.line(line)).join('\n'), SHORT)
+    ? wholeLines(
+        node.stats.map((line) => words.line(line)),
+        LONGEST
+      )
     : ''
 }
 
@@ -89,7 +110,7 @@ function gemWords(
       : quality
         ? texts.t('toGameLevelQuality', { n: level, quality })
         : texts.t('toGameLevel', { n: level })
-  return [reason(why, texts) ?? (about ? cut(words.about(name, about), SHORT) : null), numbers]
+  return [reason(why, texts) ?? (about ? firstSentence(words.about(name, about)) : null), numbers]
     .filter(Boolean)
     .join('\n')
 }
@@ -98,8 +119,8 @@ function itemWords(item: ToGameItem, { texts, words }: EntryWords): string {
   const why = reason(item.why, texts)
   return why || item.unique || !item.base
     ? (why ?? '')
-    : cut(
-        [words.name('bases', item.base), ...item.lines.map((line) => words.line(line))].join('\n'),
+    : wholeLines(
+        [words.name('bases', item.base), ...item.lines.map((line) => words.line(line))],
         LONGEST
       )
 }
@@ -107,7 +128,10 @@ function itemWords(item: ToGameItem, { texts, words }: EntryWords): string {
 /** The words of each entry of the file: why it is there when the app knows it, else what it does.
  *  A small point has none, and nothing is made up. */
 export function entryWords(look: ToGameLook, given: EntryWords): Record<string, string> {
+  const { t } = given.texts
+  const about = [t('toGameAbout'), ...(look.isGuessed ? [t('toGameAboutLevels')] : [])].join(' ')
   const all = [
+    [ABOUT_KEY, about] as const,
     ...look.points.map((point) => [point.key, pointWords(point, look, given)] as const),
     ...look.skills.flatMap((skill) => [
       [skill.key, gemWords(skill, false, given)] as const,

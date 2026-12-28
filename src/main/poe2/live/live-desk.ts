@@ -20,8 +20,8 @@ import { withMarks } from './marked-points'
 import { marksDesk } from './marks-desk'
 import type { PassivePoints } from './passive-points'
 import { PlaySession } from './play-session'
-import { rebuildCharacters } from './rebuild-characters'
-import type { Rebuilt, RebuiltCharacter } from './rebuilt'
+import { rebuildKept } from './rebuild-characters'
+import type { Rebuilt } from './rebuilt'
 import { sayBuild } from './said-build'
 import { settled } from './said-count'
 import { optionsOf, ownOf, switchOf, toldPoints, vouchedAt, whoPlays } from './shown-character'
@@ -59,8 +59,7 @@ export function createLiveDesk(outside: Outside): LiveDesk {
   /** A choice of the person waits for the reading, and the other way round. */
   const inTurn = oneAtATime()
 
-  const shown = (): RebuiltCharacter | undefined =>
-    rebuilt?.characters.find(({ key }) => key === rebuilt?.current)
+  const shown = () => rebuilt?.characters.find(({ key }) => key === rebuilt?.current)
 
   /** What the last levels changed is kept until the person did it, also with the app closed. */
   async function followLevels(kept: LiveMemory, known: PassivePoints): Promise<void> {
@@ -91,7 +90,7 @@ export function createLiveDesk(outside: Outside): LiveDesk {
   }
 
   function rebuild(kept: LiveMemory, known: PassivePoints): Rebuilt {
-    read = rebuildCharacters(kept.events, known, kept.answers, kept.areas, kept.atlas?.lines)
+    read = rebuildKept(kept, known)
     rebuilt = withMarks(read, kept.marks, known)
     return read
   }
@@ -325,6 +324,7 @@ export function createLiveDesk(outside: Outside): LiveDesk {
     levelDone: (did) => changeLevels((kept, now) => levels.done(kept, now, did) ?? kept),
     own: () => ownOf(state(), points),
     pointsOf: (character) => points && toldPoints(rebuilt, points, character),
+    launchedAt: () => session.launchedAt(),
     vouchedAt: (character) => vouchedAt(rebuilt, character),
     who: () => whoPlays(state(), rebuilt?.doubt?.about === 'characters'),
     buildChanged: (next, played) => {

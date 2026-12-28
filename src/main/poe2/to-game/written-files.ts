@@ -1,7 +1,8 @@
 import { randomUUID } from 'node:crypto'
 import { rm, writeFile } from 'node:fs/promises'
 import path from 'node:path'
-import { putInPlace, readText } from '../saved-data/held-files'
+import { isMissing, putInPlace, readText } from '../saved-data/held-files'
+import type { WhichBuild } from './which-build'
 
 export const POE2_TO_GAME_FILE = 'poe2-to-game.json'
 const MOST_KEPT = 30
@@ -15,6 +16,10 @@ export type WrittenFile = {
   readonly look: string
   /** The build it is of, as to-game-desk.ts tells one from another. */
   readonly owner: string
+  /** The kept build it is of. Files 0.9.0 wrote have none, and do not follow. */
+  readonly build?: string
+  /** The person took it to the game, and with that let the file go along with the build. */
+  readonly follows?: boolean
 }
 
 function isWritten(value: unknown): value is WrittenFile {
@@ -23,14 +28,20 @@ function isWritten(value: unknown): value is WrittenFile {
   return (
     typeof file.path === 'string' &&
     path.isAbsolute(file.path) &&
+    /[^\\/]\.build$/i.test(file.path) &&
     typeof file.digest === 'string' &&
     typeof file.look === 'string' &&
-    typeof file.owner === 'string'
+    typeof file.owner === 'string' &&
+    ['undefined', 'string'].includes(typeof file.build) &&
+    ['undefined', 'boolean'].includes(typeof file.follows)
   )
 }
 
-const placeOf = (filePath: string): string =>
+export const placeOf = (filePath: string): string =>
   process.platform === 'win32' ? path.resolve(filePath).toLowerCase() : path.resolve(filePath)
+
+export const isOfFamily = ({ build }: WrittenFile, { family }: WhichBuild): boolean =>
+  build !== undefined && family.has(build)
 
 /** Newest first. */
 export class WrittenFiles {
@@ -44,13 +55,24 @@ export class WrittenFiles {
     try {
       const saved: unknown = JSON.parse(await readText(this.filePath))
       return Array.isArray(saved) ? saved.filter(isWritten) : []
-    } catch {
-      return []
+    } catch (error) {
+      // One that is there and cannot be read is not an empty one: the next write would go over it.
+      if (isMissing(error) || error instanceof SyntaxError) {
+        return []
+      }
+      throw error
     }
   }
 
-  async lastOf(owner: string): Promise<WrittenFile | null> {
-    return (await this.read()).find((file) => file.owner === owner) ?? null
+  async lastOf(build: WhichBuild): Promise<WrittenFile | null> {
+    const all = await this.read()
+    return (
+      // Two versions may each have a file of its own.
+      all.find((file) => file.build !== undefined && file.build === build.id) ??
+      all.find((file) => isOfFamily(file, build)) ??
+      all.find((file) => file.owner === build.owner) ??
+      null
+    )
   }
 
   async at(filePath: string): Promise<WrittenFile | null> {

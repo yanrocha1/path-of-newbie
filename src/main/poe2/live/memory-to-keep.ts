@@ -10,7 +10,7 @@ import { stillHolds } from './said-build'
 export function afterReading(
   kept: LiveMemory,
   log: string,
-  { areas, atlas, events, place }: NewsRead,
+  { areas, atlas, events, place, signs }: NewsRead,
   ids: AtlasIds | null
 ): LiveMemory {
   const inAtlas = atlasToKeep(kept.atlas, atlas, ids)
@@ -20,6 +20,7 @@ export function afterReading(
     place,
     ...(areas.length > 0 && { areas }),
     ...(inAtlas && { atlas: inAtlas }),
+    ...(signs && { signs }),
     events: events ?? kept.events
   }
 }

@@ -23,6 +23,24 @@ const read = (parts: object) => {
 }
 
 describe('a file of the game’s planner', () => {
+  it('reads the charms by either name of their place', () => {
+    const { plan } = read({
+      passives: [{ id: 'p1' }],
+      inventory_slots: [
+        { inventory_id: 'Flask1', slot_x: 4, additional_text: 'third' },
+        { inventory_id: 'Trinket1', additional_text: 'first' },
+        { inventory_id: 'Trinket1', slot_x: 1, additional_text: 'second' },
+        { inventory_id: 'Trinket1', slot_x: 3, additional_text: 'no such place' }
+      ]
+    })
+    expect(plan.notes.map(({ about, text }) => [about, text])).toEqual([
+      ['Charm 3', 'third'],
+      ['Charm 1', 'first'],
+      ['Charm 2', 'second']
+    ])
+    expect(plan.unknown.items).toBe(1)
+  })
+
   it('becomes a build with a stage where its gems change', () => {
     const { build } = read({
       passives: [

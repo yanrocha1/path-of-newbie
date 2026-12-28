@@ -109,6 +109,7 @@ export function usePath(): Path | null {
       data
         ? setPath(build, data, {
             ...who,
+            isLevelTold: level !== null,
             stage,
             taken,
             rooms,

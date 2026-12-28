@@ -20,6 +20,7 @@ export function SetRoom(
   const [typed, setTyped] = useState(now.said ? String(now.open) : '')
   const value = typed === '' ? null : Number(typed)
   const { most = MOST_ROOM } = now
+  const isUnknown = now.lost && !now.said
   const isTooMany = value !== null && value > most
   const say = (open: number | null): void => {
     act({ name: 'playing-room', set, open })
@@ -44,7 +45,7 @@ export function SetRoom(
           autoFocus
           inputMode="numeric"
           maxLength={2}
-          placeholder={String(now.open)}
+          placeholder={isUnknown ? '' : String(now.open)}
           value={typed}
           onFocus={(event) => event.target.select()}
           onChange={(event) => setTyped(event.target.value.replace(/\D/g, ''))}
@@ -63,10 +64,12 @@ export function SetRoom(
                 ? 'setRoomYours'
                 : now.said === 'unsure'
                   ? 'setLookAgain'
-                  : 'setRoomSupposed',
+                  : isUnknown
+                    ? 'setRoomLost'
+                    : 'setRoomSupposed',
               { n: now.open }
             )}
-        {now.off && !isTooMany
+        {now.off && !now.lost && !isTooMany
           ? ` ${t('setRoomOff', { n: now.has, was: now.has - now.off })}`
           : null}
       </p>

@@ -19,6 +19,8 @@ export const ptSets = {
   setReturnsIt: 'Ele volta depois.',
   setNoWhich: 'Quais, o app não sabe.',
   setCheck: 'Conjunto {set}: confira no jogo quantos pontos ainda cabem.',
+  setLost: 'O app perdeu a conta dos conjuntos. Informe quantos pontos o jogo ainda deixa pôr:',
+  setRoomLost: 'O app perdeu a conta: vale o que o jogo mostra.',
   setTell: 'Informar',
   setCheckFirst: 'Confira no jogo para seguir',
   setTight: 'Conjunto {set}: cabem {open} dos {all} que faltam. Devolva {n} para o resto.',

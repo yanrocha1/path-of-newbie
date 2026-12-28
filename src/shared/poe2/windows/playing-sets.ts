@@ -17,6 +17,8 @@ export type PlayingSetNow = {
   readonly most?: number
   /** It seems to have no place for the rest: their number has to be asked before anything is said. */
   readonly check?: true
+  /** The app lost the count of both sets: it needs the number of each. */
+  readonly lost?: true
   /** How many have to come out for the rest to fit. */
   readonly free?: number
   /** Which ones, in order. Missing while no order can be trusted. */
@@ -46,6 +48,7 @@ function readSetNow(raw: unknown, points: (raw: unknown) => readonly number[]): 
     ...(said && { said }),
     ...(from.most !== undefined && { most: whole(from.most) }),
     ...(from.check === true && { check: true }),
+    ...(from.lost === true && { lost: true }),
     ...(from.free !== undefined && { free: whole(from.free) }),
     ...(from.returning !== undefined && { returning: whole(from.returning) }),
     ...(from.back !== undefined && { back: points(from.back) }),

@@ -56,7 +56,7 @@ function drawnSets(path: SetPath): NonNullable<PlayingTree['sets']> {
 }
 
 /** Of `sets-now`, what the panel says of each. */
-function setsShown({ sets, paid }: SetsNow, most: number): PlayingSetsNow {
+function setsShown({ sets, paid, isLost }: SetsNow, most: number): PlayingSetsNow {
   const [one, two] = sets.map((now) => ({
     has: now.has,
     of: now.of,
@@ -64,6 +64,7 @@ function setsShown({ sets, paid }: SetsNow, most: number): PlayingSetsNow {
     missing: now.missing,
     most,
     ...(now.said && { said: now.said }),
+    ...(isLost && { lost: true as const }),
     ...(now.isToCheck && { check: true as const }),
     ...(now.toFree > 0 && { free: now.toFree }),
     ...(now.back.length > 0 && { back: [...new Set(now.back.map(({ id }) => id))] }),

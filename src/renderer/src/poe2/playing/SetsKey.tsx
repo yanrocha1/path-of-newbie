@@ -50,7 +50,7 @@ export function SetsKey(
             </span>
           )
         }
-        const points = t('setPoints', { n: one.has, all: one.of })
+        const points = t('setPoints', { n: one.lost && !one.said ? '?' : one.has, all: one.of })
         return (
           <button
             key={set}

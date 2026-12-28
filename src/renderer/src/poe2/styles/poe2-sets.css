@@ -222,6 +222,9 @@
     text-underline-offset: 3px;
   }
   /* Under the words of the line above, and not under its mark. */
+  .set-stops button + button {
+    margin-left: 12px;
+  }
   .set-stops .set-wait {
     padding-left: calc(17px + var(--poe2-space-1));
     color: var(--poe2-muted);

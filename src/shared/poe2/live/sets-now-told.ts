@@ -14,6 +14,10 @@ const SUPPOSED =
 const NO_ORDER =
   'not known: where the app supposes each point, some hang from nothing. Give no list and no order, and make none up: tell them to look in the game, where a point others hang from cannot be given back'
 
+/** More points than there can be: every count of the sets would be made up. */
+export const LOST =
+  'not known: the points the app has of them are more than a set or their level can hold, so it lost the count. Say so, tell no number, no point already paid and no order to give back, and ask how many points the game says each of the two sets still takes: they write both in the Playing tab'
+
 const saidOf = ({ said, open }: SetNow, isFull: boolean): string =>
   said === 'sure'
     ? `the player read in the game that it still takes ${open}`
@@ -33,6 +37,16 @@ export function setsNowSaid(
   const path = setPath(build, tree, who)
   if (!path) {
     return {}
+  }
+  if (path.isLost) {
+    const [one, two] = path.rooms
+    return {
+      weaponSetsNow: {
+        sets: LOST,
+        ...(one && { set1StillTakes: one.open }),
+        ...(two && { set2StillTakes: two.open })
+      }
+    }
   }
   const { sets, paid, change, isRead, isLoose } = setsNow(path, build, who)
   const nameOf = ({ id, set }: PointIn): string =>
@@ -83,7 +97,7 @@ export function setsNowSaid(
   const canWait = paid[0] + paid[1] > 0
   const turns = change?.turns ?? []
   const isStopped = sets.some((one) => one.toFree > 0)
-  const isToAsk = sets.some((one) => one.isToCheck)
+  const isToAsk = sets.some((one) => one.isGuess)
   return {
     weaponSetsNow: {
       placesInEachSet: isRead

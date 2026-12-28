@@ -2,10 +2,11 @@ import type { Poe2Build } from '../build/build-types'
 import { phasesOf } from '../build/phases'
 import type { WeaponSet } from './said-rooms'
 import type { TreeChange } from './set-change'
-import { isSafe } from './set-order'
+import { fallsWith } from './set-order'
 import { changeOf, type SetPath } from './set-path'
 import {
   asHeld,
+  keyOf,
   MOST_SLOTS,
   slotsOf,
   standing,
@@ -13,7 +14,6 @@ import {
   unitsOf,
   WEAPON_SETS,
   without,
-  type Placed,
   type PointIn
 } from './weapon-sets'
 
@@ -32,6 +32,8 @@ export type SetNow = {
    *  points of the log together, say so. */
   readonly toFree: number
   /** It only seems to need that: their number in the game has to be asked first. */
+  /** By what is only supposed something has to come out: never to be told as so. */
+  readonly isGuess: boolean
   readonly isToCheck: boolean
   /** What to give back for that, in an order that never leaves a point loose. */
   readonly back: readonly PointIn[]
@@ -55,27 +57,29 @@ export type SetsNow = {
   readonly isRead: boolean
   /** Where the app supposes the points, some hang from nothing. */
   readonly isLoose: boolean
+  /** The app lost the count: only the two numbers of the game bring it back. */
+  readonly isLost: boolean
 }
 
-/** Of these, in this order, the first ones that make room for so many in the set. */
+/** Of these, in this order, the first ones that make room for so many in the set, with what hangs from
+ *  them. One that goes in again later makes none. */
 function backFor(
   { ground, placed }: SetPath,
-  all: readonly PointIn[],
+  { turns, again }: Pick<TreeChange, 'turns' | 'again'>,
   set: WeaponSet,
   room: number
-): readonly PointIn[] {
-  if (room <= 0) {
-    return []
-  }
-  const own = all.filter((one) => one.set === set).slice(0, room)
-  let now: Placed = placed
-  const isAlone = own.every((one) => {
-    const safe = isSafe(ground, now, one)
+): { readonly back: readonly PointIn[]; readonly freed: number } {
+  // Past the first turn something has to be put before: by then the app counts anew.
+  const order = turns[0]?.back ?? []
+  const isAgain = new Set(again.map(keyOf))
+  const own = order.filter((one) => one.set === set && !isAgain.has(keyOf(one))).slice(0, room)
+  const gone = new Set(own.map(keyOf))
+  let now = placed
+  for (const one of own) {
+    fallsWith(ground, now, one).forEach((other) => gone.add(keyOf(other)))
     now = without(now, one)
-    return safe
-  })
-  // Some hang from others that go too: up to the last one, all of them.
-  return isAlone ? own : all.slice(0, all.lastIndexOf(own.at(-1)!) + 1)
+  }
+  return { back: order.filter((one) => gone.has(keyOf(one))), freed: own.length }
 }
 
 /** How each set of weapons is, why one does not go on, and what to give back for it to. */
@@ -84,21 +88,19 @@ export function setsNow(
   build: Poe2Build,
   who: { readonly level: number | null; readonly dropped?: readonly number[] }
 ): SetsNow {
-  const { ground, placed, counts, rooms, steps, stage, places, isFull } = path
+  const { ground, placed, counts, rooms, steps, stage, places, isFull, isLost } = path
   const wanted = path.wanted[stage] ?? new Map()
   const from = phasesOf(build)[stage]?.level ?? null
   // Of a stage still to come nothing has to be given back yet.
   const isHere = from === null || who.level === null || from <= who.level
   const isLoose = standing(ground.tree, placed, ground.starts).loose.length > 0
-  const change = isHere && !isLoose ? changeOf(path, build, { ...who, stage }) : null
+  const change = isHere && !isLoose && !isLost ? changeOf(path, build, { ...who, stage }) : null
   const target = asHeld(ground, placed, wanted)
-  const missing = [...toPut(placed, target), ...(change?.again ?? [])]
+  const missing = toPut(placed, target)
   const targetUnits = unitsOf(target)
-  // Past the first turn something has to be put before: by then the app counts anew.
-  const order = change?.turns[0]?.back ?? []
   const most = places ?? slotsOf(who.level, counts)
   const firstToPay = steps.findIndex((step) => step.points > 0 || step.stage !== stage)
-  const paidSteps = firstToPay === -1 ? steps : steps.slice(0, firstToPay)
+  const paidSteps = isLost ? [] : firstToPay === -1 ? steps : steps.slice(0, firstToPay)
   const sets = WEAPON_SETS.map((set): SetNow => {
     const held = set === 1 ? counts.one : counts.two
     const said = rooms[set - 1] ?? null
@@ -111,13 +113,15 @@ export function setsNow(
     const has = of - open
     const staying = targetUnits.filter((one) => one.set === set).length - lacks
     // Where the campaign still has places to give, what does not fit only waits for them.
-    const over = isHere ? Math.max(0, Math.min(lacks - open, has - staying)) : 0
+    const over = isHere && !isLost ? Math.max(0, Math.min(lacks - open, has - staying)) : 0
+    const fresh = asked.filter(({ id }) => !placed.has(id)).length
     // One they have may be in this set already, so only those they lack prove anything.
-    const isProved = room !== null && asked.filter(({ id }) => !placed.has(id)).length > room.most
+    const isProved = room !== null && fresh > room.most
+    const isGuess = over > 0 && !isProved && said?.isSure !== true
     const toFree = isProved ? over : 0
-    const named = backFor(path, order, set, toFree)
-    const unnamed = toFree - named.filter((one) => one.set === set).length
-    const back = unnamed > 0 ? order : named
+    const { back: named, freed } = backFor(path, change ?? { turns: [], again: [] }, set, toFree)
+    const unnamed = toFree - freed
+    const back = unnamed > 0 ? (change?.turns[0]?.back ?? []) : named
     return {
       set,
       has,
@@ -126,7 +130,9 @@ export function setsNow(
       said: said && (said.isSure ? 'sure' : 'unsure'),
       missing: lacks,
       toFree,
-      isToCheck: over > 0 && !isProved && said?.isSure !== true,
+      isGuess,
+      // Where all the new ones fit there is something to do before any of that.
+      isToCheck: isGuess && fresh > open,
       back,
       returning: new Set(back.map(({ id }) => id).filter((id) => wanted.has(id))).size,
       unnamed,
@@ -135,5 +141,5 @@ export function setsNow(
   }) as [SetNow, SetNow]
   const paidIn = (set: WeaponSet): number =>
     paidSteps.flatMap((step) => step.put).filter((one) => one.set === set).length
-  return { sets, paid: [paidIn(1), paidIn(2)], change, isRead: places !== null, isLoose }
+  return { sets, paid: [paidIn(1), paidIn(2)], change, isRead: places !== null, isLoose, isLost }
 }

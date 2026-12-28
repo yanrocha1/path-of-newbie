@@ -5,10 +5,11 @@ import type { Poe2PlannerPlan } from '../build/planner-plan'
 import { mostInStages, type StageOfPoints } from '../leveling/guide-points'
 import type { Poe2CompactTree } from '../tree'
 import { stagesFor, type EnteredAt } from './entered-at'
+import { mostEverAt } from './level-points'
 import { heldStage } from './points-ahead'
 import { roomNow, type RoomNow, type SaidRooms } from './said-rooms'
 import { changeTree, type TreeChange } from './set-change'
-import { putInOrder, type PointStep, type Room } from './set-order'
+import { costWith, putInOrder, type PointStep, type Room } from './set-order'
 import {
   asHeld,
   beginningOf,
@@ -59,11 +60,20 @@ export type SetPath = {
   readonly mostOpen: number
   /** By the log both sets are full, whatever the app supposes of each point. */
   readonly isFull: boolean
+  /** They have more than a set or the level can hold: where each point is nobody knows, until the person
+   *  tells the number of both sets. */
+  readonly isLost: boolean
+  /** How many more points each set takes. */
+  readonly room: Room
+  /** How many more points set 1 has, next to set 2, than supposed: by the two numbers of the person. */
+  readonly lead: number
 }
 
 type Who = {
   readonly level: number | null
   readonly taken: readonly number[]
+  /** False when the level is only that of the build's file. */
+  readonly isLevelTold?: boolean
   /** Taken back by the person, the last one first. */
   readonly dropped?: readonly number[]
   /** The stage they are in, when it is known by something else than the level. */
@@ -162,17 +172,24 @@ export function setPath(build: Poe2Build, tree: Poe2CompactTree, who: Who): SetP
   const mostOpen = places ?? mostSlotsOf(who.level, counts)
   const rooms = roomsNow(tree, who.rooms, mostOpen, near)
   const isFull = who.setsFull === true && places !== null
-  let room: Room = [
-    rooms[0]?.open ?? (isFull ? 0 : MOST_SLOTS - counts.one),
-    rooms[1]?.open ?? (isFull ? 0 : MOST_SLOTS - counts.two)
-  ]
+  const isTooMany =
+    Math.max(counts.one, counts.two) > MOST_SLOTS ||
+    (who.level !== null && who.isLevelTold !== false && counts.points > mostEverAt(who.level))
+  const isLost = isTooMany && rooms.includes(null)
+  const roomOf = (set: 0 | 1, held: number): number =>
+    isLost ? 0 : (rooms[set]?.open ?? (isFull ? 0 : Math.max(0, (places ?? MOST_SLOTS) - held)))
+  const begin: Room = [roomOf(0, counts.one), roomOf(1, counts.two)]
+  const [one, two] = rooms
+  const lead = one && two ? two.open - one.open - (counts.one - counts.two) : 0
+  let room = begin
   let now = placed
   for (let at = stage; at < wanted.length; at += 1) {
     const missing = toPut(now, asHeld(ground, now, wanted[at]!)).filter((one) => isOpen(now, one))
     const all = putInOrder(ground, now, sort?.(missing) ?? missing, {
       isOrdered: sort !== null,
       first: who.dropped,
-      room
+      room,
+      lead
     })
     const more = all.filter((step) => !step.isLoose)
     waiting.push(...all.filter((step) => step.isLoose).flatMap((step) => step.put))
@@ -198,7 +215,10 @@ export function setPath(build: Poe2Build, tree: Poe2CompactTree, who: Who): SetP
     rooms,
     places,
     mostOpen,
-    isFull
+    isFull,
+    isLost,
+    room: begin,
+    lead
   }
 }
 
@@ -224,7 +244,7 @@ function stageOf(
 
 /** What it takes to be as this stage wants: what to give back and what to put, now and later. */
 export function changeOf(
-  { ground, wanted, placed, counts }: SetPath,
+  { ground, wanted, placed, counts, room, lead }: SetPath,
   build: Poe2Build,
   {
     stage,
@@ -237,11 +257,19 @@ export function changeOf(
     return null
   }
   const sort = sorterOf(planOf(build), level)
-  return changeTree(ground, placed, to, freeAt(level, counts), {
-    isOrdered: sort !== null,
-    first: dropped,
-    ...(sort && { sort })
-  })
+  return changeTree(
+    ground,
+    placed,
+    to,
+    freeAt(level, { ...counts, points: costWith(placed, lead) }),
+    {
+      isOrdered: sort !== null,
+      first: dropped,
+      room,
+      lead,
+      ...(sort && { sort })
+    }
+  )
 }
 
 /** How much two trees differ, in points of the levels: one in each set is a single one. */

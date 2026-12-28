@@ -144,6 +144,7 @@ export const enCopiedItem: Record<keyof typeof ptCopiedItem, string> = {
     'I copied this item in the game: {type}. {known}What is it for, and is it better to use it or to sell it?',
   aboutQuestQuestion: 'I copied this item in the game: {type}. {known}What is it for?',
   aboutNoValue: 'I do not know what it is worth yet.',
+  aboutBound: 'It cannot be sold.',
   aboutIdentify: 'Identify it and copy it again to see all it does.',
 
   aloneAll: 'It meets the goal',

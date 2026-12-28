@@ -1,11 +1,13 @@
-import type { ItemLines } from './copied-lines'
+import { MECHANIC_NAMES, MECHANICS } from '../trade-tools/pieces'
+import { SEARCHED_UNWORN, type ItemLines } from './copied-lines'
 import { lineWorth } from './line-worth'
 import type { TradeQuery } from './trade-link'
-import { readLine, type TradeStats } from './trade-stats'
+import { readLine, tabletShape, type TradeStats } from './trade-stats'
 import { uniqueKey, type UniqueMod, type UniqueRolls } from './unique-rolls'
 import { allOf, bestOf, stepOf, type Asked, type SearchStep } from './asked-groups'
 import { nameOnSite, SKILL_LEVELS } from './asked-lines'
-import { moreSockets, offersLike, usesLeft, type ValueSearch } from './value-search'
+import { offersLike, usesLeft } from './base-search'
+import { moreSockets, type ValueSearch } from './value-search'
 
 /** How far below its own number the item still finds others, as a part of all that the mod may vary. */
 const NEAR: Readonly<Record<SearchStep, number>> = { usual: 0.25, looser: 0.5, tighter: 0 }
@@ -35,8 +37,15 @@ function leastOf(value: number, mod: UniqueMod, near: number): number {
     : Math.max(0.01, Math.floor(least * 100 + 1e-6) / 100)
 }
 
+/** The game in Portuguese has another name for the base, and what a tablet does to a map tells which it is. */
+function tabletBase({ implicits }: ItemLines, stats: TradeStats): string | null {
+  const ids = implicits.flatMap((line) => stats.get(tabletShape(line)) ?? [])
+  const name = MECHANIC_NAMES.find((one) => ids.includes(MECHANICS[one]))
+  return name ? `${name[0]!.toUpperCase()}${name.slice(1)} Tablet` : null
+}
+
 /** How its numbers vary is not known, so its name and its uses are all there is to go by. */
-const tabletByName = (
+const unwornByName = (
   item: ItemLines,
   name: string,
   type: string,
@@ -44,7 +53,9 @@ const tabletByName = (
 ): ValueSearch => ({
   byBase: false,
   blind: true,
+  isPartial: true,
   isOwn: false,
+  mayBeUnknown: true,
   query: {
     status: { option: 'securable' },
     name,
@@ -66,12 +77,13 @@ export function uniqueSearch(
   /** One of its lines was not understood: the average of its name could be of worse ones. */
   isUnread = false
 ): ValueSearch | null {
-  const { name, base, mods } = item
+  const { name, mods } = item
+  const base = item.base ?? tabletBase(item, stats)
   if (name === null || base === null) {
     return null
   }
-  if (item.itemClass === 'Tablet') {
-    return tabletByName(item, name, base, stats)
+  if (SEARCHED_UNWORN.includes(item.itemClass)) {
+    return unwornByName(item, name, base, stats)
   }
   // Made again with runes it has the same mods, but another base and another price.
   const known =

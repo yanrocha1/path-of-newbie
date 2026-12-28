@@ -119,7 +119,14 @@ export function createTradeTools(outside: {
     (await outside.player?.().catch(() => null)) ?? NOT_KNOWN
 
   async function find(args: Record<string, unknown>): Promise<FileAnswer> {
-    const toSell = await toldItemToSell(args, { value: outside.value, asking, now, why })
+    const toSell = await toldItemToSell(args, {
+      value: outside.value,
+      asking,
+      now,
+      why,
+      league,
+      ofPile: outside.ofPile
+    })
     if (toSell) {
       return toSell
     }

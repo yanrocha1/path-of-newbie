@@ -92,7 +92,7 @@ export function sayAbout(
   const line = ends(about.line ?? t(does))
   const what = `${place} ${line}`.trim()
   // What pays for the rest is not for sale, and what belongs to the character cannot be.
-  const isSold = about.type !== 'coin' && about.type !== 'quest'
+  const isSold = about.type !== 'coin' && !about.bound
   if (isSold && (sale === 'sell' || sale === 'may-sell')) {
     return { ...saySale(sale, texts), text: `${type}. ${what}` }
   }
@@ -104,11 +104,13 @@ export function sayAbout(
       text: `${type}. ${what}`
     }
   }
-  const more = about.unidentified
-    ? t('aboutIdentify')
-    : about.type !== 'quest' && sale === 'unknown' && isSilent
-      ? t('aboutNoValue')
-      : ''
+  const more = about.bound
+    ? t('aboutBound')
+    : about.unidentified
+      ? t('aboutIdentify')
+      : isSold && sale === 'unknown' && isSilent
+        ? t('aboutNoValue')
+        : ''
   const text = `${what} ${more}`.trim()
   return {
     tone: 'quiet',

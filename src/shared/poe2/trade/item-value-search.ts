@@ -1,7 +1,9 @@
 import { isUnreadGem } from '../copied-item/about-item'
-import { isUnidentified, type CopiedHead } from '../copied-item/item-text'
-import { linesOfItem } from './copied-lines'
+import type { CopiedHead } from '../copied-item/item-text'
+import { isBoundItem } from '../copied-item/item-types'
+import { linesOfItem, SEARCHED_UNWORN, type ItemLines } from './copied-lines'
 import { gemSearch } from './gem-search'
+import { nameSearch } from './name-search'
 import type { TradeStats } from './trade-stats'
 import type { UniqueRolls } from './unique-rolls'
 import { uniqueSearch } from './unique-search'
@@ -9,9 +11,19 @@ import { valueSearch, type ValueSearch } from './value-search'
 
 /** Whether there is a search to try; the site's own list may still not have it. A search by a name the
  *  site does not know is refused whole, and then no other gem would be looked for. */
-export const isSearched = (text: string, head: CopiedHead): boolean =>
-  !isUnidentified(text) &&
-  (gemSearch(text) !== null ? !isUnreadGem(head) : linesOfItem(text) !== null)
+export function isSearched(text: string, head: CopiedHead, isUnnamed = false): boolean {
+  if (gemSearch(text)) {
+    return !isUnreadGem(head)
+  }
+  const item = linesSearched(text)
+  return item ? !(isUnnamed && item.rarity === 'Unique') : !isUnnamed && nameSearch(text) !== null
+}
+
+/** While the game keeps back what an item has, only what nobody wears is sold as it is. */
+function linesSearched(text: string): ItemLines | null {
+  const item = linesOfItem(text)
+  return item && (!item.unidentified || SEARCHED_UNWORN.includes(item.itemClass)) ? item : null
+}
 
 /** What its runes give is no part of the item. */
 const isOfItem = (line: string): boolean => !line.includes('(rune)')
@@ -26,21 +38,21 @@ export async function searchOfItem(
   },
   missed: readonly string[] = []
 ): Promise<ValueSearch | null> {
-  if (isUnidentified(text)) {
+  if (isBoundItem(text)) {
     return null
   }
   const gem = gemSearch(text)
   if (gem) {
     return gem
   }
-  const item = linesOfItem(text)
+  const item = linesSearched(text)
   if (!item) {
-    return null
+    return nameSearch(text)
   }
   const stats = await known.stats()
   const isUnread = item.isHeaderUnread || missed.some(isOfItem)
   const search =
-    item.rarity === 'Unique'
+    item.rarity === 'Unique' && !item.unidentified
       ? uniqueSearch(item, stats, await known.uniques(), isUnread)
       : valueSearch(item, stats)
   return search && isUnread ? { ...search, blind: true, isUnread: true } : search

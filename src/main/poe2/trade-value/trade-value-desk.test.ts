@@ -177,11 +177,10 @@ describe('one copied item', () => {
     unique(50)
       .replaceAll('Item Level', 'Nível do Item')
       .replace('+50 to maximum Life', '+50 de Vida'),
-    'Item Class: Stackable Currency\nRarity: Currency\nOrb of Alchemy\n--------\nStack Size: 2/20',
-    'Item Class: Augment\nRarity: Normal\nIron Rune\n--------\nStack Size: 2/10',
+    'Item Class: Stackable Currency\nRarity: Currency\nExalted Orb\n--------\nStack Size: 2/20',
     'Gegenstandsklasse: Ringe\nSeltenheit: Selten\nA\nB\n--------\nx'
-  ])('that comes from our own file, or in another language, is not looked for', async (text) => {
-    expect(await copy(open(), text)).toEqual([])
+  ])('that is a coin, not in our file, or in another language, is not looked for', async (text) => {
+    expect(await copy(open(), text)).toEqual([{ is: 'unasked' }])
     expect(site.asked).toEqual([])
   })
 })
@@ -299,7 +298,7 @@ describe('a filter the site does not take', () => {
       expect.objectContaining({ gem_sockets: { min: 2 } }),
       { gem_level: { min: 19 }, corrupted: { option: 'false' } }
     ])
-    expect(await copy(desk, gem)).toEqual([])
+    expect(await copy(desk, gem)).toEqual([{ is: 'unasked' }])
     expect(site.asked).toHaveLength(2)
   })
 })

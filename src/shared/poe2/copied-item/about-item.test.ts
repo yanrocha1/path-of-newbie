@@ -80,7 +80,8 @@ describe('what the card says of each other kind of item nobody wears', () => {
     ] as const) {
       expect((await about(said, true))?.about).toEqual({
         type,
-        line: line === null ? null : expect.stringMatching(new RegExp(`^${line}`))
+        line: line === null ? null : expect.stringMatching(new RegExp(`^${line}`)),
+        ...(kind === 'quest' && { bound: true })
       })
     }
   })
@@ -146,7 +147,12 @@ describe('the names of the campaign', () => {
     headShown(headOfItem(said), aboutItem(said, said, showsStory)?.about)
 
   it('are not shown to who wants none, neither in the name nor in what it does', async () => {
-    expect((await about(HEAD))?.about).toEqual({ type: 'quest', line: null, hidden: true })
+    expect((await about(HEAD))?.about).toEqual({
+      type: 'quest',
+      line: null,
+      hidden: true,
+      bound: true
+    })
     expect(headOf(HEAD, false).name).toBeNull()
   })
 

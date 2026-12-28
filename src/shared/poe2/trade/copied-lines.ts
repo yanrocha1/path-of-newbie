@@ -15,13 +15,24 @@ const TABLET =
   /(?<![\p{L}'’-])(?:(?:Abyss|Breach|Delirium|Expedition|Irradiated|Overseer|Ritual|Temple) (?:Precursor )?|Precursor )Tablet(?!\p{L})/u
 const WHOLE_TABLET = /^\p{L}[\p{L}'’ -]{0,40} Tablet$/u
 const RARITIES = ['Normal', 'Magic', 'Rare', 'Unique'] as const
-/** Of these the base alone says nothing of the price, or they are not for sale one by one. */
-export const SEARCHED_UNWORN: readonly string[] = ['Waystones', 'Tablet']
+/** What nobody wears and is not searched by its name alone: its lines make its price too. */
+const RELICS: readonly string[] = [
+  'Relics',
+  'Small Relics',
+  'Medium Relics',
+  'Large Relics',
+  'Sanctified Relics'
+]
+export const isRelic = ({ itemClass }: Pick<ItemLines, 'itemClass'>): boolean =>
+  RELICS.includes(itemClass)
+export const SEARCHED_UNWORN: readonly string[] = ['Waystones', 'Tablet', ...RELICS]
 const ENDING = /(?: \((?:implicit|rune|enchant|crafted|fractured|desecrated|mutated)\))+$/
 /** Titles, reminders and what is said around the mods. */
 const NOT_MODS = /^[{(]|^(?:Note|Grants Skill|Requires|Sockets):/
 const LIKE_A_NAME = /^\p{L}[\p{L}\d'’() -]*$/u
 const CORRUPTED = /^(?:Twice )?Corrupted$/
+export const areCorrupted = (lines: readonly string[]): boolean =>
+  lines.some((line) => CORRUPTED.test(line))
 /** What the game writes of the item as a whole, on lines of their own. */
 const MARKS =
   /^(?:(?:Twice )?Corrupted|Mirrored|Sanctified|Fractured Item|Unmodifiable|Foil Unique|Desecrated (?:Prefix|Suffix))$/
@@ -34,7 +45,8 @@ export type ItemLines = {
   readonly rarity: (typeof RARITIES)[number]
   /** Only of a unique: of the others it says nothing of the price. */
   readonly name: string | null
-  /** Null for a tablet whose text does not say it for sure: what it does to a map tells which it is. */
+  /** Null for a tablet or a relic whose text does not say it for sure: of a tablet, what it does to a map
+   *  tells which it is. */
   readonly base: string | null
   readonly unidentified: boolean
   readonly corrupted: boolean
@@ -102,7 +114,7 @@ const headerIn = (above: readonly string[], mods: readonly string[]): HeaderNumb
   ...headerNumbers(above)
 })
 
-/** Of what changes a map; null for what is not sure. The game in Portuguese has other names for these,
+/** Of what changes a map or a trial; null for what is not sure. The game in Portuguese has other names for these,
  *  and the site knows only the English ones. */
 function mapBase(
   { name, base, rarity }: CopiedHead,
@@ -114,6 +126,9 @@ function mapBase(
     // Alone in its line, one of a kind not known here is as sure as the others.
     const isAlone = rarity !== 'magic' || isUnidentified
     return isAlone && WHOLE_TABLET.test(written) ? written : (TABLET.exec(written)?.[0] ?? null)
+  }
+  if (RELICS.includes(itemClass)) {
+    return /(?<![\p{L}'’-])\p{Lu}\p{L}+ Relic(?!\p{L})/u.exec(base ?? name ?? '')?.[0] ?? null
   }
   const tier = /\((?:Tier|Nível) (\d{1,2})\)/.exec(base ?? name ?? '')?.[1]
   return tier ? `Waystone (Tier ${tier})` : null
@@ -152,7 +167,7 @@ export function linesOfItem(text: string): ItemLines | null {
       : baseIn(head, rarity)
   // Of a class the app does not know, only a base of the game's own list says what to look for.
   const isSure = isOfMaps || head.kind !== null || officialBase(known ?? '') !== null
-  if (!isSure || (!known && itemClass !== 'Tablet')) {
+  if (!isSure || (!known && (!isOfMaps || itemClass === 'Waystones'))) {
     return null
   }
   const levelAt = lines.findIndex((line) => line.startsWith('Item Level:'))
@@ -194,7 +209,7 @@ export function linesOfItem(text: string): ItemLines | null {
     name: rarity === 'Unique' ? head.name : null,
     base: known,
     unidentified: isUnidentified(text),
-    corrupted: lines.some((line) => CORRUPTED.test(line)),
+    corrupted: areCorrupted(lines),
     mirrored: lines.includes('Mirrored'),
     sanctified: lines.includes('Sanctified'),
     quality: shown(lines, 'Quality'),

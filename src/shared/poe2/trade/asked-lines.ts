@@ -1,11 +1,11 @@
 import type { CopiedKind } from '../copied-item/item-text'
 import { PIECES } from '../trade-tools/pieces'
 import type { Asked } from './asked-groups'
-import type { ItemLines } from './copied-lines'
+import { isRelic, type ItemLines } from './copied-lines'
 import type { LikePart } from './likeness'
 import { rollOfLine } from './line-rolls'
 import { lineWorth } from './line-worth'
-import { readLine, type TradeStats } from './trade-stats'
+import { readLine, relicShape, type TradeStats } from './trade-stats'
 
 /** Each of these levels is another price. */
 export const SKILL_LEVELS = /^# to level of all /
@@ -79,9 +79,12 @@ function valueOf(line: string): number {
 /** As the site writes it, when it is there. */
 export function nameOnSite(
   shape: string,
-  { kind }: Pick<ItemLines, 'kind'>,
+  { kind, itemClass = '' }: Pick<ItemLines, 'kind'> & Partial<Pick<ItemLines, 'itemClass'>>,
   stats: TradeStats
 ): string | null {
+  if (isRelic({ itemClass })) {
+    return stats.has(relicShape(shape)) ? relicShape(shape) : null
+  }
   const local = `${shape} (local)`
   return hasLocal(kind) && stats.has(local) ? local : stats.has(shape) ? shape : null
 }
@@ -115,7 +118,7 @@ export function askedOf(
   blind ||= !item.mods.some((line) => nameOnSite(readLine(line).shape, item, stats))
   const asked = [...values].flatMap(([shape, given]) => {
     const { value } = given
-    const found = nameOnSite(shape, item, stats) ?? shape
+    const found = nameOnSite(shape, item, stats) ?? ''
     const ids = stats.get(found)
     // The site looks for a value of at least so much, which says nothing of one below zero.
     if (!ids || value <= 0) {

@@ -29,7 +29,7 @@ function asksFor({ head, price, worth }: CopiedItemCard, texts: Poe2Texts): stri
     const trust = `${listed.trust}: ${listed.why?.toLowerCase()}`
     const isFrom = worth?.is === 'range' && worth.atLeast
     return t(isFrom ? 'worthFromQuestion' : 'worthQuestion', {
-      value: withOthers(listed.value, listed.others),
+      value: withOthers([listed.value, listed.of].filter(Boolean).join(', '), listed.others),
       trust
     })
   }

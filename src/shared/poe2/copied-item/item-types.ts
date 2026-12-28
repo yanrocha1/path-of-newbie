@@ -75,6 +75,42 @@ function byName(type: ItemType, name: string): ItemType {
   return type === 'socketed' && RUNE.test(name) ? 'rune' : type
 }
 
+/** Of the character or of the account, so nobody can buy them. */
+const NOT_FOR_TRADE: ReadonlySet<string> = new Set([
+  'Hidden Items',
+  'Hideout Doodads',
+  'Microtransactions',
+  'Pantheon Souls'
+])
+/** The words of the game in English; those in Portuguese were not seen on an item. */
+const BOUND = /^[^\S\n]*(?:Account Bound|Vinculado à Conta)\.?[^\S\n]*$/im
+
+/** Whether it can be sold and has a price of its own: a coin is what the price is said in. */
+export const isForTrade = (type: ItemType, english: string): boolean =>
+  type !== 'coin' && !isBound(type, english)
+
+/** These come in piles, so they change hands in the currency exchange of the game, and almost never at
+ *  once on the site: seen there of a logbook and of a Simulacrum. */
+const EXCHANGED: ReadonlySet<ItemType> = new Set([
+  'currency',
+  'essence',
+  'rune',
+  'socketed',
+  'omen',
+  'uncut',
+  'fragment',
+  'breachstone',
+  'logbook'
+])
+export const isExchanged = (type: ItemType, english: string): boolean =>
+  isForTrade(type, english) && (EXCHANGED.has(type) || /^\s*Stack Size: /m.test(english))
+
+/** Nobody can buy it. */
+export const isBound = (type: ItemType, english: string): boolean =>
+  type === 'quest' ||
+  BOUND.test(english) ||
+  NOT_FOR_TRADE.has(/^\s*Item Class: *(.*)$/m.exec(english)?.[1]?.trim() ?? '')
+
 const RARITIES: ReadonlySet<string> = new Set([
   'Normal',
   'Magic',
@@ -86,6 +122,12 @@ const RARITIES: ReadonlySet<string> = new Set([
   'Divination Card',
   'Quest'
 ])
+
+/** The same of any item, worn or not. */
+export function isBoundItem(english: string): boolean {
+  const type = typeOfItem(english)
+  return type ? isBound(type, english) : BOUND.test(english)
+}
 
 /** By its text in English. Null for what is worn, for what only the engine can tell, and for a language
  *  the app does not read. */

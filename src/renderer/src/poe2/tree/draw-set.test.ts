@@ -18,6 +18,9 @@ function drawn(set: 1 | 2, scale: number): { words: string[]; colors: string[] }
     setLineDash: () => {},
     beginPath: () => {},
     arc: () => {},
+    moveTo: () => {},
+    lineTo: () => {},
+    closePath: () => {},
     fill: () => {},
     stroke: () => colors.push(pen.strokeStyle),
     fillText: (text: string) => words.push(text)

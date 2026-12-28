@@ -15,7 +15,25 @@ export const setColor = (context: CanvasRenderingContext2D, set: 1 | 2): string 
 
 const FULL_TURN = Math.PI * 2
 
-/** The ring in the game's colour of the set, and its number for who does not tell the colours apart.
+/** The shape of each set, as system/SetMark.tsx has it: one stands on its corner, two has six sides. */
+function shape(
+  context: CanvasRenderingContext2D,
+  set: 1 | 2,
+  x: number,
+  y: number,
+  half: number
+): void {
+  const sides = set === 1 ? 4 : 6
+  const reach = half * (set === 1 ? 1.32 : 1.14)
+  context.beginPath()
+  for (let at = 0; at < sides; at += 1) {
+    const angle = (FULL_TURN * at) / sides - Math.PI / 2
+    context.lineTo(x + Math.cos(angle) * reach, y + Math.sin(angle) * reach)
+  }
+  context.closePath()
+}
+
+/** The shape and the colour of the set, and its number for who does not tell the colours apart.
  *  One put in each set has a half of each. */
 export function drawSet(
   context: CanvasRenderingContext2D,
@@ -45,8 +63,12 @@ export function drawSet(
     context.strokeStyle = setColor(context, one)
     context.lineWidth = marked || isNext ? 3 : 2
     context.setLineDash(marked || isNext ? [] : [4, 3])
-    context.beginPath()
-    context.arc(x, y, ring, from, from + turn)
+    if (sets.length === 1) {
+      shape(context, one, x, y, ring)
+    } else {
+      context.beginPath()
+      context.arc(x, y, ring, from, from + turn)
+    }
     context.stroke()
     context.setLineDash([])
   })
@@ -58,10 +80,9 @@ export function drawSet(
   context.textAlign = 'center'
   context.textBaseline = 'middle'
   sets.forEach((one, at) => {
-    const atX = x - ring * 0.72 + at * ring * 1.44
+    const atX = sets.length === 1 ? x + ring * 0.8 : x - ring * 0.72 + at * ring * 1.44
     const atY = y + ring * 0.72
-    context.beginPath()
-    context.arc(atX, atY, badge, 0, FULL_TURN)
+    shape(context, one, atX, atY, badge)
     context.fillStyle = setColor(context, one)
     context.fill()
     context.strokeStyle = themeColor(context, '--poe2-set-ink')

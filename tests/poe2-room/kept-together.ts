@@ -36,7 +36,7 @@ export const MARKS: readonly Kept[] = [
   { where: 'kbd', why: 'A key of the keyboard, as it is drawn on it.' },
   { where: '.pl-fix > em', why: 'The darkness of the page behind the word, over the painting.' },
   {
-    where: '.brandbar, .tab-band, .chat-list, .profile-bar',
+    where: '.shell-top, .tab-band, .chat-list, .po-bar',
     why: 'The parts of the window itself: they touch, with one line between them.'
   }
 ]

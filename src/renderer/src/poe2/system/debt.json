@@ -448,7 +448,7 @@
   "styles/poe2-playing.css": {
     "colour": 10,
     "letter": 54,
-    "space": 54,
+    "space": 50,
     "shadow": 6,
     "oldName": 15
   },

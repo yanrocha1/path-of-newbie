@@ -69,7 +69,7 @@ export function ProofFrame(props: {
   useEffect(() => {
     const look = (): void => {
       const main = document.querySelector('.poe2 main')
-      const icons = document.querySelector('.poe2 .brandbar .icons')
+      const icons = document.querySelector('.poe2 .shell-top')
       if (main && icons) {
         setPlaces((before) => (before?.main === main ? before : { main, icons }))
       }

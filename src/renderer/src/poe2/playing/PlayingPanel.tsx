@@ -30,6 +30,7 @@ import { useRoomSize } from './use-room-size'
 import { usePointAhead } from './use-point-ahead'
 import '../styles/poe2-playing.css'
 import './playing-look.css'
+import './playing-look-wide.css'
 
 /** Only the worst of what is missing; the Build tab has the rest. */
 function Lack({ view, texts, act }: PlayingPart): React.JSX.Element | null {

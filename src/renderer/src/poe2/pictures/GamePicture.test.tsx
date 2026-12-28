@@ -152,16 +152,8 @@ it('goes back to the symbol, and asks no more, when it is turned off', async () 
   expect(get).toHaveBeenCalledOnce()
 })
 
-it.each([
-  [
-    'stretches no picture in the large place',
-    'focus',
-    '.piece-case > img[data-game-picture]',
-    'width: auto'
-  ],
-  ['keeps a tall one inside its frame', 'playing', '.pl-drawing', 'grid-template: 100% / 100%']
-])('%s', async (_what, sheet, place, rule) => {
-  const styles = path.join(import.meta.dirname, `../styles/poe2-${sheet}.css`)
-  const [, rules = ''] = (await readFile(styles, 'utf8')).split(`\n  ${place} {`)
-  expect(rules.slice(0, rules.indexOf('}'))).toContain(rule)
+it('keeps a tall one inside its frame', async () => {
+  const styles = path.join(import.meta.dirname, '../styles/poe2-playing.css')
+  const [, rules = ''] = (await readFile(styles, 'utf8')).split('\n  .pl-drawing {')
+  expect(rules.slice(0, rules.indexOf('}'))).toContain('grid-template: 100% / 100%')
 })

@@ -16,6 +16,7 @@ import { BuildSkills } from './BuildSkills'
 import { GemCards } from './GemCards'
 import type { ScreenProps } from './screen-parts'
 import { FurtherNumbers, Vitals } from './Vitals'
+import './build-compare.css'
 import './build-look.css'
 
 /** Where the build came from; the way to another is by its name. */

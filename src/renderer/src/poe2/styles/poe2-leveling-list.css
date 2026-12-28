@@ -443,6 +443,15 @@
     -webkit-line-clamp: 1;
   }
 }
+@media (max-height: 700px) {
+  /* The same in a low window, where the list is what has no room. */
+  .poe2 .ll-row[data-state='now']:has(.ll-out):has(.ll-why > span) {
+    padding-block: var(--poe2-space-2);
+  }
+  .poe2 .ll-row[data-state='now']:has(.ll-out):has(.ll-why > span) :is(.lv-note, .ll-why > span) {
+    -webkit-line-clamp: 1;
+  }
+}
 /* The name of the list is only heard: beside the switch there is room for the way back. */
 @container panel (max-width: 760px) {
   .poe2 .ll-top h1 {

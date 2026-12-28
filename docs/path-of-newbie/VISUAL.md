@@ -135,6 +135,17 @@ Falta uma peça? Veja se uma tela vai usar mesmo. Se vai, ela entra em `system`,
 
 **Bot não tem nome nosso.** A pessoa dá o nome; o leitor de tela diz o que o desenho é.
 
+## Tamanho
+
+O tamanho do app mora numa linha só: `--poe2-unit`, em `styles/poe2-theme.css`. O `0.85` dela é a escolha da dona do projeto: tudo cerca de 15% menor que nas fotos aprovadas, e o espaço que sobra vai para a árvore e a arte. Letra, espaço e peça saem todos dessa linha.
+
+- Letra nunca fica abaixo de 12 px no tamanho normal.
+- A pessoa aumenta e diminui o app todo com Ctrl +, Ctrl − e Ctrl 0, ou em Ajustes, Aparência: de 70 a 130%, e o app lembra (`settings/app-size.ts`). A roda do mouse na árvore muda só a árvore.
+- Medida que depende da janela sai de `--poe2-unit`. Um corte por largura (`@container`) olha o lugar da peça, não a janela: a 130% a janela de 1440 px vale 1107.
+- Confira a tela a 70, 100 e 130% nas três janelas.
+
+**As fotos aprovadas** estão em [visual/novo](visual/novo/LEIA.md), e elas mandam: se uma peça do sistema impede de chegar nelas, mude a peça. `tests/poe2-room/beside-approved.mjs` põe cada tela ao lado da foto dela, e o resultado está em `visual/telas`.
+
 ## Medidas
 
 **Cores**, pelo papel: `background`, `chat-background` e `surface` (fundos); `raised` e `raised-hover` (o que se aperta ou escreve); `text`, `muted` e `quiet` (três níveis de letra); `chosen` com letra `ink`; `accent`; `gain` e `loss`; `goal` (o que a build pede, em linha ou símbolo); `warning`; `set-1` e `set-2` com número `set-ink`; `leather`, `engraving` e `place`; `line` e `frame`. O menor contraste de letra é 4,8, no pior fundo.
@@ -151,18 +162,18 @@ Falta uma peça? Veja se uma tela vai usar mesmo. Se vai, ela entra em `system`,
 | `letter-2` | Texto e botão |
 | `letter-1` | Detalhe |
 
-**Espaços**
+**Espaços**, em 1440 × 900. Eles crescem com a janela, e cada um tem um mínimo:
 
 | Nome | Medida | Onde |
 | --- | --- | --- |
-| `space-0` | 4 px | Duas linhas da mesma coisa; nunca entre dois botões |
-| `space-1` | 8 px | Entre o símbolo e a palavra; o mínimo entre duas coisas que se apertam |
-| `space-2` | 12 px | Entre botões vizinhos |
-| `space-3` | 16 px | Dentro de um bloco e entre dois blocos |
-| `space-4` | 24 px | Entre grupos da mesma seção e dentro de uma janela |
-| `space-5` | 32 px | Entre seções |
+| `space-0` | 3 px | Duas linhas da mesma coisa; nunca entre dois botões |
+| `space-1` | 7 px | Entre o símbolo e a palavra; o mínimo entre duas coisas que se apertam |
+| `space-2` | 10 px | Entre botões vizinhos |
+| `space-3` | 14 px | Dentro de um bloco e entre dois blocos |
+| `space-4` | 20 px | Entre grupos da mesma seção e dentro de uma janela |
+| `space-5` | 27 px | Entre seções |
 
-O que se aperta tem 44 px de altura (`press`). Não coube? Tire da vista o que é secundário e deixe a um clique; não aperte.
+O que se aperta tem 37 px de altura em 1440 × 900 e nunca menos de 34 (`press`). Não coube? Tire da vista o que é secundário e deixe a um clique; não aperte.
 
 **Camadas**, de baixo para cima: `layer-picture`, `layer-over`, `layer-chat`, `layer-bar`, `layer-top`, `layer-window`, `layer-tip`. A pintura fica embaixo de tudo o que está no mesmo lugar que ela; por cima dela vem só o escuro do título.
 
@@ -170,7 +181,7 @@ O que se aperta tem 44 px de altura (`press`). Não coube? Tire da vista o que �
 
 - **A trava** (`system/keeps-to-the-system.test.ts`, na conferência do GitHub) só deixa passar os nomes do tema em cor, letra, espaço, canto e sombra; o resto falha, e ela diz o que usar no lugar. Vale no arquivo de estilo, no `style` da peça e nas classes do Tailwind. Um nome do próprio arquivo (`--largo`) vale o que foi posto nele. Tamanho e posição ficam livres. O que pode está em `system/allowed-values.ts`. Arquivo novo começa em zero. Os antigos estão em `system/debt.json` com a conta de cada um, que só diminui. Ao converter um arquivo, rode e envie a lista menor:
   `POE2_DIVIDA_BAIXAR=1 node node_modules/vitest/vitest.mjs run --config config/vitest.config.ts src/renderer/src/poe2/system`
-- **O respiro** (`tests/poe2-room`) abre toda página de prova nos três tamanhos e falha com menos de 8 px entre dois botões, 8 px do texto à borda da caixa ou 16 px entre dois blocos: `node node_modules/@playwright/test/cli.js test --config tests/poe2-room/playwright.config.ts --trace off`. Com `POE2_ROOM_REPORT=<pasta>` só lista; com `POE2_ROOM_PHOTOS=<pasta>` guarda as fotos. O que fica junto de propósito está em `tests/poe2-room/kept-together.ts`, com o motivo.
+- **O respiro** (`tests/poe2-room`) abre toda página de prova nos três tamanhos e falha com menos de 6,5 px entre dois botões, 6,5 px do texto à borda da caixa ou 12 px entre dois blocos, os menores espaços do tema: `node node_modules/@playwright/test/cli.js test --config tests/poe2-room/playwright.config.ts --trace off`. Com `POE2_ROOM_REPORT=<pasta>` só lista; com `POE2_ROOM_PHOTOS=<pasta>` guarda as fotos. O que fica junto de propósito está em `tests/poe2-room/kept-together.ts`, com o motivo.
 - **O catálogo** (`tests/poe2-room/catalogue.spec.ts`) é conferido com o teclado, os nomes lidos em voz alta e o contraste, nas duas línguas.
 
 ## Fazer a página de prova de uma tela
@@ -215,7 +226,9 @@ export const minhaTela = defineFixture({
 
 ## Faixa das telas
 
-Jogando, Leveling, Build, Árvore e Compras; o app abre na Jogando. Quando a campanha termina, o Atlas entra no lugar da Leveling e guarda dentro dele o começo do endgame e a campanha. Navegador, Documentos e Minhas builds são três símbolos pequenos no fim da faixa, com o nome na dica e no leitor de tela; um ponto no Documentos diz que a IA terminou um. Símbolo e nome sempre à vista, na mesma superfície do topo da conversa (`shell/band`). A tela aberta é a escolhida: creme. Com pouco espaço, o símbolo fica sobre o nome; no celular, a faixa desce para o pé.
+Jogando, Leveling, Build, Árvore e Compras; o app abre na Jogando. Quando a campanha termina, o Atlas entra no lugar da Leveling e guarda dentro dele o começo do endgame e a campanha. O topo (`shell/ShellTop.tsx`) fica por cima da tela, sem fundo: a logo, as telas e quem está jogando, que abre o perfil. Navegador, Documentos e Minhas builds são três símbolos pequenos antes do nome, com o nome na dica e no leitor de tela; um ponto no Documentos diz que a IA terminou um. A tela aberta é a escolhida: creme, com a linha embaixo. Com pouco espaço saem os símbolos; no celular, a faixa desce para o pé.
+
+À esquerda, a barra fina (`shell/ShellBar.tsx`) tem o bot, o relato de problema e os Ajustes. O bot abre e fecha a conversa, que é uma coluna e empurra a tela. Sem IA, o lugar do bot leva a escolher uma. O que uma tela precisa deixar livre está em `--shell-top` e `--shell-left`.
 
 ## Leveling
 
@@ -269,7 +282,7 @@ As duas leituras nunca dividem um quadro sem dizer. `useOwnItems` traz só as pe
 
 ## Build
 
-De cima para baixo: rótulo e nome, as fases em cartões baixos, os cinco números com símbolo colorido, uma linha com o que falta, e o painel de peças, que é a coisa grande da tela. As resistências são uma linha sob as peças. Tudo isso cabe em 1440 × 900.
+A primeira tela cabe inteira: o nome sobre a pintura da classe, os nove números numa linha, o quadro de peças com **Você usa** e **Objetivo**, as habilidades e, à direita, a peça escolhida ao lado da que a build pede, com o que muda. Sem lugar para os nove, eles ficam em duas linhas. Rolando, vêm as fases, a conferência e as gemas em ordem.
 
 - As fases aparecem uma vez só.
 - **Ver mais** abre os outros números, só os que o motor sabe.
@@ -349,8 +362,8 @@ As páginas que a IA monta ([plano](PAGINAS.md)). A IA só escreve texto; as pe�
 
 ## Jogando, segunda tela e janelinha
 
-O próximo ponto é o título. Ao lado, um anel com os pontos gastos e quanto falta para a próxima fase. A árvore não tem moldura e se apaga nas margens; as peças e os números ficam na coluna da direita ou, com a tela em pé, embaixo.
-À vista fica só o que falta para a fase. Clicar num ponto da árvore marca como pego, e clicar de novo desmarca; quando muda mais de um, uma frase curta diz quantos e traz Desfazer. O número para digitar, os pontos fora do caminho e o aviso de árvore antiga aparecem ao clicar no número; a dica dele também os diz, e o painel da skill repete os avisos. Quando o app está estimando, o anel diz "estimado" no lugar de "pontos". O texto ao lado diz de que são: "Faltam 18 pontos para a próxima fase". O tempo no nível fica em duas linhas curtas, e uma palavra do título nunca quebra no meio (`tests/poe2-room/next-point.spec.ts`).
+A árvore acesa é o fundo inteiro da aba. Por cima dela: o próximo ponto no título, com o fim em brasa, e embaixo dele os pontos gastos e quanto falta; os números no pé; o quadro de peças no canto de baixo; e a pintura da classe entrando pela direita, por trás do quadro. O próximo ponto tem um clarão de brasa, e cada conjunto, o clarão da cor dele, com o nome ao lado (`tree/draw-light.ts`). Com a tela em pé ou estreita, as partes vão uma embaixo da outra.
+À vista fica só o que falta para a fase. Clicar num ponto da árvore marca como pego, e clicar de novo desmarca; quando muda mais de um, uma frase curta diz quantos e traz Desfazer. O número para digitar, os pontos fora do caminho e o aviso de árvore antiga aparecem ao clicar no número; a dica dele também os diz, e o painel da skill repete os avisos. Quando o app está estimando, a linha diz "estimado" no lugar de "pontos". O texto ao lado diz de que são: "Faltam 18 pontos para a próxima fase". O tempo no nível fica em duas linhas curtas, e uma palavra do título nunca quebra no meio (`tests/poe2-room/next-point.spec.ts`).
 
 A pessoa anda pela árvore com liberdade: arrastar, roda do mouse e pinça (sempre zoom, no ponto do cursor), dois dedos para o lado, setas, `+`, `-` e `0`. Os controles ficam no canto, sem caixa; o de voltar só aparece quando ela saiu do próximo ponto e chama de leve se ele mudou. Clicar no título também leva até ele. O mapa é o mesmo da aba Árvore (`tree/use-map-hand.ts`, `tree/use-map-wheel.ts`).
 
@@ -373,7 +386,7 @@ O Spirit aparece como "pedido / tem", nunca como sobra negativa. Quando não cab
 
 ![Spirit que não cabe](visual/043/preparar/jogando-spirit-nao-cabe-1440x900.webp)
 
-Depois que o personagem morre, uma linha calma embaixo do próximo ponto oferece ajuda, por até meia hora. O clique mostra, por cima da árvore, no máximo dois pontos fracos e um botão que escreve a pergunta na conversa, sem enviar. Sem vermelho, contador ou som, e várias mortes seguidas são um convite só. O tempo no nível e desde quando a pessoa joga hoje ficam apagados ao lado do anel; o que o app não sabe não aparece. Nada disso vai para a segunda tela nem para cima do jogo.
+Depois que o personagem morre, uma linha calma embaixo do próximo ponto oferece ajuda, por até meia hora. O clique mostra, por cima da árvore, no máximo dois pontos fracos e um botão que escreve a pergunta na conversa, sem enviar. Sem vermelho, contador ou som, e várias mortes seguidas são um convite só. O tempo no nível e desde quando a pessoa joga hoje ficam apagados perto dos pontos; o que o app não sabe não aparece. Nada disso vai para a segunda tela nem para cima do jogo.
 
 ![Depois de morrer](visual/043/junta/jogando-ajuda-aberta-1440x900.webp)
 
@@ -381,9 +394,9 @@ Só um aviso por vez em Jogando, nesta ordem: ajuda depois de morrer, subir de n
 
 Em janela pequena, Jogando nunca rola sozinha e o próximo ponto fica à vista. Item copiado e novidade de nível (com a fase) dividem um lugar só, no alto da coluna: o mais recente aberto, o outro numa linha que abre com um clique (`playing/PlayingHappened.tsx`).
 
-A ascendência e o aviso da vez são uma linha cada, de ponta a ponta embaixo do ponto e do anel. No notebook, com uma delas à vista, o anel encolhe, o tempo de jogo espera e a pintura recua, para o título caber numa linha e a árvore aparecer (`tests/poe2-room/close-quarters.spec.ts`).
+A ascendência e o aviso da vez são uma linha cada, de ponta a ponta embaixo do ponto. No notebook, com uma delas à vista, o tempo de jogo espera e a pintura recua, para o título caber numa linha e a árvore aparecer (`tests/poe2-room/close-quarters.spec.ts`).
 
-O dano por segundo é a última linha dos números, e só aparece quando há um número de verdade.
+O dano por segundo é o primeiro número, e só aparece quando há um número de verdade.
 
 Sem o acompanhamento do jogo, o rótulo diz também a fase, e o convite para ligar é um link sob a conta. Sem build, a aba é o começo: trazer a build.
 

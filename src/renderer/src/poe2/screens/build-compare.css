@@ -1,0 +1,96 @@
+/* The column of the Build tab where the piece in use stands beside the one of the build. */
+.poe2 .bd-compare {
+  --engraving-top: calc(var(--poe2-unit) * 9.5);
+  grid-area: compare;
+  display: flex;
+  flex-direction: column;
+  gap: var(--poe2-space-2);
+  padding: calc(var(--poe2-unit) * 1);
+}
+.poe2 .bd-compare > .po-engraving {
+  mask: linear-gradient(#000 80%, transparent);
+}
+.poe2 .bd-compare-inside {
+  flex: 1 1 0;
+  display: flex;
+  flex-direction: column;
+  min-height: calc(var(--poe2-unit) * 30);
+  overflow: auto;
+  scrollbar-width: thin;
+}
+/* The room left over goes to the two pieces. */
+.poe2 .bd-compare .po-side-by-side {
+  flex: 1 0 auto;
+  grid-template-rows: minmax(auto, calc(var(--poe2-unit) * 28)) auto;
+  align-content: start;
+  gap: calc(var(--poe2-unit) * 0.75);
+}
+.poe2 .bd-compare .po-side-by-side[data-one] {
+  grid-template-columns: 1fr;
+}
+.poe2 .bd-compare figure {
+  grid-template-rows: 1fr auto;
+  gap: calc(var(--poe2-unit) * 0.75);
+}
+.poe2 .bd-compare .po-piece[data-size='tall'] {
+  height: auto;
+  min-height: calc(var(--poe2-unit) * 18.5);
+}
+/* A piece as long as a wand crosses its place. */
+.poe2 .bd-compare .po-piece[data-size='tall'] > img {
+  inset: 4% 6%;
+  width: 88%;
+  height: 92%;
+}
+.poe2 .bd-compare .po-compare td,
+.poe2 .bd-compare .po-compare .po-change {
+  font-weight: 600;
+}
+.poe2 .bd-compare .po-compare tbody tr {
+  padding: calc(var(--poe2-unit) * 0.8) 0;
+}
+.poe2 .bd-compare > footer {
+  flex: none;
+  display: grid;
+  gap: var(--poe2-space-2);
+}
+.poe2 .bd-compare > footer > p {
+  margin: 0;
+  color: var(--poe2-quiet);
+  font: var(--poe2-letter-1);
+  text-align: center;
+}
+.poe2 .bd-known {
+  grid-column: 1 / -1;
+}
+.poe2 :is(.bd-known, .bd-lines) p {
+  margin: 0;
+  padding: var(--poe2-space-1) 0;
+  color: var(--poe2-text);
+  font: var(--poe2-letter-2);
+  overflow-wrap: anywhere;
+}
+.poe2 .bd-known > .bd-lines p {
+  border-top: 1px solid var(--poe2-line);
+}
+.poe2 .bd-lines h3 {
+  margin: var(--poe2-space-2) 0 0;
+  color: var(--poe2-muted);
+  font: var(--poe2-letter-1);
+}
+.poe2 .bd-compare .wishes {
+  display: grid;
+  gap: var(--poe2-space-2);
+  max-height: calc(var(--poe2-unit) * 24);
+  margin: 0;
+  padding: 0;
+  overflow: auto;
+  border: 0;
+}
+.poe2 .bd-compare .wishes > .po-button {
+  width: 100%;
+  min-height: calc(var(--poe2-unit) * 3);
+}
+.poe2 .bd-compare:has(.wishes > ol, .wishes > .wish-said) .bd-compare-inside {
+  min-height: calc(var(--poe2-unit) * 22);
+}

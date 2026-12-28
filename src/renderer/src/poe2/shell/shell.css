@@ -267,3 +267,8 @@
     transition: none;
   }
 }
+
+/* What opens whole over Jogando is over the top and the bar too. */
+.poe2 .shell:has(.pl-over) > main {
+  z-index: 7;
+}

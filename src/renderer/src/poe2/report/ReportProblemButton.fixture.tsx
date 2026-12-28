@@ -114,7 +114,7 @@ function report(story: Story) {
         const photo = await pretendPhoto()
         changeDraft({ happened: TOLD, photos: Array<File>(photos).fill(photo) })
       }
-      await press('.profile-bar .bug')
+      await press('.po-bar > button:nth-last-child(2)')
       if (story.speaks) {
         await press('.report .buttons > .action')
       }

@@ -45,7 +45,7 @@
 .po-board {
   container: po-board / inline-size;
   display: grid;
-  align-content: start;
+  align-content: center;
   gap: var(--poe2-space-1);
   min-width: 0;
 }
@@ -217,6 +217,9 @@ li:is([style*='weapon'], [style*='offhand']) > .po-piece[data-words] > :is(img, 
 /* Under the two pieces, not under the numbers. */
 .po-leather:has(> .po-side-by-side) {
   --engraving-top: 170px;
+}
+.po-leather:has(> .po-side-by-side) > .po-engraving {
+  mask: linear-gradient(#000 80%, transparent);
 }
 .po-leather:has(> .po-whose) {
   --engraving-at: 64%;

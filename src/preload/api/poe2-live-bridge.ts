@@ -27,7 +27,8 @@ export const poe2LiveApi = {
   getPieces: () => ipcRenderer.invoke(POE2_LIVE_CHANNELS.getPieces),
   wear: (pieces, of) => ipcRenderer.invoke(POE2_LIVE_CHANNELS.wear, pieces, of),
   undoWear: (of) => ipcRenderer.invoke(POE2_LIVE_CHANNELS.undoWear, of),
-  rightPlace: (piece, to, of) => ipcRenderer.invoke(POE2_LIVE_CHANNELS.rightPlace, piece, to, of),
+  rightPlace: (piece, to, of, isAlone) =>
+    ipcRenderer.invoke(POE2_LIVE_CHANNELS.rightPlace, piece, to, of, isAlone),
   takeOff: (slots, of) => ipcRenderer.invoke(POE2_LIVE_CHANNELS.takeOff, slots, of),
   givePieces: (given) => ipcRenderer.invoke(POE2_LIVE_CHANNELS.givePieces, given),
   forgetPieces: () => ipcRenderer.invoke(POE2_LIVE_CHANNELS.forgetPieces),

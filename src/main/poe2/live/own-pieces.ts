@@ -2,13 +2,11 @@ import { readFile, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import { renameFileWithWindowsRetryAsync } from '../../../shared/file-write/windows-retry-file-operations'
 import {
-  isOwnSlot,
   jewelsOf,
   placesIn,
   type JewelSlot,
   type OwnPieces,
   type OwnPlace,
-  type SeenPiece,
   type PiecesGiven,
   type PiecesMoved,
   type WornPiece
@@ -37,6 +35,7 @@ import {
   type Pile,
   type Texts
 } from './piece-piles'
+import { wornAndDisplaced } from './displaced-weapons'
 import { putInSocket, putOn, putRight, putWhereFits, type WornWhere } from './worn-places'
 
 const FILE = 'poe2-own-pieces.json'
@@ -167,7 +166,7 @@ export function ownPieces(
       const pile = piles[mine() ?? ''] ?? NO_PILE
       const loose = unclaimed(piles)
       return {
-        worn: seen(pile).filter((one): one is SeenPiece => isOwnSlot(one.slot)),
+        ...wornAndDisplaced(pile),
         jewels: jewelsOf(wornIn(pile.now)),
         canUndo: pile.before.length > 0 || (playing.is === 'anyone' && forgotten !== null),
         whose: playing.is,
@@ -206,10 +205,10 @@ export function ownPieces(
     wearInSocket: (text: string, sockets: readonly JewelSlot[], id = mine()) =>
       putFor(id, (from) => putInSocket(from, text, sockets)),
     /** The item just put in one place is in another one like it. Null when it is no longer there. */
-    async rightPlace({ slot, text }: WornPiece, to: OwnPlace): Promise<WornWhere | null> {
+    async rightPlace(piece: WornPiece, to: OwnPlace, isAlone = false): Promise<WornWhere | null> {
       let done: WornWhere | null = null
       await changeMine((from) => {
-        const put = putRight(from, { slot, text }, to)
+        const put = putRight(from, piece, to, isAlone)
         done = put?.where ?? null
         return put?.pile ?? from
       })

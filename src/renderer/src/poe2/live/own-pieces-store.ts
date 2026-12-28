@@ -8,6 +8,7 @@ import {
   type OwnSlot,
   type PiecesGiven,
   type PiecesMoved,
+  type SeenPiece,
   type WornPiece
 } from '../../../../shared/poe2/live'
 
@@ -185,6 +186,26 @@ export async function rightPlace(card: CopiedItemCard, slot: OwnSlot): Promise<b
     return true
   } catch (error) {
     console.error('[poe2] the piece did not change its place', error)
+    return false
+  }
+}
+
+/** The weapon goes to the other set, and nothing takes its place. */
+export async function passToSet(piece: SeenPiece, from: OwnSlot, to: OwnSlot): Promise<boolean> {
+  const { worn: last } = useOwnPieces.getState()
+  const of = shownNow()
+  try {
+    const put = { slot: from, text: piece.text ?? '' }
+    const { character, worn } = await window.api.poe2Live.rightPlace(put, to, of, true)
+    if (character !== of || !worn.some((one) => one.slot === to && one.name === piece.name)) {
+      return false
+    }
+    if (last?.slot === from) {
+      useOwnPieces.setState({ worn: { card: last.card, slot: to } })
+    }
+    return true
+  } catch (error) {
+    console.error('[poe2] the weapon did not change its set', error)
     return false
   }
 }

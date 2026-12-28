@@ -2,7 +2,13 @@
 import { summariseBuild } from '../../../../shared/poe2/build/build-summary'
 import { savedSelection } from '../../../../shared/poe2/build/build-view'
 import type { Poe2Build, Poe2BuildItem, Poe2ItemRarity } from '../../../../shared/poe2/build'
-import { LIVE_OFF, NO_PIECES, type OwnNumbers, type OwnPieces } from '../../../../shared/poe2/live'
+import {
+  LIVE_OFF,
+  NO_PIECES,
+  type OwnNumbers,
+  type OwnPieces,
+  type OwnSlot
+} from '../../../../shared/poe2/live'
 import type { Poe2PhaseSelection } from '../../../../shared/poe2/engine'
 import type { Poe2CompactTree } from '../../../../shared/poe2/tree'
 import { useBuild } from '../build/current-build'
@@ -169,6 +175,21 @@ export const SIX_PIECES: OwnPieces = {
   everyone: WORN.length
 }
 
+const STAFF = WORN.find(({ slot }) => slot === 'Weapon 1 Swap')!
+const OTHERS = WORN.filter(({ slot }) => !slot.startsWith('Weapon'))
+/** The staff alone, kept in the first set. */
+export const STAFF_IN_FIRST: OwnPieces = {
+  ...SIX_PIECES,
+  worn: [{ ...STAFF, slot: 'Weapon 1' }, ...OTHERS]
+}
+export const STAFF_IN_SECOND: OwnPieces = { ...SIX_PIECES, worn: [STAFF, ...OTHERS] }
+/** The dagger took the place of the staff. */
+export const STAFF_DISPLACED: OwnPieces = {
+  ...SIX_PIECES,
+  worn: WORN.filter((one) => one !== STAFF),
+  displaced: [{ ...STAFF, slot: 'Weapon 1' }]
+}
+
 const resistance = (value: number) => ({
   value: Math.min(75, value),
   overCap: Math.max(0, value - 75),
@@ -211,6 +232,12 @@ export function showMonk(story: Story, pieces: OwnPieces = SIX_PIECES): void {
     poe2Live: {
       get: async () => state,
       getPieces: async () => pieces,
+      rightPlace: async ({ slot, text }, to) => ({
+        ...pieces,
+        worn: pieces.worn.map((one) =>
+          one.slot === slot && one.text === text ? { ...one, slot: to as OwnSlot } : one
+        )
+      }),
       numbers: async () =>
         pieces.worn.length > 0 ? OWN_NUMBERS : { status: 'not-calculated', reason: 'no-pieces' }
     },

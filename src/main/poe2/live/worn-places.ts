@@ -172,7 +172,12 @@ export function putWhereFits(
 }
 
 /** Null when it is no longer where the person saw it. */
-export function putRight(from: Pile, { slot, text }: WornPiece, to: OwnPlace): Put | null {
+export function putRight(
+  from: Pile,
+  { slot, text }: WornPiece,
+  to: OwnPlace,
+  isAlone = false
+): Put | null {
   const kept = from.now[slot]
   if (
     kept === undefined ||
@@ -182,6 +187,18 @@ export function putRight(from: Pile, { slot, text }: WornPiece, to: OwnPlace): P
     !isOwnSlot(to)
   ) {
     return null
+  }
+  if (isAlone) {
+    const { [slot]: _, ...rest } = from.now
+    // Something got there first.
+    if (rest[to] !== undefined) {
+      return null
+    }
+    const now = wornWith(rest, { [to]: kept })
+    return {
+      pile: saidNow(changed(from, now), [to]),
+      where: { slot: to, instead: cameOff(from.now, now), already: false }
+    }
   }
   const pile = righted(from, slot, to)
   const before = pile.before[0]?.texts ?? from.now

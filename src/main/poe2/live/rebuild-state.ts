@@ -1,3 +1,4 @@
+import { mayHaveAtlas } from '../../../shared/poe2/live/endgame-level'
 import type { AtlasLine } from './atlas-lines'
 import {
   doubtChange,
@@ -8,12 +9,15 @@ import {
   type PointLine,
   type Thread
 } from './character-thread'
+import { enteredAt, type LevelAt } from './entered-at'
 import type { PassivePoints } from './passive-points'
-import { mayHaveAtlas, ReachedBook } from './reached'
+import { ReachedBook } from './reached'
+import { GainsBook } from './set-gains'
 import type { LiveAnswers, LiveDoubt, Rebuilt, RebuiltCharacter } from './rebuilt'
 import {
   characterDoubt,
   characterOf,
+  isFollowed,
   likelyOwner,
   onlyOne,
   ownerDoubt,
@@ -26,6 +30,8 @@ import {
 export class RebuildState {
   protected readonly threads = new Map<string, Thread>()
   protected readonly people = new Map<string, Known>()
+  /** Every level each of them reached. */
+  protected readonly levels = new Map<string, LevelAt[]>()
   /** Names that began again: their first lines still have to be known, or the old one would return. */
   protected readonly begunAgain = new Set<string>()
   /** Lines that belong together: every character they could be of, each as it would be. */
@@ -56,6 +62,7 @@ export class RebuildState {
   protected lastAt = ''
   /** What the areas and the rewards tell, which changes nothing of whose the points are. */
   protected readonly book = new ReachedBook()
+  protected readonly gains = new GainsBook()
 
   constructor(
     protected readonly points: PassivePoints,
@@ -72,6 +79,10 @@ export class RebuildState {
       now.set(thread.key, thread)
     }
     return [...now.values()]
+  }
+
+  protected keys(): string[] {
+    return this.all().map(({ key }) => key)
   }
 
   /** The one the person said they opened the game with, while nothing speaks against it. */
@@ -133,8 +144,12 @@ export class RebuildState {
     this.loose = []
   }
 
+  private whoOf(thread: Thread): string | null {
+    return this.ownerOf(thread) ?? onlyOne(thread, this.people)
+  }
+
   private characterOf(thread: Thread): RebuiltCharacter {
-    const who = this.ownerOf(thread) ?? onlyOne(thread, this.people)
+    const who = this.whoOf(thread)
     return characterOf(thread, who === null ? undefined : this.people.get(who), this.points)
   }
 
@@ -204,6 +219,7 @@ export class RebuildState {
 
   private giveTo(thread: Thread): void {
     this.book.give(thread.key, this.characterOf(thread).level)
+    this.gains.give(thread.key)
   }
 
   result(atlas: readonly AtlasLine[] = []): Rebuilt {
@@ -216,7 +232,14 @@ export class RebuildState {
     const said = this.stretch === null ? this.saidAtOpening() : undefined
     const current = said !== undefined && this.threads.has(said) ? said : this.current
     return {
-      characters: [...this.threads.values()].map((thread) => this.characterOf(thread)),
+      characters: [...this.threads.values()].map((thread) => {
+        const levels = this.levels.get(this.whoOf(thread) ?? '') ?? []
+        return {
+          ...this.characterOf(thread),
+          enteredAt: enteredAt(thread.moves, levels, this.points),
+          isFollowed: isFollowed(levels)
+        }
+      }),
       current,
       owner: this.ownerNow(current),
       owners: new Map(
@@ -230,6 +253,7 @@ export class RebuildState {
       opened: this.opened,
       doubt: this.doubt(),
       reached: this.book.all(),
+      setsGiven: this.gains.all(),
       usefulAreas: this.book.useful,
       atlas: atlas.map((line) => ({ line, who: this.book.atlas.get(line) ?? null })),
       lostPlaces: this.book.lost,

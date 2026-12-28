@@ -40,7 +40,7 @@ function withFileTexts(atlases: AtlasStore['atlases']): AtlasStore['atlases'] {
   return file ? textsOfFile(atlases, file) : atlases
 }
 
-function currentOwner(): AtlasOwner | null {
+export function currentOwner(): AtlasOwner | null {
   const { build } = useBuild.getState()
   return build && atlasOwner(build)
 }
@@ -68,10 +68,10 @@ export function useCurrentAtlas(): KeptAtlas {
 }
 
 /** With spoilers off, no hidden text is written: only its number. */
-function written({ atlases, of, guessed, untold, lossSeen }: AtlasStore): string {
+function written({ atlases, of, guessed, untold, lossSeen, apart }: AtlasStore): string {
   const { spoilers } = usePoe2Preferences.getState()
   const kept = spoilers ? atlases : textsNumbered(atlases)
-  return JSON.stringify({ atlases: kept, of, guessed, untold, lossSeen })
+  return JSON.stringify({ atlases: kept, of, guessed, untold, lossSeen, apart })
 }
 
 /** True once the latest change is on the disk. */
@@ -209,10 +209,10 @@ function keepFor(
 type Tied = Pick<AtlasStore, 'atlases' | 'of' | 'guessed'>
 
 /** With the build on the screen tied to `id`. */
-const saveTied = (id: string, tied: Tied): void => save(withoutEmpty(tied, id))
+export const saveTied = (id: string, tied: Tied): void => save(withoutEmpty(tied, id))
 
 /** Numbered when another one is called the same. */
-function newLabel({ label }: AtlasOwner): string {
+export function newLabel({ label }: AtlasOwner): string {
   const { atlases } = useAtlasStore.getState()
   const isTaken = (name: string): boolean =>
     Object.values(atlases).some((atlas) => atlas.label === name)
@@ -298,6 +298,8 @@ export function chooseAtlas(id: string): void {
     })
   }
 }
+
+export const setPlayersApart = (apart: KeptPoints['apart']): void => save({ apart })
 
 /** An empty one for this build: it is another character. */
 export function startEmptyAtlas(): void {

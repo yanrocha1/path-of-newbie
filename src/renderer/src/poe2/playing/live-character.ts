@@ -1,5 +1,11 @@
 import { create } from 'zustand'
 import type { Poe2KeptBuild } from '../../../../shared/poe2/build'
+import {
+  roomsSince,
+  withRoom,
+  type KeptRooms,
+  type WeaponSet
+} from '../../../../shared/poe2/live/said-rooms'
 import type { Poe2LiveCharacter } from '../../../../shared/poe2/live/live-character'
 import { momentOf, useKeptBuilds } from '../build/kept-builds'
 
@@ -9,7 +15,11 @@ type Marked = {
   /** Taken back, the last one first, only while the app is open: the next to take again. */
   readonly dropped?: readonly number[]
 }
-type ByHand = Marked & { readonly past: readonly Marked[] }
+type ByHand = Marked & {
+  readonly past: readonly Marked[]
+  /** What they read in the game of each set of weapons: no click takes it back. */
+  readonly rooms?: KeptRooms
+}
 
 /** Where earlier versions kept the marks, by class and ascendancy. */
 const OLD_KEY = 'poe2.playing.v1'
@@ -41,6 +51,7 @@ export function liveCharacter(
 ): Poe2LiveCharacter {
   const level = game?.level ?? byHand?.level ?? null
   const taken = game?.taken ?? byHand?.taken ?? null
+  const rooms = game ? game.rooms : taken ? roomsSince(byHand?.rooms, { taken }) : undefined
   return {
     level: level ?? fileLevel,
     taken,
@@ -52,7 +63,11 @@ export function liveCharacter(
           ? 'build-file'
           : 'by-hand',
     at: game?.at ?? null,
-    ...(game?.said !== undefined && { said: game.said })
+    ...(game?.said !== undefined && { said: game.said }),
+    ...(rooms && { rooms }),
+    ...(game?.setPlaces !== undefined && { setPlaces: game.setPlaces }),
+    ...(game?.setsFull && { setsFull: game.setsFull }),
+    ...(game?.enteredAt && { enteredAt: game.enteredAt })
   }
 }
 
@@ -126,7 +141,12 @@ function takeKept(kept: readonly Poe2KeptBuild[]): void {
     const isNew = !come.has(owner)
     come.add(owner)
     return isNew && one.marked && !byHand[owner]
-      ? [[owner, { level: null, taken: one.marked, past: [] }] as const]
+      ? [
+          [
+            owner,
+            { level: null, taken: one.marked, past: [], ...(one.rooms && { rooms: one.rooms }) }
+          ] as const
+        ]
       : []
   })
   if (news.length > 0) {
@@ -138,22 +158,63 @@ useKeptBuilds.subscribe(({ kept }) => takeKept(kept))
 
 export function markByHand(owner: string, change: Partial<Marked>): void {
   const now = useLive.getState().byHand[owner] ?? NOTHING
-  const { past, ...before } = now
-  keep(owner, { ...before, ...change, past: [...past, before].slice(-MOST_UNDOS) })
+  const { past, rooms, ...before } = now
+  keep(owner, {
+    ...before,
+    ...change,
+    ...(rooms && { rooms }),
+    past: [...past, before].slice(-MOST_UNDOS)
+  })
 }
 
 /** The person had what they told the app erased. False when some of it stays on the disk. */
 export async function forgetByHand(): Promise<boolean> {
   localStorage.removeItem(OLD_KEY)
-  const marked = Object.entries(useLive.getState().byHand).filter(([, { taken }]) => taken !== null)
+  const all = Object.entries(useLive.getState().byHand)
+  const marked = all.filter(([, { taken }]) => taken !== null)
+  const read = all.filter(([, { rooms }]) => rooms)
   useLive.setState({ byHand: {} })
-  return (await Promise.all(marked.map(([owner]) => save(owner, null)))).every(Boolean)
+  const saving = [
+    ...marked.map(([owner]) => save(owner, null)),
+    ...read.map(([owner]) => saveRooms(owner, null))
+  ]
+  return (await Promise.all(saving)).every(Boolean)
 }
 
 export function undoByHand(owner: string): void {
-  const past = useLive.getState().byHand[owner]?.past ?? []
+  const { past = [], rooms } = useLive.getState().byHand[owner] ?? {}
   const before = past.at(-1)
   if (before) {
-    keep(owner, { ...before, past: past.slice(0, -1) })
+    keep(owner, { ...before, ...(rooms && { rooms }), past: past.slice(0, -1) })
+  }
+}
+
+/** How many points the game still lets them put in a set, or null to go by the app's count again. */
+export function sayRoomByHand(owner: string, set: WeaponSet, open: number | null): void {
+  const { rooms: before, ...now } = useLive.getState().byHand[owner] ?? NOTHING
+  const has = now.taken ?? []
+  const at = new Date().toISOString()
+  keepRooms(owner, now, withRoom(before, set, open === null ? null : { at, open, has }))
+}
+
+export function forgetRoomsByHand(owner: string): void {
+  const { rooms, ...now } = useLive.getState().byHand[owner] ?? NOTHING
+  if (rooms) {
+    keepRooms(owner, now, undefined)
+  }
+}
+
+function keepRooms(owner: string, now: ByHand, rooms: KeptRooms | undefined): void {
+  show(owner, { ...now, ...(rooms && { rooms }) })
+  void saveRooms(owner, rooms ?? null)
+}
+
+async function saveRooms(owner: string, rooms: KeptRooms | null): Promise<boolean> {
+  try {
+    await window.api.poe2Build.keepRooms(owner, rooms)
+    return true
+  } catch (error) {
+    console.error('[poe2] what was read of a set was not saved', error)
+    return false
   }
 }

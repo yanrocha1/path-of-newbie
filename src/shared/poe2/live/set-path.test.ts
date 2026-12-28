@@ -1,44 +1,10 @@
 import { expect, it } from 'vitest'
-import type { Poe2Build } from '../build'
-import { POE2_TREE_VERSIONS } from '../build'
-import type { Poe2CompactTree } from '../tree'
+import { guideOf, ofNow } from './full-set.test-fixture'
 import { anyPlaced, anyTree, dice, node, START, treeOf } from './random-sets.test-fixture'
-import { letGoWith, setPath, takenWith } from './set-path'
+import { letGoWith, takenWith } from './set-clicks'
+import { setPath } from './set-path'
 import { goalOf } from './way-ahead'
-import { placedAs, standing, without, type Placed, type SetId } from './weapon-sets'
-
-const VERSION = POE2_TREE_VERSIONS.at(-1)!
-const ofNow = (tree: Poe2CompactTree): Poe2CompactTree => ({ ...tree, version: VERSION })
-
-function guideOf(...stages: readonly (readonly [level: number, placed: Placed])[]): Poe2Build {
-  const trees = stages.map(([level, placed], at) => {
-    const inSet = (set: SetId): number[] =>
-      [...placed].filter(([, of]) => of === set || of === 'both').map(([id]) => id)
-    return {
-      index: at + 1,
-      title: `Level ${level}`,
-      treeVersion: VERSION,
-      nodes: [START, ...placed.keys()],
-      weaponSet1Nodes: inSet(1),
-      weaponSet2Nodes: inSet(2),
-      attributeOverrides: { str: [], dex: [], int: [] }
-    }
-  })
-  return {
-    source: { kind: 'file', importedAt: '' },
-    character: { className: 'Witch', ascendancy: 'None', level: 100 },
-    sets: {
-      trees,
-      items: [{ id: '1', title: 'Default', weaponSet: 1, slots: {}, jewelSockets: {}, runes: {} }],
-      skills: [{ id: '1', title: 'Default', groups: [] }],
-      configs: [],
-      activeTreeIndex: trees.length,
-      activeItemSetId: '1',
-      activeSkillSetId: '1',
-      activeConfigSetId: '1'
-    }
-  } as unknown as Poe2Build
-}
+import { placedAs, standing, without, type Placed } from './weapon-sets'
 
 it('never offers a common point while what leads to it is still of one set', () => {
   // The second stage makes 3 common and hangs 4 from it; 5 can be taken already.

@@ -1,5 +1,5 @@
 import { isStorageWhole } from '../settings/kept-storage'
-import { asObject, savedAnswers, savedAtlas, savedTrees } from './atlas-saved'
+import { asObject, savedAnswers, savedAtlas, savedTrees, textsIn } from './atlas-saved'
 import { OLD_ID, type KeptAtlas } from './atlas-whose'
 
 /** What this PC keeps of the Atlas of each build, in a file of the app's data. */
@@ -13,6 +13,8 @@ export type KeptPoints = {
   readonly untold: boolean
   /** The person read that an earlier file was damaged. */
   readonly lossSeen?: boolean
+  /** By character, those the person said have another Atlas. */
+  readonly apart?: Readonly<Record<string, readonly string[]>>
 }
 
 export const NO_POINTS: KeptPoints = {
@@ -20,7 +22,8 @@ export const NO_POINTS: KeptPoints = {
   of: {},
   guessed: {},
   untold: false,
-  lossSeen: undefined
+  lossSeen: undefined,
+  apart: undefined
 }
 
 /** Until 0.2.1 it was in the window's storage, which reaches the disk only seconds later. */
@@ -51,12 +54,14 @@ export function pointsIn(raw: string | null): KeptPoints | null {
   const guessed = Object.entries(asObject(kept.guessed)).filter(
     ([, level]) => typeof level === 'number'
   )
+  const apart = Object.entries(asObject(kept.apart)).map(([who, all]) => [who, textsIn(all)])
   return {
     atlases: Object.fromEntries(atlases),
     of: Object.fromEntries(of),
     guessed: Object.fromEntries(guessed),
     untold: kept.untold === true,
-    lossSeen: kept.lossSeen === true || undefined
+    lossSeen: kept.lossSeen === true || undefined,
+    apart: apart.length > 0 ? Object.fromEntries(apart) : undefined
   }
 }
 

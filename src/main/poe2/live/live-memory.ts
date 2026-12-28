@@ -3,6 +3,8 @@ import { access, rm, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import { renameFileWithWindowsRetryAsync } from '../../../shared/file-write/windows-retry-file-operations'
 import { isClassNameId } from '../../../shared/poe2/class-names'
+import { keptRoomsIn, type KeptRooms } from '../../../shared/poe2/live/said-rooms'
+import { isGainLine, type GainLine } from './set-gains'
 import { eraseFromCopies } from '../saved-data/erase-from-copies'
 import { isHeld, readText } from '../saved-data/held-files'
 import { LIVE_FILE, LIVE_OFF_FILE } from '../saved-data/saved-files'
@@ -34,6 +36,9 @@ export type LiveMemory = {
   /** The areas that say how far each one is. Missing in a file from before 0.6, and apart from the
    *  events: an older version of the app throws away a memory with one it does not know. */
   readonly areas?: readonly AreaLine[]
+  /** The points the campaign gave for the sets of weapons. Missing in a file from before that: then the
+   *  log is read once more for them. */
+  readonly gains?: readonly GainLine[]
   /** The points of the Atlas. Missing in a file from before 0.10, apart as the areas are. */
   readonly atlas?: KeptAtlasLines
   /** What says which points of the campaign each one took. Missing in a file from before 0.10. */
@@ -42,6 +47,8 @@ export type LiveMemory = {
   /** By character: how many points the person said it has. Missing in a file from before that. */
   readonly counts?: Readonly<Record<string, SaidCount>>
   readonly marks?: PointMarks
+  /** By character: how many points the person read in the game that each set of weapons still takes. */
+  readonly rooms?: Readonly<Record<string, KeptRooms>>
   readonly said?: SaidBuild
   /** By character: what of its levels the person already went along with. Missing until the log was
    *  read once, as in a file from before that. */
@@ -80,6 +87,15 @@ function isEvent(raw: unknown): raw is LogEvent {
   )
 }
 
+/** One that is spoiled takes nothing else with it. */
+function roomsIn(raw: unknown): LiveMemory['rooms'] {
+  const whole = Object.entries(isRecord(raw) ? raw : {}).flatMap(([key, one]) => {
+    const rooms = keptRoomsIn(one)
+    return rooms ? [[key, rooms] as const] : []
+  })
+  return whole.length > 0 ? Object.fromEntries(whole) : undefined
+}
+
 /** Null when nothing was kept yet, and after the person turned it off. Throws while another program holds
  *  it: taken for spoiled, what the person said would be written over. */
 export async function readMemory(folder: string): Promise<LiveMemory | null> {
@@ -98,17 +114,21 @@ export async function readMemory(folder: string): Promise<LiveMemory | null> {
     if (!isWhole) {
       return newMemory()
     }
-    const { ai, areas, atlas, counts, levels, marks, said, signs, untold, ...rest } = saved
+    const { ai, areas, atlas, counts, gains, levels, marks, rooms, said, signs, untold, ...rest } =
+      saved
+    const read = roomsIn(rooms)
     return {
       ...rest,
       ...(untold === true && { untold }),
       ...(typeof ai === 'boolean' && { ai }),
+      ...(Array.isArray(gains) && gains.every(isGainLine) && { gains }),
       ...(Array.isArray(areas) && { areas: areas.filter(isAreaLine) }),
       ...(isKeptAtlasLines(atlas) && { atlas }),
       ...(isCampaignSigns(signs) && { signs }),
       ...(isSaidBuild(said) && { said }),
       ...(isRecord(counts) && Object.values(counts).every(isSaidCount) && { counts }),
       ...(isRecord(marks) && Object.values(marks).every(isMarkList) && { marks }),
+      ...(read && { rooms: read }),
       ...(isRecord(levels) && Object.values(levels).every(isLevelSeen) && { levels })
     }
   } catch (error) {
@@ -148,11 +168,11 @@ export async function turnOn(folder: string): Promise<LiveMemory> {
   return fresh
 }
 
-/** Without what the person marked, nor the numbers typed along with it or still waiting for a character,
- *  also in the copies. */
+/** Without what the person marked, nor what they read of each set, nor the numbers typed along with it or
+ *  still waiting for a character, also in the copies. */
 export async function forgetMarks(folder: string, memory: LiveMemory): Promise<LiveMemory> {
-  const { marks, counts, ...rest } = memory
-  if (!marks && !counts?.[WAITING]) {
+  const { marks, counts, rooms, ...rest } = memory
+  if (!marks && !rooms && !counts?.[WAITING]) {
     return memory
   }
   const others = Object.entries(counts ?? {}).filter(([key]) => key !== WAITING && !marks?.[key])

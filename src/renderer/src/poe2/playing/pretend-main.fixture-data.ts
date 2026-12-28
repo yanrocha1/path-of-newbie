@@ -1,6 +1,5 @@
 // What the app's main process answers in the pictures: the only place these answers are made up.
 // A new channel, or a new question in one, does not pass the type check until it is answered here.
-import type { ManagedRuntimeInstallState } from '../../../../shared/agent-launch/installation/managed-runtime-install'
 import type { PreloadApi } from '../../../../preload/api-types'
 import type { AiAccessState } from '../../../../shared/poe2/ai-access'
 import { NO_API_KEYS } from '../../../../shared/poe2/api-keys/api-keys'
@@ -126,6 +125,7 @@ const QUIET: Main = {
     renameKept: nothing,
     linkCharacter: nothing,
     keepMarked: nothing,
+    keepRooms: nothing,
     keepStage: nothing,
     onKeptChanged: never,
     clear: nothing,
@@ -189,6 +189,7 @@ const QUIET: Main = {
     correct: async () => LIVE_OFF,
     mark: async () => LIVE_OFF,
     undoMark: async () => LIVE_OFF,
+    sayRoom: async () => LIVE_OFF,
     onChanged: never,
     numbers: async () => ({ status: 'not-calculated', reason: 'not-known' }),
     ahead: async () => null,
@@ -286,30 +287,3 @@ export const pretendMain = (answers: MainAnswers = {}): void => put(QUIET, answe
 
 /** Changes only these answers, after `pretendMain`. */
 export const pretendAlso = (answers: MainAnswers): void => put(window.api, answers)
-
-const runtime = window.api.runtime
-
-/** The download of an AI's program begins, and stays halfway: nothing is fetched. */
-export function pretendDownload(): void {
-  const halfway: ManagedRuntimeInstallState = {
-    agent: '',
-    revision: 1,
-    available: true,
-    version: '1.0.0',
-    installedVersion: null,
-    installedCurrent: false,
-    source: null,
-    operation: {
-      id: 'pretend',
-      kind: 'install',
-      phase: 'downloading',
-      downloadedBytes: 58_000_000,
-      totalBytes: 130_000_000
-    }
-  }
-  const call: typeof runtime.call = async (request) =>
-    request.method === 'managedRuntime.install'
-      ? { id: 'pretend', ok: true, result: halfway, _meta: { runtimeId: 'pretend' } }
-      : runtime.call(request)
-  Reflect.set(window.api, 'runtime', { ...runtime, call })
-}

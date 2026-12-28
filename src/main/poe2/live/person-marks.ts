@@ -4,6 +4,7 @@ import type { LiveMemory } from './live-memory'
 import { clicked, marksWithin, withMarks, type PointMark } from './marked-points'
 import type { PassivePoints } from './passive-points'
 import type { Rebuilt, RebuiltCharacter } from './rebuilt'
+import { withoutRooms } from './rooms-of-sets'
 import { countNow, treePointsOf, withSaid } from './said-count'
 import { takenNow } from './shown-character'
 
@@ -70,7 +71,7 @@ export function afterClick(memory: LiveMemory, click: PointClick, on: On): LiveM
 }
 
 /** With the number the person typed: the marks that do not fit in it go. Null goes back to what the
- *  game told, without number nor marks. */
+ *  game told, without number nor marks, nor what they read of each set. */
 export function afterNumber(
   memory: LiveMemory,
   count: number | null,
@@ -89,7 +90,8 @@ export function afterNumber(
     count === null ? [] : marksWithin(marks, count, before.taken, points)
   )
   const after = oneIn(withMarks(read, next.marks, points), key)
-  return { ...next, counts: withSaid(counts, after, points, count, at) }
+  const numbers = { ...next, counts: withSaid(counts, after, points, count, at) }
+  return count === null ? withoutRooms(numbers, key) : numbers
 }
 
 /** What one click changed, to put it back. Lines the game wrote meanwhile still count. */

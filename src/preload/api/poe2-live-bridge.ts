@@ -18,6 +18,7 @@ export const poe2LiveApi = {
   correct: (points) => ipcRenderer.invoke(POE2_LIVE_CHANNELS.correct, points),
   mark: (click) => ipcRenderer.invoke(POE2_LIVE_CHANNELS.mark, click),
   undoMark: (of) => ipcRenderer.invoke(POE2_LIVE_CHANNELS.undoMark, of),
+  sayRoom: (said) => ipcRenderer.invoke(POE2_LIVE_CHANNELS.sayRoom, said),
   levelDone: (done) => ipcRenderer.invoke(POE2_LIVE_CHANNELS.levelDone, done),
   onChanged: (callback) => listen<LiveState>(POE2_LIVE_CHANNELS.changed, callback),
   numbers: (weaponSet) => ipcRenderer.invoke(POE2_LIVE_CHANNELS.numbers, weaponSet),

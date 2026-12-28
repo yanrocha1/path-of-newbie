@@ -14,6 +14,8 @@ export type KeptAtlas = {
   readonly at?: string
   /** The person said it is of another character than the ones alike. */
   readonly isApart?: true
+  /** The characters the person said use it, by the ids the live state gives: one league, one Atlas. */
+  readonly players?: readonly string[]
   /** Every route made or used for it, the newest last. */
   readonly routes?: readonly KeptRoute[]
   /** The one in use. Its own changes are in `trees` until another takes its place. */

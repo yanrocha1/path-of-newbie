@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { afterEach, beforeEach, expect, it } from 'vitest'
 import { readBundledAtlas } from '../atlas/bundled-atlas'
-import { atlasIdsOf, type AtlasIds } from './atlas-lines'
+import { atlasIdsOf, idsOnce, type AtlasIds } from './atlas-lines'
 import { createLiveDesk } from './live-desk'
 import type { LiveDesk } from './live-desk-type'
 import { pretendLog, PRETEND_POINTS } from './live-pretend.test-support'
@@ -151,4 +151,15 @@ it('takes none from what people write, nor keeps a word of it', async () => {
   // Also where the whole log is read again for them.
   expect((await open()).state().atlas).toBeUndefined()
   expect(JSON.stringify(await kept())).not.toMatch(/Rui|Pretend|Essences/)
+})
+
+it('looks once for an Atlas that does not say how the log calls its points, and again after a failure', async () => {
+  await writeFile(log, ana().take(LATTICE).text())
+  const answers = [undefined, null, IDS]
+  let reads = 0
+  const desk = await open(idsOnce(async () => answers[reads++]))
+  for (const _look of [1, 2, 3]) {
+    await desk.look(true)
+  }
+  expect(reads).toBe(2)
 })

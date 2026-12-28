@@ -3,7 +3,7 @@ import path from 'node:path'
 import { readAtlasPackage, type AtlasPackage } from '../../../shared/poe2/atlas'
 import type { AtlasByLanguage } from '../../../shared/poe2/atlas/atlas-ipc'
 import { getPobEngineResourcePaths } from '../engine/pob-engine-paths'
-import { atlasIdsOf, type AtlasIds } from '../live/atlas-lines'
+import { atlasIdsOf, idsOnce, type AtlasIds } from '../live/atlas-lines'
 import { readAtlasFile } from './atlas-file'
 
 async function readBundled(folder: string, file: string): Promise<AtlasPackage> {
@@ -37,14 +37,15 @@ export async function readAtlas(userDataDir: string): Promise<AtlasByLanguage | 
   return readBundledAtlas(path.join(path.dirname(treesDir), 'poe2-atlas'))
 }
 
-/** How the game's log calls each point. Null when it cannot be known now: the rest of the log is read
- *  all the same. */
-export async function readAtlasIds(userDataDir: string): Promise<AtlasIds | null> {
-  try {
-    const both = await readAtlas(userDataDir)
-    return both && atlasIdsOf(both.en)
-  } catch (error) {
-    console.error('[poe2] the points of the Atlas were not read', error)
-    return null
-  }
-}
+/** How the game's log calls each point, looked for once. Null when this Atlas does not say it or was not
+ *  read: the rest of the log is read all the same. */
+export const atlasIdsOnce = (userDataDir: string): (() => Promise<AtlasIds | null>) =>
+  idsOnce(async () => {
+    try {
+      const both = await readAtlas(userDataDir)
+      return both ? atlasIdsOf(both.en) : undefined
+    } catch (error) {
+      console.error('[poe2] the points of the Atlas were not read', error)
+      return undefined
+    }
+  })

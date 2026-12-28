@@ -1,0 +1,1157 @@
+{
+  "comment": "Which options each choice point of the Atlas has, in the order of the game. Texts of the game, in English and Brazilian Portuguese, read once from poe2db.tw on 2026-12-27 and checked against the game for Essence Dowsing. log is the id the game writes in Client.txt.",
+  "points": {
+    "182": {
+      "log": "AtlasExpeditionNotable8",
+      "name": "Strategic Advantage",
+      "options": {
+        "en": [
+          ["Explosives only wait for 50% of Monsters to be slain before continuing"],
+          ["Runic Monsters spawn with an additional 20% of Life missing"]
+        ],
+        "pt": [
+          ["Explosivos aguardam apenas que 50% dos monstros sejam eliminados antes de prosseguir"],
+          ["Monstros rúnicos surgem com uma redução de vida adicional de 20%"]
+        ]
+      },
+      "requires": {
+        "en": [],
+        "pt": []
+      }
+    },
+    "379": {
+      "log": "AtlasExpeditionNotable1",
+      "name": "Cultivate the Sea",
+      "options": {
+        "en": [["Water"], ["Mountain"], ["Grass"], ["Forest"], ["Swamp"], ["Desert"]],
+        "pt": [["Água"], ["Montanha"], ["Relva"], ["Floresta"], ["Pântano"], ["Deserto"]]
+      },
+      "requires": {
+        "en": [],
+        "pt": []
+      }
+    },
+    "717": {
+      "log": "YellowBiomeMultichoice3",
+      "name": "Grass Mastery",
+      "options": {
+        "en": [
+          ["12% chance Basic Currencies are upgraded to Greater Currencies"],
+          ["6% chance Greater Currencies are upgraded to Perfect Currencies"],
+          ["20% increased Effectiveness of Monsters"]
+        ],
+        "pt": [
+          ["12% de chance de as moedas básicas serem atualizadas para moedas superiores"],
+          ["6% de chance de as moedas superiores serem atualizadas para moedas perfeitas"],
+          ["Efetividade de monstros aumentada em 20%"]
+        ]
+      },
+      "requires": {
+        "en": ["Applies to Level 75+ Areas", "Requires completing the Burning Monolith"],
+        "pt": ["Aplica-se a áreas de nível 75+", "É necessário concluir o Monólito Ardente"]
+      }
+    },
+    "965": {
+      "log": "AtlasAbyssNotable8",
+      "name": "Balance of Power",
+      "options": {
+        "en": [["Amanamu"], ["Kurgal"], ["Ulaman"], ["Any Faction"]],
+        "pt": [["Amanamu"], ["Kurgal"], ["Ulaman"], ["Qualquer Facção"]]
+      },
+      "requires": {
+        "en": [],
+        "pt": []
+      }
+    },
+    "1242": {
+      "log": "WhiteRogueExilesMultichoice",
+      "name": "Well-equipped Opponents",
+      "options": {
+        "en": [["Strength"], ["Dexterity"], ["Intelligence"]],
+        "pt": [["Força"], ["Destreza"], ["Inteligência"]]
+      },
+      "hiddenStats": [
+        "map rogue exile dexterity dropped item rarity +% [20]",
+        "map rogue exile intelligence dropped item rarity +% [20]",
+        "map rogue exile strength dropped item rarity +% [20]"
+      ],
+      "requires": {
+        "en": [],
+        "pt": []
+      }
+    },
+    "2427": {
+      "log": "YellowBiomeMultichoice2",
+      "name": "Water Mastery",
+      "options": {
+        "en": [
+          ["Chests contain 20% increased Currency"],
+          ["Chests contain 20% increased Jewellery"],
+          ["60% increased Gold found"]
+        ],
+        "pt": [
+          ["Baús contêm 20% mais moedas"],
+          ["Baús contêm 20% mais pedrarias"],
+          ["Ouro encontrado aumentado em 60%"]
+        ]
+      },
+      "requires": {
+        "en": ["Applies to Level 75+ Areas", "Requires completing the Burning Monolith"],
+        "pt": ["Aplica-se a áreas de nível 75+", "É necessário concluir o Monólito Ardente"]
+      }
+    },
+    "4871": {
+      "log": "AtlasBreachNotable16",
+      "name": "Breeding Program",
+      "options": {
+        "en": [
+          ["Lavish Wombgifts"],
+          ["Ornate Wombgifts"],
+          ["Banded Wombgifts"],
+          ["Signet Wombgifts"]
+        ],
+        "pt": [
+          ["Dádivas do Ventre Generosas"],
+          ["Dádivas do Ventre"],
+          ["Dádivas do Ventre Listradas"],
+          ["Dádiva do Ventre Sinete"]
+        ]
+      },
+      "requires": {
+        "en": [],
+        "pt": []
+      }
+    },
+    "5401": {
+      "log": "YellowBiomeMultichoice6",
+      "name": "Forest Mastery",
+      "options": {
+        "en": [
+          ["60% increased chance to find Uncut Gems"],
+          ["60% increased chance to find Lineage Supports"],
+          ["18% increased Rare Monsters"]
+        ],
+        "pt": [
+          ["Chance de encontrar gemas brutas aumentada em 60%"],
+          ["Chance de encontrar reforços de origem aumentada em 60%"],
+          ["Quantidade de monstros raros aumentada em 18%"]
+        ]
+      },
+      "requires": {
+        "en": ["Applies to Level 75+ Areas", "Requires completing the Burning Monolith"],
+        "pt": ["Aplica-se a áreas de nível 75+", "É necessário concluir o Monólito Ardente"]
+      }
+    },
+    "6151": {
+      "log": "AtlasIncursionNotable10",
+      "name": "Atziri's Assets",
+      "options": {
+        "en": [
+          ["Vaal Unique Item"],
+          ["Medallion"],
+          ["Temple Currency"],
+          ["20% chance of an extra Atziri Unique"]
+        ],
+        "pt": [
+          ["Item único vaal"],
+          ["Medalhão"],
+          ["Moeda do Templo"],
+          ["20% de chance de um item único de Atziri"]
+        ]
+      },
+      "requires": {
+        "en": ["Requires defeating Atziri in the Temple"],
+        "pt": ["É necessário derrotar Atziri no templo"]
+      }
+    },
+    "8652": {
+      "log": "WhiteStrongboxMultichoice_",
+      "name": "Craftsman's Creed",
+      "options": {
+        "en": [["Strength"], ["Dexterity"], ["Intelligence"], ["No additional Prefix Modifiers"]],
+        "pt": [
+          ["Força"],
+          ["Destreza"],
+          ["Inteligência"],
+          ["Sem modificadores de prefixo adicionais"]
+        ]
+      },
+      "hiddenStats": ["map strongbox blacksmith armourer basic quantity +% [20]"],
+      "requires": {
+        "en": [],
+        "pt": []
+      }
+    },
+    "11295": {
+      "log": "AtlasExpeditionNotable3_",
+      "name": "The Quest Continues",
+      "options": {
+        "en": [],
+        "pt": []
+      },
+      "requires": {
+        "en": [],
+        "pt": []
+      }
+    },
+    "12090": {
+      "log": "AtlasExpeditionNotable9_",
+      "name": "Expanding Territory",
+      "options": {
+        "en": [
+          ["10% chance for an additional Verisium Remnant Encounter"],
+          ["25% increased chance of Expedition Encounters"]
+        ],
+        "pt": [
+          ["10% de chance de um encontro de Vestígio de Verísio adicional"],
+          ["Chance de encontros da Expedição aumentada em 25%"]
+        ]
+      },
+      "requires": {
+        "en": [],
+        "pt": []
+      }
+    },
+    "14472": {
+      "log": "YellowShrinesMultichoice",
+      "name": "Fabled Showdown",
+      "options": {
+        "en": [
+          ["25% chance Shrine Buffs are reapplied when entering the Boss arena"],
+          [
+            "25% chance Shrine Buffs are instead applied to the Boss when activated, granting an additional reward"
+          ]
+        ],
+        "pt": [
+          ["25% de chance de os bônus de altar serem reaplicados ao entrar na arena do chefe"],
+          [
+            "25% de chance de que, ao ativar o altar, os bônus sejam aplicados ao chefe, concedendo uma recompensa adicional"
+          ]
+        ]
+      },
+      "hiddenStats": ["map shrine extra drops from boss [1]"],
+      "requires": {
+        "en": ["Applies to Level 70+ Areas", "Requires completing the Eastern or Western Gateway"],
+        "pt": [
+          "Aplica-se a áreas de nível 70+",
+          "É necessário concluir o Portal Ocidental ou Oriental"
+        ]
+      }
+    },
+    "16758": {
+      "log": "YellowGenericMonsterMultichoice",
+      "name": "The Journey Ahead",
+      "options": {
+        "en": [
+          ["10% increased Pack Size"],
+          ["25% increased Effectiveness of Monsters in your Maps"],
+          ["15% increased Rarity of Items found"]
+        ],
+        "pt": [
+          ["Tamanho do grupo aumentado em 10%"],
+          ["Efetividade de monstros em seus mapas aumentada em 25%"],
+          ["Raridade de itens encontrados aumentada em 15%"]
+        ]
+      },
+      "requires": {
+        "en": ["Applies to Level 70+ Areas", "Requires completing the Eastern or Western Gateway"],
+        "pt": [
+          "Aplica-se a áreas de nível 70+",
+          "É necessário concluir o Portal Ocidental ou Oriental"
+        ]
+      }
+    },
+    "20223": {
+      "log": "AtlasRitualNotable2",
+      "name": "Invigorated Sacrifices",
+      "options": {
+        "en": [
+          ["Revived monsters from Rituals have 5% reduced penalty to Tribute granted"],
+          [
+            "Skills from Ritual Altars deal 50% increased Damage",
+            "Ritual Altars offer 10% increased number of Favours"
+          ],
+          [
+            "Revived monsters from Rituals have 20% increased Toughness",
+            "and 10% increased Damage for each time they have been Revived",
+            "Revived monsters from Rituals have 50% reduced penalty to Tribute granted"
+          ]
+        ],
+        "pt": [
+          ["Monstros revividos nos rituais têm a penalidade de tributo concedido reduzida em 5%"],
+          [
+            "Habilidades dos Altares Ritualísticos causam dano aumentado em 50%",
+            "Altares Ritualísticos oferecem número de favores aumentado em 10%"
+          ],
+          [
+            "Monstros revividos nos rituais têm dureza aumentada em 20%",
+            "e dano aumentado em 10% a cada vez que foram revividos",
+            "Monstros revividos nos rituais têm a penalidade de tributo concedido reduzida em 50%"
+          ]
+        ]
+      },
+      "requires": {
+        "en": ["Requires defeating the Ritual Pinnacle Boss"],
+        "pt": ["É necessário derrotar o chefe supremo do Ritual"]
+      }
+    },
+    "21252": {
+      "log": "AtlasBreachNotable11_",
+      "name": "Diverse Control",
+      "options": {
+        "en": [],
+        "pt": []
+      },
+      "requires": {
+        "en": [],
+        "pt": []
+      }
+    },
+    "21420": {
+      "log": "AtlasDeliriumNotable10",
+      "name": "Recurring Nightmares",
+      "options": {
+        "en": [
+          ["Maps within the Delirium Fog have +30% additional Deliriousness"],
+          ["Delirium Fog spreads to +4 additional Maps"]
+        ],
+        "pt": [
+          ["Mapas dentro da névoa de Delírio têm +30% de Delírio adicional"],
+          ["A névoa de Delírio se espalha para +4 mapas"]
+        ]
+      },
+      "requires": {
+        "en": ["Requires defeating the Delirium Pinnacle Boss"],
+        "pt": ["É necessário derrotar o chefe supremo do Delírio"]
+      }
+    },
+    "23554": {
+      "log": "RedDivinityNotable",
+      "name": "Divine Power",
+      "options": {
+        "en": [],
+        "pt": []
+      },
+      "requires": {
+        "en": [
+          "Applies to Level 75+ Areas",
+          "Requires defeating the Precursor Fortress Pinnacle Boss"
+        ],
+        "pt": [
+          "Aplica-se a áreas de nível 75+",
+          "É necessário derrotar o chefe supremo da Fortaleza Precursora"
+        ]
+      }
+    },
+    "24620": {
+      "log": "AtlasBreachNotable13",
+      "name": "Sole Purpose",
+      "options": {
+        "en": [
+          ["100% increased damage of skills created"],
+          ["50% increased number of skills created"]
+        ],
+        "pt": [
+          ["Dano de habilidades criadas aumentado em 100%"],
+          ["Quantidade de habilidades criadas aumentada em 50%"]
+        ]
+      },
+      "requires": {
+        "en": ["Requires defeating the Breach Pinnacle Boss"],
+        "pt": ["É necessário derrotar o chefe supremo da Fenda"]
+      }
+    },
+    "25524": {
+      "log": "AtlasAbyssNotable9",
+      "name": "Vile Treasures",
+      "options": {
+        "en": [["Abyssal Eyes"], ["Omens"], ["Lineage Supports"]],
+        "pt": [["Olhos Abissais"], ["Presságios"], ["Reforços de Origem"]]
+      },
+      "requires": {
+        "en": [],
+        "pt": []
+      }
+    },
+    "26531": {
+      "log": "RedAzmeriSpiritMultichoice_",
+      "name": "Sacred Sap",
+      "options": {
+        "en": [
+          ["25% increased chance for Azmeri Spirits in your Maps to be Sacred Spirits"],
+          [
+            "Monsters Possessed by Sacred Spirits have 20% reduced chance to Release Spirits on death",
+            "When a Monster is Possessed by a Sacred Spirit it is also Possessed by another random Spirit"
+          ],
+          ["50% increased Azmeri Spirit empowerment when defeating Spirit-Influenced Monsters"]
+        ],
+        "pt": [
+          [
+            "Espíritos Azmeri em seus mapas têm uma chance aumentada em 25% de serem Espíritos Sagrados"
+          ],
+          [
+            "Monstros possuídos por Espíritos Sagrados têm uma chance reduzida em 20% de liberar espíritos ao morrer",
+            "Quando um monstro é possuído por um Espírito Sagrado, ele também é possuído por outro espírito aleatório"
+          ],
+          [
+            "Fortalecimento de Espírito Azmeri ao derrotar monstros influenciados por espírito aumentado em 50%"
+          ]
+        ]
+      },
+      "requires": {
+        "en": ["Applies to Level 75+ Areas", "Requires completing the Burning Monolith"],
+        "pt": ["Aplica-se a áreas de nível 75+", "É necessário concluir o Monólito Ardente"]
+      }
+    },
+    "26988": {
+      "log": "YellowEssencesMultichoice",
+      "name": "Crystalline Patterns",
+      "options": {
+        "en": [
+          ["Greater Essence of Battle and Perfect Essence of Battle"],
+          ["Greater Essence of Sorcery and Perfect Essence of Sorcery"],
+          ["Greater/Perfect Essence of Haste and Greater/Perfect Essence of Alacrity"],
+          ["Greater Essence of the Infinite and Perfect Essence of the Infinite"],
+          ["Greater Essence of Seeking and Perfect Essence of Seeking"],
+          ["Greater Essence of Opulence and Perfect Essence of Opulence"],
+          ["Greater Essence of Command and Perfect Essence of Command"]
+        ],
+        "pt": [
+          ["Essência de Batalha Superior e Essência de Batalha Perfeita"],
+          ["Essência de Feitiçaria Superior e Essência de Feitiçaria Perfeita"],
+          ["Essência de Aceleração Perfeita/Superior e Essência de Diligência Perfeita/Superior"],
+          ["Essência de Infinitude Superior e Essência de Infinitude Perfeita"],
+          ["Essência de Busca Superior e Essência de Busca Perfeita"],
+          ["Essência de Opulência Superior e Essência de Opulência Perfeita"],
+          ["Essência de Ordem Superior e Essência de Ordem Perfeita"]
+        ]
+      },
+      "requires": {
+        "en": ["Applies to Level 70+ Areas", "Requires completing the Eastern or Western Gateway"],
+        "pt": [
+          "Aplica-se a áreas de nível 70+",
+          "É necessário concluir o Portal Ocidental ou Oriental"
+        ]
+      }
+    },
+    "29245": {
+      "log": "AtlasBreachNotable2",
+      "name": "Growing Wealth",
+      "options": {
+        "en": [],
+        "pt": []
+      },
+      "requires": {
+        "en": [],
+        "pt": []
+      }
+    },
+    "30270": {
+      "log": "RedFaridunCityMultichoice",
+      "name": "History of the Faridun",
+      "options": {
+        "en": [["Desert"], ["Mountain"]],
+        "pt": [["Deserto"], ["Montanha"]]
+      },
+      "requires": {
+        "en": ["Applies to Level 75+ Areas", "Requires completing the Burning Monolith"],
+        "pt": ["Aplica-se a áreas de nível 75+", "É necessário concluir o Monólito Ardente"]
+      }
+    },
+    "32649": {
+      "log": "YellowPowerfulBossesLeagueMultichoice2",
+      "name": "Overlord's Domain",
+      "options": {
+        "en": [
+          ["1 additional Essences"],
+          ["A Summoning Circle", "Reactivation Runes"],
+          ["1 additional Rogue Exiles"]
+        ],
+        "pt": [
+          ["1 essências adicionais"],
+          ["Um Círculo de Invocação", "Runas de Reativação"],
+          ["1 Exilados Renegados adicionais"]
+        ]
+      },
+      "requires": {
+        "en": ["Applies to Level 70+ Areas", "Requires completing the Western Enigma Chamber"],
+        "pt": ["Aplica-se a áreas de nível 70+", "É necessário concluir a Câmara Enigma Ocidental"]
+      }
+    },
+    "33910": {
+      "log": "RedTowerNotable_",
+      "name": "Spires of the Precursors",
+      "options": {
+        "en": [],
+        "pt": []
+      },
+      "requires": {
+        "en": ["Applies to Level 75+ Areas", "Requires completing the Burning Monolith"],
+        "pt": ["Aplica-se a áreas de nível 75+", "É necessário concluir o Monólito Ardente"]
+      }
+    },
+    "35272": {
+      "log": "RedCleansedMultichoice",
+      "name": "Gift of the Cleansed",
+      "options": {
+        "en": [
+          [
+            "100% increased chance of Shrines",
+            "50% increased Effect of Buffs granted by Shrines",
+            "25% chance for Shrines to have an additional Effect"
+          ],
+          [
+            "100% increased chance of Summoning Circles",
+            "Summoning Circle Bosses have 25% chance to have an additional Monster Modifier",
+            "Summoning Circle Bosses with additional Monster Modifiers have a 5% chance to",
+            "drop a Fracturing Orb"
+          ],
+          [
+            "100% increased chance of Azmeri Spirits",
+            "100% increased chance for Azmeri Spirits to be Sacred Spirits",
+            "50% increased Azmeri Spirit empowerment when defeating Spirit-Influenced Monsters"
+          ]
+        ],
+        "pt": [
+          [
+            "Chance de encontrar altares aumentada em 100%",
+            "Duração do efeito dos bônus concedidos por altares aumentada em 50%",
+            "25% de chance de os altares terem um efeito adicional"
+          ],
+          [
+            "Chance de encontrar círculos de invocação aumentada em 100%",
+            "Chefes de círculo de invocação têm 25% de chance de ter 1 modificador de monstro adicional",
+            "Chefes de círculo de invocação com modificadores de monstro adicionais têm 5% de chance de",
+            "largar 1 Orbe Talhador"
+          ],
+          [
+            "Chance de encontrar Espíritos Azmeri aumentada em 100%",
+            "Espíritos Azmeri têm uma chance aumentada em 100% de serem Espíritos Sagrados",
+            "Fortalecimento de Espírito Azmeri ao derrotar monstros influenciados por espírito aumentado em 50%"
+          ]
+        ]
+      },
+      "requires": {
+        "en": ["Applies to Level 75+ Areas", "Requires completing the Burning Monolith"],
+        "pt": ["Aplica-se a áreas de nível 75+", "É necessário concluir o Monólito Ardente"]
+      }
+    },
+    "35469": {
+      "log": "AtlasAbyssNotable14__",
+      "name": "Lord of the Pit",
+      "options": {
+        "en": [
+          ["Abyss Pits are scattered throughout Areas with Abysses"],
+          ["Abyssal Monsters have 10% increased Effectiveness for each closed Pit, up to 100%"],
+          ["Abysses have a 20% chance to contain an additional Abyss"]
+        ],
+        "pt": [
+          ["Fossos Abissais estão espalhados por toda parte em áreas com abismos"],
+          ["Monstros abissais têm a efetividade aumentada em 10% por fosso fechado"],
+          ["Abismos têm 20% de chance de conter 1 Abismo adicional"]
+        ]
+      },
+      "requires": {
+        "en": [],
+        "pt": []
+      }
+    },
+    "35678": {
+      "log": "WhiteShrinesMultichoice_",
+      "name": "Divined Blessing",
+      "options": {
+        "en": [
+          ["15% increased Rarity of Items Dropped by Shrine Worshippers", "Seeking Shrines"],
+          ["15% increased Experience from Shrine Worshippers", "Enlightening Shrines"],
+          [
+            "Hits against Shrine Worshippers Gain 15% of Damage as Extra Chaos Damage",
+            "Gloom Shrines"
+          ]
+        ],
+        "pt": [
+          [
+            "Raridade de itens largados por adoradores de altares aumentada em 15%",
+            "Altares da Busca"
+          ],
+          [
+            "Ganho de experiência contra adoradores de altares aumentado em 15%",
+            "Altares Iluminadores"
+          ],
+          [
+            "Acertos contra adoradores de altares ganham 15% do dano como dano de caos adicional",
+            "Altares Sombrios"
+          ]
+        ]
+      },
+      "requires": {
+        "en": [],
+        "pt": []
+      }
+    },
+    "36527": {
+      "log": "YellowPowerfulBossesLeagueMultichoice1",
+      "name": "Overlord's Influence",
+      "options": {
+        "en": [
+          ["1 additional Strongboxes"],
+          ["1 additional Shrines"],
+          ["1 additional Azmeri Spirits"]
+        ],
+        "pt": [
+          ["1 caixas-forte adicionais"],
+          ["1 altares adicionais"],
+          ["1 Espíritos Azmeri adicionais"]
+        ]
+      },
+      "requires": {
+        "en": ["Applies to Level 70+ Areas", "Requires completing the Eastern Enigma Chamber"],
+        "pt": ["Aplica-se a áreas de nível 70+", "É necessário concluir a Câmara Enigma Oriental"]
+      }
+    },
+    "39487": {
+      "log": "WhiteAzmeriSpiritMultichoice",
+      "name": "Unseen Rivers",
+      "options": {
+        "en": [["Primal Spirits"], ["Wild Spirits"], ["Vivid Spirits"]],
+        "pt": [["Espíritos Primais"], ["Espíritos Selvagens"], ["Espíritos Vívidos"]]
+      },
+      "hiddenStats": [
+        "map monster dropped item rarity permyriad if possessed by primal [1500]",
+        "map monster dropped item rarity permyriad if possessed by vivid [1500]",
+        "map monster dropped item rarity permyriad if possessed by wild [1500]",
+        "map sacred spirit chance +% hidden [33]"
+      ],
+      "requires": {
+        "en": [],
+        "pt": []
+      }
+    },
+    "39561": {
+      "log": "AtlasRitualNotable6",
+      "name": "Traveller's Woe",
+      "options": {
+        "en": [["Contaminated"], ["Infested"], ["Tainted"], ["Smothered"], ["Sapping"]],
+        "pt": [["Contaminado"], ["Infestado"], ["Maculado"], ["Sufocado"], ["Desgastado"]]
+      },
+      "hiddenStats": ["map ritual type queen chance +% [20]"],
+      "requires": {
+        "en": [],
+        "pt": []
+      }
+    },
+    "39795": {
+      "log": "YellowBiomeMultichoice4",
+      "name": "Mountain Mastery",
+      "options": {
+        "en": [
+          ["60% increased Quantity of Tablets found"],
+          ["60% increased Quantity of Runes found"],
+          ["8% increased Rarity of Items found"]
+        ],
+        "pt": [
+          ["Quantidade de tábuas encontradas aumentada em 60%"],
+          ["Quantidade de runas encontradas aumentada em 60%"],
+          ["Raridade de itens encontrados aumentada em 8%"]
+        ]
+      },
+      "requires": {
+        "en": ["Applies to Level 75+ Areas", "Requires completing the Burning Monolith"],
+        "pt": ["Aplica-se a áreas de nível 75+", "É necessário concluir o Monólito Ardente"]
+      }
+    },
+    "42673": {
+      "log": "AtlasExpeditionNotable2_",
+      "name": "Double or Nothing",
+      "options": {
+        "en": [
+          ["25% chance to add an additional Runic Modifier"],
+          ["Will not add Runic Modifiers"],
+          ["Adds a single Runic Modifier (no change)"]
+        ],
+        "pt": [
+          ["25% de chance de adicionar 1 modificador rúnico adicional"],
+          ["Não adicionará modificadores rúnicos"],
+          ["Adiciona um único modificador rúnico (sem alterações)"]
+        ]
+      },
+      "requires": {
+        "en": [],
+        "pt": []
+      }
+    },
+    "45387": {
+      "log": "RedEssencesMultichoice",
+      "name": "Corrupted Lattices",
+      "options": {
+        "en": [
+          [
+            "Corrupting Essences cannot immediately release the Monster and will always change their Essences"
+          ],
+          ["Monsters Released from Corrupted Essences have 25% chance to be Duplicated"],
+          ["Corrupting Essences Corrupts them an additional time"],
+          [
+            "When Corrupting Essences would release Rare Monsters they are instead immediately killed"
+          ]
+        ],
+        "pt": [
+          [
+            "Ao corromper essências, elas não podem libertar o monstro imediatamente e ele sempre têm suas essências alteradas"
+          ],
+          ["Monstros libertados de essências corrompidas têm 25% de chance de serem duplicados"],
+          ["Ao corromper essências, elas são corrompidas mais uma vez"],
+          [
+            "Agora, se a corrupção de essências liberar monstros raros, eles serão mortos imediatamente"
+          ]
+        ]
+      },
+      "requires": {
+        "en": ["Applies to Level 75+ Areas", "Requires completing the Burning Monolith"],
+        "pt": ["Aplica-se a áreas de nível 75+", "É necessário concluir o Monólito Ardente"]
+      }
+    },
+    "45795": {
+      "log": "YellowAzmeriSpiritMultichoice",
+      "name": "On the Wind",
+      "options": {
+        "en": [
+          ["Azmeri Spirits have 50% increased Movement Speed"],
+          ["Azmeri Spirits no longer dematerialise when there are no players nearby"],
+          [
+            "Natural Azmeri Spirits are trapped in brambles and cannot Influence monsters until they are released"
+          ]
+        ],
+        "pt": [
+          ["Espíritos Azmeri têm a velocidade de movimento aumentada em 50%"],
+          ["Espíritos Azmeri não se desmaterializam mais quando não há jogadores por perto"],
+          [
+            "Espíritos Azmeri naturais estão aprisionados em espinheiros e não podem influenciar monstros até serem libertados"
+          ]
+        ]
+      },
+      "requires": {
+        "en": ["Applies to Level 70+ Areas", "Requires completing the Eastern or Western Gateway"],
+        "pt": [
+          "Aplica-se a áreas de nível 70+",
+          "É necessário concluir o Portal Ocidental ou Oriental"
+        ]
+      }
+    },
+    "45829": {
+      "log": "RedCityMultichoice",
+      "name": "History of the Precursors",
+      "options": {
+        "en": [
+          [
+            "An additional Tablet may be used",
+            "25% reduced effect of Explicit Modifiers on Tablets"
+          ],
+          [
+            "Defeat 5 Powerful Map Bosses to cause the Citadel Boss to reach their Pinnacle of Power"
+          ],
+          [
+            "Every second map completed gathers a Fragment of Precursor Power within the Citadel",
+            "Defeating Citadel Bosses adds a League or Content modifier to a surrounding non-City Area for each Fragment of Precursor Power gathered"
+          ]
+        ],
+        "pt": [
+          [
+            "Uma tábua adicional pode ser usada",
+            "Efeito dos modificadores explícitos das tábuas reduzido em 25%"
+          ],
+          [
+            "Derrote 5 chefes de mapa poderosos para fazer com que o chefe da cidadela alcance seu Ápice do Poder"
+          ],
+          [
+            "Completar dois mapas adiciona um Fragmento de Poder Precursor à cidadela",
+            "Derrotar o chefe da cidadela adiciona uma liga ou um modificador de conteúdo a uma área próxima que não seja uma cidade para cada Fragmento de Poder Precursor adicionado"
+          ]
+        ]
+      },
+      "requires": {
+        "en": ["Applies to Level 75+ Areas", "Requires completing the Burning Monolith"],
+        "pt": ["Aplica-se a áreas de nível 75+", "É necessário concluir o Monólito Ardente"]
+      }
+    },
+    "49430": {
+      "log": "YellowBiomeMultichoice5",
+      "name": "Swamp Mastery",
+      "options": {
+        "en": [
+          ["30% chance Chaos Orbs drop as Exalted Orbs"],
+          ["15% chance Exalted Orbs drop as Chaos Orbs"],
+          ["8% increased Pack Size"]
+        ],
+        "pt": [
+          ["30% de chance de os Orbes do Caos surgirem como Orbes Exaltados"],
+          ["15% de chance de os Orbes Exaltados surgirem como Orbes do Caos"],
+          ["Tamanho do grupo aumentado em 8%"]
+        ]
+      },
+      "requires": {
+        "en": ["Applies to Level 75+ Areas", "Requires completing the Burning Monolith"],
+        "pt": ["Aplica-se a áreas de nível 75+", "É necessário concluir o Monólito Ardente"]
+      }
+    },
+    "51877": {
+      "log": "AtlasExpeditionNotable6",
+      "name": "Calculated Investment",
+      "options": {
+        "en": [
+          ["25% chance Verisium Remnants count as affected by a Power Rune"],
+          ["5% increased Experience from Monsters per Runic Modifier"],
+          ["1% increased Quantity of Items dropped by Monsters per Runic Modifier"]
+        ],
+        "pt": [
+          [
+            "25% de chance de os Vestígios de Verísio serem considerados afetados por uma Runa do Poder"
+          ],
+          ["Experiência recebida dos monstros aumentada em 5% por modificador rúnico"],
+          ["Quantidade de itens largados por monstros aumentada em 1% por modificador rúnico"]
+        ]
+      },
+      "requires": {
+        "en": [],
+        "pt": []
+      }
+    },
+    "52474": {
+      "log": "YellowMagicMultichoice_",
+      "name": "Evolving Throngs",
+      "options": {
+        "en": [
+          ["Magic Monster Packs have 25% chance to have an additional Modifier"],
+          ["30% increased Magic Pack Size"]
+        ],
+        "pt": [
+          ["Grupos de monstros mágicos têm 25% de chance de ter 1 modificador adicional"],
+          ["Tamanho de grupos mágicos aumentado em 30%"]
+        ]
+      },
+      "requires": {
+        "en": ["Applies to Level 70+ Areas", "Requires completing the Eastern or Western Gateway"],
+        "pt": [
+          "Aplica-se a áreas de nível 70+",
+          "É necessário concluir o Portal Ocidental ou Oriental"
+        ]
+      }
+    },
+    "52868": {
+      "log": "AtlasBreachNotable10",
+      "name": "Flesh Flower",
+      "options": {
+        "en": [],
+        "pt": []
+      },
+      "requires": {
+        "en": ["Requires defeating Vruun"],
+        "pt": ["É necessário derrotar Vruun"]
+      }
+    },
+    "52933": {
+      "log": "AtlasExpeditionNotable7_",
+      "name": "Steady Development",
+      "options": {
+        "en": [["Remnant"], ["Explosive"]],
+        "pt": [["Vestígio"], ["Explosivo"]]
+      },
+      "requires": {
+        "en": [],
+        "pt": []
+      }
+    },
+    "53248": {
+      "log": "AtlasBreachNotable4",
+      "name": "Exquisite Design",
+      "options": {
+        "en": [],
+        "pt": []
+      },
+      "requires": {
+        "en": [],
+        "pt": []
+      }
+    },
+    "54111": {
+      "log": "YellowBiomeMultichoice1",
+      "name": "Desert Mastery",
+      "options": {
+        "en": [
+          ["20% chance base Regal Orbs drop as Alchemy Orbs"],
+          ["20% chance Alchemy Orbs drop as base Regal Orbs"],
+          ["10% increased Effectiveness of Monsters"]
+        ],
+        "pt": [
+          ["20% de chance de os Orbes Reais base surgirem como Orbes da Alquimia"],
+          ["20% de chance de os Orbes da Alquimia surgirem como Orbes Reais base"],
+          ["Efetividade de monstros aumentada em 10%"]
+        ]
+      },
+      "requires": {
+        "en": ["Applies to Level 75+ Areas", "Requires completing the Burning Monolith"],
+        "pt": ["Aplica-se a áreas de nível 75+", "É necessário concluir o Monólito Ardente"]
+      }
+    },
+    "54245": {
+      "log": "RedEzomyteCityMultichoice__",
+      "name": "History of the Ezomytes",
+      "options": {
+        "en": [["Grass"], ["Swamp"]],
+        "pt": [["Relva"], ["Pântano"]]
+      },
+      "requires": {
+        "en": ["Applies to Level 75+ Areas", "Requires completing the Burning Monolith"],
+        "pt": ["Aplica-se a áreas de nível 75+", "É necessário concluir o Monólito Ardente"]
+      }
+    },
+    "54341": {
+      "log": "WhiteStoneCircleMultichoice",
+      "name": "Blood on the Stones",
+      "options": {
+        "en": [
+          ["Summoning Circle Bosses are Powerful"],
+          ["Summoning Circle Runes are guarded by 2 Packs of Random Monsters"]
+        ],
+        "pt": [
+          ["Chefes de círculo de invocação são poderosos"],
+          ["Runas de círculo de invocação são guardadas por 2 grupos de monstros aleatórios"]
+        ]
+      },
+      "requires": {
+        "en": [],
+        "pt": []
+      }
+    },
+    "55675": {
+      "log": "YellowLeagueWeightingMultichoice_",
+      "name": "The Chosen Path",
+      "options": {
+        "en": [
+          ["Strongboxes"],
+          ["Shrines"],
+          ["Azmeri Spirits"],
+          ["Rogue Exiles"],
+          ["Essences"],
+          ["Summoning Circles"]
+        ],
+        "pt": [
+          ["Caixas-forte"],
+          ["Altares"],
+          ["Espíritos Azmeri"],
+          ["Exilados Renegados"],
+          ["Essências"],
+          ["Círculos de Invocação"]
+        ]
+      },
+      "requires": {
+        "en": [
+          "Applies to Level 70+ Areas",
+          "Requires completing the Western or Eastern Enigma Chamber"
+        ],
+        "pt": [
+          "Aplica-se a áreas de nível 70+",
+          "É necessário concluir a Câmara Enigma Oriental ou Ocidental"
+        ]
+      }
+    },
+    "57514": {
+      "log": "AtlasBreachNotable6",
+      "name": "Shape the Chains",
+      "options": {
+        "en": [
+          ["30% increased Effectiveness of Rare Breach Monsters"],
+          ["Breaches have 20% reduced Pack Size", "20% increased Effectiveness of Breach Monsters"],
+          ["Breaches have 15% increased Pack Size"]
+        ],
+        "pt": [
+          ["Efetividade de monstros raros da Fenda aumentada em 30%"],
+          [
+            "Fendas têm o tamanho dos grupos reduzido em 20%",
+            "Efetividade de monstros da Fenda aumentada em 20%"
+          ],
+          ["Fendas têm o tamanho dos grupos aumentado em 15%"]
+        ]
+      },
+      "requires": {
+        "en": [],
+        "pt": []
+      }
+    },
+    "58273": {
+      "log": "YellowExceptionalNotable",
+      "name": "Environment of the Exceptional",
+      "options": {
+        "en": [],
+        "pt": []
+      },
+      "requires": {
+        "en": ["Applies to Level 75+ Areas", "Requires completing the Burning Monolith"],
+        "pt": ["Aplica-se a áreas de nível 75+", "É necessário concluir o Monólito Ardente"]
+      }
+    },
+    "59874": {
+      "log": "AtlasAbyssNotable17",
+      "name": "Armaments of Evil",
+      "options": {
+        "en": [
+          ["Add a Desecrated Modifier"],
+          ["10% chance to add 2 Desecrated Modifiers"],
+          ["Guarantee maximum Sockets"]
+        ],
+        "pt": [
+          ["Adiciona um modificador profanado"],
+          ["10% de chance de adicionar 2 modificadores profanados"],
+          ["Garante o máximo de encaixes"]
+        ]
+      },
+      "requires": {
+        "en": ["Requires closing the Northern Abyssal Wounds"],
+        "pt": ["É necessário fechar as Feridas Abissais do Norte"]
+      }
+    },
+    "62587": {
+      "log": "RedCorruptedMultichoice_",
+      "name": "Heart of Corruption",
+      "options": {
+        "en": [
+          ["100% increased chance of Rogue Exiles", "Rogue Exiles are Corrupted"],
+          [
+            "100% increased chance of Essences",
+            "Essence Monsters in Corruption Areas have an additional Essence"
+          ],
+          [
+            "100% increased chance of Strongboxes",
+            "Strongboxes are Rare, Corrupted and have maximum Modifiers",
+            "Strongboxes have 2% increased Item Quantity per Modifier"
+          ]
+        ],
+        "pt": [
+          [
+            "Chance de conter Exilados Renegados aumentada em 100%",
+            "Exilados Renegados são corrompidos"
+          ],
+          [
+            "Chance de encontrar essências aumentada em 100%",
+            "Monstros de essência em áreas de corrupção têm 1 essência adicional"
+          ],
+          [
+            "Chance de encontrar caixas-forte aumentada em 100%",
+            "Caixas-forte são raras, corrompidas e têm modificadores máximos",
+            "Caixas-forte têm a quantidade de itens aumentada em 2% por modificador"
+          ]
+        ]
+      },
+      "requires": {
+        "en": ["Applies to Level 75+ Areas", "Requires completing the Burning Monolith"],
+        "pt": ["Aplica-se a áreas de nível 75+", "É necessário concluir o Monólito Ardente"]
+      }
+    },
+    "63810": {
+      "log": "WhiteEssencesMultichoice_",
+      "name": "Essence Dowsing",
+      "options": {
+        "en": [
+          ["Greater Essence of the Body and Perfect Essence of the Body"],
+          ["Greater Essence of the Mind and Perfect Essence of the Mind"],
+          ["Greater Essence of Enhancement and Perfect Essence of Enhancement"],
+          ["Greater Essence of Abrasion and Perfect Essence of Abrasion"],
+          ["Greater/Perfect Essence of Flames and Greater/Perfect Essence of Insulation"],
+          ["Greater/Perfect Essence of Ice and Greater/Perfect Essence of Thawing"],
+          ["Greater/Perfect Essence of Electricity and Greater/Perfect Essence of Grounding"],
+          ["Greater Essence of Ruin and Perfect Essence of Ruin"]
+        ],
+        "pt": [
+          ["Essência de Corpo Superior e Essência de Corpo Perfeita"],
+          ["Essência de Mente Superior e Essência de Mente Perfeita"],
+          ["Essência de Melhoramento Superior e Essência de Melhoramento Perfeita"],
+          ["Essência de Escoriação Superior e Essência de Escoriação Perfeita"],
+          ["Essência de Chamas Perfeita/Superior e Essência de Isolamento Perfeita/Superior"],
+          ["Essência de Gelo Perfeita/Superior/ e Essência de Descongelamento Perfeita/Superior"],
+          [
+            "Essência de Eletricidade Perfeita/Superior e Essência de Aterramento Perfeita/Superior"
+          ],
+          ["Essência de Ruína Superior e Essência de Ruína Perfeita"]
+        ]
+      },
+      "requires": {
+        "en": [],
+        "pt": []
+      }
+    },
+    "63846": {
+      "log": "AtlasBreachNotable5",
+      "name": "Tear Open the Rift",
+      "options": {
+        "en": [
+          ["Consume an additional Breachstone to add Modifiers to all revealed Maps"],
+          ["Add a Modifier to one revealed Map"]
+        ],
+        "pt": [
+          [
+            "Consome 1 Pedra de Fenda adicional para adicionar modificadores a todos os mapas revelados"
+          ],
+          ["Adiciona um modificador a um mapa revelado"]
+        ]
+      },
+      "requires": {
+        "en": ["Requires defeating the Breach Pinnacle Boss"],
+        "pt": ["É necessário derrotar o chefe supremo da Fenda"]
+      }
+    },
+    "64253": {
+      "log": "YellowRogueExilesMultichoice",
+      "name": "Legendary Duels",
+      "options": {
+        "en": [["Weapons"], ["Armour"], ["Jewellery"]],
+        "pt": [["Armas"], ["Armaduras"], ["Pedrarias"]]
+      },
+      "requires": {
+        "en": ["Applies to Level 70+ Areas", "Requires completing the Eastern or Western Gateway"],
+        "pt": [
+          "Aplica-se a áreas de nível 70+",
+          "É necessário concluir o Portal Ocidental ou Oriental"
+        ]
+      }
+    },
+    "64675": {
+      "log": "RedVaalCityMultichoice",
+      "name": "History of the Vaal",
+      "options": {
+        "en": [["Forest"], ["Water"]],
+        "pt": [["Floresta"], ["Água"]]
+      },
+      "requires": {
+        "en": ["Applies to Level 75+ Areas", "Requires completing the Burning Monolith"],
+        "pt": ["Aplica-se a áreas de nível 75+", "É necessário concluir o Monólito Ardente"]
+      }
+    },
+    "64838": {
+      "log": "YellowRareMultichoice__",
+      "name": "Nemesis Rising",
+      "options": {
+        "en": [
+          ["25% increased Effectiveness of Rare Monsters in your Maps"],
+          ["Rare Monsters have 50% increased chance of Monster Modifiers"],
+          [
+            "Rare Monster Packs in your Maps have a 75% increased chance to have an Additional Rare Monster"
+          ],
+          ["15% increased Rarity of Items Dropped by Rare Monsters"]
+        ],
+        "pt": [
+          ["Efetividade de monstros raros em seus mapas aumentada em 25%"],
+          ["Monstros raros têm uma chance aumentada em 50% de ter modificadores de monstro"],
+          [
+            "Grupos de monstros raros em seus mapas têm 75% de chance de ter 1 monstro raro adicional"
+          ],
+          ["Raridade de itens largados por monstros raros aumentada em 15%"]
+        ]
+      },
+      "requires": {
+        "en": ["Applies to Level 70+ Areas", "Requires completing the Eastern or Western Gateway"],
+        "pt": [
+          "Aplica-se a áreas de nível 70+",
+          "É necessário concluir o Portal Ocidental ou Oriental"
+        ]
+      }
+    }
+  }
+}

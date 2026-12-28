@@ -1,5 +1,6 @@
 import type { ClassNameId } from '../../../shared/poe2/class-names'
 import type { AreaLine } from './area-lines'
+import type { AtlasLine } from './atlas-lines'
 import type { PointMove } from './character-thread'
 import type { Reached } from './reached'
 
@@ -67,6 +68,8 @@ export type Rebuilt = {
   readonly setsGiven: ReadonlyMap<string, number>
   /** The areas that took somebody further. */
   readonly usefulAreas: ReadonlySet<AreaLine>
+  /** The points of the Atlas in the order of the log; `who` is null when it never told whose. */
+  readonly atlas: readonly { readonly line: AtlasLine; readonly who: string | null }[]
   /** Of those who reached a level, the ones that may be the person: the rest need not be kept. */
   readonly people: ReadonlySet<string>
   /** Who the one played last is among those the log names; null while that is not sure. */

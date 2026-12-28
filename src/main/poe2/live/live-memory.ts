@@ -8,6 +8,7 @@ import { isGainLine, type GainLine } from './set-gains'
 import { eraseFromCopies } from '../saved-data/erase-from-copies'
 import { isHeld, readText } from '../saved-data/held-files'
 import { LIVE_FILE, LIVE_OFF_FILE } from '../saved-data/saved-files'
+import { isKeptAtlasLines, type KeptAtlasLines } from './atlas-lines'
 import { isAreaLine, type AreaLine } from './area-lines'
 import { isLevelSeen, type LevelsSeen } from './level-seen'
 import type { LogEvent } from './log-lines'
@@ -37,6 +38,8 @@ export type LiveMemory = {
   /** The points the campaign gave for the sets of weapons. Missing in a file from before that: then the
    *  log is read once more for them. */
   readonly gains?: readonly GainLine[]
+  /** The points of the Atlas. Missing in a file from before 0.10, apart as the areas are. */
+  readonly atlas?: KeptAtlasLines
   readonly answers: LiveAnswers
   /** By character: how many points the person said it has. Missing in a file from before that. */
   readonly counts?: Readonly<Record<string, SaidCount>>
@@ -108,7 +111,7 @@ export async function readMemory(folder: string): Promise<LiveMemory | null> {
     if (!isWhole) {
       return newMemory()
     }
-    const { ai, areas, counts, gains, levels, marks, rooms, said, untold, ...rest } = saved
+    const { ai, areas, atlas, counts, gains, levels, marks, rooms, said, untold, ...rest } = saved
     const read = roomsIn(rooms)
     return {
       ...rest,
@@ -116,6 +119,7 @@ export async function readMemory(folder: string): Promise<LiveMemory | null> {
       ...(typeof ai === 'boolean' && { ai }),
       ...(Array.isArray(gains) && gains.every(isGainLine) && { gains }),
       ...(Array.isArray(areas) && { areas: areas.filter(isAreaLine) }),
+      ...(isKeptAtlasLines(atlas) && { atlas }),
       ...(isSaidBuild(said) && { said }),
       ...(isRecord(counts) && Object.values(counts).every(isSaidCount) && { counts }),
       ...(isRecord(marks) && Object.values(marks).every(isMarkList) && { marks }),

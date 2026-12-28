@@ -1,5 +1,6 @@
 import type { Poe2Build } from '../../../shared/poe2/build'
 import { LIVE_OFF, type LiveState, type LiveTrouble } from '../../../shared/poe2/live'
+import type { AtlasIds } from './atlas-lines'
 import { levelFollower } from './level-follower'
 import type { LiveDesk } from './live-desk-type'
 import type { Outside } from './live-outside'
@@ -7,12 +8,11 @@ import { forgetMarks, saveMemory, turnOff, type LiveMemory } from './live-memory
 import { onceFree, openMemory, openOrTurnOn } from './open-memory'
 import { stampOf } from './log-overlap'
 import { missedByAi } from './missed-by-ai'
-import { toKeep } from './memory-to-keep'
+import { afterReading, toKeep } from './memory-to-keep'
 import { lookAgain } from './look-again'
 import { LogWatch } from './log-watch'
 import { answerTo, withAnswer, type PersonAnswer } from './person-answer'
 import { stateOf, type Picked } from './state-of-desk'
-import { inTime } from './set-gains'
 import { isToKeep, readNewEvents } from './new-events'
 import { OddLines } from './odd-lines'
 import { oneAtATime } from './one-at-a-time'
@@ -20,7 +20,7 @@ import { withMarks } from './marked-points'
 import { marksDesk } from './marks-desk'
 import type { PassivePoints } from './passive-points'
 import { PlaySession } from './play-session'
-import { rebuildCharacters } from './rebuild-characters'
+import { rebuildFrom } from './rebuild-characters'
 import type { Rebuilt, RebuiltCharacter } from './rebuilt'
 import { sayBuild } from './said-build'
 import { settled } from './said-count'
@@ -33,6 +33,7 @@ const FAILURES_TO_TELL = 3
 export function createLiveDesk(outside: Outside): LiveDesk {
   let memory: LiveMemory | null = null
   let points: PassivePoints | null = null
+  let atlas: AtlasIds | null = null
   /** What the log alone tells, and the same with what the person marked. */
   let read: Rebuilt | null = null
   let rebuilt: Rebuilt | null = null
@@ -72,7 +73,10 @@ export function createLiveDesk(outside: Outside): LiveDesk {
 
   const missed = missedByAi(() => tell())
   const state = (): LiveState => ({
-    ...stateOf({ memory, rebuilt, points, build, isReading, trouble, switched, picked }, levels),
+    ...stateOf(
+      { memory, rebuilt, points, atlas, build, isReading, trouble, switched, picked },
+      levels
+    ),
     ...(memory && !isReading && session.part(rebuilt)),
     ...missed.part(memory)
   })
@@ -87,8 +91,7 @@ export function createLiveDesk(outside: Outside): LiveDesk {
   }
 
   function rebuild(kept: LiveMemory, known: PassivePoints): Rebuilt {
-    const { events, answers, areas, gains } = kept
-    read = rebuildCharacters(events, known, answers, inTime(areas ?? [], gains ?? []))
+    read = rebuildFrom(kept, known)
     rebuilt = withMarks(read, kept.marks, known)
     return read
   }
@@ -109,19 +112,15 @@ export function createLiveDesk(outside: Outside): LiveDesk {
 
   /** Everything written since the last time. */
   async function readOn(kept: LiveMemory, log: string, known: PassivePoints): Promise<boolean> {
-    const read = await readNewEvents(kept, log, known, () => isWanted)
+    const read = await readNewEvents(kept, log, known, atlas, () => isWanted)
     if (!read) {
       return false
     }
     odd.hear(read.heard, known, kept.events)
     const before = shown()?.key
-    const next = { ...kept, log, place: read.place }
-    if (isToKeep(read, kept, log)) {
-      const { areas, events, gains } = read
-      await keep(
-        { ...next, ...(areas.length > 0 && { areas }), gains, events: events ?? kept.events },
-        known
-      )
+    const next = afterReading(kept, log, read, atlas)
+    if (isToKeep(read, kept, log) || next.atlas !== kept.atlas) {
+      await keep(next, known)
       switched = switchOf(before, rebuilt) ?? switched
     } else {
       memory = next
@@ -161,6 +160,7 @@ export function createLiveDesk(outside: Outside): LiveDesk {
       rebuild(memory, points)
     }
     const log = await watch.logFrom(memory.log)
+    atlas ??= log || memory.atlas ? ((await outside.loadAtlas?.()) ?? null) : null
     if (!log) {
       // With the game closed there is nothing to miss, and nothing for the person to do.
       const isMissed = trouble === 'wrong-folder' || (await watch.shouldBeThere())

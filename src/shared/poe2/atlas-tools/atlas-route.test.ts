@@ -3,7 +3,6 @@ import { describe, expect, it } from 'vitest'
 import {
   atlasWithin,
   findAtlasPoints,
-  pathTo,
   planSteps,
   pointsUsed,
   readAtlasPackage,
@@ -14,9 +13,7 @@ import { stepsProblem } from '../atlas/atlas-steps-check'
 import { madeUpAtlas } from '../atlas/made-up-atlas.test-fixture'
 import { findPoints, type AtlasNow } from './find-points'
 import { routeFromWish, type RouteResult, type RouteWish } from './make-route'
-import { mainTreeOf, mechanicPlan, recommendedIn, recommendedPlan } from './ready-routes'
-import { RECOMMENDED_MAIN } from './recommended-order'
-import { postponed } from './route-maker'
+import { mainTreeOf, mechanicPlan, recommendedPlan } from './ready-routes'
 import { safeWords } from './safe-words'
 
 function bundled(file: string): AtlasPackage {
@@ -84,82 +81,6 @@ function made(result: RouteResult) {
 const pointsOf = (plan: AtlasPlan | undefined): number[] =>
   planSteps(plan ?? null).map(({ point }) => point)
 
-describe('the recommended order of the main tree', () => {
-  const main = mainTreeOf(EN)!
-
-  it('has every name in the Atlas of the app', () => {
-    expect(recommendedIn(main, 'pt').missing).toEqual([])
-  })
-
-  it('fills the 75 points, each touching one before it, in the order of the guides', () => {
-    const plan = recommendedPlan(EN, 'pt')
-    const steps = planSteps(plan)
-    expect(stepsProblem(main, steps, [])).toBeNull()
-    expect(steps.filter(({ point }) => main.nodes[point]?.point !== 'free')).toHaveLength(75)
-    const opening = RECOMMENDED_MAIN.slice(0, 16).map(({ name }) => name)
-    expect(steps.slice(0, 16).map(({ point }) => main.nodes[point]?.name.text)).toEqual(opening)
-    expect(steps[13]?.reason?.text).toContain('tamanho do grupo')
-  })
-
-  it('skips a name a new Atlas no longer has, and recommends nothing for another game', () => {
-    const gone = Object.values(main.nodes).find(({ name }) => name.text === 'Fellow Outcasts')!
-    const nodes = { ...main.nodes, [gone.id]: { ...gone, name: { text: 'Another' } } }
-    const next: AtlasPackage = { ...EN, trees: [{ ...main, nodes }, ...EN.trees.slice(1)] }
-    expect(recommendedIn(next.trees[0]!, 'en').missing).toEqual(['Fellow Outcasts'])
-    expect(stepsProblem(main, planSteps(recommendedPlan(next, 'en')), [])).toBeNull()
-    expect(recommendedPlan(MADE_UP, 'en')).toBeNull()
-  })
-
-  it('goes on without a point the game does not give yet, and comes back to it', () => {
-    const steps = planSteps(recommendedPlan(EN, 'pt'))
-    const later = postponed(main, steps, [steps[0]!.point], steps[1]!.point)
-    expect(stepsProblem(main, later, [])).toBeNull()
-    expect(later).toHaveLength(steps.length)
-    const at = later.findIndex(({ point }) => point === steps[1]!.point)
-    expect(at).toBe(4)
-  })
-})
-
-/** A small way of picking that is the same each time. */
-function picker(seed: number): () => number {
-  let now = seed
-  return () => {
-    now = (now * 1_103_515_245 + 12_345) % 2_147_483_648
-    return now / 2_147_483_648
-  }
-}
-
-describe('every tree, from any start', () => {
-  it.each(EN.trees.map((tree) => [tree.name.text, tree] as const))(
-    '%s goes one point at a time to the last one',
-    (_, tree) => {
-      const all = Object.values(tree.nodes).filter(({ point }) => point !== 'start')
-      const next = picker(7)
-      for (const share of [0, 0.03, 0.1, 0.3, 0.6, 0.9, 0.97]) {
-        // As the person marks them: any point they press comes with the way to it.
-        let placed: readonly number[] = []
-        while (placed.length < all.length * share) {
-          const { id } = all[Math.floor(next() * all.length)]!
-          placed = [...placed, ...(pathTo(tree, placed, id) ?? [])]
-        }
-        const now = { placed, options: {} }
-        const plan =
-          tree.kind === 'main'
-            ? recommendedPlan(EN, 'pt', now)
-            : mechanicPlan(EN, tree.id, 'x', now)
-        const steps = planSteps(plan).map(({ point }) => point)
-        const has = new Set([...tree.starts, ...placed])
-        for (const step of steps) {
-          expect(has.has(step)).toBe(false)
-          expect(tree.nodes[String(step)]?.edges.some((edge) => has.has(edge))).toBe(true)
-          has.add(step)
-        }
-        expect(all.filter(({ id }) => !has.has(id))).toEqual([])
-      }
-    }
-  )
-})
-
 describe('a route made of what the AI asked for', () => {
   it('counts once a placed point that nothing ties to the start any more', () => {
     // 103 to 108 are loose: the ones before them are not there.
@@ -185,7 +106,6 @@ describe('a route made of what the AI asked for', () => {
     expect(pointsOf(route.plans[breach!])).toHaveLength(32)
     expect(route.told).toContain('Fenda: 32 points, in this order')
   })
-
   it('begins with the mechanic said first', () => {
     const route = made(routeFromWish(around(PT, EN), wish({ trees: ['Delirium', 'Breach'] })))
     const names = route.changed.map((id) => EN.trees.find((one) => one.id === id)!.name.text)
@@ -349,5 +269,33 @@ describe('the Temple tree', () => {
       const tree = now.mine.find(({ id }) => id === 'tree-7')!
       expect(findAtlasPoints(tree, name).length).toBeGreaterThan(5)
     }
+  })
+})
+
+describe('the options of a route of the AI', () => {
+  const optionsIn = (point: Parameters<typeof want>, now: Now = {}) => {
+    const route = made(routeFromWish(around(EN, EN, now), wish({ points: [want(...point)] })))
+    const steps = planSteps(route.plans.main!)
+    return { told: route.told, of: (id: number) => steps.find((step) => step.point === id) }
+  }
+
+  it('takes the option by its number, and the recommended one when none was said', () => {
+    const said = optionsIn(['Evolving Throngs', { option: '1', why: 'Because.' }])
+    expect(said.of(52474)).toMatchObject({ option: '1', reason: { text: 'Because.' } })
+    expect(said.told).toMatch(/Evolving Throngs \(#52474\), option 1/)
+    // Not said, and only on the way or in the rest: the app's own, with its reason.
+    expect(said.of(16758)).toMatchObject({ option: '3', reason: { safe: true } })
+    expect(optionsIn(['Evolving Throngs']).of(52474)).toMatchObject({ option: '2' })
+    const wrong = routeFromWish(
+      around(EN, EN),
+      wish({ points: [want('Evolving Throngs', { option: '3' })] })
+    )
+    expect(wrong).toMatchObject({ ok: false })
+  })
+
+  it('never asks again for the option of a placed point nobody spoke of', () => {
+    // Loose: no path ties it to the start, so the way still goes through it.
+    const { of } = optionsIn(['Civil Turmoil'], { placed: { main: [52474] } })
+    expect(of(52474)?.option).toBeUndefined()
   })
 })

@@ -79,7 +79,11 @@ export function CopiedBrief(props: {
                 {said.answer}
               </h3>
               <ShortValue card={card} texts={texts} />
-              {text ? <p title={text}>{text}</p> : null}
+              {text ? (
+                <p title={text} data-missed={result.missed.length > 0 || undefined}>
+                  {text}
+                </p>
+              ) : null}
               {result.also ? <p>{sayAlso(result.also, texts).title}</p> : null}
               <LastLine card={card} texts={texts} />
               {gesture?.is === 'not-kept' ? (

@@ -88,7 +88,8 @@ for (const id of ['playing', 'playingPair', 'second']) {
         for (const spot of seen) {
           seenSets.add(spot.set)
           const color = spot.set === '1' ? ONE : spot.set === '2' ? TWO : null
-          if (color) {
+          // The next one is the lit point itself, with no number over its drawing.
+          if (color && spot.order !== '1') {
             expect(spot).toMatchObject({ color: CREAM, border: color })
             expect(spot.thick).toBeGreaterThanOrEqual(3)
             // Cream has 15 on the dark of either set; in the colour of the set it had 4.4.

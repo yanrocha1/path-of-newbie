@@ -21,7 +21,7 @@
 /* The room left over goes to the two pieces. */
 .poe2 .bd-compare .po-side-by-side {
   flex: 1 0 auto;
-  grid-template-rows: minmax(auto, calc(var(--poe2-unit) * 28)) auto;
+  grid-template-rows: minmax(min-content, 1fr) auto;
   align-content: start;
   gap: calc(var(--poe2-unit) * 0.75);
 }
@@ -34,7 +34,8 @@
 }
 .poe2 .bd-compare .po-piece[data-size='tall'] {
   height: auto;
-  min-height: calc(var(--poe2-unit) * 18.5);
+  min-height: calc(var(--poe2-unit) * 17);
+  max-height: calc(var(--poe2-unit) * 25.5);
 }
 /* A piece as long as a wand crosses its place. */
 .poe2 .bd-compare .po-piece[data-size='tall'] > img {

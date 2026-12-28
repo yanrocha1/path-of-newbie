@@ -179,16 +179,19 @@ export function stepsLeft(
     readonly options: Readonly<Record<string, string>>
     /** Placed by the game, which never says the option: it is not waited for. */
     readonly told?: readonly number[]
+    /** Taken by another character who may share this Atlas: nobody takes them again. */
+    readonly held?: readonly number[]
   }
 ): readonly number[] {
   const done = new Set([...tree.starts, ...now.placed])
+  const held = new Set(now.held)
   return steps
     .filter(({ point, option }) => {
       const node = tree.nodes[String(point)]
       // An option this version does not have can never be chosen, so it is not waited for.
       const asks = option != null && node?.options.some(({ id }) => id === option) === true
       const isAsked = asks && !Object.hasOwn(now.options, point) && !now.told?.includes(point)
-      return node && (!done.has(point) || isAsked)
+      return node && (done.has(point) ? isAsked : !held.has(point))
     })
     .map(({ point }) => point)
 }

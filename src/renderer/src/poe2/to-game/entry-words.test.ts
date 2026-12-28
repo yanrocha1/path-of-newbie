@@ -23,6 +23,7 @@ const LOOK: ToGameLook = {
   id: 'invented',
   name: 'Invented',
   stages: [],
+  isGuessed: false,
   points: [point(1), point(2), point(3), point(4, 'str')],
   pointGains: { 'Big One': [{ stat: 'damage', before: 50, after: 1060 }] },
   swapsAt: 100,
@@ -56,7 +57,10 @@ const LOOK: ToGameLook = {
     stages: [],
     ascendancy: false
   },
-  written: null
+  written: null,
+  hasPlace: true,
+  offers: false,
+  mayFollow: true
 }
 
 it('keeps what the author wrote about a point', () => {
@@ -65,7 +69,7 @@ it('keeps what the author wrote about a point', () => {
     { ...LOOK, points: [said], skills: [], items: [] },
     { texts: textsIn('en'), words: ENGLISH_WORDS, gems: {}, tree: null }
   )
-  expect(told).toEqual({ p4: 'Take it early' })
+  expect(told).toEqual({ about: 'Build from Path of Newbie.', p4: 'Take it early' })
 })
 
 it('gives the reason only where it is known, else what it does, in the language of the game', () => {
@@ -94,6 +98,7 @@ it('gives the reason only where it is known, else what it does, in the language 
     Contagion: { about: 'Spreads chaos.', type: '', req: [0, 0, 0], best: 1, parts: [] }
   } as const
   expect(entryWords(LOOK, { texts: textsIn('pt'), words, gems, tree })).toEqual({
+    about: 'Build do Path of Newbie.',
     p2: 'Veio de uma troca aceita no app. Dano por segundo: 50 → 1.060',
     p3: '+5 to Life',
     p4: 'Força',
@@ -114,7 +119,7 @@ it('names no swap for a point of a repeated name, or of a stage the swap did not
         { ...LOOK, points, pointGains: { 'Cold Damage': gains }, skills: [], items: [] },
         { texts: textsIn('en'), words: ENGLISH_WORDS, gems: {}, tree }
       )
-    )
+    ).filter((key) => key !== 'about')
   expect(told([point(1)])).toEqual(['p1'])
   expect(told([point(1), point(2)])).toEqual([])
   expect(told([{ ...point(1), to: 40 }])).toEqual([])

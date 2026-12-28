@@ -36,7 +36,7 @@
   }
   h1 {
     font-size: var(--poe2-title-size);
-    font-weight: 550;
+    font-weight: 600;
     line-height: 1.12;
     text-wrap: balance;
   }
@@ -51,7 +51,7 @@
     line-height: 1.6;
   }
   b {
-    font-weight: 550;
+    font-weight: 600;
   }
   img,
   svg {
@@ -110,9 +110,7 @@
   .eyebrow {
     color: var(--poe2-hot);
     font-size: 14px;
-    font-weight: 650;
-    letter-spacing: 2px;
-    text-transform: uppercase;
+    font-weight: 600;
   }
   .example-tag {
     padding: 2px var(--poe2-space-1);
@@ -126,7 +124,7 @@
   .secondary {
     padding: var(--poe2-space-2) var(--poe2-space-3);
     border: 1px solid var(--poe2-hot);
-    font-weight: 650;
+    font-weight: 600;
   }
   .primary {
     background: var(--poe2-accent);
@@ -156,7 +154,7 @@
     min-height: 40px;
     padding: 0 var(--poe2-space-1);
     color: var(--poe2-muted);
-    font-weight: 550;
+    font-weight: 600;
     text-decoration: underline;
     text-decoration-color: var(--poe2-frame);
     text-underline-offset: 4px;
@@ -179,7 +177,7 @@
   }
   .choices button {
     padding: var(--poe2-space-2) var(--poe2-space-3);
-    font-weight: 550;
+    font-weight: 600;
   }
   /* The top of the screen keeps its height, whichever of them is chosen. */
   .screen-title > .choices {
@@ -224,7 +222,7 @@
   }
   dialog > header h2 {
     font-size: 24px;
-    font-weight: 550;
+    font-weight: 600;
   }
   dialog::backdrop {
     background: var(--poe2-curtain);

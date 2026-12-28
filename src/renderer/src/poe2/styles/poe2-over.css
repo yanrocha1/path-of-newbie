@@ -100,7 +100,7 @@ html[data-view='over'] :is(body, #root) {
 .poe2 .over-item > .over-worse {
   padding-top: var(--poe2-space-1);
   color: var(--poe2-loss);
-  font-weight: 650;
+  font-weight: 600;
 }
 .poe2 .over-item .over-note {
   margin-top: var(--poe2-space-1);
@@ -112,7 +112,7 @@ html[data-view='over'] :is(body, #root) {
   gap: var(--poe2-space-1);
   margin-top: var(--poe2-space-1);
   color: var(--poe2-text);
-  font-weight: 650;
+  font-weight: 600;
 }
 .poe2 .over-item > .over-value {
   display: flex;

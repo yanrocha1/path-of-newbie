@@ -80,7 +80,7 @@
   .figure.page i {
     width: 100%;
     height: 5px;
-    background: var(--poe2-frame-inner);
+    background: var(--poe2-line);
   }
   .figure.page i + i {
     width: 70%;

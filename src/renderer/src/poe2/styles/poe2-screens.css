@@ -118,7 +118,7 @@
   .dot text {
     fill: var(--poe2-ink);
     font-size: 14px;
-    font-weight: 750;
+    font-weight: 700;
     text-anchor: middle;
   }
   .map .tools {

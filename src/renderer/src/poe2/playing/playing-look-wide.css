@@ -183,12 +183,12 @@
     left: auto;
     display: flex;
     flex-direction: column-reverse;
-    gap: var(--poe2-space-0);
+    gap: var(--poe2-space-1);
     max-width: none;
   }
   .poe2 .pl-zoom {
     flex-direction: column-reverse;
-    gap: var(--poe2-space-0);
+    gap: var(--poe2-space-1);
     margin: 0;
   }
   .poe2 .pl-tool {

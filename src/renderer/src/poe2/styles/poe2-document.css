@@ -22,7 +22,7 @@
 }
 .doc strong {
   color: var(--poe2-text);
-  font-weight: 650;
+  font-weight: 600;
 }
 .doc a {
   color: var(--poe2-hot);
@@ -69,9 +69,7 @@
 .doc-about > span:first-child {
   color: var(--poe2-hot);
   font-size: 14px;
-  font-weight: 650;
-  letter-spacing: 2px;
-  text-transform: uppercase;
+  font-weight: 600;
 }
 .doc-about small {
   color: var(--poe2-quiet);
@@ -86,7 +84,7 @@
 .doc h1 strong {
   color: var(--poe2-hot);
   font-style: italic;
-  font-weight: 450;
+  font-weight: 400;
 }
 .doc .doc-promise {
   max-width: min(34em, 58cqw);
@@ -215,7 +213,7 @@
 .doc h4 small {
   color: var(--poe2-quiet);
   font-size: 14px;
-  font-weight: 450;
+  font-weight: 400;
 }
 .doc-piece li p {
   color: var(--poe2-muted);
@@ -255,7 +253,7 @@
 }
 .doc-name {
   color: var(--poe2-italic);
-  font-weight: 550;
+  font-weight: 600;
   text-decoration: underline dotted var(--poe2-frame);
   text-underline-offset: 4px;
 }
@@ -551,7 +549,7 @@ button.doc-spoiler:hover {
   padding: 14px var(--poe2-space-4) 14px 0;
   border-bottom: 1px solid var(--poe2-line);
   color: var(--poe2-muted);
-  font-weight: 450;
+  font-weight: 400;
   vertical-align: baseline;
 }
 .doc thead th {

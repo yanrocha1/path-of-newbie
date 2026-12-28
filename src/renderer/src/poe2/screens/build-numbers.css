@@ -24,7 +24,8 @@
 .poe2 .bd-number {
   position: relative;
   min-width: 0;
-  padding: var(--poe2-space-0) 0 var(--poe2-space-0) calc(var(--poe2-unit) * 0.75);
+  padding: calc(var(--poe2-space-0) + 1px) 0 calc(var(--poe2-space-0) + 1px)
+    calc(var(--poe2-unit) * 0.75);
   border-left: 1px solid var(--poe2-line);
   white-space: nowrap;
 }

@@ -42,7 +42,7 @@
 }
 .poe2 .follow-line > .action {
   padding: 0 var(--poe2-space-2);
-  font-weight: 650;
+  font-weight: 600;
 }
 .poe2 .follow-line > .close {
   display: grid;

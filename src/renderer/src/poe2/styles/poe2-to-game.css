@@ -6,7 +6,7 @@
     background: none;
     color: var(--poe2-hot);
     font-size: 14px;
-    font-weight: 550;
+    font-weight: 600;
     text-decoration: underline;
     text-decoration-color: var(--poe2-frame);
     text-underline-offset: 4px;
@@ -27,7 +27,7 @@
   .to-game h3 {
     margin: 0 0 var(--poe2-space-1);
     font-size: 14px;
-    font-weight: 650;
+    font-weight: 600;
   }
   .to-game :is(p, ul) {
     margin: 0;
@@ -46,7 +46,7 @@
     font-variant-numeric: tabular-nums;
   }
   .to-game-stages b {
-    font-weight: 550;
+    font-weight: 600;
   }
   .to-game-stages span {
     color: var(--poe2-muted);

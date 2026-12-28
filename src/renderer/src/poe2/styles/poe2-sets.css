@@ -45,7 +45,7 @@
     background: var(--set-ground);
     /* The digit in cream: in the colour of the set it would be too faint on its own dark. */
     color: var(--poe2-text);
-    font-weight: 750;
+    font-weight: 700;
   }
   .pl-map.with-sets .pl-spot[data-set='2'] {
     --set: var(--poe2-set-2);
@@ -136,7 +136,7 @@
   /* Beside a narrow map only the numbers have room. */
   .pl-sets b {
     color: var(--poe2-text);
-    font-weight: 650;
+    font-weight: 600;
     font-variant-numeric: tabular-nums;
   }
   .pl-sets > button:is(:hover, [aria-expanded='true']) {
@@ -233,7 +233,7 @@
     border-radius: 4px;
     background: #f3ead8;
     color: #17120f;
-    font-weight: 750;
+    font-weight: 700;
   }
   .tree-legend .leaving.in-sets::before {
     border-color: #f3ead8;

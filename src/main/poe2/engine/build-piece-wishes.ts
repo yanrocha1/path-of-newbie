@@ -3,7 +3,7 @@ import type { Poe2UpgradeMends } from '../../../shared/poe2/engine/upgrade-value
 import { pieceWishes, type WishTried } from '../../../shared/poe2/upgrades'
 import { buildCheckUp } from './pob-engine-check-up'
 import { amounts, mendsOf } from './pob-engine-plan-values'
-import { rawParts, type SendToEngine } from './pob-engine-readings'
+import { rawParts, skillSaid, type SendToEngine } from './pob-engine-readings'
 import { asList, asRec, normalizeChange, numOrNull } from './pob-engine-upgrade-values'
 
 /** Something the person will be short of, and by how much. */
@@ -48,6 +48,7 @@ export async function findPieceWishes(
     {
       before,
       minion: first.minion === true,
+      skill: skillSaid(first),
       room: { prefix: numOrNull(room.prefix) ?? 0, suffix: numOrNull(room.suffix) ?? 0 },
       // The piece without one of its lines comes with no mod to put there.
       seen: results.flatMap(({ key, gone, after }) =>

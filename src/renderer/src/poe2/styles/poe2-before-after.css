@@ -60,6 +60,10 @@
   align-items: center;
   gap: var(--poe2-space-1);
 }
+.poe2 .before-after tbody th small {
+  color: var(--poe2-muted);
+  font-size: 13px;
+}
 .poe2 .before-after tbody td {
   color: var(--poe2-muted);
   font-size: 18px;

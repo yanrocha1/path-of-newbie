@@ -50,6 +50,7 @@ export const enCopiedList: Record<keyof typeof ptCopiedList, string> = {
   listOnceAble: 'Once you can use it: {gives}',
   listOtherSet: 'Only helps in your other weapon set',
   listDamageBy: '{n}% damage',
+  listSkillDamageBy: '{n}% damage of {skill}',
   listLifeBy: '{n}% effective life',
   listInstead: 'in place of {name}',
   listInEmpty: 'that place is empty'

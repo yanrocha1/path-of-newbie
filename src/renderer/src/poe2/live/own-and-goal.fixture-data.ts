@@ -147,20 +147,24 @@ const statsOf = (
   stage: Poe2PhaseSelection,
   life: number,
   shield: number,
-  all: readonly [number, number, number, number]
+  all: readonly [number, number, number, number],
+  // The build hits with one skill, and the person, for now, with another.
+  [mainSkill, damage]: readonly [string, number] = ['Tempest Flurry', 61240]
 ) => {
   const stats = pretendStats(stage)
   const [fire, cold, lightning, chaos] = all.map(resistance)
   return {
     ...stats,
-    phase: { ...stats.phase, level: 92, className: 'Monk', ascendancy: 'Invoker' },
+    phase: { ...stats.phase, level: 92, className: 'Monk', ascendancy: 'Invoker', mainSkill },
+    offence: { ...stats.offence, fullDps: 0, combinedDps: damage, totalDps: damage },
     resources: { ...stats.resources, life, energyShield: shield },
     resistances: { fire: fire!, cold: cold!, lightning: lightning!, chaos: chaos! }
   }
 }
+const ON_THEM = ['Whirling Assault', 9310] as const
 const OWN_NUMBERS: OwnNumbers = {
   status: 'calculated',
-  stats: statsOf({ spec: 5, itemSet: 1, skillSet: 5 }, 1384, 962, [41, 75, 58, -9]),
+  stats: statsOf({ spec: 5, itemSet: 1, skillSet: 5 }, 1384, 962, [41, 75, 58, -9], ON_THEM),
   ownPieces: WORN.length,
   unread: [],
   withoutAscendancy: false,
@@ -169,7 +173,13 @@ const OWN_NUMBERS: OwnNumbers = {
 
 const SECOND_NUMBERS: OwnNumbers = {
   ...OWN_NUMBERS,
-  stats: statsOf({ spec: 5, itemSet: 1, skillSet: 5, weaponSet: 2 }, 1384, 902, [41, 63, 58, -9])
+  stats: statsOf(
+    { spec: 5, itemSet: 1, skillSet: 5, weaponSet: 2 },
+    1384,
+    902,
+    [41, 63, 58, -9],
+    ON_THEM
+  )
 }
 
 export function showMonk(

@@ -3,11 +3,14 @@ import { act } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import type { Poe2WishesOfPiece } from '../../../../shared/poe2/engine'
+import { ENGLISH_WORDS } from '../../../../shared/poe2/game-language'
 import { stageKey, useCalculated } from '../build/calculated'
 import { useBuild } from '../build/current-build'
+import { textsIn } from '../i18n/texts'
 import { usePoe2Preferences } from '../preferences/preferences-store'
 import { madeUpStats } from '../screens/made-up-builds'
 import { PieceWishes } from './PieceWishes'
+import { wishWords } from './wish-words'
 
 const SELECTION = { itemSetId: '1', weaponSet: 1, skillSetId: '1', treeIndex: 1 } as const
 const HEAD = {
@@ -97,3 +100,11 @@ it.each([
     expect(document.querySelector('.wish-own')).toBeNull()
   }
 )
+
+it('says of which skill the damage is', () => {
+  const gain = { is: 'share', what: 'damage', minion: false, by: 0.124, skill: 'Comet' } as const
+  const said = (of: typeof gain | (Omit<typeof gain, 'skill'> & { skill: null })): string =>
+    wishWords(of, textsIn('pt'), String, {} as never, true, ENGLISH_WORDS).text
+  expect(said(gain)).toBe('+12% de dano de Comet')
+  expect(said({ ...gain, skill: null })).not.toContain('Comet')
+})

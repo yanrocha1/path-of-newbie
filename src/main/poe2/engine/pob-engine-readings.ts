@@ -11,6 +11,7 @@ import type {
   Poe2TreeModel,
   Poe2TreeUpgrades
 } from '../../../shared/poe2/engine'
+import type { DamageSkill } from '../../../shared/poe2/engine/shown-numbers'
 import { nodeSwapCandidates } from '../../../shared/poe2/upgrades'
 import { joinCraftEffects, normalizeAnointValues, type CraftEffects } from './pob-engine-crafts'
 import { joinItemModValues, normalizeItemModValues } from './pob-engine-mod-values'
@@ -28,6 +29,7 @@ import {
   type PieceAffixes
 } from './pob-engine-pieces'
 import {
+  asRec,
   joinNodeValues,
   joinSupportValues,
   normalizeMeasuredSwaps,
@@ -126,10 +128,25 @@ export const treeModel =
 /** Every number of the build with a plan, without the effect of each passive. */
 export const numbersWith =
   (plan: Poe2BuildPlan, view: Poe2PieceView = {}) =>
-  async (send: SendToEngine): Promise<Poe2TreeModel['before']> => {
+  async (send: SendToEngine): Promise<Poe2TreeModel['before']> =>
+    (await numbersAndSkill(plan, view)(send)).numbers
+
+/** The same, and the skill its damage is of. */
+export const numbersAndSkill =
+  (plan: Poe2BuildPlan, view: Poe2PieceView = {}) =>
+  async (
+    send: SendToEngine
+  ): Promise<{ readonly numbers: Poe2TreeModel['before']; readonly skill: DamageSkill }> => {
     const params = { plan, cursor: Number.MAX_SAFE_INTEGER, ...view }
-    return normalizeTreeModel(await send({ op: 'nodeEffects', params })).values?.before ?? {}
+    const raw = await send({ op: 'nodeEffects', params })
+    return { numbers: normalizeTreeModel(raw).values?.before ?? {}, skill: skillSaid(raw) }
   }
+
+/** The engine names the skill only when the damage is of one alone. */
+export function skillSaid(raw: unknown): DamageSkill {
+  const { skill } = asRec(raw)
+  return typeof skill === 'string' && skill ? skill : null
+}
 
 /** Whole plans against the build in the file; with `group`, by that skill alone. With `base`, each one
  *  also says in `since` what it changes from that other plan. */

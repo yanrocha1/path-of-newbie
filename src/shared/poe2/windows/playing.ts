@@ -38,6 +38,8 @@ export type PlayingNumber = {
   readonly short: boolean
   /** Whose the damage is, when it is not the player's own. */
   readonly whose?: 'minions' | 'oneMinion'
+  /** Of what the damage is, in words. */
+  readonly skill?: string
 }
 
 export { PLAYING_MARKS, type PlayingMark, type PlayingPiece } from './playing-piece'
@@ -266,9 +268,11 @@ function readNumber(raw: unknown): PlayingNumber | null {
   const from = fields(raw, 'number')
   const id = oneOf(PLAYING_NUMBERS, from.id)
   const whose = oneOf(['minions', 'oneMinion'], from.whose)
+  const skill = wordsOrNull(from.skill, NAME)
   return (
     id && {
       ...(whose && { whose }),
+      ...(skill && { skill }),
       id,
       value: wholeOrNull(from.value, MOST_NUMBER),
       of: wholeOrNull(from.of, MOST_NUMBER),

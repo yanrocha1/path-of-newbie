@@ -8,7 +8,7 @@ import {
 import { END_RESISTANCE_PENALTY } from '../../../shared/poe2/build/campaign-rewards'
 import type { CopiedNumbers } from '../../../shared/poe2/copied-item'
 import { judgePiece } from './build-piece-judgement'
-import { numbersWith, type SendToEngine } from './pob-engine-readings'
+import { numbersAndSkill, numbersWith, type SendToEngine } from './pob-engine-readings'
 import { asRec } from './pob-engine-upgrade-values'
 
 export type CopiedPiece = {
@@ -43,11 +43,12 @@ export async function readCopiedPiece(
   ): Promise<CopiedNumbers> => {
     const set = otherSetGroup === null ? {} : { otherSet: otherSetGroup }
     const plan = { ...UNCHANGED_PLAN, items: [{ slot, raw }], runes }
-    const before = await numbersWith(UNCHANGED_PLAN, set)(send)
+    const { numbers: before, skill } = await numbersAndSkill(UNCHANGED_PLAN, set)(send)
     const after = await numbersWith(plan, { ...set, ahead: true })(send)
     return {
       before,
       after,
+      damageSkill: skill,
       minion: Object.keys(before).some((name) => name.startsWith('=Minion.')),
       chaosImmune: chaosImmune === true,
       endPenalty: resistancePenalty === END_RESISTANCE_PENALTY,

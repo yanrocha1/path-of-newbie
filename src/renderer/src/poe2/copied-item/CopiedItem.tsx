@@ -8,6 +8,7 @@ import {
   type CopiedResult
 } from '../../../../shared/poe2/copied-item'
 import type { Poe2Texts } from '../i18n/texts'
+import { useGameWords } from '../game-tip/use-game-words'
 import { piecePicture } from '../build/item-look'
 import { GamePicture } from '../pictures/GamePicture'
 import { sayPaid, sayPrice, sayWorth, valueToShow } from '../prices/price-words'
@@ -73,7 +74,8 @@ export function Reasons(props: {
 }): React.JSX.Element | null {
   const { title, reasons, texts } = props
   const { t } = texts
-  const said = sayReasons(reasons, texts)
+  const words = useGameWords()
+  const said = sayReasons(reasons, texts, words)
   if (said.length === 0) {
     return null
   }

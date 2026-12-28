@@ -190,6 +190,20 @@ it('gives the numbers on the screen their turn before the rest, and after a copi
   expect(order.slice(0, 2)).toEqual(['item', 'numbers'])
 }, 15_000)
 
+it('completes the card of the copied item while the numbers on the screen wait for the copying', async () => {
+  vi.useFakeTimers()
+  const { dressed, person } = dressedEngine()
+  await dressed.borrowAs(person('me'), now(), async () => null)
+  const order: string[] = []
+  const patience = { since: performance.now(), isInARow: false, signal: now() }
+  void dressed.borrowShown(async () => order.push('numbers'))
+  void dressed.borrowAside(async () => order.push('card'), patience)
+  await vi.advanceTimersByTimeAsync(1500)
+  expect(order).toEqual(['card'])
+  await vi.advanceTimersByTimeAsync(3000)
+  expect(order).toEqual(['card', 'numbers'])
+})
+
 it('keeps what can wait for after the copying, however long that takes', async () => {
   vi.useFakeTimers()
   const { dressed, person } = dressedEngine()

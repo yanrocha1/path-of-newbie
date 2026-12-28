@@ -42,7 +42,7 @@ function Wish({ wish, isOwn }: { wish: Poe2PieceWish; isOwn: boolean }): React.J
   const { gain, instead, better } = wish
   const uncounted = !build || !selection || uncountedRewards(build, selection)
   const list = (names: readonly string[]): string => new Intl.ListFormat(language).format(names)
-  const { icon, text } = wishWords(gain, texts, list, uncounted, isOwn)
+  const { icon, text } = wishWords(gain, texts, list, uncounted, isOwn, words)
   const title = words.lines(wish.lines).join(' · ')
   const [worn] = instead === null ? [] : words.lines([instead])
   const lack =

@@ -1,4 +1,5 @@
 import type { CopiedReason, ListedCopy, ToughnessPart } from '../../../../shared/poe2/copied-item'
+import { ENGLISH_WORDS, type GameWords } from '../../../../shared/poe2/game-language'
 import type { OwnSlot } from '../../../../shared/poe2/live'
 import { sayCopied } from '../copied-item/copied-words'
 import { sayAlone } from '../copied-item/alone-words'
@@ -7,6 +8,8 @@ import { shortName } from '../copied-item/short-name'
 import type { Poe2Texts } from '../i18n/texts'
 import { SLOT_WORDS } from '../live/slot-words'
 import { NUMBER_LOOKS } from '../swap/number-looks'
+
+type Names = Pick<GameWords, 'name'>
 
 /** Less than this nobody feels, as in the order itself. */
 const FELT = 0.01
@@ -34,16 +37,20 @@ function sayToughness(by: readonly ToughnessPart[], texts: Poe2Texts): string {
 
 /** Damage and what they can take first, and then the other numbers of its card. */
 function changesOf(
-  { damage, toughness, toughnessBy, reasons }: ListedCopy,
+  { damage, toughness, toughnessBy, reasons, result }: ListedCopy,
   isBetter: boolean,
-  texts: Poe2Texts
+  texts: Poe2Texts,
+  words: Names
 ): readonly string[] {
   const { t } = texts
   const sign = isBetter ? 1 : -1
   const damageOfMinion = reasons.some((one) => one.is === 'number' && one.minion)
-  const word = damageOfMinion
-    ? inside(t('swapOfMinion', { what: t('listDamage') }))
-    : t('listDamage')
+  const skill = result?.damageSkill
+  const word = skill
+    ? inside(t('numbersSkill', { skill: words.name('gems', skill) }))
+    : damageOfMinion
+      ? inside(t('swapOfMinion', { what: t('listDamage') }))
+      : t('listDamage')
   const isTougher = (toughness ?? 0) * sign >= FELT
   const said: readonly string[] = isTougher ? toughnessBy : []
   const main = [
@@ -65,10 +72,10 @@ function changesOf(
 type Mend = Extract<CopiedReason, { is: 'mend' }>
 
 /** What the item does, in one short sentence. */
-export function sayGives(item: ListedCopy, texts: Poe2Texts): string {
+export function sayGives(item: ListedCopy, texts: Poe2Texts, words: Names = ENGLISH_WORDS): string {
   const { t } = texts
-  const [more, other] = changesOf(item, true, texts)
-  const [less] = changesOf(item, false, texts)
+  const [more, other] = changesOf(item, true, texts, words)
+  const [less] = changesOf(item, false, texts, words)
   const short = listOf(
     item.lacks.map((need) => t(GIVES_NEED[need])),
     texts
@@ -119,17 +126,17 @@ function sayWhyNot({ result, head }: ListedCopy, texts: Poe2Texts): string {
 }
 
 /** The one line of an item: what it does, or why it has no place in the order. */
-export function sayOf(item: ListedCopy, texts: Poe2Texts): string {
+export function sayOf(item: ListedCopy, texts: Poe2Texts, words: Names = ENGLISH_WORDS): string {
   const { t } = texts
   const { group, result } = item
   switch (group) {
     case 'gives':
     case 'takes':
       return result?.answer === 'with-runes'
-        ? t('listRunes', { gives: sayGives(item, texts) })
-        : sayGives(item, texts)
+        ? t('listRunes', { gives: sayGives(item, texts, words) })
+        : sayGives(item, texts, words)
     case 'later': {
-      const gives = inside(sayGives(item, texts))
+      const gives = inside(sayGives(item, texts, words))
       const level = result?.needs.find((one) => one.is === 'level')
       return level ? t('listAtLevel', { n: level.asks, gives }) : t('listOnceAble', { gives })
     }
@@ -149,15 +156,23 @@ export function sayOf(item: ListedCopy, texts: Poe2Texts): string {
 }
 
 /** How much of each, for whoever opens the item. */
-export function sayNumbers({ damage, toughness }: ListedCopy, { t, n }: Poe2Texts): string {
+export function sayNumbers(
+  { damage, toughness, result }: ListedCopy,
+  { t, n }: Poe2Texts,
+  words: Names = ENGLISH_WORDS
+): string {
   const by = (share: number | null): string | null =>
     share === null || Math.abs(share) < FELT
       ? null
       : `${share > 0 ? '+' : '−'}${n(Math.round(Math.abs(share) * 100))}`
   const [more, life] = [by(damage), by(toughness)]
-  return [more && t('listDamageBy', { n: more }), life && t('listLifeBy', { n: life })]
-    .filter(Boolean)
-    .join(' · ')
+  const skill = result?.damageSkill
+  const ofDamage =
+    more &&
+    (skill
+      ? t('listSkillDamageBy', { n: more, skill: words.name('gems', skill) })
+      : t('listDamageBy', { n: more }))
+  return [ofDamage, life && t('listLifeBy', { n: life })].filter(Boolean).join(' · ')
 }
 
 const isOwnSlot = (slot: string): slot is OwnSlot => slot in SLOT_WORDS

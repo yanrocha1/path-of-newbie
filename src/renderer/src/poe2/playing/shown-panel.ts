@@ -4,19 +4,23 @@ import type {
   PlayingUnsaid,
   PlayingView
 } from '../../../../shared/poe2/windows/playing'
+import type { GameWords } from '../../../../shared/poe2/game-language'
 import type { OwnNumbers, WeaponSet } from '../../../../shared/poe2/live'
-import { shownDamageOf, shownNumbers } from '../build/calculated'
+import { shownDamageOf, shownDamageSkill, shownNumbers } from '../build/calculated'
+import { sayDamageSkill } from '../build/damage-skill'
 import { moreNumbers } from '../build/more-numbers'
 import type { ShownCharacter } from '../build/shown-character'
 import { weaponsInstead } from '../build/weapons-counted'
 import type { CheckNotice, CheckTarget } from '../check-up/check-notice'
 import type { Poe2Texts } from '../i18n/texts'
-import { ownNumbersNote } from '../live/live-words'
+import { ownNumbersNote, unknownNote } from '../live/live-words'
 import type { OwnMeasuring } from '../live/own-numbers-store'
 
 export function numbersOf(
   character: Pick<ShownCharacter, 'stats' | 'more' | 'damageOf'>,
-  notices: readonly CheckNotice[] | null
+  notices: readonly CheckNotice[] | null,
+  /** Of what the damage is, in words. */
+  skill: string | null
 ): readonly PlayingNumber[] {
   const { stats, more, damageOf } = character
   const isShort = (target: CheckTarget): boolean =>
@@ -42,9 +46,15 @@ export function numbersOf(
     ...(['fire', 'cold', 'lightning', 'chaos'] as const).map((id) =>
       number(id, stats[id], more?.limits[id].max ?? null)
     ),
-    // Said only when there is one: the app does not always know how the person hits.
-    ...(stats.damage
-      ? [{ ...number('damage', stats.damage), ...(damageOf !== 'player' && { whose: damageOf }) }]
+    // The app does not always know how the person hits, and says so once it knows the rest.
+    ...(stats.damage !== undefined || stats.life !== undefined
+      ? [
+          {
+            ...number('damage', stats.damage),
+            ...(damageOf !== 'player' && { whose: damageOf }),
+            ...(skill && { skill })
+          }
+        ]
       : [])
   ]
 }
@@ -52,18 +62,20 @@ export function numbersOf(
 /** The person's own, as the game tells them; nothing is known of them before they are measured. What
  *  the check-up says is of the build, so none is called short here. */
 export function ownNumbersOf(
-  measured: Extract<OwnNumbers, { status: 'calculated' }> | null
+  measured: Extract<OwnNumbers, { status: 'calculated' }> | null,
+  skill: string | null
 ): readonly PlayingNumber[] {
   const stats = measured ? shownNumbers(measured.stats) : {}
   const more = measured && moreNumbers(measured.stats)
   const all = numbersOf(
     { stats, more, damageOf: measured ? shownDamageOf(measured.stats) : 'player' },
-    null
+    null,
+    skill
   )
   // What the app cannot know is said once, under them.
   return measured
     ? all
-        .filter(({ value }) => value !== null)
+        .filter(({ id, value }) => value !== null || id === 'damage')
         .map((one) => (one.id === 'spirit' ? { ...one, short: one.value! > (one.of ?? 0) } : one))
     : all
 }
@@ -72,6 +84,7 @@ export function ownNumbersOf(
  *  another level, while the game tells of the person. */
 export function numbersPart(
   { t }: Poe2Texts,
+  words: Pick<GameWords, 'name'>,
   own: OwnMeasuring | null,
   character: ShownCharacter,
   notices: readonly CheckNotice[] | null,
@@ -87,7 +100,7 @@ export function numbersPart(
     const fit = notices?.find(({ key }) => key === 'spirit')
     return {
       ...(fit && { spirit: { text: `${fit.title}. ${fit.why}`, sure: fit.basis !== 'unsure' } }),
-      numbers: numbersOf(character, notices),
+      numbers: numbersOf(character, notices, sayDamageSkill(character.damageSkill, { t }, words)),
       numbersNote: character.example ? null : t('playNumbersTarget'),
       numbersAre: 'target',
       ...(character.weaponsInstead && { numbersSet: character.weaponsInstead }),
@@ -100,12 +113,17 @@ export function numbersPart(
     const shown = isKnown ? numbers : last
     const instead = weaponsInstead(shown?.stats, weaponSet)
     return {
-      numbers: ownNumbersOf(shown),
+      numbers: ownNumbersOf(
+        shown,
+        sayDamageSkill(shown ? shownDamageSkill(shown.stats) : undefined, { t }, words)
+      ),
       numbersNote:
         shown &&
-        (isKnown || calculating
+        (isKnown
           ? ownNumbersNote({ t }, shown, saysSpirit)
-          : t('numbersNotUpdated')),
+          : calculating
+            ? unknownNote({ t }, shown.progress, saysSpirit)
+            : t('numbersNotUpdated')),
       numbersAre: 'mine',
       ...(instead && { numbersSet: instead }),
       calculating

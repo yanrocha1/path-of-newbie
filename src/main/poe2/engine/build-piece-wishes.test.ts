@@ -48,7 +48,7 @@ describe.runIf(process.platform === 'win32')('what to look for in one piece', ()
     })
     expect(weapon.wishes[1]).toMatchObject({
       lines: ['Adds 2 to 21 Lightning Damage'],
-      gain: { is: 'share', what: 'damage' }
+      gain: { is: 'share', what: 'damage', skill: 'Explosive Grenade' }
     })
     expect(await linesOf('Boots')).toEqual([
       '+8% to Cold Resistance',

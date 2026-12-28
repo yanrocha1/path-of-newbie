@@ -79,7 +79,8 @@ describe.runIf(process.platform === 'win32')('an item copied in the game', () =>
     const [damage] = reasons(better).reasons
     const { data: worn } = await controller.swapItem({ slot: 'Weapon 1', raw })
     await controller.undo()
-    expect(damage).toMatchObject({ what: 'damage', better: true })
+    // The file counts its full damage: a sum has no skill to name.
+    expect(damage).toMatchObject({ what: 'damage', better: true, skill: null })
     if (damage.is === 'number') {
       expect(damage.before).toBeCloseTo(today.stats.offence.fullDps ?? 0, 4)
       expect(damage.after).toBeCloseTo(worn.stats.offence.fullDps ?? 0, 4)

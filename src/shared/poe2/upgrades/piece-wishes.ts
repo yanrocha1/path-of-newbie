@@ -1,5 +1,6 @@
 import type { Poe2CheckUpFinding } from '../engine/check-up'
 import type { Poe2PieceWish, Poe2PieceWishes, Poe2WishGain } from '../engine/piece-wishes'
+import type { DamageSkill } from '../engine/shown-numbers'
 import type { Poe2MeasuredChange, Poe2UpgradeMends } from '../engine/upgrade-values'
 import { losesNothing, worthOf } from './gain'
 
@@ -20,6 +21,7 @@ export type WishTried = Poe2MeasuredChange & {
 export type WishesTried = {
   readonly before: Numbers
   readonly minion: boolean
+  readonly skill?: DamageSkill
   /** How many more mods of each side the worn piece takes. */
   readonly room: Readonly<Record<'prefix' | 'suffix', number>>
   /** Lines whose loss PoB2 shows in some number. */
@@ -78,11 +80,11 @@ function resistanceGain(
 
 /** One number the person knows; the whole toughness only when no other says it. */
 function worthGain(all: WishesTried, one: WishTried): Poe2WishGain {
-  const { minion } = all
+  const { minion, skill } = all
   const damage = worthOf(one.gain, 'damage', minion)
   if (damage >= worthOf(one.gain, 'toughness', minion)) {
     const by = (minion ? one.gain.hits : one.gain.damage) ?? 0
-    return { is: 'share', what: 'damage', minion, by }
+    return { is: 'share', what: 'damage', minion, by, ...(skill !== undefined && { skill }) }
   }
   for (const [name, what] of [
     ['=Life', 'life'],

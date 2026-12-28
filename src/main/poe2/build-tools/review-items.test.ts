@@ -70,10 +70,9 @@ it('answers with before and now, the worst problem and the pieces that are missi
       const table = numbersIn(text)!
       expect(table.now.values).toMatchObject({ life: 1000, fire_resistance: 10 })
       expect(table.options[0]?.values).toMatchObject({ life: 1200, fire_resistance: 30 })
-      // The damage of minions is not told as a change of the player's own.
+      // The damage of minions is no change of the player's own, and is left out.
       const { changed } = pathTable(table.now, table.options)
       expect(changed.map(({ id, cells }) => [id, cells[0]?.change])).toEqual([
-        ['total_dps', null],
         ['life', 200],
         ['fire_resistance', 20]
       ])

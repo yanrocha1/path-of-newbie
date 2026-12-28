@@ -60,6 +60,12 @@
     font-size: 13px;
     line-height: 18px;
   }
+  .own-numbers dt small {
+    display: block;
+    color: var(--poe2-quiet);
+    font-size: 12.5px;
+    line-height: 1.2;
+  }
   .own-numbers dt .icon {
     flex: none;
   }

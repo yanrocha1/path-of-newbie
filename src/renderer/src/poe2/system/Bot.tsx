@@ -1,32 +1,30 @@
-import { useId } from 'react'
-import candle from '../assets/bots/candle.svg?raw'
-import chest from '../assets/bots/chest.svg?raw'
-import flask from '../assets/bots/flask.svg?raw'
-import helmet from '../assets/bots/helmet.svg?raw'
-import owl from '../assets/bots/owl.svg?raw'
-import skull from '../assets/bots/skull.svg?raw'
-import stone from '../assets/bots/stone.svg?raw'
-import toad from '../assets/bots/toad.svg?raw'
+import candle from '../assets/bots/candle.webp'
+import chest from '../assets/bots/chest.webp'
+import flask from '../assets/bots/flask.webp'
+import helmet from '../assets/bots/helmet.webp'
+import owl from '../assets/bots/owl.webp'
+import skull from '../assets/bots/skull.webp'
+import stone from '../assets/bots/stone.webp'
+import toad from '../assets/bots/toad.webp'
 import { useText } from '../i18n/use-text'
-import { Drawing, type Art } from './Drawing'
+import { Drawing } from './Drawing'
 
-/** The eight drawings, called by what they are: the name of a bot is given by the person. They are
- *  to be drawn again: a new one, image or SVG, only changes its line here (and its words). */
+/** The eight drawings, called by what they are: the name of a bot is given by the person. */
 const DRAWINGS = {
-  candle: { art: { svg: candle } as Art, said: 'botCandle' },
-  stone: { art: { svg: stone } as Art, said: 'botStone' },
-  chest: { art: { svg: chest } as Art, said: 'botChest' },
-  flask: { art: { svg: flask } as Art, said: 'botFlask' },
-  skull: { art: { svg: skull } as Art, said: 'botSkull' },
-  helmet: { art: { svg: helmet } as Art, said: 'botHelmet' },
-  toad: { art: { svg: toad } as Art, said: 'botToad' },
-  owl: { art: { svg: owl } as Art, said: 'botOwl' }
+  candle: { image: candle, said: 'botCandle' },
+  stone: { image: stone, said: 'botStone' },
+  chest: { image: chest, said: 'botChest' },
+  flask: { image: flask, said: 'botFlask' },
+  skull: { image: skull, said: 'botSkull' },
+  helmet: { image: helmet, said: 'botHelmet' },
+  toad: { image: toad, said: 'botToad' },
+  owl: { image: owl, said: 'botOwl' }
 } as const
 
 export type BotLook = keyof typeof DRAWINGS
 export const BOT_LOOKS = Object.keys(DRAWINGS) as BotLook[]
 
-/** From 32 px up. It moves for a moment under the mouse or the keyboard, and while it answers. */
+/** From 32 px up. */
 export function Bot(props: {
   look: BotLook
   size?: number
@@ -35,14 +33,11 @@ export function Bot(props: {
   moving?: boolean
 }): React.JSX.Element {
   const { t } = useText()
-  const { look, size = 38, silent, moving } = props
-  const { art, said } = DRAWINGS[look]
-  // The same bot may be there twice, and a hidden one would take the glass away from the other.
-  const glass = `glass${useId().replace(/\W/g, '')}`
+  const { look, size = 48, silent, moving } = props
+  const { image, said } = DRAWINGS[look]
   return (
     <Drawing
-      art={'svg' in art ? { svg: art.svg.replaceAll('glass', glass) } : art}
-      look={look}
+      art={{ image, moves: true }}
       size={size}
       moving={moving}
       said={silent ? undefined : t(said)}

@@ -74,6 +74,7 @@ for (const sheet of SHEETS.flatMap((name) => [name, `${name}English`])) {
             return ![
               one.getAttribute('aria-label'),
               one.textContent,
+              one.querySelector('[role="img"]')?.getAttribute('aria-label'),
               document.getElementById(one.getAttribute('aria-labelledby') ?? '')?.textContent,
               ...labels.map((label) => label.textContent)
             ].some((name) => name?.trim())

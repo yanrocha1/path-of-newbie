@@ -24,12 +24,12 @@ export const enSystem: Record<keyof typeof ptSystem, string> = {
   sysAddBot: 'Create a bot',
   sysReport: 'Report a problem',
   sysPhaseMissing: 'this phase is missing',
-  botCandle: 'Lit candle with wide open eyes',
-  botStone: 'Mossy stone, sleepy',
+  botCandle: 'Melting candle, worried about its flame',
+  botStone: 'Mossy stone, asleep',
   botChest: 'Chest with teeth and its tongue out',
-  botFlask: 'Red flask, a little dizzy',
+  botFlask: 'Red potion, a little dizzy',
   botSkull: 'Cracked skull, suspicious',
   botHelmet: 'Plumed helmet, with eyes in the dark',
-  botToad: 'Crowned toad, smiling',
-  botOwl: 'Wide-eyed owl'
+  botToad: 'Crowned toad, pleased',
+  botOwl: 'Cross owl with yellow eyes'
 }

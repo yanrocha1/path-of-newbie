@@ -23,12 +23,12 @@ export const ptSystem = {
   sysAddBot: 'Criar um bot',
   sysReport: 'Contar um problema',
   sysPhaseMissing: 'falta esta fase',
-  botCandle: 'Vela acesa de olhos bem abertos',
-  botStone: 'Pedra coberta de musgo, com sono',
-  botChest: 'Baú de dentes e língua para fora',
-  botFlask: 'Frasco vermelho meio tonto',
+  botCandle: 'Vela derretida, preocupada com a chama',
+  botStone: 'Pedra coberta de musgo, dormindo',
+  botChest: 'Baú de dentes com a língua para fora',
+  botFlask: 'Poção vermelha meio tonta',
   botSkull: 'Caveira rachada, desconfiada',
   botHelmet: 'Elmo de pluma, com olhos no escuro',
-  botToad: 'Sapo de coroa, sorrindo',
-  botOwl: 'Coruja de olhos arregalados'
+  botToad: 'Sapo de coroa, satisfeito',
+  botOwl: 'Coruja brava de olhos amarelos'
 }

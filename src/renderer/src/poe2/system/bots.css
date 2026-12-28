@@ -1,181 +1,42 @@
-/* A drawing at rest, and its short movement: once under the mouse, on and on while it answers. */
+/* A drawing at rest, and its frames: once under the mouse or the keyboard, and then at rest again. */
 .po-drawing {
-  display: inline-grid;
+  display: inline-block;
   flex: none;
   background: 0 0 / contain no-repeat;
-  line-height: 0;
 }
-.po-drawing > svg {
-  width: 100%;
-  height: 100%;
-  overflow: visible;
+.po-drawing[data-frames] {
+  --long: 0.85s;
+  background-size: 600% 100%;
 }
-.po-drawing g {
-  transform-box: fill-box;
-  transform-origin: 50% 100%;
+:is(button, label, a):is(:hover, :focus-visible, :has(:focus-visible)):not(:disabled)
+  .po-drawing[data-frames],
+.po-drawing[data-frames]:hover:not(:disabled *) {
+  animation: po-frames var(--long) steps(6, jump-none);
 }
-:is(button, label, a):is(:hover, :focus-visible, :has(:focus-visible)) .po-drawing,
-.po-drawing:hover,
-.po-drawing[data-moving] {
-  --times: 1;
-  --long-one: 1.2s;
-}
-.po-drawing[data-moving] {
-  --times: infinite;
-}
-:is(button, label, a):is(:hover, :focus-visible, :has(:focus-visible)) .po-drawing[data-frames],
-.po-drawing[data-frames]:hover,
-.po-drawing[data-frames][data-moving] {
-  animation: po-frames var(--long) steps(var(--frames), jump-none) var(--times);
+/* While it answers: the frames, and a rest three times as long. */
+.po-drawing[data-frames][data-moving][data-moving] {
+  animation: po-frames-and-rest calc(var(--long) * 4) infinite;
 }
 @keyframes po-frames {
   to {
     background-position: 100% 0;
   }
 }
-
-/* Without `--long-one`, set only while it moves, these are not valid and nothing plays. */
-.po-drawing .pupil {
-  animation: po-look var(--long-one) ease-in-out var(--times);
-}
-[data-look-of='candle'] .flame {
-  animation: po-gust var(--long-one) ease-in-out var(--times);
-}
-[data-look-of='candle'] .body {
-  animation: po-squash var(--long-one) ease-in-out var(--times);
-}
-[data-look-of='stone'] .eyelid.a {
-  animation: po-lid-up var(--long-one) ease-in-out var(--times);
-}
-[data-look-of='stone'] .sprout {
-  animation: po-sway var(--long-one) ease-in-out var(--times);
-}
-[data-look-of='chest'] .lid {
-  transform-origin: 0 100%;
-  animation: po-bite var(--long-one) ease-in-out var(--times);
-}
-[data-look-of='chest'] .tongue {
-  transform-origin: 50% 0;
-  animation: po-squash var(--long-one) ease-in-out var(--times);
-}
-[data-look-of='flask'] > svg {
-  transform-origin: 50% 90%;
-  animation: po-dizzy var(--long-one) ease-in-out var(--times);
-}
-[data-look-of='flask'] .cork,
-[data-look-of='toad'] .crown {
-  animation: po-hop var(--long-one) ease-in-out var(--times);
-}
-[data-look-of='skull'] .jaw {
-  animation: po-chatter var(--long-one) ease-in-out var(--times);
-}
-[data-look-of='skull'] .brow {
-  animation: po-raise var(--long-one) ease-in-out var(--times);
-}
-[data-look-of='helmet'] .plume {
-  transform-origin: 0 100%;
-  animation: po-sway var(--long-one) ease-in-out var(--times);
-}
-[data-look-of='toad'] .eyelid {
-  transform-origin: 50% 0;
-  animation: po-wink var(--long-one) ease-in-out var(--times);
-}
-[data-look-of='owl'] .face {
-  transform-origin: 50% 50%;
-  animation: po-turn var(--long-one) ease-in-out var(--times);
-}
-
-@keyframes po-look {
-  30%,
-  60% {
-    transform: translate(1.2px, -1px);
+@keyframes po-frames-and-rest {
+  0% {
+    background-position: 0 0;
+    animation-timing-function: steps(6, jump-none);
   }
-}
-@keyframes po-gust {
   25% {
-    transform: rotate(-24deg) scaleY(0.8);
+    background-position: 100% 0;
+    animation-timing-function: step-start;
   }
-  55% {
-    transform: rotate(14deg) scaleY(1.2);
-  }
-}
-@keyframes po-squash {
-  25% {
-    transform: scale(1.04, 0.95);
-  }
-  55% {
-    transform: scale(0.98, 1.04);
+  25.01%,
+  100% {
+    background-position: 0 0;
   }
 }
-@keyframes po-lid-up {
-  25%,
-  70% {
-    transform: translateY(-2px) scaleY(0.25);
-  }
-}
-@keyframes po-sway {
-  30% {
-    transform: rotate(-9deg);
-  }
-  65% {
-    transform: rotate(7deg);
-  }
-}
-@keyframes po-bite {
-  20%,
-  60% {
-    transform: rotate(-14deg);
-  }
-  38%,
-  80% {
-    transform: rotate(0deg);
-  }
-}
-@keyframes po-dizzy {
-  30% {
-    transform: rotate(-8deg);
-  }
-  65% {
-    transform: rotate(9deg);
-  }
-}
-@keyframes po-hop {
-  40% {
-    transform: translateY(-5px) rotate(-12deg);
-  }
-  62% {
-    transform: none;
-  }
-}
-@keyframes po-chatter {
-  20%,
-  45%,
-  70% {
-    transform: translateY(3px);
-  }
-  32%,
-  58%,
-  85% {
-    transform: none;
-  }
-}
-@keyframes po-raise {
-  25%,
-  75% {
-    transform: translateY(-2px) rotate(8deg);
-  }
-}
-@keyframes po-wink {
-  30%,
-  60% {
-    transform: scaleY(1.9);
-  }
-}
-@keyframes po-turn {
-  30% {
-    transform: rotate(-24deg);
-  }
-  65% {
-    transform: rotate(22deg);
-  }
+/* Nothing goes on by itself in a window that is not in use. */
+html[data-poe2-motion='still'] .po-drawing[data-moving][data-moving] {
+  animation: none;
 }

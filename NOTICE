@@ -11,7 +11,7 @@ They leave the repository and the app if Grinding Gear Games asks. To ask, open 
 repository saying what has to go.
 
 The paintings of the classes and the symbols made for this app are ours and are under the MIT License:
-src/renderer/src/poe2/assets/classes, class-symbols, brand and forge. So is
+src/renderer/src/poe2/assets/classes, class-symbols, brand, bots and forge. So is
 docs/path-of-newbie/visual/readme/banner.webp. The characters shown in all of them,
 the class paintings included, belong to Grinding Gear Games: the MIT License covers our drawing, not
 the characters.

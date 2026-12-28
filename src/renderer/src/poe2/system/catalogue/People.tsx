@@ -1,10 +1,8 @@
 import { useState } from 'react'
-import candle from '../../assets/bots/candle.svg?raw'
 import { Block } from '../Block'
 import { Bot, BOT_LOOKS } from '../Bot'
 import { Button, IconButton } from '../Button'
 import { Bubble, ChatColumn, WriteBox } from '../Chat'
-import { Drawing } from '../Drawing'
 import { Field } from '../Field'
 import { BotButton, LeftBar } from '../LeftBar'
 import { Pick } from '../Pick'
@@ -12,14 +10,6 @@ import { SettingGroup, SettingRow } from '../Settings'
 import { SideMenu, WindowFrame } from '../WindowFrame'
 import { States, useSay } from './Sheet'
 
-/** Four frames in one image, only to prove that an image moves as an SVG does. */
-const FRAMES = `data:image/svg+xml,${encodeURIComponent(
-  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 64">${[0, 1, 2, 3]
-    .map((at) =>
-      candle.replace('<svg', `<svg x="${at * 64}" y="${-at * 2}" width="64" height="64"`)
-    )
-    .join('')}</svg>`
-)}`
 const nothing = (): void => {}
 
 export function ExampleChat(): React.JSX.Element {
@@ -104,21 +94,12 @@ export function People(): React.JSX.Element {
         >
           <div className="cat-bots">
             {BOT_LOOKS.map((look) => (
-              <button key={look} type="button" aria-label={look}>
-                <Bot look={look} size={72} silent />
-                <Bot look={look} size={32} silent />
+              <button key={look} type="button">
+                <Bot look={look} size={96} />
+                <Bot look={look} size={40} silent />
               </button>
             ))}
           </div>
-        </Block>
-        <Block
-          title={say('Imagem com quadros', 'Image with frames')}
-          aside={say('para os desenhos que vão chegar', 'for the drawings to come')}
-        >
-          <span className="cat-pair">
-            <Drawing art={{ image: FRAMES, frames: 4 }} size={48} />
-            <Drawing art={{ image: FRAMES, frames: 4 }} size={48} moving />
-          </span>
         </Block>
         <Block title={say('Bot na barra', 'Bot in the bar')}>
           <States

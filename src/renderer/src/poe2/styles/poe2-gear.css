@@ -118,7 +118,7 @@
   }
   :is(.ring1, .ring2, .amulet) .slot-name {
     font-size: 12px;
-    line-height: 13px;
+    line-height: 15px;
   }
   .slot img {
     position: absolute;
@@ -252,7 +252,7 @@
   }
   .poe2 .slot .slot-name.slot-name {
     font-size: 11px;
-    line-height: 12px;
+    line-height: 14px;
   }
   .poe2 .flask-belt {
     gap: var(--poe2-space-1);

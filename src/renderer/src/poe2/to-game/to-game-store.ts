@@ -1,13 +1,23 @@
 import { create } from 'zustand'
-import type { ToGameLook, ToGameRequest, ToGameSaved } from '../../../../shared/poe2/to-game'
+import type {
+  ToGameChoice,
+  ToGameChoices,
+  ToGameLook,
+  ToGameRequest,
+  ToGameSaved
+} from '../../../../shared/poe2/to-game'
 import { loadGameRecords, loadGameWords, useGameTexts, wordsIn } from '../game-tip/game-texts'
 import { textsIn } from '../i18n/texts'
 import { usePoe2Preferences } from '../preferences/preferences-store'
 import { treeOf } from '../tree/use-tree-data'
 import { entryWords } from './entry-words'
 
-/** What the file of the build on the screen would tell; null while it is not known. */
-export const useToGame = create<{ look: ToGameLook | null }>(() => ({ look: null }))
+/** `look`: what the file of the build on the screen would tell; null while it is not known. `taken`: the
+ *  name of the build a notice just took to the game, until the person closes what to do there. */
+export const useToGame = create<{ look: ToGameLook | null; taken: string | null }>(() => ({
+  look: null,
+  taken: null
+}))
 
 let asked = 0
 
@@ -43,7 +53,8 @@ async function wordsOf(look: ToGameLook): Promise<Record<string, string>> {
 export async function takeToGame(look: ToGameLook, to: ToGameRequest['to']): Promise<ToGameSaved> {
   try {
     const saved = await window.api.poe2ToGame.save({ id: look.id, notes: await wordsOf(look), to })
-    if (saved.status === 'saved' || saved.status === 'build-changed') {
+    // Nobody sees the answer to what nobody pressed: the look tells why it was not done.
+    if (saved.status === 'saved' || saved.status === 'build-changed' || to === 'follow') {
       await lookAgain()
     }
     return saved
@@ -52,3 +63,9 @@ export async function takeToGame(look: ToGameLook, to: ToGameRequest['to']): Pro
     return { status: 'failed' }
   }
 }
+
+export const chooseToGame = (choice: ToGameChoice): Promise<ToGameChoices | null> =>
+  window.api.poe2ToGame.choose(choice).catch((error: unknown) => {
+    console.error('[poe2] the choice about the game was not kept', error)
+    return null
+  })

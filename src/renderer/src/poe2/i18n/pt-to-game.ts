@@ -1,14 +1,17 @@
-/** The build as a file of the game's own planner. The last four are read inside the game. */
+/** The build as a file of the game's own planner. The last ones, from `toGameWhySwap`, are read inside the game. */
 export const ptToGame = {
   toGame: 'Levar para o jogo',
+  toGameThere: 'Em dia no jogo',
   toGameUpdate: 'Atualizar no jogo',
   toGameReading: 'Lendo a build…',
   toGameGoes: 'O que vai, por fase',
   toGameStage: 'Nível {from} a {to}',
   toGameHolds: 'pontos {points} · skills {gems} · peças {items}',
-  toGameAsWords:
-    'As peças comuns vão escritas no texto de cada uma. O nível e a qualidade das skills também, quando não mudam entre as fases.',
-  toGameLeft: 'O que não cabe no arquivo',
+  toGameAsWords: 'Peças comuns, nível e qualidade das gemas vão escritos no texto de cada uma.',
+  toGameGuessed: 'O nível de cada ponto é uma estimativa.',
+  toGameGoesAlong: 'O arquivo acompanha a build. Dá para desligar nos Ajustes.',
+  toGameLeftText: 'O planejador do jogo não tem lugar para isto.',
+  toGameLeft: 'Continua só aqui no app',
   toGameJewels: 'Joias: {n}',
   toGameMeta: 'Gemas meta: {list}. As skills dentro delas vão soltas.',
   toGameSupportsAlone: 'Suportes de uma skill que não vai: {list}',
@@ -19,12 +22,30 @@ export const ptToGame = {
   toGameItemsLost: 'Peças em lugares que o arquivo não tem: {n}',
   toGameStagesLost: 'Fases sem nível, ou com o mesmo nível de outra: {list}',
   toGameNoAscendancy: 'A classe: o arquivo só diz a ascendência, e esta build não tem uma.',
+  toGameOffer: 'Veja a build dentro do jogo',
+  toGameOfferGain: 'Os próximos pontos e gemas aparecem na árvore de passivas do jogo.',
+  toGameOfferAlong: 'Quando a build mudar, o arquivo acompanha. Dá para desligar nos Ajustes.',
+  toGameNo: 'Não, obrigado',
+  toGameTaken: 'Pronto, a build está no jogo',
+  toGameStepOne: 'No jogo, abra a árvore de passivas e clique no planejador, no canto de cima.',
+  toGameStepTwo: 'Escolha {name} na lista.',
+  toGameGotIt: 'Entendi',
+  toGameTouched: 'O arquivo no jogo foi mudado',
+  toGameTouchedText:
+    '{name} não está mais como o app deixou, e a build mudou depois. Nada foi gravado por cima.',
+  toGameChoose: 'Escolher o que fazer',
+  toGameLeave: 'Deixar como está',
+  setToGameTitle: 'Build dentro do jogo',
+  setToGame: 'Manter a build em dia no jogo',
+  setToGameText:
+    'Depois que você leva uma build para o jogo, o app atualiza aquele arquivo quando ela muda. Se ele foi mudado por fora, o app pergunta antes.',
+  setToGameFailed: 'Não consegui guardar essa escolha. Tente de novo.',
   toGameFolder: 'Escolher a pasta',
   toGameOtherFolder: 'Outra pasta',
   toGameUpdateFile: 'Atualizar {name}',
   toGameAgain: 'Gravar de novo {name}',
   toGameSaved:
-    'Pronto: {name}. O jogo lê a pasta Documentos, My Games, Path of Exile 2, BuildPlanner. É só um plano: seu personagem não muda.',
+    'Pronto: {name}. O jogo só lê a pasta Documentos, My Games, Path of Exile 2, BuildPlanner. Se você gravou em outra, leve o arquivo para lá.',
   toGameAsks:
     '{name} já está nessa pasta e não é o arquivo que o app deixou para esta build. Substituir apaga o que há nele.',
   toGameBeside: 'Guardar com outro nome',
@@ -33,5 +54,7 @@ export const ptToGame = {
   toGameFailed: 'Não consegui gravar nessa pasta. Nada mudou nela. Tente outra.',
   toGameWhySwap: 'Veio de uma troca aceita no app. {gains}',
   toGameLevel: 'Nível {n} na build',
-  toGameLevelQuality: 'Nível {n} na build, qualidade {quality}%'
+  toGameLevelQuality: 'Nível {n} na build, qualidade {quality}%',
+  toGameAbout: 'Build do Path of Newbie.',
+  toGameAboutLevels: 'O nível de cada ponto é uma estimativa.'
 }

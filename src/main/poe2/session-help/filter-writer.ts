@@ -8,10 +8,12 @@ import {
 } from '../../../shared/poe2/session-help'
 import type { BaseList } from './base-list'
 import type { CleanMove } from './clean-moves'
+import { pressClean } from './clean-press'
 import type { filterCleaner } from './filter-cleaner'
 import type { FilterFolder } from './filter-folder'
 import type { StepOf } from './filter-steps-file'
 import { filterText, withUnder } from './filter-text'
+import { areTheSame, todoLeft, wrongInGame } from './filter-in-game'
 import { todoAfter } from './filter-todo'
 import type { HelpChoices } from './session-help-file'
 import type { HelpedPerson, pieceStatuses } from './piece-statuses'
@@ -33,6 +35,7 @@ export function filterWriter(of: {
   readonly withoutBuild: () => Promise<string | null>
   readonly isBuildGone: (buildKey: string | null) => Promise<boolean>
   readonly isGameOpen: () => boolean | null
+  readonly launchedAt?: () => number | null
   readonly kept: () => HelpChoices
   readonly choose: (change: Partial<HelpChoices>) => Promise<void>
   /** Of now: it stops when the filter is turned off. */
@@ -41,6 +44,8 @@ export function filterWriter(of: {
   const { files, cleaner, statuses, person, kept, choose } = of
   let there: Awaited<ReturnType<FilterFolder['look']>> = null
   let hasLooked = false
+  /** The last two readings of the game's settings say the same. */
+  let isSure = false
   let trouble: FilterTrouble | null = null
   let isWorking = false
   let last: Written | null = null
@@ -48,6 +53,11 @@ export function filterWriter(of: {
   let baseChanged = false
   /** The person took another version of the filter under it, and is told what to do in any case. */
   let isRebasing = false
+
+  const wrong = (): FilterState['inGame'] =>
+    kept().on && isMade && isSure && trouble === null
+      ? wrongInGame(kept(), there, of.isGameOpen())
+      : null
 
   const state = (): NowOfWriter => ({
     on: kept().on,
@@ -65,23 +75,41 @@ export function filterWriter(of: {
         : null,
     todo: kept().todo,
     todoAbout: kept().todoAbout,
+    inGame: wrong(),
     isOffByChoice: !kept().on && kept().turnedOff,
     folder: hasLooked ? (there ? 'found' : 'missing') : null,
     under: there?.bases.find(({ id }) => id === (kept().base ?? there?.inUse))?.name ?? null,
     cleaning: cleaner.state(
       kept(),
       // One notice of the filter at a time.
-      kept().on && isMade && trouble === null && kept().todo === null && cleaner.freshFor() === null
+      kept().on &&
+        isMade &&
+        trouble === null &&
+        kept().todo === null &&
+        wrong() === null &&
+        cleaner.freshFor() === null
     )
   })
 
-  async function look(): Promise<void> {
-    there = await files.look()
-    hasLooked = true
-    if (there?.isOursInUse && kept().todo === 'choose') {
-      await choose({ todo: null })
-    }
+  const saw = (now: typeof there): void => {
+    isSure = areTheSame(there, now)
+    there = now
   }
+  async function look(): Promise<void> {
+    saw(await files.look())
+    hasLooked = true
+    await settle()
+  }
+  /** Once written, when it changed counts from now. */
+  async function write(text: string): ReturnType<FilterFolder['write']> {
+    const done = await files.write(text)
+    if (done === 'new' || done === 'changed') {
+      saw((await files.look()) ?? there)
+    }
+    return done
+  }
+  const settle = (): Promise<void> =>
+    choose({ todo: todoLeft(kept().todo, there, of.launchedAt?.() ?? null) })
 
   /** `next`: the step the person just chose; nothing of it stays when the file cannot be written. */
   async function writeFilter(
@@ -129,7 +157,7 @@ export function filterWriter(of: {
       last = now
     }
     const fileBefore = next || isAsItWas ? await files.readOurs() : null
-    const done = await files.write(
+    const done = await write(
       (isAsItWas && fileBefore !== null && withUnder(fileBefore, under.text, bases)) ||
         filterText(last?.wanted ?? [], under.text, bases, last?.how)
     )
@@ -182,7 +210,7 @@ export function filterWriter(of: {
       await writeFilter(who, { step, about: isCleaner ? 'cleaner' : 'looser' })
       const isBack = !isCleaner && step.step === before.before?.step
       const text = trouble === 'base-gone' && isBack ? await cleaner.fileBefore() : null
-      if (text !== null && !['taken', 'no-folder'].includes(await files.write(text))) {
+      if (text !== null && !['taken', 'no-folder'].includes(await write(text))) {
         // What was under it is gone, but the file of before the change was kept whole.
         await cleaner.settle({ ...step, raise: before.before?.raise ?? 0 })
         await choose({ todo: 'reload', todoAbout: 'looser' })
@@ -195,42 +223,8 @@ export function filterWriter(of: {
     return trouble ?? 'done'
   }
 
-  async function clean(what: CleaningChange): Promise<void> {
-    if ('accept' in what || 'asked' in what || 'undo' in what) {
-      // Another character may be in play since the question came up.
-      cleaner.see(await person())
-    }
-    const waiting = cleaner.waiting()
-    if ('suggests' in what || 'byItself' in what) {
-      await choose(what)
-    } else if ('later' in what) {
-      await cleaner.later(what.later)
-    } else if ('fine' in what) {
-      await cleaner.fine()
-    } else if ('accept' in what) {
-      const due = cleaner.due()
-      if (due !== null && what.accept <= due) {
-        await change({ to: 'step', step: what.accept })
-      }
-    } else if ('step' in what) {
-      await change({ to: 'step', step: what.step })
-    } else if ('tooMuch' in what) {
-      await change({ to: 'looser' })
-    } else if ('undo' in what) {
-      const { byAi } = cleaner.entry()
-      if (byAi?.id === what.undo && !byAi.isUndone) {
-        await change({ to: 'before' }, { ...byAi, isUndone: true })
-      }
-    } else if ('mayHide' in what) {
-      const { step, keep } = cleaner.entry()
-      await change({ to: 'keep', step, keep: keep.filter((one) => one !== what.mayHide) })
-    } else {
-      cleaner.wait(null)
-      if (what.asked && waiting) {
-        await change({ to: 'keep', ...waiting })
-      }
-    }
-  }
+  const clean = (what: CleaningChange): Promise<void> =>
+    pressClean({ cleaner, person, choose, change }, what)
 
   /** What the AI asks for in the name of the person: done now with an `id`, and otherwise a
    *  question to them. */
@@ -270,6 +264,18 @@ export function filterWriter(of: {
     clean,
     ask,
     trouble: (): FilterTrouble | null => trouble,
+    /** Whether the game says something new of the filter, without writing anything. */
+    async glance(): Promise<void> {
+      const isRead = isSure && (await files.saidAt()) === (there?.saidAt ?? null)
+      await (isRead ? settle() : look())
+    },
+    /** The person did it, or wants to hear no more of it until the game says it again. */
+    seen: (isOnPurpose = false): Promise<void> =>
+      choose({
+        todo: null,
+        seenAt: there?.saidAt ?? 0,
+        ...(isOnPurpose && { quietOther: true })
+      }),
     working(is: boolean): void {
       isWorking = is
     },

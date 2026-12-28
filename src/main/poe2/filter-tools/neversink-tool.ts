@@ -81,8 +81,8 @@ export function neverSinkTool(of: {
   const { desk } = of
 
   async function toldInGame(): Promise<string> {
-    const { todo } = (await desk.get()).filter
-    return todo === 'choose'
+    const { todo, inGame } = (await desk.get()).filter
+    return todo === 'choose' || inGame === 'other'
       ? `The game is on another filter: remind them to choose "${FILTER_NAME}" in Options > Game > Item Filter.`
       : 'Remind them, in one sentence, to press reload in the game (Options > Game > Item Filter), or nothing changes there.'
   }

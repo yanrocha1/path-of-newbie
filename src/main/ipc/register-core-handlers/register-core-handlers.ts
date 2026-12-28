@@ -236,7 +236,7 @@ export async function registerCoreHandlers(
       poe2Prices,
       openTradeValues(poe2BuildStore, poe2Prices, () => poe2Live.desk.state())
     )
-    registerPoe2ToGameHandlers(poe2BuildStore)
+    registerPoe2ToGameHandlers(poe2BuildStore, poe2Engine)
     registerPoe2Version(poe2Folder)
     registerPoe2WebHandlers()
     const antigravity = registerPoe2SignIn(claudeAccounts, codexAccounts, store)

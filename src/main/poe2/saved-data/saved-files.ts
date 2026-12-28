@@ -25,6 +25,7 @@ import { POE2_PLANS_FILE } from '../plan/plan-shelf'
 import { POE2_SHOPPING_FILE } from '../shopping/shopping-shelf'
 import { POE2_SWAPS_FILE } from '../swap/swap-history'
 import { USED_BUILDS_FILE } from '../use-build/used-file'
+import { TO_GAME_CHOICES_FILE } from '../to-game/to-game-choices'
 import { POE2_TO_GAME_FILE } from '../to-game/written-files'
 
 export const CHOICES_FILE = 'floating-workspace/app-preferences.json'
@@ -62,6 +63,7 @@ export const PART_OF: Readonly<Record<string, SavedPart>> = {
   'poe2-trade-site.json': 'choices',
   'poe2-windows.json': 'choices',
   [SESSION_HELP_FILE]: 'choices',
+  [TO_GAME_CHOICES_FILE]: 'choices',
   [UNSENT_FILE]: 'choices',
   [CHATS_FILE]: 'chats'
 }
@@ -96,7 +98,8 @@ export const OFF_WHEN_DAMAGED: readonly string[] = [
   LIVE_OFF_FILE,
   'poe2-copied-item.json',
   'poe2-trade-site.json',
-  SESSION_HELP_FILE
+  SESSION_HELP_FILE,
+  TO_GAME_CHOICES_FILE
 ]
 
 /** Copied with the rest. When one of these is lost the app makes another. */

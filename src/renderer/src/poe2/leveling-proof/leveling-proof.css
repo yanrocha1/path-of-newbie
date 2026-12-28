@@ -466,6 +466,9 @@
     gap: var(--poe2-space-2);
     justify-items: start;
   }
+  :scope > header > .primary {
+    margin-top: var(--poe2-space-1);
+  }
   .lv-do {
     display: flex;
     align-items: center;

@@ -150,6 +150,8 @@ export function filterFolder(person: PersonFolders) {
     look,
     /** Only when the game last wrote its settings. */
     saidAt: async (): Promise<number | null> => (await find())?.settings?.at ?? null,
+    /** Where the game keeps its files on this PC; null before it was ever opened here. */
+    folder: async (): Promise<string | null> => (await find())?.folder ?? null,
     /** The person's own filter, only to be read. Null when it is no longer there. */
     async read(id: string): Promise<string | null> {
       const [found, there] = [await find(), await look()]

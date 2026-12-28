@@ -7,6 +7,8 @@ export const ptChats = {
   ...ptTalk,
   ...ptPaths,
   chats: 'Histórico',
+  closeChat: 'Fechar a conversa',
+  barConnectAi: 'Conectar uma IA',
   showChats: 'Ver o histórico de conversas',
   hideChats: 'Esconder o histórico',
   noChats: 'Suas conversas ficam guardadas aqui.',

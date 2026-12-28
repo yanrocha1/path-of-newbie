@@ -58,7 +58,7 @@
 }
 
 .po-set {
-  --size: 28px;
+  --size: max(20px, calc(var(--poe2-unit) * 1.75));
   --shape: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
   --colour: var(--poe2-set-1);
   position: relative;
@@ -94,10 +94,10 @@
   inset: 2px;
 }
 .po-set[data-size='small'] {
-  --size: 22px;
+  --size: max(18px, calc(var(--poe2-unit) * 1.375));
 }
 .po-set[data-size='big'] {
-  --size: 38px;
+  --size: calc(var(--poe2-unit) * 2.375);
   font: var(--poe2-letter-3);
   font-weight: 700;
 }

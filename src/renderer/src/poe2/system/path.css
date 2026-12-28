@@ -25,7 +25,7 @@
   display: flex;
   align-items: center;
   gap: var(--poe2-space-3);
-  min-height: 60px;
+  min-height: calc(var(--poe2-unit) * 3.75);
   padding: var(--poe2-space-1) 0;
   border-top: 1px solid var(--poe2-line);
 }
@@ -69,8 +69,8 @@
 }
 .po-point > span {
   flex: none;
-  width: 84px;
-  height: 84px;
+  width: calc(var(--poe2-unit) * 5.25);
+  height: calc(var(--poe2-unit) * 5.25);
   padding: var(--poe2-space-0);
   border-radius: var(--poe2-round);
   background: var(--poe2-tree-road);
@@ -134,7 +134,7 @@
 
 /* Two grounds, one inside the other: a border would not follow the cut corners over the game. */
 .po-copied {
-  width: 424px;
+  width: calc(var(--poe2-unit) * 26.5);
   max-width: 100%;
   padding: 1px;
   border-radius: var(--poe2-cut-big);

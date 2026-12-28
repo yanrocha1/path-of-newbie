@@ -19,7 +19,7 @@ export function Drawing(props: {
   return (
     <span
       className="po-drawing"
-      style={{ width: size, height: size, backgroundImage: `url("${art.image}")` }}
+      style={{ '--size': size, backgroundImage: `url("${art.image}")` } as React.CSSProperties}
       data-frames={art.moves}
       data-moving={moving || undefined}
       {...(said ? { role: 'img', 'aria-label': said } : { 'aria-hidden': true })}

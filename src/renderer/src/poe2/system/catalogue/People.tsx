@@ -61,7 +61,7 @@ export function ExampleBar(props: { alone?: boolean; open?: string }): React.JSX
       bots={props.alone ? [] : bots}
       open={props.open ?? null}
       onOpen={nothing}
-      onAdd={nothing}
+      add={{ name: say('Criar um bot', 'Create a bot'), onPress: nothing }}
       onReport={nothing}
       onSettings={nothing}
     />

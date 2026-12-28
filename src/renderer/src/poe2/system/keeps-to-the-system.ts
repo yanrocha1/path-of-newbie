@@ -22,7 +22,7 @@ export function namesOf(theme: string, today: string): Names {
     spaces: new Map(
       all
         .filter(([name]) => name.startsWith('space-'))
-        .map(([name, value]) => [name, Number.parseInt(value, 10)])
+        .map(([name, value]) => [name, 16 * Number(/\* ([\d.]+)/.exec(value)?.[1])])
     ),
     old: new Set(
       [...today.matchAll(DEFINED)].map(([, name = '']) => name).filter((name) => !now.has(name))

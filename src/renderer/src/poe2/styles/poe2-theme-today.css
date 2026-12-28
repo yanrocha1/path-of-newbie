@@ -15,7 +15,7 @@
   --poe2-goal-tint: color-mix(in srgb, var(--poe2-goal) 16%, var(--poe2-background));
   --poe2-goal-wash: color-mix(in srgb, var(--poe2-goal) 8%, transparent);
 
-  --poe2-chat-gutter: 24px;
+  --poe2-chat-gutter: calc(var(--poe2-unit) * 1.25);
   /* As wide as Orca lets a message be. */
   --poe2-chat-column: 746px;
   --poe2-gutter: 48px;
@@ -26,14 +26,14 @@
 
 /* The conversation's text; use-orca-defaults.ts gives Orca's chat the same sizes. */
 .poe2 {
-  --poe2-chat-size: 15px;
+  --poe2-chat-size: 14px;
 }
 .poe2[data-text-size='smaller'] {
-  --poe2-chat-size: 13px;
+  --poe2-chat-size: 12px;
 }
 .poe2[data-text-size='large'] {
-  --poe2-chat-size: 17px;
+  --poe2-chat-size: 16px;
 }
 .poe2[data-text-size='larger'] {
-  --poe2-chat-size: 20px;
+  --poe2-chat-size: 18px;
 }

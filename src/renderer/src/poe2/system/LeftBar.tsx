@@ -36,26 +36,34 @@ export function BotButton(
   )
 }
 
-/** Only symbols: the bots of the person, one more, a problem to report and the settings. Without
- *  an AI there are no bots, and it is the same bar. */
+/** Only symbols: the bots of the person, one more when there is a way to have it, a problem to
+ *  report and the settings. Without an AI there are no bots, and it is the same bar. */
 export function LeftBar(props: {
   bots: readonly { id: string; look: BotLook; name: string; answering?: boolean }[]
   open: string | null
   onOpen: (id: string) => void
-  onAdd: () => void
+  add?: { name: string; onPress: () => void }
+  /** Its name when it says more than the usual; `waiting` puts a dot on it. */
+  report?: { name: string; waiting: boolean }
   onReport: () => void
   onSettings: () => void
 }): React.JSX.Element {
   const { t } = useText()
-  const { bots, open, onOpen, onAdd, onReport, onSettings } = props
+  const { bots, open, onOpen, add, report, onReport, onSettings } = props
   return (
     <nav className="po-bar" aria-label={t('sysBots')}>
       {bots.map(({ id, ...bot }) => (
         <BotButton key={id} {...bot} open={id === open} onPress={() => onOpen(id)} />
       ))}
-      <IconButton symbol="new" name={t('sysAddBot')} tip="right" onClick={onAdd} />
+      {add ? <IconButton symbol="new" name={add.name} tip="right" onClick={add.onPress} /> : null}
       <span />
-      <IconButton symbol="bug" name={t('sysReport')} tip="right" onClick={onReport} />
+      <IconButton
+        symbol="bug"
+        name={report?.name ?? t('sysReport')}
+        tip="right"
+        data-waiting={report?.waiting || undefined}
+        onClick={onReport}
+      />
       <IconButton symbol="settings" name={t('settings')} tip="right" onClick={onSettings} />
     </nav>
   )

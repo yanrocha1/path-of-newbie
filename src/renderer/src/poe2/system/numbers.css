@@ -11,12 +11,16 @@
 .po-amounts dl {
   display: grid;
   /* All in one row, or half in each of two: never one alone in the second. */
+  --least: calc(var(--poe2-unit) * 5);
   --one-row: calc(100% / var(--count) - 1px);
   --two-rows: calc(100% / round(up, var(--count) / 2, 1) - 1px);
   grid-template-columns: repeat(
     auto-fit,
     minmax(
-      max(92px, clamp(var(--one-row), (var(--count) * 92px - 100%) * 999, var(--two-rows))),
+      max(
+        var(--least),
+        clamp(var(--one-row), (var(--count) * var(--least) - 100%) * 999, var(--two-rows))
+      ),
       1fr
     )
   );

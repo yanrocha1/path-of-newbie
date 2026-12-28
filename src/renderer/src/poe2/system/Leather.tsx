@@ -8,10 +8,17 @@ import './pieces.css'
 export function Leather(props: {
   goal?: boolean
   label?: string
+  className?: string
+  ref?: React.Ref<HTMLElement>
   children: React.ReactNode
 }): React.JSX.Element {
   return (
-    <section className="po-leather" data-goal={props.goal || undefined} aria-label={props.label}>
+    <section
+      ref={props.ref}
+      className={`po-leather ${props.className ?? ''}`}
+      data-goal={props.goal || undefined}
+      aria-label={props.label}
+    >
       <Engraving />
       {props.children}
     </section>

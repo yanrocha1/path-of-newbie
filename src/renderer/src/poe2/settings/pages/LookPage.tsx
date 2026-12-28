@@ -1,4 +1,3 @@
-import { useState } from 'react'
 import { ImageIcon, Minus, Plus, Sparkles, Type, ZoomIn } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import {
@@ -11,11 +10,6 @@ import {
 import { Switch } from '@/components/ui/switch'
 import { SettingsSegmentedControl } from '@/components/settings/form-controls/SettingsSegmentedControl'
 import { SettingsGroup } from '@/components/settings/section-layout/SettingsGroup'
-import {
-  stepUIZoomLevel,
-  UI_ZOOM_STEP,
-  zoomLevelToPercent
-} from '../../../../../shared/app-lifecycle/windows/ui-zoom-level'
 import {
   ART_BY_CLASS,
   artFor,
@@ -34,7 +28,7 @@ import {
   usePoe2Preferences
 } from '../../preferences/preferences-store'
 import { TEXT_SIZE_NAMES } from '../../preferences/TextSizeChoice'
-import { setAppSize } from '../app-size'
+import { APP_SIZES, stepAppSize, useAppSize } from '../app-size'
 import { GamePicturesSetting } from '../GamePicturesSetting'
 import { OptionRow, RowIcon } from '../rows'
 
@@ -42,41 +36,36 @@ const CLASS_IDS = Object.keys(ART_BY_CLASS).filter(isArtId)
 const ALL_IDS: readonly ArtId[] = Object.entries(ART_BY_CLASS)
   .flatMap(([id, ascendancies]) => [id, ...ascendancies])
   .filter(isArtId)
-/** Past this the window no longer fits common screens. */
-const ZOOM_LIMIT = 2
 
-function ZoomControl(): React.JSX.Element {
+/** The whole app, by the same steps as Ctrl with + and -. */
+function SizeControl(): React.JSX.Element {
   const { t } = useText()
-  const [level, setLevel] = useState(() => window.api.ui.getZoomLevel())
-  const apply = (next: number): void => {
-    setAppSize(next)
-    setLevel(next)
-  }
+  const size = useAppSize()
   return (
     <>
       <Button
         variant="outline-strong"
         size="icon-sm"
         aria-label={t('zoomOut')}
-        disabled={level - UI_ZOOM_STEP < -ZOOM_LIMIT}
-        onClick={() => apply(stepUIZoomLevel(level, 'out'))}
+        disabled={size <= APP_SIZES.least}
+        onClick={() => stepAppSize('out')}
       >
         <Minus />
       </Button>
       <span className="w-12 text-center text-sm tabular-nums" role="status">
-        {zoomLevelToPercent(level)}%
+        {size}%
       </span>
       <Button
         variant="outline-strong"
         size="icon-sm"
         aria-label={t('zoomIn')}
-        disabled={level + UI_ZOOM_STEP > ZOOM_LIMIT}
-        onClick={() => apply(stepUIZoomLevel(level, 'in'))}
+        disabled={size >= APP_SIZES.most}
+        onClick={() => stepAppSize('in')}
       >
         <Plus />
       </Button>
-      {level === 0 ? null : (
-        <Button variant="ghost" size="sm" onClick={() => apply(0)}>
+      {size === 100 ? null : (
+        <Button variant="ghost" size="sm" onClick={() => stepAppSize('reset')}>
           {t('setZoomReset')}
         </Button>
       )}
@@ -183,7 +172,7 @@ export function LookPage(): React.JSX.Element {
         <OptionRow
           icon={<RowIcon icon={Type} />}
           label={t('setChatText')}
-          text={`${t('setChatTextText')} ${t('textSizeKeys')}`}
+          text={t('setChatTextText')}
         >
           <SettingsSegmentedControl
             ariaLabel={t('setChatText')}
@@ -192,8 +181,12 @@ export function LookPage(): React.JSX.Element {
             onChange={(value) => updatePreferences({ textSize: value })}
           />
         </OptionRow>
-        <OptionRow icon={<RowIcon icon={ZoomIn} />} label={t('setZoom')} text={t('setZoomText')}>
-          <ZoomControl />
+        <OptionRow
+          icon={<RowIcon icon={ZoomIn} />}
+          label={t('setZoom')}
+          text={`${t('setZoomText')} ${t('textSizeKeys')}`}
+        >
+          <SizeControl />
         </OptionRow>
       </SettingsGroup>
       <GamePicturesSetting />

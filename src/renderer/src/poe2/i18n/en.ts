@@ -277,7 +277,7 @@ export const en: Poe2Text = {
   after: 'After',
   undo: 'Undo',
   thinking: 'Thinking…',
-  textSizeKeys: 'Also with Ctrl and + or −.',
+  textSizeKeys: 'Also with Ctrl and + or −; Ctrl and 0 goes back to 100%.',
   hidePanel: 'Hide the panel on the right',
   showPanel: 'Show the panel',
   resizeChat: 'Drag to change the width. Double-click to reset it.',

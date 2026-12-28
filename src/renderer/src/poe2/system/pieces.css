@@ -202,21 +202,21 @@ li:is([style*='weapon'], [style*='offhand']) > .po-piece[data-words] > :is(img, 
 }
 .po-piece[data-size='small'] {
   flex: none;
-  width: 72px;
-  height: 72px;
+  width: calc(var(--poe2-unit) * 4.5);
+  height: calc(var(--poe2-unit) * 4.5);
 }
 .po-piece[data-size='tall'] {
-  height: clamp(180px, 34vh, 304px);
+  height: calc(var(--poe2-unit) * 19);
 }
 
 .po-whose {
   display: grid;
-  grid-template-columns: minmax(200px, 0.4fr) minmax(0, 1fr);
+  grid-template-columns: minmax(calc(var(--poe2-unit) * 12.5), 0.4fr) minmax(0, 1fr);
   gap: var(--poe2-space-4);
 }
 /* Under the two pieces, not under the numbers. */
 .po-leather:has(> .po-side-by-side) {
-  --engraving-top: 170px;
+  --engraving-top: calc(var(--poe2-unit) * 10.625);
 }
 .po-leather:has(> .po-side-by-side) > .po-engraving {
   mask: linear-gradient(#000 80%, transparent);
@@ -255,8 +255,8 @@ li:is([style*='weapon'], [style*='offhand']) > .po-piece[data-words] > :is(img, 
 }
 .po-whose p > i {
   flex: none;
-  width: 20px;
-  height: 20px;
+  width: calc(var(--poe2-unit) * 1.25);
+  height: calc(var(--poe2-unit) * 1.25);
   border-radius: var(--poe2-space-0);
   background: var(--poe2-place-hover);
   box-shadow: var(--poe2-shadow-off);

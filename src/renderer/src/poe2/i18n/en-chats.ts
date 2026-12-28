@@ -7,6 +7,8 @@ export const enChats = {
   ...enTalk,
   ...enPaths,
   chats: 'History',
+  closeChat: 'Close the conversation',
+  barConnectAi: 'Connect an AI',
   showChats: 'Show earlier conversations',
   hideChats: 'Hide the history',
   noChats: 'Your conversations are kept here.',

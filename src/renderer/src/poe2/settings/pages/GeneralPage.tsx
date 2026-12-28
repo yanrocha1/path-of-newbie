@@ -1,4 +1,4 @@
-import { EyeOff, Flame, Gamepad2, Languages, MonitorSmartphone, Timer } from 'lucide-react'
+import { EyeOff, Flame, Gamepad2, Languages, Timer } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import {
   Select,
@@ -10,23 +10,20 @@ import {
 import { Switch } from '@/components/ui/switch'
 import { SettingsGroup } from '@/components/settings/section-layout/SettingsGroup'
 import { CampaignSetting } from '../../atlas/CampaignSetting'
-import { useShownCharacter } from '../../build/shown-character'
 import { useMissingGameTexts } from '../../game-tip/use-game-words'
 import { useText } from '../../i18n/use-text'
 import { updatePreferences, usePoe2Preferences } from '../../preferences/preferences-store'
 import { openReadyScreen } from '../../ready-to-play/ready-screen'
-import { useShellPlace } from '../../shell/shell-place'
+import { WindowsPanel } from '../../windows/WindowsPanel'
 import { CopiedItemSetting } from '../CopiedItemSetting'
 import { OverGameSetting } from '../OverGameSetting'
 import { TradeSiteSetting } from '../TradeSiteSetting'
 import { OptionRow, RowIcon } from '../rows'
-import { closeSettings } from '../settings-place'
 
 export function GeneralPage(): React.JSX.Element {
   const { t } = useText()
   const { language, gameLanguage, spoilers, lastMap } = usePoe2Preferences()
   const isMissing = useMissingGameTexts()
-  const character = useShownCharacter()
   return (
     <>
       <SettingsGroup>
@@ -75,24 +72,8 @@ export function GeneralPage(): React.JSX.Element {
             </SelectContent>
           </Select>
         </OptionRow>
-        <OptionRow
-          icon={<RowIcon icon={MonitorSmartphone} />}
-          label={t('secondScreen')}
-          text={t(character ? 'setSecondText' : 'setSecondNeeds')}
-        >
-          <Button
-            variant="outline-strong"
-            size="sm"
-            disabled={!character}
-            onClick={() => {
-              closeSettings()
-              useShellPlace.setState({ view: 'second', chatting: false })
-            }}
-          >
-            {t('setOpen')}
-          </Button>
-        </OptionRow>
       </SettingsGroup>
+      <WindowsPanel />
       <SettingsGroup title={t('setInGame')}>
         <OptionRow
           icon={<RowIcon icon={EyeOff} />}

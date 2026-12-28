@@ -144,12 +144,3 @@ export function WindowsPanel(): React.JSX.Element | null {
     </>
   )
 }
-
-/** The same panel in the app's own dialog. */
-export function WindowsDialogBody(): React.JSX.Element {
-  return (
-    <div className="poe2-native settings-body windows-panel">
-      <WindowsPanel />
-    </div>
-  )
-}

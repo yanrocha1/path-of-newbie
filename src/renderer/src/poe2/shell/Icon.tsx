@@ -15,6 +15,7 @@ export function Icon(props: {
       className="icon"
       width={size}
       height={size}
+      style={{ '--size': size } as React.CSSProperties}
       viewBox="0 0 24 24"
       fill="none"
       stroke={inherit ? 'currentColor' : `var(--poe2-${tone}, currentColor)`}

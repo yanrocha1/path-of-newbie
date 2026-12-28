@@ -58,6 +58,8 @@ export type Poe2Preferences = PlayerProfile &
     /** The conversation's width in px; null follows the window. */
     chatWidth: number | null
     /** Only the conversation shows. */
+    /** The column of the conversation, in a wide window. */
+    chatOpen: boolean
     panelHidden: boolean
     /** The choices each conversation began with, by its id, or that it last heard spoilers. */
     chats: Readonly<Record<string, string>>
@@ -104,6 +106,7 @@ export const DEFAULTS: Poe2Preferences = {
   motion: true,
   aiOptions: {},
   chatWidth: null,
+  chatOpen: false,
   panelHidden: false,
   chats: {},
   chatCharacters: {},
@@ -153,6 +156,7 @@ export function parsePreferences(raw: string | null): Poe2Preferences {
     motion: saved.motion !== false,
     aiOptions: savedAiOptions(saved.aiOptions),
     chatWidth: typeof saved.chatWidth === 'number' && saved.chatWidth > 0 ? saved.chatWidth : null,
+    chatOpen: saved.chatOpen === true,
     panelHidden: saved.panelHidden === true,
     chats: savedTexts(saved.chats),
     chatCharacters: savedTexts(saved.chatCharacters),

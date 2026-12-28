@@ -61,8 +61,8 @@
   font-variant-numeric: tabular-nums;
 }
 .po-row img:not(.po-piece *) {
-  width: 36px;
-  height: 36px;
+  width: calc(var(--poe2-unit) * 2.25);
+  height: calc(var(--poe2-unit) * 2.25);
   border-radius: var(--poe2-round);
 }
 .po-row-words {

@@ -276,7 +276,7 @@ export const pt = {
   after: 'Depois',
   undo: 'Desfazer',
   thinking: 'Pensando…',
-  textSizeKeys: 'Também com Ctrl e + ou −.',
+  textSizeKeys: 'Também com Ctrl e + ou −; Ctrl e 0 volta a 100%.',
   hidePanel: 'Esconder o painel da direita',
   showPanel: 'Mostrar o painel',
   resizeChat: 'Arraste para mudar a largura. Dois cliques voltam ao normal.',

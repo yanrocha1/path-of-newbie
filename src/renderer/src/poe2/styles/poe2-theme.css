@@ -107,20 +107,25 @@ html:root {
   --poe2-line: #fff4e91f;
   --poe2-frame: #fff4e93d;
 
-  /* ── Letters: size, height of the line and family together. They grow with the window. ── */
+  /* ── Letters: size, height of the line and family together. They grow with the window, and none is under 12 px. ── */
   --poe2-font: 'Poe2 Inter', 'Segoe UI', sans-serif;
   --poe2-title-font: 'Poe2 Lora', Georgia, serif;
-  --poe2-unit: clamp(11.5px, min(1.1111vw, 1.7778vh), 20px);
+  /* THE size of the app: letters, spaces and pieces all come from this line. 0.85 is the look the
+     owner chose. The person's own size is the zoom of the window, which already makes every pixel
+     larger: here it only undoes how the zoom shrinks vw and vh. */
+  --poe2-unit: calc(0.85 * clamp(11.5px, min(1.1111vw, 1.7778vh) * var(--ui-zoom-factor, 1), 20px));
+  /* One pixel of a drawing made for 1440 × 900. */
+  --poe2-px: calc(var(--poe2-unit) / 16);
   /* A detail; the text; what stands under a title; a number. */
   --poe2-letter-1: 400 max(12px, calc(var(--poe2-unit) * 0.8125)) / 1.4 var(--poe2-font);
-  --poe2-letter-2: 400 max(13px, calc(var(--poe2-unit) * 0.9375)) / 1.45 var(--poe2-font);
-  --poe2-letter-3: 400 max(14px, calc(var(--poe2-unit) * 1.125)) / 1.45 var(--poe2-font);
-  --poe2-letter-4: 600 max(16px, calc(var(--poe2-unit) * 1.375)) / 1.25 var(--poe2-font);
+  --poe2-letter-2: 400 max(12px, calc(var(--poe2-unit) * 0.9375)) / 1.45 var(--poe2-font);
+  --poe2-letter-3: 400 max(13px, calc(var(--poe2-unit) * 1.125)) / 1.45 var(--poe2-font);
+  --poe2-letter-4: 600 max(14px, calc(var(--poe2-unit) * 1.375)) / 1.25 var(--poe2-font);
   /* The one big number of a screen. */
   --poe2-letter-5: 600 calc(var(--poe2-unit) * 2.25) / 1.2 var(--poe2-font);
   /* Of a small part; of a block; of one thing in a block; of a long and of a common screen. */
-  --poe2-title-1: 500 max(16px, calc(var(--poe2-unit) * 1.375)) / 1.25 var(--poe2-title-font);
-  --poe2-title-2: 500 max(18px, calc(var(--poe2-unit) * 1.625)) / 1.2 var(--poe2-title-font);
+  --poe2-title-1: 500 max(14px, calc(var(--poe2-unit) * 1.375)) / 1.25 var(--poe2-title-font);
+  --poe2-title-2: 500 max(16px, calc(var(--poe2-unit) * 1.625)) / 1.2 var(--poe2-title-font);
   --poe2-title-3: 500 calc(var(--poe2-unit) * 2.25) / 1.15 var(--poe2-title-font);
   --poe2-title-4: 500 calc(var(--poe2-unit) * 4) / 1.08 var(--poe2-title-font);
   --poe2-title-5: 500 calc(var(--poe2-unit) * 5) / 1.08 var(--poe2-title-font);
@@ -128,19 +133,19 @@ html:root {
 
   /* ── Spaces ("Respiro" in VISUAL.md), checked by tests/poe2-room ── */
   /* Two lines of the same thing; never between two things that can be pressed. */
-  --poe2-space-0: 4px;
+  --poe2-space-0: max(3px, calc(var(--poe2-unit) * 0.25));
   /* A symbol and its word; the least between two things that can be pressed. */
-  --poe2-space-1: 8px;
+  --poe2-space-1: max(6.5px, calc(var(--poe2-unit) * 0.5));
   /* Between neighbouring buttons. */
-  --poe2-space-2: 12px;
+  --poe2-space-2: max(9px, calc(var(--poe2-unit) * 0.75));
   /* Inside a block, and between two blocks. */
-  --poe2-space-3: 16px;
+  --poe2-space-3: max(12px, calc(var(--poe2-unit) * 1));
   /* Between the groups of one section, and inside a window that opens. */
-  --poe2-space-4: 24px;
+  --poe2-space-4: max(16px, calc(var(--poe2-unit) * 1.5));
   /* Between sections. */
-  --poe2-space-5: 32px;
+  --poe2-space-5: max(20px, calc(var(--poe2-unit) * 2));
   /* The least height of what is pressed. */
-  --poe2-press: 44px;
+  --poe2-press: max(34px, calc(var(--poe2-unit) * 2.75));
 
   /* ── Corners: almost straight; cut only on the main button and behind the pieces ── */
   --poe2-corner: 6px;
@@ -196,4 +201,10 @@ html[data-poe2-motion='off']
   ) {
   --poe2-quick: 0s;
   --poe2-slow: 0s;
+}
+
+/* The size a drawing is given in the code is that of 1440 × 900 before the size of the app. */
+:where(.poe2, .poe2-tip) :where(.icon, .po-drawing)[style*='--size'] {
+  width: calc(var(--size) * var(--poe2-px));
+  height: calc(var(--size) * var(--poe2-px));
 }

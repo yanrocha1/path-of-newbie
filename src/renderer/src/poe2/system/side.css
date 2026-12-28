@@ -4,7 +4,7 @@
   flex-direction: column;
   align-items: center;
   gap: var(--poe2-space-1);
-  width: 56px;
+  width: calc(var(--poe2-unit) * 3.5);
   height: 100%;
   padding: var(--poe2-space-1) 0 var(--poe2-space-2);
 }
@@ -17,7 +17,7 @@
   flex: none;
   place-items: center;
   width: var(--poe2-press);
-  height: 48px;
+  height: calc(var(--poe2-unit) * 3);
   padding: 0;
   border: 0;
   border-radius: var(--poe2-corner);

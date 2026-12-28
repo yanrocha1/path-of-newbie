@@ -14,6 +14,7 @@ import { updatePreferences, usePoe2Preferences } from '../../preferences/prefere
 import { useShellPlace } from '../../shell/shell-place'
 import { useCharacterLine } from '../character-line'
 import { FollowSetting } from '../FollowSetting'
+import { ToGameSetting } from '../ToGameSetting'
 import { OptionRow, RowIcon } from '../rows'
 import { LiveSetting } from '../LiveSetting'
 import { closeSettings } from '../settings-place'
@@ -75,6 +76,7 @@ export function CharacterPage(): React.JSX.Element {
         <LiveSetting />
       </SettingsGroup>
       <FollowSetting />
+      <ToGameSetting />
       {found && found.length > 0 ? (
         <SettingsGroup title={t('foundBuilds')}>
           <OptionRow

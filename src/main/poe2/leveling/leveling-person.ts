@@ -17,7 +17,8 @@ export function personOf(
     act: campaign?.act ?? null,
     actNow: campaign?.actNow ?? null,
     rewards: new Set(campaign?.rewards),
-    ascended: ascended.length,
+    // Two points for each trial passed, spent or not.
+    ascended: Math.max(ascended.length, 2 * (campaign?.trials ?? 0)),
     // The first ones may only be supposed from the build, which proves nothing.
     taken: character?.taken && character.source !== 'build-file' ? new Set(character.taken) : null
   }

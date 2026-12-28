@@ -149,6 +149,37 @@ it('opens a file of 0.9.0, which has neither the points of the sets nor those of
   expect((await open(ids)).state().character?.setPlaces).toBe(6)
 })
 
+it('reads what an older file lacks, from 0.9.0 or from before the sets, as if it had read it all', async () => {
+  const ids: AtlasIds = { version: '1', byLogId: new Map([['a1', { tree: 'main', point: 7 }]]) }
+  const story = ana().area('G1_11', 10).points().take('w2').stored('FRAct1Complete')
+  for (let level = 4; level <= 66; level += 1) {
+    story.level('Ana', 'Witch', level)
+  }
+  const first = story.area('G2_1', 16).points().take('a1').take('w3').area('MapPretend', 66).text()
+  const later = from('12:00:00').points().take('w4').area('G3_1', 40).take('a1').text()
+  const file = path.join(folder, LIVE_FILE)
+  const kept = async () => JSON.parse(await readFile(file, 'utf8'))
+  await writeFile(log, first)
+  await open(ids)
+  const old = await kept()
+  // Followed from the beginning by the app of now: what every other has to come to.
+  await appendFile(log, later)
+  const truth = (await open(ids)).state()
+  const all = await kept()
+  expect(truth.character).toMatchObject({ taken: [101, 102, 103, 104], setPlaces: 6 })
+  expect(truth.campaign?.act).toBeGreaterThan(1)
+  expect(truth.campaign?.rewards).toContain('a1-pontos-1')
+  expect(truth.atlas?.length).toBeGreaterThan(0)
+  expect(all.signs.list.length).toBeGreaterThan(3)
+  for (const lacks of [['gains', 'atlas', 'signs'], ['gains'], ['signs', 'atlas'], []]) {
+    const before = Object.fromEntries(Object.entries(old).filter(([key]) => !lacks.includes(key)))
+    await writeFile(file, JSON.stringify(before))
+    expect((await open(ids)).state(), `without ${lacks}`).toEqual(truth)
+    expect(await kept(), `without ${lacks}`).toEqual(all)
+    expect((await open(ids)).state(), `without ${lacks}, again`).toEqual(truth)
+  }
+})
+
 it('counts twice what the game says twice in one second, and once what is read again', async () => {
   const lines = from('10:30:00').given(2).text().split('\r\n')
   const twice = lines.find((one) => one.includes('Weapon'))

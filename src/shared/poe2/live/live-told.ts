@@ -12,6 +12,7 @@ import { emptySockets, itemSaid, jewelsLeftOut } from './items-told'
 import type { LiveState, OwnNumbers } from './live-state'
 import type { WornPiece } from './own-pieces'
 import type { PlayedBuild } from './played-build'
+import { mapsSaid } from './maps-told'
 import { othersSaid } from './others-told'
 import { missingOf, takenAsSaid } from './said-points'
 import { setPath } from './set-path'
@@ -26,7 +27,7 @@ const MAX_SMALL = 12
 /** What the person has now, what they are walking to, and what the app had to suppose. Each part is
  *  told again only when it changes. */
 export const NOW = ['character', 'points', 'items', 'numbers'] as const
-export const PARTS = [...NOW, 'target', 'assumed', 'others'] as const
+export const PARTS = [...NOW, 'target', 'assumed', 'others', 'maps'] as const
 export type Part = (typeof PARTS)[number]
 /** Every part as the text the AI reads. */
 export type LiveTold = Readonly<Record<Part, string>>
@@ -300,7 +301,7 @@ function targetSaid({ state, tree, build, whichBuild }: LiveFacts): Said {
 }
 
 /** The person as they are now, made only of the game's own names, ids and numbers: never the
- *  character's name, a conversation, a place, a time or a file's address. Null while neither the game
+ *  character's name, a conversation, a place, an hour or a file's address. Null while neither the game
  *  told of them nor they kept a piece. */
 export function liveTold(facts: LiveFacts): LiveTold | null {
   const { state, pieces, isWhoKnown } = facts
@@ -318,7 +319,8 @@ export function liveTold(facts: LiveFacts): LiveTold | null {
     numbers: numbersSaid(facts),
     target: targetSaid(facts),
     assumed: assumedSaid(facts),
-    others: othersSaid(state)
+    others: othersSaid(state),
+    maps: mapsSaid(state)
   }
   return Object.fromEntries(
     // Escaped, so no text can close the block it is put in.

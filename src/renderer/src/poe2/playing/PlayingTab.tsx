@@ -16,6 +16,7 @@ import { useTreeData } from '../tree/use-tree-data'
 import { changeWindows } from '../windows/windows-store'
 import { copiedHere } from './PlayingCopied'
 import { useFallenHelp } from './Fallen'
+import { LastMap } from './LastMap'
 import { PlayingPanel } from './PlayingPanel'
 import { PlayTime } from './PlayTime'
 import { usePlaying } from './use-playing'
@@ -53,6 +54,7 @@ export function PlayingTab(): React.JSX.Element | null {
           <>
             <PlayTime />
             <PathMark />
+            <LastMap />
           </>
         )
       }

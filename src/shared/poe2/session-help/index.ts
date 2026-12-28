@@ -48,6 +48,8 @@ export type FilterState = {
   readonly todo: 'choose' | 'reload' | null
   /** What changed in it, for what the notice says. */
   readonly todoAbout: TodoAbout
+  /** What is wrong by what the game itself says: another filter is in use, or the app's did not load. */
+  readonly inGame: 'other' | 'failed' | null
   /** Off because the person turned it off; false for who never had it on. */
   readonly isOffByChoice: boolean
   /** Whether the game's folder is on this PC; null until somebody looked. */
@@ -75,6 +77,7 @@ export const NO_SESSION_HELP: SessionHelp = {
     made: null,
     todo: null,
     todoAbout: 'build',
+    inGame: null,
     isOffByChoice: false,
     folder: null,
     under: null,
@@ -84,7 +87,7 @@ export const NO_SESSION_HELP: SessionHelp = {
   vendors: { on: true, reminder: null }
 }
 
-export const SESSION_HELP_SEEN = ['filter', 'vendors'] as const
+export const SESSION_HELP_SEEN = ['filter', 'other-filter', 'vendors'] as const
 export type SessionHelpSeen = (typeof SESSION_HELP_SEEN)[number]
 
 export const POE2_SESSION_HELP_CHANNELS = {
@@ -116,7 +119,7 @@ export type Poe2SessionHelpApi = {
   /** The version of NeverSink's filter under the app's: one of the known presses. */
   neverSink: (press: NeverSinkPress) => Promise<SessionHelp>
   setVendors: (on: boolean) => Promise<SessionHelp>
-  /** The person did it, or closed the notice. */
+  /** The person did it, or closed the notice. `other-filter`: theirs is another one on purpose. */
   seen: (what: SessionHelpSeen) => Promise<SessionHelp>
   onChanged: (callback: (state: SessionHelp) => void) => () => void
 }

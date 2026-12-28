@@ -69,11 +69,10 @@ type Shown = Partial<AtlasProgress> & {
 
 function Frame({ children }: { children: React.ReactNode }): React.JSX.Element {
   return (
-    // In the app the panel scrolls; here all of it goes in the picture.
-    <div className="poe2" style={{ height: 'auto', overflow: 'visible' }}>
+    <div className="poe2">
       <DialogProvider>
-        <div className="shell" style={{ height: 'auto' }}>
-          <main>{children}</main>
+        <div className="content" style={{ height: 900 }}>
+          {children}
         </div>
       </DialogProvider>
     </div>
@@ -116,7 +115,7 @@ const pause = (): Promise<void> => new Promise((done) => setTimeout(done, 120))
 
 async function press(frame: ParentNode, words: string): Promise<void> {
   const button = [...frame.querySelectorAll('button')].find((one) =>
-    one.textContent?.includes(words)
+    `${one.textContent} ${one.ariaLabel}`.includes(words)
   )
   if (!button) {
     throw new Error(`No button "${words}"`)
@@ -221,7 +220,7 @@ export const chosenOptions700 = shown({
   width: 700,
   ...SECOND_PART,
   interact: async (frame) => {
-    write(frame.querySelector('.main-side input'), 'point 1-4')
+    write(frame.querySelector('.mr-side input'), 'point 1-4')
     await pause()
     await press(frame, 'Test Point 1-4')
   }
@@ -318,7 +317,7 @@ export const optionApart420 = shown({
 export const gateOnWay1100 = shown({
   width: 1100,
   interact: async (frame) => {
-    write(frame.querySelector('.main-side input'), 'point 1-5')
+    write(frame.querySelector('.mr-side input'), 'point 1-5')
     await pause()
     await press(frame, 'Test Point 1-5')
   }
@@ -343,6 +342,6 @@ export const owner420 = shown({
       selection: savedSelection(NAMED)
     })
     await pause()
-    await press(frame, 'Trocar')
+    await pressRare(frame, 'Mais', 'Trocar')
   }
 })

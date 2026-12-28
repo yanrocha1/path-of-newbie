@@ -20,18 +20,9 @@
     .piece,
     .gem,
     .gem em,
-    .tree-map,
-    .tree-wait,
-    .tree-legend,
     .named-points button,
     .point-label,
-    .map,
     .choice,
-    .atlas-trees,
-    .atlas-gate,
-    .atlas-options button,
-    .atlas-chips button,
-    .atlas-notes input,
     .chat-row,
     .chat-row input,
     .is-asking button,
@@ -137,6 +128,6 @@
   corner-shape: bevel;
 }
 /* What fills these goes up to the line and no further. */
-.poe2 :is(.choices, .tools, .tree-map, .atlas-trees, .check-up) {
+.poe2 :is(.choices, .tools, .check-up) {
   overflow: clip;
 }

@@ -1,31 +1,33 @@
 import { useMemo, useRef, useState } from 'react'
-import { findAtlasPoints } from '../../../../../shared/poe2/atlas'
+import { findAtlasPoints, type AtlasPackage } from '../../../../../shared/poe2/atlas'
 import { useText } from '../../i18n/use-text'
-import { Icon } from '../../shell/Icon'
+import { PointArt } from '../../map-room/PointArt'
+import { Field } from '../../system/Field'
+import { ListRow, Rows } from '../../system/Rows'
 import { AtlasNotices } from '../AtlasNotices'
 import { AtlasPartHead } from '../AtlasNextStep'
-import { undoAtlas } from '../atlas-progress'
+import { RouteAsked } from '../RouteAsked'
 import { useAtlasWords } from '../use-atlas-words'
-import { AskedOption } from './AskedOption'
 import { MainFinish } from './MainFinish'
-import { MainMenu, type MenuEntry } from './MainMenu'
 import { optionOf } from './mark-point'
 import { PointCard } from './PointCard'
 import { useEscape } from './use-escape'
 import { useKeptFocus } from './use-kept-focus'
 import type { MainAtlas } from './use-main-atlas'
 
-const THEN = 2
+/** As many as the map gives a number to, after the next one. */
+const THEN = 3
 const FOUND = 12
 
 type Ask = { atlas: MainAtlas; onOpen: (id: number) => void }
 
-function PointRows({ atlas, ids, onOpen }: Ask & { ids: readonly number[] }): React.JSX.Element {
+function PointRows(props: Ask & { label: string; ids: readonly number[] }): React.JSX.Element {
   const { t } = useText()
   const { pointTitle } = useAtlasWords()
+  const { atlas, ids, label, onOpen } = props
   const { tree, numbers, options, steps, placed } = atlas
   return (
-    <ol className="main-then">
+    <Rows label={label}>
       {ids
         .flatMap((id) => tree.nodes[String(id)] ?? [])
         .map((node) => {
@@ -33,20 +35,23 @@ function PointRows({ atlas, ids, onOpen }: Ask & { ids: readonly number[] }): Re
           const at = node.options.findIndex(({ id }) => id === wanted)
           const isPlaced = placed.includes(node.id)
           return (
-            <li key={node.id}>
-              <button type="button" onClick={() => onOpen(node.id)}>
-                <b>{isPlaced ? '✓' : numbers.get(node.id)}</b>
-                <span lang={node.name ? tree.language : undefined}>
-                  {pointTitle(node, numbers.get(node.id))}
-                </span>
-                {at === -1 || isPlaced ? null : (
-                  <small>{t('atlasChooseShort', { n: at + 1 })}</small>
-                )}
-              </button>
-            </li>
+            <ListRow
+              key={node.id}
+              order={numbers.get(node.id)}
+              picture={<PointArt icon={node.icon && `atlas/${node.icon}`} />}
+              title={pointTitle(node, numbers.get(node.id))}
+              aside={
+                isPlaced
+                  ? t('legendPlaced')
+                  : at === -1
+                    ? undefined
+                    : t('atlasChooseShort', { n: at + 1 })
+              }
+              onPress={() => onOpen(node.id)}
+            />
           )
         })}
-    </ol>
+    </Rows>
   )
 }
 
@@ -57,9 +62,14 @@ function Found({ atlas, asked, onOpen }: Ask & { asked: string }): React.JSX.Ele
   const more = found.length - FOUND
   const hides = Object.values(tree.nodes).some((node) => node.hides)
   return (
-    <>
-      <PointRows atlas={atlas} ids={found.slice(0, FOUND).map(({ id }) => id)} onOpen={onOpen} />
-      <p className="muted" role="status">
+    <section className="mr-part">
+      <PointRows
+        atlas={atlas}
+        label={t('atlasSearch')}
+        ids={found.slice(0, FOUND).map(({ id }) => id)}
+        onOpen={onOpen}
+      />
+      <p className="mr-quiet" role="status">
         {found.length === 0
           ? t('atlasSearchNone')
           : more > 0
@@ -67,8 +77,8 @@ function Found({ atlas, asked, onOpen }: Ask & { asked: string }): React.JSX.Ele
             : null}
       </p>
       {/* Always the same words: saying it only for some searches would tell what is hidden. */}
-      {hides ? <p className="muted">{t('atlasSearchHidden')}</p> : null}
-    </>
+      {hides ? <p className="mr-quiet">{t('atlasSearchHidden')}</p> : null}
+    </section>
   )
 }
 
@@ -83,20 +93,22 @@ function PartWords({ atlas }: { atlas: MainAtlas }): React.JSX.Element | null {
 }
 
 /** Beside the map and always in the same place: the next point, or the one the person pressed. */
-export function MainGuide(props: {
+export function AtlasSide(props: {
   atlas: MainAtlas
+  file: AtlasPackage
   openId: number | null
-  onClose: () => void
+  onNext: () => void
   /** Opens a point and takes the map to it. */
   onOpen: (id: number) => void
-  entries: readonly MenuEntry[]
+  onMore: () => void
   copied: 'yes' | 'no' | null
-  /** In place of all of it, while a route is being made. */
+  /** In place of the point, while each is open. */
+  more: React.ReactNode
   making: React.ReactNode
 }): React.JSX.Element {
   const { t } = useText()
-  const { atlas, openId, copied, making, onOpen } = props
-  const { tree, next, left, canUndo } = atlas
+  const { atlas, file, openId, copied, making, more, onOpen } = props
+  const { tree, next, left } = atlas
   const [asked, setAsked] = useState('')
   /** The point whose other options are in sight. */
   const [listOf, setListOf] = useState<number | null>(null)
@@ -105,7 +117,7 @@ export function MainGuide(props: {
   const opened = tree.nodes[String(openId)]
   const node = opened ?? next
   const isOther = node?.id !== next?.id
-  // With another point open, the next one is in no card.
+  // With another point open, the next one has no place but here.
   const first = isOther ? 0 : 1
   const then = left.slice(first, first + THEN)
   const isSearching = !making && asked.trim() !== ''
@@ -118,39 +130,30 @@ export function MainGuide(props: {
     onOpen(id)
   }
   return (
-    <div className="main-side" ref={box} {...kept}>
+    <div className="ar-side" ref={box} {...kept}>
       {making ? null : (
-        <div className="main-bar">
-          <input
+        <div className="mr-search">
+          <Field
             type="search"
-            aria-label={t('atlasSearch')}
+            label={t('atlasSearch')}
+            labelHidden
+            symbol="find"
             placeholder={t('atlasSearch')}
             value={asked}
             onChange={(event) => setAsked(event.target.value)}
           />
-          {canUndo ? (
-            <button
-              type="button"
-              className="secondary square"
-              aria-label={t('undo')}
-              title={t('undo')}
-              onClick={() => undoAtlas(tree.id)}
-            >
-              <Icon name="undo" />
-            </button>
-          ) : null}
-          <MainMenu entries={props.entries} />
         </div>
       )}
-      <div className="main-guide">
-        <AtlasNotices />
-        <p role="status" className={copied === 'no' ? 'loss' : 'muted'}>
-          {copied ? t(copied === 'yes' ? 'atlasCopied' : 'atlasNotCopied') : null}
-        </p>
-        {making ??
-          (isSearching ? (
-            <Found atlas={atlas} asked={asked} onOpen={open} />
-          ) : (
+      <AtlasNotices />
+      <p role="status" className={copied === 'no' ? 'mr-bad' : 'mr-quiet'}>
+        {copied ? t(copied === 'yes' ? 'atlasCopied' : 'atlasNotCopied') : null}
+      </p>
+      <RouteAsked atlas={file} />
+      {making ??
+        (isSearching ? (
+          <Found atlas={atlas} asked={asked} onOpen={open} />
+        ) : (
+          (more ?? (
             <>
               {node ? (
                 <PointCard
@@ -158,22 +161,21 @@ export function MainGuide(props: {
                   node={node}
                   isListed={isListed}
                   onList={(shown) => setListOf(shown ? node.id : null)}
-                  onClose={isOther ? props.onClose : undefined}
+                  onBack={isOther ? props.onNext : undefined}
                 />
               ) : (
-                <MainFinish atlas={atlas} />
+                <MainFinish atlas={atlas} file={file} onMore={props.onMore} />
               )}
               <PartWords atlas={atlas} />
               {then.length > 0 ? (
-                <>
+                <section className="mr-part ar-then">
                   <h3>{t('atlasThen')}</h3>
-                  <PointRows atlas={atlas} ids={then} onOpen={open} />
-                </>
+                  <PointRows atlas={atlas} label={t('atlasThen')} ids={then} onOpen={open} />
+                </section>
               ) : null}
             </>
-          ))}
-      </div>
-      {making ? null : <AskedOption atlas={atlas} onOpen={open} />}
+          ))
+        ))}
     </div>
   )
 }

@@ -1,6 +1,6 @@
 import { create } from 'zustand'
 import { useText } from '../../i18n/use-text'
-import { Icon } from '../../shell/Icon'
+import { Button, IconButton } from '../../system/Button'
 import { useAtlasWords } from '../use-atlas-words'
 import { choose } from './mark-point'
 import type { MainAtlas } from './use-main-atlas'
@@ -25,24 +25,18 @@ export function AskedOption(props: {
     return null
   }
   return (
-    <section className="main-asked" aria-label={t('atlasOptionsPlaced')}>
+    <section className="ar-asked" aria-label={t('atlasOptionsPlaced')}>
       <p>{t('atlasTookThis', { point: pointTitle(node, numbers.get(node.id)), n: at + 1 })}</p>
-      <button
-        type="button"
-        className="square"
-        aria-label={t('atlasAskLater')}
-        title={t('atlasAskLater')}
+      <IconButton
+        symbol="close"
+        name={t('atlasAskLater')}
         onClick={() => useLater.setState({ points: [...later, ...unsaid] })}
-      >
-        <Icon name="close" size={14} inherit />
-      </button>
-      <div>
-        <button type="button" className="secondary" onClick={() => choose(tree, node.id, asked)}>
-          {t('atlasTookYes')}
-        </button>
-        <button type="button" className="quiet" onClick={() => props.onOpen(node.id)}>
+      />
+      <div className="mr-line">
+        <Button onClick={() => choose(tree, node.id, asked)}>{t('atlasTookYes')}</Button>
+        <Button kind="word" onClick={() => props.onOpen(node.id)}>
           {t('atlasTookOther')}
-        </button>
+        </Button>
       </div>
     </section>
   )

@@ -2,7 +2,7 @@ import { useLayoutEffect, useRef } from 'react'
 
 /** Where to go on from, the first that is there. */
 const AFTER_CHOICE = ['.main-choice-head button']
-const AFTER = ['.atlas-draft input', '.atlas-build button', '.point-card h2', '.main-bar input']
+const AFTER = ['.atlas-draft input', '.atlas-build button', '.point-card', '.mr-search input']
 
 /** When what had the focus goes away, the focus goes to what took its place, never to the page. */
 export function useKeptFocus(

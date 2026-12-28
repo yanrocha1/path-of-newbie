@@ -223,7 +223,7 @@ it('says the same step as Leveling before the first point, and that nobody was s
 
 it('counts in the Tree what fits the stage, and says that the drawing is the target', () => {
   render(<BuildTreeScreen />)
-  const count = (): string => document.querySelector('.tree-notes .count')!.textContent!
+  const count = (): string => document.querySelector('.tree-more .count')!.textContent!
   const look = (stage: number): void =>
     act(() => document.querySelectorAll<HTMLElement>('.phases button')[stage]!.click())
   const [whole, last] = [WAY, sets.trees[4]!.nodes].map((ids) => ids.filter(isPassive).length)

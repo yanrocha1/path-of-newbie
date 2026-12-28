@@ -1,12 +1,15 @@
 import { EXAMPLE_ATLAS } from '../data/example-paths'
 import { useText } from '../i18n/use-text'
+import { AtlasPainting } from '../atlas/AtlasPainting'
+import { MapRoom } from '../map-room/MapRoom'
 import { usePoe2Preferences } from '../preferences/preferences-store'
 import { useDialog } from '../shell/dialog'
-import { Icon } from '../shell/Icon'
+import { Button } from '../system/Button'
+import { Progress } from '../system/Numbers'
+import { ScreenTitle } from '../system/ScreenTitle'
 import { useExampleSession } from './example-session'
 import { MapLegend, PlanList, useMapNumbers } from './map-parts'
 import { PassiveMapView, type NodeState } from './PassiveMapView'
-import { ScreenTitle } from './screen-parts'
 
 const { map, start, steps, total } = EXAMPLE_ATLAS
 const orderOf = (id: string): number => steps.findIndex((step) => step.node === id)
@@ -48,26 +51,21 @@ export function AtlasScreen(): React.JSX.Element {
     })
 
   return (
-    <div className="screen">
-      <ScreenTitle name={t('atlas')}>
-        <button type="button" className="action" onClick={showBonuses}>
-          <Icon name="atlas" />
-          {t('atlasBonus')}
-        </button>
-      </ScreenTitle>
-      <div className="facts">
-        <b>{t('pointsOf', { n: done, total })}</b>
-        <span>{t('atlasRoute', { n: done, total: steps.length })}</span>
-        {latest && spoilers ? <span>{l(latest.effect)}</span> : null}
-      </div>
-      <div className="map-and-plan">
-        <div>
-          <PassiveMapView map={map} stateOf={stateOf} numberOf={numberOf} nameOf={nameOf} />
-          <MapLegend />
-        </div>
-        <section>
-          <h3>{t(finished ? 'atlasDone' : 'nextPoints')}</h3>
+    <MapRoom
+      picture={<AtlasPainting />}
+      words={
+        <>
+          <ScreenTitle above={t('pointsOf', { n: done, total })} title={t('atlas')} overPicture />
+          <Button symbol="atlas" onClick={showBonuses}>
+            {t('atlasBonus')}
+          </Button>
+        </>
+      }
+      map={<PassiveMapView map={map} stateOf={stateOf} numberOf={numberOf} nameOf={nameOf} />}
+      side={
+        <>
           <PlanList
+            title={t(finished ? 'atlasDone' : 'nextPoints')}
             points={steps.slice(done, done + 3).map((step) => ({
               key: step.node,
               number: numberOf(step.node),
@@ -75,21 +73,25 @@ export function AtlasScreen(): React.JSX.Element {
               detail: effectOf(step)
             }))}
           />
-          <div className="buttons">
+          <div className="mr-line">
             {finished ? null : (
-              <button type="button" className="primary" onClick={() => goTo(done + 1)}>
-                <Icon name="accept" inherit />
+              <Button kind="main" symbol="accept" onClick={() => goTo(done + 1)}>
                 {t('atlasMark')}
-              </button>
+              </Button>
             )}
-            {done > 0 ? (
-              <button type="button" className="secondary" onClick={() => goTo(done - 1)}>
-                {t('atlasUnmark')}
-              </button>
-            ) : null}
+            {done > 0 ? <Button onClick={() => goTo(done - 1)}>{t('atlasUnmark')}</Button> : null}
           </div>
-        </section>
-      </div>
-    </div>
+          {latest && spoilers ? <p>{l(latest.effect)}</p> : null}
+        </>
+      }
+      sideFoot={
+        <Progress
+          done={t('atlasRoute', { n: done, total: steps.length })}
+          value={done}
+          of={steps.length}
+        />
+      }
+      foot={<MapLegend />}
+    />
   )
 }

@@ -6,7 +6,7 @@ import path from 'node:path'
 import { chromium } from '@playwright/test'
 
 const DOCS = path.resolve('docs/path-of-newbie/visual')
-const PAGES = 'http://127.0.0.1:5198/fixtures.html?theme=dark&id=poe2/screens/approved-screens:'
+const PAGES = 'http://127.0.0.1:5198/fixtures.html?theme=dark&id=poe2/'
 const SIZES = [
   { width: 1093, height: 614 },
   { width: 1440, height: 900 },
@@ -14,15 +14,17 @@ const SIZES = [
 ]
 /** The approved picture, and the one drawn for the small window when there is one. */
 const SCREENS = {
-  jogando: { page: 'playing', approved: 'jogando', small: 'jogando-1093' },
-  chat: { page: 'playingWithChat', approved: 'chat' },
-  'sem-ia': { page: 'playingWithoutAi', approved: 'sem-ia' },
-  build: { page: 'build', approved: 'build', small: 'build-1093' },
+  jogando: { page: 'screens/approved-screens:playing', approved: 'jogando', small: 'jogando-1093' },
+  chat: { page: 'screens/approved-screens:playingWithChat', approved: 'chat' },
+  'sem-ia': { page: 'screens/approved-screens:playingWithoutAi', approved: 'sem-ia' },
+  build: { page: 'screens/approved-screens:build', approved: 'build', small: 'build-1093' },
   'build-objetivo': {
-    page: 'buildGoal',
+    page: 'screens/approved-screens:buildGoal',
     approved: 'build-objetivo',
     small: 'build-objetivo-1093'
-  }
+  },
+  arvore: { page: 'map-room/map-rooms:tree', approved: 'arvore' },
+  atlas: { page: 'map-room/map-rooms:atlas', approved: 'atlas' }
 }
 const MOST_BYTES = 250_000
 

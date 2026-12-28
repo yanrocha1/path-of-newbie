@@ -2,6 +2,7 @@ import { atlasWithin, type AtlasPackage } from '../../../../shared/poe2/atlas'
 import { useBring } from '../bring/bring-state'
 import { useText } from '../i18n/use-text'
 import { usePoe2Preferences } from '../preferences/preferences-store'
+import { Button } from '../system/Button'
 import { useShownChat } from '../windows/shown-chat'
 import { forgetAsking } from './ask-ai'
 import { treeName } from './route-words'
@@ -22,14 +23,12 @@ export function RouteAsked({ atlas }: { atlas: AtlasPackage }): React.JSX.Elemen
   const of = name === undefined ? '' : `${t('atlasAskedTree', { name })} `
   if (asking !== null) {
     return (
-      <div className="atlas-asked" role="status">
+      <div className="mr-part" role="status">
         <p>
           {asking === sent ? of : ''}
           {t(status === 'answering' ? 'atlasAskWaits' : 'atlasAskHeld')}
         </p>
-        <button type="button" className="quiet" onClick={forgetAsking}>
-          {t('atlasAskForget')}
-        </button>
+        <Button onClick={forgetAsking}>{t('atlasAskForget')}</Button>
       </div>
     )
   }
@@ -38,21 +37,21 @@ export function RouteAsked({ atlas }: { atlas: AtlasPackage }): React.JSX.Elemen
   }
   if (status === 'answering') {
     return (
-      <p className="atlas-asked" role="status">
+      <p role="status">
         {of}
         {t('atlasAskMaking')}
       </p>
     )
   }
   return problem === null ? null : (
-    <div className="atlas-asked" role="status">
+    <div className="mr-part" role="status">
       <p>
         {of}
         {t('atlasAskFailed')}
       </p>
-      <button type="button" className="secondary" onClick={() => make(asked)}>
+      <Button onClick={() => make(asked)}>
         {name === undefined ? t('atlasMakeWithoutAi') : t('atlasTreeWithoutAi', { name })}
-      </button>
+      </Button>
     </div>
   )
 }

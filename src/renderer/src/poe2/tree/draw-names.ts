@@ -133,6 +133,8 @@ export function drawNames(
       { x, y: y + reach + HEIGHT / 2 + 3, half }
     ]
     const plate =
+      // At its right, as its number in the Atlas, even over the small points of the way.
+      (state === 'next' && isClear(plates[0]!, ownNamed) ? plates[0] : undefined) ??
       plates.find((one) => isClear(one, state === 'off' ? [...own, ...others] : own)) ??
       // Between the person's own there are small points all along: a name may lie over those.
       (state === 'off' || point.order !== undefined

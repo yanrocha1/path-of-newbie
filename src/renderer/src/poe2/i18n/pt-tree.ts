@@ -76,7 +76,6 @@ export const ptTree = {
   pointNew: 'novo',
   pointsNewOne: '1 novo desde {phase}',
   pointsNew: '{n} novos desde {phase}',
-  atlasPlacedUnknown: 'colocados · total: não informado',
   atlasDraftCountUnknown: 'Pontos já colocados mais os da rota: {n} · total: não informado',
   setEvery: 'Ponto comum: no jogo, não escolha conjunto.',
   setOne: 'No jogo, escolha Weapon Set I antes de pôr.',
@@ -84,7 +83,6 @@ export const ptTree = {
   setPair: 'Um ponto paga os dois: este em Weapon Set I e {name} em Weapon Set II.',
   setPaid: 'Se você seguiu a build até aqui, já está pago: não gasta ponto.',
   setShort: 'Conjunto {n}',
-  setOnly: 'Só no conjunto {n}',
   setOnlyInBuild: 'Na build, só no conjunto {n}',
   setInBoth: 'Na build, nos dois conjuntos'
 }

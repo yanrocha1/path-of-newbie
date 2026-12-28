@@ -170,7 +170,7 @@
   color: var(--poe2-text);
   font-weight: 600;
 }
-.mr-side .po-row > * > .po-set {
+.mr-side .po-row > * > .po-set.po-set {
   color: var(--poe2-set-ink);
 }
 .mr-side-foot .po-row b {
@@ -211,7 +211,8 @@
   flex: none;
   color: var(--poe2-gain);
 }
-.mr-quiet {
+.mr-quiet,
+.mr-gives.mr-quiet {
   color: var(--poe2-muted);
   font: var(--poe2-letter-1);
 }

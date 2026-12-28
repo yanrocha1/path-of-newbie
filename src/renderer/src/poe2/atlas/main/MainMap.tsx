@@ -1,23 +1,30 @@
 import { useEffect, useImperativeHandle, useRef, useState, type Ref } from 'react'
+import type { AtlasTree } from '../../../../../shared/poe2/atlas'
 import { useGameArt } from '../../art/game-art/GameArtImage'
+import { useTreeTip } from '../../game-tip/use-tree-tip'
 import { useText } from '../../i18n/use-text'
+import { MapZoom } from '../../map-room/MapZoom'
+import { useFree } from '../../map-room/use-free'
 import { MovingCamera } from '../../tree/moving-camera'
-import { fit, pointAt } from '../../tree/tree-camera'
+import { pointAt } from '../../tree/tree-camera'
 import { useCanvasSize } from '../../tree/use-canvas-size'
 import { useMapFrames } from '../../tree/use-map-frames'
 import { useMapHand, ZOOM_STEP } from '../../tree/use-map-hand'
 import { MAP_AREA } from '../../tree/use-map-wheel'
+import { useAtlasWords } from '../use-atlas-words'
 import { drawMain } from './draw-main'
-import { nearCamera, type MainScene } from './main-scene'
+import { nearCamera, type MainPoint, type MainScene } from './main-scene'
 
 export type MainMapControls = {
   /** Brings a point the person asked for elsewhere to the middle. */
   center: (id: number) => void
 }
 
-/** The whole main tree in one map, moved by hand as the build's tree is. */
+/** One whole tree of the Atlas in one map, moved by hand as the build's tree is. */
 export function MainMap(props: {
+  tree: AtlasTree
   scene: MainScene
+  numbers: ReadonlyMap<number, number>
   nextId: number | undefined
   openId: number | null
   onPress: (id: number) => void
@@ -27,17 +34,39 @@ export function MainMap(props: {
   controls: Ref<MainMapControls>
 }): React.JSX.Element {
   const { t } = useText()
-  const { scene, nextId, openId } = props
+  const { effectLines } = useAtlasWords()
+  const { tree, scene, numbers, nextId, openId } = props
   const canvas = useRef<HTMLCanvasElement>(null)
   const size = useCanvasSize(canvas)
+  const over = useFree(canvas, size)
+  const free = over?.free ?? null
   const [camera] = useState(() => new MovingCamera())
   const [under, setUnder] = useState<number | null>(null)
   const art = useGameArt()
   const redraw = useMapFrames(camera, () => {
     const context = canvas.current?.getContext('2d')
     if (context && size && camera.now) {
-      const marks = { open: openId, under, namesNext: true, lit: null }
-      drawMain(context, scene, camera.now, size, marks)
+      drawMain(context, scene, camera.now, size, { open: openId, under })
+    }
+  })
+  const tip = useTreeTip({
+    canvas,
+    size,
+    cameraNow: () => camera.now,
+    tipOf: ({ node: { id } }) => {
+      const point = tree.nodes[String(id)]
+      const number = numbers.get(id)
+      return point
+        ? {
+            kind: 'words',
+            title: scene.byId.get(id)?.title ?? '',
+            lines: [
+              ...effectLines(point),
+              ...(number === undefined ? [] : [t('atlasInPlan', { n: number })])
+            ],
+            ...(point.name ? { lang: tree.language } : {})
+          }
+        : null
     }
   })
 
@@ -47,58 +76,62 @@ export function MainMap(props: {
     if (!size || size.height === 0) {
       return
     }
-    camera.frame(scene.all, size)
+    camera.frame(scene.all, size, free)
     // It goes along with the next point only until the person moves it.
     if (!camera.isMoved && !camera.isHeld) {
       if (shown.current === nextId) {
         camera.now = null
       }
-      camera.lookAt(next ? nearCamera(scene, size, next) : fit(scene.all, size))
+      const there = next ? nearCamera(scene, size, next, free) : camera.whole(scene.all)
+      if (there) {
+        camera.lookAt(there)
+      }
     }
     shown.current = nextId
-  }, [camera, scene, size, next, nextId])
-  useEffect(redraw, [redraw, scene, size, under, openId, art])
-  // The letters of the numbers and names may come after the first drawing.
+  }, [camera, scene, size, free, next, nextId])
+  useEffect(redraw, [redraw, scene, size, free, under, openId, art])
+  // The letters of the numbers may come after the first drawing.
   useEffect(() => void document.fonts?.ready.then(redraw), [redraw])
 
-  const center = (id: number | undefined): void => {
-    const point = scene.byId.get(id ?? -1)
+  const move = (): void => {
+    tip.close()
+    setUnder(null)
+    redraw()
+  }
+  const center = (id: number): void => {
+    const point = scene.byId.get(id)
     if (point && size) {
-      const near = nearCamera(scene, size, point)
-      camera.goTo({ ...near, scale: Math.max(near.scale, camera.now?.scale ?? 0) })
-      setUnder(null)
-      redraw()
+      const near = nearCamera(scene, size, point, free)
+      const scale = Math.max(near.scale, camera.now?.scale ?? 0)
+      camera.goTo(scale > near.scale ? (camera.around(point, scale) ?? near) : near)
+      move()
     }
   }
   useImperativeHandle(props.controls, () => ({ center }))
-  const goNext = (): void => {
-    props.onNext()
-    center(nextId)
-  }
-  const found = (at: { x: number; y: number }): number | null => {
+  const found = (at: { x: number; y: number }): MainPoint | null => {
     const point = camera.now && size ? pointAt(scene.points, camera.now, at, size) : null
-    return point && scene.byId.get(point.node.id)?.point !== 'start' ? point.node.id : null
-  }
-  const move = (): void => {
-    setUnder(null)
-    redraw()
+    const one = point && scene.byId.get(point.node.id)
+    return one && one.point !== 'start' ? one : null
   }
   const hand = useMapHand({
     canvas,
     camera,
     onMove: move,
-    onHome: goNext,
+    onHome: props.onNext,
     onHover: (at, isTouch) => {
       if (!isTouch) {
-        setUnder(at && found(at))
+        const point = at && found(at)
+        setUnder(point?.node.id ?? null)
+        tip.over(point)
       }
     },
     onPress: (at) => {
-      const id = found(at)
-      if (id !== null) {
+      const point = found(at)
+      if (point) {
         // What it changes must not take the map from under the mouse.
         camera.isMoved = true
-        props.onPress(id)
+        tip.close()
+        props.onPress(point.node.id)
       }
     }
   })
@@ -107,7 +140,7 @@ export function MainMap(props: {
     move()
   }
   return (
-    <div className="tree-map main-tree" {...MAP_AREA}>
+    <div className="mr-map" {...MAP_AREA}>
       <canvas
         ref={canvas}
         role="img"
@@ -116,45 +149,18 @@ export function MainMap(props: {
         className={under === null ? '' : 'over-point'}
         {...hand}
       />
-      <div className="main-foot">
-        <div className="tools">
-          {next ? (
-            <button type="button" className="fit" onClick={goNext}>
-              {t('atlasToNext')}
-            </button>
-          ) : null}
-          <button
-            type="button"
-            className="fit"
-            onClick={() => {
-              if (size) {
-                camera.goTo(fit(scene.all, size))
-                move()
-              }
-            }}
-          >
-            {t('atlasWholeTree')}
-          </button>
-        </div>
-        <div className="tools">
-          <button
-            type="button"
-            aria-label={t('zoomOut')}
-            title={t('zoomOut')}
-            onClick={() => zoom(1 / ZOOM_STEP)}
-          >
-            −
-          </button>
-          <button
-            type="button"
-            aria-label={t('zoomIn')}
-            title={t('zoomIn')}
-            onClick={() => zoom(ZOOM_STEP)}
-          >
-            +
-          </button>
-        </div>
-      </div>
+      <MapZoom
+        onCloser={() => zoom(ZOOM_STEP)}
+        onFarther={() => zoom(1 / ZOOM_STEP)}
+        onAll={() => {
+          const whole = camera.whole(scene.all)
+          if (whole) {
+            camera.goTo(whole)
+            move()
+          }
+        }}
+        all={t('atlasWholeTree')}
+      />
     </div>
   )
 }

@@ -204,12 +204,12 @@ export async function passosDaConversa({ tela, eu, passo, pronto }) {
     'A roda do mouse no Atlas',
     async () => {
       await eu.aba('atlas')
-      const ver = `return document.querySelector('.tree-map canvas').toDataURL()`
+      const ver = `return document.querySelector('.mr-map canvas').toDataURL()`
       for (const escala of [1, 1.25, 1.5]) {
         await tamanho(1440, escala)
         await naJanela('await wait(800)')
         const antes = await naJanela(ver)
-        const { x, y } = await tela.meio('.tree-map canvas')
+        const { x, y } = await tela.meio('.mr-map canvas')
         await tela.rolar(x, y, -100)
         await naJanela('await wait(600)')
         conferir((await naJanela(ver)) !== antes, `a ${escala * 100}%, a roda não aproxima`)

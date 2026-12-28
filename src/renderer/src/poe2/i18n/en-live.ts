@@ -101,7 +101,6 @@ export const enLive: Record<keyof typeof ptLive, string> = {
   liveUnseen: 'Another character',
 
   liveMine: 'My character',
-  liveTarget: 'Target',
   liveView: 'What the tree shows',
   liveSpent: 'points spent',
   liveSpentOne: 'point spent',
@@ -117,8 +116,6 @@ export const enLive: Record<keyof typeof ptLive, string> = {
   livePlanLeftOne: 'In the build’s order, 1 point to go up to your level.',
   livePlanNext: 'The next ones begin at level {n}.',
   liveNextFor: 'For the stage {phase}.',
-  liveMissing: '{n} points to go for this stage.',
-  liveMissingOne: '1 point to go for this stage.',
   liveMissingAscendancy: 'And {n} of the ascendancy.',
   liveOnlyAscendancy: 'Only the ascendancy points are left in this stage.',
   liveArrived: 'You already have every point of this stage.',

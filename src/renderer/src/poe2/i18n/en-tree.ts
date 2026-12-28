@@ -76,7 +76,6 @@ export const enTree: typeof ptTree = {
   pointNew: 'new',
   pointsNewOne: '1 new since {phase}',
   pointsNew: '{n} new since {phase}',
-  atlasPlacedUnknown: 'placed · total: not reported',
   atlasDraftCountUnknown: 'Points already placed plus the route’s: {n} · total: not reported',
   setEvery: 'Common point: pick no weapon set in the game.',
   setOne: 'In the game, pick Weapon Set I first.',
@@ -84,7 +83,6 @@ export const enTree: typeof ptTree = {
   setPair: 'One point pays for both: this one in Weapon Set I and {name} in Weapon Set II.',
   setPaid: 'If you followed the build so far, it is already paid for: it takes no point.',
   setShort: 'Set {n}',
-  setOnly: 'Only in set {n}',
   setOnlyInBuild: 'In the build, only in set {n}',
   setInBoth: 'In the build, in both sets'
 }

@@ -6,7 +6,7 @@ const onKey = (event: KeyboardEvent): void => {
   const { target } = event
   // Elsewhere, in the conversation or a dialog, the key has its own use.
   const isHere =
-    target === document.body || (target instanceof Element && target.closest('.main-body') !== null)
+    target === document.body || (target instanceof Element && target.closest('.mr-room') !== null)
   if (event.key === 'Escape' && !event.isComposing && !event.defaultPrevented && isHere) {
     event.preventDefault()
     open.at(-1)?.close()

@@ -48,16 +48,3 @@ export function ApartLines(props: Apart): React.JSX.Element {
     </div>
   )
 }
-
-/** The route goes on, but the person must know they chose something else than it asks for. */
-export function OptionsApart(props: Apart): React.JSX.Element | null {
-  const { t } = useText()
-  return pointsApart(props).length === 0 ? null : (
-    <section aria-label={t('atlasOptionApart')}>
-      <p className="atlas-warning">
-        <b>{t('atlasOptionApart')}</b>
-      </p>
-      <ApartLines {...props} />
-    </section>
-  )
-}

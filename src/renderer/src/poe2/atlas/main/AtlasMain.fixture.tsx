@@ -87,8 +87,8 @@ const shown = ({ language = 'pt', placed, byGame, after }: Shown) =>
   })
 
 const button = async (frame: ParentNode, words: RegExp): Promise<void> => {
-  const found = [...frame.querySelectorAll<HTMLElement>('.main-atlas button')].find((one) =>
-    words.test(one.textContent ?? '')
+  const found = [...frame.querySelectorAll<HTMLElement>('.mr-room button')].find((one) =>
+    words.test(one.textContent || (one.ariaLabel ?? ''))
   )
   if (!found) {
     throw new Error(`No button says ${String(words)}`)
@@ -97,14 +97,14 @@ const button = async (frame: ParentNode, words: RegExp): Promise<void> => {
   await pause(500)
 }
 const search = async (frame: ParentNode, words: string): Promise<void> => {
-  const input = frame.querySelector<HTMLInputElement>('.main-bar input')!
+  const input = frame.querySelector<HTMLInputElement>('.mr-search input')!
   Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(input, words)
   input.dispatchEvent(new Event('input', { bubbles: true }))
   await pause(400)
 }
 
 const pressFirst = async (frame: ParentNode): Promise<void> => {
-  frame.querySelector<HTMLElement>('.main-then button')!.click()
+  frame.querySelector<HTMLElement>('.mr-part .po-row button')!.click()
   await pause(500)
 }
 
@@ -155,7 +155,6 @@ export const bothSides = shown({
   after: async (frame) => {
     await search(frame, 'tábua adicional pode ser usada')
     await pressFirst(frame)
-    await others(frame)
   }
 })
 
@@ -210,6 +209,7 @@ export const setApart = shown({
   placed: 0,
   after: async (frame) => {
     await eighteen()
+    await button(frame, /^Mais$/)
     await button(frame, /^Separar: é de outra liga$/)
   }
 })
@@ -218,6 +218,7 @@ export const setApartEnglish = shown({
   placed: 0,
   after: async (frame) => {
     await eighteen()
+    await button(frame, /^More$/)
     await button(frame, /^Separate: it is in another league$/)
   }
 })

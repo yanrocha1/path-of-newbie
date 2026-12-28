@@ -4,10 +4,6 @@ type Kept = { readonly where: string; readonly why: string }
 export const KEPT_TOGETHER: readonly Kept[] = [
   { where: '.choices', why: 'One choice in one frame: only one of its parts is on.' },
   {
-    where: '.tree-map .tools, .map .tools',
-    why: 'Less, fit and more are one zoom control in one frame.'
-  },
-  {
     where: '.pl-map',
     why: 'The numbers sit on the points of the drawing, wherever the tree has them.'
   },

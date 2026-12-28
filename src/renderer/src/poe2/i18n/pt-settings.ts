@@ -63,6 +63,8 @@ export const ptSettings = {
   setSecondText: 'Mostra só o essencial, para deixar ao lado do jogo.',
   setSecondNeeds: 'Traga uma build para usar.',
   setHideSpoilers: 'Esconder spoilers',
+  setLastMap: 'Último mapa',
+  setLastMapText: 'No fim de jogo, Jogando mostra quanto durou e quantas vezes você morreu.',
   setHideSpoilersText: 'A IA não conta nomes de chefes, lugares nem a história.',
   setSizes: 'Tamanhos',
   setChatText: 'Letra da conversa',

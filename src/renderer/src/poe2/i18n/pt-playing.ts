@@ -78,6 +78,13 @@ export const ptPlaying = {
   timeMinutes: '{m} min',
   timeHours: '{h} h {m} min',
 
+  mapLast: 'Último mapa: {how}',
+  mapNoTime: 'tempo não informado',
+  mapNoDeath: 'sem mortes',
+  mapDeath: '1 morte',
+  mapDeaths: '{n} mortes',
+  mapDeathsUnknown: 'mortes não informadas',
+
   fallenOffer: 'Morreu? O que reforçar',
   fallenTitle: 'O que mais protege você agora',
   fallenOwn: 'Reforce primeiro',

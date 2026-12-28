@@ -1,0 +1,15 @@
+/* It goes under the time without taking room of its own, so nothing moves when a map ends. */
+@scope (.poe2) to (.poe2-native) {
+  .pl-panel .pl-last-map {
+    display: none;
+    height: 0;
+    margin-top: 0;
+    text-wrap: balance;
+  }
+  /* Only where the room fits whole, and with nothing after it to cover. */
+  @container playing (min-width: 1000px) and (min-height: 760px) and (min-aspect-ratio: 1 / 1) {
+    .pl-panel .pl-last-map:last-child {
+      display: block;
+    }
+  }
+}

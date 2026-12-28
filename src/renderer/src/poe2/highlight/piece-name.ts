@@ -1,12 +1,13 @@
 import { ITEM_SLOTS, STATS, type HighlightTarget } from '../../../../shared/poe2/highlight-targets'
-import { useShownGems, useShownItems } from '../build/shown-pieces'
+import { useGoalItems } from '../build/goal-items'
+import { useShownGems } from '../build/shown-pieces'
 import { EXAMPLE_ATLAS, EXAMPLE_TREE } from '../data/example-paths'
 import { useText } from '../i18n/use-text'
 
-/** The piece as the screen calls it, for screen readers and hints. */
+/** The piece of the build, as the screen calls it, for screen readers and hints. */
 export function usePieceName(): (target: HighlightTarget) => string {
   const { t } = useText()
-  const itemIn = useShownItems()
+  const itemIn = useGoalItems()
   const gems = useShownGems()
   return (target) => {
     const separator = target.indexOf(':')

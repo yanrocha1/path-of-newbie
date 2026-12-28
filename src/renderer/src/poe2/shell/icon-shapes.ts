@@ -102,6 +102,7 @@ export const ICON_SHAPES = {
     line: 'M12 22C2 18 1 8 5 6Q6 12 10 12Q7 5 12 2Q17 5 14 12Q18 12 19 6C23 8 22 18 12 22ZM12 16v4'
   },
   fitAll: { tone: '#ffbf89', line: 'M3 9V3H9M15 3H21V9M21 15V21H15M9 21H3V15M9 12h6M12 9v6' },
+  change: { tone: '#ffbf89', line: 'M3 8H20M15 3L20 8L15 13M21 17H4M9 12L4 17L9 22' },
   arrow: { tone: '#ffbf89', line: 'M2 12L21 12M14 5L21 12L14 19' },
   chat: { tone: '#ffbf89', line: 'M3 4H21V17H11L5 22V17H3ZM7 9H17M7 13H13' },
   book: {

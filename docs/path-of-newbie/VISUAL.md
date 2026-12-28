@@ -67,7 +67,38 @@ O mesmo na Build, na Jogando e na segunda tela: quadros finos de canto cortado, 
 
 O desenho é nosso: `assets/forge/engraving.svg`, gravado por `generate-gear-backdrop.py` em `backdrop.webp`.
 
-Um lugar que a build só descreve em texto continua vazio, mas pode mostrar uma foto: a da base que o texto nomeia sem dúvida, ou a do frasco que o nível da fase permite.
+Um lugar que a build só descreve em texto não é vazio (`build/written-piece.ts`): mostra o desenho do tipo de peça, em tom de objetivo, com o nome curto que o texto der ou **Ver o que procurar**. Em foco, as linhas do autor. A foto só aparece quando o texto nomeia a base sem dúvida, ou é a do frasco que o nível da fase permite. Vazio é só o lugar de que a build não fala nada.
+
+### O que você usa e o objetivo da build
+
+As duas leituras nunca dividem um quadro sem dizer. `useOwnItems` traz só as peças que a pessoa copiou; `useGoalItems`, só as que a build pede na fase. Quem precisa das duas mostra as duas, cada uma com o nome. A conta de dados é `shared/poe2/live/own-and-goal.ts`.
+
+- **Conjunto 1 e 2** aparecem só quando a build ou a pessoa tem segundo conjunto, nas cores da árvore. Só as mãos mudam. Os números são com as armas do conjunto mostrado; quando nenhuma habilidade funciona com elas, o título diz **com as armas do Conjunto 1**.
+- A marca das duas setas diz que a peça da pessoa ainda não é a que a build pede. Só existe onde a build diz a peça e a pessoa já copiou a dela. Único vale pelo nome; as outras, pelo que dão. Anel serve em qualquer mão.
+- **O objetivo é frio, o que a pessoa usa é quente.** No objetivo, o fundo do quadro, a linha em volta, o título e o nome dos números usam `--poe2-goal*`. Essa cor não serve para mais nada.
+- Na **Jogando**, o quadro é o da pessoa, com um botão para o objetivo; a volta fica no mesmo lugar e do mesmo tamanho. Os números embaixo são sempre de quem é o quadro. Sem nada copiado, é o objetivo, com esse nome.
+- Na **Build**, um quadro grande com o seletor **Você usa** e **Objetivo**. A peça em foco mostra os dois lados.
+- Os números dizem de quem são e são calculados com as armas do conjunto mostrado. Trocar de dono ou de conjunto não é ganho nem perda: `NumberChange` recebe os dois no `of`. Ao recalcular, os últimos ficam, com um ponto e "atualizando". Depois de 45 segundos a tela para de esperar, e a resposta que chegar tarde ainda vale.
+- **A segunda arma** (`shared/poe2/live/second-weapons.ts`): se a build pede aquele tipo só no Conjunto 2, o app põe a arma lá e avisa, com **Desfazer**. Arma e escudo, ou arco e aljava, vão juntos, com um **Desfazer** só. Vale também no sentido contrário, quando a build passa a pedir no Conjunto 1. Na dúvida pergunta uma vez, com um clique. O que a pessoa desfez ou recusou não volta.
+
+|                       | 1093                                                    | 1440                                                    | 1920                                              |
+| --------------------- | ------------------------------------------------------- | ------------------------------------------------------- | ------------------------------------------------- |
+| Build, você usa       | ![](visual/itens-novo/build-voce-usa-1093.webp)         | ![](visual/itens-novo/build-voce-usa-1440.webp)         | ![](visual/itens-novo/build-voce-usa-1920.webp)   |
+| Build, objetivo       | ![](visual/itens-novo/build-objetivo-1093.webp)         | ![](visual/itens-novo/build-objetivo-1440.webp)         | ![](visual/itens-novo/build-objetivo-1920.webp)   |
+| Build, peça em foco   | ![](visual/itens-novo/build-foco-1093.webp)             | ![](visual/itens-novo/build-foco-1440.webp)             |                                                   |
+| Jogando, você usa     | ![](visual/itens-novo/jogando-voce-usa-1093.webp)       | ![](visual/itens-novo/jogando-voce-usa-1440.webp)       | ![](visual/itens-novo/jogando-voce-usa-1920.webp) |
+| Jogando, objetivo     | ![](visual/itens-novo/jogando-objetivo-1093.webp)       | ![](visual/itens-novo/jogando-objetivo-1440.webp)       | ![](visual/itens-novo/jogando-objetivo-1920.webp) |
+| Jogando, conjunto 2   |                                                         | ![](visual/itens-novo/jogando-conjunto-2-1440.webp)     |                                                   |
+| Jogando, nada copiado |                                                         | ![](visual/itens-novo/jogando-nada-copiado-1440.webp)   |                                                   |
+| Texto do autor        | ![](visual/itens-novo/build-autor-1093.webp)            | ![](visual/itens-novo/build-autor-1440.webp)            | ![](visual/itens-novo/build-autor-1920.webp)      |
+| Texto do autor, foco  | ![](visual/itens-novo/build-autor-foco-1093.webp)       | ![](visual/itens-novo/build-autor-foco-1440.webp)       |                                                   |
+| Jogando, texto        |                                                         | ![](visual/itens-novo/jogando-autor-1440.webp)          |                                                   |
+| Várias fases de peças | ![](visual/itens-novo/build-fases-1093.webp)            | ![](visual/itens-novo/build-fases-1440.webp)            |                                                   |
+| O par de armas        |                                                         | ![](visual/itens-novo/par-de-armas-1440.webp)           |                                                   |
+| A segunda arma        |                                                         | ![](visual/itens-novo/segunda-arma-1440.webp)           |                                                   |
+| Pontos e peças        | ![](visual/itens-novo/jogando-pontos-e-pecas-1093.webp) | ![](visual/itens-novo/jogando-pontos-e-pecas-1440.webp) |                                                   |
+| Armas do outro        |                                                         | ![](visual/itens-novo/build-armas-do-outro-1440.webp)   |                                                   |
+| Em inglês             |                                                         | ![](visual/itens-novo/build-ingles-1440.webp)           |                                                   |
 
 ## Build
 
@@ -158,7 +189,7 @@ A pessoa anda pela árvore com liberdade: arrastar, roda do mouse e pinça (semp
 
 **Conjuntos de arma na fila.** Em qualquer zoom, o círculo do número tem borda grossa e número na cor do conjunto (1 vermelho, 2 verde), sobre um fundo escuro da mesma cor; o ponto comum é brasa. Círculo cheio é só a etiqueta do conjunto, que fica pequena no pé do número e some quando a do desenho já aparece. Números que se cobririam se afastam, com uma linha até o ponto. A legenda fica ao lado dos botões do mapa. Na aba Árvore, o próximo ponto de um conjunto tem o anel da cor e, por fora, o de brasa. Nada disso existe numa build sem conjuntos.
 
-**Pontos por conjunto.** A legenda diz quantos pontos cada conjunto tem do total ("24 de 24") e, tocada, recebe o número que o jogo mostra. Abaixo de 900 px de área fica só a etiqueta com a conta. Enquanto o app só supõe que um conjunto está sem lugar, a linha pede para conferir o número no jogo e não fala em devolver. Com mais pontos do que o jogo permite, ele diz que perdeu a conta, mostra "?" e pede o número dos dois conjuntos, sem ordem nenhuma. Com o número da pessoa, ou com o registro provando que os dois estão cheios, ela diz quantos devolver e quantos deles voltam depois; "Ver quais" troca a árvore para os pontos a devolver: número em quadrado claro com um sinal de menos, nunca o círculo dos que faltam pôr, e os dois nunca aparecem juntos. O que o app só supõe é dito como suposição. Fotos em `visual/pontos-por-conjunto`.
+**Pontos por conjunto.** A legenda diz quantos pontos cada conjunto tem do total ("24 de 24 pontos"), só com a etiqueta e sem o nome, que é do seletor das peças ao lado, e, tocada, recebe o número que o jogo mostra. Abaixo de 900 px de área sai a palavra pontos. Enquanto o app só supõe que um conjunto está sem lugar, a linha pede para conferir o número no jogo e não fala em devolver. Com mais pontos do que o jogo permite, ele diz que perdeu a conta, mostra "?" e pede o número dos dois conjuntos, sem ordem nenhuma. Com o número da pessoa, ou com o registro provando que os dois estão cheios, ela diz quantos devolver e quantos deles voltam depois; "Ver quais" troca a árvore para os pontos a devolver: número em quadrado claro com um sinal de menos, nunca o círculo dos que faltam pôr, e os dois nunca aparecem juntos. O que o app só supõe é dito como suposição. Fotos em `visual/pontos-por-conjunto`.
 
 Quando o jogo mostra um nível novo, um bloco pequeno no canto da árvore diz o que a build pede a partir dele: o próximo ponto, as gemas e os suportes que entram (a skill principal primeiro) e a fase que começou. No máximo três linhas; o resto espera em "e mais N". Fica até a pessoa clicar em Feito, e o que não foi feito soma com o próximo nível. Se nada muda, não aparece. Nunca vai para a janelinha.
 

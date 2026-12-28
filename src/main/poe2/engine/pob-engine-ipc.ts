@@ -2,6 +2,7 @@ import { app, BrowserWindow, ipcMain, utilityProcess } from 'electron'
 import { isPoe2TreeVersion, type Poe2TreeVersion } from '../../../shared/poe2/build'
 import {
   POE2_ENGINE_CHANNELS,
+  type Poe2CalculatedStats,
   type Poe2CheckUp,
   type Poe2GemGain,
   type Poe2ItemSwapParams,
@@ -187,6 +188,14 @@ export function registerPoe2EngineHandlers(buildStore: Poe2BuildStore): PobEngin
     (event, raw: unknown): Promise<Poe2PhaseCalculationResult> => {
       assertAppRenderer(event.sender)
       return service.selectPhase(validatePhaseSelectionInput(raw))
+    }
+  )
+
+  ipcMain.handle(
+    POE2_ENGINE_CHANNELS.numbersAt,
+    (event, raw: unknown): Promise<Poe2PhaseReading<Poe2CalculatedStats>> => {
+      assertAppRenderer(event.sender)
+      return service.readings.numbersAt(validatePhaseSelectionInput(raw))
     }
   )
 

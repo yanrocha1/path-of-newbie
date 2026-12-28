@@ -147,9 +147,6 @@ export const enLive: Record<keyof typeof ptLive, string> = {
   liveJewelLines: 'Left out, from your jewel: {lines}.',
   liveNoAscendancy: 'Without your ascendancy’s points: the target build uses another.',
   liveNotMeasured: 'This could not be calculated now.',
-  liveTookOver:
-    'The build was saved again with another item in: {places}. Its item now counts instead of yours.',
-  liveMineBack: 'Put mine back',
   liveStage: 'At your level, the stage is {phase}.',
   liveStageGo: 'See this stage',
   liveIntroText: 'The tree moves along with you, even without a build',

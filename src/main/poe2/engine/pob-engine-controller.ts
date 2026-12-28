@@ -224,8 +224,10 @@ export class PobEngineController {
 
   async recalc(options?: {
     timeoutMs?: number
+    weaponSet?: 1 | 2
   }): Promise<PobEngineCallResult<Poe2EnginePhaseSnapshot>> {
-    return this.snapshot({ op: 'recalc' }, options?.timeoutMs)
+    const { timeoutMs, weaponSet } = options ?? {}
+    return this.snapshot({ op: 'recalc', ...(weaponSet && { params: { weaponSet } }) }, timeoutMs)
   }
 
   async leafNodes(options?: {

@@ -7,7 +7,7 @@ import { ItemImage, type ImageName } from './item-images'
 import { Silhouette } from './Silhouette'
 
 /** What is carved in a place with nothing in it. */
-const PLACE_KIND = {
+export const PLACE_KIND = {
   weapon: 'sword',
   offhand: 'shield',
   helmet: 'helmet',

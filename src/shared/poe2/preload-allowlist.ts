@@ -52,6 +52,8 @@ export const POE2_ALLOWED_PRELOAD_API: Readonly<Record<string, readonly string[]
     'swapItem',
     'swapNode',
     'undo',
+    // The build's numbers with the other set of weapons. The same check as `selectPhase`, and it only reads.
+    'numbersAt',
     // What the build on the screen lacks, for the Build tab. It takes nothing and only reads.
     'checkUp',
     // What to look for in the piece the person clicked: a place and a level go, and it only reads.
@@ -184,7 +186,8 @@ export const POE2_ALLOWED_PRELOAD_API: Readonly<Record<string, readonly string[]
   // skills that were on the screen, kept beside what was read so that it is not shown again.
   // `numbers` takes nothing and measures the person as they are now; `wear` keeps the pieces they
   // pressed "I'm wearing it" on, `undoWear` takes the last change back, `rightPlace` passes one of
-  // them to another place of its kind, and `takeOff` takes only names of places. `givePieces` says which character the pieces kept without one are of, by the ids main gave,
+  // them to another place of its kind, `passWeapons` passes at most four of them between hands, and
+  // `takeOff` takes only names of places. `givePieces` says which character the pieces kept without one are of, by the ids main gave,
   // `forgetPieces` takes nothing and forgets those of all, and `movePieces` takes two of those ids and the
   // name of a place, to pass a piece to the right character. None of them touches the build.
   poe2Live: [
@@ -211,6 +214,7 @@ export const POE2_ALLOWED_PRELOAD_API: Readonly<Record<string, readonly string[]
     'wear',
     'undoWear',
     'rightPlace',
+    'passWeapons',
     'takeOff',
     'givePieces',
     'forgetPieces',

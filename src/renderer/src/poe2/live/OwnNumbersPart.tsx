@@ -11,7 +11,7 @@ import { Ember } from '../shell/Ember'
 import { Icon } from '../shell/Icon'
 import { ownNumbersNote } from './live-words'
 import { useOwnMeasuring } from './own-numbers-store'
-import { undoWear, useOwnPieces } from './own-pieces-store'
+import { useOwnPieces } from './own-pieces-store'
 import { usePieceCheck } from './PieceCheck'
 import { SLOT_WORDS } from './slot-words'
 import { PiecesOwner } from './WhosePieces'
@@ -39,28 +39,14 @@ const sayJewelLeft = ({ what, lines }: JewelLeftOut, t: Poe2Texts['t']): string 
     .filter(Boolean)
     .join(' ')
 
-/** The build was saved after the person kept these: said, with the way back. */
-function TookOver(): React.JSX.Element | null {
-  const { t } = useText()
-  const slots = useOwnPieces((state) => state.tookOver)
-  return slots.length === 0 ? null : (
-    <>
-      <p role="status">{t('liveTookOver', { places: placesIn(t, slots) })}</p>
-      <button type="button" className="secondary" onClick={() => void undoWear()}>
-        {t('liveMineBack')}
-      </button>
-    </>
-  )
-}
-
 /** Life, damage and the rest with the level and the tree the person really has, and whose the pieces
  *  in that sum are. */
 export function OwnNumbersPart(): React.JSX.Element | null {
   const { t, n } = useText()
   const check = usePieceCheck()
-  const { numbers, isMeasuring } = useOwnMeasuring()
+  const { numbers, isMeasuring, last = null } = useOwnMeasuring()
   const isUnsure = useOwnPieces(({ pieces }) => pieces.whose === 'unsure' && pieces.everyone > 0)
-  const known = numbers?.status === 'calculated' ? numbers : null
+  const known = numbers?.status === 'calculated' ? numbers : last
   // What the numbers count is only for who asks.
   const tip = useTipPiece(
     useMemo(
@@ -86,8 +72,10 @@ export function OwnNumbersPart(): React.JSX.Element | null {
       <RuledTitle>{t('liveNow')}</RuledTitle>
       {isMeasuring ? (
         <p className="muted" role="status">
-          <Ember moving size={18} /> {t('calculating')}
+          <Ember moving size={18} /> {t(known ? 'numbersUpdating' : 'calculating')}
         </p>
+      ) : last ? (
+        <p className="muted">{t('numbersNotUpdated')}</p>
       ) : null}
       {known ? (
         <>
@@ -121,7 +109,6 @@ export function OwnNumbersPart(): React.JSX.Element | null {
       ) : !isMeasuring ? (
         <p>{t(lacksPieces ? 'liveNeedsPieces' : 'liveNotMeasured')}</p>
       ) : null}
-      <TookOver />
       <button
         type="button"
         className={lacksPieces ? 'secondary' : 'quiet own-check'}

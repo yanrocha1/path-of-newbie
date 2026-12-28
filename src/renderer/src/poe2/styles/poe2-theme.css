@@ -56,6 +56,11 @@ html:root {
   --poe2-lit: #ffb476;
   --poe2-lit-background: #33241a;
   --poe2-tint: #302620;
+  /* Of the build's goal, never of what the person wears. */
+  --poe2-goal: #a9cbe0;
+  --poe2-goal-line: #4c6779;
+  --poe2-goal-tint: #1d2a33;
+  --poe2-goal-wash: #17232b73;
   --poe2-focus: #ffcfaa;
 
   --poe2-gain: #9fdeb9;

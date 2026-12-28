@@ -15,6 +15,9 @@
     gap: var(--poe2-space-1) var(--poe2-space-3);
     min-width: 0;
   }
+  .orbs:not(:has(> .orb:nth-child(5))) {
+    grid-template-columns: repeat(4, auto);
+  }
   .orbs .estimate {
     grid-column: 1 / -1;
     margin: var(--poe2-space-2) 0 0;

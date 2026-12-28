@@ -7,6 +7,7 @@ import {
   type OwnPlace,
   type OwnSlot
 } from './own-pieces'
+import { onlySecond } from './second-weapons'
 
 /** The kind of what the person said they wear in each place; null when its text does not say it. */
 export type Held = Partial<Readonly<Record<OwnPlace, CopiedKind | null>>>
@@ -147,6 +148,11 @@ export function placeToWear(
 ): OwnSlot | null {
   if (!kind) {
     return null
+  }
+  // What only the second set asks for never takes the first one's weapon off.
+  const second = onlySecond(kind, goal)
+  if (second.length > 0) {
+    return second.find((slot) => held[slot] === undefined) ?? second[0]!
   }
   const places = usualPlaces(kind)
   const isHand = HANDS[0]!.some((slot) => places.includes(slot))

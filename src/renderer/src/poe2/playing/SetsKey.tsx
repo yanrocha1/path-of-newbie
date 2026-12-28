@@ -62,8 +62,9 @@ export function SetsKey(
           >
             <SetMark set={set} />
             <span>
-              <span className="set-name">{name} </span>
+              {/* The name is of the chooser of the pieces, beside the map: here, only points. */}
               <b>{points}</b>
+              <span className="set-unit"> {t('playPointsWord')}</span>
               {one.said === 'unsure' ? ' ?' : null}
             </span>
           </button>

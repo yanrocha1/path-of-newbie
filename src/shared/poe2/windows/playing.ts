@@ -2,13 +2,13 @@ import { readNext, readTreeSets, type PlayingNext, type PlayingTreeSets } from '
 import { readUnsaid, type PlayingUnsaid } from './playing-unsaid'
 import { readAhead, readSpirit, type PlayingAhead, type PlayingSpirit } from './playing-ahead'
 import { readJewels, readPlace, type PlayingJewels } from './playing-jewels'
+import { readBoard, type PlayingBoard } from './playing-gear'
+import { readPiece, type PlayingPiece } from './playing-piece'
 import { readLack, type PlayingLack } from './playing-lack'
 import { readTrials, type PlayingTrials } from './playing-trial'
 import { readRoad, type PlayingRoad } from './playing-road'
 import { readLevelNews, type PlayingLevelNews } from './playing-level'
 import { POE2_TREE_VERSIONS, type Poe2TreeVersion } from '../build/build-types'
-import { pictureKeyOrNull, type PictureKey } from '../game-pictures'
-import itemKinds from '../build/item-types.json'
 import { ITEM_SLOTS, type ItemSlot } from '../highlight-targets'
 import type { GameLanguage } from '../game-language'
 import type { OwnPlace } from '../live/own-pieces'
@@ -40,28 +40,7 @@ export type PlayingNumber = {
   readonly whose?: 'minions' | 'oneMinion'
 }
 
-export const PLAYING_MARKS = ['swap', 'ok', 'good'] as const
-export type PlayingMark = (typeof PLAYING_MARKS)[number]
-const RARITIES = ['normal', 'magic', 'rare', 'unique'] as const
-
-export type PlayingPiece = {
-  readonly slot: ItemSlot
-  readonly place: string
-  /** Null in an empty place. */
-  readonly name: string | null
-  readonly kind: keyof typeof itemKinds | null
-  readonly rarity: (typeof RARITIES)[number] | null
-  /** The name of our drawing of this very piece. */
-  readonly image: string | null
-  /** The game's own, when the app has none. */
-  readonly picture?: PictureKey | null
-  /** Null while the check-up has not answered. */
-  readonly mark: PlayingMark | null
-  readonly why: string | null
-  /** The app writes it: the window has none of the game's records. */
-  readonly tip: TipView | null
-}
-
+export { PLAYING_MARKS, type PlayingMark, type PlayingPiece } from './playing-piece'
 export type { PlayingUnsaid }
 
 /** A stage of the build, with the points of its own tree. */
@@ -170,6 +149,9 @@ export type PlayingView = {
   readonly numbersNote: string | null
   /** The person's own, those of the finished build, or none while no piece of theirs is known. */
   readonly numbersAre?: 'mine' | 'target' | 'no-pieces'
+  /** The weapons they are with, only when those are not the ones on the board. */
+  readonly numbersSet?: 1 | 2
+  /** What is on the screen meanwhile are the last ones. */
   readonly calculating: boolean
   /** Missing while all the Spirit asked fits. */
   readonly spirit?: PlayingSpirit
@@ -177,6 +159,8 @@ export type PlayingView = {
   readonly otherStage: string | null
   readonly pieces: readonly PlayingPiece[]
   readonly swapFirst: ItemSlot | null
+  /** Whose these pieces are; absent in the example, which is of nobody. */
+  readonly board?: PlayingBoard
   /** What the build's file does not bring and the app does not know yet; absent with nothing so. */
   readonly unsaid?: PlayingUnsaid
   /** Null while the check-up has not answered. */
@@ -197,7 +181,6 @@ const MOST_TIPS = 200
 /** The author's words, and for which levels they are. */
 const TIP = 640
 const MOST_NUMBER = 10_000_000
-const KINDS = Object.keys(itemKinds) as (keyof typeof itemKinds)[]
 
 export const readPoint = (raw: unknown): number | null =>
   Number.isInteger(raw) && Number(raw) > 0 && Number(raw) < 1_000_000 ? Number(raw) : null
@@ -294,26 +277,6 @@ function readNumber(raw: unknown): PlayingNumber | null {
   )
 }
 
-function readPiece(raw: unknown): PlayingPiece | null {
-  const from = fields(raw, 'piece')
-  const slot = oneOf(ITEM_SLOTS, from.slot)
-  const picture = pictureKeyOrNull(from.picture)
-  return (
-    slot && {
-      slot,
-      place: words(from.place, NAME),
-      name: wordsOrNull(from.name, NAME),
-      kind: oneOf(KINDS, from.kind),
-      rarity: oneOf(RARITIES, from.rarity),
-      image: wordsOrNull(from.image, NAME),
-      mark: oneOf(PLAYING_MARKS, from.mark),
-      why: wordsOrNull(from.why, LINE),
-      tip: readTipView(from.tip),
-      ...(picture && { picture })
-    }
-  )
-}
-
 /** Rebuilds the panel field by field, as everything that goes to another window. */
 export function readPlaying(raw: unknown): PlayingView | null {
   return orNull(raw, (given) => {
@@ -355,11 +318,13 @@ export function readPlaying(raw: unknown): PlayingView | null {
       numbers: listOf(from.numbers, PLAYING_NUMBERS.length, readNumber),
       numbersNote: wordsOrNull(from.numbersNote, LINE),
       numbersAre: oneOf(['mine', 'target', 'no-pieces'], from.numbersAre) ?? 'target',
+      ...((from.numbersSet === 1 || from.numbersSet === 2) && { numbersSet: from.numbersSet }),
       calculating: from.calculating === true,
       ...(spirit && { spirit }),
       otherStage: wordsOrNull(from.otherStage, NAME),
       pieces: listOf(from.pieces, ITEM_SLOTS.length, readPiece),
       swapFirst: oneOf(ITEM_SLOTS, from.swapFirst),
+      ...(from.board !== undefined && { board: readBoard(from.board) }),
       ...(from.unsaid !== undefined && { unsaid: readUnsaid(from.unsaid) }),
       // Not a list is not known, which is another thing than nothing missing.
       lacks: Array.isArray(from.lacks) ? listOf(from.lacks, 5, readLack) : null,

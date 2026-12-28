@@ -7,7 +7,8 @@ import {
   OWN_SLOTS,
   POE2_LIVE_CHANNELS,
   type OwnPieces,
-  type OwnPlace
+  type OwnPlace,
+  type WeaponPass
 } from '../../../shared/poe2/live'
 import type { LiveDesk } from './live-desk-type'
 import { onlyApp, quietly } from './live-ipc-guards'
@@ -19,6 +20,21 @@ import type { Righted } from './worn-places'
 /** Every place of the body, and more sockets than anybody has. */
 const MOST_AT_ONCE = OWN_SLOTS.length + 40
 
+const HANDS = OWN_SLOTS.filter((slot) => slot.startsWith('Weapon'))
+
+/** From one hand to another, of a weapon that can be in both. */
+function isWeaponPass(raw: unknown): raw is WeaponPass {
+  if (typeof raw !== 'object' || raw === null || !('to' in raw)) {
+    return false
+  }
+  const { to, ...piece } = raw
+  return (
+    isWornPiece(piece) &&
+    isWornPiece({ slot: to, text: piece.text }) &&
+    [piece.slot, to].every((slot) => HANDS.some((hand) => hand === slot))
+  )
+}
+
 /** The pieces the person says they wear. `told` tells everybody what they are now. */
 export function registerPiecesHandlers({
   desk,
@@ -28,7 +44,7 @@ export function registerPiecesHandlers({
 }: {
   readonly desk: LiveDesk
   readonly pieces: ReturnType<typeof ownPieces>
-  readonly told: (righted?: Righted) => Promise<OwnPieces>
+  readonly told: (...righted: readonly Righted[]) => Promise<OwnPieces>
   readonly showApp: () => void
 }): void {
   /** What was pressed is about the character on the screen then: the game may have shown another one
@@ -65,7 +81,7 @@ export function registerPiecesHandlers({
       return quietly(pieces.state())
     }
     const where = await quietly(pieces.wear(raw))
-    return told(where ? { text: raw[0]!.text, where } : undefined)
+    return told(...(where ? [{ text: raw[0]!.text, where }] : []))
   })
   ipcMain.handle(POE2_LIVE_CHANNELS.undoWear, async (event, of: unknown) => {
     onlyApp(event)
@@ -86,9 +102,26 @@ export function registerPiecesHandlers({
         return quietly(pieces.state())
       }
       const where = await quietly(pieces.rightPlace(raw, to as OwnPlace))
-      return told(where ? { text: raw.text, where } : undefined)
+      return told(...(where ? [{ text: raw.text, where }] : []))
     }
   )
+  ipcMain.handle(POE2_LIVE_CHANNELS.passWeapons, async (event, raw: unknown, of: unknown) => {
+    onlyApp(event)
+    if (
+      !Array.isArray(raw) ||
+      raw.length === 0 ||
+      raw.length > HANDS.length ||
+      !raw.every(isWeaponPass)
+    ) {
+      throw new Error('Blocked by Path of Newbie: invalid weapons')
+    }
+    if (!isStill(of) || !(await quietly(pieces.passWeapons(raw)))) {
+      return quietly(pieces.state())
+    }
+    return told(
+      ...raw.map(({ text, to }) => ({ text, where: { slot: to, instead: [], already: false } }))
+    )
+  })
   ipcMain.handle(POE2_LIVE_CHANNELS.takeOff, async (event, raw: unknown, of: unknown) => {
     onlyApp(event)
     const slots = [...new Set(Array.isArray(raw) ? raw : [])].filter(

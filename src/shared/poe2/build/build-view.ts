@@ -93,8 +93,8 @@ export function withItemSet(
 }
 
 /** The place's name in the file. */
-export function fileSlot(selection: BuildSelection, slot: ItemSlot): string {
-  const swapped = selection.weaponSet === 2 && (slot === 'weapon' || slot === 'offhand')
+export function fileSlot({ weaponSet }: Pick<BuildSelection, 'weaponSet'>, slot: ItemSlot): string {
+  const swapped = weaponSet === 2 && (slot === 'weapon' || slot === 'offhand')
   return swapped ? `${FILE_SLOTS[slot]} Swap` : FILE_SLOTS[slot]
 }
 

@@ -135,9 +135,9 @@
     color: inherit;
     font: inherit;
   }
-  /* Beside a narrow map only the number of the set has room. */
+  /* Beside a narrow map only the numbers have room. */
   @container playing (max-width: 900px) {
-    .pl-sets > button .set-name {
+    .pl-sets > button .set-unit {
       display: none;
     }
   }

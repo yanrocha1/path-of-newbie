@@ -42,7 +42,8 @@ import {
   PRETEND_CHECK_UP,
   pretendStats
 } from './pretend-build.fixture-data'
-import { pretendDownload, pretendMain, type MainAnswers } from './pretend-main.fixture-data'
+import { pretendDownload } from './pretend-download.fixture-data'
+import { pretendMain, type MainAnswers } from './pretend-main.fixture-data'
 
 const number = (what: 'fire' | 'life', before: number, after: number): CopiedReason => ({
   is: 'number',

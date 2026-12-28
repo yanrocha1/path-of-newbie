@@ -17,6 +17,7 @@ export const POE2_ENGINE_CHANNELS = {
   swapItem: 'poe2-engine:swap-item',
   swapNode: 'poe2-engine:swap-node',
   undo: 'poe2-engine:undo',
+  numbersAt: 'poe2-engine:numbers-at',
   checkUp: 'poe2-engine:check-up',
   pieceWishes: 'poe2-engine:piece-wishes',
   gemGains: 'poe2-engine:gem-gains',
@@ -71,6 +72,8 @@ export type Poe2EngineApi = {
   swapItem: (params: Poe2ItemSwapParams) => Promise<Poe2PhaseCalculationResult>
   swapNode: (params: Poe2NodeSwapParams) => Promise<Poe2PhaseCalculationResult>
   undo: () => Promise<Poe2PhaseCalculationResult>
+  /** The numbers of another stage, or of its other weapons; changes nothing on the screens. */
+  numbersAt: (selection: Poe2PhaseSelection) => Promise<Poe2PhaseReading<Poe2CalculatedStats>>
   /** What the build lacks in the stage last selected; changes no number on the screen. */
   checkUp: () => Promise<Poe2PhaseReading<Poe2CheckUp>>
   /** What to look for in one worn piece. Asking about another piece stops the one before. */

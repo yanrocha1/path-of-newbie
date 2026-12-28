@@ -1,8 +1,15 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { isUnidentified } from '../../../../shared/poe2/copied-item'
-import { usualPlaces, type OwnSlot } from '../../../../shared/poe2/live'
+import { isUnidentified, type CopiedKind } from '../../../../shared/poe2/copied-item'
+import {
+  kindsIn,
+  onlySecond,
+  placesFor,
+  usualPlaces,
+  type OwnSlot
+} from '../../../../shared/poe2/live'
 import { ownArt } from '../build/piece-art'
 import { useBuild } from '../build/current-build'
+import { ownLevelNow } from '../build/shown-character'
 import { turnCopiedItem, useCopiedItem } from '../copied-item/copied-item-store'
 import { useText } from '../i18n/use-text'
 import { useDialog } from '../shell/dialog'
@@ -48,6 +55,14 @@ export function placed<T extends { readonly text: string }>(
   return [...before.filter((one) => one.slot !== slot), { ...next, slot }]
 }
 
+/** The first set, but for what the build asks for only in the second. */
+function placesByBuild(kind: CopiedKind | null): readonly OwnSlot[] {
+  const { build } = useBuild.getState()
+  const isHeld = placesFor(kind).some((slot) => slot.endsWith('Swap'))
+  const second = build && isHeld ? onlySecond(kind, kindsIn(build, ownLevelNow())) : []
+  return second.length > 0 ? second : usualPlaces(kind)
+}
+
 /** The person copies in the game each piece they wear, in any order, and keeps them with one press. */
 export function PieceCheck(): React.JSX.Element {
   const { t } = useText()
@@ -86,7 +101,7 @@ export function PieceCheck(): React.JSX.Element {
               art: ownArt({ name, base, rarity }),
               partly: card.missed.length > 0
             },
-            usualPlaces(kind)
+            placesByBuild(kind)
           )
         )
       )

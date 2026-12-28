@@ -18,14 +18,17 @@ export type RoomToRead = {
   readonly free: number
   /** Of the notice on the screen, for its line. */
   readonly title: string
+  /** The word of its button marked `data-quick`, which the line has too: one press is enough. */
+  readonly quick: string | null
 }
-const WHOLE: RoomToRead = { isFolded: false, isLine: false, free: 0, title: '' }
+const WHOLE: RoomToRead = { isFolded: false, isLine: false, free: 0, title: '', quick: null }
 
 const isSame = (one: RoomToRead, other: RoomToRead): boolean =>
   one.isFolded === other.isFolded &&
   one.isLine === other.isLine &&
   one.free === other.free &&
-  one.title === other.title
+  one.title === other.title &&
+  one.quick === other.quick
 
 /** The notices are measured where they are, seen or not. */
 export function useRoomToRead(
@@ -60,7 +63,8 @@ export function useRoomToRead(
         isFolded: isItem || slot.scrollHeight > most,
         isLine: most < TWO_ROWS_PX,
         free,
-        title: (slot.querySelector('h2, p') ?? slot).textContent?.trim() ?? ''
+        title: (slot.querySelector('h2, p') ?? slot).textContent?.trim() ?? '',
+        quick: slot.querySelector('button[data-quick]')?.textContent ?? null
       }
       setRoom((before) => (isSame(before, next) ? before : next))
     }

@@ -107,7 +107,8 @@ const withGame = (story: Story, playing: Playing = {}): ReturnType<typeof define
   let tree: Poe2CompactTree | null = null
   return defineFixture({
     setup: () => {
-      useOwnNumbers.setState({ of: null, numbers: null })
+      const none = { of: null, numbers: null }
+      useOwnNumbers.setState({ 1: none, 2: none })
       show(story, playing, null)
     },
     interact: async () => {

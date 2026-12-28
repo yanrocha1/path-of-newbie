@@ -2,6 +2,7 @@ import { readLevelDone, type LevelDone } from '../live/level-news'
 import { OWN_SLOTS, type OwnSlot } from '../live/own-pieces'
 import { isRoom, isWeaponSet, type WeaponSet } from '../live/said-rooms'
 import { fields, oneOf, wholeOrNull } from './fields'
+import { GEAR_OF, type GearOf } from './playing-gear'
 import { MOST_POINTS, readPoint } from './playing'
 import { isRoadId } from './playing-road'
 
@@ -44,6 +45,9 @@ export type PlayingAct =
   | ({ name: 'playing-level-done' } & LevelDone)
   /** Back to the numbers of the stage the person is in. */
   | { name: 'playing-stage' }
+  /** Whose pieces are on the board, and with which set of weapons. */
+  | { name: 'playing-gear'; whose: GearOf }
+  | { name: 'playing-weapons'; set: WeaponSet }
   | { name: 'playing-open'; place: PlayingPlace }
   | { name: 'playing-copied'; what: 'ask' | 'search'; id: string }
   /** The person wears the copied item there, or takes that back. */
@@ -103,6 +107,14 @@ export function readPlayingAct(raw: unknown): PlayingAct | null {
     case 'playing-level-done': {
       const done = readLevelDone(raw)
       return done === null ? refuse() : { name: from.name, ...done }
+    }
+    case 'playing-gear': {
+      const whose = oneOf(GEAR_OF, from.whose)
+      return whose === null ? refuse() : { name: from.name, whose }
+    }
+    case 'playing-weapons': {
+      const { set } = from
+      return isWeaponSet(set) ? { name: from.name, set } : refuse()
     }
     case 'playing-open': {
       const place = oneOf(PLAYING_PLACES, from.place)

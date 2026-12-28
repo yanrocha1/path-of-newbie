@@ -2,6 +2,7 @@ import { useEffect } from 'react'
 import { create } from 'zustand'
 import type { Poe2CalculatedStats, Poe2CheckUp } from '../../../../shared/poe2/engine'
 import { stageKey, useCalculated } from '../build/calculated'
+import { LATE_MS } from '../build/late'
 import { useBuild } from '../build/current-build'
 import { usePoe2Preferences } from '../preferences/preferences-store'
 
@@ -48,7 +49,9 @@ export function useCheckUpNow(): { checkUp: Poe2CheckUp | null; isComing: boolea
       return
     }
     let current = true
+    const late = setTimeout(() => tell(stats, null), LATE_MS)
     const answered = (checkUp: Poe2CheckUp | null): void => {
+      clearTimeout(late)
       if (current) {
         tell(stats, checkUp)
       }
@@ -62,6 +65,7 @@ export function useCheckUpNow(): { checkUp: Poe2CheckUp | null; isComing: boolea
     )
     return () => {
       current = false
+      clearTimeout(late)
     }
   }, [isBuild, stats])
   const mine = stats && last?.of === stats ? last : null

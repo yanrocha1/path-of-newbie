@@ -1,4 +1,3 @@
-import type { Poe2Build } from '../build'
 import type { CopiedHead, CopiedKind } from '../copied-item'
 
 /** The places of the character, by the engine's names. The jewels are apart, each in a socket of the
@@ -115,34 +114,13 @@ export function canHoldTogether(main: CopiedKind | null, other: CopiedKind | nul
   return ONLY_BESIDE[main]?.includes(other) ?? other !== 'quiver'
 }
 
-/** Places where the person kept a piece of theirs and the same stage of the build, saved again after
- *  that, now has another one. */
-export function newerInBuild(
-  before: Poe2Build,
-  after: Poe2Build,
-  itemSetId: string,
-  { worn }: OwnPieces
-): readonly OwnSlot[] {
-  const [old, now] = [before, after].map(
-    ({ sets }) => sets.items.find(({ id }) => id === itemSetId)?.slots
-  )
-  if (!old || !now) {
-    return []
-  }
-  const textIn = (slots: typeof old, slot: OwnSlot): string | null => {
-    const item = slots[slot]
-    return item ? JSON.stringify([item.name, item.base, item.quality, item.lines]) : null
-  }
-  return worn.flatMap(({ slot }) => {
-    const text = textIn(now, slot)
-    return text !== null && text !== textIn(old, slot) ? [slot] : []
-  })
-}
-
 export type WornPiece<Place extends OwnPlace = OwnPlace> = {
   readonly slot: Place
   readonly text: string
 }
+
+/** A weapon that goes to another hand and leaves its place empty. */
+export type WeaponPass = WornPiece<OwnSlot> & { readonly to: OwnSlot }
 
 /** Without the jewels, which say nothing of what is on the body. */
 export const onBody = (pieces: readonly WornPiece[]): readonly WornPiece<OwnSlot>[] =>
@@ -164,11 +142,16 @@ export const inTheTree = (
 export type SeenPiece<Place extends OwnPlace = OwnSlot> = { readonly slot: Place } & Pick<
   CopiedHead,
   'name' | 'base' | 'kind' | 'rarity'
->
+> & {
+    /** As the game copied it, for its lines. */
+    readonly text?: string
+  }
 
 /** What the person said the character they play wears, as the screens see it. */
 export type OwnPieces = {
   readonly worn: readonly SeenPiece[]
+  /** Weapons another one took the place of, the last first: they may be of the other set. */
+  readonly displaced?: readonly SeenPiece[]
   /** Those of sockets the character does not have now are here too: who shows them leaves them out. */
   readonly jewels: readonly WornPiece<JewelSlot>[]
   /** There is an earlier choice to go back to. */

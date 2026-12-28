@@ -234,6 +234,23 @@ describe('what the AI is told of the build', () => {
     ])
   })
 
+  it('says the weapons of the other set apart from those in hand', () => {
+    const summary = buildSummary(
+      build(undefined, {
+        worn: {
+          'Weapon 1': item('1', { base: 'Withered Wand' }),
+          'Weapon 1 Swap': item('2', { base: 'Crude Bow' })
+        }
+      })
+    )
+    const told = JSON.parse(summary)
+    expect(told.itemsOfTheBuild).toMatchObject([{ target: 'item:weapon', base: 'Withered Wand' }])
+    expect(told.itemsOfTheBuildInTheOtherWeaponSet).toMatchObject([
+      { place: 'weapon', base: 'Crude Bow' }
+    ])
+    expect(told.itemsOfTheBuildInTheOtherWeaponSet[0]).not.toHaveProperty('target')
+  })
+
   it('finds the base inside a magic name and says nothing else of it', () => {
     expect(officialBase('Glowing Withered Wand of Turmoil')).toBe('Withered Wand')
     expect(officialBase('Vile Robe')).toBe('Vile Robe')

@@ -8,6 +8,7 @@ import { usePoe2Preferences } from '../preferences/preferences-store'
 import { calculate, NOTHING, stageKey, useCalculated, type Calculated } from './calculated'
 import { useBuild } from './current-build'
 import { LATE_MS } from './late'
+import { weaponsInstead } from './weapons-counted'
 
 /** The numbers of the stage on the screen with the weapons that are not in hand. Apart, because the
  *  check-up, the AI and the rest speak of the build as it is saved. */
@@ -74,7 +75,11 @@ export function useCalculatedWith(weaponSet?: WeaponSet): Calculated & {
   const build = useBuild((state) => state.build)
   const key = useBuild((state) => state.told?.key)
   const selection = useBuild((state) => state.selection)
-  const isOther = weaponSet !== undefined && selection !== null && weaponSet !== selection.weaponSet
+  const isOther =
+    weaponSet !== undefined &&
+    selection !== null &&
+    (weaponSet !== selection.weaponSet ||
+      weaponsInstead(inHand.stats ?? inHand.last?.stats, weaponSet) !== null)
   useEffect(() => {
     if (!isOther || !isBuild || !build || !key || !selection) {
       return

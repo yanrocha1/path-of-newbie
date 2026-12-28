@@ -158,6 +158,9 @@ function NumbersTitle(props: { from: NumbersFrom; numbers: NumbersOf }): React.J
           ? t('plannerEstimate', { n: estimatedFor })
           : t(whose === 'own' ? 'gearNumbersYours' : 'gearNumbersBuild')}
       </b>
+      {character?.weaponsInstead ? (
+        <strong>{t('numbersWithSet', { set: character.weaponsInstead })}</strong>
+      ) : null}
       {note ? <span>{note}</span> : null}
       {note && whose === 'goal' ? <TryAgain weaponSet={weaponSet} /> : null}
       {character?.calculating && hasAny ? (

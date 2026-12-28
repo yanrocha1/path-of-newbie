@@ -15,6 +15,7 @@ import { momentOf, useKeptBuilds } from './kept-builds'
 import { keptName } from './kept-words'
 import { moreNumbers, type MoreNumbers } from './more-numbers'
 import { useCalculatedWith } from './other-weapons'
+import { weaponsInstead } from './weapons-counted'
 
 export type ShownCharacter = {
   name: string
@@ -33,6 +34,8 @@ export type ShownCharacter = {
   example: boolean
   /** The file does not say the ordinary items: what comes from them is not known. */
   withoutItems: boolean
+  /** The set the numbers are of, when it is not the one asked for. */
+  weaponsInstead?: WeaponSet | null
 }
 
 /** The level the game or the person said; null when only the build has one. */
@@ -119,7 +122,24 @@ export function useShownCharacter(weaponSet?: WeaponSet): ShownCharacter | null 
           : more,
       calculating,
       example: false,
-      withoutItems: isPlanner
+      withoutItems: isPlanner,
+      weaponsInstead: weaponsInstead(found, weaponSet)
     }
-  }, [source, build, selection, label, buildKey, of, stage, now, working, last, game, byHand, t, l])
+  }, [
+    source,
+    build,
+    selection,
+    label,
+    buildKey,
+    of,
+    stage,
+    now,
+    working,
+    last,
+    game,
+    byHand,
+    weaponSet,
+    t,
+    l
+  ])
 }

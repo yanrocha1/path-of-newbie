@@ -150,6 +150,8 @@ export type PlayingView = {
   readonly numbersNote: string | null
   /** The person's own, those of the finished build, or none while no piece of theirs is known. */
   readonly numbersAre?: 'mine' | 'target' | 'no-pieces'
+  /** The weapons they are with, only when those are not the ones on the board. */
+  readonly numbersSet?: 1 | 2
   /** What is on the screen meanwhile are the last ones. */
   readonly calculating: boolean
   /** Missing while all the Spirit asked fits. */
@@ -317,6 +319,7 @@ export function readPlaying(raw: unknown): PlayingView | null {
       numbers: listOf(from.numbers, PLAYING_NUMBERS.length, readNumber),
       numbersNote: wordsOrNull(from.numbersNote, LINE),
       numbersAre: oneOf(['mine', 'target', 'no-pieces'], from.numbersAre) ?? 'target',
+      ...((from.numbersSet === 1 || from.numbersSet === 2) && { numbersSet: from.numbersSet }),
       calculating: from.calculating === true,
       ...(spirit && { spirit }),
       otherStage: wordsOrNull(from.otherStage, NAME),

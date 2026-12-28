@@ -5,13 +5,14 @@ import { shownDamageOf, shownNumbers } from '../build/calculated'
 import { moreNumbers } from '../build/more-numbers'
 import { useCalculatedWith } from '../build/other-weapons'
 import { useShownCharacter, type ShownCharacter } from '../build/shown-character'
+import { weaponsInstead } from '../build/weapons-counted'
 import { useText } from '../i18n/use-text'
 import { ownNumbersNote } from '../live/live-words'
 import { useOwnMeasuring } from '../live/own-numbers-store'
 
 export type NumbersOwner = Pick<
   ShownCharacter,
-  'stats' | 'more' | 'damageOf' | 'calculating' | 'withoutItems'
+  'stats' | 'more' | 'damageOf' | 'calculating' | 'withoutItems' | 'weaponsInstead'
 >
 
 export type NumbersOf = {
@@ -53,7 +54,8 @@ export function useNumbersOf({ whose, weaponSet }: NumbersFrom): NumbersOf {
         more: known && moreNumbers(known.stats),
         damageOf: known ? shownDamageOf(known.stats) : 'player',
         calculating: isMeasuring,
-        withoutItems: false
+        withoutItems: false,
+        weaponsInstead: weaponsInstead(known?.stats, weaponSet)
       },
       note: !known
         ? null
@@ -61,7 +63,7 @@ export function useNumbersOf({ whose, weaponSet }: NumbersFrom): NumbersOf {
           ? ownNumbersNote({ t }, known)
           : t('numbersNotUpdated')
     }
-  }, [whose, goal, isFailed, isShort, numbers, isMeasuring, last, t])
+  }, [whose, goal, isFailed, isShort, numbers, isMeasuring, last, weaponSet, t])
 }
 
 /** What a number is of, for a change of owner or of weapons not to look like a gain. */

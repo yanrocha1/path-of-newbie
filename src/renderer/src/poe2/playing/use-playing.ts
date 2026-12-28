@@ -165,7 +165,8 @@ export function usePlaying(): {
         character,
         notices,
         unsaid,
-        coming.spirit !== undefined
+        coming.spirit !== undefined,
+        weaponSet
       ),
       ...coming,
       otherStage: looksElsewhere
@@ -213,7 +214,8 @@ export function usePlaying(): {
     canTurnOn,
     unsaid,
     plan,
-    jewels
+    jewels,
+    weaponSet
   ])
 
   const view = useWithRoad(alone)

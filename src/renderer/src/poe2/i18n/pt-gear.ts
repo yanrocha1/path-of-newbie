@@ -35,6 +35,7 @@ export const ptGear = {
   gearSetNo: 'Não uso',
   gearNumbersBuild: 'Números do objetivo',
   gearNumbersYours: 'Seus números',
+  numbersWithSet: 'com as armas do Conjunto {set}',
   numbersNeedGame: 'Para ver os seus números, deixe o app acompanhar o jogo.',
   numbersUpdating: 'atualizando',
   numbersNotUpdated: 'Não deu para atualizar agora. São os últimos que calculei.'

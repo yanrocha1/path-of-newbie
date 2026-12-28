@@ -65,7 +65,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: conferir-${{ matrix.parte }}
+          name: conferir-${{ matrix.parte }}-vez-${{ github.run_attempt }}
           path: resultado
           if-no-files-found: ignore
           retention-days: 3
@@ -107,7 +107,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: conferir-testes-${{ matrix.sistema }}-${{ matrix.parte }}
+          name: conferir-testes-${{ matrix.sistema }}-${{ matrix.parte }}-vez-${{ github.run_attempt }}
           path: resultado
           if-no-files-found: ignore
           retention-days: 3
@@ -124,12 +124,22 @@ jobs:
         with:
           persist-credentials: false
           sparse-checkout: config/scripts/poe2/github
-      - name: Juntar os resultados
+      - name: Baixar os resultados
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           pattern: conferir-*
-          path: resultados
-          merge-multiple: true
+          path: baixados
+      # Repetir só o que falhou deixa o resultado velho ao lado do novo: vale o da última vez.
+      - name: Juntar os resultados
+        env:
+          VEZES: ${{ github.run_attempt }}
+        run: |
+          mkdir -p resultados
+          for vez in $(seq 1 "$VEZES"); do
+            for pasta in baixados/*-vez-"$vez"; do
+              if [ -d "$pasta" ]; then cp -rf "$pasta"/. resultados/; fi
+            done
+          done
       - name: Escrever o resumo
         env:
           CODIGO: ${{ needs.codigo.result }}

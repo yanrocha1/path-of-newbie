@@ -257,14 +257,14 @@ function swaps(options: {
       <div className="poe2" style={{ height: options.height ?? 900 }}>
         <DialogProvider>
           {Beside ? (
-            <div className="shell">
+            <div className="shell" style={{ display: 'flex' }}>
               <aside
                 className="scrollbar-sleek"
                 style={{ width: 440, flex: 'none', overflow: 'auto' }}
               >
                 <Answers shown={shown} />
               </aside>
-              <main>
+              <main style={{ flex: 1, minWidth: 0 }}>
                 <div className="panel">
                   <Beside />
                 </div>

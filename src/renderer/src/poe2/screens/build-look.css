@@ -288,9 +288,13 @@
     height: calc(var(--poe2-unit) * 24);
   }
   .poe2 .bd-compare-inside {
+    container-type: normal;
     flex: none;
     min-height: 0;
     overflow: visible;
+  }
+  .poe2 .bd-compare .po-piece[data-size='tall'] {
+    height: calc(var(--poe2-unit) * 22);
   }
   .poe2 .bd-skills > .po-skills {
     grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));

@@ -1,5 +1,6 @@
 import type { AreaLine } from './area-lines'
 import type { AtlasLine } from './atlas-lines'
+import type { CampaignSign } from './campaign-signs'
 import { Rebuild } from './character-rebuild'
 import type { LiveMemory } from './live-memory'
 import type { LogEvent } from './log-lines'
@@ -26,6 +27,18 @@ function picksInOrder(
     .toSorted((a, b) => a.to - b.to)
 }
 
+/** An achievement is of the account: only the first time can be of who is played then. */
+function firstOnes(signs: readonly CampaignSign[]): CampaignSign[] {
+  const first = new Map<string, CampaignSign>()
+  for (const sign of signs) {
+    const key = 'n' in sign ? `${sign.is} ${sign.n}` : null
+    if (key !== null && !first.has(key)) {
+      first.set(key, sign)
+    }
+  }
+  return signs.filter((sign) => !('n' in sign) || first.get(`${sign.is} ${sign.n}`) === sign)
+}
+
 /** Every character's points, from all the log ever said. It is done again from the beginning each
  *  time: a few thousand lines are nothing, and a later one may settle what an earlier left open. */
 export function rebuildCharacters(
@@ -34,6 +47,7 @@ export function rebuildCharacters(
   answers: LiveAnswers,
   areas: readonly AreaLine[] = [],
   atlas: readonly AtlasLine[] = [],
+  signs: readonly CampaignSign[] = [],
   gains: readonly GainLine[] = []
 ): Rebuilt {
   const rebuild = new Rebuild(points, answers)
@@ -41,6 +55,7 @@ export function rebuildCharacters(
   // Each in the order of the log, which after the clock was put back is not that of the time.
   const waiting = [
     areas.map((line) => ({ at: line.at, tell: () => rebuild.aside(line) })),
+    firstOnes(signs).map((line) => ({ at: line.at, tell: () => rebuild.aside(line) })),
     gains.map((line) => ({ at: line.at, tell: () => rebuild.gain(line) })),
     atlas.map((line) => ({ at: line.at, tell: () => rebuild.aside(line) }))
   ].map((lines) => ({ lines, next: 0 }))
@@ -71,7 +86,7 @@ export function rebuildCharacters(
       rebuild.entered(event.at)
     } else if (event.kind === 'level') {
       rebuild.level(event, event.at)
-      rebuild.told()
+      rebuild.told(event.who)
     } else {
       const point = points.byLogId.get(event.id)
       if (point?.isReward) {
@@ -90,7 +105,13 @@ export function rebuildCharacters(
   return rebuild.result(atlas)
 }
 
-export const rebuildFrom = (
-  { events, answers, areas, atlas, gains }: LiveMemory,
-  points: PassivePoints
-): Rebuilt => rebuildCharacters(events, points, answers, areas, atlas?.lines, gains)
+export const rebuildKept = (kept: LiveMemory, points: PassivePoints): Rebuilt =>
+  rebuildCharacters(
+    kept.events,
+    points,
+    kept.answers,
+    kept.areas,
+    kept.atlas?.lines,
+    kept.signs?.list,
+    kept.gains
+  )

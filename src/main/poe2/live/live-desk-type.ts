@@ -50,4 +50,6 @@ export type LiveDesk = {
   /** The last time the game itself spoke for this character, or was opened: what the person kept for it
    *  later may be of the one the game showed next. */
   readonly vouchedAt: (character: string) => number
+  /** When the game last began, of what was read since the app was opened. */
+  readonly launchedAt: () => number | null
 }

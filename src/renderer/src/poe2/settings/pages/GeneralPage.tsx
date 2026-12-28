@@ -1,4 +1,4 @@
-import { EyeOff, Flame, Gamepad2, Languages, MonitorSmartphone } from 'lucide-react'
+import { EyeOff, Flame, Gamepad2, Languages, MonitorSmartphone, Timer } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import {
   Select,
@@ -24,7 +24,7 @@ import { closeSettings } from '../settings-place'
 
 export function GeneralPage(): React.JSX.Element {
   const { t } = useText()
-  const { language, gameLanguage, spoilers } = usePoe2Preferences()
+  const { language, gameLanguage, spoilers, lastMap } = usePoe2Preferences()
   const isMissing = useMissingGameTexts()
   const character = useShownCharacter()
   return (
@@ -107,6 +107,18 @@ export function GeneralPage(): React.JSX.Element {
           />
         </OptionRow>
         <CampaignSetting />
+        <OptionRow
+          icon={<RowIcon icon={Timer} />}
+          label={t('setLastMap')}
+          htmlFor="settings-last-map"
+          text={t('setLastMapText')}
+        >
+          <Switch
+            id="settings-last-map"
+            checked={lastMap}
+            onCheckedChange={(next) => updatePreferences({ lastMap: next })}
+          />
+        </OptionRow>
       </SettingsGroup>
       <SettingsGroup title={t('copiedTitle')}>
         <CopiedItemSetting />

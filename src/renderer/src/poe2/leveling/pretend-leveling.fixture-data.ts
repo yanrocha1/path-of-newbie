@@ -208,6 +208,8 @@ export type PretendLeveling = {
   readonly act?: LevelingActId
   readonly done?: number
   readonly left?: readonly string[]
+  /** The rewards the game itself told; without it, one in three. */
+  readonly seen?: readonly string[]
   readonly over?: boolean
   /** The app made it alone, from the guide. */
   readonly automatic?: boolean
@@ -224,16 +226,9 @@ function planOf(
   marks: ReadonlyMap<string, boolean>,
   taken: ReadonlyMap<string, string | null>
 ): LevelingPlan {
-  const {
-    act: now = 2,
-    done = 4,
-    left = [],
-    over = false,
-    automatic = false,
-    crowded = false
-  } = told
+  const { act: now = 2, done = 4, left = [], over = false, automatic = false } = told
   const bonuses = CAMPAIGN.rewards.map((one) => bonus(one, !automatic))
-  const more = crowded ? crowd(now) : []
+  const more = told.crowded ? crowd(now) : []
   const steps = [...bonuses, ...EXTRAS, ...more].toSorted(
     (a, b) => (a.level ?? 99) - (b.level ?? 99)
   )
@@ -261,8 +256,9 @@ function planOf(
       steps: steps
         .filter(({ act }) => act === id)
         .map((step, at): LevelingStep => {
+          const isSeen = told.seen?.some((id) => step.id === `bonus/${id}`) ?? at % 3 === 0
           const state = isMarked(step)
-            ? at % 3 === 0 && !marks.has(step.id)
+            ? isSeen && !marks.has(step.id)
               ? 'seen'
               : 'done'
             : step === next

@@ -57,15 +57,12 @@ export class Rebuild extends RebuildState {
   aside(line: Aside): void {
     this.book.add(line)
     this.giveAsides()
+    this.book.passed()
   }
 
   /** Points the campaign gave them for the sets of weapons. */
   gain(line: GainLine): void {
     this.gains.add(line, this.keys())
-    this.giveAsides()
-  }
-
-  told(): void {
     this.giveAsides()
   }
 

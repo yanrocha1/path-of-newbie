@@ -25,6 +25,13 @@ export type FiltersThere = {
   readonly isOursInUse: boolean
   /** It was left with another one than the app's. False also when it does not say. */
   readonly isOtherInUse: boolean
+  /** The app's was chosen, but the game says that what it loaded is another. */
+  readonly hasFailed: boolean
+  /** What the settings say of the filter, to tell a whole reading from one cut in the middle. */
+  readonly said: string
+  /** When the game last wrote its settings, and when the app's file last changed. */
+  readonly saidAt: number | null
+  readonly oursAt: number | null
   /** The app's file is there, as the app wrote it. */
   readonly hasOurs: boolean
 }
@@ -92,21 +99,35 @@ export function filterFolder(person: PersonFolders) {
         }))
       ))
     ].slice(0, MOST_FILTERS)
-    const said = settings
+    const lines = settings
       ? harmlessSettings(
           decodeText(await whileHeld(() => readFile(path.join(folder, settings.file))))
         )
-          .find((line) => line.startsWith('item_filter='))
-          ?.slice('item_filter='.length)
-      : undefined
-    const isSaid = (file: string): boolean =>
-      said !== undefined &&
-      [file, file.replace(/\.filter$/i, '')].some((one) => samePath(one, said))
+      : []
+    const valueOf = (field: string): string | undefined =>
+      lines.find((line) => line.startsWith(`${field}=`))?.slice(field.length + 1)
+    const said = valueOf('item_filter')
+    const oursAt = await stat(path.join(folder, FILTER_FILE)).then(
+      ({ mtimeMs }) => mtimeMs,
+      () => null
+    )
+    // The name of the filter it loaded. What it writes when none loads nobody saw yet.
+    const loaded = valueOf('item_filter_loaded_successfully')
+    const isNamed = (name: string | undefined, file: string): boolean =>
+      name !== undefined &&
+      [file, file.replace(/\.filter$/i, '')].some((one) => samePath(one, name))
+    const isSaid = (file: string): boolean => isNamed(said, file)
+    const isOtherLoaded = Boolean(loaded) && !isNamed(loaded, FILTER_FILE)
     return {
       bases,
       inUse: bases.find(({ id }) => isSaid(partsOf(id).at(-1) ?? id))?.id ?? null,
       isOursInUse: isSaid(FILTER_FILE),
       isOtherInUse: said !== undefined && said !== '' && !isSaid(FILTER_FILE),
+      // Of the file before the last change it says nothing.
+      hasFailed: isOtherLoaded && isSaid(FILTER_FILE) && oursAt !== null && settings!.at > oursAt,
+      said: JSON.stringify([said, loaded]),
+      saidAt: settings?.at ?? null,
+      oursAt,
       hasOurs: isAsWritten(await ours(path.join(folder, FILTER_FILE)))
     }
   }
@@ -127,6 +148,8 @@ export function filterFolder(person: PersonFolders) {
 
   return {
     look,
+    /** Only when the game last wrote its settings. */
+    saidAt: async (): Promise<number | null> => (await find())?.settings?.at ?? null,
     /** Where the game keeps its files on this PC; null before it was ever opened here. */
     folder: async (): Promise<string | null> => (await find())?.folder ?? null,
     /** The person's own filter, only to be read. Null when it is no longer there. */

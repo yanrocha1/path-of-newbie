@@ -142,3 +142,11 @@ export const listOver = shown({
   left: ['a3-fogo'],
   view: 'list'
 })
+
+/** The game wrote the points down, and the app marked them. */
+const BY_ITSELF = {
+  seen: ['a1-pontos-1', 'a1-pontos-2', 'a2-pontos-1'],
+  press: ['[data-step="bonus/a2-pontos-1"]']
+} as const
+export const byItself = shown(BY_ITSELF)
+export const byItselfEnglish = shown({ ...BY_ITSELF, language: 'en' })

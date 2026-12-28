@@ -29,7 +29,7 @@ const read = (text: string): Rebuilt => {
       event.kind !== 'odd' && event.kind !== 'death' && event.kind !== 'area'
   )
   const answers = { characters: {}, owners: {} }
-  return rebuildCharacters(events, PRETEND_POINTS, answers, [], [], gainsIn(text))
+  return rebuildCharacters(events, PRETEND_POINTS, answers, [], [], [], gainsIn(text))
 }
 const shown = (now: Rebuilt) => shownPart(now, PRETEND_POINTS, {}, BUILD).character
 const ana = () => pretendLog().opened().entered().level('Ana', 'Witch', 2).take('w1')

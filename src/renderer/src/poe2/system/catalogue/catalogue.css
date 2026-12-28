@@ -162,6 +162,14 @@
   margin-bottom: var(--poe2-space-3);
   break-inside: avoid;
 }
+.cat-picture {
+  position: relative;
+  display: grid;
+  align-content: end;
+  height: 440px;
+  padding: var(--poe2-space-4);
+  column-span: all;
+}
 .cat-build {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(280px, 376px);

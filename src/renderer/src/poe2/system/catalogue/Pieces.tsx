@@ -1,3 +1,5 @@
+// Read from the reference: a painting enters the app with its screen.
+import forge from '../../../../../../docs/path-of-newbie/visual/novo/pinturas/forja.webp'
 import { useState } from 'react'
 import { ItemImage, type ImageName } from '../../shell/item-images'
 import { PlaceSilhouette } from '../../shell/PieceFigure'
@@ -8,6 +10,8 @@ import { Choice } from '../Choice'
 import { CompareLines, SideBySide } from '../Compare'
 import { CopiedCard } from '../CopiedCard'
 import { Leather } from '../Leather'
+import { PicturePlace } from '../PicturePlace'
+import { ScreenTitle } from '../ScreenTitle'
 import { PieceBoard, WornOrGoal, type BoardPiece, type Whose } from '../PieceBoard'
 import { PieceFrame, type PieceFrameProps } from '../PieceFrame'
 import { PointHead, PointOptions } from '../PointColumn'
@@ -182,6 +186,24 @@ export function PlaceAndPoint(): React.JSX.Element {
   const say = useSay()
   return (
     <div className="cat-pieces">
+      <div className="cat-picture">
+        <PicturePlace side="all">
+          <img src={forge} alt="" />
+        </PicturePlace>
+        <ScreenTitle
+          above={say('Fundo da tela', 'Background of a screen')}
+          title={say('O que', 'What to')}
+          ember={say('melhorar', 'improve')}
+          overPicture
+        >
+          <p>
+            {say(
+              'A pintura fica à direita; a letra, no escuro.',
+              'Painting right, words on the dark.'
+            )}
+          </p>
+        </ScreenTitle>
+      </div>
       <Leather>
         <h2 className="cat-title">{say('Lugar da peça', 'Place of a piece')}</h2>
         <p>

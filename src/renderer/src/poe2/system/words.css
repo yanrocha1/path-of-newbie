@@ -24,6 +24,8 @@
   font-weight: 400;
 }
 .po-title[data-over-picture] {
+  position: relative;
+  z-index: var(--poe2-layer-over);
   text-shadow: var(--poe2-shadow-words);
 }
 .po-title[data-over-picture] :is(button, label) {

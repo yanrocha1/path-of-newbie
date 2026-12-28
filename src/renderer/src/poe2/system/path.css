@@ -216,6 +216,8 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
+  /* The weight of our paintings is on the right, clear of the words. */
+  object-position: 100% 50%;
 }
 .po-picture[data-side='right'] {
   left: 40%;

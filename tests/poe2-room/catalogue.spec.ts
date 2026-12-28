@@ -126,7 +126,10 @@ test('everything that is pressed is reached with Tab and shows where the keyboar
   const stops = await page.evaluate(() => {
     const choices = document.querySelectorAll('.cat [role="radiogroup"]').length
     const radios = document.querySelectorAll('.cat input[type="radio"]').length
-    const all = document.querySelectorAll('.cat :is(button, select, input):not(:disabled)').length
+    // What is behind the three dots is reached once they are pressed.
+    const all = [
+      ...document.querySelectorAll('.cat :is(button, select, input):not(:disabled)')
+    ].filter((one) => !one.closest('[popover]:not(:popover-open)')).length
     const off = document.querySelectorAll('.cat input[type="radio"]:disabled').length
     return all - (radios - off) + choices
   })
@@ -239,8 +242,12 @@ test('a piece and a line take the hint of the game and the light of the AI', asy
   await expect(page.locator('#poe2-game-tip')).toContainText('A dica do jogo')
   await page.keyboard.press('Escape')
 
-  await page.getByRole('button', { name: /Essence Drain/ }).hover()
-  await expect(page.locator('#poe2-game-tip')).toContainText('A dica do jogo')
+  for (const place of ['.po-gem[tabindex]', '.po-row > [data-lit]']) {
+    await page.mouse.move(2, 2)
+    await expect(page.locator('#poe2-game-tip')).toHaveCount(0)
+    await page.locator(`.cat-column ${place}`).hover()
+    await expect(page.locator('#poe2-game-tip')).toContainText('A dica do jogo')
+  }
 
   await expect(page.locator('.cat-column .po-piece[data-lit] > mark')).toHaveText('2')
   await expect(page.locator('.cat-column .po-piece[data-lit]')).toHaveAccessibleName(/conversa/)

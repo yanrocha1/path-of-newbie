@@ -225,7 +225,14 @@
 }
 .po-picture[data-side='right'] {
   left: 40%;
-  mask: linear-gradient(90deg, transparent, #000 40%);
+  mask:
+    linear-gradient(90deg, transparent, #000 40%, #000 88%, transparent),
+    linear-gradient(transparent, #000 12%, #000 72%, transparent);
+  mask-composite: intersect;
+}
+/* No side of it ends in a straight cut. */
+.po-picture[data-side='all'] {
+  mask: linear-gradient(#000 60%, transparent);
 }
 .po-picture[data-side='below'] {
   top: 30%;

@@ -27,6 +27,14 @@
   cursor: pointer;
   transition: background-color var(--poe2-quick);
 }
+/* Side by side as one thing: only the chosen one and the one under the mouse have a ground. */
+.po-choice[data-even] label:not(:has(:checked), :hover, :active, [data-look]) {
+  background: none;
+}
+.po-choice[data-even] {
+  border-radius: var(--poe2-corner);
+  background: color-mix(in srgb, var(--poe2-surface) 70%, transparent);
+}
 /* Marks alone are each a button of its own. */
 .po-choice[data-marks] {
   gap: var(--poe2-space-1);

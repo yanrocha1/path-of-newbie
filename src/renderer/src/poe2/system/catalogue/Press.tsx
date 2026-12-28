@@ -3,6 +3,7 @@ import { Block } from '../Block'
 import { Button, IconButton } from '../Button'
 import { Choice } from '../Choice'
 import { Field } from '../Field'
+import { MoreMenu } from '../MoreMenu'
 import { NameTip } from '../NameTip'
 import { Pick } from '../Pick'
 import { SetMark } from '../SetMark'
@@ -60,6 +61,18 @@ export function Press(): React.JSX.Element {
               {say('Mostrar onde', 'Show where')}
             </Button>
           ))}
+        </Block>
+        <Block
+          title={say('Três pontos', 'Three dots')}
+          aside={say('o que se usa pouco', 'what is seldom used')}
+        >
+          <MoreMenu
+            name={say('Mais', 'More')}
+            items={[
+              { symbol: 'copy', name: say('Copiar', 'Copy'), onPress: nothing },
+              { symbol: 'book', name: say('Abrir', 'Open'), onPress: nothing }
+            ]}
+          />
         </Block>
         <Block
           title={say('Botão de símbolo', 'Symbol button')}

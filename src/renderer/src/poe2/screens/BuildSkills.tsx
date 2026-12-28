@@ -3,6 +3,7 @@ import { useTipPiece } from '../game-tip/use-tip-anchor'
 import { useGemOrder } from '../gem-order/gem-order-now'
 import { useText } from '../i18n/use-text'
 import { GemStone } from '../shell/GemStone'
+import { Gem, Skill, Skills } from '../system/Skills'
 
 /** As many as fit in one row; all of them, with the order to raise them, are further down. */
 const SHOWN = 3
@@ -10,10 +11,11 @@ const MOST_SUPPORTS = 5
 
 function Named({ gem, support }: { gem: NamedGem; support?: boolean }): React.JSX.Element {
   return (
-    <span className="bd-gem" {...useTipPiece(gem.tip)}>
-      <GemStone name={gem.english} image={gem.image} support={support} />
-      <span>{gem.name}</span>
-    </span>
+    <Gem
+      name={gem.name}
+      tip={useTipPiece(gem.tip)}
+      picture={<GemStone name={gem.english} image={gem.image} support={support} />}
+    />
   )
 }
 
@@ -45,20 +47,19 @@ export function BuildSkills(): React.JSX.Element | null {
           </button>
         ) : null}
       </header>
-      <ul>
+      <Skills label={t('buildSkills')}>
         {shown.map((gem) => (
-          <li key={gem.id}>
+          <Skill
+            key={gem.id}
+            supports={gem.supports.slice(0, MOST_SUPPORTS).map((support) => ({
+              key: support.english,
+              gem: <Named gem={support} support />
+            }))}
+          >
             <Named gem={gem} />
-            <ul>
-              {gem.supports.slice(0, MOST_SUPPORTS).map((support) => (
-                <li key={support.english}>
-                  <Named gem={support} support />
-                </li>
-              ))}
-            </ul>
-          </li>
+          </Skill>
         ))}
-      </ul>
+      </Skills>
     </section>
   )
 }

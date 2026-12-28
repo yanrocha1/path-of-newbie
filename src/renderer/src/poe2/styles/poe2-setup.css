@@ -68,6 +68,22 @@
     padding: 0 max(var(--poe2-space-4), var(--window-controls-width, 0px)) 0
       calc(var(--setup-gutter) - var(--poe2-space-1));
   }
+  .setup > header > .brand {
+    display: flex;
+    align-items: center;
+    gap: var(--poe2-space-2);
+    font: var(--poe2-title-1);
+    letter-spacing: var(--poe2-title-tight);
+    white-space: nowrap;
+  }
+  .setup > header > .brand .po-drawing {
+    width: calc(var(--poe2-unit) * 2.625);
+    height: calc(var(--poe2-unit) * 2.625);
+  }
+  .setup > header > .brand i {
+    color: var(--poe2-accent);
+    font-weight: 400;
+  }
   .setup > header .po-button {
     -webkit-app-region: no-drag;
   }

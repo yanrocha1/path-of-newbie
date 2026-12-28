@@ -30,12 +30,16 @@ export type PieceFrameProps = Look & {
 export type PointedAt = {
   /** What `useTipAnchor` gives, whole: the hint opens with the mouse, the keyboard and a touch. */
   tip?: React.HTMLAttributes<HTMLElement>
-  /** Spoken of now: its number in the conversation, or `true` for a notice of the app. */
-  lit?: number | boolean
+  /** Spoken of now: what `useHighlightNumber` gives, or `true` for a notice of the app. */
+  lit?: number | boolean | null
 }
 
 export const numberOf = (lit: PointedAt['lit']): number | null =>
   typeof lit === 'number' ? lit : null
+
+/** Only a hint with something to say: `useTipAnchor(null)` gives an object with nothing to open. */
+export const tipThatOpens = (tip: PointedAt['tip']): PointedAt['tip'] =>
+  tip?.onPointerOver ? tip : undefined
 
 /** The press of the screen first, and then the hint, which stays open with a click. */
 export const pressAndTip =
@@ -54,7 +58,8 @@ const MARK = {
 /** One piece on a `Leather`. No ground of its own: the one drawing shows behind it. */
 export function PieceFrame(props: PieceFrameProps): React.JSX.Element {
   const { t } = useText()
-  const { name, picture, state, words, chosen, dark, waiting, size, onPress, tip, lit } = props
+  const { name, picture, state, words, chosen, dark, waiting, size, onPress, lit } = props
+  const tip = tipThatOpens(props.tip)
   const mark = state ? MARK[state] : null
   const number = numberOf(lit)
   const said = [

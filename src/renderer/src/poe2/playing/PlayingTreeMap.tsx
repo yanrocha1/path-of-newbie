@@ -91,6 +91,8 @@ export function PlayingTreeMap(props: {
   const drawings = useGameArt()
   const [camera] = useState(() => new MovingCamera())
   const [under, setUnder] = useState<TreePoint | null>(null)
+  /** The numbers of what comes after are seen only beside the next point. */
+  const [isOrdered, setOrdered] = useState(false)
   const [isAway, setAway] = useState(false)
   /** The next point changed while the person was looking elsewhere. */
   const [isCalled, setCalled] = useState(false)
@@ -212,7 +214,8 @@ export function PlayingTreeMap(props: {
         light: isChoosing ? { points: socketsOn(scene, jewels), tone: CLICK_TONE } : null
       })
       putBeside(box.current, scene.byId.get(openId ?? -1), camera.now, size, free)
-      drawLeads(context, placeSpots())
+      const leads = placeSpots()
+      drawLeads(context, isOrdered || back ? leads : [])
       setAway(camera.isMoved)
     }
   })
@@ -266,7 +269,7 @@ export function PlayingTreeMap(props: {
     }
     // oxlint-disable-next-line react-hooks/exhaustive-deps
   }, [camera, scene, size, free, home, asked])
-  useEffect(redraw, [redraw, scene, size, free, home, asked, under, drawings, jewels])
+  useEffect(redraw, [redraw, scene, size, free, home, asked, under, isOrdered, drawings, jewels])
   useSocketView({ map, camera, scene, size, free, jewels, redraw })
 
   const move = (): void => {
@@ -312,7 +315,12 @@ export function PlayingTreeMap(props: {
   return (
     <>
       <div
-        className={['pl-map', hasSets && 'with-sets', isChoosing && 'choosing']
+        className={[
+          'pl-map',
+          hasSets && 'with-sets',
+          isChoosing && 'choosing',
+          isOrdered && 'in-order'
+        ]
           .filter(Boolean)
           .join(' ')}
         ref={map}
@@ -339,6 +347,7 @@ export function PlayingTreeMap(props: {
           tipOf={subjectOf}
           canvas={canvas}
           spots={spots.current}
+          onOrder={setOrdered}
           texts={texts}
         />
         <PointKeys

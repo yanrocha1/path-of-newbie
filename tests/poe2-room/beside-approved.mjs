@@ -6,7 +6,8 @@ import path from 'node:path'
 import { chromium } from '@playwright/test'
 
 const DOCS = path.resolve('docs/path-of-newbie/visual')
-const PAGES = 'http://127.0.0.1:5198/fixtures.html?theme=dark&id='
+const PAGES = `http://127.0.0.1:${process.env.PORT ?? 5198}/fixtures.html?theme=dark&id=`
+const HERE = 'poe2/screens/approved-screens:'
 const SIZES = [
   { width: 1093, height: 614 },
   { width: 1440, height: 900 },
@@ -81,13 +82,14 @@ await Promise.all(
     const blank = await context.newPage()
     for (const [name, { page: id, approved, small }] of chosen) {
       const page = await context.newPage()
-      await page.goto(PAGES + id)
+      await page.goto(PAGES + (id.includes(':') ? id : HERE + id))
       await page.waitForFunction(() =>
         ['ready', 'error'].includes(document.documentElement.dataset.fixtureState ?? '')
       )
       await page.evaluate(() => document.fonts.ready)
       await page.waitForLoadState('networkidle')
-      await page.waitForTimeout(800)
+      // What changes with the piece is measured once the person stops on it.
+      await page.waitForTimeout(id.startsWith('build') ? 2600 : 800)
       const picture = size.width < 1200 && small ? small : approved
       const joined = await join(
         blank,

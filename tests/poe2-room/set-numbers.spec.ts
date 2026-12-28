@@ -77,6 +77,9 @@ for (const id of ['playing', 'playingPair', 'second']) {
       const seenSets = new Set<string | null>()
       for (const closer of CLOSER) {
         await press(page, /Aproximar|Aumentar/, closer === 0 ? 0 : 1)
+        // Only the next one is there at rest; under the mouse it tells the order of the others.
+        await page.locator('.pl-spot.now').first().hover()
+        await page.waitForTimeout(300)
         const spots = await spotsOf(page)
         const seen = spots.filter(({ isSeen }) => isSeen)
         if (closer === 0) {
@@ -85,7 +88,8 @@ for (const id of ['playing', 'playingPair', 'second']) {
         for (const spot of seen) {
           seenSets.add(spot.set)
           const color = spot.set === '1' ? ONE : spot.set === '2' ? TWO : null
-          if (color) {
+          // The next one is the lit point itself, with no number over its drawing.
+          if (color && spot.order !== '1') {
             expect(spot).toMatchObject({ color: CREAM, border: color })
             expect(spot.thick).toBeGreaterThanOrEqual(3)
             // Cream has 15 on the dark of either set; in the colour of the set it had 4.4.
@@ -106,11 +110,11 @@ for (const id of ['playing', 'playingPair', 'second']) {
   }
 }
 
-test('the next one is not grey with no point to spend', async ({ page }) => {
+test('the next one stays lit on the map with no point to spend', async ({ page }) => {
   await open(page, 'weapon-sets:playingResting', SIZES[1]!)
   const next = (await spotsOf(page)).find(({ order }) => order === '1')!
   await expect(page.locator('.pl-spot.now')).toHaveClass(/resting/)
-  expect(next).toMatchObject({ set: '1', color: CREAM, border: ONE })
+  expect(next).toMatchObject({ set: '1', isSeen: true, isOnMap: true })
 })
 
 test('a build without sets has no key and hides what would pile up, as before', async ({

@@ -56,8 +56,9 @@ export function compareLines(
 ): readonly CompareLine[] {
   const both = new Map<string, { before?: Read; after?: Read }>()
   for (const [side, lines] of [
-    ['before', before],
-    ['after', after]
+    // What the piece of the build gives comes first, and what is lost with it after.
+    ['after', after],
+    ['before', before]
   ] as const) {
     for (const line of lines) {
       const one = read(line)

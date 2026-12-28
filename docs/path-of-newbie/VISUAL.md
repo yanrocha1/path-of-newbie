@@ -70,6 +70,8 @@ Para ver o catálogo: `node node_modules/vite/bin/vite.js --config tests/poe2-ro
 | As duas peças comparadas | `SideBySide`, dentro de um `Leather` | O quadro inteiro lado a lado: foi descartado |
 | O item copiado | `CopiedCard` | |
 | Lista | `Rows` com `ListRow` | |
+| As habilidades com os suportes | `Skills`, `Skill` e `Gem`, com o `GemStone` de cada gema | |
+| Botões que se usam pouco | `MoreMenu`, os três pontos | O próximo passo da tela |
 | As fases da build | `Phases` | |
 | Um ponto da árvore ou do Atlas | `PointHead` e `PointOptions` | |
 | Uma novidade | `Notice`, uma linha e uma ação | Explicação longa |
@@ -110,6 +112,7 @@ Falta uma peça? Veja se uma tela vai usar mesmo. Se vai, ela entra em `system`,
 - Errado: uma bolinha da cor, ou a cor do conjunto em outra coisa.
 
 **A peça e a linha levam a dica do jogo e o destaque da IA.** Toda peça que o jogo conhece abre a dica com o mouse, o teclado e o toque; quando a IA ou um aviso fala dela, ela acende.
+Sem dica (`useTipAnchor(null)`) ou sem número (`null`), a peça fica como se não tivesse nenhum.
 - Certo: `<PieceFrame tip={useTipAnchor(item.tip)} lit={useHighlightNumber('item:helmet')} />`, e os mesmos dois no `ListRow`. O `onPress` continua valendo junto.
 - Errado: converter uma tela e deixar a dica ou o número da conversa para trás.
 
@@ -127,6 +130,7 @@ Falta uma peça? Veja se uma tela vai usar mesmo. Se vai, ela entra em `system`,
 
 **Letra sobre pintura precisa de escuro atrás**, com contraste de pelo menos 4,5. Nada passa por cima de rosto.
 - Certo: `ScreenTitle overPicture`, com o botão de palavra dentro dele; `AmountStrip goal`, que já traz o escuro.
+- Certo, com mapa: pintura, mapa e título nesta ordem, e o mapa com `z-index: var(--poe2-layer-picture)`. Sem isso o escuro do título fica embaixo do mapa.
 - Errado: letra ou `Button kind="word"` direto na parte clara da pintura.
 
 **Movimento curto e com motivo.** `--poe2-quick` na cor, `--poe2-slow` no que anda. Nada se repete sem parar, fora a espera. Com "reduzir movimento", no Windows ou no app, tudo fica parado no estado final; as peças já fazem isso.
@@ -173,7 +177,7 @@ O tamanho do app mora numa linha só: `--poe2-unit`, em `styles/poe2-theme.css`.
 | `space-4` | 20 px | Entre grupos da mesma seção e dentro de uma janela |
 | `space-5` | 27 px | Entre seções |
 
-O que se aperta tem 37 px de altura em 1440 × 900 e nunca menos de 34 (`press`). Não coube? Tire da vista o que é secundário e deixe a um clique; não aperte.
+O que se aperta tem 37 px de altura em 1440 × 900 e nunca menos de 28 (`press`), no notebook. Não coube? Tire da vista o que é secundário e deixe a um clique; não aperte.
 
 **Camadas**, de baixo para cima: `layer-picture`, `layer-over`, `layer-chat`, `layer-bar`, `layer-top`, `layer-window`, `layer-tip`. A pintura fica embaixo de tudo o que está no mesmo lugar que ela; por cima dela vem só o escuro do título.
 

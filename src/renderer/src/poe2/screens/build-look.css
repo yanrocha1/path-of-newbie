@@ -244,53 +244,6 @@
   font: var(--poe2-title-1);
   letter-spacing: var(--poe2-title-tight);
 }
-.poe2 .bd-skills ul {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.poe2 .bd-skills > ul {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--poe2-space-3);
-}
-.poe2 .bd-skills > ul > li {
-  --stone: calc(var(--poe2-unit) * 3.75);
-  position: relative;
-  min-width: 0;
-  min-height: var(--stone);
-  padding-left: calc(var(--stone) + var(--poe2-space-2));
-}
-.poe2 .bd-gem {
-  display: flex;
-  align-items: center;
-  gap: var(--poe2-space-1);
-  color: var(--poe2-text);
-  font: var(--poe2-letter-2);
-  font-weight: 600;
-  cursor: help;
-}
-.poe2 .bd-gem > span:last-child {
-  min-width: 0;
-  overflow-wrap: anywhere;
-}
-.poe2 .bd-skills > ul > li > .bd-gem > .gem-stone {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: var(--stone);
-  height: var(--stone);
-}
-.poe2 .bd-skills li li .bd-gem {
-  color: var(--poe2-muted);
-  font: var(--poe2-letter-1);
-}
-.poe2 .bd-skills li li .gem-stone {
-  flex: none;
-  width: calc(var(--poe2-unit) * 1.25);
-  height: calc(var(--poe2-unit) * 1.25);
-}
-
 .poe2 .bd-more {
   display: grid;
   gap: var(--poe2-space-4);
@@ -339,7 +292,7 @@
     min-height: 0;
     overflow: visible;
   }
-  .poe2 .bd-skills > ul {
+  .poe2 .bd-skills > .po-skills {
     grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
   }
 }

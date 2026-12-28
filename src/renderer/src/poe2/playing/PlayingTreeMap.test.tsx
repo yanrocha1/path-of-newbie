@@ -54,7 +54,16 @@ it('keeps the keyboard on the map after the next point is taken', async () => {
         data={data}
         path={shown}
         who="Lich"
-        ahead={{ look: () => {}, asked: 0, id: shown.ahead[0], shown: null }}
+        ahead={{
+          look: () => {},
+          asked: 0,
+          back: null,
+          lookBack: () => {},
+          asking: null,
+          ask: () => {},
+          id: shown.ahead[0],
+          shown: null
+        }}
         onClick={(id) => show(pathWith([START, id], [LATER]))}
         onUndo={() => {}}
         act={() => {}}

@@ -7,8 +7,10 @@ import {
 import { ascendancyOrder } from '../../../../shared/poe2/live/ascendancy-order'
 import type { Poe2LiveCharacter } from '../../../../shared/poe2/live/live-character'
 import type { SetPath } from '../../../../shared/poe2/live/set-path'
+import type { SetsNow } from '../../../../shared/poe2/live/sets-now'
 import { put, unitsOf, type Placed } from '../../../../shared/poe2/live/weapon-sets'
 import type { PlayingTree } from '../../../../shared/poe2/windows/playing'
+import type { PlayingSetsNow } from '../../../../shared/poe2/windows/playing-sets'
 import { levelWords, stageOf } from '../build/author-notes'
 import { phaseName } from '../build/PhaseStrip'
 import type { Poe2Texts } from '../i18n/texts'
@@ -51,6 +53,27 @@ function drawnSets(path: SetPath): NonNullable<PlayingTree['sets']> {
   const of = (wanted: 1 | 2): number[] =>
     units.filter(({ set }) => set === wanted).map(({ id }) => id)
   return { one: of(1), two: of(2) }
+}
+
+/** Of `sets-now`, what the panel says of each. */
+function setsShown({ sets, paid, isLost }: SetsNow, most: number): PlayingSetsNow {
+  const [one, two] = sets.map((now) => ({
+    has: now.has,
+    of: now.of,
+    open: now.open,
+    missing: now.missing,
+    most,
+    ...(now.said && { said: now.said }),
+    ...(isLost && { lost: true as const }),
+    ...(now.isToCheck && { check: true as const }),
+    ...(now.toFree > 0 && { free: now.toFree }),
+    ...(now.back.length > 0 && { back: [...new Set(now.back.map(({ id }) => id))] }),
+    ...(now.returning > 0 && { returning: now.returning }),
+    ...(now.unnamed > 0 && { unnamed: now.unnamed }),
+    ...(now.off && { off: now.off }),
+    ...(paid[now.set - 1]! > 0 && { paid: paid[now.set - 1] })
+  }))
+  return [one!, two!]
 }
 
 /** The points somebody told the person has; null for those that only stand in for them. */
@@ -125,6 +148,7 @@ export function treeOfPath(
           })
         ),
         ...(path.sets && { sets: drawnSets(path.sets) }),
+        ...(path.sets && path.setsNow && { setsNow: setsShown(path.setsNow, path.sets.mostOpen) }),
         tips: plan
           ? pointTips(
               plan,

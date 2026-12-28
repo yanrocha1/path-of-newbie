@@ -1,6 +1,8 @@
+import { enSets } from './en-sets'
 import type { ptTree } from './pt-tree'
 
 export const enTree: typeof ptTree = {
+  ...enSets,
   treeNext: 'Next',
   treeGiveBack: 'Refund',
   treeGiveBackThis: 'Refund it when you can: this stage does not use this point',

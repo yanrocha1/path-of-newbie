@@ -1,3 +1,4 @@
+import type { KeptRooms } from '../live/said-rooms'
 import type { Poe2BuildErrorCode, Poe2BuildErrorPayload } from './build-errors'
 import type { BuildOwner } from './build-owner'
 import type { PartFacts, PartLevelFrom, PartReach, Poe2BuildPart } from './build-parts'
@@ -25,6 +26,7 @@ export const POE2_BUILD_CHANNELS = {
   renameKept: 'poe2-build:rename-kept',
   linkCharacter: 'poe2-build:link-character',
   keepMarked: 'poe2-build:keep-marked',
+  keepRooms: 'poe2-build:keep-rooms',
   clear: 'poe2-build:clear',
   changed: 'poe2-build:changed',
   /** Main to window: the kept builds, always before the build that is now on the screen. */
@@ -59,6 +61,7 @@ export const POE2_BUILD_REQUESTS: readonly string[] = [
   POE2_BUILD_CHANNELS.renameKept,
   POE2_BUILD_CHANNELS.linkCharacter,
   POE2_BUILD_CHANNELS.keepMarked,
+  POE2_BUILD_CHANNELS.keepRooms,
   POE2_BUILD_CHANNELS.clear
 ]
 
@@ -147,6 +150,8 @@ export type Poe2KeptBuild = {
   readonly refused: readonly string[]
   /** The points the person marked by hand; null when they marked none. */
   readonly marked: readonly number[] | null
+  /** How many points they read in the game that each set of weapons still takes. */
+  readonly rooms?: KeptRooms
   readonly className: string
   readonly ascendancy: string | null
   /** Null when the file does not say it. */
@@ -197,6 +202,8 @@ export type Poe2BuildApi = {
   linkCharacter: (character: string, id: string | null) => Promise<void>
   /** The points marked by hand in the build of this moment. */
   keepMarked: (importedAt: string, points: readonly number[] | null) => Promise<void>
+  /** What they read of each set of weapons there; null takes it back. */
+  keepRooms: (importedAt: string, rooms: KeptRooms | null) => Promise<void>
   /** Takes the build on the screen out of the list. */
   clear: () => Promise<void>
   onChanged: (callback: (build: Poe2Build | null) => void) => () => void

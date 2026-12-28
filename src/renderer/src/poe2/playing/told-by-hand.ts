@@ -9,7 +9,7 @@ export function tellByHand({ owner, data, build, live }: Path): void {
   const { state } = useLog.getState()
   if (state?.on && !state.character && data) {
     const taken = useLive.getState().byHand[owner]?.taken
-    void correctPoints(taken ? pointsSpent(data, taken, build, live.level) : null)
+    void correctPoints(taken ? pointsSpent(data, taken, build, live) : null)
   }
 }
 

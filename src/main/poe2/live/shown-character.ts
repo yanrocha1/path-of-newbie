@@ -8,7 +8,8 @@ import {
   whereOf
 } from '../../../shared/poe2/leveling'
 import type { LiveOption, LiveState } from '../../../shared/poe2/live'
-import { mostShownAt } from '../../../shared/poe2/live/level-points'
+import { buildHasSets, MOST_SLOTS } from '../../../shared/poe2/live/weapon-sets'
+import { mostEverAt, mostShownAt } from '../../../shared/poe2/live/level-points'
 import { takenFrom } from './build-start'
 import type { LiveDesk } from './live-desk-type'
 import type { LiveMemory } from './live-memory'
@@ -18,6 +19,7 @@ import { ownerOfBuild } from './piece-piles'
 import type { PassivePoints } from './passive-points'
 import { actBySigns, takenBySigns, trialsBySigns } from './point-rewards'
 import type { Rebuilt, RebuiltCharacter } from './rebuilt'
+import { roomsOf } from './rooms-of-sets'
 import { countNow, treePointsOf } from './said-count'
 import { withSets } from './set-costs'
 
@@ -85,13 +87,52 @@ function campaignOf(
   )
 }
 
+/** What was marked by hand went in nobody knows when. */
+function enteredOf({ enteredAt = {}, marked }: RebuiltCharacter, taken: readonly number[]) {
+  const byHand = new Set(marked?.taken)
+  const told = taken.flatMap((id) => {
+    const level = byHand.has(id) ? undefined : enteredAt[id]
+    return level === undefined ? [] : [[id, level] as const]
+  })
+  return told.length > 0 ? Object.fromEntries(told) : undefined
+}
+
+/** A piece of the points missing takes nothing from what the campaign gave, where every level is told or
+ *  there is nothing more to be given. */
+function placesRead(
+  { setsGiven }: Rebuilt,
+  { key, missing, isFollowed }: RebuiltCharacter
+): number | undefined {
+  const given = setsGiven.get(key)
+  const isWhole = missing === null || (missing === 'middle' && (isFollowed || given === MOST_SLOTS))
+  return isWhole ? given : undefined
+}
+
+/** One point of the levels puts at most one in each set. With so many points told that even all of the
+ *  levels need every place of both sets, none is left; `every` counts each point once. */
+function areSetsFull(
+  one: RebuiltCharacter,
+  places: number | undefined,
+  said: number | null,
+  every: PassivePoints
+): boolean {
+  return (
+    places !== undefined &&
+    places > 0 &&
+    one.level !== null &&
+    one.missing === null &&
+    one.marked === undefined &&
+    said === null &&
+    treePointsOf(one, every) - mostEverAt(one.level) >= places
+  )
+}
+
 /** What the screens hear of the character being played, and of the others. */
 export function shownPart(
   now: Rebuilt,
   every: PassivePoints,
-  counts: LiveMemory['counts'],
-  build: Poe2Build | null,
-  isWhole = true
+  { counts, rooms: kept, signs }: Pick<LiveMemory, 'counts' | 'rooms' | 'signs'>,
+  build: Poe2Build | null
 ): Partial<LiveState> {
   const { characters, current: key, doubt, isToldNow } = now
   const current = characters.find((one) => one.key === key)
@@ -100,10 +141,13 @@ export function shownPart(
     return { characters: optionsOf(now) }
   }
   const { level, className, missing } = current
-  const points = withSets(every, build, level)
+  const points = withSets(every, build, level, current.enteredAt)
   const said = countNow(current, counts?.[current.key], points)
   const taken = takenNow(current, points, build, said)
-  const campaign = campaignOf(now, current, isWhole)
+  const campaign = campaignOf(now, current, signs?.isWhole ?? true)
+  const rooms = roomsOf(current, kept?.[current.key])
+  const setPlaces = placesRead(now, current)
+  const entered = build && buildHasSets(build) && taken ? enteredOf(current, taken) : undefined
   const isTooMany = missing === null && hasTooMany(current, points)
   return {
     character: {
@@ -112,6 +156,10 @@ export function shownPart(
       source: missing === 'beginning' && taken ? 'build-file' : 'game-log',
       at: isoOf(current.at),
       ...(said !== null && { said }),
+      ...(rooms && { rooms }),
+      ...(setPlaces !== undefined && { setPlaces }),
+      ...(areSetsFull(current, setPlaces, said, every) && { setsFull: true }),
+      ...(entered && { enteredAt: entered }),
       ...(current.marked && { marked: current.marked })
     },
     className,
@@ -173,7 +221,8 @@ export function ownOf(state: LiveState, points: PassivePoints | null): ReturnTyp
         taken: character.taken,
         className,
         points,
-        penalty: penaltyOf(state)
+        penalty: penaltyOf(state),
+        ...(character.enteredAt && { enteredAt: character.enteredAt })
       }
     : null
 }

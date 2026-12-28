@@ -1,4 +1,5 @@
 import type { ClassNameId } from '../../../shared/poe2/class-names'
+import type { EnteredAt } from '../../../shared/poe2/live/entered-at'
 import type { AreaLine } from './area-lines'
 import type { AtlasLine } from './atlas-lines'
 import type { PointMove } from './character-thread'
@@ -32,6 +33,10 @@ export type RebuiltCharacter = {
   readonly moves: readonly PointMove[]
   /** What the log does not tell of this one: the first points, or some in between. */
   readonly missing: 'beginning' | 'middle' | null
+  /** The level they were when each point went in. */
+  readonly enteredAt?: EnteredAt
+  /** The log tells every level of theirs. */
+  readonly isFollowed?: boolean
   readonly marked?: MarkedPoints
   /** Of its last line. */
   readonly at: string
@@ -66,6 +71,8 @@ export type Rebuilt = {
   readonly doubt: LiveDoubt | null
   /** By character: those the areas or the rewards of the log told of. */
   readonly reached: ReadonlyMap<string, Reached>
+  /** By character: how many points for each set of weapons the campaign gave, where the log tells all. */
+  readonly setsGiven: ReadonlyMap<string, number>
   /** The areas that took somebody further. */
   readonly usefulAreas: ReadonlySet<AreaLine>
   /** The points of the Atlas in the order of the log; `who` is null when it never told whose. */

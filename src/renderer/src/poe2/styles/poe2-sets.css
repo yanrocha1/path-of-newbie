@@ -114,16 +114,135 @@
     display: flex;
     gap: var(--poe2-space-2);
     margin-left: var(--poe2-space-2);
-    padding: 2px 6px;
+    padding: 4px 8px;
     background: #151312e0;
     color: var(--poe2-muted);
     font-size: 13px;
     white-space: nowrap;
+    /* Its words let a drag of the map through; its buttons take the press. */
     pointer-events: none;
   }
-  .pl-sets > span {
+  .pl-sets > :is(span, button) {
     display: inline-flex;
     align-items: center;
     gap: var(--poe2-space-1);
+  }
+  .pl-sets > :is(button, form) {
+    pointer-events: auto;
+  }
+  .pl-sets > button {
+    min-height: 24px;
+    color: inherit;
+    font: inherit;
+  }
+  /* Beside a narrow map only the number of the set has room. */
+  @container playing (max-width: 900px) {
+    .pl-sets > button .set-name {
+      display: none;
+    }
+  }
+  .pl-sets b {
+    color: var(--poe2-text);
+    font-weight: 650;
+    font-variant-numeric: tabular-nums;
+  }
+  .pl-sets > button:is(:hover, [aria-expanded='true']) {
+    color: var(--poe2-text);
+    text-decoration: underline dotted;
+    text-underline-offset: 4px;
+  }
+  .set-room {
+    position: absolute;
+    z-index: 3;
+    bottom: calc(100% + 8px);
+    left: 0;
+    /* The name of the set stays in sight under it. */
+    scroll-margin: 12px 0 90px;
+    display: grid;
+    gap: var(--poe2-space-2);
+    box-sizing: border-box;
+    width: min(330px, 100%);
+    min-width: 270px;
+    padding: var(--poe2-space-3);
+    border: 1px solid var(--poe2-line);
+    background: #151312f7;
+    box-shadow: 0 10px 30px #000a;
+    color: var(--poe2-text);
+    font-size: 14px;
+    line-height: 1.4;
+    white-space: normal;
+  }
+  .set-room label {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--poe2-space-3);
+  }
+  .set-room input {
+    width: 3em;
+    padding: 8px;
+    border: 1px solid var(--poe2-line);
+    background: var(--poe2-background);
+    color: var(--poe2-text);
+    font: 650 20px/1.2 inherit;
+    text-align: center;
+    outline-offset: -1px;
+  }
+  .set-room p {
+    color: var(--poe2-muted);
+    font-size: 13px;
+  }
+  .set-room > div {
+    display: flex;
+    gap: var(--poe2-space-2);
+  }
+  /* Why a set stands still: a line for each, and one for what they share. */
+  .set-stops {
+    display: grid;
+    gap: 2px;
+    max-width: 100%;
+    color: var(--poe2-text);
+    font-size: max(13px, 1em);
+    line-height: 1.35;
+  }
+  .pl-tells .set-stops p {
+    display: flex;
+    align-items: baseline;
+    gap: var(--poe2-space-1);
+    font-size: inherit;
+  }
+  .set-stops button {
+    display: inline;
+    min-height: 0;
+    padding: 0;
+    white-space: nowrap;
+    color: var(--poe2-hot);
+    font: inherit;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  /* Under the words of the line above, and not under its mark. */
+  .set-stops button + button {
+    margin-left: 12px;
+  }
+  .set-stops .set-wait {
+    padding-left: calc(17px + var(--poe2-space-1));
+    color: var(--poe2-muted);
+  }
+  /* To give back: a square light tag, never taken for the round number of a point to put. */
+  .pl-map.with-sets .pl-spot.back,
+  .pl-map.with-sets .pl-spot.back[data-set] {
+    width: auto;
+    min-width: calc(var(--u) * 1.5);
+    height: calc(var(--u) * 1.5);
+    padding: 0 3px;
+    border: 2px solid #17120f;
+    border-radius: 4px;
+    background: #f3ead8;
+    color: #17120f;
+    font-weight: 750;
+  }
+  .tree-legend .leaving.in-sets::before {
+    border-color: #f3ead8;
   }
 }

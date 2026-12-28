@@ -1,6 +1,12 @@
 import { create } from 'zustand'
 import type { LevelDone } from '../../../../shared/poe2/live/level-news'
-import type { LiveAnswer, LiveState, LiveTrouble, PointClick } from '../../../../shared/poe2/live'
+import type {
+  LiveAnswer,
+  LiveState,
+  LiveTrouble,
+  PointClick,
+  RoomSaid
+} from '../../../../shared/poe2/live'
 
 /** `state`: what the game says of the person's character, as main tells it. Null until it said
  *  something. `seenTrouble`: the one the person already read, wherever its notice was then. */
@@ -41,6 +47,9 @@ export const correctPoints = (points: number | null): Promise<boolean> =>
 /** One click on the tree: these points were taken, or no longer are. */
 export const markPoints = (click: PointClick): Promise<boolean> =>
   ask(() => window.api.poe2Live.mark(click))
+/** How many points the game still lets them put in a set of weapons, or null to go by the app's count. */
+export const sayRoom = (said: RoomSaid): Promise<boolean> =>
+  ask(() => window.api.poe2Live.sayRoom(said))
 export const undoMarked = (of: string): Promise<boolean> =>
   ask(() => window.api.poe2Live.undoMark(of))
 export const answerLive = (answer: LiveAnswer): Promise<boolean> =>

@@ -85,8 +85,9 @@ export function roomsSince(rooms: KeptRooms | undefined, now: Now): SaidRooms | 
     : undefined
 }
 
-/** `isSure`: nothing changed since that could have been of this set. */
-export type RoomNow = { readonly open: number; readonly isSure: boolean }
+/** `isSure`: nothing changed since that could have been of this set. `most`: were all that was given back
+ *  since of it, and nothing put. */
+export type RoomNow = { readonly open: number; readonly most: number; readonly isSure: boolean }
 
 /** The person's number with what the build supposes of each point since. Null once that makes no sense,
  *  for then it says nothing anymore. */
@@ -103,6 +104,10 @@ export function roomNow(
     ids.filter((id) => setOf(id) === set || setOf(id) === 'both').length
   const open = said.open - inSet(said.put) + inSet(said.back)
   return isRoom(open)
-    ? { open, isSure: [...said.put, ...said.back].every((id) => setOf(id) === undefined) }
+    ? {
+        open,
+        most: said.open + said.back.filter((id) => setOf(id) !== undefined).length,
+        isSure: [...said.put, ...said.back].every((id) => setOf(id) === undefined)
+      }
     : null
 }

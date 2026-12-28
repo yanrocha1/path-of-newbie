@@ -72,6 +72,7 @@ export class Rebuild extends RebuildState {
   private forget(who: string): void {
     this.begunAgain.add(who)
     this.people.delete(who)
+    this.levels.delete(who)
     this.viable = this.viable.filter((thread) => this.ownerOf(thread) !== who)
     for (const [key, thread] of this.threads) {
       if (this.ownerOf(thread) === who) {
@@ -95,6 +96,7 @@ export class Rebuild extends RebuildState {
     }
     const before = this.people.get(line.who)
     this.people.set(line.who, { ...line, at, first: before?.first ?? line.level })
+    this.levels.set(line.who, [...(this.levels.get(line.who) ?? []), { at, level: line.level }])
     this.reached.push(line)
     const own = this.all().find((thread) => this.ownerOf(thread) === line.who)
     if (!own) {

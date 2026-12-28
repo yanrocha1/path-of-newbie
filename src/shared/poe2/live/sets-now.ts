@@ -8,7 +8,9 @@ import {
   asHeld,
   MOST_SLOTS,
   slotsOf,
+  standing,
   toPut,
+  unitsOf,
   WEAPON_SETS,
   without,
   type Placed,
@@ -26,11 +28,16 @@ export type SetNow = {
   readonly said: 'sure' | 'unsure' | null
   /** What this stage still asks for in it. */
   readonly missing: number
-  /** What to give back for the rest to fit, in an order that never leaves a point loose. Empty while the
-   *  set can go on. */
+  /** How many have to come out of it for the rest to fit: only when the person's number, or all the
+   *  points of the log together, say so. */
+  readonly toFree: number
+  /** It only seems to need that: their number in the game has to be asked first. */
+  readonly isToCheck: boolean
+  /** What to give back for that, in an order that never leaves a point loose. */
   readonly back: readonly PointIn[]
-  /** The game has this many more in it than the app can tell, and they are in the way too: some of
-   *  `back` may be them. */
+  /** How many points of `back` this stage puts again later, in some set. */
+  readonly returning: number
+  /** Of `toFree`, those the app cannot tell which are: some of `back` may be them. */
   readonly unnamed: number
   /** How many more the game has in it than the app supposed, or fewer when below zero. Null while the
    *  person's number or the places are not both known. */
@@ -41,10 +48,13 @@ export type SetsNow = {
   readonly sets: readonly [SetNow, SetNow]
   /** What can be put in each set right away, without giving back nor spending a new point. */
   readonly paid: readonly [one: number, two: number]
-  /** The whole change to this stage, whichever set each point is of. */
+  /** The whole change to this stage, whichever set each point is of. Null too while what the app supposes
+   *  leaves some point loose: no order of it can be trusted. */
   readonly change: TreeChange | null
   /** The places were read in the game's log, and not in the table of the campaign. */
   readonly isRead: boolean
+  /** Where the app supposes the points, some hang from nothing. */
+  readonly isLoose: boolean
 }
 
 /** Of these, in this order, the first ones that make room for so many in the set. */
@@ -74,13 +84,16 @@ export function setsNow(
   build: Poe2Build,
   who: { readonly level: number | null; readonly dropped?: readonly number[] }
 ): SetsNow {
-  const { ground, placed, counts, rooms, steps, stage, places } = path
+  const { ground, placed, counts, rooms, steps, stage, places, isFull } = path
   const wanted = path.wanted[stage] ?? new Map()
   const from = phasesOf(build)[stage]?.level ?? null
   // Of a stage still to come nothing has to be given back yet.
   const isHere = from === null || who.level === null || from <= who.level
-  const change = isHere ? changeOf(path, build, { ...who, stage }) : null
-  const missing = [...toPut(placed, asHeld(ground, placed, wanted)), ...(change?.again ?? [])]
+  const isLoose = standing(ground.tree, placed, ground.starts).loose.length > 0
+  const change = isHere && !isLoose ? changeOf(path, build, { ...who, stage }) : null
+  const target = asHeld(ground, placed, wanted)
+  const missing = [...toPut(placed, target), ...(change?.again ?? [])]
+  const targetUnits = unitsOf(target)
   // Past the first turn something has to be put before: by then the app counts anew.
   const order = change?.turns[0]?.back ?? []
   const most = places ?? slotsOf(who.level, counts)
@@ -89,29 +102,38 @@ export function setsNow(
   const sets = WEAPON_SETS.map((set): SetNow => {
     const held = set === 1 ? counts.one : counts.two
     const said = rooms[set - 1] ?? null
-    const lacks = missing.filter((one) => one.set === set).length
+    const room = said ?? (isFull ? { open: 0, most: 0 } : null)
+    const asked = missing.filter((one) => one.set === set)
+    const lacks = asked.length
     const of =
-      places ?? Math.min(MOST_SLOTS, Math.max(most ?? held + lacks, held + (said?.open ?? 0)))
-    const open = said?.open ?? Math.max(0, of - held)
-    const back = backFor(path, order, set, lacks - open)
-    const freed = back.filter((one) => one.set === set).length
-    // Before the campaign gave them all, a small number is only one that is still to come.
-    const isKnown = places !== null || of === MOST_SLOTS
-    const extra = said && isKnown && isHere ? of - open - held : 0
-    const unnamed = Math.max(0, Math.min(extra, lacks - open - freed))
+      places ?? Math.min(MOST_SLOTS, Math.max(most ?? held + lacks, held + (room?.open ?? 0)))
+    const open = room?.open ?? Math.max(0, of - held)
+    const has = of - open
+    const staying = targetUnits.filter((one) => one.set === set).length - lacks
+    // Where the campaign still has places to give, what does not fit only waits for them.
+    const over = isHere ? Math.max(0, Math.min(lacks - open, has - staying)) : 0
+    // One they have may be in this set already, so only those they lack prove anything.
+    const isProved = room !== null && asked.filter(({ id }) => !placed.has(id)).length > room.most
+    const toFree = isProved ? over : 0
+    const named = backFor(path, order, set, toFree)
+    const unnamed = toFree - named.filter((one) => one.set === set).length
+    const back = unnamed > 0 ? order : named
     return {
       set,
-      has: of - open,
+      has,
       of,
       open,
       said: said && (said.isSure ? 'sure' : 'unsure'),
       missing: lacks,
-      back: unnamed > 0 ? order : back,
+      toFree,
+      isToCheck: over > 0 && !isProved && said?.isSure !== true,
+      back,
+      returning: new Set(back.map(({ id }) => id).filter((id) => wanted.has(id))).size,
       unnamed,
-      off: said && places !== null ? of - open - held : null
+      off: said && places !== null ? has - held : null
     }
   }) as [SetNow, SetNow]
   const paidIn = (set: WeaponSet): number =>
     paidSteps.flatMap((step) => step.put).filter((one) => one.set === set).length
-  return { sets, paid: [paidIn(1), paidIn(2)], change, isRead: places !== null }
+  return { sets, paid: [paidIn(1), paidIn(2)], change, isRead: places !== null, isLoose }
 }

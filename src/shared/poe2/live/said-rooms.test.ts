@@ -26,11 +26,13 @@ it('is as sure as the log lets it be, and gives up on a count that cannot be', (
   const setOf = (id: number) => (id === 7 ? undefined : id === 2 ? 2 : id === 3 ? 'both' : 0)
   const at = (open: number, put: readonly number[], back: readonly number[] = []) =>
     roomNow({ open, put, back }, 2, setOf)
-  expect(at(5, [])).toEqual({ open: 5, isSure: true })
-  expect(at(5, [7])).toEqual({ open: 5, isSure: true })
+  expect(at(5, [])).toEqual({ open: 5, most: 5, isSure: true })
+  expect(at(5, [7])).toEqual({ open: 5, most: 5, isSure: true })
   // The app supposes it was a common one, and nobody told it so.
-  expect(at(5, [1])).toEqual({ open: 5, isSure: false })
-  expect(at(5, [2, 3])).toEqual({ open: 3, isSure: false })
+  expect(at(5, [1])).toEqual({ open: 5, most: 5, isSure: false })
+  expect(at(5, [2, 3])).toEqual({ open: 3, most: 5, isSure: false })
+  // A common one given back might have been of this set after all.
+  expect(at(5, [], [1])).toEqual({ open: 5, most: 6, isSure: false })
   expect(at(0, [2])).toBeNull()
   expect(at(24, [], [2])).toBeNull()
 })

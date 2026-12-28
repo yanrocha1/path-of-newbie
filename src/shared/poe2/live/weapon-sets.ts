@@ -54,20 +54,28 @@ export function placedIn(tree: Poe2CompactTree, spec: Poe2TreeSpec): Placed {
 export const canBeOfSet = (node: Poe2TreeNode | undefined): boolean =>
   isPaid(node) && !isAlwaysOfAll(node)
 
+/** For each point, the trees that may say its set: the first that has it does. */
+export type TreesFor = (id: number) => readonly Placed[]
+
 /** Where the points somebody has are. The game never says it: each is supposed to be where the first of
- *  these trees that has it wants it. */
+ *  its trees that has it wants it. */
 export function placedAs(
   tree: Poe2CompactTree,
   taken: Iterable<number>,
-  trees: readonly Placed[]
+  trees: readonly Placed[] | TreesFor
 ): Placed {
+  const treesOf = typeof trees === 'function' ? trees : () => trees
   return new Map(
     [...new Set(taken)].flatMap((id) => {
       const node = tree.nodes[String(id)]
       if (!isPaid(node)) {
         return []
       }
-      const set = isAlwaysOfAll(node) ? 0 : (trees.find((one) => one.has(id))?.get(id) ?? 0)
+      const set = isAlwaysOfAll(node)
+        ? 0
+        : (treesOf(id)
+            .find((one) => one.has(id))
+            ?.get(id) ?? 0)
       return [[id, set] as const]
     })
   )
@@ -105,6 +113,14 @@ export const slotsOf = (level: number | null, { one, two, points }: SetCounts): 
   level === null
     ? null
     : Math.min(MOST_SLOTS, Math.max(rewardsAt(level), points - (level - 1), one, two))
+
+/** The campaign is not played at the very levels of its table. */
+const LEVELS_AHEAD = 5
+/** The most places somebody of this level may have in a set: a larger number is not of them. */
+export const mostSlotsOf = (level: number | null, counts: SetCounts): number =>
+  level === null
+    ? MOST_SLOTS
+    : Math.min(MOST_SLOTS, Math.max(slotsOf(level, counts) ?? 0, rewardsAt(level + LEVELS_AHEAD)))
 
 /** Points of the levels still to spend, by the same guess. */
 export const freeAt = (level: number | null, { points }: SetCounts): number =>

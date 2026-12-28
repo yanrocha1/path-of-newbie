@@ -1,4 +1,4 @@
-// An invented person of level 83 whose first set is full of points from the stage before.
+// An invented person of level 83 whose second set has two points of the stage before in the way.
 import { POE2_TREE_VERSIONS, type Poe2Build } from '../build'
 import type { Poe2CompactTree } from '../tree'
 import { node, START, treeOf } from './random-sets.test-fixture'
@@ -43,14 +43,17 @@ export function guideOf(
 const line = (first: number, count: number): readonly number[] =>
   Array.from({ length: count }, (_, at) => first + at)
 
-export const COMMON = line(100, 76)
-export const OLD_COMMON = line(200, 6)
-export const NEW_COMMON = line(300, 6)
-export const ONE = line(400, 20)
-export const OLD_ONE = line(500, 4)
-export const NEW_ONE = line(600, 4)
-export const TWO = line(700, 17)
-export const NEW_TWO = line(800, 7)
+export const COMMON = line(100, 80)
+/** Common in the first stage, and of the first set in the second. */
+export const TO_ONE = line(200, 5)
+export const NEW_COMMON = line(300, 4)
+export const ONE = line(400, 17)
+export const NEW_ONE = line(600, 2)
+export const TWO = line(700, 15)
+export const OLD_TWO = 500
+/** Of the second set in the first stage, and common in the second. */
+export const TO_COMMON = 510
+export const NEW_TWO = line(800, 9)
 
 const hung = (ids: readonly number[], from: number) =>
   ids.map((id, at) => node(id, [ids[at - 1] ?? from]))
@@ -59,9 +62,10 @@ export const FULL_TREE = ofNow(
   treeOf([
     node(START, [], 'class-start'),
     ...hung(COMMON, START),
-    ...[OLD_COMMON, NEW_COMMON, ONE, TWO].flatMap((ids) => hung(ids, COMMON.at(-1)!)),
-    ...[OLD_ONE, NEW_ONE].flatMap((ids) => hung(ids, ONE.at(-1)!)),
-    ...hung(NEW_TWO, TWO.at(-1)!)
+    ...[TO_ONE, NEW_COMMON, ONE, TWO].flatMap((ids) => hung(ids, COMMON.at(-1)!)),
+    ...hung(NEW_ONE, ONE.at(-1)!),
+    ...[[OLD_TWO], NEW_TWO].flatMap((ids) => hung(ids, TWO.at(-1)!)),
+    node(TO_COMMON, [TO_ONE.at(-1)!, NEW_COMMON.at(-1)!])
   ])
 )
 
@@ -77,10 +81,28 @@ const placedOf = (
   ])
 
 export const FULL_BUILD = guideOf(
-  [65, placedOf([...COMMON, ...OLD_COMMON], [...ONE, ...OLD_ONE], TWO)],
-  [80, placedOf([...COMMON, ...NEW_COMMON], [...ONE, ...NEW_ONE], [...TWO, ...NEW_TWO])]
+  [65, placedOf([...COMMON, ...TO_ONE], ONE, [...TWO, OLD_TWO, TO_COMMON])],
+  [
+    80,
+    placedOf(
+      [...COMMON, ...NEW_COMMON, TO_COMMON],
+      [...ONE, ...TO_ONE, ...NEW_ONE],
+      [...TWO, ...NEW_TWO]
+    )
+  ]
 )
 
-/** 82 common ones, 24 in the first set and 17 in the second: 106 of the levels. */
-export const FULL_TAKEN = [...COMMON, ...OLD_COMMON, ...ONE, ...OLD_ONE, ...TWO]
-export const FULL_WHO = { level: 83, taken: FULL_TAKEN, className: null } as const
+const OLD = [...COMMON, ...TO_ONE, ...ONE, ...TWO, OLD_TWO, TO_COMMON]
+const NEW = [...NEW_COMMON.slice(0, 2), ...NEW_TWO.slice(0, 2)]
+const at = (level: number, ids: readonly number[]) =>
+  Object.fromEntries(ids.map((id) => [id, level]))
+
+/** The first stage whole: 85 common ones and 17 in each set. */
+export const OLD_WHO = { level: 79, taken: OLD, className: null, enteredAt: at(70, OLD) } as const
+/** Four points later: 87 common ones, 17 in the first set and 19 in the second, 106 of the levels. */
+export const FULL_WHO = {
+  level: 83,
+  taken: [...OLD, ...NEW],
+  className: null,
+  enteredAt: { ...at(70, OLD), ...at(82, NEW) }
+} as const

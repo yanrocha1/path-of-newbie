@@ -4,7 +4,7 @@ import { placedAs, standing, unitsOf, type PointIn } from './weapon-sets'
 
 /** What a click on a point takes: it, and the points that lead to it in a set that can hold them. */
 export function takenWith(
-  { ground, wanted, stage, steps }: SetPath,
+  { ground, wanted, near, stage, steps }: SetPath,
   id: number,
   /** `named`: of `held`, those the game or the person named; the rest stand for a number typed. */
   {
@@ -25,13 +25,13 @@ export function takenWith(
   const stand = (has: readonly number[], way: readonly number[]): boolean => {
     const loose = standing(
       ground.tree,
-      placedAs(ground.tree, [...has, ...way], trees),
+      placedAs(ground.tree, [...has, ...way], near),
       ground.starts
     ).loose
     return !loose.some((one) => way.includes(one.id))
   }
   const find = (has: readonly number[], through: readonly PointIn[]): readonly number[] | null => {
-    const placed = placedAs(ground.tree, has, trees)
+    const placed = placedAs(ground.tree, has, near)
     const short = wayThrough(ground, placed, through, isIt)?.map((one) => one.id)
     if (short && stand(has, short)) {
       return short
@@ -49,7 +49,7 @@ export function takenWith(
   }
   const at = steps.findIndex(({ put: some }) => some.some(isIt))
   const ways = [
-    unitsOf(placedAs(ground.tree, shown, trees)),
+    unitsOf(placedAs(ground.tree, shown, near)),
     steps.slice(0, at + 1).flatMap((step) => step.put),
     ...trees.map((all) => unitsOf(all))
   ].map((all) => all.filter((one) => !isHeld.has(one.id)))
@@ -59,17 +59,16 @@ export function takenWith(
   const isNamed = new Set(named)
   const supposed = held.filter((one) => !isNamed.has(one))
   return supposed.length > 0
-    ? (find(named, unitsOf(placedAs(ground.tree, [...supposed, ...next], trees))) ?? next)
+    ? (find(named, unitsOf(placedAs(ground.tree, [...supposed, ...next], near))) ?? next)
     : next
 }
 
 /** What goes with a point let go: it first, and what only it was holding in a set. */
 export function letGoWith(
-  { ground, wanted, stage }: SetPath,
+  { ground, near }: SetPath,
   id: number,
   held: readonly number[]
 ): readonly number[] {
-  const trees = [...wanted.slice(stage), ...wanted.slice(0, stage).toReversed()]
-  const gone = leavingIn(ground, placedAs(ground.tree, held, trees), id)
+  const gone = leavingIn(ground, placedAs(ground.tree, held, near), id)
   return [id, ...gone.filter((one) => one !== id)]
 }

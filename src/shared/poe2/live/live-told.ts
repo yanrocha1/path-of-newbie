@@ -135,7 +135,7 @@ function pointsSaid({ state, tree, build, pieces }: LiveFacts): Said {
   const named = (isWanted: (node: Poe2TreeNode) => boolean): readonly Said[] =>
     own.filter(isWanted).slice(0, MAX_POINTS).map(pointSaid)
   const { level } = character
-  const sets = build && setPath(build, tree, { taken: character.taken, level })
+  const sets = build && setPath(build, tree, { ...character, taken: character.taken })
   const inTree = sets?.counts.points ?? spent.size - inAscendancy
   // Before the end of the campaign its rewards are still to come.
   const unspent =
@@ -255,7 +255,9 @@ function targetSaid({ state, tree, build, whichBuild }: LiveFacts): Said {
     className: state.className,
     dropped: character.marked?.dropped,
     rooms: character.rooms,
-    setPlaces: character.setPlaces
+    setPlaces: character.setPlaces,
+    setsFull: character.setsFull,
+    enteredAt: character.enteredAt
   }
   // The very points the screens walk on from.
   const walker = owner &&

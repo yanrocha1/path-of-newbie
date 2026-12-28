@@ -8,6 +8,7 @@ import {
   type PointLine,
   type Thread
 } from './character-thread'
+import { enteredAt, type LevelAt } from './entered-at'
 import type { PassivePoints } from './passive-points'
 import { mayHaveAtlas, ReachedBook } from './reached'
 import { GainsBook } from './set-gains'
@@ -15,6 +16,7 @@ import type { LiveAnswers, LiveDoubt, Rebuilt, RebuiltCharacter } from './rebuil
 import {
   characterDoubt,
   characterOf,
+  isFollowed,
   likelyOwner,
   onlyOne,
   ownerDoubt,
@@ -27,6 +29,8 @@ import {
 export class RebuildState {
   protected readonly threads = new Map<string, Thread>()
   protected readonly people = new Map<string, Known>()
+  /** Every level each of them reached. */
+  protected readonly levels = new Map<string, LevelAt[]>()
   /** Names that began again: their first lines still have to be known, or the old one would return. */
   protected readonly begunAgain = new Set<string>()
   /** Lines that belong together: every character they could be of, each as it would be. */
@@ -139,8 +143,12 @@ export class RebuildState {
     this.loose = []
   }
 
+  private whoOf(thread: Thread): string | null {
+    return this.ownerOf(thread) ?? onlyOne(thread, this.people)
+  }
+
   private characterOf(thread: Thread): RebuiltCharacter {
-    const who = this.ownerOf(thread) ?? onlyOne(thread, this.people)
+    const who = this.whoOf(thread)
     return characterOf(thread, who === null ? undefined : this.people.get(who), this.points)
   }
 
@@ -213,7 +221,14 @@ export class RebuildState {
     const said = this.stretch === null ? this.saidAtOpening() : undefined
     const current = said !== undefined && this.threads.has(said) ? said : this.current
     return {
-      characters: [...this.threads.values()].map((thread) => this.characterOf(thread)),
+      characters: [...this.threads.values()].map((thread) => {
+        const levels = this.levels.get(this.whoOf(thread) ?? '') ?? []
+        return {
+          ...this.characterOf(thread),
+          enteredAt: enteredAt(thread.moves, levels, this.points),
+          isFollowed: isFollowed(levels)
+        }
+      }),
       current,
       owner: this.ownerNow(current),
       now: this.stretch === null ? this.opened : pickAfter(this.lastAt),

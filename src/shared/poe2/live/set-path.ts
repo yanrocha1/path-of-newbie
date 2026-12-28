@@ -4,6 +4,7 @@ import { phaseAtLevel, phasesOf } from '../build/phases'
 import type { Poe2PlannerPlan } from '../build/planner-plan'
 import { mostInStages, type StageOfPoints } from '../leveling/guide-points'
 import type { Poe2CompactTree } from '../tree'
+import { stagesFor, type EnteredAt } from './entered-at'
 import { heldStage } from './points-ahead'
 import { roomNow, type RoomNow, type SaidRooms } from './said-rooms'
 import { changeTree, type TreeChange } from './set-change'
@@ -16,6 +17,7 @@ import {
   countSets,
   freeAt,
   MOST_SLOTS,
+  mostSlotsOf,
   placedAs,
   placedIn,
   put,
@@ -25,7 +27,8 @@ import {
   type Placed,
   type PointIn,
   type SetCounts,
-  type SetId
+  type SetId,
+  type TreesFor
 } from './weapon-sets'
 
 /** A step of the way, and the stage of the build that asks for it. */
@@ -37,6 +40,8 @@ export type SetPath = {
   readonly stage: number
   /** Where each stage wants each point. */
   readonly wanted: readonly Placed[]
+  /** Which stages say the set of each point, the nearest to when it went in first. */
+  readonly near: TreesFor
   readonly placed: Placed
   readonly counts: SetCounts
   /** All that can be put, stage after stage. What has to come out of another set first is not here, nor
@@ -50,6 +55,10 @@ export type SetPath = {
   readonly rooms: readonly [one: RoomNow | null, two: RoomNow | null]
   /** How many places each set has, as the game's log told it. Null while that is only supposed. */
   readonly places: number | null
+  /** No number of the person's can be above this. */
+  readonly mostOpen: number
+  /** By the log both sets are full, whatever the app supposes of each point. */
+  readonly isFull: boolean
 }
 
 type Who = {
@@ -61,6 +70,8 @@ type Who = {
   readonly stage?: number
   readonly rooms?: SaidRooms
   readonly setPlaces?: number
+  readonly setsFull?: true
+  readonly enteredAt?: EnteredAt
 }
 
 /** The trees of the build in the order they are played. */
@@ -70,6 +81,12 @@ const treesOf = (build: Poe2Build): readonly number[] => {
     ? phases.map(({ selection }) => selection.treeIndex)
     : [build.sets.activeTreeIndex]
 }
+
+const wantedBy = (build: Poe2Build, tree: Poe2CompactTree): readonly Placed[] =>
+  treesOf(build).map((index) => {
+    const spec = treeIn(build, index)
+    return spec ? placedIn(tree, spec) : new Map()
+  })
 
 /** The points in the order of the build's file, when it has one: one of a level not reached yet, or of
  *  one already gone, goes last. */
@@ -99,17 +116,23 @@ const planOf = ({ source }: Poe2Build): Poe2PlannerPlan | null =>
  *  these trees want it. */
 function roomsNow(
   tree: Poe2CompactTree,
-  { rooms, setPlaces = MOST_SLOTS }: Pick<Who, 'rooms' | 'setPlaces'>,
-  trees: readonly Placed[]
+  rooms: SaidRooms | undefined,
+  mostOpen: number,
+  trees: TreesFor
 ): SetPath['rooms'] {
   const setOf = (id: number): SetId | 'both' | undefined =>
     canBeOfSet(tree.nodes[String(id)]) ? placedAs(tree, [id], trees).get(id) : undefined
   const roomOf = (set: 1 | 2): RoomNow | null => {
     const now = roomNow(rooms?.[set], set, setOf)
-    return now && now.open <= setPlaces ? now : null
+    return now && now.open <= mostOpen ? now : null
   }
   return [roomOf(1), roomOf(2)]
 }
+
+const nearIn =
+  (wanted: readonly Placed[], stages: ReturnType<typeof stagesFor>): TreesFor =>
+  (id) =>
+    stages(id).flatMap((at) => wanted[at] ?? [])
 
 /** What they already have in one set or in all cannot be put in another before it comes out. */
 const isOpen = (placed: Placed, { id, set }: PointIn): boolean => {
@@ -123,12 +146,9 @@ export function setPath(build: Poe2Build, tree: Poe2CompactTree, who: Who): SetP
   if (!buildHasSets(build)) {
     return null
   }
-  const wanted = treesOf(build).map((index): Placed => {
-    const spec = treeIn(build, index)
-    return spec ? placedIn(tree, spec) : new Map()
-  })
+  const wanted = wantedBy(build, tree)
   const stage = who.stage ?? stageOf(build, tree, who, wanted)
-  const near = [...wanted.slice(stage), ...wanted.slice(0, stage).toReversed()]
+  const near = nearIn(wanted, stagesFor(phasesOf(build), stage, who.enteredAt))
   const placed = placedAs(tree, who.taken, near)
   const ground = { tree, starts: beginningOf(tree, ...wanted, placed) }
   const sort = sorterOf(planOf(build), who.level)
@@ -136,10 +156,15 @@ export function setPath(build: Poe2Build, tree: Poe2CompactTree, who: Who): SetP
   const waiting: PointIn[] = []
   const shut: PointIn[] = []
   const counts = countSets(placed)
-  const rooms = roomsNow(tree, who, near)
+  // With more points in a set than were read, some place was not read.
+  const read = who.setPlaces ?? null
+  const places = read !== null && Math.max(counts.one, counts.two) > read ? null : read
+  const mostOpen = places ?? mostSlotsOf(who.level, counts)
+  const rooms = roomsNow(tree, who.rooms, mostOpen, near)
+  const isFull = who.setsFull === true && places !== null
   let room: Room = [
-    rooms[0]?.open ?? MOST_SLOTS - counts.one,
-    rooms[1]?.open ?? MOST_SLOTS - counts.two
+    rooms[0]?.open ?? (isFull ? 0 : MOST_SLOTS - counts.one),
+    rooms[1]?.open ?? (isFull ? 0 : MOST_SLOTS - counts.two)
   ]
   let now = placed
   for (let at = stage; at < wanted.length; at += 1) {
@@ -164,13 +189,16 @@ export function setPath(build: Poe2Build, tree: Poe2CompactTree, who: Who): SetP
     ground,
     stage,
     wanted,
+    near,
     placed,
     counts,
     steps,
     waiting,
     shut,
     rooms,
-    places: who.setPlaces ?? null
+    places,
+    mostOpen,
+    isFull
   }
 }
 
@@ -267,29 +295,25 @@ export function dueNow(path: SetPath, plan: Poe2PlannerPlan, level: number): num
   return Math.min(take, Math.max(0, mostInStages([{ level, until: level }])[0]! - stays))
 }
 
-/** Where each stage of the build wants its points, the nearest to this level first. Empty for a build
- *  without points of one set of weapons. */
+/** For each point, where the stages of the build want it, the nearest to when it went in or to this level
+ *  first. Null for a build without points of one set of weapons. */
 export function treesNear(
   build: Poe2Build,
   tree: Poe2CompactTree,
-  level: number | null
-): readonly Placed[] {
+  level: number | null,
+  enteredAt?: EnteredAt
+): TreesFor | null {
   if (!buildHasSets(build)) {
-    return []
+    return null
   }
   const phases = phasesOf(build)
   const now = level === null ? null : phaseAtLevel(phases, level)
-  const at = now ? phases.indexOf(now) : 0
-  const all = treesOf(build).flatMap((index) => {
-    const spec = treeIn(build, index)
-    return spec ? [placedIn(tree, spec)] : []
-  })
-  return [...all.slice(at), ...all.slice(0, at).toReversed()]
+  return nearIn(wantedBy(build, tree), stagesFor(phases, now ? phases.indexOf(now) : 0, enteredAt))
 }
 
 /** What these points cost, in points of the levels, wherever these trees want them. */
 export const costOfIds = (
   tree: Poe2CompactTree,
   taken: Iterable<number>,
-  trees: readonly Placed[]
+  trees: Parameters<typeof placedAs>[2]
 ): number => countSets(placedAs(tree, taken, trees)).points

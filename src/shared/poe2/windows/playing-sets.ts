@@ -13,9 +13,17 @@ export type PlayingSetNow = {
   readonly missing: number
   /** The person read `open` in the game: `unsure` once points changed since. */
   readonly said?: 'sure' | 'unsure'
-  /** What to give back for it to go on, in order. */
+  /** The largest number their level lets them read in the game. */
+  readonly most?: number
+  /** It seems to have no place for the rest: their number has to be asked before anything is said. */
+  readonly check?: true
+  /** How many have to come out for the rest to fit. */
+  readonly free?: number
+  /** Which ones, in order. Missing while no order can be trusted. */
   readonly back?: readonly number[]
-  /** So many more are in the way, and the app cannot tell which. */
+  /** How many points of `back` are put again later. */
+  readonly returning?: number
+  /** Of `free`, those the app cannot tell which are. */
   readonly unnamed?: number
   /** The game has so many more in it than the app supposed, or fewer when below zero. */
   readonly off?: number
@@ -36,6 +44,10 @@ function readSetNow(raw: unknown, points: (raw: unknown) => readonly number[]): 
     open: whole(from.open),
     missing: whole(from.missing),
     ...(said && { said }),
+    ...(from.most !== undefined && { most: whole(from.most) }),
+    ...(from.check === true && { check: true }),
+    ...(from.free !== undefined && { free: whole(from.free) }),
+    ...(from.returning !== undefined && { returning: whole(from.returning) }),
     ...(from.back !== undefined && { back: points(from.back) }),
     ...(from.unnamed !== undefined && { unnamed: whole(from.unnamed) }),
     ...(from.off !== undefined && { off: wholeOrNull(from.off, MOST_IN_SET) ?? 0 }),

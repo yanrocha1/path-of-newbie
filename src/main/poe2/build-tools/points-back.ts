@@ -7,6 +7,7 @@ import {
   hasSets,
   placedAs,
   placedIn,
+  standing,
   type Placed,
   type PointIn
 } from '../../../shared/poe2/live/weapon-sets'
@@ -47,6 +48,12 @@ const nameIn =
 /** The points to give back, one at a time: none is ever a bridge something still hangs from. */
 function orderSaid(tree: Poe2CompactTree, from: Placed, to: Placed): readonly string[] {
   const ground = { tree, starts: beginningOf(tree, to, from) }
+  if (standing(tree, from, ground.starts).loose.length > 0) {
+    // The app only supposes where their points are, and here it is wrong of some.
+    return [
+      'The order to give them back is not known: give none, and make none up. A point others hang from cannot be given back in the game.'
+    ]
+  }
   const { turns, again } = changeTree(ground, from, to)
   const name = nameIn(tree)
   const all = turns.flatMap(({ back, bridge }) => [

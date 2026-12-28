@@ -1,3 +1,4 @@
+import type { EnteredAt } from './entered-at'
 import type { SaidRooms } from './said-rooms'
 
 /** The only way in for how the person's character is right now, whoever tells of it. A missing part
@@ -18,6 +19,11 @@ export type Poe2LiveCharacter = {
   /** How many points the campaign gave them for each set of weapons, read whole in the game's log.
    *  Missing while the log does not tell all of it. */
   readonly setPlaces?: number
+  /** By all the points the log told, both sets have no place left. */
+  readonly setsFull?: true
+  /** The level they were when each point went in, where the game's log tells it. Only for a build with
+   *  points of one set of weapons. */
+  readonly enteredAt?: EnteredAt
   /** What the person marked with a click, already in `taken`. Missing while they marked none. */
   readonly marked?: {
     readonly taken: readonly number[]

@@ -5,18 +5,21 @@ import {
   FULL_TREE,
   FULL_WHO,
   guideOf,
+  NEW_ONE,
   NEW_TWO,
-  OLD_COMMON,
-  OLD_ONE,
   ofNow,
+  OLD_TWO,
+  OLD_WHO,
+  TO_COMMON,
   TWO
 } from './full-set.test-fixture'
-import { anyPlaced, anyTree, dice } from './random-sets.test-fixture'
-import type { SaidRoom, SaidRooms } from './said-rooms'
+import { anyPlaced, anyTree, dice, START } from './random-sets.test-fixture'
+import type { SaidRoom } from './said-rooms'
+import { changeTree } from './set-change'
 import { setPath } from './set-path'
 import { setsNow } from './sets-now'
 import { setsNowSaid } from './sets-now-told'
-import { standing, without, type Placed } from './weapon-sets'
+import { put, standing, without, type Placed } from './weapon-sets'
 
 const said = (open: number, more: Partial<SaidRoom> = {}): SaidRoom => ({
   open,
@@ -25,76 +28,122 @@ const said = (open: number, more: Partial<SaidRoom> = {}): SaidRoom => ({
   ...more
 })
 
-function lookAt(rooms?: SaidRooms, taken: readonly number[] = FULL_WHO.taken) {
-  const who = { ...FULL_WHO, taken, rooms }
+type Known = Omit<Parameters<typeof setsNowSaid>[2], 'className' | 'level' | 'taken'>
+function lookAt(known: Known = {}, taken: readonly number[] = FULL_WHO.taken) {
+  const who = { ...FULL_WHO, ...known, taken }
   const path = setPath(FULL_BUILD, FULL_TREE, who)!
   const now = setsNow(path, FULL_BUILD, who)
   const inTwo = path.steps
     .filter(({ stage }) => stage === path.stage)
     .flatMap((step) => step.put)
     .filter(({ set }) => set === 2)
-  return { path, ...now, inTwo }
+  const told = JSON.stringify(setsNowSaid(FULL_BUILD, FULL_TREE, who))
+  return { path, ...now, inTwo, told }
 }
 const ids = (all: readonly { id: number }[]): readonly number[] => all.map(({ id }) => id)
 
-it('tells why the first set stands still and what to give back, from the last of the line', () => {
-  const { path, sets, paid, inTwo } = lookAt()
-  expect(path.counts).toMatchObject({ every: 82, one: 24, two: 17, points: 106 })
-  expect(sets[0]).toMatchObject({ has: 24, of: 24, open: 0, missing: 4, unnamed: 0, said: null })
-  expect(ids(sets[0].back)).toEqual(OLD_ONE.toReversed())
-  expect(sets[1]).toMatchObject({ has: 17, of: 24, open: 7, missing: 7, back: [], unnamed: 0 })
-  // Before giving anything back they can put the seven the first set already pays.
-  expect(paid).toEqual([0, 7])
-  expect(ids(inTwo)).toEqual(NEW_TWO)
+it('counts the same after a level that begins another stage, while nothing was spent', () => {
+  const counts = { every: 85, one: 17, two: 17, points: 102 }
+  for (const level of [79, 80, 83]) {
+    const path = setPath(FULL_BUILD, FULL_TREE, { ...OLD_WHO, level })!
+    expect(path.stage).toBe(level < 80 ? 0 : 1)
+    expect(path.counts).toEqual(counts)
+    expect(standing(FULL_TREE, path.placed, path.ground.starts).loose).toEqual([])
+  }
+  // Without the level of each point there is only the stage of now to go by.
+  const now = setPath(FULL_BUILD, FULL_TREE, { ...OLD_WHO, level: 80, enteredAt: undefined })!
+  expect(now.counts).not.toEqual(counts)
 })
 
-it('never offers more than the game shows, and says the other two have to come out', () => {
-  const { sets, paid, inTwo } = lookAt({ 2: said(5) })
-  expect(ids(inTwo)).toEqual(NEW_TWO.slice(0, 5))
-  expect(paid).toEqual([0, 5])
-  expect(sets[1]).toMatchObject({ has: 19, of: 24, open: 5, missing: 7, unnamed: 2, said: 'sure' })
-  expect(ids(sets[1].back).toSorted()).toEqual([...OLD_COMMON, ...OLD_ONE].toSorted())
-  expect(ids(sets[0].back)).toEqual(OLD_ONE.toReversed())
+it('only asks for the number of the game while what stops a set is supposed', () => {
+  const { path, sets, paid, change, told } = lookAt({ setPlaces: 24 })
+  expect(path.counts).toEqual({ every: 87, one: 17, two: 19, points: 106 })
+  expect(sets[0]).toMatchObject({ has: 17, of: 24, open: 7, toFree: 0, isToCheck: false })
+  expect(sets[1]).toMatchObject({ has: 19, of: 24, open: 5, missing: 7 })
+  expect(sets[1]).toMatchObject({ toFree: 0, isToCheck: true, back: [] })
+  expect(change).not.toBeNull()
+  expect(paid).toEqual([2, 0])
+  expect(told).toContain('askFirst')
+  expect(told).not.toMatch(/giveBackInOrder|wholeChange/)
+})
+
+it('tells what to give back once the number of the person says so, and what comes back later', () => {
+  const { sets, inTwo, told } = lookAt({ rooms: { 2: said(5) }, setPlaces: 24 })
+  expect(sets[1]).toMatchObject({ has: 19, of: 24, open: 5, said: 'sure', off: 0 })
+  expect(sets[1]).toMatchObject({ toFree: 2, returning: 1, unnamed: 0, isToCheck: false })
+  expect(ids(sets[1].back).toSorted()).toEqual([OLD_TWO, TO_COMMON])
+  expect(ids(inTwo)).toEqual(NEW_TWO.slice(2, 7))
+  expect(told).toContain('2 of its points have to come out')
+  expect(told).toContain('"ofThoseTheStageDoesNotUse":1,"ofThoseTakenAgainLater":1')
+  expect(told).toContain('wholeChangeOfTheStage')
+  // With place for all of them there is nothing to give back, nor a list to follow.
+  const free = lookAt({ rooms: { 2: said(7) } })
+  expect(free.sets[1]).toMatchObject({ toFree: 0, isToCheck: false, back: [] })
+  expect(free.told).not.toContain('askFirst')
+})
+
+it('goes by all the points of the log together when they fill both sets', () => {
+  const { path, sets } = lookAt({ setPlaces: 19, setsFull: true })
+  expect(path.isFull).toBe(true)
+  expect(sets[1]).toMatchObject({ has: 19, of: 19, open: 0, toFree: 2, unnamed: 0, said: null })
+  // More in a set than the places read: some of those were not read.
+  const wrong = lookAt({ setPlaces: 18, setsFull: true })
+  expect(wrong.path).toMatchObject({ places: null, isFull: false })
+  expect(wrong.sets[1]).toMatchObject({ toFree: 0, isToCheck: true })
 })
 
 it('knows by how many it was wrong once the log told the places, but never which ones', () => {
-  const who = { ...FULL_WHO, rooms: { 2: said(5) }, setPlaces: 24 }
-  const { sets, isRead } = setsNow(setPath(FULL_BUILD, FULL_TREE, who)!, FULL_BUILD, who)
+  const { sets, isRead, told } = lookAt({ rooms: { 2: said(3) }, setPlaces: 24 })
   expect(isRead).toBe(true)
-  expect(sets[1]).toMatchObject({ has: 19, of: 24, off: 2, unnamed: 2 })
-  expect(lookAt({ 2: said(5) }).sets[1].off).toBeNull()
-  const told = JSON.stringify(setsNowSaid(FULL_BUILD, FULL_TREE, who))
-  expect(told).toContain('the game has 19 in it and the app supposed 17: 2 that the app takes for')
-  expect(told).toContain("read in the game's log")
-  // With fewer places than the number they typed, the number cannot be.
-  const few = { ...who, setPlaces: 20, rooms: { 2: said(21) } }
-  expect(setPath(FULL_BUILD, FULL_TREE, few)!.rooms).toEqual([null, null])
+  expect(sets[1]).toMatchObject({ has: 21, of: 24, off: 2, toFree: 4, unnamed: 2 })
+  expect(lookAt({ rooms: { 2: said(3) } }).sets[1].off).toBeNull()
+  expect(told).toContain('the game has 21 in it and the app supposed 19: 2 that the app takes for')
+  expect(told).toContain('the app cannot tell 2 of them')
+})
+
+it('gives no order at all while what it supposes leaves a point loose', () => {
+  const known = { enteredAt: undefined, rooms: { 2: said(5) } }
+  const { sets, change, isLoose, told } = lookAt(known)
+  expect(isLoose).toBe(true)
+  expect(change).toBeNull()
+  expect(sets[1].toFree).toBeGreaterThan(0)
+  expect(sets[1]).toMatchObject({ back: [], unnamed: sets[1].toFree })
+  expect(told).toContain('Give no list and no order')
+  expect(told).not.toMatch(/"giveBackInOrder"|wholeChange/)
+})
+
+it('refuses a number the level cannot have, and takes any the campaign may have given', () => {
+  const taken = OLD_WHO.taken.slice(0, 8)
+  const roomAt = (level: number, open: number) =>
+    setPath(FULL_BUILD, FULL_TREE, { level, taken, rooms: { 2: said(open) } })!.rooms[1]
+  expect(roomAt(9, 24)).toBeNull()
+  expect(roomAt(9, 2)).toMatchObject({ open: 2 })
+  expect(roomAt(83, 24)).toMatchObject({ open: 24 })
+  // With fewer places read than the number, the number cannot be.
+  expect(lookAt({ setPlaces: 20, rooms: { 2: said(21) } }).path.rooms).toEqual([null, null])
 })
 
 it('goes along with each point, and says it only supposes in which set it went', () => {
-  const one = lookAt({ 2: said(5, { put: [NEW_TWO[0]!] }) }, [...FULL_WHO.taken, NEW_TWO[0]!])
-  expect(one.sets[1]).toMatchObject({ open: 4, said: 'unsure' })
+  const next = NEW_TWO[2]!
+  const one = lookAt({ rooms: { 2: said(5, { put: [next] }) } }, [...FULL_WHO.taken, next])
+  expect(one.sets[1]).toMatchObject({ open: 4, said: 'unsure', toFree: 2 })
   expect(one.inTwo).toHaveLength(4)
-  const back = lookAt({ 2: said(5, { back: [TWO.at(-1)!] }) }, FULL_WHO.taken.slice(0, -1))
-  expect(back.sets[1]).toMatchObject({ open: 6, said: 'unsure' })
+  // Two given back may both be of the second set, and then all fits: it has to be looked at again.
+  const gone = new Set([TWO.at(-1)!, OLD_TWO])
+  const left = FULL_WHO.taken.filter((id) => !gone.has(id))
+  const back = lookAt({ rooms: { 2: said(6, { back: [TO_COMMON, OLD_TWO] }) } }, left)
+  expect(back.sets[1]).toMatchObject({ said: 'unsure', toFree: 0 })
   // Below none it says nothing anymore, and the app counts by itself again.
-  const wrong = lookAt({ 2: said(0, { put: [NEW_TWO[0]!] }) }, [...FULL_WHO.taken, NEW_TWO[0]!])
-  expect(wrong.sets[1]).toMatchObject({ has: 18, open: 6, said: null })
+  const wrong = lookAt({ rooms: { 2: said(0, { put: [next] }) } }, [...FULL_WHO.taken, next])
+  expect(wrong.sets[1]).toMatchObject({ has: 20, open: 4, said: null })
 })
 
-it('gives the conversation the same numbers, the reason and the order', () => {
-  const alone = JSON.stringify(setsNowSaid(FULL_BUILD, FULL_TREE, FULL_WHO))
-  expect(alone).toContain('"points":"24 of 24","howKnown":"supposed')
-  expect(alone).toContain('"points":"17 of 24"')
-  expect(alone).toContain('it is full of points the stage does not use')
-  expect(alone).toContain('Point 503 (503, set 1)","Point 502 (502, set 1)')
-  expect(alone).toContain('0 in set 1 and 7 in set 2 are already paid')
-  const told = JSON.stringify(
-    setsNowSaid(FULL_BUILD, FULL_TREE, { ...FULL_WHO, rooms: { 2: said(5) } })
-  )
+it('gives the conversation the same numbers', () => {
+  const { told } = lookAt({ rooms: { 2: said(5) } })
+  expect(told).toContain('"points":"17 of 24","howKnown":"supposed')
   expect(told).toContain('"points":"19 of 24","howKnown":"the player read in the game')
-  expect(told).toContain('it takes 5 of the 7 still asked: the game has 2 more points')
-  expect(told).toContain('0 in set 1 and 5 in set 2 are already paid')
+  expect(told).toContain('2 in set 1 and 0 in set 2 are already paid')
+  expect(ids(lookAt().path.steps[0]!.put)).toEqual([NEW_ONE[0]])
 })
 
 it('says nothing of a build without points of one set', () => {
@@ -107,34 +156,86 @@ it('says nothing of a build without points of one set', () => {
   expect(setsNowSaid(plain, FULL_TREE, { ...FULL_WHO, rooms: { 2: said(5) } })).toEqual({})
 })
 
-it('leaves no point loose nor goes over a set, in any tree and with any number', () => {
-  let given = 0
-  for (let seed = 1; seed <= 150; seed += 1) {
+const plain = (placed: Placed): Placed => new Map([...placed.keys()].map((id) => [id, 0]))
+
+it('leaves no point of the whole tree loose nor goes over a set, in any tree and with any number', () => {
+  let [given, whole, silent] = [0, 0, 0]
+  for (let seed = 1; seed <= 400; seed += 1) {
     const roll = dice(seed)
     const tree = ofNow(anyTree(roll))
     const [first, second] = [anyPlaced(tree, roll, 30), anyPlaced(tree, roll, 30)]
     const build = guideOf([1, first], [21, second])
     const rooms = { 1: said(roll(6)), 2: said(roll(6)) }
-    const who = { level: 90, taken: [...first.keys()], rooms }
-    const path = setPath(build, tree, { ...who, stage: 1 })
-    if (!path) {
-      continue
-    }
-    const put1 = path.steps.flatMap((step) => step.put)
-    for (const set of [1, 2] as const) {
-      const room = path.rooms[set - 1]
-      expect(put1.filter((one) => one.set === set).length).toBeLessThanOrEqual(room?.open ?? 24)
-    }
-    const before = standing(tree, path.placed, path.ground.starts)
-    for (const { back } of setsNow(path, build, who).sets) {
-      let now: Placed = path.placed
-      for (const one of back) {
-        now = without(now, one)
-        // Where a point is supposed may already be loose: none that stood may fall.
-        expect(standing(tree, now, path.ground.starts).loose.filter(before.has)).toEqual([])
-        given += 1
+    const taken = [...first.keys()]
+    const old = Object.fromEntries(taken.map((id) => [id, 5]))
+    for (const enteredAt of [old, undefined]) {
+      const who = { level: 90, taken, rooms, className: null, enteredAt }
+      const path = setPath(build, tree, { ...who, stage: 1 })
+      if (!path) {
+        continue
       }
+      const put1 = path.steps.flatMap((step) => step.put)
+      for (const set of [1, 2] as const) {
+        const room = path.rooms[set - 1]
+        expect(put1.filter((one) => one.set === set).length).toBeLessThanOrEqual(room?.open ?? 24)
+      }
+      const stands = (placed: Placed): void => {
+        const { starts } = path.ground
+        expect(standing(tree, placed, starts).loose, `tree ${seed}`).toEqual([])
+        expect(standing(tree, plain(placed), starts).loose, `tree ${seed}`).toEqual([])
+      }
+      const { sets, change, isLoose } = setsNow(path, build, who)
+      if (isLoose) {
+        expect([change, ...sets.flatMap(({ back }) => back)], `tree ${seed}`).toEqual([null])
+        silent += 1
+      }
+      for (const { back } of sets) {
+        back.reduce((now, one) => {
+          const next = without(now, one)
+          stands(next)
+          return next
+        }, path.placed)
+        given += Number(back.length > 0)
+      }
+      let now = path.placed
+      for (const { back, bridge } of change?.turns ?? []) {
+        for (const one of back) {
+          now = without(now, one)
+          stands(now)
+        }
+        for (const one of bridge.flatMap((step) => step.put)) {
+          now = put(now, one)
+          stands(now)
+        }
+      }
+      whole += Number(change !== null)
     }
   }
   expect(given).toBeGreaterThan(100)
+  expect(whole).toBeGreaterThan(200)
+  expect(silent).toBeGreaterThan(50)
+})
+
+it('ends, and never cuts the tree of the game, also from points supposed in the wrong set', () => {
+  let loose = 0
+  for (let seed = 1; seed <= 400; seed += 1) {
+    const roll = dice(seed + 40_000)
+    const tree = anyTree(roll)
+    const starts = new Set([START])
+    const drawn = anyPlaced(tree, roll, 10 + roll(25))
+    const from: Placed = new Map(
+      [...drawn].map(([id, set]) => [id, roll(3) === 0 ? ([0, 1, 2] as const)[roll(3)]! : set])
+    )
+    loose += Number(standing(tree, from, starts).loose.length > 0)
+    const { turns } = changeTree({ tree, starts }, from, anyPlaced(tree, roll, 30), roll(3))
+    let now = from
+    for (const { back, bridge } of turns) {
+      for (const one of back) {
+        now = without(now, one)
+        expect(standing(tree, plain(now), starts).loose, `tree ${seed}`).toEqual([])
+      }
+      now = bridge.flatMap((step) => step.put).reduce(put, now)
+    }
+  }
+  expect(loose).toBeGreaterThan(200)
 })

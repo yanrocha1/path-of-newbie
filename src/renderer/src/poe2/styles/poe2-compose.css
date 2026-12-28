@@ -371,7 +371,6 @@
 /* The search and what waits have the corners of the app. */
 .poe2-native [data-native-chat-find-bar] {
   border-radius: var(--poe2-corner);
-  corner-shape: bevel;
 }
 /* What waits for the AI to finish, right above the field. */
 .poe2-native [data-native-chat-queue] {
@@ -384,7 +383,6 @@
   max-width: var(--poe2-chat-column);
   border-color: var(--poe2-line);
   border-radius: var(--poe2-corner);
-  corner-shape: bevel;
   background: var(--poe2-surface);
   box-shadow: none;
 }

@@ -18,7 +18,6 @@
   overflow: clip;
   border: 1px solid var(--poe2-line);
   border-radius: var(--poe2-corner);
-  corner-shape: bevel;
   background: var(--poe2-surface);
 }
 .poe2 .build-card:has(> .build-open:hover) {

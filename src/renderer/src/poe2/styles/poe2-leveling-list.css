@@ -258,7 +258,6 @@
     height: 34px;
     border: 1px solid var(--poe2-frame);
     border-radius: var(--poe2-corner);
-    corner-shape: bevel;
     color: transparent;
     transition:
       border-color 0.12s,

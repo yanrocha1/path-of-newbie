@@ -1,0 +1,39 @@
+/* Names only the screens of before the new look still use, on the values of poe2-theme.css.
+   A new file never uses them; each one goes when its last screen is made again. */
+.poe2,
+.poe2-native,
+[data-activity-portal-container],
+[data-slot='dialog-content'] {
+  --poe2-title-size: 40px;
+  --poe2-hot: var(--poe2-accent-hover);
+  --poe2-off: var(--poe2-quiet);
+  --poe2-italic: var(--poe2-muted);
+  --poe2-lit: var(--poe2-accent);
+  --poe2-lit-background: color-mix(in srgb, var(--poe2-accent) 14%, var(--poe2-background));
+  --poe2-planned: var(--poe2-goal);
+  --poe2-goal-line: color-mix(in srgb, var(--poe2-goal) 45%, var(--poe2-background));
+  --poe2-goal-tint: color-mix(in srgb, var(--poe2-goal) 16%, var(--poe2-background));
+  --poe2-goal-wash: color-mix(in srgb, var(--poe2-goal) 8%, transparent);
+
+  --poe2-chat-gutter: 24px;
+  /* As wide as Orca lets a message be. */
+  --poe2-chat-column: 746px;
+  --poe2-gutter: 48px;
+  /* The painting of the class beside words and buttons that leave it little room: one size for all 37. */
+  --poe2-art-narrow: 26%;
+  --poe2-bar: 76px;
+}
+
+/* The conversation's text; use-orca-defaults.ts gives Orca's chat the same sizes. */
+.poe2 {
+  --poe2-chat-size: 15px;
+}
+.poe2[data-text-size='smaller'] {
+  --poe2-chat-size: 13px;
+}
+.poe2[data-text-size='large'] {
+  --poe2-chat-size: 17px;
+}
+.poe2[data-text-size='larger'] {
+  --poe2-chat-size: 20px;
+}

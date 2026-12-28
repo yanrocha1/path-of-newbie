@@ -4,6 +4,7 @@ import { textsIn } from '../../i18n/texts'
 import type { Poe2Language } from '../../preferences/preferences-store'
 import sheet from '../../styles/poe2-document.css?raw'
 import theme from '../../styles/poe2-theme.css?raw'
+import themeToday from '../../styles/poe2-theme-today.css?raw'
 import type { KnownName } from '../page/known-names'
 import type { PageContext } from '../page/page-context'
 import { DocumentFile, TAB_RULES } from './DocumentFile'
@@ -25,8 +26,15 @@ const POLICY =
 
 /** The colours and distances of the app, taken from its own sheet so that they cannot drift. */
 export function themeRules(): string {
-  const start = theme.indexOf('--poe2-font:')
-  return theme.slice(start, theme.indexOf('}', start)).trim()
+  return [
+    [theme, '--poe2-background:'],
+    [themeToday, '--poe2-title-size:']
+  ]
+    .map(([sheet = '', first = '']) => {
+      const start = sheet.indexOf(first)
+      return sheet.slice(start, sheet.indexOf('}', start)).trim()
+    })
+    .join('\n')
 }
 
 const face = (family: string, url: string, style: string, weight: string): string =>

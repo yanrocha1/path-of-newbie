@@ -1,8 +1,7 @@
-/* The one rule for every edge of the app: the thin line of the theme and the corner of its main
-   button. A box takes its line where it is drawn; its corner comes from here and nowhere else. */
+/* The one rule for the edges of the screens of before the new look: the thin line of the theme and
+   its almost straight corner. The pieces of ../system bring their own; nothing new enters here. */
 .poe2
   :is(
-    .primary,
     .secondary,
     .action,
     .item,
@@ -132,6 +131,10 @@
 .kept-build.is-asking button,
 [data-activity-portal-container] .choices button {
   border-radius: var(--poe2-corner);
+}
+/* Cut only on the main button. Said three times to win over the longest place of the list above. */
+.poe2 .primary.primary.primary {
+  border-radius: var(--poe2-cut);
   corner-shape: bevel;
 }
 /* What fills these goes up to the line and no further. */

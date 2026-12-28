@@ -13,7 +13,6 @@
     position: absolute;
     border: 1px solid var(--poe2-line);
     border-radius: var(--poe2-corner);
-    corner-shape: bevel;
     pointer-events: none;
   }
   .check-up::before {
@@ -40,7 +39,6 @@
   /* Inside the cut corner, not over its line. */
   .check-band:last-child {
     border-radius: var(--poe2-corner);
-    corner-shape: bevel;
   }
   .check-band:hover {
     background: var(--poe2-tint);
@@ -53,7 +51,6 @@
     height: 28px;
     padding: 0 var(--poe2-space-1);
     border-radius: var(--poe2-corner);
-    corner-shape: bevel;
     background: var(--poe2-accent);
     color: var(--poe2-ink);
     font-weight: 750;

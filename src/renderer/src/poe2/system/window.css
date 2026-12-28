@@ -1,0 +1,157 @@
+/* The inside of a window: its pages at the left, the open one at the right, in groups. */
+.po-window {
+  display: flex;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+  border-radius: var(--poe2-cut-big);
+  corner-shape: bevel;
+  background: var(--poe2-chat-background);
+  color: var(--poe2-text);
+  font: var(--poe2-letter-2);
+}
+.po-window > div {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+.po-window > div > header {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--poe2-space-3);
+  padding: var(--poe2-space-3) var(--poe2-space-4);
+  border-bottom: 1px solid var(--poe2-line);
+  color: var(--poe2-muted);
+}
+.po-window > div > header h2 {
+  color: var(--poe2-text);
+  font: var(--poe2-title-3);
+  letter-spacing: var(--poe2-title-tight);
+}
+.po-window > div > div {
+  flex: 1;
+  min-height: 0;
+  padding: var(--poe2-space-3) var(--poe2-space-4) var(--poe2-space-4);
+  overflow-y: auto;
+  color: var(--poe2-muted);
+}
+
+.po-menu {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: var(--poe2-space-2);
+  width: 236px;
+  padding: var(--poe2-space-2);
+  overflow-y: auto;
+  background: var(--poe2-background);
+}
+.po-menu > [role='group'] {
+  display: grid;
+}
+.po-menu h3 {
+  padding: 0 var(--poe2-space-2) var(--poe2-space-1);
+  color: var(--poe2-quiet);
+  font: var(--poe2-letter-1);
+  font-weight: 500;
+}
+.po-menu [role='group'] > button {
+  display: flex;
+  align-items: center;
+  gap: var(--poe2-space-1);
+  min-height: 38px;
+  padding: 0 var(--poe2-space-2);
+  border: 0;
+  border-radius: var(--poe2-corner);
+  background: none;
+  color: var(--poe2-muted);
+  font: var(--poe2-letter-2);
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+}
+.po-menu [role='group'] > button:hover {
+  background: var(--poe2-raised);
+  color: var(--poe2-text);
+}
+.po-menu [role='group'] > button:active {
+  background: var(--poe2-raised-hover);
+}
+.po-menu [role='group'] > button:focus-visible {
+  outline: 2px solid var(--poe2-focus);
+  outline-offset: -2px;
+}
+.po-menu [role='group'] > button[aria-current] {
+  background: var(--poe2-chosen);
+  color: var(--poe2-ink);
+  font-weight: 600;
+}
+.po-menu [role='group'] > button:disabled {
+  background: none;
+  color: var(--poe2-quiet);
+  cursor: default;
+}
+
+.po-symbol {
+  flex: none;
+  width: 18px;
+  height: 18px;
+}
+
+.po-settings > h3 {
+  margin: var(--poe2-space-4) 0 var(--poe2-space-1);
+  color: var(--poe2-engraving);
+  font: var(--poe2-title-1);
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: var(--poe2-title-tight);
+}
+.po-settings > div {
+  padding: 0 var(--poe2-space-3);
+  border-radius: var(--poe2-cut);
+  corner-shape: bevel;
+  background: color-mix(in srgb, var(--poe2-engraving) 9%, var(--poe2-chat-background));
+}
+.po-settings:not(:has(> h3)) {
+  margin-top: var(--poe2-space-3);
+}
+.po-setting {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--poe2-space-2);
+  padding: var(--poe2-space-2) 0;
+  color: var(--poe2-muted);
+  font: var(--poe2-letter-2);
+}
+.po-setting + .po-setting {
+  border-top: 1px solid var(--poe2-line);
+}
+.po-setting > div {
+  flex: 1 1 10em;
+  max-width: 44em;
+}
+.po-setting > :last-child {
+  margin-left: auto;
+}
+.po-setting b {
+  color: var(--poe2-text);
+  font-weight: 600;
+}
+.po-setting p {
+  margin: 0;
+  font: var(--poe2-letter-1);
+}
+.po-setting-symbol {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--poe2-corner);
+  background: var(--poe2-raised);
+  color: var(--poe2-engraving);
+}

@@ -65,8 +65,10 @@ let asked: { signal: AbortSignal; tell: (worth: CopiedWorth) => void; end: () =>
 let price: ItemPrice | null
 
 const open = async (worthOf?: WorthOf) => {
+  // Its own: a write that is late would land in the folder of the next test.
+  const own = folder
   const desk = createLastValues({
-    folder: () => folder,
+    folder: () => own,
     asksSite: () => asksSite,
     worthOf:
       worthOf ??

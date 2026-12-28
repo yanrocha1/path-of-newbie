@@ -294,7 +294,6 @@ button.doc-spoiler:hover {
   align-items: center;
   gap: 8px;
   border-radius: var(--poe2-corner);
-  corner-shape: bevel;
   background: var(--poe2-soft);
   font-style: normal;
   text-decoration: none;
@@ -418,7 +417,6 @@ button.doc-spoiler:hover {
   padding: var(--poe2-space-4);
   border: 1px solid var(--poe2-line);
   border-radius: var(--poe2-corner);
-  corner-shape: bevel;
   background: var(--poe2-surface);
 }
 .doc-beside h3 {
@@ -469,7 +467,6 @@ button.doc-spoiler:hover {
   padding: 20px var(--poe2-space-4) var(--poe2-space-4);
   border: 1px solid var(--poe2-line);
   border-radius: var(--poe2-corner);
-  corner-shape: bevel;
   background: var(--poe2-surface);
 }
 .doc-piece[data-kind='cards'] h4 {

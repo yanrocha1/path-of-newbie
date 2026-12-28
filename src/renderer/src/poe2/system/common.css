@@ -1,0 +1,46 @@
+/* What more than one piece uses. */
+/* Read aloud and not seen. */
+.po-said {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+/* The number that ties a piece to the words of the conversation. */
+:is(.po-piece, .po-row) mark {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: var(--poe2-round);
+  background: var(--poe2-accent);
+  color: var(--poe2-ink);
+  font: var(--poe2-letter-1);
+  font-weight: 700;
+  line-height: 1;
+}
+@keyframes po-breathe {
+  to {
+    opacity: 0.4;
+  }
+}
+
+/* Whoever asked for less movement gets the piece standing still, in its last look. */
+@media (prefers-reduced-motion: reduce) {
+  [class^='po-'],
+  [class^='po-'] *,
+  [class^='po-']::before,
+  [class^='po-']::after {
+    animation: none !important;
+  }
+}
+html[data-poe2-motion='off'] :is([class^='po-'], [class^='po-'] *) {
+  animation: none !important;
+}
+html[data-poe2-motion='off'] [class^='po-']::before,
+html[data-poe2-motion='off'] [class^='po-']::after {
+  animation: none !important;
+}

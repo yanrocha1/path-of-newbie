@@ -27,7 +27,6 @@
   height: 40px;
   border: 1px solid var(--poe2-line);
   border-radius: var(--poe2-corner);
-  corner-shape: bevel;
   color: var(--poe2-muted);
   font-size: 14px;
 }
@@ -259,7 +258,6 @@
     height: 48px;
     border: 1px solid var(--poe2-hot);
     border-radius: var(--poe2-corner);
-    corner-shape: bevel;
     background: var(--poe2-lit-background);
     color: var(--poe2-hot);
     font-size: 25px;
@@ -283,7 +281,6 @@
     padding: var(--poe2-space-4);
     border: 1px solid var(--poe2-hot);
     border-radius: var(--poe2-corner);
-    corner-shape: bevel;
     background: var(--poe2-lit-background);
   }
   .lv-next > div {
@@ -380,7 +377,6 @@
     padding: var(--poe2-space-1) var(--poe2-space-1) var(--poe2-space-1) var(--poe2-space-3);
     border: 1px solid var(--poe2-line);
     border-radius: var(--poe2-corner);
-    corner-shape: bevel;
     background: var(--poe2-surface);
   }
   .lv-line > b {
@@ -401,7 +397,6 @@
     padding: var(--poe2-space-3);
     border: 1px dashed var(--poe2-frame);
     border-radius: var(--poe2-corner);
-    corner-shape: bevel;
     background: var(--poe2-background);
   }
   .lv-ask > b {

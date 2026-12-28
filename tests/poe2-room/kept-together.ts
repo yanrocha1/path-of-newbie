@@ -21,9 +21,11 @@ export const KEPT_TOGETHER: readonly Kept[] = [
 export const MARKS: readonly Kept[] = [
   { where: '.class-art, .setup-art', why: 'The painting is behind the words, not beside them.' },
   {
-    where: '.pl-spot, mark, .check-band > strong, .set-marks > i',
+    where: '.pl-spot, mark, .check-band > strong',
     why: 'A number in its circle.'
   },
+  { where: '.po-piece-mark', why: 'A label of one word, over the drawing of the piece.' },
+  { where: '.poe2-tip', why: 'The name of a symbol, over whatever is beside it.' },
   { where: '.example-tag, .gem em, [data-slot="badge"]', why: 'A label of one or two words.' },
   { where: '.point-label', why: 'The name of one point of the tree, in one line, as a label.' },
   { where: '.pretend-game', why: 'The game, which the answer is over on purpose.' },

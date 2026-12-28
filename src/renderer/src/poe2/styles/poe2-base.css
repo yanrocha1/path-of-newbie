@@ -189,8 +189,11 @@
     white-space: nowrap;
   }
   .choices button[aria-pressed='true'] {
-    background: var(--poe2-tint);
-    color: var(--poe2-hot);
+    background: var(--poe2-chosen);
+    color: var(--poe2-ink);
+  }
+  .choices button[aria-pressed='true'] .icon {
+    stroke: currentcolor;
   }
 
   .status-notice {
@@ -224,7 +227,7 @@
     font-weight: 550;
   }
   dialog::backdrop {
-    background: #0c0a09bf;
+    background: var(--poe2-curtain);
   }
   dialog > header {
     display: flex;

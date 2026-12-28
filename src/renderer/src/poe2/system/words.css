@@ -1,0 +1,113 @@
+/* Titles, blocks and the mark of a set. */
+.po-title {
+  max-width: 100%;
+  color: var(--poe2-text);
+  font: var(--poe2-letter-3);
+}
+.po-title > p:first-child {
+  color: var(--poe2-muted);
+  font: var(--poe2-letter-2);
+  font-weight: 500;
+}
+.po-title > h1 {
+  margin: var(--poe2-space-0) 0 var(--poe2-space-2);
+  font: var(--poe2-title-5);
+  letter-spacing: var(--poe2-title-tight);
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+.po-title[data-long] > h1 {
+  font: var(--poe2-title-4);
+}
+.po-title i {
+  color: var(--poe2-accent);
+  font-weight: 400;
+}
+.po-title[data-over-picture] {
+  position: relative;
+  width: fit-content;
+  text-shadow: var(--poe2-shadow-words);
+}
+/* The dark goes past the words and ends softly. Over the painting and under all the rest, so that
+   what is beside the title keeps its light. */
+.po-title[data-over-picture]::before {
+  content: '';
+  position: absolute;
+  z-index: var(--poe2-layer-picture);
+  inset: calc(-1 * var(--poe2-space-5));
+  background: var(--poe2-behind-words);
+  filter: blur(var(--poe2-space-3));
+}
+.po-title[data-over-picture] :is(button, label) {
+  text-shadow: none;
+}
+
+.po-block {
+  position: relative;
+  min-width: 0;
+  padding: var(--poe2-space-3);
+  border-radius: var(--poe2-corner);
+  background: color-mix(in srgb, var(--poe2-surface) 94%, transparent);
+  color: var(--poe2-text);
+  font: var(--poe2-letter-2);
+}
+.po-block > header {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--poe2-space-1) var(--poe2-space-3);
+  margin-bottom: var(--poe2-space-2);
+  color: var(--poe2-muted);
+}
+.po-block > header > h2 {
+  color: var(--poe2-text);
+  font: var(--poe2-title-2);
+  letter-spacing: var(--poe2-title-tight);
+}
+
+.po-set {
+  --size: 28px;
+  --shape: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+  --colour: var(--poe2-set-1);
+  position: relative;
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: var(--size);
+  height: var(--size);
+  isolation: isolate;
+  color: var(--poe2-set-ink);
+  font: var(--poe2-letter-1);
+  font-weight: 700;
+  text-shadow: none;
+}
+.po-set[data-set='2'] {
+  --shape: polygon(50% 2%, 93% 26%, 93% 74%, 50% 98%, 7% 74%, 7% 26%);
+  --colour: var(--poe2-set-2);
+}
+.po-set::before,
+.po-set::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: var(--colour);
+  clip-path: var(--shape);
+}
+/* On what is chosen, which is cream, a dark line around it. */
+:is([aria-pressed='true'], [aria-current], label:has(:checked)) .po-set::before {
+  background: var(--poe2-set-edge);
+}
+:is([aria-pressed='true'], [aria-current], label:has(:checked)) .po-set::after {
+  inset: 2px;
+}
+.po-set[data-size='small'] {
+  --size: 22px;
+}
+.po-set[data-size='big'] {
+  --size: 38px;
+  font: var(--poe2-letter-3);
+  font-weight: 700;
+}

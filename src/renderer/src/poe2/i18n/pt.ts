@@ -30,6 +30,7 @@ import { ptSessionHelp } from './pt-session-help'
 import { ptShopping } from './pt-shopping'
 import { ptTree } from './pt-tree'
 import { ptWindows } from './pt-windows'
+import { ptSystem } from './pt-system'
 import { ptWishes } from './pt-wishes'
 
 export const pt = {
@@ -65,9 +66,9 @@ export const pt = {
   ...ptShopping,
   ...ptTree,
   ...ptWindows,
+  ...ptSystem,
   ...ptWishes,
   example: 'exemplo',
-  close: 'Fechar',
   back: 'Voltar',
   next: 'Continuar',
   secondScreen: 'Segunda tela',
@@ -126,7 +127,6 @@ export const pt = {
   zoomIn: 'Aumentar',
   zoomOut: 'Diminuir',
   askAi: 'Pergunte à IA…',
-  send: 'Enviar',
   stop: 'Parar',
   sendRefused: 'Sua mensagem não foi enviada. Espere um instante e tente de novo.',
   voiceSpeak: 'Falar em vez de escrever',

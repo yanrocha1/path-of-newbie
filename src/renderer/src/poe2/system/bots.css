@@ -1,0 +1,42 @@
+/* A drawing at rest, and its frames: once under the mouse or the keyboard, and then at rest again. */
+.po-drawing {
+  display: inline-block;
+  flex: none;
+  background: 0 0 / contain no-repeat;
+}
+.po-drawing[data-frames] {
+  --long: 0.85s;
+  background-size: 600% 100%;
+}
+:is(button, label, a):is(:hover, :focus-visible, :has(:focus-visible)):not(:disabled)
+  .po-drawing[data-frames],
+.po-drawing[data-frames]:hover:not(:disabled *) {
+  animation: po-frames var(--long) steps(6, jump-none);
+}
+/* While it answers: the frames, and a rest three times as long. */
+.po-drawing[data-frames][data-moving][data-moving] {
+  animation: po-frames-and-rest calc(var(--long) * 4) infinite;
+}
+@keyframes po-frames {
+  to {
+    background-position: 100% 0;
+  }
+}
+@keyframes po-frames-and-rest {
+  0% {
+    background-position: 0 0;
+    animation-timing-function: steps(6, jump-none);
+  }
+  25% {
+    background-position: 100% 0;
+    animation-timing-function: step-start;
+  }
+  25.01%,
+  100% {
+    background-position: 0 0;
+  }
+}
+/* Nothing goes on by itself in a window that is not in use. */
+html[data-poe2-motion='still'] .po-drawing[data-moving][data-moving] {
+  animation: none;
+}

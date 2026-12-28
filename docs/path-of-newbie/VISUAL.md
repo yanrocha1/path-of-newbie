@@ -1,52 +1,221 @@
-# Visual aprovado
+# Visual
 
-Moderno, com um toque do jogo: superfície escura e lisa, título grande em serifa, muito respiro, brasa em pouca coisa e a arte pintada da classe dando o clima.
+**A imagem manda.** Preto quente, letra creme e uma brasa só, no próximo passo. A pintura, a árvore e as peças são a parte grande da tela; o resto é quieto e quase sem caixa.
 
-As regras de aparência estão em [REGRAS.md](REGRAS.md). As fotos usam builds e pessoas inventadas.
+Este guia basta para montar uma tela. As outras regras do projeto estão em [REGRAS.md](REGRAS.md); as fotos do desenho escolhido, em [visual/novo](visual/novo/LEIA.md). De **Faixa das telas** para baixo está o que cada tela faz. As telas de hoje ainda não foram convertidas: quando a aparência de uma discordar desta primeira parte, vale esta parte.
 
-## O que é igual em todas as telas
+## Onde está cada coisa
 
-- **Começo**: rótulo pequeno em brasa, título grande em Lora (`--poe2-title-size`) e, quando ajuda, uma linha de texto. Subtítulos em Lora itálica; o resto em Inter.
-- **Arte da classe** (`art/ClassArt.tsx`): inteira, no canto de cima à direita. Com pouco espaço ela recua atrás das palavras; na Jogando e na Leveling do notebook ela fica menor (`--poe2-art-narrow`, uma medida só para as 37), para o rosto não ficar atrás de palavra nem de botão. Nenhum texto passa por cima do rosto, e o que passar pela pintura precisa de contraste de pelo menos 4,5. As 37 pinturas (`assets/classes`) têm a mesma composição: metade esquerda escura, rosto e arma à direita.
-- **Símbolo da classe** (`ClassSymbol`, `assets/class-symbols`): para lugares pequenos, na cor do texto ao lado. O nome da classe vai sempre escrito junto.
-- **Uma borda só** (`styles/poe2-edges.css`): linha de 1 px (`--poe2-line`; `--poe2-frame` no que se aperta ou escreve) e o canto cortado do botão principal (`--poe2-corner`). Caixa nova entra nessa lista; não invente raio, sombra ou cor de linha.
-- **Moldura não imita material**: nada de pedra, viga, metal, rebite, tecido, losango de enfeite ou borda dupla. O desenho gravado atrás do equipamento é fundo, não moldura.
-- **Símbolos** de um traço fino, em `shell/icon-shapes.ts` e `shell/ItemIcon.tsx`.
-- **Foco do teclado**: contorno claro (`--poe2-focus`) que segue o canto cortado. Todo botão e campo precisa mostrar o seu.
-- **Número desconhecido** aparece como "não informado", nunca como zero. Se a conta inteira da build falhou, uma frase e "Tentar de novo" ficam no lugar dos cinco números.
-- Cores e medidas em `src/renderer/src/poe2/styles`. Reaproveite antes de criar.
-- Marca em `src/renderer/src/poe2/assets/brand`. A Brasa é o mascote de espera e de conversa vazia.
-- Toda tela funciona em 1440 × 900, 1920 × 1080 e 390 px, e com o Windows em 125% e 150%.
-- No notebook (1093 × 615) nada fica coberto, cortado ou espremido: o que não cabe rola. Numa janela baixa, a conversa nova mostra as sugestões no lugar dos rostos.
+| O quê | Onde |
+| --- | --- |
+| Cores, letras, espaços, cantos, sombras, camadas e movimento | `src/renderer/src/poe2/styles/poe2-theme.css`, e só lá |
+| As peças prontas | `src/renderer/src/poe2/system` |
+| Todas as peças em todos os estados | `system/catalogue/Catalogue.fixture.tsx`, nas fotos abaixo |
+| Nomes que só as telas antigas usam | `styles/poe2-theme-today.css`; não use em nada novo |
+| O que ainda está fora do sistema | `system/debt.json` |
 
-## Calma
+Para ver o catálogo: `node node_modules/vite/bin/vite.js --config tests/poe2-room/vite.config.mts` e, no endereço que ele mostrar, `/fixtures.html?theme=dark&id=poe2/system/catalogue/Catalogue:rules` (ou `press`, `numbers`, `build`, `pieces`, `people`, `whole`; com `English` no fim, em inglês).
+
+![Regras](visual/sistema/regras.webp)
+![Apertar](visual/sistema/apertar.webp)
+![Números](visual/sistema/numeros.webp)
+![O quadro da Build](visual/sistema/quadro.webp)
+![O mesmo quadro em inglês](visual/sistema/quadro-ingles.webp)
+![Peças](visual/sistema/pecas.webp)
+![Bots, chat e Ajustes](visual/sistema/bots-e-chat.webp)
+![Juntas](visual/sistema/juntas.webp)
+![Uma tela inteira só com as peças](visual/sistema/tela.webp)
+![A mesma tela no notebook](visual/sistema/tela-1093.webp)
+
+## Montar uma tela
+
+1. **Diga o próximo passo.** Ele é o `ScreenTitle`, com o fim em itálico (`ember`), e o único `Button kind="main"`.
+2. **Escolha a coisa grande**: a pintura (`PicturePlace`), a árvore ou o quadro de peças (`Leather`). Uma só.
+3. **Ponha o resto em `Block`**, um assunto em cada. O que só ajuda fica a um clique.
+4. **Diga o que aparece** enquanto carrega, quando não há nada e quando falha: `Moment`.
+5. **Faça a página de prova** (`*.fixture.tsx`) em português e em inglês, e veja em 1093 × 614, 1440 × 900 e 1920 × 1080. Sem ela, ninguém mede a tela.
+
+```tsx
+<ScreenTitle above={t('nextPoint')} title="Breath" ember="of Fire" overPicture>
+  <Button kind="main" onClick={show}>{t('showInTree')}</Button>
+</ScreenTitle>
+<Block title={t('skills')}>
+  <Rows label={t('skills')}>
+    <ListRow picture={<GemStone … />} title="Contagion" onPress={open} />
+  </Rows>
+</Block>
+```
+
+## Qual peça usar
+
+| Preciso de | Peça | Não use para |
+| --- | --- | --- |
+| O próximo passo da tela | `Button kind="main"`, uma vez | Uma segunda ação, mesmo importante |
+| Qualquer outra ação | `Button` | |
+| Adiar, trocar, ver mais | `Button kind="word"` | A ação que a pessoa veio fazer |
+| Fechar, copiar, aumentar | `IconButton`, sempre com `name` | Ação que o símbolo sozinho não diz |
+| Ir de uma tela a outra | `Tabs` | Escolher um valor |
+| Uma entre poucas, todas à vista | `Choice` (`marksOnly` nos conjuntos) | Mais de quatro |
+| Uma entre muitas | `Pick` | Duas ou três |
+| Ligar e desligar | `Switch`; nos Ajustes, `SettingRow` | Uma ação que acontece na hora |
+| Escrever uma linha | `Field`, com o erro em `problem` | A conversa, que é `WriteBox` |
+| O título da tela | `ScreenTitle` (`long` se o nome for comprido) | Título de bloco, que é o `title` do `Block` |
+| Um assunto | `Block` | Cada item de uma lista |
+| Números do personagem | `AmountStrip`; os da build, com `goal` | |
+| O que mudou | `Change`; várias linhas, `CompareLines` | Número que não mudou |
+| Quanto já foi feito | `Progress` | Espera |
+| O conjunto de arma | `SetMark`, nunca só a cor | |
+| O quadro das peças | `Leather` com `PieceBoard`; na Build, `WornOrGoal` | |
+| Uma peça só | `PieceFrame`, sempre dentro de um `Leather` | |
+| As duas peças comparadas | `SideBySide`, dentro de um `Leather` | O quadro inteiro lado a lado: foi descartado |
+| O item copiado | `CopiedCard` | |
+| Lista | `Rows` com `ListRow` | |
+| As fases da build | `Phases` | |
+| Um ponto da árvore ou do Atlas | `PointHead` e `PointOptions` | |
+| Uma novidade | `Notice`, uma linha e uma ação | Explicação longa |
+| Carregando, vazio ou erro | `Moment` | Um pedaço pequeno: use `waiting` da própria peça |
+| A conversa | `ChatColumn`, `Bubble`, `WriteBox` | Janela flutuante |
+| A barra da esquerda e os bots | `LeftBar`, `BotButton`, `Bot` | |
+| Uma janela | `WindowFrame`, `SideMenu`, `SettingGroup`, dentro do `dialog` do app | |
+| A logo | `shell/Brand` | Outro desenho dela |
+
+Falta uma peça? Veja se uma tela vai usar mesmo. Se vai, ela entra em `system`, com todos os estados, e no catálogo.
+
+**Estados.** Tudo que se aperta tem parado, mouse em cima, apertado, foco do teclado e desligado; e escolhido ou esperando quando fizer sentido. As peças já trazem os seus. Desligado continua legível e nunca é só transparência.
+
+## Regras, com o certo e o errado
+
+**Brasa cheia uma vez por tela, no próximo passo.** Em letra, só o fim do título.
+- Certo: "Ver preço" em brasa e "Objetivo" num botão comum.
+- Errado: dois botões em brasa, ou uma aba, um rótulo, uma linha ou um número em brasa.
+
+**Escolhido é creme.**
+- Certo: a aba aberta com a linha creme; o botão ligado com fundo creme e letra escura.
+- Errado: o escolhido em brasa, ou só com outro tom de cinza.
+
+**Quase nenhuma caixa.** Um `Block` por assunto, sem linha em volta. Dentro dele, uma linha fina ou espaço.
+- Certo: três gemas numa lista, com uma linha entre elas.
+- Errado: três cartões com borda dentro de um cartão.
+
+**Título em Lora, o resto em Inter.** Itálico em brasa só no fim do título. Número é Inter.
+- Certo: `font: var(--poe2-title-2)` com `letter-spacing: var(--poe2-title-tight)`.
+- Errado: `font-size: 21px`, título todo em itálico, letra maiúscula espaçada.
+
+**Ganho sobe em verde, perda desce em coral, sempre com a seta.** Use `Change`.
+- Certo: ▲ 5.560.
+- Errado: 5.560 só verde, ou verde para dizer "pronto" num botão.
+
+**Conjunto 1 é o losango índigo; conjunto 2, o hexágono ouro velho; sempre com o número.** As cores mudam em duas linhas do tema.
+- Certo: `<SetMark set={2} />` ao lado de "Conjunto 2". Em cima do creme ele ganha sozinho um contorno escuro.
+- Errado: uma bolinha da cor, ou a cor do conjunto em outra coisa.
+
+**A peça e a linha levam a dica do jogo e o destaque da IA.** Toda peça que o jogo conhece abre a dica com o mouse, o teclado e o toque; quando a IA ou um aviso fala dela, ela acende.
+- Certo: `<PieceFrame tip={useTipAnchor(item.tip)} lit={useHighlightNumber('item:helmet')} />`, e os mesmos dois no `ListRow`. O `onPress` continua valendo junto.
+- Errado: converter uma tela e deixar a dica ou o número da conversa para trás.
+
+**O couro é um desenho só, atrás do quadro inteiro.** A peça não tem fundo próprio: tem uma claridade e um fio.
+- Certo: um `Leather` com o título, o seletor e as dez peças dentro.
+- Errado: um couro, um quadrado liso ou um medalhão atrás de cada peça.
+
+**O que a pessoa usa e o objetivo nunca se confundem.** O que ela usa tem couro, linha cheia, título reto e os números de hoje. O objetivo não tem couro: é escuro, com linha tracejada, título em itálico, os números da build e "hoje" embaixo.
+- Certo: `WornOrGoal` com `AmountStrip goal` quando o objetivo está aberto.
+- Errado: trocar só a palavra do título, ou os números de um com as peças do outro.
+
+**Canto quase reto.** Cortado só no botão principal, no cartão do item copiado e na janela dos Ajustes.
+- Certo: `border-radius: var(--poe2-corner)`.
+- Errado: canto cortado em botão comum, campo ou bloco; pílula em botão.
+
+**Letra sobre pintura precisa de escuro atrás**, com contraste de pelo menos 4,5. Nada passa por cima de rosto.
+- Certo: `ScreenTitle overPicture`, com o botão de palavra dentro dele; `AmountStrip goal`, que já traz o escuro.
+- Errado: letra ou `Button kind="word"` direto na parte clara da pintura.
+
+**Movimento curto e com motivo.** `--poe2-quick` na cor, `--poe2-slow` no que anda. Nada se repete sem parar, fora a espera. Com "reduzir movimento", no Windows ou no app, tudo fica parado no estado final; as peças já fazem isso.
+- Certo: o bot se mexe uma vez com o mouse em cima, e enquanto responde.
+- Errado: brilho girando atrás de um botão.
+
+**Bot não tem nome nosso.** A pessoa dá o nome; o leitor de tela diz o que o desenho é.
+
+## Medidas
+
+**Cores**, pelo papel: `background`, `chat-background` e `surface` (fundos); `raised` e `raised-hover` (o que se aperta ou escreve); `text`, `muted` e `quiet` (três níveis de letra); `chosen` com letra `ink`; `accent`; `gain` e `loss`; `goal` (o que a build pede, em linha ou símbolo); `warning`; `set-1` e `set-2` com número `set-ink`; `leather`, `engraving` e `place`; `line` e `frame`. O menor contraste de letra é 4,8, no pior fundo.
+
+**Letras**, sempre pelo `font` inteiro, que já traz a altura da linha. Elas crescem com a janela.
+
+| Nome | Onde |
+| --- | --- |
+| `title-5`, `title-4` | Título da tela; `title-4` no nome comprido |
+| `title-3` | Uma coisa dentro da tela: o ponto, o preço |
+| `title-2`, `title-1` | Bloco; parte de um bloco |
+| `letter-5`, `letter-4` | O número da tela; os outros números |
+| `letter-3` | Embaixo do título, e a conversa |
+| `letter-2` | Texto e botão |
+| `letter-1` | Detalhe |
+
+**Espaços**
+
+| Nome | Medida | Onde |
+| --- | --- | --- |
+| `space-0` | 4 px | Duas linhas da mesma coisa; nunca entre dois botões |
+| `space-1` | 8 px | Entre o símbolo e a palavra; o mínimo entre duas coisas que se apertam |
+| `space-2` | 12 px | Entre botões vizinhos |
+| `space-3` | 16 px | Dentro de um bloco e entre dois blocos |
+| `space-4` | 24 px | Entre grupos da mesma seção e dentro de uma janela |
+| `space-5` | 32 px | Entre seções |
+
+O que se aperta tem 44 px de altura (`press`). Não coube? Tire da vista o que é secundário e deixe a um clique; não aperte.
+
+**Camadas**, de baixo para cima: `layer-picture`, `layer-over`, `layer-chat`, `layer-bar`, `layer-top`, `layer-window`, `layer-tip`. A pintura fica embaixo de tudo o que está no mesmo lugar que ela; por cima dela vem só o escuro do título.
+
+## O que confere sozinho
+
+- **A trava** (`system/keeps-to-the-system.test.ts`, na conferência do GitHub) só deixa passar os nomes do tema em cor, letra, espaço, canto e sombra; o resto falha, e ela diz o que usar no lugar. Vale no arquivo de estilo, no `style` da peça e nas classes do Tailwind. Um nome do próprio arquivo (`--largo`) vale o que foi posto nele. Tamanho e posição ficam livres. O que pode está em `system/allowed-values.ts`. Arquivo novo começa em zero. Os antigos estão em `system/debt.json` com a conta de cada um, que só diminui. Ao converter um arquivo, rode e envie a lista menor:
+  `POE2_DIVIDA_BAIXAR=1 node node_modules/vitest/vitest.mjs run --config config/vitest.config.ts src/renderer/src/poe2/system`
+- **O respiro** (`tests/poe2-room`) abre toda página de prova nos três tamanhos e falha com menos de 8 px entre dois botões, 8 px do texto à borda da caixa ou 16 px entre dois blocos: `node node_modules/@playwright/test/cli.js test --config tests/poe2-room/playwright.config.ts --trace off`. Com `POE2_ROOM_REPORT=<pasta>` só lista; com `POE2_ROOM_PHOTOS=<pasta>` guarda as fotos. O que fica junto de propósito está em `tests/poe2-room/kept-together.ts`, com o motivo.
+- **O catálogo** (`tests/poe2-room/catalogue.spec.ts`) é conferido com o teclado, os nomes lidos em voz alta e o contraste, nas duas línguas.
+
+## Fazer a página de prova de uma tela
+
+Um arquivo `NomeDaTela.fixture.tsx` ao lado da tela, com dados inventados:
+
+```tsx
+import { defineFixture } from '../../component-fixtures/component-fixture'
+import { ProofPage } from '../system/catalogue/ProofPage'
+
+export const minhaTela = defineFixture({
+  render: () => <ProofPage>…</ProofPage>
+})
+```
+
+- `ProofPage` já traz os estilos do app e ocupa a janela inteira. Sem ela a página abre preta: a que mostra a prova tem a altura do conteúdo, e uma tela sem altura some.
+- Um estilo que é só daquela tela entra pela própria tela.
+- A tela que rola tem uma coluna com `min-height: 0` e `overflow-y: auto`, como a folha **Tela** do catálogo, que junta título, pintura, números, quadro e frascos.
+- Dica do jogo na prova? Ponha `<GameTipLayer />` dentro da página.
+- Para ver: `node node_modules/vite/bin/vite.js build --config tests/poe2-room/vite.config.mts`, depois `preview` com o mesmo `--config`, e abra `http://127.0.0.1:5198/fixtures.html?theme=dark&id=poe2/pasta/NomeDaTela:minhaTela`.
+
+## Bonequinhos, logo e pinturas
+
+- **Bonequinho** (`system/Bot.tsx`): fica parado. Com o mouse ou o foco do teclado no botão, toca os seis quadros uma vez, em 850 ms, e para. Enquanto responde, repete com pausa. Um novo é um `webp` em `assets/bots`, com os seis quadros de 256 px lado a lado, o primeiro parado, e a frase que o leitor de tela diz.
+- **Logo** (`shell/Brand.tsx`): nenhuma nova foi decidida. O topo usa a que o app já tem, e toda tela usa este componente, para a troca ser num lugar só. Aceita SVG ou `webp`, com ou sem quadros.
+- **Pinturas**: estão em [visual/novo/pinturas](visual/novo/LEIA.md). Cada uma vai para `assets` junto com a sua tela, dentro do `PicturePlace`, que não mostra nada enquanto ela não chega. O catálogo lê a da forja direto dessa pasta; quando ela for para `assets`, mude o endereço lá.
+
+## Também vale em todas as telas
 
 - Uma coisa grande por área; o resto fica quieto. Antes de acrescentar, tire.
 - Sem título para o que já se entende olhando, e sem borda dentro de borda.
 - Aviso é uma linha. A lista abre com um clique, e o app lembra se ela ficou aberta.
 - **A conversa vem primeiro na coluna dela.** O que o app diz em cima das mensagens (item copiado, perguntas, versão nova) fica em até um terço do espaço; com mensagens na tela, vira uma linha. O resto abre com um clique por cima das mensagens, sem mover nenhuma. A conta está só em `shell/use-room-to-read.ts`, e `tests/poe2-room/room-to-read.spec.ts` mede a altura numa janela de verdade.
 
-## Respiro
-
-Uma escala só, em `styles/poe2-theme.css`. Use estes nomes no lugar de números soltos.
-
-| Nome             | Medida | Onde                                                                   |
-| ---------------- | ------ | ---------------------------------------------------------------------- |
-| `--poe2-space-1` | 8 px   | Entre o símbolo e a palavra; o mínimo entre duas coisas que se apertam |
-| `--poe2-space-2` | 12 px  | Entre botões vizinhos                                                  |
-| `--poe2-space-3` | 16 px  | Dentro de um cartão e entre dois cartões                               |
-| `--poe2-space-4` | 24 px  | Entre grupos da mesma seção e dentro de uma janela que abre            |
-| `--poe2-space-5` | 32 px  | Entre seções                                                           |
-
-- **O mínimo**: 8 px entre dois botões, links ou campos; 8 px do texto até a borda da sua caixa; 16 px entre dois blocos.
-- **Um botão principal por área** (`.primary`). Os outros são `.secondary` ou `.action`, e o que só adia, fecha ou troca é `.quiet`: palavra sublinhada, sem caixa. Respostas de igual valor (qual personagem, qual anel) ficam todas em `.secondary`.
-- **Não coube**: tire da vista o que é secundário e deixe a um clique. Nunca aperte nem diminua a letra.
-- **Junto de propósito**: opções unidas numa moldura (`.choices`), menos, ajustar e mais do mapa (`.tools`) e os números em cima dos pontos da árvore (`.pl-map`). A lista com os motivos fica em `tests/poe2-room/kept-together.ts`; só entra ali o que é um controle só ou um desenho.
-- **O teste** abre cada página de prova em 1093 × 614, 1440 × 900 e 1920 × 1080 e falha com o par, a distância e o tamanho da janela: `node node_modules/@playwright/test/cli.js test --config tests/poe2-room/playwright.config.ts --trace off`. Com `POE2_ROOM_REPORT=<pasta>` ele só lista, sem falhar; com `POE2_ROOM_PHOTOS=<pasta>` guarda as fotos. Tela ou estado novo precisa de página de prova, senão ninguém mede.
+- **Arte da classe** (`art/ClassArt.tsx`): inteira, à direita. Com pouco espaço ela recua atrás das palavras; o rosto fica livre. As 37 pinturas (`assets/classes`) têm a mesma composição: metade esquerda escura, rosto e arma à direita.
+- **Símbolo da classe** (`ClassSymbol`): para lugares pequenos, na cor do texto ao lado, com o nome escrito junto.
+- **Símbolos** de um traço fino, em `shell/icon-shapes.ts` e `shell/ItemIcon.tsx`.
+- **Moldura não imita material**: nada de pedra, metal, rebite ou borda dupla. O couro gravado é fundo, não moldura.
+- **Número desconhecido** é "não informado", nunca zero. Se a conta da build falhou, uma frase e "Tentar de novo" ficam no lugar dos números.
+- A Brasa (`shell/Ember`) é o mascote da espera e do vazio; `Moment` já a traz.
+- No notebook (1093 × 615) nada fica coberto, cortado ou espremido: o que não cabe rola. Funciona também com o Windows em 125% e 150%.
 
 ## Faixa das telas
 
-Jogando, Leveling, Build, Árvore e Compras; o app abre na Jogando. Quando a campanha termina, o Atlas entra no lugar da Leveling e guarda dentro dele o começo do endgame e a campanha. Navegador, Documentos e Minhas builds são três símbolos pequenos no fim da faixa, com o nome na dica e no leitor de tela; um ponto no Documentos diz que a IA terminou um. Símbolo e nome sempre à vista, na mesma superfície do topo da conversa (`shell/band`). A tela aberta é um bloco liso em brasa com o canto do botão. O tom (`--poe2-open`) é mais fundo que o do botão principal, e o nome é claro (`--poe2-open-ink`), para o bloco não parecer outro botão. Com pouco espaço, o símbolo fica sobre o nome; no celular, a faixa desce para o pé.
+Jogando, Leveling, Build, Árvore e Compras; o app abre na Jogando. Quando a campanha termina, o Atlas entra no lugar da Leveling e guarda dentro dele o começo do endgame e a campanha. Navegador, Documentos e Minhas builds são três símbolos pequenos no fim da faixa, com o nome na dica e no leitor de tela; um ponto no Documentos diz que a IA terminou um. Símbolo e nome sempre à vista, na mesma superfície do topo da conversa (`shell/band`). A tela aberta é a escolhida: creme. Com pouco espaço, o símbolo fica sobre o nome; no celular, a faixa desce para o pé.
 
 ## Leveling
 
@@ -63,9 +232,7 @@ Jogando, Leveling, Build, Árvore e Compras; o app abre na Jogando. Quando a cam
 
 ## Painel de peças
 
-O mesmo na Build, na Jogando e na segunda tela: quadros finos de canto cortado, com a raridade na cor da linha, fundo escuro próprio e luz quente atrás da peça. Entre os quadros aparece a pedra com o círculo gravado, que se apaga nas margens. O lugar vazio mostra a silhueta (`shell/PieceFigure.tsx`).
-
-O desenho é nosso: `assets/forge/engraving.svg`, gravado por `generate-gear-backdrop.py` em `backdrop.webp`.
+O mesmo na Build, na Jogando e na segunda tela: `PieceBoard` sobre um `Leather` só. O lugar vazio mostra a silhueta (`shell/PieceFigure.tsx`).
 
 Um lugar que a build só descreve em texto não é vazio (`build/written-piece.ts`): mostra o desenho do tipo de peça, em tom de objetivo, com o nome curto que o texto der ou **Ver o que procurar**. Em foco, as linhas do autor. A foto só aparece quando o texto nomeia a base sem dúvida, ou é a do frasco que o nível da fase permite. Vazio é só o lugar de que a build não fala nada.
 
@@ -75,7 +242,7 @@ As duas leituras nunca dividem um quadro sem dizer. `useOwnItems` traz só as pe
 
 - **Conjunto 1 e 2** aparecem só quando a build ou a pessoa tem segundo conjunto, nas cores da árvore. Só as mãos mudam. Os números são com as armas do conjunto mostrado; quando nenhuma habilidade funciona com elas, o título diz **com as armas do Conjunto 1**.
 - A marca das duas setas diz que a peça da pessoa ainda não é a que a build pede. Só existe onde a build diz a peça e a pessoa já copiou a dela. Único vale pelo nome; as outras, pelo que dão. Anel serve em qualquer mão.
-- **O objetivo é frio, o que a pessoa usa é quente.** No objetivo, o fundo do quadro, a linha em volta, o título e o nome dos números usam `--poe2-goal*`. Essa cor não serve para mais nada.
+- **O que a pessoa usa e o objetivo** se distinguem como diz a primeira parte: couro e linha cheia de um lado, escuro e tracejado do outro.
 - Na **Jogando**, o quadro é o da pessoa, com um botão para o objetivo; a volta fica no mesmo lugar e do mesmo tamanho. Os números embaixo são sempre de quem é o quadro. Sem nada copiado, é o objetivo, com esse nome.
 - Na **Build**, um quadro grande com o seletor **Você usa** e **Objetivo**. A peça em foco mostra os dois lados.
 - Os números dizem de quem são e são calculados com as armas do conjunto mostrado. Trocar de dono ou de conjunto não é ganho nem perda: `NumberChange` recebe os dois no `of`. Ao recalcular, os últimos ficam, com um ponto e "atualizando". Depois de 45 segundos a tela para de esperar, e a resposta que chegar tarde ainda vale.
@@ -187,7 +354,7 @@ O próximo ponto é o título. Ao lado, um anel com os pontos gastos e quanto fa
 
 A pessoa anda pela árvore com liberdade: arrastar, roda do mouse e pinça (sempre zoom, no ponto do cursor), dois dedos para o lado, setas, `+`, `-` e `0`. Os controles ficam no canto, sem caixa; o de voltar só aparece quando ela saiu do próximo ponto e chama de leve se ele mudou. Clicar no título também leva até ele. O mapa é o mesmo da aba Árvore (`tree/use-map-hand.ts`, `tree/use-map-wheel.ts`).
 
-**Conjuntos de arma na fila.** Em qualquer zoom, o círculo do número tem borda grossa e número na cor do conjunto (1 vermelho, 2 verde), sobre um fundo escuro da mesma cor; o ponto comum é brasa. Círculo cheio é só a etiqueta do conjunto, que fica pequena no pé do número e some quando a do desenho já aparece. Números que se cobririam se afastam, com uma linha até o ponto. A legenda fica ao lado dos botões do mapa. Na aba Árvore, o próximo ponto de um conjunto tem o anel da cor e, por fora, o de brasa. Nada disso existe numa build sem conjuntos.
+**Conjuntos de arma na fila.** Em qualquer zoom, o círculo do número tem borda grossa e número na cor do conjunto (1 índigo, 2 ouro velho), sobre um fundo escuro da mesma cor; o ponto comum é brasa. Círculo cheio é só a etiqueta do conjunto, que fica pequena no pé do número e some quando a do desenho já aparece. Números que se cobririam se afastam, com uma linha até o ponto. A legenda fica ao lado dos botões do mapa. Na aba Árvore, o próximo ponto de um conjunto tem o anel da cor e, por fora, o de brasa. Nada disso existe numa build sem conjuntos.
 
 **Pontos por conjunto.** A legenda diz quantos pontos cada conjunto tem do total ("24 de 24 pontos"), só com a etiqueta e sem o nome, que é do seletor das peças ao lado, e, tocada, recebe o número que o jogo mostra. Abaixo de 900 px de área sai a palavra pontos. Enquanto o app só supõe que um conjunto está sem lugar, a linha pede para conferir o número no jogo e não fala em devolver. Com mais pontos do que o jogo permite, ele diz que perdeu a conta, mostra "?" e pede o número dos dois conjuntos, sem ordem nenhuma. Com o número da pessoa, ou com o registro provando que os dois estão cheios, ela diz quantos devolver e quantos deles voltam depois; "Ver quais" troca a árvore para os pontos a devolver: número em quadrado claro com um sinal de menos, nunca o círculo dos que faltam pôr, e os dois nunca aparecem juntos. O que o app só supõe é dito como suposição. Fotos em `visual/pontos-por-conjunto`.
 

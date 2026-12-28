@@ -12,6 +12,7 @@ Valem para as pessoas e para as IAs.
 
 ## Visual
 
+- **Toda tela usa o sistema visual**: as medidas de `styles/poe2-theme.css` e as peças de `src/renderer/src/poe2/system`, como explica o [VISUAL.md](VISUAL.md). Nada de cor, letra, espaço, canto ou sombra escritos à mão: um teste recusa, e a dívida dos arquivos antigos só diminui.
 - Conversa sempre na esquerda; o resto na direita.
 - **A IA fala só na conversa.** Na direita, nada de dica, conselho, estrelinha ou bloco de IA. A direita só destaca a peça de que a IA falou.
 - Aceitar ou desfazer uma troca também fica na conversa.

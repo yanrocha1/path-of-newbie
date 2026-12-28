@@ -178,7 +178,8 @@ beforeEach(async () => {
 afterEach(async () => {
   await desk.setOn(false)
   vi.unstubAllEnvs()
-  await rm(root, { recursive: true, force: true })
+  // The last numbers may still be being kept, and Windows does not remove a folder in use.
+  await rm(root, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 })
 })
 
 const HEAD = [

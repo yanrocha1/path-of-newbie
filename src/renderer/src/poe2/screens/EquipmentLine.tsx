@@ -15,7 +15,10 @@ export function EquipmentLine({ gear }: { gear: GearView }): React.JSX.Element {
   return (
     <div className="equipment-line">
       {!showsBuild ? (
-        <h3>{t('equipment')}</h3>
+        <>
+          <h3>{t('equipment')}</h3>
+          <i />
+        </>
       ) : hasOwn ? (
         <div className="choices gear-of" role="group" aria-label={t('gearWhose')}>
           <button type="button" aria-pressed={whose === 'own'} onClick={() => showGearOf('own')}>
@@ -33,7 +36,6 @@ export function EquipmentLine({ gear }: { gear: GearView }): React.JSX.Element {
       ) : (
         <h2>{t('gearGoal')}</h2>
       )}
-      <i />
       {showsBuild && build && selection ? (
         <>
           <SetPicker

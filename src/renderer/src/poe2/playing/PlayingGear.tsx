@@ -9,6 +9,7 @@ import { imageNamed } from '../shell/item-images'
 import { SymbolLight } from '../shell/LivingIcon'
 import { PieceFigure } from '../shell/PieceFigure'
 import type { PlayingPart } from './playing-part'
+import { isEmpty } from '../screens/Inventory'
 import { ToChangeMark } from '../screens/ToChangeMark'
 import { WeaponSets } from '../screens/WeaponSets'
 import '../styles/poe2-gear.css'
@@ -18,7 +19,7 @@ const BELT: readonly ItemSlot[] = ['lifeFlask', 'manaFlask', 'charm1', 'charm2',
 
 function Piece({ view, piece, texts }: PlayingPart & { piece: PlayingPiece }): React.JSX.Element {
   const { t } = texts
-  const { slot, name, mark, tip } = piece
+  const { slot, name, mark, tip, wanted } = piece
   const subject = useMemo(() => tip && ({ kind: 'ready', view: tip } as const), [tip])
   const anchor = useTipAnchor(subject)
   const inBelt = BELT.includes(slot)
@@ -30,18 +31,20 @@ function Piece({ view, piece, texts }: PlayingPart & { piece: PlayingPiece }): R
       image={piece.image === null ? null : imageNamed(piece.image.replaceAll('_', ' '))}
       picture={piece.picture}
       kind={piece.kind}
-      empty={name === null}
+      empty={isEmpty({ name, wanted, kind: piece.kind })}
     />
   )
   return (
     <button
       type="button"
       data-place={slot}
-      className={[inBelt ? '' : `slot ${slot}`, piece.rarity ?? 'empty'].join(' ').trim()}
+      className={[inBelt ? '' : `slot ${slot}`, piece.rarity ?? (wanted ? 'wanted' : 'empty')]
+        .join(' ')
+        .trim()}
       data-swap={mark === 'swap' ? '' : undefined}
       data-gesture={isUnique ? 'unique' : undefined}
       aria-label={[
-        `${piece.place}: ${name ?? t(isOwn ? 'gearUnknown' : 'emptySlot')}`,
+        `${piece.place}: ${name ?? wanted ?? t(isOwn ? 'gearUnknown' : 'emptySlot')}`,
         mark === 'swap' && name ? t('playMarkSwap') : null,
         piece.why,
         isAuthored(tip) ? t('authorTip') : null
@@ -53,7 +56,7 @@ function Piece({ view, piece, texts }: PlayingPart & { piece: PlayingPiece }): R
       {inBelt ? <i>{figure}</i> : figure}
       {isUnique ? <SymbolLight /> : null}
       {mark === 'other' ? <ToChangeMark label={t('gearNotYet')} /> : null}
-      {isAuthored(tip) ? <AuthorMark label={t('authorTip')} /> : null}
+      {isAuthored(tip) && !wanted ? <AuthorMark label={t('authorTip')} /> : null}
     </button>
   )
 }

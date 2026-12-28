@@ -51,6 +51,8 @@ export type ShownItem = {
   pointable: boolean
   /** What the hint is about; null in an empty place nobody wrote about. */
   tip: TipSubject | null
+  /** What a place the author only wrote about goes by: the name in their words, or where to read them. */
+  wanted?: string
   /** The build's author wrote about this place. */
   noted?: boolean
   /** What the author wrote, for a place where the file names no piece. */

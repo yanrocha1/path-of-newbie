@@ -23,6 +23,10 @@
     --tone: #e0763a;
     --tone-text: #ffc199;
   }
+  .piece.wanted {
+    --tone: var(--poe2-goal-line);
+    --tone-text: var(--poe2-goal);
+  }
   .piece > :is(.ruled, p) {
     margin-inline: var(--poe2-space-3);
   }

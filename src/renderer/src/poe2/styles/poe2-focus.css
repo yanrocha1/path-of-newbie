@@ -79,6 +79,10 @@
     height: auto;
     max-height: 84px;
   }
+  .piece.nothing > p:only-child {
+    margin: 0;
+    padding: var(--poe2-space-3) var(--poe2-space-3) 0;
+  }
   .piece.nothing {
     border-style: dashed;
   }

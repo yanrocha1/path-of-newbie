@@ -15,7 +15,7 @@ import type { PlayedBuild } from './played-build'
 import { othersSaid } from './others-told'
 import { missingOf, takenAsSaid } from './said-points'
 import { setPath } from './set-path'
-import { setsNowSaid } from './sets-now-told'
+import { LOST, setsNowSaid } from './sets-now-told'
 import { nextPointSaid, noNextSaid, setsSaid } from './sets-told'
 import { goalOf, pointsHeld } from './way-ahead'
 
@@ -158,7 +158,7 @@ function pointsSaid({ state, tree, build, pieces }: LiveFacts): Said {
             'they marked some points as taken or not by hand, in the app, and the game did not confirm those yet'
         }
       : {}),
-    ...(sets ? { weaponSets: setsSaid(tree, sets.placed, level) } : {}),
+    ...(sets ? { weaponSets: sets.isLost ? LOST : setsSaid(tree, sets.placed, level) } : {}),
     keystones: named(({ kind }) => kind === 'keystone'),
     notables: named(({ kind, ascendancy }) => kind === 'notable' && !ascendancy),
     ...emptySockets(own, pieces),

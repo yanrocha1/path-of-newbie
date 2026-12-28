@@ -19,7 +19,7 @@ import { changeTree } from './set-change'
 import { setPath } from './set-path'
 import { setsNow } from './sets-now'
 import { setsNowSaid } from './sets-now-told'
-import { put, standing, without, type Placed } from './weapon-sets'
+import { asHeld, countSets, put, standing, toPut, without, type Placed } from './weapon-sets'
 
 const said = (open: number, more: Partial<SaidRoom> = {}): SaidRoom => ({
   open,
@@ -156,10 +156,37 @@ it('says nothing of a build without points of one set', () => {
   expect(setsNowSaid(plain, FULL_TREE, { ...FULL_WHO, rooms: { 2: said(5) } })).toEqual({})
 })
 
+it('says it lost the count of a person who cannot be, until both numbers are told', () => {
+  // 106 points at level 80, which gives 104 at most.
+  const lost = (rooms?: Known['rooms']) => {
+    const who = { ...FULL_WHO, level: 80, className: null, ...(rooms && { rooms }) }
+    const path = setPath(FULL_BUILD, FULL_TREE, who)!
+    const told = JSON.stringify(setsNowSaid(FULL_BUILD, FULL_TREE, who))
+    return { path, told, ...setsNow(path, FULL_BUILD, who) }
+  }
+  for (const rooms of [undefined, { 1: said(7) }, { 2: said(5) }]) {
+    const { isLost, change, paid, sets, told, path } = lost(rooms)
+    expect([isLost, change, paid]).toEqual([true, null, [0, 0]])
+    expect(sets.every((one) => one.toFree === 0 && one.back.length === 0)).toBe(true)
+    expect(path.steps.flatMap((step) => step.put).filter(({ set }) => set !== 0)).toEqual([])
+    expect(told).toContain('lost the count')
+    expect(told).not.toMatch(/"giveBackInOrder|wholeChange|already paid and can/)
+  }
+  const { isLost, sets, paid, told } = lost({ 1: said(4), 2: said(5) })
+  expect(isLost).toBe(false)
+  expect(sets.map(({ has, open, said }) => [has, open, said])).toEqual([
+    [20, 4, 'sure'],
+    [19, 5, 'sure']
+  ])
+  // By these numbers set 1 has more: nothing in it is already paid, as was supposed.
+  expect(paid[0]).toBe(0)
+  expect(told).not.toContain('lost the count')
+})
+
 const plain = (placed: Placed): Placed => new Map([...placed.keys()].map((id) => [id, 0]))
 
 it('leaves no point of the whole tree loose nor goes over a set, in any tree and with any number', () => {
-  let [given, whole, silent] = [0, 0, 0]
+  let [given, whole, silent, exact] = [0, 0, 0, 0]
   for (let seed = 1; seed <= 400; seed += 1) {
     const roll = dice(seed)
     const tree = ofNow(anyTree(roll))
@@ -185,6 +212,17 @@ it('leaves no point of the whole tree loose nor goes over a set, in any tree and
         expect(standing(tree, plain(placed), starts).loose, `tree ${seed}`).toEqual([])
       }
       const { sets, change, isLoose } = setsNow(path, build, who)
+      const lacking = toPut(path.placed, asHeld(path.ground, path.placed, path.wanted[path.stage]!))
+      for (const { set, toFree, back, open, unnamed } of sets) {
+        const lacks = lacking.filter((one) => one.set === set).length
+        expect(toFree, `tree ${seed}`).toBeLessThanOrEqual(Math.max(0, lacks - open))
+        const comesBack = new Set(change?.again.map(({ id }) => id))
+        const own = back.filter((one) => one.set === set && !comesBack.has(one.id))
+        exact += Number(unnamed === 0 && toFree > 0)
+        if (unnamed === 0) {
+          expect(own.length, `tree ${seed}`).toBeLessThanOrEqual(toFree)
+        }
+      }
       if (isLoose) {
         expect([change, ...sets.flatMap(({ back }) => back)], `tree ${seed}`).toEqual([null])
         silent += 1
@@ -197,6 +235,12 @@ it('leaves no point of the whole tree loose nor goes over a set, in any tree and
         }, path.placed)
         given += Number(back.length > 0)
       }
+      const before = countSets(path.placed)
+      const isInPlaces = (placed: Placed): void => {
+        const { one, two } = countSets(placed)
+        expect(one - before.one, `tree ${seed}`).toBeLessThanOrEqual(path.room[0])
+        expect(two - before.two, `tree ${seed}`).toBeLessThanOrEqual(path.room[1])
+      }
       let now = path.placed
       for (const { back, bridge } of change?.turns ?? []) {
         for (const one of back) {
@@ -206,12 +250,15 @@ it('leaves no point of the whole tree loose nor goes over a set, in any tree and
         for (const one of bridge.flatMap((step) => step.put)) {
           now = put(now, one)
           stands(now)
+          isInPlaces(now)
         }
       }
+      isInPlaces((change?.now ?? []).flatMap((step) => step.put).reduce(put, now))
       whole += Number(change !== null)
     }
   }
   expect(given).toBeGreaterThan(100)
+  expect(exact).toBeGreaterThan(50)
   expect(whole).toBeGreaterThan(200)
   expect(silent).toBeGreaterThan(50)
 })

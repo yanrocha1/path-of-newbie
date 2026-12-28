@@ -146,9 +146,16 @@ export type Room = readonly [one: number, two: number]
 const isGoal = (node: Poe2TreeNode | undefined): boolean =>
   node?.kind === 'notable' || node?.kind === 'keystone' || node?.kind === 'jewel'
 
+/** What it costs, when the game has `lead` more points in set 1 than supposed, next to set 2. */
+export const costWith = (placed: Placed, lead = 0): number => {
+  const { every, one, two } = countSets(placed)
+  return every + Math.max(one + lead, two)
+}
+
 /** The set with an empty slot already paid with one of the other: filling it costs nothing. */
-function paidSet(placed: Placed): SetId {
-  const { one, two } = countSets(placed)
+function paidSet(placed: Placed, lead: number): SetId {
+  const { two, one: supposed } = countSets(placed)
+  const one = supposed + lead
   return one > two ? 2 : two > one ? 1 : 0
 }
 
@@ -161,12 +168,14 @@ export function putInOrder(
   {
     isOrdered = false,
     first = [],
-    room = [Infinity, Infinity]
+    room = [Infinity, Infinity],
+    lead = 0
   }: {
     readonly isOrdered?: boolean
     /** Before any other, once within reach. */
     readonly first?: readonly number[]
     readonly room?: Room
+    readonly lead?: number
   } = {}
 ): readonly PointStep[] {
   const { tree, starts } = ground
@@ -174,7 +183,7 @@ export function putInOrder(
   let now = placed
   let left = [...all]
   const steps: PointStep[] = []
-  const costOf = (one: PointIn): number => countSets(put(now, one)).points - countSets(now).points
+  const costOf = (one: PointIn): number => costWith(put(now, one), lead) - costWith(now, lead)
   const take = (one: PointIn): PointIn => {
     left = left.filter((other) => other !== one)
     now = put(now, one)
@@ -202,7 +211,7 @@ export function putInOrder(
   while (left.length > 0) {
     const { canHold } = standing(tree, now, starts)
     const some = left.filter(fits)
-    const paid = paidSet(now)
+    const paid = paidSet(now, lead)
     const next =
       first.flatMap((id) => some.find((one) => one.id === id && canHold(one)) ?? [])[0] ??
       (paid === 0

@@ -385,7 +385,10 @@ describe.runIf(process.platform === 'win32')('what a young character is told', (
   it('says as always what does not depend on that line', async () => {
     const odd = 'Dança aumentada em 12%'
     const waystone = `Classe do Item: Pedras-guia\r\nRaridade: Raro\r\nRota\r\nPedra-guia (Nível 5)\r\n--------\r\n${odd}`
-    expect((await judge(waystone)).result).toMatchObject({ why: 'not-equipment', missed: [] })
+    expect((await judge(waystone)).result).toMatchObject({
+      why: 'not-equipment',
+      missed: [odd]
+    })
   }, 60_000)
 })
 

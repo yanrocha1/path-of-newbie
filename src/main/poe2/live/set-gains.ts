@@ -1,6 +1,5 @@
-import type { AreaLine } from './area-lines'
 import { START, TAG } from './log-lines'
-import { readNextLines, type LogPlace } from './log-tail'
+import { readUpTo, type LogPlace } from './log-tail'
 
 /** The campaign gave points for the two sets of weapons. `sets` is null where the log may have left some
  *  out: it begins there, or the game spoke a language in which the app does not know that sentence. */
@@ -36,14 +35,21 @@ export const gainsIn = (text: string): readonly GainLine[] =>
 
 const keyOf = ({ at, sets }: GainLine): string => `${at} ${sets}`
 
-/** All in time, each once. Of several gaps in a row the last one says it for all: who was there at the
- *  first was there at the last. */
+/** All in time. `isAgain`: these were read from the beginning of a log, so the known ones may be among
+ *  them; the game may still say the same twice in one second. Of several gaps in a row the last one says
+ *  it for all: who was there at the first was there at the last. */
 export function withGains(
   known: readonly GainLine[],
-  found: readonly GainLine[]
+  found: readonly GainLine[],
+  isAgain: boolean
 ): readonly GainLine[] {
-  const seen = new Set(known.map(keyOf))
-  const news = found.filter((line) => !seen.has(keyOf(line)) && seen.add(keyOf(line)))
+  const left = new Map<string, number>()
+  known.forEach((line) => left.set(keyOf(line), (left.get(keyOf(line)) ?? 0) + 1))
+  const news = found.filter((line) => {
+    const times = left.get(keyOf(line)) ?? 0
+    left.set(keyOf(line), times - 1)
+    return !isAgain || times <= 0
+  })
   if (news.length === 0) {
     return known
   }
@@ -63,19 +69,14 @@ export async function gainsUntil(
   end: LogPlace,
   isWanted: () => boolean
 ): Promise<readonly GainLine[] | null> {
-  let place: LogPlace | null = null
-  let all: readonly GainLine[] = []
-  while (place === null || place.offset < end.offset) {
+  const all: GainLine[] = []
+  let isFirst = true
+  for await (const text of readUpTo(log, end)) {
     if (!isWanted()) {
       return null
     }
-    const piece = await readNextLines(log, place)
-    if (!piece) {
-      break
-    }
-    const isFirst = place === null || piece.isNewFile
-    all = withGains(all, [...(isFirst ? beginningOfLog(piece.text) : []), ...gainsIn(piece.text)])
-    place = piece.place
+    all.push(...(isFirst ? beginningOfLog(text) : []), ...gainsIn(text))
+    isFirst = false
   }
   return all
 }
@@ -133,14 +134,3 @@ export class GainsBook {
     )
   }
 }
-
-/** Areas and gains in one line of time. */
-export type AsideLine = AreaLine | GainLine
-export const isGain = (line: AsideLine): line is GainLine => 'sets' in line
-export const inTime = (
-  areas: readonly AreaLine[],
-  gains: readonly GainLine[]
-): readonly AsideLine[] =>
-  gains.length === 0
-    ? areas
-    : [...areas, ...gains].toSorted((a, b) => (a.at < b.at ? -1 : a.at > b.at ? 1 : 0))

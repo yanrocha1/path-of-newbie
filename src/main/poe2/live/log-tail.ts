@@ -54,6 +54,31 @@ async function isStill(file: FileHandle, size: number, place: LogPlace): Promise
   return now.head === place.head && now.tail === place.tail
 }
 
+/** All the whole lines before `to`, a piece at a time; none when the file is another one by now. */
+export async function* readUpTo(path: string, to: LogPlace): AsyncGenerator<string> {
+  const file = await open(path, 'r')
+  try {
+    if (!(await isStill(file, (await file.stat()).size, to))) {
+      return
+    }
+    let isInLine = false
+    for (let start = 0; start < to.offset;) {
+      const piece = await bytesAt(file, start, Math.min(PIECE_BYTES, to.offset - start))
+      const end = piece.lastIndexOf(NEW_LINE) + 1
+      if (piece.length === 0) {
+        return
+      }
+      if (end > 0) {
+        yield piece.toString('utf8', isInLine ? piece.indexOf(NEW_LINE) + 1 : 0, end)
+      }
+      isInLine = end === 0
+      start += end || piece.length
+    }
+  } finally {
+    await file.close()
+  }
+}
+
 /** The next whole lines after `from`, or null when there are none yet. The file is opened only to be
  *  read, for as long as this takes: the game may write, empty or delete it at any moment. */
 export async function readNextLines(path: string, from: LogPlace | null): Promise<LogPiece | null> {

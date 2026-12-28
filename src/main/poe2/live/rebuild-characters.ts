@@ -1,8 +1,11 @@
-import { isGain, type AsideLine } from './set-gains'
+import type { AreaLine } from './area-lines'
+import type { AtlasLine } from './atlas-lines'
 import { Rebuild } from './character-rebuild'
+import type { LiveMemory } from './live-memory'
 import type { LogEvent } from './log-lines'
 import type { PassivePoints } from './passive-points'
 import type { LiveAnswers, Rebuilt } from './rebuilt'
+import type { GainLine } from './set-gains'
 import { picksOf } from './told-characters'
 
 type Pick = ReturnType<typeof picksOf>[number]
@@ -29,19 +32,33 @@ export function rebuildCharacters(
   events: readonly LogEvent[],
   points: PassivePoints,
   answers: LiveAnswers,
-  asides: readonly AsideLine[] = []
+  areas: readonly AreaLine[] = [],
+  atlas: readonly AtlasLine[] = [],
+  gains: readonly GainLine[] = []
 ): Rebuilt {
   const rebuild = new Rebuild(points, answers)
   const picks = picksInOrder(answers, events)
-  const places = [...asides]
+  // Each in the order of the log, which after the clock was put back is not that of the time.
+  const waiting = [
+    areas.map((line) => ({ at: line.at, tell: () => rebuild.aside(line) })),
+    gains.map((line) => ({ at: line.at, tell: () => rebuild.gain(line) })),
+    atlas.map((line) => ({ at: line.at, tell: () => rebuild.aside(line) }))
+  ].map((lines) => ({ lines, next: 0 }))
   const walkTo = (at: string | null): void => {
-    while (places[0] && (at === null || places[0].at < at)) {
-      const line = places.shift()!
-      if (isGain(line)) {
-        rebuild.gain(line)
-      } else {
-        rebuild.aside(line)
+    for (;;) {
+      let first: (typeof waiting)[number] | undefined
+      for (const one of waiting) {
+        const line = one.lines[one.next]
+        if (line && (!first || line.at < first.lines[first.next]!.at)) {
+          first = one
+        }
       }
+      const line = first?.lines[first.next]
+      if (!first || !line || (at !== null && line.at >= at)) {
+        return
+      }
+      first.next += 1
+      line.tell()
     }
   }
   for (const [place, event] of events.entries()) {
@@ -70,5 +87,10 @@ export function rebuildCharacters(
     rebuild.pick(key)
   }
   walkTo(null)
-  return rebuild.result()
+  return rebuild.result(atlas)
 }
+
+export const rebuildFrom = (
+  { events, answers, areas, atlas, gains }: LiveMemory,
+  points: PassivePoints
+): Rebuilt => rebuildCharacters(events, points, answers, areas, atlas?.lines, gains)

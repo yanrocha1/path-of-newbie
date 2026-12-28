@@ -2,18 +2,21 @@ import type { CopiedCloser, CopiedHead, CopiedItemCard } from '../../../shared/p
 import type { ItemPrice } from '../../../shared/poe2/prices'
 import { isSearched, type Checkable, type CopiedWorth } from '../../../shared/poe2/trade'
 
-/** What an item is worth on the trade site: told at once, and again when the site answers. */
+/** What an item is worth on the trade site: told at once, and again when the site answers. `missed`: its
+ *  lines that were not understood. */
 export type WorthOf = (
   text: string,
   signal: AbortSignal,
-  tell: (worth: CopiedWorth) => void
+  tell: (worth: CopiedWorth) => void,
+  missed?: readonly string[]
 ) => Promise<void>
 
 /** One more look at what it is worth: `TradeValueDesk.closer`. */
 export type CloserOf = (
   text: string,
   first: Checkable,
-  signal: AbortSignal
+  signal: AbortSignal,
+  missed?: readonly string[]
 ) => Promise<Checkable | CopiedCloser | null>
 
 /** Goes with the copy, not with the build: another build changes nothing in what others ask for it. */
@@ -31,16 +34,21 @@ export function askingWorth(desk: {
   return {
     stop,
     /** It never holds the rest: the card is already on the screen. */
-    ask({ id, text }: CopiedItemCard): void {
+    ask({ id, text, missed }: CopiedItemCard): void {
       stop()
       const { signal } = (asking = new AbortController())
       desk
-        .of?.(text, signal, (worth) => {
-          const card = desk.card()
-          if (!signal.aborted && card?.id === id) {
-            desk.show({ ...card, worth })
-          }
-        })
+        .of?.(
+          text,
+          signal,
+          (worth) => {
+            const card = desk.card()
+            if (!signal.aborted && card?.id === id) {
+              desk.show({ ...card, worth })
+            }
+          },
+          missed
+        )
         .catch((error: unknown) => console.error('[poe2] the item has no value', error))
         .then(() => {
           const card = desk.card()
@@ -68,10 +76,12 @@ export function askingWorth(desk: {
       stop()
       const { signal } = (asking = new AbortController())
       desk.show({ ...card, closer: { is: 'looking' } })
-      const found = await desk.closer(card.text, worth, signal).catch((error: unknown) => {
-        console.error('[poe2] the value was not looked at again', error)
-        return { is: 'failed' } as const
-      })
+      const found = await desk
+        .closer(card.text, worth, signal, card.missed)
+        .catch((error: unknown) => {
+          console.error('[poe2] the value was not looked at again', error)
+          return { is: 'failed' } as const
+        })
       const now = desk.card()
       if (now?.id !== id || signal.aborted) {
         return

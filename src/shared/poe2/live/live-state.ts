@@ -76,6 +76,17 @@ export type LiveTrouble =
   /** The game tells of levels or points in words, or of a tree, that the app does not know. */
   | 'odd-words'
 
+/** The last time somebody took one point of the Atlas, or gave it back. */
+export type AtlasHeard = {
+  /** A character (`LiveOption.id`); null when the log did not tell which. */
+  readonly who: string | null
+  readonly tree: string
+  readonly point: number
+  readonly taken: boolean
+  /** By the game's clock, as it writes it. */
+  readonly at: string
+}
+
 export type LiveState = {
   /** The person let the app read the game's log. */
   readonly on: boolean
@@ -129,6 +140,8 @@ export type LiveState = {
   /** When this character last died, by the game's clock, since it was opened. Never where, nor to what.
    *  Only for the app's own window: the AI and the other windows are not told. */
   readonly death?: string
+  /** For the app's own window too, in the order of the log. Missing while it told of none. */
+  readonly atlas?: readonly AtlasHeard[]
   /** For the app's own window too. `level`: whole minutes at this level with the game open. `since`:
    *  the hour of the first sign of the game today. Null is what the app cannot tell. */
   readonly playTime?: {

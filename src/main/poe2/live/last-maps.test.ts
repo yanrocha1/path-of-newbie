@@ -151,7 +151,6 @@ it('counts nothing twice when the log is read again, and never writes down when 
   // Only the maps are left: the app reads the whole log once more.
   const kept = await readFile(file)
   await desk.setOn(false)
-  await desk.setOn(true)
   await writeFile(file, kept)
   desk = open()
   for (const one of await readdir(folder)) {

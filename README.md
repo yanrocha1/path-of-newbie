@@ -23,22 +23,25 @@ Path of Newbie is a free Windows app for people who enjoy Path of Exile 2 and ge
 
 It works without any AI. If you want one, it sits on the left side of the screen and you talk to it.
 
-![The Playing tab: the next passive point, the tree with both weapon sets, the gear and the numbers of a made-up build](docs/path-of-newbie/visual/readme/playing.webp)
+![The Playing tab: the next passive point, the tree with both weapon sets, and the gear of a made-up character with its numbers](docs/path-of-newbie/visual/readme/playing.webp)
 
 <sub>Every build, item and price in these pictures is made up.</sub>
 
 ## What it does
 
-| Part              | What you get                                                                                                    |
-| ----------------- | --------------------------------------------------------------------------------------------------------------- |
-| **Playing**       | Your next passive point, what is missing for the next stage of the build, and what changes at each level.       |
-| **Leveling**      | The campaign step by step: what to pick up, when to change gear and gems. No spoilers until you ask for them.   |
-| **Build, Tree**   | Your real build with real numbers, from the Path of Building engine. Both weapon sets show in their own colors. |
-| **Item copy**     | Press Ctrl+C on an item in the game. A card tells you if it beats what you wear and what people ask for it.     |
-| **Atlas**         | A route for the main tree and for each mechanic, such as Breach, Delirium, Ritual and Temple.                   |
-| **Shopping**      | What to buy first and how much to pay at most. The links open the trade site in your browser.                   |
-| **Item filter**   | A filter on top of the newest NeverSink that also shows what your build is looking for.                         |
-| **Over the game** | A small card and an optional window for your second screen.                                                     |
+| Part              | What you get                                                                                                                                          |
+| ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Playing**       | Your next passive point, the gear you wear with its numbers, and how much is left to finish the build. In the endgame, how your last map went.        |
+| **Leveling**      | The campaign step by step: what to pick up, when to change gear and gems. No spoilers until you ask for them.                                         |
+| **Build**         | What you wear and the goal, kept apart, for weapon set 1 and weapon set 2. The numbers come from the Path of Building engine.                         |
+| **Tree**          | The path of the build, with each weapon set in its own color. One click puts it in the tree planner inside the game, and the app keeps it up to date. |
+| **Item copy**     | Press Ctrl+C on an item in the game. A card tells you if it beats what you wear, even if it is another type of weapon, and what people ask for it.    |
+| **Atlas**         | The main tree is a map you drag and zoom. It shows the next point and which option to pick. Breach, Delirium, Ritual and the others have routes too.  |
+| **Shopping**      | What to buy first and how much to pay at most. The links open the trade site in your browser.                                                         |
+| **Item filter**   | A filter on top of the newest NeverSink that also shows what your build is looking for. The app warns you if the game has another one loaded.         |
+| **Over the game** | A small card and an optional window for your second screen.                                                                                           |
+
+The app follows the game by reading the log file the game writes on your PC. The points you take in the passive tree and in the Atlas mark themselves. So do the campaign's point rewards, if your game is in English. You can turn this off.
 
 <table>
   <tr>
@@ -47,8 +50,8 @@ It works without any AI. If you want one, it sits on the left side of the screen
       <b>Leveling</b><br>One step at a time, with places hidden until you ask.
     </td>
     <td width="50%" valign="top">
-      <img src="docs/path-of-newbie/visual/readme/build.webp" alt="The Build tab, with the gems in the order to raise them"><br>
-      <b>Build</b><br>Which gem to raise first and which support comes next.
+      <img src="docs/path-of-newbie/visual/readme/build.webp" alt="The Build tab, with the gear you wear in weapon set 1 and what the build asks for in the chosen slot"><br>
+      <b>Build</b><br>What you wear, what the build asks for, and the arrows on what is left to change.
     </td>
   </tr>
   <tr>
@@ -57,17 +60,17 @@ It works without any AI. If you want one, it sits on the left side of the screen
       <b>Tree</b><br>Red for weapon set 1, green for weapon set 2.
     </td>
     <td width="50%" valign="top">
-      <img src="docs/path-of-newbie/visual/readme/atlas.webp" alt="The Atlas tab, with a numbered Breach route"><br>
-      <b>Atlas</b><br>A numbered route for the mechanic you like.
+      <img src="docs/path-of-newbie/visual/readme/atlas.webp" alt="The Atlas tab, with the main tree as a map and the next point marked"><br>
+      <b>Atlas</b><br>A map you drag and zoom, with the next point and the option to pick.
     </td>
   </tr>
 </table>
 
 ### The card over the game
 
-<img src="docs/path-of-newbie/visual/readme/item-card.webp" alt="The item card: asking price for similar rings, and what changes in life, cold resistance and mana" width="420">
+<img src="docs/path-of-newbie/visual/readme/item-card.webp" alt="The item card: asking price for similar wands, and what changes in the damage of Essence Drain, mana and life" width="420">
 
-Copy an item with Ctrl+C and the card shows up over the game: what people ask for similar ones, whether it is worth using, and what goes up or down.
+Copy an item with Ctrl+C and the card shows up over the game: what people ask for similar ones, whether it is worth using, and what goes up or down. The damage comes with the name of the skill.
 
 ### The optional AI
 
@@ -144,7 +147,7 @@ This is a non-commercial fan project. It is not affiliated with or endorsed by G
 
 <br>
 
-O Path of Newbie é um app grátis de Windows para quem gosta de Path of Exile 2 e se perde nele. Você traz a sua build e ele diz qual é o próximo ponto da árvore, o que fazer na campanha e se o item que você copiou serve. Funciona sem IA nenhuma; ela é um extra.
+O Path of Newbie é um app grátis de Windows para quem gosta de Path of Exile 2 e se perde nele. Você traz a sua build e ele diz qual é o próximo ponto da árvore, o que fazer na campanha e se o item que você copiou serve. Os pontos que você pega no jogo, na árvore e no Atlas, se marcam sozinhos, e um clique leva a build para o planejador da árvore dentro do jogo. Funciona sem IA nenhuma; ela é um extra.
 
 - **[Baixar para Windows](https://github.com/yanrocha1/path-of-newbie-instalador/releases/latest/download/PathOfNewbie-Setup.exe)**
 - **Rodar o código:** [Como começar](docs/path-of-newbie/COMECAR.md)

@@ -77,7 +77,7 @@ export function registerPiecesHandlers({
   })
   ipcMain.handle(
     POE2_LIVE_CHANNELS.rightPlace,
-    async (event, raw: unknown, to: unknown, of: unknown) => {
+    async (event, raw: unknown, to: unknown, of: unknown, isAlone: unknown) => {
       onlyApp(event)
       if (!isWornPiece(raw) || !isWornPiece({ slot: to, text: raw.text }) || isJewelSlot(to)) {
         throw new Error('Blocked by Path of Newbie: invalid piece')
@@ -85,7 +85,7 @@ export function registerPiecesHandlers({
       if (!isStill(of)) {
         return quietly(pieces.state())
       }
-      const where = await quietly(pieces.rightPlace(raw, to as OwnPlace))
+      const where = await quietly(pieces.rightPlace(raw, to as OwnPlace, isAlone === true))
       return told(where ? { text: raw.text, where } : undefined)
     }
   )

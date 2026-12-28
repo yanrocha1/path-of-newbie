@@ -1,24 +1,11 @@
 import { headOfItem, isUnidentified, type CopiedKept } from '../../../shared/poe2/copied-item'
-import type { Poe2Build } from '../../../shared/poe2/build'
-import { itemKind } from '../../../shared/poe2/build/item-kinds'
-import { selectionAtLevel } from '../../../shared/poe2/build/phases'
-import { OWN_SLOTS, placesFor, type LiveState } from '../../../shared/poe2/live'
-import type { Held } from '../../../shared/poe2/live/own-places'
+import { kindsIn, placesFor, type LiveState } from '../../../shared/poe2/live'
 import { settleWho } from './judge-copied'
 import type { LiveDesk } from './live-desk-type'
 import type { LiveForCopied } from './live-for-copied'
 import { socketsOf } from './own-jewels'
 import type { ownPieces } from './own-pieces'
 import type { Played } from './played'
-
-/** The kind of what the build has in each place, at the stage of this level. */
-function kindsIn(build: Poe2Build, level: number | null): Held {
-  const { itemSetId } = selectionAtLevel(build, level)
-  const slots = build.sets.items.find(({ id }) => id === itemSetId)?.slots ?? {}
-  return Object.fromEntries(
-    OWN_SLOTS.map((slot) => [slot, slots[slot] && itemKind(slots[slot].base)])
-  )
-}
 
 /** Who it was kept for, when the app knows of more than one. */
 function nameOf(

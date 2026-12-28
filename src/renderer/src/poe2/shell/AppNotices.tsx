@@ -19,6 +19,7 @@ import { LiveQuestion } from '../live/LiveQuestion'
 import { LiveStopped } from '../live/LiveStopped'
 import { PlayBesideNotice } from '../live/PlayBeside'
 import { PiecesQuestion } from '../live/WhosePieces'
+import { WeaponSetNotice } from '../live/WeaponSetNotice'
 import { EndOfParts, PhaseComing } from '../live/PhaseNotices'
 import { SwitchOffer } from '../live/SwitchOffer'
 import { WhichBuild } from '../live/WhichBuild'
@@ -59,6 +60,7 @@ const NOTICES = [
   CharacterChanged,
   WhichBuild,
   PiecesQuestion,
+  WeaponSetNotice,
   EndOfParts,
   PhaseComing,
   LiveStopped,
@@ -294,7 +296,16 @@ export function AppNotices(props: {
           {copied ? (
             <CopiedLine card={copied} isLine={isLine} onOpen={isBeside ? null : open} />
           ) : (
-            <NoticeLine title={room.title} onOpen={open} />
+            <NoticeLine
+              title={room.title}
+              onOpen={open}
+              quick={room.quick}
+              onQuick={() =>
+                place.current
+                  ?.querySelector<HTMLElement>(`[data-notice="${shown}"] [data-quick]`)
+                  ?.click()
+              }
+            />
           )}
         </div>
       ) : null}

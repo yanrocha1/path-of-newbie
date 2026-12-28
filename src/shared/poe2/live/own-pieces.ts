@@ -147,6 +147,8 @@ export type SeenPiece<Place extends OwnPlace = OwnSlot> = { readonly slot: Place
 /** What the person said the character they play wears, as the screens see it. */
 export type OwnPieces = {
   readonly worn: readonly SeenPiece[]
+  /** Weapons another one took the place of, the last first: they may be of the other set. */
+  readonly displaced?: readonly SeenPiece[]
   /** Those of sockets the character does not have now are here too: who shows them leaves them out. */
   readonly jewels: readonly WornPiece<JewelSlot>[]
   /** There is an earlier choice to go back to. */

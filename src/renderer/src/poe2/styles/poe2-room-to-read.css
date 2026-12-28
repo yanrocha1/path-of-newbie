@@ -81,6 +81,30 @@
   outline: 2px solid var(--poe2-focus);
   outline-offset: -2px;
 }
+.poe2 .notice-quick {
+  display: flex;
+  gap: var(--poe2-space-1);
+  margin: var(--poe2-space-1) auto 0;
+}
+.poe2 .notice-quick > .notice-line {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+}
+/* Which set it is must be read before the answer. */
+.poe2 .notice-quick > .notice-line > span {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-height: 1.25;
+  white-space: normal;
+}
+.poe2 .notice-quick > .secondary {
+  flex: none;
+  min-height: 44px;
+  padding: 0 var(--poe2-space-2);
+  font-size: 14px;
+}
 /* In line with the messages when the conversation has the whole window. */
 .poe2 .folded > * {
   width: calc(100% - 2 * var(--poe2-chat-gutter));

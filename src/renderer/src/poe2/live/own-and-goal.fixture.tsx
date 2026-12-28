@@ -3,31 +3,37 @@ import { NO_PIECES, type OwnPieces } from '../../../../shared/poe2/live'
 import { defineFixture } from '../../component-fixtures/component-fixture'
 import { showGearOf, showWeaponSet } from '../build/gear-view'
 import { Full, pause, type Story } from '../playing/pretend-app.fixture-data'
-import { GEAR_LAYOUT, GearLayoutChoice, type GearLayout } from '../screens/gear-layout'
 import { Poe2Shell } from '../shell/Poe2Shell'
-import { showMonk, SIX_PIECES } from './own-and-goal.fixture-data'
+import {
+  showMonk,
+  SIX_PIECES,
+  STAFF_DISPLACED,
+  STAFF_IN_FIRST,
+  STAFF_IN_SECOND
+} from './own-and-goal.fixture-data'
 
 type Shown = {
   readonly pieces?: OwnPieces
+  /** What is kept after the app itself moved one. */
+  readonly later?: OwnPieces
   readonly set?: 1 | 2
   readonly whose?: 'own' | 'goal'
   readonly focus?: string
-  readonly layout?: GearLayout
 }
 
 const monk = (story: Story, shown: Shown = {}): ReturnType<typeof defineFixture> => {
   const { pieces = SIX_PIECES, set = 1, whose = pieces === NO_PIECES ? 'goal' : 'own' } = shown
-  const show = (): void => {
-    showMonk(story, pieces)
+  const show = (kept: OwnPieces): void => {
+    showMonk(story, kept)
     showGearOf(whose)
     showWeaponSet(set)
   }
   return defineFixture({
-    setup: show,
+    setup: () => show(pieces),
     interact: async () => {
       // The shell looks for the saved files first, and here there are none.
       await pause()
-      show()
+      show(shown.later ?? pieces)
       // The person's numbers wait a moment before they are asked.
       await pause()
       await pause()
@@ -39,9 +45,7 @@ const monk = (story: Story, shown: Shown = {}): ReturnType<typeof defineFixture>
     },
     render: () => (
       <Full>
-        <GearLayoutChoice.Provider value={shown.layout ?? GEAR_LAYOUT}>
-          <Poe2Shell />
-        </GearLayoutChoice.Provider>
+        <Poe2Shell />
       </Full>
     )
   })
@@ -52,13 +56,23 @@ export const playingSecondSet = monk({ tab: 'playing' }, { set: 2 })
 export const playingGoal = monk({ tab: 'playing' }, { whose: 'goal' })
 export const playingNothing = monk({ tab: 'playing' }, { pieces: NO_PIECES })
 export const playingEnglish = monk({ tab: 'playing', language: 'en' })
-export const buildA = monk({ tab: 'build' }, { layout: 'A', focus: 'body' })
-export const buildB = monk({ tab: 'build' }, { layout: 'B', focus: 'body' })
-export const buildBGoal = monk(
-  { tab: 'build' },
-  { layout: 'B', whose: 'goal', set: 2, focus: 'weapon' }
+export const playingGoalEnglish = monk({ tab: 'playing', language: 'en' }, { whose: 'goal' })
+export const build = monk({ tab: 'build' }, { focus: 'body' })
+export const buildGoal = monk({ tab: 'build' }, { whose: 'goal', focus: 'body' })
+export const buildGoalSecondSet = monk({ tab: 'build' }, { whose: 'goal', set: 2, focus: 'weapon' })
+export const buildNothing = monk({ tab: 'build' }, { pieces: NO_PIECES })
+export const buildEnglish = monk({ tab: 'build', language: 'en' }, { focus: 'body' })
+export const buildGoalEnglish = monk(
+  { tab: 'build', language: 'en' },
+  { whose: 'goal', focus: 'body' }
 )
-export const buildANothing = monk({ tab: 'build' }, { layout: 'A', pieces: NO_PIECES })
-export const buildBNothing = monk({ tab: 'build' }, { layout: 'B', pieces: NO_PIECES })
-export const buildAEnglish = monk({ tab: 'build', language: 'en' }, { layout: 'A', focus: 'body' })
-export const buildBEnglish = monk({ tab: 'build', language: 'en' }, { layout: 'B', focus: 'body' })
+// Pieces kept by an older version: the staff where the dagger goes, or taken off by it.
+export const weaponMoved = monk(
+  { tab: 'build' },
+  { pieces: STAFF_IN_FIRST, later: STAFF_IN_SECOND, set: 2 }
+)
+export const weaponAsked = monk({ tab: 'build' }, { pieces: STAFF_DISPLACED, set: 2 })
+export const weaponAskedEnglish = monk(
+  { tab: 'build', language: 'en' },
+  { pieces: STAFF_DISPLACED, set: 2 }
+)

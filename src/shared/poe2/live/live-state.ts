@@ -315,8 +315,13 @@ export type Poe2LiveApi = {
   wear: (pieces: readonly WornPiece[], of: string | null) => Promise<OwnPieces>
   undoWear: (of: string | null) => Promise<OwnPieces>
   /** The piece just put in its place is in the place `to`: what was in each one before comes back. One
-   *  undo takes both back. */
-  rightPlace: (piece: WornPiece, to: OwnPlace, of: string | null) => Promise<OwnPieces>
+   *  undo takes both back. `isAlone`: it only goes there, and leaves its place empty. */
+  rightPlace: (
+    piece: WornPiece,
+    to: OwnPlace,
+    of: string | null,
+    isAlone?: boolean
+  ) => Promise<OwnPieces>
   /** Leaves these places to the build's own pieces; `undoWear` puts them back. */
   takeOff: (slots: readonly OwnPlace[], of: string | null) => Promise<OwnPieces>
   /** Says whose the pieces with nobody are. */

@@ -180,7 +180,7 @@ export const POE2_ALLOWED_PRELOAD_API: Readonly<Record<string, readonly string[]
   // skills that were on the screen, kept beside what was read so that it is not shown again.
   // `numbers` takes nothing and measures the person as they are now; `wear` keeps the pieces they
   // pressed "I'm wearing it" on, `undoWear` takes the last change back, `rightPlace` passes one of
-  // them to another place of its kind, and `takeOff` takes only names of places. `givePieces` says which character the pieces kept without one are of, by the ids main gave,
+  // them to another place of its kind, alone or with what it took the place of coming back, and `takeOff` takes only names of places. `givePieces` says which character the pieces kept without one are of, by the ids main gave,
   // `forgetPieces` takes nothing and forgets those of all, and `movePieces` takes two of those ids and the
   // name of a place, to pass a piece to the right character. None of them touches the build.
   poe2Live: [

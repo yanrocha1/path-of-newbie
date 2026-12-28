@@ -3,6 +3,7 @@ import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import type { CopiedItemCard, CopiedHead } from '../../../../shared/poe2/copied-item'
 import { NO_PIECES, usualPlaces } from '../../../../shared/poe2/live'
+import bigBuild from '../build/big-planner-build.fixture-data.json'
 import { useBuild } from '../build/current-build'
 import { copiedCard } from '../copied-item/copied-item.fixture'
 import { useCopiedItem } from '../copied-item/copied-item-store'
@@ -13,6 +14,7 @@ import { usePieceDraft } from './piece-draft'
 import { PieceCheck, placed } from './PieceCheck'
 import { WearCopied } from './WearCopied'
 
+const BIG = bigBuild as unknown as Poe2Build
 const wear = vi.fn(async () => ({ ...NO_PIECES, canUndo: true }))
 const takeOff = vi.fn(async () => ({ worn: [], canUndo: true }))
 const undo = vi.fn(async () => ({ worn: [], canUndo: false }))
@@ -96,7 +98,7 @@ it('says in the check that a piece is not identified', () => {
 })
 
 it('lets the person say on which hand the ring is, so that the other one kept stays', () => {
-  useBuild.setState({ build: {} as Poe2Build })
+  useBuild.setState({ build: BIG })
   const kept = (['Ring 1', 'Ring 2'] as const).map((slot) => ({
     slot,
     name: `Old ${slot}`,
@@ -156,7 +158,7 @@ it('says of a piece in English too that a line of it is not counted, once the en
 })
 
 it('never keeps two weapons no one can hold together: the last copied one stays', () => {
-  useBuild.setState({ build: {} as Poe2Build })
+  useBuild.setState({ build: BIG })
   useCopiedItem.setState({ state: { on: true, broken: false, card: null } })
   render(<PieceCheck />)
   for (const kind of ['bow', 'quiver', 'helmet', 'shield'] as const) {

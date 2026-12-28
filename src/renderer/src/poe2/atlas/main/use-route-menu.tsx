@@ -7,6 +7,7 @@ import { AtlasPlanImport } from '../AtlasPlanImport'
 import { changeAtlas } from '../atlas-progress'
 import { isRecommended, useRecommended } from '../atlas-recommended'
 import { followRecommended } from '../atlas-routes'
+import { ApartLines, pointsApart } from '../OptionsApart'
 import { copyPlan } from '../copy-plan'
 import { useAtlasWords } from '../use-atlas-words'
 import type { MenuEntry } from './MainMenu'
@@ -18,6 +19,7 @@ export function useRouteMenu(props: {
   file: AtlasPackage
   onDraw: () => void
   onBuild: () => void
+  onOpen: (id: number) => void
 }): { readonly entries: readonly MenuEntry[]; readonly copied: 'yes' | 'no' | null } {
   const { t } = useText()
   const { open, close } = useDialog()
@@ -25,11 +27,28 @@ export function useRouteMenu(props: {
   const spoilers = usePoe2Preferences((state) => state.spoilers)
   const recommended = useRecommended()
   const [copy, setCopy] = useState<{ of: AtlasPlan; went: boolean } | null>(null)
-  const { atlas, file, onDraw, onBuild } = props
-  const { tree, plan, placed, parts, options } = atlas
+  const { atlas, file, onDraw, onBuild, onOpen } = props
+  const { tree, plan, placed, parts, options, numbers } = atlas
+  const about = { tree, progress: { placed, options }, parts }
+  const apart = pointsApart(about).length
   const entry = (isThere: unknown, label: string, run: () => void): readonly MenuEntry[] =>
     isThere ? [{ label, run }] : []
   const entries = [
+    ...entry(apart > 0, t('atlasApartCount', { n: apart }), () =>
+      open({
+        title: t('atlasOptionApart'),
+        body: (
+          <ApartLines
+            {...about}
+            numbers={numbers}
+            onOpen={(id) => {
+              close()
+              onOpen(id)
+            }}
+          />
+        )
+      })
+    ),
     ...entry(recommended && !(plan && isRecommended(plan)), t('atlasUseRecommended'), () =>
       followRecommended(tree.id)
     ),

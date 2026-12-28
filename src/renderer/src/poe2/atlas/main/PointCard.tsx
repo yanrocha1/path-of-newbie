@@ -81,7 +81,13 @@ function usePointPlace({ atlas, node }: About): string {
 }
 
 /** One point of the main tree: what it is, what to choose in it and how to mark it. */
-export function PointCard(props: About & { onClose?: () => void }): React.JSX.Element {
+export function PointCard(
+  props: About & {
+    isListed: boolean
+    onList: (isListed: boolean) => void
+    onClose?: (() => void) | undefined
+  }
+): React.JSX.Element {
   const { t } = useText()
   const { pointTitle } = useAtlasWords()
   const { atlas, node, onClose } = props
@@ -104,10 +110,12 @@ export function PointCard(props: About & { onClose?: () => void }): React.JSX.El
           </button>
         ) : null}
       </header>
-      <h2 lang={node.name ? tree.language : undefined}>{pointTitle(node, numbers.get(node.id))}</h2>
-      <div className="main-words">
+      <h2 tabIndex={-1} lang={node.name ? tree.language : undefined}>
+        {pointTitle(node, numbers.get(node.id))}
+      </h2>
+      <div className="main-words" key={node.id}>
         {/* Before what the point does: in a low window what comes after may be out of sight. */}
-        <PointChoice key={node.id} atlas={atlas} node={node} />
+        <PointChoice atlas={atlas} node={node} isOpen={props.isListed} onOpen={props.onList} />
         <ul className="atlas-effects" lang={tree.language}>
           {node.stats.map((line) => (
             <li key={line}>{line}</li>

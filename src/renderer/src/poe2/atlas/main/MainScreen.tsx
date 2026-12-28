@@ -10,6 +10,7 @@ import { toggledDraft, type AtlasDraft } from '../atlas-draft'
 import { changeAtlas, editedPlan } from '../atlas-progress'
 import { MainGuide } from './MainGuide'
 import { MainMap, type MainMapControls } from './MainMap'
+import { useEscape } from './use-escape'
 import { useMainAtlas } from './use-main-atlas'
 import { useRouteMenu } from './use-route-menu'
 
@@ -24,6 +25,14 @@ export function MainScreen({ tree, file }: { tree: AtlasTree; file: AtlasPackage
   const [making, setMaking] = useState<Making>(null)
   const atlas = useMainAtlas(tree)
   const { plan, placed, options, parts, steps, next, done } = atlas
+  const [had, setHad] = useState(placed)
+  if (had !== placed) {
+    setHad(placed)
+    // Marked by the person or by the game: what comes now is the next one.
+    if (openId !== null && placed.includes(openId) && !had.includes(openId)) {
+      setOpenId(null)
+    }
+  }
   const isAsking = making?.kind === 'build'
   const built = useBuildRoute(tree, file.segments, { placed, options }, isAsking)
   const draft = making?.kind === 'draft' ? making.draft : null
@@ -35,6 +44,14 @@ export function MainScreen({ tree, file }: { tree: AtlasTree; file: AtlasPackage
   )
   const { scene, numbers } = useMainAtlas(tree, drawn)
   const stop = (): void => setMaking(null)
+  // The next point has its card without being opened.
+  const show = (id: number): void => setOpenId(id === next?.id && !making ? null : id)
+  const openPoint = (id: number): void => {
+    show(id)
+    map.current?.center(id)
+  }
+  useEscape(making !== null, stop)
+  useEscape(openId !== null, () => setOpenId(null))
   const setDraft = (made: AtlasDraft): void => setMaking({ kind: 'draft', draft: made })
   const save = (made: typeof plan, more?: { passed: readonly number[] }): void => {
     changeAtlas(tree.id, { plan: made, ...more })
@@ -48,7 +65,8 @@ export function MainScreen({ tree, file }: { tree: AtlasTree; file: AtlasPackage
       setOpenId(null)
       setDraft({ name: null, steps: linkedPoints(tree, ids, placed) })
     },
-    onBuild: () => setMaking({ kind: 'build' })
+    onBuild: () => setMaking({ kind: 'build' }),
+    onOpen: openPoint
   })
   return (
     <div className="main-body">
@@ -57,7 +75,11 @@ export function MainScreen({ tree, file }: { tree: AtlasTree; file: AtlasPackage
         nextId={next?.id}
         openId={openId}
         onPress={(id) => {
-          setOpenId(id === openId && !making ? null : id)
+          if (id === openId && !making) {
+            setOpenId(null)
+          } else {
+            show(id)
+          }
           if (draft) {
             setDraft(toggledDraft(tree, draft, id, placed))
           }
@@ -70,10 +92,7 @@ export function MainScreen({ tree, file }: { tree: AtlasTree; file: AtlasPackage
         atlas={atlas}
         openId={openId}
         onClose={() => setOpenId(null)}
-        onOpen={(id) => {
-          setOpenId(id)
-          map.current?.center(id)
-        }}
+        onOpen={openPoint}
         entries={entries}
         copied={copied}
         making={

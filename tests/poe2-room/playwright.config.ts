@@ -19,9 +19,13 @@ export default defineConfig({
     baseURL: PAGES,
     headless: true,
     contextOptions: { reducedMotion: 'reduce' },
-    launchOptions: process.env.ORCA_FIXTURES_BROWSER
-      ? { executablePath: process.env.ORCA_FIXTURES_BROWSER }
-      : undefined
+    launchOptions: {
+      ...(process.env.ORCA_FIXTURES_BROWSER
+        ? { executablePath: process.env.ORCA_FIXTURES_BROWSER }
+        : {}),
+      // With the scrollbars the person sees, which take their own room.
+      ...(process.env.POE2_ROOM_BARS ? { ignoreDefaultArgs: ['--hide-scrollbars'] } : {})
+    }
   },
   webServer: {
     command: `${vite('build')} && ${vite('preview')}`,

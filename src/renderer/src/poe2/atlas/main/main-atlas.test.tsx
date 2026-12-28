@@ -233,3 +233,107 @@ it('says the second suggestion once, apart from the reason', async () => {
     'Já limpa mapas sem morrer? Pegue a 2. Os suportes de linhagem são para vender.'
   )
 })
+
+const open = async (id: number): Promise<void> => {
+  fireEvent.click(button('Árvore inteira'))
+  await frames()
+  await press(at(id))
+}
+const placeFirst = (count: number): Promise<void> =>
+  act(async () => changeAtlas('main', { placed: ROUTE.slice(0, count) }))
+const escape = async (): Promise<void> => {
+  fireEvent.keyDown(document.activeElement ?? document.body, { key: 'Escape' })
+  await frames()
+}
+
+it('goes on to the next point once the open one is marked, by the person or by the game', async () => {
+  const next = scene().points.find(({ planned }) => planned === 'next')!.node.id
+  await open(next)
+  fireEvent.click(button('Já coloquei'))
+  await frames()
+  expect(treeProgress('main').placed).toContain(next)
+  expect(screen.queryByRole('button', { name: 'Tirar este ponto' })).toBeNull()
+  expect(place()).toMatch(/^Próximo/)
+
+  const after = ROUTE.filter((id) => !treeProgress('main').placed.includes(id))
+  await open(after[1]!)
+  expect(place()).not.toMatch(/^Próximo/)
+  await gameTakes(after[1]!)
+  expect(place()).toMatch(/^Próximo/)
+
+  // One that was placed before stays open: this is how it is taken out.
+  await open(next)
+  button('Tirar este ponto')
+})
+
+it('says the tree is complete only when it is', async () => {
+  const short = { ...recommendedPlan(both.en, 'pt')!, name: { text: 'Curta', safe: true as const } }
+  const parts = [{ ...short.parts[0]!, steps: planSteps(short).slice(0, 22) }]
+  const points = parts[0]!.steps.map(({ point }) => point)
+  await act(async () =>
+    changeAtlas('main', { plan: { ...short, origin: 'imported', parts }, placed: points })
+  )
+  expect(heading()).toBe('Rota concluída')
+  screen.getByText(
+    `Os ${points.filter(paid).length} pontos da rota estão no lugar. A árvore ainda tem outros.`
+  )
+  fireEvent.click(button('Usar a ordem recomendada'))
+  await frames()
+  // What was placed counts, though this route starts after it.
+  expect(place()).toBe(`Próximo · ${points.filter(paid).length + 1} de 75`)
+  await placeFirst(ROUTE.length)
+  expect(heading()).toBe('Árvore completa')
+})
+
+/** An extra tablet, for weaker ones. */
+const TABLET = 45829
+it('says all an option does, and that something of it is hidden', async () => {
+  await act(async () => usePoe2Preferences.setState({ spoilers: false }))
+  await open(TABLET)
+  const chosen = document.querySelector('.main-choice')!
+  expect(chosen.textContent).toContain('Uma tábua adicional pode ser usada')
+  expect(chosen.textContent).toContain(
+    'Efeito dos modificadores explícitos das tábuas reduzido em 25%'
+  )
+  fireEvent.click(button('Ver as outras'))
+  const [, second, third] = [...document.querySelectorAll('.main-options li')]
+  for (const one of [second!, third!]) {
+    expect(one.textContent).toContain('Tem algo da história aqui, então fica escondido.')
+    expect(one.textContent).not.toMatch(/cidadela/)
+  }
+})
+
+it('closes one thing at a time with Esc, and never leaves the focus on the page', async () => {
+  await open(ESSENCES)
+  const others = button('Ver as outras')
+  others.focus()
+  fireEvent.click(others)
+  await escape()
+  expect(document.querySelector('.main-options')).toBeNull()
+  expect(heading()).toBe('Radiestesia de Essência')
+  button('Fechar').focus()
+  await escape()
+  expect(place()).toMatch(/^Próximo/)
+  expect(document.activeElement).toBe(document.querySelector('.point-card h2'))
+
+  await placeFirst(ROUTE.indexOf(ESSENCES))
+  fireEvent.click(button('Ver as outras'))
+  const option = document.querySelector<HTMLElement>('.main-options li:last-child button')!
+  option.focus()
+  fireEvent.click(option)
+  expect(document.activeElement?.textContent).toMatch(/^Ver a/)
+
+  fireEvent.click(button('Mais'))
+  fireEvent.click(screen.getByRole('menuitem', { name: 'Mudar rota' }))
+  await frames()
+  expect(document.activeElement?.tagName).toBe('INPUT')
+  await escape()
+  expect(document.querySelector('.atlas-draft')).toBeNull()
+  expect(document.activeElement).toBe(document.querySelector('.point-card h2'))
+})
+
+it('lists the next point under another that is open', async () => {
+  const next = heading()
+  await open(ESSENCES)
+  expect(document.querySelector('.main-then li span')!.textContent).toBe(next)
+})

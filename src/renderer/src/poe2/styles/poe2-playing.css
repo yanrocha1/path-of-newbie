@@ -920,10 +920,12 @@
     font-size: max(12.5px, 0.68em);
     font-weight: 450;
   }
-  /* A line of its own: its label can be long. */
+  /* A line of its own: its label can be long, and it must not widen the columns. */
   .pl-numbers [data-gesture='damage'] {
     grid-column: 1 / -1;
     display: flex;
+    width: 0;
+    min-width: 100%;
     align-items: baseline;
     gap: 0.7em;
   }

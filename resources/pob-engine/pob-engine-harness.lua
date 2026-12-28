@@ -481,6 +481,12 @@ local function unrecognised(build)
 	return found
 end
 
+-- poe2: PoB hits with the bare hands when a group has no skill left, as when the person's level does not allow its gem.
+-- Nobody chose that. Not local: a Lua file has room for no more of those.
+function isPunch(skill)
+	return skill ~= nil and skill.activeEffect.grantedEffect.id == "MeleeUnarmedPlayer"
+end
+
 local function extractCalculatedStats(build)
 	local o = build.calcsTab and build.calcsTab.mainOutput or {}
 	local env = build.calcsTab and build.calcsTab.mainEnv
@@ -510,7 +516,7 @@ local function extractCalculatedStats(build)
 	end
 	local minionOut = env and env.minion and o.Minion or nil
 	local useMinionOffence = minionOut ~= nil and (deals(minionOut) or not deals(o))
-	local off = useMinionOffence and minionOut or o
+	local off = isPunch(ms) and {} or useMinionOffence and minionOut or o
 
 	return {
 		kind = "calculated-now",
@@ -2750,7 +2756,7 @@ end
 
 -- poe2: PoB leaves the set asked for when the main skill does not work with it. Only for this answer, the strongest
 -- skill that works there goes in its place; without any, the answer says which set it is of. The attack a weapon
--- brings by itself only holds the place, for the other numbers: nobody chose it, so its damage is not told.
+-- brings by itself, or the punch, only holds the place, for the other numbers: nobody chose it, so its damage is not told.
 local function snapshotWith(build, set)
 	-- A guide lists as a gem the skill of an item or of the tree: it is there only while they are, which then bring one too.
 	local function isAtHand(group)
@@ -2768,8 +2774,12 @@ local function snapshotWith(build, set)
 			if group.source == "Default Attack" then
 				bare = bare or index
 			elseif isAtHand(group) then
-				local damage = measureGroup(build, index).damage
-				if damage > most then best, most = index, damage end
+				local read = measureGroup(build, index)
+				if isPunch(read.skill) then
+					bare = bare or index
+				elseif read.damage > most then
+					best, most = index, read.damage
+				end
 			end
 		end
 	end
@@ -2802,8 +2812,8 @@ function api_recalc(jsonPayload)
 		local set = jsonPayload and (dkjson.decode(jsonPayload) or {}).weaponSet
 		local env = build.calcsTab.mainEnv
 		local main = env.player.mainSkill
-		-- Idle: the main skill does not work with the weapons in hand.
-		local isIdle = main and main.activeEffect.statSet.skillFlags.disable
+		-- Idle: the main skill does not work with the weapons in hand, or there is none.
+		local isIdle = main and (isPunch(main) or main.activeEffect.statSet.skillFlags.disable)
 		if set and (env.weaponSet ~= set or isIdle) then return snapshotWith(build, set) end
 		return buildSnapshot(build)
 	end)

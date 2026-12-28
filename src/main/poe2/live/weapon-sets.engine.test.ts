@@ -82,11 +82,12 @@ describe.runIf(process.platform === 'win32' || ELSEWHERE)('the numbers of each s
     service: PobEngineService,
     weaponSet: WeaponSet,
     pieces = WORN,
-    mainSocketGroup?: number
+    mainSocketGroup?: number,
+    level = 90
   ) => {
     const found = await ownNumbers(service)(
       { ...STAGE, weaponSet, ...(mainSocketGroup !== undefined && { mainSocketGroup }) },
-      { level: 90, taken: [44683], className: 'monk', pieces, points }
+      { level, taken: [44683], className: 'monk', pieces, points }
     )
     if (found.status !== 'calculated') {
       throw new Error(found.reason)
@@ -189,6 +190,34 @@ describe.runIf(process.platform === 'win32' || ELSEWHERE)('the numbers of each s
     const { stats } = await own(other, 2, [sword], 2)
     expect(stats.phase.mainSkill).toBe('Comet')
     expect(shownNumbers(stats).damage).toBeGreaterThan(0)
+  }, 60_000)
+
+  it('never tell a punch as the damage, whatever the level leaves of the gems', async () => {
+    const group = (...gems: string[]): string =>
+      `<Skill enabled="true" mainActiveSkill="1">${gems.join('')}</Skill>`
+    const support = gem('Controlled Destruction', 'ControlledDestruction').replace(
+      'Skill',
+      'Support'
+    )
+    // At these levels of the two only the support is left, and the engine punches in its place.
+    const ahead = group(gem('Comet', 'Comet'), support)
+    const unsuited = group(gem('Falling Thunder', 'FallingThunder'))
+    const contagion = group(gem('Contagion', 'Contagion'))
+    const dagger: WornPiece[] = [{ slot: 'Weapon 1', text: copied('Daggers', 'Glass Shank', LEFT) }]
+    const of = (groups: string) => opened(build(groups).replace(gem('Spark', 'Spark'), ''))
+    const allowed = await of(unsuited + ahead + contagion)
+    const none = await of(unsuited + ahead)
+    for (const level of [5, 8, 9]) {
+      // The main skill: one the dagger does not suit, and one ahead of the level.
+      for (const main of [2, 3]) {
+        const { stats } = await own(allowed, 1, dagger, main, level)
+        expect(stats.phase.mainSkill).toBe('Contagion')
+        expect(shownNumbers(stats).damage).toBeGreaterThan(0)
+        const nothing = (await own(none, 1, dagger, main, level)).stats
+        expect(shownNumbers(nothing).damage).toBeUndefined()
+        expect(told(nothing)).toMatchObject({ set: 1, shield: 20 })
+      }
+    }
   }, 60_000)
 
   it('leave the stage on the screen as it was', async () => {

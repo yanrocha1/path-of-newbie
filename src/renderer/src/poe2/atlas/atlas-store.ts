@@ -180,24 +180,30 @@ const namesOf = ({ exact }: AtlasOwner, id: string): Record<string, string> =>
   Object.fromEntries(exact.map((name) => [name, id]))
 
 /** Ties the build on the screen to its Atlas. A guess is kept as one, so the person can undo it. */
-function keepFor(owner: AtlasOwner | null, id: string, atlas: KeptAtlas): void {
+function keepFor(
+  owner: AtlasOwner | null,
+  id: string,
+  atlas: KeptAtlas,
+  more: Partial<KeptPoints> = {}
+): void {
   if (isAtlasInDoubt(id)) {
     return
   }
   const store = useAtlasStore.getState()
   if (!owner) {
-    save({ atlases: { ...store.atlases, [id]: atlas } })
+    save({ atlases: { ...store.atlases, [id]: atlas }, ...more })
     return
   }
   const { level = owner.level } = atlas
   const kept = { ...atlas, level: Math.max(level, owner.level) }
   const [name] = owner.exact
   const isGuess = name !== undefined && resolveAtlas(store, owner, otherNames()).isGuess === true
-  saveTied(id, {
+  const tied = {
     atlases: { ...store.atlases, [id]: atlas.label ? kept : { ...kept, label: newLabel(owner) } },
     of: { ...store.of, ...namesOf(owner, id) },
     guessed: isGuess ? { ...store.guessed, [name]: level } : store.guessed
-  })
+  }
+  save({ ...withoutEmpty(tied, id), ...more })
 }
 
 type Tied = Pick<AtlasStore, 'atlases' | 'of' | 'guessed'>
@@ -221,6 +227,12 @@ function newLabel({ label }: AtlasOwner): string {
 export function changeKept(change: (atlas: KeptAtlas) => KeptAtlas): void {
   const changed = { ...change(currentAtlas()), at: new Date().toISOString() }
   keepFor(currentOwner(), currentAtlasId(), changed)
+}
+
+/** What the game marked by itself: it is not the person coming back after "forget me". */
+export function changeByGame(trees: KeptAtlas['trees']): void {
+  const { untold } = useAtlasStore.getState()
+  keepFor(currentOwner(), currentAtlasId(), { ...currentAtlas(), trees }, { untold })
 }
 
 /** Ties the build to the Atlas it opened with, so the next build does not take the same one. */

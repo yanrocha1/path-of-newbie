@@ -10,6 +10,7 @@ import { currentPlace } from '../chat/chat-place'
 import { usePoe2Preferences } from '../preferences/preferences-store'
 import { useAtlasData } from './atlas-data'
 import { treeProgress } from './atlas-progress'
+import { aboutPlayer } from './atlas-recommended'
 import { canGoBack, goBack, offerRoute, putInUse } from './atlas-routes'
 import { atlasOnDisk, currentAtlas, currentAtlasId } from './atlas-store'
 import { treeAsked } from './route-words'
@@ -125,7 +126,9 @@ export async function answerAi({
   }
   const { language } = usePoe2Preferences.getState()
   const isSafe = safeIn(now.both)
-  const made = routeFromWish({ ...now, english: now.both.en, language, isSafe }, wish, only?.id)
+  const about = aboutPlayer()
+  const around = { ...now, english: now.both.en, language, isSafe, about }
+  const made = routeFromWish(around, wish, only?.id)
   if (!made.ok) {
     return no('Nothing was changed.', made.told)
   }

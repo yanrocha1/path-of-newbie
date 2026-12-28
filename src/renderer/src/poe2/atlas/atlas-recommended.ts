@@ -9,6 +9,10 @@ import {
   type NowInTree
 } from '../../../../shared/poe2/atlas-tools/ready-routes'
 import { formerNames } from '../../../../shared/poe2/atlas-tools/atlas-words'
+import { gearAttribute } from '../../../../shared/poe2/atlas-tools/gear-attribute'
+import type { AboutPlayer } from '../../../../shared/poe2/atlas-tools/recommended-options'
+import { useBuild } from '../build/current-build'
+import { usePrices } from '../prices/prices-store'
 import { usePoe2Preferences } from '../preferences/preferences-store'
 import { useAtlasData } from './atlas-data'
 import type { TreeState } from './atlas-saved'
@@ -17,26 +21,52 @@ import type { KeptAtlas } from './atlas-whose'
 // Everybody fills the whole main tree, so its route is there from the start, with nobody asking. It is
 // written on this PC only once the person does something with it.
 
-let last: { of: AtlasPackage; language: AppLanguage; plan: AtlasPlan | null } | undefined
+type For = Omit<AboutPlayer, 'now'> & { readonly of: AtlasPackage; readonly language: AppLanguage }
+let last: (For & { readonly plan: AtlasPlan | null }) | undefined
 
-function fresh(of: AtlasPackage, language: AppLanguage): AtlasPlan | null {
-  if (last?.of !== of || last.language !== language) {
-    last = { of, language, plan: recommendedPlan(of, language) }
+function fresh(asked: For): AtlasPlan | null {
+  const { of, language, prices, attribute } = asked
+  if (
+    last?.of !== of ||
+    last.language !== language ||
+    last.prices !== prices ||
+    last.attribute !== attribute
+  ) {
+    const about = { prices, attribute, now: Date.now() }
+    last = { ...asked, plan: recommendedPlan(of, language, undefined, about) }
   }
   return last.plan
+}
+
+/** What decides an option and the app already has: its prices, and the gear of the build in use. */
+export function aboutPlayer(): AboutPlayer {
+  const { build, selection } = useBuild.getState()
+  const { prices } = usePrices.getState()
+  return { prices, attribute: gearAttribute(build, selection?.itemSetId), now: Date.now() }
 }
 
 /** The recommended order for who has these points; null in an Atlas of another version. */
 export function recommendedNow(now?: NowInTree): AtlasPlan | null {
   const english = useAtlasData.getState().both?.en
   const { language } = usePoe2Preferences.getState()
-  return !english ? null : now ? recommendedPlan(english, language, now) : fresh(english, language)
+  const about = aboutPlayer()
+  if (!english) {
+    return null
+  }
+  return now
+    ? recommendedPlan(english, language, now, about)
+    : fresh({ of: english, language, prices: about.prices, attribute: about.attribute })
 }
 
 export function useRecommended(): AtlasPlan | null {
   const english = useAtlasData((state) => state.both?.en)
   const language = usePoe2Preferences((state) => state.language)
-  return useMemo(() => (english ? fresh(english, language) : null), [english, language])
+  const prices = usePrices((state) => state.prices)
+  const attribute = useBuild(({ build, selection }) => gearAttribute(build, selection?.itemSetId))
+  return useMemo(
+    () => (english ? fresh({ of: english, language, prices, attribute }) : null),
+    [english, language, prices, attribute]
+  )
 }
 
 /** Says what the app wrote in a route in the language the app is in now. */

@@ -204,6 +204,9 @@ describe('a route from the conversation', () => {
   })
 })
 
+const IN_PT = 'Mais monstros mágicos, sem dar poder extra a eles.'
+const IN_EN = 'More magic monsters, without giving them extra power.'
+
 it('says what the app wrote in a kept route in the language the app is in now', async () => {
   // Kept on the disk in Portuguese: the order of the main tree, the app's route, and one of the AI.
   makeByApp('tree-2')
@@ -225,7 +228,7 @@ it('says what the app wrote in a kept route in the language the app is in now', 
   }
   expect(result.current).toMatchObject(inPt)
   expect(result.current.reasons.length).toBeGreaterThan(0)
-  expect(result.current.reasons.every((one) => one.startsWith('No jogo, escolha'))).toBe(true)
+  expect(result.current.reasons).toContain(IN_PT)
   const before = pointsOf('main')
   act(() => {
     usePoe2Preferences.setState({ language: 'en' })
@@ -236,7 +239,7 @@ it('says what the app wrote in a kept route in the language the app is in now', 
     name: 'Recommended order',
     all: ['Breach route', 'Recommended order', 'Rota de Fenda e Ritual']
   })
-  expect(result.current.reasons.every((one) => one.startsWith('In the game, choose'))).toBe(true)
+  expect(result.current.reasons).toContain(IN_EN)
   expect(pointsOf('main')).toEqual(before)
   expect(currentAtlas().routes?.at(-1)?.id).toBe(id)
   act(() => {

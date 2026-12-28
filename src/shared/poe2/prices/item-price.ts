@@ -116,6 +116,20 @@ export function priceOfPile(
   }
 }
 
+/** What one is worth, by its name and in the currency of the piles, only to compare them. Null without
+ *  a price of now. */
+export function worthOfPile(prices: Prices, name: string, now: number): number | null {
+  if (prices.is !== 'ready' || !prices.stacks) {
+    return null
+  }
+  const { stacks, rates, at } = prices
+  const isNow = (read: number): boolean => Math.abs(now - read) <= OLDEST_PRICE_MS
+  if (rates && Object.hasOwn(COINS, name)) {
+    return isNow(at) ? rates[COINS[name]!] / rates[stacks.currency] : null
+  }
+  return isNow(stacks.at) && Object.hasOwn(stacks.prices, name) ? stacks.prices[name]! : null
+}
+
 /** The site's short names of what people also ask for. */
 export const SHORT_NAMES: Readonly<Record<string, string>> = {
   transmute: 'Orb of Transmutation',

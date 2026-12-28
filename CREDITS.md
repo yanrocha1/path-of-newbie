@@ -51,6 +51,7 @@ A parte feita para o Path of Newbie é de yanrocha1 e gabrielaguiar96, com a lic
 
 - **Artes da árvore:** `src/renderer/src/poe2/assets/game-art`, convertidas das folhas da versão 0.28.0 do Path of Building (`config/scripts/poe2/generate-game-art.py`).
 - **Árvores do Atlas:** `resources/poe2-atlas` e os emblemas das mecânicas, do RePoE (https://github.com/repoe-fork/poe2, sem licença declarada, `config/scripts/poe2/generate-atlas.mjs`).
+- **Opções dos pontos do Atlas, o que cada ponto pede e os códigos do registro:** `config/scripts/poe2/atlas-options`, juntados às árvores do Atlas. Os textos são da Grinding Gear Games, lidos uma vez do PoE2DB (https://poe2db.tw) em 27/12/2026. O app não consulta esse site.
 - **Ícones dos pontos do Atlas:** `atlas-128.webp` e `atlas-88.webp`, copiados do exile.sh (https://github.com/natedunn/exile.sh, código sob licença MIT) e, um deles, do PoE2DB (https://poe2db.tw).
 - As artes, os nomes e os textos pertencem à Grinding Gear Games. Origem exata de cada arquivo em [NOTICE](./NOTICE).
 

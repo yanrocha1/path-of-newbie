@@ -66,6 +66,8 @@ const { newQuestion, writeNewQuestion } = await import('./new-question')
 const { useBuild } = await import('../build/current-build')
 const { selectChat } = await import('./chat-selection')
 const { useAiAccess } = await import('../access/ai-access-store')
+const { withMain } = await import('./chat-builds')
+const { atlasOwner } = await import('../atlas/atlas-owner')
 const claude = aiById('claude')
 const MESSAGE = { text: 'E agora?', prints: [] }
 
@@ -374,5 +376,47 @@ it('begins in the build on the screen while the message of another one is still 
   expect(now()).toMatchObject({ status: 'starting', opening: other })
   await showBuild(made('Witch'))
   expect(now()).toMatchObject({ status: 'starting', opening: MESSAGE })
+  await showBuild(null)
+})
+
+it('sends once, and thinks, while the app is in doubt of which build the conversation is', async () => {
+  const doubted = { ...made('Witch'), character: { ...made('Witch').character, level: 5 } }
+  const known = withMain(
+    usePoe2Preferences.getState().chatBuilds,
+    atlasOwner(made('Witch') as never),
+    {
+      id: 'before',
+      ai: 'claude',
+      sessionId: 'chat-before'
+    }
+  )
+  usePoe2Preferences.setState({ chatBuilds: known })
+  await showBuild({ ...doubted, source: { ...doubted.source, importedAt: 'later' } })
+  writeNewQuestion(MESSAGE.text)
+  const { now, settle } = await begin()
+  // Saving the conversation gives the build a place of its own.
+  expect(now()).toMatchObject({ status: 'starting', opening: MESSAGE })
+  await act(async () => now().start(MESSAGE, {} as never))
+  expect(mocks.begin).toHaveBeenCalledOnce()
+  await settle({ kind: 'failed', error: new Error('refused') })
+  expect(now()).toMatchObject({ status: 'failed', opening: null })
+  await showBuild(null)
+})
+
+it('sends again after a build that took too long to be read', async () => {
+  vi.useFakeTimers()
+  useBuild.setState({ build: null, loaded: false })
+  usePoe2Preferences.setState({ character: 'build' })
+  const { result } = renderHook(() => useCompanionChat(claude))
+  await act(async () => result.current.start(MESSAGE, {} as never))
+  await act(() => vi.advanceTimersByTimeAsync(50_000))
+  expect(result.current.status).toBe('failed')
+  await showBuild(made('Witch'))
+  await act(() => vi.advanceTimersByTimeAsync(1000))
+  expect(result.current.status).not.toBe('starting')
+  mocks.begin.mockReturnValue({ sessionId: 'again', settlement: new Promise(() => {}) })
+  await act(async () => result.current.start(MESSAGE, {} as never))
+  await act(() => vi.advanceTimersByTimeAsync(1000))
+  expect(mocks.begin).toHaveBeenCalledOnce()
   await showBuild(null)
 })

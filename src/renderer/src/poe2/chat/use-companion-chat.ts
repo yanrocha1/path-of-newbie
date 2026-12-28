@@ -157,17 +157,18 @@ export function useCompanionChat(ai: AiEntry): CompanionChat {
     launching.current.add(at)
     conversationBegins()
     put(at, { status: 'starting', opening: message })
-    void placeKnown().then(() => {
-      const known = newQuestionScope()
-      if (known !== at) {
-        // Asked before the saved build was read: it is of that build.
-        put(at, NO_LAUNCH)
-        put(known, { status: 'starting', opening: message })
-        launching.current.delete(at)
-        launching.current.add(known)
-        at = known
+    const follow = (): void => {
+      const now = newQuestionScope()
+      if (now === at || !launching.current.has(at)) {
+        return
       }
-    })
+      put(at, NO_LAUNCH)
+      put(now, { status: 'starting', opening: message })
+      launching.current.delete(at)
+      launching.current.add(now)
+      at = now
+    }
+    void placeKnown().then(follow)
     let shownByChat = false
     try {
       const ready = await readyToLaunch(ai, message.text, goesOnFrom)
@@ -204,6 +205,7 @@ export function useCompanionChat(ai: AiEntry): CompanionChat {
       })
       noteFrom(wordsAlone(message.text))
       const askedIn = newQuestionScope()
+      follow()
       conversationExists(handle.sessionId)
       selectChat(ai.id, { kind: 'main' })
       if (follows !== null && follows === mainId) {

@@ -17,6 +17,8 @@ export type StructuredAgentSessionLiveOptions = AgentSessionOptionsResult & {
   catalogListing?: AgentModelCatalogLiveListing
   /** The running CLI cannot change effort mid-chat, whatever its catalog lists. */
   effortFixed?: true
+  /** poe2: the picked effort the running CLI lowered in silence, and the model it was picked with. */
+  refusedEffort?: { model: string | undefined; effort: string }
 }
 
 export type StructuredAgentSessionRestingOptions = Pick<
@@ -76,6 +78,19 @@ export function structuredAgentSessionCapabilityView(
       (row) => row.serviceTiers?.map((tier) => tier.value) ?? []
     )
   }
+}
+
+/** poe2: the saved choices without an effort the running CLI lowered; a pick made since stays. */
+export function structuredAgentSessionTakenOptions(
+  live: StructuredAgentSessionLiveOptions | null,
+  saved: Readonly<Record<string, string>>
+): Readonly<Record<string, string>> {
+  const { effort, ...others } = saved
+  const refused = live?.refusedEffort
+  return refused?.effort === effort &&
+    [undefined, refused?.model, live?.current.model].includes(saved.model)
+    ? others
+    : saved
 }
 
 export function confirmedCurrentOptions(

@@ -158,6 +158,38 @@ Implicits: 0
     })
   })
 
+  // The engine picks a choice by itself, and drops what hangs from one: the card reads the text.
+  it.each([
+    ['Deadeye', 'Ranger', 2, 1, '50459,46990', 'Gathering Winds', undefined],
+    ['Abyssal Lich', 'Witch', 1, 4, '54447,23710', 'Umbral Well', undefined],
+    ['Pathfinder', 'Ranger', 2, 2, '50459,1583', 'Path of the Sorceress', undefined],
+    ['Acolyte of Chayula', 'Monk', 10, 3, '74', 'Lucid Dreaming', undefined],
+    ['Deadeye', 'Ranger', 2, 1, '50459,46990,3987,30', 'Called Shots', ['Gathering Winds']]
+  ])(
+    'reads the points of the %s as they were measured, and undoes them',
+    async (name, className, classId, ascendancy, nodes, add, remove) => {
+      const build = BUILD.replace(
+        'className="Ranger"',
+        `className="${className}" ascendClassName="${name}"`
+      )
+        .replace(
+          'classId="2" ascendClassId="1"',
+          `classId="${classId}" ascendClassId="${ascendancy}"`
+        )
+        .replace(NODES.join(','), nodes)
+      await withDesk(async (desk, saved) => {
+        const checked = await desk.check(
+          requestOf({ suggestion: { kind: 'point', add, ...(remove ? { remove } : {}) } })
+        )
+        expect(checked).toMatchObject({ status: 'ready', card: { points: { ascendancy: {} } } })
+        expect(await desk.accept('swap')).toMatchObject({ status: 'accepted' })
+        expect(await saved()).not.toBe(build)
+        expect(await desk.undo('swap')).toMatchObject({ status: 'undone' })
+        expect(await saved()).toBe(build)
+      }, build)
+    }
+  )
+
   it('gives back the swaps being tried after a card borrows the engine', async () => {
     await withDesk(async (desk, _saved, service) => {
       const life = async (raw: string): Promise<number | null> => {

@@ -20,6 +20,7 @@ import { suggestedMark } from '../../../shared/poe2/notebook/suggested'
 import { documentsDesk } from '../documents/documents-desk'
 import { runDocumentTool, setDocuments } from '../documents/documents-door'
 import type { DocumentsShelf, Shelved } from '../documents/documents-shelf'
+import { noteWindow } from '../swap/swap-told'
 import { createCompanionSession, MOST_AHEAD_MS } from './companion-session'
 
 let folder: string
@@ -272,6 +273,23 @@ it('tells the plan, the swaps and what to remember again after a summary, once',
   }
   expect(await read('chat', 'e o passo 2?')).toContain('sem minions')
   expect(await read('chat', 'valeu')).toBeNull()
+})
+
+it('tells of each card that failed, once, whatever the reason and the summary', async () => {
+  const { read, launched, shorten } = session()
+  await launched('failing')
+  noteWindow('local:failing/answer-1', 'many')
+  expect(await read('failing', 'oi')).toContain('more than one swap')
+  expect(await read('failing', 'e agora?')).toBeNull()
+  noteWindow('local:failing/answer-2', 'many')
+  expect(await read('failing', 'de novo')).toContain('more than one swap')
+
+  shorten()
+  expect(await read('failing', 'e agora?')).toBeNull()
+  await launched('failing', GOING_ON)
+  expect(await read('failing', 'voltei')).toBeNull()
+  noteWindow('local:failing/answer-3', 'no-item-text')
+  expect(await read('failing', 'e esse?')).toContain('press Ctrl+C')
 })
 
 it('starts a conversation from the one before it, except what cannot be repeated', async () => {

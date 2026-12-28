@@ -4,9 +4,11 @@ import {
   readSwapBlock,
   type SwapAttribute,
   type SwapSuggestion,
+  type WindowRefusal,
   type WrittenSwap
 } from '../../../../shared/poe2/swap'
-import { placeOf } from '../check-up/check-places'
+import { isWornThere } from '../../../../shared/poe2/live/worn-place'
+import { askInConversation } from '../chat/ask-in-conversation'
 import { useGameWords } from '../game-tip/use-game-words'
 import { useText } from '../i18n/use-text'
 import { usePoe2Preferences } from '../preferences/preferences-store'
@@ -18,6 +20,7 @@ import { personItem } from './person-item'
 import {
   acceptSwap,
   checkSwap,
+  tellRefused,
   swapIdOf,
   undoSwap,
   useSwaps,
@@ -25,6 +28,7 @@ import {
 } from './swap-store'
 import { SeeInBuild } from './SeeInBuild'
 import { SwapCard } from './SwapCard'
+import { SwapExit } from './SwapExit'
 import { useSwapDecided } from './use-swap-moves'
 import { REFUSAL_TEXT, sayRefusal } from './swap-words'
 
@@ -81,12 +85,7 @@ function OneSwap(props: Found & { written: OneWritten }): React.JSX.Element | nu
   const shown = useSwaps((all) => all[id])
   // This card measures against the build: beside the numbers of what they wear it would say the opposite.
   const slot = written.ok && written.suggestion.kind === 'item' ? written.suggestion.slot : null
-  const isWorn = useOwnPieces(
-    ({ pieces }) =>
-      slot !== null &&
-      pieces.whose !== 'unsure' &&
-      pieces.worn.some((piece) => !piece.slot.endsWith(' Swap') && placeOf(piece.slot) === slot)
-  )
+  const isWorn = useOwnPieces(({ pieces }) => slot !== null && isWornThere(pieces, slot))
 
   const question = useMemo((): SwapQuestion | null => {
     if (!written.ok) {
@@ -115,6 +114,21 @@ function OneSwap(props: Found & { written: OneWritten }): React.JSX.Element | nu
       ? (shown?.answer ?? null)
       : ({ status: 'refused', reason: 'no-build' } as const)
   const refusal = answer?.status === 'refused' ? answer : null
+  // What only the window knows; a swap already accepted or undone still has its card.
+  const unseen: WindowRefusal | null = !latest
+    ? null
+    : !written.ok
+      ? written.reason
+      : !hasBuild
+        ? 'no-build'
+        : isWorn && refusal
+          ? 'worn-known'
+          : null
+  useEffect(() => {
+    if (unseen) {
+      tellRefused(id, unseen)
+    }
+  }, [id, unseen])
   if (isWorn && (refusal || !answer)) {
     return null
   }
@@ -132,10 +146,15 @@ function OneSwap(props: Found & { written: OneWritten }): React.JSX.Element | nu
   }
   const mustChoose = Boolean(card?.points?.attributes && !card.points.attribute)
   const stale = problem === 'stale' || problem === 'numbers-differ' || later === 'gone'
+  // What cannot be accepted is never called a suggested swap.
+  const title = t(refusal && !busy ? 'swapNotMade' : 'swapTitle')
+  // Accepted, and the app no longer has the way back: the AI can still suggest it.
+  const noWayBack =
+    answer?.status === 'accepted' && (isTooOld || later === 'saved' || problem === 'changed-since')
   return (
-    <section ref={box} className="poe2-swap" aria-label={t('swapTitle')} aria-busy={busy !== null}>
+    <section ref={box} className="poe2-swap" aria-label={title} aria-busy={busy !== null}>
       <header>
-        <b>{t('swapTitle')}</b>
+        <b>{title}</b>
         {card?.skill ? (
           <small>{t('swapSkill', { skill: words.name('gems', card.skill.name) })}</small>
         ) : null}
@@ -159,7 +178,7 @@ function OneSwap(props: Found & { written: OneWritten }): React.JSX.Element | nu
           : busy || !answer
             ? t('swapCalculating')
             : refusal
-              ? sayRefusal({ t }, refusal)
+              ? sayRefusal({ t }, words, refusal)
               : problem
                 ? t(REFUSAL_TEXT[problem])
                 : answer.status === 'accepted'
@@ -196,14 +215,19 @@ function OneSwap(props: Found & { written: OneWritten }): React.JSX.Element | nu
             <Icon name="undo" inherit />
             {t('undo')}
           </button>
+          {noWayBack ? (
+            <button
+              type="button"
+              className="quiet"
+              onClick={() => askInConversation(t('swapUndoWords'))}
+            >
+              {t('swapAskUndo')}
+            </button>
+          ) : null}
         </div>
       ) : null}
-      {refusal && !busy && question && RETRY.has(refusal.reason) ? (
-        <div className="swap-buttons">
-          <button type="button" className="secondary" onClick={again}>
-            {t('swapAgain')}
-          </button>
-        </div>
+      {refusal && !busy ? (
+        <SwapExit id={id} answerId={answerId} refusal={refusal} again={again} />
       ) : null}
     </section>
   )
@@ -212,6 +236,3 @@ function OneSwap(props: Found & { written: OneWritten }): React.JSX.Element | nu
 const LATER_TEXT = { gone: 'swapGone', saved: 'swapSavedOver' } as const
 
 const shortened = (text: string): string => (text.length > 240 ? `${text.slice(0, 240)}…` : text)
-
-/** Reasons that may be gone a moment later. */
-const RETRY: ReadonlySet<string> = new Set(['low-memory', 'timeout', 'engine-error', 'stale'])

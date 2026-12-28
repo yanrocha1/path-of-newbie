@@ -198,11 +198,32 @@ function Warnings(props: {
   }
   const unknown = [...SWAP_ATTRIBUTES, 'spirit' as const].filter((name) => lacks[name] === null)
   const { onlyInSet } = props.card
+  const ascendancy = points?.ascendancy
   // Those of one weapon set use the points of that set.
   const needed = points ? points.spent - points.back - (onlyInSet?.points.length ?? 0) : 0
   return (
     <>
-      {points ? (
+      {ascendancy ? (
+        <p className={ascendancy.spent > ascendancy.back ? 'swap-warning' : undefined}>
+          {t('swapAscendancyPoints', {
+            spent: ascendancy.spent,
+            back: ascendancy.back,
+            total: ascendancy.total,
+            most: ascendancy.most
+          })}{' '}
+          {ascendancy.spent > ascendancy.back
+            ? t('swapAscendancyNeeded', { n: ascendancy.spent - ascendancy.back })
+            : null}
+        </p>
+      ) : null}
+      {ascendancy?.choose.length ? (
+        <p className="swap-warning">
+          {t('swapChooseInside', {
+            list: ascendancy.choose.map((name) => pieceName({ name }, 'point', words)).join(', ')
+          })}
+        </p>
+      ) : null}
+      {points && (!ascendancy || points.spent + points.back > 0) ? (
         <p>
           {t('swapPoints', { spent: points.spent, back: points.back })}{' '}
           {needed > 0

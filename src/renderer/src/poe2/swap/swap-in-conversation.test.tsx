@@ -7,14 +7,19 @@ import { NativeChatViewTabContext } from '@/components/native-chat/pane/ownershi
 import { TooltipProvider } from '@/components/ui/tooltip'
 import type { AgentJournalRenderItem } from '../../../../shared/agent-session/journal/agent-session-journal-types'
 import { projectStructuredItemToNativeChat } from '../../../../shared/agent-session/view/structured-agent-session-projection'
-import type { SwapCard, SwapRequest } from '../../../../shared/poe2/swap'
+import type { SwapCard, SwapRefusal, SwapRequest } from '../../../../shared/poe2/swap'
 import { useBuild } from '../build/current-build'
+import { closeBring } from '../bring/bring-store'
+import { useBring } from '../bring/bring-state'
 import { CompanionSurface } from '../chat/companion-surface'
+import { newQuestion, writeNewQuestion } from '../chat/new-question'
 import { useOwnPieces } from '../live/own-pieces-store'
 import { useLive } from '../playing/live-character'
 import { usePoe2Preferences } from '../preferences/preferences-store'
+import { useShellPlace } from '../shell/shell-place'
 import { SwapOffer } from './SwapOffer'
 import { useSwaps } from './swap-store'
+import { REFUSAL_TEXT } from './swap-words'
 
 const ITEM =
   'Item Class: Rings\nRarity: Rare\nPretend Loop\nSapphire Ring\n--------\n+35 to maximum Life'
@@ -43,7 +48,9 @@ const JOURNAL = [
 
 let root: Root
 let asked: SwapRequest[]
+let told: string[][]
 beforeEach(() => {
+  told = []
   vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true)
   asked = []
   Object.assign(window, {
@@ -55,6 +62,7 @@ beforeEach(() => {
         })
       },
       poe2Swap: {
+        refused: async (...why: string[]) => void told.push(why),
         check: async (request: SwapRequest) => {
           asked.push(request)
           return {
@@ -109,7 +117,7 @@ it('waits for the whole answer, then measures the item the person pasted before 
     itemText: ITEM,
     calculate: true
   })
-  expect(document.body.textContent).toContain('Suggested swap')
+  expect(document.body.textContent).toContain('This swap could not be made')
   expect(document.body.textContent).not.toContain('poe2-swap')
 })
 
@@ -120,9 +128,42 @@ it('shows no card against the build for a place whose piece the person wears is 
   await show(false)
   expect(asked.some(({ calculate }) => calculate)).toBe(false)
   expect(document.body.textContent).toContain('Try it.')
-  expect(document.body.textContent).not.toContain('Suggested swap')
+  expect(document.querySelector('.poe2-swap')).toBeNull()
+  expect(told.map(([, why]) => why)).toEqual(['worn-known'])
   act(() => useOwnPieces.setState(before, true))
 })
+
+const REFUSALS = Object.keys(REFUSAL_TEXT) as SwapRefusal[]
+
+it.each(
+  (['pt', 'en'] as const).flatMap((language) =>
+    REFUSALS.map((reason) => [language, reason] as const)
+  )
+)(
+  'in %s, a swap refused for %s has a way out and is not called a suggestion',
+  async (language, reason) => {
+    usePoe2Preferences.setState({ language })
+    const check = vi.fn(async () => ({ status: 'refused', reason, name: 'Stone Skin' }) as const)
+    window.api.poe2Swap.check = check
+    await show(false)
+    const buttons = (): HTMLButtonElement[] => [
+      ...document.querySelectorAll<HTMLButtonElement>('.poe2-swap button')
+    ]
+    await vi.waitFor(() => expect(buttons()).toHaveLength(1))
+    expect(document.querySelector('.poe2-swap header')?.textContent).toBe(
+      language === 'pt' ? 'Não deu para fazer esta troca' : 'This swap could not be made'
+    )
+    const place = useShellPlace.getState()
+    const asks = check.mock.calls.length
+    writeNewQuestion('')
+    await act(async () => buttons()[0]?.click())
+    const wrote = newQuestion() !== ''
+    const went = useBring.getState().open
+    expect([wrote, went, check.mock.calls.length > asks].filter(Boolean)).toHaveLength(1)
+    act(closeBring)
+    useShellPlace.setState(place, true)
+  }
+)
 
 const NUMBERS = { life: 1, shield: 0, damage: 1, fire: 0, cold: 0, lightning: 0, chaos: 0 }
 const card = (level: SwapCard['level']): SwapCard => ({

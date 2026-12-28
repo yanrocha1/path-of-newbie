@@ -1,9 +1,13 @@
 import { NativeChatViewTabContext } from '@/components/native-chat/pane/ownership/native-chat-view-memory'
-import type { Poe2Build, Poe2BuildItem } from '../../../../shared/poe2/build'
 import { summariseBuild } from '../../../../shared/poe2/build/build-summary'
 import { savedSelection } from '../../../../shared/poe2/build/build-view'
 import type { Poe2CompactTree } from '../../../../shared/poe2/tree'
-import type { SwapAnswer, SwapCard, SwapSuggestion } from '../../../../shared/poe2/swap'
+import type {
+  SwapAnswer,
+  SwapCard,
+  SwapRefusal,
+  SwapSuggestion
+} from '../../../../shared/poe2/swap'
 import { defineFixture } from '../../component-fixtures/component-fixture'
 import { pretendMain } from '../playing/pretend-main.fixture-data'
 import { useBuild } from '../build/current-build'
@@ -12,6 +16,15 @@ import { usePoe2Preferences } from '../preferences/preferences-store'
 import { BuildTreeScreen } from '../screens/BuildTreeScreen'
 import { BuildScreen } from '../screens/BuildScreen'
 import { DialogProvider } from '../shell/dialog'
+import {
+  ASCENDANCY,
+  ASCENDANCY_SWAP,
+  BUILD,
+  ITEM,
+  POINT,
+  SUPPORT,
+  UNKNOWN
+} from './swap-cards.fixture-data'
 import { SwapOffer } from './SwapOffer'
 import { swapIdOf, swapTarget, useSwaps, type ShownSwap } from './swap-store'
 import '../styles/poe2-theme.css'
@@ -23,150 +36,13 @@ import '../styles/poe2-chat.css'
 import '../styles/poe2-character.css'
 import '../styles/poe2-screens.css'
 
-/** Everything here is invented. */
 const CONVERSATION = 'local:pretend'
 const TAB = { tabId: 'pretend', worktreeId: 'pretend', conversation: CONVERSATION }
-
-const numbers = { life: 1240, shield: 310, damage: 1830, fire: 62, cold: 41, lightning: 38 }
-
-const SUPPORT: SwapCard = {
-  kind: 'support',
-  slot: null,
-  skill: { name: 'Contagion', gem: 'contagion' },
-  out: [{ name: 'Swift Affliction I' }],
-  in: [{ name: 'Magnified Area II' }],
-  before: { ...numbers, chaos: 0 },
-  after: { ...numbers, chaos: 0, damage: 2105 },
-  damage: { of: 'main-skill', skill: 'Contagion', from: 'player', countsSwap: true },
-  manaCost: 0.29,
-  unread: [],
-  lacks: {},
-  points: null
-}
-
-const ITEM: SwapCard = {
-  ...SUPPORT,
-  kind: 'item',
-  slot: 'weapon',
-  skill: null,
-  out: [
-    { name: 'Dusk Branch', base: 'Withered Wand', rarity: 'RARE' },
-    { name: 'Twig Focus', base: 'Twig Focus', rarity: 'MAGIC' }
-  ],
-  in: [
-    {
-      name: 'Horror Spire',
-      base: 'Ashen Staff',
-      rarity: 'RARE',
-      lines: ['+35 to maximum Life', '+15% to Lightning Resistance', '62% increased Spell Damage']
-    }
-  ],
-  after: { life: 1275, shield: 180, damage: 2440, fire: 50, cold: 41, lightning: 53, chaos: 0 },
-  damage: { of: 'total', skill: 'Contagion', from: 'player', countsSwap: true },
-  manaCost: null,
-  lacks: { int: 14 },
-  level: { asks: 65, has: 42 }
-}
-
-const POINT: SwapCard = {
-  ...SUPPORT,
-  kind: 'point',
-  skill: null,
-  out: [],
-  in: [
-    ...Array.from({ length: 5 }, () => ({ name: 'Attribute' })),
-    { name: 'Energy Shield Recharge' },
-    { name: 'Mana Blessing' }
-  ],
-  after: { ...numbers, chaos: 0, life: 1290 },
-  damage: { of: 'main-skill', skill: 'Contagion', from: 'player', countsSwap: true },
-  manaCost: null,
-  points: { spent: 7, back: 0, attributes: 5, attribute: null, node: 61027 }
-}
-
-/** What the engine does not give: said, never a zero. */
-const UNKNOWN: SwapCard = {
-  ...SUPPORT,
-  before: { ...SUPPORT.before, damage: null, shield: null },
-  after: { ...SUPPORT.after, damage: null, shield: null },
-  damage: { ...SUPPORT.damage, countsSwap: false, skill: 'Essence Drain' },
-  manaCost: null,
-  unread: ['Swift Affliction I'],
-  out: [],
-  lacks: { int: null }
-}
 
 const SUGGESTIONS: Record<SwapSuggestion['kind'], SwapSuggestion> = {
   support: { kind: 'support', skill: 'Contagion', add: 'Magnified Area II' },
   point: { kind: 'point', add: 'Mana Blessing' },
   item: { kind: 'item', slot: 'weapon' }
-}
-
-function item(id: string, piece: SwapCard['in'][number]): Poe2BuildItem {
-  return {
-    id,
-    name: piece.name,
-    base: piece.base ?? piece.name,
-    rarity: piece.rarity ?? 'NORMAL',
-    itemLevel: null,
-    levelReq: null,
-    quality: null,
-    corrupted: false,
-    enchantLines: [],
-    runeLines: [],
-    implicitLines: [],
-    explicitLines: ['+35 to maximum Life'],
-    lines: ['+35 to maximum Life']
-  }
-}
-
-const BUILD: Poe2Build = {
-  schemaVersion: 1,
-  source: { kind: 'file', importedAt: '2026-01-01T00:00:00Z', fileName: 'Pretend.xml' },
-  character: {
-    className: 'Witch',
-    ascendancy: 'Lich',
-    level: 42,
-    mainSocketGroup: 1,
-    targetVersion: '0_1'
-  },
-  sets: {
-    items: [
-      {
-        id: '1',
-        title: '',
-        weaponSet: 1,
-        slots: {
-          'Weapon 1': item('1', ITEM.in[0]!),
-          'Ring 1': item('2', { name: 'Old Loop', base: 'Sapphire Ring', rarity: 'RARE' })
-        },
-        jewelSockets: {},
-        runes: {}
-      }
-    ],
-    activeItemSetId: '1',
-    skills: [{ id: '1', title: '', groups: [] }],
-    activeSkillSetId: '1',
-    trees: [
-      {
-        index: 1,
-        title: '',
-        treeVersion: '0_4',
-        classId: 1,
-        ascendClassId: 0,
-        nodes: [54447, 44871, 56216, 9485, 60685, 1826, 39037, 517, 61027],
-        weaponSet1Nodes: [],
-        weaponSet2Nodes: [],
-        attributeOverrides: { str: [], dex: [], int: [] },
-        sockets: {}
-      }
-    ],
-    activeTreeIndex: 1,
-    configs: [],
-    activeConfigSetId: '1'
-  },
-  savedFileStats: { kind: 'saved-in-file', calculatedNow: false, stats: { Life: 1275 } },
-  notes: { trust: 'untrusted-third-party', text: '' }
 }
 
 const BUILD_KEY = summariseBuild(BUILD)?.key ?? null
@@ -249,7 +125,12 @@ function swaps(options: {
         true
       )
       const last = shown.at(-1)?.answer
-      const target = last && 'card' in last ? swapTarget(last.card) : null
+      const target =
+        last && 'card' in last
+          ? swapTarget(last.card)
+          : last?.status === 'refused' && last.node
+            ? (`tree:${last.node}` as const)
+            : null
       showHighlights(`answer-${shown.length - 1}`, target ? [target] : [])
     },
     interact: () => new Promise((resolve) => setTimeout(resolve, Beside ? 1500 : 200)),
@@ -313,7 +194,67 @@ const states = (words: string): readonly Shown[] => [
   }
 ]
 
+const refusedPoint = (reason: SwapRefusal, words: string, name?: string, node?: number): Shown =>
+  answered({ status: 'refused', reason, name, node }, 'point', words)
+const ascendancy = (words: string): readonly Shown[] => [
+  ready(ASCENDANCY_SWAP, words),
+  ready(ASCENDANCY, words)
+]
+const refused = (words: string): readonly Shown[] => [
+  refusedPoint('other-ascendancy', words, 'Stone Skin', 24807),
+  refusedPoint('timeout', words),
+  answered({ status: 'refused', reason: 'no-item-text' }, 'item', words),
+  refusedPoint('ascendancy-full', words, 'Eternal Life', 28431)
+]
+
 const Build = (): React.JSX.Element => <BuildScreen onSetup={() => {}} />
+
+const beside = { beside: BuildTreeScreen }
+const [PT_WORDS, EN_WORDS] = [
+  'Este ponto combina com a sua build.',
+  'This passive fits your build.'
+]
+/** What the page puts around a fixture, for the window inside to have the size said. */
+const FRAME = 32
+export const ascendancySmall = swaps({
+  ...beside,
+  width: 1093 + FRAME,
+  height: 614,
+  language: 'pt',
+  shown: ascendancy(PT_WORDS).slice(1)
+})
+export const ascendancyWide = swaps({
+  ...beside,
+  width: 1440 + FRAME,
+  language: 'pt',
+  shown: ascendancy(PT_WORDS)
+})
+export const ascendancyWideEnglish = swaps({
+  ...beside,
+  width: 1440 + FRAME,
+  language: 'en',
+  shown: ascendancy(EN_WORDS)
+})
+export const refusedSmall = swaps({
+  ...beside,
+  width: 1093 + FRAME,
+  height: 614,
+  language: 'pt',
+  shown: refused(PT_WORDS)
+})
+export const refusedSmallEnglish = swaps({
+  ...beside,
+  width: 1093 + FRAME,
+  height: 614,
+  language: 'en',
+  shown: refused(EN_WORDS)
+})
+export const refusedWide = swaps({
+  ...beside,
+  width: 1440 + FRAME,
+  language: 'pt',
+  shown: refused(PT_WORDS)
+})
 
 export const cards = swaps({ width: 746, height: 1900, language: 'pt', shown: Object.values(PT) })
 export const cardsNarrow = swaps({

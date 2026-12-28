@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest'
 import { POE2_TREE_VERSIONS, type Poe2Build, type Poe2TreeSpec } from '../build'
 import type { Poe2CompactTree } from '../tree'
 import { ascendancyOrder } from './ascendancy-order'
-import { isChosenInside, isFreePoint } from './free-ascendancy-points'
+import { asksChoice, isChosenInside, isFreePoint } from './free-ascendancy-points'
 
 const ROOT = path.resolve(__dirname, '../../../..')
 const TREE = JSON.parse(
@@ -197,12 +197,13 @@ describe('the order of the ascendancy', () => {
       )
       expect(points.length).toBeGreaterThan(50)
       for (const [, id, of] of points) {
-        const said = [isChosenInside(Number(id), version), isFreePoint(Number(id), version)]
+        const said = [isChosenInside, isFreePoint, asksChoice].map((is) => is(Number(id), version))
         expect([version, id, ...said]).toEqual([
           version,
           id,
           of!.includes('isMultipleChoiceOption=true'),
-          of!.includes('isFreeAllocate=true')
+          of!.includes('isFreeAllocate=true'),
+          /isMultipleChoice(?:Variant)?=true/.test(of!)
         ])
       }
     }

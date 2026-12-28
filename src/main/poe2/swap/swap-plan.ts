@@ -8,53 +8,13 @@ import {
   type Poe2SkillGroup
 } from '../../../shared/poe2/build'
 import { officialBase } from '../../../shared/poe2/build/game-names'
-import type { Poe2EnginePhaseSnapshot } from '../../../shared/poe2/engine'
-import type {
-  SwapCard,
-  SwapPiece,
-  SwapRefusal,
-  SwapRequest,
-  SwapSuggestion
-} from '../../../shared/poe2/swap'
-import type { Poe2CompactTree } from '../../../shared/poe2/tree'
+import type { SwapPiece, SwapRequest, SwapSuggestion } from '../../../shared/poe2/swap'
 import { parsePobItemText, sanitizePlainText } from '../build/pob-item-parser'
-import type { FeltStep } from '../plan/plan-feel'
-import type { SupportGems } from './support-gems'
-import type { SwapStep, SwapTrial } from './swap-engine'
+import { refused, same, type Refused, type SwapPlan, type SwapSources } from './swap-plan-parts'
+import { planPoint } from './swap-plan-point'
 import { engineGroup, type SwapEdit } from './swap-xml'
-import { isAttributePoint, leavingWith, pointsNamed, wayTo } from './tree-way'
-
-export type SwapPlan = SwapTrial & {
-  /** The change of the file, once the engine told what else left with it. */
-  readonly edit: (
-    before: Poe2EnginePhaseSnapshot,
-    after: Poe2EnginePhaseSnapshot
-  ) => SwapEdit | null
-  readonly card: Pick<SwapCard, 'kind' | 'slot' | 'skill' | 'out' | 'in' | 'level' | 'points'>
-  /** The support that changes, by the engine's place of its skill. */
-  readonly supports?: FeltStep['supports']
-  /** The skill that changes, to tell whether the damage shown counts it. */
-  readonly counts: { readonly total: boolean; readonly group: number } | null
-}
-
-export type Refused = { readonly reason: SwapRefusal; readonly name?: string }
-
-export type SwapSources = {
-  readonly xml: string
-  readonly build: Poe2Build
-  readonly supports: SupportGems
-  readonly tree: Poe2CompactTree | null
-}
 
 const MOST_SUPPORTS = 5
-
-/** The name is one the game or the build has, never one the AI may have made up. */
-const refused = (reason: SwapRefusal, name?: string): Refused => ({
-  reason,
-  ...(name === undefined ? {} : { name })
-})
-
-const same = (one: string, other: string): boolean => one.toLowerCase() === other.toLowerCase()
 
 type Support = SwapSuggestion & { kind: 'support' }
 /** It is written without asking the engine what else left. */
@@ -137,96 +97,6 @@ export function planSupport(
     },
     supports: [{ group: place, out: old?.name ?? null, in: added?.name ?? '' }],
     counts: { total: group.includeInFullDps, group: place }
-  }
-}
-
-function planPoint(
-  { build, tree }: SwapSources,
-  swap: SwapSuggestion & { kind: 'point' },
-  attribute: SwapRequest['attribute']
-): SwapPlan | Refused {
-  const spec = build.sets.trees[build.sets.activeTreeIndex - 1]
-  if (!tree || !spec) {
-    return refused('build-not-supported')
-  }
-  const taken = new Set(spec.nodes)
-  const nodeIn = (id: number) => tree.nodes[String(id)]
-  const left = new Set<number>()
-  const steps: SwapStep[] = []
-  for (const name of swap.remove ?? []) {
-    const named = pointsNamed(tree, name)
-    const point = named.find(({ id }) => taken.has(id) || left.has(id))
-    if (!point) {
-      return named.length === 0 ? refused('unknown-point') : refused('point-not-taken', name)
-    }
-    if (point.ascendancy) {
-      return refused('ascendancy-point', name)
-    }
-    if (!left.has(point.id)) {
-      for (const id of leavingWith(tree, taken, point.id)) {
-        taken.delete(id)
-        left.add(id)
-      }
-      steps.push({ op: 'node', params: { nodeId: point.id, action: 'dealloc' } })
-    }
-  }
-  let way: readonly number[] = []
-  if (swap.add) {
-    const named = pointsNamed(tree, swap.add)
-    const [point, another] = named.filter(({ ascendancy }) => !ascendancy)
-    if (!point) {
-      return named.length === 0 ? refused('unknown-point') : refused('ascendancy-point', swap.add)
-    }
-    if (another) {
-      return refused('which-point', swap.add)
-    }
-    if (taken.has(point.id)) {
-      return refused('point-taken', point.name)
-    }
-    const found = wayTo(tree, taken, point.id)
-    if (!found) {
-      return refused('unreachable-point', point.name)
-    }
-    way = found
-    steps.push(
-      ...way.map((nodeId) => ({ op: 'node', params: { nodeId, action: 'alloc' } }) as const)
-    )
-  }
-  const attributeNodes = way.filter((id) => {
-    const node = nodeIn(id)
-    return node !== undefined && isAttributePoint(node)
-  })
-  const pieces = (ids: readonly number[]): SwapPiece[] =>
-    ids.flatMap((id) => {
-      const node = nodeIn(id)
-      return node ? [{ name: node.name }] : []
-    })
-  return {
-    steps,
-    points: { add: way, remove: [...left] },
-    edit: () => ({
-      kind: 'point',
-      add: way,
-      remove: [...left],
-      attributeNodes,
-      attribute: attribute ?? 'str'
-    }),
-    card: {
-      kind: 'point',
-      slot: null,
-      skill: null,
-      out: pieces([...left]),
-      in: pieces(way),
-      level: null,
-      points: {
-        spent: way.length,
-        back: left.size,
-        attributes: attributeNodes.length,
-        attribute: attributeNodes.length > 0 ? attribute : null,
-        node: way.at(-1) ?? null
-      }
-    },
-    counts: null
   }
 }
 

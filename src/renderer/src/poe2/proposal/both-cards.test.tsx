@@ -28,7 +28,10 @@ beforeEach(() => {
   vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true)
   Object.assign(window, {
     api: {
-      poe2Swap: { check: async () => ({ status: 'refused', reason: 'unknown-point', name: 'X' }) }
+      poe2Swap: {
+        refused: async () => undefined,
+        check: async () => ({ status: 'refused', reason: 'unknown-point', name: 'X' })
+      }
     }
   })
   usePoe2Preferences.setState({ language: 'en', character: 'build', spoilers: false })
@@ -89,7 +92,7 @@ it.each([
   ['the Atlas first', `${STEPS}\n\n${SWAP}`]
 ])('gives a swap and Atlas steps of one answer a card each, with %s', async (_name, blocks) => {
   const { swap, atlas, words } = await show(`Try these.\n\n${blocks}`)
-  expect(swap).toContain('Suggested swap')
+  expect(swap).toContain('This swap could not be made')
   expect(atlas).toContain('Test Point 1-1')
   expect(words).toContain('Try these.')
   expect(words).not.toMatch(/poe2-|"tree"|"kind"|Secret/)
@@ -97,10 +100,10 @@ it.each([
 
 it('says so in the card of the one that was cut, and keeps the other', async () => {
   const { swap, atlas, words } = await show(`Try these.\n\n${SWAP}\n\n${STEPS.slice(0, 60)}`)
-  expect(swap).toContain('Suggested swap')
+  expect(swap).toContain('This swap could not be made')
   expect(atlas).toContain('Nothing changed')
   expect(words).not.toMatch(/poe2-|"tree"|"kind"|Secret/)
   const cut = await show(`Try these.\n\n${STEPS}\n\n${SWAP.slice(0, 40)}`)
-  expect(cut.swap).toContain('Suggested swap')
+  expect(cut.swap).toContain('This swap could not be made')
   expect(cut.words).not.toMatch(/poe2-|"tree"|"kind"|Made Up/)
 })

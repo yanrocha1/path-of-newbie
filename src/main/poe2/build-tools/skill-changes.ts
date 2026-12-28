@@ -3,7 +3,8 @@ import { gemsIn, savedSelection, type Poe2Build } from '../../../shared/poe2/bui
 import { gemLevelAt, gemUsableFrom, gemXml } from '../build/planner-build'
 import type { PlannerGem, PlannerGameData } from '../build/planner-game-data'
 import type { SupportGems } from '../swap/support-gems'
-import { planSupport, type Refused } from '../swap/swap-plan'
+import { planSupport } from '../swap/swap-plan'
+import type { Refused } from '../swap/swap-plan-parts'
 import { active, activeSkills, engineGroup, one, type SwapEdit } from '../swap/swap-xml'
 import {
   appendChild,

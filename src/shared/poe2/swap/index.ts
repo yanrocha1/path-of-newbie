@@ -13,7 +13,8 @@ export * from './shown-change'
 export const POE2_SWAP_CHANNELS = {
   check: 'poe2-swap:check',
   accept: 'poe2-swap:accept',
-  undo: 'poe2-swap:undo'
+  undo: 'poe2-swap:undo',
+  refused: 'poe2-swap:refused'
 } as const
 
 export const SWAP_ATTRIBUTES = ['str', 'dex', 'int'] as const
@@ -46,7 +47,13 @@ export type SwapRefusal =
   | 'support-does-not-fit'
   | 'unknown-point'
   | 'which-point'
-  | 'ascendancy-point'
+  | 'other-ascendancy'
+  | 'ascendancy-full'
+  | 'free-point'
+  /** The file does not say for sure which of the two that share their places it is. */
+  | 'ascendancy-unsure'
+  /** The only way to it goes through a point the same swap gives back. */
+  | 'needs-what-leaves'
   | 'point-taken'
   | 'point-not-taken'
   | 'unreachable-point'
@@ -154,6 +161,16 @@ export type SwapCard = {
     readonly attribute: SwapAttribute | null
     /** The one to show on the tree. */
     readonly node: number | null
+    /** The trials' own points, counted apart; absent when the swap touches none. */
+    readonly ascendancy?: {
+      readonly spent: number
+      readonly back: number
+      /** How many the build has after it, of the most there are. */
+      readonly total: number
+      readonly most: number
+      /** Points that ask for a choice inside, which the numbers do not count yet. */
+      readonly choose: readonly string[]
+    }
   } | null
 }
 
@@ -167,13 +184,34 @@ export type SwapAnswer =
       readonly build: string | null
     }
   | { readonly status: 'undone'; readonly card: SwapCard; readonly build: string | null }
-  | { readonly status: 'refused'; readonly reason: SwapRefusal; readonly name?: string }
+  | {
+      readonly status: 'refused'
+      readonly reason: SwapRefusal
+      readonly name?: string
+      /** The point it is about, for the person to see on the tree. */
+      readonly node?: number
+    }
 
 export type Poe2SwapApi = {
   check: (request: SwapRequest) => Promise<SwapAnswer>
   accept: (id: string) => Promise<SwapAnswer>
   undo: (id: string) => Promise<SwapAnswer>
+  /** The window gave no card by itself, for the AI to know why. */
+  refused: (id: string, reason: WindowRefusal) => Promise<void>
 }
+
+/** What is only known in the window. `worn-known`: there is no card, for the app knows their own piece. */
+export const WINDOW_REFUSALS = [
+  'no-build',
+  'unreadable',
+  'many',
+  'cut',
+  'no-item-text',
+  'many-items',
+  'unreadable-item',
+  'worn-known'
+] as const
+export type WindowRefusal = (typeof WINDOW_REFUSALS)[number]
 
 export function isSwapId(value: unknown): value is string {
   return typeof value === 'string' && value.length <= SWAP_LIMITS.id && /^[\w:/.-]+$/.test(value)

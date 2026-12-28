@@ -6,7 +6,7 @@ import {
   type WornPiece
 } from '../../../shared/poe2/live'
 import { liveTold, type LiveTold } from '../../../shared/poe2/live/live-told'
-import type { Poe2CompactTree } from '../../../shared/poe2/tree'
+import { treeFor, type Poe2CompactTree } from '../../../shared/poe2/tree'
 import type { WhoPlays } from './own-pieces'
 import type { Played } from './played'
 
@@ -78,7 +78,7 @@ export function liveTelling(known: Known, waitMs = NUMBERS_WAIT_MS) {
     return playing() === before
       ? liveTold({
           state: now(),
-          tree,
+          tree: tree && treeFor(tree, now().className ?? null),
           build,
           whichBuild: 'build' in who && !who.build.current ? 'not-on-screen' : who.is,
           pieces,

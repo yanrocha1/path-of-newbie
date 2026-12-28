@@ -23,6 +23,7 @@ import { noteOwnWords } from '../notebook/own-words'
 import { documentsAhead } from '../documents/documents-door'
 import { readUsedAhead } from '../use-build/used-ahead'
 import { readPlanAhead } from '../plan/plan-ahead'
+import { readSwapAhead } from '../swap/swap-told'
 import { readShoppingAhead } from '../shopping/shopping-ahead'
 import {
   companionChatGoingOn,
@@ -60,6 +61,10 @@ const NOBODY_TOLD: ToldLive = { known: {}, sent: null }
  *  the AI began with it. */
 type Told = Map<string, { data: string; id: string | null }>
 
+/** Why a card failed is of that one answer: said once, it is never news again. */
+const refusalKept = (told: Told | undefined): Told =>
+  new Map([...(told ?? [])].filter(([about]) => about === 'swap'))
+
 /** This message, which stops waiting for what goes ahead of it. */
 type Leaving = StructuredAgentSessionSentMessages & { readonly hasLeft: () => boolean }
 
@@ -81,7 +86,7 @@ function leaving(sent: StructuredAgentSessionSentMessages) {
 }
 
 type Chat = {
-  readonly told: Told
+  told: Told
   live: ToldLive
   /** It began with this launch, so its program kept nothing from before. */
   readonly isNew: boolean
@@ -94,7 +99,7 @@ type Chat = {
 /**
  * The game helper's side of a conversation: what goes ahead of a message, unseen by the person. The
  * choices and the build go when they are not the ones the AI knows, the plan of small steps when it
- * changes, the notebook of what the person asked to remember, and the Atlas when it is of use: the person speaks of it, or has its tab open. Of the
+ * changes, why the last swap gave no card, the notebook of what the person asked to remember, and the Atlas when it is of use: the person speaks of it, or has its tab open. Of the
  * person's own character, only what the AI does not know yet. All of it
  * goes again until the AI is known to have read it, and once more after its program started again or
  * shortened the conversation.
@@ -130,7 +135,7 @@ export function createCompanionSession(
     }
     const at = await shortenedAt().catch(() => 0)
     if (chat.shortenedAt !== null && at > chat.shortenedAt) {
-      chat.told.clear()
+      chat.told = refusalKept(chat.told)
       chat.live = NOBODY_TOLD
     }
     chat.shortenedAt = at
@@ -226,6 +231,12 @@ export function createCompanionSession(
       const whole = await unlessKnown(chat, 'notebook', now.notebook, sent)
       return whole !== null && hasLast ? notebookChange(last.data, whole) : whole
     }
+    /** Another card refused for the same reason is told too. */
+    const swap = async (): Promise<string | null> => {
+      const last = readSwapAhead(sessionId)
+      const known = last && `${last.card} ${last.text}`
+      return (await unlessKnown(chat, 'swap', known, sent)) && (last?.text ?? null)
+    }
     const isFollowing = chat.isNew && now.before.length > 0
     const parts: readonly (() => Promise<string | null>)[] = [
       () => unlessKnown(chat, 'choices', now.told, sent),
@@ -240,6 +251,7 @@ export function createCompanionSession(
       () => liveAhead(chat, sent),
       atlas,
       async () => unlessKnown(chat, 'plan', await readPlan(sessionId), sent),
+      swap,
       async () => unlessKnown(chat, 'shopping', await readShoppingAhead(), sent)
     ]
     return Promise.all(parts.map((part) => inTime(part().catch(() => null))))
@@ -260,7 +272,7 @@ export function createCompanionSession(
         hasThem && data !== null ? [[about, { data, id: null }] as const] : []
       )
       chats.set(record.sessionId, {
-        told: new Map(known),
+        told: new Map([...refusalKept(chats.get(record.sessionId)?.told), ...known]),
         live: NOBODY_TOLD,
         isNew: goingOn === null,
         wentOn: goingOn !== null,

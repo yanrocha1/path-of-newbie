@@ -1,0 +1,185 @@
+/* The other proposal for the main tree of the Atlas: a big map, with a card beside the point. */
+@scope (.poe2) to (.poe2-native) {
+  .main-cards {
+    position: absolute;
+    inset: 0 0 var(--strip);
+    overflow: clip;
+    pointer-events: none;
+  }
+  .main-card,
+  .main-over {
+    position: absolute;
+    width: 352px;
+    max-height: calc(100% - 24px);
+    overflow: auto;
+    border: 1px solid var(--poe2-frame);
+    background: color-mix(in srgb, var(--poe2-surface) 96%, transparent);
+    box-shadow: 0 10px 34px #0009;
+    pointer-events: auto;
+  }
+  .main-card {
+    top: 0;
+    left: 0;
+  }
+  .main-over {
+    right: 0;
+    bottom: 12px;
+    left: 0;
+    width: min(620px, calc(100% - 24px));
+    margin: auto;
+  }
+  .main-over > .point-card {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: var(--poe2-space-3);
+  }
+  .main-over .buttons {
+    grid-row: 1 / span 2;
+    grid-column: 2;
+    margin: 0;
+  }
+  .main-progress {
+    display: flex;
+    align-items: center;
+    gap: var(--poe2-space-3);
+    color: var(--poe2-muted);
+    font-size: 15px;
+    white-space: nowrap;
+  }
+
+  /* The big map. */
+  .map-design {
+    display: flex;
+    flex: 1;
+    align-items: stretch;
+    min-height: 0;
+    margin: var(--poe2-space-2) calc(-1 * var(--poe2-gutter)) 0;
+    padding-right: var(--poe2-space-3);
+  }
+  .map-design .main-foot {
+    padding-left: var(--poe2-gutter);
+  }
+  .tree-ruler {
+    position: relative;
+    flex: none;
+    align-self: center;
+    width: 122px;
+    height: 330px;
+    margin-left: var(--poe2-space-2);
+  }
+  .tree-ruler svg {
+    position: absolute;
+    inset: 0 auto 0 0;
+    overflow: visible;
+    pointer-events: none;
+  }
+  .tree-ruler circle {
+    fill: #7d7064;
+  }
+  .tree-ruler circle.on {
+    fill: #ffcf7d;
+  }
+  .tree-ruler circle.next {
+    fill: var(--poe2-hot);
+    stroke: var(--poe2-background);
+    stroke-width: 2;
+  }
+  .tree-ruler rect {
+    fill: #ffb37d14;
+    stroke: var(--poe2-hot);
+    stroke-width: 1.4;
+  }
+  .tree-ruler button {
+    position: absolute;
+    right: 0;
+    left: 0;
+    justify-content: flex-end;
+    padding-right: var(--poe2-space-1);
+    color: var(--poe2-muted);
+    font-weight: 600;
+    font-size: 16px;
+  }
+  .tree-ruler button:hover {
+    background: #ffb37d12;
+    color: var(--poe2-focus);
+  }
+  .tree-ruler button.is-here {
+    color: var(--poe2-hot);
+  }
+  .tree-ruler button:focus-visible {
+    outline-offset: -2px;
+  }
+  .main-card .buttons {
+    position: sticky;
+    bottom: 0;
+    margin: var(--poe2-space-1) 0 calc(-1 * var(--poe2-space-3));
+    padding-block: 12px var(--poe2-space-3);
+    background: var(--poe2-surface);
+  }
+  .main-card:has(.main-options) {
+    display: flex;
+    flex-direction: column;
+  }
+}
+@media (max-height: 760px) {
+  .poe2 .map-design {
+    margin-inline: calc(-1 * var(--poe2-space-4));
+  }
+  .poe2 .map-design .main-foot {
+    padding-left: var(--poe2-space-4);
+  }
+  /* Lying down under its point, for the row of the point to stay in sight. */
+  .poe2 .main-card {
+    width: min(560px, calc(100% - 24px));
+  }
+  .poe2 .main-card > .point-card {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    grid-template-rows: auto auto minmax(0, 1fr);
+    column-gap: var(--poe2-space-3);
+    padding: 12px var(--poe2-space-3);
+  }
+  .poe2 .main-card .square {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    margin: 0;
+  }
+  .poe2 .main-card > .point-card :is(.main-choice, .atlas-effects) {
+    grid-row: 1 / span 3;
+    grid-column: 2;
+    margin: 0;
+    padding: 0 32px 0 var(--poe2-space-3);
+    border-top: 0;
+    border-left: 1px solid var(--poe2-line);
+  }
+  .poe2 .main-card > .has-choice .main-choice {
+    padding-right: 0;
+  }
+  .poe2 .main-card .main-choice-head {
+    column-gap: 8px;
+    padding-right: 28px;
+  }
+  .poe2 .main-card .main-choice strong {
+    font-size: 22px;
+  }
+  .poe2 .main-card > .has-choice .atlas-effects {
+    grid-row: 3;
+    grid-column: 1;
+    margin-top: var(--poe2-space-1);
+    padding: 0;
+    border: 0;
+  }
+  .poe2 .main-card > .point-card .main-words > p {
+    grid-column: 1 / -1;
+  }
+  .poe2 .main-card .buttons {
+    align-content: start;
+    margin: 0 0 -12px;
+    padding: 12px 0;
+  }
+  .poe2 .main-card > .has-choice > .buttons {
+    grid-column: 1 / -1;
+  }
+}

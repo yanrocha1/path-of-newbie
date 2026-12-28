@@ -1,7 +1,7 @@
-import { useText } from '../../i18n/use-text'
-import { Icon } from '../../shell/Icon'
-import { undoAtlas } from '../atlas-progress'
-import type { MainAtlas } from './use-main-atlas'
+import { useText } from '../../../i18n/use-text'
+import { Icon } from '../../../shell/Icon'
+import { undoAtlas } from '../../atlas-progress'
+import type { MainAtlas } from '../use-main-atlas'
 
 export function MainProgress({ atlas }: { atlas: MainAtlas }): React.JSX.Element {
   const { t } = useText()

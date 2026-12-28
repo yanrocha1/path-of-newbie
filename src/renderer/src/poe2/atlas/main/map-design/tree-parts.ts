@@ -1,7 +1,7 @@
-import type { AtlasTree } from '../../../../../shared/poe2/atlas'
+import { pointsUsed, type AtlasTree } from '../../../../../../shared/poe2/atlas'
 
 /** A stretch of the main tree, from the start upwards. The data gives them no names. */
-export type TreePart = {
+type TreePart = {
   readonly index: number
   readonly ids: readonly number[]
   readonly minY: number
@@ -27,7 +27,7 @@ function widestGap(rows: readonly Row[]): { at: number; gap: number } | null {
 }
 
 /** The tree cut where its rows are farthest apart; the part with the start comes first. */
-export function partsOf(tree: Pick<AtlasTree, 'nodes' | 'starts'>): readonly TreePart[] {
+function partsOf(tree: Pick<AtlasTree, 'nodes' | 'starts'>): readonly TreePart[] {
   const rows = Object.values(tree.nodes)
     .map(({ id, y }) => ({ id, y }))
     .sort((a, b) => b.y - a.y)
@@ -60,8 +60,26 @@ export function partsOf(tree: Pick<AtlasTree, 'nodes' | 'starts'>): readonly Tre
   }))
 }
 
-export const partWith = (
-  parts: readonly TreePart[],
-  id: number | undefined
-): TreePart | undefined =>
-  id === undefined ? undefined : parts.find(({ ids }) => ids.includes(id))
+export type PartNow = TreePart & {
+  /** Points still to place in it, without those the game gives. */
+  readonly left: number
+  readonly isHere: boolean
+}
+
+export function partsNow(
+  tree: AtlasTree,
+  placed: readonly number[],
+  next: number | undefined
+): readonly PartNow[] {
+  const has = new Set(placed)
+  const parts = partsOf(tree)
+  const here = parts.find(({ ids }) => next !== undefined && ids.includes(next)) ?? parts.at(-1)
+  return parts.map((part) => ({
+    ...part,
+    left: pointsUsed(
+      tree,
+      part.ids.filter((id) => !has.has(id))
+    ),
+    isHere: part === here
+  }))
+}

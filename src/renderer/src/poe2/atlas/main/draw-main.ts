@@ -3,7 +3,7 @@ import { arcOf } from '../../tree/scene-cells'
 import type { Camera, Size } from '../../tree/tree-camera'
 import type { TreeLine } from '../../tree/tree-scene'
 import { drawName } from './draw-main-name'
-import { halfOf, type MainPoint, type MainScene } from './main-scene'
+import { halfOf, READ_FROM, type MainPoint, type MainScene } from './main-scene'
 
 const TURN = Math.PI * 2
 const DARK = '#100f0e'
@@ -109,6 +109,26 @@ function drawGlow(context: CanvasRenderingContext2D, { at, half }: Drawn): void 
   context.fill()
 }
 
+/** From afar there is no room for a drawing: gold is placed, and the next one stands out. */
+function drawDot(context: CanvasRenderingContext2D, drawn: Drawn): void {
+  const { point, half } = drawn
+  const isNext = point.planned === 'next'
+  if (isNext) {
+    drawGlow(context, { ...drawn, half: half * 2 })
+  }
+  outline(context, drawn, half)
+  context.fillStyle = point.marked ? GOLD : isNext ? EMBER : DARK
+  context.fill()
+  context.strokeStyle = point.marked ? GOLD : isNext ? EMBER : '#9a8b7c'
+  context.lineWidth = 1.4
+  context.stroke()
+  if (isNext) {
+    outline(context, drawn, half + 5)
+    context.lineWidth = 2
+    context.stroke()
+  }
+}
+
 function drawPoint(context: CanvasRenderingContext2D, drawn: Drawn, density: number): void {
   const { point, at, half } = drawn
   const isNext = point.planned === 'next'
@@ -123,7 +143,8 @@ function drawPoint(context: CanvasRenderingContext2D, drawn: Drawn, density: num
   context.clip()
   const light = context.globalAlpha
   context.globalAlpha =
-    light * (point.choice ? 0.16 : point.marked || isNext ? 1 : isSoon ? 0.9 : 0.5)
+    light *
+    (point.choice ? 0.16 : point.marked || isNext ? 1 : isSoon ? 0.9 : point.planned ? 0.5 : 0.25)
   if (point.icon) {
     putArt(context, { kind: 'icon', name: point.icon }, at, half * 1.06, density)
   }
@@ -139,7 +160,15 @@ function drawPoint(context: CanvasRenderingContext2D, drawn: Drawn, density: num
     context.fillText(String(point.choice), at.x, at.y + (up - down) / 2)
   }
   outline(context, drawn, half)
-  context.strokeStyle = point.marked ? GOLD : isNext ? EMBER : isSoon ? '#c9b39c' : '#7d7064'
+  context.strokeStyle = point.marked
+    ? GOLD
+    : isNext
+      ? EMBER
+      : isSoon
+        ? '#c9b39c'
+        : point.planned
+          ? '#7d7064'
+          : '#4d453e'
   context.lineWidth = isNext ? 3.4 : point.marked ? 2.4 : isSoon ? 2 : 1.4
   context.stroke()
   if (isNext) {
@@ -211,6 +240,7 @@ export function drawMain(
     context.globalAlpha = lightOf(line.from.node.id, line.to.node.id)
     drawLine(context, line, camera, toScreen)
   }
+  const isFar = camera.scale < READ_FROM
   const drawn = scene.points
     .map((point): Drawn => ({ point, at: toScreen(point), half: halfOf(point, camera.scale) }))
     .filter(
@@ -228,8 +258,12 @@ export function drawMain(
       putArt(context, { kind: 'emblem', name: scene.emblem }, at, half * 1.5, density)
       continue
     }
-    drawPoint(context, one, density)
-    drawOrder(context, one)
+    if (isFar) {
+      drawDot(context, one)
+    } else {
+      drawPoint(context, one, density)
+      drawOrder(context, one)
+    }
     if (point.node.id === marks.open || point.node.id === marks.under) {
       context.globalAlpha = 1
       outline(context, one, half + (point.planned === 'next' ? 6 : 4))

@@ -13,7 +13,6 @@ import { usePoe2Preferences } from '../preferences/preferences-store'
 import { Icon } from '../shell/Icon'
 import { AtlasMapScreen } from './AtlasMapScreen'
 import { MainAtlasScreen } from './main/MainAtlasScreen'
-import { useMainDesign } from './main/main-design'
 import { AtlasAlikeOffer, AtlasTwinQuestion } from './AtlasOwnerRow'
 import { useAtlasData } from './atlas-data'
 import { useBuild } from '../build/current-build'
@@ -72,7 +71,6 @@ export function AtlasTab(): React.JSX.Element {
   const spoilers = usePoe2Preferences((state) => state.spoilers)
   const trees = useMemo(() => (atlas ? atlasWithin(atlas, spoilers) : []), [atlas, spoilers])
   const id = useAtlasId()
-  const design = useMainDesign((state) => state.design)
   // The first build to open the tab keeps what it found there.
   const build = useBuild((state) => state.build)
   useEffect(settleAtlas, [id, build])
@@ -108,8 +106,8 @@ export function AtlasTab(): React.JSX.Element {
   )
   // Keyed: a point chosen or a draft begun means nothing in another tree or for another build.
   const key = `${tree.id} ${id}`
-  return design && tree.kind === 'main' ? (
-    <MainAtlasScreen key={key} tree={tree} atlas={atlas} design={design}>
+  return tree.kind === 'main' ? (
+    <MainAtlasScreen key={key} tree={tree} atlas={atlas}>
       {above}
     </MainAtlasScreen>
   ) : (

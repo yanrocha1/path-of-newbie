@@ -84,9 +84,10 @@ const open = async (worthOf?: WorthOf) => {
 type Desk = Awaited<ReturnType<typeof open>>
 const names = (desk: Desk) => desk.state().values.map((one) => one.card.head.name)
 const saved = async (): Promise<string> => readFile(path.join(folder, FILE), 'utf8')
-/** What the next start of the app finds, once the last write is done. */
+/** What the next start of the app finds, once the last write is done: each one tries for two seconds
+ *  while Windows holds the file. */
 const reopened = async (is: (desk: Desk) => void): Promise<void> =>
-  vi.waitFor(async () => is(await open()))
+  vi.waitFor(async () => is(await open()), { timeout: 10_000 })
 
 beforeEach(async () => {
   folder = await mkdtemp(path.join(tmpdir(), 'poe2-last-'))

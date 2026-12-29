@@ -1,4 +1,4 @@
-import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
+import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, expect, it } from 'vitest'
@@ -80,5 +80,15 @@ it('keeps nothing that nobody could price later, and lets the copy go on', async
   divine = null
   await desk().keep({ result: [real] })
   await desk().keep('not an answer')
+  await expect(readFile(file())).rejects.toThrow()
+})
+
+it('says so when what was seen could not be erased, and goes on after it', async () => {
+  const one = desk()
+  await mkdir(file())
+  await expect(one.erase()).rejects.toThrow()
+  await rm(file(), { recursive: true })
+  await one.keep({ result: [real] })
+  await one.erase()
   await expect(readFile(file())).rejects.toThrow()
 })

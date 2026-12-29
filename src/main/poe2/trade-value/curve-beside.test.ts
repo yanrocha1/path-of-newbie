@@ -69,6 +69,16 @@ it('lets the search answer when the curve breaks, and guesses only while there i
   expect(withGuess(RANGE, guess)).toBe(RANGE)
 })
 
+it('does not wait for a file that is held', async () => {
+  const never = () => new Promise<never>(() => {})
+  const stuck = createCurveBeside(
+    { first: never, together: never, keep: never, erase: never },
+    () => 1
+  )
+  expect(await stuck.guess('text')).toBeNull()
+  expect(await stuck.held('text', RANGE, [])).toBe(RANGE)
+})
+
 const chest = (sockets: string, ...ending: readonly string[]): string =>
   [
     'Item Class: Body Armours',

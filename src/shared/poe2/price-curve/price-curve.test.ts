@@ -58,6 +58,12 @@ it('leaves more room above, and only above, when all it knows is of another day'
   expect([later.low, later.middle]).toEqual([today.low, today.middle])
 })
 
+it('says nothing from ads of over four days, whoever read them', () => {
+  const at = (now: number) => curveValue(points, { curve: 'body es', value: 950 }, now).is
+  expect(at(LAST)).toBe('value')
+  expect(at(LAST + PROVEN_MS + 1)).toBe('unknown')
+})
+
 it('comes with the app only while it was measured to hold, and only in its league', () => {
   expect(starterPoints(CURRENT_TRADE_LEAGUE, LAST).length).toBeGreaterThan(200)
   expect(starterPoints(CURRENT_TRADE_LEAGUE, LAST + PROVEN_MS + 1)).toEqual([])

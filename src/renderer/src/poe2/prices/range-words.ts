@@ -41,6 +41,9 @@ export const sayUpTo: typeof sayRange = ({ high }, unit, texts) =>
     ? sayRange({ low: high, high }, unit, texts)
     : texts.t('worthUpTo', { high: sayAmount(high, texts), currency: CURRENCY[unit] })
 
+/** With the end this many times the start, the range would only confuse. */
+const TOO_WIDE = 4
+
 /** Before the site says anything: about how much it may be, and why it is only that. */
 export const sayGuess = (
   { low, middle, high, currency }: Guess,
@@ -49,7 +52,7 @@ export const sayGuess = (
 ): string =>
   low < LEAST_SAID
     ? why
-    : texts.t('worthGuess', {
+    : texts.t(high > low * TOO_WIDE ? 'worthGuessWide' : 'worthGuess', {
         middle: sayAmount(middle, texts),
         low: sayAmount(low, texts),
         high: sayAmount(high, texts),

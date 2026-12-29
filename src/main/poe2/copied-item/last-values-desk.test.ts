@@ -280,6 +280,18 @@ it('forgets them all, also what is still on the screen or being looked for', asy
   expect(names(desk)).toEqual(['Later'])
 })
 
+it('never says they are gone while the ads they came from may still be on the disk', async () => {
+  const desk = createLastValues({
+    folder: () => folder,
+    asksSite: () => true,
+    worthOf: null,
+    priceOf: () => null,
+    forgetSeen: () => Promise.reject(new Error('held')),
+    changed: () => {}
+  })
+  expect(await desk.forget()).toBe(false)
+})
+
 it('opens with any damaged file, and keeps what is whole in it', async () => {
   const desk = await open()
   desk.note(card('Whole', { worth: range(3) }))

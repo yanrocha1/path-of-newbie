@@ -65,7 +65,7 @@ export const PROVEN_CURVES: readonly string[] = ['body es', 'helmet es', 'boots 
 const UNPROVEN_SEARCHES = 4
 const UNPROVEN_DAYS = 2
 const UNPROVEN_MISS = 1.5
-/** What was measured: from four days on, nobody knows how far prices went. */
+/** What was measured: from four days on, nobody knows how far prices went, so older ads say nothing. */
 export const PROVEN_MS = 4 * 24 * HOUR
 /** Told only by ads of another day, 19 in 20 of what was asked next was under the top raised this much.
  *  Too low is the worst mistake; the middle stays, for it was near what was paid. */
@@ -184,7 +184,9 @@ export function curveValue(
   { curve, value }: Ruled,
   now: number
 ): CurveValue | NoCurveValue {
-  const all = placed(points.filter((point) => point.curve === curve))
+  const all = placed(
+    points.filter((point) => point.curve === curve && now - point.readAt <= PROVEN_MS)
+  )
   const isProven = PROVEN_CURVES.includes(curve)
   const x = Math.log(value)
   const said =
@@ -210,7 +212,7 @@ export function curveValue(
     middle,
     high: middle * band * (now - newest > FROM_ANOTHER_DAY_MS ? TOP_OF_ANOTHER_DAY : 1),
     certainty:
-      !isProven || now - newest > PROVEN_MS || typicalMiss > MEDIUM_MISS || band > MEDIUM_BAND
+      !isProven || typicalMiss > MEDIUM_MISS || band > MEDIUM_BAND
         ? 'low'
         : typicalMiss > GOOD_MISS || band > GOOD_BAND
           ? 'medium'

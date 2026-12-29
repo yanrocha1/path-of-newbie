@@ -37,6 +37,7 @@ const told = (worth: Range): Promise<string> => toldOf(RING, async () => worth)
 const SAYS = {
   price: /To list it: \d/,
   above: /list it above that and lower it little by little/,
+  below: /list it below that and lower it little by little/,
   high: /start higher and lower it little by little/,
   leave: /not worth the time to list it/
 } as const
@@ -46,6 +47,7 @@ it.each([
   ['high', { trust: 'low' }],
   ['above', { low: 9, high: 9, trust: 'low', why: 'only-worse', atLeast: true }],
   ['above', { low: 0.4, high: 0.4, trust: 'low', why: 'only-worse', atLeast: true }],
+  ['below', { trust: 'low', why: 'old-ads', atMost: true }],
   ['leave', { low: 1, high: 1, glut: true, sale: { quick: 1, patient: 1 } }],
   ['leave', { low: 0.4, high: 0.7, sale: { quick: 0.4, patient: 0.7 } }],
   // The rate of this coin is not known.
@@ -86,4 +88,10 @@ it('says of what is bound to the account that it cannot be sold, and asks the si
     expect(await toldOf(`${text}\n--------\nAccount Bound`, askedByAi)).toMatch(/cannot be sold/)
   }
   expect(askedByAi).not.toHaveBeenCalled()
+})
+
+it('hears "up to" as the most it is worth, and never as a range', async () => {
+  const text = await told(range({ trust: 'low', why: 'old-ads', atMost: true }))
+  expect(text).toContain('worth at most 14 exalted')
+  expect(text).not.toContain('10 to 14')
 })

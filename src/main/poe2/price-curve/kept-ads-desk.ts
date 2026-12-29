@@ -19,7 +19,7 @@ import {
 } from '../../../shared/poe2/price-curve'
 import type { Listed, ListedRange } from '../../../shared/poe2/trade'
 import { linesOfItem } from '../../../shared/poe2/trade/copied-lines'
-import { putInPlace, readTextPatiently } from '../saved-data/held-files'
+import { putInPlace, readTextPatiently, whileHeld } from '../saved-data/held-files'
 
 const FILE = 'poe2-seen-ads.json'
 
@@ -53,10 +53,8 @@ export function createKeptAdsDesk(outside: {
     ))
 
   const inTurn = (change: () => Promise<void>): Promise<void> => {
-    const turn = last.then(change).catch((error: unknown) => {
-      console.error('[poe2] the ads already seen were not kept', error)
-    })
-    last = turn
+    const turn = last.then(change)
+    last = turn.catch(() => {})
     return turn
   }
 
@@ -91,6 +89,8 @@ export function createKeptAdsDesk(outside: {
         await writeFile(`${path()}.tmp`, writtenAds(next, league))
         await putInPlace(`${path()}.tmp`, path())
         kept = Promise.resolve(next)
+      }).catch((error: unknown) => {
+        console.error('[poe2] the ads already seen were not kept', error)
       })
     },
     /** What the ads around say, in divine, or why nobody knows. Null for what has no curve at all. */
@@ -104,10 +104,13 @@ export function createKeptAdsDesk(outside: {
       listed: readonly Listed[]
     ): Promise<BothValues | null> =>
       both(await curveOf(text), liveValue(range, listed, inExalted, now())),
+    /** Fails when they may still be on the disk: whoever pressed the button is told so. */
     erase: (): Promise<void> =>
       inTurn(async () => {
         kept = Promise.resolve([])
-        await Promise.all([rm(path(), { force: true }), rm(`${path()}.tmp`, { force: true })])
+        await Promise.all(
+          [path(), `${path()}.tmp`].map((file) => whileHeld(() => rm(file, { force: true })))
+        )
       })
   }
 }

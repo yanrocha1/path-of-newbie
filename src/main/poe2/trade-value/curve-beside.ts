@@ -7,6 +7,7 @@ import {
   type Guess
 } from '../../../shared/poe2/trade'
 import { linesOfItem } from '../../../shared/poe2/trade/copied-lines'
+import { atMost } from '../live/live-telling'
 import type { KeptAdsDesk } from '../price-curve/kept-ads-desk'
 
 type RateOf = (currency: string) => number | null
@@ -19,6 +20,9 @@ const isUnanswered = (worth: CopiedWorth): worth is Unanswered => UNANSWERED.inc
 export const withGuess = (worth: CopiedWorth, guess: Guess | null): CopiedWorth =>
   guess && isUnanswered(worth) ? { ...worth, guess } : worth
 
+/** A file held by an antivirus or OneDrive takes half a minute: the card does not wait for it. */
+const CURVE_WAIT_MS = 400
+
 /** The curve of the ads already read, beside the search. Nothing of it may keep the search from answering. */
 export function createCurveBeside(
   desk: Pick<KeptAdsDesk, 'first' | 'together' | 'keep' | 'erase'> | undefined,
@@ -26,7 +30,7 @@ export function createCurveBeside(
 ) {
   let read: unknown[] = []
   const orNull = <T>(asked: Promise<T | null> | undefined): Promise<T | null> =>
-    (asked ?? Promise.resolve(null)).catch((error: unknown) => {
+    atMost(asked ?? Promise.resolve(null), CURVE_WAIT_MS).catch((error: unknown) => {
       console.error('[poe2] the curve of prices did not answer', error)
       return null
     })

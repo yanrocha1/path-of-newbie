@@ -94,6 +94,7 @@ function toldRange(worth: Extract<CopiedWorth, { is: 'range' }>): string {
     canCheck,
     checked,
     atLeast,
+    atMost,
     ofBase,
     ofPart
   } = worth
@@ -112,15 +113,17 @@ function toldRange(worth: Extract<CopiedWorth, { is: 'range' }>): string {
     other: `The ones that came only say from where its price goes up. They ${up}`
   }
   const about = `${
-    !atLeast
-      ? `Others like it ask ${asked} ${currency}`
-      : why === 'unknown-mod'
-        ? `The app did not understand all of it. The ones that came may be worse than it and ${up}`
-        : isLeftOut
-          ? `The search left part of it out. The ones that came may be worse than it and ${up}`
-          : why === 'set-apart'
-            ? `It has something the ones that came were not compared by. They ${up}`
-            : from[whyFrom(worth)]
+    atMost
+      ? `Others like it ask ${most} ${currency} and nobody took them in days, so it is worth at most ${most} ${currency}`
+      : !atLeast
+        ? `Others like it ask ${asked} ${currency}`
+        : why === 'unknown-mod'
+          ? `The app did not understand all of it. The ones that came may be worse than it and ${up}`
+          : isLeftOut
+            ? `The search left part of it out. The ones that came may be worse than it and ${up}`
+            : why === 'set-apart'
+              ? `It has something the ones that came were not compared by. They ${up}`
+              : from[whyFrom(worth)]
   }: ${total} for sale, read from ${sellers} sellers. Trust in it: ${TRUST[trust]}, because ${reason}. The app shows the player the same trust and reason.${toldLikeness(worth)}`
   const more =
     canCheck && !checked && trust !== 'high'
@@ -132,6 +135,9 @@ function toldRange(worth: Extract<CopiedWorth, { is: 'range' }>): string {
   }
   if (advice.is === 'above') {
     return `${about} Tell the player "from ${asked} ${currency} up", never a closed range or a lower number, and to list it above that and lower it little by little.${more} ${RULE}`
+  }
+  if (advice.is === 'below') {
+    return `${about} Tell the player "up to ${most} ${currency}", never more than that, and to list it below that and lower it little by little.${more} ${RULE}`
   }
   if (advice.is !== 'price') {
     return `${about} Give the player only that range and the reason, and no price to list it for. When in doubt they start higher and lower it little by little.${more} ${RULE}`

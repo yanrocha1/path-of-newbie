@@ -1,5 +1,6 @@
 import type { WorthOf } from './base-worth'
 import type { ListedRange } from './listed-range'
+import type { NotCompared } from './not-compared'
 import type { TradeQuery } from './trade-link'
 
 /** What a closer look did, and what it changed. `looser`: with none for sale, the weakest of its mods was
@@ -44,6 +45,13 @@ export type CopiedWorth =
         /** The site no longer knows the league of this version of the app. */
         | 'league'
       readonly search: TradeQuery
+    }
+  | {
+      /** Others are for sale, and what they ask says nothing of this one: they do not have what makes it, or
+       *  no two of them agree. */
+      readonly is: 'unsure'
+      readonly search: TradeQuery
+      readonly lacks: readonly NotCompared[]
     }
   | ({
       /** Nothing like it for sale. */

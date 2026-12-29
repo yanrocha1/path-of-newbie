@@ -4,8 +4,10 @@ import type { Asked } from './asked-groups'
 import { isRelic, type ItemLines } from './copied-lines'
 import type { LikePart } from './likeness'
 import { rollOfLine } from './line-rolls'
-import { lineWorth } from './line-worth'
-import { readLine, relicShape, type TradeStats } from './trade-stats'
+import { lineImportance, type LinePiece } from './line-importance'
+import { isInDefences } from './line-worth'
+import { withoutRange } from './not-compared'
+import { likeNameOnSite, readLine, relicShape, type TradeStats } from './trade-stats'
 
 /** Each of these levels is another price. */
 export const SKILL_LEVELS = /^# to level of all /
@@ -29,9 +31,11 @@ export const ARMOUR: ReadonlySet<CopiedKind | null> = new Set<CopiedKind>([
   'buckler',
   'focus'
 ])
-/** Their own armour, evasion, speed and accuracy have another name on the site. */
-const hasLocal = (kind: CopiedKind | null): boolean =>
-  ARMOUR.has(kind) || (CATEGORIES.get(kind ?? '') ?? '').startsWith('weapon.')
+/** What changes the piece itself has another name on the site: the defences of armour, and the damage, the
+ *  speed and the accuracy of a weapon. */
+const hasLocal = (kind: CopiedKind | null, shape: string): boolean =>
+  (ARMOUR.has(kind) && isInDefences(shape)) ||
+  (CATEGORIES.get(kind ?? '') ?? '').startsWith('weapon.')
 
 /** Rounded down, a small whole number would lose a whole step: 3 would ask for 2. */
 function leastOf(value: number, share: number): number {
@@ -45,29 +49,55 @@ function leastOf(value: number, share: number): number {
 
 /** One mod as the item has it: what it gives in all, how much of that is at its best, and the least that
  *  would still be. */
-export type Given = { readonly value: number; readonly top: number; readonly topFrom: number }
-export const NOTHING_GIVEN: Given = { value: 0, top: 0, topFrom: 0 }
+export type Given = {
+  readonly value: number
+  readonly top: number
+  readonly topFrom: number
+  /** The least to ask of what is at its best. */
+  readonly topAsks: number
+}
+export const NOTHING_GIVEN: Given = { value: 0, top: 0, topFrom: 0, topAsks: 0 }
 
-export function withLine(before: Given | undefined, line: string, value: number): Given {
-  const { value: sum, top, topFrom } = before ?? NOTHING_GIVEN
-  const roll = rollOfLine(line)
-  const of = roll?.isTop ? { top: value, from: (value / valueOf(line)) * roll.topFrom } : null
-  return { value: sum + value, top: top + (of?.top ?? 0), topFrom: topFrom + (of?.from ?? 0) }
+export function withLine(
+  before: Given | undefined,
+  line: string,
+  value: number,
+  tiers: ItemLines['tiers']
+): Given {
+  const { value: sum, top, topFrom, topAsks } = before ?? NOTHING_GIVEN
+  const roll = rollOfLine(line, tiers.get(line))
+  if (!roll?.isTop) {
+    return { value: sum + value, top, topFrom, topAsks }
+  }
+  const part = value / valueOf(line)
+  return {
+    value: sum + value,
+    top: top + value,
+    topFrom: topFrom + part * roll.topFrom,
+    topAsks: topAsks + part * roll.asks
+  }
 }
 
 /** What is at its best is asked for whole. */
-export function leastGiven({ value, top }: Given, share: number): number {
-  const least = value > top ? top + leastOf(value - top, share) : top
+export function leastGiven({ value, top, topAsks }: Given, share: number): number {
+  const best = share < 1 ? topAsks : top
+  const least = value > top ? best + leastOf(value - top, share) : best
   return Math.floor(least * 100 + 1e-6) / 100
 }
 
 /** Most of what it gives is at its best. */
 export const isAtBest = ({ value, top }: Given): boolean => top > value / 2
 
-export const likeOf = (given: Given, worth: number, keys: readonly string[]): LikePart => ({
+export const likeOf = (
+  given: Given,
+  worth: number,
+  keys: readonly string[],
+  says: readonly string[]
+): LikePart => ({
   keys,
   worth,
   value: given.value,
+  says: says.map(withoutRange),
   ...(isAtBest(given) && { topFrom: given.topFrom })
 })
 
@@ -75,6 +105,9 @@ function valueOf(line: string): number {
   const { numbers } = readLine(line)
   return numbers.reduce((sum, one) => sum + one, 0) / (numbers.length || 1)
 }
+
+/** The site has it as any other chance. */
+const ALWAYS = /^always /
 
 /** As the site writes it, when it is there. */
 export function nameOnSite(
@@ -86,8 +119,28 @@ export function nameOnSite(
     return stats.has(relicShape(shape)) ? relicShape(shape) : null
   }
   const local = `${shape} (local)`
-  return hasLocal(kind) && stats.has(local) ? local : stats.has(shape) ? shape : null
+  if (hasLocal(kind, shape) && stats.has(local)) {
+    return local
+  }
+  const inFull = shape.replace(ALWAYS, '#% chance to ')
+  return [shape, inFull].find((one) => stats.has(one)) ?? likeNameOnSite(shape, stats)
 }
+
+/** In the words of the line weights. */
+const PIECE_OF: Readonly<Record<string, LinePiece>> = { Tablet: 'tablet', Waystones: 'waystone' }
+const pieceOf = (item: ItemLines): LinePiece | null =>
+  PIECE_OF[item.itemClass] ?? (isRelic(item) ? 'relic' : item.kind)
+
+export type AskedLines = {
+  readonly asked: readonly Asked[]
+  /** What the search cannot ask for, as a number below zero, and what is for sale may still have. */
+  readonly compared: readonly LikePart[]
+  /** Those the site has no name for: they are never asked for. */
+  readonly unsaid: readonly string[]
+  readonly blind: boolean
+}
+
+type SameLines = { readonly given: Given; readonly says: readonly string[]; readonly tier?: number }
 
 /** Each mod once. The site has one number for each name, so two lines of the same mod are added up. */
 export function askedOf(
@@ -95,51 +148,76 @@ export function askedOf(
   item: ItemLines,
   stats: TradeStats,
   share: number
-): { readonly asked: readonly Asked[]; readonly blind: boolean } {
-  const values = new Map<string, Given>()
-  let blind = false
-  const plain: Asked[] = []
+): AskedLines {
+  const { tiers, fracturedLines } = item
+  const values = new Map<string, SameLines>()
   for (const line of lines) {
-    const { shape, numbers } = readLine(line)
-    if (numbers.length === 0) {
-      const ids = stats.get(nameOnSite(shape, item, stats) ?? '')
-      // A whole sentence is of the game, on how to use the item.
-      blind ||= !ids && !line.endsWith('.')
-      if (ids) {
-        const worth = lineWorth(shape, 0)
-        const like = { keys: [shape, ...ids], worth, value: 0 }
-        plain.push({ worth, filters: ids.map((id) => ({ id })), like })
-      }
-      continue
-    }
-    values.set(shape, withLine(values.get(shape), line, valueOf(line)))
+    const { shape } = readLine(line)
+    const { given, says = [], tier: other } = values.get(shape) ?? {}
+    const tier = Math.min(tiers.get(line) ?? Infinity, other ?? Infinity)
+    values.set(shape, {
+      given: withLine(given, line, valueOf(line), tiers),
+      says: [...says, line],
+      ...(tier < Infinity && { tier })
+    })
   }
-  // What is not plain always has mods: without one, part of its text is missing.
-  blind ||= !item.mods.some((line) => nameOnSite(readLine(line).shape, item, stats))
-  const asked = [...values].flatMap(([shape, given]) => {
+  const asked: Asked[] = []
+  const compared: LikePart[] = []
+  const unsaid: string[] = []
+  for (const [shape, { given, says, tier }] of values) {
     const { value } = given
     const found = nameOnSite(shape, item, stats) ?? ''
     const ids = stats.get(found)
-    // The site looks for a value of at least so much, which says nothing of one below zero.
-    if (!ids || value <= 0) {
-      // The site has what is reduced as an increase below zero.
-      blind ||= !ids && !stats.has(shape.replace('% reduced ', '% increased '))
-      return []
-    }
-    const min = SKILL_LEVELS.test(shape)
-      ? value
-      : MOVEMENT.test(shape)
-        ? Math.floor(value / MOVEMENT_STEP) * MOVEMENT_STEP
-        : leastGiven(given, share)
-    const worth = lineWorth(found, value)
-    return [
-      {
+    const isFractured = says.some((line) => fracturedLines.has(line))
+    const { worth, isSpecial, pays } = lineImportance({
+      shape: found || shape,
+      kind: pieceOf(item),
+      value,
+      ...(tier !== undefined && { tier }),
+      isFractured
+    })
+    const like = likeOf(given, worth, [shape, ...(ids ?? [])], says)
+    const less = shape.includes('% reduced ')
+      ? stats.get(nameOnSite(shape.replace('% reduced ', '% increased '), item, stats) ?? '')
+      : undefined
+    const isPlain = !shape.includes('#') || (ids !== undefined && !found.includes('#'))
+    if (ids && (isPlain || value > 0)) {
+      const min = SKILL_LEVELS.test(shape)
+        ? value
+        : MOVEMENT.test(shape)
+          ? Math.floor(value / MOVEMENT_STEP) * MOVEMENT_STEP
+          : leastGiven(given, share)
+      asked.push({
         worth,
-        filters: ids.map((id) => ({ id, value: { min } })),
+        isSpecial,
+        isIdle: pays === 'never',
+        filters: ids.map((id) => (isPlain ? { id } : { id, value: { min } })),
         isTop: isAtBest(given),
-        like: likeOf(given, worth, [shape, ...ids])
+        like
+      })
+    } else if (less && value > 0) {
+      // The site has what is reduced as an increase below zero.
+      asked.push({
+        worth,
+        isSpecial,
+        isIdle: pays === 'never',
+        filters: less.map((id) => ({ id, value: { max: -leastGiven(given, share) } })),
+        isTop: isAtBest(given),
+        like: { ...like, keys: [shape] }
+      })
+    } else if (ids) {
+      compared.push({ ...like, value: 0 })
+    } else {
+      // A whole sentence is of the game, on how to use the item.
+      const missing = says.filter((line) => !line.endsWith('.') || tiers.has(line))
+      if (missing.length > 0) {
+        // What is for sale still says it, in the same words.
+        compared.push(likeOf(given, worth, [shape], missing))
+        unsaid.push(...missing.map(withoutRange))
       }
-    ]
-  })
-  return { asked: [...asked, ...plain], blind }
+    }
+  }
+  // What is not plain always has mods: without one, part of its text is missing.
+  const isBare = !item.mods.some((line) => nameOnSite(readLine(line).shape, item, stats))
+  return { asked, compared, unsaid, blind: isBare || unsaid.length > 0 }
 }

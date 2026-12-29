@@ -15,6 +15,8 @@ export const TRUST_REASONS = [
   /** They have been there for days at that price, so what sells is below it. */
   'old-ads',
   'old-rates',
+  /** Something it has cannot be asked for, nor told in the others: it may be worth more. */
+  'set-apart',
   /** Somebody asks far less: bait, a mistake or a bargain, and nobody can tell which. */
   'one-below',
   /** Two of them are never alike, and few people buy at that price. */

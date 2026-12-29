@@ -65,8 +65,8 @@ describe('the search made of a copied item', () => {
     const plain = minimums(boots())
     expect(minimums(boots('10(5-10)% increased Light Radius'))).toEqual(plain)
     // The best of a poor kind of life is asked for, and never in the place of the good one.
-    const { closer } = asked(boots('+19(10-19) to maximum Mana', '+9(5-9) to Strength'))
-    expect(JSON.stringify(closer!.looser.stats)).toContain('stat_3299347043')
+    const { query } = asked(boots('+19(10-19) to maximum Mana', '+9(5-9) to Strength'))
+    expect(JSON.stringify(query.stats)).toContain('stat_3299347043')
     const speed = asked(
       item(
         'Item Class: Boots / Rarity: Rare / Pretend Track / Rough Greaves',
@@ -91,14 +91,10 @@ describe('the search made of a copied item', () => {
     expect(query).not.toHaveProperty('type')
     expect(query.filters).toMatchObject({
       type_filters: { filters: { category: { option: 'weapon.bow' } } },
-      equipment_filters: { filters: { pdps: { min: 194 } } },
+      equipment_filters: { filters: { pdps: { min: 207 } } },
       req_filters: { filters: { lvl: { max: 62 } } }
     })
-    expect(query.stats).toHaveLength(1)
-    expect(query.stats[0]).toMatchObject({ type: 'count', value: { min: 1 } })
-    expect(new Set(query.stats[0]!.filters.map((one) => JSON.stringify(one.value)))).toEqual(
-      new Set(['{"min":4}'])
-    )
+    expect(query.stats.map(({ filters }) => filters[0]!.value)).toEqual([{ min: 4 }, { min: 8 }])
   })
 
   it('of a weapon with mixed damage goes by all of it', () => {
@@ -110,7 +106,7 @@ describe('the search made of a copied item', () => {
         'Adds 80 to 120 Fire Damage'
       )
     )
-    expect(query.filters.equipment_filters).toEqual({ filters: { dps: { min: 329 } } })
+    expect(query.filters.equipment_filters).toEqual({ filters: { dps: { min: 351 } } })
   })
 
   it('of a ring adds up the resistances, and every one of the best must be there', () => {
@@ -126,25 +122,26 @@ describe('the search made of a copied item', () => {
     expect(query.filters.type_filters).toMatchObject({
       filters: { category: { option: 'accessory.ring' } }
     })
-    expect(query.stats.map(({ filters }) => filters.length)).toEqual([1, 1, 1])
+    expect(query.stats.map(({ filters }) => filters.length)).toEqual([1, 1, 1, 1])
     const least = minimums(ring)
     expect(least['pseudo.pseudo_total_elemental_resistance']).toBe(68)
-    expect(Object.values(least).toSorted((a, b) => a - b)).toEqual([25, 68, 85])
+    expect(Object.values(least).toSorted((a, b) => a - b)).toEqual([25, 68, 85, 85])
   })
 
-  it('lets one of the last two be missing, and never one of the best two', () => {
-    const { stats } = asked(
+  it('asks for all that may make the price, and when too few came lets one of the last two be missing', () => {
+    const { query, wider } = asked(
       item(
         'Item Class: Amulets / Rarity: Rare / Pretend Charm / Stellar Amulet',
         'Item Level: 79',
         '+2 to Level of all Projectile Skills / +74 to maximum Life / +36 to Spirit / 14% increased Rarity of Items found'
       )
-    ).query
-    expect(stats).toMatchObject([
-      { value: { min: 1 }, filters: [{ value: { min: 2 } }] },
+    )
+    expect(query.stats).toHaveLength(4)
+    expect(wider!.stats).toMatchObject([
       // The site has two names for spirit; in a group of its own it still counts as one mod.
-      { value: { min: 1 }, filters: [{ value: { min: 30 } }, { value: { min: 30 } }] },
-      { value: { min: 1 }, filters: [{ value: { min: 62 } }, { value: { min: 11 } }] }
+      { value: { min: 1 }, filters: [{ value: { min: 28 } }, { value: { min: 28 } }] },
+      { value: { min: 1 }, filters: [{ value: { min: 2 } }] },
+      { value: { min: 1 }, filters: [{ value: { min: 11 } }, { value: { min: 59 } }] }
     ])
   })
 
@@ -167,7 +164,7 @@ describe('the search made of a copied item', () => {
     const made = robe(
       '92% increased Energy Shield / +68 to maximum Energy Shield / +92 to maximum Life'
     )
-    expect(made.query.filters.equipment_filters).toEqual({ filters: { es: { min: 489 } } })
+    expect(made.query.filters.equipment_filters).toEqual({ filters: { es: { min: 552 } } })
     expect(made.query.stats).toHaveLength(1)
     const only = robe('92% increased Energy Shield')
     expect(only).toMatchObject({ byBase: false, query: { stats: [] } })
@@ -220,8 +217,8 @@ describe('the search made of a copied item', () => {
         'Corrupted'
       )
     )
-    // At the best of its range, it is asked for whole.
-    expect(new Set(Object.values(least))).toEqual(new Set([2, 20]))
+    // Of the third tier, the least of it is as good.
+    expect(new Set(Object.values(least))).toEqual(new Set([2, 17]))
   })
 
   it('never asks for a least of nothing, which anything would answer', () => {
@@ -503,8 +500,7 @@ describe('the range of what is asked', () => {
         { total: 60, like, query }
       )
     expect(from(RATES, [2, 'exalted', 50], [50, 'exalted', 50])).toMatchObject({
-      low: 3,
-      high: 3,
+      scattered: true,
       atLeast: true
     })
     // Without the rates of the day, one alone in another coin is still one alone.
@@ -558,10 +554,10 @@ describe('the search of a tablet and of a waystone', () => {
     }
   )
 
-  it('asks for what a magic one gives, and never for the gold, which nobody pays for', async () => {
+  it('asks for all that a magic one gives', async () => {
     const found = await searched(TABLETS.magic.en)
     expect(found?.blind).toBe(false)
-    expect(found?.query.stats).toHaveLength(2)
+    expect(found?.query.stats).toHaveLength(3)
   })
 
   it('of a unique one goes by its name', async () => {

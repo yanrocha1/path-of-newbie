@@ -54,6 +54,9 @@ const IN_DEFENCES =
   /^(?:# to (?:armour|evasion rating|maximum energy shield)|#% increased (?:armour|evasion(?: rating)?|energy shield|armour and evasion|(?:armour|evasion|armour, evasion) and energy shield))$/
 
 export const isInDamage = (shape: string): boolean => IN_DAMAGE.test(shape)
+/** It is in the damage too, and people still pay for the speed by itself. */
+const SPEED = /^#% increased attack speed(?: \(local\))?$/
+export const isOnlyInDamage = (shape: string): boolean => isInDamage(shape) && !SPEED.test(shape)
 export const isInDefences = (shape: string): boolean => IN_DEFENCES.test(shape)
 
 export function lineWorth(shape: string, value: number): number {

@@ -22,6 +22,7 @@ import { aboutItem, headShown, type CopiedAbout } from './about-item'
 import { POE2_COPIED_LIST_CHANNELS } from './copied-list'
 import { GIVEN } from './item-gives'
 import { ITEM_TYPES } from './item-types'
+import type { ItemWording } from './item-wording'
 import { headOfItem, LONGEST_COPY, sameItem } from './item-text'
 import {
   isAmount,
@@ -257,6 +258,7 @@ function readServes(raw: unknown): CopiedServes | null {
 }
 
 const LONGEST_NAME = 200
+const MOST_LINES_WORDED = 60
 const LONGEST_ID = 80
 
 function readSaid(raw: unknown): LastValue['card']['head']['said'] {
@@ -281,11 +283,16 @@ function readAbout(raw: unknown, text: string): CopiedAbout | null {
 /** Older versions also counted who has to be met, and their bait: such a value may be far too low. */
 const isOfBait = ({ search }: Range): boolean => search.status?.option !== 'securable'
 
+const isWording = (raw: unknown): raw is ItemWording =>
+  isObject(raw) &&
+  Object.keys(raw).length <= MOST_LINES_WORDED &&
+  Object.values(raw).every((one) => isWords(one) && one.length <= LONGEST_NAME * 4)
+
 function readValue(raw: unknown): LastValue | null {
   if (!isObject(raw) || !isObject(raw.card) || !isNumber(raw.at)) {
     return null
   }
-  const { id, text, head, missed } = raw.card
+  const { id, text, head, missed, wording } = raw.card
   const price = readPrice(raw.card.price)
   const kept = readRange(raw.card.worth)
   const worth = kept && isOfBait(kept) ? null : kept
@@ -305,6 +312,7 @@ function readValue(raw: unknown): LastValue | null {
           ...(about && { about }),
           text,
           missed: listOf(missed, 40, (one) => words(one, LONGEST_NAME) || null),
+          ...(isWording(wording) && { wording }),
           ...(price && { price }),
           ...(worth && { worth }),
           ...(serves && { serves }),

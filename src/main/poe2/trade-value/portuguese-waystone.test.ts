@@ -72,9 +72,9 @@ it('makes the same search of a waystone copied in Portuguese and in English', as
   const search = await searchOfItem(ENGLISH, known)
   expect(search?.blind).toBe(false)
   expect(search?.query.filters.map_filters?.filters).toEqual({
-    map_rare_monsters: { min: 45 },
-    map_packsize: { min: 35 },
-    map_iir: { min: 26 }
+    map_rare_monsters: { min: 50 },
+    map_packsize: { min: 40 },
+    map_iir: { min: 29 }
   })
   for (const text of [portuguese(), portuguese(undefined, 'Chance de Queda de Pedra-guia')]) {
     const { text: english, missed } = await itemInEnglish(text)
@@ -118,10 +118,15 @@ it.each([
       return told.at(-1)
     }
     const unread = await worthOf(text)
-    expect(unread).toMatchObject({ is: 'range', trust: 'low', why: 'unknown-mod', atLeast: true })
+    const isRing = text.startsWith('Item Class: Rings')
+    expect(unread).toMatchObject(
+      isRing
+        ? { is: 'unsure', lacks: [{ is: 'line', text: odd }] }
+        : { is: 'range', trust: 'low', why: 'unknown-mod', atLeast: true }
+    )
     // Without the list too: what is left in Portuguese has no name on the site.
     expect((await searchOfItem(text, known))?.isUnread).toBe(true)
-    expect(saleOf({ worth: unread! })).toBe('may-sell')
-    expect(saleAdvice(unread as Extract<CopiedWorth, { is: 'range' }>)).toEqual({ is: 'above' })
+    expect(saleOf({ worth: unread! })).toBe(isRing ? 'unknown' : 'may-sell')
+    expect(unread?.is === 'range' && saleAdvice(unread)).toEqual(!isRing && { is: 'above' })
   }
 )

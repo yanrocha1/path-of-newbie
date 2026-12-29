@@ -6,6 +6,7 @@ import type { DamageSkill } from '../engine/shown-numbers'
 import type { ItemPrice } from '../prices'
 import type { SwapWorseId } from '../swap'
 import type { TradeQuery } from '../trade/trade-link'
+import type { ItemWording } from './item-wording'
 import type { CopiedWorth } from '../trade/copied-worth'
 import type { PieceTriage } from '../upgrades'
 import type { CopiedAbout } from './about-item'
@@ -225,6 +226,8 @@ export type CopiedItemCard = {
   readonly text: string
   /** Its lines that were not understood, known before anything is measured. */
   readonly missed: readonly string[]
+  /** Of one copied in another language, its lines as the person sees them. */
+  readonly wording?: ItemWording
   /** Of a unique or of what comes in piles, from our own file, and only when the app has prices. */
   readonly price?: ItemPrice
   /** From the official trade site, also of a unique whose mods vary. It comes after the rest. */

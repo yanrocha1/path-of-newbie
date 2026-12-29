@@ -11,6 +11,7 @@ import type { Poe2Texts } from '../i18n/texts'
 import { useGameWords } from '../game-tip/use-game-words'
 import { piecePicture } from '../build/item-look'
 import { GamePicture } from '../pictures/GamePicture'
+import { sayLikeness } from '../prices/likeness-words'
 import { sayPaid, sayPrice, sayWorth, valueToShow } from '../prices/price-words'
 import { ValueLines } from '../prices/ValueLines'
 import { Ember } from '../shell/Ember'
@@ -246,6 +247,7 @@ function Value({
   const value = valueToShow(card)
   const price = value.price && sayPrice(value.price, texts)
   const seen = !price && value.worth ? sayWorth(value.worth, texts).seen : null
+  const alike = !price && value.worth ? sayLikeness(value.worth, texts) : []
   // Only in the app's own card.
   const paid = onCheck && card.paid ? sayPaid(card.paid, texts) : null
   return card.price || card.worth || paid ? (
@@ -256,6 +258,9 @@ function Value({
       ) : seen ? (
         <small>{seen}</small>
       ) : null}
+      {alike.map((line) => (
+        <small key={line}>{line}</small>
+      ))}
       {paid ? <small className="copied-paid">{paid}</small> : null}
       {onCheck ? <CloserLook card={card} texts={texts} onCheck={onCheck} /> : null}
     </div>

@@ -10,6 +10,8 @@ export type LikePart = {
   readonly worth: number
   /** With less than this, it is not the same line. Only of one at its best, or close to it. */
   readonly topFrom?: number
+  /** The lines of the item it stands for, as the item shows them. */
+  readonly says?: readonly string[]
 }
 export type Likeness = readonly LikePart[]
 
@@ -21,6 +23,12 @@ const MOST_OF_ONE = 1.15
 /** Beside the one that matters most, less than this makes no price, however good it came. */
 export const MATTERS = 0.5
 
+/** Without a line that makes this much of a price, or with less than half of it, one is another item. */
+const HEAVY = 1.5
+const MOSTLY = 0.5
+/** What makes less than this changes nothing, unless it is all there is. */
+const COUNTS = 0.3
+
 /** The search asked for this very line, so the site says it is there. */
 const isAskedFor = ({ stats, filters: groups }: TradeQuery, { keys }: LikePart): boolean =>
   keys.some((key) => groups.map_filters?.filters[key] !== undefined) ||
@@ -31,7 +39,7 @@ const isAskedFor = ({ stats, filters: groups }: TradeQuery, { keys }: LikePart):
 export function isWorse(ad: AdValues, like: Likeness, query: TradeQuery): boolean {
   let [has, wanted] = [0, 0]
   const most = Math.max(...like.map(({ worth }) => worth))
-  for (const part of like) {
+  for (const part of like.filter(({ worth }) => worth >= Math.min(COUNTS, most * MATTERS))) {
     const key = part.keys.find((one) => Object.hasOwn(ad, one))
     if (key === undefined && isAskedFor(query, part)) {
       continue
@@ -42,8 +50,41 @@ export function isWorse(ad: AdValues, like: Likeness, query: TradeQuery): boolea
       return true
     }
     const share = value === null ? 0 : part.value > 0 ? value / part.value : 1
+    if (share < MOSTLY && part.worth >= Math.min(HEAVY, most * MATTERS)) {
+      return true
+    }
     has += part.worth * Math.min(MOST_OF_ONE, Math.max(0, share))
     wanted += part.worth
   }
   return wanted > 0 && has < wanted * ALIKE
+}
+
+/** With this much of a line, it is the same line to who reads it. */
+const SAME_LINE = 0.75
+const hasPart = (ad: AdValues | undefined, part: LikePart, query: TradeQuery): boolean => {
+  const key = ad && part.keys.find((one) => Object.hasOwn(ad, one))
+  return key === undefined
+    ? isAskedFor(query, part)
+    : part.value <= 0 || ad![key]! >= part.value * SAME_LINE
+}
+
+export type Alike = { readonly in: number; readonly of: number }
+
+/** In how many of the item's lines most of these are like it, and which they do not have. */
+export function likenessOf(
+  ads: readonly { readonly gives?: AdValues; readonly from: TradeQuery }[],
+  like: Likeness
+): { readonly alike: Alike; readonly lacks: readonly string[] } | null {
+  const lines = like.filter(({ says = [] }) => says.length > 0)
+  const of = lines.reduce((sum, { says }) => sum + says!.length, 0)
+  if (ads.length === 0 || of === 0) {
+    return null
+  }
+  const lacks = lines
+    .filter(
+      (part) => ads.filter(({ gives, from }) => hasPart(gives, part, from)).length * 2 < ads.length
+    )
+    .toSorted((a, b) => b.worth - a.worth)
+    .flatMap(({ says }) => says!)
+  return { alike: { in: of - lacks.length, of }, lacks }
 }

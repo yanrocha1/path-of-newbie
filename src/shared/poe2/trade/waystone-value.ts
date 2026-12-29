@@ -1,8 +1,7 @@
-import type { SearchStep } from './asked-groups'
-import { leastGiven } from './asked-lines'
+import { LEAST, type SearchStep } from './asked-groups'
+import { leastGiven, NOTHING_GIVEN } from './asked-lines'
 import type { ItemLines } from './copied-lines'
 import type { Likeness } from './likeness'
-import { lineWorth } from './line-worth'
 import type { TradeQuery } from './trade-link'
 import { readLine } from './trade-stats'
 import { HEADER_NAMES, headerOf, type HeaderName, type HeaderNumbers } from './waystone-header'
@@ -12,10 +11,6 @@ const GIVES_MORE = /(?: found in |experience gain|number of (?:magic|rare) )/
 const isPaidFor = (line: string): boolean =>
   GIVES_MORE.test(readLine(line).shape) && headerOf(line) === null
 
-/** Of a tablet, what people buy it for: the rest is no reason to find none like it. */
-const TABLET_PAYS = 2
-export const isPaidForInTablet = (shape: string): boolean =>
-  / in map\b/.test(shape) && lineWorth(shape, 1) >= TABLET_PAYS
 /** Which lines make its price. */
 export const paidLines = ({ itemClass, mods }: ItemLines): readonly string[] =>
   itemClass === 'Waystones' ? mods.filter(isPaidFor) : mods
@@ -35,22 +30,20 @@ const strongestFirst = (header: HeaderNumbers): readonly (readonly [HeaderName, 
   }).toSorted(([one, a], [other, b]) => Number(one === LAST) - Number(other === LAST) || b - a)
 const LAST: HeaderName = 'map_bonus'
 
-/** The numbers above its lines: the strongest are asked for, and without the weakest of those when nothing
- *  came. All of them stay in `like`, so one for sale with less of any is still taken for a worse one. */
+/** The numbers above its lines: the strongest are asked for, and only the first of those when too few came. All of them stay in `like`, so one for sale with less of any is still taken for a worse one. */
 export function headerSearch(
   { header }: ItemLines,
-  step: SearchStep,
-  share: number
+  step: SearchStep
 ): {
   readonly filters: Pick<TradeQuery['filters'], 'map_filters'>
   readonly like: Likeness
 } {
   const given = strongestFirst(header)
   const strongest = given.slice(0, MOST_ASKED)
-  const asked = step === 'looser' && strongest.length > 1 ? strongest.slice(0, -1) : strongest
+  const asked = step === 'wider' ? strongest.slice(0, 1) : strongest
   const least = asked.map(([name, value]) => [
     name,
-    { min: leastGiven({ value, top: 0, topFrom: 0 }, share) }
+    { min: leastGiven({ ...NOTHING_GIVEN, value }, step === 'tighter' ? 1 : LEAST[step].shown) }
   ])
   return {
     filters: asked.length > 0 ? { map_filters: { filters: Object.fromEntries(least) } } : {},

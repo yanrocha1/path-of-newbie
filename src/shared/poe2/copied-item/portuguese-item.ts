@@ -1,4 +1,5 @@
 import { shapeOfLine } from './item-shape'
+import { wordingOf, type ItemWording } from './item-wording'
 import { isNotWorn } from './item-text'
 import { HEADING, heading, property } from './portuguese-around'
 import { affixOf } from './portuguese-affix'
@@ -15,6 +16,8 @@ export type ItemInEnglish = {
   readonly text: string
   /** Lines that may change the numbers and were not understood, as the person sees them. */
   readonly missed: readonly string[]
+  /** Each of its lines as the person sees it, by its English. */
+  readonly wording?: ItemWording
   /** Its name was left as it was, so nobody finds it by that. */
   readonly isUnnamed?: true
 }
@@ -90,6 +93,7 @@ export function portugueseItems(data: PortugueseItems): (text: string) => ItemIn
     const missed: string[] = []
     /** Of a waystone: only what may make its price, and not how it is used. */
     const missedOfMap: string[] = []
+    const wording: Record<string, string> = {}
     const said: string[] = []
     const miss = (line: string): string => {
       missed.push(line)
@@ -154,6 +158,7 @@ export function portugueseItems(data: PortugueseItems): (text: string) => ItemIn
         (hasDetails || isPastMods || rarity === 'Normal') &&
         !seen.isRead
       said.push(...seen.said)
+      Object.assign(wording, seen.wording)
       if (!isStory) {
         missed.push(...seen.missed)
         // Its labels are of `unreadHeader`.
@@ -177,6 +182,7 @@ export function portugueseItems(data: PortugueseItems): (text: string) => ItemIn
     return {
       text: english,
       missed: [...new Set(told)],
+      ...(Object.keys(wording).length > 0 && { wording }),
       ...(isUnnamed && { isUnnamed: true as const })
     }
   }
@@ -188,11 +194,13 @@ export function portugueseItems(data: PortugueseItems): (text: string) => ItemIn
   ): {
     readonly said: readonly string[]
     readonly missed: readonly string[]
+    readonly wording: ItemWording
     readonly isAround: boolean
     readonly isRead: boolean
   } {
     const said: string[] = []
     const missed: string[] = []
+    const wording: Record<string, string> = {}
     let isAround = true
     let isRead = false
     let above: string | null = null
@@ -240,13 +248,15 @@ export function portugueseItems(data: PortugueseItems): (text: string) => ItemIn
       isAround &&= line.startsWith('Concede Habilidade:')
       isRead ||= found !== null
       said.push(...(found?.said ?? [line]))
-      if (!found) {
+      if (found) {
+        Object.assign(wording, wordingOf(found.said, lines.slice(at, at + found.count)))
+      } else {
         missed.push(line)
       }
       at += found?.count ?? 1
     }
     nameAbove()
-    return { said, missed, isAround, isRead }
+    return { said, missed, wording, isAround, isRead }
   }
 
   /** The sentence that begins at a line: the game breaks some in two or more. */

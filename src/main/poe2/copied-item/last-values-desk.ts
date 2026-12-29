@@ -1,4 +1,5 @@
 import {
+  inItsWords,
   NO_VALUES,
   withValueOf,
   type CopiedItemCard,
@@ -95,10 +96,11 @@ export function createLastValues(outside: {
       search?.abort()
       const { signal } = (search = new AbortController())
       set({ again: { id, busy: true, worth: null } })
-      const tell = (worth: CopiedWorth): void => {
+      const tell = (told: CopiedWorth): void => {
         if (signal.aborted) {
           return
         }
+        const worth = inItsWords(told, one.card.wording)
         if (worth.is === 'range') {
           const { at, league } = worth
           const next = change(id, (old) => ({ card: { ...old.card, worth }, at, league }))

@@ -1,6 +1,7 @@
 // Translate whole shared sentences with their English fallbacks so desktop and mobile wording agree.
 
 import { translate } from '@/i18n/i18n'
+import { ruleWords } from '@/poe2/access/rule-words'
 import { expiredAttachmentsSentence } from '../../../../../../shared/agent-session/failures/agent-session-attachment-failure-words'
 import {
   agentSessionFailureSentence,
@@ -161,6 +162,12 @@ const SENTENCES: Record<AgentSessionWriteNoticeSentence, () => string> = {
     translate('components.native-chat.writeNotice.shortenMessage', COPY.shortenMessage),
   optionRejected: () =>
     translate('components.native-chat.writeNotice.optionRejected', COPY.optionRejected),
+  // poe2: the rules of this app, in the words of our own screens.
+  appModelNotOffered: () => ruleWords('ruleModelNotOffered'),
+  appListUnread: () => ruleWords('ruleListUnread'),
+  appSettingFixed: () => ruleWords('ruleSettingFixed'),
+  appFullAccessUntold: () => ruleWords('ruleFullAccessUntold'),
+  appRefused: () => ruleWords('ruleRefused'),
   pickDropsApprovals: () =>
     translate('components.native-chat.writeNotice.pickDropsApprovals', COPY.pickDropsApprovals),
   pickUnavailable: () =>

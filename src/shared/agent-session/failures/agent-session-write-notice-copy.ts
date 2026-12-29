@@ -88,6 +88,12 @@ export const AGENT_SESSION_WRITE_NOTICE_COPY = {
   messageTooLarge: 'It is over the 256 KB limit for one message.',
   shortenMessage: 'Shorten or split it, then send it again.',
   optionRejected: "The agent didn't accept this setting.",
+  // poe2: the rules of this app; our screens say them from poe2/i18n.
+  appModelNotOffered: "This model isn't on this conversation's list.",
+  appListUnread: "The app couldn't read this conversation's list of models.",
+  appSettingFixed: "The app doesn't change this option in an open conversation.",
+  appFullAccessUntold: 'Read the full access warning first.',
+  appRefused: "The app doesn't allow this.",
   pickDropsApprovals:
     "That agent can't ask before it acts, and this chat asks for approval, so the chat stays on its agent.",
   pickUnavailable:

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { createGate, homeOf } from '../../../../relatos/porteiro'
 import { receive } from '../../../../relatos/receber'
+import { lockOf, STATUS_TYPE } from '../../../shared/poe2/report/report-status'
 import {
   packReport,
   isPhoto,
@@ -262,6 +263,153 @@ describe('the service that takes the reports', () => {
     expect((await receive(again, { ...settings, POR_DIA: '1' }, NOW)).status).toBe(201)
     expect(reports()).toHaveLength(1)
   })
+})
+
+const SECRET = 'a1'.repeat(32)
+const followed = async (n: number, secret = SECRET) =>
+  packReport({
+    id: id(n),
+    text: 'A tela sumiu',
+    extras: null,
+    photos: [],
+    about: {
+      kind: 'broken',
+      screen: 'tree',
+      version: '0.12.0',
+      error: 'Falhou',
+      lock: await lockOf(secret)
+    }
+  })
+
+describe('what became of a report', () => {
+  function asking(limits: Record<string, string> = {}) {
+    const kept = service(limits)
+    const ask = async (
+      asks: unknown,
+      { ip = '203.0.113.7', type = STATUS_TYPE, method = 'POST' } = {}
+    ): Promise<string> => {
+      const body = JSON.stringify({ v: 1, asks })
+      const request = new Request('https://service.invalid/situacao', {
+        method,
+        headers: {
+          'Content-Type': type,
+          'Content-Length': String(new TextEncoder().encode(body).byteLength),
+          'CF-Connecting-IP': ip
+        },
+        ...(method === 'POST' && { body })
+      })
+      const answer = await receive(request, { ...kept.settings, ...limits }, kept.clock.now)
+      return `${answer.status} ${await answer.text()}`
+    }
+    return { ...kept, ask }
+  }
+  const NOBODY = '200 {"ok":true,"reports":[null]}'
+
+  it('is told only to the number with its secret, and every other question hears the same', async () => {
+    const { ask, post, states, gate } = asking()
+    await post(await followed(1))
+    await post(report(2))
+    states.set(id(1), '{"seen":true,"fixed":"0.12.1","answer":"Era o mapa"}')
+    states.set(id(2), '{"seen":true,"fixed":null,"answer":"de um app antigo"}')
+    // Counted and not stored yet: it is not here.
+    await gate.enter({
+      id: id(3),
+      bytes: 1,
+      address: '198.51.100.1',
+      now: NOW,
+      limits: { ofHour: 9, ofDay: 9, bytesOfDay: 1e6, bytes: 1e6 },
+      lock: await lockOf(SECRET)
+    })
+    expect(await ask([{ id: id(1), secret: SECRET }])).toBe(
+      '200 {"ok":true,"reports":[{"seen":true,"fixed":"0.12.1","answer":"Era o mapa"}]}'
+    )
+    expect(await ask([{ id: id(1), secret: 'b2'.repeat(32) }])).toBe(NOBODY)
+    expect(await ask([{ id: id(1), secret: await lockOf(SECRET) }])).toBe(NOBODY)
+    for (const n of [2, 3, 4]) {
+      expect(await ask([{ id: id(n), secret: SECRET }])).toBe(NOBODY)
+    }
+  })
+
+  it('says it arrived until the owner writes, and nothing after 90 days', async () => {
+    const { ask, post, clock, states } = asking()
+    await post(await followed(1))
+    const mine = [{ id: id(1), secret: SECRET }]
+    const arrived = '200 {"ok":true,"reports":[{"seen":false,"fixed":null,"answer":null}]}'
+    expect(await ask(mine)).toBe(arrived)
+    states.set(id(1), '{"seen":"yes","fixed":"<b>","answer":7}')
+    expect(await ask(mine)).toBe(arrived)
+    clock.now += 92 * 24 * HOUR
+    expect(await ask(mine)).toBe(NOBODY)
+  })
+
+  it('keeps no secret, only its print, and never next to the report’s label', async () => {
+    const { post, counted, entries } = asking()
+    await post(await followed(1))
+    const [stored] = [...entries.values()]
+    expect(JSON.stringify([...counted])).toContain(await lockOf(SECRET))
+    expect(JSON.stringify([...counted]) + new TextDecoder().decode(stored!.value)).not.toContain(
+      SECRET
+    )
+    expect(stored!.metadata).toEqual({
+      at: NOW,
+      bytes: stored!.value.byteLength,
+      kind: 'broken',
+      screen: 'tree',
+      version: '0.12.0',
+      error: 'Falhou'
+    })
+  })
+
+  it('takes no other kind of question, and so many an hour from one home', async () => {
+    const { ask } = asking({ PERGUNTAS_POR_HORA: '2' })
+    const one = { id: id(1), secret: SECRET }
+    expect(await ask([one], { method: 'GET' })).toMatch(/^405/)
+    expect(await ask([one], { type: 'application/json' })).toMatch(/^415/)
+    for (const wrong of [
+      [],
+      {},
+      [{ id: id(1) }],
+      [{ ...one, secret: 'x' }],
+      [{ ...one, more: 1 }],
+      Array.from({ length: 31 }, () => one)
+    ]) {
+      expect(await ask(wrong)).toMatch(/^400/)
+    }
+    expect(await ask([{ ...one, id: 'a'.repeat(9000) }])).toMatch(/^413/)
+    expect(await ask([one])).toBe(NOBODY)
+    expect(await ask([one])).toBe(NOBODY)
+    expect(await ask([one])).toBe('429 {"ok":false,"why":"hour"}')
+    expect(await ask([one], { ip: '198.51.100.9' })).toBe(NOBODY)
+  })
+
+  it('takes a new report whose label is exactly what the app writes', async () => {
+    const { post } = asking()
+    const label = { kind: 'idea', screen: 'tree', version: '0.12.0', error: null, lock: SECRET }
+    const with2 = (about: unknown) => forged({ v: 2, about })
+    expect(await post(with2(label))).toBe('201')
+    for (const wrong of [
+      null,
+      { ...label, kind: 'other' },
+      { ...label, screen: 'a\nb' },
+      { ...label, version: '' },
+      { ...label, error: 'a\nb' },
+      { ...label, error: 'a'.repeat(121) },
+      { ...label, lock: 'x' },
+      { ...label, email: 'a' }
+    ]) {
+      expect(await post(with2(wrong))).toBe('400 format')
+    }
+  })
+})
+
+/** Written by the app 0.11, byte by byte: it is on people's computers and must be taken forever. */
+it('takes what the apps from 0.9 to 0.11 send', async () => {
+  const head = `{"v":1,"id":"${id(1)}","text":"A tela sumiu","extras":null,"photos":[64]}`
+  const old = new Uint8Array([0, 0, 0, head.length, ...new TextEncoder().encode(head), ...JPG])
+  const { post, reports } = service()
+  expect(await post(old)).toBe('201')
+  expect(await post(old)).toBe('200')
+  expect(reports()[0]).toEqual(old)
 })
 
 it('knows one home by the first half of the new addresses', () => {

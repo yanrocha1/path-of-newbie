@@ -1,5 +1,5 @@
 import { DurableObject } from 'cloudflare:workers'
-import { createGate, type Gate, type GateStorage, type Visit } from './porteiro'
+import { createGate, type Gate, type GateStorage, type Question, type Visit } from './porteiro'
 import { receive, type ServiceSettings } from './receber'
 
 /** There is only one, and only this service reaches it: Cloudflare gives it no address. */
@@ -13,6 +13,9 @@ export class Porteiro extends DurableObject<GateStorage> implements Gate {
   }
   release(id: string): Promise<void> {
     return this.#gate.release(id)
+  }
+  opens(question: Question): ReturnType<Gate['opens']> {
+    return this.#gate.opens(question)
   }
   alarm(): Promise<void> {
     return this.#gate.tidy(Date.now())

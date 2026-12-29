@@ -9,13 +9,16 @@ import { registerPoe2ReportHandlers } from './report-ipc'
 
 type Handler = (event: { sender: string }, input: unknown) => Promise<unknown>
 
-const { handlers, saveDialog } = vi.hoisted(() => ({
+const { handlers, saveDialog, dataFolder, told } = vi.hoisted(() => ({
+  dataFolder: { at: '' },
+  told: vi.fn(),
   handlers: new Map<string, Handler>(),
   saveDialog: vi.fn()
 }))
 
 vi.mock('electron', () => ({
-  app: { getPath: () => '/desktop' },
+  app: { getPath: () => dataFolder.at },
+  net: { isOnline: () => true },
   BrowserWindow: { fromWebContents: () => null },
   dialog: { showSaveDialog: saveDialog },
   ipcMain: { handle: (channel: string, handler: Handler) => handlers.set(channel, handler) },
@@ -30,6 +33,7 @@ vi.mock('electron', () => ({
 vi.mock('../../ipc/renderer-requests/app-restart-request', () => ({
   isOrcaAppWindowRenderer: (sender: unknown) => sender === 'app'
 }))
+vi.mock('../../ipc/ui', () => ({ sendToTrustedUIRenderer: told }))
 vi.mock('./report-facts', () => ({
   readReportIdentity: (accounts: string[]) => ({
     appFolders: [],
@@ -53,15 +57,16 @@ vi.mock('./report-facts', () => ({
 
 const REQUEST: Poe2ReportRequest = {
   happened: 'Mariana viu a tela sumir com Zezinho',
-  expected: '',
+  kind: 'broken',
   screen: 'playing',
   language: 'pt',
   ai: 'opencode',
   errors: [],
+  includeFacts: true,
+  item: null,
   includeBuild: false,
   conversation: null,
-  images: [],
-  name: ''
+  images: []
 }
 const call = (channel: string, input: unknown, sender = 'app'): Promise<unknown> =>
   handlers.get(channel)!({ sender }, input)
@@ -84,6 +89,7 @@ const preview = async (
 let folder: string
 beforeEach(async () => {
   folder = await mkdtemp(path.join(tmpdir(), 'poe2-report-'))
+  dataFolder.at = folder
   registerPoe2ReportHandlers({ getCurrent: async () => null }, () => ['Zezinho'])
 })
 afterEach(async () => {
@@ -192,12 +198,20 @@ describe('sending', () => {
       'Tela aberta: Jogando'
     ])
     expect(automatic).toMatch(/TypeError[\s\S]*EPERM/)
-  })
-
-  it('takes the name only when the person wrote one, on one line', async () => {
-    const named = { ...REQUEST, name: 'Mariana\nO APP E O COMPUTADOR' }
-    expect((await preview(named)).summary).toContain('Quem mandou: Mariana O APP E O COMPUTADOR\n')
-    expect((await preview()).summary).not.toContain('Quem mandou')
+    expect(report?.about).toEqual({
+      kind: 'broken',
+      screen: 'playing',
+      version: '0.1.1',
+      error: expect.stringMatching(/^TypeError/),
+      lock: expect.any(String)
+    })
+    // Its secret never leaves with it, and the window never gets it.
+    const list = await readFile(path.join(folder, 'poe2-reports', 'list.json'), 'utf8')
+    const { secret } = JSON.parse(list).reports[0]
+    expect(raw).not.toContain(secret)
+    expect(
+      JSON.stringify([told.mock.calls, await call('poe2-report:mine', undefined)])
+    ).not.toContain(secret)
   })
 
   it('sends what the person left on screen, and nothing that is not it', async () => {
@@ -218,12 +232,35 @@ describe('sending', () => {
     expect(summary).toContain('viu a tela sumir')
     expect(await call('poe2-report:send', good)).toBe('sent')
     expect(arrived()[0]?.text).toBe('só isto')
+    // What they took out of the text does not leave beside it.
+    expect(arrived()[0]?.about).toMatchObject({ screen: null, version: null, error: null })
   })
 
   it('refuses one with nothing written and no picture', async () => {
     const { id, summary } = await preview({ ...REQUEST, happened: '  ' })
     const send = { id, summary, extras: null, number: NUMBER }
     expect(await call('poe2-report:send', send)).toBe('empty')
+    expect(arrived()).toEqual([])
+  })
+
+  it('leaves out the version, the system and the errors when the person unticks them', async () => {
+    const { id, summary } = await preview({
+      ...REQUEST,
+      errors: ['TypeError: x'],
+      includeFacts: false
+    })
+    expect(summary).not.toMatch(/0\.1\.1|Windows|TypeError|EPERM/)
+    expect(summary).toContain('Tela aberta: Jogando')
+    await call('poe2-report:send', { id, summary, extras: null, number: NUMBER })
+    expect(arrived()[0]?.about).toMatchObject({ screen: 'playing', version: null, error: null })
+  })
+
+  it('photographs nothing for a window that is not the app's', async () => {
+    const page = {
+      capturePage: async () => ({ isEmpty: () => false, toPNG: () => Buffer.from(PNG) })
+    }
+    const photo = handlers.get('poe2-report:photo')!
+    await expect(photo({ sender: page as never }, undefined)).rejects.toThrow('Unauthorized')
     expect(arrived()).toEqual([])
   })
 })

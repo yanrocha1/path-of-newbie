@@ -15,7 +15,21 @@ export type GateStorage = {
 }
 
 export type GateLimits = { ofHour: number; ofDay: number; bytesOfDay: number; bytes: number }
-export type Visit = { id: string; bytes: number; address: string; now: number; limits: GateLimits }
+export type Visit = {
+  id: string
+  bytes: number
+  address: string
+  now: number
+  limits: GateLimits
+  /** The print of its secret; null in what the apps up to 0.11 send. */
+  lock: string | null
+}
+export type Question = {
+  asks: readonly { id: string; lock: string }[]
+  address: string
+  now: number
+  ofHour: number
+}
 
 export type Gate = {
   /** `go`: there is room, and it is already counted. `kept`: this number is here. */
@@ -24,11 +38,18 @@ export type Gate = {
   done(id: string): Promise<void>
   /** It could not be stored, so it takes no room. */
   release(id: string): Promise<void>
+  /** Whether each number is here with that secret. A number that does not exist, one of an old app and
+   *  a wrong secret are all the same no. */
+  opens(question: Question): Promise<boolean[] | 'hour'>
 }
 
-type Taken = { id: string; bytes: number; isKept: boolean }
+type Taken = { id: string; bytes: number; isKept: boolean; lock?: string }
 /** The secret goes with its hour, and then nobody can tell whose the marks were. */
 type Hour = { n: number; secret: string; homes: Record<string, number> }
+
+/** Only in memory, so asking writes nothing. Past this many homes nobody asks until the hour turns. */
+const MOST_ASKING = 10_000
+type Asking = { n: number; secret: string; homes: Map<string, number> }
 
 /** One home has a whole block of the new addresses, so only its first half tells who it is. */
 export function homeOf(address: string): string {
@@ -64,6 +85,7 @@ async function markOf(address: string, secret: string): Promise<string> {
 export function createGate(storage: GateStorage): Gate & { tidy(now: number): Promise<void> } {
   const days = new Map<number, Taken[]>()
   let hour: Hour | null = null
+  let asking: Asking | null = null
   let loading: Promise<void> | null = null
 
   async function load(): Promise<void> {
@@ -128,18 +150,50 @@ export function createGate(storage: GateStorage): Gate & { tidy(now: number): Pr
     }
   }
 
+  const newSecret = (): string => hex(crypto.getRandomValues(new Uint8Array(32)))
+
+  async function asksTooMuch({ address, now, ofHour }: Question): Promise<boolean> {
+    const n = Math.floor(now / HOUR_MS)
+    if (asking?.n !== n) {
+      asking = { n, secret: newSecret(), homes: new Map() }
+    }
+    const { homes, secret } = asking
+    const mark = await markOf(address, secret)
+    const asked = homes.get(mark) ?? 0
+    if (asked >= ofHour || (asked === 0 && homes.size >= MOST_ASKING)) {
+      return true
+    }
+    homes.set(mark, asked + 1)
+    return false
+  }
+
   return {
     tidy,
+    async opens(question) {
+      await ready()
+      if (await asksTooMuch(question)) {
+        return 'hour'
+      }
+      const oldest = Math.floor(question.now / DAY_MS) - KEEP_DAYS
+      const locks = new Map<string, string>()
+      for (const [day, taken] of days) {
+        for (const { id, lock, isKept } of day < oldest ? [] : taken) {
+          if (lock && isKept) {
+            locks.set(id, lock)
+          }
+        }
+      }
+      return question.asks.map(({ id, lock }) => locks.get(id) === lock)
+    },
     async enter(visit) {
-      const { id, bytes, address, now, limits } = visit
+      const { id, bytes, address, now, limits, lock } = visit
       await ready()
       const n = Math.floor(now / HOUR_MS)
       const today = Math.floor(now / DAY_MS)
       if ((hour && hour.n < n) || [...days.keys()].some((day) => day + KEEP_DAYS < today)) {
         await tidy(now)
       }
-      const secret = hex(crypto.getRandomValues(new Uint8Array(32)))
-      const current = (hour ??= { n, secret, homes: {} })
+      const current = (hour ??= { n, secret: newSecret(), homes: {} })
       const mark = await markOf(address, current.secret)
 
       // From here until it is counted nothing waits, so nobody else gets in between.
@@ -155,7 +209,10 @@ export function createGate(storage: GateStorage): Gate & { tidy(now: number): Pr
         return 'full'
       }
       current.homes[mark] = sent + 1
-      const taken = [...(days.get(today) ?? []), { id, bytes, isKept: false }]
+      const taken = [
+        ...(days.get(today) ?? []),
+        { id, bytes, isKept: false, ...(lock && { lock }) }
+      ]
       days.set(today, taken)
       await Promise.all([
         storage.put(HOUR_KEY, hour ?? current),

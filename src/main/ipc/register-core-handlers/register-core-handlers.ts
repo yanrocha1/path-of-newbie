@@ -24,6 +24,7 @@ import { openTradeValues } from '../../poe2/trade-value'
 import { registerPoe2Prices } from '../../poe2/prices/prices-ipc'
 import { registerPoe2SessionHelp } from '../../poe2/session-help/session-help-ipc'
 import { registerPoe2WebHandlers } from '../../poe2/web/web-ipc'
+import { watchForClosing } from '../../poe2/report/closed-by-itself'
 import { registerPoe2ReportHandlers } from '../../poe2/report/report-ipc'
 import { trustWhatWindowsTrusts } from '../../poe2/windows-certificates'
 // poe2: what the AI may read on this PC, by the person's choice.
@@ -241,7 +242,12 @@ export async function registerCoreHandlers(
     registerPoe2WebHandlers()
     const antigravity = registerPoe2SignIn(claudeAccounts, codexAccounts, store)
     registerPoe2Accounts(claudeAccounts, codexAccounts, store, antigravity)
-    registerPoe2ReportHandlers(poe2BuildStore, () => accountNicknames(store.getSettings()))
+    const poe2Reports = registerPoe2ReportHandlers(
+      poe2BuildStore,
+      () => accountNicknames(store.getSettings()),
+      undefined,
+      { folder: getProfileUserDataPath, crashedAt: watchForClosing(getProfileUserDataPath()) }
+    )
     registerPoe2GameFilesHandlers()
     registerPoe2ApiKeys()
     const poe2Documents = registerPoe2Documents(getProfileUserDataPath)
@@ -249,7 +255,8 @@ export async function registerCoreHandlers(
       forgetWindowQuestion,
       () => poe2Copied.forgetValues(),
       () => poe2Live.forget(),
-      () => poe2Documents.forget()
+      () => poe2Documents.forget(),
+      () => poe2Reports.forget()
     ])
     registerPoe2SavedDataHandlers(getProfileUserDataPath(), () => restartApp('renderer-request'))
     registerPoe2WindowsHandlers((version) => poe2Engine.getTreeData(version))

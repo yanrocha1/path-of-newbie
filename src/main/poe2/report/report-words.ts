@@ -1,11 +1,12 @@
-import type { Poe2ReportScreen } from '../../../shared/poe2/report'
+import type { Poe2ReportKind, Poe2ReportScreen } from '../../../shared/poe2/report'
 
 type Words = {
   lang: string
   title: string
-  happened: string
-  expected: string
-  name: string
+  kind: string
+  kinds: Record<Poe2ReportKind, string>
+  happened: Record<Poe2ReportKind, string>
+  item: string
   noAnswer: string
   about: string
   version: string
@@ -33,9 +34,10 @@ export const REPORT_WORDS: Record<'pt' | 'en', Words> = {
   pt: {
     lang: 'pt-BR',
     title: 'Relato de problema',
-    happened: 'O que aconteceu',
-    expected: 'O que era esperado',
-    name: 'Quem mandou',
+    kind: 'Tipo',
+    kinds: { broken: 'Algo quebrou', number: 'Número errado', idea: 'Tenho uma ideia' },
+    happened: { broken: 'O que aconteceu', number: 'Qual número está errado', idea: 'A ideia' },
+    item: 'Último item copiado',
     noAnswer: '(não respondido)',
     about: 'O app e o computador',
     version: 'Versão do app',
@@ -76,9 +78,10 @@ export const REPORT_WORDS: Record<'pt' | 'en', Words> = {
   en: {
     lang: 'en',
     title: 'Problem report',
-    happened: 'What happened',
-    expected: 'What was expected',
-    name: 'Sent by',
+    kind: 'Kind',
+    kinds: { broken: 'Something broke', number: 'Wrong number', idea: 'I have an idea' },
+    happened: { broken: 'What happened', number: 'Which number is wrong', idea: 'The idea' },
+    item: 'Last copied item',
     noAnswer: '(not answered)',
     about: 'The app and the computer',
     version: 'App version',

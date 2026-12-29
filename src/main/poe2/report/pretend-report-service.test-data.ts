@@ -55,7 +55,10 @@ export function pretendStorage(now: () => number = Date.now) {
     const entry = entries.get(key)
     return entry && entry.expires > now() ? entry : undefined
   }
+  /** What the owner's program writes, which this service only reads. */
+  const states = new Map<string, string>()
   const storage: ReportStorage = {
+    get: async (key) => states.get(key.slice('situacao:'.length)) ?? null,
     put: async (key, value, options) => {
       entries.set(key, {
         value: value.slice(),
@@ -76,7 +79,7 @@ export function pretendStorage(now: () => number = Date.now) {
   const gate = createGate(gateStorage)
   const settings: ServiceSettings = { RELATOS: storage, PORTEIRO: gate }
   const reports = (): Uint8Array[] => [...entries.keys()].flatMap((key) => alive(key)?.value ?? [])
-  return { settings, storage, entries, reports, counted, alarm, gate, gateStorage }
+  return { settings, storage, states, entries, reports, counted, alarm, gate, gateStorage }
 }
 
 export async function listen(

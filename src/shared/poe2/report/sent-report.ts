@@ -9,6 +9,17 @@ export const SENT_REPORT_LIMITS = {
   headBytes: 1024 * 1024
 } as const
 
+export const REPORT_KINDS = ['broken', 'number', 'idea'] as const
+export type SentAbout = {
+  kind: (typeof REPORT_KINDS)[number]
+  /** These three are as the text says them, and null when the person took them out of it. */
+  screen: string | null
+  version: string | null
+  error: string | null
+  /** The secret's print. The secret itself stays on the person's PC. */
+  lock: string
+}
+
 export type SentReport = {
   /** The report's own number: the service keeps one of each. It says nothing of who sent it. */
   id: string
@@ -16,12 +27,42 @@ export type SentReport = {
   /** The build and the conversation, when the person ticked them. */
   extras: string | null
   photos: Uint8Array[]
+  /** Missing in what the apps up to 0.11 send. */
+  about?: SentAbout
 }
 
 const ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/
 const SIZE_BYTES = 4
-const VERSION = 1
-const HEAD_FIELDS = 'extras,id,photos,text,v'
+/** 1 is what the apps up to 0.11 send, and is taken forever. */
+const HEAD_FIELDS: Record<number, string> = {
+  1: 'extras,id,photos,text,v',
+  2: 'about,extras,id,photos,text,v'
+}
+const ABOUT_FIELDS = 'error,kind,lock,screen,version'
+export const LONGEST_ERROR = 120
+const LOCK = /^[0-9a-f]{64}$/
+
+const fieldsOf = (value: object): string => Object.keys(value).toSorted().join()
+
+/** Strangers may write here too: nothing in it can be long, or hold a line of its own. */
+function isAbout(value: unknown): value is SentAbout {
+  if (typeof value !== 'object' || value === null || fieldsOf(value) !== ABOUT_FIELDS) {
+    return false
+  }
+  const { error, kind, lock, screen, version } = value as Record<string, unknown>
+  return (
+    REPORT_KINDS.some((one) => one === kind) &&
+    typeof lock === 'string' &&
+    LOCK.test(lock) &&
+    (screen === null || (typeof screen === 'string' && /^[a-z-]{1,20}$/.test(screen))) &&
+    (version === null || (typeof version === 'string' && /^[\w.+-]{1,40}$/.test(version))) &&
+    (error === null ||
+      (typeof error === 'string' &&
+        error.trim() !== '' &&
+        error.length <= LONGEST_ERROR &&
+        !/\p{C}/u.test(error)))
+  )
+}
 
 export function isReportNumber(value: unknown): value is string {
   return typeof value === 'string' && ID.test(value)
@@ -78,10 +119,16 @@ export function isPhoto(bytes: Uint8Array): boolean {
   return at === end
 }
 
-export function packReport({ id, text, extras, photos }: SentReport): Uint8Array<ArrayBuffer> {
+export function packReport({
+  id,
+  text,
+  extras,
+  photos,
+  about
+}: SentReport): Uint8Array<ArrayBuffer> {
   const sizes = photos.map((photo) => photo.byteLength)
   const head = new TextEncoder().encode(
-    JSON.stringify({ v: VERSION, id, text, extras, photos: sizes })
+    JSON.stringify({ v: about ? 2 : 1, id, text, extras, photos: sizes, about })
   )
   const start = SIZE_BYTES + head.byteLength
   const packed = new Uint8Array(start + sizes.reduce((total, size) => total + size, 0))
@@ -117,12 +164,13 @@ export function unpackReport(bytes: Uint8Array): SentReport | null {
     return null
   }
   const head = readHead(bytes.subarray(SIZE_BYTES, start))
-  if (!head || Object.keys(head).toSorted().join() !== HEAD_FIELDS || head.v !== VERSION) {
+  if (!head || fieldsOf(head) !== HEAD_FIELDS[Number(head.v)] || typeof head.v !== 'number') {
     return null
   }
-  const { id, text, extras, photos: sizes } = head
+  const { id, text, extras, photos: sizes, about } = head
   if (
     !isReportNumber(id) ||
+    (head.v === 2 && !isAbout(about)) ||
     typeof text !== 'string' ||
     text.trim() === '' ||
     (extras !== null && typeof extras !== 'string') ||
@@ -138,5 +186,8 @@ export function unpackReport(bytes: Uint8Array): SentReport | null {
     photos.push(bytes.subarray(at, at + size))
     at += size
   }
-  return at === bytes.byteLength && photos.every(isPhoto) ? { id, text, extras, photos } : null
+  if (at !== bytes.byteLength || !photos.every(isPhoto)) {
+    return null
+  }
+  return { id, text, extras, photos, ...(isAbout(about) && { about }) }
 }

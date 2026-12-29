@@ -32,3 +32,5 @@ POR_DIA = "40"
 # Megabytes aceitos por dia, e guardados ao todo.
 MB_POR_DIA = "100"
 MB_AO_TODO = "900"
+# Vezes em uma hora que um mesmo endereço pode perguntar a situação dos seus relatos.
+PERGUNTAS_POR_HORA = "30"

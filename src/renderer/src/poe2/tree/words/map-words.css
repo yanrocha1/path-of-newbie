@@ -19,7 +19,9 @@
     transition: none;
   }
 }
-.map-seals > canvas {
+/* Not what a map asks of its own canvas, as to fade at its edges. */
+.poe2 .map-seals .map-names.map-names > canvas {
+  mask: none;
   position: absolute;
   top: 0;
   left: 0;

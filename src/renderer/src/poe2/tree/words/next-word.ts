@@ -1,13 +1,18 @@
 import { stateOf } from '../scene-cells'
 import type { TreePoint } from '../tree-scene'
-import { placeBeside, type Placed } from './place-words'
+import { boxOnSide, CLOSE, placeBeside, type Placed } from './place-words'
 import { isInside, toScreen, type WordBox, type WordRoom, type WordView } from './word-room'
 
 /** From farther than this it is not beside its point, and a nearer place is looked for. */
 const BESIDE = 13
-const NEARER_EACH = 1.25
-/** Where nothing fits it is not looked for again at every step. */
+/** It is looked for again only once the map is this much closer or farther. */
 const AGAIN = 1.08
+/** Milliseconds on one side, at least: two changes in a row cannot be followed. */
+const STAYS = 700
+/** How far it may go along the side where it is. */
+const ALONG = [...CLOSE, 13, 22, 34, 48] as const
+/** And around it, in radians: still the same side. */
+const AROUND = [0, 0.12, -0.12, 0.24, -0.24] as const
 
 /** The side of its point where the name is, the same while it fits. */
 export type NextSide = {
@@ -17,6 +22,8 @@ export type NextSide = {
   readonly isSmall: boolean
   /** The scale it was last looked for at. */
   at: number
+  /** When it came to this side. */
+  readonly since: number
 }
 
 type Half = { wide: number; tall: number }
@@ -35,7 +42,7 @@ type Ask = {
   room: () => WordRoom
 }
 
-const touch = (a: WordBox, b: WordBox): boolean =>
+export const touch = (a: WordBox, b: WordBox): boolean =>
   Math.abs(a.x - b.x) < a.halfWide + b.halfWide + 2 &&
   Math.abs(a.y - b.y) < a.halfTall + b.halfTall + 2
 
@@ -66,6 +73,12 @@ export function isClear(
 function search({ halfOf, reach, room, point, view }: Ask): (Placed & { isSmall: boolean }) | null {
   const from = { ...toScreen(view, point), reach }
   const free = room()
+  for (const isSmall of [false, true]) {
+    const close = placeBeside(free, from, halfOf(isSmall), 'lines', true)
+    if (close) {
+      return { ...close, isSmall }
+    }
+  }
   const large = placeBeside(free, from, halfOf(false), 'lines')
   const small =
     !large || large.apart > BESIDE * 1.7 ? placeBeside(free, from, halfOf(true), 'lines') : null
@@ -74,12 +87,17 @@ function search({ halfOf, reach, room, point, view }: Ask): (Placed & { isSmall:
     : large && { ...large, isSmall: false }
 }
 
-/** Where the name of the next point goes. It changes sides only when it no longer fits, and never
- *  because the map stopped. */
-export function placeNext(
-  before: NextSide | null,
-  ask: Ask
-): { side: NextSide; place: Placed } | null {
+type Found = {
+  side: NextSide
+  /** Null while it fits nowhere and cannot change sides yet. */
+  place: Placed | null
+  /** Milliseconds until it may change sides, when it should. */
+  wait?: number
+}
+
+/** Where the name of the next point goes. It changes sides only when it no longer fits or is away
+ *  from its point, never twice in a row, and never because the map stopped. */
+export function placeNext(before: NextSide | null, ask: Ask): Found | null {
   const { view, point, reach, halfOf, taken, how, room } = ask
   const { scale } = view.camera
   const from = toScreen(view, point)
@@ -87,19 +105,11 @@ export function placeNext(
     return null
   }
   const old = before?.id === point.node.id && !ask.isFresh ? before : null
-  const placeOf = ({ turn, apart, isSmall }: NextSide): Placed => {
-    const { wide, tall } = halfOf(isSmall)
-    return {
-      turn,
-      apart,
-      box: {
-        x: from.x + turn.x * (reach + apart + wide),
-        y: from.y + turn.y * (reach + apart + tall),
-        halfWide: wide,
-        halfTall: tall
-      }
-    }
-  }
+  const placeOf = ({ turn, apart, isSmall }: NextSide): Placed => ({
+    turn,
+    apart,
+    box: boxOnSide({ ...from, reach }, turn, apart, halfOf(isSmall))
+  })
   const known = old && placeOf(old)
   const kept = old && known && isInside(known.box, view) ? { side: old, place: known } : null
   if (how === 'dragged' && old) {
@@ -107,8 +117,16 @@ export function placeNext(
   }
   const fits = kept !== null && isClear(view, kept.place.box, taken, point)
   const since = old ? Math.max(old.at / scale, scale / old.at) : Infinity
-  const wantsNearer = fits && how === 'zoomed' && kept.side.apart > BESIDE && since > NEARER_EACH
-  if (kept && (fits ? !wantsNearer : since < AGAIN)) {
+  const wantsNearer = fits && how === 'zoomed' && kept.side.apart > BESIDE
+  if (kept && fits && (!wantsNearer || since < AGAIN)) {
+    return kept
+  }
+  const wait = old ? old.since + STAYS - performance.now() : 0
+  if (old && wait > 0) {
+    const along = fits ? null : alongSide(old, (side) => placeOf(side), ask)
+    return along ?? (fits ? kept : { side: old, place: null, wait })
+  }
+  if (kept && how === 'zoomed' && since < AGAIN) {
     return kept
   }
   const found =
@@ -125,6 +143,37 @@ export function placeNext(
   }
   const { turn, apart } = found
   const isSmall = 'isSmall' in found ? found.isSmall === true : true
-  const side: NextSide = { id: point.node.id, turn, apart, isSmall, at: scale }
+  // Its first place is no change.
+  const side: NextSide = {
+    id: point.node.id,
+    turn,
+    apart,
+    isSmall,
+    at: scale,
+    since: old ? performance.now() : -Infinity
+  }
   return { side, place: placeOf(side) }
+}
+
+/** On the side where it already is, a little nearer or farther. */
+function alongSide(
+  old: NextSide,
+  placeOf: (side: NextSide) => Placed,
+  { view, taken, point }: Ask
+): Found | null {
+  for (const isSmall of old.isSmall ? [true] : [false, true]) {
+    for (const apart of ALONG) {
+      for (const by of AROUND) {
+        const { x, y } = old.turn
+        const [cos, sin] = [Math.cos(by), Math.sin(by)]
+        const turn = { x: x * cos - y * sin, y: x * sin + y * cos }
+        const side = { ...old, turn, isSmall, apart }
+        const place = placeOf(side)
+        if (isClear(view, place.box, taken, point)) {
+          return { side, place }
+        }
+      }
+    }
+  }
+  return null
 }

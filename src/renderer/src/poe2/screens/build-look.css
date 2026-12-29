@@ -189,6 +189,17 @@
   height: 1px;
   clip-path: inset(50%);
 }
+/* On a small board the name would cover the drawing. */
+@container places (max-width: 640px) {
+  .poe2
+    .bd-pieces
+    :is([data-place='helmet'], [data-place='gloves'], [data-place='boots'])
+    .bd-piece-name {
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+  }
+}
 /* Pointed at by the conversation or by the check-up. */
 .poe2 .bd-pieces .po-piece.lit {
   outline: 2px solid var(--poe2-accent);

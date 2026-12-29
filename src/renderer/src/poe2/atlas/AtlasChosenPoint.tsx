@@ -18,7 +18,7 @@ export function AtlasChosenPoint(props: {
   return (
     <section className="mr-part" aria-live="polite" aria-label={t('chosenPoint')}>
       <h3 lang={node.name ? tree.language : undefined}>{pointTitle(node, number)}</h3>
-      <ul className="mr-gives" lang={tree.language}>
+      <ul className="mr-gives" lang={tree.textLanguage}>
         {effectLines(node).map((line) => (
           <li key={line}>{line}</li>
         ))}
@@ -28,7 +28,7 @@ export function AtlasChosenPoint(props: {
         <p>
           <b>{t('atlasRequires')}</b>{' '}
           {node.requires ? (
-            <span lang={tree.language}>{node.requires}</span>
+            <span lang={tree.textLanguage}>{node.requires}</span>
           ) : (
             t('atlasRequiresHidden')
           )}

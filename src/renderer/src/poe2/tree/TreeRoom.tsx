@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
+import { ENGLISH_WORDS } from '../../../../shared/poe2/game-language'
 import { forgetAskedPoint, useAskedPoint } from '../check-up/go-to-checked'
+import { useWordsIn } from '../game-tip/game-texts'
 import { useHighlights } from '../highlight/highlight-store'
 import { useText } from '../i18n/use-text'
 import { MapRoom } from '../map-room/MapRoom'
@@ -128,8 +130,12 @@ export function TreeRoom(
     const frame = requestAnimationFrame(() => map.current?.center(asked))
     return () => cancelAnimationFrame(frame)
   }, [asked])
-  const found = useMemo(() => findPoints(scene, words), [scene, words])
   const isSearching = words.trim() !== ''
+  const portuguese = useWordsIn(isSearching ? 'pt' : 'en')
+  const found = useMemo(
+    () => findPoints(scene, words, [ENGLISH_WORDS, portuguese]),
+    [scene, words, portuguese]
+  )
   useEscape(chosenId !== null, () => setChosenId(null))
   useEscape(isMore, () => setMore(false))
   useEscape(isSearching, () => setAsked(''))

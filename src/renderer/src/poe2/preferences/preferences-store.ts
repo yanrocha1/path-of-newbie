@@ -12,7 +12,7 @@ import type { AiId } from '../ai/ai-registry'
 import { withChatBuilds, type ChatBuilds } from '../chat/chat-builds'
 import { loadGameWords, wordsIn } from '../game-tip/game-texts'
 import { companionPath, readChoicesFile } from './companion-path'
-import { DEFAULTS, parsePreferences, type Poe2Preferences } from './saved-preferences'
+import { asOnFirstDay, DEFAULTS, parsePreferences, type Poe2Preferences } from './saved-preferences'
 import { withLatest } from './saved-texts'
 import { gemsToTell } from './told-gems'
 import { atlasToTell, writeAtlas, type AtlasNow } from './told-atlas'
@@ -301,28 +301,8 @@ export function pickAi(ai: AiId): void {
 }
 
 /** Every choice as on the first day. The build, the conversations and the first run stay done. */
-export function resetPreferences(): void {
-  const { setupDone, language, gameLanguage, ai, aiLater, character, build, forgets, ...kept } =
-    usePoe2Preferences.getState()
-  updatePreferences({
-    ...DEFAULTS,
-    forgets,
-    setupDone,
-    readyToPlaySeen: kept.readyToPlaySeen,
-    language,
-    gameLanguage,
-    ai,
-    aiLater,
-    character,
-    build,
-    chats: kept.chats,
-    chatCharacters: kept.chatCharacters,
-    chatFaces: kept.chatFaces,
-    chatFollows: kept.chatFollows,
-    chatBuilds: kept.chatBuilds,
-    learnChats: kept.learnChats
-  })
-}
+export const resetPreferences = (): void =>
+  updatePreferences(asOnFirstDay(usePoe2Preferences.getState()))
 
 export function rememberChat(
   sessionId: string,

@@ -25,7 +25,7 @@ export const ptAtlas = {
   atlasNoPath: 'Nenhum caminho leva a este ponto.',
   atlasHiddenName: 'Nome escondido',
   atlasSearch: 'Procurar um ponto',
-  atlasSearchNone: 'Nenhum ponto encontrado. Escreva no idioma do jogo.',
+  atlasSearchNone: 'Nenhum ponto encontrado. Tente em português ou em inglês.',
   atlasSearchHidden: 'Nomes e efeitos escondidos não entram na busca.',
   atlasSearchMore: 'Mais {n}. Escreva mais para achar.',
   atlasDraftTitle: 'Montando a rota',

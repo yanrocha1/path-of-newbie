@@ -4,6 +4,7 @@ import { PointArt } from '../../map-room/PointArt'
 import { Icon } from '../../shell/Icon'
 import { Button } from '../../system/Button'
 import { PointHead } from '../../system/PointColumn'
+import { saysTheSame } from '../../system/says-the-same'
 import { AtlasGate } from '../AtlasNextStep'
 import { askedOnWay, changeAtlas, hasPointsFor } from '../atlas-progress'
 import { useAtlasWords } from '../use-atlas-words'
@@ -96,12 +97,13 @@ export function PointCard(
   const { tree, numbers, steps, isFollowing } = atlas
   const step = steps.find(({ point }) => point === node.id)
   const isNext = node.id === atlas.next?.id
+  const reason = step?.reason && !saysTheSame(step.reason, node.stats) ? step.reason : null
   // The name of the next one is over the map already.
   const isChoice = isNext && choice !== null
   // Its options say more than its effect, so it comes after them.
   const gives =
     node.stats.length > 0 ? (
-      <ul className={isChoice ? 'mr-gives mr-quiet' : 'mr-gives'} lang={tree.language}>
+      <ul className={isChoice ? 'mr-gives mr-quiet' : 'mr-gives'} lang={tree.textLanguage}>
         {node.stats.map((line) => (
           <li key={line}>{line}</li>
         ))}
@@ -138,8 +140,8 @@ export function PointCard(
         </p>
       ) : null}
       {/* The choice says its own reason. */}
-      {node.options.length === 0 && (step?.onTheWay || step?.reason) ? (
-        <p>{step.onTheWay ? t('atlasIsOnTheWay') : step.reason}</p>
+      {node.options.length === 0 && (step?.onTheWay || reason) ? (
+        <p>{step?.onTheWay ? t('atlasIsOnTheWay') : reason}</p>
       ) : null}
       {node.point === 'choice' && !isNext ? (
         <p className="mr-quiet">{t('atlasChangesFree')}</p>
@@ -158,7 +160,7 @@ export function PointCard(
         <p className="mr-quiet">
           {t('atlasRequires')}{' '}
           {node.requires ? (
-            <span lang={tree.language}>{node.requires}</span>
+            <span lang={tree.textLanguage}>{node.requires}</span>
           ) : (
             t('atlasRequiresHidden')
           )}

@@ -15,6 +15,7 @@ const FIRST_RUN = {
   asksName: true,
   language: 'pt',
   gameLanguage: 'en',
+  gameTexts: 'app',
   spoilers: false,
   ai: 'opencode',
   character: 'none',
@@ -63,6 +64,7 @@ describe('parsePreferences', () => {
       aiLater: true,
       spoilers: true,
       gameLanguage: 'pt',
+      gameTexts: 'app',
       art: 'off',
       motion: false,
       levelingView: 'list'

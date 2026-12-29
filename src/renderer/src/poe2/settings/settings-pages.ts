@@ -44,6 +44,7 @@ export const SETTINGS_GROUPS: readonly {
           'readyOpen',
           'prefLanguage',
           'gameLanguage',
+          'gameTexts',
           'secondScreen',
           'setHideSpoilers',
           'campaign',

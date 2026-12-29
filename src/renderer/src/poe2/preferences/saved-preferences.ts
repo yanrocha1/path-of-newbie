@@ -33,8 +33,10 @@ export type Poe2Preferences = PlayerProfile &
     /** The first run began when it already asked for a name; false for who began before that. */
     asksName: boolean
     language: Poe2Language
-    /** Names and lines of the game; apart from the app's own words. */
+    /** Names of the game; apart from the app's own words. */
     gameLanguage: GameLanguage
+    /** What the game says of them: in the app's language, or as in the game. */
+    gameTexts: GameTextsChoice
     spoilers: boolean
     /** How the Leveling tab shows the plan. */
     levelingView: LevelingView
@@ -85,6 +87,8 @@ export type Poe2Preferences = PlayerProfile &
     suggested: readonly string[]
   }
 
+export type GameTextsChoice = 'app' | 'game'
+
 export const DEFAULTS: Poe2Preferences = {
   ...playerProfile(null),
   setupDone: false,
@@ -92,6 +96,7 @@ export const DEFAULTS: Poe2Preferences = {
   asksName: true,
   language: 'pt',
   gameLanguage: 'en',
+  gameTexts: 'app',
   spoilers: false,
   levelingView: 'road',
   lastMap: true,
@@ -125,6 +130,33 @@ export const DEFAULTS: Poe2Preferences = {
   suggested: []
 }
 
+/** The defaults, with what was not a choice of the look and the ways: the build, the conversations,
+ *  the languages and how far the first run went. */
+export function asOnFirstDay(now: Poe2Preferences): Poe2Preferences {
+  const { setupDone, readyToPlaySeen, language, gameLanguage, gameTexts, ai, aiLater } = now
+  const { character, build, forgets, chats, chatCharacters, chatFaces, chatFollows } = now
+  const { chatBuilds, learnChats } = now
+  return {
+    ...DEFAULTS,
+    setupDone,
+    readyToPlaySeen,
+    language,
+    gameLanguage,
+    gameTexts,
+    ai,
+    aiLater,
+    character,
+    build,
+    forgets,
+    chats,
+    chatCharacters,
+    chatFaces,
+    chatFollows,
+    chatBuilds,
+    learnChats
+  }
+}
+
 export function parsePreferences(raw: string | null): Poe2Preferences {
   let saved: Partial<Record<keyof Poe2Preferences | 'buildId', unknown>> = {}
   try {
@@ -146,6 +178,7 @@ export function parsePreferences(raw: string | null): Poe2Preferences {
     ...(choices.character === 'build' && typeof saved.buildId === 'string'
       ? { build: saved.buildId }
       : {}),
+    gameTexts: saved.gameTexts === 'game' ? 'game' : DEFAULTS.gameTexts,
     storageRenewed: saved.storageRenewed === true,
     ai: AIS.find(({ id }) => id === saved.ai)?.id ?? DEFAULTS.ai,
     aiLater: saved.aiLater === true,

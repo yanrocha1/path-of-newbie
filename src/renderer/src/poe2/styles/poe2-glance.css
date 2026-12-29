@@ -421,7 +421,7 @@ body {
 }
 /* The answer to what was just copied is what the eye looks for. */
 .poe2.mini-view .copied-item h3 {
-  font: var(--poe2-letter-4);
+  font: var(--poe2-title-2);
 }
 
 /* Smallest window with something to decide: what has to be read or pressed comes first. */

@@ -77,12 +77,16 @@
 .poe2 .shell-top button {
   -webkit-app-region: no-drag;
 }
+/* Gives way before the others, and a name that does not fit goes to a second line, out of sight. */
 .poe2 .shell-top .brand {
   display: flex;
-  flex: 0 1 calc(var(--poe2-unit) * 25.375);
+  flex: 0 100000 calc(var(--poe2-unit) * 25.375);
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--poe2-space-2);
-  min-width: max-content;
+  min-width: calc(var(--poe2-unit) * 2.625 + var(--poe2-space-1));
+  height: calc(var(--poe2-unit) * 2.625);
+  overflow: hidden;
   padding-left: var(--poe2-space-1);
   font: var(--poe2-title-1);
   letter-spacing: var(--poe2-title-tight);
@@ -90,8 +94,7 @@
 }
 /* The screens begin where the conversation ends. */
 .poe2 .shell.talking > .shell-top .brand {
-  flex: none;
-  width: max(
+  flex-basis: max(
     var(--poe2-unit) * 25.375,
     var(--shell-bar) + var(--poe2-chat-width, 300px) - var(--poe2-unit) * 0.125
   );
@@ -112,10 +115,9 @@
 .poe2 .tab-band {
   position: relative;
   display: flex;
-  flex: 1 1 auto;
+  flex: 1 0 auto;
   align-items: center;
   gap: calc(var(--poe2-unit) * 1.875);
-  min-width: 0;
 }
 .poe2 .tab-band button {
   position: relative;
@@ -184,6 +186,13 @@
   font: inherit;
   font-weight: 500;
   white-space: nowrap;
+}
+.poe2 .shell-top > .who {
+  display: block;
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .poe2 .shell-top > .new-version,
 .poe2 .shell-top > :is(.who, .new-version):hover {

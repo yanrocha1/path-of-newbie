@@ -352,7 +352,7 @@ it('opens again an answer that tells the level of the item and not of the person
   const reasons = [{ is: 'level', asks: 39, has: null }] as const
   const result = { ...NOTHING, answer: 'better', why: null, reasons } as const
   desk.note(card('Doom Loop', { worth: range(3), result }))
-  await vi.waitFor(async () => expect(await readFile(path.join(folder, FILE), 'utf8')).toBeTruthy(), 10_000)
+  await vi.waitFor(async () => expect(await saved()).toBeTruthy(), 10_000)
   expect((await open()).state().values[0]?.card.result).toEqual(result)
 })
 

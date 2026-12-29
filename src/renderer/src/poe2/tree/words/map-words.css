@@ -1,0 +1,90 @@
+/* One mark for each set of weapons, beside its points: draw-words.ts puts each in its place. */
+.map-seals {
+  position: absolute;
+  inset: 0;
+  overflow: clip;
+  pointer-events: none;
+}
+.map-seals > p {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--poe2-space-2);
+  color: var(--poe2-muted);
+  font: var(--poe2-letter-2);
+  text-shadow: var(--poe2-shadow-words);
+  white-space: nowrap;
+  visibility: hidden;
+}
+.map-seals b {
+  color: var(--poe2-text);
+  font-weight: 600;
+}
+.map-seals .po-set.po-set {
+  color: var(--poe2-set-ink);
+}
+.map-seals[data-way='next'] .po-set {
+  --size: calc(var(--poe2-unit) * 2.75);
+}
+.map-seals[data-way='next'] b {
+  display: block;
+}
+.map-seals[data-way='regions'] > p {
+  gap: var(--poe2-space-1);
+}
+.map-seals[data-way='column'] .po-set {
+  --size: calc(var(--poe2-unit) * 3.25);
+}
+.map-seals[data-way='column'] > p > span:last-child {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+/* The names of the map, in the column. */
+.map-names {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(calc(var(--poe2-unit) * 10.5), 1fr));
+  gap: 0 var(--poe2-space-2);
+  margin-top: calc(-1 * var(--poe2-space-1));
+  padding: 0;
+  list-style: none;
+}
+.map-names > li {
+  min-width: 0;
+}
+.map-names button {
+  display: flex;
+  align-items: center;
+  gap: var(--poe2-space-1);
+  width: 100%;
+  min-height: 20px;
+  padding: 0 var(--poe2-space-1);
+  border-radius: var(--poe2-corner);
+  color: var(--poe2-muted);
+  font: var(--poe2-letter-1);
+  text-align: left;
+}
+.map-names button:is(:hover, [data-lit]) {
+  background: var(--poe2-text);
+  color: var(--poe2-background);
+}
+.map-seals[data-way='column'] .po-set {
+  font: var(--poe2-letter-4);
+}
+/* A small hint: the name and what it gives, and nothing more. */
+.poe2:has(.map-seals[data-way='next']) .game-tip:not([data-pinned]) > section + section {
+  display: none;
+}
+.poe2:has(.map-seals[data-way='next']) .game-tip:not([data-pinned]) {
+  min-width: 0;
+  max-width: calc(var(--poe2-unit) * 20);
+  font: var(--poe2-letter-1);
+}
+.poe2:has(.map-seals[data-way='next']) .game-tip:not([data-pinned]) h3 {
+  font: var(--poe2-title-1);
+}

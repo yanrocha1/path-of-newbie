@@ -13,6 +13,7 @@ import { Full, pause, type Story } from '../playing/pretend-app.fixture-data'
 import { showApproved } from '../screens/approved-screens.fixture-data'
 import { Poe2Shell } from '../shell/Poe2Shell'
 import { useTreeView } from '../tree/tree-view'
+import { readNameWay } from '../tree/words/name-way'
 
 const read = (text: string): AtlasPackage => {
   const file = readAtlasPackage(text)
@@ -74,6 +75,8 @@ const room = (
 ): ReturnType<typeof defineFixture> => {
   const show = (): void => {
     showApproved(story)
+    // `nomes=A`, `B` or `C` in the address: three ways to say the names of the tree.
+    readNameWay(window.location.search)
     useTreeView.setState({ mine: more.mine ?? true })
     if (story.tab === 'atlas') {
       showAtlas(more.tree ?? null)

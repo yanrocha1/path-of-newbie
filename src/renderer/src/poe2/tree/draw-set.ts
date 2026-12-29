@@ -40,7 +40,9 @@ export function drawSet(
   { node, x, y, set, marked, planned, numbered }: TreePoint,
   half: number,
   /** Seen from far: a larger number, and only on the big points, which are in every group. */
-  isFar = false
+  isFar = false,
+  /** Its number is said once, beside the group. */
+  isPlain = false
 ): void {
   const sets = set === 'both' ? ([1, 2] as const) : set ? [set] : []
   const turn = FULL_TURN / Math.max(1, sets.length)
@@ -75,7 +77,7 @@ export function drawSet(
     context.setLineDash([])
   })
   // The next one says its set from any distance.
-  if ((half < 6 || (isFar && node.kind === 'small' && half < 14)) && !isNext) {
+  if (isPlain || ((half < 6 || (isFar && node.kind === 'small' && half < 14)) && !isNext)) {
     return
   }
   context.font = `700 ${badge * 1.6}px sans-serif`

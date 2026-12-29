@@ -9,10 +9,14 @@ import { findPoints } from './find-points'
 import type { MainPoints, PointKind } from './main-points'
 import { MainPointsList } from './MainPointsList'
 import { POINT_KINDS } from './point-kinds'
+import { CLICK_TONE } from './PointClicks'
 import { PointPart, PointRows, type StepTo } from './PointPart'
 import { TreeKey } from './TreeKey'
 import { TreeMap, type TreeMapControls, type TreeMapProps } from './TreeMap'
 import type { TreePoint } from './tree-scene'
+import { MapNames, useNamesOf } from './words/MapNames'
+import { useNameWay } from './words/name-way'
+import { useMapWords, type SetCount } from './words/use-map-words'
 
 const FOUND = 12
 
@@ -46,6 +50,8 @@ export function TreeRoom(
     /** In the place of the next one, when there is none. */
     notes?: React.ReactNode
     foot?: React.ReactNode
+    /** How full each set of weapons is. */
+    sets?: readonly SetCount[]
     /** The build's named points. */
     main?: MainPoints | null
     /** What is not asked for all the time: it takes the column while it is open. */
@@ -53,7 +59,19 @@ export function TreeRoom(
   }
 ): React.JSX.Element {
   const { t } = useText()
-  const { scene, tipOf, main, next, then = [], more } = props
+  const { scene, main, next, then = [], more } = props
+  const way = useNameWay((all) => all.way)
+  const names = useNamesOf(scene)
+  const mapWords = useMapWords(scene, props.sets)
+  const [under, setUnder] = useState<TreePoint | null>(null)
+  const tipOf: typeof props.tipOf = (point) => {
+    const subject = props.tipOf(point)
+    return way === 'next' && subject?.kind === 'point'
+      ? { kind: 'words', title: point.node.name, lines: point.node.stats }
+      : way === 'column' && names.includes(point)
+        ? null
+        : subject
+  }
   const [words, setAsked] = useState('')
   const [isMore, setMore] = useState(false)
   const map = useRef<TreeMapControls>(null)
@@ -181,6 +199,8 @@ export function TreeRoom(
           beside={props.beside}
           clicks={props.clicks}
           news={props.news}
+          words={mapWords}
+          onUnder={way === 'column' ? setUnder : undefined}
         />
       }
       side={
@@ -231,6 +251,14 @@ export function TreeRoom(
                 </section>
               ) : null}
               {next ? null : list}
+              {way === 'column' && next && !opened ? (
+                <MapNames
+                  points={names}
+                  lit={under}
+                  onSpot={(one) => map.current?.spot(one && { points: [one], tone: CLICK_TONE })}
+                  onOpen={goTo}
+                />
+              ) : null}
             </>
           )}
         </>

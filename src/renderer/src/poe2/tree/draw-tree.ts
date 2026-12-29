@@ -1,7 +1,7 @@
 import { gameArt, type ArtRequest } from '../art/game-art/game-art'
 import type { Free } from '../map-room/use-free'
 import { drawBehind } from './draw-behind'
-import { drawNames } from './draw-names'
+import { drawNames, type NameBox } from './draw-names'
 import { drawFarDots, drawPlain, drawPoints, halfDrawn } from './draw-points'
 import { drawLight, drawNext } from './draw-light'
 import { setColor, themeColor } from './draw-set'
@@ -32,6 +32,8 @@ export type TreeMarks = {
   chosen: TreePoint | null
   under: TreePoint | null
   names: boolean
+  /** Writes the names in another way, and the marks of the sets out of the points. */
+  words?: (only?: readonly TreePoint[]) => readonly NameBox[]
   /** What of the map nothing covers: the names stay in it. */
   over?: Free
   /** The one to take now, larger than the others and with its light. */
@@ -241,6 +243,7 @@ export function drawTree(
 ): void {
   const density = window.devicePixelRatio || 1
   const { scale } = asked
+  const withoutSets = marks.words !== undefined
   const room = Math.min(1, Math.max(0.6, size.width / 620))
   context.setTransform(density, 0, 0, density, 0, 0)
   context.clearRect(0, 0, size.width, size.height)
@@ -267,7 +270,7 @@ export function drawTree(
   toTree(context, camera, size)
   drawLines({ context, seen, scale, density }, cells, OWNED)
   context.setTransform(density, 0, 0, density, 0, 0)
-  drawPoints(context, scene, { scale, density, room, toScreen, isFar: marks.names })
+  drawPoints(context, scene, { scale, density, room, toScreen, isFar: marks.names, withoutSets })
   const nextAt = marks.next && toScreen(marks.next)
   if (nextAt) {
     drawNext(context, nextAt, Math.max(24, halfDrawn(nextAt, scale, room) * 1.25), density)
@@ -277,13 +280,17 @@ export function drawTree(
     context.fillStyle = SHADE
     context.fillRect(0, 0, size.width, size.height)
     const lit = { ...scene, marked: light.points, planned: [] }
-    drawPoints(context, lit, { scale, density, room, toScreen, isFar: marks.names })
-    if (marks.names) {
+    drawPoints(context, lit, { scale, density, room, toScreen, isFar: marks.names, withoutSets })
+    if (marks.words) {
+      marks.words(light.points)
+    } else if (marks.names) {
       drawNames(context, lit, [], camera, size, marks.over)
     }
   } else {
-    const plain = marks.names ? cells.flatMap((cell) => cell.plain) : []
-    const names = marks.names ? drawNames(context, scene, plain, camera, size, marks.over) : []
+    const plain = marks.names && !marks.words ? cells.flatMap((cell) => cell.plain) : []
+    const names =
+      marks.words?.() ??
+      (marks.names ? drawNames(context, scene, plain, camera, size, marks.over) : [])
     const halfOf = (point: TreePoint): number => halfDrawn(point, scale, room)
     drawTrials(context, scene, names, { camera, size, halfOf })
   }

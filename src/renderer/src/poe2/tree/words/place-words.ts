@@ -1,0 +1,139 @@
+import { toScreen, type Under, type WordBox, type WordRoom, type WordView } from './word-room'
+import type { TreePoint } from '../tree-scene'
+
+/** From the edge of the point to its name, nearest first. */
+const APART = [7, 13, 22, 34, 48, 64, 82] as const
+const TURNS = 16
+/** Beginning at its right, and going from there to both sides. */
+const AROUND = Array.from({ length: TURNS }, (_, at) => {
+  const turn = ((at % 2 ? -1 : 1) * Math.ceil(at / 2) * Math.PI * 2) / TURNS
+  return { x: Math.cos(turn), y: Math.sin(turn), cost: at * 0.6 }
+})
+const ON_REST = 40
+const ON_OWN = 400
+
+/** Where the thin line from a point to its name goes. */
+export function threadOf(
+  from: { x: number; y: number; reach: number },
+  box: WordBox
+): { x1: number; y1: number; x2: number; y2: number } {
+  const x2 = Math.max(box.x - box.halfWide, Math.min(from.x, box.x + box.halfWide))
+  const y2 = Math.max(box.y - box.halfTall + 2, Math.min(from.y, box.y + box.halfTall - 2))
+  const start = (from.reach + 2) / Math.max(1, Math.hypot(x2 - from.x, y2 - from.y))
+  return { x1: from.x + (x2 - from.x) * start, y1: from.y + (y2 - from.y) * start, x2, y2 }
+}
+
+/** How often it would cross something: a line over another point leads to the wrong one. */
+function crossed(
+  room: WordRoom,
+  from: { x: number; y: number; reach: number },
+  box: WordBox
+): Under {
+  const { x1, y1, x2, y2 } = threadOf(from, box)
+  const steps = Math.ceil(Math.hypot(x2 - x1, y2 - y1) / 4)
+  const all = { own: 0, rest: 0 }
+  // Its first pixels are still on the edge of its own point.
+  for (let step = 2; step < steps; step += 1) {
+    const [x, y] = [x1 + ((x2 - x1) * step) / steps, y1 + ((y2 - y1) * step) / steps]
+    const under = room.under({ x, y, halfWide: 1, halfTall: 1 })
+    all.own += under?.own ?? 1
+    all.rest += under?.rest ?? 1
+  }
+  return all
+}
+
+export type Placed = { box: WordBox; apart: number }
+
+/** The nearest place beside a point with nothing under it. `isStrict`: none at all, before one over
+ *  a line. */
+export function placeBeside(
+  room: WordRoom,
+  point: { x: number; y: number; reach: number },
+  half: { wide: number; tall: number },
+  isStrict: boolean
+): Placed | null {
+  const { x, y, reach } = point
+  // The next one has a large name: rather over a faint line than away from its point.
+  const far = isStrict ? 1 : 2.5
+  let best: Placed | null = null
+  let least = Infinity
+  for (const apart of APART) {
+    if (apart * far > least) {
+      break
+    }
+    for (const turn of AROUND) {
+      const box = {
+        x: x + turn.x * (reach + apart + half.wide),
+        y: y + turn.y * (reach + apart + half.tall),
+        halfWide: half.wide,
+        halfTall: half.tall
+      }
+      const under = room.under(box)
+      if (!under || (isStrict && under.own + under.rest > 0)) {
+        continue
+      }
+      const thread = crossed(room, point, box)
+      if (isStrict && thread.own > 0) {
+        continue
+      }
+      const cost =
+        apart * far +
+        Math.min(24, thread.rest * 3) +
+        turn.cost +
+        (under.own && ON_OWN) +
+        (under.rest && ON_REST)
+      if (cost < least) {
+        best = { box, apart }
+        least = cost
+      }
+    }
+  }
+  return best
+}
+
+const STEP = 8
+const FROM_GROUP = 12
+
+/** The free place nearest to a group of points; null while none of them is in sight. */
+export function placeByGroup(
+  room: WordRoom,
+  view: WordView,
+  points: readonly TreePoint[],
+  half: { wide: number; tall: number }
+): WordBox | null {
+  const { seen } = room
+  const spots = points
+    .map((point) => toScreen(view, point))
+    .filter(({ x, y }) => x > seen.left && x < seen.right && y > seen.top && y < seen.bottom)
+  if (spots.length === 0) {
+    return null
+  }
+  const middle = {
+    x: spots.reduce((sum, { x }) => sum + x, 0) / spots.length,
+    y: spots.reduce((sum, { y }) => sum + y, 0) / spots.length
+  }
+  const far = (box: WordBox, { x, y }: { x: number; y: number }): number =>
+    Math.hypot(
+      Math.max(0, Math.abs(x - box.x) - half.wide),
+      Math.max(0, Math.abs(y - box.y) - half.tall)
+    )
+  const costOf = (box: WordBox, { own, rest }: Under): number =>
+    Math.max(FROM_GROUP, Math.min(...spots.map((spot) => far(box, spot)))) +
+    far(box, middle) * 0.5 +
+    (own && ON_OWN) +
+    (rest && ON_REST)
+  let best: WordBox | null = null
+  let least = Infinity
+  for (let y = seen.top + half.tall; y <= seen.bottom - half.tall; y += STEP) {
+    for (let x = seen.left + half.wide; x <= seen.right - half.wide; x += STEP) {
+      const box = { x, y, halfWide: half.wide, halfTall: half.tall }
+      const under = room.under(box, FROM_GROUP)
+      const cost = under ? costOf(box, under) : Infinity
+      if (cost < least) {
+        best = box
+        least = cost
+      }
+    }
+  }
+  return best
+}

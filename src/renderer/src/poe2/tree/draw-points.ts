@@ -262,6 +262,7 @@ export function drawPoints(
     room: number
     /** The marks of the sets have to be read from far. */
     isFar?: boolean
+    withoutSets?: boolean
   }
 ): void {
   const { scale, density, room, toScreen, isFar } = view
@@ -301,7 +302,7 @@ export function drawPoints(
       drawPoint(context, at, half / FRAME_HALF[point.node.kind], density)
     }
     if (point.set) {
-      drawSet(context, at, half, isFar)
+      drawSet(context, at, half, isFar, view.withoutSets)
     }
     if (point.leaving) {
       drawLeaving(context, at, point.set ? half + 4 : half, hasSets)

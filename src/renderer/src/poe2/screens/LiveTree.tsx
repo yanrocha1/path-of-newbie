@@ -303,6 +303,7 @@ export function LiveTreeRoom({ control }: { control?: React.ReactNode }): React.
         ...(target ? { later: t('treeKeyMissing') } : {})
       }}
       wordsOf={(point) => t(point.marked ? 'liveHas' : point.planned ? 'liveWants' : 'liveNeither')}
+      sets={isTheirs && path?.setsNow?.isLost === false ? path.setsNow.sets : undefined}
       next={next && { point: next.point, words: <NextWords next={next} /> }}
       then={thenOf(tree.scene, next?.point, path)}
       notes={next ? null : <p>{t(target ? 'treePressPoint' : 'liveNoTarget')}</p>}

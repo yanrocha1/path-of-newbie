@@ -110,6 +110,7 @@ const REASON_WORDS = {
     optionRejected: causeWords('optionRejected', 'retry'),
     // poe2: the rules of this app.
     appModelNotOffered: causeWords('appModelNotOffered', 'actFirst'),
+    appSpeedNotOffered: causeWords('appSpeedNotOffered', 'actFirst'),
     appListUnread: causeWords('appListUnread', 'retry', 'tryAgain'),
     appSettingFixed: causeWords('appSettingFixed', 'hostFinding'),
     appFullAccessUntold: causeWords('appFullAccessUntold', 'actFirst'),

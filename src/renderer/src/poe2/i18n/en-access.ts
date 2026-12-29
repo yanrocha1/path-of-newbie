@@ -77,6 +77,7 @@ export const enAccess: typeof ptAccess = {
   accessLimitsText:
     'The app stops commands that name those places, but a command or program you allow may get there another way.',
   ruleModelNotOffered: 'This model is not on the list of this conversation.',
+  ruleSpeedNotOffered: 'This speed is not on the list of this conversation.',
   ruleListUnread: 'The app could not read the list of models of this conversation.',
   ruleSettingFixed: 'The app does not change this option once a conversation is open.',
   ruleFullAccessUntold: 'Read the full access warning first.',

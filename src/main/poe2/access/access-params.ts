@@ -1,7 +1,7 @@
 import { AGENT_CHAT_PERMISSION_MODE_OPTION_ID } from '../../../shared/agent-launch/permissions/agent-chat-permission-mode-option-id'
 import { isAgentChatPermissionMode } from '../../../shared/agent-launch/permissions/agent-chat-permission-values'
 import { aiAccess, chatOfAccess } from './ai-access'
-import { assertModelAccess, assertOfferedModel } from './model-access'
+import { assertModelAccess, assertOffered, assertSpeed, type ListedOption } from './model-access'
 import { RuleRefusal } from './rule-refusal'
 
 const fixed = (why: string): RuleRefusal => new RuleRefusal(why, 'appSettingFixed')
@@ -49,6 +49,9 @@ function assertPicks(picks: Fields, agent: unknown, current?: string): void {
   if (picks.model !== undefined) {
     assertModelAccess(agent, picks.model, current)
   }
+  if (picks.serviceTier !== undefined) {
+    assertSpeed(agent, picks.serviceTier)
+  }
   if (picks.effort !== undefined && !EFFORTS.has(picks.effort)) {
     throw fixed('unknown effort')
   }
@@ -59,9 +62,10 @@ function assertPicks(picks: Fields, agent: unknown, current?: string): void {
 
 const sessionOf = (params: Fields): string => String(fieldsOf(params.envelope).sessionId)
 
-const SET_IN_CHAT: ReadonlySet<unknown> = new Set(['model', 'effort', 'fastMode'])
+const SET_IN_CHAT: ReadonlySet<unknown> = new Set(['model', 'effort', 'fastMode', 'serviceTier'])
+const isListed = (key: unknown): key is ListedOption => key === 'model' || key === 'serviceTier'
 
-/** The window may change a conversation's mode, model, effort and fast mode, and nothing else of the
+/** The window may change a conversation's mode, model, effort and speed, and nothing else of the
  *  AI's own options. It never reaches full access without the person having read what it means, nor
  *  another AI or whoever pays for another model. */
 export function assertAccessParams(method: string, params: unknown): void {
@@ -104,13 +108,13 @@ export async function settleAccessParams(method: string, params: unknown): Promi
   }
   const asked = fieldsOf(params)
   const sessionId = sessionOf(asked)
-  const picksModel = method === 'agentSession.setOption' && asked.key === 'model'
+  const { key, value } = asked
   const before = lastOf.get(sessionId)
-  if (!picksModel) {
+  if (method !== 'agentSession.setOption' || !isListed(key)) {
     return before
   }
   const mine = (before ?? Promise.resolve()).then(() =>
-    assertOfferedModel(sessionId, String(asked.value))
+    assertOffered(sessionId, key, String(value))
   )
   const settled = mine
     .catch(() => {})

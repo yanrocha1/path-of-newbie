@@ -232,6 +232,7 @@ function baseWriteNoticeSentences(
       t('session.writeNotice.optionRejected', "The agent didn't accept this setting."),
     // poe2: refused only on the app's own window, which has its words; the phone never meets them.
     appModelNotOffered: () => COPY.appModelNotOffered,
+    appSpeedNotOffered: () => COPY.appSpeedNotOffered,
     appListUnread: () => COPY.appListUnread,
     appSettingFixed: () => COPY.appSettingFixed,
     appFullAccessUntold: () => COPY.appFullAccessUntold,

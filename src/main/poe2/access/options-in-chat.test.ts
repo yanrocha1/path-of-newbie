@@ -68,9 +68,9 @@ const modelCatalog = {
   providerStarted: () => {}
 } as Partial<AgentModelCatalogService> as AgentModelCatalogService
 
-async function open(): Promise<void> {
+async function open(agent: 'claude' | 'codex' = 'claude'): Promise<void> {
   rig = await createQueuedMessageTestRig({
-    agent: 'claude',
+    ...(agent === 'claude' ? { agent } : {}),
     readOptions: async () => ({ models: [], current: { model: 'opus' } }),
     hostDeps: {
       modelCatalog
@@ -148,16 +148,21 @@ async function refusal(key: string, value: string): Promise<string> {
     : ''
 }
 
-it.each(['new', 'idle', 'answering'])(
+const MOMENTS = ['new', 'idle', 'answering']
+async function reach(moment: string): Promise<void> {
+  if (moment !== 'new') {
+    const message = await rig.workingSend()
+    if (moment === 'idle') {
+      await rig.settleAccepted(message, 'first')
+    }
+  }
+}
+
+it.each(MOMENTS)(
   'changes model, effort and fast mode in a conversation that is %s',
   async (moment) => {
     await open()
-    if (moment !== 'new') {
-      const message = await rig.workingSend()
-      if (moment === 'idle') {
-        await rig.settleAccepted(message, 'first')
-      }
-    }
+    await reach(moment)
     // Sent together, as the window does.
     const outcomes = await Promise.all([
       pick('model', 'sonnet'),
@@ -182,6 +187,44 @@ it.each([
 ])('says that %s did not change to %s, and why', async (key, value, why) => {
   await open()
   expect(await refusal(key, value)).toBe(`${why} ${wasNotChanged}`)
+})
+
+/** ChatGPT's list: one model has a faster speed, the other says it has none. */
+const speeds: AgentSessionModelCatalogResult = {
+  origin: 'probe',
+  fetchedAt: 1,
+  models: [
+    { id: 'gpt-a', tiers: [{ value: 'priority', label: 'Fast' }] },
+    { id: 'gpt-b', tiers: [] }
+  ].map(({ id, tiers }) => ({
+    id,
+    label: id,
+    isDefault: id === 'gpt-a',
+    efforts: EFFORTS,
+    serviceTiers: tiers
+  }))
+}
+
+it.each(MOMENTS)('changes the speed of ChatGPT in a conversation that is %s', async (moment) => {
+  catalog = speeds
+  await open('codex')
+  await reach(moment)
+  const outcomes = await Promise.all([pick('model', 'gpt-a'), pick('serviceTier', 'priority')])
+  expect(outcomes.map(({ kind }) => kind)).toEqual(['accepted', 'accepted'])
+  expect(saved()).toMatchObject({ model: 'gpt-a', serviceTier: 'priority' })
+  for (const other of ['flex', '--fast', 'fast please']) {
+    expect(await refusal('serviceTier', other)).toBe(
+      `Esta velocidade não está na lista desta conversa. ${wasNotChanged}`
+    )
+  }
+  expect((await pick('serviceTier', 'default')).kind).toBe('accepted')
+  expect(saved()).toMatchObject({ serviceTier: 'default' })
+})
+
+it('gives the speed of ChatGPT to no other AI', async () => {
+  catalog = speeds
+  await open()
+  expect(await refusal('serviceTier', 'priority')).toContain('Esta velocidade não está')
 })
 
 it('sends no message before the model picked for it', async () => {

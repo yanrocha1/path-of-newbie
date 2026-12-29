@@ -90,6 +90,7 @@ export const AGENT_SESSION_WRITE_NOTICE_COPY = {
   optionRejected: "The agent didn't accept this setting.",
   // poe2: the rules of this app; our screens say them from poe2/i18n.
   appModelNotOffered: "This model isn't on this conversation's list.",
+  appSpeedNotOffered: "This speed isn't on this conversation's list.",
   appListUnread: "The app couldn't read this conversation's list of models.",
   appSettingFixed: "The app doesn't change this option in an open conversation.",
   appFullAccessUntold: 'Read the full access warning first.',

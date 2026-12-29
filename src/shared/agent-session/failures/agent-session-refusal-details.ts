@@ -65,6 +65,7 @@ export const AGENT_SESSION_REFUSAL_REASONS = {
     'optionRejected',
     // poe2: refused by a rule of this app, before anything ran.
     'appModelNotOffered',
+    'appSpeedNotOffered',
     'appListUnread',
     'appSettingFixed',
     'appFullAccessUntold',

@@ -94,7 +94,7 @@ export function placeSetNames(
     width: HALF * 2,
     height: HALF * 2
   }))
-  const over = [room.words, room.tools, room.pieces].flatMap((part): Box[] =>
+  const over = [room.words, room.tools, room.pieces, room.painting].flatMap((part): Box[] =>
     part
       ? [
           {
@@ -106,9 +106,9 @@ export function placeSetNames(
         ]
       : []
   )
-  // Over the pieces, where the painting is, the map is in sight too.
+  // Over the pieces and beside the painting the map is in sight too.
   const open: Part = room.pieces ? { ...seen, right: size.width } : seen
-  const covered = [room.pieces, room.words].filter((part) => part !== null)
+  const covered = [room.pieces, room.words, room.painting].filter((part) => part !== null)
   const names = [...key.querySelectorAll<HTMLElement>(':scope > :is(button, span)')]
   names.forEach((name, at) => {
     const own = spots.filter((_, of) => points[of]!.set === at + 1 || points[of]!.set === 'both')

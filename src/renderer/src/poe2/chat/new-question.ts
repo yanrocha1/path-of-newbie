@@ -7,8 +7,9 @@ import { structuredAgentSessionDraftScopeKey } from '@/components/native-chat/dr
 import { isAtlasInDoubt } from '../atlas/atlas-whose'
 import { GENERAL } from './chat-builds'
 import { chatOwner, currentPlace, isPlaceKnown, useChatPlace, usePlaceKnown } from './chat-place'
-import { readAttachedFiles, setAttachedFiles } from './compose/attached-files'
+import { readAttachedFiles, setAttachedFiles, withFiles } from './compose/attached-files'
 import { readPrints, setPrints } from './compose/prints'
+import type { OpeningMessage } from './Opening'
 
 // What is being written before a conversation exists: kept like any other draft, each build's own, so
 // changing the AI or the build, or closing the app, loses nothing.
@@ -74,6 +75,44 @@ export const takeDraftAlong = (from: string, to: string): void =>
 /** The same, without another conversation yet. */
 export const draftToNewQuestion = (from: string, scope = newQuestionScope()): void =>
   carry(structuredAgentSessionDraftScopeKey(from), scope)
+
+/** A message that began no conversation, back where it was asked: once, after other words there.
+ *  `always`: also when Orca did not give it back. */
+export function returnUnsent(
+  from: string,
+  { text, prints, files = [] }: OpeningMessage,
+  scope: string,
+  always: boolean
+): void {
+  const source = structuredAgentSessionDraftScopeKey(from)
+  // Orca gave it back to the conversation that did not begin, with its files as words.
+  const sent = withFiles(text, files).trim()
+  const given = readNativeChatComposerDraft(source).text.trimEnd()
+  const isBack = given.endsWith(sent)
+  if (isBack) {
+    updateNativeChatComposerDraft(
+      source,
+      { text: given.slice(0, given.length - sent.length), images: [] },
+      'immediate'
+    )
+  }
+  const stayed = newQuestion(scope).trim() === text.trim()
+  carry(source, scope)
+  if (stayed || !(isBack || always)) {
+    return
+  }
+  addToNewQuestion(text, scope)
+  const heldPrints = readPrints(scope)
+  setPrints(scope, [
+    ...heldPrints,
+    ...prints.filter(({ id }) => !heldPrints.some((held) => held.id === id))
+  ])
+  const heldFiles = readAttachedFiles(scope)
+  setAttachedFiles(scope, [
+    ...heldFiles,
+    ...files.filter(({ id }) => !heldFiles.some((held) => held.id === id))
+  ])
+}
 
 /** What was being written there, once another question began the conversation that is now in front. */
 export const draftToChat = (to: string, scope: string): void =>

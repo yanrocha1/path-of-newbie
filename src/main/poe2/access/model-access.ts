@@ -1,4 +1,5 @@
 import { freeModelChoices, isFreeModel } from '../../../shared/poe2/free-models'
+import type { AgentSessionModelOption } from '../../../shared/agent-session/options/model-catalog/agent-session-model-option'
 import { providerOfModel } from '../../../shared/poe2/api-keys/providers'
 import { getStructuredAgentSessionHost } from '../../native-chat/agent-session-wire/host/structured-agent-session-registry'
 import { KEY_AGENT } from '../api-keys/key-agent'
@@ -13,17 +14,31 @@ const MODEL_NAME = /^[A-Za-z0-9][\w.:/@+~-]{0,199}(?:\[1m\])?$/
 /** The free AI stays free, and a key pays only for the models of its own company. */
 export function assertModelAccess(agent: unknown, model: unknown, current?: string): void {
   if (typeof model !== 'string' || !MODEL_NAME.test(model)) {
-    throw notOffered('not the name of a model')
+    throw new RuleRefusal('not the name of a model', 'appValueUnknown')
   }
   if (typeof agent === 'string' && isFreeAi(agent) && !isFreeModel(model)) {
-    throw notOffered('the free AI uses only free models')
+    throw new RuleRefusal('the free AI uses only free models', 'appOnlyFree')
   }
   if (agent === KEY_AGENT) {
     const payer = providerOfModel(model)
     const before = providerOfModel(current)
     if (payer === null || (before !== null && payer !== before)) {
-      throw notOffered('the model belongs to another key')
+      throw new RuleRefusal('the model belongs to another key', 'appOtherKey')
     }
+  }
+}
+
+const CHATGPT = 'codex'
+const SPEED_NAME = /^[A-Za-z0-9][\w.-]{0,63}$/
+/** What every model runs, so no list has to say it. */
+const STANDARD_SPEED = 'default'
+
+const speedNotOffered = (why: string): RuleRefusal => new RuleRefusal(why, 'appSpeedNotOffered')
+
+/** ChatGPT's own Fast, which has a name of its own where the others are on or off. */
+export function assertSpeed(agent: unknown, speed: unknown): void {
+  if (agent !== CHATGPT || typeof speed !== 'string' || !SPEED_NAME.test(speed)) {
+    throw speedNotOffered('not a speed of this AI')
   }
 }
 
@@ -32,32 +47,58 @@ const unread = (why: string): RuleRefusal => new RuleRefusal(why, 'appListUnread
 /** A program that never answers must not hold the conversation's next messages with it. */
 const LIST_WAIT_MS = 8_000
 
+type Listed = Pick<AgentSessionModelOption, 'id' | 'label' | 'resolvedModel' | 'serviceTiers'>
+export type ListedOption = 'model' | 'serviceTier'
+
 /** Only what the app itself lists for the AI of this conversation, now. */
-export async function assertOfferedModel(sessionId: string, model: string): Promise<void> {
+export async function assertOffered(
+  sessionId: string,
+  key: ListedOption,
+  value: string
+): Promise<void> {
+  if (key === 'serviceTier' && value === STANDARD_SPEED) {
+    return
+  }
   const host = getStructuredAgentSessionHost()
   const chat = chatOfAccess(sessionId)
   if (!host || !chat) {
     throw unread('there is no such conversation')
   }
-  const offers = (
-    listed: readonly { id: string; label: string; resolvedModel?: string | null }[]
-  ) =>
-    isFreeAi(chat.provider)
+  const offers = (listed: readonly Listed[]): boolean => {
+    if (key === 'serviceTier') {
+      // Of any model of the list: one picked just before may not be in the record yet.
+      return listed.some(({ serviceTiers }) => serviceTiers?.some((tier) => tier.value === value))
+    }
+    return isFreeAi(chat.provider)
       ? freeModelChoices(
           listed.map(({ id, label }) => ({ value: id, label })),
           chat.options?.model
-        ).some(({ value }) => value === model)
-      : listed.some(({ id, resolvedModel }) => id === model || resolvedModel === model)
+        ).some((choice) => choice.value === value)
+      : listed.some(({ id, resolvedModel }) => id === value || resolvedModel === value)
+  }
+  // A row that says nothing of its speeds is not one without any.
+  const tells = (listed: readonly Listed[]): boolean =>
+    key === 'model'
+      ? listed.length > 0
+      : listed.some(({ serviceTiers }) => serviceTiers !== undefined)
   const isOffered = async (): Promise<boolean> => {
     const saved = await host.deps.modelCatalog?.read({
       agent: chat.provider,
       sessionId,
       savedOnly: true
     })
-    return (
-      (saved !== undefined && saved.origin !== 'unknown' && offers(saved.models)) ||
-      offers((await host.readOptions(sessionId, { readsWithoutModel: true })).models)
-    )
+    const known = saved !== undefined && saved.origin !== 'unknown' ? saved.models : []
+    if (offers(known)) {
+      return true
+    }
+    const now = await host.readOptions(sessionId, { readsWithoutModel: true })
+    if (offers(now.models)) {
+      return true
+    }
+    if (!tells(known) && (now.modelsKnown === false || !tells(now.models))) {
+      throw new Error('the list did not come')
+    }
+    return false
   }
   let timer: ReturnType<typeof setTimeout> | undefined
   const late = new Promise<never>((_resolve, reject) => {
@@ -69,6 +110,8 @@ export async function assertOfferedModel(sessionId: string, model: string): Prom
     })
     .finally(() => clearTimeout(timer))
   if (!isListed) {
-    throw notOffered('the model is not on the list of this conversation')
+    throw key === 'model'
+      ? notOffered('the model is not on the list of this conversation')
+      : speedNotOffered('the speed is not on the list of this conversation')
   }
 }

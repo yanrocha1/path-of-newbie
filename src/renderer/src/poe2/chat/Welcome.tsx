@@ -53,7 +53,8 @@ function Greeting(props: {
       return (
         <>
           <p className="loss">{t('chatFailed', { ai: ai.name })}</p>
-          <p>{t('chatFailedHint')}</p>
+          {chat.refused ? <p>{chat.refused}</p> : null}
+          <p>{t(chat.refused ? 'chatRefusedHint' : 'chatFailedHint')}</p>
         </>
       )
     case 'unconfirmed':

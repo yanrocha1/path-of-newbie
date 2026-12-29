@@ -167,8 +167,16 @@ function ofItsOwn(
   return rangeFound({ ...of, query, apart }, second, inExalted, about)
 }
 
-/** Both are of something the item has all of, so it is worth the dearer one. */
+/** Two or three of these asked 50 divine for a chest worth 22. */
+const ENOUGH_TO_RAISE = 5
+
+/** Both are of something the item has all of, so it is worth the dearer one, once enough people agree on it. */
 function dearerOf(one: Range | null, other: Range | null, inExalted: RateOf): Range | null {
+  const isAgreed =
+    other && other.sellers >= ENOUGH_TO_RAISE && !other.scattered && other.why !== 'spread'
+  if (one && !isAgreed) {
+    return one
+  }
   const least = one && other && amountIn(one, other.currency, inExalted)
   return !one || (other && least !== null && other.low >= least) ? other : one
 }

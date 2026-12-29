@@ -36,8 +36,8 @@ export function listedRange(
   const without = query ? lackedByMost(pricedOf(range, of, inExalted), like, query) : []
   const lacked = new Set([...without, ...(likeness?.lacks ?? [])])
   const lacks: readonly NotCompared[] = [
-    ...unsaid.map((text) => ({ is: 'line', text }) as const),
     ...apart,
+    ...unsaid.map((text) => ({ is: 'line', text }) as const),
     ...[...lacked].map((text) => ({ is: 'line', text }) as const)
   ]
   const said =
@@ -45,9 +45,7 @@ export function listedRange(
       ? range
       : about.isUnread || without.length > 0
         ? asFloor(range)
-        : apart.every(isBeside)
-          ? besides(range, apart)
-          : setApart(range)
+        : setApart(range)
   return {
     ...said,
     ...(likeness && {
@@ -68,17 +66,6 @@ const pricedOf = (
     const asks = amountIn({ low: one.amount, currency: one.currency }, currency, inExalted)
     return asks !== null && asks * ROUNDED >= low && asks <= high * ROUNDED
   })
-
-/** Seen in `four-pieces.json`: with these or without them, the same is asked for the same numbers. */
-const isBeside = ({ is }: NotCompared): boolean =>
-  is === 'fractured' || is === 'sanctified' || is === 'sockets'
-/** One that is fractured may still be worth more to who goes on making it, and that is said beside. */
-function besides(range: ListedRange, apart: readonly NotCompared[]): ListedRange {
-  const { sale: _sale, ...rest } = range
-  return apart.some(({ is }) => is === 'fractured')
-    ? { ...rest, trust: 'low', why: range.trust === 'low' ? range.why : 'set-apart' }
-    : range
-}
 
 /** Those as good in all that can be asked for, of an item with something more: from where they begin. */
 function setApart(range: ListedRange): ListedRange {

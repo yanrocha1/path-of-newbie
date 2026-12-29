@@ -14,14 +14,14 @@ import { AtlasPainting } from '../AtlasPainting'
 import { AtlasDraftPanel } from '../AtlasDraftPanel'
 import { toggledDraft, type AtlasDraft } from '../atlas-draft'
 import { changeAtlas, editedPlan, undoAtlas } from '../atlas-progress'
-import { treeName } from '../route-words'
+import { pointsSaid, treeName } from '../route-words'
 import { useAtlasWords } from '../use-atlas-words'
 import { AskedOption } from './AskedOption'
 import { AtlasMore } from './AtlasMore'
 import { AtlasSide } from './AtlasSide'
 import { MainMap, type MainMapControls } from './MainMap'
 import { isWholeTree } from './mark-point'
-import { useEscape } from './use-escape'
+import { useEscape } from '../../map-room/use-escape'
 import { useMainAtlas, type MainAtlas } from './use-main-atlas'
 import { useRouteMenu } from './use-route-menu'
 
@@ -43,7 +43,7 @@ function RoomTitle(props: { atlas: MainAtlas; name: string; making: Making }): R
         ]
       : plan
         ? [name, t(isWholeTree(atlas) ? 'atlasMainDone' : 'atlasMainRouteDone')]
-        : [t('atlasCount', { n: done, total: tree.points }), name]
+        : [pointsSaid(t, tree, done), name]
   const [first, last] = emberOf(title)
   return (
     <div lang={next?.name && !making ? tree.language : undefined}>
@@ -68,11 +68,11 @@ export function AtlasRoom(props: {
   const [isMore, setMore] = useState(false)
   const atlas = useMainAtlas(tree)
   const { plan, placed, options, steps, next, done } = atlas
-  const [had, setHad] = useState(placed)
-  if (had !== placed) {
-    setHad(placed)
+  const [before, setBefore] = useState(placed)
+  if (before !== placed) {
+    setBefore(placed)
     // Marked by the person or by the game: what comes now is the next one.
-    if (openId !== null && placed.includes(openId) && !had.includes(openId)) {
+    if (openId !== null && placed.includes(openId) && !before.includes(openId)) {
       setOpenId(null)
     }
   }
@@ -87,14 +87,20 @@ export function AtlasRoom(props: {
   )
   const { scene, numbers } = useMainAtlas(tree, drawn)
   const name = treeName(t, file.trees, tree)
+  // Where the file does not tell how many the tree has, the route of the main one does.
+  const isByRoute = tree.pointsUnknown === true && tree.kind === 'main' && atlas.total > 0
+  const of = isByRoute ? atlas.total : tree.pointsUnknown ? null : tree.points
+  const had = isByRoute ? [...numbers.keys()].filter((id) => placed.includes(id)).length : done
   const stop = (): void => setMaking(null)
   // The next point has its place without being opened.
   const show = (id: number): void => setOpenId(id === next?.id && !making ? null : id)
   const openPoint = (id: number): void => {
+    setMore(false)
     show(id)
     map.current?.center(id)
   }
   const goNext = (): void => {
+    setMore(false)
     setOpenId(null)
     map.current?.center(next?.id ?? -1)
   }
@@ -224,12 +230,19 @@ export function AtlasRoom(props: {
         making ? null : (
           <>
             <AskedOption atlas={atlas} onOpen={openPoint} />
-            <Progress
-              done={t('atlasCount', { n: done, total: tree.points })}
-              missing={tree.kind === 'main' ? t('atlasMainTreeFull') : name}
-              value={done}
-              of={tree.points}
-            />
+            {of === null ? (
+              <p className="ar-had">
+                <b>{pointsSaid(t, tree, done)}</b>
+                <span>{name}</span>
+              </p>
+            ) : (
+              <Progress
+                done={t('atlasCount', { n: had, total: of })}
+                missing={tree.kind === 'main' ? t('atlasMainTreeFull') : name}
+                value={had}
+                of={of}
+              />
+            )}
           </>
         )
       }

@@ -122,6 +122,21 @@
   text-shadow: none;
   pointer-events: auto;
 }
+.mr-doubt {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--poe2-space-1);
+  max-width: calc(var(--poe2-unit) * 26);
+}
+.mr-doubt > .icon {
+  flex: none;
+  color: var(--poe2-accent);
+}
+.mr-doubt .po-button {
+  min-height: 0;
+  padding: 0;
+  font: inherit;
+}
 .mr-line {
   display: flex;
   flex-wrap: wrap;
@@ -156,6 +171,20 @@
 .mr-read > * {
   flex: none;
   min-width: 0;
+}
+.mr-column {
+  display: flex;
+  flex-direction: column;
+  gap: var(--poe2-space-3);
+}
+.mr-column > * {
+  min-width: 0;
+}
+.point-card:focus {
+  outline: none;
+}
+.point-card > .mr-line:empty {
+  display: none;
 }
 .mr-side-foot {
   flex: none;

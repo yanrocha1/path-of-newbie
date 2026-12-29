@@ -82,23 +82,19 @@
 }
 
 /* The column. */
-.ar-side {
-  display: flex;
-  flex-direction: column;
-  gap: var(--poe2-space-3);
-}
-.ar-side > * {
-  min-width: 0;
-}
 /* It waits for something to say, for whoever listens to the screen. */
 .ar-side > p:empty {
   display: none;
 }
-.point-card:focus {
-  outline: none;
+.ar-had {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--poe2-space-3);
+  color: var(--poe2-muted);
 }
-.point-card > .mr-line:empty {
-  display: none;
+.ar-had > b {
+  color: var(--poe2-text);
+  font-weight: 600;
 }
 .main-choice {
   display: grid;

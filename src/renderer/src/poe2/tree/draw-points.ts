@@ -260,12 +260,10 @@ export function drawPoints(
   view: PointsView & {
     /** 1, or less in a small frame, where the least sizes would cover each other. */
     room: number
-    /** The marks of the sets have to be read from far. */
-    isFar?: boolean
     withoutSets?: boolean
   }
 ): void {
-  const { scale, density, room, toScreen, isFar } = view
+  const { scale, density, room, toScreen } = view
   const { emblem } = scene.backdrop
   for (const point of emblem ? scene.marked : []) {
     const at = point.node.kind === 'class-start' ? toScreen(point) : null
@@ -302,7 +300,7 @@ export function drawPoints(
       drawPoint(context, at, half / FRAME_HALF[point.node.kind], density)
     }
     if (point.set) {
-      drawSet(context, at, half, isFar, view.withoutSets)
+      drawSet(context, at, half, view.withoutSets)
     }
     if (point.leaving) {
       drawLeaving(context, at, point.set ? half + 4 : half, hasSets)

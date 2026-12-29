@@ -40,26 +40,28 @@ export function MainFinish(props: {
   )
   const count = isWhole ? paidPoints(tree).length : route.length
   const goesOn = !isWhole && recommended && !isRecommended(plan)
-  const note = !isMain
-    ? null
-    : isWhole
-      ? count === 1
+  const note = isWhole
+    ? !isMain
+      ? 'atlasTreeDoneNote'
+      : count === 1
         ? 'atlasMainDoneNoteOne'
         : 'atlasMainDoneNote'
-      : count === 1
-        ? 'atlasMainRouteDoneNoteOne'
-        : 'atlasMainRouteDoneNote'
+    : count === 1
+      ? 'atlasMainRouteDoneNoteOne'
+      : 'atlasMainRouteDoneNote'
   return (
     <section className="mr-part point-card" tabIndex={-1}>
-      {note && count > 0 ? <p>{t(note, { n: count })}</p> : null}
+      {count > 0 ? <p>{t(note, { n: count })}</p> : null}
       {goesOn ? (
         <Button kind="main" onClick={() => followRecommended(tree.id)}>
           {t('atlasUseRecommended')}
         </Button>
-      ) : (
+      ) : isMain ? (
         <Button kind="main" onClick={onMore}>
-          {t(isMain ? 'atlasToMechanics' : 'atlasMore')}
+          {t('atlasToMechanics')}
         </Button>
+      ) : (
+        <TreeRoute tree={tree} atlas={file} />
       )}
     </section>
   )

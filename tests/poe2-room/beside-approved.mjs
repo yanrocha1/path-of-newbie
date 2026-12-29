@@ -12,7 +12,8 @@ const SIZES = [
   { width: 1440, height: 900 },
   { width: 1920, height: 1080 }
 ]
-/** The approved picture, and the one drawn for the small window when there is one. */
+/** The approved picture, and the one drawn for the small window when there is one. `closer`: turns of
+ *  the wheel over the map before the picture. */
 const SCREENS = {
   jogando: { page: 'screens/approved-screens:playing', approved: 'jogando', small: 'jogando-1093' },
   chat: { page: 'screens/approved-screens:playingWithChat', approved: 'chat' },
@@ -24,6 +25,7 @@ const SCREENS = {
     small: 'build-objetivo-1093'
   },
   arvore: { page: 'map-room/map-rooms:tree', approved: 'arvore' },
+  'arvore-perto': { page: 'map-room/map-rooms:tree', approved: 'arvore', closer: 3 },
   atlas: { page: 'map-room/map-rooms:atlas', approved: 'atlas' }
 }
 const MOST_BYTES = 250_000
@@ -75,7 +77,7 @@ await Promise.all(
   SIZES.map(async (size) => {
     const context = await browser.newContext({ viewport: size, reducedMotion: 'reduce' })
     const blank = await context.newPage()
-    for (const [name, { page: id, approved, small }] of chosen) {
+    for (const [name, { page: id, approved, small, closer = 0 }] of chosen) {
       const page = await context.newPage()
       await page.goto(PAGES + id)
       await page.waitForFunction(() =>
@@ -85,6 +87,16 @@ await Promise.all(
       await page.waitForLoadState('networkidle')
       // What changes with the piece is measured once the person stops on it.
       await page.waitForTimeout(id.startsWith('build') ? 2600 : 800)
+      if (closer > 0) {
+        await page.mouse.move(size.width * 0.39, size.height * 0.52)
+        for (let turn = 0; turn < closer; turn += 1) {
+          await page.mouse.wheel(0, -100)
+          await page.waitForTimeout(150)
+        }
+        // Off the map, so that no hint is over it.
+        await page.mouse.move(size.width * 0.87, size.height * 0.7)
+        await page.waitForTimeout(600)
+      }
       const picture = size.width < 1200 && small ? small : approved
       const joined = await join(
         blank,

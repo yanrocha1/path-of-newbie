@@ -97,6 +97,25 @@ async function gameTakes(...points: readonly number[]): Promise<void> {
   await frames()
 }
 
+const nothing = (): void => {}
+/** The names are written for real, on nothing. */
+const CANVAS = {
+  get canvas() {
+    return document.body
+  },
+  measureText: (words: string) => ({ width: words.length * 7 }),
+  setTransform: nothing,
+  clearRect: nothing,
+  drawImage: nothing,
+  save: nothing,
+  restore: nothing,
+  beginPath: nothing,
+  moveTo: nothing,
+  lineTo: nothing,
+  stroke: nothing,
+  fillText: nothing
+}
+
 beforeEach(async () => {
   pretendPointsFile()
   vi.stubGlobal(
@@ -107,7 +126,7 @@ beforeEach(async () => {
     }
   )
   const proto = HTMLCanvasElement.prototype
-  vi.spyOn(proto, 'getContext').mockReturnValue({} as never)
+  vi.spyOn(proto, 'getContext').mockReturnValue(CANVAS as never)
   vi.spyOn(proto, 'clientWidth', 'get').mockReturnValue(FRAME.width)
   vi.spyOn(proto, 'clientHeight', 'get').mockReturnValue(FRAME.height)
   proto.setPointerCapture = () => {}

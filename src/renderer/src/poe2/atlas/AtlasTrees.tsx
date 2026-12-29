@@ -6,7 +6,7 @@ import { Icon } from '../shell/Icon'
 import { showTree } from './atlas-place'
 import { useTreeProgress } from './atlas-progress'
 import { pointsLeft } from './route-points'
-import { treeName } from './route-words'
+import { pointsSaid, treeName } from './route-words'
 
 /** The emblem of a tree, or the symbol of the Atlas for one without it. */
 export function Emblem({ tree }: { tree: AtlasTree }): React.JSX.Element {
@@ -41,7 +41,7 @@ function TreeChoice(props: { tree: AtlasTree; name: string; isShown: boolean }):
           {tree.kind === 'main' && left > 0
             ? t(left === 1 ? 'atlasLeftOne' : 'atlasLeft', { n: left })
             : used > 0
-              ? t('atlasCount', { n: used, total: tree.points })
+              ? pointsSaid(t, tree, used)
               : t('atlasBegin')}
         </small>
       </span>

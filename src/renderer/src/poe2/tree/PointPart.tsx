@@ -35,7 +35,7 @@ export function PointPart(props: {
   const { point, above, isNext, number = null } = props
   const titleOf = usePointTitle()
   return (
-    <section className="mr-part" aria-live="polite">
+    <section className="mr-part point-card" tabIndex={-1} aria-live="polite">
       <PointHead
         picture={<PointArt big icon={iconOf(point)} />}
         above={above}

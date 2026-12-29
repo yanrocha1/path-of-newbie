@@ -6,12 +6,15 @@ import { useText } from '../../i18n/use-text'
 import { MapZoom } from '../../map-room/MapZoom'
 import { useFree } from '../../map-room/use-free'
 import { MovingCamera } from '../../tree/moving-camera'
+import { MovingCopy } from '../../tree/moving-copy'
 import { pointAt } from '../../tree/tree-camera'
 import { useCanvasSize } from '../../tree/use-canvas-size'
 import { useMapFrames } from '../../tree/use-map-frames'
 import { useMapHand, ZOOM_STEP } from '../../tree/use-map-hand'
 import { MAP_AREA } from '../../tree/use-map-wheel'
+import { useMapWords } from '../../tree/words/use-map-words'
 import { useAtlasWords } from '../use-atlas-words'
+import { ATLAS_WORDS } from './atlas-words-look'
 import { drawMain } from './draw-main'
 import { nearCamera, type MainPoint, type MainScene } from './main-scene'
 
@@ -43,11 +46,26 @@ export function MainMap(props: {
   const [camera] = useState(() => new MovingCamera())
   const [under, setUnder] = useState<number | null>(null)
   const art = useGameArt()
+  const [copy] = useState(() => new MovingCopy())
+  const words = useMapWords(scene, undefined, ATLAS_WORDS)
+  useEffect(() => () => copy.stop(), [copy])
   const redraw = useMapFrames(camera, () => {
     const context = canvas.current?.getContext('2d')
-    if (context && size && camera.now) {
-      drawMain(context, scene, camera.now, size, { open: openId, under })
+    const { now, isMoved } = camera
+    if (!context || !size || !now) {
+      return
     }
+    const isMoving = copy.isMoving(now, redraw)
+    const marks = { open: openId, under }
+    let taken: ReturnType<typeof drawMain> = []
+    if (isMoving) {
+      copy.draw(context, now, { size, scene }, (on, from, whole) => {
+        drawMain(on, scene, from, whole, marks, size)
+      })
+    } else {
+      taken = drawMain(context, scene, now, size, marks)
+    }
+    words.draw(context, { scene, camera: now, size, over, taken, isMoved, isMoving })
   })
   const tip = useTreeTip({
     canvas,

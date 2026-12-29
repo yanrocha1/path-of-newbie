@@ -37,10 +37,8 @@ function shape(
  *  One put in each set has a half of each. */
 export function drawSet(
   context: CanvasRenderingContext2D,
-  { node, x, y, set, marked, planned, numbered }: TreePoint,
+  { x, y, set, marked, planned, numbered }: TreePoint,
   half: number,
-  /** Seen from far: a larger number, and only on the big points, which are in every group. */
-  isFar = false,
   /** Its number is said once, beside the group. */
   isPlain = false
 ): void {
@@ -48,7 +46,7 @@ export function drawSet(
   const turn = FULL_TURN / Math.max(1, sets.length)
   const ring = half + 1.5
   const isNext = planned === 'next' && !numbered
-  const badge = Math.max(isFar ? 8 : 4.5, Math.min(11, half * 0.42))
+  const badge = Math.max(4.5, Math.min(11, half * 0.42))
   if (isNext && sets.length > 0) {
     // The ember of the next one goes around the colour of its set, apart from its neighbours.
     for (const [style, wide, out] of [
@@ -77,7 +75,7 @@ export function drawSet(
     context.setLineDash([])
   })
   // The next one says its set from any distance.
-  if (isPlain || ((half < 6 || (isFar && node.kind === 'small' && half < 14)) && !isNext)) {
+  if (isPlain || (half < 6 && !isNext)) {
     return
   }
   context.font = `700 ${badge * 1.6}px sans-serif`

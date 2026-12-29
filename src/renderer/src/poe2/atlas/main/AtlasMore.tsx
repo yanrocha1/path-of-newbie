@@ -31,10 +31,11 @@ export function AtlasMore(props: {
         <TreeRoute tree={atlas.tree} atlas={file} />
       )}
       <Rows label={t('atlasMore')}>
-        {all.map(({ label, run }) => (
+        {all.map(({ label, note, run }) => (
           <ListRow
             key={label}
             title={label}
+            text={note}
             onPress={() => {
               onDone()
               run()

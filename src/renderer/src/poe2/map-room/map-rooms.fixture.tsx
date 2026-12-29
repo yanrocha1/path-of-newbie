@@ -13,7 +13,6 @@ import { Full, pause, type Story } from '../playing/pretend-app.fixture-data'
 import { showApproved } from '../screens/approved-screens.fixture-data'
 import { Poe2Shell } from '../shell/Poe2Shell'
 import { useTreeView } from '../tree/tree-view'
-import { readNameWay } from '../tree/words/name-way'
 
 const read = (text: string): AtlasPackage => {
   const file = readAtlasPackage(text)
@@ -75,8 +74,6 @@ const room = (
 ): ReturnType<typeof defineFixture> => {
   const show = (): void => {
     showApproved(story)
-    // `nomes=A`, `B` or `C` in the address: three ways to say the names of the tree.
-    readNameWay(window.location.search)
     useTreeView.setState({ mine: more.mine ?? true })
     if (story.tab === 'atlas') {
       showAtlas(more.tree ?? null)
@@ -117,3 +114,31 @@ export const treeWithoutGame = room(
 export const atlas = room({ tab: 'atlas' })
 export const atlasEnglish = room({ tab: 'atlas', language: 'en' })
 export const atlasMechanic = room({ tab: 'atlas' }, { tree: 'tree-2' })
+
+/** A part of the game's file is missing, in the middle or at its beginning. */
+const doubted = (
+  missing: 'middle' | 'beginning',
+  language: 'pt' | 'en' = 'pt'
+): ReturnType<typeof defineFixture> =>
+  room(
+    { tab: 'tree', language },
+    {
+      after: () => {
+        const { state } = useLive.getState()
+        useLive.setState({ state: state && { ...state, missing } })
+      }
+    }
+  )
+export const treeGap = doubted('middle')
+/** In "Você", with nothing read of the game. */
+export const treeUnread = room(
+  { tab: 'tree' },
+  {
+    after: () => {
+      const { state } = useLive.getState()
+      useLive.setState({ state: state && { ...state, character: null, characters: [] } })
+    }
+  }
+)
+export const treeGapEnglish = doubted('middle', 'en')
+export const treeBeginning = doubted('beginning')

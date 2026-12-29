@@ -14,6 +14,7 @@ export const ptAtlasMain = {
   atlasMainDone: 'Árvore completa',
   atlasMainDoneNote: 'Os {n} pontos estão no lugar. Agora é a vez das mecânicas.',
   atlasMainDoneNoteOne: 'O ponto está no lugar. Agora é a vez das mecânicas.',
+  atlasTreeDoneNote: 'Todos os pontos desta árvore estão no lugar.',
   atlasMainRouteDone: 'Rota concluída',
   atlasMainRouteDoneNote: 'Os {n} pontos da rota estão no lugar. A árvore ainda tem outros.',
   atlasMainRouteDoneNoteOne: 'O ponto da rota está no lugar. A árvore ainda tem outros.',

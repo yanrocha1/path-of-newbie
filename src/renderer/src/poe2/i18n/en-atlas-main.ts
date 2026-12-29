@@ -14,6 +14,7 @@ export const enAtlasMain = {
   atlasMainDone: 'Tree complete',
   atlasMainDoneNote: 'All {n} points are in place. Now come the mechanics.',
   atlasMainDoneNoteOne: 'The point is in place. Now come the mechanics.',
+  atlasTreeDoneNote: 'Every point of this tree is in place.',
   atlasMainRouteDone: 'Route complete',
   atlasMainRouteDoneNote: 'All {n} points of the route are in place. The tree still has others.',
   atlasMainRouteDoneNoteOne: 'The point of the route is in place. The tree still has others.',

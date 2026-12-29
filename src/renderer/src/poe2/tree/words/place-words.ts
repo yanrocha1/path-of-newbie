@@ -11,6 +11,8 @@ const AROUND = Array.from({ length: TURNS }, (_, at) => {
 })
 const ON_REST = 40
 const ON_OWN = 400
+/** For each of the cells of a point it would hide. */
+const ON_POINT = 30
 
 /** Where the thin line from a point to its name goes. */
 export function threadOf(
@@ -31,7 +33,7 @@ function crossed(
 ): Under {
   const { x1, y1, x2, y2 } = threadOf(from, box)
   const steps = Math.ceil(Math.hypot(x2 - x1, y2 - y1) / 4)
-  const all = { own: 0, rest: 0 }
+  const all = { own: 0, rest: 0, points: 0 }
   // Its first pixels are still on the edge of its own point.
   for (let step = 2; step < steps; step += 1) {
     const [x, y] = [x1 + ((x2 - x1) * step) / steps, y1 + ((y2 - y1) * step) / steps]
@@ -44,15 +46,18 @@ function crossed(
 
 export type Placed = { box: WordBox; apart: number }
 
-/** The nearest place beside a point with nothing under it. `isStrict`: none at all, before one over
- *  a line. */
+/** What a name may lie over: nothing, a faint line, or whatever hides least. */
+export type Over = 'nothing' | 'lines' | 'anything'
+
+/** The nearest place beside a point, or null where there is none. */
 export function placeBeside(
   room: WordRoom,
   point: { x: number; y: number; reach: number },
   half: { wide: number; tall: number },
-  isStrict: boolean
+  over: Over
 ): Placed | null {
   const { x, y, reach } = point
+  const isStrict = over === 'nothing'
   // The next one has a large name: rather over a faint line than away from its point.
   const far = isStrict ? 1 : 2.5
   let best: Placed | null = null
@@ -69,7 +74,11 @@ export function placeBeside(
         halfTall: half.tall
       }
       const under = room.under(box)
-      if (!under || (isStrict && under.own + under.rest > 0)) {
+      if (
+        !under ||
+        (over !== 'anything' && under.points > 0) ||
+        (isStrict && under.own + under.rest > 0)
+      ) {
         continue
       }
       const thread = crossed(room, point, box)
@@ -81,7 +90,8 @@ export function placeBeside(
         Math.min(24, thread.rest * 3) +
         turn.cost +
         (under.own && ON_OWN) +
-        (under.rest && ON_REST)
+        (under.rest && ON_REST) +
+        under.points * ON_POINT
       if (cost < least) {
         best = { box, apart }
         least = cost
@@ -99,7 +109,9 @@ export function placeByGroup(
   room: WordRoom,
   view: WordView,
   points: readonly TreePoint[],
-  half: { wide: number; tall: number }
+  half: { wide: number; tall: number },
+  /** Over no point, and no farther than this from the group. */
+  most = Infinity
 ): WordBox | null {
   const { seen } = room
   const spots = points
@@ -117,18 +129,22 @@ export function placeByGroup(
       Math.max(0, Math.abs(x - box.x) - half.wide),
       Math.max(0, Math.abs(y - box.y) - half.tall)
     )
-  const costOf = (box: WordBox, { own, rest }: Under): number =>
+  const costOf = (box: WordBox, { own, rest, points: covered }: Under): number =>
     Math.max(FROM_GROUP, Math.min(...spots.map((spot) => far(box, spot)))) +
     far(box, middle) * 0.5 +
     (own && ON_OWN) +
-    (rest && ON_REST)
+    (rest && ON_REST) +
+    covered * ON_POINT
   let best: WordBox | null = null
   let least = Infinity
   for (let y = seen.top + half.tall; y <= seen.bottom - half.tall; y += STEP) {
     for (let x = seen.left + half.wide; x <= seen.right - half.wide; x += STEP) {
       const box = { x, y, halfWide: half.wide, halfTall: half.tall }
       const under = room.under(box, FROM_GROUP)
-      const cost = under ? costOf(box, under) : Infinity
+      const isTooFar =
+        most < Infinity &&
+        (under?.points !== 0 || Math.min(...spots.map((spot) => far(box, spot))) > most)
+      const cost = under && !isTooFar ? costOf(box, under) : Infinity
       if (cost < least) {
         best = box
         least = cost

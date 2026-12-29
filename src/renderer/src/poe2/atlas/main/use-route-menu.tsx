@@ -13,7 +13,11 @@ import { useAtlasWords } from '../use-atlas-words'
 import { markWay } from './mark-point'
 import type { MainAtlas } from './use-main-atlas'
 
-export type MenuEntry = { readonly label: string; readonly run: () => void }
+export type MenuEntry = {
+  readonly label: string
+  readonly note?: string
+  readonly run: () => void
+}
 
 /** What can be done with the route in use, and whether the last copy went well. */
 export function useRouteMenu(props: {
@@ -69,6 +73,7 @@ export function useRouteMenu(props: {
       .filter((route) => route.tree === tree.id)
       .map(({ name, parts: ready }) => ({
         label: `${t('atlasReadyPlan')}: ${planTitle({ name, origin: 'package' })}`,
+        note: t('atlasReadyNote'),
         run: () =>
           changeAtlas(tree.id, {
             plan: { tree: tree.id, name, origin: 'package', parts: ready },

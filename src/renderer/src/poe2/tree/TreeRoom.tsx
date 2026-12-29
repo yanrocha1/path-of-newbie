@@ -1,21 +1,23 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { flushSync } from 'react-dom'
 import { forgetAskedPoint, useAskedPoint } from '../check-up/go-to-checked'
 import { useHighlights } from '../highlight/highlight-store'
 import { useText } from '../i18n/use-text'
 import { MapRoom } from '../map-room/MapRoom'
+import { useEscape } from '../map-room/use-escape'
+import { useKeptFocus } from '../map-room/use-kept-focus'
+import { Icon } from '../shell/Icon'
 import { Button, IconButton } from '../system/Button'
 import { Field } from '../system/Field'
+import { nameOf } from './draw-names'
 import { findPoints } from './find-points'
 import type { MainPoints, PointKind } from './main-points'
 import { MainPointsList } from './MainPointsList'
 import { POINT_KINDS } from './point-kinds'
-import { CLICK_TONE } from './PointClicks'
 import { PointPart, PointRows, type StepTo } from './PointPart'
 import { TreeKey } from './TreeKey'
 import { TreeMap, type TreeMapControls, type TreeMapProps } from './TreeMap'
 import type { TreePoint } from './tree-scene'
-import { MapNames, useNamesOf } from './words/MapNames'
-import { useNameWay } from './words/name-way'
 import { useMapWords, type SetCount } from './words/use-map-words'
 
 const FOUND = 12
@@ -40,6 +42,8 @@ export function TreeRoom(
     /** The names of the looks in the strip under the map. */
     keys?: TreeMapProps['states']
     title: React.ReactNode
+    /** Why the points may be wrong, under the title; what to do about it is in `more`. */
+    doubt?: string | null
     /** Under the title, before the button of all the rest. */
     control?: React.ReactNode
     wordsOf: (point: TreePoint) => string
@@ -60,17 +64,13 @@ export function TreeRoom(
 ): React.JSX.Element {
   const { t } = useText()
   const { scene, main, next, then = [], more } = props
-  const way = useNameWay((all) => all.way)
-  const names = useNamesOf(scene)
   const mapWords = useMapWords(scene, props.sets)
-  const [under, setUnder] = useState<TreePoint | null>(null)
-  const tipOf: typeof props.tipOf = (point) => {
+  /** Small over the map: the name and what it gives. The column has the rest. */
+  const smallTip: typeof props.tipOf = (point) => {
     const subject = props.tipOf(point)
-    return way === 'next' && subject?.kind === 'point'
-      ? { kind: 'words', title: point.node.name, lines: point.node.stats }
-      : way === 'column' && names.includes(point)
-        ? null
-        : subject
+    return subject?.kind === 'point'
+      ? { kind: 'words', title: nameOf(point), lines: point.node.stats }
+      : subject
   }
   const [words, setAsked] = useState('')
   const [isMore, setMore] = useState(false)
@@ -94,6 +94,10 @@ export function TreeRoom(
     setMore(false)
     setChosenId(point.node.id)
   }
+  const openMore = (): void => {
+    setAsked('')
+    setMore(true)
+  }
   const goTo = (point: TreePoint): void => {
     choose(point)
     map.current?.center(point)
@@ -104,6 +108,8 @@ export function TreeRoom(
     if (!litPoint) {
       return
     }
+    // What the conversation points at is never behind the list.
+    setMore(false)
     // The map knows its size only after its first drawing.
     const frame = requestAnimationFrame(() => map.current?.center(litPoint))
     return () => cancelAnimationFrame(frame)
@@ -114,6 +120,7 @@ export function TreeRoom(
     if (!asked) {
       return
     }
+    setMore(false)
     setChosenId(asked.node.id)
     // Asked again by each new drawing: the first ones come before the whole tree is known.
     const frame = requestAnimationFrame(() => map.current?.center(asked))
@@ -121,6 +128,11 @@ export function TreeRoom(
   }, [asked])
   const found = useMemo(() => findPoints(scene, words), [scene, words])
   const isSearching = words.trim() !== ''
+  useEscape(chosenId !== null, () => setChosenId(null))
+  useEscape(isMore, () => setMore(false))
+  useEscape(isSearching, () => setAsked(''))
+  const column = useRef<HTMLDivElement>(null)
+  const kept = useKeptFocus(column)
   const opened = chosen && chosen !== next?.point ? chosen : null
   const numberOf = (point: TreePoint): number | null => (point === litPoint ? lit.number : null)
   const list = main ? (
@@ -128,7 +140,7 @@ export function TreeRoom(
       main={main}
       chosen={chosen}
       number={chosen === litPoint ? lit.number : null}
-      tipOf={tipOf}
+      tipOf={props.tipOf}
       onChoose={(point) => {
         goTo(point)
         map.current?.reveal()
@@ -169,6 +181,25 @@ export function TreeRoom(
       words={
         <>
           {props.title}
+          {props.doubt ? (
+            <p className="mr-doubt" role="status">
+              <Icon name="alert" inherit size={18} />
+              <span>
+                {props.doubt}{' '}
+                {more && !isMore ? (
+                  <Button
+                    kind="word"
+                    onClick={() => {
+                      flushSync(openMore)
+                      column.current?.querySelector<HTMLElement>('.count button')?.focus()
+                    }}
+                  >
+                    {t('liveFix')}
+                  </Button>
+                ) : null}
+              </span>
+            </p>
+          ) : null}
           <div className="mr-line">
             {props.control}
             {more ? (
@@ -177,10 +208,7 @@ export function TreeRoom(
                 symbol="dots"
                 name={t('atlasMore')}
                 aria-expanded={isMore}
-                onClick={() => {
-                  setAsked('')
-                  setMore(!isMore)
-                }}
+                onClick={() => (isMore ? setMore(false) : openMore())}
               />
             ) : null}
           </div>
@@ -193,18 +221,17 @@ export function TreeRoom(
           onChoose={choose}
           controls={map}
           view={props.view}
-          tipOf={tipOf}
+          tipOf={smallTip}
           states={props.states}
           light={props.light ?? light}
           beside={props.beside}
           clicks={props.clicks}
           news={props.news}
           words={mapWords}
-          onUnder={way === 'column' ? setUnder : undefined}
         />
       }
       side={
-        <>
+        <div className="mr-column" ref={column} {...kept}>
           <div className="mr-search">
             <Field
               type="search"
@@ -214,7 +241,6 @@ export function TreeRoom(
               placeholder={t('treeSearch')}
               value={words}
               onChange={(event) => setAsked(event.target.value)}
-              onKeyDown={(event) => event.key === 'Escape' && setAsked('')}
             />
           </div>
           {isSearching ? (
@@ -251,17 +277,9 @@ export function TreeRoom(
                 </section>
               ) : null}
               {next ? null : list}
-              {way === 'column' && next && !opened ? (
-                <MapNames
-                  points={names}
-                  lit={under}
-                  onSpot={(one) => map.current?.spot(one && { points: [one], tone: CLICK_TONE })}
-                  onOpen={goTo}
-                />
-              ) : null}
             </>
           )}
-        </>
+        </div>
       }
       sideFoot={isMore || isSearching ? null : props.foot}
       foot={<TreeKey scene={scene} states={props.keys ?? props.states} />}

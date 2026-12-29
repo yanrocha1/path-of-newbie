@@ -9,6 +9,7 @@ import { nameOf } from './draw-names'
 import { drawTree, type TreeLight } from './draw-tree'
 import { clickWords, CLICK_TONE, PointKeys, type PointClicks } from './PointClicks'
 import { MovingCamera } from './moving-camera'
+import { MovingCopy } from './moving-copy'
 import { putBeside } from './SocketBox'
 import { stateOf } from './scene-cells'
 import { pointAt, seenBy } from './tree-camera'
@@ -37,9 +38,6 @@ const NAMED_SCALE = 0.2
 /** How much closer than the whole of the person's points the map opens, at most. */
 const OPENS = 1.3
 
-/** Milliseconds without a new size, for the drawing to be sharp again. */
-const REST = 120
-
 export type TreeMapProps = {
   scene: TreeScene
   chosen: TreePoint | null
@@ -60,9 +58,8 @@ export type TreeMapProps = {
     readonly id: number
     readonly box: (keep: (box: HTMLElement | null) => void) => React.ReactNode
   }
-  /** Another way to say the names and the sets. */
-  words?: MapWords
-  onUnder?: (point: TreePoint | null) => void
+  /** The names, and the marks of the sets. */
+  words: MapWords
   /** Over the map. */
   news?: React.ReactNode
   /** What the button of the whole map says. */
@@ -99,28 +96,25 @@ export function TreeMap(props: TreeMapProps): React.JSX.Element {
       const click = clicks?.on(point)
       const said = [state, setName(point)].filter(Boolean).join(' · ')
       const told = subject && said ? { ...subject, state: said } : subject
-      return told?.kind === 'point' && click ? { ...told, act: clickWords(texts, click) } : told
+      const act = click && clickWords(texts, click)
+      return act && told?.kind === 'point'
+        ? { ...told, act }
+        : act && told?.kind === 'words'
+          ? { ...told, lines: [...told.lines, act] }
+          : told
     }
   })
   const closeTip = useRef(tip.close)
 
-  // Quick while it gets closer or farther, and sharp once it stops.
-  const drawn = useRef({ scale: 0, x: 0, y: 0, timer: 0 })
-  useEffect(() => () => window.clearTimeout(drawn.current.timer), [])
+  // Quick while it moves, and sharp once it stops.
 
+  const [copy] = useState(() => new MovingCopy())
+  useEffect(() => () => copy.stop(), [copy])
   const redraw = useMapFrames(camera, () => {
     const context = canvas.current?.getContext('2d')
     if (context && size && camera.now) {
       const lit = under && clicks?.on(under) ? { points: [under], tone: CLICK_TONE } : null
-      const last = drawn.current
-      const isRough = last.scale !== 0 && last.scale !== camera.now.scale
-      const isSlid = last.x !== camera.now.x || last.y !== camera.now.y
-      const isMoving = isRough || (last.scale !== 0 && isSlid)
-      if (isRough || (words && isMoving)) {
-        window.clearTimeout(last.timer)
-        last.timer = window.setTimeout(redraw, REST)
-      }
-      Object.assign(last, camera.now)
+      const isMoving = copy.isMoving(camera.now, redraw)
       const next = scene.planned.find((one) => one.planned === 'next' && one.order === undefined)
       const view = {
         scene,
@@ -131,17 +125,30 @@ export function TreeMap(props: TreeMapProps): React.JSX.Element {
         isMoved: camera.isMoved,
         isMoving
       }
-      drawTree(context, scene, camera.now, size, {
+      const only = light?.points
+      const marks = {
         chosen: scene.byId.get(besideId ?? -1) ?? chosen,
         under,
-        names: true,
-        over,
         next,
-        ...(words && { words: (only) => words.draw(context, { ...view, only }) }),
         light,
-        spot: spot ?? lit,
-        isRough
-      })
+        spot: spot ?? lit
+      }
+      if (isMoving) {
+        copy.draw(context, camera.now, { size, scene }, (own, from, whole) => {
+          drawTree(own, scene, from, whole, {
+            ...marks,
+            words: () => [],
+            isRough: true,
+            frame: size
+          })
+        })
+        words.draw(context, { ...view, only })
+      } else {
+        drawTree(context, scene, camera.now, size, {
+          ...marks,
+          words: () => words.draw(context, { ...view, only })
+        })
+      }
       putBeside(besideBox.current, scene.byId.get(besideId ?? -1), camera.now, size, over?.free)
     }
   })
@@ -251,7 +258,6 @@ export function TreeMap(props: TreeMapProps): React.JSX.Element {
       }
       const point = at && found(at)
       setUnder(point)
-      props.onUnder?.(point)
       tip.over(point)
     },
     onPress: (at, { isLong, hand }) => {
@@ -309,7 +315,7 @@ export function TreeMap(props: TreeMapProps): React.JSX.Element {
         besideBox.current = box
       })}
       {props.news}
-      {words?.seals}
+      {words.seals}
       <MapZoom
         onCloser={() => zoom(ZOOM_STEP)}
         onFarther={() => zoom(1 / ZOOM_STEP)}

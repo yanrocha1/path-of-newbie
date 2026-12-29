@@ -3,6 +3,7 @@ import { themeColor } from '../../tree/draw-set'
 import { arcOf } from '../../tree/scene-cells'
 import type { Camera, Size } from '../../tree/tree-camera'
 import type { TreeLine } from '../../tree/tree-scene'
+import type { WordBox } from '../../tree/words/word-room'
 import { halfOf, READ_FROM, wayOf, type MainPoint, type MainScene } from './main-scene'
 
 const TURN = Math.PI * 2
@@ -179,9 +180,9 @@ function drawPoint(pen: Pen, drawn: Drawn): void {
 }
 
 /** The number of the next one in the letters of a title, and of the others. */
-function drawOrder({ context, colors }: Pen, { point, at, half }: Drawn): void {
+function drawOrder({ context, colors }: Pen, { point, at, half }: Drawn): WordBox | null {
   if (point.order === undefined) {
-    return
+    return null
   }
   const isNext = point.planned === 'next'
   const letters = isNext ? 28 : 16
@@ -199,6 +200,7 @@ function drawOrder({ context, colors }: Pen, { point, at, half }: Drawn): void {
   context.strokeText(text, x, y)
   context.fillStyle = colors.words
   context.fillText(text, x, y)
+  return { x, y, halfWide: wide, halfTall: letters * 0.5 }
 }
 
 const ORDER = (point: MainPoint): number =>
@@ -211,13 +213,16 @@ export function screenOf(camera: Camera, size: Size): (at: At) => At {
   })
 }
 
+/** Gives back where it wrote the numbers. */
 export function drawMain(
   context: CanvasRenderingContext2D,
   scene: MainScene,
   camera: Camera,
   size: Size,
-  marks: MainMarks
-): void {
+  marks: MainMarks,
+  /** Of the map itself, where a copy larger than it is drawn. */
+  { width, height } = size
+): readonly WordBox[] {
   const density = window.devicePixelRatio || 1
   const pen: Pen = { context, colors: colorsOf(context), density }
   const toScreen = screenOf(camera, size)
@@ -236,12 +241,13 @@ export function drawMain(
     .sort((a, b) => ORDER(a.point) - ORDER(b.point))
   const next = drawn.at(-1)
   if (next?.point.planned === 'next') {
-    drawLight(pen, next.at, Math.min(size.width, size.height) * LIGHT_REACH)
+    drawLight(pen, next.at, Math.min(width, height) * LIGHT_REACH)
   }
   for (const line of scene.lines) {
     drawLine(pen, line, camera, toScreen)
   }
   const isFar = camera.scale < READ_FROM
+  const numbers: WordBox[] = []
   for (const one of drawn) {
     const { point, at, half } = one
     if (point.point === 'start' && scene.emblem) {
@@ -252,7 +258,7 @@ export function drawMain(
       drawDot(pen, one)
     } else {
       drawPoint(pen, one)
-      drawOrder(pen, one)
+      numbers.push(...[drawOrder(pen, one) ?? []].flat())
     }
     if (point.node.id === marks.open || point.node.id === marks.under) {
       outline(pen, one, point.planned === 'next' ? half * 1.15 + 4 : half + 4)
@@ -261,4 +267,5 @@ export function drawMain(
       context.stroke()
     }
   }
+  return numbers
 }

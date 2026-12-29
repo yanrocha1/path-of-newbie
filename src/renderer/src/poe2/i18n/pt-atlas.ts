@@ -21,6 +21,7 @@ export const ptAtlas = {
   atlasMarkPath: 'Já coloquei até aqui ({n} pontos)',
   atlasTakeOut: 'Tirar este ponto',
   atlasInPlan: 'É o ponto {n} da rota.',
+  atlasReadyNote: 'Veio no arquivo do Atlas. Pode não servir para a sua build.',
   atlasNoPath: 'Nenhum caminho leva a este ponto.',
   atlasHiddenName: 'Nome escondido',
   atlasSearch: 'Procurar um ponto',

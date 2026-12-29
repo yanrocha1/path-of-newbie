@@ -2,10 +2,11 @@ import { artName } from '../art/class-art'
 import { chooseSets } from '../build/current-build'
 import { phaseName, PhaseStrip, usePhases } from '../build/PhaseStrip'
 import { phaseAtLevel } from '../../../../shared/poe2/build/phases'
+import type { SetNow } from '../../../../shared/poe2/live/sets-now'
 import type { PlayingNextSet } from '../../../../shared/poe2/windows/playing-sets'
 import { useText } from '../i18n/use-text'
 import { chooseGameFolder, useLive } from '../live/live-store'
-import { folderMayHelp, liveWords } from '../live/live-words'
+import { folderMayHelp, liveWords, shortDoubt } from '../live/live-words'
 import { OwnCount } from '../live/OwnCount'
 import { OwnNumbersPart } from '../live/OwnNumbersPart'
 import { MapRoom } from '../map-room/MapRoom'
@@ -32,10 +33,14 @@ import './tree-more.css'
 const THEN = 3
 
 /** Whose tree it is, how many points it has and how many are missing for the stage on the screen. */
-function LiveTitle(props: { count: number | null; tree: Tree | null }): React.JSX.Element {
+function LiveTitle(props: {
+  count: number | null
+  tree: Tree | null
+  isDoubted: boolean
+}): React.JSX.Element {
   const text = useText()
   const { t } = text
-  const { count, tree } = props
+  const { count, tree, isDoubted } = props
   const { phases, shown } = usePhases()
   const goal = usePath()?.points?.goal ?? null
   const state = useLive((all) => all.state)
@@ -50,11 +55,22 @@ function LiveTitle(props: { count: number | null; tree: Tree | null }): React.JS
         ]
           .filter(Boolean)
           .join(' · ')
-      : t(count === 1 ? 'treeYoursOne' : 'treeYours', { n: count })
+      : isDoubted
+        ? t(count === 1 ? 'treeReadOne' : 'treeRead', { n: count })
+        : t(count === 1 ? 'treeYoursOne' : 'treeYours', { n: count })
   if (!target || target.isOtherClass) {
     return (
       <ScreenTitle above={above} title={t('treeOwn')} ember={t('treeOwnTree')}>
         {tree ? <p>{t(target ? 'liveOtherClass' : 'liveNoTarget')}</p> : null}
+      </ScreenTitle>
+    )
+  }
+  if (isDoubted) {
+    return (
+      <ScreenTitle above={above} title={t('treeOwn')} ember={t('treeOwnTree')}>
+        {missing > 0 && count !== null ? (
+          <p>{t(missing === 1 ? 'treeReadMissesOne' : 'treeReadMisses', { n: missing })}</p>
+        ) : null}
       </ScreenTitle>
     )
   }
@@ -195,16 +211,23 @@ export function thenOf(
         .slice(0, THEN)
 }
 
+/** How full each set is; one with no place yet says nothing. */
+const setsOf = (path: Path | null): readonly SetNow[] =>
+  path?.setsNow?.isLost === false
+    ? path.setsNow.sets.filter(({ has, of }) => has > 0 || of > 0)
+    : []
+
 /** At the foot of the column: how full each set is, and how much of the stage is done. */
 export function TreeCount(props: {
   count: number
   left: number
   path: Path | null
   isFollowed?: boolean
+  isDoubted?: boolean
 }): React.JSX.Element {
   const { t } = useText()
   const { count, left, path } = props
-  const sets = path?.setsNow?.isLost === false ? path.setsNow.sets : []
+  const sets = setsOf(path)
   return (
     <>
       {sets.length > 0 ? (
@@ -221,7 +244,13 @@ export function TreeCount(props: {
       ) : null}
       <Progress
         done={t('setPoints', { n: count, all: count + left })}
-        missing={t(props.isFollowed ? 'treeMarksItself' : 'treeMarkedByHand')}
+        missing={t(
+          props.isDoubted
+            ? 'treeReadPart'
+            : props.isFollowed
+              ? 'treeMarksItself'
+              : 'treeMarkedByHand'
+        )}
         value={count}
         of={count + left}
       />
@@ -247,7 +276,8 @@ export function LiveTreeRoom({ control }: { control?: React.ReactNode }): React.
   // The first points are the build's then, and their number may not even fit the level.
   const read = tree && state.missing !== 'beginning' ? tree.points : null
   const count = state.character?.said ?? read
-  const title = <LiveTitle count={count} tree={tree ?? null} />
+  const doubt = tree ? shortDoubt(text, state) : null
+  const title = <LiveTitle count={count} tree={tree ?? null} isDoubted={doubt !== null} />
   if (!tree) {
     const isWaiting = tree === undefined || state.isReading
     return (
@@ -255,6 +285,7 @@ export function LiveTreeRoom({ control }: { control?: React.ReactNode }): React.
         words={
           <>
             {title}
+            <PhaseStrip />
             <div className="mr-line">
               {control}
               <PathMark />
@@ -284,11 +315,13 @@ export function LiveTreeRoom({ control }: { control?: React.ReactNode }): React.
     )
   }
   const { next, target } = tree
+  const sets = isTheirs ? setsOf(path) : undefined
   return (
     <TreeRoom
       scene={tree.scene}
       view="live"
       title={title}
+      doubt={doubt}
       control={control}
       {...sockets}
       tipOf={tree.tipOf}
@@ -303,13 +336,19 @@ export function LiveTreeRoom({ control }: { control?: React.ReactNode }): React.
         ...(target ? { later: t('treeKeyMissing') } : {})
       }}
       wordsOf={(point) => t(point.marked ? 'liveHas' : point.planned ? 'liveWants' : 'liveNeither')}
-      sets={isTheirs && path?.setsNow?.isLost === false ? path.setsNow.sets : undefined}
+      sets={sets}
       next={next && { point: next.point, words: <NextWords next={next} /> }}
       then={thenOf(tree.scene, next?.point, path)}
       notes={next ? null : <p>{t(target ? 'treePressPoint' : 'liveNoTarget')}</p>}
       foot={
         count !== null && target && !target.isOtherClass ? (
-          <TreeCount count={count} left={missing} path={isTheirs ? path : null} isFollowed />
+          <TreeCount
+            count={count}
+            left={missing}
+            path={isTheirs ? path : null}
+            isFollowed
+            isDoubted={doubt !== null}
+          />
         ) : null
       }
       more={<LiveMore tree={tree} read={read} />}

@@ -23,6 +23,7 @@ export const enAtlas = {
   atlasMarkPath: 'Done up to here ({n} points)',
   atlasTakeOut: 'Remove this point',
   atlasInPlan: 'Point {n} of the route.',
+  atlasReadyNote: 'It came in the Atlas file. It may not suit your build.',
   atlasNoPath: 'No path leads to this point.',
   atlasHiddenName: 'Hidden name',
   atlasSearch: 'Find a point',

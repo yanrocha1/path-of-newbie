@@ -11,8 +11,8 @@ import { useAtlasWords } from '../use-atlas-words'
 import { MainFinish } from './MainFinish'
 import { optionOf } from './mark-point'
 import { PointCard } from './PointCard'
-import { useEscape } from './use-escape'
-import { useKeptFocus } from './use-kept-focus'
+import { useEscape } from '../../map-room/use-escape'
+import { useKeptFocus } from '../../map-room/use-kept-focus'
 import type { MainAtlas } from './use-main-atlas'
 
 /** As many as the map gives a number to, after the next one. */
@@ -130,7 +130,7 @@ export function AtlasSide(props: {
     onOpen(id)
   }
   return (
-    <div className="ar-side" ref={box} {...kept}>
+    <div className="mr-column ar-side" ref={box} {...kept}>
       {making ? null : (
         <div className="mr-search">
           <Field

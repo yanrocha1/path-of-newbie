@@ -1,20 +1,26 @@
 import type { Free } from '../../map-room/use-free'
-import { halfDrawn } from '../draw-points'
 import { arcOf, stateOf } from '../scene-cells'
 import type { Camera, Size } from '../tree-camera'
-import type { TreePoint, TreeScene } from '../tree-scene'
+import type { TreeLine, TreePoint } from '../tree-scene'
 
 /** On the screen, around its middle. */
 export type WordBox = { x: number; y: number; halfWide: number; halfTall: number }
-/** How much of the person's own tree is under a box, and how much of the rest. */
-export type Under = { own: number; rest: number }
+/** How much of the person's own tree is under a box, how much of the rest, and of their
+ *  points alone. */
+export type Under = { own: number; rest: number; points: number }
 
-export type WordView = { scene: TreeScene; camera: Camera; size: Size; over: Free }
+export type WordView = {
+  scene: { readonly points: readonly TreePoint[]; readonly lines: readonly TreeLine[] }
+  camera: Camera
+  size: Size
+  /** What the app covers of the map, for the words to stay out of it. */
+  over: Free
+  /** How far each point goes from its middle as it is drawn, in pixels. */
+  reachOf: (point: TreePoint, view: { camera: Camera; size: Size }) => number
+}
 
 const CELL = 4
 const FULL_TURN = Math.PI * 2
-/** The next point is drawn larger than its frame, with two rings. */
-const LEAST_NEXT = 34
 const AROUND_TITLE = 10
 
 export const toScreen = ({ camera, size }: WordView, { x, y }: { x: number; y: number }) => ({
@@ -37,12 +43,6 @@ export function isInside(box: WordBox, { size, over }: WordView): boolean {
   )
 }
 
-export function reachOf(point: TreePoint, { camera, size }: WordView): number {
-  const room = Math.min(1, Math.max(0.6, size.width / 620))
-  const half = Math.max(point.radius * camera.scale, halfDrawn(point, camera.scale, room))
-  return stateOf(point) === 'next' ? Math.max(LEAST_NEXT, half * 1.6) : half + (point.set ? 5 : 2)
-}
-
 /** Sums from the corner, so that any box is counted with four reads. */
 function summed(cells: Uint8Array, wide: number, tall: number): Uint32Array {
   const sums = new Uint32Array((wide + 1) * (tall + 1))
@@ -63,6 +63,7 @@ export class WordRoom {
   private readonly tall: number
   private readonly own: Uint32Array
   private readonly rest: Uint32Array
+  private readonly points: Uint32Array
   private readonly taken: WordBox[] = []
 
   constructor(private readonly view: WordView) {
@@ -72,10 +73,15 @@ export class WordRoom {
     this.tall = Math.ceil(size.height / CELL)
     const own = new Uint8Array(this.wide * this.tall)
     const rest = new Uint8Array(this.wide * this.tall)
+    const points = new Uint8Array(this.wide * this.tall)
     for (const point of scene.points) {
       const isOwn = stateOf(point) !== 'off'
       const at = toScreen(view, point)
-      this.disc(isOwn ? own : rest, at, isOwn ? reachOf(point, view) : point.radius * camera.scale)
+      const reach = view.reachOf(point, view)
+      this.disc(isOwn ? own : rest, at, reach)
+      if (isOwn) {
+        this.disc(points, at, reach)
+      }
     }
     for (const line of scene.lines) {
       const isOwn = stateOf(line.from) !== 'off' && stateOf(line.to) !== 'off'
@@ -103,6 +109,7 @@ export class WordRoom {
     }
     this.own = summed(own, this.wide, this.tall)
     this.rest = summed(rest, this.wide, this.tall)
+    this.points = summed(points, this.wide, this.tall)
   }
 
   take(box: WordBox): void {
@@ -129,7 +136,7 @@ export class WordRoom {
       const at = (x: number, y: number): number => sums[y * (this.wide + 1) + x]!
       return at(x2, y2) - at(x1, y2) - at(x2, y1) + at(x1, y1)
     }
-    return { own: count(this.own), rest: count(this.rest) }
+    return { own: count(this.own), rest: count(this.rest), points: count(this.points) }
   }
 
   private mayBeSeen(

@@ -1,7 +1,6 @@
 import { gameArt, type ArtRequest } from '../art/game-art/game-art'
-import type { Free } from '../map-room/use-free'
 import { drawBehind } from './draw-behind'
-import { drawNames, type NameBox } from './draw-names'
+import type { NameBox } from './draw-names'
 import { drawFarDots, drawPlain, drawPoints, halfDrawn } from './draw-points'
 import { drawLight, drawNext } from './draw-light'
 import { setColor, themeColor } from './draw-set'
@@ -31,11 +30,8 @@ export type TreeLight = { points: readonly TreePoint[]; tone: string }
 export type TreeMarks = {
   chosen: TreePoint | null
   under: TreePoint | null
-  names: boolean
-  /** Writes the names in another way, and the marks of the sets out of the points. */
-  words?: (only?: readonly TreePoint[]) => readonly NameBox[]
-  /** What of the map nothing covers: the names stay in it. */
-  over?: Free
+  /** Writes the names, with the marks of the sets out of the points. */
+  words?: () => readonly NameBox[]
   /** The one to take now, larger than the others and with its light. */
   next?: TreePoint | null
   light?: TreeLight | null
@@ -43,6 +39,8 @@ export type TreeMarks = {
   spot?: TreeLight | null
   /** Getting closer or farther: the drawings are cut to size in the quickest way. */
   isRough?: boolean
+  /** The map itself, where what is drawn is larger than it. */
+  frame?: Size
 }
 
 type View = { context: CanvasRenderingContext2D; seen: Box; scale: number; density: number }
@@ -244,11 +242,11 @@ export function drawTree(
   const density = window.devicePixelRatio || 1
   const { scale } = asked
   const withoutSets = marks.words !== undefined
-  const room = Math.min(1, Math.max(0.6, size.width / 620))
+  const room = Math.min(1, Math.max(0.6, (marks.frame ?? size).width / 620))
   context.setTransform(density, 0, 0, density, 0, 0)
   context.clearRect(0, 0, size.width, size.height)
   if (!marks.light) {
-    drawLight(context, scene, { camera: asked, size, next: marks.next })
+    drawLight(context, scene, { camera: asked, size, next: marks.next, frame: marks.frame })
   }
   const camera = drawBehind(context, asked, { scene, size, density }, (own, from, whole) => {
     const seen = seenBy(from, whole)
@@ -270,7 +268,7 @@ export function drawTree(
   toTree(context, camera, size)
   drawLines({ context, seen, scale, density }, cells, OWNED)
   context.setTransform(density, 0, 0, density, 0, 0)
-  drawPoints(context, scene, { scale, density, room, toScreen, isFar: marks.names, withoutSets })
+  drawPoints(context, scene, { scale, density, room, toScreen, withoutSets })
   const nextAt = marks.next && toScreen(marks.next)
   if (nextAt) {
     drawNext(context, nextAt, Math.max(24, halfDrawn(nextAt, scale, room) * 1.25), density)
@@ -280,17 +278,10 @@ export function drawTree(
     context.fillStyle = SHADE
     context.fillRect(0, 0, size.width, size.height)
     const lit = { ...scene, marked: light.points, planned: [] }
-    drawPoints(context, lit, { scale, density, room, toScreen, isFar: marks.names, withoutSets })
-    if (marks.words) {
-      marks.words(light.points)
-    } else if (marks.names) {
-      drawNames(context, lit, [], camera, size, marks.over)
-    }
+    drawPoints(context, lit, { scale, density, room, toScreen, withoutSets })
+    marks.words?.()
   } else {
-    const plain = marks.names && !marks.words ? cells.flatMap((cell) => cell.plain) : []
-    const names =
-      marks.words?.() ??
-      (marks.names ? drawNames(context, scene, plain, camera, size, marks.over) : [])
+    const names = marks.words?.() ?? []
     const halfOf = (point: TreePoint): number => halfDrawn(point, scale, room)
     drawTrials(context, scene, names, { camera, size, halfOf })
   }

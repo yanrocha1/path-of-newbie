@@ -38,6 +38,7 @@ import { useLossesBelow } from './use-losses-below'
 import '../system/numbers.css'
 import '../system/pieces.css'
 import '../styles/poe2-copied-item.css'
+import { useCardInWords } from './card-in-words'
 
 export function Drawing({
   head,
@@ -164,7 +165,8 @@ function Found(props: {
   texts: Poe2Texts
   settle?: React.ReactNode
 }): React.JSX.Element {
-  const { card, texts, settle } = props
+  const { texts, settle } = props
+  const card = useCardInWords(props.card)
   const { t } = texts
   const { result } = card
   const ofJewel =

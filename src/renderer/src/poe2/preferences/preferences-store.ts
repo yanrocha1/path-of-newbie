@@ -39,6 +39,14 @@ function readSaved(): Poe2Preferences {
 
 export const usePoe2Preferences = create<Poe2Preferences>(() => readSaved())
 
+/** For the small windows: what the person chooses in the big one shows there at once. */
+export const followWindowCopy = (): void =>
+  window.addEventListener('storage', ({ key }) => {
+    if (key === STORAGE_KEY) {
+      usePoe2Preferences.setState(readSaved())
+    }
+  })
+
 /** A "forget me" that stopped halfway. It only asks what to do: the mark may come from another PC. */
 export const isForgetUnfinished = ({ forgets, storageRenewed }: Poe2Preferences): boolean =>
   forgets > 0 && !storageRenewed

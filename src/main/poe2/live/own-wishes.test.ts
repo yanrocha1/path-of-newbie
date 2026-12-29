@@ -70,7 +70,9 @@ describe.runIf(process.platform === 'win32')('what to look for in the piece of t
     }
     expect(found.values.own).toMatchObject({ head: { name: 'Doom Grip', kind: 'gloves' } })
     const lines = found.values.wishes.map(({ lines: [line] }) => line)
-    expect(lines).toContain('+26 to Intelligence')
+    expect(lines).toContain('+33% to Lightning Resistance')
+    // They wear these gloves, so the points nobody told of already give what they ask.
+    expect(lines.filter((line) => line?.endsWith('to Intelligence'))).toEqual([])
     // The gloves of the build lack it; these have it.
     expect(lines).not.toContain('+33% to Cold Resistance')
     expect(await look({ slot: 'Boots', level: 94 })).toBeNull()

@@ -19,6 +19,7 @@ import { useItemArrives } from './use-item-arrives'
 import { useLossesBelow } from './use-losses-below'
 import '../styles/poe2-copied-item.css'
 import '../styles/poe2-copied-brief.css'
+import { useCardInWords } from './card-in-words'
 
 const NONE: readonly CopiedReason[] = []
 
@@ -39,7 +40,7 @@ export function CopiedBrief(props: {
   const { t } = texts
   const { result, soon } = card
   const { name, base } = card.head.said ?? card.head
-  const said = sayCard(card, texts)
+  const said = sayCard(useCardInWords(card), texts)
   const gesture = sayGesture(card, texts)
   const told = mostToldOf(result?.needs ?? NONE, result?.reasons ?? NONE)
   const root = useRef<HTMLElement>(null)

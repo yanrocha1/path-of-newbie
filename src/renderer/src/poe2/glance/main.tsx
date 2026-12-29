@@ -7,6 +7,7 @@ import '../styles/poe2-base.css'
 import '../styles/poe2-controls.css'
 import '../styles/poe2-glance.css'
 import '../styles/poe2-motion.css'
+import { followWindowCopy } from '../preferences/preferences-store'
 
 declare global {
   // Set by src/preload/poe2-glance.ts, only in these windows.
@@ -31,6 +32,7 @@ async function viewHere(): Promise<(view: GlanceView) => React.JSX.Element | nul
 }
 
 async function start(root: HTMLElement): Promise<void> {
+  followWindowCopy()
   const View = await viewHere()
   function Glance(): React.JSX.Element | null {
     const view = useGlance()

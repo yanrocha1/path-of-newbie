@@ -4,7 +4,13 @@ const known = new Map<string, string>()
 
 /** A colour of the theme, for what is drawn and not styled. Read once: asking the page is slow. */
 export function themeColor({ canvas }: CanvasRenderingContext2D, name: string): string {
-  const color = known.get(name) ?? getComputedStyle(canvas).getPropertyValue(name).trim()
+  // A copy kept out of the page has no theme of its own.
+  const read = (): string => {
+    const own = getComputedStyle(canvas).getPropertyValue(name)
+    const page = own ? null : document.querySelector('.poe2')
+    return (page ? getComputedStyle(page).getPropertyValue(name) : own).trim()
+  }
+  const color = known.get(name) ?? read()
   if (color) {
     known.set(name, color)
   }

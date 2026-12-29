@@ -10,7 +10,6 @@ import type { TipSubject } from '../game-tip/tip-view'
 import { useTreeTip } from '../game-tip/use-tree-tip'
 import type { Poe2Texts } from '../i18n/texts'
 import { canMove } from '../motion/motion'
-import { drawTree } from '../tree/draw-tree'
 import {
   ClickedNews,
   clickWords,
@@ -40,6 +39,7 @@ import { NUMBERED, useSceneOf, type PlayingTreeData } from './playing-scene'
 import { pointName } from './point-name'
 import { NO_JEWELS, socketsOn, useSocketView } from './use-socket-view'
 import { around, aroundAll, boundsBeside, middleOfAll, useUncovered } from './uncovered'
+import { TreePicture } from './tree-picture'
 import type { PointAhead } from './use-point-ahead'
 
 /** Around the whole tree. */
@@ -90,6 +90,7 @@ export function PlayingTreeMap(props: {
   const { free } = room
   const drawings = useGameArt()
   const [camera] = useState(() => new MovingCamera())
+  const [picture] = useState(() => new TreePicture())
   const [under, setUnder] = useState<TreePoint | null>(null)
   /** The numbers of what comes after are seen only beside the next point. */
   const [isOrdered, setOrdered] = useState(false)
@@ -205,13 +206,18 @@ export function PlayingTreeMap(props: {
     const context = canvas.current?.getContext('2d')
     if (context && size && camera.now) {
       const spot = under && clicks.on(under) ? { points: [under], tone: CLICK_TONE } : null
-      drawTree(context, scene, camera.now, size, {
-        chosen: scene.byId.get(openId ?? -1) ?? null,
-        under,
-        next: back ? null : numbered[0],
-        spot,
-        light: isChoosing ? { points: socketsOn(scene, jewels), tone: CLICK_TONE } : null
-      })
+      picture.draw(
+        context,
+        { scene, camera: camera.now, size, art: drawings },
+        {
+          chosen: scene.byId.get(openId ?? -1) ?? null,
+          under,
+          next: back ? null : numbered[0],
+          spot,
+          light: isChoosing ? { points: socketsOn(scene, jewels), tone: CLICK_TONE } : null
+        },
+        redraw
+      )
       putBeside(box.current, scene.byId.get(openId ?? -1), camera.now, size, free)
       const leads = placeSpots()
       drawLeads(context, isOrdered || back ? leads : [])
@@ -269,6 +275,7 @@ export function PlayingTreeMap(props: {
     // oxlint-disable-next-line react-hooks/exhaustive-deps
   }, [camera, scene, size, free, home, asked])
   useEffect(redraw, [redraw, scene, size, free, home, asked, under, isOrdered, drawings, jewels])
+  useEffect(() => () => picture.stop(), [picture])
   useSocketView({ map, camera, scene, size, free, jewels, redraw })
 
   const move = (): void => {

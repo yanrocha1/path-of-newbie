@@ -1,0 +1,25 @@
+/* The item just copied, over the tab that is open (copied-item/CopiedCorner.tsx). */
+.poe2 .copied-corner {
+  position: absolute;
+  z-index: 4;
+  right: var(--poe2-space-3);
+  bottom: calc(var(--shell-foot) + var(--poe2-space-3));
+  display: flex;
+  width: calc(var(--poe2-unit) * 24);
+  max-height: calc((100% - var(--shell-top)) * 0.6);
+}
+.poe2 .copied-corner > .copied-item {
+  flex: 1;
+  min-width: 0;
+  border: 1px solid var(--poe2-frame);
+}
+/* The button at the foot of the comparison stays in reach. */
+.poe2 main:has(.bd-compare) > .copied-corner {
+  bottom: calc(var(--shell-foot) + var(--poe2-unit) * 8.5);
+}
+/* In a low window the verdict alone: the numbers would be over what the person reads. */
+@media (max-height: 720px) {
+  .poe2 .copied-corner .copied-told {
+    display: none;
+  }
+}

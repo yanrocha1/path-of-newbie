@@ -7,12 +7,29 @@ const RANGE = /(\d[\d.,]*%?) (?:to|a) (\d[\d.,]*%?)/g
 const NOT_BY_MORE =
   /reduced|less|taken|requirement|cost|reserv|reduz|menos|sofrid|recebid|requisit|custo/i
 /** What only ties the number to its name. */
-const TIES = /^(?:(?:to|of|de|em|ao|à|increased)\s+)+/i
+const TIES = /^(?:(?:to|of|de|em|ao|à)\s+)+/i
+/** Left out of a name while nothing else in the two pieces has the same one. */
+const SCALES = /^increased\s+/i
+/** 1,200 and 1.200 are both a thousand and two hundred; 1,2 and 1.2 are not. */
+const THOUSANDS = /^[1-9]\d{0,2}(?:([.,])\d{3})(?:\1\d{3})*(?!\d)/
 
-type Read = { name: string; value: string; amount: number | null }
+/** `kind` says whether the number is added or scales: those two are never the same line. */
+type Read = {
+  name: string
+  short: string
+  kind: 'fixed' | 'percent' | 'line'
+  value: string
+  amount: number | null
+}
 
-const amountOf = (value: string): number =>
-  Number(value.replace('−', '-').replace('%', '').replace(',', '.'))
+function amountOf(value: string): number {
+  const digits = value.replace(/[+−%-]/g, '')
+  const plain = digits.replace(THOUSANDS, (whole) => whole.replace(/[.,]/g, '')).replace(',', '.')
+  return /^[−-]/.test(value) ? -Number(plain) : Number(plain)
+}
+
+const kindOf = (value: string): Read['kind'] => (value.includes('%') ? 'percent' : 'fixed')
+const capital = (words: string): string => words[0]!.toUpperCase() + words.slice(1)
 
 /** A line of the game as a name and its number. With none, or with several, the name is the line. */
 function read(line: string): Read {
@@ -22,6 +39,8 @@ function read(line: string): Read {
     const name = plain.replace(`${range[0]} `, '')
     return {
       name,
+      short: name,
+      kind: kindOf(range[0]),
       value: range[0],
       amount: (amountOf(range[1]!) + amountOf(range[2]!)) / 2
     }
@@ -29,14 +48,18 @@ function read(line: string): Read {
   const found = plain.match(NUMBER) ?? []
   const [only] = found
   if (found.length !== 1 || only === undefined) {
-    return { name: line, value: '', amount: null }
+    return { name: line, short: line, kind: 'line', value: '', amount: null }
   }
   if (!plain.startsWith(only)) {
-    return { name: plain.replace(only, '…'), value: only, amount: amountOf(only) }
+    const name = plain.replace(only, '…')
+    return { name, short: name, kind: kindOf(only), value: only, amount: amountOf(only) }
   }
   const rest = plain.slice(only.length).trim().replace(TIES, '')
+  const name = rest ? capital(rest) : line
   return {
-    name: rest ? rest[0]!.toUpperCase() + rest.slice(1) : line,
+    name,
+    short: capital(name.replace(SCALES, '') || name),
+    kind: kindOf(only),
     value: only,
     amount: amountOf(only)
   }
@@ -63,23 +86,28 @@ export function compareLines(
     for (const line of lines) {
       const one = read(line)
       // The same thing twice in a piece keeps its two lines.
-      let key = one.name
+      let key = `${one.kind} ${one.name}`
       while (both.get(key)?.[side]) {
         key += '\u200b'
       }
       both.set(key, { ...both.get(key), [side]: one })
     }
   }
-  return [...both].map(([name, pair]) => {
-    const known = pair.before ?? pair.after!
+  const known = [...both.values()].map((pair) => pair.before ?? pair.after!)
+  return [...both.values()].map((pair, at) => {
+    const own = known[at]!
+    const isAlone = known.every(
+      (one) => one === own || one.short !== own.short || one.name === own.name
+    )
+    const name = isAlone ? own.short : own.name
     const said = (one: Read | undefined): string =>
-      known.amount === null ? (one ? words.has : words.hasNot) : (one?.value ?? '0')
+      own.amount === null ? (one ? words.has : words.hasNot) : (one?.value ?? '0')
     return {
       name,
       before: said(pair.before),
       after: said(pair.after),
       turn:
-        known.amount === null
+        own.amount === null
           ? 'same'
           : turnOf(name, pair.before?.amount ?? null, pair.after?.amount ?? null)
     }

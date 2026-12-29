@@ -325,7 +325,7 @@ export function Poe2Shell(): React.JSX.Element {
   const setupDone = usePoe2Preferences((state) => state.setupDone)
   const textSize = usePoe2Preferences((state) => state.textSize)
   const [editing, setEditing] = useState<SetupStep | null>(null)
-  // Bringing a build is a conversation, so it opens where the others are.
+  // Bringing a build has a screen of its own.
   const reopen = (step: SetupStep): void => (step === 'character' ? startBring() : setEditing(step))
   useOrcaDefaults()
   useMotion()

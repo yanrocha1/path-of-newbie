@@ -17,26 +17,12 @@ export const shopWithoutBuild = inApp({ tab: 'shop', character: 'none' })
 export const playingWithoutBuild = inApp({ tab: 'playing', character: 'none' })
 export const buildsWithoutBuild = inApp({ tab: 'builds', character: 'none' })
 export const buildWithoutBuildEnglish = inApp({ tab: 'build', character: 'none', language: 'en' })
-export const pasteGuide = inApp({
-  tab: 'build',
-  character: 'none',
-  walk: ['Colar o link do guia']
-})
 export const shopEnglish = inApp({ tab: 'shop', level: 30, language: 'en' })
 export const settings = inApp({ over: 'settings' })
 export const firstUse = inApp({ over: 'first-use' })
 export const firstUseEnglish = inApp({ over: 'first-use', language: 'en' })
 export const newChat = inApp({ level: 30, chatting: true })
 export const newChatEnglish = inApp({ level: 30, chatting: true, language: 'en' })
-/** The first run without an AI on this PC, after these buttons. */
-const setup = (...walk: readonly string[]) => inApp({ over: 'first-use', withoutAi: true, walk })
-const NEXT = 'Continuar'
-export const chooseLanguage = setup(NEXT)
-export const chooseSpoilers = setup(NEXT, NEXT)
-export const chooseAi = setup(NEXT, NEXT, NEXT)
-export const connectAi = setup(NEXT, NEXT, NEXT, NEXT)
-export const bringWithoutAi = setup(NEXT, NEXT, NEXT, 'Usar sem IA por agora')
-export const readyWithoutAi = setup(NEXT, NEXT, NEXT, 'Usar sem IA por agora', NEXT)
 export const withoutAi = inApp({ level: 30, withoutAi: true, chatting: true })
 export const withoutAiEnglish = inApp({
   level: 30,

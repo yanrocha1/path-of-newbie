@@ -11,25 +11,20 @@ import {
   PICTURE_ORIGIN
 } from '../../../src/main/poe2/game-pictures/picture-address.ts'
 import { stackPictures } from './game-text/stack-pictures.mjs'
+import { joinPictures } from './juntar-fotos.mjs'
 
 const inRepository = (path) => fileURLToPath(new URL(`../../../${path}`, import.meta.url))
 const INDEX = inRepository('src/main/poe2/game-pictures/data/pictures.json')
-const REPORT = inRepository('docs/path-of-newbie/IMAGENS-DO-JOGO.md')
 const staticList = JSON.parse(
   readFileSync(inRepository('config/scripts/poe2/game-text/site-static-list.json'), 'utf8')
 )
 const stack = stackPictures(staticList, (image) => packAddress(`${PICTURE_ORIGIN}${image}`))
-const stackRow = `| Moedas, runas e o resto que empilha | ${staticList.length} | ${staticList.length} | 0 |`
 
 const [commit, file] = process.argv.slice(2)
 if (commit === '--stacks-only') {
   const index = JSON.parse(readFileSync(INDEX, 'utf8'))
   writeFileSync(INDEX, `${JSON.stringify({ ...index, stack }, null, 1)}\n`)
-  const rows = readFileSync(REPORT, 'utf8')
-    .split('\n')
-    .filter((line) => !line.startsWith('| Moedas, '))
-  rows.splice(rows.findLastIndex((line) => line.startsWith('| ')) + 1, 0, stackRow)
-  writeFileSync(REPORT, rows.join('\n'))
+  joinPictures()
   console.log(`stack: ${Object.keys(stack).length}`)
   process.exit(0)
 }
@@ -125,65 +120,29 @@ const uniquePicture = (name) => {
 
 const bases = [...new Set(Object.values(readJson('item-types')).flat())].sort()
 const index = { source: `Exiled Exchange 2 ${commit}` }
-const report = []
-for (const [kind, title, all, pictureOf, least] of [
-  ['gem', 'Gemas e suportes', names.gems, gemPicture, 700],
-  ['base', 'Bases de peças', bases, basePicture, 1000],
-  ['unique', 'Únicos', names.uniques, uniquePicture, 350]
+for (const [kind, all, pictureOf, least] of [
+  ['gem', names.gems, gemPicture, 700],
+  ['base', bases, basePicture, 1000],
+  ['unique', names.uniques, uniquePicture, 350]
 ]) {
   const pictures = {}
   const how = {}
-  const without = []
   for (const name of all) {
     const [packed, by] = pictureOf(name) ?? []
     if (packed) {
       pictures[name] = packed
       how[by] = (how[by] ?? 0) + 1
-    } else {
-      without.push(name)
     }
   }
-  const count = all.length - without.length
+  const count = Object.keys(pictures).length
   if (count < least) {
     throw new Error(`Only ${count} for ${kind}: the data's format changed.`)
   }
   index[kind] = pictures
-  report.push({ title, total: all.length, count, how, without })
   console.log(`${kind}: ${count} of ${all.length}`, how)
 }
 index.stack = stack
 
-const HOW = {
-  name: 'pelo próprio nome',
-  id: 'pelo identificador do jogo',
-  level: 'pelo mesmo suporte em outro nível',
-  rune: 'pela mesma base sem a runa'
-}
 writeFileSync(INDEX, `${JSON.stringify(index, null, 1)}\n`)
-writeFileSync(
-  REPORT,
-  `${[
-    '# Imagens do jogo',
-    '',
-    `Escrito por \`config/scripts/poe2/generate-game-pictures.mjs\`, com a lista do Exiled Exchange 2 no commit \`${commit}\`.`,
-    'O app guarda só endereços. A imagem é buscada quando aparece na tela e fica no PC da pessoa. Sem imagem, vale o nosso símbolo.',
-    'A chave `gamePictures` de `src/shared/poe2/app-identity.json` desliga tudo.',
-    '',
-    '| O quê | Com imagem | De | Sem |',
-    '|---|---|---|---|',
-    ...report.map(
-      ({ title, total, count }) => `| ${title} | ${count} | ${total} | ${total - count} |`
-    ),
-    stackRow,
-    ...report.flatMap(({ title, how, without }) => [
-      '',
-      `## ${title}: sem imagem (${without.length})`,
-      '',
-      `As outras foram ligadas ${Object.entries(how)
-        .map(([by, count]) => `${HOW[by]} (${count})`)
-        .join(', ')}.`,
-      '',
-      ...without.map((name) => `- ${name}`)
-    ])
-  ].join('\n')}\n`
-)
+// What was found by hand goes in again, and the lists of what is missing are written.
+joinPictures()

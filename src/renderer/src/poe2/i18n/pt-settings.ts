@@ -186,6 +186,9 @@ export const ptSettings = {
   gameNotice: 'Feito por fãs',
   gameNoticeText:
     '{app} é independente. Não é feito, aprovado nem apoiado pela Grinding Gear Games, a dona do Path of Exile 2.',
+  picturesFrom: 'Fotos do jogo',
+  picturesFromText:
+    'Parte das fotos vem da PoE2 Wiki (poe2wiki.net). A arte é da Grinding Gear Games.',
   youDecide: 'Você decide tudo',
   youDecideText: 'O app não compra, não envia mensagens e não clica no jogo por você.',
   setVersion: 'Versão',

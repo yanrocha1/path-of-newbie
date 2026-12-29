@@ -68,6 +68,29 @@ await passo(
 )
 
 await passo(
+  'tamanho',
+  'C1.3',
+  'A letra e o tamanho que a pessoa escolheu continuam',
+  async () => {
+    await daPagina(/^Aparência/)
+    const { letra, marcada, app } = await naJanela(`return {
+      letra: document.querySelector('.poe2[data-text-size]')?.dataset.textSize,
+marcada: document.querySelector('dialog[open] label:has(input:checked)')?.innerText.trim(),
+      app: window.api.ui.getZoomLevel()
+    }`)
+    await foto('atualizado-tamanho')
+    conferir(letra === 'large' && marcada === 'Grande', `a letra virou ${letra} (${marcada})`)
+    const { uiZoomLevel = 0 } = await naJanela('return window.api.ui.get()')
+    conferir(
+      Math.abs(app - uiZoomLevel) < 0.01,
+      `o app abriu em ${app}, e o guardado é ${uiZoomLevel}`
+    )
+    return `letra Grande; app em ${Math.round(1.2 ** app * 100)}%`
+  },
+  ['abre']
+)
+
+await passo(
   'builds',
   'C1.3',
   'As builds continuam, com a mesma em uso',

@@ -161,8 +161,8 @@ export class SetNames {
     names.forEach((name, at) => {
       const own = spots.filter((_, of) => points[of]!.set === at + 1 || points[of]!.set === 'both')
       const [width, height] = [name.offsetWidth, name.offsetHeight]
-      const isFree = (box: Box): boolean =>
-        ![...spots, ...placed, ...over].some((one) => touches(one, box))
+      const isClear = (box: Box): boolean => ![...placed, ...over].some((one) => touches(one, box))
+      const isFree = (box: Box): boolean => isClear(box) && !spots.some((one) => touches(one, box))
       const isHeld = away === 'here' || name.getAttribute('aria-expanded') === 'true'
       const [first] = own.map(middleOf)
       const kept = this.kept.get(at)
@@ -191,14 +191,27 @@ export class SetNames {
       function search(): Box {
         const inside = placesBy(own, { width, height }, seen)
         const best =
-          inside.find(isFree) ?? nearestFree({ from: inside[0]!, seen, isFree }) ?? inside.at(-1)!
+          inside.find(isFree) ??
+          nearestFree({ from: inside[0]!, seen, isFree }) ??
+          // With no room between the points: over one of them, never over what is pressed or read.
+          nearestFree({ from: inside[0]!, seen, isFree: isClear }) ??
+          inside.at(-1)!
         // Points under the numbers or the pieces pull the name to where nobody sees them.
         const inSight = own.filter(
           (one) => isIn(one, open) && !covered.some((part) => isIn(one, part))
         )
-        return inSight.length > 0 && !inSight.some((one) => apartOf(one, best) < FAR)
-          ? (placesBy(inSight, { width, height }, open).find(isFree) ?? best)
-          : best
+        const isNear = (box: Box): boolean => inSight.some((one) => apartOf(one, box) < FAR)
+        if (inSight.length === 0 || isNear(best)) {
+          return best
+        }
+        const near = placesBy(inSight, { width, height }, open)
+        const from = near[0]!
+        return (
+          near.find(isFree) ??
+          nearestFree({ from, seen: open, isFree: (box) => isNear(box) && isFree(box) }) ??
+          nearestFree({ from, seen: open, isFree: (box) => isNear(box) && isClear(box) }) ??
+          best
+        )
       }
     })
     placeForm(key, { names, placed, seen, size })

@@ -168,8 +168,8 @@
   letter-spacing: normal;
 }
 .poe2 .copied-line[data-line='true'] .copied-words {
-  padding-block: var(--poe2-space-1);
-  line-height: 1.2;
+  padding-block: 3px;
+  line-height: 1.1;
 
   > * {
     line-height: inherit;
@@ -256,8 +256,12 @@
 }
 
 /* Of the questions to begin with, only those that fit whole. */
-@media (max-height: 1000px) {
-  .poe2 .chat-column:has(.folded) .welcome:has(.back-to-last) .starters > :nth-child(n + 3) {
+@media (max-height: 1100px) {
+  .poe2
+    .chat-column:has(.folded, > .app-notices > :not([hidden]))
+    .welcome:has(.back-to-last)
+    .starters
+    > :nth-child(n + 3) {
     display: none;
   }
 }

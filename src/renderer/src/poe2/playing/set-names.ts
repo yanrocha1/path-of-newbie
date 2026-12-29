@@ -59,12 +59,18 @@ export function placeSetNames(
     width: HALF * 2,
     height: HALF * 2
   }))
-  const words = room.words && {
-    x: room.words.left,
-    y: room.words.top,
-    width: room.words.right - room.words.left,
-    height: room.words.bottom - room.words.top
-  }
+  const over = [room.words, room.tools].flatMap((part): Box[] =>
+    part
+      ? [
+          {
+            x: part.left,
+            y: part.top,
+            width: part.right - part.left,
+            height: part.bottom - part.top
+          }
+        ]
+      : []
+  )
   const names = [...key.querySelectorAll<HTMLElement>(':scope > :is(button, span)')]
   names.forEach((name, at) => {
     const own = points.filter(({ set }) => set === at + 1 || set === 'both')
@@ -90,7 +96,7 @@ export function placeSetNames(
       height
     }))
     const isFree = (box: Box): boolean =>
-      ![...spots, ...placed, ...(words ? [words] : [])].some((one) => touches(one, box))
+      ![...spots, ...placed, ...over].some((one) => touches(one, box))
     const box =
       inside.find(isFree) ?? nearestFree({ from: inside[0]!, seen, isFree }) ?? inside.at(-1)!
     placed.push(box)

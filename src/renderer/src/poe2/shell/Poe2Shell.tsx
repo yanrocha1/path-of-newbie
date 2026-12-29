@@ -80,6 +80,7 @@ import { firstScreenIsUp } from './after-first-screen'
 import { AppNotices } from './AppNotices'
 import { DialogProvider } from './dialog'
 import { Ember } from './Ember'
+import { CopiedCorner } from '../copied-item/CopiedCorner'
 import { OpenChatButton } from './OpenChatButton'
 import { tabHere, tabsShown, type TabId } from './tabs'
 import { ReadyOffer } from '../ready-to-play/ReadyOffer'
@@ -306,6 +307,7 @@ function Workspace(props: {
         >
           <BrowserPane shown={drawn === 'web' && !alone} />
         </RecoverableRenderErrorBoundary>
+        <CopiedCorner />
         <OpenChatButton />
       </main>
     </div>

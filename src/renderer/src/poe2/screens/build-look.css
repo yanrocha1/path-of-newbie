@@ -76,7 +76,7 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0 var(--poe2-space-4);
+  gap: var(--poe2-space-1) var(--poe2-space-4);
 }
 /* Quiet, and underlined: the main step of this screen is beside the pieces. */
 .poe2 .bd-head nav button,

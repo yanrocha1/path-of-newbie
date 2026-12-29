@@ -22,6 +22,7 @@ import { CampaignSetting } from './CampaignSetting'
 import '../styles/poe2-theme.css'
 import '../styles/poe2-base.css'
 import '../styles/poe2-shell.css'
+import '../shell/shell.css'
 import '../styles/poe2-chat.css'
 import '../styles/poe2-screens.css'
 

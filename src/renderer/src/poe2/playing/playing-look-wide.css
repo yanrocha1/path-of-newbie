@@ -10,7 +10,7 @@
     --gutter: var(--start);
     display: grid;
     grid-template: auto minmax(calc(var(--poe2-unit) * 14), 1fr) auto / minmax(0, 1fr) var(--pieces);
-    gap: 0 calc(var(--poe2-unit) * 0.75);
+    gap: 0 var(--poe2-space-3);
     height: auto;
     min-height: 100%;
     padding: calc(var(--over-top, 0px) + var(--poe2-unit)) var(--edge) var(--edge) var(--start);
@@ -145,6 +145,14 @@
   }
   .poe2 .pl-top > .pl-progress {
     margin-top: var(--poe2-space-3);
+  }
+  /* It may stand below the dark under the words, over lit points. */
+  .poe2 .pl-top .pl-time {
+    padding: var(--poe2-space-0) var(--poe2-space-1);
+    border-radius: var(--poe2-corner);
+    margin-left: calc(var(--poe2-space-1) * -1);
+    background: color-mix(in srgb, var(--poe2-background) 82%, transparent);
+    color: var(--poe2-muted);
   }
   .poe2 .pl-panel > .pl-numbers {
     z-index: 3;

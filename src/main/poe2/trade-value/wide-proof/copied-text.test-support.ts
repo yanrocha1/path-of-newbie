@@ -1,13 +1,7 @@
-import { hasPortuguese, inPortuguese, NAMES_PT, shapeOf } from './game-data.test-support'
-import {
-  itemClassOf,
-  levelOf,
-  numbersOf,
-  rolled,
-  shownOf,
-  type Affix,
-  type Piece
-} from './pieces.test-support'
+import { hasPortuguese, inPortuguese, NAMES_PT } from './game-data.test-support'
+import { itemClassOf, inPlural, numbersOf, type Affix, type Piece } from './kinds.test-support'
+import { levelOf, runeText } from './pieces.test-support'
+import { aboveTheLines } from './above-the-lines.test-support'
 import { RELICS, TABLETS } from './unworn-mods.test-support'
 
 /** How the person copies: the language of the game, with the details or not, and the order of the lines. */
@@ -15,6 +9,8 @@ export type Copy = {
   readonly language: 'en' | 'pt'
   readonly isDetailed: boolean
   readonly isTurned?: boolean
+  /** With the details, the line of the corruption says it too, and not only the title above it. */
+  readonly isEnchantSaid?: boolean
 }
 
 const RULE = '--------'
@@ -49,7 +45,6 @@ const MADE = {
   desecrated: ['Desecrated ', 'Profanado: ']
 } as const
 const RARITIES = { Normal: 'Normal', Magic: 'Mágico', Rare: 'Raro', Unique: 'Único' } as const
-const ELEMENTS = ['fire', 'cold', 'lightning'] as const
 const CLASSES: Readonly<Record<string, string>> = {
   Tablet: 'Tábua',
   Waystones: 'Pedras-guia',
@@ -58,22 +53,16 @@ const CLASSES: Readonly<Record<string, string>> = {
 const UNWORN_BASES = new Map<string, string>(
   [...TABLETS, ...RELICS].map(({ base, pt }) => [base, pt])
 )
-const HEADER: readonly (readonly [name: string, en: string, pt: string])[] = [
-  ['map_iir', 'Item Rarity', 'Raridade de Itens'],
-  ['map_packsize', 'Pack Size', 'Tamanho de Grupos de Monstros'],
-  ['map_rare_monsters', 'Monster Rarity', 'Raridade de Monstros'],
-  ['map_magic_monsters', 'Monster Effectiveness', 'Efetividade dos Monstros'],
-  ['map_bonus', 'Waystone Drop Chance', 'Chance de obtenção de Pedra-guia']
-]
-
 /** The text of the piece just as the game copies it. */
-export function copiedText(piece: Piece, { language, isDetailed, isTurned = false }: Copy): string {
+export function copiedText(
+  piece: Piece,
+  { language, isDetailed, isTurned = false, isEnchantSaid = false }: Copy
+): string {
   const { base, affixes, unique, rarity, header, kind } = piece
   const isPt = language === 'pt'
   const say = (en: string, pt: string): string => (isPt ? pt : en)
-  const { damage, totals } = shownOf(piece)
-
-  function line(text: string, at: number, hasRange = isDetailed): string {
+  function line(written: string, at: number, hasRange = isDetailed): string {
+    const text = inPlural(written, at)
     const shown = numbersOf(text, at).map(({ said, range }) =>
       hasRange && range ? `${said}(${range})` : said
     )
@@ -121,87 +110,7 @@ export function copiedText(piece: Piece, { language, isDetailed, isTurned = fals
     ]
   ]
 
-  const plain = shownOf({ ...piece, affixes: [], corruption: undefined, rune: 0 }, 0)
-  const marked = (name: string, value: string): string =>
-    value + (totals[name] === plain.totals[name] ? '' : ' (augmented)')
-  const shows: string[] = []
-  if (kind === 'waystone') {
-    shows.push(
-      `${say('Waystone Tier', 'Nível da Pedra-guia')}: ${header.tier}`,
-      `${say('Revives Available', 'Renascimentos Disponíveis')}: 3`,
-      ...HEADER.flatMap(([name, en, pt]) =>
-        header[name] ? [`${say(en, pt)}: +${header[name]}% (augmented)`] : []
-      )
-    )
-  }
-  if (piece.quality > 0) {
-    shows.push(`${say('Quality', 'Qualidade')}: +${piece.quality}% (augmented)`)
-  }
-  if (damage.physical) {
-    shows.push(
-      `${say('Physical Damage', 'Dano Físico')}: ${damage.physical.join('-')}${totals.pdps === plain.totals.pdps ? '' : ' (augmented)'}`
-    )
-  }
-  const elements = ELEMENTS.flatMap((one) =>
-    damage[one] ? [`${damage[one].join('-')} (${one})`] : []
-  )
-  if (elements.length > 0) {
-    shows.push(`${say('Elemental Damage', 'Dano Elemental')}: ${elements.join(', ')}`)
-  }
-  if (damage.chaos) {
-    shows.push(`${say('Chaos Damage', 'Dano de Caos')}: ${damage.chaos.join('-')} (chaos)`)
-  }
-  if (totals.aps) {
-    shows.push(
-      `${say('Critical Hit Chance', 'Chance de Golpe Crítico')}: ${marked('crit', `${totals.crit.toFixed(2)}%`)}`,
-      `${say('Attacks per Second', 'Ataques por Segundo')}: ${marked('aps', totals.aps.toFixed(2))}`
-    )
-  }
-  if (totals.block) {
-    shows.push(`${say('Block chance', 'Chance de Bloqueio')}: ${totals.block}%`)
-  }
-  for (const [name, en, pt] of [
-    ['ar', 'Armour', 'Armadura'],
-    ['ev', 'Evasion Rating', 'Evasão'],
-    ['es', 'Energy Shield', 'Escudo de Energia'],
-    ['spirit', 'Spirit', 'Espírito']
-  ] as const) {
-    if (totals[name]) {
-      shows.push(`${say(en, pt)}: ${marked(name, String(totals[name]))}`)
-    }
-  }
-  if (kind === 'flask') {
-    const { flask } = base
-    const [name, pt] = base.sub === 'Life' ? ['Life', 'Vida'] : ['Mana', 'Mana']
-    const recovers = Math.floor((flask[name.toLowerCase()] ?? 0) * (1 + piece.quality / 100))
-    const augmented = piece.quality > 0 ? ' (augmented)' : ''
-    shows.push(
-      say(
-        `Recovers ${recovers}${augmented} ${name} over ${flask.duration.toFixed(2)} Seconds`,
-        `Recupera ${recovers}${augmented} de ${pt} em ${flask.duration.toFixed(2)} Segundos`
-      ),
-      say(
-        `Consumes ${flask.chargesUsed} of ${flask.chargesMax} Charges on use`,
-        `Consome ${flask.chargesUsed} de ${flask.chargesMax} Cargas ao usar`
-      ),
-      say(`Currently has ${flask.chargesMax} Charges`, `${flask.chargesMax} Carga(s) no Momento`)
-    )
-  }
-  if (kind === 'charm') {
-    const { charm } = base
-    shows.push(
-      say(
-        `Lasts ${charm.duration.toFixed(2)} Seconds`,
-        `Dura ${charm.duration.toFixed(2)} Segundos`
-      ),
-      say(
-        `Consumes ${charm.chargesUsed} of ${charm.chargesMax} Charges on use`,
-        `Consome ${charm.chargesUsed} de ${charm.chargesMax} Cargas ao usar`
-      ),
-      say('Currently has 0 Charges', '0 Carga(s) no Momento'),
-      ...base.charmGives.map((text) => line(text, 0.5, false))
-    )
-  }
+  const shows = aboveTheLines(piece, say, line)
   if (shows.length > 0) {
     parts.push(shows)
   }
@@ -230,21 +139,13 @@ export function copiedText(piece: Piece, { language, isDetailed, isTurned = fals
     parts.push([
       ...(isDetailed ? [say('{ Corruption Enhancement }', '{ Melhoria de Corrupção }')] : []),
       ...piece.corruption.mod.lines.map(
-        ({ text }) => line(text, piece.corruption!.at) + (isDetailed ? '' : ' (enchant)')
+        ({ text }) =>
+          `${line(text, piece.corruption!.at)}${isDetailed && !isEnchantSaid ? '' : ' (enchant)'}`
       )
     ])
   }
   if (piece.rune) {
-    const what = totals.pdps
-      ? 'Physical Damage'
-      : `${['ar', 'ev', 'es']
-          .filter((one) => totals[one])
-          .map((one) => ({ ar: 'Armour', ev: 'Evasion', es: 'Energy Shield' })[one])
-          .join(', ')
-          .replace(/, ([^,]*)$/, ' and $1')}`
-    parts.push([
-      `${line(`${piece.rune}% increased ${what === 'Evasion' ? 'Evasion Rating' : what}`, 0, false)} (rune)`
-    ])
+    parts.push([`${line(runeText(piece), 0, false)} (rune)`])
   }
 
   const grants = base.implicits.filter((one) => one.startsWith('Grants Skill'))
@@ -268,7 +169,7 @@ export function copiedText(piece: Piece, { language, isDetailed, isTurned = fals
         ...(isDetailed && at === 0
           ? [say('{ Implicit Modifier }', '{ Modificador Implícito }')]
           : []),
-        line(text, piece.implicitAt) + (isDetailed ? '' : ' (implicit)')
+        `${line(text, piece.implicitAt)}${isDetailed ? '' : ' (implicit)'}`
       ])
     )
   }
@@ -306,6 +207,9 @@ export function copiedText(piece: Piece, { language, isDetailed, isTurned = fals
   }
   if (affixes.some(({ made }) => made === 'fractured') && !piece.isUnidentified) {
     parts.push([say('Fractured Item', 'Item Rompido')])
+  }
+  if (piece.isSanctified) {
+    parts.push([say('Sanctified', 'Santificado')])
   }
   if (piece.isCorrupted) {
     parts.push([say('Corrupted', 'Corrompido')])
@@ -349,5 +253,3 @@ function written(
     ...lines
   ]
 }
-export const sampleShape = shapeOf
-export { rolled }

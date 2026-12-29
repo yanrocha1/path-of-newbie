@@ -220,6 +220,12 @@ export const isWanted = (shape: string, kind: string, tops: Priced['tops']): boo
   return isInTotals(line, tops) || gainOf(line, kind) >= 0.9
 }
 
+/** Beside good lines, nobody looks at it. */
+export const isWeak = (shape: string, kind: string, tops: Priced['tops']): boolean => {
+  const line = { shape, quality: 1, made: 'explicit', isRare: false } as const
+  return !isInTotals(line, tops) && gainOf(line, kind) <= 0.25
+}
+
 const GOOD_GAIN = 0.5
 const GOOD_QUALITY = 0.75
 /** Seen: the price jumps with the second and the third right line. */
@@ -245,12 +251,17 @@ export type Reason = 'line' | 'combination' | 'total' | 'rare-line' | 'nothing'
 
 export function fairPrice(piece: Priced): { readonly price: number; readonly why: Reason } {
   const { kind, rarity, isUnidentified, baseRank, itemLevel, socketsAbove, tops } = piece
-  const sockets = 0.45 * Math.max(0, socketsAbove)
+  // Seen in four-pieces.json: body armours with one more ask the same. For a weapon it is invented.
+  const sockets = (tops.pdps ? 0.45 : 0.05) * Math.max(0, socketsAbove)
   if (rarity === 'Normal' || isUnidentified) {
+    const forCrafting = 1.35 * Math.max(0, socketsAbove)
     // Invented: who crafts wants the best base, at a level that gives every mod.
     const base = (baseRank > 0.85 ? 1.2 : 0) + (baseRank > 0.85 && itemLevel >= 82 ? 1.3 : 0)
-    const log = isUnidentified ? base / 2 : base + 3 * sockets
-    return { price: Math.exp(log), why: sockets > 0 && !isUnidentified ? 'combination' : 'nothing' }
+    const log = isUnidentified ? base / 2 : base + forCrafting
+    return {
+      price: Math.exp(log),
+      why: forCrafting > 0 && !isUnidentified ? 'combination' : 'nothing'
+    }
   }
   const lines = piece.lines
     .filter((line) => !isInTotals(line, tops))

@@ -187,10 +187,8 @@ addPortuguese(
     .flat()
     .map(([, english, said]) => [said, holed(english)])
 )
-export const TABLET_MODS = new Map(
-  TABLETS.map(({ base, rows }) => [base as string, mods([...ANY_TABLET, ...rows])])
+export const TABLET_MODS = new Map<string, readonly Mod[]>(
+  TABLETS.map(({ base, rows }) => [base, mods([...ANY_TABLET, ...rows])])
 )
 export const WAYSTONE_MODS = mods(WAYSTONE)
 export const RELIC_MODS = mods(RELIC, 'sanctum')
-export const idOfImplicit = (english: string): string =>
-  STAT_LIST.find(([id, said]) => id.startsWith('implicit.') && said.startsWith(english))?.[0] ?? ''

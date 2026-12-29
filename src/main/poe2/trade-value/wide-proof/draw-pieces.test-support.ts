@@ -1,20 +1,16 @@
 import type { Random } from '../../../../shared/poe2/trade/pretend-kinds.test-support'
 import { between } from '../../../../shared/poe2/trade/pretend-kinds.test-support'
-import { isWanted } from './fair-price.test-support'
-import { shapeOf, type Base, type Mod } from './game-data.test-support'
+import { isWanted, isWeak } from './fair-price.test-support'
+import { shapeOf, type Base } from './game-data.test-support'
 import {
   familiesFor,
   kindOf,
   modsFor,
-  NO_SOCKETS,
-  shownOf,
-  topsOf,
-  uniquesOf,
-  usualSockets,
   type Affix,
   type Made,
   type Piece
-} from './pieces.test-support'
+} from './kinds.test-support'
+import { NO_SOCKETS, shownOf, topsOf, uniquesOf, usualSockets } from './pieces.test-support'
 
 export const pick = <T>(random: Random, all: readonly T[]): T =>
   all[Math.floor(random() * all.length)]
@@ -37,6 +33,7 @@ export const GOALS = [
   'unidentified',
   'to-finish',
   'good-base',
+  'weak-beside',
   'unique'
 ] as const
 export type Goal = (typeof GOALS)[number]
@@ -209,6 +206,33 @@ export function drawPiece(kind: string, goal: Goal, random: Random): Piece {
         ...start,
         affixes: drawAffixes(start, { many: 2, tiers: [0, 0.15], wanted: 1 }, random)
       }
+    case 'weak-beside': {
+      // The good ones, and beside them lines, a socket and a mark that nobody pays for.
+      const wanted = drawAffixes(start, { many: 3, tiers: [0, 0.1], wanted: 1 }, random)
+      const weak = [...familiesFor(start).values()].filter(([{ lines }]) =>
+        lines.every(({ text }) => isWeak(shapeOf(text), kind, tops))
+      )
+      const affixes = [...wanted]
+      for (let tries = 0; tries < 60 && weak.length > 0 && affixes.length < 6; tries += 1) {
+        const [mod] = pick(random, weak)
+        const isTaken = affixes.some(
+          (one) => one.mod.group === mod.group || one.mod.family === mod.family
+        )
+        if (
+          !isTaken &&
+          mod.level <= start.itemLevel &&
+          affixes.filter((one) => one.mod.type === mod.type).length < 3
+        ) {
+          affixes.push({ mod, tier: 1, at: round(random()), made: 'explicit' })
+        }
+      }
+      return {
+        ...start,
+        affixes,
+        ...(hasTotals &&
+          !tops.pdps && { sockets: usual + whole(random, 0, 1), isSanctified: random() < 0.5 })
+      }
+    }
     case 'more-sockets':
       return hasTotals ? { ...plain(), sockets: usual + 1, isCorrupted: random() < 0.6 } : plain()
     case 'crafted': {

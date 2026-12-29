@@ -84,7 +84,7 @@ const all = (one: unknown): readonly string[] =>
   Array.isArray(one) ? one.flatMap(all) : [String(one)]
 const back = (
   names: Readonly<Record<string, unknown>>,
-  read = (one: unknown) => [first(one)] as readonly string[]
+  read: (one: unknown) => readonly string[] = (one) => [first(one)]
 ) => {
   const map = new Map<string, string>()
   Object.entries(names).forEach(([said, one]) =>
@@ -198,15 +198,19 @@ export const BASES: readonly Base[] = readdirSync(join(DATA, 'Bases'))
           charmGives: strings(block(lua, 'charm')),
           spirit: Number(/spirit = (\d+)/.exec(lua)?.[1] ?? 0),
           requires: numbersIn(block(lua, 'req')),
-          isHidden: lua.includes('hidden = true')
+          // Which of its skills it came with is no longer in the text.
+          isHidden: lua.includes('hidden = true') || lua.includes('{variant')
         }
       }
     )
   )
-  // Those have a price of their own rules, or cannot be sold.
+  // Those have a price of their own rules, or cannot be sold. And of some the app has no Portuguese name.
   .filter(
     ({ name, tags, isHidden }) =>
-      !isHidden && !tags.has('not_for_sale') && !/^Runeforged|^Runemastered/.test(name)
+      !isHidden &&
+      !tags.has('not_for_sale') &&
+      !/^Runeforged|^Runemastered/.test(name) &&
+      NAMES_PT.bases.has(name)
   )
 
 export type Unique = {

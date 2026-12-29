@@ -31,6 +31,7 @@ export type Piece = {
   readonly sockets: number
   readonly quality: number
   readonly corrupted: boolean
+  readonly sanctified?: boolean
   readonly lines: readonly PieceLine[]
   /** What the site counts of the piece itself, by the names of its filters. */
   readonly numbers: Readonly<Record<string, number>>

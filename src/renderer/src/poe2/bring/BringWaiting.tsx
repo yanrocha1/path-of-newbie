@@ -4,7 +4,8 @@ import { useLive } from '../playing/live-character'
 import { useShellPlace } from '../shell/shell-place'
 import { Button } from '../system/Button'
 import { SettingGroup, SettingRow } from '../system/Settings'
-import { isWaiting } from './bring-flow'
+import { waitingTalk } from './bring-flow'
+import { saidNow } from './said-now'
 import { useBring } from './bring-state'
 import { startBring } from './bring-store'
 import '../styles/poe2-bring.css'
@@ -16,24 +17,29 @@ export function BringWaiting({
   kind?: 'main' | 'plain'
 }): React.JSX.Element | null {
   const { t } = useText()
-  const talk = useBring()
   const isHere = useShellPlace((state) => state.bringing)
   // What the level asked waits for.
   useBuild((state) => state.build)
+  const reading = useBuild((state) => state.reading)
   useLive((state) => state.game)
-  if (isHere || !isWaiting(talk)) {
+  const talk = useBring(waitingTalk)
+  if (isHere || !talk) {
     return null
   }
-  const { wait, tray, draft, groups, choices, page } = talk
+  const { wait, tray, draft, groups, choices, page, unseen, lines } = talk
   const n = draft.length || groups.flat().length || tray.length
-  const text =
-    wait === 'level'
-      ? t('bringLevel')
-      : wait === 'choose'
-        ? t('bringPageMany', { n: choices.length })
-        : n > 0
-          ? t(n === 1 ? 'partsArrivedOne' : 'partsArrived', { n })
-          : page?.replace(/^https:\/\/(?:www\.)?/, '')
+  const said = unseen ? saidNow(lines)[0] : null
+  const text = said
+    ? t(said.key, said.params)
+    : unseen && reading
+      ? t('readingBuild')
+      : wait === 'level'
+        ? t('bringLevel')
+        : wait === 'choose'
+          ? t('bringPageMany', { n: choices.length })
+          : n > 0
+            ? t(n === 1 ? 'partsArrivedOne' : 'partsArrived', { n })
+            : page?.replace(/^https:\/\/(?:www\.)?/, '')
   return (
     <div className="bring-waiting">
       <SettingGroup>

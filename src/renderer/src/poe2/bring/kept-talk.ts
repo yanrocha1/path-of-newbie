@@ -2,28 +2,16 @@ import type { PartFacts, Poe2BroughtBuild } from '../../../../shared/poe2/build'
 import { withOwnNames } from '../../../../shared/poe2/build'
 import { guideOf } from '../build/guide-links'
 import { useKeptBuilds } from '../build/kept-builds'
-import { ptBring } from '../i18n/pt-bring'
+import { pt } from '../i18n/pt'
 import { holdsMore } from './bring-flow'
 import { followAgain } from './bring-guide'
 import { EMPTY, useBring, type Line, type Say, type Talk, type Wait } from './bring-state'
 import { linkInWords } from './build-in-text'
+import { watchGone } from './gone-builds'
+import { readKept, type Kept, type KeptPart, type KeptTalk } from './kept-talk-shape'
 import type { DraftPart } from './parts-draft'
 
 const KEY = 'poe2.bring.v1'
-
-type KeptPart = Pick<DraftPart, 'id' | 'level' | 'by' | 'used' | 'isSure' | 'from'>
-type KeptTalk = Omit<Talk, 'tray' | 'groups' | 'draft' | 'changed' | 'behind'> & {
-  readonly tray: readonly string[]
-  readonly groups: readonly (readonly string[])[]
-  readonly draft: readonly KeptPart[]
-  readonly changed: {
-    of: string | null
-    draft: readonly KeptPart[]
-    drop: readonly string[]
-  } | null
-  readonly behind: KeptTalk | null
-}
-type Kept = { readonly written: string | null; readonly talk: KeptTalk | null }
 
 const partToKeep = ({ id, level, by, used, isSure, from }: DraftPart): KeptPart => ({
   id,
@@ -62,6 +50,7 @@ const toKeep = (talk: Talk): KeptTalk => ({
   into: talk.into,
   drop: talk.drop,
   levelOf: talk.levelOf,
+  unseen: talk.unseen,
   tray: talk.tray.map(({ id }) => id),
   groups: talk.groups.map((group) => group.map(({ id }) => id)),
   draft: talk.draft.map(partToKeep),
@@ -72,8 +61,8 @@ const toKeep = (talk: Talk): KeptTalk => ({
 function keep(): void {
   const { written, ...talk } = useBring.getState()
   const kept: Kept = {
-    // Only a link: anything else in the field may be of the person alone.
-    written: written && talk.wait !== 'next' && linkInWords(written) ? written : null,
+    // Only the link: the words around it may be of the person alone.
+    written: written && (talk.wait !== 'next' || talk.unseen) ? linkInWords(written) : null,
     talk: holdsMore(talk) ? toKeep(talk) : talk.behind && toKeep(talk.behind)
   }
   try {
@@ -160,7 +149,7 @@ function talkAgain(kept: KeptTalk | null, files: Files): Talk | null {
             ...line,
             says: line.says
               // Another version of the app may not have the words any more.
-              .filter(({ key }) => Object.hasOwn(ptBring, key))
+              .filter(({ key }) => Object.hasOwn(pt, key))
               .map((one) => ({ ...one, params: { ...one.params, build: name } }))
           }
         : line
@@ -168,6 +157,8 @@ function talkAgain(kept: KeptTalk | null, files: Files): Talk | null {
     wait,
     into: isGone ? null : kept.into,
     guide: kept.guide && guideOf(kept.guide) ? kept.guide : null,
+    // The app closed before the answer came.
+    unseen: kept.unseen && kept.lines.at(-1)?.who === 'app',
     tray,
     groups: isShort ? [] : groups,
     draft: isShort ? [] : draft,
@@ -184,7 +175,7 @@ async function bringBack(): Promise<void> {
   if (!text) {
     return
   }
-  const { written, talk } = JSON.parse(text) as Kept
+  const { written, talk } = readKept(text)
   const again = talk && talkAgain(talk, await filesOf(talk))
   // What the person began meanwhile is newer.
   const now = useBring.getState()
@@ -198,6 +189,7 @@ async function bringBack(): Promise<void> {
 export function watchTalk(): () => void {
   let stop: (() => void) | null = null
   let isOver = false
+  const stopLooking = watchGone()
   void bringBack()
     .catch((error: unknown) => {
       console.error('[poe2] the build being brought did not come back', error)
@@ -210,6 +202,7 @@ export function watchTalk(): () => void {
     })
   return () => {
     isOver = true
+    stopLooking()
     stop?.()
   }
 }

@@ -72,6 +72,8 @@ export type Talk = {
   levelOf: string | null
   /** What waited when the person went to change the phases of a build: it comes back after. */
   behind: Talk | null
+  /** The person left while the answer was still coming: it waits until they see it. */
+  unseen: boolean
 }
 
 type Bring = Talk & {
@@ -98,7 +100,8 @@ export const EMPTY: Talk = {
   into: null,
   drop: [],
   levelOf: null,
-  behind: null
+  behind: null,
+  unseen: false
 }
 
 export const useBring = create<Bring>(() => ({

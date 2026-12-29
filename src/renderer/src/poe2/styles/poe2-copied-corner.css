@@ -126,6 +126,16 @@
     bottom: calc(var(--shell-foot) + max(var(--poe2-unit) * 9, 116px) + var(--poe2-unit) * 3);
   }
 }
+/* In a tall window that column rolls with the page: the card takes a place of its own, under it. */
+@media not (min-aspect-ratio: 1/1) {
+  .poe2 main:has(.mr-side) > .copied-corner {
+    position: relative;
+    inset: auto;
+    flex: none;
+    width: auto;
+    margin: var(--poe2-space-2) var(--poe2-space-3);
+  }
+}
 /* In a low window the verdict alone: the numbers would be over what the person reads. */
 @media (max-height: 720px) {
   .poe2 .copied-corner .copied-told {

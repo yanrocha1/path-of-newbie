@@ -260,6 +260,11 @@ export class TreePicture {
     context.drawImage(join(near), ...at)
   }
 
+  /** The scale of the drawing that goes along while the map moves. */
+  get scale(): number | undefined {
+    return this.near?.camera.scale
+  }
+
   stop(): void {
     clearTimeout(this.waiting)
   }

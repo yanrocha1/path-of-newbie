@@ -1,3 +1,4 @@
+import { MapMoves } from './map-moves'
 import type { Camera, Size } from './tree-camera'
 import type { Box } from './tree-scene'
 
@@ -5,8 +6,6 @@ import type { Box } from './tree-scene'
 const AROUND = 0.2
 /** Larger or smaller than this many times, the copy is made again. */
 const FAR = 1.5
-/** Milliseconds without a move, for the map to be drawn sharp again. */
-const REST = 120
 
 type Scene = { readonly all: Box }
 type Draw = (context: CanvasRenderingContext2D, camera: Camera, whole: Size) => void
@@ -16,25 +15,16 @@ type Draw = (context: CanvasRenderingContext2D, camera: Camera, whole: Size) => 
 export class MovingCopy {
   private readonly layer = document.createElement('canvas')
   private of: { camera: Camera; size: Size; whole: Size; scene: Scene } | null = null
-  private last: Camera | null = null
-  private timer = 0
+  private readonly moves = new MapMoves()
 
   /** Whether the map moves, asked once for each drawing. `redraw` is called when it stops. */
-  isMoving({ x, y, scale }: Camera, redraw: () => void): boolean {
-    const { last } = this
-    this.last = { x, y, scale }
-    if (last && (last.x !== x || last.y !== y || last.scale !== scale)) {
-      this.stop()
-      this.timer = window.setTimeout(() => {
-        this.timer = 0
-        redraw()
-      }, REST)
-    }
-    if (this.timer === 0) {
+  isMoving(camera: Camera, redraw: () => void): boolean {
+    const isMoving = this.moves.isMoving(camera, redraw)
+    if (!isMoving) {
       // The next move begins with a new picture.
       this.of = null
     }
-    return this.timer !== 0
+    return isMoving
   }
 
   /** The scale it was drawn at. */
@@ -43,8 +33,7 @@ export class MovingCopy {
   }
 
   stop(): void {
-    window.clearTimeout(this.timer)
-    this.timer = 0
+    this.moves.stop()
   }
 
   draw(

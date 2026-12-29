@@ -179,6 +179,10 @@
     min-height: calc(var(--poe2-unit) * 13);
     max-height: none;
   }
+  /* They give way before the answer about a copied item does. */
+  .poe2 .pl-side:has(.copied-found) > .pl-gear {
+    flex-shrink: 100000;
+  }
   .poe2 .pl-side > :is(.pl-unsaid, .pl-lack, .pl-gear-more, .copied-many) {
     padding: var(--poe2-space-1) var(--poe2-space-2);
     border-radius: var(--poe2-corner);

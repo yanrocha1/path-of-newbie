@@ -15,7 +15,6 @@ import { isEmpty } from '../screens/Inventory'
 import { WeaponSets } from '../screens/WeaponSets'
 import { Leather } from '../system/Leather'
 import { PiecePlaces } from '../system/PiecePlaces'
-import '../styles/poe2-own-goal.css'
 
 const BELT: readonly ItemSlot[] = ['lifeFlask', 'manaFlask', 'charm1', 'charm2', 'charm3']
 

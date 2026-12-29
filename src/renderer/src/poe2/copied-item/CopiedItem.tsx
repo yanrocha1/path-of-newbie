@@ -35,9 +35,6 @@ import { sayReasons } from './reason-words'
 import { Engraving } from '../system/Engraving'
 import { useItemArrives } from './use-item-arrives'
 import { useLossesBelow } from './use-losses-below'
-import '../system/numbers.css'
-import '../system/pieces.css'
-import '../styles/poe2-copied-item.css'
 
 export function Drawing({
   head,

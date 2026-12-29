@@ -5,7 +5,6 @@ import { CopiedHere } from './CopiedHere'
 import { useItemToSee } from './use-item-here'
 import { useRoomInHead } from './use-room-in-head'
 import { useWholeBeside } from './whole-beside'
-import '../styles/poe2-copied-corner.css'
 
 function openWhole(id: string): void {
   useCopiedItem.setState({ asked: id })

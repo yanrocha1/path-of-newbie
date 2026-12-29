@@ -15,7 +15,6 @@ import { SpoilerState } from './SpoilerState'
 import { useLevelingWords } from './step-words'
 import { useListPlace } from './use-list-place'
 import { ViewSwitch } from './ViewSwitch'
-import './leveling-list-look.css'
 
 function BackToNow({ onBack }: { onBack: () => void }): React.JSX.Element {
   const { t } = useText()

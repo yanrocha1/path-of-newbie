@@ -7,7 +7,6 @@ import type { WordBox, WordView } from './word-room'
 import { NameLayer } from './name-layer'
 import { WordsAway } from './words-away'
 import { nothingKept } from './words-kept'
-import './map-words.css'
 
 export type MapWords = {
   draw: (

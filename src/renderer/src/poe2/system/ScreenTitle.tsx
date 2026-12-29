@@ -1,6 +1,3 @@
-import './common.css'
-import './words.css'
-
 /** The one title of a screen. `ember` is the part in italic: its last words, never all of it. */
 export function ScreenTitle(props: {
   /** One line over it: what this is, not a second title. */

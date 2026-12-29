@@ -6,7 +6,6 @@ import { changePart, confirmOrder, leaveParts, outOfDraft, takeInstead } from '.
 import { morePartsOfList } from './kept-parts'
 import { useBring } from './bring-state'
 import { guideBeside, type DraftPart } from './parts-draft'
-import '../styles/poe2-parts.css'
 
 const SAID: Record<PartLevelFrom, TextKey> = {
   file: 'partsByFile',

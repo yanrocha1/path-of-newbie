@@ -1,3 +1,4 @@
+import { followAppSize } from '../../poe2/windows/main-window-least'
 import { ipcMain, nativeTheme, type BrowserWindow } from 'electron'
 import { isMacosTahoeOrNewer } from '../desktop-integration/macos-tahoe-release'
 import {
@@ -117,6 +118,8 @@ export function syncWindowChrome(
     return
   }
   windowChromeZoomFactors.set(win, zoomFactor)
+  // poe2: enlarged, the same screen needs a larger window.
+  followAppSize(win, zoomFactor)
   if (colors !== undefined) {
     windowChromeOverlayColors.set(win, {
       color: colors.color,

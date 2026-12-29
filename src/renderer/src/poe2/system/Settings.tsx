@@ -2,8 +2,6 @@ import { useId } from 'react'
 import { Icon } from '../shell/Icon'
 import { Switch } from './Switch'
 import { SymbolOf, type MenuSymbol } from './WindowFrame'
-import './common.css'
-import './window.css'
 
 /** The settings about one thing, on one ground, with a thin line between them. */
 export function SettingGroup(props: {

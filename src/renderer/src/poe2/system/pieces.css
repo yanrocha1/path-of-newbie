@@ -218,7 +218,7 @@ button.po-piece:is(:active, [data-look='press']) {
   top: var(--around);
   right: auto;
   left: var(--around);
-  padding: var(--around);
+  padding: calc(var(--poe2-space-0) * 0.5);
 }
 .po-places .po-piece-mark .icon {
   width: clamp(11px, var(--square) * 0.3, 14px);
@@ -228,6 +228,9 @@ button.po-piece:is(:active, [data-look='press']) {
   display: none;
 }
 @container places (min-width: 480px) and (min-height: 400px) {
+  .po-places .po-piece-mark {
+    padding: var(--poe2-space-0);
+  }
   .po-places:not([data-belt])
     .po-piece[data-words]:not(
       [data-place='ring1'],

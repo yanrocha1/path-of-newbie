@@ -19,8 +19,6 @@ import { Ember } from '../shell/Ember'
 import { Icon } from '../shell/Icon'
 import { Engraving } from '../system/Engraving'
 import { fewReasons } from './over-reasons'
-import '../styles/poe2-edges.css'
-import '../styles/poe2-over.css'
 
 const slotWord = (slot: string): TextKey | null =>
   Object.entries(SLOT_WORDS).find(([known]) => known === slot)?.[1] ?? null

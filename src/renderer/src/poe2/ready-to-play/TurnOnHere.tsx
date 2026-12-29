@@ -1,7 +1,6 @@
 import { useState } from 'react'
 import { useText } from '../i18n/use-text'
 import { THINGS, type ThingId } from './things'
-import '../styles/poe2-ready-to-play.css'
 
 /** Where something off gets in the way: what it is in one line, and the button that turns it on there. */
 export function TurnOnHere({ id }: { id: ThingId }): React.JSX.Element {

@@ -11,7 +11,6 @@ import { Button } from '../system/Button'
 import { KeptValue } from './KeptValue'
 import { useLastValues } from './last-values-store'
 import { sayAge } from './value-age'
-import '../styles/poe2-last-values.css'
 
 const SHORT = 3
 const MINUTE = 60_000

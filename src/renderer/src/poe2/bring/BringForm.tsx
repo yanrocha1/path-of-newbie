@@ -8,7 +8,6 @@ import { Field } from '../system/Field'
 import { useBring } from './bring-state'
 import { bringFiles, bringWritten, isBuildFile } from './bring-store'
 import { linkInWords } from './build-in-text'
-import '../styles/poe2-bring.css'
 
 /** The link of a guide or of a build, or the code of one. */
 export function BringLink({ page }: { page?: string | null }): React.JSX.Element {

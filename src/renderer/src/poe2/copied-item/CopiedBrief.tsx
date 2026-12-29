@@ -17,8 +17,6 @@ import { LastLine } from './LastLine'
 import { Engraving } from '../system/Engraving'
 import { useItemArrives } from './use-item-arrives'
 import { useLossesBelow } from './use-losses-below'
-import '../styles/poe2-copied-item.css'
-import '../styles/poe2-copied-brief.css'
 
 const NONE: readonly CopiedReason[] = []
 

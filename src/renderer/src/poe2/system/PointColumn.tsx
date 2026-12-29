@@ -1,6 +1,3 @@
-import './common.css'
-import './path.css'
-
 /** The point the column is about, over what it gives. Round in the tree, six sides in the atlas. */
 export function PointHead(props: {
   picture: React.ReactNode

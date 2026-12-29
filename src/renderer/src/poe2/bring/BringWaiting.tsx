@@ -8,7 +8,6 @@ import { waitingTalk } from './bring-flow'
 import { saidNow } from './said-now'
 import { useBring } from './bring-state'
 import { startBring } from './bring-store'
-import '../styles/poe2-bring.css'
 
 /** Where there is no build yet: the one being brought was left in the middle, and is a press away. */
 export function BringWaiting({

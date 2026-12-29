@@ -13,6 +13,9 @@ Este guia basta para montar uma tela. As outras regras do projeto estão em [REG
 | Todas as peças em todos os estados                           | `system/catalogue/Catalogue.fixture.tsx`, nas fotos abaixo |
 | Nomes que só as telas antigas usam                           | `styles/poe2-theme-today.css`; não use em nada novo        |
 | O que ainda está fora do sistema                             | `system/debt.json`                                         |
+| A ordem das folhas de estilo                                 | `styles/every-look.css`: base, sistema, telas              |
+
+Nenhum componente traz a própria folha: ela entra na lista de `styles/every-look.css` (e na de `every-look-glance.css`, se a segunda janela, a janelinha ou o cartão sobre o jogo a usam). Entre duas regras do mesmo peso vale a do arquivo que vem por último, e antes essa ordem era a da montagem: o app instalado saía diferente das páginas de prova. O teste `styles/every-look.test.ts` falha se alguém voltar a importar uma folha solta.
 
 Para ver o catálogo: `node node_modules/vite/bin/vite.js --config tests/poe2-room/vite.config.mts` e, no endereço que ele mostrar, `/fixtures.html?theme=dark&id=poe2/system/catalogue/Catalogue:rules` (ou `press`, `numbers`, `build`, `pieces`, `people`, `whole`; com `English` no fim, em inglês).
 
@@ -159,6 +162,8 @@ O tamanho do app mora numa linha só: `--poe2-unit`, em `styles/poe2-theme.css`.
 - A pessoa aumenta e diminui o app todo com Ctrl +, Ctrl − e Ctrl 0, ou em Ajustes, Aparência: de 70 a 130%, e o app lembra (`settings/app-size.ts`). A roda do mouse na árvore muda só a árvore.
 - Medida que depende da janela sai de `--poe2-unit`. Um corte por largura (`@container`) olha o lugar da peça, não a janela: a 130% a janela de 1440 px vale 1107.
 - Confira a tela a 70, 100 e 130% nas três janelas.
+- **Tamanho mínimo.** A janela do app não fica menor que 1093 × 614 de área útil, vezes o aumento do app (`src/shared/poe2/windows/least-size.ts`). Num monitor pequeno o mínimo cede: abaixo de 760 px de largura Jogando, Árvore e Atlas ficam em pé e rolam. A segunda janela para em 380 × 540 e a janelinha em 320 × 320. `tests/poe2-room/least-window.spec.ts` mede todas.
+- **Texto sobre o mapa ou a pintura.** Um esmaecido só, sem borda, atrás da coluna de texto inteira. Nenhuma linha tem caixa própria.
 
 **As fotos aprovadas** estão em [visual/novo](visual/novo/LEIA.md), e elas mandam: se uma peça do sistema impede de chegar nelas, mude a peça. `tests/poe2-room/beside-approved.mjs` põe cada tela ao lado da foto dela, e o resultado está em `visual/telas`.
 

@@ -1,8 +1,6 @@
 import { useId, type ComponentProps } from 'react'
 import { Icon, type IconName } from '../shell/Icon'
 import type { Look } from './Button'
-import './common.css'
-import './set-in.css'
 
 /** One line to write in, with its name over it. `problem` says what is wrong and how to go on. */
 export function Field(

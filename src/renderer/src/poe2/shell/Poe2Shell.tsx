@@ -93,16 +93,7 @@ import { useShellPlace } from './shell-place'
 import { useChatVisible } from './use-chat-visible'
 import { useOrcaDefaults } from './use-orca-defaults'
 import { useShortcuts } from './use-shortcuts'
-import '../styles/poe2-theme.css'
-import '../styles/poe2-base.css'
-import '../styles/poe2-controls.css'
-import '../styles/poe2-shell.css'
-import '../styles/poe2-chat.css'
-import '../styles/poe2-chat-history.css'
-import '../styles/poe2-character.css'
-import '../styles/poe2-screens.css'
-import '../styles/poe2-edges.css'
-import '../styles/poe2-motion.css'
+import '../styles/every-look.css'
 
 speakPlayerWords()
 openLinksWith(openPage)

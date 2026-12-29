@@ -28,7 +28,6 @@ import { setWords } from '../playing/next-set'
 import { usePath, type Path } from '../playing/path-of-build'
 import { useTreeSockets } from './use-tree-sockets'
 import { useTreeClicks } from './use-tree-clicks'
-import './tree-more.css'
 
 /** Whose tree it is, how many points it has and how many are missing for the stage on the screen. */
 function LiveTitle(props: {

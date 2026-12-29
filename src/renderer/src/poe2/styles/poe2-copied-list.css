@@ -305,7 +305,7 @@
     white-space: nowrap;
   }
 }
-@container playing (max-width: 620px) {
+@container playing (max-width: 720px) {
   .poe2 .cl-best {
     grid-template-columns: minmax(0, 1fr);
     gap: var(--poe2-space-2);

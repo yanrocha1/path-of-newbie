@@ -4,7 +4,6 @@ import { NumberChange } from '../motion/NumberChange'
 import type { Gesture } from '../motion/symbol-gestures'
 import { LivingIcon } from '../shell/LivingIcon'
 import type { PlayingPart } from './playing-part'
-import '../styles/poe2-own-goal.css'
 
 const LABELS = {
   life: 'life',

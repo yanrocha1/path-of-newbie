@@ -6,7 +6,6 @@ import { useText, type TextKey } from '../i18n/use-text'
 import { Icon } from '../shell/Icon'
 import { BUILD_ERRORS } from './build-error-text'
 import { importDroppedBuild, useBuild } from './current-build'
-import '../styles/poe2-bring.css'
 
 /** The conversation takes any file there, for its next message. */
 const CONVERSATION = '.left-side'

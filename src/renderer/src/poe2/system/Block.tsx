@@ -1,6 +1,4 @@
 import { useId } from 'react'
-import './common.css'
-import './words.css'
 
 /** One subject over the picture. No line around it and never one inside another: a part of it is
  *  separated by a thin line or by space. */

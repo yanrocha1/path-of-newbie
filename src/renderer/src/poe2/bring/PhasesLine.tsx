@@ -4,7 +4,6 @@ import { useShownBuild } from '../live/played'
 import { Icon } from '../shell/Icon'
 import { editParts, moreParts } from './kept-parts'
 import { useKeptBuilds } from '../build/kept-builds'
-import '../styles/poe2-parts.css'
 
 /** On the build's own screen: how many phases of the guide it has, how far it goes, and changing it. */
 export function PhasesLine(): React.JSX.Element | null {

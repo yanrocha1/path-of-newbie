@@ -1,6 +1,3 @@
-import './common.css'
-import './set-in.css'
-
 /** How much of a thing, from the least to the most, with the number beside it. */
 export function Slide(props: {
   label: string

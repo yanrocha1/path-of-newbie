@@ -150,7 +150,7 @@ body {
 .poe2.second-view .glance-chat form {
   padding-bottom: var(--poe2-space-2);
 }
-@media (max-width: 760px) {
+@media (max-width: 720px) {
   .poe2.second-view.talking {
     flex-direction: column;
   }

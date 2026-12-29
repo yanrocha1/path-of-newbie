@@ -2,8 +2,6 @@ import { useId } from 'react'
 import { useText } from '../i18n/use-text'
 import { Icon, type IconName } from '../shell/Icon'
 import { IconButton } from './Button'
-import './common.css'
-import './window.css'
 
 /** The inside of a window over the app; the window itself is the `dialog` of ../shell. */
 export function WindowFrame(props: {

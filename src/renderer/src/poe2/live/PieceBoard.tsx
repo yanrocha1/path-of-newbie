@@ -6,7 +6,6 @@ import { Icon } from '../shell/Icon'
 import { NO_ART, type PieceArt } from '../build/piece-art'
 import { PieceFigure } from '../shell/PieceFigure'
 import { SLOT_WORDS } from './slot-words'
-import '../styles/poe2-gear.css'
 
 export type BoardPiece = Pick<CopiedHead, 'name' | 'kind' | 'rarity'> & { readonly art: PieceArt }
 

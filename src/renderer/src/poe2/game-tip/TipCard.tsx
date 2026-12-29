@@ -1,7 +1,6 @@
 import { Fragment } from 'react'
 import type { Poe2Texts } from '../i18n/texts'
 import type { TipLine, TipView } from '../../../../shared/poe2/windows/tip-view'
-import '../styles/poe2-game-tip.css'
 
 const NUMBERS = /([+−-]?\d+(?:[.,]\d+)*%?)/
 

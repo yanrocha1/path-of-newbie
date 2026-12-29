@@ -1,5 +1,3 @@
-import './pieces.css'
-
 /** As many dots as a square of the inventory has in the pictures of the app, and in those of the site
  *  with the density they come in (pictures/GamePicture.tsx). */
 const DOTS_A_SQUARE = 108

@@ -1,6 +1,4 @@
 import type { WeaponSet } from '../../../../shared/poe2/live'
-import './common.css'
-import './words.css'
 
 /** Set 1 is a diamond and set 2 a hexagon, always with the number: never the colour alone.
  *  Decorative: the words beside it, or the name of the button, say the set. */

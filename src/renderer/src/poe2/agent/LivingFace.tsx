@@ -4,7 +4,6 @@ import { moveOnce, playMoment } from '../motion/motion'
 import { Bot } from '../system/Bot'
 import { BOT_OF_FACE } from './bot-look'
 import { gestureOf, type FaceMood } from './face-gestures'
-import '../styles/poe2-motion.css'
 
 /** The agent's face with a little life: it breathes at rest, sways while the AI works, and answers
  *  once, in its own way, to what happens. */

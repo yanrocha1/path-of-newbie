@@ -8,7 +8,6 @@ import { Icon } from '../shell/Icon'
 import { endFallen, isOffered, openFallen, useFallen } from './fallen-offer'
 import { useIsInGame } from './live-character'
 import { useWeakPoints, type WeakPoints } from './use-weak-points'
-import '../styles/poe2-fallen.css'
 
 /** Ready for the conversation; only the person sends it. */
 export function fallenQuestion({ t }: Pick<Poe2Texts, 't'>, { points, of }: WeakPoints): string {

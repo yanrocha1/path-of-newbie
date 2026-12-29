@@ -1,6 +1,4 @@
 import { Engraving } from './Engraving'
-import './common.css'
-import './pieces.css'
 
 /** The ground of a whole board of pieces, title and all: leather with one engraving behind
  *  everything. For what the build asks for (`goal`) there is no leather yet: only the drawing on

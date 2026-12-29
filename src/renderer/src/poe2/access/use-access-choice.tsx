@@ -2,7 +2,6 @@ import type { AiAccessMode } from '../../../../shared/poe2/ai-access'
 import { useText, type TextKey } from '../i18n/use-text'
 import { useDialog } from '../shell/dialog'
 import { tellNotices, useAiAccessRead } from './ai-access-store'
-import '../styles/poe2-access.css'
 
 const SAID: readonly TextKey[] = ['accessFullWhat', 'accessFullRisk', 'accessFullStays']
 

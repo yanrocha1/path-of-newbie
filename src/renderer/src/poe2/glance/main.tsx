@@ -2,11 +2,7 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import type { GlanceView, Poe2GlanceApi } from '../../../../shared/poe2/windows/glance'
 import { useGlance } from './use-glance'
-import '../styles/poe2-theme.css'
-import '../styles/poe2-base.css'
-import '../styles/poe2-controls.css'
-import '../styles/poe2-glance.css'
-import '../styles/poe2-motion.css'
+import '../styles/every-look-glance.css'
 
 declare global {
   // Set by src/preload/poe2-glance.ts, only in these windows.

@@ -1,6 +1,4 @@
 import { tipThatOpens, type PointedAt } from './PieceFrame'
-import './common.css'
-import './skills.css'
 
 type GemProps = {
   name: string

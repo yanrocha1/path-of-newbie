@@ -366,7 +366,7 @@ it('closes one thing at a time with Esc, and never leaves the focus on the page'
 it('lists the next point under another that is open', async () => {
   const next = heading()
   await open(ESSENCES)
-  expect(document.querySelector('.ar-then b')!.textContent).toBe(next)
+  expect(document.querySelector('.mr-then b')!.textContent).toBe(next)
 })
 
 it.each([

@@ -1,7 +1,5 @@
 import { Icon } from '../shell/Icon'
 import type { Look } from './Button'
-import './common.css'
-import './set-in.css'
 
 /** One out of many, closed until it is pressed. For two or three, `Choice` keeps all in sight. */
 export function Pick<Value extends string>(

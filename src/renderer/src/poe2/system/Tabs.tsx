@@ -1,7 +1,5 @@
 import { Icon, type IconName } from '../shell/Icon'
 import type { Look } from './Button'
-import './common.css'
-import './press.css'
 
 /** The screens, or the steps of something: words with a line under the open one. */
 export function Tabs<Id extends string>(props: {

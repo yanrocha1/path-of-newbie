@@ -1,7 +1,5 @@
 import { useId } from 'react'
 import type { Look } from './Button'
-import './common.css'
-import './set-in.css'
 
 /** One out of a few, all in sight. The arrows of the keyboard go from one to the next. */
 export function Choice<Value extends string | number>(props: {

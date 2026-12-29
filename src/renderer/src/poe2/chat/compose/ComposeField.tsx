@@ -27,7 +27,6 @@ import { takesFiles, useDragging } from './dropped-files'
 import { removePrint, usePrints } from './prints'
 import { useVoice } from '../voice/use-voice'
 import { VoiceBar } from '../voice/VoiceBar'
-import '../../styles/poe2-compose.css'
 
 /** A plain field keeps its own text while an accent or a word is being composed. */
 const neverComposing = (): boolean => false

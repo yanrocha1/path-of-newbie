@@ -22,7 +22,6 @@ import {
   type KeyRun
 } from './key-test-run'
 import { ModelChoice } from './ModelChoice'
-import '../styles/poe2-api-keys.css'
 
 const isBusy = ({ is }: KeyRun): boolean => is === 'saving' || is === 'reading' || is === 'testing'
 

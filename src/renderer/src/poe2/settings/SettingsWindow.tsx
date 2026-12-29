@@ -24,7 +24,6 @@ import { NoticesPage } from './pages/NoticesPage'
 import { ProfilePage } from './pages/ProfilePage'
 import { ShortcutsPage } from './pages/ShortcutsPage'
 import { VoicePage } from './pages/VoicePage'
-import '../styles/poe2-settings.css'
 
 const PAGES: Record<SettingsPageId, () => React.JSX.Element | null> = {
   general: GeneralPage,

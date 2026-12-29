@@ -1,6 +1,4 @@
 import type { Look } from './Button'
-import './common.css'
-import './set-in.css'
 
 type SwitchProps = Look & {
   id?: string

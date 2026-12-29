@@ -2,8 +2,6 @@ import { useText } from '../i18n/use-text'
 import { HighlightMark } from '../highlight/HighlightMark'
 import { Icon } from '../shell/Icon'
 import type { Look } from './Button'
-import './common.css'
-import './pieces.css'
 
 export type PieceFrameProps = Look & {
   /** Read aloud and shown under the mouse; an empty place says which it is. */

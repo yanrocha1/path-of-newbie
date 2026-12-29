@@ -5,7 +5,6 @@ import { usePoe2Preferences } from '../preferences/preferences-store'
 import { useDialog } from '../shell/dialog'
 import { ToGameDialog } from './ToGameDialog'
 import { lookAgain, useToGame } from './to-game-store'
-import '../styles/poe2-to-game.css'
 
 /** The way of the build into the game. It says when the file written before is of an older build. */
 export function ToGameButton(): React.JSX.Element | null {

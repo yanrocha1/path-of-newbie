@@ -1,5 +1,4 @@
 import { useMoreBelow } from './use-more-below'
-import './map-room.css'
 
 /** A screen that is a map: it fills the window, the title lies over it at the left, the point at the
  *  right and a strip under it. In a narrow place each goes under the other. */

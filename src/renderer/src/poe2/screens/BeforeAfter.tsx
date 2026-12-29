@@ -7,7 +7,6 @@ import { keptName, usedText } from '../build/kept-words'
 import { useText, type TextKey } from '../i18n/use-text'
 import { useOpens } from '../motion/use-opens'
 import { Icon } from '../shell/Icon'
-import '../styles/poe2-before-after.css'
 
 const LABELS = {
   life: 'life',

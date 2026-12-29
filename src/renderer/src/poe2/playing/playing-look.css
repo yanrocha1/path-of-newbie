@@ -72,7 +72,7 @@
 }
 /* An empty place that asks for a piece. */
 .poe2 .pl-gear .po-piece[data-empty][data-swap] {
-  box-shadow: inset 0 0 0 1.5px var(--poe2-loss);
+  border: 1.5px solid var(--poe2-loss);
 }
 /* The only mark: a piece worth another. */
 .poe2 .pl-swap {

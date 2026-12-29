@@ -24,7 +24,6 @@ import { usePoe2Preferences } from '../preferences/preferences-store'
 import { Icon } from '../shell/Icon'
 import { GemStone } from '../shell/GemStone'
 import { RuledTitle } from './Panel'
-import '../styles/poe2-gems.css'
 
 const isNoted = ({ tip }: Pick<NamedGem, 'tip'>): boolean =>
   tip.kind === 'gem' && (tip.author?.length ?? 0) > 0

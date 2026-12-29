@@ -5,8 +5,6 @@ import { Choice } from './Choice'
 import { Leather } from './Leather'
 import { PiecePlaces } from './PiecePlaces'
 import { PieceFrame, type PieceFrameProps } from './PieceFrame'
-import './common.css'
-import './pieces.css'
 
 export type BoardPiece = PieceFrameProps & { slot: ItemSlot }
 

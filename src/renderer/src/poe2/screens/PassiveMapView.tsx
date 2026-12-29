@@ -3,7 +3,6 @@ import type { PassiveMap } from '../data/example-paths'
 import { useText } from '../i18n/use-text'
 import { MapZoom } from '../map-room/MapZoom'
 import { assetUrl } from '../shell/item-images'
-import './example-map.css'
 
 /** Placed, pointed at by the conversation, on the way to the goal, or none of these. */
 export type NodeState = 'on' | 'next' | 'planned' | ''

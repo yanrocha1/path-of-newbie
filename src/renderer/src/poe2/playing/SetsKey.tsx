@@ -5,7 +5,6 @@ import { SetMark } from '../system/SetMark'
 import type { PlayingPart } from './playing-part'
 import { SetRoom } from './SetRoom'
 import type { PointAhead } from './use-point-ahead'
-import '../styles/poe2-sets.css'
 
 /** Which colour is each set of weapons and how many points it has, in a corner of the map. Pressed,
  *  the map goes to its points; the pencil takes the number the person reads in the game. */

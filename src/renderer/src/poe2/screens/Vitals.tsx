@@ -11,7 +11,6 @@ import { numberOf, useNumbersOf, type NumbersFrom, type NumbersOf } from './numb
 import { useFurtherNumbers, type FurtherNumber } from './more-numbers-shown'
 import { Resistances } from './Resistances'
 import { StatValue } from './screen-parts'
-import './build-numbers.css'
 
 export const DAMAGE_LABEL = {
   player: 'damagePerSecond',

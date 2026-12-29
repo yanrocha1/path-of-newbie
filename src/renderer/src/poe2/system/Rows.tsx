@@ -4,8 +4,6 @@ import { Icon, type IconName } from '../shell/Icon'
 import { Ember } from '../shell/Ember'
 import type { Look } from './Button'
 import { numberOf, pressAndTip, tipThatOpens, type PointedAt } from './PieceFrame'
-import './common.css'
-import './rows.css'
 
 /** One line of a list: only a thin line between it and the next. Goes inside a `Rows`. */
 export function ListRow(

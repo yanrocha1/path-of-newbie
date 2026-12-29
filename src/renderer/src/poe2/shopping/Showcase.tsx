@@ -8,7 +8,6 @@ import { PicturePlace } from '../system/PicturePlace'
 import { Rows } from '../system/Rows'
 import { ScreenTitle } from '../system/ScreenTitle'
 import type { GainWords } from './improve-words'
-import './improve-look.css'
 
 /** Drawn upright by the game, and long: they lie across the medallion. */
 const LONG: ReadonlySet<ItemKind> = new Set([

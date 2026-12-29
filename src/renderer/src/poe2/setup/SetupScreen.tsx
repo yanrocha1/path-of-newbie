@@ -5,7 +5,6 @@ import table from '../assets/mesa.webp'
 import { usePoe2Preferences } from '../preferences/preferences-store'
 import { Brand } from '../shell/Brand'
 import { Bot } from '../system/Bot'
-import '../styles/poe2-setup.css'
 
 const PAINTINGS = { camp, table } as const
 

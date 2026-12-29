@@ -3,7 +3,6 @@ import { useText } from '../i18n/use-text'
 import { useDialog } from '../shell/dialog'
 import { turnLive } from './live-store'
 import { useBeside } from './play-beside'
-import '../styles/poe2-live.css'
 
 /** Shown before the app reads anything: the game's rules ask that the person knows. */
 function LiveConsent(): React.JSX.Element {

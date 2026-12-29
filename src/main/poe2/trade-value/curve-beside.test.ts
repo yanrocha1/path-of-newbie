@@ -68,3 +68,49 @@ it('lets the search answer when the curve breaks, and guesses only while there i
   expect(withGuess({ is: 'looking', search }, guess)).toMatchObject({ guess })
   expect(withGuess(RANGE, guess)).toBe(RANGE)
 })
+
+const chest = (sockets: string, ...ending: readonly string[]): string =>
+  [
+    'Item Class: Body Armours',
+    'Rarity: Rare',
+    'Pretend Shroud',
+    'Vile Robe',
+    '--------',
+    'Energy Shield: 950',
+    '--------',
+    `Sockets: ${sockets}`,
+    '--------',
+    'Item Level: 82',
+    '--------',
+    ...ending
+  ].join('\n')
+const ES = '+90 to maximum Energy Shield'
+
+it.each([
+  [
+    'a line of its corruption',
+    chest(
+      'S S ',
+      '+2 to Level of all Spell Skills (enchant)',
+      '--------',
+      ES,
+      '--------',
+      'Corrupted'
+    )
+  ],
+  ['a fractured line', chest('S S ', `${ES} (fractured)`, '--------', 'Fractured Item')],
+  ['a place for runes more', chest('S S S ', ES)],
+  ['what is sanctified', chest('S S ', ES, '--------', 'Sanctified')]
+])('never lets the curve pull down a piece with %s', async (_what, text) => {
+  const beside = createCurveBeside(
+    {
+      first: async () => null,
+      together: async () => ({ ...SAID, low: 33, high: 600, isApart: true }),
+      keep: async () => {},
+      erase: async () => {}
+    },
+    (coin) => ({ divine: 10, exalted: 1 })[coin] ?? null
+  )
+  expect(await beside.held(text, RANGE, [])).toBe(RANGE)
+  expect(await beside.held(chest('S S ', ES), RANGE, [])).toMatchObject({ low: 3.3 })
+})

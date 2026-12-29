@@ -1,5 +1,12 @@
 import { inCoins } from '../../../shared/poe2/prices'
-import { withCurve, type Answer, type CopiedWorth, type Guess } from '../../../shared/poe2/trade'
+import {
+  hasMoreThanItsNumber,
+  withCurve,
+  type Answer,
+  type CopiedWorth,
+  type Guess
+} from '../../../shared/poe2/trade'
+import { linesOfItem } from '../../../shared/poe2/trade/copied-lines'
 import type { KeptAdsDesk } from '../price-curve/kept-ads-desk'
 
 type RateOf = (currency: string) => number | null
@@ -55,7 +62,8 @@ export function createCurveBeside(
       }
       const listed = answers.flatMap((one) => one?.listed ?? [])
       const said = await orNull(desk?.together(text, worth, listed))
-      return withCurve(worth, said, inExalted)
+      const item = linesOfItem(text)
+      return withCurve(worth, said, inExalted, item !== null && hasMoreThanItsNumber(item))
     },
     erase: async (): Promise<void> => {
       read = []

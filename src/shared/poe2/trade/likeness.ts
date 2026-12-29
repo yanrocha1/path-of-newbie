@@ -12,6 +12,8 @@ export type LikePart = {
   readonly topFrom?: number
   /** Only told, when something else makes the price. */
   readonly weak?: 'nothing' | 'little' | undefined
+  /** Who makes pieces buys it for this line, however little it pays by itself. */
+  readonly isFractured?: true
   /** The lines of the item it stands for, as the item shows them. */
   readonly says?: readonly string[]
 }
@@ -159,6 +161,29 @@ export function likenessOf(
     .toSorted((a, b) => b.worth - a.worth)
     .flatMap(({ says }) => says!)
   return { alike: { in: of - lacks.length, of }, lacks }
+}
+
+/** Measured in both proofs: with less than this too, nearly half of all prices would never close, and only one
+ *  more of those said too low would be caught. */
+const SETS_APART = 0.9
+/** The lines that count and that most of the ones a price came from do not have. */
+export function lackedByMost(
+  priced: readonly { readonly gives?: AdValues; readonly from?: TradeQuery }[],
+  like: Likeness,
+  query: TradeQuery
+): readonly string[] {
+  const told = priced.filter(({ gives }) => gives !== undefined)
+  return like
+    .filter(
+      ({ weak, worth, isFractured }) => isFractured || (weak !== 'nothing' && worth >= SETS_APART)
+    )
+    .filter(
+      (part) =>
+        told.length > 0 &&
+        told.filter(({ gives, from }) => !hasPart(gives, part, from ?? query)).length * 2 >=
+          told.length
+    )
+    .flatMap(({ says = [] }) => says)
 }
 
 /** What goes along and still pays a little, and this many of them without it. */

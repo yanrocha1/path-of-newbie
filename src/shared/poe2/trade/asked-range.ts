@@ -203,6 +203,7 @@ export function rangeOf(
     near: near.length,
     below: begins,
     isTwo,
+    isFirstAlone: (rest[0]?.asks ?? low) > low * NEAR,
     width: high / low,
     reach: ads.at(-1)!.asks / low,
     middle: middle / low,

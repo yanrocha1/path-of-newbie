@@ -45,6 +45,8 @@ export type Seen = {
   readonly near: number
   /** How many are cheaper than the first that counts. */
   readonly below: number
+  /** The first that counts asks far less than the next one. */
+  readonly isFirstAlone: boolean
   /** No more than two ask about that much, and all the others far more. */
   readonly isTwo: boolean
   /** Those that ask nearly the same go this far, from the least to the most. */
@@ -109,6 +111,7 @@ export function trustOf(seen: Seen): Trusted {
     isPassedOver ||
     isTied ||
     seen.isTwo ||
+    seen.isFirstAlone ||
     seen.middle > FAR_BELOW
   ) {
     return low('spread')

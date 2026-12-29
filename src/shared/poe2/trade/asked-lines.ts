@@ -184,7 +184,8 @@ export function askedOf(
     })
     const like = {
       ...likeOf(given, worth, [shape, ...(ids ?? [])], says),
-      ...(weak && { weak })
+      ...(weak && { weak }),
+      ...(isFractured && { isFractured })
     }
     const less = shape.includes('% reduced ')
       ? stats.get(nameOnSite(shape.replace('% reduced ', '% increased '), item, stats) ?? '')

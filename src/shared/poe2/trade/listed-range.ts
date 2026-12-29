@@ -10,7 +10,7 @@ import {
   TOO_WIDE,
   type RateOf
 } from './asked-range'
-import { isAbove, isAsGood, isWorse, likenessOf } from './likeness'
+import { isAbove, isAsGood, isWorse, lackedByMost, likenessOf } from './likeness'
 import type { AboutListed, Listed, ListedRange } from './listed'
 import type { NotCompared } from './not-compared'
 
@@ -42,15 +42,17 @@ export function listedRange(
       of.map(({ gives, from = query }) => ({ from, ...(gives && { gives }) })),
       like
     )
+  const without = query ? lackedByMost(pricedOf(range, of, inExalted), like, query) : []
+  const lacked = new Set([...without, ...(likeness?.lacks ?? [])])
   const lacks: readonly NotCompared[] = [
     ...unsaid.map((text) => ({ is: 'line', text }) as const),
     ...apart,
-    ...(likeness?.lacks ?? []).map((text) => ({ is: 'line', text }) as const)
+    ...[...lacked].map((text) => ({ is: 'line', text }) as const)
   ]
   const said =
-    range.atLeast || (!about.isUnread && apart.length === 0)
+    range.atLeast || (!about.isUnread && apart.length === 0 && without.length === 0)
       ? range
-      : about.isUnread
+      : about.isUnread || without.length > 0
         ? asFloor(range)
         : apart.every(isBeside)
           ? besides(range, apart)
@@ -63,6 +65,18 @@ export function listedRange(
     ...(lacks.length > 0 && { lacks })
   }
 }
+
+const ROUNDED = 1.01
+/** Those the number came from, and not the dearer ones read with them. */
+const pricedOf = (
+  { low, high, currency }: ListedRange,
+  of: readonly Listed[],
+  inExalted: RateOf
+): readonly Listed[] =>
+  of.filter((one) => {
+    const asks = amountIn({ low: one.amount, currency: one.currency }, currency, inExalted)
+    return asks !== null && asks * ROUNDED >= low && asks <= high * ROUNDED
+  })
 
 /** Seen in `four-pieces.json`: with these or without them, the same is asked for the same numbers. */
 const isBeside = ({ is }: NotCompared): boolean =>
@@ -207,7 +221,7 @@ function foundRange(
 
 /** Where a range begins, in another coin; null without the rate of one of the two. */
 export function amountIn(
-  { low, currency }: InCoin,
+  { low, currency }: { readonly low: number; readonly currency: string },
   wanted: PriceCurrency,
   inExalted: RateOf
 ): number | null {

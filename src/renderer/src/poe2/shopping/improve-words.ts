@@ -172,16 +172,22 @@ export type LookLine = {
   readonly goes?: true
 }
 
+/** In Portuguese the number comes last, and leaves this behind it. */
+const readPlain = (line: string): ReturnType<typeof readLine> => {
+  const read = readLine(line)
+  return { ...read, name: read.name.replace(/ aumentad[oa]s? em …$/, '') }
+}
+
 /** The lines to look for beside those of the worn piece, and at the end what may go for them. */
 export function lookLines(
   wishes: readonly Pick<Poe2PieceWish, 'lines' | 'instead' | 'better'>[],
   worn: readonly string[],
   { t }: Pick<Texts, 't'>
 ): readonly LookLine[] {
-  const has = new Map(worn.map(readLine).map((line) => [line.name, line.value]))
+  const has = new Map(worn.map(readPlain).map((line) => [line.name, line.value]))
   const wanted = wishes
     .flatMap(({ lines }) => lines)
-    .map(readLine)
+    .map(readPlain)
     .map(({ name, value }) => ({
       name,
       now: has.get(name) ?? (value ? '0' : t('buildHasNot')),
@@ -189,7 +195,7 @@ export function lookLines(
     }))
   const named = new Set(wanted.map(({ name }) => name))
   const gone = wishes
-    .flatMap(({ instead, better }) => (instead === null || better ? [] : [readLine(instead)]))
+    .flatMap(({ instead, better }) => (instead === null || better ? [] : [readPlain(instead)]))
     .filter(({ name }) => !named.has(name) && named.add(name))
     .map(({ name, value }) => ({
       name,

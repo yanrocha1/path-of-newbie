@@ -5,6 +5,8 @@ import type { OwnPieces } from '../../../../shared/poe2/live'
 import { useBuild } from '../build/current-build'
 import { showGearOf } from '../build/gear-view'
 import { Full, pause, type Story } from '../playing/pretend-app.fixture-data'
+import { loadGameWords } from '../game-tip/game-texts'
+import { usePoe2Preferences } from '../preferences/preferences-store'
 import { pretendAlso } from '../playing/pretend-main.fixture-data'
 import { ALL_PIECES, keptAs, tellAllKnown } from '../screens/approved-improve.fixture-data'
 import { APPROVED, APPROVED_MAIN, showApproved } from '../screens/approved-screens.fixture-data'
@@ -18,6 +20,8 @@ type Scene = Story & {
   says?: (slot: string) => Said
   isOther?: boolean
   isUnread?: boolean
+  /** The person's game is in Portuguese. */
+  gameInPortuguese?: boolean
   /** The build has another set of pieces at a level still to come. */
   hasNext?: boolean
 }
@@ -43,7 +47,7 @@ const threeResistances: Poe2PieceWish = {
 }
 
 const scene = (story: Scene = {}): ReturnType<typeof defineFixture> => {
-  const { worn, says, isOther, isUnread, hasNext } = story
+  const { worn, says, isOther, isUnread, hasNext, gameInPortuguese } = story
   const show = (): void => {
     showApproved({ tab: 'shop', ...story })
     showGearOf('own')
@@ -84,6 +88,10 @@ const scene = (story: Scene = {}): ReturnType<typeof defineFixture> => {
         { ...set!, id: 'next', title: 'Level 30', slots }
       ]
       useBuild.setState({ build: { ...APPROVED, sets: { ...APPROVED.sets, items } } })
+    }
+    if (gameInPortuguese) {
+      usePoe2Preferences.setState({ gameLanguage: 'pt' })
+      void loadGameWords('pt')
     }
     if (isUnread) {
       useShopping.setState({ isRead: false })
@@ -153,4 +161,5 @@ export const resistancesEnglish = scene({
 })
 export const nextBlock = scene({ hasNext: true })
 export const nextBlockEnglish = scene({ hasNext: true, worn: goodOnly, language: 'en' })
+export const gameInPortuguese = scene({ gameInPortuguese: true })
 export const listNotRead = scene({ isUnread: true })

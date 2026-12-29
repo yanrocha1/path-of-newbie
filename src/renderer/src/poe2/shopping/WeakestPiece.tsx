@@ -5,6 +5,7 @@ import { useGearView } from '../build/gear-view'
 import type { ShownItem } from '../build/shown-item'
 import { openTrade } from '../browser/open-trade'
 import { askInConversation } from '../chat/ask-in-conversation'
+import { useGameWords } from '../game-tip/use-game-words'
 import type { Poe2Texts, TextKey } from '../i18n/texts'
 import { useText } from '../i18n/use-text'
 import { useOwnPieces } from '../live/own-pieces-store'
@@ -95,6 +96,7 @@ function Look({ of }: { of: Candidate }): React.JSX.Element {
   const { slot, own, goal, wishes, gain } = of
   const worn = useOwnPieces(({ pieces }) => pieces.worn)
   const gear = useGearView()
+  const words = useGameWords()
   const base = ownPieceIn(worn, gear.weaponSet, slot)?.base
   const asked = gain ? wishes : [{ lines: linesOf(goal), instead: null, better: false }]
   return (
@@ -103,7 +105,9 @@ function Look({ of }: { of: Candidate }): React.JSX.Element {
       heads={[t('improveLookNow'), t(gain ? 'improveLookFor' : 'improveLookAsked')]}
       lines={[
         // The gain was measured on the same base.
-        ...(base && gain ? [{ name: t('improveBase'), now: base, after: t('improveSame') }] : []),
+        ...(base && gain
+          ? [{ name: t('improveBase'), now: words.name('bases', base), after: t('improveSame') }]
+          : []),
         ...lookLines(asked, linesOf(own), texts).map(({ name, now, wanted }) => ({
           name,
           now,

@@ -53,6 +53,7 @@ function written({ piece, ...ad }: PretendAd, id: string): object {
       ilvl: piece.itemLevel,
       identified: true,
       ...(piece.corrupted && { corrupted: true }),
+      ...(piece.sanctified && { sanctified: true }),
       ...(piece.sockets > 0 && {
         sockets: Array.from({ length: piece.sockets }, () => ({ group: 0, type: 'rune' }))
       }),

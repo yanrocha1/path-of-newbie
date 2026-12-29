@@ -77,7 +77,7 @@ const filtersAt = (now: number): Readonly<Record<string, Readonly<Record<string,
     desecrated: hasMade('desecrated'),
     identified: (_, asked) => isOption(asked, true),
     mirrored: never,
-    sanctified: never,
+    sanctified: ({ piece }, asked) => isOption(asked, piece.sanctified === true),
     twice_corrupted: never
   },
   trade_filters: {

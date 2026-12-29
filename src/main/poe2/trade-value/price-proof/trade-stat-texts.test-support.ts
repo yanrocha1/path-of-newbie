@@ -5,12 +5,11 @@ const DATA = join(import.meta.dirname, '../../../../../resources/pob-engine/pob/
 export const STATS_FILE = readFileSync(join(DATA, 'TradeSiteStats.lua'), 'utf8')
 export const UNIQUES_FOLDER = join(DATA, 'Uniques')
 
-/** The site's own list: each id with its text. */
-export const STAT_TEXTS: ReadonlyMap<string, string> = new Map(
-  [...STATS_FILE.matchAll(/\["id"\] = "([^"]+)",\s*\["text"\] = "((?:[^"\\]|\\.)*)"/g)].map(
-    ([, id, text]) => [id, text.replaceAll('\\n', '\n')]
-  )
-)
+/** The site's own list: each id with its text. Some ids come twice, with other words. */
+export const STAT_LIST: readonly (readonly [id: string, text: string])[] = [
+  ...STATS_FILE.matchAll(/\["id"\] = "([^"]+)",\s*\["text"\] = "((?:[^"\\]|\\.)*)"/g)
+].map(([, id, text]) => [id, text.replaceAll('\\n', '\n')])
+export const STAT_TEXTS: ReadonlyMap<string, string> = new Map(STAT_LIST)
 
 const LOCAL = / \(local\)$/i
 const shapeOf = (text: string): string =>

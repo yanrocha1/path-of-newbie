@@ -32,7 +32,7 @@ import { drawLeads, type Lead } from './draw-leads'
 import { lightPoint } from './light-point'
 import { MapTool } from './MapTool'
 import { PlayingSpots } from './PlayingSpots'
-import { placeSetNames } from './set-names'
+import { usePlayingNames } from './use-playing-names'
 import { placePlainSpots, placeSetSpots } from './set-spots'
 import { SetsKey } from './SetsKey'
 import { NUMBERED, useSceneOf, type PlayingTreeData } from './playing-scene'
@@ -100,6 +100,8 @@ export function PlayingTreeMap(props: {
   const numbered = (back?.ids ?? path.ahead.slice(0, NUMBERED)).flatMap(
     (id) => scene.byId.get(id) ?? []
   )
+  const next = back ? undefined : numbered[0]
+  const names = usePlayingNames({ scene, next, size, room, key, hasNotice: Boolean(props.notice) })
   const inSets = scene.marked.filter(({ set }) => set !== undefined)
   /** The point the person clicked, until the drawing has it. */
   const pressed = useRef<number | null>(null)
@@ -187,7 +189,6 @@ export function PlayingTreeMap(props: {
       return []
     }
     if (hasSets) {
-      placeSetNames(key.current, scene, { now, size, room })
       return placeSetSpots(numbered, spots.current, {
         now,
         size,
@@ -199,6 +200,7 @@ export function PlayingTreeMap(props: {
     return []
   }
   useLayoutEffect(() => {
+    names.again(camera.now)
     placeSpots()
   })
 
@@ -212,14 +214,14 @@ export function PlayingTreeMap(props: {
         {
           chosen: scene.byId.get(openId ?? -1) ?? null,
           under,
-          next: back ? null : numbered[0],
+          next: next ?? null,
           spot,
           light: isChoosing ? { points: socketsOn(scene, jewels), tone: CLICK_TONE } : null
         },
         redraw
       )
+      const leads = names.draw(context, camera, picture.scale, { isChoosing, redraw, placeSpots })
       putBeside(box.current, scene.byId.get(openId ?? -1), camera.now, size, free)
-      const leads = placeSpots()
       drawLeads(context, isOrdered || back ? leads : [])
       setAway(camera.isMoved)
     }
@@ -274,7 +276,7 @@ export function PlayingTreeMap(props: {
     }
     // oxlint-disable-next-line react-hooks/exhaustive-deps
   }, [camera, scene, size, free, home, asked])
-  useEffect(redraw, [redraw, scene, size, free, home, asked, under, isOrdered, drawings, jewels])
+  useEffect(redraw, [redraw, scene, size, names, home, asked, under, isOrdered, drawings, jewels])
   useEffect(() => () => picture.stop(), [picture])
   useSocketView({ map, camera, scene, size, free, jewels, redraw })
 
@@ -340,6 +342,7 @@ export function PlayingTreeMap(props: {
           className={under && (!path.clickable || clicks.on(under)) ? 'over-point' : ''}
           {...hand}
         />
+        {names.layer}
         <span ref={lit} className="pl-lit" aria-hidden="true">
           <i />
           <b />

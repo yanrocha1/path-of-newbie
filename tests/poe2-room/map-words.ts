@@ -28,6 +28,8 @@ declare global {
 /** Keeps, for each frame, what is written and drawn on a map and where, from the canvas itself. */
 export async function watchMap(page: Page): Promise<void> {
   await page.addInitScript(() => {
+    /** Of the drawing Playing has of the whole tree. */
+    const WHOLE = 1600
     const kept = new WeakMap<HTMLCanvasElement, Drawn>()
     const of = (canvas: HTMLCanvasElement): Drawn => {
       const old = kept.get(canvas)
@@ -48,8 +50,35 @@ export async function watchMap(page: Page): Promise<void> {
       }
     }
     const { clearRect, fillText, drawImage } = pen
+    const wide = Object.getOwnPropertyDescriptor(HTMLCanvasElement.prototype, 'width')!
+    Object.defineProperty(HTMLCanvasElement.prototype, 'width', {
+      ...wide,
+      set(this: HTMLCanvasElement, value: number) {
+        // Nothing is left on it.
+        kept.delete(this)
+        wide.set!.call(this, value)
+      }
+    })
     pen.clearRect = function (...box) {
-      kept.delete(this.canvas)
+      const [from, to] = [
+        place(this, box[0], box[1]),
+        place(this, box[0] + box[2], box[1] + box[3])
+      ]
+      const { width, height } = this.canvas
+      const isAll =
+        from.x <= 0 &&
+        from.y <= 0 &&
+        to.x >= width / devicePixelRatio - 1 &&
+        to.y >= height / devicePixelRatio - 1
+      const drawn = kept.get(this.canvas)
+      if (isAll || !drawn) {
+        kept.delete(this.canvas)
+      } else {
+        const stays = ({ x, y }: { x: number; y: number }): boolean =>
+          x < from.x || x >= to.x || y < from.y || y >= to.y
+        drawn.words = drawn.words.filter(stays)
+        drawn.dots = drawn.dots.filter(stays)
+      }
       clearRect.apply(this, box)
     }
     pen.fillText = function (text, x, y, ...rest) {
@@ -102,12 +131,13 @@ export async function watchMap(page: Page): Promise<void> {
         source instanceof HTMLCanvasElement &&
         !source.isConnected &&
         // Not a small drawing made once.
-        source.width > this.canvas.width
+        source.width >= Math.min(this.canvas.width, WHOLE)
       ) {
         const copied = kept.get(source)
         const [x, y, wide] = numbers as [number, number, number, number]
         const grown = (wide * devicePixelRatio) / source.width
-        own.isCopy = true
+        // Playing puts its sharp drawing where it was made.
+        own.isCopy ||= x !== 0 || y !== 0 || Math.abs(grown - 1) > 0.001
         copied?.words.forEach((word) =>
           own.words.push({
             ...word,
@@ -121,17 +151,27 @@ export async function watchMap(page: Page): Promise<void> {
           own.dots.push({ x: x + dot.x * grown, y: y + dot.y * grown, reach: dot.reach * grown })
         )
       }
+      if (numbers.length === 2 && source instanceof HTMLCanvasElement && !source.isConnected) {
+        // A strip of the drawing of Playing.
+        const [x, y] = numbers as [number, number]
+        kept
+          .get(source)
+          ?.dots.forEach((dot) => own.dots.push({ ...dot, x: x + dot.x, y: y + dot.y }))
+      }
       drawImage.apply(this, all)
     }
     window.mapFrames = []
     const look = (): void => {
-      const map = document.querySelector<HTMLCanvasElement>('.mr-map > canvas')
+      const map = document.querySelector<HTMLCanvasElement>(':is(.mr-map, .pl-map) > canvas')
       const over = document.querySelector<HTMLElement>('.map-seals')
-      const layer = over?.querySelector('canvas')
-      if (map && over && layer) {
+      if (map && over) {
         const [drawn, seen] = [of(map), Number(getComputedStyle(over).opacity)]
         const box = map.getBoundingClientRect()
-        const seals = [...over.querySelectorAll<HTMLElement>('[data-seal]')]
+        const seals = [
+          ...document.querySelectorAll<HTMLElement>(
+            '.map-seals > [data-seal], .pl-sets > :is(button, span)'
+          )
+        ]
           .filter((seal) => seal.style.visibility === 'visible')
           .map((seal): Word => {
             const own = seal.getBoundingClientRect()
@@ -142,13 +182,26 @@ export async function watchMap(page: Page): Promise<void> {
               y: own.y + own.height / 2 - box.y,
               wide: own.width / 2,
               tall: own.height / 2,
-              seen
+              seen: seen * Number(getComputedStyle(seal).opacity)
             }
           })
+        const onLayer = [...over.querySelectorAll('canvas')].flatMap((picture) => {
+          const moved = picture.getBoundingClientRect()
+          return (
+            moved.width > 0 && getComputedStyle(picture).maskImage === 'none'
+              ? of(picture).words
+              : []
+          ).map((word) => ({
+            ...word,
+            x: word.x + moved.x - box.x,
+            y: word.y + moved.y - box.y,
+            seen
+          }))
+        })
         window.mapFrames.push({
           at: performance.now(),
           isMoving: drawn.isCopy,
-          words: [...drawn.words, ...of(layer).words.map((word) => ({ ...word, seen })), ...seals],
+          words: [...drawn.words, ...onLayer, ...seals],
           dots: drawn.dots,
           next: drawn.isCopy ? (drawn.direct[0] ?? null) : null
         })

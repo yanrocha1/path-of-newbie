@@ -16,6 +16,12 @@ const SIZES = [
  *  the wheel over the map before the picture. */
 const SCREENS = {
   jogando: { page: 'screens/approved-screens:playing', approved: 'jogando', small: 'jogando-1093' },
+  'jogando-perto': {
+    page: 'screens/approved-screens:playing',
+    approved: 'jogando',
+    small: 'jogando-1093',
+    closer: 3
+  },
   chat: { page: 'screens/approved-screens:playingWithChat', approved: 'chat' },
   'sem-ia': { page: 'screens/approved-screens:playingWithoutAi', approved: 'sem-ia' },
   build: { page: 'screens/approved-screens:build', approved: 'build', small: 'build-1093' },
@@ -101,8 +107,8 @@ await Promise.all(
           await page.mouse.wheel(0, -100)
           await page.waitForTimeout(150)
         }
-        // Off the map, so that no hint is over it.
-        await page.mouse.move(size.width * 0.87, size.height * 0.7)
+        // On the empty part of the bar, so that no hint is over the page.
+        await page.mouse.move(size.width * 0.72, 8)
         await page.waitForTimeout(600)
       }
       const picture = size.width < 1200 && small ? small : approved

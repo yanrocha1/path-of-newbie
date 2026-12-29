@@ -4,8 +4,7 @@ import { createRoot } from 'react-dom/client'
 import { afterEach, expect, it, vi } from 'vitest'
 import { usePoe2Preferences } from '../preferences/preferences-store'
 import { BuildScreen } from '../screens/BuildScreen'
-import { Resistances } from '../screens/Resistances'
-import { Vitals } from '../screens/Vitals'
+import { FurtherNumbers, Vitals } from '../screens/Vitals'
 import { stageKey, useCalculated } from './calculated'
 import { importDroppedBuild, useBuild } from './current-build'
 
@@ -76,7 +75,7 @@ const numbers = (): string =>
   shown(
     <>
       <Vitals />
-      <Resistances />
+      <FurtherNumbers />
     </>
   )
 

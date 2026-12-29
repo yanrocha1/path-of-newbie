@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import type { Poe2Build } from '../../../../shared/poe2/build'
 import { reachOfSource } from '../../../../shared/poe2/build/build-parts'
 import { begunPhaseChange, nextPhaseChange } from '../../../../shared/poe2/live/phase-change'
-import { moreParts } from '../bring/bring-parts'
+import { moreParts } from '../bring/kept-parts'
 import { useBring } from '../bring/bring-state'
 import { useGameWords } from '../game-tip/use-game-words'
 import { useText, type TextKey } from '../i18n/use-text'
@@ -13,7 +13,6 @@ import { useAhead } from './ahead-store'
 import { aheadWords } from './ahead-words'
 import { answeredOnce } from './answered-once'
 import { useIsOther, useShownBuild } from './played'
-import '../styles/poe2-parts.css'
 
 /** How many levels before it the person hears of what comes. */
 const LEVELS_BEFORE = 2

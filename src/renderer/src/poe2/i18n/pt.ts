@@ -30,6 +30,7 @@ import { ptSessionHelp } from './pt-session-help'
 import { ptShopping } from './pt-shopping'
 import { ptTree } from './pt-tree'
 import { ptWindows } from './pt-windows'
+import { ptSystem } from './pt-system'
 import { ptWishes } from './pt-wishes'
 
 export const pt = {
@@ -65,13 +66,12 @@ export const pt = {
   ...ptShopping,
   ...ptTree,
   ...ptWindows,
+  ...ptSystem,
   ...ptWishes,
   example: 'exemplo',
-  close: 'Fechar',
   back: 'Voltar',
   next: 'Continuar',
   secondScreen: 'Segunda tela',
-  soonTitle: 'Ainda não está pronto',
   prefLanguage: 'Idioma',
   withSpoilers: 'Com spoilers',
   withoutSpoilers: 'Sem spoilers',
@@ -79,16 +79,12 @@ export const pt = {
   build: 'Build',
   tree: 'Árvore',
   atlas: 'Atlas',
-  shop: 'Compras',
+  shop: 'O que melhorar',
+  shopShort: 'Melhorar',
   web: 'Navegador',
   chat: 'Conversa',
-  step: 'Passo {n} de {total}',
-  setupLanguage: 'Qual é seu idioma?',
-  setupSpoilers: 'Quer evitar spoilers?',
-  setupAi: 'Escolha sua IA',
-  setupCharacter: 'Traga sua build',
-  noSpoilersHint: 'Ocultar nomes e surpresas do jogo.',
-  spoilersHint: 'Permitir detalhes do jogo nas respostas.',
+  setupAi: 'Escolha *sua IA*',
+  setupCharacter: 'Traga *sua build*',
   aiNotice:
     'As IAs grátis são por tempo limitado, e algumas guardam as conversas para melhorar. Não escreva dados pessoais.',
   useExample: 'Usar personagem de exemplo',
@@ -126,7 +122,6 @@ export const pt = {
   zoomIn: 'Aumentar',
   zoomOut: 'Diminuir',
   askAi: 'Pergunte à IA…',
-  send: 'Enviar',
   stop: 'Parar',
   sendRefused: 'Sua mensagem não foi enviada. Espere um instante e tente de novo.',
   voiceSpeak: 'Falar em vez de escrever',
@@ -238,7 +233,6 @@ export const pt = {
   passwordTitle: 'Sua senha fica com você',
   passwordText:
     'Você entra na conta na página oficial da IA, no seu navegador. Este app nunca pede, vê ou guarda sua senha.',
-  setupChangeLater: 'Você pode mudar de ideia depois em Ajustes.',
   done: 'Pronto',
   showPiece: '{piece}, número {n}. Mostrar na tela',
   yourBuild: 'Sua build',
@@ -247,7 +241,6 @@ export const pt = {
   readingBuild: 'Lendo sua build…',
   buildReady: 'Pronto: {name}, nível {n}.',
   useMyBuild: 'Voltar para a minha build',
-  changeBuild: 'Trocar build',
   buildFrom: 'Lida de {from} em {date}',
   pastedCode: 'um código colado',
   buildInvalid:
@@ -276,7 +269,7 @@ export const pt = {
   after: 'Depois',
   undo: 'Desfazer',
   thinking: 'Pensando…',
-  textSizeKeys: 'Também com Ctrl e + ou −.',
+  textSizeKeys: 'Também com Ctrl e + ou −; Ctrl e 0 volta a 100%.',
   hidePanel: 'Esconder o painel da direita',
   showPanel: 'Mostrar o painel',
   resizeChat: 'Arraste para mudar a largura. Dois cliques voltam ao normal.',

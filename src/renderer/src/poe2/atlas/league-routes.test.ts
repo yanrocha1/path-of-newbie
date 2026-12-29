@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, expect, it } from 'vitest'
+import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { planSteps } from '../../../../shared/poe2/atlas'
 import { routeIn } from '../../../../shared/poe2/atlas-tools/route-receipt'
 import { useLive } from '../live/live-store'
@@ -169,6 +169,35 @@ it('never loses a drawn route when another build has the same one in use', () =>
   expect(currentAtlas().route).toBe(shared)
   expect(steps(ONE!)).toEqual([])
   expect(listed('of the monk')).not.toEqual([])
+})
+
+it('knows the last route chosen also when two were chosen in the same millisecond', () => {
+  vi.useFakeTimers({ toFake: ['Date'], now: Date.parse('2026-01-01T00:00:00Z') })
+  try {
+    makeByApp(TWO!)
+    show(RANGER, ALL)
+    makeByApp(ONE!)
+    const last = currentAtlas().route
+    show(MONK, ALL)
+    expect(currentAtlas().route).toBe(last)
+  } finally {
+    vi.useRealTimers()
+  }
+})
+
+it('knows the last route chosen also when the clock went back between the two', () => {
+  vi.useFakeTimers({ toFake: ['Date'], now: Date.parse('2026-01-02T00:00:00Z') })
+  try {
+    makeByApp(TWO!)
+    vi.setSystemTime(Date.parse('2026-01-01T00:00:00Z'))
+    show(RANGER, ALL)
+    makeByApp(ONE!)
+    const last = currentAtlas().route
+    show(MONK, ALL)
+    expect(currentAtlas().route).toBe(last)
+  } finally {
+    vi.useRealTimers()
+  }
 })
 
 it('never loses a drawn route, whatever is done with three builds', () => {

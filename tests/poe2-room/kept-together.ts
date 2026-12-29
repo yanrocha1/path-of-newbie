@@ -4,12 +4,12 @@ type Kept = { readonly where: string; readonly why: string }
 export const KEPT_TOGETHER: readonly Kept[] = [
   { where: '.choices', why: 'One choice in one frame: only one of its parts is on.' },
   {
-    where: '.tree-map .tools, .map .tools',
-    why: 'Less, fit and more are one zoom control in one frame.'
-  },
-  {
     where: '.pl-map',
     why: 'The numbers sit on the points of the drawing, wherever the tree has them.'
+  },
+  {
+    where: '.po-skills',
+    why: 'A skill and its supports are one list to read: each only opens its hint.'
   },
   {
     where: '.status-notice:has(.phase-change)',
@@ -21,9 +21,12 @@ export const KEPT_TOGETHER: readonly Kept[] = [
 export const MARKS: readonly Kept[] = [
   { where: '.class-art, .setup-art', why: 'The painting is behind the words, not beside them.' },
   {
-    where: '.pl-spot, mark, .check-band > strong, .set-marks > i',
+    where: '.pl-spot, mark, .check-band > strong',
     why: 'A number in its circle.'
   },
+  { where: '.lv-traveller', why: 'The painting of who walks, over the road and never pressed.' },
+  { where: '.po-piece-mark', why: 'A label of one word, over the drawing of the piece.' },
+  { where: '.poe2-tip', why: 'The name of a symbol, over whatever is beside it.' },
   { where: '.example-tag, .gem em, [data-slot="badge"]', why: 'A label of one or two words.' },
   { where: '.point-label', why: 'The name of one point of the tree, in one line, as a label.' },
   { where: '.pretend-game', why: 'The game, which the answer is over on purpose.' },
@@ -34,7 +37,7 @@ export const MARKS: readonly Kept[] = [
   { where: 'kbd', why: 'A key of the keyboard, as it is drawn on it.' },
   { where: '.pl-fix > em', why: 'The darkness of the page behind the word, over the painting.' },
   {
-    where: '.brandbar, .tab-band, .chat-list, .profile-bar',
+    where: '.shell-top, .tab-band, .chat-list, .po-bar',
     why: 'The parts of the window itself: they touch, with one line between them.'
   }
 ]

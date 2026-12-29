@@ -20,8 +20,10 @@ import { Full, pause, prepare, type Story } from '../playing/pretend-app.fixture
 import { pretendAlso } from '../playing/pretend-main.fixture-data'
 import { usePoe2Preferences } from '../preferences/preferences-store'
 import { Poe2Shell } from '../shell/Poe2Shell'
+import { openTab } from '../shell/shell-place'
 import { arrived } from './bring-flow'
-import { confirmOrder, editParts, finishParts, joinKept, sameGuide, trayTakes } from './bring-parts'
+import { confirmOrder, finishParts, sameGuide, trayTakes } from './bring-parts'
+import { editParts, joinKept } from './kept-parts'
 import { useBring } from './bring-state'
 import { answerBring, startBring } from './bring-store'
 
@@ -33,6 +35,26 @@ const PHASES = [
   ['Meio do caminho', 82, 109],
   ['Final', 90, 122]
 ] as const
+
+type Of = 'pt' | 'en'
+/** The guide of the approved picture: one of its five phases was not downloaded yet. */
+const APPROVED_PAGE = 'maxroll.gg/poe2/build-guides/voidbound-lich'
+const APPROVED_PHASES = [
+  [1, 30, { pt: 'Começo', en: 'Start' }],
+  [31, 52, { pt: 'Meio da campanha', en: 'Mid campaign' }],
+  [53, 67, null],
+  [68, 84, { pt: 'Primeiros mapas', en: 'First maps' }],
+  [85, 100, { pt: 'Build pronta', en: 'Finished build' }]
+] as const
+const line = (width: string, height = 10): string =>
+  `<i style="display:block;width:${width};height:${height}px;margin:10px 0;background:#cfc9c4"></i>`
+const approvedGuide = (of: Of): string => {
+  const say = of === 'pt' ? ['Baixe cada fase', 'Nível', 'a'] : ['Get each phase', 'Level', 'to']
+  return `<div style="height:100%;box-sizing:border-box;padding:24px 28px;overflow:hidden;font:600 14px/1.5 sans-serif;color:#2a2522;background:#e8e4dc">
+<b style="font-size:23px">Voidbound Lich</b>${line('92%')}${line('84%')}${line('60%')}${line('100%', 120)}${line('88%')}<p style="font-size:16px">${say[0]}</p>
+${APPROVED_PHASES.map(([from, to]) => `<p style="margin:6px 0;padding:10px 14px;background:#dad5cb">${say[1]} ${from} ${say[2]} ${to}</p>`).join('')}</div>`
+}
+let shownGuide = ''
 
 const GUIDE = `<div style="height:100%;font:16px/1.6 sans-serif;color:#d8dde6;background:#1c2430">
 <div style="padding:26px 34px"><h1>Bruxa do Brejo</h1><p>Guia inventado, só para esta foto.</p>
@@ -169,7 +191,7 @@ function showGuideInPages(): void {
     for (const page of document.querySelectorAll('webview:empty')) {
       // No iframe: one taken out while it loads leaves the check waiting for ever.
       const site = document.createElement('div')
-      site.attachShadow({ mode: 'open' }).innerHTML = GUIDE
+      site.attachShadow({ mode: 'open' }).innerHTML = shownGuide || GUIDE
       site.style.cssText = 'width:100%;height:100%'
       page.append(site)
       setTimeout(() => page.dispatchEvent(new Event('did-stop-loading')), 60)
@@ -198,6 +220,50 @@ const scene = (story: Scene): ReturnType<typeof defineFixture> =>
     )
   })
 
+const approvedParts = (of: Of): PartFacts[] =>
+  APPROVED_PHASES.flatMap(([from, to, name], at) =>
+    name
+      ? [
+          facts(0, {
+            id: `phase-${at}`,
+            name: name[of],
+            file: `${of === 'pt' ? 'fase' : 'phase'}-${at + 1}.build`,
+            guide: APPROVED_PAGE,
+            ascendancy: 'Lich',
+            points: 20 + at * 24,
+            nameLevel: from,
+            lastLevel: to
+          })
+        ]
+      : []
+  )
+const approvedBring = (language: Of): ReturnType<typeof defineFixture> =>
+  scene({
+    tab: 'build',
+    language,
+    withoutAi: true,
+    came: approvedParts(language),
+    run: async () => {
+      shownGuide = approvedGuide(language)
+      startBring()
+      await answerBring(`https://${APPROVED_PAGE}`)
+      await trayTakes({ ids: approvedParts(language).map(({ id }) => id), refused: 0 })
+    }
+  })
+export const bringBuild = approvedBring('pt')
+export const bringBuildEnglish = approvedBring('en')
+/** The Build tab before there is one, and the same screen in the first run. */
+export const noBuild = scene({ tab: 'build', withoutAi: true })
+export const noBuildEnglish = scene({ tab: 'build', language: 'en' })
+/** The same tab, with phases that came and were left for later. */
+const left = { came: [facts(0), facts(1), facts(2)], tab: 'build', withoutAi: true } as const
+const leave = async (): Promise<void> => {
+  await arriving([0, 1, 2])
+  openTab('build')
+}
+export const noBuildWaiting = scene({ ...left, run: leave })
+export const noBuildWaitingEnglish = scene({ ...left, language: 'en', run: leave })
+
 async function guideOpen(): Promise<void> {
   startBring()
   await answerBring(`https://${PAGE}`)
@@ -207,7 +273,7 @@ async function arriving(ids: readonly number[]): Promise<void> {
   await trayTakes({ ids: ids.map((at) => `phase-${at}`), refused: 0 })
 }
 
-/** The conversation folds what it has to say into one line. */
+/** The notices fold what they have to say into one line. */
 const openNotice = async (): Promise<void> => {
   await pause()
   const lines = [...document.querySelectorAll('button')]
@@ -216,21 +282,39 @@ const openNotice = async (): Promise<void> => {
 
 const three = { came: [facts(0), facts(1), facts(2)], run: () => arriving([0, 1, 2]) }
 /** Three of the five phases of the list, with the guide beside. */
-export const threeOfFive = scene({ ...three, tab: 'web', chatting: true })
-export const threeOfFiveEnglish = scene({ ...three, tab: 'web', chatting: true, language: 'en' })
+export const threeOfFive = scene({ ...three, tab: 'build' })
+export const threeOfFiveEnglish = scene({ ...three, tab: 'build', language: 'en' })
 export const threeOfFiveFirstRun = scene({
   ...three,
   over: 'first-use',
   run: async () => {
-    for (let at = 0; at < 4; at++) {
-      document.querySelector<HTMLElement>('.setup-copy .primary, .primary')?.click()
-      await pause()
-    }
+    document.querySelector<HTMLElement>('.setup-two > button:last-child')?.click()
+    await pause()
     await arriving([0, 1, 2])
   }
 })
+/** The whole list in a low window: what goes on stays in sight. */
+export const fiveFirstRun = scene({
+  over: 'first-use',
+  came: [facts(0), facts(1), facts(2), facts(3), facts(4)],
+  run: async () => {
+    document.querySelector<HTMLElement>('.setup-two > button:last-child')?.click()
+    await pause()
+    await arriving([0, 1, 2, 3, 4])
+  }
+})
+export const orderFirstRun = scene({
+  over: 'first-use',
+  came: [facts(0), facts(1), facts(2, { nameLevel: null }), facts(3), facts(4)],
+  run: async () => {
+    document.querySelector<HTMLElement>('.setup-two > button:last-child')?.click()
+    await pause()
+    await arriving([0, 1, 2, 3, 4])
+    await finishParts()
+  }
+})
 /** What the conversation teaches, before the first one. */
-export const teaching = scene({ tab: 'web', chatting: true, run: guideOpen })
+export const teaching = scene({ tab: 'build', run: guideOpen })
 
 const unsure = {
   came: [
@@ -245,8 +329,8 @@ const unsure = {
     await finishParts()
   }
 }
-export const order = scene({ ...unsure, tab: 'web', chatting: true })
-export const orderEnglish = scene({ ...unsure, tab: 'web', chatting: true, language: 'en' })
+export const order = scene({ ...unsure, tab: 'build' })
+export const orderEnglish = scene({ ...unsure, tab: 'build', language: 'en' })
 
 const finals = [
   facts(0),
@@ -254,8 +338,7 @@ const finals = [
   facts(4, { id: 'phase-5', name: 'Final caro', points: 124 })
 ]
 export const either = scene({
-  tab: 'web',
-  chatting: true,
+  tab: 'build',
   came: finals,
   run: async () => {
     await arriving([0, 4, 5])
@@ -268,9 +351,9 @@ const came = async (): Promise<void> => {
   useBring.setState({ lines: [] })
   arrived()
 }
-export const joined = scene({ tab: 'build', chatting: true, has: [0, 1, 2, 3, 4], run: came })
+export const joined = scene({ tab: 'build', has: [0, 1, 2, 3, 4], run: came })
 const start = { has: [0], reach: { level: 20, isSure: true } } as const
-export const onlyPart = scene({ ...start, tab: 'build', chatting: true, run: came })
+export const onlyPart = scene({ ...start, tab: 'build', run: came })
 export const onlyPartEnglish = scene({
   ...start,
   tab: 'build',
@@ -294,7 +377,7 @@ const coming = {
 } as const
 export const phaseComing = scene(coming)
 export const phaseComingEnglish = scene({ ...coming, language: 'en' })
-export const edit = scene({ tab: 'build', chatting: true, has: [0, 1, 2, 3, 4], run: editParts })
+export const edit = scene({ tab: 'build', has: [0, 1, 2, 3, 4], run: editParts })
 
 const site = { kind: 'guide', from: 'maxroll.gg' } as const
 const apart = PHASES.slice(0, 3).map(([name], at) =>
@@ -333,8 +416,7 @@ const twoGuides = [
   )
 ]
 const mixed = {
-  tab: 'web',
-  chatting: true,
+  tab: 'build',
   came: twoGuides,
   run: () => arriving([0, 1, 2, 3, 4]).then(finishParts)
 } as const

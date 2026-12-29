@@ -1,59 +1,41 @@
 /* A page the AI made, told in the conversation. */
 .doc-card {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 12px;
+  gap: var(--poe2-space-1) var(--poe2-space-2);
   max-width: 460px;
-  min-height: 60px;
-  margin-block: 16px;
-  padding: 10px 12px 10px 14px;
-  border: 1px solid var(--poe2-frame);
-  background: var(--poe2-surface);
+  margin-block: var(--poe2-space-3);
+  padding: var(--poe2-space-2) var(--poe2-space-3);
+  background: var(--poe2-raised);
   color: var(--poe2-text);
-  font-size: 15px;
+  font: var(--poe2-letter-2);
 }
 .doc-card[data-state='gone'] {
-  border-color: var(--poe2-line);
-  background: none;
+  background: color-mix(in srgb, var(--poe2-raised) 50%, transparent);
   color: var(--poe2-quiet);
 }
 .doc-card > :is(.icon, .poe2-ember) {
   flex: none;
 }
+/* In a narrow conversation the buttons go under the name, which is read whole. */
 .doc-card > span:not(.poe2-ember) {
   display: grid;
-  flex: 1;
-  gap: 2px;
+  flex: 1 1 9em;
+  gap: var(--poe2-space-0);
   min-width: 0;
 }
 .doc-card b {
   overflow: hidden;
-  font: 550 17px/1.3 var(--poe2-title-font);
+  font: var(--poe2-title-1);
   font-variant-numeric: normal;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 .doc-card small {
   color: var(--poe2-muted);
-  font-size: 13.5px;
+  font: var(--poe2-letter-1);
 }
 .doc-card[data-state='gone'] small {
   color: inherit;
-}
-.doc-card button {
-  flex: none;
-  min-height: 36px;
-  padding: 0 14px;
-  border: 1px solid var(--poe2-frame);
-  color: var(--poe2-focus);
-  font-weight: 600;
-  cursor: pointer;
-}
-.doc-card button:hover {
-  border-color: var(--poe2-hot);
-  background: var(--poe2-tint);
-}
-.doc-card button:focus-visible {
-  outline: 2px solid var(--poe2-focus);
-  outline-offset: 2px;
 }

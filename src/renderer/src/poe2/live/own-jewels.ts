@@ -16,7 +16,7 @@ import { useCopiedItem } from '../copied-item/copied-item-store'
 import { itemName } from '../game-tip/item-tip'
 import { useGameWords } from '../game-tip/use-game-words'
 import { useTipWriter } from '../game-tip/use-tip-view'
-import { showPanel, useShellPlace } from '../shell/shell-place'
+import { openTab } from '../shell/shell-place'
 import { treeOf, useTreeData } from '../tree/use-tree-data'
 import { useLive } from './live-store'
 import { takeJewelOut, undoWear, useOwnPieces, wearCopied } from './own-pieces-store'
@@ -194,8 +194,7 @@ function showSockets(): void {
     version === TREE_NOW &&
     !useCharacter.getState().game?.elsewhere
   useTreeView.setState({ mine: true })
-  useShellPlace.setState({ tab: isTheirs ? 'playing' : 'tree', view: 'tabs', chatting: false })
-  showPanel()
+  openTab(isTheirs ? 'playing' : 'tree')
 }
 
 /** "I'm wearing it", of a jewel: straight to the one empty socket, or the person chooses it. */
@@ -319,7 +318,7 @@ export function useJewelsView(): PlayingJewels {
         socket,
         drawn,
         name: itemName(item, { words }),
-        tip: write({ kind: 'item', item, worn: true })
+        tip: write({ kind: 'item', item, worn: true, mine: true })
       })),
     [mine, words, write]
   )

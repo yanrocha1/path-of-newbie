@@ -10,6 +10,7 @@ import {
   type OwnPlace,
   type WeaponPass
 } from '../../../shared/poe2/live'
+import { tellSwapsOfPieces } from '../swap/swap-told'
 import type { LiveDesk } from './live-desk-type'
 import { onlyApp, quietly } from './live-ipc-guards'
 import { socketsOf } from './own-jewels'
@@ -47,6 +48,7 @@ export function registerPiecesHandlers({
   readonly told: (...righted: readonly Righted[]) => Promise<OwnPieces>
   readonly showApp: () => void
 }): void {
+  tellSwapsOfPieces(() => pieces.state())
   /** What was pressed is about the character on the screen then: the game may have shown another one
    *  a moment before, and nothing of that one may change. */
   const isStill = (raw: unknown): boolean => {

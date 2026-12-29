@@ -1,8 +1,6 @@
-import { useLayoutEffect, useRef, useState } from 'react'
 import type { PlayingTree } from '../../../../shared/poe2/windows/playing'
 import type { Poe2Texts } from '../i18n/texts'
 import { isCountToAsk } from './count-to-ask'
-import { moveOnce } from '../motion/motion'
 import type { PlayingPart } from './playing-part'
 import { PointsCount } from './PointsCount'
 
@@ -20,71 +18,16 @@ function wayTo({ t }: Poe2Texts, tree: PlayingTree): readonly [string, string] {
     return ['', t('playAllTaken')]
   }
   const phase = goal === null ? undefined : stages[goal]?.name
-  const points = t(left === 1 ? 'playPointWord' : 'playPointsWord')
   const until =
     phase === undefined
       ? t('playUntilWhole')
       : goal === stage
         ? t('playUntilFilled', { phase })
         : t('playUntilNext')
-  return [t(left === 1 ? 'playLeftOne' : 'playLeft', { n: left }), `${points} ${until}`]
+  return [t(left === 1 ? 'playLeftOne' : 'playLeft', { n: left }), until]
 }
 
-const RADIUS = 47
-/** Of a hundred: the last piece begins under the rest, so that no seam shows between them. */
-const SEAM = 0.4
-
-function Arc({ from, to }: { from: number; to: number }): React.JSX.Element | null {
-  return to > from ? (
-    <circle
-      className="done"
-      cx="50"
-      cy="50"
-      r={RADIUS}
-      pathLength={100}
-      strokeDasharray={`${to - from} 100`}
-      strokeDashoffset={-from}
-    />
-  ) : null
-}
-
-/** `done` goes from 0 to 1. What changed is a piece of its own, which turns out from under the rest
- *  until it is in its place. */
-function Ring({ done }: { done: number }): React.JSX.Element {
-  const [way, setWay] = useState({ from: done, to: done })
-  if (way.to !== done) {
-    setWay({ from: way.to, to: done })
-  }
-  const change = way.to - way.from
-  const least = Math.min(way.from, way.to)
-  // A piece longer than the rest would show at its other end: then the ring is simply drawn anew.
-  const isPiece = change !== 0 && Math.abs(change) <= least
-  const rest = (isPiece ? way.to - Math.abs(change) : way.to) * 100
-  const piece = useRef<SVGSVGElement>(null)
-  useLayoutEffect(() => {
-    if (isPiece) {
-      moveOnce(
-        piece.current,
-        [{ transform: `rotate(${-90 - change * 360}deg)` }, { transform: 'rotate(-90deg)' }],
-        { duration: 520 }
-      )
-    }
-  }, [way, isPiece, change])
-  return (
-    <>
-      <svg viewBox="0 0 100 100" aria-hidden="true">
-        <circle cx="50" cy="50" r={RADIUS} />
-        <Arc from={0} to={rest} />
-      </svg>
-      <svg ref={piece} viewBox="0 0 100 100" aria-hidden="true">
-        {isPiece ? <Arc from={Math.max(0, rest - SEAM)} to={way.to * 100} /> : null}
-      </svg>
-    </>
-  )
-}
-
-/** Two of the three things worth knowing while playing: the points spent, in a ring that shows how
- *  far the build is from its next stage. */
+/** The points spent, over a line that shows how far the build is from its next stage. */
 export function PlayingProgress(
   props: PlayingPart & { time?: React.ReactNode }
 ): React.JSX.Element | null {
@@ -105,21 +48,23 @@ export function PlayingProgress(
     <PointsCount {...props} tree={tree}>
       {({ number, fix }) => (
         <>
-          <div className="pl-ring">
-            <Ring done={done} />
-            {number}
-            <small>
+          <div className="pl-count">
+            <span>
+              {number}{' '}
               {texts.t(
                 isGuessed ? 'playEstimated' : count === 1 ? 'playPointWord' : 'playPointsWord'
               )}
-            </small>
-          </div>
-          <div>
+            </span>
             {until ? (
               <p className="pl-way">
                 {missing ? <b>{missing}</b> : null} {until}
               </p>
             ) : null}
+          </div>
+          <div className="pl-bar" aria-hidden="true">
+            <i style={{ width: `${done * 100}%` }} />
+          </div>
+          <div className="pl-more">
             {fix}
             {props.time}
             {canFollow ? (

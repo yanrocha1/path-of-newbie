@@ -11,6 +11,9 @@ export type PictureKey = `${PictureKind}:${string}`
  *  each later than the last. Main still has the last word on asking the site. */
 export const PICTURE_AGAIN_MS: readonly number[] = [3, 6, 12, 24].map((minutes) => minutes * 60_000)
 
+/** Ends the address of a picture that is a square with no transparent edge, and not a stone. */
+export const SKILL_DRAWING = '#skill'
+
 const LONGEST_KEY = 120
 
 const isPictureKey = (raw: unknown): raw is PictureKey =>

@@ -1,7 +1,6 @@
 import { useLayoutEffect, useRef, useState } from 'react'
 import type { Poe2Texts } from '../i18n/texts'
 import type { TreePoint } from './tree-scene'
-import '../styles/poe2-point-clicks.css'
 
 /** What a click on a point does: the person takes it, lets it go, or opens a socket of theirs. */
 export type PointClick = 'take' | 'drop' | 'socket'

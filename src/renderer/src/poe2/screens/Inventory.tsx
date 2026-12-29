@@ -1,14 +1,14 @@
 import { useMemo, useRef } from 'react'
 import { ITEM_SLOTS, type ItemSlot } from '../../../../shared/poe2/highlight-targets'
+import { isBothHands } from '../../../../shared/poe2/live'
 import type { GearOf } from '../../../../shared/poe2/windows/playing-gear'
-import { useCheckUp } from '../check-up/use-check-up'
-import { usePlannerPlan } from '../build/author-notes'
 import { useBeltPlaces } from '../build/belt-places'
 import type { GearView } from '../build/gear-view'
 import { useGoalItems } from '../build/goal-items'
 import { useOwnItems } from '../build/own-items'
 import type { ShownItem } from '../build/shown-item'
 import { useCheckedClass } from '../check-up/check-light'
+import { useCheckUp } from '../check-up/use-check-up'
 import { AuthorMark } from '../game-tip/AuthorMark'
 import { closeTip } from '../game-tip/tip-store'
 import { useTipAnchor } from '../game-tip/use-tip-anchor'
@@ -16,119 +16,99 @@ import { HighlightMark } from '../highlight/HighlightMark'
 import { useHighlightNumber } from '../highlight/highlight-store'
 import { useText } from '../i18n/use-text'
 import { useNewPiece } from '../motion/use-new-piece'
-import { ToChangeMark } from './ToChangeMark'
+import { Icon } from '../shell/Icon'
 import { SymbolLight } from '../shell/LivingIcon'
 import { PieceFigure } from '../shell/PieceFigure'
-import '../styles/poe2-gear.css'
+import { PiecePlaces } from '../system/PiecePlaces'
 
-/** With one, pressing or pointing at a piece brings it there instead of opening a window. */
+/** The piece being compared beside the board; pressing another one brings it there. */
 export type PieceFocus = {
   slot: ItemSlot | null
   onFocus: (slot: ItemSlot) => void
-  /** Pressed, when there is more to say of it than its hint, which would cover the answer. */
-  onOpen?: (slot: ItemSlot) => void
 }
 
-/** Crossing a piece on the way to another place is not pointing at it. */
-const POINTING_MS = 140
-
-/** In the game's own arrangement, with no figure in the middle. */
 const PLACES = [
   'weapon',
   'helmet',
   'amulet',
   'offhand',
-  'ring1',
   'body',
-  'ring2',
+  'ring1',
   'gloves',
   'belt',
+  'ring2',
   'boots'
 ] as const satisfies readonly ItemSlot[]
+export const BELT = ITEM_SLOTS.filter((slot) => /Flask|charm/.test(slot))
 
-function usePieceHandlers(
-  slot: ItemSlot,
-  item: ShownItem,
-  focus?: PieceFocus
-): React.HTMLAttributes<HTMLElement> {
-  const wait = useRef(0)
-  const choose = (): void => focus?.onFocus(slot)
-  const tip = useTipAnchor(item.tip, { onClick: choose, onFocus: choose })
-  if (!focus) {
-    return tip
-  }
-  const { onOpen } = focus
-  return {
-    ...tip,
-    ...(onOpen && {
-      onClick: () => {
-        closeTip()
-        onOpen(slot)
-      }
-    }),
-    onPointerEnter: (event) => {
-      if (event.pointerType === 'mouse') {
-        window.clearTimeout(wait.current)
-        wait.current = window.setTimeout(choose, POINTING_MS)
-      }
-    },
-    onPointerLeave: () => window.clearTimeout(wait.current)
-  }
-}
+/** `swap`: the person's, and the build asks for another. `new` and `have`: of the build. */
+export type PieceState = 'swap' | 'new' | 'have'
+const MARK = {
+  swap: { icon: 'change', word: 'sysSwapWord', said: 'gearNotYet' },
+  new: { icon: 'new', word: 'sysNewWord', said: 'sysNew' },
+  have: { icon: 'accept', word: 'sysHaveWord', said: 'sysHave' }
+} as const
 
 /** Only an empty place: a piece has the game's hint. */
 function hintOf(item: ShownItem): string | undefined {
   return item.name === null && !item.tip ? `${item.slotName}: ${item.locked ?? ''}` : undefined
 }
 
-const lookOf = (item: ShownItem): string => item.rarity ?? (item.wanted ? 'wanted' : 'empty')
-
 /** Without a kind the drawing would be of something nobody asked for. */
 export const isEmpty = (item: Pick<ShownItem, 'name' | 'wanted' | 'kind'>): boolean =>
   item.name === null && !(item.wanted && item.kind)
 
-type PlaceProps = {
+function Place(props: {
   slot: ItemSlot
   item: ShownItem
   isOwn: boolean
-  /** The person's piece here is not yet the one the build names. */
-  isToChange: boolean
+  state: PieceState | undefined
+  /** The weapon in the other hand takes both. */
+  isTaken: boolean
   focus?: PieceFocus
-}
-
-function Place({ slot, item, isOwn, isToChange, focus }: PlaceProps): React.JSX.Element {
+}): React.JSX.Element {
+  const { slot, item, isOwn, state, isTaken, focus } = props
   const { t } = useText()
   const pointedAt = useHighlightNumber(`item:${slot}`)
-  const number = item.pointable ? pointedAt : null
+  const number = item.pointable && !isOwn ? pointedAt : null
   const lit = useCheckedClass(`item:${slot}`)
   // The check-up speaks of the build.
   const checked = isOwn ? '' : lit
-  const handlers = usePieceHandlers(slot, item, focus)
-  const chosen = focus?.slot === slot
+  const anchor = useTipAnchor(item.tip, {
+    onClick: () => focus?.onFocus(slot)
+  })
+  const mark = state && MARK[state]
+  const isChosen = focus?.slot === slot
   return (
     <button
       type="button"
       data-place={slot}
-      className={[
-        'slot',
-        slot,
-        lookOf(item),
-        chosen ? 'chosen' : '',
-        number === null ? checked : 'lit'
-      ]
-        .filter(Boolean)
-        .join(' ')}
+      data-state={state}
+      data-words={mark ? '' : undefined}
+      data-empty={item.name === null ? '' : undefined}
+      data-taken={isTaken || undefined}
+      className={`po-piece ${number === null ? checked : 'lit'}`.trim()}
+      style={BELT.includes(slot) ? undefined : { gridArea: slot }}
       disabled={item.name === null && !item.tip}
       aria-label={[
         `${item.slotName}: ${item.name ?? item.wanted ?? item.locked ?? ''}`,
-        ...(isToChange ? [t('gearNotYet')] : []),
+        ...(mark ? [t(mark.said)] : []),
         ...(item.noted ? [t('authorTip')] : []),
         ...(number === null ? [] : [t('inConversation', { n: number })])
       ].join(', ')}
-      aria-pressed={focus ? chosen : undefined}
+      aria-pressed={focus ? isChosen : undefined}
       title={hintOf(item)}
       data-gesture={item.rarity === 'unique' ? 'unique' : undefined}
-      {...handlers}
+      {...anchor}
+      // What it says at length is beside the board: its hint would cover the answer.
+      onClick={(event) => {
+        if (focus) {
+          focus.onFocus(slot)
+          closeTip()
+        } else {
+          anchor.onClick?.(event)
+        }
+      }}
     >
       <PieceFigure
         slot={slot}
@@ -136,118 +116,82 @@ function Place({ slot, item, isOwn, isToChange, focus }: PlaceProps): React.JSX.
         picture={item.picture}
         kind={item.kind}
         empty={isEmpty(item)}
-        words={<span className="slot-name">{item.shortName ?? item.wanted ?? item.slotName}</span>}
+        words={
+          item.name === null && !item.wanted ? null : (
+            <span className="bd-piece-name">{item.shortName ?? item.wanted}</span>
+          )
+        }
       />
       {item.rarity === 'unique' ? <SymbolLight /> : null}
-      {isToChange ? <ToChangeMark label={t('gearNotYet')} /> : null}
+      {mark ? (
+        <span className="po-piece-mark">
+          <Icon name={mark.icon} inherit size={14} />
+          <b>{t(mark.word)}</b>
+        </span>
+      ) : null}
       {item.noted && !item.wanted ? <AuthorMark label={t('authorTip')} /> : null}
       <HighlightMark number={number} />
     </button>
   )
 }
 
-function BeltPlace({ slot, item, isOwn, isToChange, focus }: PlaceProps): React.JSX.Element {
-  const { t } = useText()
-  const isPlanner = usePlannerPlan() !== null
-  const pointedAt = useHighlightNumber(`item:${slot}`)
-  const number = item.pointable ? pointedAt : null
-  const lit = useCheckedClass(`item:${slot}`)
-  // The check-up speaks of the build.
-  const checked = isOwn ? '' : lit
-  const handlers = usePieceHandlers(slot, item, focus)
-  const chosen = focus?.slot === slot
-  return (
-    <button
-      type="button"
-      data-place={slot}
-      className={[lookOf(item), chosen ? 'chosen' : '', number === null ? checked : 'lit']
-        .filter(Boolean)
-        .join(' ')}
-      aria-pressed={focus ? chosen : undefined}
-      disabled={item.name === null && !item.tip}
-      title={hintOf(item)}
-      {...handlers}
-    >
-      <i>
-        <PieceFigure
-          image={null}
-          picture={item.picture}
-          slot={slot}
-          kind={item.kind}
-          empty={isEmpty(item)}
-        />
-      </i>
-      {/* Why it is empty is said once, beside the pieces. */}
-      <span>
-        {item.shortName ?? item.wanted ?? (isPlanner || isOwn ? item.slotName : item.locked)}
-      </span>
-      {isToChange ? <ToChangeMark label={t('gearNotYet')} /> : null}
-      {item.noted && !item.wanted ? <AuthorMark label={t('authorTip')} /> : null}
-      <HighlightMark number={number} />
-    </button>
-  )
+type BoardProps = {
+  whose: GearOf
+  itemIn: (slot: ItemSlot) => ShownItem
+  belt: readonly ItemSlot[]
+  stateIn: (slot: ItemSlot) => PieceState | undefined
+  note?: string | null
+  focus?: PieceFocus
 }
 
-type BoardProps = { itemIn: (slot: ItemSlot) => ShownItem; focus?: PieceFocus }
-
-const NONE: GearView['toChange'] = new Set()
-
-function Board(
-  props: BoardProps & {
-    whose: GearOf
-    belt: readonly ItemSlot[]
-    toChange: GearView['toChange']
-    note?: string | null
-  }
-): React.JSX.Element {
+function Board(props: BoardProps): React.JSX.Element {
   const { t } = useText()
-  const { itemIn, focus, whose, belt, toChange, note } = props
+  const { itemIn, focus, whose, stateIn, note } = props
   const board = useRef<HTMLDivElement>(null)
   const worn = useMemo(
     () => new Map(ITEM_SLOTS.map((slot) => [slot, itemIn(slot).name] as const)),
     [itemIn]
   )
   useNewPiece(board, worn)
-  const place = (slot: ItemSlot): PlaceProps => ({
-    slot,
-    item: itemIn(slot),
-    isOwn: whose === 'own',
-    isToChange: toChange.has(slot),
-    focus
-  })
+  const other = itemIn('offhand')
+  const isTaken = isEmpty(other) && isBothHands(itemIn('weapon').kind)
+  const place = (slot: ItemSlot): React.JSX.Element => (
+    <Place
+      key={slot}
+      slot={slot}
+      item={isTaken && slot === 'offhand' ? { ...other, locked: t('gearHandTaken') } : itemIn(slot)}
+      isTaken={isTaken && slot === 'offhand'}
+      isOwn={whose === 'own'}
+      state={stateIn(slot)}
+      focus={focus}
+    />
+  )
+  // A place of the belt with nothing in it asks for nothing.
+  const belt = props.belt.filter((slot) => itemIn(slot).name !== null || itemIn(slot).noted)
   return (
     <div
       ref={board}
-      className="gear-board"
+      className="po-board bd-pieces"
       data-whose={whose}
       role="group"
       aria-label={t(whose === 'own' ? 'gearOwn' : 'gearGoal')}
     >
-      <div className="inventory">
-        {PLACES.map((slot) => (
-          <Place key={slot} {...place(slot)} />
-        ))}
-      </div>
-      <div className="flask-belt">
-        {belt.map((slot) => (
-          <BeltPlace key={slot} {...place(slot)} />
-        ))}
-        {note ? <small>{note}</small> : null}
-      </div>
+      <PiecePlaces belt={belt.length > 0 ? belt.map(place) : null}>{PLACES.map(place)}</PiecePlaces>
+      {note ? <small>{note}</small> : null}
     </div>
   )
 }
+
+const NONE = (): undefined => undefined
 
 /** The pieces the build asks for. */
 export function Inventory(props: {
   gear?: GearView
   focus?: PieceFocus
-  /** Marks the places where the person has another piece. */
-  isMarked?: boolean
+  stateIn?: BoardProps['stateIn']
 }): React.JSX.Element {
   const { t } = useText()
-  const { gear, focus, isMarked = false } = props
-  const itemIn = useGoalItems({ weaponSet: gear?.weaponSet })
+  const itemIn = useGoalItems({ weaponSet: props.gear?.weaponSet })
   const charmLimit = useCheckUp()?.facts.charms.limit ?? null
   const { slots, charmsLeftOut, maybeMore } = useBeltPlaces(charmLimit)
   const left = t(maybeMore ? 'charmsLeftOutMaybe' : 'charmsLeftOut', { n: charmsLeftOut })
@@ -256,20 +200,21 @@ export function Inventory(props: {
       whose="goal"
       itemIn={itemIn}
       belt={slots}
-      toChange={(isMarked && gear?.toChange) || NONE}
+      stateIn={props.stateIn ?? NONE}
       note={charmsLeftOut > 0 ? left : null}
-      focus={focus}
+      focus={props.focus}
     />
   )
 }
 
 /** The pieces the person wears, of those they copied in the game. */
-export function OwnInventory(props: { gear: GearView; focus?: PieceFocus }): React.JSX.Element {
-  const { gear, focus } = props
-  const itemIn = useOwnItems(gear.weaponSet)
-  const { slots } = useBeltPlaces(useCheckUp()?.facts.charms.limit ?? null)
-  const belt = ITEM_SLOTS.filter(
-    (slot) => /Flask|charm/.test(slot) && (slots.includes(slot) || itemIn(slot).name !== null)
+export function OwnInventory(props: {
+  gear: GearView
+  focus?: PieceFocus
+  stateIn: BoardProps['stateIn']
+}): React.JSX.Element {
+  const itemIn = useOwnItems(props.gear.weaponSet)
+  return (
+    <Board whose="own" itemIn={itemIn} belt={BELT} stateIn={props.stateIn} focus={props.focus} />
   )
-  return <Board whose="own" itemIn={itemIn} belt={belt} toChange={gear.toChange} focus={focus} />
 }

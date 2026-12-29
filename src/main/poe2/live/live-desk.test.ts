@@ -88,7 +88,8 @@ it('stays off for who turned it off, also when an erasing was cut short', async 
   const first = open()
   await first.start()
   await soon(() => expect(first.state().character).toMatchObject({ level: 3 }))
-  const left = await kept()
+  // The level is shown before the file is written.
+  const left = await vi.waitFor(kept, { timeout: 25_000, interval: 25 })
   await first.setOn(false)
   await writeFile(path.join(folder, 'poe2-live.json'), left)
   const findLog = vi.fn(async () => log)

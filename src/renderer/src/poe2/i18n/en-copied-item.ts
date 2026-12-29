@@ -201,6 +201,8 @@ export const enCopiedItem: Record<keyof typeof ptCopiedItem, string> = {
   copiedLevelHas: 'you: {has}',
   copiedMoreWorse: 'And {n} more things get worse.',
   copiedOneMoreWorse: 'And 1 more thing gets worse.',
+  copiedAllWorse: '{n} things get worse.',
+  copiedOneWorse: '1 thing gets worse.',
   copiedUnsure: 'One of the two items does something the calculation leaves out.',
   copiedUnread: 'A line the calculation does not read: {line}',
   copiedOneMissed:

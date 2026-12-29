@@ -1,23 +1,53 @@
 import { useEffect, useImperativeHandle, useRef, useState, type Ref } from 'react'
+import type { AtlasTree } from '../../../../../shared/poe2/atlas'
 import { useGameArt } from '../../art/game-art/GameArtImage'
+import { useTreeTip } from '../../game-tip/use-tree-tip'
 import { useText } from '../../i18n/use-text'
+import { MapZoom } from '../../map-room/MapZoom'
+import { useFree } from '../../map-room/use-free'
 import { MovingCamera } from '../../tree/moving-camera'
-import { fit, pointAt } from '../../tree/tree-camera'
+import { MovingCopy } from '../../tree/moving-copy'
+import { pointAt, type Camera, type Size } from '../../tree/tree-camera'
 import { useCanvasSize } from '../../tree/use-canvas-size'
 import { useMapFrames } from '../../tree/use-map-frames'
 import { useMapHand, ZOOM_STEP } from '../../tree/use-map-hand'
 import { MAP_AREA } from '../../tree/use-map-wheel'
-import { drawMain } from './draw-main'
-import { nearCamera, type MainScene } from './main-scene'
+import { useMapWords } from '../../tree/words/use-map-words'
+import type { WordBox } from '../../tree/words/word-room'
+import { useAtlasWords } from '../use-atlas-words'
+import { ATLAS_WORDS } from './atlas-words-look'
+import { drawMain, drawNextMain } from './draw-main'
+import { nearCamera, type MainPoint, type MainScene } from './main-scene'
 
 export type MainMapControls = {
   /** Brings a point the person asked for elsewhere to the middle. */
   center: (id: number) => void
+  /** Lights a point named elsewhere; null puts it out. */
+  spot: (id: number | null) => void
 }
 
-/** The whole main tree in one map, moved by hand as the build's tree is. */
+type Copied = { from: Camera; whole: Size; boxes: readonly WordBox[] }
+
+/** Where the numbers of a picture of the map are, once it was moved and grew. */
+function movedWith(copied: Copied | null, now: Camera, size: Size): readonly WordBox[] {
+  if (!copied) {
+    return []
+  }
+  const { from, whole, boxes } = copied
+  const grown = now.scale / from.scale
+  return boxes.map(({ x, y, halfWide, halfTall }) => ({
+    x: (x - whole.width / 2) * grown + (from.x - now.x) * now.scale + size.width / 2,
+    y: (y - whole.height / 2) * grown + (from.y - now.y) * now.scale + size.height / 2,
+    halfWide: halfWide * grown,
+    halfTall: halfTall * grown
+  }))
+}
+
+/** One whole tree of the Atlas in one map, moved by hand as the build's tree is. */
 export function MainMap(props: {
+  tree: AtlasTree
   scene: MainScene
+  numbers: ReadonlyMap<number, number>
   nextId: number | undefined
   openId: number | null
   onPress: (id: number) => void
@@ -27,17 +57,73 @@ export function MainMap(props: {
   controls: Ref<MainMapControls>
 }): React.JSX.Element {
   const { t } = useText()
-  const { scene, nextId, openId } = props
+  const { effectLines } = useAtlasWords()
+  const { tree, scene, numbers, nextId, openId } = props
   const canvas = useRef<HTMLCanvasElement>(null)
   const size = useCanvasSize(canvas)
+  const over = useFree(canvas, size)
+  const free = over?.free ?? null
   const [camera] = useState(() => new MovingCamera())
   const [under, setUnder] = useState<number | null>(null)
+  const [spotted, setSpotted] = useState<number | null>(null)
   const art = useGameArt()
+  const [copy] = useState(() => new MovingCopy())
+  const numbersInCopy = useRef<Copied | null>(null)
+  const words = useMapWords(scene, ATLAS_WORDS)
+  useEffect(() => () => copy.stop(), [copy])
   const redraw = useMapFrames(camera, () => {
     const context = canvas.current?.getContext('2d')
-    if (context && size && camera.now) {
-      const marks = { open: openId, under, namesNext: true, lit: null }
-      drawMain(context, scene, camera.now, size, marks)
+    const { now, isMoved } = camera
+    if (!context || !size || !now) {
+      return
+    }
+    const isMoving = copy.isMoving(now, redraw)
+    const marks = { open: openId, under, spotted }
+    const next = scene.points.find((point) => point.planned === 'next')
+    let taken: readonly WordBox[]
+    if (isMoving) {
+      copy.draw(context, now, { size, scene }, (on, from, whole) => {
+        const boxes = drawMain(on, scene, from, whole, { ...marks, isNextApart: true }, size)
+        numbersInCopy.current = { from, whole, boxes }
+      })
+      taken = [
+        ...movedWith(numbersInCopy.current, now, size),
+        ...(next ? drawNextMain(context, next, now, size, marks) : [])
+      ]
+    } else {
+      taken = drawMain(context, scene, now, size, marks)
+    }
+    words.draw(context, {
+      scene,
+      camera: now,
+      size,
+      over,
+      next,
+      taken,
+      isMoved,
+      isMoving,
+      copied: copy.scale,
+      redraw
+    })
+  })
+  const tip = useTreeTip({
+    canvas,
+    size,
+    cameraNow: () => camera.now,
+    tipOf: ({ node: { id } }) => {
+      const point = tree.nodes[String(id)]
+      const number = numbers.get(id)
+      return point
+        ? {
+            kind: 'words',
+            title: scene.byId.get(id)?.title ?? '',
+            lines: [
+              ...effectLines(point),
+              ...(number === undefined ? [] : [t('atlasInPlan', { n: number })])
+            ],
+            ...(point.name ? { lang: tree.language } : {})
+          }
+        : null
     }
   })
 
@@ -47,58 +133,62 @@ export function MainMap(props: {
     if (!size || size.height === 0) {
       return
     }
-    camera.frame(scene.all, size)
+    camera.frame(scene.all, size, free)
     // It goes along with the next point only until the person moves it.
     if (!camera.isMoved && !camera.isHeld) {
       if (shown.current === nextId) {
         camera.now = null
       }
-      camera.lookAt(next ? nearCamera(scene, size, next) : fit(scene.all, size))
+      const there = next ? nearCamera(scene, size, next, free) : camera.whole(scene.all)
+      if (there) {
+        camera.lookAt(there)
+      }
     }
     shown.current = nextId
-  }, [camera, scene, size, next, nextId])
-  useEffect(redraw, [redraw, scene, size, under, openId, art])
-  // The letters of the numbers and names may come after the first drawing.
+  }, [camera, scene, size, free, next, nextId])
+  useEffect(redraw, [redraw, scene, size, free, under, spotted, openId, art])
+  // The letters of the numbers may come after the first drawing.
   useEffect(() => void document.fonts?.ready.then(redraw), [redraw])
 
-  const center = (id: number | undefined): void => {
-    const point = scene.byId.get(id ?? -1)
-    if (point && size) {
-      const near = nearCamera(scene, size, point)
-      camera.goTo({ ...near, scale: Math.max(near.scale, camera.now?.scale ?? 0) })
-      setUnder(null)
-      redraw()
-    }
-  }
-  useImperativeHandle(props.controls, () => ({ center }))
-  const goNext = (): void => {
-    props.onNext()
-    center(nextId)
-  }
-  const found = (at: { x: number; y: number }): number | null => {
-    const point = camera.now && size ? pointAt(scene.points, camera.now, at, size) : null
-    return point && scene.byId.get(point.node.id)?.point !== 'start' ? point.node.id : null
-  }
   const move = (): void => {
+    tip.close()
     setUnder(null)
     redraw()
+  }
+  const center = (id: number): void => {
+    const point = scene.byId.get(id)
+    if (point && size) {
+      const near = nearCamera(scene, size, point, free)
+      const scale = Math.max(near.scale, camera.now?.scale ?? 0)
+      camera.goTo(scale > near.scale ? (camera.around(point, scale) ?? near) : near)
+      move()
+    }
+  }
+  useImperativeHandle(props.controls, () => ({ center, spot: setSpotted }))
+  const found = (at: { x: number; y: number }): MainPoint | null => {
+    const point = camera.now && size ? pointAt(scene.points, camera.now, at, size) : null
+    const one = point && scene.byId.get(point.node.id)
+    return one && one.point !== 'start' ? one : null
   }
   const hand = useMapHand({
     canvas,
     camera,
     onMove: move,
-    onHome: goNext,
+    onHome: props.onNext,
     onHover: (at, isTouch) => {
       if (!isTouch) {
-        setUnder(at && found(at))
+        const point = at && found(at)
+        setUnder(point?.node.id ?? null)
+        tip.over(point)
       }
     },
     onPress: (at) => {
-      const id = found(at)
-      if (id !== null) {
+      const point = found(at)
+      if (point) {
         // What it changes must not take the map from under the mouse.
         camera.isMoved = true
-        props.onPress(id)
+        tip.close()
+        props.onPress(point.node.id)
       }
     }
   })
@@ -107,7 +197,7 @@ export function MainMap(props: {
     move()
   }
   return (
-    <div className="tree-map main-tree" {...MAP_AREA}>
+    <div className="mr-map" {...MAP_AREA}>
       <canvas
         ref={canvas}
         role="img"
@@ -116,45 +206,19 @@ export function MainMap(props: {
         className={under === null ? '' : 'over-point'}
         {...hand}
       />
-      <div className="main-foot">
-        <div className="tools">
-          {next ? (
-            <button type="button" className="fit" onClick={goNext}>
-              {t('atlasToNext')}
-            </button>
-          ) : null}
-          <button
-            type="button"
-            className="fit"
-            onClick={() => {
-              if (size) {
-                camera.goTo(fit(scene.all, size))
-                move()
-              }
-            }}
-          >
-            {t('atlasWholeTree')}
-          </button>
-        </div>
-        <div className="tools">
-          <button
-            type="button"
-            aria-label={t('zoomOut')}
-            title={t('zoomOut')}
-            onClick={() => zoom(1 / ZOOM_STEP)}
-          >
-            −
-          </button>
-          <button
-            type="button"
-            aria-label={t('zoomIn')}
-            title={t('zoomIn')}
-            onClick={() => zoom(ZOOM_STEP)}
-          >
-            +
-          </button>
-        </div>
-      </div>
+      {words.layer}
+      <MapZoom
+        onCloser={() => zoom(ZOOM_STEP)}
+        onFarther={() => zoom(1 / ZOOM_STEP)}
+        onAll={() => {
+          const whole = camera.whole(scene.all)
+          if (whole) {
+            camera.goTo(whole)
+            move()
+          }
+        }}
+        all={t('atlasWholeTree')}
+      />
     </div>
   )
 }

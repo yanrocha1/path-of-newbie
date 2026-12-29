@@ -1,11 +1,11 @@
 /* The links the AI gives to what is for sale, as the same button the copied item has. */
 .trade-offers {
+  font: var(--poe2-letter-2);
   display: flex;
   flex-direction: column;
   gap: var(--poe2-space-2);
   margin-block: var(--poe2-space-2);
   color: var(--poe2-muted);
-  font-size: 14px;
 }
 .trade-offers p {
   margin: 0;
@@ -21,35 +21,30 @@
   max-width: 100%;
   align-items: center;
   gap: var(--poe2-space-1) var(--poe2-space-2);
-  min-height: 36px;
-  padding: var(--poe2-space-1) var(--poe2-space-2);
-  border: 1px solid var(--poe2-frame);
-  color: var(--poe2-focus);
   line-height: 1.25;
   text-align: left;
-  cursor: pointer;
 }
 .trade-offers button > span {
   min-width: 0;
+  padding-block: var(--poe2-space-1);
   overflow-wrap: anywhere;
 }
 .trade-offers button small {
+  font: var(--poe2-letter-1);
   display: block;
   color: var(--poe2-muted);
-  font-size: 13px;
 }
 .trade-offers button > b {
   flex: none;
   color: var(--poe2-text);
-  font-weight: 650;
+  font-weight: 600;
 }
 .trade-offers button > .icon {
   flex: none;
 }
 .trade-offers button.trade-spare {
-  min-height: 28px;
-  padding: 0;
-  border: 0;
+  padding-inline: 0;
+  background: none;
   color: var(--poe2-muted);
   text-decoration: underline;
 }

@@ -4,7 +4,6 @@ import { Icon } from '../shell/Icon'
 import { updateView } from './update-view'
 import { checkDownloaded, closeVersionNotice, downloadVersion, useVersion } from './version-store'
 import { FILE_TEXT, notesFor } from './version-words'
-import '../styles/poe2-app-version.css'
 
 /** A later version is out: said once, and what to do with the file once its page was opened. */
 export function NewVersionNotice(): React.JSX.Element | null {

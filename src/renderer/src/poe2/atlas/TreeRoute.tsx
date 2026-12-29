@@ -7,16 +7,15 @@ import {
 } from '../../../../shared/poe2/atlas'
 import { useText } from '../i18n/use-text'
 import { usePoe2Preferences } from '../preferences/preferences-store'
-import { Icon } from '../shell/Icon'
+import { Button } from '../system/Button'
 import { useTreeProgress } from './atlas-progress'
 import { backChangesOnly, goBack, undoMade } from './atlas-routes'
 import { useCurrentAtlas } from './atlas-store'
 import { treeName } from './route-words'
-import { RouteAsked } from './RouteAsked'
 import { useAtlasWords } from './use-atlas-words'
 import { useRouteRequest } from './use-route-request'
 
-/** Under the map of one mechanic: its own route, and nothing that changes another tree. */
+/** The route of one mechanic: its own route, and nothing that changes another tree. */
 export function TreeRoute(props: { tree: AtlasTree; atlas: AtlasPackage }): React.JSX.Element {
   const { t } = useText()
   const { planTitle } = useAtlasWords()
@@ -36,53 +35,38 @@ export function TreeRoute(props: { tree: AtlasTree; atlas: AtlasPackage }): Reac
     setOpen(false)
   }
   return (
-    <section className="atlas-choice" aria-label={t('atlasTreeRoute', { name })}>
+    <section className="mr-part ar-route" aria-label={t('atlasTreeRoute', { name })}>
       {route ? (
-        <div className="atlas-in-use">
-          <b>{t('atlasTreeNow', { name, route: planTitle(route) })}</b>
-          <div className="buttons">
-            <button
-              type="button"
-              className="secondary"
-              aria-expanded={open}
-              onClick={() => setOpen(!open)}
-            >
-              <Icon name="atlas" />
+        <>
+          <h3>{t('atlasTreeNow', { name, route: planTitle(route) })}</h3>
+          <div className="mr-line">
+            <Button symbol="atlas" aria-expanded={open} onClick={() => setOpen(!open)}>
               {t('atlasTreeNew', { name })}
-            </button>
+            </Button>
             {backChangesOnly(mine, tree.id) ? (
-              <button type="button" className="secondary" onClick={canUndo ? undoMade : goBack}>
-                <Icon name="undo" />
+              <Button symbol="undo" onClick={canUndo ? undoMade : goBack}>
                 {t(canUndo ? 'undo' : 'atlasRouteBack')}
-              </button>
+              </Button>
             ) : null}
           </div>
-        </div>
+        </>
       ) : null}
       {route?.origin === 'build' && !open ? (
-        <div className="atlas-asked">
-          <p>{t('atlasTreeByApp', { name })}</p>
-          <button
-            type="button"
-            className="quiet"
-            disabled={!canAsk}
-            onClick={() => send('atlasSayTreeBetter')}
-          >
+        <>
+          <p className="mr-quiet">{t('atlasTreeByApp', { name })}</p>
+          <Button disabled={!canAsk} onClick={() => send('atlasSayTreeBetter')}>
             {canAsk ? t('atlasTreeAskBetter', { name }) : t('atlasBetterLater')}
-          </button>
-        </div>
+          </Button>
+        </>
       ) : null}
-      <RouteAsked atlas={atlas} />
       {!route || open ? (
         <>
-          <h2>{t('atlasTreeRoute', { name })}</h2>
-          <div className="buttons">
-            <button type="button" className="primary" onClick={() => send('atlasSayMechanic')}>
-              {t('atlasTreeMake', { name })}
-            </button>
-          </div>
-          <p className="muted">{t('atlasTreeAlone')}</p>
-          {canAsk ? null : <p className="muted">{t('atlasWithoutAi')}</p>}
+          <h3>{t('atlasTreeRoute', { name })}</h3>
+          <Button kind="main" onClick={() => send('atlasSayMechanic')}>
+            {t('atlasTreeMake', { name })}
+          </Button>
+          <p className="mr-quiet">{t('atlasTreeAlone')}</p>
+          {canAsk ? null : <p className="mr-quiet">{t('atlasWithoutAi')}</p>}
         </>
       ) : null}
     </section>

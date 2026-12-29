@@ -1,11 +1,15 @@
 import { pathTo, withoutPoint, type AtlasNode } from '../../../../../shared/poe2/atlas'
 import { useText } from '../../i18n/use-text'
+import { PointArt } from '../../map-room/PointArt'
 import { Icon } from '../../shell/Icon'
+import { Button } from '../../system/Button'
+import { PointHead } from '../../system/PointColumn'
+import { saysTheSame } from '../../system/says-the-same'
 import { AtlasGate } from '../AtlasNextStep'
 import { askedOnWay, changeAtlas, hasPointsFor } from '../atlas-progress'
 import { useAtlasWords } from '../use-atlas-words'
 import { choose, markWay, optionOf } from './mark-point'
-import { PointChoice } from './PointChoice'
+import { PointChoice, useChoiceTitle } from './PointChoice'
 import type { MainAtlas } from './use-main-atlas'
 
 type About = { atlas: MainAtlas; node: AtlasNode }
@@ -18,23 +22,18 @@ function PointButtons({ atlas, node }: About): React.JSX.Element | null {
     const option = optionOf({}, steps, node.id)
     // Placed on the way to another, and nobody said with which option.
     return option && !Object.hasOwn(options, node.id) ? (
-      <button type="button" className="primary" onClick={() => choose(tree, node.id, option)}>
-        <Icon name="accept" inherit />
+      <Button symbol="accept" onClick={() => choose(tree, node.id, option)}>
         {t('atlasOptionChosen')}
-      </button>
+      </Button>
     ) : (
-      <button
-        type="button"
-        className="quiet"
-        onClick={() => changeAtlas(tree.id, { placed: withoutPoint(tree, placed, node.id) })}
-      >
+      <Button onClick={() => changeAtlas(tree.id, { placed: withoutPoint(tree, placed, node.id) })}>
         {t('atlasTakeOut')}
-      </button>
+      </Button>
     )
   }
   const way = pathTo(tree, placed, node.id)
   if (!way || !hasPointsFor(tree, [...placed, ...way])) {
-    return <p className="muted">{t(way ? 'atlasNoPoints' : 'atlasNoPath')}</p>
+    return <p className="mr-quiet">{t(way ? 'atlasNoPoints' : 'atlasNoPath')}</p>
   }
   const asked = askedOnWay(way, steps, passed)
   if (asked) {
@@ -48,106 +47,137 @@ function PointButtons({ atlas, node }: About): React.JSX.Element | null {
       />
     )
   }
-  // The game marks it, so the button is only for when it did not.
-  return (
-    <button
-      type="button"
-      className={isFollowing ? 'secondary' : 'primary'}
+  const isNext = node.id === atlas.next?.id
+  // The game marks it by itself: for when it did not, the button is among the rest.
+  return isNext && isFollowing ? null : (
+    <Button
+      // The option to take is the ember of the screen.
+      kind={isNext && node.options.length === 0 ? 'main' : 'plain'}
+      symbol="accept"
       onClick={() => markWay(tree, way, steps)}
     >
-      <Icon name="accept" inherit />
       {way.length === 1 ? t('atlasMark') : t('atlasMarkPath', { n: way.length })}
-    </button>
+    </Button>
   )
 }
 
 /** Where the point stands for the person, in a few words. */
 function usePointPlace({ atlas, node }: About): string {
   const { t } = useText()
-  const { tree, placed, next, numbers, total } = atlas
+  const { tree, placed, next } = atlas
   if (placed.includes(node.id)) {
     return t('legendPlaced')
   }
-  const number = numbers.get(node.id)
-  if (node.id === next?.id && number !== undefined) {
-    return t('atlasPointOf', { n: number, total })
+  if (node.point === 'free') {
+    return t('atlasFreePoint')
+  }
+  if (node.id === next?.id) {
+    return node.options.length > 0
+      ? t('atlasHasOptions', { n: node.options.length })
+      : t('liveNext')
   }
   const way = pathTo(tree, placed, node.id)?.length ?? 0
-  return node.point === 'free'
-    ? t('atlasFreePoint')
-    : way > 1
-      ? t('atlasAway', { n: way - 1 })
-      : t('atlasWithinReach')
+  return way > 1 ? t('atlasAway', { n: way - 1 }) : t('atlasWithinReach')
 }
 
-/** One point of the main tree: what it is, what to choose in it and how to mark it. */
+/** One point of the tree: what it is, what to choose in it and how to mark it. */
 export function PointCard(
   props: About & {
     isListed: boolean
     onList: (isListed: boolean) => void
-    onClose?: (() => void) | undefined
+    /** Another point is the next one. */
+    onBack?: (() => void) | undefined
   }
 ): React.JSX.Element {
   const { t } = useText()
   const { pointTitle } = useAtlasWords()
-  const { atlas, node, onClose } = props
+  const { atlas, node, onBack } = props
   const place = usePointPlace(props)
-  const { tree, numbers, steps } = atlas
+  const choice = useChoiceTitle(props)
+  const { tree, numbers, steps, isFollowing } = atlas
   const step = steps.find(({ point }) => point === node.id)
   const isNext = node.id === atlas.next?.id
+  const reason = step?.reason && !saysTheSame(step.reason, node.stats) ? step.reason : null
+  // The name of the next one is over the map already.
+  const isChoice = isNext && choice !== null
+  // Its options say more than its effect, so it comes after them.
+  const gives =
+    node.stats.length > 0 ? (
+      <ul className={isChoice ? 'mr-gives mr-quiet' : 'mr-gives'} lang={tree.textLanguage}>
+        {node.stats.map((line) => (
+          <li key={line}>{line}</li>
+        ))}
+      </ul>
+    ) : null
   return (
     <section
-      className={['point-card', isNext && 'is-next', node.options.length > 0 && 'has-choice']
-        .filter(Boolean)
-        .join(' ')}
+      className="mr-part point-card"
+      data-next={isNext || undefined}
+      tabIndex={-1}
       aria-live="polite"
     >
-      <header>
-        <small>{place}</small>
-        {onClose ? (
-          <button type="button" className="square" aria-label={t('close')} onClick={onClose}>
-            <Icon name="close" size={14} inherit />
-          </button>
-        ) : null}
-      </header>
-      <h2 tabIndex={-1} lang={node.name ? tree.language : undefined}>
-        {pointTitle(node, numbers.get(node.id))}
-      </h2>
-      <div className="main-words" key={node.id}>
-        {/* Before what the point does: in a low window what comes after may be out of sight. */}
-        <PointChoice atlas={atlas} node={node} isOpen={props.isListed} onOpen={props.onList} />
-        <ul className="atlas-effects" lang={tree.language}>
-          {node.stats.map((line) => (
-            <li key={line}>{line}</li>
-          ))}
-        </ul>
-        {node.hides ? (
-          <p className="main-secret">
-            <Icon name="locked" size={18} />
-            {t(node.name ? 'atlasSecretPart' : 'atlasSecret')}
-          </p>
-        ) : null}
-        {node.requires === undefined ? null : (
-          <p>
-            <b>{t('atlasRequires')}</b> {node.requires || t('atlasRequiresHidden')}
-          </p>
-        )}
-        {/* The choice says its own reason. */}
-        {node.options.length === 0 && (step?.onTheWay || step?.reason) ? (
-          <p>{step.onTheWay ? t('atlasIsOnTheWay') : step.reason}</p>
-        ) : null}
-        {isNext && atlas.isFollowing ? <p className="muted">{t('atlasMarksItself')}</p> : null}
+      <div lang={node.name && !isChoice ? tree.language : undefined}>
+        <PointHead
+          picture={<PointArt big icon={node.icon && `atlas/${node.icon}`} />}
+          shape={node.point === 'choice' ? 'six' : 'round'}
+          above={place}
+          title={isChoice ? choice : pointTitle(node, numbers.get(node.id))}
+          next={isNext}
+        />
       </div>
-      <div className="buttons">
+      {isChoice ? null : gives}
+      <PointChoice
+        atlas={atlas}
+        node={node}
+        isOpen={props.isListed}
+        onOpen={props.onList}
+        title={isChoice ? null : choice}
+      />
+      {node.hides ? (
+        <p className="mr-said">
+          <Icon name="locked" size={18} inherit />
+          {t(node.name ? 'atlasSecretPart' : 'atlasSecret')}
+        </p>
+      ) : null}
+      {/* The choice says its own reason. */}
+      {node.options.length === 0 && (step?.onTheWay || reason) ? (
+        <p>{step?.onTheWay ? t('atlasIsOnTheWay') : reason}</p>
+      ) : null}
+      {node.point === 'choice' && !isNext ? (
+        <p className="mr-quiet">{t('atlasChangesFree')}</p>
+      ) : null}
+      {isNext && isFollowing ? (
+        <p className="mr-said">
+          <Icon name="accept" size={20} inherit />
+          {t('atlasMarksItself')}
+        </p>
+      ) : null}
+      {isChoice ? gives : null}
+      {node.level === undefined ? null : (
+        <p className="mr-quiet">{t('atlasLevel', { n: node.level })}</p>
+      )}
+      {node.requires === undefined ? null : (
+        <p className="mr-quiet">
+          {t('atlasRequires')}{' '}
+          {node.requires ? (
+            <span lang={tree.textLanguage}>{node.requires}</span>
+          ) : (
+            t('atlasRequiresHidden')
+          )}
+          {node.requiresMore ? ` ${t('atlasRequiresMore')}` : null}
+        </p>
+      )}
+      <div className="mr-line">
         <PointButtons atlas={atlas} node={node} />
-        {isNext && atlas.later ? (
-          <button
-            type="button"
-            className="quiet"
-            onClick={() => changeAtlas(tree.id, { plan: atlas.later })}
-          >
+        {isNext && atlas.later && !isFollowing ? (
+          <Button kind="word" onClick={() => changeAtlas(tree.id, { plan: atlas.later })}>
             {t('atlasCannotYet')}
-          </button>
+          </Button>
+        ) : null}
+        {onBack ? (
+          <Button kind="word" onClick={onBack}>
+            {t(atlas.next ? 'treeBackToNext' : 'close')}
+          </Button>
         ) : null}
       </div>
     </section>

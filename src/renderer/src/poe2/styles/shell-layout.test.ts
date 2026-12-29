@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs'
 import path from 'node:path'
 import { beforeEach, expect, it } from 'vitest'
 
-const FILES = ['poe2-shell.css', 'poe2-chat.css', 'poe2-profile.css']
+const FILES = ['poe2-shell.css', 'poe2-chat.css', '../shell/shell.css']
 
 /** The rules without their @scope, which this DOM does not know. */
 const unscoped = (css: string): string =>
@@ -21,7 +21,7 @@ beforeEach(() => {
 
 it('gives the conversation the whole window while the panel is hidden, and its own width beside it', () => {
   document.body.innerHTML =
-    '<div class="poe2"><div class="shell"><div class="left-side"></div><main></main></div></div>'
+    '<div class="poe2"><div class="shell talking"><div class="left-side"></div><main></main></div></div>'
   document.querySelector<HTMLElement>('.shell')!.style.setProperty('--poe2-chat-width', '500px')
   expect(styleOf('.left-side').width).toContain('500px')
   document.querySelector('.shell')!.classList.add('alone')

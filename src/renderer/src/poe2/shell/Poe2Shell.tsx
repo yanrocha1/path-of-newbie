@@ -43,7 +43,6 @@ import {
   updatePreferences,
   usePoe2Preferences
 } from '../preferences/preferences-store'
-import { useTextSizeKeys } from '../preferences/TextSizeChoice'
 import { AtlasPlace } from '../leveling/AtlasPlace'
 import { watchLeveling } from '../leveling/leveling-store'
 import { LevelingTab } from '../leveling/LevelingTab'
@@ -60,6 +59,9 @@ import { TreeScreen } from '../screens/TreeScreen'
 import { loadKeptBuilds, watchKeptBuilds } from '../build/kept-builds'
 import { moveChats, watchChatMoves } from '../use-build/chat-moves'
 import { watchPaths } from '../paths/path-store'
+import { BringScreen } from '../bring/BringScreen'
+import { BringWaiting } from '../bring/BringWaiting'
+import { watchTalk } from '../bring/kept-talk'
 import { startBring, watchBrought } from '../bring/bring-store'
 import { SetupWizard, type SetupStep } from '../setup/SetupWizard'
 import { ChatDivider } from './ChatDivider'
@@ -71,35 +73,27 @@ import {
   useWindowWidth
 } from './chat-width'
 import { bringStorageBack } from '../settings/kept-storage'
+import { useAppSizeKeys } from '../settings/app-size'
 import { openSettings } from '../settings/settings-place'
 import { SettingsWindow } from '../settings/SettingsWindow'
-import { WindowsDialogBody } from '../windows/WindowsPanel'
 import { WindowsFeed } from '../windows/WindowsFeed'
 import { changeWindows } from '../windows/windows-store'
 import { firstScreenIsUp } from './after-first-screen'
 import { AppNotices } from './AppNotices'
-import { TabBand } from './band/TabBand'
-import { DialogProvider, useDialog } from './dialog'
+import { DialogProvider } from './dialog'
 import { Ember } from './Ember'
+import { CopiedCorner } from '../copied-item/CopiedCorner'
 import { OpenChatButton } from './OpenChatButton'
-import { ProfileBar } from './ProfileBar'
-import { ShellHeader } from './ShellHeader'
-import { FIRST_TAB, tabHere, TABS, tabsShown, type TabId } from './tabs'
+import { tabHere, tabsShown, type TabId } from './tabs'
 import { ReadyOffer } from '../ready-to-play/ReadyOffer'
 import { ReadyScreen } from '../ready-to-play/ReadyScreen'
+import { ShellBar } from './ShellBar'
+import { ShellTop } from './ShellTop'
 import { useShellPlace } from './shell-place'
+import { useChatVisible } from './use-chat-visible'
 import { useOrcaDefaults } from './use-orca-defaults'
 import { useShortcuts } from './use-shortcuts'
-import '../styles/poe2-theme.css'
-import '../styles/poe2-base.css'
-import '../styles/poe2-controls.css'
-import '../styles/poe2-shell.css'
-import '../styles/poe2-chat.css'
-import '../styles/poe2-chat-history.css'
-import '../styles/poe2-character.css'
-import '../styles/poe2-screens.css'
-import '../styles/poe2-edges.css'
-import '../styles/poe2-motion.css'
+import '../styles/every-look.css'
 
 speakPlayerWords()
 openLinksWith(openPage)
@@ -165,10 +159,15 @@ function TabScreen(props: {
     return <LoneTreeScreen />
   }
   if (source === 'none') {
-    return <NoCharacterScreen onSetup={props.onSetup} />
+    return <NoCharacterScreen />
   }
   const Screen = (source === 'build' ? BUILD_SCREENS : EXAMPLE_SCREENS)[props.tab]
-  return <Screen onSetup={props.onSetup} />
+  return (
+    <>
+      {source === 'example' && props.tab === 'build' ? <BringWaiting /> : null}
+      <Screen onSetup={props.onSetup} />
+    </>
+  )
 }
 
 const setChatWidth = (chatWidth: number | null): void => updatePreferences({ chatWidth })
@@ -225,16 +224,16 @@ function Workspace(props: {
   const brought = useBroughtBuild(screen, isCovered || drawn !== tab)
   useLivingSymbols(screen, `${drawn} ${brought}`, isCovered)
   useCalculation()
-  useTextSizeKeys()
+  useAppSizeKeys()
   const { containerRef, isResizing, onResizeStart, widths, listWidth, handleRef, twoSides } =
     useChatResize()
-  const alone = usePoe2Preferences((state) => state.panelHidden) && twoSides
+  const isTalking = useChatVisible()
+  const alone = usePoe2Preferences((state) => state.panelHidden) && twoSides && isTalking
   useShortcuts()
 
   useEffect(() => nameLinkPlaces({ orca: t('openHere'), system: t('openInMyBrowser') }), [t])
 
   const orcaSettingsAsked = useAppStore((state) => state.activeView === 'settings')
-  const dialog = useDialog()
   useEffect(() => {
     // Whoever asks for the second screen here gets its window; this side keeps its tabs.
     if (view === 'second') {
@@ -250,29 +249,25 @@ function Workspace(props: {
     }
   }, [orcaSettingsAsked])
 
-  const current = TABS.find((entry) => entry.id === tab) ?? TABS[0]
+  const chooseAi = (): void =>
+    usePoe2Preferences.getState().aiLater ? onSetup('ai') : openSettings('accounts')
   return (
     <div
       ref={containerRef}
-      className={`shell ${chatting ? 'chatting' : ''} ${alone ? 'alone' : ''}`}
+      className={['shell', isTalking && 'talking', chatting && 'chatting', alone && 'alone']
+        .filter(Boolean)
+        .join(' ')}
+      style={{ '--poe2-list-width': `${listWidth}px` } as React.CSSProperties}
     >
-      <div
-        className="left-side"
-        style={{ '--poe2-list-width': `${listWidth}px` } as React.CSSProperties}
-      >
-        <ChatPanel
-          onChooseAi={() =>
-            usePoe2Preferences.getState().aiLater ? onSetup('ai') : openSettings('accounts')
-          }
-          header={
-            <ShellHeader
-              tabLabel={t(current?.label ?? FIRST_TAB)}
-              onBack={() => useShellPlace.setState({ chatting: false })}
-              onWindows={() => dialog.open({ title: t('winTitle'), body: <WindowsDialogBody /> })}
-            />
-          }
-        />
-        <ProfileBar />
+      <ShellTop
+        tabs={tabs}
+        tab={tab}
+        onOpen={(next) => useShellPlace.setState({ tab: next, chatting: false, bringing: false })}
+      />
+      <ShellBar onConnectAi={chooseAi} />
+      <BringScreen />
+      <div className="left-side">
+        <ChatPanel onChooseAi={chooseAi} />
         <WindowsFeed />
         <FollowedBuild />
         <FollowedStage />
@@ -287,7 +282,6 @@ function Workspace(props: {
         onWidthChange={setChatWidth}
       />
       <main>
-        <TabBand tabs={tabs} tab={tab} onOpen={(next) => useShellPlace.setState({ tab: next })} />
         <AppNotices side="tabs" />
         <RecoverableRenderErrorBoundary
           boundaryId="poe2.tab"
@@ -311,6 +305,7 @@ function Workspace(props: {
         >
           <BrowserPane shown={drawn === 'web' && !alone} />
         </RecoverableRenderErrorBoundary>
+        <CopiedCorner />
         <OpenChatButton />
       </main>
     </div>
@@ -321,7 +316,7 @@ export function Poe2Shell(): React.JSX.Element {
   const setupDone = usePoe2Preferences((state) => state.setupDone)
   const textSize = usePoe2Preferences((state) => state.textSize)
   const [editing, setEditing] = useState<SetupStep | null>(null)
-  // Bringing a build is a conversation, so it opens where the others are.
+  // Bringing a build has a screen of its own.
   const reopen = (step: SetupStep): void => (step === 'character' ? startBring() : setEditing(step))
   useOrcaDefaults()
   useMotion()
@@ -375,7 +370,7 @@ export function Poe2Shell(): React.JSX.Element {
           firstScreenIsUp()
           if (active) {
             // The gems first: the Atlas saves what the AI reads as soon as it begins.
-            const stops = [keepAiToldOfGems(), keepAiToldOfAtlas()]
+            const stops = [keepAiToldOfGems(), keepAiToldOfAtlas(), watchTalk()]
             stopTelling = () => stops.forEach((stopOne) => stopOne())
           }
         })

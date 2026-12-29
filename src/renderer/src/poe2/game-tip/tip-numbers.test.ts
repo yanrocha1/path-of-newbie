@@ -205,6 +205,28 @@ it('calls a worn piece short only when the engine does, for the build may ask le
   expect(shortOf(false, [])).toEqual([true])
 })
 
+it('says how much is missing, only when no way of placing the free points reaches it', () => {
+  const needs = (most: number, mine = false): unknown =>
+    needsLine(
+      { int: 100 },
+      {
+        ...textsIn('en'),
+        words: ENGLISH_WORDS,
+        bases: {},
+        gems: {},
+        prices: { is: 'off' },
+        person: { level: 90, str: 10, dex: 10, int: 60, most: { str: 10, dex: 10, int: most } }
+      },
+      false,
+      mine
+    )
+  const line = { text: '100 Intelligence', isShort: false }
+  expect(needs(100)).toEqual([{ kind: 'needs', needs: [line] }])
+  expect(needs(85)).toEqual([{ kind: 'needs', needs: [{ ...line, isShort: true, by: 15 }] }])
+  // The person has it on: the game already found that they can.
+  expect(needs(85, true)).toEqual([{ kind: 'needs', needs: [line] }])
+})
+
 it('names a start by the classes of the game, not by the old ones of the data', () => {
   const node = { id: 50986, x: 0, y: 0, stats: [], edges: [] }
   const start = { ...node, kind: 'class-start', name: 'DUELIST' } as const

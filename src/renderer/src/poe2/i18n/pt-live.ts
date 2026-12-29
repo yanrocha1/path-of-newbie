@@ -98,7 +98,6 @@ export const ptLive = {
   liveUnseen: 'Outro personagem',
 
   liveMine: 'Meu personagem',
-  liveTarget: 'Destino',
   liveView: 'O que a árvore mostra',
   liveSpent: 'pontos usados',
   liveSpentOne: 'ponto usado',
@@ -114,8 +113,6 @@ export const ptLive = {
   livePlanLeftOne: 'Na ordem da build, falta 1 ponto até o seu nível.',
   livePlanNext: 'Os próximos começam no nível {n}.',
   liveNextFor: 'Para a fase {phase}.',
-  liveMissing: 'Faltam {n} pontos para esta fase.',
-  liveMissingOne: 'Falta 1 ponto para esta fase.',
   liveMissingAscendancy: 'E {n} de ascendência.',
   liveOnlyAscendancy: 'Nesta fase só faltam os pontos de ascendência.',
   liveArrived: 'Você já tem todos os pontos desta fase.',
@@ -225,5 +222,15 @@ export const ptLive = {
   slotCharm3: 'Charm 3',
   slotJewel: 'Encaixe de joia',
   liveLegendHas: 'Você tem',
-  liveLegend: 'Falta'
+  liveLegend: 'Falta',
+  attributesYours: 'Seus atributos: {str} de Força, {dex} de Destreza, {int} de Inteligência',
+  attributesLack: 'Falta para as gemas da build: {what}.',
+  attributesLackOne: '{by} de {name}',
+  attributesEstimate: 'estimativa',
+  attributesSaid: 'pelo que você digitou',
+  attributesWhere:
+    'O jogo mostra os três números no painel do personagem, tecla C. Valem até a árvore ou as peças mudarem; depois, o app soma a diferença.',
+  attributesKeep: 'Usar estes números',
+  attributesForget: 'Voltar à estimativa',
+  attributesFailed: 'Não deu para guardar agora. Tente de novo em instantes.'
 } as const

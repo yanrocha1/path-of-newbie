@@ -1,16 +1,18 @@
 import { useSyncExternalStore } from 'react'
 
-export const CHAT_MIN_WIDTH = 340
+export const CHAT_MIN_WIDTH = 300
 export const PANEL_MIN_WIDTH = 420
 export const CHAT_LIST_WIDTH = 236
 /** Below both minimums side by side, the window shows one at a time. */
-export const TWO_SIDES_MIN_WIDTH = CHAT_MIN_WIDTH + PANEL_MIN_WIDTH
+export const TWO_SIDES_MIN_WIDTH = 760
+/** The bar of the bots at its widest, beside the conversation. */
+const BAR_WIDTH = 40
 /** From here on, the tree on the right keeps its room with the history beside the conversation. */
 export const LIST_BESIDE_MIN_WIDTH = 1800
 
-const DEFAULT_SHARE = 0.3
-const DEFAULT_MIN = 380
-const DEFAULT_MAX = 560
+const DEFAULT_SHARE = 0.208
+const DEFAULT_MIN = 300
+const DEFAULT_MAX = 400
 
 export type ChatWidths = { width: number; min: number; max: number; usual: number }
 
@@ -34,7 +36,7 @@ export function chatWidths(
   listWidth: number = 0
 ): ChatWidths {
   const min = CHAT_MIN_WIDTH
-  const max = Math.max(min, windowWidth - PANEL_MIN_WIDTH - listWidth)
+  const max = Math.max(min, windowWidth - PANEL_MIN_WIDTH - BAR_WIDTH - listWidth)
   const fit = (width: number): number => Math.min(max, Math.max(min, Math.round(width)))
   const usual = fit(Math.min(DEFAULT_MAX, Math.max(DEFAULT_MIN, windowWidth * DEFAULT_SHARE)))
   return { width: saved === null ? usual : fit(saved), min, max, usual }

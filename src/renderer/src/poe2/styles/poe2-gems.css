@@ -8,10 +8,10 @@
     min-height: 36px;
   }
   .gems-note {
+    font: var(--poe2-letter-1);
     margin-left: var(--poe2-space-2);
     color: var(--poe2-muted);
     font-family: var(--poe2-font);
-    font-size: 13px;
     font-style: normal;
     font-weight: 400;
   }
@@ -31,21 +31,21 @@
     border-left: 2px solid var(--poe2-hot);
   }
   .gems-next small {
+    font: var(--poe2-letter-2);
     display: block;
     color: var(--poe2-muted);
-    font-size: 14px;
   }
   .gems-next b {
+    font: var(--poe2-letter-3);
     display: block;
-    font-size: 19px;
-    font-weight: 650;
+    font-weight: 600;
     overflow-wrap: anywhere;
   }
   .gems-next .muted {
+    font: var(--poe2-letter-2);
     display: flex;
     flex-wrap: wrap;
     column-gap: var(--poe2-space-1);
-    font-size: 14px;
   }
   .gems-next .muted > span + span::before {
     margin-right: var(--poe2-space-1);
@@ -63,7 +63,7 @@
   .gem {
     position: relative;
     margin-bottom: var(--poe2-space-3);
-    border: 1px solid var(--poe2-line);
+    border-radius: var(--poe2-corner);
     background: var(--poe2-surface);
     break-inside: avoid;
   }
@@ -91,10 +91,10 @@
     padding: var(--poe2-space-2) var(--poe2-space-3);
   }
   .gem-place {
+    font: var(--poe2-letter-2);
     flex: none;
     min-width: 1.2em;
     color: var(--poe2-muted);
-    font-size: 15px;
     font-variant-numeric: tabular-nums;
     text-align: center;
   }
@@ -106,23 +106,23 @@
     min-width: 0;
   }
   .gem > header > div b {
+    font: var(--poe2-letter-3);
     display: block;
-    font-size: 17px;
-    font-weight: 650;
+    font-weight: 600;
     overflow-wrap: anywhere;
   }
   .gem small {
+    font: var(--poe2-letter-2);
     display: block;
     margin-top: 3px;
     color: var(--poe2-muted);
-    font-size: 14px;
   }
   .gem em {
+    font: var(--poe2-letter-1);
     flex: none;
     padding: 2px var(--poe2-space-1);
-    border: 1px solid var(--poe2-line);
+    background: var(--poe2-raised);
     color: var(--poe2-muted);
-    font-size: 13px;
     font-style: normal;
   }
   .gem-damage {
@@ -130,15 +130,15 @@
     text-align: right;
   }
   .gem-damage b {
+    font: var(--poe2-letter-3);
     color: #ffc182;
-    font-size: 18px;
-    font-weight: 650;
+    font-weight: 600;
   }
   .gem > :is(ul, p) {
+    font: var(--poe2-letter-2);
     margin: 0;
     padding: var(--poe2-space-2) var(--poe2-space-3) var(--poe2-space-2);
     border-top: 1px solid var(--poe2-line);
-    font-size: 14px;
   }
   .gem > ul {
     display: grid;
@@ -153,21 +153,21 @@
     min-width: 0;
   }
   .gem-mark {
+    font: var(--poe2-letter-1);
     display: grid;
     flex: none;
     place-items: center;
     width: 28px;
     height: 34px;
     padding: 0;
-    border: 1px solid var(--poe2-line);
-    background: none;
+    border: 0;
+    background: var(--poe2-raised);
     color: var(--poe2-muted);
-    font-size: 13px;
     font-variant-numeric: tabular-nums;
     cursor: pointer;
   }
   .gem-mark:hover {
-    border-color: var(--poe2-frame);
+    background: var(--poe2-raised-hover);
     color: var(--poe2-text);
   }
   .gem-mark[aria-pressed='true'] {
@@ -257,6 +257,11 @@
       0 0 0 1px #120d0a,
       0 0 0 2px color-mix(in oklab, var(--gem) 70%, #1a100c),
       0 2px 5px #000a;
+  }
+  /* The drawing of the skill, for a gem whose stone nobody has: a square, whole and as big as the others. */
+  .gem-stone img[data-game-picture='skill'] {
+    border-radius: var(--poe2-corner);
+    object-fit: contain;
   }
   /* The game draws a support as a whole stone: no round frame for it. */
   .gem-stone.support img {

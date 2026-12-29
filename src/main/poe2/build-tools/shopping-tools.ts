@@ -185,7 +185,7 @@ export async function planShopping(
   }, folder)
   const list = await desk.recount(folder, signal)
   return [
-    'The list is in the "Compras" ("Shopping") tab of this build. Nothing was asked of the trade site.',
+    'The list is in the "O que melhorar" ("What to improve") tab of this build. Nothing was asked of the trade site.',
     ...(list
       ? [
           shoppingData(list),

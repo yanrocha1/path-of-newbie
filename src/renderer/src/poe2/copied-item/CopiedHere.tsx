@@ -33,8 +33,10 @@ export function CopiedHere(props: {
   card: CopiedItemCard
   /** Only what is read at a glance: beside it there is a way to open the rest, and to ask. */
   isBrief?: boolean
+  /** Opens all of it, for where a part had to be left out. */
+  onWhole?: () => void
 }): React.JSX.Element {
-  const { card, isBrief = false } = props
+  const { card, isBrief = false, onWhole } = props
   const texts = useText()
   const who = usePlayed()
   // The item itself can say it is of another character while the game still shows this one.
@@ -51,7 +53,7 @@ export function CopiedHere(props: {
     wear: card.about ? null : <WearHere card={card} />
   }
   return isBrief ? (
-    <CopiedBrief {...shared} />
+    <CopiedBrief {...shared} onWhole={onWhole} />
   ) : (
     <>
       <CopiedItem

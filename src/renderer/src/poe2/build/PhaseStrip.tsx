@@ -8,7 +8,6 @@ import { useTreeData } from '../tree/use-tree-data'
 import { chooseSets, useBuild } from './current-build'
 import { phaseShown, phasesOf, type BuildPhase } from '../../../../shared/poe2/build/phases'
 import { withoutCampaignNames } from '../../../../shared/poe2/leveling'
-import '../styles/poe2-phases.css'
 
 const LABEL_LENGTH = 18
 

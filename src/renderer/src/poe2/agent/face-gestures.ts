@@ -54,6 +54,11 @@ const WAYS: Record<AgentFaceId, Record<Exclude<FaceMood, 'hello'>, Way>> = {
       'translateY(10%) scale(1.02, 0.96)'
     ]
   },
+  stone: {
+    well: ['rotate(-4deg)', 'translateY(-5%) rotate(5deg)', 'rotate(-2deg)'],
+    wrong: ['translateX(-3%)', 'translateX(3%)', 'translateX(-2%)'],
+    limit: ['scale(1.02, 0.97)', 'scale(1.05, 0.91)', 'scale(1.04, 0.93)']
+  },
   toad: {
     well: [
       'translateY(3%) scale(1.13, 0.82)',
@@ -69,22 +74,13 @@ const WAYS: Record<AgentFaceId, Record<Exclude<FaceMood, 'hello'>, Way>> = {
   }
 }
 
-/** When the eyes close and open again, of the whole gesture. */
-const EYES: Record<FaceMood, readonly [from: number, to: number]> = {
-  hello: [0.42, 0.62],
-  well: [0.4, 0.7],
-  wrong: [0.12, 0.6],
-  limit: [0.22, 0.84]
-}
 const LASTS_MS: Record<FaceMood, number> = { hello: 780, well: 640, wrong: 620, limit: 960 }
-const LID = 0.08
 
 export function gestureOf(
   face: AgentFaceId,
   mood: FaceMood
-): { head: Frames; eyes: Frames; lasts: number; glows: boolean } {
+): { head: Frames; lasts: number; glows: boolean } {
   const [first, middle, end] = WAYS[face][mood === 'hello' ? 'well' : mood]
-  const [shut, open] = EYES[mood]
   // It comes up from below before its own way of being glad.
   const begins = mood === 'hello' ? 'translateY(26%) scale(0.86)' : 'none'
   return {
@@ -98,14 +94,6 @@ export function gestureOf(
       { transform: middle, offset: mood === 'limit' ? 0.4 : 0.45 },
       { transform: end, offset: mood === 'limit' ? 0.8 : 0.74 },
       { transform: 'none', ...(mood === 'hello' ? { opacity: 1 } : {}) }
-    ],
-    eyes: [
-      { opacity: 0, offset: 0 },
-      { opacity: 0, offset: shut - LID },
-      { opacity: 1, offset: shut },
-      { opacity: 1, offset: open },
-      { opacity: 0, offset: open + LID },
-      { opacity: 0, offset: 1 }
     ],
     lasts: LASTS_MS[mood],
     glows: mood === 'hello' || mood === 'well'

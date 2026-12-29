@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react'
-import type { Bounds, Camera, Size } from '../tree/tree-camera'
+import type { Bounds, Camera, Part, Size } from '../tree/tree-camera'
+
+export type { Part }
 import type { TreePoint } from '../tree/tree-scene'
 
 const NEAREST = 0.3
@@ -22,14 +24,6 @@ export const UNDER_THE_WORDS = 18
 const LEAST_SEEN = 140
 /** Half of a point, and a little under it. */
 const UNDER_THE_POINT = 24
-
-/** A part of the map, in its own pixels. */
-export type Part = {
-  readonly left: number
-  readonly top: number
-  readonly right: number
-  readonly bottom: number
-}
 
 const narrowest = ({ left, top, right, bottom }: Part): number =>
   Math.min(right - left, bottom - top)
@@ -59,7 +53,8 @@ export const isMiddleCut = ({ height }: Size, seen: Part): boolean =>
 export function around(
   points: readonly Pick<TreePoint, 'x' | 'y'>[],
   size: Size,
-  free: Part | null
+  free: Part | null,
+  isBeside = free !== null
 ): Camera | null {
   const [first] = points
   if (!first) {
@@ -78,7 +73,7 @@ export function around(
   const reach = (from: number, all: number, apart = edge): number =>
     from === 0 ? NEAREST : Math.max(1, all / 2 - apart) / from
   const scale = Math.max(
-    free ? FARTHEST_BESIDE : FARTHEST,
+    isBeside ? FARTHEST_BESIDE : FARTHEST,
     Math.min(
       NEAREST,
       reach(wide, room.width),
@@ -122,44 +117,199 @@ const isSame = (one: Part | null, other: Part | null): boolean =>
       (side) => Math.abs(one[side] - other[side]) < MOVED
     ))
 
-/** Where on the map the next point can be seen, or null while its middle will do. */
+/** What of the map can be seen. In a wide window the words, the numbers and the pieces lie over it. */
+export type Room = {
+  /** Where the next point can go, or null while the middle of the map will do. */
+  readonly free: Part | null
+  /** Between the pieces, the numbers and the top; null where nothing lies over the map. */
+  readonly seen: Part | null
+  /** The title and what is under it, over that. */
+  readonly words: Part | null
+  /** The buttons of the map, where they stand over it. */
+  readonly tools: Part | null
+  /** The pieces alone: above them, over the painting, the map is in sight too. */
+  readonly pieces: Part | null
+  /** What tells the sets of weapons, in its corner. */
+  readonly sets: Part | null
+  readonly isBeside: boolean
+}
+const NOTHING_OVER: Room = {
+  free: null,
+  seen: null,
+  words: null,
+  tools: null,
+  pieces: null,
+  sets: null,
+  isBeside: false
+}
+
+function overMap(whole: DOMRect, room: Element | null, what: string): Part | null {
+  const found = room?.querySelector(what)
+  const box = found?.getBoundingClientRect()
+  const isOver =
+    box &&
+    box.width > 0 &&
+    box.left < whole.right - MOVED &&
+    box.right > whole.left + MOVED &&
+    box.top < whole.bottom - MOVED &&
+    box.bottom > whole.top + MOVED
+  return isOver
+    ? {
+        left: box.left - whole.left,
+        top: box.top - whole.top,
+        right: box.right - whole.left,
+        // In a low window the words go on past the end of their box.
+        bottom: Math.max(box.bottom, box.top + (found?.scrollHeight ?? 0)) - whole.top
+      }
+    : null
+}
+
+/** The least that is not the edge of something pressed. */
+const AROUND = 12
+
 export function useUncovered(
   map: React.RefObject<HTMLElement | null>,
   notice: HTMLElement | null
-): Part | null {
-  const [free, setFree] = useState<Part | null>(null)
+): Room {
+  const [now, setNow] = useState(NOTHING_OVER)
   useEffect(() => {
     const place = map.current
     if (!place) {
       return
     }
+    const room = place.closest('.pl-room')
     const measure = (): void => {
       const whole = place.getBoundingClientRect()
-      const room = place.closest('.pl-room')
+      const words = overMap(whole, room, '.pl-top')
+      const side = overMap(whole, room, '.pl-side')
+      const numbers = overMap(whole, room, '.pl-numbers')
+      const tools = overMap(whole, room, '.pl-tools')
+      const sets = overMap(whole, room, '.pl-sets')
+      const gear = overMap(whole, room, '.pl-gear')
+      const lack = overMap(whole, room, '.pl-lack')
+      const pieces = gear && { ...gear, top: Math.min(gear.top, lack?.top ?? gear.top) }
       const end = room
         ? room.getBoundingClientRect().bottom - room.scrollTop - whole.top
         : whole.height
-      const seen = seenOf(whole, end)
+      const all = seenOf(whole, end)
+      const seen = words && {
+        left: words.left - AROUND,
+        top: words.top - AROUND,
+        right: (side?.left ?? whole.width) - AROUND,
+        bottom: (numbers?.top ?? all.bottom) - AROUND
+      }
       const over = notice?.getBoundingClientRect()
-      const next = over
-        ? besideOf(seen, {
+      const free = over
+        ? besideOf(seen ?? all, {
             left: over.left - whole.left,
             top: over.top - whole.top,
             right: over.right - whole.left,
             bottom: over.bottom - whole.top
           })
-        : isMiddleCut(whole, seen)
-          ? seen
-          : null
-      setFree((before) => (isSame(before, next) ? before : next))
+        : seen && words
+          ? besideOf(seen, words)
+          : isMiddleCut(whole, all)
+            ? all
+            : null
+      const next = {
+        free,
+        seen,
+        words,
+        tools,
+        pieces,
+        sets,
+        isBeside: over !== undefined || (!seen && free !== null)
+      }
+      setNow((before) =>
+        isSame(before.free, free) &&
+        isSame(before.seen, seen) &&
+        isSame(before.words, words) &&
+        isSame(before.tools, tools) &&
+        isSame(before.pieces, pieces) &&
+        isSame(before.sets, sets) &&
+        before.isBeside === next.isBeside
+          ? before
+          : next
+      )
     }
     measure()
     const observer = new ResizeObserver(measure)
-    observer.observe(place)
-    if (notice) {
-      observer.observe(notice)
+    for (const one of [
+      place,
+      notice,
+      ...(room?.querySelectorAll('.pl-top, .pl-top > *, .pl-side, .pl-gear, .pl-tools, .pl-sets') ??
+        [])
+    ]) {
+      if (one) {
+        observer.observe(one)
+      }
     }
     return () => observer.disconnect()
   }, [map, notice])
-  return free
+  return now
+}
+
+/** From farther than this a point could not be told from another. */
+const FARTHEST_WHOLE = 0.12
+const SPREAD = 260
+
+/** The next point and all of the sets of weapons at once, when they fit; the next one is never
+ *  under the words. */
+export function aroundAll(
+  first: Pick<TreePoint, 'x' | 'y'> | undefined,
+  others: readonly Pick<TreePoint, 'x' | 'y'>[],
+  size: Size,
+  { seen, words }: Room
+): Camera | null {
+  if (!first || !seen || others.length === 0) {
+    return null
+  }
+  const [xs, ys] = [[first, ...others].map(({ x }) => x), [first, ...others].map(({ y }) => y)]
+  const middle = middleOfAll([first, ...others])
+  const scale = Math.min(
+    NEAREST,
+    (seen.right - seen.left) / (Math.max(...xs) - Math.min(...xs) + SPREAD),
+    (seen.bottom - seen.top) / (Math.max(...ys) - Math.min(...ys) + SPREAD)
+  )
+  if (scale < FARTHEST_WHOLE) {
+    return null
+  }
+  const at = middleOf(seen)
+  const x = (first.x - middle.x) * scale + at.x
+  let y = (first.y - middle.y) * scale + at.y
+  if (words && x < words.right + EDGE && y < words.bottom + EDGE) {
+    y = words.bottom + EDGE
+  }
+  if (y > seen.bottom - EDGE) {
+    return null
+  }
+  return {
+    x: middle.x + (size.width / 2 - at.x) / scale,
+    y: first.y + (size.height / 2 - y) / scale,
+    scale
+  }
+}
+
+/** All the points of one set of weapons, in what is free above the marks. */
+export function aroundSet(
+  points: readonly Pick<TreePoint, 'x' | 'y'>[],
+  size: Size,
+  { free, sets }: Room
+): Camera {
+  const all = free ?? { left: 0, top: 0, right: size.width, bottom: size.height }
+  const room = { ...all, bottom: sets ? Math.min(all.bottom, sets.top) : all.bottom }
+  const [xs, ys] = [points.map(({ x }) => x), points.map(({ y }) => y)]
+  const middle = middleOfAll(points)
+  const at = middleOf(room)
+  const fitting = (long: number, of: readonly number[]): number =>
+    Math.max(1, long - EDGE) / (Math.max(...of) - Math.min(...of) + SPREAD)
+  const scale = Math.max(
+    FARTHEST,
+    Math.min(NEAREST, fitting(room.right - room.left, xs), fitting(room.bottom - room.top, ys))
+  )
+  return {
+    x: middle.x + (size.width / 2 - at.x) / scale,
+    y: middle.y + (size.height / 2 - at.y) / scale,
+    scale
+  }
 }

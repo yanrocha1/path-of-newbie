@@ -65,12 +65,12 @@ export const twoAtOnceEnglish = scene({
 export const readyElsewhere = scene({
   language: 'pt',
   others: { older: 'ended' },
-  after: (frame) => press(frame, '.chat-top button[aria-expanded="true"]')
+  after: (frame) => press(frame, '.chat-top [data-item="history"]')
 })
 export const finding = scene({
   language: 'pt',
   after: async (frame) => {
-    await press(frame, '.chat-top button[title*="Ctrl+F"]')
+    await press(frame, '.chat-top [data-item="find"]')
     document.execCommand('insertText', false, 'anel')
     await wait(700)
   }

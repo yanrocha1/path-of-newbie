@@ -6,7 +6,6 @@ import { useText } from '../i18n/use-text'
 import { Icon } from '../shell/Icon'
 import { TABLE_LOOKS } from './number-names'
 import { useNumberText, type NumberText } from './number-text'
-import '../styles/poe2-engine-numbers.css'
 
 /** What the two sides are called, when they are not just before and now. */
 type Heads = { readonly before: string; readonly after: string }

@@ -1,12 +1,12 @@
 /* The way of the build into the game: a link beside whose build it is, and its short window. */
 @scope (.poe2) to (.poe2-native) {
   .to-game-open {
+    font: var(--poe2-letter-2);
     padding: 0;
     border: 0;
     background: none;
     color: var(--poe2-hot);
-    font-size: 14px;
-    font-weight: 550;
+    font-weight: 600;
     text-decoration: underline;
     text-decoration-color: var(--poe2-frame);
     text-underline-offset: 4px;
@@ -25,9 +25,9 @@
     gap: var(--poe2-space-3);
   }
   .to-game h3 {
+    font: var(--poe2-letter-2);
     margin: 0 0 var(--poe2-space-1);
-    font-size: 14px;
-    font-weight: 650;
+    font-weight: 600;
   }
   .to-game :is(p, ul) {
     margin: 0;
@@ -35,8 +35,8 @@
     list-style: none;
   }
   .to-game section > p {
+    font: var(--poe2-letter-2);
     margin-top: var(--poe2-space-1);
-    font-size: 14px;
   }
   .to-game-stages li {
     display: flex;
@@ -46,7 +46,7 @@
     font-variant-numeric: tabular-nums;
   }
   .to-game-stages b {
-    font-weight: 550;
+    font-weight: 600;
   }
   .to-game-stages span {
     color: var(--poe2-muted);
@@ -59,14 +59,14 @@
     margin-top: calc(-1 * var(--poe2-space-3));
   }
   .to-game .to-game-left {
+    font: var(--poe2-letter-2);
     display: flex;
     flex-wrap: wrap;
     gap: 0 var(--poe2-space-3);
     margin-top: var(--poe2-space-1);
-    font-size: 14px;
   }
   .to-game > p {
-    font-size: 14px;
+    font: var(--poe2-letter-2);
   }
   .to-game-said {
     display: grid;

@@ -209,7 +209,8 @@ it('says the same step as Leveling before the first point, and that nobody was s
   const { road, level, following, tree: shown } = saidIn(UNSEEN)
   render(<LevelingTab />)
   expect(screen.getByRole('heading', { level: 1 }).textContent).toBe(road?.name)
-  expect(document.querySelector('.eyebrow')?.textContent).toBe(road?.eyebrow)
+  const [act] = road!.eyebrow!.split(' · ')
+  expect(document.querySelector('.po-title > p')?.textContent).toContain(act)
   expect({ level, following }).toEqual({ level: null, following: false })
   expect(shown).toMatchObject({ begins: true, doubt: t('liveNotSeenYet') })
   cleanup()
@@ -223,7 +224,7 @@ it('says the same step as Leveling before the first point, and that nobody was s
 
 it('counts in the Tree what fits the stage, and says that the drawing is the target', () => {
   render(<BuildTreeScreen />)
-  const count = (): string => document.querySelector('.tree-notes .count')!.textContent!
+  const count = (): string => document.querySelector('.tree-more .count')!.textContent!
   const look = (stage: number): void =>
     act(() => document.querySelectorAll<HTMLElement>('.phases button')[stage]!.click())
   const [whole, last] = [WAY, sets.trees[4]!.nodes].map((ids) => ids.filter(isPassive).length)
@@ -274,5 +275,6 @@ it('says once that the numbers are being worked out, and not in each place', () 
   const view = { numbers, numbersNote: null, calculating: true } as unknown as PlayingView
   render(<PlayingNumbers view={view} texts={texts} act={() => {}} />)
   expect(screen.getAllByText(t('calculating'))).toHaveLength(1)
-  expect(document.querySelectorAll('dd')).toHaveLength(8)
+  // The Spirit is here only while it lacks.
+  expect(document.querySelectorAll('dd')).toHaveLength(7)
 })

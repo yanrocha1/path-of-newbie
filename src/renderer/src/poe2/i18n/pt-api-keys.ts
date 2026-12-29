@@ -17,7 +17,6 @@ export const ptApiKeys = {
   keyEraseSure: 'Apagar a chave',
   keyBack: 'Voltar',
   keyUse: 'Usar',
-  keyAdd: 'Outra chave',
   keyReading: 'Lendo os modelos da sua chave…',
   keyTesting: 'Testando com {model}…',
   keyWorks: 'Funcionou com {model}.',

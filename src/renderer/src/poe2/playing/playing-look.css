@@ -1,0 +1,331 @@
+/* Wide enough for the tree to be the whole screen: the words, the numbers and the pieces lie over
+   it, each in its corner (docs/path-of-newbie/visual/novo/jogando.webp). A room as tall as it is
+   wide keeps one thing under the other (styles/poe2-playing.css). */
+.poe2 .content:has(> .pl-room) {
+  /* Under the top and the bar: the tree goes on behind them. */
+  --over-top: var(--shell-top);
+  --over-left: var(--shell-left);
+  margin: calc(-1 * var(--shell-top)) 0 0 calc(-1 * var(--shell-left));
+  overflow: hidden;
+}
+/* What the app has to say takes the room of the top, and the tree begins under it. */
+.poe2 main:has(> .app-notices > :not([hidden])) > .content:has(> .pl-room) {
+  --over-top: 0px;
+  margin-top: 0;
+}
+.poe2 .pl-panel {
+  --u: max(12px, var(--poe2-unit));
+}
+/* The pieces, over the leather. */
+.poe2 .pl-gear {
+  display: flex;
+  flex-direction: column;
+  gap: var(--poe2-space-2);
+  padding: var(--poe2-space-3);
+}
+.poe2 .pl-gear > .pl-gear-top {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--poe2-space-1);
+  min-height: var(--poe2-press);
+  margin: 0;
+}
+.poe2 .pl-gear-top h3 {
+  color: var(--poe2-text);
+  font: var(--poe2-title-2);
+  letter-spacing: var(--poe2-title-tight);
+}
+.poe2 .pl-gear-top > button {
+  min-height: 0;
+  padding: var(--poe2-space-1) 0;
+  border: 0;
+  background: none;
+  color: var(--poe2-muted);
+  font: var(--poe2-letter-1);
+  text-decoration: underline;
+  text-decoration-color: var(--poe2-frame);
+  text-underline-offset: 3px;
+}
+.poe2 .pl-gear-top > button:hover {
+  color: var(--poe2-text);
+}
+.poe2 .pl-gear-top > button > [aria-hidden] {
+  display: none;
+}
+.poe2 .pl-gear-top > p {
+  flex: 1 0 100%;
+  color: var(--poe2-muted);
+  font: var(--poe2-letter-1);
+}
+.poe2 .pl-gear-top > .po-choice {
+  margin-left: auto;
+}
+.poe2 .pl-gear > .po-places {
+  --most: calc((100cqh - (var(--rows) - 1) * var(--gap)) / var(--rows));
+  flex: 1;
+  container-type: size;
+}
+.poe2 .pl-gear .po-piece[data-empty] > svg {
+  opacity: 0.3;
+}
+/* An empty place that asks for a piece. */
+.poe2 .pl-gear .po-piece[data-empty][data-swap] {
+  border: 1.5px solid var(--poe2-loss);
+}
+/* The only mark: a piece worth another. */
+.poe2 .pl-swap {
+  --size: clamp(14px, var(--square) * 0.42, 20px);
+  position: absolute;
+  z-index: 1;
+  top: 1px;
+  left: 1px;
+  display: grid;
+  place-items: center;
+  width: var(--size);
+  height: var(--size);
+  border-radius: 50%;
+  background: var(--poe2-chosen);
+  color: var(--poe2-ink);
+}
+.poe2 .pl-swap .icon {
+  width: 68%;
+  height: 68%;
+}
+
+/* The points, and how far the build is. */
+.poe2 .pl-progress {
+  display: grid;
+  gap: var(--poe2-space-1);
+  width: max(calc(var(--poe2-unit) * 19), 214px);
+  max-width: 100%;
+  color: var(--poe2-muted);
+  font: var(--poe2-letter-2);
+  font-variant-numeric: tabular-nums;
+}
+.poe2 .pl-count {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--poe2-space-3);
+}
+.poe2 .pl-count > span,
+.poe2 .pl-count .pl-number {
+  color: var(--poe2-text);
+  font: inherit;
+  font-weight: 600;
+}
+.poe2 .pl-count .pl-number {
+  display: inline-block;
+  min-width: 2ch;
+  max-width: 4ch;
+  padding: 0;
+  letter-spacing: 0;
+  text-align: left;
+}
+.poe2 .pl-count > * {
+  white-space: nowrap;
+}
+.poe2 .pl-count .pl-way {
+  max-width: none;
+  color: var(--poe2-muted);
+  font: inherit;
+  text-align: right;
+}
+.poe2 .pl-count .pl-way b {
+  display: inline;
+  color: inherit;
+  font: inherit;
+}
+.poe2 .pl-bar {
+  position: relative;
+  height: 4px;
+  background: var(--poe2-line);
+}
+.poe2 .pl-bar i {
+  display: block;
+  height: 100%;
+  background: var(--poe2-chosen);
+  transition: width var(--poe2-slow);
+}
+.poe2 .pl-progress > .pl-more {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--poe2-space-3);
+}
+.poe2 .pl-progress > .pl-more:empty {
+  display: none;
+}
+
+/* The numbers in one row: a symbol and its word, the number, and what is missing. */
+.poe2 .pl-numbers {
+  container: numbers / inline-size;
+  position: relative;
+  padding: var(--poe2-space-1) var(--poe2-space-2);
+  border-radius: var(--poe2-corner);
+  background: color-mix(in srgb, var(--poe2-surface) 88%, transparent);
+  color: var(--poe2-muted);
+  font: var(--poe2-letter-1);
+  font-variant-numeric: tabular-nums;
+}
+.poe2 .pl-numbers dl {
+  display: grid;
+  grid-template: auto / none;
+  /* A longer one takes the room the short ones leave. */
+  grid-auto-columns: minmax(max-content, 1fr);
+  grid-auto-flow: column;
+  gap: 0;
+  height: auto;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.poe2 .pl-numbers dl > div {
+  display: block;
+  grid-area: auto;
+  width: auto;
+  min-width: 0;
+  padding: var(--poe2-space-0) var(--poe2-space-0) var(--poe2-space-0)
+    calc(var(--poe2-unit) * 0.875);
+  border-left: 1px solid var(--poe2-line);
+  white-space: nowrap;
+}
+.poe2 .pl-numbers dl > div:first-child {
+  border-left-color: transparent;
+}
+.poe2 .pl-numbers dl > [data-gesture='damage'] {
+  order: -1;
+}
+.poe2 .pl-numbers dl:has([data-gesture='damage']) > div:first-child:not([data-gesture='damage']) {
+  border-left-color: var(--poe2-line);
+}
+.poe2 .pl-numbers dl > [data-gesture='damage'] {
+  border-left-color: transparent;
+}
+.poe2 .pl-numbers dt {
+  gap: var(--poe2-space-0);
+  color: var(--poe2-muted);
+  font: var(--poe2-letter-1);
+}
+.poe2 .pl-numbers dt svg {
+  width: calc(var(--poe2-unit) * 0.95);
+  height: calc(var(--poe2-unit) * 0.95);
+}
+.poe2 .pl-numbers dl dd {
+  margin: 0;
+  color: var(--poe2-text);
+  font: var(--poe2-letter-4);
+  letter-spacing: var(--poe2-number-tight);
+}
+.poe2 .pl-numbers dl small {
+  overflow: hidden;
+  color: var(--poe2-muted);
+  font: var(--poe2-letter-1);
+  letter-spacing: 0;
+  text-overflow: ellipsis;
+}
+.poe2 .pl-numbers dl small[data-full] {
+  color: var(--poe2-gain);
+}
+.poe2 .pl-numbers > :is(p, b) {
+  margin: 0 0 var(--poe2-space-0) calc(var(--poe2-unit) * 0.875);
+  font: var(--poe2-letter-1);
+}
+
+.poe2 .pl-numbers > .pl-counted {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+/* Only near and far are asked for all the time; the others stay quiet over them. */
+.poe2 .pl-tools > .pl-tool {
+  color: var(--poe2-quiet);
+}
+
+/* Both sets of weapons in one piece, always in the same corner of the map. */
+.poe2 .pl-sets {
+  position: absolute;
+  z-index: 3;
+  display: grid;
+  gap: var(--poe2-space-1);
+  padding: var(--poe2-space-1);
+  border-radius: var(--poe2-corner);
+  background: color-mix(in srgb, var(--poe2-surface) 88%, transparent);
+  color: var(--poe2-muted);
+  font: var(--poe2-letter-1);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.poe2 .pl-sets > p {
+  display: flex;
+  align-items: center;
+  gap: var(--poe2-space-1);
+  margin: 0;
+}
+.poe2 .pl-sets p > button {
+  min-height: var(--poe2-press);
+  border-radius: var(--poe2-corner);
+  color: inherit;
+  font: inherit;
+}
+.poe2 .pl-sets .pl-set-see {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: var(--poe2-space-1);
+  padding: 0 var(--poe2-space-1);
+  text-align: left;
+}
+.poe2 .pl-set-see > span:last-child {
+  display: flex;
+  flex: 1;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--poe2-space-2);
+}
+.poe2 .pl-sets strong {
+  color: var(--poe2-text);
+  font-weight: 600;
+}
+.poe2 .pl-sets .pl-set-fix {
+  display: grid;
+  place-items: center;
+  width: var(--poe2-press);
+  padding: 0;
+  color: var(--poe2-quiet);
+}
+.poe2 .pl-sets p > button:not(:disabled):is(:hover, [aria-expanded='true']) {
+  background: var(--poe2-place-hover);
+  color: var(--poe2-text);
+}
+.poe2 .pl-map .pl-spot {
+  width: max(20px, calc(var(--poe2-unit) * 1.4));
+  height: max(20px, calc(var(--poe2-unit) * 1.4));
+  border: 1.5px solid var(--poe2-tree-missing);
+  background: var(--poe2-background);
+  color: var(--poe2-text);
+  font: var(--poe2-letter-1);
+  font-weight: 600;
+  line-height: 1;
+}
+/* Its own drawing is under it, larger (tree/draw-light.ts): the button only takes the press. */
+.poe2 .pl-map .pl-spot.now,
+.poe2 .pl-map.with-sets .pl-spot.now[data-set] {
+  width: 56px;
+  height: 56px;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  color: transparent;
+}
+.poe2 .pl-map .pl-spot.now:focus-visible {
+  outline: 2px solid var(--poe2-focus);
+}
+/* In order only beside the next point, or the tree would be full of numbers. */
+.poe2 .pl-map:not(.in-order) .pl-spot:not(.now, .back, :focus-visible) {
+  opacity: 0;
+  pointer-events: none;
+}

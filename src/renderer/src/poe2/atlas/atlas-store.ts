@@ -8,7 +8,7 @@ import { atlasOwner, isOfKey, type AtlasOwner } from './atlas-owner'
 import { textsNumbered, textsOfFile } from './atlas-kept-texts'
 import { keepPoints, NO_POINTS, readPoints, type KeptPoints } from './atlas-points'
 import { forgotten, withoutAnswers } from './atlas-forgotten'
-import { NO_PROFILE } from './atlas-saved'
+import { NO_PROFILE, nextMoment } from './atlas-saved'
 import { isUsedAtlas, own, resolveAtlas, withoutEmpty, type KeptAtlas } from './atlas-whose'
 import { useLeague, type League } from './game-in-atlas'
 import { atlasesWritten, seenAtlas } from './league-atlas'
@@ -268,7 +268,7 @@ export function newLabel({ label }: AtlasOwner): string {
 
 /** Changes the Atlas on the screen. */
 export function changeKept(change: (atlas: KeptAtlas) => KeptAtlas): void {
-  keepSeen({ ...change(currentAtlas()), at: new Date().toISOString() })
+  keepSeen({ ...change(currentAtlas()), at: nextMoment(useAtlasStore.getState().atlases) })
 }
 
 /** What the game marked by itself: it is not the person coming back after "forget me". */

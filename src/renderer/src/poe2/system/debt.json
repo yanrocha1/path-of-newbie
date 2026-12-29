@@ -1,0 +1,322 @@
+{
+  "art/game-art/line-look.ts": {
+    "colour": 27
+  },
+  "chat/AnswerStopped.tsx": {
+    "colour": 1,
+    "letter": 1
+  },
+  "chat/WentOn.tsx": {
+    "colour": 1,
+    "letter": 1
+  },
+  "chat/compose/ComposeNote.tsx": {
+    "space": 1
+  },
+  "chat/compose/MyAsks.tsx": {
+    "space": 1
+  },
+  "chat/compose/OptionPickers.tsx": {
+    "space": 4
+  },
+  "documents/file/DocumentFile.tsx": {
+    "colour": 1
+  },
+  "documents/file/document-file.tsx": {
+    "letter": 1
+  },
+  "paths/PathMark.tsx": {
+    "space": 1
+  },
+  "playing/draw-leads.ts": {
+    "colour": 2
+  },
+  "settings/accounts/AccountRow.tsx": {
+    "colour": 1
+  },
+  "styles/poe2-access.css": {
+    "colour": 1,
+    "letter": 5,
+    "space": 2,
+    "oldName": 3
+  },
+  "styles/poe2-api-keys.css": {
+    "letter": 1,
+    "oldName": 1
+  },
+  "styles/poe2-app-version.css": {
+    "letter": 1,
+    "space": 1,
+    "oldName": 1
+  },
+  "styles/poe2-base.css": {
+    "letter": 6,
+    "space": 1,
+    "oldName": 2
+  },
+  "styles/poe2-bring.css": {
+    "colour": 1,
+    "letter": 14,
+    "space": 4,
+    "shadow": 1,
+    "oldName": 5
+  },
+  "styles/poe2-browser.css": {
+    "colour": 1,
+    "space": 3,
+    "oldName": 1
+  },
+  "styles/poe2-change-line.css": {
+    "letter": 1
+  },
+  "styles/poe2-character.css": {
+    "letter": 2,
+    "space": 3,
+    "shadow": 1,
+    "oldName": 3
+  },
+  "styles/poe2-chat-history.css": {
+    "letter": 2,
+    "oldName": 1
+  },
+  "styles/poe2-chat.css": {
+    "colour": 6,
+    "letter": 8,
+    "space": 33,
+    "shadow": 1,
+    "oldName": 26
+  },
+  "styles/poe2-check-up.css": {
+    "colour": 4,
+    "letter": 4,
+    "space": 2,
+    "oldName": 5
+  },
+  "styles/poe2-class-symbol.css": {
+    "oldName": 1
+  },
+  "styles/poe2-compose.css": {
+    "colour": 4,
+    "letter": 12,
+    "space": 10,
+    "oldName": 15
+  },
+  "styles/poe2-controls.css": {
+    "letter": 1
+  },
+  "styles/poe2-copied-brief.css": {
+    "letter": 2,
+    "space": 2
+  },
+  "styles/poe2-copied-item.css": {
+    "colour": 1,
+    "space": 1,
+    "oldName": 1
+  },
+  "styles/poe2-copied-list.css": {
+    "colour": 5,
+    "letter": 5,
+    "space": 3,
+    "oldName": 3
+  },
+  "styles/poe2-document.css": {
+    "letter": 5,
+    "space": 31,
+    "corner": 2,
+    "oldName": 15
+  },
+  "styles/poe2-documents.css": {
+    "colour": 1,
+    "letter": 3,
+    "space": 10,
+    "oldName": 10
+  },
+  "styles/poe2-engine-numbers.css": {
+    "space": 3
+  },
+  "styles/poe2-fallen.css": {
+    "letter": 3,
+    "oldName": 1
+  },
+  "styles/poe2-follow.css": {
+    "letter": 2,
+    "space": 5,
+    "corner": 2,
+    "oldName": 3
+  },
+  "styles/poe2-game-tip.css": {
+    "colour": 24,
+    "letter": 10,
+    "space": 2,
+    "shadow": 1,
+    "oldName": 5
+  },
+  "styles/poe2-gear.css": {
+    "colour": 20,
+    "letter": 6,
+    "space": 1,
+    "shadow": 2,
+    "oldName": 3
+  },
+  "styles/poe2-gems.css": {
+    "colour": 11,
+    "letter": 1,
+    "space": 3,
+    "shadow": 3,
+    "oldName": 5
+  },
+  "styles/poe2-glance.css": {
+    "colour": 2,
+    "letter": 10,
+    "space": 13,
+    "oldName": 5
+  },
+  "styles/poe2-guide-beside.css": {
+    "space": 1
+  },
+  "styles/poe2-last-values.css": {
+    "colour": 3,
+    "oldName": 1
+  },
+  "styles/poe2-live.css": {
+    "letter": 1,
+    "space": 2,
+    "oldName": 3
+  },
+  "styles/poe2-motion.css": {
+    "colour": 1
+  },
+  "styles/poe2-my-builds.css": {
+    "oldName": 1
+  },
+  "styles/poe2-number-change.css": {
+    "letter": 2,
+    "space": 1,
+    "corner": 1
+  },
+  "styles/poe2-over.css": {
+    "letter": 1,
+    "oldName": 1
+  },
+  "styles/poe2-own-goal.css": {
+    "letter": 5,
+    "space": 6,
+    "oldName": 3
+  },
+  "styles/poe2-panels.css": {
+    "colour": 1,
+    "space": 4,
+    "shadow": 1,
+    "oldName": 3
+  },
+  "styles/poe2-parts.css": {
+    "letter": 3,
+    "space": 1
+  },
+  "styles/poe2-paths.css": {
+    "space": 2,
+    "oldName": 4
+  },
+  "styles/poe2-phases.css": {
+    "letter": 2,
+    "space": 1,
+    "shadow": 1,
+    "oldName": 1
+  },
+  "styles/poe2-playing.css": {
+    "colour": 10,
+    "letter": 52,
+    "space": 45,
+    "shadow": 4,
+    "oldName": 15
+  },
+  "styles/poe2-point-clicks.css": {
+    "colour": 1,
+    "oldName": 1
+  },
+  "styles/poe2-ready-to-play.css": {
+    "space": 1,
+    "oldName": 1
+  },
+  "styles/poe2-report.css": {
+    "letter": 1,
+    "oldName": 1
+  },
+  "styles/poe2-room-to-read.css": {
+    "letter": 3,
+    "space": 1,
+    "oldName": 5
+  },
+  "styles/poe2-route-offer.css": {
+    "oldName": 1
+  },
+  "styles/poe2-screens.css": {
+    "letter": 2,
+    "space": 2,
+    "shadow": 1,
+    "oldName": 5
+  },
+  "styles/poe2-sets.css": {
+    "colour": 6,
+    "letter": 9,
+    "space": 6,
+    "corner": 1,
+    "shadow": 2,
+    "oldName": 3
+  },
+  "styles/poe2-setup.css": {
+    "letter": 1,
+    "space": 1,
+    "shadow": 1
+  },
+  "styles/poe2-shell.css": {
+    "letter": 1,
+    "space": 10,
+    "corner": 1,
+    "oldName": 14
+  },
+  "styles/poe2-silhouettes.css": {
+    "colour": 14,
+    "shadow": 2
+  },
+  "styles/poe2-sockets.css": {
+    "colour": 1,
+    "letter": 3,
+    "space": 2
+  },
+  "styles/poe2-symbols.css": {
+    "colour": 11
+  },
+  "styles/poe2-to-game.css": {
+    "oldName": 1
+  },
+  "styles/poe2-trade-offers.css": {
+    "letter": 1
+  },
+  "styles/poe2-wishes.css": {
+    "letter": 16,
+    "space": 1,
+    "oldName": 1
+  },
+  "tree/PointClicks.tsx": {
+    "colour": 1
+  },
+  "tree/draw-jewel.ts": {
+    "colour": 2
+  },
+  "tree/draw-leaving.ts": {
+    "colour": 3
+  },
+  "tree/draw-points.ts": {
+    "colour": 5
+  },
+  "tree/draw-tree.ts": {
+    "colour": 5
+  },
+  "tree/draw-trials.ts": {
+    "colour": 5
+  },
+  "tree/point-kinds.ts": {
+    "colour": 9
+  }
+}

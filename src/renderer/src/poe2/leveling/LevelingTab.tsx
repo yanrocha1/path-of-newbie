@@ -1,11 +1,11 @@
 import { useRef, useState } from 'react'
 import type { LevelingAct, LevelingPlan, LevelingStep } from '../../../../shared/poe2/leveling'
-import { ClassArt } from '../art/ClassArt'
-import { useShownCharacter } from '../build/shown-character'
 import { useText } from '../i18n/use-text'
 import { usePoe2Preferences } from '../preferences/preferences-store'
 import { Ember } from '../shell/Ember'
-import { Icon } from '../shell/Icon'
+import { Button } from '../system/Button'
+import { ScreenTitle } from '../system/ScreenTitle'
+import { emberOf } from '../system/Titled'
 import { ActsLine } from './ActsLine'
 import { CampaignList } from './CampaignList'
 import { InUse } from './InUse'
@@ -19,50 +19,48 @@ import { StepHead } from './StepHead'
 import { useLevelingWords } from './step-words'
 import { useRoadHand } from './use-road-hand'
 import { ViewSwitch } from './ViewSwitch'
-import '../styles/poe2-leveling.css'
 
 function Empty(): React.JSX.Element {
   const { t } = useText()
+  const [first, last] = emberOf(t('levelEmpty'))
   return (
     <div className="lv-way">
-      <ClassArt character={useShownCharacter()} />
+      <EmptyRoad />
       <header>
-        <h1>{t('levelEmpty')}</h1>
+        <ScreenTitle title={first} ember={last ?? undefined} />
         <div className="lv-do">
-          <button type="button" className="primary" onClick={useAsk()}>
-            <Icon name="chat" size={18} inherit />
+          <Button kind="main" symbol="chat" onClick={useAsk()}>
             {t('levelAsk')}
-          </button>
+          </Button>
         </div>
       </header>
-      <EmptyRoad />
     </div>
   )
 }
 
 /** What an act asks of the character, while no step of it is chosen. */
-function ActHead({ act, name }: { act: LevelingAct; name: string }): React.JSX.Element {
+function ActHead(props: { act: LevelingAct; name: string; above: string }): React.JSX.Element {
+  const { act, name, above } = props
   const { t } = useText()
+  const [first, last] = emberOf(name)
   const levels =
     act.to === null
       ? t('levelLevelsOn', { from: act.from })
       : t('levelLevels', { from: act.from, to: act.to })
   return (
-    <>
-      <h1>{name}</h1>
-      <p className="lv-more">
+    <ScreenTitle above={above} title={first} ember={last ?? undefined} long={name.length > 12}>
+      <p className="lv-note">
         {[levels, act.goal === null ? null : t('levelGoal', { n: act.goal })]
           .filter(Boolean)
-          .join(' · ')}
+          .join('. ')}
       </p>
-    </>
+    </ScreenTitle>
   )
 }
 
 function Way({ plan }: { plan: LevelingPlan }): React.JSX.Element {
   const { t } = useText()
   const words = useLevelingWords()
-  const character = useShownCharacter()
   const failed = useLeveling((state) => state.failed)
   const [look, setLook] = useState<Look>(AT_NOW)
   const { home, act, next, step } = shownOf(plan, look)
@@ -76,7 +74,11 @@ function Way({ plan }: { plan: LevelingPlan }): React.JSX.Element {
     stop: isHere ? (next?.id ?? null) : look.step,
     follows: isHere && !isLooking
   })
-  const isTall = act?.steps.some((one) => words.step(one).why ?? words.note(one).how) ?? false
+  const isTall =
+    act?.steps.some(
+      (one) =>
+        words.step(one).why ?? words.note(one).how ?? (one.kind === 'bonus' ? one.choice : null)
+    ) ?? false
   const left = plan.left.flatMap((id) => stepOf(plan, id) ?? [])
   const stateOf = (one: LevelingStep): string =>
     t(
@@ -90,33 +92,25 @@ function Way({ plan }: { plan: LevelingPlan }): React.JSX.Element {
               ? 'levelMissing'
               : 'levelAhead'
     )
-  const eyebrow = (
-    <div className="title-line">
-      <span className="eyebrow">
-        {step
-          ? `${words.act(step.act)} · ${stateOf(step)}`
-          : isHere
-            ? words.act(shown)
-            : t(act?.state === 'done' ? 'levelBehind' : 'levelAhead')}
-      </span>
-      <SpoilerState />
-      <ViewSwitch />
-    </div>
-  )
+  const above = step
+    ? `${words.act(step.act)}, ${stateOf(step).toLocaleLowerCase()}`
+    : isHere
+      ? words.act(shown)
+      : t(act?.state === 'done' ? 'levelBehind' : 'levelAhead')
+  const [all, done] = emberOf(t('levelAllDone'))
   const beside = (
     <>
       {isLooking || isAway ? (
-        <button
-          type="button"
-          className="secondary lv-back"
+        <Button
+          className="lv-back"
+          symbol="target"
           onClick={() => {
             setLook(AT_NOW)
             goBack()
           }}
         >
-          <Icon name="target" size={18} inherit />
           {t('levelBackNow')}
-        </button>
+        </Button>
       ) : (
         <PlanActions plan={plan} />
       )}
@@ -128,20 +122,18 @@ function Way({ plan }: { plan: LevelingPlan }): React.JSX.Element {
     </>
   )
   return (
-    <div className="lv-way">
-      <ClassArt character={character} />
-      <header data-tall={isTall || undefined}>
+    <div className="lv-way" data-tall={isTall || undefined}>
+      <header>
         {step ? (
-          <StepHead step={step} words={words} eyebrow={eyebrow}>
+          <StepHead step={step} words={words} above={above}>
             {beside}
           </StepHead>
         ) : (
           <>
-            {eyebrow}
             {act && !isHere ? (
-              <ActHead act={act} name={words.act(act.id)} />
+              <ActHead act={act} name={words.act(act.id)} above={above} />
             ) : (
-              <h1>{t('levelAllDone')}</h1>
+              <ScreenTitle above={above} title={all} ember={done ?? undefined} />
             )}
             <div className="lv-do">{beside}</div>
           </>
@@ -152,6 +144,10 @@ function Way({ plan }: { plan: LevelingPlan }): React.JSX.Element {
           </p>
         ) : null}
       </header>
+      <div className="lv-ways">
+        <SpoilerState />
+        <ViewSwitch />
+      </div>
       {act ? (
         <>
           <Road

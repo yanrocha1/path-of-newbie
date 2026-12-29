@@ -154,6 +154,8 @@ beforeEach(async () => {
   desk = open()
 })
 afterEach(async () => {
+  // A press that found trouble follows once more by itself: the folder goes only after it.
+  await desk.settled()
   vi.restoreAllMocks()
   await project.close()
   await rm(root, { recursive: true, force: true })

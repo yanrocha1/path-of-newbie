@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useId, useState } from 'react'
 import type {
   LevelingAct,
   LevelingLink,
@@ -10,6 +10,7 @@ import type { TextKey } from '../i18n/texts'
 import { useText } from '../i18n/use-text'
 import { GemStone } from '../shell/GemStone'
 import { imageNamed } from '../shell/item-images'
+import { Button } from '../system/Button'
 import { isDone } from './road-plan'
 import type { LevelingWords } from './step-words'
 
@@ -65,6 +66,7 @@ export function InUse(props: { act: LevelingAct; words: LevelingWords }): React.
   const { act, words } = props
   const { t } = useText()
   const [all, setAll] = useState(false)
+  const label = useId()
   const waiting = new Set(act.steps.filter((step) => !isDone(step)).map(({ id }) => id))
   const waits = ({ step }: LevelingLink): boolean => step !== null && waiting.has(step)
   const skills = act.skills.toSorted((a, b) => Number(b.main) - Number(a.main))
@@ -76,21 +78,21 @@ export function InUse(props: { act: LevelingAct; words: LevelingWords }): React.
   }
   return (
     <div className="lv-in-use">
-      <ul className="lv-skills" aria-label={t('levelInUse')}>
+      <span id={label}>{t('levelInUse')}</span>
+      <ul className="lv-skills" aria-labelledby={label}>
         {shown.map((skill) => (
           <Skill key={skill.gem} skill={skill} waits={waits} words={words} />
         ))}
       </ul>
       {rest > 0 ? (
-        <button
-          type="button"
-          className="quiet"
+        <Button
+          kind="word"
           aria-expanded={all}
           aria-label={t(all ? 'levelLess' : 'levelMoreGems', { n: rest })}
           onClick={() => setAll(!all)}
         >
           {all ? t('levelLess') : `+${rest}`}
-        </button>
+        </Button>
       ) : null}
     </div>
   )

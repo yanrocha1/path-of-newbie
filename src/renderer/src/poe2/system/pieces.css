@@ -1,0 +1,332 @@
+/* The leather with one engraving, and the pieces over it. */
+.po-leather {
+  position: relative;
+  min-width: 0;
+  padding: var(--poe2-space-3);
+  /* Clipped and not hidden: `hidden` lets a column that scrolls squeeze it instead. */
+  overflow: clip;
+  border-radius: var(--poe2-corner);
+  background: radial-gradient(
+    ellipse at 50% 58%,
+    var(--poe2-leather),
+    var(--poe2-leather-edge) 82%
+  );
+  color: var(--poe2-text);
+  font: var(--poe2-letter-2);
+}
+.po-leather > :not(.po-engraving) {
+  position: relative;
+}
+.po-leather[data-goal] {
+  background: var(--poe2-background);
+  outline: 1.5px dashed var(--poe2-tree-missing);
+  outline-offset: -1.5px;
+}
+.po-engraving {
+  position: absolute;
+  top: var(--engraving-top, 50%);
+  left: var(--engraving-at, 50%);
+  width: 118%;
+  overflow: visible;
+  opacity: 0.25;
+  transform: translate(-50%, -50%);
+}
+.po-engraving path {
+  fill: none;
+  stroke: var(--poe2-engraving);
+  stroke-width: 0.8;
+}
+.po-leather[data-goal] > .po-engraving {
+  opacity: 0.12;
+}
+.po-leather[data-goal] > .po-engraving path {
+  stroke: var(--poe2-muted);
+}
+
+.po-board {
+  display: grid;
+  align-content: center;
+  gap: var(--poe2-space-1);
+  min-width: 0;
+}
+/* The inventory of the game: every place has as many squares as the piece takes there. */
+.po-places {
+  --rows: 6;
+  --gap: var(--poe2-space-1);
+  /* The side of a square, where only the width of the board is known. */
+  --most: calc(var(--poe2-unit) * 4.5);
+  container: places / inline-size;
+  display: grid;
+  place-content: center;
+  min-width: 0;
+  min-height: 0;
+}
+.po-places[data-belt] {
+  --rows: 8;
+}
+.po-places > div {
+  --square: min((100cqw - 7 * var(--gap)) / 8, var(--most));
+  display: grid;
+  grid-template: repeat(var(--rows), var(--square)) / repeat(8, var(--square));
+  grid-template-areas:
+    'weapon weapon . helmet helmet . offhand offhand'
+    'weapon weapon . helmet helmet amulet offhand offhand'
+    'weapon weapon . body body . offhand offhand'
+    'weapon weapon ring1 body body ring2 offhand offhand'
+    'gloves gloves . body body . boots boots'
+    'gloves gloves . belt belt . boots boots';
+  gap: var(--gap);
+}
+.po-belt {
+  display: flex;
+  grid-area: 7 / 1 / 9 / 9;
+  justify-content: center;
+  gap: var(--gap);
+}
+.po-belt > * {
+  width: var(--square);
+  height: var(--square);
+}
+.po-belt > [data-place$='Flask'] {
+  height: 100%;
+}
+.po-places span[data-place] {
+  display: grid;
+}
+
+.po-piece {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--poe2-corner);
+  background: var(--poe2-place);
+  box-shadow: var(--poe2-shadow-place);
+  color: var(--poe2-text);
+  font: var(--poe2-letter-1);
+  transition: background-color var(--poe2-quick);
+}
+.po-piece > :is(img, svg) {
+  position: absolute;
+  inset: 6% 8%;
+  width: 84%;
+  height: 88%;
+  object-fit: contain;
+  filter: brightness(1.32) contrast(1.04) var(--poe2-shadow-piece);
+}
+/* In a board no picture is larger than its squares: a wand is as thin as in the game. */
+.po-places .po-piece > img {
+  inset: 0;
+  width: calc(var(--square) * 0.96 * var(--wide, 1));
+  max-width: 100%;
+  height: calc(var(--square) * 0.96 * var(--tall, 1));
+  max-height: 100%;
+  margin: auto;
+}
+/* A weapon of both hands takes the other place too. */
+.po-piece[data-taken] {
+  opacity: 0.35;
+}
+.po-piece[data-dark] > img {
+  filter: brightness(1.75) contrast(1.02) var(--poe2-shadow-piece);
+}
+button.po-piece {
+  cursor: pointer;
+}
+button.po-piece:is(:hover, [data-look='hover']) {
+  background: var(--poe2-place-hover);
+}
+button.po-piece:is(:active, [data-look='press']) {
+  background: var(--poe2-raised-hover);
+}
+.po-piece:is(:focus-visible, [data-look='focus']) {
+  outline: 2px solid var(--poe2-focus);
+  outline-offset: 2px;
+}
+.po-piece[data-state='have'] {
+  background: color-mix(in srgb, var(--poe2-leather) 62%, transparent);
+}
+.po-piece[data-state='have'] > img {
+  opacity: 0.5;
+}
+.po-piece[data-state='new'] {
+  background: none;
+  box-shadow: none;
+}
+.po-piece[data-state='new']::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: 1.5px dashed var(--poe2-tree-missing);
+  border-radius: inherit;
+  pointer-events: none;
+}
+.po-piece[data-state='new']:is(:hover, [data-look='hover']) {
+  background: var(--poe2-place);
+}
+.po-piece:is([aria-pressed='true'], [data-chosen]) {
+  background: var(--poe2-place-hover);
+  box-shadow: var(--poe2-shadow-chosen);
+}
+.po-piece[data-state='new']:is([aria-pressed='true'], [data-chosen]) {
+  box-shadow: none;
+}
+.po-piece[data-state='new']:is([aria-pressed='true'], [data-chosen])::after {
+  border: 2px dashed var(--poe2-chosen);
+}
+
+/* What the AI or a notice speaks of. */
+.po-piece[data-lit] {
+  outline: 2px solid var(--poe2-accent);
+  background: color-mix(in srgb, var(--poe2-accent) 14%, var(--poe2-background));
+}
+.po-piece > mark {
+  position: absolute;
+  bottom: var(--poe2-space-0);
+  left: var(--poe2-space-0);
+}
+
+.po-piece-mark {
+  position: absolute;
+  top: var(--poe2-space-0);
+  right: var(--poe2-space-0);
+  display: flex;
+  align-items: center;
+  gap: var(--poe2-space-0);
+  padding: var(--poe2-space-0);
+  border-radius: var(--poe2-round);
+  background: var(--poe2-chosen);
+  color: var(--poe2-ink);
+  font: var(--poe2-letter-1);
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+}
+.po-piece-mark .icon {
+  stroke-width: 2.4;
+}
+.po-piece[data-state='have'] > .po-piece-mark {
+  background: var(--poe2-behind-words);
+  color: var(--poe2-gain);
+}
+/* On the corner of a place, and its word only where the place is large. */
+.po-places .po-piece-mark {
+  --around: clamp(1px, (var(--square) - 24px) / 6, var(--poe2-space-0));
+  top: var(--around);
+  right: auto;
+  left: var(--around);
+  padding: calc(var(--poe2-space-0) * 0.5);
+}
+.po-places .po-piece-mark .icon {
+  width: clamp(11px, var(--square) * 0.3, 14px);
+  height: clamp(11px, var(--square) * 0.3, 14px);
+}
+.po-piece-mark > b {
+  display: none;
+}
+@container places (min-width: 480px) and (min-height: 400px) {
+  .po-places .po-piece-mark {
+    padding: var(--poe2-space-0);
+  }
+  .po-places:not([data-belt])
+    .po-piece[data-words]:not(
+      [data-place='ring1'],
+      [data-place='ring2'],
+      [data-place='amulet'],
+      [data-place='belt']
+    )
+    > .po-piece-mark {
+    padding-inline: var(--poe2-space-1);
+  }
+  .po-places:not([data-belt])
+    .po-piece[data-words]:not(
+      [data-place='ring1'],
+      [data-place='ring2'],
+      [data-place='amulet'],
+      [data-place='belt']
+    )
+    > .po-piece-mark
+    > b {
+    display: inline;
+  }
+}
+.po-piece[aria-busy] > :is(img, svg) {
+  animation: po-breathe 0.8s ease-in-out infinite alternate;
+}
+.po-piece[data-size='small'] {
+  flex: none;
+  width: calc(var(--poe2-unit) * 4.5);
+  height: calc(var(--poe2-unit) * 4.5);
+}
+.po-piece[data-size='tall'] {
+  height: calc(var(--poe2-unit) * 19);
+}
+
+/* Beside the one worn it is plain which is which: the dashed line is enough. */
+.po-piece[data-size='tall'] > .po-piece-mark {
+  display: none;
+}
+
+.po-whose {
+  display: grid;
+  grid-template-columns: minmax(calc(var(--poe2-unit) * 12.5), 0.4fr) minmax(0, 1fr);
+  gap: var(--poe2-space-4);
+}
+/* Under the two pieces, not under the numbers. */
+.po-leather:has(> .po-side-by-side) {
+  --engraving-top: calc(var(--poe2-unit) * 10.625);
+}
+.po-leather:has(> .po-side-by-side) > .po-engraving {
+  mask: linear-gradient(#000 80%, transparent);
+}
+.po-leather:has(> .po-whose) {
+  --engraving-at: 64%;
+}
+.po-leather:has(> .po-whose) > .po-engraving {
+  width: 76%;
+}
+.po-whose > div:first-child {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--poe2-space-1);
+  min-width: 0;
+}
+.po-whose .po-choice {
+  gap: var(--poe2-space-1);
+}
+.po-whose h2 {
+  margin: var(--poe2-space-2) 0 var(--poe2-space-1);
+  font: var(--poe2-title-3);
+  letter-spacing: var(--poe2-title-tight);
+  text-wrap: balance;
+}
+.po-leather[data-goal] .po-whose h2 {
+  font-style: italic;
+}
+.po-whose p {
+  display: flex;
+  align-items: center;
+  gap: var(--poe2-space-1);
+  margin: 0;
+  font-weight: 500;
+}
+.po-whose p > i {
+  flex: none;
+  width: calc(var(--poe2-unit) * 1.25);
+  height: calc(var(--poe2-unit) * 1.25);
+  border-radius: var(--poe2-space-0);
+  background: var(--poe2-place-hover);
+  box-shadow: var(--poe2-shadow-off);
+}
+.po-whose p > [data-dashed] {
+  border: 1.5px dashed var(--poe2-tree-missing);
+  background: none;
+  box-shadow: none;
+}
+.po-whose footer {
+  margin-top: auto;
+}

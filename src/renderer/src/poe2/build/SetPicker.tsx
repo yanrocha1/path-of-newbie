@@ -1,6 +1,7 @@
 import { withoutCampaignNames } from '../../../../shared/poe2/leveling'
 import { useText } from '../i18n/use-text'
 import { usePoe2Preferences } from '../preferences/preferences-store'
+import { Pick } from '../system/Pick'
 import { useBuild } from './current-build'
 
 const OURS = /^Level (\d+)-(\d+)$/
@@ -26,20 +27,12 @@ export function SetPicker(props: {
   if (props.sets.length < 2) {
     return null
   }
-  const shown = props.sets.find((set) => set.id === props.value)
   return (
-    <select
-      className="set-picker"
-      aria-label={props.label}
-      title={shown ? titleOf(shown) : props.label}
+    <Pick
+      label={props.label}
       value={props.value}
-      onChange={(event) => props.onChange(event.target.value)}
-    >
-      {props.sets.map((set) => (
-        <option key={set.id} value={set.id}>
-          {titleOf(set)}
-        </option>
-      ))}
-    </select>
+      options={props.sets.map((set) => ({ value: set.id, name: titleOf(set) }))}
+      onChange={props.onChange}
+    />
   )
 }

@@ -1,7 +1,6 @@
 import { useRef } from 'react'
 import { useTipAnchor } from '../game-tip/use-tip-anchor'
 import { useMoveOnChange } from '../motion/use-motion'
-import '../styles/poe2-step-note.css'
 
 const ARRIVES = [{ opacity: 0.1 }, { opacity: 1 }]
 

@@ -17,12 +17,17 @@ for (const { name, history } of [...ALONE, ...WITH_HISTORY]) {
     test(`${name}${history ? ' with the history' : ''} ${size.width}`, async ({ page }) => {
       await page.setViewportSize(size)
       await page.goto(`/fixtures.html?id=poe2/playing/one-notice:${name}&theme=dark`)
+      // The page is told its story twice, and the second would close the conversation again.
+      await page.waitForFunction(() => document.documentElement.dataset.fixtureState === 'ready')
       await page.locator('.pl-spot.now').waitFor()
       if (name.startsWith('help') || name.startsWith('where')) {
         await page.locator('.pl-opened').waitFor()
       }
       if (history) {
-        await page.locator('.chat-top button[aria-expanded="false"]').click()
+        // The conversation starts closed: the bot opens it.
+        await page.locator('.po-bar button[aria-expanded="false"]').first().click()
+        await page.locator('.chat-top [data-more]').click()
+        await page.locator('.chat-top [data-item="history"]').click()
         await page.locator('.chat-list').waitFor()
       }
       const hidden = (): Promise<string[]> =>
@@ -65,14 +70,14 @@ for (const size of [...SIZES, { width: 700, height: 900 }]) {
     await page.locator('.pl-title').waitFor()
     // The time at the level is only in the app: here it is written in, as long as it gets.
     const wrong = await page.evaluate((names) => {
-      const ring = document.querySelector('.pl-ring')!
+      const gear = document.querySelector('.pl-gear')!
+      const title = document.querySelector('.pl-title')!
       if (!document.querySelector('.pl-time')) {
         const time = document.createElement('p')
         time.className = 'pl-time'
         time.innerHTML = '<span>menos de 1 min neste nível ·</span> <span>hoje desde 19:05</span>'
-        ring.nextElementSibling!.append(time)
+        title.parentElement!.append(time)
       }
-      const title = document.querySelector('.pl-title')!
       return names.flatMap((name) => {
         title.textContent = name
         const text = title.firstChild!
@@ -82,7 +87,7 @@ for (const size of [...SIZES, { width: 700, height: 900 }]) {
           range.setEnd(text, name.indexOf(word) + word.length)
           return { word, lines: range.getClientRects().length, box: range.getBoundingClientRect() }
         })
-        const beside = ring.getBoundingClientRect()
+        const beside = gear.getBoundingClientRect()
         return words
           .filter(
             ({ lines, box }) =>

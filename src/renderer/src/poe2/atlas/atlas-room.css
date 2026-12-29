@@ -1,0 +1,202 @@
+/* What only the Atlas has in the mould of the maps (map-room/map-room.css). */
+.ar-picture {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  height: 100%;
+  max-width: none;
+  opacity: 0.42;
+  mask-image: linear-gradient(90deg, #000 45%, transparent 96%);
+}
+
+/* The trees, in the strip. */
+.ar-trees {
+  display: grid;
+  grid-template-columns: minmax(max-content, 1.25fr);
+  grid-auto-columns: minmax(max-content, 1fr);
+  grid-auto-flow: column;
+  gap: var(--poe2-space-1);
+  min-height: var(--strip);
+  padding: var(--poe2-space-1);
+}
+.ar-trees > button {
+  display: flex;
+  align-items: center;
+  gap: var(--poe2-space-1);
+  min-width: 0;
+  min-height: var(--poe2-press);
+  padding: var(--poe2-space-1);
+  border: 0;
+  border-radius: var(--poe2-corner);
+  background: none;
+  color: var(--poe2-text);
+  font: var(--poe2-letter-2);
+  text-align: left;
+  cursor: pointer;
+  transition: background-color var(--poe2-quick);
+}
+.ar-trees > button:hover {
+  background: var(--poe2-raised);
+}
+.ar-trees > button:active {
+  background: var(--poe2-raised-hover);
+}
+.ar-trees > button:focus-visible {
+  outline: 2px solid var(--poe2-focus);
+  outline-offset: -2px;
+}
+.ar-trees > button[aria-pressed='true'] {
+  background: var(--poe2-chosen);
+  color: var(--poe2-ink);
+}
+.ar-trees > button > span:last-child {
+  display: grid;
+  min-width: 0;
+}
+.ar-trees :is(b, small) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ar-trees b {
+  font-weight: 600;
+}
+.ar-trees small {
+  color: var(--poe2-muted);
+  font: var(--poe2-letter-1);
+}
+.ar-trees [aria-pressed='true'] small {
+  color: inherit;
+}
+.ar-emblem {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: calc(var(--poe2-unit) * 2.5);
+  height: calc(var(--poe2-unit) * 2.5);
+}
+/* The drawing gives itself a size in pixels. */
+.ar-emblem > canvas {
+  width: 100% !important;
+  height: 100% !important;
+}
+
+/* The column. */
+/* It waits for something to say, for whoever listens to the screen. */
+.ar-side > p:empty {
+  display: none;
+}
+.ar-had {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--poe2-space-3);
+  color: var(--poe2-muted);
+}
+.ar-had > b {
+  color: var(--poe2-text);
+  font-weight: 600;
+}
+.main-choice {
+  display: grid;
+  gap: var(--poe2-space-1);
+}
+.main-choice-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 var(--poe2-space-2);
+}
+.main-options li {
+  display: block;
+  padding: 0;
+}
+.main-options button {
+  display: grid;
+  grid-template-columns: 1.5em 1fr;
+  gap: var(--poe2-space-2);
+  align-items: center;
+  width: 100%;
+  min-height: var(--poe2-press);
+  padding: var(--poe2-space-2);
+  border: 0;
+  border-radius: inherit;
+  corner-shape: inherit;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.main-options li:not([aria-current]) > button:hover {
+  background: var(--poe2-raised-hover);
+}
+.main-options button:focus-visible {
+  outline: 2px solid var(--poe2-focus);
+  outline-offset: 2px;
+}
+.ar-side :is(.ar-more, .ar-route) {
+  gap: var(--poe2-space-2);
+}
+.ar-side :is(.point-card, .ar-more, .ar-route, .atlas-draft, .atlas-build) > .po-button {
+  justify-self: start;
+}
+.ar-gate {
+  padding: var(--poe2-space-2);
+  border-radius: var(--poe2-corner);
+  background: var(--poe2-raised);
+}
+.ar-made {
+  display: grid;
+  gap: var(--poe2-space-1);
+  padding: 0;
+  list-style: none;
+}
+.ar-made small {
+  display: block;
+  color: var(--poe2-muted);
+  font: var(--poe2-letter-1);
+}
+.atlas-build {
+  gap: var(--poe2-space-3);
+}
+.ar-chips .po-button {
+  min-height: 0;
+  padding: var(--poe2-space-1) var(--poe2-space-2);
+}
+
+.ar-owners {
+  margin-top: var(--poe2-space-2);
+}
+
+/* The question about a point the game marked, over the count. */
+.ar-asked {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: var(--poe2-space-1);
+  align-items: start;
+  margin-bottom: var(--poe2-space-2);
+  padding: var(--poe2-space-2);
+  border-radius: var(--poe2-corner);
+  background: var(--poe2-raised);
+}
+
+/* With the conversation open the names take the room of the emblems. */
+@container map-room (min-width: 870px) and (max-width: 1320px) {
+  .ar-trees .ar-emblem {
+    display: none;
+  }
+}
+/* A narrow place: the trees go on to the next line, and the map ends above the two. */
+@container map-room (max-width: 870px) {
+  .mr-page:has(.ar-trees) {
+    --strip: max(116px, calc(var(--poe2-unit) * 9));
+  }
+  .ar-trees {
+    grid-template-columns: repeat(auto-fill, minmax(calc(var(--poe2-unit) * 8.25), 1fr));
+    grid-auto-flow: row;
+  }
+  .ar-trees .ar-emblem {
+    display: none;
+  }
+}

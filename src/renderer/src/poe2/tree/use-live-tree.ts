@@ -150,7 +150,7 @@ export function useLiveTree(
             tipOf: (point: TreePoint) => {
               const jewel = jewels.find(({ socket }) => socket === point.node.id)
               if (jewel) {
-                return { kind: 'item', item: jewel.item, worn: true }
+                return { kind: 'item', item: jewel.item, worn: true, mine: true }
               }
               const subject = pointSubject(data, NO_JEWELS, point)
               // Without a build of theirs there is none to say which attribute.

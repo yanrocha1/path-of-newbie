@@ -1,4 +1,4 @@
-import { useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { useLayoutEffect, useRef, useState } from 'react'
 import type { TipSubject } from '../game-tip/tip-view'
 import { AuthorMark } from '../game-tip/AuthorMark'
 import { useTipAnchor } from '../game-tip/use-tip-anchor'
@@ -6,11 +6,10 @@ import { HighlightMark } from '../highlight/HighlightMark'
 import { useText } from '../i18n/use-text'
 import { Icon } from '../shell/Icon'
 import type { TreeLight } from './draw-tree'
-import { fitLabels, type LabelFit, type LabelGroup, type LabelSizes } from './fit-labels'
+import { labelsIn } from './fit-labels'
 import type { MainGroup, MainPoint, MainPoints, PointKind } from './main-points'
 import { POINT_KINDS } from './point-kinds'
 import type { TreePoint } from './tree-scene'
-import '../styles/poe2-main-points.css'
 
 type ListProps = {
   chosen: TreePoint | null
@@ -61,7 +60,7 @@ function PointLabel(props: ListProps & { row: MainPoint; kind: PointKind }): Rea
   const { row, kind } = props
   const { point } = row
   const subject = props.tipOf(point)
-  const { onClick, onFocus, onBlur, ...tip } = useTipAnchor(subject, {}, '.tree-notes')
+  const { onClick, onFocus, onBlur, ...tip } = useTipAnchor(subject, {}, '.mr-side')
   const spot = (): void => props.onSpot({ points: [point], tone: POINT_KINDS[kind].tone })
   const isMarked = row.isNew && props.marksNew
   return (
@@ -95,18 +94,17 @@ function PointLabel(props: ListProps & { row: MainPoint; kind: PointKind }): Rea
   )
 }
 
-function Group(props: ListProps & { group: MainGroup; fit: LabelFit }): React.JSX.Element {
+function Group(props: ListProps & { group: MainGroup; fit: number }): React.JSX.Element {
   const { t } = useText()
   const { group, fit, ...list } = props
   const { kind, points } = group
   const { held, chosen } = list
   const [isOpen, setOpen] = useState(false)
-  const first = isOpen ? points : points.slice(0, fit.shown)
+  const first = isOpen ? points : points.slice(0, fit)
   // The point the person or the conversation is at is never behind the button.
   const apart = points.find((row) => row.point === chosen && !first.includes(row))
   const shown = apart ? [...first, apart] : first
   const hidden = points.length - shown.length
-  const isPaired = fit.paired && !isOpen
   const more =
     hidden > 0 || isOpen ? (
       <button
@@ -120,7 +118,7 @@ function Group(props: ListProps & { group: MainGroup; fit: LabelFit }): React.JS
       </button>
     ) : null
   return (
-    <section className={`point-group ${isPaired ? 'paired' : kind}`} style={toned(kind)}>
+    <section className="point-group" style={toned(kind)}>
       <h4>
         <button
           type="button"
@@ -136,67 +134,45 @@ function Group(props: ListProps & { group: MainGroup; fit: LabelFit }): React.JS
           <KindName kind={kind} count={points.length} />
         </button>
       </h4>
-      {isPaired ? more : null}
       <div className="point-labels">
         {shown.map((row) => (
           <PointLabel key={row.point.node.id} row={row} kind={kind} {...list} />
         ))}
-        {isPaired ? null : more}
+        {more}
       </div>
     </section>
   )
 }
 
+/** How many labels of each group show before the button that opens the rest. */
 function useFit(props: {
   main: MainPoints
   list: React.RefObject<HTMLElement | null>
   ruler: React.RefObject<HTMLElement | null>
-}): readonly LabelFit[] {
+}): readonly number[] {
   const { main, list, ruler } = props
-  const [seen, setSeen] = useState<{ sizes: LabelSizes; groups: readonly LabelGroup[] } | null>(
-    null
-  )
+  const [fits, setFits] = useState<readonly number[]>([])
   useLayoutEffect(() => {
     const [box, rule] = [list.current, ruler.current]
-    const notes = box?.closest('.tree-notes')
-    const map = notes?.parentElement?.querySelector('.tree-map')
-    if (!box || !rule || !notes || !map) {
+    if (!box || !rule) {
       return
     }
     const measure = (): void => {
-      const labels = [...rule.children].map((row) =>
+      const [[more = 0] = [], ...groups] = [...rule.children].map((row) =>
         [...row.children].map((label) => Math.ceil(label.getBoundingClientRect().width))
       )
-      const [[more = 0] = [], ...groups] = labels
-      const beside = notes.getBoundingClientRect()
-      const frame = map.getBoundingClientRect()
-      const isBeside = beside.left >= frame.right
-      setSeen({
-        groups: groups.map(([name = 0, ...rest]) => ({ name, labels: rest })),
-        sizes: {
-          // Under the map a group has only its part of the line.
-          width: (isBeside ? box : (box.lastElementChild ?? box)).clientWidth,
-          height: isBeside ? frame.height - (box.getBoundingClientRect().top - beside.top) : null,
-          title: 26,
-          row: 26,
-          gap: 8,
-          between: 24,
-          more
-        }
-      })
+      const gap =
+        Number.parseFloat(getComputedStyle(box.querySelector('.point-labels') ?? box).columnGap) ||
+        0
+      const sizes = { width: box.clientWidth, gap, more }
+      setFits(groups.map(([, ...labels]) => labelsIn(labels, sizes)))
     }
     measure()
     const watch = new ResizeObserver(measure)
-    ;[box, map, rule].forEach((one) => watch.observe(one))
+    ;[box, rule].forEach((one) => watch.observe(one))
     return () => watch.disconnect()
   }, [main, list, ruler])
-  return useMemo(
-    () =>
-      seen
-        ? fitLabels(seen.groups, seen.sizes)
-        : main.groups.map(() => ({ shown: 0, paired: false })),
-    [seen, main]
-  )
+  return fits
 }
 
 /** The named points of a build by what they are for: only their names. What each does is in its hint. */
@@ -211,18 +187,13 @@ export function MainPointsList(
   const ruler = useRef<HTMLDivElement>(null)
   const fits = useFit({ main, list: box, ruler })
   if (groups.length === 0) {
-    return <p className="muted">{t('pointsNone')}</p>
+    return <p className="mr-quiet">{t('pointsNone')}</p>
   }
   return (
     <>
       <div className="main-points" role="group" aria-label={t('namedPoints')} ref={box}>
         {groups.map((group, at) => (
-          <Group
-            {...list}
-            key={group.kind}
-            group={group}
-            fit={fits[at] ?? { shown: 0, paired: false }}
-          />
+          <Group {...list} key={group.kind} group={group} fit={fits[at] ?? 0} />
         ))}
       </div>
       <div className="label-ruler" ref={ruler} aria-hidden inert>

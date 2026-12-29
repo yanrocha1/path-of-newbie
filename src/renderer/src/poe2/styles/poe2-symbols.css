@@ -1,7 +1,7 @@
 /* The light of the few symbols that come alive. Every layer is ready and unseen (`opacity: 0`);
    motion/symbol-gestures.ts moves them with `transform` and `opacity` only. */
-/* Not a piece: the light under one that lands has to stay behind its case (poe2-gear.css). */
-[data-gesture]:not(.slot) {
+/* Not a piece: the light under one that lands has to stay behind its case (poe2-gear.css, system/pieces.css). */
+[data-gesture]:not(.slot, .po-piece) {
   /* The light behind a symbol goes under the words and the number beside it. */
   isolation: isolate;
 }
@@ -122,7 +122,7 @@
 }
 
 /* Over the whole piece and under its name. */
-.slot[data-gesture='unique'] .symbol-light {
+:is(.slot, .po-piece)[data-gesture='unique'] .symbol-light {
   position: absolute;
   display: block;
   inset: 0;
@@ -131,10 +131,10 @@
   corner-shape: inherit;
   pointer-events: none;
 }
-.slot[data-gesture='unique'] .fill {
+:is(.slot, .po-piece)[data-gesture='unique'] .fill {
   z-index: 0;
 }
-.slot[data-gesture='unique'] .fill > b {
+:is(.slot, .po-piece)[data-gesture='unique'] .fill > b {
   inset: 0 auto 0 -60%;
   width: 55%;
   background: linear-gradient(
@@ -145,7 +145,4 @@
     #ffc58a2e 65%,
     #ffc58a00
   );
-}
-.slot[data-gesture='unique'] .slot-name {
-  position: relative;
 }

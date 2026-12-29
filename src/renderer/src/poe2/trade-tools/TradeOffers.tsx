@@ -5,7 +5,6 @@ import type { Poe2Texts } from '../i18n/texts'
 import { sayCurrency } from '../prices/price-words'
 import { openOutside } from '../screens/open-outside'
 import { Icon } from '../shell/Icon'
-import '../styles/poe2-trade-offers.css'
 
 const sayPrice = ({ amount, currency }: TradeOffer, { n }: Poe2Texts): string | null =>
   amount === undefined || currency === undefined ? null : `${n(amount, 2)} ${sayCurrency(currency)}`

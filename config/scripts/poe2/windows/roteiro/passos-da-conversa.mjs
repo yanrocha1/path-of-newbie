@@ -166,7 +166,7 @@ export async function passosDaConversa({ tela, eu, passo, pronto }) {
     async () => {
       await eu.ajustes(/^Geral/)
       await naJanela(`
-    const linha = [...document.querySelectorAll('[data-settings-row]')].find((e) =>
+    const linha = [...document.querySelectorAll('.settings-body .po-setting')].find((e) =>
       /Já terminei a campanha/.test(e.innerText))
     const chave = linha.querySelector('[role=switch]')
     if (chave.ariaChecked !== 'true') chave.click()
@@ -181,7 +181,10 @@ export async function passosDaConversa({ tela, eu, passo, pronto }) {
       ])
       conferir(!respostas[0].recusou, respostas[0].texto.slice(0, 200))
       await eu.aba('atlas')
-      conferir(/Rota da prova/.test(await texto('main')), 'a rota não entrou no Atlas')
+      await tela.apertar('.ar-trees button', /^Breach/)
+      // O nome da rota fica nos três pontos da árvore.
+      await tela.apertar('main button', /^Mais$/)
+      conferir(/Rota da prova/.test(await texto('.ar-more')), 'a rota não entrou no Atlas')
       for (const largura of Object.keys(TAMANHOS)) {
         await tamanho(largura)
         await foto(`${largura}-atlas`)
@@ -193,7 +196,8 @@ export async function passosDaConversa({ tela, eu, passo, pronto }) {
     if (!botao) throw new Error('a conversa não mostra o Desfazer da rota')
     botao.click(); await wait(1500)
   `)
-      conferir(!/Rota da prova/.test(await texto('main')), 'a rota continua em uso')
+      const mais = await texto('.ar-more')
+      conferir(mais !== '' && !/Rota da prova/.test(mais), 'a rota continua em uso')
     },
     ['conversa']
   )
@@ -204,12 +208,12 @@ export async function passosDaConversa({ tela, eu, passo, pronto }) {
     'A roda do mouse no Atlas',
     async () => {
       await eu.aba('atlas')
-      const ver = `return document.querySelector('.tree-map canvas').toDataURL()`
+      const ver = `return document.querySelector('.mr-map canvas').toDataURL()`
       for (const escala of [1, 1.25, 1.5]) {
         await tamanho(1440, escala)
         await naJanela('await wait(800)')
         const antes = await naJanela(ver)
-        const { x, y } = await tela.meio('.tree-map canvas')
+        const { x, y } = await tela.meio('.mr-map canvas')
         await tela.rolar(x, y, -100)
         await naJanela('await wait(600)')
         conferir((await naJanela(ver)) !== antes, `a ${escala * 100}%, a roda não aproxima`)

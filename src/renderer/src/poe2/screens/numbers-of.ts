@@ -19,6 +19,8 @@ export type NumbersOf = {
   /** Null when there are none to show: `note` says why. */
   readonly character: NumbersOwner | null
   readonly note: string | null
+  /** The note says only what was counted, with no doubt in it. */
+  readonly isCounted?: boolean
 }
 
 /** Whose the numbers are, and with which weapons. */
@@ -58,6 +60,7 @@ export function useNumbersOf({ whose, weaponSet }: NumbersFrom): NumbersOf {
         withoutItems: false,
         weaponsInstead: weaponsInstead(known?.stats, weaponSet)
       },
+      isCounted: isKnown && numbers.progress !== 'unknown',
       note: !known
         ? null
         : isKnown

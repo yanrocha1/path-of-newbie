@@ -1,10 +1,12 @@
 import { create } from 'zustand'
-import type { AtlasPackage } from '../../../../shared/poe2/atlas'
+import { atlasInTwo, type AtlasPackage } from '../../../../shared/poe2/atlas'
 import type { AtlasByLanguage } from '../../../../shared/poe2/atlas/atlas-ipc'
+import { gameTextsLanguage } from '../preferences/game-texts-language'
 import { usePoe2Preferences } from '../preferences/preferences-store'
 import { useCampaign } from './campaign'
 
-/** `atlas`: null until it is read, and when there is none; in the language of the person's game.
+/** `atlas`: null until it is read, and when there is none; names in the language of the person's
+ *  game, and what the points do as chosen in Settings.
  *  `pointsRead`: what they marked in it is known. Until then there is nothing to show or change. */
 export const useAtlasData = create<{
   atlas: AtlasPackage | null
@@ -21,15 +23,19 @@ let read: AtlasByLanguage | null = null
 
 function showInLanguage(): void {
   if (read) {
+    const choices = usePoe2Preferences.getState()
     useAtlasData.setState({
       both: read,
-      atlas: read[usePoe2Preferences.getState().gameLanguage]
+      atlas: atlasInTwo(read[choices.gameLanguage], read[gameTextsLanguage(choices)])
     })
   }
 }
 
 usePoe2Preferences.subscribe((now, before) => {
-  if (now.gameLanguage !== before.gameLanguage) {
+  if (
+    now.gameLanguage !== before.gameLanguage ||
+    gameTextsLanguage(now) !== gameTextsLanguage(before)
+  ) {
     showInLanguage()
   }
 })

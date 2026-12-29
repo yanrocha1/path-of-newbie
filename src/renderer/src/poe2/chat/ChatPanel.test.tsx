@@ -40,6 +40,6 @@ it.each([
   ]
 ])('tells the small windows which conversation it shows: %s', (_which, chat, told) => {
   mocks.chat = { ...IDLE, ...chat } as unknown as CompanionChat
-  render(<ChatPanel header={null} onChooseAi={() => {}} />)
+  render(<ChatPanel onChooseAi={() => {}} />)
   expect(mocks.plug).toHaveBeenLastCalledWith(expect.objectContaining(told))
 })

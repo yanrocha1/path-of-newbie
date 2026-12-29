@@ -3,9 +3,8 @@ import { useKeptBuilds } from '../build/kept-builds'
 import { useText } from '../i18n/use-text'
 import { answeredOnce } from '../live/answered-once'
 import { Icon } from '../shell/Icon'
-import { joinKept } from './bring-parts'
+import { joinKept } from './kept-parts'
 import { apartOf } from './parts-apart'
-import '../styles/poe2-parts.css'
 
 const answers = answeredOnce('poe2.apart.answered')
 

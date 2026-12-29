@@ -1,7 +1,8 @@
-import { AgentFace, FACES } from '../agent/AgentFace'
+import { FACES } from '../agent/bot-look'
 import { justMet } from '../agent/just-thought'
 import { LivingFace } from '../agent/LivingFace'
 import { useText } from '../i18n/use-text'
+import { Bot } from '../system/Bot'
 import { useChatActions } from './chat-actions'
 import { useNextFace } from './next-face'
 
@@ -11,19 +12,17 @@ export function FaceChoice(): React.JSX.Element {
   const { face } = useChatActions()
   return (
     <div className="face-choice">
-      <LivingFace face={face} size={72} mood="rest" feels={justMet} />
+      <LivingFace face={face} size={104} mood="rest" feels={justMet} />
       <div role="group" aria-label={t('agentFace')}>
-        {FACES.map(({ id, name }) => (
+        {FACES.map(({ id, look }) => (
           <button
             key={id}
             type="button"
             className="item square"
             aria-pressed={id === face}
-            aria-label={t(name)}
-            title={t(name)}
             onClick={() => useNextFace.setState({ face: id })}
           >
-            <AgentFace face={id} size={26} />
+            <Bot look={look} size={36} />
           </button>
         ))}
       </div>

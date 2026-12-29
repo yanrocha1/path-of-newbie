@@ -112,8 +112,10 @@ export type PlayingSkill = PlayingGem & {
 /** Everything the panel to play beside shows, in the app's words: the same in the tab and in the
  *  second screen. */
 export type PlayingView = {
-  /** Of the names and lines of the game, which may not be the app's. */
+  /** Of the names of the game, which may not be the app's. */
   readonly gameLanguage: GameLanguage
+  /** Of what the game says of them; the same as the names when missing. */
+  readonly gameTexts?: GameLanguage
   readonly example: boolean
   readonly name: string
   /** The ascendancy, or the class before there is one. */
@@ -149,6 +151,8 @@ export type PlayingView = {
   readonly numbers: readonly PlayingNumber[]
   /** What the numbers are made of, or what is missing to have them. */
   readonly numbersNote: string | null
+  /** That note says only what was counted, with no doubt in it. */
+  readonly isCounted?: boolean
   /** The person's own, those of the finished build, or none while no piece of theirs is known. */
   readonly numbersAre?: 'mine' | 'target' | 'no-pieces'
   /** The weapons they are with, only when those are not the ones on the board. */
@@ -294,6 +298,7 @@ export function readPlaying(raw: unknown): PlayingView | null {
     })
     return {
       gameLanguage: from.gameLanguage === 'pt' ? 'pt' : 'en',
+      ...(from.gameTexts === 'pt' || from.gameTexts === 'en' ? { gameTexts: from.gameTexts } : {}),
       example: from.example === true,
       name: words(from.name, NAME),
       who: words(from.who, NAME),

@@ -64,3 +64,18 @@ export const lastMap = at(LATE, endgame([MAP]))
 export const lastMapEnglish = at({ ...LATE, language: 'en' }, endgame([{ ...MAP, deaths: 0 }]))
 /** The longest it may be. */
 export const lastMapUnknown = at(LATE, endgame([{ level: 79, minutes: 83, deaths: null }]))
+/** All the lines there may be under the title, one over the other. */
+const manyLines = (language: 'pt' | 'en') =>
+  at(
+    { gameLevel: 82, language },
+    {
+      more: {
+        death: undefined,
+        missing: 'middle',
+        playTime: { level: null, since: '00:00', isOpen: true },
+        maps: [{ level: 79, minutes: 0, deaths: 0 }]
+      }
+    }
+  )
+export const lines = manyLines('pt')
+export const linesEnglish = manyLines('en')

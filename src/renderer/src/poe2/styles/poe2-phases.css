@@ -8,11 +8,11 @@
     margin-bottom: var(--poe2-space-3);
   }
   .phases button {
+    font: var(--poe2-letter-2);
     flex: 1 0 auto;
     gap: var(--poe2-space-1);
     min-height: 28px;
     color: var(--poe2-muted);
-    font-size: 14px;
     /* Readable where the row reaches the drawing. */
     text-shadow:
       0 0 5px var(--poe2-background),
@@ -42,7 +42,7 @@
   }
   .phases button[aria-pressed='true'] {
     color: var(--poe2-hot);
-    font-weight: 650;
+    font-weight: 600;
   }
   .phases button[aria-pressed='true']::before {
     background: currentColor;
@@ -59,8 +59,7 @@
   .phases.detailed button {
     min-height: 46px;
     padding: 4px var(--poe2-space-1) var(--poe2-space-1) var(--poe2-space-2);
-    border: 1px solid var(--poe2-line);
-    background: color-mix(in srgb, var(--poe2-surface) 92%, transparent);
+    background: var(--poe2-raised);
     text-align: left;
     text-shadow: none;
   }
@@ -69,31 +68,30 @@
     display: none;
   }
   .phases.detailed b {
+    font: var(--poe2-letter-2);
     display: block;
     color: var(--poe2-text);
     overflow: hidden;
-    font-size: 15px;
-    font-weight: 650;
+    font-weight: 600;
     line-height: 1.25;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
   .phases.detailed small {
+    font: var(--poe2-letter-1);
     display: block;
     color: var(--poe2-muted);
-    font-size: 13px;
     font-weight: 400;
     line-height: 1.25;
     white-space: nowrap;
   }
   .phases.detailed button:hover {
-    border-color: var(--poe2-frame);
+    background: var(--poe2-raised-hover);
   }
   .phases.detailed button[aria-pressed='true'] {
-    border-color: var(--poe2-hot);
-    background: var(--poe2-lit-background);
+    background: var(--poe2-chosen);
   }
-  .phases.detailed button[aria-pressed='true'] b {
-    color: var(--poe2-hot);
+  .phases.detailed button[aria-pressed='true'] :is(b, small) {
+    color: var(--poe2-ink);
   }
 }

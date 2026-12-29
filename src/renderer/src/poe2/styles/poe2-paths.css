@@ -9,6 +9,7 @@
 }
 /* Without a frame: it says which, and does not call for a choice. */
 .poe2 .path-mark > button {
+  font: var(--poe2-letter-1);
   display: inline-flex;
   align-items: center;
   gap: var(--poe2-space-1);
@@ -18,7 +19,6 @@
   border: 0;
   background: none;
   color: var(--poe2-muted);
-  font-size: 13px;
   cursor: pointer;
 }
 .poe2 .path-mark > button:last-of-type:not(:first-of-type) {
@@ -52,7 +52,6 @@
 }
 .path-menu-box {
   border-radius: var(--poe2-corner);
-  corner-shape: bevel;
   font-family: var(--poe2-font);
 }
 .path-menu {
@@ -107,8 +106,8 @@
   border-top: 1px solid var(--poe2-frame);
 }
 .path-highlights dt {
+  font: var(--poe2-letter-1);
   color: var(--poe2-muted);
-  font-size: 13px;
 }
 .path-highlights dd {
   display: flex;
@@ -118,18 +117,18 @@
   margin: 0;
 }
 .path-highlights dd > b {
-  font-size: 22px;
+  font: var(--poe2-letter-4);
   font-weight: 600;
 }
 .path-highlights dd > small {
+  font: var(--poe2-letter-1);
   flex-basis: 100%;
   color: var(--poe2-muted);
-  font-size: 13px;
 }
 .path-highlights > p {
+  font: var(--poe2-letter-1);
   margin: var(--poe2-space-2) 0 0;
   color: var(--poe2-muted);
-  font-size: 13px;
 }
 .path-highlights [data-change='gain'] {
   color: var(--poe2-gain);
@@ -152,30 +151,30 @@
   margin-bottom: var(--poe2-space-3);
 }
 .poe2 .path-side {
+  font: var(--poe2-letter-2);
   min-width: 0;
   padding: var(--poe2-space-2) var(--poe2-space-3);
   border: 1px solid var(--poe2-line);
-  font-size: 14px;
 }
 .poe2 .path-side p {
   margin: 0;
   color: var(--poe2-muted);
 }
 .poe2 .path-side label {
+  font: var(--poe2-letter-1);
   display: grid;
   gap: var(--poe2-space-1);
   margin-bottom: var(--poe2-space-2);
   color: var(--poe2-muted);
-  font-size: 13px;
 }
 .poe2 .path-side select {
+  font: var(--poe2-letter-2);
   width: 100%;
   min-height: 40px;
   padding: 0 var(--poe2-space-2);
-  border: 1px solid var(--poe2-frame);
-  background: var(--poe2-well);
+  border: 0;
+  background: var(--poe2-raised);
   color: var(--poe2-text);
-  font-size: 15px;
 }
 .poe2 .path-compare > .engine-numbers {
   margin-top: var(--poe2-space-3);
@@ -190,17 +189,13 @@
   list-style: none;
 }
 .poe2 .path-row {
+  font: var(--poe2-letter-2);
   display: flex;
   flex-direction: column;
   gap: var(--poe2-space-2);
   min-width: 0;
   padding: var(--poe2-space-3) var(--poe2-space-4);
-  border: 1px solid var(--poe2-line);
   background: var(--poe2-surface);
-  font-size: 14px;
-}
-.poe2 .path-row[data-current] {
-  border-color: var(--poe2-frame);
 }
 .poe2 .path-row > header {
   display: flex;
@@ -210,13 +205,13 @@
   gap: 0 var(--poe2-space-2);
 }
 .poe2 .path-row h2 {
+  font: var(--poe2-title-2);
   margin: 0;
   overflow-wrap: anywhere;
-  font: 500 22px/1.2 var(--poe2-title-font);
 }
 .poe2 .path-row .is-open {
+  font: var(--poe2-letter-1);
   color: var(--poe2-hot);
-  font-size: 13px;
   font-weight: 600;
 }
 .poe2 .path-row p {
@@ -245,10 +240,9 @@
   width: 100%;
   min-height: 40px;
   padding: 0 var(--poe2-space-2);
-  border: 1px solid var(--poe2-frame);
-  background: var(--poe2-well);
+  border: 0;
+  background: var(--poe2-raised);
 }
 .poe2 .path-edit .danger {
-  border-color: var(--poe2-loss);
   color: var(--poe2-loss);
 }

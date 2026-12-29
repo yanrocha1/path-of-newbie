@@ -23,7 +23,7 @@ export function AnswerLine(props: AnswerLineProps & { isThinking?: boolean }): R
     <span className="poe2-answer-line">
       <LivingFace
         face={face}
-        size={26}
+        size={34}
         mood={isThinking ? 'think' : undefined}
         feels={feels}
         className="answer-face"

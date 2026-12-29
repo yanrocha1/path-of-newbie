@@ -1,7 +1,5 @@
 import { useId } from 'react'
-import { Folder, FolderPlus, KeyRound, Send, TriangleAlert } from 'lucide-react'
-import { Button } from '@/components/ui/button'
-import { SettingsGroup } from '@/components/settings/section-layout/SettingsGroup'
+import { Folder, KeyRound, Send, TriangleAlert } from 'lucide-react'
 import { NATIVE_CHAT_PERMISSION_MODE_ICONS } from '@/components/native-chat/session/options/controls/native-chat-permission-mode-labels'
 import { AGENT_CHAT_PERMISSION_MODES } from '../../../../../shared/agent-launch/permissions/agent-chat-permission-values'
 import { useGameFiles } from '../../game-files/use-game-files'
@@ -9,7 +7,8 @@ import { ACCESS_WORDS } from '../../access/access-modes'
 import { useAiAccessRead } from '../../access/ai-access-store'
 import { useAccessChoice } from '../../access/use-access-choice'
 import { useText } from '../../i18n/use-text'
-import { OptionRow, RadioRow, RowIcon } from '../rows'
+import { Button } from '../../system/Button'
+import { SettingGroup, SettingNote, SettingOption, SettingRow } from '../../system/Settings'
 
 /** How new conversations begin. */
 function NewChatMode(): React.JSX.Element | null {
@@ -18,24 +17,24 @@ function NewChatMode(): React.JSX.Element | null {
   const access = useAiAccessRead()
   const choose = useAccessChoice((mode) => window.api.poe2AiAccess.setNewChatMode(mode))
   return access ? (
-    <SettingsGroup
+    <SettingGroup
       title={t('accessNewChats')}
-      description={`${t('accessNewChatsText')} ${t('freeOnlyTalks')}`}
+      about={`${t('accessNewChatsText')} ${t('freeOnlyTalks')}`}
     >
       <div role="radiogroup" aria-label={t('accessNewChats')}>
         {AGENT_CHAT_PERMISSION_MODES.map((mode) => (
-          <RadioRow
+          <SettingOption
             key={mode}
             group={group}
-            picture={<RowIcon icon={NATIVE_CHAT_PERMISSION_MODE_ICONS[mode]} />}
-            label={t(ACCESS_WORDS[mode].name)}
+            symbol={NATIVE_CHAT_PERMISSION_MODE_ICONS[mode]}
+            name={t(ACCESS_WORDS[mode].name)}
             text={t(ACCESS_WORDS[mode].text)}
             checked={access.newChatMode === mode}
             onPick={() => choose(mode)}
           />
         ))}
       </div>
-    </SettingsGroup>
+    </SettingGroup>
   ) : null
 }
 
@@ -61,80 +60,59 @@ export function FoldersPage(): React.JSX.Element | null {
   return (
     <>
       <NewChatMode />
-      <SettingsGroup title={t('gameFilesTitle')} description={t('gameFilesHint')}>
+      <SettingGroup title={t('gameFilesTitle')} about={t('gameFilesHint')}>
         <div role="radiogroup" aria-label={t('gameFilesTitle')}>
           {options.map(({ value, label, text }) => (
-            <RadioRow
+            <SettingOption
               key={value}
               group={group}
-              label={label}
+              name={label}
               text={text}
               checked={mode === value}
               onPick={() => void setMode(value)}
             />
           ))}
         </div>
-        <p data-settings-row="" className="py-3 text-sm text-muted-foreground">
-          {t('gameFilesLastsHere')}
-        </p>
-        {problem ? (
-          <p data-settings-row="" role="alert" className="py-3 text-sm text-destructive">
-            {t(problem)}
-          </p>
-        ) : null}
-      </SettingsGroup>
+        <SettingNote>{t('gameFilesLastsHere')}</SettingNote>
+        {problem ? <SettingNote role="alert">{t(problem)}</SettingNote> : null}
+      </SettingGroup>
       {mode === 'chosen' || folders.length > 0 ? (
-        <SettingsGroup
+        <SettingGroup
           title={t('gameFilesFolders')}
           action={
             mode === 'chosen' ? (
-              <Button variant="outline-strong" size="sm" onClick={() => void addFolder()}>
-                <FolderPlus />
+              <Button symbol="new" onClick={() => void addFolder()}>
                 {t('gameFilesAdd')}
               </Button>
             ) : undefined
           }
         >
           {folders.map((folder) => (
-            <OptionRow key={folder} icon={<RowIcon icon={Folder} />} label={folder}>
+            <SettingRow key={folder} symbol={Folder} name={folder}>
               {mode === 'chosen' ? (
                 <Button
-                  variant="outline-strong"
-                  size="sm"
                   aria-label={t('gameFilesRemove', { folder })}
                   onClick={() => void removeFolder(folder)}
                 >
                   {t('setRemove')}
                 </Button>
               ) : null}
-            </OptionRow>
+            </SettingRow>
           ))}
-          {folders.length === 0 ? (
-            <p data-settings-row="" className="py-3 text-sm text-muted-foreground">
-              {t('gameFilesNone')}
-            </p>
-          ) : null}
-        </SettingsGroup>
+          {folders.length === 0 ? <SettingNote>{t('gameFilesNone')}</SettingNote> : null}
+        </SettingGroup>
       ) : null}
-      <SettingsGroup title={t('accessClosedTitle')}>
-        <OptionRow
-          icon={<RowIcon icon={KeyRound} />}
-          label={t('accessClosedLabel')}
-          text={t('accessClosedText')}
-        />
-        <OptionRow
-          icon={<RowIcon icon={TriangleAlert} />}
-          label={t('accessLimitsLabel')}
+      <SettingGroup title={t('accessClosedTitle')}>
+        <SettingRow symbol={KeyRound} name={t('accessClosedLabel')} text={t('accessClosedText')} />
+        <SettingRow
+          symbol={TriangleAlert}
+          name={t('accessLimitsLabel')}
           text={t('accessLimitsText')}
         />
-      </SettingsGroup>
-      <SettingsGroup title={t('gameFilesNever')}>
-        <OptionRow
-          icon={<RowIcon icon={Send} />}
-          label={t('gameFilesNeverLabel')}
-          text={t('gameFilesSentTo')}
-        />
-      </SettingsGroup>
+      </SettingGroup>
+      <SettingGroup title={t('gameFilesNever')}>
+        <SettingRow symbol={Send} name={t('gameFilesNeverLabel')} text={t('gameFilesSentTo')} />
+      </SettingGroup>
     </>
   )
 }

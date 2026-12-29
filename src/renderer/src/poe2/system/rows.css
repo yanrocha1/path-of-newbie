@@ -1,0 +1,152 @@
+/* Lines of a list, notices and the place with nothing in it. */
+.po-rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.po-row {
+  border-top: 1px solid var(--poe2-line);
+  color: var(--poe2-text);
+  font: var(--poe2-letter-2);
+}
+.po-row > :is(button, div) {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--poe2-space-2);
+  width: 100%;
+  min-height: var(--poe2-press);
+  padding: var(--poe2-space-1) 0;
+  border: 0;
+  border-radius: var(--poe2-corner);
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+}
+/* Its ground goes past the words, so that they stay in line with what is over them. */
+.po-row > button {
+  width: calc(100% + 2 * var(--poe2-space-1));
+  margin: 0 calc(-1 * var(--poe2-space-1));
+  padding: var(--poe2-space-1);
+  cursor: pointer;
+  transition: background-color var(--poe2-quick);
+}
+.po-row > button:is(:hover, [data-look='hover']) {
+  background: var(--poe2-raised);
+}
+.po-row > button:is(:active, [data-look='press']) {
+  background: var(--poe2-raised-hover);
+}
+.po-row > button:is(:focus-visible, [data-look='focus']) {
+  outline: 2px solid var(--poe2-focus);
+  outline-offset: -2px;
+}
+.po-row > [data-lit] {
+  outline: 2px solid var(--poe2-accent);
+  background: color-mix(in srgb, var(--poe2-accent) 14%, var(--poe2-background));
+}
+.po-row > button[aria-current] {
+  background: var(--poe2-chosen);
+  color: var(--poe2-ink);
+}
+.po-row > button:disabled img {
+  opacity: 0.5;
+}
+.po-row > button:disabled {
+  background: none;
+  color: var(--poe2-quiet);
+  cursor: default;
+}
+.po-row > * > span:first-child:not(.po-row-words) {
+  flex: none;
+  min-width: 1.6em;
+  color: var(--poe2-muted);
+  font-variant-numeric: tabular-nums;
+}
+.po-row img:not(.po-piece *) {
+  width: calc(var(--poe2-unit) * 2.25);
+  height: calc(var(--poe2-unit) * 2.25);
+  border-radius: var(--poe2-round);
+}
+.po-row-words {
+  flex: 1;
+  min-width: 0;
+}
+.po-row b {
+  display: block;
+  font-weight: 600;
+}
+.po-row :is(.po-row-words > span, .po-row-aside) {
+  color: var(--poe2-muted);
+  font: var(--poe2-letter-1);
+}
+.po-row-aside {
+  flex: none;
+  text-align: right;
+}
+.po-row > button[aria-current] span,
+.po-row > button:disabled span {
+  color: inherit;
+}
+.po-row > [aria-busy] :is(b, span, img) {
+  animation: po-breathe 0.8s ease-in-out infinite alternate;
+}
+.po-row > [aria-busy] :is(b, span) :is(b, span) {
+  animation: none;
+}
+
+.po-notice {
+  display: flex;
+  align-items: center;
+  gap: var(--poe2-space-2);
+  min-height: var(--poe2-press);
+  color: var(--poe2-muted);
+  font: var(--poe2-letter-2);
+}
+.po-notice > p {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  line-height: inherit;
+}
+.po-notice b {
+  color: var(--poe2-text);
+  font-weight: 600;
+}
+.po-notice[data-tone='warning'] > .icon {
+  color: var(--poe2-warning);
+}
+.po-notice[data-tone='good'] > .icon {
+  color: var(--poe2-gain);
+}
+.po-notice[data-tone='bad'] > .icon {
+  color: var(--poe2-loss);
+}
+
+.po-moment {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: var(--poe2-space-3);
+  max-width: 28em;
+  margin: 0 auto;
+  padding: var(--poe2-space-4);
+  color: var(--poe2-muted);
+  font: var(--poe2-letter-2);
+  text-align: center;
+}
+.po-moment h2 {
+  color: var(--poe2-text);
+  font: var(--poe2-title-2);
+  letter-spacing: var(--poe2-title-tight);
+  text-wrap: balance;
+}
+.po-moment p {
+  margin: var(--poe2-space-1) 0 0;
+  line-height: inherit;
+  text-wrap: pretty;
+}
+.po-moment[data-kind='failed'] > .icon {
+  color: var(--poe2-loss);
+}

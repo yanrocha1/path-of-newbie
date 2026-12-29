@@ -16,8 +16,10 @@ export function measureRoom(rules: RoomRules): CloseThing[] {
   const CONTROLS =
     'button, a[href], input, select, textarea, summary, [role="button"], [role="switch"], label.choice'
   const BLOCKS = 'section, article, fieldset, dl, form, details, li, div, header, footer, aside'
+  // Three float over what scrolls under them: the button under a long list of phases, the way back to
+  // the newest message, and the item just copied, which the person closes.
   const LAYERS =
-    'dialog, [role="dialog"], [role="menu"], [popover], .pl-over, .pl-opened, .pl-level, .pl-skill, .game-tip, .piece-keep, .setup-layer, .app-notices[data-fold="open"]'
+    'dialog, [role="dialog"], [role="menu"], [popover], .pl-over, .pl-opened, .pl-level, .pl-skill, .game-tip, .piece-keep, .setup-layer, .setup-roll .parts-end, .app-notices[data-fold="open"], [class*="worker-jump-lift"], .copied-corner'
   const SMALLEST_BLOCK = { width: 120, height: 36 }
   const together = rules.together.join(', ')
   const marks = rules.marks.join(', ')
@@ -121,6 +123,8 @@ export function measureRoom(rules: RoomRules): CloseThing[] {
     const parts = [
       ...linesIn(element).map(({ seen }) => seen.whole),
       ...[...element.querySelectorAll('*')]
+        // A mark over a button is no part of its box, and takes no press.
+        .filter((part) => !marks || !part.matches(marks))
         .filter((part) => (part.matches('img, svg, canvas') || isBoxed(part)) && isShown(part))
         .map((part) => part.getBoundingClientRect())
     ].filter((box) => !isEmpty(box))

@@ -4,10 +4,10 @@ import { nativeChatShowsPromptSuggestions } from '../../../../shared/native-chat
 import { usePoe2Preferences, type TextSize } from '../preferences/preferences-store'
 
 const CHAT_TEXT_PX: Record<TextSize, number> = {
-  smaller: 13,
-  normal: 15,
-  large: 17,
-  larger: 20
+  smaller: 12,
+  normal: 14,
+  large: 16,
+  larger: 18
 }
 const CHAT_FONT = 'Poe2 Inter'
 const CHAT_LINE_HEIGHT = 1.55

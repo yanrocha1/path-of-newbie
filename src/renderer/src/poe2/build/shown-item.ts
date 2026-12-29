@@ -90,9 +90,11 @@ export function pieceShown(
   about: Pick<ShownItem, 'slotName' | 'pointable'> & {
     readonly runes?: readonly string[]
     readonly author?: readonly string[]
+    /** On the person now. */
+    readonly mine?: boolean
   }
 ): ShownItem {
-  const { slotName, pointable, runes: runesHere = [], author = [] } = about
+  const { slotName, pointable, runes: runesHere = [], author = [], mine } = about
   const runes = runesHere.map((rune) => words.name('bases', rune))
   const inGame = (lines: readonly string[]): readonly string[] => words.lines(lines)
   const rarity = rarityLook(item.rarity)
@@ -128,6 +130,6 @@ export function pieceShown(
     locked: null,
     pointable,
     noted: author.length > 0,
-    tip: { kind: 'item', item, runes: runesHere, worn: true, author }
+    tip: { kind: 'item', item, runes: runesHere, worn: true, ...(mine && { mine }), author }
   }
 }

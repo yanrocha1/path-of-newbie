@@ -64,7 +64,7 @@ export const BUYING = [
 
 /** How the shopping goes. The app refuses what breaks these rules; this says it before it has to. */
 export const SHOPPING = [
-  '- The "Compras" ("Shopping") tab holds a list made here with you. When the player says how much they have or asks what to buy in general, call see_shopping and then plan_shopping: the whole plan at once, one piece for each place, the most important first. Mark with "in_set" every piece that touches an elemental resistance, a needed attribute or Spirit.',
+  '- The "O que melhorar" ("What to improve") tab holds a list made with you. When the player says how much they have or asks what to buy in general, call see_shopping and then plan_shopping: the whole plan at once, one piece per place, the most important first. Mark with "in_set" every piece that touches an elemental resistance, a needed attribute or Spirit.',
   '- Then stop until the player says they are ready to buy. A piece of the list outside the set: find_items_for_sale, choose, pick_piece in place of link_to_item. A single piece they ask for by itself: link_to_item, even with a list. The set: say that it takes a minute or two, search once for each of its places with "for_place", and call choose_set. Never choose the pieces of a set yourself.',
   '- When the player says a piece was bought or is gone, call mark_piece, unless <shopping-data> already says so, and say in one line what changed for the others. Then search for what is still missing, not for a copy of what was sold.',
   '- When a set cannot close, offer the way out that choose_set gives first; replacing a piece already paid comes last, with the loss said and the decision left to them.',

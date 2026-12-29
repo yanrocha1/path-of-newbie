@@ -16,7 +16,11 @@ import {
 import { createStructuredAgentSessionLogger } from '../../../native-chat/agent-session-wire/host/structured-agent-session-logger'
 import { createStructuredAgentSessionLifecycleDelivery } from '../../../runtime/agent-session/lifecycle/structured-agent-session-lifecycle-delivery'
 import { structuredClaudeLifecycleEvent } from '../../../runtime/agent-session/installation/structured-claude-runtime-adapter'
-import { pretendClaude, type PretendClaudeLikes } from './pretend-claude.test-fixture'
+import {
+  pretendClaude,
+  type PretendClaudeLikes,
+  type PretendClaudeModels
+} from './pretend-claude.test-fixture'
 
 /** The same draws for the same seed. */
 export function likes(seed: number): PretendClaudeLikes {
@@ -32,7 +36,11 @@ export function likes(seed: number): PretendClaudeLikes {
 
 /** A conversation with Claude on the app's own host and adapter; only Claude's program is pretended.
  *  `plan` is what the app reads before a message goes. */
-export async function claudeChat(drawn: PretendClaudeLikes, plan: () => Promise<null>) {
+export async function claudeChat(
+  drawn: PretendClaudeLikes,
+  plan: () => Promise<null>,
+  models?: PretendClaudeModels
+) {
   let rig: QueuedMessageTestRig | undefined
   const began = Date.now()
   const answered: string[] = []
@@ -68,9 +76,16 @@ export async function claudeChat(drawn: PretendClaudeLikes, plan: () => Promise<
         lifecycle.deliver(told)
       }
     },
-    openConnection: async (_launch, handlers) => {
+    openConnection: async (launch, handlers) => {
       await delay(drawn.some(4))
-      const program = pretendClaude(THREAD, handlers ?? {}, drawn, answered)
+      const program = pretendClaude(
+        THREAD,
+        handlers ?? {},
+        drawn,
+        answered,
+        models,
+        launch.options.model
+      )
       programs.push(program)
       return program.connection
     }

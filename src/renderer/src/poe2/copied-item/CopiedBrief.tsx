@@ -14,10 +14,10 @@ import { Changes, Drawing, isWhose, Reasons } from './CopiedItem'
 import { leadOf, sayAlso, sayLooking, sayMoreWorse } from './copied-words'
 import { sayCard, sayGesture } from './kept-words'
 import { LastLine } from './LastLine'
+import { Engraving } from '../system/Engraving'
 import { useItemArrives } from './use-item-arrives'
 import { useLossesBelow } from './use-losses-below'
-import '../styles/poe2-copied-item.css'
-import '../styles/poe2-copied-brief.css'
+import { useCardInWords } from './card-in-words'
 
 const NONE: readonly CopiedReason[] = []
 
@@ -31,19 +31,20 @@ export function CopiedBrief(props: {
   /** How to say which build is being played, when the answer waits for that. */
   settle?: React.ReactNode
   onSearch: () => void
+  onWhole?: () => void
   onClose: () => void
 }): React.JSX.Element {
-  const { card, texts, wear, settle, onSearch, onClose } = props
+  const { card, texts, wear, settle, onSearch, onWhole, onClose } = props
   const { t } = texts
   const { result, soon } = card
   const { name, base } = card.head.said ?? card.head
-  const said = sayCard(card, texts)
+  const said = sayCard(useCardInWords(card), texts)
   const gesture = sayGesture(card, texts)
   const told = mostToldOf(result?.needs ?? NONE, result?.reasons ?? NONE)
   const root = useRef<HTMLElement>(null)
   useItemArrives(root, { id: card.id, tone: said?.tone ?? null })
-  const { list, below, count } = useLossesBelow(result)
-  const moreWorse = sayMoreWorse((result?.moreWorse ?? 0) + told.moreWorse + below, texts)
+  const { list, below, isAll, count } = useLossesBelow(result)
+  const moreWorse = sayMoreWorse((result?.moreWorse ?? 0) + told.moreWorse + below, texts, isAll)
   // Said right under it: what is missing for the swap, and what it gives beside what it takes.
   const { text, lead } = leadOf(
     (said?.text ?? '')
@@ -54,12 +55,18 @@ export function CopiedBrief(props: {
   const search = searchOf(card) !== null
   return (
     <section ref={root} className="copied-item copied-brief" aria-label={t('copiedTitle')}>
+      <Engraving />
       <header>
         <Drawing head={card.head} about={card.about} />
         <span className="copied-name" data-rarity={card.head.rarity}>
           <b title={name ?? undefined}>{name ?? t('copiedUnnamed')}</b>
           {base ? <small>{base}</small> : null}
         </span>
+        {onWhole ? (
+          <button type="button" className="copied-whole" onClick={onWhole}>
+            {t('copiedOpen')}
+          </button>
+        ) : null}
         <button
           type="button"
           className="copied-close"
@@ -75,7 +82,7 @@ export function CopiedBrief(props: {
           <>
             <div className="copied-answer" data-tone={said.tone} role="status">
               <h3>
-                <Icon name={said.icon} size={19} inherit />
+                <Icon name={said.icon} size={22} inherit />
                 {said.answer}
               </h3>
               <ShortValue card={card} texts={texts} />
@@ -123,6 +130,7 @@ export function CopiedBrief(props: {
           {search ? (
             <button
               type="button"
+              className="copied-search"
               aria-label={t('copiedSearch')}
               title={t('copiedSearchText')}
               onClick={onSearch}

@@ -41,30 +41,12 @@ export function useNewPhase(top: RefObject<HTMLElement | null>, view: PlayingVie
       return
     }
     const find = (what: string): Element | null => top.current?.querySelector(what) ?? null
-    const ring = find('.pl-ring')
+    const bar = find('.pl-bar')
     playMoment('phase', () => [
       moveOnce(
-        ring,
-        [
-          { opacity: 0, transform: 'scale(0.5)' },
-          { opacity: 1, transform: 'scale(1)', offset: 0.28 },
-          { opacity: 0, transform: 'scale(1.22)' }
-        ],
-        { duration: 960, easing: 'ease-out', pseudoElement: '::before' }
-      ),
-      moveOnce(
-        ring,
-        [
-          { opacity: 0, transform: 'scale(0.98)', offset: 0 },
-          { opacity: 1, transform: 'scale(1)', offset: 0.15 },
-          { opacity: 0, transform: 'scale(1.5)' }
-        ],
-        { duration: 860, easing: 'ease-out', pseudoElement: '::after' }
-      ),
-      moveOnce(
-        ring,
-        [{ transform: 'none' }, { transform: 'scale(1.07)', offset: 0.3 }, { transform: 'none' }],
-        { duration: 620, easing: 'ease-in-out' }
+        bar,
+        [{ transform: 'none' }, { transform: 'scaleY(2.4)', offset: 0.28 }, { transform: 'none' }],
+        { duration: 960, easing: 'ease-out' }
       ),
       moveOnce(find('.pl-way'), ARRIVES, { duration: ARRIVING, delay: 160 }),
       moveOnce(find('.eyebrow'), ARRIVES, { duration: ARRIVING, delay: 240 })

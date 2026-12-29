@@ -30,6 +30,7 @@ import { enSessionHelp } from './en-session-help'
 import { enShopping } from './en-shopping'
 import { enTree } from './en-tree'
 import { enWindows } from './en-windows'
+import { enSystem } from './en-system'
 import { enWishes } from './en-wishes'
 import type { Poe2Text } from './pt'
 
@@ -66,13 +67,12 @@ export const en: Poe2Text = {
   ...enShopping,
   ...enTree,
   ...enWindows,
+  ...enSystem,
   ...enWishes,
   example: 'example',
-  close: 'Close',
   back: 'Back',
   next: 'Continue',
   secondScreen: 'Second screen',
-  soonTitle: 'Not ready yet',
   prefLanguage: 'Language',
   withSpoilers: 'With spoilers',
   withoutSpoilers: 'No spoilers',
@@ -80,16 +80,12 @@ export const en: Poe2Text = {
   build: 'Build',
   tree: 'Tree',
   atlas: 'Atlas',
-  shop: 'Shopping',
+  shop: 'What to improve',
+  shopShort: 'Improve',
   web: 'Browser',
   chat: 'Conversation',
-  step: 'Step {n} of {total}',
-  setupLanguage: 'What is your language?',
-  setupSpoilers: 'Want to avoid spoilers?',
-  setupAi: 'Choose your AI',
-  setupCharacter: 'Bring your build',
-  noSpoilersHint: 'Hide names and surprises from the game.',
-  spoilersHint: 'Allow game details in answers.',
+  setupAi: 'Choose *your AI*',
+  setupCharacter: 'Bring *your build*',
   aiNotice:
     'The free AIs are for a limited time, and some keep conversations to improve. Do not write personal data.',
   useExample: 'Use the example character',
@@ -127,7 +123,6 @@ export const en: Poe2Text = {
   zoomIn: 'Zoom in',
   zoomOut: 'Zoom out',
   askAi: 'Ask the AI…',
-  send: 'Send',
   stop: 'Stop',
   sendRefused: 'Your message was not sent. Wait a moment and try again.',
   voiceSpeak: 'Speak instead of typing',
@@ -239,7 +234,6 @@ export const en: Poe2Text = {
   passwordTitle: 'Your password stays with you',
   passwordText:
     'You sign in on the AI’s official page, in your browser. This app never asks for, sees or keeps your password.',
-  setupChangeLater: 'You can change your mind later in Settings.',
   done: 'Done',
   showPiece: '{piece}, number {n}. Show on the screen',
   yourBuild: 'Your build',
@@ -248,7 +242,6 @@ export const en: Poe2Text = {
   readingBuild: 'Reading your build…',
   buildReady: 'Ready: {name}, level {n}.',
   useMyBuild: 'Go back to my build',
-  changeBuild: 'Change build',
   buildFrom: 'Read from {from} on {date}',
   pastedCode: 'a pasted code',
   buildInvalid:
@@ -277,7 +270,7 @@ export const en: Poe2Text = {
   after: 'After',
   undo: 'Undo',
   thinking: 'Thinking…',
-  textSizeKeys: 'Also with Ctrl and + or −.',
+  textSizeKeys: 'Also with Ctrl and + or −; Ctrl and 0 goes back to 100%.',
   hidePanel: 'Hide the panel on the right',
   showPanel: 'Show the panel',
   resizeChat: 'Drag to change the width. Double-click to reset it.',

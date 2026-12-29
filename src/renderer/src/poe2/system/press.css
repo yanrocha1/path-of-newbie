@@ -1,0 +1,241 @@
+/* What is pressed or written in. At rest, under the mouse, pressed, reached by the keyboard, chosen,
+   off and waiting: every one has all that apply to it. `data-look` is only for the catalogue. */
+:is(.po-button, .po-icon-button) {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: var(--poe2-space-1);
+  min-width: var(--poe2-press);
+  min-height: var(--poe2-press);
+  padding: 0;
+  border: 0;
+  border-radius: var(--poe2-corner);
+  background: none;
+  color: var(--poe2-text);
+  font: var(--poe2-letter-2);
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color var(--poe2-quick),
+    color var(--poe2-quick);
+}
+.po-button[data-kind='main'] {
+  padding: 0 var(--poe2-space-4);
+  border-radius: var(--poe2-cut);
+  corner-shape: bevel;
+  background: var(--poe2-accent);
+  color: var(--poe2-ink);
+}
+.po-button[data-kind='main']:is(:hover, [data-look='hover']) {
+  background: var(--poe2-accent-hover);
+}
+.po-button[data-kind='main']:is(:active, [data-look='press']) {
+  background: var(--poe2-accent-press);
+}
+.po-button[data-kind='plain'] {
+  padding: 0 var(--poe2-space-3);
+}
+:is(.po-button[data-kind='plain'], .po-icon-button[data-raised]) {
+  background: var(--poe2-raised);
+}
+:is(.po-button[data-kind='plain'], .po-icon-button):is(:hover, [data-look='hover']) {
+  background: var(--poe2-raised-hover);
+}
+:is(.po-button[data-kind='plain'], .po-icon-button):is(:active, [data-look='press']) {
+  background: var(--poe2-soft);
+}
+.po-button[data-kind='word'] {
+  padding: 0 var(--poe2-space-0);
+  color: var(--poe2-muted);
+  text-decoration: underline;
+  text-decoration-color: var(--poe2-quiet);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.3em;
+}
+.po-button[data-kind='word']:is(:hover, [data-look='hover']) {
+  color: var(--poe2-text);
+  text-decoration-color: currentcolor;
+}
+.po-button[data-kind='word']:is(:active, [data-look='press']) {
+  color: var(--poe2-accent-hover);
+}
+.po-icon-button {
+  color: var(--poe2-muted);
+}
+.po-icon-button:is(:hover, [data-look='hover']) {
+  color: var(--poe2-text);
+}
+:is(.po-button[data-kind='plain'], .po-icon-button)[aria-pressed='true'] {
+  background: var(--poe2-chosen);
+  color: var(--poe2-ink);
+}
+
+/* The keyboard is here. On ember the light line would be lost, so it goes inside and dark. */
+:is(.po-button, .po-icon-button, .po-switch, .po-tabs button):is(
+  :focus-visible,
+  [data-look='focus']
+),
+.po-choice label:is(:has(:focus-visible), [data-look='focus']) {
+  outline: 2px solid var(--poe2-focus);
+  outline-offset: 3px;
+}
+.po-button[data-kind='main']:is(:focus-visible, [data-look='focus']) {
+  outline-color: var(--poe2-ink);
+  outline-offset: -5px;
+}
+
+/* Off: still readable, with nothing that asks to be pressed. */
+:is(.po-button, .po-icon-button):disabled {
+  background: none;
+  color: var(--poe2-quiet);
+  cursor: default;
+  text-decoration: none;
+}
+.po-button[data-kind='main']:disabled {
+  background: color-mix(in srgb, var(--poe2-accent) 26%, var(--poe2-background));
+  color: var(--poe2-muted);
+}
+.po-button[data-kind='plain']:disabled {
+  background: color-mix(in srgb, var(--poe2-raised) 50%, transparent);
+}
+
+/* Waiting: a short line runs under the words, which stay. */
+[aria-busy='true']:is(.po-button, .po-icon-button, .po-switch) {
+  cursor: progress;
+}
+.po-working {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 2px;
+  overflow: hidden;
+}
+.po-working::before {
+  content: '';
+  position: absolute;
+  inset: 0 60% 0 0;
+  background: currentcolor;
+  animation: po-working 1.2s var(--poe2-ease) infinite alternate;
+}
+@keyframes po-working {
+  to {
+    transform: translateX(150%);
+  }
+}
+
+.po-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--poe2-space-5);
+}
+.po-tabs button {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--poe2-space-1);
+  min-height: var(--poe2-press);
+  padding: 0;
+  border: 0;
+  border-radius: var(--poe2-corner);
+  background: none;
+  color: var(--poe2-muted);
+  font: var(--poe2-letter-2);
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color var(--poe2-quick);
+}
+.po-tabs button:is(:hover, [data-look='hover'], [aria-current]) {
+  color: var(--poe2-text);
+}
+.po-tabs button:is(:active, [data-look='press']) {
+  color: var(--poe2-accent-hover);
+}
+.po-tabs [aria-current] {
+  font-weight: 600;
+}
+.po-tabs [aria-current]::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 2px;
+  background: var(--poe2-chosen);
+}
+.po-tabs button:disabled {
+  color: var(--poe2-quiet);
+  cursor: default;
+}
+.po-tabs [data-done] .icon {
+  color: var(--poe2-gain);
+}
+
+/* Three dots, and what they open over everything else. */
+.po-more {
+  position-area: bottom span-left;
+  position-try-fallbacks:
+    flip-block,
+    flip-inline,
+    flip-block flip-inline;
+  min-width: 13em;
+  max-width: 24em;
+  margin: var(--poe2-space-0) 0;
+  padding: var(--poe2-space-1);
+  border: 0;
+  border-radius: var(--poe2-corner);
+  background: var(--poe2-tint);
+  box-shadow: var(--poe2-shadow-window);
+  color: var(--poe2-text);
+  font: var(--poe2-letter-2);
+}
+.po-more > button {
+  display: flex;
+  align-items: center;
+  gap: var(--poe2-space-2);
+  width: 100%;
+  min-height: var(--poe2-press);
+  padding: var(--poe2-space-0) var(--poe2-space-2);
+  border: 0;
+  border-radius: var(--poe2-corner);
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.po-more > button:is(:hover, :focus-visible) {
+  outline: none;
+  background: var(--poe2-raised-hover);
+}
+.po-more > button:focus-visible {
+  outline: 2px solid var(--poe2-focus);
+  outline-offset: -2px;
+}
+.po-more > button:active {
+  background: var(--poe2-soft);
+}
+.po-more span {
+  flex: 1;
+}
+.po-more kbd {
+  color: var(--poe2-quiet);
+  font: var(--poe2-letter-1);
+}
+.po-icon-button[data-news]::after {
+  content: '';
+  position: absolute;
+  top: 15%;
+  right: 15%;
+  width: 7px;
+  height: 7px;
+  border: 1px solid var(--poe2-accent);
+  border-radius: var(--poe2-round);
+}
+.po-icon-button[data-news='news']::after {
+  background: var(--poe2-accent);
+}

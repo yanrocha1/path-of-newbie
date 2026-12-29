@@ -5,7 +5,7 @@ import { useLayoutEffect, useState, type RefObject } from 'react'
 export type RoomSize = 'wide' | 'low' | 'narrow'
 
 const LOW = 680
-const NARROW = 620
+const NARROW = 720
 /** A standing monitor has the height for everything. */
 const TALL = 1000
 

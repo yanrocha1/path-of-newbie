@@ -82,6 +82,7 @@ export function SecondView(view: GlanceView): React.JSX.Element {
   const texts = textsIn(snapshot.language)
   const { t } = texts
   const label = t(secondChat ? 'playHideChat' : 'playShowChat')
+  const toggleChat = (): void => act({ name: 'second-chat', value: !secondChat })
   const toggle = (
     <button
       type="button"
@@ -89,7 +90,7 @@ export function SecondView(view: GlanceView): React.JSX.Element {
       aria-pressed={secondChat}
       aria-label={label}
       title={label}
-      onClick={() => act({ name: 'second-chat', value: !secondChat })}
+      onClick={toggleChat}
     >
       <Icon name="chat" size={19} />
     </button>
@@ -111,7 +112,7 @@ export function SecondView(view: GlanceView): React.JSX.Element {
             tree={tree}
             art={art}
             copied={view.lastCopied}
-            tools={toggle}
+            tools={[{ symbol: 'chat', name: label, onPress: toggleChat }]}
           />
         ) : (
           <div className="glance-notice">

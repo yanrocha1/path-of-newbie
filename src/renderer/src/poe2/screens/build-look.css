@@ -1,0 +1,291 @@
+/* The Build tab as in docs/path-of-newbie/visual/novo/build.webp: the first screen is whole, with
+   the painting behind the name, and what is read at length is under it. */
+.poe2 .build {
+  --edge: calc(var(--poe2-unit) * 1.25);
+  --compare: calc(var(--poe2-unit) * 24.5);
+  /* What the name of the build may take: the painting begins only after it. */
+  --name-least: calc(var(--poe2-unit) * 31);
+  padding: 0 var(--edge) var(--edge) calc(var(--poe2-unit) * 1.75);
+}
+.poe2 .bd-first {
+  --board-least: 24;
+  position: relative;
+  display: grid;
+  grid-template:
+    'head compare' minmax(calc(19dvh - var(--poe2-unit) * 0.75), auto)
+    'numbers compare' auto
+    'board compare' minmax(calc(var(--poe2-unit) * var(--board-least)), 1fr)
+    'skills compare' auto
+    / minmax(0, 1fr) var(--compare);
+  gap: var(--poe2-space-3) var(--edge);
+  min-height: calc(100dvh - var(--shell-top) - var(--shell-foot) - var(--edge));
+  padding-top: calc(var(--poe2-unit) * 0.75);
+}
+/* With flasks and charms under the pieces, each square is still seen. */
+.poe2 .bd-first:has(.po-belt) {
+  --board-least: 31;
+}
+.poe2 .bd-first > :not(.class-art) {
+  position: relative;
+  z-index: 1;
+  min-width: 0;
+}
+.poe2 .bd-first > .class-art {
+  --wide: calc(100% - var(--compare) - var(--edge));
+  --name: max(var(--wide) * 0.5, var(--name-least));
+  /* The left half of every painting is dark. */
+  --size: min(var(--wide) * 0.98, (var(--wide) - var(--name)) / 0.46);
+  position: absolute;
+  z-index: 0;
+  top: calc(var(--size) * -0.035);
+  right: auto;
+  left: calc(var(--name) - var(--size) * 0.5);
+  width: var(--size);
+  height: auto;
+  aspect-ratio: 16 / 9;
+  --art: none;
+  background: var(--art) center / 100% auto no-repeat;
+  mask:
+    linear-gradient(90deg, #0000 50%, #000 64%, #000 80%, #0000 97%),
+    linear-gradient(#0000 1%, #000 13%, #000 42%, #0000 64%);
+  mask-composite: intersect;
+  pointer-events: none;
+}
+
+.poe2 .bd-head {
+  grid-area: head;
+  align-self: start;
+  text-shadow: var(--poe2-shadow-line);
+}
+.poe2 .bd-head > p {
+  margin: 0;
+  color: var(--poe2-muted);
+  font: var(--poe2-letter-2);
+}
+.poe2 .bd-head h1 {
+  max-width: max(50%, var(--name-least));
+  margin: calc(var(--poe2-unit) * 0.125) 0 calc(var(--poe2-unit) * 0.5)
+    calc(var(--poe2-unit) * -0.1875);
+  color: var(--poe2-text);
+  font: var(--poe2-title-5);
+  letter-spacing: var(--poe2-title-tight);
+  overflow-wrap: anywhere;
+}
+.poe2 .bd-head h1[data-long] {
+  display: -webkit-box;
+  overflow: hidden;
+  font: var(--poe2-title-3);
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.poe2 .bd-head h1 i {
+  color: var(--poe2-accent);
+  font-weight: 400;
+}
+.poe2 .bd-head nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--poe2-space-1) var(--poe2-space-4);
+}
+/* Quiet, and underlined: the main step of this screen is beside the pieces. */
+.poe2 .bd-head nav button,
+.poe2 .bd-skills > header button {
+  min-height: calc(var(--poe2-unit) * 2);
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: var(--poe2-muted);
+  font: var(--poe2-letter-2);
+  font-weight: 500;
+  text-decoration: underline;
+  text-decoration-color: var(--poe2-frame);
+  text-underline-offset: 4px;
+}
+.poe2 .bd-head nav button:hover,
+.poe2 .bd-skills > header button:hover {
+  color: var(--poe2-text);
+  text-decoration-color: currentcolor;
+}
+
+.poe2 .bd-numbers {
+  grid-area: numbers;
+}
+
+.poe2 .bd-board {
+  grid-area: board;
+  display: grid;
+  padding: calc(var(--poe2-unit) * 1.125);
+}
+.poe2 .bd-board > .po-whose {
+  grid-template-columns: calc(var(--poe2-unit) * 16) minmax(0, 1fr);
+  gap: calc(var(--poe2-unit) * 1.5);
+  min-height: 0;
+}
+.poe2 .bd-board > .po-engraving {
+  overflow: hidden;
+  width: 64%;
+}
+.poe2 .bd-board h2 {
+  color: var(--poe2-text);
+}
+.poe2 .bd-board .gear-note {
+  align-items: start;
+  color: var(--poe2-muted);
+  font: var(--poe2-letter-1);
+}
+.poe2 .bd-board footer > .po-pick {
+  width: 100%;
+}
+.poe2 .bd-board footer {
+  display: grid;
+  gap: var(--poe2-space-1);
+}
+.poe2 .bd-board footer > div {
+  display: flex;
+  align-items: center;
+  gap: var(--poe2-space-2);
+  color: var(--poe2-muted);
+  font-weight: 500;
+}
+
+.poe2 .bd-pieces {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+.poe2 .bd-pieces > .po-places {
+  --most: calc((100cqh - (var(--rows) - 1) * var(--gap)) / var(--rows));
+  flex: 1;
+  container-type: size;
+}
+.poe2 .bd-pieces > small {
+  color: var(--poe2-muted);
+  font: var(--poe2-letter-1);
+}
+.poe2 .po-piece[data-empty] > svg {
+  opacity: 0.3;
+}
+.poe2 .bd-piece-name {
+  position: absolute;
+  z-index: 1;
+  inset: auto var(--poe2-space-0) var(--poe2-space-0);
+  display: -webkit-box;
+  overflow: hidden;
+  color: var(--poe2-muted);
+  font: var(--poe2-letter-1);
+  text-align: center;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+/* A place of one square has no room for a name, and the hint has it. */
+.poe2
+  .bd-pieces
+  :is([data-place^='ring'], [data-place='amulet'], [data-place='belt'], .po-belt > *)
+  .bd-piece-name {
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+}
+/* On a small board the name would cover the drawing. */
+@container places (max-width: 640px) {
+  .poe2
+    .bd-pieces
+    :is([data-place='helmet'], [data-place='gloves'], [data-place='boots'])
+    .bd-piece-name {
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+  }
+}
+/* Pointed at by the conversation or by the check-up. */
+.poe2 .bd-pieces .po-piece.lit {
+  outline: 2px solid var(--poe2-accent);
+  background: color-mix(in srgb, var(--poe2-accent) 14%, var(--poe2-background));
+}
+/* Seen only as a piece comes into its place (motion/use-new-piece.ts). */
+.poe2 .bd-pieces [data-place]:not([data-state='new'])::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: calc(var(--poe2-unit) * -0.75);
+  background: radial-gradient(closest-side, var(--poe2-accent), transparent);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.poe2 .bd-skills {
+  grid-area: skills;
+  min-height: calc(var(--poe2-unit) * 8.5);
+  padding: calc(var(--poe2-unit) * 0.75) calc(var(--poe2-unit));
+  border-radius: var(--poe2-corner);
+  background: var(--poe2-surface);
+}
+.poe2 .bd-skills > header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: calc(var(--poe2-unit) * 0.375);
+}
+.poe2 .bd-skills h2 {
+  margin: 0;
+  color: var(--poe2-text);
+  font: var(--poe2-title-1);
+  letter-spacing: var(--poe2-title-tight);
+}
+.poe2 .bd-more {
+  display: grid;
+  gap: var(--poe2-space-4);
+  margin-top: calc(var(--poe2-unit) * 1.75);
+}
+.poe2 .bd-more > * {
+  min-width: 0;
+  margin-inline: 0;
+}
+.poe2 .bd-more > :is(.phases, .check-up, .gems) {
+  margin-block: 0;
+  scroll-margin-top: calc(var(--shell-top) + var(--poe2-space-2));
+}
+
+/* No room for the two sides: one thing under the other. */
+@container panel (max-width: 700px) {
+  .poe2 .build {
+    padding-inline: var(--poe2-space-3);
+  }
+  .poe2 .bd-first {
+    grid-template: 'head' auto 'numbers' auto 'board' auto 'compare' auto 'skills' auto / minmax(
+        0,
+        1fr
+      );
+    min-height: 0;
+  }
+  .poe2 .bd-first > .class-art {
+    --wide: 100%;
+    opacity: 0.5;
+  }
+  .poe2 .bd-head {
+    min-height: calc(var(--poe2-unit) * 13);
+  }
+  .poe2 .bd-board > .po-whose {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .poe2 .bd-pieces > .po-places {
+    --most: calc(var(--poe2-unit) * 5);
+    flex: none;
+    container-type: inline-size;
+  }
+  .poe2 .bd-compare-inside {
+    container-type: normal;
+    flex: none;
+    min-height: 0;
+    overflow: visible;
+  }
+  .poe2 .bd-compare .po-piece[data-size='tall'] {
+    height: calc(var(--poe2-unit) * 22);
+  }
+  .poe2 .bd-skills > .po-skills {
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  }
+}

@@ -1,13 +1,16 @@
 import { POE2_APP_IDENTITY } from '../../../../shared/poe2/app-identity'
-import face from '../assets/brand/pequena.svg'
-import logo from '../assets/brand/logo.svg'
+import mascot from '../assets/brand/mascote.webp'
+import { Drawing, type Art } from '../system/Drawing'
+
+/** Behind its map: under the mouse it looks up and blinks. */
+const LOGO: Art = { image: mascot, moves: true }
 
 /** The logo and the app's name. The name is text, so the drawing beside it stays silent. */
 export function Brand(): React.JSX.Element {
   const [first, last] = POE2_APP_IDENTITY.displayName.split(' of ')
   return (
     <strong className="brand">
-      <img src={logo} width={64} height={64} alt="" />
+      <Drawing art={LOGO} />
       <span>
         {first}
         {last ? (
@@ -24,12 +27,8 @@ export function Brand(): React.JSX.Element {
 /** Where the name does not fit, the face says it. */
 export function BrandFace(): React.JSX.Element {
   return (
-    <img
-      className="brand-face"
-      src={face}
-      width={36}
-      height={36}
-      alt={POE2_APP_IDENTITY.displayName}
-    />
+    <span className="brand-face">
+      <Drawing art={LOGO} size={36} said={POE2_APP_IDENTITY.displayName} />
+    </span>
   )
 }

@@ -242,7 +242,7 @@ it('goes to the monitor of the game, also when the cursor is on another', async 
   gamePlace = RIGHT
   cursor = { x: 3400, y: 800 }
   await copy('one', true)
-  expect(window().bounds).toEqual({ x: 2972, y: 296, ...OVER_SIZE })
+  expect(window().bounds).toEqual({ x: 2972, y: 264, ...OVER_SIZE })
   cursor = { x: 300, y: 400 }
   await copy('two', true)
   expect(window().bounds).toEqual({ x: 1928, y: 8, ...OVER_SIZE })

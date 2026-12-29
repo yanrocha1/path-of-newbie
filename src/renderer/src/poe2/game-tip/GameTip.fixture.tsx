@@ -15,13 +15,7 @@ import { closeSettings, openSettings } from '../settings/settings-place'
 import { SetupWizard } from '../setup/SetupWizard'
 import { DialogProvider } from '../shell/dialog'
 import { GameTipLayer } from './GameTipLayer'
-import '../styles/poe2-theme.css'
-import '../styles/poe2-base.css'
-import '../styles/poe2-edges.css'
-import '../styles/poe2-controls.css'
-import '../styles/poe2-shell.css'
-import '../styles/poe2-character.css'
-import '../styles/poe2-screens.css'
+import '../styles/every-look.css'
 
 /** The person and everything they wear are invented. */
 function item(

@@ -10,7 +10,7 @@ import { updatePreferences } from '../preferences/preferences-store'
 import { EndOfParts, PhaseComing } from './PhaseNotices'
 
 const moreParts = vi.hoisted(() => vi.fn())
-vi.mock('../bring/bring-parts', () => ({ moreParts }))
+vi.mock('../bring/kept-parts', () => ({ moreParts }))
 vi.mock('./ahead-store', () => ({ useAhead: () => ({ ahead: null, where: null }) }))
 vi.mock('../game-tip/use-game-words', () => ({
   useGameWords: () => ({

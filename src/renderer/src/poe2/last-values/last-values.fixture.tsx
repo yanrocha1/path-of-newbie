@@ -75,22 +75,27 @@ const TEN: readonly LastValue[] = [
 const shop = (again: LastValuesState['again'], more: Partial<Parameters<typeof inApp>[0]> = {}) =>
   inApp({ tab: 'shop', asksSite: true, card: null, lastValues: { values: TEN, again }, ...more })
 
-const FIRST = ['Ver a resposta: Invented Bond']
-export const few = shop(null)
-export const all = shop(null, { press: ['Ver todos (10)'] })
-export const english = shop(null, { language: 'en', press: ['See all (10)'] })
+/** They are behind the three dots of the tab. */
+const OPEN = ['Mais opções', 'Últimos valores']
+const OPEN_ENGLISH = ['More options', 'Last values']
+const FIRST = [...OPEN, 'Ver a resposta: Invented Bond']
+export const few = shop(null, { press: OPEN })
+export const all = shop(null, { press: [...OPEN, 'Ver todos (10)'] })
+export const english = shop(null, { language: 'en', press: [...OPEN_ENGLISH, 'See all (10)'] })
 export const answer = shop(null, { press: FIRST })
 /** The search is off: the button that turns it on is right there. */
 export const answerSiteOff = shop(null, { asksSite: false, press: FIRST })
 export const answerEnglish = shop(null, {
   language: 'en',
-  press: ['See the answer: Invented Bond']
+  press: [...OPEN_ENGLISH, 'See the answer: Invented Bond']
 })
 export const looking = shop({ id: '2', busy: true, worth: null }, { press: FIRST })
 export const siteDown = shop(
   { id: '2', busy: false, worth: { is: 'failed', search } },
   { press: FIRST }
 )
-export const otherLeague = shop(null, { press: ['Ver todos (10)', 'Ver a resposta: Past Loop'] })
+export const otherLeague = shop(null, {
+  press: [...OPEN, 'Ver todos (10)', 'Ver a resposta: Past Loop']
+})
 export const example = shop(null, { character: 'example' })
 export const none = inApp({ tab: 'shop', asksSite: true, card: null })

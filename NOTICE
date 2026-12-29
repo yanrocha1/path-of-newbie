@@ -11,7 +11,8 @@ They leave the repository and the app if Grinding Gear Games asks. To ask, open 
 repository saying what has to go.
 
 The paintings of the classes and the symbols made for this app are ours and are under the MIT License:
-src/renderer/src/poe2/assets/classes, class-symbols, brand and forge. So is
+src/renderer/src/poe2/assets/classes, class-symbols, brand, bots and forge,
+and the paintings acampamento.webp and mesa.webp beside them. So is
 docs/path-of-newbie/visual/readme/banner.webp. The characters shown in all of them,
 the class paintings included, belong to Grinding Gear Games: the MIT License covers our drawing, not
 the characters.
@@ -59,8 +60,11 @@ the characters.
    Source:  https://github.com/Kvan7/Exiled-Exchange-2, renderer/public/data/en/items.ndjson, at the
             commit written in the file, under the MIT License; what comes in piles, from the public list of the
             trade site (config/scripts/poe2/game-text/site-static-list.json)
-   Made by: config/scripts/poe2/generate-game-pictures.mjs
-   The app gets each picture from web.poecdn.com when it shows, and keeps it on the person's PC. With
+            What that list does not have was found by hand (docs/path-of-newbie/dados/fotos-achadas.json): on
+            web.poecdn.com, or else in the pictures of the PoE2 Wiki, https://www.poe2wiki.net
+   Made by: config/scripts/poe2/generate-game-pictures.mjs and config/scripts/poe2/juntar-fotos.mjs
+   The app gets each picture from web.poecdn.com, or from www.poe2wiki.net/images where that site has none,
+   when it shows, and keeps it on the person's PC. The art is Grinding Gear Games' in both. With
    gamePictures off in src/shared/poe2/app-identity.json it never does.
 
 5. Pictures of a few pieces, gems and passive points

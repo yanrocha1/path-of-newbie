@@ -1,13 +1,12 @@
 /* The copied items in order, over the Playing tab: one of them large, the others a line each. */
 @scope (.poe2) to (.poe2-native) {
   .copied-list {
+    font: var(--poe2-letter-2);
     display: flex;
     flex-direction: column;
     width: min(760px, 100%);
     max-height: 100%;
-    border: 1px solid var(--poe2-frame);
-    background: var(--poe2-background);
-    font-size: 15px;
+    background: var(--poe2-chat-background);
   }
   .copied-list p,
   .copied-list h2,
@@ -28,8 +27,7 @@
     min-width: 0;
   }
   .copied-list h2 {
-    font-family: var(--poe2-title-font);
-    font-size: 22px;
+    font: var(--poe2-title-2);
     font-weight: 500;
     line-height: 1.25;
   }
@@ -95,27 +93,26 @@
     object-fit: contain;
   }
   .cl-label {
+    font: var(--poe2-letter-2);
     color: var(--poe2-hot);
-    font-size: 14px;
     font-weight: 600;
   }
   .cl-best h3 {
+    font: var(--poe2-title-3);
     color: color-mix(in srgb, var(--tone, var(--poe2-text)) 55%, white);
-    font-family: var(--poe2-title-font);
-    font-size: 30px;
     font-weight: 500;
     line-height: 1.2;
     overflow-wrap: anywhere;
   }
   .cl-base {
+    font: var(--poe2-letter-2);
     display: block;
     color: var(--poe2-muted);
-    font-size: 14px;
   }
   .cl-best .cl-gives {
+    font: var(--poe2-letter-3);
     margin-top: var(--poe2-space-2);
     color: var(--poe2-gain);
-    font-size: 19px;
     font-weight: 600;
     line-height: 1.35;
   }
@@ -151,18 +148,17 @@
   .copied-list .copied-wear > button:not(.primary, .quiet) {
     min-height: 38px;
     padding: 0 var(--poe2-space-3);
-    border: 1px solid var(--poe2-frame);
+    background: var(--poe2-raised);
   }
   .copied-list .copied-wear > button:not(.primary, .quiet):hover {
-    border-color: var(--poe2-hot);
-    background: var(--poe2-tint);
+    background: var(--poe2-raised-hover);
   }
 
   .copied-list h4 {
+    font: var(--poe2-letter-2);
     margin-bottom: var(--poe2-space-1);
     color: var(--poe2-muted);
-    font-size: 14px;
-    font-weight: 550;
+    font-weight: 600;
   }
   .copied-list ol {
     margin: 0;
@@ -190,6 +186,10 @@
     padding: var(--poe2-space-1) var(--poe2-space-1) var(--poe2-space-1) 0;
     text-align: left;
   }
+  .cl-row .copied-image {
+    width: 40px;
+    height: 40px;
+  }
   button.cl-row {
     cursor: pointer;
   }
@@ -197,11 +197,10 @@
     background: var(--poe2-tint);
   }
   .cl-rank {
+    font: var(--poe2-title-1);
     flex: none;
     width: 28px;
     color: var(--poe2-quiet);
-    font-family: var(--poe2-title-font);
-    font-size: 19px;
     font-variant-numeric: tabular-nums;
     text-align: center;
   }
@@ -219,14 +218,14 @@
     white-space: nowrap;
   }
   .cl-said > span:not(.sr-only) {
+    font: var(--poe2-letter-2);
     display: block;
     color: var(--poe2-muted);
-    font-size: 14px;
   }
   .cl-value {
+    font: var(--poe2-letter-2);
     flex: none;
     color: var(--poe2-hot);
-    font-size: 14px;
     white-space: nowrap;
   }
   .cl-more {
@@ -275,8 +274,7 @@
   }
 
   .cl-none h3 {
-    font-family: var(--poe2-title-font);
-    font-size: 24px;
+    font: var(--poe2-title-2);
     font-weight: 500;
     line-height: 1.3;
   }
@@ -307,7 +305,7 @@
     white-space: nowrap;
   }
 }
-@container playing (max-width: 620px) {
+@container playing (max-width: 720px) {
   .poe2 .cl-best {
     grid-template-columns: minmax(0, 1fr);
     gap: var(--poe2-space-2);

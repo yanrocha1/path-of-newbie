@@ -135,7 +135,7 @@ function priceLines(item: Poe2BuildItem, context: TipContext): readonly TipLine[
 }
 
 export function itemTip(
-  { item, runes = [], note, worn }: Extract<TipSubject, { kind: 'item' }>,
+  { item, runes = [], note, worn, mine }: Extract<TipSubject, { kind: 'item' }>,
   context: TipContext
 ): TipView {
   const { t, words } = context
@@ -165,7 +165,7 @@ export function itemTip(
     ].join(' · '),
     sections: [
       numbersOf(item, context),
-      needsLine(itemNeeds(item, record), context, worn),
+      needsLine(itemNeeds(item, record), context, worn, mine),
       socketsOf(item, runes, context),
       words.lines(item.enchantLines).map((line) => textLine(line, 'extra')),
       [...lines(item.implicitLines), ...buffs],

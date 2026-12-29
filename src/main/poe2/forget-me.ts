@@ -5,6 +5,7 @@ import { POE2_FORGET_CHANNELS } from '../../shared/poe2/forget-me'
 import { FLOATING_TERMINAL_WORKTREE_ID } from '../../shared/workspace/identity/floating-workspace-id'
 import { acpInstructionRoots, removeTreeKeepingLinkTargets } from '../acp/launch/acp-instructions'
 import { isOrcaAppWindowRenderer } from '../ipc/renderer-requests/app-restart-request'
+import { forgetClaudeVersions } from './claude-versions/told-by-claude'
 import { forgetOffers } from './paths/offer-path'
 import { forgetInCopies } from './saved-data/erase-from-copies'
 import { getStructuredAgentSessionHost } from '../native-chat/agent-session-wire/host/structured-agent-session-registry'
@@ -77,7 +78,9 @@ export function registerPoe2ForgetHandler(
     }
     const traces = await eraseStorageTraces(event.sender.session)
     try {
-      const erased = await Promise.all([...others, forgetOffers].map((erase) => erase()))
+      const erased = await Promise.all(
+        [...others, forgetOffers, forgetClaudeVersions].map((erase) => erase())
+      )
       await forgetInCopies(dataDirectory())
       const copies = await eraseInstructionCopies(dataDirectory(), stopCompanionChats)
       return copies && traces && erased.every(Boolean)

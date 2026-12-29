@@ -18,6 +18,7 @@ import { Icon } from '../shell/Icon'
 import { imageNamed, ItemImage } from '../shell/item-images'
 import { ItemIcon } from '../shell/ItemIcon'
 import type { PlayingPart } from './playing-part'
+import { useCardInWords } from '../copied-item/card-in-words'
 
 function Verdict(props: {
   card: CopiedItemCard
@@ -27,7 +28,7 @@ function Verdict(props: {
   const { card, texts } = props
   const { t } = texts
   const { name, base, kind, rarity } = card.head
-  const said = sayCard(card, texts)
+  const said = sayCard(useCardInWords(card), texts)
   const whom = card.result && sayFor(card.result, texts)
   const drawn = rarity === 'unique' ? null : imageNamed(base ?? name ?? '')
   return (

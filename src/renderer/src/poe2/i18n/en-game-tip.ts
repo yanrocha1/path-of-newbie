@@ -2,8 +2,11 @@ import type { ptGameTip } from './pt-game-tip'
 
 export const enGameTip: Record<keyof typeof ptGameTip, string> = {
   gameLanguage: 'Game language',
-  appLanguage: 'App language',
-  setGameLanguageText: 'Names and texts of items, gems and points.',
+  setGameLanguageText: 'Names of items, gems and points, as your game has them.',
+  gameTexts: 'Game texts',
+  gameTextsText: 'What items, gems and points do.',
+  gameTextsApp: 'In English',
+  gameTextsGame: 'As in the game',
   gameLanguageMissing: 'The official Portuguese texts are not here yet. For now, in English.',
 
   tipClose: 'Close the hint',
@@ -45,6 +48,7 @@ export const enGameTip: Record<keyof typeof ptGameTip, string> = {
   tipDex: '{n} Dexterity',
   tipInt: '{n} Intelligence',
   tipTooLow: 'not met',
+  tipTooLowBy: '{n} short',
   tipNeedsWeapon: 'Used with',
 
   tipCost: 'Cost',

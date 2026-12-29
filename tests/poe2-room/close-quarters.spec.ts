@@ -74,8 +74,9 @@ for (const name of ['notice', 'noticeEnglish']) {
       words.selectNodeContents(left)
       const art = box('.class-art')
       return {
-        top: box('.pl-tells').bottom - box('.pl-room').top,
-        room: box('.pl-room').height,
+        // The tree goes on under the top of the window, but nothing is read there.
+        top: box('.pl-tells').bottom - box('.shell-top').bottom,
+        room: box('.pl-room').bottom - box('.shell-top').bottom,
         words: words.getBoundingClientRect().right,
         // The left half of every painting is dark (art/ClassArt.tsx).
         face: art.left + art.width / 2

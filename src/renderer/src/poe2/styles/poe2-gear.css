@@ -46,7 +46,7 @@
   .slot,
   .flask-belt i {
     border: 1px solid color-mix(in srgb, var(--tone) 72%, var(--poe2-surface));
-    border-radius: var(--poe2-corner);
+    border-radius: var(--poe2-cut);
     corner-shape: bevel;
     background: var(--case);
   }
@@ -102,23 +102,6 @@
     width: 100%;
     min-height: 0;
     height: 100%;
-  }
-  .slot-name {
-    display: -webkit-box;
-    flex: none;
-    overflow: hidden;
-    max-width: 100%;
-    color: inherit;
-    font-size: 13px;
-    line-height: 15px;
-    text-align: center;
-    overflow-wrap: anywhere;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 2;
-  }
-  :is(.ring1, .ring2, .amulet) .slot-name {
-    font-size: 12px;
-    line-height: 15px;
   }
   .slot img {
     position: absolute;
@@ -249,10 +232,6 @@
   }
   .poe2 .slot {
     padding: var(--poe2-space-1);
-  }
-  .poe2 .slot .slot-name.slot-name {
-    font-size: 11px;
-    line-height: 14px;
   }
   .poe2 .flask-belt {
     gap: var(--poe2-space-1);

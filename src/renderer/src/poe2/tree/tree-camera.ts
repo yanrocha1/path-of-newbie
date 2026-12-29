@@ -3,6 +3,13 @@ import type { Box, TreePoint } from './tree-scene'
 /** What is in the middle of the frame, and how many pixels one unit of the tree takes. */
 export type Camera = { x: number; y: number; scale: number }
 export type Size = { width: number; height: number }
+/** A part of the frame, in its own pixels. */
+export type Part = {
+  readonly left: number
+  readonly top: number
+  readonly right: number
+  readonly bottom: number
+}
 
 const CLOSEST = 0.7
 /** A few points alone do not fill the frame: what is around them matters too. */
@@ -30,6 +37,22 @@ export function fit(box: Box, size: Size, margin = marginOf(size)): Camera {
   }
 }
 
+export const sizeOf = ({ left, top, right, bottom }: Part): Size => ({
+  width: Math.max(1, right - left),
+  height: Math.max(1, bottom - top)
+})
+
+/** The same look, with what was in the middle of the frame in the middle of a part of it. */
+export function lookFrom(part: Part | null, size: Size, camera: Camera): Camera {
+  return part
+    ? {
+        scale: camera.scale,
+        x: camera.x + (size.width - part.left - part.right) / 2 / camera.scale,
+        y: camera.y + (size.height - part.top - part.bottom) / 2 / camera.scale
+      }
+    : camera
+}
+
 /** The part of the tree in the frame. */
 export function seenBy({ x, y, scale }: Camera, { width, height }: Size): Box {
   const across = width / 2 / scale
@@ -38,15 +61,21 @@ export function seenBy({ x, y, scale }: Camera, { width, height }: Size): Box {
 }
 
 /** The limits of a map. The corners of a round one are as empty as what is outside it. */
-export type Bounds = Box & { round?: boolean }
+export type Bounds = Box & {
+  round?: boolean
+  /** Something lies over the frame: how far past the end one may look, and the farthest scale. */
+  past?: number
+  least?: number
+}
 
 /** Never farther than the whole tree, nor so far aside that nothing is left to see. */
 export function within(camera: Camera, all: Bounds, size: Size): Camera {
-  const scale = Math.min(CLOSEST, Math.max(fit(all, size).scale, camera.scale))
+  const scale = Math.min(CLOSEST, Math.max(all.least ?? fit(all, size).scale, camera.scale))
+  const past = all.past ?? 0
   const middle = { x: (all.minX + all.maxX) / 2, y: (all.minY + all.maxY) / 2 }
   // The more of it is seen, the less there is to go aside for.
   const seen = Math.min(size.width, size.height) / 2 / scale
-  const reach = Math.max(all.maxX - all.minX, all.maxY - all.minY) / 2 - seen / 2
+  const reach = Math.max(all.maxX - all.minX, all.maxY - all.minY) / 2 - seen / 2 + past
   const aside = Math.hypot(camera.x - middle.x, camera.y - middle.y)
   const { x, y } =
     all.round && aside > reach
@@ -56,8 +85,8 @@ export function within(camera: Camera, all: Bounds, size: Size): Camera {
         }
       : camera
   return {
-    x: Math.min(all.maxX, Math.max(all.minX, x)),
-    y: Math.min(all.maxY, Math.max(all.minY, y)),
+    x: Math.min(all.maxX + past, Math.max(all.minX - past, x)),
+    y: Math.min(all.maxY + past, Math.max(all.minY - past, y)),
     scale
   }
 }

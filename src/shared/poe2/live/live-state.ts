@@ -1,6 +1,12 @@
 import type { LiveMap } from './live-map'
+import type { ItemSlot } from '../highlight-targets'
 import type { ClassNameId } from '../class-names'
-import type { Poe2CalculatedStats, Poe2EngineUnavailableReason } from '../engine'
+import type {
+  Poe2Attributes,
+  Poe2CalculatedStats,
+  Poe2EngineUnavailableReason,
+  Poe2FittedAttributes
+} from '../engine'
 import type { CharacterShots } from './character-shots'
 import type { LevelingActId } from '../leveling/leveling-types'
 import type { Poe2LiveCharacter } from './live-character'
@@ -33,6 +39,8 @@ export const POE2_LIVE_CHANNELS = {
   levelDone: 'poe2Live:levelDone',
   numbers: 'poe2Live:numbers',
   lastNumbers: 'poe2Live:lastNumbers',
+  numbersWith: 'poe2Live:numbersWith',
+  sayAttributes: 'poe2Live:sayAttributes',
   ahead: 'poe2Live:ahead',
   whereToGet: 'poe2Live:whereToGet',
   shots: 'poe2Live:shots',
@@ -306,11 +314,21 @@ export type OwnNumbers =
       /** How far the level alone tells they are in the campaign, which takes from the resistances. When
        *  `unknown`, what depends on it is null. Its rewards count only at the `end`. */
       readonly progress: 'start' | 'unknown' | 'end'
+      /** Strength, Dexterity and Intelligence are an estimate while `free` points of any attribute have
+       *  their choice untold. `said`: they go by the numbers the person read in the game. */
+      readonly attributes?: Poe2FittedAttributes & { readonly said: boolean }
     }
   | {
       readonly status: 'not-calculated'
       readonly reason: Poe2EngineUnavailableReason | 'not-known' | 'replaced' | 'no-pieces'
     }
+
+/** One place of the build, in one of its sets of items. */
+export type GoalPlace = {
+  readonly slot: ItemSlot
+  readonly weaponSet: WeaponSet
+  readonly itemSetId: string
+}
 
 export type LastOwnNumbers = Extract<OwnNumbers, { status: 'calculated' }>
 
@@ -336,9 +354,14 @@ export type Poe2LiveApi = {
   onChanged: (callback: (state: LiveState) => void) => () => void
   /** Of their level, points and pieces, with the skills their level allows. */
   numbers: (weaponSet?: WeaponSet) => Promise<OwnNumbers>
+  /** The three attributes as the game shows them, or null to go by the estimate again. In the character
+   *  they saw. False when they could not be kept. */
+  sayAttributes: (said: Poe2Attributes | null, of: string | null) => Promise<boolean>
   /** Those measured last, also before the app was closed; null when they are of another build, character
    *  or pieces. */
   lastNumbers: (weaponSet: WeaponSet) => Promise<LastOwnNumbers | null>
+  /** The same person with the piece the build asks for in that one place, to put beside `numbers`. */
+  numbersWith: (place: GoalPlace) => Promise<OwnNumbers>
   /** What the build will ask that they do not have yet, and the Spirit that does not fit. Null when it
    *  could not be measured now. */
   ahead: () => Promise<LiveAhead | null>

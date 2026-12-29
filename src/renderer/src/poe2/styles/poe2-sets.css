@@ -1,33 +1,5 @@
 /* The two sets of weapons, in the colours the game gives them and with their number. */
 .poe2 {
-  .set-marks {
-    display: inline-flex;
-    flex: none;
-    gap: 4px;
-  }
-  .set-marks i,
-  .tree-legend .set::before {
-    display: inline-grid;
-    place-items: center;
-    box-sizing: border-box;
-    width: 17px;
-    height: 17px;
-    border: 0;
-    border-radius: 50%;
-    background: #ff5f57;
-    color: #17120f;
-    font: 700 12px/1 sans-serif;
-  }
-  .set-marks i[data-set='2'],
-  .tree-legend .set.two::before {
-    background: #5fd35f;
-  }
-  .tree-legend .set.one::before {
-    content: '1';
-  }
-  .tree-legend .set.two::before {
-    content: '2';
-  }
   .next-set {
     display: flex;
     align-items: baseline;
@@ -44,22 +16,23 @@
   }
   /* A number in the queue: only the edge and the digit take the colour, for a full circle is the tag. */
   .pl-map.with-sets .pl-spot[data-set] {
-    --set: #ff5f57;
-    --set-ground: #2b1514;
+    --set: var(--poe2-set-1);
+    --set-ground: var(--poe2-set-1-deep);
     border: 3px solid var(--set);
     background: var(--set-ground);
-    color: var(--set);
-    font-weight: 750;
+    /* The digit in cream: in the colour of the set it would be too faint on its own dark. */
+    color: var(--poe2-text);
+    font-weight: 700;
   }
   .pl-map.with-sets .pl-spot[data-set='2'] {
-    --set: #5fd35f;
-    --set-ground: #14261a;
+    --set: var(--poe2-set-2);
+    --set-ground: var(--poe2-set-2-deep);
   }
   .pl-map.with-sets .pl-spot[data-set='both'] {
     border-color: transparent;
     background:
       linear-gradient(#211a14, #211a14) padding-box,
-      linear-gradient(90deg, #ff5f57 50%, #5fd35f 50%) border-box;
+      linear-gradient(90deg, var(--poe2-set-1) 50%, var(--poe2-set-2) 50%) border-box;
     color: #ffe3b8;
   }
   .pl-map.with-sets .pl-spot.now[data-set] {
@@ -84,18 +57,20 @@
     left: -6px;
     display: grid;
     place-items: center;
-    width: 13px;
-    height: 13px;
-    border: 1.5px solid #17120f;
-    border-radius: 50%;
-    background: #ff5f57;
-    color: #17120f;
-    font: 700 10px/1 sans-serif;
+    width: 18px;
+    height: 18px;
+    background: var(--poe2-set-1);
+    color: var(--poe2-set-ink);
+    font: var(--poe2-letter-1);
+    font-weight: 700;
+    line-height: 1;
+    clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
   }
   .pl-map.with-sets .pl-spot[data-set='2']::before,
   .pl-map.with-sets .pl-spot[data-set='both']::after {
     content: '2';
-    background: #5fd35f;
+    background: var(--poe2-set-2);
+    clip-path: polygon(50% 2%, 93% 26%, 93% 74%, 50% 98%, 7% 74%, 7% 26%);
   }
   .pl-map.with-sets .pl-spot[data-set='both']::after {
     right: -6px;
@@ -105,64 +80,18 @@
   .pl-map.with-sets .pl-spot.told::after {
     display: none;
   }
-  .pl-tools:has(> .pl-sets) {
-    flex-wrap: wrap-reverse;
-    align-items: center;
-    max-width: calc(100% - var(--gutter));
-  }
-  .pl-sets {
-    display: flex;
-    gap: var(--poe2-space-2);
-    margin-left: var(--poe2-space-2);
-    padding: 4px 8px;
-    background: #151312e0;
-    color: var(--poe2-muted);
-    font-size: 13px;
-    white-space: nowrap;
-    /* Its words let a drag of the map through; its buttons take the press. */
-    pointer-events: none;
-  }
-  .pl-sets > :is(span, button) {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--poe2-space-1);
-  }
-  .pl-sets > :is(button, form) {
-    pointer-events: auto;
-  }
-  .pl-sets > button {
-    min-height: 24px;
-    color: inherit;
-    font: inherit;
-  }
-  /* Beside a narrow map only the numbers have room. */
-  @container playing (max-width: 900px) {
-    .pl-sets > button .set-unit {
-      display: none;
-    }
-  }
-  .pl-sets b {
-    color: var(--poe2-text);
-    font-weight: 650;
-    font-variant-numeric: tabular-nums;
-  }
-  .pl-sets > button:is(:hover, [aria-expanded='true']) {
-    color: var(--poe2-text);
-    text-decoration: underline dotted;
-    text-underline-offset: 4px;
-  }
   .set-room {
     position: absolute;
     z-index: 3;
+    right: 0;
     bottom: calc(100% + 8px);
-    left: 0;
     /* The name of the set stays in sight under it. */
     scroll-margin: 12px 0 90px;
     display: grid;
     gap: var(--poe2-space-2);
     box-sizing: border-box;
-    width: min(330px, 100%);
-    min-width: 270px;
+    width: 330px;
+    max-width: calc(100cqw - 24px);
     padding: var(--poe2-space-3);
     border: 1px solid var(--poe2-line);
     background: #151312f7;
@@ -226,7 +155,7 @@
     margin-left: 12px;
   }
   .set-stops .set-wait {
-    padding-left: calc(17px + var(--poe2-space-1));
+    padding-left: calc(22px + var(--poe2-space-1));
     color: var(--poe2-muted);
   }
   /* To give back: a square light tag, never taken for the round number of a point to put. */
@@ -240,9 +169,6 @@
     border-radius: 4px;
     background: #f3ead8;
     color: #17120f;
-    font-weight: 750;
-  }
-  .tree-legend .leaving.in-sets::before {
-    border-color: #f3ead8;
+    font-weight: 700;
   }
 }

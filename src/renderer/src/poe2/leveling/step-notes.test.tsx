@@ -30,7 +30,7 @@ function All(): React.JSX.Element {
     <>
       {STEPS.map((step) => (
         <section key={step.id} data-step={step.id}>
-          <StepHead step={step} words={words} eyebrow={null}>
+          <StepHead step={step} words={words} above="">
             {null}
           </StepHead>
           <pre>{JSON.stringify({ ...words.step(step), ...words.note(step) })}</pre>

@@ -95,7 +95,6 @@ export const enPrices: typeof ptPrices = {
   setAsksSiteText:
     'When you copy an item, the app sends the official site only the search for similar ones (type, level and modifiers of the item; for a unique, also its name), nothing of yours or of your build. Turning it off does not change what you ask the AI for in the conversation.',
   findAsksSite: 'price value worth exalted divine trade market sell',
-  priceShort: 'estimated: {value}',
 
   lastValues: 'Last values',
   valuesAll: 'See all ({n})',

@@ -3,9 +3,8 @@ import type { CopiedItemCard } from '../../../../shared/poe2/copied-item'
 import { OVER_SIZE, placeBesideCursor } from '../../../../shared/poe2/windows/over-place'
 import { defineFixture } from '../../component-fixtures/component-fixture'
 import { Full, pause } from '../playing/pretend-app.fixture-data'
-import '../styles/poe2-theme.css'
-import '../styles/poe2-base.css'
-import '../styles/poe2-controls.css'
+import '../styles/every-look.css'
+import '../styles/poe2-over.css'
 import { OverView } from './OverView'
 
 const TASKBAR = 48
@@ -36,7 +35,11 @@ function Bag({ x, y, on }: { x: number; y: number; on: keyof typeof BEHIND }): R
   )
 }
 
-function Scene(props: { card: CopiedItemCard; on: keyof typeof BEHIND }): React.JSX.Element {
+function Scene(props: {
+  card: CopiedItemCard
+  on: keyof typeof BEHIND
+  language: 'pt' | 'en'
+}): React.JSX.Element {
   const area = { x: 0, y: 0, width: innerWidth, height: innerHeight - TASKBAR }
   const cursor = { x: Math.round(innerWidth * 0.8), y: Math.round(innerHeight * 0.62) }
   const { x, y, width, height } = placeBesideCursor(cursor, area, OVER_SIZE)
@@ -46,7 +49,7 @@ function Scene(props: { card: CopiedItemCard; on: keyof typeof BEHIND }): React.
       <div style={{ position: 'absolute', left: x, top: y, width, height }}>
         <OverView
           snapshot={null}
-          language="pt"
+          language={props.language}
           opacity={100}
           clicksPass
           alwaysPass
@@ -70,12 +73,16 @@ function Scene(props: { card: CopiedItemCard; on: keyof typeof BEHIND }): React.
   )
 }
 
-export const overTheGame = (card: CopiedItemCard, on: keyof typeof BEHIND) =>
+export const overTheGame = (
+  card: CopiedItemCard,
+  on: keyof typeof BEHIND,
+  language: 'pt' | 'en' = 'pt'
+) =>
   defineFixture({
     interact: pause,
     render: () => (
       <Full>
-        <Scene card={card} on={on} />
+        <Scene card={card} on={on} language={language} />
       </Full>
     )
   })

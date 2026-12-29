@@ -37,59 +37,6 @@
   .beside-link:hover {
     color: var(--poe2-text);
   }
-  /* Two short columns, as the numbers of the Playing tab. */
-  .own-numbers {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--poe2-space-1) var(--poe2-space-4);
-    margin: var(--poe2-space-2) 0 var(--poe2-space-1);
-  }
-  .own-numbers > div {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--poe2-space-1);
-    min-width: 0;
-  }
-  .own-numbers dt {
-    display: flex;
-    align-items: center;
-    gap: var(--poe2-space-1);
-    min-width: 0;
-    color: var(--poe2-muted);
-    font-size: 13px;
-    line-height: 18px;
-  }
-  .own-numbers dt small {
-    display: block;
-    color: var(--poe2-quiet);
-    font-size: 12.5px;
-    line-height: 1.2;
-  }
-  .own-numbers dt .icon {
-    flex: none;
-  }
-  .own-numbers dd {
-    margin: 0;
-    font-weight: 650;
-  }
-  .tree-notes .piece-owner,
-  .tree-notes .own-stage {
-    color: var(--poe2-quiet);
-    font-size: 13px;
-  }
-  .tree-notes p > small {
-    display: block;
-    color: var(--poe2-quiet);
-    font-size: 13px;
-  }
-  .tree-notes :is(.own-check, .own-stage > .quiet) {
-    padding: 0;
-    font-size: 13px;
-  }
-  .tree-notes form.count {
-    justify-content: start;
-  }
   .count-fix {
     color: var(--poe2-focus);
     font-weight: 600;
@@ -193,37 +140,5 @@
     font-weight: 600;
     text-decoration: underline;
     text-underline-offset: 3px;
-  }
-  form.count {
-    display: flex;
-    align-items: center;
-    gap: var(--poe2-space-2);
-  }
-  form.count input {
-    width: 2.4em;
-    padding: 0 var(--poe2-space-1);
-    border: 1px solid var(--poe2-frame);
-    background: #0003;
-    color: var(--poe2-hot);
-    font: 600 34px var(--poe2-title-font);
-  }
-  .tree-notes .next-point {
-    margin: var(--poe2-space-2) 0 0;
-    padding: 0;
-    color: var(--poe2-hot);
-    font: 600 22px var(--poe2-title-font);
-    text-align: left;
-  }
-  .tree-notes .next-point:hover {
-    color: var(--poe2-focus);
-  }
-}
-@container panel (max-width: 580px) {
-  /* The two trees side by side under the title, which then fits in one line. */
-  .poe2 .tree-screen > .screen-title.row {
-    flex-wrap: wrap;
-  }
-  .poe2 .tree-screen > .screen-title.row > :first-child {
-    flex-basis: 100%;
   }
 }

@@ -34,8 +34,6 @@ type Told = {
   filter?: Partial<FilterState>
 }
 
-const STEPS = { claude: 6, opencode: 5 } as const
-
 const showing = (told: Told): ReturnType<typeof defineFixture> => {
   const { screen, language = 'pt', ai = 'claude', withoutAi, live, filter } = told
   const { copied = true, asksSite = true, pictures = true } = told
@@ -83,15 +81,18 @@ const showing = (told: Told): ReturnType<typeof defineFixture> => {
         return
       }
       const { t } = textsIn(language)
-      const steps = withoutAi ? 5 : STEPS[ai === 'opencode' ? 'opencode' : 'claude']
-      for (let at = 0; at < steps; at++) {
-        const footer = document.querySelector('.setup > main > footer')
-        const buttons = [...(footer?.querySelectorAll('button') ?? [])]
-        const leaves = buttons.find(({ textContent }) => textContent === t('goWithoutAi'))
-        ;(withoutAi && leaves ? leaves : buttons[0])?.click()
+      const stepNow = (): string | null | undefined =>
+        document.querySelector('.setup')?.getAttribute('data-step')
+      const cards = document.querySelectorAll<HTMLElement>('.setup-two > button')
+      cards[withoutAi ? 1 : 0]?.click()
+      await pause()
+      for (let at = 0; at < 6 && stepNow() !== 'play'; at++) {
+        const buttons = [...document.querySelectorAll<HTMLElement>('.setup > main > footer button')]
+        const later = buttons.find(({ textContent }) => textContent === t('notNow'))
+        ;(later ?? buttons[0])?.click()
         await pause()
       }
-      if (document.querySelector('.setup')?.getAttribute('data-step') !== 'play') {
+      if (stepNow() !== 'play') {
         throw new Error(`The way led to another step, with ${usePoe2Preferences.getState().ai}`)
       }
     },

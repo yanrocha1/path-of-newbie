@@ -14,9 +14,9 @@ const SIZES = [
 const RULES: RoomRules = {
   together: KEPT_TOGETHER.map(({ where }) => where),
   marks: MARKS.map(({ where }) => where),
-  control: 8,
-  edge: 8,
-  block: 16
+  control: 6.5,
+  edge: 6.5,
+  block: 12
 }
 /** Where every distance found goes, to compare one state of the app with another. */
 const REPORT = process.env.POE2_ROOM_REPORT
@@ -51,6 +51,7 @@ async function untilFilled(page: Page): Promise<void> {
     () => {
       // Around the screen itself, the tabs and a hidden button are there from the start.
       const screen =
+        document.querySelector<HTMLElement>('.poe2 .bring-screen') ??
         document.querySelector<HTMLElement>('.poe2 main > .content') ??
         document.querySelector<HTMLElement>('.poe2 main')
       return screen

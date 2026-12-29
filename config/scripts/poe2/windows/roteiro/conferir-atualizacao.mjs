@@ -32,7 +32,7 @@ await passo(
   `A ${VERSAO} abre com os dados da ${antes}, sem o primeiro uso`,
   async () => {
     conferir(
-      await ate(60, () => naJanela(`return !!document.querySelector('.profile-bar')`)),
+      await ate(60, () => naJanela(`return !!document.querySelector('.po-bar')`)),
       'a tela do app não apareceu'
     )
     conferir(
@@ -50,7 +50,12 @@ await passo(
   'C1.3',
   'O nome da pessoa e as contas continuam',
   async () => {
-    conferir((await texto('.profile-bar')).includes(esperado.nickname), 'o nome sumiu')
+    await daPagina(/^Seu perfil/)
+    const apelido = await naJanela(
+      `return document.querySelector('dialog[open] input[type=text], dialog[open] input:not([type])')?.value`
+    )
+    conferir(apelido === esperado.nickname, 'o nome sumiu')
+    await eu.limpar()
     await daPagina(/^Contas de IA/)
     await foto('atualizado-contas')
     // Uma delas tem um nome dado pela pessoa, e a tela mostra esse nome no lugar do e-mail.
@@ -58,6 +63,29 @@ await passo(
     const faltam = esperado.accounts.filter((conta) => !contas.includes(conta))
     conferir(faltam.length === 0, `sumiram ${faltam.length} de ${esperado.accounts.length} contas`)
     return `${esperado.accounts.length} contas`
+  },
+  ['abre']
+)
+
+await passo(
+  'tamanho',
+  'C1.3',
+  'A letra e o tamanho que a pessoa escolheu continuam',
+  async () => {
+    await daPagina(/^Aparência/)
+    const { letra, marcada, app } = await naJanela(`return {
+      letra: document.querySelector('.poe2[data-text-size]')?.dataset.textSize,
+marcada: document.querySelector('dialog[open] label:has(input:checked)')?.innerText.trim(),
+      app: window.api.ui.getZoomLevel()
+    }`)
+    await foto('atualizado-tamanho')
+    conferir(letra === 'large' && marcada === 'Grande', `a letra virou ${letra} (${marcada})`)
+    const { uiZoomLevel = 0 } = await naJanela('return window.api.ui.get()')
+    conferir(
+      Math.abs(app - uiZoomLevel) < 0.01,
+      `o app abriu em ${app}, e o guardado é ${uiZoomLevel}`
+    )
+    return `letra Grande; app em ${Math.round(1.2 ** app * 100)}%`
   },
   ['abre']
 )
@@ -86,7 +114,9 @@ await passo(
   'C1.3',
   'As conversas continuam',
   async () => {
-    await naJanela(`await click('button', /^Ver o histórico/); await wait(1200)`)
+    await eu.abrirConversa()
+    await eu.daConversa(/^Ver o histórico/)
+    await naJanela('await wait(1200)')
     await foto('atualizado-conversas')
     const historico = (await texto()).split('Histórico')[1] ?? ''
     // The hour while it is recent ("Ontem 14:05"), and then the day ("27 de dez.").

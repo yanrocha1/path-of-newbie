@@ -2,6 +2,7 @@ import type { ptSets } from './pt-sets'
 
 export const enSets: Record<keyof typeof ptSets, string> = {
   setPoints: '{n} of {all}',
+  setSee: 'See its points on the map',
   setFix: 'Correct it with the number in the game',
   setLookAgain: 'Your points changed since. Check the number in the game.',
   setRoomAsk: 'How many points does the game still let you put in set {n}?',

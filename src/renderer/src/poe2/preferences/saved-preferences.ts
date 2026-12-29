@@ -33,8 +33,10 @@ export type Poe2Preferences = PlayerProfile &
     /** The first run began when it already asked for a name; false for who began before that. */
     asksName: boolean
     language: Poe2Language
-    /** Names and lines of the game; apart from the app's own words. */
+    /** Names of the game; apart from the app's own words. */
     gameLanguage: GameLanguage
+    /** What the game says of them: in the app's language, or as in the game. */
+    gameTexts: GameTextsChoice
     spoilers: boolean
     /** How the Leveling tab shows the plan. */
     levelingView: LevelingView
@@ -58,6 +60,8 @@ export type Poe2Preferences = PlayerProfile &
     /** The conversation's width in px; null follows the window. */
     chatWidth: number | null
     /** Only the conversation shows. */
+    /** The column of the conversation, in a wide window. */
+    chatOpen: boolean
     panelHidden: boolean
     /** The choices each conversation began with, by its id, or that it last heard spoilers. */
     chats: Readonly<Record<string, string>>
@@ -83,6 +87,8 @@ export type Poe2Preferences = PlayerProfile &
     suggested: readonly string[]
   }
 
+export type GameTextsChoice = 'app' | 'game'
+
 export const DEFAULTS: Poe2Preferences = {
   ...playerProfile(null),
   setupDone: false,
@@ -90,6 +96,7 @@ export const DEFAULTS: Poe2Preferences = {
   asksName: true,
   language: 'pt',
   gameLanguage: 'en',
+  gameTexts: 'app',
   spoilers: false,
   levelingView: 'road',
   lastMap: true,
@@ -104,6 +111,7 @@ export const DEFAULTS: Poe2Preferences = {
   motion: true,
   aiOptions: {},
   chatWidth: null,
+  chatOpen: false,
   panelHidden: false,
   chats: {},
   chatCharacters: {},
@@ -120,6 +128,33 @@ export const DEFAULTS: Poe2Preferences = {
   learnChats: [],
   suggestsNext: true,
   suggested: []
+}
+
+/** The defaults, with what was not a choice of the look and the ways: the build, the conversations,
+ *  the languages and how far the first run went. */
+export function asOnFirstDay(now: Poe2Preferences): Poe2Preferences {
+  const { setupDone, readyToPlaySeen, language, gameLanguage, gameTexts, ai, aiLater } = now
+  const { character, build, forgets, chats, chatCharacters, chatFaces, chatFollows } = now
+  const { chatBuilds, learnChats } = now
+  return {
+    ...DEFAULTS,
+    setupDone,
+    readyToPlaySeen,
+    language,
+    gameLanguage,
+    gameTexts,
+    ai,
+    aiLater,
+    character,
+    build,
+    forgets,
+    chats,
+    chatCharacters,
+    chatFaces,
+    chatFollows,
+    chatBuilds,
+    learnChats
+  }
 }
 
 export function parsePreferences(raw: string | null): Poe2Preferences {
@@ -143,6 +178,7 @@ export function parsePreferences(raw: string | null): Poe2Preferences {
     ...(choices.character === 'build' && typeof saved.buildId === 'string'
       ? { build: saved.buildId }
       : {}),
+    gameTexts: saved.gameTexts === 'game' ? 'game' : DEFAULTS.gameTexts,
     storageRenewed: saved.storageRenewed === true,
     ai: AIS.find(({ id }) => id === saved.ai)?.id ?? DEFAULTS.ai,
     aiLater: saved.aiLater === true,
@@ -153,6 +189,7 @@ export function parsePreferences(raw: string | null): Poe2Preferences {
     motion: saved.motion !== false,
     aiOptions: savedAiOptions(saved.aiOptions),
     chatWidth: typeof saved.chatWidth === 'number' && saved.chatWidth > 0 ? saved.chatWidth : null,
+    chatOpen: saved.chatOpen === true,
     panelHidden: saved.panelHidden === true,
     chats: savedTexts(saved.chats),
     chatCharacters: savedTexts(saved.chatCharacters),

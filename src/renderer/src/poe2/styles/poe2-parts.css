@@ -2,121 +2,130 @@
 @scope (.poe2) to (.poe2-native) {
   .parts {
     display: grid;
-    gap: var(--poe2-space-3);
-    margin-left: var(--poe2-space-5);
-    padding: var(--poe2-space-3);
-    border: 1px solid var(--poe2-line);
-    background: color-mix(in srgb, var(--poe2-well) 82%, transparent);
+    gap: var(--poe2-space-2);
   }
-  .parts h3 {
-    margin: 0;
-    font: 600 21px/1.25 var(--poe2-title-font);
+  .parts > header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--poe2-space-0) var(--poe2-space-3);
+    color: var(--poe2-muted);
+  }
+  .parts h2 {
+    color: var(--poe2-text);
+    font: var(--poe2-title-2);
+    letter-spacing: var(--poe2-title-tight);
   }
   .parts ol {
-    display: grid;
     margin: 0;
     padding: 0;
+    border-bottom: 1px solid var(--poe2-line);
     list-style: none;
+  }
+  /* Each phase as long as its levels. */
+  .parts-ruler {
+    display: flex;
+    gap: var(--poe2-space-0);
+    height: calc(var(--poe2-unit) * 0.5);
+  }
+  .parts-ruler > i {
+    flex: 1 1 0;
+    background: var(--poe2-chosen);
+  }
+  .parts-ruler > [data-missing] {
+    background: repeating-linear-gradient(-45deg, var(--poe2-loss) 0 4px, transparent 4px 8px);
   }
   .part {
     display: flex;
     align-items: center;
-    gap: var(--poe2-space-3);
-    min-height: 52px;
-    padding-block: 6px;
-    border-bottom: 1px solid var(--poe2-line);
+    gap: var(--poe2-space-2);
+    min-height: calc(var(--poe2-unit) * 3.7);
+    padding-block: var(--poe2-space-1);
+    border-top: 1px solid var(--poe2-line);
   }
-  .part > .icon {
+  .part > b {
     flex: none;
-    color: var(--poe2-hot);
+    width: calc(var(--poe2-unit) * 7);
+    font: var(--poe2-title-1);
+    letter-spacing: var(--poe2-title-tight);
   }
   .part > span {
     flex: 1;
     min-width: 0;
-  }
-  .part b {
-    display: block;
-    font-weight: 600;
     overflow-wrap: anywhere;
   }
   .part small {
-    color: var(--poe2-muted);
-    font-size: 14px;
+    color: var(--poe2-quiet);
+    font: var(--poe2-letter-1);
+  }
+  .part > span > small {
+    display: block;
+  }
+  .part > small {
+    overflow: hidden;
+    max-width: 40%;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .part[data-missing] > span {
+    color: var(--poe2-loss);
+    font-weight: 600;
   }
   .part > label {
     flex: none;
-    width: 64px;
-  }
-  .part > label > small {
-    display: block;
-    margin-bottom: 6px;
+    width: calc(var(--poe2-unit) * 7);
   }
   .part input {
-    width: 100%;
-    min-height: 36px;
-    padding: 0 var(--poe2-space-1);
-    border: 1px solid var(--poe2-frame);
-    background: var(--poe2-well);
-    font: 600 17px var(--poe2-font);
+    width: calc(var(--poe2-unit) * 5);
+    min-height: var(--poe2-press);
+    padding: 0 var(--poe2-space-2);
+    border: 0;
+    border-radius: var(--poe2-corner);
+    background: var(--poe2-tint);
+    font: var(--poe2-title-1);
     user-select: text;
   }
   /* The guess is what the person has to look at. */
   .part[data-unsure='true'] input {
-    border-color: var(--poe2-hot);
+    outline: 2px solid var(--poe2-warning);
   }
   .part[data-unsure='true'] span > small {
-    color: var(--poe2-hot);
+    color: var(--poe2-warning);
   }
-  .part.unused > span > b {
+  .part[data-unused='true'] > :is(span, b) {
     color: var(--poe2-muted);
   }
+  /* It arrived; pressed, it goes out of the list. */
   .part-out {
     flex: none;
     justify-content: center;
-    width: 36px;
-    min-height: 36px;
+    width: var(--poe2-press);
+    min-height: var(--poe2-press);
     padding: 0;
-    color: var(--poe2-muted);
+    border-radius: var(--poe2-corner);
+    color: var(--poe2-gain);
   }
-  .part-out:hover {
-    color: var(--poe2-hot);
+  .part-out:is(:hover, :focus-visible) {
+    background: var(--poe2-raised);
+    color: var(--poe2-text);
+  }
+  .part-out:is(:hover, :focus-visible) > .icon:first-child,
+  .part-out:not(:hover, :focus-visible) > .icon:last-child {
+    display: none;
   }
   .parts-end {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: var(--poe2-space-2) var(--poe2-space-4);
+    gap: var(--poe2-space-2) var(--poe2-space-3);
+    margin-top: var(--poe2-space-1);
   }
   .parts-end > p {
-    flex: 1 1 180px;
+    flex: 1 1 10em;
     margin: 0;
     color: var(--poe2-muted);
-    font-size: 14px;
-  }
-  .talk-build > .guide-phases {
-    display: grid;
-    grid-column: 1 / -1;
-    margin: 0;
-    padding: var(--poe2-space-2) 0 0;
-    border-top: 1px solid var(--poe2-line);
-    list-style: none;
-  }
-  .guide-phases > li {
-    display: grid;
-    grid-template-columns: 76px 1fr;
-    align-items: baseline;
-    gap: var(--poe2-space-2);
-    padding-block: 3px;
-  }
-  .guide-phases > li > b {
-    font: 600 15px/1.4 var(--poe2-font);
-  }
-  .talk-build > p {
-    grid-column: 1 / -1;
-  }
-  .parts-reach {
-    color: var(--poe2-hot);
-    font-weight: 600;
+    font: var(--poe2-letter-1);
   }
   .phases-line {
     display: flex;
@@ -188,32 +197,6 @@
     }
     .phase-change dt::after {
       content: ': ';
-    }
-    .parts {
-      gap: var(--poe2-space-2);
-      padding: var(--poe2-space-2) var(--poe2-space-3);
-    }
-    .parts h3 {
-      font-size: 18px;
-    }
-    .part {
-      gap: var(--poe2-space-2);
-      min-height: 44px;
-      padding-block: 6px;
-    }
-    .part b {
-      line-height: 1.25;
-    }
-    .part small {
-      font-size: 13px;
-    }
-    .parts-end {
-      column-gap: var(--poe2-space-3);
-    }
-    .parts-end > p {
-      flex-basis: 120px;
-      font-size: 13px;
-      line-height: 1.3;
     }
   }
 }

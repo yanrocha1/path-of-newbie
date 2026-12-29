@@ -5,7 +5,6 @@ import { useText } from '../../i18n/use-text'
 import { moveOnce } from '../../motion/motion'
 import type { ShellTab, TabId } from '../tabs'
 import { Icon } from '../Icon'
-import '../../styles/poe2-band.css'
 
 const middle = (button: HTMLElement): number => button.offsetLeft + button.offsetWidth / 2
 

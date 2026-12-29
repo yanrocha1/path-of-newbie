@@ -1,5 +1,5 @@
 import { POE2_APP_IDENTITY } from '../../../shared/poe2/app-identity'
-import { PICTURE_ORIGIN } from './picture-address'
+import { isOnWiki, PICTURE_ORIGIN } from './picture-address'
 import { MOST_PICTURE_BYTES, pictureType } from './picture-bytes'
 
 const LONGEST_WAIT_MS = 20_000
@@ -32,14 +32,14 @@ async function readUpTo(response: Response, most: number): Promise<Buffer | null
   return Buffer.concat(parts, total)
 }
 
-/** One picture from the game's own site, and from nowhere else: a page that sends elsewhere is not
+/** One picture from the game's own site or the PoE2 Wiki, and from nowhere else: a page that sends elsewhere is not
  *  followed. The request says which program asks, and nothing of who is using it. */
 export async function requestPicture(
   address: string,
   send: (url: string, init: RequestInit) => Promise<Response>,
   stopped: AbortSignal
 ): Promise<PictureAnswer> {
-  if (new URL(address).origin !== PICTURE_ORIGIN) {
+  if (new URL(address).origin !== PICTURE_ORIGIN && !isOnWiki(address)) {
     return NOTHING
   }
   try {

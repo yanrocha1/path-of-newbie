@@ -116,7 +116,7 @@
   .pl-next h1 {
     margin: 0.06em 0 0;
     font-size: calc(var(--u) * 2.9);
-    font-weight: 550;
+    font-weight: 600;
     line-height: 1.12;
     /* Unlike `anywhere`, its column is never narrower than a word. */
     overflow-wrap: break-word;
@@ -297,7 +297,7 @@
   }
   .pl-way b {
     color: var(--poe2-text);
-    font-weight: 650;
+    font-weight: 600;
   }
   .pl-fix {
     display: flex;
@@ -313,11 +313,6 @@
   .pl-fix em:first-child {
     margin-left: 0;
   }
-  /* Where it reaches the painting, the page's own darkness goes with it. */
-  .pl-fix > em:not(.pl-doubt) {
-    background: var(--poe2-behind-words);
-    box-shadow: 0 0 8px 5px var(--poe2-behind-words);
-  }
   /* Why the count is not sure, in a line of its own. */
   .pl-fix .pl-doubt {
     flex: 1 0 100%;
@@ -329,62 +324,6 @@
     display: flex;
     align-items: center;
     gap: calc(var(--u) * 1.3);
-  }
-  .pl-ring {
-    position: relative;
-    display: grid;
-    flex: none;
-    align-content: center;
-    justify-items: center;
-    width: calc(var(--u) * 8.4);
-    height: calc(var(--u) * 8.4);
-  }
-  /* Seen only when another phase begins (playing/use-new-phase.ts). */
-  .pl-ring::before,
-  .pl-ring::after {
-    content: '';
-    position: absolute;
-    inset: -34%;
-    border-radius: 50%;
-    background: radial-gradient(closest-side, #ff883800 40%, #ff883899 60%, #ff883800);
-    opacity: 0;
-    pointer-events: none;
-  }
-  .pl-ring::after {
-    inset: 0;
-    border: 2px solid var(--poe2-hot);
-    background: none;
-  }
-  .pl-ring svg {
-    position: absolute;
-    inset: 0;
-    overflow: visible;
-    transform: rotate(-90deg);
-  }
-  .pl-ring circle {
-    fill: #151312b3;
-    stroke: var(--poe2-line);
-    stroke-width: 1.4;
-  }
-  .pl-ring .done {
-    fill: none;
-    stroke: var(--poe2-accent);
-    stroke-width: 3.2;
-  }
-  .pl-ring > :not(svg) {
-    position: relative;
-  }
-  .pl-ring .pl-number {
-    font-size: calc(var(--u) * 3.3);
-  }
-  .pl-ring .pl-unknown {
-    max-width: 5em;
-    text-align: center;
-  }
-  .pl-ring small {
-    color: var(--poe2-muted);
-    font-size: max(12.5px, 0.92em);
-    line-height: 1.2;
   }
   .pl-progress .pl-way {
     text-wrap: balance;
@@ -493,7 +432,7 @@
     background: var(--poe2-background);
     color: var(--poe2-hot);
     font-size: 1em;
-    font-weight: 650;
+    font-weight: 600;
     line-height: 1;
     touch-action: none;
   }
@@ -578,7 +517,7 @@
     text-underline-offset: 3px;
   }
   /* A small map: only the names, or the tree would have no room left for the next point. */
-  @container playing (max-width: 760px) and (min-width: 621px) {
+  @container playing (max-width: 760px) and (min-width: 721px) {
     .pl-level {
       left: var(--poe2-space-3);
       width: calc(100% - var(--poe2-space-3) * 2);
@@ -651,50 +590,6 @@
     }
   }
 
-  /* The pieces, over the engraving of the Build tab. */
-  .pl-gear.gear-board {
-    display: flex;
-    flex: 1 1 calc(var(--u) * 22);
-    flex-direction: column;
-    max-height: calc(var(--u) * 28);
-    min-height: 0;
-    --board-spill: calc(var(--u) * -0.7);
-  }
-  .pl-gear .inventory {
-    flex: 1;
-    grid-template-rows: minmax(0, 0.8fr) minmax(0, 1fr) minmax(0, 0.8fr);
-    gap: max(var(--poe2-space-1), calc(var(--u) * 0.45));
-    min-height: 0;
-  }
-  .pl-gear .slot {
-    padding: calc(var(--u) * 0.3);
-  }
-  .pl-gear :is(.ring1, .ring2) {
-    height: 82%;
-  }
-  .pl-gear .flask-belt {
-    flex: none;
-    justify-content: center;
-    grid-auto-columns: calc(var(--u) * 2.8);
-    gap: max(var(--poe2-space-1), calc(var(--u) * 0.6));
-    margin: calc(var(--u) * 0.6) 0 0;
-  }
-  .pl-gear .flask-belt i {
-    width: 100%;
-    height: calc(var(--u) * 3);
-    padding: calc(var(--u) * 0.35);
-  }
-  /* The only mark: an empty place, or a piece worth another. */
-  .pl-gear .slot[data-swap] {
-    border-color: var(--poe2-loss);
-    box-shadow:
-      inset 0 0 0 1px var(--poe2-loss),
-      inset 0 0 14px #ff86814d;
-  }
-  .pl-gear .slot.empty[data-swap] {
-    color: var(--poe2-loss);
-  }
-
   .pl-unsaid {
     flex: none;
     font-size: 0.92em;
@@ -718,7 +613,7 @@
     flex: none;
     gap: 0.6em;
     width: 100%;
-    font-weight: 550;
+    font-weight: 600;
     text-align: left;
   }
   .pl-lack:hover span {
@@ -785,11 +680,6 @@
     > .pl-numbers {
       display: none;
     }
-    > .gear-board {
-      /* The pieces give way before the answer does, and without the belt are never smaller than with it. */
-      flex: 1 1000 calc(var(--u) * 20);
-      min-height: calc(var(--u) * 11);
-    }
     > .pl-copied {
       display: flex;
       flex: 0 1 auto;
@@ -801,8 +691,6 @@
   .pl-copied > .copied-item {
     flex: 0 1 auto;
     width: 100%;
-    border: 1px solid var(--poe2-frame);
-    font-size: max(14px, 0.95em);
   }
   /* Two quiet ways out, in one line under the item. */
   .pl-links {
@@ -865,8 +753,6 @@
   .pl-over > .copied-item {
     width: min(460px, 100%);
     max-height: 100%;
-    border: 1px solid var(--poe2-frame);
-    font-size: 16px;
   }
 
   /* The numbers, as the row of the Build tab: a word, the number, and thin lines. */
@@ -918,7 +804,7 @@
   .pl-numbers dd small {
     color: var(--poe2-muted);
     font-size: max(12.5px, 0.68em);
-    font-weight: 450;
+    font-weight: 400;
   }
   /* A line of its own: its label can be long, and it must not widen the columns. */
   .pl-numbers [data-gesture='damage'] {
@@ -1083,7 +969,7 @@
     flex: 1;
     min-width: 0;
     overflow: hidden;
-    font-weight: 550;
+    font-weight: 600;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
@@ -1110,7 +996,7 @@
       grid-template-columns: minmax(min-content, 1fr) auto;
     }
   }
-  @container playing (min-width: 621px) and (min-aspect-ratio: 1 / 1) {
+  @container playing (min-width: 721px) and (min-aspect-ratio: 1 / 1) {
     /* Read before the ring, and seen under both. */
     .pl-top > :is(.pl-next, .pl-progress) {
       grid-row: 1;
@@ -1118,9 +1004,14 @@
   }
   /* While the answer is open the pieces keep their size: what goes is the belt, which it never
      compares. */
-  @container playing (min-width: 621px) and (min-aspect-ratio: 1 / 1) {
-    .pl-side:has(> .pl-copied > .copied-item) > .gear-board > .flask-belt {
-      display: none;
+  @container playing (min-width: 721px) and (min-aspect-ratio: 1 / 1) {
+    .pl-side:has(> .pl-copied > .copied-item) > .pl-gear {
+      .po-places {
+        --rows: 6;
+      }
+      .po-belt {
+        display: none;
+      }
     }
   }
   /* A standing monitor, or a room about as tall as it is wide: the pieces go under the tree. */
@@ -1199,7 +1090,7 @@
     }
   }
   /* One column, on a phone or a thin window: there it scrolls. */
-  @container playing (max-width: 620px) {
+  @container playing (max-width: 720px) {
     .pl-panel.pl-panel {
       --u: 15px;
       --gutter: 16px;
@@ -1278,7 +1169,7 @@
     }
   }
   /* Wide and too low to fit: the parts keep a size that can be read, and it scrolls. */
-  @container playing (min-width: 621px) and (max-height: 680px) {
+  @container playing (min-width: 721px) and (max-height: 680px) {
     .pl-over {
       padding: var(--poe2-space-2);
     }
@@ -1301,9 +1192,6 @@
       height: auto;
       min-height: 680px;
     }
-    .pl-gear.gear-board {
-      flex-basis: calc(var(--u) * 17.5);
-    }
     /* The panel itself scrolls here, and not the answer. */
     .pl-side:has(> .pl-copied > .copied-item) > .pl-copied,
     .pl-copied > .copied-item > .copied-found {
@@ -1311,40 +1199,14 @@
       overflow: visible;
     }
   }
-  /* A small laptop with something else to tell: the title keeps to one line, the words of the
-     ring end before the face of the class, and for how long the person plays waits. */
-  @container playing (min-width: 621px) and (max-width: 900px) and (max-height: 680px) and (min-aspect-ratio: 1 / 1) {
-    .pl-panel:has(.pl-tells) {
-      > .class-art {
-        width: 22%;
-        opacity: 0.7;
-      }
-      > .pl-top {
-        column-gap: calc(var(--u) * 1.2);
-        padding-right: calc(var(--u) * 3);
-      }
-      .pl-progress {
-        align-self: end;
-        gap: var(--u);
-      }
-      .pl-ring {
-        width: calc(var(--u) * 7);
-        height: calc(var(--u) * 7);
-      }
-      .pl-progress .pl-way {
-        max-width: 7.6em;
-      }
-      .pl-time {
-        display: none;
-      }
-      /* Under the face, so its words take the room beside the scrollbar too. */
-      .pl-tells {
-        margin-right: calc(var(--u) * -3);
-      }
+  /* A small laptop with something else to tell: for how long the person plays waits. */
+  @container playing (min-width: 721px) and (max-width: 900px) and (max-height: 680px) and (min-aspect-ratio: 1 / 1) {
+    .pl-panel:has(.pl-tells) .pl-time {
+      display: none;
     }
   }
   /* A long question on top pushes the pieces down, and never flattens them. */
-  @container playing (min-width: 621px) and (max-height: 680px) and (min-aspect-ratio: 1 / 1) {
+  @container playing (min-width: 721px) and (max-height: 680px) and (min-aspect-ratio: 1 / 1) {
     .pl-panel {
       grid-template-rows: auto minmax(max-content, 1fr);
     }

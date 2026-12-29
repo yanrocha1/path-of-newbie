@@ -1,4 +1,4 @@
-/* Tree, Atlas, Shop, Browser and the first run. */
+/* Shop, Browser and the first run. */
 @scope (.poe2) to (.poe2-native) {
   .screen {
     min-height: 100%;
@@ -6,182 +6,21 @@
   }
   .screen small,
   .choice small {
+    font: var(--poe2-letter-2);
     display: block;
     margin-top: 4px;
     color: var(--poe2-muted);
-    font-size: 15px;
     line-height: 1.4;
   }
   .screen .example-tag {
+    font: var(--poe2-letter-2);
     margin: 0;
-    font-size: 14px;
-  }
-  .facts {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--poe2-space-2) var(--poe2-space-4);
-    min-height: 67px;
-    margin: var(--poe2-space-4) 0;
-    padding: var(--poe2-space-2) 0;
-    border-block: 1px solid var(--poe2-line);
-    color: var(--poe2-muted);
-  }
-  .facts b {
-    color: var(--poe2-text);
-    font-weight: 400;
-  }
-  .facts button:hover {
-    color: var(--poe2-hot);
   }
   .buttons {
     display: flex;
     flex-wrap: wrap;
     gap: var(--poe2-space-2);
     margin-top: var(--poe2-space-3);
-  }
-
-  .map-and-plan {
-    display: grid;
-    grid-template-columns: minmax(0, 590fr) minmax(0, 300fr);
-    gap: var(--poe2-space-5);
-  }
-  .map {
-    position: relative;
-    height: 490px;
-    overflow: hidden;
-    border: 1px solid var(--poe2-frame);
-    background: var(--poe2-well);
-  }
-  .map > svg {
-    width: 100%;
-    height: 100%;
-  }
-  .map > small {
-    position: absolute;
-    bottom: 16px;
-    left: 18px;
-    margin: 0;
-  }
-  .map line {
-    stroke: #635043;
-    stroke-width: 2;
-  }
-  .map line.on {
-    stroke: #daa377;
-    stroke-width: 3;
-  }
-  .map line.next {
-    stroke: #ffaf70;
-    stroke-width: 3;
-    stroke-dasharray: 6 6;
-  }
-  .map line.planned {
-    stroke: var(--poe2-planned);
-    stroke-dasharray: 6 6;
-  }
-  .dot {
-    cursor: pointer;
-    opacity: 0.6;
-  }
-  .dot.on,
-  .dot.next,
-  .dot.planned,
-  .dot.selected {
-    opacity: 1;
-  }
-  .dot circle {
-    fill: #191513;
-    stroke: #635043;
-    stroke-width: 2;
-  }
-  .dot.on circle {
-    stroke: #daa377;
-  }
-  .dot.next circle {
-    fill: #55301b;
-    stroke: #ffaf70;
-    stroke-width: 3;
-  }
-  .dot.planned circle {
-    stroke: var(--poe2-planned);
-  }
-  .dot.selected > circle:first-of-type {
-    stroke: var(--poe2-focus);
-    stroke-width: 3;
-  }
-  .dot .number.number {
-    fill: var(--poe2-accent);
-    stroke: var(--poe2-ink);
-  }
-  .dot text {
-    fill: var(--poe2-ink);
-    font-size: 14px;
-    font-weight: 750;
-    text-anchor: middle;
-  }
-  .map .tools {
-    position: absolute;
-    right: 14px;
-    bottom: 12px;
-    display: flex;
-    border: 1px solid var(--poe2-line);
-    background: var(--poe2-surface);
-  }
-  .map .tools button {
-    justify-content: center;
-    width: 40px;
-    height: 40px;
-    font-size: 19px;
-  }
-  .map .tools button:hover {
-    color: var(--poe2-hot);
-  }
-  .plan {
-    margin-top: var(--poe2-space-3);
-  }
-  .plan > div {
-    display: flex;
-    gap: var(--poe2-space-2);
-    padding: var(--poe2-space-3) 0;
-    border-top: 1px solid var(--poe2-line);
-    line-height: 1.4;
-  }
-  .plan i {
-    flex: none;
-    width: 17px;
-    height: 17px;
-    margin: 2px;
-    border: 1px solid var(--poe2-planned);
-    border-radius: 50%;
-  }
-  .legend {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--poe2-space-2) var(--poe2-space-5);
-    margin-top: var(--poe2-space-4);
-    color: var(--poe2-muted);
-  }
-  .legend span {
-    display: flex;
-    align-items: center;
-    gap: var(--poe2-space-2);
-  }
-  .legend span::before {
-    content: '';
-    width: 14px;
-    height: 14px;
-    border: 2px solid #daa377;
-    border-radius: 50%;
-    background: #563823;
-  }
-  .legend .next::before {
-    background: #ffaf70;
-  }
-  .legend .planned::before {
-    border-color: var(--poe2-planned);
-    background: none;
   }
 
   .choice {
@@ -215,8 +54,8 @@
   select,
   .import textarea {
     padding: var(--poe2-space-2) var(--poe2-space-3);
-    border: 1px solid var(--poe2-frame);
-    background: var(--poe2-well);
+    border: 0;
+    background: var(--poe2-raised);
   }
   option {
     background: var(--poe2-surface);
@@ -244,15 +83,9 @@
     margin-top: var(--poe2-space-3);
   }
   .import h3 small {
+    font: var(--poe2-letter-2);
     margin-left: var(--poe2-space-1);
     color: var(--poe2-muted);
-    font: 14px var(--poe2-font);
-  }
-}
-
-@container panel (max-width: 860px) {
-  .poe2 .map-and-plan {
-    grid-template-columns: minmax(0, 1fr);
   }
 }
 @container panel (max-width: 580px) {
@@ -269,20 +102,12 @@
   .poe2 .screen > .screen-title > div {
     flex: 1 1 180px;
   }
-  .poe2 .tree-screen > .screen-title {
-    flex-wrap: wrap;
-    gap: 4px var(--poe2-space-2);
-  }
-  .poe2 .screen > .screen-title > .muted,
-  .poe2 .tree-screen > .screen-title > .muted {
+  .poe2 .screen > .screen-title > .muted {
     flex-basis: 100%;
   }
   .poe2 .screen .screen-title button {
     flex: none;
     white-space: nowrap;
-  }
-  .poe2 .map {
-    height: 360px;
   }
   .poe2 .status-notice {
     flex-wrap: wrap;

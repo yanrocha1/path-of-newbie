@@ -22,7 +22,7 @@ import { useCalculated } from '../build/calculated'
 import { useShownCharacter } from '../build/shown-character'
 import { useText, type TextKey } from '../i18n/use-text'
 import { usePoe2Preferences } from '../preferences/preferences-store'
-import { RuledTitle } from '../screens/Panel'
+import { Button } from '../system/Button'
 import { answerAtlas, useAtlasAnswers } from './atlas-answers'
 import { GOAL_WORDS, TRAIT_NAMES, TRAIT_WORDS, useLeftOutWords, useWhyWords } from './use-why-words'
 
@@ -69,19 +69,14 @@ function Question<T extends string>(props: {
   onPress: (value: T) => void
 }): React.JSX.Element {
   return (
-    <div role="group" aria-label={props.label} className="atlas-question">
-      <h2>{props.label}</h2>
-      {props.hint ? <p className="muted">{props.hint}</p> : null}
-      <div className="atlas-chips">
+    <div role="group" aria-label={props.label} className="mr-part">
+      <h3>{props.label}</h3>
+      {props.hint ? <p className="mr-quiet">{props.hint}</p> : null}
+      <div className="mr-line ar-chips">
         {props.options.map(({ value, label }) => (
-          <button
-            key={value}
-            type="button"
-            aria-pressed={props.isChosen(value)}
-            onClick={() => props.onPress(value)}
-          >
+          <Button key={value} chosen={props.isChosen(value)} onClick={() => props.onPress(value)}>
             {label}
-          </button>
+          </Button>
         ))}
       </div>
     </div>
@@ -95,10 +90,10 @@ function MadeRoute(props: { tree: AtlasTree; made: AtlasBuildRoute }): React.JSX
   const { tree, made } = props
   return (
     <>
-      <RuledTitle>{t('atlasBuildPlanName')}</RuledTitle>
+      <h3>{t('atlasBuildPlanName')}</h3>
       {made.plan ? (
         <>
-          <ol className="atlas-made">
+          <ol className="ar-made">
             {made.plan.parts.map((whole, index) => {
               const part = partWithin(whole, spoilers)
               const points = whole.steps.map(({ point }) => point)
@@ -112,15 +107,15 @@ function MadeRoute(props: { tree: AtlasTree; made: AtlasBuildRoute }): React.JSX
               )
             })}
           </ol>
-          <p className="muted">{t('atlasOrderNote')}</p>
+          <p className="mr-quiet">{t('atlasOrderNote')}</p>
         </>
       ) : (
         <p>{t('atlasNothingFits')}</p>
       )}
       {made.over > 0 ? (
-        <p className="loss">{t('atlasOver', { n: made.over })}</p>
+        <p className="mr-bad">{t('atlasOver', { n: made.over })}</p>
       ) : (
-        <p className="muted">{t('atlasSpare', { n: made.spare })}</p>
+        <p className="mr-quiet">{t('atlasSpare', { n: made.spare })}</p>
       )}
     </>
   )
@@ -137,9 +132,9 @@ function StayedOut({ made }: { made: AtlasBuildRoute }): React.JSX.Element {
     <>
       {made.open.length > 0 ? (
         <>
-          <RuledTitle>{t('atlasOpen')}</RuledTitle>
-          <p className="muted">{t('atlasOpenNote')}</p>
-          <ul className="atlas-made">
+          <h3>{t('atlasOpen')}</h3>
+          <p className="mr-quiet">{t('atlasOpenNote')}</p>
+          <ul className="ar-made">
             {made.open.map(({ segment, ask }) => (
               <li key={segment.id}>
                 <b>{titleOf(segment)}</b>
@@ -153,8 +148,8 @@ function StayedOut({ made }: { made: AtlasBuildRoute }): React.JSX.Element {
       ) : null}
       {made.left.length > 0 ? (
         <>
-          <RuledTitle>{t('atlasLeftOut')}</RuledTitle>
-          <ul className="atlas-made">
+          <h3>{t('atlasLeftOut')}</h3>
+          <ul className="ar-made">
             {made.left.map(({ segment, why }) => (
               <li key={segment.id}>
                 <b>{titleOf(segment)}</b>
@@ -226,9 +221,8 @@ export function AtlasBuildPanel(props: {
     answerAtlas({ profile: next, goals })
   }
   return (
-    <div className="atlas-build">
-      <RuledTitle>{t('atlasFromBuild')}</RuledTitle>
-      <p className="muted">{t(canTell ? 'atlasBuildHelp' : 'atlasNoFit')}</p>
+    <div className="mr-part atlas-build">
+      <p className="mr-quiet">{t(canTell ? 'atlasBuildHelp' : 'atlasNoFit')}</p>
       {canTell ? (
         <Question
           label={t('atlasAskGoals')}
@@ -262,20 +256,19 @@ export function AtlasBuildPanel(props: {
       })}
       {made ? null : <p role="status">{t('atlasPickGoal')}</p>}
       {made && canTell ? <MadeRoute tree={tree} made={made} /> : null}
-      <div className="buttons">
+      <div className="mr-line">
         {canTell ? (
-          <button
-            type="button"
-            className="primary"
+          <Button
+            kind="main"
             disabled={!plan}
             onClick={() => (plan ? props.onUse(plan) : undefined)}
           >
             {t('atlasUseRoute')}
-          </button>
+          </Button>
         ) : null}
-        <button type="button" className="quiet" onClick={props.onCancel}>
+        <Button kind="word" onClick={props.onCancel}>
           {t(canTell ? 'cancel' : 'atlasBack')}
-        </button>
+        </Button>
       </div>
       {made ? <StayedOut made={made} /> : null}
     </div>

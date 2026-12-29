@@ -1,13 +1,8 @@
 import { readAddress, tradePage } from '../../../../shared/poe2/web'
 import { openOutside } from '../screens/open-outside'
-import { showPanel, useShellPlace } from '../shell/shell-place'
+import { openTab, useShellPlace } from '../shell/shell-place'
 import { activeTab, addTab, ownTabs, PAGE_LIMIT, showTab, useBrowser } from './browser-store'
 import { goTo } from './web-views'
-
-function showBrowser(): void {
-  useShellPlace.setState({ tab: 'web', view: 'tabs', chatting: false })
-  showPanel()
-}
 
 /** The official trade site goes to the person's own browser. The Browser tab, when it shows, says so. */
 function leftForTrade(address: string): boolean {
@@ -30,7 +25,7 @@ export function openPage(address: string): void {
   if ('url' in read && leftForTrade(read.url)) {
     return
   }
-  showBrowser()
+  openTab('web')
   if ('refused' in read) {
     useBrowser.setState({ active: null, refused: read.refused })
     return

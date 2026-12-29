@@ -95,7 +95,6 @@ export const ptPrices = {
   setAsksSiteText:
     'Ao copiar um item, o app manda ao site oficial só a busca por parecidos (tipo, nível e modificadores do item; de um único, também o nome), nada seu nem da sua build. Desligar não muda o que você pede à IA na conversa.',
   findAsksSite: 'preço valor quanto vale exalted divine trade mercado vender',
-  priceShort: 'estimado: {value}',
 
   /** The last items that had a value. */
   lastValues: 'Últimos valores',

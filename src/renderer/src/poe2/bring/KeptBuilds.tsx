@@ -1,12 +1,11 @@
 import { useEffect, useState } from 'react'
 import { Globe } from 'lucide-react'
-import { SettingsGroup } from '@/components/settings/section-layout/SettingsGroup'
 import type { Poe2BroughtBuild } from '../../../../shared/poe2/build'
 import { ClassSymbol } from '../art/ClassSymbol'
 import { importBroughtBuild } from '../build/current-build'
 import { useText } from '../i18n/use-text'
 import { PanelRow } from '../screens/Panel'
-import { OptionRow, RowIcon } from '../settings/rows'
+import { SettingGroup, SettingRow } from '../system/Settings'
 
 /** The versions a guide's button gave, also those not chosen; pressing one brings it back. */
 export function KeptBuilds(): React.JSX.Element | null {
@@ -23,14 +22,12 @@ export function KeptBuilds(): React.JSX.Element | null {
     }
   }, [])
   return kept.length === 0 ? null : (
-    <SettingsGroup title={t('bringKept')}>
-      <OptionRow
-        icon={<RowIcon icon={Globe} />}
-        label={t('bringKeptRow')}
+    <SettingGroup title={t('bringKept')}>
+      <SettingRow
+        symbol={Globe}
+        name={t('bringKeptRow')}
         text={t('bringKeptText')}
-        below
-      >
-        <div className="poe2 settings-inset">
+        below={
           <div className="panel-grid">
             {kept.map(({ id, name, className, ascendancy, site, points }) => (
               <PanelRow
@@ -51,8 +48,8 @@ export function KeptBuilds(): React.JSX.Element | null {
               />
             ))}
           </div>
-        </div>
-      </OptionRow>
-    </SettingsGroup>
+        }
+      />
+    </SettingGroup>
   )
 }

@@ -12,7 +12,6 @@ import {
   useDocuments
 } from './documents-store'
 import { SUBJECT } from './page/PageOpening'
-import '../styles/poe2-document-card.css'
 
 /** What the conversation shows of a page: its name and the way to it. `title` is the one it had when
  *  the answer was written, for when the page itself is no longer there. */

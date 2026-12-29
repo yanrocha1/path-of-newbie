@@ -1,10 +1,22 @@
 export const PICTURE_ORIGIN = 'https://web.poecdn.com'
+/** For what the game's own site has not: the PoE2 Wiki, and there only its folder of pictures. */
+export const WIKI_PICTURES = 'https://www.poe2wiki.net/images/'
+
+/** The folders are the first letters of a sum of the name. No other escape: one could hide a slash. */
+const ON_WIKI = /^([0-9a-f])\/\1[0-9a-f]\/(?:[A-Za-z0-9_-]|%27|%2C|%28|%29)+$/
+const OF_WIKI = 'wiki '
+
+export const isOfficial = (packed: string): boolean => !packed.startsWith(OF_WIKI)
 
 const PACKED = /^([0-9a-f]{10}) (?:-|([1-4])x([1-4])(L1)?) ([A-Za-z0-9_/-]+)$/
 
 /** The index keeps only what changes from one address to the next: the site's own seal, the size in
  *  the bag and the drawing's file. Null for anything it did not write. */
 export function pictureAddress(packed: string): string | null {
+  if (!isOfficial(packed)) {
+    const file = packed.slice(OF_WIKI.length)
+    return ON_WIKI.test(file) ? `${WIKI_PICTURES}${file}.png` : null
+  }
   const [, seal, w, h, level, file] = PACKED.exec(packed) ?? []
   if (!seal || !file) {
     return null
@@ -26,6 +38,10 @@ export function pictureAddress(packed: string): string | null {
 
 /** What `pictureAddress` turns back into exactly this address, or null when nothing does. */
 export function packAddress(address: string): string | null {
+  if (address.startsWith(WIKI_PICTURES)) {
+    const packed = `${OF_WIKI}${address.slice(WIKI_PICTURES.length).replace(/\.png$/, '')}`
+    return pictureAddress(packed) === address ? packed : null
+  }
   const [, what = '', seal] = /\/gen\/image\/([\w-]+)\/([0-9a-f]+)\//.exec(address) ?? []
   try {
     const [, , asked] = JSON.parse(atob(what.replaceAll('-', '+').replaceAll('_', '/')))
@@ -36,3 +52,9 @@ export function packAddress(address: string): string | null {
     return null
   }
 }
+
+export const isOnWiki = (address: string): boolean =>
+  address.startsWith(WIKI_PICTURES) && packAddress(address) !== null
+
+/** The wiki has only the drawing of the skill for some gems: a square, and not the stone. */
+export const isSkillDrawing = (address: string): boolean => address.endsWith('_skill_icon.png')

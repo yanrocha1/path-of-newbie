@@ -1,5 +1,6 @@
 import type { Poe2Build } from '../../../../shared/poe2/build'
 import { summariseBuild } from '../../../../shared/poe2/build/build-summary'
+import type { ClaudeVersions } from '../../../../shared/poe2/claude-versions'
 import { savedSelection } from '../../../../shared/poe2/build/build-view'
 import type { Tab } from '../../../../shared/workspace-layout/tab-groups/tab-types'
 import { defineFixture } from '../../component-fixtures/component-fixture'
@@ -54,10 +55,36 @@ const build = (
 const WITCH = build('Bruxa de Fogo.xml', 'Witch', 'Infernalist', 42)
 const MONK = build('Monge Gelado.xml', 'Monk', 'Invoker', 61)
 
+/** What the program answers with no list of its own: only the families. */
+const OPUS_OPTIONS = {
+  models: ['fable', 'opus', 'sonnet', 'haiku'].map((id) => ({
+    id,
+    label: id.charAt(0).toUpperCase() + id.slice(1),
+    isDefault: id === 'sonnet',
+    efforts: ['low', 'medium', 'high', 'xhigh', 'max'].map((value) => ({ value, label: value })),
+    supportsFastMode: id === 'opus'
+  })),
+  fastModeSupport: { supported: true },
+  current: { model: 'opus', effort: 'high', fastMode: false }
+}
+const TOLD: ClaudeVersions = {
+  usual: {
+    fable: 'claude-fable-5-2',
+    opus: 'claude-opus-5-6',
+    sonnet: 'claude-sonnet-5-6',
+    haiku: 'claude-haiku-5-5'
+  },
+  fast: {},
+  chats: {}
+}
+const NOT_TOLD: ClaudeVersions = { usual: {}, fast: {}, chats: {} }
+
 type Scene = {
   /** What the AI may do, and what it asks: see `access.fixture-data.ts`. */
   access?: AccessScene
   language: Poe2Language
+  /** What Claude told of its versions, with Opus picked. */
+  versions?: ClaudeVersions
   /** The one on the screen; the witch's without a word. */
   character?: Poe2Build | null
   selection?: ChatSelection
@@ -91,7 +118,8 @@ type Scene = {
 function answers(
   talks: Record<string, Talk>,
   access: AccessScene | undefined,
-  queue: readonly string[] = []
+  queue: readonly string[] = [],
+  isOnOpus = false
 ) {
   return async ({ method, params }: { method: string; params?: unknown }): Promise<unknown> => {
     // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: only this fixture's own calls.
@@ -116,6 +144,9 @@ function answers(
       case 'agentSession.options':
         if (access) {
           return ok(accessOptions(access))
+        }
+        if (isOnOpus) {
+          return ok(OPUS_OPTIONS)
         }
       // falls through
       default:
@@ -143,7 +174,7 @@ function prepare(scene: Scene): void {
   if (!scene.follows) {
     delete talks.next
   }
-  const answer = answers(talks, scene.access, scene.queue)
+  const answer = answers(talks, scene.access, scene.queue, scene.versions !== undefined)
   Object.assign(window.api.runtime, {
     call: answer,
     subscribe: async (request: { method: string }, tell: (response: unknown) => void) => {
@@ -194,7 +225,8 @@ function prepare(scene: Scene): void {
             active: true,
             needsSignIn: false,
             old: false,
-            limits: { fiveHours: null, week: null, readAt: null, state: 'unknown' }
+            limits: { fiveHours: null, week: null, readAt: null, state: 'unknown' },
+            versions: scene.versions
           }
         ],
         withoutAccount: ['chatgpt']
@@ -225,8 +257,14 @@ function prepare(scene: Scene): void {
     ),
     chatFollows: scene.follows ? { next: 'witch' } : {},
     chatBuilds,
-    aiOptions: hasKey ? { key: { model: 'deepseek/inventado' } } : {},
+    aiOptions: hasKey
+      ? { key: { model: 'deepseek/inventado' } }
+      : scene.versions
+        ? { claude: { model: 'opus', effort: 'high' } }
+        : {},
     chatListOpen: scene.history === undefined ? null : true,
+    // Said here too: told twice, the place below does not open the column again.
+    chatOpen: scene.side !== 'tabs',
     ...scene.own
   })
   useBuild.setState({
@@ -289,7 +327,7 @@ const scene = (told: Scene) =>
       const isWanted = told.history !== undefined
       if (isWanted && !frame.querySelector('.chat-list')) {
         // Where it does not fit beside, it opens over the conversation.
-        frame.querySelector<HTMLElement>('.chat-top button[aria-expanded="false"]')?.click()
+        frame.querySelector<HTMLElement>('.chat-top [data-item="history"]')?.click()
         await wait(300)
       }
       const search = frame.querySelector<HTMLInputElement>('.chat-search input')
@@ -329,6 +367,30 @@ export const fromZero = scene({
   selection: { kind: 'new' },
   draft: 'Texto que eu ainda não enviei'
 })
+
+const openModels = async (frame: HTMLElement): Promise<void> => {
+  const labels = [...frame.querySelectorAll<HTMLElement>('[data-composer-label]')]
+  labels
+    .find(({ textContent }) => textContent?.includes('Opus'))
+    ?.closest('button')
+    ?.click()
+  await wait(600)
+}
+const told = (language: Poe2Language, isNew: boolean, more: Partial<Scene> = {}) =>
+  scene({
+    language,
+    versions: TOLD,
+    ...(isNew ? { selection: { kind: 'new' } as const } : {}),
+    ...more
+  })
+export const modelBefore = told('pt', true)
+export const modelBeforeList = told('pt', true, { after: openModels })
+export const modelAfter = told('pt', false)
+export const modelAfterList = told('pt', false, { after: openModels })
+export const modelUnknownList = told('pt', true, { versions: NOT_TOLD, after: openModels })
+export const modelBeforeEnglish = told('en', true, { after: openModels })
+export const modelAfterEnglish = told('en', false, { after: openModels })
+export const modelUnknownEnglish = told('en', true, { versions: NOT_TOLD, after: openModels })
 
 // For the pages of RoomToRead.fixture.tsx.
 export { build, scene }

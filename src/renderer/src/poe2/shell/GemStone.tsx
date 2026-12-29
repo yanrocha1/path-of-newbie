@@ -3,7 +3,6 @@ import { gemLook, gemPicture } from '../build/gem-look'
 import { GamePicture } from '../pictures/GamePicture'
 import { ICON_SHAPES } from './icon-shapes'
 import { ItemImage, type ImageName } from './item-images'
-import '../styles/poe2-gems.css'
 
 type Cut = { readonly edge: string; readonly table: string }
 

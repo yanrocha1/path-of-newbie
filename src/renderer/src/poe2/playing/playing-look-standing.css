@@ -1,0 +1,53 @@
+/* Jogando in a standing or thin window: one thing under the other, free of the top and the bar. */
+@container playing (max-aspect-ratio: 1 / 1) or (max-width: 720px) {
+  .poe2 .pl-panel.pl-panel {
+    --gutter: var(--poe2-space-4);
+    --beside: calc(var(--over-left, 0px) + var(--gutter));
+    padding: 0 var(--gutter) var(--poe2-space-4) var(--beside);
+  }
+  .poe2 .pl-panel > .pl-top.pl-top {
+    padding-top: var(--over-top, 0);
+  }
+  /* The tree still goes from side to side. */
+  .poe2 .pl-panel > .pl-path.pl-path {
+    margin-right: calc(-1 * var(--gutter));
+    margin-left: calc(-1 * var(--beside));
+  }
+  .poe2 .pl-panel .pl-tools.pl-tools {
+    left: var(--beside);
+  }
+  .poe2 .pl-panel .pl-sets {
+    right: var(--gutter);
+    bottom: 10px;
+  }
+  .poe2 .pl-next .eyebrow {
+    color: var(--poe2-muted);
+    font: var(--poe2-letter-2);
+    letter-spacing: 0;
+    text-transform: none;
+  }
+  .poe2 .pl-next h1 i {
+    color: var(--poe2-accent);
+    font-weight: 400;
+  }
+  .poe2 .pl-panel .pl-numbers.pl-numbers dl {
+    grid-template: none / repeat(4, minmax(0, 1fr));
+    grid-auto-flow: row;
+    gap: var(--poe2-space-1) 0;
+    height: auto;
+  }
+  .poe2 .pl-panel .pl-numbers dl > [data-gesture='damage'] {
+    grid-row: auto;
+  }
+  .poe2 .pl-panel .pl-numbers.pl-numbers dl > div:nth-child(n) {
+    border-left-color: transparent;
+  }
+  .poe2 .pl-side > .pl-gear:only-child {
+    grid-column: 1 / -1;
+  }
+}
+@container playing (min-width: 761px) and (max-aspect-ratio: 1 / 1) {
+  .poe2 .pl-panel .pl-numbers.pl-numbers dl {
+    grid-template-columns: repeat(auto-fit, minmax(84px, 1fr));
+  }
+}

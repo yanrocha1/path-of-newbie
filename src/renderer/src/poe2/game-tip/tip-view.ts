@@ -22,6 +22,8 @@ export type TipSubject =
       readonly runes?: readonly string[]
       readonly note?: string
       readonly worn?: boolean
+      /** The person has it on now: the game already found that they meet what it asks. */
+      readonly mine?: boolean
       readonly author?: readonly string[]
     }
   | {
@@ -74,6 +76,8 @@ export type TipPerson = { readonly level: number | null } & Readonly<
 > & {
     /** What the worn pieces lack by the engine, which knows what the build takes off. */
     readonly short?: readonly Attribute[]
+    /** The most each one can be, wherever the points nobody told of are. */
+    readonly most?: Readonly<Record<Attribute, number | null>>
   }
 
 export type TipContext = Poe2Texts & {
@@ -114,9 +118,10 @@ const ATTRIBUTE_TEXT = { str: 'tipStr', dex: 'tipDex', int: 'tipInt' } as const
 export function needsLine(
   asked: { readonly level?: number | null } & Readonly<Partial<Record<Attribute, number>>>,
   { t, person }: TipContext,
-  worn = false
+  worn = false,
+  mine = false
 ): readonly TipLine[] {
-  const isShort = (need: number, has: number | null): boolean => has !== null && has < need
+  const isShort = (need: number, has: number | null): boolean => !mine && has !== null && has < need
   const needs = [
     ...(asked.level && asked.level > 1
       ? [
@@ -128,13 +133,15 @@ export function needsLine(
       : []),
     ...ATTRIBUTES.flatMap((attribute) => {
       const need = asked[attribute] ?? 0
+      const has = person.most?.[attribute] ?? person[attribute]
+      const lacks =
+        isShort(need, has) && !(worn && person.short && !person.short.includes(attribute))
       return need > 0
         ? [
             {
               text: t(ATTRIBUTE_TEXT[attribute], { n: need }),
-              isShort:
-                isShort(need, person[attribute]) &&
-                !(worn && person.short && !person.short.includes(attribute))
+              isShort: lacks,
+              ...(lacks && { by: Math.ceil(need - (has ?? 0)) })
             }
           ]
         : []

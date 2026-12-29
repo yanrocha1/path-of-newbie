@@ -12,13 +12,7 @@ import { pretendMain } from '../playing/pretend-main.fixture-data'
 import { usePoe2Preferences } from '../preferences/preferences-store'
 import { BuildScreen } from '../screens/BuildScreen'
 import { DialogProvider } from '../shell/dialog'
-import '../styles/poe2-theme.css'
-import '../styles/poe2-base.css'
-import '../styles/poe2-edges.css'
-import '../styles/poe2-controls.css'
-import '../styles/poe2-shell.css'
-import '../styles/poe2-character.css'
-import '../styles/poe2-screens.css'
+import '../styles/every-look.css'
 
 type Skill = {
   name: string

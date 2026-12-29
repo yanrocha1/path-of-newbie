@@ -1,14 +1,16 @@
+import { readFileSync } from 'node:fs'
+import path from 'node:path'
 import { expect, it } from 'vitest'
 import type { PictureKey } from '../../../shared/poe2/game-pictures'
 import listed from '../../../../config/scripts/poe2/game-text/site-static-list.json'
 import data from './data/pictures.json'
 import { packAddress, PICTURE_ORIGIN, pictureAddress } from './picture-address'
-import { addressOf } from './picture-index'
+import { addressOf, insteadOf } from './picture-index'
 
 const fileOf = async (key: PictureKey): Promise<string | undefined> =>
   (await addressOf(key))?.split('/').at(-1)
 
-it('has only whole addresses of the official site', () => {
+it('has only whole addresses of the game’s site and of the pictures of the PoE2 Wiki', () => {
   const packed = [data.gem, data.base, data.unique, data.stack].flatMap((names) =>
     Object.values(names)
   )
@@ -16,8 +18,13 @@ it('has only whole addresses of the official site', () => {
   for (const one of packed) {
     const address = pictureAddress(one)
     expect(address).toMatch(
-      /^https:\/\/web\.poecdn\.com\/gen\/image\/[\w-]+\/[0-9a-f]{10}\/[\w-]+\.png$/
+      /^https:\/\/(?:web\.poecdn\.com\/gen\/image\/[\w-]+\/[0-9a-f]{10}\/[\w-]+|www\.poe2wiki\.net\/images\/[0-9a-f]\/[0-9a-f]{2}\/[\w%-]+)\.png$/
     )
+    // One of the first Path of Exile says another realm, or none.
+    if (address!.startsWith(PICTURE_ORIGIN)) {
+      const what = address!.split('/')[5]!.replaceAll('-', '+').replaceAll('_', '/')
+      expect(JSON.parse(atob(what))[2].realm).toBe('poe2')
+    }
     expect(packAddress(address!)).toBe(one)
   }
 })
@@ -53,7 +60,7 @@ it('finds a support by another level and by the id the game gives it', async () 
 })
 
 it.each([
-  'gem:Cyclone',
+  'gem:No Such Gem',
   'gem:constructor',
   'gem:__proto__',
   'unique:Fireball',
@@ -62,11 +69,29 @@ it.each([
   expect(await addressOf(key)).toBeNull()
 })
 
+it('shows a unique without a picture by its base, and nothing else by another', async () => {
+  expect(await insteadOf('unique:Benevolence')).toBe('base:Commander Sword')
+  expect(await insteadOf('unique:constructor')).toBeNull()
+  expect(await insteadOf('gem:Benevolence' as PictureKey)).toBeNull()
+})
+
 it.each([
+  'wiki a/ab/../../secret',
+  'wiki a/ab/x%2Fy',
+  'wiki a/ab/x%2e%2e',
+  'wiki a/bb/Name',
+  'wiki a/ab/Name.png?x=1',
+  'wiki a/ab/deep/Name',
+  'wiki /a/ab/Name',
   '419741324f 1x1 ../../secret.png',
   '419741324f 1x1 Gems/New?x=1',
   'https://example.com/a.png',
   '419741324f 9x1 Gems/New'
 ])('makes no address of %s', (packed) => {
   expect(pictureAddress(packed)).toBeNull()
+})
+
+it('opens no site to the small windows: a picture gets there only from main', () => {
+  const page = readFileSync(path.resolve('src/renderer/glance.html'), 'utf8')
+  expect(/img-src ([^;]+);/.exec(page)?.[1]).toBe("'self' data:")
 })

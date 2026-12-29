@@ -16,9 +16,9 @@
   font-weight: 600;
 }
 .access-choice small {
+  font: var(--poe2-letter-1);
   display: block;
   color: var(--muted-foreground);
-  font-size: 12.5px;
   line-height: 1.4;
 }
 
@@ -37,6 +37,7 @@
 }
 
 .poe2-native .access-card {
+  font: var(--poe2-letter-2);
   display: flex;
   flex-direction: column;
   gap: var(--poe2-space-2);
@@ -45,11 +46,8 @@
   max-height: 60vh;
   margin: var(--poe2-space-3) auto;
   padding: var(--poe2-space-3);
-  border: 1px solid var(--poe2-hot);
   outline: none;
-  background: var(--poe2-surface);
   color: var(--poe2-text);
-  font-size: 15px;
   line-height: 1.5;
 }
 /* In a short window the words scroll; the buttons never leave the screen. */
@@ -78,14 +76,13 @@
   }
 }
 .poe2-native .access-wants {
-  font-size: 18px;
+  font: var(--poe2-letter-3);
   font-weight: 600;
 }
 .poe2-native .access-target {
   max-height: 9.5em;
   padding: var(--poe2-space-2);
   overflow: auto;
-  border: 1px solid var(--poe2-line);
   background: var(--poe2-chat-background);
   font: 13.5px/1.5 var(--font-mono, monospace);
   overflow-wrap: anywhere;
@@ -93,11 +90,11 @@
   user-select: text;
 }
 .poe2-native .access-target.is-command {
+  font: var(--poe2-letter-1);
   max-height: none;
   padding: var(--poe2-space-1) var(--poe2-space-2);
   white-space: break-spaces;
   color: var(--poe2-muted);
-  font-size: 12.5px;
 }
 .poe2-native .access-does {
   overflow-wrap: anywhere;
@@ -106,42 +103,21 @@
   color: var(--poe2-muted);
 }
 .poe2-native .access-card .note {
+  font: var(--poe2-letter-2);
   color: var(--poe2-muted);
-  font-size: 14px;
 }
 .poe2-native .access-more {
+  font: var(--poe2-letter-2);
   align-self: flex-start;
   min-height: 32px;
   color: var(--poe2-hot);
-  font-size: 14px;
   text-decoration: underline;
   text-underline-offset: 4px;
   cursor: pointer;
 }
-.poe2-native .access-card .access-buttons button {
-  min-width: 128px;
-  min-height: 42px;
-  padding: var(--poe2-space-1) var(--poe2-space-3);
-  border: 1px solid var(--poe2-frame);
-  color: var(--poe2-text);
-  cursor: pointer;
-}
-.poe2-native .access-card .access-buttons button:hover {
-  background: var(--poe2-tint);
-}
-.poe2-native .access-card .access-buttons button.primary {
-  border-color: var(--poe2-accent);
-  background: var(--poe2-accent);
-  color: var(--poe2-ink);
-  font-weight: 650;
-}
-.poe2-native .access-card button:disabled {
-  opacity: 0.5;
-  cursor: default;
-}
 .poe2-native .access-record {
+  font: var(--poe2-letter-2);
   color: var(--poe2-muted);
-  font-size: 14px;
   overflow-wrap: anywhere;
 }
 .poe2-native .access-record code {
@@ -154,28 +130,16 @@
 }
 
 .poe2-native .companion-composer > .outside-notice {
+  font: var(--poe2-letter-1);
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: var(--poe2-space-1) var(--poe2-space-2);
   margin-bottom: var(--poe2-space-2);
   padding: var(--poe2-space-1) var(--poe2-space-2);
-  border: 1px solid var(--poe2-line);
   color: var(--poe2-muted);
-  font-size: 13.5px;
   line-height: 1.45;
 }
 .poe2-native .outside-notice p {
   flex: 1 1 260px;
-}
-.poe2-native .outside-notice button {
-  min-height: 36px;
-  padding: 0 var(--poe2-space-2);
-  border: 1px solid var(--poe2-hot);
-  color: var(--poe2-hot);
-  cursor: pointer;
-}
-.poe2-native .outside-notice button.quiet {
-  border-color: var(--poe2-line);
-  color: var(--poe2-muted);
 }

@@ -224,7 +224,7 @@ describe('the copied item', () => {
   }
   it('shows the price main gave it, also while it is being measured', () => {
     expect(show({ price: price({ uncertain: true }) })).toMatch(
-      /estimado: ≈ 120 Exalted.*Confiança baixa/
+      /≈ 120 Exalted.*estimado.*Confiança baixa/
     )
   })
   it('says nothing of prices without one', () => {

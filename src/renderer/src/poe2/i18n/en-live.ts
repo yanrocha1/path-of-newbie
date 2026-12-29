@@ -101,7 +101,6 @@ export const enLive: Record<keyof typeof ptLive, string> = {
   liveUnseen: 'Another character',
 
   liveMine: 'My character',
-  liveTarget: 'Target',
   liveView: 'What the tree shows',
   liveSpent: 'points spent',
   liveSpentOne: 'point spent',
@@ -117,8 +116,6 @@ export const enLive: Record<keyof typeof ptLive, string> = {
   livePlanLeftOne: 'In the build’s order, 1 point to go up to your level.',
   livePlanNext: 'The next ones begin at level {n}.',
   liveNextFor: 'For the stage {phase}.',
-  liveMissing: '{n} points to go for this stage.',
-  liveMissingOne: '1 point to go for this stage.',
   liveMissingAscendancy: 'And {n} of the ascendancy.',
   liveOnlyAscendancy: 'Only the ascendancy points are left in this stage.',
   liveArrived: 'You already have every point of this stage.',
@@ -228,5 +225,15 @@ export const enLive: Record<keyof typeof ptLive, string> = {
   slotCharm3: 'Charm 3',
   slotJewel: 'Jewel socket',
   liveLegendHas: 'Yours',
-  liveLegend: 'Missing'
+  liveLegend: 'Missing',
+  attributesYours: 'Your attributes: {str} Strength, {dex} Dexterity, {int} Intelligence',
+  attributesLack: 'Missing for the gems of the build: {what}.',
+  attributesLackOne: '{by} {name}',
+  attributesEstimate: 'an estimate',
+  attributesSaid: 'from what you typed',
+  attributesWhere:
+    'The game shows the three numbers on the character panel, C key. They hold until the tree or the pieces change; then the app adds the difference.',
+  attributesKeep: 'Use these numbers',
+  attributesForget: 'Back to the estimate',
+  attributesFailed: 'It could not be kept now. Try again in a moment.'
 }

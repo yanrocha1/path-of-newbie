@@ -1,5 +1,6 @@
 /** The Browser tab. */
 export const ptBrowser = {
+  besideOnlyShows: 'O app só mostra o site. Quem baixa é você.',
   webTitle: 'Navegue sem sair do app',
   webAddress: 'Cole um endereço aqui',
   webText: 'Escolha um atalho ou cole um endereço. A página abre aqui, ao lado da conversa.',

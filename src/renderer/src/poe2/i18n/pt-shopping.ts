@@ -1,8 +1,9 @@
-/** The Shopping tab: the list made in the conversation. */
+import { ptImprove } from './pt-improve'
+
+/** The tab What to improve: the next thing, and the list made in the conversation. */
 export const ptShopping = {
+  ...ptImprove,
   shopEmpty: 'Diga quanto você tem e a IA monta a ordem do que comprar.',
-  shopEmptyBlock:
-    'Sua build troca {places} no nível {level}. Diga quanto você tem e a IA monta a ordem.',
   shopStart: 'Montar minha lista',
   shopStartAsk: 'Monte minha lista de compras. Eu tenho ',
   shopLeft: 'Sobram',
@@ -20,7 +21,6 @@ export const ptShopping = {
   shopAnotherAsk: 'Procure outra peça para este lugar: {place}.',
   shopNew: 'Montar a próxima lista',
   shopNewAsk: 'Monte a próxima lista de compras. Agora eu tenho ',
-  shopDone: 'Tudo comprado.',
   shopStatusPlanned: 'até {price}',
   shopStatusBought: 'comprada',
   shopStatusGone: 'já vendeu',

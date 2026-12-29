@@ -7,6 +7,7 @@ import { UnsaidLine } from '../build/UnsaidLine'
 import { sayCard } from '../copied-item/kept-words'
 import { useWordsIn } from '../game-tip/game-texts'
 import { Icon } from '../shell/Icon'
+import { MoreMenu, type MoreItem } from '../system/MoreMenu'
 import { inGameWords } from '../tree/tree-words'
 import { AheadLine } from './AheadLine'
 import type { FallenHelp } from './Fallen'
@@ -28,7 +29,6 @@ import { useAfterHand } from './step-in-playing'
 import { useNewLevel, useNewPhase } from './use-new-phase'
 import { useRoomSize } from './use-room-size'
 import { usePointAhead } from './use-point-ahead'
-import '../styles/poe2-playing.css'
 
 /** Only the worst of what is missing; the Build tab has the rest. */
 function Lack({ view, texts, act }: PlayingPart): React.JSX.Element | null {
@@ -103,13 +103,13 @@ export function PlayingPanel(
     fallen?: FallenHelp | null
     /** For how long, where the window has it. */
     time?: React.ReactNode
-    tools?: React.ReactNode
+    tools?: readonly MoreItem[]
   }
 ): React.JSX.Element {
   const { view, texts, act, tree, art, copied, fallen } = props
   const { t } = texts
   const part = { view, texts, act }
-  const words = useWordsIn(view.gameLanguage)
+  const words = useWordsIn(view.gameLanguage, view.gameTexts)
   const data = useMemo(
     (): PlayingTreeData | null | undefined =>
       tree && { shown: inGameWords(tree, words), english: tree, art, words },
@@ -214,21 +214,17 @@ export function PlayingPanel(
           opened={opened}
           isLevelQuiet={Boolean(fallen) || !isWide}
           tools={
-            <>
-              <button
-                type="button"
-                className="pl-tool"
-                aria-label={t('playMoreOf')}
-                aria-expanded={more}
-                title={t('playMoreOf')}
-                onClick={() => setMore(!more)}
-              >
-                <Icon name="book" size={19} />
-              </button>
-              {props.tools}
-            </>
+            <MoreMenu
+              name={t('playMoreTools')}
+              className="pl-tool"
+              items={[
+                { symbol: 'book', name: t('playMoreOf'), onPress: () => setMore(!more) },
+                ...(props.tools ?? [])
+              ]}
+            />
           }
         />
+        <PlayingNumbers {...part} />
         <div className="pl-side">
           {size === 'low' ? happened : null}
           <PlayingGear {...part} />
@@ -241,7 +237,6 @@ export function PlayingPanel(
               {hasOwnNumbers ? null : <Unsaid {...part} />}
             </>
           )}
-          <PlayingNumbers {...part} />
           {!card && hasOwnNumbers ? <Unsaid {...part} /> : null}
         </div>
         {more ? <PlayingSkill {...part} onClose={() => setMore(false)} /> : null}

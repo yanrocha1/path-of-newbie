@@ -26,7 +26,8 @@ function Mark(props: { step: LevelingStep; name: string; isNow: boolean }): Reac
     <button
       type="button"
       role="checkbox"
-      className={isNow ? 'primary ll-mark' : 'll-mark'}
+      className="ll-mark"
+      data-now={isNow || undefined}
       aria-checked={done}
       aria-label={`${did}: ${name}${step.state === 'seen' ? `, ${t('levelSeen')}` : ''}`}
       title={done ? t('levelUnmark') : did}

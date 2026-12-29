@@ -36,6 +36,24 @@ const NICKNAME = 'Pessoa de Mentira'
  * are already on the PC, so the connector is only waited for, never downloaded.
  */
 const WALK = `
+  const write = async (selector, words) => {
+    const box = await find(selector, /^/)
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(box, words)
+    box.dispatchEvent(new Event('input', { bubbles: true }))
+    await wait(300)
+  }
+  // The language, the spoilers and the name are behind a button of the first steps.
+  const basics = async () => {
+    await click('.setup button', /^(Idioma e spoilers|Language and spoilers)/)
+    const list = await find('dialog[open] select', /./)
+    const portuguese = [...list.options].find((option) => /^Português/.test(option.text))
+    Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value').set.call(list, portuguese.value)
+    list.dispatchEvent(new Event('change', { bubbles: true }))
+    await wait(500)
+    await write('dialog[open] input:not([type])', '${NICKNAME}')
+    document.querySelector('dialog[open]').close()
+    await wait(300)
+  }
   const walk = async (ai) => {
     const seen = []
     for (let turn = 0; turn < 80; turn += 1) {
@@ -43,13 +61,12 @@ const WALK = `
       if (!setup) return seen
       const step = setup.dataset.step
       if (seen.at(-1) !== step) seen.push(step)
-      if (step === 'name') {
-        const box = await find('.setup input[type=text]', /^/)
-        Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(box, '${NICKNAME}')
-        box.dispatchEvent(new Event('input', { bubbles: true }))
-        await wait(300)
+      if (step === 'want') {
+        await basics()
+        await click('.setup-two button', /^Quero um bot/)
+        continue
       }
-      if (step === 'language') await click('.setup label', /^Português/)
+      if (step === 'bot') await write('.setup-bot input:not([type])', 'Botinho')
       if (step === 'ai') await click('.setup label', new RegExp('^' + ai))
       if (step === 'connector') await wait(500)
       else {
@@ -63,19 +80,20 @@ const WALK = `
 
 async function firstOpening() {
   const seen = await inWindow(`${WALK}
-    await find('.setup main > footer > button', /./)
+    await find('.setup-two button', /./)
     return walk('Claude')
   `)
   // Only the account may be left out: what the program already says is not asked.
   const asked = seen.filter((step) => step !== 'connector' && step !== 'account').join(', ')
-  check(
-    asked === 'name, language, spoilers, ai, character, play, ready',
-    `primeira abertura: ${seen.join(', ')}`
-  )
+  check(asked === 'want, ai, bot, character, play, ready', `primeira abertura: ${seen.join(', ')}`)
   const greeted = await inWindow(`
-    return document.querySelector('.profile-bar')?.innerText.includes('${NICKNAME}') ?? false
+    await click('.po-bar button', /^Ajustes/)
+    await click('nav button', /^Seu perfil/)
+    const kept = [...document.querySelectorAll('dialog input')].some(({ value }) => value === '${NICKNAME}')
+    await click('dialog[open] button', /^Fechar/)
+    return kept
   `)
-  check(greeted, 'o app chama a pessoa pelo nome que ela escreveu')
+  check(greeted, 'o app guardou o nome que a pessoa escreveu')
 }
 
 /** The build the engine's own tests use. */
@@ -249,6 +267,10 @@ async function askAi(ai) {
 try {
   await firstOpening()
   await engineCalculates()
+  // The conversation begins closed, and the bot in the bar opens it.
+  await inWindow(
+    `if (!document.querySelector('.shell.talking')) await click('.po-bar .po-bot-button', /./)`
+  )
   // Free: there is no account to sign in to.
   await askAi({
     name: 'OpenCode',

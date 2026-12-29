@@ -1,5 +1,5 @@
-/* What can be pressed looks like it: an outline at rest, a fill on hover, a dip when pressed.
-   Plain text has none of this. Shared by the right side and, by class name, by the conversation:
+/* What can be pressed has a ground, stronger under the mouse, and dips when pressed. Shared by the
+   right side and, by class name, by the conversation:
      .primary    the one main action of a screen
      .secondary  any other action
      .action     a small action beside a text
@@ -11,16 +11,13 @@
   display: flex;
   align-items: center;
   gap: var(--poe2-space-2);
-  border: 1px solid transparent;
+  border: 0;
   cursor: pointer;
-  transition:
-    background-color 0.12s,
-    border-color 0.12s;
+  transition: background-color var(--poe2-quick);
 }
 .poe2 .item:hover,
 .poe2-native .poe2-item:hover {
-  border-color: var(--poe2-frame);
-  background: var(--poe2-tint);
+  background: var(--poe2-raised-hover);
 }
 .poe2 .item:active,
 .poe2-native .poe2-item:active {
@@ -32,63 +29,114 @@
   outline-offset: -2px;
 }
 
+/* The conversation's cards, and their buttons: one ground for all, over the chat's own. */
+.poe2-native
+  :is(
+    .poe2-swap,
+    .poe2-build-offer,
+    .game-files-request,
+    .answer-failed,
+    .access-card,
+    .chat-ended,
+    .outside-notice
+  ) {
+  border: 0;
+  background: var(--poe2-raised);
+}
+.poe2-native
+  :is(
+    .swap-buttons,
+    .swap-attributes,
+    .access-buttons,
+    .change-line,
+    .doc-card,
+    .trade-offers,
+    .answer-failed,
+    .chat-ended,
+    .outside-notice,
+    .game-files-request
+  )
+  button:not(.ai-choice button) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--poe2-space-1);
+  min-height: var(--poe2-press);
+  padding: 0 var(--poe2-space-3);
+  border: 0;
+  border-radius: var(--poe2-corner);
+  background: var(--poe2-raised);
+  color: var(--poe2-text);
+  font: var(--poe2-letter-2);
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color var(--poe2-quick);
+
+  &:hover {
+    background: var(--poe2-raised-hover);
+  }
+  &:active {
+    background: var(--poe2-soft);
+  }
+  &:focus-visible {
+    outline: 2px solid var(--poe2-focus);
+    outline-offset: 3px;
+  }
+  &[aria-pressed='true'] {
+    background: var(--poe2-chosen);
+    color: var(--poe2-ink);
+  }
+  &:disabled {
+    background: color-mix(in srgb, var(--poe2-raised) 50%, transparent);
+    color: var(--poe2-quiet);
+    cursor: default;
+  }
+  &.primary {
+    padding-inline: var(--poe2-space-4);
+    background: var(--poe2-accent);
+    color: var(--poe2-ink);
+  }
+  &.primary:hover {
+    background: var(--poe2-accent-hover);
+  }
+  &.primary:active {
+    background: var(--poe2-accent-press);
+  }
+  &.primary:disabled {
+    background: color-mix(in srgb, var(--poe2-accent) 26%, var(--poe2-background));
+    color: var(--poe2-muted);
+  }
+  &.quiet {
+    padding-inline: var(--poe2-space-0);
+    background: none;
+    color: var(--poe2-muted);
+    text-decoration: underline;
+    text-decoration-color: var(--poe2-quiet);
+    text-underline-offset: 0.3em;
+  }
+  &.quiet:hover {
+    color: var(--poe2-text);
+  }
+}
+
 /* The right side. */
 @scope (.poe2 main:not(.setup-layer *)) to (.poe2-native) {
-  .primary,
-  .secondary {
-    transition: background-color 0.12s;
-  }
-  .primary:active {
-    background: #e8925a;
-  }
-  .secondary:active {
-    background: var(--poe2-soft);
-  }
-  .action,
-  .choices button,
   .tools button,
   .panel-row {
-    transition:
-      background-color 0.12s,
-      border-color 0.12s;
+    transition: background-color var(--poe2-quick);
   }
-  .action {
-    min-height: 38px;
-    padding: 0 var(--poe2-space-3);
-    border: 1px solid var(--poe2-frame);
-    background: color-mix(in srgb, var(--poe2-surface) 92%, transparent);
-    font-weight: 550;
-  }
-  .action:hover {
-    border-color: var(--poe2-hot);
-    background: var(--poe2-tint);
-  }
-  .action:active,
-  .choices button:active,
-  .tools button:active,
-  button.panel-row:active {
-    background: var(--poe2-soft);
-  }
-  .action:disabled {
-    border-color: var(--poe2-line);
-    background: none;
-  }
-  .choices button:hover {
-    color: var(--poe2-focus);
-  }
-  .choices button + button {
-    border-left: 1px solid var(--poe2-line);
-  }
-  /* Read rows keep a plain line; the ones that open something are boxes. */
+  /* Read rows keep a plain line; the ones that open something have a ground. */
   button.panel-row {
-    margin: var(--poe2-space-1) 0;
+    margin: var(--poe2-space-0) 0;
     padding: var(--poe2-space-2) var(--poe2-space-3);
-    border: 1px solid var(--poe2-frame);
-    background: color-mix(in srgb, var(--poe2-surface) 92%, transparent);
+    border: 0;
+    background: var(--poe2-raised);
   }
   button.panel-row:hover {
-    border-color: var(--poe2-hot);
-    background: var(--poe2-tint);
+    background: var(--poe2-raised-hover);
+  }
+  :is(.tools button, button.panel-row):active {
+    background: var(--poe2-soft);
   }
   .phases button {
     min-height: 34px;
@@ -96,7 +144,6 @@
   .phases button:hover::before {
     background: var(--poe2-focus);
   }
-  .action:focus-visible,
   button.panel-row:focus-visible {
     outline-offset: 2px;
   }

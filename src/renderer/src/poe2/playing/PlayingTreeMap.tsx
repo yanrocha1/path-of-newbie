@@ -1,19 +1,16 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { PlayingTree, PlayingView } from '../../../../shared/poe2/windows/playing'
+import type { WeaponSet } from '../../../../shared/poe2/live/said-rooms'
 import type { PlayingJewels } from '../../../../shared/poe2/windows/playing-jewels'
 import type { PlayingAct } from '../../../../shared/poe2/windows/playing-acts'
 import { useGameArt } from '../art/game-art/GameArtImage'
-import { withAuthor } from '../game-tip/author-tip'
-import { pointTip } from '../game-tip/point-tip'
 import { closeTip } from '../game-tip/tip-store'
 import type { TipSubject } from '../game-tip/tip-view'
 import { useTreeTip } from '../game-tip/use-tree-tip'
 import type { Poe2Texts } from '../i18n/texts'
 import { canMove } from '../motion/motion'
-import { drawTree } from '../tree/draw-tree'
 import {
   ClickedNews,
-  clickWords,
   CLICK_TONE,
   isPressedTwice,
   PointKeys,
@@ -24,7 +21,6 @@ import { putBeside, SocketBox, SocketNews } from '../tree/SocketBox'
 import { MovingCamera } from '../tree/moving-camera'
 import { fit, pointAt } from '../tree/tree-camera'
 import type { TreePoint } from '../tree/tree-scene'
-import { trialAbout } from '../tree/trials'
 import { useCanvasSize } from '../tree/use-canvas-size'
 import { useMapFrames } from '../tree/use-map-frames'
 import { useMapHand, ZOOM_STEP } from '../tree/use-map-hand'
@@ -33,12 +29,15 @@ import { drawLeads, type Lead } from './draw-leads'
 import { lightPoint } from './light-point'
 import { MapTool } from './MapTool'
 import { PlayingSpots } from './PlayingSpots'
+import { usePlayingNames } from './use-playing-names'
 import { placePlainSpots, placeSetSpots } from './set-spots'
 import { SetsKey } from './SetsKey'
 import { NUMBERED, useSceneOf, type PlayingTreeData } from './playing-scene'
+import { playingSubject } from './playing-subject'
 import { pointName } from './point-name'
 import { NO_JEWELS, socketsOn, useSocketView } from './use-socket-view'
-import { around, boundsBeside, middleOfAll, useUncovered } from './uncovered'
+import { around, aroundAll, aroundSet, boundsBeside, middleOfAll, useUncovered } from './uncovered'
+import { TreePicture } from './tree-picture'
 import type { PointAhead } from './use-point-ahead'
 
 /** Around the whole tree. */
@@ -81,20 +80,26 @@ export function PlayingTreeMap(props: {
   const map = useRef<HTMLDivElement>(null)
   const canvas = useRef<HTMLCanvasElement>(null)
   const spots = useRef(new Map<number, HTMLElement>())
-  const key = useRef<HTMLElement>(null)
   const lit = useRef<HTMLSpanElement>(null)
   const litPoint = useRef<TreePoint | null>(null)
   const size = useCanvasSize(canvas)
-  const free = useUncovered(map, props.notice ?? null)
+  const room = useUncovered(map, props.notice ?? null)
+  const { free } = room
   const drawings = useGameArt()
   const [camera] = useState(() => new MovingCamera())
+  const [picture] = useState(() => new TreePicture())
   const [under, setUnder] = useState<TreePoint | null>(null)
+  /** The numbers of what comes after are seen only beside the next point. */
+  const [isOrdered, setOrdered] = useState(false)
   const [isAway, setAway] = useState(false)
   /** The next point changed while the person was looking elsewhere. */
   const [isCalled, setCalled] = useState(false)
   const numbered = (back?.ids ?? path.ahead.slice(0, NUMBERED)).flatMap(
     (id) => scene.byId.get(id) ?? []
   )
+  const next = back ? undefined : numbered[0]
+  const names = usePlayingNames({ scene, next, size, room, hasNotice: Boolean(props.notice) })
+  const inSets = scene.marked.filter(({ set }) => set !== undefined)
   /** The point the person clicked, until the drawing has it. */
   const pressed = useRef<number | null>(null)
   const isAsking = isCountToAsk(path)
@@ -126,47 +131,8 @@ export function PlayingTreeMap(props: {
     }
   }
 
-  const subjectOf = (point: TreePoint): TipSubject | null => {
-    const jewel = point.marked ? jewels.mine.find((one) => one.socket === point.node.id) : undefined
-    if (jewel?.tip) {
-      return { kind: 'ready', view: jewel.tip }
-    }
-    const node = data.english.nodes[String(point.node.id)]
-    if (!node) {
-      return null
-    }
-    const place = path.ahead.indexOf(node.id)
-    const click = clicks.on(point)
-    const state = point.leaving
-      ? t('treeGiveBackThis')
-      : point.marked
-        ? t(path.estimated ? 'playPointGuessed' : 'playPointTaken')
-        : place === 0
-          ? t('playNextPoint')
-          : place > 0
-            ? t('playPointAt', { n: place + 1 })
-            : t('playPointOff')
-    return {
-      kind: 'ready',
-      view: withAuthor(
-        pointTip(
-          {
-            kind: 'point',
-            node,
-            marked: point.marked,
-            // The build on the screen says nothing of who plays another one.
-            attribute: path.elsewhere ? undefined : (point.attribute ?? null),
-            ...trialAbout(point, data.english),
-            state,
-            ...(click && { act: clickWords(texts, click) })
-          },
-          { t, words: data.words }
-        ),
-        path.tips?.find((tip) => tip.point === node.id)?.texts,
-        { t }
-      )
-    }
-  }
+  const subjectOf = (point: TreePoint): TipSubject | null =>
+    playingSubject(point, { data, path, jewels, click: clicks.on(point), texts })
   const tip = useTreeTip({ canvas, size, cameraNow: () => camera.now, tipOf: subjectOf })
 
   /** Straight on the page: drawing the panel again at each frame would make the map stutter. */
@@ -184,8 +150,7 @@ export function PlayingTreeMap(props: {
       return placeSetSpots(numbered, spots.current, {
         now,
         size,
-        map: map.current,
-        key: key.current
+        map: map.current
       })
     }
     placePlainSpots(numbered, spots.current, { now, size })
@@ -199,15 +164,22 @@ export function PlayingTreeMap(props: {
     const context = canvas.current?.getContext('2d')
     if (context && size && camera.now) {
       const spot = under && clicks.on(under) ? { points: [under], tone: CLICK_TONE } : null
-      drawTree(context, scene, camera.now, size, {
-        chosen: scene.byId.get(openId ?? -1) ?? null,
-        under,
-        names: false,
-        spot,
-        light: isChoosing ? { points: socketsOn(scene, jewels), tone: CLICK_TONE } : null
-      })
+      picture.draw(
+        context,
+        { scene, camera: camera.now, size, art: drawings },
+        camera.end ?? camera.now,
+        {
+          chosen: scene.byId.get(openId ?? -1) ?? null,
+          under,
+          next: next ?? null,
+          spot,
+          light: isChoosing ? { points: socketsOn(scene, jewels), tone: CLICK_TONE } : null
+        },
+        redraw
+      )
+      const leads = names.draw(context, camera, picture.scale, { isChoosing, redraw, placeSpots })
       putBeside(box.current, scene.byId.get(openId ?? -1), camera.now, size, free)
-      drawLeads(context, placeSpots())
+      drawLeads(context, isOrdered || back ? leads : [])
       setAway(camera.isMoved)
     }
   })
@@ -225,7 +197,13 @@ export function PlayingTreeMap(props: {
     const isElsewhere = camera.isMoved || (!isSame && camera.isHeld)
     if (isNew || !isElsewhere) {
       camera.lookAt(
-        around(back ? [middleOfAll(numbered), ...numbered] : numbered, size, free) ??
+        (back || props.notice ? null : aroundAll(numbered[0], inSets, size, room)) ??
+          around(
+            back ? [middleOfAll(numbered), ...numbered] : numbered,
+            size,
+            free,
+            room.isBeside
+          ) ??
           fit(scene.used, size, EDGE / 2)
       )
       if (!canMove()) {
@@ -255,7 +233,8 @@ export function PlayingTreeMap(props: {
     }
     // oxlint-disable-next-line react-hooks/exhaustive-deps
   }, [camera, scene, size, free, home, asked])
-  useEffect(redraw, [redraw, scene, size, free, home, asked, under, drawings, jewels])
+  useEffect(redraw, [redraw, scene, size, names, home, asked, under, isOrdered, drawings, jewels])
+  useEffect(() => () => picture.stop(), [picture])
   useSocketView({ map, camera, scene, size, free, jewels, redraw })
 
   const move = (): void => {
@@ -295,13 +274,30 @@ export function PlayingTreeMap(props: {
     )
     move()
   }
+  const pointsOf = (set: WeaponSet): readonly TreePoint[] =>
+    [...scene.marked, ...scene.planned].filter((one) => one.set === set || one.set === 'both')
+  const see = (set: WeaponSet): void => {
+    if (size) {
+      camera.goTo(aroundSet(pointsOf(set), size, room))
+      if (!canMove()) {
+        camera.step(Infinity)
+      }
+      move()
+      map.current?.scrollIntoView({ block: 'nearest' })
+    }
+  }
   const others = [...path.ahead.slice(NUMBERED), ...(path.inner ?? []), ...path.taken]
     .flatMap((id) => scene.byId.get(id) ?? [])
     .filter((point) => clicks.on(point) !== null)
   return (
     <>
       <div
-        className={['pl-map', hasSets && 'with-sets', isChoosing && 'choosing']
+        className={[
+          'pl-map',
+          hasSets && 'with-sets',
+          isChoosing && 'choosing',
+          isOrdered && 'in-order'
+        ]
           .filter(Boolean)
           .join(' ')}
         ref={map}
@@ -315,6 +311,7 @@ export function PlayingTreeMap(props: {
           className={under && (!path.clickable || clicks.on(under)) ? 'over-point' : ''}
           {...hand}
         />
+        {names.layer}
         <span ref={lit} className="pl-lit" aria-hidden="true">
           <i />
           <b />
@@ -328,6 +325,7 @@ export function PlayingTreeMap(props: {
           tipOf={subjectOf}
           canvas={canvas}
           spots={spots.current}
+          onOrder={setOrdered}
           texts={texts}
         />
         <PointKeys
@@ -382,10 +380,17 @@ export function PlayingTreeMap(props: {
             />
           ) : null}
         </span>
-        {hasSets ? (
-          <SetsKey place={key} now={path.setsNow} ahead={ahead} act={props.act} texts={texts} />
-        ) : null}
       </div>
+      {hasSets ? (
+        <SetsKey
+          now={path.setsNow}
+          ahead={ahead}
+          act={props.act}
+          texts={texts}
+          onMap={([1, 2] as const).filter((set) => pointsOf(set).length > 0)}
+          onSee={see}
+        />
+      ) : null}
     </>
   )
 }

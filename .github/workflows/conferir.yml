@@ -4,9 +4,9 @@ name: Conferir
 # Só lê o projeto: sem segredos, sem cache e sem publicar nada.
 on:
   pull_request:
-    branches: [main]
+    branches: [main, claude/visual-novo]
   push:
-    branches: [main]
+    branches: [main, claude/visual-novo]
   workflow_dispatch:
 
 permissions:
@@ -38,7 +38,8 @@ jobs:
             comando: node config/scripts/typecheck/project-execution/run-typecheck-projects-in-parallel.mjs --compiler=bun
           - parte: lint
             nome: Lint
-            comando: pnpm exec oxlint --quiet
+            # A segunda parte lê duas listas: a dívida visual não pode subir.
+            comando: pnpm exec oxlint --quiet && node config/scripts/poe2/github/divida-visual.mjs
           # Fora daqui: documentos escritos à mão e dados que chegam prontos de fora, que já nasceram
           # em outro formato. Todo o código entra.
           - parte: formatacao
@@ -51,6 +52,7 @@ jobs:
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
         with:
           persist-credentials: false
+          fetch-depth: 2
       - name: Preparar
         uses: ./.github/actions/poe2-preparar
       - name: Conferir ${{ matrix.nome }}

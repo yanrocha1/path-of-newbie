@@ -9,8 +9,6 @@ import {
   Trash2,
   type LucideIcon
 } from 'lucide-react'
-import { Button } from '@/components/ui/button'
-import { SettingsGroup } from '@/components/settings/section-layout/SettingsGroup'
 import { useAtlasOpen } from '../../atlas/atlas-data'
 import { useHasAtlasAnswers } from '../../atlas/atlas-store'
 import { useBuild } from '../../build/current-build'
@@ -26,8 +24,10 @@ import { resetSettings } from '../app-size'
 import { dataFolderOf } from '../data-folder'
 import { forgetMe } from '../forget-me'
 import { leaveSites } from '../leave-sites'
-import { ConfirmButton, OptionRow, RowIcon } from '../rows'
 import { closeSettings } from '../settings-place'
+import { Button } from '../../system/Button'
+import { SettingGroup, SettingRow } from '../../system/Settings'
+import { ConfirmButton } from '../ConfirmButton'
 
 function DataFolder(): React.JSX.Element {
   const { t } = useText()
@@ -44,20 +44,18 @@ function DataFolder(): React.JSX.Element {
     }
   }, [])
   return (
-    <OptionRow
-      icon={<RowIcon icon={FolderClosed} />}
-      label={t('dataFolder')}
-      text={<span className="select-text">{folder}</span>}
+    <SettingRow
+      symbol={FolderClosed}
+      name={t('dataFolder')}
+      text={<span className="settings-copyable">{folder}</span>}
     >
       <Button
-        variant="outline-strong"
-        size="sm"
         disabled={!folder}
         onClick={() => void window.api.ui.writeClipboardText(folder).then(() => setCopied(true))}
       >
         {t(copied ? 'dataCopied' : 'dataCopy')}
       </Button>
-    </OptionRow>
+    </SettingRow>
   )
 }
 
@@ -72,15 +70,17 @@ function EraseRow(props: {
   confirm: TextKey
   nothing?: boolean
   erase: () => Promise<boolean>
+  below?: React.ReactNode
 }): React.JSX.Element {
   const { t } = useText()
   const [erasing, setErasing] = useState<Erasing>(null)
   const ended = erasing === 'done' || erasing === 'failed' ? erasing : null
   const said = props.texts[ended ?? 'idle']
   return (
-    <OptionRow
-      icon={<RowIcon icon={props.icon} />}
-      label={t(props.label)}
+    <SettingRow
+      symbol={props.icon}
+      name={t(props.label)}
+      below={props.below}
       text={said ? <span role={ended === 'failed' ? 'alert' : 'status'}>{t(said)}</span> : null}
     >
       <ConfirmButton
@@ -92,7 +92,7 @@ function EraseRow(props: {
           void props.erase().then((all) => setErasing(all ? 'done' : 'failed'))
         }}
       />
-    </OptionRow>
+    </SettingRow>
   )
 }
 
@@ -107,11 +107,11 @@ function ForgetLists({ withAtlas }: { withAtlas: boolean }): React.JSX.Element {
     ['stays', withAtlas ? [...STAYS, 'staysAtlas'] : STAYS]
   ]
   return (
-    <div className="grid gap-x-6 gap-y-3 pb-4 pl-[46px] sm:grid-cols-2">
+    <div className="settings-forgets">
       {lists.map(([title, lines]) => (
         <section key={title} aria-label={t(title)}>
-          <h4 className="text-sm font-medium text-primary">{t(title)}</h4>
-          <ul className="mt-1 list-disc space-y-1 pl-4 text-[13px] leading-5 text-foreground/85">
+          <h4>{t(title)}</h4>
+          <ul>
             {lines.map((line) => (
               <li key={line}>{t(line)}</li>
             ))}
@@ -136,13 +136,13 @@ export function DataPage(): React.JSX.Element {
   const unsent = useWindows(({ state }) => state?.unsent ?? false) || hasDrafts()
   return (
     <>
-      <SettingsGroup title={t('dataHere')} description={t('dataHereText')}>
+      <SettingGroup title={t('dataHere')} about={t('dataHereText')}>
         <DataFolder />
-      </SettingsGroup>
-      <SettingsGroup title={t('dataClean')} description={t('dataCleanText')}>
-        <OptionRow
-          icon={<RowIcon icon={Trash2} />}
-          label={t('removeBuild')}
+      </SettingGroup>
+      <SettingGroup title={t('dataClean')} about={t('dataCleanText')}>
+        <SettingRow
+          symbol={Trash2}
+          name={t('removeBuild')}
           text={t(hasBuild ? 'removeBuildText' : 'removeBuildNone')}
         >
           <ConfirmButton
@@ -152,33 +152,31 @@ export function DataPage(): React.JSX.Element {
             // The screens follow by the change the app announces.
             onConfirm={() => void window.api.poe2Build.clear()}
           />
-        </OptionRow>
-        <div>
-          <EraseRow
-            icon={Eraser}
-            label="forgetMe"
-            texts={{
-              done: 'forgetMeDone',
-              failed: 'forgetMeFailed'
-            }}
-            confirm="forgetMeYes"
-            // A conversation may still carry what was already cleared by hand.
-            nothing={
-              !nickname &&
-              !agentName &&
-              !aboutMe &&
-              !notes?.length &&
-              asks.length === 0 &&
-              !hasAtlasAnswers &&
-              chats.length === 0 &&
-              !hasNotices &&
-              !hasDocuments &&
-              !unsent
-            }
-            erase={forgetMe}
-          />
-          <ForgetLists withAtlas={isAtlasKnown} />
-        </div>
+        </SettingRow>
+        <EraseRow
+          icon={Eraser}
+          label="forgetMe"
+          texts={{
+            done: 'forgetMeDone',
+            failed: 'forgetMeFailed'
+          }}
+          confirm="forgetMeYes"
+          // A conversation may still carry what was already cleared by hand.
+          nothing={
+            !nickname &&
+            !agentName &&
+            !aboutMe &&
+            !notes?.length &&
+            asks.length === 0 &&
+            !hasAtlasAnswers &&
+            chats.length === 0 &&
+            !hasNotices &&
+            !hasDocuments &&
+            !unsent
+          }
+          erase={forgetMe}
+          below={<ForgetLists withAtlas={isAtlasKnown} />}
+        />
         <EraseRow
           icon={MessageSquareX}
           label="deleteChats"
@@ -199,16 +197,10 @@ export function DataPage(): React.JSX.Element {
           nothing={false}
           erase={leaveSites}
         />
-      </SettingsGroup>
-      <SettingsGroup title={t('dataRestart')}>
-        <OptionRow
-          icon={<RowIcon icon={ListRestart} />}
-          label={t('redoSetup')}
-          text={t('redoSetupText')}
-        >
+      </SettingGroup>
+      <SettingGroup title={t('dataRestart')}>
+        <SettingRow symbol={ListRestart} name={t('redoSetup')} text={t('redoSetupText')}>
           <Button
-            variant="outline-strong"
-            size="sm"
             onClick={() => {
               closeSettings()
               updatePreferences({ setupDone: false, asksName: true })
@@ -216,7 +208,7 @@ export function DataPage(): React.JSX.Element {
           >
             {t('redoSetupGo')}
           </Button>
-        </OptionRow>
+        </SettingRow>
         <EraseRow
           icon={RotateCcw}
           label="resetSettings"
@@ -229,7 +221,7 @@ export function DataPage(): React.JSX.Element {
           confirm="resetSettingsYes"
           erase={resetSettings}
         />
-      </SettingsGroup>
+      </SettingGroup>
     </>
   )
 }

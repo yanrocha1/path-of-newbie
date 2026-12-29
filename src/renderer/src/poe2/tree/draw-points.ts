@@ -33,10 +33,11 @@ const EMBLEM_HALF = 190
 
 /** From here on a small point shows its icon; before it, a dot. */
 const ICONS_FROM = 0.075
+const PLAIN = 0.42
 const FULL_TURN = Math.PI * 2
 const DOTS: Record<ArtState, string> = {
   off: '#6e644f',
-  later: '#91b6d0',
+  later: '#b7a894',
   next: '#ffb37d',
   on: '#ffd785'
 }
@@ -74,11 +75,12 @@ function put(
   return piece !== null
 }
 
-function drawIcon(
+export function drawIcon(
   context: CanvasRenderingContext2D,
   point: TreePoint,
   half: number,
-  density: number
+  density: number,
+  shown = 1
 ): void {
   const { x, y, attribute, icon } = point
   const name = attribute ? ATTRIBUTE_ICONS[attribute] : icon
@@ -91,9 +93,9 @@ function drawIcon(
   }
   const state = stateOf(point)
   context.fillRect(x - half, y - half, half * 2, half * 2)
-  context.globalAlpha = state === 'on' ? 1 : state === 'off' ? 0.5 : 0.78
+  context.globalAlpha = shown * (state === 'on' ? 1 : state === 'off' ? 0.7 : 0.78)
   const drawn = put(context, { kind: 'icon', name }, point, half, density)
-  context.globalAlpha = 1
+  context.globalAlpha = shown
   if (!drawn) {
     // No drawing for it in the game's files: a plain mark, never another point's icon.
     context.fillStyle = DOTS[state]
@@ -121,7 +123,8 @@ function drawPoint(
   context: CanvasRenderingContext2D,
   point: TreePoint,
   pixels: number,
-  density: number
+  density: number,
+  shown = 1
 ): void {
   const { node, frame, jewel } = point
   const state = stateOf(point)
@@ -131,7 +134,7 @@ function drawPoint(
     return
   }
   if (!isSocket(point) && node.kind !== 'ascendancy-start') {
-    drawIcon(context, point, ICON_HALF[node.kind] * pixels, density)
+    drawIcon(context, point, ICON_HALF[node.kind] * pixels, density, shown)
   }
   const of = node.kind as FrameOf
   const frameHalf = own ? (OWN_FRAME_HALF[node.kind] ?? FRAME_HALF[node.kind]) * pixels : half
@@ -152,10 +155,13 @@ function drawPoint(
   }
   if (state === 'next' || state === 'later') {
     context.strokeStyle = DOTS[state]
-    context.lineWidth = state === 'next' ? 2.4 : 1.6
+    context.lineWidth = state === 'next' ? 2 : 1.4
+    // A broken line: the build asks for it, and the person does not have it yet.
+    context.setLineDash([4, 3])
     context.beginPath()
     context.arc(point.x, point.y, point.radius * (pixels / point.size) + 2.5, 0, FULL_TURN)
     context.stroke()
+    context.setLineDash([])
   }
 }
 
@@ -222,28 +228,42 @@ export function halfDrawn(point: TreePoint, scale: number, room: number): number
   return Math.max(FRAME_HALF[kind] * scale * point.size, least * room)
 }
 
-/** All in the screen's pixels: `toScreen` places a point there. */
+type PointsView = {
+  scale: number
+  density: number
+  /** Places a point in the screen's pixels, where all of this is drawn. */
+  toScreen: (point: TreePoint) => TreePoint | null
+}
+
+/** The tree nobody asked for is there, and steps back. */
+export function drawPlain(
+  context: CanvasRenderingContext2D,
+  cells: readonly SceneCell[],
+  { scale, density, toScreen }: PointsView
+): void {
+  if (scale < ICONS_FROM) {
+    return
+  }
+  context.globalAlpha = PLAIN
+  for (const point of cells.flatMap((cell) => cell.plain)) {
+    const at = toScreen(point)
+    if (at) {
+      drawPoint(context, at, scale * point.size, density, PLAIN)
+    }
+  }
+  context.globalAlpha = 1
+}
+
 export function drawPoints(
   context: CanvasRenderingContext2D,
   scene: TreeScene,
-  cells: readonly SceneCell[],
-  view: {
-    scale: number
-    density: number
+  view: PointsView & {
     /** 1, or less in a small frame, where the least sizes would cover each other. */
     room: number
-    toScreen: (point: TreePoint) => TreePoint | null
+    withoutSets?: boolean
   }
 ): void {
   const { scale, density, room, toScreen } = view
-  if (scale >= ICONS_FROM) {
-    for (const point of cells.flatMap((cell) => cell.plain)) {
-      const at = toScreen(point)
-      if (at) {
-        drawPoint(context, at, scale * point.size, density)
-      }
-    }
-  }
   const { emblem } = scene.backdrop
   for (const point of emblem ? scene.marked : []) {
     const at = point.node.kind === 'class-start' ? toScreen(point) : null
@@ -280,7 +300,7 @@ export function drawPoints(
       drawPoint(context, at, half / FRAME_HALF[point.node.kind], density)
     }
     if (point.set) {
-      drawSet(context, at, half)
+      drawSet(context, at, half, view.withoutSets)
     }
     if (point.leaving) {
       drawLeaving(context, at, point.set ? half + 4 : half, hasSets)
@@ -298,12 +318,14 @@ export function drawFarDots(
   context: CanvasRenderingContext2D,
   cells: readonly SceneCell[],
   scale: number,
-  room: number
+  room: number,
+  /** Quicker to draw, and as small as they are nobody sees corners while they move. */
+  isRough = false
 ): void {
   if (scale >= ICONS_FROM) {
     return
   }
-  context.lineCap = 'round'
+  context.lineCap = isRough ? 'square' : 'round'
   context.strokeStyle = DOTS.off
   context.lineWidth = Math.max(84, (1.9 * room) / scale)
   cells.forEach((cell) => context.stroke(cell.smallDots))

@@ -1,0 +1,144 @@
+/* The bar at the left, the chat and the inside of a window. */
+.po-bar {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--poe2-space-1);
+  width: calc(var(--poe2-unit) * 3.5);
+  height: 100%;
+  padding: var(--poe2-space-1) 0 var(--poe2-space-2);
+}
+.po-bar > span {
+  flex: 1;
+}
+.po-bot-button {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: var(--poe2-press);
+  height: calc(var(--poe2-unit) * 3);
+  padding: 0;
+  border: 0;
+  border-radius: var(--poe2-corner);
+  background: none;
+  cursor: pointer;
+  transition: background-color var(--poe2-quick);
+}
+.po-bot-button:is(:hover, [data-look='hover']) {
+  background: var(--poe2-raised);
+}
+.po-bot-button:is([aria-expanded='true'], :active, [data-look='press']) {
+  background: var(--poe2-raised-hover);
+}
+.po-bot-button:is(:focus-visible, [data-look='focus']) {
+  outline: 2px solid var(--poe2-focus);
+  outline-offset: 1px;
+}
+.po-bot-button:disabled {
+  background: none;
+  cursor: default;
+}
+.po-bot-button:disabled .po-drawing {
+  filter: grayscale(1);
+  opacity: 0.5;
+}
+.po-bot-button[aria-busy]::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 2px;
+  background: var(--poe2-chosen);
+  animation: po-breathe 0.8s ease-in-out infinite alternate;
+}
+
+.po-chat {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+  padding: var(--poe2-space-2) var(--poe2-space-3) var(--poe2-space-3);
+  background: var(--poe2-chat-background);
+  color: var(--poe2-text);
+  font: var(--poe2-letter-3);
+}
+.po-chat > header {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--poe2-space-1);
+}
+.po-chat h2 {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font: var(--poe2-title-2);
+  letter-spacing: var(--poe2-title-tight);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.po-chat-said {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--poe2-space-3);
+  min-height: 0;
+  padding: var(--poe2-space-3) 0;
+  overflow-y: auto;
+}
+.po-bubble {
+  position: relative;
+  max-width: 68ch;
+  overflow-wrap: anywhere;
+}
+.po-bubble > p + p {
+  margin-top: var(--poe2-space-2);
+}
+.po-bubble b {
+  font-weight: 600;
+}
+.po-bubble[data-own] {
+  align-self: flex-end;
+  max-width: 86%;
+  margin-top: var(--poe2-space-1);
+  padding: var(--poe2-space-1) var(--poe2-space-2);
+  border-radius: var(--poe2-corner);
+  background: var(--poe2-raised-hover);
+}
+.po-write {
+  flex: none;
+  padding: var(--poe2-space-2) var(--poe2-space-1) var(--poe2-space-1) var(--poe2-space-3);
+  border-radius: var(--poe2-corner);
+  background: var(--poe2-raised);
+  font: var(--poe2-letter-3);
+}
+.po-write:focus-within:has(textarea:focus-visible) {
+  outline: 2px solid var(--poe2-focus);
+}
+.po-write textarea {
+  display: block;
+  width: 100%;
+  max-height: 9em;
+  padding: 0;
+  border: 0;
+  outline: none;
+  background: none;
+  color: var(--poe2-text);
+  font: inherit;
+  field-sizing: content;
+  resize: none;
+}
+.po-write textarea::placeholder {
+  color: var(--poe2-quiet);
+  opacity: 1;
+}
+.po-write > div {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--poe2-space-1);
+  margin: var(--poe2-space-1) 0 0 calc(-1 * var(--poe2-space-2));
+}

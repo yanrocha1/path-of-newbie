@@ -26,8 +26,7 @@ vi.mock('../chat/use-account', () => ({
   useAccount: () => ({ ...account, installed: true, signedIn: true })
 }))
 vi.mock('../windows/shown-chat', () => ({ useShownChat: () => chat.shown }))
-vi.mock('../tree/TreeMap', () => ({ TreeMap: () => null }))
-vi.mock('./atlas-scene', () => ({ buildAtlasScene: () => ({ byId: new Map() }) }))
+vi.mock('./main/MainMap', () => ({ MainMap: () => null }))
 
 const both = bothAtlases()
 const NAMES = {
@@ -85,6 +84,9 @@ function open(language: Poe2Language, id: string | null): void {
   useAtlasPlace.setState({ tree: id })
 }
 const press = (name: string): void => void fireEvent.click(screen.getByRole('button', { name }))
+/** The route is among what is not done all the time. */
+const openMore = (): void =>
+  void fireEvent.click(screen.getByRole('button', { name: /^(Mais|More)$/ }))
 const asked = (): string => useBring.getState().asking ?? ''
 /** What every tree but this one has: points, route and answers. */
 const others = (id: string): object =>
@@ -139,6 +141,7 @@ describe.each(MECHANICS)('the $name tree in $language', ({ language, id, name })
     press(say.make(name))
     expect(asked()).toBe(say.say(name))
     act(() => makeByApp(id))
+    openMore()
     press(say.improve(name))
     expect(asked()).toBe(say.better(name))
     press(say.fresh(name))
@@ -148,12 +151,13 @@ describe.each(MECHANICS)('the $name tree in $language', ({ language, id, name })
     unmount()
     open(language, null)
     render(<AtlasTab />)
+    openMore()
     press(language === 'pt' ? 'Nova rota' : 'New route')
     press(say.choose)
     fireEvent.click(
       screen
         .getAllByRole('button', { name: new RegExp(`^${name}`) })
-        .find((one) => one.closest('.atlas-mechanics'))!
+        .find((one) => one.closest('.ar-route'))!
     )
     expect(asked()).toBe(say.say(name))
   })
@@ -205,6 +209,7 @@ describe.each(MECHANICS)('the $name tree in $language', ({ language, id, name })
     expect(asked()).toBe('')
     expect(stepsOf(id)).toBeGreaterThan(5)
     expect(others(id)).toEqual(before)
+    openMore()
     press(language === 'pt' ? 'Desfazer' : 'Undo')
     expect(stepsOf(id)).toBe(0)
     expect(others(id)).toEqual(before)
@@ -261,6 +266,7 @@ it.each(['pt', 'en'] as const)(
   async (language) => {
     open(language, null)
     render(<AtlasTab />)
+    openMore()
     press(WORDS[language].wholeButton)
     expect(asked()).toBe(WORDS[language].whole)
     expect(treeAsked(asked(), both)).toBeNull()
@@ -276,8 +282,10 @@ it('offers no way back in a tree when it would change another one', () => {
   makeByApp('tree-4')
   makeByApp('tree-3')
   render(<AtlasTab />)
+  openMore()
   expect(screen.queryByRole('button', { name: /Desfazer|Voltar para a anterior/ })).toBeNull()
   act(() => useAtlasPlace.setState({ tree: 'tree-3' }))
+  openMore()
   press('Desfazer')
   expect(stepsOf('tree-3')).toBe(0)
   expect(stepsOf('tree-4')).toBeGreaterThan(5)
@@ -298,6 +306,7 @@ it.each([
         offerRoute({ name, plans: { 'tree-7': { ...plan, name } }, changed: ['tree-7'] }, 'app')
       )
       const { container, unmount } = render(<AtlasTab />)
+      openMore()
       expect(container.textContent).toContain(now)
       expect(container.textContent).not.toMatch(/Incurs/)
       expect(stepsOf('tree-7')).toBe(planSteps(plan).length)

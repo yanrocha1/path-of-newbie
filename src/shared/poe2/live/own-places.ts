@@ -30,7 +30,8 @@ const OFF_HAND: readonly CopiedKind[] = ['shield', 'buckler', 'focus']
 /** One in each hand. */
 const IN_PAIRS: readonly CopiedKind[] = ['mace', 'axe', 'sword', 'claw', 'dagger']
 
-const isBothHands = (kind: CopiedKind | null | undefined): boolean =>
+/** Of the person's pieces or of the build's: both name these kinds the same way. */
+export const isBothHands = (kind: string | null | undefined): boolean =>
   BOTH_HANDS.some((one) => one === kind)
 
 /** Whether people hold this beside that weapon, leaving out what only a rare passive allows. */

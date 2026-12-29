@@ -7,7 +7,7 @@ const DRAG_PX = 5
 const AWAY_PX = 24
 
 const placeOf = (roadRef: HTMLElement, stop: HTMLElement): number => {
-  const middle = stop.offsetLeft - roadRef.clientWidth / 2
+  const middle = stop.offsetLeft + (stop.offsetWidth - roadRef.clientWidth) / 2
   return Math.max(0, Math.min(middle, roadRef.scrollWidth - roadRef.clientWidth))
 }
 

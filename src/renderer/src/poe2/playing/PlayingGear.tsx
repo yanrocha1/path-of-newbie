@@ -1,21 +1,25 @@
 import { useMemo, useRef } from 'react'
 import type { ItemSlot } from '../../../../shared/poe2/highlight-targets'
+import { isBothHands } from '../../../../shared/poe2/live'
 import type { PlayingPiece } from '../../../../shared/poe2/windows/playing'
 import { isAuthored } from '../game-tip/author-tip'
 import { AuthorMark } from '../game-tip/AuthorMark'
 import { useTipAnchor } from '../game-tip/use-tip-anchor'
 import { useNewPiece } from '../motion/use-new-piece'
+import { Icon } from '../shell/Icon'
 import { imageNamed } from '../shell/item-images'
 import { SymbolLight } from '../shell/LivingIcon'
 import { PieceFigure } from '../shell/PieceFigure'
 import type { PlayingPart } from './playing-part'
 import { isEmpty } from '../screens/Inventory'
-import { ToChangeMark } from '../screens/ToChangeMark'
 import { WeaponSets } from '../screens/WeaponSets'
-import '../styles/poe2-gear.css'
-import '../styles/poe2-own-goal.css'
+import { Leather } from '../system/Leather'
+import { PiecePlaces } from '../system/PiecePlaces'
 
 const BELT: readonly ItemSlot[] = ['lifeFlask', 'manaFlask', 'charm1', 'charm2', 'charm3']
+
+const hasBothHands = ({ pieces }: PlayingPart['view']): boolean =>
+  isBothHands(pieces.find(({ slot }) => slot === 'weapon')?.kind)
 
 function Piece({ view, piece, texts }: PlayingPart & { piece: PlayingPiece }): React.JSX.Element {
   const { t } = texts
@@ -24,6 +28,7 @@ function Piece({ view, piece, texts }: PlayingPart & { piece: PlayingPiece }): R
   const anchor = useTipAnchor(subject)
   const inBelt = BELT.includes(slot)
   const isOwn = view.board?.whose === 'own'
+  const isTaken = slot === 'offhand' && name === null && !wanted && hasBothHands(view)
   const isUnique = piece.rarity === 'unique' && !inBelt
   const figure = (
     <PieceFigure
@@ -38,13 +43,14 @@ function Piece({ view, piece, texts }: PlayingPart & { piece: PlayingPiece }): R
     <button
       type="button"
       data-place={slot}
-      className={[inBelt ? '' : `slot ${slot}`, piece.rarity ?? (wanted ? 'wanted' : 'empty')]
-        .join(' ')
-        .trim()}
+      className="po-piece"
+      style={inBelt ? undefined : { gridArea: slot }}
+      data-empty={name === null && !wanted ? '' : undefined}
+      data-taken={isTaken || undefined}
       data-swap={mark === 'swap' ? '' : undefined}
       data-gesture={isUnique ? 'unique' : undefined}
       aria-label={[
-        `${piece.place}: ${name ?? wanted ?? t(isOwn ? 'gearUnknown' : 'emptySlot')}`,
+        `${piece.place}: ${name ?? wanted ?? t(isTaken ? 'gearHandTaken' : isOwn ? 'gearUnknown' : 'emptySlot')}`,
         mark === 'swap' && name ? t('playMarkSwap') : null,
         piece.why,
         isAuthored(tip) ? t('authorTip') : null
@@ -53,9 +59,20 @@ function Piece({ view, piece, texts }: PlayingPart & { piece: PlayingPiece }): R
         .join('. ')}
       {...anchor}
     >
-      {inBelt ? <i>{figure}</i> : figure}
+      {figure}
       {isUnique ? <SymbolLight /> : null}
-      {mark === 'other' ? <ToChangeMark label={t('gearNotYet')} /> : null}
+      {(mark === 'swap' && name) || mark === 'other' ? (
+        <span
+          className="pl-swap"
+          {...(mark === 'other' && {
+            role: 'img',
+            'aria-label': t('gearNotYet'),
+            title: t('gearNotYet')
+          })}
+        >
+          <Icon name="change" inherit size={14} />
+        </span>
+      ) : null}
       {isAuthored(tip) && !wanted ? <AuthorMark label={t('authorTip')} /> : null}
     </button>
   )
@@ -116,23 +133,21 @@ export function PlayingGear(props: PlayingPart): React.JSX.Element {
   const isOwn = view.board?.whose === 'own'
   useNewPiece(board, worn)
   const inBelt = view.pieces.filter(
-    ({ slot, name, tip }) =>
-      BELT.includes(slot) && (name !== null || isAuthored(tip) || (isOwn && slot.endsWith('Flask')))
+    ({ slot, name, tip }) => BELT.includes(slot) && (name !== null || isAuthored(tip))
   )
   return (
     <>
-      <BoardTop {...props} />
-      <section
+      <Leather
         ref={board}
-        className="pl-gear gear-board"
-        data-whose={view.board?.whose}
-        aria-label={texts.t(isOwn ? 'gearOwn' : view.board ? 'gearGoal' : 'playPieces')}
+        className="pl-gear"
+        goal={view.board?.whose === 'goal' && view.board.hasOwn}
+        label={texts.t(isOwn ? 'gearOwn' : view.board ? 'gearGoal' : 'playPieces')}
       >
-        <div className="inventory">
+        <BoardTop {...props} />
+        <PiecePlaces belt={inBelt.length > 0 ? inBelt.map(pieceOf) : null}>
           {view.pieces.filter(({ slot }) => !BELT.includes(slot)).map(pieceOf)}
-        </div>
-        {inBelt.length > 0 ? <div className="flask-belt">{inBelt.map(pieceOf)}</div> : null}
-      </section>
+        </PiecePlaces>
+      </Leather>
       {isOwn && view.board?.asksForMore && !view.unsaid?.pieces ? (
         <p className="pl-gear-more">{texts.t('gearCopyMore')}</p>
       ) : null}

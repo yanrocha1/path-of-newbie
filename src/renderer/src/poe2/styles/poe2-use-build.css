@@ -17,8 +17,8 @@
   border-top-color: var(--poe2-accent);
 }
 .use-build .use-sides dt {
+  font: var(--poe2-letter-1);
   color: var(--poe2-muted);
-  font-size: 13px;
 }
 .use-build .use-sides dd {
   margin: 0;

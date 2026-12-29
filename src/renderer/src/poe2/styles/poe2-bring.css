@@ -1,6 +1,159 @@
 /* Bringing a build from the internet: the steps with their drawings, the drop and what a file of the
    game's planner says and leaves out. */
 @scope (.poe2) to (.poe2-native) {
+  .bring-screen {
+    position: absolute;
+    z-index: 4;
+    inset: 0;
+    isolation: isolate;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    padding: var(--shell-top) 0 var(--shell-foot) var(--shell-bar);
+    background: var(--poe2-background);
+  }
+  /* Still there for later, and neither the mouse nor the keyboard reaches it now. */
+  .shell:has(> .bring-screen) > main {
+    visibility: hidden;
+  }
+  .no-build {
+    position: relative;
+    isolation: isolate;
+    min-height: 100%;
+  }
+  .bring-page {
+    min-width: 0;
+    padding: calc(var(--poe2-unit) * 1.25) calc(var(--poe2-unit) * 3) var(--poe2-space-4)
+      calc(var(--poe2-unit) * 1.75);
+    overflow: hidden auto;
+    font: var(--poe2-letter-2);
+    scrollbar-width: thin;
+  }
+  .bring {
+    display: grid;
+    gap: var(--poe2-space-3);
+    width: 100%;
+    max-width: calc(var(--poe2-unit) * 49.75);
+  }
+  .bring-page > .bring {
+    margin-top: var(--poe2-space-2);
+  }
+  /* On the Build tab of the example it is over that screen. */
+  .content > .bring-waiting {
+    padding: var(--poe2-space-3) var(--poe2-space-4) 0;
+  }
+  .bring-link {
+    display: flex;
+    align-items: end;
+    gap: var(--poe2-space-1);
+  }
+  .bring-link > .po-field {
+    flex: 1;
+  }
+  .bring-link .po-field-box,
+  .bring-link > .po-button {
+    min-height: calc(var(--poe2-unit) * 3);
+  }
+  .bring > .parts {
+    margin-top: var(--poe2-space-3);
+  }
+  .bring-link[data-short] {
+    max-width: calc(var(--poe2-unit) * 30);
+  }
+  .bring-drop {
+    display: flex;
+    align-items: center;
+    gap: var(--poe2-space-4);
+    min-height: calc(var(--poe2-unit) * 5.25);
+    padding: var(--poe2-space-2) calc(var(--poe2-unit) * 1.375);
+    border: 2px dashed color-mix(in srgb, var(--poe2-engraving) 55%, transparent);
+    border-radius: var(--poe2-corner);
+    background: color-mix(in srgb, var(--poe2-leather) 45%, transparent);
+    color: var(--poe2-muted);
+  }
+  .bring-drop > .icon {
+    flex: none;
+    color: var(--poe2-engraving);
+  }
+  .bring-drop > p {
+    flex: 1;
+    min-width: 0;
+    margin: 0;
+  }
+  .bring-drop b {
+    display: block;
+    color: var(--poe2-text);
+    font-weight: 600;
+  }
+  .bring-said {
+    display: grid;
+    gap: var(--poe2-space-1);
+    max-width: 44em;
+  }
+  .bring-said:empty {
+    display: none;
+  }
+  .bring-said > :is(p, ol) {
+    margin: 0;
+  }
+  .bring-said > ol {
+    padding-left: var(--poe2-space-4);
+    list-style: decimal;
+  }
+  .bring :is(.bring-said, .found-builds) > h2 {
+    font: var(--poe2-title-2);
+    letter-spacing: var(--poe2-title-tight);
+  }
+  .bring-reading,
+  .bring-answers {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--poe2-space-2) var(--poe2-space-3);
+  }
+  .bring-choices {
+    display: grid;
+    justify-items: start;
+    gap: var(--poe2-space-1);
+  }
+  .bring-came {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    gap: var(--poe2-space-2) var(--poe2-space-3);
+    padding-block: var(--poe2-space-2);
+    border-block: 1px solid var(--poe2-line);
+  }
+  .bring-came b {
+    display: block;
+    overflow-wrap: anywhere;
+  }
+  .bring-came > span > b {
+    font: var(--poe2-title-1);
+  }
+  .bring-came :is(small, ul) {
+    color: var(--poe2-muted);
+    font: var(--poe2-letter-1);
+  }
+  .bring-came > :is(ul, ol, p) {
+    grid-column: 1 / -1;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .bring-came > ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--poe2-space-0) var(--poe2-space-3);
+  }
+  .guide-phases > li {
+    display: grid;
+    grid-template-columns: calc(var(--poe2-unit) * 7) 1fr;
+    align-items: baseline;
+    padding-block: var(--poe2-space-0);
+  }
+  .parts-reach {
+    font-weight: 600;
+  }
   .bring-guide {
     display: grid;
     gap: var(--poe2-space-3);
@@ -80,7 +233,7 @@
   .figure.page i {
     width: 100%;
     height: 5px;
-    background: var(--poe2-frame-inner);
+    background: var(--poe2-line);
   }
   .figure.page i + i {
     width: 70%;
@@ -132,11 +285,6 @@
     /* The drop goes to what is under it, so the conversation keeps its own. */
     pointer-events: none;
   }
-  .beside-pieces {
-    display: grid;
-    align-content: start;
-    gap: var(--poe2-space-4);
-  }
   .planner-says .unsaid-line p:first-child {
     color: var(--poe2-text);
     font-size: 18px;
@@ -181,5 +329,14 @@
     right: 16px;
     bottom: 16px;
     left: 16px;
+  }
+}
+@container app (max-width: 760px) {
+  .poe2 .bring-page {
+    padding-inline: var(--poe2-space-3);
+  }
+  .poe2 .bring-drop {
+    gap: var(--poe2-space-2);
+    padding-inline: var(--poe2-space-3);
   }
 }

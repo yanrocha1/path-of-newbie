@@ -1,6 +1,7 @@
 /* Build: the drawing, the inventory and the numbers. */
 @scope (.poe2) to (.poe2-native) {
   mark {
+    font: var(--poe2-letter-2);
     display: inline-grid;
     flex: none;
     place-items: center;
@@ -9,7 +10,6 @@
     border-radius: 50%;
     background: var(--poe2-accent);
     color: var(--poe2-ink);
-    font: 750 14px var(--poe2-font);
   }
   .lit {
     position: relative;
@@ -49,37 +49,11 @@
     mask-composite: intersect;
     pointer-events: none;
   }
-  /* Over before the row of the numbers, whose last button stands under it. */
-  .build > .class-art {
-    width: min(39%, 420px);
-  }
   .character-top {
     padding: var(--poe2-space-4) var(--poe2-gutter) 0;
   }
-  .two-sides {
-    display: grid;
-    grid-template-columns: minmax(0, 560px) minmax(0, 1fr);
-    gap: var(--poe2-space-4) var(--poe2-space-5);
-    margin: var(--poe2-space-2) var(--poe2-gutter) 0;
-  }
-  .two-sides > * {
-    min-width: 0;
-  }
-  .two-sides > div {
-    max-width: 560px;
-  }
   .character-top > .check-up {
     margin-top: var(--poe2-space-2);
-  }
-  /* The numbers, the pieces and the resistances fit one screen of 900 px. */
-  .build .inventory {
-    grid-template-rows: 80px 108px 80px;
-  }
-  .build :is(.ring1, .ring2) {
-    height: 80px;
-  }
-  .build .equipment-line {
-    margin-bottom: var(--poe2-space-1);
   }
   .screen-title h1 {
     margin: var(--poe2-space-1) 0 0;
@@ -94,51 +68,9 @@
   .character-top > .screen-title {
     margin-bottom: var(--poe2-space-3);
   }
-
-  .equipment-line {
-    display: flex;
-    align-items: center;
-    gap: var(--poe2-space-3);
-    flex-wrap: wrap;
-    min-height: 36px;
-    margin-bottom: var(--poe2-space-2);
-    color: var(--poe2-muted);
-  }
-  .equipment-line i {
-    flex: 1;
-    height: 1px;
-    background: var(--poe2-line);
-  }
-  .equipment-line > span {
-    display: flex;
-    flex: none;
-    align-items: center;
-  }
-  .equipment-line b,
-  .equipment-line span > span {
-    margin-left: var(--poe2-space-3);
-  }
-  .equipment-line button {
-    margin-left: var(--poe2-space-1);
-    padding: 4px var(--poe2-space-1);
-  }
-  .set-picker {
-    min-width: 150px;
-    max-width: 190px;
-    height: 36px;
-    padding-block: 0;
-    text-overflow: ellipsis;
-  }
-  .equipment-line > :is(.choices, h2):first-child + * {
-    margin-left: auto;
-  }
-  .equipment-line .on {
-    color: var(--poe2-hot);
-  }
-
   .unknown {
+    font: var(--poe2-letter-2);
     color: var(--poe2-muted);
-    font-size: 14px;
     font-weight: 400;
   }
   .sync-line {
@@ -168,9 +100,6 @@
 /* No room for two sides: one under the other. The drawing would sit behind the words, so it steps
    back. */
 @container panel (max-width: 900px) {
-  .poe2 .two-sides {
-    grid-template-columns: minmax(0, 1fr);
-  }
   .poe2 :is(.character, .intro-screen) > .class-art {
     opacity: 0.25;
   }
@@ -204,16 +133,8 @@
     max-width: 50cqw;
   }
   .poe2 .screen-title h1 {
+    font: var(--poe2-title-3);
     max-width: 210px;
-    font-size: 28px;
-  }
-  .poe2 .equipment-line {
-    flex-wrap: wrap;
-  }
-  .poe2 .equipment-line .set-picker {
-    flex: 1 0 100%;
-    order: 1;
-    max-width: none;
   }
   .poe2 .sync-line {
     flex-wrap: wrap;

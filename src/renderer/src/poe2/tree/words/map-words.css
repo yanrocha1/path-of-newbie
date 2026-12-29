@@ -1,0 +1,28 @@
+/* The names of a map, over its canvas (draw-words.ts). */
+.map-words {
+  position: absolute;
+  inset: 0;
+  overflow: clip;
+  pointer-events: none;
+  transition: opacity 180ms ease-out;
+}
+/* The map gets closer or farther (words-away.ts). */
+.map-words[data-away] {
+  opacity: 0;
+  transition-duration: 110ms;
+}
+:root[data-poe2-motion='off'] .map-words {
+  transition: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .map-words {
+    transition: none;
+  }
+}
+/* Not what a map asks of its own canvas, as to fade at its edges. */
+.poe2 .map-words .map-names.map-names > canvas {
+  mask: none;
+  position: absolute;
+  top: 0;
+  left: 0;
+}

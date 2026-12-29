@@ -16,7 +16,7 @@ export const ptPaths = {
   pathKeep: 'Guardar',
   pathKept: 'Guardado em Minhas builds.',
   pathKeptShort: 'Guardado',
-  pathNowInUse: 'Em uso em Jogando, Build, Árvore e Compras.',
+  pathNowInUse: 'Em uso em Jogando, Build, Árvore e O que melhorar.',
   pathBack: 'Voltar ao original',
   pathNotUsed: 'Não deu para usar este caminho agora. Nada mudou.',
   pathNotDone: 'Não deu certo agora. Tente de novo.',

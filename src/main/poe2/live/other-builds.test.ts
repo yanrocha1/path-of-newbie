@@ -147,6 +147,7 @@ function others() {
     selectPhase: async () => {},
     swapItem: async () => ({ data: {} }),
     swapItems: async () => ({ stats: null, unread: [] }),
+    fitAttributes: async () => ({}),
     putAside: async () => void order.push('beside'),
     takeBack: async () => order.push('back') > 0,
     read: async (reading: (send: () => Promise<object>) => unknown) =>

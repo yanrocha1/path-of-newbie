@@ -115,6 +115,8 @@ export type AtlasPackage = {
   readonly version: string
   /** The game's language, not the app's: `en`, `pt-BR`. */
   readonly language: string
+  /** Of what the points do, when it is another. */
+  readonly textLanguage?: string
   readonly source: string
   readonly trees: readonly AtlasPackageTree[]
   readonly routes: readonly AtlasRoute[]
@@ -136,6 +138,8 @@ export type AtlasNode = Poe2TreeNode & {
   readonly point: AtlasPointKind
   readonly options: readonly AtlasOption[]
   readonly requires?: string
+  /** `requires` is only the part that may show. */
+  readonly requiresMore?: true
   readonly level?: number
   readonly icon?: string
   readonly hides?: true
@@ -149,6 +153,8 @@ export type AtlasTree = Omit<Poe2CompactTree, 'nodes'> &
     /** As in `AtlasOption`. */
     readonly codeHidden?: true
     readonly language: string
+    /** Of all but the names of points and trees. */
+    readonly textLanguage: string
     readonly icon?: string
     readonly bends?: readonly AtlasBend[]
     readonly nodes: Readonly<Record<string, AtlasNode>>

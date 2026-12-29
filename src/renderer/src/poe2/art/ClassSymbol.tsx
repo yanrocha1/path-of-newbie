@@ -1,7 +1,6 @@
 import type { CSSProperties } from 'react'
 import { Icon } from '../shell/Icon'
 import { artFor, symbolUrl, type CharacterClass } from './class-art'
-import '../styles/poe2-class-symbol.css'
 
 /**
  * The symbol of a class or ascendancy, for the small places, in the colour of the text around it.

@@ -42,7 +42,7 @@ beforeEach(() => {
       }
     }
   })
-  usePoe2Preferences.setState({ language: 'en', panelHidden: false })
+  usePoe2Preferences.setState({ language: 'en', panelHidden: false, chatOpen: true })
   useCopiedItem.setState({ state: null, seen: null })
   useWindows.setState({ state: null })
   useShellPlace.setState({ tab: 'build', chatting: false })

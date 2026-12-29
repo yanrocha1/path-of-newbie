@@ -1,10 +1,6 @@
 /** The second screen and the small window over the game. */
 export const ptWindows = {
-  winTitle: 'Janelas ao lado do jogo',
-  winOpenPanel: 'Segunda tela e janelinha',
-  winSecond: 'Abrir em outra janela',
-  winSecondText:
-    'O painel para acompanhar o jogo, em letras grandes. Abre no outro monitor, se houver.',
+  winSecondText: 'Mostra só o essencial, para deixar ao lado do jogo.',
   winSecondClose: 'Fechar',
   winMini: 'Janelinha sobre o jogo',
   winMiniOn: 'Usar a janelinha',

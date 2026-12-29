@@ -5,7 +5,14 @@ import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { PICTURE_AGAIN_MS, type PictureKey } from '../../../shared/poe2/game-pictures'
-import { AWAY_MS, gamePictures, STOP_MS, TRY_AGAIN_MS, type GamePictures } from './game-pictures'
+import {
+  AWAY_MS,
+  gamePictures,
+  STOP_MS,
+  TRY_AGAIN_MS,
+  WIKI_AGAIN_MS,
+  type GamePictures
+} from './game-pictures'
 import { PICTURE_ORIGIN } from './picture-address'
 import { MOST_PICTURE_BYTES } from './picture-bytes'
 import { requestPicture } from './picture-request'
@@ -37,8 +44,9 @@ const picture = (response: ServerResponse, bytes = madeUpPng()): void => {
 }
 /** The program's own request, to a pretend site on this PC. */
 const send = (url: string, init: RequestInit): Promise<Response> => {
-  expect(url.startsWith(`${PICTURE_ORIGIN}/`)).toBe(true)
-  return fetch(url.replace(PICTURE_ORIGIN, here), init)
+  const at = [PICTURE_ORIGIN, 'https://www.poe2wiki.net'].find((one) => url.startsWith(`${one}/`))
+  expect(at).toBeDefined()
+  return fetch(url.replace(at!, `${here}/${at === PICTURE_ORIGIN ? 'game' : 'wiki'}`), init)
 }
 const open = (): GamePictures => gamePictures(folder, send, () => clock)
 const kept = (): Promise<string[]> => readdir(path.join(folder, 'game-pictures')).catch(() => [])
@@ -105,7 +113,16 @@ it.each([
   'https://example.com/a.png',
   'http://web.poecdn.com/a.png',
   'https://web.poecdn.com.example.com/a.png',
-  'https://web.poecdn.com:8443/a.png'
+  'https://web.poecdn.com:8443/a.png',
+  'https://www.poe2wiki.net/a.png',
+  'https://www.poe2wiki.net/api.php?x=/images/a/ab/Name.png',
+  'http://www.poe2wiki.net/images/a/ab/Name.png',
+  'https://poe2wiki.net/images/a/ab/Name.png',
+  'https://www.poe2wiki.net.example.com/images/a/ab/Name.png',
+  'https://www.poe2wiki.net:8443/images/a/ab/Name.png',
+  'https://me@www.poe2wiki.net/images/a/ab/Name.png',
+  'https://www.poe2wiki.net/images/a/ab/../../../Name.png',
+  'https://www.poe2wiki.net/images/a/ab/Name.svg'
 ])('never asks %s', async (address) => {
   const spy = vi.fn()
   expect(await requestPicture(address, spy, new AbortController().signal)).toEqual({
@@ -222,7 +239,10 @@ it.each([401, 403, 429, 503])('stops everything for a day after a %i', async (st
   await pictures.get(OTHER)
   const held: ServerResponse[] = []
   answer = (_request, response) => void held.push(response)
-  const all = KEYS.filter((key) => key !== OTHER).map((key) => pictures.get(key))
+  // A unique would go on to its base, which another site may have.
+  const all = KEYS.filter((key) => key !== OTHER && !key.startsWith('unique:')).map((key) =>
+    pictures.get(key)
+  )
   await vi.waitFor(() => expect(held).toHaveLength(4))
   held[0]!.writeHead(status).end()
   // Those on the way end too, and the ones in line never leave.
@@ -298,4 +318,45 @@ it('erases the oldest when the folder is full', async () => {
     bytes.length * 3
   )
   expect(await readFile(path.join(place, names[2]!))).toEqual(bytes)
+})
+
+/** Only the wiki has these: a stone, and the drawing of a skill. */
+const STONE: PictureKey = 'gem:Amplification'
+const SKILL: PictureKey = 'gem:Anchor Drop'
+const placesAsked = (): (string | undefined)[] => asked.map(({ url }) => url?.split('/')[1])
+
+it('asks the wiki once for each person, by the name of the app, and says which one is a square', async () => {
+  const first = await open().get(SKILL)
+  expect(first).toMatch(/^data:image\/png;base64,[\w+/=]+#skill$/)
+  expect(await open().get(SKILL)).toBe(first)
+  expect(await open().get(STONE)).not.toContain('#')
+  expect(placesAsked()).toEqual(['wiki', 'wiki'])
+  expect(asked[0]!.headers['user-agent']).toBe('PathOfNewbie/1.0 (game pictures)')
+})
+
+it('does not insist with the wiki, also after the app is closed', async () => {
+  answer = (_request, response) => response.writeHead(404).end()
+  expect(await open().get(STONE)).toBeNull()
+  answer = (_request, response) => picture(response)
+  clock += WIKI_AGAIN_MS - 1
+  expect(await open().get(STONE)).toBeNull()
+  expect(asked).toHaveLength(1)
+  clock += 1
+  expect(await open().get(STONE)).not.toBeNull()
+})
+
+it('goes on with the game’s own site when the wiki refuses', async () => {
+  answer = (_request, response) => response.writeHead(403).end()
+  expect(await open().get(STONE)).toBeNull()
+  answer = (_request, response) => picture(response)
+  expect(await open().get(SKILL)).toBeNull()
+  expect(await open().get(KEY)).not.toBeNull()
+  expect(placesAsked()).toEqual(['wiki', 'game'])
+})
+
+it('shows the base of a unique whose picture did not come', async () => {
+  answer = (request, response) =>
+    request.url?.includes('AkosAnswer') ? response.writeHead(404).end() : picture(response)
+  expect(await open().get("unique:Ako's Answer")).not.toBeNull()
+  expect(asked).toHaveLength(2)
 })

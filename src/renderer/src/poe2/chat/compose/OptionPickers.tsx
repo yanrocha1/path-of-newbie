@@ -10,11 +10,13 @@ import type {
 import { freeModelChoices, freeModelLearns } from '../../../../../shared/poe2/free-models'
 import { aiLabel } from '../../ai/ai-label'
 import { keySnapshot } from '../../api-keys/key-snapshot'
+import { useActiveAccount } from '../../accounts/accounts-store'
 import { AiLogo } from '../../ai/AiLogo'
 import type { AiEntry } from '../../ai/ai-registry'
 import { useText, type TextKey } from '../../i18n/use-text'
 import type { ModelSearch } from '../use-launch-options'
 import { AiChoice } from './AiChoice'
+import { claudeSnapshot, waitsForVersion } from './claude-snapshot'
 import { PickerPartsContext } from './picker-parts'
 
 const EFFORT_NOTES: Readonly<Record<string, TextKey>> = {
@@ -98,17 +100,22 @@ export function OptionPickers(props: {
   focusComposer: () => void
   /** Before the conversation, while the models are being looked for. */
   search?: ModelSearch | null
+  /** The open conversation. */
+  sessionId?: string
 }): React.JSX.Element {
   const { t } = useText()
+  const versions = useActiveAccount(props.ai)?.versions
   // A menu open when the models come stays open, now with them.
   const [open, setOpen] = useState(false)
-  const { ai, search = null, ...picker } = props
+  const { ai, search = null, sessionId, ...picker } = props
   const free = ai.account === 'free'
   const snapshot = free
     ? freeSnapshot(props.snapshot, t('effortUsual'))
     : ai.account === 'key'
       ? keySnapshot(props.snapshot, t('effortUsual'))
-      : props.snapshot
+      : ai.account === 'claude'
+        ? claudeSnapshot(props.snapshot, versions, sessionId)
+        : props.snapshot
   const model = snapshot.find((option) => option.category === 'model')?.kind
   if (model?.type !== 'select' || model.choices.length === 0) {
     return <OnlyAi ai={ai} search={search} open={open} onOpen={setOpen} />
@@ -137,7 +144,12 @@ export function OptionPickers(props: {
             ) : null}
           </p>
         ),
-        modelDetail: (id) => (free && freeModelLearns(id) ? t('freeModelLearnsShort') : undefined)
+        modelDetail: (id) =>
+          free && freeModelLearns(id)
+            ? t('freeModelLearnsShort')
+            : ai.account === 'claude' && waitsForVersion(model.choices, id)
+              ? t('modelVersionLater')
+              : undefined
       }}
     >
       <NativeChatSessionOptionPickers {...picker} snapshot={snapshot} defaultOpen={open} />

@@ -5,6 +5,7 @@ import type {
   Poe2AccountLimits,
   Poe2AccountsState
 } from '../../../shared/poe2/accounts'
+import type { ClaudeVersions } from '../../../shared/poe2/claude-versions'
 import type { AccountReading } from './account-reading'
 
 /** An account kept in a folder of its own, inside the app's folder. */
@@ -20,6 +21,7 @@ export type SavedAccount = {
   old?: boolean
   /** Changes with every sign-in, so an older reading no longer speaks for it. */
   signedInAt: number
+  versions?: ClaudeVersions
 }
 
 export type AccountsOfAi = {
@@ -211,7 +213,8 @@ export class Poe2Accounts {
             old: account.old === true,
             needsSignIn:
               account.old === true || account.needsSignIn || current?.reading?.signedIn === false,
-            limits: this.limits(current)
+            limits: this.limits(current),
+            ...(account.versions && { versions: account.versions })
           }
         })
       })

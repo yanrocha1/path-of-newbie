@@ -1,6 +1,7 @@
 import { HighlightMark } from '../highlight/HighlightMark'
 import { useHighlights } from '../highlight/highlight-store'
 import { useText } from '../i18n/use-text'
+import { ListRow, Rows } from '../system/Rows'
 
 /** Looks up a point's number in the conversation. */
 export function useMapNumbers(map: 'tree' | 'atlas'): (id: string | undefined) => number | null {
@@ -13,29 +14,45 @@ export function useMapNumbers(map: 'tree' | 'atlas'): (id: string | undefined) =
 
 export type PlanPoint = { key: string; number: number | null; title: string; detail?: string }
 
-export function PlanList({ points }: { points: readonly PlanPoint[] }): React.JSX.Element {
+export function PlanList(props: {
+  title: string
+  points: readonly PlanPoint[]
+}): React.JSX.Element {
   return (
-    <div className="plan">
-      {points.map((point) => (
-        <div key={point.key}>
-          {point.number === null ? <i /> : <HighlightMark number={point.number} />}
-          <div>
-            {point.title}
-            {point.detail ? <small>{point.detail}</small> : null}
-          </div>
-        </div>
-      ))}
-    </div>
+    <section className="mr-part">
+      <h3>{props.title}</h3>
+      <Rows label={props.title}>
+        {props.points.map(({ key, number, title, detail }) => (
+          <ListRow
+            key={key}
+            picture={
+              number === null ? <i className="mr-missing" /> : <HighlightMark number={number} />
+            }
+            title={title}
+            text={detail}
+          />
+        ))}
+      </Rows>
+    </section>
   )
 }
 
 export function MapLegend(): React.JSX.Element {
   const { t } = useText()
   return (
-    <div className="legend">
-      <span className="on">{t('legendPlaced')}</span>
-      <span className="next">{t('legendChat')}</span>
-      <span className="planned">{t('legendGoal')}</span>
-    </div>
+    <ul className="mr-key">
+      <li>
+        <i data-is="on" />
+        {t('legendPlaced')}
+      </li>
+      <li>
+        <i data-is="next" />
+        {t('legendChat')}
+      </li>
+      <li>
+        <i data-is="later" />
+        {t('legendGoal')}
+      </li>
+    </ul>
   )
 }

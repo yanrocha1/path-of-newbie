@@ -193,7 +193,7 @@ async function hover(name: number): Promise<void> {
     .querySelector<HTMLElement>(`.point-keys [data-point="${name}"]`)
     ?.focus({ preventScroll: true })
   await pause()
-  const canvas = document.querySelector('.pl-map canvas, .tree-map canvas')!
+  const canvas = document.querySelector('.pl-map canvas, .mr-map canvas')!
   const { left, top, width, height } = canvas.getBoundingClientRect()
   const place = { clientX: left + width / 2, clientY: top + height / 2, bubbles: true }
   canvas.dispatchEvent(new PointerEvent('pointermove', { ...place, pointerType: 'mouse' }))

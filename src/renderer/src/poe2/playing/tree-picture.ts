@@ -23,7 +23,7 @@ const MOST_ZOOM = 3
 /** With nothing moving for this long, the tree is drawn again, sharp. */
 const STOPPED_MS = 120
 const WHOLE: Size = { width: 1600, height: 1600 }
-const NO_MARKS: TreeMarks = { chosen: null, under: null, names: false, isUnlit: true }
+const NO_MARKS: TreeMarks = { chosen: null, under: null, isUnlit: true }
 /** The tree is drawn in strips, one at each frame, so that no frame waits for all of it. */
 const STRIPS = 18
 const STRIPS_A_FRAME = 1

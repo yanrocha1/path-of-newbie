@@ -49,6 +49,7 @@ export type TreeScene = {
   trials: readonly TreePoint[]
   /** The tree in squares, so that a frame draws only those it shows. */
   cells: readonly SceneCell[]
+  lines: readonly TreeLine[]
   backdrop: TreeBackdrop
   /** The whole tree, and the part the build uses. */
   all: Box & { round?: boolean }
@@ -184,13 +185,15 @@ export function sceneOf(
   const planned = points.filter((point) => point.planned && !point.marked)
   const shown = [...marked, ...planned]
   const all = boxOf(points)
+  const lines = linesBetween(byId, bends)
   return {
     points,
     byId,
     marked,
     planned,
     trials: points.filter((point) => point.trial),
-    cells: cellsOf(points, linesBetween(byId, bends)),
+    cells: cellsOf(points, lines),
+    lines,
     backdrop,
     all,
     used: shown.length > 1 ? boxOf(shown) : all

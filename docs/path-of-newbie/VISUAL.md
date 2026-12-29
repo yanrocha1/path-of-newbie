@@ -340,22 +340,28 @@ A primeira tela cabe inteira: o nome sobre a pintura da classe, os nove números
 
 ## Árvore e Atlas
 
-![Árvore](visual/040/final/arvore-1440.webp)
-![Atlas](visual/040/final/atlas-1440.webp)
+![Árvore](visual/telas/arvore-1440.webp)
+![Atlas](visual/telas/atlas-1440.webp)
 
-A árvore usa a arte do jogo (`art/game-art`). A legenda e os botões ficam numa faixa no pé do mapa, fora do desenho.
+À esquerda a foto aprovada, à direita o app. As duas usam o mesmo molde, `map-room/MapRoom.tsx`: o mapa é a tela inteira, e por cima dele ficam o título, a coluna do ponto à direita e a faixa embaixo. Tela em pé ou estreita: uma parte embaixo da outra.
+
+- O mapa se ajeita no espaço livre entre as partes (`use-free.ts`), e o próximo ponto nunca abre embaixo de uma delas.
+- A roda do mouse dá zoom só com o cursor no mapa; na coluna, ela rola a coluna.
+- **Três pontos** ao lado do título guardam o que não é de todo dia. Eles abrem a lista na própria coluna, porque ali cabe a rota inteira com explicação.
+- **Árvore**: o título diz quanto falta. "Você" e "Objetivo" trocam o que a coluna mostra. A legenda fica na faixa, e o conjunto 1 e o 2 têm sempre a forma e o número.
+- **Atlas**: uma tela só para a árvore principal e as das mecânicas (`atlas/main/AtlasRoom.tsx`), e a faixa troca de uma para outra. No ponto com opções, a recomendada fica em brasa; até quatro aparecem na ordem do jogo, e com mais elas ficam em "Ver as outras".
+- Caminho feito em creme, trecho até o próximo em brasa, o que falta em tracejado. No Atlas, só os três seguintes têm número.
 
 **A ordem da ascensão** é um detalhe, e nunca um destaque: um número pequeno ao lado da moldura de cada ponto da build, sem fundo nem bolinha, para não parecer o próximo ponto da árvore. Só o próximo a pegar fica em brasa, e o que já foi pego vira um visto apagado. Com o mapa longe, o número que não cabe ao lado se afasta com uma linha fina. Onde a build não diz a ordem, não há número. A ordem mora só em `src/shared/poe2/live/ascendancy-order.ts`, e a IA lê a mesma.
 
 **Pontos principais** são só etiquetas com os nomes, separadas por tipo, sempre na mesma ordem: Keystones, Dano, Defesa, Mana e recursos, Velocidade, Minions, Controle, Habilidades e Outros. Só aparece o tipo que a build tem.
 
-- No topo, o número grande; na mesma linha, em duas linhas discretas, atributos, joias e quantos pontos são novos.
+- Fica em **Objetivo**, na coluna. No topo, quantos pontos; ao lado, em linhas discretas, atributos, joias e quantos pontos são novos.
 - Cada tipo tem um símbolo, um nome curto e uma cor, no símbolo, no traço da etiqueta e na luz da árvore. Os três moram em `tree/point-kinds.ts`. A cor nunca vem sozinha.
 - Nenhuma descrição na coluna: o que o ponto faz está na dica, que abre dentro da coluna para não tapar o ponto aceso na árvore.
 - Clicar na etiqueta leva a árvore até o ponto. O nome do tipo acende todos os pontos dele e escurece o resto; clicar de novo desfaz.
 - O pontinho de brasa marca o que é novo, só quando os novos são a menor parte.
 - `tree/fit-labels.ts` reparte a altura: uma linha por grupo e as que sobrarem a partir do primeiro. O resto fica no **+N**, que abre ali mesmo. Com 130 pontos cabe sem rolar em 1440 × 900.
-- No notebook a coluna fica sob a árvore, em duas colunas, com até três linhas por grupo.
 
 A regra dos grupos mora só em `tree/point-group.ts`, e o teste ao lado guarda a tabela de todos os pontos.
 
@@ -363,9 +369,7 @@ A regra dos grupos mora só em `tree/point-group.ts`, e o teste ao lado guarda a
 ![Um tipo aceso](visual/042/lateral-da-arvore/tipo-aceso-1440-pt.webp)
 ![Pontos principais no nível 12](visual/042/lateral-da-arvore/nivel-12-1440-pt.webp)
 
-**Meu personagem** segue o mesmo jeito. No topo, o número grande dos pontos usados, com "Corrigir" e a ascendência em duas linhas discretas. O próximo ponto é a única coisa grande. Os números ficam em duas colunas curtas, com os nomes curtos da aba Jogando. O que eles contam está na dica. Destino é uma frase, com o resto menor embaixo.
-
-![Meu personagem](visual/042/junta-4/arvore-ao-vivo-1440x900.webp)
+**Meu personagem** fica em **Você**: o próximo ponto, o que vem depois dele e a conta de pontos no pé. A correção do número, os números do personagem e o destino ficam nos três pontos.
 
 ## O que melhorar e Navegador
 

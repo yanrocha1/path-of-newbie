@@ -1,6 +1,15 @@
-import type { AtlasShownStep, AtlasTree } from '../../../../../shared/poe2/atlas'
+import { pointsUsed, type AtlasShownStep, type AtlasTree } from '../../../../../shared/poe2/atlas'
 import { RECOMMENDED_CHOICES } from '../../../../../shared/poe2/atlas-tools/recommended-order'
 import { changeAtlas, placePath, treeProgress } from '../atlas-progress'
+
+/** The points that cost one: of these, or of the whole tree. */
+export const paidPoints = (
+  tree: AtlasTree,
+  ids: readonly number[] = Object.keys(tree.nodes).map(Number)
+): readonly number[] => ids.filter((id) => pointsUsed(tree, [id]) > 0)
+
+export const isWholeTree = (now: { tree: AtlasTree; placed: readonly number[] }): boolean =>
+  paidPoints(now.tree).every((id) => now.placed.includes(id))
 
 /** What the person will have in a point: their own choice before the route's. */
 export function optionOf(

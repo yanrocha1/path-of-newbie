@@ -98,7 +98,6 @@ export const ptLive = {
   liveUnseen: 'Outro personagem',
 
   liveMine: 'Meu personagem',
-  liveTarget: 'Destino',
   liveView: 'O que a árvore mostra',
   liveSpent: 'pontos usados',
   liveSpentOne: 'ponto usado',
@@ -114,8 +113,6 @@ export const ptLive = {
   livePlanLeftOne: 'Na ordem da build, falta 1 ponto até o seu nível.',
   livePlanNext: 'Os próximos começam no nível {n}.',
   liveNextFor: 'Para a fase {phase}.',
-  liveMissing: 'Faltam {n} pontos para esta fase.',
-  liveMissingOne: 'Falta 1 ponto para esta fase.',
   liveMissingAscendancy: 'E {n} de ascendência.',
   liveOnlyAscendancy: 'Nesta fase só faltam os pontos de ascendência.',
   liveArrived: 'Você já tem todos os pontos desta fase.',

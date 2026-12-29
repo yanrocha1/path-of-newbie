@@ -54,6 +54,19 @@ export function doubtWords({ t }: Pick<Poe2Texts, 't'>, state: LiveState | null)
   return state?.missing ? t(state.missing === 'beginning' ? 'liveNoBeginning' : 'liveGap') : null
 }
 
+/** The same doubt in one short line, for beside the number it is about. Null once the person said how
+ *  many they have, unless the app stopped seeing the game. */
+export function shortDoubt(text: Pick<Poe2Texts, 't'>, state: LiveState): string | null {
+  const { character, missing, question } = state
+  const trouble = troubleWords(text, state)
+  if (trouble || character?.said !== undefined || character?.marked !== undefined) {
+    return trouble
+  }
+  return question
+    ? text.t('liveAskText')
+    : missing && text.t(missing === 'beginning' ? 'liveCheckBeginning' : 'liveCheckGap')
+}
+
 /** What the person's own numbers count, and where to see what the app cannot know. */
 export function ownNumbersNote(
   { t }: Pick<Poe2Texts, 't'>,

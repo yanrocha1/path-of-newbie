@@ -13,6 +13,16 @@ export function treeName(
   return kind === 'main' ? t('atlasMainTree') : name || t('atlasOtherTree', { n: at + 1 })
 }
 
+/** How many points a tree has, and of how many only where the file tells it. */
+export const pointsSaid = (
+  t: Poe2Texts['t'],
+  { points, pointsUnknown }: Pick<AtlasTree, 'points' | 'pointsUnknown'>,
+  has: number
+): string =>
+  pointsUnknown
+    ? t(has === 1 ? 'pointCountOne' : 'pointCount', { n: has })
+    : t('atlasCount', { n: has, total: points })
+
 /** The one mechanic this message asks a route for, when a button of the app wrote it, in either
  *  language; null for any other message. */
 export function treeAsked(words: string, { en, pt }: AtlasByLanguage): string | null {

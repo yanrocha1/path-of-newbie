@@ -1,28 +1,5 @@
 /* The two sets of weapons, in the colours the game gives them and with their number. */
 .poe2 {
-  /* The same shapes as system/SetMark.tsx, in the key of the tree. */
-  .tree-legend .set::before {
-    display: inline-grid;
-    place-items: center;
-    width: 20px;
-    height: 20px;
-    border: 0;
-    background: var(--poe2-set-1);
-    color: var(--poe2-set-ink);
-    font: var(--poe2-letter-1);
-    font-weight: 700;
-    clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
-  }
-  .tree-legend .set.two::before {
-    background: var(--poe2-set-2);
-    clip-path: polygon(50% 2%, 93% 26%, 93% 74%, 50% 98%, 7% 74%, 7% 26%);
-  }
-  .tree-legend .set.one::before {
-    content: '1';
-  }
-  .tree-legend .set.two::before {
-    content: '2';
-  }
   .next-set {
     display: flex;
     align-items: baseline;
@@ -234,8 +211,5 @@
     background: #f3ead8;
     color: #17120f;
     font-weight: 700;
-  }
-  .tree-legend .leaving.in-sets::before {
-    border-color: #f3ead8;
   }
 }

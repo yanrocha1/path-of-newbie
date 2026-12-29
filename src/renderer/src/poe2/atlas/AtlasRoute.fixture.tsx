@@ -32,7 +32,7 @@ const pause = (ms = 500): Promise<void> => new Promise((done) => setTimeout(done
 
 async function press(frame: ParentNode, words: string): Promise<void> {
   const button = [...frame.querySelectorAll('button')].find((one) =>
-    one.textContent?.includes(words)
+    `${one.textContent} ${one.ariaLabel}`.includes(words)
   )
   if (!button) {
     throw new Error(`No button "${words}"`)
@@ -41,8 +41,10 @@ async function press(frame: ParentNode, words: string): Promise<void> {
   await pause()
 }
 
+const openRoute = (frame: ParentNode): Promise<void> =>
+  press(frame.querySelector('.mr-words') ?? frame, 'Mais')
 const choiceIn = (frame: ParentNode): Element => {
-  const choice = frame.querySelector('.atlas-choice')
+  const choice = frame.querySelector('.ar-route')
   if (!choice) {
     throw new Error('Nothing to choose')
   }
@@ -83,12 +85,10 @@ type Shown = {
   language?: Poe2Language
   talk?: readonly Said[]
   withRoute?: boolean
-  /** The whole map in the picture, also where the panel scrolls. */
-  map?: boolean
   after?: (frame: HTMLElement) => Promise<void> | void
 }
 
-const shown = ({ language = 'pt', talk, withRoute, map, after }: Shown = {}) =>
+const shown = ({ language = 'pt', talk, withRoute, after }: Shown = {}) =>
   scene({
     language,
     tab: 'atlas',
@@ -111,9 +111,6 @@ const shown = ({ language = 'pt', talk, withRoute, map, after }: Shown = {}) =>
         await pause()
       }
       await after?.(frame)
-      if (map) {
-        frame.querySelector('.atlas-map')?.scrollIntoView({ block: 'nearest' })
-      }
       await pause(900)
     }
   })
@@ -133,8 +130,8 @@ export const start = shown()
 export const startEnglish = shown({ language: 'en' })
 export const pick = shown({
   after: async (frame) => {
+    await openRoute(frame)
     await press(choiceIn(frame), 'Quero escolher o caminho')
-    choiceIn(frame).scrollIntoView({ block: 'end' })
   }
 })
 export const talkWho = shown({ talk: WHICH })
@@ -147,7 +144,6 @@ export const talkMechanics = shown({
 })
 export const card = shown({ talk: ASKED, withRoute: true })
 export const breachInUse = shown({
-  map: true,
   talk: ASKED,
   withRoute: true,
   after: async () => {
@@ -158,7 +154,6 @@ export const breachInUse = shown({
 })
 /** Some points of it are placed already. */
 export const breachBegun = shown({
-  map: true,
   talk: ASKED,
   withRoute: true,
   after: async (frame) => {
@@ -175,10 +170,10 @@ export const breachBegun = shown({
 })
 /** The limit of the AI is over. */
 export const withoutAi = shown({
-  map: true,
   after: async (frame) => {
     useLimitTold.setState({ answers: 1 })
     await pause()
+    await openRoute(frame)
     await press(choiceIn(frame), 'Quero escolher o caminho')
     await press(choiceIn(frame), 'Ritual')
   }

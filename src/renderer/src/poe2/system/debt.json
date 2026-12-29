@@ -5,12 +5,6 @@
   "art/game-art/line-look.ts": {
     "colour": 27
   },
-  "atlas/main/draw-main-name.ts": {
-    "colour": 3
-  },
-  "atlas/main/draw-main.ts": {
-    "colour": 14
-  },
   "chat/AnswerStopped.tsx": {
     "colour": 1,
     "letter": 1
@@ -195,28 +189,6 @@
     "space": 1,
     "oldName": 1
   },
-  "styles/poe2-atlas-low.css": {
-    "letter": 5,
-    "space": 9
-  },
-  "styles/poe2-atlas-main.css": {
-    "colour": 1,
-    "letter": 9,
-    "space": 4,
-    "shadow": 1,
-    "oldName": 2
-  },
-  "styles/poe2-atlas-point.css": {
-    "letter": 17,
-    "space": 9,
-    "oldName": 5
-  },
-  "styles/poe2-atlas.css": {
-    "letter": 13,
-    "space": 9,
-    "shadow": 1,
-    "oldName": 10
-  },
   "styles/poe2-base.css": {
     "letter": 12,
     "space": 1,
@@ -365,17 +337,9 @@
     "oldName": 1
   },
   "styles/poe2-live.css": {
-    "colour": 1,
-    "letter": 10,
+    "letter": 1,
     "space": 2,
-    "oldName": 5
-  },
-  "styles/poe2-main-points.css": {
-    "colour": 5,
-    "letter": 6,
-    "space": 6,
-    "shadow": 1,
-    "oldName": 4
+    "oldName": 3
   },
   "styles/poe2-motion.css": {
     "colour": 1
@@ -400,11 +364,11 @@
     "oldName": 5
   },
   "styles/poe2-panels.css": {
-    "colour": 5,
-    "letter": 13,
-    "space": 6,
-    "shadow": 2,
-    "oldName": 9
+    "colour": 1,
+    "letter": 5,
+    "space": 4,
+    "shadow": 1,
+    "oldName": 3
   },
   "styles/poe2-parts.css": {
     "letter": 13,
@@ -453,14 +417,13 @@
     "oldName": 1
   },
   "styles/poe2-screens.css": {
-    "colour": 11,
-    "letter": 8,
-    "space": 4,
+    "letter": 5,
+    "space": 2,
     "shadow": 1,
-    "oldName": 11
+    "oldName": 5
   },
   "styles/poe2-sets.css": {
-    "colour": 8,
+    "colour": 7,
     "letter": 10,
     "space": 6,
     "corner": 1,
@@ -520,9 +483,6 @@
     "space": 1,
     "oldName": 1
   },
-  "tree/MainPointsList.tsx": {
-    "space": 1
-  },
   "tree/PointClicks.tsx": {
     "colour": 1
   },
@@ -531,9 +491,6 @@
   },
   "tree/draw-leaving.ts": {
     "colour": 3
-  },
-  "tree/draw-names.ts": {
-    "colour": 5
   },
   "tree/draw-points.ts": {
     "colour": 5

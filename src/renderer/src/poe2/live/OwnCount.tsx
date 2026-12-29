@@ -23,6 +23,7 @@ export function OwnCount(props: {
   const { t } = text
   const state = useLive((all) => all.state)
   const [typed, setTyped] = useState<string | null>(null)
+  const [wasTyped, setWasTyped] = useState(false)
   const said = state?.character?.said
   const marked = state?.character?.marked
   const points = said ?? read
@@ -44,7 +45,15 @@ export function OwnCount(props: {
     )
   )
   const fix = (
-    <button type="button" className="count-fix" onClick={() => setTyped(String(points ?? ''))}>
+    <button
+      type="button"
+      className="count-fix"
+      autoFocus={wasTyped}
+      onClick={() => {
+        setWasTyped(true)
+        setTyped(String(points ?? ''))
+      }}
+    >
       {t(points === null ? 'liveFixTell' : 'liveFix')}
     </button>
   )
@@ -76,7 +85,13 @@ export function OwnCount(props: {
             value={typed}
             onFocus={(event) => event.target.select()}
             onChange={(event) => setTyped(event.target.value.replace(/\D/g, ''))}
-            onKeyDown={(event) => event.key === 'Escape' && setTyped(null)}
+            onKeyDown={(event) => {
+              if (event.key === 'Escape') {
+                // Only this closes, and not the list it is in.
+                event.preventDefault()
+                setTyped(null)
+              }
+            }}
           />
           <button type="submit" className="primary">
             {t('liveFixSave')}

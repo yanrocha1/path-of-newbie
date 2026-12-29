@@ -7,10 +7,6 @@ const read = (file) => JSON.parse(readFileSync(path.join(import.meta.dirname, fi
 const LISTED = read('options.json').points
 const LOG_IDS = read('log-ids.json')
 const SAID_AS = { en: 'en', 'pt-BR': 'pt' }
-const HIDDEN_REST = {
-  en: 'The rest tells of the story, and is hidden.',
-  'pt-BR': 'O resto conta algo da história e está escondido.'
-}
 
 /** Each line is safe or not by the English one; with other lines in each language, all by them all. */
 function markedLines(english, own) {
@@ -29,7 +25,8 @@ function optionsOf({ options }, own) {
 
 const sentences = (lines) => lines.map(({ text }) => text.replace(/\.?$/, '.')).join(' ')
 
-function requiresOf({ requires }, own, language) {
+/** Only the game's own words: that the rest is hidden is said by the screen, in the app's language. */
+function requiresOf({ requires }, own) {
   const lines = markedLines(requires.en, requires[own])
   if (lines.length === 0) {
     return {}
@@ -39,8 +36,7 @@ function requiresOf({ requires }, own, language) {
   if (shown.length === lines.length) {
     return { requires: { text, safe: true } }
   }
-  const neutral = shown.length > 0 && `${sentences(shown)} ${HIDDEN_REST[language]}`
-  return { requires: { text, ...(neutral ? { neutral } : {}) } }
+  return { requires: { text, ...(shown.length > 0 ? { neutral: sentences(shown) } : {}) } }
 }
 
 /** `game` is the point's own name in English and, when known, the id it has in the log. */
@@ -74,6 +70,6 @@ export function withOptions(point, language, game) {
     ...(point.kind === 'choice' && options.length === 0 ? { kind: 'notable' } : {}),
     log,
     ...(options.length > 0 ? { options } : {}),
-    ...requiresOf(listed, own, language)
+    ...requiresOf(listed, own)
   }
 }

@@ -21,5 +21,6 @@ export const inBuildToChoose = inApp({
   }
 })
 export const inTree = inApp({ tab: 'tree', isNew: true })
+export const inAtlas = inApp({ tab: 'atlas', isNew: true })
 export const inShopping = inApp({ tab: 'shop', isNew: true })
 export const inPlaying = inApp({ tab: 'playing', isNew: true })

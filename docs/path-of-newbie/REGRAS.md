@@ -172,6 +172,7 @@ Valem para as pessoas e para as IAs.
   - só fala de peça rara em que um número manda. Provado em escudo de energia total, com a qualidade igualada a 20%: peito, capacete e bota de 30% de velocidade. Luva, arma física, armadura e evasão não foram provadas: precisam de anúncios de quatro buscas em dois dias, e a certeza é sempre baixa. Anel, amuleto, adaga de habilidade e peça com linha que faz preço sozinha: "não sei";
   - **uma busca não prova a si mesma**: ao medir, a busca inteira fica de fora. Com vizinhos da mesma busca, o erro parece bem menor do que é;
   - sozinha, tem confiança baixa e nunca dá preço para anunciar. Se ela e a busca discordam mais de duas vezes, não há valor único: a confiança é baixa e a faixa mostra as duas;
+  - quando os anúncios em volta são todos de mais de 12 horas atrás, só o topo da faixa sobe, 1,6 vez: do dia 28 para o 29 o peito e a bota caros foram pedidos bem acima da curva. O valor do meio não muda;
   - anúncio há mais de três dias no ar não puxa o valor para cima. Se só há desses, o mais barato deles é o teto;
   - a curva que vem com o app só vale por quatro dias depois de cada anúncio lido, que é o que foi medido. O preço fica em Divine e segue o câmbio do dia.
 - **Anúncios já vistos** (`src/main/poe2/price-curve`, arquivo `poe2-seen-ads.json`): só o que a busca de um item copiado já leu, sem nenhuma consulta a mais. Guarda a peça, o preço e o câmbio da hora, nunca o vendedor nem o código do anúncio. Só da liga atual, até 14 dias e 1.500 anúncios, e nada sai do computador.

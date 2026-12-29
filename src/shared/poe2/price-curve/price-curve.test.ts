@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest'
 import { CURRENT_TRADE_LEAGUE } from '../trade'
 import { bothValues, type LiveValue } from './both-values'
-import { curveValue, PROVEN_MS, type CurveValue } from './curve'
+import { curveValue, PROVEN_MS, TOP_OF_ANOTHER_DAY, type CurveValue } from './curve'
 import { bySearch, typical } from './curve-measure.test-support'
 import { boughtPieces } from './curve-table.test-support'
 import { realPoints } from './real-ads.test-support'
@@ -46,6 +46,16 @@ it('says that it does not know outside what the ads cover', () => {
   expect(of('gloves es', 245)).toBe('unknown')
   expect(of('body ar', 950)).toBe('unknown')
   expect(of('body es', 950)).toBe('value')
+})
+
+it('leaves more room above, and only above, when all it knows is of another day', () => {
+  const at = (now: number) => curveValue(points, { curve: 'boots es 30', value: 370 }, now)
+  const [today, later] = [at(LAST), at(LAST + 20 * 60 * 60_000)]
+  if (today.is !== 'value' || later.is !== 'value') {
+    throw new Error('The curve does not know the boots')
+  }
+  expect(later.high / today.high).toBeCloseTo(TOP_OF_ANOTHER_DAY)
+  expect([later.low, later.middle]).toEqual([today.low, today.middle])
 })
 
 it('comes with the app only while it was measured to hold, and only in its league', () => {

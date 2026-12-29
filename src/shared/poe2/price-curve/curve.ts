@@ -67,6 +67,10 @@ const UNPROVEN_DAYS = 2
 const UNPROVEN_MISS = 1.5
 /** What was measured: from four days on, nobody knows how far prices went. */
 export const PROVEN_MS = 4 * 24 * HOUR
+/** Told only by ads of another day, 19 in 20 of what was asked next was under the top raised this much.
+ *  Too low is the worst mistake; the middle stays, for it was near what was paid. */
+const FROM_ANOTHER_DAY_MS = 12 * HOUR
+export const TOP_OF_ANOTHER_DAY = 1.6
 /** One not sold for days asks too much. */
 const weightOf = ({ hours }: CurvePoint): number =>
   hours === null || (hours >= 24 && hours <= 72) ? 0.7 : hours < 24 ? 1 : 0.35
@@ -204,7 +208,7 @@ export function curveValue(
     is: 'value',
     low: middle / band,
     middle,
-    high: middle * band,
+    high: middle * band * (now - newest > FROM_ANOTHER_DAY_MS ? TOP_OF_ANOTHER_DAY : 1),
     certainty:
       !isProven || now - newest > PROVEN_MS || typicalMiss > MEDIUM_MISS || band > MEDIUM_BAND
         ? 'low'

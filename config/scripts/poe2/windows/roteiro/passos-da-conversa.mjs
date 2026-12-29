@@ -182,7 +182,9 @@ export async function passosDaConversa({ tela, eu, passo, pronto }) {
       conferir(!respostas[0].recusou, respostas[0].texto.slice(0, 200))
       await eu.aba('atlas')
       await tela.apertar('.ar-trees button', /^Breach/)
-      conferir(/Rota da prova/.test(await texto('main')), 'a rota não entrou no Atlas')
+      // O nome da rota fica nos três pontos da árvore.
+      await tela.apertar('main button', /^Mais$/)
+      conferir(/Rota da prova/.test(await texto('.ar-more')), 'a rota não entrou no Atlas')
       for (const largura of Object.keys(TAMANHOS)) {
         await tamanho(largura)
         await foto(`${largura}-atlas`)
@@ -194,7 +196,8 @@ export async function passosDaConversa({ tela, eu, passo, pronto }) {
     if (!botao) throw new Error('a conversa não mostra o Desfazer da rota')
     botao.click(); await wait(1500)
   `)
-      conferir(!/Rota da prova/.test(await texto('main')), 'a rota continua em uso')
+      const mais = await texto('.ar-more')
+      conferir(mais !== '' && !/Rota da prova/.test(mais), 'a rota continua em uso')
     },
     ['conversa']
   )

@@ -10,8 +10,9 @@ import { Field } from '../system/Field'
 import { BringAnswers } from './BringAnswers'
 import { BringDrop, BringLink } from './BringForm'
 import { closeGuide, noButton, wentOutside } from './bring-guide'
-import { useBring, type Line, type Say, type Wait } from './bring-state'
+import { useBring, type Say, type Wait } from './bring-state'
 import { answerBring, askAboutBuild, closeBring } from './bring-store'
+import { saidNow } from './said-now'
 import { BuildCame } from './BuildCame'
 import { NextStep } from './NextStep'
 
@@ -26,22 +27,6 @@ const HOW: ReadonlySet<Say['key']> = new Set<Say['key']>([
   'bringDrag'
 ])
 const TAKES_FILES: ReadonlySet<Wait> = new Set<Wait>(['link', 'later', 'guide', 'offline', 'page'])
-
-/** The guide opened again, or did not: what was said of it before no longer holds. */
-const ANEW: ReadonlySet<Say['key'] | undefined> = new Set<Say['key']>([
-  'bringHere',
-  'bringOutside',
-  'bringOffline'
-])
-
-/** What the app has to say now: all since the person last did something. */
-function saidNow(lines: readonly Line[]): readonly Say[] {
-  const last = lines.findLastIndex(({ who }) => who === 'me')
-  const anew = lines.findLastIndex((line) => line.who === 'app' && ANEW.has(line.says[0]?.key))
-  return lines
-    .slice(Math.max(last + 1, anew, 0))
-    .flatMap((line) => (line.who === 'app' ? line.says : []))
-}
 
 function Said({ says }: { says: readonly Say[] }): React.JSX.Element {
   const { t } = useText()

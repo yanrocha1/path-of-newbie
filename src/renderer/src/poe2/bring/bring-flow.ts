@@ -12,8 +12,8 @@ export function begin(lines: readonly Line[], behind: Talk | null = null): void 
 
 const SETTLED: ReadonlySet<Wait> = new Set<Wait>(['link', 'later', 'next'])
 /** Something of the person's would be lost with it. */
-export const holdsMore = ({ open, wait, tray, changed }: Talk): boolean =>
-  open && (!SETTLED.has(wait) || tray.length > 0 || changed !== null)
+export const holdsMore = ({ open, wait, tray, changed, unseen }: Talk): boolean =>
+  open && (unseen || !SETTLED.has(wait) || tray.length > 0 || changed !== null)
 
 /** It still waits for the person. The level is asked of one build, and the game may have told it. */
 export function isWaiting(talk: Talk): boolean {
@@ -29,17 +29,28 @@ export function isWaiting(talk: Talk): boolean {
   )
 }
 
+/** The one that waits for the person: when the last is over, the one that was behind it. */
+export const waitingTalk = (talk: Talk): Talk | null =>
+  isWaiting(talk) ? talk : talk.behind && waitingTalk(talk.behind)
+
+const isOnScreen = (): boolean => useShellPlace.getState().bringing && useBring.getState().open
+
 /** On the screen, or left for later with something in it. */
-export const isGoingOn = (): boolean => {
-  const talk = useBring.getState()
-  return talk.open && (useShellPlace.getState().bringing || isWaiting(talk))
+export const isGoingOn = (): boolean => isOnScreen() || waitingTalk(useBring.getState()) !== null
+
+/** Shows what was going on, as it was; false when there is nothing. */
+export function goBackToIt(): boolean {
+  const talk = isOnScreen() ? useBring.getState() : waitingTalk(useBring.getState())
+  if (talk) {
+    useBring.setState(talk)
+    showBring()
+  }
+  return talk !== null
 }
 
 /** The one way in for whatever brings a build: what was going on is never begun again. */
 export function goOnOrBegin(): void {
-  if (isGoingOn()) {
-    showBring()
-  } else {
+  if (!goBackToIt()) {
     begin([])
   }
 }
@@ -47,10 +58,9 @@ export function goOnOrBegin(): void {
 /** For what is done to a kept build from its own screen: what waited comes back after it. */
 export function beginBeside(): void {
   const { written: _w, asking: _a, askedAlone: _l, ...talk } = useBring.getState()
-  if (useShellPlace.getState().bringing && talk.open) {
-    return
+  if (!isOnScreen()) {
+    begin([], waitingTalk(talk))
   }
-  begin([], isWaiting(talk) ? talk : null)
 }
 
 /** Also back to one already going on. */
@@ -61,13 +71,48 @@ export function endBring(): void {
   useShellPlace.setState({ bringing: false })
 }
 
-// Left for a tab: what waits for the person stays as it was, and the rest is over.
-useShellPlace.subscribe((now, before) => {
-  if (before.bringing && !now.bringing && !isWaiting(useBring.getState())) {
+/** Off the screen, what waits for the person stays as it was, and the rest is over. */
+function letGo(): void {
+  if (!isWaiting(useBring.getState())) {
     useBring.setState(({ behind, wait, written }) => ({
       ...(behind ?? EMPTY),
       written: wait === 'next' ? null : written
     }))
+  }
+}
+
+/** The answers to what the person handed over, one after the other. */
+let answers: Promise<void> = Promise.resolve()
+let coming = 0
+
+/** A build handed over while another is being read waits for its turn. */
+export function answerInTurn(answer: () => Promise<void>): Promise<void> {
+  coming += 1
+  answers = answers
+    .then(isFree)
+    .then(answer)
+    .catch((error: unknown) => {
+      console.error('[poe2] what was handed over had no answer', error)
+    })
+    .then(() => {
+      coming -= 1
+      if (coming === 0 && !useShellPlace.getState().bringing) {
+        letGo()
+      }
+    })
+  return answers
+}
+
+useShellPlace.subscribe((now, before) => {
+  if (now.bringing === before.bringing) {
+    return
+  }
+  if (now.bringing) {
+    useBring.setState({ unseen: false })
+  } else if (coming > 0 && useBring.getState().open) {
+    useBring.setState({ unseen: true })
+  } else {
+    letGo()
   }
 })
 
@@ -131,7 +176,7 @@ const withoutLevel = (talk: Talk | null, of: string | null): Talk | null =>
 export function goOn(): void {
   const { build } = useBuild.getState()
   const behind = withoutLevel(useBring.getState().behind, build && ownerOf(build))
-  add({ who: 'next' }, { wait: 'next', levelOf: null, behind })
+  add({ who: 'next' }, { wait: 'next', levelOf: null, behind, unseen: false })
 }
 
 export async function take(bring: () => Promise<boolean>): Promise<void> {
@@ -142,8 +187,7 @@ export async function take(bring: () => Promise<boolean>): Promise<void> {
   }
 }
 
-/** A build that comes while another is being read would be refused without a word. */
-export async function readingEnds(): Promise<void> {
+async function isFree(): Promise<void> {
   if (!useBuild.getState().reading) {
     return
   }
@@ -155,4 +199,12 @@ export async function readingEnds(): Promise<void> {
       }
     })
   })
+}
+
+export const isReading = (): boolean => coming > 0 || useBuild.getState().reading
+
+/** A build that comes while another is being read would be refused without a word. */
+export async function readingEnds(): Promise<void> {
+  await isFree()
+  await answers
 }

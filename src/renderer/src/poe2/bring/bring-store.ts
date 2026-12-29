@@ -12,18 +12,18 @@ import { markByHand } from '../playing/live-character'
 import { ownerOf } from '../playing/live-owner'
 import { updatePreferences, usePoe2Preferences } from '../preferences/preferences-store'
 import {
+  answerInTurn,
   arrived,
   askLevel,
   begin,
   backToBuild,
   endBring,
+  goBackToIt,
   goOn,
   goOnOrBegin,
   hasBuildCome,
-  isGoingOn,
   readingEnds,
   setAside,
-  showBring,
   take,
   tellError
 } from './bring-flow'
@@ -37,8 +37,7 @@ const LAST_LEVEL = 100
 
 /** Opens the screen that brings a build. One already going on stays where it is. */
 export function startBring(): void {
-  if (isGoingOn()) {
-    showBring()
+  if (goBackToIt()) {
     return
   }
   const { setupDone, character } = usePoe2Preferences.getState()
@@ -84,16 +83,23 @@ const MOST_SHOWN = 120
 const LONE_LEVEL = /^(?:n[i\u00ed]vel|level|lvl|nv)?\.?\s*\d{1,3}$/i
 const isQuestion = (text: string): boolean => text.includes('?') || text.split(/\s+/).length > 3
 
+const inLine = new Set<string>()
+
 /** What the person wrote in one of the fields. */
 export async function answerBring(written: string): Promise<void> {
   const text = written.trim()
-  if (!text || useBuild.getState().reading) {
+  if (!text || inLine.has(text)) {
     return
   }
+  inLine.add(text)
+  add({ who: 'me', text: text.length > MOST_SHOWN ? `${text.slice(0, MOST_SHOWN)}\u2026` : text })
+  await answerInTurn(() => answerTo(text).finally(() => inLine.delete(text)))
+}
+
+async function answerTo(text: string): Promise<void> {
   const { wait } = useBring.getState()
   const link = linkInWords(text)
   const code = !link || text.startsWith('<') ? isCode(text) : false
-  add({ who: 'me', text: text.length > MOST_SHOWN ? `${text.slice(0, MOST_SHOWN)}\u2026` : text })
   if (code) {
     await take(() => importBuild(text))
   } else if (link) {
@@ -185,6 +191,10 @@ export async function bringFiles(files: readonly File[]): Promise<void> {
 async function bringFile(file: File): Promise<void> {
   goOnOrBegin()
   add({ who: 'me', text: file.name.slice(0, MOST_SHOWN) })
+  await answerInTurn(() => readFile(file))
+}
+
+async function readFile(file: File): Promise<void> {
   if (!isPage(file.name)) {
     await take(() => importDroppedBuild(file))
     return
@@ -220,7 +230,7 @@ async function bringFile(file: File): Promise<void> {
 export async function choose(choice: Choice, name: string): Promise<void> {
   if (!useBuild.getState().reading) {
     add({ who: 'me', text: name })
-    await take(() => importBuild(choice.source))
+    await answerInTurn(() => take(() => importBuild(choice.source)))
   }
 }
 

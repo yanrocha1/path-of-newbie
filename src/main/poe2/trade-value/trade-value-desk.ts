@@ -11,16 +11,12 @@ import {
   withoutRefused,
   worthOfBoth,
   type Answer,
-  type BaseFacts,
   type Checkable,
   type CopiedWorth,
   type Guess,
   type Second,
-  type TradeStats,
-  type UniqueRolls,
   type ValueSearch
 } from '../../../shared/poe2/trade'
-import type { KeptAdsDesk } from '../price-curve/kept-ads-desk'
 import { createCurveBeside, withGuess } from './curve-beside'
 import { createKeptWorth } from './kept-worth'
 import {
@@ -34,12 +30,8 @@ import {
   whyNoSearch
 } from './search-keys'
 import { answersBy, createTradeAnswers, type Asking } from './trade-answer'
-import {
-  createTradeTurns,
-  type NotAnswered,
-  type TradeTurns,
-  type TradeTurnsOutside
-} from './trade-turns'
+import { createTradeTurns, type NotAnswered, type TradeTurns } from './trade-turns'
+import type { ValueOutside } from './value-outside'
 export { KEEP_BASE_MS, KEEP_ITEM_MS } from './search-keys'
 export { STOP_MS } from './trade-turns'
 
@@ -49,21 +41,7 @@ const AFTER_FAILURE_MS = MINUTE
 /** What the trade site says of a copied item: one search and one reading for each copy, and once more by
  *  itself when those did not say enough. One copy at a time, and nothing without one. */
 export function createTradeValueDesk(
-  outside: TradeTurnsOutside & {
-    readonly stats: () => Promise<TradeStats>
-    /** What varies in each unique. */
-    readonly uniques: () => Promise<UniqueRolls>
-    /** What each base has before any mod. */
-    readonly bases?: () => Promise<BaseFacts>
-    /** What one of a currency is worth in exalted today. */
-    readonly inExalted: (currency: string) => number | null
-    /** What the person said they paid for it, as the shopping list keeps it. */
-    readonly paid?: (text: string) => Promise<Paid | null>
-    /** That is of another day. */
-    readonly hasOldRates: () => boolean
-    /** What the ads already read say of pieces with about the same number. */
-    readonly curve?: Pick<KeptAdsDesk, 'first' | 'together' | 'keep' | 'erase'>
-  },
+  outside: ValueOutside,
   /** Given when somebody else asks the site too. */
   turns: TradeTurns = createTradeTurns(outside)
 ) {

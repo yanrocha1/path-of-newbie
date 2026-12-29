@@ -245,7 +245,7 @@ export function sayWorth(worth: CopiedWorth, texts: Poe2Texts, now = Date.now())
       const say = atLeast ? sayFrom : atMost ? sayUpTo : sayRange
       const why = sayWhy(worth, texts)
       return {
-        title: atLeast ? 'worthTitle' : 'worthLike',
+        title: atLeast || atMost ? 'worthTitle' : 'worthLike',
         value: say(worth, worth.currency, texts),
         of: ofBase ? t('worthOfBase') : null,
         known: true,

@@ -59,6 +59,9 @@ import { TreeScreen } from '../screens/TreeScreen'
 import { loadKeptBuilds, watchKeptBuilds } from '../build/kept-builds'
 import { moveChats, watchChatMoves } from '../use-build/chat-moves'
 import { watchPaths } from '../paths/path-store'
+import { BringScreen } from '../bring/BringScreen'
+import { BringWaiting } from '../bring/BringWaiting'
+import { watchTalk } from '../bring/kept-talk'
 import { startBring, watchBrought } from '../bring/bring-store'
 import { SetupWizard, type SetupStep } from '../setup/SetupWizard'
 import { ChatDivider } from './ChatDivider'
@@ -165,10 +168,15 @@ function TabScreen(props: {
     return <LoneTreeScreen />
   }
   if (source === 'none') {
-    return <NoCharacterScreen onSetup={props.onSetup} />
+    return <NoCharacterScreen />
   }
   const Screen = (source === 'build' ? BUILD_SCREENS : EXAMPLE_SCREENS)[props.tab]
-  return <Screen onSetup={props.onSetup} />
+  return (
+    <>
+      {source === 'example' && props.tab === 'build' ? <BringWaiting /> : null}
+      <Screen onSetup={props.onSetup} />
+    </>
+  )
 }
 
 const setChatWidth = (chatWidth: number | null): void => updatePreferences({ chatWidth })
@@ -263,9 +271,10 @@ function Workspace(props: {
       <ShellTop
         tabs={tabs}
         tab={tab}
-        onOpen={(next) => useShellPlace.setState({ tab: next, chatting: false })}
+        onOpen={(next) => useShellPlace.setState({ tab: next, chatting: false, bringing: false })}
       />
       <ShellBar onConnectAi={chooseAi} />
+      <BringScreen />
       <div className="left-side">
         <ChatPanel onChooseAi={chooseAi} />
         <WindowsFeed />
@@ -370,7 +379,7 @@ export function Poe2Shell(): React.JSX.Element {
           firstScreenIsUp()
           if (active) {
             // The gems first: the Atlas saves what the AI reads as soon as it begins.
-            const stops = [keepAiToldOfGems(), keepAiToldOfAtlas()]
+            const stops = [keepAiToldOfGems(), keepAiToldOfAtlas(), watchTalk()]
             stopTelling = () => stops.forEach((stopOne) => stopOne())
           }
         })

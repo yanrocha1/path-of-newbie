@@ -3,12 +3,73 @@ import { forgetImportError, useBuild } from '../build/current-build'
 import { useLive } from '../playing/live-character'
 import { ownerOf } from '../playing/live-owner'
 import { useShellPlace } from '../shell/shell-place'
-import { add, EMPTY, say, useBring, type Line } from './bring-state'
+import { add, EMPTY, say, useBring, type Line, type Talk, type Wait } from './bring-state'
 
-export function begin(lines: readonly Line[]): void {
-  useBring.setState({ ...EMPTY, open: true, lines })
-  useShellPlace.setState({ chatting: true })
+export function begin(lines: readonly Line[], behind: Talk | null = null): void {
+  useBring.setState({ ...EMPTY, open: true, lines, behind })
+  showBring()
 }
+
+const SETTLED: ReadonlySet<Wait> = new Set<Wait>(['link', 'later', 'next'])
+/** Something of the person's would be lost with it. */
+export const holdsMore = ({ open, wait, tray, changed }: Talk): boolean =>
+  open && (!SETTLED.has(wait) || tray.length > 0 || changed !== null)
+
+/** It still waits for the person. The level is asked of one build, and the game may have told it. */
+export function isWaiting(talk: Talk): boolean {
+  if (talk.wait !== 'level') {
+    return holdsMore(talk)
+  }
+  const { build } = useBuild.getState()
+  return (
+    talk.open &&
+    build !== null &&
+    ownerOf(build) === talk.levelOf &&
+    !useLive.getState().game?.level
+  )
+}
+
+/** On the screen, or left for later with something in it. */
+export const isGoingOn = (): boolean => {
+  const talk = useBring.getState()
+  return talk.open && (useShellPlace.getState().bringing || isWaiting(talk))
+}
+
+/** The one way in for whatever brings a build: what was going on is never begun again. */
+export function goOnOrBegin(): void {
+  if (isGoingOn()) {
+    showBring()
+  } else {
+    begin([])
+  }
+}
+
+/** For what is done to a kept build from its own screen: what waited comes back after it. */
+export function beginBeside(): void {
+  const { written: _w, asking: _a, askedAlone: _l, ...talk } = useBring.getState()
+  if (useShellPlace.getState().bringing && talk.open) {
+    return
+  }
+  begin([], isWaiting(talk) ? talk : null)
+}
+
+/** Also back to one already going on. */
+export const showBring = (): void => useShellPlace.setState({ bringing: true, chatting: false })
+
+export function endBring(): void {
+  useBring.setState(({ behind }) => ({ ...(behind ?? EMPTY), written: null }))
+  useShellPlace.setState({ bringing: false })
+}
+
+// Left for a tab: what waits for the person stays as it was, and the rest is over.
+useShellPlace.subscribe((now, before) => {
+  if (before.bringing && !now.bringing && !isWaiting(useBring.getState())) {
+    useBring.setState(({ behind, wait, written }) => ({
+      ...(behind ?? EMPTY),
+      written: wait === 'next' ? null : written
+    }))
+  }
+})
 
 /** Says why the last build did not come, once. */
 export function tellError(): boolean {
@@ -20,9 +81,24 @@ export function tellError(): boolean {
   return error !== null
 }
 
+const NO_PHASES = { tray: [], groups: [], draft: [], drop: [], changed: null, into: null }
+
+/** What the person did to the phases, while the talk goes back to bringing others. */
+export function setAside(): Partial<Talk> {
+  const { wait, draft, drop, into, changed } = useBring.getState()
+  return {
+    draft: [],
+    drop: [],
+    groups: [],
+    changed: draft.length > 0 ? { of: into, draft, drop } : changed,
+    // Only asked about, and not answered.
+    into: wait === 'target' ? null : into
+  }
+}
+
 /** The guide beside gave what it had, and leaves its room to the build. */
 export function arrived(isKnown = false): void {
-  add({ who: 'build' }, { guide: null, tray: [], draft: [], drop: [], into: null })
+  add({ who: 'build' }, { ...NO_PHASES, guide: null })
   askLevel(isKnown)
 }
 
@@ -36,11 +112,27 @@ export function askLevel(isReopened = false): void {
   if (level) {
     goOn()
   } else {
-    add(say({ key: 'bringLevel' }), { wait: 'level' })
+    add(say({ key: 'bringLevel' }), { wait: 'level', levelOf: build && ownerOf(build) })
   }
 }
 
-export const goOn = (): void => add({ who: 'next' }, { wait: 'next' })
+/** The phases that came are let go, for the build that is in the app. */
+export function backToBuild(): void {
+  useBring.setState(NO_PHASES)
+  askLevel()
+}
+
+export const hasBuildCome = (): boolean =>
+  useBring.getState().lines.some(({ who }) => who === 'build')
+
+const withoutLevel = (talk: Talk | null, of: string | null): Talk | null =>
+  talk && (talk.wait === 'level' && talk.levelOf === of ? talk.behind : talk)
+
+export function goOn(): void {
+  const { build } = useBuild.getState()
+  const behind = withoutLevel(useBring.getState().behind, build && ownerOf(build))
+  add({ who: 'next' }, { wait: 'next', levelOf: null, behind })
+}
 
 export async function take(bring: () => Promise<boolean>): Promise<void> {
   if (await bring()) {

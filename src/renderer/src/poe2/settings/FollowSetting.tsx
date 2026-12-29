@@ -1,8 +1,5 @@
 import { useState } from 'react'
 import { FileClock, RefreshCw } from 'lucide-react'
-import { Button } from '@/components/ui/button'
-import { Switch } from '@/components/ui/switch'
-import { SettingsGroup } from '@/components/settings/section-layout/SettingsGroup'
 import { useBuild } from '../build/current-build'
 import type { NotFollowed } from '../../../../shared/poe2/followed-build'
 import {
@@ -16,7 +13,8 @@ import { TROUBLE_TEXT } from '../build/FollowPanel'
 import { useText, type TextKey } from '../i18n/use-text'
 import { usePoe2Preferences } from '../preferences/preferences-store'
 import { useIsAnswering } from '../windows/shown-chat'
-import { OptionRow, RowIcon } from './rows'
+import { Button } from '../system/Button'
+import { SettingGroup, SettingRow } from '../system/Settings'
 
 const LOCALES = { pt: 'pt-BR', en: 'en-US' } as const
 
@@ -73,19 +71,19 @@ function FileRow({ file, readAt }: { file: string; readAt: string | null }): Rea
     setAsked((await what()) ? 'answered' : 'failed')
   }
   return (
-    <OptionRow
-      icon={<RowIcon icon={FileClock} />}
-      label={file}
+    <SettingRow
+      symbol={FileClock}
+      name={file}
       text={
         <>
           {when ? t('setFollowRead', { when }) : null}
-          <span role="status" className="block">
+          <span role="status">
             {trouble ? (
-              <span className="text-destructive">{t(TROUBLE_TEXT[trouble], { file })}</span>
+              <span data-problem="">{t(TROUBLE_TEXT[trouble], { file })}</span>
             ) : differs ? (
-              <span className="text-foreground">{t('setFollowDiffers')}</span>
+              <span data-said="">{t('setFollowDiffers')}</span>
             ) : outcome ? (
-              <span className="text-foreground">{t(outcome)}</span>
+              <span data-said="">{t(outcome)}</span>
             ) : null}
           </span>
         </>
@@ -93,24 +91,17 @@ function FileRow({ file, readAt }: { file: string; readAt: string | null }): Rea
     >
       {differs ? (
         <Button
-          variant="outline-strong"
-          size="sm"
           disabled={asked === 'reading' || busy || answering}
           onClick={() => void ask(takeTheFile)}
         >
           {t('followTake')}
         </Button>
       ) : (
-        <Button
-          variant="outline-strong"
-          size="sm"
-          disabled={asked === 'reading'}
-          onClick={() => void ask(readFollowedNow)}
-        >
+        <Button disabled={asked === 'reading'} onClick={() => void ask(readFollowedNow)}>
           {t('setFollowNow')}
         </Button>
       )}
-    </OptionRow>
+    </SettingRow>
   )
 }
 
@@ -133,31 +124,27 @@ export function FollowSetting(): React.JSX.Element {
             ? 'setFollowAgain'
             : 'setFollowNoFile'
   return (
-    <SettingsGroup title={t('followTitle')}>
-      <OptionRow
-        icon={<RowIcon icon={RefreshCw} />}
-        label={t('setFollow')}
-        htmlFor="settings-follow"
+    <SettingGroup title={t('followTitle')}>
+      <SettingRow
+        symbol={RefreshCw}
+        name={t('setFollow')}
         text={
           <>
             {t('setFollowText')}
-            {state && why ? <span className="mt-1 block">{t(why)}</span> : null}
+            {state && why ? <span>{t(why)}</span> : null}
             {failed ? (
-              <span role="alert" className="mt-1 block text-destructive">
+              <span role="alert" data-problem="">
                 {t('setFollowFailed')}
               </span>
             ) : null}
           </>
         }
-      >
-        <Switch
-          id="settings-follow"
-          checked={state?.on ?? true}
-          disabled={!state}
-          onCheckedChange={(on) => void turnFollowing(on).then((done) => setFailed(!done))}
-        />
-      </OptionRow>
+        id="settings-follow"
+        on={state?.on ?? true}
+        disabled={!state}
+        onChange={(on) => void turnFollowing(on).then((done) => setFailed(!done))}
+      />
       {file ? <FileRow key={file} file={file} readAt={state?.readAt ?? null} /> : null}
-    </SettingsGroup>
+    </SettingGroup>
   )
 }

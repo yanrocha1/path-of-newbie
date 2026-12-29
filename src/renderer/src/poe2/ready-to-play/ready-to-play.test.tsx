@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { act, cleanup, render, screen, within } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { beforeEach, expect, it, vi } from 'vitest'
 import { closeBring } from '../bring/bring-store'
 import { textsIn } from '../i18n/texts'
@@ -43,7 +43,9 @@ const switches = (): Record<string, boolean> =>
     screen
       .queryAllByRole('switch', { hidden: true })
       .map((one) => [
-        document.getElementById(one.getAttribute('aria-labelledby') ?? '')?.textContent ?? '',
+        one.getAttribute('aria-label') ??
+          document.getElementById(one.getAttribute('aria-labelledby') ?? '')?.textContent ??
+          '',
         one.getAttribute('aria-checked') === 'true'
       ])
   )
@@ -57,9 +59,13 @@ const toTheStep = async (): Promise<void> => {
       <SetupWizard only={null} onDone={vi.fn()} />
     </DialogProvider>
   )
-  for (let at = 0; at < 4; at++) {
-    await press(t('next'))
+  await act(async () => screen.getByRole('button', { name: new RegExp(t('wantBot')) }).click())
+  await press(t('next'))
+  // Neither the program nor the account is there, and the bot can wait.
+  while (!document.querySelector('[data-step="bot"]')) {
+    await press(t('skip'))
   }
+  await press(t('notNow'))
   await press(t('skip'))
 }
 /** The app opens again, with what was saved. */
@@ -145,7 +151,7 @@ it('without the folder of the game: says so, offers the folder and goes on', asy
   expect(screen.getByRole('button', { name: t('liveChooseFolder') })).toBeTruthy()
   await press(t('readyGo'))
   expect(asked.filter).toHaveBeenCalledExactlyOnceWith(true)
-  expect(screen.getByRole('heading', { name: t('setupReady') })).toBeTruthy()
+  expect(screen.getByRole('heading', { name: t('setupReady').replaceAll('*', '') })).toBeTruthy()
 })
 
 it('one that fails is said, and does not hold the person', async () => {
@@ -156,16 +162,16 @@ it('one that fails is said, and does not hold the person', async () => {
   await press(t('readyGo'))
   expect(screen.getByRole('alert').textContent).toBe(t('readyFailed'))
   await press(t('readyGo'))
-  expect(screen.getByRole('heading', { name: t('setupReady') })).toBeTruthy()
+  expect(screen.getByRole('heading', { name: t('setupReady').replaceAll('*', '') })).toBeTruthy()
 })
 
 it('what the AI may do starts at today’s choice, and full access asks first', async () => {
   const asked = pretendThings()
   await toTheStep()
-  const access = within(screen.getByRole('radiogroup', { name: t('accessTitle') }))
-  const chosen = access.getByRole<HTMLInputElement>('radio', { checked: true })
-  expect(chosen.closest('label')?.textContent).toBe(t('accessAsk'))
-  await act(async () => access.getByRole('radio', { name: t('accessFull') }).click())
+  const access = screen.getByRole<HTMLSelectElement>('combobox', { name: t('accessTitle') })
+  expect(access.selectedOptions[0]?.textContent).toBe(t('accessAsk'))
+  const full = [...access.options].find(({ textContent }) => textContent === t('accessFull'))
+  await act(async () => fireEvent.change(access, { target: { value: full?.value } }))
   expect(screen.getByText(t('accessFullRisk'))).toBeTruthy()
   await press(t('accessCancel'))
   await press(t('readyGo'))
@@ -176,7 +182,7 @@ it('a free AI has no access to choose', async () => {
   pretendThings()
   updatePreferences({ ai: 'opencode' })
   await toTheStep()
-  expect(screen.queryByRole('radiogroup')).toBeNull()
+  expect(screen.queryByRole('combobox')).toBeNull()
   expect(screen.getByText(t('freeOnlyTalks'))).toBeTruthy()
 })
 

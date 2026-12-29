@@ -11,22 +11,16 @@ import {
   X,
   type LucideIcon
 } from 'lucide-react'
-import { SettingsGroup } from '@/components/settings/section-layout/SettingsGroup'
 import { useAtlasOpen } from '../../atlas/atlas-data'
 import { useText, type TextKey } from '../../i18n/use-text'
 import { tabsShown } from '../../shell/tabs'
-import { OptionRow, RowIcon } from '../rows'
+import { SettingGroup, SettingRow } from '../../system/Settings'
 
 function Keys({ keys }: { keys: readonly string[] }): React.JSX.Element {
   return (
-    <span className="flex gap-1">
+    <span className="settings-keys">
       {keys.map((key) => (
-        <kbd
-          key={key}
-          className="min-w-7 rounded-md border border-border border-b-2 bg-background px-2 py-0.5 text-center font-sans text-xs text-foreground"
-        >
-          {key}
-        </kbd>
+        <kbd key={key}>{key}</kbd>
       ))}
     </span>
   )
@@ -53,9 +47,9 @@ const WEB_KEYS: readonly Shortcut[] = [
 function KeyRows({ shortcuts }: { shortcuts: readonly Shortcut[] }): React.JSX.Element[] {
   const { t } = useText()
   return shortcuts.map(({ label, icon, keys }) => (
-    <OptionRow key={label} icon={<RowIcon icon={icon} />} label={t(label)}>
+    <SettingRow key={label} symbol={icon} name={t(label)}>
       <Keys keys={keys} />
-    </OptionRow>
+    </SettingRow>
   ))
 }
 
@@ -64,19 +58,19 @@ export function ShortcutsPage(): React.JSX.Element {
   const atlasOpen = useAtlasOpen()
   return (
     <>
-      <SettingsGroup title={t('setInApp')}>
+      <SettingGroup title={t('setInApp')}>
         <KeyRows shortcuts={APP_KEYS} />
-      </SettingsGroup>
-      <SettingsGroup title={t('keyTabs')}>
+      </SettingGroup>
+      <SettingGroup title={t('keyTabs')}>
         {tabsShown(atlasOpen).map((tab, index) => (
-          <OptionRow key={tab.id} icon={<RowIcon icon={LayoutPanelTop} />} label={t(tab.label)}>
+          <SettingRow key={tab.id} symbol={LayoutPanelTop} name={t(tab.label)}>
             <Keys keys={['Ctrl', String(index + 1)]} />
-          </OptionRow>
+          </SettingRow>
         ))}
-      </SettingsGroup>
-      <SettingsGroup title={t('keyWeb')}>
+      </SettingGroup>
+      <SettingGroup title={t('keyWeb')}>
         <KeyRows shortcuts={WEB_KEYS} />
-      </SettingsGroup>
+      </SettingGroup>
     </>
   )
 }

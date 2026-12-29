@@ -7,6 +7,8 @@ export function ScreenTitle(props: {
   above?: string
   title: string
   ember?: string
+  /** Only where the words in ember are not the last ones. */
+  after?: string
   /** For a name that is not short, or a screen that needs the height. */
   long?: boolean
   /** Over a picture, the words get a dark behind them. */
@@ -14,7 +16,7 @@ export function ScreenTitle(props: {
   /** What it gives, how much is missing, the button. */
   children?: React.ReactNode
 }): React.JSX.Element {
-  const { above, title, ember, long, overPicture, children } = props
+  const { above, title, ember, after, long, overPicture, children } = props
   return (
     <header
       className="po-title"
@@ -28,6 +30,7 @@ export function ScreenTitle(props: {
           <>
             {' '}
             <i>{ember}</i>
+            {after ? ` ${after}` : null}
           </>
         ) : null}
       </h1>

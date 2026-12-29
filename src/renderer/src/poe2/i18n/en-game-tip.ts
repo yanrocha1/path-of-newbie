@@ -2,7 +2,6 @@ import type { ptGameTip } from './pt-game-tip'
 
 export const enGameTip: Record<keyof typeof ptGameTip, string> = {
   gameLanguage: 'Game language',
-  appLanguage: 'App language',
   setGameLanguageText: 'Names and texts of items, gems and points.',
   gameLanguageMissing: 'The official Portuguese texts are not here yet. For now, in English.',
 

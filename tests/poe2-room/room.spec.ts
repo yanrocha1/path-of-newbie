@@ -51,6 +51,7 @@ async function untilFilled(page: Page): Promise<void> {
     () => {
       // Around the screen itself, the tabs and a hidden button are there from the start.
       const screen =
+        document.querySelector<HTMLElement>('.poe2 .bring-screen') ??
         document.querySelector<HTMLElement>('.poe2 main > .content') ??
         document.querySelector<HTMLElement>('.poe2 main')
       return screen

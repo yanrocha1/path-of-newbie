@@ -1,9 +1,9 @@
+import type { Poe2BroughtBuild } from '../../../../shared/poe2/build'
 import { useBrowser } from '../browser/browser-store'
-import { openPage } from '../browser/open-page'
 import { GUIDE_NAMES, guideOf, type GuideSite } from '../build/guide-links'
 import type { TextKey } from '../i18n/use-text'
-import { usePoe2Preferences } from '../preferences/preferences-store'
 import { openOutside } from '../screens/open-outside'
+import { setAside } from './bring-flow'
 import { add, say, useBring, type AppLine } from './bring-state'
 
 /** Where each guide's button is. */
@@ -21,15 +21,17 @@ function tellGuide(guide: { site: GuideSite; url: string }, outside: boolean): v
       { key: 'partsHow' },
       { key: outside ? 'bringDrag' : 'partsArrive' }
     ),
-    { wait: 'guide', page: guide.url, guide: null, noButton: false }
+    { ...setAside(), wait: 'guide', page: guide.url, guide: null, noButton: false, written: null }
   )
 }
 
 function tellOffline(guide: { site: GuideSite; url: string }): void {
   add(say({ key: 'bringOffline', params: { site: GUIDE_NAMES[guide.site] } }), {
+    ...setAside(),
     wait: 'offline',
     page: guide.url,
-    guide: null
+    guide: null,
+    written: null
   })
 }
 
@@ -55,6 +57,14 @@ function followOpening(guide: { site: GuideSite; url: string }): void {
   stopFollowing = useBrowser.subscribe(look)
 }
 
+/** The guide that was beside when the app closed. */
+export function followAgain(): void {
+  const guide = guideOf(useBring.getState().guide ?? '')
+  if (guide) {
+    followOpening(guide)
+  }
+}
+
 /** The guide opens as the person's own visit. The app reads nothing of it: it only waits for the
  *  file that the site's button gives. */
 export function openGuide(link: string, outside: boolean): boolean {
@@ -69,8 +79,6 @@ export function openGuide(link: string, outside: boolean): boolean {
   tellGuide(guide, outside)
   if (outside) {
     openOutside(guide.url)
-  } else if (usePoe2Preferences.getState().setupDone) {
-    openPage(guide.url)
   } else {
     useBring.setState({ guide: guide.url })
   }
@@ -86,7 +94,7 @@ export function tryGuideAgain(): void {
 
 export const closeGuide = (): void => useBring.setState({ guide: null })
 
-/** The guide again beside the first run, for another version of the build. */
+/** The guide again beside, for another version of the build. */
 export function reopenGuide(): void {
   const guide = guideOf(useBring.getState().page ?? '')
   if (guide) {
@@ -94,7 +102,7 @@ export function reopenGuide(): void {
   }
 }
 
-/** The page beside the talk already opened in the person's own browser. */
+/** The page beside already opened in the person's own browser. */
 export function wentOutside(): void {
   const guide = guideOf(useBring.getState().page ?? '')
   if (guide) {
@@ -117,13 +125,27 @@ export function noButton(): void {
 }
 
 export function openPageOutside(): void {
-  const { page, wait } = useBring.getState()
-  if (!page) {
-    return
-  }
-  if (wait === 'guide') {
-    openGuide(page, true)
-  } else {
+  const { page } = useBring.getState()
+  if (page) {
     openOutside(page)
+  }
+}
+
+/** The page of the phases: the one that is open, or the one their files are of. */
+const guideOfTray = (page: string | null, tray: readonly Poe2BroughtBuild[]): string | null =>
+  [page, ...tray.map(({ guide }) => guide && `https://${guide}`)].find(
+    (link) => link && guideOf(link)
+  ) ?? null
+
+export const hasGuide = (page: string | null, tray: readonly Poe2BroughtBuild[]): boolean =>
+  guideOfTray(page, tray) !== null
+
+/** Leads to the guide, for the phase that is missing. */
+export function findInGuide(): void {
+  const { page, tray } = useBring.getState()
+  const guide = guideOf(guideOfTray(page, tray) ?? '')
+  if (guide) {
+    useBring.setState({ guide: guide.url, page: guide.url, written: null })
+    requestAnimationFrame(() => document.querySelector<HTMLElement>('.guide-pane')?.focus())
   }
 }

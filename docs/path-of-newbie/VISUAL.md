@@ -223,7 +223,18 @@ export const minhaTela = defineFixture({
 
 - **Bonequinho** (`system/Bot.tsx`): fica parado. Com o mouse ou o foco do teclado no botão, toca os seis quadros uma vez, em 850 ms, e para. Enquanto responde, repete com pausa. Um novo é um `webp` em `assets/bots`, com os seis quadros de 256 px lado a lado, o primeiro parado, e a frase que o leitor de tela diz.
 - **Logo** (`shell/Brand.tsx`): o mascote atrás do mapa, em `assets/brand/mascote.webp`, com o nome escrito em texto. Toda tela usa este componente. Com o mouse em cima ele levanta os olhos e pisca, uma vez, em 920 ms. O ícone do Windows é `resources/poe2/path-of-newbie.ico`. Os outros tamanhos estão em `visual/novo/logo`.
-- **Pinturas**: estão em [visual/novo/pinturas](visual/novo/LEIA.md). Cada uma vai para `assets` junto com a sua tela, dentro do `PicturePlace`, que não mostra nada enquanto ela não chega. O catálogo lê a da forja direto dessa pasta; quando ela for para `assets`, mude o endereço lá.
+- **Pinturas**: estão em [visual/novo/pinturas](visual/novo/LEIA.md). Cada uma vai para `assets` junto com a sua tela, dentro do `PicturePlace`, que não mostra nada enquanto ela não chega. O catálogo lê a da forja direto dessa pasta; quando ela for para `assets`, mude o endereço lá. Acampamento e mesa já estão lá, em `setup/SetupScreen.tsx`.
+
+## Primeiro uso, bot, build e Ajustes
+
+![Primeiro uso](visual/telas/primeiro-uso-1440.webp)
+![Criar o bot](visual/telas/criar-bot-1440.webp)
+![Trazer a build](visual/telas/trazer-build-1440.webp)
+
+- **Primeiro uso** (`setup/SetupWizard.tsx`): três partes, Sua IA, Seu bot e Sua build. A primeira pergunta é se a pessoa quer uma IA; "Agora não" vai direto para a build. Idioma, spoilers e apelido já têm resposta e ficam no botão discreto do canto.
+- **Criar o bot** (`setup/BotStep.tsx`): oito bonecos e um nome, que começa vazio e sem sugestão. A escolha é a mesma peça de Ajustes e da conversa, `agent/BotPicker.tsx`.
+- **Trazer a build** (`bring/BringPlace.tsx`): link, arquivos, as fases em ordem de nível e o guia ao lado. É uma tela por cima das abas, não uma conversa. "Falta esta fase" só aparece quando os arquivos dizem que sobrou um intervalo de níveis entre eles (`bring/parts-ranges.ts`).
+- **Ajustes**: toda linha é `SettingRow`, `SettingOption` ou `SettingOpen`, dentro de um `SettingGroup`.
 
 ## Também vale em todas as telas
 

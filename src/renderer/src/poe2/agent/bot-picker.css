@@ -1,0 +1,37 @@
+.bot-picker {
+  --tile: calc(var(--poe2-unit) * 8.25);
+  display: grid;
+  grid-template-columns: repeat(auto-fill, var(--tile));
+  gap: var(--poe2-space-1);
+}
+.bot-picker > label {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: var(--tile);
+  border-radius: var(--poe2-corner);
+  background: var(--poe2-raised);
+  cursor: pointer;
+  transition: background-color var(--poe2-quick);
+}
+.bot-picker > label:hover {
+  background: var(--poe2-raised-hover);
+}
+.bot-picker > label:has(:checked) {
+  background: var(--poe2-leather);
+  box-shadow: var(--poe2-shadow-chosen);
+}
+.bot-picker > label:has(:focus-visible) {
+  outline: 2px solid var(--poe2-focus);
+  outline-offset: 3px;
+}
+.bot-picker input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: inherit;
+}
+.bot-picker .po-drawing {
+  width: calc(var(--tile) * 0.7);
+  height: calc(var(--tile) * 0.7);
+}

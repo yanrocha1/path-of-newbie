@@ -2,13 +2,10 @@ import { useEffect, useMemo, useRef } from 'react'
 import { ActivityPortalContainer } from '@/components/ui/activity-portal-container'
 import { useAgent } from '../agent/use-agent'
 import { aiById, type AiEntry } from '../ai/ai-registry'
-import { BringTalk } from '../bring/BringTalk'
-import { useBring } from '../bring/bring-state'
 import { clearHighlights } from '../highlight/highlight-store'
 import { useText } from '../i18n/use-text'
 import { usePoe2Preferences } from '../preferences/preferences-store'
 import { AppNotices } from '../shell/AppNotices'
-import { openTab } from '../shell/shell-place'
 import { usePlugChat } from '../windows/shown-chat'
 import { AccountConnect } from './AccountConnect'
 import { ChatActionsContext, type ChatActions } from './chat-actions'
@@ -48,7 +45,6 @@ function AiConversation(props: ChatPanelProps & { ai: AiEntry }): React.JSX.Elem
     : others.length > 0
       ? 'answering'
       : null
-  const aiLater = usePoe2Preferences((state) => state.aiLater)
   const startNew = (): void => {
     clearHighlights()
     chat.startNew()
@@ -56,7 +52,6 @@ function AiConversation(props: ChatPanelProps & { ai: AiEntry }): React.JSX.Elem
   }
   const account = useAccount(ai)
   const { launchOptions } = useLaunchOptions(ai, account)
-  const bringing = useBring((state) => state.open)
   const goOnFrom = (question: LastQuestion): void =>
     chat.followUp({ text: question.text, prints: [] }, launchOptions, question.hasPrints)
   const openId = chat.tab && !chat.reading ? chat.tab.entityId : null
@@ -104,10 +99,7 @@ function AiConversation(props: ChatPanelProps & { ai: AiEntry }): React.JSX.Elem
             onToggleList={list.toggle}
             onNew={chat.tab && !chat.opening ? startNew : undefined}
           />
-          <AppNotices
-            side="chat"
-            isTalking={Boolean(chat.tab) || chat.opening !== null || bringing}
-          />
+          <AppNotices side="chat" isTalking={Boolean(chat.tab) || chat.opening !== null} />
           <div className="chat-stage">
             {chat.tab ? (
               <>
@@ -116,13 +108,6 @@ function AiConversation(props: ChatPanelProps & { ai: AiEntry }): React.JSX.Elem
               </>
             ) : null}
             {!chat.tab || chat.opening ? <Welcome ai={ai} chat={chat} /> : null}
-            {bringing ? (
-              <BringTalk
-                hasAi={!account.blocked && !(aiLater && !(account.installed && account.signedIn))}
-                onSee={() => openTab('build')}
-                leaves
-              />
-            ) : null}
           </div>
         </div>
       </div>

@@ -1,10 +1,8 @@
 import { useEffect, useState } from 'react'
 import { Gamepad2 } from 'lucide-react'
-import { Switch } from '@/components/ui/switch'
-import { SettingsGroup } from '@/components/settings/section-layout/SettingsGroup'
 import { useText } from '../i18n/use-text'
 import { chooseToGame, lookAgain } from '../to-game/to-game-store'
-import { OptionRow, RowIcon } from './rows'
+import { SettingGroup, SettingRow } from '../system/Settings'
 
 /** On until the person turns it off: it only counts for a file they took to the game themselves. */
 export function ToGameSetting(): React.JSX.Element {
@@ -26,29 +24,25 @@ export function ToGameSetting(): React.JSX.Element {
     }
   }
   return (
-    <SettingsGroup title={t('setToGameTitle')}>
-      <OptionRow
-        icon={<RowIcon icon={Gamepad2} />}
-        label={t('setToGame')}
-        htmlFor="settings-to-game"
+    <SettingGroup title={t('setToGameTitle')}>
+      <SettingRow
+        symbol={Gamepad2}
+        name={t('setToGame')}
         text={
           <>
             {t('setToGameText')}
             {failed ? (
-              <span role="alert" className="mt-1 block text-destructive">
+              <span role="alert" data-problem="">
                 {t('setToGameFailed')}
               </span>
             ) : null}
           </>
         }
-      >
-        <Switch
-          id="settings-to-game"
-          checked={follows ?? true}
-          disabled={follows === null}
-          onCheckedChange={(on) => void turn(on)}
-        />
-      </OptionRow>
-    </SettingsGroup>
+        id="settings-to-game"
+        on={follows ?? true}
+        disabled={follows === null}
+        onChange={(on) => void turn(on)}
+      />
+    </SettingGroup>
   )
 }

@@ -60,8 +60,8 @@ export function BuildCame(): React.JSX.Element | null {
     : ''
   return (
     <>
-      <p>{t('bringArrived')}</p>
-      <div className="talk-build">
+      <h2>{t('bringArrived')}</h2>
+      <div className="bring-came">
         <ClassSymbol character={character} size={34} />
         <span>
           <b>{character.name}</b>

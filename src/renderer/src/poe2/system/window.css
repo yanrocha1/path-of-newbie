@@ -26,6 +26,10 @@
   border-bottom: 1px solid var(--poe2-line);
   color: var(--poe2-muted);
 }
+.po-window > div > header > div {
+  flex: 1;
+  min-width: 0;
+}
 .po-window > div > header h2 {
   color: var(--poe2-text);
   font: var(--poe2-title-3);
@@ -46,10 +50,21 @@
   gap: var(--poe2-space-2);
   width: calc(var(--poe2-unit) * 14.75);
   padding: var(--poe2-space-2);
-  overflow-y: auto;
   background: var(--poe2-background);
 }
-.po-menu > [role='group'] {
+/* Only the list rolls: the search is always there. */
+.po-menu > div:not([class]) {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--poe2-space-2);
+  min-height: 0;
+  margin: 0 calc(var(--poe2-space-2) * -1) calc(var(--poe2-space-2) * -1);
+  padding: 0 var(--poe2-space-2) var(--poe2-space-2);
+  overflow-y: auto;
+}
+.po-menu [role='group'] {
+  flex: none;
   display: grid;
 }
 .po-menu h3 {
@@ -63,7 +78,7 @@
   align-items: center;
   gap: var(--poe2-space-1);
   min-height: max(30px, calc(var(--poe2-unit) * 2.375));
-  padding: 0 var(--poe2-space-2);
+  padding: var(--poe2-space-1) var(--poe2-space-2);
   border: 0;
   border-radius: var(--poe2-corner);
   background: none;
@@ -101,21 +116,46 @@
   height: 18px;
 }
 
-.po-settings > h3 {
+.po-menu > .po-field {
+  flex: none;
+}
+.po-menu button small {
+  display: block;
+  color: var(--poe2-quiet);
+  font: var(--poe2-letter-1);
+}
+
+:is(.po-settings > h3, .po-settings > header) {
   margin: var(--poe2-space-4) 0 var(--poe2-space-1);
+}
+.po-settings h3 {
   color: var(--poe2-engraving);
   font: var(--poe2-title-1);
   font-style: italic;
   font-weight: 400;
   letter-spacing: var(--poe2-title-tight);
 }
+.po-settings > header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--poe2-space-1) var(--poe2-space-3);
+}
+.po-settings > p {
+  max-width: 44em;
+  margin: 0 0 var(--poe2-space-2);
+  font: var(--poe2-letter-1);
+}
 .po-settings > div {
-  padding: 0 var(--poe2-space-3);
+  --side: calc(var(--poe2-unit) * 1.25);
+  padding: 0 var(--side);
+  overflow: clip;
   border-radius: var(--poe2-cut);
   corner-shape: bevel;
   background: color-mix(in srgb, var(--poe2-engraving) 9%, var(--poe2-chat-background));
 }
-.po-settings:not(:has(> h3)) {
+.po-settings:not(:has(> :is(h3, header))) {
   margin-top: var(--poe2-space-3);
 }
 .po-setting {
@@ -127,15 +167,36 @@
   color: var(--poe2-muted);
   font: var(--poe2-letter-2);
 }
-.po-setting + .po-setting {
+:is(.po-setting + .po-setting, .po-settings > div > * + *) {
   border-top: 1px solid var(--poe2-line);
 }
-.po-setting > div {
+.po-setting > div:not([class]) {
   flex: 1 1 10em;
   max-width: 44em;
+  overflow-wrap: anywhere;
 }
-.po-setting > :last-child {
+.po-setting-end {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: end;
+  gap: var(--poe2-space-1) var(--poe2-space-2);
+  max-width: 100%;
   margin-left: auto;
+}
+.po-setting-end:empty {
+  display: none;
+}
+.po-setting-below {
+  display: grid;
+  flex: 1 0 100%;
+  gap: var(--poe2-space-2);
+  min-width: 0;
+}
+/* Under the words, not under the symbol. */
+.po-setting-symbol ~ .po-setting-below {
+  flex-basis: calc(100% - 32px - var(--poe2-space-2));
+  margin-left: calc(var(--poe2-space-5) + var(--poe2-space-2));
 }
 .po-setting b {
   color: var(--poe2-text);
@@ -144,6 +205,75 @@
 .po-setting p {
   margin: 0;
   font: var(--poe2-letter-1);
+}
+.po-setting p > span {
+  display: block;
+}
+.po-setting [data-problem] {
+  color: var(--poe2-loss);
+}
+.po-setting [data-said] {
+  color: var(--poe2-text);
+}
+.po-setting[data-note] {
+  font: var(--poe2-letter-1);
+}
+.po-setting[data-note][role='alert'] {
+  color: var(--poe2-loss);
+}
+/* The whole line is pressed: its light goes to the edge of the ground. */
+.po-setting[data-press] {
+  position: relative;
+  box-sizing: border-box;
+  width: calc(100% + 2 * var(--side));
+  min-height: var(--poe2-press);
+  margin: 0 calc(-1 * var(--side));
+  padding: var(--poe2-space-2) var(--side);
+  border-inline: 0;
+  border-bottom: 0;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color var(--poe2-quick);
+}
+.po-setting[data-press]:first-child {
+  border-top: 0;
+}
+.po-setting[data-press]:hover {
+  background: var(--poe2-raised);
+}
+.po-setting[data-press]:active {
+  background: var(--poe2-raised-hover);
+}
+.po-setting[data-press]:is(:focus-visible, :has(:focus-visible)) {
+  outline: 2px solid var(--poe2-focus);
+  outline-offset: -3px;
+}
+.po-setting[data-press] > input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: inherit;
+}
+.po-setting[aria-expanded='true'] > .po-setting-end > .icon {
+  transform: rotate(90deg);
+}
+.po-setting:has(> :checked) {
+  background: var(--poe2-raised);
+}
+.po-setting-mark {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  margin-left: auto;
+  border-radius: var(--poe2-round);
+  box-shadow: var(--poe2-shadow-off);
+}
+:checked ~ .po-setting-mark {
+  background: var(--poe2-chosen);
+  color: var(--poe2-ink);
 }
 .po-setting-symbol {
   display: grid;

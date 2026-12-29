@@ -6,7 +6,7 @@ import { useKeptBuilds } from '../build/kept-builds'
 import { useText } from '../i18n/use-text'
 import { useLive } from '../live/live-store'
 import { wordsOfAll } from '../live/live-words'
-import { OptionRow, RowIcon } from '../settings/rows'
+import { SettingNote, SettingRow } from '../system/Settings'
 
 const MOST_SHOWN = 6
 
@@ -48,18 +48,11 @@ export function CharacterRows(): React.JSX.Element {
           }
         })
   return rows.length === 0 ? (
-    <p data-settings-row="" className="py-3 text-settings-detail text-muted-foreground">
-      {t('charactersNone')}
-    </p>
+    <SettingNote>{t('charactersNone')}</SettingNote>
   ) : (
     <>
       {rows.slice(0, MOST_SHOWN).map(({ id, name, about }) => (
-        <OptionRow
-          key={id}
-          icon={<RowIcon icon={Shirt} />}
-          label={name}
-          text={about.filter(Boolean).join(' · ')}
-        />
+        <SettingRow key={id} symbol={Shirt} name={name} text={about.filter(Boolean).join(' · ')} />
       ))}
     </>
   )

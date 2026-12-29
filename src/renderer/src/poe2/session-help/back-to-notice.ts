@@ -29,7 +29,7 @@ const PLACE: Readonly<Record<NoticeKind, { page: SettingsPageId } | { tab: TabId
 export function backToNotice(kind: NoticeKind): void {
   if (useLastNotices.getState().saying.includes(kind)) {
     closeSettings()
-    useShellPlace.setState({ view: 'tabs' })
+    useShellPlace.setState({ view: 'tabs', bringing: false })
     useLastNotices.setState({ asked: kind })
     return
   }

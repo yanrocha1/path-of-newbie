@@ -1,6 +1,6 @@
 import type { PlayingPlace } from '../../../../shared/poe2/windows/playing-acts'
 import { turnCopyOn } from '../live/play-beside'
-import { showPanel, useShellPlace } from '../shell/shell-place'
+import { openTab } from '../shell/shell-place'
 import { useShopPlace } from '../shopping/shop-place'
 import { useFollowOffer } from './follow-offer'
 
@@ -15,7 +15,5 @@ export function openPlace(place: Exclude<PlayingPlace, 'pieces'>): void {
   }
   // They open over that tab.
   useShopPlace.setState({ showsValues: place === 'values' })
-  const tab = place === 'values' ? 'shop' : place
-  useShellPlace.setState({ tab, view: 'tabs', chatting: false })
-  showPanel()
+  openTab(place === 'values' ? 'shop' : place)
 }

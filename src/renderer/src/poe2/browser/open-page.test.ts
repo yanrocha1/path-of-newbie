@@ -12,7 +12,7 @@ it('shows the page even when only the conversation was on the screen', () => {
   useShellPlace.setState({ tab: 'playing', view: 'second', chatting: true })
   openPage('https://a.com/')
   expect(usePoe2Preferences.getState().panelHidden).toBe(false)
-  expect(useShellPlace.getState()).toEqual({ tab: 'web', view: 'tabs', chatting: false })
+  expect(useShellPlace.getState()).toMatchObject({ tab: 'web', view: 'tabs', chatting: false })
   expect(useBrowser.getState().tabs.map((tab) => tab.address)).toEqual(['https://a.com/'])
 })
 

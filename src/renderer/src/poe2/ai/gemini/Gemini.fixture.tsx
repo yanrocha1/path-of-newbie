@@ -68,6 +68,13 @@ async function press(...words: readonly string[]): Promise<void> {
   await pause()
 }
 
+/** The first question of the first run: with an AI. */
+async function wantAi(): Promise<void> {
+  await pause()
+  document.querySelector<HTMLElement>('.setup-two > button')?.click()
+  await pause()
+}
+
 const app = (): React.JSX.Element => (
   <Full>
     <Poe2Shell />
@@ -83,7 +90,7 @@ const settings = (scene: Scene): ReturnType<typeof defineFixture> =>
     interact: async () => {
       await press()
       document
-        .querySelector('.settings-page [data-settings-row] .ai-name')
+        .querySelector('.settings-body .po-setting .ai-name')
         ?.scrollIntoView({ block: 'start' })
     },
     render: app
@@ -95,7 +102,8 @@ const firstRun = (scene: Scene, after: number, ...then: readonly string[]) =>
     setup: () => begin('first-use', scene),
     interact: async () => {
       const { t } = textsIn(scene.language ?? 'pt')
-      await press(...Array.from({ length: 2 + after }, () => t('next')), ...then)
+      await wantAi()
+      await press(...Array.from({ length: after }, () => t('next')), ...then)
     },
     render: app
   })
@@ -104,10 +112,9 @@ const chosen = (id: string, language: Poe2Language = 'pt'): ReturnType<typeof de
   defineFixture({
     setup: () => begin('first-use', { language }),
     interact: async () => {
-      const { t } = textsIn(language)
-      await press(t('next'), t('next'))
+      await wantAi()
       document
-        .querySelectorAll<HTMLElement>('.cards .card')
+        .querySelectorAll<HTMLElement>('.setup [role="radiogroup"] input')
         [AIS.findIndex((ai) => ai.id === id)]?.click()
       await pause()
     },

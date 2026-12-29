@@ -7,7 +7,7 @@ import { useBuild } from '../build/current-build'
 import { useShownCharacter } from '../build/shown-character'
 import { useLive } from '../live/live-store'
 import { useOwnPieces } from '../live/own-pieces-store'
-import { useIsOther } from '../live/played'
+import { useIsOther, usePlayed } from '../live/played'
 import { usePoe2Preferences } from '../preferences/preferences-store'
 import { goesFirst, measureInTurn, useMeasured } from './wishes-in-turn'
 
@@ -45,7 +45,16 @@ function useWho(): string {
   const change = useOwnPieces((state) => state.change)
   const character = useLive(({ state }) => state?.character ?? null)
   const isOther = useIsOther()
-  return JSON.stringify([change, isOther, character?.level ?? null, character?.taken ?? null])
+  // Until it is known which build they play, the answer is of the build's own pieces.
+  const played = usePlayed()
+  const build = 'build' in played ? played.build.id : played.is
+  return JSON.stringify([
+    change,
+    isOther,
+    build,
+    character?.level ?? null,
+    character?.taken ?? null
+  ])
 }
 
 /** Names the numbers of a stage: calculated again, they are others. */
@@ -58,8 +67,10 @@ function nameOf(stats: Poe2CalculatedStats): number {
 }
 
 /** What to look for in each of these places, as far as it is known: the rest is measured in the
- *  background, one piece after the other, and kept. Nothing is measured for an empty list. */
-export function useWishesOf(slots: readonly ItemSlot[]): ReadonlyMap<ItemSlot, WishesRead> {
+ *  background, one piece after the other, and kept. `again`: what it knows is of another level or point. Nothing is measured for an empty list. */
+export function useWishesOf(
+  slots: readonly ItemSlot[]
+): ReadonlyMap<ItemSlot, WishesRead | 'again'> {
   const level = useShownCharacter()?.level ?? null
   const selection = useBuild((state) => state.selection)
   const stage = useBuild(({ told, selection: at }) => (told && at ? stageKey(told.key, at) : null))
@@ -79,21 +90,21 @@ export function useWishesOf(slots: readonly ItemSlot[]): ReadonlyMap<ItemSlot, W
       places.split('|').map((place) => ({
         key: `${nameOf(stats)}|${place}|${change}|${isOther}`,
         who,
-        ask: () => ask(stats, place, level, `${place}|${who}`),
+        ask: () => ask(stats, place, level, `${place}|${who}|${again}`),
         isCurrent: () =>
           useCalculated.getState().stats === stats && useOwnPieces.getState().change === change
       }))
     )
   }, [stats, places, level, change, isOther, who, again])
-  const readOf = (slot: ItemSlot): WishesRead => {
+  const readOf = (slot: ItemSlot): WishesRead | 'again' => {
     if (level === null || !selection) {
       return 'no-level'
     }
-    return stats
-      ? (kept.get(keyOf(fileSlot(selection, slot)))?.said ?? 'calculating')
-      : isWaiting
-        ? 'calculating'
-        : 'unknown'
+    if (!stats) {
+      return isWaiting ? 'calculating' : 'unknown'
+    }
+    const known = kept.get(keyOf(fileSlot(selection, slot)))
+    return !known ? 'calculating' : known.who === who ? known.said : 'again'
   }
   return new Map(slots.map((slot) => [slot, readOf(slot)]))
 }

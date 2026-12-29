@@ -68,6 +68,12 @@ export const enImprove: Record<keyof typeof ptImprove, string> = {
   improveWeakestKnown: 'The weakest of those you showed',
   improveSoFar: 'What helps most so far',
   improveAskedNow: 'The build asks for {piece}.',
+  improveReadingAgain: 'Measuring again',
+  improveReadingAgainText:
+    'Your level or points changed. The app measures one at a time. Done: {n} of {all}.',
+  improveWhose: 'Whose build is this?',
+  improveWhoseText:
+    'Say which build the character in play has, and the app measures your pieces with it.',
   improveReadingText:
     'The app measures one at a time, and you can leave this tab. {n} of {all} done.',
   improveStillMeasuring: 'Measuring the others: {n} of {all}.',

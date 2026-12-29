@@ -4,7 +4,8 @@ import savedTree from '../../../../../resources/poe2-trees/1_0.json'
 import type { Poe2Build, Poe2BuildItem } from '../../../../shared/poe2/build'
 import { summariseBuild } from '../../../../shared/poe2/build/build-summary'
 import { savedSelection } from '../../../../shared/poe2/build/build-view'
-import type { Poe2CalculatedStats } from '../../../../shared/poe2/engine'
+import { headOfItem } from '../../../../shared/poe2/copied-item'
+import type { Poe2CalculatedStats, Poe2WishesOfPiece } from '../../../../shared/poe2/engine'
 import { LIVE_OFF, NO_PIECES, type OwnNumbers, type OwnPieces } from '../../../../shared/poe2/live'
 import type { Poe2CompactTree } from '../../../../shared/poe2/tree'
 import { useBuild } from '../build/current-build'
@@ -241,7 +242,7 @@ const { build: APPROVED, taken: TAKEN } = buildOf(TREE)
 export { APPROVED }
 
 export const PIECES: OwnPieces = { ...NO_PIECES, worn: WORN, everyone: WORN.length }
-const followedAt = (level: number) => ({
+export const followedAt = (level: number) => ({
   ...LIVE_OFF,
   on: true,
   ai: 'on' as const,
@@ -257,6 +258,12 @@ const followedAt = (level: number) => ({
 const FOLLOWED = followedAt(LEVEL)
 const calculated = { status: 'calculated' as const, phaseKey: 'pretend' }
 
+/** The engine measures the piece the person wears, and says which it is. */
+export function ownHead(slot: string): Poe2WishesOfPiece['own'] {
+  const text = PIECES.worn.find((one) => one.slot === slot)?.text
+  return text ? { head: headOfItem(text) } : null
+}
+
 /** What the main process would answer about this person. */
 export const APPROVED_MAIN: MainAnswers = {
   poe2Build: { getCurrent: async () => APPROVED },
@@ -271,7 +278,7 @@ export const APPROVED_MAIN: MainAnswers = {
     selectPhase: async () => ({ ...calculated, fromCache: false, stats: GOAL }),
     pieceWishes: async ({ slot }) => ({
       ...calculated,
-      values: { status: 'wishes', wishes: APPROVED_WISHES[slot] ?? [], own: null }
+      values: { status: 'wishes', wishes: APPROVED_WISHES[slot] ?? [], own: ownHead(slot) }
     }),
     numbersAt: async () => ({ ...calculated, values: GOAL }),
     checkUp: async () => ({ ...calculated, values: { ...PRETEND_CHECK_UP, findings: [] } })

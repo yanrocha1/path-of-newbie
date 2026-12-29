@@ -14,9 +14,13 @@ export type Said =
   | 'no-level'
   | 'not-in-hand'
 
-export function saidOf(read: WishesRead): Said {
+export function saidOf(read: WishesRead | 'again'): Said {
   if (typeof read === 'string') {
-    return read === 'calculating' ? 'reading' : read
+    return read === 'calculating' || read === 'again' ? 'reading' : read
+  }
+  // Measured with the piece of the build: it says nothing of what the person wears.
+  if (read.own === null) {
+    return 'unknown'
   }
   // An answer without a number is no gain.
   return read.status === 'wishes' ? (read.wishes.length > 0 ? 'gain' : 'good') : read.status
@@ -29,6 +33,8 @@ export const isUnmeasured = (said: Said): boolean =>
   said !== 'gain' && said !== 'reading' && !isWithoutGain(said)
 
 export type Standing =
+  /** Which build the character in play has is still a question, so nothing of theirs can be measured. */
+  | 'whose'
   | 'other-character'
   | 'no-pieces'
   | 'no-goal'
@@ -46,7 +52,7 @@ export type Standing =
  *  piece the build names, seen on the character of this build. */
 export function standingOf(known: {
   /** `unsure`: nobody said yet whose the pieces are, or which build is played. */
-  readonly character: 'of-the-build' | 'other' | 'unsure'
+  readonly character: 'of-the-build' | 'other' | 'unsure' | 'asked'
   readonly hasOwn: boolean
   /** How many pieces the build names, and how many of those places the app knows nothing of. */
   readonly named: number
@@ -56,6 +62,9 @@ export function standingOf(known: {
   readonly otherSet: boolean
 }): Standing {
   const { character, hasOwn, named, missing, said, otherSet } = known
+  if (character === 'asked') {
+    return 'whose'
+  }
   if (character === 'other') {
     return 'other-character'
   }

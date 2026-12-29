@@ -185,18 +185,21 @@ export function WeakestPiece(props: {
   const { withoutAi, menu } = props
   const texts = useText()
   const { t } = texts
-  const { all, standing, read, missing, otherSet } = useCandidates()
+  const { all, standing, read, isAgain, missing, otherSet } = useCandidates()
   const [wanted, setWanted] = useState<ItemSlot | null>(null)
   const isReading = read < all.length
   const chosen = all.find(({ slot }) => slot === wanted)
-  const big = chosen ?? all.find(({ gain }) => gain)
-  const rows = all
+  const big = standing === 'whose' ? undefined : (chosen ?? all.find(({ gain }) => gain))
+  const rows = (standing === 'whose' ? [] : all)
     .filter((one) => one !== big)
     .map((one) => <Row key={one.slot} of={one} onPress={() => setWanted(one.slot)} />)
   const unknown = sayMissing(missing, texts)
   const progress = { n: read, all: all.length }
   if (!big && standing !== 'gain') {
-    const [name, says] = NO_PIECE[standing]
+    const [name, says] =
+      standing === 'reading' && isAgain
+        ? (['improveReadingAgain', 'improveReadingAgainText'] as const)
+        : NO_PIECE[standing]
     const [title, ember] = emberOf(t(name))
     const isUnanswered = all.some((one) => one.said === 'unknown')
     const said =
@@ -224,7 +227,7 @@ export function WeakestPiece(props: {
             isUnanswered={isUnanswered}
           />
         </div>
-        {standing === 'other-character' ? null : <NextBlock />}
+        {standing === 'other-character' || standing === 'whose' ? null : <NextBlock />}
       </Showcase>
     )
   }

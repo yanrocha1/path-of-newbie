@@ -64,12 +64,25 @@
   .compose-prints {
     display: flex;
     flex-wrap: wrap;
-    gap: var(--poe2-space-1) var(--poe2-space-2);
+    gap: var(--poe2-space-3);
     /* Many files never push the text or the buttons out of sight. */
     max-height: clamp(84px, calc(40vh - 162px), 186px);
     padding: 6px var(--poe2-space-1) 2px;
     overflow-y: auto;
     scrollbar-width: thin;
+  }
+  /* Beside the picture, and not over its corner: the two are pressed for opposite things. */
+  .compose-prints > div:has(> button + button) {
+    display: flex;
+    align-items: center;
+    gap: var(--poe2-space-1);
+    width: auto;
+  }
+  .compose-prints > div > button:first-child:not(:only-child) {
+    width: 56px;
+  }
+  .compose-prints > div > button + button {
+    position: static;
   }
   .compose-problem p + p,
   .compose-unread p + p {
@@ -525,7 +538,7 @@
 .poe2 .attached-files {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--poe2-space-1);
+  gap: var(--poe2-space-3);
   margin-top: var(--poe2-space-1);
 }
 .poe2 .attached-file {
@@ -535,7 +548,7 @@
   min-width: 0;
   max-width: min(260px, 100%);
   min-height: 44px;
-  padding: 4px var(--poe2-space-1);
+  padding: var(--poe2-space-0) var(--poe2-space-2);
   border: 1px solid var(--poe2-line);
   background: var(--poe2-soft);
   color: var(--poe2-text);

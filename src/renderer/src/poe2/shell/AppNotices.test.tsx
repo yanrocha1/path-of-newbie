@@ -185,11 +185,11 @@ it('is over the tabs when a narrow window hides the conversation, and never on b
   expect(await seen('tabs')).toEqual({ shown: [], more: '' })
 })
 
-it('waits over the tabs while the button tells of an item not seen yet', async () => {
+it('goes on saying the rest over the tabs, where an item has a place of its own', async () => {
   openWindow(true)
   act(() => saying.setState({ forget: true, campaign: true }))
   card('item-1')
-  expect(await seen('tabs')).toEqual({ shown: [], more: 'Mais 2 avisos.' })
+  expect(await seen('tabs')).toEqual({ shown: ['forget'], more: 'Mais 1 aviso.' })
 
   act(() => useShellPlace.setState({ chatting: true }))
   expect((await seen('chat')).shown[0]).toMatch(/Doom Loop/)
@@ -240,17 +240,6 @@ it('goes on to the next one without closing the one in front, and round to it ag
   await readIt()
   fireEvent.click(document.querySelector('#chat .app-notices > :not([hidden]) button')!)
   expect((await seen('chat')).shown[0]).toMatch(/Doom Loop/)
-})
-
-it('goes on over the tabs too, while the button tells of an item not seen yet', async () => {
-  openWindow(true)
-  card('item-1')
-  act(() => saying.setState({ forget: true, campaign: true }))
-  expect(await seen('tabs')).toEqual({ shown: [], more: 'Mais 2 avisos.' })
-  goOn('tabs')
-  expect(await seen('tabs')).toEqual({ shown: ['forget'], more: 'Mais 1 aviso.' })
-  goOn('tabs')
-  expect((await seen('tabs')).shown).toEqual(['campaign'])
 })
 
 it('puts no internet last, and first where the internet is needed', async () => {

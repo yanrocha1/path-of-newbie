@@ -9,7 +9,7 @@ import { useOnline } from '../chat/use-account'
 import { CopiedItemPanel } from '../copied-item/CopiedItemPanel'
 import { CopiedLine } from '../copied-item/CopiedLine'
 import { HiddenByGame } from '../copied-item/HiddenByGame'
-import { useItemHere, useItemToSee } from '../copied-item/use-item-here'
+import { useItemHere } from '../copied-item/use-item-here'
 import { useWholeBeside } from '../copied-item/whole-beside'
 import { useText } from '../i18n/use-text'
 import { CharacterChanged } from '../live/CharacterChanged'
@@ -116,8 +116,7 @@ type Chosen = { readonly notice: number; readonly item: string | null }
 
 /** One notice at a time; a button goes on to the next, and closes none. They are with the
  *  conversation, or over the tabs when a narrow window hides it. An item the person just copied comes
- *  before all: from the tabs it is the button to the conversation that tells of it. Above messages
- *  (`isTalking`) each one is a line, and opens over them. */
+ *  before all there; over the tabs it has a place of its own. Above messages (`isTalking`) each one is a line, and opens over them. */
 export function AppNotices(props: {
   side: 'chat' | 'tabs'
   isTalking?: boolean
@@ -137,7 +136,6 @@ export function AppNotices(props: {
   const item = card?.id ?? null
   const [opened, setOpened] = useState<Chosen | null>(null)
   const line = useRef<HTMLDivElement>(null)
-  const itemToSee = useItemToSee() !== null && side === 'tabs'
   const onTheWeb = useShellPlace(({ tab }) => tab === 'web')
   // The panel of the item also listens for it, so it is always there.
   const slots = [
@@ -205,7 +203,7 @@ export function AppNotices(props: {
 
   const goneOnTo =
     chosen && chosen.item === item && saying.includes(chosen.notice) ? chosen.notice : null
-  const shown = goneOnTo ?? (itemToSee ? null : (saying[0] ?? null))
+  const shown = goneOnTo ?? saying[0] ?? null
   const more = saying.length - (shown === null ? 0 : 1)
   const copied = shown === ALL.indexOf(CopiedItemPanel) ? card : null
   const wantsOpen = opened !== null && opened.notice === shown && opened.item === item

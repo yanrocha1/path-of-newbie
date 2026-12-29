@@ -6,8 +6,9 @@ import { showWeaponSet } from '../build/gear-view'
 import { askInConversation } from '../chat/ask-in-conversation'
 import { useCopiedItem } from '../copied-item/copied-item-store'
 import { useText } from '../i18n/use-text'
-import { useBuildToOpen, useLacksBuild } from '../live/played'
+import { useBuildToOpen, useLacksBuild, usePlayed } from '../live/played'
 import { turnCopyOn } from '../live/play-beside'
+import { PlayedChoices } from '../live/WhichBuild'
 import { openTab } from '../shell/shell-place'
 import { Button } from '../system/Button'
 import { measureAgain } from '../wishes/wishes-in-turn'
@@ -15,6 +16,7 @@ import type { Standing } from './improve-state'
 import type { Candidates } from './use-candidates'
 
 export const NO_PIECE = {
+  whose: ['improveWhose', 'improveWhoseText'],
   'other-character': ['improveOtherCharacter', 'improveOtherCharacterText'],
   'no-pieces': ['improveNoPieces', 'improveNoPiecesText'],
   'no-goal': ['improveNoGoal', 'improveNoGoalText'],
@@ -64,8 +66,12 @@ export function NextStep(props: {
 }): React.JSX.Element | null {
   const { standing, otherSet, withoutAi, isUnanswered } = props
   const { t } = useText()
+  const who = usePlayed()
   // What is read with Ctrl+C is turned on here, or nothing would come of it.
   const isOff = useCopiedItem(({ state }) => state?.on === false)
+  if (standing === 'whose') {
+    return <PlayedChoices who={who} />
+  }
   if (standing === 'other-character') {
     return <OtherBuild />
   }

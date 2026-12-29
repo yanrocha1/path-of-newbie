@@ -3,7 +3,7 @@ import type { GameWords } from '../../../../shared/poe2/game-language'
 import type { ItemKind } from '../../../../shared/poe2/build/item-kinds'
 import type { ItemSlot, StatId } from '../../../../shared/poe2/highlight-targets'
 import type { Poe2Texts, TextKey } from '../i18n/texts'
-import { readLine } from '../screens/compare-lines'
+import { readLine, type Read } from '../screens/compare-lines'
 import { NUMBER_LOOKS } from '../swap/number-looks'
 
 type Texts = Pick<Poe2Texts, 't' | 'n'>
@@ -173,10 +173,13 @@ export type LookLine = {
 }
 
 /** In Portuguese the number comes last, and leaves this behind it. */
-const readPlain = (line: string): ReturnType<typeof readLine> => {
+const plain = (name: string): string => name.replace(/ aumentad[oa]s? em …$/, '')
+const readPlain = (line: string): Read => {
   const read = readLine(line)
-  return { ...read, name: read.name.replace(/ aumentad[oa]s? em …$/, '') }
+  return { ...read, name: plain(read.name), short: plain(read.short) }
 }
+/** A number that adds and one that scales are never the same line. */
+const keyOf = ({ kind, name }: Read): string => `${kind} ${name}`
 
 /** The lines to look for beside those of the worn piece, and at the end what may go for them. */
 export function lookLines(
@@ -184,24 +187,26 @@ export function lookLines(
   worn: readonly string[],
   { t }: Pick<Texts, 't'>
 ): readonly LookLine[] {
-  const has = new Map(worn.map(readPlain).map((line) => [line.name, line.value]))
-  const wanted = wishes
-    .flatMap(({ lines }) => lines)
-    .map(readPlain)
-    .map(({ name, value }) => ({
-      name,
-      now: has.get(name) ?? (value ? '0' : t('buildHasNot')),
-      wanted: value ? t('improveOrMore', { n: value }) : t('buildHas')
-    }))
-  const named = new Set(wanted.map(({ name }) => name))
+  const has = new Map(worn.map(readPlain).map((line) => [keyOf(line), line.value]))
+  const wanted = wishes.flatMap(({ lines }) => lines).map(readPlain)
+  const named = new Set(wanted.map(keyOf))
   const gone = wishes
     .flatMap(({ instead, better }) => (instead === null || better ? [] : [readPlain(instead)]))
-    .filter(({ name }) => !named.has(name) && named.add(name))
-    .map(({ name, value }) => ({
-      name,
-      now: value || t('buildHas'),
+    .filter((line) => !named.has(keyOf(line)) && named.add(keyOf(line)))
+  const all = [...wanted, ...gone]
+  const nameOf = ({ name, short }: Read): string =>
+    all.some((other) => other.short === short && other.name !== name) ? name : short
+  return [
+    ...wanted.map((line) => ({
+      name: nameOf(line),
+      now: has.get(keyOf(line)) ?? (line.value ? '0' : t('buildHasNot')),
+      wanted: line.value ? t('improveOrMore', { n: line.value }) : t('buildHas')
+    })),
+    ...gone.map((line) => ({
+      name: nameOf(line),
+      now: line.value || t('buildHas'),
       wanted: t('improveMayLose'),
       goes: true as const
     }))
-  return [...wanted, ...gone]
+  ]
 }

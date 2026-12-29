@@ -67,6 +67,12 @@ export const ptImprove = {
   improveWeakestKnown: 'A mais fraca das que você mostrou',
   improveSoFar: 'A que mais ajuda até agora',
   improveAskedNow: 'A build pede {piece}.',
+  improveReadingAgain: 'Medindo de novo',
+  improveReadingAgainText:
+    'Você mudou de nível ou de pontos. O app mede uma por vez. Já foram {n} de {all}.',
+  improveWhose: 'Falta saber de quem é a build',
+  improveWhoseText:
+    'Diga qual build é a do personagem em jogo, e o app mede as suas peças com ela.',
   improveReadingText: 'O app mede uma por vez, e você pode sair desta aba. Já foram {n} de {all}.',
   improveStillMeasuring: 'Medindo as outras: {n} de {all}.',
   improveNoPiecesText:

@@ -1,4 +1,5 @@
-import { beforeEach, expect, it } from 'vitest'
+import { afterEach, beforeEach, expect, it, vi } from 'vitest'
+import { LATE_MS } from '../build/late'
 import { goesFirst, measureInTurn, useMeasured, type ToMeasure } from './wishes-in-turn'
 
 const GOOD = { status: 'good', wishes: [], own: null } as const
@@ -26,6 +27,10 @@ beforeEach(() => {
   asked.length = 0
   answers.clear()
   useMeasured.setState({ kept: new Map() })
+})
+
+afterEach(() => {
+  vi.useRealTimers()
 })
 
 it('measures one piece at a time and never the same one twice', async () => {
@@ -58,4 +63,37 @@ it('keeps no answer about pieces the person no longer wears', async () => {
   isWorn = false
   await answer('a')
   expect(useMeasured.getState().kept.size).toBe(0)
+})
+
+it('goes on to the pieces of another build while the last question never comes back', async () => {
+  measureInTurn([piece('old')])
+  measureInTurn([piece('new')])
+  await new Promise((resolve) => setTimeout(resolve))
+  expect(asked).toEqual(['old', 'new'])
+  await answer('new')
+  expect([...useMeasured.getState().kept.keys()]).toEqual(['new'])
+})
+
+it('stops waiting for an answer in the end, says so, and still takes it later', async () => {
+  vi.useFakeTimers()
+  measureInTurn([piece('a'), piece('b')])
+  await vi.advanceTimersByTimeAsync(LATE_MS)
+  expect(asked).toEqual(['a', 'b'])
+  expect(useMeasured.getState().kept.get('a')?.said).toBe('unknown')
+  answers.get('a')!(answered)
+  answers.get('b')!(answered)
+  await vi.advanceTimersByTimeAsync(0)
+  expect(useMeasured.getState().kept.get('a')?.said).toEqual(GOOD)
+})
+
+it('does not wait for ever for the piece the person opened', async () => {
+  vi.useFakeTimers()
+  goesFirst(new Promise(() => {}))
+  measureInTurn([piece('a')])
+  await vi.advanceTimersByTimeAsync(LATE_MS - 1)
+  expect(asked).toEqual([])
+  await vi.advanceTimersByTimeAsync(1)
+  expect(asked).toEqual(['a'])
+  answers.get('a')!(answered)
+  await vi.advanceTimersByTimeAsync(0)
 })

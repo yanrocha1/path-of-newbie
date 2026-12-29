@@ -32,9 +32,6 @@
   .atlas-choice .buttons > button {
     margin: 0;
   }
-  .atlas-choice .buttons + .muted {
-    margin-top: var(--poe2-space-2);
-  }
   .atlas-in-use {
     justify-content: space-between;
   }

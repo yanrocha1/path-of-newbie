@@ -15,6 +15,7 @@ import { useOwnItems } from '../build/own-items'
 import type { ShownItem } from '../build/shown-item'
 import { useGameWords } from '../game-tip/use-game-words'
 import { useText } from '../i18n/use-text'
+import { useLive } from '../live/live-store'
 import { useOwnMeasuring } from '../live/own-numbers-store'
 import { useOwnPieces } from '../live/own-pieces-store'
 import { useIsOther, usePlayed } from '../live/played'
@@ -77,11 +78,17 @@ function useNamed(): { named: number; missing: readonly string[]; otherSet: Weap
 }
 
 /** Whether the character in play is the one of the build on the screens. */
-function useWhose(): 'of-the-build' | 'other' | 'unsure' {
+function useWhose(): 'of-the-build' | 'other' | 'unsure' | 'asked' {
   const isOther = useIsOther()
   const who = usePlayed()
   const moment = useBuild(({ build }) => build?.source.importedAt)
+  const isReading = useLive(({ state }) => state?.isReading === true)
   const isUnsure = useOwnPieces(({ pieces }) => pieces.whose === 'unsure')
+  const isAsked = who.is === 'which-build' || who.is === 'which-character'
+  // Half way through the log each line may answer it.
+  if (isAsked && !isReading) {
+    return 'asked'
+  }
   if (isOther) {
     return 'other'
   }
@@ -93,6 +100,8 @@ export type Candidates = {
   readonly standing: Standing
   /** How many the engine answered about, or gave up on. */
   readonly read: number
+  /** What was read is of another level or point of theirs. */
+  readonly isAgain: boolean
   readonly missing: readonly string[]
   readonly otherSet: WeaponSet | null
 }
@@ -113,12 +122,13 @@ export function useCandidates(): Candidates {
   const slots = ITEM_SLOTS.filter((slot) => gear.toChange.has(slot))
   // The engine measures with the weapons in hand, and would answer about the other ones.
   const isAsked = (slot: ItemSlot): boolean =>
-    canAsk && (!HANDS.includes(slot) || inHand === gear.weaponSet)
+    canAsk && character !== 'asked' && (!HANDS.includes(slot) || inHand === gear.weaponSet)
   // With the other weapons shown the engine was never asked for the numbers.
   const isWithout = useCalculated(({ stats, working, isFailed }) => !stats && !working && !isFailed)
   const reads = useWishesOf(slots.filter(isAsked))
   const { numbers, last } = useOwnMeasuring(slots.length > 0)
-  const known = numbers?.status === 'calculated' ? numbers : last
+  const isNow = numbers?.status === 'calculated'
+  const known = isNow ? numbers : last
   const own: Partial<Record<StatId, number>> = known ? shownNumbers(known.stats) : {}
   const today = own.life === undefined ? null : { life: own.life, shield: own.shield ?? 0 }
   const list = (names: readonly string[]): string => new Intl.ListFormat(language).format(names)
@@ -138,7 +148,7 @@ export function useCandidates(): Candidates {
         instead: instead === null ? null : (words.lines([instead])[0] ?? null),
         better
       })),
-      gain: first ? gainWords(first.gain, texts, words, own, list) : null,
+      gain: first ? gainWords(first.gain, texts, words, isNow ? own : {}, list) : null,
       // Without a gain they stay in the order of the places.
       worth: first
         ? worthOf(first.gain, today)
@@ -158,6 +168,7 @@ export function useCandidates(): Candidates {
       otherSet: otherSet !== null
     }),
     read: all.length - reading,
+    isAgain: [...reads.values()].includes('again'),
     missing,
     otherSet
   }

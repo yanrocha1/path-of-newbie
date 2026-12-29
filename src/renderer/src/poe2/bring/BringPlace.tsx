@@ -125,7 +125,7 @@ export function BringPlace(props: {
   return (
     <GuideBeside address={guide} onClose={closeGuide} onNoButton={noButton} onOutside={wentOutside}>
       <section className="bring" aria-label={t('bringTalk')}>
-        <BringLink key={page} page={page} />
+        <BringLink page={page} />
         {TAKES_FILES.has(wait) ? <BringDrop isPage={wait === 'page'} /> : null}
         <div className="bring-said" role="log">
           {hasCome && !tray.length && (wait === 'level' || wait === 'next') ? <BuildCame /> : null}

@@ -3,6 +3,7 @@ import { useBrowser } from '../browser/browser-store'
 import { GUIDE_NAMES, guideOf, type GuideSite } from '../build/guide-links'
 import type { TextKey } from '../i18n/use-text'
 import { openOutside } from '../screens/open-outside'
+import { setAside } from './bring-flow'
 import { add, say, useBring, type AppLine } from './bring-state'
 
 /** Where each guide's button is. */
@@ -20,15 +21,17 @@ function tellGuide(guide: { site: GuideSite; url: string }, outside: boolean): v
       { key: 'partsHow' },
       { key: outside ? 'bringDrag' : 'partsArrive' }
     ),
-    { wait: 'guide', page: guide.url, guide: null, noButton: false }
+    { ...setAside(), wait: 'guide', page: guide.url, guide: null, noButton: false, written: null }
   )
 }
 
 function tellOffline(guide: { site: GuideSite; url: string }): void {
   add(say({ key: 'bringOffline', params: { site: GUIDE_NAMES[guide.site] } }), {
+    ...setAside(),
     wait: 'offline',
     page: guide.url,
-    guide: null
+    guide: null,
+    written: null
   })
 }
 
@@ -52,6 +55,14 @@ function followOpening(guide: { site: GuideSite; url: string }): void {
     }
   }
   stopFollowing = useBrowser.subscribe(look)
+}
+
+/** The guide that was beside when the app closed. */
+export function followAgain(): void {
+  const guide = guideOf(useBring.getState().guide ?? '')
+  if (guide) {
+    followOpening(guide)
+  }
 }
 
 /** The guide opens as the person's own visit. The app reads nothing of it: it only waits for the
@@ -134,7 +145,7 @@ export function findInGuide(): void {
   const { page, tray } = useBring.getState()
   const guide = guideOf(guideOfTray(page, tray) ?? '')
   if (guide) {
-    useBring.setState({ guide: guide.url, page: guide.url })
+    useBring.setState({ guide: guide.url, page: guide.url, written: null })
     requestAnimationFrame(() => document.querySelector<HTMLElement>('.guide-pane')?.focus())
   }
 }

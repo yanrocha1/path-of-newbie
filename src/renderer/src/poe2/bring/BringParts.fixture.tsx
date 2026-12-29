@@ -20,8 +20,10 @@ import { Full, pause, prepare, type Story } from '../playing/pretend-app.fixture
 import { pretendAlso } from '../playing/pretend-main.fixture-data'
 import { usePoe2Preferences } from '../preferences/preferences-store'
 import { Poe2Shell } from '../shell/Poe2Shell'
+import { openTab } from '../shell/shell-place'
 import { arrived } from './bring-flow'
-import { confirmOrder, editParts, finishParts, joinKept, sameGuide, trayTakes } from './bring-parts'
+import { confirmOrder, finishParts, sameGuide, trayTakes } from './bring-parts'
+import { editParts, joinKept } from './kept-parts'
 import { useBring } from './bring-state'
 import { answerBring, startBring } from './bring-store'
 
@@ -253,6 +255,14 @@ export const bringBuildEnglish = approvedBring('en')
 /** The Build tab before there is one, and the same screen in the first run. */
 export const noBuild = scene({ tab: 'build', withoutAi: true })
 export const noBuildEnglish = scene({ tab: 'build', language: 'en' })
+/** The same tab, with phases that came and were left for later. */
+const left = { came: [facts(0), facts(1), facts(2)], tab: 'build', withoutAi: true } as const
+const leave = async (): Promise<void> => {
+  await arriving([0, 1, 2])
+  openTab('build')
+}
+export const noBuildWaiting = scene({ ...left, run: leave })
+export const noBuildWaitingEnglish = scene({ ...left, language: 'en', run: leave })
 
 async function guideOpen(): Promise<void> {
   startBring()
@@ -291,6 +301,16 @@ export const fiveFirstRun = scene({
     document.querySelector<HTMLElement>('.setup-two > button:last-child')?.click()
     await pause()
     await arriving([0, 1, 2, 3, 4])
+  }
+})
+export const orderFirstRun = scene({
+  over: 'first-use',
+  came: [facts(0), facts(1), facts(2, { nameLevel: null }), facts(3), facts(4)],
+  run: async () => {
+    document.querySelector<HTMLElement>('.setup-two > button:last-child')?.click()
+    await pause()
+    await arriving([0, 1, 2, 3, 4])
+    await finishParts()
   }
 })
 /** What the conversation teaches, before the first one. */

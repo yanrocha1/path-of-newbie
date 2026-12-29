@@ -2,6 +2,7 @@ import { ptParts } from './pt-parts'
 
 /** The screen that brings a build. The words are the app's own, with an AI or without one. */
 export const ptBring = {
+  bringBegun: 'Você já começou a trazer uma build',
   bringArrived: 'Sua build chegou',
   bringTalk: 'Trazer uma build',
   bringChoose: 'Escolher',

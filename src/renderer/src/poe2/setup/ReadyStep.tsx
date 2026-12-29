@@ -17,7 +17,8 @@ export function ReadyStep(
   const turnedOn = things.filter(({ isOn }) => isOn).length
   const spoilers = usePoe2Preferences((state) => state.spoilers)
   const character = useShownCharacter()
-  const connected = solved.connector && solved.account
+  // One may already be on this PC, and "not now" still counts.
+  const connected = solved.connector && solved.account && !withoutAi
   const lines: { name: string; value: string; missing?: boolean }[] = [
     {
       name: t('trailAi'),

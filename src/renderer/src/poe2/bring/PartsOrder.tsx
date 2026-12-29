@@ -2,14 +2,8 @@ import { LAST_LEVEL, MOST_PARTS, type PartLevelFrom } from '../../../../shared/p
 import { useKeptBuilds } from '../build/kept-builds'
 import { useText, type TextKey } from '../i18n/use-text'
 import { Button, IconButton } from '../system/Button'
-import {
-  changePart,
-  confirmOrder,
-  leaveParts,
-  morePartsOfList,
-  outOfDraft,
-  takeInstead
-} from './bring-parts'
+import { changePart, confirmOrder, leaveParts, outOfDraft, takeInstead } from './bring-parts'
+import { morePartsOfList } from './kept-parts'
 import { useBring } from './bring-state'
 import { guideBeside, type DraftPart } from './parts-draft'
 import '../styles/poe2-parts.css'

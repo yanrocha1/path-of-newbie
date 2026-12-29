@@ -129,3 +129,22 @@ it('ends in the talk about the build, and leaves for the conversation once the A
   expect(onDone).toHaveBeenCalled()
   expect(useBring.getState()).toMatchObject({ open: false, asking: t('bringQuestion') })
 })
+
+it('ends without an AI for who said not now, also with one already on this PC', async () => {
+  has.ai = true
+  show()
+  pressCard(t('notNow'))
+  press(t('skip'))
+  await turnOnAndGoOn()
+  expect(screen.getByText(t('readyWithoutAi'))).toBeTruthy()
+})
+
+it('leaves for the app what still waits in the build being brought', async () => {
+  show()
+  pressCard(t('notNow'))
+  act(() => useBring.setState({ wait: 'guide', page: 'https://maxroll.gg/poe2/build-guides/um' }))
+  press(t('skip'))
+  await turnOnAndGoOn()
+  press(t('start'))
+  expect(useBring.getState()).toMatchObject({ open: true, wait: 'guide' })
+})

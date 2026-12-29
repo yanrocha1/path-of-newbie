@@ -7,7 +7,7 @@ import { Button } from '../system/Button'
 import { useBring, type Choice } from './bring-state'
 import { guideOf } from '../build/guide-links'
 import { noButton, openPageOutside, reopenGuide, tryGuideAgain } from './bring-guide'
-import { moreParts } from './bring-parts'
+import { moreParts } from './kept-parts'
 import { choose, chooseAgain, keepOwn, notChosen, notStarted, takeExample } from './bring-store'
 import { isPart } from './GuidePhases'
 import { PartsOrder } from './PartsOrder'
@@ -55,7 +55,7 @@ export function BringAnswers(props: {
   onSee: (() => void) | null
 }): React.JSX.Element | null {
   const { t } = useText()
-  const { wait, choices, guide, page, tray, into } = useBring()
+  const { wait, choices, guide, page, tray, into, levelOf } = useBring()
   const example = usePoe2Preferences((state) => state.character === 'example')
   const { reading, build } = useBuild()
   const isOwn = usePoe2Preferences((state) => state.character === 'build')
@@ -70,12 +70,28 @@ export function BringAnswers(props: {
   const reopen = !guide && guideOf(page ?? '') ? quiet(t('bringReopen'), reopenGuide) : null
   // It serves only up to a level: the rest is in the guide.
   const rest = build && isPart(build) ? quiet(t('partsRest'), moreParts) : null
+  const isLeftBehind = isOwn && (tray.length > 0 || into !== null || levelOf !== null)
+  const own = isLeftBehind ? quiet(t('bringKeep'), keepOwn) : null
   switch (wait) {
     case 'link':
-      return <div className="bring-answers">{quiet(t('bringNotYet'), notChosen)}</div>
+      return (
+        <>
+          <PartsTray />
+          <div className="bring-answers">
+            {quiet(t('bringNotYet'), notChosen)}
+            {own}
+          </div>
+        </>
+      )
     case 'later':
       return (
-        <div className="bring-answers">{example ? null : quiet(t('useExample'), takeExample)}</div>
+        <>
+          <PartsTray />
+          <div className="bring-answers">
+            {example ? null : quiet(t('useExample'), takeExample)}
+            {own}
+          </div>
+        </>
       )
     case 'guide':
       return (
@@ -85,15 +101,19 @@ export function BringAnswers(props: {
             {reopen}
             {/* The guide beside has this one of its own. */}
             {guide || tray.length > 0 ? null : quiet(t('bringNoButton'), noButton)}
-            {isOwn && (tray.length > 0 || into !== null) ? quiet(t('bringKeep'), keepOwn) : null}
+            {own}
           </div>
         </>
       )
     case 'offline':
       return (
-        <div className="bring-answers">
-          <Button onClick={tryGuideAgain}>{t('tryPageAgain')}</Button>
-        </div>
+        <>
+          <PartsTray />
+          <div className="bring-answers">
+            <Button onClick={tryGuideAgain}>{t('tryPageAgain')}</Button>
+            {own}
+          </div>
+        </>
       )
     case 'order':
       return <PartsOrder />
@@ -105,9 +125,13 @@ export function BringAnswers(props: {
       return <PartsQuestions wait={wait} />
     case 'page':
       return (
-        <div className="bring-answers">
-          <Button onClick={openPageOutside}>{t('bringOpenPage')}</Button>
-        </div>
+        <>
+          <PartsTray />
+          <div className="bring-answers">
+            <Button onClick={openPageOutside}>{t('bringOpenPage')}</Button>
+            {own}
+          </div>
+        </>
       )
     case 'choose':
       return <Choices choices={choices} reopen={reopen} />

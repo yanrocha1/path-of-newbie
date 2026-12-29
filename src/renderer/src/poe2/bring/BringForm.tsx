@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useRef } from 'react'
 import { useBuild } from '../build/current-build'
 import { guideOf } from '../build/guide-links'
 import { useText } from '../i18n/use-text'
@@ -6,14 +6,14 @@ import { Icon } from '../shell/Icon'
 import { Button } from '../system/Button'
 import { Field } from '../system/Field'
 import { useBring } from './bring-state'
-import { answerBring, bringFiles, bringWritten, isBuildFile } from './bring-store'
+import { bringFiles, bringWritten, isBuildFile } from './bring-store'
 import { linkInWords } from './build-in-text'
 import '../styles/poe2-bring.css'
 
 /** The link of a guide or of a build, or the code of one. */
 export function BringLink({ page }: { page?: string | null }): React.JSX.Element {
   const { t } = useText()
-  const [written, setWritten] = useState<string | null>(null)
+  const written = useBring((state) => state.written)
   const reading = useBuild((state) => state.reading)
   const text = written ?? page?.replace(/^https:\/\//, '') ?? ''
   const link = linkInWords(text)
@@ -21,12 +21,8 @@ export function BringLink({ page }: { page?: string | null }): React.JSX.Element
     if (!said.trim() || reading) {
       return
     }
-    setWritten(linkInWords(said) ? said : null)
-    if (useBring.getState().open) {
-      void answerBring(said)
-    } else {
-      bringWritten(said)
-    }
+    useBring.setState({ written: linkInWords(said) ? said : null })
+    bringWritten(said)
   }
   return (
     <form
@@ -41,7 +37,7 @@ export function BringLink({ page }: { page?: string | null }): React.JSX.Element
         autoComplete="off"
         spellCheck={false}
         value={text}
-        onChange={(event) => setWritten(event.target.value)}
+        onChange={(event) => useBring.setState({ written: event.target.value })}
         onPaste={(event) => {
           const files = [...event.clipboardData.files].filter(({ name }) => isBuildFile(name))
           const code = event.clipboardData.getData('text')

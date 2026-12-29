@@ -2,6 +2,7 @@ import { enParts } from './en-parts'
 import type { ptBring } from './pt-bring'
 
 export const enBring: Record<keyof typeof ptBring, string> = {
+  bringBegun: 'You already started bringing a build',
   bringArrived: 'Your build is here',
   bringTalk: 'Bring a build',
   bringChoose: 'Choose',

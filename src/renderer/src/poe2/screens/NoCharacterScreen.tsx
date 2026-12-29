@@ -1,4 +1,5 @@
 import { startBring } from '../bring/bring-store'
+import { BringWaiting } from '../bring/BringWaiting'
 import { BringDrop, BringLink } from '../bring/BringForm'
 import { FoundBuilds, useFoundBuilds } from '../build/FoundBuilds'
 import { focusQuestion } from '../chat/focus-question'
@@ -27,6 +28,7 @@ export function NoCharacterScreen(): React.JSX.Element {
       <div className="bring-page">
         <ScreenTitle long overPicture {...titleParts(t('setupCharacter'))} />
         <section className="bring" aria-label={t('bringTalk')}>
+          <BringWaiting kind="main" />
           <BringLink />
           <BringDrop />
           {found && found.length > 0 ? (

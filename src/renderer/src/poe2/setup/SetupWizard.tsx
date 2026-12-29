@@ -5,7 +5,7 @@ import { keyStepWords } from '../api-keys/key-words'
 import { aiById } from '../ai/ai-registry'
 import { useProgramDownload } from '../ai/use-program-download'
 import { BringPlace } from '../bring/BringPlace'
-import { closeBring, startBring } from '../bring/bring-store'
+import { startBring } from '../bring/bring-store'
 import { AccountStep } from '../chat/AccountStep'
 import { ConnectorStep } from '../chat/ConnectorStep'
 import { useAccount, useNoticedProgress, type Account } from '../chat/use-account'
@@ -13,6 +13,7 @@ import { useText, type TextKey } from '../i18n/use-text'
 import { pickAi, updatePreferences, usePoe2Preferences } from '../preferences/preferences-store'
 import { useDialog } from '../shell/dialog'
 import { Icon } from '../shell/Icon'
+import { useShellPlace } from '../shell/shell-place'
 import { Button } from '../system/Button'
 import { ScreenTitle } from '../system/ScreenTitle'
 import { Tabs } from '../system/Tabs'
@@ -178,7 +179,8 @@ export function SetupWizard(props: {
   useEffect(() => forgetDraft, [])
 
   const finish = (): void => {
-    closeBring()
+    // What still waits for the person goes on in the app.
+    useShellPlace.setState({ bringing: false })
     if (!props.only) {
       meetAgent()
     }

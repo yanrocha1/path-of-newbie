@@ -313,11 +313,6 @@
   .pl-fix em:first-child {
     margin-left: 0;
   }
-  /* Where it reaches the painting, the page's own darkness goes with it. */
-  .pl-fix > em:not(.pl-doubt) {
-    background: var(--poe2-behind-words);
-    box-shadow: 0 0 8px 5px var(--poe2-behind-words);
-  }
   /* Why the count is not sure, in a line of its own. */
   .pl-fix .pl-doubt {
     flex: 1 0 100%;
@@ -595,50 +590,6 @@
     }
   }
 
-  /* The pieces, over the engraving of the Build tab. */
-  .pl-gear.gear-board {
-    display: flex;
-    flex: 1 1 calc(var(--u) * 22);
-    flex-direction: column;
-    max-height: calc(var(--u) * 28);
-    min-height: 0;
-    --board-spill: calc(var(--u) * -0.7);
-  }
-  .pl-gear .inventory {
-    flex: 1;
-    grid-template-rows: minmax(0, 0.8fr) minmax(0, 1fr) minmax(0, 0.8fr);
-    gap: max(var(--poe2-space-1), calc(var(--u) * 0.45));
-    min-height: 0;
-  }
-  .pl-gear .slot {
-    padding: calc(var(--u) * 0.3);
-  }
-  .pl-gear :is(.ring1, .ring2) {
-    height: 82%;
-  }
-  .pl-gear .flask-belt {
-    flex: none;
-    justify-content: center;
-    grid-auto-columns: calc(var(--u) * 2.8);
-    gap: max(var(--poe2-space-1), calc(var(--u) * 0.6));
-    margin: calc(var(--u) * 0.6) 0 0;
-  }
-  .pl-gear .flask-belt i {
-    width: 100%;
-    height: calc(var(--u) * 3);
-    padding: calc(var(--u) * 0.35);
-  }
-  /* The only mark: an empty place, or a piece worth another. */
-  .pl-gear .slot[data-swap] {
-    border-color: var(--poe2-loss);
-    box-shadow:
-      inset 0 0 0 1px var(--poe2-loss),
-      inset 0 0 14px #ff86814d;
-  }
-  .pl-gear .slot.empty[data-swap] {
-    color: var(--poe2-loss);
-  }
-
   .pl-unsaid {
     flex: none;
     font-size: 0.92em;
@@ -728,11 +679,6 @@
   .pl-side:has(> .pl-copied > .copied-item) {
     > .pl-numbers {
       display: none;
-    }
-    > .gear-board {
-      /* The pieces give way before the answer does, and without the belt are never smaller than with it. */
-      flex: 1 1000 calc(var(--u) * 20);
-      min-height: calc(var(--u) * 11);
     }
     > .pl-copied {
       display: flex;
@@ -1059,8 +1005,13 @@
   /* While the answer is open the pieces keep their size: what goes is the belt, which it never
      compares. */
   @container playing (min-width: 621px) and (min-aspect-ratio: 1 / 1) {
-    .pl-side:has(> .pl-copied > .copied-item) > .pl-gear > .flask-belt {
-      display: none;
+    .pl-side:has(> .pl-copied > .copied-item) > .pl-gear {
+      .po-places {
+        --rows: 6;
+      }
+      .po-belt {
+        display: none;
+      }
     }
   }
   /* A standing monitor, or a room about as tall as it is wide: the pieces go under the tree. */
@@ -1240,9 +1191,6 @@
     .pl-panel {
       height: auto;
       min-height: 680px;
-    }
-    .pl-gear.gear-board {
-      flex-basis: calc(var(--u) * 17.5);
     }
     /* The panel itself scrolls here, and not the answer. */
     .pl-side:has(> .pl-copied > .copied-item) > .pl-copied,

@@ -68,14 +68,6 @@
   .character-top > .screen-title {
     margin-bottom: var(--poe2-space-3);
   }
-  .set-picker {
-    min-width: 150px;
-    max-width: 190px;
-    height: 36px;
-    padding-block: 0;
-    text-overflow: ellipsis;
-  }
-
   .unknown {
     font: var(--poe2-letter-2);
     color: var(--poe2-muted);

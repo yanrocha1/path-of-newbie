@@ -129,8 +129,8 @@ export type Room = {
   readonly tools: Part | null
   /** The pieces alone: above them, over the painting, the map is in sight too. */
   readonly pieces: Part | null
-  /** Where the painting is dark enough to hide what is under it. */
-  readonly painting: Part | null
+  /** What tells the sets of weapons, in its corner. */
+  readonly sets: Part | null
   readonly isBeside: boolean
 }
 const NOTHING_OVER: Room = {
@@ -139,7 +139,7 @@ const NOTHING_OVER: Room = {
   words: null,
   tools: null,
   pieces: null,
-  painting: null,
+  sets: null,
   isBeside: false
 }
 
@@ -164,14 +164,6 @@ function overMap(whole: DOMRect, room: Element | null, what: string): Part | nul
     : null
 }
 
-/** Without the edges that fade in playing-look-wide.css. */
-const paintedOf = ({ left, top, right, bottom }: Part): Part => ({
-  left: left + (right - left) * 0.55,
-  top: top + (bottom - top) * 0.05,
-  right,
-  bottom: bottom - (bottom - top) * 0.1
-})
-
 /** The least that is not the edge of something pressed. */
 const AROUND = 12
 
@@ -192,6 +184,7 @@ export function useUncovered(
       const side = overMap(whole, room, '.pl-side')
       const numbers = overMap(whole, room, '.pl-numbers')
       const tools = overMap(whole, room, '.pl-tools')
+      const sets = overMap(whole, room, '.pl-sets')
       const gear = overMap(whole, room, '.pl-gear')
       const lack = overMap(whole, room, '.pl-lack')
       const pieces = gear && { ...gear, top: Math.min(gear.top, lack?.top ?? gear.top) }
@@ -205,8 +198,6 @@ export function useUncovered(
         right: (side?.left ?? whole.width) - AROUND,
         bottom: (numbers?.top ?? all.bottom) - AROUND
       }
-      const art = overMap(whole, room, '.class-art')
-      const painting = art && paintedOf(art)
       const over = notice?.getBoundingClientRect()
       const free = over
         ? besideOf(seen ?? all, {
@@ -226,7 +217,7 @@ export function useUncovered(
         words,
         tools,
         pieces,
-        painting,
+        sets,
         isBeside: over !== undefined || (!seen && free !== null)
       }
       setNow((before) =>
@@ -235,7 +226,7 @@ export function useUncovered(
         isSame(before.words, words) &&
         isSame(before.tools, tools) &&
         isSame(before.pieces, pieces) &&
-        isSame(before.painting, painting) &&
+        isSame(before.sets, sets) &&
         before.isBeside === next.isBeside
           ? before
           : next
@@ -246,7 +237,8 @@ export function useUncovered(
     for (const one of [
       place,
       notice,
-      ...(room?.querySelectorAll('.pl-top, .pl-top > *, .pl-side, .pl-gear, .pl-tools') ?? [])
+      ...(room?.querySelectorAll('.pl-top, .pl-top > *, .pl-side, .pl-gear, .pl-tools, .pl-sets') ??
+        [])
     ]) {
       if (one) {
         observer.observe(one)
@@ -294,6 +286,30 @@ export function aroundAll(
   return {
     x: middle.x + (size.width / 2 - at.x) / scale,
     y: first.y + (size.height / 2 - y) / scale,
+    scale
+  }
+}
+
+/** All the points of one set of weapons, in what is free above the marks. */
+export function aroundSet(
+  points: readonly Pick<TreePoint, 'x' | 'y'>[],
+  size: Size,
+  { free, sets }: Room
+): Camera {
+  const all = free ?? { left: 0, top: 0, right: size.width, bottom: size.height }
+  const room = { ...all, bottom: sets ? Math.min(all.bottom, sets.top) : all.bottom }
+  const [xs, ys] = [points.map(({ x }) => x), points.map(({ y }) => y)]
+  const middle = middleOfAll(points)
+  const at = middleOf(room)
+  const fitting = (long: number, of: readonly number[]): number =>
+    Math.max(1, long - EDGE) / (Math.max(...of) - Math.min(...of) + SPREAD)
+  const scale = Math.max(
+    FARTHEST,
+    Math.min(NEAREST, fitting(room.right - room.left, xs), fitting(room.bottom - room.top, ys))
+  )
+  return {
+    x: middle.x + (size.width / 2 - at.x) / scale,
+    y: middle.y + (size.height / 2 - at.y) / scale,
     scale
   }
 }

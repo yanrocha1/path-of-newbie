@@ -36,6 +36,22 @@ function gestureOf({ id, value, short }: PlayingNumber): Gesture | undefined {
       : undefined
 }
 
+/** Tells the panel how tall they are: what is right over them on the map follows. */
+function tellHeight(numbers: HTMLElement | null): (() => void) | undefined {
+  const panel = numbers?.parentElement
+  if (!numbers || !panel) {
+    return undefined
+  }
+  const tell = (): void => panel.style.setProperty('--numbers', `${numbers.offsetHeight}px`)
+  tell()
+  const observer = new ResizeObserver(tell)
+  observer.observe(numbers)
+  return () => {
+    observer.disconnect()
+    panel.style.removeProperty('--numbers')
+  }
+}
+
 /** Only the numbers: red when the check-up says that it falls short. */
 export function PlayingNumbers({ view, texts, act }: PlayingPart): React.JSX.Element {
   const { t, n } = texts
@@ -71,6 +87,7 @@ export function PlayingNumbers({ view, texts, act }: PlayingPart): React.JSX.Ele
   const isPlain = numbersAre === 'mine' && view.isCounted === true
   return (
     <section
+      ref={tellHeight}
       title={isPlain ? (numbersNote ?? undefined) : undefined}
       className="pl-numbers"
       data-whose={isGoal ? 'goal' : undefined}

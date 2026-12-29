@@ -5,6 +5,8 @@ import { SetMark } from '../system/SetMark'
 import { PointHead } from '../system/PointColumn'
 import { ListRow, Rows } from '../system/Rows'
 import { nameOf } from './draw-names'
+import type { TreeLight } from './draw-tree'
+import { CLICK_TONE } from './PointClicks'
 import type { TreePoint } from './tree-scene'
 
 const ATTRIBUTES = { str: 'strength', dex: 'dexterity', int: 'intelligence' } as const
@@ -64,7 +66,10 @@ export type StepTo = { readonly point: TreePoint; readonly steps?: number }
 export function PointRows(props: {
   label: string
   points: readonly StepTo[]
+  chosen?: TreePoint | null
   onOpen: (point: TreePoint) => void
+  /** Lights on the map the one under the mouse or the keyboard. */
+  onSpot: (light: TreeLight | null) => void
 }): React.JSX.Element {
   const { t } = useText()
   const titleOf = usePointTitle()
@@ -84,7 +89,9 @@ export function PointRows(props: {
           }
           title={titleOf(point)}
           aside={steps > 1 ? t('treeSteps', { n: steps }) : undefined}
+          chosen={point === props.chosen || undefined}
           onPress={() => props.onOpen(point)}
+          onOver={(isOver) => props.onSpot(isOver ? { points: [point], tone: CLICK_TONE } : null)}
         />
       ))}
     </Rows>

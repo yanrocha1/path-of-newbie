@@ -9,7 +9,7 @@ export type WordsKept = {
   scale: number
   /** The scale the map opened at. */
   opened: number
-  readonly places: Map<number | string, Kept>
+  readonly places: Map<number, Kept>
   next: NextSide | null
   size: Size | null
   /** The next one, where only the names of what is near are said, once its own was. */
@@ -24,7 +24,7 @@ export type WordsKept = {
   } | null
 }
 export type Settled = readonly unknown[]
-export type Kept = { dx: number; dy: number; turn: Spot; apart: number; isSmall: boolean }
+export type Kept = { dx: number; dy: number; turn: Spot; apart: number }
 export const nothingKept = (): WordsKept => ({
   scale: 0,
   opened: 0,

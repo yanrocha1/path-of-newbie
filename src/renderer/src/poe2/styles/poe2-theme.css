@@ -157,6 +157,8 @@ html:root {
   --poe2-round: 999px;
 
   /* ── Shadows: of words over a picture, of a piece, of a window over the app ── */
+  /* Of words that have the dark of their column behind them. */
+  --poe2-shadow-line: 0 1px 3px #0b0a0a;
   --poe2-shadow-words: 0 0 10px #0b0a0a, 0 1px 3px #0b0a0a, 0 0 28px #0b0a0a;
   --poe2-shadow-piece: drop-shadow(0 6px 6px #000000b3);
   --poe2-shadow-window: 0 32px 96px #000000;

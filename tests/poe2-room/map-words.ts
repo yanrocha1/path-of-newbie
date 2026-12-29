@@ -3,8 +3,8 @@ import type { Page } from '@playwright/test'
 type Box = { x: number; y: number; wide: number; tall: number }
 export type Word = Box & {
   text: string
-  /** `next`: on the map itself; `common`: on the layer that steps back; or a number, or a mark. */
-  kind: 'next' | 'common' | 'number' | 'seal'
+  /** `next`: on the map itself; `common`: on the layer that steps back; or a number, or what stays in its corner. */
+  kind: 'next' | 'common' | 'number' | 'fixed'
   seen: number
 }
 export type Dot = { x: number; y: number; reach: number }
@@ -87,7 +87,7 @@ export async function watchMap(page: Page): Promise<void> {
       // The option written inside a point belongs to it.
       if (!isNumber || this.textBaseline === 'middle') {
         const at = place(this, x, y)
-        const isLayer = this.canvas.closest('.map-seals') !== null
+        const isLayer = this.canvas.closest('.map-words') !== null
         of(this.canvas).words.push({
           text,
           kind: isNumber ? 'number' : isLayer ? 'common' : 'next',
@@ -163,28 +163,23 @@ export async function watchMap(page: Page): Promise<void> {
     window.mapFrames = []
     const look = (): void => {
       const map = document.querySelector<HTMLCanvasElement>(':is(.mr-map, .pl-map) > canvas')
-      const over = document.querySelector<HTMLElement>('.map-seals')
+      const over = document.querySelector<HTMLElement>('.map-words')
       if (map && over) {
         const [drawn, seen] = [of(map), Number(getComputedStyle(over).opacity)]
         const box = map.getBoundingClientRect()
-        const seals = [
-          ...document.querySelectorAll<HTMLElement>(
-            '.map-seals > [data-seal], .pl-sets > :is(button, span)'
-          )
-        ]
-          .filter((seal) => seal.style.visibility === 'visible')
-          .map((seal): Word => {
-            const own = seal.getBoundingClientRect()
-            return {
-              text: seal.textContent ?? '',
-              kind: 'seal',
-              x: own.x + own.width / 2 - box.x,
-              y: own.y + own.height / 2 - box.y,
-              wide: own.width / 2,
-              tall: own.height / 2,
-              seen: seen * Number(getComputedStyle(seal).opacity)
-            }
-          })
+        // Always in its corner, over the map.
+        const fixed = [...document.querySelectorAll<HTMLElement>('.pl-sets')].map((one): Word => {
+          const own = one.getBoundingClientRect()
+          return {
+            text: one.textContent ?? '',
+            kind: 'fixed',
+            x: own.x + own.width / 2 - box.x,
+            y: own.y + own.height / 2 - box.y,
+            wide: own.width / 2,
+            tall: own.height / 2,
+            seen: 1
+          }
+        })
         const onLayer = [...over.querySelectorAll('canvas')].flatMap((picture) => {
           const moved = picture.getBoundingClientRect()
           return (
@@ -201,7 +196,7 @@ export async function watchMap(page: Page): Promise<void> {
         window.mapFrames.push({
           at: performance.now(),
           isMoving: drawn.isCopy,
-          words: [...drawn.words, ...onLayer, ...seals],
+          words: [...drawn.words, ...onLayer, ...fixed],
           dots: drawn.dots,
           next: drawn.isCopy ? (drawn.direct[0] ?? null) : null
         })
@@ -228,7 +223,7 @@ export function clashesIn({ words, dots }: Frame): readonly string[] {
       .slice(at + 1)
       .filter((one) => !(word.kind === 'number' && one.kind === 'number') && apartOf(word, one) < 0)
       .map((one) => `${word.text} x ${one.text}`),
-    ...(word.kind === 'number'
+    ...(word.kind === 'number' || word.kind === 'fixed'
       ? []
       : dots
           .filter(({ x, y, reach }) => {

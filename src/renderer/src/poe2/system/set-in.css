@@ -245,6 +245,7 @@
   outline-offset: 3px;
 }
 .po-pick select {
+  width: 100%;
   min-width: 11em;
   min-height: inherit;
   padding: 0 var(--poe2-space-5) 0 var(--poe2-space-2);
@@ -254,6 +255,7 @@
   background: none;
   color: inherit;
   font: inherit;
+  text-overflow: ellipsis;
   cursor: pointer;
 }
 .po-pick option {

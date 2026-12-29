@@ -8,14 +8,14 @@ import { UNDER_THE_WORDS, type Part } from './uncovered'
 /** As far as two things to press are apart. */
 const BESIDE = 9
 
-/** The name of the sets, and the buttons in its row: no number goes over them. */
-function partsOf(key: HTMLElement | null, map: HTMLElement | null): readonly Part[] {
-  if (!key || !map) {
+/** The buttons of the map and what tells its sets: no number goes over them. */
+function partsOf(map: HTMLElement | null): readonly Part[] {
+  if (!map) {
     return []
   }
   const whole = map.getBoundingClientRect()
-  const around = map.parentElement?.querySelectorAll('.pl-tools') ?? []
-  return [...around, ...key.children].map((one) => {
+  const around = map.parentElement?.querySelectorAll('.pl-tools, .pl-sets') ?? []
+  return [...around].map((one) => {
     const part = one.getBoundingClientRect()
     return {
       left: part.left - whole.left - BESIDE,
@@ -30,7 +30,7 @@ function partsOf(key: HTMLElement | null, map: HTMLElement | null): readonly Par
 export function placeSetSpots(
   numbered: readonly TreePoint[],
   spots: ReadonlyMap<number, HTMLElement>,
-  view: { now: Camera; size: Size; map: HTMLElement | null; key: HTMLElement | null }
+  view: { now: Camera; size: Size; map: HTMLElement | null }
 ): readonly Lead[] {
   const { now, size } = view
   const all = numbered.flatMap((point) => {
@@ -42,7 +42,7 @@ export function placeSetSpots(
   })
   const seen = all.filter(({ isSeen }) => isSeen)
   const frame = { left: 0, top: UNDER_THE_WORDS / 2, right: size.width, bottom: size.height }
-  const places = placeNumbers(seen, frame, partsOf(view.key, view.map))
+  const places = placeNumbers(seen, frame, partsOf(view.map))
   return all.flatMap((one) => {
     const { point, spot, x, y, half, isSeen } = one
     const to = places[seen.indexOf(one)] ?? { x, y }

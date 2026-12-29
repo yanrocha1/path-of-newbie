@@ -30,8 +30,6 @@ import { useTreeSockets } from './use-tree-sockets'
 import { useTreeClicks } from './use-tree-clicks'
 import './tree-more.css'
 
-const THEN = 3
-
 /** Whose tree it is, how many points it has and how many are missing for the stage on the screen. */
 function LiveTitle(props: {
   count: number | null
@@ -192,7 +190,7 @@ function LiveMore(props: { tree: Tree; read: number | null }): React.JSX.Element
   )
 }
 
-/** The named points that come after the next one, and in how many steps each. */
+/** All the named points that come after the next one, and in how many steps each. */
 export function thenOf(
   scene: TreeScene,
   next: TreePoint | undefined,
@@ -202,13 +200,10 @@ export function thenOf(
   const from = order.findIndex(({ id }) => id === next?.node.id)
   return from === -1
     ? []
-    : order
-        .slice(from + 1)
-        .flatMap(({ id }, at) => {
-          const point = scene.byId.get(id)
-          return point && point.node.kind !== 'small' ? [{ point, steps: at + 1 }] : []
-        })
-        .slice(0, THEN)
+    : order.slice(from + 1).flatMap(({ id }, at) => {
+        const point = scene.byId.get(id)
+        return point && point.node.kind !== 'small' ? [{ point, steps: at + 1 }] : []
+      })
 }
 
 /** How full each set is; one with no place yet says nothing. */
@@ -315,7 +310,6 @@ export function LiveTreeRoom({ control }: { control?: React.ReactNode }): React.
     )
   }
   const { next, target } = tree
-  const sets = isTheirs ? setsOf(path) : undefined
   return (
     <TreeRoom
       scene={tree.scene}
@@ -336,7 +330,6 @@ export function LiveTreeRoom({ control }: { control?: React.ReactNode }): React.
         ...(target ? { later: t('treeKeyMissing') } : {})
       }}
       wordsOf={(point) => t(point.marked ? 'liveHas' : point.planned ? 'liveWants' : 'liveNeither')}
-      sets={sets}
       next={next && { point: next.point, words: <NextWords next={next} /> }}
       then={thenOf(tree.scene, next?.point, path)}
       notes={next ? null : <p>{t(target ? 'treePressPoint' : 'liveNoTarget')}</p>}

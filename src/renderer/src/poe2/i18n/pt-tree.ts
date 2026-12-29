@@ -22,7 +22,7 @@ export const ptTree = {
   treePhaseDone: 'completa',
   treeOpening: 'Abrindo a árvore',
   treeAnyWeapon: 'Vale com qualquer arma. No jogo, não escolha conjunto.',
-  treeThen: 'Depois dele',
+  treeThen: 'Depois',
   treeSteps: 'a {n} passos',
   treeMarksItself: 'o app marca sozinho',
   treeMarkedByHand: 'marcado por você',

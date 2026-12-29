@@ -35,28 +35,6 @@
   .pl-numbers[data-whose='goal'] > b {
     color: var(--poe2-goal);
   }
-  :is(.gear[data-whose='goal'] .gear-board, .pl-gear[data-whose='goal']) {
-    &::before {
-      filter: hue-rotate(175deg) saturate(1.1) brightness(1.15);
-    }
-    &::after {
-      content: '';
-      position: absolute;
-      z-index: -1;
-      inset: -8px;
-      border: 1px solid var(--poe2-goal-line);
-      border-radius: var(--poe2-corner);
-      background: var(--poe2-goal-wash);
-      pointer-events: none;
-    }
-    :is(.slot, .flask-belt i) {
-      --case:
-        radial-gradient(closest-side, #3a566b66, transparent), linear-gradient(#0e1317d9, #0e1317d9);
-    }
-    :is(.slot.empty, .flask-belt .empty i) {
-      --case: #0b0f1280;
-    }
-  }
   .gear-note {
     font: var(--poe2-letter-2);
     margin: var(--poe2-space-2) 0 0;
@@ -76,9 +54,6 @@
   }
   .pl-side > .pl-gear-more {
     margin-top: calc(var(--beat) * -0.6);
-  }
-  .pl-side > .pl-gear.gear-board {
-    min-height: calc(var(--u) * 14);
   }
   .pl-gear-top[data-whose='goal'] + .pl-gear {
     margin-top: var(--poe2-space-1);
@@ -121,10 +96,6 @@
     }
     > .pl-gear-top h3 {
       font: var(--poe2-letter-3);
-    }
-    > .pl-gear.gear-board {
-      flex-shrink: 100000;
-      min-height: calc(var(--u) * 7.6);
     }
   }
   .pl-numbers > b {

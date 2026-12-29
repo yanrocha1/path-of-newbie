@@ -72,12 +72,6 @@
   inset: 0;
   background:
     linear-gradient(var(--poe2-background), transparent calc(var(--poe2-unit) * 7)),
-    radial-gradient(
-      calc(var(--poe2-unit) * 36) calc(var(--poe2-unit) * 17) at calc(var(--poe2-unit) * 14)
-        calc(var(--poe2-unit) * 9),
-      var(--poe2-behind-words) 35%,
-      transparent
-    ),
     linear-gradient(0deg, var(--poe2-background), transparent calc(var(--poe2-unit) * 9)),
     linear-gradient(
       270deg,
@@ -115,12 +109,28 @@
   justify-items: start;
   gap: var(--poe2-space-3);
   max-width: min(calc(var(--poe2-unit) * 38), calc(100% - var(--start) - var(--column) - 8%));
-  text-shadow: var(--poe2-shadow-words);
+  text-shadow: var(--poe2-shadow-line);
   pointer-events: none;
 }
 .mr-words :is(button, input, label, a, [title]) {
   text-shadow: none;
   pointer-events: auto;
+}
+/* One dark for the whole column of words, as tall as they are: no line has another of its own. */
+.mr-words::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: calc(-1 * var(--poe2-space-5));
+  background: color-mix(in srgb, var(--poe2-background) 86%, transparent);
+  filter: blur(calc(var(--poe2-unit) * 1.75));
+  pointer-events: none;
+}
+.mr-words .po-title[data-over-picture] {
+  text-shadow: inherit;
+}
+.mr-words .po-title[data-over-picture]::before {
+  content: none;
 }
 .mr-doubt {
   display: flex;
@@ -179,6 +189,34 @@
 }
 .mr-column > * {
   min-width: 0;
+}
+/* It takes the height that is left under the point, and scrolls by itself. */
+.mr-read > .mr-column:has(> .mr-then) {
+  flex: 1 0 auto;
+}
+.mr-part.mr-then {
+  display: flex;
+  flex: 1 1 calc(var(--poe2-unit) * 13);
+  flex-direction: column;
+  min-height: calc(var(--poe2-unit) * 13);
+}
+.mr-then > div {
+  flex: 1;
+  min-height: 0;
+  margin: 0 calc(-1 * var(--poe2-space-1));
+  padding: 0 var(--poe2-space-1);
+  overflow: hidden auto;
+  scroll-behavior: smooth;
+  scrollbar-width: thin;
+  scrollbar-color: var(--poe2-line) transparent;
+}
+:is(.mr-read, .mr-then > div)[data-more] {
+  mask: linear-gradient(#000 calc(100% - var(--poe2-unit) * 3), transparent);
+}
+@media (prefers-reduced-motion: reduce) {
+  .mr-then > div {
+    scroll-behavior: auto;
+  }
 }
 .point-card:focus {
   outline: none;
@@ -387,7 +425,14 @@
   .mr-page .mr-read {
     overflow: visible;
   }
-  .mr-page :is(.mr-shade, .mr-free) {
+  .mr-page .mr-read[data-more] {
+    mask: none;
+  }
+  .mr-page .mr-then {
+    flex-basis: calc(var(--poe2-unit) * 26);
+  }
+  .mr-page :is(.mr-shade, .mr-free),
+  .mr-page > .mr-words::before {
     display: none;
   }
   .mr-page .mr-zoom {

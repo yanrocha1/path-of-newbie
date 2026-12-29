@@ -16,6 +16,10 @@
   .poe2 .pl-panel .pl-tools.pl-tools {
     left: var(--beside);
   }
+  .poe2 .pl-panel .pl-sets {
+    right: var(--gutter);
+    bottom: 10px;
+  }
   .poe2 .pl-next .eyebrow {
     color: var(--poe2-muted);
     font: var(--poe2-letter-2);

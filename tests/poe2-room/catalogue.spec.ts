@@ -182,7 +182,7 @@ for (const size of SIZES) {
           return one.offsetHeight !== now
         }
       )
-      const [pieces, low] = [...column.querySelectorAll('.po-board ul')].map(
+      const [pieces, low] = [...column.querySelectorAll('.po-places, .po-belt')].map(
         (one) => one.getBoundingClientRect().height
       )
       const rows = new Set(

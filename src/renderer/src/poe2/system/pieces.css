@@ -44,31 +44,54 @@
 }
 
 .po-board {
-  container: po-board / inline-size;
   display: grid;
   align-content: center;
   gap: var(--poe2-space-1);
   min-width: 0;
 }
-.po-board ul {
+/* The inventory of the game: every place has as many squares as the piece takes there. */
+.po-places {
+  --rows: 6;
+  --gap: var(--poe2-space-0);
+  /* The side of a square, where only the width of the board is known. */
+  --most: calc(var(--poe2-unit) * 4.5);
+  container: places / inline-size;
   display: grid;
-  grid-template: repeat(3, minmax(0, 1fr)) / repeat(4, minmax(0, 1fr));
-  grid-template-areas: 'weapon helmet amulet offhand' 'weapon body ring1 offhand' 'gloves belt ring2 boots';
-  gap: var(--poe2-space-1);
-  aspect-ratio: 1.2;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.po-board ul[data-low] {
-  grid-template: 1fr / repeat(5, minmax(0, 1fr));
-  grid-template-areas: none;
-  aspect-ratio: 5.2;
-}
-.po-board li {
-  display: grid;
+  place-content: center;
   min-width: 0;
   min-height: 0;
+}
+.po-places[data-belt] {
+  --rows: 8;
+}
+.po-places > div {
+  --square: min((100cqw - 7 * var(--gap)) / 8, var(--most));
+  display: grid;
+  grid-template: repeat(var(--rows), var(--square)) / repeat(8, var(--square));
+  grid-template-areas:
+    'weapon weapon . helmet helmet . offhand offhand'
+    'weapon weapon . helmet helmet amulet offhand offhand'
+    'weapon weapon . body body . offhand offhand'
+    'weapon weapon ring1 body body ring2 offhand offhand'
+    'gloves gloves . body body . boots boots'
+    'gloves gloves . belt belt . boots boots';
+  gap: var(--gap);
+}
+.po-belt {
+  display: flex;
+  grid-area: 7 / 1 / 9 / 9;
+  justify-content: center;
+  gap: var(--gap);
+}
+.po-belt > * {
+  width: var(--square);
+  height: var(--square);
+}
+.po-belt > [data-place$='Flask'] {
+  height: 100%;
+}
+.po-places span[data-place] {
+  display: grid;
 }
 
 .po-piece {
@@ -93,6 +116,19 @@
   height: 88%;
   object-fit: contain;
   filter: brightness(1.32) contrast(1.04) var(--poe2-shadow-piece);
+}
+/* In a board no picture is larger than its squares: a wand is as thin as in the game. */
+.po-places .po-piece > img {
+  inset: 0;
+  width: calc(var(--square) * 0.96 * var(--wide, 1));
+  max-width: 100%;
+  height: calc(var(--square) * 0.96 * var(--tall, 1));
+  max-height: 100%;
+  margin: auto;
+}
+/* A weapon of both hands takes the other place too. */
+.po-piece[data-taken] {
+  opacity: 0.35;
 }
 .po-piece[data-dark] > img {
   filter: brightness(1.75) contrast(1.02) var(--poe2-shadow-piece);
@@ -172,41 +208,46 @@ button.po-piece:is(:active, [data-look='press']) {
 .po-piece-mark .icon {
   stroke-width: 2.4;
 }
-[data-words] > .po-piece-mark {
-  right: auto;
-  left: var(--poe2-space-0);
-  padding: var(--poe2-space-0) var(--poe2-space-1);
-}
 .po-piece[data-state='have'] > .po-piece-mark {
   background: var(--poe2-behind-words);
   color: var(--poe2-gain);
 }
-/* The words are over the start of the place, so the drawing goes to its end. */
-.po-piece[data-words] > :is(img, svg) {
-  inset: 14% 6% 4% 28%;
-  width: 66%;
-  height: 82%;
+/* On the corner of a place, and its word only where the place is large. */
+.po-places .po-piece-mark {
+  --around: clamp(1px, (var(--square) - 24px) / 6, var(--poe2-space-0));
+  top: var(--around);
+  right: auto;
+  left: var(--around);
+  padding: var(--around);
 }
-li:is([style*='weapon'], [style*='offhand']) > .po-piece[data-words] > :is(img, svg) {
-  inset: 16% 10% 6%;
-  width: 80%;
-  height: 78%;
+.po-places .po-piece-mark .icon {
+  width: clamp(11px, var(--square) * 0.3, 14px);
+  height: clamp(11px, var(--square) * 0.3, 14px);
 }
-@container po-board (max-width: 420px) {
-  .po-piece-mark {
-    padding: var(--poe2-space-0);
-  }
-  .po-piece-mark > b {
-    display: none;
-  }
+.po-piece-mark > b {
+  display: none;
 }
-@container po-board (max-width: 300px) {
-  .po-piece-mark {
-    padding: calc(var(--poe2-space-0) / 2);
+@container places (min-width: 480px) and (min-height: 400px) {
+  .po-places:not([data-belt])
+    .po-piece[data-words]:not(
+      [data-place='ring1'],
+      [data-place='ring2'],
+      [data-place='amulet'],
+      [data-place='belt']
+    )
+    > .po-piece-mark {
+    padding-inline: var(--poe2-space-1);
   }
-  .po-piece-mark .icon {
-    width: 11px;
-    height: 11px;
+  .po-places:not([data-belt])
+    .po-piece[data-words]:not(
+      [data-place='ring1'],
+      [data-place='ring2'],
+      [data-place='amulet'],
+      [data-place='belt']
+    )
+    > .po-piece-mark
+    > b {
+    display: inline;
   }
 }
 .po-piece[aria-busy] > :is(img, svg) {
@@ -285,7 +326,4 @@ li:is([style*='weapon'], [style*='offhand']) > .po-piece[data-words] > :is(img, 
 }
 .po-whose footer {
   margin-top: auto;
-}
-.po-whose .po-board ul:not([data-low]) {
-  aspect-ratio: 1.8;
 }

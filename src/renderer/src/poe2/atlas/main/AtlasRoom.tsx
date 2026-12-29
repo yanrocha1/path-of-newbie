@@ -182,6 +182,7 @@ export function AtlasRoom(props: {
           openId={openId}
           onNext={goNext}
           onOpen={openPoint}
+          onSpot={(id) => map.current?.spot(id)}
           onMore={() => setMore(true)}
           copied={copied}
           more={

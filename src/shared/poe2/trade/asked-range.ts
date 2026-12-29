@@ -75,6 +75,24 @@ function peopleFrom(ads: readonly Ask[], from: number): number {
   return beyond === -1 ? Infinity : beyond - from
 }
 
+/** At 1.4 the three cheap of a real boot were left out and it went over what it sells for. */
+const FAR_BELOW = 1.5
+/** One or two that ask far less than the next ones, when so many of those agree: where these begin. */
+function belowTheCrowd(ads: readonly Ask[]): number | null {
+  for (const at of [1, 2]) {
+    const [last, first] = [ads[at - 1], ads[at]]
+    if (
+      last &&
+      first &&
+      first.asks >= last.asks * FAR_BELOW &&
+      ads.slice(at).filter(({ asks }) => asks <= first.asks * IN_LINE).length >= MANY_SELLERS
+    ) {
+      return at
+    }
+  }
+  return null
+}
+
 /** Where the price begins: the first ad with enough others near it. One or two far below the rest may be
  *  bait, a mistake or a bargain. Zero when nobody is near anybody. */
 function whereItBegins(ads: readonly Ask[]): number {
@@ -83,6 +101,10 @@ function whereItBegins(ads: readonly Ask[]): number {
     ads.findIndex(
       ({ asks }, from) => from >= after && (ads[from + 1]?.asks ?? Infinity) <= asks * nearby
     )
+  const above = belowTheCrowd(ads)
+  if (above !== null) {
+    return above
+  }
   // Two that ask about the same are a price. An old ad is one: at once and at that price, nobody took it.
   const alone = togetherFrom(0)
   const first = alone > MOST_BAIT ? 0 : Math.max(0, alone)
@@ -92,14 +114,14 @@ function whereItBegins(ads: readonly Ask[]): number {
   }
   const next = togetherFrom(first + people)
   // Most of the ones above must agree: each asking more than the one before is no other price.
-  const above = ads.length - first - people
+  const others = ads.length - first - people
   const agree = next < 0 ? 0 : Math.min(peopleFrom(ads, next), ads.length - next)
   // A few are a price, unless as many or more than them agree on one several times theirs.
   const isEnough =
     people < TOGETHER_OF_FEW ||
     ((ads[next]?.asks ?? 0) > ads[first]!.asks * FAR_FROM_FEW &&
       (people < TOGETHER || agree > people))
-  return agree > above / 2 && isEnough ? next : first
+  return agree > others / 2 && isEnough ? next : first
 }
 
 const togetherAt = (ads: readonly Ask[], at: number): boolean =>

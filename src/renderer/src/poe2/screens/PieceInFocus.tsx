@@ -1,4 +1,4 @@
-import { useRef, type ReactNode } from 'react'
+import type { ReactNode } from 'react'
 import type { ItemSlot } from '../../../../shared/poe2/highlight-targets'
 import { useBuild } from '../build/current-build'
 import type { GearView } from '../build/gear-view'
@@ -7,6 +7,7 @@ import { useOwnItems } from '../build/own-items'
 import type { ShownItem } from '../build/shown-item'
 import { useTipPiece } from '../game-tip/use-tip-anchor'
 import { useText } from '../i18n/use-text'
+import { useMoreBelow } from '../map-room/use-more-below'
 import { useMoveOnChange } from '../motion/use-motion'
 import { ANOTHER, SHORT } from '../motion/use-opens'
 import { PieceFigure } from '../shell/PieceFigure'
@@ -87,13 +88,13 @@ export function PieceInFocus(props: {
   const isPlanner = useBuild((state) => state.build?.source.kind === 'planner')
   const ownIn = useOwnItems(gear.weaponSet)
   const goalIn = useGoalItems({ weaponSet: gear.weaponSet })
-  const inside = useRef<HTMLDivElement>(null)
   const itemSetId = useBuild((state) => state.selection?.itemSetId)
   const measured = useNumbersWith(
     slot && itemSetId && gear.hasOwn && gear.toChange.has(slot)
       ? { slot, weaponSet: gear.weaponSet, itemSetId }
       : null
   )
+  const inside = useMoreBelow(`${slot} ${gear.weaponSet} ${measured !== null} ${isAsking}`)
   useMoveOnChange(inside, `${slot} ${gear.weaponSet}`, ANOTHER, SHORT)
   if (!slot) {
     return (

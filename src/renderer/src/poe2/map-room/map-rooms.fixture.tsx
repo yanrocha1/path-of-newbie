@@ -1,9 +1,10 @@
 // The Tree and the Atlas with the data of the approved pictures (docs/path-of-newbie/visual/novo):
 // tests/poe2-room/beside-approved.mjs puts each beside its picture.
 import { defineFixture } from '../../component-fixtures/component-fixture'
-import { readAtlasPackage, type AtlasPackage } from '../../../../shared/poe2/atlas'
+import { atlasInTwo, readAtlasPackage, type AtlasPackage } from '../../../../shared/poe2/atlas'
 import { recommendedPlan } from '../../../../shared/poe2/atlas-tools/ready-routes'
 import enText from '../../../../../resources/poe2-atlas/en.json?raw'
+import ptText from '../../../../../resources/poe2-atlas/pt-BR.json?raw'
 import { useAtlasData } from '../atlas/atlas-data'
 import { useAtlasPlace } from '../atlas/atlas-place'
 import { changeAtlas } from '../atlas/atlas-progress'
@@ -26,10 +27,11 @@ const PLACED = 17
 const OF_MECHANICS = [12, 3]
 
 /** The Atlas of the picture: the main tree with 17 points, and two of the mechanics begun. */
-function showAtlas(tree: string | null, count = PLACED): void {
-  const atlas = read(enText)
+function showAtlas(tree: string | null, count = PLACED, texts: 'pt' | 'en' = 'pt'): void {
+  const both = { en: read(enText), pt: read(ptText) }
+  const atlas = atlasInTwo(both.en, both[texts])
   useAtlasPlace.setState({ tree })
-  useAtlasData.setState({ atlas, both: { en: atlas, pt: atlas }, pointsRead: true })
+  useAtlasData.setState({ atlas, both, pointsRead: true })
   useCampaign.setState({ answer: 'done' })
   const plan = recommendedPlan(atlas, 'pt')
   const steps = plan?.parts.flatMap((part) => part.steps).slice(0, count) ?? []
@@ -82,7 +84,7 @@ const room = (
     showApproved(story)
     useTreeView.setState({ mine: more.mine ?? true })
     if (story.tab === 'atlas') {
-      showAtlas(more.tree ?? null, more.placed)
+      showAtlas(more.tree ?? null, more.placed, story.language)
     }
   }
   return defineFixture({

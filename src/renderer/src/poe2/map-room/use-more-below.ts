@@ -1,7 +1,8 @@
 import { useLayoutEffect, useRef } from 'react'
 
-/** Says in `data-more`, on what scrolls, that there is more under what is seen. */
-export function useMoreBelow(): React.RefObject<HTMLDivElement | null> {
+/** Says in `data-more`, on what scrolls, that there is more under what is seen. `of` names what is in
+ *  it, for a box that changes all it holds. */
+export function useMoreBelow(of?: string): React.RefObject<HTMLDivElement | null> {
   const box = useRef<HTMLDivElement>(null)
   useLayoutEffect(() => {
     const list = box.current
@@ -23,6 +24,6 @@ export function useMoreBelow(): React.RefObject<HTMLDivElement | null> {
       list.removeEventListener('scroll', look)
       observer.disconnect()
     }
-  }, [])
+  }, [of])
   return box
 }

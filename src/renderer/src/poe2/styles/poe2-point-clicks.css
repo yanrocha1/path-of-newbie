@@ -24,6 +24,7 @@
   }
   /* In a low window a part of the map is out of sight, and this must be seen. */
   .point-clicked p {
+    font: var(--poe2-letter-2);
     position: sticky;
     top: 14px;
     bottom: 14px;
@@ -35,7 +36,6 @@
     border: 1px solid var(--poe2-line);
     background: #151312;
     color: var(--poe2-text);
-    font-size: 15px;
     pointer-events: auto;
   }
   .point-clicked button {

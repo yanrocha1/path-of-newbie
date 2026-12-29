@@ -5,9 +5,9 @@
     min-width: 0;
   }
   .last-values h4 {
+    font: var(--poe2-letter-2);
     margin: var(--poe2-space-3) 0 0;
     color: var(--poe2-muted);
-    font-size: 14px;
     font-weight: 500;
   }
   .last-values .last-value {
@@ -40,8 +40,8 @@
   }
   /* Never cut: its end is what says the number is over the finished build. */
   .last-value .serves {
+    font: var(--poe2-letter-2);
     display: block;
-    font-size: 14px;
   }
   .last-value > small {
     flex: none;

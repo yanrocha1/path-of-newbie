@@ -36,7 +36,5 @@ export const enReadyToPlay: Record<keyof typeof ptReadyToPlay, string> = {
   readyPlaySummary: 'To play',
   readyPlayAll: 'Everything on',
   readyPlaySome: '{n} of {total} on',
-  readyPlayNone: 'Everything off',
-  readyValueLink: 'Turn on the value search',
-  findReady: 'turn on everything start follow filter value'
+  readyPlayNone: 'Everything off'
 }

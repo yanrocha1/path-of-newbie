@@ -34,7 +34,5 @@ export const ptReadyToPlay = {
   readyPlaySummary: 'Para jogar',
   readyPlayAll: 'Tudo ligado',
   readyPlaySome: '{n} de {total} ligados',
-  readyPlayNone: 'Tudo desligado',
-  readyValueLink: 'Ligar a busca de valor',
-  findReady: 'ligar ativar tudo começar acompanhar filtro valor'
+  readyPlayNone: 'Tudo desligado'
 }

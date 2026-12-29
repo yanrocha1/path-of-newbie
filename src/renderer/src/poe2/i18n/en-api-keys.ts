@@ -20,7 +20,6 @@ export const enApiKeys: Record<keyof typeof ptApiKeys, string> = {
   keyEraseSure: 'Erase the key',
   keyBack: 'Back',
   keyUse: 'Use',
-  keyAdd: 'Another key',
   keyReading: 'Reading the models of your key…',
   keyTesting: 'Testing with {model}…',
   keyWorks: 'It worked with {model}.',

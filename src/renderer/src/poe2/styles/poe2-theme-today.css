@@ -4,8 +4,9 @@
 .poe2-native,
 [data-activity-portal-container],
 [data-slot='dialog-content'] {
-  --poe2-title-size: 40px;
-  --poe2-hot: var(--poe2-accent-hover);
+  --poe2-title-size: calc(var(--poe2-unit) * 2.25);
+  /* Was ember in words and lines; ember is only the next step now. */
+  --poe2-hot: var(--poe2-text);
   --poe2-off: var(--poe2-quiet);
   --poe2-italic: var(--poe2-muted);
   --poe2-lit: var(--poe2-accent);
@@ -18,7 +19,7 @@
   --poe2-chat-gutter: calc(var(--poe2-unit) * 1.25);
   /* As wide as Orca lets a message be. */
   --poe2-chat-column: 746px;
-  --poe2-gutter: 48px;
+  --poe2-gutter: var(--poe2-space-4);
   /* The painting of the class beside words and buttons that leave it little room: one size for all 37. */
   --poe2-art-narrow: 26%;
   --poe2-bar: 76px;

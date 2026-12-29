@@ -47,8 +47,8 @@
     min-width: 0;
     height: 38px;
     padding: 0 var(--poe2-space-2);
-    border: 1px solid var(--poe2-frame);
-    background: var(--poe2-well);
+    border: 0;
+    background: var(--poe2-raised);
     color: inherit;
     font: inherit;
     user-select: text;
@@ -62,9 +62,9 @@
     padding: 0;
   }
   .report .compose-box textarea {
+    font: var(--poe2-letter-3);
     min-height: 6.2em;
     outline: none;
-    font-size: 17px;
   }
   /* A low window keeps the buttons in sight, with the picture and what went wrong. */
   @media (max-height: 700px) {
@@ -73,11 +73,11 @@
     }
   }
   .report :is(.whole, .extras) {
+    font: var(--poe2-letter-2);
     width: 100%;
     padding: var(--poe2-space-2) var(--poe2-space-3);
-    border: 1px solid var(--poe2-frame);
-    background: var(--poe2-well);
-    font-size: 15px;
+    border: 0;
+    background: var(--poe2-raised);
     font-weight: 400;
     line-height: 1.5;
     resize: vertical;
@@ -126,14 +126,6 @@
     gap: var(--poe2-space-2);
     margin: 0;
   }
-  .report .buttons > .action {
-    border: 1px solid var(--poe2-frame);
-    padding: 0 var(--poe2-space-3);
-    display: flex;
-    align-items: center;
-    gap: var(--poe2-space-1);
-    min-height: 44px;
-  }
   .report .buttons > .quiet {
     margin-left: var(--poe2-space-1);
   }
@@ -148,8 +140,7 @@
     color: var(--poe2-gain);
   }
   .report .received p {
-    font-family: var(--poe2-title-font);
-    font-size: 26px;
+    font: var(--poe2-title-2);
   }
   .report [role='status']:empty {
     display: none;

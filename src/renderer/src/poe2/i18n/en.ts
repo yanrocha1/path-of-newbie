@@ -73,7 +73,6 @@ export const en: Poe2Text = {
   back: 'Back',
   next: 'Continue',
   secondScreen: 'Second screen',
-  soonTitle: 'Not ready yet',
   prefLanguage: 'Language',
   withSpoilers: 'With spoilers',
   withoutSpoilers: 'No spoilers',

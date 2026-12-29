@@ -1,12 +1,11 @@
 /* The numbers the engine gave the AI, in the conversation: before, now and the difference. */
 .engine-numbers {
+  font: var(--poe2-letter-2);
   container: engine-numbers / inline-size;
   margin-top: var(--poe2-space-2);
   padding: var(--poe2-space-3);
-  border: 1px solid var(--poe2-line);
   background: var(--poe2-surface);
   color: var(--poe2-text);
-  font-size: 14px;
 }
 .engine-numbers[data-quiet] {
   padding: 0;
@@ -22,12 +21,12 @@
   margin-bottom: var(--poe2-space-1);
 }
 .engine-numbers > header > b {
-  font: 600 18px var(--poe2-title-font);
+  font: var(--poe2-title-1);
 }
 .engine-numbers small,
 .engine-numbers p {
+  font: var(--poe2-letter-1);
   color: var(--poe2-muted);
-  font-size: 13px;
 }
 .engine-numbers p {
   margin: var(--poe2-space-2) 0 0;
@@ -57,8 +56,8 @@
   text-align: left;
 }
 .engine-numbers thead th {
+  font: var(--poe2-letter-1);
   color: var(--poe2-muted);
-  font-size: 13px;
   vertical-align: bottom;
 }
 .engine-numbers th > span {
@@ -89,7 +88,7 @@
 /* In a narrow conversation, with no half column out of sight. */
 @container engine-numbers (width < 320px) {
   .engine-numbers :is(table, thead th) {
-    font-size: 12px;
+    font: var(--poe2-letter-1);
   }
   .engine-numbers :is(td, th):not(:first-child) {
     padding-left: 6px;
@@ -138,8 +137,8 @@
   margin-top: 0;
 }
 .engine-numbers summary {
+  font: var(--poe2-letter-1);
   color: var(--poe2-muted);
-  font-size: 13px;
   cursor: pointer;
 }
 .engine-numbers .earlier + .earlier {

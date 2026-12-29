@@ -17,12 +17,12 @@
     font-family: var(--poe2-font);
   }
   .compose-note {
+    font: var(--poe2-letter-1);
     display: flex;
     justify-content: space-between;
     gap: var(--poe2-space-3);
     margin-bottom: var(--poe2-space-1);
     color: var(--poe2-muted);
-    font-size: 13px;
   }
   .compose-note > * {
     display: flex;
@@ -34,32 +34,31 @@
   .build-of-chat {
     min-height: 34px;
     padding: 0 var(--poe2-space-2);
-    border: 1px solid var(--poe2-line);
+    background: var(--poe2-raised);
   }
   .build-of-chat > span {
     overflow: hidden;
     text-overflow: ellipsis;
   }
   .build-of-chat:hover {
-    border-color: var(--poe2-frame);
-    color: var(--poe2-hot);
+    background: var(--poe2-raised-hover);
+    color: var(--poe2-text);
   }
   .compose-problem {
+    font: var(--poe2-letter-1);
     margin-bottom: var(--poe2-space-1);
     color: var(--poe2-loss);
-    font-size: 13px;
   }
   .compose-box {
     display: flex;
     flex-direction: column;
     gap: var(--poe2-space-1);
     padding: var(--poe2-space-2) var(--poe2-space-1) var(--poe2-space-1);
-    border: 1px solid var(--poe2-frame);
-    background: var(--poe2-well);
-    transition: border-color 120ms ease;
+    border-radius: var(--poe2-corner);
+    background: var(--poe2-raised);
   }
   .compose-box:focus-within {
-    border-color: var(--poe2-hot);
+    outline: 2px solid var(--poe2-focus);
   }
   .compose-prints {
     display: flex;
@@ -89,18 +88,17 @@
     margin-top: 2px;
   }
   .compose-unread {
+    font: var(--poe2-letter-1);
     margin-bottom: var(--poe2-space-1);
     color: var(--poe2-muted);
-    font-size: 13px;
   }
   .compose-box[data-dropping] {
-    border-color: var(--poe2-hot);
-    border-style: dashed;
+    outline: 2px dashed var(--poe2-focus);
   }
   .compose-drop {
+    font: var(--poe2-letter-1);
     padding: 0 var(--poe2-space-1);
     color: var(--poe2-hot);
-    font-size: 13px;
   }
   textarea {
     min-width: 0;
@@ -148,16 +146,16 @@
     display: none;
   }
   .compose-mic {
-    border: 1px solid var(--poe2-line);
+    border: 0;
   }
   .voice-bar {
+    font: var(--poe2-letter-1);
     display: flex;
     align-items: center;
     gap: var(--poe2-space-2);
     min-height: 32px;
     padding: 0 2px;
     color: var(--poe2-muted);
-    font-size: 13px;
     line-height: 1.4;
   }
   .voice-bar p {
@@ -181,25 +179,25 @@
   .voice-waves i {
     flex: none;
     width: 3px;
-    background: var(--poe2-hot);
+    background: var(--poe2-muted);
   }
   .compose-space {
     flex: 1;
   }
   .compose-footer {
+    font: var(--poe2-letter-1);
     display: flex;
     margin-top: var(--poe2-space-1);
     min-width: 0;
     color: var(--poe2-muted);
-    font-size: 12.5px;
   }
   .compose-account {
+    font: var(--poe2-letter-1);
     gap: var(--poe2-space-1);
     height: 34px;
     padding: 0 var(--poe2-space-1);
-    border: 1px solid var(--poe2-line);
+    background: var(--poe2-raised);
     color: var(--poe2-muted);
-    font-size: 12.5px;
   }
   .compose-account b {
     color: var(--poe2-text);
@@ -235,9 +233,6 @@
   }
   [data-level='alert'] {
     --limit: var(--poe2-loss);
-  }
-  .compose-account:not([data-level='usual']) {
-    border-color: var(--limit);
   }
   .compose-account:not([data-level='usual']) :is(b, svg) {
     color: var(--limit);
@@ -289,8 +284,8 @@
   line-height: 1.15;
 }
 .ai-name i {
+  font: var(--poe2-letter-1);
   color: var(--poe2-muted, var(--muted-foreground));
-  font: 400 11px var(--poe2-font);
 }
 .ai-choice .ai-name {
   align-items: center;
@@ -307,6 +302,7 @@
   gap: var(--poe2-space-1);
 }
 .ai-choice button {
+  font: var(--poe2-letter-1);
   display: flex;
   flex: 1 1 calc(25% - var(--poe2-space-1));
   min-width: 0;
@@ -315,8 +311,7 @@
   gap: var(--poe2-space-1);
   min-height: 74px;
   padding: var(--poe2-space-2) 4px var(--poe2-space-1);
-  border: 1px solid var(--poe2-line);
-  font-size: 13px;
+  background: var(--poe2-raised);
   cursor: pointer;
 }
 /* A key is not one more account: it has a line of its own, under them. */
@@ -334,23 +329,26 @@
   margin-left: auto;
 }
 .ai-choice button:hover {
-  border-color: var(--poe2-frame);
+  background: var(--poe2-raised-hover);
 }
 .ai-choice button[aria-pressed='true'] {
-  border-color: var(--poe2-hot);
-  background: var(--poe2-tint);
+  background: var(--poe2-chosen);
+  color: var(--poe2-ink);
+}
+.ai-choice button[aria-pressed='true'] :is(small, i) {
+  color: inherit;
 }
 .ai-choice b {
   font-weight: 600;
 }
 .ai-choice small {
+  font: var(--poe2-letter-1);
   color: var(--poe2-hot);
-  font-size: 12px;
 }
 .ai-choice p {
+  font: var(--poe2-letter-1);
   padding: var(--poe2-space-1) 4px 0;
   color: var(--poe2-muted);
-  font-size: 12.5px;
   line-height: 1.4;
 }
 
@@ -363,18 +361,18 @@
   margin-inline: auto;
 }
 .poe2-native .companion-composer > .taking-long {
+  font: var(--poe2-letter-2);
   margin-block: var(--poe2-space-1) 0;
   color: var(--poe2-muted);
-  font-size: 14px;
   line-height: 1.45;
 }
 .poe2-native .companion-composer > .note-taken {
+  font: var(--poe2-letter-1);
   display: flex;
   align-items: center;
   gap: var(--poe2-space-2);
   margin-block: var(--poe2-space-1) 0;
   color: var(--poe2-muted);
-  font-size: 13px;
 }
 .poe2-native .note-taken button {
   min-height: 28px;
@@ -404,39 +402,24 @@
   box-shadow: none;
 }
 .poe2-native .answer-failed {
+  font: var(--poe2-letter-2);
   display: grid;
   gap: var(--poe2-space-2);
   justify-items: start;
   padding: var(--poe2-space-3) var(--poe2-space-3);
-  border: 1px solid color-mix(in srgb, var(--poe2-loss) 65%, black);
   background: var(--poe2-surface);
   color: var(--poe2-text);
-  font-size: 15px;
   line-height: 1.5;
-}
-.poe2-native .answer-failed button {
-  min-height: 40px;
-  padding: var(--poe2-space-1) var(--poe2-space-3);
-  border: 1px solid var(--poe2-accent);
-  color: var(--poe2-accent);
-  cursor: pointer;
 }
 .poe2-native .answer-failed .ai-choice {
   width: min(100%, 420px);
   padding: 0;
   border-bottom: 0;
 }
-.poe2-native .answer-failed .ai-choice button {
-  border-color: var(--poe2-line);
-  color: var(--poe2-text);
-}
-.poe2-native .answer-failed .ai-choice button:hover {
-  border-color: var(--poe2-frame);
-}
 .poe2-native .answer-failed details {
+  font: var(--poe2-letter-1);
   max-width: 100%;
   color: var(--poe2-muted);
-  font-size: 13px;
 }
 .poe2-native .answer-failed summary {
   cursor: pointer;
@@ -448,29 +431,18 @@
 }
 
 .poe2-native .companion-composer > .chat-ended {
+  font: var(--poe2-letter-1);
   display: grid;
   gap: var(--poe2-space-2);
   margin-block: var(--poe2-space-1) var(--poe2-space-3);
   padding: var(--poe2-space-2) var(--poe2-space-3);
-  border: 1px solid var(--poe2-frame);
   color: var(--poe2-muted);
-  font-size: 13.5px;
   line-height: 1.45;
 }
 .poe2-native .chat-ended > div {
   display: flex;
   flex-wrap: wrap;
   gap: var(--poe2-space-1);
-}
-.poe2-native .chat-ended button {
-  min-height: 36px;
-  padding: 0 var(--poe2-space-3);
-  border: 1px solid var(--poe2-hot);
-  color: var(--poe2-hot);
-  cursor: pointer;
-}
-.poe2-native .chat-ended button:hover {
-  background: var(--poe2-tint);
 }
 
 /* The ring fills in colour, so it reads as a gauge and not as an empty circle. */
@@ -487,51 +459,38 @@
 .poe2-native [data-native-chat-reply-action],
 .poe2-native [data-native-chat-reply-actions] > button,
 .poe2-native :has(> [data-native-chat-reply-action]) > button {
-  border: 1px solid var(--poe2-line);
+  border: 0;
   color: var(--poe2-muted);
 }
 .poe2-native [data-native-chat-reply-actions] > button:hover,
 .poe2-native :has(> [data-native-chat-reply-action]) > button:hover {
-  border-color: var(--poe2-frame);
   color: var(--poe2-text);
 }
 /* What the AI read, and its request to read, inside Orca's conversation. */
 .poe2-native .files-read {
+  font: var(--poe2-letter-2);
   color: var(--poe2-muted);
-  font-size: 14px;
   overflow-wrap: anywhere;
 }
 .poe2-native .game-files-request {
+  font: var(--poe2-letter-2);
   display: grid;
   gap: var(--poe2-space-1);
   margin-top: var(--poe2-space-2);
   padding: var(--poe2-space-3) var(--poe2-space-3);
-  border: 1px solid var(--poe2-frame);
   background: var(--poe2-surface);
   color: var(--poe2-text);
-  font-size: 15px;
   line-height: 1.5;
 }
 .poe2-native .game-files-request .note {
+  font: var(--poe2-letter-2);
   color: var(--poe2-muted);
-  font-size: 14px;
 }
 .poe2-native .game-files-request > div {
   display: flex;
   flex-wrap: wrap;
   gap: var(--poe2-space-2);
   margin-top: var(--poe2-space-1);
-}
-.poe2-native .game-files-request button {
-  min-height: 40px;
-  padding: var(--poe2-space-1) var(--poe2-space-3);
-  border: 1px solid var(--poe2-accent);
-  color: var(--poe2-accent);
-  cursor: pointer;
-}
-.poe2-native .game-files-request button.quiet {
-  border-color: var(--poe2-line);
-  color: var(--poe2-muted);
 }
 
 /* The same chip in the field and in the first message on its way. */
@@ -549,8 +508,7 @@
   max-width: min(260px, 100%);
   min-height: 44px;
   padding: var(--poe2-space-1) var(--poe2-space-2);
-  border: 1px solid var(--poe2-line);
-  background: var(--poe2-soft);
+  background: var(--poe2-raised);
   color: var(--poe2-text);
   font-family: var(--poe2-font);
 }
@@ -572,12 +530,12 @@
   white-space: nowrap;
 }
 .poe2 .attached-words b {
-  font-size: 13px;
+  font: var(--poe2-letter-1);
   font-weight: 500;
 }
 .poe2 .attached-words small {
+  font: var(--poe2-letter-1);
   color: var(--poe2-muted);
-  font-size: 12px;
 }
 .poe2 .attached-file button {
   display: grid;

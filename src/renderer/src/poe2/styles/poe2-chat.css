@@ -40,9 +40,9 @@
     color: var(--poe2-muted);
   }
   .chat-list > p {
+    font: var(--poe2-letter-1);
     padding: 0 var(--poe2-space-3);
     color: var(--poe2-muted);
-    font-size: 13px;
   }
   .chat-list ul {
     flex: 1;
@@ -53,19 +53,16 @@
     scrollbar-width: thin;
   }
   .chat-row {
+    font: var(--poe2-letter-1);
     display: flex;
     align-items: center;
     margin-bottom: 2px;
-    border: 1px solid transparent;
-    font-size: 13.5px;
   }
   .chat-row:is(:hover, :focus-within) {
-    border-color: var(--poe2-line);
-    background: var(--poe2-soft);
+    background: var(--poe2-raised);
   }
   .chat-row[data-current='true'] {
-    border-color: var(--poe2-frame);
-    background: var(--poe2-tint);
+    background: var(--poe2-raised-hover);
   }
   .chat-row > button {
     display: none;
@@ -106,8 +103,8 @@
     font-weight: 600;
   }
   .chat-row small {
+    font: var(--poe2-letter-1);
     color: var(--poe2-muted);
-    font-size: 12px;
   }
   .chat-row em {
     color: var(--poe2-hot);
@@ -125,20 +122,19 @@
     height: 44px;
     padding: 0 var(--poe2-space-2);
     border: 1px solid var(--poe2-hot);
-    background: var(--poe2-well);
+    background: var(--poe2-raised);
     color: var(--poe2-text);
     font: inherit;
   }
   .chat-row.is-asking {
     display: block;
     padding: var(--poe2-space-2);
-    border-color: var(--poe2-frame);
-    background: var(--poe2-soft);
+    background: var(--poe2-raised);
   }
   .is-asking p {
+    font: var(--poe2-letter-1);
     margin: 4px 0 var(--poe2-space-2);
     color: var(--poe2-muted);
-    font-size: 12.5px;
   }
   .is-asking div {
     display: flex;
@@ -147,29 +143,28 @@
   .is-asking button {
     min-height: 32px;
     padding: 0 var(--poe2-space-2);
-    border: 1px solid var(--poe2-frame);
+    background: var(--poe2-raised);
+    font-weight: 600;
   }
   .is-asking button:hover {
-    background: var(--poe2-tint);
+    background: var(--poe2-raised-hover);
   }
   .is-asking .danger {
-    border-color: var(--poe2-loss);
     color: var(--poe2-loss);
   }
   .welcome .back-to-last {
+    font: var(--poe2-letter-2);
     display: flex;
     align-items: center;
     gap: var(--poe2-space-1);
     width: fit-content;
     min-height: 36px;
     padding: 0 var(--poe2-space-3);
-    border: 1px solid var(--poe2-line);
-    color: var(--poe2-hot);
-    font-size: 14px;
+    background: var(--poe2-raised);
+    color: var(--poe2-text);
   }
   .welcome .back-to-last:hover {
-    border-color: var(--poe2-frame);
-    background: var(--poe2-soft);
+    background: var(--poe2-raised-hover);
   }
   .chat-stage {
     position: relative;
@@ -194,6 +189,7 @@
   }
   /* The sign-in above an open conversation: always whole, and small enough to leave it readable. */
   .account-strip {
+    font: var(--poe2-letter-2);
     display: grid;
     flex: none;
     gap: var(--poe2-space-2);
@@ -201,7 +197,6 @@
     padding-inline: max(var(--poe2-chat-gutter), calc((100% - var(--poe2-chat-column)) / 2));
     border-bottom: 1px solid var(--poe2-line);
     background: var(--poe2-soft);
-    font-size: 14px;
   }
   .strip-line,
   .account-strip .buttons {
@@ -268,11 +263,10 @@
     justify-content: center;
     width: 38px;
     height: 38px;
-    border-color: var(--poe2-line);
+    background: var(--poe2-raised);
   }
   .face-choice .square[aria-pressed='true'] {
-    border-color: var(--poe2-hot);
-    background: var(--poe2-tint);
+    background: var(--poe2-chosen);
   }
   .face-choice > div {
     display: flex;
@@ -281,9 +275,8 @@
     gap: var(--poe2-space-1);
   }
   .welcome h2 {
+    font: var(--poe2-title-2);
     margin: var(--poe2-space-2) 0 var(--poe2-space-1);
-    font-size: 23px;
-    font-weight: 600;
   }
   .welcome p {
     color: var(--poe2-muted);
@@ -308,21 +301,19 @@
     gap: var(--poe2-space-2);
     min-height: 44px;
     padding: var(--poe2-space-1) var(--poe2-space-3);
-    border: 1px solid var(--poe2-line);
-    background: var(--poe2-surface);
+    background: var(--poe2-raised);
     text-align: left;
     transition: 120ms ease;
-    transition-property: background, border-color;
+    transition-property: background;
   }
   .starters button > span {
     flex: 1;
   }
   .starters button:hover {
-    border-color: var(--poe2-frame);
-    background: var(--poe2-soft);
+    background: var(--poe2-raised-hover);
   }
   .starters button:active {
-    background: var(--poe2-tint);
+    background: var(--poe2-soft);
   }
 
   /* Measured against Orca's own first message, so nothing moves when it takes over. */
@@ -394,14 +385,13 @@
   }
   .poe2 .welcome h2 {
     margin: 0 0 2px;
-    font-size: 20px;
   }
   .poe2 .welcome p {
     line-height: 1.35;
   }
   .poe2 .starters button {
+    font: var(--poe2-letter-2);
     min-height: 36px;
-    font-size: 14px;
   }
   .poe2 .welcome-layer .poe2-compose textarea {
     min-height: 1.4em;
@@ -518,13 +508,13 @@
   color: var(--poe2-ink);
 }
 .poe2-menu-row {
+  font: var(--poe2-letter-2);
   display: flex;
   align-items: center;
   gap: var(--poe2-space-2);
   width: 100%;
   min-height: 40px;
   padding: var(--poe2-space-1) var(--poe2-space-2);
-  font-size: 14px;
   text-align: left;
   cursor: pointer;
 }
@@ -548,8 +538,8 @@
 }
 .poe2-menu-row small,
 .poe2-menu-note {
+  font: var(--poe2-letter-1);
   color: var(--muted-foreground);
-  font-size: 12.5px;
   line-height: 1.45;
 }
 .poe2-menu-note {
@@ -614,8 +604,8 @@
   white-space: nowrap;
 }
 .kept-build .in-use {
+  font: var(--poe2-letter-1);
   flex: none;
-  font-size: 12.5px;
 }
 .kept-remove {
   display: grid;
@@ -629,41 +619,40 @@
   color: var(--primary);
 }
 .kept-build.is-asking {
+  font: var(--poe2-letter-2);
   padding: var(--poe2-space-2);
-  border: 1px solid var(--border);
-  font-size: 14px;
+  background: var(--accent);
 }
 .kept-build.is-asking p {
+  font: var(--poe2-letter-1);
   margin: 4px 0 var(--poe2-space-2);
   color: var(--muted-foreground);
-  font-size: 12.5px;
 }
 .kept-build.is-asking div {
   display: flex;
   gap: var(--poe2-space-1);
 }
 .kept-build.is-asking button {
+  font: var(--poe2-letter-1);
   min-height: 36px;
   padding: 0 var(--poe2-space-2);
-  border: 1px solid var(--border);
-  font-size: 13px;
+  background: var(--accent);
 }
 .kept-build.is-asking button:hover {
   background: var(--accent);
 }
 .kept-build.is-asking .danger {
-  border-color: var(--destructive);
   color: var(--destructive);
 }
 .poe2-menu-note.is-news {
   color: var(--foreground);
 }
 .poe2-menu-title {
+  font: var(--poe2-letter-1);
   display: flex;
   align-items: center;
   gap: var(--poe2-space-1);
   padding: 4px 4px var(--poe2-space-1) var(--poe2-space-2);
-  font-size: 13px;
   font-weight: 600;
 }
 .poe2-menu-title button {
@@ -679,7 +668,6 @@
   gap: 2px;
   margin-top: var(--poe2-space-2);
   padding: var(--poe2-space-1);
-  border: 1px solid var(--poe2-line);
   background: var(--poe2-surface);
 }
 .poe2-build-offer > header,
@@ -697,19 +685,19 @@
 }
 .poe2-build-offer small,
 .poe2-build-offer > p {
+  font: var(--poe2-letter-1);
   color: var(--poe2-muted);
-  font-size: 13px;
 }
 .poe2-build-offer > [role='alert'] {
   color: var(--poe2-loss);
 }
 .limit-row {
+  font: var(--poe2-letter-1);
   display: grid;
   grid-template-columns: 1fr auto;
   gap: 3px var(--poe2-space-2);
   padding: 0 var(--poe2-space-2);
   color: var(--muted-foreground);
-  font-size: 12.5px;
   white-space: nowrap;
 }
 .limit-row[data-level='attention'] > span:nth-child(2) {
@@ -719,9 +707,9 @@
   color: var(--poe2-loss);
 }
 .limit-read {
+  font: var(--poe2-letter-1);
   padding: 0 var(--poe2-space-2);
   color: var(--muted-foreground);
-  font-size: 12px;
 }
 .saved-accounts {
   display: grid;
@@ -743,32 +731,30 @@
   gap: 4px;
 }
 [data-activity-portal-container] .choices button {
+  font: var(--poe2-letter-1);
   padding: var(--poe2-space-1) var(--poe2-space-2);
-  border: 1px solid var(--border);
-  font-size: 13px;
+  background: var(--poe2-raised);
   cursor: pointer;
 }
 [data-activity-portal-container] .choices button:hover {
   background: var(--accent);
 }
 [data-activity-portal-container] .choices button[aria-pressed='true'] {
-  border-color: var(--primary);
-  background: var(--accent);
-  color: var(--primary);
+  background: var(--poe2-chosen);
+  color: var(--poe2-ink);
 }
 .poe2-swap-past {
+  font: var(--poe2-letter-1);
   margin-top: var(--poe2-space-1);
   color: var(--poe2-muted);
-  font-size: 13px;
 }
 .poe2-swap {
+  font: var(--poe2-letter-2);
   container: swap / inline-size;
   margin-top: var(--poe2-space-2);
   padding: var(--poe2-space-3) var(--poe2-space-3);
-  border: 1px solid var(--poe2-line);
   background: var(--poe2-surface);
   color: var(--poe2-text);
-  font-size: 14px;
 }
 /* Seen only as the person decides (swap/use-swap-moves.ts). */
 .poe2-swap {
@@ -792,15 +778,15 @@
   margin-bottom: var(--poe2-space-2);
 }
 .poe2-swap > header > b {
-  font: 600 18px var(--poe2-title-font);
+  font: var(--poe2-title-1);
 }
 .poe2-swap > header > .poe2-mark {
   margin-left: auto;
 }
 .poe2-swap small,
 .poe2-swap p {
+  font: var(--poe2-letter-1);
   color: var(--poe2-muted);
-  font-size: 13px;
 }
 .poe2-swap p {
   margin: var(--poe2-space-1) 0 0;
@@ -861,8 +847,8 @@
   place-items: center;
   width: 52px;
   height: 52px;
-  border: 1px solid var(--poe2-frame);
-  background: var(--poe2-well);
+  border: 0;
+  background: var(--poe2-raised);
   color: var(--poe2-hot);
 }
 /* The same three colours as in the inventory. */
@@ -940,7 +926,7 @@
 .swap-worse {
   margin-top: var(--poe2-space-2);
   padding: var(--poe2-space-1) var(--poe2-space-2) 2px;
-  border: 1px solid color-mix(in srgb, var(--poe2-loss) 65%, black);
+  border-left: 2px solid var(--poe2-loss);
 }
 .swap-worse > .swap-row:first-of-type {
   margin-top: 4px;
@@ -963,73 +949,14 @@
 .swap-attributes small {
   flex-basis: 100%;
 }
-.swap-attributes button {
-  min-height: 36px;
-  padding: 0 var(--poe2-space-3);
-  border: 1px solid var(--poe2-line);
-  cursor: pointer;
-}
-.swap-attributes button:hover {
-  background: var(--poe2-soft);
-}
-.swap-attributes button[aria-pressed='true'] {
-  border-color: var(--poe2-accent);
-  background: var(--poe2-tint);
-  color: var(--poe2-hot);
-}
 .swap-buttons {
   display: flex;
   flex-wrap: wrap;
   gap: var(--poe2-space-2);
   margin-top: var(--poe2-space-2);
 }
-.swap-buttons button {
-  display: flex;
-  align-items: center;
-  gap: var(--poe2-space-1);
-  min-height: 40px;
-  padding: 0 var(--poe2-space-3);
-  border: 1px solid var(--poe2-frame);
-  color: var(--poe2-focus);
-  font-weight: 600;
-  cursor: pointer;
-  transition: background-color 0.12s;
-}
 .swap-buttons .poe2-mark {
   text-decoration: none;
-}
-.swap-buttons button:hover:enabled {
-  background: var(--poe2-tint);
-}
-.swap-buttons .primary {
-  padding-block: var(--poe2-space-1);
-  border-color: var(--poe2-hot);
-  background: var(--poe2-accent);
-  color: var(--poe2-ink);
-}
-.swap-buttons .quiet {
-  padding: 0 var(--poe2-space-1);
-  border-color: transparent;
-  color: var(--poe2-muted);
-  font-weight: 600;
-  text-decoration: underline;
-  text-decoration-color: var(--poe2-frame);
-  text-underline-offset: 4px;
-}
-.swap-buttons .primary:hover:enabled {
-  background: var(--poe2-hot);
-}
-.swap-buttons button:disabled,
-.swap-buttons .primary:disabled {
-  border-color: var(--poe2-line);
-  background: none;
-  color: var(--poe2-off);
-  cursor: default;
-}
-.swap-buttons button:focus-visible,
-.swap-attributes button:focus-visible {
-  outline: 2px solid var(--poe2-focus);
-  outline-offset: 2px;
 }
 .plan-progress {
   display: flex;
@@ -1070,11 +997,11 @@
   margin: var(--poe2-space-3) 0 0;
 }
 .plan-so-far div {
+  font: var(--poe2-letter-2);
   display: flex;
   align-items: center;
   gap: var(--poe2-space-1);
   margin-top: 4px;
-  font-size: 14px;
   font-variant-numeric: tabular-nums;
 }
 .plan-so-far div > span:first-child {
@@ -1084,12 +1011,12 @@
   margin: 0 0 var(--poe2-space-2);
 }
 .poe2-swap p.plan-working {
+  font: var(--poe2-letter-2);
   display: flex;
   align-items: center;
   gap: var(--poe2-space-2);
   margin-top: 0;
   color: var(--poe2-text);
-  font-size: 14px;
 }
 .plan-working > span:last-child {
   margin-left: auto;
@@ -1125,9 +1052,9 @@
 }
 .swap-rest summary,
 .swap-side summary {
+  font: var(--poe2-letter-1);
   min-height: 32px;
   color: var(--poe2-focus);
-  font-size: 13px;
   line-height: 32px;
   cursor: pointer;
 }

@@ -333,6 +333,13 @@
   .poe2 .setup[data-step='want'] .setup-roll {
     padding-top: calc(var(--poe2-unit) * 5.5);
   }
+  /* The five AIs with the note of the one chosen, whole in a small laptop. */
+  .poe2 .setup[data-step='ai'] .setup-roll {
+    padding-top: calc(var(--poe2-unit) * 0.75);
+  }
+  .poe2 .setup[data-step='ai'] > main > footer {
+    padding-block: var(--poe2-space-1) var(--poe2-space-3);
+  }
   /* The keyboard never stops behind that button. */
   .poe2 .setup-roll:has(.parts-end) {
     scroll-padding-bottom: calc(var(--poe2-press) * 2 + var(--poe2-space-3));

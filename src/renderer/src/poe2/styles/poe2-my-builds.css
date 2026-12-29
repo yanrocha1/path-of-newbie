@@ -16,12 +16,11 @@
   min-height: 262px;
   padding: var(--poe2-space-3) var(--poe2-space-4);
   overflow: clip;
-  border: 1px solid var(--poe2-line);
   border-radius: var(--poe2-corner);
   background: var(--poe2-surface);
 }
 .poe2 .build-card:has(> .build-open:hover) {
-  border-color: var(--poe2-hot);
+  background: var(--poe2-tint);
 }
 .poe2 .build-card > :not(.build-art, .build-open) {
   position: relative;
@@ -56,10 +55,10 @@
   pointer-events: none;
 }
 .poe2 .build-marks {
+  font: var(--poe2-letter-1);
   display: flex;
   gap: var(--poe2-space-2);
-  min-height: 20px;
-  font-size: 13px;
+  min-height: calc(var(--poe2-unit) * 1.25);
 }
 .poe2 .build-marks .is-open {
   color: var(--poe2-hot);
@@ -79,15 +78,15 @@
   background: var(--poe2-accent);
 }
 .poe2 .build-card :is(h2, h3) {
+  font: var(--poe2-title-2);
   max-width: 66%;
   margin: var(--poe2-space-1) 0 0;
   overflow-wrap: anywhere;
-  font: 500 24px/1.15 var(--poe2-title-font);
 }
 .poe2 .build-class {
+  font: var(--poe2-letter-2);
   margin-top: var(--poe2-space-1);
   color: var(--poe2-muted);
-  font-size: 14px;
 }
 .poe2 .build-card dl {
   display: grid;
@@ -98,13 +97,13 @@
   padding-top: var(--poe2-space-3);
 }
 .poe2 .build-card dt {
+  font: var(--poe2-letter-1);
   color: var(--poe2-quiet);
-  font-size: 12.5px;
 }
 .poe2 .build-card dd {
+  font: var(--poe2-letter-2);
   margin: 0;
   overflow: hidden;
-  font-size: 14.5px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -130,11 +129,11 @@
   padding: 0;
 }
 .poe2 .build-edit {
+  font: var(--poe2-letter-2);
   display: grid;
   gap: var(--poe2-space-2);
   margin-top: auto;
   padding-top: var(--poe2-space-3);
-  font-size: 14px;
 }
 .poe2 .build-edit > p:focus {
   outline: none;
@@ -152,11 +151,10 @@
   max-width: 420px;
   min-height: 40px;
   padding: 0 var(--poe2-space-2);
-  border: 1px solid var(--poe2-frame);
-  background: var(--poe2-well);
+  border: 0;
+  background: var(--poe2-raised);
 }
 .poe2 .build-edit .danger {
-  border-color: var(--poe2-loss);
   color: var(--poe2-loss);
 }
 
@@ -165,17 +163,16 @@
   grid-column: 1 / -1;
   min-height: 300px;
   padding: var(--poe2-space-4) var(--poe2-space-4);
-  border-color: var(--poe2-frame);
 }
 .poe2 .build-card[data-current] > .build-art {
   width: min(72%, 620px);
 }
 .poe2 .build-card[data-current] h2 {
   max-width: 60%;
-  font-size: var(--poe2-title-size);
+  font: var(--poe2-title-3);
 }
 .poe2 .build-card[data-current] .build-class {
-  font-size: 16px;
+  font: var(--poe2-letter-2);
 }
 .poe2 .build-card[data-current] dl {
   grid-template-columns: repeat(4, auto);
@@ -183,7 +180,7 @@
   gap: var(--poe2-space-3) var(--poe2-space-5);
 }
 .poe2 .build-card[data-current] dd {
-  font-size: 16px;
+  font: var(--poe2-letter-2);
 }
 @container panel (max-width: 760px) {
   .poe2 .my-builds > ul {
@@ -202,8 +199,5 @@
   .poe2 .build-card[data-current] {
     min-height: 0;
     padding: var(--poe2-space-3) var(--poe2-space-4);
-  }
-  .poe2 .build-card[data-current] h2 {
-    font-size: 32px;
   }
 }

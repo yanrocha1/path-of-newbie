@@ -23,7 +23,7 @@
   }
   @media (max-height: 620px) {
     .version-notes {
-      font-size: 14px;
+      font: var(--poe2-letter-2);
       line-height: 1.4;
     }
   }

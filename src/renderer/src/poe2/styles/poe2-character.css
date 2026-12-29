@@ -1,6 +1,7 @@
 /* Build: the drawing, the inventory and the numbers. */
 @scope (.poe2) to (.poe2-native) {
   mark {
+    font: var(--poe2-letter-2);
     display: inline-grid;
     flex: none;
     place-items: center;
@@ -9,7 +10,6 @@
     border-radius: 50%;
     background: var(--poe2-accent);
     color: var(--poe2-ink);
-    font: 750 14px var(--poe2-font);
   }
   .lit {
     position: relative;
@@ -77,8 +77,8 @@
   }
 
   .unknown {
+    font: var(--poe2-letter-2);
     color: var(--poe2-muted);
-    font-size: 14px;
     font-weight: 400;
   }
   .sync-line {
@@ -141,8 +141,8 @@
     max-width: 50cqw;
   }
   .poe2 .screen-title h1 {
+    font: var(--poe2-letter-5);
     max-width: 210px;
-    font-size: 28px;
   }
   .poe2 .sync-line {
     flex-wrap: wrap;

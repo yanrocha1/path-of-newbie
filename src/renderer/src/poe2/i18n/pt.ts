@@ -72,7 +72,6 @@ export const pt = {
   back: 'Voltar',
   next: 'Continuar',
   secondScreen: 'Segunda tela',
-  soonTitle: 'Ainda não está pronto',
   prefLanguage: 'Idioma',
   withSpoilers: 'Com spoilers',
   withoutSpoilers: 'Sem spoilers',

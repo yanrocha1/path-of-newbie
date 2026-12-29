@@ -42,22 +42,20 @@
     align-items: center;
     min-width: 92px;
     height: 32px;
-    border: 1px solid transparent;
     color: var(--poe2-muted);
   }
   .web-tabs li:hover {
     background: var(--poe2-tint);
   }
   .web-tabs li.now {
-    border-color: var(--poe2-frame);
     background: var(--poe2-soft);
     color: var(--poe2-text);
   }
   .web-tabs li button {
+    font: var(--poe2-letter-1);
     display: flex;
     align-items: center;
     height: 100%;
-    font-size: 13px;
   }
   .web-tabs li button:first-child {
     flex: 1;
@@ -93,9 +91,8 @@
     width: 36px;
     height: 36px;
     padding: 0;
-    border: 1px solid transparent;
-    color: var(--poe2-hot);
-    transition: background-color 0.12s;
+    color: var(--poe2-muted);
+    transition: background-color var(--poe2-quick);
   }
   .web-tabs .square {
     width: 32px;
@@ -103,8 +100,7 @@
   }
   .web-pane .square:hover:enabled,
   .web-pane .square[aria-pressed='true'] {
-    border-color: var(--poe2-frame);
-    background: var(--poe2-tint);
+    background: var(--poe2-raised-hover);
   }
   .web-pane .square:active:enabled {
     background: var(--poe2-soft);
@@ -124,16 +120,18 @@
     height: 38px;
     margin: 0 4px;
     padding: 0 var(--poe2-space-2);
-    border: 1px solid var(--poe2-line);
-    background: var(--poe2-well);
+    border: 0;
+    background: var(--poe2-raised);
   }
   .web-address:focus-within {
-    border-color: var(--poe2-hot);
+    outline: 2px solid var(--poe2-focus);
+    outline-offset: 2px;
   }
   .web-address > span {
     display: grid;
   }
   .web-address input {
+    font: var(--poe2-letter-2);
     flex: 1;
     min-width: 0;
     height: 100%;
@@ -141,7 +139,6 @@
     border: 0;
     outline: 0;
     background: none;
-    font-size: 14px;
     text-overflow: ellipsis;
     user-select: text;
   }
@@ -149,23 +146,19 @@
     color: var(--poe2-muted);
   }
   .web-bar .action {
-    display: flex;
     flex: none;
-    align-items: center;
-    gap: var(--poe2-space-1);
-    font-size: 14px;
     white-space: nowrap;
   }
 
   .page-notice {
+    font: var(--poe2-letter-2);
     display: flex;
     flex: none;
     align-items: center;
     gap: var(--poe2-space-2);
     padding: var(--poe2-space-1) var(--poe2-space-3);
     border-bottom: 1px solid var(--poe2-line);
-    background: var(--poe2-lit-background);
-    font-size: 14px;
+    background: var(--poe2-surface);
   }
   .page-notice p {
     flex: 1;
@@ -262,15 +255,14 @@
     left: clamp(4px, var(--x), max(4px, 100cqw - 244px));
     width: 240px;
     padding: var(--poe2-space-1);
-    border: 1px solid var(--poe2-frame);
     background: var(--poe2-surface);
-    box-shadow: 0 12px 40px #000a;
+    box-shadow: var(--poe2-shadow-window);
   }
   .page-menu .item {
+    font: var(--poe2-letter-2);
     width: 100%;
     min-height: 36px;
     padding: 0 var(--poe2-space-2);
-    font-size: 14px;
     text-align: left;
   }
 }

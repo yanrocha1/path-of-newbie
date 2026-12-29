@@ -18,27 +18,28 @@
   }
   /* Right under the screen's own title it is one more line of it. */
   .intro > .screen-title + h2 {
+    font: var(--poe2-letter-3);
+    font-weight: 600;
     margin-top: var(--poe2-space-2);
-    font: 500 17px var(--poe2-font);
   }
   .intro > .screen-title + h2 + p {
     margin-top: 4px;
   }
   .intro > p {
+    font: var(--poe2-letter-3);
     margin: var(--poe2-space-2) 0 var(--poe2-space-4);
-    font-size: 17px;
   }
   .panel {
     margin: 0 var(--poe2-gutter);
   }
   /* Beside the drawing, not over it. */
   .panel > .muted {
+    font: var(--poe2-letter-2);
     max-width: 520px;
     margin-top: var(--poe2-space-3);
     text-shadow:
       0 0 5px var(--poe2-background),
       0 0 9px var(--poe2-background);
-    font-size: 14px;
   }
   .ruled {
     display: flex;
@@ -52,7 +53,7 @@
     background: var(--poe2-line);
   }
   .ruled > span {
-    font-size: 14px;
+    font: var(--poe2-letter-2);
   }
   .ruled > span:empty {
     display: none;
@@ -90,11 +91,11 @@
     color: var(--poe2-hot);
   }
   .panel-row small {
+    font: var(--poe2-letter-2);
     display: block;
     margin-top: var(--poe2-space-1);
     overflow: hidden;
     color: var(--poe2-muted);
-    font-size: 14px;
     text-overflow: ellipsis;
   }
 }

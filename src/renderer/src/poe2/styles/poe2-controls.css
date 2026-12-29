@@ -64,6 +64,7 @@
   min-height: var(--poe2-press);
   padding: 0 var(--poe2-space-3);
   border: 0;
+  border-radius: var(--poe2-corner);
   background: var(--poe2-raised);
   color: var(--poe2-text);
   font: var(--poe2-letter-2);

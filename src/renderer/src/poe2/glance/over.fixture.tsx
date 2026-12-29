@@ -237,26 +237,34 @@ export const swappedDark = overTheGame(SWAPPED, 'dark')
 export const notKeptDark = overTheGame(NOT_KEPT, 'dark')
 
 /** The same data as the approved picture. */
-export const approved = overTheGame(
-  {
-    ...copiedCard({
-      place: { slot: 'Weapon 1', out: 'Dusk Branch, Attuned Wand', skill: null },
-      reasons: [
-        { is: 'number', what: 'damage', minion: false, before: 4180, after: 5560, better: true },
-        { is: 'number', what: 'mana', minion: false, before: 806, after: 851, better: true },
-        { is: 'number', what: 'life', minion: false, before: 1284, after: 1237, better: false }
-      ]
-    }),
-    id: 'item-approved',
-    head: {
-      name: 'Hollow Song',
-      base: 'Attuned Wand',
-      kind: 'wand',
-      rarity: 'rare',
-      unusable: false
-    },
-    asksWorth: true,
-    worth: { ...RANGE, low: 12, high: 18, total: 137 }
+const hollowSong = (skill?: string): CopiedItemCard => ({
+  ...copiedCard({
+    place: { slot: 'Weapon 1', out: 'Dusk Branch, Attuned Wand', skill: null },
+    reasons: [
+      {
+        is: 'number',
+        what: 'damage',
+        minion: false,
+        before: 4180,
+        after: 5560,
+        better: true,
+        ...(skill && { skill })
+      },
+      { is: 'number', what: 'mana', minion: false, before: 806, after: 851, better: true },
+      { is: 'number', what: 'life', minion: false, before: 1284, after: 1237, better: false }
+    ]
+  }),
+  id: 'item-approved',
+  head: {
+    name: 'Hollow Song',
+    base: 'Attuned Wand',
+    kind: 'wand',
+    rarity: 'rare',
+    unusable: false
   },
-  'dark'
-)
+  asksWorth: true,
+  worth: { ...RANGE, low: 12, high: 18, total: 137 }
+})
+export const approved = overTheGame(hollowSong(), 'dark')
+/** The picture of the README. */
+export const approvedEnglish = overTheGame(hollowSong('Essence Drain'), 'dark', 'en')

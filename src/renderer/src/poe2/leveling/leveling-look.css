@@ -1,0 +1,642 @@
+/* The Leveling tab as in docs/path-of-newbie/visual/novo/leveling.webp: the next step as the title,
+   the traveller over it on the road, the gems and the acts. */
+.poe2 .content:has(> .lv-way, > .lv-atlas > .lv-way) {
+  /* The painting goes on behind the bar. */
+  --over-left: var(--shell-left);
+  margin-left: calc(-1 * var(--shell-left));
+}
+.poe2 .lv-atlas {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+}
+.poe2 .lv-atlas > :last-child {
+  flex: 1;
+  min-height: 0;
+}
+.poe2 .lv-parts {
+  display: flex;
+  flex: none;
+  gap: var(--poe2-space-4);
+  padding: 0 calc(var(--poe2-unit) * 1.25) 0 calc(var(--over-left, 0px) + var(--poe2-unit) * 1.75);
+}
+.poe2 .lv-parts button {
+  gap: var(--poe2-space-1);
+  min-height: var(--poe2-press);
+  color: var(--poe2-muted);
+  font: var(--poe2-letter-2);
+  font-weight: 500;
+}
+.poe2 .lv-parts button:hover,
+.poe2 .lv-parts button[aria-pressed='true'] {
+  color: var(--poe2-text);
+}
+.poe2 .lv-parts button[aria-pressed='true'] {
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 8px;
+}
+
+.poe2 .lv-way {
+  --edge: calc(var(--poe2-unit) * 1.25);
+  --begin: calc(var(--over-left, 0px) + var(--poe2-unit) * 1.75);
+  /* The circles, and the names under them. */
+  --circle: calc(var(--poe2-unit) * 6.75);
+  --names: max(46px, calc(var(--poe2-unit) * 3.75));
+  /* What the title takes at most, so that whoever walks never reaches it. */
+  --words: calc(var(--poe2-unit) * 9 + 82px);
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-rows: minmax(
+      calc(var(--words) + var(--circle) + var(--names) + var(--poe2-space-4)),
+      1fr
+    ) auto auto;
+  grid-template-columns: minmax(0, 1fr);
+  min-height: 100%;
+  padding: 0 var(--edge) calc(var(--poe2-unit) * 0.75) var(--begin);
+  overflow: clip;
+  color: var(--poe2-text);
+  font: var(--poe2-letter-2);
+}
+.poe2 .lv-way[data-tall] {
+  --words: calc(var(--poe2-unit) * 11 + 112px);
+}
+.poe2 .lv-way > header {
+  z-index: 1;
+  grid-area: 1 / 1;
+  display: grid;
+  align-content: start;
+  align-self: start;
+  justify-self: start;
+  justify-items: start;
+  gap: var(--poe2-space-1);
+  max-width: calc(100% - var(--poe2-unit) * 19);
+  padding-top: calc(var(--poe2-unit) * 0.75);
+  text-shadow: var(--poe2-shadow-words);
+}
+.poe2 .lv-way > header button:not(.lv-reveal) {
+  text-shadow: none;
+}
+.poe2 .lv-way .po-title {
+  max-width: none;
+}
+.poe2 .lv-way .lv-note {
+  color: var(--poe2-text);
+  font: var(--poe2-letter-3);
+}
+.poe2 .lv-way .lv-reveal {
+  margin-left: var(--poe2-space-2);
+  color: var(--poe2-muted);
+  font: var(--poe2-letter-2);
+  font-weight: 600;
+  text-decoration-color: var(--poe2-quiet);
+}
+.poe2 .lv-way .lv-reveal:hover {
+  color: var(--poe2-text);
+}
+.poe2 .lv-ways {
+  z-index: 1;
+  grid-area: 1 / 1;
+  display: flex;
+  align-items: center;
+  align-self: start;
+  justify-self: end;
+  gap: var(--poe2-space-4);
+  padding-top: calc(var(--poe2-unit) * 0.75);
+}
+.poe2 .lv-spoilers {
+  gap: var(--poe2-space-1);
+  min-height: var(--poe2-press);
+  color: var(--poe2-muted);
+  font: var(--poe2-letter-2);
+  font-weight: 500;
+  white-space: nowrap;
+}
+.poe2 .lv-spoilers:hover,
+.poe2 .lv-spoilers[data-on] {
+  color: var(--poe2-text);
+}
+.poe2 .lv-more {
+  max-width: 62ch;
+  margin: 0;
+  color: var(--poe2-muted);
+  font: var(--poe2-letter-2);
+}
+.poe2 .lv-more > span {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.poe2 .lv-do {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--poe2-space-1) var(--poe2-space-3);
+}
+.poe2 .lv-do > .po-button[data-kind='plain'] {
+  background: var(--poe2-tint);
+}
+.poe2 .lv-do > .po-button[data-kind='plain']:hover {
+  background: var(--poe2-soft);
+}
+.poe2 .lv-do:empty {
+  display: none;
+}
+.poe2 .lv-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--poe2-space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.poe2 .lv-option {
+  gap: var(--poe2-space-1);
+  min-height: var(--poe2-press);
+  padding: var(--poe2-space-1) var(--poe2-space-2);
+  border-radius: var(--poe2-corner);
+  background: var(--poe2-tint);
+  color: var(--poe2-text);
+  font: var(--poe2-letter-2);
+  text-align: left;
+}
+.poe2 .lv-option:hover {
+  background: var(--poe2-soft);
+}
+.poe2 .lv-option[aria-pressed='true'] {
+  background: var(--poe2-chosen);
+  color: var(--poe2-ink);
+  font-weight: 600;
+}
+.poe2 .lv-option small {
+  color: var(--poe2-muted);
+  font: var(--poe2-letter-1);
+}
+.poe2 .lv-option[aria-pressed='true'] small {
+  color: inherit;
+}
+
+.poe2 .lv-picture {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--picture, calc(var(--poe2-unit) * 3.25));
+  height: var(--picture, calc(var(--poe2-unit) * 3.25));
+  border-radius: 50%;
+  background: radial-gradient(var(--poe2-leather), var(--poe2-leather-edge));
+  color: var(--poe2-tree-own);
+}
+.poe2 .lv-picture > .icon {
+  width: 42%;
+  height: 42%;
+}
+.poe2 .lv-picture > .icon > path {
+  stroke: currentcolor;
+}
+.poe2 .lv-picture > .icon:not(:only-child) {
+  width: 29%;
+  height: 29%;
+}
+.poe2 .lv-picture > .gem-stone {
+  width: 100%;
+  height: 100%;
+}
+.poe2 :is(.lv-picture, .lv-stone) > .gem-stone img {
+  box-shadow: none;
+}
+.poe2 .lv-picture > :is(img, .silhouette) {
+  width: 72%;
+  height: 72%;
+  object-fit: contain;
+  filter: var(--poe2-shadow-piece);
+}
+.poe2 .lv-picture > .class-symbol {
+  scale: var(--symbol-scale, 0.62);
+  color: inherit;
+}
+
+.poe2 .lv-road {
+  position: relative;
+  grid-area: 1 / 1;
+  min-width: 0;
+  margin: 0 calc(-1 * var(--edge)) 0 calc(-1 * var(--begin));
+}
+/* Its wall is a little over the line of the steps, whatever the width: 48% down the painting. */
+.poe2 .lv-landscape {
+  position: absolute;
+  z-index: -2;
+  top: calc(100% - var(--names) - var(--circle) / 2 - var(--poe2-unit) * 4.4);
+  left: 0;
+  width: 100%;
+  max-width: none;
+  translate: 0 -48%;
+  filter: brightness(0.8);
+  mask: linear-gradient(#0000 1%, #000 26%, #000 56%, #0000 72%);
+  pointer-events: none;
+}
+.poe2 .lv-road-view {
+  /* What the light of the step takes, under the names. */
+  --light: calc(var(--poe2-unit) * 3);
+  position: absolute;
+  inset: 0 0 calc(-1 * var(--light));
+  container: lv-road / size;
+  overflow: auto hidden;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  cursor: grab;
+  user-select: none;
+  mask: linear-gradient(
+    90deg,
+    #0000 calc(var(--over-left, 0px) * 0.8),
+    #000 var(--begin) calc(100% - var(--edge)),
+    #0000
+  );
+}
+.poe2 .lv-road-view[data-dragging],
+.poe2 .lv-road-view[data-dragging] button {
+  cursor: grabbing;
+}
+.poe2 .lv-road-view img {
+  -webkit-user-drag: none;
+}
+.poe2 .lv-road-all {
+  position: relative;
+  display: flex;
+  align-items: end;
+  width: max-content;
+  min-width: 100%;
+  height: 100%;
+  padding: 0 var(--edge) var(--light) var(--begin);
+}
+.poe2 .lv-stop {
+  position: relative;
+  display: grid;
+  --wide: max(100px, calc(var(--poe2-unit) * 7.5));
+  flex: 1 0 var(--wide);
+  grid-template-rows: var(--circle) var(--names);
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
+  justify-items: center;
+  width: var(--wide);
+  color: var(--poe2-muted);
+  font: var(--poe2-letter-2);
+  text-align: center;
+}
+.poe2 .lv-stop[data-kind='later'] {
+  --wide: max(116px, calc(var(--poe2-unit) * 9));
+  flex-grow: 1.2;
+}
+.poe2 .lv-stop[data-kind='next'] {
+  --wide: max(150px, calc(var(--poe2-unit) * 14));
+  flex-grow: 2.1;
+  color: var(--poe2-text);
+}
+/* The way, in the colour of the tree: walked until the step of now. */
+.poe2 .lv-stop::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  top: calc(var(--circle) / 2 - 1px);
+  right: 0;
+  left: 0;
+  height: 2px;
+  background: var(--poe2-tree-road);
+}
+.poe2 .lv-stop[data-kind='done']::before {
+  background: var(--poe2-tree-own);
+}
+.poe2 .lv-stop[data-kind='next']::before {
+  background: linear-gradient(90deg, var(--poe2-tree-own) 50%, var(--poe2-tree-road) 65%);
+}
+.poe2 .lv-spot {
+  --ring: var(--poe2-tree-road);
+  position: relative;
+  /* The line stops before the circle. */
+  padding: calc(var(--poe2-unit) * 0.5);
+  border-radius: 50%;
+  background: var(--poe2-background);
+}
+.poe2 .lv-spot > .lv-picture {
+  outline: 2px solid var(--ring);
+  outline-offset: -1px;
+  transition: outline-color var(--poe2-quick);
+}
+.poe2 .lv-stop[data-kind='done'] {
+  --ring: var(--poe2-tree-own);
+}
+.poe2 .lv-stop[data-kind='done'] > .lv-spot {
+  --ring: var(--poe2-tree-own);
+}
+.poe2 .lv-stop[data-kind='later'] .lv-picture {
+  color: var(--poe2-quiet);
+}
+.poe2 .lv-stop[data-kind='later'] .lv-picture > :not(.icon) {
+  opacity: 0.6;
+}
+.poe2 .lv-stop:is(:hover, [aria-pressed='true']) > .lv-spot {
+  --ring: var(--poe2-chosen);
+}
+.poe2 .lv-stop[aria-pressed='true'] .lv-name {
+  color: var(--poe2-text);
+}
+.poe2 .lv-stop:focus-visible {
+  outline: none;
+}
+.poe2 .lv-stop:focus-visible > .lv-spot {
+  outline: 2px solid var(--poe2-focus);
+}
+.poe2 .lv-spot > i {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  display: grid;
+  place-items: center;
+  width: calc(var(--poe2-unit) * 1.375);
+  height: calc(var(--poe2-unit) * 1.375);
+  border-radius: 50%;
+  background: var(--poe2-gain);
+  color: var(--poe2-ink);
+}
+.poe2 .lv-spot > i > .icon {
+  stroke-width: 2.5;
+}
+.poe2 .lv-stop[data-kind='next'] {
+  --picture: var(--circle);
+  --symbol-scale: 1.3;
+}
+.poe2 .lv-stop[data-kind='next'] > .lv-spot {
+  --ring: var(--poe2-accent);
+  margin: calc(var(--poe2-unit) * -0.5);
+}
+.poe2 .lv-stop[data-kind='next'] > .lv-spot::before {
+  content: '';
+  position: absolute;
+  z-index: -2;
+  inset: calc(var(--poe2-unit) * -4.25);
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    color-mix(in srgb, var(--poe2-accent) 42%, transparent) 36%,
+    transparent
+  );
+  pointer-events: none;
+}
+.poe2 .lv-stop[data-kind='next'] .lv-picture:not(.is-gem, .is-support, .is-piece) {
+  background: var(--poe2-accent);
+  color: var(--poe2-ink);
+}
+.poe2 .lv-stop[data-kind='next'] .lv-picture:is(.is-gem, .is-support, .is-piece) {
+  outline-width: 4px;
+}
+.poe2 .lv-name {
+  align-self: start;
+  max-width: calc(100% - var(--poe2-space-1));
+}
+.poe2 .lv-stop[data-kind='next'] > .lv-name {
+  margin-top: var(--poe2-space-1);
+}
+.poe2 .lv-name > * {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  text-wrap: balance;
+}
+.poe2 .lv-stop[data-kind='done'] b {
+  -webkit-line-clamp: 3;
+}
+.poe2 .lv-name b {
+  font-weight: 400;
+}
+.poe2 .lv-stop[data-kind='next'] b {
+  font-weight: 600;
+}
+.poe2 .lv-name small {
+  color: var(--poe2-quiet);
+  font: var(--poe2-letter-1);
+  -webkit-line-clamp: 1;
+}
+.poe2 .lv-traveller {
+  --tall: calc(var(--poe2-unit) * 22);
+  position: absolute;
+  z-index: -1;
+  bottom: calc(var(--names) + var(--circle) / 2 + var(--poe2-unit) * 4);
+  left: 50%;
+  height: min(var(--tall), var(--room-over));
+  max-width: none;
+  /* His front foot is over the step, with the whole cape behind it. */
+  translate: -94% 0;
+  pointer-events: none;
+}
+.poe2 .lv-stop:first-child > .lv-traveller {
+  /* The cape would go behind the bar. */
+  translate: -42% 0;
+}
+.poe2 .lv-stop > .lv-traveller {
+  /* From the title down to the wall. */
+  --room-over: calc(
+    100cqh - var(--light) - var(--words) - var(--names) - var(--circle) / 2 - var(--poe2-unit) * 4
+  );
+}
+.poe2 .lv-road[data-empty] > .lv-traveller {
+  --names: calc(var(--poe2-unit) * 5);
+  --room-over: var(--tall);
+  left: 72%;
+}
+.poe2 .lv-road[data-empty] > .lv-landscape {
+  --names: calc(var(--poe2-unit) * 5);
+}
+
+.poe2 :is(.lv-in-use, .lv-unknown, .lv-acts) {
+  z-index: 1;
+}
+.poe2 .lv-in-use {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--poe2-space-1) calc(var(--poe2-unit) * 3);
+  margin-top: var(--poe2-space-3);
+  color: var(--poe2-muted);
+}
+.poe2 .lv-skills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--poe2-space-1) calc(var(--poe2-unit) * 3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.poe2 .lv-skill {
+  display: flex;
+  align-items: center;
+  gap: var(--poe2-space-2);
+}
+.poe2 .lv-skill b {
+  display: block;
+  color: var(--poe2-text);
+  font: var(--poe2-letter-2);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.poe2 .lv-skill[data-waits] b {
+  color: var(--poe2-quiet);
+}
+.poe2 .lv-supports {
+  display: flex;
+  gap: var(--poe2-space-1);
+}
+.poe2 .lv-stone {
+  display: grid;
+  border-radius: 50%;
+}
+.poe2 .lv-stone:focus-visible {
+  outline: 2px solid var(--poe2-focus);
+  outline-offset: 2px;
+}
+.poe2 .lv-stone > .gem-stone {
+  width: calc(var(--poe2-unit) * 3);
+  height: calc(var(--poe2-unit) * 3);
+}
+.poe2 .lv-stone > .gem-stone.support {
+  width: max(18px, calc(var(--poe2-unit) * 1.375));
+  height: max(18px, calc(var(--poe2-unit) * 1.375));
+}
+.poe2 .lv-stone[data-waits] > .gem-stone {
+  opacity: 0.35;
+  filter: grayscale(0.6);
+}
+.poe2 .lv-unknown {
+  margin: var(--poe2-space-3) 0 0;
+  color: var(--poe2-muted);
+  font: var(--poe2-letter-2);
+}
+
+.poe2 .lv-acts {
+  display: grid;
+  grid-auto-columns: 1fr;
+  grid-auto-flow: column;
+  align-items: center;
+  margin-top: var(--poe2-space-2);
+  padding-top: var(--poe2-space-0);
+  border-top: 1px solid var(--poe2-line);
+}
+.poe2 .lv-acts button {
+  justify-content: start;
+  justify-self: start;
+  gap: var(--poe2-space-1);
+  min-height: var(--poe2-press);
+  color: var(--poe2-quiet);
+  font: var(--poe2-letter-2);
+  white-space: nowrap;
+}
+.poe2 .lv-acts button[data-state='done'] {
+  color: var(--poe2-muted);
+}
+.poe2 .lv-acts .icon {
+  color: var(--poe2-gain);
+}
+.poe2 .lv-acts button:hover {
+  color: var(--poe2-text);
+}
+.poe2 .lv-acts button[data-state='now'] {
+  color: var(--poe2-text);
+  font: var(--poe2-title-1);
+  letter-spacing: var(--poe2-title-tight);
+}
+.poe2 .lv-acts button[aria-pressed='true']:not([data-state='now']) {
+  color: var(--poe2-text);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 6px;
+}
+
+.poe2 .lv-left {
+  position: relative;
+}
+.poe2 .lv-left-list {
+  position: absolute;
+  z-index: var(--poe2-layer-chat);
+  top: calc(100% + var(--poe2-space-1));
+  left: 0;
+  width: calc(var(--poe2-unit) * 26);
+  max-height: calc(var(--poe2-unit) * 20);
+  padding: var(--poe2-space-2);
+  overflow: auto;
+  border-radius: var(--poe2-corner);
+  background: var(--poe2-surface);
+  box-shadow: var(--poe2-shadow-window);
+  text-shadow: none;
+}
+.poe2 .lv-left-list > ul {
+  display: grid;
+  gap: var(--poe2-space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.poe2 .lv-left-list li {
+  display: flex;
+  align-items: center;
+  gap: var(--poe2-space-2);
+}
+.poe2 .lv-left-step {
+  flex: 1;
+  gap: var(--poe2-space-2);
+  min-width: 0;
+  padding: var(--poe2-space-1);
+  border-radius: var(--poe2-corner);
+  color: var(--poe2-text);
+  font: var(--poe2-letter-2);
+  text-align: left;
+}
+.poe2 .lv-left-step:hover {
+  background: var(--poe2-raised);
+}
+.poe2 .lv-left-step b {
+  font-weight: 600;
+}
+.poe2 .lv-left-step small {
+  display: block;
+  color: var(--poe2-muted);
+  font: var(--poe2-letter-1);
+}
+
+/* No room for whoever walks: the road alone, and the steps keep theirs. */
+@media (max-height: 540px) {
+  .poe2 .lv-traveller {
+    display: none;
+  }
+}
+@container panel (max-width: 860px) {
+  .poe2 .lv-acts {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--poe2-space-1);
+  }
+  .poe2 :is(.lv-in-use, .lv-skills) {
+    column-gap: var(--poe2-space-4);
+  }
+}
+/* The conversation was made wide: the choice of the view goes over the title, and the acts slide. */
+@container panel (max-width: 640px) {
+  .poe2 .lv-way {
+    --words: calc(var(--poe2-unit) * 14 + 60px);
+  }
+  .poe2 .lv-way > header {
+    max-width: none;
+    margin-top: calc(var(--poe2-press) + var(--poe2-space-1));
+  }
+  .poe2 .lv-acts {
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .poe2 .lv-spot > .lv-picture {
+    transition: none;
+  }
+}

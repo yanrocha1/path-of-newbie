@@ -4,6 +4,7 @@ import { answerCampaign, useCampaign } from '../atlas/campaign'
 import { askInConversation } from '../chat/ask-in-conversation'
 import { useText } from '../i18n/use-text'
 import { usePoe2Preferences } from '../preferences/preferences-store'
+import { Button } from '../system/Button'
 import { showAtlasPart } from './atlas-part'
 import { isDone } from './road-plan'
 
@@ -33,21 +34,19 @@ export function PlanActions({ plan }: { plan: LevelingPlan }): React.JSX.Element
   return (
     <>
       {isEnd ? (
-        <button
-          type="button"
-          className="secondary"
+        <Button
           onClick={() => {
             showAtlasPart('road')
             answerCampaign('done')
           }}
         >
           {t('levelOver')}
-        </button>
+        </Button>
       ) : null}
       {plan.byAi ? null : (
-        <button type="button" className="quiet" onClick={ask}>
+        <Button kind="word" onClick={ask}>
           {t('levelComplete')}
-        </button>
+        </Button>
       )}
     </>
   )

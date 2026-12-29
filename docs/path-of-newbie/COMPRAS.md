@@ -1,10 +1,10 @@
-# Compras
+# O que melhorar: a lista de compras
 
 ## O que a pessoa ganha
 
-Ela diz quanto tem, e a IA monta a ordem do que comprar: uma peça por lugar, a melhor que cabe no valor e que o personagem usa. A lista fica na aba Compras, na build dela, e continua em outro dia e em outra conversa. Quem compra é sempre a pessoa.
+Ela diz quanto tem, e a IA monta a ordem do que comprar: uma peça por lugar, a melhor que cabe no valor e que o personagem usa. A lista fica na aba O que melhorar, na build dela, e continua em outro dia e em outra conversa. Quem compra é sempre a pessoa.
 
-![Lista](visual/050/compras/lista-1440.webp)
+![Lista](visual/telas/melhorar-lista-1440.webp)
 
 ## Como funciona
 

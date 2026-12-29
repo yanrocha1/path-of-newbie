@@ -160,7 +160,7 @@ export const enSettings: Record<keyof typeof ptSettings, string> = {
   forgetsDocs: 'The documents the AI made',
   forgetsAtlas: 'Your answers in the Atlas',
   staysBuild: 'Your builds, with the kept paths and the accepted swaps',
-  staysPieces: 'The items you wear and the Shopping list',
+  staysPieces: 'The items you wear and the list in What to improve',
   staysChats: 'The conversations, only to read again',
   staysAtlas: 'The points and route of the Atlas',
   forgetMeDone: 'Done. New conversations start with none of it.',

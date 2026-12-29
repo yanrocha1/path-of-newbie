@@ -10,21 +10,24 @@ import { usePoe2Preferences } from '../preferences/preferences-store'
 import { useWindows } from '../windows/windows-store'
 import { useSettingsPlace, type SettingsPageId } from '../settings/settings-place'
 import { Poe2Shell } from '../shell/Poe2Shell'
+import { showImprove, tellAllKnown } from './approved-improve.fixture-data'
 import {
   APPROVED,
   APPROVED_BOT,
   APPROVED_MAIN,
   showApproved,
+  showApprovedRoad,
   tellApproved
 } from './approved-screens.fixture-data'
 
 const approved = (
   story: Story,
   whose: 'own' | 'goal' = 'own',
+  showStory = showApproved,
   after?: () => Promise<void>
 ): ReturnType<typeof defineFixture> => {
   const show = (): void => {
-    showApproved(story)
+    showStory(story)
     showGearOf(whose)
   }
   return defineFixture({
@@ -65,7 +68,7 @@ const SAID = {
     ['ai', 'The **ring**. It costs less.']
   ]
 } as const
-const talking = (language: 'pt' | 'en', tab: 'playing' | 'build' = 'playing') =>
+const talking = (language: 'pt' | 'en', tab: 'playing' | 'build' | 'shop' = 'playing') =>
   scene({
     language,
     tab,
@@ -75,6 +78,9 @@ const talking = (language: 'pt' | 'en', tab: 'playing' | 'build' = 'playing') =>
     own: { ...APPROVED_BOT, chatOpen: true },
     after: async () => {
       tellApproved()
+      if (tab === 'shop') {
+        tellAllKnown()
+      }
       await pause()
       await pause()
     }
@@ -89,21 +95,32 @@ export const build = approved({ tab: 'build' })
 export const buildEnglish = approved({ tab: 'build', language: 'en' })
 export const buildGoal = approved({ tab: 'build' }, 'goal')
 export const buildGoalEnglish = approved({ tab: 'build', language: 'en' }, 'goal')
+export const leveling = approved({}, 'own', showApprovedRoad)
+export const levelingEnglish = approved({ language: 'en' }, 'own', showApprovedRoad)
+export const improve = approved({}, 'own', showImprove)
+export const improveEnglish = approved({ language: 'en' }, 'own', showImprove)
+export const improveWithoutAi = approved({ withoutAi: true }, 'own', showImprove)
+export const improveWithChat = talking('pt', 'shop')
 export const buildWithChat = talking('pt', 'build')
 
 /** The settings over the tab, at the top of the page and at its end. */
 const settings = (language: 'pt' | 'en', page: SettingsPageId = 'general', toEnd = false) =>
-  approved({ tab: 'playing', over: 'settings', language, asksSite: true }, 'own', async () => {
-    useCopiedItem.setState({ state: { on: true, broken: false, card: null, asksSite: true } })
-    useWindows.setState(({ state }) => ({
-      state: state && { ...state, over: { ...state.over, on: true } }
-    }))
-    usePoe2Preferences.setState({ lastMap: true, spoilers: false })
-    useSettingsPlace.setState({ open: true, page, menu: false })
-    await pause()
-    const scroller = document.querySelector('.settings-body .po-window > div > div')
-    scroller?.scrollTo(0, toEnd ? scroller.scrollHeight : 0)
-  })
+  approved(
+    { tab: 'playing', over: 'settings', language, asksSite: true },
+    'own',
+    undefined,
+    async () => {
+      useCopiedItem.setState({ state: { on: true, broken: false, card: null, asksSite: true } })
+      useWindows.setState(({ state }) => ({
+        state: state && { ...state, over: { ...state.over, on: true } }
+      }))
+      usePoe2Preferences.setState({ lastMap: true, spoilers: false })
+      useSettingsPlace.setState({ open: true, page, menu: false })
+      await pause()
+      const scroller = document.querySelector('.settings-body .po-window > div > div')
+      scroller?.scrollTo(0, toEnd ? scroller.scrollHeight : 0)
+    }
+  )
 export const settingsGeneral = settings('pt')
 export const settingsGeneralEnglish = settings('en')
 export const settingsGeneralEnd = settings('pt', 'general', true)
@@ -119,24 +136,29 @@ export const settingsFolders = settings('pt', 'folders')
 
 /** The first run at one of its steps: `press` are the words of the buttons that lead there. */
 const firstRun = (language: 'pt' | 'en', ...press: string[]) =>
-  approved({ tab: 'playing', over: 'first-use', character: 'none', language }, 'own', async () => {
-    for (const words of press) {
-      // The AI is only known to be there a little after its step opens.
-      for (let wait = 0; wait < 10; wait++) {
-        const button = [...document.querySelectorAll<HTMLElement>('.setup button')].find(
-          ({ textContent }) => textContent?.includes(words)
-        )
-        if (button) {
-          button.click()
-          break
+  approved(
+    { tab: 'playing', over: 'first-use', character: 'none', language },
+    'own',
+    undefined,
+    async () => {
+      for (const words of press) {
+        // The AI is only known to be there a little after its step opens.
+        for (let wait = 0; wait < 10; wait++) {
+          const button = [...document.querySelectorAll<HTMLElement>('.setup button')].find(
+            ({ textContent }) => textContent?.includes(words)
+          )
+          if (button) {
+            button.click()
+            break
+          }
+          await pause()
         }
         await pause()
       }
+      usePoe2Preferences.setState({ agentName: '' })
       await pause()
     }
-    usePoe2Preferences.setState({ agentName: '' })
-    await pause()
-  })
+  )
 export const firstUse = firstRun('pt')
 export const firstUseEnglish = firstRun('en')
 export const chooseAi = firstRun('pt', 'Quero um bot')

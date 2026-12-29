@@ -5,6 +5,9 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import type { ItemSlot } from '../../../../shared/poe2/highlight-targets'
 import { stageKey, useCalculated } from '../build/calculated'
 import { useBuild } from '../build/current-build'
+import { LIVE_OFF } from '../../../../shared/poe2/live'
+import { useKeptBuilds } from '../build/kept-builds'
+import { useLive } from '../live/live-store'
 import { useOwnPieces } from '../live/own-pieces-store'
 import { usePoe2Preferences } from '../preferences/preferences-store'
 import { madeUpStats } from '../screens/made-up-builds'
@@ -78,4 +81,29 @@ it('never says what an earlier piece got, and asks again after a failure', async
   pieceWishes.mockReturnValueOnce(new Promise(() => {}))
   expect(await show('boots', true)).toBe('calculating')
   expect(await show('belt', true)).toBe('good')
+})
+
+it('asks again once the person says which build the character has', async () => {
+  const character = { level: 14, taken: [], source: 'game-log', at: '' }
+  const shown = { id: 'one', name: '', className: 'mercenary', level: 14, points: 0 }
+  const kept = (id: string, characters: readonly string[]) => ({
+    id,
+    className: 'Mercenary',
+    ascendancy: null,
+    characters,
+    refused: [],
+    origin: { kind: 'code' },
+    owner: { exact: [`|at ${id}`] },
+    broughtAt: id
+  })
+  useLive.setState({ state: { ...LIVE_OFF, on: true, character, characters: [shown] } as never })
+  useKeptBuilds.setState({ kept: [kept('a', []), kept('b', [])] as never })
+  calculated(numbers())
+  await show('ring1', true)
+  await act(async () =>
+    useKeptBuilds.setState({ kept: [kept('a', ['one']), kept('b', [])] as never })
+  )
+  expect(pieceWishes).toHaveBeenCalledTimes(2)
+  useLive.setState({ state: null })
+  useKeptBuilds.setState({ kept: [] })
 })

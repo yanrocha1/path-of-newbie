@@ -28,6 +28,7 @@ export const MARKS: readonly Kept[] = [
     where: '.pl-spot, mark, .check-band > strong',
     why: 'A number in its circle.'
   },
+  { where: '.lv-traveller', why: 'The painting of who walks, over the road and never pressed.' },
   { where: '.po-piece-mark', why: 'A label of one word, over the drawing of the piece.' },
   { where: '.poe2-tip', why: 'The name of a symbol, over whatever is beside it.' },
   { where: '.example-tag, .gem em, [data-slot="badge"]', why: 'A label of one or two words.' },

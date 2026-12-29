@@ -14,7 +14,7 @@ const SCALES = /^increased\s+/i
 const THOUSANDS = /^[1-9]\d{0,2}(?:([.,])\d{3})(?:\1\d{3})*(?!\d)/
 
 /** `kind` says whether the number is added or scales: those two are never the same line. */
-type Read = {
+export type Read = {
   name: string
   short: string
   kind: 'fixed' | 'percent' | 'line'
@@ -32,7 +32,7 @@ const kindOf = (value: string): Read['kind'] => (value.includes('%') ? 'percent'
 const capital = (words: string): string => words[0]!.toUpperCase() + words.slice(1)
 
 /** A line of the game as a name and its number. With none, or with several, the name is the line. */
-function read(line: string): Read {
+export function readLine(line: string): Read {
   const plain = line.replace(RANGE, '$1–$2')
   const range = /(\d[\d.,]*%?)–(\d[\d.,]*%?)/.exec(plain)
   if (range) {
@@ -84,7 +84,7 @@ export function compareLines(
     ['before', before]
   ] as const) {
     for (const line of lines) {
-      const one = read(line)
+      const one = readLine(line)
       // The same thing twice in a piece keeps its two lines.
       let key = `${one.kind} ${one.name}`
       while (both.get(key)?.[side]) {

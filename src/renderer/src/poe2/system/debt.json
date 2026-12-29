@@ -31,14 +31,6 @@
   "documents/file/document-file.tsx": {
     "letter": 1
   },
-  "leveling-proof/leveling-proof.css": {
-    "colour": 3,
-    "letter": 26,
-    "space": 8,
-    "corner": 1,
-    "shadow": 3,
-    "oldName": 16
-  },
   "paths/PathMark.tsx": {
     "space": 1
   },
@@ -227,22 +219,7 @@
   "styles/poe2-last-values.css": {
     "colour": 3,
     "letter": 2,
-    "oldName": 2
-  },
-  "styles/poe2-leveling-list.css": {
-    "colour": 3,
-    "letter": 28,
-    "space": 15,
-    "shadow": 1,
-    "oldName": 9
-  },
-  "styles/poe2-leveling.css": {
-    "colour": 3,
-    "letter": 23,
-    "space": 10,
-    "corner": 1,
-    "shadow": 3,
-    "oldName": 14
+    "oldName": 1
   },
   "styles/poe2-live.css": {
     "colour": 1,
@@ -354,12 +331,6 @@
     "space": 10,
     "corner": 1,
     "oldName": 14
-  },
-  "styles/poe2-shopping.css": {
-    "letter": 8,
-    "space": 2,
-    "shadow": 1,
-    "oldName": 4
   },
   "styles/poe2-silhouettes.css": {
     "colour": 14,

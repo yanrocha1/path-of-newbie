@@ -1,10 +1,10 @@
+import { enImprove } from './en-improve'
 import type { ptShopping } from './pt-shopping'
 
-/** The Shopping tab: the list made in the conversation. */
+/** The tab What to improve: the next thing, and the list made in the conversation. */
 export const enShopping: typeof ptShopping = {
+  ...enImprove,
   shopEmpty: 'Say how much you have and the AI puts what to buy in order.',
-  shopEmptyBlock:
-    'Your build changes {places} at level {level}. Say how much you have and the AI puts it in order.',
   shopStart: 'Make my list',
   shopStartAsk: 'Make my shopping list. I have ',
   shopLeft: 'Left',
@@ -22,7 +22,6 @@ export const enShopping: typeof ptShopping = {
   shopAnotherAsk: 'Find another item for this place: {place}.',
   shopNew: 'Make the next list',
   shopNewAsk: 'Make the next shopping list. Now I have ',
-  shopDone: 'All bought.',
   shopStatusPlanned: 'up to {price}',
   shopStatusBought: 'bought',
   shopStatusGone: 'sold',

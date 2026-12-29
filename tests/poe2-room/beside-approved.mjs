@@ -29,7 +29,9 @@ const SCREENS = {
   'primeiro-uso': { page: 'firstUse', approved: 'primeiro-uso' },
   'criar-bot': { page: 'createBot', approved: 'criar-bot' },
   'trazer-build': { page: 'poe2/bring/BringParts:bringBuild', approved: 'trazer-build' },
-  cartao: { page: 'poe2/glance/over:approved', approved: 'cartao' }
+  cartao: { page: 'poe2/glance/over:approved', approved: 'cartao' },
+  leveling: { page: 'leveling', approved: 'leveling' },
+  melhorar: { page: 'improve', approved: 'melhorar' }
 }
 const MOST_BYTES = 250_000
 

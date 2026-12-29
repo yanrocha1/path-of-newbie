@@ -37,7 +37,7 @@ It works without any AI. If you want one, it sits on the left side of the screen
 | **Tree**          | The path of the build, with each weapon set in its own color. One click puts it in the tree planner inside the game, and the app keeps it up to date. |
 | **Item copy**     | Press Ctrl+C on an item in the game. A card tells you if it beats what you wear, even if it is another type of weapon, and what people ask for it.    |
 | **Atlas**         | The main tree is a map you drag and zoom. It shows the next point and which option to pick. Breach, Delirium, Ritual and the others have routes too.  |
-| **Shopping**      | What to buy first and how much to pay at most. The links open the trade site in your browser.                                                         |
+| **What to improve** | What to buy first and how much to pay at most. The links open the trade site in your browser.                                                         |
 | **Item filter**   | A filter on top of the newest NeverSink that also shows what your build is looking for. The app warns you if the game has another one loaded.         |
 | **Over the game** | A small card and an optional window for your second screen.                                                                                           |
 
@@ -122,7 +122,7 @@ The project documents are in Portuguese for now:
 | [Rules](docs/path-of-newbie/REGRAS.md)      | What does not change                             |
 | [Plan](docs/path-of-newbie/PLANO.md)        | What is done and what is missing                 |
 | [Look](docs/path-of-newbie/VISUAL.md)       | The screens and how they should look             |
-| [Shopping](docs/path-of-newbie/COMPRAS.md)  | How the shopping list works                      |
+| [What to improve](docs/path-of-newbie/COMPRAS.md)  | How the shopping list works                      |
 
 ## Built on
 

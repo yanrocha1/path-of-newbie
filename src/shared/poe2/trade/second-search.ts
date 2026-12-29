@@ -101,7 +101,7 @@ function together(query: TradeQuery, first: Answer, wider: TradeQuery, second: A
   }))
   for (const one of own) {
     const at = left.findIndex((other) => sameAd(other) === sameAd(one))
-    if (at >= 0) {
+    if (at !== -1) {
       left.splice(at, 1)
     }
   }

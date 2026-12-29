@@ -207,7 +207,7 @@ describe('a copied unique whose mods vary', () => {
   it('with few like it says so, after one wider search', async () => {
     site.replies.search = found(2)
     site.replies.fetch = read(ad(3, 'exalted'), ad(4, 'exalted'))
-    expect(await last(open(), unique(58))).toMatchObject({
+    expect(await last(open(), unique(50))).toMatchObject({
       is: 'range',
       trust: 'low',
       why: 'few-sellers'

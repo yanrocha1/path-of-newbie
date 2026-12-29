@@ -43,7 +43,7 @@ export function headerSearch(
   const asked = step === 'wider' ? strongest.slice(0, 1) : strongest
   const least = asked.map(([name, value]) => [
     name,
-    { min: leastGiven({ ...NOTHING_GIVEN, value }, LEAST[step].shown) }
+    { min: leastGiven({ ...NOTHING_GIVEN, value }, step === 'tighter' ? 1 : LEAST[step].shown) }
   ])
   return {
     filters: asked.length > 0 ? { map_filters: { filters: Object.fromEntries(least) } } : {},

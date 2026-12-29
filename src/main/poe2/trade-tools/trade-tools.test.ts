@@ -212,7 +212,7 @@ describe('what to sell an item for', () => {
     const told: unknown[] = []
     await desk.of(MINE, new AbortController().signal, (worth) => told.push(worth))
     expect(told).toMatchObject([{ is: 'range', low: 5, trust: 'low', why: 'few-alike' }])
-    expect(site.asked).toHaveLength(2)
+    expect(site.asked).toHaveLength(4)
   })
 
   it('looks closer once when asked to, within the searches the AI may make', async () => {

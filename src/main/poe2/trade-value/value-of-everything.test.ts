@@ -138,7 +138,7 @@ describe('a waystone', () => {
     expect(query!.filters.map_filters?.filters).toEqual(
       state === 'normal' || state === 'unidentified'
         ? undefined
-        : { map_packsize: { min: 35 }, map_bonus: { min: 93 } }
+        : { map_packsize: { min: 40 }, map_bonus: { min: 105 } }
     )
   })
 
@@ -167,7 +167,7 @@ describe('a waystone', () => {
     expect(none).toMatchObject({ is: 'none', canCheck: true })
     // Once more by itself, for its strongest number alone, and never for the base alone.
     expect(searches()).toHaveLength(2)
-    expect(searches()[1]!.filters.map_filters?.filters).toEqual({ map_packsize: { min: 33 } })
+    expect(searches()[1]!.filters.map_filters?.filters).toEqual({ map_packsize: { min: 35 } })
     if (none?.is !== 'none') {
       throw new Error('it found one')
     }
@@ -230,26 +230,15 @@ describe('a tablet', () => {
     )
   const GOLD = '30% increased Gold found in Map'
 
-  it('never asks for a line that makes no price', async () => {
-    const { worth } = await copy(tablet(GOLD, '20% increased Quantity of Items found in Map'))
-    expect(worth).toMatchObject({ is: 'range', atLeast: true, ofPart: true })
-    expect(searches()[0]!.stats).toEqual([
-      {
-        type: 'count',
-        value: { min: 1 },
-        filters: [
-          { id: STATS.get('#% increased quantity of items found in map')![0], value: { min: 17 } }
-        ]
-      },
-      expect.objectContaining({ type: 'and' })
-    ])
-  })
-
-  it('with only such lines has the price of its base, says so, and is never told to be left', async () => {
-    site.replies.fetch = read(...[0.1, 0.1, 0.1, 0.1].map((amount) => ad(amount, 'exalted')))
-    const { worth } = await copy(tablet(GOLD))
-    expect(worth).toMatchObject({ is: 'range', ofBase: true, trust: 'low' })
-    expect(saleOf({ worth: worth! })).toBe('may-sell')
+  it('is asked for all that it gives, for what sells it may be any of them', async () => {
+    await copy(tablet(GOLD, '20% increased Quantity of Items found in Map'))
+    const asked = searches()[0]!.stats.flatMap(({ filters }) => filters.map(({ id }) => id))
+    for (const shape of [
+      '#% increased quantity of items found in map',
+      '#% increased gold found in map'
+    ]) {
+      expect(asked).toContain(STATS.get(shape)![0])
+    }
   })
 })
 
@@ -546,7 +535,7 @@ describe('what was left out of the search', () => {
 
   it('of a tablet counts when nothing is known of the line', async () => {
     site.replies.fetch = read(...cheap(10, ASKED[0]))
-    await isOnlyLeast(tablet(ASKED[0], 'Map contains 2 additional Abysses'), { ofPart: true })
+    await isOnlyLeast(tablet(ASKED[0], 'Map contains 2 Invented Things'), { ofPart: true })
   })
 
   it('of a relic not identified, in Portuguese, is all but its category', async () => {

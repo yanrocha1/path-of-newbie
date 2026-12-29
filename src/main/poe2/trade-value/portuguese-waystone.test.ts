@@ -72,9 +72,9 @@ it('makes the same search of a waystone copied in Portuguese and in English', as
   const search = await searchOfItem(ENGLISH, known)
   expect(search?.blind).toBe(false)
   expect(search?.query.filters.map_filters?.filters).toEqual({
-    map_rare_monsters: { min: 45 },
-    map_packsize: { min: 35 },
-    map_iir: { min: 26 }
+    map_rare_monsters: { min: 50 },
+    map_packsize: { min: 40 },
+    map_iir: { min: 29 }
   })
   for (const text of [portuguese(), portuguese(undefined, 'Chance de Queda de Pedra-guia')]) {
     const { text: english, missed } = await itemInEnglish(text)

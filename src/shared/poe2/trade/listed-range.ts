@@ -172,7 +172,7 @@ export function listedRange(
   if (!found) {
     return null
   }
-  const { range, of, middle } = found
+  const { range, of, most } = found
   const { apart = [], unsaid = [], like = [], query } = about
   const likeness =
     query &&
@@ -190,11 +190,7 @@ export function listedRange(
       ? range
       : about.isUnread
         ? asFloor(range)
-        : setApart(
-            range,
-            middle,
-            range.sellers >= MANY_SELLERS && (about.total ?? 0) >= ENOUGH_ALIKE
-          )
+        : setApart(range, most, range.sellers >= MANY_SELLERS && (about.total ?? 0) >= ENOUGH_ALIKE)
   return {
     ...said,
     ...(likeness && {
@@ -204,23 +200,28 @@ export function listedRange(
   }
 }
 
-/** Those as good in all that can be asked for, of an item with something more: nobody asks for less than
- *  most of them do. */
-function setApart(range: ListedRange, middle: number, isMany: boolean): ListedRange {
-  const floor = asFloor(range)
-  const least = Math.min(middle, range.low * FAR)
+/** Those as good in all that can be asked for, of an item with something more: from where they begin, or
+ *  what two in three of them ask when the first ones are few. */
+function setApart(range: ListedRange, most: number, isMany: boolean): ListedRange {
+  const { low, also } = range
+  const start = {
+    ...asFloor(range),
+    low,
+    high: low,
+    ...(also && { also: also.map((one) => ({ ...one, high: one.low })) })
+  }
   return {
-    ...(isMany ? liftedTo(floor, least) : floor),
+    ...(isMany ? liftedTo(start, Math.min(most, low * FAR)) : start),
     trust: 'low',
     why: range.trust === 'low' ? range.why : 'set-apart'
   }
 }
 
-/** Whose price it is, and what half of them ask. */
+/** Whose price it is, and what two in three of them ask at least. */
 type FoundRange = {
   readonly range: ListedRange
   readonly of: readonly Listed[]
-  readonly middle: number
+  readonly most: number
 }
 
 function foundRange(
@@ -240,7 +241,7 @@ function foundRange(
   const isOneOf = new Set(worse)
   const alike = listed.filter((one) => !isOneOf.has(one))
   const floor = rangeOf(worse, inExalted, about)
-  const ofWorse = floor && { range: asFloor(floor.range), of: worse, middle: floor.middle }
+  const ofWorse = floor && { range: asFloor(floor.range), of: worse, most: floor.most }
   const good = rangeOf(alike, inExalted, {
     ...about,
     // Of all that are for sale, as many are as good as of those that were read.
@@ -249,11 +250,11 @@ function foundRange(
   if (!floor || !good) {
     return good ? { ...good, of: alike } : ofWorse
   }
-  const { range, isAgreed, middle } = good
+  const { range, isAgreed, most } = good
   const least = amountIn(floor.range, range.currency, inExalted)
   // In two coins, and without the rate of one of them, nothing can be told of how far they are.
   if (least === null) {
-    return isAgreed ? { range, of: alike, middle } : ofWorse
+    return isAgreed ? { range, of: alike, most } : ofWorse
   }
   // One alone that asks far more than the worse ones says nothing yet, nor do two that do not agree.
   return !isAgreed && range.low > least * FAR
@@ -262,7 +263,7 @@ function foundRange(
         // One alone is no price either.
         range: liftedTo(range.sellers < TOGETHER_OF_FEW ? asFloor(range) : range, least),
         of: alike,
-        middle
+        most
       }
 }
 
@@ -324,7 +325,7 @@ function rangeOf(
   listed: readonly Listed[],
   inExalted: RateOf,
   about: AboutListed
-): { readonly range: ListedRange; readonly isAgreed: boolean; readonly middle: number } | null {
+): { readonly range: ListedRange; readonly isAgreed: boolean; readonly most: number } | null {
   const { total = listed.length, now = Date.now() } = about
   const divine = inExalted('divine')
   const only = divine === null ? mostAsked(listed) : null
@@ -354,7 +355,7 @@ function rangeOf(
   }
   const high = inRange.at(-1)!.asks
   const middle = ads[Math.floor((begins + ads.length) / 2)]!.asks
-  const half = ads[Math.floor((begins + ads.length - 1) / 2)]!.asks
+  const third = Math.max(low, ads[Math.floor((ads.length - 1) / 3)]!.asks)
   const rates = { exalted: rateOf('exalted'), chaos: rateOf('chaos'), divine: rateOf('divine') }
   const said = inCoins({ low, high }, rates, askedIn(inRange))
   if (!said) {
@@ -407,7 +408,7 @@ function rangeOf(
     }),
     ...(isGlut && { glut: true })
   }
-  return { range, isAgreed: near.length > 1, middle: half * inMain }
+  return { range, isAgreed: near.length > 1, most: third * inMain }
 }
 
 /** From the first that counts to the dearest of those that were read, in the same coin as another range. */

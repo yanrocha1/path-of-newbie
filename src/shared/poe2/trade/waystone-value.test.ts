@@ -37,7 +37,7 @@ describe('the value of a waystone by what it shows above its lines', () => {
     const { query, closer, blind, byBase } = searchOf(waystone(HEADER, [HARD]))
     expect(query).toMatchObject({ type: 'Waystone (Tier 15)', stats: [] })
     expect(query.filters.map_filters).toEqual({
-      filters: { map_packsize: { min: 34 }, map_magic_monsters: { min: 25 }, map_iir: { min: 17 } }
+      filters: { map_packsize: { min: 38 }, map_magic_monsters: { min: 28 }, map_iir: { min: 19 } }
     })
     expect(closer!.looser).toMatchObject({ type: 'Waystone (Tier 15)', stats: [] })
     expect(closer!.looser.filters).not.toHaveProperty('map_filters')
@@ -51,7 +51,7 @@ describe('the value of a waystone by what it shows above its lines', () => {
     for (const above of [[], ['Pack Size: +40% (augmented)']]) {
       const { query } = searchOf(waystone(above, [PACK, HARD]))
       expect(query.stats).toEqual([])
-      expect(query.filters.map_filters).toEqual({ filters: { map_packsize: { min: 34 } } })
+      expect(query.filters.map_filters).toEqual({ filters: { map_packsize: { min: 38 } } })
     }
   })
 

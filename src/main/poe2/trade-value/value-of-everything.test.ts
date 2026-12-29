@@ -198,7 +198,7 @@ describe('a tablet', () => {
     ])
   )(
     '%s in %s is looked for by what it does and by the uses it has left',
-    async (state, language, said) => {
+    async (state, _language, said) => {
       const { worth, isAsked } = await copy(said)
       // The name of an invented unique has no English.
       if (state === 'unique' && said === TABLETS.unique.pt) {
@@ -206,9 +206,7 @@ describe('a tablet', () => {
         return
       }
       expect(isAsked).toBe(true)
-      // The app has no English for what a tablet adds to a map, so cheap ones say nothing of it.
-      const isUnread = language === 'pt' && !['normal', 'unidentified'].includes(state)
-      expect(worth).toMatchObject({ is: isUnread ? 'unsure' : 'range' })
+      expect(worth).toMatchObject({ is: 'range' })
       const [query, ...more] = searches()
       expect(more).toEqual([])
       expect(query!.stats.at(-1)).toEqual({
@@ -280,11 +278,10 @@ describe('the rest that nobody wears', () => {
     ],
     ['support gem', supportGem.pt, { type: 'Controlled Destruction' }],
     ['kind the app never saw', unknown.en, { type: 'Pretend Gadget' }]
-  ])('a %s is looked for once and has an answer', async (what, said, query) => {
+  ])('a %s is looked for once and has an answer', async (_what, said, query) => {
     const { worth, isAsked } = await copy(said)
     expect(isAsked).toBe(true)
-    // One of its lines has no English, and those found for little do not have it.
-    expect(worth).toMatchObject({ is: what === 'relic in Portuguese' ? 'unsure' : 'range' })
+    expect(worth).toMatchObject({ is: 'range' })
     expect(searches()).toMatchObject([{ status: { option: 'securable' }, ...query }])
   })
 

@@ -6,6 +6,7 @@ import {
   linesBack,
   namesBack,
   rulesBack,
+  siteLines,
   stacksBack
 } from './game-text/item-translation.mjs'
 import { stackPictures } from './game-text/stack-pictures.mjs'
@@ -157,5 +158,41 @@ describe('what comes in piles', () => {
     const twice = [one('a', 'Shard', '', 'first'), one('b', 'Shard', '', 'second')]
     expect(() => stackPictures(twice, pack)).toThrow(/Two of the list/)
     expect(() => stackPictures([one('a', 'Shard', '')], () => null)).toThrow(/no address/)
+  })
+})
+
+// Made-up lines in the shape of the site's list.
+describe('the lines only the list of the site has', () => {
+  const known = {
+    lines: [['{0}% de sorte', '{0}% of Luck']],
+    phrases: [['Atribui {name}', 'Allocates {name}', 'points']],
+    points: { Sorte: 'Luck' }
+  }
+  const back = (...pairs) => siteLines(pairs, known, new Set(['# Lucky Modifiers']))
+
+  it('are kept with the sign and without the list, as an item writes them', () => {
+    expect(
+      back(['#% to Joy', '#% à Alegria'], ['#% more Sun (Sunny)', '#% mais Sol (Sol)'])
+    ).toEqual([
+      ['{0:+}% à Alegria', '{0:+}% to Joy'],
+      ['{0}% mais Sol (Sol)', '{0}% more Sun (Sunny)']
+    ])
+    expect(back(['#% found (Gold Piles)', '#% achado (Pilhas de ouro)'])).toEqual([
+      ['{0}% achado', '{0}% found']
+    ])
+  })
+
+  it('are left out when known, of no item, or when it is not sure what they say', () => {
+    expect(
+      back(
+        ['#% of Fortune', '#% de sorte'],
+        ['Allocates Luck', 'Atribui Sorte'],
+        ['# Lucky Modifiers', '# Modificadores Sortudos'],
+        ['Gain # Sun every # days', 'A cada # dias ganha # de Sol'],
+        ['#% rare Joy', '#% de alegria |rara'],
+        ['One Moon', 'Uma lua'],
+        ['One Satellite', 'Uma lua']
+      )
+    ).toEqual([])
   })
 })

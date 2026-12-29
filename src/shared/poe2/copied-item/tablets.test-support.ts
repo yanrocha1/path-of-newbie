@@ -13,7 +13,7 @@ const RICH = {
   en: ['18% increased Quantity of Items found in Map', '30% increased Gold found in Map'],
   pt: [
     'Quantidade de itens encontrados no mapa aumentada em 18%',
-    'Quantidade de ouro encontrada no mapa aumentada em 30%'
+    'Ouro encontrado no mapa aumentado em 30%'
   ]
 }
 
@@ -54,7 +54,7 @@ export const TABLETS = {
       inPortuguese('Tábua', 'Raro', 'Carta Inventada', 'Tábua do Abismo'),
       ['Nível do Item: 80'],
       ABYSS.pt,
-      RICH.pt,
+      [...RICH.pt, 'Tamanho de grupos do mapa aumentado em 12%'],
       [TABLET_USE.pt]
     )
   },

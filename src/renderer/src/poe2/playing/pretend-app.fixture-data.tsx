@@ -45,13 +45,17 @@ import {
 import { pretendDownload } from './pretend-download.fixture-data'
 import { pretendMain, type MainAnswers } from './pretend-main.fixture-data'
 
-const number = (what: 'fire' | 'life', before: number, after: number): CopiedReason => ({
+export const number = (
+  what: Extract<CopiedReason, { is: 'number' }>['what'],
+  before: number,
+  after: number
+): CopiedReason => ({
   is: 'number',
   what,
   minion: false,
   before,
   after,
-  better: true
+  better: after > before
 })
 export const CARD: CopiedItemCard = {
   id: 'item-1',

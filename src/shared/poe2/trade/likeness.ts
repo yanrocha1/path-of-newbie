@@ -160,3 +160,19 @@ export function likenessOf(
     .flatMap(({ says }) => says!)
   return { alike: { in: of - lacks.length, of }, lacks }
 }
+
+/** What goes along and still pays a little, and this many of them without it. */
+const PAYS_LITTLE = 0.5
+const MOST_LACK = 0.5
+/** Most of these lack something more that the item has: it is among the dearest of them. */
+export function isAbove(
+  ads: readonly { readonly gives?: AdValues; readonly from?: TradeQuery }[],
+  like: Likeness,
+  query: TradeQuery
+): boolean {
+  const more = like.filter(({ weak, worth }) => weak !== undefined && worth >= PAYS_LITTLE)
+  const less = ads.filter(({ gives, from }) =>
+    more.some((part) => !hasPart(gives, part, from ?? query))
+  )
+  return more.length > 0 && less.length >= ads.length * MOST_LACK
+}

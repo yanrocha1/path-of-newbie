@@ -16,6 +16,8 @@ export const MANY_SELLERS = 5
  *  count while they are still close to the first. */
 const MOST_IN_RANGE = 6
 const STILL_CLOSE = 1.7
+/** With more than a few to go by, the very first this far below the second is who was in a hurry. */
+const IN_A_HURRY = 1.15
 export const IN_LINE = 1.5
 const OLD_MS = 48 * 60 * 60_000
 /** Of the first five, in a coin few people use, with this many for sale. */
@@ -102,6 +104,9 @@ function whereItBegins(ads: readonly Ask[]): number {
   return agree > above / 2 && isEnough ? next : first
 }
 
+const togetherAt = (ads: readonly Ask[], at: number): boolean =>
+  (ads[at + 1]?.asks ?? Infinity) <= ads[at]!.asks * IN_LINE
+
 /** Where the first two or more ask about the same: whoever is alone below them may be bait. */
 const firstTogether = (ads: readonly Ask[]): number | undefined =>
   ads.find(({ asks }, at) => (ads[at + 1]?.asks ?? Infinity) <= asks * IN_LINE)?.asks
@@ -127,7 +132,12 @@ export function rangeOf(
   if (ads.length === 0) {
     return null
   }
-  const begins = whereItBegins(ads)
+  const start = whereItBegins(ads)
+  const isInHurry =
+    peopleFrom(ads, start) > TOGETHER &&
+    ads.length - start > MANY_SELLERS &&
+    ads[start + 1]!.asks > ads[start]!.asks * IN_A_HURRY
+  const begins = isInHurry && togetherAt(ads, start + 1) ? start + 1 : start
   const [first, ...rest] = ads.slice(begins) as [Ask, ...Ask[]]
   const low = first.asks
   const inRange = [first]
@@ -141,13 +151,22 @@ export function rangeOf(
     // With nobody near, what the next ones ask is all there is to say.
     const isEnough =
       inRange.length >= FEW ||
-      (inRange.length === 2 && !(isDoubted && one.asks > low * FAR_FROM_FEW))
+      (inRange.length === 2 &&
+        one.asks > low * FAR &&
+        !(isDoubted && one.asks > low * FAR_FROM_FEW))
     if (isEnough && one.asks > inRange.at(-1)!.asks * IN_LINE) {
       break
     }
     inRange.push(one)
   }
-  const high = inRange.at(-1)!.asks
+  const above = ads.slice(begins + inRange.length)
+  // Two alone, and more people who agree on far more: it is worth from there up.
+  const isFew =
+    inRange.length === 2 &&
+    above.length > 2 &&
+    above[0]!.asks > low * FAR &&
+    peopleFrom(above, 0) >= FEW
+  const high = isFew ? above[0]!.asks : inRange.at(-1)!.asks
   const middle = ads[Math.floor((begins + ads.length) / 2)]!.asks
   const third = Math.max(low, ads[Math.floor((ads.length - 1) / 3)]!.asks)
   const rates = { exalted: rateOf('exalted'), chaos: rateOf('chaos'), divine: rateOf('divine') }
@@ -156,12 +175,12 @@ export function rangeOf(
     return null
   }
   const near = ads.slice(begins).filter(({ asks }) => asks <= low * IN_LINE)
-  if (high > low * TOO_WIDE) {
+  if (isFew || high > low * TOO_WIDE) {
     const from = near.length > 1 ? low : firstTogether(ads.slice(begins))
-    const start = inCoins({ low: from ?? low, high: from ?? low }, rates, askedIn(inRange))!
+    const said = inCoins({ low: from ?? low, high: from ?? low }, rates, askedIn(inRange))!
     return {
       range: {
-        ...start,
+        ...said,
         trust: 'low',
         why: about.isBlind ? 'unknown-mod' : 'spread',
         sellers: ads.length,
@@ -170,7 +189,7 @@ export function rangeOf(
       },
       isAgreed: near.length > 1,
       isScattered: true,
-      most: (third * start.low) / (from ?? low)
+      most: (third * said.low) / (from ?? low)
     }
   }
   const old = inRange.filter(({ isOld }) => isOld).length / inRange.length

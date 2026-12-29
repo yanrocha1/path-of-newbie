@@ -10,7 +10,7 @@ import {
   TOO_WIDE,
   type RateOf
 } from './asked-range'
-import { isAsGood, isWorse, likenessOf } from './likeness'
+import { isAbove, isAsGood, isWorse, likenessOf } from './likeness'
 import type { AboutListed, Listed, ListedRange } from './listed'
 import type { NotCompared } from './not-compared'
 
@@ -161,6 +161,10 @@ function foundRange(
     const least = without?.isAgreed && amountIn(without.range, sure.range.currency, inExalted)
     if (least && sure.isScattered && sure.range.low > least * DREAMING) {
       return { range: between(sure.range, least), of: almost, most: sure.most }
+    }
+    if (like && query && isAbove(asGood, like, query)) {
+      const { low, high } = sure.range
+      return { ...sure, range: liftedTo(sure.range, Math.sqrt(low * high)), of: asGood }
     }
     return { ...sure, of: asGood }
   }

@@ -17,14 +17,15 @@ import { useKeptBuilds } from '../build/kept-builds'
 import { textsIn } from '../i18n/texts'
 import { useLive } from '../playing/live-character'
 import { updatePreferences } from '../preferences/preferences-store'
-import { editParts, joinKept, moreParts } from './bring-parts'
+import { editParts, joinKept, moreParts } from './kept-parts'
 import { useBring } from './bring-state'
 import { bringFiles, closeBring, startBring, watchBrought } from './bring-store'
-import { BringTalk } from './BringTalk'
+import { BringPlace } from './BringPlace'
 import { apartOf } from './parts-apart'
 
-const opened = vi.hoisted(() => vi.fn())
-vi.mock('../browser/open-page', () => ({ openPage: opened }))
+vi.mock('../browser/GuideBeside', () => ({
+  GuideBeside: ({ children }: { children: React.ReactNode }) => children
+}))
 vi.mock('../live/LiveConsent', () => ({ useLiveConsent: () => () => {} }))
 
 const GUIDE = 'maxroll.gg/poe2/build-guides/inventada'
@@ -120,7 +121,7 @@ beforeEach(() => {
   useBuild.setState({ build: null, told: null, selection: null, reading: false, error: null })
   updatePreferences({ language: 'pt', setupDone: true, character: 'none', nickname: '' })
   watchBrought()
-  render(<BringTalk hasAi={false} />)
+  render(<BringPlace hasAi={false} />)
 })
 
 it('waits for every phase, whatever order they come in, and makes one build of them', async () => {
@@ -130,7 +131,7 @@ it('waits for every phase, whatever order they come in, and makes one build of t
   expect(screen.getByText(t('partsArrived', { n: 3 }))).toBeTruthy()
   expect(joinParts).not.toHaveBeenCalled()
   await arrive(mid!, two!)
-  await press(t('partsDone'))
+  await press(/^Usar com/)
   expect(joined()).toEqual([
     ['Campaign One', 1, true],
     ['Campaign Two', 20, true],
@@ -145,7 +146,7 @@ it('waits for every phase, whatever order they come in, and makes one build of t
 
 it('shows a guess before using it, and takes the level the person writes', async () => {
   await arrive(FIVE[0]!, facts('Sem nível', { points: 60 }))
-  await press(t('partsDone'))
+  await press(/^Usar com/)
   expect(joinParts).not.toHaveBeenCalled()
   expect(screen.getByText(t('partsUnsure'))).toBeTruthy()
   expect(screen.getByText(t('partsByPoints'))).toBeTruthy()
@@ -166,7 +167,7 @@ it('leaves two endings of the same level for the person to choose, and keeps the
     facts('End budget', { nameLevel: 90, points: 118 }),
     facts('End mirror', { nameLevel: 90, points: 120 })
   )
-  await press(t('partsDone'))
+  await press(/^Usar com/)
   expect(joinParts).not.toHaveBeenCalled()
   await press(/^End mirror/)
   expect(joined()).toEqual([
@@ -178,7 +179,7 @@ it('leaves two endings of the same level for the person to choose, and keeps the
 
 it('never joins other classes, other guides or files nobody knows the guide of by itself', async () => {
   await arrive(FIVE[0]!, facts('Slam', { className: 'Warrior', guide: 'maxroll.gg/other' }))
-  await press(t('partsDone'))
+  await press(/^Usar com/)
   expect(screen.getByText(t('partsGuides', { n: 2 }))).toBeTruthy()
   // Of two classes, not even the person can.
   expect(screen.queryByRole('button', { name: t('partsAllSame') })).toBeNull()
@@ -192,7 +193,7 @@ it('never joins other classes, other guides or files nobody knows the guide of b
     { ...facts('b', { guide: '', nameLevel: 20 }), at: 2, site: '', gems: 1 }
   ]
   await act(() => bringFiles([new File(['{}'], 'a.build'), new File(['{}'], 'b.build')]))
-  await press(t('partsDone'))
+  await press(/^Usar com/)
   expect(screen.getByText(t('partsSame', { n: 2 }))).toBeTruthy()
   expect(joinParts).not.toHaveBeenCalled()
   await press(t('partsSameYes'))
@@ -206,10 +207,10 @@ it('goes back to the guide for the rest, and puts it in the build there is', asy
   useKeptBuilds.setState({ kept: [PARTLY] })
   partsOf.mockResolvedValue([inside('Campaign One', 1), inside('Campaign Two', 25)])
   act(moreParts)
-  expect(opened).toHaveBeenCalledExactlyOnceWith(`https://${GUIDE}`)
+  expect(useBring.getState().guide).toBe(`https://${GUIDE}`)
   // Brought again: its new file takes the place of the old one.
   await arrive(FIVE[2]!, { ...FIVE[0]!, id: 'again' })
-  await press(t('partsDone'))
+  await press(/^Usar com/)
   expect(joinParts.mock.lastCall?.[0].into).toBe('mine')
   expect(joined()).toEqual([
     ['again', 1, true],
@@ -222,7 +223,7 @@ it('asks before putting a file of an unknown guide in the build in use', async (
   useKeptBuilds.setState({ kept: [PARTLY] })
   partsOf.mockResolvedValue([inside('Campaign One', 1)])
   await arrive(facts('Solta', { guide: '', nameLevel: 55 }))
-  await press(t('partsDone'))
+  await press(/^Usar com/)
   expect(screen.getByText(t('partsOfThis', { build: 'mine' }))).toBeTruthy()
   await press(t('partsOfThisNo'))
   expect(importBrought).toHaveBeenCalledExactlyOnceWith('Solta')
@@ -233,7 +234,7 @@ it('keeps a phase apart from a build too old to say what is in it', async () => 
   useKeptBuilds.setState({ kept: [PARTLY] })
   partsOf.mockResolvedValue([])
   await arrive(facts('Solta', { guide: '', nameLevel: 55 }))
-  await press(t('partsDone'))
+  await press(/^Usar com/)
   await press(t('partsOfThisYes'))
   expect(screen.getByText(t('partsTooOld'))).toBeTruthy()
   expect(importBrought).toHaveBeenCalledExactlyOnceWith('Solta')
@@ -318,7 +319,7 @@ const setLevel = (name: string, value: number): boolean =>
 
 it('joins two guides when the person asks, at the level they say, with one beginning', async () => {
   await arrive(FIRST, ...NEXT)
-  await press(t('partsDone'))
+  await press(/^Usar com/)
   expect(joinParts).not.toHaveBeenCalled()
   await press(t('partsAllSame'))
   expect(screen.getByText(t('partsMixed'))).toBeTruthy()
@@ -339,7 +340,7 @@ it('offers to go on with another guide in the build that ends early', async () =
   useKeptBuilds.setState({ kept: [PARTLY] })
   partsOf.mockResolvedValue([inside(FIRST.id, 1, { name: FIRST.name })])
   await arrive(facts('Outra - Early Maps', { guide: OTHER, nameLevel: 41 }))
-  await press(t('partsDone'))
+  await press(/^Usar com/)
   expect(joinParts).not.toHaveBeenCalled()
   expect(screen.getByText(t('partsOfOther', { build: 'mine' }))).toBeTruthy()
   await press(t('partsOfThisYes'))
@@ -362,7 +363,7 @@ it('loses no phase to another with the same name inside, of this guide or of ano
   ])
   act(moreParts)
   await arrive(facts('three', { ...same, file: 'Late', nameLevel: 90, points: 120 }))
-  await press(t('partsDone'))
+  await press(/^Usar com/)
   expect(joined()).toEqual([
     ['one', 1, true],
     ['two', 30, true],
@@ -373,7 +374,7 @@ it('loses no phase to another with the same name inside, of this guide or of ano
   act(closeBring)
   act(moreParts)
   await arrive(facts('theirs', { ...same, guide: OTHER, file: 'Campaign', points: 33 }))
-  await press(t('partsDone'))
+  await press(/^Usar com/)
   await press(t('partsOfThisYes'))
   expect(joinParts).not.toHaveBeenCalled()
   expect(
@@ -393,7 +394,7 @@ it('keeps the level the person gave to a phase that comes again', async () => {
   ])
   act(moreParts)
   await arrive({ ...FIVE[2]!, id: 'again', file: 'Early (1)' })
-  await press(t('partsDone'))
+  await press(/^Usar com/)
   expect(joined()).toEqual([
     ['Campaign One', 1, true],
     ['again', 41, true],
@@ -409,7 +410,7 @@ it('keeps what the person changed in the list while they bring another phase', a
   await press(t('partsOut', { name: 'Mid' }))
   await press(t('partsAdd'))
   await arrive(FIVE[4]!)
-  await press(t('partsDone'))
+  await press(/^Usar com/)
   // Nothing is saved before they say the list is right.
   expect(joinParts).not.toHaveBeenCalled()
   expect(screen.getByLabelText<HTMLInputElement>(t('partsLevelOf', { name: 'Early' })).value).toBe(
@@ -417,7 +418,7 @@ it('keeps what the person changed in the list while they bring another phase', a
   )
   await press(t('partsAdd'))
   await arrive(FIVE[1]!)
-  await press(t('partsDone'))
+  await press(/^Usar com/)
   await press(t('partsOrderYes'))
   expect(joined()).toEqual([
     ['Campaign One', 1, true],
@@ -433,7 +434,7 @@ it('keeps what the person changed in the list while they bring another phase', a
   act(closeBring)
   act(moreParts)
   await arrive({ ...FIVE[4]!, id: 'later' })
-  await press(t('partsDone'))
+  await press(/^Usar com/)
   expect(joined()).toContainEqual(['Early', 55, true])
 })
 
@@ -444,7 +445,7 @@ it('puts one file more in the build it was asked for, also when the guide is not
   expect(screen.getByText(t('partsLink'))).toBeTruthy()
   brought = [{ ...facts('Early', { guide: '', nameLevel: 55 }), at: 1, site: '', gems: 1 }]
   await act(() => bringFiles([new File(['{}'], 'Early.build')]))
-  await press(t('partsDone'))
+  await press(/^Usar com/)
   expect(joinParts.mock.lastCall?.[0].into).toBe('mine')
   expect(joined()).toEqual([
     ['Campaign One', 1, true],
@@ -457,7 +458,7 @@ it('joins once when the person presses twice', async () => {
   partsOf.mockResolvedValue([inside('Campaign One', 1)])
   act(moreParts)
   await arrive(FIVE[2]!)
-  const done = screen.getByRole('button', { name: t('partsDone') })
+  const done = screen.getByRole('button', { name: t('partsUseOne') })
   act(() => {
     done.click()
     done.click()

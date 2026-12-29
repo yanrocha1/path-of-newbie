@@ -2,7 +2,7 @@ import { reachOfSource } from '../../../../shared/poe2/build/build-parts'
 import { useText } from '../i18n/use-text'
 import { useShownBuild } from '../live/played'
 import { Icon } from '../shell/Icon'
-import { editParts, moreParts } from './bring-parts'
+import { editParts, moreParts } from './kept-parts'
 import { useKeptBuilds } from '../build/kept-builds'
 import '../styles/poe2-parts.css'
 

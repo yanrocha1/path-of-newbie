@@ -20,7 +20,7 @@ export function useShortcuts(): void {
         ? tabsShown(isAtlasOpen())[Number(event.key) - 1]
         : undefined
       if (tab) {
-        useShellPlace.setState({ tab: tab.id, view: 'tabs', chatting: false })
+        useShellPlace.setState({ tab: tab.id, view: 'tabs', chatting: false, bringing: false })
         showPanel()
       } else if (event.key === ',') {
         openSettings()

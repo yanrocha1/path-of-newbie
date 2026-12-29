@@ -3,7 +3,7 @@ type Size = { readonly width: number; readonly height: number }
 type Rect = Point & Size
 
 /** The card is drawn at its top and may be shorter: the rest of the window is not seen. */
-export const OVER_SIZE = { width: 400, height: 520 }
+export const OVER_SIZE = { width: 400, height: 552 }
 
 /** Room for the pointer, also a large one, so that the item stays in sight. */
 const APART = 28

@@ -1,10 +1,9 @@
 import { useState } from 'react'
 import { Coins } from 'lucide-react'
-import { Switch } from '@/components/ui/switch'
 import { useCopiedItem } from '../copied-item/copied-item-store'
 import { useText } from '../i18n/use-text'
 import { THINGS } from '../ready-to-play/things'
-import { OptionRow, RowIcon } from './rows'
+import { SettingRow } from '../system/Settings'
 
 /** Not there in a version of the app that never asks the trade site. */
 export function TradeSiteSetting(): React.JSX.Element | null {
@@ -15,26 +14,22 @@ export function TradeSiteSetting(): React.JSX.Element | null {
     return null
   }
   return (
-    <OptionRow
-      icon={<RowIcon icon={Coins} />}
-      label={t(THINGS.value.name)}
-      htmlFor="settings-asks-site"
+    <SettingRow
+      symbol={Coins}
+      name={t(THINGS.value.name)}
       text={
         <>
           {t('setAsksSiteText')}
           {failed ? (
-            <span role="alert" className="mt-1 block text-destructive">
+            <span role="alert" data-problem="">
               {t('setCopiedFailed')}
             </span>
           ) : null}
         </>
       }
-    >
-      <Switch
-        id="settings-asks-site"
-        checked={on}
-        onCheckedChange={(next) => void THINGS.value.turn(next).then((done) => setFailed(!done))}
-      />
-    </OptionRow>
+      id="settings-asks-site"
+      on={on}
+      onChange={(next) => void THINGS.value.turn(next).then((done) => setFailed(!done))}
+    />
   )
 }

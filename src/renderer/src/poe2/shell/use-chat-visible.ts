@@ -10,7 +10,8 @@ export function useChatVisible(): boolean {
   const narrow = useIsNarrow()
   const chatting = useShellPlace((state) => state.chatting)
   const isOpen = usePoe2Preferences((state) => state.chatOpen)
-  return narrow ? chatting : isOpen
+  const bringing = useShellPlace((state) => state.bringing)
+  return bringing ? false : narrow ? chatting : isOpen
 }
 
 /** Whether there is room for the tabs beside the conversation, open or not. */

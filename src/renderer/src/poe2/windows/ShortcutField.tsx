@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
-import { Button } from '@/components/ui/button'
 import { keybindingFromInputWithOptions } from '../../../../shared/keybindings/input'
 import { readShortcut, type ShortcutProblem } from '../../../../shared/poe2/windows/shortcut'
 import { useText, type TextKey } from '../i18n/use-text'
+import { Button } from '../system/Button'
 import { changeWindows } from './windows-store'
 
 const PROBLEMS: Record<ShortcutProblem, TextKey> = {
@@ -65,21 +65,14 @@ export function ShortcutField(props: {
   return (
     <>
       {choosing ? null : (
-        <span className="flex gap-1">
+        <span className="settings-keys">
           {props.shortcut.split('+').map((key) => (
-            <kbd
-              key={key}
-              className="min-w-7 rounded-md border border-border border-b-2 bg-background px-2 py-0.5 text-center font-sans text-xs text-foreground"
-            >
-              {key}
-            </kbd>
+            <kbd key={key}>{key}</kbd>
           ))}
         </span>
       )}
       <Button
         ref={button}
-        variant="outline-strong"
-        size="sm"
         aria-label={choosing ? t('winShortcutPress') : t('winShortcutChange')}
         onClick={() => setChoosing(true)}
         onKeyDown={choose}

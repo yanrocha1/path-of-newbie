@@ -4,17 +4,17 @@
   container: copied-brief / inline-size;
 }
 .poe2 .copied-brief .copied-answer > * {
-  margin-top: 2px;
+  margin-top: var(--poe2-space-0);
 }
 .poe2 .copied-brief .copied-answer > h3 {
   margin-top: 0;
 }
 .poe2 .copied-brief > header {
-  padding-block: 7px;
+  padding-block: var(--poe2-space-2) var(--poe2-space-1);
 }
 .poe2 .copied-brief .copied-image {
-  width: 36px;
-  height: 36px;
+  width: calc(var(--poe2-unit) * 3.5);
+  height: calc(var(--poe2-unit) * 3.5);
 }
 /* The value comes later than the verdict, into a line that is already there. */
 .poe2 .copied-brief .value-line {
@@ -53,11 +53,6 @@
 .poe2 .copied-brief .copied-answer:has(+ .copied-told) > p:not([data-missed]) {
   -webkit-line-clamp: 2;
 }
-/* With nothing under it, the edge of the card is line enough. */
-.poe2 .copied-brief .copied-found:last-child > .copied-answer:last-child {
-  border-bottom: 0;
-  background: none;
-}
 .poe2 .copied-brief .copied-settle {
   margin-top: var(--poe2-space-1);
 }
@@ -67,7 +62,7 @@
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--poe2-space-1) var(--poe2-space-2);
-  padding: var(--poe2-space-1) var(--poe2-space-2);
+  padding: 0 var(--poe2-space-3) var(--poe2-space-2);
 }
 .poe2 .copied-told > .copied-reasons {
   display: block;
@@ -85,7 +80,7 @@
 }
 .poe2 .copied-told .copied-reasons > small {
   display: block;
-  padding: 0 0 2px;
+  padding: 0 0 var(--poe2-space-0);
 }
 .poe2 .copied-told ul {
   display: grid;
@@ -98,7 +93,7 @@
 .poe2 .copied-told li:is(li, li + li) {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
-  gap: 0 6px;
+  gap: 0 var(--poe2-space-1);
   align-content: start;
   padding: 0;
   border: 0;
@@ -115,7 +110,7 @@
 .poe2 .copied-told li > span:has(+ b) {
   min-width: 0;
   color: var(--poe2-muted);
-  font-size: 12.5px;
+  font: var(--poe2-letter-1);
 }
 /* One alone in its line has all of it. */
 .poe2 .copied-told li:last-child:nth-child(odd) {
@@ -136,10 +131,9 @@
 .poe2 .copied-brief > footer .piece-owner {
   flex: 1 1 100%;
   justify-content: space-between;
-  font-size: 13px;
 }
 .poe2 .copied-brief > footer .piece-owner > .quiet {
-  min-height: 24px;
+  min-height: var(--poe2-space-5);
 }
 .poe2 .copied-brief > footer .piece-owner > span:first-child {
   flex: 1;
@@ -156,4 +150,13 @@
   .poe2 .copied-brief > footer button > .icon {
     display: none;
   }
+}
+.poe2 .copied-brief .copied-answer {
+  padding-block: var(--poe2-space-2);
+}
+.poe2 .copied-brief .copied-answer h3 {
+  font: var(--poe2-title-2);
+}
+.poe2 .copied-brief .is {
+  min-width: 0;
 }

@@ -37,8 +37,6 @@ export const enScreens = {
   copied: 'Copied: {name}',
   withoutCharacter: 'No character',
   bringBuild: 'Bring your build',
-  bringBuildText:
-    'A build is the plan for a character: items, gems and tree. Paste in the chat the link of the guide you want to follow.',
   chooseXml: 'Choose a .build or .xml file',
   foundBuilds: 'Builds on this PC',
   foundBuildsHow: 'The AI only sees the one you pick.',
@@ -48,7 +46,6 @@ export const enScreens = {
   foundBuildFailed: 'That build could not be read. Try another one or choose the file.',
   otherWays: 'Other ways to start',
   pasteGuide: 'Paste the guide’s link',
-  haveFileText: 'A .build from a guide or an .xml from Path of Building',
   tryExample: 'Explore an example',
   tryExampleText: 'See the screens with a ready-made character',
   chatWithout: 'Chat without a character',

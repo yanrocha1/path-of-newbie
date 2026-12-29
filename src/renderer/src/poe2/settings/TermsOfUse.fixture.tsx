@@ -20,7 +20,7 @@ function about(language: 'pt' | 'en', isReading: boolean) {
     },
     interact: async () => {
       const { t } = textsIn(language)
-      const link = [...document.querySelectorAll<HTMLButtonElement>('.settings-page button')].find(
+      const link = [...document.querySelectorAll<HTMLButtonElement>('.settings-body button')].find(
         (button) => button.textContent === t('termsOfUse')
       )
       if (isReading) {

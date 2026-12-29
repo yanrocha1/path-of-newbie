@@ -84,13 +84,8 @@ export const pt = {
   shopShort: 'Melhorar',
   web: 'Navegador',
   chat: 'Conversa',
-  step: 'Passo {n} de {total}',
-  setupLanguage: 'Qual é seu idioma?',
-  setupSpoilers: 'Quer evitar spoilers?',
-  setupAi: 'Escolha sua IA',
-  setupCharacter: 'Traga sua build',
-  noSpoilersHint: 'Ocultar nomes e surpresas do jogo.',
-  spoilersHint: 'Permitir detalhes do jogo nas respostas.',
+  setupAi: 'Escolha *sua IA*',
+  setupCharacter: 'Traga *sua build*',
   aiNotice:
     'As IAs grátis são por tempo limitado, e algumas guardam as conversas para melhorar. Não escreva dados pessoais.',
   useExample: 'Usar personagem de exemplo',
@@ -239,7 +234,6 @@ export const pt = {
   passwordTitle: 'Sua senha fica com você',
   passwordText:
     'Você entra na conta na página oficial da IA, no seu navegador. Este app nunca pede, vê ou guarda sua senha.',
-  setupChangeLater: 'Você pode mudar de ideia depois em Ajustes.',
   done: 'Pronto',
   showPiece: '{piece}, número {n}. Mostrar na tela',
   yourBuild: 'Sua build',

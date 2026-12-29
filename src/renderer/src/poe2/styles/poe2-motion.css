@@ -11,15 +11,6 @@
   display: block;
   transform-origin: 50% 88%;
 }
-.living-face img {
-  display: block;
-  max-width: none;
-}
-.living-face .closed {
-  position: absolute;
-  inset: 0;
-  opacity: 0;
-}
 /* The ember behind it, seen only while it moves. */
 .living-face > i {
   position: absolute;
@@ -35,18 +26,12 @@
 :root[data-poe2-motion='on'] .living-face[data-mood='rest'] > span {
   animation: face-breathe 4.6s steps(4) 13;
 }
-:root[data-poe2-motion='on'] .living-face[data-mood='rest'] .closed {
-  animation: face-blink 5.9s linear 10;
-}
 /* About four minutes: longer than an answer takes. */
 :root[data-poe2-motion='on'] .living-face[data-mood='think'] > span {
   animation: face-think 3.2s steps(4) 75;
 }
 :root[data-poe2-motion='on'] .living-face[data-mood='think'] > i {
   animation: face-glow 1.6s steps(16) 150 alternate;
-}
-:root[data-poe2-motion='on'] .living-face[data-mood='think'] .closed {
-  animation: face-blink 4.3s linear 55;
 }
 @keyframes face-breathe {
   0%,
@@ -67,20 +52,6 @@
   }
   50% {
     transform: scale(1.022, 1.045);
-  }
-}
-@keyframes face-blink {
-  0%,
-  93% {
-    opacity: 0;
-  }
-  94.2%,
-  96% {
-    opacity: 1;
-  }
-  97.4%,
-  100% {
-    opacity: 0;
   }
 }
 @keyframes face-think {

@@ -36,20 +36,18 @@ export type Choice = {
   readonly id: string
   /** The site's own words; null when it has none. */
   readonly name: string | null
-  readonly take: () => Promise<boolean>
+  /** The link or the code to read it from. */
+  readonly source: string
 }
 
-type Bring = {
+/** One build being brought: all that is lost with it. */
+export type Talk = {
   open: boolean
   lines: readonly Line[]
   wait: Wait
   /** The page the link was of. */
   page: string | null
   choices: readonly Choice[]
-  /** The question to the AI, already pressed for, until the conversation takes it. */
-  asking: string | null
-  /** It goes without what the person is writing or attached, which stays in the field. */
-  askedAlone: boolean
   /** The guide open beside the talk in the first run, where there is no Browser tab yet. */
   guide: string | null
   /** The phases that arrived and are not a build yet. */
@@ -57,17 +55,35 @@ type Bring = {
   /** Those that may be of the same guide, when the person has to say. */
   groups: readonly (readonly Poe2BroughtBuild[])[]
   draft: readonly DraftPart[]
-  /** The list of a kept build as the person left it, not saved yet, while they bring another phase. */
-  changed: { readonly of: string; readonly draft: readonly DraftPart[] } | null
+  /** The list as the person left it, not saved yet, while they bring another phase. `of`: the kept
+   *  build it is of; null for a new one. */
+  changed: {
+    readonly of: string | null
+    readonly draft: readonly DraftPart[]
+    readonly drop: readonly string[]
+  } | null
   /** The kept build the phases go into; null for a new one. */
   into: string | null
   /** Kept builds that are phases of it from now on. */
   drop: readonly string[]
   /** The person already looked for the export button of this guide: it is not asked for again. */
   noButton: boolean
+  /** The build whose level was asked and not said yet. */
+  levelOf: string | null
+  /** What waited when the person went to change the phases of a build: it comes back after. */
+  behind: Talk | null
 }
 
-export const EMPTY = {
+type Bring = Talk & {
+  /** What is in the field of the link, here and on the screen without a build; null for the page. */
+  written: string | null
+  /** The question to the AI, already pressed for, until the conversation takes it. */
+  asking: string | null
+  /** It goes without what the person is writing or attached, which stays in the field. */
+  askedAlone: boolean
+}
+
+export const EMPTY: Talk = {
   open: false,
   lines: [],
   wait: 'link',
@@ -80,10 +96,17 @@ export const EMPTY = {
   draft: [],
   changed: null,
   into: null,
-  drop: []
-} as const
+  drop: [],
+  levelOf: null,
+  behind: null
+}
 
-export const useBring = create<Bring>(() => ({ ...EMPTY, asking: null, askedAlone: false }))
+export const useBring = create<Bring>(() => ({
+  ...EMPTY,
+  written: null,
+  asking: null,
+  askedAlone: false
+}))
 
 export const say = (...says: Say[]): AppLine => ({ who: 'app', says })
 

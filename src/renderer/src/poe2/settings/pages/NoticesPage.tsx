@@ -1,17 +1,11 @@
 import { useState } from 'react'
-import { ChevronRight, Store } from 'lucide-react'
-import { Switch } from '@/components/ui/switch'
-import {
-  SETTINGS_GROUP_ROW_BLEED_CLASS,
-  SettingsGroup
-} from '@/components/settings/section-layout/SettingsGroup'
-import { cn } from '@/lib/class-names'
+import { Store } from 'lucide-react'
 import { useText } from '../../i18n/use-text'
 import { backToNotice } from '../../session-help/back-to-notice'
 import { useLastNotices } from '../../session-help/last-notices'
 import { noticeTime } from '../../session-help/notice-time'
 import { askHelp, useSessionHelp } from '../../session-help/session-help-store'
-import { OptionRow, RowIcon } from '../rows'
+import { SettingGroup, SettingNote, SettingOpen, SettingRow } from '../../system/Settings'
 
 export function NoticesPage(): React.JSX.Element {
   const texts = useText()
@@ -21,62 +15,43 @@ export function NoticesPage(): React.JSX.Element {
   const [failed, setFailed] = useState(false)
   return (
     <>
-      <SettingsGroup title={t('noticesLast')}>
+      <SettingGroup title={t('noticesLast')}>
         {notices.length === 0 ? (
-          <p data-settings-row="" className="py-4 text-sm text-muted-foreground">
-            {t('noticesNone')}
-          </p>
+          <SettingNote>{t('noticesNone')}</SettingNote>
         ) : (
           notices.map(({ kind, title, at }) => (
-            <button
+            <SettingOpen
               key={`${kind} ${title}`}
-              type="button"
-              data-settings-row=""
-              aria-label={t('noticesOpen', { title })}
-              className={cn(
-                SETTINGS_GROUP_ROW_BLEED_CLASS,
-                'flex w-[calc(100%+2.5rem)] cursor-pointer items-center gap-3.5 py-2.5 text-left text-sm transition-colors hover:bg-foreground/5 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none focus-visible:ring-inset active:bg-foreground/10'
-              )}
-              onClick={() => backToNotice(kind)}
-            >
-              <span className="min-w-0 flex-1 wrap-anywhere">{title}</span>
-              <time
-                dateTime={new Date(at).toISOString()}
-                className="shrink-0 text-settings-detail text-muted-foreground tabular-nums"
-              >
-                {noticeTime(at, texts)}
-              </time>
-              <ChevronRight className="size-4 shrink-0 text-muted-foreground" aria-hidden />
-            </button>
+              name={title}
+              label={t('noticesOpen', { title })}
+              end={<time dateTime={new Date(at).toISOString()}>{noticeTime(at, texts)}</time>}
+              onOpen={() => backToNotice(kind)}
+            />
           ))
         )}
-      </SettingsGroup>
-      <SettingsGroup title={t('noticesReminders')}>
-        <OptionRow
-          icon={<RowIcon icon={Store} />}
-          label={t('setVendors')}
-          htmlFor="settings-vendors"
+      </SettingGroup>
+      <SettingGroup title={t('noticesReminders')}>
+        <SettingRow
+          symbol={Store}
+          name={t('setVendors')}
           text={
             <>
               {t('setVendorsText')}
               {failed ? (
-                <span role="alert" className="mt-1 block text-destructive">
+                <span role="alert" data-problem="">
                   {t('sessionHelpFailed')}
                 </span>
               ) : null}
             </>
           }
-        >
-          <Switch
-            id="settings-vendors"
-            checked={vendors?.on ?? false}
-            disabled={!vendors}
-            onCheckedChange={(on) =>
-              void askHelp((api) => api.setVendors(on)).then((done) => setFailed(!done))
-            }
-          />
-        </OptionRow>
-      </SettingsGroup>
+          id="settings-vendors"
+          on={vendors?.on ?? false}
+          disabled={!vendors}
+          onChange={(on) =>
+            void askHelp((api) => api.setVendors(on)).then((done) => setFailed(!done))
+          }
+        />
+      </SettingGroup>
     </>
   )
 }

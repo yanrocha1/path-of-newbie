@@ -385,7 +385,7 @@ it('over a game that covers the taskbar, stays beside an item at the foot of the
   windows.changePoe2Windows({ name: 'over', value: true })
   windows.showCopiedItem({ id: 'copy-foot', result: null } as CopiedItemCard)
   await vi.waitFor(() => expect(mocks.over).not.toBeNull())
-  expect(mocks.over!.options).toMatchObject({ x: 1500 - 28 - 400, y: 1080 - 8 - 520 })
+  expect(mocks.over!.options).toMatchObject({ x: 1500 - 28 - 400, y: 1080 - 8 - 552 })
 })
 
 it('says once a day that the game hides the answer, until it is closed or no longer true', async () => {

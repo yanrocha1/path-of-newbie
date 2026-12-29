@@ -1,15 +1,4 @@
-import { ImageIcon, Minus, Plus, Sparkles, Type, ZoomIn } from 'lucide-react'
-import { Button } from '@/components/ui/button'
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue
-} from '@/components/ui/select'
-import { Switch } from '@/components/ui/switch'
-import { SettingsSegmentedControl } from '@/components/settings/form-controls/SettingsSegmentedControl'
-import { SettingsGroup } from '@/components/settings/section-layout/SettingsGroup'
+import { ImageIcon, Sparkles, Type, ZoomIn } from 'lucide-react'
 import {
   ART_BY_CLASS,
   artFor,
@@ -30,7 +19,10 @@ import {
 import { TEXT_SIZE_NAMES } from '../../preferences/TextSizeChoice'
 import { APP_SIZES, stepAppSize, useAppSize } from '../app-size'
 import { GamePicturesSetting } from '../GamePicturesSetting'
-import { OptionRow, RowIcon } from '../rows'
+import { Button, IconButton } from '../../system/Button'
+import { Choice } from '../../system/Choice'
+import { Pick } from '../../system/Pick'
+import { SettingGroup, SettingNote, SettingRow } from '../../system/Settings'
 
 const CLASS_IDS = Object.keys(ART_BY_CLASS).filter(isArtId)
 const ALL_IDS: readonly ArtId[] = Object.entries(ART_BY_CLASS)
@@ -43,29 +35,25 @@ function SizeControl(): React.JSX.Element {
   const size = useAppSize()
   return (
     <>
-      <Button
-        variant="outline-strong"
-        size="icon-sm"
-        aria-label={t('zoomOut')}
+      <IconButton
+        raised
+        symbol="less"
+        name={t('zoomOut')}
         disabled={size <= APP_SIZES.least}
         onClick={() => stepAppSize('out')}
-      >
-        <Minus />
-      </Button>
-      <span className="w-12 text-center text-sm tabular-nums" role="status">
+      />
+      <span className="settings-size" role="status">
         {size}%
       </span>
-      <Button
-        variant="outline-strong"
-        size="icon-sm"
-        aria-label={t('zoomIn')}
+      <IconButton
+        raised
+        symbol="new"
+        name={t('zoomIn')}
         disabled={size >= APP_SIZES.most}
         onClick={() => stepAppSize('in')}
-      >
-        <Plus />
-      </Button>
+      />
       {size === 100 ? null : (
-        <Button variant="ghost" size="sm" onClick={() => stepAppSize('reset')}>
+        <Button kind="word" onClick={() => stepAppSize('reset')}>
           {t('setZoomReset')}
         </Button>
       )}
@@ -88,56 +76,39 @@ function ArtGroup(): React.JSX.Element {
   const mode = picked ? 'other' : art === 'off' ? 'off' : 'class'
   const change = (next: ArtChoice): void => updatePreferences({ art: next })
   return (
-    <SettingsGroup title={t('artTitle')}>
-      <OptionRow
-        icon={<RowIcon icon={ImageIcon} />}
-        label={t('setArtShow')}
+    <SettingGroup title={t('artTitle')}>
+      <SettingRow
+        symbol={ImageIcon}
+        name={t('setArtShow')}
         text={t(mode === 'class' ? (own ? 'setArtOwn' : 'setArtNone') : 'setArtText')}
       >
-        <SettingsSegmentedControl
-          ariaLabel={t('artTitle')}
+        <Choice
+          label={t('artTitle')}
           value={mode}
           options={[
-            { value: 'class', label: t('setArtClass') },
-            { value: 'other', label: t('setArtOther') },
-            { value: 'off', label: t('setArtOff') }
+            { value: 'class', name: t('setArtClass') },
+            { value: 'other', name: t('setArtOther') },
+            { value: 'off', name: t('setArtOff') }
           ]}
           onChange={(value) => change(value === 'other' ? (own ?? 'warrior') : value)}
         />
-      </OptionRow>
+      </SettingRow>
       {picked ? (
-        <OptionRow label={t('setArtWhich')}>
-          <Select
+        <SettingRow name={t('setArtWhich')}>
+          <Pick
+            label={t('setArtWhich')}
             value={picked}
-            onValueChange={(value) => {
-              if (isArtId(value)) {
-                change(value)
-              }
-            }}
-          >
-            <SelectTrigger size="sm" className="w-48" aria-label={t('setArtWhich')}>
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent position="popper" align="end" className="max-h-80">
-              {offered.map((id) => (
-                <SelectItem key={id} value={id}>
-                  {artName(id)}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </OptionRow>
+            onChange={change}
+            options={offered.map((id) => ({ value: id, name: artName(id) }))}
+          />
+        </SettingRow>
       ) : null}
       {url ? (
-        <div data-settings-row="" className="py-3">
-          <img
-            src={url}
-            alt=""
-            className="ml-auto h-60 w-72 max-w-full rounded-lg border border-border object-cover object-right"
-          />
-        </div>
+        <SettingNote>
+          <img className="settings-art" src={url} alt="" />
+        </SettingNote>
       ) : null}
-    </SettingsGroup>
+    </SettingGroup>
   )
 }
 
@@ -146,20 +117,16 @@ function MotionGroup(): React.JSX.Element {
   const motion = usePoe2Preferences((state) => state.motion)
   const isCalm = useSystemCalm()
   return (
-    <SettingsGroup title={t('setMotion')}>
-      <OptionRow
-        icon={<RowIcon icon={Sparkles} />}
-        label={t('setMotionShow')}
-        htmlFor="settings-motion"
+    <SettingGroup title={t('setMotion')}>
+      <SettingRow
+        symbol={Sparkles}
+        name={t('setMotionShow')}
         text={t(motion && isCalm ? 'setMotionSystem' : 'setMotionText')}
-      >
-        <Switch
-          id="settings-motion"
-          checked={motion}
-          onCheckedChange={(checked) => updatePreferences({ motion: checked })}
-        />
-      </OptionRow>
-    </SettingsGroup>
+        id="settings-motion"
+        on={motion}
+        onChange={(checked) => updatePreferences({ motion: checked })}
+      />
+    </SettingGroup>
   )
 }
 
@@ -168,27 +135,23 @@ export function LookPage(): React.JSX.Element {
   const textSize = usePoe2Preferences((state) => state.textSize)
   return (
     <>
-      <SettingsGroup title={t('setSizes')}>
-        <OptionRow
-          icon={<RowIcon icon={Type} />}
-          label={t('setChatText')}
-          text={t('setChatTextText')}
-        >
-          <SettingsSegmentedControl
-            ariaLabel={t('setChatText')}
+      <SettingGroup title={t('setSizes')}>
+        <SettingRow symbol={Type} name={t('setChatText')} text={t('setChatTextText')}>
+          <Choice
+            label={t('setChatText')}
             value={textSize}
-            options={TEXT_SIZES.map((value) => ({ value, label: t(TEXT_SIZE_NAMES[value]) }))}
+            options={TEXT_SIZES.map((value) => ({ value, name: t(TEXT_SIZE_NAMES[value]) }))}
             onChange={(value) => updatePreferences({ textSize: value })}
           />
-        </OptionRow>
-        <OptionRow
-          icon={<RowIcon icon={ZoomIn} />}
-          label={t('setZoom')}
+        </SettingRow>
+        <SettingRow
+          symbol={ZoomIn}
+          name={t('setZoom')}
           text={`${t('setZoomText')} ${t('textSizeKeys')}`}
         >
           <SizeControl />
-        </OptionRow>
-      </SettingsGroup>
+        </SettingRow>
+      </SettingGroup>
       <GamePicturesSetting />
       <MotionGroup />
       <ArtGroup />

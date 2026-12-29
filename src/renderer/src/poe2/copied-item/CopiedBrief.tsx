@@ -14,6 +14,7 @@ import { Changes, Drawing, isWhose, Reasons } from './CopiedItem'
 import { leadOf, sayAlso, sayLooking, sayMoreWorse } from './copied-words'
 import { sayCard, sayGesture } from './kept-words'
 import { LastLine } from './LastLine'
+import { Engraving } from '../system/Engraving'
 import { useItemArrives } from './use-item-arrives'
 import { useLossesBelow } from './use-losses-below'
 import '../styles/poe2-copied-item.css'
@@ -54,6 +55,7 @@ export function CopiedBrief(props: {
   const search = searchOf(card) !== null
   return (
     <section ref={root} className="copied-item copied-brief" aria-label={t('copiedTitle')}>
+      <Engraving />
       <header>
         <Drawing head={card.head} about={card.about} />
         <span className="copied-name" data-rarity={card.head.rarity}>
@@ -75,7 +77,7 @@ export function CopiedBrief(props: {
           <>
             <div className="copied-answer" data-tone={said.tone} role="status">
               <h3>
-                <Icon name={said.icon} size={19} inherit />
+                <Icon name={said.icon} size={22} inherit />
                 {said.answer}
               </h3>
               <ShortValue card={card} texts={texts} />

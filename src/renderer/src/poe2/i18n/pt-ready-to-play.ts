@@ -1,8 +1,8 @@
 /** What helps while playing: the last question of the first run, the screen of who updates, and the
  *  buttons that turn one on where it is missed. */
 export const ptReadyToPlay = {
-  trailPlay: 'Jogar',
-  setupPlay: 'Tudo pronto para jogar',
+  readyOpenTitle: 'Deixar *pronto para jogar*',
+  setupPlay: 'Tudo pronto *para jogar*',
   setupPlayNote: 'Já deixei ligado. Desligue o que não quiser.',
   readyGo: 'Ligar e continuar',
   readyFollow:
@@ -23,7 +23,7 @@ export const ptReadyToPlay = {
   readyMore: 'Saber mais',
   readyMoreOf: 'Saber mais: {name}',
   readyFailed: 'Não consegui mudar isso agora. Tente de novo.',
-  readyUpdated: 'Quer deixar tudo pronto para jogar?',
+  readyUpdated: 'Quer deixar tudo *pronto para jogar?*',
   readyUpdatedNote: 'Isto está desligado. Nada liga sem o seu clique.',
   readyAll: 'Ativar tudo',
   readyOpen: 'Deixar pronto para jogar',

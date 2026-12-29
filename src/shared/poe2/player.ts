@@ -1,7 +1,16 @@
 import { withoutHiddenCharacters } from './hidden-characters'
 
 /** What the player says of themself and of the agent they talk to. It only shapes the tone. */
-export const AGENT_FACES = ['newbie', 'ember', 'chest', 'flask', 'skull', 'helmet', 'toad'] as const
+export const AGENT_FACES = [
+  'newbie',
+  'ember',
+  'chest',
+  'flask',
+  'skull',
+  'helmet',
+  'toad',
+  'stone'
+] as const
 export type AgentFaceId = (typeof AGENT_FACES)[number]
 
 export const AGENT_STYLES = ['direct', 'explain', 'playful'] as const

@@ -32,8 +32,11 @@ import { isLoss } from './is-loss'
 import { sayCard, sayGesture } from './kept-words'
 import { LastLine } from './LastLine'
 import { sayReasons } from './reason-words'
+import { Engraving } from '../system/Engraving'
 import { useItemArrives } from './use-item-arrives'
 import { useLossesBelow } from './use-losses-below'
+import '../system/numbers.css'
+import '../system/pieces.css'
 import '../styles/poe2-copied-item.css'
 
 export function Drawing({
@@ -46,7 +49,7 @@ export function Drawing({
   // A unique has a drawing of its own, and we never show another item's.
   const drawn = rarity === 'unique' ? null : imageNamed(base ?? name ?? '')
   return (
-    <span className="copied-image" data-rarity={rarity}>
+    <span className="copied-image" data-rarity={rarity} data-kind={kind ?? undefined}>
       {drawn ? (
         <ItemImage name={drawn} />
       ) : (
@@ -95,11 +98,15 @@ export function Reasons(props: {
                       <span className="sr-only">{t('before')} </span>
                       {before}
                     </span>
-                    <Icon name="arrow" size={13} />
                     <span className="sr-only">{t('after')} </span>
                   </>
                 ) : null}
-                <span className="is">{after}</span>
+                <span
+                  className="is po-change"
+                  data-turn={change === 'gain' ? 'better' : change === 'loss' ? 'worse' : 'same'}
+                >
+                  {after}
+                </span>
               </b>
             ) : null}
           </li>
@@ -191,7 +198,7 @@ function Found(props: {
     <>
       <div className="copied-answer" data-tone={tone} role="status">
         <h3>
-          <Icon name={icon} size={19} inherit />
+          <Icon name={icon} size={26} inherit />
           {answer}
         </h3>
         <Reasons reasons={needs} texts={texts} />
@@ -244,7 +251,7 @@ function Value({
   const paid = onCheck && card.paid ? sayPaid(card.paid, texts) : null
   return card.price || card.worth || paid ? (
     <div className="copied-price" aria-live="polite">
-      <ValueLines card={card} texts={texts} />
+      <ValueLines card={card} texts={texts} large />
       {price?.about ? (
         <small>{[price.warning, price.about].filter(Boolean).join(' ')}</small>
       ) : seen ? (
@@ -293,6 +300,7 @@ export function CopiedItem(props: {
   const moreWorse = sayMoreWorse((card.result?.moreWorse ?? 0) + below, texts)
   return (
     <section ref={root} className="copied-item" aria-label={t('copiedTitle')}>
+      <Engraving />
       <header>
         <Drawing head={card.head} about={card.about} />
         <span className="copied-name" data-rarity={card.head.rarity}>

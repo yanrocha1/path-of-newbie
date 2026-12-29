@@ -24,6 +24,12 @@ const SCREENS = {
     approved: 'build-objetivo',
     small: 'build-objetivo-1093'
   },
+  ajustes: { page: 'screens/approved-screens:settingsGeneral', approved: 'ajustes' },
+  'ajustes-fim': { page: 'screens/approved-screens:settingsGeneralEnd', approved: 'ajustes-fim' },
+  'primeiro-uso': { page: 'screens/approved-screens:firstUse', approved: 'primeiro-uso' },
+  'criar-bot': { page: 'screens/approved-screens:createBot', approved: 'criar-bot' },
+  'trazer-build': { page: 'bring/BringParts:bringBuild', approved: 'trazer-build' },
+  cartao: { page: 'glance/over:approved', approved: 'cartao' },
   arvore: { page: 'map-room/map-rooms:tree', approved: 'arvore' },
   'arvore-perto': { page: 'map-room/map-rooms:tree', approved: 'arvore', closer: 3 },
   atlas: { page: 'map-room/map-rooms:atlas', approved: 'atlas' },

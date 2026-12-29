@@ -3,7 +3,9 @@ html[data-view='over'],
 html[data-view='over'] :is(body, #root) {
   background: transparent;
 }
+/* A window of one size (OVER_SIZE): its letters do not follow it. */
 .poe2.over-view {
+  --poe2-unit: 14.6px;
   height: 100%;
   background: transparent;
   cursor: none;
@@ -11,40 +13,20 @@ html[data-view='over'] :is(body, #root) {
 .poe2 .over-item.copied-item {
   box-sizing: border-box;
   max-height: 100%;
-  padding-bottom: var(--poe2-space-2);
-  overflow: hidden;
-  border: 1px solid var(--poe2-frame);
-  font-size: 16px;
-}
-.poe2 .over-item > header {
-  gap: var(--poe2-space-2);
-  padding: var(--poe2-space-2) var(--poe2-space-3);
-}
-.poe2 .over-item .copied-image {
-  width: 52px;
-  height: 52px;
-}
-.poe2 .over-item .copied-image img {
-  max-width: 42px;
-  max-height: 42px;
-}
-.poe2 .over-item .copied-name b {
-  font-size: 17px;
-}
-.poe2 .over-item .copied-name small {
-  font-size: 14px;
+  padding-bottom: var(--poe2-space-3);
 }
 .poe2 .over-item h1 {
   --word: var(--poe2-text);
   display: flex;
   flex: none;
   align-items: center;
-  gap: var(--poe2-space-2);
-  margin: 0;
-  padding: var(--poe2-space-2) var(--poe2-space-3) 0;
+  gap: var(--poe2-space-1);
+  margin: 0 var(--poe2-space-3);
+  padding-top: var(--poe2-space-2);
   border-top: 1px solid var(--poe2-line);
   color: var(--word);
-  font: 600 30px/1.15 var(--poe2-title-font);
+  font: var(--poe2-title-3);
+  letter-spacing: var(--poe2-title-tight);
 }
 .poe2 .over-item h1 .icon {
   flex: none;
@@ -53,7 +35,7 @@ html[data-view='over'] :is(body, #root) {
   --word: var(--poe2-gain);
 }
 .poe2 .over-item h1:is([data-tone='choose'], [data-tone='keep']) {
-  --word: var(--poe2-hot);
+  --word: var(--poe2-warning);
 }
 /* All in the one cell, as tall as the tallest: what is not seen only keeps the room. */
 .poe2 .over-steady {
@@ -73,8 +55,6 @@ html[data-view='over'] :is(body, #root) {
   margin: 0;
   padding: 0 var(--poe2-space-3);
   color: var(--poe2-muted);
-  font-size: 14px;
-  line-height: 1.4;
 }
 .poe2 .over-item :is(.over-text, .over-note) {
   display: -webkit-box;
@@ -82,29 +62,25 @@ html[data-view='over'] :is(body, #root) {
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 3;
 }
-.poe2 .over-item .over-text {
-  padding-top: var(--poe2-space-1);
-}
 .poe2 .over-item .over-lead {
-  padding-top: var(--poe2-space-1);
+  padding-top: var(--poe2-space-0);
 }
 .poe2 .over-item > .copied-last {
   flex: none;
   padding: 0 var(--poe2-space-3);
-  font-size: 15px;
 }
 .poe2 .over-item > .copied-reasons {
   flex: none;
-  padding: var(--poe2-space-1) var(--poe2-space-3) 0;
+  padding-top: var(--poe2-space-2);
 }
 .poe2 .over-item > .over-worse {
-  padding-top: var(--poe2-space-1);
+  padding-top: var(--poe2-space-0);
   color: var(--poe2-loss);
   font-weight: 600;
 }
-.poe2 .over-item .over-note {
-  margin-top: var(--poe2-space-1);
-  font-size: 13px;
+.poe2 .over-item :is(.over-note, .over-teach) {
+  margin-top: var(--poe2-space-0);
+  font: var(--poe2-letter-1);
 }
 .poe2 .over-item > .over-place {
   display: flex;
@@ -121,46 +97,25 @@ html[data-view='over'] :is(body, #root) {
   justify-content: center;
   box-sizing: border-box;
   /* The number comes a second later: its room is there from the start. */
-  min-height: 82px;
-  padding: 0 var(--poe2-space-3) var(--poe2-space-1);
+  min-height: calc(var(--poe2-unit) * 5.75);
+  padding-block: 0 var(--poe2-space-1);
 }
-.poe2 .over-item > .over-value b {
-  color: var(--poe2-text);
-  font: 600 32px/1.15 var(--poe2-title-font);
-  font-variant-numeric: lining-nums;
-}
-/* Longer words, in the same line and the same height. */
-.poe2 .over-item > .over-value b[data-from] {
-  font-size: 27px;
-  line-height: 36.8px;
-  white-space: nowrap;
-}
-.poe2 .over-item > .over-value :is(small, span) {
-  color: var(--poe2-muted);
-  font-size: 13px;
-  line-height: 1.4;
-}
-/* Three lines under the number, in the same 82px. */
+/* Three lines under the number, in the same room. */
 .poe2 .over-item > .over-value:has(> .value-why) {
   padding-bottom: 0;
 }
 .poe2 .over-item > .over-value > .value-coins:has(+ .value-why) {
   min-height: 0;
-  line-height: 1.3;
 }
 .poe2 .over-item > .over-value > .value-why {
-  font-size: 12px;
   line-height: 1.15;
-}
-.poe2 .over-item > .over-teach {
-  margin-top: var(--poe2-space-1);
-  font-size: 13px;
 }
 .poe2 .over-item > .over-looking {
   display: flex;
   align-items: center;
   gap: var(--poe2-space-1);
-  padding: var(--poe2-space-2) var(--poe2-space-3) 0;
+  margin: 0 var(--poe2-space-3);
+  padding: var(--poe2-space-3) 0 0;
   border-top: 1px solid var(--poe2-line);
-  font-size: 18px;
+  font: var(--poe2-letter-3);
 }

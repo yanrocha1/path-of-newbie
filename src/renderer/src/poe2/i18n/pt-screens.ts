@@ -35,8 +35,6 @@ export const ptScreens = {
   copied: 'Copiado: {name}',
   withoutCharacter: 'Sem personagem',
   bringBuild: 'Traga sua build',
-  bringBuildText:
-    'Build é o plano do personagem: peças, gemas e árvore. Cole na conversa o link do guia que você quer seguir.',
   chooseXml: 'Escolher arquivo .build ou .xml',
   foundBuilds: 'Builds neste PC',
   foundBuildsHow: 'A IA só vê a que você escolher.',
@@ -46,7 +44,6 @@ export const ptScreens = {
   foundBuildFailed: 'Não consegui ler essa build. Tente outra ou escolha o arquivo.',
   otherWays: 'Outros jeitos de começar',
   pasteGuide: 'Colar o link do guia',
-  haveFileText: '.build de um guia ou .xml do Path of Building',
   tryExample: 'Explorar um exemplo',
   tryExampleText: 'Conheça as telas com um personagem pronto',
   chatWithout: 'Conversar sem personagem',

@@ -1,8 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
 import { FileText, Mic } from 'lucide-react'
-import { SettingsGroup } from '@/components/settings/section-layout/SettingsGroup'
-import { Button } from '@/components/ui/button'
-import { Progress } from '@/components/ui/progress'
 import {
   VOICE_DOWNLOAD_MB,
   VOICE_MODEL_ID,
@@ -10,7 +7,9 @@ import {
   VOICE_MODEL_NAME
 } from '../../../../../shared/poe2/voice'
 import { useText, type TextKey } from '../../i18n/use-text'
-import { ConfirmButton, OptionRow, RowIcon } from '../rows'
+import { Button } from '../../system/Button'
+import { SettingGroup, SettingNote, SettingRow } from '../../system/Settings'
+import { ConfirmButton } from '../ConfirmButton'
 
 type Here = 'checking' | 'unknown' | 'missing' | 'downloading' | 'preparing' | 'ready'
 
@@ -106,20 +105,16 @@ export function VoicePage(): React.JSX.Element {
   const { here, progress, problem, download, cancel, remove } = useRecognizer()
   const mb = VOICE_DOWNLOAD_MB
   return (
-    <SettingsGroup title={t('voiceHere')} description={t('voiceHereText')}>
-      <OptionRow
-        icon={<RowIcon icon={Mic} />}
-        label={t('voiceModel')}
+    <SettingGroup title={t('voiceHere')} about={t('voiceHereText')}>
+      <SettingRow
+        symbol={Mic}
+        name={t('voiceModel')}
         text={<span role="status">{t(WORDS[here], { mb, n: Math.round(progress * 100) })}</span>}
       >
         {here === 'missing' ? (
-          <Button variant="outline-strong" size="sm" onClick={download}>
-            {t('voiceDownload', { mb })}
-          </Button>
+          <Button onClick={download}>{t('voiceDownload', { mb })}</Button>
         ) : here === 'downloading' ? (
-          <Button variant="outline-strong" size="sm" onClick={cancel}>
-            {t('cancel')}
-          </Button>
+          <Button onClick={cancel}>{t('cancel')}</Button>
         ) : here === 'ready' ? (
           <ConfirmButton
             label={t('voiceDelete')}
@@ -127,22 +122,18 @@ export function VoicePage(): React.JSX.Element {
             onConfirm={remove}
           />
         ) : null}
-      </OptionRow>
+      </SettingRow>
       {here === 'downloading' ? (
-        <div data-settings-row="" className="py-3">
-          <Progress value={progress * 100} aria-hidden className="h-1.5" />
-        </div>
+        <SettingNote>
+          <progress className="settings-progress" max={1} value={progress} aria-hidden="true" />
+        </SettingNote>
       ) : null}
-      {problem ? (
-        <p data-settings-row="" role="alert" className="py-3 text-sm text-destructive">
-          {t(problem)}
-        </p>
-      ) : null}
-      <OptionRow
-        icon={<RowIcon icon={FileText} />}
-        label={t('voiceLicense')}
+      {problem ? <SettingNote role="alert">{t(problem)}</SettingNote> : null}
+      <SettingRow
+        symbol={FileText}
+        name={t('voiceLicense')}
         text={t('voiceLicenseText', { name: VOICE_MODEL_NAME, license: VOICE_MODEL_LICENSE })}
       />
-    </SettingsGroup>
+    </SettingGroup>
   )
 }

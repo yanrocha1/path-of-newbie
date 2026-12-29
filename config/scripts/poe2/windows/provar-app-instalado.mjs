@@ -80,7 +80,7 @@ const WALK = `
 
 async function firstOpening() {
   const seen = await inWindow(`${WALK}
-    await find('.setup main > footer > button', /./)
+    await find('.setup-two button', /./)
     return walk('Claude')
   `)
   // Only the account may be left out: what the program already says is not asked.

@@ -195,9 +195,12 @@ export function linesOfItem(text: string): ItemLines | null {
   const own = lines.slice(levelAt === -1 ? lines.findIndex((line) => RULE.test(line)) : levelAt + 1)
   /** Copied with the details, the line above a mod says where it is from. */
   let isUnderImplicit = false
+  let isUnderCorruption = false
   for (const line of own) {
     if (line.startsWith('{') || RULE.test(line)) {
       isUnderImplicit = line.includes('Implicit Modifier')
+      // With the details, what the corruption added may say so only here.
+      isUnderCorruption = line.startsWith('{ Corruption ')
       tier = Number(TIER.exec(line)?.[1] ?? 0) || null
       isUnderFractured = line.startsWith('{ Fractured ')
     }
@@ -221,7 +224,7 @@ export function linesOfItem(text: string): ItemLines | null {
       implicits.push(said)
     } else if (isFrom('rune')) {
       runes.push(said)
-    } else if (isFrom('enchant')) {
+    } else if (isUnderCorruption || isFrom('enchant')) {
       enchants.push(said)
     } else {
       mods.push(said)

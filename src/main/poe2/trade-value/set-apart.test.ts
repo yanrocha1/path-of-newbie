@@ -213,3 +213,20 @@ it('of a tablet never lets go of the two lines that pay together for one that is
   ])
   expect(worth).toMatchObject({ is: 'range', low: 2, currency: 'divine', atLeast: true })
 })
+
+it('of a corruption says the same whether the line or only its title says where it is from', async () => {
+  const own = '6(4-6)% increased Skill Speed'
+  const [title, ending] = await Promise.all(
+    [
+      ['{ Corruption Enhancement }', own],
+      ['{ Corruption Enhancement }', `${own} (enchant)`]
+    ].map((lines) =>
+      worthOf(
+        [...ring(...lines, '--------', '+60 to maximum Life'), '--------', 'Corrupted'],
+        many(20, [2, 'chaos'], { corrupted: true, lines: [LIFE] })
+      )
+    )
+  )
+  expect(title).toMatchObject({ is: 'range', atLeast: true })
+  expect({ ...title, at: 0 }).toEqual({ ...ending, at: 0 })
+})

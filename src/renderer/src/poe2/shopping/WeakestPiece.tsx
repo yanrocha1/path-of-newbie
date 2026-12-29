@@ -37,6 +37,13 @@ const WITHOUT = {
   reading: 'improveMeasuring'
 } as const satisfies Record<Exclude<Said, 'gain'>, TextKey>
 
+/** What changed since the last measure, and only what the app saw change. */
+const AGAIN = {
+  level: 'improveReadingAgainText',
+  'not-followed': 'improveReadingOffText',
+  other: 'improveReadingText'
+} as const satisfies Record<string, TextKey>
+
 const figureOf = (slot: ItemSlot, item: ShownItem): React.JSX.Element => (
   <PieceFigure
     slot={slot}
@@ -185,7 +192,7 @@ export function WeakestPiece(props: {
   const { withoutAi, menu } = props
   const texts = useText()
   const { t } = texts
-  const { all, standing, read, isAgain, missing, otherSet } = useCandidates()
+  const { all, standing, read, before, missing, otherSet } = useCandidates()
   const [wanted, setWanted] = useState<ItemSlot | null>(null)
   const isReading = read < all.length
   const chosen = all.find(({ slot }) => slot === wanted)
@@ -197,8 +204,8 @@ export function WeakestPiece(props: {
   const progress = { n: read, all: all.length }
   if (!big && standing !== 'gain') {
     const [name, says] =
-      standing === 'reading' && isAgain
-        ? (['improveReadingAgain', 'improveReadingAgainText'] as const)
+      standing === 'reading' && before
+        ? (['improveReadingAgain', AGAIN[before]] as const)
         : NO_PIECE[standing]
     const [title, ember] = emberOf(t(name))
     const isUnanswered = all.some((one) => one.said === 'unknown')

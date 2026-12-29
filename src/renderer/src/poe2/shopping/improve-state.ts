@@ -1,4 +1,4 @@
-import type { WishesRead } from '../wishes/use-piece-wishes'
+import type { WishesBefore, WishesRead } from '../wishes/use-piece-wishes'
 
 /** What the engine said of one worn piece the build would change. */
 export type Said =
@@ -14,9 +14,9 @@ export type Said =
   | 'no-level'
   | 'not-in-hand'
 
-export function saidOf(read: WishesRead | 'again'): Said {
+export function saidOf(read: WishesRead | WishesBefore): Said {
   if (typeof read === 'string') {
-    return read === 'calculating' || read === 'again' ? 'reading' : read
+    return read === 'calculating' || read === 'again' || read === 'anew' ? 'reading' : read
   }
   // Measured with the piece of the build: it says nothing of what the person wears.
   if (read.own === null) {

@@ -34,7 +34,7 @@ export const enAppVersion: Record<keyof typeof ptAppVersion, string> = {
   versionFailed: 'There is no answer right now. Try later.',
   setNewVersion: 'Tell me when a new version is out',
   setNewVersionText:
-    'Once a day the app reads a public file on the internet. Nothing of yours is sent, and nothing is downloaded by itself.',
+    'When it opens and every hour, the app reads a public file on the internet. Nothing of yours is sent, and nothing is downloaded by itself.',
   setNewVersionFailed: 'It could not be changed now. Try again.',
   findVersion: 'update upgrade download install new'
 }

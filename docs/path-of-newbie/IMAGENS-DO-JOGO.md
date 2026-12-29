@@ -5,12 +5,12 @@ O app guarda só endereços. A imagem é buscada quando aparece na tela e fica n
 Sem imagem, a peça única mostra a da base dela, e o resto mostra o nosso desenho.
 A chave `gamePictures` de `src/shared/poe2/app-identity.json` desliga tudo.
 
-| O quê                               | Com imagem | De   | Sem | Do site oficial | Da PoE2 Wiki |
-| ----------------------------------- | ---------- | ---- | --- | --------------- | ------------ |
-| Gemas e suportes                    | 1193       | 1229 | 36  | 808             | 385          |
-| Bases de peças                      | 1720       | 1882 | 162 | 1396            | 325          |
-| Únicos                              | 504        | 505  | 1   | 440             | 64           |
-| Moedas, runas e o resto que empilha | 657        | 657  | 0   | 657             | 0            |
+| O quê | Com imagem | De | Sem | Do site oficial | Da PoE2 Wiki |
+|---|---|---|---|---|---|
+| Gemas e suportes | 1193 | 1229 | 36 | 808 | 385 |
+| Bases de peças | 1720 | 1882 | 162 | 1396 | 325 |
+| Únicos | 504 | 505 | 1 | 440 | 64 |
+| Moedas, runas e o resto que empilha | 657 | 657 | 0 | 657 | 0 |
 
 ## Gemas e suportes: sem imagem (36)
 

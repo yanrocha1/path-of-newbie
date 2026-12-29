@@ -327,7 +327,10 @@
   }
   /* Here the page scrolls, and its end goes over the item. */
   .poe2 main:has(> .copied-corner) .im:has(.im-rest) {
-    padding-bottom: calc((100dvh - var(--shell-top)) * 0.6 + var(--poe2-space-3) * 2);
+    grid-template: 'next' auto 'rest' auto '.' calc((100dvh - var(--shell-top)) * 0.6) / minmax(
+        0,
+        1fr
+      );
   }
 }
 @container panel (max-width: 620px) {

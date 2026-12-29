@@ -98,7 +98,7 @@
   }
 }
 .engine-numbers thead th {
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 }
 /* The name of each number over its values, so that all of them fit. */
 @container engine-numbers (width < 260px) {

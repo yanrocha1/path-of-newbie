@@ -35,7 +35,9 @@
   font: var(--poe2-title-3);
   letter-spacing: var(--poe2-title-tight);
 }
+/* What is hidden inside stays with what rolls, or a focus on it would push the window up. */
 .po-window > div > div {
+  position: relative;
   flex: 1;
   min-height: 0;
   padding: var(--poe2-space-3) var(--poe2-space-4) var(--poe2-space-4);

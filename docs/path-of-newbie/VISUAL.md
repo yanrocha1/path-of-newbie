@@ -153,7 +153,7 @@ Sem dica (`useTipAnchor(null)`) ou sem número (`null`), a peça fica como se n�
 
 ## Tamanho
 
-O tamanho do app mora numa linha só: `--poe2-unit`, em `styles/poe2-theme.css`. O `0.85` dela é a escolha da dona do projeto: tudo cerca de 15% menor que nas fotos aprovadas, e o espaço que sobra vai para a árvore e a arte. Letra, espaço e peça saem todos dessa linha.
+O tamanho do app mora numa linha só: `--poe2-unit`, em `styles/poe2-theme.css`. O `0.85` dela é a escolha do projeto: tudo cerca de 15% menor que nas fotos aprovadas, e o espaço que sobra vai para a árvore e a arte. Letra, espaço e peça saem todos dessa linha.
 
 - Letra nunca fica abaixo de 12 px no tamanho normal.
 - A pessoa aumenta e diminui o app todo com Ctrl +, Ctrl − e Ctrl 0, ou em Ajustes, Aparência: de 70 a 130%, e o app lembra (`settings/app-size.ts`). A roda do mouse na árvore muda só a árvore.
@@ -198,6 +198,7 @@ O que se aperta tem 37 px de altura em 1440 × 900 e nunca menos de 28 (`press`)
 - **A trava** (`system/keeps-to-the-system.test.ts`, na conferência do GitHub) só deixa passar os nomes do tema em cor, letra, espaço, canto e sombra; o resto falha, e ela diz o que usar no lugar. Vale no arquivo de estilo, no `style` da peça e nas classes do Tailwind. Um nome do próprio arquivo (`--largo`) vale o que foi posto nele. Tamanho e posição ficam livres. O que pode está em `system/allowed-values.ts`. Arquivo novo começa em zero. Os antigos estão em `system/debt.json` com a conta de cada um, que só diminui. Ao converter um arquivo, rode e envie a lista menor:
   `POE2_DIVIDA_BAIXAR=1 node node_modules/vitest/vitest.mjs run --config config/vitest.config.ts src/renderer/src/poe2/system`
 - **O respiro** (`tests/poe2-room`) abre toda página de prova nos três tamanhos e falha com menos de 6,5 px entre dois botões, 6,5 px do texto à borda da caixa ou 12 px entre dois blocos, os menores espaços do tema: `node node_modules/@playwright/test/cli.js test --config tests/poe2-room/playwright.config.ts --trace off`. Com `POE2_ROOM_REPORT=<pasta>` só lista; com `POE2_ROOM_PHOTOS=<pasta>` guarda as fotos. O que fica junto de propósito está em `tests/poe2-room/kept-together.ts`, com o motivo.
+- **Ajustes parado** (`tests/poe2-room/settings-still.spec.ts`): clica e anda com Tab em todas as seções, e a janela não pode rolar por dentro nem ficar mais alta que ela mesma.
 - **O catálogo** (`tests/poe2-room/catalogue.spec.ts`) é conferido com o teclado, os nomes lidos em voz alta e o contraste, nas duas línguas.
 
 ## Fazer a página de prova de uma tela
@@ -633,6 +634,7 @@ O primeiro uso termina em **Tudo pronto para jogar**: uma chave por coisa, tudo 
 ![Sem build](visual/inteiro/sem-build.webp)
 ![Ajustes](visual/inteiro/ajustes.webp)
 ![Perfil](visual/inteiro/perfil.webp)
+![Chave de API com a empresa escolhida](visual/inteiro/contas-de-ia-chave.webp)
 ![Contas de IA](visual/inteiro/contas-de-ia.webp)
 
 **Relatar um problema** é o besouro ao lado da engrenagem. Um campo só, com Falar e Pôr foto embaixo, e um botão grande. As escolhas de build e conversa começam desligadas. Um ponto no besouro diz que um relato não saiu.

@@ -1,3 +1,4 @@
+import { useRef } from 'react'
 import { ArrowDownToLine } from 'lucide-react'
 import { useVersion } from '../app-version/version-store'
 import { useText } from '../i18n/use-text'
@@ -6,6 +7,7 @@ import { openSettings } from '../settings/settings-place'
 import { TabBand } from './band/TabBand'
 import { Brand, BrandFace } from './Brand'
 import type { ShellTab, TabId } from './tabs'
+import { useOverChat } from './use-over-chat'
 import './shell.css'
 
 /** Its notice waits for its turn after the others; this stays until the person updates. */
@@ -33,8 +35,10 @@ export function ShellTop(props: {
 }): React.JSX.Element {
   const { t } = useText()
   const line = useCharacterLine({ onlyKnown: true })
+  const top = useRef<HTMLElement>(null)
+  useOverChat(top)
   return (
-    <header className="shell-top">
+    <header ref={top} className="shell-top">
       <Brand />
       <BrandFace />
       <TabBand {...props} />

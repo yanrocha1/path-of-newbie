@@ -21,12 +21,12 @@
   max-width: 100%;
   align-items: center;
   gap: var(--poe2-space-1) var(--poe2-space-2);
-  padding-block: var(--poe2-space-1);
   line-height: 1.25;
   text-align: left;
 }
 .trade-offers button > span {
   min-width: 0;
+  padding-block: var(--poe2-space-1);
   overflow-wrap: anywhere;
 }
 .trade-offers button small {

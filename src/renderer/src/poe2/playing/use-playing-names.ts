@@ -90,6 +90,7 @@ export function usePlayingNames(props: {
       now,
       size: seen,
       room,
+      next,
       halfOf: (point: TreePoint) => look.reachOf(point, { camera: now, size: seen }) - RING
     })
     return {

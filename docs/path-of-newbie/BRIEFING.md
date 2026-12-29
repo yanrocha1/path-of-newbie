@@ -1,6 +1,6 @@
 # Briefing
 
-Situação da versão 0.11.1, em dezembro de 2026. Para quem quer ajudar e está chegando agora.
+Situação da versão 0.12.0, em dezembro de 2026. Para quem quer ajudar e está chegando agora.
 
 ## O que é
 

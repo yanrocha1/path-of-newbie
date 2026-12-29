@@ -86,5 +86,7 @@ export const enAccess: typeof ptAccess = {
   ruleListUnread: 'The app could not read the list of models of this conversation.',
   ruleSettingFixed: 'The app does not change this option once a conversation is open.',
   ruleFullAccessUntold: 'Read the full access warning first.',
-  ruleRefused: 'The app does not allow this.'
+  ruleRefused: 'The app does not allow this.',
+  chatRefusedHint:
+    'The text you wrote is still down here. Change that choice before sending it again.'
 }

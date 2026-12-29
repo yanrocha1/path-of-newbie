@@ -83,5 +83,7 @@ export const ptAccess = {
   ruleListUnread: 'O app não conseguiu ler a lista de modelos desta conversa.',
   ruleSettingFixed: 'O app não muda esta opção com a conversa já aberta.',
   ruleFullAccessUntold: 'Leia antes o aviso do acesso total.',
-  ruleRefused: 'O app não permite esta ação.'
+  ruleRefused: 'O app não permite esta ação.',
+  chatRefusedHint:
+    'O texto que você escreveu continua aqui embaixo. Mude essa escolha antes de enviar de novo.'
 }

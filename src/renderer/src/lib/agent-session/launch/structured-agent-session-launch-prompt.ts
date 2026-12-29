@@ -145,8 +145,8 @@ export function settleStructuredAgentLaunchPrompt(args: {
           error instanceof StructuredAgentSessionCreateRefusalError
             ? {
                 kind: 'refused',
-                // poe2: the launch error keeps its refusal beside it, where the RPC reader does not look.
-                failure: error.refusal
+                // poe2: the launch error keeps its reason beside it, where the RPC reader does not look.
+                failure: error.refusal?.details
                   ? agentSessionRefusalFailure(error.refusal)
                   : agentSessionThrownFailure(error, error.code)
               }

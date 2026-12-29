@@ -10,6 +10,7 @@ import { companionChoicesKey, whyChatEnded } from '../../../../shared/poe2/compa
 import { rememberChat, usePoe2Preferences, type AiOptions } from '../preferences/preferences-store'
 import { programRefused } from './use-account'
 import { whyProgramRefused } from './program-refused'
+import { whyRuleRefused } from './rule-refused'
 import { readyToLaunch } from './ready-to-launch'
 import { COMPANION_WORKSPACE_ID } from './companion-workspace'
 import { isChatWith, useCompanionTabs } from './kept-chats'
@@ -32,6 +33,7 @@ import {
   dropSentQuestion,
   newQuestion,
   newQuestionScope,
+  returnUnsent,
   takeDraftAlong,
   useNewQuestionGoesAlong,
   useNewQuestionScope,
@@ -55,6 +57,8 @@ import type { OpeningMessage } from './Opening'
 export type CompanionChat = {
   tab: StructuredAgentSessionTab | null
   status: 'idle' | 'starting' | 'failed' | 'unconfirmed' | 'folder-failed'
+  /** The rule of the app that refused the first message; null when it failed for another reason. */
+  refused: string | null
   /** Why the build's own conversation could not go on; null while it can, or before there is one. */
   closed: 'forgot' | 'spoilers' | null
   /** Why the one on the screen is there to read; null for the one that goes on. */
@@ -77,8 +81,8 @@ export type CompanionChat = {
 }
 
 /** What each build has of a first message on its way, by where its words are kept. */
-type Launch = Pick<CompanionChat, 'status' | 'opening'>
-const NO_LAUNCH: Launch = { status: 'idle', opening: null }
+type Launch = Pick<CompanionChat, 'status' | 'opening' | 'refused'>
+const NO_LAUNCH: Launch = { status: 'idle', opening: null, refused: null }
 
 const isOpen = (id: string): boolean => companionTabs().some(({ entityId }) => entityId === id)
 
@@ -89,7 +93,7 @@ export function useCompanionChat(ai: AiEntry): CompanionChat {
   const characterLine = useCharacterLine()
   const scope = useNewQuestionScope()
   const [launches, setLaunches] = useState<Readonly<Record<string, Launch>>>({})
-  const { status, opening } = launches[scope] ?? NO_LAUNCH
+  const { status, opening, refused } = launches[scope] ?? NO_LAUNCH
   const put = useCallback(
     (at: string, change: Partial<Launch>): void =>
       setLaunches((all) => ({ ...all, [at]: { ...(all[at] ?? NO_LAUNCH), ...change } })),
@@ -156,7 +160,7 @@ export function useCompanionChat(ai: AiEntry): CompanionChat {
     }
     launching.current.add(at)
     conversationBegins()
-    put(at, { status: 'starting', opening: message })
+    put(at, { status: 'starting', opening: message, refused: null })
     const follow = (): void => {
       const now = newQuestionScope()
       if (now === at || !launching.current.has(at)) {
@@ -238,19 +242,17 @@ export function useCompanionChat(ai: AiEntry): CompanionChat {
             selectChat(ai.id, again, mine.id)
           }
         }
-        draftToNewQuestion(handle.sessionId, askedIn)
-        if (follows !== null && newQuestion(askedIn).trim() !== message.text) {
-          addToNewQuestion(message.text, askedIn)
-        }
+        returnUnsent(handle.sessionId, message, askedIn, follows !== null)
       }
-      const refused = outcome.kind === 'failed' ? whyProgramRefused(outcome.error) : null
-      if (refused) {
+      const byProgram = outcome.kind === 'failed' ? whyProgramRefused(outcome.error) : null
+      if (byProgram) {
         // Its own notice says what to do, and what they wrote stays in the field.
-        programRefused(ai, refused)
+        programRefused(ai, byProgram)
         put(at, NO_LAUNCH)
         return
       }
       put(at, {
+        refused: outcome.kind === 'failed' ? whyRuleRefused(outcome.error) : null,
         status:
           outcome.kind === 'visibility-unknown'
             ? 'unconfirmed'
@@ -274,6 +276,7 @@ export function useCompanionChat(ai: AiEntry): CompanionChat {
     // A chat that opened reports its own failure and keeps the message.
     tab,
     status,
+    refused,
     closed: shown.closed?.why ?? null,
     reading,
     twins: place.twins,

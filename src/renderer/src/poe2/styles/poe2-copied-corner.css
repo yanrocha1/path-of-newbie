@@ -70,7 +70,7 @@
   & .copied-whole {
     display: block;
   }
-  &[data-out~='wear'] .copied-wear,
+  &[data-out~='wear'] .copied-brief > footer > :not(p, .copied-search),
   &[data-out~='worse'] .copied-brief > footer > p,
   &[data-out~='search'] .copied-search,
   &[data-out~='settle'] .copied-settle,
@@ -94,7 +94,10 @@
     padding-block: var(--poe2-space-1) 0;
   }
   & .copied-answer {
-    padding-block: var(--poe2-space-0);
+    padding-block: var(--poe2-space-1);
+  }
+  & .copied-whole {
+    min-height: 28px;
   }
   & .copied-image {
     width: 28px;
@@ -104,9 +107,9 @@
     display: none;
   }
   & .copied-brief > footer {
-    gap: var(--poe2-space-0);
+    gap: var(--poe2-space-1);
     margin-left: 0;
-    padding-block: var(--poe2-space-0) var(--poe2-space-1);
+    padding-block: var(--poe2-space-1);
   }
 }
 /* Beside the column of the Tree and of the Atlas and the buttons of the map, and over the strip. The

@@ -3,7 +3,7 @@ import { useLayoutEffect, useRef } from 'react'
 /** What may be left out, what matters most first: see styles/poe2-copied-corner.css. The verdict and
  *  the price are never in it. */
 const PARTS = [
-  ['wear', '.copied-wear'],
+  ['wear', '.copied-brief > footer > :not(p, .copied-search)'],
   ['worse', '.copied-brief > footer > p'],
   ['text', '.copied-answer > p'],
   ['settle', '.copied-settle'],
@@ -54,7 +54,11 @@ export function useRoomInHead(card: unknown): React.RefObject<HTMLDivElement | n
       const wide = own.getBoundingClientRect().right - end - BESIDE_NAME
       own.style.maxWidth = `${Math.max(LEAST_WIDE, wide)}px`
       const room = numbers.getBoundingClientRect().top - head.getBoundingClientRect().top - APART
-      const fits = (): boolean => own.getBoundingClientRect().height <= room
+      const isPriceCut = (): boolean =>
+        [...own.querySelectorAll('.value-line')].some(
+          (one) => one.scrollWidth > one.clientWidth + 1
+        )
+      const fits = (): boolean => own.getBoundingClientRect().height <= room && !isPriceCut()
       if (fits()) {
         return
       }

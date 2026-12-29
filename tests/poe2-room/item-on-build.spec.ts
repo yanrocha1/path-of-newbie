@@ -3,6 +3,8 @@
 import { expect, test, type Page } from '@playwright/test'
 
 const SIZES = [
+  // The narrowest beside the name, as also with the app at 130% on a small screen.
+  { width: 840, height: 600 },
   { width: 1093, height: 614 },
   { width: 1280, height: 720 },
   { width: 1366, height: 768 },
@@ -21,7 +23,8 @@ const seen = (page: Page, selector: string): Promise<string | null> =>
     const card = document.querySelector('.copied-corner')!.getBoundingClientRect()
     const one = document.querySelector<HTMLElement>(`.copied-corner ${where}`)
     const box = one?.getBoundingClientRect()
-    return one && box && box.height > 0 && box.bottom <= card.bottom && box.right <= card.right
+    const isWhole = one && one.scrollWidth <= one.clientWidth + 1
+    return isWhole && box && box.height > 0 && box.bottom <= card.bottom && box.right <= card.right
       ? one.innerText.replace(/\s+/g, ' ')
       : null
   }, selector)
@@ -32,7 +35,7 @@ for (const [name, price] of Object.entries(PRICES)) {
     await page.goto(
       `/fixtures.html?id=${encodeURIComponent(`poe2/copied-item/copied-corner:${name}`)}&theme=dark`
     )
-    await page.waitForSelector('.copied-corner .copied-wear button', { state: 'attached' })
+    await page.waitForSelector('.copied-corner footer .primary', { state: 'attached' })
     await page.evaluate(() => document.fonts.ready)
     for (const size of SIZES) {
       await page.setViewportSize(size)

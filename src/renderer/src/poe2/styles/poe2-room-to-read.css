@@ -124,10 +124,11 @@
   background: var(--poe2-raised);
   overflow: hidden;
 }
-.poe2 .copied-line[data-line='true'] {
+.poe2 .chat-column .copied-line[data-line='true'] {
   flex-direction: row;
   align-items: center;
   gap: var(--poe2-space-1);
+  margin-top: 6.5px;
   padding-inline: var(--poe2-space-1);
 }
 .poe2 .copied-row {
@@ -168,7 +169,7 @@
   letter-spacing: normal;
 }
 .poe2 .copied-line[data-line='true'] .copied-words {
-  padding-block: 3px;
+  padding-block: 6.5px;
   line-height: 1.1;
 
   > * {
@@ -201,6 +202,10 @@
 }
 .poe2 .copied-line > header + .copied-row .copied-said {
   font: var(--poe2-title-1);
+}
+/* On one line the messages keep the height. */
+.poe2 .copied-line[data-line='true'] .copied-said {
+  font-size: max(14px, calc(var(--poe2-unit) * 1.125));
 }
 /* The answer is never cut: with little room it is smaller, and then takes two lines. */
 @container copied-line (max-width: 480px) {

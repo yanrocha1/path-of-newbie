@@ -201,7 +201,7 @@ export const ptSettings = {
   licPictures: 'Onde fica cada imagem do jogo',
   setPictures: 'Imagens do jogo',
   setPicturesText:
-    'Mostra as gemas e peças com a arte do próprio jogo. Cada uma é baixada do site oficial quando aparece na tela e fica no seu PC.',
+    'Mostra as gemas e peças com a arte do próprio jogo. Cada uma é baixada do site oficial ou da PoE2 Wiki quando aparece na tela e fica no seu PC.',
   setPicturesFailed: 'Não consegui mudar isso agora. Tente de novo.',
   findPictures: 'figura foto ícone arte gema suporte peça único baixar internet',
   licFont: 'Letra usada nas telas',

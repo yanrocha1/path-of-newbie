@@ -4,8 +4,6 @@ import { Icon, type IconName } from '../shell/Icon'
 import { Ember } from '../shell/Ember'
 import type { Look } from './Button'
 import { numberOf, pressAndTip, tipThatOpens, type PointedAt } from './PieceFrame'
-import './common.css'
-import './rows.css'
 
 /** One line of a list: only a thin line between it and the next. Goes inside a `Rows`. */
 export function ListRow(
@@ -20,13 +18,16 @@ export function ListRow(
       /** At the end: a price, what changes, a mark. */
       aside?: React.ReactNode
       onPress?: () => void
+      /** The mouse or the keyboard came to it, or left. */
+      onOver?: (isOver: boolean) => void
       /** The open one. */
       chosen?: boolean
       disabled?: boolean
       waiting?: boolean
     }
 ): React.JSX.Element {
-  const { picture, order, title, text, aside, onPress, chosen, disabled, waiting, lit } = props
+  const { picture, order, title, text, aside, onPress, onOver, chosen, disabled, waiting, lit } =
+    props
   const tip = tipThatOpens(props.tip)
   const inside = (
     <>
@@ -52,6 +53,12 @@ export function ListRow(
           aria-busy={waiting || undefined}
           disabled={disabled}
           onClick={pressAndTip(onPress, tip)}
+          {...(onOver && {
+            onPointerEnter: () => onOver(true),
+            onPointerLeave: () => onOver(false),
+            onFocus: () => onOver(true),
+            onBlur: () => onOver(false)
+          })}
         >
           {inside}
         </button>

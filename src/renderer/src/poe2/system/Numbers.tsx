@@ -1,7 +1,5 @@
 import { useText } from '../i18n/use-text'
 import { Icon, type IconName } from '../shell/Icon'
-import './common.css'
-import './numbers.css'
 
 /** A number of the character, with how much is missing or that it cannot go higher. */
 export type AmountProps = {

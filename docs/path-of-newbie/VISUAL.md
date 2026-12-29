@@ -13,6 +13,9 @@ Este guia basta para montar uma tela. As outras regras do projeto estão em [REG
 | Todas as peças em todos os estados                           | `system/catalogue/Catalogue.fixture.tsx`, nas fotos abaixo |
 | Nomes que só as telas antigas usam                           | `styles/poe2-theme-today.css`; não use em nada novo        |
 | O que ainda está fora do sistema                             | `system/debt.json`                                         |
+| A ordem das folhas de estilo                                 | `styles/every-look.css`: base, sistema, telas              |
+
+Nenhum componente traz a própria folha: ela entra na lista de `styles/every-look.css` (e na de `every-look-glance.css`, se a segunda janela, a janelinha ou o cartão sobre o jogo a usam). Entre duas regras do mesmo peso vale a do arquivo que vem por último, e antes essa ordem era a da montagem: o app instalado saía diferente das páginas de prova. O teste `styles/every-look.test.ts` falha se alguém voltar a importar uma folha solta.
 
 Para ver o catálogo: `node node_modules/vite/bin/vite.js --config tests/poe2-room/vite.config.mts` e, no endereço que ele mostrar, `/fixtures.html?theme=dark&id=poe2/system/catalogue/Catalogue:rules` (ou `press`, `numbers`, `build`, `pieces`, `people`, `whole`; com `English` no fim, em inglês).
 
@@ -56,7 +59,7 @@ Para ver o catálogo: `node node_modules/vite/bin/vite.js --config tests/poe2-ro
 | Fechar, copiar, aumentar        | `IconButton`, sempre com `name`                                      | Ação que o símbolo sozinho não diz               |
 | Ir de uma tela a outra          | `Tabs`                                                               | Escolher um valor                                |
 | Uma entre poucas, todas à vista | `Choice` (`marksOnly` nos conjuntos)                                 | Mais de quatro                                   |
-| Uma entre muitas                | `Pick`                                                               | Duas ou três                                     |
+| Uma entre muitas                | `Pick`; a fase da build também                                       | Duas ou três                                     |
 | Ligar e desligar                | `Switch`; nos Ajustes, `SettingRow`                                  | Uma ação que acontece na hora                    |
 | Escrever uma linha              | `Field`, com o erro em `problem`                                     | A conversa, que é `WriteBox`                     |
 | O título da tela                | `ScreenTitle` (`long` se o nome for comprido)                        | Título de bloco, que é o `title` do `Block`      |
@@ -159,6 +162,8 @@ O tamanho do app mora numa linha só: `--poe2-unit`, em `styles/poe2-theme.css`.
 - A pessoa aumenta e diminui o app todo com Ctrl +, Ctrl − e Ctrl 0, ou em Ajustes, Aparência: de 70 a 130%, e o app lembra (`settings/app-size.ts`). A roda do mouse na árvore muda só a árvore.
 - Medida que depende da janela sai de `--poe2-unit`. Um corte por largura (`@container`) olha o lugar da peça, não a janela: a 130% a janela de 1440 px vale 1107.
 - Confira a tela a 70, 100 e 130% nas três janelas.
+- **Tamanho mínimo.** A janela do app não fica menor que 1093 × 614 de área útil, vezes o aumento do app (`src/shared/poe2/windows/least-size.ts`). Num monitor pequeno o mínimo cede: abaixo de 760 px de largura Jogando, Árvore e Atlas ficam em pé e rolam. A segunda janela para em 380 × 540 e a janelinha em 320 × 320. `tests/poe2-room/least-window.spec.ts` mede todas.
+- **Texto sobre o mapa ou a pintura.** Um esmaecido só, sem borda, atrás da coluna de texto inteira. Nenhuma linha tem caixa própria.
 
 **As fotos aprovadas** estão em [visual/novo](visual/novo/LEIA.md), e elas mandam: se uma peça do sistema impede de chegar nelas, mude a peça. `tests/poe2-room/beside-approved.mjs` põe cada tela ao lado da foto dela, e o resultado está em `visual/telas`.
 
@@ -277,6 +282,8 @@ Jogando, Leveling, Build, Árvore e O que melhorar; o app abre na Jogando. Quand
 
 O mesmo na Build, na Jogando e na segunda tela: `PieceBoard` sobre um `Leather` só. O lugar vazio mostra a silhueta (`shell/PieceFigure.tsx`).
 
+As peças ficam como no inventário do jogo, em quadrados (`system/PiecePlaces.tsx`): mãos 2 por 4, peitoral 2 por 3 no centro, elmo, luvas e botas 2 por 2, cinto 2 por 1, anéis 1 por 1 dos dois lados do peitoral e amuleto 1 por 1 ao lado do elmo. Frascos e charms vão embaixo. O tamanho natural da foto diz quantos quadrados ela ocupa, e a escala é uma só para todas: nenhuma cresce para encher o lugar. Com arma de duas mãos, o outro lugar fica apagado. A marca de trocar fica no canto; a palavra só aparece quando o lugar é grande.
+
 Um lugar que a build só descreve em texto não é vazio (`build/written-piece.ts`): mostra o desenho do tipo de peça, em tom de objetivo, com o nome curto que o texto der ou **Ver o que procurar**. Em foco, as linhas do autor. A foto só aparece quando o texto nomeia a base sem dúvida, ou é a do frasco que o nível da fase permite. Vazio é só o lugar de que a build não fala nada.
 
 ### O que você usa e o objetivo da build
@@ -366,6 +373,7 @@ A primeira tela cabe inteira: o nome sobre a pintura da classe, os nove números
 - **Árvore**: o título diz quanto falta. "Você" e "Objetivo" trocam o que a coluna mostra. A legenda fica na faixa, e o conjunto 1 e o 2 têm sempre a forma e o número.
 - **Atlas**: uma tela só para a árvore principal e as das mecânicas (`atlas/main/AtlasRoom.tsx`), e a faixa troca de uma para outra. No ponto com opções, a recomendada fica em brasa; até quatro aparecem na ordem do jogo, e com mais elas ficam em "Ver as outras".
 - Caminho feito em creme, trecho até o próximo em brasa, o que falta em tracejado. No Atlas, só os três seguintes têm número.
+- **Depois** lista todos os pontos com nome próprio que ainda faltam na rota, em ordem (`map-room/ThenList.tsx`). Os pequenos de caminho só contam no "a N passos". A lista rola dentro da coluna e esmaece no fim enquanto tem mais. O mouse numa linha acende o ponto no mapa; o clique leva até ele. No Atlas a linha diz também a opção a pegar, e o ponto escondido pela história continua "Ponto N".
 
 **A ordem da ascensão** é um detalhe, e nunca um destaque: um número pequeno ao lado da moldura de cada ponto da build, sem fundo nem bolinha, para não parecer o próximo ponto da árvore. Só o próximo a pegar fica em brasa, e o que já foi pego vira um visto apagado. Com o mapa longe, o número que não cabe ao lado se afasta com uma linha fina. Onde a build não diz a ordem, não há número. A ordem mora só em `src/shared/poe2/live/ascendancy-order.ts`, e a IA lê a mesma.
 
@@ -411,7 +419,7 @@ A árvore acesa é o fundo inteiro da aba. Por cima dela: o próximo ponto no t�
 
 A pessoa anda pela árvore com liberdade: arrastar, roda do mouse e pinça (sempre zoom, no ponto do cursor), dois dedos para o lado, setas, `+`, `-` e `0`. Os controles ficam no canto, sem caixa; o de voltar só aparece quando ela saiu do próximo ponto e chama de leve se ele mudou. Clicar no título também leva até ele. O mapa é o mesmo da aba Árvore (`tree/use-map-hand.ts`, `tree/use-map-wheel.ts`).
 
-**Conjuntos de arma na fila.** Em qualquer zoom, o círculo do número tem borda grossa e número na cor do conjunto (1 índigo, 2 ouro velho), sobre um fundo escuro da mesma cor; o ponto comum é brasa. Círculo cheio é só a etiqueta do conjunto, que fica pequena no pé do número e some quando a do desenho já aparece. Números que se cobririam se afastam, com uma linha até o ponto. A legenda fica ao lado dos botões do mapa. Na aba Árvore, o próximo ponto de um conjunto tem o anel da cor e, por fora, o de brasa. Nada disso existe numa build sem conjuntos.
+**Conjuntos de arma na fila.** Em qualquer zoom, o círculo do número tem borda grossa e número na cor do conjunto (1 índigo, 2 ouro velho), sobre um fundo escuro da mesma cor; o ponto comum é brasa. Círculo cheio é só a etiqueta do conjunto, que fica pequena no pé do número e some quando a do desenho já aparece. Números que se cobririam se afastam, com uma linha até o ponto. A legenda é uma peça só com os dois conjuntos (`playing/SetsKey.tsx`), parada no canto direito de baixo, logo acima dos números e à esquerda dos botões do mapa. Clicar num conjunto leva o mapa aos pontos dele; o lápis corrige o número. Nenhuma marca anda pelo mapa, e os nomes desviam dela. Na aba Árvore, o próximo ponto de um conjunto tem o anel da cor e, por fora, o de brasa. Nada disso existe numa build sem conjuntos.
 
 **Pontos por conjunto.** A legenda diz quantos pontos cada conjunto tem do total ("24 de 24 pontos"), só com a etiqueta e sem o nome, que é do seletor das peças ao lado, e, tocada, recebe o número que o jogo mostra. Abaixo de 900 px de área sai a palavra pontos. Enquanto o app só supõe que um conjunto está sem lugar, a linha pede para conferir o número no jogo e não fala em devolver. Com mais pontos do que o jogo permite, ele diz que perdeu a conta, mostra "?" e pede o número dos dois conjuntos, sem ordem nenhuma. Com o número da pessoa, ou com o registro provando que os dois estão cheios, ela diz quantos devolver e quantos deles voltam depois; "Ver quais" troca a árvore para os pontos a devolver: número em quadrado claro com um sinal de menos, nunca o círculo dos que faltam pôr, e os dois nunca aparecem juntos. O que o app só supõe é dito como suposição. Fotos em `visual/pontos-por-conjunto`.
 

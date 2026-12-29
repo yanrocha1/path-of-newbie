@@ -10,7 +10,6 @@ import { PagePieces } from './page/PagePieces'
 import { PageWith } from './page/page-context'
 import { Paragraphs, Spoiler } from './page/PageWords'
 import { usePageWith } from './use-page-with'
-import '../styles/poe2-document.css'
 
 /** What is still coming takes its place, so the page does not end in the middle of nothing. */
 function Coming(): React.JSX.Element {

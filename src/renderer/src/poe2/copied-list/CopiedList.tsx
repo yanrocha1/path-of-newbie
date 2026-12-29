@@ -22,8 +22,6 @@ import {
 } from './copied-list-store'
 import { inPlaces } from './in-places'
 import { sayInstead, sayWarnings, sayNumbers, sayOf, sayPlace } from './list-words'
-import '../styles/poe2-copied-item.css'
-import '../styles/poe2-copied-list.css'
 
 /** Beside the first one; the others are one press away. */
 const SHORT = 4

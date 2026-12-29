@@ -3,7 +3,6 @@ import { useText, type TextKey } from '../i18n/use-text'
 import { openOutside } from '../screens/open-outside'
 import { Icon, type IconName } from '../shell/Icon'
 import { GUIDE_NAMES, type GuideSite } from './guide-links'
-import '../styles/poe2-bring.css'
 
 type Source = GuideSite | 'program' | 'pobbin'
 

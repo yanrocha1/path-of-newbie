@@ -8,7 +8,6 @@ import { TabBand } from './band/TabBand'
 import { Brand, BrandFace } from './Brand'
 import type { ShellTab, TabId } from './tabs'
 import { useOverChat } from './use-over-chat'
-import './shell.css'
 
 /** Its notice waits for its turn after the others; this stays until the person updates. */
 export function NewVersionSign(): React.JSX.Element | null {

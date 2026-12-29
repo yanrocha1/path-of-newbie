@@ -15,6 +15,7 @@ import type { DressedBuild } from '../engine/pob-engine-loan'
 import type { PobEngineService } from '../engine/pob-engine-service'
 import { phaseSelectionKey } from '../engine/pob-engine-summary-sync'
 import { dressedAs } from './dress-engine'
+import type { SaidAttributes } from './own-attributes'
 import { socketsOf } from './own-jewels'
 import type { PassivePoints } from './passive-points'
 
@@ -24,6 +25,7 @@ export type OwnForCopied = {
   readonly level: number | null
   readonly points: { readonly taken: readonly number[]; readonly all: PassivePoints } | null
   readonly pieces: readonly WornPiece[]
+  readonly said?: SaidAttributes | null
   /** The pieces of that stage in the build, by the number of their set. */
   readonly itemSetId?: string
   /** The text of their build, when it is not the one on the screens. Then only that one answers. */

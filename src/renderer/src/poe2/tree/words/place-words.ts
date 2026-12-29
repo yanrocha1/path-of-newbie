@@ -1,5 +1,4 @@
-import { toScreen, type Under, type WordBox, type WordRoom, type WordView } from './word-room'
-import type { TreePoint } from '../tree-scene'
+import type { Under, WordBox, WordRoom } from './word-room'
 
 /** From the edge of the point to its name, nearest first. */
 const APART = [7, 13, 22, 34, 48, 64, 82] as const
@@ -132,59 +131,6 @@ export function placeBeside(
         under.points * ON_POINT
       if (cost < least) {
         best = { box, apart, turn }
-        least = cost
-      }
-    }
-  }
-  return best
-}
-
-const STEP = 8
-const FROM_GROUP = 12
-
-/** The free place nearest to a group of points; null while none of them is in sight. */
-export function placeByGroup(
-  room: WordRoom,
-  view: WordView,
-  points: readonly TreePoint[],
-  half: { wide: number; tall: number },
-  /** Over no point, and no farther than this from the group. */
-  most = Infinity
-): WordBox | null {
-  const { seen } = room
-  const spots = points
-    .map((point) => toScreen(view, point))
-    .filter(({ x, y }) => x > seen.left && x < seen.right && y > seen.top && y < seen.bottom)
-  if (spots.length === 0) {
-    return null
-  }
-  const middle = {
-    x: spots.reduce((sum, { x }) => sum + x, 0) / spots.length,
-    y: spots.reduce((sum, { y }) => sum + y, 0) / spots.length
-  }
-  const far = (box: WordBox, { x, y }: { x: number; y: number }): number =>
-    Math.hypot(
-      Math.max(0, Math.abs(x - box.x) - half.wide),
-      Math.max(0, Math.abs(y - box.y) - half.tall)
-    )
-  const costOf = (box: WordBox, { own, rest, points: covered }: Under): number =>
-    Math.max(FROM_GROUP, Math.min(...spots.map((spot) => far(box, spot)))) +
-    far(box, middle) * 0.5 +
-    (own && ON_OWN) +
-    (rest && ON_REST) +
-    covered * ON_POINT
-  let best: WordBox | null = null
-  let least = Infinity
-  for (let y = seen.top + half.tall; y <= seen.bottom - half.tall; y += STEP) {
-    for (let x = seen.left + half.wide; x <= seen.right - half.wide; x += STEP) {
-      const box = { x, y, halfWide: half.wide, halfTall: half.tall }
-      const under = room.under(box, FROM_GROUP)
-      const isTooFar =
-        most < Infinity &&
-        (under?.points !== 0 || Math.min(...spots.map((spot) => far(box, spot))) > most)
-      const cost = under && !isTooFar ? costOf(box, under) : Infinity
-      if (cost < least) {
-        best = box
         least = cost
       }
     }

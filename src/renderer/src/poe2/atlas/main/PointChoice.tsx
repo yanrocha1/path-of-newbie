@@ -1,6 +1,7 @@
 import type { AtlasNode } from '../../../../../shared/poe2/atlas'
 import { useText } from '../../i18n/use-text'
 import { Button } from '../../system/Button'
+import { saysTheSame } from '../../system/says-the-same'
 import { choose, optionOf, reasonsOf } from './mark-point'
 import type { MainAtlas } from './use-main-atlas'
 
@@ -87,7 +88,8 @@ export function PointChoice(
       <ol className="po-options main-options" aria-label={t('atlasOptions')}>
         {shown.map((index) => {
           const option = node.options[index]!
-          const reason = reasonOf(index)
+          const own = reasonOf(index)
+          const reason = own && saysTheSame(own, [option.name, ...option.stats]) ? null : own
           return (
             <li key={option.id} aria-current={index === at || undefined}>
               <button
@@ -100,11 +102,11 @@ export function PointChoice(
               >
                 <b>{index + 1}</b>
                 <span>
-                  <span lang={option.name ? tree.language : undefined}>
+                  <span lang={option.name ? tree.textLanguage : undefined}>
                     {option.name || t('atlasOptionInGame', { n: index + 1 })}
                   </span>
                   {option.stats.map((line) => (
-                    <small key={line} lang={tree.language}>
+                    <small key={line} lang={tree.textLanguage}>
                       {line}
                     </small>
                   ))}

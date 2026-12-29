@@ -199,10 +199,9 @@
     "oldName": 1
   },
   "styles/poe2-own-goal.css": {
-    "colour": 2,
     "letter": 5,
     "space": 6,
-    "oldName": 5
+    "oldName": 3
   },
   "styles/poe2-panels.css": {
     "colour": 1,
@@ -227,8 +226,8 @@
   "styles/poe2-playing.css": {
     "colour": 10,
     "letter": 52,
-    "space": 50,
-    "shadow": 6,
+    "space": 45,
+    "shadow": 4,
     "oldName": 15
   },
   "styles/poe2-point-clicks.css": {
@@ -258,8 +257,8 @@
     "oldName": 5
   },
   "styles/poe2-sets.css": {
-    "colour": 7,
-    "letter": 10,
+    "colour": 6,
+    "letter": 9,
     "space": 6,
     "corner": 1,
     "shadow": 2,

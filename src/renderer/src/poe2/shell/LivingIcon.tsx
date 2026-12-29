@@ -1,5 +1,4 @@
 import { Icon, type IconName } from './Icon'
-import '../styles/poe2-symbols.css'
 
 /** Layers of light, unseen until the `[data-gesture]` around them has its turn. */
 export function SymbolLight(): React.JSX.Element {

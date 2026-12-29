@@ -4,7 +4,6 @@ import { structuredAgentSessionTargetForHost } from '@/runtime/native-chat/sessi
 import { LOCAL_EXECUTION_HOST_ID } from '../../../../shared/execution-host/execution-host'
 import { hasOutsideText, isFromOutside } from '../../../../shared/poe2/outside-text'
 import { useText } from '../i18n/use-text'
-import '../styles/poe2-access.css'
 
 const LOCAL = structuredAgentSessionTargetForHost(LOCAL_EXECUTION_HOST_ID)!
 /** Read once is enough for each conversation while the app is open. */

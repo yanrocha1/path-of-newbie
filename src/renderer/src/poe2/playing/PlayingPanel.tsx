@@ -29,10 +29,6 @@ import { useAfterHand } from './step-in-playing'
 import { useNewLevel, useNewPhase } from './use-new-phase'
 import { useRoomSize } from './use-room-size'
 import { usePointAhead } from './use-point-ahead'
-import '../styles/poe2-playing.css'
-import './playing-look.css'
-import './playing-look-wide.css'
-import './playing-look-standing.css'
 
 /** Only the worst of what is missing; the Build tab has the rest. */
 function Lack({ view, texts, act }: PlayingPart): React.JSX.Element | null {
@@ -113,7 +109,7 @@ export function PlayingPanel(
   const { view, texts, act, tree, art, copied, fallen } = props
   const { t } = texts
   const part = { view, texts, act }
-  const words = useWordsIn(view.gameLanguage)
+  const words = useWordsIn(view.gameLanguage, view.gameTexts)
   const data = useMemo(
     (): PlayingTreeData | null | undefined =>
       tree && { shown: inGameWords(tree, words), english: tree, art, words },

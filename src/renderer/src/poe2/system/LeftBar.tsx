@@ -2,8 +2,6 @@ import { useText } from '../i18n/use-text'
 import { Bot, type BotLook } from './Bot'
 import { IconButton, type Look } from './Button'
 import { NameTip } from './NameTip'
-import './common.css'
-import './side.css'
 
 /** A bot in the bar: its drawing, and the name the person gave it under the mouse. */
 export function BotButton(

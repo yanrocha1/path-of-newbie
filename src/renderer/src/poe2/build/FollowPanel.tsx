@@ -14,7 +14,6 @@ import {
   useFollowed,
   type BuildUpdated
 } from './followed-build'
-import '../styles/poe2-follow.css'
 
 export const TROUBLE_TEXT: Readonly<Record<FollowTrouble, TextKey>> = {
   gone: 'followGone',

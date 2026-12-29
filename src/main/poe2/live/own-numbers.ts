@@ -16,6 +16,7 @@ import { jewelsLeftOut } from './jewels-left-out'
 import { ownOnlyXml, progressAt, type Progress } from './own-only-xml'
 import type { EnteredAt } from '../../../shared/poe2/live/entered-at'
 import type { PassivePoints } from './passive-points'
+import type { SaidAttributes } from './own-attributes'
 import { putOn } from './put-on'
 
 export type OwnCharacter = {
@@ -28,6 +29,7 @@ export type OwnCharacter = {
   readonly penalty?: number | null
   /** The level they were when each point went in. */
   readonly enteredAt?: EnteredAt
+  readonly said?: SaidAttributes | null
 }
 
 const OF_FIRST: ReadonlySet<OwnSlot> = new Set(['Weapon 1', 'Weapon 2'])
@@ -137,6 +139,18 @@ export function ownNumbers(
         // The place of an unread one stays empty, and the screen says so.
         const { unread } = on
         stats = on.stats ?? stats
+        if (isAwaited()) {
+          return GAVE_WAY
+        }
+        const fitted = await engine.fitAttributes({
+          isWorn: true,
+          others: known
+            .filter(({ slot }) => !worn.some((one) => one.slot === slot))
+            .map(({ text }) => text),
+          ...own.said
+        })
+        stats = fitted.stats
+        const attributes = { ...fitted.fit, said: own.said != null }
         // Also when their weapons do not suit the main skill: another one of the build may.
         if (stats.phase.activeWeaponSet !== weaponSet || !shownNumbers(stats).damage) {
           if (isAwaited()) {
@@ -144,7 +158,7 @@ export function ownNumbers(
           }
           ;({ stats } = (await engine.recalc({ weaponSet })).data)
         }
-        return { stats, unread, withoutAscendancy, withSkills }
+        return { stats, unread, withoutAscendancy, withSkills, attributes }
       }
       let found = await measure(true)
       if (found === GAVE_WAY) {
@@ -157,7 +171,7 @@ export function ownNumbers(
           return found
         }
       }
-      const { stats, unread, withoutAscendancy, withSkills } = found
+      const { stats, unread, withoutAscendancy, withSkills, attributes } = found
       if (unread.length === worn.length) {
         return { status: 'not-calculated', reason: 'engine-error' }
       }
@@ -172,7 +186,8 @@ export function ownNumbers(
         unread,
         ...(jewels.length > 0 && { jewels }),
         withoutAscendancy,
-        progress
+        progress,
+        attributes
       }
     })
     return 'reason' in measured && !('status' in measured)
@@ -192,8 +207,8 @@ export function measuredOnce(measure: ReturnType<typeof ownNumbers>) {
     own: OwnCharacter,
     other: string | null = null
   ): Promise<OwnNumbers> => {
-    const { level, taken, className, pieces } = own
-    const of = JSON.stringify([buildId, stage, level, taken, className, pieces])
+    const { level, taken, className, pieces, said } = own
+    const of = JSON.stringify([buildId, stage, level, taken, className, pieces, said])
     const set = stage.weaponSet ?? 1
     const before = last[set]
     if (before?.of === of) {

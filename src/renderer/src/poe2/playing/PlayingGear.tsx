@@ -1,5 +1,6 @@
 import { useMemo, useRef } from 'react'
 import type { ItemSlot } from '../../../../shared/poe2/highlight-targets'
+import { isBothHands } from '../../../../shared/poe2/live'
 import type { PlayingPiece } from '../../../../shared/poe2/windows/playing'
 import { isAuthored } from '../game-tip/author-tip'
 import { AuthorMark } from '../game-tip/AuthorMark'
@@ -13,10 +14,12 @@ import type { PlayingPart } from './playing-part'
 import { isEmpty } from '../screens/Inventory'
 import { WeaponSets } from '../screens/WeaponSets'
 import { Leather } from '../system/Leather'
-import '../styles/poe2-gear.css'
-import '../styles/poe2-own-goal.css'
+import { PiecePlaces } from '../system/PiecePlaces'
 
 const BELT: readonly ItemSlot[] = ['lifeFlask', 'manaFlask', 'charm1', 'charm2', 'charm3']
+
+const hasBothHands = ({ pieces }: PlayingPart['view']): boolean =>
+  isBothHands(pieces.find(({ slot }) => slot === 'weapon')?.kind)
 
 function Piece({ view, piece, texts }: PlayingPart & { piece: PlayingPiece }): React.JSX.Element {
   const { t } = texts
@@ -25,6 +28,7 @@ function Piece({ view, piece, texts }: PlayingPart & { piece: PlayingPiece }): R
   const anchor = useTipAnchor(subject)
   const inBelt = BELT.includes(slot)
   const isOwn = view.board?.whose === 'own'
+  const isTaken = slot === 'offhand' && name === null && !wanted && hasBothHands(view)
   const isUnique = piece.rarity === 'unique' && !inBelt
   const figure = (
     <PieceFigure
@@ -39,13 +43,14 @@ function Piece({ view, piece, texts }: PlayingPart & { piece: PlayingPiece }): R
     <button
       type="button"
       data-place={slot}
-      className={[inBelt ? '' : `slot ${slot}`, piece.rarity ?? (wanted ? 'wanted' : 'empty')]
-        .join(' ')
-        .trim()}
+      className="po-piece"
+      style={inBelt ? undefined : { gridArea: slot }}
+      data-empty={name === null && !wanted ? '' : undefined}
+      data-taken={isTaken || undefined}
       data-swap={mark === 'swap' ? '' : undefined}
       data-gesture={isUnique ? 'unique' : undefined}
       aria-label={[
-        `${piece.place}: ${name ?? wanted ?? t(isOwn ? 'gearUnknown' : 'emptySlot')}`,
+        `${piece.place}: ${name ?? wanted ?? t(isTaken ? 'gearHandTaken' : isOwn ? 'gearUnknown' : 'emptySlot')}`,
         mark === 'swap' && name ? t('playMarkSwap') : null,
         piece.why,
         isAuthored(tip) ? t('authorTip') : null
@@ -54,7 +59,7 @@ function Piece({ view, piece, texts }: PlayingPart & { piece: PlayingPiece }): R
         .join('. ')}
       {...anchor}
     >
-      {inBelt ? <i>{figure}</i> : figure}
+      {figure}
       {isUnique ? <SymbolLight /> : null}
       {(mark === 'swap' && name) || mark === 'other' ? (
         <span
@@ -139,10 +144,9 @@ export function PlayingGear(props: PlayingPart): React.JSX.Element {
         label={texts.t(isOwn ? 'gearOwn' : view.board ? 'gearGoal' : 'playPieces')}
       >
         <BoardTop {...props} />
-        <div className="inventory">
+        <PiecePlaces belt={inBelt.length > 0 ? inBelt.map(pieceOf) : null}>
           {view.pieces.filter(({ slot }) => !BELT.includes(slot)).map(pieceOf)}
-        </div>
-        {inBelt.length > 0 ? <div className="flask-belt">{inBelt.map(pieceOf)}</div> : null}
+        </PiecePlaces>
       </Leather>
       {isOwn && view.board?.asksForMore && !view.unsaid?.pieces ? (
         <p className="pl-gear-more">{texts.t('gearCopyMore')}</p>

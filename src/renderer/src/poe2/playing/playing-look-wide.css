@@ -1,5 +1,5 @@
 /* Jogando in a wide window: the tree is the whole screen, and the rest lies over it. */
-@container playing (min-width: 621px) and (min-aspect-ratio: 1 / 1) {
+@container playing (min-width: 721px) and (min-aspect-ratio: 1 / 1) {
   .poe2 .pl-tools > .pl-tool {
     background: none;
   }
@@ -37,9 +37,8 @@
     mask-composite: intersect;
     pointer-events: none;
   }
-  /* The dark of the page under the words, and towards the edges. */
+  /* The dark of the page towards the edges. */
   .poe2 .pl-panel::before {
-    --veil: color-mix(in srgb, var(--poe2-background) 82%, transparent);
     --none: color-mix(in srgb, var(--poe2-background) 0%, transparent);
     content: '';
     position: absolute;
@@ -47,12 +46,6 @@
     inset: 0;
     background:
       linear-gradient(var(--poe2-background), var(--none) calc(var(--poe2-unit) * 7.5)),
-      radial-gradient(
-        calc(var(--poe2-unit) * 42) calc(var(--poe2-unit) * 20) at
-          calc(var(--start) + var(--poe2-unit) * 13) calc(var(--poe2-unit) * 11),
-        var(--veil) 35%,
-        var(--none)
-      ),
       linear-gradient(0deg, var(--poe2-background), var(--none) calc(var(--poe2-unit) * 12)),
       linear-gradient(
         270deg,
@@ -75,6 +68,7 @@
     );
   }
   .poe2 .pl-panel > .pl-top {
+    position: relative;
     z-index: 3;
     display: flex;
     grid-area: 1 / 1;
@@ -86,8 +80,18 @@
     max-width: 100%;
     min-height: 0;
     padding: 0;
-    text-shadow: var(--poe2-shadow-words);
+    text-shadow: var(--poe2-shadow-line);
     /* A drag of the tree begins anywhere around the words. */
+    pointer-events: none;
+  }
+  /* One dark for the whole column of words, as tall as they are: no line has another of its own. */
+  .poe2 .pl-panel > .pl-top::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: calc(-1 * var(--poe2-space-5));
+    background: color-mix(in srgb, var(--poe2-background) 86%, transparent);
+    filter: blur(calc(var(--poe2-unit) * 1.75));
     pointer-events: none;
   }
   .poe2 .pl-top :is(button, input, a, [title]) {
@@ -146,13 +150,15 @@
   .poe2 .pl-top > .pl-progress {
     margin-top: var(--poe2-space-3);
   }
-  /* It may stand below the dark under the words, over lit points. */
   .poe2 .pl-top .pl-time {
-    margin: 0 0 0 calc(var(--poe2-space-2) * -1);
-    padding: var(--poe2-space-1) var(--poe2-space-2);
-    border-radius: var(--poe2-corner);
-    background: color-mix(in srgb, var(--poe2-background) 82%, transparent);
+    margin: var(--poe2-space-1) 0 0;
     color: var(--poe2-muted);
+  }
+  /* However many lines the numbers have, what is right over them follows. */
+  .poe2 .pl-panel {
+    --over-numbers: calc(
+      var(--edge) + var(--numbers, var(--poe2-unit) * 6) + max(12.5px, var(--poe2-unit))
+    );
   }
   .poe2 .pl-panel > .pl-numbers {
     z-index: 3;
@@ -173,26 +179,53 @@
     pointer-events: auto;
   }
   .poe2 .pl-side > .pl-gear {
-    flex: 0 1 calc(var(--poe2-unit) * 27.25);
+    flex: 0 1 calc(var(--poe2-unit) * 25);
     order: 9;
     height: auto;
-    min-height: calc(var(--poe2-unit) * 13);
+    min-height: calc(var(--poe2-unit) * 17);
     max-height: none;
   }
+  .poe2 .pl-side > .pl-gear:has(.po-belt) {
+    flex-basis: calc(var(--poe2-unit) * 30);
+    min-height: calc(var(--poe2-unit) * 21);
+  }
+  /* What is said over the pieces takes nothing from them. */
+  .poe2 .pl-side > .pl-gear:has(.po-belt):has(> .pl-gear-top > p) {
+    flex-basis: calc(var(--poe2-unit) * 37);
+  }
+  /* The pieces give way before the answer about an item does. */
+  .poe2 .pl-side:is(:has(> .pl-copied > .copied-item), :has(.copied-found)) > .pl-gear {
+    flex-shrink: 100000;
+    min-height: calc(var(--poe2-unit) * 13);
+  }
   .poe2 .pl-side > :is(.pl-unsaid, .pl-lack, .pl-gear-more, .copied-many) {
+    position: relative;
+    z-index: 0;
     padding: var(--poe2-space-1) var(--poe2-space-2);
-    border-radius: var(--poe2-corner);
+  }
+  /* Over the painting, with no edge to be seen. */
+  .poe2 .pl-side > :is(.pl-unsaid, .pl-lack, .pl-gear-more, .copied-many)::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: 0;
     background: var(--poe2-behind-words);
+    filter: blur(var(--poe2-space-2));
   }
   .poe2 .pl-panel .pl-tools.pl-tools {
     z-index: 3;
     right: calc(var(--edge) + var(--pieces) + var(--poe2-unit) * 0.75);
-    bottom: calc(var(--poe2-unit) * 8);
+    bottom: var(--over-numbers);
     left: auto;
     display: flex;
     flex-direction: column-reverse;
     gap: var(--poe2-space-1);
     max-width: none;
+  }
+  /* On the left of those buttons, over the last numbers. */
+  .poe2 .pl-panel .pl-sets {
+    right: calc(var(--edge) + var(--pieces) + var(--poe2-unit) * 1.5 + var(--poe2-press));
+    bottom: var(--over-numbers);
   }
   .poe2 .pl-zoom {
     flex-direction: column-reverse;
@@ -212,20 +245,18 @@
   .poe2 .pl-panel .point-clicked {
     z-index: 3;
     right: calc(var(--edge) + var(--pieces));
-    bottom: calc(var(--poe2-unit) * 8);
+    bottom: var(--over-numbers);
     align-items: end;
+  }
+  /* Over the key of the sets, which keeps its place. */
+  .poe2 .pl-panel:has(.pl-sets) .point-clicked {
+    margin-bottom: calc(var(--poe2-press) * 2 + var(--poe2-space-1) * 4);
   }
   .poe2 :is(.pl-level, .pl-opened) {
     z-index: 3;
     top: auto;
-    bottom: calc(var(--poe2-unit) * 8);
+    bottom: var(--over-numbers);
     left: var(--start);
-  }
-  /* Over the line that the numbers may have on top of them. */
-  .poe2
-    .pl-panel.pl-panel:has(.pl-numbers > :is(p, b))
-    :is(.pl-level, .pl-opened, .point-clicked, .pl-tools.pl-tools) {
-    bottom: calc(var(--poe2-unit) * 10.75);
   }
 }
 /* No room for the symbols beside the words. */
@@ -235,12 +266,12 @@
   }
 }
 /* The conversation is open: everything keeps its place, a little closer. */
-@container playing (min-width: 621px) and (max-width: 1100px) and (min-aspect-ratio: 1 / 1) {
+@container playing (min-width: 721px) and (max-width: 1100px) and (min-aspect-ratio: 1 / 1) {
   .poe2 .talking .pl-panel.pl-panel {
     --pieces: calc(var(--poe2-unit) * 24);
   }
 }
-@container playing (min-width: 621px) and (min-aspect-ratio: 1 / 1) {
+@container playing (min-width: 721px) and (min-aspect-ratio: 1 / 1) {
   .poe2 .talking .pl-panel > .class-art {
     right: calc(var(--poe2-unit) * -9);
     width: calc(var(--poe2-unit) * 62);
@@ -261,9 +292,18 @@
     padding-left: calc(var(--poe2-unit) * 0.55);
   }
 }
+/* The second screen made small: its eight numbers keep their room. */
+@container playing (min-width: 721px) and (max-width: 900px) and (min-aspect-ratio: 1 / 1) {
+  .poe2.second-view .pl-panel.pl-panel {
+    --pieces: calc(var(--poe2-unit) * 24);
+  }
+  .poe2.second-view .pl-numbers dl > div {
+    padding-left: calc(var(--poe2-unit) * 0.55);
+  }
+}
 /* The answer about a copied item takes the column: only the way back to the pieces is left. */
-@container playing (min-width: 621px) and (max-height: 700px) and (min-aspect-ratio: 1 / 1) {
-  .poe2 .pl-side:has(.copied-found) > .pl-gear {
+@container playing (min-width: 721px) and (max-height: 700px) and (min-aspect-ratio: 1 / 1) {
+  .poe2 .pl-side:has(.copied-found) > .pl-gear.pl-gear.pl-gear {
     flex: none;
     min-height: 0;
   }
@@ -271,8 +311,18 @@
     display: none;
   }
 }
+/* Under a notice, what the level changed does the same. */
+@container playing (min-width: 721px) and (max-height: 500px) and (min-aspect-ratio: 1 / 1) {
+  .poe2 .pl-side:has(.pl-level) > .pl-gear.pl-gear.pl-gear {
+    flex: none;
+    min-height: 0;
+  }
+  .poe2 .pl-side:has(.pl-level) > .pl-gear > :not(.pl-gear-top, .po-engraving) {
+    display: none;
+  }
+}
 /* Beside the conversation what opens is narrow, and the next point stands on its right. */
-@container playing (min-width: 621px) and (max-width: 900px) and (min-aspect-ratio: 1 / 1) {
+@container playing (min-width: 721px) and (max-width: 900px) and (min-aspect-ratio: 1 / 1) {
   .poe2 .talking :is(.pl-level, .pl-opened) {
     width: min(
       100% - var(--start) - var(--edge) - var(--pieces) - var(--poe2-unit) - 176px,

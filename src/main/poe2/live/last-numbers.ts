@@ -4,10 +4,12 @@ import path from 'node:path'
 import type { Poe2CalculatedStats } from '../../../shared/poe2/engine'
 import type { LastOwnNumbers, WeaponSet, WornPiece } from '../../../shared/poe2/live'
 import { isJewelSlot, isOwnSlot } from '../../../shared/poe2/live/own-pieces'
+import type { SaidAttributes } from './own-attributes'
 import { readText, writeWhole } from '../saved-data/held-files'
 
 const FILE = 'poe2-last-numbers.json'
-const VERSION = 1
+/** Before the second the points of any attribute counted as nothing. */
+const VERSION = 2
 /** Both sets of weapons of a few characters. */
 const MOST = 12
 
@@ -17,11 +19,12 @@ export type NumbersOwner = {
   readonly build: string
   readonly xml: string | null
   readonly pieces: readonly WornPiece[]
+  readonly said?: SaidAttributes | null
 }
 type Kept = { readonly whose: string; readonly of: string; readonly numbers: LastOwnNumbers }
 
 type Part = 'resources' | 'attributes' | 'defences' | 'regeneration' | 'offence'
-const PARTS: { readonly [P in Part]: readonly (keyof Poe2CalculatedStats[P])[] } = {
+const PARTS: { readonly [P in Part]: readonly Exclude<keyof Poe2CalculatedStats[P], 'most'>[] } = {
   resources: ['life', 'energyShield', 'mana', 'spirit', 'spiritReserved', 'spiritUnreserved'],
   attributes: ['str', 'dex', 'int', 'reqStr', 'reqDex', 'reqInt'],
   defences: [
@@ -123,6 +126,13 @@ const isJewel = (raw: unknown): boolean =>
   isListOf(raw.lines, isText) &&
   isOneOf(raw.what, 'whole', 'around', 'lines')
 
+const isAttributes = (raw: unknown): boolean =>
+  raw === undefined ||
+  (isRecord(raw) &&
+    isNumber(raw.free) &&
+    hasNumbers(raw.fixed, ['str', 'dex', 'int']) &&
+    typeof raw.said === 'boolean')
+
 const isKnown = (raw: unknown): boolean =>
   isRecord(raw) &&
   raw.status === 'calculated' &&
@@ -131,7 +141,8 @@ const isKnown = (raw: unknown): boolean =>
   isListOf(raw.unread, (one) => isText(one) && isOwnSlot(one)) &&
   (raw.jewels === undefined || isListOf(raw.jewels, isJewel)) &&
   typeof raw.withoutAscendancy === 'boolean' &&
-  isOneOf(raw.progress, 'start', 'unknown', 'end')
+  isOneOf(raw.progress, 'start', 'unknown', 'end') &&
+  isAttributes(raw.attributes)
 
 const isKept = (raw: unknown): raw is Kept =>
   isRecord(raw) && isText(raw.whose) && isText(raw.of) && isKnown(raw.numbers)
@@ -162,7 +173,7 @@ export function lastNumbersBook(folder: string) {
   }
   const marks = (owner: NumbersOwner, weaponSet: WeaponSet) => ({
     whose: markOf([owner.character, weaponSet]),
-    of: markOf([owner.build, owner.xml, owner.pieces])
+    of: markOf([owner.build, owner.xml, owner.pieces, owner.said ?? null])
   })
   return {
     of: (owner: NumbersOwner, weaponSet: WeaponSet): Promise<LastOwnNumbers | null> =>

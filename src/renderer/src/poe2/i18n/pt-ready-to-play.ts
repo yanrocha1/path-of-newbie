@@ -13,7 +13,8 @@ export const ptReadyToPlay = {
     'Ctrl+C no item diz, por cima do jogo, se ele serve. Outro texto copiado é ignorado.',
   readyValue: 'Diz quanto vale o item copiado. Vai só o item ao site oficial, nunca a sua conta.',
   readyFilter: 'Destaca no chão o que a build procura. Cria só o arquivo do app; o seu não muda.',
-  readyPictures: 'Gemas e peças com a arte do jogo, baixada do site oficial quando aparece.',
+  readyPictures:
+    'Gemas e peças com a arte do jogo, baixada do site oficial ou da PoE2 Wiki quando aparece.',
   readyFilterHow: 'No jogo, escolha uma vez só: Opções > Jogo > Filtro de itens > {name}.',
   readyFilterOver:
     'Por cima do seu {under}. No jogo, uma vez: Opções > Jogo > Filtro de itens > {name}.',

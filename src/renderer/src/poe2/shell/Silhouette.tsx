@@ -1,7 +1,6 @@
 import type { ItemKind } from '../build/item-look'
 import { ItemIcon } from './ItemIcon'
 import { SILHOUETTES, type Layer, type Metal, type Silhouette as Shape } from './silhouette-shapes'
-import '../styles/poe2-silhouettes.css'
 
 const isDrawn = (kind: ItemKind): kind is keyof typeof SILHOUETTES => kind in SILHOUETTES
 

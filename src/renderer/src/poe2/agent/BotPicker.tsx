@@ -3,7 +3,6 @@ import type { AgentFaceId } from '../../../../shared/poe2/player'
 import { useText } from '../i18n/use-text'
 import { Bot } from '../system/Bot'
 import { FACES } from './bot-look'
-import './bot-picker.css'
 
 /** The eight bots; each moves under the mouse and the keyboard. */
 export function BotPicker(props: {

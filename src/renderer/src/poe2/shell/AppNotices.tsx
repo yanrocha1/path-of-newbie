@@ -38,7 +38,6 @@ import { useShellPlace } from './shell-place'
 import { StatusNotice } from './StatusNotice'
 import { useChatVisible } from './use-chat-visible'
 import { useRoomToRead } from './use-room-to-read'
-import '../styles/poe2-room-to-read.css'
 
 function Offline(): React.JSX.Element | null {
   const { t } = useText()

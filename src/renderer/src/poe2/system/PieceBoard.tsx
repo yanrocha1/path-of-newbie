@@ -3,9 +3,8 @@ import { useText } from '../i18n/use-text'
 import { Icon } from '../shell/Icon'
 import { Choice } from './Choice'
 import { Leather } from './Leather'
+import { PiecePlaces } from './PiecePlaces'
 import { PieceFrame, type PieceFrameProps } from './PieceFrame'
-import './common.css'
-import './pieces.css'
 
 export type BoardPiece = PieceFrameProps & { slot: ItemSlot }
 
@@ -17,22 +16,22 @@ const IN_A_ROW: ReadonlySet<ItemSlot> = new Set([
   'charm3'
 ])
 
-/** The pieces, always in these four columns, inside a `Leather`. Flasks and charms, when given,
- *  get a lower row of their own. */
+/** The pieces where the game has them, inside a `Leather`, with flasks and charms under them. */
 export function PieceBoard(props: {
   label: string
   pieces: readonly BoardPiece[]
 }): React.JSX.Element {
   const place = ({ slot, ...piece }: BoardPiece): React.JSX.Element => (
-    <li key={slot} style={IN_A_ROW.has(slot) ? undefined : { gridArea: slot }}>
+    <span key={slot} data-place={slot} style={IN_A_ROW.has(slot) ? undefined : { gridArea: slot }}>
       <PieceFrame {...piece} />
-    </li>
+    </span>
   )
   const low = props.pieces.filter(({ slot }) => IN_A_ROW.has(slot))
   return (
     <div className="po-board" role="group" aria-label={props.label}>
-      <ul>{props.pieces.filter(({ slot }) => !IN_A_ROW.has(slot)).map(place)}</ul>
-      {low.length > 0 ? <ul data-low>{low.map(place)}</ul> : null}
+      <PiecePlaces belt={low.length > 0 ? low.map(place) : null}>
+        {props.pieces.filter(({ slot }) => !IN_A_ROW.has(slot)).map(place)}
+      </PiecePlaces>
     </div>
   )
 }

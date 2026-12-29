@@ -1,6 +1,5 @@
 import { useText } from '../i18n/use-text'
 import { Icon } from '../shell/Icon'
-import '../styles/poe2-copied-list.css'
 import { openCopiedList, useCopiedList } from './copied-list-store'
 
 /** From the item copied last to all of them. It stays once the card of that one is closed. */

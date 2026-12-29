@@ -182,7 +182,7 @@ export function TreeMap(props: TreeMapProps): React.JSX.Element {
           seen: over.free,
           tools: null,
           pieces: null,
-          painting: null,
+          sets: null,
           isBeside: false
         })
       const whole = camera.now
@@ -326,7 +326,7 @@ export function TreeMap(props: TreeMapProps): React.JSX.Element {
         besideBox.current = box
       })}
       {props.news}
-      {words.seals}
+      {words.layer}
       <MapZoom
         onCloser={() => zoom(ZOOM_STEP)}
         onFarther={() => zoom(1 / ZOOM_STEP)}

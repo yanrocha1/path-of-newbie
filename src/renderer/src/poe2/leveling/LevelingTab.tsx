@@ -19,7 +19,6 @@ import { StepHead } from './StepHead'
 import { useLevelingWords } from './step-words'
 import { useRoadHand } from './use-road-hand'
 import { ViewSwitch } from './ViewSwitch'
-import './leveling-look.css'
 
 function Empty(): React.JSX.Element {
   const { t } = useText()

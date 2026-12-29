@@ -11,6 +11,8 @@ const FONT = "'Poe2 Inter', Arial, sans-serif"
 const TITLE_FONT = "'Poe2 Lora', Georgia, serif"
 /** How far the light of the next point goes, in the shorter side of the map. */
 const LIGHT_REACH = 0.32
+/** And that of one pointed at in the column, in pixels. */
+const SPOT_REACH = 56
 
 type Colors = {
   readonly ground: string
@@ -33,6 +35,8 @@ export type MainMarks = {
   /** In the column. */
   readonly open: number | null
   readonly under: number | null
+  /** Pointed at in the column: with a light of its own, to be found from afar. */
+  readonly spotted: number | null
   /** The next one is drawn by who asked, with `drawNextMain`. */
   readonly isNextApart?: boolean
 }
@@ -264,13 +268,17 @@ export function drawMain(
 function drawOne(pen: Pen, one: Drawn, isFar: boolean, marks: MainMarks): readonly WordBox[] {
   const { point, half } = one
   let number: WordBox | null = null
+  const isSpotted = point.node.id === marks.spotted
+  if (isSpotted) {
+    drawLight(pen, one.at, Math.max(SPOT_REACH, half * 3))
+  }
   if (isFar) {
     drawDot(pen, one)
   } else {
     drawPoint(pen, one)
     number = drawOrder(pen, one)
   }
-  if (point.node.id === marks.open || point.node.id === marks.under) {
+  if (point.node.id === marks.open || point.node.id === marks.under || isSpotted) {
     outline(pen, one, point.planned === 'next' ? half * 1.15 + 4 : half + 4)
     pen.context.strokeStyle = pen.colors.words
     pen.context.lineWidth = 1.8

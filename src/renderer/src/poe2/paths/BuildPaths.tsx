@@ -12,8 +12,6 @@ import { PathComparison } from './ComparePaths'
 import { PathChangeList } from './PathChangeList'
 import { followPath, type NotFollowed } from './path-store'
 import { pathTitle, sinceSaid } from './path-words'
-import '../styles/poe2-before-after.css'
-import '../styles/poe2-paths.css'
 
 /** Null until read; what is not read stays as it was. */
 function usePathsOf(build: string): readonly BuildPath[] | null {

@@ -1,4 +1,4 @@
-import { EyeOff, Flame, Gamepad2, Languages, Timer } from 'lucide-react'
+import { BookOpenText, EyeOff, Flame, Gamepad2, Languages, Timer } from 'lucide-react'
 import { CampaignSetting } from '../../atlas/CampaignSetting'
 import { useMissingGameTexts } from '../../game-tip/use-game-words'
 import { useText } from '../../i18n/use-text'
@@ -14,7 +14,7 @@ import { SettingGroup, SettingRow } from '../../system/Settings'
 
 export function GeneralPage(): React.JSX.Element {
   const { t } = useText()
-  const { language, gameLanguage, spoilers, lastMap } = usePoe2Preferences()
+  const { language, gameLanguage, gameTexts, spoilers, lastMap } = usePoe2Preferences()
   const isMissing = useMissingGameTexts()
   return (
     <>
@@ -47,6 +47,19 @@ export function GeneralPage(): React.JSX.Element {
             options={[
               { value: 'pt', name: 'Português do Brasil' },
               { value: 'en', name: 'English' }
+            ]}
+          />
+        </SettingRow>
+        <SettingRow symbol={BookOpenText} name={t('gameTexts')} text={t('gameTextsText')}>
+          <Pick
+            label={t('gameTexts')}
+            value={gameTexts}
+            onChange={(value) =>
+              updatePreferences({ gameTexts: value === 'game' ? 'game' : 'app' })
+            }
+            options={[
+              { value: 'app', name: t('gameTextsApp') },
+              { value: 'game', name: t('gameTextsGame') }
             ]}
           />
         </SettingRow>

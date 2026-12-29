@@ -31,17 +31,19 @@ It works without any AI. If you want one, pick a bot and give it a name. It wait
 
 | Part              | What you get                                                                                                                                          |
 | ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Playing**       | Your next passive point, the gear you wear with its numbers, and how much is left to finish the build. In the endgame, how your last map went.        |
+| **Playing**       | Your next passive point, the gear you wear with its numbers, and how much is left to finish the build. Press a weapon set and the map goes to its points. In the endgame, how your last map went.        |
 | **Leveling**      | The campaign step by step: what to pick up, when to change gear and gems. No spoilers until you ask for them.                                         |
-| **Build**         | What you wear and the goal, kept apart, for both weapon sets. Your numbers, from the Path of Building engine, show as soon as you open the app.       |
-| **Tree**          | The path of the build, with each weapon set in its own color and shape. One click puts it in the tree planner inside the game, and the app keeps it up to date. |
+| **Build**         | What you wear and the goal, laid out like the inventory in the game, for both weapon sets. Your numbers, from the Path of Building engine, show as soon as you open the app. Your attributes are an estimate until you type the ones the game shows.       |
+| **Tree**          | The path of the build, with each weapon set in its own color and shape, and a list of every named point still to come. One click puts it in the tree planner inside the game, and the app keeps it up to date. |
 | **Item copy**     | Press Ctrl+C on an item in the game. A card tells you if it beats what you wear, even if it is another type of weapon, and what people ask for it.    |
-| **Atlas**         | The main tree is a map you drag and zoom. It shows the next point and which option to pick. Breach, Delirium, Ritual and the others have routes too.  |
+| **Atlas**         | The main tree is a map you drag and zoom. It shows the next point, which option to pick and all that comes after. Breach, Delirium, Ritual and the others have routes too.  |
 | **What to improve** | What to buy first and how much to pay at most. The links open the trade site in your browser.                                                         |
 | **Item filter**   | A filter on top of the newest NeverSink that also shows what your build is looking for. The app warns you if the game has another one loaded.         |
 | **Over the game** | A small card and an optional window for your second screen.                                                                                           |
 
 The app follows the game by reading the log file the game writes on your PC. The points you take in the passive tree and in the Atlas mark themselves. So do the campaign's point rewards, if your game is in English. You can turn this off. All your characters in the same league share one Atlas.
+
+The app speaks English and Portuguese. Names of items, gems and points stay in the language of your game, so you find them there. What they do comes in the language of the app, or in English if you prefer. Search finds a point in either language.
 
 <table>
   <tr>
@@ -50,14 +52,14 @@ The app follows the game by reading the log file the game writes on your PC. The
       <b>Leveling</b><br>One step at a time, with places hidden until you ask.
     </td>
     <td width="50%" valign="top">
-      <img src="docs/path-of-newbie/visual/readme/build.webp" alt="The Build tab, with the gear you wear in weapon set 1 and what the build asks for in the chosen slot"><br>
-      <b>Build</b><br>What you wear, what the build asks for, and the arrows on what is left to change.
+      <img src="docs/path-of-newbie/visual/readme/build.webp" alt="The Build tab, with the gear you wear laid out like the inventory in the game, and what the build asks for in the chosen slot"><br>
+      <b>Build</b><br>The places of the game's inventory, with a mark on what is left to change.
     </td>
   </tr>
   <tr>
     <td width="50%" valign="top">
       <img src="docs/path-of-newbie/visual/readme/tree.webp" alt="The Tree tab, with the points of each weapon set in its own color and shape"><br>
-      <b>Tree</b><br>An indigo diamond marks weapon set 1, an old gold hexagon marks weapon set 2.
+      <b>Tree</b><br>An indigo diamond marks weapon set 1, an old gold hexagon marks weapon set 2. The points to come are listed beside the map.
     </td>
     <td width="50%" valign="top">
       <img src="docs/path-of-newbie/visual/readme/atlas.webp" alt="The Atlas tab, with the main tree as a map and the next point marked"><br>
@@ -129,6 +131,7 @@ The project documents are in Portuguese for now:
 - [Orca](https://github.com/stablyai/orca) v1.4.309, by Lovecast Inc. This app is a fork of it.
 - [Path of Building Community for PoE 2](https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2), the engine behind every number.
 - [NeverSink's filter](https://github.com/NeverSinkDev/NeverSink-Filter-for-PoE2), the base of the item filter.
+- [PoE2 Wiki](https://www.poe2wiki.net), where some of the game's pictures come from. The art belongs to Grinding Gear Games.
 
 Everything else we use is in [CREDITS](CREDITS.md).
 
@@ -147,7 +150,7 @@ This is a non-commercial fan project. It is not affiliated with or endorsed by G
 
 <br>
 
-O Path of Newbie é um app grátis de Windows para quem gosta de Path of Exile 2 e se perde nele. Você traz a sua build e ele diz qual é o próximo ponto da árvore, o que fazer na campanha e se o item que você copiou serve. Os pontos que você pega no jogo, na árvore e no Atlas, se marcam sozinhos, e um clique leva a build para o planejador da árvore dentro do jogo. Funciona sem IA nenhuma; ela é um extra.
+O Path of Newbie é um app grátis de Windows para quem gosta de Path of Exile 2 e se perde nele. Você traz a sua build e ele diz qual é o próximo ponto da árvore, o que fazer na campanha e se o item que você copiou serve. Os pontos que você pega no jogo, na árvore e no Atlas, se marcam sozinhos, e um clique leva a build para o planejador da árvore dentro do jogo. Os nomes ficam no idioma do seu jogo e a explicação sai em português. Funciona sem IA nenhuma; ela é um extra.
 
 - **[Baixar para Windows](https://github.com/yanrocha1/path-of-newbie-instalador/releases/latest/download/PathOfNewbie-Setup.exe)**
 - **Rodar o código:** [Como começar](docs/path-of-newbie/COMECAR.md)

@@ -1,6 +1,3 @@
-import './common.css'
-import './bots.css'
-
 /** A drawing of the app, SVG or WebP. One that moves has six frames side by side in the same file,
  *  all of the same width; the first is the one at rest. */
 export type Art = { image: string; moves?: boolean }

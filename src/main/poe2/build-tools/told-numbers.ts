@@ -166,6 +166,14 @@ export function shortOf(measured: MeasuredBuild): readonly string[] {
   const unknown = notCountedOf(measured)
   return [
     ...(lacks.length > 0 ? [`It is short of ${lacks.join(', ')} for what it uses.`] : []),
+    ...(attributes.most &&
+    (['str', 'dex', 'int'] as const).some(
+      (one) => (attributes.most?.[one] ?? 0) > (attributes[one] ?? 0)
+    )
+      ? [
+          'The attributes are an estimate: nobody told what each "+5 to any attribute" passive was set to.'
+        ]
+      : []),
     ...(unknown.length > 0
       ? [`The engine does not know these, so no number counts them: ${unknown.join(', ')}.`]
       : [])

@@ -1,3 +1,4 @@
+import type { ShownGemTips } from '../build/shown-pieces'
 import type { Poe2Build } from '../../../../shared/poe2/build'
 import type { BuildSelection } from '../../../../shared/poe2/build/build-view'
 import { gemOfGroup, mainGroupOf } from '../../../../shared/poe2/build/main-gem'
@@ -38,3 +39,8 @@ export function skillChange(
     goesOut: has.filter((name) => !wants.includes(name))
   }
 }
+
+export const exampleSkill = (gem: ShownGemTips | undefined): MainSkill | null =>
+  gem
+    ? { name: gem.english, level: gem.level, supports: gem.supports.map((one) => one.english) }
+    : null

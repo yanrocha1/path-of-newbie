@@ -1,7 +1,5 @@
 import { useText } from '../i18n/use-text'
 import { Icon } from '../shell/Icon'
-import './common.css'
-import './path.css'
 
 export type Phase = {
   /** The levels in words, and how many they are: how long it is in the ruler. */

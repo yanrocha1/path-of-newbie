@@ -193,6 +193,7 @@ const QUIET: Main = {
     onChanged: never,
     numbers: async () => ({ status: 'not-calculated', reason: 'not-known' }),
     lastNumbers: async () => null,
+    sayAttributes: async () => true,
     numbersWith: async () => ({ status: 'not-calculated' as const, reason: 'not-known' as const }),
     ahead: async () => null,
     whereToGet: async () => ({ of: null, rows: [] }),

@@ -286,3 +286,13 @@
 .poe2 .shell:has(.pl-over) > main {
   z-index: 7;
 }
+/* A window this narrow is only a small monitor (least-size.ts), and it is low too: the map screens
+   are made taller than wide, which stands one thing under the other, and the page rolls. */
+@container app (max-width: 760px) {
+  .poe2 .content:has(> :is(.pl-room, .mr-room)) {
+    overflow: hidden auto;
+  }
+  .poe2 .content > :is(.pl-room, .mr-room) {
+    height: max(100%, 101vw);
+  }
+}

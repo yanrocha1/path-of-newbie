@@ -2,8 +2,6 @@ import type { ComponentProps } from 'react'
 import { useText } from '../i18n/use-text'
 import { Icon, type IconName } from '../shell/Icon'
 import { NameTip } from './NameTip'
-import './common.css'
-import './press.css'
 
 /** Only the catalogue sets it, to show a state that needs a mouse or a finger. */
 export type Look = { 'data-look'?: 'hover' | 'press' | 'focus' }

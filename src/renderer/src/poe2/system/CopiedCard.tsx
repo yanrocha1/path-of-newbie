@@ -3,9 +3,6 @@ import { useText } from '../i18n/use-text'
 import { Icon } from '../shell/Icon'
 import { IconButton } from './Button'
 import { Engraving } from './Engraving'
-import './common.css'
-import './pieces.css'
-import './path.css'
 
 /** What the app says of the item just copied, over the game: its price, then whether to use it. */
 export function CopiedCard(props: {

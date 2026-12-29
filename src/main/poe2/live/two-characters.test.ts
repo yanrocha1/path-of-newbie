@@ -84,10 +84,9 @@ const engine = {
   swapItem: async ({ slot, raw }: { slot: string; raw: string }) => ({
     data: { stats: null, put: swapped.push(`${slot}: ${headOfItem(raw).name}`) }
   }),
-  swapItems: async (pieces: readonly { slot: string; raw: string }[]) => {
-    await Promise.all(pieces.map(engine.swapItem))
-    return { stats: null, unread: [] }
-  },
+  swapItems: (pieces: readonly { slot: string; raw: string }[]): Promise<object> =>
+    Promise.all(pieces.map(engine.swapItem)).then(() => ({ stats: null, unread: [] })),
+  fitAttributes: vi.fn(),
   read: async () => {
     await whileMeasuring()
     return { judged: {} }

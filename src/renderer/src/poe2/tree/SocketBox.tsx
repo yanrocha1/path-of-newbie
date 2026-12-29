@@ -7,7 +7,6 @@ import { Icon } from '../shell/Icon'
 import { inSight, type Part } from './in-sight'
 import type { Camera, Size } from './tree-camera'
 import type { TreePoint } from './tree-scene'
-import '../styles/poe2-sockets.css'
 
 type SocketParts = {
   readonly jewels: PlayingJewels

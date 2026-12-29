@@ -8,6 +8,9 @@ const RANGE = /(\d[\d.,]*%?) (?:to|a) (\d[\d.,]*%?)/g
 const TIES = /^(?:(?:to|of|de|em|ao|à)\s+)+/i
 /** Left out of a name while nothing else in the two pieces has the same one. */
 const SCALES = /^increased\s+/i
+const SCALES_AFTER = /\s+aumentad[oa]s? em …$/i
+/** Portuguese ties a range on both sides: "de 18 a 33 de dano". */
+const RANGE_IN_NAME = /(?:\bde )?\d[\d.,]*%?–\d[\d.,]*%? (?:de )?/
 /** 1,200 and 1.200 are both a thousand and two hundred; 1,2 and 1.2 are not. */
 const THOUSANDS = /^[1-9]\d{0,2}(?:([.,])\d{3})(?:\1\d{3})*(?!\d)/
 
@@ -27,14 +30,14 @@ function amountOf(value: string): number {
 }
 
 const kindOf = (value: string): Read['kind'] => (value.includes('%') ? 'percent' : 'fixed')
-const capital = (words: string): string => words[0]!.toUpperCase() + words.slice(1)
+const capital = (words: string): string => words.slice(0, 1).toUpperCase() + words.slice(1)
 
 /** A line of the game as a name and its number. With none, or with several, the name is the line. */
 export function readLine(line: string): Read {
   const plain = line.replace(RANGE, '$1–$2')
   const range = /(\d[\d.,]*%?)–(\d[\d.,]*%?)/.exec(plain)
   if (range) {
-    const name = plain.replace(`${range[0]} `, '')
+    const name = capital(plain.replace(RANGE_IN_NAME, '')) || plain
     return {
       name,
       short: name,
@@ -50,7 +53,8 @@ export function readLine(line: string): Read {
   }
   if (!plain.startsWith(only)) {
     const name = plain.replace(only, '…')
-    return { name, short: name, kind: kindOf(only), value: only, amount: amountOf(only) }
+    const short = name.replace(SCALES_AFTER, '') || name
+    return { name, short, kind: kindOf(only), value: only, amount: amountOf(only) }
   }
   const rest = plain.slice(only.length).trim().replace(TIES, '')
   const name = rest ? capital(rest) : line

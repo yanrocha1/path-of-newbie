@@ -80,59 +80,18 @@
   .pl-map.with-sets .pl-spot.told::after {
     display: none;
   }
-  .pl-tools:has(> .pl-sets) {
-    flex-wrap: wrap-reverse;
-    align-items: center;
-    max-width: calc(100% - var(--gutter));
-  }
-  .pl-sets {
-    display: flex;
-    gap: var(--poe2-space-2);
-    margin-left: var(--poe2-space-2);
-    padding: var(--poe2-space-1);
-    background: #151312e0;
-    color: var(--poe2-muted);
-    font-size: 13px;
-    white-space: nowrap;
-    /* Its words let a drag of the map through; its buttons take the press. */
-    pointer-events: none;
-  }
-  .pl-sets > :is(span, button) {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--poe2-space-1);
-  }
-  .pl-sets > :is(button, form) {
-    pointer-events: auto;
-  }
-  .pl-sets > button {
-    min-height: 24px;
-    color: inherit;
-    font: inherit;
-  }
-  /* Beside a narrow map only the numbers have room. */
-  .pl-sets b {
-    color: var(--poe2-text);
-    font-weight: 600;
-    font-variant-numeric: tabular-nums;
-  }
-  .pl-sets > button:is(:hover, [aria-expanded='true']) {
-    color: var(--poe2-text);
-    text-decoration: underline dotted;
-    text-underline-offset: 4px;
-  }
   .set-room {
     position: absolute;
     z-index: 3;
+    right: 0;
     bottom: calc(100% + 8px);
-    left: 0;
     /* The name of the set stays in sight under it. */
     scroll-margin: 12px 0 90px;
     display: grid;
     gap: var(--poe2-space-2);
     box-sizing: border-box;
-    width: min(330px, 100%);
-    min-width: 270px;
+    width: 330px;
+    max-width: calc(100cqw - 24px);
     padding: var(--poe2-space-3);
     border: 1px solid var(--poe2-line);
     background: #151312f7;

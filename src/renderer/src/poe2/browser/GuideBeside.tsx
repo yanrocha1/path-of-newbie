@@ -14,8 +14,6 @@ import { PageTrouble } from './PageTrouble'
 import { useWebEvents } from './web-events'
 import { WebPage, type MenuRequest } from './WebPage'
 import { goBack, reload, withView } from './web-views'
-import '../styles/poe2-browser.css'
-import '../styles/poe2-guide-beside.css'
 
 /** The guide's address, when the app may show it: only the internet, and only protected. */
 export function guideAddress(link: string): string | null {

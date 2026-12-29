@@ -13,8 +13,6 @@ import { PathChangeList } from './PathChangeList'
 import { PathHighlights } from './PathHighlights'
 import { usePathInUse, usePaths } from './path-store'
 import { pathTitle, sinceSaid } from './path-words'
-import '../styles/poe2-paths.css'
-import '../styles/poe2-to-game.css'
 
 /** On the Build tab, once there are two to compare. */
 export function ComparePaths(): React.JSX.Element | null {

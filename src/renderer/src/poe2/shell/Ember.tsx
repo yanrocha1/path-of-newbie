@@ -1,7 +1,6 @@
 import frame1 from '../assets/brand/chama-1.webp'
 import frame2 from '../assets/brand/chama-2.webp'
 import frame3 from '../assets/brand/chama-3.webp'
-import '../styles/poe2-ember.css'
 
 /** The flame of the candle bot, for loading, syncing and empty notices; never a symbol of the AI. Decorative: the text beside it informs. */
 export function Ember(props: { moving?: boolean; size?: number }): React.JSX.Element {

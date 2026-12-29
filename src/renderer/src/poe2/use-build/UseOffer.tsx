@@ -5,7 +5,6 @@ import { ChangeLine } from '../chat/ChangeLine'
 import { useText, type TextKey } from '../i18n/use-text'
 import { Icon } from '../shell/Icon'
 import { useSwapDecided } from '../swap/use-swap-moves'
-import '../styles/poe2-use-build.css'
 
 type Asked = BuildToUse | 'gone' | null
 

@@ -62,71 +62,32 @@
 .poe2 .pl-gear-top > .po-choice {
   margin-left: auto;
 }
-.poe2 .pl-gear .inventory {
-  display: grid;
-  flex: 1 1 auto;
-  grid-template: repeat(3, minmax(0, 1fr)) / repeat(4, minmax(0, 1fr));
-  grid-template-areas: 'weapon helmet amulet offhand' 'weapon body ring1 offhand' 'gloves belt ring2 boots';
-  gap: var(--poe2-space-1);
-  min-height: 0;
+.poe2 .pl-gear > .po-places {
+  --most: calc((100cqh - (var(--rows) - 1) * var(--gap)) / var(--rows));
+  flex: 1;
+  container-type: size;
 }
-.poe2 .pl-gear .slot {
-  place-self: stretch;
-  width: auto;
-  height: auto;
-  margin: 0;
-  padding: 0;
-  border: 0;
-  border-radius: var(--poe2-corner);
-  corner-shape: round;
-  background: var(--poe2-place);
-  box-shadow: var(--poe2-shadow-place);
+.poe2 .pl-gear .po-piece[data-empty] > svg {
+  opacity: 0.3;
 }
-.poe2 .pl-gear button.slot:hover {
-  background: var(--poe2-place-hover);
-}
-.poe2 .pl-gear .slot > img {
-  inset: 6% 8%;
-  width: 84%;
-  height: 88%;
-  object-fit: contain;
-  filter: brightness(1.32) contrast(1.04) var(--poe2-shadow-piece);
-}
-.poe2 .pl-gear .flask-belt {
-  flex: none;
-  justify-content: center;
-  grid-auto-columns: calc(var(--poe2-unit) * 2.5);
-  gap: var(--poe2-space-1);
-  /* The mark on a flask stands above it. */
-  margin: var(--poe2-space-0) 0 0;
-}
-.poe2 .pl-gear .flask-belt i {
-  width: 100%;
-  height: calc(var(--poe2-unit) * 2.5);
-  padding: var(--poe2-space-0);
-  border: 0;
-  background: var(--poe2-place);
+/* An empty place that asks for a piece. */
+.poe2 .pl-gear .po-piece[data-empty][data-swap] {
+  border: 1.5px solid var(--poe2-loss);
 }
 /* The only mark: a piece worth another. */
 .poe2 .pl-swap {
+  --size: clamp(14px, var(--square) * 0.42, 20px);
   position: absolute;
   z-index: 1;
-  top: 4%;
-  right: 4%;
+  top: 1px;
+  left: 1px;
   display: grid;
   place-items: center;
-  width: max(18px, calc(var(--poe2-unit) * 1.4));
-  height: max(18px, calc(var(--poe2-unit) * 1.4));
+  width: var(--size);
+  height: var(--size);
   border-radius: 50%;
   background: var(--poe2-chosen);
   color: var(--poe2-ink);
-}
-/* In a place this small it stands on the corner, and the flask is still seen. */
-.poe2 .flask-belt .pl-swap {
-  top: -20%;
-  right: -20%;
-  width: 14px;
-  height: 14px;
 }
 .poe2 .pl-swap .icon {
   width: 68%;
@@ -284,54 +245,61 @@
   color: var(--poe2-quiet);
 }
 
-/* The name of each set beside its points, wherever the map is. */
-.poe2 .pl-sets.pl-sets {
+/* Both sets of weapons in one piece, always in the same corner of the map. */
+.poe2 .pl-sets {
   position: absolute;
   z-index: 3;
-  inset: 0;
-  display: block;
-  margin: 0;
-  padding: 0;
-  overflow: clip;
-  background: none;
+  display: grid;
+  gap: var(--poe2-space-1);
+  padding: var(--poe2-space-1);
+  border-radius: var(--poe2-corner);
+  background: color-mix(in srgb, var(--poe2-surface) 88%, transparent);
   color: var(--poe2-muted);
-  font: var(--poe2-letter-2);
-  pointer-events: none;
+  font: var(--poe2-letter-1);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
-.poe2 .pl-sets > :is(button, span) {
-  position: absolute;
-  top: 0;
-  left: 0;
+.poe2 .pl-sets > p {
   display: flex;
-  gap: var(--poe2-space-2);
-  min-height: 0;
-  padding: var(--poe2-space-0);
+  align-items: center;
+  gap: var(--poe2-space-1);
+  margin: 0;
+}
+.poe2 .pl-sets p > button {
+  min-height: var(--poe2-press);
+  border-radius: var(--poe2-corner);
+  color: inherit;
+  font: inherit;
+}
+.poe2 .pl-sets .pl-set-see {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: var(--poe2-space-1);
+  padding: 0 var(--poe2-space-1);
   text-align: left;
-  text-shadow: var(--poe2-shadow-words);
 }
-.poe2 .pl-sets > button:is(:hover, [aria-expanded='true']) {
-  text-decoration: none;
-}
-.poe2 .pl-sets > button:hover strong {
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-.poe2 .pl-sets .po-set {
-  --size: calc(var(--poe2-unit) * 2.375);
+.poe2 .pl-set-see > span:last-child {
+  display: flex;
+  flex: 1;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--poe2-space-2);
 }
 .poe2 .pl-sets strong {
-  display: block;
   color: var(--poe2-text);
   font-weight: 600;
 }
-.poe2 .pl-sets b {
-  color: inherit;
-  font-weight: inherit;
+.poe2 .pl-sets .pl-set-fix {
+  display: grid;
+  place-items: center;
+  width: var(--poe2-press);
+  padding: 0;
+  color: var(--poe2-quiet);
 }
-.poe2 .pl-sets > .set-room {
-  top: 0;
-  bottom: auto;
-  left: 0;
+.poe2 .pl-sets p > button:not(:disabled):is(:hover, [aria-expanded='true']) {
+  background: var(--poe2-place-hover);
+  color: var(--poe2-text);
 }
 .poe2 .pl-map .pl-spot {
   width: max(20px, calc(var(--poe2-unit) * 1.4));
@@ -360,21 +328,4 @@
 .poe2 .pl-map:not(.in-order) .pl-spot:not(.now, .back, :focus-visible) {
   opacity: 0;
   pointer-events: none;
-}
-/* With the names of the map (tree/words/map-words.css), but for the one that is open. */
-.poe2 .pl-sets > :is(button, span) {
-  transition: opacity 180ms ease-out;
-}
-.poe2 .pl-map:has(> [data-away]) ~ .pl-sets > :is(button, span):not([aria-expanded='true']) {
-  opacity: 0;
-  pointer-events: none;
-  transition-duration: 110ms;
-}
-:root[data-poe2-motion='off'] .poe2 .pl-sets > :is(button, span) {
-  transition: none;
-}
-@media (prefers-reduced-motion: reduce) {
-  .poe2 .pl-sets > :is(button, span) {
-    transition: none;
-  }
 }

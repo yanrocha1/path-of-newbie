@@ -1,5 +1,6 @@
 import {
   Poe2EngineError,
+  type Poe2AttributeFit,
   type Poe2CalculatedStats,
   type Poe2EngineInfo,
   type Poe2EngineMemorySnapshot,
@@ -18,6 +19,7 @@ import {
 } from './pob-engine-process'
 import { PobEngineBuildSession } from './pob-engine-build-session'
 import type { SendToEngine } from './pob-engine-readings'
+import { fitIn, wearIn } from './person-in-engine'
 import type { PobEngineCallResult, Poe2EngineRequestBody } from './pob-engine-worker-session'
 import { EngineWear, type EngineWearOptions } from './pob-engine-wear'
 import { EngineIdle, type EngineIdleOptions } from './pob-engine-idle'
@@ -196,14 +198,12 @@ export class PobEngineController {
   async swapItems(
     items: Poe2PiecesToWear['items']
   ): Promise<{ readonly stats: Poe2CalculatedStats; readonly unread: readonly string[] }> {
-    return this.enqueue(async () => {
-      const { data } = await this.session.send<unknown>({ op: 'swapItems', params: { items } })
-      const { unread } = (data ?? {}) as { readonly unread?: unknown }
-      return {
-        stats: normalizeEngineSnapshot(data).stats,
-        unread: Array.isArray(unread) ? unread.map(String) : []
-      }
-    })
+    return this.enqueue(() => wearIn(this.session, items))
+  }
+
+  /** Never undone by itself: choosing a stage is what forgets it. */
+  fitAttributes(params: Poe2AttributeFit): ReturnType<typeof fitIn> {
+    return this.enqueue(() => fitIn(this.session, params))
   }
 
   async swapNode(

@@ -6,7 +6,7 @@ import {
   type Poe2EngineRequestBody
 } from './pob-engine-worker-session'
 
-type SwapOp = 'swapItem' | 'swapItems' | 'swapNode' | 'swapSupport'
+type SwapOp = 'swapItem' | 'swapItems' | 'fitAttributes' | 'swapNode' | 'swapSupport'
 type SwapRequest = Extract<Poe2EngineRequestBody, { op: SwapOp }>
 type Held = {
   readonly xml: string | null
@@ -124,12 +124,14 @@ export class PobEngineBuildSession extends PobEngineWorkerSession {
     } else if (
       request.op === 'swapItem' ||
       request.op === 'swapItems' ||
+      request.op === 'fitAttributes' ||
       request.op === 'swapNode' ||
       request.op === 'swapSupport'
     ) {
       this.swaps = [...this.swaps, request]
     } else if (request.op === 'undo') {
-      this.swaps = this.swaps.slice(0, -1)
+      const last = this.swaps.findLastIndex(({ op }) => op !== 'fitAttributes')
+      this.swaps = this.swaps.filter((_, at) => at !== last)
     } else if (request.op === 'putAside') {
       this.aside = { xml: this.xml, phases: this.phases, swaps: this.swaps }
     } else if (request.op === 'takeBack' && this.aside) {

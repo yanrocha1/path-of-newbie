@@ -19,8 +19,7 @@ import { Ember } from '../shell/Ember'
 import { Icon } from '../shell/Icon'
 import { Engraving } from '../system/Engraving'
 import { fewReasons } from './over-reasons'
-import '../styles/poe2-edges.css'
-import '../styles/poe2-over.css'
+import { useCardInWords } from '../copied-item/card-in-words'
 
 const slotWord = (slot: string): TextKey | null =>
   Object.entries(SLOT_WORDS).find(([known]) => known === slot)?.[1] ?? null
@@ -83,7 +82,7 @@ function Found(props: {
 }): React.JSX.Element | null {
   const { card, result, texts } = props
   const { t } = texts
-  const said = sayCard(card, texts)
+  const said = sayCard(useCardInWords(card), texts)
   if (!said) {
     return null
   }

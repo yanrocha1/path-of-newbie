@@ -26,7 +26,7 @@
 .po-title[data-over-picture] {
   position: relative;
   width: fit-content;
-  text-shadow: var(--poe2-shadow-words);
+  text-shadow: var(--poe2-shadow-line);
 }
 /* The dark goes past the words and ends softly. Over the painting and under all the rest, so that
    what is beside the title keeps its light. */

@@ -10,6 +10,8 @@ export type MoreNumbers = {
   attributes: Record<AttributeId, number | null>
   /** The attributes something worn asks more of, with what the build takes off the requirements. */
   short: readonly ('str' | 'dex' | 'int')[]
+  /** The most each one can be with the points whose choice nobody told. */
+  most?: Poe2CalculatedStats['attributes']['most']
   effectiveLife: number | null
   /** The most each resistance may count, and what goes beyond it. */
   limits: Record<ResistanceId, { max: number | null; over: number }>
@@ -45,6 +47,7 @@ export function moreNumbers({
       ...((attributes.reqDex ?? 0) > (attributes.dex ?? 0) ? (['dex'] as const) : []),
       ...((attributes.reqInt ?? 0) > (attributes.int ?? 0) ? (['int'] as const) : [])
     ],
+    ...(attributes.most && { most: attributes.most }),
     effectiveLife: whole(defences.totalEhp),
     limits: {
       fire: limitOf(resistances.fire),

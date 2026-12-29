@@ -26,7 +26,6 @@ import {
   useUnclaimedWords,
   WhoPlays
 } from './WhosePieces'
-import '../styles/poe2-live.css'
 
 type Placed<T> = T & { readonly slot: OwnSlot }
 

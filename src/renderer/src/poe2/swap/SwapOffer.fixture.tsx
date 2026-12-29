@@ -27,15 +27,7 @@ import {
 } from './swap-cards.fixture-data'
 import { SwapOffer } from './SwapOffer'
 import { swapIdOf, swapTarget, useSwaps, type ShownSwap } from './swap-store'
-import '../styles/poe2-theme.css'
-import '../styles/poe2-base.css'
-import '../styles/poe2-edges.css'
-import '../styles/poe2-controls.css'
-import '../styles/poe2-shell.css'
-import '../styles/poe2-chat.css'
-import '../styles/poe2-character.css'
-import '../styles/poe2-screens.css'
-import '../shell/shell.css'
+import '../styles/every-look.css'
 
 const CONVERSATION = 'local:pretend'
 const TAB = { tabId: 'pretend', worktreeId: 'pretend', conversation: CONVERSATION }

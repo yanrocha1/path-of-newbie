@@ -27,7 +27,7 @@ export const enAtlas = {
   atlasNoPath: 'No path leads to this point.',
   atlasHiddenName: 'Hidden name',
   atlasSearch: 'Find a point',
-  atlasSearchNone: 'No point found. Write in the game’s language.',
+  atlasSearchNone: 'No point found. Try English or Portuguese.',
   atlasSearchHidden: 'Hidden names and effects are left out of the search.',
   atlasSearchMore: '{n} more. Type more to narrow it down.',
   atlasDraftTitle: 'Making the route',

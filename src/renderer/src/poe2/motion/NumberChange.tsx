@@ -3,7 +3,6 @@ import { useBuild } from '../build/current-build'
 import type { Poe2Texts } from '../i18n/texts'
 import { ownerOf } from '../playing/live-owner'
 import { isWideMoment, moveOnce } from './motion'
-import '../styles/poe2-number-change.css'
 
 /** For an instant, how much a number of the build went up or down. The number itself is written
  *  outside, already the new one. Null while it is worked out: then the one before is remembered. */

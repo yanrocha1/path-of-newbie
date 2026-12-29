@@ -189,6 +189,9 @@ export const enSettings: Record<keyof typeof ptSettings, string> = {
   gameNotice: 'Made by fans',
   gameNoticeText:
     '{app} is independent. It is not made, approved or endorsed by Grinding Gear Games, the owner of Path of Exile 2.',
+  picturesFrom: 'Game pictures',
+  picturesFromText:
+    'Some of the pictures come from the PoE2 Wiki (poe2wiki.net). The art belongs to Grinding Gear Games.',
   youDecide: 'You decide everything',
   youDecideText: 'The app does not buy, send messages or click in the game for you.',
   setVersion: 'Version',
@@ -201,7 +204,7 @@ export const enSettings: Record<keyof typeof ptSettings, string> = {
   licPictures: 'Where each picture of the game is',
   setPictures: 'Game pictures',
   setPicturesText:
-    "Shows gems and pieces with the game's own art. Each one is downloaded from the official site when it shows on the screen, and stays on your PC.",
+    "Shows gems and pieces with the game's own art. Each one is downloaded from the official site or the PoE2 Wiki when it shows on the screen, and stays on your PC.",
   setPicturesFailed: 'I could not change that now. Try again.',
   findPictures: 'image photo icon art gem support piece unique download internet',
   licFont: 'Typeface used on the screens',

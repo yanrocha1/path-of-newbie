@@ -5,8 +5,8 @@ import type { TradeQuery } from './trade-link'
 import { withoutRange } from './not-compared'
 import { readLine, tabletShape, type TradeStats } from './trade-stats'
 import { uniqueKey, type UniqueMod, type UniqueRolls } from './unique-rolls'
-import { allOf, bestOf, stepOf, type Asked, type SearchStep } from './asked-groups'
-import { nameOnSite, SKILL_LEVELS } from './asked-lines'
+import { allOf, bestOf, LEAST, stepOf, type Asked, type SearchStep } from './asked-groups'
+import { askedOf, nameOnSite, SKILL_LEVELS } from './asked-lines'
 import { offersLike, usesLeft } from './base-search'
 import { moreSockets, type ValueSearch } from './value-search'
 
@@ -74,6 +74,40 @@ const unwornByName = (
   }
 })
 
+/** Made of lines drawn by lot, it is not in the list of what varies: those lines are all of its price. Null
+ *  when the site has none of them. */
+function byItsLines(
+  item: ItemLines,
+  name: string,
+  type: string,
+  stats: TradeStats
+): ValueSearch | null {
+  const linesBy = (step: SearchStep) => askedOf(item.mods, item, stats, LEAST[step].mod)
+  const { asked, compared, unsaid, blind } = linesBy('usual')
+  if (asked.length === 0) {
+    return null
+  }
+  const queryBy = (step: SearchStep): TradeQuery => ({
+    status: { option: 'securable' },
+    name,
+    type,
+    stats: stepOf(bestOf(linesBy(step).asked, MOST_MODS, 0), step, { hasMore: true }),
+    filters: { type_filters: { filters: { rarity: { option: 'unique' } } }, ...offersLike(item) }
+  })
+  return {
+    byBase: false,
+    blind,
+    ...(blind && { isUnread: true }),
+    unsaid,
+    isOwn: true,
+    mayBeUnknown: true,
+    like: [...asked.flatMap(({ like }) => like ?? []), ...compared],
+    query: queryBy('usual'),
+    wider: queryBy('wider'),
+    closer: { looser: queryBy('looser'), tighter: queryBy('tighter') }
+  }
+}
+
 /** The search for the same unique with numbers like these. Null when nothing in it is known to vary, or
  *  what varies is not on the site's list: then its name is all there is to go by. */
 export function uniqueSearch(
@@ -95,7 +129,7 @@ export function uniqueSearch(
   const known =
     uniques.get(uniqueKey(name, base)) ?? uniques.get(uniqueKey(name, base.replace(WITH_RUNES, '')))
   if (!known) {
-    return null
+    return byItsLines(item, name, base, stats)
   }
   const values = new Map<string, number>()
   const lines = new Map<string, readonly string[]>()

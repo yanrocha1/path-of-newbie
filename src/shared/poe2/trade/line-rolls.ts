@@ -4,6 +4,8 @@ const ROLLED = /([+-]?\d+(?:\.\d+)?)\(([+-]?\d+(?:\.\d+)?)[-–]([+-]?\d+(?:\.\d
 /** From here up in its range, a line is what makes the price. */
 const NEAR_BEST = 0.8
 
+const NEARLY_WHOLE = 0.95
+
 export type LineRoll = {
   /** At the best its range gives, or close to it. */
   readonly isTop: boolean
@@ -39,5 +41,6 @@ export function rollOfLine(line: string, tier?: number): LineRoll | null {
     return { isTop: tier === 1, topFrom: least, asks: least }
   }
   const topFrom = low + (high - low) * NEAR_BEST
-  return { isTop: value >= topFrom, topFrom: Math.min(value, topFrom), asks: value }
+  const least = Math.min(value, topFrom)
+  return { isTop: value >= topFrom, topFrom: least, asks: Math.max(least, value * NEARLY_WHOLE) }
 }

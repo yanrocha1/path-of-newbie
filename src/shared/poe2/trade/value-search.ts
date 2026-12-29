@@ -31,7 +31,7 @@ import { isInDamage, isInDefences, isOnlyInDamage } from './line-worth'
 import type { NotCompared } from './not-compared'
 import type { TradeQuery, TradeStatGroup } from './trade-link'
 import { readLine, type TradeStats } from './trade-stats'
-import { hasUnknownLine, headerSearch, isPaidForInTablet, paidLines } from './waystone-value'
+import { hasUnknownLine, headerSearch, paidLines } from './waystone-value'
 
 /** Half of such a line is not in the elemental resistances. */
 const WITH_CHAOS = /\bchaos\b/i
@@ -135,8 +135,9 @@ type Searched = Pick<ValueSearch, 'query' | 'blind' | 'like' | 'unsaid'>
 
 /** All that may make a price. The rest is still compared. */
 const worthAsking = (asked: readonly Asked[]): readonly Asked[] => {
-  const most = Math.max(...asked.map(({ worth }) => worth))
-  return bestOf(asked, MOST_MODS, Math.min(WORTH_ASKING, most * BESIDE_THE_BEST))
+  const paid = asked.filter(({ isIdle }) => !isIdle)
+  const most = Math.max(...paid.map(({ worth }) => worth))
+  return bestOf(paid, MOST_MODS, Math.min(WORTH_ASKING, most * BESIDE_THE_BEST))
 }
 const partsOf = ({ asked, compared }: AskedLines): Likeness => [
   ...asked.flatMap(({ like }) => like ?? []),
@@ -164,7 +165,7 @@ function weaponQuery(
   stats: TradeStats,
   step: SearchStep
 ): Searched & Pick<ValueSearch, 'closest'> {
-  const share = LEAST[step].damage
+  const share = LEAST[step].shown
   const isDamage = (line: string): boolean => isOnlyInDamage(readLine(line).shape)
   const mods = askedOf(
     item.mods.filter((line) => !isDamage(line)),
@@ -187,7 +188,11 @@ function weaponQuery(
     stats,
     filters: {
       type_filters: {
-        filters: { category: { option: category }, rarity: { option: 'nonunique' } }
+        filters: {
+          category: { option: category },
+          // One that is still to be made is bought for that, and a rare has no place left.
+          rarity: { option: item.rarity === 'Magic' ? 'magic' : 'nonunique' }
+        }
       },
       equipment_filters: { filters: damage.least },
       req_filters: { filters: { lvl: { max: item.level + LEVELS_ABOVE } } },
@@ -240,10 +245,10 @@ function pieceQuery(
   const resistance = [...item.implicits, ...item.mods]
     .filter(isResistance)
     .reduce((sum, line) => withLine(sum, line, resistanceIn(line), item.tiers), NOTHING_GIVEN)
-  const { least: defences, like: likeDefences } = defencesOf(item, share)
+  const { least: defences, like: likeDefences } = defencesOf(item, LEAST[step].shown)
   const hasDefences = Object.keys(defences).length > 0
   const isOnSite = (line: string): boolean => nameOnSite(readLine(line).shape, item, stats) !== null
-  const header = headerSearch(item, step, share)
+  const header = headerSearch(item, step)
   // Whatever is not asked for of these is still compared, and then the item may be worth more.
   const isCompared = isUnworn && item.itemClass !== 'Waystones'
   const own = paidLines(item).filter((line) => !isCompared || !line.endsWith('.'))
@@ -263,14 +268,10 @@ function pieceQuery(
     isTop: isAtBest(resistance),
     like: likeOf(resistance, worth, [ALL_RESISTANCES], own.filter(isResistance))
   }
-  const isWanted = ({ like }: Asked): boolean =>
-    item.itemClass !== 'Tablet' || isPaidForInTablet(like?.keys[0] ?? '')
   const isOfOne = isUnworn || item.kind === JEWEL
   // Its header is stronger than any of its lines.
   const isHeaderAlone = step === 'wider' && header.like.length > 0
-  const asked = isHeaderAlone
-    ? []
-    : worthAsking(resistance.value > 0 ? [together, ...mods] : mods.filter(isWanted))
+  const asked = isHeaderAlone ? [] : worthAsking(resistance.value > 0 ? [together, ...mods] : mods)
   const isAsked = (line: string): boolean =>
     asked.some(({ like }) => like?.keys.includes(readLine(line).shape))
   const isLeftOut = isCompared && ((isRelic(item) && item.base === null) || !own.every(isAsked))

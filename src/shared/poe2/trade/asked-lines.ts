@@ -5,6 +5,7 @@ import { isRelic, type ItemLines } from './copied-lines'
 import type { LikePart } from './likeness'
 import { rollOfLine } from './line-rolls'
 import { lineImportance, type LinePiece } from './line-importance'
+import { isInDefences } from './line-worth'
 import { withoutRange } from './not-compared'
 import { readLine, relicShape, type TradeStats } from './trade-stats'
 
@@ -30,9 +31,11 @@ export const ARMOUR: ReadonlySet<CopiedKind | null> = new Set<CopiedKind>([
   'buckler',
   'focus'
 ])
-/** Their own armour, evasion, speed and accuracy have another name on the site. */
-const hasLocal = (kind: CopiedKind | null): boolean =>
-  ARMOUR.has(kind) || (CATEGORIES.get(kind ?? '') ?? '').startsWith('weapon.')
+/** What changes the piece itself has another name on the site: the defences of armour, and the damage, the
+ *  speed and the accuracy of a weapon. */
+const hasLocal = (kind: CopiedKind | null, shape: string): boolean =>
+  (ARMOUR.has(kind) && isInDefences(shape)) ||
+  (CATEGORIES.get(kind ?? '') ?? '').startsWith('weapon.')
 
 /** Rounded down, a small whole number would lose a whole step: 3 would ask for 2. */
 function leastOf(value: number, share: number): number {
@@ -103,6 +106,9 @@ function valueOf(line: string): number {
   return numbers.reduce((sum, one) => sum + one, 0) / (numbers.length || 1)
 }
 
+/** The site has it as any other chance. */
+const ALWAYS = /^always /
+
 /** As the site writes it, when it is there. */
 export function nameOnSite(
   shape: string,
@@ -113,7 +119,11 @@ export function nameOnSite(
     return stats.has(relicShape(shape)) ? relicShape(shape) : null
   }
   const local = `${shape} (local)`
-  return hasLocal(kind) && stats.has(local) ? local : stats.has(shape) ? shape : null
+  if (hasLocal(kind, shape) && stats.has(local)) {
+    return local
+  }
+  const inFull = shape.replace(ALWAYS, '#% chance to ')
+  return [shape, inFull].find((one) => stats.has(one)) ?? null
 }
 
 /** In the words of the line weights. */
@@ -159,7 +169,7 @@ export function askedOf(
     const found = nameOnSite(shape, item, stats) ?? ''
     const ids = stats.get(found)
     const isFractured = says.some((line) => fracturedLines.has(line))
-    const { worth, isSpecial } = lineImportance({
+    const { worth, isSpecial, pays } = lineImportance({
       shape: found || shape,
       kind: pieceOf(item),
       value,
@@ -167,6 +177,9 @@ export function askedOf(
       isFractured
     })
     const like = likeOf(given, worth, [shape, ...(ids ?? [])], says)
+    const less = shape.includes('% reduced ')
+      ? stats.get(nameOnSite(shape.replace('% reduced ', '% increased '), item, stats) ?? '')
+      : undefined
     const isPlain = !shape.includes('#')
     if (ids && (isPlain || value > 0)) {
       const min = SKILL_LEVELS.test(shape)
@@ -177,12 +190,22 @@ export function askedOf(
       asked.push({
         worth,
         isSpecial,
+        isIdle: pays === 'never',
         filters: ids.map((id) => (isPlain ? { id } : { id, value: { min } })),
         isTop: isAtBest(given),
         like
       })
-    } else if (ids || stats.has(shape.replace('% reduced ', '% increased '))) {
-      // The site has what is reduced as an increase below zero, and looks for at least so much.
+    } else if (less && value > 0) {
+      // The site has what is reduced as an increase below zero.
+      asked.push({
+        worth,
+        isSpecial,
+        isIdle: pays === 'never',
+        filters: less.map((id) => ({ id, value: { max: -leastGiven(given, share) } })),
+        isTop: isAtBest(given),
+        like: { ...like, keys: [shape] }
+      })
+    } else if (ids) {
       compared.push({ ...like, value: 0 })
     } else {
       // A whole sentence is of the game, on how to use the item.

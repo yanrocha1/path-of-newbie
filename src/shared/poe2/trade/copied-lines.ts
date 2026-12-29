@@ -201,11 +201,13 @@ export function linesOfItem(text: string): ItemLines | null {
       tier = Number(TIER.exec(line)?.[1] ?? 0) || null
       isUnderFractured = line.startsWith('{ Fractured ')
     }
-    if (GRANTS.test(line)) {
+    // Under the header of a mod, the skill is what the mod gives.
+    const isMod = tier !== null && GRANTS.test(line)
+    if (GRANTS.test(line) && !isMod) {
       // What a rune gives goes with the rune.
       grants.push(...(line.includes('(rune)') ? [] : [line.replace(ENDING, '')]))
     }
-    if (!line || RULE.test(line) || NOT_MODS.test(line) || MARKS.test(line)) {
+    if (!line || RULE.test(line) || (NOT_MODS.test(line) && !isMod) || MARKS.test(line)) {
       continue
     }
     const bare = line.replace(UNSCALABLE, '')

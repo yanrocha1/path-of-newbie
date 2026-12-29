@@ -1,8 +1,7 @@
-import type { SearchStep } from './asked-groups'
+import { LEAST, type SearchStep } from './asked-groups'
 import { leastGiven, NOTHING_GIVEN } from './asked-lines'
 import type { ItemLines } from './copied-lines'
 import type { Likeness } from './likeness'
-import { lineWorth } from './line-worth'
 import type { TradeQuery } from './trade-link'
 import { readLine } from './trade-stats'
 import { HEADER_NAMES, headerOf, type HeaderName, type HeaderNumbers } from './waystone-header'
@@ -12,10 +11,6 @@ const GIVES_MORE = /(?: found in |experience gain|number of (?:magic|rare) )/
 const isPaidFor = (line: string): boolean =>
   GIVES_MORE.test(readLine(line).shape) && headerOf(line) === null
 
-/** Of a tablet, what people buy it for: the rest is no reason to find none like it. */
-const TABLET_PAYS = 2
-export const isPaidForInTablet = (shape: string): boolean =>
-  / in map\b/.test(shape) && lineWorth(shape, 1) >= TABLET_PAYS
 /** Which lines make its price. */
 export const paidLines = ({ itemClass, mods }: ItemLines): readonly string[] =>
   itemClass === 'Waystones' ? mods.filter(isPaidFor) : mods
@@ -38,8 +33,7 @@ const LAST: HeaderName = 'map_bonus'
 /** The numbers above its lines: the strongest are asked for, and only the first of those when too few came. All of them stay in `like`, so one for sale with less of any is still taken for a worse one. */
 export function headerSearch(
   { header }: ItemLines,
-  step: SearchStep,
-  share: number
+  step: SearchStep
 ): {
   readonly filters: Pick<TradeQuery['filters'], 'map_filters'>
   readonly like: Likeness
@@ -49,7 +43,7 @@ export function headerSearch(
   const asked = step === 'wider' ? strongest.slice(0, 1) : strongest
   const least = asked.map(([name, value]) => [
     name,
-    { min: leastGiven({ ...NOTHING_GIVEN, value }, share) }
+    { min: leastGiven({ ...NOTHING_GIVEN, value }, LEAST[step].shown) }
   ])
   return {
     filters: asked.length > 0 ? { map_filters: { filters: Object.fromEntries(least) } } : {},

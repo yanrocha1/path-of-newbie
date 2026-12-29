@@ -2,12 +2,13 @@ import { MATTERS, type LikePart } from './likeness'
 import type { TradeStatFilter, TradeStatGroup } from './trade-link'
 
 /** How much of each number is asked for. `usual` goes with every copy, and `wider` after it when too few
- *  came. `tighter` is for those as good or better, and `looser` only for when the person asks for more. */
+ *  came. `tighter` is for those as good or better, and `looser` only for when the person asks for more.
+ *  `shown` is the damage and the defences: near their top a little less of them costs far less. */
 export const LEAST = {
-  usual: { damage: 0.9, mod: 0.85 },
-  wider: { damage: 0.85, mod: 0.8 },
-  looser: { damage: 0.8, mod: 0.75 },
-  tighter: { damage: 0.99, mod: 1 }
+  usual: { shown: 0.96, mod: 0.85 },
+  wider: { shown: 0.85, mod: 0.8 },
+  looser: { shown: 0.8, mod: 0.75 },
+  tighter: { shown: 0.99, mod: 1 }
 } as const
 /** Of the others, when one of its mods came at its best: that one makes the price, and these only have to be
  *  there. */
@@ -32,6 +33,8 @@ export type Asked = {
   readonly isTop?: boolean
   /** Never let go while another one can be. */
   readonly isSpecial?: boolean
+  /** Nobody pays for it. */
+  readonly isIdle?: boolean
   /** The same line, to compare with what others sell. */
   readonly like?: LikePart
 }

@@ -190,7 +190,11 @@ export function listedRange(
       ? range
       : about.isUnread
         ? asFloor(range)
-        : setApart(range, middle)
+        : setApart(
+            range,
+            middle,
+            range.sellers >= MANY_SELLERS && (about.total ?? 0) >= ENOUGH_ALIKE
+          )
   return {
     ...said,
     ...(likeness && {
@@ -202,11 +206,11 @@ export function listedRange(
 
 /** Those as good in all that can be asked for, of an item with something more: nobody asks for less than
  *  most of them do. */
-function setApart(range: ListedRange, middle: number): ListedRange {
+function setApart(range: ListedRange, middle: number, isMany: boolean): ListedRange {
   const floor = asFloor(range)
   const least = Math.min(middle, range.low * FAR)
   return {
-    ...(range.sellers >= MANY_SELLERS ? liftedTo(floor, least) : floor),
+    ...(isMany ? liftedTo(floor, least) : floor),
     trust: 'low',
     why: range.trust === 'low' ? range.why : 'set-apart'
   }
@@ -248,6 +252,9 @@ function foundRange(
   const { range, isAgreed, middle } = good
   const least = amountIn(floor.range, range.currency, inExalted)
   // In two coins, and without the rate of one of them, nothing can be told of how far they are.
+  if (range.sellers < TOGETHER_OF_FEW) {
+    return { range: liftedTo(asFloor(range), least ?? 0), of: alike, middle }
+  }
   if (least === null) {
     return isAgreed ? { range, of: alike, middle } : ofWorse
   }

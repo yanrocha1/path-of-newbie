@@ -5,15 +5,14 @@ import {
   FAR,
   FEW,
   IN_LINE,
-  MANY_SELLERS,
   rangeOf,
   TOGETHER_OF_FEW,
+  TOO_WIDE,
   type RateOf
 } from './asked-range'
-import { isWorse, likenessOf } from './likeness'
+import { isAsGood, isWorse, likenessOf } from './likeness'
 import type { AboutListed, Listed, ListedRange } from './listed'
 import type { NotCompared } from './not-compared'
-import { ENOUGH_ALIKE } from './trust'
 
 export { FEW } from './asked-range'
 export type { AboutListed, Listed, ListedRange } from './listed'
@@ -33,7 +32,7 @@ export function listedRange(
   if (!found) {
     return null
   }
-  const { range, of, most } = found
+  const { range, of } = found
   const { apart = [], like = [], query } = about
   const compared = new Set(like.flatMap(({ says = [] }) => says))
   const unsaid = (about.unsaid ?? []).filter((line) => !compared.has(line))
@@ -53,7 +52,9 @@ export function listedRange(
       ? range
       : about.isUnread
         ? asFloor(range)
-        : setApart(range, most, range.sellers >= MANY_SELLERS && (about.total ?? 0) >= ENOUGH_ALIKE)
+        : apart.every(isBeside)
+          ? besides(range, apart)
+          : setApart(range)
   return {
     ...said,
     ...(likeness && {
@@ -63,18 +64,25 @@ export function listedRange(
   }
 }
 
-/** Those as good in all that can be asked for, of an item with something more: from where they begin, or
- *  what two in three of them ask when the first ones are few. */
-function setApart(range: ListedRange, most: number, isMany: boolean): ListedRange {
+/** Seen in `four-pieces.json`: with these or without them, the same is asked for the same numbers. */
+const isBeside = ({ is }: NotCompared): boolean =>
+  is === 'fractured' || is === 'sanctified' || is === 'sockets'
+/** One that is fractured may still be worth more to who goes on making it, and that is said beside. */
+function besides(range: ListedRange, apart: readonly NotCompared[]): ListedRange {
+  const { sale: _sale, ...rest } = range
+  return apart.some(({ is }) => is === 'fractured')
+    ? { ...rest, trust: 'low', why: range.trust === 'low' ? range.why : 'set-apart' }
+    : range
+}
+
+/** Those as good in all that can be asked for, of an item with something more: from where they begin. */
+function setApart(range: ListedRange): ListedRange {
   const { low, also } = range
-  const start = {
+  return {
     ...asFloor(range),
     low,
     high: low,
-    ...(also && { also: also.map((one) => ({ ...one, high: one.low })) })
-  }
-  return {
-    ...(isMany ? liftedTo(start, Math.min(most, low * FAR)) : start),
+    ...(also && { also: also.map((one) => ({ ...one, high: one.low })) }),
     trust: 'low',
     why: range.trust === 'low' ? range.why : 'set-apart'
   }
@@ -87,6 +95,33 @@ type FoundRange = {
   readonly most: number
 }
 
+const sellersOf = (listed: readonly Listed[]): number =>
+  new Set(listed.map((one) => one.seller ?? one)).size
+
+/** Seen in `four-pieces.json`: the seven with every line ask 50, 55, 80, 133 and up, and those without the
+ *  Intelligence 18 to 30. It sold for 22. */
+const DREAMING = 1.6
+
+/** It is worth more than those that lack a little, and less than the few that lack nothing. */
+function between(range: ListedRange, least: number, inExalted: RateOf): ListedRange {
+  const { sale: _dreamt, low, also, ...rest } = range
+  const most = Math.min(low, least * TOO_WIDE)
+  return {
+    ...rest,
+    low: least,
+    high: most,
+    ...(also && {
+      also: also.map((one) => ({
+        ...one,
+        low: (one.low * least) / low,
+        high: (one.low * most) / low
+      }))
+    }),
+    trust: 'low',
+    why: 'spread'
+  }
+}
+
 function foundRange(
   listed: readonly Listed[],
   inExalted: RateOf,
@@ -97,6 +132,38 @@ function foundRange(
     like && query
       ? listed.filter(({ gives, from }) => gives && isWorse(gives, like, from ?? query))
       : []
+  const asGood =
+    like && query
+      ? listed.filter(({ gives, from }) => gives && isAsGood(gives, like, from ?? query))
+      : []
+  const sure =
+    asGood.length < listed.length && sellersOf(asGood) >= FEW
+      ? rangeOf(asGood, inExalted, {
+          ...about,
+          total: Math.round((total * asGood.length) / listed.length)
+        })
+      : null
+  const almost =
+    like && query && sure
+      ? listed.filter(
+          ({ gives, from }) => gives && isAsGood(gives, like, from ?? query, 'what goes along')
+        )
+      : []
+  const without =
+    sellersOf(almost) >= FEW + sellersOf(asGood)
+      ? rangeOf(
+          almost.filter((one) => !asGood.includes(one)),
+          inExalted,
+          about
+        )
+      : null
+  if (sure?.isAgreed) {
+    const least = without?.isAgreed && amountIn(without.range, sure.range.currency, inExalted)
+    if (least && sure.isScattered && sure.range.low > least * DREAMING) {
+      return { range: between(sure.range, least, inExalted), of: almost, most: sure.most }
+    }
+    return { ...sure, of: asGood }
+  }
   if (worse.length === 0) {
     const all = rangeOf(listed, inExalted, about)
     return all && { ...all, of: listed }

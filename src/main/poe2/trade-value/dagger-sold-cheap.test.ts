@@ -156,7 +156,7 @@ it.each([
       low: 5,
       atLeast: true,
       trust: 'low',
-      why: 'few-alike',
+      why: 'set-apart',
       alike: { in: 6, of: 6 }
     })
     expect(worth).toMatchObject({

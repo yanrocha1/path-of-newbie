@@ -14,7 +14,7 @@ export const AI_ACCESS_FILE = 'ai-access.json'
 export type ChatOfAccess = {
   provider: string
   permissionMode?: unknown
-  options?: { model?: string }
+  options?: { model?: string; serviceTier?: string }
 } | null
 
 /** It talks and uses the app's own tools; its service refuses it with the PC's. */

@@ -249,7 +249,7 @@ async function answerRuntimeCall(
       '[poe2] refused a request of the window:',
       error instanceof Error ? error.message : error
     )
-    return refusedReply(error)
+    return refusedReply(Object(args[0]).method, error)
   }
   return run(safeArgs)
 }

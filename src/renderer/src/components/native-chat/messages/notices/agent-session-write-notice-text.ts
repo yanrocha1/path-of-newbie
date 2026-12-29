@@ -164,6 +164,12 @@ const SENTENCES: Record<AgentSessionWriteNoticeSentence, () => string> = {
     translate('components.native-chat.writeNotice.optionRejected', COPY.optionRejected),
   // poe2: the rules of this app, in the words of our own screens.
   appModelNotOffered: () => ruleWords('ruleModelNotOffered'),
+  appSpeedNotOffered: () => ruleWords('ruleSpeedNotOffered'),
+  appValueUnknown: () => ruleWords('ruleValueUnknown'),
+  appOnlyFree: () => ruleWords('ruleOnlyFree'),
+  appOtherKey: () => ruleWords('ruleOtherKey'),
+  appAiFixed: () => ruleWords('ruleAiFixed'),
+  appStoppedFirst: () => ruleWords('ruleStoppedFirst'),
   appListUnread: () => ruleWords('ruleListUnread'),
   appSettingFixed: () => ruleWords('ruleSettingFixed'),
   appFullAccessUntold: () => ruleWords('ruleFullAccessUntold'),

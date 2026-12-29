@@ -15,7 +15,10 @@ export function isAgentSessionCreateAdmissionRefusal(
       refusal.details?.reason === 'conversationHeldElsewhere') ||
     (refusal.code === 'agent_session_identity_required' &&
       (refusal.details?.reason === 'transcriptNotFound' ||
-        refusal.details?.reason === 'transcriptUnreadable'))
+        refusal.details?.reason === 'transcriptUnreadable')) ||
+    // poe2: our filter refuses before the request reaches the host.
+    (refusal.code === 'agent_session_operation_invalid' &&
+      refusal.details?.reason?.startsWith('app') === true)
   )
 }
 

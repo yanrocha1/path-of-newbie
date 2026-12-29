@@ -4,6 +4,7 @@ import type { Asked } from './asked-groups'
 import { isRelic, type ItemLines } from './copied-lines'
 import type { LikePart } from './likeness'
 import { rollOfLine } from './line-rolls'
+import { isOfAllTheMap } from './line-importance-unworn'
 import { lineImportance, type LinePiece } from './line-importance'
 import { isInDefences } from './line-worth'
 import { withoutRange } from './not-compared'
@@ -193,6 +194,7 @@ export function askedOf(
         isIdle: pays === 'never',
         filters: ids.map((id) => (isPlain ? { id } : { id, value: { min } })),
         isTop: isAtBest(given),
+        ...(isOfAllTheMap(found) && { isOfAll: true }),
         like
       })
     } else if (less && value > 0) {

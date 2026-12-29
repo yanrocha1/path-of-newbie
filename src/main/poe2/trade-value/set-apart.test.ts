@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { expect, it } from 'vitest'
-import { readTradeStats, type CopiedWorth } from '../../../shared/poe2/trade'
+import { readTradeStats, USES_LEFT, type CopiedWorth } from '../../../shared/poe2/trade'
 import { openMarket } from './price-proof/pretend-market.test-support'
 import type { PretendAd } from './price-proof/pretend-piece.test-support'
 import { NO_LIMITS } from './trade-limits'
@@ -139,5 +139,56 @@ it.each([
   ['nobody that agrees', [0.4, 1.5, 4, 12], { is: 'unsure', lacks: [] }]
 ])('never tells a range from %s', async (_what, prices, said) => {
   const ads = prices.map((amount) => ad([amount, 'divine'], {}))
-  expect(await worthOf(ring('+60 to maximum Life'), ads)).toMatchObject(said)
+  const worth = await worthOf(ring('+60 to maximum Life'), ads)
+  expect(worth).toMatchObject(said)
+  expect(worth).not.toHaveProperty('ofWorse')
+})
+
+const tabletLine = {
+  breach: {
+    stat: 'explicit.stat_3762913035',
+    text: 'Unstable Breaches in Map spawn an additional Rare Monster when Stabilised'
+  },
+  quantity: (value: number) => ({
+    stat: 'explicit.stat_2390685262',
+    text: `${value}% increased Quantity of Items found in Map`
+  }),
+  pack: (value: number) => ({
+    stat: 'explicit.stat_2017682521',
+    text: `${value}% increased Pack Size in Map`
+  })
+}
+it('of a tablet never lets go of the two lines that pay together for one that is on cheap ones', async () => {
+  const { breach, quantity, pack } = tabletLine
+  const tablet = {
+    category: 'map.tablet',
+    base: 'Breach Tablet',
+    level: 0,
+    lines: [{ stat: USES_LEFT, text: '10 uses remaining' }]
+  }
+  const withLines = (...lines: PretendAd['piece']['lines']) => ({
+    ...tablet,
+    lines: [...tablet.lines, ...lines]
+  })
+  const text = [
+    'Item Class: Tablet',
+    'Rarity: Rare',
+    'Pretend Chart',
+    'Breach Tablet',
+    '--------',
+    'Item Level: 80',
+    '--------',
+    'Adds Breaches to a Map (implicit)',
+    '10 uses remaining (implicit)',
+    '--------',
+    breach.text,
+    quantity(12).text,
+    pack(9).text
+  ]
+  const worth = await worthOf(text, [
+    ...many(20, [1, 'chaos'], withLines(breach)),
+    ...many(20, [2, 'exalted'], withLines(quantity(11))),
+    ...many(6, [2, 'divine'], withLines(quantity(12), pack(9)))
+  ])
+  expect(worth).toMatchObject({ is: 'range', low: 2, currency: 'divine', atLeast: true })
 })

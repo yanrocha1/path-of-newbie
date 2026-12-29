@@ -25,8 +25,8 @@ const NEXT_TO_NOTHING = 1
 export const FAR = 2
 /** With its ends further apart than this, a range says nothing. */
 const TOO_WIDE = 3
-/** This far above two that may be bait, what is asked is said beside them. */
-const FAR_FROM_TWO = 5
+/** This far above a few that may be bait or lack something, what is asked says more than they do. */
+const FAR_FROM_FEW = 5
 
 type Ask = {
   readonly asks: number
@@ -86,13 +86,17 @@ function whereItBegins(ads: readonly Ask[], total: number): number {
   // Old ads that agree still say more than one alone below them.
   const first = [firstWith(usual, 0.5), firstWith(usual, 1), 0].find((at) => at >= 0)!
   const people = peopleFrom(ads, first)
-  if (people >= TOGETHER) {
+  if (people > TOGETHER) {
     return first
   }
   const next = firstWith(TOGETHER_OF_FEW, 1, first + people)
   // Most of the ones above must agree: each asking more than the one before is no other price.
   const above = ads.length - first - people
-  return next >= 0 && Math.min(peopleFrom(ads, next), ads.length - next) > above / 2 ? next : first
+  const agree = next < 0 ? 0 : Math.min(peopleFrom(ads, next), ads.length - next)
+  // Three are a price, unless more people than them agree on one several times theirs.
+  const isEnough =
+    people < TOGETHER || (agree > people && ads[next]!.asks > ads[first]!.asks * FAR_FROM_FEW)
+  return agree > above / 2 && isEnough ? next : first
 }
 
 /** Where the first two or more ask about the same: whoever is alone below them may be bait. */
@@ -126,7 +130,7 @@ export function rangeOf(
     // With nobody near, what the next ones ask is all there is to say.
     const isEnough =
       inRange.length >= FEW ||
-      (inRange.length === 2 && !(isDoubted && one.asks > low * FAR_FROM_TWO))
+      (inRange.length === 2 && !(isDoubted && one.asks > low * FAR_FROM_FEW))
     if (isEnough && one.asks > inRange.at(-1)!.asks * IN_LINE) {
       break
     }

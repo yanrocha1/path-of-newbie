@@ -96,6 +96,10 @@ const TO_MAPS = [
   )
 ]
 
+/** They multiply each other and whatever the mechanic of the map gives. */
+export const isOfAllTheMap = (shape: string): boolean =>
+  /^#% increased (?:pack size|quantity of items found|rarity of items found) in map$/.test(shape)
+
 const TRIAL = [
   on(RELIC)(5, /^#% to (?:maximum )?honour resistance$/),
   on(RELIC)(STRONG, /^#% increased maximum honour$/),

@@ -35,6 +35,8 @@ export type Asked = {
   readonly isSpecial?: boolean
   /** Nobody pays for it. */
   readonly isIdle?: boolean
+  /** It multiplies all that the map gives, so two of these pay together. */
+  readonly isOfAll?: boolean
   /** The same line, to compare with what others sell. */
   readonly like?: LikePart
 }
@@ -78,6 +80,16 @@ const theBest = (asked: readonly Asked[]): readonly Asked[] => {
   return left.length > FEWEST_KEPT ? theBest(left) : left
 }
 
+/** What stays of a thing made of what goes together: its strongest line, or the two that multiply each other
+ *  when together they weigh more. */
+function theCore(asked: readonly Asked[]): readonly Asked[] {
+  const both = asked.filter(({ isOfAll }) => isOfAll).slice(0, 2)
+  const weight = both.reduce((sum, { worth }) => sum + worth, 0)
+  return both.length === 2 && both.length < asked.length && weight > asked[0]!.worth
+    ? both
+    : asked.slice(0, 1)
+}
+
 export const bestOf = (all: readonly Asked[], most: number, least: number): readonly Asked[] =>
   all
     .filter(({ worth }) => worth >= least)
@@ -94,7 +106,7 @@ export function stepOf(
   }: {
     /** Something else is asked for, so all of these may go. */
     readonly hasMore: boolean
-    /** Made of what goes together: when too few came, only the strongest stays. */
+    /** Made of what goes together: when too few came, only its core stays. */
     readonly isOfOne?: boolean
   }
 ): TradeStatGroup[] {
@@ -105,7 +117,7 @@ export function stepOf(
     case 'wider': {
       const best = asked.slice(0, MOST_WHEN_WIDER)
       return isOfOne
-        ? allOf(asked.slice(0, 1))
+        ? allOf(theCore(asked))
         : best.length === MOST_WHEN_WIDER
           ? allInSome(best)
           : allOf(best.length > 1 ? withoutWeakest(best) : best)

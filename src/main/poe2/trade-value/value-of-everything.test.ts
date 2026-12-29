@@ -512,19 +512,19 @@ describe('what was left out of the search', () => {
     expect(saleOf({ worth: worth! })).toBe('may-sell')
   }
 
-  /** All of its lines find nothing, and the strongest alone finds these. */
-  const onlyByTheStrongest: typeof site.replies.search = ({ body }) =>
-    isSearch(body) && body.query.stats.length > 2 ? found(0) : found(10, 60)
+  /** All of its lines find nothing, and the two that pay together find these. */
+  const onlyByTheCore: typeof site.replies.search = ({ body }) =>
+    isSearch(body) && body.query.stats.length > 3 ? found(0) : found(10, 60)
 
   it('of a tablet is still compared: those with less of it are worse', async () => {
-    site.replies.search = onlyByTheStrongest
+    site.replies.search = onlyByTheCore
     site.replies.fetch = read(...cheap(10, ...ASKED))
     await isOnlyLeast(tablet(...ALL), { why: 'only-worse' })
-    expect(searches().map(({ stats }) => stats.length)).toEqual([5, 2])
+    expect(searches().map(({ stats }) => stats.length)).toEqual([5, 3])
   })
 
   it('of a tablet makes the price of those that have it', async () => {
-    site.replies.search = onlyByTheStrongest
+    site.replies.search = onlyByTheCore
     site.replies.fetch = read(
       ...cheap(5, ...ASKED),
       ...[10, 10, 10, 10, 10].map((amount) => adWith(amount, ...ALL))

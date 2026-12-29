@@ -323,6 +323,10 @@ describe('the range of what is asked', () => {
   it('begins where a few people ask nearly the same, and not at one far below', () => {
     expect(range(0.01, 5, 6, 7)).toMatchObject({ low: 5, high: 7 })
     expect(range(0.01, 1, 5, 5.5, 6, 7)).toMatchObject({ low: 5, high: 7 })
+    // Three are a price too, unless more people agree on several times what they ask.
+    expect(range(220, 260, 260, 1600, 2000, 2000, 2400, 2400)).toMatchObject({ low: 8 })
+    expect(range(220, 260, 260, 600, 700, 700, 800, 800)).toMatchObject({ low: 1.1 })
+    expect(range(220, 260, 260, 1600, 1600, 1600)).toMatchObject({ low: 1.1 })
     // Nobody is near anybody, so it says what it saw and not more.
     expect(range(1, 5, 20)).toMatchObject({ low: 1, trust: 'low', why: 'spread' })
   })
@@ -471,7 +475,7 @@ describe('the range of what is asked', () => {
       [1, 82],
       [1, 83]
     ] as const
-    expect(said(...WORSE)).toMatchObject({ low: 1, high: 1, atLeast: true, why: 'only-worse' })
+    expect(said(...WORSE)).toMatchObject({ low: 1, high: 1, atLeast: true, ofWorse: true })
     // Tens of worse ones for nothing do not make a better one worth nothing.
     expect(said(...WORSE, ...WORSE)).not.toHaveProperty('glut')
     expect(said(...WORSE, [900, 100])).toMatchObject({ low: 1, atLeast: true })
@@ -590,11 +594,8 @@ describe('the search of a tablet and of a waystone', () => {
       searched(UNWORN_ITEMS.waystone.en),
       searched(UNWORN_ITEMS.waystone.pt)
     ])
-    for (const one of [en, pt]) {
-      expect(one?.query.type).toBe('Waystone (Tier 15)')
-    }
-    // One of its lines in Portuguese has no sure English.
-    expect([en?.blind, pt?.blind]).toEqual([false, true])
+    expect(pt).toEqual(en)
+    expect(en).toMatchObject({ blind: false, query: { type: 'Waystone (Tier 15)' } })
     expect(en?.query.stats).toEqual([
       {
         type: 'count',
@@ -602,6 +603,5 @@ describe('the search of a tablet and of a waystone', () => {
         filters: [{ id: 'explicit.stat_2390685262', value: { min: 21 } }]
       }
     ])
-    expect(pt?.query.stats).toEqual([])
   })
 })

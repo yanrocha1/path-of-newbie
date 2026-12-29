@@ -3,11 +3,11 @@ import { cleanup, render } from '@testing-library/react'
 import { afterEach, expect, it, vi } from 'vitest'
 import { headOfItem } from '../../../../shared/poe2/copied-item'
 import type { OwnSlot } from '../../../../shared/poe2/live'
-import type { Offer, ShoppingPiece } from '../../../../shared/poe2/shopping'
+import type { Offer, ShoppingList, ShoppingPiece } from '../../../../shared/poe2/shopping'
 import type { SwapCard, SwapPiece } from '../../../../shared/poe2/swap'
 import { PieceBoard, type BoardPiece } from '../live/PieceBoard'
 import { usePoe2Preferences } from '../preferences/preferences-store'
-import { PieceForSale, PieceRow } from '../shopping/ShoppingPieces'
+import { BuyingList } from '../shopping/BuyingList'
 import { SwapSides } from '../swap/SwapSides'
 import { ownArt } from './piece-art'
 
@@ -57,13 +57,15 @@ it.each(PIECES)('asks for the same picture of a %s %j where it is bought', (rari
     offer,
     needs: []
   } as unknown as ShoppingPiece
-  expect(asked(<PieceRow piece={piece} currency="divine" />)).toEqual([key])
-  expect(
-    asked(<PieceForSale piece={piece} offer={offer} currency="divine" isFirst number={null} />)
-  ).toEqual([key])
+  const listed = (one: ShoppingPiece) => (
+    <BuyingList
+      list={{ currency: 'divine', pieces: [one] } as unknown as ShoppingList}
+      menu={null}
+    />
+  )
+  expect([...new Set(asked(listed(piece)))]).toEqual([key])
   // Only planned: there is no item yet to show.
-  const planned = { ...piece, status: 'planned', offer: null } as ShoppingPiece
-  expect(asked(<PieceRow piece={planned} currency="divine" />)).toEqual([])
+  expect(asked(listed({ ...piece, status: 'planned', offer: null }))).toEqual([])
 })
 
 it.each(PIECES)('and of a %s %j where it is kept', (rarity, head, key) => {

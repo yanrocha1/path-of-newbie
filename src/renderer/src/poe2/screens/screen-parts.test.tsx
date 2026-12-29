@@ -20,7 +20,7 @@ it('says the class once and the level in one format, on every tab', () => {
     const { container } = render(<ScreenTitle name={name} />)
     return ['.eyebrow', 'h1'].map((part) => container.querySelector(part)?.textContent)
   }
-  expect(said('Compras')).toEqual(['Gemling Legionnaire · Nível 80', 'Compras'])
+  expect(said('Árvore')).toEqual(['Gemling Legionnaire · Nível 80', 'Árvore'])
   cleanup()
   expect(said()).toEqual(['Gemling Legionnaire · Nível 80', shown.name])
 })

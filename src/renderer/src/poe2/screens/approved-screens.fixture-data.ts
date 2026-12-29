@@ -1,10 +1,11 @@
 // The invented person of the approved pictures (docs/path-of-newbie/visual/novo): the same tree, the
 // same pieces and the same numbers, so that a picture of the app can be put beside each of them.
 import savedTree from '../../../../../resources/poe2-trees/1_0.json'
-import type { Poe2Build, Poe2BuildItem, Poe2SkillGroup } from '../../../../shared/poe2/build'
+import type { Poe2Build, Poe2BuildItem } from '../../../../shared/poe2/build'
 import { summariseBuild } from '../../../../shared/poe2/build/build-summary'
 import { savedSelection } from '../../../../shared/poe2/build/build-view'
-import type { Poe2CalculatedStats } from '../../../../shared/poe2/engine'
+import { headOfItem } from '../../../../shared/poe2/copied-item'
+import type { Poe2CalculatedStats, Poe2WishesOfPiece } from '../../../../shared/poe2/engine'
 import { LIVE_OFF, NO_PIECES, type OwnNumbers, type OwnPieces } from '../../../../shared/poe2/live'
 import type { Poe2CompactTree } from '../../../../shared/poe2/tree'
 import { useBuild } from '../build/current-build'
@@ -18,13 +19,17 @@ import {
   pretendStats
 } from '../playing/pretend-build.fixture-data'
 import { pretendAlso, type MainAnswers } from '../playing/pretend-main.fixture-data'
+import { useLeveling } from '../leveling/leveling-store'
 import { usePoe2Preferences } from '../preferences/preferences-store'
+import { approvedSkill as skill } from './approved-skill.fixture-data'
+import { APPROVED_WISHES } from './approved-wishes.fixture-data'
+import { APPROVED_ROAD, APPROVED_ROAD_LEVEL } from './approved-leveling.fixture-data'
 
 const TREE = savedTree as unknown as Poe2CompactTree
 const START = 54447
 /** Breath of Fire, and the two points before it, which the person has. */
 const NEXT = 24655
-const LEVEL = 42
+export const LEVEL = 42
 
 type Way = readonly number[]
 /** Named points of the game, each joined to what is already there by the shortest way. */
@@ -132,33 +137,6 @@ const WORN: OwnPieces['worn'] = Object.entries({ ...ASKED, ...OTHERS }).map(
   }
 )
 
-const skill = (index: number, name: string, supports: readonly string[]): Poe2SkillGroup => {
-  const gem = (of: string, isSupport: boolean) => ({
-    name: of,
-    level: isSupport ? 1 : 11,
-    quality: 0,
-    enabled: true,
-    isSupport,
-    count: 1,
-    gemId: of,
-    skillId: of,
-    variantId: of
-  })
-  const activeGems = [gem(name, false)]
-  const supportGems = supports.map((support) => gem(support, true))
-  return {
-    index,
-    label: '',
-    slot: null,
-    enabled: true,
-    includeInFullDps: index === 1,
-    mainActiveSkill: 1,
-    gems: [...activeGems, ...supportGems],
-    activeGems,
-    supportGems
-  }
-}
-
 function buildOf(tree: Poe2CompactTree): { build: Poe2Build; taken: readonly number[] } {
   const none = new Set<number>([NEXT])
   const common = joined(tree, [START], COMMON, none)
@@ -263,23 +241,28 @@ const GOAL = statsOf([9870, 1640, 905, 870, 100], [75, 75, 75, 41])
 const { build: APPROVED, taken: TAKEN } = buildOf(TREE)
 export { APPROVED }
 
-const PIECES: OwnPieces = { ...NO_PIECES, worn: WORN, everyone: WORN.length }
-const FOLLOWED = {
+export const PIECES: OwnPieces = { ...NO_PIECES, worn: WORN, everyone: WORN.length }
+export const followedAt = (level: number) => ({
   ...LIVE_OFF,
   on: true,
   ai: 'on' as const,
   className: 'lich' as const,
-  characters: [
-    { id: 'one', name: '', className: 'lich' as const, level: LEVEL, points: TAKEN.length }
-  ],
+  characters: [{ id: 'one', name: '', className: 'lich' as const, level, points: TAKEN.length }],
   character: {
-    level: LEVEL,
+    level,
     taken: TAKEN,
     source: 'game-log' as const,
     at: '2026-01-01T00:00:00Z'
   }
-}
+})
+const FOLLOWED = followedAt(LEVEL)
 const calculated = { status: 'calculated' as const, phaseKey: 'pretend' }
+
+/** The engine measures the piece the person wears, and says which it is. */
+export function ownHead(slot: string): Poe2WishesOfPiece['own'] {
+  const text = PIECES.worn.find((one) => one.slot === slot)?.text
+  return text ? { head: headOfItem(text) } : null
+}
 
 /** What the main process would answer about this person. */
 export const APPROVED_MAIN: MainAnswers = {
@@ -293,6 +276,10 @@ export const APPROVED_MAIN: MainAnswers = {
   poe2Engine: {
     getTreeData: async () => TREE,
     selectPhase: async () => ({ ...calculated, fromCache: false, stats: GOAL }),
+    pieceWishes: async ({ slot }) => ({
+      ...calculated,
+      values: { status: 'wishes', wishes: APPROVED_WISHES[slot] ?? [], own: ownHead(slot) }
+    }),
     numbersAt: async () => ({ ...calculated, values: GOAL }),
     checkUp: async () => ({ ...calculated, values: { ...PRETEND_CHECK_UP, findings: [] } })
   }
@@ -314,4 +301,17 @@ export function showApproved(story: Story = {}): void {
   usePoe2Preferences.setState({ chatOpen: false })
   pretendAlso(APPROVED_MAIN)
   tellApproved()
+}
+
+/** The same person some levels before, on the road. */
+export function showApprovedRoad(story: Story = {}): void {
+  showApproved({ tab: 'leveling', ...story })
+  const followed = followedAt(APPROVED_ROAD_LEVEL)
+  pretendAlso({
+    poe2Live: { ...APPROVED_MAIN.poe2Live, get: async () => followed },
+    poe2Leveling: { get: async () => APPROVED_ROAD }
+  })
+  useLive.setState({ state: followed })
+  useLeveling.setState({ plan: APPROVED_ROAD, isRead: true, failed: false })
+  usePoe2Preferences.setState({ levelingView: 'road', spoilers: false })
 }

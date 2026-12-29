@@ -225,7 +225,7 @@ export const BUILD_TOOL_DEFINITIONS: readonly BuildToolDefinition[] = [
   {
     name: 'plan_shopping',
     description:
-      'Writes the whole shopping plan in the Shopping tab: one piece for each place, the most important first, without asking the trade site. Call it again to change anything: how much they have, how often they change pieces, or the pieces. "pieces" replaces those not bought yet, so send them all. What was bought stays.',
+      'Writes the whole shopping plan in the "O que melhorar" ("What to improve") tab: one piece for each place, the most important first, without asking the trade site. Call it again to change anything: how much they have, how often they change pieces, or the pieces. "pieces" replaces those not bought yet, so send them all. What was bought stays.',
     inputSchema: object({
       has: { type: 'number', description: 'How much the player said they have now.' },
       currency: { type: 'string', enum: PRICE_CURRENCIES, description: 'In which currency.' },

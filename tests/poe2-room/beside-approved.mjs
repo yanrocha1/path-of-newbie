@@ -22,7 +22,9 @@ const SCREENS = {
     page: 'buildGoal',
     approved: 'build-objetivo',
     small: 'build-objetivo-1093'
-  }
+  },
+  leveling: { page: 'leveling', approved: 'leveling' },
+  melhorar: { page: 'improve', approved: 'melhorar' }
 }
 const MOST_BYTES = 250_000
 

@@ -18,7 +18,10 @@ async function open(page: Page, id: string, size: { width: number; height: numbe
 }
 /** Where a line is on the screen. */
 const topOf = (page: Page, where: string): Promise<number> =>
-  page.locator(where).evaluate((one) => one.getBoundingClientRect().top)
+  page
+    .locator(where)
+    .first()
+    .evaluate((one) => one.getBoundingClientRect().top)
 
 for (const size of SIZES) {
   for (const id of ['listBeginning', 'listMiddle', 'listCrowded', 'listOver']) {
@@ -81,9 +84,9 @@ test('the switch leaves the road where it was', async ({ page }) => {
     for (const size of SIZES) {
       await page.setViewportSize(size)
       await page.waitForTimeout(300)
-      const where = await topOf(page, '.lv-road')
-      const without = await page.addStyleTag({ content: '.lv-views { display: none !important }' })
-      expect(await topOf(page, '.lv-road'), `${id} at ${size.width}`).toBeCloseTo(where, 0)
+      const where = await topOf(page, '.lv-stop')
+      const without = await page.addStyleTag({ content: '.lv-ways { display: none !important }' })
+      expect(await topOf(page, '.lv-stop'), `${id} at ${size.width}`).toBeCloseTo(where, 0)
       await without.evaluate((style) => (style as HTMLStyleElement).remove())
     }
   }

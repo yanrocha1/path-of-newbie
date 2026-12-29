@@ -1,11 +1,13 @@
-// The Shopping tab with invented lists: nobody's items, prices or links.
+// The tab What to improve with invented lists: nobody's items, prices or links.
 import {
   tally,
   type Offer,
   type ShoppingList,
   type ShoppingPiece
 } from '../../../../shared/poe2/shopping'
-import { inApp } from '../playing/pretend-app.fixture-data'
+import { defineFixture } from '../../component-fixtures/component-fixture'
+import { inApp, pause } from '../playing/pretend-app.fixture-data'
+import { pretendAlso } from '../playing/pretend-main.fixture-data'
 
 const TODAY = new Date(2026, 0, 2, 14).getTime()
 
@@ -150,14 +152,35 @@ const done: ShoppingList = {
   }))
 }
 
-const shop = (shopping?: ShoppingList, language: 'pt' | 'en' = 'pt') =>
-  inApp({ tab: 'shop', level: 30, language, ...(shopping && { shopping }) })
+const shop = (shopping?: ShoppingList, language: 'pt' | 'en' = 'pt', press: string[] = []) =>
+  inApp({ tab: 'shop', level: 30, language, press, ...(shopping && { shopping }) })
 
 export const empty = shop()
 export const emptyEnglish = shop(undefined, 'en')
 export const plan = shop(planned)
 export const list = shop(PT)
 export const listEnglish = shop(EN, 'en')
+export const more = shop(PT, 'pt', ['Mais opções'])
+export const money = shop(PT, 'pt', ['Mais opções', 'Seu dinheiro'])
 export const set = shop(inSet)
+export const setEnglish = shop(inSet, 'en')
+/** One piece only, bought while nothing could be kept. */
+const one = shop({ ...PT, pieces: [PT.pieces[0]!] })
+export const oneNotKept = defineFixture({
+  ...one,
+  interact: async (root) => {
+    await one.interact?.(root)
+    pretendAlso({
+      poe2Shopping: {
+        mark: async () => {
+          throw new Error('Pretended: nothing is kept')
+        }
+      }
+    })
+    const buttons = [...document.querySelectorAll('button')]
+    buttons.find(({ textContent }) => textContent === 'Comprei')?.click()
+    await pause()
+  }
+})
 export const allBought = shop(done)
 export const example = inApp({ tab: 'shop', character: 'example' })

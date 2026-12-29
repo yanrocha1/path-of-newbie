@@ -23,7 +23,7 @@ for (const id of ['act4', 'choiceEnglish', 'crowded']) {
         for (const stop of document.querySelectorAll<HTMLElement>('.lv-stop')) {
           stop.click()
           await new Promise((done) => setTimeout(done, 60))
-          found.push(document.querySelector('.lv-road')!.getBoundingClientRect().top)
+          found.push(document.querySelector('.lv-stop')!.getBoundingClientRect().top)
         }
         return found
       })

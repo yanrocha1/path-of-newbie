@@ -167,6 +167,10 @@ export const ICON_SHAPES = {
     tone: 'muted',
     line: 'M9 6H21M9 12H21M9 18H21M3.500 6H5M3.500 12H5M3.500 18H5'
   },
+  way: {
+    tone: 'muted',
+    line: 'M3.500 21.500Q3.500 17 8.500 15T14 9.500T9.500 6M3.500 6A3 3 0 1 0 9.500 6A3 3 0 1 0 3.500 6M17.500 21.500V9L22.500 11.750L17.500 14.500'
+  },
   improve: { tone: 'muted', line: 'M12 17V3.500M6 9.500L12 3.500L18 9.500M4.500 21H19.500' },
   bug: {
     tone: 'muted',

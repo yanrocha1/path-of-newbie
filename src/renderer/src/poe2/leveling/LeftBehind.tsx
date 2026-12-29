@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import type { LevelingStep } from '../../../../shared/poe2/leveling'
 import { useText } from '../i18n/use-text'
 import { useOpens } from '../motion/use-opens'
+import { Button } from '../system/Button'
 import { markStep } from './leveling-store'
 import { StepPicture } from './StepPicture'
 import type { LevelingWords } from './step-words'
@@ -26,21 +27,19 @@ function LeftList({ steps, words, onLook }: LeftProps): React.JSX.Element {
       <ul>
         {steps.map((step) => (
           <li key={step.id}>
-            <button type="button" className="item" onClick={() => onLook(step)}>
+            <button type="button" className="lv-left-step" onClick={() => onLook(step)}>
               <StepPicture step={step} />
               <span>
                 <b>{words.step(step).name}</b>
                 <small>{words.act(step.act)}</small>
               </span>
             </button>
-            <button
-              type="button"
-              className="action"
+            <Button
               aria-label={`${t('levelTook')}: ${words.step(step).name}`}
               onClick={() => void markStep(step.id, true)}
             >
               {t('levelTook')}
-            </button>
+            </Button>
           </li>
         ))}
       </ul>
@@ -82,9 +81,9 @@ export function LeftBehind(props: LeftProps): React.JSX.Element | null {
   }
   return (
     <div ref={place} className="lv-left">
-      <button type="button" className="quiet" aria-expanded={isOpen} onClick={() => setOpen(!open)}>
+      <Button kind="word" aria-expanded={isOpen} onClick={() => setOpen(!open)}>
         {t(steps.length === 1 ? 'levelLeftOne' : 'levelLeft', { n: steps.length })}
-      </button>
+      </Button>
       {isOpen ? (
         <LeftList
           steps={steps}

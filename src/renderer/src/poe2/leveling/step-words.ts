@@ -75,6 +75,8 @@ const CLUES = {
 export type StepNote = {
   /** Under the title, the same in Leveling and in Playing. */
   readonly text: string | null
+  /** The same, in parts. */
+  readonly parts: readonly string[]
   /** How it is done, with spoilers on: shown by the button, it would push the screen down. */
   readonly how: string | null
   /** Its place is known and does not show. */
@@ -235,9 +237,12 @@ export function useLevelingWords(inList = false): LevelingWords {
         : place
           ? [how]
           : [clue && t(CLUES[clue]), level]
-      const parts = [...more, ...where].filter(Boolean)
+      const parts = [...more, ...where].filter(
+        (one): one is string => typeof one === 'string' && one !== ''
+      )
       return {
         text: parts.length > 0 ? parts.join(' · ') : null,
+        parts,
         how: hasName && spoilers && how ? how[0]!.toUpperCase() + how.slice(1) : null,
         hides: !inList && !place && isPlaced(step)
       }

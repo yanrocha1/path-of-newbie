@@ -111,6 +111,11 @@ const REASON_WORDS = {
     // poe2: the rules of this app.
     appModelNotOffered: causeWords('appModelNotOffered', 'actFirst'),
     appSpeedNotOffered: causeWords('appSpeedNotOffered', 'actFirst'),
+    appValueUnknown: causeWords('appValueUnknown', 'hostFinding'),
+    appOnlyFree: causeWords('appOnlyFree', 'actFirst'),
+    appOtherKey: causeWords('appOtherKey', 'actFirst'),
+    appAiFixed: causeWords('appAiFixed', 'goElsewhere'),
+    appStoppedFirst: causeWords('appStoppedFirst', 'nothingLeft'),
     appListUnread: causeWords('appListUnread', 'retry', 'tryAgain'),
     appSettingFixed: causeWords('appSettingFixed', 'hostFinding'),
     appFullAccessUntold: causeWords('appFullAccessUntold', 'actFirst'),

@@ -4,6 +4,7 @@ import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
+import { agentSessionThrownFailure } from '../../../shared/agent-session/failures/agent-session-write-failure'
 import type { AgentModelCatalogService } from '../../native-chat/agent-model-catalog/agent-model-catalog-service-contract'
 import type { AgentSessionWriteFailure } from '../../../shared/agent-session/failures/agent-session-write-failure'
 import type { SelectionOutcome } from '../../../shared/agent-session/options/selection/structured-agent-session-selection-operations'
@@ -24,7 +25,10 @@ import { dispatcher } from '../../runtime/rpc/methods/structured-sessions/protoc
 
 // The window's own code, which the types of this side do not reach.
 const { agentSessionWriteFailureText } = await vi.importActual<{
-  agentSessionWriteFailureText: (failure: AgentSessionWriteFailure, write: 'option') => string
+  agentSessionWriteFailureText: (
+    failure: AgentSessionWriteFailure,
+    write: 'option' | 'send'
+  ) => string
 }>('@/components/native-chat/messages/notices/agent-session-write-notice-text')
 const { setStructuredSessionSelectionOption } = await vi.importActual<{
   setStructuredSessionSelectionOption: (
@@ -56,6 +60,7 @@ const list = (...ids: string[]): AgentSessionModelCatalogResult => ({
 let folder = ''
 let rig: QueuedMessageTestRig
 let catalog = list('opus', 'sonnet')
+let isListStuck = false
 /** The same record as another AI's, to see what each may be given. */
 let seenAs: Partial<NonNullable<ChatOfAccess>> = {}
 const SESSION = () => rig.store.listRecords()[0]!.sessionId
@@ -64,7 +69,7 @@ const saved = () => rig.store.getRecord(SESSION())?.options
 // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: a chat reads only these.
 const modelCatalog = {
   captureRead: hostTestCatalogReadOperation,
-  read: async () => catalog,
+  read: async () => (isListStuck ? new Promise<never>(() => {}) : catalog),
   providerStarted: () => {}
 } as Partial<AgentModelCatalogService> as AgentModelCatalogService
 
@@ -121,6 +126,8 @@ beforeEach(() => {
   })
 })
 afterEach(async () => {
+  vi.useRealTimers()
+  isListStuck = false
   catalog = list('opus', 'sonnet')
   seenAs = {}
   setStructuredAgentSessionHost(null)
@@ -176,12 +183,14 @@ it.each(MOMENTS)(
   }
 )
 
+const UNKNOWN = 'O app não conhece este valor para esta opção.'
 it.each([
   ['model', 'haiku', 'Este modelo não está na lista desta conversa.'],
-  ['model', '--dangerously-skip-permissions', 'Este modelo não está na lista desta conversa.'],
-  ['model', 'opus and more', 'Este modelo não está na lista desta conversa.'],
-  ['effort', 'everything', 'O app não muda esta opção com a conversa já aberta.'],
-  ['fastMode', 'yes', 'O app não muda esta opção com a conversa já aberta.'],
+  ['model', '--dangerously-skip-permissions', UNKNOWN],
+  ['model', 'opus and more', UNKNOWN],
+  ['effort', 'everything', UNKNOWN],
+  ['fastMode', 'yes', UNKNOWN],
+  ['permissionMode', 'own', UNKNOWN],
   ['personality', 'friendly', 'O app não muda esta opção com a conversa já aberta.'],
   ['permissionMode', 'full-access', 'Leia antes o aviso do acesso total.']
 ])('says that %s did not change to %s, and why', async (key, value, why) => {
@@ -214,7 +223,7 @@ it.each(MOMENTS)('changes the speed of ChatGPT in a conversation that is %s', as
   expect(saved()).toMatchObject({ model: 'gpt-a', serviceTier: 'priority' })
   for (const other of ['flex', '--fast', 'fast please']) {
     expect(await refusal('serviceTier', other)).toBe(
-      `Esta velocidade não está na lista desta conversa. ${wasNotChanged}`
+      `Esta IA não oferece esta velocidade. ${wasNotChanged}`
     )
   }
   expect((await pick('serviceTier', 'default')).kind).toBe('accepted')
@@ -224,24 +233,90 @@ it.each(MOMENTS)('changes the speed of ChatGPT in a conversation that is %s', as
 it('gives the speed of ChatGPT to no other AI', async () => {
   catalog = speeds
   await open()
-  expect(await refusal('serviceTier', 'priority')).toContain('Esta velocidade não está')
+  expect(await refusal('serviceTier', 'priority')).toContain('Esta IA não oferece esta velocidade.')
 })
+
+const ask = (method: string, fields: object, id: string): Promise<unknown> =>
+  callStructuredAgentSession({ kind: 'local' }, method, {
+    envelope: rig.envelope({ ...fields }, method, `1800000000000-${id.repeat(32)}`),
+    ...fields
+  })
+const body = { kind: 'message', role: 'user', blocks: [{ type: 'text', text: 'go' }] }
+/** What reaches the conversation, in order. */
+function reached(): string[] {
+  const order: string[] = []
+  const { setOption, send, cancel } = rig.host
+  rig.host.setOption = (...asked) => (order.push(asked[1].key), setOption(...asked))
+  rig.host.send = (...asked) => (order.push('message'), send(...asked))
+  rig.host.cancel = (...asked) => (order.push('stop'), cancel(...asked))
+  return order
+}
+/** Why it was refused, as the window reads it. */
+async function whyNot(asked: Promise<unknown>): Promise<string> {
+  const error = await asked.then(
+    () => null,
+    (thrown: unknown) => thrown
+  )
+  return agentSessionWriteFailureText(agentSessionThrownFailure(error, 'invalid_argument'), 'send')
+}
 
 it('sends no message before the model picked for it', async () => {
   await open()
-  const order: string[] = []
-  const { setOption, send } = rig.host
-  rig.host.setOption = (...asked) => (order.push('model'), setOption(...asked))
-  rig.host.send = (...asked) => (order.push('message'), send(...asked))
-  const body = { kind: 'message', role: 'user', blocks: [{ type: 'text', text: 'go' }] }
-  const envelope = rig.envelope({ body }, 'agentSession.send', `1800000000000-${'1'.repeat(32)}`)
+  const order = reached()
   await Promise.all([
     pick('model', 'sonnet'),
-    callStructuredAgentSession({ kind: 'local' }, 'agentSession.send', { envelope, body }).catch(
-      () => {}
-    )
+    ask('agentSession.send', { body }, '1').catch(() => {})
   ])
   expect(order).toEqual(['model', 'message'])
+})
+
+it('holds a message for one wait, however many models were picked before it', async () => {
+  await open()
+  const order = reached()
+  isListStuck = true
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+  const picks = [pick('model', 'sonnet'), pick('model', 'opus')]
+  void ask('agentSession.send', { body }, '1').catch(() => {})
+  await vi.advanceTimersByTimeAsync(7_900)
+  expect(order).toEqual([])
+  await vi.advanceTimersByTimeAsync(200)
+  expect(order).toEqual(['message'])
+  expect((await Promise.all(picks)).map(({ kind }) => kind)).toEqual(['refused', 'refused'])
+})
+
+it('drops by Stop the message that still waits, and no message after it', async () => {
+  await open()
+  const order = reached()
+  isListStuck = true
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+  void pick('model', 'sonnet')
+  const dropped = whyNot(ask('agentSession.send', { body }, '1'))
+  await vi.advanceTimersByTimeAsync(100)
+  // What stops only the background work leaves the message where it is.
+  const background = { turnId: 'background-tasks', scope: 'background-tasks' }
+  void ask('agentSession.cancel', background, '2').catch(() => {})
+  await vi.advanceTimersByTimeAsync(100)
+  void ask('agentSession.cancel', {}, '3').catch(() => {})
+  expect(await dropped).toContain('Você parou antes de a mensagem sair.')
+  void ask('agentSession.send', { body }, '4').catch(() => {})
+  await vi.advanceTimersByTimeAsync(8_000)
+  expect(order).toEqual(['stop', 'stop', 'message'])
+})
+
+it('says the exact reason when a conversation is refused at its beginning', async () => {
+  await open()
+  const create = (agent: string, options: object) =>
+    whyNot(ask('agentSession.create', { agent, options }, '5'))
+  expect(await create('claude', { effort: 'everything' })).toContain(UNKNOWN)
+  expect(await create('opencode', { model: 'opencode/paid' })).toContain('só usa modelos grátis')
+  expect(await create('opencode2', { model: 'other/one' })).toContain('não paga este modelo')
+  expect(await create('claude', { serviceTier: 'priority' })).toContain(
+    'não oferece esta velocidade'
+  )
+  const targetSelection = { agent: 'codex' }
+  expect(await whyNot(ask('agentSession.send', { body, targetSelection }, '6'))).toContain(
+    'Uma conversa não troca de IA.'
+  )
 })
 
 it('never takes the free AI to a paid model, even one its list has', async () => {
@@ -250,7 +325,7 @@ it('never takes the free AI to a paid model, even one its list has', async () =>
   await open()
   expect((await pick('model', 'opencode/big-pickle')).kind).toBe('accepted')
   for (const paid of ['opencode/claude-opus-5-6', 'openrouter/some-free']) {
-    expect(await refusal('model', paid)).toContain('não está na lista')
+    expect(await refusal('model', paid)).toContain('A IA grátis só usa modelos grátis.')
   }
 })
 
@@ -265,7 +340,7 @@ it('never takes a key to the models of another company', async () => {
   seenAs = { provider: 'opencode2', options: { model: 'deepseek/one' } }
   await open()
   expect((await pick('model', 'deepseek/two')).kind).toBe('accepted')
-  expect(await refusal('model', 'openrouter/one')).toContain('não está na lista')
+  expect(await refusal('model', 'openrouter/one')).toContain('não paga este modelo')
 })
 
 it('says so when the list of models cannot be read', async () => {

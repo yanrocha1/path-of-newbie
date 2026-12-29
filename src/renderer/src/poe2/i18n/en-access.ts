@@ -77,7 +77,12 @@ export const enAccess: typeof ptAccess = {
   accessLimitsText:
     'The app stops commands that name those places, but a command or program you allow may get there another way.',
   ruleModelNotOffered: 'This model is not on the list of this conversation.',
-  ruleSpeedNotOffered: 'This speed is not on the list of this conversation.',
+  ruleSpeedNotOffered: 'This AI does not offer this speed.',
+  ruleValueUnknown: "The app doesn't know this value for this option.",
+  ruleOnlyFree: 'The free AI only uses free models.',
+  ruleOtherKey: "This conversation's key doesn't pay for this model.",
+  ruleAiFixed: "A conversation doesn't change to another AI.",
+  ruleStoppedFirst: 'You stopped before the message went out.',
   ruleListUnread: 'The app could not read the list of models of this conversation.',
   ruleSettingFixed: 'The app does not change this option once a conversation is open.',
   ruleFullAccessUntold: 'Read the full access warning first.',

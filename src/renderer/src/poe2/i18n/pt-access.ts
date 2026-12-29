@@ -74,7 +74,12 @@ export const ptAccess = {
   accessLimitsText:
     'O app barra os comandos que citam esses lugares, mas um comando ou programa que você permitir pode chegar lá por outro caminho.',
   ruleModelNotOffered: 'Este modelo não está na lista desta conversa.',
-  ruleSpeedNotOffered: 'Esta velocidade não está na lista desta conversa.',
+  ruleSpeedNotOffered: 'Esta IA não oferece esta velocidade.',
+  ruleValueUnknown: 'O app não conhece este valor para esta opção.',
+  ruleOnlyFree: 'A IA grátis só usa modelos grátis.',
+  ruleOtherKey: 'A chave desta conversa não paga este modelo.',
+  ruleAiFixed: 'Uma conversa não troca de IA.',
+  ruleStoppedFirst: 'Você parou antes de a mensagem sair.',
   ruleListUnread: 'O app não conseguiu ler a lista de modelos desta conversa.',
   ruleSettingFixed: 'O app não muda esta opção com a conversa já aberta.',
   ruleFullAccessUntold: 'Leia antes o aviso do acesso total.',

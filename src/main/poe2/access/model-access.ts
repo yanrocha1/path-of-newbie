@@ -14,16 +14,16 @@ const MODEL_NAME = /^[A-Za-z0-9][\w.:/@+~-]{0,199}(?:\[1m\])?$/
 /** The free AI stays free, and a key pays only for the models of its own company. */
 export function assertModelAccess(agent: unknown, model: unknown, current?: string): void {
   if (typeof model !== 'string' || !MODEL_NAME.test(model)) {
-    throw notOffered('not the name of a model')
+    throw new RuleRefusal('not the name of a model', 'appValueUnknown')
   }
   if (typeof agent === 'string' && isFreeAi(agent) && !isFreeModel(model)) {
-    throw notOffered('the free AI uses only free models')
+    throw new RuleRefusal('the free AI uses only free models', 'appOnlyFree')
   }
   if (agent === KEY_AGENT) {
     const payer = providerOfModel(model)
     const before = providerOfModel(current)
     if (payer === null || (before !== null && payer !== before)) {
-      throw notOffered('the model belongs to another key')
+      throw new RuleRefusal('the model belongs to another key', 'appOtherKey')
     }
   }
 }

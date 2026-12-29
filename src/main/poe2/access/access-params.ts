@@ -4,6 +4,8 @@ import { aiAccess, chatOfAccess } from './ai-access'
 import { assertModelAccess, assertOffered, assertSpeed, type ListedOption } from './model-access'
 import { RuleRefusal } from './rule-refusal'
 
+/** A value outside what the option has, wherever it is asked: in a conversation or to begin one. */
+const unknown = (why: string): RuleRefusal => new RuleRefusal(why, 'appValueUnknown')
 const fixed = (why: string): RuleRefusal => new RuleRefusal(why, 'appSettingFixed')
 
 /** Every level some AI of the app has. Which of them a model takes is for its own program to say. */
@@ -23,7 +25,7 @@ const EFFORTS: ReadonlySet<unknown> = new Set([
 
 function assertMode(mode: unknown): void {
   if (!isAgentChatPermissionMode(mode)) {
-    throw fixed('unknown access mode')
+    throw unknown('unknown access mode')
   }
   if (mode === 'full-access' && aiAccess()?.state().fullAccessTold !== true) {
     throw new RuleRefusal('full access needs its warning read first', 'appFullAccessUntold')
@@ -53,10 +55,10 @@ function assertPicks(picks: Fields, agent: unknown, current?: string): void {
     assertSpeed(agent, picks.serviceTier)
   }
   if (picks.effort !== undefined && !EFFORTS.has(picks.effort)) {
-    throw fixed('unknown effort')
+    throw unknown('unknown effort')
   }
   if (picks.fastMode !== undefined && picks.fastMode !== 'true' && picks.fastMode !== 'false') {
-    throw fixed('fast mode is only on or off')
+    throw unknown('fast mode is only on or off')
   }
 }
 
@@ -89,7 +91,7 @@ export function assertAccessParams(method: string, params: unknown): void {
     const chat = chatOfAccess(sessionOf(asked))
     const target = fieldsOf(asked.targetSelection)
     if (target.agent !== undefined && target.agent !== chat?.provider) {
-      throw fixed('a conversation stays with its AI')
+      throw new RuleRefusal('a conversation stays with its AI', 'appAiFixed')
     }
     for (const picks of [asked.options, asked.selection, target.options]) {
       assertPicks(fieldsOf(picks), chat?.provider, chat?.options?.model)
@@ -99,23 +101,54 @@ export function assertAccessParams(method: string, params: unknown): void {
 }
 
 const lastOf = new Map<string, Promise<void>>()
+/** How to give up each message that still waits, for when the person presses Stop. */
+const waiting = new Map<string, Set<() => void>>()
+
+/** Stop with nothing named stops the conversation. With a scope or a question it is something else. */
+const isStop = (method: string, asked: Fields): boolean =>
+  method === 'agentSession.cancel' && asked.scope === undefined && asked.prompt === undefined
+
+async function unlessStopped(sessionId: string, before: Promise<void>): Promise<void> {
+  const messages = waiting.get(sessionId) ?? new Set()
+  waiting.set(sessionId, messages)
+  let giveUp = (): void => {}
+  const stopped = new Promise<never>((_resolve, reject) => {
+    giveUp = () => reject(new RuleRefusal('stopped before it left', 'appStoppedFirst'))
+  })
+  messages.add(giveUp)
+  try {
+    await Promise.race([before, stopped])
+  } finally {
+    messages.delete(giveUp)
+    if (messages.size === 0 && waiting.get(sessionId) === messages) {
+      waiting.delete(sessionId)
+    }
+  }
+}
 
 /** The part of the check that reads the conversation's list. What the person asks of a conversation
  *  goes on in the order asked, so a message never leaves before the model picked for it. */
 export async function settleAccessParams(method: string, params: unknown): Promise<void> {
-  if (method !== 'agentSession.setOption' && method !== 'agentSession.send') {
-    return
-  }
   const asked = fieldsOf(params)
   const sessionId = sessionOf(asked)
-  const { key, value } = asked
+  if (isStop(method, asked)) {
+    waiting.get(sessionId)?.forEach((giveUp) => giveUp())
+    return
+  }
   const before = lastOf.get(sessionId)
-  if (method !== 'agentSession.setOption' || !isListed(key)) {
+  if (method === 'agentSession.send') {
+    return before && unlessStopped(sessionId, before)
+  }
+  if (method !== 'agentSession.setOption') {
+    return
+  }
+  const { key, value } = asked
+  if (!isListed(key)) {
     return before
   }
-  const mine = (before ?? Promise.resolve()).then(() =>
-    assertOffered(sessionId, key, String(value))
-  )
+  // Each list is read from now, so the waits of two picks never add up.
+  const check = assertOffered(sessionId, key, String(value))
+  const mine = Promise.allSettled([check, before]).then(() => check)
   const settled = mine
     .catch(() => {})
     .then(() => {

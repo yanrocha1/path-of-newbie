@@ -519,8 +519,8 @@ describe('what was left out of the search', () => {
   it('of a tablet is still compared: those with less of it are worse', async () => {
     site.replies.search = onlyByTheCore
     site.replies.fetch = read(...cheap(10, ...ASKED))
-    await isOnlyLeast(tablet(...ALL), { why: 'only-worse' })
-    expect(searches().map(({ stats }) => stats.length)).toEqual([5, 3])
+    await isOnlyLeast(tablet(...ALL), { why: 'without-one' })
+    expect(searches().map(({ stats }) => stats.length)).toEqual([4, 3])
   })
 
   it('of a tablet makes the price of those that have it', async () => {

@@ -1,0 +1,14 @@
+{
+  "about": "A real rare tablet and what was for sale on 2026-12-29 at 16:55, bought at once, by its base, one use and its first two lines. Only the prices were noted: no seller, and nothing of what else each ad had. The third line was cut in the picture, all but its 83%. A divine was worth about 26 chaos.",
+  "chaosInDivine": 26,
+  "total": 26,
+  "searched": [
+    "Map has 34% increased number of Rare Monsters",
+    "Monsters have 11% increased Effectiveness"
+  ],
+  "cut": 83,
+  "last": "30% increased Quantity of Waystones found in Map",
+  "chaos": [16, 30, 37, 40, 40, 40, 42, 45, 45, 48, 50, 50, 50],
+  "divine": [2],
+  "fairInChaos": { "from": 37, "to": 48 }
+}

@@ -10,6 +10,7 @@ import {
   likeOf,
   nameOnSite,
   NOTHING_GIVEN,
+  pieceOf,
   withLine
 } from './asked-lines'
 import { shownOf, type Shown } from './shown-numbers'
@@ -48,6 +49,15 @@ const TWO_PLACES: ReadonlySet<CopiedKind | null> = new Set<CopiedKind>([
 ])
 /** Only made of mods that go together: with one of them alone, it is worth little. */
 const JEWEL: CopiedKind = 'jewel'
+
+/** Seen in `irradiated-tablet.json`: the best two, its base and its uses are enough to find 26. */
+const TABLET_ASKS = 3
+const TABLET_CORE = 2
+/** How much a line without a judgement pays is not known, so it only says that the tablet may be worth more. */
+function ofTablet(mods: readonly Asked[]): readonly Asked[] {
+  const judged = mods.filter(({ isSpecial }) => !isSpecial)
+  return worthAsking(judged.length >= TABLET_CORE ? judged : mods, false).slice(0, TABLET_ASKS)
+}
 
 export { nameOnSite }
 
@@ -179,11 +189,14 @@ function pieceQuery(
     like: likeOf(resistance, worth, [ALL_RESISTANCES], own.filter(isResistance))
   }
   const isOfOne = isUnworn || item.kind === JEWEL
+  const isTablet = pieceOf(item) === 'tablet'
   // Its header is stronger than any of its lines.
   const isHeaderAlone = step === 'wider' && header.like.length > 0
   const asked = isHeaderAlone
     ? []
-    : worthAsking(resistance.value > 0 ? [together, ...mods] : mods, hasDefences)
+    : isTablet
+      ? ofTablet(mods)
+      : worthAsking(resistance.value > 0 ? [together, ...mods] : mods, hasDefences)
   const isAsked = (line: string): boolean =>
     asked.some(({ like }) => like?.keys.includes(readLine(line).shape))
   const isLeftOut = isCompared && ((isRelic(item) && item.base === null) || !own.every(isAsked))
@@ -214,7 +227,14 @@ function pieceQuery(
     query: {
       status: { option: 'securable' },
       ...(category === undefined && type && { type }),
-      stats: [...stepOf(asked, step, { hasMore: hasDefences, isOfOne }), ...usesLeft(item, stats)],
+      stats: [
+        ...stepOf(asked, step, {
+          hasMore: hasDefences,
+          isOfOne,
+          ...(isTablet && { coreOf: TABLET_CORE })
+        }),
+        ...usesLeft(item, stats)
+      ],
       filters: {
         type_filters: {
           filters: {

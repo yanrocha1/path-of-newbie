@@ -84,12 +84,12 @@ const theBest = (asked: readonly Asked[]): readonly Asked[] => {
 
 /** What stays of a thing made of what goes together: its strongest line, or the two that multiply each other
  *  when together they weigh more. */
-function theCore(asked: readonly Asked[]): readonly Asked[] {
+function theCore(asked: readonly Asked[], fewest: number): readonly Asked[] {
   const both = asked.filter(({ isOfAll }) => isOfAll).slice(0, 2)
   const weight = both.reduce((sum, { worth }) => sum + worth, 0)
   return both.length === 2 && both.length < asked.length && weight > asked[0]!.worth
     ? both
-    : asked.slice(0, 1)
+    : asked.slice(0, fewest)
 }
 
 export const bestOf = (all: readonly Asked[], most: number, least: number): readonly Asked[] =>
@@ -104,12 +104,14 @@ export function stepOf(
   step: SearchStep,
   {
     hasMore,
-    isOfOne = false
+    isOfOne = false,
+    coreOf = 1
   }: {
     /** Something else is asked for, so all of these may go. */
     readonly hasMore: boolean
     /** Made of what goes together: when too few came, only its core stays. */
     readonly isOfOne?: boolean
+    readonly coreOf?: number
   }
 ): TradeStatGroup[] {
   switch (step) {
@@ -125,7 +127,7 @@ export function stepOf(
         return allOf(best)
       }
       return isOfOne
-        ? allOf(theCore(asked))
+        ? allOf(theCore(asked, coreOf))
         : best.length === MOST_WHEN_WIDER
           ? allInSome(best)
           : allOf(best.length > 1 ? withoutWeakest(best) : best)

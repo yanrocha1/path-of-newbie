@@ -144,6 +144,7 @@ Vara de pesca: tudo pesa 4. Quase não há, e o app não sabe.
 Duração reduzida de veneno e fogo, espinhos, atordoamento, aparar, glória, área de presença, regeneração parado ou andando, roubo de vida ou mana, mana ao bloquear, requisitos: 0,8. Certeza alta só para as parecidas com as vistas em anúncios; nas outras, baixa. **São as primeiras a rever** se um item com uma delas sair barato demais.
 
 ## O que falta saber
+- **Tablet:** os pesos vêm do efeito, não de preço. As linhas de chance de o mapa ter algo (santuários, essências, caixas-fortes, espíritos, exilados, círculo) não têm julgamento, e o app diz isso em vez de adivinhar. As melhores linhas serão medidas no site.
 - Só há preço visto para adaga, peças de escudo de energia, amuleto, anel, foco e joia. O resto é estudo do efeito.
 - O salto por combinação não cabe no peso de uma linha. A coluna "Vale com" diz quais juntar, e quem monta a busca é que usa.
 - As linhas de sangue que dizem "Grants Skill:" não chegam aqui: hoje `copied-lines.ts` as deixa de fora, porque se parecem com a habilidade da base.

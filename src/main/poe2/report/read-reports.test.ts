@@ -3,13 +3,15 @@ import { mkdir, mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promis
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { afterEach, beforeEach, expect, it } from 'vitest'
-import { packReport, type SentAbout } from '../../../shared/poe2/report/sent-report'
-import { pretendPhoto } from './pretend-report-service.test-data'
+import { packReport } from '../../../shared/poe2/report/pack-report'
+import type { SentAbout } from '../../../shared/poe2/report/sent-report'
+import { describeBox } from '../../../../relatos/caixa'
+import { oldPhoto, pretendPhoto } from './pretend-report-service.test-data'
 
 const SCRIPT = path.resolve(import.meta.dirname, '../../../../relatos/ler-relatos.ts')
 const ID = '3f0c2b6e-5d0f-4c39-9d5e-0a1b2c3d4e5f'
 const BAD = '4f0c2b6e-5d0f-4c39-9d5e-0a1b2c3d4e5f'
-const JPG = pretendPhoto()
+const JPG = oldPhoto()
 
 /** Answers as Cloudflare's program does, from two files. */
 const PRETEND = `
@@ -18,8 +20,17 @@ const { join } = require('node:path')
 const [, , , , what, key] = process.argv
 appendFileSync(join(__dirname, 'asked.txt'), process.argv.slice(2).join(' ') + '\\n')
 const written = join(__dirname, 'written.json')
+const photos = join(__dirname, 'photos.json')
 const states = existsSync(written) ? JSON.parse(readFileSync(written, 'utf8')) : []
-if (what === 'put') {
+if (what === 'delete') {
+  const gone = JSON.parse(readFileSync(key, 'utf8'))
+  const listed = JSON.parse(readFileSync(photos, 'utf8'))
+  writeFileSync(photos, JSON.stringify(listed.filter(({ name }) => !gone.includes(name))))
+} else if (what === 'list' && process.argv[6] === 'foto:') {
+  process.stdout.write(existsSync(photos) ? readFileSync(photos) : '[]')
+} else if (what === 'get' && key.startsWith('foto:')) {
+  process.stdout.write(readFileSync(join(__dirname, key.slice(5) + '.photos')))
+} else if (what === 'put') {
   const added = JSON.parse(readFileSync(key, 'utf8'))
   const others = states.filter((old) => !added.some((one) => one.key === old.key))
   writeFileSync(written, JSON.stringify([...others, ...added]))
@@ -201,3 +212,96 @@ it('puts the same failure together, old apps included, and marks a whole group',
     '3 relatos · 3 vistos · 1 respondidos · consertado na 0.12.2'
   )
 }, 60_000)
+
+it('checks the pictures here, and erases them from the service when their report is closed', async () => {
+  const at = Date.now() - 24 * 3600 * 1000
+  const [good, bad, late] = ['1', '2', '3'].map((n) => `${n}f0c2b6e-5d0f-4c39-9d5e-0a1b2c3d4e5f`)
+  const about: SentAbout = {
+    kind: 'broken',
+    screen: 'tree',
+    version: '0.12.0',
+    error: null,
+    lock: 'a'.repeat(64)
+  }
+  const page = new Uint8Array(64).fill(60)
+  const names = (ids: (string | undefined)[], prefix: string) =>
+    JSON.stringify(ids.map((id) => ({ name: `${prefix}${id}`, metadata: { at, bytes: 64 } })))
+  for (const [id, photo] of [
+    [good, pretendPhoto()],
+    [bad, page],
+    [late, pretendPhoto()]
+  ] as const) {
+    const whole = packReport({
+      id: id!,
+      text: `relato ${id}`,
+      extras: null,
+      photos: [photo],
+      about
+    })
+    await writeFile(path.join(folder, `${id}.bin`), whole.subarray(0, -64))
+    await writeFile(path.join(folder, `${id}.photos`), photo)
+  }
+  await writeFile(path.join(folder, 'list.json'), names([good, bad], 'relato:'))
+  await writeFile(path.join(folder, 'photos.json'), names([good, bad, late], 'foto:'))
+  const { said } = await read()
+  expect(said).toContain('Relatos novos: 2')
+  const day = new Date(at).toISOString().slice(0, 10)
+  expect(new Uint8Array(await readFile(path.join(place, `${day}-${good}`, 'foto-1.webp')))).toEqual(
+    pretendPhoto()
+  )
+  expect(await readdir(path.join(place, `${day}-${bad}`))).not.toContain('foto-1.webp')
+  expect(await readFile(path.join(place, `${day}-${bad}`, 'relato.txt'), 'utf8')).toContain(
+    'Fotos: 1 recusadas'
+  )
+
+  await writeFile(path.join(folder, 'list.json'), names([good, bad, late], 'relato:'))
+  const inPlace = `--pasta=${place}`
+  const left = async (): Promise<string[]> =>
+    JSON.parse(await readFile(path.join(folder, 'photos.json'), 'utf8')).map(
+      ({ name }: { name: string }) => name
+    )
+  await run('visto', good!, inPlace)
+  expect(await left()).toHaveLength(3)
+  expect((await run('consertado', '0.12.2', good!, late!, inPlace)).said).toContain(
+    'Fotos apagadas do serviço: de 1. Com fotos que você ainda não baixou, deixadas lá: 1'
+  )
+  expect(await left()).toEqual([`foto:${bad}`, `foto:${late}`])
+  await run('responder', bad!, 'Obrigado', inPlace)
+  expect(await left()).toEqual([`foto:${late}`])
+  // The words still come, without what was erased.
+  await writeFile(path.join(folder, 'photos.json'), '[]')
+  await read()
+  expect(await readFile(path.join(place, `${day}-${late}`, 'relato.txt'), 'utf8')).toContain(
+    'Fotos: 1 já apagadas do serviço'
+  )
+}, 60_000)
+
+it('says how much is left, and warns before each box fills', () => {
+  const now = Date.parse('2026-12-29T12:00:00Z')
+  const day = 24 * 3600 * 1000
+  const megabyte = 1024 * 1024
+  const limitOf = (name: string): number =>
+    ({ COM_FOTO_POR_DIA: 10, MB_COM_FOTO_POR_DIA: 50, MB_COM_FOTO: 100 })[name] ?? 1000
+  const one = (bytes: number, days: number, photos: number | null = 0) => ({
+    id: ID,
+    at: now - days * day,
+    bytes: bytes * megabyte,
+    photos
+  })
+  const said = (kept: number, days: number) =>
+    describeBox({
+      reports: [one(1, days, 5), one(2, 20)],
+      photos: [one(kept, days)],
+      now,
+      limitOf
+    }).split('\n')
+  const calm = said(20, 20)
+  expect(calm[0]).toContain('Com foto: 21 de 100 MB, faltam 79 MB para encher')
+  expect(calm[1]).toContain('Só texto: 2 de 1.000 MB, faltam 998 MB')
+  expect(calm).toHaveLength(2)
+  expect(said(69, 20)[1]).toContain('ATENÇÃO: está perto de encher')
+  // Far from full, but not for long: 41 in seven days, and 59 left.
+  expect(said(40, 2)[0]).toContain('enche em 10 dias')
+  expect(said(40, 2)[1]).toContain('ATENÇÃO')
+  expect(said(40, 0).join('\n')).toContain('o limite de hoje está perto')
+})

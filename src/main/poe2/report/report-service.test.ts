@@ -2,14 +2,16 @@ import { describe, expect, it } from 'vitest'
 import { createGate, homeOf } from '../../../../relatos/porteiro'
 import { receive } from '../../../../relatos/receber'
 import { lockOf, STATUS_TYPE } from '../../../shared/poe2/report/report-status'
+import { packReport } from '../../../shared/poe2/report/pack-report'
 import {
-  packReport,
-  isPhoto,
   SENT_REPORT_LIMITS,
+  readWords,
   SENT_REPORT_TYPE,
-  unpackReport
+  unpackReport,
+  isPhoto,
+  isWebp
 } from '../../../shared/poe2/report/sent-report'
-import { pretendPhoto, pretendStorage } from './pretend-report-service.test-data'
+import { oldPhoto, pretendPhoto, pretendStorage } from './pretend-report-service.test-data'
 
 const NOW = Date.parse('2026-12-27T12:10:00Z')
 const HOUR = 3_600_000
@@ -20,7 +22,7 @@ const PNG = padded(
   [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a],
   [0x49, 0x45, 0x4e, 0x44, 0xae, 0x42, 0x60, 0x82]
 )
-const JPG = pretendPhoto()
+const JPG = oldPhoto()
 const report = (n: number, photos: Uint8Array[] = []) =>
   packReport({ id: id(n), text: 'A tela sumiu', extras: null, photos })
 
@@ -60,23 +62,32 @@ function forged(change: Record<string, unknown>, tail: Uint8Array = JPG): Uint8A
 }
 
 describe('the service that takes the reports', () => {
-  it('keeps a report whole for 90 days', async () => {
+  it('keeps the words for 90 days and the pictures for 30', async () => {
     const { post, reports, clock } = service()
-    expect(await post(report(1, [JPG, pretendPhoto(900), JPG]))).toBe('201')
+    expect(await post(report(1, [JPG, oldPhoto(900), JPG]))).toBe('201')
     expect(unpackReport(reports()[0]!)).toEqual({
       id: id(1),
       text: 'A tela sumiu',
       extras: null,
-      photos: [JPG, pretendPhoto(900), JPG]
+      photos: [JPG, oldPhoto(900), JPG]
     })
-    clock.now += 89 * 24 * HOUR
+    clock.now += 29 * 24 * HOUR
+    expect(unpackReport(reports()[0]!)?.photos).toHaveLength(3)
+    clock.now += 2 * 24 * HOUR
+    const words = reports()[0]!
+    expect(readWords(words)).toMatchObject({
+      id: id(1),
+      text: 'A tela sumiu',
+      sizes: [64, 900, 64]
+    })
+    clock.now += 58 * 24 * HOUR
     expect(await post(report(1))).toBe('200')
     clock.now += 2 * 24 * HOUR
     expect(await post(report(1))).toBe('201')
   })
 
   it('says yes to a repeated number and keeps the first, even with every limit reached', async () => {
-    const { post, reports } = service({ POR_HORA: '1', POR_DIA: '1' })
+    const { post, reports } = service({ POR_HORA: '1', COM_FOTO_POR_DIA: '1' })
     expect(await post(report(1, [JPG]))).toBe('201')
     expect(await post(report(1))).toBe('200')
     expect(reports()).toHaveLength(1)
@@ -104,28 +115,34 @@ describe('the service that takes the reports', () => {
     ['words', new Uint8Array(new TextEncoder().encode('{"text":"oi"}'))],
     ['a number that is not one', forged({ id: '../../x' })],
     ['a field too many', forged({ path: 'x' })],
-    ['a text of only spaces', forged({ text: '  \n' })],
     ['a text that is not text', forged({ text: { a: 1 } })],
     ['another version', forged({ v: 2 })],
     ['four pictures', forged({ photos: [16, 16, 16, 16] })],
     ['a picture longer than what came', forged({ photos: [65] })],
-    ['something left after the picture', forged({ photos: [63] })],
+    ['something left after the picture', forged({ photos: [63] })]
+  ])('refuses %s', async (_name, body) => {
+    const { post, entries } = service()
+    expect(await post(body)).toBe('400 format')
+    expect(entries.size).toBe(0)
+  })
+
+  // The service passes pictures on unread; what opens them is what refuses them.
+  it.each<[string, Uint8Array<ArrayBuffer>]>([
     ['a page called a picture', forged({}, new TextEncoder().encode('<html>'.repeat(10)))],
     ['a picture the app never sends', forged({}, PNG)],
     [
       'a page with the ends of a picture',
       forged({}, padded([0xff, 0xd8, 0xff, 0xe0], [0xff, 0xd9]))
     ],
-    ['a picture that opens into a huge one', forged({}, pretendPhoto(64, 65_000, 65_000))],
+    ['a picture that opens into a huge one', forged({}, oldPhoto(64, 65_000, 65_000))],
     [
       'a program between two ends of a picture',
       forged({ photos: [68] }, new Uint8Array([...JPG, 0x4d, 0x5a, 0xff, 0xd9]))
     ],
-    ['a program behind a picture', forged({ photos: [66] }, new Uint8Array([...JPG, 0x4d, 0x5a]))]
-  ])('refuses %s', async (_name, body) => {
-    const { post, entries } = service()
-    expect(await post(body)).toBe('400 format')
-    expect(entries.size).toBe(0)
+    ['a program behind a picture', forged({ photos: [66] }, new Uint8Array([...JPG, 0x4d, 0x5a]))],
+    ['a text of only spaces', forged({ text: '  \n' })]
+  ])('never opens %s', (_name, body) => {
+    expect(unpackReport(body)).toBeNull()
   })
 
   it('refuses what a page of a browser can send, and what is too large or does not say its size', async () => {
@@ -136,7 +153,7 @@ describe('the service that takes the reports', () => {
     expect(await post(report(1), { 'Content-Length': most })).toBe('413 size')
     // The size it told was a lie.
     const huge = new Uint8Array(SENT_REPORT_LIMITS.bytes + 1)
-    expect(await post(huge, { 'Content-Length': '10' })).toBe('413 size')
+    expect(await post(huge, { 'Content-Length': '10' })).toBe('400 format')
     expect(entries.size).toBe(0)
   })
 
@@ -164,7 +181,7 @@ describe('the service that takes the reports', () => {
         duplex: 'half'
       } as RequestInit)
       const answer = await receive(request, settings, NOW)
-      expect(answer.status).toBe(413)
+      expect(answer.status).toBe(400)
       expect(given).toBeLessThanOrEqual(told + 3 * piece.byteLength)
       expect(entries.size).toBe(0)
     }
@@ -190,7 +207,7 @@ describe('the service that takes the reports', () => {
     expect(alarm.at).toBe(Date.parse('2026-12-27T13:00:00Z'))
     clock.now += HOUR
     await gate.tidy(clock.now)
-    expect([...counted.keys()]).toEqual([`dia:${Math.floor(NOW / HOUR / 24)}`])
+    expect(JSON.stringify([...counted])).not.toMatch(/homes|secret/)
     expect(await post(report(4))).toBe('201')
     clock.now += 91 * 24 * HOUR
     await gate.tidy(clock.now)
@@ -199,32 +216,30 @@ describe('the service that takes the reports', () => {
 
   it('holds every limit against many that arrive at the same instant', async () => {
     const together = async (limits: Record<string, string>, from: (n: number) => string) => {
-      const { post, reports } = service({ POR_HORA: '1000', POR_DIA: '1000', ...limits })
+      const { post, reports } = service({ POR_HORA: '1000', ...limits })
       const answers = await Promise.all(
-        Array.from({ length: 30 }, (_, n) =>
-          post(report(n, [pretendPhoto(300_000)]), { ip: from(n) })
-        )
+        Array.from({ length: 30 }, (_, n) => post(report(n, [oldPhoto(300_000)]), { ip: from(n) }))
       )
       return [answers.filter((answer) => answer === '201').length, reports().length]
     }
     const oneHome = (): string => '203.0.113.7'
     const manyHomes = (n: number): string => `203.0.113.${n}`
     expect(await together({ POR_HORA: '2' }, oneHome)).toEqual([2, 2])
-    expect(await together({ POR_DIA: '4' }, manyHomes)).toEqual([4, 4])
-    expect(await together({ MB_POR_DIA: '1' }, manyHomes)).toEqual([3, 3])
-    expect(await together({ MB_AO_TODO: '1' }, manyHomes)).toEqual([3, 3])
+    expect(await together({ COM_FOTO_POR_DIA: '4' }, manyHomes)).toEqual([4, 4])
+    expect(await together({ MB_COM_FOTO_POR_DIA: '1' }, manyHomes)).toEqual([3, 3])
+    expect(await together({ MB_COM_FOTO: '1' }, manyHomes)).toEqual([3, 3])
   })
 
   it('still knows what it counted after Cloudflare puts it to sleep', async () => {
     const { post, settings, gateStorage } = service({ POR_HORA: '1' })
     expect(await post(report(1))).toBe('201')
-    settings.PORTEIRO = createGate(gateStorage)
+    settings.PORTEIRO = createGate(gateStorage, async () => 0)
     expect(await post(report(2))).toBe('429 hour')
     expect(await post(report(1))).toBe('200')
   })
 
   it('takes so many a day and so many bytes, a day and in all', async () => {
-    const byCount = service({ POR_DIA: '3' })
+    const byCount = service({ SEM_FOTO_POR_DIA: '3' })
     for (const n of [1, 2, 3]) {
       expect(await byCount.post(report(n))).toBe('201')
     }
@@ -232,21 +247,68 @@ describe('the service that takes the reports', () => {
     byCount.clock.now += 24 * HOUR
     expect(await byCount.post(report(4))).toBe('201')
 
-    const large = report(1, [pretendPhoto(700_000)])
-    const other = report(2, [pretendPhoto(700_000)])
-    const byDay = service({ MB_POR_DIA: '1' })
+    const large = report(1, [oldPhoto(700_000)])
+    const other = report(2, [oldPhoto(700_000)])
+    const byDay = service({ MB_COM_FOTO_POR_DIA: '1' })
     expect(await byDay.post(large)).toBe('201')
     expect(await byDay.post(other)).toBe('503 full')
     byDay.clock.now += 24 * HOUR
     expect(await byDay.post(other)).toBe('201')
-    const inAll = service({ MB_AO_TODO: '1' })
+    const inAll = service({ MB_COM_FOTO: '1' })
     expect(await inAll.post(large)).toBe('201')
     inAll.clock.now += 24 * HOUR
     expect(await inAll.post(other)).toBe('503 full')
   })
 
+  it.each([
+    ['by the day', { COM_FOTO_POR_DIA: '1' }],
+    ['by the size of the day', { MB_COM_FOTO_POR_DIA: '1' }],
+    ['by all it keeps', { MB_COM_FOTO: '1' }],
+    ['with no room for pictures at all', { COM_FOTO_POR_DIA: '0' }]
+  ])('takes a report of only words when the pictures filled theirs %s', async (_name, limits) => {
+    const { post } = service(limits)
+    await post(report(1, [oldPhoto(700_000)]))
+    expect(await post(report(2, [oldPhoto(700_000)]))).toBe('503 full')
+    expect(await post(report(3))).toBe('201')
+  })
+
+  it('has room again when pictures end or the owner erases them, and looks once an hour', async () => {
+    const { post, entries, clock, storage } = service({ MB_COM_FOTO: '1' })
+    let looks = 0
+    const { list } = storage
+    storage.list = (options) => {
+      looks += 1
+      return list(options)
+    }
+    const photo = [oldPhoto(700_000)]
+    expect(await post(report(1, photo))).toBe('201')
+    expect(await post(report(2, photo))).toBe('503 full')
+    expect(await post(report(2, photo))).toBe('503 full')
+    expect(looks).toBe(1)
+    entries.delete(`foto:${id(1)}`)
+    clock.now += HOUR
+    expect(await post(report(2, photo))).toBe('201')
+    clock.now += 31 * 24 * HOUR
+    expect(await post(report(3, photo))).toBe('201')
+  })
+
+  it('knows what the first version of the service counted', async () => {
+    const { post, counted, clock } = service({ MB_COM_FOTO: '1' })
+    const today = Math.floor(NOW / HOUR / 24)
+    counted.set(`dia:${today}`, [
+      { id: id(1), bytes: 700_000, isKept: true },
+      { id: id(2), bytes: 100, isKept: false }
+    ])
+    expect(await post(report(1))).toBe('200')
+    expect(await post(report(2))).toBe('201')
+    expect(await post(report(3, [oldPhoto(700_000)]))).toBe('503 full')
+    expect(counted.has(`dia:${today}`)).toBe(false)
+    clock.now += 91 * 24 * HOUR
+    expect(await post(report(3, [oldPhoto(700_000)]))).toBe('201')
+  })
+
   it('answers without details when the storage fails', async () => {
-    const { settings, storage, reports } = service({ POR_DIA: '1' })
+    const { settings, storage, reports } = service({ SEM_FOTO_POR_DIA: '1' })
     const { put } = storage
     storage.put = () => Promise.reject(new Error('KV daily limit of account 123'))
     const body = report(1)
@@ -260,11 +322,12 @@ describe('the service that takes the reports', () => {
     // It took no room, and its number is still free.
     storage.put = put
     const again = new Request(request.url, { method: 'POST', headers: request.headers, body })
-    expect((await receive(again, { ...settings, POR_DIA: '1' }, NOW)).status).toBe(201)
+    expect((await receive(again, { ...settings, SEM_FOTO_POR_DIA: '1' }, NOW)).status).toBe(201)
     expect(reports()).toHaveLength(1)
   })
 })
 
+const ROOM = { ofDay: 9, bytesOfDay: 1e6, bytes: 1e6 }
 const SECRET = 'a1'.repeat(32)
 const followed = async (n: number, secret = SECRET) =>
   packReport({
@@ -315,9 +378,10 @@ describe('what became of a report', () => {
     await gate.enter({
       id: id(3),
       bytes: 1,
+      photos: 0,
       address: '198.51.100.1',
       now: NOW,
-      limits: { ofHour: 9, ofDay: 9, bytesOfDay: 1e6, bytes: 1e6 },
+      limits: { ofHour: 9, withPhotos: ROOM, onlyWords: ROOM },
       lock: await lockOf(SECRET)
     })
     expect(await ask([{ id: id(1), secret: SECRET }])).toBe(
@@ -353,6 +417,7 @@ describe('what became of a report', () => {
     expect(stored!.metadata).toEqual({
       at: NOW,
       bytes: stored!.value.byteLength,
+      photos: 0,
       kind: 'broken',
       screen: 'tree',
       version: '0.12.0',
@@ -385,7 +450,9 @@ describe('what became of a report', () => {
   it('takes a new report whose label is exactly what the app writes', async () => {
     const { post } = asking()
     const label = { kind: 'idea', screen: 'tree', version: '0.12.0', error: null, lock: SECRET }
-    const with2 = (about: unknown) => forged({ v: 2, about })
+    const words = new TextEncoder().encode('a tela')
+    const with2 = (about: unknown, more = {}) =>
+      forged({ v: 2, about, text: words.byteLength, photos: [], ...more }, words)
     expect(await post(with2(label))).toBe('201')
     for (const wrong of [
       null,
@@ -398,6 +465,20 @@ describe('what became of a report', () => {
       { ...label, email: 'a' }
     ]) {
       expect(await post(with2(wrong))).toBe('400 format')
+    }
+    for (const wrong of [
+      { text: 5 },
+      { text: 7 },
+      { text: 0 },
+      { text: 'a tela' },
+      { text: 2 ** 40 },
+      { text: 5, extras: 0 },
+      { text: 5, extras: 1.5 },
+      { photos: [1] },
+      { photos: [300 * 1024 + 1] },
+      { more: 'a'.repeat(5000) }
+    ]) {
+      expect(await post(with2(label, wrong))).toBe('400 format')
     }
   })
 })
@@ -420,6 +501,14 @@ it('knows one home by the first half of the new addresses', () => {
 })
 
 it('knows a picture by what it holds, however it is cut', () => {
+  const small = pretendPhoto()
+  expect(isWebp(small)).toBe(true)
+  expect(isWebp(new Uint8Array([...small, 0x4d, 0x5a]))).toBe(false)
+  expect(isWebp(pretendPhoto(64, 1601, 10))).toBe(false)
+  expect(isWebp(pretendPhoto(300 * 1024 + 2))).toBe(false)
+  for (let length = 0; length < small.length; length++) {
+    expect(isWebp(small.subarray(0, length))).toBe(false)
+  }
   expect(isPhoto(JPG)).toBe(true)
   for (let length = 0; length < JPG.length; length++) {
     expect(isPhoto(JPG.subarray(0, length))).toBe(false)

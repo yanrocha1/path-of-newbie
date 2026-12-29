@@ -59,11 +59,7 @@ export const REPORT_TEXT = {
     pt: 'A resposta aparece em Meus relatos.',
     en: 'The answer shows in My reports.'
   },
-  queued: { pt: 'Guardado, obrigado.', en: 'Kept, thank you.' },
-  queuedText: {
-    pt: 'Está na fila. O app manda sozinho assim que der.',
-    en: 'It is in the queue. The app sends it by itself as soon as it can.'
-  },
+  queued: { pt: 'Na fila', en: 'In the queue' },
   giveUp: { pt: 'Desistir', en: 'Give up' },
   tooLate: { pt: 'Ele já saiu.', en: 'It already left.' },
   answerHere: { pt: 'A resposta aparece aqui no app.', en: 'The answer shows here in the app.' },
@@ -163,4 +159,28 @@ export const REPORT_WAITS: Readonly<Record<Poe2ReportWait, Localized>> = {
   hour: { pt: 'muitos relatos seus nesta hora', en: 'many reports of yours this hour' },
   full: { pt: 'o serviço encheu por hoje', en: 'the service is full for today' },
   strange: { pt: 'o serviço não respondeu', en: 'the service did not answer' }
+}
+
+/** Under "In the queue", right after the press. */
+export const REPORT_QUEUED: Readonly<Record<Poe2ReportWait, Localized>> = {
+  offline: {
+    pt: 'Você está sem internet. O relato ficou guardado e sai sozinho quando ela voltar.',
+    en: 'You have no internet. The report is kept and leaves by itself when it is back.'
+  },
+  slow: {
+    pt: 'A internet está lenta. O relato ficou guardado, e o app tenta de novo sozinho.',
+    en: 'The internet is slow. The report is kept, and the app tries again by itself.'
+  },
+  hour: {
+    pt: 'Foram muitos relatos nesta hora. Este ficou guardado e sai sozinho mais tarde.',
+    en: 'That was many reports this hour. This one is kept and leaves by itself later.'
+  },
+  full: {
+    pt: 'O serviço encheu por hoje. O relato ficou guardado e sai sozinho depois.',
+    en: 'The service is full for today. The report is kept and leaves by itself later.'
+  },
+  strange: {
+    pt: 'O serviço não respondeu. O relato ficou guardado, e o app tenta de novo sozinho.',
+    en: 'The service did not answer. The report is kept, and the app tries again by itself.'
+  }
 }

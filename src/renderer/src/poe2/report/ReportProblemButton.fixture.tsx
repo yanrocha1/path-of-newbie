@@ -54,10 +54,6 @@ const sentBefore = (
   ...more
 })
 const MINE: readonly Poe2MyReport[] = [
-  sentBefore('1', 0, 'A lista de peças não abre com o filtro ligado', {
-    state: 'queued',
-    wait: 'offline'
-  }),
   sentBefore('2', 1, 'A vida do anel está errada: no jogo é 667, e aqui 612', {
     state: 'fixed',
     fixed: '0.12.1',
@@ -133,6 +129,7 @@ function pretendVoice(speaks: Story['speaks']): void {
 
 function report(story: Story) {
   const { language = 'pt', canSend = true, photos = 0, outcome, kind = 'broken', mine = [] } = story
+  let listed = mine
   const start = (): void => {
     prepare({ language, card: null, withoutAi: story.withoutAi })
     useMyReports.setState({ reports: mine, hasCrashed: story.crashed === true })
@@ -149,10 +146,20 @@ function report(story: Story) {
         }),
         save: async () => 'saved',
         canSend: async () => canSend,
-        send: () =>
-          outcome === 'never' ? new Promise(() => {}) : Promise.resolve(outcome ?? 'sent'),
-        mine: async () => [...mine],
-        look: async () => [...mine],
+        send: async ({ number }) => {
+          if (outcome === 'never') {
+            return new Promise(() => {})
+          }
+          if (outcome === 'queued') {
+            const waiting = { state: 'queued', wait: 'offline' } as const
+            const own = { ...sentBefore(number, 0, TOLD[kind], waiting), kind }
+            listed = [own, ...mine]
+            useMyReports.setState({ reports: listed })
+          }
+          return outcome ?? 'sent'
+        },
+        mine: async () => [...listed],
+        look: async () => [...listed],
         closed: async () => (story.crashed ? { at: 1 } : null)
       }
     })
@@ -215,8 +222,14 @@ export const queuedEnglish = report({ language: 'en', photos: 1, outcome: 'queue
 export const failed = report({ photos: 1, outcome: 'refused' })
 export const failedEnglish = report({ language: 'en', photos: 1, outcome: 'crowded' })
 export const waiting = report({ photos: 1, outcome: 'refused', closes: true })
-export const myReports = report({ mine: MINE, opensMine: true })
-export const myReportsEnglish = report({ language: 'en', mine: MINE, opensMine: true })
+export const myReports = report({ photos: 1, outcome: 'queued', mine: MINE, opensMine: true })
+export const myReportsEnglish = report({
+  language: 'en',
+  photos: 1,
+  outcome: 'queued',
+  mine: MINE,
+  opensMine: true
+})
 export const crashed = report({ crashed: true })
 export const crashedEnglish = report({ language: 'en', crashed: true })
 export const seen = report({ photos: 1, sees: true })

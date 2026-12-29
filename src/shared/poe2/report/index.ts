@@ -90,7 +90,7 @@ export type Poe2ReportRequest = {
   includeBuild: boolean
   /** Null unless the person ticked it. */
   conversation: Poe2ReportMessage[] | null
-  /** Chosen or pasted by the person: PNG or JPEG. */
+  /** WebP, already small; PNG or JPEG from the page of an app that did not open. */
   images: Uint8Array[]
 }
 

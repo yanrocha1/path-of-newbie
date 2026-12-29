@@ -6,9 +6,9 @@ import {
   STATUS_LIMITS,
   STATUS_TYPE
 } from '../../../shared/poe2/report/report-status'
+import { packReport } from '../../../shared/poe2/report/pack-report'
 import {
-  packReport,
-  SENT_REPORT_LIMITS,
+  isTooBig,
   unpackReport,
   type SentAbout,
   type SentReport
@@ -134,7 +134,7 @@ export function createReportDesk({
     const { start, ...sent } = report
     const whole = { ...sent, about: { ...report.about, lock: await lockOf(secret) } }
     const bytes = packReport(whole)
-    if (bytes.byteLength > SENT_REPORT_LIMITS.bytes) {
+    if (isTooBig(bytes)) {
       return null
     }
     const all = await ready()

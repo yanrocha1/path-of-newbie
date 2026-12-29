@@ -18,7 +18,7 @@ import { reportsShelf } from './my-reports'
 import { createReportDesk } from './report-desk'
 import { collectReportFacts, readReportIdentity } from './report-facts'
 import { reportFile, reportFileName } from './report-file'
-import { redrawImage } from './report-picture'
+import { redrawImage, smallPicture, WEBP_START } from './report-picture'
 import { isReportNumber } from '../../../shared/poe2/report/sent-report'
 import { isReportRequest, isReportToSave, isReportToSend } from './report-request'
 import { reportAddress } from './report-send'
@@ -55,10 +55,8 @@ function assertAppRenderer(sender: Electron.WebContents): void {
   }
 }
 
-const DATA_START = 'data:image/jpeg;base64,'
-
 function bytesOf(image: string): Uint8Array {
-  return new Uint8Array(Buffer.from(image.slice(DATA_START.length), 'base64'))
+  return new Uint8Array(Buffer.from(image.slice(WEBP_START.length), 'base64'))
 }
 
 /** Registers the problem report: it is written here, shown, and saved only where the person says or
@@ -106,7 +104,9 @@ export function registerPoe2ReportHandlers(
       }
       writing = true
       try {
-        const images = request.images.map(redrawImage).filter((image) => image !== null)
+        const images = request.images
+          .map(request.screen === 'did-not-open' ? redrawImage : smallPicture)
+          .filter((image) => image !== null)
         if (images.length < request.images.length) {
           return { ok: false, reason: 'image' }
         }
@@ -186,7 +186,7 @@ export function registerPoe2ReportHandlers(
         return 'refused'
       }
       const report = isReportToSend(edited) ? shownAs(edited) : null
-      if (!isReportToSend(edited) || !report) {
+      if (!isReportToSend(edited) || !report || report.screen === 'did-not-open') {
         return 'expired'
       }
       if (report.isEmpty || edited.summary.trim() === '') {

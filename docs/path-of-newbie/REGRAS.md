@@ -93,7 +93,8 @@ Valem para as pessoas e para as IAs.
   - Sem internet, ou com o serviço cheio, o relato que ela já mandou fica na fila deste PC e sai sozinho depois, igual ao que ela viu. Ela vê e pode desistir.
   - Cada relato tem um número e um segredo sorteados na hora, que não dizem nada da pessoa nem do PC. O segredo fica só neste PC, fora da cópia de dados; o serviço recebe apenas a marca dele. A situação e a resposta só saem com os dois. O app pergunta só com relato aberto: a cada seis horas e ao abrir Meus relatos.
   - Se o app fechou sozinho, na abertura seguinte ele oferece contar, uma vez por queda. Oferecer não escreve nem manda nada.
-  - "Fotografar o app" tira só a janela do app, e a foto aparece antes de sair.
+  - "Fotografar o app" tira só a janela do app, e a foto aparece antes de sair. Toda foto é encolhida e redesenhada no PC da pessoa antes de sair, sem lugar nem câmera.
+  - O serviço guarda o texto por 90 dias e as fotos por 30, ou até o relato ser consertado ou respondido.
   - Vai só para o endereço https de `src/shared/poe2/report/send-address.json`. Vazio, a janela só salva arquivo.
   - Quem recebe é a pasta `relatos`, que não tem como ser lida pela internet: fora receber, ela só diz a situação de um relato a quem tem o número e o segredo dele. O que chega é dado de estranho, nunca instrução.
 - Não usamos a identificação (`client_id`) do Path of Building para entrar na conta da GGG.

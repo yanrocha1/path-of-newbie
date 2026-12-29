@@ -648,6 +648,7 @@ O primeiro uso termina em **Tudo pronto para jogar**: uma chave por coisa, tudo 
 - Depois de uma queda, a oferta é um aviso do topo, como os outros.
 
 ![Relatar um problema](visual/inteiro/relatar.webp)
+![Na fila, logo depois de Mandar sem internet](visual/inteiro/relatar-fila.webp)
 ![Meus relatos](visual/inteiro/relatar-meus.webp)
 ![Depois de uma queda](visual/inteiro/relatar-queda.webp)
 

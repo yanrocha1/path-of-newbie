@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { unpackReport, type SentReport } from '../../../shared/poe2/report/sent-report'
 import {
   listen,
+  oldPhoto,
   pretendPhoto,
   pretendService,
   pretendStorage
@@ -37,7 +38,7 @@ describe('sending a report', () => {
     const whole = {
       ...REPORT,
       extras: 'BUILD\nWitch',
-      photos: [pretendPhoto(900_000), pretendPhoto(500)]
+      photos: [oldPhoto(300_000), oldPhoto(500)]
     }
     // Pressed twice, and once more after it arrived.
     expect(await Promise.all([send(whole), send(whole)])).toEqual(['sent', 'sent'])
@@ -170,7 +171,7 @@ describe('sending a report', () => {
     const address = await answering(() => expect.unreachable())
     const send = createReportSender(address)
     expect(
-      await send({ ...REPORT, photos: [pretendPhoto(7_000_000), pretendPhoto(7_000_000)] })
+      await send({ ...REPORT, photos: [pretendPhoto(7_000_000), pretendPhoto(6_000_000)] })
     ).toBe('big')
   })
 })

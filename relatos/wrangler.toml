@@ -27,10 +27,13 @@ enabled = false
 [vars]
 # Relatos aceitos de um mesmo endereço de internet em uma hora.
 POR_HORA = "10"
-# Relatos aceitos por dia, de todo mundo junto.
-POR_DIA = "40"
-# Megabytes aceitos por dia, e guardados ao todo.
-MB_POR_DIA = "100"
-MB_AO_TODO = "900"
+# Relatos com foto e só com texto têm contas separadas: uma cheia não fecha a outra.
+# Aceitos por dia, de todo mundo junto; megabytes por dia; e megabytes guardados.
+COM_FOTO_POR_DIA = "200"
+MB_COM_FOTO_POR_DIA = "200"
+MB_COM_FOTO = "600"
+SEM_FOTO_POR_DIA = "300"
+MB_SEM_FOTO_POR_DIA = "25"
+MB_SEM_FOTO = "250"
 # Vezes em uma hora que um mesmo endereço pode perguntar a situação dos seus relatos.
 PERGUNTAS_POR_HORA = "30"

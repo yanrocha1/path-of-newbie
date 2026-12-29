@@ -212,7 +212,7 @@ Repita com cada um, com a sua conta: A4 (passo 1, também pedindo um arquivo de 
 
 1. Publique como em [relatos/LEIA-ME.md](../../../relatos/LEIA-ME.md), com `npm run publicar` no PowerShell.
 2. Mande um relato de teste pelo app instalado e baixe com `npm run ler`.
-3. Mande um com fotos grandes, perto do limite: o plano gratuito da Cloudflare aguenta?
+3. Mande um com três prints do jogo em tela cheia. Eles chegam em `.webp`, com até 300 KB, e o texto dá para ler? No painel da Cloudflare, em Workers, Métricas, o tempo de CPU fica abaixo de 10 ms?
 4. Aperte Fotografar o app com outra janela por cima. A foto tem só o app, sem a janela de relato?
 5. Desligue a internet, mande e veja Na fila. Ligue: em até uns minutos vira Chegou?
 6. Responda com `node ler-relatos.ts responder <grupo> "texto"` e abra Meus relatos. A resposta aparece?

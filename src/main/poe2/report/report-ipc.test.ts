@@ -4,7 +4,12 @@ import path from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { Poe2ReportRequest } from '../../../shared/poe2/report'
 import { unpackReport } from '../../../shared/poe2/report/sent-report'
-import { pretendPhoto, pretendService, pretendStorage } from './pretend-report-service.test-data'
+import {
+  oldPhoto,
+  pretendPhoto,
+  pretendService,
+  pretendStorage
+} from './pretend-report-service.test-data'
 import { registerPoe2ReportHandlers } from './report-ipc'
 
 type Handler = (event: { sender: string }, input: unknown) => Promise<unknown>
@@ -26,7 +31,7 @@ vi.mock('electron', () => ({
     createFromBuffer: () => ({
       isEmpty: () => false,
       getSize: () => ({ width: 10, height: 10 }),
-      toJPEG: () => Buffer.from(pretendPhoto())
+      toJPEG: () => Buffer.from(oldPhoto())
     })
   }
 }))
@@ -54,6 +59,14 @@ vi.mock('./report-facts', () => ({
     build: JSON.stringify({ class: 'Witch' })
   })
 }))
+
+/** A picture whose file also says where it was taken. */
+const PLACE = new TextEncoder().encode('EXIF\u0010\0\0\0GPS -23.55 -46.6')
+const LOCATED = new Uint8Array([
+  ...pretendPhoto().subarray(0, 12),
+  ...PLACE.subarray(0, 24),
+  ...pretendPhoto().subarray(12)
+])
 
 const REQUEST: Poe2ReportRequest = {
   happened: 'Mariana viu a tela sumir com Zezinho',
@@ -179,7 +192,7 @@ describe('sending', () => {
     const { id, summary } = await preview({
       ...REQUEST,
       errors: ['TypeError: C:\\Users\\Mariana\\AppData\\a.js de Zezinho em PC-DA-MARI'],
-      images: [PNG, PNG]
+      images: [LOCATED, LOCATED]
     })
     // Showing it sent nothing.
     expect(arrived()).toEqual([])
@@ -187,8 +200,9 @@ describe('sending', () => {
     expect(await call('poe2-report:send', send)).toBe('sent')
     const [report] = arrived()
     expect(report).toMatchObject({ id: NUMBER, text: summary, extras: null })
-    expect(report?.photos).toHaveLength(2)
+    expect(report?.photos).toEqual([pretendPhoto(), pretendPhoto()])
     const raw = new TextDecoder().decode(kept.reports()[0])
+    expect(raw).not.toContain('GPS')
     expect(raw).not.toMatch(/mariana|zezinho|pc-da-mari|exemplo|C:/i)
     const automatic = summary.slice(summary.indexOf('O APP E O COMPUTADOR'))
     expect(automatic.split('\n\n')[0]?.split('\n')).toEqual([

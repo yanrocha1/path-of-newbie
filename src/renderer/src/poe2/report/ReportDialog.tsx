@@ -8,7 +8,7 @@ import { MyReports } from './MyReports'
 import { useMyReports } from './my-reports-store'
 import { forgetDoneDraft, openDraftFor, startNewDraft, useReportDraft } from './report-draft'
 import { giveUpSending } from './report-steps'
-import { REPORT_TEXT } from './report-words'
+import { REPORT_QUEUED, REPORT_TEXT } from './report-words'
 import { ReportForm } from './ReportForm'
 import { ReportPreview } from './ReportPreview'
 
@@ -20,13 +20,17 @@ function Done(props: {
 }): React.JSX.Element {
   const { t, l } = useText()
   const { close } = useDialog()
+  const number = useReportDraft((draft) => draft.number)
+  const wait = useMyReports(
+    ({ reports }) => reports.find((report) => report.number === number)?.wait ?? null
+  )
   const { isQueued, mine, onNotice } = props
   return (
     <div className="received">
       <Moment
         kind="empty"
         title={l(isQueued ? REPORT_TEXT.queued : REPORT_TEXT.sent)}
-        text={l(isQueued ? REPORT_TEXT.queuedText : REPORT_TEXT.sentText)}
+        text={l(isQueued ? REPORT_QUEUED[wait ?? 'strange'] : REPORT_TEXT.sentText)}
         action={
           <div className="buttons">
             <Button kind="main" onClick={close}>
@@ -53,7 +57,7 @@ export function ReportDialog({ problem }: { problem?: string }): React.JSX.Eleme
   const { shown, isSeeing, done } = useReportDraft()
   const count = useMyReports(({ reports }) => reports.length)
   const hasNews = useMyReports(({ reports }) => reports.some(({ isNew }) => isNew))
-  const [canSend, setCanSend] = useState<boolean | null>(null)
+  const [canSend, setCanSend] = useState(true)
   const [notice, setNotice] = useState<Localized | null>(null)
   const [isMine, setMine] = useState(false)
   useEffect(() => {
@@ -64,9 +68,6 @@ export function ReportDialog({ problem }: { problem?: string }): React.JSX.Eleme
     void window.api.poe2Report.canSend().then(setCanSend, () => setCanSend(false))
   }, [])
 
-  if (canSend === null) {
-    return <div className="report" />
-  }
   const go = (toMine: boolean): void => {
     setNotice(null)
     setMine(toMine)

@@ -3,21 +3,33 @@
 const HOUR_MS = 3_600_000
 const DAY_MS = 24 * HOUR_MS
 export const KEEP_DAYS = 90
-const DAY_PREFIX = 'dia:'
+export const KEEP_PHOTOS_DAYS = 30
+
+/** Up to the first version of this service: everything of a day in one entry. */
+const OLD_DAY = 'dia:'
+const SUM = 'soma:'
+const ONE = 'um:'
+const OF_DAY = 'do-dia:'
 const HOUR_KEY = 'hora'
+const PHOTOS_KEY = 'fotos'
 
 /** What it uses of the storage of a Durable Object. */
 export type GateStorage = {
-  list(options: { prefix?: string }): Promise<Map<string, unknown>>
+  get(key: string): Promise<unknown>
+  list(options: { prefix: string }): Promise<Map<string, unknown>>
   put(key: string, value: unknown): Promise<void>
   delete(key: string): Promise<boolean>
   setAlarm(at: number): Promise<void>
 }
 
-export type GateLimits = { ofHour: number; ofDay: number; bytesOfDay: number; bytes: number }
+export type RoomLimits = { ofDay: number; bytesOfDay: number; bytes: number }
+/** Two boxes that never take each other's room: pictures cannot keep a report of only words out. */
+export type GateLimits = { ofHour: number; withPhotos: RoomLimits; onlyWords: RoomLimits }
 export type Visit = {
   id: string
+  /** Of the words, and of all its pictures. */
   bytes: number
+  photos: number
   address: string
   now: number
   limits: GateLimits
@@ -43,7 +55,10 @@ export type Gate = {
   opens(question: Question): Promise<boolean[] | 'hour'>
 }
 
-type Taken = { id: string; bytes: number; isKept: boolean; lock?: string }
+type One = { day: number; bytes: number; photos: number; isKept: boolean; lock?: string }
+type Sum = { n: number; bytes: number; photos: number }
+type DaySum = { withPhotos: Sum; onlyWords: Sum }
+type Photos = { bytes: number; lookedAt: number }
 /** The secret goes with its hour, and then nobody can tell whose the marks were. */
 type Hour = { n: number; secret: string; homes: Record<string, number> }
 
@@ -82,26 +97,77 @@ async function markOf(address: string, secret: string): Promise<string> {
   return hex(new Uint8Array(signed).subarray(0, 16))
 }
 
-export function createGate(storage: GateStorage): Gate & { tidy(now: number): Promise<void> } {
-  const days = new Map<number, Taken[]>()
+const nothing = (): Sum => ({ n: 0, bytes: 0, photos: 0 })
+const boxOf = ({ photos }: Pick<One, 'photos'>): keyof DaySum =>
+  photos > 0 ? 'withPhotos' : 'onlyWords'
+
+export function createGate(
+  storage: GateStorage,
+  /** How many bytes of pictures are there now: they end sooner, and the owner may erase them. */
+  photosKept: () => Promise<number>
+): Gate & { tidy(now: number): Promise<void> } {
+  const days = new Map<number, DaySum>()
+  let photos: Photos = { bytes: 0, lookedAt: 0 }
   let hour: Hour | null = null
   let asking: Asking | null = null
   let loading: Promise<void> | null = null
 
-  async function load(): Promise<void> {
-    for (const [key, value] of await storage.list({})) {
-      if (key === HOUR_KEY) {
-        hour = value as Hour
-      } else if (key.startsWith(DAY_PREFIX)) {
-        days.set(Number(key.slice(DAY_PREFIX.length)), value as Taken[])
+  /** What the first version wrote. Its pictures were kept with the words, and count as words. */
+  async function takeOld(): Promise<void> {
+    for (const [key, value] of await storage.list({ prefix: OLD_DAY })) {
+      const day = Number(key.slice(OLD_DAY.length))
+      const sum = days.get(day) ?? { withPhotos: nothing(), onlyWords: nothing() }
+      for (const { id, bytes, isKept, lock } of value as (Omit<One, 'day'> & { id: string })[]) {
+        sum.withPhotos.n += 1
+        sum.withPhotos.bytes += bytes
+        await write(id, { day, bytes, photos: 0, isKept, ...(lock && { lock }) })
       }
+      days.set(day, sum)
+      await storage.put(`${SUM}${day}`, sum)
+      await storage.delete(key)
     }
+  }
+  async function load(): Promise<void> {
+    for (const [key, value] of await storage.list({ prefix: SUM })) {
+      days.set(Number(key.slice(SUM.length)), value as DaySum)
+    }
+    hour = ((await storage.get(HOUR_KEY)) as Hour | undefined) ?? null
+    photos = ((await storage.get(PHOTOS_KEY)) as Photos | undefined) ?? photos
+    await takeOld()
   }
   const ready = (): Promise<void> =>
     (loading ??= load().catch((error: unknown) => {
       loading = null
       throw error
     }))
+
+  /** One after the other, or two would both find the last place free. */
+  let last: Promise<unknown> = Promise.resolve()
+  function inTurn<T>(action: () => Promise<T>): Promise<T> {
+    const next = last.then(ready).then(action)
+    last = next.catch(() => undefined)
+    return next
+  }
+
+  const find = async (id: string): Promise<One | undefined> =>
+    (await storage.get(`${ONE}${id}`)) as One | undefined
+  const write = (id: string, one: One): Promise<unknown> =>
+    Promise.all([storage.put(`${ONE}${id}`, one), storage.put(`${OF_DAY}${one.day}:${id}`, 0)])
+
+  /** Counts it in, or with -1 out. */
+  function count(one: One, by: 1 | -1): Promise<unknown> {
+    const day = days.get(one.day) ?? { withPhotos: nothing(), onlyWords: nothing() }
+    const sum = day[boxOf(one)]
+    sum.n += by
+    sum.bytes += by * one.bytes
+    sum.photos += by * one.photos
+    photos.bytes = Math.max(0, photos.bytes + by * one.photos)
+    days.set(one.day, day)
+    return Promise.all([
+      storage.put(`${SUM}${one.day}`, day),
+      ...(one.photos > 0 ? [storage.put(PHOTOS_KEY, photos)] : [])
+    ])
+  }
 
   /** With nothing left to forget it sleeps for good. */
   async function wakeToTidy(): Promise<void> {
@@ -113,41 +179,54 @@ export function createGate(storage: GateStorage): Gate & { tidy(now: number): Pr
   }
 
   async function tidy(now: number): Promise<void> {
-    await ready()
     const gone: string[] = []
     if (hour && hour.n < Math.floor(now / HOUR_MS)) {
       hour = null
       gone.push(HOUR_KEY)
     }
-    for (const day of days.keys()) {
+    for (const day of Array.from(days.keys())) {
       if (day + KEEP_DAYS < Math.floor(now / DAY_MS)) {
+        const prefix = `${OF_DAY}${day}:`
+        for (const key of (await storage.list({ prefix })).keys()) {
+          gone.push(key, `${ONE}${key.slice(prefix.length)}`)
+        }
         days.delete(day)
-        gone.push(`${DAY_PREFIX}${day}`)
+        gone.push(`${SUM}${day}`)
       }
+    }
+    if (days.size === 0) {
+      photos = { bytes: 0, lookedAt: 0 }
+      gone.push(PHOTOS_KEY)
     }
     await Promise.all(gone.map((key) => storage.delete(key)))
     await wakeToTidy()
   }
 
-  function hasRoom({ bytes, limits }: Visit, today: number): boolean {
-    const total = (taken: readonly Taken[]): number =>
-      taken.reduce((sum, one) => sum + one.bytes, bytes)
-    const ofDay = days.get(today) ?? []
+  function hasRoom(visit: Visit, today: number): boolean {
+    const box = boxOf(visit)
+    const limits = visit.limits[box]
+    const size = visit.bytes + visit.photos
+    const ofDay = days.get(today)?.[box] ?? nothing()
+    const words = [...days.values()].reduce((sum, day) => sum + day[box].bytes, 0)
     return (
-      ofDay.length < limits.ofDay &&
-      total(ofDay) <= limits.bytesOfDay &&
-      total([...days.values()].flat()) <= limits.bytes
+      ofDay.n < limits.ofDay &&
+      ofDay.bytes + ofDay.photos + size <= limits.bytesOfDay &&
+      words + (box === 'withPhotos' ? photos.bytes : 0) + size <= limits.bytes
     )
   }
 
-  async function change(id: string, to: (of: Taken[]) => Taken[]): Promise<void> {
-    await ready()
-    for (const [day, taken] of days) {
-      if (taken.some((one) => one.id === id)) {
-        days.set(day, to(taken))
-        await storage.put(`${DAY_PREFIX}${day}`, days.get(day))
-      }
+  /** Counting them there takes from the plan's lists of a day, so only when it matters and once an hour. */
+  async function lookAtPhotos(n: number): Promise<void> {
+    if (photos.lookedAt === n) {
+      return
     }
+    photos.lookedAt = n
+    try {
+      photos.bytes = await photosKept()
+    } catch {
+      // The older count is never too low.
+    }
+    await storage.put(PHOTOS_KEY, photos)
   }
 
   const newSecret = (): string => hex(crypto.getRandomValues(new Uint8Array(32)))
@@ -167,66 +246,80 @@ export function createGate(storage: GateStorage): Gate & { tidy(now: number): Pr
     return false
   }
 
-  return {
-    tidy,
-    async opens(question) {
-      await ready()
-      if (await asksTooMuch(question)) {
-        return 'hour'
+  async function enter(visit: Visit): ReturnType<Gate['enter']> {
+    const { id, bytes, address, now, limits, lock } = visit
+    const n = Math.floor(now / HOUR_MS)
+    const today = Math.floor(now / DAY_MS)
+    if ((hour && hour.n < n) || [...days.keys()].some((day) => day + KEEP_DAYS < today)) {
+      await tidy(now)
+    }
+    // First of all: whoever tries again after a slow answer must hear yes, whatever the limits say.
+    const before = await find(id)
+    if (before?.isKept) {
+      return 'kept'
+    }
+    hour ??= { n, secret: newSecret(), homes: {} }
+    const mark = await markOf(address, hour.secret)
+    const sent = hour.homes[mark] ?? 0
+    if (sent >= limits.ofHour) {
+      return 'hour'
+    }
+    if (before) {
+      // Counted, and never stored nor released: the service was cut in the middle.
+      await forget(id, before)
+    }
+    if (!hasRoom(visit, today)) {
+      if (visit.photos === 0) {
+        return 'full'
       }
-      const oldest = Math.floor(question.now / DAY_MS) - KEEP_DAYS
-      const locks = new Map<string, string>()
-      for (const [day, taken] of days) {
-        for (const { id, lock, isKept } of day < oldest ? [] : taken) {
-          if (lock && isKept) {
-            locks.set(id, lock)
-          }
-        }
-      }
-      return question.asks.map(({ id, lock }) => locks.get(id) === lock)
-    },
-    async enter(visit) {
-      const { id, bytes, address, now, limits, lock } = visit
-      await ready()
-      const n = Math.floor(now / HOUR_MS)
-      const today = Math.floor(now / DAY_MS)
-      if ((hour && hour.n < n) || [...days.keys()].some((day) => day + KEEP_DAYS < today)) {
-        await tidy(now)
-      }
-      const current = (hour ??= { n, secret: newSecret(), homes: {} })
-      const mark = await markOf(address, current.secret)
-
-      // From here until it is counted nothing waits, so nobody else gets in between.
-      // First of all: whoever tries again after a slow answer must hear yes, whatever the limits say.
-      if ([...days.values()].some((day) => day.some((one) => one.id === id && one.isKept))) {
-        return 'kept'
-      }
-      const sent = current.homes[mark] ?? 0
-      if (sent >= limits.ofHour) {
-        return 'hour'
-      }
+      await lookAtPhotos(n)
       if (!hasRoom(visit, today)) {
         return 'full'
       }
-      current.homes[mark] = sent + 1
-      const taken = [
-        ...(days.get(today) ?? []),
-        { id, bytes, isKept: false, ...(lock && { lock }) }
-      ]
-      days.set(today, taken)
-      await Promise.all([
-        storage.put(HOUR_KEY, hour ?? current),
-        storage.put(`${DAY_PREFIX}${today}`, taken),
-        wakeToTidy()
-      ])
-      return 'go'
+    }
+    hour.homes[mark] = sent + 1
+    const one = { day: today, bytes, photos: visit.photos, isKept: false, ...(lock && { lock }) }
+    await Promise.all([storage.put(HOUR_KEY, hour), write(id, one), count(one, 1)])
+    await wakeToTidy()
+    return 'go'
+  }
+
+  const forget = (id: string, one: One): Promise<unknown> =>
+    Promise.all([
+      storage.delete(`${ONE}${id}`),
+      storage.delete(`${OF_DAY}${one.day}:${id}`),
+      count(one, -1)
+    ])
+
+  return {
+    tidy: (now) => inTurn(() => tidy(now)),
+    enter: (visit) => inTurn(() => enter(visit)),
+    async opens(question) {
+      if (await asksTooMuch(question)) {
+        return 'hour'
+      }
+      await ready()
+      const oldest = Math.floor(question.now / DAY_MS) - KEEP_DAYS
+      return Promise.all(
+        question.asks.map(async ({ id, lock }) => {
+          const one = await find(id)
+          return one !== undefined && one.isKept && one.lock === lock && one.day >= oldest
+        })
+      )
     },
     done: (id) =>
-      change(id, (taken) => taken.map((one) => (one.id === id ? { ...one, isKept: true } : one))),
+      inTurn(async () => {
+        const one = await find(id)
+        if (one) {
+          await storage.put(`${ONE}${id}`, { ...one, isKept: true })
+        }
+      }),
     release: (id) =>
-      change(id, (taken) => {
-        const at = taken.findIndex((one) => one.id === id && !one.isKept)
-        return at === -1 ? taken : taken.toSpliced(at, 1)
+      inTurn(async () => {
+        const one = await find(id)
+        if (one && !one.isKept) {
+          await forget(id, one)
+        }
       })
   }
 }

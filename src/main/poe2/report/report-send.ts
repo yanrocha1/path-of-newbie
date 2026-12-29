@@ -1,8 +1,8 @@
 import type { Poe2ReportWait } from '../../../shared/poe2/report'
 import sendAddress from '../../../shared/poe2/report/send-address.json'
+import { packReport } from '../../../shared/poe2/report/pack-report'
 import {
-  packReport,
-  SENT_REPORT_LIMITS,
+  isTooBig,
   SENT_REPORT_TYPE,
   type SentReport
 } from '../../../shared/poe2/report/sent-report'
@@ -117,7 +117,7 @@ export function createReportSender(
       return already
     }
     const body = packReport(report)
-    if (body.byteLength > SENT_REPORT_LIMITS.bytes) {
+    if (isTooBig(body)) {
       return Promise.resolve('big')
     }
     const going = postToService(address, SENT_REPORT_TYPE, body, patienceMs)

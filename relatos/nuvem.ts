@@ -49,6 +49,17 @@ export function createCloud(isLocal: boolean) {
     }
     return stdout
   }
+  function byFile(content: unknown, ...what: [string, ...string[]]): void {
+    const folder = mkdtempSync(path.join(tmpdir(), 'relatos-'))
+    try {
+      const file = path.join(folder, 'pedido.json')
+      writeFileSync(file, JSON.stringify(content))
+      const [verb, ...options] = what
+      ask('bulk', verb, file, ...options)
+    } finally {
+      rmSync(folder, { recursive: true, force: true })
+    }
+  }
   return {
     list(prefix: string): Listed[] {
       const listed: unknown = JSON.parse(ask('key', 'list', '--prefix', prefix).toString('utf8'))
@@ -61,15 +72,7 @@ export function createCloud(isLocal: boolean) {
     },
     get: (key: string): Buffer => ask('key', 'get', key),
     /** By a file: an answer is the owner's own words, and no word of it may turn into an option. */
-    write(entries: readonly ToWrite[]): void {
-      const folder = mkdtempSync(path.join(tmpdir(), 'relatos-'))
-      try {
-        const file = path.join(folder, 'situacoes.json')
-        writeFileSync(file, JSON.stringify(entries))
-        ask('bulk', 'put', file)
-      } finally {
-        rmSync(folder, { recursive: true, force: true })
-      }
-    }
+    write: (entries: readonly ToWrite[]): void => byFile(entries, 'put'),
+    erase: (keys: readonly string[]): void => byFile(keys, 'delete', '--force')
   }
 }

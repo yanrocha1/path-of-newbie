@@ -115,14 +115,14 @@ it('does not say it was taken back when it is already leaving', async () => {
 })
 
 it('waits an hour for a service that is full, and tries no sooner', async () => {
-  kept.settings.POR_DIA = '0'
+  kept.settings.COM_FOTO_POR_DIA = '0'
   const desk = open()
   expect(await desk.press(report(1))).toBe('queued')
   expect(told).toMatchObject([{ state: 'queued', wait: 'full' }])
   pc.now += HOUR / 2
   await desk.tick()
   expect(asked).toHaveLength(1)
-  kept.settings.POR_DIA = '40'
+  kept.settings.COM_FOTO_POR_DIA = '40'
   pc.now += HOUR
   await desk.tick()
   expect(texts()).toHaveLength(1)

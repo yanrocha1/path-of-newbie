@@ -21,14 +21,16 @@ O "antes" é a versão da junta da 0.9.0, medida com o mesmo teste e o mesmo mer
 | Resultado                  | Antes (0.11.1) | Depois |
 | -------------------------- | -------------- | ------ |
 | **Abaixo, valor fechado**  | 35             | 0      |
-| Abaixo, dito "a partir de" | 7              | 3      |
+| Abaixo, dito "a partir de" | 7              | 1      |
 | Acima                      | 3              | 2      |
 | Sem resposta               | 6              | 0      |
-| Certo                      | 21             | 67     |
+| Certo                      | 21             | 69     |
 
 A adaga do caso real, comprada por 6 Divine, saía como 1 Chaos com confiança média. Na prova sai agora "a partir de 7 Divine", com confiança baixa. Só com os anúncios reais que foram guardados, sai "a partir de 5 Divine".
 
-Os cinco que não ficam certos: `spear-moonbeams` (55% do justo), `ring-rarity-fractured` (3%) e `charm-golden` (4%), os três ditos "a partir de"; `ring-remnants` (181%) e `ring-chaos-damage` (265%), acima, com confiança baixa.
+Os três que não ficam certos: `charm-golden`, abaixo e dito "a partir de"; `ring-remnants` (181% do justo) e `ring-chaos-damage` (265%), acima, com confiança baixa.
+
+Cada item da prova usa um sorteio de anúncios. Com dez sorteios por item (720 respostas), a cópia detalhada dá 656 certas, 30 acima, 11 "a partir de" baixos, 4 sem resposta e **9 valores fechados abaixo de 70%**, entre 64% e 69% do justo. Na cópia simples são 638, 34, 13, 14 e **11**, e ali `ring-chaos-damage` chega a sair por 15%. A regra de zero vale para o sorteio da prova, não para todos.
 
 ### O mercado inventado
 
@@ -36,14 +38,14 @@ Sementes 101 a 105, 2.500 itens por mercado. "Faixa" é um valor fechado.
 
 | Mercado   | Faixa abaixo de 70% | Qualquer valor abaixo de 70% | Diz "a partir de" | Alto      | Diz um preço | Preço abaixo de 70% | Preço acima do dobro |
 | --------- | ------------------- | ---------------------------- | ----------------- | --------- | ------------ | ------------------- | -------------------- |
-| Comum     | 11% → 8%            | 12% → 14%                    | 3% → 19%          | 39% → 44% | 41% → 33%    | 8% → 5%             | 6% → 5%              |
-| Diferente | 8% → 6%             | 9% → 14%                     | 5% → 25%          | 52% → 53% | 14% → 11%    | 3% → 3%             | 3% → 2%              |
-| Cheio     | 29% → 18%           | 30% → 22%                    | 2% → 17%          | 22% → 29% | 61% → 47%    | 22% → 14%           | 5% → 5%              |
+| Comum     | 11% → 8%            | 12% → 15%                    | 3% → 23%          | 39% → 42% | 41% → 33%    | 8% → 5%             | 6% → 5%              |
+| Diferente | 8% → 6%             | 9% → 15%                     | 5% → 34%          | 52% → 51% | 14% → 11%    | 3% → 3%             | 3% → 2%              |
+| Cheio     | 29% → 18%           | 30% → 23%                    | 2% → 19%          | 22% → 29% | 61% → 47%    | 22% → 14%           | 5% → 5%              |
 
 - O valor fechado e baixo diminui nos três. No comum e no diferente, contando também os "a partir de", mais números saem abaixo de 70%: são pisos, sem preço para anunciar.
 - O app diz um preço para anunciar menos vezes.
 - A segunda busca aconteceu em 34%, 59% e 24% das cópias.
-- **Limites do teste passados:** no diferente, um dos erros da confiança boa dá 15,03% e o limite é 15%; antes desta mudança outro limite dele já era passado. No cheio, algum valor de confiança baixa ainda carrega um preço para anunciar nos dados. A tela e a IA não o mostram, porque `saleOf` só dá preço com confiança média ou boa. O teste que roda na conferência, no mercado comum, passa.
+- **Limites do teste passados:** no diferente, um dos erros da confiança boa dá 17,1% e o limite é 15%; antes desta mudança outro limite dele já era passado. No cheio, algum valor de confiança baixa ainda carrega um preço para anunciar nos dados. A tela e a IA não o mostram, porque `saleOf` só dá preço com confiança média ou boa. O teste que roda na conferência, no mercado comum, passa.
 
 ## Depois da conferência na junção
 

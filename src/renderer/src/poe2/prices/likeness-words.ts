@@ -8,13 +8,13 @@ type Range = Extract<CopiedWorth, { is: 'range' }>
 const sayAlike = ({ alike }: Range, { t, n }: Poe2Texts): string | null =>
   alike ? t('alikeLines', { in: n(alike.in), of: n(alike.of) }) : null
 
-/** The same over the game, where only one thing fits: alike in every line it could compare, a value would
- *  look sure when it is not. */
+/** The same over the game, where only one of them fits: "alike in 6 of 6" would say that nothing is missing
+ *  beside a value that is only from there up. */
 export function sayAlikeShort(worth: CopiedWorth, texts: Poe2Texts): string | null {
   if (worth.is !== 'range') {
     return null
   }
-  const what = sayLacks(worth.lacks ?? [], texts, 1)
+  const what = worth.atLeast ? sayLacks(worth.lacks ?? [], texts) : ''
   return what ? texts.t('overLacks', { what }) : sayAlike(worth, texts)
 }
 

@@ -214,3 +214,29 @@ export const daggerAfter = inTheApp(DAGGER_AFTER)
 export const daggerAfterEnglish = inTheApp(DAGGER_AFTER, 'en')
 export const overDaggerBefore = overTheGame(DAGGER_BEFORE, 'dark')
 export const overDaggerAfter = overTheGame(DAGGER_AFTER, 'dark')
+
+/** What those for sale ask says nothing of it, and why. The line is in the language of the item. */
+const UNSURE = (lacks: Extract<CopiedWorth, { is: 'unsure' }>['lacks']): CopiedItemCard => {
+  const { worth: _known, ...of } = card('unsure', range(1, 1, {}))
+  return { ...of, worth: { is: 'unsure', search: range(1, 1, {}).search, lacks } }
+}
+const LONG = UNSURE([
+  { is: 'line', text: 'Velocidade de ataque aumentada em 12% com adagas' },
+  { is: 'fractured' },
+  { is: 'corrupted' }
+])
+export const unsure = inTheApp(LONG)
+export const unsureSpread = inTheApp(UNSURE([]))
+export const overUnsure = overTheGame(LONG, 'dark')
+export const overUnsureSpread = overTheGame(UNSURE([]), 'dark')
+export const overLongLine = overTheGame(
+  dagger('long-line', {
+    ...range(5 * DIVINE, 5 * DIVINE, { trust: 'low', why: 'set-apart', atLeast: true }),
+    alike: { in: 6, of: 6 },
+    lacks: [
+      { is: 'line', text: 'Quantidade de fendas instáveis encontradas no mapa aumentada em 12%' },
+      { is: 'fractured' }
+    ]
+  }),
+  'dark'
+)

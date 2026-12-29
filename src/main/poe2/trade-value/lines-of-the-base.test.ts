@@ -106,6 +106,25 @@ it.each([
   }
 })
 
+it('asks for it in Portuguese too', async () => {
+  const { text, missed } = await itemInEnglish(
+    [
+      'Classe do Item: Cintos',
+      'Raridade: Raro',
+      'Laço Inventado',
+      'Cinto Pesado',
+      '--------',
+      'Nível do Item: 82',
+      '--------',
+      '+90 de Vida máxima',
+      'Concede Habilidade: Coração de Gelo'
+    ].join('\n')
+  )
+  const search = await searchOf(text, missed)
+  expect(JSON.stringify(search?.query)).toContain(HEART)
+  expect(search?.apart).toBeUndefined()
+})
+
 it('does not ask for the skill that comes with the base', async () => {
   const text = piece(
     'Shields',

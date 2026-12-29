@@ -548,7 +548,7 @@
   min-width: 0;
   max-width: min(260px, 100%);
   min-height: 44px;
-  padding: var(--poe2-space-0) var(--poe2-space-2);
+  padding: var(--poe2-space-1) var(--poe2-space-2);
   border: 1px solid var(--poe2-line);
   background: var(--poe2-soft);
   color: var(--poe2-text);

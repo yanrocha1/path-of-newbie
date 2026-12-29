@@ -2,6 +2,7 @@ import { ipcMain } from 'electron'
 import { ITEM_SLOTS } from '../../../shared/poe2/highlight-targets'
 import { POE2_LIVE_CHANNELS, type GoalPlace, type WeaponSet } from '../../../shared/poe2/live'
 import { onlyApp, quietly } from './live-ipc-guards'
+import { isSaidAttributes } from './own-attributes'
 import type { personNow } from './person-now'
 
 function weaponSetAsked(raw: unknown): WeaponSet {
@@ -24,8 +25,12 @@ export function registerNumbers({
   ready,
   numbers,
   lastNumbers,
-  numbersWith
-}: Pick<ReturnType<typeof personNow>, 'numbers' | 'lastNumbers' | 'numbersWith'> & {
+  numbersWith,
+  sayAttributes
+}: Pick<
+  ReturnType<typeof personNow>,
+  'numbers' | 'lastNumbers' | 'numbersWith' | 'sayAttributes'
+> & {
   readonly ready: Promise<void>
 }): void {
   ipcMain.handle(POE2_LIVE_CHANNELS.numbers, async (event, weaponSet: unknown) => {
@@ -35,6 +40,16 @@ export function registerNumbers({
   ipcMain.handle(POE2_LIVE_CHANNELS.numbersWith, async (event, place: unknown) => {
     onlyApp(event)
     return quietly(numbersWith(placeAsked(place)))
+  })
+  ipcMain.handle(POE2_LIVE_CHANNELS.sayAttributes, async (event, said: unknown, of: unknown) => {
+    onlyApp(event)
+    if (
+      (said !== null && !isSaidAttributes(said)) ||
+      (of !== null && (typeof of !== 'string' || of.length > 200))
+    ) {
+      throw new Error('Blocked by Path of Newbie: invalid attributes')
+    }
+    return quietly(sayAttributes(said, of))
   })
   ipcMain.handle(POE2_LIVE_CHANNELS.lastNumbers, async (event, weaponSet: unknown) => {
     onlyApp(event)

@@ -41,12 +41,12 @@ function Line({ line, t }: { line: TipLine; t: Poe2Texts['t'] }): React.JSX.Elem
       return (
         <p className="tip-needs">
           {t('tipNeeds')}{' '}
-          {line.needs.map(({ text, isShort }, index) => (
+          {line.needs.map(({ text, isShort, by }, index) => (
             <Fragment key={text}>
               {index > 0 ? ', ' : ''}
               {isShort ? (
                 <b>
-                  {text} ({t('tipTooLow')})
+                  {text} ({by ? t('tipTooLowBy', { n: by }) : t('tipTooLow')})
                 </b>
               ) : (
                 <span>{text}</span>

@@ -77,7 +77,12 @@ export function normalizeCalculatedStats(raw: unknown): Poe2CalculatedStats {
       int: numOrNull(at.int),
       reqStr: numOrNull(at.reqStr),
       reqDex: numOrNull(at.reqDex),
-      reqInt: numOrNull(at.reqInt)
+      reqInt: numOrNull(at.reqInt),
+      most: {
+        str: numOrNull(asRec(at.most).str),
+        dex: numOrNull(asRec(at.most).dex),
+        int: numOrNull(asRec(at.most).int)
+      }
     },
     resistances: {
       fire: normalizeResist(re.fire),

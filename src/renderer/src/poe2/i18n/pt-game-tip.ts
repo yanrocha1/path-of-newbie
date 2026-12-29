@@ -43,6 +43,7 @@ export const ptGameTip = {
   tipDex: '{n} de Destreza',
   tipInt: '{n} de Inteligência',
   tipTooLow: 'falta',
+  tipTooLowBy: 'faltam {n}',
   tipNeedsWeapon: 'Usa com',
 
   tipCost: 'Custo',

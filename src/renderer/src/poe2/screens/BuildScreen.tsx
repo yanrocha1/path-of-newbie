@@ -9,6 +9,7 @@ import { UnrecognisedLine } from '../build/Unrecognised'
 import { useGearView } from '../build/gear-view'
 import { useShownCharacter } from '../build/shown-character'
 import { CheckUpPanel } from '../check-up/CheckUpPanel'
+import { OwnAttributes } from '../live/OwnAttributes'
 import { useText } from '../i18n/use-text'
 import { BuildGear } from './BuildGear'
 import { BuildHead } from './BuildHead'
@@ -52,7 +53,11 @@ export function BuildScreen({ onSetup }: ScreenProps): React.JSX.Element {
         <CheckUpPanel />
         <UnrecognisedLine />
         {plan ? <PlannerMissing plan={plan} /> : null}
-        {gear.whose === 'goal' ? <FurtherNumbers weaponSet={gear.weaponSet} /> : null}
+        {gear.whose === 'goal' ? (
+          <FurtherNumbers weaponSet={gear.weaponSet} />
+        ) : (
+          <OwnAttributes weaponSet={gear.weaponSet} />
+        )}
         {isRestIn ? (
           <>
             <GemCards />

@@ -193,6 +193,7 @@ const PARAM_OPS = {
   selectPhase: 'api_select_phase',
   swapItem: 'api_swap_item',
   swapItems: 'api_swap_items',
+  fitAttributes: 'api_fit_attributes',
   swapNode: 'api_swap_node',
   swapSupport: 'api_swap_support',
   modValues: 'api_mod_values',

@@ -44,6 +44,7 @@ export const enGameTip: Record<keyof typeof ptGameTip, string> = {
   tipDex: '{n} Dexterity',
   tipInt: '{n} Intelligence',
   tipTooLow: 'not met',
+  tipTooLowBy: '{n} short',
   tipNeedsWeapon: 'Used with',
 
   tipCost: 'Cost',

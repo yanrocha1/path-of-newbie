@@ -47,7 +47,8 @@ export function useTipWriter(): (subject: TipSubject) => TipView {
         str: attributes?.strength ?? null,
         dex: attributes?.dexterity ?? null,
         int: attributes?.intelligence ?? null,
-        ...(short && { short })
+        ...(short && { short }),
+        ...(character?.more?.most && { most: character.more.most })
       }
     }
     return (subject) =>

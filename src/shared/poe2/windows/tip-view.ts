@@ -35,7 +35,12 @@ export type TipLine =
   | { readonly kind: 'head'; readonly text: string }
   | {
       readonly kind: 'needs'
-      readonly needs: readonly { readonly text: string; readonly isShort: boolean }[]
+      /** `by`: how much is missing, where it can be told. */
+      readonly needs: readonly {
+        readonly text: string
+        readonly isShort: boolean
+        readonly by?: number
+      }[]
     }
 
 /** A hint ready to be read, in the words of whoever reads it. */
@@ -87,7 +92,12 @@ function readLine(raw: unknown): TipLine | null {
         kind: 'needs',
         needs: listOf(from.needs, 6, (one) => {
           const need = fields(one, 'need')
-          return { text: words(need.text, NAME), isShort: need.isShort === true }
+          const { by } = need
+          return {
+            text: words(need.text, NAME),
+            isShort: need.isShort === true,
+            ...(typeof by === 'number' && Number.isInteger(by) && by > 0 && by < 10_000 && { by })
+          }
         })
       }
     default:

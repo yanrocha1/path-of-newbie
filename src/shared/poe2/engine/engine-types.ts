@@ -1,7 +1,7 @@
 import type { Poe2BuildPlan } from './build-plan'
 import type { Poe2ItemModValuesRequest } from './item-mod-values'
 import type { Poe2PieceWishesParams } from './piece-wishes'
-import type { Poe2ItemSwapParams, Poe2PiecesToWear } from './piece-swaps'
+import type { Poe2AttributeFit, Poe2ItemSwapParams, Poe2PiecesToWear } from './piece-swaps'
 import type { Poe2PieceView } from './plan-pieces'
 import type { Poe2ResistanceStat, Poe2SkillDpsEntry } from './stat-parts'
 import type { Poe2Unrecognised } from './unrecognised'
@@ -42,6 +42,9 @@ export type Poe2CalculatedStats = {
     readonly reqStr: number | null
     readonly reqDex: number | null
     readonly reqInt: number | null
+    /** The most each one reaches with the points whose choice nobody told, while the other two still
+     *  have what they are asked. */
+    readonly most?: Readonly<Record<'str' | 'dex' | 'int', number | null>>
   }
   readonly resistances: {
     readonly fire: Poe2ResistanceStat
@@ -180,6 +183,7 @@ export type Poe2EngineRequest =
   | { readonly id: number; readonly op: 'selectPhase'; readonly params: Poe2PhaseSelection }
   | { readonly id: number; readonly op: 'swapItem'; readonly params: Poe2ItemSwapParams }
   | { readonly id: number; readonly op: 'swapItems'; readonly params: Poe2PiecesToWear }
+  | { readonly id: number; readonly op: 'fitAttributes'; readonly params: Poe2AttributeFit }
   | { readonly id: number; readonly op: 'swapNode'; readonly params: Poe2NodeSwapParams }
   | { readonly id: number; readonly op: 'modValues'; readonly params: Poe2ItemModValuesRequest }
   | {

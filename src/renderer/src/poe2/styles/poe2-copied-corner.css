@@ -35,6 +35,52 @@
 .poe2 main:has(.bd-compare) > .copied-corner .copied-brief > footer {
   align-content: center;
 }
+/* What does not fit between the name and the numbers is left out, a little more at each step
+   (copied-item/use-room-in-head.ts), and is one press away in the conversation. */
+.poe2 .copied-corner .copied-whole {
+  display: none;
+  flex: none;
+  min-height: 34px;
+  padding: 0 var(--poe2-space-1);
+  color: var(--poe2-muted);
+  font: var(--poe2-letter-2);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.poe2 .copied-corner .copied-whole:hover {
+  color: var(--poe2-text);
+}
+.poe2 main:has(.bd-compare) > .copied-corner .copied-told {
+  display: grid;
+}
+.poe2 main:has(.bd-compare) > .copied-corner:not([data-room='all']) {
+  & .copied-brief {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  & .copied-whole {
+    display: block;
+  }
+  & :is(.copied-told, .copied-brief > footer > p, .copied-search) {
+    display: none;
+  }
+}
+.poe2 main:has(.bd-compare) > .copied-corner:is([data-room='verdict'], [data-room='least']) {
+  & .copied-answer > :not(h3) {
+    display: none;
+  }
+  & .copied-answer {
+    padding-block: var(--poe2-space-1);
+  }
+}
+.poe2 main:has(.bd-compare) > .copied-corner[data-room='least'] {
+  & .copied-brief > footer {
+    display: none;
+  }
+  & .copied-found {
+    grid-column: 1 / -1;
+  }
+}
 /* Beside the column of the Tree and of the Atlas and the buttons of the map, and over the strip. The
    sizes are those of map-room.css, where in a tall window the column goes under the map. */
 @media (min-aspect-ratio: 1/1) {

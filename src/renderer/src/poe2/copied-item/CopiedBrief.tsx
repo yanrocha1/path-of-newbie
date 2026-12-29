@@ -31,9 +31,10 @@ export function CopiedBrief(props: {
   /** How to say which build is being played, when the answer waits for that. */
   settle?: React.ReactNode
   onSearch: () => void
+  onWhole?: () => void
   onClose: () => void
 }): React.JSX.Element {
-  const { card, texts, wear, settle, onSearch, onClose } = props
+  const { card, texts, wear, settle, onSearch, onWhole, onClose } = props
   const { t } = texts
   const { result, soon } = card
   const { name, base } = card.head.said ?? card.head
@@ -60,6 +61,11 @@ export function CopiedBrief(props: {
           <b title={name ?? undefined}>{name ?? t('copiedUnnamed')}</b>
           {base ? <small>{base}</small> : null}
         </span>
+        {onWhole ? (
+          <button type="button" className="copied-whole" onClick={onWhole}>
+            {t('copiedOpen')}
+          </button>
+        ) : null}
         <button
           type="button"
           className="copied-close"
@@ -123,6 +129,7 @@ export function CopiedBrief(props: {
           {search ? (
             <button
               type="button"
+              className="copied-search"
               aria-label={t('copiedSearch')}
               title={t('copiedSearchText')}
               onClick={onSearch}

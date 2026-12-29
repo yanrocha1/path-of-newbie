@@ -9,6 +9,7 @@ import { useOnline } from '../chat/use-account'
 import { CopiedItemPanel } from '../copied-item/CopiedItemPanel'
 import { CopiedLine } from '../copied-item/CopiedLine'
 import { HiddenByGame } from '../copied-item/HiddenByGame'
+import { useCopiedItem } from '../copied-item/copied-item-store'
 import { useItemHere } from '../copied-item/use-item-here'
 import { useWholeBeside } from '../copied-item/whole-beside'
 import { useText } from '../i18n/use-text'
@@ -200,6 +201,16 @@ export function AppNotices(props: {
       }
     }
   }, [asked, isHere, saying, item])
+
+  const itemAsked = useCopiedItem((all) => all.asked)
+  useEffect(() => {
+    const notice = ALL.indexOf(CopiedItemPanel)
+    if (side === 'chat' && itemAsked && itemAsked === item && saying.includes(notice)) {
+      useCopiedItem.setState({ asked: null })
+      setChosen({ notice, item })
+      setOpened({ notice, item })
+    }
+  }, [side, itemAsked, item, saying])
 
   const goneOnTo =
     chosen && chosen.item === item && saying.includes(chosen.notice) ? chosen.notice : null

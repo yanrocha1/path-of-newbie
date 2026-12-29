@@ -255,13 +255,17 @@ function swaps(options: {
     },
     interact: () => new Promise((resolve) => setTimeout(resolve, Beside ? 1500 : 200)),
     render: () => (
-      <div className="poe2" style={{ height: options.height ?? 900 }}>
+      // Beside a screen it fills the window, whose size gives that of everything.
+      <div
+        className="poe2"
+        style={Beside ? { position: 'fixed', inset: 0 } : { height: options.height ?? 900 }}
+      >
         <DialogProvider>
           {Beside ? (
-            <div className="shell">
+            <div className="shell talking">
               <aside
                 className="scrollbar-sleek"
-                style={{ width: 440, flex: 'none', overflow: 'auto' }}
+                style={{ width: 300, flex: 'none', overflow: 'auto' }}
               >
                 <Answers shown={shown} />
               </aside>

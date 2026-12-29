@@ -64,8 +64,9 @@ export class Making {
     this.strips = Math.max(FEWEST, Math.round((width * height * (isJoined ? 2 : 1)) / STRIP_PIXELS))
   }
 
-  /** What a frame has time for; the copy, once the last strip is in it. */
-  go(art: number, isStill = true): Copy | null {
+  /** What a frame has time for; the copy, once the last strip is in it. `isPatient`: the strips from
+   *  before the last drawings of the game came are made again first. */
+  go(art: number, isStill: boolean, isPatient = false): Copy | null {
     if (!this.isOpen) {
       // The memory of large canvases is asked for at the first stroke: that is a frame's work.
       this.isOpen = true
@@ -74,8 +75,14 @@ export class Making {
       }
       return null
     }
-    this.drawSome(() => (this.made.length < this.strips ? this.made.length : -1), art, isStill)
-    return this.made.length < this.strips ? null : this.copy()
+    const next = (): number =>
+      this.made.length < this.strips
+        ? this.made.length
+        : isPatient
+          ? this.made.findIndex((one) => one !== art)
+          : -1
+    this.drawSome(next, art, isStill)
+    return next() === -1 ? this.copy() : null
   }
 
   /** All of it now. */
@@ -90,12 +97,7 @@ export class Making {
     return this.made.every((one) => one === art)
   }
 
-  /** Again in their place, those from before the last drawings of the game came. */
-  refresh(art: number): void {
-    this.drawSome(() => this.made.findIndex((one) => one !== art), art)
-  }
-
-  private drawSome(next: () => number, art: number, isStill = true): void {
+  private drawSome(next: () => number, art: number, isStill: boolean): void {
     const start = performance.now()
     let spent = 0
     for (let count = 1; count <= MOST_A_FRAME; count += 1) {

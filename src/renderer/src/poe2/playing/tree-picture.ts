@@ -9,6 +9,7 @@ const MOST_ZOOM = 3
  *  going to stop, so that it is ready when it does. */
 const STOPPED_MS = 70
 const ART_QUIET_MS = 300
+const MOST_HELD_MS = 800
 /** The whole tree is drawn just large enough for its points to have their icons, not dots. */
 const WHOLE_SCALE = 0.078
 
@@ -71,6 +72,7 @@ export class TreePicture {
   private end: Seen | null = null
   private askedAt = -Infinity
   private artAt = -Infinity
+  private shownAt = performance.now()
   private waiting = 0
 
   /** `end`: where the map is going to stop. `again` asks for another frame, while there is more to
@@ -107,6 +109,7 @@ export class TreePicture {
       this.spare = this.near
       this.near = this.ready
       this.ready = null
+      this.shownAt = performance.now()
     }
     this.compose(context, seen, marks, this.near)
   }
@@ -120,7 +123,7 @@ export class TreePicture {
     const isSharp = this.isSharp(end)
     if (this.making) {
       const { of, work } = this.making
-      const made = work.go(end.art, this.isStill())
+      const made = work.go(end.art, this.isStill(), this.isWaitingArt(end))
       if (made) {
         this.making = null
         if (of === 'near') {
@@ -128,9 +131,6 @@ export class TreePicture {
         }
         this[of] = made
       }
-      again()
-    } else if (this.near && this.isInPlace(this.near, end) && !this.near.work.isOfArt(end.art)) {
-      this.near.work.refresh(end.art)
       again()
     } else if (this.makingWhole) {
       const made = this.makingWhole.go(end.art, this.isStill())
@@ -173,6 +173,17 @@ export class TreePicture {
     return [this.near, this.ready].some((copy) => copy !== null && this.isInPlace(copy, end))
   }
 
+  /** The same place is on the screen, without the last drawings of the game. */
+  private isOld(end: Seen): boolean {
+    const { near } = this
+    return near !== null && this.isInPlace(near, end) && !near.work.isOfArt(end.art)
+  }
+
+  /** They come one after the other: together they come in at once, unless they take long. */
+  private isWaitingArt(end: Seen): boolean {
+    return this.isOld(end) && performance.now() - this.shownAt < MOST_HELD_MS
+  }
+
   private isInPlace(copy: Copy, end: Seen): boolean {
     return isSameView(copy, end) && !copy.isJoined
   }
@@ -182,7 +193,7 @@ export class TreePicture {
     const isStill = this.isStill()
     const zoomed = near ? end.camera.scale / near.camera.scale : 1
     const isFar = zoomed > MOST_ZOOM || zoomed < 1 / MOST_ZOOM
-    if ((isFar && !isStill) || (isStill && !this.isSharp(end))) {
+    if ((isFar && !isStill) || (isStill && (!this.isSharp(end) || this.isOld(end)))) {
       const spare = this.ready ?? this.spare
       this.spare = null
       this.ready = null

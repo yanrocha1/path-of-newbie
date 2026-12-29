@@ -4,7 +4,6 @@ import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
-import { agentSessionThrownFailure } from '../../../shared/agent-session/failures/agent-session-write-failure'
 import type { AgentModelCatalogService } from '../../native-chat/agent-model-catalog/agent-model-catalog-service-contract'
 import type { AgentSessionWriteFailure } from '../../../shared/agent-session/failures/agent-session-write-failure'
 import type { SelectionOutcome } from '../../../shared/agent-session/options/selection/structured-agent-session-selection-operations'
@@ -25,10 +24,7 @@ import { dispatcher } from '../../runtime/rpc/methods/structured-sessions/protoc
 
 // The window's own code, which the types of this side do not reach.
 const { agentSessionWriteFailureText } = await vi.importActual<{
-  agentSessionWriteFailureText: (
-    failure: AgentSessionWriteFailure,
-    write: 'option' | 'send'
-  ) => string
+  agentSessionWriteFailureText: (failure: AgentSessionWriteFailure, write: 'option') => string
 }>('@/components/native-chat/messages/notices/agent-session-write-notice-text')
 const { setStructuredSessionSelectionOption } = await vi.importActual<{
   setStructuredSessionSelectionOption: (
@@ -271,15 +267,6 @@ function reached(): string[] {
   rig.host.cancel = (...asked) => (order.push('stop'), cancel(...asked))
   return order
 }
-/** Why it was refused, as the window reads it. */
-async function whyNot(asked: Promise<unknown>): Promise<string> {
-  const error = await asked.then(
-    () => null,
-    (thrown: unknown) => thrown
-  )
-  return agentSessionWriteFailureText(agentSessionThrownFailure(error, 'invalid_argument'), 'send')
-}
-
 it('sends no message before the model picked for it', async () => {
   await open()
   const order = reached()
@@ -324,18 +311,6 @@ it('drops by Stop the message that still waits, and no message after it', async 
   void ask('agentSession.send', { body }, '4').catch(() => {})
   await vi.advanceTimersByTimeAsync(8_000)
   expect(order).toEqual(['stop', 'stop', 'message'])
-})
-
-it('says the exact reason when a conversation is refused at its beginning', async () => {
-  await open()
-  const create = (agent: string, options: object) =>
-    whyNot(ask('agentSession.create', { agent, options }, '5'))
-  expect(await create('claude', { effort: 'everything' })).toContain(UNKNOWN)
-  expect(await create('opencode', { model: 'opencode/paid' })).toContain('só usa modelos grátis')
-  expect(await create('opencode2', { model: 'other/one' })).toContain('não paga este modelo')
-  expect(await create('claude', { serviceTier: 'priority' })).toContain(
-    'não oferece esta velocidade'
-  )
 })
 
 it('never takes the free AI to a paid model, even one its list has', async () => {

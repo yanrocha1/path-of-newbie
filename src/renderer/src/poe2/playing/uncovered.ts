@@ -125,9 +125,11 @@ export type Room = {
   readonly seen: Part | null
   /** The title and what is under it, over that. */
   readonly words: Part | null
+  /** The buttons of the map, where they stand over it. */
+  readonly tools: Part | null
   readonly isBeside: boolean
 }
-const NOTHING_OVER: Room = { free: null, seen: null, words: null, isBeside: false }
+const NOTHING_OVER: Room = { free: null, seen: null, words: null, tools: null, isBeside: false }
 
 function overMap(whole: DOMRect, room: Element | null, what: string): Part | null {
   const box = room?.querySelector(what)?.getBoundingClientRect()
@@ -167,6 +169,7 @@ export function useUncovered(
       const words = overMap(whole, room, '.pl-top')
       const side = overMap(whole, room, '.pl-side')
       const numbers = overMap(whole, room, '.pl-numbers')
+      const tools = overMap(whole, room, '.pl-tools')
       const end = room
         ? room.getBoundingClientRect().bottom - room.scrollTop - whole.top
         : whole.height
@@ -190,11 +193,18 @@ export function useUncovered(
           : isMiddleCut(whole, all)
             ? all
             : null
-      const next = { free, seen, words, isBeside: over !== undefined || (!seen && free !== null) }
+      const next = {
+        free,
+        seen,
+        words,
+        tools,
+        isBeside: over !== undefined || (!seen && free !== null)
+      }
       setNow((before) =>
         isSame(before.free, free) &&
         isSame(before.seen, seen) &&
         isSame(before.words, words) &&
+        isSame(before.tools, tools) &&
         before.isBeside === next.isBeside
           ? before
           : next
@@ -202,7 +212,11 @@ export function useUncovered(
     }
     measure()
     const observer = new ResizeObserver(measure)
-    for (const one of [place, notice, ...(room?.querySelectorAll('.pl-top, .pl-side') ?? [])]) {
+    for (const one of [
+      place,
+      notice,
+      ...(room?.querySelectorAll('.pl-top, .pl-side, .pl-tools') ?? [])
+    ]) {
       if (one) {
         observer.observe(one)
       }

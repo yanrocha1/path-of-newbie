@@ -10,7 +10,7 @@
     --gutter: var(--start);
     display: grid;
     grid-template: auto minmax(calc(var(--poe2-unit) * 14), 1fr) auto / minmax(0, 1fr) var(--pieces);
-    gap: 0 calc(var(--poe2-unit) * 0.75);
+    gap: 0 var(--poe2-space-3);
     height: auto;
     min-height: 100%;
     padding: calc(var(--over-top, 0px) + var(--poe2-unit)) var(--edge) var(--edge) var(--start);

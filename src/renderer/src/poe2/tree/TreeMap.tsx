@@ -165,7 +165,8 @@ export function TreeMap(props: TreeMapProps): React.JSX.Element {
       const inSets = scene.marked.filter(({ set }) => set !== undefined)
       const next = scene.planned.find(({ planned }) => planned === 'next')
       const near =
-        over && aroundAll(next, inSets, size, { ...over, seen: over.free, isBeside: false })
+        over &&
+        aroundAll(next, inSets, size, { ...over, seen: over.free, tools: null, isBeside: false })
       const whole = camera.now
       if (near && whole) {
         // The way there is in sight too: farther, with what is at the top kept in its place.

@@ -243,7 +243,7 @@ export const minhaTela = defineFixture({
 - Aviso é uma linha. A lista abre com um clique, e o app lembra se ela ficou aberta.
 - **A conversa vem primeiro na coluna dela.** O que o app diz em cima das mensagens (item copiado, perguntas, versão nova) fica em até um terço do espaço; com mensagens na tela, vira uma linha. O resto abre com um clique por cima das mensagens, sem mover nenhuma. A conta está só em `shell/use-room-to-read.ts`, e `tests/poe2-room/room-to-read.spec.ts` mede a altura numa janela de verdade.
 
-- **Arte da classe** (`art/ClassArt.tsx`): inteira, à direita. Com pouco espaço ela recua atrás das palavras; o rosto fica livre. As 37 pinturas (`assets/classes`) têm a mesma composição: metade esquerda escura, rosto e arma à direita.
+- **Arte da classe** (`art/ClassArt.tsx`): inteira, à direita. Com pouco espaço ela diminui e vai para a direita: o título nunca encosta na figura, e o rosto fica à vista também com a conversa aberta. As 37 pinturas (`assets/classes`) têm a mesma composição: metade esquerda escura, rosto e arma à direita.
 - **Símbolo da classe** (`ClassSymbol`): para lugares pequenos, na cor do texto ao lado, com o nome escrito junto.
 - **Símbolos** de um traço fino, em `shell/icon-shapes.ts` e `shell/ItemIcon.tsx`.
 - **Moldura não imita material**: nada de pedra, metal, rebite ou borda dupla. O couro gravado é fundo, não moldura.
@@ -325,6 +325,9 @@ A primeira tela cabe inteira: o nome sobre a pintura da classe, os nove números
 - A ficha da gema diz a gema bruta de que ela precisa e, apagada, a família. Sem dado no jogo, não diz nada.
 
 ![Build](visual/inteiro/build.webp)
+![Build com a conversa aberta](visual/inteiro/build-conversa-aberta.webp)
+![Build com nome longo](visual/inteiro/build-nome-longo.webp)
+![Árvore de perto, com os nomes](visual/inteiro/arvore-com-zoom.webp)
 ![As gemas em ordem](visual/062/gemas/onze-skills-1440.webp)
 ![Os três passos](visual/042/ultimos-valores/agora-1440.webp)
 ![Ver tudo](visual/042/ultimos-valores/agora-tudo-1440.webp)

@@ -5,14 +5,17 @@ import { ENOUGH_ALIKE, trustOf } from './trust'
 
 export const FEW = 3
 /** From one to the next that asks nearly the same. */
-const NEAR = 1.35
-const NEAR_OF_FEW = 1.5
-/** So many people near each other make a price; an old ad counts as half of one. */
+const NEAR = 1.25
+/** More than these, each far from the next, are no bait: it is how dear such a thing goes. */
+const MOST_BAIT = 2
+/** So many people near each other make a price. */
 const TOGETHER = 3
 export const TOGETHER_OF_FEW = 2
 export const MANY_SELLERS = 5
-/** The range goes from the first that counts to the fourth, and not to one out of line. */
-const MOST_IN_RANGE = 4
+/** The range goes from the first that counts to the sixth, and not to one out of line. The ones after it
+ *  count while they are still close to the first. */
+const MOST_IN_RANGE = 6
+const STILL_CLOSE = 1.7
 export const IN_LINE = 1.5
 const OLD_MS = 48 * 60 * 60_000
 /** Of the first five, in a coin few people use, with this many for sale. */
@@ -20,13 +23,15 @@ const FIRST = 5
 const MOSTLY_ODD = 3
 const MANY_FOR_SALE = 20
 const NEXT_TO_NOTHING = 1
+/** With fewer of them than this near the first, each asks whatever it likes. */
+const MOST_AGREE = 0.6
 
 /** With the last of them this far, the cheapest are of who was in a hurry, or worse than the item. */
 export const FAR = 2
 /** With its ends further apart than this, a range says nothing. */
-const TOO_WIDE = 3
+export const TOO_WIDE = 3
 /** This far above a few that may be bait or lack something, what is asked says more than they do. */
-const FAR_FROM_FEW = 5
+const FAR_FROM_FEW = 7
 
 type Ask = {
   readonly asks: number
@@ -73,42 +78,45 @@ function peopleFrom(ads: readonly Ask[], from: number): number {
 /** Where the price begins: the first ad with enough others near it. One or two far below the rest may be
  *  bait, a mistake or a bargain. Zero when nobody is near anybody. */
 function whereItBegins(ads: readonly Ask[], total: number): number {
-  const isScarce = total < ENOUGH_ALIKE
-  const nearby = isScarce ? NEAR_OF_FEW : NEAR
-  const usual = ads.length >= MANY_SELLERS && !isScarce ? TOGETHER : TOGETHER_OF_FEW
-  const firstWith = (enough: number, ofOld: number, after = 0): number =>
-    ads.findIndex(({ asks }, from) => {
-      const near = ads.slice(from).filter((one) => one.asks <= asks * nearby)
-      return (
-        from >= after && near.reduce((sum, { isOld }) => sum + (isOld ? ofOld : 1), 0) >= enough
-      )
-    })
-  // Old ads that agree still say more than one alone below them.
-  const first = [firstWith(usual, 0.5), firstWith(usual, 1), 0].find((at) => at >= 0)!
+  const nearby = ads.length < MANY_SELLERS ? IN_LINE : NEAR
+  const togetherFrom = (after: number): number =>
+    ads.findIndex(
+      ({ asks }, from) => from >= after && (ads[from + 1]?.asks ?? Infinity) <= asks * nearby
+    )
+  // Two that ask about the same are a price. An old ad is one: at once and at that price, nobody took it.
+  const alone = togetherFrom(0)
+  const first = alone > MOST_BAIT ? 0 : Math.max(0, alone)
   const people = peopleFrom(ads, first)
   if (people > TOGETHER) {
     return first
   }
-  const next = firstWith(TOGETHER_OF_FEW, 1, first + people)
+  const next = togetherFrom(first + people)
   // Most of the ones above must agree: each asking more than the one before is no other price.
   const above = ads.length - first - people
   const agree = next < 0 ? 0 : Math.min(peopleFrom(ads, next), ads.length - next)
-  // Three are a price, unless more people than them agree on one several times theirs.
+  // A few are a price, unless as many or more than them agree on one several times theirs.
   const isEnough =
-    people < TOGETHER || (agree > people && ads[next]!.asks > ads[first]!.asks * FAR_FROM_FEW)
+    people < TOGETHER_OF_FEW ||
+    ((ads[next]?.asks ?? 0) > ads[first]!.asks * FAR_FROM_FEW &&
+      (people < TOGETHER || agree > people))
   return agree > above / 2 && isEnough ? next : first
 }
 
 /** Where the first two or more ask about the same: whoever is alone below them may be bait. */
 const firstTogether = (ads: readonly Ask[]): number | undefined =>
-  ads.find(({ asks }, at) => (ads[at + 1]?.asks ?? Infinity) <= asks * NEAR_OF_FEW)?.asks
+  ads.find(({ asks }, at) => (ads[at + 1]?.asks ?? Infinity) <= asks * IN_LINE)?.asks
 
 /** What these ask together, as if all of them were as good as the item. */
 export function rangeOf(
   listed: readonly Listed[],
   inExalted: RateOf,
   about: AboutListed
-): { readonly range: ListedRange; readonly isAgreed: boolean; readonly most: number } | null {
+): {
+  readonly range: ListedRange
+  readonly isAgreed: boolean
+  readonly isScattered: boolean
+  readonly most: number
+} | null {
   const { total = listed.length, now = Date.now() } = about
   const divine = inExalted('divine')
   const only = divine === null ? mostAsked(listed) : null
@@ -126,7 +134,10 @@ export function rangeOf(
   const isTwo = peopleFrom(ads, begins) < TOGETHER
   // Two that may be bait: the ones above say the rest, but not one alone, whose number is no price.
   const isDoubted = isTwo && rest.length > TOGETHER_OF_FEW
-  for (const one of rest.slice(0, MOST_IN_RANGE - 1)) {
+  for (const one of rest) {
+    if (inRange.length >= MOST_IN_RANGE && one.asks > low * STILL_CLOSE) {
+      break
+    }
     // With nobody near, what the next ones ask is all there is to say.
     const isEnough =
       inRange.length >= FEW ||
@@ -158,6 +169,7 @@ export function rangeOf(
         ...(from === undefined && { scattered: true })
       },
       isAgreed: near.length > 1,
+      isScattered: true,
       most: (third * start.low) / (from ?? low)
     }
   }
@@ -207,5 +219,11 @@ export function rangeOf(
     }),
     ...(isGlut && { glut: true })
   }
-  return { range, isAgreed: near.length > 1, most: third * inMain }
+  const isScattered = near.length < (ads.length - begins) * MOST_AGREE
+  return {
+    range,
+    isAgreed: near.length > 1,
+    isScattered,
+    most: third * inMain
+  }
 }

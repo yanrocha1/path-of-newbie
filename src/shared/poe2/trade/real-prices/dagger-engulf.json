@@ -1,0 +1,996 @@
+{
+  "about": "A real dagger, what 0.11.1 said of it, and what was really for sale on 2026-12-29. No seller. cut: the last lines of that ad were not kept.",
+  "item": "Item Class: Daggers\r\nRarity: Rare\r\nMaelström Sever\r\nStorm Dagger\r\n--------\r\nQuality: +20% (augmented)\r\nPhysical Damage: 59-143 (augmented)\r\nElemental Damage: 22-37 (fire), 4-25 (lightning)\r\nChaos Damage: 42-65 (chaos)\r\nCritical Hit Chance: 15.00%\r\nAttacks per Second: 2.13 (augmented)\r\n--------\r\nRequires: Level 77, 98 Dex, 78 Int\r\n--------\r\nSockets: S \r\n--------\r\nItem Level: 79\r\n--------\r\nForged by the Betrayal of Aldur (rune)\r\n--------\r\n{ Implicit Modifier }\nImpales inflicted with this Weapon are Electrified\r\n--------\r\nGrants Skill: Level 17 Grasp of Darkness\r\n--------\r\n{ Fractured Prefix Modifier \"Flaming\" (Tier: 6) — Damage, Elemental, Fire, Attack }\nAdds 22(20-24) to 37(32-37) Fire Damage\r\n{ Prefix Modifier \"Flaring\" (Tier: 1) — Damage, Physical, Attack }\nAdds 39(26-39) to 59(44-66) Physical Damage\r\n{ Prefix Modifier \"Twisted\" (Tier: 1) — Damage, Chaos, Attack }\nAdds 42(31-43) to 65(59-71) Chaos damage\r\n{ Fractured Suffix Modifier \"of Blood\" (Tier: 1) }\nTrigger Engulf In Darkness on Hit with Chaos Skills — Unscalable Value\r\n{ Suffix Modifier \"of Infamy\" (Tier: 2) — Attack, Speed }\n25(23-25)% increased Attack Speed\r\n{ Crafted Suffix Modifier \"of the Essence\" (Tier: 1) — Attack }\n+2 to Level of all Attack Skills\r\n--------\r\nFractured Item\r\n",
+  "paid": {
+    "amount": 6,
+    "currency": "divine"
+  },
+  "said": {
+    "amount": 1,
+    "currency": "chaos",
+    "trust": "medium",
+    "total": 10000,
+    "version": "0.11.1"
+  },
+  "inExalted": {
+    "chaos": 17.86,
+    "divine": 353.9
+  },
+  "searches": [
+    {
+      "asked": [
+        "explicit.stat_3035140377 >= 2",
+        "dps >= 380",
+        "level <= 79"
+      ],
+      "total": 10000,
+      "ads": [
+        {
+          "amount": 1.0,
+          "currency": "chaos",
+          "base": "Honed Dagger",
+          "dps": 403.75,
+          "pdps": 134.9,
+          "mods": [
+            "+42 to Accuracy Rating",
+            "15% increased Light Radius",
+            "Adds 13 to 32 Physical Damage",
+            "Adds 53 to 84 Fire Damage",
+            "Adds 3 to 143 Lightning Damage",
+            "9% increased Spirit Reservation Efficiency of Skills",
+            "+2 to Level of all Attack Skills"
+          ]
+        },
+        {
+          "amount": 1.0,
+          "currency": "chaos",
+          "base": "Storm Dagger",
+          "dps": 381.65,
+          "pdps": 110.5,
+          "mods": [
+            "Adds 42 to 68 Cold Damage",
+            "Adds 8 to 141 Lightning Damage",
+            "Grants 5 Life per Enemy Hit",
+            "Gain 16 Mana per enemy killed",
+            "Adds 15 to 23 Physical Damage",
+            "+2 to Level of all Attack Skills"
+          ]
+        },
+        {
+          "amount": 1.0,
+          "currency": "chaos",
+          "base": "Storm Dagger",
+          "dps": 422.45,
+          "pdps": 114.75,
+          "mods": [
+            "Adds 50 to 94 Fire Damage",
+            "Adds 5 to 184 Lightning Damage",
+            "Leeches 9.12% of Physical Damage as Life",
+            "Causes 63% increased Stun Buildup",
+            "Adds 9 to 16 Physical Damage",
+            "+2 to Level of all Attack Skills"
+          ]
+        },
+        {
+          "amount": 2.0,
+          "currency": "chaos",
+          "base": "Plate Piercer",
+          "dps": 399.6,
+          "pdps": 126.9,
+          "mods": [
+            "Adds 19 to 24 Physical Damage",
+            "Ambushing Hits inflict Corrupted Blood equal to 32% of Damage",
+            "Adds 43 to 75 Cold Damage",
+            "Adds 5 to 180 Lightning Damage",
+            "35% increased Magnitude of Damaging Ailments you inflict",
+            "+2 to Level of all Attack Skills"
+          ],
+          "cut": true
+        },
+        {
+          "amount": 2.0,
+          "currency": "chaos",
+          "base": "Plate Piercer",
+          "dps": 400.5,
+          "pdps": 112.5,
+          "mods": [
+            "Adds 10 to 20 Physical Damage",
+            "Adds 64 to 96 Cold Damage",
+            "Adds 8 to 152 Lightning Damage",
+            "Grants 5 Life per Enemy Hit",
+            "Causes 68% increased Stun Buildup",
+            "+2 to Level of all Attack Skills"
+          ]
+        },
+        {
+          "amount": 2.0,
+          "currency": "chaos",
+          "base": "Ritual Dagger",
+          "dps": 407.15,
+          "pdps": 127.5,
+          "mods": [
+            "Adds 44 to 63 Fire Damage",
+            "Adds 6 to 216 Lightning Damage",
+            "Leeches 7.09% of Physical Damage as Mana",
+            "Gain 28 Mana per enemy killed",
+            "Adds 19 to 33 Physical Damage",
+            "+2 to Level of all Attack Skills"
+          ]
+        },
+        {
+          "amount": 2.0,
+          "currency": "chaos",
+          "base": "Storm Dagger",
+          "dps": 384.2,
+          "pdps": 116.45,
+          "mods": [
+            "Adds 7 to 16 Physical Damage",
+            "Adds 79 to 125 Fire Damage",
+            "+17% to Critical Damage Bonus",
+            "Gain 49 Life per enemy killed",
+            "Adds 3 to 79 Lightning Damage",
+            "+2 to Level of all Attack Skills"
+          ]
+        },
+        {
+          "amount": 3.0,
+          "currency": "chaos",
+          "base": "Hexed Blade",
+          "dps": 414.0,
+          "pdps": 130.5,
+          "mods": [
+            "77% increased Physical Damage",
+            "Adds 95 to 135 Fire Damage",
+            "Adds 26 to 39 Cold Damage",
+            "+193 to Accuracy Rating",
+            "+26 to Intelligence",
+            "+0.3 metres to Melee Strike Range with Daggers",
+            "+2 to Level of all Attack Skills"
+          ]
+        },
+        {
+          "amount": 3.0,
+          "currency": "chaos",
+          "base": "Storm Dagger",
+          "dps": 383.35,
+          "pdps": 113.9,
+          "mods": [
+            "60% increased Physical Damage",
+            "+132 to Accuracy Rating",
+            "Ambushing Hits inflict Corrupted Blood equal to 48% of Damage",
+            "Adds 37 to 66 Fire Damage",
+            "Adds 5 to 180 Lightning Damage",
+            "+6 to Maximum Darkness",
+            "+2 to Level of all Attack Skills"
+          ]
+        },
+        {
+          "amount": 3.0,
+          "currency": "chaos",
+          "base": "Storm Dagger",
+          "dps": 391.85,
+          "pdps": 248.2,
+          "mods": [
+            "Adds 51 to 89 Fire Damage",
+            "25% reduced Attribute Requirements",
+            "Adds 35 to 55 Physical Damage",
+            "+1 to Shade Limit",
+            "52% increased Physical Damage",
+            "+2 to Level of all Attack Skills"
+          ]
+        }
+      ]
+    },
+    {
+      "asked": [
+        "stat_4097332380"
+      ],
+      "total": 10000,
+      "ads": [
+        {
+          "amount": 10.0,
+          "currency": "chaos",
+          "base": "Honed Dagger",
+          "dps": 355.3,
+          "pdps": 245.1,
+          "mods": [
+            "Trigger Engulf In Darkness on Hit with Chaos Skills",
+            "Adds 5 to 101 Lightning Damage",
+            "176% increased Physical Damage",
+            "Leeches 8.79% of Physical Damage as Life",
+            "Adds 4 to 6 Cold Damage",
+            "+2 to Level of all Attack Skills"
+          ]
+        },
+        {
+          "amount": 10.0,
+          "currency": "chaos",
+          "base": "Plate Piercer",
+          "dps": 296.1,
+          "pdps": 211.5,
+          "mods": [
+            "+22 to Dexterity",
+            "Trigger Engulf In Darkness on Hit with Chaos Skills",
+            "165% increased Physical Damage",
+            "+30 to Intelligence",
+            "64% increased damage with Shades",
+            "Adds 36 to 58 Fire Damage"
+          ]
+        },
+        {
+          "amount": 12.0,
+          "currency": "chaos",
+          "base": "Ornate Knife",
+          "dps": 314.4,
+          "pdps": 156.8,
+          "mods": [
+            "Trigger Engulf In Darkness on Hit with Chaos Skills",
+            "75% increased Physical Damage",
+            "Adds 46 to 67 Cold Damage",
+            "Adds 4 to 80 Lightning Damage",
+            "+184 to Accuracy Rating",
+            "Leeches 8.28% of Physical Damage as Life",
+            "14% increased Cost Efficiency of Attacks"
+          ]
+        },
+        {
+          "amount": 15.0,
+          "currency": "chaos",
+          "base": "Spectral Kris",
+          "dps": 163.63,
+          "pdps": 112.88,
+          "mods": [
+            "Adds 13 to 22 Physical Damage",
+            "Adds 23 to 35 Fire Damage",
+            "+131 to Accuracy Rating",
+            "Trigger Engulf In Darkness on Hit with Chaos Skills",
+            "61% increased Critical Hit Chance",
+            "+2 to Level of all Attack Skills"
+          ]
+        },
+        {
+          "amount": 15.0,
+          "currency": "chaos",
+          "base": "Cinquedea",
+          "dps": 301.0,
+          "pdps": 63.0,
+          "mods": [
+            "Trigger Engulf In Darkness on Hit with Chaos Skills",
+            "Adds 29 to 53 Fire Damage",
+            "Adds 77 to 113 Cold Damage",
+            "+44 to Accuracy Rating",
+            "Gain 50 Life per enemy killed",
+            "15% increased Light Radius",
+            "32% increased Elemental Damage with Attacks"
+          ]
+        },
+        {
+          "amount": 20.0,
+          "currency": "chaos",
+          "base": "Ornate Knife",
+          "dps": 187.2,
+          "pdps": 81.6,
+          "mods": [
+            "Adds 28 to 34 Cold Damage",
+            "Trigger Engulf In Darkness on Hit with Chaos Skills",
+            "Adds 2 to 68 Lightning Damage",
+            "Leeches 9.88% of Physical Damage as Life",
+            "+1 to Shade Limit",
+            "Dagger Skills have 15% chance to double number of Projectiles fired"
+          ]
+        },
+        {
+          "amount": 20.0,
+          "currency": "chaos",
+          "base": "Crescent Dagger",
+          "dps": 257.4,
+          "pdps": 257.4,
+          "mods": [
+            "Trigger Engulf In Darkness on Hit with Chaos Skills",
+            "223% increased Physical Damage",
+            "+126 to Accuracy Rating",
+            "Causes 80% increased Stun Buildup",
+            "Gain 3 Mana per enemy killed"
+          ]
+        },
+        {
+          "amount": 22.0,
+          "currency": "chaos",
+          "base": "Plate Piercer",
+          "dps": 419.63,
+          "pdps": 326.25,
+          "mods": [
+            "Adds 2 to 81 Lightning Damage",
+            "Leeches 7.89% of Physical Damage as Life",
+            "Trigger Engulf In Darkness on Hit with Chaos Skills",
+            "37% increased Physical Damage",
+            "Adds 28 to 54 Physical Damage",
+            "+88 to Accuracy Rating",
+            "25% increased Attack Speed"
+          ]
+        },
+        {
+          "amount": 25.0,
+          "currency": "chaos",
+          "base": "Cinquedea",
+          "dps": 142.63,
+          "pdps": 63.0,
+          "mods": [
+            "Trigger Engulf In Darkness on Hit with Chaos Skills",
+            "Adds 38 to 53 Cold Damage"
+          ]
+        },
+        {
+          "amount": 25.0,
+          "currency": "chaos",
+          "base": "Cinquedea",
+          "dps": 108.5,
+          "pdps": 77.88,
+          "mods": [
+            "Trigger Engulf In Darkness on Hit with Chaos Skills",
+            "Adds 4 to 10 Physical Damage",
+            "Adds 7 to 10 Cold Damage",
+            "Adds 1 to 17 Lightning Damage",
+            "Gain 35 Mana per enemy killed",
+            "56% increased Critical Hit Chance"
+          ]
+        }
+      ]
+    },
+    {
+      "asked": [
+        "stat_4097332380",
+        "dps >= 300"
+      ],
+      "total": 8818,
+      "ads": [
+        {
+          "amount": 90.0,
+          "currency": "exalted",
+          "base": "Storm Dagger",
+          "dps": 436.65,
+          "pdps": 89.46,
+          "mods": [
+            "Trigger Engulf In Darkness on Hit with Chaos Skills",
+            "Adds 81 to 142 Chaos damage",
+            "Adds 24 to 50 Chaos damage",
+            "25% increased Attack Speed",
+            "+2 to Level of all Attack Skills"
+          ]
+        },
+        {
+          "amount": 8.0,
+          "currency": "chaos",
+          "base": "Ornate Knife",
+          "dps": 320.8,
+          "pdps": 190.4,
+          "mods": [
+            "Trigger Engulf In Darkness on Hit with Chaos Skills",
+            "Adds 61 to 102 Cold Damage",
+            "Leeches 9.83% of Physical Damage as Life",
+            "Causes 79% increased Stun Buildup",
+            "46% increased Physical Damage",
+            "+117 to Accuracy Rating",
+            "Adds 18 to 33 Physical Damage"
+          ]
+        },
+        {
+          "amount": 10.0,
+          "currency": "chaos",
+          "base": "Cinquedea",
+          "dps": 312.38,
+          "pdps": 256.38,
+          "mods": [
+            "Trigger Engulf In Darkness on Hit with Chaos Skills",
+            "114% increased Physical Damage",
+            "Adds 27 to 37 Cold Damage",
+            "Gain 53 Life per enemy killed",
+            "Gain 4 Mana per enemy killed",
+            "Adds 16 to 38 Physical Damage"
+          ]
+        },
+        {
+          "amount": 10.0,
+          "currency": "chaos",
+          "base": "Ritual Dagger",
+          "dps": 309.4,
+          "pdps": 216.75,
+          "mods": [
+            "118% increased Physical Damage",
+            "Trigger Engulf In Darkness on Hit with Chaos Skills",
+            "73% increased Physical Damage",
+            "Adds 40 to 69 Cold Damage",
+            "+151 to Accuracy Rating",
+            "55% increased Critical Hit Chance",
+            "+2 to Level of all Attack Skills"
+          ]
+        },
+        {
+          "amount": 10.0,
+          "currency": "chaos",
+          "base": "Plate Piercer",
+          "dps": 310.5,
+          "pdps": 278.1,
+          "mods": [
+            "Trigger Engulf In Darkness on Hit with Chaos Skills",
+            "Adds 29 to 45 Physical Damage",
+            "Adds 15 to 21 Cold Damage",
+            "Gain 23 Mana per enemy killed",
+            "Causes 71% increased Stun Buildup",
+            "74% increased Physical Damage"
+          ]
+        },
+        {
+          "amount": 10.0,
+          "currency": "chaos",
+          "base": "Honed Dagger",
+          "dps": 311.88,
+          "pdps": 311.88,
+          "mods": [
+            "+286 to Accuracy Rating",
+            "Gain 37 Life per enemy killed",
+            "Trigger Engulf In Darkness on Hit with Chaos Skills",
+            "74% increased Physical Damage",
+            "+155 to Accuracy Rating",
+            "19% increased Attack Speed",
+            "Adds 22 to 37 Physical Damage"
+          ]
+        },
+        {
+          "amount": 10.0,
+          "currency": "chaos",
+          "base": "Honed Dagger",
+          "dps": 355.3,
+          "pdps": 245.1,
+          "mods": [
+            "Trigger Engulf In Darkness on Hit with Chaos Skills",
+            "Adds 5 to 101 Lightning Damage",
+            "176% increased Physical Damage",
+            "Leeches 8.79% of Physical Damage as Life",
+            "Adds 4 to 6 Cold Damage",
+            "+2 to Level of all Attack Skills"
+          ]
+        },
+        {
+          "amount": 12.0,
+          "currency": "chaos",
+          "base": "Crescent Dagger",
+          "dps": 306.9,
+          "pdps": 192.6,
+          "mods": [
+            "Adds 23 to 37 Fire Damage",
+            "Trigger Engulf In Darkness on Hit with Chaos Skills",
+            "130% increased Physical Damage",
+            "Adds 23 to 44 Cold Damage",
+            "+19% to Critical Damage Bonus",
+            "6% increased Spirit Reservation Efficiency of Skills"
+          ]
+        },
+        {
+          "amount": 12.0,
+          "currency": "chaos",
+          "base": "Ornate Knife",
+          "dps": 314.4,
+          "pdps": 156.8,
+          "mods": [
+            "Trigger Engulf In Darkness on Hit with Chaos Skills",
+            "75% increased Physical Damage",
+            "Adds 46 to 67 Cold Damage",
+            "Adds 4 to 80 Lightning Damage",
+            "+184 to Accuracy Rating",
+            "Leeches 8.28% of Physical Damage as Life",
+            "14% increased Cost Efficiency of Attacks"
+          ]
+        },
+        {
+          "amount": 13.0,
+          "currency": "chaos",
+          "base": "Storm Dagger",
+          "dps": 336.6,
+          "pdps": 113.05,
+          "mods": [
+            "Trigger Engulf In Darkness on Hit with Chaos Skills",
+            "Adds 89 to 145 Fire Damage",
+            "+373 to Accuracy Rating",
+            "59% increased Physical Damage"
+          ]
+        }
+      ]
+    },
+    {
+      "asked": [
+        "stat_4097332380",
+        "stat_3035140377 >= 2",
+        "dps >= 300"
+      ],
+      "total": 3570,
+      "ads": [
+        {
+          "amount": 125.0,
+          "currency": "exalted",
+          "base": "Storm Dagger",
+          "dps": 547.56,
+          "pdps": 90.72,
+          "mods": [
+            "Trigger Engulf In Darkness on Hit with Chaos Skills",
+            "27% increased Attack Speed",
+            "Adds 153 to 241 Chaos damage",
+            "+2 to Level of all Attack Skills"
+          ]
+        },
+        {
+          "amount": 10.0,
+          "currency": "chaos",
+          "base": "Honed Dagger",
+          "dps": 355.3,
+          "pdps": 245.1,
+          "mods": [
+            "Trigger Engulf In Darkness on Hit with Chaos Skills",
+            "Adds 5 to 101 Lightning Damage",
+            "176% increased Physical Damage",
+            "Leeches 8.79% of Physical Damage as Life",
+            "Adds 4 to 6 Cold Damage",
+            "+2 to Level of all Attack Skills"
+          ]
+        },
+        {
+          "amount": 10.0,
+          "currency": "chaos",
+          "base": "Ritual Dagger",
+          "dps": 309.4,
+          "pdps": 216.75,
+          "mods": [
+            "118% increased Physical Damage",
+            "Trigger Engulf In Darkness on Hit with Chaos Skills",
+            "73% increased Physical Damage",
+            "Adds 40 to 69 Cold Damage",
+            "+151 to Accuracy Rating",
+            "55% increased Critical Hit Chance",
+            "+2 to Level of all Attack Skills"
+          ]
+        },
+        {
+          "amount": 22.0,
+          "currency": "chaos",
+          "base": "Spectral Kris",
+          "dps": 316.75,
+          "pdps": 146.13,
+          "mods": [
+            "Trigger Engulf In Darkness on Hit with Chaos Skills",
+            "85% increased Elemental Damage with Attacks",
+            "Adds 23 to 43 Physical Damage",
+            "Adds 75 to 120 Fire Damage",
+            "Gain 43 Life per enemy killed",
+            "+2 to Level of all Attack Skills"
+          ]
+        },
+        {
+          "amount": 1.0,
+          "currency": "divine",
+          "base": "Honed Dagger",
+          "dps": 338.2,
+          "pdps": 111.15,
+          "mods": [
+            "Trigger Engulf In Darkness on Hit with Chaos Skills",
+            "Adds 83 to 109 Fire Damage",
+            "Adds 17 to 30 Cold Damage",
+            "Gain 66 Life per enemy killed",
+            "34% increased Physical Damage",
+            "+59 to Accuracy Rating",
+            "+2 to Level of all Attack Skills"
+          ]
+        },
+        {
+          "amount": 1.0,
+          "currency": "divine",
+          "base": "Cinquedea",
+          "dps": 319.38,
+          "pdps": 154.88,
+          "mods": [
+            "Adds 18 to 29 Cold Damage",
+            "Trigger Engulf In Darkness on Hit with Chaos Skills",
+            "128% increased Physical Damage",
+            "Adds 4 to 137 Lightning Damage",
+            "Gain 32 Life per enemy killed",
+            "+2 to Level of all Attack Skills"
+          ]
+        },
+        {
+          "amount": 1.0,
+          "currency": "divine",
+          "base": "Storm Dagger",
+          "dps": 359.55,
+          "pdps": 224.4,
+          "mods": [
+            "Adds 3 to 127 Lightning Damage",
+            "Trigger Engulf In Darkness on Hit with Chaos Skills",
+            "79% increased Physical Damage",
+            "Adds 18 to 35 Physical Damage",
+            "+190 to Accuracy Rating",
+            "Leeches 7.17% of Physical Damage as Life",
+            "+2 to Level of all Attack Skills"
+          ]
+        },
+        {
+          "amount": 1.0,
+          "currency": "divine",
+          "base": "Charged Dirk",
+          "dps": 321.3,
+          "pdps": 110.5,
+          "mods": [
+            "Trigger Engulf In Darkness on Hit with Chaos Skills",
+            "Adds 20 to 30 Physical Damage",
+            "Adds 9 to 215 Lightning Damage",
+            "+348 to Accuracy Rating",
+            "Grants 5 Life per Enemy Hit",
+            "+2 to Level of all Attack Skills"
+          ]
+        },
+        {
+          "amount": 1.0,
+          "currency": "divine",
+          "base": "Honed Dagger",
+          "dps": 315.4,
+          "pdps": 82.65,
+          "mods": [
+            "Trigger Engulf In Darkness on Hit with Chaos Skills",
+            "+25 to Intelligence",
+            "Adds 95 to 150 Chaos damage",
+            "66% increased damage with Shades",
+            "+2 to Level of all Attack Skills"
+          ]
+        },
+        {
+          "amount": 1.0,
+          "currency": "divine",
+          "base": "Honed Dagger",
+          "dps": 303.05,
+          "pdps": 237.5,
+          "mods": [
+            "Adds 25 to 44 Fire Damage",
+            "Trigger Engulf In Darkness on Hit with Chaos Skills",
+            "35% increased Physical Damage",
+            "Adds 26 to 55 Physical Damage",
+            "+96 to Accuracy Rating",
+            "+25% to Critical Damage Bonus",
+            "+2 to Level of all Attack Skills"
+          ]
+        }
+      ]
+    },
+    {
+      "asked": [
+        "stat_4097332380",
+        "stat_3035140377 >= 2",
+        "stat_210067635 >= 20",
+        "dps >= 380"
+      ],
+      "total": 809,
+      "ads": [
+        {
+          "amount": 3.0,
+          "currency": "divine",
+          "base": "Storm Dagger",
+          "dps": 415.91,
+          "pdps": 87.78,
+          "mods": [
+            "Trigger Engulf In Darkness on Hit with Chaos Skills",
+            "Adds 56 to 98 Cold Damage",
+            "Adds 3 to 128 Lightning Damage",
+            "95% increased Elemental Damage with Attacks",
+            "23% increased Attack Speed",
+            "+2 to Level of all Attack Skills"
+          ]
+        },
+        {
+          "amount": 3.0,
+          "currency": "divine",
+          "base": "Spectral Kris",
+          "dps": 380.16,
+          "pdps": 194.4,
+          "mods": [
+            "+127 to Accuracy Rating",
+            "Trigger Engulf In Darkness on Hit with Chaos Skills",
+            "Adds 30 to 47 Physical Damage",
+            "Adds 55 to 86 Cold Damage",
+            "23% increased Attack Speed",
+            "+2 to Level of all Attack Skills"
+          ]
+        },
+        {
+          "amount": 5.0,
+          "currency": "divine",
+          "base": "Spectral Kris",
+          "dps": 390.6,
+          "pdps": 143.22,
+          "mods": [
+            "97% increased Elemental Damage with Attacks",
+            "Trigger Engulf In Darkness on Hit with Chaos Skills",
+            "Adds 14 to 23 Physical Damage",
+            "Adds 10 to 187 Lightning Damage",
+            "24% increased Attack Speed",
+            "+2 to Level of all Attack Skills"
+          ]
+        },
+        {
+          "amount": 5.0,
+          "currency": "divine",
+          "base": "Hexed Blade",
+          "dps": 387.86,
+          "pdps": 278.46,
+          "mods": [
+            "Trigger Engulf In Darkness on Hit with Chaos Skills",
+            "Adds 37 to 46 Physical Damage",
+            "Adds 2 to 77 Lightning Damage",
+            "23% increased Attack Speed",
+            "45% increased Physical Damage",
+            "+101 to Accuracy Rating",
+            "+2 to Level of all Attack Skills"
+          ]
+        },
+        {
+          "amount": 5.0,
+          "currency": "divine",
+          "base": "Storm Dagger",
+          "dps": 403.52,
+          "pdps": 250.64,
+          "mods": [
+            "Trigger Engulf In Darkness on Hit with Chaos Skills",
+            "48% increased Physical Damage",
+            "Adds 24 to 42 Physical Damage",
+            "+115 to Accuracy Rating",
+            "22% increased Attack Speed",
+            "Adds 44 to 74 Cold Damage",
+            "+2 to Level of all Attack Skills"
+          ]
+        },
+        {
+          "amount": 4.0,
+          "currency": "divine",
+          "base": "Honed Dagger",
+          "dps": 390.58,
+          "pdps": 318.6,
+          "mods": [
+            "Trigger Engulf In Darkness on Hit with Chaos Skills",
+            "Adds 31 to 41 Physical Damage",
+            "Adds 1 to 60 Lightning Damage",
+            "55% increased Physical Damage",
+            "+136 to Accuracy Rating",
+            "24% increased Attack Speed",
+            "+2 to Level of all Attack Skills"
+          ]
+        },
+        {
+          "amount": 5.0,
+          "currency": "divine",
+          "base": "Ritual Dagger",
+          "dps": 389.88,
+          "pdps": 162.0,
+          "mods": [
+            "96% increased Elemental Damage with Attacks",
+            "Trigger Engulf In Darkness on Hit with Chaos Skills",
+            "70% increased Physical Damage",
+            "Adds 5 to 175 Lightning Damage",
+            "+151 to Accuracy Rating",
+            "27% increased Attack Speed",
+            "+2 to Level of all Attack Skills"
+          ]
+        },
+        {
+          "amount": 5.0,
+          "currency": "divine",
+          "base": "Plate Piercer",
+          "dps": 424.82,
+          "pdps": 243.07,
+          "mods": [
+            "Trigger Engulf In Darkness on Hit with Chaos Skills",
+            "54% increased Physical Damage",
+            "Adds 57 to 106 Cold Damage",
+            "+108 to Accuracy Rating",
+            "24% increased Attack Speed",
+            "91% increased Physical Damage",
+            "+2 to Level of all Attack Skills"
+          ]
+        },
+        {
+          "amount": 5.0,
+          "currency": "divine",
+          "base": "Ornate Knife",
+          "dps": 412.0,
+          "pdps": 155.0,
+          "mods": [
+            "Trigger Engulf In Darkness on Hit with Chaos Skills",
+            "52% increased Physical Damage",
+            "Adds 27 to 38 Fire Damage",
+            "Adds 78 to 114 Cold Damage",
+            "+98 to Accuracy Rating",
+            "25% increased Attack Speed",
+            "+2 to Level of all Attack Skills"
+          ]
+        },
+        {
+          "amount": 5.0,
+          "currency": "divine",
+          "base": "Storm Dagger",
+          "dps": 384.02,
+          "pdps": 177.24,
+          "mods": [
+            "Trigger Engulf In Darkness on Hit with Chaos Skills",
+            "Adds 1 to 166 Lightning Damage",
+            "Adds 25 to 45 Physical Damage",
+            "+549 to Accuracy Rating",
+            "24% increased Attack Speed",
+            "+2 to Level of all Attack Skills"
+          ]
+        }
+      ]
+    },
+    {
+      "asked": [
+        "stat_4097332380",
+        "stat_3035140377 >= 2",
+        "stat_210067635 >= 20",
+        "dps >= 400"
+      ],
+      "total": 719,
+      "ads": [
+        {
+          "amount": 3.0,
+          "currency": "divine",
+          "base": "Storm Dagger",
+          "dps": 415.91,
+          "pdps": 87.78,
+          "mods": [
+            "Trigger Engulf In Darkness on Hit with Chaos Skills",
+            "Adds 56 to 98 Cold Damage",
+            "Adds 3 to 128 Lightning Damage",
+            "95% increased Elemental Damage with Attacks",
+            "23% increased Attack Speed",
+            "+2 to Level of all Attack Skills"
+          ]
+        },
+        {
+          "amount": 5.0,
+          "currency": "divine",
+          "base": "Storm Dagger",
+          "dps": 403.52,
+          "pdps": 250.64,
+          "mods": [
+            "Trigger Engulf In Darkness on Hit with Chaos Skills",
+            "48% increased Physical Damage",
+            "Adds 24 to 42 Physical Damage",
+            "+115 to Accuracy Rating",
+            "22% increased Attack Speed",
+            "Adds 44 to 74 Cold Damage",
+            "+2 to Level of all Attack Skills"
+          ]
+        },
+        {
+          "amount": 5.0,
+          "currency": "divine",
+          "base": "Plate Piercer",
+          "dps": 424.82,
+          "pdps": 243.07,
+          "mods": [
+            "Trigger Engulf In Darkness on Hit with Chaos Skills",
+            "54% increased Physical Damage",
+            "Adds 57 to 106 Cold Damage",
+            "+108 to Accuracy Rating",
+            "24% increased Attack Speed",
+            "91% increased Physical Damage",
+            "+2 to Level of all Attack Skills"
+          ]
+        },
+        {
+          "amount": 5.0,
+          "currency": "divine",
+          "base": "Ornate Knife",
+          "dps": 412.0,
+          "pdps": 155.0,
+          "mods": [
+            "Trigger Engulf In Darkness on Hit with Chaos Skills",
+            "52% increased Physical Damage",
+            "Adds 27 to 38 Fire Damage",
+            "Adds 78 to 114 Cold Damage",
+            "+98 to Accuracy Rating",
+            "25% increased Attack Speed",
+            "+2 to Level of all Attack Skills"
+          ]
+        },
+        {
+          "amount": 5.0,
+          "currency": "divine",
+          "base": "Honed Dagger",
+          "dps": 402.22,
+          "pdps": 195.16,
+          "mods": [
+            "Trigger Engulf In Darkness on Hit with Chaos Skills",
+            "Adds 24 to 40 Physical Damage",
+            "Adds 66 to 102 Cold Damage",
+            "25% increased Attack Speed",
+            "Adds 1 to 5 Lightning Damage",
+            "+2 to Level of all Attack Skills"
+          ]
+        },
+        {
+          "amount": 7.0,
+          "currency": "divine",
+          "base": "Spectral Kris",
+          "dps": 419.39,
+          "pdps": 160.97,
+          "mods": [
+            "Trigger Engulf In Darkness on Hit with Chaos Skills",
+            "Adds 33 to 49 Cold Damage",
+            "Adds 5 to 149 Lightning Damage",
+            "25% increased Attack Speed",
+            "68% increased Physical Damage",
+            "+161 to Accuracy Rating",
+            "+2 to Level of all Attack Skills"
+          ]
+        },
+        {
+          "amount": 7.0,
+          "currency": "divine",
+          "base": "Storm Dagger",
+          "dps": 414.12,
+          "pdps": 321.3,
+          "mods": [
+            "Trigger Engulf In Darkness on Hit with Chaos Skills",
+            "Adds 14 to 23 Physical Damage",
+            "Adds 2 to 60 Lightning Damage",
+            "20% increased Attack Speed",
+            "145% increased Physical Damage",
+            "+2 to Level of all Attack Skills"
+          ]
+        },
+        {
+          "amount": 7.0,
+          "currency": "divine",
+          "base": "Honed Dagger",
+          "dps": 410.64,
+          "pdps": 337.56,
+          "mods": [
+            "Trigger Engulf In Darkness on Hit with Chaos Skills",
+            "96% increased Physical Damage",
+            "Adds 3 to 60 Lightning Damage",
+            "22% increased Attack Speed",
+            "Adds 22 to 29 Physical Damage",
+            "+2 to Level of all Attack Skills"
+          ]
+        },
+        {
+          "amount": 7.0,
+          "currency": "divine",
+          "base": "Crescent Dagger",
+          "dps": 421.01,
+          "pdps": 292.83,
+          "mods": [
+            "Adds 53 to 63 Cold Damage",
+            "Trigger Engulf In Darkness on Hit with Chaos Skills",
+            "74% increased Physical Damage",
+            "Adds 13 to 30 Physical Damage",
+            "+158 to Accuracy Rating",
+            "23% increased Attack Speed",
+            "+2 to Level of all Attack Skills"
+          ]
+        },
+        {
+          "amount": 8.0,
+          "currency": "divine",
+          "base": "Ornate Knife",
+          "dps": 418.0,
+          "pdps": 274.0,
+          "mods": [
+            "Trigger Engulf In Darkness on Hit with Chaos Skills",
+            "79% increased Physical Damage",
+            "Adds 48 to 96 Fire Damage",
+            "+179 to Accuracy Rating",
+            "25% increased Attack Speed",
+            "Adds 10 to 21 Physical Damage",
+            "+2 to Level of all Attack Skills"
+          ]
+        }
+      ]
+    }
+  ]
+}

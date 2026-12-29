@@ -38,11 +38,11 @@
     "colour": 1,
     "letter": 5,
     "space": 2,
-    "oldName": 4
+    "oldName": 3
   },
   "styles/poe2-api-keys.css": {
     "letter": 1,
-    "oldName": 4
+    "oldName": 1
   },
   "styles/poe2-app-version.css": {
     "letter": 1,
@@ -70,25 +70,25 @@
     "letter": 1
   },
   "styles/poe2-character.css": {
-    "letter": 5,
+    "letter": 2,
     "space": 3,
     "shadow": 1,
     "oldName": 3
   },
   "styles/poe2-chat-history.css": {
-    "letter": 1,
+    "letter": 2,
     "oldName": 1
   },
   "styles/poe2-chat.css": {
-    "colour": 8,
+    "colour": 6,
     "letter": 8,
     "space": 33,
     "shadow": 1,
-    "oldName": 28
+    "oldName": 26
   },
   "styles/poe2-check-up.css": {
     "colour": 4,
-    "letter": 11,
+    "letter": 4,
     "space": 2,
     "oldName": 5
   },
@@ -96,10 +96,10 @@
     "oldName": 1
   },
   "styles/poe2-compose.css": {
-    "colour": 6,
+    "colour": 4,
     "letter": 12,
     "space": 10,
-    "oldName": 20
+    "oldName": 15
   },
   "styles/poe2-controls.css": {
     "letter": 1
@@ -115,9 +115,9 @@
   },
   "styles/poe2-copied-list.css": {
     "colour": 5,
-    "letter": 16,
+    "letter": 5,
     "space": 3,
-    "oldName": 4
+    "oldName": 3
   },
   "styles/poe2-document.css": {
     "letter": 5,
@@ -132,7 +132,6 @@
     "oldName": 10
   },
   "styles/poe2-engine-numbers.css": {
-    "letter": 6,
     "space": 3
   },
   "styles/poe2-fallen.css": {
@@ -161,7 +160,7 @@
   },
   "styles/poe2-gems.css": {
     "colour": 11,
-    "letter": 12,
+    "letter": 1,
     "space": 3,
     "shadow": 3,
     "oldName": 5
@@ -201,7 +200,7 @@
   },
   "styles/poe2-own-goal.css": {
     "colour": 2,
-    "letter": 12,
+    "letter": 5,
     "space": 6,
     "oldName": 5
   },
@@ -220,10 +219,10 @@
     "oldName": 4
   },
   "styles/poe2-phases.css": {
-    "letter": 5,
+    "letter": 2,
     "space": 1,
     "shadow": 1,
-    "oldName": 4
+    "oldName": 1
   },
   "styles/poe2-playing.css": {
     "colour": 10,

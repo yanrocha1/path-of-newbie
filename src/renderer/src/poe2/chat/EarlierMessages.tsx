@@ -41,7 +41,7 @@ function Earlier({ sessionId }: { sessionId: string }): React.JSX.Element | null
   return (
     <>
       <EarlierMessages sessionId={sessionId} />
-      <div className="earlier-messages text-sm leading-relaxed">
+      <div className="earlier-messages">
         {said.map((message) =>
           message.from === 'person' ? (
             <p key={message.id} className="earlier-asked">

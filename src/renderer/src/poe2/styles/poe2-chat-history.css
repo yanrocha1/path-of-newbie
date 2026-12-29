@@ -50,6 +50,7 @@
 /* What was said in the conversation this one goes on from, above its first message. */
 .poe2-native .earlier-messages {
   display: grid;
+  font-size: var(--poe2-chat-size);
   grid-template-columns: minmax(0, 1fr);
   gap: var(--poe2-space-3);
   padding-bottom: var(--poe2-space-4);

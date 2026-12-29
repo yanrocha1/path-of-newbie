@@ -53,6 +53,10 @@ export class MovingCopy {
     { size, scene }: { size: Size; scene: Scene },
     draw: Draw
   ): void {
+    // A place folded to nothing has no copy to take: the canvas would refuse it at every frame.
+    if (size.width < 1 || size.height < 1) {
+      return
+    }
     const density = window.devicePixelRatio || 1
     if (!this.of || this.of.scene !== scene || !this.covers(camera, size)) {
       const whole = {

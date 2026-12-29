@@ -994,6 +994,7 @@
   background: var(--poe2-tint);
 }
 .swap-buttons .primary {
+  padding-block: var(--poe2-space-1);
   border-color: var(--poe2-hot);
   background: var(--poe2-accent);
   color: var(--poe2-ink);

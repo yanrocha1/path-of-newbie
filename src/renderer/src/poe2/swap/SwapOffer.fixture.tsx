@@ -22,6 +22,7 @@ import '../styles/poe2-shell.css'
 import '../styles/poe2-chat.css'
 import '../styles/poe2-character.css'
 import '../styles/poe2-screens.css'
+import '../shell/shell.css'
 
 /** Everything here is invented. */
 const CONVERSATION = 'local:pretend'
@@ -257,14 +258,14 @@ function swaps(options: {
       <div className="poe2" style={{ height: options.height ?? 900 }}>
         <DialogProvider>
           {Beside ? (
-            <div className="shell" style={{ display: 'flex' }}>
+            <div className="shell">
               <aside
                 className="scrollbar-sleek"
                 style={{ width: 440, flex: 'none', overflow: 'auto' }}
               >
                 <Answers shown={shown} />
               </aside>
-              <main style={{ flex: 1, minWidth: 0 }}>
+              <main>
                 <div className="panel">
                   <Beside />
                 </div>

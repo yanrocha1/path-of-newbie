@@ -52,9 +52,8 @@ export const byHalves = (points: readonly CurvePoint[]): Tried =>
         .toSorted((a, b) => a.at - b.at)
         .map(({ look }) => look)
       const half = new Set(looks.slice(0, Math.ceil(looks.length / 2)))
-      const [one, other] = [true, false].map((is) =>
-        points.filter(({ readAt }) => half.has(readAt) === is)
-      ) as [CurvePoint[], CurvePoint[]]
+      const one = points.filter(({ readAt }) => half.has(readAt))
+      const other = points.filter(({ readAt }) => !half.has(readAt))
       return together([tried(one, other), tried(other, one)])
     })
   )

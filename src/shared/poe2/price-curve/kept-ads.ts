@@ -48,7 +48,8 @@ const PLURALS: Readonly<Record<string, string>> = {
 }
 
 type Raw = Readonly<Record<string, unknown>>
-const record = (raw: unknown): Raw => (typeof raw === 'object' && raw !== null ? (raw as Raw) : {})
+const isRecord = (raw: unknown): raw is Raw => typeof raw === 'object' && raw !== null
+const record = (raw: unknown): Raw => (isRecord(raw) ? raw : {})
 const list = (raw: unknown): readonly unknown[] => (Array.isArray(raw) ? raw : [])
 const isNumber = (raw: unknown): raw is number => typeof raw === 'number' && Number.isFinite(raw)
 /** The site writes some words as "[BodyArmour|Body Armour]". */

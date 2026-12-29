@@ -23,7 +23,7 @@ const dayOf = (at: number): string => new Date(at).toISOString().slice(0, 10)
 
 /** The real ads of the study, as the app would have kept them. */
 export function realAds(): readonly KeptAd[] {
-  const ads = JSON.parse(readFileSync(join(process.cwd(), FILE), 'utf8')) as readonly RealAd[]
+  const ads: readonly RealAd[] = JSON.parse(readFileSync(join(process.cwd(), FILE), 'utf8'))
   const divineOf = new Map(
     ads
       .filter(({ moeda }) => moeda === 'divine')

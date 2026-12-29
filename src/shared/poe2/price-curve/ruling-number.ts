@@ -60,6 +60,11 @@ function speedOf(lines: readonly string[]): number {
   return SPEED_STEPS.find((step) => speed >= step) ?? 0
 }
 
+function mostOf({ ar, ev, es }: Numbers): readonly [Ruling, number, whole: number] {
+  const whole = ar + ev + es
+  return es >= ar && es >= ev ? ['es', es, whole] : ar >= ev ? ['ar', ar, whole] : ['ev', ev, whole]
+}
+
 /** `lines` are its own mods, without what its runes and its base give. */
 export function ruledBy(
   kind: CopiedKind | null,
@@ -79,13 +84,9 @@ export function ruledBy(
   if (isOther) {
     return 'other-line'
   }
-  const { ar, ev, es, pdps, dps } = numbers
+  const { pdps, dps } = numbers
   const [by, value, whole] = isArmour
-    ? ([
-        ['es', es, ar + ev + es],
-        ['ar', ar, ar + ev + es],
-        ['ev', ev, ar + ev + es]
-      ].toSorted((a, b) => Number(b[1]) - Number(a[1]))[0] as [Ruling, number, number])
+    ? mostOf(numbers)
     : (['pdps', pdps, Math.max(dps, pdps)] as const)
   if (!(value > 0) || value < whole * MOSTLY) {
     return 'mixed'

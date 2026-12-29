@@ -28,7 +28,10 @@ it.each([
 it('was near what was paid for three real pieces, and does not price a dagger of skills', () => {
   const [body, helmet, boots, dagger] = boughtPieces()
   for (const { paid, curve } of [body!, helmet!, boots!]) {
-    const { middle, low, high } = curve as CurveValue
+    if (typeof curve === 'string' || curve.is !== 'value') {
+      throw new Error('The curve does not know the piece')
+    }
+    const { middle, low, high } = curve
     expect(Math.max(middle / paid, paid / middle)).toBeLessThan(1.3)
     expect(low).toBeLessThan(paid)
     expect(high).toBeGreaterThan(paid)

@@ -15,10 +15,9 @@ type Paid = { readonly texto: string; readonly pago_divines: number; readonly ap
 
 /** The real pieces that were bought, told by what was for sale before that day. */
 export function boughtPieces() {
-  const file = JSON.parse(readFileSync(join(process.cwd(), PAID_FILE), 'utf8')) as Record<
-    string,
-    Paid
-  >
+  const file: Record<string, Paid> = JSON.parse(
+    readFileSync(join(process.cwd(), PAID_FILE), 'utf8')
+  )
   const before = realPoints().filter(({ readAt }) => readAt < DAY_29)
   return ['Grim Mantle', 'Skull Cowl', 'Pain Tread', 'Maelström Sever'].map((name) => {
     const { texto, pago_divines: paid, app_divines: app } = file[name]!

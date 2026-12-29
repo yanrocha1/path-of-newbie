@@ -67,7 +67,7 @@ it('forgets another league, a damaged file and what is old, and stops at its siz
   expect((await saved()).ads.map(({ itemLevel }) => itemLevel)).toEqual([70])
   await writeFile(file(), '{ "version": 1, "ads": [')
   await desk().keep({ result: [real] })
-  const [one] = (await saved()).ads as [KeptAd]
+  const one = (await saved()).ads[0]!
   expect(one.itemLevel).toBe(84)
   expect(keptWith([one], [], NOW + KEPT_ADS_MS + 1)).toEqual([])
   const many = Array.from({ length: MOST_KEPT_ADS + 5 }, (_, es) => ({ ...one, es, at: NOW + es }))

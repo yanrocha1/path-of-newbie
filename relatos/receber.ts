@@ -10,6 +10,7 @@ import {
   type ReportState
 } from '../src/shared/poe2/report/report-status'
 import {
+  isReportNumber,
   SENT_REPORT_LIMITS,
   SENT_REPORT_TYPE,
   unpackReport,
@@ -186,7 +187,7 @@ export async function receive(
     }
     const address = request.headers.get('CF-Connecting-IP') ?? ''
     if (place === '/situacao') {
-      const claims = readClaims(new TextDecoder().decode(bytes))
+      const claims = readClaims(new TextDecoder().decode(bytes), isReportNumber)
       return claims ? await tell(claims, address, settings, now) : no(400, 'format')
     }
     const report = unpackReport(bytes)

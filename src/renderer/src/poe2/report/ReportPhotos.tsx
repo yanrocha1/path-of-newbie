@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useText } from '../i18n/use-text'
+import { Button } from '../system/Button'
 import { changeDraft, useReportDraft } from './report-draft'
 import { REPORT_TEXT } from './report-words'
 
@@ -25,14 +26,12 @@ export function ReportPhotos(): React.JSX.Element | null {
           // oxlint-disable-next-line react/no-array-index-key
           <li key={`${index} ${file.name} ${file.lastModified}`}>
             <Photo file={file} label={label} />
-            <button
-              type="button"
-              className="action"
+            <Button
               aria-label={`${l(REPORT_TEXT.removeImage)}: ${label}`}
               onClick={() => changeDraft({ photos: photos.filter((_, at) => at !== index) })}
             >
               {l(REPORT_TEXT.removeImage)}
-            </button>
+            </Button>
           </li>
         )
       })}

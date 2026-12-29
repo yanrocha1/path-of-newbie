@@ -10,14 +10,17 @@ it('sends the errors of the window as they were', async () => {
   vi.stubGlobal('api', { poe2Report: { preview } })
   window.poe2StartReport = { errors: ['the first error', 'the second error'] }
   const draft = {
+    kind: 'broken' as const,
+    screen: null,
     happened: 'a',
     photos: [],
+    facts: true,
+    item: null,
     build: false,
     conversation: false,
-    name: '',
     problem: 'the last error'
   }
-  await requestReport(draft, null)
+  await requestReport(draft, null, null)
   expect(preview.mock.calls[0]![0].errors).toEqual([
     'the first error',
     'the second error',

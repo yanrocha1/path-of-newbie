@@ -111,7 +111,7 @@ No máximo oito buscas. Cada Ctrl+C num item novo é uma, e cada Conferir melhor
 | 4     | Bota, luva ou peitoral com linhas medianas                                   | Acha vários e dá uma faixa                                           |
 | 5     | Arma com dano alto                                                           | O começo da faixa bate com armas parecidas no navegador              |
 | 6     | Único com número variável alto                                               | O número alto está pedido inteiro                                    |
-| 7     | Peça marcada **Comprei** na lista de O que melhorar                                 | Dentro do app, "Você pagou" certo                                    |
+| 7     | Peça marcada **Comprei** na lista de O que melhorar                          | Dentro do app, "Você pagou" certo                                    |
 | 8     | Peça boa ainda não copiada, e a pergunta à IA: "por quanto vendo este item?" | A IA não diz preço abaixo do menor número do cartão                  |
 
 O cartão por cima do jogo tem o mesmo tamanho e lugar em 100%, 125% e 150%, e o número cabe em uma linha. Se vender depois, anote por quanto.
@@ -213,6 +213,10 @@ Repita com cada um, com a sua conta: A4 (passo 1, também pedindo um arquivo de 
 1. Publique como em [relatos/LEIA-ME.md](../../../relatos/LEIA-ME.md), com `npm run publicar` no PowerShell.
 2. Mande um relato de teste pelo app instalado e baixe com `npm run ler`.
 3. Mande um com fotos grandes, perto do limite: o plano gratuito da Cloudflare aguenta?
+4. Aperte Fotografar o app com outra janela por cima. A foto tem só o app, sem a janela de relato?
+5. Desligue a internet, mande e veja Na fila. Ligue: em até uns minutos vira Chegou?
+6. Responda com `node ler-relatos.ts responder <grupo> "texto"` e abra Meus relatos. A resposta aparece?
+7. Feche o app pelo Gerenciador de Tarefas e abra. Ele oferece contar, uma vez só? Reinicie o Windows com o app aberto: não pode oferecer.
 
 ## Para decidir
 

@@ -635,9 +635,19 @@ O primeiro uso termina em **Tudo pronto para jogar**: uma chave por coisa, tudo 
 ![Perfil](visual/inteiro/perfil.webp)
 ![Contas de IA](visual/inteiro/contas-de-ia.webp)
 
-**Relatar um problema** é o besouro ao lado da engrenagem. Um campo só, com Falar e Pôr foto embaixo, e um botão grande. As escolhas de build e conversa começam desligadas. Um ponto no besouro diz que um relato não saiu.
+**Relatar um problema** é o besouro ao lado da engrenagem. A janela segue o desenho aprovado (`visual/novo/relatar.webp`):
+
+- Em cima, o tipo (`Choice`) e a tela onde a pessoa estava (`Pick`). A frase do campo muda com o tipo.
+- Um campo só, com as fotos dentro. Embaixo: Fotografar o app, Pôr foto e Falar.
+- Vai junto é uma lista de linhas finas com caixas de marcar. O que o app não tem não aparece. Build e conversa começam desmarcadas.
+- Um botão principal, Mandar. Salvar arquivo só aparece quando não deu para mandar, ou em Ver.
+- Meus relatos diz a situação em uma linha e a resposta embaixo.
+- Um ponto no besouro diz que um relato não saiu, está na fila ou teve conserto ou resposta.
+- Depois de uma queda, a oferta é um aviso do topo, como os outros.
 
 ![Relatar um problema](visual/inteiro/relatar.webp)
+![Meus relatos](visual/inteiro/relatar-meus.webp)
+![Depois de uma queda](visual/inteiro/relatar-queda.webp)
 
 ## Versão nova
 

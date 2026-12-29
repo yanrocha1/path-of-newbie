@@ -1,7 +1,5 @@
 /** How a report's sender asks what became of it. The app, the service (`relatos/`) and the reader's
- *  script share this file, so it depends on nothing but its neighbour. */
-import { isReportNumber } from './sent-report.ts'
-
+ *  script share this file, so it depends on nothing. */
 export const STATUS_TYPE = 'application/x-path-of-newbie-status'
 export const STATUS_LIMITS = { asks: 30, bytes: 8 * 1024, answer: 600, version: 40 } as const
 
@@ -37,12 +35,14 @@ function parsed(text: string): Record<string, unknown> | null {
   }
 }
 
-const isClaim = (value: unknown): value is ReportClaim => {
-  const { id, secret, ...others } = Object(value)
-  return isReportNumber(id) && isReportSecret(secret) && Object.keys(others).length === 0
-}
-
-export function readClaims(text: string): ReportClaim[] | null {
+export function readClaims(
+  text: string,
+  isNumber: (id: unknown) => id is string
+): ReportClaim[] | null {
+  const isClaim = (value: unknown): value is ReportClaim => {
+    const { id, secret, ...others } = Object(value)
+    return isNumber(id) && isReportSecret(secret) && Object.keys(others).length === 0
+  }
   const { v, asks, ...others } = parsed(text) ?? {}
   return v === 1 &&
     Object.keys(others).length === 0 &&

@@ -255,7 +255,7 @@ describe('sending', () => {
     expect(arrived()[0]?.about).toMatchObject({ screen: 'playing', version: null, error: null })
   })
 
-  it('photographs nothing for a window that is not the app's', async () => {
+  it('photographs nothing for a window that is not of the app', async () => {
     const page = {
       capturePage: async () => ({ isEmpty: () => false, toPNG: () => Buffer.from(PNG) })
     }

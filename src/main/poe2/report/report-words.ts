@@ -1,4 +1,8 @@
 import type { Poe2ReportKind, Poe2ReportScreen } from '../../../shared/poe2/report'
+import {
+  REPORT_KIND_NAMES,
+  REPORT_SCREEN_NAMES
+} from '../../../shared/poe2/report/report-screens.ts'
 
 type Words = {
   lang: string
@@ -30,12 +34,25 @@ type Words = {
   cut: string
 }
 
+const namesIn = <Name extends string>(
+  names: Readonly<Record<Name, Readonly<Record<'pt' | 'en', string>>>>,
+  language: 'pt' | 'en'
+): Record<Name, string> =>
+  Object.fromEntries(
+    Object.entries<Readonly<Record<'pt' | 'en', string>>>(names).map(([name, said]) => [
+      name,
+      said[language]
+    ])
+  ) as Record<Name, string>
+const screensIn = (language: 'pt' | 'en') => namesIn(REPORT_SCREEN_NAMES, language)
+const kindsIn = (language: 'pt' | 'en') => namesIn(REPORT_KIND_NAMES, language)
+
 export const REPORT_WORDS: Record<'pt' | 'en', Words> = {
   pt: {
     lang: 'pt-BR',
     title: 'Relato de problema',
     kind: 'Tipo',
-    kinds: { broken: 'Algo quebrou', number: 'Número errado', idea: 'Tenho uma ideia' },
+    kinds: kindsIn('pt'),
     happened: { broken: 'O que aconteceu', number: 'Qual número está errado', idea: 'A ideia' },
     item: 'Último item copiado',
     noAnswer: '(não respondido)',
@@ -45,21 +62,7 @@ export const REPORT_WORDS: Record<'pt' | 'en', Words> = {
     memory: (total, free, app) =>
       `Memória: ${total} GB, ${free} GB livres, ${app} GB usados pelo app`,
     screen: 'Tela aberta',
-    screens: {
-      build: 'Build',
-      tree: 'Árvore',
-      atlas: 'Atlas',
-      leveling: 'Leveling',
-      shop: 'O que melhorar',
-      web: 'Navegador',
-      documents: 'Documentos',
-      builds: 'Minhas builds',
-      playing: 'Jogando',
-      settings: 'Ajustes',
-      second: 'Segunda tela',
-      setup: 'Primeiros passos',
-      'did-not-open': 'O app não conseguiu abrir'
-    },
+    screens: screensIn('pt'),
     language: 'Idioma',
     languageName: 'Português',
     ai: 'IA escolhida',
@@ -79,7 +82,7 @@ export const REPORT_WORDS: Record<'pt' | 'en', Words> = {
     lang: 'en',
     title: 'Problem report',
     kind: 'Kind',
-    kinds: { broken: 'Something broke', number: 'Wrong number', idea: 'I have an idea' },
+    kinds: kindsIn('en'),
     happened: { broken: 'What happened', number: 'Which number is wrong', idea: 'The idea' },
     item: 'Last copied item',
     noAnswer: '(not answered)',
@@ -88,21 +91,7 @@ export const REPORT_WORDS: Record<'pt' | 'en', Words> = {
     system: 'System',
     memory: (total, free, app) => `Memory: ${total} GB, ${free} GB free, ${app} GB used by the app`,
     screen: 'Open screen',
-    screens: {
-      build: 'Build',
-      tree: 'Tree',
-      atlas: 'Atlas',
-      leveling: 'Leveling',
-      shop: 'What to improve',
-      web: 'Browser',
-      documents: 'Documents',
-      builds: 'My builds',
-      playing: 'Playing',
-      settings: 'Settings',
-      second: 'Second screen',
-      setup: 'First steps',
-      'did-not-open': 'The app could not open'
-    },
+    screens: screensIn('en'),
     language: 'Language',
     languageName: 'English',
     ai: 'Chosen AI',

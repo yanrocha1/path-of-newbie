@@ -8,7 +8,6 @@ import { registerPoe2AtlasHandlers } from '../../poe2/atlas/atlas-ipc'
 import { registerPoe2NotebookHandlers } from '../../poe2/notebook/notebook-ipc'
 import { registerPoe2GamePictures } from '../../poe2/game-pictures/game-pictures-ipc'
 import { registerPoe2BuildHandlers } from '../../poe2/build/build-ipc'
-import { accountNicknames } from '../../poe2/accounts/account-nicknames'
 import { registerPoe2Accounts } from '../../poe2/accounts/accounts-ipc'
 import { registerPoe2SignIn } from '../../poe2/sign-in/sign-in-ipc'
 import { registerPoe2EngineHandlers } from '../../poe2/engine/pob-engine-ipc'
@@ -24,8 +23,7 @@ import { openTradeValues } from '../../poe2/trade-value'
 import { registerPoe2Prices } from '../../poe2/prices/prices-ipc'
 import { registerPoe2SessionHelp } from '../../poe2/session-help/session-help-ipc'
 import { registerPoe2WebHandlers } from '../../poe2/web/web-ipc'
-import { watchForClosing } from '../../poe2/report/closed-by-itself'
-import { registerPoe2ReportHandlers } from '../../poe2/report/report-ipc'
+import { registerPoe2Reports } from '../../poe2/report/register-reports'
 import { trustWhatWindowsTrusts } from '../../poe2/windows-certificates'
 // poe2: what the AI may read on this PC, by the person's choice.
 import { registerPoe2ForgetHandler } from '../../poe2/forget-me'
@@ -242,12 +240,7 @@ export async function registerCoreHandlers(
     registerPoe2WebHandlers()
     const antigravity = registerPoe2SignIn(claudeAccounts, codexAccounts, store)
     registerPoe2Accounts(claudeAccounts, codexAccounts, store, antigravity)
-    const poe2Reports = registerPoe2ReportHandlers(
-      poe2BuildStore,
-      () => accountNicknames(store.getSettings()),
-      undefined,
-      { folder: getProfileUserDataPath, crashedAt: watchForClosing(getProfileUserDataPath()) }
-    )
+    const forgetReports = registerPoe2Reports(poe2BuildStore, store, getProfileUserDataPath)
     registerPoe2GameFilesHandlers()
     registerPoe2ApiKeys()
     const poe2Documents = registerPoe2Documents(getProfileUserDataPath)
@@ -256,7 +249,7 @@ export async function registerCoreHandlers(
       () => poe2Copied.forgetValues(),
       () => poe2Live.forget(),
       () => poe2Documents.forget(),
-      () => poe2Reports.forget()
+      forgetReports
     ])
     registerPoe2SavedDataHandlers(getProfileUserDataPath(), () => restartApp('renderer-request'))
     registerPoe2WindowsHandlers((version) => poe2Engine.getTreeData(version))

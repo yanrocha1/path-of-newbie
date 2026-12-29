@@ -75,5 +75,10 @@ export const enAccess: typeof ptAccess = {
     'With any permission, the AI never reads or changes: AI logins, browser passwords and cookies, keys, the game account and the accounts of this app.',
   accessLimitsLabel: 'What the app cannot guarantee',
   accessLimitsText:
-    'The app stops commands that name those places, but a command or program you allow may get there another way.'
+    'The app stops commands that name those places, but a command or program you allow may get there another way.',
+  ruleModelNotOffered: 'This model is not on the list of this conversation.',
+  ruleListUnread: 'The app could not read the list of models of this conversation.',
+  ruleSettingFixed: 'The app does not change this option once a conversation is open.',
+  ruleFullAccessUntold: 'Read the full access warning first.',
+  ruleRefused: 'The app does not allow this.'
 }

@@ -1,12 +1,14 @@
 import {
   isItemText,
+  isNotWorn,
   isPortugueseItem,
   isUnidentified,
   itemAlone,
   LONGEST_COPY,
   saleAdvice
 } from '../../../shared/poe2/copied-item'
-import { shownAmount } from '../../../shared/poe2/prices'
+import { isBoundItem, isExchanged, typeOfItem } from '../../../shared/poe2/copied-item/item-types'
+import { shownAmount, stackNames, type ItemPrice } from '../../../shared/poe2/prices'
 import {
   reasonSaid,
   type CopiedWorth,
@@ -17,6 +19,7 @@ import type { TradeValueDesk } from '../trade-value/trade-value-desk'
 import type { NotAnswered } from '../trade-value/trade-turns'
 import { MOST_WAIT_MS, type AskingForAi } from './asking-for-ai'
 import { WrongAsk } from './read-wanted'
+import { toldPile } from './told-pile'
 
 /** The best is only good: no price that others ask says for sure what one sells for. */
 const TRUST: Readonly<Record<Trust, string>> = { high: 'good', medium: 'medium', low: 'low' }
@@ -44,7 +47,26 @@ const RULE =
   'Never tell them to list it for less than the lowest number here. Say it is what others ask, not what it sells for. Never promise that it sells, nor say that it is the right value.'
 
 function toldRange(worth: Extract<CopiedWorth, { is: 'range' }>): string {
-  const { low, high, currency, total, sellers, trust, why, canCheck, checked, atLeast } = worth
+  const {
+    low,
+    high,
+    currency,
+    total,
+    sellers,
+    trust,
+    why,
+    canCheck,
+    checked,
+    atLeast,
+    ofBase,
+    ofPart
+  } = worth
+  const isLeftOut = (ofBase || ofPart) && why === 'without-one'
+  const reason = !isLeftOut
+    ? WHY[reasonSaid(why, total)]
+    : ofBase
+      ? 'only its base was looked for, without what the rest of it adds'
+      : 'some of its lines were left out of the search'
   const [from, to] = [shownAmount(low), shownAmount(high)]
   const asked = from === to ? `${from}` : `${from} to ${to}`
   const about = `${
@@ -52,10 +74,12 @@ function toldRange(worth: Extract<CopiedWorth, { is: 'range' }>): string {
       ? `${
           why === 'unknown-mod'
             ? 'The app did not understand all of it. The ones that came may be worse than it and'
-            : 'The ones that came are worse than it and'
+            : isLeftOut
+              ? 'The search left part of it out. The ones that came may be worse than it and'
+              : 'The ones that came are worse than it and'
         } ask up to ${asked} ${currency}, so it is worth from ${asked} ${currency} up`
       : `Others like it ask ${asked} ${currency}`
-  }: ${total} for sale, read from ${sellers} sellers. Trust in it: ${TRUST[trust]}, because ${WHY[reasonSaid(why, total)]}. The app shows the player the same trust and reason.`
+  }: ${total} for sale, read from ${sellers} sellers. Trust in it: ${TRUST[trust]}, because ${reason}. The app shows the player the same trust and reason.`
   const more =
     canCheck && !checked && trust !== 'high'
       ? ' To see only the ones as good or better you may call this once more with "look_closer" true.'
@@ -86,6 +110,25 @@ const toldPaid = async (
     : ''
 }
 
+const NOT_COMPARED =
+  'The app cannot compare this item with others. Tell the player that, and give no number.'
+
+/** What has its price in the app's own file is never looked for on the site, nor what comes in piles. */
+function pileOf(
+  text: string,
+  ofPile: ((name: string) => ItemPrice | null) | undefined
+): { readonly name: string; readonly price: ItemPrice | null } | null {
+  if (!isNotWorn(text)) {
+    return null
+  }
+  const names = stackNames(text).map((name) => ({ name, price: ofPile?.(name) ?? null }))
+  const type = typeOfItem(text)
+  return (
+    names.find(({ price }) => price?.is === 'price') ??
+    (type && isExchanged(type, text) ? (names[0] ?? null) : null)
+  )
+}
+
 /** What to sell an item of the player for: the same search, value and trust their own Ctrl+C gives. Null
  *  when the AI did not ask for it. */
 export async function toldItemToSell(
@@ -94,6 +137,9 @@ export async function toldItemToSell(
     readonly value: Pick<TradeValueDesk, 'askedByAi'> & Partial<Pick<TradeValueDesk, 'paidFor'>>
     readonly asking: AskingForAi
     readonly now: () => number
+    readonly league: string
+    /** The price of today of what comes in piles. */
+    readonly ofPile?: ((name: string) => ItemPrice | null) | undefined
     readonly why: (wrong: NotAnswered) => string
   }
 ): Promise<{ readonly text: string; readonly ok: boolean } | null> {
@@ -110,8 +156,12 @@ export async function toldItemToSell(
   if (isPortugueseItem(text)) {
     throw new WrongAsk('"item_to_sell" must be in English, with the same lines.')
   }
-  if (isUnidentified(text)) {
-    return { ok: true, text: 'The item is not identified yet: the player identifies it first.' }
+  if (isBoundItem(text)) {
+    return { ok: true, text: 'It is bound to the character or the account, so it cannot be sold.' }
+  }
+  const pile = pileOf(text, outside.ofPile)
+  if (pile) {
+    return { ok: true, text: toldPile(pile.name, pile.price, outside.league, outside.now()) }
   }
   const giveUpAt = outside.now() + MOST_WAIT_MS
   const worth = await outside.value.askedByAi(text, isCloser === true, {
@@ -121,6 +171,13 @@ export async function toldItemToSell(
   switch (worth?.is) {
     case 'range':
       return { ok: true, text: `${toldRange(worth)}${await toldPaid(text, outside.value)}` }
+    case undefined:
+      return {
+        ok: true,
+        text: isUnidentified(text)
+          ? 'The item is not identified yet: the player identifies it first.'
+          : NOT_COMPARED
+      }
     case 'none':
       return {
         ok: true,
@@ -137,7 +194,7 @@ export async function toldItemToSell(
     default:
       return {
         ok: true,
-        text: 'The app cannot compare this item with others. Tell the player that, and give no number.'
+        text: NOT_COMPARED
       }
   }
 }

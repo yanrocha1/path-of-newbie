@@ -14,7 +14,9 @@ import type { VersionMemory } from './version-memory'
 
 export const FIRST_LOOK_MS = 45_000
 export const NEXT_LOOK_MS = 60_000
-const DAY_MS = 24 * 60 * 60_000
+/** Opening the app asks again, unless it was only closed and opened. */
+const OPENING_MS = 10 * 60_000
+const HOUR_MS = 60 * 60_000
 
 export type VersionOutside = {
   /** The version of this app. */
@@ -110,7 +112,7 @@ export function createVersionDesk(outside: VersionOutside) {
     }
     stopAsking = new AbortController()
     const { signal } = stopAsking
-    // Kept before the question, so a failure also waits for another day.
+    // Kept before the question, so a failure also waits for the next hour.
     await keepQuietly({ askedAt: now() })
     try {
       const text = await fetchFile(signal)
@@ -131,11 +133,11 @@ export function createVersionDesk(outside: VersionOutside) {
     return asking
   }
 
-  const isDue = (): boolean =>
-    memory.askedAt === null || memory.askedAt > now() || now() - memory.askedAt >= DAY_MS
+  const isDue = (after: number): boolean =>
+    memory.askedAt === null || memory.askedAt > now() || now() - memory.askedAt >= after
 
-  async function look(): Promise<void> {
-    if (memory.on && isDue()) {
+  async function look(after: number): Promise<void> {
+    if (memory.on && isDue(after)) {
       await ask()
     }
     // Also takes away what the installer still held when the app opened.
@@ -147,9 +149,9 @@ export function createVersionDesk(outside: VersionOutside) {
       tell()
     }
   }
-  function lookLater(ms: number): void {
+  function lookLater(ms: number, after: number): void {
     timer = setTimeout(() => {
-      void look().finally(() => lookLater(NEXT_LOOK_MS))
+      void look(after).finally(() => lookLater(NEXT_LOOK_MS, HOUR_MS))
     }, ms)
     timer.unref?.()
   }
@@ -164,7 +166,7 @@ export function createVersionDesk(outside: VersionOutside) {
 
   return {
     start(): void {
-      void ready.then(() => lookLater(FIRST_LOOK_MS))
+      void ready.then(() => lookLater(FIRST_LOOK_MS, OPENING_MS))
     },
     stop(): void {
       clearTimeout(timer)

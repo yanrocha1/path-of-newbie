@@ -42,6 +42,7 @@ export function ValueLines(props: {
     <>
       <span className="value-line">
         {t(worth.title)}: {worth.known ? <b>{worth.value}</b> : worth.value}
+        {worth.of ? ` · ${worth.of}` : null}
         <Trust of={worth} />
         {worth.about ? (
           <>
@@ -89,7 +90,7 @@ function LargeValue({ card, texts }: Parameters<typeof ValueLines>[0]): React.JS
         </b>
         <Others card={card} texts={texts} />
         <small>
-          {[t(worth.title), worth.about].filter(Boolean).join(' · ')}
+          {[t(worth.title), worth.of, worth.about].filter(Boolean).join(' · ')}
           <Trust of={worth} />
         </small>
       </>
@@ -174,6 +175,7 @@ export function ShortValue({
       {isLike ? `${t('worthAsked')} ` : null}
       <b>{shown.value}</b>
     </>,
+    ...(!isPrice && worth?.of ? [worth.of] : []),
     ...(trust ? [isWeak ? <em>{trust}</em> : trust] : []),
     ...(isPrice ? [title.toLowerCase()] : [])
   ]

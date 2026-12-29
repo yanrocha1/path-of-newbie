@@ -40,6 +40,7 @@ const APP_TOOLS = [
   'read_attachment',
   'see_build',
   'try_changes',
+  'check_swap',
   'new_build',
   'find_names',
   'offer_build',

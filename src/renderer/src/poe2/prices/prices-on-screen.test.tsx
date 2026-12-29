@@ -87,6 +87,7 @@ describe('the words of what others ask', () => {
   it('are a range, how many there are, and how much to trust it', () => {
     expect(sayWorth(copiedWorth, pt)).toEqual({
       title: 'worthLike',
+      of: null,
       value: '0,7 a 1,1 Exalted',
       known: true,
       others: null,

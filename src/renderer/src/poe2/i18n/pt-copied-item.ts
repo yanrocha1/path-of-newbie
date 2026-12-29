@@ -144,6 +144,7 @@ export const ptCopiedItem = {
     'Copiei este item no jogo: {type}. {known}Para que ele serve, e vale mais a pena usar ou vender?',
   aboutQuestQuestion: 'Copiei este item no jogo: {type}. {known}Para que ele serve?',
   aboutNoValue: 'Ainda não sei quanto vale.',
+  aboutBound: 'Não dá para vender.',
   aboutIdentify: 'Identifique e copie de novo para ver tudo o que faz.',
 
   aloneAll: 'Atende ao destino',

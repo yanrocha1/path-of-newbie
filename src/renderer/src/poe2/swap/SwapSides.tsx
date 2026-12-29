@@ -153,7 +153,15 @@ function Side(props: { card: Card; side: 'out' | 'in' }): React.JSX.Element {
 
 /** The item's lines the engine is given, so a line lost on the way is seen before accepting. The
  *  engine does not say which of them it knows. */
-function Lines({ piece, named }: { piece: SwapPiece; named: boolean }): React.JSX.Element | null {
+function Lines({
+  piece,
+  kind,
+  named
+}: {
+  piece: SwapPiece
+  kind: PieceKind
+  named: boolean
+}): React.JSX.Element | null {
   const { t } = useText()
   const words = useGameWords()
   const { lines, recipe } = piece
@@ -164,7 +172,7 @@ function Lines({ piece, named }: { piece: SwapPiece; named: boolean }): React.JS
     <div className="swap-lines">
       <small>
         {named
-          ? `${pieceName(piece, piece.kind ?? 'item', words)}:`
+          ? `${pieceName(piece, piece.kind ?? kind, words)}:`
           : t(lines.length > 0 ? 'swapLines' : 'swapNoLines')}
       </small>
       {lines.length > 0 ? (
@@ -185,9 +193,15 @@ function Lines({ piece, named }: { piece: SwapPiece; named: boolean }): React.JS
   )
 }
 
+/** The pieces whose effect the card says: of points, those that enter, or that leave for nothing. */
+function explained({ kind, out, in: into }: Card): readonly SwapPiece[] {
+  return kind === 'item' || kind === 'support'
+    ? into.slice(0, 1)
+    : counted(kind === 'point' && into.length === 0 ? out : into).map(({ piece }) => piece)
+}
+
 /** What leaves and what enters, of one kind or of several. */
 export function SwapSides({ card }: { card: Card }): React.JSX.Element {
-  const isStep = card.kind === 'step'
   return (
     <>
       <div className="swap-sides">
@@ -195,8 +209,13 @@ export function SwapSides({ card }: { card: Card }): React.JSX.Element {
         <Icon name="arrow" />
         <Side card={card} side="in" />
       </div>
-      {(isStep ? counted(card.in).map(({ piece }) => piece) : card.in.slice(0, 1)).map((piece) => (
-        <Lines key={keyOf(piece)} piece={piece} named={isStep} />
+      {explained(card).map((piece) => (
+        <Lines
+          key={keyOf(piece)}
+          piece={piece}
+          kind={card.kind === 'point' ? 'point' : 'item'}
+          named={card.kind !== 'item'}
+        />
       ))}
     </>
   )

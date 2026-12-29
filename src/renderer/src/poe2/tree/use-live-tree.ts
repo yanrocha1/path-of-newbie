@@ -1,6 +1,7 @@
 import { useMemo } from 'react'
 import { attributesFor, treeIn, type PointAttribute } from '../../../../shared/poe2/build'
 import { selectionAtLevel } from '../../../../shared/poe2/build/phases'
+import { treeFor } from '../../../../shared/poe2/tree'
 import { ascendancyOrder } from '../../../../shared/poe2/live/ascendancy-order'
 import { takenAsSaid } from '../../../../shared/poe2/live/said-points'
 import { costBetween, setPath } from '../../../../shared/poe2/live/set-path'
@@ -51,7 +52,8 @@ export function useLiveTree(
   const isBuild = usePoe2Preferences((state) => state.character === 'build') && !isOther
   const { build, selection } = useBuild()
   const spec = isBuild && build && selection ? treeIn(build, selection.treeIndex) : null
-  const data = useTreeData(taken ? TREE_NOW : null)
+  const whole = useTreeData(taken ? TREE_NOW : null)
+  const data = useMemo(() => whole && treeFor(whole, className), [whole, className])
   const art = useTreeArt(taken ? TREE_NOW : null)
   const { mine: jewels } = useSocketed()
   const attributes = useMemo(() => {

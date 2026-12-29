@@ -1,5 +1,5 @@
 import { treeIn, type Poe2Build, type Poe2TreeVersion } from '../../../shared/poe2/build'
-import type { Poe2CompactTree } from '../../../shared/poe2/tree'
+import { treeFor, type Poe2CompactTree } from '../../../shared/poe2/tree'
 import { parsePob2Xml } from '../build/pob-parser'
 import { active, one, swappedXml } from '../swap/swap-xml'
 import {
@@ -69,6 +69,17 @@ export function penaltySet(xml: string, penalty: number): string {
   ])
 }
 
+/** The tree of the build, with the points of its ascendancy as the game names them. */
+export async function ownTree(
+  build: Poe2Build,
+  readTree: ChangeSources['readTree'],
+  ascendancy = build.character.ascendancy
+): Promise<Poe2CompactTree | null> {
+  const version = treeIn(build, build.sets.activeTreeIndex)?.treeVersion
+  const tree = version ? await readTree(version) : null
+  return tree && treeFor(tree, ascendancy)
+}
+
 async function makeOne(
   xml: string,
   build: Poe2Build,
@@ -113,8 +124,7 @@ async function makeOne(
       }
     case 'point': {
       const { add, remove } = change
-      const version = treeIn(build, build.sets.activeTreeIndex)?.treeVersion
-      const tree = version ? await sources.readTree(version) : null
+      const tree = await ownTree(build, sources.readTree)
       const { edit, notes } = pointEdit(build, tree, change)
       return {
         xml: swappedXml(xml, edit, null),
@@ -123,8 +133,7 @@ async function makeOne(
       }
     }
     case 'ascendancy': {
-      const version = treeIn(build, build.sets.activeTreeIndex)?.treeVersion
-      const tree = version ? await sources.readTree(version) : null
+      const tree = await ownTree(build, sources.readTree, change.add)
       const set = ascendancySet(xml, build, tree, sources.game, change.add)
       return {
         xml: set.xml,
@@ -160,8 +169,7 @@ export async function applyChanges(
     now = { xml: done.xml, build: parsePob2Xml(done.xml, build.source) }
   }
   if (changes.some(({ kind }) => kind === 'point' || kind === 'level')) {
-    const version = treeIn(now.build, now.build.sets.activeTreeIndex)?.treeVersion
-    const note = pointsNote(now.build, version ? await sources.readTree(version) : null)
+    const note = pointsNote(now.build, await ownTree(now.build, sources.readTree))
     notes.push(...(note ? [note] : []))
   }
   return { ...now, made, notes }

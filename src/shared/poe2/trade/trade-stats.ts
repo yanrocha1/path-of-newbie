@@ -5,6 +5,9 @@ const ENTRY = /\["id"\] = "([^"|]+)",\s*\["text"\] = "((?:[^"\\]|\\.)*)"/g
 /** For the site a line is "explicit" however it was made, and has a second name when it was crafted,
  *  fractured or desecrated. Asked by both names, one line would count as two. */
 const KIND = 'explicit'
+/** Of a relic, whose lines have the same words as others and count only inside a trial. */
+const RELIC_KIND = 'sanctum'
+export const relicShape = (shape: string): string => `${shape} (relic)`
 /** Which map a tablet changes, and how many more. No other mod of a base is asked for. */
 const TABLET_KIND = 'implicit'
 const TABLET_ENDS = ' # use remaining'
@@ -62,5 +65,14 @@ export function readTradeStats(file: string): TradeStats {
     .filter(([shape]) => shape.endsWith(GOLD))
     .map(([shape, ids]) => [shape.slice(0, -GOLD.length), ids] as const)
   // The other names are only for the lines that have no other.
-  return new Map([...tablets, ...read((kind) => OTHER_KINDS.includes(kind)), ...gold, ...own])
+  const relics = [...read((kind) => kind === RELIC_KIND)].map(
+    ([shape, ids]) => [relicShape(shape), ids] as const
+  )
+  return new Map([
+    ...relics,
+    ...tablets,
+    ...read((kind) => OTHER_KINDS.includes(kind)),
+    ...gold,
+    ...own
+  ])
 }

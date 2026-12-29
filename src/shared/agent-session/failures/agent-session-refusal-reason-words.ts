@@ -108,6 +108,12 @@ const REASON_WORDS = {
     // Name the agent that ended before an answer, with sending a message as the next step.
     promptOwnerEnded: { fact: 'providerExited', action: 'nothingLeft' },
     optionRejected: causeWords('optionRejected', 'retry'),
+    // poe2: the rules of this app.
+    appModelNotOffered: causeWords('appModelNotOffered', 'actFirst'),
+    appListUnread: causeWords('appListUnread', 'retry', 'tryAgain'),
+    appSettingFixed: causeWords('appSettingFixed', 'hostFinding'),
+    appFullAccessUntold: causeWords('appFullAccessUntold', 'actFirst'),
+    appRefused: causeWords('appRefused', 'hostFinding'),
     pickDropsApprovals: causeWords('pickDropsApprovals', 'actFirst'),
     pickUnavailable: causeWords('pickUnavailable', 'actFirst'),
     providerStarting: AGENT_STARTING,

@@ -365,7 +365,7 @@ describe('what is never saved', () => {
 })
 
 describe('what is refused before the engine is asked', () => {
-  it.each<[SwapSuggestion, string, string | undefined, Partial<SwapRequest>?]>([
+  it.each<[SwapSuggestion, string, string | undefined, Partial<SwapRequest>?, number?]>([
     // A name the AI made up is never said again.
     [{ ...SUPPORT, skill: 'Fireball' }, 'unknown-skill', undefined],
     [{ ...SUPPORT, skill: 'Despair' }, 'unknown-skill', undefined],
@@ -376,10 +376,10 @@ describe('what is refused before the engine is asked', () => {
     [{ ...SUPPORT, add: 'Swift Affliction I' }, 'already-there', 'Swift Affliction I'],
     [{ kind: 'point', add: 'Nowhere' }, 'unknown-point', undefined],
     [{ kind: 'point', add: 'Twice' }, 'which-point', 'Twice'],
-    [{ kind: 'point', add: 'Lich Power' }, 'ascendancy-point', 'Lich Power'],
-    [{ kind: 'point', add: 'Old Leaf' }, 'point-taken', 'Old Leaf'],
-    [{ kind: 'point', add: 'Island' }, 'unreachable-point', 'Island'],
-    [{ kind: 'point', remove: ['New Power'] }, 'point-not-taken', 'New Power'],
+    [{ kind: 'point', add: 'Titan Power' }, 'other-ascendancy', 'Titan Power'],
+    [{ kind: 'point', add: 'Old Leaf' }, 'point-taken', 'Old Leaf', {}, 5],
+    [{ kind: 'point', add: 'Island' }, 'unreachable-point', 'Island', {}, 14],
+    [{ kind: 'point', remove: ['New Power'] }, 'point-not-taken', 'New Power', {}, 8],
     [{ kind: 'item', slot: 'belt' }, 'no-item-text', undefined],
     [{ kind: 'item', slot: 'belt' }, 'unreadable-item', undefined, { itemText: 'me dá um cinto' }],
     [
@@ -388,9 +388,9 @@ describe('what is refused before the engine is asked', () => {
       undefined,
       { itemText: 'Rarity: Rare\nX\nC:\\Users\\me\\belt.txt' }
     ]
-  ])('%o: %s', async (suggestion, reason, name, more) => {
+  ])('%o: %s', async (suggestion, reason, name, more, node) => {
     const answer = await desk.check(request(suggestion, more))
-    expect(answer).toEqual({ status: 'refused', reason, ...(name ? { name } : {}) })
+    expect(answer).toEqual({ status: 'refused', reason, name, node })
     expect(engine.asked).toEqual([])
   })
 })

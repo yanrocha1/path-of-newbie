@@ -63,7 +63,8 @@ export function wayTo(
   tree: Poe2CompactTree,
   taken: ReadonlySet<number>,
   point: number,
-  longest = LONGEST_WAY
+  longest = LONGEST_WAY,
+  avoid: ReadonlySet<number> = new Set()
 ): readonly number[] | null {
   const from = [...reached(tree, taken, startsOf(tree, taken))].toSorted((a, b) => a - b)
   const cameFrom = new Map<number, number | null>(from.map((id) => [id, null]))
@@ -73,7 +74,12 @@ export function wayTo(
     for (const id of edge) {
       for (const neighbour of (nodeOf(tree, id)?.edges ?? []).toSorted((a, b) => a - b)) {
         const node = nodeOf(tree, neighbour)
-        if (cameFrom.has(neighbour) || !isMain(node) || node.kind === 'class-start') {
+        if (
+          avoid.has(neighbour) ||
+          cameFrom.has(neighbour) ||
+          !isMain(node) ||
+          node.kind === 'class-start'
+        ) {
           continue
         }
         cameFrom.set(neighbour, id)

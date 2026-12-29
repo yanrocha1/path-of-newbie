@@ -1,4 +1,5 @@
 import type { SwapCard, SwapRefusal } from '../../../../shared/poe2/swap'
+import type { GameWords } from '../../../../shared/poe2/game-language'
 import type { Poe2Texts, TextKey } from '../i18n/use-text'
 
 /** Every refusal in words for whoever is new to the game. */
@@ -21,7 +22,11 @@ export const REFUSAL_TEXT: Readonly<Record<SwapRefusal, TextKey>> = {
   'support-does-not-fit': 'swapSupportDoesNotFit',
   'unknown-point': 'swapUnknownPoint',
   'which-point': 'swapWhichPoint',
-  'ascendancy-point': 'swapAscendancyPoint',
+  'other-ascendancy': 'swapOtherAscendancy',
+  'ascendancy-full': 'swapAscendancyFull',
+  'free-point': 'swapFreePoint',
+  'ascendancy-unsure': 'swapAscendancyUnsure',
+  'needs-what-leaves': 'swapNeedsWhatLeaves',
   'point-taken': 'swapPointTaken',
   'point-not-taken': 'swapPointNotTaken',
   'unreachable-point': 'swapUnreachablePoint',
@@ -46,11 +51,35 @@ const WITHOUT_NAME: Partial<Record<SwapRefusal, TextKey>> = {
   'support-not-there': 'swapNoSuchSupportThere'
 }
 
+const OF_GEMS: ReadonlySet<SwapRefusal> = new Set([
+  'which-skill',
+  'skill-off',
+  'support-not-there',
+  'already-there',
+  'no-free-socket'
+])
+
+/** The name in the person's game, as the cards say it. */
+const nameInGame = (
+  { reason, name = '', node = 0 }: Refusal,
+  words: Pick<GameWords, 'name' | 'point'>
+): string =>
+  reason === 'lines-missed'
+    ? name
+    : OF_GEMS.has(reason)
+      ? words.name('gems', name)
+      : words.point(node, name)
+
+type Refusal = { readonly reason: SwapRefusal; readonly name?: string; readonly node?: number }
+
 export const sayRefusal = (
   { t }: Pick<Poe2Texts, 't'>,
-  { reason, name }: { reason: SwapRefusal; name?: string }
+  words: Pick<GameWords, 'name' | 'point'>,
+  refusal: Refusal
 ): string =>
-  name ? t(REFUSAL_TEXT[reason], { name }) : t(WITHOUT_NAME[reason] ?? REFUSAL_TEXT[reason])
+  refusal.name
+    ? t(REFUSAL_TEXT[refusal.reason], { name: nameInGame(refusal, words) })
+    : t(WITHOUT_NAME[refusal.reason] ?? REFUSAL_TEXT[refusal.reason])
 
 export function damageLabel({ damage }: SwapCard): TextKey {
   if (damage.from !== 'minion') {

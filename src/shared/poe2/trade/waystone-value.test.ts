@@ -33,15 +33,14 @@ const PACK = '40% increased Pack Size in Map'
 const searchOf = (text: string) => valueSearch(linesOfItem(text)!, STATS)!
 
 describe('the value of a waystone by what it shows above its lines', () => {
-  it('asks only for its three biggest numbers, and without the weakest of them when nothing came', () => {
+  it('asks only for its three biggest numbers, and nothing but its base when nothing came', () => {
     const { query, closer, blind, byBase } = searchOf(waystone(HEADER, [HARD]))
     expect(query).toMatchObject({ type: 'Waystone (Tier 15)', stats: [] })
     expect(query.filters.map_filters).toEqual({
       filters: { map_packsize: { min: 34 }, map_magic_monsters: { min: 25 }, map_iir: { min: 17 } }
     })
-    expect(closer!.looser.filters.map_filters).toEqual({
-      filters: { map_packsize: { min: 30 }, map_magic_monsters: { min: 22 } }
-    })
+    expect(closer!.looser).toMatchObject({ type: 'Waystone (Tier 15)', stats: [] })
+    expect(closer!.looser.filters).not.toHaveProperty('map_filters')
     expect(closer!.tighter.filters.map_filters).toEqual({
       filters: { map_packsize: { min: 40 }, map_magic_monsters: { min: 30 }, map_iir: { min: 20 } }
     })

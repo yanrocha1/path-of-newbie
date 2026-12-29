@@ -1,6 +1,6 @@
 # Plano
 
-Situação da versão 0.10.2, em dezembro de 2026.
+Situação da versão 0.10.4, em dezembro de 2026.
 
 **A direção:** o app tem de ser útil sem IA nenhuma. A IA é um extra.
 
@@ -26,8 +26,8 @@ Situação da versão 0.10.2, em dezembro de 2026.
 - **Caderno:** o que a pessoa contou de si para a IA, à vista e fácil de apagar.
 - **Documentos:** páginas que a IA monta e a pessoa guarda.
 - **O que eu melhoro?** A IA pede, e o motor procura e mostra um plano em passos pequenos: o que sai, o que entra, antes e depois, o que piora. A pessoa aceita ou desfaz um passo de cada vez.
-- **Troca sugerida na conversa:** um suporte, uma peça ou pontos da árvore, com antes e depois, aceitar e desfazer.
-- **Ctrl+C num item do jogo:** do que se veste, o app diz se serve para a build; do resto, o que é, o que faz e quanto vale, mesmo sem build. A pessoa desliga em Ajustes > Geral. Os copiados podem ser comparados numa lista.
+- **Troca sugerida na conversa:** um suporte, uma peça ou pontos da árvore e da ascendência da build, com antes e depois, aceitar e desfazer. Se não dá para fazer, o cartão diz por quê e o que dá para fazer, e a IA fica sabendo.
+- **Ctrl+C num item do jogo:** do que se veste, o app diz se serve para a build; do resto, o que é, o que faz e quanto vale, mesmo sem build. O valor vem só de quem vende na hora. A pessoa desliga em Ajustes > Geral. Os copiados podem ser comparados numa lista.
 - **Joias da árvore:** a pessoa diz qual joia está em qual encaixe, e as contas passam a usar as dela.
 - **O que falta na build:** atributos, Spirit, resistências e lugares vazios, na Build. Avisa quando o arquivo pode não contar as recompensas da campanha.
 - **O que melhorar:** a pessoa diz quanto tem, e a IA monta na aba o que comprar por bloco de nível, uma peça por lugar, sem quebrar as resistências.

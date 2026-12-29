@@ -4,6 +4,16 @@ import { ptBuildTools } from './pt-build-tools'
 export const ptSwap = {
   ...ptBuildTools,
   swapTitle: 'Troca sugerida',
+  swapNotMade: 'Não deu para fazer esta troca',
+  swapAskAnother: 'Pedir outra sugestão',
+  swapAskWords:
+    'Não deu para fazer no app a troca que você sugeriu. O motivo: “{why}” Sugira outra que dê para aceitar ou me diga o que fazer no jogo.',
+  swapPaste: 'Colar o item',
+  swapPasteWords: 'Confira de novo a troca, com este item:',
+  swapSeePoint: 'Ver o ponto na árvore',
+  swapAskUndo: 'Pedir a volta para a IA',
+  swapUndoWords:
+    'Quero voltar atrás na troca que aceitei aqui, mas o app não consegue mais desfazer. Sugira a troca contrária.',
   swapSkill: 'na skill {skill}',
   swapOut: 'Sai',
   swapIn: 'Entra',
@@ -76,6 +86,11 @@ export const ptSwap = {
   swapPoints: 'Pontos da árvore: gasta {spent} e devolve {back}.',
   swapOnlyInSet:
     'Só para o conjunto de armas {set}: {list}. No jogo, escolha esse conjunto na árvore antes de pegar. Usa os pontos do próprio conjunto.',
+  swapAscendancyPoints:
+    'Pontos de ascendência: gasta {spent} e devolve {back}. A build fica com {total} de {most}.',
+  swapAscendancyNeeded:
+    'Você precisa ter {n} de sobra. Se ainda não tem, não dá para pegar no jogo, mas você pode aceitar para planejar.',
+  swapChooseInside: 'No jogo, {list} pede uma escolha. Os números daqui ainda não contam nenhuma.',
   swapPointsNeeded: 'Você precisa ter {n} de sobra.',
   swapOnePointNeeded: 'Você precisa ter 1 ponto de sobra.',
   swapAttributes: 'Em {n} pontos do caminho, você escolhe o atributo. Qual vai ser?',
@@ -112,7 +127,15 @@ export const ptSwap = {
     'Esse suporte não funciona com essa skill, ou não combina com outro que já está nela.',
   swapUnknownPoint: 'O ponto que a IA indicou não existe na árvore. Peça outra sugestão.',
   swapWhichPoint: 'A árvore tem mais de um ponto chamado {name}, e o app não sabe qual é.',
-  swapAscendancyPoint: '{name} é um ponto de ascendência. O app só troca pontos da árvore comum.',
+  swapOtherAscendancy: '{name} é de uma ascendência que esta build não usa.',
+  swapAscendancyFull:
+    'A build já usa os 8 pontos de ascendência que o jogo dá. Para {name} entrar, outro precisa sair.',
+  swapAscendancyUnsure:
+    'O arquivo da build não diz com certeza se ela é Lich ou Abyssal Lich, e esse ponto muda de uma para a outra. Nada foi trocado.',
+  swapNeedsWhatLeaves:
+    'Para chegar em {name}, a build precisa de um ponto que esta mesma troca tira. Peça uma troca que deixe esse ponto.',
+  swapFreePoint:
+    '{name} vem de graça com a ascendência: não gasta ponto, e não há o que trocar aqui. É só escolher no jogo.',
   swapPointTaken: 'A build já tem o ponto {name}.',
   swapPointNotTaken: 'A build não tem o ponto {name}, então não dá para devolver.',
   swapUnreachablePoint: '{name} fica longe demais dos pontos da build.',

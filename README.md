@@ -70,7 +70,7 @@ The app follows the game by reading the log file the game writes on your PC. The
 
 <img src="docs/path-of-newbie/visual/readme/item-card.webp" alt="The item card: asking price for similar wands, and what changes in the damage of Essence Drain, mana and life" width="420">
 
-Copy an item with Ctrl+C and the card shows up over the game: what people ask for similar ones, whether it is worth using, and what goes up or down. The damage comes with the name of the skill.
+Copy an item with Ctrl+C and the card shows up over the game: what people ask for similar ones they sell on the spot, whether it is worth using, and what goes up or down. The damage comes with the name of the skill. It works on Waystones, Tablets, relics and currency too.
 
 ### The optional AI
 

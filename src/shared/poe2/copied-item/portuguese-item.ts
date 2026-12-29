@@ -15,6 +15,8 @@ export type ItemInEnglish = {
   readonly text: string
   /** Lines that may change the numbers and were not understood, as the person sees them. */
   readonly missed: readonly string[]
+  /** Its name was left as it was, so nobody finds it by that. */
+  readonly isUnnamed?: true
 }
 
 const RULE = /^-{8}$/
@@ -127,12 +129,14 @@ export function portugueseItems(data: PortugueseItems): (text: string) => ItemIn
       // The name of a rare is drawn word by word: nothing depends on it.
       said.push(isUnique ? (unique ?? miss(names[0]!)) : names[0]!)
     }
+    let isUnnamed = isUnique && isNamed && unique === null
     for (const line of names.slice(isNamed ? 1 : 0)) {
       const base = isTooLong(line)
         ? null
         : (stackOf(line, itemClass, rarity) ??
           gemOf(line, itemClass) ??
           baseOf(line, rarity === 'Magic', asked, itemClass))
+      isUnnamed ||= base === null
       said.push(base ?? miss(line))
     }
 
@@ -170,7 +174,11 @@ export function portugueseItems(data: PortugueseItems): (text: string) => ItemIn
       : itemClass === 'Waystones'
         ? [...unreadHeader(english), ...missedOfMap]
         : []
-    return { text: english, missed: [...new Set(told)] }
+    return {
+      text: english,
+      missed: [...new Set(told)],
+      ...(isUnnamed && { isUnnamed: true as const })
+    }
   }
 
   /** `isAround` when it has none of the item's own mods; `isRead` when something in it was understood. */

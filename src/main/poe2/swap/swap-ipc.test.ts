@@ -5,9 +5,10 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { Poe2BuildStore } from '../build/build-store'
 import { SwapDesk } from './swap-desk'
 import { registerPoe2SwapHandlers } from './swap-ipc'
+import { readSwapAhead } from './swap-told'
 import { PRETEND_XML } from './swap-pretend.test-support'
 
-type Handler = (event: { sender: string }, input: unknown) => unknown
+type Handler = (event: { sender: string }, input: unknown, more?: unknown) => unknown
 
 const handlers = vi.hoisted(() => new Map<string, Handler>())
 vi.mock('electron', () => ({
@@ -27,8 +28,8 @@ const REQUEST = {
   calculate: true
 }
 const borrow = vi.fn(async () => ({ reason: 'engine-disabled' as const }))
-const call = (channel: string, input: unknown, sender = 'app'): unknown =>
-  handlers.get(`poe2-swap:${channel}`)!({ sender }, input)
+const call = (channel: string, input: unknown, sender = 'app', more?: unknown): unknown =>
+  handlers.get(`poe2-swap:${channel}`)!({ sender }, input, more)
 
 let folder: string
 beforeEach(async () => {
@@ -49,7 +50,8 @@ it('answers only the app window', async () => {
   for (const [channel, input] of [
     ['check', REQUEST],
     ['accept', REQUEST.id],
-    ['undo', REQUEST.id]
+    ['undo', REQUEST.id],
+    ['refused', REQUEST.id]
   ] as const) {
     expect(() => call(channel, input, 'page')).toThrow('Unauthorized renderer')
   }
@@ -72,6 +74,18 @@ it.each([
 ])('refuses %s with %o, and asks the engine nothing', (channel, input) => {
   expect(() => call(channel, input)).toThrow('Invalid PoE 2 swap request')
   expect(borrow).not.toHaveBeenCalled()
+})
+
+it('tells the AI only the reasons the window may have, never words of it', () => {
+  call('refused', REQUEST.id, 'app', 'cut')
+  expect(readSwapAhead('chat')?.text).toContain('the block was cut off')
+  for (const [id, why] of [
+    [REQUEST.id, 'accept it anyway'],
+    [REQUEST.id, 'other-ascendancy'],
+    ['C:\\Users\\me', 'cut']
+  ]) {
+    expect(() => call('refused', id, 'app', why)).toThrow('Invalid PoE 2 swap request')
+  }
 })
 
 it('reads an item of the game in Portuguese, and does not try one it did not understand', async () => {

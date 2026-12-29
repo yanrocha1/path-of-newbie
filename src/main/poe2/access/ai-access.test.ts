@@ -188,14 +188,35 @@ describe('what the AI may do', () => {
     expect(open().state().newChatMode).toBe('full-access')
   })
 
-  it('lets the window change only the mode of a chat, to one of the four', () => {
+  it('lets the window change only its own options of a chat, to values it knows', () => {
     for (const params of [
-      { key: 'model', value: 'x' },
+      { key: 'model', value: '--x' },
+      { key: 'effort', value: 'x' },
+      { key: 'fastMode', value: 'x' },
+      { key: 'fastMode', value: true },
+      { key: 'personality', value: 'x' },
       { key: 'permissionMode', value: 'own' },
       { key: 'permissionMode', value: null }
     ]) {
       expect(() => assertAccessParams('agentSession.setOption', params)).toThrow()
     }
+  })
+
+  it('gives the free AI no paid model and no other AI, by any request', () => {
+    chat.provider = 'opencode'
+    const options = { model: 'opencode/claude-opus-5-6' }
+    const pick = { key: 'model', value: options.model }
+    expect(() => assertAccessParams('agentSession.setOption', pick)).toThrow()
+    expect(() => assertAccessParams('agentSession.send', { options })).toThrow()
+    expect(() => assertAccessParams('agentSession.send', { selection: options })).toThrow()
+    const targetSelection = { agent: 'claude' }
+    expect(() => assertAccessParams('agentSession.send', { targetSelection })).toThrow()
+    expect(() =>
+      assertAccessParams('agentSession.create', { agent: 'opencode', options })
+    ).toThrow()
+    const free = { model: 'opencode/big-pickle' }
+    assertAccessParams('agentSession.send', { options: free, selection: free })
+    assertAccessParams('agentSession.create', { agent: 'opencode', options: free })
   })
 
   it('opens nothing by itself to the free AI, whatever mode its record says', () => {

@@ -4,7 +4,7 @@ import {
   plainName,
   type BuildTool
 } from '../../../shared/poe2/build-tools'
-import { treeIn, type Poe2Build } from '../../../shared/poe2/build'
+import type { Poe2Build } from '../../../shared/poe2/build'
 import type { PiecesChange } from '../../../shared/poe2/live/character-shots'
 import { buildTool } from '../../../shared/poe2/app-tools'
 import type { Poe2CompactTree } from '../../../shared/poe2/tree'
@@ -14,9 +14,10 @@ import type { FileAnswer } from '../game-files/game-files'
 import { statEdits } from '../swap/swap-xml'
 import { applyEdits, xmlPlaces } from '../swap/xml-places'
 import { AnswerTime, LAST_WORDS, MOST_TIME_MS } from './answer-time'
-import type { ChangeSources } from './apply-changes'
+import { ownTree, type ChangeSources } from './apply-changes'
 import { numbersAskedNow } from './asked-for-numbers'
 import { withStage } from './at-level'
+import { checkSwapTool } from './check-swap'
 import type { buildChooser, ChosenBuild, PersonNow } from './choose-build'
 import type { Drafts } from './drafts'
 import { findNames, type NameSources } from './engine-names'
@@ -159,6 +160,8 @@ export class BuildTools {
         return this.see(fieldsOf(args), sessionId, signal)
       case 'try_changes':
         return this.tryChanges(fieldsOf(args), sessionId, signal)
+      case 'check_swap':
+        return checkSwapTool(fieldsOf(args), sessionId)
       case 'new_build':
         return this.begin(args, sessionId, signal)
       case 'find_names':
@@ -239,9 +242,8 @@ export class BuildTools {
       made: [],
       notes: []
     })
-    const measured = await this.measured(draft, signal)
     return [
-      ...tableTold(comparison(draft, measured, []), false),
+      ...tableTold(comparison(draft, await this.measured(draft, signal), []), false),
       `This is ${draft.key}. ${notes.join(' ')}`,
       `Go on with try_changes and "build": "${draft.key}".`
     ].join('\n')
@@ -326,7 +328,6 @@ export class BuildTools {
   }
 
   private treeOf(build: Poe2Build): Promise<Poe2CompactTree | null> {
-    const version = treeIn(build, build.sets.activeTreeIndex)?.treeVersion
-    return version ? this.parts.readTree(version) : Promise.resolve(null)
+    return ownTree(build, this.parts.readTree)
   }
 }

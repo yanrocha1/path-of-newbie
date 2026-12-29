@@ -44,7 +44,7 @@ it.each(
   ])
 )(
   'answers a %s tablet in %s at once, without asking who plays or which build',
-  async (_kind, _language, text) => {
+  async (kind, language, text) => {
     const desk = await copied(text)
     expect(judge).not.toHaveBeenCalled()
     expect(desk.card()).toMatchObject({
@@ -53,7 +53,9 @@ it.each(
     })
     // Nothing came of it, and the card does not go on as if it were on its way.
     await vi.waitFor(() => expect(desk.card()?.asksWorth).toBeUndefined())
-    expect(desk.card()?.worth).toBeUndefined()
+    // Nobody finds a unique by a name whose English is not known.
+    const isUnnamed = kind === 'unique' && language === 'Portuguese'
+    expect(desk.card()?.worth).toEqual(isUnnamed ? { is: 'unasked' } : undefined)
   }
 )
 

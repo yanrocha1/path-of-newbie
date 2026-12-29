@@ -65,6 +65,7 @@ export function withoutRefused(
     query: without(query, refused),
     ...(closer && {
       closer: {
+        ...closer,
         looser: without(closer.looser, refused),
         tighter: without(closer.tighter, refused)
       }

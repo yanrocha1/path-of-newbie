@@ -1,3 +1,4 @@
+import type { WorthOf } from './base-worth'
 import type { ListedRange } from './listed-range'
 import type { TradeQuery } from './trade-link'
 
@@ -6,6 +7,8 @@ import type { TradeQuery } from './trade-link'
 export const CHECKS = ['looser', 'tighter'] as const
 export const CHECK_CHANGES = [
   'found',
+  /** Only its base. */
+  'base',
   'surer',
   'less-sure',
   'higher',
@@ -25,6 +28,10 @@ export type CopiedWorth =
   | { readonly is: 'identify' }
   /** The app knows no search for one like it. */
   | { readonly is: 'unasked' }
+  /** It comes in piles, which are not sold by ads, and the file of the day has no price for it. */
+  | { readonly is: 'exchange' }
+  /** Of the character or of the account: nobody can buy it. */
+  | { readonly is: 'bound' }
   | {
       readonly is:
         | 'looking'
@@ -59,6 +66,7 @@ export type CopiedWorth =
       readonly league: string
       readonly search: TradeQuery
     } & ListedRange &
+      WorthOf &
       CloserLook)
 
 type CloserLook = {

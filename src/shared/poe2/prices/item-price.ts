@@ -72,7 +72,8 @@ const COINS: Readonly<Record<string, PriceCurrency>> = {
   'Divine Orb': 'divine'
 }
 
-const stackNames = (text: string): readonly string[] => {
+/** The names the file may have for it, by its text in English. */
+export const stackNames = (text: string): readonly string[] => {
   const lines = text.split(/\r?\n/).map((line) => line.trim())
   const at = lines.findIndex((line) => line.startsWith('Rarity:'))
   const name = lines[at + 1] ?? ''

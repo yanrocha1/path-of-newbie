@@ -9,6 +9,7 @@ import { itemName } from '../game-tip/item-tip'
 import type { TipSubject } from '../game-tip/tip-view'
 import { useGameWords } from '../game-tip/use-game-words'
 import { classNameId } from '../../../../shared/poe2/class-names'
+import { treeFor } from '../../../../shared/poe2/tree'
 import { ascendancyOrder } from '../../../../shared/poe2/live/ascendancy-order'
 import { treesNear } from '../../../../shared/poe2/live/set-path'
 import { buildHasSets, placedAs, placedIn } from '../../../../shared/poe2/live/weapon-sets'
@@ -90,7 +91,9 @@ export function useShownTree(
   const { build, selection } = useBuild()
   const spec = build && selection ? treeIn(build, selection.treeIndex) : null
   const words = useGameWords()
-  const english = useTreeData(spec?.treeVersion ?? null)
+  const whole = useTreeData(spec?.treeVersion ?? null)
+  const own = build?.character.ascendancy ?? null
+  const english = useMemo(() => whole && treeFor(whole, own), [whole, own])
   const data = useMemo(() => english && inGameWords(english, words), [english, words])
   const art = useTreeArt(spec?.treeVersion ?? null)
   const { phase: goal, tree: wanted } = useNeighbour(spec, 'after')

@@ -1,6 +1,12 @@
 import { useMemo } from 'react'
 import { create } from 'zustand'
-import type { SwapAnswer, SwapCard, SwapRefusal, SwapRequest } from '../../../../shared/poe2/swap'
+import type {
+  SwapAnswer,
+  SwapCard,
+  SwapRefusal,
+  SwapRequest,
+  WindowRefusal
+} from '../../../../shared/poe2/swap'
 import type { HighlightTarget } from '../../../../shared/poe2/highlight-targets'
 import { changingBuild, useBuild } from '../build/current-build'
 import { usePoe2Preferences } from '../preferences/preferences-store'
@@ -41,6 +47,13 @@ async function ask(work: () => Promise<SwapAnswer>): Promise<SwapAnswer> {
   }
 }
 
+/** The AI hears with the next message why there was no card. */
+export function tellRefused(id: string, reason: WindowRefusal): void {
+  void window.api.poe2Swap
+    .refused(id, reason)
+    .catch((error: unknown) => console.error('[poe2] the AI was not told of the refusal', error))
+}
+
 export type SwapQuestion = Omit<SwapRequest, 'id' | 'itemText'> & {
   /** Finds the item's text, only when there is one to find. */
   itemText?: () => Promise<PersonItem>
@@ -65,6 +78,7 @@ export async function checkSwap(id: string, question: SwapQuestion): Promise<voi
     }
     const item = itemText ? await itemText() : null
     if (item && 'problem' in item) {
+      tellRefused(id, item.problem)
       return { status: 'refused', reason: item.problem }
     }
     left = item?.left ?? []
@@ -130,6 +144,9 @@ export function useSwapTargets(id: string | null): readonly HighlightTarget[] {
     if (plan?.status === 'ready') {
       const step = plan.steps[plan.taken]
       return step && plan.place === 'here' && plan.build === shown ? swapTargets(step) : NOWHERE
+    }
+    if (answer?.status === 'refused') {
+      return answer.node === undefined ? NOWHERE : [`tree:${answer.node}`]
     }
     return (answer?.status === 'ready' || answer?.status === 'accepted') && answer.build === shown
       ? swapTargets(answer.card)

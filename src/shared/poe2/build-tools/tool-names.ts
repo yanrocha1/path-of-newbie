@@ -6,6 +6,7 @@ import { COPIED_LIST_ON } from '../copied-item/copied-list-on'
 export const BUILD_TOOLS = [
   'see_build',
   'try_changes',
+  'check_swap',
   'new_build',
   'find_names',
   'offer_build',

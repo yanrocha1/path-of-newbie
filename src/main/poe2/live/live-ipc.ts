@@ -7,6 +7,7 @@ import {
 } from '../../../shared/poe2/live'
 import type { PiecesChange } from '../../../shared/poe2/live/character-shots'
 import { sendToTrustedUIRenderer } from '../../ipc/ui'
+import { tellSwapsOfPieces } from '../swap/swap-told'
 import type { Poe2BuildStore } from '../build/build-store'
 import { getPobEngineResourcePaths } from '../engine/pob-engine-paths'
 import { plannerGameDataReader } from '../build/planner-game-data'
@@ -229,6 +230,7 @@ export function registerPoe2Live(
   const shots = characterShots({ folder, desk, played, pieces: counted.texts, numbers, last })
   shots.forgetWhenOff(ready)
   registerNumbers({ ready, numbers, lastNumbers, numbersWith })
+  tellSwapsOfPieces(() => pieces.state())
   tellLiveFrom(
     liveTelling({
       state: desk.state,

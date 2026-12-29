@@ -253,7 +253,12 @@ const QUIET: Main = {
     sendCode: async () => false,
     onChanged: never
   },
-  poe2Swap: { check: async () => refused, accept: async () => refused, undo: async () => refused },
+  poe2Swap: {
+    check: async () => refused,
+    accept: async () => refused,
+    undo: async () => refused,
+    refused: async () => undefined
+  },
   poe2ToGame: pretendToGame,
   poe2Version: {
     get: async () => noVersion,

@@ -166,6 +166,31 @@ describe('the picture of what nobody wears', () => {
 })
 
 describe('what is asked of the AI', () => {
+  it('calls those for sale worse only when they are', () => {
+    const asked = (more: object): string => {
+      const worth = {
+        is: 'range',
+        low: 4,
+        high: 4,
+        currency: 'divine',
+        trust: 'low',
+        why: 'spread',
+        sellers: 3,
+        total: 40,
+        at: 0,
+        league: 'Pretend League',
+        search: {},
+        atLeast: true,
+        ...more
+      } as CopiedWorth
+      return ask(UNWORN_ITEMS.unknown.en, { worth })
+    }
+    expect(asked({})).toContain('pedem preços muito distantes entre si')
+    expect(asked({})).not.toContain('piores')
+    expect(asked({ why: 'set-apart' })).not.toContain('piores')
+    expect(asked({ ofWorse: true })).toContain('só achei piores que ele')
+  })
+
   const ask = (text: string, more: object = {}) =>
     askAboutCopied(
       {

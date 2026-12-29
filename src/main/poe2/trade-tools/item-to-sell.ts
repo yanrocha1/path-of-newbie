@@ -11,6 +11,7 @@ import { isBoundItem, isExchanged, typeOfItem } from '../../../shared/poe2/copie
 import { shownAmount, stackNames, type ItemPrice } from '../../../shared/poe2/prices'
 import {
   reasonSaid,
+  whyFrom,
   type CopiedWorth,
   type NotCompared,
   type ReasonSaid,
@@ -101,20 +102,24 @@ function toldRange(worth: Extract<CopiedWorth, { is: 'range' }>): string {
     : ofBase
       ? 'only its base was looked for, without what the rest of it adds'
       : 'some of its lines were left out of the search'
-  const [from, to] = [shownAmount(low), shownAmount(high)]
-  const asked = from === to ? `${from}` : `${from} to ${to}`
+  const [least, most] = [shownAmount(low), shownAmount(high)]
+  const asked = least === most ? `${least}` : `${least} to ${most}`
+  const up = `ask up to ${asked} ${currency}, so it is worth from ${asked} ${currency} up`
+  const from = {
+    worse: `The ones that came are worse than it and ${up}`,
+    spread: `The ones that came ask prices far apart. The first of them that agree ask about ${asked} ${currency}, so it is worth from there up`,
+    other: `The ones that came only say from where its price goes up. They ${up}`
+  }
   const about = `${
-    atLeast
-      ? `${
-          why === 'unknown-mod'
-            ? 'The app did not understand all of it. The ones that came may be worse than it and'
-            : isLeftOut
-              ? 'The search left part of it out. The ones that came may be worse than it and'
-              : why === 'set-apart'
-                ? 'It has something the ones that came were not compared by. They'
-                : 'The ones that came are worse than it and'
-        } ask up to ${asked} ${currency}, so it is worth from ${asked} ${currency} up`
-      : `Others like it ask ${asked} ${currency}`
+    !atLeast
+      ? `Others like it ask ${asked} ${currency}`
+      : why === 'unknown-mod'
+        ? `The app did not understand all of it. The ones that came may be worse than it and ${up}`
+        : isLeftOut
+          ? `The search left part of it out. The ones that came may be worse than it and ${up}`
+          : why === 'set-apart'
+            ? `It has something the ones that came were not compared by. They ${up}`
+            : from[whyFrom(worth)]
   }: ${total} for sale, read from ${sellers} sellers. Trust in it: ${TRUST[trust]}, because ${reason}. The app shows the player the same trust and reason.${toldLikeness(worth)}`
   const more =
     canCheck && !checked && trust !== 'high'

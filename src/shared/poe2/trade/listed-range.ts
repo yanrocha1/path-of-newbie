@@ -104,7 +104,11 @@ function foundRange(
   const isOneOf = new Set(worse)
   const alike = listed.filter((one) => !isOneOf.has(one))
   const floor = rangeOf(worse, inExalted, about)
-  const ofWorse = floor && { range: asFloor(floor.range), of: worse, most: floor.most }
+  const ofWorse = floor && {
+    range: { ...asFloor(floor.range), ofWorse: true as const },
+    of: worse,
+    most: floor.most
+  }
   const good = rangeOf(alike, inExalted, {
     ...about,
     // Of all that are for sale, as many are as good as of those that were read.

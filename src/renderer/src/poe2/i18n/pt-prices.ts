@@ -103,6 +103,10 @@ export const ptPrices = {
     'No site de trocas, pedem {value} por parecidos com ele ({trust}). É o valor pedido, não o de venda.',
   worthFromQuestion:
     'No site de trocas só achei piores que ele, então vale {value} ({trust}). É pelo valor pedido, não pelo de venda.',
+  worthFromSpreadQuestion:
+    'No site de trocas, os parecidos com ele pedem preços muito distantes entre si, e só sei dizer que vale {value} ({trust}). É pelo valor pedido, não pelo de venda.',
+  worthFromOtherQuestion:
+    'No site de trocas, o que achei só diz que ele vale {value} ({trust}). É pelo valor pedido, não pelo de venda.',
   priceQuestion: 'O preço estimado dele é {value}.',
   setAsksSite: 'Buscar o valor no site de trocas',
   setAsksSiteText:

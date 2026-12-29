@@ -170,7 +170,8 @@ export function createTradeTurns(outside: TradeTurnsOutside) {
         case 'too-many': {
           const until = Math.max(askedToWait(answer.headers, now()), limits[of])
           await limit({ search: until, read: until })
-          return { is: 'wait', until }
+          // The limits may hold the next search for longer than the site asked.
+          return { is: 'wait', until: freeAt('search') }
         }
         case 'refused':
         case 'league': {

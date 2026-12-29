@@ -59,6 +59,15 @@ it.each([
   }
 })
 
+it('says to the AI that they are worse only when they are', async () => {
+  const from = { trust: 'low', why: 'spread', atLeast: true } as const
+  const spread = await told(range(from))
+  expect(spread).toMatch(/prices far apart/)
+  expect(spread).not.toMatch(/worse than it/)
+  expect(await told(range({ ...from, why: 'few-sellers' }))).not.toMatch(/worse than it/)
+  expect(await told(range({ ...from, ofWorse: true }))).toMatch(/worse than it/)
+})
+
 it('says of a pile without a price that it has no ads, and asks the site nothing', async () => {
   const askedByAi = vi.fn()
   const said = await toldOf(

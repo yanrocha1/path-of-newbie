@@ -103,6 +103,10 @@ export const enPrices: typeof ptPrices = {
     'On the trade site, people ask {value} for similar ones ({trust}). That is the asking price, not what one sold for.',
   worthFromQuestion:
     'On the trade site I only found worse ones, so it is worth {value} ({trust}). That is by asking prices, not by what one sold for.',
+  worthFromSpreadQuestion:
+    'On the trade site, similar ones ask prices far apart, and I only know that it is worth {value} ({trust}). That is by asking prices, not by what one sold for.',
+  worthFromOtherQuestion:
+    'On the trade site, what I found only says that it is worth {value} ({trust}). That is by asking prices, not by what one sold for.',
   priceQuestion: 'Its estimated price is {value}.',
   setAsksSite: 'Look up the value on the trade site',
   setAsksSiteText:

@@ -265,6 +265,19 @@ describe('a closer look', () => {
     expect((refused as { until: number }).until).toBeGreaterThan(clock + 600_000)
     expect(await last(desk, TWO)).toEqual(first)
   })
+
+  it('refused with the limit nearly used, promises no less than it will wait', async () => {
+    site.replies.search = {
+      status: 429,
+      headers: { 'Retry-After': '10', ...limitHeaders('search', '4:10:0,14:60:0,29:300:0') }
+    }
+    const desk = open()
+    const refused = (await last(desk, ring(100))) as { is: string; until: number }
+    expect(refused.is).toBe('wait')
+    expect(refused.until).toBeGreaterThan(clock + 60_000)
+    expect(await last(desk, ring(50))).toMatchObject({ is: 'wait', until: refused.until })
+    expect(site.asked).toHaveLength(1)
+  })
 })
 
 describe('a filter the site does not take', () => {

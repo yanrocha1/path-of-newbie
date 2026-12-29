@@ -15,6 +15,8 @@ const exemplo = () => {
 /** A build que os testes do motor usam. */
 export const xmlDaBuild = exemplo
 export const PERGUNTA = 'textarea[aria-label^="Pergunte"]'
+/** O nome que a pessoa dá ao bot no primeiro uso. */
+export const BOT = 'Botinho'
 
 export function pessoa(tela, pastaDaIa) {
   const { naJanela } = tela
@@ -25,10 +27,28 @@ export function pessoa(tela, pastaDaIa) {
     naJanela(`
       if ((document.querySelector('.setup')?.dataset.step ?? null) !== ${JSON.stringify(passo)}) return
       const botao = document.querySelector('.setup main > footer > button')
-      const pularia = ${passo === 'connector'} && botao?.classList.contains('action')
+      const pularia = ${passo === 'connector'} && botao?.dataset.kind === 'plain'
       if (botao && !botao.disabled && !pularia) botao.click()
       await wait(700)
     `)
+
+  /** O que o app não deixa passar sem resposta. */
+  const responder = {
+    want: () => naJanela(`await click('.setup-two button', /^Quero um bot/)`),
+    bot: () => tela.escrever('.setup-bot input:not([type])', BOT)
+  }
+
+  /** O idioma fica atrás de um botão do primeiro uso, junto dos spoilers e do apelido. */
+  async function idioma(qual) {
+    await tela.apertar('.setup button', /^(Idioma e spoilers|Language and spoilers)/)
+    await naJanela(`
+      const lista = await find('dialog[open] select', /./)
+      const opcao = [...lista.options].find((e) => ${qual}.test(e.text))
+      Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value').set.call(lista, opcao.value)
+      lista.dispatchEvent(new Event('change', { bubbles: true })); await wait(500)
+    `)
+    await tela.tecla('Escape')
+  }
 
   /** Anda no primeiro uso até o passo pedido (null: até o fim). O que cada passo pede vem em `fazer`. */
   async function andar(alvo, segundos, fazer = {}) {
@@ -40,7 +60,7 @@ export function pessoa(tela, pastaDaIa) {
       }
       if (vistos.at(-1) !== passo) {
         vistos.push(passo)
-        await fazer[passo]?.()
+        await (fazer[passo] ?? responder[passo])?.()
       }
       await continuar(passo)
       return false
@@ -56,7 +76,7 @@ export function pessoa(tela, pastaDaIa) {
   async function limpar() {
     for (let vez = 0; vez < 4; vez += 1) {
       const aberto = await naJanela(
-        `return !!document.querySelector('dialog[open], [role=dialog], [role=menu]')`
+        `return !!document.querySelector('dialog[open], [role=dialog], [role=menu]:not([popover]), [popover]:popover-open')`
       )
       if (!aberto) {
         return
@@ -71,14 +91,31 @@ export function pessoa(tela, pastaDaIa) {
       aba.click(); await wait(1500)
     `)
   async function ajustes(pagina) {
-    await tela.apertar('.profile-bar button', /^Ajustes/)
+    await tela.apertar('.po-bar button', /^Ajustes/)
     await naJanela(`await click('nav button', ${pagina}); await wait(500)`)
   }
 
+  /** A conversa começa fechada: o bot da barra a abre. */
+  async function abrirConversa() {
+    if (await naJanela(`return !document.querySelector('.shell.talking')`)) {
+      await tela.apertar('.po-bar .po-bot-button', /./)
+      await naJanela('await wait(700)')
+    }
+  }
+  /** O que fica nos três pontos da conversa. */
+  async function daConversa(qual) {
+    await tela.apertar('.chat-top button[data-more]', /./)
+    await tela.apertar('.chat-top [role=menuitem]', qual)
+  }
+
   async function novaConversa(acessoTotal) {
+    await abrirConversa()
     // Logo depois de trocar de build, o app ainda volta para a conversa de antes.
     const vazia = await ate(20, async () => {
-      await naJanela(`named('button', /^\\+?\\s*Nova( conversa)?$/)?.click(); await wait(1200)`)
+      if (!/Por onde começamos\?/.test(await tela.texto('.chat-stage'))) {
+        await daConversa(/^Nova conversa/).catch(() => tela.tecla('Escape'))
+        await naJanela('await wait(1200)')
+      }
       return /Por onde começamos\?/.test(await tela.texto())
     })
     conferir(vazia, 'a conversa nova não abriu')
@@ -89,6 +126,7 @@ export function pessoa(tela, pastaDaIa) {
     }
   }
   async function perguntar(texto) {
+    await abrirConversa()
     await tela.escrever(PERGUNTA, texto)
     await tela.tecla('Enter')
   }
@@ -110,20 +148,32 @@ export function pessoa(tela, pastaDaIa) {
   }
 
   async function trazerBuild() {
-    await naJanela(`await click('main button', /^Colar o link/)`)
-    await tela.escrever(
-      'textarea[aria-label="Cole o link do guia"]',
-      deflateSync(Buffer.from(exemplo())).toString('base64url')
-    )
+    const campo = '.bring-link input'
+    if (!(await naJanela(`return !!document.querySelector('${campo}')`))) {
+      await aba('build')
+    }
+    await tela.escrever(campo, deflateSync(Buffer.from(exemplo())).toString('base64url'))
     await tela.tecla('Enter')
     // Com o personagem já reconhecido pelo registro do jogo, o app não pergunta o nível.
     await naJanela(`
-      const proximo = await find('button', /^(Ainda não comecei|Me apresente a build)/)
+      const proximo = await find('button', /^(Ainda não comecei|Me apresente a build|Ver a build)/)
       if (/^Ainda/.test(proximo.innerText.trim())) proximo.click()
       await wait(1500)
     `)
-    await naJanela(`named('button', /^Voltar para a conversa/)?.click(); await wait(500)`)
+    await aba('build')
   }
 
-  return { andar, limpar, aba, ajustes, novaConversa, perguntar, mandar, trazerBuild }
+  return {
+    andar,
+    idioma,
+    limpar,
+    aba,
+    ajustes,
+    abrirConversa,
+    daConversa,
+    novaConversa,
+    perguntar,
+    mandar,
+    trazerBuild
+  }
 }

@@ -32,7 +32,7 @@ await passo(
   `A ${VERSAO} abre com os dados da ${antes}, sem o primeiro uso`,
   async () => {
     conferir(
-      await ate(60, () => naJanela(`return !!document.querySelector('.profile-bar')`)),
+      await ate(60, () => naJanela(`return !!document.querySelector('.po-bar')`)),
       'a tela do app não apareceu'
     )
     conferir(
@@ -50,7 +50,12 @@ await passo(
   'C1.3',
   'O nome da pessoa e as contas continuam',
   async () => {
-    conferir((await texto('.profile-bar')).includes(esperado.nickname), 'o nome sumiu')
+    await daPagina(/^Seu perfil/)
+    const apelido = await naJanela(
+      `return document.querySelector('dialog[open] input[type=text], dialog[open] input:not([type])')?.value`
+    )
+    conferir(apelido === esperado.nickname, 'o nome sumiu')
+    await eu.limpar()
     await daPagina(/^Contas de IA/)
     await foto('atualizado-contas')
     // Uma delas tem um nome dado pela pessoa, e a tela mostra esse nome no lugar do e-mail.
@@ -86,7 +91,9 @@ await passo(
   'C1.3',
   'As conversas continuam',
   async () => {
-    await naJanela(`await click('button', /^Ver o histórico/); await wait(1200)`)
+    await eu.abrirConversa()
+    await eu.daConversa(/^Ver o histórico/)
+    await naJanela('await wait(1200)')
     await foto('atualizado-conversas')
     const historico = (await texto()).split('Histórico')[1] ?? ''
     // The hour while it is recent ("Ontem 14:05"), and then the day ("27 de dez.").

@@ -52,9 +52,9 @@ const desfazer = (dentro) => tela.apertar(`${dentro} button`, /^Desfazer/)
 
 await passo('cinco-ias', 'A3.1', 'As cinco IAs e o Continuar cabem em 1093 por 614', async () => {
   await tamanho(1093)
-  await eu.andar('ai', 60, {
-    language: () => naJanela(`await click('.setup label', /^Português/)`)
-  })
+  await eu.andar('want', 60)
+  await eu.idioma(/^Português/)
+  await eu.andar('ai', 60)
   const cabe = async () => {
     const { ias, continuar, rola } = await naJanela(`
       const fundo = (e) => { const r = e.getBoundingClientRect(); return { em: r.top, fim: r.bottom } }
@@ -215,12 +215,12 @@ await passo(
   'A8',
   'A roda do mouse em Jogando, Árvore e Build',
   async () => {
-    const lugar = `return [...document.querySelectorAll('.pl-path .pl-spot')].map((e) => e.style.transform).join()`
+    const lugar = `return [...document.querySelectorAll('.pl-panel .pl-spot')].map((e) => e.style.transform).join()`
     const desenho = `return document.querySelector('.mr-map canvas').toDataURL()`
     for (const escala of [1, 1.25, 1.5]) {
       await tamanho(1440, escala)
       for (const [pagina, onde, ver] of [
-        ['playing', '.pl-path', lugar],
+        ['playing', '.pl-panel canvas', lugar],
         ['tree', '.mr-map canvas', desenho]
       ]) {
         await eu.aba(pagina)
@@ -398,8 +398,9 @@ await passo(
   'O Caderno guarda uma linha comum e recusa uma senha',
   async () => {
     await eu.ajustes(/^Caderno/)
-    const campo = 'input[aria-label="Guardar algo novo"]'
+    const campo = '.settings-write input'
     const caderno = () => texto('dialog[open], [role=dialog]')
+    await naJanela(`await find('.settings-write label', /^Guardar algo novo/)`)
     await tela.escrever(campo, 'Jogo mais no fim de semana')
     await tela.tecla('Enter')
     await naJanela('await wait(700)')
@@ -424,9 +425,9 @@ await passo(
   'A7',
   'O besourinho mostra o que vai, sem nada pessoal',
   async () => {
-    await naJanela(`await click('.profile-bar .bug', /./); await wait(700)`)
+    await tela.apertar('.po-bar button', /^Relatar um problema/)
     await tela.escrever('.report textarea', 'A janela ficou preta.')
-    await naJanela(`document.querySelector('.report .quiet').click(); await wait(2500)`)
+    await naJanela(`await click('.report button', /^Ver o que vai/); await wait(2500)`)
     const vai = await naJanela(`return document.querySelector('.report .whole')?.value ?? ''`)
     await foto('besourinho')
     conferir(
@@ -442,7 +443,7 @@ await passo(
     const vazou = Object.keys(pessoal).filter((nome) => vai.includes(pessoal[nome]))
     conferir(vazou.length === 0, `o relato leva: ${vazou.join(', ')}`)
     await soDeMentira(SITES.relatos)
-    await tela.apertar('.report .buttons button', /^Mandar/)
+    await tela.apertar('.report button', /^Mandar/)
     await naJanela(`await find('.report .received, .received', /./)`)
     const [recebido] = pedidos(SITES.relatos)
     conferir(

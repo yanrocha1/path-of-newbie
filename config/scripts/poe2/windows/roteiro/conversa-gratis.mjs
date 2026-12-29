@@ -23,8 +23,9 @@ await passo(
   'O app baixa o OpenCode e termina o primeiro uso',
   async () => {
     await tela.tamanho(1440)
+    await eu.andar('want', 60)
+    await eu.idioma(/^Português/)
     await eu.andar('connector', 60, {
-      language: () => naJanela(`await click('.setup label', /^Português/)`),
       ai: () => naJanela(`await click('.setup label', /^OpenCode/)`)
     })
     const passou = await ate(170, () =>

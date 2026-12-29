@@ -181,6 +181,7 @@ export async function passosDaConversa({ tela, eu, passo, pronto }) {
       ])
       conferir(!respostas[0].recusou, respostas[0].texto.slice(0, 200))
       await eu.aba('atlas')
+      await tela.apertar('.ar-trees button', /^Breach/)
       conferir(/Rota da prova/.test(await texto('main')), 'a rota não entrou no Atlas')
       for (const largura of Object.keys(TAMANHOS)) {
         await tamanho(largura)

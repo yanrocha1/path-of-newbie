@@ -15,6 +15,7 @@ import { drawnFrom, isWeak } from './fair-price.test-support'
 import { shapeOf } from './game-data.test-support'
 import { familiesFor, kindOf, rolled, type Piece } from './kinds.test-support'
 import { byWorth, tierMoved, without } from './moved-pieces.test-support'
+import { BODY, MOLDS, type Mold } from './real-mold.test-support'
 import {
   levelOf,
   priceOf,
@@ -154,9 +155,6 @@ const hasAllOf = (one: Piece, piece: Piece): boolean =>
   one.isSanctified === piece.isSanctified &&
   one.sockets >= piece.sockets &&
   piece.affixes.every(({ mod }) => one.affixes.some((other) => other.mod.group === mod.group))
-/** Seen in four-pieces.json: 22 divine paid, dozens from 18 to 30, and the few with every weak line too
- *  ask 50, 55, 80, 133, 420 and 730. */
-const DREAMS = [2.1, 2.4, 3.4, 5.6, 14]
 /** Keeps what makes the price and draws the rest again. */
 function kin(piece: Piece, kept: ReadonlySet<number>, random: Random): Piece {
   const from = drawPiece(piece.kind, 'mixed', random)
@@ -224,16 +222,30 @@ function around(piece: Piece, random: Random): readonly Piece[] {
       kin(piece, new Set(order.filter((one) => one !== at)), random),
       kin(piece, new Set([at]), random)
     ])
-  // Most of those for sale have what makes the price, and not the rest of this one.
-  const strong = strongBesideWeak(piece)
-  const crowd = strong
-    ? Array.from({ length: 60 }, () => ({
-        ...jittered(kin(piece, strong, random), random),
-        isSanctified: random() < 0.15,
-        sockets: random() < 0.7 ? Math.min(piece.sockets, usualSockets(piece.kind)) : piece.sockets
-      }))
-    : []
-  return [...twins, ...kins, ...moved, ...dropped, ...crowd]
+  return [...twins, ...kins, ...moved, ...dropped]
+}
+
+/** A sanctified piece or one with a socket more is as the body armour; of the others, any of the four. */
+const moldFor = (piece: Piece, seed: string): Mold =>
+  piece.isSanctified || piece.sockets > usualSockets(piece.kind)
+    ? BODY
+    : MOLDS[Math.floor(drawnFrom(`${seed} mold`) * MOLDS.length)]
+/** Most of those for sale have what makes the price, and not the rest of this one. Only the ten cheapest
+ *  of each real piece were seen: the others ask more than them. */
+function crowdOf(
+  piece: Piece,
+  strong: ReadonlySet<number>,
+  mold: Mold,
+  random: Random
+): readonly { readonly piece: Piece; readonly times: number }[] {
+  return Array.from({ length: 60 }, (_, at) => ({
+    piece: {
+      ...jittered(kin(piece, strong, random), random),
+      isSanctified: random() < mold.sanctified,
+      sockets: random() < 0.7 ? Math.min(piece.sockets, usualSockets(piece.kind)) : piece.sockets
+    },
+    times: mold.crowd[at] ?? mold.crowd.at(-1)! * between(random, 1, 2.5)
+  }))
 }
 
 /** Everybody asks what the rule says. With `isNoisy` they also ask a little more or less, a few set a trap,
@@ -244,16 +256,25 @@ export function marketFor(piece: Piece, seed: string, isNoisy: boolean): readonl
   // What the game hides cannot be in an ad of the same.
   const own = { ...piece, isUnidentified: false }
   const ask = (price: number): number => (isNoisy ? price * between(random, 0.85, 1.25) : price)
-  const strong = isNoisy ? strongBesideWeak(own) : null
+  const strong = strongBesideWeak(own)
+  const mold = moldFor(own, seed)
   const near = around(own, random).map((one) => {
-    const dream = strong && hasAllOf(one, own) ? pick(random, DREAMS) : 1
+    const isDream = isNoisy && strong && mold.dreams.length > 0 && hasAllOf(one, own)
+    const dream = isDream ? pick(random, mold.dreams) : 1
     return ad(one, ask(priceOf(one)) * dream, !isNoisy, random)
   })
   const flood = floodOf(piece.kind).map(({ piece: one, price }) =>
     ad(one, ask(price), !isNoisy, random, price < RATES.chaos ? 20 : price < RATES.divine ? 4 : 1)
   )
+  const crowd = strong
+    ? crowdOf(own, strong, mold, random)
+        .filter(({ piece: one }) => !hasAllOf(one, own))
+        .map(({ piece: one, times }) =>
+          ad(one, priceOf(one) * (isNoisy ? times : 1), !isNoisy, random)
+        )
+    : []
   if (!isNoisy) {
-    return [...near, ...flood]
+    return [...near, ...crowd, ...flood]
   }
   const fair = priceOf(own)
   const like = strong ? kin(own, strong, random) : own
@@ -272,5 +293,5 @@ export function marketFor(piece: Piece, seed: string, isNoisy: boolean): readonl
     amount: 1,
     currency: 'hinekoras-lock'
   }
-  return [...near, ...flood, ...traps, ...mistaken, ...old, strange]
+  return [...near, ...crowd, ...flood, ...traps, ...mistaken, ...old, strange]
 }

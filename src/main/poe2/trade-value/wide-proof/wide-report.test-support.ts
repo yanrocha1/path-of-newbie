@@ -55,7 +55,7 @@ export function judged({ fair, piece }: Item, { worth }: Heard): Pick<Looked, 'v
   return { value, verdict }
 }
 
-const SAID: Readonly<Record<Verdict, string>> = {
+export const SAID: Readonly<Record<Verdict, string>> = {
   'closed-below': 'ABAIXO, valor fechado',
   'floor-below': 'abaixo, "a partir de"',
   above: 'acima, valor fechado',

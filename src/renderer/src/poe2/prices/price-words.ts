@@ -3,7 +3,6 @@ import type { CopiedItemCard } from '../../../../shared/poe2/copied-item'
 import {
   LEAST_SAID,
   middleOf,
-  shownAmount,
   type InCoin,
   type ItemPrice,
   type PriceCurrency
@@ -13,6 +12,7 @@ import {
   ENOUGH_FOR_GOOD,
   FEWEST_SELLERS,
   type CopiedWorth,
+  type Guess,
   type Trust,
   reasonSaid,
   type ReasonSaid
@@ -21,19 +21,13 @@ import type { AskingPrices } from '../../../../shared/poe2/copied-item'
 import type { Paid } from '../../../../shared/poe2/shopping/paid-for'
 import type { Poe2Texts, TextKey } from '../i18n/texts'
 import { sayUnsure } from './lacks-words'
+import { CURRENCY, sayAmount, sayFrom, sayGuess, sayRange, sayUpTo } from './range-words'
 
-/** The game's own words, the same in both languages. */
-export const CURRENCY: Record<PriceCurrency, string> = {
-  chaos: 'Chaos',
-  exalted: 'Exalted',
-  divine: 'Divine'
-}
+export { CURRENCY, sayAmount } from './range-words'
 
 /** Of the site's short names, the three most used have the game's own word; any other is shown as it is. */
 export const sayCurrency = (currency: string): string =>
   Object.entries(CURRENCY).find(([name]) => name === currency)?.[1] ?? currency
-
-export const sayAmount = (amount: number, { n }: Poe2Texts): string => n(shownAmount(amount), 2)
 
 /** A single value, that is never exact. */
 const sayAbout = (amount: number, unit: PriceCurrency, texts: Poe2Texts): string =>
@@ -176,6 +170,7 @@ const WHY: Record<ReasonSaid, TextKey> = {
   'old-rates': 'whyOldRates',
   'one-below': 'whyOneBelow',
   'dear-rare': 'whyDearRare',
+  'curve-apart': 'whyCurveApart',
   'set-apart': 'whySetApart',
   'few-alike': 'whyFewAlike',
   'only-worse': 'whyOnlyWorse',
@@ -206,30 +201,6 @@ export const sayCheckedLater = (until: number, texts: Poe2Texts, now = Date.now(
   texts.t('checkLater', { when: minuteAfter(until, texts, now) })
 
 const MINUTE = 60_000
-
-function sayRange(
-  { low, high }: { readonly low: number; readonly high: number },
-  unit: PriceCurrency,
-  texts: Poe2Texts
-): string {
-  const { t } = texts
-  const currency = CURRENCY[unit]
-  const say = (amount: number): string => sayAmount(amount, texts)
-  if (high < LEAST_SAID) {
-    return t('worthUnder', { least: say(LEAST_SAID), currency })
-  }
-  if (low < LEAST_SAID) {
-    return t('worthUpTo', { high: say(high), currency })
-  }
-  const said = { low: say(low), high: say(high), currency }
-  return t(said.low === said.high ? 'worthOne' : 'worthRange', said)
-}
-
-/** Only worse ones came. */
-const sayFrom: typeof sayRange = ({ low }, unit, texts) =>
-  low < LEAST_SAID
-    ? sayRange({ low, high: low }, unit, texts)
-    : texts.t('worthFrom', { low: sayAmount(low, texts), currency: CURRENCY[unit] })
 
 export type WorthWords = {
   /** What the number is of. */
@@ -264,11 +235,14 @@ export function sayWorth(worth: CopiedWorth, texts: Poe2Texts, now = Date.now())
     seen: null,
     about: null
   })
+  /** Before the site says anything, about how much it may be, and that it is only that. */
+  const waiting = (guess: Guess | undefined, why: string): WorthWords =>
+    without(guess ? sayGuess(guess, why, texts) : why)
   const after = (until: number): string => minuteAfter(until, texts, now)
   switch (worth.is) {
     case 'range': {
-      const { total, trust, also, at, atLeast, ofBase } = worth
-      const say = atLeast ? sayFrom : sayRange
+      const { total, trust, also, at, atLeast, atMost, ofBase } = worth
+      const say = atLeast ? sayFrom : atMost ? sayUpTo : sayRange
       const why = sayWhy(worth, texts)
       return {
         title: atLeast ? 'worthTitle' : 'worthLike',
@@ -284,9 +258,9 @@ export function sayWorth(worth: CopiedWorth, texts: Poe2Texts, now = Date.now())
       }
     }
     case 'looking':
-      return without(t('worthLooking'))
+      return waiting(worth.guess, t('worthLooking'))
     case 'queued':
-      return without(t('worthQueued'))
+      return waiting(worth.guess, t('worthQueued'))
     case 'unsure':
       return without(sayUnsure(worth.lacks, texts))
     case 'no-price':
@@ -302,13 +276,13 @@ export function sayWorth(worth: CopiedWorth, texts: Poe2Texts, now = Date.now())
     case 'identify':
       return without(t('worthIdentify'))
     case 'wait':
-      return without(t('worthWait', { when: after(worth.until) }))
+      return waiting(worth.guess, t('worthWait', { when: after(worth.until) }))
     case 'stopped':
-      return without(t('worthStopped', { when: after(worth.until) }))
+      return waiting(worth.guess, t('worthStopped', { when: after(worth.until) }))
     case 'league':
       return without(t('worthLeague'))
     case 'failed':
-      return without(t('worthFailed'))
+      return waiting(worth.guess, t('worthFailed'))
   }
 }
 

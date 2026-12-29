@@ -22,6 +22,8 @@ export const TRUST_REASONS = [
   /** Two of them are never alike, and few people buy at that price. */
   'dear-rare',
   'few-alike',
+  /** Pieces with about the same number ask far more or far less than these. */
+  'curve-apart',
   /** All that came are worse than the item, so it is worth that much at least. */
   'only-worse',
   /** They agree at the start, and the ones after it ask more. */

@@ -33,6 +33,9 @@ export const REAL_PIECES = [
 export type RealPiece = (typeof REAL_PIECES)[number]
 
 /** All of them had what the app asked for, and the site does not say how much damage each does. */
+/** When the ads were read. */
+export const READ_AT = Date.parse('2026-12-29T20:00Z')
+
 const DAGGER_DAMAGE = { dps: 424, pdps: 216 }
 const ITS_RUNES = /^\d+% increased Armour, Evasion and Energy Shield$|^Bonded:/
 
@@ -54,19 +57,19 @@ const pieceOf = (category: string, ad: Ad): Piece => ({
 })
 
 /** Every ad that any of its searches brought, once. Those nobody read are only counted, and dearer. */
-export function realMarket({ category, searches }: RealPiece): readonly PretendAd[] {
+export function realMarket({ category, searches }: RealPiece, at = NOW): readonly PretendAd[] {
   const seen = new Map(
     searches.flatMap(({ anuncios }) => anuncios.map((ad) => [JSON.stringify(ad), ad] as const))
   )
   const [widest] = searches
   const last = widest!.anuncios.at(-1)!
-  const own = [...seen.values()].map((ad, at): PretendAd => ({
+  const own = [...seen.values()].map((ad, index): PretendAd => ({
     piece: pieceOf(category, ad),
     amount: ad.preco,
     currency: ad.moeda,
     instant: true,
-    seller: `Pretend#${at}`,
-    listedAt: NOW - (Date.parse('2026-12-29T20:00Z') - Date.parse(`${ad.data}Z`)),
+    seller: `Pretend#${index}`,
+    listedAt: at - (READ_AT - Date.parse(`${ad.data}Z`)),
     standsFor: 1
   }))
   return [

@@ -1,6 +1,6 @@
 import { isUnidentified } from '../../../shared/poe2/copied-item/item-text'
 import { isBoundItem, isExchanged, typeOfItem } from '../../../shared/poe2/copied-item/item-types'
-import type { TradeQuery, ValueSearch } from '../../../shared/poe2/trade'
+import { closerSearch, type TradeQuery, type ValueSearch } from '../../../shared/poe2/trade'
 
 export const KEEP_ITEM_MS = 10 * 60_000
 export const KEEP_BASE_MS = 30 * 60_000
@@ -47,3 +47,6 @@ export const closerOne = (
       isPartial: undefined
     })
 })
+
+export const canCheck = (of: ValueSearch, total: number): { canCheck?: true } =>
+  closerSearch(of, total) ? { canCheck: true } : {}

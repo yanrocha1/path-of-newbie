@@ -36,6 +36,7 @@ const WHY: Readonly<Record<ReasonSaid, string>> = {
   'old-rates': 'the rates of the coins are of yesterday',
   'one-below': 'somebody asks far less, and nobody can tell why',
   'dear-rare': 'it is a dear rare, and no two are alike',
+  'curve-apart': 'other pieces with about the same main number ask far more or far less than these',
   'set-apart': 'it has something that no search can compare, so it may be worth more',
   'few-alike': 'few like it are for sale',
   'only-worse': 'all that came are worse than it',

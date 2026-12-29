@@ -17,6 +17,14 @@ export function createKeptWorth(now: () => number) {
       }
       return worth
     },
+    /** The same answer, told better, for no longer than it was. */
+    retold(key: string, worth: CopiedWorth): CopiedWorth {
+      const found = kept.get(key)
+      if (found) {
+        kept.set(key, { ...found, worth })
+      }
+      return worth
+    },
     known(key: string): CopiedWorth | null {
       const found = kept.get(key)
       return found && found.until > now() ? found.worth : null

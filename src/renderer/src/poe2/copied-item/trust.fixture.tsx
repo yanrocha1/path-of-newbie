@@ -240,3 +240,19 @@ export const overLongLine = overTheGame(
   }),
   'dark'
 )
+
+/** The site did not answer yet, and pieces with about the same number asked this much. */
+const GUESSED = card('trust-guess', {
+  is: 'looking',
+  search,
+  guess: { low: 14.4, middle: 31.9, high: 70.7, currency: 'divine' }
+})
+export const guessed = inTheApp(GUESSED)
+export const overGuessed = overTheGame(GUESSED, 'dark')
+/** The search and those pieces are far apart. */
+const APART = card(
+  'trust-apart',
+  range(18 * DIVINE, 50 * DIVINE, { total: 7, sellers: 3, trust: 'low', why: 'curve-apart' })
+)
+export const curveApart = inTheApp(APART)
+export const overCurveApart = overTheGame(APART, 'dark')

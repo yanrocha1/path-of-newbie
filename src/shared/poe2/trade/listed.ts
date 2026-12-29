@@ -36,6 +36,8 @@ export type ListedRange = InCoin &
     /** Only from where it goes up is known: the item is worth at least this, and nobody knows how much more. Then the
      *  two ends are the same. */
     readonly atLeast?: true
+    /** All of them have been there for days and nobody took them: it is worth no more than this. */
+    readonly atMost?: true
     /** It was read from ones that are worse than the item. */
     readonly ofWorse?: true
     /** No two of them ask about the same, so not even where it goes up from is known. */

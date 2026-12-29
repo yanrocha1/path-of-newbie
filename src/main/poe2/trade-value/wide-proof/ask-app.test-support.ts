@@ -42,8 +42,12 @@ const UNIQUES = readUniqueRolls(luaIn(UNIQUES_FOLDER))
 const BASES = readBaseFacts(luaIn(join(UNIQUES_FOLDER, '../Bases')))
 
 /** The app with everything of its own, in front of a market of pretend. */
-function openApp(ads: readonly PretendAd[]) {
-  let clock = NOW
+export type Beside = {
+  readonly curve?: Parameters<typeof createTradeValueDesk>[0]['curve']
+  readonly at?: number
+}
+function openApp(ads: readonly PretendAd[], { curve, at = NOW }: Beside = {}) {
+  let clock = at
   const market = openMarket(ads, () => clock)
   const outside = {
     stats: async () => STATS,
@@ -53,6 +57,7 @@ function openApp(ads: readonly PretendAd[]) {
     league: 'Pretend League',
     inExalted: (coin: string) => RATES[coin] ?? null,
     hasOldRates: () => false,
+    ...(curve && { curve }),
     remember: async () => NO_LIMITS,
     save: async () => {},
     now: () => clock,
@@ -73,8 +78,12 @@ export type Heard = {
   readonly card: string
 }
 /** Copies the item as the person does. */
-export async function copied(text: string, ads: readonly PretendAd[]): Promise<Heard> {
-  const { market, desk } = openApp(ads)
+export async function copied(
+  text: string,
+  ads: readonly PretendAd[],
+  beside?: Beside
+): Promise<Heard> {
+  const { market, desk } = openApp(ads, beside)
   const english = isPortugueseItem(text) ? await itemInEnglish(text) : { text, missed: [] }
   let worth: CopiedWorth | null = null
   await desk.of(english.text, new AbortController().signal, (one) => (worth = one), english.missed)

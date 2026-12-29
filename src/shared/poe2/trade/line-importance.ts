@@ -25,6 +25,8 @@ export type LineImportance = {
   readonly isKnown: boolean
   /** Whether it moves the price by itself, only beside other lines, or never. */
   readonly pays: 'alone' | 'beside' | 'never'
+  /** Nobody looks for it beside a line that pays, however good it came: `little` only beside one that pays well. */
+  readonly weak?: 'nothing' | 'little'
 }
 
 type Range = readonly [low: number, high: number]
@@ -80,6 +82,9 @@ const LEAST_OF_RARE = 0.75
 const FRACTURED = 1.1
 const ALONE_FROM = 4.5
 const BESIDE_FROM = 1
+/** Attributes, regeneration, thresholds and the like; then mana and what helps only some. */
+const NOTHING_TO = 1
+const LITTLE_TO = 1.5
 
 const ANYWHERE = '*'
 const ENDING = /\s\((?:local|relic|gold piles)\)$/
@@ -135,6 +140,12 @@ function tiersOf(places: readonly Place[]): readonly Range[] {
     .reduce((most, one) => ((one[0]?.[1] ?? 0) > (most[0]?.[1] ?? 0) ? one : most), [])
 }
 
+/** What the best step of a line gives on a piece, whatever the copy says of it; null when it is not known. */
+export function bestStep(said: string, kind: LinePiece | null): Range | null {
+  const places = kind === null ? [] : placesOn(LINES.get(plainShape(said)) ?? [], kind)
+  return tiersOf(places)[0] ?? null
+}
+
 const paysOf = (weight: number): LineImportance['pays'] =>
   weight >= ALONE_FROM ? 'alone' : weight >= BESIDE_FROM ? 'beside' : 'never'
 
@@ -169,6 +180,7 @@ export function lineImportance({
     worth: isFractured && weight >= RARE_FROM ? worth * FRACTURED : worth,
     isSpecial,
     isKnown: true,
-    pays: paysOf(weight)
+    pays: paysOf(weight),
+    ...(!isSpecial && weight <= LITTLE_TO && { weak: weight <= NOTHING_TO ? 'nothing' : 'little' })
   }
 }

@@ -11,9 +11,9 @@ import { askedOf, type AskedLines } from './asked-lines'
 import { offersLike } from './base-search'
 import type { ItemLines } from './copied-lines'
 import { onEqualFooting } from './equal-footing'
-import type { Likeness } from './likeness'
+import { strongOf, type Likeness } from './likeness'
 import { isInDamage, isOnlyInDamage } from './line-worth'
-import { areAtBest, shownOf } from './shown-numbers'
+import { shownOf } from './shown-numbers'
 import type { TradeQuery, TradeStatGroup } from './trade-link'
 import { readLine, type TradeStats } from './trade-stats'
 import type { ValueSearch } from './value-search'
@@ -22,17 +22,30 @@ const LEVELS_ABOVE = 2
 /** From this part of the damage on, a weapon is bought for its physical damage. */
 const MOSTLY_PHYSICAL = 0.75
 const DAMAGE_WORTH = 6
-const WORTH_ASKING = 0.3
+/** Less than this of a line that pays is as good as none. */
+const WORTH_ASKING = 1
 /** When not even the best of them is worth much, from this part of it. */
-const BESIDE_THE_BEST = 0.2
+const BESIDE_THE_BEST = 0.4
 
 export type Searched = Pick<ValueSearch, 'query' | 'blind' | 'like' | 'unsaid'>
 
-/** All that may make a price. The rest is still compared. */
-export const worthAsking = (asked: readonly Asked[]): readonly Asked[] => {
-  const paid = asked.filter(({ isIdle }) => !isIdle)
+/** All that makes the price. What nobody pays for beside it would leave only a few, and all dear: it is
+ *  only compared. */
+export const worthAsking = (
+  asked: readonly Asked[],
+  /** What the piece shows is asked for too, and that is what pays. */
+  hasMore: boolean
+): readonly Asked[] => {
+  const paid = strongOf(
+    asked.filter(({ isIdle }) => !isIdle),
+    hasMore
+  )
   const most = Math.max(...paid.map(({ worth }) => worth))
-  return bestOf(paid, MOST_MODS, Math.min(WORTH_ASKING, most * BESIDE_THE_BEST))
+  return bestOf(
+    paid,
+    MOST_MODS,
+    hasMore ? WORTH_ASKING : Math.min(WORTH_ASKING, most * BESIDE_THE_BEST)
+  )
 }
 export const partsOf = ({ asked, compared }: AskedLines): Likeness => [
   ...asked.flatMap(({ like }) => like ?? []),
@@ -43,14 +56,7 @@ export const partsOf = ({ asked, compared }: AskedLines): Likeness => [
 function bestOfDamage(item: ItemLines, stats: TradeStats, share: number): Asked | undefined {
   const lines = item.mods.filter((line) => isOnlyInDamage(readLine(line).shape))
   return askedOf(lines, item, stats, share)
-    .asked.filter(
-      ({ isTop, like }) =>
-        like?.keys[0]?.startsWith('adds ') &&
-        (isTop ||
-          lines.some(
-            (line) => item.tiers.get(line) === 1 && like.keys.includes(readLine(line).shape)
-          ))
-    )
+    .asked.filter(({ isTop, like }) => like?.keys[0]?.startsWith('adds ') && isTop)
     .toSorted((a, b) => b.like!.value - a.like!.value)[0]
 }
 
@@ -71,15 +77,14 @@ export function weaponQuery(
     stats,
     LEAST[step].mod
   )
-  const asked = worthAsking(mods.asked)
+  const asked = worthAsking(mods.asked, item.rarity !== 'Magic')
   const { physical, whole } = onEqualFooting(item)
   const isPhysical = physical >= whole * MOSTLY_PHYSICAL
   const damage = shownOf(
     item.mods.filter(isDamage),
     [isPhysical ? ['pdps', physical] : ['dps', whole]],
     DAMAGE_WORTH,
-    share,
-    areAtBest(item, isInDamage)
+    share
   )
   const query = (stats: TradeStatGroup[]): TradeQuery => ({
     status: { option: 'securable' },

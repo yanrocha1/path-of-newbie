@@ -33,6 +33,8 @@ export type Asked = {
   readonly isTop?: boolean
   /** Never let go while another one can be. */
   readonly isSpecial?: boolean
+  /** Never asked for beside one that pays. */
+  readonly weak?: LikePart['weak']
   /** Nobody pays for it. */
   readonly isIdle?: boolean
   /** It multiplies all that the map gives, so two of these pay together. */

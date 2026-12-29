@@ -20,7 +20,7 @@ type About = Pick<AboutListed, 'now' | 'hasOldRates'> & { readonly league: strin
 type Range = Extract<CopiedWorth, { is: 'range' }>
 
 /** With fewer, those that came say little. */
-const FEW_FOUND = 5
+const FEW_FOUND = 20
 /** So many, and the first of them for next to nothing: the search asked for too little. */
 const TOO_MANY = 1000
 const NEXT_TO_NOTHING = { divine: 0.1, exalted: 20 }

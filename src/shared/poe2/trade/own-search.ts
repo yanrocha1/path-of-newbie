@@ -2,6 +2,7 @@ import { LEAST } from './asked-groups'
 import { askedOf, nameOnSite } from './asked-lines'
 import type { CopiedWorth } from './copied-worth'
 import type { ItemLines } from './copied-lines'
+import { isInDamage, isInDefences } from './line-worth'
 import type { NotCompared } from './not-compared'
 import type { TradeQuery, TradeStatFilter } from './trade-link'
 import { fracturedShape, readLine, type TradeStats } from './trade-stats'
@@ -14,13 +15,17 @@ export type OwnSearch = {
   readonly of: readonly NotCompared['is'][]
 }
 
+/** One that pays less, or is counted in what the piece shows, asks the same made in any way. */
+const PAID = 2.5
+
 /** The dearest of its fractured lines, asked for as such. */
 function fracturedLine(item: ItemLines, stats: TradeStats): readonly TradeStatFilter[] {
   const lines = [...item.fracturedLines].flatMap((line) => {
     const [asked] = askedOf([line], item, stats, LEAST.usual.mod).asked
     const name = nameOnSite(readLine(line).shape, item, stats)
     const [id] = stats.get(fracturedShape(name ?? '')) ?? []
-    return asked && id && !asked.isIdle
+    const { shape } = readLine(line)
+    return asked && id && asked.worth >= PAID && !isInDefences(shape) && !isInDamage(shape)
       ? [{ worth: asked.worth, filter: { ...asked.filters[0], id } }]
       : []
   })
@@ -40,7 +45,7 @@ export function ownSearch(
   const line = fracturedLine(item, stats)
   const isFractured = line.length > 0
   const hasSockets = sockets.rune_sockets !== undefined
-  if (item.rarity !== 'Rare' || (!isFractured && !hasSockets)) {
+  if (item.rarity !== 'Rare' || !isFractured) {
     return null
   }
   const { equipment_filters: shown, req_filters: level, ...others } = filters

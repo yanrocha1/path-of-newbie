@@ -63,10 +63,10 @@ export function withLine(
   before: Given | undefined,
   line: string,
   value: number,
-  tiers: ItemLines['tiers']
+  kind: LinePiece | null
 ): Given {
   const { value: sum, top, topFrom, topAsks } = before ?? NOTHING_GIVEN
-  const roll = rollOfLine(line, tiers.get(line))
+  const roll = rollOfLine(line, kind)
   if (!roll?.isTop) {
     return { value: sum + value, top, topFrom, topAsks }
   }
@@ -79,8 +79,12 @@ export function withLine(
   }
 }
 
-/** What is at its best is asked for whole. */
-export function leastGiven({ value, top, topAsks }: Given, share: number): number {
+/** What is at its best is asked for whole, until too few came: then a little less of it still says more than
+ *  letting the line go. */
+export function leastGiven({ value, top, topAsks }: Given, share: number, isLoose = false): number {
+  if (isLoose) {
+    return leastOf(value, share)
+  }
   const best = share < 1 ? topAsks : top
   const least = value > top ? best + leastOf(value - top, share) : best
   return Math.floor(least * 100 + 1e-6) / 100
@@ -129,7 +133,7 @@ export function nameOnSite(
 
 /** In the words of the line weights. */
 const PIECE_OF: Readonly<Record<string, LinePiece>> = { Tablet: 'tablet', Waystones: 'waystone' }
-const pieceOf = (item: ItemLines): LinePiece | null =>
+export const pieceOf = (item: ItemLines): LinePiece | null =>
   PIECE_OF[item.itemClass] ?? (isRelic(item) ? 'relic' : item.kind)
 
 export type AskedLines = {
@@ -148,7 +152,8 @@ export function askedOf(
   lines: readonly string[],
   item: ItemLines,
   stats: TradeStats,
-  share: number
+  share: number,
+  isLoose = false
 ): AskedLines {
   const { tiers, fracturedLines } = item
   const values = new Map<string, SameLines>()
@@ -157,7 +162,7 @@ export function askedOf(
     const { given, says = [], tier: other } = values.get(shape) ?? {}
     const tier = Math.min(tiers.get(line) ?? Infinity, other ?? Infinity)
     values.set(shape, {
-      given: withLine(given, line, valueOf(line), tiers),
+      given: withLine(given, line, valueOf(line), pieceOf(item)),
       says: [...says, line],
       ...(tier < Infinity && { tier })
     })
@@ -170,14 +175,17 @@ export function askedOf(
     const found = nameOnSite(shape, item, stats) ?? ''
     const ids = stats.get(found)
     const isFractured = says.some((line) => fracturedLines.has(line))
-    const { worth, isSpecial, pays } = lineImportance({
+    const { worth, isSpecial, weak, pays } = lineImportance({
       shape: found || shape,
       kind: pieceOf(item),
       value,
       ...(tier !== undefined && { tier }),
       isFractured
     })
-    const like = likeOf(given, worth, [shape, ...(ids ?? [])], says)
+    const like = {
+      ...likeOf(given, worth, [shape, ...(ids ?? [])], says),
+      ...(weak && { weak })
+    }
     const less = shape.includes('% reduced ')
       ? stats.get(nameOnSite(shape.replace('% reduced ', '% increased '), item, stats) ?? '')
       : undefined
@@ -187,10 +195,11 @@ export function askedOf(
         ? value
         : MOVEMENT.test(shape)
           ? Math.floor(value / MOVEMENT_STEP) * MOVEMENT_STEP
-          : leastGiven(given, share)
+          : leastGiven(given, share, isLoose)
       asked.push({
         worth,
         isSpecial,
+        ...(weak && { weak }),
         isIdle: pays === 'never',
         filters: ids.map((id) => (isPlain ? { id } : { id, value: { min } })),
         isTop: isAtBest(given),
@@ -202,8 +211,9 @@ export function askedOf(
       asked.push({
         worth,
         isSpecial,
+        ...(weak && { weak }),
         isIdle: pays === 'never',
-        filters: less.map((id) => ({ id, value: { max: -leastGiven(given, share) } })),
+        filters: less.map((id) => ({ id, value: { max: -leastGiven(given, share, isLoose) } })),
         isTop: isAtBest(given),
         like: { ...like, keys: [shape] }
       })

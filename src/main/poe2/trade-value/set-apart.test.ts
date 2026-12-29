@@ -87,17 +87,33 @@ const FRACTURED = [
 ]
 const PLAIN = many(20, [2, 'chaos'], { lines: [LIFE, chaosDamage('explicit')] })
 
-it('of a fractured line finds what those with it fractured ask', async () => {
-  const those = many(6, [4, 'divine'], { lines: [LIFE, chaosDamage('fractured')] })
-  const worth = await worthOf(FRACTURED, [...PLAIN, ...those])
+it('of a fractured line that pays finds what those with it fractured ask', async () => {
+  const speed = (kind: string) => ({
+    stat: `${kind}.stat_2891184298`,
+    text: '24% increased Cast Speed'
+  })
+  const text = [
+    ...ring('24% increased Cast Speed (fractured)', '+60 to maximum Life'),
+    '--------',
+    'Fractured Item'
+  ]
+  const worth = await worthOf(text, [
+    ...many(20, [2, 'chaos'], { lines: [LIFE, speed('explicit')] }),
+    ...many(6, [4, 'divine'], { lines: [LIFE, speed('fractured')] })
+  ])
   expect(worth).toMatchObject({ is: 'range', low: 4, currency: 'divine' })
   expect(worth).not.toHaveProperty('lacks')
 })
-it('says it does not know when none for sale has the fractured line', async () => {
-  expect(await worthOf(FRACTURED, PLAIN)).toMatchObject({
-    is: 'unsure',
+it('goes by what the line is when none for sale has it fractured, and says so beside the price', async () => {
+  const worth = await worthOf(FRACTURED, PLAIN)
+  expect(worth).toMatchObject({
+    is: 'range',
+    low: 2,
+    currency: 'chaos',
+    trust: 'low',
     lacks: [{ is: 'fractured' }]
   })
+  expect(worth).not.toHaveProperty('atLeast')
 })
 
 it('says it does not know when none has the line the site has no name for', async () => {
@@ -106,7 +122,7 @@ it('says it does not know when none has the line the site has no name for', asyn
   expect(worth).toMatchObject({ is: 'unsure', lacks: [{ is: 'line', text: line }] })
 })
 
-it('asks for the places for runes when there are more than usual', async () => {
+it('never lets the places for runes above the usual leave only the dear ones', async () => {
   const chest = { category: 'armour.chest', base: 'Vile Robe', numbers: { es: 300 } }
   const energy = { stat: 'explicit.stat_4052037485', text: '+90 to maximum Energy Shield' }
   const text = [
@@ -128,7 +144,12 @@ it('asks for the places for runes when there are more than usual', async () => {
     ...many(20, [1, 'chaos'], { ...chest, sockets: 2, lines: [energy] }),
     ...many(6, [3, 'divine'], { ...chest, sockets: 3, lines: [energy] })
   ])
-  expect(worth).toMatchObject({ is: 'range', low: 3, currency: 'divine' })
+  expect(worth).toMatchObject({
+    is: 'range',
+    low: 1,
+    currency: 'chaos',
+    lacks: [{ is: 'sockets' }]
+  })
 })
 
 /** A ring worth 5 divine was told as "0.40 to 4". */

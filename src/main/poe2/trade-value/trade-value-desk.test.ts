@@ -233,7 +233,10 @@ describe('a closer look', () => {
   const signal = new AbortController().signal
   const looked = async (desk: ReturnType<typeof open>, text: string) =>
     (await last(desk, text)) as Checkable
-  const TWO = ring(100).replace('+100 to maximum Life', '+100 to maximum Life\n+80 to maximum Mana')
+  const TWO = ring(100).replace(
+    '+100 to maximum Life',
+    '+100 to maximum Life\n+40% to Fire Resistance'
+  )
 
   it('is one more search and one more reading, only when asked, and never twice', async () => {
     const desk = open()
@@ -247,7 +250,7 @@ describe('a closer look', () => {
     const least = (site.asked[2]!.body as Sent).query.stats.flatMap(({ filters }) =>
       filters.map(({ value }) => value?.min)
     )
-    expect(least).toEqual([100, 80])
+    expect(least).toEqual([100, 40])
     expect(both).toMatchObject({ is: 'range', checked: { how: 'tighter' }, low: 1.2, total: 12 })
     expect(both).not.toHaveProperty('canCheck')
     expect(await desk.closer(TWO, both as Checkable, signal)).toBe(both)

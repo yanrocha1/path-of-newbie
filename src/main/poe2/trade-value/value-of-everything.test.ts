@@ -198,7 +198,7 @@ describe('a tablet', () => {
     ])
   )(
     '%s in %s is looked for by what it does and by the uses it has left',
-    async (state, _l, said) => {
+    async (state, language, said) => {
       const { worth, isAsked } = await copy(said)
       // The name of an invented unique has no English.
       if (state === 'unique' && said === TABLETS.unique.pt) {
@@ -206,7 +206,9 @@ describe('a tablet', () => {
         return
       }
       expect(isAsked).toBe(true)
-      expect(worth).toMatchObject({ is: 'range' })
+      // The app has no English for what a tablet adds to a map, so cheap ones say nothing of it.
+      const isUnread = language === 'pt' && !['normal', 'unidentified'].includes(state)
+      expect(worth).toMatchObject({ is: isUnread ? 'unsure' : 'range' })
       const [query, ...more] = searches()
       expect(more).toEqual([])
       expect(query!.stats.at(-1)).toEqual({
@@ -278,10 +280,11 @@ describe('the rest that nobody wears', () => {
     ],
     ['support gem', supportGem.pt, { type: 'Controlled Destruction' }],
     ['kind the app never saw', unknown.en, { type: 'Pretend Gadget' }]
-  ])('a %s is looked for once and has a value', async (_what, said, query) => {
+  ])('a %s is looked for once and has an answer', async (what, said, query) => {
     const { worth, isAsked } = await copy(said)
     expect(isAsked).toBe(true)
-    expect(worth).toMatchObject({ is: 'range' })
+    // One of its lines has no English, and those found for little do not have it.
+    expect(worth).toMatchObject({ is: what === 'relic in Portuguese' ? 'unsure' : 'range' })
     expect(searches()).toMatchObject([{ status: { option: 'securable' }, ...query }])
   })
 
@@ -535,7 +538,12 @@ describe('what was left out of the search', () => {
 
   it('of a tablet counts when nothing is known of the line', async () => {
     site.replies.fetch = read(...cheap(10, ASKED[0]))
-    await isOnlyLeast(tablet(ASKED[0], 'Map contains 2 Invented Things'), { ofPart: true })
+    const { worth } = await copy(tablet(ASKED[0], 'Map contains 2 Invented Things'))
+    expect(worth).toMatchObject({
+      is: 'unsure',
+      lacks: [{ is: 'line', text: 'Map contains 2 Invented Things' }]
+    })
+    expect(saleOf({ worth: worth! })).toBe('unknown')
   })
 
   it('of a relic not identified, in Portuguese, is all but its category', async () => {

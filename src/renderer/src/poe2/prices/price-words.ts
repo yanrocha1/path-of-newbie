@@ -12,7 +12,6 @@ import {
   areSellersCounted,
   ENOUGH_FOR_GOOD,
   FEWEST_SELLERS,
-  type Checked,
   type CopiedWorth,
   type Trust,
   reasonSaid,
@@ -21,6 +20,7 @@ import {
 import type { AskingPrices } from '../../../../shared/poe2/copied-item'
 import type { Paid } from '../../../../shared/poe2/shopping/paid-for'
 import type { Poe2Texts, TextKey } from '../i18n/texts'
+import { sayUnsure } from './lacks-words'
 
 /** The game's own words, the same in both languages. */
 export const CURRENCY: Record<PriceCurrency, string> = {
@@ -199,19 +199,6 @@ function sayWhy(
     : t(WHY[reasonSaid(why, total)], { n: n(ENOUGH_FOR_GOOD) })
 }
 
-const CHANGE: Record<Checked['change'], TextKey> = {
-  found: 'changeFound',
-  base: 'changeBase',
-  surer: 'changeSurer',
-  'less-sure': 'changeLessSure',
-  higher: 'changeHigher',
-  lower: 'changeLower',
-  same: 'changeSame',
-  nothing: 'changeNothing'
-}
-/** Only what it changed: how it was looked for is of no use to who plays. */
-export const sayChecked = ({ change }: Checked, { t }: Poe2Texts): string => t(CHANGE[change])
-
 /** The minute after it, when it surely may be asked again. */
 const minuteAfter = (until: number, texts: Poe2Texts, now: number): string =>
   whenOf(Math.ceil(until / MINUTE) * MINUTE, texts, now)
@@ -300,6 +287,8 @@ export function sayWorth(worth: CopiedWorth, texts: Poe2Texts, now = Date.now())
       return without(t('worthLooking'))
     case 'queued':
       return without(t('worthQueued'))
+    case 'unsure':
+      return without(sayUnsure(worth.lacks, texts))
     case 'no-price':
       return without(t('worthNoPrice'))
     case 'none':

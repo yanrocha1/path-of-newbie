@@ -6,6 +6,7 @@ import { linesOfItem, SEARCHED_UNWORN, type ItemLines } from './copied-lines'
 import { gemSearch } from './gem-search'
 import { nameSearch } from './name-search'
 import { notCompared, withSkillsOfMods } from './not-compared'
+import { ownSearch } from './own-search'
 import type { TradeStats } from './trade-stats'
 import type { UniqueRolls } from './unique-rolls'
 import { uniqueSearch } from './unique-search'
@@ -62,12 +63,15 @@ export async function searchOfItem(
   if (!search) {
     return null
   }
+  const sockets = moreSockets(item)
+  const own = search.byBase ? null : ownSearch(item, search.query, stats, sockets)
   const apart = notCompared(item, bases, {
-    has: Object.keys(moreSockets(item)).length > 0,
+    has: Object.keys(sockets).length > 0,
     areAsked: item.rarity !== 'Rare'
   })
   return {
     ...search,
+    ...(own && { own }),
     ...(apart.length > 0 && { apart }),
     ...(isUnread && { blind: true, isUnread: true })
   }

@@ -135,7 +135,7 @@ export type AskedLines = {
   readonly asked: readonly Asked[]
   /** What the search cannot ask for, as a number below zero, and what is for sale may still have. */
   readonly compared: readonly LikePart[]
-  /** Those the site has no name for: nothing of them is asked or compared. */
+  /** Those the site has no name for: they are never asked for. */
   readonly unsaid: readonly string[]
   readonly blind: boolean
 }
@@ -209,7 +209,12 @@ export function askedOf(
       compared.push({ ...like, value: 0 })
     } else {
       // A whole sentence is of the game, on how to use the item.
-      unsaid.push(...says.filter((line) => !line.endsWith('.') || tiers.has(line)))
+      const missing = says.filter((line) => !line.endsWith('.') || tiers.has(line))
+      if (missing.length > 0) {
+        // What is for sale still says it, in the same words.
+        compared.push(likeOf(given, worth, [shape], missing))
+        unsaid.push(...missing.map(withoutRange))
+      }
     }
   }
   // What is not plain always has mods: without one, part of its text is missing.

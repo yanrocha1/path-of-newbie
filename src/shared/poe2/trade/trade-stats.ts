@@ -8,6 +8,8 @@ const KIND = 'explicit'
 /** Of a relic, whose lines have the same words as others and count only inside a trial. */
 const RELIC_KIND = 'sanctum'
 export const relicShape = (shape: string): string => `${shape} (relic)`
+/** The name of a line that can no longer change, for when that is what is looked for. */
+export const fracturedShape = (shape: string): string => `${shape} (fractured)`
 /** Which map a tablet changes, and how many more. No other mod of a base is asked for. */
 const TABLET_KIND = 'implicit'
 const TABLET_ENDS = ' # use remaining'
@@ -90,8 +92,12 @@ export function readTradeStats(file: string): TradeStats {
   const relics = [...read((kind) => kind === RELIC_KIND)].map(
     ([shape, ids]) => [relicShape(shape), ids] as const
   )
+  const fractured = [...read((kind) => kind === 'fractured')].map(
+    ([shape, ids]) => [fracturedShape(shape), ids] as const
+  )
   return new Map([
     ...relics,
+    ...fractured,
     ...tablets,
     ...read((kind) => OTHER_KINDS.includes(kind)),
     ...gold,

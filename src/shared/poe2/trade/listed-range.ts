@@ -34,7 +34,9 @@ export function listedRange(
     return null
   }
   const { range, of, most } = found
-  const { apart = [], unsaid = [], like = [], query } = about
+  const { apart = [], like = [], query } = about
+  const compared = new Set(like.flatMap(({ says = [] }) => says))
+  const unsaid = (about.unsaid ?? []).filter((line) => !compared.has(line))
   const likeness =
     query &&
     likenessOf(

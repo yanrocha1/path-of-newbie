@@ -23,6 +23,8 @@ const NEXT_TO_NOTHING = 1
 
 /** With the last of them this far, the cheapest are of who was in a hurry, or worse than the item. */
 export const FAR = 2
+/** With its ends further apart than this, a range says nothing. */
+const TOO_WIDE = 3
 /** This far above two that may be bait, what is asked is said beside them. */
 const FAR_FROM_TWO = 5
 
@@ -93,6 +95,10 @@ function whereItBegins(ads: readonly Ask[], total: number): number {
   return next >= 0 && Math.min(peopleFrom(ads, next), ads.length - next) > above / 2 ? next : first
 }
 
+/** Where the first two or more ask about the same: whoever is alone below them may be bait. */
+const firstTogether = (ads: readonly Ask[]): number | undefined =>
+  ads.find(({ asks }, at) => (ads[at + 1]?.asks ?? Infinity) <= asks * NEAR_OF_FEW)?.asks
+
 /** What these ask together, as if all of them were as good as the item. */
 export function rangeOf(
   listed: readonly Listed[],
@@ -135,6 +141,22 @@ export function rangeOf(
     return null
   }
   const near = ads.slice(begins).filter(({ asks }) => asks <= low * IN_LINE)
+  if (high > low * TOO_WIDE) {
+    const from = near.length > 1 ? low : firstTogether(ads.slice(begins))
+    const start = inCoins({ low: from ?? low, high: from ?? low }, rates, askedIn(inRange))!
+    return {
+      range: {
+        ...start,
+        trust: 'low',
+        why: about.isBlind ? 'unknown-mod' : 'spread',
+        sellers: ads.length,
+        atLeast: true,
+        ...(from === undefined && { scattered: true })
+      },
+      isAgreed: near.length > 1,
+      most: (third * start.low) / (from ?? low)
+    }
+  }
   const old = inRange.filter(({ isOld }) => isOld).length / inRange.length
   const cheapest = listed.slice(0, FEW)
   const isOddCoin = ({ currency }: Listed): boolean =>

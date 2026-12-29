@@ -57,19 +57,22 @@ const APART: Readonly<Record<Exclude<NotCompared['is'], 'line' | 'skill'>, strin
 }
 const MOST_LACKS = 6
 
+const lacksIn = (lacks: readonly NotCompared[]): string =>
+  lacks
+    .slice(0, MOST_LACKS)
+    .map((one) => (one.is === 'line' || one.is === 'skill' ? `"${one.text}"` : APART[one.is]))
+    .join(', ')
+
 function toldLikeness({
   alike,
   lacks = [],
   closest,
   currency
 }: Extract<CopiedWorth, { is: 'range' }>): string {
-  const names = lacks
-    .slice(0, MOST_LACKS)
-    .map((one) => (one.is === 'line' || one.is === 'skill' ? `"${one.text}"` : APART[one.is]))
   return [
     alike ? ` Those are like it in ${alike.in} of its ${alike.of} lines.` : '',
-    names.length > 0
-      ? ` Of what it has, this was not compared or is missing in them: ${names.join(', ')}.`
+    lacks.length > 0
+      ? ` Of what it has, this was not compared or is missing in them: ${lacksIn(lacks)}.`
       : '',
     closest
       ? ` The ones most like it ask ${shownAmount(closest.low)} to ${shownAmount(closest.high)} ${currency}: tell the player that too.`
@@ -217,6 +220,15 @@ export async function toldItemToSell(
         text: `Nobody is selling one like it to be bought at once, so the app has no price for it. That does not mean it is worth nothing.${
           worth.canCheck ? ' You may call this once more with "look_closer" true.' : ''
         } Tell the player that, and give no number.`
+      }
+    case 'unsure':
+      return {
+        ok: true,
+        text: `Others are for sale, but what they ask does not say what this one is worth: ${
+          worth.lacks.length > 0
+            ? `none of them could be compared by ${lacksIn(worth.lacks)}`
+            : 'no two of them ask about the same'
+        }. Tell the player that the app cannot tell its price and why, and give no number.`
       }
     case 'wait':
     case 'stopped':

@@ -118,10 +118,15 @@ it.each([
       return told.at(-1)
     }
     const unread = await worthOf(text)
-    expect(unread).toMatchObject({ is: 'range', trust: 'low', why: 'unknown-mod', atLeast: true })
+    const isRing = text.startsWith('Item Class: Rings')
+    expect(unread).toMatchObject(
+      isRing
+        ? { is: 'unsure', lacks: [{ is: 'line', text: odd }] }
+        : { is: 'range', trust: 'low', why: 'unknown-mod', atLeast: true }
+    )
     // Without the list too: what is left in Portuguese has no name on the site.
     expect((await searchOfItem(text, known))?.isUnread).toBe(true)
-    expect(saleOf({ worth: unread! })).toBe('may-sell')
-    expect(saleAdvice(unread as Extract<CopiedWorth, { is: 'range' }>)).toEqual({ is: 'above' })
+    expect(saleOf({ worth: unread! })).toBe(isRing ? 'unknown' : 'may-sell')
+    expect(unread?.is === 'range' && saleAdvice(unread)).toEqual(!isRing && { is: 'above' })
   }
 )

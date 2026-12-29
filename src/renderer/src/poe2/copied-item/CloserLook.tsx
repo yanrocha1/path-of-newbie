@@ -1,6 +1,7 @@
 import type { CopiedItemCard } from '../../../../shared/poe2/copied-item'
 import type { Poe2Texts } from '../i18n/texts'
-import { sayChecked, sayCheckedLater } from '../prices/price-words'
+import { sayChecked } from '../prices/checked-words'
+import { sayCheckedLater } from '../prices/price-words'
 import { Icon } from '../shell/Icon'
 
 /** One more look at the value, only by a press and only in the app's own card. After it, one line says

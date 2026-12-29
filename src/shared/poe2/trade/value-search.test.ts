@@ -500,8 +500,7 @@ describe('the range of what is asked', () => {
         { total: 60, like, query }
       )
     expect(from(RATES, [2, 'exalted', 50], [50, 'exalted', 50])).toMatchObject({
-      low: 3,
-      high: 3,
+      scattered: true,
       atLeast: true
     })
     // Without the rates of the day, one alone in another coin is still one alone.

@@ -355,12 +355,8 @@ describe('what the site may answer', () => {
       ...[1, 1, 1].map((amount) => ad(amount, 'exalted', true, 'Pretend#same')),
       ad(5, 'exalted')
     )
-    expect(await last(open(), ring(100))).toMatchObject({
-      low: 1,
-      high: 5,
-      sellers: 2,
-      trust: 'low'
-    })
+    // Two people, one asking five times the other: that is no price.
+    expect(await last(open(), ring(100))).toMatchObject({ is: 'unsure', lacks: [] })
   })
 
   it('late: gives up, and what it said of its limits still counts', async () => {

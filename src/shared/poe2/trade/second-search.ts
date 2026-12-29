@@ -1,7 +1,14 @@
 import { asLeast } from './base-worth'
 import { closerLook, type Checkable } from './closer-look'
 import type { CopiedWorth } from './copied-worth'
-import { asFloor, listedRange, reachOf, type AboutListed, type Listed } from './listed-range'
+import {
+  amountIn,
+  asFloor,
+  listedRange,
+  reachOf,
+  type AboutListed,
+  type Listed
+} from './listed-range'
 import { ENOUGH_ALIKE } from './trust'
 import type { TradeQuery } from './trade-link'
 import type { ValueSearch } from './value-search'
@@ -20,9 +27,9 @@ const NEXT_TO_NOTHING = { divine: 0.1, exalted: 20 }
 const DEAR_DIVINE = 1
 
 export type Second = {
-  /** `wider`: too few came. `tighter`: far too many, for nothing. `closest`: the price is known, and what
+  /** `wider`: too few came. `own`: the first left out what sets the item apart. `tighter`: far too many, for nothing. `closest`: the price is known, and what
    *  the ones most like it ask is still to be said. */
-  readonly how: 'wider' | 'tighter' | 'closest'
+  readonly how: 'wider' | 'own' | 'tighter' | 'closest'
   readonly query: TradeQuery
 }
 
@@ -60,7 +67,7 @@ export function rangeFound(
 
 /** The one search more that the app makes by itself, when the first one did not say enough. */
 export function secondSearch(
-  { query, wider, closest, closer, byBase, isUnread, isPartial }: ValueSearch,
+  { query, wider, own, closest, closer, byBase, isUnread, isPartial }: ValueSearch,
   { total, low = null }: { readonly total: number; readonly low?: number | null },
   inExalted: RateOf
 ): Second | null {
@@ -71,6 +78,9 @@ export function secondSearch(
   }
   if (total < FEW_FOUND) {
     return isOther(wider) ? { how: 'wider', query: wider } : null
+  }
+  if (own) {
+    return { how: 'own', query: own.query }
   }
   if (low === null) {
     return null
@@ -129,6 +139,10 @@ export function worthOfBoth(
       // What the person opens is where the price came from.
       return range && { ...range, search: next.query }
     }
+    case 'own':
+      return second && second.total > 0
+        ? dearerOf(alone, ofItsOwn(of, next.query, second, inExalted, about), inExalted)
+        : alone
     case 'tighter': {
       if (alone && second && second.total > 0) {
         return tightened(of, alone, next, second, inExalted, about)
@@ -140,6 +154,23 @@ export function worthOfBoth(
       return closest ? { ...alone, closest } : alone
     }
   }
+}
+
+function ofItsOwn(
+  of: ValueSearch,
+  query: TradeQuery,
+  second: Answer,
+  inExalted: RateOf,
+  about: About
+): Range | null {
+  const apart = of.apart?.filter(({ is }) => !of.own?.of.includes(is))
+  return rangeFound({ ...of, query, apart }, second, inExalted, about)
+}
+
+/** Both are of something the item has all of, so it is worth the dearer one. */
+function dearerOf(one: Range | null, other: Range | null, inExalted: RateOf): Range | null {
+  const least = one && other && amountIn(one, other.currency, inExalted)
+  return !one || (other && least !== null && other.low >= least) ? other : one
 }
 
 function tightened(

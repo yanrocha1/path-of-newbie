@@ -36,6 +36,8 @@ export type ListedRange = InCoin &
     /** Only worse ones came: the item is worth at least this, and nobody knows how much more. Then the
      *  two ends are the same. */
     readonly atLeast?: true
+    /** No two of them ask about the same, so not even where it goes up from is known. */
+    readonly scattered?: true
     /** Tens like it or better cost next to nothing: whatever it is, it is not worth the time. */
     readonly glut?: true
     /** In how many of the item's lines most of those it was read from are like it. */

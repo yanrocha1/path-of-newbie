@@ -18,6 +18,7 @@ import { isRelic, SEARCHED_UNWORN, type ItemLines } from './copied-lines'
 import { onEqualFooting } from './equal-footing'
 import type { Likeness } from './likeness'
 import { isInDefences } from './line-worth'
+import type { OwnSearch } from './own-search'
 import type { NotCompared } from './not-compared'
 import type { TradeQuery } from './trade-link'
 import { readLine, type TradeStats } from './trade-stats'
@@ -65,6 +66,8 @@ export type ValueSearch = {
   readonly like?: Likeness
   /** Asked by the app itself when too few came: the weakest lines go first, and never the strongest. */
   readonly wider?: TradeQuery
+  /** For what sets it apart, asked by the app itself. */
+  readonly own?: OwnSearch
   /** With the best line of the damage too, only to say what the ones most like it ask. */
   readonly closest?: TradeQuery
   /** Its lines the site has no name for. */

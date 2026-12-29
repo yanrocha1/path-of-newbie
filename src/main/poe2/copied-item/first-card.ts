@@ -41,6 +41,7 @@ export function firstCard(
     head: headShown(head, unworn?.about),
     text,
     missed: english.missed,
+    ...(english.wording && { wording: english.wording }),
     ...(unworn && { about: unworn.about }),
     ...priceAtHand(outside, text, head, isFromGame, unworn?.about, english.isUnnamed),
     ...(teach && { teach }),

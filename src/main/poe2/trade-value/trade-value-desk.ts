@@ -7,23 +7,21 @@ import {
   searchOfItem,
   secondSearch,
   toDoWithout,
+  whyUnsure,
   withoutRefused,
   worthOfBoth,
   type Answer,
   type BaseFacts,
   type Checkable,
   type CopiedWorth,
-  type Listed,
   type Second,
-  type TradeQuery,
   type TradeStats,
   type UniqueRolls,
   type ValueSearch
 } from '../../../shared/poe2/trade'
 import { createKeptWorth } from './kept-worth'
 import { closerOne, isSame, KEEP_ITEM_MS, keepMs, keyOf, nameOf, whyNoSearch } from './search-keys'
-import { createTradeAnswers } from './trade-answer'
-import type { Found } from './trade-site'
+import { answersBy, createTradeAnswers, type Asking } from './trade-answer'
 import {
   createTradeTurns,
   type NotAnswered,
@@ -35,8 +33,6 @@ export { STOP_MS } from './trade-turns'
 
 const MINUTE = 60_000
 const AFTER_FAILURE_MS = MINUTE
-
-type Asked<T> = { readonly is: 'ok'; readonly value: T } | NotAnswered
 
 /** What the trade site says of a copied item: one search and one reading for each copy, and once more by
  *  itself when those did not say enough. One copy at a time, and nothing without one. */
@@ -127,6 +123,15 @@ export function createTradeValueDesk(
       return first.total + (second?.total ?? 0) === 0
         ? nothing(of)
         : keep(keyOf(of), { is: 'no-price', search: of.query }, keepMs(of))
+    }
+    const lacks = whyUnsure(of, range, outside.inExalted)
+    if (lacks) {
+      // Without the second search it is asked again sooner.
+      return keep(
+        keyOf(of),
+        { is: 'unsure', search: range.search, lacks },
+        next && !second ? AFTER_FAILURE_MS : keepMs(of)
+      )
     }
     return keep(
       keyOf(of),
@@ -288,14 +293,7 @@ export function createTradeValueDesk(
     },
     /** The same for an item the person asks the AI about, through the AI's own turns and quota. What was
      *  just looked for is not asked again. */
-    async askedByAi(
-      text: string,
-      isCloser: boolean,
-      by: {
-        readonly search: (query: TradeQuery) => Promise<Asked<Found>>
-        readonly read: (found: Found) => Promise<Asked<readonly Listed[]>>
-      }
-    ): Promise<CopiedWorth | null> {
+    async askedByAi(text: string, isCloser: boolean, by: Asking): Promise<CopiedWorth | null> {
       const search = await searchFor(text)
       const look = async (of: ValueSearch): Promise<CopiedWorth> => {
         const again = known(keyOf(of))
@@ -314,17 +312,7 @@ export function createTradeValueDesk(
         }
         return worthOf(of, first, next, second)
       }
-      const answerBy = async (query: TradeQuery): Promise<Answer | NotAnswered> => {
-        const found = await by.search(query)
-        if (found.is !== 'ok') {
-          return found
-        }
-        if (found.value.items.length === 0) {
-          return { total: 0, listed: [] }
-        }
-        const listed = await by.read(found.value)
-        return listed.is === 'ok' ? { total: found.value.total, listed: listed.value } : listed
-      }
+      const answerBy = answersBy(by)
       const first = search && (await look(search))
       const next =
         isCloser && (first?.is === 'range' || first?.is === 'none') && closerOf(search!, first)

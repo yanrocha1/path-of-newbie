@@ -1,15 +1,32 @@
 import { AGENT_CHAT_PERMISSION_MODE_OPTION_ID } from '../../../shared/agent-launch/permissions/agent-chat-permission-mode-option-id'
 import { isAgentChatPermissionMode } from '../../../shared/agent-launch/permissions/agent-chat-permission-values'
-import { aiAccess } from './ai-access'
+import { aiAccess, chatOfAccess } from './ai-access'
+import { assertModelAccess, assertOfferedModel } from './model-access'
+import { RuleRefusal } from './rule-refusal'
 
-const refused = (why: string): Error => new Error(`Blocked by Path of Newbie IPC policy: ${why}`)
+const fixed = (why: string): RuleRefusal => new RuleRefusal(why, 'appSettingFixed')
+
+/** Every level some AI of the app has. Which of them a model takes is for its own program to say. */
+const EFFORTS: ReadonlySet<unknown> = new Set([
+  'default',
+  'none',
+  'minimal',
+  'low',
+  'medium',
+  'high',
+  'xhigh',
+  'max',
+  'ultra',
+  'persistent',
+  'ultracode'
+])
 
 function assertMode(mode: unknown): void {
   if (!isAgentChatPermissionMode(mode)) {
-    throw refused('unknown access mode')
+    throw fixed('unknown access mode')
   }
   if (mode === 'full-access' && aiAccess()?.state().fullAccessTold !== true) {
-    throw refused('full access needs its warning read first')
+    throw new RuleRefusal('full access needs its warning read first', 'appFullAccessUntold')
   }
 }
 
@@ -25,15 +42,83 @@ function modesIn(value: unknown, depth = 0): unknown[] {
   )
 }
 
-/** The window may change a conversation's mode and nothing else of the AI's own options, and never
- *  reaches full access without the person having read what it means. */
+type Fields = Readonly<Record<string, unknown>>
+const fieldsOf = (value: unknown): Fields => Object(value)
+
+function assertPicks(picks: Fields, agent: unknown, current?: string): void {
+  if (picks.model !== undefined) {
+    assertModelAccess(agent, picks.model, current)
+  }
+  if (picks.effort !== undefined && !EFFORTS.has(picks.effort)) {
+    throw fixed('unknown effort')
+  }
+  if (picks.fastMode !== undefined && picks.fastMode !== 'true' && picks.fastMode !== 'false') {
+    throw fixed('fast mode is only on or off')
+  }
+}
+
+const sessionOf = (params: Fields): string => String(fieldsOf(params.envelope).sessionId)
+
+const SET_IN_CHAT: ReadonlySet<unknown> = new Set(['model', 'effort', 'fastMode'])
+
+/** The window may change a conversation's mode, model, effort and fast mode, and nothing else of the
+ *  AI's own options. It never reaches full access without the person having read what it means, nor
+ *  another AI or whoever pays for another model. */
 export function assertAccessParams(method: string, params: unknown): void {
+  const asked = fieldsOf(params)
   if (method === 'agentSession.setOption') {
-    const { key, value }: { key?: unknown; value?: unknown } = Object(params)
-    if (key !== AGENT_CHAT_PERMISSION_MODE_OPTION_ID) {
-      throw refused('only the access mode may be set this way')
+    const { key, value } = asked
+    if (key === AGENT_CHAT_PERMISSION_MODE_OPTION_ID) {
+      assertMode(value)
+    } else if (typeof key === 'string' && SET_IN_CHAT.has(key) && typeof value === 'string') {
+      const chat = chatOfAccess(sessionOf(asked))
+      assertPicks({ [key]: value }, chat?.provider, chat?.options?.model)
+    } else {
+      throw fixed('this option may not be set in a conversation')
     }
-    assertMode(value)
+  }
+  if (method === 'agentSession.create') {
+    assertPicks(fieldsOf(asked.options), asked.agent)
+    assertPicks(fieldsOf(fieldsOf(asked.firstMessage).selection), asked.agent)
+  }
+  if (method === 'agentSession.send') {
+    const chat = chatOfAccess(sessionOf(asked))
+    const target = fieldsOf(asked.targetSelection)
+    if (target.agent !== undefined && target.agent !== chat?.provider) {
+      throw fixed('a conversation stays with its AI')
+    }
+    for (const picks of [asked.options, asked.selection, target.options]) {
+      assertPicks(fieldsOf(picks), chat?.provider, chat?.options?.model)
+    }
   }
   modesIn(params).forEach(assertMode)
+}
+
+const lastOf = new Map<string, Promise<void>>()
+
+/** The part of the check that reads the conversation's list. What the person asks of a conversation
+ *  goes on in the order asked, so a message never leaves before the model picked for it. */
+export async function settleAccessParams(method: string, params: unknown): Promise<void> {
+  if (method !== 'agentSession.setOption' && method !== 'agentSession.send') {
+    return
+  }
+  const asked = fieldsOf(params)
+  const sessionId = sessionOf(asked)
+  const picksModel = method === 'agentSession.setOption' && asked.key === 'model'
+  const before = lastOf.get(sessionId)
+  if (!picksModel) {
+    return before
+  }
+  const mine = (before ?? Promise.resolve()).then(() =>
+    assertOfferedModel(sessionId, String(asked.value))
+  )
+  const settled = mine
+    .catch(() => {})
+    .then(() => {
+      if (lastOf.get(sessionId) === settled) {
+        lastOf.delete(sessionId)
+      }
+    })
+  lastOf.set(sessionId, settled)
+  return mine
 }

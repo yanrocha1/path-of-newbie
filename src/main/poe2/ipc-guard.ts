@@ -11,7 +11,8 @@ import {
 } from '../../shared/poe2/ipc-allowlist'
 import { isPoe2AllowedRuntimeRpcMethod } from '../../shared/poe2/rpc-allowlist'
 import { POE2_FORGET_CHANNELS } from '../../shared/poe2/forget-me'
-import { assertAccessParams } from './access/access-params'
+import { assertAccessParams, settleAccessParams } from './access/access-params'
+import { refusedReply } from './access/rule-refusal'
 import { assertAllowedManagedRuntimeParams } from './ai/managed-runtime-policy'
 import {
   readNothing,
@@ -219,6 +220,10 @@ export function guardAllowedIpcArgs(
     ) {
       throw new Error('Blocked by Path of Newbie IPC policy: a conversation never restores files')
     }
+    if (channel === 'runtime:subscribe' && payload.method === 'agentSession.setOption') {
+      // Only a call waits for the list of models to be read.
+      throw new Error('Blocked by Path of Newbie IPC policy: an option is set by a call')
+    }
     assertAccessParams(payload.method, payload.params)
     assertOnlyKeptPrints(payload.params, getUserDataDir())
     if (payload.method.startsWith('managedRuntime.')) {
@@ -226,6 +231,27 @@ export function guardAllowedIpcArgs(
     }
   }
   return args
+}
+
+/** The window's requests to the conversations: what our rules refuse is answered, never thrown. */
+async function answerRuntimeCall(
+  args: unknown[],
+  getUserDataDir: () => string,
+  run: (safeArgs: unknown[]) => unknown
+): Promise<unknown> {
+  let safeArgs: unknown[]
+  try {
+    safeArgs = guardAllowedIpcArgs('runtime:call', args, getUserDataDir)
+    const { method, params }: { method: string; params?: unknown } = Object(safeArgs[0])
+    await settleAccessParams(method, params)
+  } catch (error) {
+    console.warn(
+      '[poe2] refused a request of the window:',
+      error instanceof Error ? error.message : error
+    )
+    return refusedReply(error)
+  }
+  return run(safeArgs)
 }
 
 /**
@@ -261,6 +287,9 @@ export function installPoe2IpcGuard(
       }
       register(channel, (event: unknown, ...args: unknown[]) => {
         refuseOthers(event, channel)
+        if (channel === 'runtime:call') {
+          return answerRuntimeCall(args, getUserDataDir, (safe) => listener(event, ...safe))
+        }
         const safeArgs = guardAllowedIpcArgs(channel, args, getUserDataDir)
         return listener(event, ...safeArgs)
       })

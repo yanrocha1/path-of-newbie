@@ -86,13 +86,20 @@ export function CompanionComposer(props: CompanionComposerProps): React.JSX.Elem
   const surface = useMemo<SessionOptionsSurface>(
     () => ({
       ...optionsSurface,
-      setOption: (id, value) => {
+      setOption: async (id, value) => {
         const encoded = encodeStructuredAgentSessionOptionValue(id, value)
-        // How much the AI may do is each conversation's own.
-        if (ai && encoded !== null && id !== AGENT_CHAT_PERMISSION_MODE_OPTION_ID) {
+        const result = await optionsSurface.setOption(id, value)
+        const shown = result.snapshot.find((option) => option.id === id)?.kind.currentValue
+        // How much the AI may do is each conversation's own, and what was refused is nobody's.
+        if (
+          ai &&
+          encoded !== null &&
+          id !== AGENT_CHAT_PERMISSION_MODE_OPTION_ID &&
+          shown === value
+        ) {
           rememberAiOption(ai.id, id, encoded)
         }
-        return optionsSurface.setOption(id, value)
+        return result
       }
     }),
     [ai, optionsSurface]

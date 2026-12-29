@@ -72,5 +72,10 @@ export const ptAccess = {
     'Em nenhuma permissão a IA lê ou muda: logins das IAs, senhas e cookies dos navegadores, chaves, a conta do jogo e as contas deste app.',
   accessLimitsLabel: 'O que o app não garante',
   accessLimitsText:
-    'O app barra os comandos que citam esses lugares, mas um comando ou programa que você permitir pode chegar lá por outro caminho.'
+    'O app barra os comandos que citam esses lugares, mas um comando ou programa que você permitir pode chegar lá por outro caminho.',
+  ruleModelNotOffered: 'Este modelo não está na lista desta conversa.',
+  ruleListUnread: 'O app não conseguiu ler a lista de modelos desta conversa.',
+  ruleSettingFixed: 'O app não muda esta opção com a conversa já aberta.',
+  ruleFullAccessUntold: 'Leia antes o aviso do acesso total.',
+  ruleRefused: 'O app não permite esta ação.'
 }

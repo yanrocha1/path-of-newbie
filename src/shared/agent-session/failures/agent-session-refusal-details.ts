@@ -63,6 +63,12 @@ export const AGENT_SESSION_REFUSAL_REASONS = {
     /** The agent that raised the prompt has ended, so nothing can take its answer. */
     'promptOwnerEnded',
     'optionRejected',
+    // poe2: refused by a rule of this app, before anything ran.
+    'appModelNotOffered',
+    'appListUnread',
+    'appSettingFixed',
+    'appFullAccessUntold',
+    'appRefused',
     /** A pick to an agent with no approval modes, from a chat that asks before the agent acts. */
     'pickDropsApprovals',
     /** A pick to an agent this host cannot run. */

@@ -47,7 +47,7 @@ export const POE2_ALLOWED_RUNTIME_RPC_METHODS: ReadonlySet<string> = new Set([
   'agentSession.queuedMessagesResume',
   'agentSession.queuedMessagesSendAll',
   'agentSession.queuedMessageUpdate',
-  // Allow or deny what the AI asked, and the shield; ipc-guard.ts lets this one change only the mode.
+  // Allow or deny what the AI asked, and the shield; ipc-guard.ts checks what this one may change.
   'agentSession.respondToApproval',
   'agentSession.setOption',
   'agentSession.respondToQuestion',

@@ -9,6 +9,8 @@ const KNOWN_FREE_MODELS = [DEFAULT_FREE_MODEL, 'opencode/big-pickle', 'opencode/
 /** OpenCode names each free model so, and lists the paid ones beside them for whoever signed in. */
 const FREE_MODEL = /^opencode\/(?:big-pickle|[\w.-]+-free)$/
 
+export const isFreeModel = (model: string): boolean => FREE_MODEL.test(model)
+
 /** Whether what the person writes may be used to improve the model; so for any we do not know. */
 export function freeModelLearns(model: string): boolean {
   return model !== DEFAULT_FREE_MODEL
@@ -19,7 +21,7 @@ export function freeModelChoices(
   choices: readonly SessionOptionSelectChoice[],
   picked?: string
 ): SessionOptionSelectChoice[] {
-  const free = choices.filter((choice) => FREE_MODEL.test(choice.value))
+  const free = choices.filter((choice) => isFreeModel(choice.value))
   const known = KNOWN_FREE_MODELS.flatMap((id) => free.filter((choice) => choice.value === id))
   if (known.length === 0) {
     return free

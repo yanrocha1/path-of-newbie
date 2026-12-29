@@ -28,7 +28,7 @@ const TREE = savedTree as unknown as Poe2CompactTree
 const START = 54447
 /** Breath of Fire, and the two points before it, which the person has. */
 const NEXT = 24655
-const LEVEL = 42
+export const LEVEL = 42
 
 type Way = readonly number[]
 /** Named points of the game, each joined to what is already there by the shortest way. */
@@ -240,7 +240,7 @@ const GOAL = statsOf([9870, 1640, 905, 870, 100], [75, 75, 75, 41])
 const { build: APPROVED, taken: TAKEN } = buildOf(TREE)
 export { APPROVED }
 
-const PIECES: OwnPieces = { ...NO_PIECES, worn: WORN, everyone: WORN.length }
+export const PIECES: OwnPieces = { ...NO_PIECES, worn: WORN, everyone: WORN.length }
 const followedAt = (level: number) => ({
   ...LIVE_OFF,
   on: true,

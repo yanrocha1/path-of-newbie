@@ -52,12 +52,17 @@ function OfExample({ menu }: { menu: React.ReactNode }): React.JSX.Element {
 /** One big thing at a time: the piece to buy, of the list made in the conversation, or the one that
  *  most holds the character back, as the engine measured it. Nothing here is an example. */
 export function ShopScreen(): React.JSX.Element {
-  const kept = useShopping((state) => state.list)
+  const { list: kept, isRead } = useShopping()
+  const { t } = useText()
   const isReal = usePoe2Preferences((state) => state.character === 'build')
   const withoutAi = !useAiCanAnswer()
   const showValues = useValues()
   const list = isReal && kept && !isOver(kept) ? kept : null
   const menu = <ShopMenu list={list} withoutAi={withoutAi} onValues={showValues} />
+  if (isReal && !isRead) {
+    // Main says in a moment whether there is a list.
+    return <Showcase title={t('shop')} />
+  }
   return list ? (
     <BuyingList list={list} menu={menu} />
   ) : isReal ? (

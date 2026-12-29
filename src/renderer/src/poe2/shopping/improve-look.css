@@ -7,6 +7,11 @@
   margin-top: calc(-1 * var(--shell-top));
   margin-left: calc(-1 * var(--shell-left));
 }
+/* What the app has to say takes the room of the top, and the forge begins under it. */
+.poe2 main:has(> .app-notices > :not([hidden])) > .content:has(> .im) {
+  --over-top: 0px;
+  margin-top: 0;
+}
 .poe2 .im {
   --edge: calc(var(--poe2-unit) * 1.25);
   /* The middle of the medallion, and how far it goes. */
@@ -85,6 +90,7 @@
 }
 
 .poe2 .im-next {
+  align-self: start;
   grid-area: next;
   display: grid;
   align-content: start;
@@ -231,6 +237,18 @@
 .poe2 .im-rows .po-change {
   font: var(--poe2-letter-3);
   font-weight: 600;
+}
+
+/* The buttons of the line over them. */
+.poe2 .im-row-acts > .im-acts {
+  gap: var(--poe2-space-1) var(--poe2-space-3);
+  margin: 0 0 var(--poe2-space-1);
+}
+.poe2 .im-rows .po-row > * > span:first-child:not(.po-row-words) {
+  min-width: 0;
+}
+.poe2 .im-rows .po-row-aside > b {
+  color: var(--poe2-text);
 }
 
 /* From the three dots, in its own window. */

@@ -1,6 +1,6 @@
 /* The Leveling tab as in docs/path-of-newbie/visual/novo/leveling.webp: the next step as the title,
    the traveller over it on the road, the gems and the acts. */
-.poe2 .content:has(> .lv-way) {
+.poe2 .content:has(> .lv-way, > .lv-atlas > .lv-way) {
   /* The painting goes on behind the bar. */
   --over-left: var(--shell-left);
   margin-left: calc(-1 * var(--shell-left));
@@ -18,7 +18,7 @@
   display: flex;
   flex: none;
   gap: var(--poe2-space-4);
-  padding: 0 calc(var(--poe2-unit) * 1.25) 0 calc(var(--poe2-unit) * 1.75);
+  padding: 0 calc(var(--poe2-unit) * 1.25) 0 calc(var(--over-left, 0px) + var(--poe2-unit) * 1.75);
 }
 .poe2 .lv-parts button {
   gap: var(--poe2-space-1);

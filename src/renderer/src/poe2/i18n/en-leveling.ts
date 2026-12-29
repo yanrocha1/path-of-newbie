@@ -67,8 +67,6 @@ export const enLeveling: Record<keyof typeof ptLeveling, string> = {
   levelViews: 'View',
   levelViewRoad: 'Road',
   levelViewList: 'List',
-  levelViewRoadHint: 'See one act at a time, on the road',
-  levelViewListHint: 'See the whole campaign, as a list',
   levelDoneOf: '{n} of {all} done',
   levelGems: 'Gems',
   levelPieces: 'Pieces',

@@ -6,13 +6,13 @@ Este guia basta para montar uma tela. As outras regras do projeto estão em [REG
 
 ## Onde está cada coisa
 
-| O quê | Onde |
-| --- | --- |
-| Cores, letras, espaços, cantos, sombras, camadas e movimento | `src/renderer/src/poe2/styles/poe2-theme.css`, e só lá |
-| As peças prontas | `src/renderer/src/poe2/system` |
-| Todas as peças em todos os estados | `system/catalogue/Catalogue.fixture.tsx`, nas fotos abaixo |
-| Nomes que só as telas antigas usam | `styles/poe2-theme-today.css`; não use em nada novo |
-| O que ainda está fora do sistema | `system/debt.json` |
+| O quê                                                        | Onde                                                       |
+| ------------------------------------------------------------ | ---------------------------------------------------------- |
+| Cores, letras, espaços, cantos, sombras, camadas e movimento | `src/renderer/src/poe2/styles/poe2-theme.css`, e só lá     |
+| As peças prontas                                             | `src/renderer/src/poe2/system`                             |
+| Todas as peças em todos os estados                           | `system/catalogue/Catalogue.fixture.tsx`, nas fotos abaixo |
+| Nomes que só as telas antigas usam                           | `styles/poe2-theme-today.css`; não use em nada novo        |
+| O que ainda está fora do sistema                             | `system/debt.json`                                         |
 
 Para ver o catálogo: `node node_modules/vite/bin/vite.js --config tests/poe2-room/vite.config.mts` e, no endereço que ele mostrar, `/fixtures.html?theme=dark&id=poe2/system/catalogue/Catalogue:rules` (ou `press`, `numbers`, `build`, `pieces`, `people`, `whole`; com `English` no fim, em inglês).
 
@@ -48,38 +48,38 @@ Para ver o catálogo: `node node_modules/vite/bin/vite.js --config tests/poe2-ro
 
 ## Qual peça usar
 
-| Preciso de | Peça | Não use para |
-| --- | --- | --- |
-| O próximo passo da tela | `Button kind="main"`, uma vez | Uma segunda ação, mesmo importante |
-| Qualquer outra ação | `Button` | |
-| Adiar, trocar, ver mais | `Button kind="word"` | A ação que a pessoa veio fazer |
-| Fechar, copiar, aumentar | `IconButton`, sempre com `name` | Ação que o símbolo sozinho não diz |
-| Ir de uma tela a outra | `Tabs` | Escolher um valor |
-| Uma entre poucas, todas à vista | `Choice` (`marksOnly` nos conjuntos) | Mais de quatro |
-| Uma entre muitas | `Pick` | Duas ou três |
-| Ligar e desligar | `Switch`; nos Ajustes, `SettingRow` | Uma ação que acontece na hora |
-| Escrever uma linha | `Field`, com o erro em `problem` | A conversa, que é `WriteBox` |
-| O título da tela | `ScreenTitle` (`long` se o nome for comprido) | Título de bloco, que é o `title` do `Block` |
-| Um assunto | `Block` | Cada item de uma lista |
-| Números do personagem | `AmountStrip`; os da build, com `goal` | |
-| O que mudou | `Change`; várias linhas, `CompareLines` | Número que não mudou |
-| Quanto já foi feito | `Progress` | Espera |
-| O conjunto de arma | `SetMark`, nunca só a cor | |
-| O quadro das peças | `Leather` com `PieceBoard`; na Build, `WornOrGoal` | |
-| Uma peça só | `PieceFrame`, sempre dentro de um `Leather` | |
-| As duas peças comparadas | `SideBySide`, dentro de um `Leather` | O quadro inteiro lado a lado: foi descartado |
-| O item copiado | `CopiedCard` | |
-| Lista | `Rows` com `ListRow` | |
-| As habilidades com os suportes | `Skills`, `Skill` e `Gem`, com o `GemStone` de cada gema | |
-| Botões que se usam pouco | `MoreMenu`, os três pontos | O próximo passo da tela |
-| As fases da build | `Phases` | |
-| Um ponto da árvore ou do Atlas | `PointHead` e `PointOptions` | |
-| Uma novidade | `Notice`, uma linha e uma ação | Explicação longa |
-| Carregando, vazio ou erro | `Moment` | Um pedaço pequeno: use `waiting` da própria peça |
-| A conversa | `ChatColumn`, `Bubble`, `WriteBox` | Janela flutuante |
-| A barra da esquerda e os bots | `LeftBar`, `BotButton`, `Bot` | |
-| Uma janela | `WindowFrame`, `SideMenu`, `SettingGroup`, dentro do `dialog` do app | |
-| A logo | `shell/Brand` | Outro desenho dela |
+| Preciso de                      | Peça                                                                 | Não use para                                     |
+| ------------------------------- | -------------------------------------------------------------------- | ------------------------------------------------ |
+| O próximo passo da tela         | `Button kind="main"`, uma vez                                        | Uma segunda ação, mesmo importante               |
+| Qualquer outra ação             | `Button`                                                             |                                                  |
+| Adiar, trocar, ver mais         | `Button kind="word"`                                                 | A ação que a pessoa veio fazer                   |
+| Fechar, copiar, aumentar        | `IconButton`, sempre com `name`                                      | Ação que o símbolo sozinho não diz               |
+| Ir de uma tela a outra          | `Tabs`                                                               | Escolher um valor                                |
+| Uma entre poucas, todas à vista | `Choice` (`marksOnly` nos conjuntos)                                 | Mais de quatro                                   |
+| Uma entre muitas                | `Pick`                                                               | Duas ou três                                     |
+| Ligar e desligar                | `Switch`; nos Ajustes, `SettingRow`                                  | Uma ação que acontece na hora                    |
+| Escrever uma linha              | `Field`, com o erro em `problem`                                     | A conversa, que é `WriteBox`                     |
+| O título da tela                | `ScreenTitle` (`long` se o nome for comprido)                        | Título de bloco, que é o `title` do `Block`      |
+| Um assunto                      | `Block`                                                              | Cada item de uma lista                           |
+| Números do personagem           | `AmountStrip`; os da build, com `goal`                               |                                                  |
+| O que mudou                     | `Change`; várias linhas, `CompareLines`                              | Número que não mudou                             |
+| Quanto já foi feito             | `Progress`                                                           | Espera                                           |
+| O conjunto de arma              | `SetMark`, nunca só a cor                                            |                                                  |
+| O quadro das peças              | `Leather` com `PieceBoard`; na Build, `WornOrGoal`                   |                                                  |
+| Uma peça só                     | `PieceFrame`, sempre dentro de um `Leather`                          |                                                  |
+| As duas peças comparadas        | `SideBySide`, dentro de um `Leather`                                 | O quadro inteiro lado a lado: foi descartado     |
+| O item copiado                  | `CopiedCard`                                                         |                                                  |
+| Lista                           | `Rows` com `ListRow`                                                 |                                                  |
+| As habilidades com os suportes  | `Skills`, `Skill` e `Gem`, com o `GemStone` de cada gema             |                                                  |
+| Botões que se usam pouco        | `MoreMenu`, os três pontos                                           | O próximo passo da tela                          |
+| As fases da build               | `Phases`                                                             |                                                  |
+| Um ponto da árvore ou do Atlas  | `PointHead` e `PointOptions`                                         |                                                  |
+| Uma novidade                    | `Notice`, uma linha e uma ação                                       | Explicação longa                                 |
+| Carregando, vazio ou erro       | `Moment`                                                             | Um pedaço pequeno: use `waiting` da própria peça |
+| A conversa                      | `ChatColumn`, `Bubble`, `WriteBox`                                   | Janela flutuante                                 |
+| A barra da esquerda e os bots   | `LeftBar`, `BotButton`, `Bot`                                        |                                                  |
+| Uma janela                      | `WindowFrame`, `SideMenu`, `SettingGroup`, dentro do `dialog` do app |                                                  |
+| A logo                          | `shell/Brand`                                                        | Outro desenho dela                               |
 
 Falta uma peça? Veja se uma tela vai usar mesmo. Se vai, ela entra em `system`, com todos os estados, e no catálogo.
 
@@ -88,52 +88,64 @@ Falta uma peça? Veja se uma tela vai usar mesmo. Se vai, ela entra em `system`,
 ## Regras, com o certo e o errado
 
 **Brasa cheia uma vez por tela, no próximo passo.** Em letra, só o fim do título.
+
 - Certo: "Ver preço" em brasa e "Objetivo" num botão comum.
 - Errado: dois botões em brasa, ou uma aba, um rótulo, uma linha ou um número em brasa.
 
 **Escolhido é creme.**
+
 - Certo: a aba aberta com a linha creme; o botão ligado com fundo creme e letra escura.
 - Errado: o escolhido em brasa, ou só com outro tom de cinza.
 
 **Quase nenhuma caixa.** Um `Block` por assunto, sem linha em volta. Dentro dele, uma linha fina ou espaço.
+
 - Certo: três gemas numa lista, com uma linha entre elas.
 - Errado: três cartões com borda dentro de um cartão.
 
 **Título em Lora, o resto em Inter.** Itálico em brasa só no fim do título. Número é Inter.
+
 - Certo: `font: var(--poe2-title-2)` com `letter-spacing: var(--poe2-title-tight)`.
 - Errado: `font-size: 21px`, título todo em itálico, letra maiúscula espaçada.
 
 **Ganho sobe em verde, perda desce em coral, sempre com a seta.** Use `Change`.
+
 - Certo: ▲ 5.560.
 - Errado: 5.560 só verde, ou verde para dizer "pronto" num botão.
 
 **Conjunto 1 é o losango índigo; conjunto 2, o hexágono ouro velho; sempre com o número.** As cores mudam em duas linhas do tema.
+
 - Certo: `<SetMark set={2} />` ao lado de "Conjunto 2". Em cima do creme ele ganha sozinho um contorno escuro.
 - Errado: uma bolinha da cor, ou a cor do conjunto em outra coisa.
 
 **A peça e a linha levam a dica do jogo e o destaque da IA.** Toda peça que o jogo conhece abre a dica com o mouse, o teclado e o toque; quando a IA ou um aviso fala dela, ela acende.
 Sem dica (`useTipAnchor(null)`) ou sem número (`null`), a peça fica como se não tivesse nenhum.
+
 - Certo: `<PieceFrame tip={useTipAnchor(item.tip)} lit={useHighlightNumber('item:helmet')} />`, e os mesmos dois no `ListRow`. O `onPress` continua valendo junto.
 - Errado: converter uma tela e deixar a dica ou o número da conversa para trás.
 
 **O couro é um desenho só, atrás do quadro inteiro.** A peça não tem fundo próprio: tem uma claridade e um fio.
+
 - Certo: um `Leather` com o título, o seletor e as dez peças dentro.
 - Errado: um couro, um quadrado liso ou um medalhão atrás de cada peça.
 
 **O que a pessoa usa e o objetivo nunca se confundem.** O que ela usa tem couro, linha cheia, título reto e os números de hoje. O objetivo não tem couro: é escuro, com linha tracejada, título em itálico, os números da build e "hoje" embaixo.
+
 - Certo: `WornOrGoal` com `AmountStrip goal` quando o objetivo está aberto.
 - Errado: trocar só a palavra do título, ou os números de um com as peças do outro.
 
 **Canto quase reto.** Cortado só no botão principal, no cartão do item copiado e na janela dos Ajustes.
+
 - Certo: `border-radius: var(--poe2-corner)`.
 - Errado: canto cortado em botão comum, campo ou bloco; pílula em botão.
 
 **Letra sobre pintura precisa de escuro atrás**, com contraste de pelo menos 4,5. Nada passa por cima de rosto.
+
 - Certo: `ScreenTitle overPicture`, com o botão de palavra dentro dele; `AmountStrip goal`, que já traz o escuro.
 - Certo, com mapa: pintura, mapa e título nesta ordem, e o mapa com `z-index: var(--poe2-layer-picture)`. Sem isso o escuro do título fica embaixo do mapa.
 - Errado: letra ou `Button kind="word"` direto na parte clara da pintura.
 
 **Movimento curto e com motivo.** `--poe2-quick` na cor, `--poe2-slow` no que anda. Nada se repete sem parar, fora a espera. Com "reduzir movimento", no Windows ou no app, tudo fica parado no estado final; as peças já fazem isso.
+
 - Certo: o bot se mexe uma vez com o mouse em cima, e enquanto responde.
 - Errado: brilho girando atrás de um botão.
 
@@ -156,26 +168,26 @@ O tamanho do app mora numa linha só: `--poe2-unit`, em `styles/poe2-theme.css`.
 
 **Letras**, sempre pelo `font` inteiro, que já traz a altura da linha. Elas crescem com a janela.
 
-| Nome | Onde |
-| --- | --- |
-| `title-5`, `title-4` | Título da tela; `title-4` no nome comprido |
-| `title-3` | Uma coisa dentro da tela: o ponto, o preço |
-| `title-2`, `title-1` | Bloco; parte de um bloco |
-| `letter-5`, `letter-4` | O número da tela; os outros números |
-| `letter-3` | Embaixo do título, e a conversa |
-| `letter-2` | Texto e botão |
-| `letter-1` | Detalhe |
+| Nome                   | Onde                                       |
+| ---------------------- | ------------------------------------------ |
+| `title-5`, `title-4`   | Título da tela; `title-4` no nome comprido |
+| `title-3`              | Uma coisa dentro da tela: o ponto, o preço |
+| `title-2`, `title-1`   | Bloco; parte de um bloco                   |
+| `letter-5`, `letter-4` | O número da tela; os outros números        |
+| `letter-3`             | Embaixo do título, e a conversa            |
+| `letter-2`             | Texto e botão                              |
+| `letter-1`             | Detalhe                                    |
 
 **Espaços**, em 1440 × 900. Eles crescem com a janela, e cada um tem um mínimo:
 
-| Nome | Medida | Onde |
-| --- | --- | --- |
-| `space-0` | 3 px | Duas linhas da mesma coisa; nunca entre dois botões |
-| `space-1` | 7 px | Entre o símbolo e a palavra; o mínimo entre duas coisas que se apertam |
-| `space-2` | 10 px | Entre botões vizinhos |
-| `space-3` | 14 px | Dentro de um bloco e entre dois blocos |
-| `space-4` | 20 px | Entre grupos da mesma seção e dentro de uma janela |
-| `space-5` | 27 px | Entre seções |
+| Nome      | Medida | Onde                                                                   |
+| --------- | ------ | ---------------------------------------------------------------------- |
+| `space-0` | 3 px   | Duas linhas da mesma coisa; nunca entre dois botões                    |
+| `space-1` | 7 px   | Entre o símbolo e a palavra; o mínimo entre duas coisas que se apertam |
+| `space-2` | 10 px  | Entre botões vizinhos                                                  |
+| `space-3` | 14 px  | Dentro de um bloco e entre dois blocos                                 |
+| `space-4` | 20 px  | Entre grupos da mesma seção e dentro de uma janela                     |
+| `space-5` | 27 px  | Entre seções                                                           |
 
 O que se aperta tem 37 px de altura em 1440 × 900 e nunca menos de 28 (`press`), no notebook. Não coube? Tire da vista o que é secundário e deixe a um clique; não aperte.
 
@@ -357,12 +369,13 @@ A regra dos grupos mora só em `tree/point-group.ts`, e o teste ao lado guarda a
 
 ## O que melhorar e Navegador
 
-Uma coisa grande de cada vez, sobre a pintura da forja (`shopping/Showcase.tsx`): o que trocar, quanto a build ganha e a peça no medalhão. O resto fica no couro do canto, e clicar numa linha traz a peça dela para o centro.
+Uma coisa grande de cada vez, sobre a pintura da forja (`shopping/Showcase.tsx`): o que trocar, quanto a build ganha e a peça no medalhão. O resto fica no couro do canto, e clicar numa linha traz a peça dela para o centro, com o teclado junto. Um aviso do app empurra a forja para baixo, nunca fica sob ela.
 
-- **Sem lista** (`shopping/WeakestPiece.tsx`), funciona sem IA nenhuma: entram as peças que a pessoa usa e a build troca. O motor mede uma por vez, só com a aba aberta, e a que mais ajuda vem primeiro; primeiro o que falta para a build funcionar, depois a parte que ela cresce (`shopping/improve-order.ts`). Enquanto mede, nenhuma linha troca de lugar. Se o motor não responde, a tela mostra o que a build pede, sem ganho inventado.
+- **Sem lista** (`shopping/WeakestPiece.tsx`), funciona sem IA nenhuma: entram as peças que a pessoa usa e a build troca. A aba abre na hora: o motor mede em segundo plano, uma por vez, e o app guarda a resposta (`wishes/wishes-in-turn.ts`). Sair da aba não para a conta, e a peça que a pessoa abre passa na frente. A que mais ajuda vem primeiro; primeiro o que falta para a build funcionar, depois a parte que ela cresce (`shopping/improve-order.ts`). Enquanto mede, nenhuma linha troca de lugar.
+- **Só diz o que sabe** (`shopping/improve-state.ts`). "Troque" só com ganho medido. Sem ganho, a peça fica; sem resposta do motor, a tela diz que não mediu e traz **Medir de novo**. "Em dia" só com todas as peças que a build pede conhecidas e o personagem sendo o da build. Faltando peça, diz quantas e como copiar; com outro personagem em jogo, oferece a build dele.
 - **O que procurar** são as linhas que o motor mediu, ao lado das da peça de hoje. O que pode sair diz "pode perder".
 - **Ver preço** escreve o pedido na conversa, e só a pessoa envia. Sem IA, abre o site de trocas no navegador dela.
-- **Com lista** (`shopping/BuyingList.tsx`), a coisa grande é a peça para comprar agora: preço, o que muda, abrir o item, Comprei e Já vendeu. As outras ficam no canto, com o que falta fazer em cada uma. Substitutas aparecem só como número.
+- **Com lista** (`shopping/BuyingList.tsx`), a coisa grande é a peça para comprar agora: preço, o que muda, abrir o item, Comprei e Já vendeu. Num conjunto, cada peça à venda tem no canto o número da ordem, o preço e os mesmos três botões. As já compradas dizem o que falta fazer. Se não deu para guardar, o aviso aparece sob a peça grande. Substitutas aparecem só como número.
 - **Os três pontos** (`shopping/ShopMenu.tsx`) guardam o dinheiro que sobra, a conta das resistências, Montar minha lista e Últimos valores.
 
 ![O que melhorar, com a foto aprovada à esquerda](visual/telas/melhorar-1440.webp)

@@ -86,13 +86,13 @@ function Changes({ offer }: { offer: Offer }): React.JSX.Element | null {
   )
 }
 
-/** The piece whose link the person has: how much, what it changes, and what they did with it. */
-function ForSale(props: {
+/** The same three things to do with every link, in the big piece and in the lines of a set. */
+function OfferButtons(props: {
   piece: ShoppingPiece
   offer: Offer
-  currency: string
+  isBig?: boolean
 }): React.JSX.Element {
-  const { piece, offer, currency } = props
+  const { piece, offer, isBig } = props
   const texts = useText()
   const { t } = texts
   const place = sayPlace(piece.place, texts)
@@ -102,6 +102,41 @@ function ForSale(props: {
       askInConversation(t('shopGoneAsk', { place }))
     }
   }
+  const named = (key: TextKey): string | undefined => (isBig ? undefined : `${t(key)}: ${place}`)
+  return (
+    <div className="im-acts">
+      <Button
+        kind={isBig ? 'main' : 'word'}
+        symbol={isBig ? 'openOutside' : undefined}
+        aria-label={named('shopOpen')}
+        onClick={() => openOutside(offer.link)}
+      >
+        {t('shopOpen')}
+      </Button>
+      <Button
+        kind={isBig ? 'plain' : 'word'}
+        symbol={isBig ? 'accept' : undefined}
+        aria-label={named('shopBought')}
+        onClick={() => void mark('bought')}
+      >
+        {t('shopBought')}
+      </Button>
+      <Button kind="word" aria-label={named('shopGone')} onClick={() => void gone()}>
+        {t(isBig ? 'shopGone' : 'improveSold')}
+      </Button>
+    </div>
+  )
+}
+
+/** The piece whose link the person has: how much, what it changes, and what they did with it. */
+function ForSale(props: {
+  piece: ShoppingPiece
+  offer: Offer
+  currency: string
+}): React.JSX.Element {
+  const { piece, offer, currency } = props
+  const texts = useText()
+  const { t } = texts
   return (
     <>
       <p className="im-price">
@@ -113,17 +148,43 @@ function ForSale(props: {
       </p>
       <Changes offer={offer} />
       <p className="im-old">{t('shopOldPiece', { what: piece.old })}</p>
-      <div className="im-acts">
-        <Button kind="main" symbol="openOutside" onClick={() => openOutside(offer.link)}>
-          {t('shopOpen')}
-        </Button>
-        <Button symbol="accept" onClick={() => void mark('bought')}>
-          {t('shopBought')}
-        </Button>
-        <Button kind="word" onClick={() => void gone()}>
-          {t('shopGone')}
-        </Button>
-      </div>
+      <OfferButtons piece={piece} offer={offer} isBig />
+    </>
+  )
+}
+
+/** Another piece of a set, still for sale: its place in the order, its price and its own buttons. */
+function SaleRow(props: {
+  piece: ShoppingPiece
+  offer: Offer
+  order: number
+  currency: string
+  onPress: () => void
+}): React.JSX.Element {
+  const { piece, offer, order, currency, onPress } = props
+  const texts = useText()
+  const place = sayPlace(piece.place, texts)
+  const figure = useFigure(piece)
+  return (
+    <>
+      <ListRow
+        order={order}
+        picture={<PieceFrame name={place} picture={figure?.drawing} size="small" />}
+        title={place}
+        text={`${offer.name} · ${sayStatus(piece, currency, texts)}`}
+        aside={
+          <>
+            <b>{sayMoney(offer.amount, offer.currency, texts)}</b>
+            {offer.currency === currency ? null : (
+              <span>≈ {sayMoney(offer.cost, currency, texts)}</span>
+            )}
+          </>
+        }
+        onPress={onPress}
+      />
+      <li className="im-row-acts">
+        <OfferButtons piece={piece} offer={offer} />
+      </li>
     </>
   )
 }
@@ -132,9 +193,8 @@ function ForSale(props: {
 function Row(props: {
   piece: ShoppingPiece
   currency: ShoppingList['currency']
-  onPress?: () => void
 }): React.JSX.Element {
-  const { piece, currency, onPress } = props
+  const { piece, currency } = props
   const texts = useText()
   const { t } = texts
   const { status, offer, isWorn, mayWear } = piece
@@ -176,7 +236,6 @@ function Row(props: {
           <span>{said}</span>
         )
       }
-      onPress={onPress}
     />
   )
 }
@@ -202,23 +261,34 @@ export function BuyingList(props: {
   const figure = useFigure(big ?? pieces[0])
   const rows = pieces
     .filter((piece) => piece !== big)
-    .map((piece) => (
-      <Row
-        key={piece.place}
-        piece={piece}
-        currency={currency}
-        onPress={forSale.includes(piece) ? () => setWanted(piece.place) : undefined}
-      />
-    ))
+    .map((piece) =>
+      forSale.includes(piece) ? (
+        <SaleRow
+          key={piece.place}
+          piece={piece}
+          offer={piece.offer!}
+          order={forSale.indexOf(piece) + 1}
+          currency={currency}
+          onPress={() => setWanted(piece.place)}
+        />
+      ) : (
+        <Row key={piece.place} piece={piece} currency={currency} />
+      )
+    )
   const rest = {
     title: done
       ? list.block === null
         ? t('improveOthers')
         : t('shopBlock', { level: list.block })
-      : t('improveAfter'),
-    note: failed ? t('shopFailed') : done ? null : sayNews(list, texts),
+      : t(big && big !== (forSale[0] ?? big) ? 'improveOthers' : 'improveAfter'),
     rows
   }
+  const note = done ? null : sayNews(list, texts)
+  const trouble = failed ? (
+    <p className="im-old" role="alert">
+      {t('shopFailed')}
+    </p>
+  ) : null
   if (!big) {
     const [title, ember] = emberOf(t('improveDoneTitle'))
     return (
@@ -235,6 +305,7 @@ export function BuyingList(props: {
             {t('shopNew')}
           </Button>
         </div>
+        {trouble}
       </Showcase>
     )
   }
@@ -246,12 +317,20 @@ export function BuyingList(props: {
   )
   return (
     <Showcase
-      above={isForSale ? big.offer!.name : big.what}
+      above={
+        !isForSale
+          ? big.what
+          : forSale.length > 1
+            ? `${forSale.indexOf(big) + 1} · ${big.offer!.name}`
+            : big.offer!.name
+      }
       title={title}
       ember={ember}
       text={big.why}
       figure={figure}
       menu={menu}
+      note={note}
+      picked={wanted}
       rest={rows.length > 0 ? rest : undefined}
     >
       {isForSale ? (
@@ -268,6 +347,7 @@ export function BuyingList(props: {
           </div>
         </>
       )}
+      {trouble}
     </Showcase>
   )
 }

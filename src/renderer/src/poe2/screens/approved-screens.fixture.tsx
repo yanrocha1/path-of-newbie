@@ -6,6 +6,7 @@ import { scene } from '../chat/ChatPanel.fixture'
 import { showGearOf } from '../build/gear-view'
 import { Full, pause, type Story } from '../playing/pretend-app.fixture-data'
 import { Poe2Shell } from '../shell/Poe2Shell'
+import { showImprove, tellAllKnown } from './approved-improve.fixture-data'
 import {
   APPROVED,
   APPROVED_BOT,
@@ -71,6 +72,9 @@ const talking = (language: 'pt' | 'en', tab: 'playing' | 'build' | 'shop' = 'pla
     own: { ...APPROVED_BOT, chatOpen: true },
     after: async () => {
       tellApproved()
+      if (tab === 'shop') {
+        tellAllKnown()
+      }
       await pause()
       await pause()
     }
@@ -87,8 +91,8 @@ export const buildGoal = approved({ tab: 'build' }, 'goal')
 export const buildGoalEnglish = approved({ tab: 'build', language: 'en' }, 'goal')
 export const leveling = approved({}, 'own', showApprovedRoad)
 export const levelingEnglish = approved({ language: 'en' }, 'own', showApprovedRoad)
-export const improve = approved({ tab: 'shop' })
-export const improveEnglish = approved({ tab: 'shop', language: 'en' })
-export const improveWithoutAi = approved({ tab: 'shop', withoutAi: true })
+export const improve = approved({}, 'own', showImprove)
+export const improveEnglish = approved({ language: 'en' }, 'own', showImprove)
+export const improveWithoutAi = approved({ withoutAi: true }, 'own', showImprove)
 export const improveWithChat = talking('pt', 'shop')
 export const buildWithChat = talking('pt', 'build')

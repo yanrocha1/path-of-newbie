@@ -9,6 +9,7 @@ import { useLive } from '../live/live-store'
 import { useOwnPieces } from '../live/own-pieces-store'
 import { useIsOther } from '../live/played'
 import { usePoe2Preferences } from '../preferences/preferences-store'
+import { goesFirst, measureInTurn, useMeasured } from './wishes-in-turn'
 
 type Answer = ReturnType<Window['api']['poe2Engine']['pieceWishes']>
 
@@ -47,62 +48,54 @@ function useWho(): string {
   return JSON.stringify([change, isOther, character?.level ?? null, character?.taken ?? null])
 }
 
-export type WishesOfPlaces = {
-  /** Those already read; `unknown` when the engine could not say. */
-  readonly read: ReadonlyMap<ItemSlot, Poe2WishesOfPiece | 'unknown'>
-  readonly isReading: boolean
+/** Names the numbers of a stage: calculated again, they are others. */
+const names = new WeakMap<Poe2CalculatedStats, number>()
+let lastName = 0
+function nameOf(stats: Poe2CalculatedStats): number {
+  const name = names.get(stats) ?? (lastName += 1)
+  names.set(stats, name)
+  return name
 }
-const NO_PLACES: WishesOfPlaces['read'] = new Map()
 
-/** What to look for in each of these places, one after the other: main lets go of a question when the
- *  next one comes. Nothing is calculated for an empty list. */
-export function useWishesOf(slots: readonly ItemSlot[]): WishesOfPlaces {
+/** What to look for in each of these places, as far as it is known: the rest is measured in the
+ *  background, one piece after the other, and kept. Nothing is measured for an empty list. */
+export function useWishesOf(slots: readonly ItemSlot[]): ReadonlyMap<ItemSlot, WishesRead> {
   const level = useShownCharacter()?.level ?? null
   const selection = useBuild((state) => state.selection)
   const stage = useBuild(({ told, selection: at }) => (told && at ? stageKey(told.key, at) : null))
   const stats = useCalculated((state) => (state.of === stage ? state.stats : null))
   const isWaiting = useCalculated((state) => state.of !== stage || state.working)
-  const who = useWho()
-  const places = selection
-    ? slots.map((slot) => `${slot}=${fileSlot(selection, slot)}`).join('|')
-    : ''
-  const of = `${places}#${level}#${who}`
-  const [found, setFound] = useState<{
-    of: string
-    stats: Poe2CalculatedStats
-    read: WishesOfPlaces['read']
-  } | null>(null)
+  const change = useOwnPieces((state) => state.change)
+  const isOther = useIsOther()
+  const who = `${level}|${useWho()}`
+  const { kept, again } = useMeasured()
+  const places = selection ? slots.map((slot) => fileSlot(selection, slot)).join('|') : ''
+  const keyOf = (place: string): string => `${stats && nameOf(stats)}|${place}|${change}|${isOther}`
   useEffect(() => {
     if (!stats || !places || level === null) {
       return
     }
-    let current = true
-    const readAll = async (): Promise<void> => {
-      let read: WishesOfPlaces['read'] = NO_PLACES
-      setFound({ of, stats, read })
-      for (const [slot, place] of places.split('|').map((one) => one.split('='))) {
-        const said = await ask(stats, place!, level, `${place}|${level}|${who}`).then(
-          (result) => (result.status === 'calculated' ? result.values : 'unknown'),
-          (error: unknown) => {
-            console.error('[poe2] what to look for was not read', error)
-            return 'unknown' as const
-          }
-        )
-        if (!current) {
-          return
-        }
-        read = new Map([...read, [slot as ItemSlot, said]])
-        setFound({ of, stats, read })
-      }
+    measureInTurn(
+      places.split('|').map((place) => ({
+        key: `${nameOf(stats)}|${place}|${change}|${isOther}`,
+        who,
+        ask: () => ask(stats, place, level, `${place}|${who}`),
+        isCurrent: () =>
+          useCalculated.getState().stats === stats && useOwnPieces.getState().change === change
+      }))
+    )
+  }, [stats, places, level, change, isOther, who, again])
+  const readOf = (slot: ItemSlot): WishesRead => {
+    if (level === null || !selection) {
+      return 'no-level'
     }
-    void readAll()
-    return () => {
-      current = false
-    }
-  }, [stats, places, level, who, of])
-  const read = found && found.of === of && found.stats === stats ? found.read : NO_PLACES
-  const canRead = slots.length > 0 && level !== null && (stats !== null || isWaiting)
-  return { read, isReading: canRead && read.size < slots.length }
+    return stats
+      ? (kept.get(keyOf(fileSlot(selection, slot)))?.said ?? 'calculating')
+      : isWaiting
+        ? 'calculating'
+        : 'unknown'
+  }
+  return new Map(slots.map((slot) => [slot, readOf(slot)]))
 }
 
 /** What to look for in the piece of one place. Nothing is calculated until it is opened. */
@@ -130,7 +123,9 @@ export function usePieceWishes(slot: ItemSlot, opened: boolean): WishesRead {
         setRead({ of: stats, key, wishes })
       }
     }
-    ask(stats, place, level, key).then(
+    const answer = ask(stats, place, level, key)
+    goesFirst(answer)
+    answer.then(
       (result) => show(result.status === 'calculated' ? result.values : 'unknown'),
       (error: unknown) => {
         console.error('[poe2] what to look for was not read', error)

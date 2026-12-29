@@ -86,7 +86,9 @@ export function gainWords(
   gain: Poe2WishGain,
   texts: Texts,
   words: Pick<GameWords, 'name'>,
-  own: Partial<Readonly<Record<StatId, number>>>
+  own: Partial<Readonly<Record<StatId, number>>>,
+  /** Joins names in the language of the app. */
+  list: (names: readonly string[]) => string
 ): GainWords {
   const { t, n } = texts
   const written = (value: number): string => n(value, Math.abs(value) < 10 ? 1 : 0)
@@ -125,6 +127,18 @@ export function gainWords(
     }
   }
   const [what] = gain.what
+  const resists = gain.what.filter((one) => RESISTS.includes(one))
+  if (resists.length > 1) {
+    const value = `${written(gain.by)}%`
+    const all = list(resists.map((one) => lower(t(one as 'fire'))))
+    return {
+      name: t('improveResistances', { what: all }),
+      value,
+      short: value,
+      why: t('improveResistances', { what: all }),
+      detail: null
+    }
+  }
   const isResistance = RESISTS.includes(what)
   const value =
     what === 'moveSpeed'

@@ -2,7 +2,7 @@ import type { ptImprove } from './pt-improve'
 
 export const enImprove: Record<keyof typeof ptImprove, string> = {
   improveWeakest: 'Your weakest piece',
-  improveOther: 'Another piece to change',
+  improveOther: 'Another piece',
   improveSwap: 'Change {piece}',
   improveBuy: 'Buy {piece}',
   improveWand: 'your wand',
@@ -25,8 +25,6 @@ export const enImprove: Record<keyof typeof ptImprove, string> = {
   improveCharm: 'your charm',
   improveHasNot: '{piece} has no {what}.',
   improveHasLittle: '{piece} is low on {what}.',
-  improveAsked: 'The build asks for {piece}.',
-  improveAskedShort: 'The build asks for another',
   improveLacks: 'Short of {what}',
   improveLittleDamage: 'Low damage',
   improveLittleLife: 'Low life',
@@ -52,14 +50,9 @@ export const enImprove: Record<keyof typeof ptImprove, string> = {
   improveAfter: 'After it',
   improveOthers: 'The others',
   improveReading: 'Measuring your pieces',
-  improveReadingText: 'The app tries what each one can gain at your level.',
   improveMeasuring: 'measuring…',
   improveNoPieces: 'Show your pieces',
-  improveNoPiecesText:
-    'In the game, put the mouse over each piece you wear and press Ctrl+C. The app says which to change first.',
   improveReadCopied: 'Turn Ctrl+C on',
-  improveNothing: 'Your pieces are up to date',
-  improveNothingText: 'Nothing to change at this stage. The next gain is in the tree.',
   improveTree: 'See the tree',
   improveMore: 'More options',
   improveMoney: 'Your money',
@@ -67,5 +60,57 @@ export const enImprove: Record<keyof typeof ptImprove, string> = {
   improveThen: 'With it',
   improveChanges: 'What changes for you',
   improveDoneTitle: 'All bought',
-  improveNextTitle: 'Look for {piece}'
+  improveNextTitle: 'Look for {piece}',
+  improveResistances: 'Resistance to {what}',
+  improveSideBySide: 'Side by side',
+  improveYours: 'Your pieces',
+  improveSold: 'Already sold',
+  improveWeakestKnown: 'The weakest of those you showed',
+  improveSoFar: 'What helps most so far',
+  improveAskedNow: 'The build asks for {piece}.',
+  improveReadingText:
+    'The app measures one at a time, and you can leave this tab. {n} of {all} done.',
+  improveStillMeasuring: 'Measuring the others: {n} of {all}.',
+  improveNoPiecesText:
+    'In the game, point at each piece you wear and press Ctrl+C. The app measures which ones are worth changing.',
+  improveNothing: 'Your pieces are up to date',
+  improveNothingText:
+    'They all give what the build asks for at this stage. The next gain is in the tree.',
+  improveNoGain: 'No change with a gain',
+  improveNoGainText: 'The app measured your pieces and found nothing that makes you better now.',
+  improveNotAll: 'Not everything was measured',
+  improveNotAllText: 'The app found no gain in what it measured, and the rest has no measure.',
+  improveFailed: 'The app did not measure',
+  improveFailedText:
+    'The engine did not answer about your pieces. This does not mean they are good.',
+  improveAgain: 'Measure again',
+  improveMissingTitle: 'Some pieces are missing',
+  improveMissingOne:
+    'The app does not know 1 piece: {places}. In the game, point at it and press Ctrl+C.',
+  improveMissingFew:
+    'The app does not know {n} pieces: {places}. In the game, point at each one and press Ctrl+C.',
+  improveMissingMany:
+    'The app does not know {n} pieces. In the game, point at each one and press Ctrl+C.',
+  improveOfSet: '{place} of set {n}',
+  improveOtherSet: 'The other set is missing',
+  improveOtherSetText:
+    'The build asks for another weapon in set {n}, and the app compares one set at a time.',
+  improveSeeSet: 'See set {n}',
+  improveOtherCharacter: 'This is another character',
+  improveOtherCharacterText:
+    'The pieces are of whoever is in the game, and the build on the screen is of another. The app only compares with the right build.',
+  improveOpenBuild: 'Open their build',
+  improveBringBuild: 'Bring their build',
+  improveWho: 'Nothing to change here',
+  improveWhoText:
+    'The app does not know yet whether the character in the game is the one of this build.',
+  improveNoGoal: 'The build names no pieces',
+  improveNoGoalText: 'Without them, the app has nothing to compare yours with.',
+  improveKeep: 'Keep {piece}',
+  improveNoMeasure: 'No measure for {piece}',
+  improveOnlyInHand: 'The engine only measures the weapons of the set in use.',
+  improveNoGainShort: 'No gain measured',
+  improveNoMeasureShort: 'The app did not measure it',
+  improveLookAsked: 'The build asks',
+  improveNextBlock: 'Your build changes {places} at level {level}.'
 }

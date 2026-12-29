@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react'
 import type { ItemKind } from '../../../../shared/poe2/build/item-kinds'
 import forge from '../assets/paintings/forge.webp'
 import { Engraving } from '../system/Engraving'
@@ -88,10 +89,20 @@ export function Showcase(props: {
   figure?: { drawing: React.ReactNode; kind: ItemKind | null }
   /** Its number, what to look for and the buttons. */
   children?: React.ReactNode
-  rest?: { title: string; note?: string | null; rows: React.ReactNode }
+  /** What happened, or what the app does not know: over the others, or here when there are none. */
+  note?: string | null
+  rest?: { title: string; rows: React.ReactNode }
+  /** What the person brought here from the corner: the keyboard comes along. */
+  picked?: string | null
   menu?: React.ReactNode
 }): React.JSX.Element {
-  const { above, title, ember, text, figure, children, rest, menu } = props
+  const { above, title, ember, text, figure, children, note, rest, picked, menu } = props
+  const next = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (picked) {
+      next.current?.focus({ preventScroll: true })
+    }
+  }, [picked])
   return (
     <div className="im">
       <PicturePlace side="all">
@@ -109,17 +120,29 @@ export function Showcase(props: {
           </div>
         ) : null}
       </div>
-      <div className="im-next" aria-live="polite">
+      <div
+        ref={next}
+        className="im-next"
+        role="group"
+        aria-label={[title, ember].filter(Boolean).join(' ')}
+        aria-live="polite"
+        tabIndex={-1}
+      >
         <ScreenTitle above={above} title={title} ember={ember}>
           {text ? <p>{text}</p> : null}
         </ScreenTitle>
         {children}
+        {note && !rest ? (
+          <p className="im-old" role="status">
+            {note}
+          </p>
+        ) : null}
       </div>
       {menu ? <div className="im-menu">{menu}</div> : null}
       {rest ? (
         <Leather className="im-rest" label={rest.title}>
           <h2>{rest.title}</h2>
-          {rest.note ? <p role="status">{rest.note}</p> : null}
+          {note ? <p role="status">{note}</p> : null}
           <div className="im-rows">
             <Rows label={rest.title}>{rest.rows}</Rows>
           </div>

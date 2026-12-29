@@ -1,7 +1,7 @@
 /** The tab What to improve while there is no list: the weakest piece first. */
 export const ptImprove = {
   improveWeakest: 'Sua peça mais fraca',
-  improveOther: 'Outra peça para trocar',
+  improveOther: 'Outra peça',
   improveSwap: 'Troque {piece}',
   improveBuy: 'Compre {piece}',
   improveWand: 'a varinha',
@@ -24,8 +24,6 @@ export const ptImprove = {
   improveCharm: 'o Charm',
   improveHasNot: '{piece} não tem {what}.',
   improveHasLittle: '{piece} tem pouco de {what}.',
-  improveAsked: 'A build pede {piece}.',
-  improveAskedShort: 'A build pede outra',
   improveLacks: 'Falta {what}',
   improveLittleDamage: 'Pouco dano',
   improveLittleLife: 'Pouca vida',
@@ -51,14 +49,9 @@ export const ptImprove = {
   improveAfter: 'Depois dela',
   improveOthers: 'As outras',
   improveReading: 'Medindo suas peças',
-  improveReadingText: 'O app testa o que cada uma pode ganhar no seu nível.',
   improveMeasuring: 'medindo…',
   improveNoPieces: 'Mostre suas peças',
-  improveNoPiecesText:
-    'No jogo, passe o mouse em cada peça que você usa e aperte Ctrl+C. O app diz qual trocar primeiro.',
   improveReadCopied: 'Ligar o Ctrl+C',
-  improveNothing: 'Suas peças estão em dia',
-  improveNothingText: 'Nada para trocar nesta etapa. O próximo ganho está na árvore.',
   improveTree: 'Ver a árvore',
   improveMore: 'Mais opções',
   improveMoney: 'Seu dinheiro',
@@ -66,5 +59,54 @@ export const ptImprove = {
   improveThen: 'Com ela',
   improveChanges: 'O que muda em você',
   improveDoneTitle: 'Tudo comprado',
-  improveNextTitle: 'Procure {piece}'
+  improveNextTitle: 'Procure {piece}',
+  improveResistances: 'Resistência a {what}',
+  improveSideBySide: 'Lado a lado',
+  improveYours: 'Suas peças',
+  improveSold: 'Já vendeu',
+  improveWeakestKnown: 'A mais fraca das que você mostrou',
+  improveSoFar: 'A que mais ajuda até agora',
+  improveAskedNow: 'A build pede {piece}.',
+  improveReadingText: 'O app mede uma por vez, e você pode sair desta aba. Já foram {n} de {all}.',
+  improveStillMeasuring: 'Medindo as outras: {n} de {all}.',
+  improveNoPiecesText:
+    'No jogo, passe o mouse em cada peça que você usa e aperte Ctrl+C. O app mede quais vale trocar.',
+  improveNothing: 'Suas peças estão em dia',
+  improveNothingText: 'Todas dão o que a build pede nesta etapa. O próximo ganho está na árvore.',
+  improveNoGain: 'Nenhuma troca com ganho',
+  improveNoGainText: 'O app mediu as suas peças e não achou o que melhore você agora.',
+  improveNotAll: 'Nem tudo foi medido',
+  improveNotAllText: 'O app não achou ganho no que mediu, e o resto está sem medida.',
+  improveFailed: 'O app não mediu',
+  improveFailedText:
+    'O motor não respondeu sobre as suas peças. Isto não quer dizer que elas estão boas.',
+  improveAgain: 'Medir de novo',
+  improveMissingTitle: 'Falta mostrar peças',
+  improveMissingOne:
+    'Falta 1 peça que o app não conhece: {places}. No jogo, passe o mouse nela e aperte Ctrl+C.',
+  improveMissingFew:
+    'Faltam {n} peças que o app não conhece: {places}. No jogo, passe o mouse em cada uma e aperte Ctrl+C.',
+  improveMissingMany:
+    'Faltam {n} peças que o app não conhece. No jogo, passe o mouse em cada uma e aperte Ctrl+C.',
+  improveOfSet: '{place} do conjunto {n}',
+  improveOtherSet: 'Falta o outro conjunto',
+  improveOtherSetText:
+    'A build pede outra arma no conjunto {n}, e o app compara um conjunto por vez.',
+  improveSeeSet: 'Ver o conjunto {n}',
+  improveOtherCharacter: 'É outro personagem',
+  improveOtherCharacterText:
+    'As peças são de quem está em jogo, e a build na tela é de outro. O app só compara com a build certa.',
+  improveOpenBuild: 'Abrir a build dele',
+  improveBringBuild: 'Trazer a build dele',
+  improveWho: 'Nada para trocar aqui',
+  improveWhoText: 'O app ainda não sabe se quem está em jogo é o personagem desta build.',
+  improveNoGoal: 'A build não diz as peças',
+  improveNoGoalText: 'Sem elas, o app não tem com o que comparar as suas.',
+  improveKeep: 'Fique com {piece}',
+  improveNoMeasure: 'Sem medida para {piece}',
+  improveOnlyInHand: 'O motor só mede as armas do conjunto em uso.',
+  improveNoGainShort: 'Sem ganho medido',
+  improveNoMeasureShort: 'O app não mediu',
+  improveLookAsked: 'A build pede',
+  improveNextBlock: 'Sua build troca {places} no nível {level}.'
 }

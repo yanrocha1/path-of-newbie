@@ -66,8 +66,6 @@ export const ptLeveling = {
   levelViews: 'Jeito de ver',
   levelViewRoad: 'Estrada',
   levelViewList: 'Lista',
-  levelViewRoadHint: 'Ver um ato por vez, na estrada',
-  levelViewListHint: 'Ver a campanha inteira, em lista',
   levelDoneOf: '{n} de {all} feitos',
   levelGems: 'Gemas',
   levelPieces: 'Peças',

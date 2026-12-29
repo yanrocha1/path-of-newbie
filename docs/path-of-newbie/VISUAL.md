@@ -2,7 +2,7 @@
 
 **A imagem manda.** Preto quente, letra creme e uma brasa só, no próximo passo. A pintura, a árvore e as peças são a parte grande da tela; o resto é quieto e quase sem caixa.
 
-Este guia basta para montar uma tela. As outras regras do projeto estão em [REGRAS.md](REGRAS.md); as fotos do desenho escolhido, em [visual/novo](visual/novo/LEIA.md). De **Faixa das telas** para baixo está o que cada tela faz. Quando a aparência de uma tela discordar desta primeira parte, vale esta parte.
+Este guia basta para montar uma tela. As outras regras do projeto estão em [REGRAS.md](REGRAS.md); as fotos do desenho escolhido, em [visual/novo](visual/novo/LEIA.md). De **Faixa das telas** para baixo está o que cada tela faz. Quando a aparência de uma tela discordar desta primeira parte, vale esta parte. As telas inteiras de hoje estão em `visual/inteiro` e `visual/telas`; foto de pasta numerada (`visual/040` a `visual/090`) mostra o que a peça diz, não a cor nem a letra de hoje.
 
 ## Onde está cada coisa
 
@@ -324,7 +324,7 @@ A primeira tela cabe inteira: o nome sobre a pintura da classe, os nove números
 - O número do suporte é o botão de marcar que já foi colocado. Marcar é opcional, e nada cobra. A lista nunca troca de lugar na frente da pessoa.
 - A ficha da gema diz a gema bruta de que ela precisa e, apagada, a família. Sem dado no jogo, não diz nada.
 
-![Build](visual/040/final/build-1440.webp)
+![Build](visual/inteiro/build.webp)
 ![As gemas em ordem](visual/062/gemas/onze-skills-1440.webp)
 ![Os três passos](visual/042/ultimos-valores/agora-1440.webp)
 ![Ver tudo](visual/042/ultimos-valores/agora-tudo-1440.webp)
@@ -394,7 +394,7 @@ Uma coisa grande de cada vez, sobre a pintura da forja (`shopping/Showcase.tsx`)
 - **Os três pontos** (`shopping/ShopMenu.tsx`) guardam o dinheiro que sobra, a conta das resistências, Montar minha lista e Últimos valores.
 
 ![O que melhorar, com a foto aprovada à esquerda](visual/telas/melhorar-1440.webp)
-![Navegador](visual/040/final/navegador-1440.webp)
+![Navegador](visual/inteiro/navegador.webp)
 
 ## Documentos
 
@@ -442,11 +442,11 @@ Sem o acompanhamento do jogo, o rótulo diz também a fase, e o convite para lig
 
 ![Jogando](visual/090/junta/ranking-em-jogando-1440.webp)
 ![O que mudou no nível](visual/042/subir-de-nivel/jogando-um-nivel-1440x900.webp)
-![Segunda tela](visual/040/final/segunda-tela-1440.webp)
-![Segunda tela com a conversa](visual/040/final/segunda-tela-com-conversa-1440.webp)
+![Segunda tela](visual/inteiro/segunda-tela.webp)
+![Segunda tela com a conversa](visual/inteiro/segunda-tela-com-conversa.webp)
 ![Segunda tela em pé](visual/040/final/segunda-tela-em-pe-1080.webp)
-![Janelinha](visual/042/peca-em-uso/janelinha-sem-campo-420.webp)
-![Janelinha com o item copiado](visual/042/peca-em-uso/janelinha-item-420.webp)
+![Janelinha](visual/inteiro/janelinha.webp)
+![Janelinha com o item copiado](visual/inteiro/janelinha-item.webp)
 
 A janelinha só mostra: a conversa é no app e, se a pessoa quiser, na segunda tela.
 
@@ -456,7 +456,7 @@ Ao copiar um item com o jogo na frente, um cartão aparece ao lado do cursor. El
 
 O lugar do valor já nasce com a altura final, com "vendo no site de trocas", e completa sem mover o resto.
 
-![Item com valor](visual/042/peca-em-uso/cartao-valor-escuro-1440.webp)
+![Item com valor](visual/inteiro/cartao-sobre-o-jogo.webp)
 ![Nada guardado ali](visual/042/peca-em-uso/cartao-novo-escuro-1440.webp)
 
 ### A peça em uso
@@ -560,12 +560,12 @@ Nos três pontos da aba O que melhorar, por cima dela: os dez últimos itens que
 
 ## Conversa
 
-![Conversa nova](visual/040/final/conversa-nova-1440.webp)
-![Conversa em andamento](visual/090/previsao/suggested-1440.webp)
-![Histórico](visual/040/final/historico-1440.webp)
-![Cartão de troca](visual/040/final/cartao-de-troca-800.webp)
-![Plano em passos](visual/040/final/plano-em-passos-480.webp)
-![Avisos e entrada na conta](visual/040/final/avisos-e-entrada-na-conta-602.webp)
+![Conversa nova](visual/inteiro/conversa-nova.webp)
+![Conversa em andamento](visual/inteiro/conversa.webp)
+![Histórico](visual/inteiro/historico.webp)
+![Cartão de troca](visual/inteiro/cartao-de-troca.webp)
+![Plano em passos](visual/inteiro/plano-em-passos.webp)
+![Avisos e entrada na conta](visual/inteiro/avisos-e-entrada.webp)
 
 ### Conversa solta (0.5)
 
@@ -609,8 +609,8 @@ O app guarda todas as builds da pessoa, até 20.
 - Se o jogo mostra outra classe e há build para ela, o app oferece a troca uma vez. Nunca troca sozinho.
 - O campo de escrever não diz se há spoilers: a escolha fica em Ajustes.
 
-![Lista de builds](visual/042/trocar-de-build/lista-1440.webp)
-![Conversa de outra build](visual/042/trocar-de-build/conversa-de-outra-1440.webp)
+![Lista de builds](visual/inteiro/minhas-builds.webp)
+![Conversa de outra build](visual/inteiro/qual-build.webp)
 
 ## Primeiro uso, build e Ajustes
 
@@ -625,22 +625,22 @@ O primeiro uso termina em **Tudo pronto para jogar**: uma chave por coisa, tudo 
 - Quem atualiza vê a mesma tela uma vez, só com o que está desligado. O que a pessoa desligou de propósito aparece, mas fica fora de "Ativar tudo".
 - Barrar a pessoa por algo desligado pede um botão que liga ali (`TurnOnHere`), nunca só o caminho até os Ajustes.
 
-![Primeiro uso](visual/090/junta2/primeiro-uso-1093.png)
-![Trazer build](visual/040/final/trazer-build-1440.webp)
-![Sem build](visual/040/final/sem-build-1440.webp)
-![Ajustes](visual/040/final/ajustes-1440.webp)
-![Perfil](visual/040/final/perfil-1440.webp)
-![Contas de IA](visual/090/antigravity/ajustes-1440.webp)
+![Primeiro uso](visual/inteiro/primeiro-uso.webp)
+![Trazer build](visual/inteiro/ordem-das-builds.webp)
+![Sem build](visual/inteiro/sem-build.webp)
+![Ajustes](visual/inteiro/ajustes.webp)
+![Perfil](visual/inteiro/perfil.webp)
+![Contas de IA](visual/inteiro/contas-de-ia.webp)
 
 **Relatar um problema** é o besouro ao lado da engrenagem. Um campo só, com Falar e Pôr foto embaixo, e um botão grande. As escolhas de build e conversa começam desligadas. Um ponto no besouro diz que um relato não saiu.
 
-![Relatar um problema](visual/090/junta/besourinho-com-foto-1440.webp)
+![Relatar um problema](visual/inteiro/relatar.webp)
 
 ## Versão nova
 
 O aviso fica com a conversa e muda no mesmo lugar: saiu, baixando, pronto, esperando o jogo fechar, instalando e falhou. Cada passo pede um clique.
 
-![Baixando](visual/042/atualizar/baixando-pt-1440.webp)
+![Baixando](visual/inteiro/versao-nova.webp)
 
 ## Movimento
 

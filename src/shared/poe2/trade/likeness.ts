@@ -93,28 +93,11 @@ const POINTS_FROM = 8
 /** What is over in one line pays for very little of what lacks in another. */
 const OVER = 1.05
 
-/** What only goes along with the rest: a few who have it too may just be asking for more. */
-const ALONG_TO = 2.5
-const ALONG_OF_MOST = 0.6
-const goesAlong = ({ worth }: LikePart, most: number): boolean =>
-  worth <= ALONG_TO && worth <= most * ALONG_OF_MOST
-
-/** Whether it has as much as the item of all that makes the price: what it asks is what the item could ask.
- *  `but` leaves out what only goes along. */
-export function isAsGood(
-  ad: AdValues,
-  like: Likeness,
-  query: TradeQuery,
-  but: 'nothing' | 'what goes along' = 'nothing'
-): boolean {
+/** Whether it has as much as the item of all that makes the price: what it asks is what the item could ask. */
+export function isAsGood(ad: AdValues, like: Likeness, query: TradeQuery): boolean {
   let [has, wanted] = [0, 0]
-  const compared = comparedOf(like)
-  const most = Math.max(...compared.map(({ worth }) => worth))
-  for (const part of compared) {
+  for (const part of comparedOf(like)) {
     const key = part.keys.find((one) => Object.hasOwn(ad, one))
-    if (but === 'what goes along' && goesAlong(part, most)) {
-      continue
-    }
     if (key === undefined && isAskedFor(query, part)) {
       continue
     }

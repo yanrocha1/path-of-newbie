@@ -25,13 +25,11 @@ const FIRST = 5
 const MOSTLY_ODD = 3
 const MANY_FOR_SALE = 20
 const NEXT_TO_NOTHING = 1
-/** With fewer of them than this near the first, each asks whatever it likes. */
-const MOST_AGREE = 0.6
 
 /** With the last of them this far, the cheapest are of who was in a hurry, or worse than the item. */
 export const FAR = 2
 /** With its ends further apart than this, a range says nothing. */
-export const TOO_WIDE = 3
+const TOO_WIDE = 3
 /** This far above a few that may be bait or lack something, what is asked says more than they do. */
 const FAR_FROM_FEW = 7
 
@@ -119,7 +117,6 @@ export function rangeOf(
 ): {
   readonly range: ListedRange
   readonly isAgreed: boolean
-  readonly isScattered: boolean
   readonly most: number
 } | null {
   const { total = listed.length, now = Date.now() } = about
@@ -188,7 +185,6 @@ export function rangeOf(
         ...(from === undefined && { scattered: true })
       },
       isAgreed: near.length > 1,
-      isScattered: true,
       most: (third * said.low) / (from ?? low)
     }
   }
@@ -239,11 +235,9 @@ export function rangeOf(
     }),
     ...(isGlut && { glut: true })
   }
-  const isScattered = near.length < (ads.length - begins) * MOST_AGREE
   return {
     range,
     isAgreed: near.length > 1,
-    isScattered,
     most: third * inMain
   }
 }

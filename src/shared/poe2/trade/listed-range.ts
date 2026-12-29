@@ -1,15 +1,6 @@
 import type { InCoin } from '../prices/coins'
 import type { PriceCurrency } from '../prices/price-file'
-import {
-  comparable,
-  FAR,
-  FEW,
-  IN_LINE,
-  rangeOf,
-  TOGETHER_OF_FEW,
-  TOO_WIDE,
-  type RateOf
-} from './asked-range'
+import { comparable, FAR, FEW, IN_LINE, rangeOf, TOGETHER_OF_FEW, type RateOf } from './asked-range'
 import { isAbove, isAsGood, isWorse, lackedByMost, likenessOf } from './likeness'
 import type { AboutListed, Listed, ListedRange } from './listed'
 import type { NotCompared } from './not-compared'
@@ -112,30 +103,6 @@ type FoundRange = {
 const sellersOf = (listed: readonly Listed[]): number =>
   new Set(listed.map((one) => one.seller ?? one)).size
 
-/** Seen in `four-pieces.json`: the seven with every line ask 50, 55, 80, 133 and up, and those without the
- *  Intelligence 18 to 30. It sold for 22. */
-const DREAMING = 1.6
-
-/** It is worth more than those that lack a little, and less than the few that lack nothing. */
-function between(range: ListedRange, least: number): ListedRange {
-  const { sale: _dreamt, low, also, ...rest } = range
-  const most = Math.min(low, least * TOO_WIDE)
-  return {
-    ...rest,
-    low: least,
-    high: most,
-    ...(also && {
-      also: also.map((one) => ({
-        ...one,
-        low: (one.low * least) / low,
-        high: (one.low * most) / low
-      }))
-    }),
-    trust: 'low',
-    why: 'spread'
-  }
-}
-
 function foundRange(
   listed: readonly Listed[],
   inExalted: RateOf,
@@ -157,25 +124,7 @@ function foundRange(
           total: Math.round((total * asGood.length) / listed.length)
         })
       : null
-  const almost =
-    like && query && sure
-      ? listed.filter(
-          ({ gives, from }) => gives && isAsGood(gives, like, from ?? query, 'what goes along')
-        )
-      : []
-  const without =
-    sellersOf(almost) >= FEW + sellersOf(asGood)
-      ? rangeOf(
-          almost.filter((one) => !asGood.includes(one)),
-          inExalted,
-          about
-        )
-      : null
   if (sure?.isAgreed) {
-    const least = without?.isAgreed && amountIn(without.range, sure.range.currency, inExalted)
-    if (least && sure.isScattered && sure.range.low > least * DREAMING) {
-      return { range: between(sure.range, least), of: almost, most: sure.most }
-    }
     if (like && query && isAbove(asGood, like, query)) {
       const { low, high } = sure.range
       return { ...sure, range: liftedTo(sure.range, Math.sqrt(low * high)), of: asGood }

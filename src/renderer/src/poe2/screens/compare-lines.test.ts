@@ -38,4 +38,38 @@ describe('compareLines', () => {
     ])
     expect(said(['1,5% de Vida'], ['1.8% de Vida'])).toEqual(['Vida: 1,5% > 1.8% better'])
   })
+
+  it('calls nothing better or worse when it cannot tell', () => {
+    for (const what of [
+      'increased Charges per use',
+      'increased Ignite Duration on you',
+      'increased Chaos Damage taken',
+      'increased Mana Cost of Skills',
+      'increased Attribute Requirements',
+      'reduced Movement Speed',
+      'increased Effect of Curses on you',
+      'of Damage taken from Mana before Life'
+    ]) {
+      const lines = said([`20% ${what}`], [`10% ${what}`])
+      expect(lines).toEqual([expect.stringMatching(/: 20% > 10% same$/)])
+    }
+    expect(said(['Enemies have 20% increased Attack Speed'], [])).toEqual([
+      'Enemies have … increased Attack Speed: 20% > 0 same'
+    ])
+  })
+
+  it('still tells what is surely better', () => {
+    for (const what of [
+      '+# to Level of all Chaos Spell Skills',
+      '+#% to all Elemental Resistances',
+      '+#% to Fire and Cold Resistances',
+      '#% increased Critical Hit Chance for Spells',
+      '#% increased Armour and Evasion',
+      'Vida máxima aumentada em #%',
+      '+#% de Resistência a Fogo'
+    ]) {
+      const [line] = said([what.replace('#', '2')], [what.replace('#', '3')])
+      expect(line).toMatch(/ better$/)
+    }
+  })
 })

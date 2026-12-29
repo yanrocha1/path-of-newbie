@@ -1,11 +1,9 @@
 import type { CompareLine } from '../system/Compare'
 import type { Turn } from '../system/Numbers'
+import { isBetterByMore } from './better-by-more'
 
 const NUMBER = /[+−-]?\d+(?:[.,]\d+)*%?/g
 const RANGE = /(\d[\d.,]*%?) (?:to|a) (\d[\d.,]*%?)/g
-/** More of these is not better, or nobody can tell: no arrow for them. */
-const NOT_BY_MORE =
-  /reduced|less|taken|requirement|cost|reserv|reduz|menos|sofrid|recebid|requisit|custo/i
 /** What only ties the number to its name. */
 const TIES = /^(?:(?:to|of|de|em|ao|à)\s+)+/i
 /** Left out of a name while nothing else in the two pieces has the same one. */
@@ -67,7 +65,7 @@ export function readLine(line: string): Read {
 
 function turnOf(name: string, before: number | null, after: number | null): Turn {
   const change = (after ?? 0) - (before ?? 0)
-  return change === 0 || NOT_BY_MORE.test(name) ? 'same' : change > 0 ? 'better' : 'worse'
+  return change === 0 || !isBetterByMore(name) ? 'same' : change > 0 ? 'better' : 'worse'
 }
 
 /** What two pieces give, line by line, by what each line is about. `words` say that a line without
@@ -109,7 +107,7 @@ export function compareLines(
       turn:
         own.amount === null
           ? 'same'
-          : turnOf(name, pair.before?.amount ?? null, pair.after?.amount ?? null)
+          : turnOf(own.name, pair.before?.amount ?? null, pair.after?.amount ?? null)
     }
   })
 }

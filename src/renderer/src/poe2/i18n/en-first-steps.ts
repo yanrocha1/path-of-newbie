@@ -133,6 +133,7 @@ export const enFirstSteps = {
     'OpenCode refused just now. It may be the free limit or a change in their service. Try later or use another AI.',
   freeModelLearns: 'What you write may be used to improve this model.',
   freeModelLearnsShort: 'may learn from what you write',
+  modelVersionLater: 'the version shows after the first answer',
   effortUsual: 'Standard',
   modelsLooking: 'Looking for the models…',
   modelsMissing:

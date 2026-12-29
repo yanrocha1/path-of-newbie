@@ -6,6 +6,7 @@ import {
 import type { ClaudeSession } from '../claude-structured-session-state'
 import { claudeSessionStateEndsTurn } from './claude-session-state-turn-over'
 import { isRootClaudeFrame } from './claude-turn-opening'
+import { noteClaudeAnswer } from '../../../poe2/claude-versions/told-by-claude'
 
 /** Fast routing reports precede this input and cannot vouch for its execution. */
 export function claudeExecutionObservations(session: ClaudeSession): Record<string, string> {
@@ -85,10 +86,15 @@ function observeClaudeModelFallback(
 export function observeClaudeFrameModels(
   session: ClaudeSession | null,
   frame: Record<string, unknown>,
-  initModel: string | null | undefined
+  init: { model: string | null } | null,
+  sessionId: string
 ): { model?: string; fallbackModel: string | undefined } | null {
-  const execution = observeClaudeExecutionModel(session, initModel)
+  const execution = observeClaudeExecutionModel(session, init?.model)
   const fallbackChanged = observeClaudeModelFallback(session, frame)
+  // poe2: the version an answer runs, for the names on the picker.
+  if (session && init?.model && isRootClaudeFrame(frame)) {
+    noteClaudeAnswer(sessionId, session, init.model, frame)
+  }
   return session && (execution || fallbackChanged)
     ? { ...execution, fallbackModel: claudeShownFallbackModel(session) }
     : null

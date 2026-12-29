@@ -254,7 +254,7 @@ export const minhaTela = defineFixture({
 - **Símbolos** de um traço fino, em `shell/icon-shapes.ts` e `shell/ItemIcon.tsx`.
 - **Moldura não imita material**: nada de pedra, metal, rebite ou borda dupla. O couro gravado é fundo, não moldura.
 - **Número desconhecido** é "não informado", nunca zero. Se a conta da build falhou, uma frase e "Tentar de novo" ficam no lugar dos números.
-- A Brasa (`shell/Ember`) é o mascote da espera e do vazio; `Moment` já a traz.
+- A Brasa (`shell/Ember`) é o desenho da espera e do vazio: a chama da vela dos bonequinhos, sem a vela, para se ler também a 16 px. `Moment` já a traz. São três quadros em `assets/brand/chama-1` a `3`, e com a animação desligada fica o do meio.
 - No notebook (1093 × 615) nada fica coberto, cortado ou espremido: o que não cabe rola. Funciona também com o Windows em 125% e 150%.
 
 ## Faixa das telas

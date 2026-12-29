@@ -1,3 +1,4 @@
+import path from 'node:path'
 import { BrowserWindow, ipcMain } from 'electron'
 import { POE2_ACCOUNTS_CHANNELS, type Poe2AccountAi } from '../../../shared/poe2/accounts'
 import type { ClaudeAccountService } from '../../claude-accounts/service'
@@ -7,9 +8,12 @@ import {
   withCodexHomeProcessLock
 } from '../../codex-cli/codex-home-process-lock'
 import { isOrcaAppWindowRenderer } from '../../ipc/renderer-requests/app-restart-request'
+import { getProfileUserDataPath } from '../../orca-profiles/profile-storage-paths'
 import type { Store } from '../../persistence/loading-store/store'
 import { claudeProgram, claudeStatusProgram, codexProgram } from '../sign-in/official-programs'
 import type { AntigravityAccount } from '../antigravity/account'
+import { keepClaudeVersions } from '../claude-versions/told-by-claude'
+import { claudeVersionsBook, type ClaudeVersionsBook } from '../claude-versions/versions-book'
 import { claudeAccountReader, codexAccountReader } from './account-reading'
 import { isOldAccount } from './old-accounts'
 import { personMark, type AccountOwner } from './person-mark'
@@ -63,30 +67,39 @@ function chatgptAccounts(codex: CodexAccountService, store: Store): AccountsOfAi
   }
 }
 
-function claudeAccountsOf(claude: ClaudeAccountService): AccountsOfAi {
+function claudeAccountsOf(
+  claude: ClaudeAccountService,
+  versions: ClaudeVersionsBook
+): AccountsOfAi {
   return {
     list: async () => {
       const { accounts, activeAccountId } = await claude.listAccounts()
+      const saved = await marked(
+        'claude',
+        accounts.flatMap((account) =>
+          account.home && account.managedAuthRuntime !== 'wsl'
+            ? [
+                {
+                  id: account.id,
+                  home: account.home,
+                  email: account.email || null,
+                  place: account.organizationUuid ?? null,
+                  nickname: account.displayName ?? null,
+                  needsSignIn: account.needsSignIn === true,
+                  old: isOldAccount(account.home),
+                  signedInAt: account.lastAuthenticatedAt
+                }
+              ]
+            : []
+        )
+      )
       return {
         activeId: activeAccountId,
-        accounts: await marked(
-          'claude',
-          accounts.flatMap((account) =>
-            account.home && account.managedAuthRuntime !== 'wsl'
-              ? [
-                  {
-                    id: account.id,
-                    home: account.home,
-                    email: account.email || null,
-                    place: account.organizationUuid ?? null,
-                    nickname: account.displayName ?? null,
-                    needsSignIn: account.needsSignIn === true,
-                    old: isOldAccount(account.home),
-                    signedInAt: account.lastAuthenticatedAt
-                  }
-                ]
-              : []
-          )
+        accounts: await Promise.all(
+          saved.map(async (account) => ({
+            ...account,
+            versions: await versions.of(account.person)
+          }))
         )
       }
     },
@@ -112,10 +125,12 @@ export function registerPoe2Accounts(
   store: Store,
   antigravity: AntigravityAccount
 ): void {
+  const versions = claudeVersionsBook(getProfileUserDataPath())
+  const claude = claudeAccountsOf(claudeAccounts, versions)
   const accounts = new Poe2Accounts(
     {
       chatgpt: chatgptAccounts(codexAccounts, store),
-      claude: claudeAccountsOf(claudeAccounts),
+      claude,
       gemini: antigravity.asAccounts()
     },
     (state) => {
@@ -126,6 +141,13 @@ export function registerPoe2Accounts(
       }
     }
   )
+  keepClaudeVersions({
+    book: versions,
+    whoIn: async (home) =>
+      (await claude.list()).accounts.find((account) => path.relative(account.home, home) === '')
+        ?.person ?? null,
+    changed: () => accounts.tell()
+  })
   // A sign-in or a name changed elsewhere arrives here too.
   store.onSettingsChanged((updates) => {
     if (ABOUT_ACCOUNTS.some((key) => key in updates)) {

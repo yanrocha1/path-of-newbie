@@ -82,13 +82,13 @@ const RULES: readonly Rule[] = [
   // All invented from here.
   [/amount recovered$|recovery rate$/, 1.1, /^flask$/],
   [/charge/, 1, /^(?:flask|charm)$/],
-  [/quantity of items found in map$/, 1.6, /^tablet$/],
-  [/pack size in map$|abyssal depths$/, 1.5, /^tablet$/],
-  [/rarity of items found in map$/, 1.2, /^tablet$/],
+  [/quantity of items found in map$/, 3, /^tablet$/],
+  [/pack size in map$|abyssal depths$/, 2.6, /^tablet$/],
+  [/rarity of items found in map$/, 2, /^tablet$/],
   [/gold found|experience gain/, 0.7, /^tablet$/],
-  [/honour resistance$/, 1.8, /^relic$/],
-  [/merchant prices$/, 1.7, /^relic$/],
-  [/movement speed$|maximum honour$/, 1.3, /^relic$/],
+  [/honour resistance$/, 3.2, /^relic$/],
+  [/sacred water|affliction$/, 1.4, /^relic$/],
+  [/movement speed$|maximum honour$/, 2, /^relic$/],
   // Seen: nobody pays for these.
   [
     /thorns|stun threshold|per enemy killed|light radius|attribute requirements|accuracy rating|duration/,
@@ -122,7 +122,7 @@ function along(curve: Curve, at: number): number {
   if (next === 0) {
     return curve[0][1]
   }
-  const [from, to] = next < 0 ? curve.slice(-2) : [curve[next - 1], curve[next]]
+  const [from, to] = next === -1 ? curve.slice(-2) : [curve[next - 1], curve[next]]
   return from[1] + ((at - from[0]) / (to[0] - from[0])) * (to[1] - from[1])
 }
 /** Seen, by the total of energy shield of the piece. Boots without what 30% of speed adds. */
@@ -182,7 +182,7 @@ const DAMAGE: Curve = [
   [1, 7.9]
 ]
 /** Invented: armour and evasion are asked for less than shield. */
-const NOT_SHIELD = 0.8
+const NOT_SHIELD = 1.1
 
 function ofTotals({ kind, numbers, tops }: Priced): number {
   const share = (name: string): number => (tops[name] ? (numbers[name] ?? 0) / tops[name] : 0)
@@ -201,7 +201,7 @@ function ofTotals({ kind, numbers, tops }: Priced): number {
 }
 
 const isInTotals = ({ shape }: PricedLine, tops: Priced['tops']): boolean =>
-  (tops.pdps || tops.es || tops.ar || tops.ev ? true : false) && IN_TOTALS.test(shape)
+  Boolean(tops.pdps || tops.es || tops.ar || tops.ev) && IN_TOTALS.test(shape)
 
 function gainOf(line: PricedLine, kind: string): number {
   if (line.isRare) {
@@ -214,20 +214,28 @@ function gainOf(line: PricedLine, kind: string): number {
   )
 }
 
+/** Whether people look for it in this kind of piece. */
+export const isWanted = (shape: string, kind: string, tops: Priced['tops']): boolean => {
+  const line = { shape, quality: 1, made: 'explicit', isRare: false } as const
+  return isInTotals(line, tops) || gainOf(line, kind) >= 0.9
+}
+
 const GOOD_GAIN = 0.5
 const GOOD_QUALITY = 0.75
 /** Seen: the price jumps with the second and the third right line. */
 const JUMP = 0.9
-const LOG_MOST = Math.log(150 * 353.9)
+const LOG_MOST = Math.log(400 * 353.9)
+/** Above this fewer can pay, and each line adds less. */
+const LOG_BENDS = 8.5
 
 function ofWaystone({ numbers }: Priced): number {
   const share = (name: string, most: number): number => Math.min(1.2, (numbers[name] ?? 0) / most)
   const tier = numbers.tier ?? 15
   const gives =
-    1.5 * share('map_packsize', 45) ** 2 +
-    1.5 * share('map_iir', 80) ** 2 +
-    1.2 * share('map_rare_monsters', 60) ** 2 +
-    0.8 * share('map_magic_monsters', 40) ** 2 +
+    2.6 * share('map_packsize', 45) ** 2 +
+    2.6 * share('map_iir', 80) ** 2 +
+    1.6 * share('map_rare_monsters', 60) ** 2 +
+    1.2 * share('map_magic_monsters', 40) ** 2 +
     0.4 * share('map_bonus', 120) ** 2
   return tier >= 15 ? gives : (gives * tier) / 30
 }
@@ -272,7 +280,8 @@ export function fairPrice(piece: Priced): { readonly price: number; readonly why
       ? 1
       : 0
   const sum = lines.reduce((all, { gives }) => all + gives, 0)
-  const log = total + sum + jump + sockets + name + room - (piece.isCorrupted ? 0.16 : 0)
+  const straight = total + sum + jump + sockets + name + room - (piece.isCorrupted ? 0.16 : 0)
+  const log = straight > LOG_BENDS ? LOG_BENDS + 0.55 * (straight - LOG_BENDS) : straight
   const why: Reason =
     log < 1.2
       ? 'nothing'

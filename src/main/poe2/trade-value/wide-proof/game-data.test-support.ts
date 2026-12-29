@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import portuguese from '../../item-language/data/portuguese.json'
-import { STAT_TEXTS } from '../price-proof/trade-stat-texts.test-support'
+import { STAT_LIST, STAT_TEXTS } from '../price-proof/trade-stat-texts.test-support'
 
 const DATA = join(import.meta.dirname, '../../../../../resources/pob-engine/pob/src/Data')
 const read = (name: string): string => readFileSync(join(DATA, name), 'utf8')
@@ -11,7 +11,7 @@ const strings = (lua: string): string[] =>
 /** What is between the braces of `key = { … }`. */
 function block(lua: string, key: string): string {
   const at = lua.indexOf(`${key} = {`)
-  if (at < 0) {
+  if (at === -1) {
     return ''
   }
   const from = lua.indexOf('{', at)
@@ -35,6 +35,8 @@ export type Mod = {
   readonly lines: readonly { readonly text: string; readonly stat: string }[]
   /** The same for all the tiers of one mod. */
   readonly family: string
+  /** The game never puts two of one group on a piece. */
+  readonly group: string
   readonly level: number
   readonly tags: readonly string[]
   readonly on: readonly (readonly [tag: string, weight: number])[]
@@ -47,29 +49,34 @@ export const shapeOf = (text: string): string =>
 
 const HOLE = /\{(\d)(:\+)?\}/g
 type Pair = readonly [said: string, english: string]
-/** The game's own Portuguese of each line, by the English shape. */
+/** The game's own Portuguese of each line, by the English shape. Some come with a number that never
+ *  changes, and only say that one line. */
 const LINES_PT = new Map<string, Pair>()
+const keyOf = (english: string): string => {
+  const isWhole =
+    (shapeOf(english.replaceAll(HOLE, '#')).match(/#/g)?.length ?? 0) ===
+    (english.match(HOLE)?.length ?? 0)
+  return isWhole ? shapeOf(english.replaceAll(HOLE, '#')) : english.replaceAll(HOLE, '#')
+}
+const pairOf = (text: string): Pair | undefined => LINES_PT.get(shapeOf(text)) ?? LINES_PT.get(text)
 for (const [said, english] of portuguese.lines) {
   if (typeof said === 'string' && typeof english === 'string') {
-    const key = shapeOf(english.replaceAll(HOLE, '#'))
-    LINES_PT.set(key, LINES_PT.get(key) ?? [said, english])
+    LINES_PT.set(keyOf(english), LINES_PT.get(keyOf(english)) ?? [said, english])
   }
 }
 /** From the lists the official site has in both languages: tablets, waystones and relics. */
 export const addPortuguese = (pairs: readonly Pair[]): void =>
-  pairs.forEach(([said, english]) =>
-    LINES_PT.set(shapeOf(english.replaceAll(HOLE, '#')), [said, english])
-  )
-export const hasPortuguese = (text: string): boolean => LINES_PT.has(shapeOf(text))
+  pairs.forEach(([said, english]) => LINES_PT.set(keyOf(english), [said, english]))
+export const hasPortuguese = (text: string): boolean => pairOf(text) !== undefined
 
 /** The line in Portuguese, with each number as `shown` has it, in the order of the English one. */
 export function inPortuguese(text: string, shown: readonly string[]): string {
-  const [said, english] = LINES_PT.get(shapeOf(text)) ?? [text, text]
+  const [said, english] = pairOf(text) ?? [text, text]
   const order = [...english.matchAll(HOLE)].map(([, at]) => at)
-  return said.replaceAll(
-    HOLE,
-    (_, at: string, plus?: string) => (plus ? '+' : '') + shown[order.indexOf(at)]
-  )
+  return said.replaceAll(HOLE, (_, at: string, plus?: string) => {
+    const number = shown[order.indexOf(at)]
+    return plus && !number.startsWith('-') ? `+${number}` : number
+  })
 }
 
 const first = (one: unknown): string => (Array.isArray(one) ? first(one[0]) : String(one))
@@ -133,6 +140,7 @@ function modsOf(file: ModFile): readonly Mod[] {
               affix: /affix = "([^"]*)"/.exec(body)?.[1] ?? '',
               lines,
               family: texts.map(shapeOf).join(' / '),
+              group: /group = "([^"]+)"/.exec(body)?.[1] ?? id,
               level: Number(/level = (\d+)/.exec(body)?.[1] ?? 0),
               tags: strings(block(body, 'modTags')),
               on: strings(block(body, 'weightKey')).map(
@@ -212,7 +220,7 @@ export type Unique = {
   }[]
 }
 const EXPLICIT = Map.groupBy(
-  [...STAT_TEXTS].filter(([id]) => id.startsWith('explicit.')),
+  STAT_LIST.filter(([id]) => id.startsWith('explicit.')),
   ([, said]) => shapeOf(said.replace(/ \(Local\)$/, ''))
 )
 const statOfUnique = (text: string, isLocal: boolean): string | null => {
@@ -233,7 +241,7 @@ export const UNIQUES: readonly Unique[] = readdirSync(join(DATA, 'Uniques'))
       const kind = BASES.find((one) => one.name === base)
       const many = Number(/^Implicits: (\d+)/m.exec(said)?.[1] ?? 0)
       const at = rest.findIndex((line) => line.startsWith('Implicits:'))
-      const own = (at < 0 ? rest : rest.slice(at + 1 + many)).filter(
+      const own = (at === -1 ? rest : rest.slice(at + 1 + many)).filter(
         (line) =>
           !/^(?:League|Requires|Source|Limited|LevelReq|Upgrade|Radius|Unreleased)/.test(line)
       )

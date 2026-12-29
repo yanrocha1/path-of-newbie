@@ -29,6 +29,8 @@ type Shown = {
   readonly set?: 1 | 2
   readonly whose?: 'own' | 'goal'
   readonly focus?: string
+  /** The person's attributes, open to be corrected. */
+  readonly attributes?: true
 }
 
 const monk = (story: Story, shown: Shown = {}): ReturnType<typeof defineFixture> => {
@@ -52,6 +54,13 @@ const monk = (story: Story, shown: Shown = {}): ReturnType<typeof defineFixture>
       // Without the hint, which would cover the pieces being compared.
       place?.blur()
       await pause()
+      if (shown.attributes) {
+        const line = document.querySelector<HTMLElement>('.own-attributes button')!
+        line.click()
+        await pause()
+        line.scrollIntoView({ block: 'center' })
+        await pause()
+      }
     },
     render: () => (
       <Full>
@@ -68,6 +77,7 @@ export const playingNothing = monk({ tab: 'playing' }, { pieces: NO_PIECES })
 export const playingEnglish = monk({ tab: 'playing', language: 'en' })
 export const playingGoalEnglish = monk({ tab: 'playing', language: 'en' }, { whose: 'goal' })
 export const build = monk({ tab: 'build' }, { focus: 'body' })
+export const buildAttributes = monk({ tab: 'build' }, { focus: 'body', attributes: true })
 export const buildGoal = monk({ tab: 'build' }, { whose: 'goal', focus: 'body' })
 export const buildGoalSecondSet = monk({ tab: 'build' }, { whose: 'goal', set: 2, focus: 'weapon' })
 export const buildNothing = monk({ tab: 'build' }, { pieces: NO_PIECES })

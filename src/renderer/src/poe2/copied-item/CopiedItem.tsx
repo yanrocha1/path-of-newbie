@@ -35,6 +35,7 @@ import { sayReasons } from './reason-words'
 import { Engraving } from '../system/Engraving'
 import { useItemArrives } from './use-item-arrives'
 import { useLossesBelow } from './use-losses-below'
+import { useCardInWords } from './card-in-words'
 
 export function Drawing({
   head,
@@ -161,7 +162,8 @@ function Found(props: {
   texts: Poe2Texts
   settle?: React.ReactNode
 }): React.JSX.Element {
-  const { card, texts, settle } = props
+  const { texts, settle } = props
+  const card = useCardInWords(props.card)
   const { t } = texts
   const { result } = card
   const ofJewel =

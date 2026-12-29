@@ -31,7 +31,11 @@ export function useOwnItems(weaponSet: WeaponSet): (slot: ItemSlot) => ShownItem
       const { text } = own
       if (text !== undefined) {
         return {
-          ...pieceShown({ t, words }, itemFromText(own.slot, text), { slotName, pointable: false }),
+          ...pieceShown({ t, words }, itemFromText(own.slot, text), {
+            slotName,
+            pointable: false,
+            mine: true
+          }),
           kind: own.kind,
           ...ownArt(own),
           ...(own.name === null && { name: t('copiedUnnamed'), shortName: t('copiedUnnamed') })

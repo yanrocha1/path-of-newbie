@@ -1,10 +1,12 @@
 import { useMemo, useRef, useState } from 'react'
-import { findAtlasPoints, type AtlasPackage } from '../../../../../shared/poe2/atlas'
+import { atlasWithin, findAtlasPoints, type AtlasPackage } from '../../../../../shared/poe2/atlas'
 import { useText } from '../../i18n/use-text'
 import { PointArt } from '../../map-room/PointArt'
 import { ThenList } from '../../map-room/ThenList'
 import { Field } from '../../system/Field'
 import { ListRow, Rows } from '../../system/Rows'
+import { usePoe2Preferences } from '../../preferences/preferences-store'
+import { useAtlasData } from '../atlas-data'
 import { AtlasNotices } from '../AtlasNotices'
 import { AtlasPartHead } from '../AtlasNextStep'
 import { RouteAsked } from '../RouteAsked'
@@ -80,7 +82,16 @@ function PointRows(
 function Found({ atlas, asked, onOpen, onSpot }: Ask & { asked: string }): React.JSX.Element {
   const { t } = useText()
   const { tree } = atlas
-  const found = useMemo(() => findAtlasPoints(tree, asked), [tree, asked])
+  const both = useAtlasData((state) => state.both)
+  const spoilers = usePoe2Preferences((state) => state.spoilers)
+  const twins = useMemo(
+    () =>
+      (both ? [both.en, both.pt] : [])
+        .flatMap((one) => atlasWithin(one, spoilers))
+        .filter(({ id }) => id === tree.id),
+    [both, spoilers, tree.id]
+  )
+  const found = useMemo(() => findAtlasPoints(tree, asked, twins), [tree, asked, twins])
   const more = found.length - FOUND
   const hides = Object.values(tree.nodes).some((node) => node.hides)
   return (

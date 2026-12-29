@@ -109,7 +109,7 @@ export function PlayingPanel(
   const { view, texts, act, tree, art, copied, fallen } = props
   const { t } = texts
   const part = { view, texts, act }
-  const words = useWordsIn(view.gameLanguage)
+  const words = useWordsIn(view.gameLanguage, view.gameTexts)
   const data = useMemo(
     (): PlayingTreeData | null | undefined =>
       tree && { shown: inGameWords(tree, words), english: tree, art, words },

@@ -14,7 +14,8 @@ export const enReadyToPlay: Record<keyof typeof ptReadyToPlay, string> = {
   readyValue:
     'Says what the item is worth. Only the item goes to the official site, never your account.',
   readyFilter: 'Highlights what your build needs. Makes only the app’s file; yours stays as it is.',
-  readyPictures: 'Gems and items in the game’s art, downloaded from the official site when shown.',
+  readyPictures:
+    'Gems and items in the game’s art, downloaded from the official site or the PoE2 Wiki when shown.',
   readyFilterHow: 'In the game, choose it just once: Options > Game > Item Filter > {name}.',
   readyFilterOver:
     'On top of your {under}. In the game, once: Options > Game > Item Filter > {name}.',

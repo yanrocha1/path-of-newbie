@@ -10,6 +10,7 @@ import { Drawing } from './CopiedItem'
 import { askOfCopied, closeCopied } from './copied-item-store'
 import { sayCard } from './kept-words'
 import { useItemArrives } from './use-item-arrives'
+import { useCardInWords } from './card-in-words'
 
 /** Without a word beside the number, where even the name has little room. */
 function bareValue(card: CopiedItemCard, texts: Poe2Texts): string | null {
@@ -58,7 +59,7 @@ export function CopiedLine(props: {
   const texts = useText()
   const { t } = texts
   const { name, base } = card.head.said ?? card.head
-  const said = sayCard(card, texts)
+  const said = sayCard(useCardInWords(card), texts)
   const root = useRef<HTMLElement>(null)
   useItemArrives(root, { id: card.id, tone: said?.tone ?? null })
   const answer = said?.answer ?? t('copiedLooking')

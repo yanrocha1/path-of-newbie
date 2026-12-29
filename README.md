@@ -129,6 +129,7 @@ The project documents are in Portuguese for now:
 - [Orca](https://github.com/stablyai/orca) v1.4.309, by Lovecast Inc. This app is a fork of it.
 - [Path of Building Community for PoE 2](https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2), the engine behind every number.
 - [NeverSink's filter](https://github.com/NeverSinkDev/NeverSink-Filter-for-PoE2), the base of the item filter.
+- [PoE2 Wiki](https://www.poe2wiki.net), where some of the game's pictures come from. The art belongs to Grinding Gear Games.
 
 Everything else we use is in [CREDITS](CREDITS.md).
 

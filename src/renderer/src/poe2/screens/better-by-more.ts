@@ -69,8 +69,7 @@ const PORTUGUESE: Words = {
   and: ', | e (?:à |ao |a |às |aos )?',
   lines: (things) => [
     `(?:a |para |de )?${things}${COM}(?: aumentad[ao]s? em …| por segundo|: …)?`,
-    // The two numbers are out of the name.
-    `adiciona de de ${DANO}${COM}`,
+    `adiciona ${DANO}${COM}`,
     `lacaios (?:têm|causam) (?:[ao] )?${things} aumentad[ao]s? em …`,
     '(?:ganha|concede) … de (?:vida|mana) por inimigo (?:morto|atingido)(?: com ataques)?',
     'regenera … (?:de|da|do) (?:vida|mana)(?: máxim[ao])? por segundo',

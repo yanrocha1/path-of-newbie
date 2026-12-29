@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client'
 import type { GlanceView, Poe2GlanceApi } from '../../../../shared/poe2/windows/glance'
 import { useGlance } from './use-glance'
 import '../styles/every-look-glance.css'
+import { followWindowCopy } from '../preferences/preferences-store'
 
 declare global {
   // Set by src/preload/poe2-glance.ts, only in these windows.
@@ -27,6 +28,7 @@ async function viewHere(): Promise<(view: GlanceView) => React.JSX.Element | nul
 }
 
 async function start(root: HTMLElement): Promise<void> {
+  followWindowCopy()
   const View = await viewHere()
   function Glance(): React.JSX.Element | null {
     const view = useGlance()

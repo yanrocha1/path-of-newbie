@@ -45,10 +45,12 @@ export type SaidReason = {
 /** One kept by an older version of the app may be only a name: it is not said. */
 const isSaid = (reason: CopiedReason): boolean => reason.is !== 'gives' || hasNumber(reason)
 
+type ReasonWords = Pick<GameWords, 'name' | 'line'>
+
 export const sayReasons = (
   reasons: readonly CopiedReason[],
   texts: Poe2Texts,
-  words: Pick<GameWords, 'name'> = ENGLISH_WORDS
+  words: ReasonWords = ENGLISH_WORDS
 ): readonly SaidReason[] => reasons.filter(isSaid).map((one) => sayReason(one, texts, words))
 
 type NumberReason = Extract<CopiedReason, { is: 'number' }>
@@ -57,7 +59,7 @@ type NumberReason = Extract<CopiedReason, { is: 'number' }>
 function labelOf(
   { what, minion, skill }: NumberReason,
   { t }: Poe2Texts,
-  words: Pick<GameWords, 'name'>
+  words: ReasonWords
 ): string {
   if (skill) {
     return t(minion ? 'numbersSkillMinion' : 'numbersSkill', { skill: words.name('gems', skill) })
@@ -66,11 +68,7 @@ function labelOf(
   return minion ? t('swapOfMinion', { what: label }) : label
 }
 
-function sayReason(
-  reason: CopiedReason,
-  texts: Poe2Texts,
-  words: Pick<GameWords, 'name'>
-): SaidReason {
+function sayReason(reason: CopiedReason, texts: Poe2Texts, words: ReasonWords): SaidReason {
   const { t, n } = texts
   switch (reason.is) {
     case 'number': {
@@ -149,7 +147,7 @@ function sayReason(
     case 'mod':
       return {
         icon: reason.plain ? 'list' : 'accept',
-        label: reason.line,
+        label: words.line(reason.line),
         before: null,
         after: null,
         change: null

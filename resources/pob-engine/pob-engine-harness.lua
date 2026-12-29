@@ -550,6 +550,8 @@ local function extractCalculatedStats(build)
 			reqStr = numOrNil(o.ReqStr),
 			reqDex = numOrNil(o.ReqDex),
 			reqInt = numOrNil(o.ReqInt),
+			-- poe2: the most each one can be with the points nobody told of, while what the other two are asked holds.
+			most = attributeFit.most(o),
 		},
 		resistances = {
 			fire = resistBlock(o, "Fire"),
@@ -811,6 +813,7 @@ local function simulate(build, change, isCalculated)
 		change()
 		build.buildFlag = build.buildFlag or not isCalculated
 		if build.buildFlag then nextFrame() end
+		attributeFit.again(build)
 	end)
 	if not ok then
 		restoreSnapshot(build, snapshot)
@@ -818,6 +821,250 @@ local function simulate(build, change, isCalculated)
 	end
 	state.undoStack[#state.undoStack + 1] = snapshot
 	return buildSnapshot(build)
+end
+
+-- poe2: a point of "+5 to any attribute" whose choice nobody told counts as nothing in PoB. Who wears a piece has
+-- shown the game what it asks, so these points go where all that is worn and used is met. It is an estimate: only
+-- the nodes marked here are ever moved, and never one the file or the person chose.
+-- Not a local: this file already has all the ones Lua allows.
+attributeFit = {}
+do
+local FIT_NAMES = { Str = "Strength", Dex = "Dexterity", Int = "Intelligence" }
+local FIT_ORDER = { "Str", "Dex", "Int" }
+local FIT_SOURCE = "poe2:attributes"
+
+local function unsaidNodes(build, counted)
+	local found = {}
+	for id, node in pairs(build.spec.allocNodes) do
+		local chosen = build.spec.hashOverrides[id]
+		if node.isAttribute and (not chosen or chosen.poe2Guess) and not counted[id] then found[#found + 1] = id end
+	end
+	table.sort(found)
+	return found
+end
+
+local function guessNodes(build, ids, split)
+	local spec, isChanged, at = build.spec, false, 0
+	local wanted = {}
+	for _, attr in ipairs(FIT_ORDER) do
+		for _ = 1, split[attr] or 0 do
+			at = at + 1
+			if ids[at] then wanted[ids[at]] = FIT_NAMES[attr] end
+		end
+	end
+	for id, chosen in pairs(spec.hashOverrides) do
+		if chosen.poe2Guess and not wanted[id] then
+			spec.hashOverrides[id], isChanged = nil, true
+			if spec.nodes[id] then spec:ReplaceNode(spec.nodes[id], spec.tree.nodes[id]) end
+		end
+	end
+	for id, name in pairs(wanted) do
+		local chosen = spec.hashOverrides[id]
+		if not chosen or chosen.dn ~= name then
+			spec:SwitchAttributeNode(id, spec:GetAttributeIndexForNodeId(id, name))
+			if spec.hashOverrides[id] then spec.hashOverrides[id].poe2Guess = true end
+			isChanged = true
+		end
+	end
+	if isChanged then spec:BuildAllDependsAndPaths() end
+	return isChanged
+end
+
+-- What the person has beyond what the app can add up. PoB forgets it when the settings are read again.
+local function addBeyond(build, more)
+	local list = build.configTab.modList
+	for index = #list, 1, -1 do
+		if list[index].source == FIT_SOURCE then table.remove(list, index) end
+	end
+	for _, attr in ipairs(FIT_ORDER) do
+		if (more[attr] or 0) ~= 0 then list:NewMod(attr, "BASE", more[attr], FIT_SOURCE) end
+	end
+end
+
+-- The most each attribute is asked, with the pieces of the other set of weapons too. And only by the pieces: a gem
+-- of the build proves nothing of the person.
+local function askedOf(build, others)
+	local out, env = build.calcsTab.mainOutput, build.calcsTab.mainEnv
+	local asked, byPieces = {}, {}
+	for _, attr in ipairs(FIT_ORDER) do
+		asked[attr], byPieces[attr] = numOrNil(out["Req" .. attr]) or 0, 0
+		for _, one in ipairs(env.requirementsTableItems or {}) do
+			byPieces[attr] = math.max(byPieces[attr], numOrNil(out[attr .. "RequirementsOn" .. tostring(one.sourceSlot)]) or 0)
+		end
+		-- What something else meets for a piece is not in the whole.
+		byPieces[attr] = math.min(byPieces[attr], asked[attr])
+	end
+	if env.modDB:Flag(nil, "IgnoreAttributeRequirements") then return asked, byPieces end
+	for _, raw in ipairs(others) do
+		local isRead, item = pcall(function() return new("Item"):Item(raw) end)
+		local need = isRead and item and item.base and item.requirements
+		if need then
+			local times = numOrNil(item.base.weapon and out.GlobalWeaponAttributeRequirements or out.GlobalItemAttributeRequirements) or 1
+			for _, attr in ipairs(FIT_ORDER) do
+				local by = math.floor((need[attr:lower() .. "Mod"] or 0) * times)
+				asked[attr], byPieces[attr] = math.max(asked[attr], by), math.max(byPieces[attr], by)
+			end
+		end
+	end
+	return asked, byPieces
+end
+
+-- How many points go to each one: first what is asked, the smallest need first so that the most are met, and
+-- what is left where there is the least to spare. `first`: what is asked before all the rest.
+local function splitPoints(count, has, asked, each, first)
+	local split = { Str = 0, Dex = 0, Int = 0 }
+	for _, wants in ipairs(first and { first, asked } or { asked }) do
+		local order = {}
+		for _, attr in ipairs(FIT_ORDER) do
+			order[#order + 1] = { attr = attr, need = math.max(0, math.ceil((wants[attr] - has[attr]) / each[attr] - 1e-6) - split[attr]) }
+		end
+		table.sort(order, function(a, b)
+			if a.need ~= b.need then return a.need < b.need end
+			return a.attr < b.attr
+		end)
+		for _, one in ipairs(order) do
+			local give = math.min(count, one.need)
+			split[one.attr], count = split[one.attr] + give, count - give
+		end
+	end
+	local wanted = {}
+	for _, attr in ipairs(FIT_ORDER) do
+		if asked[attr] > 0 then wanted[#wanted + 1] = attr end
+	end
+	if #wanted == 0 then wanted = FIT_ORDER end
+	for _ = 1, count do
+		local least
+		for _, attr in ipairs(wanted) do
+			local spare = has[attr] + split[attr] * each[attr] - asked[attr]
+			if not least or spare < least.spare then least = { attr = attr, spare = spare } end
+		end
+		split[least.attr] = split[least.attr] + 1
+	end
+	return split
+end
+
+-- `isWorn`: the pieces on are on the person, so what they ask is met whatever the app could add up. `beyond`: how much
+-- the person's own numbers, read in the game, were over what the app adds up, with the points of `counted` in it.
+local function fitAttributes(build, opts)
+	local function frame()
+		build.buildFlag = true
+		nextFrame()
+	end
+	local counted = {}
+	for _, id in ipairs(opts.counted or {}) do counted[id] = true end
+	local arePiecesFirst = opts.isWorn or opts.arePiecesFirst
+	state.fit = { others = opts.others, counted = opts.counted, arePiecesFirst = arePiecesFirst }
+	local free = unsaidNodes(build, counted)
+	local isBare = guessNodes(build, {}, {})
+	if opts.isWorn or opts.beyond then addBeyond(build, {}) end
+	if isBare or opts.isWorn or opts.beyond then frame() end
+	local has, each, fixed = {}, {}, {}
+	local out, modDB = build.calcsTab.mainOutput, build.calcsTab.mainEnv.modDB
+	for _, attr in ipairs(FIT_ORDER) do
+		local times = calcLib.mod(modDB, nil, attr)
+		fixed[attr:lower()] = numOrNil(out[attr]) or 0
+		has[attr] = fixed[attr:lower()] + (opts.beyond and opts.beyond[attr:lower()] or 0)
+		each[attr] = math.max(0.01, 5 * times)
+	end
+	local asked, byPieces = askedOf(build, opts.others or {})
+	local split = splitPoints(#free, has, asked, each, arePiecesFirst and byPieces or nil)
+	local isMoved = guessNodes(build, free, split)
+	local more, isMore = {}, false
+	for _, attr in ipairs(FIT_ORDER) do
+		local by = opts.beyond and opts.beyond[attr:lower()] or 0
+		local short = opts.isWorn and math.max(0, byPieces[attr] - has[attr] - split[attr] * each[attr]) or 0
+		more[attr] = (by + short) * 5 / each[attr]
+		if short > 0 then more[attr] = math.ceil(more[attr]) end
+		isMore = isMore or more[attr] ~= 0
+	end
+	if isMore then addBeyond(build, more) end
+	if isMoved or isMore then frame() end
+	-- What a gem goes on missing is no reason to place the points again at each swap.
+	state.fit.missing = {}
+	for _, attr in ipairs(FIT_ORDER) do
+		local now = build.calcsTab.mainOutput
+		state.fit.missing[attr] = arePiecesFirst and math.max(0, (numOrNil(now["Req" .. attr]) or 0) - (numOrNil(now[attr]) or 0)) or 0
+	end
+	return { free = #free, fixed = fixed }
+end
+
+-- What is short after the points nobody told of go where they are needed most.
+local function shortAttributes(out)
+	local build = state.build
+	local short, spare, need, points = {}, {}, 0, 0
+	for _, attr in ipairs(FIT_ORDER) do
+		spare[attr] = (numOrNil(out[attr]) or 0) - (numOrNil(out["Req" .. attr]) or 0)
+		short[attr] = math.max(0, -spare[attr])
+		need = need + short[attr]
+	end
+	if need == 0 or not build then return short end
+	local guessed = { Str = 0, Dex = 0, Int = 0 }
+	for id, chosen in pairs(build.spec.hashOverrides) do
+		if chosen.poe2Guess and build.spec.allocNodes[id] then
+			for attr, name in pairs(FIT_NAMES) do
+				if chosen.dn == name then guessed[attr] = guessed[attr] + 1 end
+			end
+		end
+	end
+	for _, attr in ipairs(FIT_ORDER) do
+		points = points + math.min(guessed[attr], math.max(0, math.floor(spare[attr] / 5)))
+	end
+	local order = { "Str", "Dex", "Int" }
+	table.sort(order, function(a, b)
+		if short[a] ~= short[b] then return short[a] < short[b] end
+		return a < b
+	end)
+	for _, attr in ipairs(order) do
+		local give = math.min(points, math.ceil(short[attr] / 5))
+		points, short[attr] = points - give, math.max(0, short[attr] - 5 * give)
+	end
+	return short
+end
+-- A swap asks for something else: the points nobody told of may be where it needs them. What the person has beyond
+-- the sum stays as it is, so a new piece is only missing what no way of placing the points reaches.
+local function fitAgain(build)
+	local out, fit = build.calcsTab.mainOutput, state.fit or {}
+	local isShort = false
+	for _, attr in ipairs(FIT_ORDER) do
+		isShort = isShort or (numOrNil(out["Req" .. attr]) or 0) - (numOrNil(out[attr]) or 0) > (fit.missing and fit.missing[attr] or 0)
+	end
+	if not isShort then return end
+	for id, chosen in pairs(build.spec.hashOverrides) do
+		if chosen.poe2Guess and build.spec.allocNodes[id] then
+			local found = fitAttributes(build, fit)
+			-- It was only a try: what the person is missing is still what it was.
+			state.fit = fit
+			return found
+		end
+	end
+end
+
+-- The most each one can be, moving the guessed points and leaving the other two with what they are asked.
+local function mostOf(out)
+	local build, guessed, all = state.build, { Str = 0, Dex = 0, Int = 0 }, 0
+	for id, chosen in pairs(build and build.spec.hashOverrides or {}) do
+		if chosen.poe2Guess and build.spec.allocNodes[id] then
+			for attr, name in pairs(FIT_NAMES) do
+				if chosen.dn == name then guessed[attr], all = guessed[attr] + 1, all + 1 end
+			end
+		end
+	end
+	local most = {}
+	for _, attr in ipairs(FIT_ORDER) do
+		local has, free = numOrNil(out[attr]), all
+		for _, other in ipairs(FIT_ORDER) do
+			if other ~= attr then
+				local bare = (numOrNil(out[other]) or 0) - 5 * guessed[other]
+				free = free - math.max(0, math.ceil(((numOrNil(out["Req" .. other]) or 0) - bare) / 5))
+			end
+		end
+		most[attr:lower()] = has and math.max(has, has + 5 * (free - guessed[attr])) or nil
+	end
+	return most
+end
+
+attributeFit.again, attributeFit.most = fitAgain, mostOf
+attributeFit.unsaid, attributeFit.apply, attributeFit.short = unsaidNodes, fitAttributes, shortAttributes
 end
 
 function api_select_phase(jsonPayload)
@@ -861,6 +1108,8 @@ function api_select_phase(jsonPayload)
 			build.buildFlag = true
 			nextFrame()
 		end
+		state.fit = nil
+		if #attributeFit.unsaid(build, {}) > 0 then attributeFit.apply(build, {}) end
 		return buildSnapshot(build)
 	end)
 	return toJson(ok and res or { ok = false, error = tostring(res) })
@@ -925,6 +1174,18 @@ function api_swap_items(jsonPayload)
 			build.buildFlag = chosen() ~= before
 		end, true)
 		snapshot.unread = unread
+		return snapshot
+	end)
+	return toJson(ok and res or { ok = false, error = tostring(res) })
+end
+
+-- poe2: once the person's own pieces are on. It stays until a stage is chosen again.
+function api_fit_attributes(jsonPayload)
+	local ok, res = pcall(function()
+		local build = assert(state.build, "build nao carregada")
+		local found = attributeFit.apply(build, dkjson.decode(jsonPayload) or {})
+		local snapshot = buildSnapshot(build)
+		snapshot.fit = found
 		return snapshot
 	end)
 	return toJson(ok and res or { ok = false, error = tostring(res) })
@@ -1436,6 +1697,7 @@ end
 local function readOutput(out)
 	local minion = out.Minion
 	local own, sum = minion or out, numOrNil(out.FullDPS)
+	local short = attributeFit.short(out)
 	local watched = {}
 	watch(watched, out, "")
 	if minion then watch(watched, minion, "Minion.") end
@@ -1453,9 +1715,9 @@ local function readOutput(out)
 		-- O que a build pede, mesmo o que nao cabe: `SpiritReserved` para no que a pessoa tem.
 		spiritUsed = (numOrNil(out.Spirit) or 0) - (numOrNil(out.SpiritUnreserved) or 0),
 		spirit = math.max(0, -(numOrNil(out.SpiritUnreserved) or 0)),
-		str = math.max(0, (numOrNil(out.ReqStr) or 0) - (numOrNil(out.Str) or 0)),
-		dex = math.max(0, (numOrNil(out.ReqDex) or 0) - (numOrNil(out.Dex) or 0)),
-		int = math.max(0, (numOrNil(out.ReqInt) or 0) - (numOrNil(out.Int) or 0)),
+		str = short.Str,
+		dex = short.Dex,
+		int = short.Int,
 		spare = {
 			spirit = numOrNil(out.SpiritUnreserved) or 0,
 			str = (numOrNil(out.Str) or 0) - (numOrNil(out.ReqStr) or 0),

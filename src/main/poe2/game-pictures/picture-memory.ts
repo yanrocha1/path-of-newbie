@@ -8,6 +8,8 @@ export type PictureMemory = {
   on: boolean
   /** When the site refused; null when it did not. */
   stoppedAt: number | null
+  /** The same of the PoE2 Wiki, which is nobody else's fault. */
+  wikiStoppedAt: number | null
   /** When each address last did not come. */
   failed: Record<string, number>
 }
@@ -20,6 +22,7 @@ export async function readPictureMemory(folder: string): Promise<PictureMemory> 
     return {
       on: saved?.on === true,
       stoppedAt: typeof saved?.stoppedAt === 'number' ? saved.stoppedAt : null,
+      wikiStoppedAt: typeof saved?.wikiStoppedAt === 'number' ? saved.wikiStoppedAt : null,
       failed: Object.fromEntries(
         Object.entries(saved?.failed ?? {}).filter(([, at]) => typeof at === 'number')
       )
@@ -27,7 +30,7 @@ export async function readPictureMemory(folder: string): Promise<PictureMemory> 
   } catch (error) {
     // Damaged, it may be of somebody who wants none.
     const on = (error as NodeJS.ErrnoException).code === 'ENOENT'
-    return { on, stoppedAt: null, failed: {} }
+    return { on, stoppedAt: null, wikiStoppedAt: null, failed: {} }
   }
 }
 

@@ -225,5 +225,15 @@ export const enLive: Record<keyof typeof ptLive, string> = {
   slotCharm3: 'Charm 3',
   slotJewel: 'Jewel socket',
   liveLegendHas: 'Yours',
-  liveLegend: 'Missing'
+  liveLegend: 'Missing',
+  attributesYours: 'Your attributes: {str} Strength, {dex} Dexterity, {int} Intelligence',
+  attributesLack: 'Missing for the gems of the build: {what}.',
+  attributesLackOne: '{by} {name}',
+  attributesEstimate: 'an estimate',
+  attributesSaid: 'from what you typed',
+  attributesWhere:
+    'The game shows the three numbers on the character panel, C key. They hold until the tree or the pieces change; then the app adds the difference.',
+  attributesKeep: 'Use these numbers',
+  attributesForget: 'Back to the estimate',
+  attributesFailed: 'It could not be kept now. Try again in a moment.'
 }

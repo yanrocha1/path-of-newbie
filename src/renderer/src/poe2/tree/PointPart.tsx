@@ -44,7 +44,6 @@ export function PointPart(props: {
         title={titleOf(point)}
         next={isNext}
       />
-      {/* The effects are the game's own words, in the game's language. */}
       <ul className="mr-gives">
         {point.node.stats.map((line, index) => (
           <li key={index}>{line}</li>

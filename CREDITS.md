@@ -68,7 +68,7 @@ A parte feita para o Path of Newbie é de yanrocha1 e gabrielaguiar96, com a lic
 - **Repositório:** https://github.com/Kvan7/Exiled-Exchange-2
 - **Licença:** MIT License.
 - Utilizado para saber como o jogo em português escreve o que fica em volta dos mods de um item copiado (`src/shared/poe2/copied-item/portuguese-words.ts`): só as palavras do jogo, sem código.
-- **Endereços das imagens:** `src/main/poe2/game-pictures/data/pictures.json` diz onde o site oficial do jogo tem a imagem de cada gema, base e único (`config/scripts/poe2/generate-game-pictures.mjs`, da lista `items.ndjson` do projeto; os do que empilha vêm da lista pública do site de trocas, em `site-static-list.json`). Esse arquivo só tem endereços. As poucas imagens que vêm no app estão na parte 5 do [NOTICE](./NOTICE).
+- **Endereços das imagens:** `src/main/poe2/game-pictures/data/pictures.json` diz onde o site oficial do jogo tem a imagem de cada gema, base e único (`config/scripts/poe2/generate-game-pictures.mjs`, da lista `items.ndjson` do projeto; os do que empilha vêm da lista pública do site de trocas, em `site-static-list.json`). O que essa lista não tem foi achado à mão (`docs/path-of-newbie/dados/fotos-achadas.json`) e parte vem da PoE2 Wiki (https://www.poe2wiki.net), só quando o site oficial não tem. A arte é da Grinding Gear Games. Esse arquivo só tem endereços. As poucas imagens que vêm no app estão na parte 5 do [NOTICE](./NOTICE).
 - **Aviso da licença:**
 
 > MIT License

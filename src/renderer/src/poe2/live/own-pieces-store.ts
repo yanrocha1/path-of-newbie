@@ -1,5 +1,6 @@
 import { create } from 'zustand'
 import type { CopiedItemCard } from '../../../../shared/poe2/copied-item'
+import type { Poe2Attributes } from '../../../../shared/poe2/engine'
 import {
   NO_PIECES,
   type JewelSlot,
@@ -70,6 +71,21 @@ export function watchOwnPieces(): () => void {
 
 /** The character on the screen. */
 const shownNow = (): string | null => useOwnPieces.getState().pieces.character
+
+/** The attributes the game shows, or null for the estimate again. False when they could not be kept. */
+export async function sayAttributes(said: Poe2Attributes | null): Promise<boolean> {
+  try {
+    const isKept = await window.api.poe2Live.sayAttributes(said, shownNow())
+    if (isKept) {
+      // Every number of the person is measured again.
+      useOwnPieces.setState(({ change }) => ({ change: change + 1 }))
+    }
+    return isKept
+  } catch (error) {
+    console.error('[poe2] the attributes were not kept', error)
+    return false
+  }
+}
 
 /** False when it could not be kept, or the game showed another character just then. Main sends the
  *  change itself. */

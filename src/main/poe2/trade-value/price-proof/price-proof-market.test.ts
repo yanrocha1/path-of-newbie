@@ -102,7 +102,7 @@ describe('the pretend market of the price proof', () => {
   })
 
   it('understands all that the app asks, and the app all that is copied', async () => {
-    const all = []
+    const all: Awaited<ReturnType<typeof measure>>[] = []
     for (const one of CASES) {
       all.push(await measure(one))
     }

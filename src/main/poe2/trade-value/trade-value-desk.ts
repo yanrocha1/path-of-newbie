@@ -1,5 +1,3 @@
-import { isUnidentified } from '../../../shared/poe2/copied-item/item-text'
-import { isBoundItem, isExchanged, typeOfItem } from '../../../shared/poe2/copied-item/item-types'
 import type { CopiedCloser } from '../../../shared/poe2/copied-item/copied-item'
 import type { Paid } from '../../../shared/poe2/shopping/paid-for'
 import {
@@ -23,42 +21,20 @@ import {
   type ValueSearch
 } from '../../../shared/poe2/trade'
 import { createKeptWorth } from './kept-worth'
+import { closerOne, isSame, KEEP_ITEM_MS, keepMs, keyOf, nameOf, whyNoSearch } from './search-keys'
+import { createTradeAnswers } from './trade-answer'
 import type { Found } from './trade-site'
 import {
-  BETWEEN_MS,
   createTradeTurns,
   type NotAnswered,
   type TradeTurns,
   type TradeTurnsOutside
 } from './trade-turns'
+export { KEEP_BASE_MS, KEEP_ITEM_MS } from './search-keys'
 export { STOP_MS } from './trade-turns'
 
 const MINUTE = 60_000
-export const KEEP_ITEM_MS = 10 * MINUTE
-export const KEEP_BASE_MS = 30 * MINUTE
 const AFTER_FAILURE_MS = MINUTE
-
-/** With what the item gives: two that are searched alike may be worth more or less than the same ads. */
-const keyOf = (of: ValueSearch): string => {
-  const { query, blind, like, isUnread, ofBase, isPartial, unsaid, apart } = of
-  return JSON.stringify([query, blind, like, isUnread, ofBase, isPartial, unsaid, apart])
-}
-const isSame = (one: TradeQuery, other: TradeQuery): boolean =>
-  JSON.stringify(one) === JSON.stringify(other)
-/** The name of it alone, for the ones the site turned out not to know. */
-const nameOf = ({ query: { name, type, filters } }: ValueSearch): string =>
-  JSON.stringify([name, type, filters.type_filters.filters.category])
-
-function whyNoSearch(text: string): 'bound' | 'identify' | 'exchange' | 'unasked' {
-  const type = typeOfItem(text)
-  return isBoundItem(text)
-    ? 'bound'
-    : type && isExchanged(type, text)
-      ? 'exchange'
-      : isUnidentified(text)
-        ? 'identify'
-        : 'unasked'
-}
 
 type Asked<T> = { readonly is: 'ok'; readonly value: T } | NotAnswered
 
@@ -81,10 +57,10 @@ export function createTradeValueDesk(
   /** Given when somebody else asks the site too. */
   turns: TradeTurns = createTradeTurns(outside)
 ) {
-  const { site, league, now, wait } = turns
+  const { league, now, wait } = turns
   const { keep, known } = createKeptWorth(now)
-  /** Not finished, because another copy came: the same item copied again goes on from here. */
-  let unread: { readonly key: string; readonly found: Found; readonly until: number } | null = null
+  const answerTo = createTradeAnswers(turns)
+  /** The first answer, when another copy came before the second search. */
   let half: { readonly key: string; readonly first: Answer; readonly until: number } | null = null
   /** How many copies are being looked for, or waiting for their turn. */
   let waiting = 0
@@ -116,7 +92,6 @@ export function createTradeValueDesk(
 
   const canCheck = (of: ValueSearch, total: number): { canCheck?: true } =>
     closerSearch(of, total) ? { canCheck: true } : {}
-  const keepMs = ({ byBase }: ValueSearch): number => (byBase ? KEEP_BASE_MS : KEEP_ITEM_MS)
 
   function nothing(of: ValueSearch): CopiedWorth {
     const none = { is: 'none', search: of.query, ...canCheck(of, 0) } as const
@@ -174,21 +149,7 @@ export function createTradeValueDesk(
     const next = isDone ? null : closerSearch(of, first.is === 'range' ? first.total : 0)
     return (
       next && {
-        of: {
-          ...of,
-          query: next.query,
-          closer: undefined,
-          wider: undefined,
-          closest: undefined,
-          ...(next.how === 'looser' &&
-            of.closer?.isLooserOfBase && {
-              byBase: true,
-              isOwn: false,
-              like: undefined,
-              ofBase: true,
-              isPartial: undefined
-            })
-        },
+        of: closerOne(of, next),
         both: (second) => {
           const both = closerLook(first, second, next.how, outside.inExalted)
           keep(keyOf(of), both, KEEP_ITEM_MS)
@@ -250,37 +211,6 @@ export function createTradeValueDesk(
       return worthOf(of, first, next)
     }
     return worthOf(of, first, next, second)
-  }
-
-  /** One search and its reading. Null when the person copied another item in the middle. */
-  async function answerTo(
-    search: TradeQuery,
-    key: string,
-    signal: AbortSignal
-  ): Promise<Answer | NotAnswered | null> {
-    let found = unread?.key === key && unread.until > now() ? unread.found : null
-    unread = null
-    if (!found) {
-      // Kept before the question, so not even a crash in the middle asks twice in a row.
-      await turns.limit({ search: now() + BETWEEN_MS })
-      // Let finish even when the person copies another: what the site says of its limits is in the answer.
-      const answer = await site.search(search, league)
-      const wrong = await turns.learn('search', answer)
-      if (wrong || answer.is !== 'ok') {
-        return wrong
-      }
-      found = answer.value
-    }
-    if (found.items.length === 0) {
-      return { total: 0, listed: [] }
-    }
-    if (signal.aborted) {
-      unread = { key, found, until: now() + MINUTE }
-      return null
-    }
-    const listed = await site.read(found)
-    const crooked = await turns.learn('read', listed)
-    return crooked || listed.is !== 'ok' ? crooked : { total: found.total, listed: listed.value }
   }
 
   return {

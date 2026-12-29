@@ -118,6 +118,12 @@ export function stepOf(
       return allOf(asked)
     case 'wider': {
       const best = asked.slice(0, MOST_WHEN_WIDER)
+      // Of two lines both make the price, and so do those at their best: a little less of each is asked for,
+      // and none is let go.
+      const tops = best.filter(({ isTop }) => isTop).length
+      if (best.length === 2 || tops >= (isOfOne ? 1 : 2)) {
+        return allOf(best)
+      }
       return isOfOne
         ? allOf(theCore(asked))
         : best.length === MOST_WHEN_WIDER

@@ -97,8 +97,12 @@ html[data-view='over'] :is(body, #root) {
   justify-content: center;
   box-sizing: border-box;
   /* The number comes a second later: its room is there from the start. */
-  min-height: calc(var(--poe2-unit) * 5.75);
+  min-height: calc(var(--poe2-unit) * 6.25);
   padding-block: 0 var(--poe2-space-1);
+}
+/* In how many lines the others are like it goes in the same room. */
+.poe2 .over-item > .over-value > small + small {
+  margin-top: calc(var(--poe2-space-0) * -1);
 }
 /* Three lines under the number, in the same room. */
 .poe2 .over-item > .over-value:has(> .value-why) {

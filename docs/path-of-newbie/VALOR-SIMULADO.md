@@ -12,6 +12,39 @@ Para repetir: `POE2_PRETEND_SEEDS=101-120` e o teste acima. `POE2_PRETEND_MARKET
 
 O "antes" é a versão da junta da 0.9.0, medida com o mesmo teste e o mesmo mercado.
 
+## Pedir todas as linhas e uma segunda busca: antes → depois
+
+### A prova dos 72 itens
+
+`src/main/poe2/trade-value/price-proof` roda o motor inteiro contra um site de mentira que filtra os anúncios pelo que foi pedido e devolve os mais baratos. O preço justo de cada item foi escrito por quem não mexe na conta. "Abaixo" é menos de 70% do justo.
+
+| Resultado                  | Antes (0.11.1) | Depois |
+| -------------------------- | -------------- | ------ |
+| **Abaixo, valor fechado**  | 35             | 0      |
+| Abaixo, dito "a partir de" | 7              | 3      |
+| Acima                      | 3              | 2      |
+| Sem resposta               | 6              | 0      |
+| Certo                      | 21             | 67     |
+
+A adaga do caso real, comprada por 6 Divine, saía como 1 Chaos com confiança média. Na prova sai agora "a partir de 7 Divine", com confiança baixa. Só com os anúncios reais que foram guardados, sai "a partir de 5 Divine".
+
+Os cinco que não ficam certos: `spear-moonbeams` (55% do justo), `ring-rarity-fractured` (3%) e `charm-golden` (4%), os três ditos "a partir de"; `ring-remnants` (181%) e `ring-chaos-damage` (265%), acima, com confiança baixa.
+
+### O mercado inventado
+
+Sementes 101 a 105, 2.500 itens por mercado. "Faixa" é um valor fechado.
+
+| Mercado   | Faixa abaixo de 70% | Qualquer valor abaixo de 70% | Diz "a partir de" | Alto      | Diz um preço | Preço abaixo de 70% | Preço acima do dobro |
+| --------- | ------------------- | ---------------------------- | ----------------- | --------- | ------------ | ------------------- | -------------------- |
+| Comum     | 11% → 8%            | 12% → 14%                    | 3% → 19%          | 39% → 44% | 41% → 33%    | 8% → 5%             | 6% → 5%              |
+| Diferente | 8% → 6%             | 9% → 14%                     | 5% → 25%          | 52% → 53% | 14% → 11%    | 3% → 3%             | 3% → 2%              |
+| Cheio     | 29% → 18%           | 30% → 22%                    | 2% → 17%          | 22% → 29% | 61% → 47%    | 22% → 14%           | 5% → 5%              |
+
+- O valor fechado e baixo diminui nos três. No comum e no diferente, contando também os "a partir de", mais números saem abaixo de 70%: são pisos, sem preço para anunciar.
+- O app diz um preço para anunciar menos vezes.
+- A segunda busca aconteceu em 34%, 59% e 24% das cópias.
+- **Limites do teste passados:** no diferente, um dos erros da confiança boa dá 15,03% e o limite é 15%; antes desta mudança outro limite dele já era passado. No cheio, algum valor de confiança baixa ainda carrega um preço para anunciar nos dados. A tela e a IA não o mostram, porque `saleOf` só dá preço com confiança média ou boa. O teste que roda na conferência, no mercado comum, passa.
+
 ## Depois da conferência na junção
 
 As tabelas abaixo são de antes de três mudanças pequenas: o "a partir de" tem teto de uma vez e meia o começo da faixa dos piores, dois anúncios que não concordam não viram preço, e a busca mais larga não troca mais a linha boa por uma fraca que veio no máximo. Medido de novo nas sementes 101 a 120, no mercado diferente (101 a 110) e no cheio (101 a 105), cada número mudou no máximo dois pontos, para um lado ou para o outro. No mercado comum, quando só vinham dois piores longe um do outro, o "a partir de" passava do dobro em seis de sete itens.

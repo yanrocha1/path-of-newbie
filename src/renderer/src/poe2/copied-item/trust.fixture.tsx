@@ -74,7 +74,13 @@ const EXALTED = (low: number, high: number, more: Partial<Range>): Range =>
   })
 const HIGH = card(
   'trust-high',
-  EXALTED(40, 48, { total: 240, sellers: 10, sale: { quick: 40, patient: 48 } })
+  EXALTED(40, 48, {
+    total: 240,
+    sellers: 10,
+    sale: { quick: 40, patient: 48 },
+    alike: { in: 4, of: 5 },
+    lacks: [{ is: 'line', text: '12% increased Attack Speed' }]
+  })
 )
 const MEDIUM = card(
   'trust-medium',
@@ -165,3 +171,46 @@ export const closerAfterEnglish = inTheApp(AFTER, 'en')
 
 export const appFromUp = inTheApp(FROM_UP)
 export const appFromUpEnglish = inTheApp(FROM_UP, 'en')
+
+/** What makes the price of a dagger is one rare line: without it, and then with it. */
+const dagger = (id: string, worth: Range): CopiedItemCard => {
+  const of = card(id, worth)
+  return {
+    ...of,
+    head: { ...of.head, name: 'Doom Sever', base: 'Storm Dagger', kind: 'dagger' }
+  }
+}
+const DAGGER_BEFORE = dagger(
+  'dagger-before',
+  range(12, 12, {
+    low: 1,
+    high: 1,
+    currency: 'chaos',
+    also: [
+      { low: 12, high: 12, currency: 'exalted' },
+      { low: 12 / DIVINE, high: 12 / DIVINE, currency: 'divine' }
+    ],
+    total: 10_000,
+    sellers: 10,
+    trust: 'medium',
+    why: 'some-spread'
+  })
+)
+const DAGGER_AFTER = dagger(
+  'dagger-after',
+  range(5 * DIVINE, 5 * DIVINE, {
+    total: 719,
+    sellers: 10,
+    trust: 'low',
+    why: 'set-apart',
+    atLeast: true,
+    alike: { in: 6, of: 6 },
+    lacks: [{ is: 'fractured' }, { is: 'skill', text: 'Grasp of Darkness' }],
+    closest: { low: 10, high: 35 }
+  })
+)
+export const daggerBefore = inTheApp(DAGGER_BEFORE)
+export const daggerAfter = inTheApp(DAGGER_AFTER)
+export const daggerAfterEnglish = inTheApp(DAGGER_AFTER, 'en')
+export const overDaggerBefore = overTheGame(DAGGER_BEFORE, 'dark')
+export const overDaggerAfter = overTheGame(DAGGER_AFTER, 'dark')

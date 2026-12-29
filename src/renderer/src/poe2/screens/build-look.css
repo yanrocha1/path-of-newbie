@@ -181,7 +181,10 @@
   -webkit-line-clamp: 2;
 }
 /* A place of one square has no room for a name, and the hint has it. */
-.poe2 .bd-pieces :is([data-place^='ring'], [data-place='amulet'], .po-belt > *) .bd-piece-name {
+.poe2
+  .bd-pieces
+  :is([data-place^='ring'], [data-place='amulet'], [data-place='belt'], .po-belt > *)
+  .bd-piece-name {
   width: 1px;
   height: 1px;
   clip-path: inset(50%);

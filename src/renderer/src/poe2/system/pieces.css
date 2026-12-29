@@ -52,7 +52,7 @@
 /* The inventory of the game: every place has as many squares as the piece takes there. */
 .po-places {
   --rows: 6;
-  --gap: var(--poe2-space-0);
+  --gap: var(--poe2-space-1);
   /* The side of a square, where only the width of the board is known. */
   --most: calc(var(--poe2-unit) * 4.5);
   container: places / inline-size;

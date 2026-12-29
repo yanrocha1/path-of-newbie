@@ -156,7 +156,9 @@
   }
   /* However many lines the numbers have, what is right over them follows. */
   .poe2 .pl-panel {
-    --over-numbers: calc(var(--edge) + var(--numbers, var(--poe2-unit) * 6) + var(--poe2-unit));
+    --over-numbers: calc(
+      var(--edge) + var(--numbers, var(--poe2-unit) * 6) + max(12.5px, var(--poe2-unit))
+    );
   }
   .poe2 .pl-panel > .pl-numbers {
     z-index: 3;
@@ -301,11 +303,21 @@
 }
 /* The answer about a copied item takes the column: only the way back to the pieces is left. */
 @container playing (min-width: 721px) and (max-height: 700px) and (min-aspect-ratio: 1 / 1) {
-  .poe2 .pl-side:has(.copied-found) > .pl-gear {
+  .poe2 .pl-side:has(.copied-found) > .pl-gear.pl-gear.pl-gear {
     flex: none;
     min-height: 0;
   }
   .poe2 .pl-side:has(.copied-found) > .pl-gear > :not(.pl-gear-top, .po-engraving) {
+    display: none;
+  }
+}
+/* Under a notice, what the level changed does the same. */
+@container playing (min-width: 721px) and (max-height: 500px) and (min-aspect-ratio: 1 / 1) {
+  .poe2 .pl-side:has(.pl-level) > .pl-gear.pl-gear.pl-gear {
+    flex: none;
+    min-height: 0;
+  }
+  .poe2 .pl-side:has(.pl-level) > .pl-gear > :not(.pl-gear-top, .po-engraving) {
     display: none;
   }
 }

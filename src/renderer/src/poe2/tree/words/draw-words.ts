@@ -2,9 +2,12 @@ import type { NameBox } from '../draw-names'
 import { stateOf } from '../scene-cells'
 import type { TreePoint } from '../tree-scene'
 import { drawName } from './draw-name'
-import { isClear, placeNext, type NextSide } from './next-word'
+import type { LayerName, NameLayer } from './name-layer'
+import { writeNear } from './near-words'
+import { isClear, placeNext, touch } from './next-word'
 import { placeBeside, placeByGroup, type Placed } from './place-words'
 import { isInside, toScreen, WordRoom, type WordBox, type WordView } from './word-room'
+import type { Settled, Spot, WordsKept } from './words-kept'
 
 const SANS = "'Poe2 Inter', Arial, sans-serif"
 const SERIF = "'Poe2 Lora', Georgia, serif"
@@ -14,37 +17,14 @@ const COMMON = 0.96
 /** Where there is no room for the large ones near the point. */
 const SMALL_NEXT = 1.25
 const LEAST = 12
-/** How many more each time it is twice as near as it opened. */
-const MORE = 16
-/** One name for each part of the tree: how far its neighbours are, on the screen. */
-const PARTS = { x: 170, y: 84 }
 /** From a group to the mark of its set. Where there is no place that near, the mark goes without its
  *  words, which the column has. */
 const NEAR_GROUP = 40
 
-type Spot = { x: number; y: number }
-
-/** What is kept from one drawing to the next, so that a name does not jump while the map is moved. */
-export type WordsKept = {
-  scale: number
-  /** The scale the map opened at. */
-  opened: number
-  readonly places: Map<number | string, Kept>
-  next: NextSide | null
-  /** The next one, where only the names of what is near are said, once its own was. */
-  said: number | null
-}
-type Kept = { dx: number; dy: number; turn: Spot; apart: number; isSmall: boolean }
-export const nothingKept = (): WordsKept => ({
-  scale: 0,
-  opened: 0,
-  places: new Map(),
-  next: null,
-  said: null
-})
-
 /** What each map has of its own. */
 export type WordLook = Pick<WordView, 'reachOf'> & {
+  /** The one to take now. */
+  readonly isNext: (point: TreePoint) => boolean
   /** Says its name once there is room. */
   readonly isBig: (point: TreePoint) => boolean
   /** From this scale on the points nobody has say their names too. */
@@ -59,6 +39,10 @@ type Asked = Omit<WordView, 'reachOf'> & {
   /** Only these, while a kind of point is lit. */
   only?: readonly TreePoint[]
   seals: readonly HTMLElement[]
+  /** Puts the marks a map has of its own in their places, out of these words, and says where. */
+  marks?: PlaceMarks | undefined
+  /** Draws the map again, later. */
+  later: (milliseconds: number) => void
   /** Other words of the map, written before these. */
   taken?: readonly WordBox[]
   isMoved: boolean
@@ -68,17 +52,13 @@ type Asked = Omit<WordView, 'reachOf'> & {
   /** The scale of the picture that goes along while the map moves. */
   copied?: number | undefined
   /** Over the map, for the common names; the next one is written on the map itself. */
-  layer: CanvasRenderingContext2D
+  layer: NameLayer
   kept: WordsKept
 }
 
-type Shown = Asked & WordView
+export type PlaceMarks = (taken: readonly WordBox[], away: Asked['away']) => readonly WordBox[]
 
-const weightOf = (point: TreePoint): number =>
-  (point.node.kind === 'keystone' ? 6 : 0) +
-  (point.node.ascendancy ? 1 : 0) +
-  Math.min(3, point.node.stats.length) +
-  { next: 9, on: 4, later: 2, off: 0 }[stateOf(point)]
+export type Shown = Asked & WordView
 
 /** The names and the marks of the sets, each where there is nothing under it. Finding those places is
  *  slow: while the map is dragged each goes with its own point. While it gets closer or farther only
@@ -105,6 +85,24 @@ export function drawWords(context: CanvasRenderingContext2D, given: Asked): read
   const first = look.saysNext || kept.said !== null ? asked.next : null
   const boxes: WordBox[] = [...(asked.taken ?? [])]
   const written = boxes.length
+  const { settled } = kept
+  const of: Settled = [scene, asked.size, asked.over, asked.next, only, asked.taken, look]
+  const isSettled =
+    !isMoving &&
+    away === 'here' &&
+    settled !== null &&
+    settled.of.every((one, at) => one === of[at]) &&
+    settled.camera.x === camera.x &&
+    settled.camera.y === camera.y &&
+    settled.camera.scale === camera.scale
+  kept.settled = isSettled ? settled : null
+  if (kept.next?.id !== asked.next?.node.id || kept.size !== asked.size) {
+    kept.next = null
+    kept.hasMoved = false
+  }
+  kept.size = asked.size
+  kept.hasMoved ||= isMoving
+  let isPending = false
   const made: { room?: WordRoom } = {}
   const roomNow = (): WordRoom => {
     if (!made.room) {
@@ -120,7 +118,9 @@ export function drawWords(context: CanvasRenderingContext2D, given: Asked): read
     return context.measureText(words).width / 2 + 3
   }
 
-  if (first && !only) {
+  const density = window.devicePixelRatio || 1
+  context.setTransform(density, 0, 0, density, 0, 0)
+  if (first && !only && (!isSettled || kept.next)) {
     const fontOf = (isSmall: boolean): { pixels: number; font: string } => {
       const pixels = look.saysNext
         ? letter * (isSmall ? SMALL_NEXT : NEXT)
@@ -139,27 +139,38 @@ export function drawWords(context: CanvasRenderingContext2D, given: Asked): read
         return { wide: wideOf(name, font), tall: pixels * 0.62 }
       },
       taken: boxes,
-      how: !isMoving ? 'still' : away === 'here' ? 'dragged' : 'zoomed',
-      isFresh: !asked.isMoved,
+      how: isSettled ? 'dragged' : !isMoving ? 'still' : away === 'here' ? 'dragged' : 'zoomed',
+      isFresh: !asked.isMoved && !kept.hasMoved && !isSettled,
       room: roomNow
     })
     if (found) {
       kept.next = found.side
-      boxes.push(found.place.box)
-      made.room?.take(found.place.box)
-      const from = { ...toScreen(asked, first), reach }
-      const { font } = fontOf(found.side.isSmall)
-      drawName(context, { name, font, from, place: found.place, tone: 1, isLarge: look.saysNext })
+      if (found.wait !== undefined && !isMoving) {
+        isPending = true
+        asked.later(found.wait)
+      }
+      if (found.place) {
+        boxes.push(found.place.box)
+        made.room?.take(found.place.box)
+        const from = { ...toScreen(asked, first), reach }
+        const { font } = fontOf(found.side.isSmall)
+        drawName(context, { name, font, from, place: found.place, tone: 1, isLarge: look.saysNext })
+      }
     }
   }
 
+  const marked = asked.marks?.(boxes, away) ?? []
+  boxes.push(...marked)
+  marked.forEach((box) => made.room?.take(box))
+  if (isSettled) {
+    return settled.boxes
+  }
   const { layer } = asked
-  const density = window.devicePixelRatio || 1
-  layer.setTransform(density, 0, 0, density, 0, 0)
-  layer.clearRect(0, 0, asked.size.width, asked.size.height)
+  const names: LayerName[] = []
   const before = new Map(kept.places)
   if (away === 'gone' || (away === 'going' && !isMoving)) {
     kept.places.clear()
+    layer.show([], camera, asked.size, false)
     return boxes.slice(written).map(({ x, y, halfWide }) => ({ x, y, half: halfWide }))
   }
   if (isPlacing) {
@@ -190,7 +201,10 @@ export function drawWords(context: CanvasRenderingContext2D, given: Asked): read
     if (!isPlacing) {
       // On its way out it is gone at once where it would touch something.
       const stays =
-        old && (away === 'here' ? isInside(old.box, asked) : isClear(asked, old.box, boxes))
+        old &&
+        (away === 'here'
+          ? isInside(old.box, asked) && !marked.some((one) => touch(one, old.box))
+          : isClear(asked, old.box, boxes))
       if (stays) {
         boxes.push(old.box)
         return old
@@ -218,11 +232,26 @@ export function drawWords(context: CanvasRenderingContext2D, given: Asked): read
     const place = placed(point.node.id, at, half, () => placeBeside(roomNow(), at, half, 'nothing'))
     if (place) {
       const tone = stateOf(point) === 'off' ? 0.6 : 0.78
-      drawName(layer, { name: point.node.name, font, from: at, place, tone, isLarge: false })
+      names.push({
+        id: point.node.id,
+        name: point.node.name,
+        font,
+        from: at,
+        place,
+        tone,
+        isLarge: false
+      })
       if (isPlacing && point === asked.next) {
         const { turn, apart } = place
         kept.said = point.node.id
-        kept.next = { id: point.node.id, turn, apart, isSmall: false, at: camera.scale }
+        kept.next = {
+          id: point.node.id,
+          turn,
+          apart,
+          isSmall: false,
+          at: camera.scale,
+          since: -Infinity
+        }
       }
     }
     return place !== null
@@ -273,37 +302,9 @@ export function drawWords(context: CanvasRenderingContext2D, given: Asked): read
       }
     })
   }
-  return boxes.slice(written).map(({ x, y, halfWide }) => ({ x, y, half: halfWide }))
-}
-
-/** None as the map opens. From nearer one big point of each part of the tree, the most important
- *  first, and more of them each time. */
-function writeNear(asked: Shown, write: (point: TreePoint) => boolean): void {
-  const { scene, camera, kept, only, look } = asked
-  const isNear = camera.scale >= look.restFrom
-  const points = only ?? scene.points
-  const most = Math.round(MORE * Math.log2(camera.scale / kept.opened))
-  const shown: Spot[] = []
-  const wanted = points
-    .filter(
-      (point) =>
-        !((look.saysNext || kept.said === point.node.id) && stateOf(point) === 'next') &&
-        (isNear || point.marked) &&
-        look.isBig(point) &&
-        point.node.name
-    )
-    .map((point) => ({ point, ...toScreen(asked, point) }))
-    .filter((at) => isInside({ ...at, halfWide: 0, halfTall: 0 }, asked))
-    .sort((a, b) => weightOf(b.point) - weightOf(a.point) || a.point.node.id - b.point.node.id)
-  for (const { point, x, y } of wanted) {
-    if (shown.length >= most) {
-      return
-    }
-    const isCrowded = shown.some(
-      (one) => Math.abs(one.x - x) < PARTS.x && Math.abs(one.y - y) < PARTS.y
-    )
-    if (!isCrowded && write(point)) {
-      shown.push({ x, y })
-    }
-  }
+  layer.show(names, camera, asked.size, isMoving && away === 'here')
+  const all = boxes.slice(written).map(({ x, y, halfWide }) => ({ x, y, half: halfWide }))
+  kept.settled =
+    isPlacing && !isMoving && !isPending ? { camera: { ...camera }, of, boxes: all } : null
+  return all
 }

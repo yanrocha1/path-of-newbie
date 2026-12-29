@@ -361,3 +361,20 @@
   opacity: 0;
   pointer-events: none;
 }
+/* With the names of the map (tree/words/map-words.css), but for the one that is open. */
+.poe2 .pl-sets > :is(button, span) {
+  transition: opacity 180ms ease-out;
+}
+.poe2 .pl-map:has(> [data-away]) ~ .pl-sets > :is(button, span):not([aria-expanded='true']) {
+  opacity: 0;
+  pointer-events: none;
+  transition-duration: 110ms;
+}
+:root[data-poe2-motion='off'] .poe2 .pl-sets > :is(button, span) {
+  transition: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .poe2 .pl-sets > :is(button, span) {
+    transition: none;
+  }
+}

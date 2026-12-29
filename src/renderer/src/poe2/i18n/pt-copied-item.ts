@@ -202,6 +202,8 @@ export const ptCopiedItem = {
   copiedLevelHas: 'você: {has}',
   copiedMoreWorse: 'E mais {n} coisas pioram.',
   copiedOneMoreWorse: 'E mais 1 coisa piora.',
+  copiedAllWorse: '{n} coisas pioram.',
+  copiedOneWorse: '1 coisa piora.',
   copiedUnsure: 'Um dos dois itens faz algo que a conta não mede.',
   copiedUnread: 'Linha que a conta não lê: {line}',
   copiedOneMissed: 'Não entendi 1 linha deste item, e ela pode mudar a conta: {list}',

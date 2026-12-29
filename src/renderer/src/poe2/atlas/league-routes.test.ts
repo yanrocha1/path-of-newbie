@@ -185,6 +185,21 @@ it('knows the last route chosen also when two were chosen in the same millisecon
   }
 })
 
+it('knows the last route chosen also when the clock went back between the two', () => {
+  vi.useFakeTimers({ toFake: ['Date'], now: Date.parse('2026-01-02T00:00:00Z') })
+  try {
+    makeByApp(TWO!)
+    vi.setSystemTime(Date.parse('2026-01-01T00:00:00Z'))
+    show(RANGER, ALL)
+    makeByApp(ONE!)
+    const last = currentAtlas().route
+    show(MONK, ALL)
+    expect(currentAtlas().route).toBe(last)
+  } finally {
+    vi.useRealTimers()
+  }
+})
+
 it('never loses a drawn route, whatever is done with three builds', () => {
   let seed = 11
   const pick = (count: number) => {

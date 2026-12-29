@@ -85,13 +85,13 @@ it('sends a request of the Atlas alone, with the draft left as it is', () => {
   expect(newQuestion()).toBe('minha pergunta')
 })
 
-it('opens the talk for a build handed over, also without an AI', () => {
+it('opens the talk for a build handed over, also without an AI', async () => {
   account.blocked = 'waitConnector'
   writeNewQuestion('quero esta: https://pobb.in/AbCd12')
   show()
   fireEvent.click(screen.getByRole('button', { name: /pobb/ }))
   expect(start).not.toHaveBeenCalled()
   expect(useBring.getState().open).toBe(true)
-  expect(answerBring).toHaveBeenCalledWith('https://pobb.in/AbCd12')
+  await vi.waitFor(() => expect(answerBring).toHaveBeenCalledWith('https://pobb.in/AbCd12'))
   expect(newQuestion()).toBe('')
 })

@@ -3,6 +3,7 @@ import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import type { PartFacts, Poe2BroughtBuild, Poe2Build } from '../../../../shared/poe2/build'
 import bigBuild from '../build/big-planner-build.fixture-data.json'
+import { BUILD_ERRORS } from '../build/build-error-text'
 import { useBuild } from '../build/current-build'
 import { keptBuild } from '../build/kept-build.test-support'
 import { useKeptBuilds } from '../build/kept-builds'
@@ -411,6 +412,206 @@ it('joins two builds once, also when it was left and pressed again', async () =>
   await act(() => joinKept(two))
   expect(useBring.getState()).toMatchObject({ wait, into: 'own', behind: null })
 })
+
+it.each([
+  ['the level said by the game', () => useLive.setState({ game: { level: 30 } as never })],
+  ['another build put in use', () => useBuild.setState({ build: NEW })]
+])('comes back to the phases behind a level left unsaid, after %s', async (_, happen) => {
+  has(OWN)
+  render(<App />)
+  await back()
+  await MOMENTS['the order, with a level changed by hand']!.reach()
+  leaveByTab()
+  await act(editParts)
+  joinParts.mockResolvedValueOnce({ ok: true, build: OWN })
+  await press(t('partsOrderYes'))
+  MOMENTS['the level asked']!.isThere()
+  leaveByTab()
+  act(happen)
+  expect(screen.getByRole('button', { name: t('next') })).toBeTruthy()
+  await reopenApp()
+  await back()
+  MOMENTS['the order, with a level changed by hand']!.isThere()
+})
+
+type Read = { ok: true; build: Poe2Build } | { ok: false; error: { code: string } }
+/** A link that is read only when the test says so. */
+function slowly(): (link: string, answer: Read) => Promise<void> {
+  const waiting = new Map<string, (answer: Read) => void>()
+  window.api.poe2Build.importLink = ((link: string) =>
+    new Promise((done) => waiting.set(link, done))) as never
+  return async (link, answer) => {
+    expect([...waiting.keys()]).toContain(link)
+    waiting.get(link)!(answer)
+    await settle()
+  }
+}
+const FIRST = 'https://pobb.in/Um11'
+const SECOND = 'https://pobb.in/Dois22'
+const BROKEN: Read = { ok: false, error: { code: 'site-unreachable' } }
+
+const own = [
+  ['without a build', null],
+  ['with a build', OWN]
+] as const
+it.each(own)('says why a link failed after they left, %s', async (_, build) => {
+  const ends = slowly()
+  has(build)
+  render(<App />)
+  await back()
+  await send(FIRST)
+  leaveByTab()
+  expect(screen.getAllByText(t('readingBuild'))).toHaveLength(1)
+  await ends(FIRST, BROKEN)
+  expect(useShellPlace.getState().bringing).toBe(false)
+  expect(screen.getByText(t(BUILD_ERRORS['site-unreachable']))).toBeTruthy()
+  await reopenApp()
+  await back()
+  expect(screen.getByText(t(BUILD_ERRORS['site-unreachable']))).toBeTruthy()
+  expect(field().value).toBe(FIRST)
+  // Once seen, it is over.
+  leaveByTab()
+  expect(screen.queryByRole('button', { name: t('next') })).toBeNull()
+})
+
+it.each(own)('asks the level of a link that was read after they left, %s', async (_, build) => {
+  const ends = slowly()
+  has(build)
+  render(<App />)
+  await back()
+  await send(FIRST)
+  leaveByTab()
+  await ends(FIRST, { ok: true, build: NEW })
+  await back()
+  MOMENTS['the level asked']!.isThere()
+})
+
+it('has nothing left to say when the level was known and the link was read', async () => {
+  const ends = slowly()
+  has(null)
+  useLive.setState({ game: { level: 30 } as never })
+  render(<App />)
+  await back()
+  await send(FIRST)
+  leaveByTab()
+  await ends(FIRST, { ok: true, build: NEW })
+  expect(screen.queryByRole('button', { name: t('next') })).toBeNull()
+  expect(field().value).toBe('')
+})
+
+it('reads a second link after the first, and says what happened to each', async () => {
+  const ends = slowly()
+  has(null)
+  render(<App />)
+  act(() => {
+    bringWritten(FIRST)
+    bringWritten(SECOND)
+    bringWritten(SECOND)
+  })
+  await settle()
+  await ends(FIRST, BROKEN)
+  await ends(SECOND, { ok: true, build: NEW })
+  expect(screen.getByText(t(BUILD_ERRORS['site-unreachable']))).toBeTruthy()
+  MOMENTS['the level asked']!.isThere()
+  expect(useBring.getState().lines.filter(({ who }) => who === 'build')).toHaveLength(1)
+})
+
+it('changes the phases of a build only after the link being read had its answer', async () => {
+  const ends = slowly()
+  has(OWN)
+  render(<App />)
+  await back()
+  await send(FIRST)
+  leaveByTab()
+  act(() => void editParts())
+  await ends(FIRST, BROKEN)
+  expect(useBring.getState()).toMatchObject({ wait: 'order', into: 'own' })
+  await press(t('partsLeave'))
+  await back()
+  expect(screen.getByText(t(BUILD_ERRORS['site-unreachable']))).toBeTruthy()
+})
+
+it('keeps only the link of what is in the field', async () => {
+  has(null)
+  render(<App />)
+  await back()
+  type(`meu nome Fulano ${GUIDE}, de novo`)
+  expect(JSON.stringify({ ...localStorage })).not.toMatch(/Fulano|de novo/)
+  await reopenApp()
+  expect(field().value).toBe(GUIDE)
+})
+
+it.each([
+  ['off the screen', false],
+  ['on the screen', true]
+])('ends the list of a build that was erased, %s', async (_, isHere) => {
+  has(OWN)
+  render(<App />)
+  await back()
+  await MOMENTS['the phases arriving']!.reach()
+  leaveByTab()
+  await act(editParts)
+  if (!isHere) {
+    leaveByTab()
+  }
+  act(() => useKeptBuilds.setState({ kept: [] }))
+  await back()
+  // What came before it is not of that build, and stays.
+  MOMENTS['the phases arriving']!.isThere()
+  expect(useBring.getState()).toMatchObject({ into: null, draft: [], behind: null })
+})
+
+it('takes out of the list only the phases of the build that was erased', async () => {
+  has(OWN)
+  const two = [keptBuild('own', { current: true }), keptBuild('b')]
+  useKeptBuilds.setState({ kept: two })
+  window.api.poe2Build.partsOf = async (id) => [{ ...facts(id), level: 1, by: 'name', used: true }]
+  render(<App />)
+  await act(() => joinKept(two))
+  act(() => useKeptBuilds.setState({ kept: two.slice(0, 1) }))
+  expect(useBring.getState()).toMatchObject({ wait: 'order', into: 'own', drop: [] })
+  expect(useBring.getState().draft.map(({ id }) => id)).toEqual(['own'])
+})
+
+/** Every value of what is kept, in turn, with each wrong kind. */
+function* wrongOnes(value: unknown): Generator<unknown> {
+  yield* [null, 7, 'x', true, [], {}, [null], { x: null }]
+  if (typeof value === 'object' && value !== null) {
+    for (const [key, one] of Object.entries(value)) {
+      for (const wrong of wrongOnes(one)) {
+        yield Array.isArray(value) ? value.with(Number(key), wrong) : { ...value, [key]: wrong }
+      }
+    }
+  }
+}
+it('never breaks a screen with a value of the wrong kind in the storage', async () => {
+  vi.spyOn(console, 'error').mockImplementation(() => {})
+  has(OWN)
+  render(<App />)
+  await back()
+  await MOMENTS['the order, with a level changed by hand']!.reach()
+  leaveByTab()
+  await act(editParts)
+  const kept: unknown = JSON.parse(localStorage.getItem('poe2.bring.v1')!)
+  stop()
+  let n = 0
+  for (const wrong of wrongOnes(kept)) {
+    n += 1
+    cleanup()
+    localStorage.setItem('poe2.bring.v1', JSON.stringify(wrong))
+    useBring.setState({ ...EMPTY, written: null })
+    useShellPlace.setState({ bringing: false })
+    const unwatch = watchTalk()
+    // One turn of the clock is enough: nothing here waits for anything outside.
+    await act(async () => void (await new Promise((done) => setTimeout(done, 0))))
+    render(<App />)
+    act(startBring)
+    expect(field(), JSON.stringify(wrong)).toBeTruthy()
+    unwatch()
+  }
+  expect(n).toBeGreaterThan(300)
+  vi.restoreAllMocks()
+}, 60_000)
 
 it('keeps no name of a file in the storage, and forgets files that are gone', async () => {
   has(null)

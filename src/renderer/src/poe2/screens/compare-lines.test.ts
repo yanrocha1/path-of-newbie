@@ -58,18 +58,73 @@ describe('compareLines', () => {
     ])
   })
 
-  it('still tells what is surely better', () => {
-    for (const what of [
-      '+# to Level of all Chaos Spell Skills',
-      '+#% to all Elemental Resistances',
-      '+#% to Fire and Cold Resistances',
-      '#% increased Critical Hit Chance for Spells',
-      '#% increased Armour and Evasion',
-      'Vida máxima aumentada em #%',
-      '+#% de Resistência a Fogo'
+  it('tells what is surely better, as the game writes it in both languages', () => {
+    for (const both of [
+      ['#% increased maximum Life', 'Vida máxima aumentada em #%'],
+      ['# Life Regeneration per second', '# de regeneração de vida por segundo'],
+      ['Gain # Life per enemy killed', 'Ganha # de vida por inimigo morto'],
+      ['#% increased Mana Regeneration Rate', 'Velocidade de regeneração de mana aumentada em #%'],
+      [
+        '#% increased Energy Shield Recharge Rate',
+        'Velocidade de recarga do escudo de energia aumentada em #%'
+      ],
+      ['#% increased Armour and Evasion', 'Armadura e evasão aumentadas em #%'],
+      ['+# to Accuracy Rating', '+# de precisão'],
+      ['+# to all Attributes', '+# a todos os atributos'],
+      ['+# to Strength and Dexterity', '+# à Força e à Destreza'],
+      ['+#% to Cold Resistance', '+#% à resistência a dano de frio'],
+      ['+#% to Fire and Lightning Resistances', '+#% à resistência a dano de fogo e elétrico'],
+      ['+#% to all Elemental Resistances', '+#% a todas as resistências elementais'],
+      ['+#% to all maximum Resistances', '+#% a todas as resistências máximas'],
+      ['#% increased Attack Speed', 'Velocidade de ataque aumentada em #%'],
+      [
+        '#% increased Attack and Cast Speed',
+        'Velocidade de ataque e de conjuração aumentada em #%'
+      ],
+      ['#% increased Movement Speed', 'Velocidade de movimento aumentada em #%'],
+      ['+#% to Critical Hit Chance', '+#% à chance de golpe crítico'],
+      [
+        '#% increased Critical Hit Chance for Spells',
+        'Chance de golpe crítico de magias aumentada em #%'
+      ],
+      ['#% increased Critical Damage Bonus', 'Bônus de dano crítico aumentado em #%'],
+      ['+#% to maximum Block chance', '+#% de chance de bloqueio máxima'],
+      ['+# to Stun Threshold', '+# à resistência-limite a atordoamento'],
+      ['#% increased Rarity of Items found', 'Raridade de itens encontrados aumentada em #%'],
+      [
+        '+# to Level of all Cold Spell Skills',
+        '+# ao nível de todas as habilidades de magia de frio'
+      ],
+      ['#% increased Cold Damage', 'Dano de frio aumentado em #%'],
+      ['#% increased Lightning Damage', 'Dano elétrico aumentado em #%'],
+      ['#% increased Spell Damage', 'Dano mágico aumentado em #%'],
+      ['Adds # to 90 Cold Damage to Attacks', 'Adiciona de # a 90 de dano de frio aos ataques'],
+      ['Gain #% of Damage as Extra Fire Damage', 'Ganha #% do dano como dano de fogo adicional'],
+      ['Damage Penetrates #% Cold Resistance', 'Dano ignora #% da resistência a dano de frio'],
+      ['Minions have #% increased maximum Life', 'Vida máxima dos lacaios aumentada em #%'],
+      ['Minions deal #% increased Damage', 'Lacaios causam dano aumentado em #%'],
+      ['Leeches #% of Physical Damage as Life', '#% do dano de ataques físicos é roubado como vida']
     ]) {
-      const [line] = said([what.replace('#', '2')], [what.replace('#', '3')])
-      expect(line).toMatch(/ better$/)
+      for (const what of both) {
+        expect(said([what.replace('#', '2')], [what.replace('#', '3')])).toEqual([
+          expect.stringMatching(/ better$/)
+        ])
+      }
+    }
+  })
+
+  it('calls nothing better or worse in Portuguese either when it cannot tell', () => {
+    for (const what of [
+      'Dano sofrido aumentado em #%',
+      'Custo de mana de habilidades aumentado em #%',
+      'Duração de incendiar em você aumentada em #%',
+      'Cargas por uso aumentadas em #%',
+      'Velocidade de movimento reduzida em #%',
+      'Inimigos têm a velocidade de ataque aumentada em #%'
+    ]) {
+      expect(said([what.replace('#', '20')], [what.replace('#', '10')])).toEqual([
+        expect.stringMatching(/ same$/)
+      ])
     }
   })
 })

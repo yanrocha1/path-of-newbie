@@ -138,6 +138,17 @@ export class MovingCamera {
     }
   }
 
+  /** Where the way ends, or where the map is without one. */
+  get end(): Camera | null {
+    const { now, goal, all, size } = this
+    if (!now || !goal || !all || !size) {
+      return now
+    }
+    return goal.kind === 'place'
+      ? goal.camera
+      : zoomAt(now, goal.scale / now.scale, goal.at, all, size)
+  }
+
   /** One frame of the way; true while there is more of it. `Infinity` arrives now. */
   step(milliseconds: number): boolean {
     const { now, goal, all, size } = this

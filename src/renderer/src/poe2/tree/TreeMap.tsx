@@ -182,6 +182,7 @@ export function TreeMap(props: TreeMapProps): React.JSX.Element {
           seen: over.free,
           tools: null,
           pieces: null,
+          painting: null,
           isBeside: false
         })
       const whole = camera.now

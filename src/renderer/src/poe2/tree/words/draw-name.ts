@@ -21,7 +21,7 @@ function drawThread(
   context.globalAlpha = 1
 }
 
-type Named = {
+export type Named = {
   name: string
   font: string
   from: { x: number; y: number; reach: number }
@@ -33,11 +33,11 @@ type Named = {
 export function drawName(context: CanvasRenderingContext2D, named: Named): void {
   const { name, font, from, place, tone, isLarge } = named
   const { box, apart } = place
-  context.font = font
   if (apart > BESIDE) {
     drawThread(context, from, box)
   }
   context.save()
+  context.font = font
   context.fillStyle = themeColor(context, '--poe2-text')
   context.globalAlpha = tone
   context.shadowColor = themeColor(context, '--poe2-background')

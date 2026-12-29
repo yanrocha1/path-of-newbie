@@ -38,6 +38,8 @@ const MARKS =
   /^(?:(?:Twice )?Corrupted|Mirrored|Sanctified|Fractured Item|Unmodifiable|Foil Unique|Desecrated (?:Prefix|Suffix))$/
 const USES = /^(\d+) uses? remaining$/i
 const UNSCALABLE = ' — Unscalable Value'
+const GRANTS = /^Grants Skill:/
+const TIER = /\(Tier: (\d{1,2})\)/
 
 export type ItemLines = {
   readonly itemClass: string
@@ -77,6 +79,15 @@ export type ItemLines = {
   readonly implicits: readonly string[]
   /** What its runes give. Whoever buys puts their own, so they are no part of the item. */
   readonly runes: readonly string[]
+  /** What the corruption or an enchantment added. */
+  readonly enchants: readonly string[]
+  /** The skills it gives, each as its whole line. */
+  readonly grants: readonly string[]
+  /** One of its mods can no longer change; which, when the copy says it. */
+  readonly fractured: boolean
+  readonly fracturedLines: ReadonlySet<string>
+  /** Of each line, when the copy has the details: 1 is the best. */
+  readonly tiers: ReadonlyMap<string, number>
 }
 
 const ANY_DAMAGE = /^(?:Physical|Elemental|Fire|Cold|Lightning|Chaos) Damage: /
@@ -174,6 +185,12 @@ export function linesOfItem(text: string): ItemLines | null {
   const mods: string[] = []
   const implicits: string[] = []
   const runes: string[] = []
+  const enchants: string[] = []
+  const grants: string[] = []
+  const tiers = new Map<string, number>()
+  const fracturedLines = new Set<string>()
+  let isUnderFractured = false
+  let tier: number | null = null
   let uses: number | null = null
   const own = lines.slice(levelAt === -1 ? lines.findIndex((line) => RULE.test(line)) : levelAt + 1)
   /** Copied with the details, the line above a mod says where it is from. */
@@ -181,6 +198,12 @@ export function linesOfItem(text: string): ItemLines | null {
   for (const line of own) {
     if (line.startsWith('{') || RULE.test(line)) {
       isUnderImplicit = line.includes('Implicit Modifier')
+      tier = Number(TIER.exec(line)?.[1] ?? 0) || null
+      isUnderFractured = line.startsWith('{ Fractured ')
+    }
+    if (GRANTS.test(line)) {
+      // What a rune gives goes with the rune.
+      grants.push(...(line.includes('(rune)') ? [] : [line.replace(ENDING, '')]))
     }
     if (!line || RULE.test(line) || NOT_MODS.test(line) || MARKS.test(line)) {
       continue
@@ -196,8 +219,16 @@ export function linesOfItem(text: string): ItemLines | null {
       implicits.push(said)
     } else if (isFrom('rune')) {
       runes.push(said)
-    } else if (!isFrom('enchant')) {
+    } else if (isFrom('enchant')) {
+      enchants.push(said)
+    } else {
       mods.push(said)
+      if (isUnderFractured || isFrom('fractured')) {
+        fracturedLines.add(said)
+      }
+      if (tier !== null) {
+        tiers.set(said, tier)
+      }
     }
   }
   const asked =
@@ -229,6 +260,11 @@ export function linesOfItem(text: string): ItemLines | null {
     },
     mods,
     implicits,
-    runes
+    runes,
+    enchants,
+    grants,
+    fractured: lines.includes('Fractured Item') || fracturedLines.size > 0,
+    fracturedLines,
+    tiers
   }
 }

@@ -132,19 +132,20 @@ describe('the search made of a copied item', () => {
     expect(Object.values(least).toSorted((a, b) => a - b)).toEqual([25, 68, 85])
   })
 
-  it('lets one of the last two be missing, and never one of the best two', () => {
-    const { stats } = asked(
+  it('asks for all that may make the price, and when too few came lets one of the last two be missing', () => {
+    const { query, wider } = asked(
       item(
         'Item Class: Amulets / Rarity: Rare / Pretend Charm / Stellar Amulet',
         'Item Level: 79',
         '+2 to Level of all Projectile Skills / +74 to maximum Life / +36 to Spirit / 14% increased Rarity of Items found'
       )
-    ).query
-    expect(stats).toMatchObject([
+    )
+    expect(query.stats).toHaveLength(4)
+    expect(wider!.stats).toMatchObject([
       { value: { min: 1 }, filters: [{ value: { min: 2 } }] },
       // The site has two names for spirit; in a group of its own it still counts as one mod.
-      { value: { min: 1 }, filters: [{ value: { min: 30 } }, { value: { min: 30 } }] },
-      { value: { min: 1 }, filters: [{ value: { min: 62 } }, { value: { min: 11 } }] }
+      { value: { min: 1 }, filters: [{ value: { min: 28 } }, { value: { min: 28 } }] },
+      { value: { min: 1 }, filters: [{ value: { min: 59 } }, { value: { min: 11 } }] }
     ])
   })
 
@@ -220,8 +221,8 @@ describe('the search made of a copied item', () => {
         'Corrupted'
       )
     )
-    // At the best of its range, it is asked for whole.
-    expect(new Set(Object.values(least))).toEqual(new Set([2, 20]))
+    // Of the third tier, the least of it is as good.
+    expect(new Set(Object.values(least))).toEqual(new Set([2, 17]))
   })
 
   it('never asks for a least of nothing, which anything would answer', () => {

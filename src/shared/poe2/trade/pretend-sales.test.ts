@@ -3,7 +3,7 @@ import { resolve } from 'node:path'
 import { expect, it } from 'vitest'
 import { closerLook, closerSearch, type Checkable } from './closer-look'
 import { searchOfItem } from './item-value-search'
-import { listedRange } from './listed-range'
+import { rangeFound, secondSearch, worthOfBoth } from './second-search'
 import { PRETEND_KIND_NAMES, PRETEND_UNIQUES, type PretendKind } from './pretend-kinds.test-support'
 import { NOW, pretendMarket, type MarketKind } from './pretend-sales.test-support'
 import type { TradeQuery } from './trade-link'
@@ -26,6 +26,7 @@ const stats = readTradeStats(
     'utf8'
   )
 )
+const searches: number[] = []
 const known = { stats: async () => stats, uniques: async () => readUniqueRolls([PRETEND_UNIQUES]) }
 
 /** Of what each item is really worth: 1 is right, 2 is twice as much. */
@@ -63,11 +64,22 @@ async function measure(kind: PretendKind, market: MarketKind): Promise<readonly 
         if (total === 0) {
           return { is: 'none', search: query }
         }
-        const { blind: isBlind, isOwn, like } = of
-        const isUnique = query.name !== undefined
-        const about = { total, now: NOW, isBlind, isOwn, isUnique, hasOldRates, like, query }
-        const range = listedRange(listed, inExalted, about)
-        return range && { is: 'range', ...range, total, at: NOW, league: '', search: query }
+        return rangeFound({ ...of, query }, { total, listed }, inExalted, about)
+      }
+      const about = { now: NOW, hasOldRates, league: '' }
+      /** As the desk does for every copy, with a second search when the first said too little. */
+      const automatic = (): Checkable | null => {
+        const answer = search(of.query)
+        const alone = look(of.query)
+        const low = alone?.is === 'range' ? alone.low * inExalted(alone.currency)! : null
+        const next = secondSearch(of, { total: answer.total, low }, inExalted)
+        searches.push(next ? 2 : 1)
+        return next
+          ? (worthOfBoth(of, answer, next, search(next.query), inExalted, about) ?? {
+              is: 'none',
+              search: of.query
+            })
+          : alone
       }
       const said = (one: Checkable | null): Said | null => {
         if (one?.is !== 'range') {
@@ -83,8 +95,9 @@ async function measure(kind: PretendKind, market: MarketKind): Promise<readonly 
           patient: one.sale ? part(one.sale.patient) : null
         }
       }
-      const first = look(of.query)
-      const next = first && closerSearch(of, first.is === 'range' ? first.total : 0)
+      const first = automatic()
+      const isDone = first?.is === 'range' && first.search !== of.query
+      const next = !isDone && first && closerSearch(of, first.is === 'range' ? first.total : 0)
       const second = next && look(next.query)
       const both = first && next && second ? closerLook(first, second, next.how, inExalted) : first
       all.push({
@@ -172,6 +185,8 @@ it('in a pretend market, is trusted more where it errs less, and seldom says les
       lines.push(sidesOf(`${which} one top`, one, which), sidesOf(`${which} tops`, some, which))
     }
     lines.push(...[...byKind].map(([kind, of]) => sidesOf(kind, of, 'first')))
+    const twice = searches.filter((many) => many > 1).length / searches.length
+    lines.push(`second search in ${percent(twice)}`)
     process.stdout.write(`${lines.join('\n')}\n`)
   }
   const [high, medium, low] = (['high', 'medium', 'low'] as const).map((trust) =>

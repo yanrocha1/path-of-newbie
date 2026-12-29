@@ -1,13 +1,15 @@
 import { isUnreadGem } from '../copied-item/about-item'
 import type { CopiedHead } from '../copied-item/item-text'
 import { isBoundItem } from '../copied-item/item-types'
+import type { BaseFacts } from './base-facts'
 import { linesOfItem, SEARCHED_UNWORN, type ItemLines } from './copied-lines'
 import { gemSearch } from './gem-search'
 import { nameSearch } from './name-search'
+import { notCompared } from './not-compared'
 import type { TradeStats } from './trade-stats'
 import type { UniqueRolls } from './unique-rolls'
 import { uniqueSearch } from './unique-search'
-import { valueSearch, type ValueSearch } from './value-search'
+import { moreSockets, valueSearch, type ValueSearch } from './value-search'
 
 /** Whether there is a search to try; the site's own list may still not have it. A search by a name the
  *  site does not know is refused whole, and then no other gem would be looked for. */
@@ -35,6 +37,7 @@ export async function searchOfItem(
   known: {
     readonly stats: () => Promise<TradeStats>
     readonly uniques: () => Promise<UniqueRolls>
+    readonly bases?: () => Promise<BaseFacts>
   },
   missed: readonly string[] = []
 ): Promise<ValueSearch | null> {
@@ -55,5 +58,16 @@ export async function searchOfItem(
     item.rarity === 'Unique' && !item.unidentified
       ? uniqueSearch(item, stats, await known.uniques(), isUnread)
       : valueSearch(item, stats)
-  return search && isUnread ? { ...search, blind: true, isUnread: true } : search
+  if (!search) {
+    return null
+  }
+  const apart = notCompared(item, (await known.bases?.()) ?? new Map(), {
+    has: Object.keys(moreSockets(item)).length > 0,
+    areAsked: item.rarity !== 'Rare'
+  })
+  return {
+    ...search,
+    ...(apart.length > 0 && { apart }),
+    ...(isUnread && { blind: true, isUnread: true })
+  }
 }

@@ -16,6 +16,7 @@ import {
   type CopiedWorth,
   type Trust,
   reasonSaid,
+  type NotCompared,
   type ReasonSaid
 } from '../../../../shared/poe2/trade'
 import type { AskingPrices } from '../../../../shared/poe2/copied-item'
@@ -176,6 +177,7 @@ const WHY: Record<ReasonSaid, TextKey> = {
   'old-rates': 'whyOldRates',
   'one-below': 'whyOneBelow',
   'dear-rare': 'whyDearRare',
+  'set-apart': 'whySetApart',
   'few-alike': 'whyFewAlike',
   'only-worse': 'whyOnlyWorse',
   'under-many': 'whyUnderMany',
@@ -196,6 +198,46 @@ function sayWhy(
       ? t('whyOneSeller')
       : t('whyFewSellers', { n: n(sellers) })
     : t(WHY[reasonSaid(why, total)], { n: n(ENOUGH_FOR_GOOD) })
+}
+
+const APART: Record<Exclude<NotCompared['is'], 'line' | 'skill'>, TextKey> = {
+  fractured: 'apartFractured',
+  corrupted: 'apartCorrupted',
+  mirrored: 'apartMirrored',
+  sanctified: 'apartSanctified',
+  sockets: 'apartSockets'
+}
+const MOST_LACKS_SAID = 2
+
+/** Where the value came from: how much of the item those it was read from have, what they do not, and what
+ *  the ones most like it ask. Nothing of what an older version kept. */
+export function sayLikeness(worth: CopiedWorth, texts: Poe2Texts): readonly string[] {
+  if (worth.is !== 'range') {
+    return []
+  }
+  const { t, n } = texts
+  const { alike, lacks = [], closest, currency } = worth
+  const names = lacks.map((one) =>
+    one.is === 'line' || one.is === 'skill' ? one.text : t(APART[one.is])
+  )
+  const first = names.slice(0, MOST_LACKS_SAID).join(', ')
+  const more = names.length - MOST_LACKS_SAID
+  const has = more > 0 ? t('alikeMore', { what: first, n: n(more) }) : first
+  const said = [
+    ...(alike ? [t('alikeLines', { in: n(alike.in), of: n(alike.of) })] : []),
+    ...(has ? [t('alikeLacks', { what: has })] : [])
+  ].join(' · ')
+  return [
+    ...(said ? [said] : []),
+    ...(closest
+      ? [
+          t('alikeClosest', {
+            low: sayAmount(closest.low, texts),
+            high: `${sayAmount(closest.high, texts)} ${CURRENCY[currency]}`
+          })
+        ]
+      : [])
+  ]
 }
 
 const CHANGE: Record<Checked['change'], TextKey> = {

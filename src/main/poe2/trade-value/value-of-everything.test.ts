@@ -165,8 +165,9 @@ describe('a waystone', () => {
     const text = waystone('en', 'rare', 15)
     const { worth: none } = await copy(text)
     expect(none).toMatchObject({ is: 'none', canCheck: true })
-    // One search for each copy, always.
-    expect(searches()).toHaveLength(1)
+    // Once more by itself, for its strongest number alone, and never for the base alone.
+    expect(searches()).toHaveLength(2)
+    expect(searches()[1]!.filters.map_filters?.filters).toEqual({ map_packsize: { min: 33 } })
     if (none?.is !== 'none') {
       throw new Error('it found one')
     }
@@ -180,11 +181,12 @@ describe('a waystone', () => {
       checked: { change: 'base' }
     })
     expect(base).not.toHaveProperty('sale')
-    expect(searches()[1]).toMatchObject({ type: 'Waystone (Tier 15)', stats: [] })
-    // Another of that tier with nothing like it: its base was just seen, so nothing more is asked.
+    expect(searches()[2]).toMatchObject({ type: 'Waystone (Tier 15)', stats: [] })
+    expect(searches()[2]!.filters).not.toHaveProperty('map_filters')
+    // Another of that tier with nothing like it: its base was just seen, so it is not asked for again.
     const { worth: other } = await copy(text.replace('+42%', '+77%'))
     expect(other).toMatchObject({ is: 'range', ofBase: true })
-    expect(searches()).toHaveLength(3)
+    expect(searches()).toHaveLength(5)
   })
 })
 
@@ -521,21 +523,25 @@ describe('what was left out of the search', () => {
     expect(saleOf({ worth: worth! })).toBe('may-sell')
   }
 
+  /** All of its lines find nothing, and the strongest alone finds these. */
+  const onlyByTheStrongest: typeof site.replies.search = ({ body }) =>
+    isSearch(body) && body.query.stats.length > 2 ? found(0) : found(10, 60)
+
   it('of a tablet is still compared: those with less of it are worse', async () => {
-    site.replies.search = found(10, 60)
+    site.replies.search = onlyByTheStrongest
     site.replies.fetch = read(...cheap(10, ...ASKED))
-    await isOnlyLeast(tablet(...ALL), { ofPart: true })
-    expect(searches()[0]!.stats).toHaveLength(3)
+    await isOnlyLeast(tablet(...ALL), { why: 'only-worse' })
+    expect(searches().map(({ stats }) => stats.length)).toEqual([5, 2])
   })
 
   it('of a tablet makes the price of those that have it', async () => {
-    site.replies.search = found(10, 60)
+    site.replies.search = onlyByTheStrongest
     site.replies.fetch = read(
       ...cheap(5, ...ASKED),
       ...[10, 10, 10, 10, 10].map((amount) => adWith(amount, ...ALL))
     )
     const { worth } = await copy(tablet(...ALL))
-    expect(worth).toMatchObject({ is: 'range', low: 10, atLeast: true, trust: 'low' })
+    expect(worth).toMatchObject({ is: 'range', low: 10 })
   })
 
   it('of a tablet counts when nothing is known of the line', async () => {

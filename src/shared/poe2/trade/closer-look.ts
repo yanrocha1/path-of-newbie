@@ -16,7 +16,7 @@ const ALL_READ = 10
 /** The second search of an item, for when the person asks for it: those as good as it or better and, when
  *  nothing came, worse ones, to know from where its price goes up. Null when it would find the same. */
 export function closerSearch(
-  { query, closer, isUnread, isPartial }: ValueSearch,
+  { query, closer, wider, isUnread, isPartial }: ValueSearch,
   total: number
 ): { readonly how: Checked['how']; readonly query: TradeQuery } | null {
   // What was not understood or not asked for stays so: as good in the rest says no more than the first look did.
@@ -25,7 +25,11 @@ export function closerSearch(
   }
   const how = total === 0 ? 'looser' : 'tighter'
   const next = closer?.[how]
-  return next && JSON.stringify(next) !== JSON.stringify(query) ? { how, query: next } : null
+  // With none for sale, the app already asked for less by itself.
+  const isAsked = [query, total === 0 ? wider : undefined].some(
+    (one) => one && JSON.stringify(one) === JSON.stringify(next)
+  )
+  return next && !isAsked ? { how, query: next } : null
 }
 
 const isSurer = (one: Trusted, other: Trusted): boolean =>

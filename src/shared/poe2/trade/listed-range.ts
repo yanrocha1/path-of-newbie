@@ -1,7 +1,8 @@
 import { inCoins, type AskedIn, type InCoin } from '../prices/coins'
 import { PRICE_CURRENCIES, type PriceCurrency } from '../prices/price-file'
 import type { AdValues } from './ad-values'
-import { isWorse, type Likeness } from './likeness'
+import { isWorse, likenessOf, type Alike, type Likeness } from './likeness'
+import type { NotCompared } from './not-compared'
 import type { TradeQuery } from './trade-link'
 import { ENOUGH_ALIKE, trustOf, type Trusted } from './trust'
 
@@ -19,6 +20,8 @@ export type Listed = {
   readonly listedAt?: number | null
   /** What it gives, to compare with the item. Absent when the site did not say. */
   readonly gives?: AdValues
+  /** Which search found it, when more than one was made. */
+  readonly from?: TradeQuery
 }
 
 /** In the main coin. */
@@ -36,6 +39,12 @@ export type ListedRange = InCoin &
     readonly atLeast?: true
     /** Tens like it or better cost next to nothing: whatever it is, it is not worth the time. */
     readonly glut?: true
+    /** In how many of the item's lines most of those it was read from are like it. */
+    readonly alike?: Alike
+    /** What the item has and most of those do not, or nobody can tell. */
+    readonly lacks?: readonly NotCompared[]
+    /** What the ones most like it ask, dearer than those the price came from. */
+    readonly closest?: { readonly low: number; readonly high: number }
   }
 
 /** What is known of the search the ads came from. */
@@ -52,6 +61,10 @@ export type AboutListed = {
   /** What makes the price of the item, and what was asked of the site. */
   readonly like?: Likeness | undefined
   readonly query?: TradeQuery
+  /** Its lines that were not asked for nor compared. */
+  readonly unsaid?: readonly string[] | undefined
+  /** What else sets it apart: then what is found is only the least it is worth. */
+  readonly apart?: readonly NotCompared[] | undefined
 }
 
 export const FEW = 3
@@ -155,40 +168,93 @@ export function listedRange(
 ): ListedRange | null {
   // Who has to be met may never answer, so bait lives there. The search leaves them out already.
   const atOnce = listed.filter(({ instant }) => instant)
-  const range = foundRange(atOnce, inExalted, about)
-  return range && about.isUnread && !range.atLeast ? asFloor(range) : range
+  const found = foundRange(atOnce, inExalted, about)
+  if (!found) {
+    return null
+  }
+  const { range, of, middle } = found
+  const { apart = [], unsaid = [], like = [], query } = about
+  const likeness =
+    query &&
+    likenessOf(
+      of.map(({ gives, from = query }) => ({ from, ...(gives && { gives }) })),
+      like
+    )
+  const lacks: readonly NotCompared[] = [
+    ...unsaid.map((text) => ({ is: 'line', text }) as const),
+    ...apart,
+    ...(likeness?.lacks ?? []).map((text) => ({ is: 'line', text }) as const)
+  ]
+  const said =
+    range.atLeast || (!about.isUnread && apart.length === 0)
+      ? range
+      : about.isUnread
+        ? asFloor(range)
+        : setApart(range, middle)
+  return {
+    ...said,
+    ...(likeness && {
+      alike: { in: likeness.alike.in, of: likeness.alike.of + unsaid.length }
+    }),
+    ...(lacks.length > 0 && { lacks })
+  }
+}
+
+/** Those as good in all that can be asked for, of an item with something more: nobody asks for less than
+ *  most of them do. */
+function setApart(range: ListedRange, middle: number): ListedRange {
+  const floor = asFloor(range)
+  const least = Math.min(middle, range.low * FAR)
+  return {
+    ...(range.sellers >= MANY_SELLERS ? liftedTo(floor, least) : floor),
+    trust: 'low',
+    why: range.trust === 'low' ? range.why : 'set-apart'
+  }
+}
+
+/** Whose price it is, and what half of them ask. */
+type FoundRange = {
+  readonly range: ListedRange
+  readonly of: readonly Listed[]
+  readonly middle: number
 }
 
 function foundRange(
   listed: readonly Listed[],
   inExalted: RateOf,
   about: AboutListed
-): ListedRange | null {
+): FoundRange | null {
   const { like, query, total = listed.length } = about
   const worse =
-    like && query ? listed.filter(({ gives }) => gives && isWorse(gives, like, query)) : []
+    like && query
+      ? listed.filter(({ gives, from }) => gives && isWorse(gives, like, from ?? query))
+      : []
   if (worse.length === 0) {
-    return rangeOf(listed, inExalted, about)?.range ?? null
+    const all = rangeOf(listed, inExalted, about)
+    return all && { ...all, of: listed }
   }
   const isOneOf = new Set(worse)
   const alike = listed.filter((one) => !isOneOf.has(one))
-  const floor = rangeOf(worse, inExalted, about)?.range
+  const floor = rangeOf(worse, inExalted, about)
+  const ofWorse = floor && { range: asFloor(floor.range), of: worse, middle: floor.middle }
   const good = rangeOf(alike, inExalted, {
     ...about,
     // Of all that are for sale, as many are as good as of those that were read.
     total: Math.round((total * alike.length) / listed.length)
   })
   if (!floor || !good) {
-    return good?.range ?? (floor ? asFloor(floor) : null)
+    return good ? { ...good, of: alike } : ofWorse
   }
-  const { range, isAgreed } = good
-  const least = amountIn(floor, range.currency, inExalted)
+  const { range, isAgreed, middle } = good
+  const least = amountIn(floor.range, range.currency, inExalted)
   // In two coins, and without the rate of one of them, nothing can be told of how far they are.
   if (least === null) {
-    return isAgreed ? range : asFloor(floor)
+    return isAgreed ? { range, of: alike, middle } : ofWorse
   }
   // One alone that asks far more than the worse ones says nothing yet, nor do two that do not agree.
-  return !isAgreed && range.low > least * FAR ? asFloor(floor) : liftedTo(range, least)
+  return !isAgreed && range.low > least * FAR
+    ? ofWorse
+    : { range: liftedTo(range, least), of: alike, middle }
 }
 
 /** Where a range begins, in another coin; null without the rate of one of the two. */
@@ -249,7 +315,7 @@ function rangeOf(
   listed: readonly Listed[],
   inExalted: RateOf,
   about: AboutListed
-): { readonly range: ListedRange; readonly isAgreed: boolean } | null {
+): { readonly range: ListedRange; readonly isAgreed: boolean; readonly middle: number } | null {
   const { total = listed.length, now = Date.now() } = about
   const divine = inExalted('divine')
   const only = divine === null ? mostAsked(listed) : null
@@ -331,5 +397,21 @@ function rangeOf(
     }),
     ...(isGlut && { glut: true })
   }
-  return { range, isAgreed: near.length > 1 }
+  return { range, isAgreed: near.length > 1, middle: middle * inMain }
+}
+
+/** From the first that counts to the dearest of those that were read, in the same coin as another range. */
+export function reachOf(
+  listed: readonly Listed[],
+  inExalted: RateOf,
+  currency: PriceCurrency
+): { readonly low: number; readonly high: number } | null {
+  const rate = inExalted(currency)
+  const found = listed.length >= FEW && rangeOf(listed, inExalted, {})
+  const low = found && amountIn(found.range, currency, inExalted)
+  if (!rate || !low) {
+    return null
+  }
+  const asked = comparable(listed, inExalted, 0).map(({ asks }) => asks / rate)
+  return { low, high: Math.max(low, ...asked) }
 }

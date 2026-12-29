@@ -1,6 +1,7 @@
 // The value of an item, as this version or an older one kept it.
 import { PRICE_CURRENCIES, type InCoin, type ItemPrice } from '../prices'
 import type { CopiedWorth } from '../trade/copied-worth'
+import { APART, type NotCompared } from '../trade/not-compared'
 import type { TradeQuery } from '../trade/trade-link'
 import { FEWEST_SELLERS, TRUST_REASONS, TRUSTS, type Trusted } from '../trade/trust'
 import { oneOf, type Fields } from '../windows/fields'
@@ -80,6 +81,33 @@ function readSale(raw: unknown): Pick<Range, 'sale'> {
     : {}
 }
 
+const MOST_LACKS = 20
+function readLikeness(raw: Fields): Pick<Range, 'alike' | 'lacks' | 'closest'> {
+  const { alike, lacks } = raw
+  const closest = readEnds(raw.closest)
+  const read = (Array.isArray(lacks) ? lacks.slice(0, MOST_LACKS) : []).flatMap(
+    (one: unknown): readonly NotCompared[] => {
+      if (!isObject(one)) {
+        return []
+      }
+      const state = oneOf(APART, one.is)
+      const said = oneOf(['line', 'skill'] as const, one.is)
+      return state
+        ? [{ is: state }]
+        : said && isWords(one.text)
+          ? [{ is: said, text: one.text }]
+          : []
+    }
+  )
+  return {
+    ...(isObject(alike) &&
+      isAmount(alike.in) &&
+      isAmount(alike.of) && { alike: { in: alike.in, of: alike.of } }),
+    ...(read.length > 0 && { lacks: read }),
+    ...(closest && { closest })
+  }
+}
+
 export function readRange(raw: unknown): Range | null {
   const ends = readEnds(raw)
   if (!ends || !isObject(raw) || raw.is !== 'range') {
@@ -95,6 +123,7 @@ export function readRange(raw: unknown): Range | null {
         ...readAlso(raw),
         ...readTrust(raw, total),
         ...readSale(raw.sale),
+        ...readLikeness(raw),
         ...(raw.atLeast === true && { atLeast: true as const }),
         ...(raw.glut === true && { glut: true as const }),
         ...(raw.ofBase === true && { ofBase: true as const }),

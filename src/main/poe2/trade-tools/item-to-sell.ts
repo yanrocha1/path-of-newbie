@@ -12,6 +12,7 @@ import { shownAmount, stackNames, type ItemPrice } from '../../../shared/poe2/pr
 import {
   reasonSaid,
   type CopiedWorth,
+  type NotCompared,
   type ReasonSaid,
   type Trust
 } from '../../../shared/poe2/trade'
@@ -34,6 +35,7 @@ const WHY: Readonly<Record<ReasonSaid, string>> = {
   'old-rates': 'the rates of the coins are of yesterday',
   'one-below': 'somebody asks far less, and nobody can tell why',
   'dear-rare': 'it is a dear rare, and no two are alike',
+  'set-apart': 'it has something that no search can compare, so it may be worth more',
   'few-alike': 'few like it are for sale',
   'only-worse': 'all that came are worse than it',
   'under-many': 'fewer than a hundred like it are for sale',
@@ -45,6 +47,35 @@ const WHY: Readonly<Record<ReasonSaid, string>> = {
 
 const RULE =
   'Never tell them to list it for less than the lowest number here. Say it is what others ask, not what it sells for. Never promise that it sells, nor say that it is the right value.'
+
+const APART: Readonly<Record<Exclude<NotCompared['is'], 'line' | 'skill'>, string>> = {
+  fractured: 'a fractured line',
+  corrupted: 'being corrupted',
+  mirrored: 'being mirrored',
+  sanctified: 'being sanctified',
+  sockets: 'an extra socket'
+}
+const MOST_LACKS = 6
+
+function toldLikeness({
+  alike,
+  lacks = [],
+  closest,
+  currency
+}: Extract<CopiedWorth, { is: 'range' }>): string {
+  const names = lacks
+    .slice(0, MOST_LACKS)
+    .map((one) => (one.is === 'line' || one.is === 'skill' ? `"${one.text}"` : APART[one.is]))
+  return [
+    alike ? ` Those are like it in ${alike.in} of its ${alike.of} lines.` : '',
+    names.length > 0
+      ? ` Of what it has, this was not compared or is missing in them: ${names.join(', ')}.`
+      : '',
+    closest
+      ? ` The ones most like it ask ${shownAmount(closest.low)} to ${shownAmount(closest.high)} ${currency}: tell the player that too.`
+      : ''
+  ].join('')
+}
 
 function toldRange(worth: Extract<CopiedWorth, { is: 'range' }>): string {
   const {
@@ -76,10 +107,12 @@ function toldRange(worth: Extract<CopiedWorth, { is: 'range' }>): string {
             ? 'The app did not understand all of it. The ones that came may be worse than it and'
             : isLeftOut
               ? 'The search left part of it out. The ones that came may be worse than it and'
-              : 'The ones that came are worse than it and'
+              : why === 'set-apart'
+                ? 'It has something the ones that came were not compared by. They'
+                : 'The ones that came are worse than it and'
         } ask up to ${asked} ${currency}, so it is worth from ${asked} ${currency} up`
       : `Others like it ask ${asked} ${currency}`
-  }: ${total} for sale, read from ${sellers} sellers. Trust in it: ${TRUST[trust]}, because ${reason}. The app shows the player the same trust and reason.`
+  }: ${total} for sale, read from ${sellers} sellers. Trust in it: ${TRUST[trust]}, because ${reason}. The app shows the player the same trust and reason.${toldLikeness(worth)}`
   const more =
     canCheck && !checked && trust !== 'high'
       ? ' To see only the ones as good or better you may call this once more with "look_closer" true.'

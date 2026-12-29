@@ -204,7 +204,7 @@ describe('a copied unique whose mods vary', () => {
     expect(site.asked).toHaveLength(4)
   })
 
-  it('with few like it says so, and never searches wider', async () => {
+  it('with few like it says so, after one wider search', async () => {
     site.replies.search = found(2)
     site.replies.fetch = read(ad(3, 'exalted'), ad(4, 'exalted'))
     expect(await last(open(), unique(58))).toMatchObject({
@@ -212,7 +212,7 @@ describe('a copied unique whose mods vary', () => {
       trust: 'low',
       why: 'few-sellers'
     })
-    expect(site.asked).toHaveLength(2)
+    expect(site.asked).toHaveLength(4)
   })
 
   it('obeys the same refusal as any other item', async () => {
@@ -304,15 +304,15 @@ describe('a filter the site does not take', () => {
 })
 
 describe('what the site may answer', () => {
-  it('nothing for sale: says so, reads nothing and does not search wider', async () => {
+  it('nothing for sale: searches once more for less, says so, and reads nothing', async () => {
     site.replies.search = found(0)
     const desk = open()
     expect(await last(desk, ring(100))).toMatchObject({ is: 'none' })
     await copy(desk, ring(100))
-    expect(site.asked).toHaveLength(1)
+    expect(site.asked).toHaveLength(2)
   })
 
-  it('fewer than three: a weak value, and no second search', async () => {
+  it('fewer than three, also in the second search: a weak value, and no third search', async () => {
     site.replies.search = found(2)
     site.replies.fetch = read(ad(3, 'exalted'), ad(4, 'exalted'))
     expect(await last(open(), ring(100))).toMatchObject({
@@ -320,7 +320,7 @@ describe('what the site may answer', () => {
       trust: 'low',
       why: 'few-sellers'
     })
-    expect(site.asked).toHaveLength(2)
+    expect(site.asked).toHaveLength(4)
   })
 
   it('a currency nobody can convert is left out, and alone it is no value', async () => {

@@ -2,6 +2,7 @@ import { MECHANIC_NAMES, MECHANICS } from '../trade-tools/pieces'
 import { SEARCHED_UNWORN, type ItemLines } from './copied-lines'
 import { lineWorth } from './line-worth'
 import type { TradeQuery } from './trade-link'
+import { withoutRange } from './not-compared'
 import { readLine, tabletShape, type TradeStats } from './trade-stats'
 import { uniqueKey, type UniqueMod, type UniqueRolls } from './unique-rolls'
 import { allOf, bestOf, stepOf, type Asked, type SearchStep } from './asked-groups'
@@ -10,7 +11,12 @@ import { offersLike, usesLeft } from './base-search'
 import { moreSockets, type ValueSearch } from './value-search'
 
 /** How far below its own number the item still finds others, as a part of all that the mod may vary. */
-const NEAR: Readonly<Record<SearchStep, number>> = { usual: 0.25, looser: 0.5, tighter: 0 }
+const NEAR: Readonly<Record<SearchStep, number>> = {
+  usual: 0.25,
+  wider: 0.4,
+  looser: 0.5,
+  tighter: 0
+}
 const MOST_MODS = 4
 const WITH_RUNES = /^Rune(?:mastered|forged) /
 
@@ -92,10 +98,12 @@ export function uniqueSearch(
     return null
   }
   const values = new Map<string, number>()
+  const lines = new Map<string, readonly string[]>()
   for (const line of mods) {
     const { shape, numbers } = readLine(line)
     const value = numbers.reduce((sum, one) => sum + one, 0) / (numbers.length || 1)
     values.set(shape, (values.get(shape) ?? 0) + value)
+    lines.set(shape, [...(lines.get(shape) ?? []), withoutRange(line)])
   }
   let blind = false
   const isAnotherState =
@@ -123,6 +131,7 @@ export function uniqueSearch(
         keys: [shape, ...stats.get(found)!],
         value: isPlain ? 0 : value,
         worth,
+        says: lines.get(shape) ?? [],
         ...(isTop && { topFrom: Math.min(value, topOf(of)) })
       }
       return [{ worth, filters, isTop, like, isForm: mod.optional }]
@@ -144,7 +153,7 @@ export function uniqueSearch(
       type: base,
       stats: [
         ...allOf(bestOf(forms, MOST_MODS, 0)),
-        ...stepOf(bestOf(others, room, 0), step, forms.length > 0)
+        ...stepOf(bestOf(others, room, 0), step, { hasMore: forms.length > 0 })
       ],
       filters: {
         type_filters: { filters: { rarity: { option: 'unique' } } },
@@ -158,8 +167,9 @@ export function uniqueSearch(
     blind,
     ...((blind || isUnread) && { isUnread: true }),
     isOwn: false,
-    like: bestOf(askedBy('usual'), MOST_MODS, 0).flatMap(({ like }) => like ?? []),
+    like: bestOf(askedBy('usual'), Infinity, 0).flatMap(({ like }) => like ?? []),
     query: queryBy('usual'),
+    wider: queryBy('wider'),
     closer: { looser: queryBy('looser'), tighter: queryBy('tighter') }
   }
 }

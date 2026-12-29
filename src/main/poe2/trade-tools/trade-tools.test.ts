@@ -206,7 +206,8 @@ describe('what to sell an item for', () => {
     expect(first.text).toContain('Trust in it: low, because few like it are for sale')
     expect(first.text).toContain('no price to list it for')
     expect(first.text).not.toMatch(/SecretSeller|Secret Name|to sell soon/)
-    expect(site.asked).toHaveLength(2)
+    // Too few came, so it looked once more.
+    expect(site.asked).toHaveLength(4)
     // The person's own copy of it gets the same answer, and the site is not asked again.
     const told: unknown[] = []
     await desk.of(MINE, new AbortController().signal, (worth) => told.push(worth))
@@ -778,7 +779,14 @@ describe('the rules of the site', () => {
     await run('find_items_for_sale', RINGS)
     await copied
     // The AI's search, then the whole of the copy, and only then the AI's reading.
-    expect(site.asked.map(({ method }) => method)).toEqual(['POST', 'POST', 'GET', 'GET'])
+    expect(site.asked.map(({ method }) => method)).toEqual([
+      'POST',
+      'POST',
+      'GET',
+      'POST',
+      'GET',
+      'GET'
+    ])
     expect(searches()[1]!.status.option).toBe('securable')
     expect(tell.mock.calls.at(-1)![0]).toMatchObject({ is: 'range' })
   })

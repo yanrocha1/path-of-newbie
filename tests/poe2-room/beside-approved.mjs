@@ -101,8 +101,8 @@ await Promise.all(
           await page.mouse.wheel(0, -100)
           await page.waitForTimeout(150)
         }
-        // Off the map, so that no hint is over it.
-        await page.mouse.move(size.width * 0.87, size.height * 0.7)
+        // On the empty part of the bar, so that no hint is over the page.
+        await page.mouse.move(size.width * 0.72, 8)
         await page.waitForTimeout(600)
       }
       const picture = size.width < 1200 && small ? small : approved

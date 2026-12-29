@@ -71,7 +71,8 @@ export const enFirstSteps = {
   readyAi: '{ai}, ready to chat',
   readyAiLater: '{ai}, not connected yet. You can finish in the chat.',
   goWithoutAi: 'Use it without an AI for now',
-  readyWithoutAi: 'No AI for now. The rest of the app works, and you can add one in the chat.',
+  readyWithoutAi:
+    'No AI for now. The rest of the app works, and you can add one with the “+” on the bar.',
   chatIsOptional: 'Only the chat needs an AI. The rest of the app works without one.',
   noAiTitle: 'No AI for now',
   noAiChoose: 'Choose an AI',

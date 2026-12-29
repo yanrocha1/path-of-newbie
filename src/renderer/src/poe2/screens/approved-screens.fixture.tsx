@@ -121,10 +121,17 @@ export const settingsFolders = settings('pt', 'folders')
 const firstRun = (language: 'pt' | 'en', ...press: string[]) =>
   approved({ tab: 'playing', over: 'first-use', character: 'none', language }, 'own', async () => {
     for (const words of press) {
-      const button = [...document.querySelectorAll<HTMLElement>('.setup button')].find(
-        ({ textContent }) => textContent?.includes(words)
-      )
-      button?.click()
+      // The AI is only known to be there a little after its step opens.
+      for (let wait = 0; wait < 10; wait++) {
+        const button = [...document.querySelectorAll<HTMLElement>('.setup button')].find(
+          ({ textContent }) => textContent?.includes(words)
+        )
+        if (button) {
+          button.click()
+          break
+        }
+        await pause()
+      }
       await pause()
     }
     usePoe2Preferences.setState({ agentName: '' })

@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useText } from '../i18n/use-text'
-import { SetupScreen, titleParts } from '../setup/SetupScreen'
+import { SetupPage, SetupScreen, titleParts } from '../setup/SetupScreen'
 import { Button } from '../system/Button'
 import { ScreenTitle } from '../system/ScreenTitle'
 import { AccessChoice } from './AccessChoice'
@@ -70,7 +70,24 @@ function OpenScreen({ isAsked }: { isAsked: boolean }): React.JSX.Element {
       }}
     >
       <SetupScreen step="play" painting="camp">
-        <main>
+        <SetupPage
+          footer={
+            waiting.length > 0 ? (
+              <>
+                <Button kind="main" disabled={isBusy} onClick={() => void turnAll()}>
+                  {t('readyAll')}
+                </Button>
+                <Button kind="word" onClick={closeReadyScreen}>
+                  {t(isAsked || shown.some(({ isOn }) => isOn) ? 'done' : 'notNow')}
+                </Button>
+              </>
+            ) : (
+              <Button kind="main" onClick={closeReadyScreen}>
+                {t('done')}
+              </Button>
+            )
+          }
+        >
           <ScreenTitle
             long
             overPicture
@@ -90,23 +107,7 @@ function OpenScreen({ isAsked }: { isAsked: boolean }): React.JSX.Element {
               <AccessChoice onPick={(mode) => window.api.poe2AiAccess.setNewChatMode(mode)} />
             ) : null}
           </div>
-          <footer>
-            {waiting.length > 0 ? (
-              <>
-                <Button kind="main" disabled={isBusy} onClick={() => void turnAll()}>
-                  {t('readyAll')}
-                </Button>
-                <Button kind="word" onClick={closeReadyScreen}>
-                  {t(isAsked || shown.some(({ isOn }) => isOn) ? 'done' : 'notNow')}
-                </Button>
-              </>
-            ) : (
-              <Button kind="main" onClick={closeReadyScreen}>
-                {t('done')}
-              </Button>
-            )}
-          </footer>
-        </main>
+        </SetupPage>
       </SetupScreen>
     </dialog>
   )

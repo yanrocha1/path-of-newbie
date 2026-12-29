@@ -1,6 +1,6 @@
 import { ptParts } from './pt-parts'
 
-/** The conversation that brings a build. The words are the app's own, with an AI or without one. */
+/** The screen that brings a build. The words are the app's own, with an AI or without one. */
 export const ptBring = {
   bringArrived: 'Sua build chegou',
   bringTalk: 'Trazer uma build',
@@ -16,7 +16,7 @@ export const ptBring = {
   bringFieldLevel: 'Escreva o nível',
   bringNotYet: 'Ainda não escolhi',
   bringLater:
-    'Sem pressa. Sites como o Maxroll e o Mobalytics têm guias de build. Quando escolher um, cole o link na conversa. Até lá, dá para conhecer o app com um personagem de exemplo.',
+    'Sem pressa. Sites como o Maxroll e o Mobalytics têm guias de build. Quando escolher um, cole o link no campo aqui de cima. Até lá, dá para conhecer o app com um personagem de exemplo.',
   bringExampleOn: 'Pronto, o personagem de exemplo está no app.',
   bringHere: 'Abri o guia do {site} aqui no app.',
   bringOffline:

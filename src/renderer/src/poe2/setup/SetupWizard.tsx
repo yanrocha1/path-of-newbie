@@ -34,7 +34,7 @@ import {
 import { AiStep } from './AiStep'
 import { Basics } from './Basics'
 import { BotStep } from './BotStep'
-import { SetupScreen, titleParts } from './SetupScreen'
+import { SetupPage, SetupScreen, titleParts } from './SetupScreen'
 import { WantStep } from './WantStep'
 import { ReadyStep, type ConnectionProps } from './ReadyStep'
 import { useSetupMoves } from './use-setup-moves'
@@ -309,7 +309,41 @@ export function SetupWizard(props: {
         )
       }
     >
-      <main key={step}>
+      <SetupPage
+        key={step}
+        footer={
+          step === 'want' ? null : (
+            <>
+              <Button
+                kind={skips ? 'plain' : 'main'}
+                disabled={isTurning}
+                onClick={once(skips ? skip : advance)}
+              >
+                {t(
+                  skips
+                    ? 'skip'
+                    : step === 'bot'
+                      ? 'botCreate'
+                      : props.only && last
+                        ? 'done'
+                        : step === 'ready'
+                          ? 'start'
+                          : step === 'play'
+                            ? 'readyGo'
+                            : 'next'
+                )}
+              </Button>
+              {step === 'bot' ? <Button onClick={once(skip)}>{t('notNow')}</Button> : null}
+              {canLeaveAi ? <Button onClick={leaveAi}>{t('goWithoutAi')}</Button> : null}
+              {prior && step !== 'bot' ? (
+                <Button kind="word" onClick={() => returnTo(prior)}>
+                  {t('back')}
+                </Button>
+              ) : null}
+            </>
+          )
+        }
+      >
         {props.only ? null : (
           <Tabs
             label={t('trail')}
@@ -354,37 +388,7 @@ export function SetupWizard(props: {
             play={{ known, things, failed, disabled: isTurning }}
           />
         </div>
-        {step === 'want' ? null : (
-          <footer>
-            <Button
-              kind={skips ? 'plain' : 'main'}
-              disabled={isTurning}
-              onClick={once(skips ? skip : advance)}
-            >
-              {t(
-                skips
-                  ? 'skip'
-                  : step === 'bot'
-                    ? 'botCreate'
-                    : props.only && last
-                      ? 'done'
-                      : step === 'ready'
-                        ? 'start'
-                        : step === 'play'
-                          ? 'readyGo'
-                          : 'next'
-              )}
-            </Button>
-            {step === 'bot' ? <Button onClick={once(skip)}>{t('notNow')}</Button> : null}
-            {canLeaveAi ? <Button onClick={leaveAi}>{t('goWithoutAi')}</Button> : null}
-            {prior && step !== 'bot' ? (
-              <Button kind="word" onClick={() => returnTo(prior)}>
-                {t('back')}
-              </Button>
-            ) : null}
-          </footer>
-        )}
-      </main>
+      </SetupPage>
     </SetupScreen>
   )
 }

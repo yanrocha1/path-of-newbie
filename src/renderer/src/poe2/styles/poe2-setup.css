@@ -99,7 +99,11 @@
   .setup[data-step='want'] > main {
     padding-top: calc(var(--poe2-unit) * 5.5);
   }
-  .setup > main > * {
+  .setup-roll {
+    display: contents;
+  }
+  .setup > main > *,
+  .setup-roll > * {
     flex: none;
   }
   .setup h1:focus {
@@ -305,6 +309,38 @@
   .summary dd {
     margin: 0;
     font-weight: 600;
+  }
+}
+/* A low window: the buttons stay in sight, and what is above them scrolls. */
+@media (max-height: 700px) {
+  .poe2 .setup[data-step] > main {
+    padding: 0;
+    overflow: hidden;
+  }
+  .poe2 .setup-roll {
+    display: flex;
+    flex: 0 1 auto;
+    flex-direction: column;
+    align-items: start;
+    width: 100%;
+    min-height: 0;
+    padding: calc(var(--poe2-unit) * 2.5) var(--setup-gutter) 0;
+    overflow: hidden auto;
+    scrollbar-width: thin;
+  }
+  .poe2 .setup[data-step='want'] .setup-roll {
+    padding-top: calc(var(--poe2-unit) * 5.5);
+  }
+  /* Also the one that uses what came, under a long list of phases. */
+  .poe2 .setup-roll .parts-end {
+    position: sticky;
+    bottom: 0;
+    padding-top: var(--poe2-space-1);
+    background: var(--poe2-background);
+  }
+  .poe2 .setup > main > footer {
+    margin: 0;
+    padding: calc(var(--poe2-unit) * 1.25) var(--setup-gutter) var(--poe2-space-4);
   }
 }
 @container app (max-width: 760px) {

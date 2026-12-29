@@ -101,7 +101,8 @@ export function showPiece(target: HighlightTarget, number: number): void {
   bringMark(number, MARK_FRAMES)
 }
 
-/** Opens a tab from the conversation, also where only one side fits. */
+/** The one way to a tab from a button outside the tabs: whatever is over it leaves, also when it is
+ *  already the open one, and also where only one side fits. */
 export function openTab(tab: TabId): void {
   useShellPlace.setState({ tab, view: 'tabs', chatting: false, bringing: false })
   showPanel()

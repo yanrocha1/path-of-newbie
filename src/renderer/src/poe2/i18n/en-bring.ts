@@ -16,7 +16,7 @@ export const enBring: Record<keyof typeof ptBring, string> = {
   bringFieldLevel: 'Type the level',
   bringNotYet: 'I have not chosen yet',
   bringLater:
-    'No rush. Sites like Maxroll and Mobalytics have build guides. Once you choose one, paste the link in the chat. Until then, you can get to know the app with an example character.',
+    'No rush. Sites like Maxroll and Mobalytics have build guides. Once you choose one, paste the link in the field above. Until then, you can get to know the app with an example character.',
   bringExampleOn: 'Done, the example character is in the app.',
   bringHere: 'I opened the {site} guide here in the app.',
   bringOffline:

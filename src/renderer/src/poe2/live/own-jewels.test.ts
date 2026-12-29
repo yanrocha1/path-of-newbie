@@ -9,6 +9,7 @@ import {
   type WornPiece
 } from '../../../../shared/poe2/live'
 import { useCopiedItem } from '../copied-item/copied-item-store'
+import { useShellPlace } from '../shell/shell-place'
 import { useLive } from './live-store'
 import { actOnSocket, closeSocket, placeJewel, useJewels } from './own-jewels'
 import { useOwnPieces } from './own-pieces-store'
@@ -126,8 +127,11 @@ it('swaps only the socket asked for, and offers the jewel copied a moment ago', 
 })
 
 it('places it at once in the only empty socket, and asks among several', async () => {
+  useShellPlace.setState({ tab: 'tree', view: 'tabs', bringing: true })
   await placeJewel(card('a', jewel('First')))
   expect(useJewels.getState().choosing?.name).toBe('First')
+  // Nothing stays over the sockets it asks about.
+  expect(useShellPlace.getState()).toMatchObject({ tab: 'tree', bringing: false })
   await actOnSocket('playing-socket', 3)
   expect(inSockets()).toEqual({ 'Jewel 3': 'First' })
   expect(useJewels.getState().choosing).toBeNull()

@@ -70,7 +70,7 @@ export const ptFirstSteps = {
   readyAi: '{ai}, pronto para conversar',
   readyAiLater: '{ai}, falta ligar. Dá para terminar na conversa.',
   goWithoutAi: 'Usar sem IA por agora',
-  readyWithoutAi: 'Sem IA por agora. O resto do app funciona, e dá para ligar uma na conversa.',
+  readyWithoutAi: 'Sem IA por agora. O resto do app funciona, e dá para ligar uma no “+” da barra.',
   chatIsOptional: 'Só a conversa precisa de uma IA. O resto do app funciona sem ela.',
   noAiTitle: 'Sem IA por agora',
   noAiChoose: 'Escolher uma IA',

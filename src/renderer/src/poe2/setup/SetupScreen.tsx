@@ -48,6 +48,19 @@ export function SetupScreen(props: {
   )
 }
 
+/** What a step says, and its buttons: in a low window only the first part scrolls. */
+export function SetupPage(props: {
+  footer: React.ReactNode
+  children: React.ReactNode
+}): React.JSX.Element {
+  return (
+    <main>
+      <div className="setup-roll">{props.children}</div>
+      {props.footer ? <footer>{props.footer}</footer> : null}
+    </main>
+  )
+}
+
 /** A title whose words in ember are between asterisks. */
 export function titleParts(title: string): { title: string; ember?: string; after?: string } {
   const [before = '', ember, after = ''] = title.split('*').map((part) => part.trim())

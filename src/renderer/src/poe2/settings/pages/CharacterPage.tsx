@@ -7,7 +7,7 @@ import { useBuildSource } from '../../build/build-source'
 import { useShownCharacter } from '../../build/shown-character'
 import { useText } from '../../i18n/use-text'
 import { updatePreferences, usePoe2Preferences } from '../../preferences/preferences-store'
-import { useShellPlace } from '../../shell/shell-place'
+import { openTab } from '../../shell/shell-place'
 import { useCharacterLine } from '../character-line'
 import { FollowSetting } from '../FollowSetting'
 import { ToGameSetting } from '../ToGameSetting'
@@ -43,7 +43,7 @@ export function CharacterPage(): React.JSX.Element {
               <Button
                 onClick={() => {
                   closeSettings()
-                  useShellPlace.setState({ tab: 'build', view: 'tabs', chatting: false })
+                  openTab('build')
                 }}
               >
                 {t('setSeeBuild')}

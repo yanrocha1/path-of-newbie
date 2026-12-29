@@ -283,6 +283,16 @@ export const threeOfFiveFirstRun = scene({
     await arriving([0, 1, 2])
   }
 })
+/** The whole list in a low window: what goes on stays in sight. */
+export const fiveFirstRun = scene({
+  over: 'first-use',
+  came: [facts(0), facts(1), facts(2), facts(3), facts(4)],
+  run: async () => {
+    document.querySelector<HTMLElement>('.setup-two > button:last-child')?.click()
+    await pause()
+    await arriving([0, 1, 2, 3, 4])
+  }
+})
 /** What the conversation teaches, before the first one. */
 export const teaching = scene({ tab: 'build', run: guideOpen })
 

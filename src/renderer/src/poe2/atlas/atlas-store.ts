@@ -8,15 +8,8 @@ import { atlasOwner, isOfKey, type AtlasOwner } from './atlas-owner'
 import { textsNumbered, textsOfFile } from './atlas-kept-texts'
 import { keepPoints, NO_POINTS, readPoints, type KeptPoints } from './atlas-points'
 import { forgotten, withoutAnswers } from './atlas-forgotten'
-import { NO_PROFILE } from './atlas-saved'
-import {
-  isUsedAtlas,
-  nextMoment,
-  own,
-  resolveAtlas,
-  withoutEmpty,
-  type KeptAtlas
-} from './atlas-whose'
+import { NO_PROFILE, nextMoment } from './atlas-saved'
+import { isUsedAtlas, own, resolveAtlas, withoutEmpty, type KeptAtlas } from './atlas-whose'
 import { useLeague, type League } from './game-in-atlas'
 import { atlasesWritten, seenAtlas } from './league-atlas'
 import { dated, leadOf, withOwnIds } from './league-routes'

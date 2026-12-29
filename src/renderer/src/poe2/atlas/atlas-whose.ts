@@ -199,11 +199,3 @@ export function resolveOwned<T extends Tieable>(
   }
   return { id: freshId(ties, owner, isUsed, others), twins: NO_TWINS }
 }
-
-/** Always later than every change before: the last route chosen is told by its time alone. */
-export function nextMoment(atlases: Readonly<Record<string, KeptAtlas>>): string {
-  const last = Math.max(0, ...Object.values(atlases).map(({ at }) => Date.parse(at ?? '') || 0))
-  const now = Date.now()
-  // A clock put back by hours is not followed forever.
-  return new Date(last >= now && last - now < 1000 ? last + 1 : now).toISOString()
-}

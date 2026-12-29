@@ -1,4 +1,14 @@
-import { fit, within, zoomAt, type Bounds, type Camera, type Size } from './tree-camera'
+import {
+  fit,
+  lookFrom,
+  sizeOf,
+  within,
+  zoomAt,
+  type Bounds,
+  type Camera,
+  type Part,
+  type Size
+} from './tree-camera'
 import type { Box } from './tree-scene'
 
 type At = { x: number; y: number }
@@ -7,6 +17,8 @@ type Goal = { kind: 'zoom'; scale: number; at: At } | { kind: 'place'; camera: C
 /** Milliseconds to cover most of what is left of a move. */
 const EASE = 65
 const NEAR = 0.002
+/** In units of the tree: enough to bring a point of its edge out from under what covers the map. */
+const PAST = 4000
 
 /** Where the map looks, and how it gets smoothly from one place to another. */
 export class MovingCamera {
@@ -18,18 +30,33 @@ export class MovingCamera {
   private goal: Goal | null = null
   private all: Bounds | null = null
   private size: Size | null = null
+  private free: Part | null = null
 
-  frame(all: Bounds, size: Size): void {
-    this.all = all
+  /** `free`: the part with nothing over it, which everything is centred in. */
+  frame(all: Bounds, size: Size, free: Part | null = null): void {
+    this.all = free ? { ...all, past: PAST, least: fit(all, sizeOf(free)).scale } : all
     this.size = size
+    this.free = free
     if (this.now) {
-      this.now = within(this.now, all, size)
+      this.now = within(this.now, this.all, size)
     }
+  }
+
+  /** All of it, in what is free. */
+  whole(used: Box): Camera | null {
+    const { size, free } = this
+    return size && lookFrom(free, size, fit(used, free ? sizeOf(free) : size))
+  }
+
+  /** One place, in the middle of what is free. */
+  around({ x, y }: At, least = 0): Camera | null {
+    const { size, free, now } = this
+    return size && lookFrom(free, size, { x, y, scale: Math.max(now?.scale ?? 0, least) })
   }
 
   rest(used: Box): void {
     if (this.size) {
-      this.now = fit(used, this.size)
+      this.now = this.whole(used)
       this.goal = null
       this.isMoved = false
     }
@@ -79,9 +106,19 @@ export class MovingCamera {
     if (now && all && size) {
       const from = goal?.kind === 'zoom' ? goal.scale : now.scale
       const { scale } = within({ ...now, scale: from * factor }, all, size)
-      this.goal = { kind: 'zoom', scale, at: at ?? { x: size.width / 2, y: size.height / 2 } }
+      this.goal = { kind: 'zoom', scale, at: at ?? this.middle(size) }
       this.isMoved = true
     }
+  }
+
+  private middle({ width, height }: Size): At {
+    const { left, right, top, bottom } = this.free ?? {
+      left: 0,
+      top: 0,
+      right: width,
+      bottom: height
+    }
+    return { x: (left + right) / 2, y: (top + bottom) / 2 }
   }
 
   goTo(camera: Camera): void {
@@ -94,8 +131,9 @@ export class MovingCamera {
 
   /** Back to the person's own points, on the way that `rest` jumps. */
   goHome(used: Box): void {
-    if (this.size) {
-      this.goTo(fit(used, this.size))
+    const whole = this.whole(used)
+    if (whole) {
+      this.goTo(whole)
       this.isMoved = false
     }
   }

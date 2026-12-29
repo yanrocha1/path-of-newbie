@@ -3,7 +3,7 @@
 - `Inter.ttf`: Inter, SIL Open Font License 1.1 (`Inter-OFL.txt`).
 - `Lora.ttf`, `Lora-Italic.ttf`: Lora, SIL Open Font License 1.1 (`Lora-OFL.txt`).
 - `classes/*.webp`: this app's own class paintings (visual-v9), not game art.
-- `paintings/*.webp`: this app's own paintings behind the screens, not game art.
+- `paintings/*.webp`: this app's own paintings behind the screens (docs/path-of-newbie/visual/novo), not game art.
 - `class-symbols/*.svg`: this app's own class symbols, one path each, named as the paintings, not game art.
 - `bots/*`, `acampamento.webp`, `mesa.webp`: this app's own bots and paintings, made for it, not game art.
 - `forge/*.svg` and the silhouettes and gem stones in `shell`: this app's own drawings, not game art.

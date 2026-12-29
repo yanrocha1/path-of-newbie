@@ -39,13 +39,19 @@ function lightOf(color: string): HTMLCanvasElement | null {
   return canvas
 }
 
-type View = { camera: Camera; size: Size; next?: TreePoint | null }
+type View = {
+  camera: Camera
+  size: Size
+  next?: TreePoint | null
+  /** The map itself, where what is drawn is larger than it. */
+  frame?: Size | undefined
+}
 
 /** Behind the tree, in the screen's pixels: where each set of weapons is, and the next point. */
 export function drawLight(
   context: CanvasRenderingContext2D,
   scene: TreeScene,
-  { camera, size, next }: View
+  { camera, size, next, frame = size }: View
 ): void {
   const { scale } = camera
   const put = ({ x, y }: TreePoint, color: string, reach: number, strength: number): void => {
@@ -66,7 +72,7 @@ export function drawLight(
     }
   }
   if (next) {
-    put(next, themeColor(context, '--poe2-accent'), reachOfNext(size), 0.62)
+    put(next, themeColor(context, '--poe2-accent'), reachOfNext(frame), 0.62)
   }
   context.globalAlpha = 1
 }

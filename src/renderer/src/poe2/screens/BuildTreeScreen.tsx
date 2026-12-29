@@ -6,9 +6,14 @@ import { useText } from '../i18n/use-text'
 import { useLiveConsent } from '../live/LiveConsent'
 import { useLive } from '../live/live-store'
 import { useDialog } from '../shell/dialog'
-import { Ember } from '../shell/Ember'
+import { MapRoom } from '../map-room/MapRoom'
+import { Button } from '../system/Button'
+import { Choice } from '../system/Choice'
+import { Moment } from '../system/Rows'
+import { ScreenTitle } from '../system/ScreenTitle'
+import { nameOf } from '../tree/draw-names'
 import type { MainPoints } from '../tree/main-points'
-import { TreeAndNotes } from '../tree/TreeAndNotes'
+import { TreeRoom } from '../tree/TreeRoom'
 import type { TreeSummary } from '../tree/tree-summary'
 import { costOfIds } from '../../../../shared/poe2/live/set-path'
 import { hasSets, placedIn } from '../../../../shared/poe2/live/weapon-sets'
@@ -18,9 +23,8 @@ import { useShownTree, type TreeJewels } from '../tree/use-shown-tree'
 import { useLive as usePlayed } from '../playing/live-character'
 import { usePath } from '../playing/path-of-build'
 import { takenKnown } from '../playing/tree-of-path'
-import { LiveTitle, LiveTreeAndNotes } from './LiveTree'
+import { LiveTreeRoom, SetWords, thenOf, TreeCount } from './LiveTree'
 import { useTreeClicks } from './use-tree-clicks'
-import { ScreenTitle } from './screen-parts'
 
 /** How many jewels the tree holds, and the way to what they are when the file tells it. */
 function useJewels({ count, known }: TreeJewels): {
@@ -101,9 +105,9 @@ function PhaseNotes(props: {
           {attributes.all > 0 ? <span {...attributeTip}>{attributeWords}</span> : null}
           {props.jewels.count > 0 ? (
             jewels.open ? (
-              <button type="button" onClick={jewels.open}>
+              <Button kind="word" onClick={jewels.open}>
                 {jewels.title}
-              </button>
+              </Button>
             ) : (
               <span>{jewels.title}</span>
             )
@@ -123,24 +127,6 @@ function PhaseNotes(props: {
   )
 }
 
-function TreeViews({ mine }: { mine: boolean }): React.JSX.Element {
-  const { t } = useText()
-  return (
-    <div className="choices" role="group" aria-label={t('liveView')}>
-      {([true, false] as const).map((isMine) => (
-        <button
-          key={String(isMine)}
-          type="button"
-          aria-pressed={isMine === mine}
-          onClick={() => useTreeView.setState({ mine: isMine })}
-        >
-          {t(isMine ? 'liveMine' : 'liveTarget')}
-        </button>
-      ))}
-    </div>
-  )
-}
-
 /** Before the person let the app read the game: the way to it. After: which tree to see. */
 function LiveControl({ mine }: { mine: boolean }): React.JSX.Element | null {
   const { t } = useText()
@@ -150,16 +136,22 @@ function LiveControl({ mine }: { mine: boolean }): React.JSX.Element | null {
     return null
   }
   return state.on ? (
-    <TreeViews mine={mine} />
+    <Choice
+      label={t('liveView')}
+      options={[
+        { value: 'mine', name: t('treeYou') },
+        { value: 'target', name: t('treeTarget') }
+      ]}
+      value={mine ? 'mine' : 'target'}
+      onChange={(value) => useTreeView.setState({ mine: value === 'mine' })}
+    />
   ) : (
-    <button type="button" className="secondary" onClick={consent}>
-      {t('liveTitle')}
-    </button>
+    <Button onClick={consent}>{t('liveTitle')}</Button>
   )
 }
 
 /** The stage of the build, drawn from the game's data. */
-function TargetTree(): React.JSX.Element {
+function TargetTree({ control }: { control: React.ReactNode }): React.JSX.Element {
   const text = useText()
   const { t } = text
   const path = usePath()
@@ -186,12 +178,88 @@ function TargetTree(): React.JSX.Element {
     isByHand && isSameTree ? path : null,
     mine || !spec ? null : [...markedIds(spec)]
   )
-  return scene && summary ? (
-    <TreeAndNotes
+  if (!scene || !summary) {
+    const isComing = scene === undefined && spec !== null
+    return (
+      <MapRoom
+        words={
+          <>
+            <ScreenTitle above={t('treeTarget')} title={t('treeOwn')} ember={t('treeOwnTree')} />
+            <PhaseStrip />
+            <div className="mr-line">
+              {control}
+              <PathMark />
+            </div>
+          </>
+        }
+        map={
+          <div className="mr-moment">
+            <Moment
+              kind={isComing ? 'waiting' : spec ? 'failed' : 'empty'}
+              title={t(isComing ? 'treeOpening' : spec ? 'treeUnreadable' : 'noTree')}
+            />
+          </div>
+        }
+      />
+    )
+  }
+  const fits = Math.min(summary.points, path?.points?.wholeAt[most] ?? summary.points)
+  const has =
+    mine &&
+    (hasSets(spec) && path?.data && spec
+      ? costOfIds(
+          path.data,
+          mine.taken.filter((id) => markedIds(spec).has(id)),
+          [placedIn(path.data, spec)]
+        )
+      : summary.points - scene.planned.filter(({ node }) => node.ascendancy === undefined).length)
+  const nextPoint = mine ? (scene.byId.get(next ?? -1) ?? null) : null
+  const step = path?.sets?.steps[0]
+  const also = step?.put[1]
+  const alsoPoint = also && scene.byId.get(also.id)
+  const missing = has === null ? 0 : Math.max(0, fits - has)
+  const notes = (
+    <PhaseNotes
+      summary={summary}
+      fits={fits}
+      jewels={jewels}
+      main={main}
+      since={before && phaseName(text, before)}
+      has={has}
+    />
+  )
+  return (
+    <TreeRoom
       scene={scene}
       main={main}
       tipOf={tipOf}
       view={spec ? `${path?.owner ?? ''} ${spec.index}` : undefined}
+      title={
+        <>
+          {missing > 0 && has !== null ? (
+            <ScreenTitle
+              above={t(has === 1 ? 'treeYoursOne' : 'treeYours', { n: has })}
+              title={t(missing === 1 ? 'treeMissesOne' : 'treeMisses')}
+              ember={String(missing)}
+            >
+              {shown ? <p>{t('treeForPhase', { phase: phaseName(text, shown) })}</p> : null}
+            </ScreenTitle>
+          ) : (
+            <ScreenTitle
+              above={t('treeTarget')}
+              title={String(fits)}
+              ember={t(fits === 1 ? 'pointsMarkedOne' : 'pointsMarked')}
+            />
+          )}
+          <PhaseStrip />
+        </>
+      }
+      control={
+        <>
+          {control}
+          <PathMark />
+        </>
+      }
       states={
         mine
           ? { on: t('liveLegendHas'), next: t('treeNext'), later: t('liveLegend') }
@@ -202,66 +270,54 @@ function TargetTree(): React.JSX.Element {
                 : {})
             }
       }
+      keys={
+        mine
+          ? {
+              on: t('treeKeyOwn'),
+              later: t('treeKeyMissing'),
+              ...(nextPoint ? { next: t('treeKeyNext') } : {})
+            }
+          : {
+              on: t('inBuild'),
+              ...(goal ? { later: t('treeMissing', { phase: phaseName(text, goal) }) } : {})
+            }
+      }
       {...clicks}
       wordsOf={(point) => t(point.marked ? 'pointInPhase' : 'pointNotInPhase')}
-      notes={() => (
-        <PhaseNotes
-          summary={summary}
-          fits={Math.min(summary.points, path?.points?.wholeAt[most] ?? summary.points)}
-          jewels={jewels}
-          main={main}
-          since={before && phaseName(text, before)}
-          has={
-            mine &&
-            (hasSets(spec) && path?.data && spec
-              ? costOfIds(
-                  path.data,
-                  mine.taken.filter((id) => markedIds(spec).has(id)),
-                  [placedIn(path.data, spec)]
-                )
-              : summary.points -
-                scene.planned.filter(({ node }) => node.ascendancy === undefined).length)
-          }
-        />
-      )}
+      next={
+        nextPoint && {
+          point: nextPoint,
+          words: (
+            <SetWords
+              step={
+                step && {
+                  set: step.put[0]?.set ?? 0,
+                  ...(alsoPoint &&
+                    also.set !== 0 && { also: { name: nameOf(alsoPoint), set: also.set } }),
+                  ...(step.points === 0 && { isPaid: true })
+                }
+              }
+            />
+          )
+        }
+      }
+      then={thenOf(scene, nextPoint ?? undefined, path)}
+      notes={notes}
+      more={nextPoint ? notes : null}
+      foot={has === null ? null : <TreeCount count={has} left={missing} path={path} />}
     />
-  ) : (
-    <div className="tree-and-notes">
-      <div className="tree-wait" role="status">
-        {scene === undefined && spec ? <Ember moving /> : t(spec ? 'treeUnreadable' : 'noTree')}
-      </div>
-    </div>
   )
 }
 
 /** The tree tab: the person's own as the game tells it, or the build they walk to. */
 export function BuildTreeScreen(): React.JSX.Element {
-  const { t } = useText()
   const isOn = useLive(({ state }) => state?.on ?? false)
   const mine = useTreeView((state) => state.mine) && isOn
-  return (
-    <div className="tree-screen">
-      {mine ? (
-        <LiveTitle beside={<PathMark />}>
-          <LiveControl mine />
-        </LiveTitle>
-      ) : (
-        <ScreenTitle name={t('tree')} beside={<PathMark />}>
-          <LiveControl mine={false} />
-        </ScreenTitle>
-      )}
-      <PhaseStrip />
-      {mine ? <LiveTreeAndNotes /> : <TargetTree />}
-    </div>
-  )
+  const control = <LiveControl mine={mine} />
+  return mine ? <LiveTreeRoom control={control} /> : <TargetTree control={control} />
 }
 
 /** With no build there is still the person's own tree, when the game tells it. */
 export function LoneTreeScreen(): React.JSX.Element {
-  return (
-    <div className="tree-screen">
-      <LiveTitle />
-      <LiveTreeAndNotes />
-    </div>
-  )
+  return <LiveTreeRoom />
 }

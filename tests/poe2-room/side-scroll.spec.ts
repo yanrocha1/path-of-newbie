@@ -17,8 +17,8 @@ const PAGES = [
   'strong',
   'drawing',
   'bothSides',
-  'oneAtlas',
-  'takenAgain'
+  'joined',
+  'newLeague'
 ]
 
 const executablePath = process.env.ORCA_FIXTURES_BROWSER
@@ -42,7 +42,7 @@ for (const name of PAGES) {
       await page.setViewportSize(size)
       await page.waitForTimeout(300)
       const wide = await page.evaluate(() => {
-        const areas = [...document.querySelectorAll<HTMLElement>('.main-side, .main-side *')]
+        const areas = [...document.querySelectorAll<HTMLElement>('.mr-side, .mr-side *')]
           .filter((one) => ['auto', 'scroll'].includes(getComputedStyle(one).overflowX))
           .filter((one) => one.clientWidth > 0)
         return {
@@ -54,9 +54,9 @@ for (const name of PAGES) {
       })
       // The questions at the foot take no room from what the person presses.
       const cut = await page.evaluate(() => {
-        const guide = document.querySelector('.main-side:has(.main-asked) .main-guide')
+        const guide = document.querySelector('.mr-side:has(.ar-asked) .mr-read')
         const end = guide?.getBoundingClientRect().bottom ?? Infinity
-        return [...(guide?.querySelectorAll('.point-card > .buttons button') ?? [])]
+        return [...(guide?.querySelectorAll('.point-card .mr-line button') ?? [])]
           .filter((one) => one.getBoundingClientRect().bottom > end + 1)
           .map((one) => one.textContent)
       })

@@ -1,4 +1,6 @@
 import { useText } from '../i18n/use-text'
+import { Button } from '../system/Button'
+import { Notice } from '../system/Rows'
 import { noteLossSeen, useAtlasStore } from './atlas-store'
 
 /** What went wrong with the points kept on this PC. */
@@ -9,18 +11,17 @@ export function AtlasNotices(): React.JSX.Element {
   return (
     <>
       {isNewLoss ? (
-        <div role="alert">
-          <p className="loss">{t('atlasDamaged')}</p>
-          <button type="button" className="action" onClick={noteLossSeen}>
-            {t('atlasDamagedSeen')}
-          </button>
-        </div>
+        <Notice
+          tone="bad"
+          title={t('atlasDamaged')}
+          action={
+            <Button kind="word" onClick={noteLossSeen}>
+              {t('atlasDamagedSeen')}
+            </Button>
+          }
+        />
       ) : null}
-      {saved ? null : (
-        <p className="loss" role="alert">
-          {t('atlasNotSaved')}
-        </p>
-      )}
+      {saved ? null : <Notice tone="bad" title={t('atlasNotSaved')} />}
     </>
   )
 }

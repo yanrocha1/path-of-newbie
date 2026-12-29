@@ -19,35 +19,81 @@ type Copy = Seen & {
 }
 
 /** Beyond this the copy is too soft, or too small, even on the way. */
-const MOST_ZOOM = 4
+const MOST_ZOOM = 3
 /** With nothing moving for this long, the tree is drawn again, sharp. */
 const STOPPED_MS = 120
 const WHOLE: Size = { width: 1600, height: 1600 }
-const NO_MARKS: TreeMarks = { chosen: null, under: null, names: false, isUnlit: true }
+const NO_MARKS: TreeMarks = { chosen: null, under: null, isUnlit: true }
+/** The tree is drawn in strips, one at each frame, so that no frame waits for all of it. */
+const STRIPS = 18
+const STRIPS_A_FRAME = 1
 
-function draw(old: Copy | null, seen: Seen): Copy | null {
-  const canvas = old?.canvas ?? document.createElement('canvas')
-  const light = old?.light ?? document.createElement('canvas')
-  const context = canvas.getContext('2d')
-  const behind = light.getContext('2d')
-  if (!context || !behind) {
-    return null
+const pixelsOf = (side: number): number => Math.round(side * (window.devicePixelRatio || 1))
+
+function sized(old: HTMLCanvasElement | undefined, width: number, height: number) {
+  const canvas = old ?? document.createElement('canvas')
+  if (canvas.width !== width || canvas.height !== height) {
+    canvas.width = width
+    canvas.height = height
   }
-  const density = window.devicePixelRatio || 1
-  const width = Math.round(seen.size.width * density)
-  const height = Math.round(seen.size.height * density)
-  for (const one of [canvas, light]) {
-    if (one.width !== width || one.height !== height) {
-      one.width = width
-      one.height = height
+  return canvas
+}
+
+/** A copy on its way, apart from the one on the screen. */
+class Making {
+  private readonly canvas: HTMLCanvasElement
+  private readonly light: HTMLCanvasElement
+  private readonly strip = document.createElement('canvas')
+  private done = 0
+
+  constructor(
+    readonly seen: Seen,
+    spare: Copy | null
+  ) {
+    const [width, height] = [pixelsOf(seen.size.width), pixelsOf(seen.size.height)]
+    this.canvas = sized(spare?.canvas, width, height)
+    this.light = sized(spare?.light, width, height)
+  }
+
+  /** The copy, once the last strip is in it. */
+  go(strips: number): Copy | null {
+    for (let count = 0; count < strips && this.done < STRIPS; count += 1) {
+      this.drawStrip(this.done)
+      this.done += 1
     }
+    const { seen, canvas, light } = this
+    return this.done < STRIPS ? null : { ...seen, canvas, light, isJoined: false }
   }
-  drawTree(context, seen.scene, seen.camera, seen.size, NO_MARKS)
-  behind.setTransform(density, 0, 0, density, 0, 0)
-  behind.clearRect(0, 0, seen.size.width, seen.size.height)
-  behind.imageSmoothingQuality = 'medium'
-  drawLight(behind, seen.scene, seen)
-  return { ...seen, canvas, light, isJoined: false }
+
+  private drawStrip(at: number): void {
+    const { seen, canvas, light, strip } = this
+    const { camera, size } = seen
+    const density = window.devicePixelRatio || 1
+    // In whole pixels, or a line would show between two of them.
+    const top = Math.round((canvas.height * at) / STRIPS)
+    const tall = Math.round((canvas.height * (at + 1)) / STRIPS) - top
+    sized(strip, canvas.width, tall)
+    const pen = strip.getContext('2d')
+    if (!pen || tall === 0) {
+      return
+    }
+    const part: Size = { width: size.width, height: tall / density }
+    const middle = (top + tall / 2) / density - size.height / 2
+    const from: Camera = { ...camera, y: camera.y + middle / camera.scale }
+    const keep = (into: HTMLCanvasElement): void => {
+      const context = into.getContext('2d')
+      context?.setTransform(1, 0, 0, 1, 0, 0)
+      context?.clearRect(0, top, into.width, tall)
+      context?.drawImage(strip, 0, top)
+    }
+    drawTree(pen, seen.scene, from, part, NO_MARKS)
+    keep(canvas)
+    pen.setTransform(density, 0, 0, density, 0, 0)
+    pen.clearRect(0, 0, part.width, part.height)
+    pen.imageSmoothingQuality = 'medium'
+    drawLight(pen, seen.scene, { camera: from, size: part })
+    keep(light)
+  }
 }
 
 function join(copy: Copy): HTMLCanvasElement {
@@ -59,9 +105,6 @@ function join(copy: Copy): HTMLCanvasElement {
   }
   return copy.light
 }
-
-const isOf = (copy: Copy | null, { scene, art }: Seen): copy is Copy =>
-  copy?.scene === scene && copy.art === art
 
 const isSameView = (a: Seen, b: Seen): boolean =>
   a.camera.x === b.camera.x &&
@@ -87,40 +130,93 @@ function placeOf(copy: Copy, { camera, size }: Seen): Place {
 export class TreePicture {
   private near: Copy | null = null
   private whole: Copy | null = null
-  private isStopped = false
-  private stopping = 0
+  private making: { of: 'near' | 'whole'; work: Making } | null = null
+  /** The canvases of the last `near`, for the next one. */
+  private spare: Copy | null = null
+  private last: Seen | null = null
+  private movedAt = -Infinity
   private waiting = 0
 
-  /** `again` asks for another frame, once it stops. */
+  /** `again` asks for another frame, while there is more to draw. */
   draw(context: CanvasRenderingContext2D, seen: Seen, marks: TreeMarks, again: () => void): void {
     const { scene, camera, size } = seen
-    clearTimeout(this.stopping)
+    clearTimeout(this.waiting)
+    if (this.last && !isSameView(this.last, seen)) {
+      this.movedAt = performance.now()
+    }
+    this.last = seen
     if (marks.light) {
       drawTree(context, scene, camera, size, marks)
       return
     }
-    const zoomed = this.near ? camera.scale / this.near.camera.scale : 0
-    const isReady =
-      isOf(this.near, seen) &&
-      ((isSameView(this.near, seen) && !this.near.isJoined) ||
-        (!this.isStopped &&
-          isOf(this.whole, seen) &&
-          this.near.size === size &&
-          zoomed < MOST_ZOOM &&
-          zoomed > 1 / MOST_ZOOM))
-    this.isStopped = false
-    if (!isReady) {
-      this.near = draw(this.near, seen)
-      this.drawWhole(seen)
+    if (this.near?.scene !== scene) {
+      // Another tree cannot wait: it answers what the person has just done.
+      this.making = null
+      this.near = new Making(seen, this.near).go(STRIPS)
     }
-    const { near, whole } = this
-    if (!near) {
+    this.goOn(seen, again)
+    if (!this.near) {
       return
     }
+    this.compose(context, seen, marks, this.near)
+  }
+
+  /** What is still to be drawn: a little of it now, or the wait until nothing moves. */
+  private goOn(seen: Seen, again: () => void): void {
+    this.making ??= this.nextToMake(seen)
+    if (this.making) {
+      const { of, work } = this.making
+      const made = work.seen.scene === seen.scene ? work.go(STRIPS_A_FRAME) : null
+      if (made && of === 'near') {
+        this.spare = this.near
+        this.near = made
+      } else if (made) {
+        this.whole = made
+      }
+      if (made || work.seen.scene !== seen.scene) {
+        this.making = null
+      }
+      again()
+    } else if (!this.isSharp(seen) || this.whole?.art !== seen.art) {
+      const left = STOPPED_MS - (performance.now() - this.movedAt)
+      this.waiting = window.setTimeout(again, Math.max(left, 0))
+    }
+  }
+
+  private isSharp(seen: Seen): boolean {
+    const { near } = this
+    return near !== null && isSameView(near, seen) && !near.isJoined && near.art === seen.art
+  }
+
+  private nextToMake(seen: Seen): { of: 'near' | 'whole'; work: Making } | null {
+    const { near, whole } = this
+    const isStill = performance.now() - this.movedAt >= STOPPED_MS
+    const zoomed = near ? seen.camera.scale / near.camera.scale : 1
+    const isFar = zoomed > MOST_ZOOM || zoomed < 1 / MOST_ZOOM
+    if (isFar || (isStill && !this.isSharp(seen))) {
+      const { spare } = this
+      this.spare = null
+      return { of: 'near', work: new Making(seen, spare) }
+    }
+    // New drawings of the game come one after the other: they wait until nothing moves.
+    if (whole?.scene !== seen.scene || (isStill && whole.art !== seen.art)) {
+      const camera = fit(seen.scene.all, WHOLE, 0)
+      return { of: 'whole', work: new Making({ ...seen, camera, size: WHOLE }, null) }
+    }
+    return null
+  }
+
+  private compose(
+    context: CanvasRenderingContext2D,
+    seen: Seen,
+    marks: TreeMarks,
+    near: Copy
+  ): void {
+    const { scene, camera, size } = seen
+    const { next } = marks
     const density = window.devicePixelRatio || 1
     context.setTransform(density, 0, 0, density, 0, 0)
     context.clearRect(0, 0, size.width, size.height)
-    const { next } = marks
     // Drawing again at the same place does not blur; the light and the icons do as in `drawTree`.
     context.imageSmoothingQuality = 'medium'
     const nextOnly = { camera, size, next }
@@ -129,14 +225,10 @@ export class TreePicture {
       drawLight(context, { ...scene, marked: [] }, nextOnly)
       context.drawImage(near.canvas, 0, 0, size.width, size.height)
     } else {
-      this.putCopies(context, near, whole, seen)
+      this.putCopies(context, near, seen)
       context.globalCompositeOperation = 'destination-over'
       drawLight(context, { ...scene, marked: [] }, nextOnly)
       context.globalCompositeOperation = 'source-over'
-      this.stopping = window.setTimeout(() => {
-        this.isStopped = true
-        again()
-      }, STOPPED_MS)
     }
     if (next) {
       drawNextPoint(context, next, camera, size)
@@ -144,36 +236,20 @@ export class TreePicture {
     drawMarks(context, marks, camera, size)
   }
 
-  private putCopies(
-    context: CanvasRenderingContext2D,
-    near: Copy,
-    whole: Copy | null,
-    seen: Seen
-  ): void {
+  private putCopies(context: CanvasRenderingContext2D, near: Copy, seen: Seen): void {
     const at = placeOf(near, seen)
     const [x, y, width, height] = at
+    const { whole } = this
     const { size } = seen
     const isAll = x <= 0 && y <= 0 && x + width >= size.width && y + height >= size.height
-    if (!isAll && isOf(whole, seen)) {
+    if (!isAll && whole?.scene === seen.scene) {
       context.drawImage(join(whole), ...placeOf(whole, seen))
       context.clearRect(...at)
     }
     context.drawImage(join(near), ...at)
   }
 
-  private drawWhole(seen: Seen): void {
-    if (isOf(this.whole, seen)) {
-      return
-    }
-    clearTimeout(this.waiting)
-    this.waiting = window.setTimeout(() => {
-      const camera = fit(seen.scene.all, WHOLE, 0)
-      this.whole = draw(this.whole, { ...seen, camera, size: WHOLE })
-    }, STOPPED_MS)
-  }
-
   stop(): void {
-    clearTimeout(this.stopping)
     clearTimeout(this.waiting)
   }
 }

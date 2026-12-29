@@ -17,6 +17,8 @@ const touches = (one: Box, other: Box): boolean =>
   one.y + one.height + APART > other.y
 
 const STEP = 16
+/** Farther than this from every point of its set, nobody can tell whose name it is. */
+const FAR = 110
 
 /** The free place nearest to where the name should be. */
 function nearestFree(props: {
@@ -40,6 +42,39 @@ function nearestFree(props: {
   return best
 }
 
+const isIn = ({ x, y }: Box, { left, top, right, bottom }: Part): boolean =>
+  x + HALF > left && x + HALF < right && y + HALF > top && y + HALF < bottom
+
+const apartOf = (one: Box, other: Box): number =>
+  Math.hypot(
+    Math.max(one.x - other.x - other.width, other.x - one.x - one.width, 0),
+    Math.max(one.y - other.y - other.height, other.y - one.y - one.height, 0)
+  )
+
+/** Where a name can be told to be of these points: the first is the best. */
+function placesBy(own: readonly Box[], { width, height }: Size, part: Part): Box[] {
+  const xs = own.map(({ x }) => x + HALF)
+  const ys = own.map(({ y }) => y + HALF)
+  const [left, right] = [Math.min(...xs), Math.max(...xs)]
+  const [top, bottom] = [Math.min(...ys), Math.max(...ys)]
+  const middle = (left + right) / 2 - width * 0.35
+  const wanted = own.length
+    ? [
+        { x: middle, y: bottom + GAP * 1.5 },
+        { x: right + GAP * 2, y: bottom - height },
+        { x: middle, y: top - height - GAP * 1.5 },
+        { x: left - width - GAP * 2, y: bottom - height },
+        { x: middle, y: bottom + GAP * 1.5 }
+      ]
+    : [{ x: part.left, y: part.bottom }]
+  return wanted.map(({ x, y }) => ({
+    x: Math.max(part.left + GAP, Math.min(x, part.right - width - GAP)),
+    y: Math.max(part.top + GAP, Math.min(y, part.bottom - height - GAP)),
+    width,
+    height
+  }))
+}
+
 /** Under the points of each set its name, or at the edge nearest to them while they are not in
  *  sight. Straight on the page, as the numbers of the map. */
 export function placeSetNames(
@@ -59,7 +94,7 @@ export function placeSetNames(
     width: HALF * 2,
     height: HALF * 2
   }))
-  const over = [room.words, room.tools].flatMap((part): Box[] =>
+  const over = [room.words, room.tools, room.pieces].flatMap((part): Box[] =>
     part
       ? [
           {
@@ -71,34 +106,23 @@ export function placeSetNames(
         ]
       : []
   )
+  // Over the pieces, where the painting is, the map is in sight too.
+  const open: Part = room.pieces ? { ...seen, right: size.width } : seen
+  const covered = [room.pieces, room.words].filter((part) => part !== null)
   const names = [...key.querySelectorAll<HTMLElement>(':scope > :is(button, span)')]
   names.forEach((name, at) => {
-    const own = points.filter(({ set }) => set === at + 1 || set === 'both')
-    const xs = own.map(({ x }) => (x - now.x) * now.scale + size.width / 2)
-    const ys = own.map(({ y }) => (y - now.y) * now.scale + size.height / 2)
+    const own = spots.filter((_, of) => points[of]!.set === at + 1 || points[of]!.set === 'both')
     const [width, height] = [name.offsetWidth, name.offsetHeight]
-    const [left, right] = [Math.min(...xs), Math.max(...xs)]
-    const [top, bottom] = [Math.min(...ys), Math.max(...ys)]
-    const middle = (left + right) / 2 - width * 0.35
-    const wanted = own.length
-      ? [
-          { x: middle, y: bottom + GAP * 1.5 },
-          { x: right + GAP * 2, y: bottom - height },
-          { x: middle, y: top - height - GAP * 1.5 },
-          { x: left - width - GAP * 2, y: bottom - height },
-          { x: middle, y: bottom + GAP * 1.5 }
-        ]
-      : [{ x: seen.left, y: seen.bottom }]
-    const inside = wanted.map(({ x, y }): Box => ({
-      x: Math.max(seen.left + GAP, Math.min(x, seen.right - width - GAP)),
-      y: Math.max(seen.top + GAP, Math.min(y, seen.bottom - height - GAP)),
-      width,
-      height
-    }))
     const isFree = (box: Box): boolean =>
       ![...spots, ...placed, ...over].some((one) => touches(one, box))
-    const box =
+    const inside = placesBy(own, { width, height }, seen)
+    let box =
       inside.find(isFree) ?? nearestFree({ from: inside[0]!, seen, isFree }) ?? inside.at(-1)!
+    // Points under the numbers or the pieces pull the name to where nobody sees them.
+    const inSight = own.filter((one) => isIn(one, open) && !covered.some((part) => isIn(one, part)))
+    if (inSight.length > 0 && !inSight.some((one) => apartOf(one, box) < FAR)) {
+      box = placesBy(inSight, { width, height }, open).find(isFree) ?? box
+    }
     placed.push(box)
     name.style.transform = `translate(${Math.round(box.x)}px, ${Math.round(box.y)}px)`
   })

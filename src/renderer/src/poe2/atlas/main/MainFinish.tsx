@@ -1,69 +1,68 @@
-import { pointsUsed } from '../../../../../shared/poe2/atlas'
+import type { AtlasPackage } from '../../../../../shared/poe2/atlas'
 import { useText } from '../../i18n/use-text'
+import { Button } from '../../system/Button'
 import { isRecommended, useRecommended } from '../atlas-recommended'
 import { followRecommended } from '../atlas-routes'
+import { TreeRoute } from '../TreeRoute'
+import { isWholeTree, paidPoints } from './mark-point'
 import type { MainAtlas } from './use-main-atlas'
 
 /** In the place of the next point when there is none: the tree or the route is whole, or it has no route. */
-export function MainFinish({ atlas }: { atlas: MainAtlas }): React.JSX.Element {
+export function MainFinish(props: {
+  atlas: MainAtlas
+  file: AtlasPackage
+  onMore: () => void
+}): React.JSX.Element {
   const { t } = useText()
-  const recommended = useRecommended()
-  if (!atlas.plan) {
-    return (
-      <section className="point-card">
-        <p>{atlas.placed.length > 0 && recommended ? t('atlasGoesOnFrom') : t('atlasNoPlan')}</p>
+  const { atlas, file, onMore } = props
+  const { tree, plan, placed, steps } = atlas
+  const isMain = tree.kind === 'main'
+  const order = useRecommended()
+  const recommended = isMain && order
+  const isWhole = isWholeTree(atlas)
+  if (!plan && !isWhole) {
+    return isMain ? (
+      <section className="mr-part point-card" tabIndex={-1}>
+        <p>{placed.length > 0 && recommended ? t('atlasGoesOnFrom') : t('atlasNoPlan')}</p>
         {recommended ? (
-          <div className="buttons">
-            <button
-              type="button"
-              className="primary"
-              onClick={() => followRecommended(atlas.tree.id)}
-            >
-              {t('atlasUseRecommended')}
-            </button>
-          </div>
+          <Button kind="main" onClick={() => followRecommended(tree.id)}>
+            {t('atlasUseRecommended')}
+          </Button>
         ) : null}
       </section>
+    ) : (
+      <TreeRoute tree={tree} atlas={file} />
     )
   }
-  const isPaid = (id: number): boolean => pointsUsed(atlas.tree, [id]) > 0
-  const paid = Object.keys(atlas.tree.nodes).map(Number).filter(isPaid)
-  const isWhole = paid.every((id) => atlas.placed.includes(id))
-  const route = atlas.steps.map(({ point }) => point).filter(isPaid)
-  const count = isWhole ? paid.length : route.length
-  const goesOn = !isWhole && recommended && !isRecommended(atlas.plan)
+  const route = paidPoints(
+    tree,
+    steps.map(({ point }) => point)
+  )
+  const count = isWhole ? paidPoints(tree).length : route.length
+  const goesOn = !isWhole && recommended && plan !== null && !isRecommended(plan)
   const note = isWhole
-    ? count === 1
-      ? 'atlasMainDoneNoteOne'
-      : 'atlasMainDoneNote'
+    ? !isMain
+      ? 'atlasTreeDoneNote'
+      : count === 1
+        ? 'atlasMainDoneNoteOne'
+        : 'atlasMainDoneNote'
     : count === 1
       ? 'atlasMainRouteDoneNoteOne'
       : 'atlasMainRouteDoneNote'
   return (
-    <section className="point-card is-next">
-      <h2 tabIndex={-1}>{t(isWhole ? 'atlasMainDone' : 'atlasMainRouteDone')}</h2>
+    <section className="mr-part point-card" tabIndex={-1}>
       {count > 0 ? <p>{t(note, { n: count })}</p> : null}
-      <div className="buttons">
-        {goesOn ? (
-          <button
-            type="button"
-            className="primary"
-            onClick={() => followRecommended(atlas.tree.id)}
-          >
-            {t('atlasUseRecommended')}
-          </button>
-        ) : (
-          <button
-            type="button"
-            className="primary"
-            onClick={() =>
-              document.querySelector('.atlas-choice')?.scrollIntoView({ block: 'center' })
-            }
-          >
-            {t('atlasToMechanics')}
-          </button>
-        )}
-      </div>
+      {goesOn ? (
+        <Button kind="main" onClick={() => followRecommended(tree.id)}>
+          {t('atlasUseRecommended')}
+        </Button>
+      ) : isMain ? (
+        <Button kind="main" onClick={onMore}>
+          {t('atlasToMechanics')}
+        </Button>
+      ) : plan ? (
+        <TreeRoute tree={tree} atlas={file} />
+      ) : null}
     </section>
   )
 }

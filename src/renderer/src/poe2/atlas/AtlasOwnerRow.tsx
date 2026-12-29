@@ -1,5 +1,6 @@
 import { useText } from '../i18n/use-text'
 import { useDialog } from '../shell/dialog'
+import { Button } from '../system/Button'
 import { chooseAtlas, useAtlasId, useAtlasStore, useRouteLabel } from './atlas-store'
 import { isUsedAtlas, type KeptAtlas } from './atlas-whose'
 import { useLeague } from './game-in-atlas'
@@ -24,19 +25,18 @@ function OwnerList({ ids, onDone }: { ids: readonly string[]; onDone: () => void
   return (
     <>
       <p className="muted">{t('atlasOwnerHelp')}</p>
-      <div className="named-points">
+      <div className="mr-line ar-owners">
         {ids.map((id) => (
-          <button
+          <Button
             key={id}
-            type="button"
-            aria-pressed={id === current}
+            chosen={id === current}
             onClick={() => {
               chooseAtlas(id)
               onDone()
             }}
           >
             {entry(atlases[id]!)}
-          </button>
+          </Button>
         ))}
       </div>
     </>
@@ -60,28 +60,27 @@ export function AtlasOwnerRow(): React.JSX.Element | null {
     (one) => one === id || (isUsedAtlas(atlases[one]!) && !isHere(one))
   )
   return (
-    <p className="muted atlas-owner">
-      {t(isShared ? 'atlasOwnerAll' : 'atlasOwner', { name })}
+    <div className="mr-line mr-quiet">
+      <p>{t(isShared ? 'atlasOwnerAll' : 'atlasOwner', { name })}</p>
       {ids.length > 1 ? (
-        <button
-          type="button"
-          className="action"
+        <Button
+          kind="word"
           onClick={() =>
             open({ title: t('atlasOwnerTitle'), body: <OwnerList ids={ids} onDone={close} /> })
           }
         >
           {t('atlasOwnerChange')}
-        </button>
+        </Button>
       ) : null}
       {isShared ? (
-        <button type="button" className="action" onClick={setOtherLeague}>
+        <Button kind="word" onClick={setOtherLeague}>
           {t('atlasOtherLeague')}
-        </button>
+        </Button>
       ) : isAlone ? (
-        <button type="button" className="action" onClick={setSameLeague}>
+        <Button kind="word" onClick={setSameLeague}>
           {t('atlasSameLeague')}
-        </button>
+        </Button>
       ) : null}
-    </p>
+    </div>
   )
 }

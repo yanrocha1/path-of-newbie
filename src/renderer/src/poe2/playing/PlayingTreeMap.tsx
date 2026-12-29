@@ -213,7 +213,6 @@ export function PlayingTreeMap(props: {
           chosen: scene.byId.get(openId ?? -1) ?? null,
           under,
           next: back ? null : numbered[0],
-          names: false,
           spot,
           light: isChoosing ? { points: socketsOn(scene, jewels), tone: CLICK_TONE } : null
         },

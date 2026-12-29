@@ -44,7 +44,9 @@ function shape(
 export function drawSet(
   context: CanvasRenderingContext2D,
   { x, y, set, marked, planned, numbered }: TreePoint,
-  half: number
+  half: number,
+  /** Its number is said once, beside the group. */
+  isPlain = false
 ): void {
   const sets = set === 'both' ? ([1, 2] as const) : set ? [set] : []
   const turn = FULL_TURN / Math.max(1, sets.length)
@@ -79,7 +81,7 @@ export function drawSet(
     context.setLineDash([])
   })
   // The next one says its set from any distance.
-  if (half < 6 && !isNext) {
+  if (isPlain || (half < 6 && !isNext)) {
     return
   }
   context.font = `700 ${badge * 1.6}px sans-serif`

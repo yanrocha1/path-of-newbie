@@ -216,12 +216,12 @@ await passo(
   'A roda do mouse em Jogando, Árvore e Build',
   async () => {
     const lugar = `return [...document.querySelectorAll('.pl-path .pl-spot')].map((e) => e.style.transform).join()`
-    const desenho = `return document.querySelector('.tree-map canvas').toDataURL()`
+    const desenho = `return document.querySelector('.mr-map canvas').toDataURL()`
     for (const escala of [1, 1.25, 1.5]) {
       await tamanho(1440, escala)
       for (const [pagina, onde, ver] of [
         ['playing', '.pl-path', lugar],
-        ['tree', '.tree-map canvas', desenho]
+        ['tree', '.mr-map canvas', desenho]
       ]) {
         await eu.aba(pagina)
         const parado = await ate(10, async () => {

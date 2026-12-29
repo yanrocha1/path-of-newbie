@@ -172,11 +172,11 @@ export type LookLine = {
   readonly goes?: true
 }
 
-/** In Portuguese the number comes last, and leaves this behind it. */
-const plain = (name: string): string => name.replace(/ aumentad[oa]s? em …$/, '')
+/** In Portuguese the number comes last, after what says that it scales. */
+const SCALED = /( aumentad[oa]s?) em …$/
 const readPlain = (line: string): Read => {
   const read = readLine(line)
-  return { ...read, name: plain(read.name), short: plain(read.short) }
+  return { ...read, name: read.name.replace(SCALED, '$1'), short: read.short.replace(SCALED, '') }
 }
 /** A number that adds and one that scales are never the same line. */
 const keyOf = ({ kind, name }: Read): string => `${kind} ${name}`
@@ -187,13 +187,15 @@ export function lookLines(
   worn: readonly string[],
   { t }: Pick<Texts, 't'>
 ): readonly LookLine[] {
-  const has = new Map(worn.map(readPlain).map((line) => [keyOf(line), line.value]))
+  const theirs = worn.map(readPlain)
+  const has = new Map(theirs.map((line) => [keyOf(line), line.value]))
   const wanted = wishes.flatMap(({ lines }) => lines).map(readPlain)
   const named = new Set(wanted.map(keyOf))
   const gone = wishes
     .flatMap(({ instead, better }) => (instead === null || better ? [] : [readPlain(instead)]))
     .filter((line) => !named.has(keyOf(line)) && named.add(keyOf(line)))
-  const all = [...wanted, ...gone]
+  // Beside a line of the same thing that adds, the one that scales says so.
+  const all = [...wanted, ...gone, ...theirs]
   const nameOf = ({ name, short }: Read): string =>
     all.some((other) => other.short === short && other.name !== name) ? name : short
   return [

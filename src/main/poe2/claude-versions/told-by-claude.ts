@@ -29,7 +29,7 @@ export const forgetClaudeVersions = async (): Promise<boolean> =>
 /** For tests: when everything told so far is kept. */
 export const claudeVersionsKept = (): Promise<unknown> => work
 
-type Session = Pick<ClaudeSession, 'options' | 'appliedInputOptions' | 'modelFallback'> & {
+type Session = Pick<ClaudeSession, 'options' | 'settingsObservation' | 'modelFallback'> & {
   initialization: Pick<ClaudeSession['initialization'], 'claudeConfigDir'>
 }
 
@@ -80,9 +80,11 @@ export function noteClaudeAnswer(
   init: Record<string, unknown>
 ): void {
   // After a refusal Claude goes on in another model, which nobody asked for by name.
-  if (session.modelFallback) {
+  // Nor while a change waits for its answer: this one may have started before or after it.
+  if (session.modelFallback || session.settingsObservation?.pending) {
     return
   }
-  const run = runOf(session.appliedInputOptions.get('model'), model, isFast(session))
+  // Not `appliedInputOptions`, which forgets the model whenever Fast is turned on.
+  const run = runOf(session.options.get('model'), model, isFast(session))
   keep(session, programOf(init), run && toldByRun(run), { id: sessionId, run })
 }

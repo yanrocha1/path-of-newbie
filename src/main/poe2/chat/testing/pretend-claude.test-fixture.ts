@@ -16,7 +16,7 @@ export type PretendClaudeLikes = {
 export type PretendClaudeModels = {
   readonly program?: string
   readonly models: readonly { value: string; resolvedModel: string }[]
-  running: string
+  running: string | ((asked: string | undefined, isFast: boolean) => string)
 }
 
 /** One Claude program that talks in the order the recordings of the real one do: `now` cuts the step
@@ -26,7 +26,8 @@ export function pretendClaude(
   handlers: ClaudeStreamJsonConnectionHandlers,
   { some, chance }: PretendClaudeLikes,
   answered: string[],
-  told: PretendClaudeModels = { models: [], running: 'claude-pretend' }
+  told: PretendClaudeModels = { models: [], running: 'claude-pretend' },
+  launchedWith?: string
 ) {
   const program = told.program ? { claude_code_version: told.program } : {}
   const root = { session_id: sessionId, parent_tool_use_id: null }
@@ -37,6 +38,10 @@ export function pretendClaude(
   let running = false
   let cut: (() => void) | null = null
   let isStopped = false
+  let model = launchedWith
+  let isFast = false
+  const runs = (): string =>
+    typeof told.running === 'string' ? told.running : told.running(model, isFast)
 
   const say = (message: Record<string, unknown>): void => {
     if (!ended) {
@@ -98,7 +103,7 @@ export function pretendClaude(
       mine.forEach(({ uuid }) => life(uuid, 'cancelled'))
     }
     life(asked.uuid, 'started')
-    say({ type: 'system', subtype: 'init', model: told.running, tools: [], ...program })
+    say({ type: 'system', subtype: 'init', model: runs(), tools: [], ...program })
     // A `now` that comes before the message was even read still cuts it.
     if (!(await step(some(4)))) {
       return isCut()
@@ -198,9 +203,13 @@ export function pretendClaude(
       return { still_queued: [], cancelled: dropped } as never
     },
     cancelAsyncMessage: async () => false,
-    setModel: async () => {},
+    setModel: async (asked) => {
+      model = asked
+    },
     setPermissionMode: async () => {},
-    applyFlagSettings: async () => {},
+    applyFlagSettings: async ({ fastMode }) => {
+      isFast = fastMode ?? isFast
+    },
     stopTask: async () => {},
     backgroundTask: async () => false,
     supportedModels: async () => [],

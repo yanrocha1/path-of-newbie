@@ -76,9 +76,16 @@ export async function claudeChat(
         lifecycle.deliver(told)
       }
     },
-    openConnection: async (_launch, handlers) => {
+    openConnection: async (launch, handlers) => {
       await delay(drawn.some(4))
-      const program = pretendClaude(THREAD, handlers ?? {}, drawn, answered, models)
+      const program = pretendClaude(
+        THREAD,
+        handlers ?? {},
+        drawn,
+        answered,
+        models,
+        launch.options.model
+      )
       programs.push(program)
       return program.connection
     }

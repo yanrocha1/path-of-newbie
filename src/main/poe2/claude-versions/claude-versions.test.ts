@@ -46,8 +46,10 @@ afterEach(async () => {
 
 type Asked = { home?: string; model?: string; fast?: boolean; fellBack?: boolean }
 const session = ({ home = '/homes/one', model, fast, fellBack }: Asked) => ({
-  options: new Map(fast ? [['fastMode', 'true']] : []),
-  appliedInputOptions: new Map(model ? [['model', model]] : []),
+  options: new Map([
+    ...(model ? [['model', model] as const] : []),
+    ...(fast ? [['fastMode', 'true'] as const] : [])
+  ]),
   ...(fellBack ? { modelFallback: { model: 'claude-opus-4-8', replaced: 'opus' } } : {}),
   initialization: { claudeConfigDir: home }
 })
@@ -141,19 +143,33 @@ it('writes nothing of the person, forgets on request and lives with a damaged fi
   expect((await claudeVersionsBook(folder).of('mark-one')).usual.opus).toBe('claude-opus-5-6')
 })
 
+type Chat = Awaited<ReturnType<typeof claudeChat>>
+/** As the picker does it, by the app's own host. */
+async function change(chat: Chat, key: string, value: string): Promise<void> {
+  const changed = await chat.at.host.setOption(QUEUED_RIG_CALLER, {
+    envelope: {
+      ...chat.at.envelope({ key, value }, 'agentSession.setOption', hostTestOperationId()),
+      expectedRuntimeFence: chat.at.store.getRecord(SESSION)!.lease.runtimeFence
+    },
+    key,
+    value
+  })
+  expect(changed).toMatchObject({ ok: true })
+}
+/** What is kept once the message has its answer. */
+async function answered(chat: Chat, text: string) {
+  await chat.at.send(text).result
+  expect(await chat.ends(20_000)).toEqual([])
+  await claudeVersionsKept()
+  const { usual, fast, chats } = await book.of('mark-chat')
+  return { usual, fast, chat: chats[SESSION] }
+}
+
 it('a whole conversation tells the version, and goes on asking for the family', async () => {
   const told = { program: '2.1.358', models: LIST, running: 'claude-opus-5-6' }
   const chat = await claudeChat(likes(1), async () => null, told)
   try {
-    const pick = { key: 'model', value: 'opus' }
-    const picked = await chat.at.host.setOption(QUEUED_RIG_CALLER, {
-      envelope: {
-        ...chat.at.envelope(pick, 'agentSession.setOption', hostTestOperationId()),
-        expectedRuntimeFence: chat.at.store.getRecord(SESSION)!.lease.runtimeFence
-      },
-      ...pick
-    })
-    expect(picked).toMatchObject({ ok: true })
+    await change(chat, 'model', 'opus')
     await chat.at.send('one').result
     expect(await chat.ends(20_000)).toEqual([])
     await claudeVersionsKept()
@@ -172,4 +188,80 @@ it('a whole conversation tells the version, and goes on asking for the family', 
   } finally {
     await chat.at.dispose()
   }
+})
+
+/** Fast has a version of Opus of its own; a full name runs as it is. */
+const runsWithFast = (asked: string | undefined, isFast: boolean): string =>
+  asked?.startsWith('claude-')
+    ? asked
+    : asked === 'sonnet'
+      ? 'claude-sonnet-5-6'
+      : isFast
+        ? 'claude-opus-5-5'
+        : 'claude-opus-5-6'
+const USUAL = Object.fromEntries(LIST.map((row) => [row.value, row.resolvedModel]))
+const FAST_OPUS = { picked: 'opus', isFast: true, model: 'claude-opus-5-5' }
+const SONNET = { picked: 'sonnet', isFast: true, model: 'claude-sonnet-5-6' }
+
+async function withFast(talk: (chat: Chat) => Promise<void>): Promise<void> {
+  const told = { program: '2.1.358', models: LIST, running: runsWithFast }
+  const chat = await claudeChat(likes(1), async () => null, told)
+  try {
+    await talk(chat)
+  } finally {
+    await chat.at.dispose()
+  }
+}
+
+it('knows the Opus of Fast turned on after it, through effort, another model and Fast off', () =>
+  withFast(async (chat) => {
+    await change(chat, 'model', 'opus')
+    await answered(chat, 'one')
+    await change(chat, 'fastMode', 'true')
+    const kept = { usual: USUAL, fast: { opus: 'claude-opus-5-5' } }
+    expect(await answered(chat, 'two')).toEqual({ ...kept, chat: FAST_OPUS })
+    expect(await answered(chat, 'three')).toEqual({ ...kept, chat: FAST_OPUS })
+    await change(chat, 'effort', 'low')
+    expect(await answered(chat, 'four')).toEqual({ ...kept, chat: FAST_OPUS })
+    await change(chat, 'model', 'sonnet')
+    expect(await answered(chat, 'five')).toEqual({ ...kept, chat: SONNET })
+    await change(chat, 'model', 'claude-opus-4-6')
+    expect(await answered(chat, 'six')).toEqual({ ...kept, chat: undefined })
+    await change(chat, 'model', 'opus')
+    await change(chat, 'fastMode', 'false')
+    const off = { picked: 'opus', isFast: false, model: 'claude-opus-5-6' }
+    expect(await answered(chat, 'seven')).toEqual({ ...kept, chat: off })
+  }))
+
+it('knows the Opus of Fast turned on before it, and of a conversation that begins with both', () =>
+  withFast(async (chat) => {
+    await change(chat, 'fastMode', 'true')
+    await change(chat, 'model', 'opus')
+    const kept = { usual: USUAL, fast: { opus: 'claude-opus-5-5' }, chat: FAST_OPUS }
+    expect(await answered(chat, 'one')).toEqual(kept)
+    await book.forget()
+    chat.crash()
+    // Opened with Fast, the list proves nothing of Opus without it.
+    const { sonnet, haiku } = USUAL
+    expect(await answered(chat, 'two')).toEqual({ ...kept, usual: { sonnet, haiku } })
+  }))
+
+it('knows it when Fast and the model change together, with an answer on its way', () =>
+  withFast(async (chat) => {
+    await change(chat, 'model', 'sonnet')
+    const first = chat.at.send('one').result
+    await Promise.all([change(chat, 'fastMode', 'true'), change(chat, 'model', 'opus')])
+    await first
+    expect(await answered(chat, 'two')).toEqual({
+      usual: USUAL,
+      fast: { opus: 'claude-opus-5-5' },
+      chat: FAST_OPUS
+    })
+  }))
+
+it('learns nothing from an answer that starts while a change is not confirmed', async () => {
+  const waiting = { ...session({ model: 'opus' }), settingsObservation: { pending: true } }
+  noteClaudeAnswer('chat', waiting, 'claude-opus-4-6', { claude_code_version: '2.1.358' })
+  await claudeVersionsKept()
+  expect(await book.of('mark-one')).toEqual({ usual: {}, fast: {}, chats: {} })
 })

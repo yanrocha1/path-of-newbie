@@ -252,16 +252,18 @@ function foundRange(
   const { range, isAgreed, middle } = good
   const least = amountIn(floor.range, range.currency, inExalted)
   // In two coins, and without the rate of one of them, nothing can be told of how far they are.
-  if (range.sellers < TOGETHER_OF_FEW) {
-    return { range: liftedTo(asFloor(range), least ?? 0), of: alike, middle }
-  }
   if (least === null) {
     return isAgreed ? { range, of: alike, middle } : ofWorse
   }
   // One alone that asks far more than the worse ones says nothing yet, nor do two that do not agree.
   return !isAgreed && range.low > least * FAR
     ? ofWorse
-    : { range: liftedTo(range, least), of: alike, middle }
+    : {
+        // One alone is no price either.
+        range: liftedTo(range.sellers < TOGETHER_OF_FEW ? asFloor(range) : range, least),
+        of: alike,
+        middle
+      }
 }
 
 /** Where a range begins, in another coin; null without the rate of one of the two. */
@@ -352,6 +354,7 @@ function rangeOf(
   }
   const high = inRange.at(-1)!.asks
   const middle = ads[Math.floor((begins + ads.length) / 2)]!.asks
+  const half = ads[Math.floor((begins + ads.length - 1) / 2)]!.asks
   const rates = { exalted: rateOf('exalted'), chaos: rateOf('chaos'), divine: rateOf('divine') }
   const said = inCoins({ low, high }, rates, askedIn(inRange))
   if (!said) {
@@ -404,7 +407,7 @@ function rangeOf(
     }),
     ...(isGlut && { glut: true })
   }
-  return { range, isAgreed: near.length > 1, middle: middle * inMain }
+  return { range, isAgreed: near.length > 1, middle: half * inMain }
 }
 
 /** From the first that counts to the dearest of those that were read, in the same coin as another range. */

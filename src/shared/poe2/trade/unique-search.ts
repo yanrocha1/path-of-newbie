@@ -129,7 +129,7 @@ export function uniqueSearch(
   const known =
     uniques.get(uniqueKey(name, base)) ?? uniques.get(uniqueKey(name, base.replace(WITH_RUNES, '')))
   if (!known) {
-    return byItsLines(item, name, base, stats)
+    return item.kind === 'jewel' ? byItsLines(item, name, base, stats) : null
   }
   const values = new Map<string, number>()
   const lines = new Map<string, readonly string[]>()

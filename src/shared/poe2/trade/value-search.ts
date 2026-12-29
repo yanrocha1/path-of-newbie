@@ -166,7 +166,9 @@ function weaponQuery(
   step: SearchStep
 ): Searched & Pick<ValueSearch, 'closest'> {
   const share = LEAST[step].shown
-  const isDamage = (line: string): boolean => isOnlyInDamage(readLine(line).shape)
+  // One still to be made is bought for its two lines, and not for the damage it does now.
+  const isDamage = (line: string): boolean =>
+    item.rarity !== 'Magic' && isOnlyInDamage(readLine(line).shape)
   const mods = askedOf(
     item.mods.filter((line) => !isDamage(line)),
     item,

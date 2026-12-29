@@ -337,6 +337,7 @@ export function CompanionComposer(props: CompanionComposerProps): React.JSX.Elem
                   ai={ai}
                   surface={surface}
                   snapshot={transport.optionSnapshot}
+                  sessionId={transport.sessionId}
                   isWorking={isWorking === true}
                   focusComposer={() => input.current?.focus()}
                 />

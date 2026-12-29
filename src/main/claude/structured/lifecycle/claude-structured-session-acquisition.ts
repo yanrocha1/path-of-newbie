@@ -99,7 +99,7 @@ export async function acquireClaudeSession({
       observeClaudeRootInit(liveSession, firstRootInit)
     }
     const permissionChanged = proof.observeClaudeReportedPermissionMode(observedOptions, message)
-    const modelReport = observations.observeClaudeFrameModels(liveSession, message, init?.model)
+    const modelReport = observations.observeClaudeFrameModels(liveSession, message, init, sessionId)
     if (init) {
       initProof.resolve(init)
       if (liveSession) {

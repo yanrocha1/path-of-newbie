@@ -1,3 +1,5 @@
+import type { ClaudeVersions } from './claude-versions'
+
 /** The saved accounts and their limits, as the official programs tell them. */
 export type Poe2AccountAi = 'chatgpt' | 'claude' | 'gemini'
 
@@ -39,6 +41,8 @@ export type Poe2Account = {
   /** Made by a test version, over the person's own folder: it asks for one sign-in and says why. */
   old: boolean
   limits: Poe2AccountLimits
+  /** Only of Claude: which version each name of its list runs, as far as it told. */
+  versions?: ClaudeVersions
 }
 
 export type Poe2AccountsState = {

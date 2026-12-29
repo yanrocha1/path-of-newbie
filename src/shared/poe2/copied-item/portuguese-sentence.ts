@@ -11,11 +11,15 @@ type Rule = {
 type Said = { readonly english: string | null; readonly where: Whereabouts | null }
 
 /** The number and the sign that is its own, or null when the sentence cannot have it there. */
-function valueAt(place: Exclude<ItemPlace, string>, number: string): string | null {
+function valueAt(
+  place: Exclude<ItemPlace, string>,
+  number: string,
+  isBare: boolean
+): string | null {
   const sign = /^[+-]/.exec(number)?.[0] ?? ''
   const size = number.slice(sign.length)
   if (place.sign === 'any') {
-    return sign ? number : null
+    return sign || isBare ? number : null
   }
   if (place.sign) {
     return sign === place.sign ? size : null
@@ -36,7 +40,9 @@ function isWithin(value: string, limit: Limit): boolean {
 
 const HOLE = /([+-]?)\{(\d)(:\+)?\}/g
 
-function sayIn(rule: Rule, numbers: readonly string[]): Said | null {
+/** `isBare` takes a number without the sign the game's files give it: the site writes "Area has 10% chance",
+ *  and no tablet with it was seen copied. */
+function sayIn(rule: Rule, numbers: readonly string[], isBare = false): Said | null {
   const values: string[] = []
   for (const [at, place] of rule.places.entries()) {
     const number = numbers[at]!
@@ -46,7 +52,7 @@ function sayIn(rule: Rule, numbers: readonly string[]): Said | null {
       }
       continue
     }
-    const value = valueAt(place, number)
+    const value = valueAt(place, number, isBare)
     if (value === null || (values[place.hole] ?? value) !== value) {
       return null
     }
@@ -63,7 +69,7 @@ function sayIn(rule: Rule, numbers: readonly string[]): Said | null {
     rule.english?.replace(HOLE, (_, sign: string, hole: string, signed?: string) => {
       const value = values[Number(hole)]
       isWhole &&= value !== undefined && !(sign && /^[+-]/.test(value))
-      return signed && value && !/^[+-]/.test(value) ? `+${value}` : `${sign}${value}`
+      return signed && value && !isBare && !/^[+-]/.test(value) ? `+${value}` : `${sign}${value}`
     }) ?? null
   return { english: isWhole ? english : null, where: rule.where }
 }
@@ -167,7 +173,10 @@ export function sentencesOf(
 
   function sentence(line: string, item: Item, origin: Origin): string | null {
     const { shape, numbers } = shapeOfLine(line)
-    const said = (byShape.get(shape) ?? []).flatMap((rule) => sayIn(rule, numbers) ?? [])
+    const rules = byShape.get(shape) ?? []
+    const asWritten = rules.flatMap((rule) => sayIn(rule, numbers) ?? [])
+    const said =
+      asWritten.length > 0 ? asWritten : rules.flatMap((rule) => sayIn(rule, numbers, true) ?? [])
     return said.length > 0
       ? oneOf(said, item, origin)
       : (composed(line, item, origin) ??

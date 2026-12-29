@@ -267,7 +267,7 @@ describe('the rest that nobody wears', () => {
     [
       'relic in Portuguese',
       relic.pt,
-      { filters: { type_filters: { filters: { category: { option: 'sanctum.relic' } } } } }
+      { type: 'Urn Relic', stats: [{ filters: [{ id: expect.stringMatching(/^sanctum\./) }] }] }
     ],
     ['way into a trial', trial('en'), { type: 'Djinn Barya', ...level(75) }],
     ['wombgift', plain('Wombgifts', 'Lavish Wombgift'), { type: 'Lavish Wombgift' }],

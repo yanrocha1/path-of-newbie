@@ -245,3 +245,11 @@ it.each([
   expect(said).toContain(english)
   expect(missed).not.toContain(line)
 })
+
+it.each([
+  ['-1 modificador de prefixo permitido', 'Twisted Amulet'],
+  ['-1 modificador de sufixo permitido', 'Distorted Amulet']
+])('tells the two amulets of one name apart by "%s"', async (line, base) => {
+  const { text } = await itemInEnglish(item('Amuletos', 'Amuleto Distorcido', line))
+  expect(text.split('\n')[3]).toBe(base)
+})

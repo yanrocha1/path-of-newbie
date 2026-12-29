@@ -16,6 +16,12 @@ const SIZES = [
  *  the wheel over the map before the picture. */
 const SCREENS = {
   jogando: { page: 'screens/approved-screens:playing', approved: 'jogando', small: 'jogando-1093' },
+  'jogando-perto': {
+    page: 'screens/approved-screens:playing',
+    approved: 'jogando',
+    small: 'jogando-1093',
+    closer: 3
+  },
   chat: { page: 'screens/approved-screens:playingWithChat', approved: 'chat' },
   'sem-ia': { page: 'screens/approved-screens:playingWithoutAi', approved: 'sem-ia' },
   build: { page: 'screens/approved-screens:build', approved: 'build', small: 'build-1093' },

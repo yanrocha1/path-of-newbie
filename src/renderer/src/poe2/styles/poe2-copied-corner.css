@@ -13,9 +13,27 @@
   min-width: 0;
   border: 1px solid var(--poe2-frame);
 }
-/* The button at the foot of the comparison stays in reach. */
+/* On the Build it lies over the painting, wide and low: the comparison and its button stay free. The
+   sizes are those of build-look.css. */
 .poe2 main:has(.bd-compare) > .copied-corner {
-  bottom: calc(var(--shell-foot) + var(--poe2-unit) * 8.5);
+  top: calc(var(--shell-top) + var(--poe2-unit) * 0.75);
+  right: calc(var(--poe2-unit) * 27);
+  bottom: auto;
+  width: calc(var(--poe2-unit) * 36);
+}
+.poe2 main:has(.bd-compare) > .copied-corner .copied-brief {
+  display: grid;
+  grid-template-columns: minmax(0, 1.8fr) minmax(0, 1fr);
+  align-content: start;
+}
+.poe2 main:has(.bd-compare) > .copied-corner .copied-brief > header {
+  grid-column: 1 / -1;
+}
+.poe2 main:has(.bd-compare) > .copied-corner .copied-brief > .copied-found:last-child {
+  grid-column: 1 / -1;
+}
+.poe2 main:has(.bd-compare) > .copied-corner .copied-brief > footer {
+  align-content: center;
 }
 /* In a low window the verdict alone: the numbers would be over what the person reads. */
 @media (max-height: 720px) {

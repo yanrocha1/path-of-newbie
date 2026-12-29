@@ -26,7 +26,13 @@ export function AtlasChosenPoint(props: {
       {node.level === undefined ? null : <p>{t('atlasLevel', { n: node.level })}</p>}
       {node.requires === undefined ? null : (
         <p>
-          <b>{t('atlasRequires')}</b> {node.requires || t('atlasRequiresHidden')}
+          <b>{t('atlasRequires')}</b>{' '}
+          {node.requires ? (
+            <span lang={tree.language}>{node.requires}</span>
+          ) : (
+            t('atlasRequiresHidden')
+          )}
+          {node.requiresMore ? ` ${t('atlasRequiresMore')}` : null}
         </p>
       )}
       {number === undefined ? null : <p className="mr-quiet">{t('atlasInPlan', { n: number })}</p>}

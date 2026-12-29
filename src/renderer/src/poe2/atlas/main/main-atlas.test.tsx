@@ -34,6 +34,8 @@ const ROUTE = planSteps(recommendedPlan(both.en, 'pt')).map(({ point }) => point
 const paid = (id: number): boolean => !['start', 'free'].includes(main.nodes[String(id)]!.point)
 /** With its eight options. */
 const ESSENCES = 63810
+/** Asks for something that tells of the story. */
+const GRASS = 717
 
 const camera = (): Camera => ({ ...(drawn.camera as Camera) })
 const scene = (): MainScene => drawn.scene as MainScene
@@ -364,3 +366,26 @@ it('lists the next point under another that is open', async () => {
   await open(ESSENCES)
   expect(document.querySelector('.ar-then b')!.textContent).toBe(next)
 })
+
+it.each([
+  [
+    'pt',
+    'en',
+    'Antes precisa de: Applies to Level 75+ Areas. O resto conta algo da história e está escondido.'
+  ],
+  [
+    'en',
+    'pt',
+    'First you need: Aplica-se a áreas de nível 75+. The rest tells of the story, and is hidden.'
+  ]
+] as const)(
+  'with the app in %s, says in %s only what the game wrote',
+  async (language, game, said) => {
+    await open(GRASS)
+    await act(async () => {
+      usePoe2Preferences.setState({ language, gameLanguage: game, spoilers: false })
+      useAtlasData.setState({ atlas: both[game] })
+    })
+    expect(document.querySelector('.point-card')!.textContent).toContain(said)
+  }
+)

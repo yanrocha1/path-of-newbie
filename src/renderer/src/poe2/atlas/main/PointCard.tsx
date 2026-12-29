@@ -156,7 +156,13 @@ export function PointCard(
       )}
       {node.requires === undefined ? null : (
         <p className="mr-quiet">
-          {t('atlasRequires')} {node.requires || t('atlasRequiresHidden')}
+          {t('atlasRequires')}{' '}
+          {node.requires ? (
+            <span lang={tree.language}>{node.requires}</span>
+          ) : (
+            t('atlasRequiresHidden')
+          )}
+          {node.requiresMore ? ` ${t('atlasRequiresMore')}` : null}
         </p>
       )}
       <div className="mr-line">

@@ -61,6 +61,9 @@ function pointWithin(point: AtlasPackagePoint, spoilers: boolean): AtlasNode {
       }
     }),
     ...(requires ? { requires: shown(requires) } : {}),
+    ...(requires?.neutral && secret(requires, spoilers).codeHidden
+      ? { requiresMore: true as const }
+      : {}),
     ...(level === undefined ? {} : { level }),
     ...(icon === undefined || (iconTells && secret(point.name, spoilers).codeHidden)
       ? {}

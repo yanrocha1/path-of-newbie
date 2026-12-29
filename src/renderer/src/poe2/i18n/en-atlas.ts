@@ -73,6 +73,7 @@ export const enAtlas = {
   atlasReasonHidden: 'hidden to avoid a spoiler.',
   atlasRequires: 'First you need:',
   atlasRequiresHidden: 'something hidden to avoid a spoiler. The game shows it on the point.',
+  atlasRequiresMore: 'The rest tells of the story, and is hidden.',
   atlasLevel: 'Level {n}',
   atlasGate: 'Before you go on',
   atlasGateOnWay: 'On the way, before {point}',

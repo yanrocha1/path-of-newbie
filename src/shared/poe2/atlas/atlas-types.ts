@@ -136,6 +136,8 @@ export type AtlasNode = Poe2TreeNode & {
   readonly point: AtlasPointKind
   readonly options: readonly AtlasOption[]
   readonly requires?: string
+  /** `requires` is only the part that may show. */
+  readonly requiresMore?: true
   readonly level?: number
   readonly icon?: string
   readonly hides?: true

@@ -70,6 +70,7 @@ export const ptAtlas = {
   atlasReasonHidden: 'escondido para não dar spoiler.',
   atlasRequires: 'Antes precisa de:',
   atlasRequiresHidden: 'algo escondido para não dar spoiler. O jogo mostra no próprio ponto.',
+  atlasRequiresMore: 'O resto conta algo da história e está escondido.',
   atlasLevel: 'Nível {n}',
   atlasGate: 'Antes de seguir',
   atlasGateOnWay: 'No caminho, antes de {point}',

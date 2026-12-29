@@ -2,7 +2,7 @@
 
 **A imagem manda.** Preto quente, letra creme e uma brasa só, no próximo passo. A pintura, a árvore e as peças são a parte grande da tela; o resto é quieto e quase sem caixa.
 
-Este guia basta para montar uma tela. As outras regras do projeto estão em [REGRAS.md](REGRAS.md); as fotos do desenho escolhido, em [visual/novo](visual/novo/LEIA.md). De **Faixa das telas** para baixo está o que cada tela faz. As telas de hoje ainda não foram convertidas: quando a aparência de uma discordar desta primeira parte, vale esta parte.
+Este guia basta para montar uma tela. As outras regras do projeto estão em [REGRAS.md](REGRAS.md); as fotos do desenho escolhido, em [visual/novo](visual/novo/LEIA.md). De **Faixa das telas** para baixo está o que cada tela faz. Quando a aparência de uma tela discordar desta primeira parte, vale esta parte.
 
 ## Onde está cada coisa
 

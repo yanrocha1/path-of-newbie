@@ -7,7 +7,7 @@ Situação da versão 0.10.4, em dezembro de 2026.
 ## Já funciona
 
 - O app abre com nome, marca e telas próprias, em português e inglês.
-- Primeira vez passo a passo: escolher a IA, baixar o conector, entrar e fazer a primeira pergunta.
+- Primeira vez passo a passo: dizer se quer uma IA, criar o bot e trazer a build. Quem não quer IA vai direto para a build.
 - A conversa abre com ChatGPT, Claude, Gemini (pelo Antigravity), OpenCode grátis ou uma chave de API da pessoa (DeepSeek, OpenRouter ou Google), com voz, arquivos, lista de conversas e editar mensagem. Dá para pular a IA e usar o resto.
 - **Leveling:** a campanha passo a passo, como estrada ou lista, sem spoilers até a pessoa pedir.
 - A build entra por arquivo, código, link ou pela lista de builds do PC, e continua lá ao reabrir. Lê também o arquivo `.build` do planejador do jogo, com a ordem dos pontos.

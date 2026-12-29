@@ -4,9 +4,9 @@ Situação da versão 0.10.4, em dezembro de 2026. Para quem quer ajudar e está
 
 ## O que é
 
-App de Windows que ajuda a jogar Path of Exile 2, para quem não programa. A conversa com a IA fica na esquerda; a build, a árvore, a campanha e as compras ficam na direita.
+App de Windows que ajuda a jogar Path of Exile 2, para quem não programa. As abas mostram o jogo de agora, a campanha, a build, a árvore, o Atlas e o que melhorar. A conversa com a IA abre à esquerda, pelo bot da barra.
 
-**A direita inteira funciona sem IA, e tem de continuar assim. A IA é um extra.** Quem quer usa a conta que já tem, pelo programa oficial de cada empresa, uma chave de API própria ou uma opção grátis.
+**As abas inteiras funcionam sem IA, e tem de continuar assim. A IA é um extra.** Quem quer usa a conta que já tem, pelo programa oficial de cada empresa, uma chave de API própria ou uma opção grátis.
 
 É um fork do Orca, com o motor do Path of Building por dentro. O código é aberto, em MIT.
 

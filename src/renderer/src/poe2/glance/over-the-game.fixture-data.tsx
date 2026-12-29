@@ -3,9 +3,8 @@ import type { CopiedItemCard } from '../../../../shared/poe2/copied-item'
 import { OVER_SIZE, placeBesideCursor } from '../../../../shared/poe2/windows/over-place'
 import { defineFixture } from '../../component-fixtures/component-fixture'
 import { Full, pause } from '../playing/pretend-app.fixture-data'
-import '../styles/poe2-theme.css'
-import '../styles/poe2-base.css'
-import '../styles/poe2-controls.css'
+import '../styles/every-look.css'
+import '../styles/poe2-over.css'
 import { OverView } from './OverView'
 
 const TASKBAR = 48

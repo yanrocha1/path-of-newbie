@@ -1,6 +1,7 @@
 /** The two sets of weapons in the Playing tab: how each is, and what stops it. */
 export const ptSets = {
   setPoints: '{n} de {all}',
+  setSee: 'Ver os pontos no mapa',
   setFix: 'Corrigir com o número do jogo',
   setLookAgain: 'Seus pontos mudaram depois. Confira o número no jogo.',
   setRoomAsk: 'Quantos pontos o jogo ainda deixa pôr no conjunto {n}?',

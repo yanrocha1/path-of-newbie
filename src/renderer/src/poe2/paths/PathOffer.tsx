@@ -10,7 +10,6 @@ import { PathChangeList } from './PathChangeList'
 import { PathHighlights } from './PathHighlights'
 import { backToOriginal, followPath, usePaths } from './path-store'
 import { pathTitle, sinceSaid } from './path-words'
-import '../styles/poe2-paths.css'
 
 type Asked = OfferedPath | 'gone' | null
 

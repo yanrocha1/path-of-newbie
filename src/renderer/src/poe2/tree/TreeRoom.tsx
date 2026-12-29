@@ -1,9 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
+import { ENGLISH_WORDS } from '../../../../shared/poe2/game-language'
 import { forgetAskedPoint, useAskedPoint } from '../check-up/go-to-checked'
+import { useWordsIn } from '../game-tip/game-texts'
 import { useHighlights } from '../highlight/highlight-store'
 import { useText } from '../i18n/use-text'
 import { MapRoom } from '../map-room/MapRoom'
+import { ThenList } from '../map-room/ThenList'
 import { useEscape } from '../map-room/use-escape'
 import { useKeptFocus } from '../map-room/use-kept-focus'
 import { Icon } from '../shell/Icon'
@@ -11,6 +14,7 @@ import { Button, IconButton } from '../system/Button'
 import { Field } from '../system/Field'
 import { nameOf } from './draw-names'
 import { findPoints } from './find-points'
+import type { TreeLight } from './draw-tree'
 import type { MainPoints, PointKind } from './main-points'
 import { MainPointsList } from './MainPointsList'
 import { POINT_KINDS } from './point-kinds'
@@ -18,7 +22,7 @@ import { PointPart, PointRows, type StepTo } from './PointPart'
 import { TreeKey } from './TreeKey'
 import { TreeMap, type TreeMapControls, type TreeMapProps } from './TreeMap'
 import type { TreePoint } from './tree-scene'
-import { useMapWords, type SetCount } from './words/use-map-words'
+import { useMapWords } from './words/use-map-words'
 
 const FOUND = 12
 
@@ -54,8 +58,6 @@ export function TreeRoom(
     /** In the place of the next one, when there is none. */
     notes?: React.ReactNode
     foot?: React.ReactNode
-    /** How full each set of weapons is. */
-    sets?: readonly SetCount[]
     /** The build's named points. */
     main?: MainPoints | null
     /** What is not asked for all the time: it takes the column while it is open. */
@@ -64,7 +66,7 @@ export function TreeRoom(
 ): React.JSX.Element {
   const { t } = useText()
   const { scene, main, next, then = [], more } = props
-  const mapWords = useMapWords(scene, props.sets)
+  const mapWords = useMapWords(scene)
   /** Small over the map: the name and what it gives. The column has the rest. */
   const smallTip: typeof props.tipOf = (point) => {
     const subject = props.tipOf(point)
@@ -102,6 +104,7 @@ export function TreeRoom(
     choose(point)
     map.current?.center(point)
   }
+  const spot = (light: TreeLight | null): void => map.current?.spot(light)
   const litPoint = lit.id === null ? undefined : scene.byId.get(lit.id)
   useEffect(() => {
     setChosenId(null)
@@ -128,8 +131,12 @@ export function TreeRoom(
     const frame = requestAnimationFrame(() => map.current?.center(asked))
     return () => cancelAnimationFrame(frame)
   }, [asked])
-  const found = useMemo(() => findPoints(scene, words), [scene, words])
   const isSearching = words.trim() !== ''
+  const portuguese = useWordsIn(isSearching ? 'pt' : 'en')
+  const found = useMemo(
+    () => findPoints(scene, words, [ENGLISH_WORDS, portuguese]),
+    [scene, words, portuguese]
+  )
   useEscape(chosenId !== null, () => setChosenId(null))
   useEscape(isMore, () => setMore(false))
   useEscape(isSearching, () => setAsked(''))
@@ -147,7 +154,7 @@ export function TreeRoom(
         goTo(point)
         map.current?.reveal()
       }}
-      onSpot={(spot) => map.current?.spot(spot)}
+      onSpot={spot}
       held={heldKind}
       onHold={(kind) => {
         setHeldKind(kind)
@@ -251,6 +258,7 @@ export function TreeRoom(
                 label={t('treeSearch')}
                 points={found.slice(0, FOUND).map((one) => ({ point: one }))}
                 onOpen={goTo}
+                onSpot={spot}
               />
               <p className="mr-quiet" role="status">
                 {found.length === 0
@@ -272,11 +280,16 @@ export function TreeRoom(
             <>
               {point}
               {next ? null : <div className="tree-more">{props.notes}</div>}
-              {next && !opened && then.length > 0 ? (
-                <section className="mr-part">
-                  <h3>{t('treeThen')}</h3>
-                  <PointRows label={t('treeThen')} points={then} onOpen={goTo} />
-                </section>
+              {next && then.length > 0 ? (
+                <ThenList title={t('treeThen')}>
+                  <PointRows
+                    label={t('treeThen')}
+                    points={then}
+                    chosen={opened}
+                    onOpen={goTo}
+                    onSpot={spot}
+                  />
+                </ThenList>
               ) : null}
               {next ? null : list}
             </>

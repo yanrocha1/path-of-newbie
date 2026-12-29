@@ -55,7 +55,13 @@ export function ownOnlyXml(
 ): OwnBuild {
   const progress = progressAt(level)
   const given = progress === 'end' ? REWARDS : []
-  const own = ownBuildXml(saved, stage, [...new Set([...taken, ...given])], points)
+  const base = className && baseClassOf(className)
+  const start = base ? points.startOf.get(base) : undefined
+  const own = ownBuildXml(saved, stage, [...new Set([...taken, ...given])], points, [], {
+    level,
+    worn: pieces,
+    ...(start !== undefined && { start })
+  })
   const { xml } = own
   const root = xmlPlaces(xml)
   const tree = one(root, 'Tree')
@@ -65,9 +71,7 @@ export function ownOnlyXml(
     throw new Error('no such tree')
   }
 
-  const base = className && baseClassOf(className)
   const who = [...game.classes.values()].find((known) => classNameId(known.className) === base)
-  const start = base ? points.startOf.get(base) : undefined
   const starts = new Set(points.startOf.values())
   const nodes = numbersIn(attributeOf(xml, spec, 'nodes'))
   const isElsewhere = start !== undefined && nodes.some((id) => starts.has(id) && id !== start)

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { useShallow } from 'zustand/react/shallow'
+import { useShallow } from '@/store/shallow'
 import BrowserFind from '@/components/browser-pane/assemble-chrome/find/BrowserFind'
 import { useSettingsPlace } from '../settings/settings-place'
 import { activeTab, closeTab, ownTabs, showTab, useBrowser, type WebTab } from './browser-store'
@@ -11,7 +11,6 @@ import { PageTrouble } from './PageTrouble'
 import { useWebEvents } from './web-events'
 import { WebPage, type MenuRequest } from './WebPage'
 import { goBack, goForward, reload, withView } from './web-views'
-import '../styles/poe2-browser.css'
 
 /** The keys of any browser, while this tab shows and the person is not writing to the AI. */
 function useBrowserKeys(shown: boolean): void {

@@ -1,7 +1,4 @@
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
-import '../styles/poe2-theme.css'
-import './common.css'
-import './set-in.css'
 
 /** The name of a symbol, on cream. What a gem, an item or a point does is said by `game-tip`. */
 export function NameTip(props: {

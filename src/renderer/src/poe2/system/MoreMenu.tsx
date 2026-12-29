@@ -1,8 +1,6 @@
 import { useId, useRef } from 'react'
 import { Icon, type IconName } from '../shell/Icon'
 import { IconButton } from './Button'
-import './common.css'
-import './press.css'
 
 export type MoreItem = {
   symbol: IconName

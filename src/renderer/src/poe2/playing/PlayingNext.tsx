@@ -96,7 +96,6 @@ export function PlayingNext(
           </div>
           {shown && shown.stats.length > 0 ? (
             <div ref={effect} className="pl-effect">
-              {/* The effects are the game's own words, in the game's language. */}
               {shown.stats.slice(0, MOST_LINES).map((line, index) => (
                 <p key={index}>{line}</p>
               ))}

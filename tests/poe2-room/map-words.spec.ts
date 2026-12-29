@@ -90,10 +90,7 @@ function check(frames: readonly Frame[], name: Name): void {
   expect([...new Set(frames.flatMap(clashesIn))]).toEqual([])
 
   const seen = frames.map(({ words }) =>
-    Math.max(
-      0,
-      ...words.filter(({ kind }) => kind === 'common' || kind === 'seal').map((one) => one.seen)
-    )
+    Math.max(0, ...words.filter(({ kind }) => kind === 'common').map((one) => one.seen))
   )
   // They go once and come back once, however slowly the wheel turns.
   const states = seen.map((one) => (one > 0.02 ? 'here' : 'gone'))

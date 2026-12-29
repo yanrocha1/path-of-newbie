@@ -13,7 +13,6 @@ import { useAhead } from './ahead-store'
 import { aheadWords } from './ahead-words'
 import { answeredOnce } from './answered-once'
 import { useIsOther, useShownBuild } from './played'
-import '../styles/poe2-parts.css'
 
 /** How many levels before it the person hears of what comes. */
 const LEVELS_BEFORE = 2

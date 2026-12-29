@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useText, type Localized } from '../i18n/use-text'
 import { useDialog } from '../shell/dialog'
-import '../styles/poe2-report.css'
 import { Button } from '../system/Button'
 import { Moment } from '../system/Rows'
 import { MyReports } from './MyReports'

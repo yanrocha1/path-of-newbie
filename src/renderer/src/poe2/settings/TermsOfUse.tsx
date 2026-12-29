@@ -1,7 +1,6 @@
 import { usePoe2Preferences } from '../preferences/preferences-store'
 import { useText } from '../i18n/use-text'
 import { termsOfUse } from './terms-of-use'
-import '../styles/poe2-terms.css'
 
 export function TermsOfUse(): React.JSX.Element {
   const { t } = useText()

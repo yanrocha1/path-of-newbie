@@ -168,6 +168,7 @@ const OWN_NUMBERS: OwnNumbers = {
   ownPieces: WORN.length,
   unread: [],
   withoutAscendancy: false,
+  attributes: { free: 9, fixed: { str: 24, dex: 31, int: 103 }, said: false },
   progress: 'end'
 }
 

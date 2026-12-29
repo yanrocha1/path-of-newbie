@@ -14,6 +14,7 @@ import { SecondView } from '../glance/SecondView'
 import { usePoe2Preferences } from '../preferences/preferences-store'
 import { useWindow } from './pretend-app.fixture-data'
 import { usePlaying } from './use-playing'
+import '../styles/every-look.css'
 import '../styles/poe2-glance.css'
 
 export const QUIET: GlanceChat = {

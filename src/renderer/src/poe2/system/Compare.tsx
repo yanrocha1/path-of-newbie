@@ -1,8 +1,6 @@
 import { useText } from '../i18n/use-text'
 import { Icon, type IconName } from '../shell/Icon'
 import { Change, type Turn } from './Numbers'
-import './common.css'
-import './numbers.css'
 
 export type CompareLine = {
   name: string

@@ -29,6 +29,8 @@ import { closeWorkspaceSpaceWindow } from './workspace-space-window'
 import { installMainWindowCloseLifecycle } from './main-window/main-window-close-lifecycle'
 import { POE2_APP_IDENTITY } from '../../shared/poe2/app-identity'
 import { closePoe2Windows } from '../poe2/windows/poe2-windows'
+import { keepLeastSize } from '../poe2/windows/main-window-least'
+import { uiZoomFactorFromLevel } from '../../shared/app-lifecycle/windows/ui-zoom-level'
 import { installWebTabs } from '../poe2/web/web-tabs'
 import type {
   CreateMainWindowOptions,
@@ -193,6 +195,8 @@ export function createMainWindow(
     }
   })
   rememberWindowMaterial(mainWindow, windowMaterial)
+  // poe2: from 600 by 400 up to the smallest size our screens work in, enlarged like the app.
+  keepLeastSize(mainWindow, uiZoomFactorFromLevel(nativeSettings?.getUI().uiZoomLevel ?? 0))
   if (hasNativeTitleBarOverlay) {
     installTitleBarOverlaySync(mainWindow)
   }

@@ -1,8 +1,9 @@
-import { useEffect } from 'react'
+import { useEffect, useMemo } from 'react'
 import { create } from 'zustand'
 import {
   ENGLISH_WORDS,
   gameWords,
+  mixedWords,
   type GameLanguage,
   type GameTranslation,
   type GameWords
@@ -103,6 +104,8 @@ type GameTexts = {
   readonly bases: Records<BaseRecord>
   readonly gems: Records<GemRecord>
   readonly portuguese: GameWords
+  /** The same sentences, with the names inside them in English. */
+  readonly portugueseLines: GameWords
   /** The game's version of the Portuguese texts; null while the app has none. */
   readonly portugueseVersion: string | null
 }
@@ -111,6 +114,7 @@ export const useGameTexts = create<GameTexts & { portugueseRead: boolean }>(() =
   bases: {},
   gems: {},
   portuguese: ENGLISH_WORDS,
+  portugueseLines: ENGLISH_WORDS,
   portugueseVersion: null,
   portugueseRead: false
 }))
@@ -147,8 +151,10 @@ export const loadGameRecords = once(async () => {
 
 const loadPortuguese = once(async () => {
   const translation = await read<GameTranslation>('pt')
+  const isEmpty = translation.version === null
   useGameTexts.setState({
-    portuguese: translation.version === null ? ENGLISH_WORDS : gameWords(translation),
+    portuguese: isEmpty ? ENGLISH_WORDS : gameWords(translation),
+    portugueseLines: isEmpty ? ENGLISH_WORDS : gameWords(translation, 'en'),
     portugueseVersion: translation.version,
     portugueseRead: true
   })
@@ -161,9 +167,26 @@ export const loadGameWords = (language: GameLanguage): Promise<void> =>
 export const wordsIn = (language: GameLanguage): GameWords =>
   language === 'pt' ? useGameTexts.getState().portuguese : ENGLISH_WORDS
 
-/** The words for a language chosen by the caller; see `useGameWords` for the person's own. */
-export function useWordsIn(language: GameLanguage): GameWords {
+/** Names in the first language and sentences in the second. */
+function wordsOf(
+  names: GameLanguage,
+  texts: GameLanguage,
+  { portuguese, portugueseLines }: Pick<GameTexts, 'portuguese' | 'portugueseLines'>
+): GameWords {
+  if (names === 'pt') {
+    return texts === 'pt' ? portuguese : mixedWords(portuguese, ENGLISH_WORDS)
+  }
+  return texts === 'pt' ? mixedWords(ENGLISH_WORDS, portugueseLines) : ENGLISH_WORDS
+}
+
+/** The words for languages chosen by the caller; see `useGameWords` for the person's own. */
+export function useWordsIn(names: GameLanguage, texts: GameLanguage = names): GameWords {
   const portuguese = useGameTexts((state) => state.portuguese)
-  useEffect(() => void loadGameWords(language), [language])
-  return language === 'pt' ? portuguese : ENGLISH_WORDS
+  const portugueseLines = useGameTexts((state) => state.portugueseLines)
+  const isPortuguese = names === 'pt' || texts === 'pt'
+  useEffect(() => void loadGameWords(isPortuguese ? 'pt' : 'en'), [isPortuguese])
+  return useMemo(
+    () => wordsOf(names, texts, { portuguese, portugueseLines }),
+    [names, texts, portuguese, portugueseLines]
+  )
 }

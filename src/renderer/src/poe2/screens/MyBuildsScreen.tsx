@@ -16,7 +16,6 @@ import { usePoe2Preferences } from '../preferences/preferences-store'
 import { Icon } from '../shell/Icon'
 import { BeforeAfter } from './BeforeAfter'
 import { BuildCard } from './BuildCard'
-import '../styles/poe2-my-builds.css'
 
 /** All the person's builds: the one on the screens larger, and pressing another changes to it. */
 export function MyBuildsScreen(): React.JSX.Element {

@@ -2,7 +2,6 @@ import type { PlayingNextSet } from '../../../../shared/poe2/windows/playing-set
 import type { Poe2Texts } from '../i18n/texts'
 import { SetMark } from '../system/SetMark'
 import { setWords } from './next-set'
-import '../styles/poe2-sets.css'
 
 /** In which set of weapons to put the next point. Nothing in a build without them. */
 export function NextSet(props: {

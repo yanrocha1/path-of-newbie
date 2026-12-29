@@ -1,5 +1,5 @@
 import type { Poe2BuildItem } from '../../../../shared/poe2/build'
-import type { GameWords } from '../../../../shared/poe2/game-language'
+import { ENGLISH_WORDS, type GameWords } from '../../../../shared/poe2/game-language'
 import type { Poe2CompactTree, Poe2TreeNode } from '../../../../shared/poe2/tree'
 import type { TipSubject } from '../game-tip/tip-view'
 import type { TreePoint } from './tree-scene'
@@ -28,17 +28,23 @@ export function pointName(node: Poe2TreeNode, words: GameWords): string {
   )
 }
 
+const english = new WeakMap<Poe2TreeNode, Poe2TreeNode>()
+
+/** The point as the game's English has it, which every other language is found by. */
+export const inEnglish = (node: Poe2TreeNode): Poe2TreeNode => english.get(node) ?? node
+
 /** The same tree with the names and lines the person reads. Only for the screen: the engine and the
  *  AI go by the English ones. */
 export function inGameWords(tree: Poe2CompactTree, words: GameWords): Poe2CompactTree {
-  if (words.language === 'en') {
+  if (words === ENGLISH_WORDS) {
     return tree
   }
   const nodes = Object.fromEntries(
-    Object.entries(tree.nodes).map(([id, node]) => [
-      id,
-      { ...node, name: pointName(node, words), stats: node.stats.map(words.line) }
-    ])
+    Object.entries(tree.nodes).map(([id, node]) => {
+      const said = { ...node, name: pointName(node, words), stats: node.stats.map(words.line) }
+      english.set(said, node)
+      return [id, said]
+    })
   )
   return { ...tree, nodes }
 }

@@ -1,5 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
-import { PICTURE_AGAIN_MS, type PictureKey } from '../../../../shared/poe2/game-pictures'
+import {
+  PICTURE_AGAIN_MS,
+  SKILL_DRAWING,
+  type PictureKey
+} from '../../../../shared/poe2/game-pictures'
 import { askPicture, pictureAtHand, usePictures, whenSeen } from './picture-door'
 
 /** The site's pictures are small: a ring has 47 dots a side. Said this way, their own size is two and a
@@ -49,7 +53,11 @@ export function GamePicture(props: {
     }
   }, [isWanted, of])
   return address ? (
-    <img alt="" srcSet={`${address} ${DENSITY}`} data-game-picture="" />
+    <img
+      alt=""
+      srcSet={`${address} ${DENSITY}`}
+      data-game-picture={address.endsWith(SKILL_DRAWING) ? 'skill' : ''}
+    />
   ) : (
     <>
       {children}

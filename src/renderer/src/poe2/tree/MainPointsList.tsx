@@ -10,7 +10,6 @@ import { labelsIn } from './fit-labels'
 import type { MainGroup, MainPoint, MainPoints, PointKind } from './main-points'
 import { POINT_KINDS } from './point-kinds'
 import type { TreePoint } from './tree-scene'
-import './main-points.css'
 
 type ListProps = {
   chosen: TreePoint | null

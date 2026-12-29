@@ -12,7 +12,6 @@ import type { CheckNotice } from './check-notice'
 import { goToChecked } from './go-to-checked'
 import { useCampaignNow, useCheckNotices } from './use-check-notices'
 import { useCheckUpNow } from './use-check-up'
-import '../styles/poe2-check-up.css'
 
 const BASIS_TEXT = {
   broken: 'checkBroken',

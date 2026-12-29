@@ -10,7 +10,6 @@ import { useLooseNotes } from './author-notes'
 import { useBeltPlaces } from './belt-places'
 import { UnsaidLine } from './UnsaidLine'
 import { useUnsaid } from './unsaid'
-import '../styles/poe2-bring.css'
 
 const NOT_IN_BELT: readonly ItemSlot[] = ITEM_SLOTS.filter((slot) => !/Flask|charm/.test(slot))
 

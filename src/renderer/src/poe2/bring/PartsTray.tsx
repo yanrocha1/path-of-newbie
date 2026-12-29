@@ -5,7 +5,6 @@ import { findInGuide, hasGuide } from './bring-guide'
 import { finishParts, outOfTray } from './bring-parts'
 import { useBring } from './bring-state'
 import { partRanges } from './parts-ranges'
-import '../styles/poe2-parts.css'
 
 /** The phases that arrived so far, in the order they will be played, and the way to say that was all. */
 export function PartsTray(): React.JSX.Element | null {

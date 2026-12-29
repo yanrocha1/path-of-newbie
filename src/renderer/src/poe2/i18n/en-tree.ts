@@ -22,7 +22,7 @@ export const enTree: typeof ptTree = {
   treePhaseDone: 'complete',
   treeOpening: 'Opening the tree',
   treeAnyWeapon: 'Works with any weapon. In the game, pick no set.',
-  treeThen: 'After it',
+  treeThen: 'Then',
   treeSteps: '{n} steps away',
   treeMarksItself: 'the app marks it by itself',
   treeMarkedByHand: 'marked by you',

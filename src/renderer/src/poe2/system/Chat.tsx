@@ -1,8 +1,6 @@
 import { useId } from 'react'
 import { useText } from '../i18n/use-text'
 import { IconButton } from './Button'
-import './common.css'
-import './side.css'
 
 /** The chat is a column that pushes the screen, never a window over it. */
 export function ChatColumn(props: {

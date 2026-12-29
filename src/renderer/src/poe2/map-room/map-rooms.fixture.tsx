@@ -1,9 +1,10 @@
 // The Tree and the Atlas with the data of the approved pictures (docs/path-of-newbie/visual/novo):
 // tests/poe2-room/beside-approved.mjs puts each beside its picture.
 import { defineFixture } from '../../component-fixtures/component-fixture'
-import { readAtlasPackage, type AtlasPackage } from '../../../../shared/poe2/atlas'
+import { atlasInTwo, readAtlasPackage, type AtlasPackage } from '../../../../shared/poe2/atlas'
 import { recommendedPlan } from '../../../../shared/poe2/atlas-tools/ready-routes'
 import enText from '../../../../../resources/poe2-atlas/en.json?raw'
+import ptText from '../../../../../resources/poe2-atlas/pt-BR.json?raw'
 import { useAtlasData } from '../atlas/atlas-data'
 import { useAtlasPlace } from '../atlas/atlas-place'
 import { changeAtlas } from '../atlas/atlas-progress'
@@ -26,13 +27,14 @@ const PLACED = 17
 const OF_MECHANICS = [12, 3]
 
 /** The Atlas of the picture: the main tree with 17 points, and two of the mechanics begun. */
-function showAtlas(tree: string | null): void {
-  const atlas = read(enText)
+function showAtlas(tree: string | null, count = PLACED, texts: 'pt' | 'en' = 'pt'): void {
+  const both = { en: read(enText), pt: read(ptText) }
+  const atlas = atlasInTwo(both.en, both[texts])
   useAtlasPlace.setState({ tree })
-  useAtlasData.setState({ atlas, both: { en: atlas, pt: atlas }, pointsRead: true })
+  useAtlasData.setState({ atlas, both, pointsRead: true })
   useCampaign.setState({ answer: 'done' })
   const plan = recommendedPlan(atlas, 'pt')
-  const steps = plan?.parts.flatMap((part) => part.steps).slice(0, PLACED) ?? []
+  const steps = plan?.parts.flatMap((part) => part.steps).slice(0, count) ?? []
   const main = {
     plan,
     placed: steps.map(({ point }) => point),
@@ -71,13 +73,18 @@ function showAtlas(tree: string | null): void {
 
 const room = (
   story: Story,
-  more: { mine?: boolean; tree?: string; after?: (frame: HTMLElement) => void } = {}
+  more: {
+    mine?: boolean
+    tree?: string
+    placed?: number
+    after?: (frame: HTMLElement) => void
+  } = {}
 ): ReturnType<typeof defineFixture> => {
   const show = (): void => {
     showApproved(story)
     useTreeView.setState({ mine: more.mine ?? true })
     if (story.tab === 'atlas') {
-      showAtlas(more.tree ?? null)
+      showAtlas(more.tree ?? null, more.placed, story.language)
     }
   }
   return defineFixture({
@@ -114,6 +121,19 @@ export const treeWithoutGame = room(
 )
 export const atlas = room({ tab: 'atlas' })
 export const atlasEnglish = room({ tab: 'atlas', language: 'en' })
+/** From the first point: the longest list of what comes after. */
+export const atlasLong = room({ tab: 'atlas' }, { placed: 0 })
+export const atlasLongEnglish = room({ tab: 'atlas', language: 'en' }, { placed: 0 })
+const few = (): void => {
+  const { state } = useLive.getState()
+  const { character } = state ?? {}
+  const taken = character?.taken?.slice(0, 3) ?? []
+  useLive.setState({
+    state: state && character ? { ...state, character: { ...character, taken } } : null
+  })
+}
+export const treeLong = room({ tab: 'tree' }, { after: few })
+export const treeLongEnglish = room({ tab: 'tree', language: 'en' }, { after: few })
 export const atlasMechanic = room({ tab: 'atlas' }, { tree: 'tree-2' })
 /** All its points, and no route. */
 export const atlasMechanicWhole = room(

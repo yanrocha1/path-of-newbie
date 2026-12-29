@@ -1,5 +1,6 @@
 import { useMemo, useRef } from 'react'
 import { ITEM_SLOTS, type ItemSlot } from '../../../../shared/poe2/highlight-targets'
+import { isBothHands } from '../../../../shared/poe2/live'
 import type { GearOf } from '../../../../shared/poe2/windows/playing-gear'
 import { useBeltPlaces } from '../build/belt-places'
 import type { GearView } from '../build/gear-view'
@@ -18,7 +19,7 @@ import { useNewPiece } from '../motion/use-new-piece'
 import { Icon } from '../shell/Icon'
 import { SymbolLight } from '../shell/LivingIcon'
 import { PieceFigure } from '../shell/PieceFigure'
-import '../system/pieces.css'
+import { PiecePlaces } from '../system/PiecePlaces'
 
 /** The piece being compared beside the board; pressing another one brings it there. */
 export type PieceFocus = {
@@ -62,9 +63,11 @@ function Place(props: {
   item: ShownItem
   isOwn: boolean
   state: PieceState | undefined
+  /** The weapon in the other hand takes both. */
+  isTaken: boolean
   focus?: PieceFocus
 }): React.JSX.Element {
-  const { slot, item, isOwn, state, focus } = props
+  const { slot, item, isOwn, state, isTaken, focus } = props
   const { t } = useText()
   const pointedAt = useHighlightNumber(`item:${slot}`)
   const number = item.pointable && !isOwn ? pointedAt : null
@@ -83,6 +86,7 @@ function Place(props: {
       data-state={state}
       data-words={mark ? '' : undefined}
       data-empty={item.name === null ? '' : undefined}
+      data-taken={isTaken || undefined}
       className={`po-piece ${number === null ? checked : 'lit'}`.trim()}
       style={BELT.includes(slot) ? undefined : { gridArea: slot }}
       disabled={item.name === null && !item.tip}
@@ -149,11 +153,14 @@ function Board(props: BoardProps): React.JSX.Element {
     [itemIn]
   )
   useNewPiece(board, worn)
+  const other = itemIn('offhand')
+  const isTaken = isEmpty(other) && isBothHands(itemIn('weapon').kind)
   const place = (slot: ItemSlot): React.JSX.Element => (
     <Place
       key={slot}
       slot={slot}
-      item={itemIn(slot)}
+      item={isTaken && slot === 'offhand' ? { ...other, locked: t('gearHandTaken') } : itemIn(slot)}
+      isTaken={isTaken && slot === 'offhand'}
       isOwn={whose === 'own'}
       state={stateIn(slot)}
       focus={focus}
@@ -169,8 +176,7 @@ function Board(props: BoardProps): React.JSX.Element {
       role="group"
       aria-label={t(whose === 'own' ? 'gearOwn' : 'gearGoal')}
     >
-      <div>{PLACES.map(place)}</div>
-      {belt.length > 0 ? <div className="bd-belt">{belt.map(place)}</div> : null}
+      <PiecePlaces belt={belt.length > 0 ? belt.map(place) : null}>{PLACES.map(place)}</PiecePlaces>
       {note ? <small>{note}</small> : null}
     </div>
   )

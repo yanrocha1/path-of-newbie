@@ -5,11 +5,7 @@ import { DialogProvider } from '../shell/dialog'
 import { textsIn } from '../i18n/texts'
 import { SettingsWindow } from './SettingsWindow'
 import { openSettings } from './settings-place'
-import '../styles/poe2-theme.css'
-import '../styles/poe2-base.css'
-import '../styles/poe2-edges.css'
-import '../styles/poe2-controls.css'
-import '../styles/poe2-shell.css'
+import '../styles/every-look.css'
 
 function about(language: 'pt' | 'en', isReading: boolean) {
   return defineFixture({

@@ -2,7 +2,6 @@ import type { ReactNode } from 'react'
 import { ClassArt } from '../art/ClassArt'
 import type { CharacterClass } from '../art/class-art'
 import { Icon, type IconName } from '../shell/Icon'
-import '../styles/poe2-panels.css'
 
 /** A title in the game's italic with a line that runs to the edge. */
 export function RuledTitle(props: { children: ReactNode; end?: ReactNode }): React.JSX.Element {

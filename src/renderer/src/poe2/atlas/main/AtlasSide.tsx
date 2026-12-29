@@ -1,9 +1,12 @@
 import { useMemo, useRef, useState } from 'react'
-import { findAtlasPoints, type AtlasPackage } from '../../../../../shared/poe2/atlas'
+import { atlasWithin, findAtlasPoints, type AtlasPackage } from '../../../../../shared/poe2/atlas'
 import { useText } from '../../i18n/use-text'
 import { PointArt } from '../../map-room/PointArt'
+import { ThenList } from '../../map-room/ThenList'
 import { Field } from '../../system/Field'
 import { ListRow, Rows } from '../../system/Rows'
+import { usePoe2Preferences } from '../../preferences/preferences-store'
+import { useAtlasData } from '../atlas-data'
 import { AtlasNotices } from '../AtlasNotices'
 import { AtlasPartHead } from '../AtlasNextStep'
 import { RouteAsked } from '../RouteAsked'
@@ -15,16 +18,30 @@ import { useEscape } from '../../map-room/use-escape'
 import { useKeptFocus } from '../../map-room/use-kept-focus'
 import type { MainAtlas } from './use-main-atlas'
 
-/** As many as the map gives a number to, after the next one. */
-const THEN = 3
 const FOUND = 12
 
-type Ask = { atlas: MainAtlas; onOpen: (id: number) => void }
+type Ask = {
+  atlas: MainAtlas
+  onOpen: (id: number) => void
+  /** Lights on the map the one under the mouse or the keyboard. */
+  onSpot: (id: number | null) => void
+}
+/** Of the route, the ones with a name of their own; the small ones between them are only steps. */
+const isNamed = (tree: MainAtlas['tree'], id: number): boolean =>
+  ['notable', 'choice'].includes(tree.nodes[String(id)]?.point ?? '')
 
-function PointRows(props: Ask & { label: string; ids: readonly number[] }): React.JSX.Element {
+function PointRows(
+  props: Ask & {
+    label: string
+    ids: readonly number[]
+    openId?: number | null
+    /** How many points after the next one. */
+    stepsTo?: (id: number) => number
+  }
+): React.JSX.Element {
   const { t } = useText()
   const { pointTitle } = useAtlasWords()
-  const { atlas, ids, label, onOpen } = props
+  const { atlas, ids, label, openId, onOpen, onSpot, stepsTo } = props
   const { tree, numbers, options, steps, placed } = atlas
   return (
     <Rows label={label}>
@@ -33,6 +50,8 @@ function PointRows(props: Ask & { label: string; ids: readonly number[] }): Reac
         .map((node) => {
           const wanted = optionOf(options, steps, node.id)
           const at = node.options.findIndex(({ id }) => id === wanted)
+          const away = stepsTo?.(node.id) ?? 0
+          const option = at === -1 ? undefined : t('atlasChooseShort', { n: at + 1 })
           const isPlaced = placed.includes(node.id)
           return (
             <ListRow
@@ -40,14 +59,19 @@ function PointRows(props: Ask & { label: string; ids: readonly number[] }): Reac
               order={numbers.get(node.id)}
               picture={<PointArt icon={node.icon && `atlas/${node.icon}`} />}
               title={pointTitle(node, numbers.get(node.id))}
+              text={stepsTo && option}
               aside={
                 isPlaced
                   ? t('legendPlaced')
-                  : at === -1
-                    ? undefined
-                    : t('atlasChooseShort', { n: at + 1 })
+                  : stepsTo
+                    ? away > 1
+                      ? t('treeSteps', { n: away })
+                      : undefined
+                    : option
               }
+              chosen={node.id === openId || undefined}
               onPress={() => onOpen(node.id)}
+              onOver={(isOver) => onSpot(isOver ? node.id : null)}
             />
           )
         })}
@@ -55,10 +79,19 @@ function PointRows(props: Ask & { label: string; ids: readonly number[] }): Reac
   )
 }
 
-function Found({ atlas, asked, onOpen }: Ask & { asked: string }): React.JSX.Element {
+function Found({ atlas, asked, onOpen, onSpot }: Ask & { asked: string }): React.JSX.Element {
   const { t } = useText()
   const { tree } = atlas
-  const found = useMemo(() => findAtlasPoints(tree, asked), [tree, asked])
+  const both = useAtlasData((state) => state.both)
+  const spoilers = usePoe2Preferences((state) => state.spoilers)
+  const twins = useMemo(
+    () =>
+      (both ? [both.en, both.pt] : [])
+        .flatMap((one) => atlasWithin(one, spoilers))
+        .filter(({ id }) => id === tree.id),
+    [both, spoilers, tree.id]
+  )
+  const found = useMemo(() => findAtlasPoints(tree, asked, twins), [tree, asked, twins])
   const more = found.length - FOUND
   const hides = Object.values(tree.nodes).some((node) => node.hides)
   return (
@@ -68,6 +101,7 @@ function Found({ atlas, asked, onOpen }: Ask & { asked: string }): React.JSX.Ele
         label={t('atlasSearch')}
         ids={found.slice(0, FOUND).map(({ id }) => id)}
         onOpen={onOpen}
+        onSpot={onSpot}
       />
       <p className="mr-quiet" role="status">
         {found.length === 0
@@ -99,7 +133,8 @@ export function AtlasSide(props: {
   openId: number | null
   onNext: () => void
   /** Opens a point and takes the map to it. */
-  onOpen: (id: number) => void
+  onOpen: Ask['onOpen']
+  onSpot: Ask['onSpot']
   onMore: () => void
   copied: 'yes' | 'no' | null
   /** In place of the point, while each is open. */
@@ -107,7 +142,7 @@ export function AtlasSide(props: {
   making: React.ReactNode
 }): React.JSX.Element {
   const { t } = useText()
-  const { atlas, file, openId, copied, making, more, onOpen } = props
+  const { atlas, file, openId, copied, making, more, onOpen, onSpot } = props
   const { tree, next, left } = atlas
   const [asked, setAsked] = useState('')
   /** The point whose other options are in sight. */
@@ -118,8 +153,7 @@ export function AtlasSide(props: {
   const node = opened ?? next
   const isOther = node?.id !== next?.id
   // With another point open, the next one has no place but here.
-  const first = isOther ? 0 : 1
-  const then = left.slice(first, first + THEN)
+  const then = left.filter((id, at) => (at === 0 ? isOther : isNamed(tree, id)))
   const isSearching = !making && asked.trim() !== ''
   const isListed = !making && !isSearching && node !== undefined && listOf === node.id
   useEscape(isListed, () => setListOf(null))
@@ -151,7 +185,7 @@ export function AtlasSide(props: {
       <RouteAsked atlas={file} />
       {making ??
         (isSearching ? (
-          <Found atlas={atlas} asked={asked} onOpen={open} />
+          <Found atlas={atlas} asked={asked} onOpen={open} onSpot={onSpot} />
         ) : (
           (more ?? (
             <>
@@ -168,10 +202,17 @@ export function AtlasSide(props: {
               )}
               <PartWords atlas={atlas} />
               {then.length > 0 ? (
-                <section className="mr-part ar-then">
-                  <h3>{t('atlasThen')}</h3>
-                  <PointRows atlas={atlas} label={t('atlasThen')} ids={then} onOpen={open} />
-                </section>
+                <ThenList title={t('atlasThen')}>
+                  <PointRows
+                    atlas={atlas}
+                    label={t('atlasThen')}
+                    ids={then}
+                    openId={openId}
+                    stepsTo={(id) => left.indexOf(id)}
+                    onOpen={open}
+                    onSpot={onSpot}
+                  />
+                </ThenList>
               ) : null}
             </>
           ))

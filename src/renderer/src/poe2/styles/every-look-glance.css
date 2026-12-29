@@ -1,0 +1,37 @@
+/* The same order, for the windows beside the game: only what their views use. */
+/* What everything stands on. */
+@import './poe2-theme.css';
+@import './poe2-base.css';
+@import './poe2-controls.css';
+@import './poe2-edges.css';
+@import './poe2-silhouettes.css';
+@import './poe2-ember.css';
+@import './poe2-gems.css';
+@import './poe2-symbols.css';
+@import './poe2-phases.css';
+/* The visual system. */
+@import '../system/common.css';
+@import '../system/set-in.css';
+@import '../system/press.css';
+@import '../system/numbers.css';
+@import '../system/pieces.css';
+@import '../system/words.css';
+@import '../system/bots.css';
+/* The screens: they may change the system, never the other way round. */
+@import './poe2-game-tip.css';
+@import './poe2-copied-item.css';
+@import './poe2-number-change.css';
+@import './poe2-point-clicks.css';
+@import '../tree/words/map-words.css';
+@import './poe2-sockets.css';
+@import './poe2-step-note.css';
+@import './poe2-own-goal.css';
+@import './poe2-sets.css';
+@import './poe2-playing.css';
+@import '../playing/playing-look.css';
+@import '../playing/playing-look-wide.css';
+@import '../playing/playing-look-standing.css';
+@import './poe2-motion.css';
+/* Only in these windows. */
+@import './poe2-glance.css';
+@import './poe2-over.css';

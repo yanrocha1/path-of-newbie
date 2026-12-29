@@ -8,17 +8,22 @@
   padding: 0 var(--edge) var(--edge) calc(var(--poe2-unit) * 1.75);
 }
 .poe2 .bd-first {
+  --board-least: 24;
   position: relative;
   display: grid;
   grid-template:
     'head compare' minmax(calc(19dvh - var(--poe2-unit) * 0.75), auto)
     'numbers compare' auto
-    'board compare' minmax(calc(var(--poe2-unit) * 20), 1fr)
+    'board compare' minmax(calc(var(--poe2-unit) * var(--board-least)), 1fr)
     'skills compare' auto
     / minmax(0, 1fr) var(--compare);
   gap: var(--poe2-space-3) var(--edge);
   min-height: calc(100dvh - var(--shell-top) - var(--shell-foot) - var(--edge));
   padding-top: calc(var(--poe2-unit) * 0.75);
+}
+/* With flasks and charms under the pieces, each square is still seen. */
+.poe2 .bd-first:has(.po-belt) {
+  --board-least: 31;
 }
 .poe2 .bd-first > :not(.class-art) {
   position: relative;
@@ -50,7 +55,7 @@
 .poe2 .bd-head {
   grid-area: head;
   align-self: start;
-  text-shadow: var(--poe2-shadow-words);
+  text-shadow: var(--poe2-shadow-line);
 }
 .poe2 .bd-head > p {
   margin: 0;
@@ -122,10 +127,6 @@
   overflow: hidden;
   width: 64%;
 }
-.poe2 .bd-pieces > div:first-child .po-piece-mark {
-  top: calc(var(--poe2-unit) * 0.4);
-  left: calc(var(--poe2-unit) * 0.4);
-}
 .poe2 .bd-board h2 {
   color: var(--poe2-text);
 }
@@ -133,6 +134,9 @@
   align-items: start;
   color: var(--poe2-muted);
   font: var(--poe2-letter-1);
+}
+.poe2 .bd-board footer > .po-pick {
+  width: 100%;
 }
 .poe2 .bd-board footer {
   display: grid;
@@ -145,52 +149,20 @@
   color: var(--poe2-muted);
   font-weight: 500;
 }
-.poe2 .bd-board .set-picker {
-  width: 100%;
-  max-width: none;
-}
 
 .poe2 .bd-pieces {
   display: flex;
   flex-direction: column;
-  align-content: stretch;
   min-height: 0;
 }
-.poe2 .bd-pieces > div:first-child {
-  display: grid;
+.poe2 .bd-pieces > .po-places {
+  --most: calc((100cqh - (var(--rows) - 1) * var(--gap)) / var(--rows));
   flex: 1;
-  grid-template: repeat(3, minmax(0, 1fr)) / repeat(4, minmax(0, 1fr));
-  grid-template-areas: 'weapon helmet amulet offhand' 'weapon body ring1 offhand' 'gloves belt ring2 boots';
-  gap: var(--poe2-space-1);
-  min-height: 0;
-}
-.poe2 .bd-pieces > .bd-belt {
-  display: grid;
-  flex: none;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: var(--poe2-space-1);
-}
-.poe2 .bd-belt > .po-piece {
-  height: calc(var(--poe2-unit) * 3.25);
-}
-.poe2 .bd-belt .po-piece-mark > b {
-  display: none;
-}
-.poe2 .bd-belt > .po-piece > :is(img, svg) {
-  inset: 6% 8%;
-  width: 84%;
-  height: 88%;
+  container-type: size;
 }
 .poe2 .bd-pieces > small {
   color: var(--poe2-muted);
   font: var(--poe2-letter-1);
-}
-.poe2 .bd-pieces > div > .po-piece[data-words]:is([data-place='weapon'], [data-place='offhand']) {
-  & > :is(img, svg) {
-    inset: 16% 10% 6%;
-    width: 80%;
-    height: 78%;
-  }
 }
 .poe2 .po-piece[data-empty] > svg {
   opacity: 0.3;
@@ -208,11 +180,25 @@
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
 }
-.poe2 .bd-belt .bd-piece-name {
-  position: absolute;
+/* A place of one square has no room for a name, and the hint has it. */
+.poe2
+  .bd-pieces
+  :is([data-place^='ring'], [data-place='amulet'], [data-place='belt'], .po-belt > *)
+  .bd-piece-name {
   width: 1px;
   height: 1px;
   clip-path: inset(50%);
+}
+/* On a small board the name would cover the drawing. */
+@container places (max-width: 640px) {
+  .poe2
+    .bd-pieces
+    :is([data-place='helmet'], [data-place='gloves'], [data-place='boots'])
+    .bd-piece-name {
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+  }
 }
 /* Pointed at by the conversation or by the check-up. */
 .poe2 .bd-pieces .po-piece.lit {
@@ -285,9 +271,10 @@
   .poe2 .bd-board > .po-whose {
     grid-template-columns: minmax(0, 1fr);
   }
-  .poe2 .bd-pieces > div:first-child {
+  .poe2 .bd-pieces > .po-places {
+    --most: calc(var(--poe2-unit) * 5);
     flex: none;
-    height: calc(var(--poe2-unit) * 24);
+    container-type: inline-size;
   }
   .poe2 .bd-compare-inside {
     container-type: normal;

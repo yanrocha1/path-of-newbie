@@ -223,6 +223,8 @@ export const POE2_ALLOWED_PRELOAD_API: Readonly<Record<string, readonly string[]
     'lastNumbers',
     // The person's numbers with one piece of the build on. It takes a place of the build and only reads.
     'numbersWith',
+    // The three attributes the game shows, as small whole numbers, or null to forget them.
+    'sayAttributes',
     // What the build will ask of the person, and where to get it. Both take nothing and only read.
     'ahead',
     'whereToGet',

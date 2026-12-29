@@ -318,7 +318,7 @@ export function useJewelsView(): PlayingJewels {
         socket,
         drawn,
         name: itemName(item, { words }),
-        tip: write({ kind: 'item', item, worn: true })
+        tip: write({ kind: 'item', item, worn: true, mine: true })
       })),
     [mine, words, write]
   )

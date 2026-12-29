@@ -77,7 +77,7 @@ function pointWithin(point: AtlasPackagePoint, spoilers: boolean): AtlasNode {
  * label read aloud can show it. A text nobody marked as safe is hidden.
  */
 export function atlasWithin(atlas: AtlasPackage, spoilers: boolean): readonly AtlasTree[] {
-  const { version, language, source } = atlas
+  const { version, language, textLanguage = language, source } = atlas
   return atlas.trees.map((tree) => {
     const nodes = Object.values(tree.nodes)
     const across = nodes.map(({ x }) => x)
@@ -86,6 +86,7 @@ export function atlasWithin(atlas: AtlasPackage, spoilers: boolean): readonly At
       schemaVersion: 1,
       version,
       language,
+      textLanguage,
       source,
       id: tree.id,
       kind: tree.kind,
@@ -154,8 +155,18 @@ export function planPartsWithin(
 const plain = (text: string): string => text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
 
 /** Points whose name, effect or option has every word. Give it a tree of `atlasWithin`. By any name
- *  of the tree itself, those that speak of it or, when none does, its big ones. */
-export function findAtlasPoints(tree: AtlasTree, asked: string): readonly AtlasNode[] {
+ *  of the tree itself, those that speak of it or, when none does, its big ones. `twins`: the same
+ *  tree in other languages, which find its points too. */
+export function findAtlasPoints(
+  tree: AtlasTree,
+  asked: string,
+  twins: readonly AtlasTree[] = []
+): readonly AtlasNode[] {
+  const found = new Set([tree, ...twins].flatMap((one) => foundIn(one, asked)).map(({ id }) => id))
+  return Object.values(tree.nodes).filter(({ id }) => found.has(id))
+}
+
+function foundIn(tree: AtlasTree, asked: string): readonly AtlasNode[] {
   const called = calledNames(tree.icon)
   if (!called.includes(plain(asked).trim())) {
     return pointsWith(tree, asked)

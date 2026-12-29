@@ -42,6 +42,7 @@ import {
   type ClaudeExternalAuthSettingsSnapshot
 } from './claude-external-auth'
 import type { ClaudeSession } from '../claude-structured-session-state'
+import { noteClaudeOpening } from '../../../poe2/claude-versions/told-by-claude'
 import {
   readClaudeSettingsAutoDisabled,
   readClaudeSettingsBypassDisabled
@@ -150,6 +151,8 @@ function applyClaudeInitializeFacts(session: ClaudeSession, facts: ClaudeInitial
     session.reportedOptions.reportedPermissionMode = permission
   }
   const { init, initialization } = facts
+  // poe2: the version behind each model name, which Claude tells when it opens.
+  noteClaudeOpening(session, initialization)
   const opened = readClaudeOpenedPermissionMode(initialization)
   if (opened) {
     session.firstRootInit ??= { permissionMode: opened }

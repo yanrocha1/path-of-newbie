@@ -186,6 +186,9 @@ export const ptSettings = {
   gameNotice: 'Feito por fãs',
   gameNoticeText:
     '{app} é independente. Não é feito, aprovado nem apoiado pela Grinding Gear Games, a dona do Path of Exile 2.',
+  picturesFrom: 'Fotos do jogo',
+  picturesFromText:
+    'Parte das fotos vem da PoE2 Wiki (poe2wiki.net). A arte é da Grinding Gear Games.',
   youDecide: 'Você decide tudo',
   youDecideText: 'O app não compra, não envia mensagens e não clica no jogo por você.',
   setVersion: 'Versão',
@@ -198,7 +201,7 @@ export const ptSettings = {
   licPictures: 'Onde fica cada imagem do jogo',
   setPictures: 'Imagens do jogo',
   setPicturesText:
-    'Mostra as gemas e peças com a arte do próprio jogo. Cada uma é baixada do site oficial quando aparece na tela e fica no seu PC.',
+    'Mostra as gemas e peças com a arte do próprio jogo. Cada uma é baixada do site oficial ou da PoE2 Wiki quando aparece na tela e fica no seu PC.',
   setPicturesFailed: 'Não consegui mudar isso agora. Tente de novo.',
   findPictures: 'figura foto ícone arte gema suporte peça único baixar internet',
   licFont: 'Letra usada nas telas',

@@ -1,4 +1,4 @@
-import './map-room.css'
+import { useMoreBelow } from './use-more-below'
 
 /** A screen that is a map: it fills the window, the title lies over it at the left, the point at the
  *  right and a strip under it. In a narrow place each goes under the other. */
@@ -28,15 +28,22 @@ export function MapRoom(props: {
             <i className="mr-free" aria-hidden="true" />
           </div>
           <div className="mr-words">{props.words}</div>
-          {props.side ? (
-            <section className="mr-side">
-              <div className="mr-read">{props.side}</div>
-              {props.sideFoot ? <div className="mr-side-foot">{props.sideFoot}</div> : null}
-            </section>
-          ) : null}
+          {props.side ? <Side foot={props.sideFoot}>{props.side}</Side> : null}
           {props.foot ? <div className="mr-foot">{props.foot}</div> : null}
         </div>
       </div>
     </div>
+  )
+}
+
+function Side(props: { foot: React.ReactNode; children: React.ReactNode }): React.JSX.Element {
+  const read = useMoreBelow()
+  return (
+    <section className="mr-side">
+      <div className="mr-read" ref={read}>
+        {props.children}
+      </div>
+      {props.foot ? <div className="mr-side-foot">{props.foot}</div> : null}
+    </section>
   )
 }

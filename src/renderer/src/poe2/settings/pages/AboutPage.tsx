@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Bug, FileText, Gamepad2, Lock, ShieldCheck } from 'lucide-react'
+import { Bug, FileText, Gamepad2, Image, Lock, ShieldCheck } from 'lucide-react'
 import ourLicense from '../../../../../../LICENSE?raw'
 import pobLicense from '../../../../../../resources/pob-engine/pob/LICENSE.md?raw'
 import exiledExchangeLicense from '../../assets/Exiled-Exchange-2-MIT.txt?raw'
@@ -74,6 +74,7 @@ export function AboutPage(): React.JSX.Element {
           name={t('gameNotice')}
           text={t('gameNoticeText', { app: POE2_APP_IDENTITY.displayName })}
         />
+        <SettingRow symbol={Image} name={t('picturesFrom')} text={t('picturesFromText')} />
         <SettingRow symbol={Lock} name={t('passwordTitle')} text={t('passwordText')} />
         <SettingRow symbol={ShieldCheck} name={t('youDecide')} text={t('youDecideText')} />
       </SettingGroup>

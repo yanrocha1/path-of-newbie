@@ -7,7 +7,6 @@ import { PanelRow } from '../screens/Panel'
 import { Icon } from '../shell/Icon'
 import { importFoundBuild } from './current-build'
 import { keepFoundFiles } from './several-files'
-import '../styles/poe2-parts.css'
 
 /** Null while it looks. The app looks, not the AI, and only while a screen shows the result. */
 export function useFoundBuilds(): readonly Poe2FoundBuild[] | null {

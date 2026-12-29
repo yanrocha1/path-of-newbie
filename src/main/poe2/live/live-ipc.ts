@@ -1,10 +1,5 @@
 import { ipcMain } from 'electron'
-import {
-  isLiveAnswer,
-  POE2_LIVE_CHANNELS,
-  type OwnPieces,
-  type WornPiece
-} from '../../../shared/poe2/live'
+import { POE2_LIVE_CHANNELS, type OwnPieces, type WornPiece } from '../../../shared/poe2/live'
 import type { PiecesChange } from '../../../shared/poe2/live/character-shots'
 import { sendToTrustedUIRenderer } from '../../ipc/ui'
 import type { Poe2BuildStore } from '../build/build-store'
@@ -38,6 +33,8 @@ import { ownWishes } from './own-wishes'
 import { onceQuiet, readyForCopied } from './ready-for-copied'
 import { soonKnown } from '../copied-item/soon-known'
 import { registerPersonSays } from './person-says-ipc'
+import { registerDeskChoices } from './desk-choices-ipc'
+import { ownAttributes } from './own-attributes'
 import { ownNumbers } from './own-numbers'
 import { withJewelHands } from './jewel-hands'
 import { ownPieces } from './own-pieces'
@@ -174,48 +171,20 @@ export function registerPoe2Live(
   store.subscribeKept(followPlayed)
   const used = tellUsedBuild(store, desk)
 
-  ipcMain.handle(POE2_LIVE_CHANNELS.get, async (event) => {
-    onlyApp(event)
-    await ready
-    return desk.state()
-  })
-  ipcMain.handle(POE2_LIVE_CHANNELS.setOn, async (event, raw: unknown) => {
-    onlyApp(event)
-    if (typeof raw !== 'boolean') {
-      throw new Error('Blocked by Path of Newbie: invalid choice')
-    }
-    // Also when the turning off fails half way: nothing of it may stay.
-    await quietly(
-      desk
-        .setOn(raw)
-        .finally(() => (raw ? undefined : Promise.all([shots.forget(), session.forget()])))
-    )
-    return desk.state()
-  })
-  ipcMain.handle(POE2_LIVE_CHANNELS.setAi, async (event, raw: unknown) => {
-    onlyApp(event)
-    if (typeof raw !== 'boolean') {
-      throw new Error('Blocked by Path of Newbie: invalid choice')
-    }
-    await quietly(desk.setAi(raw))
-    return desk.state()
+  registerDeskChoices({
+    desk,
+    ready,
+    forgetSeen: () => Promise.all([shots.forget(), session.forget(), attributes.forget()])
   })
   registerChooseFolder(desk, used.useLog)
-  ipcMain.handle(POE2_LIVE_CHANNELS.answer, async (event, raw: unknown) => {
-    onlyApp(event)
-    if (!isLiveAnswer(raw)) {
-      throw new Error('Blocked by Path of Newbie: invalid answer')
-    }
-    await quietly(desk.answer(raw))
-    return desk.state()
-  })
 
   registerPersonSays(desk, store, (character) =>
     onPlayed.forEach((listener) => listener(character))
   )
 
   const last = lastNumbersBook(folder)
-  const { numbers, lastNumbers, numbersWith, ownOf } = personNow({
+  const attributes = ownAttributes(folder)
+  const { numbers, lastNumbers, numbersWith, sayAttributes, ownOf } = personNow({
     desk,
     pieces: counted.texts,
     played,
@@ -224,11 +193,12 @@ export function registerPoe2Live(
     // Its own turn: asked with the other, each would let go of the one before.
     measureWith: ownNumbers(service, gameData),
     measured: () => makeReady(),
-    last
+    last,
+    attributes
   })
   const shots = characterShots({ folder, desk, played, pieces: counted.texts, numbers, last })
   shots.forgetWhenOff(ready)
-  registerNumbers({ ready, numbers, lastNumbers, numbersWith })
+  registerNumbers({ ready, numbers, lastNumbers, numbersWith, sayAttributes })
   tellLiveFrom(
     liveTelling({
       state: desk.state,
@@ -246,7 +216,9 @@ export function registerPoe2Live(
   )
   const session = liveForSession({ desk, service, store, played, own: ownOf, build: () => buildId })
   const forget = async (): Promise<boolean> =>
-    (await Promise.all([forgetPerson(desk, shots)(), session.forget()])).every(Boolean)
+    (await Promise.all([forgetPerson(desk, shots)(), session.forget(), attributes.forget()])).every(
+      Boolean
+    )
   const makeReady = readyForCopied(service, async () => ownOf(await played()))
   const makeReadySoon = onceQuiet(makeReady)
   const judge = judgeForPlayed({ desk, played, measure: ownCopied(service), own: ownOf })

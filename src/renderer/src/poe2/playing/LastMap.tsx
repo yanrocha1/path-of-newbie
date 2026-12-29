@@ -2,7 +2,6 @@ import { useText } from '../i18n/use-text'
 import { useLive } from '../live/live-store'
 import { usePoe2Preferences } from '../preferences/preferences-store'
 import { useIsInGame } from './live-character'
-import '../styles/poe2-last-map.css'
 
 /** How the last map of the endgame went. Quiet, and only where there is room for one more line. */
 export function LastMap(): React.JSX.Element | null {

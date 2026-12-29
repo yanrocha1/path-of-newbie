@@ -19,12 +19,7 @@ import { useAtlasStore } from './atlas-store'
 import { useCampaign } from './campaign'
 import { SettingsGroup } from '@/components/settings/section-layout/SettingsGroup'
 import { CampaignSetting } from './CampaignSetting'
-import '../styles/poe2-theme.css'
-import '../styles/poe2-base.css'
-import '../styles/poe2-shell.css'
-import '../shell/shell.css'
-import '../styles/poe2-chat.css'
-import '../styles/poe2-screens.css'
+import '../styles/every-look.css'
 
 const ATLAS = madeUpAtlas()
 const ROUTE = ATLAS.routes[0]!

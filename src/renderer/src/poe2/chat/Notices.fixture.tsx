@@ -13,16 +13,7 @@ import { DialogProvider } from '../shell/dialog'
 import { StatusNotice } from '../shell/StatusNotice'
 import { AiGuide } from './AiGuide'
 import type { Account } from './use-account'
-import '../styles/poe2-theme.css'
-import '../styles/poe2-base.css'
-import '../styles/poe2-edges.css'
-import '../styles/poe2-controls.css'
-import '../styles/poe2-shell.css'
-import '../shell/shell.css'
-import '../styles/poe2-chat.css'
-import '../styles/poe2-setup.css'
-import '../styles/poe2-character.css'
-import '../styles/poe2-screens.css'
+import '../styles/every-look.css'
 
 const TAB = { tabId: 'pretend', worktreeId: 'pretend', conversation: 'local:pretend' }
 

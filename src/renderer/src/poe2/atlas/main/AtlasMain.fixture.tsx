@@ -3,7 +3,7 @@
 import { build, scene } from '../../chat/ChatPanel.fixture'
 import { summariseBuild } from '../../../../../shared/poe2/build/build-summary'
 import { savedSelection } from '../../../../../shared/poe2/build/build-view'
-import { readAtlasPackage, type AtlasPackage } from '../../../../../shared/poe2/atlas'
+import { atlasInTwo, readAtlasPackage, type AtlasPackage } from '../../../../../shared/poe2/atlas'
 import type { AtlasByLanguage } from '../../../../../shared/poe2/atlas/atlas-ipc'
 import { recommendedPlan } from '../../../../../shared/poe2/atlas-tools/ready-routes'
 import { LIVE_OFF, type AtlasHeard, type LiveOption } from '../../../../../shared/poe2/live'
@@ -33,6 +33,8 @@ const pause = (ms: number): Promise<void> => new Promise((done) => setTimeout(do
 
 type Shown = {
   language?: Poe2Language
+  /** The game's, when it is another. */
+  game?: Poe2Language
   /** How many steps of the route are placed, or which points. */
   placed: number | readonly number[]
   /** The last ones were marked by the game, which does not say the option. */
@@ -40,7 +42,7 @@ type Shown = {
   after?: (frame: HTMLElement) => Promise<void> | void
 }
 
-const shown = ({ language = 'pt', placed, byGame, after }: Shown) =>
+const shown = ({ language = 'pt', game = language, placed, byGame, after }: Shown) =>
   scene({
     language,
     tab: 'atlas',
@@ -58,10 +60,14 @@ const shown = ({ language = 'pt', placed, byGame, after }: Shown) =>
     main: { poe2Atlas: { getData: async () => both } },
     after: async (frame) => {
       useAtlasPlace.setState({ tree: null })
-      useAtlasData.setState({ atlas: both[language], both, pointsRead: true })
+      useAtlasData.setState({
+        atlas: atlasInTwo(both[game], both[language]),
+        both,
+        pointsRead: true
+      })
       useCampaign.setState({ answer: 'done' })
       useLive.setState({ state: byGame ? { ...LIVE_OFF, on: true } : null })
-      usePoe2Preferences.setState({ gameLanguage: language, aiLater: false })
+      usePoe2Preferences.setState({ gameLanguage: game, aiLater: false })
       await pause(400)
       const plan = recommendedPlan(both.en, language)
       const steps = plan?.parts.flatMap((part) => part.steps) ?? []
@@ -136,10 +142,17 @@ export const drawing = shown({
 /** The next one tells of the story, and its name is hidden. */
 export const unnamed = shown({ placed: EIGHT + 1 })
 /** The next one has a second suggestion, for who is already strong. */
-export const strong = shown({
-  placed: (recommendedPlan(both.en, 'pt')?.parts.flatMap((part) => part.steps) ?? []).findIndex(
-    ({ point }) => point === 5401
-  )
+const STRONG = (
+  recommendedPlan(both.en, 'pt')?.parts.flatMap((part) => part.steps) ?? []
+).findIndex(({ point }) => point === 5401)
+export const strong = shown({ placed: STRONG })
+/** The game in English: only the names are. */
+export const gameInEnglish = shown({ placed: STRONG, game: 'en' })
+/** Found by what it does in Portuguese and by its name in English. */
+export const foundInBoth = shown({
+  placed: HALF,
+  game: 'en',
+  after: (frame) => search(frame, 'dominio da relva')
 })
 /** Another point, open from the search. */
 export const opened = shown({

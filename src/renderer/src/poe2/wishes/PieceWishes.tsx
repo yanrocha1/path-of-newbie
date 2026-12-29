@@ -19,7 +19,6 @@ import { Icon } from '../shell/Icon'
 import { Button } from '../system/Button'
 import { usePieceWishes, type WishesRead } from './use-piece-wishes'
 import { wishWords } from './wish-words'
-import '../styles/poe2-wishes.css'
 
 const SAID = {
   good: 'wishGood',

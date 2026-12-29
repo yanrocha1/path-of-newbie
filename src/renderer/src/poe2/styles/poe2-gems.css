@@ -258,6 +258,11 @@
       0 0 0 2px color-mix(in oklab, var(--gem) 70%, #1a100c),
       0 2px 5px #000a;
   }
+  /* The drawing of the skill, for a gem whose stone nobody has: a square, whole and as big as the others. */
+  .gem-stone img[data-game-picture='skill'] {
+    border-radius: var(--poe2-corner);
+    object-fit: contain;
+  }
   /* The game draws a support as a whole stone: no round frame for it. */
   .gem-stone.support img {
     border-radius: 0;

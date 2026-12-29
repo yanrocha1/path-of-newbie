@@ -6,7 +6,6 @@ import { useText } from '../i18n/use-text'
 import { usePoe2Preferences } from '../preferences/preferences-store'
 import { backToOriginal, followPath, usePathInUse, usePaths, type NotFollowed } from './path-store'
 import { pathTitle, sinceSaid } from './path-words'
-import '../styles/poe2-paths.css'
 
 /** Which path every screen goes by, the way to another and back to the original. A build with no
  *  path but its own shows nothing. */

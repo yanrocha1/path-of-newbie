@@ -222,5 +222,15 @@ export const ptLive = {
   slotCharm3: 'Charm 3',
   slotJewel: 'Encaixe de joia',
   liveLegendHas: 'Você tem',
-  liveLegend: 'Falta'
+  liveLegend: 'Falta',
+  attributesYours: 'Seus atributos: {str} de Força, {dex} de Destreza, {int} de Inteligência',
+  attributesLack: 'Falta para as gemas da build: {what}.',
+  attributesLackOne: '{by} de {name}',
+  attributesEstimate: 'estimativa',
+  attributesSaid: 'pelo que você digitou',
+  attributesWhere:
+    'O jogo mostra os três números no painel do personagem, tecla C. Valem até a árvore ou as peças mudarem; depois, o app soma a diferença.',
+  attributesKeep: 'Usar estes números',
+  attributesForget: 'Voltar à estimativa',
+  attributesFailed: 'Não deu para guardar agora. Tente de novo em instantes.'
 } as const

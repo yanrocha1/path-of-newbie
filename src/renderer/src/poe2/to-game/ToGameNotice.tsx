@@ -9,7 +9,6 @@ import { useShellPlace } from '../shell/shell-place'
 import type { TabId } from '../shell/tabs'
 import { ToGameDialog } from './ToGameDialog'
 import { chooseToGame, lookAgain, takeToGame, useToGame } from './to-game-store'
-import '../styles/poe2-to-game.css'
 
 /** Where the build is what the person looks at. */
 const ABOUT_THE_BUILD: ReadonlySet<TabId> = new Set<TabId>(['playing', 'build', 'tree'])

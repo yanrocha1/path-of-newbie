@@ -12,7 +12,6 @@ import {
   type KeptDocument
 } from './documents-store'
 import { DocumentView } from './DocumentView'
-import '../styles/poe2-documents.css'
 
 /** For a few seconds, in place of asking before. */
 function Removed({ leaving }: { leaving: readonly KeptDocument[] }): React.JSX.Element {

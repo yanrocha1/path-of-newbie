@@ -66,11 +66,12 @@ function atlasNow(): (AtlasNow & { both: AtlasByLanguage }) | null {
     return null
   }
   const both = read ?? { en: atlas, pt: atlas }
-  const { spoilers } = usePoe2Preferences.getState()
+  const { spoilers, gameLanguage } = usePoe2Preferences.getState()
+  const [mine, other] = gameLanguage === 'pt' ? [both.pt, both.en] : [both.en, both.pt]
   return {
     both,
-    mine: atlasWithin(atlas, spoilers),
-    other: atlasWithin(atlas === both.en ? both.pt : both.en, spoilers),
+    mine: atlasWithin(mine, spoilers),
+    other: atlasWithin(other, spoilers),
     nowIn: treeProgress
   }
 }

@@ -1,5 +1,4 @@
 import { Icon, type IconName } from '../shell/Icon'
-import '../styles/poe2-change-line.css'
 
 /** What the AI changed at once because the person asked: one line, and one press takes it back. */
 export function ChangeLine(props: {

@@ -14,6 +14,7 @@ import {
 } from '../swap/xml-places'
 import { jewelledXml } from './own-jewels-xml'
 import type { PassivePoints } from './passive-points'
+import { wholeTree } from './whole-tree'
 
 /** What names an ascendancy in one tree of the file. */
 const ASCENDANCY = ['ascendClassId', 'ascendancyInternalId', 'secondaryAscendClassId'] as const
@@ -70,7 +71,13 @@ export function ownBuildXml(
   taken: readonly number[],
   points: PassivePoints,
   /** Theirs. With any of them, the ones of the build are not in the tree. */
-  jewels: readonly WornPiece<JewelSlot>[] = []
+  jewels: readonly WornPiece<JewelSlot>[] = [],
+  /** `start`: where their class begins, when it may not be the one of the build. */
+  person: {
+    readonly level: number | null
+    readonly start?: number
+    readonly worn?: readonly WornPiece[]
+  } = { level: null }
 ): OwnBuild {
   let xml = withStage(saved, stage)
   const { tree, specs } = specsOf(xml)
@@ -90,8 +97,10 @@ export function ownBuildXml(
   const ascendancyStart = mine
     ? [...points.byId.values()].find((one) => one.isAscendancyStart && one.ascendancy === mine)?.id
     : undefined
+  const begins = person.start === undefined ? now.filter((id) => starts.has(id)) : [person.start]
   const wanted = new Set([
     ...now.filter((id) => starts.has(id)),
+    ...wholeTree(taken, begins, points, person.level, person.worn ?? jewels),
     ...taken.filter((id) => !withoutAscendancy || !points.byId.get(id)?.ascendancy),
     ...(ascendancyStart !== undefined && !withoutAscendancy ? [ascendancyStart] : [])
   ])

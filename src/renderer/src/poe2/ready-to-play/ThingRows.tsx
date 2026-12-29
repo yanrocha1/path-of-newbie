@@ -5,7 +5,6 @@ import { Button } from '../system/Button'
 import { SettingGroup, SettingRow } from '../system/Settings'
 import { asksFolder, thingNote } from './thing-note'
 import { THINGS, type Known, type ThingId } from './things'
-import '../styles/poe2-ready-to-play.css'
 
 export type ThingRow = {
   readonly id: ThingId

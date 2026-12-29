@@ -20,6 +20,9 @@
   overflow: auto;
   scrollbar-width: thin;
 }
+.poe2 .bd-compare-inside[data-more] {
+  mask: linear-gradient(#000 calc(100% - var(--poe2-unit) * 3), transparent);
+}
 .poe2 .bd-compare .po-side-by-side {
   flex: none;
   grid-template-rows: auto auto;

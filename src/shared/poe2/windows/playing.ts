@@ -112,8 +112,10 @@ export type PlayingSkill = PlayingGem & {
 /** Everything the panel to play beside shows, in the app's words: the same in the tab and in the
  *  second screen. */
 export type PlayingView = {
-  /** Of the names and lines of the game, which may not be the app's. */
+  /** Of the names of the game, which may not be the app's. */
   readonly gameLanguage: GameLanguage
+  /** Of what the game says of them; the same as the names when missing. */
+  readonly gameTexts?: GameLanguage
   readonly example: boolean
   readonly name: string
   /** The ascendancy, or the class before there is one. */
@@ -296,6 +298,7 @@ export function readPlaying(raw: unknown): PlayingView | null {
     })
     return {
       gameLanguage: from.gameLanguage === 'pt' ? 'pt' : 'en',
+      ...(from.gameTexts === 'pt' || from.gameTexts === 'en' ? { gameTexts: from.gameTexts } : {}),
       example: from.example === true,
       name: words(from.name, NAME),
       who: words(from.who, NAME),

@@ -1,7 +1,6 @@
 import type { NumbersTable } from '../../../../shared/poe2/build-tools'
 import { useText } from '../i18n/use-text'
 import { NumbersCompared, NumbersSeen } from './NumbersCompared'
-import '../styles/poe2-engine-numbers.css'
 
 const keyOf = ({ options, now }: NumbersTable, at: number): string =>
   options.map(({ draft }) => draft).join(' ') || `${at} ${now.name}`

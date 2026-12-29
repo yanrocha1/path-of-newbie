@@ -18,11 +18,7 @@ import { DialogProvider } from '../shell/dialog'
 import { useApiKeys } from './api-keys-store'
 import { KEY_PROVIDER_FACTS } from '../../../../shared/poe2/api-keys/providers'
 import { pretendApiKeys } from './pretend-keys.fixture-data'
-import '../styles/poe2-theme.css'
-import '../styles/poe2-base.css'
-import '../styles/poe2-edges.css'
-import '../styles/poe2-controls.css'
-import '../styles/poe2-shell.css'
+import '../styles/every-look.css'
 
 type Scene = {
   language?: Poe2Language

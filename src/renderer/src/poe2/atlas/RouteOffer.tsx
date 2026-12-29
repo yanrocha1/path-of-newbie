@@ -13,7 +13,6 @@ import { useCurrentAtlas } from './atlas-store'
 import { useCampaign } from './campaign'
 import { treeName } from './route-words'
 import { useAtlasWords, useRouteTitle } from './use-atlas-words'
-import '../styles/poe2-route-offer.css'
 
 const FIRST = 3
 

@@ -175,7 +175,20 @@ function own(names: Readonly<Record<string, string>>, english: string): string |
   return Object.hasOwn(names, english) ? names[english] : undefined
 }
 
-export function gameWords({ names, abouts, lines, phrases }: GameTranslation): GameWords {
+/** Names in one language and sentences in another: `names` and `texts` are the same when equal. */
+export function mixedWords(names: GameWords, texts: GameWords): GameWords {
+  const { about, line, lines } = texts
+  return names === texts ? names : { ...names, about, line, lines }
+}
+
+/** The names a sentence keeps in English when the person's game is in English. */
+const NAMED: readonly NameKind[] = ['bases', 'uniques', 'gems', 'points']
+
+/** `namesInside`: the language of the names within the sentences. */
+export function gameWords(
+  { names, abouts, lines, phrases }: GameTranslation,
+  namesInside: GameLanguage = 'pt'
+): GameWords {
   const byShape = new Map<string, Rule[]>()
   for (const [english, translated] of lines) {
     const { shape, places } = shapeOfRule(english)
@@ -208,7 +221,14 @@ export function gameWords({ names, abouts, lines, phrases }: GameTranslation): G
       const said =
         inside === 'line'
           ? lineOf(name)
-          : inside.map((kind) => own(names[kind], name)).find((one) => one !== undefined)
+          : inside
+              .map((kind) => {
+                const translated = own(names[kind], name)
+                return translated !== undefined && namesInside === 'en' && NAMED.includes(kind)
+                  ? name
+                  : translated
+              })
+              .find((one) => one !== undefined)
       if (said) {
         return translated.replace(PLACE, (_, sign: string, place: string) =>
           place === 'name' ? said : signed(sign, holds[place] ?? '')

@@ -3,7 +3,6 @@ import type { AgentJournalApprovalItem } from '../../../../shared/agent-session/
 import { accessAsked, type AccessKind } from '../../../../shared/poe2/access-asked'
 import { useText, type TextKey } from '../i18n/use-text'
 import { sayCommand } from './command-words'
-import '../styles/poe2-access.css'
 
 export type AccessCardProps = {
   body: AgentJournalApprovalItem

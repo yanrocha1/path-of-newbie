@@ -9,10 +9,11 @@ import { phaseName } from '../build/PhaseStrip'
 import { gemNotes, usePlannerPlan } from '../build/author-notes'
 import { useUnsaid } from '../build/unsaid'
 import { useShownCharacter } from '../build/shown-character'
-import { useShownGems, type ShownGemTips } from '../build/shown-pieces'
+import { useShownGems } from '../build/shown-pieces'
 import { useCheckNotices } from '../check-up/use-check-notices'
 import { useCopiedItem } from '../copied-item/copied-item-store'
 import { useLastCopied } from '../copied-item/last-copied'
+import { useGameTextsLanguage } from '../preferences/game-texts-language'
 import { useGameWords } from '../game-tip/use-game-words'
 import { useTipWriter } from '../game-tip/use-tip-view'
 import { useText } from '../i18n/use-text'
@@ -40,7 +41,7 @@ import {
   useLastClicked
 } from './click-point'
 import { forgetRoomsByHand, markByHand, useLive } from './live-character'
-import { mainSkill, skillChange, type MainSkill } from './main-skill'
+import { exampleSkill, mainSkill, skillChange } from './main-skill'
 import { nextShown } from './next-set'
 import { showStage, usePath } from './path-of-build'
 import { usePlayingGear } from './shown-gear'
@@ -51,11 +52,6 @@ import { treeOfPath } from './tree-of-path'
 /** The lacks strip is short: the rest is one click away. */
 const MOST_LACKS = 3
 
-const exampleSkill = (gem: ShownGemTips | undefined): MainSkill | null =>
-  gem
-    ? { name: gem.english, level: gem.level, supports: gem.supports.map((one) => one.english) }
-    : null
-
 /** What the panel shows, and what its buttons do. Used by the tab and by what feeds the windows. */
 export function usePlaying(): {
   view: PlayingView | null
@@ -63,6 +59,7 @@ export function usePlaying(): {
 } {
   const texts = useText()
   const words = useGameWords()
+  const textsIn = useGameTextsLanguage()
   const write = useTipWriter()
   const path = usePath()
   const clicked = useLastClicked(path)
@@ -136,6 +133,7 @@ export function usePlaying(): {
     return {
       ...(levelNews && { levelNews }),
       gameLanguage: words.language,
+      gameTexts: textsIn,
       example: character.example,
       name: character.name,
       who: character.ascendancy ?? character.className,

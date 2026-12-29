@@ -5,7 +5,7 @@ import { drawName } from './draw-name'
 import type { LayerName, NameLayer } from './name-layer'
 import { writeNear } from './near-words'
 import { isClear, placeNext, touch } from './next-word'
-import { placeBeside, placeByGroup, type Placed } from './place-words'
+import { placeBeside, type Placed } from './place-words'
 import { isInside, toScreen, WordRoom, type WordBox, type WordView } from './word-room'
 import type { Settled, Spot, WordsKept } from './words-kept'
 
@@ -17,9 +17,6 @@ const COMMON = 0.96
 /** Where there is no room for the large ones near the point. */
 const SMALL_NEXT = 1.25
 const LEAST = 12
-/** From a group to the mark of its set. Where there is no place that near, the mark goes without its
- *  words, which the column has. */
-const NEAR_GROUP = 40
 
 /** What each map has of its own. */
 export type WordLook = Pick<WordView, 'reachOf'> & {
@@ -38,7 +35,6 @@ type Asked = Omit<WordView, 'reachOf'> & {
   next?: TreePoint | null | undefined
   /** Only these, while a kind of point is lit. */
   only?: readonly TreePoint[]
-  seals: readonly HTMLElement[]
   /** Puts the marks a map has of its own in their places, out of these words, and says where. */
   marks?: PlaceMarks | undefined
   /** Draws the map again, later. */
@@ -47,7 +43,7 @@ type Asked = Omit<WordView, 'reachOf'> & {
   taken?: readonly WordBox[]
   isMoved: boolean
   isMoving: boolean
-  /** The common names and the marks of the sets, while the map gets closer or farther. */
+  /** The common names, while the map gets closer or farther. */
   away: 'here' | 'going' | 'gone'
   /** The scale of the picture that goes along while the map moves. */
   copied?: number | undefined
@@ -56,15 +52,15 @@ type Asked = Omit<WordView, 'reachOf'> & {
   kept: WordsKept
 }
 
-export type PlaceMarks = (taken: readonly WordBox[], away: Asked['away']) => readonly WordBox[]
+export type PlaceMarks = () => readonly WordBox[]
 
 export type Shown = Asked & WordView
 
-/** The names and the marks of the sets, each where there is nothing under it. Finding those places is
+/** The names, each where there is nothing under it. Finding those places is
  *  slow: while the map is dragged each goes with its own point. While it gets closer or farther only
  *  the name of the next point stays. */
 export function drawWords(context: CanvasRenderingContext2D, given: Asked): readonly NameBox[] {
-  const { look, camera, seals, kept, only, isMoving, copied, away } = given
+  const { look, camera, kept, only, isMoving, copied, away } = given
   // The points of the picture that goes along grow with it.
   const grown = isMoving && copied ? camera.scale / copied : 1
   const reachOf: WordView['reachOf'] = (point, view) =>
@@ -159,7 +155,7 @@ export function drawWords(context: CanvasRenderingContext2D, given: Asked): read
     }
   }
 
-  const marked = asked.marks?.(boxes, away) ?? []
+  const marked = asked.marks?.() ?? []
   boxes.push(...marked)
   marked.forEach((box) => made.room?.take(box))
   if (isSettled) {
@@ -181,11 +177,10 @@ export function drawWords(context: CanvasRenderingContext2D, given: Asked): read
 
   /** Where it already was, if it still fits there, or the place found for it. */
   const placed = (
-    key: number | string,
+    key: number,
     from: Spot,
     half: { wide: number; tall: number },
-    find: () => Placed | null,
-    isSmall = false
+    find: () => Placed | null
   ): Placed | null => {
     const known = before.get(key)
     const old = known && {
@@ -203,7 +198,8 @@ export function drawWords(context: CanvasRenderingContext2D, given: Asked): read
       const stays =
         old &&
         (away === 'here'
-          ? isInside(old.box, asked) && !marked.some((one) => touch(one, old.box))
+          ? isInside(old.box, asked) &&
+            ![...marked, ...(asked.taken ?? [])].some((one) => touch(one, old.box))
           : isClear(asked, old.box, boxes))
       if (stays) {
         boxes.push(old.box)
@@ -217,7 +213,7 @@ export function drawWords(context: CanvasRenderingContext2D, given: Asked): read
     const now = old && isSameScale && roomNow().under(old.box) ? old : find()
     if (now) {
       const { box, apart, turn } = now
-      kept.places.set(key, { dx: box.x - from.x, dy: box.y - from.y, turn, apart, isSmall })
+      kept.places.set(key, { dx: box.x - from.x, dy: box.y - from.y, turn, apart })
       roomNow().take(box)
       boxes.push(box)
     }
@@ -257,46 +253,12 @@ export function drawWords(context: CanvasRenderingContext2D, given: Asked): read
     return place !== null
   }
 
-  for (const seal of seals) {
-    const set = Number(seal.dataset.set)
-    const own = scene.points.filter((point) => point.set === set && stateOf(point) !== 'off')
-    const key = `set ${set}`
-    const mark = seal.firstElementChild as HTMLElement
-    const sizeOf = (isSmall: boolean) => {
-      seal.toggleAttribute('data-small', isSmall)
-      const { offsetWidth, offsetHeight } = isSmall ? mark : seal
-      return { isSmall, half: { wide: offsetWidth / 2, tall: offsetHeight / 2 } }
-    }
-    let as = sizeOf(!isPlacing && before.get(key)?.isSmall === true)
-    const group = own[0] && !only ? toScreen(asked, own[0]) : null
-    if (group && isPlacing && !placeByGroup(roomNow(), asked, own, as.half, NEAR_GROUP)) {
-      const small = sizeOf(true)
-      as = placeByGroup(roomNow(), asked, own, small.half, NEAR_GROUP * 2) ? small : sizeOf(false)
-    }
-    const place =
-      group &&
-      placed(
-        key,
-        group,
-        as.half,
-        () => {
-          const box = placeByGroup(roomNow(), asked, own, as.half)
-          return box && { box, apart: 0, turn: { x: 0, y: 0 } }
-        },
-        as.isSmall
-      )
-    seal.style.visibility = place ? 'visible' : 'hidden'
-    if (place) {
-      const [x, y] = [place.box.x - as.half.wide, place.box.y - as.half.tall]
-      seal.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px)`
-    }
-  }
   if (isPlacing) {
     writeNear(asked, write)
   } else {
     const byId = new Map(scene.points.map((point) => [point.node.id, point]))
     before.forEach((_, key) => {
-      const point = typeof key === 'number' && key !== first?.node.id && byId.get(key)
+      const point = key !== first?.node.id && byId.get(key)
       if (point) {
         write(point)
       }

@@ -74,7 +74,7 @@
   gap: var(--poe2-space-1);
   max-width: calc(100% - var(--poe2-unit) * 19);
   padding-top: calc(var(--poe2-unit) * 0.75);
-  text-shadow: var(--poe2-shadow-words);
+  text-shadow: var(--poe2-shadow-line);
 }
 .poe2 .lv-way > header button:not(.lv-reveal) {
   text-shadow: none;

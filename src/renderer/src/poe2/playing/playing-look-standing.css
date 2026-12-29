@@ -1,5 +1,5 @@
 /* Jogando in a standing or thin window: one thing under the other, free of the top and the bar. */
-@container playing (max-aspect-ratio: 1 / 1) or (max-width: 620px) {
+@container playing (max-aspect-ratio: 1 / 1) or (max-width: 720px) {
   .poe2 .pl-panel.pl-panel {
     --gutter: var(--poe2-space-4);
     --beside: calc(var(--over-left, 0px) + var(--gutter));
@@ -15,6 +15,10 @@
   }
   .poe2 .pl-panel .pl-tools.pl-tools {
     left: var(--beside);
+  }
+  .poe2 .pl-panel .pl-sets {
+    right: var(--gutter);
+    bottom: 10px;
   }
   .poe2 .pl-next .eyebrow {
     color: var(--poe2-muted);

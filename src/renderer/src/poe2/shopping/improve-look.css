@@ -96,7 +96,7 @@
   align-content: start;
   justify-items: start;
   max-width: calc(var(--poe2-unit) * 46);
-  text-shadow: var(--poe2-shadow-words);
+  text-shadow: var(--poe2-shadow-line);
 }
 .poe2 .im-next > .po-title > p:not(:first-child) {
   max-width: calc(var(--poe2-unit) * 24);

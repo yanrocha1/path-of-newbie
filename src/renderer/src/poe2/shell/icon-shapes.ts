@@ -122,6 +122,7 @@ export const ICON_SHAPES = {
     tone: 'muted',
     line: 'M4 6.500H20M9 6.500V4H15V6.500M6 6.500L7 20.500H17L18 6.500M10 10.500V16.500M14 10.500V16.500'
   },
+  pencil: { tone: 'muted', line: 'M4 20L5 15.500L16 4.500L19.500 8L8.500 19ZM13.500 7L17 10.500' },
   note: { tone: 'muted', line: 'M4 3H20V15L14 21H4ZM20 15H14V21M8 8H16M8 12H13' },
   find: { tone: 'muted', line: 'M16 10A6.5 6.5 0 1 1 3 10A6.5 6.5 0 1 1 16 10M14.5 15L21 22' },
   new: { tone: 'muted', line: 'M3 12H21M12 3V21' },

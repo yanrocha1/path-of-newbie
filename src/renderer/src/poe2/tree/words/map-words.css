@@ -1,5 +1,5 @@
-/* One mark for each set of weapons, beside its points: draw-words.ts puts each in its place. */
-.map-seals {
+/* The names of a map, over its canvas (draw-words.ts). */
+.map-words {
   position: absolute;
   inset: 0;
   overflow: clip;
@@ -7,51 +7,22 @@
   transition: opacity 180ms ease-out;
 }
 /* The map gets closer or farther (words-away.ts). */
-.map-seals[data-away] {
+.map-words[data-away] {
   opacity: 0;
   transition-duration: 110ms;
 }
-:root[data-poe2-motion='off'] .map-seals {
+:root[data-poe2-motion='off'] .map-words {
   transition: none;
 }
 @media (prefers-reduced-motion: reduce) {
-  .map-seals {
+  .map-words {
     transition: none;
   }
 }
 /* Not what a map asks of its own canvas, as to fade at its edges. */
-.poe2 .map-seals .map-names.map-names > canvas {
+.poe2 .map-words .map-names.map-names > canvas {
   mask: none;
   position: absolute;
   top: 0;
   left: 0;
-}
-.map-seals > p {
-  position: absolute;
-  top: 0;
-  left: 0;
-  display: flex;
-  align-items: center;
-  gap: var(--poe2-space-2);
-  color: var(--poe2-muted);
-  font: var(--poe2-letter-2);
-  text-shadow: var(--poe2-shadow-words);
-  white-space: nowrap;
-  visibility: hidden;
-}
-.map-seals > [data-small] > span:last-child {
-  display: none;
-}
-.map-seals b {
-  color: var(--poe2-text);
-  font-weight: 600;
-}
-.map-seals .po-set.po-set {
-  color: var(--poe2-set-ink);
-}
-.map-seals .po-set {
-  --size: calc(var(--poe2-unit) * 2.75);
-}
-.map-seals b {
-  display: block;
 }

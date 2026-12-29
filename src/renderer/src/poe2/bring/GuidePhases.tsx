@@ -1,7 +1,6 @@
 import type { Poe2Build } from '../../../../shared/poe2/build'
 import { reachOfSource } from '../../../../shared/poe2/build/build-parts'
 import { useText } from '../i18n/use-text'
-import '../styles/poe2-parts.css'
 
 /** The first level the build is of, when it does not begin with the character. */
 const beginsAt = ({ source }: Poe2Build): number => {

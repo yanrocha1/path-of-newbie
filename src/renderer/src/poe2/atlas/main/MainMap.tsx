@@ -22,6 +22,8 @@ import { nearCamera, type MainPoint, type MainScene } from './main-scene'
 export type MainMapControls = {
   /** Brings a point the person asked for elsewhere to the middle. */
   center: (id: number) => void
+  /** Lights a point named elsewhere; null puts it out. */
+  spot: (id: number | null) => void
 }
 
 type Copied = { from: Camera; whole: Size; boxes: readonly WordBox[] }
@@ -63,10 +65,11 @@ export function MainMap(props: {
   const free = over?.free ?? null
   const [camera] = useState(() => new MovingCamera())
   const [under, setUnder] = useState<number | null>(null)
+  const [spotted, setSpotted] = useState<number | null>(null)
   const art = useGameArt()
   const [copy] = useState(() => new MovingCopy())
   const numbersInCopy = useRef<Copied | null>(null)
-  const words = useMapWords(scene, undefined, ATLAS_WORDS)
+  const words = useMapWords(scene, ATLAS_WORDS)
   useEffect(() => () => copy.stop(), [copy])
   const redraw = useMapFrames(camera, () => {
     const context = canvas.current?.getContext('2d')
@@ -75,7 +78,7 @@ export function MainMap(props: {
       return
     }
     const isMoving = copy.isMoving(now, redraw)
-    const marks = { open: openId, under }
+    const marks = { open: openId, under, spotted }
     const next = scene.points.find((point) => point.planned === 'next')
     let taken: readonly WordBox[]
     if (isMoving) {
@@ -143,7 +146,7 @@ export function MainMap(props: {
     }
     shown.current = nextId
   }, [camera, scene, size, free, next, nextId])
-  useEffect(redraw, [redraw, scene, size, free, under, openId, art])
+  useEffect(redraw, [redraw, scene, size, free, under, spotted, openId, art])
   // The letters of the numbers may come after the first drawing.
   useEffect(() => void document.fonts?.ready.then(redraw), [redraw])
 
@@ -161,7 +164,7 @@ export function MainMap(props: {
       move()
     }
   }
-  useImperativeHandle(props.controls, () => ({ center }))
+  useImperativeHandle(props.controls, () => ({ center, spot: setSpotted }))
   const found = (at: { x: number; y: number }): MainPoint | null => {
     const point = camera.now && size ? pointAt(scene.points, camera.now, at, size) : null
     const one = point && scene.byId.get(point.node.id)
@@ -203,7 +206,7 @@ export function MainMap(props: {
         className={under === null ? '' : 'over-point'}
         {...hand}
       />
-      {words.seals}
+      {words.layer}
       <MapZoom
         onCloser={() => zoom(ZOOM_STEP)}
         onFarther={() => zoom(1 / ZOOM_STEP)}

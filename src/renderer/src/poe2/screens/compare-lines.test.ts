@@ -29,6 +29,18 @@ describe('compareLines', () => {
     ])
   })
 
+  it('names a line in Portuguese without what only tied its numbers', () => {
+    expect(
+      said(
+        ['Adiciona de 18 a 33 de dano físico', 'Velocidade de ataque aumentada em 9%'],
+        ['Adiciona de 41 a 78 de dano físico', 'Velocidade de ataque aumentada em 16%']
+      )
+    ).toEqual([
+      'Adiciona dano físico: 18–33 > 41–78 better',
+      'Velocidade de ataque: 9% > 16% better'
+    ])
+  })
+
   it('reads the thousands of both languages, and their decimals', () => {
     expect(
       said(['Adds 800 to 900 Physical Damage'], ['Adds 1,200 to 1,900 Physical Damage'])

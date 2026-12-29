@@ -83,7 +83,7 @@ const filtersAt = (now: number): Readonly<Record<string, Readonly<Record<string,
   trade_filters: {
     // Whoever sells is looked at after the order.
     collapse: always,
-    sale_type: (_, asked) => ['any', 'priced', undefined].includes(record(asked).option as string),
+    sale_type: (_, asked) => ['any', 'priced'].includes(String(record(asked).option ?? 'any')),
     price: ({ amount, currency }, asked) => {
       const { option } = record(asked)
       if (option === undefined) {

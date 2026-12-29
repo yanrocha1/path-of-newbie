@@ -101,6 +101,7 @@ describe('the pretend market of the price proof', () => {
     })
   })
 
+  // It copies all 72 items, one after the other: slow on a busy machine.
   it('understands all that the app asks, and the app all that is copied', async () => {
     const all: Measured[] = []
     for (const one of CASES) {

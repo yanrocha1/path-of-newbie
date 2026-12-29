@@ -48,8 +48,8 @@ export type PretendAd = {
 }
 
 export type Raw = Readonly<Record<string, unknown>>
-export const record = (raw: unknown): Raw =>
-  typeof raw === 'object' && raw !== null ? (raw as Raw) : {}
+const isRecord = (raw: unknown): raw is Raw => typeof raw === 'object' && raw !== null
+export const record = (raw: unknown): Raw => (isRecord(raw) ? raw : {})
 export const list = (raw: unknown): readonly unknown[] => (Array.isArray(raw) ? raw : [])
 
 /** What the pretend site does not know how to answer. The proof fails on it instead of blaming the app. */

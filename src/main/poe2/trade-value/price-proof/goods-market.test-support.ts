@@ -45,6 +45,7 @@ export type Good = {
   readonly text: readonly string[]
 }
 
+// oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: JSON widens the pairs and the words, and the tests go through every good.
 export const GOODS = collection.goods as unknown as readonly Good[]
 export const NOW = Date.parse('2030-01-01T12:00:00Z')
 const DAY = 86_400_000
@@ -141,7 +142,7 @@ function pieceOf(good: Good, shares: Shares, random: Random): Piece {
       return [shared(said, 1)]
     }
     if (isKey(said)) {
-      const key = good.keys.find((one) => numberAt(one) === numberAt(stat)) as string
+      const key = good.keys.find((one) => numberAt(one) === numberAt(stat)) ?? stat
       const share = shares[key]
       if (share !== null) {
         return [shared(said, share)]

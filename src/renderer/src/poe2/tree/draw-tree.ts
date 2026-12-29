@@ -35,6 +35,8 @@ export type TreeMarks = {
   light?: TreeLight | null
   /** Lit alone, with nothing stepping back. */
   spot?: TreeLight | null
+  /** The light behind the tree is drawn by who asked. */
+  isUnlit?: boolean
 }
 
 type View = { context: CanvasRenderingContext2D; seen: Box; scale: number; density: number }
@@ -207,6 +209,26 @@ function drawRings(context: CanvasRenderingContext2D, marks: TreeMarks, scale: n
   }
 }
 
+/** Less in a small frame, where the least sizes would cover each other. */
+const roomOf = ({ width }: Size): number => Math.min(1, Math.max(0.6, width / 620))
+
+/** The one to take now, over the others. */
+export function drawNextPoint(
+  context: CanvasRenderingContext2D,
+  next: TreePoint,
+  camera: Camera,
+  size: Size
+): void {
+  const { scale } = camera
+  const half = Math.max(24, halfDrawn(next, scale, roomOf(size)) * 1.25)
+  const x = (next.x - camera.x) * scale + size.width / 2
+  const y = (next.y - camera.y) * scale + size.height / 2
+  const reach = half * 1.5
+  if (x > -reach && y > -reach && x < size.width + reach && y < size.height + reach) {
+    drawNext(context, { ...next, x, y }, half, window.devicePixelRatio || 1)
+  }
+}
+
 export function drawTree(
   context: CanvasRenderingContext2D,
   scene: TreeScene,
@@ -216,14 +238,14 @@ export function drawTree(
 ): void {
   const density = window.devicePixelRatio || 1
   const { scale } = camera
-  const room = Math.min(1, Math.max(0.6, size.width / 620))
+  const room = roomOf(size)
   const seen = seenBy(camera, size)
   const view: View = { context, seen, scale, density }
   const cells = scene.cells.filter(({ box }) => touches(box, seen, EDGE))
   context.setTransform(density, 0, 0, density, 0, 0)
   context.clearRect(0, 0, size.width, size.height)
   context.imageSmoothingQuality = 'medium'
-  if (!marks.light) {
+  if (!marks.light && !marks.isUnlit) {
     drawLight(context, scene, { camera, size, next: marks.next })
   }
   context.translate(size.width / 2, size.height / 2)
@@ -241,9 +263,8 @@ export function drawTree(
     return isSeen ? { ...point, x, y } : null
   }
   drawPoints(context, scene, cells, { scale, density, room, toScreen })
-  const nextAt = marks.next && toScreen(marks.next)
-  if (nextAt) {
-    drawNext(context, nextAt, Math.max(24, halfDrawn(nextAt, scale, room) * 1.25), density)
+  if (marks.next) {
+    drawNextPoint(context, marks.next, camera, size)
   }
   const { light } = marks
   if (light) {
@@ -260,6 +281,18 @@ export function drawTree(
     const halfOf = (point: TreePoint): number => halfDrawn(point, scale, room)
     drawTrials(context, scene, names, { camera, size, halfOf })
   }
+  drawMarks(context, marks, camera, size)
+}
+
+/** What is lit or chosen, over everything else. */
+export function drawMarks(
+  context: CanvasRenderingContext2D,
+  marks: TreeMarks,
+  camera: Camera,
+  size: Size
+): void {
+  const { scale } = camera
+  const { light } = marks
   context.translate(size.width / 2, size.height / 2)
   context.scale(scale, scale)
   context.translate(-camera.x, -camera.y)

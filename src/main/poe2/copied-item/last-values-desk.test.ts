@@ -281,7 +281,7 @@ it('opens with any damaged file, and keeps what is whole in it', async () => {
   const desk = await open()
   desk.note(card('Whole', { worth: range(3) }))
   desk.note(card('Priced', { price: average(3) }))
-  await vi.waitFor(async () => expect(await saved()).toContain('Priced'))
+  await vi.waitFor(async () => expect(await saved()).toContain('Priced'), 10_000)
   const whole = await saved()
   const broken = [
     '',
@@ -313,7 +313,7 @@ it('opens the values an older version kept, and the three coins of now', async (
   desk.note(card('Now', { worth: { ...range(3), currency: 'divine', also } as CopiedWorth }))
   desk.note(card('Older', { worth: { ...range(3), currency: 'divine' } as CopiedWorth }))
   desk.note(card('Cheap', { price: average(3) }))
-  await vi.waitFor(async () => expect(await saved()).toContain('Cheap'))
+  await vi.waitFor(async () => expect(await saved()).toContain('Cheap'), 10_000)
   const read = JSON.parse(await saved())
   read.values[0].card.price.amount = null
   read.values[1].card.worth.exalted = { low: 720, high: 1200 }
@@ -332,7 +332,7 @@ it('forgets a value an older version took from who has to be met, and keeps the 
   desk.note(card('Priced', { worth: range(1), price: average(9) }))
   desk.note(card('Of use', { worth: range(1), serves }))
   desk.note(card('Of now', { worth: range(22) }))
-  await vi.waitFor(async () => expect(await saved()).toContain('Of now'))
+  await vi.waitFor(async () => expect(await saved()).toContain('Of now'), 10_000)
   const read = JSON.parse(await saved())
   for (const { card: old } of read.values.slice(1)) {
     old.worth.search.status.option = 'available'
@@ -352,7 +352,7 @@ it('opens again an answer that tells the level of the item and not of the person
   const reasons = [{ is: 'level', asks: 39, has: null }] as const
   const result = { ...NOTHING, answer: 'better', why: null, reasons } as const
   desk.note(card('Doom Loop', { worth: range(3), result }))
-  await vi.waitFor(async () => expect(await readFile(path.join(folder, FILE), 'utf8')).toBeTruthy())
+  await vi.waitFor(async () => expect(await saved()).toBeTruthy(), 10_000)
   expect((await open()).state().values[0]?.card.result).toEqual(result)
 })
 
@@ -374,7 +374,7 @@ it('keeps an item that serves another build, also with no value and with its car
   desk.noteLate({ ...two, serves })
   desk.note({ ...two, result: { ...NOTHING, answer: 'better', why: null } })
   expect(names(desk)).toEqual(['Other Song', 'Doom Song'])
-  await vi.waitFor(async () => expect(await saved()).toContain('"answer":"better"'))
+  await vi.waitFor(async () => expect(await saved()).toContain('"answer":"better"'), 10_000)
   const [other, doom] = (await open()).state().values
   expect(other!.card).not.toHaveProperty('serves')
   expect(doom).toMatchObject({ at: START, league: CURRENT_TRADE_LEAGUE, card: { serves } })

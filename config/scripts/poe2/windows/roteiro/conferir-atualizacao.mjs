@@ -89,7 +89,9 @@ await passo(
     await naJanela(`await click('button', /^Ver o histórico/); await wait(1200)`)
     await foto('atualizado-conversas')
     const historico = (await texto()).split('Histórico')[1] ?? ''
-    const linhas = historico.split('\n').filter((linha) => /^\S+ .*\d+:\d+ · /.test(linha))
+    // The hour while it is recent ("Ontem 14:05"), and then the day ("27 de dez.").
+    const quando = /^(\S+ .*\d+:\d+|\d+ de \S+( de \d+)?) · /
+    const linhas = historico.split('\n').filter((linha) => quando.test(linha))
     conferir(
       linhas.length === esperado.chats,
       `são ${linhas.length} de ${esperado.chats} conversas`

@@ -1,7 +1,7 @@
 // What the tab What to improve says when it does not know, or finds nothing: all invented.
 import { defineFixture } from '../../component-fixtures/component-fixture'
 import type { Poe2PieceWish, Poe2PieceWishes } from '../../../../shared/poe2/engine'
-import type { OwnPieces } from '../../../../shared/poe2/live'
+import { LIVE_OFF, type OwnPieces } from '../../../../shared/poe2/live'
 import { useBuild } from '../build/current-build'
 import { showGearOf } from '../build/gear-view'
 import { Full, pause, type Story } from '../playing/pretend-app.fixture-data'
@@ -32,6 +32,8 @@ type Scene = Story & {
   isAsked?: boolean
   /** Another level comes once the pieces were measured. */
   levelsUp?: boolean
+  /** The person stops following the game then. */
+  stops?: boolean
   /** The person's game is in Portuguese. */
   gameInPortuguese?: boolean
   /** The build has another set of pieces at a level still to come. */
@@ -59,7 +61,8 @@ const threeResistances: Poe2PieceWish = {
 }
 
 const scene = (story: Scene = {}): ReturnType<typeof defineFixture> => {
-  const { worn, says, isOther, isAsked, levelsUp, isUnread, hasNext, gameInPortuguese } = story
+  const { worn, says, isOther, isAsked, levelsUp, stops, isUnread, hasNext, gameInPortuguese } =
+    story
   const show = (): void => {
     showApproved({ tab: 'shop', ...story })
     showGearOf('own')
@@ -124,11 +127,11 @@ const scene = (story: Scene = {}): ReturnType<typeof defineFixture> => {
       await pause()
       await pause()
       await pause()
-      if (levelsUp) {
+      if (levelsUp || stops) {
         pretendAlso({
           poe2Engine: { ...APPROVED_MAIN.poe2Engine, pieceWishes: () => new Promise(() => {}) }
         })
-        useLive.setState({ state: followedAt(LEVEL + 1) })
+        useLive.setState({ state: stops ? LIVE_OFF : followedAt(LEVEL + 1) })
         await pause()
       }
       for (const label of story.press ?? []) {
@@ -162,6 +165,8 @@ export const whose = scene({ isAsked: true })
 export const whoseEnglish = scene({ isAsked: true, language: 'en' })
 export const levelUp = scene({ levelsUp: true })
 export const levelUpEnglish = scene({ levelsUp: true, language: 'en' })
+export const notFollowed = scene({ stops: true })
+export const notFollowedEnglish = scene({ stops: true, language: 'en' })
 export const noGain = scene({
   says: (slot) => ({ ...NONE, status: slot === 'Boots' ? 'costs' : 'good' })
 })

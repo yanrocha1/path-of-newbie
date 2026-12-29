@@ -100,8 +100,8 @@ export type Candidates = {
   readonly standing: Standing
   /** How many the engine answered about, or gave up on. */
   readonly read: number
-  /** What was read is of another level or point of theirs. */
-  readonly isAgain: boolean
+  /** Why what was read no longer counts; null while nothing was. */
+  readonly before: 'level' | 'not-followed' | 'other' | null
   readonly missing: readonly string[]
   readonly otherSet: WeaponSet | null
 }
@@ -126,6 +126,7 @@ export function useCandidates(): Candidates {
   // With the other weapons shown the engine was never asked for the numbers.
   const isWithout = useCalculated(({ stats, working, isFailed }) => !stats && !working && !isFailed)
   const reads = useWishesOf(slots.filter(isAsked))
+  const isFollowed = useLive(({ state }) => state?.on === true)
   const { numbers, last } = useOwnMeasuring(slots.length > 0)
   const isNow = numbers?.status === 'calculated'
   const known = isNow ? numbers : last
@@ -155,6 +156,7 @@ export function useCandidates(): Candidates {
         : (isUnmeasured(said) ? FIRST_UNKNOWN : NO_GAIN) - at
     }
   })
+  const olds = [...reads.values()]
   const reading = all.filter(({ said }) => said === 'reading').length
   return {
     // While it measures nothing changes place under the person's hand.
@@ -168,7 +170,13 @@ export function useCandidates(): Candidates {
       otherSet: otherSet !== null
     }),
     read: all.length - reading,
-    isAgain: [...reads.values()].includes('again'),
+    before: olds.includes('again')
+      ? 'level'
+      : olds.includes('anew')
+        ? isFollowed
+          ? 'other'
+          : 'not-followed'
+        : null,
     missing,
     otherSet
   }

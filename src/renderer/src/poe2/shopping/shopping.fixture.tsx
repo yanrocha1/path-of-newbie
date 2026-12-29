@@ -164,6 +164,15 @@ export const more = shop(PT, 'pt', ['Mais opções'])
 export const money = shop(PT, 'pt', ['Mais opções', 'Seu dinheiro'])
 export const set = shop(inSet)
 export const setEnglish = shop(inSet, 'en')
+/** An item was just copied, and the list keeps its buttons. */
+export const setCopied = inApp({ tab: 'shop', level: 30, shopping: inSet, isNew: true })
+export const setCopiedEnglish = inApp({
+  tab: 'shop',
+  level: 30,
+  shopping: inSet,
+  isNew: true,
+  language: 'en'
+})
 /** One piece only, bought while nothing could be kept. */
 const one = shop({ ...PT, pieces: [PT.pieces[0]!] })
 export const oneNotKept = defineFixture({

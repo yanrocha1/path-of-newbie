@@ -70,6 +70,8 @@ export const ptImprove = {
   improveReadingAgain: 'Medindo de novo',
   improveReadingAgainText:
     'Você mudou de nível ou de pontos. O app mede uma por vez. Já foram {n} de {all}.',
+  improveReadingOffText:
+    'O app parou de acompanhar o jogo, e mede sem o nível e os pontos de lá. Já foram {n} de {all}.',
   improveWhose: 'Falta saber de quem é a build',
   improveWhoseText:
     'Diga qual build é a do personagem em jogo, e o app mede as suas peças com ela.',

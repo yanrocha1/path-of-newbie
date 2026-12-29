@@ -51,12 +51,25 @@
     aspect-ratio: 1;
     filter: var(--poe2-shadow-piece);
   }
-  /* The light of the lamp comes from behind the title. */
+  /* The lamp and the scrolls are in one corner of it: turned around, that corner fills the right. */
   .setup-art[data-painting='table'] {
-    right: auto;
-    left: calc(var(--poe2-unit) * -7);
-    opacity: 0.4;
-    mask: linear-gradient(90deg, #000 20%, transparent 70%);
+    /* What the words and the field leave at the right, whatever the window. */
+    --free: clamp(0px, 100cqw - var(--poe2-unit) * 57, var(--poe2-unit) * 50);
+    bottom: auto;
+    width: calc(var(--poe2-unit) * 118);
+    height: auto;
+    mask: linear-gradient(270deg, #000 calc(var(--free) * 0.68), transparent var(--free));
+  }
+  .setup-art[data-painting='table'] > img {
+    transform: scaleX(-1);
+    mask: linear-gradient(transparent, #000 5%, #000 80%, transparent);
+  }
+  /* Under what is written in the top line. */
+  .setup > .setup-art[data-painting='table'] {
+    top: calc(var(--poe2-unit) * 3.5);
+  }
+  .bring-screen > .setup-art[data-painting='table'] {
+    top: var(--shell-top);
   }
   .setup > header {
     z-index: 2;

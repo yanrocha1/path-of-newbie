@@ -3,6 +3,7 @@
 import { defineFixture } from '../../component-fixtures/component-fixture'
 // oxlint-disable-next-line no-restricted-imports -- the same conversation, for another proof page.
 import { scene } from '../chat/ChatPanel.fixture'
+import { useBuild } from '../build/current-build'
 import { showGearOf } from '../build/gear-view'
 import { Full, pause, type Story } from '../playing/pretend-app.fixture-data'
 import { useCopiedItem } from '../copied-item/copied-item-store'
@@ -68,7 +69,22 @@ const SAID = {
     ['ai', 'The **ring**. It costs less.']
   ]
 } as const
-const talking = (language: 'pt' | 'en', tab: 'playing' | 'build' | 'shop' = 'playing') =>
+/** The same person with another class and a name that takes two lines. */
+function tellLongName(): void {
+  tellApproved()
+  useBuild.setState(({ build: before }) => ({
+    build: before && {
+      ...before,
+      source: { ...before.source, fileName: 'Bruxa do Fogo e das Caveiras de Ossos.xml' },
+      character: { ...before.character, ascendancy: 'Infernalist' }
+    }
+  }))
+}
+const talking = (
+  language: 'pt' | 'en',
+  tab: 'playing' | 'build' | 'shop' = 'playing',
+  tell = tellApproved
+) =>
   scene({
     language,
     tab,
@@ -77,7 +93,7 @@ const talking = (language: 'pt' | 'en', tab: 'playing' | 'build' | 'shop' = 'pla
     main: APPROVED_MAIN,
     own: { ...APPROVED_BOT, chatOpen: true },
     after: async () => {
-      tellApproved()
+      tell()
       if (tab === 'shop') {
         tellAllKnown()
       }
@@ -102,6 +118,7 @@ export const improveEnglish = approved({ language: 'en' }, 'own', showImprove)
 export const improveWithoutAi = approved({ withoutAi: true }, 'own', showImprove)
 export const improveWithChat = talking('pt', 'shop')
 export const buildWithChat = talking('pt', 'build')
+export const buildLongName = talking('pt', 'build', tellLongName)
 
 /** The settings over the tab, at the top of the page and at its end. */
 const settings = (language: 'pt' | 'en', page: SettingsPageId = 'general', toEnd = false) =>

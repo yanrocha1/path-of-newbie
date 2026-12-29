@@ -240,21 +240,18 @@
     --pieces: calc(var(--poe2-unit) * 24);
   }
 }
-.poe2 .talking .pl-panel > .class-art {
-  opacity: 0.85;
-}
 @container playing (min-width: 621px) and (min-aspect-ratio: 1 / 1) {
   .poe2 .talking .pl-panel > .class-art {
-    top: calc(var(--poe2-unit) * 17.75);
-    right: calc(var(--poe2-unit) * -10.75);
+    right: calc(var(--poe2-unit) * -9);
     width: calc(var(--poe2-unit) * 62);
   }
-  /* The painting is lower there, so the tree goes on over it. */
+  /* The painting is smaller there, so the tree goes on until it. */
   .poe2 .talking .pl-map canvas {
     mask: linear-gradient(
       90deg,
-      #000 calc(100% - var(--poe2-unit) * 14),
-      #0000 calc(100% - var(--poe2-unit) * 6)
+      #000 calc(100% - var(--poe2-unit) * 23),
+      #0003 calc(100% - var(--poe2-unit) * 18),
+      #0000 calc(100% - var(--poe2-unit) * 14)
     );
   }
   .poe2 .talking .pl-numbers dt svg {

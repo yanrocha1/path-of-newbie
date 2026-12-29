@@ -3,6 +3,8 @@
 .poe2 .build {
   --edge: calc(var(--poe2-unit) * 1.25);
   --compare: calc(var(--poe2-unit) * 24.5);
+  /* What the name of the build may take: the painting begins only after it. */
+  --name-least: calc(var(--poe2-unit) * 31);
   padding: 0 var(--edge) var(--edge) calc(var(--poe2-unit) * 1.75);
 }
 .poe2 .bd-first {
@@ -24,13 +26,16 @@
   min-width: 0;
 }
 .poe2 .bd-first > .class-art {
-  --wide: calc(100% - var(--compare));
+  --wide: calc(100% - var(--compare) - var(--edge));
+  --name: max(var(--wide) * 0.5, var(--name-least));
+  /* The left half of every painting is dark. */
+  --size: min(var(--wide) * 0.98, (var(--wide) - var(--name)) / 0.46);
   position: absolute;
   z-index: 0;
-  top: calc(var(--poe2-unit) * -2.5);
+  top: calc(var(--size) * -0.035);
   right: auto;
-  left: calc(var(--poe2-unit) * -1.75);
-  width: calc(var(--wide) * 0.96);
+  left: calc(var(--name) - var(--size) * 0.5);
+  width: var(--size);
   height: auto;
   aspect-ratio: 16 / 9;
   --art: none;
@@ -53,7 +58,7 @@
   font: var(--poe2-letter-2);
 }
 .poe2 .bd-head h1 {
-  max-width: 78%;
+  max-width: max(50%, var(--name-least));
   margin: calc(var(--poe2-unit) * 0.125) 0 calc(var(--poe2-unit) * 0.5)
     calc(var(--poe2-unit) * -0.1875);
   color: var(--poe2-text);
@@ -276,9 +281,6 @@
   }
   .poe2 .bd-head {
     min-height: calc(var(--poe2-unit) * 13);
-  }
-  .poe2 .bd-head h1 {
-    max-width: none;
   }
   .poe2 .bd-board > .po-whose {
     grid-template-columns: minmax(0, 1fr);

@@ -131,6 +131,7 @@ export const ptFirstSteps = {
     'O OpenCode recusou agora. Pode ser o limite grátis ou uma mudança no serviço deles. Tente mais tarde ou use outra IA.',
   freeModelLearns: 'O que você escreve pode ser usado para melhorar este modelo.',
   freeModelLearnsShort: 'pode aprender com o que você escreve',
+  modelVersionLater: 'a versão aparece depois da primeira resposta',
   effortUsual: 'Padrão',
   modelsLooking: 'Buscando os modelos…',
   modelsMissing:

@@ -12,14 +12,23 @@ export type PretendClaudeLikes = {
   readonly chance: (of: number) => boolean
 }
 
+/** What the real one says of its models: the list when it opens, and the one each answer runs. */
+export type PretendClaudeModels = {
+  readonly program?: string
+  readonly models: readonly { value: string; resolvedModel: string }[]
+  running: string
+}
+
 /** One Claude program that talks in the order the recordings of the real one do: `now` cuts the step
  *  short, what comes during a tool joins the answer, and the rest gets a turn of its own. */
 export function pretendClaude(
   sessionId: string,
   handlers: ClaudeStreamJsonConnectionHandlers,
   { some, chance }: PretendClaudeLikes,
-  answered: string[]
+  answered: string[],
+  told: PretendClaudeModels = { models: [], running: 'claude-pretend' }
 ) {
+  const program = told.program ? { claude_code_version: told.program } : {}
   const root = { session_id: sessionId, parent_tool_use_id: null }
   const waiting: Asked[] = []
   const exited = Promise.withResolvers<Error>()
@@ -89,7 +98,7 @@ export function pretendClaude(
       mine.forEach(({ uuid }) => life(uuid, 'cancelled'))
     }
     life(asked.uuid, 'started')
-    say({ type: 'system', subtype: 'init', model: 'claude-pretend', tools: [] })
+    say({ type: 'system', subtype: 'init', model: told.running, tools: [], ...program })
     // A `now` that comes before the message was even read still cuts it.
     if (!(await step(some(4)))) {
       return isCut()
@@ -200,8 +209,9 @@ export function pretendClaude(
       commands: [],
       output_style: 'default',
       available_output_styles: ['default'],
-      models: [],
-      account: { tokenSource: 'x' }
+      models: [...told.models],
+      account: { tokenSource: 'x' },
+      ...program
     }),
     getSettings: async () => ({}),
     getContextUsage: () => Promise.reject(new Error('not asked')),

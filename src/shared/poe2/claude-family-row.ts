@@ -8,7 +8,8 @@ import type { TrackedNativeChatSessionOption } from '../native-chat/input/sessio
 import { catalogEffortLevels } from '../agent-session/options/reconciliation/structured-agent-session-effective-effort'
 import { unlistedModelLabel } from '../agent-session/options/model-catalog/model-id-label'
 
-const FULL_NAME = /^claude-(fable|opus|sonnet|haiku)-(\d+)(?:-(\d{1,2}))?(?:-\d{8})?(?:\[1m\])?$/i
+export const CLAUDE_FULL_NAME =
+  /^claude-(fable|opus|sonnet|haiku)-(\d+)(?:-(\d{1,2}))?(?:-\d{8})?(?:\[1m\])?$/i
 
 /** The family itself with the long window, which Haiku has not. */
 const LONG_ALIAS = /^(fable|opus|sonnet)\[1m\]$/i
@@ -56,7 +57,7 @@ function withHaikuEffort(models: readonly CatalogModel[]): CatalogModel[] {
  *  (`opus`): that model takes the family's row, or its own beside it when it is an older one. */
 function withClaudeFamilyRow(models: CatalogModel[], modelId: string | null): CatalogModel[] {
   const alias = LONG_ALIAS.exec(modelId ?? '')
-  const [, name, major, minor] = alias ?? FULL_NAME.exec(modelId ?? '') ?? []
+  const [, name, major, minor] = alias ?? CLAUDE_FULL_NAME.exec(modelId ?? '') ?? []
   const family = name?.toLowerCase()
   const row = models.find((model) => model.id === family)
   if (!modelId || !family || !row || models.some((model) => model.id === modelId)) {

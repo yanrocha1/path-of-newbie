@@ -273,6 +273,8 @@ export const POE2_ALLOWED_PRELOAD_API: Readonly<Record<string, readonly string[]
     'onAppMenuSelectionAction',
     'getZoomLevel',
     'setZoomLevel',
+    // Ctrl and plus, minus or zero, which the main window takes before the page: only which of them.
+    'onTerminalZoom',
     'hasNativeTitleBarOverlay',
     'syncWindowChrome',
     'minimize',

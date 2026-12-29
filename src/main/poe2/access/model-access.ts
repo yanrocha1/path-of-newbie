@@ -76,16 +76,29 @@ export async function assertOffered(
         ).some((choice) => choice.value === value)
       : listed.some(({ id, resolvedModel }) => id === value || resolvedModel === value)
   }
+  // A row that says nothing of its speeds is not one without any.
+  const tells = (listed: readonly Listed[]): boolean =>
+    key === 'model'
+      ? listed.length > 0
+      : listed.some(({ serviceTiers }) => serviceTiers !== undefined)
   const isOffered = async (): Promise<boolean> => {
     const saved = await host.deps.modelCatalog?.read({
       agent: chat.provider,
       sessionId,
       savedOnly: true
     })
-    return (
-      (saved !== undefined && saved.origin !== 'unknown' && offers(saved.models)) ||
-      offers((await host.readOptions(sessionId, { readsWithoutModel: true })).models)
-    )
+    const known = saved !== undefined && saved.origin !== 'unknown' ? saved.models : []
+    if (offers(known)) {
+      return true
+    }
+    const now = await host.readOptions(sessionId, { readsWithoutModel: true })
+    if (offers(now.models)) {
+      return true
+    }
+    if (!tells(known) && (now.modelsKnown === false || !tells(now.models))) {
+      throw new Error('the list did not come')
+    }
+    return false
   }
   let timer: ReturnType<typeof setTimeout> | undefined
   const late = new Promise<never>((_resolve, reject) => {

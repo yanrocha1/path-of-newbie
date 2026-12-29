@@ -46,8 +46,27 @@ const { callStructuredAgentSession } = await vi.importActual<{
     params: unknown
   ) => Promise<unknown>
 }>('@/runtime/native-chat/requests/structured-agent-session-call')
+const { sendStructuredAgentSessionMessage, resetStructuredAgentSessionSendsForTests } =
+  await vi.importActual<{
+    sendStructuredAgentSessionMessage: (input: {
+      sessionId: string
+      target: { kind: 'local' }
+      text: string
+      options?: Record<string, string>
+      selection?: Record<string, string>
+      targetSelection?: object
+    }) => { outcome: Promise<string> } | null
+    resetStructuredAgentSessionSendsForTests: () => void
+  }>('@/components/native-chat/session/structured/delivery/structured-agent-session-message-sender')
+const { getStructuredAgentSessionSendNotice } = await vi.importActual<{
+  getStructuredAgentSessionSendNotice: (sessionId: string) => string | null
+}>('@/components/native-chat/session/structured/delivery/structured-agent-session-pending-sends')
+const { readNativeChatComposerDraft, updateNativeChatComposerDraft } = await vi.importActual<{
+  readNativeChatComposerDraft: (scope: string) => { text: string } | null | undefined
+  updateNativeChatComposerDraft: (scope: string, to: { text: string }, how: 'immediate') => void
+}>('@/components/native-chat/drafts/native-chat-composer-draft-store')
 const { updatePreferences } = await vi.importActual<{
-  updatePreferences: (change: { language: 'pt' }) => void
+  updatePreferences: (change: { language: 'pt' | 'en' }) => void
 }>('@/poe2/preferences/preferences-store')
 
 const EFFORTS = ['low', 'high'].map((value) => ({ value, label: value }))
@@ -126,6 +145,7 @@ beforeEach(() => {
   })
 })
 afterEach(async () => {
+  resetStructuredAgentSessionSendsForTests()
   vi.useRealTimers()
   isListStuck = false
   catalog = list('opus', 'sonnet')
@@ -290,14 +310,17 @@ it('drops by Stop the message that still waits, and no message after it', async 
   isListStuck = true
   vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
   void pick('model', 'sonnet')
-  const dropped = whyNot(ask('agentSession.send', { body }, '1'))
+  const dropped = ask('agentSession.send', { body }, '1')
   await vi.advanceTimersByTimeAsync(100)
   // What stops only the background work leaves the message where it is.
   const background = { turnId: 'background-tasks', scope: 'background-tasks' }
   void ask('agentSession.cancel', background, '2').catch(() => {})
   await vi.advanceTimersByTimeAsync(100)
   void ask('agentSession.cancel', {}, '3').catch(() => {})
-  expect(await dropped).toContain('Você parou antes de a mensagem sair.')
+  expect(await dropped).toMatchObject({
+    ok: false,
+    refusal: { details: { reason: 'appStoppedFirst' } }
+  })
   void ask('agentSession.send', { body }, '4').catch(() => {})
   await vi.advanceTimersByTimeAsync(8_000)
   expect(order).toEqual(['stop', 'stop', 'message'])
@@ -312,10 +335,6 @@ it('says the exact reason when a conversation is refused at its beginning', asyn
   expect(await create('opencode2', { model: 'other/one' })).toContain('não paga este modelo')
   expect(await create('claude', { serviceTier: 'priority' })).toContain(
     'não oferece esta velocidade'
-  )
-  const targetSelection = { agent: 'codex' }
-  expect(await whyNot(ask('agentSession.send', { body, targetSelection }, '6'))).toContain(
-    'Uma conversa não troca de IA.'
   )
 })
 
@@ -347,4 +366,78 @@ it('says so when the list of models cannot be read', async () => {
   await open()
   setStructuredAgentSessionHost(null)
   expect(await refusal('model', 'sonnet')).toContain('não conseguiu ler a lista de modelos')
+})
+
+const WORDS = 'important words'
+const draftScope = () => `agent-session:${SESSION()}`
+/** The window's own send, with what the message brings beside its words. */
+const write = (beside: object = {}) =>
+  sendStructuredAgentSessionMessage({
+    sessionId: SESSION(),
+    target: { kind: 'local' },
+    text: WORDS,
+    ...beside
+  })!.outcome
+/** The words are back in the field, and this is what the person reads. */
+async function givenBack(outcome: Promise<string>): Promise<string> {
+  expect(await outcome).toBe('returned')
+  expect(readNativeChatComposerDraft(draftScope())?.text).toBe(WORDS)
+  updateNativeChatComposerDraft(draftScope(), { text: '' }, 'immediate')
+  return getStructuredAgentSessionSendNotice(SESSION()) ?? ''
+}
+
+const SENTENCES = {
+  pt: {
+    stopped: 'Você parou antes de a mensagem sair.',
+    ai: 'Uma conversa não troca de IA.',
+    value: 'O app não conhece este valor para esta opção.',
+    speed: 'Esta IA não oferece esta velocidade.',
+    unread: 'O app não conseguiu ler a lista de modelos desta conversa.'
+  },
+  en: {
+    stopped: 'You stopped before the message went out.',
+    ai: "A conversation doesn't change to another AI.",
+    value: "The app doesn't know this value for this option.",
+    speed: 'This AI does not offer this speed.',
+    unread: 'The app could not read the list of models of this conversation.'
+  }
+}
+
+it.each(['pt', 'en'] as const)('gives a refused message back and says why, in %s', async (own) => {
+  updatePreferences({ language: own })
+  const say = SENTENCES[own]
+  catalog = speeds
+  await open('codex')
+  const order = reached()
+  expect(await givenBack(write({ targetSelection: { agent: 'claude' } }))).toContain(say.ai)
+  expect(await givenBack(write({ options: { effort: 'everything' } }))).toContain(say.value)
+  expect(await givenBack(write({ options: { serviceTier: 'flex' } }))).toContain(say.speed)
+  expect(await givenBack(write({ selection: { serviceTier: 'flex' } }))).toContain(say.speed)
+  catalog = { origin: 'unknown' }
+  expect(await givenBack(write({ options: { serviceTier: 'flex' } }))).toContain(say.unread)
+
+  isListStuck = true
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+  void pick('model', 'gpt-b')
+  const stopped = write()
+  await vi.advanceTimersByTimeAsync(100)
+  void ask('agentSession.cancel', {}, '7').catch(() => {})
+  expect(await givenBack(stopped)).toContain(say.stopped)
+  await vi.advanceTimersByTimeAsync(8_000)
+  expect(order).toEqual(['stop'])
+})
+
+it('sends a message with a speed of the list, or the one its conversation already has', async () => {
+  catalog = speeds
+  await open('codex')
+  expect(await write({ options: { serviceTier: 'priority' } })).toBe('recorded')
+  await pick('serviceTier', 'priority')
+  catalog = { origin: 'unknown' }
+  expect(await write({ options: { serviceTier: 'priority' } })).toBe('recorded')
+})
+
+it('says the list did not come when it tells no speeds', async () => {
+  catalog = list('gpt-a')
+  await open('codex')
+  expect(await refusal('serviceTier', 'priority')).toContain(SENTENCES.pt.unread)
 })

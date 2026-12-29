@@ -108,7 +108,7 @@ const waiting = new Map<string, Set<() => void>>()
 const isStop = (method: string, asked: Fields): boolean =>
   method === 'agentSession.cancel' && asked.scope === undefined && asked.prompt === undefined
 
-async function unlessStopped(sessionId: string, before: Promise<void>): Promise<void> {
+async function unlessStopped(sessionId: string, wait: Promise<void>): Promise<void> {
   const messages = waiting.get(sessionId) ?? new Set()
   waiting.set(sessionId, messages)
   let giveUp = (): void => {}
@@ -117,13 +117,23 @@ async function unlessStopped(sessionId: string, before: Promise<void>): Promise<
   })
   messages.add(giveUp)
   try {
-    await Promise.race([before, stopped])
+    await Promise.race([wait, stopped])
   } finally {
     messages.delete(giveUp)
     if (messages.size === 0 && waiting.get(sessionId) === messages) {
       waiting.delete(sessionId)
     }
   }
+}
+
+/** The speeds a message brings that its conversation does not have yet. */
+function newSpeedsOf(asked: Fields, sessionId: string): string[] {
+  const has = chatOfAccess(sessionId)?.options?.serviceTier
+  const picks = [asked.options, asked.selection, fieldsOf(asked.targetSelection).options]
+  const speeds = picks.map((each) => fieldsOf(each).serviceTier)
+  return [...new Set(speeds)].filter(
+    (speed): speed is string => typeof speed === 'string' && speed !== has
+  )
 }
 
 /** The part of the check that reads the conversation's list. What the person asks of a conversation
@@ -135,27 +145,30 @@ export async function settleAccessParams(method: string, params: unknown): Promi
     waiting.get(sessionId)?.forEach((giveUp) => giveUp())
     return
   }
-  const before = lastOf.get(sessionId)
-  if (method === 'agentSession.send') {
-    return before && unlessStopped(sessionId, before)
-  }
-  if (method !== 'agentSession.setOption') {
+  const isMessage = method === 'agentSession.send'
+  if (!isMessage && method !== 'agentSession.setOption') {
     return
   }
+  const before = lastOf.get(sessionId)
   const { key, value } = asked
-  if (!isListed(key)) {
-    return before
+  // Each list is read from now, so the waits never add up.
+  const checks = isMessage
+    ? newSpeedsOf(asked, sessionId).map((speed) => assertOffered(sessionId, 'serviceTier', speed))
+    : isListed(key)
+      ? [assertOffered(sessionId, key, String(value))]
+      : []
+  if (checks.length === 0) {
+    return before && (isMessage ? unlessStopped(sessionId, before) : before)
   }
-  // Each list is read from now, so the waits of two picks never add up.
-  const check = assertOffered(sessionId, key, String(value))
-  const mine = Promise.allSettled([check, before]).then(() => check)
-  const settled = mine
-    .catch(() => {})
-    .then(() => {
-      if (lastOf.get(sessionId) === settled) {
-        lastOf.delete(sessionId)
-      }
-    })
+  const check = Promise.all(checks).then(() => {})
+  const inOrder = Promise.allSettled([check, before]).then(() => check)
+  const mine = isMessage ? unlessStopped(sessionId, inOrder) : inOrder
+  // A message given up leaves the line, and what came before it stays.
+  const settled = Promise.allSettled([mine, before]).then(() => {
+    if (lastOf.get(sessionId) === settled) {
+      lastOf.delete(sessionId)
+    }
+  })
   lastOf.set(sessionId, settled)
   return mine
 }

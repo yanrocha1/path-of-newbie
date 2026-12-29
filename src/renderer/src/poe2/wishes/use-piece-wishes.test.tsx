@@ -11,7 +11,8 @@ import { useLive } from '../live/live-store'
 import { useOwnPieces } from '../live/own-pieces-store'
 import { usePoe2Preferences } from '../preferences/preferences-store'
 import { madeUpStats } from '../screens/made-up-builds'
-import { usePieceWishes } from './use-piece-wishes'
+import { measureAgain } from './wishes-in-turn'
+import { usePieceWishes, useWishesOf } from './use-piece-wishes'
 
 const SELECTION = { itemSetId: '1', weaponSet: 1, skillSetId: '1', treeIndex: 1 } as const
 const numbers = () => madeUpStats({ activeSpec: 1, activeItemSet: 1, activeSkillSet: 1 }, 0)
@@ -54,6 +55,34 @@ async function show(slot: ItemSlot, opened: boolean): Promise<string | null> {
   await act(async () => root.render(<Probe slot={slot} opened={opened} />))
   return document.body.lastElementChild!.textContent
 }
+
+function Queue(): null {
+  useWishesOf(['ring1'])
+  return null
+}
+it('takes what the queue measured, or is measuring, without asking twice', async () => {
+  let answer: (reading: object) => void = () => {}
+  pieceWishes.mockReturnValueOnce(new Promise((resolve) => (answer = resolve)))
+  calculated(numbers())
+  await act(async () =>
+    root.render(
+      <>
+        <Queue />
+        <Probe slot="ring1" opened />
+      </>
+    )
+  )
+  expect(pieceWishes).toHaveBeenCalledTimes(1)
+  const own = { head: { name: 'Doom Loop' } }
+  await act(async () =>
+    answer({ status: 'calculated', values: { status: 'costs', wishes: [], own } })
+  )
+  expect(document.body.lastElementChild!.textContent).toBe('costs')
+  await act(async () => measureAgain())
+  await act(async () => root.render(null))
+  expect(await show('ring1', true)).toBe('costs')
+  expect(pieceWishes).toHaveBeenCalledTimes(1)
+})
 
 it('asks only for an opened piece, once for each reading of the build', async () => {
   calculated(null)

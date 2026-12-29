@@ -251,6 +251,11 @@
   color: var(--poe2-text);
 }
 
+/* The item just copied stays beside the others, and never over their buttons. */
+.poe2 main:has(.im-rest) > .copied-corner {
+  right: calc(var(--poe2-unit) * 2.5 + max(290px, var(--poe2-unit) * 25.5));
+}
+
 /* From the three dots, in its own window. */
 .im-money > p {
   margin: 0;
@@ -316,6 +321,16 @@
   }
   .poe2 .im-rows {
     max-height: none;
+  }
+  .poe2 main:has(.im-rest) > .copied-corner {
+    right: var(--poe2-space-3);
+  }
+  /* Here the page scrolls, and its end goes over the item. */
+  .poe2 main:has(> .copied-corner) .im:has(.im-rest) {
+    grid-template: 'next' auto 'rest' auto '.' calc((100dvh - var(--shell-top)) * 0.6) / minmax(
+        0,
+        1fr
+      );
   }
 }
 @container panel (max-width: 620px) {

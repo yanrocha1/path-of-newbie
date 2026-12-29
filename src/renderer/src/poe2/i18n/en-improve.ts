@@ -71,6 +71,8 @@ export const enImprove: Record<keyof typeof ptImprove, string> = {
   improveReadingAgain: 'Measuring again',
   improveReadingAgainText:
     'Your level or points changed. The app measures one at a time. Done: {n} of {all}.',
+  improveReadingOffText:
+    'The app no longer follows the game, and measures without the level and points from it. Done: {n} of {all}.',
   improveWhose: 'Whose build is this?',
   improveWhoseText:
     'Say which build the character in play has, and the app measures your pieces with it.',

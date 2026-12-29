@@ -17,10 +17,12 @@ import { loadPassivePoints, type PassivePoints } from './passive-points'
 const ELSEWHERE = process.env.POE2_TEST_POB_ROOT
 const MONK = 44683
 
-const build = (tree = `nodes="${MONK}"/>`): string => `<PathOfBuilding2>
+const FALLING_THUNDER = `<Gem nameSpec="Falling Thunder" gemId="Metadata/Items/Gems/SkillGemFallingThunder" variantId="FallingThunder" level="15" quality="0" enabled="true" enableGlobal1="true" enableGlobal2="true" count="1"/>`
+
+const build = (tree = `nodes="${MONK}"/>`, gem = FALLING_THUNDER): string => `<PathOfBuilding2>
   <Build level="90" targetVersion="0_1" className="Monk" ascendClassName="None" mainSocketGroup="1"/>
   <Tree activeSpec="1"><Spec title="Main" treeVersion="1_0" classId="10" ascendClassId="0" ${tree}</Tree>
-  <Skills activeSkillSet="1"><SkillSet id="1"><Skill enabled="true" mainActiveSkill="1"><Gem nameSpec="Falling Thunder" gemId="Metadata/Items/Gems/SkillGemFallingThunder" variantId="FallingThunder" level="15" quality="0" enabled="true" enableGlobal1="true" enableGlobal2="true" count="1"/></Skill></SkillSet></Skills>
+  <Skills activeSkillSet="1"><SkillSet id="1"><Skill enabled="true" mainActiveSkill="1">${gem}</Skill></SkillSet></Skills>
   <Items activeItemSet="1"><ItemSet id="1"/></Items>
 </PathOfBuilding2>`
 
@@ -39,6 +41,7 @@ describe.runIf(process.platform === 'win32' || ELSEWHERE)('the attributes of the
   /** The nearest to where the monk begins, each one next to another. */
   let tree: readonly number[]
   let service: PobEngineService
+  let withoutGems: PobEngineService
   const services: PobEngineService[] = []
   const paths = getPobEngineResourcePaths()
 
@@ -74,6 +77,7 @@ describe.runIf(process.platform === 'win32' || ELSEWHERE)('the attributes of the
     }
     tree = [...near]
     service = await opened(build())
+    withoutGems = await opened(build(undefined, ''))
   }, 30_000)
   afterAll(async () => {
     await Promise.all(services.map((one) => one.close()))
@@ -108,6 +112,7 @@ describe.runIf(process.platform === 'win32' || ELSEWHERE)('the attributes of the
       str: str!,
       dex: dex!,
       int: int!,
+      mana: found.stats.resources.mana,
       asked: { str: reqStr ?? 0, dex: reqDex ?? 0, int: reqInt ?? 0 },
       ...found.attributes!
     }
@@ -154,11 +159,11 @@ describe.runIf(process.platform === 'win32' || ELSEWHERE)('the attributes of the
     'never are short for the weapon in hand: %s',
     async (kind, base) => {
       const weapon = piece('Weapon 1', kind, base)
-      const many = await own([weapon])
+      const many = await own([weapon], { of: withoutGems })
       expect(Math.max(...Object.values(many.asked))).toBeGreaterThan(60)
       expect(isMet(many)).toBe(true)
       // With no tree to pay for it the game still let them wear it.
-      expect(isMet(await own([weapon], { taken: [MONK] }))).toBe(true)
+      expect(isMet(await own([weapon], { taken: [MONK], of: withoutGems }))).toBe(true)
     },
     60_000
   )
@@ -209,6 +214,33 @@ describe.runIf(process.platform === 'win32' || ELSEWHERE)('the attributes of the
     expect(await own([STAFF, ring], { said })).toMatchObject({ str: 90, dex: 200, int: 150 })
     const other = piece('Ring 1', 'Rings', 'Ruby Ring', '+12 to Dexterity')
     expect(await own([STAFF, other], { said })).toMatchObject({ str: 60, dex: 212, int: 150 })
+  }, 60_000)
+
+  it('are what the person typed, whatever a gem of the build asks', async () => {
+    const plain = piece('Weapon 1', 'Quarterstaves', 'Wrapped Quarterstaff')
+    const typed = { str: 7, dex: 41, int: 34 }
+    const measured = async (of: PobEngineService) => {
+      const { fixed } = await own([plain], { taken: [MONK], of })
+      return own([plain], {
+        taken: [MONK],
+        of,
+        said: {
+          beyond: {
+            str: typed.str - fixed.str,
+            dex: typed.dex - fixed.dex,
+            int: typed.int - fixed.int
+          },
+          counted: []
+        }
+      })
+    }
+    const mine = await measured(service)
+    expect(mine).toMatchObject({ ...typed, asked: { dex: 62, int: 62 } })
+    expect(mine.mana).toBe((await measured(withoutGems)).mana)
+    // The staff they wear is still proof, and the gem still is not.
+    const worn = await own([STAFF], { taken: [MONK] })
+    expect(worn.dex).toBe(127)
+    expect(worn.int).toBeLessThan(worn.asked.int)
   }, 60_000)
 
   it('say how much is missing only when no way of placing the points reaches it', async () => {

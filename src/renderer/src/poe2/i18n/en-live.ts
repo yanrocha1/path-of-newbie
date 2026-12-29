@@ -227,6 +227,8 @@ export const enLive: Record<keyof typeof ptLive, string> = {
   liveLegendHas: 'Yours',
   liveLegend: 'Missing',
   attributesYours: 'Your attributes: {str} Strength, {dex} Dexterity, {int} Intelligence',
+  attributesLack: 'Missing for the gems of the build: {what}.',
+  attributesLackOne: '{by} {name}',
   attributesEstimate: 'an estimate',
   attributesSaid: 'from what you typed',
   attributesWhere:

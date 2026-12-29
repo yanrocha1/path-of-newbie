@@ -881,39 +881,51 @@ local function addBeyond(build, more)
 	end
 end
 
--- The most each attribute is asked, with the pieces of the other set of weapons too.
+-- The most each attribute is asked, with the pieces of the other set of weapons too. And only by the pieces: a gem
+-- of the build proves nothing of the person.
 local function askedOf(build, others)
 	local out, env = build.calcsTab.mainOutput, build.calcsTab.mainEnv
-	local asked = {}
-	for _, attr in ipairs(FIT_ORDER) do asked[attr] = numOrNil(out["Req" .. attr]) or 0 end
-	if env.modDB:Flag(nil, "IgnoreAttributeRequirements") then return asked end
+	local asked, byPieces = {}, {}
+	for _, attr in ipairs(FIT_ORDER) do
+		asked[attr], byPieces[attr] = numOrNil(out["Req" .. attr]) or 0, 0
+		for _, one in ipairs(env.requirementsTableItems or {}) do
+			byPieces[attr] = math.max(byPieces[attr], numOrNil(out[attr .. "RequirementsOn" .. tostring(one.sourceSlot)]) or 0)
+		end
+		-- What something else meets for a piece is not in the whole.
+		byPieces[attr] = math.min(byPieces[attr], asked[attr])
+	end
+	if env.modDB:Flag(nil, "IgnoreAttributeRequirements") then return asked, byPieces end
 	for _, raw in ipairs(others) do
 		local isRead, item = pcall(function() return new("Item"):Item(raw) end)
 		local need = isRead and item and item.base and item.requirements
 		if need then
 			local times = numOrNil(item.base.weapon and out.GlobalWeaponAttributeRequirements or out.GlobalItemAttributeRequirements) or 1
 			for _, attr in ipairs(FIT_ORDER) do
-				asked[attr] = math.max(asked[attr], math.floor((need[attr:lower() .. "Mod"] or 0) * times))
+				local by = math.floor((need[attr:lower() .. "Mod"] or 0) * times)
+				asked[attr], byPieces[attr] = math.max(asked[attr], by), math.max(byPieces[attr], by)
 			end
 		end
 	end
-	return asked
+	return asked, byPieces
 end
 
 -- How many points go to each one: first what is asked, the smallest need first so that the most are met, and
--- what is left where there is the least to spare.
-local function splitPoints(count, has, asked, each)
-	local split, order = { Str = 0, Dex = 0, Int = 0 }, {}
-	for _, attr in ipairs(FIT_ORDER) do
-		order[#order + 1] = { attr = attr, need = math.max(0, math.ceil((asked[attr] - has[attr]) / each[attr] - 1e-6)) }
-	end
-	table.sort(order, function(a, b)
-		if a.need ~= b.need then return a.need < b.need end
-		return a.attr < b.attr
-	end)
-	for _, one in ipairs(order) do
-		local give = math.min(count, one.need)
-		split[one.attr], count = give, count - give
+-- what is left where there is the least to spare. `first`: what is asked before all the rest.
+local function splitPoints(count, has, asked, each, first)
+	local split = { Str = 0, Dex = 0, Int = 0 }
+	for _, wants in ipairs(first and { first, asked } or { asked }) do
+		local order = {}
+		for _, attr in ipairs(FIT_ORDER) do
+			order[#order + 1] = { attr = attr, need = math.max(0, math.ceil((wants[attr] - has[attr]) / each[attr] - 1e-6) - split[attr]) }
+		end
+		table.sort(order, function(a, b)
+			if a.need ~= b.need then return a.need < b.need end
+			return a.attr < b.attr
+		end)
+		for _, one in ipairs(order) do
+			local give = math.min(count, one.need)
+			split[one.attr], count = split[one.attr] + give, count - give
+		end
 	end
 	local wanted = {}
 	for _, attr in ipairs(FIT_ORDER) do
@@ -931,7 +943,7 @@ local function splitPoints(count, has, asked, each)
 	return split
 end
 
--- `isWorn`: what is on is on the person, so what it asks is met whatever the app could add up. `beyond`: how much
+-- `isWorn`: the pieces on are on the person, so what they ask is met whatever the app could add up. `beyond`: how much
 -- the person's own numbers, read in the game, were over what the app adds up, with the points of `counted` in it.
 local function fitAttributes(build, opts)
 	local function frame()
@@ -940,7 +952,8 @@ local function fitAttributes(build, opts)
 	end
 	local counted = {}
 	for _, id in ipairs(opts.counted or {}) do counted[id] = true end
-	state.fit = { others = opts.others, counted = opts.counted }
+	local arePiecesFirst = opts.isWorn or opts.arePiecesFirst
+	state.fit = { others = opts.others, counted = opts.counted, arePiecesFirst = arePiecesFirst }
 	local free = unsaidNodes(build, counted)
 	local isBare = guessNodes(build, {}, {})
 	if opts.isWorn or opts.beyond then addBeyond(build, {}) end
@@ -953,19 +966,25 @@ local function fitAttributes(build, opts)
 		has[attr] = fixed[attr:lower()] + (opts.beyond and opts.beyond[attr:lower()] or 0)
 		each[attr] = math.max(0.01, 5 * times)
 	end
-	local asked = askedOf(build, opts.others or {})
-	local split = splitPoints(#free, has, asked, each)
+	local asked, byPieces = askedOf(build, opts.others or {})
+	local split = splitPoints(#free, has, asked, each, arePiecesFirst and byPieces or nil)
 	local isMoved = guessNodes(build, free, split)
 	local more, isMore = {}, false
 	for _, attr in ipairs(FIT_ORDER) do
 		local by = opts.beyond and opts.beyond[attr:lower()] or 0
-		local short = opts.isWorn and math.max(0, asked[attr] - has[attr] - split[attr] * each[attr]) or 0
+		local short = opts.isWorn and math.max(0, byPieces[attr] - has[attr] - split[attr] * each[attr]) or 0
 		more[attr] = (by + short) * 5 / each[attr]
 		if short > 0 then more[attr] = math.ceil(more[attr]) end
 		isMore = isMore or more[attr] ~= 0
 	end
 	if isMore then addBeyond(build, more) end
 	if isMoved or isMore then frame() end
+	-- What a gem goes on missing is no reason to place the points again at each swap.
+	state.fit.missing = {}
+	for _, attr in ipairs(FIT_ORDER) do
+		local now = build.calcsTab.mainOutput
+		state.fit.missing[attr] = arePiecesFirst and math.max(0, (numOrNil(now["Req" .. attr]) or 0) - (numOrNil(now[attr]) or 0)) or 0
+	end
 	return { free = #free, fixed = fixed }
 end
 
@@ -1004,14 +1023,19 @@ end
 -- A swap asks for something else: the points nobody told of may be where it needs them. What the person has beyond
 -- the sum stays as it is, so a new piece is only missing what no way of placing the points reaches.
 local function fitAgain(build)
-	local out = build.calcsTab.mainOutput
+	local out, fit = build.calcsTab.mainOutput, state.fit or {}
 	local isShort = false
 	for _, attr in ipairs(FIT_ORDER) do
-		isShort = isShort or (numOrNil(out["Req" .. attr]) or 0) > (numOrNil(out[attr]) or 0)
+		isShort = isShort or (numOrNil(out["Req" .. attr]) or 0) - (numOrNil(out[attr]) or 0) > (fit.missing and fit.missing[attr] or 0)
 	end
 	if not isShort then return end
 	for id, chosen in pairs(build.spec.hashOverrides) do
-		if chosen.poe2Guess and build.spec.allocNodes[id] then return fitAttributes(build, state.fit or {}) end
+		if chosen.poe2Guess and build.spec.allocNodes[id] then
+			local found = fitAttributes(build, fit)
+			-- It was only a try: what the person is missing is still what it was.
+			state.fit = fit
+			return found
+		end
 	end
 end
 

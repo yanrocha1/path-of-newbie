@@ -150,6 +150,9 @@
   font: var(--poe2-letter-4);
 }
 
+.poe2 .own-attributes > p {
+  margin: 0;
+}
 .poe2 .own-attributes form {
   display: flex;
   flex-wrap: wrap;

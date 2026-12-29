@@ -224,6 +224,8 @@ export const ptLive = {
   liveLegendHas: 'Você tem',
   liveLegend: 'Falta',
   attributesYours: 'Seus atributos: {str} de Força, {dex} de Destreza, {int} de Inteligência',
+  attributesLack: 'Falta para as gemas da build: {what}.',
+  attributesLackOne: '{by} de {name}',
   attributesEstimate: 'estimativa',
   attributesSaid: 'pelo que você digitou',
   attributesWhere:

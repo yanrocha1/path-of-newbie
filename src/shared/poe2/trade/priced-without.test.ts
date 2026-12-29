@@ -3,7 +3,11 @@ import type { LikePart } from './likeness'
 import { listedRange } from './listed-range'
 import type { TradeQuery } from './trade-link'
 
-const QUERY: TradeQuery = { status: { option: 'securable' }, stats: [], filters: { type_filters: { filters: {} } } }
+const QUERY: TradeQuery = {
+  status: { option: 'securable' },
+  stats: [],
+  filters: { type_filters: { filters: {} } }
+}
 const MAIN: LikePart = { keys: ['main'], value: 100, worth: 6, says: ['the main line'] }
 const line = (more: Partial<LikePart>): LikePart => ({
   keys: ['other'],

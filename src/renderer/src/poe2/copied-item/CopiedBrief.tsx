@@ -44,8 +44,8 @@ export function CopiedBrief(props: {
   const told = mostToldOf(result?.needs ?? NONE, result?.reasons ?? NONE)
   const root = useRef<HTMLElement>(null)
   useItemArrives(root, { id: card.id, tone: said?.tone ?? null })
-  const { list, below, count } = useLossesBelow(result)
-  const moreWorse = sayMoreWorse((result?.moreWorse ?? 0) + told.moreWorse + below, texts)
+  const { list, below, isAll, count } = useLossesBelow(result)
+  const moreWorse = sayMoreWorse((result?.moreWorse ?? 0) + told.moreWorse + below, texts, isAll)
   // Said right under it: what is missing for the swap, and what it gives beside what it takes.
   const { text, lead } = leadOf(
     (said?.text ?? '')

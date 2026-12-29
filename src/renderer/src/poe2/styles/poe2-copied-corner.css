@@ -54,31 +54,59 @@
 .poe2 main:has(.bd-compare) > .copied-corner .copied-told {
   display: grid;
 }
-.poe2 main:has(.bd-compare) > .copied-corner:not([data-room='all']) {
+.poe2 main:has(.bd-compare) > .copied-corner[data-out] {
   & .copied-brief {
-    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-columns: minmax(0, 1fr) fit-content(45%);
+  }
+  /* No wider than its words, or the price would break. */
+  & .copied-brief > footer {
+    flex-flow: column;
+    align-items: stretch;
+    justify-content: center;
+  }
+  & .copied-brief > footer > * {
+    flex: none;
   }
   & .copied-whole {
     display: block;
   }
-  & :is(.copied-told, .copied-brief > footer > p, .copied-search) {
+  &[data-out~='wear'] .copied-wear,
+  &[data-out~='worse'] .copied-brief > footer > p,
+  &[data-out~='search'] .copied-search,
+  &[data-out~='settle'] .copied-settle,
+  &[data-out~='text'] .copied-answer > p,
+  &[data-out~='last'] .copied-last,
+  &[data-out~='coins'] .value-coins,
+  &[data-out~='told'] .copied-told {
     display: none;
   }
+  &[data-out~='wear'][data-out~='worse'][data-out~='search'] {
+    & .copied-brief > footer {
+      display: none;
+    }
+    & .copied-found {
+      grid-column: 1 / -1;
+    }
+  }
 }
-.poe2 main:has(.bd-compare) > .copied-corner:is([data-room='verdict'], [data-room='least']) {
-  & .copied-answer > :not(h3) {
-    display: none;
+.poe2 main:has(.bd-compare) > .copied-corner[data-tight] {
+  & .copied-brief > header {
+    padding-block: var(--poe2-space-1) 0;
   }
   & .copied-answer {
-    padding-block: var(--poe2-space-1);
+    padding-block: var(--poe2-space-0);
   }
-}
-.poe2 main:has(.bd-compare) > .copied-corner[data-room='least'] {
-  & .copied-brief > footer {
+  & .copied-image {
+    width: 28px;
+    height: 28px;
+  }
+  & .copied-name > small {
     display: none;
   }
-  & .copied-found {
-    grid-column: 1 / -1;
+  & .copied-brief > footer {
+    gap: var(--poe2-space-0);
+    margin-left: 0;
+    padding-block: var(--poe2-space-0) var(--poe2-space-1);
   }
 }
 /* Beside the column of the Tree and of the Atlas and the buttons of the map, and over the strip. The

@@ -6,8 +6,8 @@ import { sayServes } from '../copied-item/serves-words'
 import { useText } from '../i18n/use-text'
 import { CoinLine } from '../prices/CoinLine'
 import { otherCoins, shortValue } from '../prices/price-words'
-import { RuledTitle } from '../screens/Panel'
 import { useDialog } from '../shell/dialog'
+import { Button } from '../system/Button'
 import { KeptValue } from './KeptValue'
 import { useLastValues } from './last-values-store'
 import { sayAge } from './value-age'
@@ -70,17 +70,6 @@ export function LastValues(): React.JSX.Element | null {
   const hasMore = values.length > Math.min(ofNow.length, SHORT)
   return (
     <section className="last-values" aria-label={t('lastValues')}>
-      <RuledTitle
-        end={
-          hasMore ? (
-            <button type="button" aria-expanded={isOpen} onClick={() => setOpen(!isOpen)}>
-              {isOpen ? t('valuesFewer') : t('valuesAll', { n: n(values.length) })}
-            </button>
-          ) : null
-        }
-      >
-        {t('lastValues')}
-      </RuledTitle>
       {shown.map((value) => (
         <ValueRow key={value.card.id} of={value} />
       ))}
@@ -96,6 +85,11 @@ export function LastValues(): React.JSX.Element | null {
             </div>
           ))
         : null}
+      {hasMore ? (
+        <Button kind="word" aria-expanded={isOpen} onClick={() => setOpen(!isOpen)}>
+          {isOpen ? t('valuesFewer') : t('valuesAll', { n: n(values.length) })}
+        </Button>
+      ) : null}
     </section>
   )
 }

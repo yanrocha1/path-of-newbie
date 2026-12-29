@@ -7,8 +7,9 @@ import { useBuild } from '../build/current-build'
 import { useShownCharacter } from '../build/shown-character'
 import { useLive } from '../live/live-store'
 import { useOwnPieces } from '../live/own-pieces-store'
-import { useIsOther } from '../live/played'
+import { useIsOther, usePlayed } from '../live/played'
 import { usePoe2Preferences } from '../preferences/preferences-store'
+import { goesFirst, measureInTurn, useMeasured } from './wishes-in-turn'
 
 type Answer = ReturnType<Window['api']['poe2Engine']['pieceWishes']>
 
@@ -44,7 +45,68 @@ function useWho(): string {
   const change = useOwnPieces((state) => state.change)
   const character = useLive(({ state }) => state?.character ?? null)
   const isOther = useIsOther()
-  return JSON.stringify([change, isOther, character?.level ?? null, character?.taken ?? null])
+  // Until it is known which build they play, the answer is of the build's own pieces.
+  const played = usePlayed()
+  const build = 'build' in played ? played.build.id : played.is
+  return JSON.stringify([
+    change,
+    isOther,
+    build,
+    character?.level ?? null,
+    character?.taken ?? null
+  ])
+}
+
+/** Names the numbers of a stage: calculated again, they are others. */
+const names = new WeakMap<Poe2CalculatedStats, number>()
+let lastName = 0
+function nameOf(stats: Poe2CalculatedStats): number {
+  const name = names.get(stats) ?? (lastName += 1)
+  names.set(stats, name)
+  return name
+}
+
+/** What to look for in each of these places, as far as it is known: the rest is measured in the
+ *  background, one piece after the other, and kept. `again`: what it knows is of another level or point. Nothing is measured for an empty list. */
+export function useWishesOf(
+  slots: readonly ItemSlot[]
+): ReadonlyMap<ItemSlot, WishesRead | 'again'> {
+  const level = useShownCharacter()?.level ?? null
+  const selection = useBuild((state) => state.selection)
+  const stage = useBuild(({ told, selection: at }) => (told && at ? stageKey(told.key, at) : null))
+  const stats = useCalculated((state) => (state.of === stage ? state.stats : null))
+  const isWaiting = useCalculated((state) => state.of !== stage || state.working)
+  const change = useOwnPieces((state) => state.change)
+  const isOther = useIsOther()
+  const who = `${level}|${useWho()}`
+  const { kept, again } = useMeasured()
+  const places = selection ? slots.map((slot) => fileSlot(selection, slot)).join('|') : ''
+  const keyOf = (place: string): string => `${stats && nameOf(stats)}|${place}|${change}|${isOther}`
+  useEffect(() => {
+    if (!stats || !places || level === null) {
+      return
+    }
+    measureInTurn(
+      places.split('|').map((place) => ({
+        key: `${nameOf(stats)}|${place}|${change}|${isOther}`,
+        who,
+        ask: () => ask(stats, place, level, `${place}|${who}|${again}`),
+        isCurrent: () =>
+          useCalculated.getState().stats === stats && useOwnPieces.getState().change === change
+      }))
+    )
+  }, [stats, places, level, change, isOther, who, again])
+  const readOf = (slot: ItemSlot): WishesRead | 'again' => {
+    if (level === null || !selection) {
+      return 'no-level'
+    }
+    if (!stats) {
+      return isWaiting ? 'calculating' : 'unknown'
+    }
+    const known = kept.get(keyOf(fileSlot(selection, slot)))
+    return !known ? 'calculating' : known.who === who ? known.said : 'again'
+  }
+  return new Map(slots.map((slot) => [slot, readOf(slot)]))
 }
 
 /** What to look for in the piece of one place. Nothing is calculated until it is opened. */
@@ -72,7 +134,9 @@ export function usePieceWishes(slot: ItemSlot, opened: boolean): WishesRead {
         setRead({ of: stats, key, wishes })
       }
     }
-    ask(stats, place, level, key).then(
+    const answer = ask(stats, place, level, key)
+    goesFirst(answer)
+    answer.then(
       (result) => show(result.status === 'calculated' ? result.values : 'unknown'),
       (error: unknown) => {
         console.error('[poe2] what to look for was not read', error)

@@ -1,0 +1,385 @@
+/* The leveling as a list: act, group, line. The acts stay on top while the page scrolls under them. */
+.poe2 .lv-list {
+  --begin: calc(var(--poe2-unit) * 1.75);
+  --edge: calc(var(--poe2-unit) * 1.25);
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  color: var(--poe2-text);
+  font: var(--poe2-letter-2);
+}
+.poe2 .lv-atlas:has(> .lv-list) {
+  height: 100%;
+}
+.poe2 .ll-top {
+  flex: none;
+  padding: calc(var(--poe2-unit) * 0.75) var(--edge) 0 var(--begin);
+  border-bottom: 1px solid var(--poe2-line);
+}
+.poe2 .ll-top > header {
+  display: flex;
+  align-items: center;
+  gap: var(--poe2-space-2) var(--poe2-space-4);
+  white-space: nowrap;
+}
+.poe2 .ll-top h1 {
+  flex: 1;
+  font: var(--poe2-title-3);
+  letter-spacing: var(--poe2-title-tight);
+}
+.poe2 .ll-top h1 > i {
+  color: var(--poe2-accent);
+  font-weight: 400;
+}
+.poe2 .ll-top > .lv-acts {
+  margin-top: 0;
+  border-top: 0;
+}
+.poe2 .ll-failed {
+  margin: 0;
+  padding-bottom: var(--poe2-space-1);
+  color: var(--poe2-muted);
+}
+.poe2 .ll-room {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  padding: 0 var(--edge) var(--poe2-space-4) var(--begin);
+  overflow: hidden auto;
+}
+
+.poe2 .ll-act {
+  max-width: calc(var(--poe2-unit) * 86);
+  padding-block: var(--poe2-space-4) var(--poe2-space-5);
+}
+.poe2 .ll-act + .ll-act {
+  border-top: 1px solid var(--poe2-line);
+}
+.poe2 .ll-act > header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--poe2-space-1) var(--poe2-space-4);
+}
+.poe2 .ll-act h2 {
+  color: var(--poe2-text);
+  font: var(--poe2-title-3);
+  letter-spacing: var(--poe2-title-tight);
+}
+.poe2 .ll-act:not([data-home]) h2 {
+  color: var(--poe2-muted);
+}
+.poe2 :is(.ll-about, .ll-count) {
+  margin: 0;
+  color: var(--poe2-muted);
+}
+.poe2 .ll-count {
+  display: flex;
+  align-items: baseline;
+  gap: var(--poe2-space-2);
+  margin-left: auto;
+  white-space: nowrap;
+}
+.poe2 .ll-count > i {
+  align-self: center;
+  width: calc(var(--poe2-unit) * 6);
+  height: 2px;
+  background: var(--poe2-tree-road);
+}
+.poe2 .ll-count > i::before {
+  content: '';
+  display: block;
+  width: calc(var(--done) * 100%);
+  height: 100%;
+  background: var(--poe2-tree-own);
+}
+.poe2 .ll-act > .lv-do {
+  margin-top: var(--poe2-space-2);
+}
+.poe2 .ll-all {
+  margin: 0;
+  color: var(--poe2-gain);
+}
+.poe2 .ll-fold {
+  gap: var(--poe2-space-2);
+  font: inherit;
+}
+.poe2 .ll-fold:hover {
+  color: var(--poe2-text);
+}
+.poe2 .ll-fold > .icon {
+  rotate: 90deg;
+  transition: rotate var(--poe2-slow);
+}
+.poe2 .ll-fold[aria-expanded='true'] > .icon {
+  rotate: -90deg;
+}
+.poe2 .ll-act[data-folded] {
+  padding-block: var(--poe2-space-2);
+}
+.poe2 .ll-act[data-folded] h2 {
+  font: var(--poe2-title-1);
+}
+.poe2 .ll-act[data-folded] > .ll-rows {
+  margin-top: var(--poe2-space-2);
+}
+
+.poe2 .ll-group {
+  display: grid;
+  grid-template-columns: calc(var(--poe2-unit) * 9) minmax(0, 1fr);
+  gap: var(--poe2-space-1) var(--poe2-space-3);
+  margin-top: var(--poe2-space-4);
+}
+.poe2 .ll-group > h3 {
+  /* Stays beside its lines, under the acts. */
+  position: sticky;
+  top: var(--poe2-space-1);
+  display: flex;
+  align-items: center;
+  align-self: start;
+  gap: var(--poe2-space-1);
+  min-height: calc(var(--poe2-unit) * 3.5);
+  color: var(--poe2-text);
+  font: var(--poe2-title-1);
+  letter-spacing: var(--poe2-title-tight);
+}
+.poe2 .ll-group > div {
+  display: grid;
+  gap: var(--poe2-space-2);
+  min-width: 0;
+}
+.poe2 .ll-rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.poe2 .ll-row {
+  --picture: calc(var(--poe2-unit) * 2.75);
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: var(--poe2-space-3);
+  min-height: calc(var(--poe2-unit) * 3.75);
+  padding: var(--poe2-space-1);
+  border-radius: var(--poe2-corner);
+}
+.poe2 .ll-rows > .ll-row + .ll-row {
+  border-top: 1px solid var(--poe2-line);
+}
+.poe2 .ll-words {
+  display: grid;
+  gap: var(--poe2-space-0);
+  min-width: 0;
+}
+.poe2 .ll-swap {
+  display: flex;
+  align-items: end;
+  gap: var(--poe2-space-4);
+}
+.poe2 .ll-name {
+  flex: 0 1 auto;
+  min-width: min(45%, var(--poe2-unit) * 13);
+}
+.poe2 .ll-name > b {
+  font-weight: 600;
+}
+.poe2 :is(.ll-name > small, .ll-out small) {
+  display: block;
+  color: var(--poe2-quiet);
+  font: var(--poe2-letter-1);
+}
+.poe2 .ll-out {
+  --picture: calc(var(--poe2-unit) * 2);
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--poe2-space-1);
+  max-width: 45%;
+  color: var(--poe2-muted);
+}
+.poe2 .ll-out > .lv-picture {
+  filter: grayscale(0.7);
+  opacity: 0.6;
+}
+.poe2 .ll-tag {
+  color: var(--poe2-muted);
+  font: var(--poe2-letter-1);
+  font-weight: 600;
+}
+.poe2 .ll-said {
+  display: grid;
+  gap: var(--poe2-space-0);
+  min-width: 0;
+}
+.poe2 .ll-said[role='button'] {
+  cursor: pointer;
+}
+.poe2 :is(.ll-said > .lv-note, .ll-why) {
+  max-width: 68ch;
+  margin: 0;
+  color: var(--poe2-muted);
+}
+.poe2 .ll-why {
+  color: var(--poe2-quiet);
+}
+.poe2 .ll-why > span {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.poe2 .ll-words > .lv-options {
+  margin-top: var(--poe2-space-0);
+}
+.poe2 .ll-level {
+  min-width: calc(var(--poe2-unit) * 3);
+  color: var(--poe2-muted);
+  text-align: right;
+  white-space: nowrap;
+}
+.poe2 .ll-mark {
+  justify-content: center;
+  width: var(--poe2-press);
+  height: var(--poe2-press);
+  border-radius: var(--poe2-corner);
+  box-shadow: var(--poe2-shadow-off);
+  color: transparent;
+  transition:
+    background-color var(--poe2-quick),
+    color var(--poe2-quick);
+}
+.poe2 .ll-mark:hover {
+  background: var(--poe2-raised);
+  color: var(--poe2-text);
+}
+.poe2 .ll-mark[aria-checked='true'] {
+  box-shadow: none;
+  color: var(--poe2-gain);
+}
+/* The next step: the one ember of the list. */
+.poe2 .ll-mark[data-now] {
+  gap: var(--poe2-space-1);
+  width: auto;
+  padding: 0 var(--poe2-space-3);
+  border-radius: var(--poe2-cut);
+  corner-shape: bevel;
+  background: var(--poe2-accent);
+  box-shadow: none;
+  color: var(--poe2-ink);
+  font: var(--poe2-letter-2);
+  font-weight: 600;
+}
+.poe2 .ll-mark[data-now]:hover {
+  background: var(--poe2-accent-hover);
+}
+.poe2 .ll-row[data-state='done'] :is(.ll-name, .lv-note, .ll-why, .ll-level) {
+  color: var(--poe2-quiet);
+}
+.poe2 .ll-row[data-state='done'] > .lv-picture {
+  opacity: 0.6;
+}
+.poe2 .ll-row[data-state='now'] {
+  --picture: calc(var(--poe2-unit) * 4);
+  padding: var(--poe2-space-2);
+  background: radial-gradient(ellipse at 0 50%, var(--poe2-leather), var(--poe2-leather-edge) 82%);
+}
+.poe2 .ll-row[data-state='now'] .ll-name > b {
+  font: var(--poe2-title-2);
+  letter-spacing: var(--poe2-title-tight);
+}
+
+/* The supports stand under their skill, a step to the right. */
+.poe2 :is(.ll-skill > .ll-rows + .ll-rows, .ll-has + .ll-rows) {
+  margin-left: calc(var(--poe2-unit) * 2);
+  padding-left: var(--poe2-space-3);
+  border-left: 1px solid var(--poe2-line);
+}
+.poe2 :is(.ll-skill > .ll-rows + .ll-rows, .ll-has + .ll-rows) > .ll-row:not([data-state='now']) {
+  --picture: calc(var(--poe2-unit) * 2.25);
+  min-height: calc(var(--poe2-unit) * 3);
+}
+.poe2 .ll-has {
+  display: flex;
+  align-items: center;
+  gap: var(--poe2-space-3);
+  min-height: calc(var(--poe2-unit) * 3.75);
+  padding: var(--poe2-space-1);
+}
+.poe2 .ll-has > .gem-stone {
+  width: calc(var(--poe2-unit) * 2.75);
+  height: calc(var(--poe2-unit) * 2.75);
+}
+.poe2 .ll-has b {
+  font-weight: 600;
+}
+.poe2 .ll-has small {
+  display: block;
+  color: var(--poe2-muted);
+  font: var(--poe2-letter-1);
+}
+.poe2 .ll-gems {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--poe2-space-1) var(--poe2-space-3);
+  margin: 0;
+  padding-inline: var(--poe2-space-1);
+  color: var(--poe2-muted);
+}
+.poe2 .ll-gems > span:first-child {
+  color: var(--poe2-quiet);
+}
+.poe2 .ll-gem {
+  display: flex;
+  align-items: center;
+  gap: var(--poe2-space-1);
+}
+.poe2 .ll-gem > .gem-stone {
+  width: calc(var(--poe2-unit) * 1.75);
+  height: calc(var(--poe2-unit) * 1.75);
+}
+.poe2 .ll-unknown {
+  margin: var(--poe2-space-3) 0 0;
+  color: var(--poe2-quiet);
+}
+
+@container panel (max-width: 860px) {
+  .poe2 .ll-group {
+    grid-template-columns: minmax(0, 1fr);
+    margin-top: var(--poe2-space-3);
+  }
+  .poe2 .ll-group > h3 {
+    position: static;
+    min-height: 0;
+  }
+  .poe2 .ll-row {
+    gap: var(--poe2-space-2);
+  }
+  .poe2 .ll-swap {
+    gap: var(--poe2-space-3);
+  }
+}
+/* A swap with its reason, where the list has no room: one line of each, the rest a press away. */
+@media (max-height: 700px) {
+  .poe2 .ll-row[data-state='now']:has(.ll-out):has(.ll-why > span) {
+    padding-block: var(--poe2-space-1);
+  }
+  .poe2 .ll-row[data-state='now']:has(.ll-out):has(.ll-why > span) :is(.lv-note, .ll-why > span) {
+    -webkit-line-clamp: 1;
+  }
+}
+/* The conversation was made wide: the name of the list is only heard, and the acts slide. */
+@container panel (max-width: 640px) {
+  .poe2 .ll-top h1 {
+    position: absolute;
+    clip-path: inset(50%);
+  }
+  .poe2 .ll-top > header {
+    flex-wrap: wrap;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .poe2 :is(.ll-fold > .icon, .ll-mark) {
+    transition: none;
+  }
+}

@@ -20,7 +20,7 @@ export function AtlasPlace(): React.JSX.Element {
           {t('atlas')}
         </button>
         <button type="button" aria-pressed="true">
-          <Icon name="otherWay" size={18} inherit />
+          <Icon name="way" size={18} inherit />
           {t('levelEndgame')}
         </button>
       </div>

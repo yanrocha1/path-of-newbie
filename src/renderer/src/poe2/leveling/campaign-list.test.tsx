@@ -79,12 +79,12 @@ it('keeps one mark for the list, the road and Playing', async () => {
   expect(document.querySelector(row('g1'))?.getAttribute('data-state')).toBe('done')
   expect(playing.result.current?.road?.id).toBe('bonus/a1-frio')
 
-  await press('[data-view="road"]')
+  await press('.po-choice label:nth-of-type(1) input')
   expect(document.querySelector('.lv-stop[data-step="g1"]')?.getAttribute('data-kind')).toBe('done')
-  await press('.lv-do .primary')
+  await press('.lv-did')
   expect(playing.result.current?.road?.id).toBe('s1')
 
-  await press('[data-view="list"]')
+  await press('.po-choice label:nth-of-type(2) input')
   expect(document.querySelector(row('bonus/a1-frio'))?.getAttribute('data-state')).toBe('done')
   await press(`${row('g1')} .ll-mark`)
   expect(document.querySelector(row('g1'))?.getAttribute('data-state')).toBe('now')
@@ -143,7 +143,7 @@ it('opens on the road the first time, and remembers the list', async () => {
   usePoe2Preferences.setState({ levelingView: 'road' })
   await open({})
   expect(document.querySelector('.lv-road')).not.toBeNull()
-  await press('[data-view="list"]')
+  await press('.po-choice label:nth-of-type(2) input')
   expect(document.querySelector('.lv-list')).not.toBeNull()
   // As when the app opens again.
   const saved = Object.keys(localStorage).map((key) => localStorage.getItem(key))

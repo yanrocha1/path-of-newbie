@@ -2,7 +2,8 @@ import { useMemo, useRef, useState } from 'react'
 import type { LevelingActId, LevelingPlan } from '../../../../shared/poe2/leveling'
 import { useText } from '../i18n/use-text'
 import { useOpens } from '../motion/use-opens'
-import { Icon } from '../shell/Icon'
+import { Button } from '../system/Button'
+import { Titled } from '../system/Titled'
 import { ActsLine } from './ActsLine'
 import { useLeveling } from './leveling-store'
 import { listedPlan, piecesLeaving } from './list-plan'
@@ -14,16 +15,18 @@ import { SpoilerState } from './SpoilerState'
 import { useLevelingWords } from './step-words'
 import { useListPlace } from './use-list-place'
 import { ViewSwitch } from './ViewSwitch'
+import './leveling-list-look.css'
 
 function BackToNow({ onBack }: { onBack: () => void }): React.JSX.Element {
   const { t } = useText()
-  const button = useRef<HTMLButtonElement>(null)
+  const button = useRef<HTMLSpanElement>(null)
   useOpens(button)
   return (
-    <button ref={button} type="button" className="action ll-back" onClick={onBack}>
-      <Icon name="target" size={16} inherit />
-      {t('levelBackNow')}
-    </button>
+    <span ref={button}>
+      <Button className="ll-back" symbol="target" onClick={onBack}>
+        {t('levelBackNow')}
+      </Button>
+    </span>
   )
 }
 
@@ -63,12 +66,14 @@ export function CampaignList({ plan }: { plan: LevelingPlan }): React.JSX.Elemen
   return (
     <div className="lv-list">
       <div className="ll-top">
-        <div className="title-line">
-          <h1 className="eyebrow">{t('levelEmpty')}</h1>
+        <header>
+          <h1>
+            <Titled>{t('levelEmpty')}</Titled>
+          </h1>
+          {isAway ? <BackToNow onBack={goBack} /> : null}
           <SpoilerState />
           <ViewSwitch />
-          {isAway ? <BackToNow onBack={goBack} /> : null}
-        </div>
+        </header>
         <ActsLine
           acts={plan.acts}
           home={home}

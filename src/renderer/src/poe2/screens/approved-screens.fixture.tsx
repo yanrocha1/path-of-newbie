@@ -6,20 +6,23 @@ import { scene } from '../chat/ChatPanel.fixture'
 import { showGearOf } from '../build/gear-view'
 import { Full, pause, type Story } from '../playing/pretend-app.fixture-data'
 import { Poe2Shell } from '../shell/Poe2Shell'
+import { showImprove, tellAllKnown } from './approved-improve.fixture-data'
 import {
   APPROVED,
   APPROVED_BOT,
   APPROVED_MAIN,
   showApproved,
+  showApprovedRoad,
   tellApproved
 } from './approved-screens.fixture-data'
 
 const approved = (
   story: Story,
-  whose: 'own' | 'goal' = 'own'
+  whose: 'own' | 'goal' = 'own',
+  showStory = showApproved
 ): ReturnType<typeof defineFixture> => {
   const show = (): void => {
-    showApproved(story)
+    showStory(story)
     showGearOf(whose)
   }
   return defineFixture({
@@ -59,7 +62,7 @@ const SAID = {
     ['ai', 'The **ring**. It costs less.']
   ]
 } as const
-const talking = (language: 'pt' | 'en', tab: 'playing' | 'build' = 'playing') =>
+const talking = (language: 'pt' | 'en', tab: 'playing' | 'build' | 'shop' = 'playing') =>
   scene({
     language,
     tab,
@@ -69,6 +72,9 @@ const talking = (language: 'pt' | 'en', tab: 'playing' | 'build' = 'playing') =>
     own: { ...APPROVED_BOT, chatOpen: true },
     after: async () => {
       tellApproved()
+      if (tab === 'shop') {
+        tellAllKnown()
+      }
       await pause()
       await pause()
     }
@@ -83,4 +89,10 @@ export const build = approved({ tab: 'build' })
 export const buildEnglish = approved({ tab: 'build', language: 'en' })
 export const buildGoal = approved({ tab: 'build' }, 'goal')
 export const buildGoalEnglish = approved({ tab: 'build', language: 'en' }, 'goal')
+export const leveling = approved({}, 'own', showApprovedRoad)
+export const levelingEnglish = approved({ language: 'en' }, 'own', showApprovedRoad)
+export const improve = approved({}, 'own', showImprove)
+export const improveEnglish = approved({ language: 'en' }, 'own', showImprove)
+export const improveWithoutAi = approved({ withoutAi: true }, 'own', showImprove)
+export const improveWithChat = talking('pt', 'shop')
 export const buildWithChat = talking('pt', 'build')

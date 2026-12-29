@@ -30,7 +30,7 @@ Situação da versão 0.10.2, em dezembro de 2026.
 - **Ctrl+C num item do jogo:** do que se veste, o app diz se serve para a build; do resto, o que é, o que faz e quanto vale, mesmo sem build. A pessoa desliga em Ajustes > Geral. Os copiados podem ser comparados numa lista.
 - **Joias da árvore:** a pessoa diz qual joia está em qual encaixe, e as contas passam a usar as dela.
 - **O que falta na build:** atributos, Spirit, resistências e lugares vazios, na Build. Avisa quando o arquivo pode não contar as recompensas da campanha.
-- **Compras:** a pessoa diz quanto tem, e a IA monta na aba o que comprar por bloco de nível, uma peça por lugar, sem quebrar as resistências.
+- **O que melhorar:** a pessoa diz quanto tem, e a IA monta na aba o que comprar por bloco de nível, uma peça por lugar, sem quebrar as resistências.
 - **Atualizei meus itens:** a IA responde com antes e agora, o pior problema e um passo.
 - Mais de uma conta por IA, com o limite de cada uma e a troca pela pessoa.
 - Navegador dentro do app. O site oficial de trocas abre sempre no navegador da pessoa, fora do app.
@@ -42,7 +42,7 @@ Situação da versão 0.10.2, em dezembro de 2026.
 ## Falta
 
 - **Provar no Windows, com o jogo, o site de trocas e as contas de verdade.** A lista inteira, em ordem, está no [roteiro de prova](provas/090-roteiro-windows.md).
-- A lista de Compras e o conjunto com uma IA de verdade, e ver como o site responde quando um item já vendeu ([Compras](COMPRAS.md)).
+- A lista de O que melhorar e o conjunto com uma IA de verdade, e ver como o site responde quando um item já vendeu ([O que melhorar](COMPRAS.md)).
 - Levar para as telas, sem IA, mais do que hoje só a conversa responde.
 - Polimento: animações leves e textos.
 

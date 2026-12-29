@@ -26,7 +26,9 @@ const SCREENS = {
   },
   arvore: { page: 'map-room/map-rooms:tree', approved: 'arvore' },
   'arvore-perto': { page: 'map-room/map-rooms:tree', approved: 'arvore', closer: 3 },
-  atlas: { page: 'map-room/map-rooms:atlas', approved: 'atlas' }
+  atlas: { page: 'map-room/map-rooms:atlas', approved: 'atlas' },
+  leveling: { page: 'screens/approved-screens:leveling', approved: 'leveling' },
+  melhorar: { page: 'screens/approved-screens:improve', approved: 'melhorar' }
 }
 const MOST_BYTES = 250_000
 

@@ -71,7 +71,11 @@ function isFound({ dps, pdps, mods }: Ad, { stats, filters }: TradeQuery): boole
     ) &&
     stats.every((group) => {
       const met = group.filters.filter(({ id, value }) =>
-        mods.some((line) => idsOf(line).includes(id) && mean(line) >= ((value as { min?: number } | undefined)?.min ?? -Infinity))
+        mods.some(
+          (line) =>
+            idsOf(line).includes(id) &&
+            mean(line) >= ((value as { min?: number } | undefined)?.min ?? -Infinity)
+        )
       )
       return met.length >= (group.type === 'count' ? group.value!.min! : group.filters.length)
     })

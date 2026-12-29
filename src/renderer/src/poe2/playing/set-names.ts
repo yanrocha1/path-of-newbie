@@ -18,6 +18,8 @@ const touches = (one: Box, other: Box): boolean =>
   one.y + one.height + APART > other.y
 
 const STEP = 16
+/** In a small window, where no wider place is left. */
+const TIGHT = { edge: 2, step: 4 }
 /** Farther than this from every point of its set, nobody can tell whose name it is. */
 const FAR = 110
 
@@ -26,12 +28,14 @@ function nearestFree(props: {
   from: Box
   seen: Part
   isFree: (box: Box) => boolean
+  edge?: number
+  step?: number
 }): Box | undefined {
-  const { from, seen, isFree } = props
+  const { from, seen, isFree, edge = GAP, step = STEP } = props
   let best: Box | undefined
   let least = Infinity
-  for (let y = seen.top + GAP; y <= seen.bottom - from.height - GAP; y += STEP) {
-    for (let x = seen.left + GAP; x <= seen.right - from.width - GAP; x += STEP) {
+  for (let y = seen.top + edge; y <= seen.bottom - from.height - edge; y += step) {
+    for (let x = seen.left + edge; x <= seen.right - from.width - edge; x += step) {
       const far = Math.hypot(x - from.x, y - from.y)
       const box = { ...from, x, y }
       if (far < least && isFree(box)) {
@@ -91,6 +95,8 @@ type View = {
   now: Camera
   size: Size
   room: Room
+  /** The one to take now, which no name covers. */
+  next: TreePoint | undefined
   /** The other words of the map. */
   taken: readonly WordBox[]
   /** Half of a point as it is drawn, in pixels. */
@@ -146,6 +152,7 @@ export class SetNames {
             ]
           : []
       ),
+      ...spots.filter((_, of) => points[of]!.node.id === view.next?.node.id),
       ...view.taken.map(({ x, y, halfWide, halfTall }) => ({
         x: x - halfWide,
         y: y - halfTall,
@@ -195,6 +202,7 @@ export class SetNames {
           nearestFree({ from: inside[0]!, seen, isFree }) ??
           // With no room between the points: over one of them, never over what is pressed or read.
           nearestFree({ from: inside[0]!, seen, isFree: isClear }) ??
+          nearestFree({ from: inside[0]!, seen, isFree: isClear, ...TIGHT }) ??
           inside.at(-1)!
         // Points under the numbers or the pieces pull the name to where nobody sees them.
         const inSight = own.filter(

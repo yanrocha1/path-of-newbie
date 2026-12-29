@@ -144,7 +144,8 @@ const NOTHING_OVER: Room = {
 }
 
 function overMap(whole: DOMRect, room: Element | null, what: string): Part | null {
-  const box = room?.querySelector(what)?.getBoundingClientRect()
+  const found = room?.querySelector(what)
+  const box = found?.getBoundingClientRect()
   const isOver =
     box &&
     box.width > 0 &&
@@ -157,7 +158,8 @@ function overMap(whole: DOMRect, room: Element | null, what: string): Part | nul
         left: box.left - whole.left,
         top: box.top - whole.top,
         right: box.right - whole.left,
-        bottom: box.bottom - whole.top
+        // In a low window the words go on past the end of their box.
+        bottom: Math.max(box.bottom, box.top + (found?.scrollHeight ?? 0)) - whole.top
       }
     : null
 }
@@ -244,7 +246,7 @@ export function useUncovered(
     for (const one of [
       place,
       notice,
-      ...(room?.querySelectorAll('.pl-top, .pl-side, .pl-gear, .pl-tools') ?? [])
+      ...(room?.querySelectorAll('.pl-top, .pl-top > *, .pl-side, .pl-gear, .pl-tools') ?? [])
     ]) {
       if (one) {
         observer.observe(one)

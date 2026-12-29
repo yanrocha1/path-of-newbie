@@ -96,8 +96,13 @@
 .poe2 .shell.talking > .shell-top .brand {
   flex-basis: max(
     var(--poe2-unit) * 25.375,
-    var(--shell-bar) + var(--poe2-chat-width, 300px) - var(--poe2-unit) * 0.125
+    var(--shell-bar) + var(--poe2-list-width, 0px) + var(--poe2-chat-width, 300px) -
+      var(--poe2-unit) * 0.125
   );
+}
+/* With no room beside the conversation the screens begin over it: no line runs through their names. */
+.poe2 .shell-top[data-over-chat] {
+  background: var(--poe2-chat-background);
 }
 .poe2 .shell-top .brand > .po-drawing {
   width: calc(var(--poe2-unit) * 2.625);

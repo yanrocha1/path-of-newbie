@@ -189,6 +189,13 @@
   .poe2 .build-card[data-current] dl {
     grid-template-columns: repeat(2, minmax(0, auto));
   }
+  .poe2 .build-card dd {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow-wrap: anywhere;
+    white-space: normal;
+  }
   /* Their names stay in the hint and for who listens. */
   .poe2 .build-card[data-current] .build-tools span {
     display: none;

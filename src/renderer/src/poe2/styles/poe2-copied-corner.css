@@ -35,6 +35,83 @@
 .poe2 main:has(.bd-compare) > .copied-corner .copied-brief > footer {
   align-content: center;
 }
+/* What does not fit between the name and the numbers is left out, a little more at each step
+   (copied-item/use-room-in-head.ts), and is one press away in the conversation. */
+.poe2 .copied-corner .copied-whole {
+  display: none;
+  flex: none;
+  min-height: 34px;
+  padding: 0 var(--poe2-space-1);
+  color: var(--poe2-muted);
+  font: var(--poe2-letter-2);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.poe2 .copied-corner .copied-whole:hover {
+  color: var(--poe2-text);
+}
+.poe2 main:has(.bd-compare) > .copied-corner .copied-told {
+  display: grid;
+}
+.poe2 main:has(.bd-compare) > .copied-corner[data-out] {
+  & .copied-brief {
+    grid-template-columns: minmax(0, 1fr) fit-content(45%);
+  }
+  /* No wider than its words, or the price would break. */
+  & .copied-brief > footer {
+    flex-flow: column;
+    align-items: stretch;
+    justify-content: center;
+  }
+  & .copied-brief > footer > * {
+    flex: none;
+  }
+  & .copied-whole {
+    display: block;
+  }
+  &[data-out~='wear'] .copied-brief > footer > :not(p, .copied-search),
+  &[data-out~='worse'] .copied-brief > footer > p,
+  &[data-out~='search'] .copied-search,
+  &[data-out~='settle'] .copied-settle,
+  &[data-out~='text'] .copied-answer > p,
+  &[data-out~='last'] .copied-last,
+  &[data-out~='coins'] .value-coins,
+  &[data-out~='told'] .copied-told {
+    display: none;
+  }
+  &[data-out~='wear'][data-out~='worse'][data-out~='search'] {
+    & .copied-brief > footer {
+      display: none;
+    }
+    & .copied-found {
+      grid-column: 1 / -1;
+    }
+  }
+}
+.poe2 main:has(.bd-compare) > .copied-corner[data-tight] {
+  & .copied-brief > header {
+    padding-block: var(--poe2-space-1) 0;
+  }
+  & .copied-answer {
+    padding-block: var(--poe2-space-1);
+  }
+  & .copied-whole {
+    min-height: 28px;
+  }
+  & .copied-image {
+    width: 28px;
+    height: 28px;
+  }
+  & .copied-name > small {
+    display: none;
+  }
+  & .copied-brief > footer {
+    gap: var(--poe2-space-1);
+    margin-left: 0;
+    padding-block: var(--poe2-space-1);
+  }
+}
 /* Beside the column of the Tree and of the Atlas and the buttons of the map, and over the strip. The
    sizes are those of map-room.css, where in a tall window the column goes under the map. */
 @media (min-aspect-ratio: 1/1) {

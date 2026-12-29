@@ -299,8 +299,15 @@ function sayAnswer(result: CopiedResult, sale: ItemSale, texts: Poe2Texts): Copi
 export const sayLooking = ({ soon }: Pick<CopiedItemCard, 'soon'>, { t }: Poe2Texts): string =>
   soon ? t('copiedComparing', { name: shortName(soon.against) }) : t('copiedLooking')
 
-export const sayMoreWorse = (many: number, { t }: Poe2Texts): string | null =>
-  many === 0 ? null : many === 1 ? t('copiedOneMoreWorse') : t('copiedMoreWorse', { n: many })
+/** `isAll`: none of them is on the screen, so there is nothing for these to be added to. */
+export function sayMoreWorse(many: number, { t }: Poe2Texts, isAll = false): string | null {
+  if (many === 0) {
+    return null
+  }
+  return many === 1
+    ? t(isAll ? 'copiedOneWorse' : 'copiedOneMoreWorse')
+    : t(isAll ? 'copiedAllWorse' : 'copiedMoreWorse', { n: many })
+}
 
 /** What has to be known before trusting the answer; never more than what applies. */
 export function copiedNotes(card: MeasuredCard, texts: Poe2Texts): string[] {

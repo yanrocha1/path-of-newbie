@@ -129,6 +129,8 @@ export type Room = {
   readonly tools: Part | null
   /** The pieces alone: above them, over the painting, the map is in sight too. */
   readonly pieces: Part | null
+  /** Where the painting is dark enough to hide what is under it. */
+  readonly painting: Part | null
   readonly isBeside: boolean
 }
 const NOTHING_OVER: Room = {
@@ -137,6 +139,7 @@ const NOTHING_OVER: Room = {
   words: null,
   tools: null,
   pieces: null,
+  painting: null,
   isBeside: false
 }
 
@@ -158,6 +161,14 @@ function overMap(whole: DOMRect, room: Element | null, what: string): Part | nul
       }
     : null
 }
+
+/** Without the edges that fade in playing-look-wide.css. */
+const paintedOf = ({ left, top, right, bottom }: Part): Part => ({
+  left: left + (right - left) * 0.55,
+  top: top + (bottom - top) * 0.05,
+  right,
+  bottom: bottom - (bottom - top) * 0.1
+})
 
 /** The least that is not the edge of something pressed. */
 const AROUND = 12
@@ -192,6 +203,8 @@ export function useUncovered(
         right: (side?.left ?? whole.width) - AROUND,
         bottom: (numbers?.top ?? all.bottom) - AROUND
       }
+      const art = overMap(whole, room, '.class-art')
+      const painting = art && paintedOf(art)
       const over = notice?.getBoundingClientRect()
       const free = over
         ? besideOf(seen ?? all, {
@@ -211,6 +224,7 @@ export function useUncovered(
         words,
         tools,
         pieces,
+        painting,
         isBeside: over !== undefined || (!seen && free !== null)
       }
       setNow((before) =>
@@ -219,6 +233,7 @@ export function useUncovered(
         isSame(before.words, words) &&
         isSame(before.tools, tools) &&
         isSame(before.pieces, pieces) &&
+        isSame(before.painting, painting) &&
         before.isBeside === next.isBeside
           ? before
           : next

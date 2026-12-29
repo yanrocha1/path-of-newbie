@@ -291,7 +291,6 @@ export function treesForgotten(
 /** Always later than every change before: the last route chosen is told by its time alone. */
 export function nextMoment(atlases: Readonly<Record<string, { readonly at?: string }>>): string {
   const last = Math.max(0, ...Object.values(atlases).map(({ at }) => Date.parse(at ?? '') || 0))
-  const now = Date.now()
-  // A clock put back by hours is not followed forever.
-  return new Date(last >= now && last - now < 1000 ? last + 1 : now).toISOString()
+  // Also with the clock of the computer put back, by a millisecond or by days.
+  return new Date(Math.max(Date.now(), last + 1)).toISOString()
 }

@@ -14,6 +14,8 @@ export const useCopiedItem = create<{
   state: CopiedItemState | null
   /** The card whose answer the person already had in front of them. */
   seen: string | null
+  /** All of its answer was asked for, and the conversation opens with it. */
+  readonly asked?: string | null
 }>(() => ({ state: null, seen: null }))
 
 let asked = 0

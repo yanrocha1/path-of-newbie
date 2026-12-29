@@ -1,100 +1,17 @@
 import { drawLight } from '../tree/draw-light'
 import { drawMarks, drawNextPoint, drawTree, type TreeMarks } from '../tree/draw-tree'
-import { fit, type Camera, type Size } from '../tree/tree-camera'
-import type { TreeScene } from '../tree/tree-scene'
-
-type Seen = {
-  readonly scene: TreeScene
-  readonly camera: Camera
-  readonly size: Size
-  /** Which of the game's drawings had arrived. */
-  readonly art: number
-}
-type Copy = Seen & {
-  readonly canvas: HTMLCanvasElement
-  /** The light of the sets, apart: that of the next point goes between it and the tree. */
-  readonly light: HTMLCanvasElement
-  /** The tree went over that light: on the move there is time for one picture, not for two. */
-  isJoined: boolean
-}
+import type { Camera, Size } from '../tree/tree-camera'
+import { Making, type Copy, type Seen } from './tree-copy'
 
 /** Beyond this the copy is too soft, or too small, even on the way. */
 const MOST_ZOOM = 3
-/** With nothing moving for this long, the tree is drawn again, sharp. */
-const STOPPED_MS = 120
-const WHOLE: Size = { width: 1600, height: 1600 }
-const NO_MARKS: TreeMarks = { chosen: null, under: null, isUnlit: true }
-/** The tree is drawn in strips, one at each frame, so that no frame waits for all of it. */
-const STRIPS = 18
-const STRIPS_A_FRAME = 1
-
-const pixelsOf = (side: number): number => Math.round(side * (window.devicePixelRatio || 1))
-
-function sized(old: HTMLCanvasElement | undefined, width: number, height: number) {
-  const canvas = old ?? document.createElement('canvas')
-  if (canvas.width !== width || canvas.height !== height) {
-    canvas.width = width
-    canvas.height = height
-  }
-  return canvas
-}
-
-/** A copy on its way, apart from the one on the screen. */
-class Making {
-  private readonly canvas: HTMLCanvasElement
-  private readonly light: HTMLCanvasElement
-  private readonly strip = document.createElement('canvas')
-  private done = 0
-
-  constructor(
-    readonly seen: Seen,
-    spare: Copy | null
-  ) {
-    const [width, height] = [pixelsOf(seen.size.width), pixelsOf(seen.size.height)]
-    this.canvas = sized(spare?.canvas, width, height)
-    this.light = sized(spare?.light, width, height)
-  }
-
-  /** The copy, once the last strip is in it. */
-  go(strips: number): Copy | null {
-    for (let count = 0; count < strips && this.done < STRIPS; count += 1) {
-      this.drawStrip(this.done)
-      this.done += 1
-    }
-    const { seen, canvas, light } = this
-    return this.done < STRIPS ? null : { ...seen, canvas, light, isJoined: false }
-  }
-
-  private drawStrip(at: number): void {
-    const { seen, canvas, light, strip } = this
-    const { camera, size } = seen
-    const density = window.devicePixelRatio || 1
-    // In whole pixels, or a line would show between two of them.
-    const top = Math.round((canvas.height * at) / STRIPS)
-    const tall = Math.round((canvas.height * (at + 1)) / STRIPS) - top
-    sized(strip, canvas.width, tall)
-    const pen = strip.getContext('2d')
-    if (!pen || tall === 0) {
-      return
-    }
-    const part: Size = { width: size.width, height: tall / density }
-    const middle = (top + tall / 2) / density - size.height / 2
-    const from: Camera = { ...camera, y: camera.y + middle / camera.scale }
-    const keep = (into: HTMLCanvasElement): void => {
-      const context = into.getContext('2d')
-      context?.setTransform(1, 0, 0, 1, 0, 0)
-      context?.clearRect(0, top, into.width, tall)
-      context?.drawImage(strip, 0, top)
-    }
-    drawTree(pen, seen.scene, from, part, NO_MARKS)
-    keep(canvas)
-    pen.setTransform(density, 0, 0, density, 0, 0)
-    pen.clearRect(0, 0, part.width, part.height)
-    pen.imageSmoothingQuality = 'medium'
-    drawLight(pen, seen.scene, { camera: from, size: part })
-    keep(light)
-  }
-}
+/** Once nobody asks to go elsewhere for this long, the tree is drawn again, sharp: where the map is
+ *  going to stop, so that it is ready when it does. */
+const STOPPED_MS = 70
+const ART_QUIET_MS = 300
+const MOST_HELD_MS = 800
+/** The whole tree is drawn just large enough for its points to have their icons, not dots. */
+const WHOLE_SCALE = 0.078
 
 function join(copy: Copy): HTMLCanvasElement {
   const context = copy.isJoined ? null : copy.light.getContext('2d')
@@ -106,11 +23,27 @@ function join(copy: Copy): HTMLCanvasElement {
   return copy.light
 }
 
-const isSameView = (a: Seen, b: Seen): boolean =>
-  a.camera.x === b.camera.x &&
-  a.camera.y === b.camera.y &&
-  a.camera.scale === b.camera.scale &&
-  a.size === b.size
+/** The end of a way is worked out before it is walked, and comes out a hair apart. */
+const isSameView = (a: Seen, b: Pick<Seen, 'camera' | 'size'>): boolean =>
+  a.size === b.size &&
+  Math.abs(a.camera.scale / b.camera.scale - 1) < 1e-5 &&
+  Math.hypot(a.camera.x - b.camera.x, a.camera.y - b.camera.y) * b.camera.scale < 0.02
+
+function wholeOf(seen: Seen): Seen {
+  const { minX, minY, maxX, maxY } = seen.scene.all
+  const side = Math.ceil(Math.max(maxX - minX, maxY - minY) * WHOLE_SCALE)
+  const size: Size = { width: side, height: side }
+  return {
+    ...seen,
+    size,
+    camera: { x: (minX + maxX) / 2, y: (minY + maxY) / 2, scale: WHOLE_SCALE }
+  }
+}
+
+const isOf = (a: Seen, b: Seen): boolean => a.scene === b.scene && a.art === b.art
+
+const isSameTree = ({ all: a }: Seen['scene'], { all: b }: Seen['scene']): boolean =>
+  a.minX === b.minX && a.minY === b.minY && a.maxX === b.maxX && a.maxY === b.maxY
 
 type Place = readonly [x: number, y: number, width: number, height: number]
 
@@ -129,22 +62,38 @@ function placeOf(copy: Copy, { camera, size }: Seen): Place {
  *  light are drawn every time, for they do not grow with the tree. */
 export class TreePicture {
   private near: Copy | null = null
+  /** Of where the map will stop, until it is there. */
+  private ready: Copy | null = null
   private whole: Copy | null = null
-  private making: { of: 'near' | 'whole'; work: Making } | null = null
+  private making: { of: 'near' | 'ready'; work: Making } | null = null
+  private makingWhole: Making | null = null
   /** The canvases of the last `near`, for the next one. */
   private spare: Copy | null = null
-  private last: Seen | null = null
-  private movedAt = -Infinity
+  private end: Seen | null = null
+  private askedAt = -Infinity
+  private artAt = -Infinity
+  private shownAt = performance.now()
   private waiting = 0
 
-  /** `again` asks for another frame, while there is more to draw. */
-  draw(context: CanvasRenderingContext2D, seen: Seen, marks: TreeMarks, again: () => void): void {
+  /** `end`: where the map is going to stop. `again` asks for another frame, while there is more to
+   *  draw. */
+  draw(
+    context: CanvasRenderingContext2D,
+    seen: Seen,
+    end: Camera,
+    marks: TreeMarks,
+    again: () => void
+  ): void {
     const { scene, camera, size } = seen
     clearTimeout(this.waiting)
-    if (this.last && !isSameView(this.last, seen)) {
-      this.movedAt = performance.now()
+    const last: Seen = { ...seen, camera: end }
+    if (this.end && !isSameView(this.end, last)) {
+      this.askedAt = performance.now()
     }
-    this.last = seen
+    if (this.end?.art !== last.art) {
+      this.artAt = performance.now()
+    }
+    this.end = last
     if (marks.light) {
       drawTree(context, scene, camera, size, marks)
       return
@@ -152,58 +101,119 @@ export class TreePicture {
     if (this.near?.scene !== scene) {
       // Another tree cannot wait: it answers what the person has just done.
       this.making = null
-      this.near = new Making(seen, this.near).go(STRIPS)
+      this.ready = null
+      this.near = new Making(seen, this.near).goToEnd()
     }
-    this.goOn(seen, again)
-    if (!this.near) {
-      return
+    this.goOn(last, again)
+    if (this.ready && isSameView(this.ready, seen)) {
+      this.spare = this.near
+      this.near = this.ready
+      this.ready = null
+      this.shownAt = performance.now()
     }
     this.compose(context, seen, marks, this.near)
   }
 
-  /** What is still to be drawn: a little of it now, or the wait until nothing moves. */
-  private goOn(seen: Seen, again: () => void): void {
-    this.making ??= this.nextToMake(seen)
+  /** What is still to be drawn: a little of it now, or the wait until nobody asks for more. What is
+   *  looked at goes before the whole tree. */
+  private goOn(end: Seen, again: () => void): void {
+    this.leaveOld(end)
+    this.making ??= this.nextToMake(end)
+    this.makingWhole ??= this.making ? null : this.wholeToMake(end)
+    const isSharp = this.isSharp(end)
     if (this.making) {
       const { of, work } = this.making
-      const made = work.seen.scene === seen.scene ? work.go(STRIPS_A_FRAME) : null
-      if (made && of === 'near') {
-        this.spare = this.near
-        this.near = made
-      } else if (made) {
-        this.whole = made
-      }
-      if (made || work.seen.scene !== seen.scene) {
+      const made = work.go(end.art, this.isStill(), this.isWaitingArt(end))
+      if (made) {
         this.making = null
+        if (of === 'near') {
+          this.spare = this.near
+        }
+        this[of] = made
       }
       again()
-    } else if (!this.isSharp(seen) || this.whole?.art !== seen.art) {
-      const left = STOPPED_MS - (performance.now() - this.movedAt)
-      this.waiting = window.setTimeout(again, Math.max(left, 0))
+    } else if (this.makingWhole) {
+      const made = this.makingWhole.go(end.art, this.isStill())
+      if (made) {
+        this.whole = made
+        this.makingWhole = null
+      }
+      again()
+    } else if (!isSharp || !this.isWholeNew(end)) {
+      const now = performance.now()
+      const left = STOPPED_MS - (now - this.askedAt)
+      const quiet = isSharp ? ART_QUIET_MS - (now - this.artAt) : 0
+      this.waiting = window.setTimeout(again, Math.max(left, quiet, 0))
     }
   }
 
-  private isSharp(seen: Seen): boolean {
+  /** What was for a place where the map no longer stops. */
+  private leaveOld(end: Seen): void {
+    const { making, makingWhole, ready } = this
+    if (makingWhole && !isOf(makingWhole.seen, end)) {
+      this.makingWhole = null
+    }
+    if (making && making.work.seen.scene !== end.scene) {
+      this.making = null
+    } else if (making?.of === 'ready' && !isSameView(making.work.seen, end)) {
+      this.spare = making.work.copy()
+      this.making = null
+    }
+    if (ready && !isSameView(ready, end)) {
+      this.spare = ready
+      this.ready = null
+    }
+  }
+
+  private isStill(): boolean {
+    return performance.now() - this.askedAt >= STOPPED_MS
+  }
+
+  private isSharp(end: Seen): boolean {
+    return [this.near, this.ready].some((copy) => copy !== null && this.isInPlace(copy, end))
+  }
+
+  /** The same place is on the screen, without the last drawings of the game. */
+  private isOld(end: Seen): boolean {
     const { near } = this
-    return near !== null && isSameView(near, seen) && !near.isJoined && near.art === seen.art
+    return near !== null && this.isInPlace(near, end) && !near.work.isOfArt(end.art)
   }
 
-  private nextToMake(seen: Seen): { of: 'near' | 'whole'; work: Making } | null {
-    const { near, whole } = this
-    const isStill = performance.now() - this.movedAt >= STOPPED_MS
-    const zoomed = near ? seen.camera.scale / near.camera.scale : 1
+  /** They come one after the other: together they come in at once, unless they take long. */
+  private isWaitingArt(end: Seen): boolean {
+    return this.isOld(end) && performance.now() - this.shownAt < MOST_HELD_MS
+  }
+
+  private isInPlace(copy: Copy, end: Seen): boolean {
+    return isSameView(copy, end) && !copy.isJoined
+  }
+
+  private nextToMake(end: Seen): TreePicture['making'] {
+    const { near } = this
+    const isStill = this.isStill()
+    const zoomed = near ? end.camera.scale / near.camera.scale : 1
     const isFar = zoomed > MOST_ZOOM || zoomed < 1 / MOST_ZOOM
-    if (isFar || (isStill && !this.isSharp(seen))) {
-      const { spare } = this
+    if ((isFar && !isStill) || (isStill && (!this.isSharp(end) || this.isOld(end)))) {
+      const spare = this.ready ?? this.spare
       this.spare = null
-      return { of: 'near', work: new Making(seen, spare) }
-    }
-    // New drawings of the game come one after the other: they wait until nothing moves.
-    if (whole?.scene !== seen.scene || (isStill && whole.art !== seen.art)) {
-      const camera = fit(seen.scene.all, WHOLE, 0)
-      return { of: 'whole', work: new Making({ ...seen, camera, size: WHOLE }, null) }
+      this.ready = null
+      return { of: isStill ? 'ready' : 'near', work: new Making(end, spare) }
     }
     return null
+  }
+
+  private isWholeNew(end: Seen): boolean {
+    return this.whole !== null && isOf(this.whole, end)
+  }
+
+  /** The drawings of the game come one after the other, and it asks for all of them: it waits until
+   *  they stop coming, unless there is none and the map is already moving. */
+  private wholeToMake(end: Seen): Making | null {
+    const now = performance.now()
+    const isStill = this.isStill()
+    const isQuiet = now - this.artAt >= ART_QUIET_MS
+    const isWanted = isStill ? isQuiet && !this.isWholeNew(end) : this.whole?.scene !== end.scene
+    return isWanted ? new Making(wholeOf(end), null, true) : null
   }
 
   private compose(
@@ -242,7 +252,8 @@ export class TreePicture {
     const { whole } = this
     const { size } = seen
     const isAll = x <= 0 && y <= 0 && x + width >= size.width && y + height >= size.height
-    if (!isAll && whole?.scene === seen.scene) {
+    // One of before the last point is better than nothing, until the new one is ready.
+    if (!isAll && whole && isSameTree(whole.scene, seen.scene)) {
       context.drawImage(join(whole), ...placeOf(whole, seen))
       context.clearRect(...at)
     }

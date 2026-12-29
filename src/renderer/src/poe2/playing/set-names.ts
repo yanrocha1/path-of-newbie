@@ -134,7 +134,7 @@ export class SetNames {
       }
     })
     const over = [
-      ...[room.words, room.tools, room.pieces].flatMap((part): Box[] =>
+      ...[room.words, room.tools, room.pieces, room.painting].flatMap((part): Box[] =>
         part
           ? [
               {
@@ -153,9 +153,9 @@ export class SetNames {
         height: halfTall * 2
       }))
     ]
-    // Over the pieces, where the painting is, the map is in sight too.
+    // Over the pieces and beside the painting the map is in sight too.
     const open: Part = room.pieces ? { ...seen, right: size.width } : seen
-    const covered = [room.pieces, room.words].filter((part) => part !== null)
+    const covered = [room.pieces, room.words, room.painting].filter((part) => part !== null)
     const names = [...key.querySelectorAll<HTMLElement>(':scope > :is(button, span)')]
     const shown: WordBox[] = []
     names.forEach((name, at) => {

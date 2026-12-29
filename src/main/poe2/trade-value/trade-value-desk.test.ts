@@ -6,7 +6,7 @@ import type { Checkable, CopiedWorth, TradeStatFilter } from '../../../shared/po
 import { readTradeStats, readUniqueRolls } from '../../../shared/poe2/trade'
 import { ad, found, limitHeaders, openPretendSite, read } from './pretend-trade-site.test-support'
 import realAnswer from './real-trade-answer.test-fixture.json'
-import { askedToWait, freeAgain, readTradeLimits, saveTradeLimits } from './trade-limits'
+import { askedToWait, readTradeLimits, saveTradeLimits } from './trade-limits'
 import { createTradeSite, tradeSiteAddress } from './trade-site'
 import { createTradeValueDesk, KEEP_BASE_MS, KEEP_ITEM_MS, STOP_MS } from './trade-value-desk'
 import { readAsksSite, saveAsksSite } from './trade-value-setting'
@@ -500,17 +500,6 @@ it('without the internet says it failed', async () => {
 })
 
 describe('the limits', () => {
-  const headers = (state: string): Headers => new Headers(limitHeaders('search', state))
-  it('are read of every window, with room to spare', () => {
-    expect(freeAgain(headers('2:10:0,2:60:0,2:300:0'), START)).toBe(START)
-    expect(freeAgain(headers('3:10:0,3:60:0,3:300:0'), START)).toBe(START + 16_000)
-    expect(freeAgain(headers('1:10:0,9:60:0,9:300:0'), START)).toBe(START + 71_000)
-    expect(freeAgain(headers('6:10:60,6:60:0,6:300:0'), START)).toBe(START + 71_000)
-    for (const broken of ['', 'x', '1:2', ':::']) {
-      expect(freeAgain(headers(broken), START)).toBe(START)
-    }
-  })
-
   it('wait in seconds, until a date, and ten minutes when nothing is said', () => {
     const until = new Date(START + 100_000).toUTCString()
     for (const said of ['100', until]) {
@@ -519,15 +508,18 @@ describe('the limits', () => {
     expect(askedToWait(new Headers(), START)).toBe(START + 665_000)
   })
 
-  it('kept on the PC are only times', async () => {
+  it('kept on the PC are only times and counts', async () => {
     await copy(open(), ring(100, 'Secret Name'))
     const kept = JSON.parse(await readFile(join(folder, 'poe2-trade-limits.json'), 'utf8'))
     expect(Object.keys(kept).toSorted()).toEqual([
       'read',
       'search',
+      'seen',
       'stoppedUntil',
-      'unknownLeague'
+      'unknownLeague',
+      'used'
     ])
+    expect(JSON.stringify(kept)).not.toMatch(/secret|ring|life/i)
     expect(kept.unknownLeague).toBeNull()
   })
 })

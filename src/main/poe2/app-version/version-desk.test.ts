@@ -9,7 +9,9 @@ import { createUpdateDesk, type UpdateDesk } from './update-desk'
 import { createVersionDesk, FIRST_LOOK_MS, NEXT_LOOK_MS, type VersionDesk } from './version-desk'
 import { readVersionMemory, saveVersionMemory, type VersionMemory } from './version-memory'
 
-const DAY = 24 * 60 * 60_000
+const MINUTE = 60_000
+const HOUR = 60 * MINUTE
+const DAY = 24 * HOUR
 const LINK = 'https://drive.google.com/file/d/abc/view'
 const INSTALLER = 'a pretend installer'
 const file = (version: string | null, more: object = {}): string =>
@@ -80,30 +82,55 @@ afterEach(() => {
   vi.useRealTimers()
 })
 
-it('looks a little after opening, and then once a day, in however many openings', async () => {
+it('looks a little after opening, and then every hour while it is open', async () => {
   begin()
   await pass(FIRST_LOOK_MS - 1)
   expect(fetchFile).not.toHaveBeenCalled()
   await pass(1)
   expect(fetchFile).toHaveBeenCalledOnce()
   expect(await desk.get()).toMatchObject({ offer: { version: '0.4.1' }, notice: true })
-  begin()
-  await pass(DAY - 2 * FIRST_LOOK_MS)
+  await pass(HOUR - 1)
   expect(fetchFile).toHaveBeenCalledOnce()
-  await pass(2 * FIRST_LOOK_MS + NEXT_LOOK_MS)
+  await pass(1 + NEXT_LOOK_MS)
+  expect(fetchFile).toHaveBeenCalledTimes(2)
+  await pass(HOUR + NEXT_LOOK_MS)
+  expect(fetchFile).toHaveBeenCalledTimes(3)
+})
+
+it('looks at each opening, but not again within ten minutes', async () => {
+  begin()
+  await pass(FIRST_LOOK_MS)
+  begin()
+  await pass(10 * MINUTE)
+  // Opened too soon after the last question, it waits for the hour of that one.
+  expect(fetchFile).toHaveBeenCalledOnce()
+  begin()
+  await pass(FIRST_LOOK_MS)
   expect(fetchFile).toHaveBeenCalledTimes(2)
 })
 
-it('keeps quiet when it fails, and tries another day', async () => {
+it('keeps quiet when it fails, and tries again only in the next hour', async () => {
   online = null
   begin()
-  await pass(DAY / 2)
+  await pass(HOUR)
   expect(fetchFile).toHaveBeenCalledOnce()
   expect(told).toEqual([])
   online = '<html>'
-  await pass(DAY / 2 + 2 * NEXT_LOOK_MS)
+  await pass(2 * NEXT_LOOK_MS)
   expect(fetchFile).toHaveBeenCalledTimes(2)
   expect(await desk.get()).toMatchObject({ offer: null, notice: false })
+})
+
+it('asks one question at a time', async () => {
+  let give = (_text: string): void => {}
+  fetchFile.mockImplementationOnce(() => new Promise((done) => (give = done)))
+  begin()
+  await pass(FIRST_LOOK_MS)
+  const asked = desk.askNow()
+  await pass(3 * HOUR)
+  expect(fetchFile).toHaveBeenCalledOnce()
+  give(file('0.4.1'))
+  expect(await asked).toBe('new')
 })
 
 it('asks again when the clock of the PC went back', async () => {

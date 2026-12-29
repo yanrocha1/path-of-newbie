@@ -165,11 +165,11 @@ describe('startup network isolation from Orca servers', () => {
     }
   })
 
-  it('asks one address by itself, the public file of versions, once a day and only if wanted', async () => {
+  it('asks one address by itself, the public file of versions, every hour and only if wanted', async () => {
     vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'] })
     const VERSIONS =
       'https://gist.githubusercontent.com/yanrocha1/e74b3f07fe250edd207e9805a1d0e85d/raw/path-of-newbie.json'
-    const day = 24 * 60 * 60_000
+    const hour = 60 * 60_000
     /** What was asked is kept on the real disk, so real time has to pass too. */
     const pass = async (ms: number, asked: number): Promise<void> => {
       await vi.advanceTimersByTimeAsync(ms)
@@ -185,10 +185,10 @@ describe('startup network isolation from Orca servers', () => {
     await call(POE2_VERSION_CHANNELS.get)
     await pass(30_000, 0)
     await pass(60_000, 1)
-    await pass(day / 2, 1)
-    await pass(day / 2, 2)
+    await pass(hour / 2, 1)
+    await pass(hour / 2, 2)
     await call(POE2_VERSION_CHANNELS.setOn, false)
-    await pass(3 * day, 2)
+    await pass(3 * hour, 2)
   })
 
   it('never fetches plugin kill-list, stats, official/community marketplaces or plugin auto-updates', async () => {

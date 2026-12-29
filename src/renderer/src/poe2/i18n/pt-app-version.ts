@@ -32,7 +32,7 @@ export const ptAppVersion = {
   versionFailed: 'Não deu para saber agora. Tente mais tarde.',
   setNewVersion: 'Avisar quando sair versão nova',
   setNewVersionText:
-    'Uma vez por dia, o app lê um arquivo público na internet. Nada seu é enviado, e nada é baixado sozinho.',
+    'Ao abrir e de hora em hora, o app lê um arquivo público na internet. Nada seu é enviado, e nada é baixado sozinho.',
   setNewVersionFailed: 'Não deu para mudar agora. Tente de novo.',
   findVersion: 'atualizar atualização baixar instalar nova'
 }

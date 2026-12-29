@@ -41,7 +41,7 @@ function RoomTitle(props: { atlas: MainAtlas; name: string; making: Making }): R
           number === undefined ? t('liveNext') : t('atlasPointOf', { n: number, total }),
           pointTitle(next, number)
         ]
-      : plan
+      : plan || isWholeTree(atlas)
         ? [name, t(isWholeTree(atlas) ? 'atlasMainDone' : 'atlasMainRouteDone')]
         : [pointsSaid(t, tree, done), name]
   const [first, last] = emberOf(title)

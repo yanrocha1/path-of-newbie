@@ -6,6 +6,7 @@ import { recommendedPlan } from '../../../../shared/poe2/atlas-tools/ready-route
 import enText from '../../../../../resources/poe2-atlas/en.json?raw'
 import { useAtlasData } from '../atlas/atlas-data'
 import { useAtlasPlace } from '../atlas/atlas-place'
+import { changeAtlas } from '../atlas/atlas-progress'
 import { changeKept } from '../atlas/atlas-store'
 import { useCampaign } from '../atlas/campaign'
 import { useLive } from '../live/live-store'
@@ -114,6 +115,18 @@ export const treeWithoutGame = room(
 export const atlas = room({ tab: 'atlas' })
 export const atlasEnglish = room({ tab: 'atlas', language: 'en' })
 export const atlasMechanic = room({ tab: 'atlas' }, { tree: 'tree-2' })
+/** All its points, and no route. */
+export const atlasMechanicWhole = room(
+  { tab: 'atlas' },
+  {
+    tree: 'tree-2',
+    after: () => {
+      const tree = read(enText).trees.find(({ id }) => id === 'tree-2')!
+      const placed = Object.values(tree.nodes).map(({ id }) => id)
+      changeAtlas('tree-2', { placed: placed.filter((id) => !tree.starts.includes(id)) })
+    }
+  }
+)
 
 /** A part of the game's file is missing, in the middle or at its beginning. */
 const doubted = (

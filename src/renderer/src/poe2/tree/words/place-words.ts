@@ -44,7 +44,12 @@ function crossed(
   return all
 }
 
-export type Placed = { box: WordBox; apart: number }
+export type Placed = {
+  box: WordBox
+  apart: number
+  /** The way from the point to it. */
+  turn: { x: number; y: number }
+}
 
 /** What a name may lie over: nothing, a faint line, or whatever hides least. */
 export type Over = 'nothing' | 'lines' | 'anything'
@@ -93,7 +98,7 @@ export function placeBeside(
         (under.rest && ON_REST) +
         under.points * ON_POINT
       if (cost < least) {
-        best = { box, apart }
+        best = { box, apart, turn }
         least = cost
       }
     }

@@ -19,7 +19,8 @@ export function MainFinish(props: {
   const isMain = tree.kind === 'main'
   const order = useRecommended()
   const recommended = isMain && order
-  if (!plan) {
+  const isWhole = isWholeTree(atlas)
+  if (!plan && !isWhole) {
     return isMain ? (
       <section className="mr-part point-card" tabIndex={-1}>
         <p>{placed.length > 0 && recommended ? t('atlasGoesOnFrom') : t('atlasNoPlan')}</p>
@@ -33,13 +34,12 @@ export function MainFinish(props: {
       <TreeRoute tree={tree} atlas={file} />
     )
   }
-  const isWhole = isWholeTree(atlas)
   const route = paidPoints(
     tree,
     steps.map(({ point }) => point)
   )
   const count = isWhole ? paidPoints(tree).length : route.length
-  const goesOn = !isWhole && recommended && !isRecommended(plan)
+  const goesOn = !isWhole && recommended && plan !== null && !isRecommended(plan)
   const note = isWhole
     ? !isMain
       ? 'atlasTreeDoneNote'
@@ -60,9 +60,9 @@ export function MainFinish(props: {
         <Button kind="main" onClick={onMore}>
           {t('atlasToMechanics')}
         </Button>
-      ) : (
+      ) : plan ? (
         <TreeRoute tree={tree} atlas={file} />
-      )}
+      ) : null}
     </section>
   )
 }

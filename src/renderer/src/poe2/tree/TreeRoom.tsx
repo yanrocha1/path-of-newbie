@@ -108,8 +108,9 @@ export function TreeRoom(
     if (!litPoint) {
       return
     }
-    // What the conversation points at is never behind the list.
+    // What the conversation points at is never behind the list, nor behind a search.
     setMore(false)
+    setAsked('')
     // The map knows its size only after its first drawing.
     const frame = requestAnimationFrame(() => map.current?.center(litPoint))
     return () => cancelAnimationFrame(frame)
@@ -121,6 +122,7 @@ export function TreeRoom(
       return
     }
     setMore(false)
+    setAsked('')
     setChosenId(asked.node.id)
     // Asked again by each new drawing: the first ones come before the whole tree is known.
     const frame = requestAnimationFrame(() => map.current?.center(asked))

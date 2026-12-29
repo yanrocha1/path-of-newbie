@@ -6,7 +6,7 @@ import type { TipSubject } from '../game-tip/tip-view'
 import { useTreeTip } from '../game-tip/use-tree-tip'
 import { useText } from '../i18n/use-text'
 import { nameOf } from './draw-names'
-import { drawTree, type TreeLight } from './draw-tree'
+import { drawNextPoint, drawTree, type TreeLight } from './draw-tree'
 import { clickWords, CLICK_TONE, PointKeys, type PointClicks } from './PointClicks'
 import { MovingCamera } from './moving-camera'
 import { MovingCopy } from './moving-copy'
@@ -107,7 +107,6 @@ export function TreeMap(props: TreeMapProps): React.JSX.Element {
   const closeTip = useRef(tip.close)
 
   // Quick while it moves, and sharp once it stops.
-
   const [copy] = useState(() => new MovingCopy())
   useEffect(() => () => copy.stop(), [copy])
   const redraw = useMapFrames(camera, () => {
@@ -123,7 +122,8 @@ export function TreeMap(props: TreeMapProps): React.JSX.Element {
         over,
         next,
         isMoved: camera.isMoved,
-        isMoving
+        isMoving,
+        redraw
       }
       const only = light?.points
       const marks = {
@@ -139,10 +139,14 @@ export function TreeMap(props: TreeMapProps): React.JSX.Element {
             ...marks,
             words: () => [],
             isRough: true,
+            isNextApart: !light,
             frame: size
           })
         })
-        words.draw(context, { ...view, only })
+        if (next && !light) {
+          drawNextPoint(context, next, camera.now, size)
+        }
+        words.draw(context, { ...view, only, copied: copy.scale })
       } else {
         drawTree(context, scene, camera.now, size, {
           ...marks,

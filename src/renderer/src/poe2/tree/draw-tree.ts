@@ -40,6 +40,8 @@ export type TreeMarks = {
   isRough?: boolean
   /** The map itself, where what is drawn is larger than it. */
   frame?: Size
+  /** The next one is drawn by who asked, with `drawNextPoint`. */
+  isNextApart?: boolean
   /** The light behind the tree is drawn by who asked. */
   isUnlit?: boolean
 }
@@ -286,7 +288,7 @@ export function drawTree(
   drawLines(view, cells, OWNED)
   context.setTransform(density, 0, 0, density, 0, 0)
   drawPoints(context, scene, { scale, density, room, toScreen, withoutSets })
-  if (next) {
+  if (next && !marks.isNextApart) {
     drawNextPoint(context, next, camera, size, frame)
   }
   if (light) {

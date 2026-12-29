@@ -22,7 +22,9 @@ const drawn = vi.hoisted(() => ({ scene: null as unknown, camera: null as unknow
 vi.mock('./draw-main', () => ({
   drawMain: (_context: unknown, scene: unknown, camera: unknown) => {
     Object.assign(drawn, { scene, camera })
-  }
+    return []
+  },
+  drawNextMain: () => []
 }))
 vi.mock('../RouteChoice', () => ({ RouteChoice: () => null }))
 vi.mock('../../motion/motion', async (real) => ({ ...(await real()), isMotionOff: () => true }))

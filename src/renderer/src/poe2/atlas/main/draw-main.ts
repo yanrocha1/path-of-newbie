@@ -33,6 +33,8 @@ export type MainMarks = {
   /** In the column. */
   readonly open: number | null
   readonly under: number | null
+  /** The next one is drawn by who asked, with `drawNextMain`. */
+  readonly isNextApart?: boolean
 }
 
 type At = { x: number; y: number }
@@ -252,20 +254,41 @@ export function drawMain(
     const { point, at, half } = one
     if (point.point === 'start' && scene.emblem) {
       putArt(pen, { kind: 'emblem', name: scene.emblem }, at, half * 1.5)
-      continue
-    }
-    if (isFar) {
-      drawDot(pen, one)
-    } else {
-      drawPoint(pen, one)
-      numbers.push(...[drawOrder(pen, one) ?? []].flat())
-    }
-    if (point.node.id === marks.open || point.node.id === marks.under) {
-      outline(pen, one, point.planned === 'next' ? half * 1.15 + 4 : half + 4)
-      context.strokeStyle = pen.colors.words
-      context.lineWidth = 1.8
-      context.stroke()
+    } else if (!(marks.isNextApart && point.planned === 'next')) {
+      numbers.push(...drawOne(pen, one, isFar, marks))
     }
   }
   return numbers
+}
+
+function drawOne(pen: Pen, one: Drawn, isFar: boolean, marks: MainMarks): readonly WordBox[] {
+  const { point, half } = one
+  let number: WordBox | null = null
+  if (isFar) {
+    drawDot(pen, one)
+  } else {
+    drawPoint(pen, one)
+    number = drawOrder(pen, one)
+  }
+  if (point.node.id === marks.open || point.node.id === marks.under) {
+    outline(pen, one, point.planned === 'next' ? half * 1.15 + 4 : half + 4)
+    pen.context.strokeStyle = pen.colors.words
+    pen.context.lineWidth = 1.8
+    pen.context.stroke()
+  }
+  return number ? [number] : []
+}
+
+/** Over the picture that goes along while the map moves: it does not grow with it. */
+export function drawNextMain(
+  context: CanvasRenderingContext2D,
+  next: MainPoint,
+  camera: Camera,
+  size: Size,
+  marks: MainMarks
+): readonly WordBox[] {
+  const pen: Pen = { context, colors: colorsOf(context), density: window.devicePixelRatio || 1 }
+  const one = { point: next, at: screenOf(camera, size)(next), half: halfOf(next, camera.scale) }
+  context.imageSmoothingQuality = 'high'
+  return drawOne(pen, one, camera.scale < READ_FROM, marks)
 }

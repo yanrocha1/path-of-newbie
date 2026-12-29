@@ -37,6 +37,11 @@ export class MovingCopy {
     return this.timer !== 0
   }
 
+  /** The scale it was drawn at. */
+  get scale(): number | undefined {
+    return this.of?.camera.scale
+  }
+
   stop(): void {
     window.clearTimeout(this.timer)
     this.timer = 0

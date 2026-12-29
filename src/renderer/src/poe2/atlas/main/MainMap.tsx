@@ -7,20 +7,38 @@ import { MapZoom } from '../../map-room/MapZoom'
 import { useFree } from '../../map-room/use-free'
 import { MovingCamera } from '../../tree/moving-camera'
 import { MovingCopy } from '../../tree/moving-copy'
-import { pointAt } from '../../tree/tree-camera'
+import { pointAt, type Camera, type Size } from '../../tree/tree-camera'
 import { useCanvasSize } from '../../tree/use-canvas-size'
 import { useMapFrames } from '../../tree/use-map-frames'
 import { useMapHand, ZOOM_STEP } from '../../tree/use-map-hand'
 import { MAP_AREA } from '../../tree/use-map-wheel'
 import { useMapWords } from '../../tree/words/use-map-words'
+import type { WordBox } from '../../tree/words/word-room'
 import { useAtlasWords } from '../use-atlas-words'
 import { ATLAS_WORDS } from './atlas-words-look'
-import { drawMain } from './draw-main'
+import { drawMain, drawNextMain } from './draw-main'
 import { nearCamera, type MainPoint, type MainScene } from './main-scene'
 
 export type MainMapControls = {
   /** Brings a point the person asked for elsewhere to the middle. */
   center: (id: number) => void
+}
+
+type Copied = { from: Camera; whole: Size; boxes: readonly WordBox[] }
+
+/** Where the numbers of a picture of the map are, once it was moved and grew. */
+function movedWith(copied: Copied | null, now: Camera, size: Size): readonly WordBox[] {
+  if (!copied) {
+    return []
+  }
+  const { from, whole, boxes } = copied
+  const grown = now.scale / from.scale
+  return boxes.map(({ x, y, halfWide, halfTall }) => ({
+    x: (x - whole.width / 2) * grown + (from.x - now.x) * now.scale + size.width / 2,
+    y: (y - whole.height / 2) * grown + (from.y - now.y) * now.scale + size.height / 2,
+    halfWide: halfWide * grown,
+    halfTall: halfTall * grown
+  }))
 }
 
 /** One whole tree of the Atlas in one map, moved by hand as the build's tree is. */
@@ -47,6 +65,7 @@ export function MainMap(props: {
   const [under, setUnder] = useState<number | null>(null)
   const art = useGameArt()
   const [copy] = useState(() => new MovingCopy())
+  const numbersInCopy = useRef<Copied | null>(null)
   const words = useMapWords(scene, undefined, ATLAS_WORDS)
   useEffect(() => () => copy.stop(), [copy])
   const redraw = useMapFrames(camera, () => {
@@ -57,15 +76,32 @@ export function MainMap(props: {
     }
     const isMoving = copy.isMoving(now, redraw)
     const marks = { open: openId, under }
-    let taken: ReturnType<typeof drawMain> = []
+    const next = scene.points.find((point) => point.planned === 'next')
+    let taken: readonly WordBox[]
     if (isMoving) {
       copy.draw(context, now, { size, scene }, (on, from, whole) => {
-        drawMain(on, scene, from, whole, marks, size)
+        const boxes = drawMain(on, scene, from, whole, { ...marks, isNextApart: true }, size)
+        numbersInCopy.current = { from, whole, boxes }
       })
+      taken = [
+        ...movedWith(numbersInCopy.current, now, size),
+        ...(next ? drawNextMain(context, next, now, size, marks) : [])
+      ]
     } else {
       taken = drawMain(context, scene, now, size, marks)
     }
-    words.draw(context, { scene, camera: now, size, over, taken, isMoved, isMoving })
+    words.draw(context, {
+      scene,
+      camera: now,
+      size,
+      over,
+      next,
+      taken,
+      isMoved,
+      isMoving,
+      copied: copy.scale,
+      redraw
+    })
   })
   const tip = useTreeTip({
     canvas,
@@ -167,6 +203,7 @@ export function MainMap(props: {
         className={under === null ? '' : 'over-point'}
         {...hand}
       />
+      {words.seals}
       <MapZoom
         onCloser={() => zoom(ZOOM_STEP)}
         onFarther={() => zoom(1 / ZOOM_STEP)}

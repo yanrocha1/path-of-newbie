@@ -209,6 +209,7 @@ export function PlayingTreeMap(props: {
       picture.draw(
         context,
         { scene, camera: camera.now, size, art: drawings },
+        camera.end ?? camera.now,
         {
           chosen: scene.byId.get(openId ?? -1) ?? null,
           under,

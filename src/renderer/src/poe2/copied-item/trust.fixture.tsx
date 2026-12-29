@@ -34,7 +34,9 @@ const range = (low: number, high: number, more: Partial<Range>): Range => ({
 })
 const card = (
   id: string,
-  worth: CopiedWorth, more: Partial<CopiedItemCard> = {}): CopiedItemCard => ({
+  worth: CopiedWorth,
+  more: Partial<CopiedItemCard> = {}
+): CopiedItemCard => ({
   ...CARD,
   head: { name: 'Doom Loop', base: 'Sapphire Ring', kind: 'ring', rarity: 'rare', unusable: false },
   result: {
@@ -246,7 +248,7 @@ export const overLongLine = overTheGame(
 /** The site did not answer yet, and pieces with about the same number asked this much. */
 const GUESSED = card('trust-guess', {
   is: 'looking',
-  search: LOW.worth!.search,
+  search: range(1, 1, {}).search,
   guess: { low: 14.4, middle: 31.9, high: 70.7, currency: 'divine' }
 })
 export const guessed = inTheApp(GUESSED)

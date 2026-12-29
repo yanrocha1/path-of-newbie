@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { daggerMarket, RECORDED } from './dagger-market.test-support'
 import { fairOf, GOODS, marketOf, NOW, WHYS, type Good } from './goods-market.test-support'
-import { CASES, measure } from './price-proof.test-support'
+import { CASES, measure, type Measured } from './price-proof.test-support'
 import { siteRate, valueOf, type PretendAd } from './pretend-piece.test-support'
 import { searchMarket } from './pretend-search.test-support'
 
@@ -102,7 +102,7 @@ describe('the pretend market of the price proof', () => {
   })
 
   it('understands all that the app asks, and the app all that is copied', async () => {
-    const all = []
+    const all: Measured[] = []
     for (const one of CASES) {
       all.push(await measure(one))
     }

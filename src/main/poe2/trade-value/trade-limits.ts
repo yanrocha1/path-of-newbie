@@ -251,10 +251,13 @@ export function byTheClock(limits: TradeLimits, clocks: Clocks, wasClosed: boole
   }
 }
 
+const isRecord = (raw: unknown): raw is Record<string, unknown> =>
+  typeof raw === 'object' && raw !== null
+const recordOf = (raw: unknown): Record<string, unknown> => (isRecord(raw) ? raw : {})
 const isTime = (raw: unknown): raw is number => typeof raw === 'number' && Number.isFinite(raw)
 
 function readUsed(raw: unknown, now: number): Used {
-  const { own, others, allowed, saidAt, isUnsure } = (raw ?? {}) as Record<string, unknown>
+  const { own, others, allowed, saidAt, isUnsure } = recordOf(raw)
   // One ahead of the clock was asked before it: taken for now, it is the latest it can have been.
   const times = (all: unknown): number[] =>
     (Array.isArray(all) ? all : [])
@@ -266,7 +269,7 @@ function readUsed(raw: unknown, now: number): Used {
     own: times(own),
     others: times(others),
     allowed: (Array.isArray(allowed) ? allowed : []).flatMap((one) => {
-      const { most, seconds } = (one ?? {}) as Record<string, unknown>
+      const { most, seconds } = recordOf(one)
       return isTime(most) && isTime(seconds) && most >= 0 && seconds >= 0 ? [{ most, seconds }] : []
     }),
     saidAt: isTime(saidAt) ? Math.min(saidAt, now) : null,
@@ -276,13 +279,13 @@ function readUsed(raw: unknown, now: number): Used {
 
 export async function readTradeLimits(folder: string, now: number): Promise<TradeLimits> {
   try {
-    const saved = JSON.parse(await readText(join(folder, FILE))) as Record<string, unknown>
-    const { at, up } = (saved.seen ?? {}) as Record<string, unknown>
+    const saved = recordOf(JSON.parse(await readText(join(folder, FILE))))
+    const { at, up } = recordOf(saved.seen)
     const seen = isTime(at) && isTime(up) ? { at, up } : null
     // They are of the clock they were kept by, even when it was set back since.
     const then = seen?.at ?? now
     const time = (raw: unknown): number => (isTime(raw) && raw <= then + FURTHEST_MS ? raw : 0)
-    const used = (saved.used ?? {}) as Record<string, unknown>
+    const used = recordOf(saved.used)
     return {
       search: time(saved.search),
       read: time(saved.read),

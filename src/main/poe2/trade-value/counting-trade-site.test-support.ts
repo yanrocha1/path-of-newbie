@@ -1,7 +1,7 @@
 import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { readTradeStats, type Checkable, type CopiedWorth } from '../../../shared/poe2/trade'
+import { readTradeStats, type CopiedWorth } from '../../../shared/poe2/trade'
 import { ad, found, limitHeaders, read } from './pretend-trade-site.test-support'
 import { NO_LIMITS, readTradeLimits, saveTradeLimits, type TradeLimits } from './trade-limits'
 import { createTradeSite } from './trade-site'
@@ -67,17 +67,19 @@ export type PretendTime = ReturnType<typeof pretendTime>
 
 /** Counts every question by the real time, whoever asked, and refuses for a while who goes over. */
 export function countingSite(time: PretendTime) {
-  const policies = Object.entries(LIMITS).map(([name, text]) => ({
-    name: name as keyof typeof LIMITS,
-    windows: text.split(',').map((one) => {
+  const policyOf = (text: string) => {
+    const at: number[] = []
+    const windows = text.split(',').map((one) => {
       const [most, seconds, out] = one.split(':').map(Number)
       return { most: most!, seconds: seconds!, out: out!, until: 0 }
-    }),
-    at: [] as number[]
-  }))
-  const seen = { refused: 0, fullest: 0, searches: [] as number[], reads: 0 }
+    })
+    return { windows, at }
+  }
+  const policies = { search: policyOf(LIMITS.search), fetch: policyOf(LIMITS.fetch) }
+  const searches: number[] = []
+  const seen = { refused: 0, fullest: 0, searches, reads: 0 }
   function take(name: keyof typeof LIMITS, isApp: boolean): Response {
-    const { windows, at } = policies.find((one) => one.name === name)!
+    const { windows, at } = policies[name]
     const now = time.real()
     at.push(now)
     const state = windows.map((one) => {
@@ -111,12 +113,12 @@ export function countingSite(time: PretendTime) {
         take('search', false)
       }
     },
-    fetch: (async (address: string | URL | Request) => {
+    fetch: async (address: string | URL | Request): Promise<Response> => {
       await time.wait(ANSWERS_IN_MS / 2)
       const answer = take(String(address).includes('/fetch/') ? 'fetch' : 'search', true)
       await time.wait(ANSWERS_IN_MS / 2)
       return answer
-    }) as typeof fetch
+    }
   }
 }
 
@@ -128,7 +130,8 @@ export async function pretendPlayer() {
   const time = pretendTime()
   const site = countingSite(time)
   const folder = await mkdtemp(join(tmpdir(), 'poe2-pace-'))
-  const seen = { copies: 0, answered: 0, longestSaid: 0, answers: [] as number[] }
+  const answers: number[] = []
+  const seen = { copies: 0, answered: 0, longestSaid: 0, answers }
   let kept: TradeLimits | null = null
   const open = (was: TradeLimits) => {
     const outside = {
@@ -177,7 +180,7 @@ export async function pretendPlayer() {
           if (worth?.is === 'range') {
             seen.answered += 1
             seen.answers.push(time.real())
-            return desk.closer(text, worth as Checkable, signal)
+            return desk.closer(text, worth, signal)
           }
           return null
         })

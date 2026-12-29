@@ -103,7 +103,7 @@ const sellersOf = (listed: readonly Listed[]): number =>
 const DREAMING = 1.6
 
 /** It is worth more than those that lack a little, and less than the few that lack nothing. */
-function between(range: ListedRange, least: number, inExalted: RateOf): ListedRange {
+function between(range: ListedRange, least: number): ListedRange {
   const { sale: _dreamt, low, also, ...rest } = range
   const most = Math.min(low, least * TOO_WIDE)
   return {
@@ -160,7 +160,7 @@ function foundRange(
   if (sure?.isAgreed) {
     const least = without?.isAgreed && amountIn(without.range, sure.range.currency, inExalted)
     if (least && sure.isScattered && sure.range.low > least * DREAMING) {
-      return { range: between(sure.range, least, inExalted), of: almost, most: sure.most }
+      return { range: between(sure.range, least), of: almost, most: sure.most }
     }
     return { ...sure, of: asGood }
   }

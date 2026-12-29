@@ -38,30 +38,25 @@ function fracturedLine(item: ItemLines, stats: TradeStats): readonly TradeStatFi
 /** Who buys a fractured line builds the rest around it, so it is looked for alone. */
 export function ownSearch(
   item: ItemLines,
-  { filters, stats: asked, ...query }: TradeQuery,
+  { filters, stats: _asked, ...query }: TradeQuery,
   stats: TradeStats,
   sockets: { readonly rune_sockets?: { readonly min: number } }
 ): OwnSearch | null {
   const line = fracturedLine(item, stats)
-  const isFractured = line.length > 0
   const hasSockets = sockets.rune_sockets !== undefined
-  if (item.rarity !== 'Rare' || !isFractured) {
+  if (item.rarity !== 'Rare' || line.length === 0) {
     return null
   }
-  const { equipment_filters: shown, req_filters: level, ...others } = filters
+  const { equipment_filters: _shown, req_filters: _level, ...others } = filters
   return {
-    of: [
-      ...(isFractured ? ['fractured' as const] : []),
-      ...(hasSockets ? ['sockets' as const] : [])
-    ],
+    of: ['fractured', ...(hasSockets ? ['sockets' as const] : [])],
     query: {
       ...query,
-      stats: isFractured ? [{ type: 'and', filters: line }] : asked,
+      stats: [{ type: 'and', filters: line }],
       filters: {
         ...others,
-        ...(!isFractured && level && { req_filters: level }),
         ...(hasSockets && {
-          equipment_filters: { filters: { ...(!isFractured && shown?.filters), ...sockets } }
+          equipment_filters: { filters: sockets }
         })
       }
     }

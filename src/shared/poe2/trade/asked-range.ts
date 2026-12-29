@@ -1,7 +1,7 @@
 import { inCoins, type AskedIn } from '../prices/coins'
 import { PRICE_CURRENCIES, type PriceCurrency } from '../prices/price-file'
 import type { AboutListed, Listed, ListedRange } from './listed'
-import { ENOUGH_ALIKE, trustOf } from './trust'
+import { trustOf } from './trust'
 
 export const FEW = 3
 /** From one to the next that asks nearly the same. */
@@ -77,8 +77,8 @@ function peopleFrom(ads: readonly Ask[], from: number): number {
 
 /** Where the price begins: the first ad with enough others near it. One or two far below the rest may be
  *  bait, a mistake or a bargain. Zero when nobody is near anybody. */
-function whereItBegins(ads: readonly Ask[], total: number): number {
-  const nearby = ads.length < MANY_SELLERS ? IN_LINE : NEAR
+function whereItBegins(ads: readonly Ask[]): number {
+  const nearby = ads.length <= MANY_SELLERS ? IN_LINE : NEAR
   const togetherFrom = (after: number): number =>
     ads.findIndex(
       ({ asks }, from) => from >= after && (ads[from + 1]?.asks ?? Infinity) <= asks * nearby
@@ -127,7 +127,7 @@ export function rangeOf(
   if (ads.length === 0) {
     return null
   }
-  const begins = whereItBegins(ads, total)
+  const begins = whereItBegins(ads)
   const [first, ...rest] = ads.slice(begins) as [Ask, ...Ask[]]
   const low = first.asks
   const inRange = [first]

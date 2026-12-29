@@ -39,6 +39,28 @@ export function readLine(line: string): {
   return { shape: plain(shape), numbers }
 }
 
+/** The game writes "1 Charm Slot" and "2 Charm Slots", and "an additional" for one of what may be more. */
+export const sameWords = (shape: string): string =>
+  shape
+    .replace(/(\p{L}{2})s(?!\p{L})/gu, '$1')
+    .replace(/\b(?:an|one) additional\b/g, '# additional')
+
+const byWords = new WeakMap<TradeStats, ReadonlyMap<string, string | null>>()
+const WHOLE = / \(global\)$/
+/** The site's name of a line that it writes for another number of them; null when it could be two. */
+export function likeNameOnSite(shape: string, stats: TradeStats): string | null {
+  let names = byWords.get(stats)
+  if (!names) {
+    const read = new Map<string, string | null>()
+    for (const name of stats.keys()) {
+      const words = sameWords(name.replace(WHOLE, ''))
+      read.set(words, read.has(words) ? null : name)
+    }
+    byWords.set(stats, (names = read))
+  }
+  return names.get(sameWords(shape)) ?? null
+}
+
 /** The name of what a tablet does to a map, by the line the game writes. */
 export const tabletShape = (line: string): string => `${plain(line).trim()}${TABLET_ENDS}`
 

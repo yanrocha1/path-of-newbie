@@ -7,7 +7,7 @@ import { rollOfLine } from './line-rolls'
 import { lineImportance, type LinePiece } from './line-importance'
 import { isInDefences } from './line-worth'
 import { withoutRange } from './not-compared'
-import { readLine, relicShape, type TradeStats } from './trade-stats'
+import { likeNameOnSite, readLine, relicShape, type TradeStats } from './trade-stats'
 
 /** Each of these levels is another price. */
 export const SKILL_LEVELS = /^# to level of all /
@@ -123,7 +123,7 @@ export function nameOnSite(
     return local
   }
   const inFull = shape.replace(ALWAYS, '#% chance to ')
-  return [shape, inFull].find((one) => stats.has(one)) ?? null
+  return [shape, inFull].find((one) => stats.has(one)) ?? likeNameOnSite(shape, stats)
 }
 
 /** In the words of the line weights. */
@@ -180,7 +180,7 @@ export function askedOf(
     const less = shape.includes('% reduced ')
       ? stats.get(nameOnSite(shape.replace('% reduced ', '% increased '), item, stats) ?? '')
       : undefined
-    const isPlain = !shape.includes('#')
+    const isPlain = !shape.includes('#') || (ids !== undefined && !found.includes('#'))
     if (ids && (isPlain || value > 0)) {
       const min = SKILL_LEVELS.test(shape)
         ? value

@@ -1,7 +1,7 @@
 import type { CopiedKind } from '../copied-item/item-text'
-import { grantedSkill, type BaseFacts } from './base-facts'
+import { baseWords, grantedSkill, type BaseFact, type BaseFacts } from './base-facts'
 import type { ItemLines } from './copied-lines'
-import { readLine } from './trade-stats'
+import { readLine, type TradeStats } from './trade-stats'
 
 /** What makes an item unlike the ones for sale, whatever its lines are. */
 export const APART = ['fractured', 'corrupted', 'mirrored', 'sanctified', 'sockets'] as const
@@ -31,6 +31,25 @@ const RUNEMADE = /^Rune(?:mastered|forged) /
 const byLine = (texts: readonly string[]): readonly NotCompared[] =>
   texts.map((text) => ({ is: 'line', text: withoutRange(text) }))
 
+const baseFact = ({ base }: ItemLines, bases: BaseFacts): BaseFact | undefined =>
+  bases.get(base ?? '') ?? bases.get((base ?? '').replace(RUNEMADE, ''))
+
+/** Copied without the header of each mod, a skill that a mod gives looks like one of the base. */
+export function withSkillsOfMods(item: ItemLines, bases: BaseFacts, stats: TradeStats): ItemLines {
+  const fact = baseFact(item, bases)
+  const isOfMod = (line: string): boolean =>
+    stats.has(readLine(line).shape) &&
+    (fact ? !fact.grants.has(grantedSkill(line)) : !OFTEN_GRANT.has(item.kind))
+  const ofMods = item.rarity === 'Unique' ? [] : item.grants.filter(isOfMod)
+  return ofMods.length === 0
+    ? item
+    : {
+        ...item,
+        mods: [...item.mods, ...ofMods],
+        grants: item.grants.filter((line) => !ofMods.includes(line))
+      }
+}
+
 /** All of the item that no search asks for, so the ones found only say from how much up it is worth. */
 export function notCompared(
   item: ItemLines,
@@ -38,7 +57,7 @@ export function notCompared(
   /** Places for runes more than usual, which some searches ask for. */
   sockets: { readonly has: boolean; readonly areAsked: boolean }
 ): readonly NotCompared[] {
-  const fact = bases.get(item.base ?? '') ?? bases.get((item.base ?? '').replace(RUNEMADE, ''))
+  const fact = baseFact(item, bases)
   const isUnique = item.rarity === 'Unique'
   const grants = item.grants.filter((line) =>
     isUnique
@@ -48,9 +67,7 @@ export function notCompared(
         : bases.size > 0 && !OFTEN_GRANT.has(item.kind)
   )
   const implicits =
-    fact && !isUnique
-      ? item.implicits.filter((line) => !fact.implicits.has(readLine(line).shape))
-      : []
+    fact && !isUnique ? item.implicits.filter((line) => !fact.implicits.has(baseWords(line))) : []
   return [
     // Waystones are sold corrupted all the time, and only those answer for one.
     ...(['fractured', 'corrupted', 'mirrored', 'sanctified'] as const).flatMap((is) =>

@@ -5,7 +5,7 @@ import type { BaseFacts } from './base-facts'
 import { linesOfItem, SEARCHED_UNWORN, type ItemLines } from './copied-lines'
 import { gemSearch } from './gem-search'
 import { nameSearch } from './name-search'
-import { notCompared } from './not-compared'
+import { notCompared, withSkillsOfMods } from './not-compared'
 import type { TradeStats } from './trade-stats'
 import type { UniqueRolls } from './unique-rolls'
 import { uniqueSearch } from './unique-search'
@@ -48,11 +48,12 @@ export async function searchOfItem(
   if (gem) {
     return gem
   }
-  const item = linesSearched(text)
-  if (!item) {
+  const copied = linesSearched(text)
+  if (!copied) {
     return nameSearch(text)
   }
-  const stats = await known.stats()
+  const [stats, bases] = await Promise.all([known.stats(), known.bases?.() ?? new Map()])
+  const item = withSkillsOfMods(copied, bases, stats)
   const isUnread = item.isHeaderUnread || missed.some(isOfItem)
   const search =
     item.rarity === 'Unique' && !item.unidentified
@@ -61,7 +62,7 @@ export async function searchOfItem(
   if (!search) {
     return null
   }
-  const apart = notCompared(item, (await known.bases?.()) ?? new Map(), {
+  const apart = notCompared(item, bases, {
     has: Object.keys(moreSockets(item)).length > 0,
     areAsked: item.rarity !== 'Rare'
   })

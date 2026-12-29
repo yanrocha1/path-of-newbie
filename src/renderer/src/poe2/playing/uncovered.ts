@@ -133,9 +133,18 @@ export type Room = {
   readonly words: Part | null
   /** The buttons of the map, where they stand over it. */
   readonly tools: Part | null
+  /** The pieces alone: above them, over the painting, the map is in sight too. */
+  readonly pieces: Part | null
   readonly isBeside: boolean
 }
-const NOTHING_OVER: Room = { free: null, seen: null, words: null, tools: null, isBeside: false }
+const NOTHING_OVER: Room = {
+  free: null,
+  seen: null,
+  words: null,
+  tools: null,
+  pieces: null,
+  isBeside: false
+}
 
 function overMap(whole: DOMRect, room: Element | null, what: string): Part | null {
   const box = room?.querySelector(what)?.getBoundingClientRect()
@@ -176,6 +185,9 @@ export function useUncovered(
       const side = overMap(whole, room, '.pl-side')
       const numbers = overMap(whole, room, '.pl-numbers')
       const tools = overMap(whole, room, '.pl-tools')
+      const gear = overMap(whole, room, '.pl-gear')
+      const lack = overMap(whole, room, '.pl-lack')
+      const pieces = gear && { ...gear, top: Math.min(gear.top, lack?.top ?? gear.top) }
       const end = room
         ? room.getBoundingClientRect().bottom - room.scrollTop - whole.top
         : whole.height
@@ -204,6 +216,7 @@ export function useUncovered(
         seen,
         words,
         tools,
+        pieces,
         isBeside: over !== undefined || (!seen && free !== null)
       }
       setNow((before) =>
@@ -211,6 +224,7 @@ export function useUncovered(
         isSame(before.seen, seen) &&
         isSame(before.words, words) &&
         isSame(before.tools, tools) &&
+        isSame(before.pieces, pieces) &&
         before.isBeside === next.isBeside
           ? before
           : next
@@ -221,7 +235,7 @@ export function useUncovered(
     for (const one of [
       place,
       notice,
-      ...(room?.querySelectorAll('.pl-top, .pl-side, .pl-tools') ?? [])
+      ...(room?.querySelectorAll('.pl-top, .pl-side, .pl-gear, .pl-tools') ?? [])
     ]) {
       if (one) {
         observer.observe(one)

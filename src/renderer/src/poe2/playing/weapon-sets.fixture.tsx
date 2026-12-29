@@ -27,6 +27,7 @@ export const treeEnglish = sets({ tab: 'tree', language: 'en' })
 export const treePair = sets({ tab: 'tree', level: 43 })
 export const playing = sets({ tab: 'playing' })
 export const playingEnglish = sets({ tab: 'playing', language: 'en' })
+export const playingTalking = sets({ tab: 'playing', chatting: true })
 /** With one more common point, the next one pays for one in each set. */
 export const playingPair = sets({ tab: 'playing', level: 43 })
 export const second = sets({ level: 43 }, 'second')

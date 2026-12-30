@@ -88,6 +88,9 @@ if ($node -notmatch '^v24\.') { Stop-Aqui "Este projeto usa o Node 24 e aqui est
 if (-not (Get-Command corepack -ErrorAction SilentlyContinue)) { Stop-Aqui 'Falta o corepack, que vem junto com o Node 24. Instale o Node de novo.' }
 $versao = (Get-Content "$projeto\package.json" -Raw -Encoding UTF8 | ConvertFrom-Json).version
 $fonte = Select-Nativas $versao
+# O pnpm trocaria o que está na outra pasta, sem perguntar.
+node "$projeto\config\scripts\poe2\desempenho\disco.mjs" atalhos
+if ($LASTEXITCODE -ne 0) { Stop-Aqui 'O motivo está nas linhas acima.' }
 $livre = [math]::Round((Get-Item $projeto).PSDrive.Free / 1GB, 1)
 if ($livre -lt 5) {
   Stop-Aqui "O disco tem $livre GB livres. Precisa de uns 5 GB."

@@ -6,7 +6,8 @@ import {
   mkdtempSync,
   readFileSync,
   realpathSync,
-  rmSync
+  rmSync,
+  symlinkSync
 } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { delimiter, join } from 'node:path'
@@ -14,7 +15,7 @@ import { setTimeout as espera } from 'node:timers/promises'
 import { afterEach, beforeEach, expect, it } from 'vitest'
 import { personFolders } from '../../../../src/main/poe2/game-files/allowed-folders'
 import { ambienteDaPessoa } from './ambiente.mjs'
-import { porQueParar } from './disco.mjs'
+import { atalhoParaFora, linhaDeApagar, porQueParar } from './disco.mjs'
 import { apagarSobras } from './sobras.mjs'
 import { abrirSistema, familia, fecharMeus } from './sistema.mjs'
 
@@ -132,6 +133,25 @@ it('só começa fora do disco do Windows e com espaço', () => {
   expect(com('c:\\projeto')).toContain('A pasta está no disco do Windows')
   expect(com('D:\\projeto', 4)).toContain('Libere espaço')
   expect(com('D:\\projeto')).toBe(null)
+})
+
+it('percebe a pasta que é atalho para fora do projeto, e a que está dentro de uma', () => {
+  const [raiz, fora] = [join(pasta, 'projeto'), join(pasta, 'projeto-de-outro')]
+  mkdirSync(join(raiz, 'dentro'), { recursive: true })
+  mkdirSync(join(fora, 'cache'), { recursive: true })
+  symlinkSync(fora, join(raiz, 'atalho'), 'junction')
+  symlinkSync(join(raiz, 'dentro'), join(raiz, 'aqui'), 'junction')
+  symlinkSync(join(pasta, 'sumiu'), join(raiz, 'solto'), 'junction')
+  const de = (...partes) => atalhoParaFora(raiz, [join(raiz, ...partes)])?.la ?? null
+  expect([de('dentro'), de('aqui'), de('nao-existe')]).toEqual([null, null, null])
+  expect([de('atalho'), de('atalho', 'cache')]).toEqual([fora, join(fora, 'cache')])
+  expect(de('solto')).toContain('sumiu')
+})
+
+it('escreve a linha de apagar com o caminho inteiro, ou nenhuma', () => {
+  expect(linhaDeApagar("D:\\d'a&b,c$x\\out")).toBe(`cmd /c 'rmdir /s /q "D:\\d''a&b,c$x\\out"'`)
+  expect(linhaDeApagar('D:\\a\u2019b')).toBe(`cmd /c 'rmdir /s /q "D:\\a\u2019\u2019b"'`)
+  expect(linhaDeApagar('D:\\100%\\out')).toBe(null)
 })
 
 it('apaga só as pastas de medidas que caíram, e nenhuma com outra medida andando', () => {

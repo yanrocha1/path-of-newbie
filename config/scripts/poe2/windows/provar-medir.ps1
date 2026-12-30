@@ -22,6 +22,10 @@ function Compila([string]$fonte, [string]$destino, [string]$tipo = 'exe') {
   & "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe" /nologo /codepage:65001 "/target:$tipo" /reference:System.Windows.Forms.dll "/out:$destino" $fonte | Out-Host
   if ($LASTEXITCODE -ne 0) { throw "não consegui montar $destino" }
 }
+function Cola([string[]]$linhas) {
+  Set-Content "$prova\colar.ps1" $linhas -Encoding utf8BOM
+  powershell -NoProfile -ExecutionPolicy Bypass -File "$prova\colar.ps1" | Out-Host
+}
 function Roda-Medir([string[]]$com, [string]$copia = $raiz) {
   # Para um arquivo: lido direto, este PowerShell troca os erros do outro por um aviso de XML.
   cmd /c "powershell -NoProfile -ExecutionPolicy Bypass -File `"$copia\config\scripts\poe2\windows\medir.ps1`" $com > `"$prova\dito.txt`" 2>&1"
@@ -116,9 +120,39 @@ Remove-Item "$nossa\tmp" -Recurse -Force -ErrorAction SilentlyContinue
 New-Item -ItemType Directory -Force "$env:SystemDrive\tmp-de-prova", $nossa | Out-Null
 New-Item -ItemType Junction "$nossa\tmp" -Target "$env:SystemDrive\tmp-de-prova" | Out-Null
 $veio = Roda-Medir @('-AntesEDepois')
-Confere ($veio.codigo -ne 0 -and $veio.dito -match 'A pasta temporária está no disco do Windows') 'para com a pasta temporária no disco do Windows'
+Confere ($veio.codigo -ne 0 -and $veio.dito -match 'atalho para fora do projeto' -and $veio.dito.Contains("$env:SystemDrive\tmp-de-prova")) 'para com a pasta temporária no disco do Windows'
 Confere (-not (Get-ChildItem "$env:SystemDrive\tmp-de-prova" -Force)) 'e não gravou nada nela'
 cmd /c rmdir "$nossa\tmp"
+
+# --- node_modules que é atalho para a pasta de outra cópia ---
+$alheia = "$prova\outra-copia\node_modules"
+New-Item -ItemType Directory -Force $alheia | Out-Null
+Set-Content "$alheia\dela.txt" 'da outra cópia'
+New-Item -ItemType Junction "$raiz\node_modules" -Target $alheia | Out-Null
+$veio = Roda-Medir @('-AntesEDepois')
+Confere ($veio.codigo -ne 0 -and $veio.dito.Contains("Ele leva a: $alheia") -and $veio.dito -notmatch '== Baixar') 'medir.ps1 para se node_modules leva para fora, e diz para onde'
+powershell -NoProfile -ExecutionPolicy Bypass -File "$PSScriptRoot\preparar.ps1" *> "$prova\preparar.txt"
+$codigo = $LASTEXITCODE
+$preparou = Get-Content "$prova\preparar.txt" -Raw
+Confere ($codigo -ne 0 -and $preparou -match 'outra-copia' -and $preparou -notmatch '== Baixar') 'preparar.ps1 sozinho também para'
+Cola @($veio.dito -split "`n" | Where-Object { $_ -match '^\s*cmd /c ' })
+Confere (-not (Test-Path "$raiz\node_modules")) 'a linha mostrada tira o atalho'
+Confere (@(Get-ChildItem $alheia -Force).Name -join ',' -eq 'dela.txt') 'e a outra pasta fica igual'
+
+# --- as linhas de apagar em caminhos que o PowerShell ou o cmd cortariam, com vizinhas de isca ---
+foreach ($nome in 'jogos&apps', 'jogos,apps', 'jogos;apps', 'jogos=apps', 'jogos apps', "jogos'apps", 'jogos$apps', 'jogos(apps)', 'jogos^apps') {
+  $lugar = "$prova\linhas"
+  $falsa = "$lugar\$nome\poe"
+  New-Item -ItemType Directory -Force "$lugar\jogos", "$lugar\apps", "$falsa\config\scripts\poe2\desempenho", "$falsa\native\um\build", "$falsa\node_modules\a", "$falsa\.path-of-newbie\cache" | Out-Null
+  Set-Content "$lugar\jogos\vizinha.txt", "$lugar\apps\vizinha.txt", "$falsa\codigo.txt", "$falsa\node_modules\a\um.txt" 'isca'
+  Copy-Item "$raiz\config\scripts\poe2\desempenho\disco.mjs" "$falsa\config\scripts\poe2\desempenho"
+  $linhas = @(node "$falsa\config\scripts\poe2\desempenho\disco.mjs" ficou | Where-Object { $_ -match '^\s*cmd /c ' })
+  Cola $linhas
+  $sumiram = -not (Test-Path -LiteralPath "$falsa\node_modules") -and -not (Test-Path -LiteralPath "$falsa\native\um\build") -and -not (Test-Path -LiteralPath "$falsa\.path-of-newbie\cache")
+  $ficaram = (Test-Path "$lugar\jogos\vizinha.txt") -and (Test-Path "$lugar\apps\vizinha.txt") -and (Test-Path -LiteralPath "$falsa\codigo.txt")
+  Confere ($linhas.Count -eq 3 -and $sumiram -and $ficaram) "em '$nome', as linhas apagam só o que é da cópia"
+  Remove-Item -LiteralPath $lugar -Recurse -Force
+}
 
 # --- a sobra de uma queda, ao lado de uma pasta que não é da medida ---
 New-Item -ItemType Directory -Force "$nossa\tmp\poe2-medir-AbC123\dados", "$nossa\tmp\poe2-medir-de-outra-coisa" | Out-Null
@@ -193,9 +227,8 @@ foreach ($caso in @{ com = '-AntesEDepois'; deixa = 3GB; pede = '5,0 GB' }, @{ c
 }
 
 # --- as linhas de apagar, coladas como a pessoa colaria ---
-$apagar = @($linhas -split "`n" | Where-Object { $_ -match '^\s*cmd /c rmdir' })
-Set-Content "$prova\apagar.ps1" $apagar -Encoding utf8BOM
-powershell -NoProfile -ExecutionPolicy Bypass -File "$prova\apagar.ps1"
+$apagar = @($linhas -split "`n" | Where-Object { $_ -match '^\s*cmd /c ' })
+Cola $apagar
 $fica = @("$raiz\node_modules", "$raiz\out", "$nossa\cache", "$nossa\tmp" | Where-Object { Test-Path $_ })
 Confere ($apagar.Count -ge 4 -and $fica.Count -eq 0) "as linhas do fim apagam o que ficou $($fica -join ', ')"
 $sumiu = @(git -C $raiz status --porcelain --untracked-files=no)

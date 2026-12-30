@@ -3,10 +3,11 @@
 //   node disco.mjs conferir            só mede o app instalado
 //   node disco.mjs conferir montar     monta esta cópia, sem baixar
 //   node disco.mjs conferir preparar   baixa o que falta e monta
+//   node disco.mjs atalhos              só recusa pasta que leva para fora do projeto
 //   node disco.mjs ficou
-import { existsSync, lstatSync, readdirSync, realpathSync, statfsSync } from 'node:fs'
+import { existsSync, lstatSync, readdirSync, readlinkSync, realpathSync, statfsSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { basename, dirname, join, resolve, win32 } from 'node:path'
+import { basename, dirname, isAbsolute, join, relative, resolve, win32 } from 'node:path'
 
 const RAIZ = resolve(import.meta.dirname, '../../../..')
 const NOSSA = join(RAIZ, '.path-of-newbie')
@@ -30,6 +31,70 @@ export function porQueParar({ windows, lugares, livre, precisa }) {
     : null
 }
 
+/** O que o preparo e a montagem gravam, e o que as linhas do fim apagam. */
+function gravadas(raiz) {
+  const nativas = readdirSync(join(raiz, 'native')).flatMap((um) =>
+    ['build', 'node_modules'].map((dela) => join(raiz, 'native', um, dela))
+  )
+  const interno = join(raiz, 'src', 'packages', 'process-host')
+  return [
+    join(raiz, 'node_modules'),
+    join(raiz, 'out'),
+    ...['cache', 'tmp', 'bin'].map((um) => join(raiz, '.path-of-newbie', um)),
+    join(interno, 'dist'),
+    join(interno, 'node_modules'),
+    ...nativas
+  ]
+}
+const nossas = (raiz) => {
+  const nossa = join(raiz, '.path-of-newbie')
+  return [nossa, ...['medidas', 'cache', 'tmp', 'bin'].map((um) => join(nossa, um))]
+}
+
+/** A primeira das pastas que é atalho para fora do projeto, e para onde leva; null se nenhuma é. */
+export function atalhoParaFora(raiz, pastas) {
+  const real = realpathSync.native(raiz)
+  for (const pasta of pastas) {
+    if (!lstatSync(pasta, { throwIfNoEntry: false })) {
+      continue
+    }
+    // Um atalho para uma pasta que sumiu também não serve: gravar nele a criaria lá.
+    const la = existsSync(pasta) ? realpathSync.native(pasta) : readlinkSync(pasta)
+    const resto = relative(real, resolve(dirname(pasta), la))
+    if (resto.startsWith('..') || isAbsolute(resto)) {
+      return { pasta, la }
+    }
+  }
+  return null
+}
+
+/** Uma linha para colar no PowerShell, ou null se o cmd trocaria o caminho: com % ele põe outra coisa ali.
+ *  Entre aspas simples, o caminho chega inteiro ao cmd. O PowerShell também toma as curvas por simples. */
+export const linhaDeApagar = (pasta, como = '/s /q ') =>
+  pasta.includes('%')
+    ? null
+    : `cmd /c 'rmdir ${como}"${pasta.replace(/['\u2018-\u201b]/g, '$&$&')}"'`
+
+function recusarAtalho(pastas) {
+  const achado = atalhoParaFora(RAIZ, pastas)
+  if (!achado) {
+    return false
+  }
+  const { pasta, la } = achado
+  const linha = linhaDeApagar(pasta, '')
+  console.error(
+    [
+      `Esta pasta é um atalho para fora do projeto: ${pasta}`,
+      `Ele leva a: ${la}`,
+      'Este roteiro mexeria naquela pasta. Tire só o atalho e rode de novo. A pasta para onde ele leva fica igual.',
+      ...(linha ? ['Cole no PowerShell:', `  ${linha}`] : []),
+      'Nada foi baixado nem gravado.'
+    ].join('\n')
+  )
+  process.exitCode = 1
+  return true
+}
+
 const existente = (um) => (existsSync(um) ? um : existente(dirname(um)))
 /** Onde fica de verdade, seguindo atalhos de pasta e letras de disco emprestadas. */
 function deVerdade(um) {
@@ -38,6 +103,9 @@ function deVerdade(um) {
 }
 
 function conferir(modo) {
+  if (recusarAtalho([...nossas(RAIZ), ...(modo === 'medir' ? [] : gravadas(RAIZ))])) {
+    return
+  }
   const lugares = [
     ['A pasta do projeto', RAIZ],
     ['A pasta temporária', tmpdir()],
@@ -118,24 +186,17 @@ function tamanho(pastas) {
 }
 
 function ficou() {
-  const nativas = readdirSync(join(RAIZ, 'native')).flatMap((um) =>
-    ['build', 'node_modules'].map((dela) => join(RAIZ, 'native', um, dela))
-  )
-  const pastas = [
-    join(RAIZ, 'node_modules'),
-    join(RAIZ, 'out'),
-    ...['cache', 'tmp', 'bin'].map((um) => join(NOSSA, um)),
-    join(RAIZ, 'src', 'packages', 'process-host', 'dist'),
-    ...nativas
-  ].filter((um) => existsSync(um))
-  const apagar = (um) =>
-    process.platform === 'win32' ? `  cmd /c rmdir /s /q "${um}"` : `  rm -rf '${um}'`
+  const pastas = gravadas(RAIZ).filter((um) => existsSync(um))
+  const linhas = pastas.map((um) => linhaDeApagar(um))
+  const temLinhas = linhas.every((um) => um !== null)
   console.log(
     [
       '',
       `Ficou na pasta do projeto: ${emGB(tamanho(pastas))}, para a próxima vez ser rápida.`,
-      'Para apagar, feche o app e cole no PowerShell:',
-      ...pastas.map(apagar),
+      temLinhas
+        ? 'Para apagar, feche o app e cole no PowerShell:'
+        : 'Para apagar, feche o app e apague estas pastas:',
+      ...(temLinhas ? linhas : pastas).map((um) => `  ${um}`),
       `Os resultados ficam em ${join(NOSSA, 'medidas')} e quase não ocupam.`
     ].join('\n')
   )
@@ -145,9 +206,13 @@ if (basename(process.argv[1] ?? '') === 'disco.mjs') {
   const [pedido, modo = 'medir'] = process.argv.slice(2)
   if (pedido === 'ficou') {
     ficou()
+  } else if (pedido === 'atalhos') {
+    recusarAtalho([...nossas(RAIZ), ...gravadas(RAIZ)])
   } else if (pedido === 'conferir' && Object.hasOwn(PRECISA, modo)) {
     conferir(modo)
   } else {
-    throw new Error('Use: disco.mjs conferir [montar|preparar], ou disco.mjs ficou')
+    throw new Error(
+      'Use: disco.mjs conferir [montar|preparar], disco.mjs atalhos ou disco.mjs ficou'
+    )
   }
 }

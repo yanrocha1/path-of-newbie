@@ -1,15 +1,8 @@
-import { comparable, IN_LINE } from './asked-range'
+import { comparable, FAR_FROM_FEW, IN_LINE } from './asked-range'
 import { asLeast } from './base-worth'
 import { closerLook, type Checkable } from './closer-look'
 import type { CopiedWorth } from './copied-worth'
-import {
-  amountIn,
-  asFloor,
-  listedRange,
-  reachOf,
-  type AboutListed,
-  type Listed
-} from './listed-range'
+import { amountIn, asFloor, FEW, listedRange, type AboutListed, type Listed } from './listed-range'
 import { ENOUGH_ALIKE } from './trust'
 import type { TradeQuery } from './trade-link'
 import type { ValueSearch } from './value-search'
@@ -155,10 +148,8 @@ export function worthOfBoth(
       }
       return alone && !alone.atLeast ? { ...alone, ...asFloor(alone) } : alone
     }
-    case 'closest': {
-      const closest = alone && second && reachOf(second.listed, inExalted, alone.currency)
-      return closest ? { ...alone, closest } : alone
-    }
+    case 'closest':
+      return alone && second ? withClosest(alone, second.listed, alone.currency, inExalted) : alone
   }
 }
 
@@ -177,15 +168,15 @@ const ROUNDED = 1.01
 /** Two or three of these asked 50 divine for a chest worth 22. */
 const ENOUGH_TO_RAISE = 5
 
-/** What each person asks, from so much up, the least first. */
-function askedFrom(low: number, listed: readonly Listed[], rate: number, inExalted: RateOf) {
+/** Closer than this to the value, it says the same. */
+const NEWS = 1.1
+
+/** What each person asks, the least first. */
+function askedBy(listed: readonly Listed[], rate: number, inExalted: RateOf): readonly number[] {
   const asks = new Map<unknown, number>()
-  for (const one of comparable(listed, inExalted, 0)) {
-    const amount = one.asks / rate
-    if (one.instant && amount * ROUNDED >= low) {
-      const who = one.seller ?? one
-      asks.set(who, Math.min(amount, asks.get(who) ?? Infinity))
-    }
+  for (const one of comparable(listed, inExalted, 0).filter(({ instant }) => instant)) {
+    const who = one.seller ?? one
+    asks.set(who, Math.min(one.asks / rate, asks.get(who) ?? Infinity))
   }
   return [...asks.values()].toSorted((a, b) => a - b)
 }
@@ -202,23 +193,75 @@ function dearerOf(
   if (!one || !other || least === null || other.low < least) {
     return one ?? other
   }
-  const { currency } = other
-  const rate = inExalted(currency)
-  const near = rate
-    ? askedFrom(other.low, listed, rate, inExalted).filter((asks) => asks <= other.low * IN_LINE)
-    : []
-  // That the ones after them ask far more is no news of those that ask about the same.
-  const isAgreed =
-    other.sellers >= ENOUGH_TO_RAISE &&
-    !other.scattered &&
-    (other.why !== 'spread' || near.length >= ENOUGH_TO_RAISE)
-  if (isAgreed) {
+  const beside = (): Range => withClosest(one, listed, other.currency, inExalted)
+  if (other.sellers < ENOUGH_TO_RAISE || other.scattered) {
+    return beside()
+  }
+  if (other.why !== 'spread') {
     return other
   }
-  const asked = rate ? askedFrom(least, listed, rate, inExalted) : []
-  return asked.length > 1
-    ? { ...one, closest: { low: asked[0]!, high: asked.at(-1)!, currency } }
-    : one
+  const rate = inExalted(other.currency)
+  const asks = rate ? askedBy(listed, rate, inExalted) : []
+  // From an ad that is there: where a floor begins may be a number that nobody asks.
+  const together = asks.find(
+    (ask) =>
+      ask * ROUNDED >= other.low &&
+      asks.filter((next) => next >= ask && next <= ask * IN_LINE).length >= ENOUGH_TO_RAISE
+  )
+  if (together === undefined) {
+    return beside()
+  }
+  // Further below than this it is bait, also when they are three.
+  const cheaper = asks.filter((ask) => ask * IN_LINE <= together && ask * FAR_FROM_FEW >= together)
+  if (cheaper.length >= FEW) {
+    return cheaper[0]! * ROUNDED >= least ? beginningAt(other, cheaper[0]!) : beside()
+  }
+  // That the ones after them ask far more is no news of those that ask about the same.
+  const isFirst = !asks.some((ask) => ask * ROUNDED >= other.low && ask < together)
+  return isFirst ? other : beside()
+}
+
+/** The same, only from so much up: the ones that ask less than others who agree are of the item too. */
+function beginningAt(range: Range, low: number): Range {
+  const { sale: _sale, glut: _glut, ofWorse: _worse, also, ...rest } = range
+  return {
+    ...rest,
+    low,
+    high: low,
+    trust: 'low',
+    why: 'spread',
+    atLeast: true,
+    ...(also && {
+      also: also.map((one) => {
+        const amount = (one.high / range.high) * low
+        return { ...one, low: amount, high: amount }
+      })
+    })
+  }
+}
+
+/** Beside the value, what the ones most like it ask together: neither who is alone nor who asks far more
+ *  than they do. Nothing when it is no news. */
+function withClosest(
+  range: Range,
+  listed: readonly Listed[],
+  currency: Range['currency'],
+  inExalted: RateOf
+): Range {
+  const rate = inExalted(currency)
+  const least = amountIn(range, currency, inExalted)
+  if (!rate || least === null) {
+    return range
+  }
+  const most = least * (range.high / range.low)
+  const asks = askedBy(listed, rate, inExalted)
+  const dearer = asks.filter((ask) => ask * ROUNDED >= least)
+  const low = dearer.find((ask, at) => (dearer[at + 1] ?? Infinity) <= ask * IN_LINE)
+  const high = dearer.findLast((ask) => ask <= (low ?? 0) * IN_LINE)
+  const isKnown = asks.filter((ask) => ask <= most * ROUNDED).length >= FEW
+  return low === undefined || high === undefined || isKnown || high <= most * NEWS
+    ? range
+    : { ...range, closest: { low, high, ...(currency !== range.currency && { currency }) } }
 }
 
 function tightened(

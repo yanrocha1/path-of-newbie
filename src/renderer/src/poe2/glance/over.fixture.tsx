@@ -225,6 +225,44 @@ export const worthLight = overTheGame(worth(BETTER, RANGE), 'light')
 export const worthDark = overTheGame(worth(BETTER, RANGE), 'dark')
 export const worthFewLight = overTheGame(worth(WORSE, FEW), 'light')
 export const worthFewDark = overTheGame(worth(WORSE, FEW), 'dark')
+/** What a few like it ask, and what was not compared, one under the other. */
+const FROM: CopiedWorth = {
+  ...RANGE,
+  low: 30,
+  high: 30,
+  currency: 'divine',
+  also: [
+    { low: 594, high: 594, currency: 'chaos' },
+    { low: 10617, high: 10617, currency: 'exalted' }
+  ],
+  trust: 'low',
+  why: 'set-apart',
+  atLeast: true,
+  closest: { low: 48.5, high: 60.5 },
+  lacks: [{ is: 'fractured' }, { is: 'sanctified' }, { is: 'sockets' }]
+}
+const FROM_LINE: CopiedWorth = {
+  ...FROM,
+  lacks: [{ is: 'line', text: '56% reduced Ignite Duration on you' }, { is: 'sockets' }]
+}
+const FROM_LONG: CopiedWorth = {
+  ...FROM,
+  lacks: [
+    {
+      is: 'line',
+      text: "41% increased Lightning Damage if you've collected an Elemental Infusion Recently"
+    },
+    { is: 'sanctified' },
+    { is: 'sockets' }
+  ]
+}
+export const fromDark = overTheGame(worth(WORSE, FROM), 'dark')
+export const fromEnglish = overTheGame(worth(WORSE, FROM), 'dark', 'en')
+export const fromLineLight = overTheGame(worth(BETTER, FROM_LINE), 'light')
+export const fromLongDark = overTheGame(worth(WORSE, FROM_LONG), 'dark')
+export const fromLongEnglish = overTheGame(worth(WORSE, FROM_LONG), 'dark', 'en')
+export const fromLongestDark = overTheGame(worth(LONGEST, FROM_LINE), 'dark')
+export const fromLongestEnglish = overTheGame(worth(LONGEST, FROM_LINE), 'dark', 'en')
 export const worthNoneDark = overTheGame(worth(BETTER, { is: 'none', search }), 'dark')
 export const worthLongestDark = overTheGame(worth(LONGEST, FEW), 'dark')
 export const worthUnidentifiedDark = overTheGame(worth(UNIDENTIFIED, { is: 'identify' }), 'dark')

@@ -33,7 +33,8 @@ export function ambienteDaPessoa(env, { pasta, daPessoa }) {
     TMP: temp,
     // Também no app instalado: troca as pastas que o Windows diz por conta própria.
     ORCA_E2E_USER_DATA_DIR: dados,
-    ORCA_E2E_HOME_DIR: casa,
+    // No Windows o app chama de casa esta pasta dos dados dele (own-house-banner.ts), e confere.
+    ORCA_E2E_HOME_DIR: process.platform === 'win32' ? join(dados, 'ai-home') : casa,
     // Documentos e o registro do jogo só valem dentro desta pasta. Sem isto o app instalado usa os de verdade.
     POE2_TEST_PERSON_HOME: pessoa,
     // A janela é mostrada sem receber o foco.

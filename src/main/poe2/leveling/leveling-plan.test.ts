@@ -85,7 +85,8 @@ it('ties the stages of a guide to the acts by the level', async () => {
     [],
     [],
     [],
-    ['65 points +1 -1', '65 gem Essence Drain < Despair', '65 support Rapid Casting II']
+    // A curse leaves and the new main skill comes: nobody said that one is for the other.
+    ['65 points +1 -1', '65 gem Essence Drain', '65 support Rapid Casting II']
   ])
   expect(acts.map(({ unknown }) => unknown)).toEqual([['pieces'], [], [], [], [], [], []])
   // In use, also where nothing of it is new.

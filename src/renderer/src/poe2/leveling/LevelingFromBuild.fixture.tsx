@@ -24,6 +24,7 @@ import made from './made-from-files.fixture-data.json'
 const WHO = {
   one: { className: 'Witch', ascendancy: 'Lich' },
   four: { className: 'Sorceress', ascendancy: 'Stormweaver' },
+  late: { className: 'Sorceress', ascendancy: 'Stormweaver' },
   seven: { className: 'Warrior', ascendancy: 'Titan' }
 } as const
 
@@ -143,6 +144,11 @@ export const fourPhasesSpoilers = shown({
   spoilers: true,
   press: ['[data-step="bonus/a4-mana"]']
 })
+/** The new main skill is of the phase, and the game does not let them use it yet. */
+const LATE: Story = { build: 'late', level: 32, done: bonuses(ACT_1, ACT_2) }
+export const skillToCome = shown(LATE)
+export const skillToComeEnglish = shown({ ...LATE, language: 'en' })
+export const skillToComeList = shown({ ...LATE, view: 'list' })
 export const sevenPhases = shown(SEVEN)
 export const sevenPhasesPoints = shown({ ...SEVEN, press: ['[data-step="points/3"]'] })
 export const sevenPhasesList = shown({ ...SEVEN, view: 'list' })

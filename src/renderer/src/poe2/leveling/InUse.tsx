@@ -1,10 +1,12 @@
 import { useId, useState } from 'react'
+import { LAST_LEVEL } from '../../../../shared/poe2/build'
 import type { LevelingAct, LevelingLink, LevelingSkill } from '../../../../shared/poe2/leveling'
 import { useTipPiece } from '../game-tip/use-tip-anchor'
 import { useText } from '../i18n/use-text'
 import { GemStone } from '../shell/GemStone'
 import { imageNamed } from '../shell/item-images'
 import { Button } from '../system/Button'
+import { useLeveling } from './leveling-store'
 import { NotSaid } from './NotSaid'
 import { isDone } from './road-plan'
 import type { LevelingWords } from './step-words'
@@ -30,9 +32,11 @@ function Stone(props: {
 function Skill(props: {
   skill: LevelingSkill
   waits: (link: LevelingLink) => boolean
+  /** The skill it takes the place of, while the game does not let them use it. */
+  until: string | null
   words: LevelingWords
 }): React.JSX.Element {
-  const { skill, waits, words } = props
+  const { skill, waits, until, words } = props
   const { t } = useText()
   const said = (link: LevelingLink): string =>
     waits(link) ? `${words.gem(link.gem)}, ${t('levelNotYet')}` : words.gem(link.gem)
@@ -46,6 +50,7 @@ function Skill(props: {
             <Stone key={link.gem} link={link} waits={waits(link)} support label={said(link)} />
           ))}
         </span>
+        {until ? <small>{t('levelUntilThen', { name: words.gem(until) })}</small> : null}
       </div>
     </li>
   )
@@ -59,6 +64,12 @@ export function InUse(props: { act: LevelingAct; words: LevelingWords }): React.
   const label = useId()
   const waiting = new Set(act.steps.filter((step) => !isDone(step)).map(({ id }) => id))
   const waits = ({ step }: LevelingLink): boolean => step !== null && waiting.has(step)
+  const level = useLeveling(({ plan }) => plan?.level ?? null)
+  const untilOf = ({ step }: LevelingSkill): string | null => {
+    const gem = act.steps.find(({ id }) => id === step)
+    const isAhead = gem?.kind === 'gem' && !isDone(gem) && (gem.level ?? 0) > (level ?? LAST_LEVEL)
+    return isAhead ? gem.instead : null
+  }
   const skills = act.skills.toSorted((a, b) => Number(b.main) - Number(a.main))
   const shown = all ? skills : skills.slice(0, MOST_SKILLS)
   const rest = skills.length - MOST_SKILLS
@@ -70,7 +81,7 @@ export function InUse(props: { act: LevelingAct; words: LevelingWords }): React.
       <span id={label}>{t('levelInUse')}</span>
       <ul className="lv-skills" aria-labelledby={label}>
         {shown.map((skill) => (
-          <Skill key={skill.gem} skill={skill} waits={waits} words={words} />
+          <Skill key={skill.gem} skill={skill} waits={waits} until={untilOf(skill)} words={words} />
         ))}
       </ul>
       {rest > 0 ? (

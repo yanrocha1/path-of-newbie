@@ -2,6 +2,7 @@ import type { Poe2Build } from '../build'
 import { ownSetOf, phasesOf, type BuildPhase } from '../build/phases'
 import { fileSlot, treeIn } from '../build/build-view'
 import { reachOfSource } from '../build/build-parts'
+import { mainGemOf } from '../build/main-gem'
 import type { ItemSlot } from '../highlight-targets'
 import { askedAt, type AskedAt, type GemLevels } from '../live/level-news'
 import { pointsHeld, pointsOf } from '../live/way-ahead'
@@ -22,7 +23,7 @@ import {
   withoutWords,
   type Piece
 } from './guide-pieces'
-import { skillsIn } from './guide-skills'
+import { skillsByLevel, skillsIn } from './guide-skills'
 import { withToward } from './points-toward'
 
 export type ActGem = {
@@ -97,18 +98,21 @@ function stagesOf(build: Poe2Build): readonly Stage[] {
   ]
 }
 
-/** A build whose stages have no levels is one stage: of the level its only file says, else its end. */
+/** A build whose stages have no levels is one stage: of the level its only file says, else its beginning
+ *  or its end, by how far its points go. */
 function onlyStage(build: Poe2Build): Stage {
   const { sets, source } = build
   const [part, ...others] = source.kind === 'planner' ? (source.parts ?? []) : []
   const isSaid = part !== undefined && others.length === 0 && part.by !== 'points'
+  // Its points end long before the endgame: it is the first phase, and not the last.
+  const isEarly = !isSaid && (reachOfSource(source)?.level ?? LAST_LEVEL) < ENDGAME_LEVEL
   const weaponSet = sets.items.find(({ id }) => id === sets.activeItemSetId)?.weaponSet
   return {
     key: String(sets.activeTreeIndex),
-    level: isSaid ? part.level : ENDGAME_LEVEL,
+    level: isSaid ? part.level : isEarly ? 1 : ENDGAME_LEVEL,
     until: null,
     lastLevel: null,
-    final: !isSaid,
+    final: !isSaid && !isEarly,
     title: '',
     selection: {
       itemSetId: sets.activeItemSetId,
@@ -148,16 +152,34 @@ export function guideActs(build: Poe2Build, game: GameOfGuide): BuildActs {
   const [bySkill, byItem, byTree] = [having('skill'), wearing(having('item')), having('tree')]
 
   const [firstSkill] = bySkill
-  const known = new Map<number, AskedAt>()
-  const at = (level: number): AskedAt => {
-    const found = known.get(level) ?? askedAt(build, level, game.gems, isOne ? [] : stages)
-    known.set(level, found)
-    return found
+  const asking = (gems: GemLevels): ((level: number) => AskedAt) => {
+    const known = new Map<number, AskedAt>()
+    return (level) => {
+      const found = known.get(level) ?? askedAt(build, level, gems, isOne ? [] : stages)
+      known.set(level, found)
+      return found
+    }
   }
+  const at = asking(game.gems)
+  const { source } = build
+  const begins = (source.kind === 'planner' ? (source.parts ?? []) : [])
+    .filter(({ used }) => used)
+    .map(({ level }) => level)
+  const inUse = skillsByLevel({
+    first: firstSkill?.level ?? LAST_LEVEL + 1,
+    last: LAST_LEVEL,
+    at,
+    wholeAt: asking({ ...game.gems, usableFrom: () => 0 }),
+    endOf: (level) =>
+      begins.length < 2
+        ? level
+        : Math.min(LAST_LEVEL + 1, ...begins.filter((one) => one > level)) - 1,
+    main: mainGemOf(build)
+  })
   for (const act of LEVELING_ACTS) {
     const says = (some: readonly Stage[]): boolean =>
       some[0] !== undefined && some[0].level <= span(act).end && span(act).from <= ends
-    acts[act].skills = firstSkill ? skillsIn(act, firstSkill.level, ends, at) : null
+    acts[act].skills = firstSkill ? skillsIn(act, firstSkill.level, ends, inUse) : null
     acts[act].pieces = says(byItem) ? [] : null
     acts[act].points = says(byTree) ? [] : null
   }

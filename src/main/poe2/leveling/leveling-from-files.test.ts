@@ -1,15 +1,17 @@
 import { beforeAll, expect, it } from 'vitest'
-import type { Poe2Build } from '../../../shared/poe2/build'
+import { reachOf, type Poe2Build } from '../../../shared/poe2/build'
 import {
   CAMPAIGN,
   guideActs,
   guideBegins,
   makePlan,
+  nextIn,
   NO_EDITS,
   NO_MARKS,
   NOBODY,
   type GameOfGuide,
-  type LevelingPlan
+  type LevelingPlan,
+  type LevelingStep
 } from '../../../shared/poe2/leveling'
 import { buildOfPlanner } from '../build/planner-build'
 import { readPlannerFile, type PlannerFile } from '../build/planner-file'
@@ -87,18 +89,18 @@ function buildOf(
     fileName: 'invented.build',
     plan,
     parts,
-    reach: null
+    reach: reachOf({ level: 1, points: phases.at(-1)!.points, lastLevel: null })
   })
 }
 
-const planOf = (build: Poe2Build, level: number | null = null): LevelingPlan =>
+const planOf = (build: Poe2Build, level: number | null = null, marks = NO_MARKS): LevelingPlan =>
   makePlan({
     build: 'a',
     path: '',
     guide: guideActs(build, game),
     begins: guideBegins(build),
     edits: NO_EDITS,
-    marks: NO_MARKS,
+    marks,
     person: { ...NOBODY, level },
     said: null
   })
@@ -165,11 +167,64 @@ it('says what leaves when a phase changes a skill, at its level', () => {
   ])
 })
 
+it('keeps the main skill until the one of the whole phase can be used', () => {
+  const plan = planOf(
+    buildOf('Sorceress1', [
+      { level: 1, points: 30, skills: [['Spark', 'Rapid Casting I']] },
+      { level: 31, points: 60, skills: [['Frost Wall'], ['Comet', 'Rapid Casting I']] },
+      { level: 61, points: 105, skills: [['Comet', 'Rapid Casting II'], ['Frost Wall']] }
+    ]),
+    31
+  )
+  const gems = stepsOf(plan).flatMap((step) => (step.kind === 'gem' ? [step] : []))
+  expect(gems.map(({ level, gem, instead }) => [level, gem, instead])).toEqual([
+    [1, 'Spark', null],
+    [31, 'Frost Wall', null],
+    [41, 'Comet', 'Spark']
+  ])
+})
+
+it('leaves the old main skill in the acts before the new one, and never guesses which it is', () => {
+  const plan = planOf(
+    buildOf('Sorceress1', [
+      { level: 1, points: 10, skills: [['Spark']] },
+      { level: 18, points: 60, skills: [['Frost Wall'], ['Comet']] },
+      { level: 61, points: 105, skills: [['Orb of Storms', 'Rapid Casting I']] }
+    ])
+  )
+  expect(plan.acts[1]!.skills.map(({ gem }) => gem)).toContain('Spark')
+  expect(plan.acts[2]!.skills.map(({ gem }) => gem)).not.toContain('Spark')
+  const swaps = stepsOf(plan).flatMap((step) => (step.kind === 'gem' ? [step.instead] : []))
+  expect(swaps.slice(0, 3)).toEqual([null, null, null])
+})
+
+it('takes one phase with no level and few points as the beginning', () => {
+  const build = buildOf('Witch3', [{ level: 1, points: 15, skills: LICH }], 'points')
+  const plan = planOf(build)
+  expect(plan.begins).toBe(1)
+  expect(plan.acts[0]!.unknown).not.toContain('points')
+  expect(pointsIn(plan).every(({ act }) => act < 3)).toBe(true)
+  expect(pointsIn(plan).reduce((sum, { take }) => sum + take, 0)).toBe(15)
+})
+
+it('does not ask twice for what was marked before the guide began', () => {
+  const build = buildOf('Witch3', [{ level: 20, points: 100, skills: LICH, pieces: [ABYSSUS] }])
+  const marks = { ...NO_MARKS, steps: { 'ready/contagion': true } }
+  const again = stepsOf(planOf(build, 20, marks)).filter(({ id }) => id.startsWith('gem/'))
+  expect(again.map(({ id, state }) => [id, state === 'done'])).toEqual([
+    ['gem/contagion', true],
+    ['gem/essence-drain', false],
+    ['gem/despair', false]
+  ])
+})
+
 it('goes on by the level alone, and still waits for a bonus', () => {
   const build = buildOf('Sorceress1', FOUR)
   expect(planOf(build, 20)).toMatchObject({ now: 2, next: 'gem/orb-of-storms' })
   expect(planOf(build, 47)).toMatchObject({ now: 4, next: 'gem/comet' })
   expect(planOf(build, 52)).toMatchObject({ now: 4, next: 'bonus/a4-mana' })
+  const behind = [76, 91].map((level) => ({ kind: 'points', level }) as LevelingStep)
+  expect(nextIn(behind, 95)?.level).toBe(91)
 })
 
 const SEVEN = [1, 14, 25, 38, 50, 62, 80].map((level, at): Phase => ({

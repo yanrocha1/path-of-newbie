@@ -129,7 +129,8 @@ const summed = (all: readonly CampaignGives[]): LevelingTotals => {
 /** Past these levels, what a level asked was done or was skipped: it no longer holds the way. */
 const LEVELS_TO_DO_IT = 3
 
-/** The first one still to do. A bonus waits for the person; what only the level asks does not. */
+/** The first one still to do. A bonus waits for the person; what only the level asks does not, and of
+ *  what is all behind the newest counts. */
 export const nextIn = (
   steps: readonly LevelingStep[],
   level: number | null
@@ -139,7 +140,7 @@ export const nextIn = (
       step.kind === 'bonus' ||
       step.kind === 'ascendancy' ||
       (step.level ?? Infinity) >= (level ?? 0) - LEVELS_TO_DO_IT
-  ) ?? steps[0]
+  ) ?? steps.find((step) => step.level === steps.at(-1)?.level)
 
 /** The table, the guide, what the AI wrote and what is known of the person, as one plan. */
 export function makePlan(parts: PlanParts): LevelingPlan {
@@ -156,8 +157,19 @@ export function makePlan(parts: PlanParts): LevelingPlan {
         ? isChanged(turns.get(step.id), person.taken)
         : // The first point of each trial spent is proof of it.
           step.kind === 'ascendancy' && person.ascended >= step.upTo - 1
+  /** What was asked before the guide began, by the id it has in the guide; and then the other way. */
+  const early = new Map<string, string>()
+  const sameAs = new Map<string, string>()
+  const isAskedAgain = ({ id }: LevelingStep): void => {
+    const [wanted = ''] = id.split('@')
+    const before = early.get(wanted)
+    if (before !== undefined) {
+      sameAs.set(id, before)
+      early.delete(wanted)
+    }
+  }
   const stated = (step: LevelingStep): LevelingStep => {
-    const mark = marks.steps[step.id]
+    const mark = marks.steps[step.id] ?? marks.steps[sameAs.get(step.id) ?? '']
     const state = mark === true ? 'done' : mark === undefined && isSeen(step) ? 'seen' : 'later'
     return { ...step, state }
   }
@@ -175,15 +187,17 @@ export function makePlan(parts: PlanParts): LevelingPlan {
     before = skills.value ?? before
     const common = { act, state: 'later' } as const
     const ready = guide[act].ready
-    const early = skills.value === null ? (ready?.gems ?? []) : []
-    const steps: LevelingStep[] = [
-      ...early.map((one): LevelingStep => ({
+    const readyGems = (skills.value === null ? (ready?.gems ?? []) : []).map(
+      (one): LevelingStep => ({
         ...common,
         id: idFor(`ready/${slug(one.gem)}`, act),
         kind: 'gem',
         from: 'guide',
         ...one
-      })),
+      })
+    )
+    const steps: LevelingStep[] = [
+      ...readyGems,
       ...campaignSteps(act, { edits, marks }),
       ...gems.steps,
       ...(pieces.value ?? ready?.pieces ?? []).map(({ slot, ...piece }): LevelingStep => ({
@@ -212,6 +226,11 @@ export function makePlan(parts: PlanParts): LevelingPlan {
         }
       })
     ]
+    steps.filter(({ kind }) => kind === 'gem' || kind === 'piece').forEach(isAskedAgain)
+    readyGems.forEach(({ id }) => early.set(id.replace('ready/', 'gem/'), id))
+    if (pieces.value === null) {
+      steps.filter(({ kind }) => kind === 'piece').forEach(({ id }) => early.set(id, id))
+    }
     const { from, to, penalty, goal } = CAMPAIGN.acts[act - 1]!
     const unknown = (
       [

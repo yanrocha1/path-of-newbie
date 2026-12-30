@@ -1,18 +1,14 @@
 import type { Poe2Build } from '../../../shared/poe2/build'
 
-/** Fewer passives than this change whole in one evening of the same character. */
-const FEWEST_POINTS = 20
-const HALF = 0.5
+/** Of the points it had, or of the skills in both: with this much of one, the other may be all new. */
+const NEARLY_ALL = 0.75
+/** Otherwise what both kept, added, has to reach this; more when the ascendancy is another too. */
+const ENOUGH = 1
+const ENOUGH_FOR_ASCENDANCY = 1.5
 
-/** Of every stage in the file: choosing another one in Path of Building is not another build. */
-const pointsOf = ({ sets }: Poe2Build): ReadonlySet<number> =>
-  new Set(
-    sets.trees.flatMap(({ nodes, weaponSet1Nodes, weaponSet2Nodes }) => [
-      ...nodes,
-      ...weaponSet1Nodes,
-      ...weaponSet2Nodes
-    ])
-  )
+type Tree = Poe2Build['sets']['trees'][number]
+const pointsIn = ({ nodes, weaponSet1Nodes, weaponSet2Nodes }: Tree): ReadonlySet<number> =>
+  new Set([...nodes, ...weaponSet1Nodes, ...weaponSet2Nodes])
 
 const skillsOf = ({ sets }: Poe2Build): ReadonlySet<string> =>
   new Set(
@@ -23,29 +19,60 @@ const skillsOf = ({ sets }: Poe2Build): ReadonlySet<string> =>
     )
   )
 
-function shareOf<T>(some: ReadonlySet<T>, others: ReadonlySet<T>, of: number): number {
-  return of === 0 ? 0 : [...some].filter((one) => others.has(one)).length / of
+const inBoth = <T>(some: ReadonlySet<T>, others: ReadonlySet<T>): number =>
+  [...some].filter((one) => others.has(one)).length
+
+/** Of the larger one, so a small part of it is not taken for it. */
+const shared = <T>(one: ReadonlySet<T>, other: ReadonlySet<T>): number =>
+  one.size + other.size === 0 ? 1 : inBoth(one, other) / Math.max(one.size, other.size)
+
+/** How much of the old tree is in the new one. Only some of the stages it had is still all of it. */
+function treeKept(now: Poe2Build, next: Poe2Build): number | null {
+  const [stages, left] = [now, next].map(({ sets }) =>
+    sets.trees.map(pointsIn).filter(({ size }) => size > 0)
+  )
+  const [old, came] = [stages, left].map((all) => new Set(all.flatMap((one) => [...one])))
+  if (old.size === 0) {
+    return null
+  }
+  const [had, has] = [skillsOf(now), skillsOf(next)]
+  const isStageOfIt =
+    left.length > 0 &&
+    inBoth(has, had) === has.size &&
+    left.every((one) => stages.some((stage) => shared(one, stage) >= NEARLY_ALL))
+  return isStageOfIt ? 1 : inBoth(old, came) / old.size
 }
 
-const ascendancyOf = ({ character }: Poe2Build): string =>
-  character.ascendancy === 'None' ? '' : character.ascendancy.toLowerCase()
+const NO_ASCENDANCY = new Set(['', 'none'])
+/** One ascendancy, by two names. */
+const LICHES = new Set(['lich', 'abyssal lich'])
 
-/** Whether the file has another build now, and not this one after a change. A first ascendancy, new
- *  skills on the same tree and a new tree for the same skills are changes. */
-export function isAnotherBuild(now: Poe2Build, next: Poe2Build): boolean {
-  if (now.character.className.toLowerCase() !== next.character.className.toLowerCase()) {
-    return true
-  }
-  const ascendancy = ascendancyOf(now)
-  if (ascendancy !== '' && ascendancy !== ascendancyOf(next)) {
-    return true
-  }
-  const [points, nextPoints] = [pointsOf(now), pointsOf(next)]
-  const [skills, nextSkills] = [skillsOf(now), skillsOf(next)]
+function isOtherAscendancy(now: Poe2Build, next: Poe2Build): boolean {
+  const [one, other] = [now, next].map(({ character }) => character.ascendancy.toLowerCase())
   return (
-    points.size >= FEWEST_POINTS &&
-    shareOf(points, nextPoints, points.size) < HALF &&
-    // By the smaller: stages taken out of the file, or added to it, still have the same skills.
-    shareOf(skills, nextSkills, Math.min(skills.size, nextSkills.size)) < HALF
+    one !== other &&
+    !NO_ASCENDANCY.has(one) &&
+    !NO_ASCENDANCY.has(other) &&
+    !(LICHES.has(one) && LICHES.has(other))
   )
 }
+
+/** How much `next` is `now` after a change; null when it is another build. In doubt it is another: then
+ *  the list has one more, while the other mistake loses a build. */
+export function likeness(now: Poe2Build, next: Poe2Build): number | null {
+  if (now.character.className.toLowerCase() !== next.character.className.toLowerCase()) {
+    return null
+  }
+  const [had, has] = [skillsOf(now), skillsOf(next)]
+  const tree = treeKept(now, next) ?? (had.size === 0 ? 1 : inBoth(had, has) / had.size)
+  // Nothing to say by the skills while it had none.
+  const skills = had.size === 0 ? tree : shared(had, has)
+  const alike = tree + skills
+  const isSame = isOtherAscendancy(now, next)
+    ? alike >= ENOUGH_FOR_ASCENDANCY
+    : alike >= ENOUGH || tree >= NEARLY_ALL || skills >= NEARLY_ALL
+  return isSame ? alike : null
+}
+
+export const isAnotherBuild = (now: Poe2Build, next: Poe2Build): boolean =>
+  likeness(now, next) === null

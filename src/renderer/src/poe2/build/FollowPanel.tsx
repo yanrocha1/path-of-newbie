@@ -134,7 +134,8 @@ function Line(props: {
   icon: IconName
   words: string
   warning?: boolean
-  action?: { label: string; run: () => void }
+  /** `short`: the same in one word, for when the notice is a single line. */
+  action?: { label: string; short?: string; run: () => void }
   onClose?: () => void
 }): React.JSX.Element {
   const { t } = useText()
@@ -144,7 +145,13 @@ function Line(props: {
       <Icon name={props.icon} size={17} />
       <p role="status">{props.words}</p>
       {action ? (
-        <button type="button" className="action" onClick={action.run}>
+        <button
+          type="button"
+          className="action"
+          data-quick={action.short && ''}
+          data-short={action.short}
+          onClick={action.run}
+        >
           {action.label}
         </button>
       ) : null}
@@ -183,7 +190,9 @@ function CameBeside({ file, before }: { file: string; before: Poe2KeptBuild }): 
       warning={failed}
       words={t(failed ? 'switchFailed' : 'followBeside', { file, build })}
       action={
-        answering ? undefined : { label: t('placeBack', { build }), run: () => void goBack() }
+        answering
+          ? undefined
+          : { label: t('placeBack', { build }), short: t('followBack'), run: () => void goBack() }
       }
       onClose={closeFollowNotice}
     />

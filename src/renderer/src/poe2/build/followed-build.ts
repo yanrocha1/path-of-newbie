@@ -83,8 +83,10 @@ export function toldFollowed(state: FollowState): void {
 }
 
 export function closeFollowNotice(): void {
-  const { state } = useFollowed.getState()
-  useFollowed.setState({ updated: null })
+  const { state, closed, updated } = useFollowed.getState()
+  const isTrouble = Boolean(state?.trouble) && state?.trouble !== closed
+  // The way back to another build waits behind the trouble, and was not read yet.
+  useFollowed.setState({ updated: isTrouble && updated?.before ? updated : null })
   if (state?.trouble) {
     keepClosed(state.trouble)
   }

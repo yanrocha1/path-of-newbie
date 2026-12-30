@@ -28,6 +28,7 @@ import { BuildFollower } from './build-follower'
 import { Poe2BuildStore } from './build-store'
 import { MAX_POB_XML_BYTES } from './build-limits'
 import { POE2_FOLLOW_FILE } from './follow-file'
+import { othersLetGo } from './let-go'
 
 const PACE = { look: 20, settle: 40, gone: 120, damaged: 200, away: 30, read: 2000 }
 const RING =
@@ -335,6 +336,74 @@ describe('the file has another build now', () => {
       expect(await follower.take((await news()).id)).toBe('done')
     }
     expect((await kept()).map((one) => one.level)).toEqual([60, 42])
+  })
+
+  it('knows each of the two again when both go on being saved in the file', async () => {
+    await bring()
+    const mine = (await store.listKept())[0]!.id
+    await store.edits.rename(mine, 'Minha')
+    const { importedAt } = (await store.getCurrent())!.source
+    const take = async (xml: string): Promise<void> => {
+      await writeFile(file, xml)
+      const { id, isOther } = await news()
+      expect(isOther).toBe(true)
+      expect(await follower.take(id)).toBe('done')
+    }
+    await take(TITAN)
+    for (const at of [43, 44, 45]) {
+      await take(level(at))
+      // It follows the file again, and what is new in it comes as in any saving.
+      const found = await news()
+      expect(found).toMatchObject({ isOther: false, ask: null })
+      expect(await follower.take(found.id)).toBe('done')
+      expect((await store.getCurrent())!.source.importedAt).toBe(importedAt)
+      await take(TITAN.replace('level="60"', `level="${at + 20}"`))
+      await follower.take((await news()).id)
+      reopen()
+      await follower.get()
+    }
+    expect(await kept()).toMatchObject([
+      { level: 65, current: true },
+      { level: 45, label: 'Minha' }
+    ])
+  })
+
+  it('asks before the one that came again loses a swap accepted in it', async () => {
+    await bring()
+    await accept(RING_SWAP)
+    await writeFile(file, TITAN)
+    await follower.take((await news()).id)
+    await writeFile(file, level(43))
+    await follower.take((await news()).id)
+    expect(await news()).toMatchObject({ isOther: false, ask: 'swaps' })
+    expect(await levelNow()).toBe(42)
+    expect(await kept()).toHaveLength(2)
+  })
+
+  it('never touches one that the person brought from the file by hand', async () => {
+    await bring()
+    await writeFile(file, TITAN)
+    await follower.take((await news()).id)
+    await bring(file, level(50))
+    await othersLetGo(store.original, file)
+    for (const xml of [TITAN, level(51)]) {
+      await writeFile(file, xml)
+      await follower.take((await news()).id)
+    }
+    await follower.take((await news()).id)
+    expect((await kept()).map((one) => one.level).toSorted()).toEqual([42, 51, 60])
+  })
+
+  it('stays one build with the ascendancy changed back and forth', async () => {
+    await bring()
+    const names = ['Abyssal Lich', 'None', 'Lich', 'Infernalist', 'Lich', 'Infernalist']
+    for (const [at, name] of names.entries()) {
+      await writeFile(file, level(43 + at).replace('"Lich"', `"${name}"`))
+      const { id, isOther } = await news()
+      expect([name, isOther]).toEqual([name, false])
+      expect(await follower.take(id)).toBe('done')
+    }
+    expect((await kept()).map((one) => one.level)).toEqual([48])
   })
 
   it('does so too when it was saved with the app closed', async () => {
@@ -699,7 +768,7 @@ describe('what is followed', () => {
       await Promise.all([store.clear(), turned])
       await follower.get()
       const kept = JSON.parse(await readFile(path.join(data, POE2_FOLLOW_FILE), 'utf8'))
-      expect(kept).toEqual({ on, followed: null, left: null })
+      expect(kept).toEqual({ on, followed: null, left: null, rested: null })
       expect(await store.getCurrent()).toBeNull()
     }
   })

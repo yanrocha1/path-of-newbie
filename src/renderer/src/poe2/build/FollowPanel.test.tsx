@@ -338,6 +338,9 @@ it('says that another build came beside, and gives the way back until it is clos
   await say(news('n2'))
   await pass(500)
   await say(STILL)
+  // A trouble in front of it is closed alone.
+  await say({ ...STILL, trouble: 'gone' })
+  fireEvent.click(screen.getByRole('button', { name: pt.followClose }))
   expect(screen.getByText(/ficou guardada inteira/)).toBeTruthy()
   fireEvent.click(screen.getByRole('button', { name: 'Voltar para Minha' }))
   await pass(0)

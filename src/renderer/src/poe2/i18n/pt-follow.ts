@@ -12,9 +12,10 @@ export const ptFollow = {
     'O arquivo {file} está incompleto ou não é uma build de Path of Exile 2. A build daqui continua como estava.',
   followNotSaved: 'Não consegui guardar a build nova neste PC. A build daqui continua como estava.',
   followBeside:
-    'O arquivo {file} agora tem outra build, e ela está na tela. A sua, {build}, ficou guardada inteira.',
+    'Outra build na tela: é a que está agora em {file}. A de antes, {build}, ficou guardada inteira.',
+  followBack: 'Voltar',
   followNoRoom:
-    'O arquivo {file} agora tem outra build, mas você já tem 20 guardadas. Tire uma da lista para ela entrar. A build daqui continua como estava.',
+    'Outra build em {file}, mas você já tem 20 guardadas. Tire uma da lista para ela entrar. A build daqui continua como estava.',
   followTryAgain: 'Tentar de novo',
   followClose: 'Fechar aviso',
 

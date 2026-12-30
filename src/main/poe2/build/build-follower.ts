@@ -174,8 +174,8 @@ export class BuildFollower {
         return 'stale'
       }
       const { taken, beside } = await bringIn(this.parts.store, pending, followed.place)
-      if (beside) {
-        await this.begin(followed.place, beside, pending.content)
+      if (pending.news.isOther) {
+        await (beside ? this.begin(followed.place, beside, pending.content) : this.goToBuild())
       } else if (taken === 'done') {
         // Only now: closed before this, the app finds the news again.
         this.followed = cameIn(followed, pending.content)

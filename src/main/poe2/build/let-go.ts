@@ -1,11 +1,16 @@
 import path from 'node:path'
-import { changeFollowed, warn } from './follow-file'
+import { changeFollow, warn } from './follow-file'
 import type { OriginalStore } from './original-store'
 import { contentKey } from './same-build'
 
 /** The build on the screens was just brought from a file: by its place or, dropped on the window, only
- *  by its name. The ones brought from it before let it go, and stay as they are from now on. */
-export async function othersLetGo(store: OriginalStore, from: string): Promise<void> {
+ *  by its name. The ones brought from it before let it go. By the person's hand they stay as they are
+ *  from now on; `rests`: the file only has another build for now, and may come back to them. */
+export async function othersLetGo(
+  store: OriginalStore,
+  from: string,
+  { rests = false } = {}
+): Promise<void> {
   const [mine, xml] = [await store.folder(), await store.getCurrentXml()]
   if (xml === null) {
     return
@@ -14,13 +19,14 @@ export async function othersLetGo(store: OriginalStore, from: string): Promise<v
   const file = path.normalize(from)
   const isNamed = (place: string): boolean =>
     path.basename(file) === file && path.basename(place).toLowerCase() === file.toLowerCase()
+  const isOfIt = (place: string): boolean => place === file || isNamed(place)
   for (const folder of (await store.folders()).filter((one) => one !== mine)) {
-    await changeFollowed(folder, (followed) =>
-      followed.seen === content
-        ? followed
-        : followed.place === file || isNamed(followed.place)
-          ? null
-          : followed
-    ).catch(warn)
+    await changeFollow(folder, (kept) => {
+      const { followed, rested } = kept
+      if (followed && followed.seen !== content && isOfIt(followed.place)) {
+        return { ...kept, followed: null, rested: rests ? followed : null }
+      }
+      return rested && !rests && isOfIt(rested.place) ? { ...kept, rested: null } : kept
+    }).catch(warn)
   }
 }

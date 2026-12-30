@@ -13,6 +13,8 @@ import {
   shownDamageOf,
   shownDamageSkill,
   shownNumbers,
+  numberFacts,
+  type NumberFacts,
   type DamageOf,
   type DamageSkill
 } from './calculated'
@@ -35,6 +37,8 @@ export type ShownCharacter = {
   damageOf: DamageOf
   /** The skill the damage is of; null when it adds up several, and missing when there is none. */
   damageSkill?: DamageSkill | undefined
+  /** What is said in words: immunity, an estimate, or a damage nobody can calculate. */
+  facts?: NumberFacts | null
   /** Null until the engine worked them out. */
   more: MoreNumbers | null
   /** The engine is still at it; until it ends, the numbers are the last ones. */
@@ -120,6 +124,7 @@ export function useShownCharacter(weaponSet?: WeaponSet): ShownCharacter | null 
       stats,
       damageOf: found ? shownDamageOf(found) : 'player',
       damageSkill: found ? shownDamageSkill(found) : undefined,
+      facts: found ? numberFacts(found) : null,
       // The gems reserve Spirit that the pieces would give: less than none is of nobody.
       more:
         more && isPlanner

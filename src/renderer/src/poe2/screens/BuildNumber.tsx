@@ -21,6 +21,8 @@ export function BuildNumber(props: {
   /** False for the person's: the conversation and the check-up speak of the build's. */
   ofBuild: boolean
   note?: ReactNode
+  /** What there is to know of it, for who points at it. */
+  hint?: string | undefined
   /** Not enough of it, or below zero. */
   state?: 'short' | 'below-zero' | 'full'
   children: ReactNode
@@ -36,6 +38,7 @@ export function BuildNumber(props: {
       className={`bd-number ${number === null ? checked : 'lit'}`.trim()}
       data-gesture={state === 'short' || state === 'below-zero' ? 'heat' : icon}
       data-state={state}
+      title={props.hint}
     >
       <dt>
         <LivingIcon name={icon} size={16} />

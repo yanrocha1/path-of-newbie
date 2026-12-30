@@ -9,6 +9,7 @@ const NOTHING: StarterFacts = {
   alike: null,
   level: null,
   lack: null,
+  isChaosImmune: false,
   skill: null
 }
 const said = (facts: Partial<StarterFacts>): string[] =>
@@ -17,6 +18,7 @@ const said = (facts: Partial<StarterFacts>): string[] =>
 it('offers what it always did while the app knows nothing more', () => {
   expect(said({})).toEqual(['askImprove', 'askChaos', 'askPoints'])
   expect(said({ hasCharacter: false })).toEqual(['askBegin', 'askWhatIsBuild', 'askTree'])
+  expect(said({ isChaosImmune: true })).toEqual(['askImprove', 'askPoints'])
 })
 
 it('begins with what just happened, then the build, and never shows more than three', () => {

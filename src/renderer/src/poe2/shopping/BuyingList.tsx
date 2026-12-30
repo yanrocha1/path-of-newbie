@@ -13,6 +13,7 @@ import {
 import { ownArt } from '../build/piece-art'
 import { askInConversation } from '../chat/ask-in-conversation'
 import type { TextKey } from '../i18n/texts'
+import { useExplosionName } from '../build/damage-skill'
 import { useText } from '../i18n/use-text'
 import { openOutside } from '../screens/open-outside'
 import { PieceDrawing, PLACE_KIND, PlaceSilhouette } from '../shell/PieceFigure'
@@ -31,6 +32,7 @@ const SLOT_OF = Object.fromEntries(
 ) as Record<ShoppingPiece['place'], ItemSlot>
 const LABELS = {
   damage: 'damageShort',
+  explosion: 'damageShort',
   life: 'life',
   shield: 'shieldShort',
   fire: 'fire',
@@ -62,6 +64,7 @@ function useFigure(piece: ShoppingPiece | undefined) {
 
 function Changes({ offer }: { offer: Offer }): React.JSX.Element | null {
   const { t, n } = useText()
+  const explosionName = useExplosionName()
   const say = (id: OfferNumber, value: number): string =>
     PERCENT.includes(id) ? `${n(value)}%` : n(value)
   const lines = OFFER_NUMBERS.flatMap((id) => {
@@ -70,7 +73,7 @@ function Changes({ offer }: { offer: Offer }): React.JSX.Element | null {
       ? []
       : [
           {
-            name: t(LABELS[id]),
+            name: id === 'explosion' ? explosionName : t(LABELS[id]),
             now: say(id, was),
             after: say(id, is),
             turn: is > was ? ('better' as const) : ('worse' as const)

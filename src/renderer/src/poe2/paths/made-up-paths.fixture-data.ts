@@ -33,6 +33,7 @@ const BEFORE: PathNumbers = {
   values: {
     total_dps: 41_280,
     main_skill_dps: 38_410,
+    explosion_dps: null,
     life: 1840,
     energy_shield: 1215,
     effective_life: 7930,

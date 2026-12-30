@@ -66,8 +66,9 @@ async function damageOf(
     signal
   )
   const damage = (one: typeof before): number | null => {
-    const { total_dps: total, main_skill_dps: main } = tableValues(one.stats)
-    return total ?? main
+    const { total_dps: total, main_skill_dps: main, explosion_dps } = tableValues(one.stats)
+    const attack = total ?? main
+    return attack === null && explosion_dps === null ? null : (attack ?? 0) + (explosion_dps ?? 0)
   }
   const [was, is] = [damage(before), damage(measured)]
   return was && is !== null ? Math.round((is / was - 1) * 100) : null

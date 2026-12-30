@@ -1,5 +1,6 @@
 import type { PlanState } from '../../../../shared/poe2/plan'
 import type { SwapCard as Card } from '../../../../shared/poe2/swap'
+import { useExplosionName } from '../build/damage-skill'
 import { useText } from '../i18n/use-text'
 import { Icon } from '../shell/Icon'
 import { damageLabel } from '../swap/swap-words'
@@ -12,13 +13,15 @@ export type Ready = PlanState & { status: 'ready' }
 /** From before the first step taken to after the last one. */
 export function SoFar({ state }: { state: Ready }): React.JSX.Element | null {
   const { t, n } = useText()
+  const explosionName = useExplosionName()
   const [first, last] = [state.steps[0], state.steps[state.taken - 1]]
   if (!first || !last) {
     return null
   }
   const parts = [
-    [damageLabel(first), first.before.damage, last.after.damage],
-    ['effectiveLife', first.effectiveLife?.before, last.effectiveLife?.after]
+    [t(damageLabel(first)), first.before.damage, last.after.damage],
+    [explosionName, first.explosion?.before, last.explosion?.after],
+    [t('effectiveLife'), first.effectiveLife?.before, last.effectiveLife?.after]
   ] as const
   return (
     <div className="plan-so-far">
@@ -26,7 +29,7 @@ export function SoFar({ state }: { state: Ready }): React.JSX.Element | null {
       {parts.map(([name, before, after]) =>
         typeof before === 'number' && typeof after === 'number' ? (
           <div key={name}>
-            <span>{t(name)}</span>
+            <span>{name}</span>
             <span>{n(before)}</span>
             <Icon name="arrow" />
             <b>{n(after)}</b>
@@ -62,6 +65,7 @@ export function StepNotices({ card }: { card: Card }): React.JSX.Element {
   const { t } = useText()
   const givesBack =
     fell(card.before.damage, card.after.damage) ||
+    fell(card.explosion?.before, card.explosion?.after) ||
     fell(card.effectiveLife?.before, card.effectiveLife?.after)
   return (
     <>

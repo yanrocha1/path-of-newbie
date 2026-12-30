@@ -10,7 +10,7 @@ import {
 import { useBuild } from '../build/current-build'
 import { usePoe2Preferences } from '../preferences/preferences-store'
 import { useLive } from './live-store'
-import { useOwnMeasuring, useOwnNumbers } from './own-numbers-store'
+import { measureWithNewPace, useOwnMeasuring, useOwnNumbers } from './own-numbers-store'
 
 vi.mock('../build/calculated', () => ({ engineSelection: () => ({ spec: 1 }) }))
 
@@ -204,4 +204,15 @@ it('measures each set of weapons apart, and never shows one as the other', async
   expect(result.current.numbers).toEqual(known(900))
   rerender({ set: 1 })
   expect(result.current).toEqual({ numbers: known(1000), isMeasuring: false })
+})
+
+it('measures again when the person says how they play what is only estimated', async () => {
+  reach(9)
+  renderHook(() => useOwnMeasuring())
+  await wait(1200)
+  await answer(0, of('low-memory'))
+  expect(numbers).toHaveBeenCalledOnce()
+  act(measureWithNewPace)
+  await wait(1200)
+  expect(numbers).toHaveBeenCalledTimes(2)
 })

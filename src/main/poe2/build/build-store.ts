@@ -72,7 +72,8 @@ export class Poe2BuildStore {
       shelf: this.shelf,
       ready: () => this.getSaved(),
       inTurn: (task: () => Promise<void>) => this.turns.next(task),
-      tell: () => this.tellKept()
+      tell: () => this.tellKept(),
+      tellShown: async () => this.listeners.tellChanged(await this.getCurrent())
     }
     this.edits = new KeptEdits(parts)
     this.made = new KeptMade({ ...parts, root: this.userDataDir, now: this.now, store: this })
@@ -113,6 +114,8 @@ export class Poe2BuildStore {
     const current = await this.folder()
     return [current, ...(await this.paths.allFolders()).filter((folder) => folder !== current)]
   }
+
+  readonly heraldPace = (): ReturnType<KeptShelf['pace']> => this.shelf.pace()
 
   async getCurrentXml(): Promise<string | null> {
     return (await this.getSaved())?.xml ?? null

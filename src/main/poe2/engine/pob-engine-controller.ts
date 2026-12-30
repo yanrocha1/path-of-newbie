@@ -24,6 +24,7 @@ import type { PobEngineCallResult, Poe2EngineRequestBody } from './pob-engine-wo
 import { EngineWear, type EngineWearOptions } from './pob-engine-wear'
 import { EngineIdle, type EngineIdleOptions } from './pob-engine-idle'
 import { normalizeEngineSnapshot } from './pob-engine-stats-normalize'
+import { withHeraldPace, type PaceSource } from './herald-pace'
 import { validateUntrustedPob2Xml } from './pob-engine-xml'
 
 export type { PobEngineCallResult } from './pob-engine-worker-session'
@@ -32,7 +33,8 @@ export const DEFAULT_ENGINE_TIMEOUT_MS = 15_000
 export const DEFAULT_STARTUP_TIMEOUT_MS = 20_000
 
 export type PobEngineControllerOptions = EngineIdleOptions &
-  EngineWearOptions & {
+  EngineWearOptions &
+  PaceSource & {
     readonly spawnConfig: PobEngineSpawnConfig
     readonly spawnProcess?: SpawnPobEngineProcess
     readonly defaultTimeoutMs?: number
@@ -63,6 +65,7 @@ export class PobEngineController {
   private readonly wear: EngineWear
   private readonly idle: EngineIdle
   private readonly cleanAfterLoad: boolean
+  private readonly asPlayed = (xml: string) => withHeraldPace(xml, this.options.heraldPace?.())
 
   private queue: Promise<void> = Promise.resolve()
   private closed = false
@@ -70,7 +73,7 @@ export class PobEngineController {
   private restartCount = 0
   private idleShutdownCount = 0
 
-  constructor(options: PobEngineControllerOptions) {
+  constructor(private readonly options: PobEngineControllerOptions) {
     this.wear = new EngineWear(options)
     this.idle = new EngineIdle(options, () => {
       if (!this.session.hasPending()) {
@@ -120,7 +123,7 @@ export class PobEngineController {
     rawXml: string,
     options?: { timeoutMs?: number; cleanBefore?: boolean; cleanAfter?: boolean }
   ): Promise<PobEngineCallResult<Poe2EnginePhaseSnapshot>> {
-    const xml = validateUntrustedPob2Xml(rawXml)
+    const given = validateUntrustedPob2Xml(rawXml)
     return this.enqueue(async () => {
       if (this.shouldRestartBeforeLoad()) {
         await this.session.stopCleanly()
@@ -128,7 +131,7 @@ export class PobEngineController {
       const res = await this.session.send<unknown>(
         {
           op: 'load',
-          xml,
+          xml: this.asPlayed(given),
           cleanBefore: options?.cleanBefore ?? false,
           cleanAfter: options?.cleanAfter ?? this.cleanAfterLoad
         },
@@ -277,13 +280,13 @@ export class PobEngineController {
     phases: readonly Poe2PhaseSelection[],
     options?: { timeoutMs?: number }
   ): Promise<readonly Poe2CalculatedStats[]> {
-    const xml = validateUntrustedPob2Xml(rawXml)
+    const given = validateUntrustedPob2Xml(rawXml)
     return this.enqueue(async () => {
       if (this.shouldRestartBeforeLoad()) {
         await this.session.stopCleanly()
       }
       const loaded = await this.session.send<unknown>(
-        { op: 'load', xml, cleanAfter: this.cleanAfterLoad },
+        { op: 'load', xml: this.asPlayed(given), cleanAfter: this.cleanAfterLoad },
         options?.timeoutMs
       )
       this.wear.loaded(this.session.size)

@@ -2,7 +2,7 @@ import { useRef, useState } from 'react'
 import type { Poe2KeptBuild } from '../../../../shared/poe2/build'
 import type { CharacterShot } from '../../../../shared/poe2/live'
 import { comparedNumbers, type ShotNumber } from '../../../../shared/poe2/live/character-shots'
-import { useDamageSkill } from '../build/damage-skill'
+import { useDamageSkill, useExplosionName } from '../build/damage-skill'
 import { keptName, usedText } from '../build/kept-words'
 import { useText, type TextKey } from '../i18n/use-text'
 import { useOpens } from '../motion/use-opens'
@@ -12,6 +12,7 @@ const LABELS = {
   life: 'life',
   shield: 'shieldShort',
   damage: 'damagePerSecond',
+  explosion: 'damagePerSecond',
   fire: 'fire',
   cold: 'cold',
   lightning: 'lightning',
@@ -44,6 +45,7 @@ export function BeforeAfter(props: {
   const { t, n } = text
   const now = shots.at(-1)!
   const skill = useDamageSkill(now.damageSkill)
+  const explosionName = useExplosionName()
   const earlier = shots.slice(0, -1).toReversed()
   const [asked, setAsked] = useState<number | null>(null)
   // Right before the last change, unless they chose another.
@@ -106,8 +108,9 @@ export function BeforeAfter(props: {
                 <tr key={id}>
                   <th scope="row">
                     <span>
-                      <Icon name={id} size={20} />
+                      <Icon name={id === 'explosion' ? 'damage' : id} size={20} />
                       {t(id === 'damage' ? DAMAGE_OF[now.damageOf] : LABELS[id])}
+                      {id === 'explosion' ? <small>{explosionName}</small> : null}
                       {id === 'damage' && skill ? <small>{skill}</small> : null}
                     </span>
                   </th>

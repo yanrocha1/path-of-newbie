@@ -1,3 +1,4 @@
+import { playedSkill } from '../../../shared/poe2/engine/shown-numbers'
 import {
   savedSelection,
   treeIn,
@@ -266,7 +267,7 @@ export class SwapDesk {
       worse:
         watchedBefore && watchedAfter
           ? inOrder([
-              ...worseNumbers(watchedBefore, watchedAfter, before.stats.phase.mainSkill),
+              ...worseNumbers(watchedBefore, watchedAfter, playedSkill(before.stats)),
               ...measured.own
             ])
           : null,

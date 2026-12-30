@@ -1,4 +1,5 @@
 import type { Poe2BuildPlan } from './build-plan'
+import type { ChaosFact, DamageFacts } from './herald-estimate'
 import type { Poe2ItemModValuesRequest } from './item-mod-values'
 import type { Poe2PieceWishesParams } from './piece-wishes'
 import type { Poe2AttributeFit, Poe2ItemSwapParams, Poe2PiecesToWear } from './piece-swaps'
@@ -22,7 +23,7 @@ export type Poe2PhaseIdentity = {
 }
 
 /** Screen-ready numbers calculated by the PoB2 engine for one build phase. */
-export type Poe2CalculatedStats = {
+export type Poe2CalculatedStats = ChaosFact & {
   readonly kind: 'calculated-now'
   readonly calculatedNow: true
   readonly pobVersion: string
@@ -85,7 +86,7 @@ export type Poe2CalculatedStats = {
     readonly critMultiplier: number | null
     readonly hitChance: number | null
     readonly skills: readonly Poe2SkillDpsEntry[]
-  }
+  } & DamageFacts
   /** What this stage has and PoB2 does not know, so no number counts it. */
   readonly unrecognised?: Poe2Unrecognised
 }

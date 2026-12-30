@@ -36,6 +36,8 @@ export const POE2_ALLOWED_PRELOAD_API: Readonly<Record<string, readonly string[]
     'keepMarked',
     // The number of free points of each set of weapons, beside those points.
     'keepRooms',
+    // Two numbers with limits and the name of a skill, for the estimate of a Herald.
+    'keepPace',
     'clear',
     'onChanged',
     'onKeptChanged',

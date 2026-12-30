@@ -3,6 +3,7 @@ import { ClassArt } from '../art/ClassArt'
 import { PhasesLine } from '../bring/PhasesLine'
 import { usePlannerPlan } from '../build/author-notes'
 import { useBuildSource } from '../build/build-source'
+import { HeraldPart } from '../build/HeraldPart'
 import { PhaseStrip } from '../build/PhaseStrip'
 import { PlannerMissing, PlannerNotes } from '../build/PlannerSays'
 import { UnrecognisedLine } from '../build/Unrecognised'
@@ -15,6 +16,7 @@ import { BuildGear } from './BuildGear'
 import { BuildHead } from './BuildHead'
 import { BuildSkills } from './BuildSkills'
 import { GemCards } from './GemCards'
+import { useNumbersOf } from './numbers-of'
 import type { ScreenProps } from './screen-parts'
 import { FurtherNumbers, Vitals } from './Vitals'
 
@@ -34,6 +36,8 @@ export function BuildScreen({ onSetup }: ScreenProps): React.JSX.Element {
   const character = useShownCharacter()
   const gear = useGearView()
   const plan = usePlannerPlan()
+  const facts = useNumbersOf(gear).character?.facts
+  const herald = facts?.estimate ?? facts?.beside
   // Below what is seen on opening: drawn right after it, so the tab does not wait for both.
   const isRestIn = useDeferredValue(true, false)
   return (
@@ -51,6 +55,7 @@ export function BuildScreen({ onSetup }: ScreenProps): React.JSX.Element {
         <CheckUpPanel />
         <UnrecognisedLine />
         {plan ? <PlannerMissing plan={plan} /> : null}
+        {herald ? <HeraldPart herald={herald} /> : null}
         {gear.whose === 'goal' ? (
           <FurtherNumbers weaponSet={gear.weaponSet} />
         ) : (

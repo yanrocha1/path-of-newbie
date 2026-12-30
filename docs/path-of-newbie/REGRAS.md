@@ -144,6 +144,8 @@ Valem para as pessoas e para as IAs.
   - a busca leva o nível e os atributos do personagem, quando o app sabe e a pessoa deixa contar à IA. Peça que ele não usa só sai com o aviso do que falta;
   - o app mostra só o que a IA escolheu, como botão que abre no navegador da pessoa. Nenhuma tela lista anúncios. Quem compra é a pessoa;
   - quando a pessoa pergunta por quanto vender um item dela, a IA usa a mesma ferramenta de busca, com o texto do item (`item-to-sell.ts`). A conta é a do Ctrl+C e a resposta guardada também. Ela recebe a faixa, a confiança e o motivo da tela; com confiança baixa, nenhum preço para anunciar. Nunca sugere menos do que o menor número da resposta e, na dúvida, manda começar mais alto e ir baixando. Se a pessoa comprou o item pela lista de O que melhorar, a IA sabe quanto ela pagou. Nunca promete venda nem diz que é o valor certo;
+  - **nada do item copiado é buscado antes de a pessoa ver o aviso** (`site-choice.ts`, `told/ToldThings.tsx`). Ele diz que o app busca no site oficial, que não usa a conta nem mexe no jogo, e que a GGG não aprova nem garante programa de fora, com o link das regras oficiais. Nunca promete que é seguro nem diz que dá ban. Tem o botão de desligar ali mesmo e divide uma tela só com o aviso da contagem: no primeiro uso, ou uma vez para quem já usava, sem mudar a escolha que tinha;
+  - desligar para na hora, também quando a escolha não pôde ser guardada, e vale depois de reabrir o app;
   - desligar em Ajustes vale só para o item copiado. Sem `tradeValues`, a versão não tem estas ferramentas.
 - **Quando a pessoa compra pela lista de O que melhorar** (decidido depois de uma compra real):
   - montar ou mudar o plano nunca consulta o site: usa os dados e os preços que o app já tem;

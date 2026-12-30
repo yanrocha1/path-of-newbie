@@ -162,11 +162,13 @@ export const POE2_ALLOWED_PRELOAD_API: Readonly<Record<string, readonly string[]
   // closes the card; it cannot ask for the clipboard, and `onWanted` only tells it which button was
   // pressed in the mini window. `setAsksSite` is the person's yes or no to looking for the item on the
   // official trade site: the screen never says what to look for, main reads it from the copied text.
+  // `siteTold` only says that the notice about it was seen or answered.
   // `checkCloser` is a press of the person, once for each item: it only names the card on the screen.
   poe2CopiedItem: [
     'get',
     'setOn',
     'setAsksSite',
+    'siteTold',
     'checkCloser',
     'dismiss',
     'onChanged',

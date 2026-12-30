@@ -37,7 +37,12 @@ vi.mock('../browser/GuideBeside', () => ({
 
 const { t } = textsIn('pt')
 const press = (name: string): void => act(() => screen.getByRole('button', { name }).click())
-const turnOnAndGoOn = (): Promise<void> => act(async () => press(t('readyGo')))
+/** Over the screen of what goes over the internet, and of what helps while playing. */
+const turnOnAndGoOn = async (): Promise<void> => {
+  expect(heading('setupTold')).toBeTruthy()
+  press(t('next'))
+  await act(async () => press(t('readyGo')))
+}
 const pressCard = (name: string): void =>
   act(() => screen.getByRole('button', { name: new RegExp(name) }).click())
 const heading = (key: TextKey, ai = ''): HTMLElement =>
@@ -75,8 +80,6 @@ it('lets who wants no AI in, without downloading one', async () => {
   // The build does not need one.
   expect(heading('setupCharacter')).toBeTruthy()
   press(t('skip'))
-  expect(heading('setupPlay')).toBeTruthy()
-  expect(screen.queryByRole('radiogroup')).toBeNull()
   await turnOnAndGoOn()
   expect(heading('setupReady')).toBeTruthy()
   expect(screen.getByText(t('readyWithoutAi'))).toBeTruthy()

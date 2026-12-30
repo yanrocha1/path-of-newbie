@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
 import { create } from 'zustand'
-import { turnAsksSite, turnCopiedItem, useCopiedItem } from '../copied-item/copied-item-store'
+import { turnCopiedItem, useCopiedItem } from '../copied-item/copied-item-store'
 import { openSettings } from '../settings/settings-place'
 import { letAiKnow, useLive } from './live-store'
 
@@ -10,18 +10,13 @@ export const useBeside = create<{ turnedOn: boolean }>(() => ({ turnedOn: false 
 export type Beside = {
   readonly follow: boolean
   readonly copy: boolean
-  /** Looking on the trade site for what is copied. */
-  readonly site: boolean
 }
 
 /** Which of them came on by themselves and the person was not told of yet. */
 export function useBesideUntold(): Beside {
   const follow = useLive(({ state }) => state?.on === true && state.untold === true)
   const copy = useCopiedItem(({ state }) => state?.on === true && state.untold === true)
-  const site = useCopiedItem(
-    ({ state }) => state?.on === true && state.asksSite === true && state.siteUntold === true
-  )
-  return { follow, copy, site }
+  return { follow, copy }
 }
 
 /** In the first run nobody else has asked yet. */
@@ -42,9 +37,6 @@ export function besideTold(): void {
   const copied = useCopiedItem.getState().state
   if (live?.on && live.untold) {
     void letAiKnow(true)
-  }
-  if (copied?.on && copied.asksSite && copied.siteUntold) {
-    void turnAsksSite(true)
   }
   if (copied?.on && copied.untold) {
     void turnCopiedItem(true)

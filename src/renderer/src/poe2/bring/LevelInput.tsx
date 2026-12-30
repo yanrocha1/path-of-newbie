@@ -1,4 +1,5 @@
 import { LAST_LEVEL } from '../../../../shared/poe2/build'
+import { isImeOwnedKeyboardEvent } from '@/lib/text-input/ime/ime-composition-keyboard-event'
 import { useText } from '../i18n/use-text'
 
 /** The level a phase begins at, to correct. */
@@ -31,9 +32,9 @@ export function LevelInput(props: {
             tell(target)
           }
         }}
-        onKeyDown={({ key, currentTarget }) => {
-          if (late && key === 'Enter') {
-            currentTarget.blur()
+        onKeyDown={(event) => {
+          if (late && event.key === 'Enter' && !isImeOwnedKeyboardEvent(event)) {
+            event.currentTarget.blur()
           }
         }}
         // What is no level goes back to the one that counts.

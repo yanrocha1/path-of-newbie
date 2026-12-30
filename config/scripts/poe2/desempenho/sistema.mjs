@@ -71,11 +71,18 @@ export function quemAtrapalha(todos) {
 
 /** Fecha o app e o que nasceu dele, cada um pelo número e pela hora em que abriu. Nunca pelo nome. */
 export async function fecharMeus(sistema, app) {
-  const meus = familia(await sistema.todos(), app.pid)
+  // Sem a lista, ao menos o próprio app fecha.
+  const meus = await sistema.todos().then(
+    (todos) => familia(todos, app.pid),
+    () => null
+  )
   if (app.exitCode === null && app.signalCode === null) {
     const saiu = new Promise((fim) => app.once('exit', fim))
     app.kill()
     await Promise.race([saiu, espera(8000, null, { ref: false })])
+  }
+  if (!meus) {
+    throw new Error('não consegui conferir se todos os processos do app fecharam')
   }
   for (const { pid, inicio } of await sistema.todos()) {
     if (meus.some((um) => um.pid === pid && um.inicio === inicio)) {
@@ -156,6 +163,7 @@ function linux(pastaDeTrabalho) {
 /** Um PowerShell só, aberto do começo ao fim: abrir um a cada leitura pesaria na medida. */
 const AJUDANTE = String.raw`
 $ErrorActionPreference = 'Stop'
+$ProgressPreference = 'SilentlyContinue'
 [Console]::OutputEncoding = [Text.UTF8Encoding]::new($false)
 Add-Type -AssemblyName System.Windows.Forms
 Add-Type -AssemblyName System.Drawing
@@ -254,7 +262,14 @@ while ($null -ne ($linha = [Console]::In.ReadLine())) {
 function windows() {
   const ajudante = spawn(
     'powershell.exe',
-    ['-NoProfile', '-STA', '-EncodedCommand', Buffer.from(AJUDANTE, 'utf16le').toString('base64')],
+    [
+      '-NoProfile',
+      '-STA',
+      '-OutputFormat',
+      'Text',
+      '-EncodedCommand',
+      Buffer.from(AJUDANTE, 'utf16le').toString('base64')
+    ],
     { stdio: ['pipe', 'pipe', 'inherit'], windowsHide: true }
   )
   const esperando = []

@@ -23,9 +23,12 @@ function Compila([string]$fonte, [string]$destino, [string]$tipo = 'exe') {
   if ($LASTEXITCODE -ne 0) { throw "não consegui montar $destino" }
 }
 function Roda-Medir([string[]]$com) {
-  # Pelo cmd: direto, este PowerShell troca os erros do outro por um aviso de XML.
-  cmd /c "powershell -NoProfile -ExecutionPolicy Bypass -File `"$PSScriptRoot\medir.ps1`" $com 2>&1" | ForEach-Object { "$_" } | Tee-Object -Variable dito | Out-Host
-  @{ codigo = $LASTEXITCODE; dito = $dito -join "`n" }
+  # Para um arquivo: lido direto, este PowerShell troca os erros do outro por um aviso de XML.
+  cmd /c "powershell -NoProfile -ExecutionPolicy Bypass -File `"$PSScriptRoot\medir.ps1`" $com > `"$prova\dito.txt`" 2>&1"
+  $codigo = $LASTEXITCODE
+  $dito = @(Get-Content "$prova\dito.txt" -Encoding utf8 | Where-Object { $_ -notmatch '^out/' })
+  $dito | ForEach-Object { Write-Host "    $_" }
+  @{ codigo = $codigo; dito = $dito -join "`n" }
 }
 
 # --- o app do dono, do lugar público onde as pessoas o baixam ---

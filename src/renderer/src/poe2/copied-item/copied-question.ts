@@ -6,7 +6,9 @@ import { SLOT_WORDS } from '../live/slot-words'
 import { whyFrom } from '../../../../shared/poe2/trade/why-from'
 import { sayShare } from '../prices/share-words'
 import { sayPaid, sayPrice, sayWorth, type OtherCoins } from '../prices/price-words'
+import { nameOfLine, writeNumber } from './adjust-words'
 import { sayGemPlace, sayType } from './about-words'
+import { asksAbove, isOfBetter } from './CopiedItem'
 import { sayAlso, sayCopied, saySet } from './copied-words'
 import { sayReasons } from './reason-words'
 import { sayServes } from './serves-words'
@@ -28,9 +30,44 @@ const FROM = {
   other: 'worthFromOtherQuestion'
 } as const
 
+/** Both values, each by its name: the app's own, and the one of the lines the person chose. */
+function asksFor(card: CopiedItemCard, texts: Poe2Texts): string {
+  const { t } = texts
+  const own = appAsksFor(card, texts)
+  const mine = card.adjusted?.found
+  if (!mine) {
+    return own
+  }
+  const { value, of, others, known, trust, why } = sayWorth(mine.worth, texts)
+  const said = known
+    ? `${withOthers([value, of].filter(Boolean).join(', '), others)} (${trust}: ${why?.toLowerCase()})`
+    : value
+  return [
+    t('adjustQuestionApp', { said: own || t('adjustQuestionNone') }),
+    t('adjustQuestionMine', { value: said }),
+    ...(asksAbove(card)
+      ? [t(isOfBetter(card) ? 'adjustQuestionBetter' : 'adjustQuestionAbove')]
+      : [])
+  ].join(' ')
+}
+
+/** Which lines those were. It goes under the text of the item, and not in what the person says. */
+function chosenLines({ adjusted }: CopiedItemCard, texts: Poe2Texts): string {
+  const chose = adjusted?.found?.chose ?? []
+  return chose.length === 0
+    ? ''
+    : [
+        `\n\n${texts.t('adjustQuestionLines')}\n`,
+        ...chose.map(
+          (one) =>
+            `- ${nameOfLine(one, texts)}${one.min === null ? '' : ` (≥ ${writeNumber(one.min, texts)})`}`
+        )
+      ].join('\n')
+}
+
 /** Only here does the AI hear of a value: the person is asking about this very item. It reads all that
  *  the screen says, in the same words. */
-function asksFor({ head, price, worth }: CopiedItemCard, texts: Poe2Texts): string {
+function appAsksFor({ head, price, worth }: CopiedItemCard, texts: Poe2Texts): string {
   const { t } = texts
   const listed = worth && sayWorth(worth, texts)
   if (listed?.known) {
@@ -89,9 +126,10 @@ function textOfUnworn({ head, text }: CopiedItemCard, { type, hidden }: CopiedAb
   return withoutCampaignNames(isUnsure ? text.split(/^-{8}\s*$/m)[0]! : text)
 }
 
-const withText = (question: string, { t }: Poe2Texts, card: CopiedItemCard): string => {
+const withText = (question: string, texts: Poe2Texts, card: CopiedItemCard): string => {
+  const { t } = texts
   const text = card.about ? textOfUnworn(card, card.about) : card.text
-  return `${question}\n\n${t('copiedTextBelow')}\n\n${text.trim().replaceAll('\r\n', '\n').slice(0, LONGEST_IN_QUESTION)}`
+  return `${question}\n\n${t('copiedTextBelow')}\n\n${text.trim().replaceAll('\r\n', '\n').slice(0, LONGEST_IN_QUESTION)}${chosenLines(card, texts)}`
 }
 
 /** Written where the person writes, for them to change and send. */

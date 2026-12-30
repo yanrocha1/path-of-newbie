@@ -9,7 +9,6 @@ import { startBring } from '../bring/bring-store'
 import { AccountStep } from '../chat/AccountStep'
 import { ConnectorStep } from '../chat/ConnectorStep'
 import { useAccount, useNoticedProgress, type Account } from '../chat/use-account'
-import { CountFirstTime } from '../count/CountSetting'
 import { useText, type TextKey } from '../i18n/use-text'
 import { pickAi, updatePreferences, usePoe2Preferences } from '../preferences/preferences-store'
 import { useDialog } from '../shell/dialog'
@@ -33,6 +32,7 @@ import {
   type SetupStep,
   type Solved
 } from './setup-path'
+import { ToldThings, useTold, type Told } from '../told/ToldThings'
 import { AiStep } from './AiStep'
 import { Basics } from './Basics'
 import { BotStep } from './BotStep'
@@ -50,6 +50,7 @@ const TITLES: Record<SetupStep, TextKey> = {
   account: 'setupAccount',
   bot: 'setupBot',
   character: 'setupCharacter',
+  told: 'setupTold',
   play: 'setupPlay',
   ready: 'setupReady'
 }
@@ -59,6 +60,7 @@ const NOTES: Record<Exclude<SetupStep, 'bot' | 'character'>, TextKey> = {
   ai: 'setupAiNote',
   connector: 'noAppNeeded',
   account: 'passwordText',
+  told: 'toldBoth',
   play: 'setupPlayNote',
   ready: 'setupReadyNote'
 }
@@ -84,6 +86,9 @@ function Solution({ text }: { text: string }): React.JSX.Element {
   )
 }
 
+/** The search for prices was told and turned off in the step before. */
+const isAskedInPlay = ({ id }: ShownThing): boolean => id !== 'value'
+
 type PlayStep = {
   known: Known
   things: readonly ShownThing[]
@@ -101,10 +106,12 @@ function StepBody(
     lacksName: boolean
     onAsked: () => void
     play: PlayStep
+    has: Told
   }
 ): React.JSX.Element {
   const { t } = useText()
   const { step, ai, account, solved, withoutAi } = props
+  const things = props.play.things.filter(isAskedInPlay)
   switch (step) {
     case 'want':
       return <WantStep onWant={props.onNext} onLater={props.onWithoutAi} />
@@ -138,14 +145,11 @@ function StepBody(
         <AccountStep ai={ai} account={account} />
       )
     case 'ready':
-      return (
-        <>
-          <ReadyStep ai={ai} solved={solved} withoutAi={withoutAi} things={props.play.things} />
-          <CountFirstTime />
-        </>
-      )
+      return <ReadyStep ai={ai} solved={solved} withoutAi={withoutAi} things={things} />
+    case 'told':
+      return <ToldThings has={props.has} />
     case 'play':
-      return <ReadyToPlayStep {...props.play} />
+      return <ReadyToPlayStep {...props.play} things={things} />
   }
 }
 
@@ -161,7 +165,9 @@ export function SetupWizard(props: {
   const ai = aiById(aiId)
   const account = useAccount(ai)
   const { cancel: cancelDownload } = useProgramDownload(ai)
+  const has = useTold()
   const solved: Solved = {
+    told: !has.price && !has.count,
     connector: account.installed === true && account.notice !== 'outdated',
     account: account.signedIn && account.notice !== 'connecting'
   }
@@ -197,7 +203,7 @@ export function SetupWizard(props: {
   /** One that could not be turned on is said once, and does not hold the person here. */
   const goOnToPlay = async (): Promise<void> => {
     setTurning(true)
-    const notDone = await applyDraft(things)
+    const notDone = await applyDraft(things.filter(isAskedInPlay))
     setTurning(false)
     setFailed(notDone)
     if (notDone.length === 0 || failed.length > 0) {
@@ -276,7 +282,11 @@ export function SetupWizard(props: {
   )
   const [named, note] = keyStepWords(step, ai) ?? [
     TITLES[step],
-    step === 'bot' || step === 'character' ? null : NOTES[step]
+    step === 'bot' || step === 'character'
+      ? null
+      : step === 'told' && !(has.price && has.count)
+        ? 'toldOne'
+        : NOTES[step]
   ]
   const title = step === 'ready' && missing.length > 0 && !withoutAi ? 'setupAlmostReady' : named
   const prior = stepBefore(path, step, settled)
@@ -390,10 +400,11 @@ export function SetupWizard(props: {
                 finish()
               } else {
                 setAsked(true)
-                setStep('play')
+                setStep(stepAfter(path, 'character', solved) ?? 'play')
               }
             }}
             play={{ known, things, failed, disabled: isTurning }}
+            has={has}
           />
         </div>
       </SetupPage>

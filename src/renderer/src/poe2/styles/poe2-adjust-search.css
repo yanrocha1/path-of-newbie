@@ -1,0 +1,91 @@
+/* The lines of the copied item, for the person to say which count. Only in the app's own card. */
+.poe2 .copied-adjust {
+  padding: 0 var(--poe2-space-3) var(--poe2-space-3);
+}
+.poe2 .copied-adjust-acts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--poe2-space-1) var(--poe2-space-3);
+}
+.poe2 .copied-adjust h4 {
+  margin: var(--poe2-space-3) 0 0;
+  font: var(--poe2-title-1);
+  letter-spacing: var(--poe2-title-tight);
+}
+.poe2 .copied-adjust p {
+  margin: var(--poe2-space-0) 0 0;
+  color: var(--poe2-muted);
+  font: var(--poe2-letter-1);
+}
+.poe2 .copied-adjust-acts > p {
+  flex: 1 0 100%;
+  margin: 0;
+  color: var(--poe2-text);
+}
+.poe2 .copied-adjust-acts > p:empty {
+  display: none;
+}
+.poe2 .copied-adjust ul {
+  margin: var(--poe2-space-2) 0;
+  border-bottom: 1px solid var(--poe2-line);
+}
+.poe2 .copied-adjust li {
+  display: flex;
+  align-items: center;
+  gap: var(--poe2-space-2);
+  padding: var(--poe2-space-1) 0;
+  border-top: 1px solid var(--poe2-line);
+}
+.poe2 .copied-adjust label {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: var(--poe2-space-2);
+  min-width: 0;
+  min-height: var(--poe2-press);
+  cursor: pointer;
+}
+.poe2 .copied-adjust li[data-cannot] {
+  color: var(--poe2-muted);
+}
+.poe2 .copied-adjust li[data-cannot] label {
+  cursor: default;
+}
+.poe2 .copied-adjust input[type='checkbox'] {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--poe2-chosen);
+  cursor: inherit;
+}
+.poe2 .copied-adjust label small {
+  display: block;
+  color: var(--poe2-muted);
+  font: var(--poe2-letter-1);
+}
+.poe2 .copied-adjust .po-field {
+  flex: none;
+  width: 5.5em;
+}
+.poe2 .copied-adjust .po-field label {
+  min-height: 0;
+}
+.poe2 .copied-adjust .po-field input {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.poe2 .copied-adjust li[data-wrong] .po-field-box {
+  box-shadow: var(--poe2-shadow-problem);
+}
+.poe2 .copied-price > .copied-mine {
+  margin-top: var(--poe2-space-0);
+  color: var(--poe2-text);
+  font-weight: 600;
+}
+.poe2 :is(.copied-brief, .copied-value) .copied-mine {
+  display: block;
+  color: var(--poe2-muted);
+  font: var(--poe2-letter-1);
+}

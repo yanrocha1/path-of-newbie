@@ -1,0 +1,441 @@
+import { readdirSync, readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import type { CopiedAdjusting } from '../../../shared/poe2/copied-item'
+import { UNWORN_ITEMS } from '../../../shared/poe2/copied-item/any-item.test-support'
+import { TABLETS } from '../../../shared/poe2/copied-item/tablets.test-support'
+import {
+  isAdjustable,
+  readBaseFacts,
+  readTradeStats,
+  readUniqueRolls,
+  type AdjustChoice,
+  type CopiedWorth,
+  type TradeQuery
+} from '../../../shared/poe2/trade'
+import { ad, found, limitHeaders, openPretendSite, read } from './pretend-trade-site.test-support'
+import realAnswer from './real-trade-answer.test-fixture.json'
+import { NO_LIMITS } from './trade-limits'
+import { createTradeSite } from './trade-site'
+import { createTradeValueDesk } from './trade-value-desk'
+
+const DATA = resolve(import.meta.dirname, '../../../../resources/pob-engine/pob/src/Data')
+const allOf = (folder: string): string[] =>
+  readdirSync(resolve(DATA, folder))
+    .filter((name) => name.endsWith('.lua'))
+    .map((name) => readFileSync(resolve(DATA, folder, name), 'utf8'))
+const STATS = readTradeStats(readFileSync(resolve(DATA, 'TradeSiteStats.lua'), 'utf8'))
+const UNIQUES = readUniqueRolls(allOf('Uniques'))
+const BASES = readBaseFacts(allOf('Bases'))
+const START = Date.parse('2030-01-01T12:00:00Z')
+const RATES: Readonly<Record<string, number>> = { exalted: 1, divine: 200, chaos: 10 }
+
+const piece = (itemClass: string, rarity: string, name: string, ...rest: string[]): string =>
+  [`Item Class: ${itemClass}`, `Rarity: ${rarity}`, name, ...rest].join('\n')
+const RULE = '--------'
+const RING = piece(
+  'Rings',
+  'Rare',
+  'Doom Loop\nSapphire Ring',
+  RULE,
+  'Item Level: 75',
+  RULE,
+  '+80 to maximum Life',
+  '+35% to Fire Resistance',
+  '8% increased Mana Regeneration Rate'
+)
+const UNREAD_RING = `${RING}\nInvented words nobody knows`
+const ITEMS = {
+  rare: RING,
+  magic: piece(
+    'Wands',
+    'Magic',
+    'Attuned Wand of Pretending',
+    RULE,
+    'Item Level: 80',
+    RULE,
+    '60% increased Spell Damage',
+    '12% increased Cast Speed'
+  ),
+  unique: piece(
+    'Belts',
+    'Unique',
+    'Headhunter\nHeavy Belt',
+    RULE,
+    'Item Level: 80',
+    RULE,
+    '+45 to maximum Life',
+    '+30 to Strength',
+    '+30 to Dexterity',
+    'When you kill a Rare monster, you gain its Modifiers for 60 seconds'
+  ),
+  jewel: piece(
+    'Jewels',
+    'Rare',
+    'Doom Eye\nSapphire',
+    RULE,
+    'Item Level: 80',
+    RULE,
+    '12% increased Cold Damage',
+    '10% increased maximum Energy Shield'
+  ),
+  armour: piece(
+    'Helmets',
+    'Rare',
+    'Doom Veil\nVisored Helm',
+    RULE,
+    'Armour: 320 (augmented)',
+    RULE,
+    'Item Level: 75',
+    RULE,
+    '60% increased Armour',
+    '30% reduced Attribute Requirements'
+  ),
+  weapon: piece(
+    'Bows',
+    'Rare',
+    'Fate Song\nWarmonger Bow',
+    RULE,
+    'Physical Damage: 100-180 (augmented)',
+    'Attacks per Second: 1.40 (augmented)',
+    RULE,
+    'Requires: Level 77',
+    RULE,
+    'Item Level: 80',
+    RULE,
+    '120% increased Physical Damage',
+    '+3 to Level of all Projectile Skills'
+  ),
+  waystone: UNWORN_ITEMS.waystone.en,
+  tablet: TABLETS.magic.en
+}
+const line = (id: string, value?: object) => ({
+  type: 'count',
+  value: { min: 1 },
+  filters: [{ id, ...(value && { value }) }]
+})
+
+let site: Awaited<ReturnType<typeof openPretendSite>>
+let clock: number
+let kept: unknown[]
+
+const open = () =>
+  createTradeValueDesk({
+    site: createTradeSite(site.address),
+    league: 'Pretend League',
+    stats: async () => STATS,
+    uniques: async () => UNIQUES,
+    bases: async () => BASES,
+    inExalted: (currency) => RATES[currency] ?? null,
+    hasOldRates: () => false,
+    remember: async () => NO_LIMITS,
+    save: async () => {},
+    now: () => clock,
+    wait: async (ms) => {
+      clock += ms
+    },
+    curve: {
+      first: async () => null,
+      together: async () => null,
+      keep: async (...raw: unknown[]) => {
+        kept.push(raw)
+      },
+      erase: async () => {}
+    } as never
+  })
+type Desk = ReturnType<typeof open>
+const press = async (desk: Desk, text: string, choice: unknown, missed?: readonly string[]) => {
+  const said: CopiedAdjusting[] = []
+  const { signal } = new AbortController()
+  const came = await desk.adjusted(text, choice, signal, (now) => said.push(now), missed)
+  return { came, said }
+}
+const copy = async (desk: Desk, text: string): Promise<CopiedWorth | undefined> => {
+  const told: CopiedWorth[] = []
+  await desk.of(text, new AbortController().signal, (worth) => told.push(worth))
+  return told.at(-1)
+}
+const asCounted = async (desk: Desk, text: string): Promise<AdjustChoice[]> =>
+  (await desk.linesOf(text))!.filter(({ counted }) => counted).map(({ key, min }) => ({ key, min }))
+const searches = (): TradeQuery[] =>
+  site.asked
+    .filter(({ method }) => method === 'POST')
+    .map(({ body }) => (body as { query: TradeQuery }).query)
+
+beforeEach(async () => {
+  site = await openPretendSite()
+  clock = START
+  kept = []
+  site.replies.search = found(4, 150)
+  site.replies.fetch = read(
+    ad(5, 'exalted'),
+    ad(5.2, 'exalted'),
+    ad(5.5, 'exalted'),
+    ad(5.6, 'exalted')
+  )
+})
+afterEach(() => site.close())
+
+describe('the lines to choose from', () => {
+  it.each(Object.entries(ITEMS))(
+    'of a %s come marked as the app searched, and unchanged they ask the very same',
+    async (_, text) => {
+      const desk = open()
+      await copy(desk, text)
+      const [own] = searches()
+      const before = searches().length
+      await press(desk, text, await asCounted(desk, text))
+      const mine = searches()[before]!
+      const inOrder = ({ stats }: TradeQuery) =>
+        stats.map((group) => JSON.stringify(group)).toSorted()
+      expect(inOrder(mine)).toEqual(inOrder(own!))
+      expect({ ...mine, stats: [] }).toEqual({ ...own, stats: [] })
+      expect(mine.status).toEqual({ option: 'securable' })
+    }
+  )
+
+  it.each([UNWORN_ITEMS.currency.en, UNWORN_ITEMS.essence.en, UNWORN_ITEMS.rune.en])(
+    'are of nothing that comes in piles',
+    async (text) => {
+      expect(isAdjustable(text)).toBe(false)
+      expect(await open().linesOf(text)).toBeNull()
+    }
+  )
+
+  it('follow the search the value came from, not only the first one', async () => {
+    const query = {
+      status: { option: 'securable' },
+      stats: [line('explicit.stat_3299347043', { min: 60 })],
+      filters: { type_filters: { filters: {} } }
+    } as TradeQuery
+    const lines = await open().linesOf(RING, [], query)
+    expect(lines!.filter(({ counted }) => counted)).toMatchObject([
+      { key: 'line # to maximum life', min: 60 }
+    ])
+  })
+})
+
+describe('a search with the lines the person chose', () => {
+  it.each<[keyof typeof ITEMS, AdjustChoice[], unknown[], object]>([
+    [
+      'rare',
+      [{ key: 'line #% increased mana regeneration rate', min: 5 }],
+      [line('explicit.stat_789117908', { min: 5 })],
+      {}
+    ],
+    [
+      'unique',
+      [{ key: 'line # to strength', min: 22 }],
+      [line('explicit.stat_4080418644', { min: 22 })],
+      {}
+    ],
+    [
+      'armour',
+      [
+        { key: 'ar', min: 200 },
+        { key: 'line #% reduced attribute requirements', min: 25 }
+      ],
+      // The site has it as an increase below zero.
+      [line('explicit.stat_3639275092', { max: -25 })],
+      { equipment_filters: { filters: { ar: { min: 200 } } } }
+    ],
+    [
+      'weapon',
+      [{ key: 'pdps', min: 150 }],
+      [],
+      { equipment_filters: { filters: { pdps: { min: 150 } } } }
+    ],
+    [
+      'waystone',
+      [
+        { key: 'map_bonus', min: 30 },
+        { key: 'line players are cursed with enfeeble', min: null }
+      ],
+      [line('explicit.stat_4103440490')],
+      { map_filters: { filters: { map_bonus: { min: 30 } } } }
+    ],
+    [
+      'tablet',
+      [{ key: 'line #% increased gold found in map', min: 10 }],
+      // Which tablet it is and its uses stay.
+      [
+        { type: 'and', filters: [{ id: 'implicit.stat_2369421690', value: { min: 10 } }] },
+        line('explicit.stat_1276056105', { min: 10 })
+      ],
+      {}
+    ]
+  ])('of a %s asks for them and for nothing else', async (kind, choice, stats, filters) => {
+    await press(open(), ITEMS[kind], choice)
+    const [asked] = searches()
+    expect(asked!.stats).toEqual(stats)
+    const { equipment_filters: shown, map_filters: header } = asked!.filters
+    expect({
+      ...(shown && { equipment_filters: shown }),
+      ...(header && { map_filters: header })
+    }).toEqual(filters)
+  })
+
+  it('is one search and one reading for each press, and none for the same choice again', async () => {
+    const desk = open()
+    const choice = [{ key: 'line # to maximum life', min: 40 }]
+    const first = await press(desk, RING, choice)
+    expect(first.came).toMatchObject({
+      worth: { is: 'range', low: 5, currency: 'exalted', total: 150 },
+      chose: [{ key: 'line # to maximum life', min: 40, says: ['+80 to maximum Life'] }]
+    })
+    expect(site.asked.map(({ method }) => method)).toEqual(['POST', 'GET'])
+    expect((await press(desk, RING, choice)).came).toEqual(first.came)
+    expect(site.asked).toHaveLength(2)
+    // The next one waits its turn like any other, and says until when.
+    const { said } = await press(desk, RING, [{ key: 'line # to maximum life', min: 41 }])
+    expect(said[0]).toEqual({ is: 'queued', until: START + 5000 })
+    expect(site.asked).toHaveLength(4)
+    for (const { headers } of site.asked) {
+      expect(headers).not.toHaveProperty('cookie')
+      expect(headers).not.toHaveProperty('authorization')
+    }
+  })
+
+  it('never makes a second search by itself, however few came', async () => {
+    site.replies.search = found(1, 1)
+    site.replies.fetch = read(ad(5, 'exalted'))
+    await press(open(), RING, [{ key: 'line # to maximum life', min: 40 }])
+    expect(searches()).toHaveLength(1)
+  })
+
+  it('says until when the site wants a pause, and asks nothing before', async () => {
+    const desk = open()
+    site.replies.search = {
+      status: 429,
+      headers: { ...limitHeaders('search', '6:10:60'), 'Retry-After': '60' }
+    }
+    const choice = [{ key: 'line # to maximum life', min: 40 }]
+    const { came } = await press(desk, RING, choice)
+    expect(came).toMatchObject({ is: 'wait' })
+    expect((came as { until: number }).until).toBeGreaterThanOrEqual(START + 60_000)
+    expect((await press(desk, RING, choice)).came).toEqual(came)
+    expect(site.asked).toHaveLength(1)
+    clock = (came as { until: number }).until + 1000
+    site.replies.search = found(4, 150)
+    expect((await press(desk, RING, choice)).came).toMatchObject({ worth: { is: 'range' } })
+  })
+
+  it('is only from a price up while a line of the item is not understood, and never asks for it', async () => {
+    const desk = open()
+    const lines = await desk.linesOf(UNREAD_RING)
+    expect(lines!.at(-1)).toMatchObject({
+      says: ['Invented words nobody knows'],
+      counted: false,
+      cannot: true,
+      isUnread: true
+    })
+    const life = { key: 'line # to maximum life', min: 40 }
+    expect((await press(desk, RING, [life])).came).not.toHaveProperty('worth.atLeast')
+    expect((await press(desk, UNREAD_RING, [life])).came).toMatchObject({
+      worth: { atLeast: true, trust: 'low', lacks: [{ text: 'Invented words nobody knows' }] }
+    })
+    const before = site.asked.length
+    expect((await press(desk, UNREAD_RING, [life, { ...lines!.at(-1), min: 1 }])).came).toBeNull()
+    expect(site.asked).toHaveLength(before)
+  })
+
+  it('does not take the line every unique of that name has for one that may be worth more', async () => {
+    const { came } = await press(open(), ITEMS.unique, [{ key: 'line # to maximum life', min: 40 }])
+    expect(came).toMatchObject({ worth: { is: 'range', low: 5 } })
+    expect(came).not.toHaveProperty('worth.atLeast')
+  })
+
+  it.each([
+    [[]],
+    [null],
+    [[null]],
+    [[{ key: 'line # to maximum mana', min: 5 }]],
+    [[{ key: 'line # to maximum life', min: 0 }]],
+    [[{ key: 'line # to maximum life', min: Infinity }]],
+    [[{ key: 'line # to maximum life', min: '40' }]],
+    [[{ key: 'line # to maximum life' }]],
+    [
+      [
+        { key: 'line # to maximum life', min: 5 },
+        { key: 'line # to maximum life', min: 6 }
+      ]
+    ]
+  ])('takes nothing that is not of the item: %j', async (choice) => {
+    expect((await press(open(), RING, choice)).came).toBeNull()
+    expect(site.asked).toEqual([])
+  })
+
+  it('teaches the app nothing: neither its own value nor what it keeps of the ads', async () => {
+    const desk = open()
+    site.replies.fetch = read(...[90, 91, 92, 93].map((amount) => ad(amount, 'exalted')))
+    const choice = await asCounted(desk, RING)
+    expect((await press(desk, RING, choice)).came).toMatchObject({ worth: { low: 90 } })
+    // Refused as wrong, it takes no filter away from the searches of the app.
+    site.replies.search = { status: 400, body: { error: { code: 2, message: 'Invalid query' } } }
+    clock += 60_000
+    expect((await press(desk, ITEMS.tablet, await asCounted(desk, ITEMS.tablet))).came).toEqual({
+      is: 'failed'
+    })
+    expect(kept).toEqual([])
+    site.replies.search = found(4, 150)
+    site.replies.fetch = read(...[5, 5.2, 5.5, 5.6].map((amount) => ad(amount, 'exalted')))
+    clock += 60_000
+    expect(await copy(desk, RING)).toMatchObject({ is: 'range', low: 5 })
+    clock += 60_000
+    await copy(desk, ITEMS.tablet)
+    expect(JSON.stringify(searches().at(-1))).toContain('implicit.stat_2369421690')
+    expect(kept).not.toEqual([])
+  })
+
+  it('knows what is more than the item has', async () => {
+    const aboveOf = async (text: string, key: string, min: number) => {
+      const { came } = await press(open(), text, [{ key, min }])
+      return came && 'chose' in came && came.chose[0]!.isAbove === true
+    }
+    const life = 'line # to maximum life'
+    const less = 'line #% reduced attribute requirements'
+    expect([await aboveOf(RING, life, 80), await aboveOf(RING, life, 81)]).toEqual([false, true])
+    expect([await aboveOf(ITEMS.armour, less, 30), await aboveOf(ITEMS.armour, less, 31)]).toEqual([
+      false,
+      true
+    ])
+  })
+
+  it('doubts a low value for a piece of high defence, without another number, and only for that piece', async () => {
+    const helmet = (shield: number): string =>
+      piece(
+        'Helmets',
+        'Rare',
+        'Doom Cowl\nAncestral Tiara',
+        RULE,
+        'Quality: +20% (augmented)',
+        `Energy Shield: ${shield} (augmented)`,
+        RULE,
+        'Item Level: 82',
+        RULE,
+        '+90 to maximum Life',
+        '91% increased Energy Shield'
+      )
+    const desk = open()
+    const choice = [{ key: 'line # to maximum life', min: 40 }]
+    const plain = (await press(desk, helmet(200), choice)).came
+    expect(plain).toMatchObject({ worth: { is: 'range', low: 5 } })
+    expect(plain).not.toHaveProperty('worth.atLeast')
+    // The same search, so what was kept answers it.
+    expect((await press(desk, helmet(480), choice)).came).toMatchObject({
+      worth: { low: 5, high: 5, atLeast: true, trust: 'low', why: 'near-best' }
+    })
+    expect((await press(desk, helmet(200), choice)).came).toEqual(plain)
+    expect(searches()).toHaveLength(1)
+    expect((await press(open(), helmet(480), choice)).came).toMatchObject({
+      worth: { low: 5, high: 5, why: 'near-best' }
+    })
+  })
+
+  it('reads the answer of the real site, kept from it', async () => {
+    site.replies.search = realAnswer.search
+    site.replies.fetch = realAnswer.fetch
+    const { came } = await press(open(), RING, [{ key: 'line # to maximum life', min: 40 }])
+    expect(came).toMatchObject({ worth: { is: 'range', low: 9, currency: 'divine', total: 180 } })
+  })
+})

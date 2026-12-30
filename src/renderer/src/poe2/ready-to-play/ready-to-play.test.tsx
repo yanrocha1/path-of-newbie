@@ -67,6 +67,7 @@ const toTheStep = async (): Promise<void> => {
   }
   await press(t('notNow'))
   await press(t('skip'))
+  await press(t('next'))
 }
 /** The app opens again, with what was saved. */
 const openApp = async (): Promise<void> => {
@@ -109,23 +110,23 @@ it('new person: all comes on, and nothing counts before the button', async () =>
   expect(switches()).toEqual({
     [FOLLOW]: true,
     [COPIED]: true,
-    [VALUE]: true,
     [FILTER]: true,
     [PICTURES]: true
   })
-  await flip(VALUE)
+  await flip(COPIED)
   for (const one of Object.values(asked)) {
     expect(one).not.toHaveBeenCalled()
   }
   await press(t('readyGo'))
   expect(asked.filter).toHaveBeenCalledExactlyOnceWith(true)
-  expect(asked.value).toHaveBeenCalledExactlyOnceWith(false)
+  // Asked in the screen that says what it is.
+  expect(asked.value).not.toHaveBeenCalled()
   expect(asked.follow).toHaveBeenCalledExactlyOnceWith(true)
-  expect(asked.copied).toHaveBeenCalledExactlyOnceWith(true)
+  expect(asked.copied).toHaveBeenCalledExactlyOnceWith(false)
   // The small window and what the AI may do are nobody's but the person's.
   expect(asked.windows).not.toHaveBeenCalled()
   expect(asked.access).not.toHaveBeenCalled()
-  expect(screen.getByText(t('readyPlaySome', { n: 4, total: 5 }))).toBeTruthy()
+  expect(screen.getByText(t('readyPlaySome', { n: 3, total: 4 }))).toBeTruthy()
   await press(t('start'))
   await openApp()
   expect(isShown()).toBe(false)

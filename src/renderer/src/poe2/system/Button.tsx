@@ -21,7 +21,7 @@ function pressOf({ waiting, chosen, onClick, ...button }: Press): ComponentProps
     'aria-pressed': chosen,
     'aria-busy': waiting || undefined,
     // Not `disabled`: that would take the keyboard away from it in the middle of the work.
-    'aria-disabled': waiting || undefined,
+    'aria-disabled': waiting || button['aria-disabled'] || undefined,
     onClick: (event) => (waiting ? event.preventDefault() : onClick?.(event))
   }
 }

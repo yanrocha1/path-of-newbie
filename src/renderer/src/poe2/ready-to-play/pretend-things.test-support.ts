@@ -41,9 +41,7 @@ export function pretendThings(told: Told = {}) {
   const asked = {
     follow: vi.fn(async (on: boolean) => (live = { ...live, on, untold: false })),
     copied: vi.fn(async (on: boolean) => (copied = { ...copied, on, untold: false })),
-    value: vi.fn(
-      async (asksSite: boolean) => (copied = { ...copied, asksSite, siteUntold: false })
-    ),
+    value: vi.fn(async (asksSite: boolean) => (copied = { ...copied, asksSite })),
     filter: vi.fn(
       async (on: boolean) =>
         (help = { ...help, filter: { ...help.filter, on, isOffByChoice: !on } })
@@ -69,7 +67,9 @@ export function pretendThings(told: Told = {}) {
       poe2CopiedItem: {
         get: async () => copied,
         setOn: asked.copied,
-        setAsksSite: asked.value
+        setAsksSite: asked.value,
+        siteTold: async (told: string) =>
+          (copied = { ...copied, siteUntold: told !== 'closed' && copied.siteUntold })
       },
       poe2SessionHelp: { get: async () => help, look: async () => help, setFilter: asked.filter },
       poe2Pictures: {

@@ -74,6 +74,8 @@ The app speaks English and Portuguese. Names of items, gems and points stay in t
 
 Copy an item with Ctrl+C and the card shows up over the game: what people ask for similar ones they sell on the spot, whether it is worth using, and what goes up or down. When a line of the item could make it worth more and there is nothing like it to compare, the card says "from" a price, or that it cannot tell, and names the line. The damage comes with the name of the skill. It works on Waystones, Tablets, relics and currency too.
 
+Inside the app, the same card has **Adjust the search**: tick the lines of the item that matter, set the least of each one, and search again. The value it found first is one press away.
+
 ### The optional AI
 
 - Use the account you already have with **ChatGPT**, **Claude** or **Gemini**, a **free** option through OpenCode, or your own **API key** (DeepSeek, OpenRouter, Google AI Studio). Gemini and API keys are new and still being tested.

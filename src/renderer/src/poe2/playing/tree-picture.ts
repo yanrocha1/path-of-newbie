@@ -267,5 +267,13 @@ export class TreePicture {
 
   stop(): void {
     clearTimeout(this.waiting)
+    const { near, ready, whole, spare, making, makingWhole } = this
+    for (const copy of [near, ready, whole, spare]) {
+      copy?.work.letGo()
+    }
+    making?.work.letGo()
+    makingWhole?.letGo()
+    this.near = this.ready = this.whole = this.spare = null
+    this.making = this.makingWhole = this.end = null
   }
 }

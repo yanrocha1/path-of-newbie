@@ -77,7 +77,7 @@ export const POE2_ALLOWED_IPC_HANDLE_CHANNELS: ReadonlySet<string> = new Set([
   // `choose`, one of five fixed words.
   ...Object.values(POE2_TO_GAME_CHANNELS),
   // What was found of the item copied last, for the app's own window only: `get` takes nothing,
-  // `setOn` and `setAsksSite` one yes or no, `dismiss` a card's id of at most 80 letters. Of the last
+  // `setOn` and `setAsksSite` one yes or no, `siteTold` one of two words, `dismiss` a card's id of at most 80 letters. Of the last
   // values, `get` takes nothing and `searchAgain` such an id. Of the list of the copied ones, `watch`
   // takes one yes or no, `drop` such an id, and the others nothing.
   ...POE2_COPIED_ITEM_REQUESTS,

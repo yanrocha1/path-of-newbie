@@ -17,6 +17,7 @@ import {
 } from '../../../../shared/poe2/copied-item'
 import type { ToGameLook, ToGameSaved } from '../../../../shared/poe2/to-game'
 import type { Poe2CheckUpFinding } from '../../../../shared/poe2/engine'
+import type { AdjustLine } from '../../../../shared/poe2/trade'
 import type { Poe2CompactTree } from '../../../../shared/poe2/tree'
 import type { GlanceChat } from '../../../../shared/poe2/windows/glance'
 import { defineFixture } from '../../component-fixtures/component-fixture'
@@ -111,6 +112,8 @@ export type Story = {
   /** The point the person clicks after that. */
   click?: string
   card?: CopiedItemCard | null
+  /** Its lines, for who adjusts the search. */
+  lines?: readonly AdjustLine[]
   copiedOn?: boolean
   /** The item was copied now, so its card is in the conversation too. */
   isNew?: boolean
@@ -195,6 +198,7 @@ export function prepare(story: Story): void {
       save: async () => story.toGameSaved ?? { status: 'cancelled' }
     },
     poe2Shopping: { get: async () => story.shopping ?? null },
+    poe2CopiedItem: { linesToAdjust: async () => story.lines ?? null },
     poe2CopiedList: { get: async () => story.copies ?? NO_COPIES },
     poe2LastValues: { get: async () => story.lastValues ?? NO_VALUES },
     poe2Version: version && { get: async () => version }
@@ -222,7 +226,7 @@ export function prepare(story: Story): void {
   const { asksSite, isNew, untold } = story
   const site = {
     ...(asksSite === undefined ? {} : { asksSite }),
-    ...(untold ? { untold, siteUntold: untold } : {})
+    ...(untold ? { untold } : {})
   }
   useCopiedItem.setState({
     state: { on: copiedOn, broken: false, ...site, card: isNew ? card : null }

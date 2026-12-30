@@ -89,6 +89,7 @@ import { OpenChatButton } from './OpenChatButton'
 import { tabHere, tabsShown, type TabId } from './tabs'
 import { ReadyOffer } from '../ready-to-play/ReadyOffer'
 import { ReadyScreen } from '../ready-to-play/ReadyScreen'
+import { ToldScreen } from '../told/ToldScreen'
 import { ShellBar } from './ShellBar'
 import { ShellTop } from './ShellTop'
 import { useShellPlace } from './shell-place'
@@ -391,6 +392,7 @@ export function Poe2Shell(): React.JSX.Element {
         {setupDone ? <Workspace onSetup={reopen} isCovered={editing !== null} /> : null}
         <SettingsWindow />
         <ReadyScreen />
+        <ToldScreen />
         <BuildDrop />
         <GameTipLayer />
         {!setupDone || editing ? (

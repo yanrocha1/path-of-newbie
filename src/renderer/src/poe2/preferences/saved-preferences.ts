@@ -1,10 +1,5 @@
 import { companionChoices, type CompanionChoices } from '../../../../shared/poe2/companion-choices'
-import {
-  isAgentFace,
-  playerProfile,
-  type AgentFaceId,
-  type PlayerProfile
-} from '../../../../shared/poe2/player'
+import { playerProfile, type PlayerProfile } from '../../../../shared/poe2/player'
 import {
   savedAsks,
   savedMarks,
@@ -67,8 +62,6 @@ export type Poe2Preferences = PlayerProfile &
     chats: Readonly<Record<string, string>>
     /** Whose character each conversation was about, for the list. */
     chatCharacters: Readonly<Record<string, string>>
-    /** The face that answers in each conversation. */
-    chatFaces: Readonly<Record<string, AgentFaceId>>
     /** The conversation each new one went on from: the AI gets a summary of it. */
     chatFollows: Readonly<Record<string, string>>
     /** Which conversation is each build's. */
@@ -115,7 +108,6 @@ export const DEFAULTS: Poe2Preferences = {
   panelHidden: false,
   chats: {},
   chatCharacters: {},
-  chatFaces: {},
   chatFollows: {},
   chatBuilds: NO_CHAT_BUILDS,
   chatListOpen: null,
@@ -134,7 +126,7 @@ export const DEFAULTS: Poe2Preferences = {
  *  the languages and how far the first run went. */
 export function asOnFirstDay(now: Poe2Preferences): Poe2Preferences {
   const { setupDone, readyToPlaySeen, language, gameLanguage, gameTexts, ai, aiLater } = now
-  const { character, build, forgets, chats, chatCharacters, chatFaces, chatFollows } = now
+  const { character, build, forgets, chats, chatCharacters, chatFollows } = now
   const { chatBuilds, learnChats } = now
   return {
     ...DEFAULTS,
@@ -150,7 +142,6 @@ export function asOnFirstDay(now: Poe2Preferences): Poe2Preferences {
     forgets,
     chats,
     chatCharacters,
-    chatFaces,
     chatFollows,
     chatBuilds,
     learnChats
@@ -193,11 +184,6 @@ export function parsePreferences(raw: string | null): Poe2Preferences {
     panelHidden: saved.panelHidden === true,
     chats: savedTexts(saved.chats),
     chatCharacters: savedTexts(saved.chatCharacters),
-    chatFaces: Object.fromEntries(
-      Object.entries(savedTexts(saved.chatFaces)).filter((entry): entry is [string, AgentFaceId] =>
-        isAgentFace(entry[1])
-      )
-    ),
     chatFollows: savedTexts(saved.chatFollows),
     chatBuilds: savedChatBuilds(saved.chatBuilds),
     chatListOpen: typeof saved.chatListOpen === 'boolean' ? saved.chatListOpen : null,

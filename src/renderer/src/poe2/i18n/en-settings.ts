@@ -90,7 +90,7 @@ export const enSettings: Record<keyof typeof ptSettings, string> = {
   keyClose: 'Close the open window',
   agentWho: 'Who it is',
   agentFace: 'Look',
-  agentFaceText: 'Each new conversation starts with this one.',
+  agentFaceText: 'Used in every conversation.',
   agentName: 'Name',
   agentNameText: 'If empty, it uses the app’s name.',
   agentNameExample: 'Choose a name',

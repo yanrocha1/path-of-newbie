@@ -24,7 +24,7 @@ export const enBring: Record<keyof typeof ptBring, string> = {
     'The {site} guide did not open, because the computer has no internet. Once it is back, just try again.',
   bringOutside: 'I opened the {site} guide in your browser.',
   bringMaxroll:
-    'In the items or gems box, press the icon at the top right corner. In the planner that opens, press the button that exports to the game (“Export Build Planner” or a similar name).',
+    'On the side of the page, press “Build File Export” (or a similar name) and download the file of each phase.',
   bringMobalytics:
     'Look in the page for the button that exports to the game’s planner (“Build Planner Export” or a similar name) and download the build file.',
   bringDrag: 'Then drag the downloaded files onto this window. All at once is fine.',

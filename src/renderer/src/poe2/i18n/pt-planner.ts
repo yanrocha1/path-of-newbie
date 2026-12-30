@@ -40,9 +40,8 @@ export const ptPlanner = {
   guideNotOpened: 'O app não abre páginas de guia. Baixe o arquivo da build e traga para cá:',
   guideOpen: 'Abrir o guia no {site}',
   guideProgram: 'Path of Building',
-  guideMaxroll1:
-    'No guia, vá até o quadro de peças ou de gemas e aperte o ícone no canto de cima, à direita. Ele abre o planejador.',
-  guideMaxroll2: 'No planejador, aperte “Export Build Planner (GGG)”. O arquivo .build é baixado.',
+  guideMaxroll:
+    'Abra o guia e, na lateral da página, aperte “Build File Export”. Cada fase baixa um arquivo.',
   guideMobalytics1: 'No guia, procure a parte “Build Planner Export”.',
   guideMobalytics2: 'Aperte “Download Build File”. O arquivo .build é baixado.',
   guideBring: 'Arraste o arquivo para esta janela, ou aperte “Escolher arquivo”.',

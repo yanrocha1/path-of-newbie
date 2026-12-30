@@ -24,7 +24,7 @@ export const ptBring = {
     'O guia do {site} não abriu, porque o computador está sem internet. Quando ela voltar, é só tentar de novo.',
   bringOutside: 'Abri o guia do {site} no seu navegador.',
   bringMaxroll:
-    'No quadro de peças ou de gemas, aperte o ícone do canto de cima, à direita. No planejador que abrir, aperte o botão de exportar para o jogo (“Export Build Planner” ou um nome parecido).',
+    'Na lateral da página, aperte “Build File Export” (ou um nome parecido) e baixe o arquivo de cada fase.',
   bringMobalytics:
     'Procure na página o botão de exportar para o planejador do jogo (“Build Planner Export” ou um nome parecido) e baixe o arquivo da build.',
   bringDrag: 'Depois, arraste os arquivos baixados para esta janela. Pode ser todos de uma vez.',

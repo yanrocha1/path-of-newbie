@@ -4,6 +4,7 @@ import { sendToTrustedUIRenderer } from '../../ipc/ui'
 import type { PriceDesk } from '../prices/price-desk'
 import type { TradeValueDesk } from '../trade-value'
 import { onlyApp } from '../live/live-ipc-guards'
+import { panelSources } from '../windows/panel-sources'
 import { knownId } from './known-id'
 import { createLastValues } from './last-values-desk'
 
@@ -27,15 +28,22 @@ export function openLastValues(of: {
           : null
         : (prices?.ofStack(text) ?? null),
     ...(values && { forgetSeen: values.forgetSeen }),
-    changed: () => sendToTrustedUIRenderer(POE2_LAST_VALUES_CHANNELS.changed, lastValues.state())
+    changed: () => {
+      sendToTrustedUIRenderer(POE2_LAST_VALUES_CHANNELS.changed, lastValues.state())
+      panelSources.changed()
+    }
   })
+  panelSources.feed({ values: () => lastValues.state().values })
   return lastValues
 }
 
 export function registerLastValues(
   lastValues: Pick<LastValues, 'state' | 'searchAgain'>,
-  ready: Promise<unknown>
+  ready: Promise<unknown>,
+  /** The app looks at what is copied. */
+  isOn: () => boolean
 ): void {
+  panelSources.feed({ copies: isOn })
   ipcMain.handle(POE2_LAST_VALUES_CHANNELS.get, async (event) => {
     onlyApp(event)
     await ready

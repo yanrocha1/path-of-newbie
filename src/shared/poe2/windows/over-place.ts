@@ -8,7 +8,7 @@ export const OVER_SIZE = { width: 400, height: 552 }
 /** Room for the pointer, also a large one, so that the item stays in sight. */
 const APART = 28
 /** From the edge of the screen. */
-const MARGIN = 8
+export const OVER_MARGIN = 8
 /** How far above the pointer the card begins. */
 const ABOVE = 60
 
@@ -27,17 +27,17 @@ function within(
   area: Rect,
   size: Size
 ): { left: number; top: number; right: number; bottom: number } & Size {
-  const width = Math.min(size.width, area.width - MARGIN * 2)
-  const height = Math.min(size.height, area.height - MARGIN * 2)
-  const left = area.x + MARGIN
-  const top = area.y + MARGIN
+  const width = Math.min(size.width, area.width - OVER_MARGIN * 2)
+  const height = Math.min(size.height, area.height - OVER_MARGIN * 2)
+  const left = area.x + OVER_MARGIN
+  const top = area.y + OVER_MARGIN
   return {
     width,
     height,
     left,
     top,
-    right: area.x + area.width - MARGIN - width,
-    bottom: area.y + area.height - MARGIN - height
+    right: area.x + area.width - OVER_MARGIN - width,
+    bottom: area.y + area.height - OVER_MARGIN - height
   }
 }
 

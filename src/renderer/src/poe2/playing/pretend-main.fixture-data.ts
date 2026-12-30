@@ -18,11 +18,7 @@ import { pretendPages } from '../documents/pretend-documents.fixture-data'
 import { pretendReport } from '../report/pretend-report.fixture-data'
 import { pretendSessionHelp } from '../session-help/pretend-session-help.fixture-data'
 import { pretendUseBuild } from '../use-build/pretend-use-build.fixture-data'
-import {
-  DEFAULT_MINI,
-  DEFAULT_OVER,
-  type Poe2WindowsState
-} from '../../../../shared/poe2/windows/windows-state'
+import { noWindows } from '../windows/pretend-windows.fixture-data'
 import { pretendToGame } from '../to-game/pretend-to-game.fixture-data'
 
 type Channel = Extract<keyof PreloadApi, `poe2${string}`>
@@ -61,16 +57,6 @@ const notFollowing: FollowState = {
   differs: false,
   trouble: null,
   news: null
-}
-const noWindows: Poe2WindowsState = {
-  mini: DEFAULT_MINI,
-  over: DEFAULT_OVER,
-  overHidden: false,
-  miniShown: false,
-  secondOpen: false,
-  shortcutTaken: false,
-  unsent: false,
-  unsentFrom: null
 }
 
 /** The app just installed: no build, no account, nothing turned on, and no event ever comes. */

@@ -7,6 +7,7 @@ import { openReadyScreen } from '../../ready-to-play/ready-screen'
 import { SecondScreenRow, WindowsPanel } from '../../windows/WindowsPanel'
 import { CopiedItemSetting } from '../CopiedItemSetting'
 import { OverGameSetting } from '../OverGameSetting'
+import { PanelSetting } from '../PanelSetting'
 import { TradeSiteSetting } from '../TradeSiteSetting'
 import { Button } from '../../system/Button'
 import { Pick } from '../../system/Pick'
@@ -88,6 +89,7 @@ export function GeneralPage(): React.JSX.Element {
       <SettingGroup title={t('copiedTitle')}>
         <CopiedItemSetting />
         <OverGameSetting />
+        <PanelSetting />
         <TradeSiteSetting />
       </SettingGroup>
     </>

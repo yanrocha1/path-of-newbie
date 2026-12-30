@@ -1,6 +1,7 @@
 import { app, ipcMain } from 'electron'
 import { POE2_PRICES_CHANNELS } from '../../../shared/poe2/prices'
 import { isTrustedUIRendererMainFrame, sendToTrustedUIRenderer } from '../../ipc/ui'
+import { panelSources } from '../windows/panel-sources'
 import { createPriceDesk, type PriceDesk } from './price-desk'
 import { fetchPriceFile, priceFileAddress } from './price-fetch'
 import { readPriceMemory, savePriceMemory } from './price-memory'
@@ -12,8 +13,12 @@ export function registerPoe2Prices(folder: () => string): PriceDesk {
     fetchFile: address === null ? null : (signal) => fetchPriceFile(address, signal),
     remember: () => readPriceMemory(folder()),
     save: (memory) => savePriceMemory(folder(), memory),
-    changed: (prices) => sendToTrustedUIRenderer(POE2_PRICES_CHANNELS.changed, prices)
+    changed: (prices) => {
+      sendToTrustedUIRenderer(POE2_PRICES_CHANNELS.changed, prices)
+      panelSources.changed()
+    }
   })
+  panelSources.feed({ prices: desk.now })
   desk.start()
   ipcMain.handle(POE2_PRICES_CHANNELS.get, (event) => {
     if (!isTrustedUIRendererMainFrame(event)) {

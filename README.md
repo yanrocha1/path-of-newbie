@@ -39,7 +39,7 @@ It works without any AI. If you want one, pick a bot and give it a name. It wait
 | **Atlas**           | The main tree is a map you drag and zoom. It shows the next point, which option to pick and all that comes after. Breach, Delirium, Ritual and the others have routes too.                                                                           |
 | **What to improve** | What to buy first and how much to pay at most. The links open the trade site in your browser.                                                                                                                                                        |
 | **Item filter**     | A filter on top of the newest NeverSink that also shows what your build is looking for. The app warns you if the game has another one loaded.                                                                                                        |
-| **Over the game**   | A small card and an optional window for your second screen.                                                                                                                                                                                          |
+| **Over the game**   | A small card, a panel you open with F6, and a window for your second screen.                                                                                                                                                                         |
 
 The app follows the game by reading the log file the game writes on your PC. The points you take in the passive tree and in the Atlas mark themselves. So do the campaign's point rewards, if your game is in English. You can turn this off. All your characters in the same league share one Atlas.
 

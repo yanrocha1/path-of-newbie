@@ -1,12 +1,16 @@
 import { screen, type BrowserWindow } from 'electron'
+import type { CopiedItemCard } from '../../../shared/poe2/copied-item'
 import type { GlanceView } from '../../../shared/poe2/windows/glance'
 import { areaOverGame } from '../../../shared/poe2/windows/over-place'
+import { itemsToShow, nextToShow, ratesToShow } from '../../../shared/poe2/windows/panel-content'
+import type { PanelView } from '../../../shared/poe2/windows/panel'
 import type { Poe2WindowsChange } from '../../../shared/poe2/windows/windows-state'
 import { isWindowlessLaunch } from '../../window/activation/foreground-activation-policy'
 import type { WindowRect } from '../../window/presentation/window-bounds-validation'
 import { createGameWindow } from './game-window'
 import { createGlanceWindow } from './glance-window'
 import { createOverGame } from './over-game'
+import { panelSources } from './panel-sources'
 import { sendView } from './tell-windows'
 import { savedWindows, saveWindows } from './windows-store'
 
@@ -40,10 +44,17 @@ export function overTheGame(outside: {
   readonly isMiniOpen: () => boolean
   /** What the other windows are told. */
   readonly view: () => GlanceView
+  /** The app tells the other two windows how the build is, so it is known when the panel opens. */
+  readonly isOtherOpen: () => boolean
   /** The app has something else to say of it. */
   readonly tellApp: () => void
 }) {
   let isHidden = false
+  /** The app told how the build is while some window was there to hear it: older news may be of another. */
+  let isFed = false
+  const forgetFeed = (): void => {
+    isFed &&= over.panel.place() !== null || outside.isOtherOpen()
+  }
   /** Said until the person closes it or the answer shows again, and not begun twice in a day. */
   const tellHidden = (hides: boolean): void => {
     const now = Date.now()
@@ -65,8 +76,32 @@ export function overTheGame(outside: {
     snapshot: null,
     question: { id: '', text: '', state: null, elsewhere: null },
     copied: over.card(),
-    lastCopied: null
+    lastCopied: null,
+    cardAt: over.cardAt(),
+    panel: panelView()
   })
+  function panelView(): PanelView | null {
+    const place = over.panel.place()
+    if (!place) {
+      return null
+    }
+    const { snapshot, copied, lastCopied } = outside.view()
+    const { prices, values, copies } = panelSources.now()
+    const { corner, shortcut } = savedWindows().panel
+    const { last, before } = itemsToShow(copied ?? lastCopied, values(), prices())
+    return {
+      corner,
+      inset: place.inset,
+      height: place.seen.height,
+      scale: place.scale,
+      shortcut,
+      copies: copies(),
+      last,
+      rates: ratesToShow(prices()),
+      before: before.slice(0, place.rows),
+      next: nextToShow(isFed ? snapshot : null)
+    }
+  }
   const over = createOverGame({
     open: openOver,
     game: createGameWindow(),
@@ -82,16 +117,57 @@ export function overTheGame(outside: {
     isMiniOpen: outside.isMiniOpen,
     tellHidden,
     tell: (window) => sendView(window, view),
-    mayShow: () => !isWindowlessLaunch()
+    mayShow: () => !isWindowlessLaunch(),
+    placeOf: (game) => screen.screenToDipRect(null, game),
+    corner: () => savedWindows().panel.corner,
+    panelChanged: () => {
+      forgetFeed()
+      outside.tellApp()
+    }
   })
+  panelSources.onChanged(over.panel.tell)
   return {
     ...over,
+    show(card: CopiedItemCard | null): void {
+      over.show(card)
+      over.panel.tell()
+    },
+    panel: {
+      ...over.panel,
+      press: () =>
+        void over.panel
+          .toggle()
+          .catch((error: unknown) => console.error('[poe2] the panel did not open', error)),
+      /** The app said how the build is; it may come after the panel closed. */
+      fed(): void {
+        isFed = over.panel.place() !== null || outside.isOtherOpen()
+        over.panel.tell()
+      },
+      otherClosed: forgetFeed
+    },
     view,
-    state: () => ({ over: savedWindows().over, overHidden: isHidden }),
+    state: () => ({
+      over: savedWindows().over,
+      overHidden: isHidden,
+      panel: savedWindows().panel,
+      panelShown: over.panel.place() !== null
+    }),
     change(
-      change: Extract<Poe2WindowsChange, { name: 'over' | 'overPlace' | 'overHidden' | 'language' }>
+      change: Extract<
+        Poe2WindowsChange,
+        {
+          name:
+            | 'over'
+            | 'overPlace'
+            | 'overHidden'
+            | 'language'
+            | 'panel'
+            | 'panelShortcut'
+            | 'panelCorner'
+        }
+      >
     ): void {
-      const { over: now, language } = savedWindows()
+      const { over: now, panel, language } = savedWindows()
       if (change.name === 'overHidden') {
         isHidden = change.value
         return
@@ -103,6 +179,23 @@ export function overTheGame(outside: {
         }
         return
       }
+      if (change.name === 'panel') {
+        saveWindows({ panel: { ...panel, on: change.value } })
+        if (!change.value) {
+          over.panel.hide()
+        }
+        return
+      }
+      if (change.name === 'panelShortcut') {
+        saveWindows({ panel: { ...panel, shortcut: change.value } })
+        over.panel.tell()
+        return
+      }
+      if (change.name === 'panelCorner') {
+        saveWindows({ panel: { ...panel, corner: change.value } })
+        over.panel.moved()
+        return
+      }
       if (change.name === 'overPlace') {
         saveWindows({ over: { ...now, place: change.value } })
         return
@@ -110,7 +203,7 @@ export function overTheGame(outside: {
       saveWindows({ over: { ...now, on: change.value } })
       if (!change.value) {
         isHidden = false
-        over.close()
+        over.turnedOff()
       }
     }
   }

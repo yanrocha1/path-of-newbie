@@ -1,6 +1,7 @@
 // @vitest-environment happy-dom
 import { cleanup, render, screen, within } from '@testing-library/react'
 import { afterEach, expect, it, vi } from 'vitest'
+import { DEFAULT_PANEL } from '../../../../../shared/poe2/windows/panel'
 import { DEFAULT_MINI, DEFAULT_OVER } from '../../../../../shared/poe2/windows/windows-state'
 import { pt } from '../../i18n/pt'
 import { useWindows } from '../../windows/windows-store'
@@ -26,6 +27,9 @@ it('lets unsent words be forgotten, even with nothing else written', () => {
     miniShown: false,
     secondOpen: false,
     overHidden: false,
+    panel: DEFAULT_PANEL,
+    panelShown: false,
+    panelKeyOf: null,
     shortcutTaken: false
   }
   useWindows.setState({ state: { ...state, unsent: false, unsentFrom: null } })

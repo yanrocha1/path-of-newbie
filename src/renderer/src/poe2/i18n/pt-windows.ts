@@ -103,5 +103,32 @@ export const ptWindows = {
   overWhereText: 'O cartão não cobre o cursor.',
   overByItem: 'Perto do item',
   overInCorner: 'Num canto da tela',
-  overGoesIn: 'Lugar: {place}'
+  overGoesIn: 'Lugar: {place}',
+
+  panelOn: 'Painel por cima do jogo',
+  panelOnText:
+    'Aperte {keys} no jogo para abrir ou fechar. Ele só mostra: mouse e teclado continuam no jogo, e nada é buscado no site de trocas.',
+  panelShortcut: 'Atalho do painel',
+  panelShortcutText:
+    'O painel só abre com o jogo na frente. Enquanto estiver ligado, {keys} não funciona em outros programas.',
+  panelWhere: 'Canto do painel',
+  panelWhereText: 'Em todos, vida, mana e minimapa ficam à vista.',
+  panelLeftTop: 'Em cima, à esquerda',
+  panelRightTop: 'À direita, sob o minimapa',
+  panelLeftBottom: 'À esquerda, sobre a vida',
+  panelRightBottom: 'À direita, sobre a mana',
+  winShortcutOfPanel: '{keys} já abre o painel por cima do jogo. Escolha outra.',
+  winShortcutOfMini: '{keys} já é da janelinha sobre o jogo. Escolha outra.',
+  winShortcutOfApp: 'O app já usa {keys} para outra coisa. Escolha outra.',
+  panelCopy: 'Copie um item no jogo com Ctrl+C.',
+  panelCopyOff: 'Ligue “Avaliar itens copiados” em Ajustes.',
+  panelNoValue: 'Este item está sem valor.',
+  panelRates: 'Cotação: {when} · 1 Divine ≈ {chaos} Chaos',
+  panelNoRates: 'Sem cotação recente de Divine e Chaos.',
+  panelBefore: 'Copiados antes',
+  panelDearest: 'do mais caro ao mais barato',
+  panelNext: 'Próximo ponto da árvore',
+  panelNoBuild: 'Traga sua build no app para ver o próximo ponto.',
+  panelSayInApp: 'Responda no app, na aba Jogando.',
+  panelCloses: '{keys} fecha'
 }

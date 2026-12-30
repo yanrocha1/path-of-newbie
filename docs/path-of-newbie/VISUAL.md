@@ -471,6 +471,21 @@ O lugar do valor já nasce com a altura final, com "vendo no site de trocas", e 
 ![Item com valor](visual/inteiro/cartao-sobre-o-jogo.webp)
 ![Nada guardado ali](visual/042/peca-em-uso/cartao-novo-escuro-1440.webp)
 
+### Painel por cima do jogo
+
+F6 abre e fecha. Mostra quatro coisas, de cima para baixo: o último item com o valor, a única coisa grande; quanto valem Divine e Chaos; até três itens copiados antes, do mais caro ao mais barato, sem soma; e o próximo ponto da árvore. É um couro só, como o cartão, sem botão nem movimento (`glance/PanelOver.tsx`).
+
+- **O valor é o do cartão:** o mesmo componente, com as mesmas palavras e a mesma confiança.
+- **O que falta vira uma linha,** com o que fazer: copiar um item, trazer a build ou responder no app.
+- **Quatro lugares,** todos longe de vida, mana, minimapa e efeitos. O lugar cresce com a altura do jogo, então vale em tela larga (`src/shared/poe2/windows/panel-place.ts`). Onde a altura é pouca, a lista perde linhas, e só depois o painel encolhe.
+- **Nunca cobre o cartão:** o cartão vai para o lado. Se a tela não tem lugar para os dois, fica o cartão.
+
+![Painel](visual/painel-jogo/painel-1920.webp)
+![Com o cartão do item](visual/painel-jogo/com-o-cartao-1920.webp)
+![Sem build e sem item](visual/painel-jogo/sem-nada-1920.webp)
+![Em tela larga](visual/painel-jogo/tela-larga-3440.webp)
+![Em Ajustes](visual/painel-jogo/ajustes-1440.webp)
+
 ### A peça em uso
 
 O item copiado só é comparado com o que a pessoa disse que usa, por personagem. Sem peça guardada ali, o cartão diz isso, mostra o que o item dá e chama a peça da build de destino. Nunca diz "não melhora" nem "pode largar" por causa dela.

@@ -71,9 +71,11 @@ vi.mock('./kept-question', () => ({
 }))
 vi.mock('./windows-store', async () => {
   const { DEFAULT_MINI, DEFAULT_OVER } = await import('../../../shared/poe2/windows/windows-state')
+  const { DEFAULT_PANEL } = await import('../../../shared/poe2/windows/panel')
   let saved = {
     mini: DEFAULT_MINI,
     over: DEFAULT_OVER,
+    panel: DEFAULT_PANEL,
     hiddenToldAt: null as number | null,
     language: 'pt',
     secondBounds: null,

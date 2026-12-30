@@ -217,6 +217,12 @@ Valem para as pessoas e para as IAs.
   - nada troca sozinho: é o clique da pessoa ou o pedido dela no chat, pelo modo de acesso. O de antes fica guardado, e os filtros da pessoa nunca são mudados nem apagados;
   - a base nova passa por `never-hidden.ts`: único, o que tem valor hoje e o que o app não conhece nunca ficam escondidos, seja qual for a forma da regra;
   - blocos da pessoa só vão para a versão nova num arquivo novo, e só os que têm nota dela e lugar certo (`own-blocks.ts`). O Desfazer tira só esse arquivo novo, e só se ninguém mexeu nele.
+- **O painel por cima do jogo** (`src/main/poe2/windows/over-panel.ts`) só abre quando a pessoa aperta o atalho com o jogo na frente. Nunca abre sozinho.
+  - Só mostra: não recebe teclado nem clique, e não manda tecla nem clique para o jogo. Usa só o que o app já sabe; abrir nunca consulta o site de trocas nem baixa o arquivo de preços.
+  - Divide uma janela só com o cartão do item copiado (`over-host.ts`). Um nunca cobre o outro, e um erro no painel não derruba o cartão.
+  - Some quando o jogo sai da frente e não volta sozinho. Se o app parar de responder, a página se esvazia em cerca de cinco segundos.
+  - Fechado, nada dele roda. A janela só fica, escondida, se um item foi copiado há menos de três minutos, como já era.
+  - O atalho não pode ser um que o app já usa. Ligado, ele vale no Windows inteiro, e Ajustes diz isso.
 - **As joias da árvore** (`src/main/poe2/live/own-jewels.ts`, `src/renderer/src/poe2/live/own-jewels.ts`). O registro do jogo não diz qual joia está em qual encaixe: quem conta é a pessoa.
   - ficam por encaixe e por personagem, junto das outras peças, no mesmo arquivo. Só contam e só aparecem enquanto o encaixe está pego; fora disso ficam guardadas e voltam com ele;
   - só um clique da pessoa ou o pedido dela no chat põe, troca ou tira. Encaixe que ela não pegou nunca é oferecido, e item que não é joia nunca entra;

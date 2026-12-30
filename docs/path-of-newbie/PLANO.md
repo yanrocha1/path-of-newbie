@@ -38,6 +38,7 @@ Situação da versão 0.12.1, em dezembro de 2026.
 - Últimos avisos do app, e um lembrete de olhar os vendedores ao subir de nível.
 - **Contagem de uso:** quantos usam por dia, semana e mês e quantos estão abertos agora, sem saber quem. Vem ligada, com aviso antes, e desliga em Ajustes, Dados e limpeza. Só começa quando o dono publicar a [contagem](../../contagem/LEIA-ME.md).
 - Janelinha por cima do jogo e segunda tela.
+- **Painel por cima do jogo:** F6 abre e fecha. Mostra o último valor, a cotação, os itens copiados que têm valor e o próximo ponto. Falta provar com o jogo aberto ([roteiro](provas/painel-por-cima-do-jogo.md)).
 - **Atlas:** a árvore principal é um mapa que se arrasta e dá zoom, com o próximo ponto e a opção a escolher. Uma rota para cada mecânica, rota pelo que a pessoa quer e importação de rota. Os personagens da mesma liga usam um Atlas só, sem pergunta: pontos, rota e passos.
 
 ## Falta

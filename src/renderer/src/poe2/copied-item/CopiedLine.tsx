@@ -6,7 +6,7 @@ import { useText } from '../i18n/use-text'
 import { sayPrice, sayWorth, shortValue, valueToShow } from '../prices/price-words'
 import { Ember } from '../shell/Ember'
 import { Icon } from '../shell/Icon'
-import { asAdjusted, isOfBetter, Drawing } from './CopiedItem'
+import { asAdjusted, isLongName, isOfBetter, Drawing } from './CopiedItem'
 import { askOfCopied, closeCopied } from './copied-item-store'
 import { sayCard } from './kept-words'
 import { useItemArrives } from './use-item-arrives'
@@ -75,7 +75,11 @@ export function CopiedLine(props: {
   const answer = said?.answer ?? t('copiedLooking')
   const whole = [name, answer].filter(Boolean).join(' · ')
   const who = (
-    <span className="copied-name" data-rarity={card.head.rarity}>
+    <span
+      className="copied-name"
+      data-rarity={card.head.rarity}
+      data-long={isLongName(name) || undefined}
+    >
       <b>{name ?? t('copiedUnnamed')}</b>
       {base && !isLine ? <small>{base}</small> : null}
     </span>
@@ -97,6 +101,7 @@ export function CopiedLine(props: {
       <span className={isLine ? 'sr-only' : undefined}>{t('copiedAsk')}</span>
     </button>
   ) : null
+  const value = <Value card={card} texts={texts} isBare={isLine} />
   const found = (
     <>
       {isLine ? (
@@ -105,12 +110,15 @@ export function CopiedLine(props: {
           <span className="copied-words">
             {who}
             {answered}
+            {value}
           </span>
         </>
       ) : (
-        answered
+        <span className="copied-words">
+          {answered}
+          {value}
+        </span>
       )}
-      <Value card={card} texts={texts} isBare={isLine} />
     </>
   )
   const row = onOpen ? (

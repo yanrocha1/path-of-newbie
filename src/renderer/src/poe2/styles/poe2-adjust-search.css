@@ -22,13 +22,13 @@
   flex: 1 0 100%;
   margin: 0;
   color: var(--poe2-text);
+  font: var(--poe2-letter-1);
 }
 .poe2 .copied-adjust-acts > p:empty {
   display: none;
 }
 .poe2 .copied-adjust ul {
-  margin: var(--poe2-space-2) 0;
-  border-bottom: 1px solid var(--poe2-line);
+  margin: var(--poe2-space-2) 0 0;
 }
 .poe2 .copied-adjust li {
   display: flex;
@@ -88,4 +88,18 @@
   display: block;
   color: var(--poe2-muted);
   font: var(--poe2-letter-1);
+}
+/* While the search is adjusted its button has the place of the others. */
+.poe2 .copied-item:has(> .copied-adjust-foot) > footer {
+  display: none;
+}
+.poe2 .copied-item > .copied-adjust-foot {
+  flex: none;
+  margin: 0 var(--poe2-space-3);
+  padding: var(--poe2-space-2) 0 var(--poe2-space-3);
+  border-top: 1px solid var(--poe2-line);
+}
+.poe2 .copied-adjust-foot > .copied-adjust-acts > button {
+  flex: 1;
+  justify-content: center;
 }

@@ -261,6 +261,29 @@ it('stops with what it found, and the search of the engine stops too', async () 
   expect(signal?.aborted).toBe(true)
 })
 
+it('a look begun before the search never says there is none', async () => {
+  let isSearching = false
+  open({
+    search: (_wanted, given) => {
+      isSearching = true
+      return new Promise((_resolve, reject) => {
+        given.addEventListener('abort', () => reject(new Error('stopped')))
+      })
+    }
+  })
+  const saved = await store.getSaved()
+  let answerLate = (): void => {}
+  vi.spyOn(store, 'getSaved').mockImplementationOnce(
+    () => new Promise((resolve) => (answerLate = () => resolve(saved)))
+  )
+  const look = desk.get()
+  await desk.start()
+  answerLate()
+  expect((await look).status).toBe('working')
+  await vi.waitFor(() => expect(isSearching).toBe(true))
+  await desk.stop()
+})
+
 it('keeps the answer until the pieces or the build change, and not for a step taken from it', async () => {
   const first = await answer()
   const step = first.steps.find((one) => one.kind === 'plan')!

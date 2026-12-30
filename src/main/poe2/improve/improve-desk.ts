@@ -74,9 +74,12 @@ export class ImproveDesk {
   }
 
   async get(): Promise<ImproveState> {
-    if (this.run) {
-      return working(this.run)
-    }
+    const kept = this.run ? null : await this.kept()
+    // A search may have begun while the files were read.
+    return this.run ? working(this.run) : (kept ?? this.kept())
+  }
+
+  private async kept(): Promise<ImproveState> {
     const saved = await this.parts.store.getSaved()
     const kept = saved?.xml ? await improveShelf.read(await this.parts.store.folder()) : null
     if (!saved?.xml || !kept) {

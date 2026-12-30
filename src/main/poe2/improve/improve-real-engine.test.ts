@@ -90,8 +90,9 @@ describe.runIf(process.platform === 'win32')('what to improve, with the real eng
     '%s',
     async (_name, xml, knowsDamage) => {
       await store.importText(xml, 'invented.xml')
-      news = []
-      await desk.start()
+      // The build just brought in may still be telling of the one before.
+      const started = await desk.start()
+      news = [started]
       const state = await vi.waitFor(
         () => {
           const last = news.at(-1)

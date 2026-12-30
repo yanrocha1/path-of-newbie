@@ -148,7 +148,7 @@ it('shows an offer only to its conversation until it is kept or used', async () 
   expect(await inUse()).toBe('original')
   expect((await desk.list('first')).map((one) => one.id)).toEqual(['original', id])
 
-  await store.importText(xmlOf({ late: '1,2,3,9' }), 'Lich.xml')
+  await store.importText(xmlOf({ late: '1,2,3,9' }), 'Lich.xml', { into: 'first' })
   expect(await desk.get(id)).toMatchObject({ isOld: true })
 })
 
@@ -204,7 +204,18 @@ it('takes a new version of the file into the original and leaves the person on t
 it('keeps the swaps as a path when the person brings the build again', async () => {
   await swap('one', SWAPPED)
   const newer = xmlOf({ late: '1,2,3,6' })
+  // By itself the new one stays beside, and the swaps are where they were.
   await store.importText(newer, 'Lich.xml')
+  expect(await store.listKept()).toHaveLength(2)
+  await store.use('first')
+  expect(await store.getCurrentXml()).toBe(SWAPPED)
+  // What is on the screens, brought as a file, is the same build and moves nothing.
+  await store.importText(SWAPPED, 'Lich.xml')
+  expect((await desk.list('first')).map(({ id, current }) => [id, current])).toEqual([
+    ['original', false],
+    ['swaps', true]
+  ])
+  await store.importText(newer, 'Lich.xml', { into: 'first' })
   expect(await store.getCurrentXml()).toBe(newer)
   const [original, swaps] = await desk.list('first')
   expect(original).toMatchObject({ id: 'original', current: true })

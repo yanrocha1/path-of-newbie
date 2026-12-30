@@ -158,6 +158,17 @@ describe('the file is saved', () => {
     expect((await follower.get()).news).toBeNull()
   })
 
+  it('goes on in the same build, and the list has no other', async () => {
+    await bring()
+    const before = await store.getCurrent()
+    for (const at of [43, 44]) {
+      await writeFile(file, level(at))
+      expect(await follower.take((await news()).id)).toBe('done')
+    }
+    expect((await store.getCurrent())?.source).toEqual(before!.source)
+    expect((await store.listKept()).map((one) => one.level)).toEqual([44])
+  })
+
   it('never says where the file is', async () => {
     await bring()
     await writeFile(file, level(43))

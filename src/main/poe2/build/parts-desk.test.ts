@@ -484,6 +484,22 @@ it.each([
   expect(await store.use(kept[1]!.id)).toEqual(first)
 })
 
+it('keeps a build that goes to the end beside another with its name, and what they said of it', async () => {
+  const first = await store.importText(PLAIN, 'Build.build')
+  await store.edits.keepMarked(first.source.importedAt, [1, 2])
+  const [part] = await desk.partsOf('first')
+  await joined({ into: 'first', parts: [at(part!.id, 31)], drop: [], withoutSwaps: false })
+  // The same file again: the level they gave it stays.
+  await store.importText(PLAIN, 'Build.build')
+  expect(await only()).toMatchObject({ parts: [{ level: 31 }], marked: [1, 2] })
+  await store.importText(FULLER, 'Build.build')
+  const kept = await store.listKept()
+  expect(kept.map((one) => [one.label || one.name, one.marked])).toEqual([
+    ['Build (2)', null],
+    ['Build', [1, 2]]
+  ])
+})
+
 it('never takes the place of one that is off the screens and only alike', async () => {
   const lich = await store.importText(PLAIN, 'Build.build')
   await store.importText(other, 'Slam.build')

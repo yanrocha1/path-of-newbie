@@ -1,8 +1,9 @@
-import type { Poe2KeptBuild } from '../../../../shared/poe2/build'
+import type { Poe2Build, Poe2KeptBuild } from '../../../../shared/poe2/build'
+import { buildOwner, isNamedAlike } from '../../../../shared/poe2/build/build-owner'
 import { BUILD_ERRORS } from '../build/build-error-text'
 import { forgetImportError, switchToBuild, useBuild } from '../build/current-build'
 import { useKeptBuilds } from '../build/kept-builds'
-import { useLive } from '../playing/live-character'
+import { markByHand, useLive } from '../playing/live-character'
 import { ownerOf } from '../playing/live-owner'
 import { usePoe2Preferences } from '../preferences/preferences-store'
 import { useShellPlace } from '../shell/shell-place'
@@ -163,24 +164,48 @@ export const buildInUse = (): Poe2KeptBuild | null =>
     useKeptBuilds.getState().kept.find(({ current }) => current)) ||
   null
 
-/** The guide beside gave what it had, and leaves its room to the build. `before`: the one that was in
- *  use, which the new one did not grow out of. */
-export async function arrived(isKnown = false, before: Poe2KeptBuild | null = null): Promise<void> {
+type InUse = { readonly kept: Poe2KeptBuild; readonly build: Poe2Build | null }
+
+/** Asked before the new one comes. */
+export function inUseNow(): InUse | null {
+  const kept = buildInUse()
+  return kept && { kept, build: useBuild.getState().build }
+}
+
+/** What they said of their level in this talk is of them, and the new one of the same name asks nothing. */
+function goOnAsAlike(old: Poe2Build, now: Poe2Build): void {
+  const level = useLive.getState().byHand[ownerOf(old)]?.level
+  const isSaid = useBring.getState().lines.some(({ who }) => who === 'next')
+  if (isSaid && level && !useLive.getState().byHand[ownerOf(now)]) {
+    markByHand(ownerOf(now), { level })
+  }
+}
+
+/** The guide beside gave what it had, and leaves its room to the build. `was`: the one that was in use,
+ *  which the new one did not grow out of. */
+export async function arrived(isKnown = false, was: InUse | null = null): Promise<void> {
+  const before = was?.kept ?? null
+  const { build: now } = useBuild.getState()
   const { placed } = useBring.getState()
-  // Another version of what this same talk brought takes its place, and the way back is the same.
-  const isAnother = before !== null && before.id !== buildInUse()?.id && !hasBuildCome()
+  const isOther = before !== null && before.id !== buildInUse()?.id
+  const isAlike =
+    isOther && now && was?.build ? isNamedAlike(buildOwner(was.build), buildOwner(now)) : false
+  // After others of this same talk the way back is still to the one from before it.
+  const isAnother = isOther && (isAlike || !hasBuildCome())
+  if (isAlike) {
+    goOnAsAlike(was!.build!, now!)
+  }
   add({ who: 'build' }, { ...NO_PHASES, guide: null, ...(isAnother && { before: before.id }) })
   if (!isAnother || !usePoe2Preferences.getState().setupDone) {
     askLevel(isKnown)
   } else if (placed === 'keep') {
     await backToBefore()
-  } else if (placed === 'use') {
+  } else if (placed === 'use' || isAlike) {
     askLevel()
   } else {
-    const { build } = useBuild.getState()
     add(say({ key: 'placeAsk', params: { build: nameOf(before) } }), {
       wait: 'place',
-      levelOf: build && ownerOf(build)
+      levelOf: now && ownerOf(now)
     })
   }
 }
@@ -250,7 +275,7 @@ export function goOn(): void {
 }
 
 export async function take(bring: () => Promise<boolean>): Promise<void> {
-  const before = buildInUse()
+  const before = inUseNow()
   if (await bring()) {
     await arrived(false, before)
   } else {

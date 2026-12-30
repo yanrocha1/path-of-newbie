@@ -1,15 +1,12 @@
 import type { FollowState, FollowTrouble } from '../../../shared/poe2/followed-build'
 import type { KeptSwap } from '../swap/swap-history'
-import type { Poe2BuildStore } from './build-store'
+import type { OriginalStore } from './original-store'
 import type { FollowPace } from './file-look'
 import type { KeptFollow } from './follow-file'
 import { nameOf, type PendingBuild } from './follow-news'
 
 export type FollowerParts = {
-  readonly store: Pick<
-    Poe2BuildStore,
-    'folder' | 'getCurrent' | 'getCurrentXml' | 'getUserDataDir' | 'saveOver' | 'subscribe'
-  >
+  readonly store: OriginalStore
   /** The accepted swaps that made the build with this text, newest first. */
   readonly behind: (xml: string) => Promise<readonly KeptSwap[]>
   readonly changed: (state: FollowState) => void

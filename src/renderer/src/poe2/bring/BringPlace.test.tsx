@@ -5,6 +5,8 @@ import type { Poe2BroughtNews, Poe2Build } from '../../../../shared/poe2/build'
 import { useCopiedItem } from '../copied-item/copied-item-store'
 import { addTab, patchTab, useBrowser } from '../browser/browser-store'
 import { useBuild } from '../build/current-build'
+import { keptBuild } from '../build/kept-build.test-support'
+import { useKeptBuilds } from '../build/kept-builds'
 import { textsIn } from '../i18n/texts'
 import { useLive } from '../playing/live-character'
 import { updatePreferences, usePoe2Preferences } from '../preferences/preferences-store'
@@ -137,6 +139,7 @@ beforeEach(() => {
   useCopiedItem.setState({ state: null })
   useLive.setState({ byHand: {}, game: null })
   useBuild.setState({ build: null, told: null, selection: null, reading: false, error: null })
+  useKeptBuilds.setState({ kept: [] })
   updatePreferences({ language: 'pt', setupDone: true, character: 'none', nickname: '' })
   watchBrought()
 })
@@ -287,6 +290,26 @@ it('opens the guide beside the first run, and goes on when it has no button', as
   await press(t('bringNoButton'))
   expect(screen.getByText(t('bringWithoutButton'))).toBeTruthy()
   expect(screen.getByRole('button', { name: t('bringChoose') })).toBeTruthy()
+})
+
+it('puts another version of the build in use on the screens without asking, with a way back', async () => {
+  const other = { ...BUILD, source: { ...BUILD.source, importedAt: '2026-12-25T00:00:00.000Z' } }
+  const mine = keptBuild('mine', { current: true })
+  updatePreferences({ character: 'build' })
+  useBuild.setState({ build: BUILD })
+  useKeptBuilds.setState({ kept: [mine] })
+  api.importDropped.mockImplementationOnce(async () => {
+    useKeptBuilds.setState({
+      kept: [keptBuild('new', { current: true }), { ...mine, current: false }]
+    })
+    return { ok: true, build: other }
+  })
+  render(<BringPlace hasAi={false} />)
+  await act(() => bringFiles([new File(['<x/>'], 'Minha_Lich.xml')]))
+  await settle()
+  expect(useBring.getState()).toMatchObject({ before: 'mine' })
+  expect(screen.queryByRole('button', { name: t('placeUse') })).toBeNull()
+  expect(screen.getByRole('button', { name: t('placeBack', { build: 'mine' }) })).toBeTruthy()
 })
 
 it('goes on from the build that is already there when the first run opens again', () => {

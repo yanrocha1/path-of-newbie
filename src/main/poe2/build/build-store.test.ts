@@ -110,12 +110,14 @@ describe('Poe2BuildStore', () => {
 
     // The disk refuses at the moment the new version would take its place.
     await mkdir(path.join(tempRoot, `${POE2_BUILD_STORAGE_FILE}.tmp`))
-    await expect(store.importText(other, 'first.xml')).rejects.toMatchObject({ code: 'not-saved' })
+    await expect(store.importText(other, 'first.xml', { into: 'first' })).rejects.toMatchObject({
+      code: 'not-saved'
+    })
     expect((await store.getCurrent())?.character.level).toBe(55)
     expect(await reopened()).toEqual([55, TINY_XML])
 
     await rm(path.join(tempRoot, `${POE2_BUILD_STORAGE_FILE}.tmp`), { recursive: true })
-    await store.importText(other, 'first.xml')
+    await store.importText(other, 'first.xml', { into: 'first' })
     expect(await reopened()).toEqual([56, other])
     expect((await readdir(tempRoot)).toSorted()).toEqual([POE2_BUILD_STORAGE_FILE, KEPT_LIST_FILE])
   })

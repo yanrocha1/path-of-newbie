@@ -108,3 +108,16 @@ export const forgetFollowed = (root: string): Promise<void> =>
 export const warn = (error: unknown): void => {
   console.error('[poe2] the followed build file', error)
 }
+
+/** Changes what one build follows, with nothing written in between. */
+export const changeFollowed = (
+  folder: string,
+  change: (followed: FollowedFile) => FollowedFile | null
+): Promise<void> =>
+  inTurn(async () => {
+    const kept = await readFollow(folder)
+    const followed = kept.followed && change(kept.followed)
+    if (followed !== kept.followed) {
+      await write(folder, { ...kept, followed })
+    }
+  })

@@ -19,7 +19,7 @@ import {
   askLevel,
   begin,
   backToBuild,
-  buildInUse,
+  inUseNow,
   endBring,
   goBackToIt,
   goOn,
@@ -66,7 +66,7 @@ async function readLink(link: string): Promise<void> {
     add(say({ key: 'bringVideo' }), isMidway ? {} : { wait: 'link', page: null, guide: null })
     return
   }
-  const before = buildInUse()
+  const before = inUseNow()
   if (await importBuild(link)) {
     await arrived(false, before)
     return

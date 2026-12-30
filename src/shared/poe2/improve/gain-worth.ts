@@ -1,4 +1,4 @@
-import type { Poe2WishGain } from '../../../../shared/poe2/engine'
+import type { Poe2WishGain } from '../engine'
 
 /** What the person has today, for a number of life to be weighed against a share of damage. */
 export type OwnToday = { readonly life: number; readonly shield: number }

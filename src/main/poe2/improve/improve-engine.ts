@@ -1,0 +1,139 @@
+import type { Poe2Build } from '../../../shared/poe2/build'
+import { saidLevel, treeIn } from '../../../shared/poe2/build/build-view'
+import { phasesOf } from '../../../shared/poe2/build/phases'
+import type {
+  Poe2CalculatedStats,
+  Poe2CheckUp,
+  Poe2GemUpgrades,
+  Poe2ItemModValues,
+  Poe2PhaseReading,
+  Poe2PieceWishes
+} from '../../../shared/poe2/engine'
+import type { Poe2CompactTree } from '../../../shared/poe2/tree'
+import type { SavedBuild } from '../build/build-files'
+import { findPieceWishes, type ShortOf } from '../engine/build-piece-wishes'
+import { buildCheckUp } from '../engine/pob-engine-check-up'
+import { itemModValues, type EngineReading } from '../engine/pob-engine-readings'
+import type { PobEngineService } from '../engine/pob-engine-service'
+import { normalizeEngineSnapshot } from '../engine/pob-engine-stats-normalize'
+import { defaultPhaseFromBuild } from '../engine/pob-engine-summary-sync'
+import { dressedAs } from '../live/dress-engine'
+import type { OwnForCopied } from '../live/own-copied'
+import type { PointToTake } from '../live/point-to-take'
+
+/** Whom the answer is for: the person as they are now, or the build alone while the app knows
+ *  nothing of them. */
+export type ImproveSubject = {
+  /** Changes with the pieces they wear. */
+  readonly key: string
+  readonly of: 'person' | 'build'
+  readonly lent: boolean
+  readonly level: number
+  readonly build: Poe2Build
+  readonly point: PointToTake | null
+  /** Points the tree of the file surely still has, for the plan to spend. */
+  readonly spare: () => Promise<number>
+  /** The worn places, by the engine's names. */
+  readonly places: readonly string[]
+  readonly checkUp: (signal: AbortSignal) => Promise<Poe2PhaseReading<Poe2CheckUp>>
+  readonly stats: (signal: AbortSignal) => Promise<Poe2PhaseReading<Poe2CalculatedStats>>
+  readonly wishes: (
+    slot: string,
+    shortOf: ShortOf | null,
+    signal: AbortSignal
+  ) => Promise<Poe2PhaseReading<Poe2PieceWishes>>
+  readonly values: (
+    slot: string,
+    signal: AbortSignal
+  ) => Promise<Poe2PhaseReading<Poe2ItemModValues>>
+}
+
+/** All the answer needs from the engine and from who plays; the tests give a pretend one. */
+export type ImproveEngine = {
+  readonly who: (saved: SavedBuild) => Promise<ImproveSubject>
+  /** Of the build in the file, for its plan. */
+  readonly gems: () => Promise<Poe2PhaseReading<Poe2GemUpgrades>>
+}
+
+export type PersonToImprove = {
+  readonly own: OwnForCopied
+  readonly point: PointToTake | null
+}
+
+const PLACES = ['Helmet', 'Body Armour', 'Gloves', 'Boots', 'Belt', 'Amulet', 'Ring 1', 'Ring 2']
+
+const statsNow: EngineReading<Poe2CalculatedStats> = async (send) =>
+  normalizeEngineSnapshot(await send({ op: 'recalc' })).stats
+
+/** A file with stages may have a smaller tree than its level, and one of the game's planner says no
+ *  level: only a plain one tells for sure. The campaign gives more points, so this is the least. */
+export function sparePoints(build: Poe2Build, tree: Poe2CompactTree | null): number {
+  const level = saidLevel(build)
+  const spec = treeIn(build, build.sets.activeTreeIndex)
+  if (level === null || !spec || !tree || phasesOf(build).length > 0) {
+    return 0
+  }
+  const isSpent = (id: number): boolean => {
+    const node = tree.nodes[String(id)]
+    return !node || (!node.ascendancy && node.kind !== 'class-start')
+  }
+  const inOneSet = new Set([...spec.weaponSet1Nodes, ...spec.weaponSet2Nodes])
+  const inBoth = spec.nodes.filter((id) => !inOneSet.has(id) && isSpent(id)).length
+  const inSet = Math.max(spec.weaponSet1Nodes.length, spec.weaponSet2Nodes.length)
+  return Math.max(0, level - 1 - inBoth - inSet)
+}
+
+export function improveEngine(
+  service: Pick<PobEngineService, 'readAs' | 'plans' | 'getTreeData'>,
+  /** Null while the build on the screens is not the one being played. */
+  person: () => Promise<PersonToImprove | null>
+): ImproveEngine {
+  return {
+    gems: () => service.plans.gemUpgrades(),
+    who: async ({ build }) => {
+      const found = await person()
+      const has = found && (found.own.pieces.length > 0 || found.own.points) ? found : null
+      const spec = treeIn(build, build.sets.activeTreeIndex)
+      const own: OwnForCopied = has?.own ?? {
+        stage: defaultPhaseFromBuild(build),
+        level: null,
+        points: null,
+        pieces: []
+      }
+      let dressed = dressedAs(own)
+      const read = async <T>(
+        reading: EngineReading<T>,
+        signal: AbortSignal
+      ): Promise<Poe2PhaseReading<T>> => {
+        const answer = await service.readAs(dressed, reading, signal)
+        if (answer.status === 'calculated' || answer.reason !== 'engine-error' || !own.points) {
+          return answer
+        }
+        // What fails only with the person's own tree may still be measured with the one of the build.
+        const without = dressedAs({ ...own, points: null, lent: true })
+        const again = await service.readAs(without, reading, signal)
+        dressed = again.status === 'calculated' ? without : dressed
+        return again
+      }
+      const hands =
+        own.stage.weaponSet === 2 ? ['Weapon 1 Swap', 'Weapon 2 Swap'] : ['Weapon 1', 'Weapon 2']
+      const level = own.level ?? build.character.level
+      return {
+        key: JSON.stringify(own.pieces.map(({ slot, text }) => [slot, text])),
+        of: has ? 'person' : 'build',
+        lent: has?.own.lent === true,
+        level,
+        build,
+        point: has?.point ?? null,
+        spare: async () =>
+          has?.point || !spec ? 0 : sparePoints(build, await service.getTreeData(spec.treeVersion)),
+        places: [...hands, ...PLACES],
+        checkUp: (signal) => read(buildCheckUp, signal),
+        stats: (signal) => read(statsNow, signal),
+        wishes: (slot, shortOf, signal) =>
+          read((send) => findPieceWishes(send, { slot, level }, shortOf), signal),
+        values: (slot, signal) => read(itemModValues(slot), signal)
+      }
+    }
+  }
+}

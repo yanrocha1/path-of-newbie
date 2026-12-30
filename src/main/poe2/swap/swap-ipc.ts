@@ -17,6 +17,7 @@ import { supportGemReader } from './support-gems'
 import { SwapDesk } from './swap-desk'
 import { swapEngine } from './swap-engine'
 import { checkSwapsWith, noteCard, noteWindow } from './swap-told'
+import type { PlanDesk } from '../plan/plan-desk'
 import { registerPoe2PlanHandlers } from '../plan/plan-ipc'
 
 /** Registers the swaps the conversation suggests, alone or as the steps of a plan. The window sends names and the person's item;
@@ -24,7 +25,7 @@ import { registerPoe2PlanHandlers } from '../plan/plan-ipc'
 export function registerPoe2SwapHandlers(
   store: Poe2BuildStore,
   service: Pick<PobEngineService, 'borrow' | 'plans' | 'getTreeData' | 'pobRoot'>
-): void {
+): { readonly plans: PlanDesk } {
   const readSupports = supportGemReader(service.pobRoot)
   const desk = new SwapDesk({
     store,
@@ -33,7 +34,7 @@ export function registerPoe2SwapHandlers(
     readTree: (version) => service.getTreeData(version)
   })
   tellSwapsFrom(desk)
-  registerPoe2PlanHandlers(store, service, desk, readSupports)
+  const plans = registerPoe2PlanHandlers(store, service, desk, readSupports)
 
   const check = async (request: SwapRequest): Promise<SwapAnswer> => {
     // The engine and the build's file only know the game's English.
@@ -84,4 +85,5 @@ export function registerPoe2SwapHandlers(
     }
     noteWindow(id, reason)
   })
+  return { plans }
 }

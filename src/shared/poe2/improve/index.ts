@@ -1,0 +1,123 @@
+import type { Poe2AskedBy } from '../engine/check-up'
+import type { Poe2Attribute, Poe2Element } from '../engine/item-mod-values'
+import type { UnknownDamage } from '../engine/herald-estimate'
+import type { Poe2PieceWish } from '../engine/piece-wishes'
+import type { Poe2UnreadReason } from '../engine'
+import type { SwapCard } from '../swap'
+import type { TradeQuery } from '../trade/trade-link'
+
+export const POE2_IMPROVE_CHANNELS = {
+  start: 'poe2-improve:start',
+  stop: 'poe2-improve:stop',
+  get: 'poe2-improve:get',
+  changed: 'poe2-improve:changed'
+} as const
+
+/** As many as a person takes in at once. */
+export const MOST_IMPROVE_STEPS = 5
+
+/** What to look for on the trade site. The app only writes the address: the person opens it. */
+export type ImproveBuy = {
+  /** By the engine's name. */
+  readonly slot: string
+  /** Measured one by one on the worn piece; empty when the place is, or nothing was measured. */
+  readonly wishes: readonly Poe2PieceWish[]
+  readonly search: TradeQuery
+}
+
+export type ShortResistance = {
+  readonly element: Exclude<Poe2Element, 'chaos'>
+  readonly now: number
+  readonly cap: number
+}
+
+/** What does not work, or is how people die. */
+export type BrokenStep =
+  | {
+      readonly kind: 'attribute'
+      readonly attribute: Poe2Attribute
+      readonly now: number
+      readonly need: number
+      readonly by?: Poe2AskedBy
+      readonly buy: ImproveBuy
+    }
+  | {
+      readonly kind: 'spirit'
+      readonly short: number
+      /** What to turn off meanwhile, so that the rest works. */
+      readonly off: readonly string[]
+      readonly buy: ImproveBuy
+    }
+  | {
+      readonly kind: 'resistance'
+      readonly low: readonly ShortResistance[]
+      readonly buy: ImproveBuy
+    }
+  | { readonly kind: 'empty'; readonly slot: string; readonly buy: ImproveBuy }
+  | { readonly kind: 'charm'; readonly count: number; readonly buy: ImproveBuy }
+  | { readonly kind: 'socket'; readonly point: number }
+
+export type FreeStep =
+  /** The person has a point to spend, and the build says where. */
+  | { readonly kind: 'point'; readonly point: number; readonly to: number | null }
+  /** One of the plan of small steps, accepted and undone there. */
+  | {
+      readonly kind: 'plan'
+      readonly plan: string
+      readonly step: number
+      readonly card: SwapCard
+    }
+
+export type PieceStep = { readonly kind: 'piece'; readonly buy: ImproveBuy }
+
+export type ImproveStep = (BrokenStep | FreeStep | PieceStep) & {
+  /** In the build already, or taken in the game. */
+  readonly done?: true
+}
+
+export type ImproveStage = 'broken' | 'free' | 'pieces'
+
+/** What the answer stands on, for the screen to say no more than that. */
+export type ImproveAbout = {
+  /** The pieces of the person, or only those of the build. */
+  readonly of: 'person' | 'build'
+  /** The build stands in for something of the person. */
+  readonly lent: boolean
+  /** Why the engine has no whole number for the damage; null when it has. */
+  readonly unknownDamage: UnknownDamage | null
+  readonly skill: string
+  /** Short only if the rewards of the campaign the file leaves out were not taken. */
+  readonly unsure: readonly ('attribute' | 'spirit' | 'resistance')[]
+  /** Something is still missing, even if no step says what to do about it. */
+  readonly lacks: boolean
+  /** Some of it could not be measured. */
+  readonly missed: boolean
+}
+
+export type ImproveState =
+  | { readonly status: 'none' }
+  /** The build or the pieces are others since then. */
+  | { readonly status: 'changed' }
+  | { readonly status: 'failed'; readonly reason: Poe2UnreadReason }
+  | {
+      readonly status: 'working'
+      readonly stage: ImproveStage
+      /** By this computer's clock. */
+      readonly since: number
+      readonly steps: readonly ImproveStep[]
+      readonly about: ImproveAbout | null
+    }
+  | {
+      readonly status: 'ready'
+      /** The person stopped it: there may be more. */
+      readonly stopped: boolean
+      readonly steps: readonly ImproveStep[]
+      readonly about: ImproveAbout
+    }
+
+export type Poe2ImproveApi = {
+  start: () => Promise<ImproveState>
+  stop: () => Promise<ImproveState>
+  get: () => Promise<ImproveState>
+  onChanged: (callback: (state: ImproveState) => void) => () => void
+}

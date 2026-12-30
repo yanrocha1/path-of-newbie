@@ -36,7 +36,7 @@ export function registerPoe2PlanHandlers(
   service: Pick<PobEngineService, 'borrow' | 'plans'>,
   swaps: SwapDesk,
   readSupports: () => Promise<SupportGems>
-): void {
+): PlanDesk {
   const engine = planEngine(service, async () => [...(await readSupports()).values()])
   const desk = new PlanDesk({ store, swaps, engine, onChanged: broadcast })
   tellPlansFrom(desk)
@@ -78,4 +78,5 @@ export function registerPoe2PlanHandlers(
   handle(POE2_PLAN_CHANNELS.get, planId, (id) => desk.get(id))
   handle(POE2_PLAN_CHANNELS.accept, stepOf, ({ id, step }) => desk.accept(id, step))
   handle(POE2_PLAN_CHANNELS.undo, stepOf, ({ id, step }) => desk.undo(id, step))
+  return desk
 }

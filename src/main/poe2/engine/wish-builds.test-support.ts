@@ -48,6 +48,51 @@ function buildXml(of: {
 </PathOfBuilding2>`
 }
 
+/** The same worn by whoever plays any of these: an open resistance, and room on every piece. */
+const COMMON: readonly Piece[] = [
+  ['Helmet', 'Rusted Greathelm', '+30 to maximum Life'],
+  ['Body Armour', 'Leather Vest', '+40 to maximum Life', '+20% to Fire Resistance'],
+  ['Gloves', 'Suede Bracers', '+15% to Cold Resistance'],
+  ['Boots', 'Rawhide Boots', '10% increased Movement Speed'],
+  ['Belt', 'Rawhide Belt', '+18 to maximum Life'],
+  ['Amulet', 'Crimson Amulet', '+10 to maximum Life'],
+  ['Ring 1', 'Iron Ring', '+11% to Fire Resistance'],
+  ['Ring 2', 'Ruby Ring']
+]
+export const BOW_RANGER = buildXml({
+  level: 60,
+  character: 'className="Ranger" ascendClassName="None"',
+  spec: 'classId="2" ascendClassId="0"',
+  nodes: walk(50459, 40),
+  gem: gem('Lightning Arrow', 'LightningArrow', 12),
+  pieces: [['Weapon 1', 'Composite Bow', '45% increased Physical Damage'], ...COMMON]
+})
+export const SPARK_WITCH = buildXml({
+  level: 60,
+  character: 'className="Witch" ascendClassName="None"',
+  spec: 'classId="1" ascendClassId="0"',
+  nodes: walk(54447, 40),
+  gem: gem('Spark', 'Spark', 12),
+  pieces: [['Weapon 1', 'Withered Wand', '30% increased Spell Damage'], ...COMMON]
+})
+export const SNIPER_WITCH = buildXml({
+  level: 60,
+  character: 'className="Witch" ascendClassName="None"',
+  spec: 'classId="1" ascendClassId="0"',
+  nodes: walk(54447, 40),
+  gem: gem('Skeletal Sniper', 'SkeletalSniper', 12),
+  pieces: COMMON
+})
+/** A skill the engine never heard of. */
+export const UNKNOWN_SKILL = buildXml({
+  level: 60,
+  character: 'className="Witch" ascendClassName="None"',
+  spec: 'classId="1" ascendClassId="0"',
+  nodes: walk(54447, 40),
+  gem: gem('Arrow Never Made', 'ArrowNeverMade', 12),
+  pieces: COMMON
+})
+
 /** In the first acts, with room on every piece. */
 export const LOW_MERCENARY = buildXml({
   level: 14,

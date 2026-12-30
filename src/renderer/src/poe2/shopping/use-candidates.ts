@@ -1,4 +1,5 @@
 import { ITEM_SLOTS, type ItemSlot, type StatId } from '../../../../shared/poe2/highlight-targets'
+import { worthOf } from '../../../../shared/poe2/improve/gain-worth'
 import {
   goalItemIn,
   isHandTaken,
@@ -21,7 +22,6 @@ import { useOwnPieces } from '../live/own-pieces-store'
 import { useIsOther, usePlayed } from '../live/played'
 import { usePoe2Preferences } from '../preferences/preferences-store'
 import { useCanAskWishes, useWishesOf } from '../wishes/use-piece-wishes'
-import { worthOf } from './improve-order'
 import { isUnmeasured, saidOf, standingOf, type Said, type Standing } from './improve-state'
 import { gainWords, type GainWords } from './improve-words'
 

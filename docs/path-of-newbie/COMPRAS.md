@@ -38,3 +38,13 @@ Fica em `src/shared/poe2/shopping/gear-set.ts`, com testes. Não é palpite da I
 
 - Com o site de verdade, em 25/12: três lugares com dez segundos entre todos os pedidos do conjunto levam cerca de um minuto, fora o tempo da IA, e cada lugar a mais leva vinte segundos. A leitura que junta itens de buscas diferentes funciona, a conta de 28 anúncios bateu com o motor e cada link abriu só a peça certa. Fora do conjunto, o app espera cinco segundos entre as buscas, mais o que o site pedir. Falta ver um anúncio vendido.
 - Com uma IA de verdade: um conjunto de quatro ou cinco peças. A escolha tem 25 segundos e confere até duas vezes; se as peças seguirem vendendo, ela entrega o melhor conjunto já achado, com os links, e diz quais peças não deu tempo de ver de novo no site.
+
+## O que eu melhoro?, sem IA
+
+O botão no alto da aba acha até cinco passos com o motor (`src/main/poe2/improve`), para quem não usa IA. Nada sai para a internet.
+
+- **Quebrado** (`shared/poe2/improve/broken-steps.ts`): atributo, Spirit, resistência elemental abaixo do teto, lugar vazio. Na campanha, resistência só entra abaixo de zero. O que uma recompensa da campanha pode cobrir não vira passo: diz para conferir no jogo.
+- **De graça:** o próximo ponto da build, quando a pessoa tem um sobrando, e o plano de passos pequenos, que começa pela qualidade das gemas. O plano mexe na build; por isso fica de fora quando a pessoa está mais de cinco níveis abaixo dela.
+- **Peças** (`piece-steps.ts`): o peso muda com o lugar. Dano vale inteiro na arma e metade na armadura; defesa vale inteira na armadura e um quarto na arma. Sem dano calculado, a arma fica de fora e só a defesa conta.
+- **A busca** pede tudo o que a peça de hoje segura (resistência, atributo e Spirit) e mais o que falta. Assim nenhuma peça achada quebra a build.
+- **Guardado** em `poe2-improve.json`, na pasta de cada build. Aceitar um passo não joga a resposta fora; outra peça ou outra build, sim.

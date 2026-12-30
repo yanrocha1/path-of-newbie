@@ -117,6 +117,22 @@ function supportEdits(
   ]
 }
 
+/** The engine only changes the skill of a group, and it is always the first gem. */
+function levelEdits(xml: string, root: XmlPlace, gems: Poe2BuildPlan['gems']): readonly XmlEdit[] {
+  const skills = activeSkills(xml, root)
+  return gems.flatMap(({ group, level, quality }) => {
+    const place = fileGroup(xml, group)
+    const gem = place === null ? undefined : childrenOf(skills[place - 1], 'Gem')[0]
+    if (!gem) {
+      throw new Error('no such skill')
+    }
+    return [
+      ...(level === undefined ? [] : [setAttribute(xml, gem, 'level', String(level))]),
+      ...(quality === undefined ? [] : [setAttribute(xml, gem, 'quality', String(quality))])
+    ]
+  })
+}
+
 function treeEdits(
   xml: string,
   root: XmlPlace,
@@ -207,7 +223,7 @@ function treeEdits(
 
 /** The build's text with a whole step in it, of as many kinds as the step has. Without `stats` it
  *  keeps the numbers of the file, which are of the build before. Throws when the file has no place
- *  for some of it, or for a change that is not written yet. */
+ *  for some of it. */
 export function steppedXml(
   xml: string,
   changes: Poe2BuildPlan,
@@ -215,14 +231,12 @@ export function steppedXml(
   gems: readonly SupportGem[],
   stats: Poe2CalculatedStats | null
 ): string {
-  if (changes.gems.length > 0) {
-    throw new Error('levels of gems are not written')
-  }
   const root = xmlPlaces(xml)
   const pieces = itemEdits(xml, root, items)
   return applyEdits(xml, [
     ...pieces.edits,
     ...supportEdits(xml, root, changes.supports, gems),
+    ...levelEdits(xml, root, changes.gems),
     ...treeEdits(xml, root, changes, weaponSet, pieces.jewels),
     ...(stats ? statEdits(xml, root, stats) : [])
   ])

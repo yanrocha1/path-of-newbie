@@ -2,6 +2,7 @@ import {
   UNCHANGED_PLAN,
   type Poe2BuildPlan,
   type Poe2OptimizedBuild,
+  type Poe2OptimizeOptions,
   type Poe2PhaseReading,
   type Poe2PhaseSelection,
   type Poe2PlanStep
@@ -37,17 +38,20 @@ export type NumbersOfPlans = {
   readonly mainGroup: number | null
 }
 
+/** What only the app itself says of a search: never the AI. */
+export type PlanWanted = PlanSuggestion & Pick<Poe2OptimizeOptions, 'sparePoints' | 'extraSeconds'>
+
 /** All a plan needs from the engine; the tests give a pretend one. */
 export type PlanEngine = {
   /** The names of the supports that end freezing, shocking and igniting. */
   readonly stoppers: () => Promise<ReadonlySet<string>>
   readonly search: (
-    wanted: PlanSuggestion,
+    wanted: PlanWanted,
     signal: AbortSignal
   ) => Promise<Poe2PhaseReading<Poe2OptimizedBuild>>
   readonly split: (
     built: Poe2OptimizedBuild,
-    wanted: PlanSuggestion,
+    wanted: PlanWanted,
     signal: AbortSignal
   ) => Promise<Poe2PhaseReading<readonly Poe2PlanStep[]>>
   /** Every number of the saved build with each plan; the first is of the build as it is. */
@@ -73,7 +77,7 @@ export type PlanEngine = {
 
 type Engine = Parameters<Parameters<PobEngineService['borrow']>[0]>[0]
 
-const optionsOf = ({ goal, anoint }: PlanSuggestion) => ({ goal, anoint })
+const optionsOf = ({ kind: _kind, ...options }: PlanWanted): Poe2OptimizeOptions => options
 
 async function textsOf(
   send: SendToEngine,

@@ -17,6 +17,7 @@ import { pretendCopies } from '../copied-list/pretend-copies.fixture-data'
 import { pretendPages } from '../documents/pretend-documents.fixture-data'
 import { pretendReport } from '../report/pretend-report.fixture-data'
 import { pretendSessionHelp } from '../session-help/pretend-session-help.fixture-data'
+import { pretendShop } from '../improve/pretend-improve.fixture-data'
 import { pretendUseBuild } from '../use-build/pretend-use-build.fixture-data'
 import {
   DEFAULT_MINI,
@@ -247,7 +248,7 @@ const QUIET: Main = {
     onChanged: never
   },
   ...pretendPages,
-  poe2Shopping: { get: async () => null, mark: async () => null, onChanged: never },
+  ...pretendShop,
   poe2Leveling: {
     get: async () => null,
     mark: async () => false,

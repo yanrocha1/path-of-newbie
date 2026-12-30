@@ -16,6 +16,8 @@ function nameOf(piece: SwapPiece, side: 'out' | 'in'): string {
   switch (piece.kind) {
     case 'support':
       return gem(piece.name)
+    case 'quality':
+      return `${gem(piece.name)} at ${piece.quality ?? 0}% quality`
     case 'item':
     case 'jewel':
       return (

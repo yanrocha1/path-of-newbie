@@ -103,6 +103,7 @@ import type { Poe2SessionHelpApi } from '../shared/poe2/session-help'
 import type { Poe2VersionApi } from '../shared/poe2/app-version'
 import type { Poe2CountApi } from '../shared/poe2/count'
 import type { Poe2LiveApi } from '../shared/poe2/live'
+import type { Poe2ImproveApi } from '../shared/poe2/improve'
 import type { Poe2PlanApi } from '../shared/poe2/plan'
 import type { Poe2UseBuildApi } from '../shared/poe2/use-build'
 import type { Poe2PathApi } from '../shared/poe2/paths/path-ipc'
@@ -296,6 +297,8 @@ export type PreloadApi = {
   poe2Live: Poe2LiveApi
   /** The road of the campaign, by the build and the path in use. */
   poe2Plan: Poe2PlanApi
+  // poe2: what to improve in the build, found by the engine alone.
+  poe2Improve: Poe2ImproveApi
   poe2Path: Poe2PathApi
   /** A build put in use from inside a conversation. */
   poe2UseBuild: Poe2UseBuildApi

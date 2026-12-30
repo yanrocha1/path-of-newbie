@@ -29,6 +29,8 @@ import { liveForSession, type LiveForSession } from './live-for-session'
 import { judgeForPlayed } from './judge-copied'
 import { otherBuilds } from './other-builds'
 import { ownCopied } from './own-copied'
+import { pointToTake } from './point-to-take'
+import type { PersonToImprove } from '../improve/improve-engine'
 import { ownWishes } from './own-wishes'
 import { onceQuiet, readyForCopied } from './ready-for-copied'
 import { soonKnown } from '../copied-item/soon-known'
@@ -76,6 +78,8 @@ export function registerPoe2Live(
   readonly desk: LiveDesk
   readonly copied: LiveForCopied
   readonly wishes: ReturnType<typeof ownWishes>
+  /** Whom to find improvements for: null while the build on the screens is not the one they play. */
+  readonly improving: () => Promise<PersonToImprove | null>
   /** For the AI's tools, only while the person lets it know. */
   readonly person: () => Promise<PersonNow>
   readonly session: LiveForSession
@@ -269,6 +273,16 @@ export function registerPoe2Live(
   return {
     desk,
     wishes,
+    improving: async () => {
+      const now = await played()
+      const own = now.kept?.current ? await ownOf(now) : null
+      return (
+        own && {
+          own,
+          point: pointToTake(desk.state(), now, await service.getTreeData(LIVE_TREE_VERSION))
+        }
+      )
+    },
     person: personForAi({ desk, played, pieces: counted.texts }),
     change: async () => (mayTellAi(desk.state()) ? shots.change() : null),
     worn: counted.texts,

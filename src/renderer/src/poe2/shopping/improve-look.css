@@ -98,6 +98,10 @@
   max-width: calc(var(--poe2-unit) * 46);
   text-shadow: var(--poe2-shadow-line);
 }
+/* Only told to the keyboard and the reader: nothing here is pressed. */
+.poe2 .im-next:focus {
+  outline: none;
+}
 .poe2 .im-next > .po-title > p:not(:first-child) {
   max-width: calc(var(--poe2-unit) * 24);
   margin: 0;

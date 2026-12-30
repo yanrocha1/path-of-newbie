@@ -8,7 +8,7 @@ type Rect = Point & Size
 export const PANEL_WIDTH = 400
 /** As it is drawn: with no item in the list, and what each one adds. */
 export const PANEL_HEIGHT = 486
-export const PANEL_ROW = 43
+export const PANEL_ROW = 45
 export const MOST_ROWS = 3
 
 /** What the game keeps for itself at a height of 1080; it grows with the height, also on a wide screen. */

@@ -22,7 +22,7 @@ Situação da versão 0.12.1, em dezembro de 2026.
 - **O que o jogo já diz:** recompensas de pontos da campanha, pontos do Atlas, tempo e mortes do último mapa e filtro errado se marcam sozinhos pelo registro.
 - Ajustes em janela, com perfil, jeito de falar e "esquecer o que sabe de mim". Se o app fechar no meio, ele pergunta ao abrir se deve terminar; sozinho, não apaga nada.
 - A IA lê, muda e abre coisas no PC pedindo antes. A pessoa escolhe, em cada conversa, o quanto ela faz sozinha, e em Ajustes quais pastas já ficam liberadas para ler.
-- Relatar um problema pelo besouro, com os dados pessoais cortados antes. Só sai quando a pessoa aperta Mandar.
+- Relatar um problema pelo besouro, com os dados pessoais cortados antes. Só sai quando a pessoa aperta Mandar; sem internet, espera na fila. A situação e a resposta aparecem em Meus relatos.
 - **Caderno:** o que a pessoa contou de si para a IA, à vista e fácil de apagar.
 - **Documentos:** páginas que a IA monta e a pessoa guarda.
 - **O que eu melhoro?** A IA pede, e o motor procura e mostra um plano em passos pequenos: o que sai, o que entra, antes e depois, o que piora. A pessoa aceita ou desfaz um passo de cada vez.

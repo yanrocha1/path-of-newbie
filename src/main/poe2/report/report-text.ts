@@ -5,8 +5,10 @@ import {
   shortenedForReport,
   type Poe2ReportRequest
 } from '../../../shared/poe2/report'
+import { LONGEST_ERROR } from '../../../shared/poe2/report/sent-report'
 import { latestErrors, type ReportError } from './report-errors'
 import { minimalError, withoutCutEnds } from './report-minimal-error'
+import { itemForReport } from './report-item'
 import { createReportRedactor, CUT, type ReportIdentity } from './report-redaction'
 import { REPORT_WORDS } from './report-words'
 
@@ -68,11 +70,23 @@ function wholeMessage(text: string): string {
   return text.length >= REPORT_LIMITS.text - 200 && text.endsWith('…') ? withoutCutEnds(text) : text
 }
 
-// oxlint-disable-next-line no-control-regex -- a line break here would forge a part of the report
-const NOT_ONE_LINE = /[\u0000-\u001f\u007f-\u009f\u2028\u2029\u202a-\u202e\u2066-\u2069]+/g
+/** What tells one failure from another: the first line of the latest one, as it is in the text. */
+function errorIn(text: string | undefined): string | null {
+  const line = text?.split(/\p{C}/u)[0] ?? ''
+  return (
+    Array.from(line)
+      .slice(0, LONGEST_ERROR / 2)
+      .join('')
+      .trim() || null
+  )
+}
 
-/** As the person signed: it is there because they wrote it, so nothing is cut from it. */
-const signature = (name: string): string => name.replace(NOT_ONE_LINE, ' ').trim()
+export type WrittenReport = {
+  summary: string
+  extras: string | null
+  /** What of it also goes apart, to put the same reports together: only words that are in the text. */
+  said: { version: string | null; error: string | null; screen: string }
+}
 
 /** The report in plain text. Everything not written by us passes through the redactor. */
 export async function writeReport(
@@ -81,10 +95,10 @@ export async function writeReport(
   identity: ReportIdentity,
   /** One that is sent says of the computer only the app's version, Windows's and the open screen. */
   isForSending = false
-): Promise<{ summary: string; extras: string | null }> {
+): Promise<WrittenReport> {
   const words = REPORT_WORDS[request.language]
-  const windowErrors = [...new Set(request.errors)].toReversed()
-  const programErrors = latestErrors(facts.errors, MAX_PROGRAM_ERRORS)
+  const windowErrors = request.includeFacts ? [...new Set(request.errors)].toReversed() : []
+  const programErrors = request.includeFacts ? latestErrors(facts.errors, MAX_PROGRAM_ERRORS) : []
   const failures = [
     ...windowErrors.map((text) => ({ when: words.inWindow, text })),
     ...programErrors.map(({ at, text }) => ({ when: at ? localMinute(new Date(at)) : '?', text }))
@@ -96,11 +110,12 @@ export async function writeReport(
     speaker: from === 'person' ? words.person : REPORT_AIS[request.ai],
     text: wholeMessage(text)
   }))
+  const item = request.item === null ? '' : itemForReport(request.item)
   const redact = createReportRedactor(
     identity,
     [
       request.happened,
-      request.expected,
+      item,
       ...failures.map(({ text }) => text),
       ...messages.map(({ text }) => text)
     ],
@@ -119,23 +134,24 @@ export async function writeReport(
     return lines.join('\n\n')
   }
   const answer = (text: string): string => redact(text).trim() || words.noAnswer
-  const errors = await inTurns(
-    failures,
-    ({ when, text }) => `[${when}] ${minimalError(redact(text)).trim()}`
-  )
-  const name = signature(request.name)
+  const clean: string[] = []
+  const errors = await inTurns(failures, ({ when, text }) => {
+    const minimal = minimalError(redact(text)).trim()
+    clean.push(minimal)
+    return `[${when}] ${minimal}`
+  })
   const summary = [
     `${words.title} · Path of Newbie\n${localMinute(facts.now)}`,
-    ...(name ? [`${words.name}: ${name}`] : []),
-    section(words.happened, answer(request.happened)),
-    ...(request.expected ? [section(words.expected, answer(request.expected))] : []),
+    `${words.kind}: ${words.kinds[request.kind]}`,
+    section(words.happened[request.kind], answer(request.happened)),
     section(
       words.about,
       [
-        `${words.version}: ${facts.version}`,
-        `${words.system}: ${facts.system}`,
+        ...(request.includeFacts
+          ? [`${words.version}: ${facts.version}`, `${words.system}: ${facts.system}`]
+          : []),
         `${words.screen}: ${words.screens[request.screen]}`,
-        ...(isForSending
+        ...(isForSending || !request.includeFacts
           ? []
           : [
               words.memory(
@@ -148,9 +164,12 @@ export async function writeReport(
             ])
       ].join('\n')
     ),
-    section(words.errors, errors || words.noErrors)
+    ...(request.includeFacts ? [section(words.errors, errors || words.noErrors)] : [])
   ].join('\n\n')
   const extras: string[] = []
+  if (item) {
+    extras.push(section(words.item, redact(item).trim()))
+  }
   if (request.includeBuild) {
     const build = facts.build === null ? words.noBuild : readableBuild(facts.build)
     extras.push(section(words.build, redact(build)))
@@ -164,5 +183,13 @@ export async function writeReport(
   }
   const chosen = extras.length > 0 ? extras.join('\n\n') : null
   const wasCut = summary.includes(CUT) || chosen?.includes(CUT)
-  return { summary: wasCut ? `${summary}\n\n${words.cut}` : summary, extras: chosen }
+  return {
+    summary: wasCut ? `${summary}\n\n${words.cut}` : summary,
+    extras: chosen,
+    said: {
+      version: request.includeFacts ? facts.version : null,
+      error: errorIn(clean[0]),
+      screen: `${words.screen}: ${words.screens[request.screen]}`
+    }
+  }
 }

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { useShallow } from 'zustand/react/shallow'
+import { useShallow } from '@/store/shallow'
 import BrowserFind from '@/components/browser-pane/assemble-chrome/find/BrowserFind'
 import { useSettingsPlace } from '../settings/settings-place'
 import { activeTab, closeTab, ownTabs, showTab, useBrowser, type WebTab } from './browser-store'

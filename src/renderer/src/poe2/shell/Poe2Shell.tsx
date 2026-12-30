@@ -59,6 +59,7 @@ import { ShopScreen } from '../screens/ShopScreen'
 import { TreeScreen } from '../screens/TreeScreen'
 import { loadKeptBuilds, watchKeptBuilds } from '../build/kept-builds'
 import { moveChats, watchChatMoves } from '../use-build/chat-moves'
+import { watchMyReports } from '../report/my-reports-store'
 import { watchPaths } from '../paths/path-store'
 import { BringScreen } from '../bring/BringScreen'
 import { BringWaiting } from '../bring/BringWaiting'
@@ -340,6 +341,7 @@ export function Poe2Shell(): React.JSX.Element {
   useEffect(() => watchBrought(), [])
   useEffect(() => watchPaths(), [])
   useEffect(() => watchDocuments(), [])
+  useEffect(() => watchMyReports(), [])
   useEffect(() => watchChatMoves(), [])
   // The choices first: they say whether the saved build is the one to show.
   useEffect(() => {

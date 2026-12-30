@@ -20,6 +20,7 @@
     "./scripts/test-runtime/module-cache/vitest-module-cache-resolution-key.ts",
     "../src/main/**/*",
     // poe2: the service that takes the reports, held to what the app sends by the tests in main.
+    "../relatos/caixa.ts",
     "../relatos/porteiro.ts",
     "../relatos/receber.ts",
     // poe2: the service that counts the open apps, held to what the app sends the same way.

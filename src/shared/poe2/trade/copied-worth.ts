@@ -1,5 +1,7 @@
+import type { InCoin } from '../prices/coins'
 import type { WorthOf } from './base-worth'
 import type { ListedRange } from './listed-range'
+import type { NotCompared } from './not-compared'
 import type { TradeQuery } from './trade-link'
 
 /** What a closer look did, and what it changed. `looser`: with none for sale, the weakest of its mods was
@@ -20,6 +22,9 @@ export type Checked = {
   readonly how: (typeof CHECKS)[number]
   readonly change: (typeof CHECK_CHANGES)[number]
 }
+
+/** What pieces with about the same number asked before, while the site says nothing of this one. */
+export type Guess = InCoin & { readonly middle: number }
 
 /** What the official trade site says of the copied item. Any window may show it: `sayWorth`, in the
  *  window's code, has its words. It is what people ask for others like it, never what one was sold for. */
@@ -44,6 +49,14 @@ export type CopiedWorth =
         /** The site no longer knows the league of this version of the app. */
         | 'league'
       readonly search: TradeQuery
+      readonly guess?: Guess
+    }
+  | {
+      /** Others are for sale, and what they ask says nothing of this one: they do not have what makes it, or
+       *  no two of them agree. */
+      readonly is: 'unsure'
+      readonly search: TradeQuery
+      readonly lacks: readonly NotCompared[]
     }
   | ({
       /** Nothing like it for sale. */
@@ -57,6 +70,7 @@ export type CopiedWorth =
       /** In ms. */
       readonly until: number
       readonly search: TradeQuery
+      readonly guess?: Guess
     }
   | ({
       readonly is: 'range'

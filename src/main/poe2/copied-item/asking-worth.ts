@@ -4,6 +4,7 @@ import type {
   CopiedHead,
   CopiedItemCard
 } from '../../../shared/poe2/copied-item'
+import { inItsWords } from '../../../shared/poe2/copied-item/item-wording'
 import { isBoundItem, isExchanged, isForTrade } from '../../../shared/poe2/copied-item/item-types'
 import type { ItemPrice } from '../../../shared/poe2/prices'
 import { isSearched, type Checkable, type CopiedWorth } from '../../../shared/poe2/trade'
@@ -50,7 +51,7 @@ export function askingWorth(desk: {
           (worth) => {
             const card = desk.card()
             if (!signal.aborted && card?.id === id) {
-              desk.show({ ...card, worth })
+              desk.show({ ...card, worth: inItsWords(worth, card.wording) })
             }
           },
           missed
@@ -95,7 +96,7 @@ export function askingWorth(desk: {
       const { closer: _done, ...rest } = now
       desk.show(
         found?.is === 'range' || found?.is === 'none'
-          ? { ...rest, worth: found }
+          ? { ...rest, worth: inItsWords(found, now.wording) }
           : { ...rest, ...(found && { closer: found }) }
       )
     },

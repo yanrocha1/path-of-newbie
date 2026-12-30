@@ -31052,6 +31052,534 @@
     ["Tem Compromisso com os Poderosos", "Has Pledge to the Powerful"],
     ["Tem Compromisso com os Desertores", "Has Pledge to the Deserted"],
     ["Tem Compromisso com os Aflitos", "Has Pledge to the Afflicted"],
-    ["Tem", "Has"]
+    ["Tem", "Has"],
+    ["{0} de Égide da Determinação", "{0} Resolve Aegis"],
+    [
+      "Mais {0} monstros raros adicionais são gerados dos Abismos no mapa",
+      "{0} additional Rare Monsters are spawned from Abysses in Map"
+    ],
+    [
+      "{0} grupo de monstros adicional ao redor de sinalizadores vaal no mapa",
+      "{0} extra pack of Monsters around Vaal Beacons in Map"
+    ],
+    ["{0} m de alcance da cambalhota evasiva", "{0} metre to Dodge Roll distance"],
+    ["{0} usos restantes", "{0} uses remaining"],
+    [
+      "{0}% de mitigação da Determinação contra ataques inimigos",
+      "{0}% Resolve Mitigation from Enemy Hits"
+    ],
+    [
+      "{0}% de chance de a mitigação da Determinação ser dobrada ao sofrer um ataque de um inimigo",
+      "{0}% chance for Resolve Mitigation to be doubled when Hit by an Enemy"
+    ],
+    [
+      "{0}% de chance de grupos de monstros adicionais ao redor de sinalizadores vaal no mapa",
+      "{0}% chance for an extra packs of Monsters around Vaal Beacons in Map"
+    ],
+    [
+      "{0}% de chance de cada uma das suas chaves serem atualizadas ao completar um andar",
+      "{0}% chance for each of your Keys to upgrade on completing a Floor"
+    ],
+    [
+      "{0}% de chance de, se você fosse perder toda a sua Honra, ficar com 1 de Honra",
+      "{0}% chance if you were to lose all your Honour to have 1 Honour instead"
+    ],
+    [
+      "{0}% de chance de evitar a perda de Determinação com os ataques dos inimigos, se você foi atingido recentemente",
+      "{0}% chance to Avoid Honour loss from Enemy Hits if you've been Hit Recently"
+    ],
+    [
+      "{0}% de chance de evitar a perda de Determinação com ataques dos inimigos",
+      "{0}% chance to Avoid Resolve loss from Enemy Hits"
+    ],
+    ["{0}% de chance de evitar receber uma aflição", "{0}% chance to Avoid gaining an Affliction"],
+    [
+      "{0}% de chance de adicionar um monstro único de sinalizador vaal ao mapa",
+      "{0}% chance to add a Vaal Beacon Unique Monster to the Map"
+    ],
+    [
+      "{0}% de chance de ganhar um cristal adicional dos sinalizadores vaal no mapa",
+      "{0}% chance to gain an additional Crystal from Vaal Beacons in Map"
+    ],
+    [
+      "Efeito de vestígios da Expedição no mapa aumentado em {0}%",
+      "{0}% increased Effect of Expedition Remnants in Map"
+    ],
+    [
+      "Efetividade de monstros raros da Fenda no mapa aumentada em {0}%",
+      "{0}% increased Effectiveness of Rare Breach Monsters in Map"
+    ],
+    [
+      "Área de efeito do explosivo da Expedição no mapa aumentado em {0}%",
+      "{0}% increased Expedition Explosive Area of Effect in Map"
+    ],
+    [
+      "Alcance de posicionamento do explosivo da Expedição no mapa aumentado em {0}%",
+      "{0}% increased Expedition Explosive Placement Range in Map"
+    ],
+    [
+      "Raio do explosivo da Expedição no mapa aumentado em {0}%",
+      "{0}% increased Expedition Explosive Radius in Map"
+    ],
+    [
+      "Raridade de monstro de Expedição no mapa aumentada em {0}%",
+      "{0}% increased Expedition Monster Rarity in Map"
+    ],
+    ["Ganho de experiência no mapa aumentado em {0}%", "{0}% increased Experience gain in Map"],
+    ["Ouro encontrado no mapa aumentado em {0}%", "{0}% increased Gold found in Map"],
+    ["Restauração de Honra aumentada em {0}%", "{0}% increased Honour restored"],
+    ["Preços do comerciante aumentados em {0}%", "{0}% increased Merchant Prices"],
+    [
+      "Tamanho do grupo de monstros ao redor de sinalizadores vaal no mapa aumentado em {0}%",
+      "{0}% increased Pack Size for Monsters around Vaal Beacons in Map"
+    ],
+    ["Tamanho de grupos do mapa aumentado em {0}%", "{0}% increased Pack Size in Map"],
+    [
+      "Quantidade de Fragmentos da Fenda largados por monstros de Fendas no mapa aumentada em {0}%",
+      "{0}% increased Quantity of Breach Splinters dropped by Breach Monsters in Map"
+    ],
+    [
+      "Quantidade dos Diários da Expedição largados por monstros rúnicos no mapa aumentada em {0}%",
+      "{0}% increased Quantity of Expedition Logbooks dropped by Runic Monsters in Map"
+    ],
+    [
+      "Quantidade de Sangue de Colmeia encontrado no mapa aumentada em {0}%",
+      "{0}% increased Quantity of Hiveblood found in Map"
+    ],
+    [
+      "Quantidade de itens encontrados no mapa aumentada em {0}%",
+      "{0}% increased Quantity of Items found in Map"
+    ],
+    [
+      "Quantidade de Pedras-guia largadas por chefes de mapa aumentada em {0}%",
+      "{0}% increased Quantity of Waystones dropped by Map Bosses"
+    ],
+    [
+      "Quantidade de Pedras-guia encontradas no mapa aumentada em {0}%",
+      "{0}% increased Quantity of Waystones found in Map"
+    ],
+    [
+      "Quantidade de Dádivas do Ventre encontradas no mapa aumentada em {0}%",
+      "{0}% increased Quantity of Wombgifts found in Map"
+    ],
+    [
+      "Raridade de itens encontrados no mapa aumentada em {0}%",
+      "{0}% increased Rarity of Items found in Map"
+    ],
+    ["Égide da Determinação aumentada em {0}%", "{0}% increased Resolve Aegis"],
+    [
+      "Fragmentos de Simulacrum encontrados no mapa têm o tamanho da pilha aumentado em {0}%",
+      "{0}% increased Stack size of Simulacrum Splinters found in Map"
+    ],
+    [
+      "Chance aumentada em {0}% de os baús de sinalizador vaal serem raros no mapa",
+      "{0}% increased chance Vaal Beacon Chests are Rare in Map"
+    ],
+    [
+      "Chance de os sinalizadores vaal invocarem monstros adicionais no mapa aumentada em {0}%",
+      "{0}% increased chance Vaal Beacons summon additional Monsters in Map"
+    ],
+    [
+      "Monstros abissais no mapa têm uma chance aumentada em {0}% de ter modificadores abissais",
+      "{0}% increased chance for Abyssal monsters in Map to have Abyssal Modifiers"
+    ],
+    [
+      "Chance aumentada em {0}% de obter moedas profanadas de Abismos no mapa",
+      "{0}% increased chance for Desecrated Currency from Abysses in Map"
+    ],
+    [
+      "Chance de evitar a perda de Determinação com os ataques de projéteis dos inimigos aumentada em {0}%",
+      "{0}% increased chance to Avoid Resolve Loss from Enemy Projectile Hits"
+    ],
+    [
+      "Chance de evitar a perda de Honra com os ataques corpo a corpo dos inimigos aumentada em {0}%",
+      "{0}% increased chance to avoid Honour loss from Enemy Melee Hits"
+    ],
+    ["Honra máxima aumentada em {0}%", "{0}% increased maximum Honour"],
+    [
+      "Quantidade dos artefatos da Expedição largados por monstros no mapa aumentada em {0}%",
+      "{0}% increased quantity of Expedition Artifacts dropped by Monsters in Map"
+    ],
+    [
+      "Quantidade de chaves largadas por monstros aumentada em {0}%",
+      "{0}% increased quantity of Keys dropped by Monsters"
+    ],
+    [
+      "Quantidade de relíquias largadas por monstros aumentada em {0}%",
+      "{0}% increased quantity of Relics dropped by Monsters"
+    ],
+    ["{0:+}% à Resistência da Honra", "{0:+}% to Honour Resistance"],
+    ["{0:+}% à Resistência da Honra máxima", "{0:+}% to Maximum Honour Resistance"],
+    [
+      "+{0} ao nível de todas as habilidades Conjurar com Cambalhota Evasiva",
+      "+{0} to Level of all Cast on Dodge Skills"
+    ],
+    [
+      "+{0} ao nível de todas as habilidades Invocar Espectro",
+      "+{0} to Level of all Summon Spectre Skills"
+    ],
+    [
+      "+{0} ao nível de todas as habilidades Companheiro Domado",
+      "+{0} to Level of all Tamed Companion Skills"
+    ],
+    [
+      "Monstros abissais têm a efetividade aumentada em {0}% por fosso fechado, até 100%",
+      "Abyssal Monsters have {0}% increased Effectiveness for each closed Pit, up to 100%"
+    ],
+    [
+      "Abismos no mapa têm uma chance aumentada em {0}% de levar a uma Profundeza Abissal",
+      "Abysses in Map have {0}% increased chance to lead to an Abyssal Depths"
+    ],
+    [
+      "Abismos no mapa têm a geração de monstros aumentada em {0}%",
+      "Abysses in Map spawn {0}% increased Monsters"
+    ],
+    ["Atribui Dano em Transformação", "Allocates Shapeshifted Damage"],
+    ["Atribui Dádiva de Zarokh", "Allocates Zarokh's Gift"],
+    ["Chefes causam dano aumentado em {0}%", "Bosses deal {0}% increased Damage"],
+    ["Chefes sofrem dano aumentado em {0}%", "Bosses take {0}% increased Damage"],
+    [
+      "Colmeias da Fenda no mapa têm 1 leva de monstros Nascidos da Colmeia adicional",
+      "Breach Hives in Map have an additional wave of Hiveborn Monsters"
+    ],
+    [
+      "Fendas no mapa contêm {0} Punho Fechado adicional",
+      "Breaches in Map contain {0} additional Clasped Hand"
+    ],
+    [
+      "Fendas no mapa têm o tamanho dos grupos aumentado em {0}%",
+      "Breaches in Map have {0}% increased Pack Size"
+    ],
+    [
+      "Fendas no mapa abrem e fecham {0}% mais rápido",
+      "Breaches in Map open and close {0}% faster"
+    ],
+    [
+      "Fendas no mapa geram {0}% mais monstros mágicos",
+      "Breaches in Map spawn {0}% increased Magic Monsters"
+    ],
+    [
+      "Fendas no mapa geram 1 monstro raro adicional",
+      "Breaches in Map spawn an additional Rare Monster"
+    ],
+    [
+      "Não pode ser usada com Provações abaixo do nível {0}",
+      "Cannot be used with Trials below level {0}"
+    ],
+    [
+      "Favores adiados em Altares Ritualísticos no mapa têm o custo de tributo aumentado em {0}%",
+      "Deferring Favours at Ritual Altars in Map costs {0}% increased Tribute"
+    ],
+    [
+      "Monstros delirantes mortos no mapa concedem {0}% a mais de progresso de recompensa",
+      "Delirious Monsters Killed in Map provide {0}% increased Reward Progress"
+    ],
+    [
+      "Encontros de Delírio no mapa têm {0}% mais chance de gerar chefes únicos",
+      "Delirium Encounters in Map are {0}% more likely to spawn Unique Bosses"
+    ],
+    [
+      "Encontros de Delírio no mapa afetado têm {0}% de chance de gerar uma recompensa adicional",
+      "Delirium Encounters in affected Map have {0}% chance to generate an additional Reward"
+    ],
+    [
+      "A névoa de Delírio no mapa aplica {0}% mais delírio aos jogadores",
+      "Delirium Fog in Map applies {0}% increased Deliriousness to Players"
+    ],
+    [
+      "A névoa de Delírio no mapa se dissipa {0}% mais rápido",
+      "Delirium Fog in Map dissipates {0}% faster"
+    ],
+    [
+      "A névoa de Delírio no mapa dura {0} segundos adicionais antes de se dissipar",
+      "Delirium Fog in Map lasts {0} additional seconds before dissipating"
+    ],
+    [
+      "A névoa de Delírio no mapa gera {0}% mais espelhos fractais",
+      "Delirium Fog in Map spawns {0}% increased Fracturing Mirrors"
+    ],
+    [
+      "A névoa de Delírio no mapa gera {0}% mais Lascas de Espelho",
+      "Delirium Fog in Map spawns {0}% increased Mirror Shards"
+    ],
+    [
+      "Monstros de Delírio no mapa têm o tamanho de grupos aumentado em {0}%",
+      "Delirium Monsters in Map have {0}% increased Pack Size"
+    ],
+    [
+      "Duplica até {0} oferta de recompensa aleatória ao derrotar o Arauto do Flagelo",
+      "Duplicates up to {0} random Offer Reward upon defeating the Herald of the Scourge"
+    ],
+    [
+      "Expedições contêm 1 chefe encapsulado no gelo adicional no mapa",
+      "Expeditions contain 1 Additional Boss encased in ice in Map"
+    ],
+    [
+      "Expedições contêm 1 Sentinela de Verísio adicional no mapa",
+      "Expeditions contain 1 Additional Verisium Sentry in Map"
+    ],
+    ["Expedições contêm 1 Relíquia Vaal no mapa", "Expeditions contain 1 Vaal Relic in Map"],
+    [
+      "Expedições contêm 1 caixa-forte enterrada no mapa",
+      "Expeditions contain 1 buried Strongbox in Map"
+    ],
+    [
+      "Expedições têm +{0}% de chance superior de duplicar os monstros rúnicos no mapa",
+      "Expeditions have +{0}% Surpassing chance to Duplicate Runic Monsters in Map"
+    ],
+    [
+      "Expedições têm +{0}% de chance superior de conter 1 Vestígio de Verísio adicional",
+      "Expeditions have +{0}% Surpassing chance to contain an additional Verisium Remnant"
+    ],
+    ["Expedições no mapa têm {0} vestígio", "Expeditions in Map have {0} Remnant"],
+    [
+      "Favores adiados em Altares Ritualísticos no mapa reaparecem {0}% mais rápido",
+      "Favours Deferred at Ritual Altars in Map reappear {0}% sooner"
+    ],
+    [
+      "Favores recriados em Altares Ritualísticos no mapa têm {0}% de chance de não custarem tributos",
+      "Favours Rerolled at Ritual Altars in Map have {0}% chance to cost no Tribute"
+    ],
+    ["Marca da Forja", "Forgemark"],
+    [
+      "Fontes têm {0}% de chance de conceder o dobro de Água Sagrada",
+      "Fountains have {0}% chance to grant double Sacred Water"
+    ],
+    [
+      "Ganha {0} de Água Sagrada no início da Provação",
+      "Gain {0} Sacred Water at the start of the Trial"
+    ],
+    [
+      "Ganha {0} Água(s) Sagrada(s) ao completar uma sala",
+      "Gain {0} Sacred Water when you complete a Room"
+    ],
+    ["Mapa contém {0} Abismos adicionais", "Map contains {0} additional Abysses"],
+    ["Mapa contém {0} caixas-forte adicionais", "Map contains {0} additional Strongboxes"],
+    [
+      "Quantidade de marcadores de monstros rúnicos no mapa aumentada em {0}%",
+      "Map contains {0}% increased number of Runic Monster Markers"
+    ],
+    ["Mapa contém 1 Abismo adicional", "Map contains an additional Abyss"],
+    ["Mapa contém 1 essência adicional", "Map contains an additional Essence"],
+    ["Mapa contém 1 baú raro adicional", "Map contains an additional Rare Chest"],
+    ["Mapa contém 1 altar adicional", "Map contains an additional Shrine"],
+    ["Mapa contém 1 caixa-forte adicional", "Map contains an additional Strongbox"],
+    ["Mapa contém 1 círculo de invocação adicional", "Map contains an additional Summoning Circle"],
+    [
+      "Mapa tem {0}% de chance de conter 1 Fenda adicional",
+      "Map has {0}% chance to contain an additional Breach"
+    ],
+    [
+      "Mapa tem {0}% de chance de conter 4 Abismos adicionais",
+      "Map has {0}% chance to contain four additional Abysses"
+    ],
+    [
+      "Mapa tem {0}% de chance de conter 3 Fendas adicionais",
+      "Map has {0}% chance to contain three additional Breaches"
+    ],
+    [
+      "Mapa tem a quantidade de monstros mágicos aumentada em {0}%",
+      "Map has {0}% increased Magic Monsters"
+    ],
+    ["Mapa tem a Raridade de monstro aumentada em {0}%", "Map has {0}% increased Monster Rarity"],
+    [
+      "Mapa tem uma chance de conter espíritos azmeri aumentada em {0}%",
+      "Map has {0}% increased chance to contain Azmeri Spirits"
+    ],
+    [
+      "Mapa tem uma chance de conter essências aumentada em {0}%",
+      "Map has {0}% increased chance to contain Essences"
+    ],
+    [
+      "Mapa tem uma chance de conter Exilados Renegados aumentada em {0}%",
+      "Map has {0}% increased chance to contain Rogue Exiles"
+    ],
+    [
+      "Mapa tem uma chance de conter altares aumentada em {0}%",
+      "Map has {0}% increased chance to contain Shrines"
+    ],
+    [
+      "Mapa tem uma chance de conter caixas-forte aumentada em {0}%",
+      "Map has {0}% increased chance to contain Strongboxes"
+    ],
+    [
+      "Mapa tem uma chance de conter 1 círculo de invocação aumentada em {0}%",
+      "Map has {0}% increased chance to contain a Summoning Circle"
+    ],
+    [
+      "Mapa tem a quantidade de monstros raros aumentada em {0}%",
+      "Map has {0}% increased number of Rare Monsters"
+    ],
+    [
+      "Mapa é habitado por {0} Exilado Renegado adicional",
+      "Map is inhabited by {0} additional Rogue Exile"
+    ],
+    ["Honra máxima é 1", "Maximum Honour is 1"],
+    [
+      "Monstros sacrificados em Altares Ritualísticos no mapa concedem {0}% a mais de tributo",
+      "Monsters Sacrificed at Ritual Altars in Map grant {0}% increased Tribute"
+    ],
+    ["Monstros causam dano aumentado em {0}%", "Monsters deal {0}% increased Damage"],
+    [
+      "Monstros têm {0}% de chance de largar o dobro de Água Sagrada",
+      "Monsters have {0}% chance to drop double Sacred Water"
+    ],
+    ["Monstros têm a efetividade aumentada em {0}%", "Monsters have {0}% increased Effectiveness"],
+    ["Monstros raros causam dano aumentado em {0}%", "Rare Monsters deal {0}% increased Damage"],
+    [
+      "Monstros raros no mapa têm {0}% de chance superior de ter 1 modificador adicional",
+      "Rare Monsters in Map have a {0}% Surpassing chance to have an additional Modifier"
+    ],
+    ["Monstros raros sofrem dano aumentado em {0}%", "Rare Monsters take {0}% increased Damage"],
+    [
+      "Favores recriados em Altares Ritualísticos no mapa têm o custo de tributo aumentado em {0}%",
+      "Rerolling Favours at Ritual Altars in Map costs {0}% increased Tribute"
+    ],
+    [
+      "Égide da Determinação se recupera {0}% mais rápido enquanto não estiver perdendo Determinação",
+      "Resolve Aegis Recovers {0}% faster while not losing Resolve"
+    ],
+    [
+      "Mitigação da Determinação contra ataques inimigos usa {0}% da armadura",
+      "Resolve Mitigation from Enemy Hits is based on {0}% of Armour"
+    ],
+    ["Restaura {0} de Honra ao matar um chefe", "Restore {0} Honour on killing a Boss"],
+    ["Restaura {0} de Honra ao pegar uma chave", "Restore {0} Honour on picking up a Key"],
+    ["Restaura {0} de Honra ao completar uma sala", "Restore {0} Honour on room completion"],
+    [
+      "Restaura {0} de Honra  ao venerar um Altar Maraketh",
+      "Restore {0} Honour on venerating a Maraketh Shrine"
+    ],
+    [
+      "Monstros revividos nos Altares Ritualísticos no mapa têm uma chance aumentada em {0}% de serem mágicos",
+      "Revived Monsters from Ritual Altars in Map have {0}% increased chance to be Magic"
+    ],
+    [
+      "Monstros revividos nos Altares Ritualísticos no mapa têm uma chance aumentada em {0}% de serem raros",
+      "Revived Monsters from Ritual Altars in Map have {0}% increased chance to be Rare"
+    ],
+    [
+      "Favores ritualísticos no mapa têm uma chance aumentada em {0}% de serem Presságios",
+      "Ritual Favours in Map have {0}% increased chance to be Omens"
+    ],
+    [
+      "Sacrifica até 10 Orbes do Caos para receber o dobro ao concluir a Provação",
+      "Sacrifice up to 10 Chaos Orbs to receive double on Trial completion"
+    ],
+    [
+      "Sacrifica até 10 Prismas do Lapidário para receber o dobro ao concluir a Provação",
+      "Sacrifice up to 10 Gemcutter's Prisms to receive double on Trial completion"
+    ],
+    [
+      "Sacrifica até 10 Orbes Exaltados Maiores para receber o dobro ao concluir a Provação",
+      "Sacrifice up to 10 Greater Exalted Orbs to receive double on Trial completion"
+    ],
+    [
+      "Sacrifica até 10 Orbes Reais Maiores para receber o dobro ao concluir a Provação",
+      "Sacrifice up to 10 Greater Regal Orbs to receive double on Trial completion"
+    ],
+    [
+      "Sacrifica até 10 Orbes da Alquimia para receber o dobro ao concluir a Provação",
+      "Sacrifice up to 10 Orbs of Alchemy to receive double on Trial completion"
+    ],
+    [
+      "Sacrifica até 10 Orbes Vaal para receber o dobro ao concluir a Provação",
+      "Sacrifice up to 10 Vaal Orbs to receive double on Trial completion"
+    ],
+    [
+      "Sacrifica até 2 Orbes Divinos para receber o dobro ao concluir a Provação",
+      "Sacrifice up to 2 Divine Orbs to receive double on Trial completion"
+    ],
+    [
+      "Sacrifica até 20 Gravadores do Arcanista para receber o dobro ao concluir a Provação",
+      "Sacrifice up to 20 Arcanist's Etchers to receive double on Trial completion"
+    ],
+    [
+      "Sacrifica até 20 Sucatas do Armeiro para receber o dobro ao concluir a Provação",
+      "Sacrifice up to 20 Armourer's Scraps to receive double on Trial completion"
+    ],
+    [
+      "Sacrifica até 20 Orbes do Artífice para receber o dobro ao concluir a Provação",
+      "Sacrifice up to 20 Artificer's Orbs to receive double on Trial completion"
+    ],
+    [
+      "Sacrifica até 20 Limas do Ferreiro para receber o dobro ao concluir a Provação",
+      "Sacrifice up to 20 Blacksmith's Whetstones to receive double on Trial completion"
+    ],
+    [
+      "Sacrifica até 20 Orbes Exaltados para receber o dobro ao concluir a Provação",
+      "Sacrifice up to 20 Exalted Orbs to receive double on Trial completion"
+    ],
+    [
+      "Sacrifica até 20 Bugigangas do Vidreiro para receber o dobro ao concluir a Provação",
+      "Sacrifice up to 20 Glassblower's Baubles to receive double on Trial completion"
+    ],
+    [
+      "Sacrifica até 20 Orbes Reais para receber o dobro ao concluir a Provação",
+      "Sacrifice up to 20 Regal Orbs to receive double on Trial completion"
+    ],
+    [
+      "Sacrifica até 3 Orbes da Anulação para receber o dobro ao concluir a Provação",
+      "Sacrifice up to 3 Orb of Annulments to receive double on Trial completion"
+    ],
+    [
+      "Sacrifica até 3 Orbes da Chance para receber o dobro ao concluir a Provação",
+      "Sacrifice up to 3 Orbs of Chance to receive double on Trial completion"
+    ],
+    [
+      "Sacrifica até 3 Orbes do Caos Perfeitos para receber o dobro ao concluir a Provação",
+      "Sacrifice up to 3 Perfect Chaos Orbs to receive double on Trial completion"
+    ],
+    [
+      "Sacrifica até 3 Orbes Exaltados Perfeitos para receber o dobro ao concluir a Provação",
+      "Sacrifice up to 3 Perfect Exalted Orbs to receive double on Trial completion"
+    ],
+    [
+      "Sacrifica até 3 Orbes Reais Perfeitos para receber o dobro ao concluir a Provação",
+      "Sacrifice up to 3 Perfect Regal Orbs to receive double on Trial completion"
+    ],
+    [
+      "Sacrifica até 5 Orbes do Caos Maiores para receber o dobro ao concluir a Provação",
+      "Sacrifice up to 5 Greater Chaos Orbs to receive double on Trial completion"
+    ],
+    [
+      "Matar monstros raros no mapa pausa o temporizador do Espelho de Delírio por 1 segundo",
+      "Slaying Rare Monsters in Map pauses the Delirium Mirror Timer for 1 second"
+    ],
+    [
+      "O Arauto do Flagelo larga 1 invocação adicional",
+      "The Herald of the Scourge drops an additional Invocation"
+    ],
+    ["Armadilhas causam dano aumentado em {0}%", "Traps deal {0}% increased Damage"],
+    [
+      "Fendas Instáveis no mapa têm uma chance aumentada em {0}% de conter Vruun, Marechal de Xesht",
+      "Unstable Breaches in Map have {0}% increased chance to contain Vruun, Marshal of Xesht"
+    ],
+    [
+      "Fendas Instáveis no mapa geram 1 monstro raro adicional quando estabilizadas",
+      "Unstable Breaches in Map spawn an additional Rare Monster when Stabilised"
+    ],
+    [
+      "Vestígios de Verísio têm +{0}% de chance de adicionar 1 modificador rúnico adicional no mapa",
+      "Verisium Remnants have +{0}% chance to add an additional Runic Modifier in Map"
+    ],
+    [
+      "Ao ganhar uma chave, tem {0}% de chance de ganhar outra",
+      "When you gain a Key {0}% chance to gain another"
+    ],
+    [
+      "Dádivas do Ventre têm {0}% de chance de serem obtidas com um nível superior no mapa",
+      "Wombgifts have {0}% chance to drop one Level higher in Map"
+    ],
+    [
+      "Você sofre {0}% do dano de ataques bloqueados enquanto estiver em bloqueio ativo",
+      "You take {0}% of damage from Blocked Hits while Blocking"
+    ],
+    ["Zarokh, o Temporal, causa +{0}% de dano", "Zarokh, the Temporal deals {0}% more Damage"],
+    [
+      "Zarokh, o Temporal, larga 1 Moeda Barya adicional",
+      "Zarokh, the Temporal drops an additional Barya"
+    ],
+    ["Zarokh, o Temporal, sofre +{0}% de dano", "Zarokh, the Temporal takes {0}% more Damage"]
   ]
 }

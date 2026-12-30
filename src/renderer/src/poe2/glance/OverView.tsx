@@ -14,6 +14,7 @@ import { LastLine } from '../copied-item/LastLine'
 import { sayCard, sayGesture } from '../copied-item/kept-words'
 import { textsIn, type Poe2Texts, type TextKey } from '../i18n/texts'
 import { SLOT_WORDS } from '../live/slot-words'
+import { sayAlikeShort } from '../prices/likeness-words'
 import { ValueLines } from '../prices/ValueLines'
 import { Ember } from '../shell/Ember'
 import { Icon } from '../shell/Icon'
@@ -151,6 +152,8 @@ function Over({ card, texts }: { card: CopiedItemCard; texts: Poe2Texts }): Reac
     // Of one not identified, the answer already says what to do first.
     worth: worth?.is === 'identify' ? undefined : worth
   }
+  // A price of the file of the day is not of others like it.
+  const alike = !price || worth?.is === 'range' ? worth && sayAlikeShort(worth, texts) : null
   return (
     <section className="copied-item over-item" role="status" aria-label={t('copiedTitle')}>
       <Engraving />
@@ -164,6 +167,7 @@ function Over({ card, texts }: { card: CopiedItemCard; texts: Poe2Texts }): Reac
       {value.price || value.worth || (card.asksWorth && worth?.is !== 'identify') ? (
         <div className="copied-price over-value">
           <ValueLines card={{ ...value, head: card.head }} texts={texts} large />
+          {alike ? <small className="over-alike">{alike}</small> : null}
         </div>
       ) : null}
       {card.result ? (

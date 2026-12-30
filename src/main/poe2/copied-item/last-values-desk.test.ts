@@ -84,9 +84,10 @@ const open = async (worthOf?: WorthOf) => {
 type Desk = Awaited<ReturnType<typeof open>>
 const names = (desk: Desk) => desk.state().values.map((one) => one.card.head.name)
 const saved = async (): Promise<string> => readFile(path.join(folder, FILE), 'utf8')
-/** What the next start of the app finds, once the last write is done. */
+/** What the next start of the app finds, once the last write is done: each one tries for two seconds
+ *  while Windows holds the file. */
 const reopened = async (is: (desk: Desk) => void): Promise<void> =>
-  vi.waitFor(async () => is(await open()))
+  vi.waitFor(async () => is(await open()), { timeout: 10_000 })
 
 beforeEach(async () => {
   folder = await mkdtemp(path.join(tmpdir(), 'poe2-last-'))
@@ -277,6 +278,18 @@ it('forgets them all, also what is still on the screen or being looked for', asy
   expect((await open()).state().values).toEqual([])
   desk.note(card('Later', { worth: range(4) }))
   expect(names(desk)).toEqual(['Later'])
+})
+
+it('never says they are gone while the ads they came from may still be on the disk', async () => {
+  const desk = createLastValues({
+    folder: () => folder,
+    asksSite: () => true,
+    worthOf: null,
+    priceOf: () => null,
+    forgetSeen: () => Promise.reject(new Error('held')),
+    changed: () => {}
+  })
+  expect(await desk.forget()).toBe(false)
 })
 
 it('opens with any damaged file, and keeps what is whole in it', async () => {

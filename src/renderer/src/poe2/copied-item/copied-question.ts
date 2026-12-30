@@ -3,6 +3,7 @@ import type { CopiedAbout, CopiedItemCard, CopiedResult } from '../../../../shar
 import { withoutCampaignNames } from '../../../../shared/poe2/leveling/spoiler-names'
 import type { Poe2Texts } from '../i18n/texts'
 import { SLOT_WORDS } from '../live/slot-words'
+import { whyFrom } from '../../../../shared/poe2/trade/why-from'
 import { sayPaid, sayPrice, sayWorth, type OtherCoins } from '../prices/price-words'
 import { sayGemPlace, sayType } from './about-words'
 import { sayAlso, sayCopied, saySet } from './copied-words'
@@ -20,6 +21,12 @@ const knownName = ({ name, base }: CopiedItemCard['head']): string | null =>
 const withOthers = (value: string, others: OtherCoins | null): string =>
   others ? `${value} (${others.full})` : value
 
+const FROM = {
+  worse: 'worthFromQuestion',
+  spread: 'worthFromSpreadQuestion',
+  other: 'worthFromOtherQuestion'
+} as const
+
 /** Only here does the AI hear of a value: the person is asking about this very item. It reads all that
  *  the screen says, in the same words. */
 function asksFor({ head, price, worth }: CopiedItemCard, texts: Poe2Texts): string {
@@ -28,7 +35,7 @@ function asksFor({ head, price, worth }: CopiedItemCard, texts: Poe2Texts): stri
   if (listed?.known) {
     const trust = `${listed.trust}: ${listed.why?.toLowerCase()}`
     const isFrom = worth?.is === 'range' && worth.atLeast
-    return t(isFrom ? 'worthFromQuestion' : 'worthQuestion', {
+    return t(isFrom ? FROM[whyFrom(worth)] : 'worthQuestion', {
       value: withOthers([listed.value, listed.of].filter(Boolean).join(', '), listed.others),
       trust
     })

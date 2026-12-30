@@ -72,7 +72,7 @@ The app speaks English and Portuguese. Names of items, gems and points stay in t
 
 <img src="docs/path-of-newbie/visual/readme/item-card.webp" alt="The item card: asking price for similar wands, and what changes in the damage of Essence Drain, mana and life" width="420">
 
-Copy an item with Ctrl+C and the card shows up over the game: what people ask for similar ones they sell on the spot, whether it is worth using, and what goes up or down. The damage comes with the name of the skill. It works on Waystones, Tablets, relics and currency too.
+Copy an item with Ctrl+C and the card shows up over the game: what people ask for similar ones they sell on the spot, whether it is worth using, and what goes up or down. When a line of the item could make it worth more and there is nothing like it to compare, the card says "from" a price, or that it cannot tell, and names the line. The damage comes with the name of the skill. It works on Waystones, Tablets, relics and currency too.
 
 ### The optional AI
 
@@ -95,7 +95,7 @@ It needs 64-bit Windows 10 or 11. This is a test version, so expect bugs. The bu
 - It never asks for a password. You sign in on the AI company's own page.
 - It does not track how you use it.
 
-**About item values:** the app searches the official trade site by itself when you copy an item, and the game's rules do not allow automated searches. We found no confirmed ban for this, but the risk is real. To turn it off: **Settings → General → Look up the value on the trade site**. Use the app at your own risk.
+**About item values:** the app searches the official trade site by itself when you copy an item (once, or twice when the first search says too little), and the game's rules do not allow automated searches. We found no confirmed ban for this, but the risk is real. To turn it off: **Settings → General → Look up the value on the trade site**. Use the app at your own risk.
 
 ## Run it from the code
 

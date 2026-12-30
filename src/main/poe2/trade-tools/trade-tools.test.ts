@@ -206,16 +206,18 @@ describe('what to sell an item for', () => {
     expect(first.text).toContain('Trust in it: low, because few like it are for sale')
     expect(first.text).toContain('no price to list it for')
     expect(first.text).not.toMatch(/SecretSeller|Secret Name|to sell soon/)
-    expect(site.asked).toHaveLength(2)
+    // Too few came, so it looked once more.
+    expect(site.asked).toHaveLength(4)
     // The person's own copy of it gets the same answer, and the site is not asked again.
     const told: unknown[] = []
     await desk.of(MINE, new AbortController().signal, (worth) => told.push(worth))
     expect(told).toMatchObject([{ is: 'range', low: 5, trust: 'low', why: 'few-alike' }])
-    expect(site.asked).toHaveLength(2)
+    expect(site.asked).toHaveLength(4)
   })
 
   it('looks closer once when asked to, within the searches the AI may make', async () => {
-    sell(Array.from({ length: 12 }, (_, at) => ({ ...some(5)[0]!, id: idOf(at + 1) })))
+    // With fewer the app looks wider by itself, and there is no second search left to ask for.
+    sell(Array.from({ length: 40 }, (_, at) => ({ ...some(5)[0]!, id: idOf(at + 1) })))
     const { run } = open()
     const asked = { item_to_sell: MINE, look_closer: true }
     await run('find_items_for_sale', asked)
@@ -778,7 +780,14 @@ describe('the rules of the site', () => {
     await run('find_items_for_sale', RINGS)
     await copied
     // The AI's search, then the whole of the copy, and only then the AI's reading.
-    expect(site.asked.map(({ method }) => method)).toEqual(['POST', 'POST', 'GET', 'GET'])
+    expect(site.asked.map(({ method }) => method)).toEqual([
+      'POST',
+      'POST',
+      'GET',
+      'POST',
+      'GET',
+      'GET'
+    ])
     expect(searches()[1]!.status.option).toBe('securable')
     expect(tell.mock.calls.at(-1)![0]).toMatchObject({ is: 'range' })
   })

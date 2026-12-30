@@ -112,11 +112,24 @@ export const REQUIREMENTS_BACK: Readonly<Record<string, string>> = {
   Inteligência: 'Intelligence'
 }
 
-/** What flasks and charms say of themselves, as in the items really copied: life flasks and one charm. */
+/** The game's files that the app reads have no relics. As the pretend items of the proof have them: one with
+ *  another name stays as it is. */
+export const RELICS_BACK: Readonly<Record<string, string>> = {
+  'Relíquia Urna': 'Urn Relic',
+  'Relíquia Vaso': 'Vase Relic',
+  'Relíquia Selo': 'Seal Relic'
+}
+
+/** What flasks and charms say of themselves, as in the items really copied: life flasks and one charm. That
+ *  of a mana flask was not seen: it is taken to be as that of life. */
 export const USES_BACK: readonly (readonly [said: RegExp, english: string])[] = [
   [
     /^Recupera (\S+(?: \(augmented\))?) de Vida em (\S+) Segundos?$/,
     'Recovers $1 Life over $2 Seconds'
+  ],
+  [
+    /^Recupera (\S+(?: \(augmented\))?) de Mana em (\S+) Segundos?$/,
+    'Recovers $1 Mana over $2 Seconds'
   ],
   [
     /^Consome (\d+(?: \(augmented\))?) de (\d+(?: \(augmented\))?) Cargas ao usar$/,

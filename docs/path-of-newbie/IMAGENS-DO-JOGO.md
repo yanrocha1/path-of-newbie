@@ -7,12 +7,12 @@ A chave `gamePictures` de `src/shared/poe2/app-identity.json` desliga tudo.
 
 | O quê | Com imagem | De | Sem | Do site oficial | Da PoE2 Wiki |
 |---|---|---|---|---|---|
-| Gemas e suportes | 1193 | 1229 | 36 | 808 | 385 |
+| Gemas e suportes | 1205 | 1229 | 24 | 808 | 397 |
 | Bases de peças | 1720 | 1882 | 162 | 1396 | 325 |
 | Únicos | 504 | 505 | 1 | 440 | 64 |
 | Moedas, runas e o resto que empilha | 657 | 657 | 0 | 657 | 0 |
 
-## Gemas e suportes: sem imagem (36)
+## Gemas e suportes: sem imagem (24)
 
 Sem endereço achado até agora.
 
@@ -21,24 +21,14 @@ Sem endereço achado até agora.
 - Buried Blade
 - Cast on Melee Kill
 - Cast on Melee Stun
-- Chaotic Surge
 - Companion: {0}
 - Curse on Block
-- Daze
-- Decay
-- Demon Magus
 - Detonate Minion
-- Engulf in Darkness
 - Fervent Cry
-- Fire Spell on Hit
 - Flame Pillar
 - Frenzied Slicing
 - Gemini Surge
-- Honourbound Blade
-- Into The Shadows
 - Mana Battery
-- Moonbeams
-- Pinned
 - Rapid Reposition
 - Redirection
 - Relentless Rage
@@ -48,9 +38,7 @@ Sem endereço achado até agora.
 - Soul Crystal: {0}
 - Spectre: {0}
 - Sulphite Grenade
-- Toxic Pustules
 - Undermine
-- Wind Blades
 - Wither
 
 ## Bases de peças: sem imagem (162)

@@ -355,11 +355,12 @@ await passo(
         'o jogo de mentira não ficou na frente, e o app só procura o que vem do jogo'
       )
     }
-    const { worth } =
-      (await ate(20, async () => {
-        const { card } = await naJanela('return window.api.poe2CopiedItem.get()')
-        return card?.worth ? card : null
-      })) ?? {}
+    // Enquanto o site não responde, o cartão diz que está procurando: a prova quer a resposta final.
+    let worth
+    await ate(30, async () => {
+      worth = (await naJanela('return window.api.poe2CopiedItem.get()')).card?.worth
+      return worth && !['looking', 'queued'].includes(worth.is)
+    })
     conferir(['range', 'no-price', 'none'].includes(worth?.is), `veio como ${worth?.is ?? 'nada'}`)
     await foto('ctrl-c-valor')
     return `veio como "${worth.is}", com ${pedidos(SITES.trocas).length} pedidos ao site de mentira`

@@ -1,34 +1,36 @@
-/** A number of a line with the range it may come in, as the game writes it: "24(16-24)". */
-const ROLLED = /([+-]?\d+(?:\.\d+)?)\(([+-]?\d+(?:\.\d+)?)[-–]([+-]?\d+(?:\.\d+)?)\)/g
+import type { LinePiece } from './line-importance'
+import { bestStep } from './line-importance'
+import { readLine } from './trade-stats'
 
 /** From here up in its range, a line is what makes the price. */
 const NEAR_BEST = 0.8
+const NEARLY_WHOLE = 0.95
 
 export type LineRoll = {
-  /** At the best its range gives, or close to it. */
+  /** At the best the game gives, or close to it. */
   readonly isTop: boolean
   /** The least that is still so. */
   readonly topFrom: number
+  /** The least to ask of others: of a step as narrow as those of most mods, anything in it is the same. */
+  readonly asks: number
 }
 
-const mean = (numbers: readonly number[]): number =>
-  numbers.reduce((sum, one) => sum + one, 0) / numbers.length
+/** From its least to its best, a step goes no further than this. */
+const NARROW = 0.8
 
-/** Null when the line does not say its range. */
-export function rollOfLine(line: string): LineRoll | null {
-  const said = [...line.matchAll(ROLLED)].map(([, value, one, other]) => ({
-    value: Number(value),
-    low: Math.min(Number(one), Number(other)),
-    high: Math.max(Number(one), Number(other))
-  }))
-  if (said.length === 0) {
+/** Goes by what the game may give and never by the range written beside the number, that only a copy with the
+ *  details has: both copies ask for the same. Null when nothing is known of the line. */
+export function rollOfLine(line: string, kind: LinePiece | null): LineRoll | null {
+  const { shape, numbers } = readLine(line)
+  const [low, high] = bestStep(shape, kind) ?? []
+  if (low === undefined || high === undefined || numbers.length === 0) {
     return null
   }
-  const [value, low, high] = [
-    mean(said.map((one) => one.value)),
-    mean(said.map((one) => one.low)),
-    mean(said.map((one) => one.high))
-  ]
+  const value = Math.abs(numbers.reduce((sum, one) => sum + one, 0) / numbers.length)
+  if (low > 0 && low >= high * NARROW) {
+    return { isTop: value >= low, topFrom: Math.min(value, low), asks: Math.min(value, low) }
+  }
   const topFrom = low + (high - low) * NEAR_BEST
-  return { isTop: value >= topFrom, topFrom: Math.min(value, topFrom) }
+  const least = Math.min(value, topFrom)
+  return { isTop: value >= topFrom, topFrom: least, asks: Math.max(least, value * NEARLY_WHOLE) }
 }

@@ -18,11 +18,11 @@ export type AskingPrices = {
 type ValueOfOne = Extract<NonNullable<CopiedItemCard['worth']>, { is: 'range' }>
 
 /** What the value says of selling the item, for the card and for the AI alike. `above`: only worse ones
- *  came, so it begins over what the value says. `high`: there is no price to trust; listed too cheap it
+ *  came, so it begins over what the value says. `below`: nobody took them at that. `high`: there is no price to trust; listed too cheap it
  *  is gone, and too dear it can be lowered. */
 export type SaleAdvice =
   | { readonly is: 'price'; readonly prices: AskingPrices }
-  | { readonly is: 'above' | 'high' | 'leave' }
+  | { readonly is: 'above' | 'below' | 'high' | 'leave' }
 
 export function saleAdvice(worth: ValueOfOne): SaleAdvice {
   const sale = saleOf({ worth })
@@ -31,6 +31,9 @@ export function saleAdvice(worth: ValueOfOne): SaleAdvice {
   }
   if (worth.atLeast) {
     return { is: 'above' }
+  }
+  if (worth.atMost) {
+    return { is: 'below' }
   }
   const prices = sale === 'sell' ? salePrices(worth) : null
   return prices ? { is: 'price', prices } : { is: 'high' }

@@ -3,15 +3,15 @@ import type { TradeQuery, TradeStatGroup } from './trade-link'
 import { tabletShape, type TradeStats } from './trade-stats'
 import { USES_LEFT } from './unsure-filters'
 
-/** Which offers may answer for an item: only those in the same state. What is corrupted, mirrored or
- *  sanctified can no longer be changed and has another price, and the cheapest would answer for both. */
-export const offersLike = ({ corrupted, mirrored, sanctified }: ItemLines) =>
+/** Which offers may answer for an item: only those in the same state. What is corrupted or
+ *  mirrored can no longer be changed and has another price, and the cheapest would answer for both. One that
+ *  is sanctified asks the same as the others: seen in `four-pieces.json`. */
+export const offersLike = ({ corrupted, mirrored }: ItemLines) =>
   ({
     misc_filters: {
       filters: {
         corrupted: { option: String(corrupted) },
-        ...(mirrored && { mirrored: { option: 'true' } }),
-        ...(sanctified && { sanctified: { option: 'true' } })
+        ...(mirrored && { mirrored: { option: 'true' } })
       }
     },
     // One for each seller.

@@ -1,80 +1,56 @@
-import { isUnidentified } from '../../../shared/poe2/copied-item/item-text'
-import { isBoundItem, isExchanged, typeOfItem } from '../../../shared/poe2/copied-item/item-types'
 import type { CopiedCloser } from '../../../shared/poe2/copied-item/copied-item'
 import type { Paid } from '../../../shared/poe2/shopping/paid-for'
 import {
-  asLeast,
   closerLook,
   closerSearch,
-  listedRange,
+  rangeFound,
   searchOfItem,
+  secondSearch,
   toDoWithout,
+  whyUnsure,
   withoutRefused,
+  worthOfBoth,
+  type Answer,
   type Checkable,
   type CopiedWorth,
-  type Listed,
-  type TradeQuery,
-  type TradeStats,
-  type UniqueRolls,
+  type Guess,
+  type Second,
   type ValueSearch
 } from '../../../shared/poe2/trade'
+import { createCurveBeside, withGuess } from './curve-beside'
 import { createKeptWorth } from './kept-worth'
-import type { Found } from './trade-site'
 import {
-  BETWEEN_MS,
-  createTradeTurns,
-  type NotAnswered,
-  type TradeTurns,
-  type TradeTurnsOutside
-} from './trade-turns'
+  canCheck,
+  closerOne,
+  isSame,
+  KEEP_ITEM_MS,
+  keepMs,
+  keyOf,
+  nameOf,
+  whyNoSearch
+} from './search-keys'
+import { answersBy, createTradeAnswers, type Asking } from './trade-answer'
+import { createTradeTurns, type NotAnswered, type TradeTurns } from './trade-turns'
+import type { ValueOutside } from './value-outside'
+export { KEEP_BASE_MS, KEEP_ITEM_MS } from './search-keys'
 export { STOP_MS } from './trade-turns'
 
 const MINUTE = 60_000
-export const KEEP_ITEM_MS = 10 * MINUTE
-export const KEEP_BASE_MS = 30 * MINUTE
 const AFTER_FAILURE_MS = MINUTE
 
-/** With what the item gives: two that are searched alike may be worth more or less than the same ads. */
-const keyOf = ({ query, blind, like, isUnread, ofBase, isPartial }: ValueSearch): string =>
-  JSON.stringify([query, blind, like, isUnread, ofBase, isPartial])
-/** The name of it alone, for the ones the site turned out not to know. */
-const nameOf = ({ query: { name, type, filters } }: ValueSearch): string =>
-  JSON.stringify([name, type, filters.type_filters.filters.category])
-
-function whyNoSearch(text: string): 'bound' | 'identify' | 'exchange' | 'unasked' {
-  const type = typeOfItem(text)
-  return isBoundItem(text)
-    ? 'bound'
-    : type && isExchanged(type, text)
-      ? 'exchange'
-      : isUnidentified(text)
-        ? 'identify'
-        : 'unasked'
-}
-
-type Asked<T> = { readonly is: 'ok'; readonly value: T } | NotAnswered
-
-/** What the trade site says of a copied item: one search and one reading for each copy, one copy at a
- *  time, and nothing without one. */
+/** What the trade site says of a copied item: one search and one reading for each copy, and once more by
+ *  itself when those did not say enough. One copy at a time, and nothing without one. */
 export function createTradeValueDesk(
-  outside: TradeTurnsOutside & {
-    readonly stats: () => Promise<TradeStats>
-    /** What varies in each unique. */
-    readonly uniques: () => Promise<UniqueRolls>
-    /** What one of a currency is worth in exalted today. */
-    readonly inExalted: (currency: string) => number | null
-    /** What the person said they paid for it, as the shopping list keeps it. */
-    readonly paid?: (text: string) => Promise<Paid | null>
-    /** That is of another day. */
-    readonly hasOldRates: () => boolean
-  },
+  outside: ValueOutside,
   /** Given when somebody else asks the site too. */
   turns: TradeTurns = createTradeTurns(outside)
 ) {
-  const { site, league, now, wait } = turns
-  const { keep, known } = createKeptWorth(now)
-  /** Searched and not read, because another copy came: the same item copied again goes on from here. */
-  let unread: { readonly key: string; readonly found: Found; readonly until: number } | null = null
+  const { league, now, wait } = turns
+  const { keep, known, retold } = createKeptWorth(now)
+  const curve = createCurveBeside(outside.curve, outside.inExalted)
+  const answerTo = createTradeAnswers(turns, curve.seen)
+  /** The first answer, when another copy came before the second search. */
+  let half: { readonly key: string; readonly first: Answer; readonly until: number } | null = null
   /** How many copies are being looked for, or waiting for their turn. */
   let waiting = 0
 
@@ -103,40 +79,65 @@ export function createTradeValueDesk(
     return keep(keyOf(of), { is: 'failed', search }, AFTER_FAILURE_MS)
   }
 
-  const canCheck = (of: ValueSearch, total: number): { canCheck?: true } =>
-    closerSearch(of, total) ? { canCheck: true } : {}
-  const keepMs = ({ byBase }: ValueSearch): number => (byBase ? KEEP_BASE_MS : KEEP_ITEM_MS)
-
   function nothing(of: ValueSearch): CopiedWorth {
     const none = { is: 'none', search: of.query, ...canCheck(of, 0) } as const
     // Just seen for another item: the site is asked nothing more for it.
     const next = of.closer?.isLooserOfBase ? closerOf(of, none) : null
-    const base = next && known(keyOf(next.of))
-    return base?.is === 'range' ? next!.both(base) : keep(keyOf(of), none, keepMs(of))
+    const base = next ? known(keyOf(next.of)) : null
+    return next && base?.is === 'range' ? next.both(base) : keep(keyOf(of), none, keepMs(of))
   }
 
-  function worthOf(of: ValueSearch, listed: readonly Listed[], total: number): CopiedWorth {
-    const { query: search, blind: isBlind, isUnread, isOwn, like } = of
-    const found = listedRange(listed, outside.inExalted, {
-      total,
-      now: now(),
-      isBlind,
-      ...(isUnread && { isUnread }),
-      isOwn,
-      isUnique: search.name !== undefined,
-      like,
-      query: search,
-      hasOldRates: outside.hasOldRates()
-    })
-    const range = found && asLeast(found, of)
+  const about = () => ({ now: now(), hasOldRates: outside.hasOldRates(), league })
+
+  const secondOf = (of: ValueSearch, first: Answer): Second | null => {
+    const range = first.total > 0 ? rangeFound(of, first, outside.inExalted, about()) : null
+    const low = range && range.low * (outside.inExalted(range.currency) ?? 1)
+    const next = secondSearch(of, { total: first.total, low }, outside.inExalted)
+    const taken = next && withoutRefused({ ...of, query: next.query }, refused)
+    return next && taken && !refused.has(nameOf(taken)) ? { ...next, query: taken.query } : null
+  }
+
+  /** `second` is null when it was needed and the app could not ask. */
+  function worthOf(
+    of: ValueSearch,
+    first: Answer,
+    next: Second | null,
+    second: Answer | null = null
+  ): CopiedWorth {
+    const range = next
+      ? worthOfBoth(of, first, next, second, outside.inExalted, about())
+      : first.total > 0
+        ? rangeFound(of, first, outside.inExalted, about())
+        : null
+    if (!range) {
+      return first.total + (second?.total ?? 0) === 0
+        ? nothing(of)
+        : keep(keyOf(of), { is: 'no-price', search: of.query }, keepMs(of))
+    }
+    const isOnlyOne = next?.how === 'own' && second?.total === 0
+    const lacks = whyUnsure(of, range, outside.inExalted, isOnlyOne)
+    if (lacks) {
+      // Without the second search it is asked again sooner.
+      return keep(
+        keyOf(of),
+        { is: 'unsure', search: range.search, lacks },
+        next && !second ? AFTER_FAILURE_MS : keepMs(of)
+      )
+    }
     return keep(
       keyOf(of),
-      range
-        ? { is: 'range', ...range, total, at: now(), league, search, ...canCheck(of, total) }
-        : { is: 'no-price', search },
-      keepMs(of)
+      { ...range, ...(second === null && canCheck(of, range.total)) },
+      // What is told without the second search is asked again sooner.
+      next && !second ? AFTER_FAILURE_MS : keepMs(of)
     )
   }
+
+  /** The value held by the curve, which is also what is told of the same item later. */
+  const heldWorth = async (
+    text: string,
+    ...[of, ...answers]: Parameters<typeof worthOf>
+  ): Promise<CopiedWorth> =>
+    retold(keyOf(of), await curve.held(text, worthOf(of, ...answers), [answers[0], answers[2]]))
 
   /** The second search of an item that already has its answer. Null when there is nothing more to ask. */
   function closerOf(
@@ -146,22 +147,12 @@ export function createTradeValueDesk(
     readonly of: ValueSearch
     readonly both: (second: Checkable) => Checkable
   } | null {
-    const next = first.checked ? null : closerSearch(of, first.is === 'range' ? first.total : 0)
+    // Of what already came from a second search, there is nothing more to ask.
+    const isDone = first.checked || (first.is === 'range' && !isSame(first.search, of.query))
+    const next = isDone ? null : closerSearch(of, first.is === 'range' ? first.total : 0)
     return (
       next && {
-        of: {
-          ...of,
-          query: next.query,
-          closer: undefined,
-          ...(next.how === 'looser' &&
-            of.closer?.isLooserOfBase && {
-              byBase: true,
-              isOwn: false,
-              like: undefined,
-              ofBase: true,
-              isPartial: undefined
-            })
-        },
+        of: closerOne(of, next),
         both: (second) => {
           const both = closerLook(first, second, next.how, outside.inExalted)
           keep(keyOf(of), both, KEEP_ITEM_MS)
@@ -172,6 +163,7 @@ export function createTradeValueDesk(
   }
 
   async function ask(
+    text: string,
     of: ValueSearch,
     signal: AbortSignal,
     say: (worth: CopiedWorth) => void
@@ -195,35 +187,39 @@ export function createTradeValueDesk(
       return null
     }
     say({ is: 'looking', search })
-    let found = unread?.key === key && unread.until > now() ? unread.found : null
-    unread = null
-    if (!found) {
-      // Kept before the question, so not even a crash in the middle asks twice in a row.
-      await turns.limit({ search: now() + BETWEEN_MS })
-      // Let finish even when the person copies another: what the site says of its limits is in the answer.
-      const answer = await site.search(search, league)
-      const wrong = await turns.learn('search', answer)
-      if (wrong || answer.is !== 'ok') {
-        return wrong && notAnswered(of, wrong)
-      }
-      found = answer.value
-    }
-    if (found.items.length === 0) {
-      return nothing(of)
-    }
-    if (signal.aborted) {
-      unread = { key, found, until: now() + MINUTE }
+    const kept = half?.key === key && half.until > now() ? half.first : null
+    half = null
+    const first = kept ?? (await answerTo(search, key, signal))
+    if (!first) {
       return null
     }
-    const listed = await site.read(found)
-    const crooked = await turns.learn('read', listed)
-    if (crooked || listed.is !== 'ok') {
-      return crooked && notAnswered(of, crooked)
+    if ('is' in first) {
+      return notAnswered(of, first)
     }
-    return worthOf(of, listed.value, found.total)
+    const next = secondOf(of, first)
+    if (!next) {
+      return heldWorth(text, of, first, null)
+    }
+    // While the site asks for a pause, one search is all there is.
+    if (turns.held()) {
+      return heldWorth(text, of, first, next)
+    }
+    await wait(Math.max(0, turns.freeAt('search') - now()))
+    const second = signal.aborted ? null : await answerTo(next.query, `${key} ${next.how}`, signal)
+    if (!second) {
+      half = { key, first, until: now() + MINUTE }
+      return null
+    }
+    if ('is' in second) {
+      notAnswered({ ...of, query: next.query }, second)
+      return heldWorth(text, of, first, next)
+    }
+    return heldWorth(text, of, first, next, second)
   }
 
   return {
+    /** What was kept of the ads that were read. */
+    forgetSeen: curve.erase,
     /** Asks the site nothing. */
     paidFor: async (text: string): Promise<Paid | null> => (await outside.paid?.(text)) ?? null,
     /** Tells what is known of the item, at once and again when the site answers. `unasked` for what is not
@@ -235,10 +231,11 @@ export function createTradeValueDesk(
       missed?: readonly string[]
     ): Promise<void> {
       let told: CopiedWorth['is'] | null = null
+      let guess: Guess | null = null
       const say = (worth: CopiedWorth | null): void => {
         if (worth && !signal.aborted && worth.is !== told) {
           told = worth.is
-          tell(worth)
+          tell(withGuess(worth, guess))
         }
       }
       const search = await searchFor(text, missed)
@@ -248,6 +245,7 @@ export function createTradeValueDesk(
       }
       const { query } = search
       const already = known(keyOf(search))
+      guess = already?.is === 'range' ? null : await curve.guess(text)
       say(already ?? { is: waiting > 0 ? 'queued' : 'looking', search: query })
       if (already) {
         return
@@ -255,7 +253,7 @@ export function createTradeValueDesk(
       waiting += 1
       const turn = turns.inTurn('copied', async () => {
         if (!signal.aborted) {
-          say(await ask(search, signal, say))
+          say(await ask(text, search, signal, say))
         }
       })
       await turn
@@ -265,6 +263,7 @@ export function createTradeValueDesk(
         })
         .finally(() => {
           waiting -= 1
+          curve.keepSeen()
         })
     },
     /** One more search and one more reading for an item that already has its answer, and both together.
@@ -281,7 +280,7 @@ export function createTradeValueDesk(
         return first
       }
       const second = await turns.inTurn('copied', async () =>
-        signal.aborted ? null : ask(next.of, signal, () => undefined)
+        signal.aborted ? null : ask(text, next.of, signal, () => undefined)
       )
       switch (second?.is) {
         case undefined:
@@ -298,32 +297,26 @@ export function createTradeValueDesk(
     },
     /** The same for an item the person asks the AI about, through the AI's own turns and quota. What was
      *  just looked for is not asked again. */
-    async askedByAi(
-      text: string,
-      isCloser: boolean,
-      by: {
-        readonly search: (query: TradeQuery) => Promise<Asked<Found>>
-        readonly read: (found: Found) => Promise<Asked<readonly Listed[]>>
-      }
-    ): Promise<CopiedWorth | null> {
+    async askedByAi(text: string, isCloser: boolean, by: Asking): Promise<CopiedWorth | null> {
       const search = await searchFor(text)
       const look = async (of: ValueSearch): Promise<CopiedWorth> => {
         const again = known(keyOf(of))
         if (again) {
           return again
         }
-        const found = await by.search(of.query)
-        if (found.is !== 'ok') {
-          return notAnswered(of, found)
+        const first = await answerBy(of.query)
+        if ('is' in first) {
+          return notAnswered(of, first)
         }
-        if (found.value.items.length === 0) {
-          return nothing(of)
+        const next = secondOf(of, first)
+        const second = next && (await answerBy(next.query))
+        if (second && 'is' in second) {
+          notAnswered({ ...of, query: next!.query }, second)
+          return heldWorth(text, of, first, next)
         }
-        const listed = await by.read(found.value)
-        return listed.is === 'ok'
-          ? worthOf(of, listed.value, found.value.total)
-          : notAnswered(of, listed)
+        return heldWorth(text, of, first, next, second)
       }
+      const answerBy = answersBy(by)
       const first = search && (await look(search))
       const next =
         isCloser && (first?.is === 'range' || first?.is === 'none') && closerOf(search!, first)

@@ -32,7 +32,8 @@ describe('what the card says of a tablet', () => {
     ])
     expect(await mods(TABLETS.rare.pt)).toEqual([
       'Quantidade de itens encontrados no mapa aumentada em 18%',
-      'Quantidade de ouro encontrada no mapa aumentada em 30%'
+      'Ouro encontrado no mapa aumentado em 30%',
+      'Tamanho de grupos do mapa aumentado em 12%'
     ])
     expect(await mods(TABLETS.unidentified.en)).toEqual([])
     expect((await about(TABLETS.unidentified.pt))?.about.unidentified).toBe(true)

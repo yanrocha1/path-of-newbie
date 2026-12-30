@@ -138,7 +138,7 @@ describe('a waystone', () => {
     expect(query!.filters.map_filters?.filters).toEqual(
       state === 'normal' || state === 'unidentified'
         ? undefined
-        : { map_packsize: { min: 35 }, map_bonus: { min: 93 } }
+        : { map_packsize: { min: 40 }, map_bonus: { min: 105 } }
     )
   })
 
@@ -165,8 +165,9 @@ describe('a waystone', () => {
     const text = waystone('en', 'rare', 15)
     const { worth: none } = await copy(text)
     expect(none).toMatchObject({ is: 'none', canCheck: true })
-    // One search for each copy, always.
-    expect(searches()).toHaveLength(1)
+    // Once more by itself, for its strongest number alone, and never for the base alone.
+    expect(searches()).toHaveLength(2)
+    expect(searches()[1]!.filters.map_filters?.filters).toEqual({ map_packsize: { min: 35 } })
     if (none?.is !== 'none') {
       throw new Error('it found one')
     }
@@ -180,11 +181,12 @@ describe('a waystone', () => {
       checked: { change: 'base' }
     })
     expect(base).not.toHaveProperty('sale')
-    expect(searches()[1]).toMatchObject({ type: 'Waystone (Tier 15)', stats: [] })
-    // Another of that tier with nothing like it: its base was just seen, so nothing more is asked.
+    expect(searches()[2]).toMatchObject({ type: 'Waystone (Tier 15)', stats: [] })
+    expect(searches()[2]!.filters).not.toHaveProperty('map_filters')
+    // Another of that tier with nothing like it: its base was just seen, so it is not asked for again.
     const { worth: other } = await copy(text.replace('+42%', '+77%'))
     expect(other).toMatchObject({ is: 'range', ofBase: true })
-    expect(searches()).toHaveLength(3)
+    expect(searches()).toHaveLength(5)
   })
 })
 
@@ -196,7 +198,7 @@ describe('a tablet', () => {
     ])
   )(
     '%s in %s is looked for by what it does and by the uses it has left',
-    async (state, _l, said) => {
+    async (state, _language, said) => {
       const { worth, isAsked } = await copy(said)
       // The name of an invented unique has no English.
       if (state === 'unique' && said === TABLETS.unique.pt) {
@@ -228,26 +230,15 @@ describe('a tablet', () => {
     )
   const GOLD = '30% increased Gold found in Map'
 
-  it('never asks for a line that makes no price', async () => {
-    const { worth } = await copy(tablet(GOLD, '20% increased Quantity of Items found in Map'))
-    expect(worth).toMatchObject({ is: 'range', atLeast: true, ofPart: true })
-    expect(searches()[0]!.stats).toEqual([
-      {
-        type: 'count',
-        value: { min: 1 },
-        filters: [
-          { id: STATS.get('#% increased quantity of items found in map')![0], value: { min: 17 } }
-        ]
-      },
-      expect.objectContaining({ type: 'and' })
-    ])
-  })
-
-  it('with only such lines has the price of its base, says so, and is never told to be left', async () => {
-    site.replies.fetch = read(...[0.1, 0.1, 0.1, 0.1].map((amount) => ad(amount, 'exalted')))
-    const { worth } = await copy(tablet(GOLD))
-    expect(worth).toMatchObject({ is: 'range', ofBase: true, trust: 'low' })
-    expect(saleOf({ worth: worth! })).toBe('may-sell')
+  it('is asked for all that it gives, for what sells it may be any of them', async () => {
+    await copy(tablet(GOLD, '20% increased Quantity of Items found in Map'))
+    const asked = searches()[0]!.stats.flatMap(({ filters }) => filters.map(({ id }) => id))
+    for (const shape of [
+      '#% increased quantity of items found in map',
+      '#% increased gold found in map'
+    ]) {
+      expect(asked).toContain(STATS.get(shape)![0])
+    }
   })
 })
 
@@ -276,7 +267,7 @@ describe('the rest that nobody wears', () => {
     [
       'relic in Portuguese',
       relic.pt,
-      { filters: { type_filters: { filters: { category: { option: 'sanctum.relic' } } } } }
+      { type: 'Urn Relic', stats: [{ filters: [{ id: expect.stringMatching(/^sanctum\./) }] }] }
     ],
     ['way into a trial', trial('en'), { type: 'Djinn Barya', ...level(75) }],
     ['wombgift', plain('Wombgifts', 'Lavish Wombgift'), { type: 'Lavish Wombgift' }],
@@ -287,7 +278,7 @@ describe('the rest that nobody wears', () => {
     ],
     ['support gem', supportGem.pt, { type: 'Controlled Destruction' }],
     ['kind the app never saw', unknown.en, { type: 'Pretend Gadget' }]
-  ])('a %s is looked for once and has a value', async (_what, said, query) => {
+  ])('a %s is looked for once and has an answer', async (_what, said, query) => {
     const { worth, isAsked } = await copy(said)
     expect(isAsked).toBe(true)
     expect(worth).toMatchObject({ is: 'range' })
@@ -521,26 +512,35 @@ describe('what was left out of the search', () => {
     expect(saleOf({ worth: worth! })).toBe('may-sell')
   }
 
+  /** All of its lines find nothing, and the two that pay together find these. */
+  const onlyByTheCore: typeof site.replies.search = ({ body }) =>
+    isSearch(body) && body.query.stats.length > 3 ? found(0) : found(10, 60)
+
   it('of a tablet is still compared: those with less of it are worse', async () => {
-    site.replies.search = found(10, 60)
+    site.replies.search = onlyByTheCore
     site.replies.fetch = read(...cheap(10, ...ASKED))
-    await isOnlyLeast(tablet(...ALL), { ofPart: true })
-    expect(searches()[0]!.stats).toHaveLength(3)
+    await isOnlyLeast(tablet(...ALL), { why: 'without-one' })
+    expect(searches().map(({ stats }) => stats.length)).toEqual([4, 3])
   })
 
   it('of a tablet makes the price of those that have it', async () => {
-    site.replies.search = found(10, 60)
+    site.replies.search = onlyByTheCore
     site.replies.fetch = read(
       ...cheap(5, ...ASKED),
       ...[10, 10, 10, 10, 10].map((amount) => adWith(amount, ...ALL))
     )
     const { worth } = await copy(tablet(...ALL))
-    expect(worth).toMatchObject({ is: 'range', low: 10, atLeast: true, trust: 'low' })
+    expect(worth).toMatchObject({ is: 'range', low: 10 })
   })
 
   it('of a tablet counts when nothing is known of the line', async () => {
     site.replies.fetch = read(...cheap(10, ASKED[0]))
-    await isOnlyLeast(tablet(ASKED[0], 'Map contains 2 additional Abysses'), { ofPart: true })
+    const { worth } = await copy(tablet(ASKED[0], 'Map contains 2 Invented Things'))
+    expect(worth).toMatchObject({
+      is: 'unsure',
+      lacks: [{ is: 'line', text: 'Map contains 2 Invented Things' }]
+    })
+    expect(saleOf({ worth: worth! })).toBe('unknown')
   })
 
   it('of a relic not identified, in Portuguese, is all but its category', async () => {

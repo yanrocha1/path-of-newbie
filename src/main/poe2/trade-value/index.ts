@@ -4,12 +4,15 @@ import { app } from 'electron'
 import { POE2_APP_IDENTITY } from '../../../shared/poe2/app-identity'
 import {
   CURRENT_TRADE_LEAGUE,
+  readBaseFacts,
   readTradeStats,
   readUniqueRolls,
+  type BaseFacts,
   type TradeStats,
   type UniqueRolls
 } from '../../../shared/poe2/trade'
 import { getPobEngineResourcePaths } from '../engine/pob-engine-paths'
+import { createKeptAdsDesk } from '../price-curve/kept-ads-desk'
 import type { PriceDesk } from '../prices/price-desk'
 import { readStatTexts, type StatTexts } from '../../../shared/poe2/trade-tools'
 import { portugueseNames } from '../item-language'
@@ -54,13 +57,27 @@ export function tradeStats(): Promise<TradeStats> {
 
 let uniques: Promise<UniqueRolls> | null = null
 
+const readDataOf = async (name: string): Promise<string[]> => {
+  const folder = join(getPobEngineResourcePaths().pobRoot, 'src', 'Data', name)
+  const names = await readdir(folder)
+  return Promise.all(
+    names.filter((one) => one.endsWith('.lua')).map((one) => readFile(join(folder, one), 'utf8'))
+  )
+}
+
+let bases: Promise<BaseFacts> | null = null
+
+export function baseFacts(): Promise<BaseFacts> {
+  bases ??= readDataOf('Bases').then(readBaseFacts)
+  bases.catch(() => {
+    bases = null
+  })
+  return bases
+}
+
 /** What varies in each unique also comes with Path of Building. */
 export function uniqueRolls(): Promise<UniqueRolls> {
-  const folder = join(getPobEngineResourcePaths().pobRoot, 'src', 'Data', 'Uniques')
-  uniques ??= readdir(folder)
-    .then((names) => names.filter((name) => name.endsWith('.lua')))
-    .then((names) => Promise.all(names.map((name) => readFile(join(folder, name), 'utf8'))))
-    .then(readUniqueRolls)
+  uniques ??= readDataOf('Uniques').then(readUniqueRolls)
   uniques.catch(() => {
     uniques = null
   })
@@ -87,6 +104,7 @@ export function openTradeValues(
   const known = {
     stats: tradeStats,
     uniques: uniqueRolls,
+    bases: baseFacts,
     inExalted: prices.inExalted,
     hasOldRates: prices.hasOldRates
   }
@@ -102,7 +120,13 @@ export function openTradeValues(
     const list = await shopping.read()
     return list && paidFor(list, text)
   }
-  const desk = createTradeValueDesk({ ...site, ...known, paid }, turns)
+  const curve = createKeptAdsDesk({
+    folder,
+    league: CURRENT_TRADE_LEAGUE,
+    now: Date.now,
+    inExalted: prices.inExalted
+  })
+  const desk = createTradeValueDesk({ ...site, ...known, paid, curve }, turns)
   setTradeTools(
     createTradeTools({
       turns,

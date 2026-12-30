@@ -183,6 +183,7 @@ const start = ({ isTest = false, withValues = true } = {}): void => {
             new Promise((end) => questions.push({ text: raw, signal, tell, end })),
           closer: (raw, first, signal) =>
             new Promise((answer) => closers.push({ text: raw, first, signal, answer })),
+          forgetSeen: async () => {},
           askedByAi: async () => null,
           paidFor: async () => null
         }

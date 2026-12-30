@@ -283,6 +283,54 @@ export function namedLines([english, translated], { lines, phrases }) {
   return [...found.values()]
 }
 
+/** Without its sign on the site, and with it on the item. */
+const SIGNED = /^#(?=%? to )/
+/** Where it is from, which the site adds to the name and no item says. */
+const LIST = / \((?:Global|Local|Tablets|Charm|Flask|Jewel|Gold Piles)\)$/
+const withoutList = ([english, words]) =>
+  LIST.test(english)
+    ? [english.replace(LIST, ''), words.replace(/ \([^)]*\)$/, '')]
+    : [english, words]
+
+/** The sentences the files and the phrases do not have, from the list of the site in both languages
+ *  (`site-stats-pt.json`). One with two numbers is left out: nothing says which is which in the other.
+ *  `pseudo`: the sums the site makes by itself, which are on no item. */
+export function siteLines(pairs, known, pseudo) {
+  const { lines, phrases } = known
+  const letters = new Set(lines.map(([words]) => lettersOf(words)))
+  const isPhrase = (words) =>
+    phrases.some(([said, , inside]) => {
+      const [start, end = null] = said.replace(/\{\d\}/g, '#').split('{name}')
+      const isIn = end !== null && words.startsWith(start) && words.endsWith(end)
+      const name = words.slice(start.length, end ? -end.length : undefined)
+      return isIn && (inside === 'line' || Object.hasOwn(known[inside], name))
+    })
+  const holes = (text) => text.split('#').length - 1
+  const found = new Map()
+  for (const [english, listed] of pairs.map(withoutList)) {
+    const words = translatedText(listed)
+    if (
+      holes(english) !== holes(words) ||
+      holes(english) > 1 ||
+      pseudo.has(english) ||
+      english.includes('DNT') ||
+      !words.includes(' ') ||
+      BROKEN.test(words) ||
+      isPhrase(words)
+    ) {
+      continue
+    }
+    const hole = SIGNED.test(english) ? '{0:+}' : '{0}'
+    const [said, own] = [english, words].map((text) => text.trim().replace('#', hole))
+    const key = lettersOf(own)
+    const others = found.get(key) ?? []
+    if (!letters.has(key) && !others.some(([, other]) => other === said)) {
+      found.set(key, [...others, [own, said]])
+    }
+  }
+  return [...found.values()].flatMap((same) => (same.length === 1 ? same : []))
+}
+
 /** Path of Building's uniques: their names, the lines of each and the tags of its mods. */
 export function* uniquesOf(written) {
   for (const [, block] of written.matchAll(/\[\[\r?\n(.*?)\]\]/gs)) {

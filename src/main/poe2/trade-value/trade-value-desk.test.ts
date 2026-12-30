@@ -6,7 +6,7 @@ import type { Checkable, CopiedWorth, TradeStatFilter } from '../../../shared/po
 import { readTradeStats, readUniqueRolls } from '../../../shared/poe2/trade'
 import { ad, found, limitHeaders, openPretendSite, read } from './pretend-trade-site.test-support'
 import realAnswer from './real-trade-answer.test-fixture.json'
-import { askedToWait, freeAgain, readTradeLimits, saveTradeLimits } from './trade-limits'
+import { askedToWait, readTradeLimits, saveTradeLimits } from './trade-limits'
 import { createTradeSite, tradeSiteAddress } from './trade-site'
 import { createTradeValueDesk, KEEP_BASE_MS, KEEP_ITEM_MS, STOP_MS } from './trade-value-desk'
 import { readAsksSite, saveAsksSite } from './trade-value-setting'
@@ -204,15 +204,15 @@ describe('a copied unique whose mods vary', () => {
     expect(site.asked).toHaveLength(4)
   })
 
-  it('with few like it says so, and never searches wider', async () => {
+  it('with few like it says so, after one wider search', async () => {
     site.replies.search = found(2)
     site.replies.fetch = read(ad(3, 'exalted'), ad(4, 'exalted'))
-    expect(await last(open(), unique(58))).toMatchObject({
+    expect(await last(open(), unique(50))).toMatchObject({
       is: 'range',
       trust: 'low',
       why: 'few-sellers'
     })
-    expect(site.asked).toHaveLength(2)
+    expect(site.asked).toHaveLength(4)
   })
 
   it('obeys the same refusal as any other item', async () => {
@@ -233,7 +233,10 @@ describe('a closer look', () => {
   const signal = new AbortController().signal
   const looked = async (desk: ReturnType<typeof open>, text: string) =>
     (await last(desk, text)) as Checkable
-  const TWO = ring(100).replace('+100 to maximum Life', '+100 to maximum Life\n+80 to maximum Mana')
+  const TWO = ring(100).replace(
+    '+100 to maximum Life',
+    '+100 to maximum Life\n+40% to Fire Resistance'
+  )
 
   it('is one more search and one more reading, only when asked, and never twice', async () => {
     const desk = open()
@@ -247,7 +250,7 @@ describe('a closer look', () => {
     const least = (site.asked[2]!.body as Sent).query.stats.flatMap(({ filters }) =>
       filters.map(({ value }) => value?.min)
     )
-    expect(least).toEqual([100, 80])
+    expect(least).toEqual([100, 40])
     expect(both).toMatchObject({ is: 'range', checked: { how: 'tighter' }, low: 1.2, total: 12 })
     expect(both).not.toHaveProperty('canCheck')
     expect(await desk.closer(TWO, both as Checkable, signal)).toBe(both)
@@ -264,6 +267,19 @@ describe('a closer look', () => {
     expect(refused).toMatchObject({ is: 'wait' })
     expect((refused as { until: number }).until).toBeGreaterThan(clock + 600_000)
     expect(await last(desk, TWO)).toEqual(first)
+  })
+
+  it('refused with the limit nearly used, promises no less than it will wait', async () => {
+    site.replies.search = {
+      status: 429,
+      headers: { 'Retry-After': '10', ...limitHeaders('search', '4:10:0,14:60:0,29:300:0') }
+    }
+    const desk = open()
+    const refused = (await last(desk, ring(100))) as { is: string; until: number }
+    expect(refused.is).toBe('wait')
+    expect(refused.until).toBeGreaterThan(clock + 60_000)
+    expect(await last(desk, ring(50))).toMatchObject({ is: 'wait', until: refused.until })
+    expect(site.asked).toHaveLength(1)
   })
 })
 
@@ -304,15 +320,15 @@ describe('a filter the site does not take', () => {
 })
 
 describe('what the site may answer', () => {
-  it('nothing for sale: says so, reads nothing and does not search wider', async () => {
+  it('nothing for sale: searches once more for less, says so, and reads nothing', async () => {
     site.replies.search = found(0)
     const desk = open()
     expect(await last(desk, ring(100))).toMatchObject({ is: 'none' })
     await copy(desk, ring(100))
-    expect(site.asked).toHaveLength(1)
+    expect(site.asked).toHaveLength(2)
   })
 
-  it('fewer than three: a weak value, and no second search', async () => {
+  it('fewer than three, also in the second search: a weak value, and no third search', async () => {
     site.replies.search = found(2)
     site.replies.fetch = read(ad(3, 'exalted'), ad(4, 'exalted'))
     expect(await last(open(), ring(100))).toMatchObject({
@@ -320,7 +336,7 @@ describe('what the site may answer', () => {
       trust: 'low',
       why: 'few-sellers'
     })
-    expect(site.asked).toHaveLength(2)
+    expect(site.asked).toHaveLength(4)
   })
 
   it('a currency nobody can convert is left out, and alone it is no value', async () => {
@@ -355,12 +371,8 @@ describe('what the site may answer', () => {
       ...[1, 1, 1].map((amount) => ad(amount, 'exalted', true, 'Pretend#same')),
       ad(5, 'exalted')
     )
-    expect(await last(open(), ring(100))).toMatchObject({
-      low: 1,
-      high: 5,
-      sellers: 2,
-      trust: 'low'
-    })
+    // Two people, one asking five times the other: that is no price.
+    expect(await last(open(), ring(100))).toMatchObject({ is: 'unsure', lacks: [] })
   })
 
   it('late: gives up, and what it said of its limits still counts', async () => {
@@ -500,17 +512,6 @@ it('without the internet says it failed', async () => {
 })
 
 describe('the limits', () => {
-  const headers = (state: string): Headers => new Headers(limitHeaders('search', state))
-  it('are read of every window, with room to spare', () => {
-    expect(freeAgain(headers('2:10:0,2:60:0,2:300:0'), START)).toBe(START)
-    expect(freeAgain(headers('3:10:0,3:60:0,3:300:0'), START)).toBe(START + 16_000)
-    expect(freeAgain(headers('1:10:0,9:60:0,9:300:0'), START)).toBe(START + 71_000)
-    expect(freeAgain(headers('6:10:60,6:60:0,6:300:0'), START)).toBe(START + 71_000)
-    for (const broken of ['', 'x', '1:2', ':::']) {
-      expect(freeAgain(headers(broken), START)).toBe(START)
-    }
-  })
-
   it('wait in seconds, until a date, and ten minutes when nothing is said', () => {
     const until = new Date(START + 100_000).toUTCString()
     for (const said of ['100', until]) {
@@ -519,15 +520,18 @@ describe('the limits', () => {
     expect(askedToWait(new Headers(), START)).toBe(START + 665_000)
   })
 
-  it('kept on the PC are only times', async () => {
+  it('kept on the PC are only times and counts', async () => {
     await copy(open(), ring(100, 'Secret Name'))
     const kept = JSON.parse(await readFile(join(folder, 'poe2-trade-limits.json'), 'utf8'))
     expect(Object.keys(kept).toSorted()).toEqual([
       'read',
       'search',
+      'seen',
       'stoppedUntil',
-      'unknownLeague'
+      'unknownLeague',
+      'used'
     ])
+    expect(JSON.stringify(kept)).not.toMatch(/secret|ring|life/i)
     expect(kept.unknownLeague).toBeNull()
   })
 })

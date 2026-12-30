@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
-import { expect, it } from 'vitest'
+import { describe, expect, it } from 'vitest'
 import { readTradeStats, USES_LEFT, type CopiedWorth } from '../../../shared/poe2/trade'
 import { openMarket } from './price-proof/pretend-market.test-support'
 import type { PretendAd } from './price-proof/pretend-piece.test-support'
@@ -207,6 +207,113 @@ it.each(DRAWS)('says beside the value what a few with the fractured line ask', a
     (amount * RATES[closest!.currency ?? 'exalted']!) / RATES.divine!
   expect(inDivine(closest!.low)).toBeCloseTo(Math.min(...asks))
   expect(inDivine(closest!.high)).toBeCloseTo(Math.max(...asks))
+})
+
+type Ask = readonly [number, string]
+const divines = (...amounts: readonly number[]): readonly Ask[] =>
+  amounts.map((amount) => [amount, 'divine'])
+const DEAR = divines(20, 21, 22, 23, 24)
+const DEARER = divines(40, 42, 44, 46, 48)
+const [CHAOS, EXALTED] = ['chaos', 'exalted']
+const MIXED: readonly Ask[] = [
+  [20, 'divine'],
+  [420, CHAOS],
+  [22, 'divine'],
+  [9200, EXALTED],
+  [24, 'divine']
+]
+/** From the common piece, whatever has what sets it apart would be sold for next to nothing. */
+const SET_APART = {
+  'a chest with places for runes more': (asks: readonly Ask[]) =>
+    worthOf(THREE_PLACES, [
+      ...many(20, [4, 'exalted'], { ...CHEST, sockets: 2, lines: [ENERGY] }),
+      ...asks.map((ask) => ad(ask, { ...CHEST, sockets: 3, lines: [ENERGY] }))
+    ]),
+  'a ring with a fractured line': (asks: readonly Ask[]) =>
+    worthOf(RESISTANT, [
+      ...RESISTANT_PLAIN,
+      ...asks.map((ask) => ad(ask, { lines: [LIFE, resistance('fractured')] }))
+    ])
+}
+
+describe.each(Object.entries(SET_APART))('of %s', (_what, ask) => {
+  /** With this many for sale how few they are is no reason, and only the prices are. */
+  const beside = (asks: readonly Ask[], above: readonly number[]) =>
+    ask([...asks, ...divines(...above)])
+  it.each([
+    ['three alike', divines(1, 1, 1), DEAR, 20],
+    ['three alike of next to nothing', divines(0.1, 0.1, 0.1), DEAR, 20],
+    [
+      'three in chaos',
+      [
+        [1, CHAOS],
+        [1, CHAOS],
+        [1, CHAOS]
+      ],
+      DEAR,
+      20
+    ],
+    [
+      'three in many coins',
+      [
+        [1, 'divine'],
+        [20, CHAOS],
+        [400, EXALTED]
+      ],
+      MIXED,
+      20
+    ],
+    ['three apart', divines(1, 1.6, 2.6), DEARER, 40],
+    [
+      'three far apart in many coins',
+      [
+        [3, CHAOS],
+        [300, EXALTED],
+        [2, 'divine']
+      ],
+      MIXED,
+      20
+    ],
+    ['two that are nearer', divines(5, 9), DEAR, 20]
+  ] as const)('bait of %s never hides what five ask', async (_bait, bait, dear, low) => {
+    for (const above of [[], [60, 90], [60, 90, 100, 110, 120, 130, 140]]) {
+      const worth = await beside([...bait, ...dear], above)
+      expect(worth, above.join()).toMatchObject({ is: 'range', currency: 'divine' })
+      expect((worth as Extract<CopiedWorth, { is: 'range' }>).low, above.join()).toBeCloseTo(low)
+    }
+  })
+
+  it.each([
+    ['apart', divines(10, 16, 26), DEARER, 10],
+    ['alike at a fifth', divines(4, 4, 4), DEAR, 4],
+    ['alike at a half', divines(10, 10, 10), DEAR, 10],
+    [
+      'in many coins',
+      [
+        [200, CHAOS],
+        [6400, EXALTED],
+        [26, 'divine']
+      ],
+      DEARER,
+      10
+    ]
+  ] as const)(
+    'begins at the first of three cheaper ones %s, never at the common piece',
+    async (_how, cheap, dear, low) => {
+      for (const above of [
+        [60, 90],
+        [60, 90, 100, 110, 120, 130, 140]
+      ]) {
+        const worth = await beside([...cheap, ...dear], above)
+        expect(worth, above.join()).toMatchObject({
+          is: 'range',
+          currency: 'divine',
+          atLeast: true
+        })
+        expect((worth as Extract<CopiedWorth, { is: 'range' }>).low, above.join()).toBeCloseTo(low)
+      }
+    }
+  )
 })
 
 it.each([

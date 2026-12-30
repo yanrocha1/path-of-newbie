@@ -1,4 +1,4 @@
-import { comparable, IN_LINE } from './asked-range'
+import { comparable, FAR_FROM_FEW, IN_LINE } from './asked-range'
 import { asLeast } from './base-worth'
 import { closerLook, type Checkable } from './closer-look'
 import type { CopiedWorth } from './copied-worth'
@@ -193,18 +193,51 @@ function dearerOf(
   if (!one || !other || least === null || other.low < least) {
     return one ?? other
   }
+  const beside = (): Range => withClosest(one, listed, other.currency, inExalted)
+  if (other.sellers < ENOUGH_TO_RAISE || other.scattered) {
+    return beside()
+  }
+  if (other.why !== 'spread') {
+    return other
+  }
   const rate = inExalted(other.currency)
   const asks = rate ? askedBy(listed, rate, inExalted) : []
   // From an ad that is there: where a floor begins may be a number that nobody asks.
-  const first = asks.find((ask) => ask * ROUNDED >= other.low) ?? other.low
-  const near = asks.filter((ask) => ask * ROUNDED >= first && ask <= first * IN_LINE)
-  const isCheaperToo = asks.filter((ask) => ask * IN_LINE <= first).length >= FEW
+  const together = asks.find(
+    (ask) =>
+      ask * ROUNDED >= other.low &&
+      asks.filter((next) => next >= ask && next <= ask * IN_LINE).length >= ENOUGH_TO_RAISE
+  )
+  if (together === undefined) {
+    return beside()
+  }
+  // Further below than this it is bait, also when they are three.
+  const cheaper = asks.filter((ask) => ask * IN_LINE <= together && ask * FAR_FROM_FEW >= together)
+  if (cheaper.length >= FEW) {
+    return cheaper[0]! * ROUNDED >= least ? beginningAt(other, cheaper[0]!) : beside()
+  }
   // That the ones after them ask far more is no news of those that ask about the same.
-  const isAgreed =
-    other.sellers >= ENOUGH_TO_RAISE &&
-    !other.scattered &&
-    (other.why !== 'spread' || (near.length >= ENOUGH_TO_RAISE && !isCheaperToo))
-  return isAgreed ? other : withClosest(one, listed, other.currency, inExalted)
+  const isFirst = !asks.some((ask) => ask * ROUNDED >= other.low && ask < together)
+  return isFirst ? other : beside()
+}
+
+/** The same, only from so much up: the ones that ask less than others who agree are of the item too. */
+function beginningAt(range: Range, low: number): Range {
+  const { sale: _sale, glut: _glut, ofWorse: _worse, also, ...rest } = range
+  return {
+    ...rest,
+    low,
+    high: low,
+    trust: 'low',
+    why: 'spread',
+    atLeast: true,
+    ...(also && {
+      also: also.map((one) => {
+        const amount = (one.high / range.high) * low
+        return { ...one, low: amount, high: amount }
+      })
+    })
+  }
 }
 
 /** Beside the value, what the ones most like it ask together: neither who is alone nor who asks far more

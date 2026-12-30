@@ -1,3 +1,4 @@
+import { letGo } from './let-go'
 import { MapMoves } from './map-moves'
 import type { Camera, Size } from './tree-camera'
 import type { Box } from './tree-scene'
@@ -34,6 +35,8 @@ export class MovingCopy {
 
   stop(): void {
     this.moves.stop()
+    this.of = null
+    letGo(this.layer)
   }
 
   draw(

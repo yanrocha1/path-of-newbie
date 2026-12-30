@@ -89,7 +89,20 @@ export function readPassivePoints(source: string): PassivePoints {
   return { byLogId, byId, startOf }
 }
 
-export async function loadPassivePoints(pobRoot: string): Promise<PassivePoints> {
+const loaded = new Map<string, Promise<PassivePoints>>()
+
+/** Read once for the whole app; after a failure, again for whoever asks next. */
+export function loadPassivePoints(pobRoot: string): Promise<PassivePoints> {
+  const known = loaded.get(pobRoot)
+  if (known) {
+    return known
+  }
   const file = path.join(pobRoot, 'src', 'TreeData', LIVE_TREE_VERSION, 'tree.lua')
-  return readPassivePoints(await readFile(file, 'utf8'))
+  const loading = readFile(file, 'utf8').then(
+    // Copied, because a name cut from the file would keep all of its text in memory.
+    (lua) => structuredClone(readPassivePoints(lua))
+  )
+  loaded.set(pobRoot, loading)
+  loading.catch(() => loaded.delete(pobRoot))
+  return loading
 }

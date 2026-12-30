@@ -1,3 +1,4 @@
+import { letGo } from '../let-go'
 import type { Camera, Size } from '../tree-camera'
 import { drawName, type Named } from './draw-name'
 
@@ -14,6 +15,12 @@ export class NameLayer {
   private last: { camera: Camera; size: Size } | null = null
 
   constructor(readonly place: HTMLElement) {}
+
+  stop(): void {
+    this.last = null
+    this.shown.clear()
+    this.pictures.forEach(letGo)
+  }
 
   show(names: readonly LayerName[], camera: Camera, size: Size, isDragged: boolean): void {
     const { last, shown, place } = this

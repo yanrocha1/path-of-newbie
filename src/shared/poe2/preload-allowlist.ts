@@ -171,6 +171,9 @@ export const POE2_ALLOWED_PRELOAD_API: Readonly<Record<string, readonly string[]
   // `step` only carries one of three words, the person's press: main downloads the version of the notice
   // from GitHub, stops it, or opens its installer when it is the published file and no game is open.
   poe2Version: ['get', 'setOn', 'askNow', 'download', 'checkFile', 'dismiss', 'step', 'onChanged'],
+  // How many use the app. The screen says yes or no, that the notice is there and that it was closed. It
+  // never gets the drawn number, nor says what leaves nor where to: main does, and only main.
+  poe2Count: ['get', 'setOn', 'shown', 'close', 'onChanged'],
   // The person saves their build in Path of Building and the app shows the new one. The screen turns
   // it on or off, asks to read that same file now, and says which build stays. It never names a file:
   // only its name comes back, and the file is one the person chose in `poe2Build`.

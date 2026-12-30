@@ -13,6 +13,7 @@ import { enGameTip } from './en-game-tip'
 import { enGemOrder } from './en-gem-order'
 import { enSwap } from './en-swap'
 import { enCopiedItem } from './en-copied-item'
+import { enCount } from './en-count'
 import { enFollow } from './en-follow'
 import { enLeveling } from './en-leveling'
 import { enLive } from './en-live'
@@ -53,6 +54,7 @@ export const en: Poe2Text = {
   ...enGemOrder,
   ...enSwap,
   ...enCopiedItem,
+  ...enCount,
   ...enFollow,
   ...enLeveling,
   ...enLive,

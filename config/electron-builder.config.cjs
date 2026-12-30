@@ -404,6 +404,8 @@ module.exports = {
     '!precos{,/**/*}',
     // The service that takes the reports runs at Cloudflare.
     '!relatos{,/**/*}',
+    // And so does the one that counts the open apps.
+    '!contagem{,/**/*}',
     // Release archives and other build staging are not runtime resources.
     '!.build{,/**/*}',
     // Worktree-local build, typecheck, test, and lint caches are development inputs.

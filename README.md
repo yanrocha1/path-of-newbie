@@ -93,7 +93,9 @@ It needs 64-bit Windows 10 or 11. This is a test version, so expect bugs. The bu
 
 - It never buys, whispers, moves or clicks in the game for you.
 - It never asks for a password. You sign in on the AI company's own page.
-- It does not track how you use it.
+- It does not know who you are. It only counts how many people use it, and you can turn that off.
+
+**What it counts:** to know how many people use it, the app says it is open when it starts and every 15 minutes. Only three things leave your PC: a number the app drew at random, the app version and the fact that it is open. The number is not tied to you or your computer. It never sends your name, account, character, build, items, conversations, league, language or folders. The service does not keep your internet address, and it erases the number within 35 days; only the totals of each day stay. The app tells you before the first one leaves. To turn it off: **Settings → Data and cleanup → Count how many people use the app**. It stops at once and erases the number from your PC.
 
 **About item values:** the app searches the official trade site by itself when you copy an item (once, or twice when the first search says too little), and the game's rules do not allow automated searches. We found no confirmed ban for this, but the risk is real. To turn it off: **Settings → General → Look up the value on the trade site**. Use the app at your own risk.
 
@@ -155,6 +157,8 @@ O Path of Newbie é um app grátis de Windows para quem gosta de Path of Exile 2
 - **[Baixar para Windows](https://github.com/yanrocha1/path-of-newbie-instalador/releases/latest/download/PathOfNewbie-Setup.exe)**
 - **Rodar o código:** [Como começar](docs/path-of-newbie/COMECAR.md)
 - **Ajudar:** [CONTRIBUTING](CONTRIBUTING.md)
+
+**O que o app conta:** para saber quantos o usam, ele avisa que está aberto ao abrir e a cada 15 minutos. Só saem do seu PC três coisas: um número sorteado pelo app, a versão dele e o fato de estar aberto. O número não tem ligação com você nem com o computador. Nunca vai nome, conta, personagem, build, item, conversa, liga, idioma ou pasta. O serviço não guarda o seu endereço de internet e apaga o número em até 35 dias; ficam só os totais por dia. O app explica antes do primeiro aviso sair. Para desligar: **Ajustes → Dados e limpeza → Contar quantos usam o app**. Para na hora e apaga o número do seu PC.
 
 Projeto de fãs, sem ligação com a Grinding Gear Games nem o apoio dela.
 

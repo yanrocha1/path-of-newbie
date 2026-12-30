@@ -101,6 +101,7 @@ import type {
 import type { Poe2PricesApi } from '../shared/poe2/prices'
 import type { Poe2SessionHelpApi } from '../shared/poe2/session-help'
 import type { Poe2VersionApi } from '../shared/poe2/app-version'
+import type { Poe2CountApi } from '../shared/poe2/count'
 import type { Poe2LiveApi } from '../shared/poe2/live'
 import type { Poe2PlanApi } from '../shared/poe2/plan'
 import type { Poe2UseBuildApi } from '../shared/poe2/use-build'
@@ -291,6 +292,7 @@ export type PreloadApi = {
   poe2Prices: Poe2PricesApi
   poe2SessionHelp: Poe2SessionHelpApi
   poe2Version: Poe2VersionApi
+  poe2Count: Poe2CountApi
   poe2Live: Poe2LiveApi
   /** The road of the campaign, by the build and the path in use. */
   poe2Plan: Poe2PlanApi

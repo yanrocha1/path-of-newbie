@@ -9,6 +9,7 @@ import { startBring } from '../bring/bring-store'
 import { AccountStep } from '../chat/AccountStep'
 import { ConnectorStep } from '../chat/ConnectorStep'
 import { useAccount, useNoticedProgress, type Account } from '../chat/use-account'
+import { CountFirstTime } from '../count/CountSetting'
 import { useText, type TextKey } from '../i18n/use-text'
 import { pickAi, updatePreferences, usePoe2Preferences } from '../preferences/preferences-store'
 import { useDialog } from '../shell/dialog'
@@ -137,7 +138,12 @@ function StepBody(
         <AccountStep ai={ai} account={account} />
       )
     case 'ready':
-      return <ReadyStep ai={ai} solved={solved} withoutAi={withoutAi} things={props.play.things} />
+      return (
+        <>
+          <ReadyStep ai={ai} solved={solved} withoutAi={withoutAi} things={props.play.things} />
+          <CountFirstTime />
+        </>
+      )
     case 'play':
       return <ReadyToPlayStep {...props.play} />
   }

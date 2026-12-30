@@ -13,6 +13,7 @@ import { ptGameTip } from './pt-game-tip'
 import { ptGemOrder } from './pt-gem-order'
 import { ptSwap } from './pt-swap'
 import { ptCopiedItem } from './pt-copied-item'
+import { ptCount } from './pt-count'
 import { ptFollow } from './pt-follow'
 import { ptLeveling } from './pt-leveling'
 import { ptLive } from './pt-live'
@@ -52,6 +53,7 @@ export const pt = {
   ...ptGemOrder,
   ...ptSwap,
   ...ptCopiedItem,
+  ...ptCount,
   ...ptFollow,
   ...ptLeveling,
   ...ptLive,

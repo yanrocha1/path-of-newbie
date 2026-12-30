@@ -1,3 +1,6 @@
+/** Whose the explosion is wherever only its number comes. */
+export const HERALD_OF_CHAYULA = 'Herald of Chayula'
+
 /** What the person said of how they play, for the explosion of a Herald: only for the attack they said it of. */
 export type HeraldPace = {
   /** The attack that puts the Decay on, by its English name. */
@@ -34,6 +37,9 @@ export type HeraldEstimate = {
   readonly stored: number | null
   readonly explosion: number | null
   readonly damagePerSecond: number | null
+  /** What the attack does, or the sum the person chose, and of which skill; null when it adds up several. */
+  readonly attack: number | null
+  readonly attackSkill: string | null
   /** The damage on the screens is this one: the attack beside it does less. */
   readonly isShown: boolean
 }

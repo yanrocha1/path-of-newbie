@@ -68,7 +68,8 @@ const HERALD_NUMBERS: readonly (keyof HeraldEstimate)[] = [
   'cycle',
   'stored',
   'explosion',
-  'damagePerSecond'
+  'damagePerSecond',
+  'attack'
 ]
 const PHASE_NUMBERS: readonly (keyof Poe2CalculatedStats['phase'])[] = [
   'activeSpec',
@@ -112,6 +113,7 @@ const isHerald = (raw: unknown): boolean =>
   raw === undefined ||
   (hasNumbers(raw, HERALD_NUMBERS) &&
     [raw.name, raw.source].every(isText) &&
+    (raw.attackSkill === null || isText(raw.attackSkill)) &&
     [raw.level, raw.decay, raw.increased, raw.decayPerHit, raw.scale, raw.rest].every(isNumber) &&
     isOneOf(raw.isShown, true, false) &&
     [raw.hitSet, raw.explosionSet].every((set) => isOneOf(set, 1, 2)))

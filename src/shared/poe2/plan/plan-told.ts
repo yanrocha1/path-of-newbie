@@ -56,9 +56,17 @@ export const swapWords = (card: SwapCard): { out: readonly string[]; in: readonl
   in: counted(card.in, 'in')
 })
 
-function changes({ before, after, effectiveLife, chaosImmune }: SwapCard): Record<string, unknown> {
+function changes({
+  before,
+  after,
+  explosion,
+  effectiveLife,
+  chaosImmune
+}: SwapCard): Record<string, unknown> {
   const sides = {
     damage: [before.damage, after.damage],
+    // Of its own name: added to the attack's, or in its place, it would hide which of the two fell.
+    heraldOfChayulaExplosionEstimate: [explosion?.before, explosion?.after],
     effectiveLife: [effectiveLife?.before, effectiveLife?.after],
     ...Object.fromEntries(
       (['life', 'shield', 'fire', 'cold', 'lightning', 'chaos'] as const)

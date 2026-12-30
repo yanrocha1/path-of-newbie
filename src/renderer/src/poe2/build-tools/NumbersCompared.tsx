@@ -1,4 +1,5 @@
 import { useMemo } from 'react'
+import { HERALD_OF_CHAYULA } from '../../../../shared/poe2/engine/herald-estimate'
 import type { NumbersTable } from '../../../../shared/poe2/build-tools'
 import { pathTable, type PathNumbers, type PathRow } from '../../../../shared/poe2/paths'
 import { sayUnknownDamage } from '../build/number-facts-words'
@@ -111,10 +112,9 @@ function Notes({ table: { now, options } }: { table: NumbersTable }): React.JSX.
       said.push(t('numbersSkillIn', { name, skill: words.name('gems', option.skill) }))
     }
   }
-  for (const { isEstimate, unknownDamage, skill } of [now, ...options]) {
-    const name = words.name('gems', skill)
-    const about = isEstimate
-      ? t('numbersEstimate', { skill: name })
+  for (const { values, unknownDamage, skill } of [now, ...options]) {
+    const about = values.explosion_dps
+      ? t('numbersEstimate', { skill: words.name('gems', HERALD_OF_CHAYULA) })
       : unknownDamage
         ? sayUnknownDamage({ why: unknownDamage, skill }, { t }, words)
         : ''

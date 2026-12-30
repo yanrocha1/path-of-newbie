@@ -159,6 +159,8 @@ function Numbers(props: {
   const { character } = numbers
   const facts = character?.facts
   const isSpecial = facts?.estimate != null || facts?.unknownDamage?.why === 'stored'
+  // Beside an explosion the name says which of the two damages it is.
+  const isWhole = isSpecial || facts?.beside != null
   const more = character?.more
   const skill = useDamageSkill(character?.damageSkill)
   const ofBuild = from.whose === 'goal'
@@ -202,9 +204,9 @@ function Numbers(props: {
             {now(today?.stats.damage)}
             {skill ? (
               <em
-                className={isTotal || (today && !isSpecial) ? 'po-said' : undefined}
-                data-whole={isSpecial || undefined}
-                title={isSpecial ? undefined : skill}
+                className={isTotal || (today && !isWhole) ? 'po-said' : undefined}
+                data-whole={isWhole || undefined}
+                title={isWhole ? undefined : skill}
               >
                 {facts ? sayDamageOwner(skill, facts, texts) : skill}
               </em>

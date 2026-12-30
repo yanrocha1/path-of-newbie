@@ -30,30 +30,35 @@ it('does not tell the damage of another skill as a change', () => {
   expect(damage(hits('Comet', 9, 92), hits('Fireball', 9, 95), null)).toEqual([92, 95])
 })
 
-it('compares an explosion with the attack that feeds it, whichever is the bigger', () => {
-  const playing = (combinedDps: number, isShown: boolean) => {
-    const { phase, offence, ...rest } = normalizeEngineSnapshot({
-      stats: {
-        offence: {
-          herald: { name: 'Herald', source: 'Strike', decay: 108, increased: 1, scale: 1, isShown }
-        }
-      }
-    }).stats
-    const mainSkill = isShown ? 'Herald' : 'Strike'
-    return { ...rest, phase: { ...phase, mainSkill }, offence: { ...offence, combinedDps } }
+it('gives the attack and the explosion each its own number, whichever is the bigger', () => {
+  const playing = (attack: number, damagePerSecond: number | null) => {
+    const isShown = (damagePerSecond ?? 0) > attack
+    const herald = {
+      name: 'Herald of Chayula',
+      source: 'Strike',
+      decay: 108,
+      increased: 1,
+      scale: 1,
+      attack,
+      attackSkill: 'Strike',
+      damagePerSecond,
+      isShown
+    }
+    const phase = { mainSkill: isShown ? 'Herald of Chayula' : 'Strike' }
+    const combinedDps = Math.max(attack, damagePerSecond ?? 0)
+    const offence = { combinedDps, ...(damagePerSecond !== null && { herald }) }
+    return normalizeEngineSnapshot({ stats: { phase, offence } }).stats
   }
-  const explosion = playing(143, true)
-  const attack = playing(3742, false)
-  for (const [before, after] of [
-    [explosion, attack],
-    [attack, explosion]
-  ] as const) {
-    const compared = comparedNumbers(before, after, null)
-    expect(compared.before.damage).toBe(before.offence.combinedDps)
-    expect(compared.after.damage).toBe(after.offence.combinedDps)
-    expect(compared.damage).toMatchObject({ is: 'estimate', skill: 'Herald' })
+  const now = playing(180, 179)
+  const told = (then: typeof now) => {
+    const { before, after, explosion, damage } = comparedNumbers(now, then, null)
+    return [damage.skill, [before.damage, after.damage], explosion]
   }
-  expect(comparedNumbers(attack, attack, null).damage).not.toHaveProperty('is')
+  // The bigger one alone would say from 180 to 190.
+  expect(told(playing(129, 190))).toEqual(['Strike', [180, 129], { before: 179, after: 190 }])
+  expect(told(playing(200, null))).toEqual(['Strike', [180, 200], { before: 179, after: 0 }])
+  const plain = playing(180, null)
+  expect(comparedNumbers(plain, plain, null)).not.toHaveProperty('explosion')
 })
 
 it('never says nothing is missing when it does not know', () => {

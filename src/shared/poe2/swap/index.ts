@@ -122,9 +122,12 @@ export type SwapCard = {
     readonly from: 'player' | 'minion' | 'mixed'
     /** False when the skill that changes is not in that number. */
     readonly countsSwap: boolean
-    /** The app's own estimate, only a part of it, or nothing it can calculate. */
-    readonly is?: 'estimate' | 'part' | 'unknown'
+    /** Only a part of it, or nothing the app can calculate. */
+    readonly is?: 'part' | 'unknown'
   }
+  /** The app's estimate of the explosion of Herald of Chayula, never added to the damage above, which is
+   *  the attack's. Only when one of the two sides has it. */
+  readonly explosion?: { readonly before: number; readonly after: number }
   /** How much more each use of the skill costs (0.2 = 20% more); null when it was not measured. */
   readonly manaCost: number | null
   /** Only in a step, which may touch more than one skill. */

@@ -1,3 +1,4 @@
+import { playedSkill } from '../../../shared/poe2/engine/shown-numbers'
 import {
   attributeOfPoint,
   fileSlot,
@@ -192,7 +193,7 @@ export function stepCard(step: PlannedStep, sides: StepSides): SwapCard {
       : {}),
     manaCost: moreThan('manaCost', step.gain, sides.gainBefore),
     manaCosts: manaCosts(step, sides, compared.damage.skill),
-    worse: worseNumbers(before.watched, after.watched, before.reading.stats.phase.mainSkill),
+    worse: worseNumbers(before.watched, after.watched, playedSkill(before.reading.stats)),
     rewardsUncounted: uncountedRewards(next, savedSelection(next)),
     chaosImmune: after.watched.chaosImmune,
     unread: step.pieces.flatMap(({ name, unread }) => (unread.length > 0 ? [name] : [])),

@@ -4,6 +4,7 @@ import type { UnknownDamage } from '../engine/herald-estimate'
 export const TABLE_NUMBERS = [
   'total_dps',
   'main_skill_dps',
+  'explosion_dps',
   'life',
   'energy_shield',
   'effective_life',
@@ -24,7 +25,8 @@ export const TABLE_NUMBERS = [
 ] as const
 export type TableNumber = (typeof TABLE_NUMBERS)[number]
 
-/** Null: the engine did not calculate it, which is never zero. */
+/** Null: the engine did not calculate it, which is never zero. `explosion_dps`: the app's estimate of the
+ *  explosion of Herald of Chayula, null without one; the other two are then of the attack. */
 export type TableValues = Readonly<Record<TableNumber, number | null>>
 
 /** Whose the numbers are: of a build, of the person as the app knows them, or of one begun here. */
@@ -52,8 +54,6 @@ export type PathNumbers = {
   readonly totalFrom: DamageFrom | null
   /** Chaos damage does nothing to it. */
   readonly chaosImmune: boolean
-  /** The damage is the app's own estimate of an explosion the engine does not count. */
-  readonly isEstimate?: true
   /** Why there is no damage, when the engine cannot give one. */
   readonly unknownDamage?: UnknownDamage
   /** The gems and the places with something the engine does not know, so no number counts them. */
@@ -85,7 +85,6 @@ export function pathNumbersIn(value: unknown): PathNumbers | null {
     damageFrom: from.damageFrom === 'minion' ? 'minion' : 'player',
     totalFrom: DAMAGE_FROM.find((one) => one === from.totalFrom) ?? null,
     chaosImmune: from.chaosImmune === true,
-    ...(from.isEstimate === true && { isEstimate: true }),
     ...((from.unknownDamage === 'stored' || from.unknownDamage === 'zero') && {
       unknownDamage: from.unknownDamage
     }),

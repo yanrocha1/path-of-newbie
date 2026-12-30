@@ -17,10 +17,10 @@ export type Picked = { readonly set: GearSet; readonly after: Shopper; readonly 
 
 /** How much the character wins, whatever the kind of build. */
 function powerOf({ chosen, measured }: Shopper): number {
-  const { total_dps, main_skill_dps, life, energy_shield } = tableValues(
+  const { total_dps, main_skill_dps, explosion_dps, life, energy_shield } = tableValues(
     knownStats(chosen, measured)
   )
-  const damage = total_dps ?? main_skill_dps ?? 0
+  const damage = (total_dps ?? main_skill_dps ?? 0) + (explosion_dps ?? 0)
   return Math.log(Math.max(1, damage)) + Math.log(Math.max(1, (life ?? 0) + (energy_shield ?? 0)))
 }
 

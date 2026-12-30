@@ -42,6 +42,29 @@ export const shownEstimate = ({ offence }: Poe2CalculatedStats): HeraldEstimate 
 export const estimateBeside = ({ offence }: Poe2CalculatedStats): HeraldEstimate | null =>
   offence.herald && !offence.herald.isShown ? offence.herald : null
 
+/** The skill the person plays: an explosion is fed by the attack, whichever of the two is bigger. */
+export const playedSkill = (stats: Poe2CalculatedStats): string =>
+  stats.offence.herald?.source ?? stats.phase.mainSkill
+
+/** The attack and the explosion, each under its own name: whoever compares two builds looks at both, for
+ *  one may grow while the other falls. Null without an explosion. */
+export function bothDamages({ offence: { herald } }: Poe2CalculatedStats): {
+  readonly attack: number | null
+  readonly skill: DamageSkill
+  readonly explosion: number
+} | null {
+  return herald
+    ? { attack: herald.attack, skill: herald.attackSkill, explosion: herald.damagePerSecond ?? 0 }
+    : null
+}
+
+/** Between the two names in the engine's, when a change is judged by both. */
+const AND = ' + '
+
+/** The skill of the attack in what a change was judged by. */
+export const attackIn = (skill: DamageSkill | undefined): DamageSkill | undefined =>
+  skill?.split(AND)[0] ?? skill
+
 /** What the screens say in words beside the numbers. */
 export type NumberFacts = {
   readonly chaosImmune: boolean

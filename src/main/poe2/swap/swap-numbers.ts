@@ -1,4 +1,8 @@
-import { shownEstimate, unknownDamageOf } from '../../../shared/poe2/engine/shown-numbers'
+import {
+  bothDamages,
+  playedSkill,
+  unknownDamageOf
+} from '../../../shared/poe2/engine/shown-numbers'
 import type { Poe2CalculatedStats } from '../../../shared/poe2/engine'
 import type { SwapCard, SwapNumbers } from '../../../shared/poe2/swap'
 import type { FeltStep } from '../plan/plan-feel'
@@ -45,34 +49,41 @@ function lacksAfter(before: Poe2CalculatedStats, after: Poe2CalculatedStats): Sw
   )
 }
 
-/** An explosion and the attack that feeds it are one way of playing: which of the two is bigger may change. */
-const playedSkill = (stats: Poe2CalculatedStats): string =>
-  shownEstimate(stats)?.source ?? stats.phase.mainSkill
-
 /** The same damage on both sides: a total beside a single skill's would invent a gain. */
 export function comparedNumbers(
   before: Poe2CalculatedStats,
   after: Poe2CalculatedStats,
   counts: { readonly total: boolean; readonly group: number } | null
-): Pick<SwapCard, 'before' | 'after' | 'effectiveLife' | 'damage' | 'lacks'> {
+): Pick<SwapCard, 'before' | 'after' | 'effectiveLife' | 'damage' | 'explosion' | 'lacks'> {
   const field = DAMAGE.find((name) => before.offence[name] || after.offence[name]) ?? 'combinedDps'
   const isTotal = field === 'fullDps'
   // What one skill did says nothing of what another does.
   const isSame = isTotal || playedSkill(before) === playedSkill(after)
+  const both = [bothDamages(before), bothDamages(after)] as const
+  const [was, is] = both
   return {
-    before: { ...numbersOf(before, field), ...(!isSame && { damage: null }) },
-    after: numbersOf(after, field),
+    before: {
+      ...numbersOf(before, field),
+      ...(was && { damage: rounded(was.attack) }),
+      ...(!isSame && { damage: null })
+    },
+    after: { ...numbersOf(after, field), ...(is && { damage: rounded(is.attack) }) },
+    ...(both.some(Boolean) && {
+      explosion: {
+        before: rounded(was?.explosion ?? 0) ?? 0,
+        after: rounded(is?.explosion ?? 0) ?? 0
+      }
+    }),
     effectiveLife: {
       before: rounded(before.defences.totalEhp),
       after: rounded(after.defences.totalEhp)
     },
     damage: {
       of: isTotal ? 'total' : 'main-skill',
-      skill: (shownEstimate(after) ?? shownEstimate(before))?.name ?? after.phase.mainSkill,
+      skill: playedSkill(after),
       from: (isTotal ? after.offence.fullDpsSource : after.offence.damageSource) ?? 'player',
       countsSwap:
         counts === null || (isTotal ? counts.total : counts.group === before.phase.mainSocketGroup),
-      ...(shownEstimate(before) || shownEstimate(after) ? { is: 'estimate' as const } : {}),
       ...(unknownDamageOf(after) && {
         is: after.offence[field] ? ('part' as const) : ('unknown' as const)
       })

@@ -1,5 +1,6 @@
 import type { Poe2CalculatedStats } from '../engine'
 import {
+  bothDamages,
   shownDamageOf,
   shownDamageSkill,
   shownNumbers,
@@ -11,6 +12,7 @@ export const SHOT_NUMBERS = [
   'life',
   'shield',
   'damage',
+  'explosion',
   'fire',
   'cold',
   'lightning',
@@ -30,7 +32,7 @@ export type CharacterShot = {
   readonly level: number
   /** How many of their pieces count. */
   readonly pieces: number
-  /** What is not known is missing, never zero. */
+  /** What is not known is missing, never zero. With an `explosion`, `damage` is the attack's. */
   readonly numbers: Partial<Record<ShotNumber, number>>
   readonly damageOf: DamageOf
   /** Missing in the shots of older versions, whose damage nobody can compare. */
@@ -49,10 +51,15 @@ export function shotNumbers(
   stats: Poe2CalculatedStats
 ): Pick<CharacterShot, 'numbers' | 'damageOf' | 'damageSkill'> {
   const { mana } = stats.resources
-  const damageSkill = shownDamageSkill(stats)
+  const both = bothDamages(stats)
+  const damageSkill = both ? both.skill : shownDamageSkill(stats)
   return {
     numbers: {
       ...shownNumbers(stats),
+      ...(both && {
+        damage: both.attack === null ? undefined : Math.round(both.attack),
+        explosion: Math.round(both.explosion)
+      }),
       ...(mana !== null && { mana: Math.round(mana) }),
       // A damage of nobody knows what is compared with nothing.
       ...(damageSkill === undefined && { damage: undefined })
@@ -70,13 +77,23 @@ export const isSameDamage = (before: CharacterShot, now: CharacterShot): boolean
   before.damageSkill !== undefined &&
   before.damageSkill === now.damageSkill
 
+/** Without the explosion the other moment has, it is none: that may be a loss. */
+export const numberIn = (
+  { numbers }: CharacterShot,
+  other: CharacterShot,
+  id: ShotNumber
+): number | undefined =>
+  id === 'explosion' && other.numbers.explosion !== undefined && numbers.damage !== undefined
+    ? (numbers.explosion ?? 0)
+    : numbers[id]
+
 /** The numbers known at both moments, the most important first. */
 export function comparedNumbers(
   before: CharacterShot,
   now: CharacterShot
 ): readonly { readonly id: ShotNumber; readonly before: number; readonly now: number }[] {
   return SHOT_NUMBERS.flatMap((id) => {
-    const [was, is] = [before.numbers[id], now.numbers[id]]
+    const [was, is] = [numberIn(before, now, id), numberIn(now, before, id)]
     const isSame = id !== 'damage' || isSameDamage(before, now)
     return was === undefined || is === undefined || !isSame || (was === 0 && is === 0)
       ? []

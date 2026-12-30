@@ -248,7 +248,15 @@ export function gameWords(
   }
   return {
     language: 'pt',
-    name: (kind, english) => own(names[kind], english) ?? english,
+    name: (kind, english) =>
+      own(names[kind], english) ??
+      // A damage of two skills has the names of both.
+      (kind === 'gems'
+        ? english
+            .split(' + ')
+            .map((one) => own(names.gems, one) ?? one)
+            .join(' + ')
+        : english),
     about: (gem, english) => own(abouts, gem) ?? english,
     point: (id, english) =>
       own(names.points, `${english}#${id}`) ?? own(names.points, english) ?? english,

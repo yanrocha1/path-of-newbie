@@ -1,4 +1,5 @@
 import { UNCHANGED_PLAN } from '../../../shared/poe2/engine'
+import { HERALD_OF_CHAYULA } from '../../../shared/poe2/engine/herald-estimate'
 import {
   isShownChange,
   SWAP_WORSE_IDS,
@@ -31,6 +32,7 @@ type Watch = {
 /** By PoB2's name. */
 const WATCHED: Readonly<Record<string, Watch>> = {
   TotalDPS: { what: 'damage', own: true, shown: true },
+  HeraldExplosion: { what: 'damage', own: true, shown: true },
   TotalEHP: { what: 'effectiveLife', shown: true },
   Life: { what: 'life', shown: true },
   EnergyShield: { what: 'shield', shown: true },
@@ -94,6 +96,7 @@ export function worseNumbers(
     const [, group, minion, stat = ''] = /^=(?:(\d+)\.)?(Minion\.)?(\w+)$/.exec(name) ?? []
     const watch = Object.hasOwn(WATCHED, stat) ? WATCHED[stat] : undefined
     const is = after.now[name] ?? 0
+    const isExplosion = stat === 'HeraldExplosion'
     if (
       !watch ||
       is >= (before.floors[name] ?? was) ||
@@ -105,12 +108,12 @@ export function worseNumbers(
     const one: SwapWorse = {
       what: watch.what,
       minion: minion !== undefined,
-      skill: onlyOwn || (watch.own && !minion) ? skill : null,
+      skill: isExplosion ? HERALD_OF_CHAYULA : onlyOwn || (watch.own && !minion) ? skill : null,
       // A resistance or a recovery below zero keeps its sign.
       before: watch.turned ? 0 - was : was,
       after: watch.turned ? 0 - is : is
     }
-    const key = `${one.what}|${one.minion}`
+    const key = `${isExplosion ? stat : one.what}|${one.minion}`
     const other = found.get(key)
     // Several minions share a name here: the one that loses most speaks for them.
     if (isShownChange(one) && (!other || drop(one) > drop(other))) {

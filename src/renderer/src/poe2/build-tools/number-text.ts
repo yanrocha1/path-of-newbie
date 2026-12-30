@@ -5,6 +5,7 @@ import {
   type PathValue,
   type TableNumber
 } from '../../../../shared/poe2/paths'
+import { useExplosionName } from '../build/damage-skill'
 import { useGameWords } from '../game-tip/use-game-words'
 import { useText } from '../i18n/use-text'
 import { TABLE_LOOKS } from './number-names'
@@ -20,6 +21,7 @@ export type NumberText = {
 export function useNumberText(all: readonly PathNumbers[]): NumberText {
   const { t, n } = useText()
   const words = useGameWords()
+  const explosionName = useExplosionName()
   return useMemo(() => {
     const written = (id: TableNumber, value: number): string =>
       `${n(value)}${isPercent(id) ? '%' : ''}`
@@ -43,7 +45,7 @@ export function useNumberText(all: readonly PathNumbers[]): NumberText {
             })
           }
         }
-        return t(TABLE_LOOKS[id][0])
+        return id === 'explosion_dps' ? explosionName : t(TABLE_LOOKS[id][0])
       },
       value: (id, value) =>
         value === null
@@ -54,5 +56,5 @@ export function useNumberText(all: readonly PathNumbers[]): NumberText {
       change: (id, change) =>
         change ? `${change > 0 ? '+' : '−'}${written(id, Math.abs(change))}` : ''
     }
-  }, [all, t, n, words])
+  }, [all, t, n, words, explosionName])
 }

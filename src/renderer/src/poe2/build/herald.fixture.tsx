@@ -30,6 +30,8 @@ const HERALD: NonNullable<Poe2CalculatedStats['offence']['herald']> = {
   stored: 1078.82,
   explosion: 2103.05,
   damagePerSecond: 143.06,
+  attack: 58.8,
+  attackSkill: 'Whirling Assault',
   isShown: true
 }
 const resistance = (value: number) => ({ value, overCap: 0, max: 75 })
@@ -43,7 +45,7 @@ const OF: Record<Kind, readonly [string, number, Partial<Poe2CalculatedStats['of
   beside: [
     'Whirling Assault',
     3742,
-    { herald: { ...HERALD, damagePerSecond: 126.7, isShown: false } }
+    { herald: { ...HERALD, damagePerSecond: 126.7, attack: 3742, isShown: false } }
   ],
   slow: [
     'Herald of Chayula',

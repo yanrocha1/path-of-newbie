@@ -672,6 +672,13 @@ do
 		local each, sum = herald.damagePerSecond or 0, #(output.SkillDPS or {}) > 0 and numOrNil(output.FullDPS) or 0
 		local own = numOrNil(output.CombinedDPS) or 0
 		if own <= 0 then own = numOrNil(output.TotalDPS) or 0 end
+		-- What a change is judged by: all of the attack and all of the explosion. The screens never show the two added.
+		herald.attack, herald.attackSkill = herald.isOwn and herald.sourceDamage or own, herald.source
+		if sum > 0 then
+			herald.attack, herald.attackSkill = sum, output.SkillDPS[1].name
+			for _, one in ipairs(output.SkillDPS) do if one.name ~= herald.attackSkill then herald.attackSkill = nil break end end
+		end
+		herald.both = herald.attack + each
 		herald.isShown = each > (sum > 0 and sum or own) or (herald.isOwn and sum <= 0)
 		if not herald.isShown then return output end
 		for _, name in ipairs(REPLACED) do output[name] = herald.shown[name] end
@@ -684,6 +691,13 @@ do
 	-- The explosion the damage of these numbers is of; nil while it is of the skill itself.
 	function shownHerald(output)
 		return output.HeraldExplosion and output.HeraldExplosion.isShown and output.HeraldExplosion or nil
+	end
+
+	-- Of what the damage a change is judged by is; nil when the person's sum has several skills.
+	function judgedSkill(output, name)
+		local herald = output.HeraldExplosion
+		if not herald then return name end
+		return herald.attackSkill and herald.attackSkill .. " + " .. herald.name or nil
 	end
 
 	local function estimate(calcs, env)
@@ -722,7 +736,7 @@ do
 			decay = decay, increased = source.increased, decayPerHit = source.perHit, hitSet = source.weaponSet,
 			scale = scale, explosionSet = weaponSet, full = full, rest = rest,
 			usualHits = source.hits, usualCycle = usual, hits = hits, cycle = cycle, stored = stored, explosion = explosion,
-			damagePerSecond = perCycle, isOwn = isOwn, replaced = replaced,
+			damagePerSecond = perCycle, isOwn = isOwn, sourceDamage = source.damage, replaced = replaced,
 			shown = {
 				CombinedDPS = perCycle or 0, TotalDPS = perCycle or 0, TotalDotDPS = 0,
 				AverageDamage = explosion, AverageHit = explosion, Speed = cycle and 1 / cycle or nil,
@@ -1821,7 +1835,7 @@ function api_mod_values(jsonPayload)
 			if not done then error(output, 0) end
 			return output
 		end
-		local function damageOf(output) return data.powerStatList.GetFromOutput(output, { stat = "FullDPS" }, true) end
+		local function damageOf(output) return output.HeraldExplosion and output.HeraldExplosion.both or data.powerStatList.GetFromOutput(output, { stat = "FullDPS" }, true) end
 		local bareOutput = outputWith(bare)
 		local bareDamage, bareEhp = damageOf(bareOutput), numOrNil(bareOutput.TotalEHP)
 		-- Quanto do dano some se a nova peca for de outra base, sem a skill desta.
@@ -1875,7 +1889,7 @@ function api_mod_values(jsonPayload)
 			grantedDamage = numOrNil(grantedDamage),
 			level = build.characterLevel or 1,
 			measured = wornOutput.FullDPS ~= nil and "included-skills" or "main-skill",
-			mainSkill = shownHerald(wornOutput) and shownHerald(wornOutput).name or mainSkill and mainSkill.activeEffect.grantedEffect.name or "",
+			mainSkill = judgedSkill(wornOutput, mainSkill and mainSkill.activeEffect.grantedEffect.name or "") or "",
 			keep = keep,
 			wornGain = wornGain,
 			properties = {
@@ -1999,17 +2013,25 @@ local function readOutput(out)
 	local watched = {}
 	watch(watched, out, "")
 	if minion then watch(watched, minion, "Minion.") end
+	-- poe2: the attack and the explosion are watched apart, whichever of them is shown: one may grow while the other falls.
+	-- Also of a change that takes the Herald away, for it to be measured the same way.
+	local herald = not minion and out.HeraldExplosion or nil
+	local worn = state.build and state.build.calcsTab and state.build.calcsTab.mainOutput
+	if herald or not minion and worn and worn.HeraldExplosion then
+		watched.TotalDPS = herald and herald.attack or sum or numOrNil(own.CombinedDPS) or 0
+		watched.HeraldExplosion = herald and numOrNil(herald.damagePerSecond) or 0
+	end
 	return {
 		watched = watched,
 		manaCost = numOrNil(out.ManaCost),
-		damage = sum or numOrNil(own.CombinedDPS) or 0,
+		damage = herald and herald.both or sum or numOrNil(own.CombinedDPS) or 0,
 		-- So os golpes: sangramento, veneno e fogo de varios lacaios nao se somam no mesmo alvo.
-		hits = sum or numOrNil(own.TotalDPS) or 0,
+		hits = herald and herald.both or sum or numOrNil(own.TotalDPS) or 0,
 		minion = minion ~= nil,
 		toughness = numOrNil(out.TotalEHP),
 		minionToughness = minion and numOrNil(minion.TotalEHP) or nil,
 		area = numOrNil(own.AreaOfEffectMod) or numOrNil(out.AreaOfEffectMod),
-		speed = numOrNil(own.Speed),
+		speed = numOrNil(herald and herald.replaced.Speed or own.Speed),
 		-- O que a build pede, mesmo o que nao cabe: `SpiritReserved` para no que a pessoa tem.
 		spiritUsed = (numOrNil(out.Spirit) or 0) - (numOrNil(out.SpiritUnreserved) or 0),
 		spirit = math.max(0, -(numOrNil(out.SpiritUnreserved) or 0)),
@@ -2517,7 +2539,7 @@ function api_node_values(jsonPayload)
 		return {
 			ok = true,
 			measured = measured,
-			mainSkill = shownHerald(wornOutput) and shownHerald(wornOutput).name or env.player.mainSkill and env.player.mainSkill.activeEffect.grantedEffect.name or "",
+			mainSkill = judgedSkill(wornOutput, env.player.mainSkill and env.player.mainSkill.activeEffect.grantedEffect.name or "") or "",
 			minion = wornOutput.Minion ~= nil,
 			-- O arquivo nao diz quantos pontos sobram; este e o maximo do nivel, com todas as missoes.
 			pointsUsed = (build.spec:CountAllocNodes()),
@@ -3287,8 +3309,9 @@ local function planMeter(build)
 	local meter = { measure = measure, measured = measured, counted = counted, worn = measure(), wornOutput = wornOutput, groups = {} }
 	-- De que skill e o dano. Sem nome quando ele soma varias.
 	local main = build.calcsTab.mainEnv.player.mainSkill
-	local herald = shownHerald(wornOutput)
-	if measured == "main-skill" and main then meter.skill = herald and herald.name or main.activeEffect.grantedEffect.name end
+	if measured ~= "all-minions" and (measured == "main-skill" or wornOutput.HeraldExplosion) and main then
+		meter.skill = judgedSkill(wornOutput, main.activeEffect.grantedEffect.name)
+	end
 	local made, madePieces = {}, {}
 	function meter.pieces(plan) return planPieces(build, plan, counted, madePieces) end
 	function meter.wornGroup(index)

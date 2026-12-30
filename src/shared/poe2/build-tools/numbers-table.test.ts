@@ -5,6 +5,7 @@ import type { PathNumbers, TableValues } from '../paths'
 const values = (some: Partial<TableValues> = {}): TableValues => ({
   total_dps: 9983,
   main_skill_dps: 2117,
+  explosion_dps: null,
   life: 1015,
   energy_shield: 1911,
   effective_life: 5049,
@@ -48,7 +49,6 @@ it('gives the conversation the same table the AI reads, also inside JSON', () =>
         draft: 'draft-2',
         penalty: null,
         chaosImmune: true,
-        isEstimate: true,
         // As the app gives them: nothing is missing to whoever takes no chaos damage.
         values: values({ chaos_resistance: null, max_chaos_hit: null }),
         notCounted: ['Ring 1', 'Odd Gem']
@@ -79,4 +79,19 @@ it('has nothing to compare when no number known on both sides changes', () => {
   expect(says({})).toBe(false)
   expect(says({ main_skill_dps: null })).toBe(false)
   expect(says({ life: 1100 })).toBe(true)
+})
+
+it('gives the AI the attack and the explosion apart, and a lost explosion as a loss', () => {
+  const now = path({
+    skill: 'Whirling Assault',
+    values: values({ total_dps: null, main_skill_dps: 180, explosion_dps: 179 })
+  })
+  const then = (main_skill_dps: number, explosion_dps: number | null): PathNumbers =>
+    path({ ...now, values: { ...now.values, main_skill_dps, explosion_dps } })
+  const text = numbersText({ now, options: [then(129, 190), then(200, null)] })
+  expect(text).toContain('main_skill_dps: 180 | 129 (-51) | 200 (+20)')
+  expect(text).toContain('explosion_dps: 179 | 190 (+11) | 0 (-179)')
+  expect(text).toContain('never added to the other damage')
+  // A build without one hears nothing of it.
+  expect(numbersText({ now: path(), options: [path()] })).not.toContain('explosion')
 })

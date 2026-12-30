@@ -60,6 +60,9 @@ function damageSaid(calculated: Poe2CalculatedStats): Record<string, unknown> {
           secondsPerExplosion: round1(herald.cycle),
           decayStored: round0(herald.stored),
           explosionDamage: round0(herald.explosion),
+          attackDamagePerSecond: round0(herald.attack),
+          twoDamages:
+            'the attack and the explosion are two damages: give each its own number, never the two added. A change that raises one and lowers the other is not simply better: say the loss',
           needs: HERALD_NEEDS,
           leavesOut: HERALD_LEAVES_OUT
         }
@@ -69,6 +72,8 @@ function damageSaid(calculated: Poe2CalculatedStats): Record<string, unknown> {
           estimateBeside: {
             of: `the explosion of ${officialGem(beside.name) ?? UNKNOWN_NAME}, smaller than the damage above and not in it: worked out by the app and not checked in the game. Always say it is an estimate`,
             damagePerSecond: round0(beside.damagePerSecond),
+            twoDamages:
+              'a change that raises one of the two and lowers the other is not simply better: say the loss',
             needs: HERALD_NEEDS
           }
         }

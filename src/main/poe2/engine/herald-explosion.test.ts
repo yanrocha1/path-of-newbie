@@ -5,6 +5,8 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import type { HeraldPace, Poe2CalculatedStats } from '../../../shared/poe2/engine'
 import { shownDamageSkill, shownNumbers } from '../../../shared/poe2/engine/shown-numbers'
 import { calculatedNumbersSummary } from '../../../shared/poe2/build/summary-numbers'
+import { reasonsFor } from '../../../shared/poe2/copied-item/copied-reasons'
+import { readCopiedPiece } from './build-copied-piece'
 import { PobEngineController } from './pob-engine-controller'
 import { getPobEngineResourcePaths } from './pob-engine-paths'
 
@@ -128,6 +130,70 @@ describe.runIf(process.platform === 'win32')('the explosion of Herald of Chayula
     )) as { readonly adds: readonly { readonly gain: { readonly damage: number } }[] }
     expect(Math.min(...adds.map(({ gain }) => gain.damage))).toBeGreaterThan(-0.4)
     expect(Math.max(...adds.map(({ gain }) => gain.damage))).toBeGreaterThan(0)
+  }, 60_000)
+
+  it('never calls better a weapon that raises one of the two and takes from the other unsaid', async () => {
+    const lines = (physical: number, chaos: number): readonly string[] => [
+      `Adds ${physical} to ${physical} Physical Damage`,
+      '20% increased Attack Speed',
+      '+3000 to Accuracy Rating',
+      `${chaos}% increased Chaos Damage`
+    ]
+    await measured(build({ mods: ['Adds 249 to 249 Physical Damage', '+3000 to Accuracy Rating'] }))
+    const ATTACK = 'Whirling Assault'
+    const EXPLOSION = 'Herald of Chayula'
+    // The attack does 180 today, and the explosion 179.
+    for (const [physical, chaos, answer, said] of [
+      [1, 60, 'not-better', [[ATTACK, 180, 10]]],
+      [124, 65, 'not-better', [[ATTACK, 180, 70]]],
+      [273, 1, 'not-better', [[EXPLOSION, 179, 128]]],
+      [199, 60, 'not-better', [[ATTACK, 180, 129]]],
+      [
+        500,
+        1,
+        'trade-off',
+        [
+          [ATTACK, 180, 492],
+          [EXPLOSION, 179, 128]
+        ]
+      ],
+      [249, 90, 'better', [[EXPLOSION, 179, 221]]]
+    ] as const) {
+      const raw = [
+        'Item Class: Quarterstaves',
+        'Rarity: Rare',
+        'New Staff',
+        'Gothic Quarterstaff',
+        '--------',
+        'Item Level: 80',
+        '--------',
+        ...lines(physical, chaos)
+      ].join('\n')
+      const { judged, numbers } = await controller.read((send) => readCopiedPiece(send, raw))
+      expect([physical, judged.answer]).toEqual([physical, answer])
+      const { reasons } = reasonsFor(judged, null, numbers, null)
+      expect(
+        reasons.map((one) =>
+          one.is === 'number' ? [one.skill, Math.round(one.before), Math.round(one.after)] : one
+        )
+      ).toEqual(said)
+    }
+  }, 90_000)
+
+  it('gives a point of Decay its worth also to who hits much harder than the explosion', async () => {
+    const strong = ['Adds 2000 to 3000 Physical Damage']
+    await measured(build({ mods: strong }))
+    const { removes } = (await controller.read((send) =>
+      send({ op: 'nodeValues', params: {} as never })
+    )) as {
+      readonly removes: readonly {
+        readonly name: string
+        readonly gain: { readonly damage: number }
+      }[]
+    }
+    const decay = removes.filter(({ name }) => name === 'Decay')
+    expect(decay).not.toHaveLength(0)
+    expect(decay.every(({ gain }) => gain.damage < -0.001 && gain.damage > -0.05)).toBe(true)
   }, 60_000)
 
   it('says the same of every build opened after the first, also in a sum the person chose', async () => {

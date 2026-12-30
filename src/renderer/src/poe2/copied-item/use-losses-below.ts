@@ -13,7 +13,11 @@ export function useLossesBelow(result: unknown): {
   const [below, setBelow] = useState(0)
   const [isAll, setIsAll] = useState(false)
   const count = useCallback(() => {
-    const end = (list.current?.getBoundingClientRect().bottom ?? 0) + 1
+    const box = list.current
+    const isMore = box !== null && box.scrollHeight - box.clientHeight - box.scrollTop > 1
+    // Where the end fades out, the words are there and are not read.
+    const fades = isMore ? Number.parseFloat(getComputedStyle(box).scrollPaddingBottom) || 0 : 0
+    const end = (box?.getBoundingClientRect().bottom ?? 0) + 1 - fades
     // The words, for the space under them may go and they are still read.
     const words = list.current?.querySelectorAll('li[data-change="loss"] > :last-child') ?? []
     const unseen = [...words].filter(

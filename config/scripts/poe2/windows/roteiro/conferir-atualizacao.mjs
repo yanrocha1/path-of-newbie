@@ -35,10 +35,16 @@ await passo(
       await ate(60, () => naJanela(`return !!document.querySelector('.po-bar')`)),
       'a tela do app não apareceu'
     )
+    // Quem já usava o app vê a tela Bom saber uma vez; ela usa o desenho do primeiro uso, e não é ele.
+    const noPasso = () => naJanela(`return document.querySelector('.setup')?.dataset.step ?? null`)
     conferir(
-      !(await naJanela(`return !!document.querySelector('.setup')`)),
-      'o primeiro uso voltou'
+      await ate(30, async () => (await noPasso()) !== null),
+      'a tela Bom saber não apareceu para quem atualizou'
     )
+    conferir((await noPasso()) === 'told', 'o primeiro uso voltou')
+    await foto('atualizado-bom-saber')
+    await naJanela(`await click('dialog[open] .setup footer button', /^Entendi/); await wait(1500)`)
+    conferir((await noPasso()) === null, 'a tela Bom saber não saiu, ou o primeiro uso voltou')
     await eu.limpar()
     await foto('atualizado')
     conferir((await daPagina(/^Sobre/)).includes(VERSAO), 'a versão nova não aparece em Sobre')

@@ -27,6 +27,7 @@ import { answerAiInAtlas } from '../atlas/answer-ai'
 import { keepAiToldOfAtlas } from '../atlas/tell-atlas'
 import { keepAiToldOfGems } from '../gem-order/tell-gems'
 import { watchVersion } from '../app-version/version-store'
+import { watchCount } from '../count/count-store'
 import { useLive, watchLive } from '../live/live-store'
 import { watchCopiedList } from '../copied-list/copied-list-store'
 import { watchLastValues } from '../last-values/last-values-store'
@@ -334,6 +335,7 @@ export function Poe2Shell(): React.JSX.Element {
   useEffect(() => watchShopping(), [])
   useEffect(() => watchLeveling(), [])
   useEffect(() => watchVersion(), [])
+  useEffect(() => watchCount(), [])
   useEffect(() => keepPlayingTold(), [])
   useEffect(() => watchOwnPieces(), [])
   useEffect(() => watchBrought(), [])

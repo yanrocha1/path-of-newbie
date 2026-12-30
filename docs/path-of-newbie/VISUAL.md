@@ -709,6 +709,18 @@ Sete símbolos ganham um gesto próprio: vida, escudo, mana, Spirit, dano, resis
 - Últimos avisos fica atrás do sino, com as ferramentas de Jogando, e em Ajustes, Avisos: no máximo doze, hora à direita, a linha inteira é o botão. O sino não conta nem pisca.
 - O lembrete dos vendedores tem "Não lembrar mais" no próprio aviso e a mesma chave em Ajustes, Avisos.
 
+## Contagem de uso
+
+- **Primeiro uso:** a última tela mostra a chave já ligada e, em no máximo três linhas, o que sai e que nome e conversa nunca vão. Desligar é ali mesmo. Só conta como visto com 90% do quadro à vista; quem não viu recebe o aviso depois (`tests/poe2-room/count-first-run.spec.ts`).
+- **Quem já usava o app** vê um aviso com Entendi e Desligar. Dobrado numa linha ele ainda não foi lido, e nada sai até a pessoa abrir.
+- **Ajustes, Dados e limpeza** tem a mesma chave, logo depois de Neste PC. O texto inteiro mora aqui. Desligada, a linha diz que nada sai e que o número foi apagado; se o PC não guardou, diz isso e oferece tentar de novo.
+- Numa cópia que não conta, nada disso aparece. As provas estão em `count/Count.fixture.tsx`.
+
+![Aviso](visual/contagem/aviso.webp)
+![Primeiro uso](visual/contagem/primeiro-uso.webp)
+![Ajustes, ligada](visual/contagem/ajustes.webp)
+![Ajustes, desligada](visual/contagem/ajustes-desligada.webp)
+
 ## Minhas builds
 
 - Um cartão por build, com a arte da classe dela. A que está nas telas é a única grande e ocupa a linha inteira; as outras ficam em colunas menores.

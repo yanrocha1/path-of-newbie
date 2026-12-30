@@ -5,6 +5,7 @@ import type { AiAccessState } from '../../../../shared/poe2/ai-access'
 import { NO_API_KEYS } from '../../../../shared/poe2/api-keys/api-keys'
 import type { VersionState } from '../../../../shared/poe2/app-version'
 import type { Poe2BuildImportResult } from '../../../../shared/poe2/build/build-ipc'
+import type { CountState } from '../../../../shared/poe2/count'
 import { NO_VALUES, type CopiedItemState } from '../../../../shared/poe2/copied-item'
 import type { Poe2PhaseCalculationResult } from '../../../../shared/poe2/engine/engine-ipc'
 import type { FollowState } from '../../../../shared/poe2/followed-build'
@@ -48,6 +49,7 @@ const noVersion: VersionState = {
   opened: false,
   update: { kind: 'idle' }
 }
+const noCount: CountState = { isHere: false, on: true, notice: false }
 const noCopy: CopiedItemState = { on: false, broken: false, card: null }
 const noFiles: GameFilesState = { mode: 'off', gameFolders: [], folders: [], askedBy: null }
 const noAccess: AiAccessState = { newChatMode: 'ask', fullAccessTold: false, freeModelTold: false }
@@ -139,6 +141,13 @@ const QUIET: Main = {
     dismiss: nothing,
     onChanged: never,
     onWanted: never
+  },
+  poe2Count: {
+    get: async () => noCount,
+    setOn: async (on) => ({ ...noCount, on }),
+    shown: nothing,
+    close: nothing,
+    onChanged: never
   },
   poe2Engine: {
     getCalculated: async () => notCalculated,

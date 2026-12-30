@@ -26,7 +26,7 @@ vi.mock('../../poe2/game-pictures/game-pictures-ipc', () => ({ registerPoe2GameP
 vi.mock('../../poe2/live/live-ipc', () => ({ registerPoe2Live: () => ({ copied: {} }) }))
 vi.mock('../../poe2/live/piece-wishes-ipc', () => ({ registerPieceWishes: vi.fn() }))
 vi.mock('../../poe2/session-help/session-help-ipc', () => ({ registerPoe2SessionHelp: vi.fn() }))
-vi.mock('../../poe2/app-version/version-ipc', () => ({ registerPoe2Version: vi.fn() }))
+vi.mock('../../poe2/register-this-copy', () => ({ registerPoe2ThisCopy: vi.fn() }))
 vi.mock('../bun-aot-runtime', () => ({ registerBunAotRuntimeHandlers: vi.fn() }))
 vi.mock('../wsl/wsl-host-service-availability', () => ({
   canCreateWslHostService: vi.fn(() => false)

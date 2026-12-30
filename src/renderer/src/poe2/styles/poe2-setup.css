@@ -141,7 +141,11 @@
   .setup-body:has(> .beside-guide) {
     width: 100%;
   }
-  .setup-body > .po-settings {
+  .setup-body > .setup-count {
+    width: 100%;
+  }
+  .setup-body > .po-settings,
+  .setup-count > .po-settings {
     width: 100%;
     margin-top: 0;
   }

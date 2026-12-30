@@ -152,6 +152,7 @@ export const SETTINGS_GROUPS: readonly {
         icon: Database,
         rows: [
           'dataFolder',
+          'setCount',
           'removeBuild',
           'forgetMe',
           'deleteChats',
@@ -192,6 +193,7 @@ const OTHER_WORDS: Partial<Record<TextKey, TextKey>> = {
   setAccounts: 'findAccounts',
   suggestNext: 'findSuggest',
   notebook: 'findNotebook',
+  setCount: 'findCount',
   forgetMe: 'findForget',
   deleteChats: 'findDelete',
   accessNewChats: 'findAccess',

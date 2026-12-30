@@ -18,6 +18,7 @@ import { POE2_SWAP_CHANNELS } from './swap'
 import { POE2_COPIED_ITEM_REQUESTS } from './copied-item'
 import { POE2_PRICES_CHANNELS } from './prices'
 import { POE2_VERSION_REQUESTS } from './app-version'
+import { POE2_COUNT_CHANNELS } from './count'
 import { POE2_LIVE_HANDLED } from './live'
 import { POE2_TO_GAME_CHANNELS } from './to-game'
 import { POE2_SESSION_HELP_REQUESTS } from './session-help'
@@ -85,6 +86,8 @@ export const POE2_ALLOWED_IPC_HANDLE_CHANNELS: ReadonlySet<string> = new Set([
   // main/poe2/app-version/version-ipc.ts: `setOn` takes one yes or no, `step` one of
   // three words, and the others nothing.
   ...POE2_VERSION_REQUESTS,
+  // main/poe2/count/count-ipc.ts: `setOn` takes one yes or no, and the others nothing.
+  ...requests(POE2_COUNT_CHANNELS),
   // main/poe2/build/build-ipc.ts: `get` and `readNow` take nothing, `setOn` one yes or no, `take`
   // and `keep` the id of the news main itself told, of at most 80 letters.
   ...POE2_FOLLOW_REQUESTS,

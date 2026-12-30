@@ -15,6 +15,7 @@ import { useBuild } from '../../build/current-build'
 import { deleteChats } from '../../chat/delete-chat'
 import { useKeptChats } from '../../chat/kept-chats'
 import { hasDrafts } from '../../chat/unsent-drafts'
+import { CountSetting } from '../../count/CountSetting'
 import { useDocuments } from '../../documents/documents-store'
 import { useText, type TextKey } from '../../i18n/use-text'
 import { updatePreferences, usePoe2Preferences } from '../../preferences/preferences-store'
@@ -139,6 +140,7 @@ export function DataPage(): React.JSX.Element {
       <SettingGroup title={t('dataHere')} about={t('dataHereText')}>
         <DataFolder />
       </SettingGroup>
+      <CountSetting />
       <SettingGroup title={t('dataClean')} about={t('dataCleanText')}>
         <SettingRow
           symbol={Trash2}

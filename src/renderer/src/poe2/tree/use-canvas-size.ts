@@ -1,4 +1,5 @@
 import { useLayoutEffect, useState } from 'react'
+import { letGo } from './let-go'
 import type { Size } from './tree-camera'
 
 export function useCanvasSize(ref: React.RefObject<HTMLCanvasElement | null>): Size | null {
@@ -18,7 +19,10 @@ export function useCanvasSize(ref: React.RefObject<HTMLCanvasElement | null>): S
     measure()
     const observer = new ResizeObserver(measure)
     observer.observe(canvas)
-    return () => observer.disconnect()
+    return () => {
+      observer.disconnect()
+      letGo(canvas)
+    }
   }, [ref])
   return size
 }

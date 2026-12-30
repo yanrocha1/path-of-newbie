@@ -137,9 +137,7 @@ it('does not take the last character played for the new one of the build', () =>
   expect(screen.queryByRole('button', { name: t('besideBring') })).toBeNull()
 })
 
-it('says that the value is looked for outside this PC, also to who had chosen the rest', async () => {
-  const setSite = vi.fn(async (asksSite: boolean) => ({ ...COPIED, asksSite }))
-  Object.assign(window.api.poe2CopiedItem, { setAsksSite: setSite })
+it('says that the value is looked for outside this PC, only to who was not told of the rest', () => {
   const site = { asksSite: true, siteUntold: true }
   useCopiedItem.setState({ state: { ...COPIED, ...site, untold: true } })
   render(<PlayBesideNotice />)
@@ -148,11 +146,5 @@ it('says that the value is looked for outside this PC, also to who had chosen th
     useLive.setState({ state: FOUND })
     useCopiedItem.setState({ state: { ...COPIED, ...site } })
   })
-  expect(document.body.textContent).toContain(`${t('besideSiteOnly')} ${t('besideSettings')}.`)
-  await press(t('changedOk'))
-  expect(setSite).toHaveBeenCalledExactlyOnceWith(true)
-  expect(screen.queryByRole('button')).toBeNull()
-  // Off, nothing is looked for: there is nothing to say.
-  act(() => useCopiedItem.setState({ state: { ...COPIED, on: false, ...site } }))
   expect(screen.queryByRole('button')).toBeNull()
 })

@@ -6,7 +6,7 @@ import { useText } from '../i18n/use-text'
 import { sayPrice, sayWorth, shortValue, valueToShow } from '../prices/price-words'
 import { Ember } from '../shell/Ember'
 import { Icon } from '../shell/Icon'
-import { Drawing } from './CopiedItem'
+import { asAdjusted, isOfBetter, Drawing } from './CopiedItem'
 import { askOfCopied, closeCopied } from './copied-item-store'
 import { sayCard } from './kept-words'
 import { useItemArrives } from './use-item-arrives'
@@ -26,11 +26,21 @@ function Value(props: {
   texts: Poe2Texts
   isBare: boolean
 }): React.JSX.Element | null {
-  const { card, texts, isBare } = props
+  const { texts, isBare } = props
+  const card = asAdjusted(props.card)
   const { t } = texts
   const value = (isBare ? bareValue : shortValue)(card, texts)
   if (value) {
-    return <b className="copied-value">{value}</b>
+    return (
+      <b className="copied-value">
+        {value}
+        {props.card.adjusted?.found ? (
+          <small className="copied-mine">
+            {t(isOfBetter(props.card) ? 'adjustBetterShort' : 'adjustMineShort')}
+          </small>
+        ) : null}
+      </b>
+    )
   }
   const { worth } = card
   if (worth?.is === 'looking' || worth?.is === 'queued') {

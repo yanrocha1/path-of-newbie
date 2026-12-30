@@ -545,12 +545,15 @@ it('only an installed app asks the real site, and a hidden test copy asks nobody
   expect(tradeSiteAddress(false, { ORCA_BACKGROUND_LAUNCH: '1' })).toBeNull()
 })
 
-it('the choice is nobody’s at first, is kept, and a damaged file counts as off', async () => {
-  expect(await readAsksSite(folder)).toBeNull()
-  await saveAsksSite(folder, false)
-  expect(await readAsksSite(folder)).toBe(false)
-  await saveAsksSite(folder, true)
-  expect(await readAsksSite(folder)).toBe(true)
+it('the choice is on and untold at first, is kept, and a damaged file counts as off', async () => {
+  expect(await readAsksSite(folder)).toEqual({ on: true, told: 'no' })
+  await saveAsksSite(folder, { on: false, told: 'closed' })
+  expect(await readAsksSite(folder)).toEqual({ on: false, told: 'closed' })
+  await saveAsksSite(folder, { on: true, told: 'shown' })
+  expect(await readAsksSite(folder)).toEqual({ on: true, told: 'shown' })
+  // Kept before there was a notice: the choice stays, and the person is told once.
+  await writeFile(join(folder, 'poe2-trade-site.json'), '{"on":false}')
+  expect(await readAsksSite(folder)).toEqual({ on: false, told: 'no' })
   await writeFile(join(folder, 'poe2-trade-site.json'), '{')
-  expect(await readAsksSite(folder)).toBe(false)
+  expect(await readAsksSite(folder)).toEqual({ on: false, told: 'no' })
 })

@@ -13,7 +13,7 @@ import type { ItemPrice } from '../../../shared/poe2/prices'
 import type { Paid } from '../../../shared/poe2/shopping/paid-for'
 import type { OtherBuilds } from '../live/other-builds'
 import type { Righted } from '../live/worn-places'
-import { askingWorth, type CloserOf, type WorthOf } from './asking-worth'
+import { askingWorth, type AdjustedOf, type CloserOf, type WorthOf } from './asking-worth'
 import type { Standing } from './copied-list-desk'
 import { NOTHING, type JudgedCopy } from './copied-result'
 import { firstCard } from './first-card'
@@ -43,6 +43,7 @@ export function createCopiedItemDesk(outside: {
   readonly priceOfStack?: (text: string) => ItemPrice | null
   readonly worthOf?: WorthOf
   readonly closerOf?: CloserOf
+  readonly adjustedOf?: AdjustedOf
   /** What the person paid for it, when the app knows. */
   readonly paidFor?: (text: string) => Promise<Paid | null>
   /** Whether what any item is worth is looked for. */
@@ -71,6 +72,7 @@ export function createCopiedItemDesk(outside: {
   let work: AbortController | null = null
   /** Grows with each copy, so an earlier one still being read is let go. */
   let copies = 0
+  let askHeld: (() => void) | null = null
   /** The text copied last, and when its card is there. */
   let last: { readonly text: string; readonly ready: Promise<unknown> } | null = null
   /** The game wrote whether the character of that moment can use the item: later, another may be in
@@ -178,6 +180,7 @@ export function createCopiedItemDesk(outside: {
   const worth = askingWorth({
     of: outside.worthOf,
     closer: outside.closerOf,
+    adjusted: outside.adjustedOf,
     card: () => card,
     show
   })
@@ -188,7 +191,7 @@ export function createCopiedItemDesk(outside: {
     work = null
     worth.stop()
     copies += 1
-    last = null
+    last = askHeld = null
     if (card) {
       show(null)
     }
@@ -210,6 +213,7 @@ export function createCopiedItemDesk(outside: {
     const start = (english: ItemInEnglish, said: CopiedHead): void => {
       const of = { alone, english, said, isFromGame }
       const next = firstCard(outside, of)
+      askHeld = () => worth.askHeld(next.id, firstCard(outside, of).asksWorth)
       tellsWho = isFromGame && !next.about
       if (isFromGame && !next.about) {
         outside.taken?.(next)
@@ -294,7 +298,10 @@ export function createCopiedItemDesk(outside: {
     wearing,
     /** The person no longer wants the trade site asked. */
     forgetWorth: worth.forget,
+    askHeld: () => askHeld?.(),
     checkCloser: worth.check,
+    adjust: worth.adjust,
+    dropAdjusted: worth.dropAdjusted,
     /** What was said is of the build that was there. */
     buildChanged(hasBuild: boolean): void {
       if (card && hasBuild) {

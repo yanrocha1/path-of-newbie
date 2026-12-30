@@ -54,8 +54,6 @@ export const enLive: Record<keyof typeof ptLive, string> = {
     'It stays on this PC, the AI only gets it when you ask something, and you can turn it off in',
   besideSite:
     'Only searches on the official trade site leave it: for what the copied item is worth, and for an item you ask the AI for.',
-  besideSiteOnly:
-    'When you copy an item, the app now looks up its value on the official trade site. You can turn it off in',
   besideSettings: 'Settings',
   besideOn: 'Turned on',
   besideFound: 'Found you: {character}.',

@@ -24,6 +24,13 @@ export function wordingOf(said: readonly string[], shown: readonly string[]): It
   )
 }
 
+/** The same of lines on their own. */
+export const linesInItsWords = (
+  lines: readonly string[],
+  wording: ItemWording = {}
+): readonly string[] =>
+  lines.map((line) => (Object.hasOwn(wording, bare(line)) ? wording[bare(line)]! : line))
+
 /** What the value says of the item's lines, in the language the item was copied in. */
 export function inItsWords<T extends CopiedWorth>(worth: T, wording: ItemWording = {}): T {
   if ((worth.is !== 'range' && worth.is !== 'unsure') || !worth.lacks) {

@@ -16,6 +16,10 @@
   width: calc(var(--poe2-unit) * 3.5);
   height: calc(var(--poe2-unit) * 3.5);
 }
+/* Under the button that closes it there is room for the whole of it. */
+.poe2 main:not(:has(.bd-compare)) .copied-brief .copied-name > small + small {
+  margin-right: calc((var(--poe2-press) + var(--poe2-space-1)) * -1);
+}
 /* The value comes later than the verdict, into a line that is already there. */
 .poe2 .copied-brief .value-line {
   min-height: 1.4em;

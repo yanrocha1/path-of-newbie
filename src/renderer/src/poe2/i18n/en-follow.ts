@@ -11,6 +11,10 @@ export const enFollow: Record<keyof typeof ptFollow, string> = {
   followDamaged:
     'The file {file} is incomplete or is not a Path of Exile 2 build. The build here stays as it was.',
   followNotSaved: 'The new build could not be kept on this PC. The build here stays as it was.',
+  followBeside:
+    'The file {file} has another build now, and it is on the screen. Yours, {build}, is kept whole.',
+  followNoRoom:
+    'The file {file} has another build now, but you already have 20. Remove one from the list to bring it in. The build here stays as it was.',
   followTryAgain: 'Try again',
   followClose: 'Close notice',
 

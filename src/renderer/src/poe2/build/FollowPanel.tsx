@@ -1,4 +1,5 @@
-import { useContext, useEffect } from 'react'
+import { useContext, useEffect, useState } from 'react'
+import type { Poe2KeptBuild } from '../../../../shared/poe2/build'
 import type { FollowNews, FollowTrouble, MissingSwap } from '../../../../shared/poe2/followed-build'
 import { useText, type TextKey } from '../i18n/use-text'
 import { usePathInUse } from '../paths/path-store'
@@ -7,6 +8,7 @@ import { usePoe2Preferences } from '../preferences/preferences-store'
 import { Icon, type IconName } from '../shell/Icon'
 import { NoticeShown } from '../shell/notice-shown'
 import { useIsAnswering } from '../windows/shown-chat'
+import { forgetImportError, switchToBuild } from './current-build'
 import {
   closeFollowNotice,
   keepMine,
@@ -14,6 +16,7 @@ import {
   useFollowed,
   type BuildUpdated
 } from './followed-build'
+import { useKeptBuilds } from './kept-builds'
 
 export const TROUBLE_TEXT: Readonly<Record<FollowTrouble, TextKey>> = {
   gone: 'followGone',
@@ -25,12 +28,13 @@ const SHOWN_SWAPS = 4
 /** Long enough to be read once, and longer when a plan has to be asked for again. */
 const readingTime = ({ plan, isBack }: BuildUpdated): number => (plan || isBack ? 60_000 : 12_000)
 
-/** Gone by itself, but only after the person was here to read it: they save in another program. */
+/** Gone by itself, but only after the person was here to read it: they save in another program. The way
+ *  back to another build stays until they close it. */
 function useUpdatedWhileNew(): BuildUpdated | null {
   const updated = useFollowed((all) => all.updated)
   const onScreen = useContext(NoticeShown)
   useEffect(() => {
-    if (!updated || !onScreen) {
+    if (!updated || updated.before !== null || !onScreen) {
       return
     }
     let timer: ReturnType<typeof setTimeout> | undefined
@@ -159,12 +163,41 @@ function Line(props: {
   )
 }
 
+/** The file had another build: both are kept, and the one before is a press away. */
+function CameBeside({ file, before }: { file: string; before: Poe2KeptBuild }): React.JSX.Element {
+  const { t } = useText()
+  const [failed, setFailed] = useState(false)
+  const answering = useIsAnswering()
+  const build = before.label || before.name
+  const goBack = async (): Promise<void> => {
+    if (await switchToBuild(before.id)) {
+      closeFollowNotice()
+    } else {
+      forgetImportError()
+      setFailed(true)
+    }
+  }
+  return (
+    <Line
+      icon={failed ? 'alert' : 'build'}
+      warning={failed}
+      words={t(failed ? 'switchFailed' : 'followBeside', { file, build })}
+      action={
+        answering ? undefined : { label: t('placeBack', { build }), run: () => void goBack() }
+      }
+      onClose={closeFollowNotice}
+    />
+  )
+}
+
 /** What the followed file did, in one line; or the choice only the person can make. */
 export function FollowPanel(): React.JSX.Element | null {
   const state = useFollowed((all) => all.state)
   const closed = useFollowed((all) => all.closed)
   const failed = useFollowed((all) => all.failed)
+  const isFull = useFollowed((all) => all.isFull)
   const updated = useUpdatedWhileNew()
+  const before = useKeptBuilds(({ kept }) => kept.find(({ id }) => id === updated?.before))
   const answering = useIsAnswering()
   const text = useText()
   const { t } = text
@@ -184,7 +217,7 @@ export function FollowPanel(): React.JSX.Element | null {
       <Line
         icon="alert"
         warning
-        words={t('followNotSaved')}
+        words={t(isFull ? 'followNoRoom' : 'followNotSaved', { file })}
         action={{ label: t('followTryAgain'), run }}
       />
     )
@@ -195,6 +228,9 @@ export function FollowPanel(): React.JSX.Element | null {
   if (trouble && trouble !== closed) {
     const words = t(TROUBLE_TEXT[trouble], { file })
     return <Line icon="alert" warning words={words} onClose={closeFollowNotice} />
+  }
+  if (before && !before.current) {
+    return <CameBeside key={before.id} file={file} before={before} />
   }
   return updated ? (
     <Line

@@ -1,6 +1,7 @@
 import {
   mkdir,
   mkdtemp,
+  readdir,
   readFile,
   rename,
   rm,
@@ -12,6 +13,7 @@ import {
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { MOST_KEPT_BUILDS } from '../../../shared/poe2/build'
 import type { FollowState } from '../../../shared/poe2/followed-build'
 import type { SwapRequest } from '../../../shared/poe2/swap'
 import { SwapDesk } from '../swap/swap-desk'
@@ -253,6 +255,113 @@ describe('the file is saved', () => {
     await news()
     await writeFile(file, PRETEND_XML)
     await until((state) => state.news === null)
+  })
+})
+
+describe('the file has another build now', () => {
+  const TITAN = level(60)
+    .replace('className="Witch"', 'className="Warrior"')
+    .replace('"Lich"', '"Titan"')
+  type Kept = { level: number | null; label: string; current: boolean }
+  const kept = async (): Promise<Kept[]> =>
+    (await store.listKept()).map((one) => ({
+      level: one.level,
+      label: one.label || one.name,
+      current: one.current
+    }))
+  /** All that is on the disk of the one build here, but what it follows. */
+  const filesOf = async (folder: string): Promise<Record<string, string>> => {
+    const names = (await readdir(folder, { recursive: true })).filter(
+      (name) =>
+        name.endsWith('.json') &&
+        !name.endsWith(POE2_FOLLOW_FILE) &&
+        !name.endsWith('poe2-builds.json')
+    )
+    return Object.fromEntries(
+      await Promise.all(
+        names.map(async (name) => [name, await readFile(path.join(folder, name), 'utf8')])
+      )
+    )
+  }
+
+  it('brings it beside, and the one here stays whole with its accepted swaps', async () => {
+    await bring()
+    await accept(RING_SWAP)
+    const mine = (await store.listKept())[0]!
+    await store.edits.rename(mine.id, 'Minha')
+    const before = await store.getSaved()
+    const files = await filesOf(data)
+    expect(Object.keys(files)).toContain(POE2_SWAPS_FILE)
+    await writeFile(file, TITAN)
+    const { id, ask, isOther } = await news()
+    expect([ask, isOther, await levelNow()]).toEqual([null, true, 42])
+    expect(await follower.take(id)).toBe('done')
+    expect(await levelNow()).toBe(60)
+    expect(await kept()).toMatchObject([
+      { level: 60, current: true },
+      { level: 42, label: 'Minha' }
+    ])
+    await store.use(mine.id)
+    expect(await store.getSaved()).toEqual(before)
+    expect(await filesOf(data)).toMatchObject(files)
+    expect(await desk.undo(RING_SWAP.id)).toMatchObject({ status: 'undone' })
+  })
+
+  it('goes on in the new one however many times it is saved, and lets the old one go', async () => {
+    await bring()
+    const mine = (await store.listKept())[0]!.id
+    await writeFile(file, TITAN)
+    await follower.take((await news()).id)
+    for (const at of [61, 62, 63]) {
+      await writeFile(file, TITAN.replace('level="60"', `level="${at}"`))
+      const found = await news()
+      expect(found.isOther).toBe(false)
+      expect(await follower.take(found.id)).toBe('done')
+    }
+    expect((await kept()).map((one) => one.level)).toEqual([63, 42])
+    await store.use(mine)
+    await until((state) => state.file === null)
+    await writeFile(file, TITAN.replace('level="60"', 'level="64"'))
+    reopen()
+    await pause()
+    expect(follower.state()).toMatchObject({ file: null, news: null })
+    expect((await kept()).map((one) => one.level)).toEqual([42, 63])
+  })
+
+  it('finds the one it already kept when the file goes back to it', async () => {
+    await bring()
+    for (const xml of [TITAN, PRETEND_XML, TITAN]) {
+      await writeFile(file, xml)
+      expect(await follower.take((await news()).id)).toBe('done')
+    }
+    expect((await kept()).map((one) => one.level)).toEqual([60, 42])
+  })
+
+  it('does so too when it was saved with the app closed', async () => {
+    await bring()
+    follower.close()
+    await follower.get()
+    await writeFile(file, TITAN)
+    open()
+    const found = await news()
+    expect(found.isOther).toBe(true)
+    await follower.take(found.id)
+    expect((await kept()).map((one) => one.level)).toEqual([60, 42])
+  })
+
+  it('changes nothing when the list has no room for it', async () => {
+    await bring()
+    const mine = (await store.listKept())[0]!.id
+    for (let at = 1; at < MOST_KEPT_BUILDS; at += 1) {
+      await store.importText(level(at), `Other ${at}.xml`)
+    }
+    await store.use(mine)
+    await until((state) => state.file !== null)
+    await writeFile(file, TITAN)
+    expect(await follower.take((await news()).id)).toBe('no-room')
+    expect(await levelNow()).toBe(42)
+    expect(await store.listKept()).toHaveLength(MOST_KEPT_BUILDS)
+    expect(follower.state()).toMatchObject({ file: 'Minha Lich.xml', news: { isOther: true } })
   })
 })
 

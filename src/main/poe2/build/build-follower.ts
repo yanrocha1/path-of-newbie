@@ -5,6 +5,7 @@ import type {
   FollowTrouble,
   NotFollowed
 } from '../../../shared/poe2/followed-build'
+import { bringIn } from './bring-in'
 import {
   readFollow,
   saveChoice,
@@ -94,17 +95,20 @@ export class BuildFollower {
       if (why === 'planner' || (await this.disk.isElsewhere(place))) {
         return this.leave(build, why)
       }
-      const of = build.source.importedAt
-      await this.goToBuild()
-      if ((await this.parts.store.getCurrent())?.source.importedAt !== of) {
-        return
-      }
-      this.goOnWith(newlyFollowed(place, of, contentKey(xml)))
-      this.here = await this.current()
-      // Not kept, it is still followed until the app closes.
-      await this.keepState().catch(warn)
-      this.looking.wake(0)
+      return this.begin(place, build, contentKey(xml))
     })
+  }
+
+  private async begin(place: string, { source }: Poe2Build, content: string): Promise<void> {
+    await this.goToBuild()
+    if ((await this.parts.store.getCurrent())?.source.importedAt !== source.importedAt) {
+      return
+    }
+    this.goOnWith(newlyFollowed(place, source.importedAt, content))
+    this.here = await this.current()
+    // Not kept, it is still followed until the app closes.
+    await this.keepState().catch(warn)
+    this.looking.wake(0)
   }
 
   /** The build just imported came from a file the app cannot look at again. */
@@ -169,20 +173,17 @@ export class BuildFollower {
       if (pending?.news.id !== id || !followed) {
         return 'stale'
       }
-      try {
-        if (!(await this.parts.store.saveOver(pending.over, pending.build, pending.xml))) {
-          return 'stale'
-        }
+      const { taken, beside } = await bringIn(this.parts.store, pending, followed.place)
+      if (beside) {
+        await this.begin(followed.place, beside, pending.content)
+      } else if (taken === 'done') {
         // Only now: closed before this, the app finds the news again.
         this.followed = cameIn(followed, pending.content)
         this.here = pending
         this.pending = null
         await this.keepState().catch(warn)
-        return 'done'
-      } catch (error) {
-        warn(error)
-        return 'not-saved'
       }
+      return taken
     })
   }
 

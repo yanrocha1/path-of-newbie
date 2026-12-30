@@ -13,6 +13,7 @@ import { NoticeShown } from '../shell/notice-shown'
 import { useSwaps, type ShownSwap } from '../swap/swap-store'
 import { useBuild } from './current-build'
 import { useFollowed } from './followed-build'
+import { useKeptBuilds } from './kept-builds'
 
 const chat = vi.hoisted(() => ({ answering: false }))
 vi.mock('../windows/shown-chat', () => ({ useIsAnswering: () => chat.answering }))
@@ -38,7 +39,14 @@ const news = (
   more: Partial<FollowNews> = {}
 ): FollowState => ({
   ...STILL,
-  news: { id, missing, ask: missing.length > 0 ? 'swaps' : null, isBack: false, ...more }
+  news: {
+    id,
+    missing,
+    ask: missing.length > 0 ? 'swaps' : null,
+    isBack: false,
+    isOther: false,
+    ...more
+  }
 })
 
 let tell: (state: FollowState) => void
@@ -137,7 +145,14 @@ beforeEach(async () => {
       }
     }
   })
-  useFollowed.setState({ state: null, updated: null, closed: null, busy: false, failed: false })
+  useFollowed.setState({
+    state: null,
+    updated: null,
+    closed: null,
+    busy: false,
+    failed: false,
+    isFull: false
+  })
   useBuild.setState({ build: null, loaded: true, reading: false })
   usePoe2Preferences.setState({ character: 'build', build: 'one', language: 'pt' })
   usePlans.setState({}, true)
@@ -292,6 +307,43 @@ it.each([
   expect(screen.getByText(words(key))).toBeTruthy()
   expect(screen.getByText(pt.followTakeWhole)).toBeTruthy()
   expect(screen.queryByRole('list')).toBeNull()
+})
+
+it('says that another build came beside, and gives the way back until it is closed', async () => {
+  const [mine, titan] = [saved('Old Belt'), saved('New Belt')]
+  const other = { ...titan, source: { ...titan.source, importedAt: '2026-01-02T09:00:00.000Z' } }
+  const useKept = vi.fn(async () => ({ ok: true, build: mine }))
+  Object.assign(window.api, {
+    poe2Build: { getCurrent: async () => other, useKept, keepStage: async () => {} }
+  })
+  const kept = (current: string) =>
+    ['old', 'new'].map((id) => ({
+      id,
+      name: id,
+      label: id === 'old' ? 'Minha' : '',
+      current: id === current,
+      stage: null,
+      owner: { exact: [] }
+    })) as never
+  useKeptBuilds.setState({ kept: kept('old') })
+  useBuild.setState({ build: mine, selection: savedSelection(mine), loaded: true })
+  render(<App />)
+  await pass(0)
+  await say(news('n1', [], { isOther: true }))
+  await pass(500)
+  act(() => useKeptBuilds.setState({ kept: kept('new') }))
+  await say(STILL)
+  await pass(600_000)
+  // Saved again as itself, the way back is still to the one before.
+  await say(news('n2'))
+  await pass(500)
+  await say(STILL)
+  expect(screen.getByText(/ficou guardada inteira/)).toBeTruthy()
+  fireEvent.click(screen.getByRole('button', { name: 'Voltar para Minha' }))
+  await pass(0)
+  expect(useKept).toHaveBeenCalledExactlyOnceWith('old')
+  expect(useBuild.getState().build).toBe(mine)
+  expect(screen.queryByText(/ficou guardada inteira/)).toBeNull()
 })
 
 it('says that a swap undone here came back', async () => {

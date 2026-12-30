@@ -4,6 +4,7 @@ import type { Poe2Build } from '../../../shared/poe2/build'
 import type { FollowNews } from '../../../shared/poe2/followed-build'
 import { fingerprintXml } from '../engine/pob-engine-xml'
 import type { KeptSwap } from '../swap/swap-history'
+import { isAnotherBuild } from './another-build'
 import type { FollowedFile } from './follow-file'
 import { parsePob2Xml } from './pob-parser'
 import {
@@ -85,11 +86,20 @@ export async function newsIn(
   ) {
     return 'already-here'
   }
+  if (isAnotherBuild(current.build, build)) {
+    // It comes beside, so nothing of the one here is given up for it.
+    const news = { id: randomUUID(), ask: null, missing: [], isBack: false, isOther: true }
+    return { ...read, over: current.xml, news }
+  }
   const missing = missingSwaps(behind, current.build, build)
   const ask =
     missing.length > 0 ? 'swaps' : isLost ? 'unknown' : content === refused ? 'undone' : null
   const isBack = ask === null && bringsBack(undone, current.build, build)
-  return { ...read, over: current.xml, news: { id: randomUUID(), ask, missing, isBack } }
+  return {
+    ...read,
+    over: current.xml,
+    news: { id: randomUUID(), ask, missing, isBack, isOther: false }
+  }
 }
 
 /** The file from now on, when the build here became `now` by undoing swaps; null when it did not. */

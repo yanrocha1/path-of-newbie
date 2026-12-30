@@ -11,6 +11,8 @@ export type OriginalStore = Pick<
 > & {
   /** Of every kept build. */
   readonly folders: () => Promise<readonly string[]>
+  /** Another build of the same file: beside this one, and on the screens. */
+  readonly bringBeside: (xml: string, fileName: string) => Promise<Poe2Build>
 }
 
 type Parts = {
@@ -71,6 +73,7 @@ export function originalOf({ store, shelf, hold, tell }: Parts): OriginalStore {
     getCurrentXml: async () => (await own())?.xml ?? null,
     getUserDataDir: () => store.getUserDataDir(),
     saveOver,
+    bringBeside: (xml, fileName) => store.importText(xml, fileName),
     subscribe: (listener) => store.subscribe(listener)
   }
 }

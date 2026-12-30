@@ -33,7 +33,8 @@ export function OneLine({
     const watch = new ResizeObserver(fit)
     watch.observe(box)
     return () => watch.disconnect()
-  }, [full])
+    // Whole again in bigger letters, the words may not fit: measured once more.
+  }, [full, isShort])
   return (
     <span ref={line} {...rest}>
       <span ref={words}>

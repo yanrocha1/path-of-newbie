@@ -36,6 +36,7 @@
   /* Lower than this, its place scrolls too. */
   min-height: 260px;
 }
+.poe2 .copied-line > header > .copied-name > :is(b, small),
 .poe2 .app-notices[data-fold='open'] .copied-name > :is(b, small) {
   display: -webkit-box;
   -webkit-box-orient: vertical;
@@ -78,23 +79,34 @@
   animation-timeline: scroll(self);
 }
 /* The name and the answer come first: what is around them is as small as it can be pressed. */
-@container opened-item (max-width: 480px) {
-  .poe2 .app-notices[data-fold='open'] .copied-item > header {
+@container (max-width: 480px) {
+  .poe2
+    :is(.app-notices[data-fold='open'] .copied-item, .copied-line)
+    > header
+    > .copied-name[data-long]
+    > b {
+    font: var(--poe2-title-1);
+    -webkit-line-clamp: 3;
+  }
+  .poe2 :is(.app-notices[data-fold='open'] .copied-item, .copied-line) > header {
     gap: 0;
   }
-  .poe2 .app-notices[data-fold='open'] .copied-item > header > .copied-image {
+  .poe2 :is(.app-notices[data-fold='open'] .copied-item, .copied-line) > header > .copied-image {
     align-self: flex-start;
   }
-  .poe2 .app-notices[data-fold='open'] .copied-item > header > .copied-name {
+  .poe2 :is(.app-notices[data-fold='open'] .copied-item, .copied-line) > header > .copied-name {
     margin-left: var(--poe2-space-2);
   }
-  .poe2 .app-notices[data-fold='open'] .copied-item > header > :is(.copied-ask, .copied-close) {
+  .poe2
+    :is(.app-notices[data-fold='open'] .copied-item, .copied-line)
+    > header
+    > :is(.copied-ask, .copied-close) {
     width: max(24px, calc(var(--poe2-unit) * 1.75));
     margin: calc(var(--poe2-space-1) * -1) 0 0;
     padding: 0;
     background: none;
   }
-  .poe2 .app-notices[data-fold='open'] .copied-item > header > .copied-close {
+  .poe2 :is(.app-notices[data-fold='open'] .copied-item, .copied-line) > header > .copied-close {
     margin-right: calc(var(--poe2-space-1) * -1);
   }
   .poe2
@@ -104,9 +116,15 @@
     > :is(.copied-ask, .copied-close):hover {
     background: var(--poe2-raised-hover);
   }
-  .poe2 .app-notices[data-fold='open'] .copied-item > header > .copied-ask > span {
+  .poe2
+    :is(.app-notices[data-fold='open'] .copied-item, .copied-line)
+    > header
+    > .copied-ask
+    > span {
     display: none;
   }
+}
+@container opened-item (max-width: 480px) {
   .poe2 .app-notices[data-fold='open'] .copied-item .copied-adjust-acts:has(> button + button) {
     column-gap: var(--poe2-space-1);
 
@@ -116,6 +134,9 @@
     .icon {
       display: none;
     }
+  }
+  .poe2 .app-notices[data-fold='open'] .copied-item > footer > p {
+    flex-basis: 100%;
   }
   .poe2 .app-notices[data-fold='open'] .copied-item > footer > button {
     flex: 1 1 auto;
@@ -139,6 +160,18 @@
   }
   .poe2 .app-notices[data-fold='open'] .copied-item > footer > button > .icon {
     display: none;
+  }
+}
+/* In a low window less air between the parts lets the first of what changes be seen. */
+@media (max-height: 700px) {
+  .poe2 .app-notices[data-fold='open'] .copied-item :is(.copied-price, .copied-adjust) {
+    padding-bottom: var(--poe2-space-1);
+  }
+  .poe2 .app-notices[data-fold='open'] .copied-item .copied-answer {
+    padding-block: var(--poe2-space-2) var(--poe2-space-1);
+  }
+  .poe2 .app-notices[data-fold='open'] .copied-item .copied-for {
+    margin-top: var(--poe2-space-0);
   }
 }
 .poe2 .fold-notice,
@@ -291,7 +324,11 @@
   min-width: 0;
 }
 .poe2 .copied-words > .copied-name {
-  flex: 0 1 auto;
+  flex: 1 1 auto;
+}
+.poe2 .copied-line > header + .copied-row > .copied-words {
+  justify-content: flex-start;
+  column-gap: var(--poe2-space-2);
 }
 .poe2 .copied-said {
   font: var(--poe2-title-1);
@@ -315,10 +352,34 @@
     line-height: inherit;
   }
 }
+/* In the narrow column the value then fits beside the answer. */
+@media (min-height: 700px) {
+  @container copied-line (max-width: 320px) {
+    .poe2 .copied-line[data-line='true'] .copied-said {
+      font: var(--poe2-letter-2);
+      font-weight: 600;
+      line-height: inherit;
+    }
+  }
+}
 /* The answer is never cut: with little room it is smaller, and then takes two lines. */
 @container copied-line (max-width: 480px) {
   .poe2 .copied-line > header + .copied-row .copied-said {
-    line-height: 1.2;
+    line-height: 1.3;
+    white-space: normal;
+  }
+  .poe2 .copied-words > .copied-value {
+    flex: 0 1 auto;
+    white-space: normal;
+  }
+  /* The name in a line, and under it the answer and the value, one under the other if need be. */
+  .poe2 .copied-words > .copied-name {
+    flex: 1 0 100%;
+  }
+  .poe2 .copied-words > .copied-name[data-long] > b {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
     white-space: normal;
   }
 }

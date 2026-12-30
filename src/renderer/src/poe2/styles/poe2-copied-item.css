@@ -84,6 +84,40 @@
   color: var(--poe2-muted);
   font: var(--poe2-letter-2);
 }
+/* A long one is smaller, and takes more lines before it is cut. */
+.poe2 .copied-item > header > .copied-name[data-long] > b {
+  font: var(--poe2-title-1);
+}
+.poe2
+  :is(.over-item, .copied-brief, .mini-view .copied-item)
+  > header
+  > .copied-name
+  > :is(b, small:first-of-type) {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  white-space: normal;
+}
+.poe2
+  :is(.over-item, .copied-brief, .mini-view .copied-item)
+  > header
+  > .copied-name[data-long]
+  > b {
+  -webkit-line-clamp: 3;
+}
+/* There every line is wanted by what is under it (copied-item/use-room-in-head.ts): a long name takes
+   the line of the base. */
+.poe2 main:has(.bd-compare) > .copied-corner .copied-brief > header > .copied-name {
+  > :is(b, small) {
+    -webkit-line-clamp: 1;
+  }
+  &[data-long] > b {
+    -webkit-line-clamp: 2;
+  }
+  &[data-long] > small {
+    display: none;
+  }
+}
 .poe2 .copied-close {
   display: grid;
   flex: none;
@@ -476,6 +510,22 @@
 }
 /* In a small window the typing hint gives its place to the item. */
 @media (max-height: 420px) {
+  .poe2.mini-view .copied-item :is(.copied-price, .copied-share) {
+    padding-bottom: var(--poe2-space-1);
+  }
+  .poe2.mini-view .copied-item > header:has(> .copied-name[data-long]) {
+    padding-block: var(--poe2-space-1);
+  }
+  .poe2.mini-view .copied-item .copied-share {
+    line-height: 1.2;
+
+    > * {
+      line-height: inherit;
+    }
+  }
+  .poe2.mini-view .copied-item .copied-answer {
+    padding-top: var(--poe2-space-1);
+  }
   .poe2.mini-view:has(.copied-item) form > .escape {
     display: none;
   }
@@ -507,6 +557,16 @@
   }
   .poe2.mini-view:has(.copied-item) form:not(:has(.notice)) {
     padding-block: var(--poe2-space-1);
+  }
+}
+/* The name needs the place of the word. */
+@media (max-width: 420px) {
+  .poe2.mini-view .copied-ask {
+    padding: 0 var(--poe2-space-1);
+
+    > span {
+      display: none;
+    }
   }
 }
 @media (max-width: 340px) {

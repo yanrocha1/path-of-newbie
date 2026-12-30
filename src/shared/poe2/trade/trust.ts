@@ -22,6 +22,8 @@ export const TRUST_REASONS = [
   /** Two of them are never alike, and few people buy at that price. */
   'dear-rare',
   'few-alike',
+  /** Pieces with about the same number ask far more or far less than these. */
+  'curve-apart',
   /** All that came are worse than the item, so it is worth that much at least. */
   'only-worse',
   /** They agree at the start, and the ones after it ask more. */
@@ -43,6 +45,8 @@ export type Seen = {
   readonly near: number
   /** How many are cheaper than the first that counts. */
   readonly below: number
+  /** The first that counts asks far less than the next one. */
+  readonly isFirstAlone: boolean
   /** No more than two ask about that much, and all the others far more. */
   readonly isTwo: boolean
   /** Those that ask nearly the same go this far, from the least to the most. */
@@ -107,6 +111,7 @@ export function trustOf(seen: Seen): Trusted {
     isPassedOver ||
     isTied ||
     seen.isTwo ||
+    seen.isFirstAlone ||
     seen.middle > FAR_BELOW
   ) {
     return low('spread')

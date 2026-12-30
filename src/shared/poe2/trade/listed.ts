@@ -1,4 +1,5 @@
 import type { InCoin } from '../prices/coins'
+import type { PriceCurrency } from '../prices/price-file'
 import type { AdValues } from './ad-values'
 import type { Alike, Likeness } from './likeness'
 import type { NotCompared } from './not-compared'
@@ -33,9 +34,13 @@ export type ListedRange = InCoin &
     /** What to list it for, to sell soon and with time, in the main coin. Absent when it is not to be
      *  trusted, and in what older versions kept. */
     readonly sale?: { readonly quick: number; readonly patient: number }
-    /** Only worse ones came: the item is worth at least this, and nobody knows how much more. Then the
+    /** Only from where it goes up is known: the item is worth at least this, and nobody knows how much more. Then the
      *  two ends are the same. */
     readonly atLeast?: true
+    /** All of them have been there for days and nobody took them: it is worth no more than this. */
+    readonly atMost?: true
+    /** It was read from ones that are worse than the item. */
+    readonly ofWorse?: true
     /** No two of them ask about the same, so not even where it goes up from is known. */
     readonly scattered?: true
     /** Tens like it or better cost next to nothing: whatever it is, it is not worth the time. */
@@ -45,7 +50,12 @@ export type ListedRange = InCoin &
     /** What the item has and most of those do not, or nobody can tell. */
     readonly lacks?: readonly NotCompared[]
     /** What the ones most like it ask, dearer than those the price came from. */
-    readonly closest?: { readonly low: number; readonly high: number }
+    readonly closest?: {
+      readonly low: number
+      readonly high: number
+      /** Only when it is another than the one of the value. */
+      readonly currency?: PriceCurrency
+    }
   }
 
 /** What is known of the search the ads came from. */

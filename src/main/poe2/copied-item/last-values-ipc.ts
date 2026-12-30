@@ -26,6 +26,7 @@ export function openLastValues(of: {
           ? (prices?.of(name, base) ?? null)
           : null
         : (prices?.ofStack(text) ?? null),
+    ...(values && { forgetSeen: values.forgetSeen }),
     changed: () => sendToTrustedUIRenderer(POE2_LAST_VALUES_CHANNELS.changed, lastValues.state())
   })
   return lastValues

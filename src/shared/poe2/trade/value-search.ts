@@ -10,9 +10,10 @@ import {
   likeOf,
   nameOnSite,
   NOTHING_GIVEN,
+  pieceOf,
   withLine
 } from './asked-lines'
-import { areAtBest, shownOf, type Shown } from './shown-numbers'
+import { shownOf, type Shown } from './shown-numbers'
 import { baseOf, baseQuery, isNothing, offersLike, usesLeft } from './base-search'
 import { isRelic, SEARCHED_UNWORN, type ItemLines } from './copied-lines'
 import { onEqualFooting } from './equal-footing'
@@ -48,6 +49,15 @@ const TWO_PLACES: ReadonlySet<CopiedKind | null> = new Set<CopiedKind>([
 ])
 /** Only made of mods that go together: with one of them alone, it is worth little. */
 const JEWEL: CopiedKind = 'jewel'
+
+/** Seen in `irradiated-tablet.json`: the best two, its base and its uses are enough to find 26. */
+const TABLET_ASKS = 3
+const TABLET_CORE = 2
+/** How much a line without a judgement pays is not known, so it only says that the tablet may be worth more. */
+function ofTablet(mods: readonly Asked[]): readonly Asked[] {
+  const judged = mods.filter(({ isSpecial }) => !isSpecial)
+  return worthAsking(judged.length >= TABLET_CORE ? judged : mods, false).slice(0, TABLET_ASKS)
+}
 
 export { nameOnSite }
 
@@ -103,8 +113,7 @@ function defencesOf(item: ItemLines, share: number): Shown {
       ['es', es]
     ],
     DEFENCES_WORTH,
-    share,
-    areAtBest(item, isInDefences)
+    share
   )
 }
 
@@ -152,7 +161,7 @@ function pieceQuery(
   const isResistance = (line: string): boolean => !isUnworn && resistanceIn(line) > 0
   const resistance = [...item.implicits, ...item.mods]
     .filter(isResistance)
-    .reduce((sum, line) => withLine(sum, line, resistanceIn(line), item.tiers), NOTHING_GIVEN)
+    .reduce((sum, line) => withLine(sum, line, resistanceIn(line), item.kind), NOTHING_GIVEN)
   const { least: defences, like: likeDefences } = defencesOf(item, LEAST[step].shown)
   const hasDefences = Object.keys(defences).length > 0
   const isOnSite = (line: string): boolean => nameOnSite(readLine(line).shape, item, stats) !== null
@@ -166,25 +175,32 @@ function pieceQuery(
       .filter((line) => !hasDefences || !isInDefences(readLine(line).shape)),
     item,
     stats,
-    share
+    share,
+    step === 'wider'
   )
   const { asked: mods, blind, unsaid } = lines
   const worth = RESISTANCES_WEIGHT * Math.min(1, resistance.value / RESISTANCES_TOP)
   const together: Asked = {
     worth,
-    filters: [{ id: ALL_RESISTANCES, value: { min: leastGiven(resistance, share) } }],
+    filters: [
+      { id: ALL_RESISTANCES, value: { min: leastGiven(resistance, share, step === 'wider') } }
+    ],
     isTop: isAtBest(resistance),
     like: likeOf(resistance, worth, [ALL_RESISTANCES], own.filter(isResistance))
   }
   const isOfOne = isUnworn || item.kind === JEWEL
+  const isTablet = pieceOf(item) === 'tablet'
   // Its header is stronger than any of its lines.
   const isHeaderAlone = step === 'wider' && header.like.length > 0
-  const asked = isHeaderAlone ? [] : worthAsking(resistance.value > 0 ? [together, ...mods] : mods)
+  const asked = isHeaderAlone
+    ? []
+    : isTablet
+      ? ofTablet(mods)
+      : worthAsking(resistance.value > 0 ? [together, ...mods] : mods, hasDefences)
   const isAsked = (line: string): boolean =>
     asked.some(({ like }) => like?.keys.includes(readLine(line).shape))
   const isLeftOut = isCompared && ((isRelic(item) && item.base === null) || !own.every(isAsked))
-  const hasBest =
-    asked.some(({ isTop }) => isTop) || likeDefences.some(({ topFrom }) => topFrom !== undefined)
+  const hasBest = asked.some(({ isTop }) => isTop)
   const beside = step === 'usual' || step === 'wider' ? BESIDE_BEST[step] : share
   if (hasBest && share !== beside) {
     return pieceQuery(item, stats, step, beside)
@@ -211,7 +227,14 @@ function pieceQuery(
     query: {
       status: { option: 'securable' },
       ...(category === undefined && type && { type }),
-      stats: [...stepOf(asked, step, { hasMore: hasDefences, isOfOne }), ...usesLeft(item, stats)],
+      stats: [
+        ...stepOf(asked, step, {
+          hasMore: hasDefences,
+          isOfOne,
+          ...(isTablet && { coreOf: TABLET_CORE })
+        }),
+        ...usesLeft(item, stats)
+      ],
       filters: {
         type_filters: {
           filters: {

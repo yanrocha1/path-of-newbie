@@ -1,3 +1,4 @@
+import { comparable, IN_LINE } from './asked-range'
 import { asLeast } from './base-worth'
 import { closerLook, type Checkable } from './closer-look'
 import type { CopiedWorth } from './copied-worth'
@@ -20,7 +21,7 @@ type About = Pick<AboutListed, 'now' | 'hasOldRates'> & { readonly league: strin
 type Range = Extract<CopiedWorth, { is: 'range' }>
 
 /** With fewer, those that came say little. */
-const FEW_FOUND = 5
+const FEW_FOUND = 20
 /** So many, and the first of them for next to nothing: the search asked for too little. */
 const TOO_MANY = 1000
 const NEXT_TO_NOTHING = { divine: 0.1, exalted: 20 }
@@ -141,7 +142,12 @@ export function worthOfBoth(
     }
     case 'own':
       return second && second.total > 0
-        ? dearerOf(alone, ofItsOwn(of, next.query, second, inExalted, about), inExalted)
+        ? dearerOf(
+            alone,
+            ofItsOwn(of, next.query, second, inExalted, about),
+            second.listed,
+            inExalted
+          )
         : alone
     case 'tighter': {
       if (alone && second && second.total > 0) {
@@ -167,10 +173,52 @@ function ofItsOwn(
   return rangeFound({ ...of, query, apart }, second, inExalted, about)
 }
 
-/** Both are of something the item has all of, so it is worth the dearer one. */
-function dearerOf(one: Range | null, other: Range | null, inExalted: RateOf): Range | null {
+const ROUNDED = 1.01
+/** Two or three of these asked 50 divine for a chest worth 22. */
+const ENOUGH_TO_RAISE = 5
+
+/** What each person asks, from so much up, the least first. */
+function askedFrom(low: number, listed: readonly Listed[], rate: number, inExalted: RateOf) {
+  const asks = new Map<unknown, number>()
+  for (const one of comparable(listed, inExalted, 0)) {
+    const amount = one.asks / rate
+    if (one.instant && amount * ROUNDED >= low) {
+      const who = one.seller ?? one
+      asks.set(who, Math.min(amount, asks.get(who) ?? Infinity))
+    }
+  }
+  return [...asks.values()].toSorted((a, b) => a - b)
+}
+
+/** Both are of something the item has all of, so it is worth the dearer one, once enough people agree on it.
+ *  Of fewer, what they ask is said beside the value. */
+function dearerOf(
+  one: Range | null,
+  other: Range | null,
+  listed: readonly Listed[],
+  inExalted: RateOf
+): Range | null {
   const least = one && other && amountIn(one, other.currency, inExalted)
-  return !one || (other && least !== null && other.low >= least) ? other : one
+  if (!one || !other || least === null || other.low < least) {
+    return one ?? other
+  }
+  const { currency } = other
+  const rate = inExalted(currency)
+  const near = rate
+    ? askedFrom(other.low, listed, rate, inExalted).filter((asks) => asks <= other.low * IN_LINE)
+    : []
+  // That the ones after them ask far more is no news of those that ask about the same.
+  const isAgreed =
+    other.sellers >= ENOUGH_TO_RAISE &&
+    !other.scattered &&
+    (other.why !== 'spread' || near.length >= ENOUGH_TO_RAISE)
+  if (isAgreed) {
+    return other
+  }
+  const asked = rate ? askedFrom(least, listed, rate, inExalted) : []
+  return asked.length > 1
+    ? { ...one, closest: { low: asked[0]!, high: asked.at(-1)!, currency } }
+    : one
 }
 
 function tightened(

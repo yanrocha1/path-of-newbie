@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest'
 import type { CopiedWorth } from '../../../../shared/poe2/trade'
 import { textsIn } from '../i18n/texts'
-import { sayAlikeShort } from './likeness-words'
+import { sayAlikeShort, sayLikeness } from './likeness-words'
 
 const worth: Extract<CopiedWorth, { is: 'range' }> = {
   is: 'range',
@@ -27,4 +27,20 @@ const worth: Extract<CopiedWorth, { is: 'range' }> = {
 it('over the game never says that nothing is missing beside a value that is only from there up', () => {
   expect(sayAlikeShort(worth, textsIn('pt'))).toBe('Falta comparar: linha fraturada')
   expect(sayAlikeShort(worth, textsIn('en'))).toBe('Not compared: a fractured line')
+})
+
+it('says in the app and over the game what a few that have it ask, in their own coin', () => {
+  const asked = {
+    ...worth,
+    closest: { low: 0.86, high: 1, currency: 'divine' },
+    currency: 'exalted'
+  } as const
+  const [pt, en] = [textsIn('pt'), textsIn('en')]
+  expect(sayAlikeShort(asked, pt)).toBe(
+    'Os mais parecidos pedem de 0,86 a 1 Divine · Falta comparar: linha fraturada'
+  )
+  expect(sayAlikeShort(asked, en)).toBe(
+    'The most alike ask 0.86 to 1 Divine · Not compared: a fractured line'
+  )
+  expect(sayLikeness(asked, pt)).toContain('Os mais parecidos pedem de 0,86 a 1 Divine')
 })

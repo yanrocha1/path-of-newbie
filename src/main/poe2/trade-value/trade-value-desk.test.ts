@@ -233,7 +233,10 @@ describe('a closer look', () => {
   const signal = new AbortController().signal
   const looked = async (desk: ReturnType<typeof open>, text: string) =>
     (await last(desk, text)) as Checkable
-  const TWO = ring(100).replace('+100 to maximum Life', '+100 to maximum Life\n+80 to maximum Mana')
+  const TWO = ring(100).replace(
+    '+100 to maximum Life',
+    '+100 to maximum Life\n+40% to Fire Resistance'
+  )
 
   it('is one more search and one more reading, only when asked, and never twice', async () => {
     const desk = open()
@@ -247,7 +250,7 @@ describe('a closer look', () => {
     const least = (site.asked[2]!.body as Sent).query.stats.flatMap(({ filters }) =>
       filters.map(({ value }) => value?.min)
     )
-    expect(least).toEqual([100, 80])
+    expect(least).toEqual([100, 40])
     expect(both).toMatchObject({ is: 'range', checked: { how: 'tighter' }, low: 1.2, total: 12 })
     expect(both).not.toHaveProperty('canCheck')
     expect(await desk.closer(TWO, both as Checkable, signal)).toBe(both)
@@ -264,6 +267,19 @@ describe('a closer look', () => {
     expect(refused).toMatchObject({ is: 'wait' })
     expect((refused as { until: number }).until).toBeGreaterThan(clock + 600_000)
     expect(await last(desk, TWO)).toEqual(first)
+  })
+
+  it('refused with the limit nearly used, promises no less than it will wait', async () => {
+    site.replies.search = {
+      status: 429,
+      headers: { 'Retry-After': '10', ...limitHeaders('search', '4:10:0,14:60:0,29:300:0') }
+    }
+    const desk = open()
+    const refused = (await last(desk, ring(100))) as { is: string; until: number }
+    expect(refused.is).toBe('wait')
+    expect(refused.until).toBeGreaterThan(clock + 60_000)
+    expect(await last(desk, ring(50))).toMatchObject({ is: 'wait', until: refused.until })
+    expect(site.asked).toHaveLength(1)
   })
 })
 

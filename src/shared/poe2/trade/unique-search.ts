@@ -30,10 +30,10 @@ const rollAt = (value: number, { rolls }: UniqueMod): UniqueMod['rolls'][number]
 
 /** A number no form of the unique may have, as of an older version, is asked for as it is: how far that
  *  one varied is not known. */
-function leastOf(value: number, mod: UniqueMod, near: number): number {
+function leastOf(value: number, mod: UniqueMod, near: number, isLoose: boolean): number {
   const of = rollAt(value, mod)
   // The best there is has its own price, and nothing below it is like it.
-  if (!of || value >= topOf(of)) {
+  if (!of || (value >= topOf(of) && !isLoose)) {
     return value
   }
   const least = Math.max(of.low, value - (of.high - of.low) * near)
@@ -156,7 +156,9 @@ export function uniqueSearch(
         blind ||= !found && !stats.has(shape.replace('% reduced ', '% increased '))
         return []
       }
-      const min = SKILL_LEVELS.test(shape) ? value : leastOf(value, mod, NEAR[step])
+      const min = SKILL_LEVELS.test(shape)
+        ? value
+        : leastOf(value, mod, NEAR[step], step === 'wider')
       const filters = stats.get(found)!.map((id) => (isPlain ? { id } : { id, value: { min } }))
       const of = isPlain ? undefined : rollAt(value, mod)
       const isTop = of !== undefined && of.high > of.low && value >= topOf(of)

@@ -216,7 +216,8 @@ describe('what to sell an item for', () => {
   })
 
   it('looks closer once when asked to, within the searches the AI may make', async () => {
-    sell(Array.from({ length: 12 }, (_, at) => ({ ...some(5)[0]!, id: idOf(at + 1) })))
+    // With fewer the app looks wider by itself, and there is no second search left to ask for.
+    sell(Array.from({ length: 40 }, (_, at) => ({ ...some(5)[0]!, id: idOf(at + 1) })))
     const { run } = open()
     const asked = { item_to_sell: MINE, look_closer: true }
     await run('find_items_for_sale', asked)

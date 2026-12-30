@@ -121,7 +121,7 @@ const COMMON = [
   any(BESIDE, /^#% to chaos resistance$/),
   any(BESIDE, /^#% to \w+ and \w+ resistances$/),
   any(3, /^#% increased rarity of items found$/, 40),
-  any(1.5, /^# to all attributes$/),
+  any(1, /^# to all attributes$/),
   any(1, /^# to (?:strength|dexterity|intelligence)(?: and \w+)?$/),
   any(1.5, /^# to maximum mana$/),
   any(1, /^#% increased mana regeneration rate$/),

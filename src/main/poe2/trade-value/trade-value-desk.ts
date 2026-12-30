@@ -11,23 +11,27 @@ import {
   withoutRefused,
   worthOfBoth,
   type Answer,
-  type BaseFacts,
   type Checkable,
   type CopiedWorth,
+  type Guess,
   type Second,
-  type TradeStats,
-  type UniqueRolls,
   type ValueSearch
 } from '../../../shared/poe2/trade'
+import { createCurveBeside, withGuess } from './curve-beside'
 import { createKeptWorth } from './kept-worth'
-import { closerOne, isSame, KEEP_ITEM_MS, keepMs, keyOf, nameOf, whyNoSearch } from './search-keys'
-import { answersBy, createTradeAnswers, type Asking } from './trade-answer'
 import {
-  createTradeTurns,
-  type NotAnswered,
-  type TradeTurns,
-  type TradeTurnsOutside
-} from './trade-turns'
+  canCheck,
+  closerOne,
+  isSame,
+  KEEP_ITEM_MS,
+  keepMs,
+  keyOf,
+  nameOf,
+  whyNoSearch
+} from './search-keys'
+import { answersBy, createTradeAnswers, type Asking } from './trade-answer'
+import { createTradeTurns, type NotAnswered, type TradeTurns } from './trade-turns'
+import type { ValueOutside } from './value-outside'
 export { KEEP_BASE_MS, KEEP_ITEM_MS } from './search-keys'
 export { STOP_MS } from './trade-turns'
 
@@ -37,25 +41,14 @@ const AFTER_FAILURE_MS = MINUTE
 /** What the trade site says of a copied item: one search and one reading for each copy, and once more by
  *  itself when those did not say enough. One copy at a time, and nothing without one. */
 export function createTradeValueDesk(
-  outside: TradeTurnsOutside & {
-    readonly stats: () => Promise<TradeStats>
-    /** What varies in each unique. */
-    readonly uniques: () => Promise<UniqueRolls>
-    /** What each base has before any mod. */
-    readonly bases?: () => Promise<BaseFacts>
-    /** What one of a currency is worth in exalted today. */
-    readonly inExalted: (currency: string) => number | null
-    /** What the person said they paid for it, as the shopping list keeps it. */
-    readonly paid?: (text: string) => Promise<Paid | null>
-    /** That is of another day. */
-    readonly hasOldRates: () => boolean
-  },
+  outside: ValueOutside,
   /** Given when somebody else asks the site too. */
   turns: TradeTurns = createTradeTurns(outside)
 ) {
   const { league, now, wait } = turns
-  const { keep, known } = createKeptWorth(now)
-  const answerTo = createTradeAnswers(turns)
+  const { keep, known, retold } = createKeptWorth(now)
+  const curve = createCurveBeside(outside.curve, outside.inExalted)
+  const answerTo = createTradeAnswers(turns, curve.seen)
   /** The first answer, when another copy came before the second search. */
   let half: { readonly key: string; readonly first: Answer; readonly until: number } | null = null
   /** How many copies are being looked for, or waiting for their turn. */
@@ -85,9 +78,6 @@ export function createTradeValueDesk(
     }
     return keep(keyOf(of), { is: 'failed', search }, AFTER_FAILURE_MS)
   }
-
-  const canCheck = (of: ValueSearch, total: number): { canCheck?: true } =>
-    closerSearch(of, total) ? { canCheck: true } : {}
 
   function nothing(of: ValueSearch): CopiedWorth {
     const none = { is: 'none', search: of.query, ...canCheck(of, 0) } as const
@@ -124,7 +114,8 @@ export function createTradeValueDesk(
         ? nothing(of)
         : keep(keyOf(of), { is: 'no-price', search: of.query }, keepMs(of))
     }
-    const lacks = whyUnsure(of, range, outside.inExalted)
+    const isOnlyOne = next?.how === 'own' && second?.total === 0
+    const lacks = whyUnsure(of, range, outside.inExalted, isOnlyOne)
     if (lacks) {
       // Without the second search it is asked again sooner.
       return keep(
@@ -140,6 +131,13 @@ export function createTradeValueDesk(
       next && !second ? AFTER_FAILURE_MS : keepMs(of)
     )
   }
+
+  /** The value held by the curve, which is also what is told of the same item later. */
+  const heldWorth = async (
+    text: string,
+    ...[of, ...answers]: Parameters<typeof worthOf>
+  ): Promise<CopiedWorth> =>
+    retold(keyOf(of), await curve.held(text, worthOf(of, ...answers), [answers[0], answers[2]]))
 
   /** The second search of an item that already has its answer. Null when there is nothing more to ask. */
   function closerOf(
@@ -165,6 +163,7 @@ export function createTradeValueDesk(
   }
 
   async function ask(
+    text: string,
     of: ValueSearch,
     signal: AbortSignal,
     say: (worth: CopiedWorth) => void
@@ -199,11 +198,11 @@ export function createTradeValueDesk(
     }
     const next = secondOf(of, first)
     if (!next) {
-      return worthOf(of, first, null)
+      return heldWorth(text, of, first, null)
     }
     // While the site asks for a pause, one search is all there is.
     if (turns.held()) {
-      return worthOf(of, first, next)
+      return heldWorth(text, of, first, next)
     }
     await wait(Math.max(0, turns.freeAt('search') - now()))
     const second = signal.aborted ? null : await answerTo(next.query, `${key} ${next.how}`, signal)
@@ -213,12 +212,14 @@ export function createTradeValueDesk(
     }
     if ('is' in second) {
       notAnswered({ ...of, query: next.query }, second)
-      return worthOf(of, first, next)
+      return heldWorth(text, of, first, next)
     }
-    return worthOf(of, first, next, second)
+    return heldWorth(text, of, first, next, second)
   }
 
   return {
+    /** What was kept of the ads that were read. */
+    forgetSeen: curve.erase,
     /** Asks the site nothing. */
     paidFor: async (text: string): Promise<Paid | null> => (await outside.paid?.(text)) ?? null,
     /** Tells what is known of the item, at once and again when the site answers. `unasked` for what is not
@@ -230,10 +231,11 @@ export function createTradeValueDesk(
       missed?: readonly string[]
     ): Promise<void> {
       let told: CopiedWorth['is'] | null = null
+      let guess: Guess | null = null
       const say = (worth: CopiedWorth | null): void => {
         if (worth && !signal.aborted && worth.is !== told) {
           told = worth.is
-          tell(worth)
+          tell(withGuess(worth, guess))
         }
       }
       const search = await searchFor(text, missed)
@@ -243,6 +245,7 @@ export function createTradeValueDesk(
       }
       const { query } = search
       const already = known(keyOf(search))
+      guess = already?.is === 'range' ? null : await curve.guess(text)
       say(already ?? { is: waiting > 0 ? 'queued' : 'looking', search: query })
       if (already) {
         return
@@ -250,7 +253,7 @@ export function createTradeValueDesk(
       waiting += 1
       const turn = turns.inTurn('copied', async () => {
         if (!signal.aborted) {
-          say(await ask(search, signal, say))
+          say(await ask(text, search, signal, say))
         }
       })
       await turn
@@ -260,6 +263,7 @@ export function createTradeValueDesk(
         })
         .finally(() => {
           waiting -= 1
+          curve.keepSeen()
         })
     },
     /** One more search and one more reading for an item that already has its answer, and both together.
@@ -276,7 +280,7 @@ export function createTradeValueDesk(
         return first
       }
       const second = await turns.inTurn('copied', async () =>
-        signal.aborted ? null : ask(next.of, signal, () => undefined)
+        signal.aborted ? null : ask(text, next.of, signal, () => undefined)
       )
       switch (second?.is) {
         case undefined:
@@ -308,9 +312,9 @@ export function createTradeValueDesk(
         const second = next && (await answerBy(next.query))
         if (second && 'is' in second) {
           notAnswered({ ...of, query: next!.query }, second)
-          return worthOf(of, first, next)
+          return heldWorth(text, of, first, next)
         }
-        return worthOf(of, first, next, second)
+        return heldWorth(text, of, first, next, second)
       }
       const answerBy = answersBy(by)
       const first = search && (await look(search))

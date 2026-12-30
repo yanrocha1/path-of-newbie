@@ -30,7 +30,8 @@ function fracturedLine(item: ItemLines, stats: TradeStats): readonly TradeStatFi
     .map(({ filter }) => filter)
 }
 
-/** Who buys a fractured line builds the rest around it, so it is looked for alone. */
+/** Who buys a fractured line builds the rest around it, so it is looked for alone; places for runes only
+ *  count beside the rest. */
 export function ownSearch(
   item: ItemLines,
   { filters, stats: asked, ...query }: TradeQuery,
@@ -71,16 +72,18 @@ const LITTLE = { divine: 0.25, exalted: 50 }
 /** When what was found says nothing: nobody agrees on a price, or they ask for little and do not have what
  *  makes the item. What they lack, or null when it does say something. */
 export function whyUnsure(
-  { like = [], own }: ValueSearch,
+  { like = [] }: ValueSearch,
   { low, currency, atLeast, scattered, lacks = [] }: Extract<CopiedWorth, { is: 'range' }>,
-  inExalted: (currency: string) => number | null
+  inExalted: (currency: string) => number | null,
+  /** Its fractured line was looked for, and nobody sells one. */
+  isOnlyOne = false
 ): readonly NotCompared[] | null {
   const divine = inExalted('divine')
   const little = divine === null ? LITTLE.exalted : divine * LITTLE.divine
   const makesIt = (one: NotCompared): boolean =>
     one.is === 'line'
       ? like.some(({ worth, says = [] }) => worth >= PAYS_ALONE && says.includes(one.text))
-      : one.is === 'skill' || own?.of.includes(one.is) === true
+      : one.is === 'skill' || (isOnlyOne && one.is === 'fractured')
   const isLittle = atLeast === true && low * (inExalted(currency) ?? 1) <= little
   // What makes it comes first: no more than two are said.
   const missing = isLittle

@@ -1,19 +1,9 @@
 import type { InCoin } from '../prices/coins'
 import type { PriceCurrency } from '../prices/price-file'
-import {
-  comparable,
-  FAR,
-  FEW,
-  IN_LINE,
-  MANY_SELLERS,
-  rangeOf,
-  TOGETHER_OF_FEW,
-  type RateOf
-} from './asked-range'
-import { isWorse, likenessOf } from './likeness'
+import { comparable, FAR, FEW, IN_LINE, rangeOf, TOGETHER_OF_FEW, type RateOf } from './asked-range'
+import { isAbove, isAsGood, isWorse, lackedByMost, likenessOf } from './likeness'
 import type { AboutListed, Listed, ListedRange } from './listed'
 import type { NotCompared } from './not-compared'
-import { ENOUGH_ALIKE } from './trust'
 
 export { FEW } from './asked-range'
 export type { AboutListed, Listed, ListedRange } from './listed'
@@ -33,7 +23,7 @@ export function listedRange(
   if (!found) {
     return null
   }
-  const { range, of, most } = found
+  const { range, of } = found
   const { apart = [], like = [], query } = about
   const compared = new Set(like.flatMap(({ says = [] }) => says))
   const unsaid = (about.unsaid ?? []).filter((line) => !compared.has(line))
@@ -43,17 +33,19 @@ export function listedRange(
       of.map(({ gives, from = query }) => ({ from, ...(gives && { gives }) })),
       like
     )
+  const without = query ? lackedByMost(pricedOf(range, of, inExalted), like, query) : []
+  const lacked = new Set([...without, ...(likeness?.lacks ?? [])])
   const lacks: readonly NotCompared[] = [
-    ...unsaid.map((text) => ({ is: 'line', text }) as const),
     ...apart,
-    ...(likeness?.lacks ?? []).map((text) => ({ is: 'line', text }) as const)
+    ...unsaid.map((text) => ({ is: 'line', text }) as const),
+    ...[...lacked].map((text) => ({ is: 'line', text }) as const)
   ]
   const said =
-    range.atLeast || (!about.isUnread && apart.length === 0)
+    range.atLeast || (!about.isUnread && apart.length === 0 && without.length === 0)
       ? range
-      : about.isUnread
+      : about.isUnread || without.length > 0
         ? asFloor(range)
-        : setApart(range, most, range.sellers >= MANY_SELLERS && (about.total ?? 0) >= ENOUGH_ALIKE)
+        : setApart(range)
   return {
     ...said,
     ...(likeness && {
@@ -63,18 +55,26 @@ export function listedRange(
   }
 }
 
-/** Those as good in all that can be asked for, of an item with something more: from where they begin, or
- *  what two in three of them ask when the first ones are few. */
-function setApart(range: ListedRange, most: number, isMany: boolean): ListedRange {
+const ROUNDED = 1.01
+/** Those the number came from, and not the dearer ones read with them. */
+const pricedOf = (
+  { low, high, currency }: ListedRange,
+  of: readonly Listed[],
+  inExalted: RateOf
+): readonly Listed[] =>
+  of.filter((one) => {
+    const asks = amountIn({ low: one.amount, currency: one.currency }, currency, inExalted)
+    return asks !== null && asks * ROUNDED >= low && asks <= high * ROUNDED
+  })
+
+/** Those as good in all that can be asked for, of an item with something more: from where they begin. */
+function setApart(range: ListedRange): ListedRange {
   const { low, also } = range
-  const start = {
+  return {
     ...asFloor(range),
     low,
     high: low,
-    ...(also && { also: also.map((one) => ({ ...one, high: one.low })) })
-  }
-  return {
-    ...(isMany ? liftedTo(start, Math.min(most, low * FAR)) : start),
+    ...(also && { also: also.map((one) => ({ ...one, high: one.low })) }),
     trust: 'low',
     why: range.trust === 'low' ? range.why : 'set-apart'
   }
@@ -87,6 +87,9 @@ type FoundRange = {
   readonly most: number
 }
 
+const sellersOf = (listed: readonly Listed[]): number =>
+  new Set(listed.map((one) => one.seller ?? one)).size
+
 function foundRange(
   listed: readonly Listed[],
   inExalted: RateOf,
@@ -97,6 +100,24 @@ function foundRange(
     like && query
       ? listed.filter(({ gives, from }) => gives && isWorse(gives, like, from ?? query))
       : []
+  const asGood =
+    like && query
+      ? listed.filter(({ gives, from }) => gives && isAsGood(gives, like, from ?? query))
+      : []
+  const sure =
+    asGood.length < listed.length && sellersOf(asGood) >= FEW
+      ? rangeOf(asGood, inExalted, {
+          ...about,
+          total: Math.round((total * asGood.length) / listed.length)
+        })
+      : null
+  if (sure?.isAgreed) {
+    if (like && query && isAbove(asGood, like, query)) {
+      const { low, high } = sure.range
+      return { ...sure, range: liftedTo(sure.range, Math.sqrt(low * high)), of: asGood }
+    }
+    return { ...sure, of: asGood }
+  }
   if (worse.length === 0) {
     const all = rangeOf(listed, inExalted, about)
     return all && { ...all, of: listed }
@@ -104,7 +125,11 @@ function foundRange(
   const isOneOf = new Set(worse)
   const alike = listed.filter((one) => !isOneOf.has(one))
   const floor = rangeOf(worse, inExalted, about)
-  const ofWorse = floor && { range: asFloor(floor.range), of: worse, most: floor.most }
+  const ofWorse = floor && {
+    range: { ...asFloor(floor.range), ofWorse: true as const },
+    of: worse,
+    most: floor.most
+  }
   const good = rangeOf(alike, inExalted, {
     ...about,
     // Of all that are for sale, as many are as good as of those that were read.
@@ -132,7 +157,7 @@ function foundRange(
 
 /** Where a range begins, in another coin; null without the rate of one of the two. */
 export function amountIn(
-  { low, currency }: InCoin,
+  { low, currency }: { readonly low: number; readonly currency: string },
   wanted: PriceCurrency,
   inExalted: RateOf
 ): number | null {

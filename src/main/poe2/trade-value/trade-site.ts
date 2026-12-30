@@ -229,7 +229,14 @@ export function createTradeSite(
         fetchFn,
         patience
       ),
-    read: (found: Found): Promise<Answer<readonly Listed[]>> => fetchItems(found, readListed),
+    read: (found: Found, seen?: (raw: unknown) => void): Promise<Answer<readonly Listed[]>> =>
+      fetchItems(found, (raw) => {
+        const listed = readListed(raw)
+        if (listed) {
+          seen?.(raw)
+        }
+        return listed
+      }),
     ads: (found: Found): Promise<Answer<readonly TradeAd[]>> => fetchItems(found, readAds)
   }
 }

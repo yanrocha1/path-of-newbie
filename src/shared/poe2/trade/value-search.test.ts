@@ -94,7 +94,7 @@ describe('the search made of a copied item', () => {
       equipment_filters: { filters: { pdps: { min: 207 } } },
       req_filters: { filters: { lvl: { max: 62 } } }
     })
-    expect(query.stats.map(({ filters }) => filters[0]!.value)).toEqual([{ min: 4 }, { min: 8 }])
+    expect(query.stats.map(({ filters }) => filters[0]!.value)).toEqual([{ min: 4 }])
   })
 
   it('of a weapon with mixed damage goes by all of it', () => {
@@ -122,10 +122,11 @@ describe('the search made of a copied item', () => {
     expect(query.filters.type_filters).toMatchObject({
       filters: { category: { option: 'accessory.ring' } }
     })
-    expect(query.stats.map(({ filters }) => filters.length)).toEqual([1, 1, 1, 1])
+    // Mana and strength only go along with these.
+    expect(query.stats.map(({ filters }) => filters.length)).toEqual([1, 1, 1])
     const least = minimums(ring)
-    expect(least['pseudo.pseudo_total_elemental_resistance']).toBe(68)
-    expect(Object.values(least).toSorted((a, b) => a - b)).toEqual([25, 68, 85, 85])
+    expect(least['pseudo.pseudo_total_elemental_resistance']).toBe(60)
+    expect(Object.values(least).toSorted((a, b) => a - b)).toEqual([16, 60, 75])
   })
 
   it('asks for all that may make the price, and when too few came lets one of the last two be missing', () => {
@@ -323,6 +324,10 @@ describe('the range of what is asked', () => {
   it('begins where a few people ask nearly the same, and not at one far below', () => {
     expect(range(0.01, 5, 6, 7)).toMatchObject({ low: 5, high: 7 })
     expect(range(0.01, 1, 5, 5.5, 6, 7)).toMatchObject({ low: 5, high: 7 })
+    // Three are a price too, unless more people agree on several times what they ask.
+    expect(range(220, 260, 260, 1600, 2000, 2000, 2400, 2400)).toMatchObject({ low: 8 })
+    expect(range(220, 260, 260, 600, 700, 700, 800, 800)).toMatchObject({ low: 1.1 })
+    expect(range(220, 260, 260, 1600, 1600, 1600)).toMatchObject({ low: 1.1 })
     // Nobody is near anybody, so it says what it saw and not more.
     expect(range(1, 5, 20)).toMatchObject({ low: 1, trust: 'low', why: 'spread' })
   })
@@ -448,7 +453,7 @@ describe('the range of what is asked', () => {
       currency: 'exalted'
     })
   })
-  it('of worse ones only says from how much up, and no price goes below them', () => {
+  it('of worse ones only says from how much up, and one as good never goes for more than its like', () => {
     const like = [{ keys: ['life'], value: 100, worth: 3, topFrom: 95 }]
     const query = asked(
       item('Item Class: Rings / Rarity: Rare / Doom Loop / Sapphire Ring', '+9 to maximum Life')
@@ -471,7 +476,7 @@ describe('the range of what is asked', () => {
       [1, 82],
       [1, 83]
     ] as const
-    expect(said(...WORSE)).toMatchObject({ low: 1, high: 1, atLeast: true, why: 'only-worse' })
+    expect(said(...WORSE)).toMatchObject({ low: 1, high: 1, atLeast: true, ofWorse: true })
     // Tens of worse ones for nothing do not make a better one worth nothing.
     expect(said(...WORSE, ...WORSE)).not.toHaveProperty('glut')
     expect(said(...WORSE, [900, 100])).toMatchObject({ low: 1, atLeast: true })
@@ -479,8 +484,8 @@ describe('the range of what is asked', () => {
     // Two that do not agree are no more of a price than one alone.
     expect(said(...WORSE, [90, 100], [900, 100])).toMatchObject({ low: 1, high: 1, atLeast: true })
     const lifted = said([8, 80], [8, 80], [5, 100], [5, 100], [6, 100])
-    expect(lifted?.low).toBe(8)
-    expect(lifted?.sale?.quick ?? 8).toBeGreaterThanOrEqual(8)
+    // Three as good for less: what a worse one asks does not make it worth more.
+    expect(lifted?.low).toBe(5)
   })
   it('of worse ones far from each other never promises what only the dearest asks', () => {
     const like = [{ keys: ['life'], value: 100, worth: 3 }]
@@ -590,11 +595,8 @@ describe('the search of a tablet and of a waystone', () => {
       searched(UNWORN_ITEMS.waystone.en),
       searched(UNWORN_ITEMS.waystone.pt)
     ])
-    for (const one of [en, pt]) {
-      expect(one?.query.type).toBe('Waystone (Tier 15)')
-    }
-    // One of its lines in Portuguese has no sure English.
-    expect([en?.blind, pt?.blind]).toEqual([false, true])
+    expect(pt).toEqual(en)
+    expect(en).toMatchObject({ blind: false, query: { type: 'Waystone (Tier 15)' } })
     expect(en?.query.stats).toEqual([
       {
         type: 'count',
@@ -602,6 +604,5 @@ describe('the search of a tablet and of a waystone', () => {
         filters: [{ id: 'explicit.stat_2390685262', value: { min: 21 } }]
       }
     ])
-    expect(pt?.query.stats).toEqual([])
   })
 })

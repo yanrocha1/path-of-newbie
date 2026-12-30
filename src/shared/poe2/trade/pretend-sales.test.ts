@@ -198,10 +198,14 @@ it('in a pretend market, is trusted more where it errs less, and seldom says les
   expect(shareOf(high!, isHalf)).toBeLessThan(market === 'crowded' ? 0.3 : 0.15)
   // A closer look asks only for the ones as good or better, so far fewer are said too low.
   expect(shareOf(middles('closer'), isCheap)).toBeLessThan(shareOf(middles('first'), isCheap))
-  // What came at its best is what was sold too cheap: 20% of them before the ads were compared,
-  // and 43% of them among many ads.
-  const best = all.flatMap(({ first, tops }) => (first && tops > 1 ? first.middle : []))
+  // What came at its best is what was sold too cheap: 20% of them before the ads were compared, and 43% of them
+  // among many ads. "From so much up" sells nothing for less.
+  const best = all.flatMap(({ first, tops }) =>
+    first && tops > 1 && !first.atLeast ? first.middle : []
+  )
   expect(shareOf(best, isCheap)).toBeLessThan(market === 'crowded' ? 0.3 : 0.15)
+  // Before weak lines stopped choosing what to compare with, 44% of all were said for more than twice.
+  expect(shareOf(middles('first'), isDouble)).toBeLessThan(0.35)
   // And no price to list it for is paid with one far too high.
   expect(shareOf(numbers(all.map(({ first }) => first?.quick)), isDouble)).toBeLessThan(0.25)
   // Nothing is said to list what is not to be trusted.

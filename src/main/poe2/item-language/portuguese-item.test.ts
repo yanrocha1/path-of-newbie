@@ -223,3 +223,33 @@ describe('what comes in piles, copied in Portuguese', () => {
     expect(await nameOf(pile('Gemas de Habilidade', 'Gema', 'Orbe Divino'))).toBe('Orbe Divino')
   })
 })
+
+it.each([
+  [
+    'Tábua',
+    'Quantidade de itens encontrados no mapa aumentada em 18(15-20)%',
+    '18(15-20)% increased Quantity of Items found in Map'
+  ],
+  ['Tábua', 'Tamanho de grupos do mapa aumentado em 12%', '12% increased Pack Size in Map'],
+  ['Tábua', 'Ouro encontrado no mapa aumentado em 30%', '30% increased Gold found in Map'],
+  ['Tábua', 'Mapa contém 1 baú raro adicional', 'Map contains an additional Rare Chest'],
+  [
+    'Pedras-guia',
+    'Raridade de itens encontrados no mapa aumentada em 9%',
+    '9% increased Rarity of Items found in Map'
+  ],
+  ['Relíquias', '+7% à Resistência da Honra', '+7% to Honour Resistance'],
+  ['Relíquias', 'Honra máxima aumentada em 11%', '11% increased maximum Honour']
+])('knows what an item of %s does to maps and trials: %s', async (itemClass, line, english) => {
+  const { said, missed } = await mods(itemClass, 'Base Inventada', line)
+  expect(said).toContain(english)
+  expect(missed).not.toContain(line)
+})
+
+it.each([
+  ['-1 modificador de prefixo permitido', 'Twisted Amulet'],
+  ['-1 modificador de sufixo permitido', 'Distorted Amulet']
+])('tells the two amulets of one name apart by "%s"', async (line, base) => {
+  const { text } = await itemInEnglish(item('Amuletos', 'Amuleto Distorcido', line))
+  expect(text.split('\n')[3]).toBe(base)
+})

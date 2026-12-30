@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { afterEach, beforeEach, expect, it } from 'vitest'
-import { isPortugueseItem, saleAdvice, salePrices } from '../../../shared/poe2/copied-item'
+import { isPortugueseItem, saleAdvice } from '../../../shared/poe2/copied-item'
 import {
   readTradeStats,
   type Checkable,
@@ -142,22 +142,16 @@ afterEach(() => site.close())
 it('begins where the ones as good begin, when the item says how good its lines are', async () => {
   sells([...WORSE, ...AS_GOOD], REST)
   const worth = await worthOf(open(), DETAILED)
-  expect(site.asked).toHaveLength(2)
-  expect(worth).toMatchObject({ is: 'range', low: 10, currency: 'exalted', total: 6 })
+  // Six are few, so a second search looks for more.
+  expect(site.asked).toHaveLength(4)
+  expect(worth).toMatchObject({ is: 'range', low: 10, currency: 'exalted' })
   expect(worth).not.toHaveProperty('atLeast')
 })
 
-it('says from how much up when only worse ones came, and a press finds the ones as good', async () => {
+it('says the same of a copy without the details', async () => {
   sells([...WORSE, ...AS_GOOD], REST)
-  const desk = open()
-  const worth = await worthOf(desk, PLAIN)
-  expect(worth).toMatchObject({ is: 'range', atLeast: true, low: 9, high: 9, total: 112 })
-  expect(salePrices(worth as never)).toBeNull()
-  expect(site.asked).toHaveLength(2)
-  const closer = await desk.closer(PLAIN, worth, signal)
-  expect(site.asked).toHaveLength(4)
-  expect(closer).toMatchObject({ is: 'range', low: 10, total: 6, checked: { how: 'tighter' } })
-  expect(closer).not.toHaveProperty('atLeast')
+  const [simple, detailed] = [await worthOf(open(), PLAIN), await worthOf(open(), DETAILED)]
+  expect({ ...simple, at: 0 }).toEqual({ ...detailed, at: 0 })
 })
 
 it('never takes one alone that asks far more for the price', async () => {
@@ -168,11 +162,10 @@ it('never takes one alone that asks far more for the price', async () => {
 it.each([
   ['nearly at its best', jewel('23(16-24)', '4(2-4)', '14(12-18)')],
   ['copied from the game in Portuguese', PORTUGUESE]
-])('begins with the ones as good for one %s, with one search and one reading', async (_, text) => {
+])('begins with the ones as good for one %s', async (_, text) => {
   sells([...WORSE, ...AS_GOOD], REST)
   const english = isPortugueseItem(text) ? (await itemInEnglish(text)).text : text
-  expect(await worthOf(open(), english)).toMatchObject({ is: 'range', low: 10, total: 6 })
-  expect(site.asked).toHaveLength(2)
+  expect(await worthOf(open(), english)).toMatchObject({ is: 'range', low: 10 })
 })
 
 it('gives no price to list it for when the only one as good asks a fortune', async () => {

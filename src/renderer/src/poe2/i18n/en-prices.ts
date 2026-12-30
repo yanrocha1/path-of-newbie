@@ -25,6 +25,8 @@ export const enPrices: typeof ptPrices = {
   worthOne: '{low} {currency}',
   worthUnder: 'less than {least} {currency}',
   worthUpTo: 'up to {high} {currency}',
+  worthGuess: 'an estimate: around {middle} {currency}, between {low} and {high}; {why}',
+  worthGuessWide: 'an estimate: around {middle} {currency}, low confidence; {why}',
   worthFrom: 'from {low} {currency} up',
   worthOfBase: 'of the base alone',
   worthPaid: 'You paid {value}.',
@@ -50,6 +52,7 @@ export const enPrices: typeof ptPrices = {
   whyOldRates: 'Rates from yesterday',
   whyOneBelow: 'One listing far cheaper',
   whyDearRare: 'Expensive rares vary a lot',
+  whyCurveApart: 'Pieces with similar defences ask another price',
   whySetApart: 'It has something the search cannot compare',
   alikeLines: 'Alike in {in} of {of} lines',
   alikeLacks: 'yours also has: {what}',
@@ -103,6 +106,10 @@ export const enPrices: typeof ptPrices = {
     'On the trade site, people ask {value} for similar ones ({trust}). That is the asking price, not what one sold for.',
   worthFromQuestion:
     'On the trade site I only found worse ones, so it is worth {value} ({trust}). That is by asking prices, not by what one sold for.',
+  worthFromSpreadQuestion:
+    'On the trade site, similar ones ask prices far apart, and I only know that it is worth {value} ({trust}). That is by asking prices, not by what one sold for.',
+  worthFromOtherQuestion:
+    'On the trade site, what I found only says that it is worth {value} ({trust}). That is by asking prices, not by what one sold for.',
   priceQuestion: 'Its estimated price is {value}.',
   setAsksSite: 'Look up the value on the trade site',
   setAsksSiteText:

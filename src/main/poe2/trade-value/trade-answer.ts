@@ -4,7 +4,11 @@ import { BETWEEN_MS, type NotAnswered, type TradeTurns } from './trade-turns'
 
 const MINUTE = 60_000
 
-export function createTradeAnswers({ site, league, now, learn, limit }: TradeTurns) {
+export function createTradeAnswers(
+  { site, league, now, learn, limit }: TradeTurns,
+  /** Given what was read, whole. */
+  seen?: (raw: unknown) => void
+) {
   /** Not finished, because another copy came: the same item copied again goes on from here. */
   let unread: { readonly key: string; readonly found: Found; readonly until: number } | null = null
 
@@ -34,7 +38,7 @@ export function createTradeAnswers({ site, league, now, learn, limit }: TradeTur
       unread = { key, found, until: now() + MINUTE }
       return null
     }
-    const listed = await site.read(found)
+    const listed = await site.read(found, seen)
     const crooked = await learn('read', listed)
     return crooked || listed.is !== 'ok' ? crooked : { total: found.total, listed: listed.value }
   }

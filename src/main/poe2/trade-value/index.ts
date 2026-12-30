@@ -12,6 +12,7 @@ import {
   type UniqueRolls
 } from '../../../shared/poe2/trade'
 import { getPobEngineResourcePaths } from '../engine/pob-engine-paths'
+import { createKeptAdsDesk } from '../price-curve/kept-ads-desk'
 import type { PriceDesk } from '../prices/price-desk'
 import { readStatTexts, type StatTexts } from '../../../shared/poe2/trade-tools'
 import { portugueseNames } from '../item-language'
@@ -119,7 +120,13 @@ export function openTradeValues(
     const list = await shopping.read()
     return list && paidFor(list, text)
   }
-  const desk = createTradeValueDesk({ ...site, ...known, paid }, turns)
+  const curve = createKeptAdsDesk({
+    folder,
+    league: CURRENT_TRADE_LEAGUE,
+    now: Date.now,
+    inExalted: prices.inExalted
+  })
+  const desk = createTradeValueDesk({ ...site, ...known, paid, curve }, turns)
   setTradeTools(
     createTradeTools({
       turns,

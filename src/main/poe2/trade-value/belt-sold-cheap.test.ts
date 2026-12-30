@@ -77,7 +77,7 @@ async function worthOf(text: string, desk = open()): Promise<CopiedWorth> {
 it('is worth what is asked by who sells at once, and is told to be sold', async () => {
   sells(AT_ONCE, 9714)
   const worth = (await worthOf(BELT)) as Range
-  expect(worth).toMatchObject({ is: 'range', low: 22, high: 24, total: 9714, trust: 'high' })
+  expect(worth).toMatchObject({ is: 'range', low: 22, high: 25, total: 9714, trust: 'high' })
   expect(worth).not.toHaveProperty('glut')
   expect(saleOf({ worth })).toBe('sell')
   expect(saleAdvice(worth)).toMatchObject({ is: 'price', prices: { quick: 22 } })

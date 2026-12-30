@@ -4,8 +4,8 @@
 // The second folder has the lists of the official site, as `/api/trade2/data/stats` gives them: from
 // www.pathofexile.com in `www-stats.json` and from br.pathofexile.com in `br-stats.json`. Only they say
 // the names of what some items bring, such as "Legacy of Ruby". The app itself never opens that site.
-// With `--stacks-only`, it only writes again the names of what comes in piles, from the list kept in
-// game-text/site-static-list.json, and opens nothing.
+// With `--lists-only`, it opens nothing: it writes again the names of what comes in piles, from
+// game-text/site-static-list.json, and adds the sentences still missing, from game-text/site-stats-pt.json.
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -20,6 +20,7 @@ import {
   namesBack,
   phrasesBack,
   rulesBack,
+  siteLines,
   stacksBack,
   uniquesOf
 } from './game-text/item-translation.mjs'
@@ -46,10 +47,21 @@ const args = process.argv.slice(2)
 const stacks = stacksBack(
   JSON.parse(readFileSync(new URL('./game-text/site-static-list.json', import.meta.url), 'utf8'))
 )
-if (args.includes('--stacks-only')) {
+const listed = JSON.parse(
+  readFileSync(new URL('./game-text/site-stats-pt.json', import.meta.url), 'utf8')
+)
+const pseudo = new Set(
+  [
+    ...readFileSync(path.join(engine, 'TradeSiteStats.lua'), 'utf8').matchAll(
+      /"pseudo\.[^"]+",\s*\["text"\] = "([^"]+)"/g
+    )
+  ].map(([, text]) => text)
+)
+if (args.includes('--lists-only')) {
   const { lines: last, ...before } = JSON.parse(readFileSync(output, 'utf8'))
-  writeFileSync(output, `${JSON.stringify({ ...before, stacks, lines: last })}\n`)
-  console.log('stacks', Object.keys(stacks).length)
+  const more = siteLines(listed, { ...before, lines: last }, pseudo)
+  writeFileSync(output, `${JSON.stringify({ ...before, stacks, lines: [...last, ...more] })}\n`)
+  console.log('stacks', Object.keys(stacks).length, 'new lines', more.length)
   process.exit(0)
 }
 const { readText, needed, pairsOf } = filesIn(args.find((arg) => !arg.startsWith('--')))
@@ -104,7 +116,12 @@ const gemsOf = (type) =>
     }
   ])
 const isPoint = ({ is_notable: notable, is_keystone: keystone }) => notable || keystone
-const translation = {
+const rules = rulesBack([...lines, ...(lists ? namedLines(lists, { lines, phrases }) : [])], {
+  uniques: written,
+  runes: runes.map(([, line]) => line.replaceAll('\\n', '\n')),
+  classNames
+})
+const known = {
   version,
   classes: namesBack([{ pair: [classes, classesSaid] }]),
   bases: basesBack(bases, classNames),
@@ -121,11 +138,11 @@ const translation = {
   halves: halvesBack(mods, written),
   phrases,
   stacks,
-  lines: rulesBack([...lines, ...(lists ? namedLines(lists, { lines, phrases }) : [])], {
-    uniques: written,
-    runes: runes.map(([, line]) => line.replaceAll('\\n', '\n')),
-    classNames
-  })
+  lines: rules
+}
+const translation = {
+  ...known,
+  lines: [...rules, ...siteLines(listed, known, pseudo)]
 }
 
 const many = (names) => Object.values(names).filter(Array.isArray).length

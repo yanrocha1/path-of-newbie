@@ -25,6 +25,8 @@ export const ptPrices = {
   worthOne: '{low} {currency}',
   worthUnder: 'menos de {least} {currency}',
   worthUpTo: 'até {high} {currency}',
+  worthGuess: 'estimativa: por volta de {middle} {currency}, entre {low} e {high}; {why}',
+  worthGuessWide: 'estimativa: por volta de {middle} {currency}, confiança baixa; {why}',
   worthFrom: 'a partir de {low} {currency}',
   worthOfBase: 'só da base',
   worthPaid: 'Você pagou {value}.',
@@ -50,6 +52,7 @@ export const ptPrices = {
   whyOldRates: 'Cotação de ontem',
   whyOneBelow: 'Um anúncio bem mais barato',
   whyDearRare: 'Raro caro varia muito',
+  whyCurveApart: 'Peças com defesa parecida pedem outro preço',
   whySetApart: 'Tem algo que a busca não compara',
   alikeLines: 'Parecido em {in} de {of} linhas',
   alikeLacks: 'o seu também tem: {what}',
@@ -103,6 +106,10 @@ export const ptPrices = {
     'No site de trocas, pedem {value} por parecidos com ele ({trust}). É o valor pedido, não o de venda.',
   worthFromQuestion:
     'No site de trocas só achei piores que ele, então vale {value} ({trust}). É pelo valor pedido, não pelo de venda.',
+  worthFromSpreadQuestion:
+    'No site de trocas, os parecidos com ele pedem preços muito distantes entre si, e só sei dizer que vale {value} ({trust}). É pelo valor pedido, não pelo de venda.',
+  worthFromOtherQuestion:
+    'No site de trocas, o que achei só diz que ele vale {value} ({trust}). É pelo valor pedido, não pelo de venda.',
   priceQuestion: 'O preço estimado dele é {value}.',
   setAsksSite: 'Buscar o valor no site de trocas',
   setAsksSiteText:

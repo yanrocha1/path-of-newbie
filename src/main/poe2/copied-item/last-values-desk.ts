@@ -20,6 +20,8 @@ export function createLastValues(outside: {
   readonly worthOf: WorthOf | null
   /** From our own file. */
   readonly priceOf: (card: Pick<CopiedItemCard, 'head' | 'text'>) => ItemPrice | null
+  /** What was kept of the ads the values came from. */
+  readonly forgetSeen?: () => Promise<void>
   readonly changed: () => void
   readonly now?: () => number
 }) {
@@ -136,7 +138,7 @@ export function createLastValues(outside: {
       again = null
       outside.changed()
       try {
-        await inTurn(() => eraseLastValues(outside.folder()))
+        await Promise.all([inTurn(() => eraseLastValues(outside.folder())), outside.forgetSeen?.()])
         return true
       } catch (error) {
         console.error('[poe2] the last values were not erased', (error as { code?: string }).code)

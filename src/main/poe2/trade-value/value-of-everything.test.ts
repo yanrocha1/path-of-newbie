@@ -198,7 +198,7 @@ describe('a tablet', () => {
     ])
   )(
     '%s in %s is looked for by what it does and by the uses it has left',
-    async (state, language, said) => {
+    async (state, _language, said) => {
       const { worth, isAsked } = await copy(said)
       // The name of an invented unique has no English.
       if (state === 'unique' && said === TABLETS.unique.pt) {
@@ -206,9 +206,7 @@ describe('a tablet', () => {
         return
       }
       expect(isAsked).toBe(true)
-      // The app has no English for what a tablet adds to a map, so cheap ones say nothing of it.
-      const isUnread = language === 'pt' && !['normal', 'unidentified'].includes(state)
-      expect(worth).toMatchObject({ is: isUnread ? 'unsure' : 'range' })
+      expect(worth).toMatchObject({ is: 'range' })
       const [query, ...more] = searches()
       expect(more).toEqual([])
       expect(query!.stats.at(-1)).toEqual({
@@ -269,7 +267,7 @@ describe('the rest that nobody wears', () => {
     [
       'relic in Portuguese',
       relic.pt,
-      { filters: { type_filters: { filters: { category: { option: 'sanctum.relic' } } } } }
+      { type: 'Urn Relic', stats: [{ filters: [{ id: expect.stringMatching(/^sanctum\./) }] }] }
     ],
     ['way into a trial', trial('en'), { type: 'Djinn Barya', ...level(75) }],
     ['wombgift', plain('Wombgifts', 'Lavish Wombgift'), { type: 'Lavish Wombgift' }],
@@ -280,11 +278,10 @@ describe('the rest that nobody wears', () => {
     ],
     ['support gem', supportGem.pt, { type: 'Controlled Destruction' }],
     ['kind the app never saw', unknown.en, { type: 'Pretend Gadget' }]
-  ])('a %s is looked for once and has an answer', async (what, said, query) => {
+  ])('a %s is looked for once and has an answer', async (_what, said, query) => {
     const { worth, isAsked } = await copy(said)
     expect(isAsked).toBe(true)
-    // One of its lines has no English, and those found for little do not have it.
-    expect(worth).toMatchObject({ is: what === 'relic in Portuguese' ? 'unsure' : 'range' })
+    expect(worth).toMatchObject({ is: 'range' })
     expect(searches()).toMatchObject([{ status: { option: 'securable' }, ...query }])
   })
 
@@ -515,19 +512,19 @@ describe('what was left out of the search', () => {
     expect(saleOf({ worth: worth! })).toBe('may-sell')
   }
 
-  /** All of its lines find nothing, and the strongest alone finds these. */
-  const onlyByTheStrongest: typeof site.replies.search = ({ body }) =>
-    isSearch(body) && body.query.stats.length > 2 ? found(0) : found(10, 60)
+  /** All of its lines find nothing, and the two that pay together find these. */
+  const onlyByTheCore: typeof site.replies.search = ({ body }) =>
+    isSearch(body) && body.query.stats.length > 3 ? found(0) : found(10, 60)
 
   it('of a tablet is still compared: those with less of it are worse', async () => {
-    site.replies.search = onlyByTheStrongest
+    site.replies.search = onlyByTheCore
     site.replies.fetch = read(...cheap(10, ...ASKED))
-    await isOnlyLeast(tablet(...ALL), { why: 'only-worse' })
-    expect(searches().map(({ stats }) => stats.length)).toEqual([5, 2])
+    await isOnlyLeast(tablet(...ALL), { why: 'without-one' })
+    expect(searches().map(({ stats }) => stats.length)).toEqual([4, 3])
   })
 
   it('of a tablet makes the price of those that have it', async () => {
-    site.replies.search = onlyByTheStrongest
+    site.replies.search = onlyByTheCore
     site.replies.fetch = read(
       ...cheap(5, ...ASKED),
       ...[10, 10, 10, 10, 10].map((amount) => adWith(amount, ...ALL))

@@ -153,7 +153,7 @@ function Over({ card, texts }: { card: CopiedItemCard; texts: Poe2Texts }): Reac
     worth: worth?.is === 'identify' ? undefined : worth
   }
   // A price of the file of the day is not of others like it.
-  const alike = !price || worth?.is === 'range' ? worth && sayAlikeShort(worth, texts) : null
+  const alike = !price || worth?.is === 'range' ? worth && sayAlikeShort(worth, texts) : []
   return (
     <section className="copied-item over-item" role="status" aria-label={t('copiedTitle')}>
       <Engraving />
@@ -167,7 +167,11 @@ function Over({ card, texts }: { card: CopiedItemCard; texts: Poe2Texts }): Reac
       {value.price || value.worth || (card.asksWorth && worth?.is !== 'identify') ? (
         <div className="copied-price over-value">
           <ValueLines card={{ ...value, head: card.head }} texts={texts} large />
-          {alike ? <small className="over-alike">{alike}</small> : null}
+          {alike?.map((line) => (
+            <small key={line} className="over-alike">
+              {line}
+            </small>
+          ))}
         </div>
       ) : null}
       {card.result ? (

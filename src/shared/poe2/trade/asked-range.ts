@@ -31,7 +31,7 @@ export const FAR = 2
 /** With its ends further apart than this, a range says nothing. */
 const TOO_WIDE = 3
 /** This far above a few that may be bait or lack something, what is asked says more than they do. */
-const FAR_FROM_FEW = 7
+export const FAR_FROM_FEW = 7
 
 type Ask = {
   readonly asks: number

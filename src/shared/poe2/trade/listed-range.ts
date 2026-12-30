@@ -1,6 +1,6 @@
 import type { InCoin } from '../prices/coins'
 import type { PriceCurrency } from '../prices/price-file'
-import { comparable, FAR, FEW, IN_LINE, rangeOf, TOGETHER_OF_FEW, type RateOf } from './asked-range'
+import { FAR, FEW, IN_LINE, rangeOf, TOGETHER_OF_FEW, type RateOf } from './asked-range'
 import { isAbove, isAsGood, isWorse, lackedByMost, likenessOf } from './likeness'
 import type { AboutListed, Listed, ListedRange } from './listed'
 import type { NotCompared } from './not-compared'
@@ -207,20 +207,4 @@ export function liftedTo(range: ListedRange, least: number): ListedRange {
     }),
     ...(sale && { sale: { quick: up(sale.quick), patient: up(sale.patient) } })
   }
-}
-
-/** From the first that counts to the dearest of those that were read, in the same coin as another range. */
-export function reachOf(
-  listed: readonly Listed[],
-  inExalted: RateOf,
-  currency: PriceCurrency
-): { readonly low: number; readonly high: number } | null {
-  const rate = inExalted(currency)
-  const found = listed.length >= FEW && rangeOf(listed, inExalted, {})
-  const low = found && amountIn(found.range, currency, inExalted)
-  if (!rate || !low) {
-    return null
-  }
-  const asked = comparable(listed, inExalted, 0).map(({ asks }) => asks / rate)
-  return { low, high: Math.max(low, ...asked) }
 }

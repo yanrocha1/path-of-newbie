@@ -10,24 +10,36 @@ const sayAlike = ({ alike }: Range, { t, n }: Poe2Texts): string | null =>
 
 /** What the ones most like it ask. */
 function sayClosest({ closest, currency }: Range, texts: Poe2Texts): string | null {
-  return closest
-    ? texts.t('alikeClosest', {
-        low: sayAmount(closest.low, texts),
-        high: `${sayAmount(closest.high, texts)} ${CURRENCY[closest.currency ?? currency]}`
-      })
-    : null
-}
-
-/** The same over the game, in one line that is cut at its end: "alike in 6 of 6" would say that nothing is missing
- *  beside a value that is only from there up. */
-export function sayAlikeShort(worth: CopiedWorth, texts: Poe2Texts): string | null {
-  if (worth.is !== 'range') {
+  if (!closest) {
     return null
   }
-  const what = worth.atLeast ? sayLacks(worth.lacks ?? [], texts) : ''
+  const [low, most] = [sayAmount(closest.low, texts), sayAmount(closest.high, texts)]
+  const high = `${most} ${CURRENCY[closest.currency ?? currency]}`
+  return low === most
+    ? texts.t('alikeClosestOne', { high })
+    : texts.t('alikeClosest', { low, high })
+}
+
+/** The same over the game, in two short lines: "alike in 6 of 6" would say that nothing is missing beside a
+ *  value that is only from there up. */
+export function sayAlikeShort(worth: CopiedWorth, texts: Poe2Texts): readonly string[] {
+  if (worth.is !== 'range') {
+    return []
+  }
   const asked = worth.atLeast ? sayClosest(worth, texts) : null
-  const lacks = what ? texts.t('overLacks', { what }) : null
-  return [asked, lacks].filter(Boolean).join(' · ') || sayAlike(worth, texts)
+  const lacks = worth.atLeast ? (worth.lacks ?? []) : []
+  // How many goes first: a long name is cut at its end.
+  const named = lacks.slice(0, asked ? 1 : 2)
+  const what = sayLacks(named, texts)
+  const isMore = lacks.length > named.length
+  const said = [
+    asked,
+    what
+      ? texts.t(isMore ? 'overLacksMany' : 'overLacks', { what, n: texts.n(lacks.length) })
+      : null
+  ]
+  const lines = said.filter((line) => line !== null)
+  return lines.length > 0 ? lines : [sayAlike(worth, texts)].filter((line) => line !== null)
 }
 
 /** Where the value came from: how much of the item those it was read from have, what they do not, and what

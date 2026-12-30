@@ -428,7 +428,7 @@ await passo(
   async () => {
     await tela.apertar('.po-bar button', /^Relatar um problema/)
     await tela.escrever('.report textarea', 'A janela ficou preta.')
-    await naJanela(`await click('.report button', /^Ver o que vai/); await wait(2500)`)
+    await naJanela(`await click('.report .see', /^Ver/); await wait(2500)`)
     const vai = await naJanela(`return document.querySelector('.report .whole')?.value ?? ''`)
     await foto('besourinho')
     conferir(

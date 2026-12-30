@@ -4,15 +4,16 @@ import { isReportRequest } from './report-request'
 
 const GOOD: Poe2ReportRequest = {
   happened: 'fechou',
-  expected: 'abrir',
+  kind: 'broken',
   screen: 'build',
   language: 'pt',
   ai: 'claude',
   errors: ['TypeError'],
+  includeFacts: true,
+  item: null,
   includeBuild: false,
   conversation: null,
-  images: [],
-  name: ''
+  images: []
 }
 
 describe('the report request', () => {
@@ -23,7 +24,7 @@ describe('the report request', () => {
         ...GOOD,
         conversation: [{ from: 'person', text: 'oi' }],
         images: [1, 2, 3].map((byte) => new Uint8Array([byte])),
-        name: 'Zé'
+        item: 'Item Class: Rings\nRarity: Rare\nDoom Loop\n--------\nItem Level: 80'
       })
     ).toBe(true)
   })
@@ -51,7 +52,9 @@ describe('the report request', () => {
     ['an empty picture', { ...GOOD, images: [new Uint8Array()] }],
     ['a huge picture', { ...GOOD, images: [new Uint8Array(10 * 1024 * 1024 + 1)] }],
     ['a fourth picture', { ...GOOD, images: [1, 2, 3, 4].map((byte) => new Uint8Array([byte])) }],
-    ['a name as long as a text', { ...GOOD, name: 'a'.repeat(41) }]
+    ['another kind', { ...GOOD, kind: 'urgent' }],
+    ['a copied text that is no item', { ...GOOD, item: 'minha senha é abacaxi' }],
+    ['the facts as a word', { ...GOOD, includeFacts: 'no' }]
   ])('refuses %s', (_name, request) => {
     expect(isReportRequest(request)).toBe(false)
   })

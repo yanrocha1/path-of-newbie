@@ -1,13 +1,24 @@
 /* The problem report's dialog. */
 @scope (.poe2) to (.poe2-native) {
   dialog:has(.report) {
-    width: min(680px, calc(100vw - 32px));
+    width: min(max(calc(var(--poe2-unit) * 52), 580px), calc(100vw - 32px));
     max-height: calc(100vh - 32px);
+    /* What the keyboard reaches stops above the buttons. */
+    scroll-padding-bottom: calc(var(--poe2-press) + var(--poe2-space-5));
+  }
+  /* Out of its own photograph, with the curtain behind it. */
+  dialog[data-away],
+  dialog[data-away]::backdrop {
+    visibility: hidden;
+  }
+  .report {
+    outline: none;
   }
   .report,
   .report form,
   .report fieldset {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--poe2-space-3);
     min-width: 0;
   }
@@ -16,44 +27,19 @@
     padding: 0;
     border: 0;
   }
-  .report label {
-    display: grid;
-    gap: var(--poe2-space-1);
-    font-weight: 600;
-  }
-  .report .tick {
-    display: flex;
-    align-items: center;
-    gap: var(--poe2-space-1);
-    font-weight: 400;
-    cursor: pointer;
-  }
-  .report .tick input {
-    flex: none;
-    width: 18px;
-    height: 18px;
-    margin: 0;
-    accent-color: var(--poe2-accent);
-    cursor: pointer;
-  }
-  .report .extra {
+  .report .about,
+  .report .about > span,
+  .report .buttons,
+  .report footer {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: var(--poe2-space-2) var(--poe2-space-4);
+    gap: var(--poe2-space-2);
+    margin: 0;
   }
-  .report .signed {
-    flex: 1 1 180px;
-    min-width: 0;
-    height: 38px;
-    padding: 0 var(--poe2-space-2);
-    border: 0;
-    background: var(--poe2-raised);
-    color: inherit;
-    font: inherit;
-    user-select: text;
-  }
-  .report .signed::placeholder {
+  .report .about > span {
+    margin-left: auto;
+    gap: var(--poe2-space-1);
     color: var(--poe2-muted);
   }
   .report .poe2-compose {
@@ -63,23 +49,105 @@
   }
   .report .compose-box textarea {
     font: var(--poe2-letter-3);
-    min-height: 6.2em;
+    min-height: 4.4em;
     outline: none;
   }
   /* A low window keeps the buttons in sight, with the picture and what went wrong. */
   @media (max-height: 700px) {
-    .report .compose-box:has(.photos) textarea {
+    .report .compose-box textarea {
       min-height: 3em;
     }
+  }
+  .report .along .po-row > div {
+    justify-content: space-between;
+    padding: 0;
+  }
+  .report .along label {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    gap: var(--poe2-space-2);
+    min-width: 0;
+    min-height: var(--poe2-press);
+    cursor: pointer;
+  }
+  .report .along input {
+    flex: none;
+    width: 18px;
+    height: 18px;
+    margin: 0;
+    accent-color: var(--poe2-chosen);
+    cursor: pointer;
+  }
+  .report .po-row-aside {
+    max-width: 50%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .report .see,
+  .report .mine {
+    color: var(--poe2-text);
+  }
+  /* Always in sight: in a low window the rest scrolls behind it. */
+  .report footer {
+    position: sticky;
+    z-index: 1;
+    bottom: 0;
+  }
+  .report footer::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: calc(-1 * var(--poe2-space-2)) 0 calc(-1 * var(--poe2-space-4));
+    background: var(--poe2-chat-background);
+  }
+  .report > [role='status'] {
+    position: relative;
+    z-index: 1;
+  }
+  .report footer > p {
+    flex: 1;
+    color: var(--poe2-muted);
+  }
+  .report .mine[data-news] {
+    color: var(--poe2-accent);
+  }
+  .report .my-reports > .po-rows {
+    max-height: round(down, 52vh, 1px);
+    overflow-y: auto;
+    scrollbar-width: thin;
+  }
+  .report .my-reports b {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .report .my-reports q {
+    display: block;
+    margin-top: var(--poe2-space-0);
+    color: var(--poe2-text);
+    font: var(--poe2-letter-2);
+    quotes: none;
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+    user-select: text;
+  }
+  .report .my-reports [data-state='fixed'] {
+    color: var(--poe2-gain);
+  }
+  .report .my-reports em {
+    color: var(--poe2-accent);
+    font: var(--poe2-letter-1);
   }
   .report :is(.whole, .extras) {
     font: var(--poe2-letter-2);
     width: 100%;
     padding: var(--poe2-space-2) var(--poe2-space-3);
     border: 0;
+    border-radius: var(--poe2-corner);
     background: var(--poe2-raised);
-    font-weight: 400;
-    line-height: 1.5;
+    color: var(--poe2-text);
     resize: vertical;
     user-select: text;
   }
@@ -90,6 +158,11 @@
   .report .whole:has(+ label),
   .report .whole:has(+ .photos) {
     height: round(down, 34vh, 1px);
+  }
+  .report label:has(> .extras) {
+    display: grid;
+    gap: var(--poe2-space-1);
+    font-weight: 600;
   }
   .report .extras {
     height: round(down, 16vh, 1px);
@@ -111,36 +184,18 @@
     width: 84px;
     height: 56px;
     border: 1px solid var(--poe2-line);
+    border-radius: var(--poe2-corner);
     object-fit: cover;
   }
   .report .care {
-    color: var(--poe2-hot);
+    color: var(--poe2-muted);
+    font: var(--poe2-letter-1);
   }
   .report .not-sent {
     color: var(--poe2-loss);
   }
-  .report .buttons {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--poe2-space-2);
-    margin: 0;
-  }
-  .report .buttons > .quiet {
-    margin-left: var(--poe2-space-1);
-  }
-  .report .received {
-    display: grid;
-    gap: var(--poe2-space-3);
-    justify-items: center;
-    padding: var(--poe2-space-4) 0 var(--poe2-space-1);
-    text-align: center;
-  }
-  .report .received svg {
-    color: var(--poe2-gain);
-  }
-  .report .received p {
-    font: var(--poe2-title-2);
+  .report .received .buttons {
+    justify-content: center;
   }
   .report [role='status']:empty {
     display: none;

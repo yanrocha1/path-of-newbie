@@ -1,4 +1,5 @@
 import type { CopiedKind } from '../copied-item/item-text'
+import { speedIn } from '../trade/defence-share'
 import { onEqualFooting } from '../trade/equal-footing'
 import type { ItemLines } from '../trade/copied-lines'
 import { lineImportance } from '../trade/line-importance'
@@ -41,7 +42,6 @@ const MOSTLY = 0.8
 /** What makes the ruling number, or, in boots, the curve. */
 const IN_THE_NUMBER = /energy shield|armour|evasion|movement speed/
 const IN_THE_DAMAGE = /physical damage|attack speed/
-const SPEED = /^#% increased movement speed$/
 const SPEED_STEPS = [35, 30, 25] as const
 
 export type Numbers = {
@@ -53,10 +53,7 @@ export type Numbers = {
 }
 
 function speedOf(lines: readonly string[]): number {
-  const speed = lines.reduce((most, line) => {
-    const { shape, numbers } = readLine(line)
-    return SPEED.test(shape) ? Math.max(most, numbers[0] ?? 0) : most
-  }, 0)
+  const speed = speedIn(lines)
   return SPEED_STEPS.find((step) => speed >= step) ?? 0
 }
 

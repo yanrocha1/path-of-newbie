@@ -22,6 +22,7 @@ import type { NotAnswered } from '../trade-value/trade-turns'
 import { MOST_WAIT_MS, type AskingForAi } from './asking-for-ai'
 import { WrongAsk } from './read-wanted'
 import { toldPile } from './told-pile'
+import { toldShare } from './told-share'
 
 /** The best is only good: no price that others ask says for sure what one sells for. */
 const TRUST: Readonly<Record<Trust, string>> = { high: 'good', medium: 'medium', low: 'low' }
@@ -38,6 +39,8 @@ const WHY: Readonly<Record<ReasonSaid, string>> = {
   'dear-rare': 'it is a dear rare, and no two are alike',
   'curve-apart': 'other pieces with about the same main number ask far more or far less than these',
   'set-apart': 'it has something that no search can compare, so it may be worth more',
+  'near-best':
+    'its energy shield is near the most its type can have, and the ones found ask too little for that',
   'few-alike': 'few like it are for sale',
   'only-worse': 'all that came are worse than it',
   'under-many': 'fewer than a hundred like it are for sale',
@@ -212,26 +215,27 @@ export async function toldItemToSell(
     return { ok: true, text: toldPile(pile.name, pile.price, outside.league, outside.now()) }
   }
   const giveUpAt = outside.now() + MOST_WAIT_MS
+  const share = toldShare(text)
   const worth = await outside.value.askedByAi(text, isCloser === true, {
     search: (query) => outside.asking.search(query, giveUpAt, 'asc'),
     read: (found) => outside.asking.listed(found, giveUpAt)
   })
   switch (worth?.is) {
     case 'range':
-      return { ok: true, text: `${toldRange(worth)}${await toldPaid(text, outside.value)}` }
+      return { ok: true, text: `${toldRange(worth)}${share}${await toldPaid(text, outside.value)}` }
     case undefined:
       return {
         ok: true,
         text: isUnidentified(text)
           ? 'The item is not identified yet: the player identifies it first.'
-          : NOT_COMPARED
+          : `${NOT_COMPARED}${share}`
       }
     case 'none':
       return {
         ok: true,
         text: `Nobody is selling one like it to be bought at once, so the app has no price for it. That does not mean it is worth nothing.${
           worth.canCheck ? ' You may call this once more with "look_closer" true.' : ''
-        } Tell the player that, and give no number.`
+        } Tell the player that, and give no number.${share}`
       }
     case 'unsure':
       return {
@@ -240,7 +244,7 @@ export async function toldItemToSell(
           worth.lacks.length > 0
             ? `none of them could be compared by ${lacksIn(worth.lacks)}`
             : 'no two of them ask about the same'
-        }. Tell the player that the app cannot tell its price and why, and give no number.`
+        }. Tell the player that the app cannot tell its price and why, and give no number.${share}`
       }
     case 'wait':
     case 'stopped':
@@ -251,7 +255,7 @@ export async function toldItemToSell(
     default:
       return {
         ok: true,
-        text: NOT_COMPARED
+        text: `${NOT_COMPARED}${share}`
       }
   }
 }

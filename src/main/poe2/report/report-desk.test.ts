@@ -1,11 +1,11 @@
-import { mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises'
+import { mkdtemp, readdir, readFile, rename, rm, writeFile } from 'node:fs/promises'
 import { createServer, type Server } from 'node:http'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import type { Poe2MyReport } from '../../../shared/poe2/report'
 import { unpackReport } from '../../../shared/poe2/report/sent-report'
-import { reportsShelf } from './my-reports'
+import { reportsShelf, type ReportsShelf } from './my-reports'
 import { pretendPhoto, pretendService, pretendStorage } from './pretend-report-service.test-data'
 import { createReportDesk, type ReportToKeep } from './report-desk'
 
@@ -44,10 +44,11 @@ afterEach(async () => {
   await rm(folder, { recursive: true, force: true })
 })
 
+const shelf = (): ReportsShelf => reportsShelf(() => folder)
 /** Opened again, it knows only what is on the disk. */
-const open = (address = service.address) =>
+const open = (address = service.address, own = shelf()) =>
   createReportDesk({
-    shelf: reportsShelf(() => folder),
+    shelf: own,
     address,
     isOnline: () => pc.isOnline,
     tell: (reports) => (told = reports),
@@ -172,7 +173,7 @@ it('asks what became of them with the number and the secret, and shows the answe
   expect(await desk.mine()).toMatchObject([{ ...news, isNew: false }])
 })
 
-it('asks only with an open report, every six hours or when the list opens, and never of a fixed one', async () => {
+it('asks only with an open report, every six hours or when the list opens', async () => {
   const desk = open()
   await desk.look()
   await desk.tick()
@@ -188,18 +189,48 @@ it('asks only with an open report, every six hours or when the list opens, and n
   expect(questions()).toBe(1)
   await desk.look()
   expect(questions()).toBe(2)
-  kept.states.set(id(1), '{"seen":true,"fixed":"0.12.1","answer":null}')
-  pc.now += 7 * HOUR
-  await desk.tick()
-  expect(questions()).toBe(3)
-  pc.now += 7 * HOUR
-  await desk.tick()
-  await desk.look()
-  expect(questions()).toBe(3)
   // Nothing in the question says who asks.
   const { headers } = asked.find(({ url }) => url === '/situacao')!
   expect(headers).toMatchObject({ 'user-agent': 'PathOfNewbie' })
   expect(headers).not.toHaveProperty('cookie')
+})
+
+it('brings what is written after a fix, and goes on asking until the 90 days', async () => {
+  const desk = open()
+  await desk.press(report(1))
+  kept.states.set(id(1), '{"seen":true,"fixed":"0.12.1","answer":null}')
+  await desk.tick()
+  await desk.look()
+  expect(told).toMatchObject([{ state: 'fixed', fixed: '0.12.1', answer: null, isNew: false }])
+  kept.states.set(id(1), '{"seen":true,"fixed":"0.12.2","answer":"Era o mapa"}')
+  pc.now += 20 * 24 * HOUR
+  await desk.tick()
+  expect(told).toMatchObject([
+    { state: 'fixed', fixed: '0.12.2', answer: 'Era o mapa', isNew: true }
+  ])
+  const before = questions()
+  pc.now += 71 * 24 * HOUR
+  await desk.tick()
+  expect(questions()).toBe(before)
+})
+
+it('asks of all of them, also when they are more than one question takes', async () => {
+  const list = Array.from({ length: 45 }, (_, n) => ({
+    number: id(n),
+    secret: 'c3'.repeat(32),
+    at: pc.now,
+    kind: 'idea',
+    start: '',
+    queue: null,
+    state: { seen: true, fixed: '0.12.1', answer: null }
+  }))
+  await shelf().save({ askedAt: 0, reports: list as never, gone: [] })
+  kept.settings.PORTEIRO.opens = async ({ asks }) => asks.map(() => true)
+  kept.settings.RELATOS.get = async () => '{"seen":true,"fixed":"0.12.1","answer":"Oi"}'
+  const desk = open()
+  await desk.tick()
+  expect(questions()).toBe(2)
+  expect((await desk.mine()).filter(({ answer }) => answer === 'Oi')).toHaveLength(45)
 })
 
 it('stops asking of one the service no longer has, and of all after 90 days', async () => {
@@ -253,4 +284,92 @@ it('begins again from a damaged list, and takes from it only what is whole', asy
   expect(await open().mine()).toHaveLength(1)
   await writeFile(file, '{"reports":[')
   expect(await open().mine()).toEqual([])
+})
+
+/** The app dies at one step of the disk: that step and all after it never happen. */
+function dyingAt(step: 'save' | 'drop', real = shelf()): ReportsShelf {
+  let isDead = false
+  const never = (): Promise<never> => new Promise(() => {})
+  const alive =
+    <Args extends unknown[], Result>(name: string, act: (...args: Args) => Promise<Result>) =>
+    (...args: Args): Promise<Result> => {
+      isDead ||= name === step
+      return isDead ? never() : act(...args)
+    }
+  return { ...real, save: alive('save', real.save), drop: alive('drop', real.drop) }
+}
+const whole = async (name: string): Promise<void> =>
+  vi.waitFor(async () => expect(await files()).toContain(name))
+
+it('finds again the report the app died on before it was in the list, and sends it once', async () => {
+  void open(undefined, dyingAt('save')).press({
+    ...report(1),
+    text: 'Relato de problema\n\nO QUE ACONTECEU\nO mapa\nsumiu\n\nO APP E O COMPUTADOR\nx'
+  })
+  await whole(`${id(1)}.report`)
+  expect(asked).toEqual([])
+
+  pc.isOnline = false
+  const [found] = await open().mine()
+  expect(found).toMatchObject({ number: id(1), state: 'queued', start: 'O mapa sumiu' })
+  // In the list for good: the next time it is the same one.
+  expect(await open().mine()).toEqual([found])
+  pc.isOnline = true
+  const later = open()
+  await later.tick()
+  await later.tick()
+  await open().tick()
+  expect(texts()).toHaveLength(1)
+  expect(asked.filter(({ url }) => url === '/relato')).toHaveLength(1)
+  // Its old secret died with the app. The new one opens the answer.
+  kept.states.set(id(1), '{"seen":true,"fixed":null,"answer":"Achado"}')
+  pc.now += 7 * HOUR
+  expect(await open().look()).toMatchObject([{ state: 'answered', answer: 'Achado' }])
+  expect(await files()).toEqual(['list.json'])
+})
+
+it('lets the person give up on one it found again', async () => {
+  void open(undefined, dyingAt('save')).press(report(1))
+  await whole(`${id(1)}.report`)
+  pc.isOnline = false
+  const desk = open()
+  await desk.mine()
+  expect(await desk.cancel(id(1))).toBe(true)
+  pc.isOnline = true
+  await open().tick()
+  expect(asked).toEqual([])
+  expect(await files()).toEqual(['list.json'])
+})
+
+it('finds one whose file was whole and had no name yet, and clears half of one', async () => {
+  void open(undefined, dyingAt('save')).press(report(1))
+  await whole(`${id(1)}.report`)
+  const at = (name: string): string => path.join(folder, 'poe2-reports', name)
+  const bytes = await readFile(at(`${id(1)}.report`))
+  await rename(at(`${id(1)}.report`), at(`${id(1)}.tmp`))
+  await writeFile(at(`${id(2)}.tmp`), bytes.subarray(0, 200))
+  await open().tick()
+  expect(texts()).toEqual(['O texto inteiro 1'])
+  expect(await files()).toEqual(['list.json'])
+})
+
+it('never brings back one that arrived, nor one the person gave up on', async () => {
+  void open(undefined, dyingAt('drop')).press(report(1))
+  await vi.waitFor(async () => {
+    expect(await readFile(path.join(folder, 'poe2-reports', 'list.json'), 'utf8')).toContain(
+      '"queue":null'
+    )
+  })
+  expect(await files()).toContain(`${id(1)}.report`)
+  await open().tick()
+  expect(asked.filter(({ url }) => url === '/relato')).toHaveLength(1)
+  expect(await files()).toEqual(['list.json'])
+
+  const away = open(await nowhere(), dyingAt('drop'))
+  await away.press(report(2))
+  void away.cancel(id(2))
+  await vi.waitFor(async () => expect(await open().mine()).toHaveLength(1))
+  await open().tick()
+  expect(texts()).toEqual(['O texto inteiro 1'])
+  expect(await files()).toEqual(['list.json'])
 })

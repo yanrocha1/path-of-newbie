@@ -484,7 +484,7 @@ describe('what became of a report', () => {
 })
 
 /** Written by the app 0.11, byte by byte: it is on people's computers and must be taken forever. */
-it('takes what the apps from 0.9 to 0.11 send', async () => {
+it('takes what the apps from 0.9 to 0.12.1 send', async () => {
   const head = `{"v":1,"id":"${id(1)}","text":"A tela sumiu","extras":null,"photos":[64]}`
   const old = new Uint8Array([0, 0, 0, head.length, ...new TextEncoder().encode(head), ...JPG])
   const { post, reports } = service()

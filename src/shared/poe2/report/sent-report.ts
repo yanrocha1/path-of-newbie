@@ -1,19 +1,19 @@
 /** What a sent report is on the wire and in the service's storage. The app, the service (`relatos/`)
  *  and the script that reads the reports share this file, so it depends on nothing.
  *  Four bytes with the size of the head, the head in JSON, then the pictures one after the other. Up to
- *  0.11 the texts are in the head. Since then they come right after it, so the service opens a head of
+ *  0.12.1 the texts are in the head. Since then they come right after it, so the service opens a head of
  *  a few words and passes the rest on: its plan gives it 10 ms. */
 
 export const SENT_REPORT_TYPE = 'application/x-path-of-newbie-report'
 export const SENT_REPORT_LIMITS = {
   photos: 3,
-  /** What the apps up to 0.11 may send. */
+  /** What the apps up to 0.12.1 may send. */
   bytes: 12 * 1024 * 1024,
   /** All that comes before the pictures. */
   wordBytes: 1024 * 1024
 } as const
 
-/** Of each WebP, all the apps send since 0.12. The window aims at 250 KB. */
+/** Of each WebP, all the apps send after 0.12.1. The window aims at 250 KB. */
 export const SENT_PHOTO_LIMITS = { bytes: 300 * 1024, width: 1600, height: 4000 } as const
 
 export const REPORT_KINDS = ['broken', 'number', 'idea'] as const
@@ -34,7 +34,7 @@ export type SentReport = {
   /** The build and the conversation, when the person ticked them. */
   extras: string | null
   photos: Uint8Array[]
-  /** Missing in what the apps up to 0.11 send. */
+  /** Missing in what the apps up to 0.12.1 send. */
   about?: SentAbout
 }
 
@@ -106,7 +106,7 @@ function startOfScan(bytes: Uint8Array): number | null {
   return null
 }
 
-/** A JPEG, the only kind the apps up to 0.11 send, by what it holds and never by a name. It ends once, where the
+/** A JPEG, the only kind the apps up to 0.12.1 send, by what it holds and never by a name. It ends once, where the
  *  file does: nothing hides behind it, and it does not open into a huge one. */
 export function isPhoto(bytes: Uint8Array): boolean {
   const end = bytes.length - 2
@@ -237,7 +237,7 @@ const OLD_START = /^\{"v":1,"id":"([0-9a-f-]{36})","text":"/
 const OLD_END = /[l"],"photos":\[((?:\d{1,8}(?:,\d{1,8}){0,2})?)\]\}$/
 const letters = (bytes: Uint8Array): string => new TextDecoder('latin1').decode(bytes)
 
-/** By its two ends, as the apps up to 0.11 write it: the texts between them may be a megabyte. */
+/** By its two ends, as the apps up to 0.12.1 write it: the texts between them may be a megabyte. */
 function readOldLabel(bytes: Uint8Array): SentLabel | null {
   const id = OLD_START.exec(letters(bytes.subarray(SIZE_BYTES, SIZE_BYTES + 80)))?.[1]
   const sizes = OLD_END.exec(letters(bytes.subarray(-60)))?.[1]

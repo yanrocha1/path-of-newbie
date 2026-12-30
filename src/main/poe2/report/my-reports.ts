@@ -1,4 +1,4 @@
-import { mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises'
+import { mkdir, readdir, readFile, rename, rm, stat, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import type { Poe2MyReport, Poe2ReportKind, Poe2ReportWait } from '../../../shared/poe2/report'
 import {
@@ -27,7 +27,32 @@ export type KeptReport = {
   /** The service no longer has it, or never knew its secret. */
   isClosed: boolean
 }
-export type KeptReports = { askedAt: number; reports: KeptReport[] }
+export type KeptReports = {
+  askedAt: number
+  reports: KeptReport[]
+  /** The person gave up on these, and their files may still be here: they never come back. */
+  gone: string[]
+}
+/** `isDraft`: the app stopped before the file had its name, so it may be only half of one. */
+export type LooseFile = { number: string; at: number; isDraft: boolean }
+export const noReports = (): KeptReports => ({ askedAt: 0, reports: [], gone: [] })
+
+const START_LENGTH = 90
+
+/** One that was pressed and did not leave yet. */
+export function waitingReport(
+  report: Pick<KeptReport, 'number' | 'secret' | 'at' | 'kind' | 'start'>,
+  next: number
+): KeptReport {
+  return {
+    ...report,
+    start: report.start.replace(/\s+/g, ' ').trim().slice(0, START_LENGTH),
+    queue: { wait: null, next },
+    state: { seen: false, fixed: null, answer: null },
+    isNew: false,
+    isClosed: false
+  }
+}
 
 const WAITS: readonly unknown[] = ['offline', 'slow', 'hour', 'full', 'strange']
 
@@ -76,26 +101,48 @@ export function reportsShelf(folder: () => string) {
   return {
     async load(): Promise<KeptReports> {
       try {
-        const { askedAt, reports } = Object(JSON.parse(await readText(place(LIST))))
+        const { askedAt, reports, gone } = Object(JSON.parse(await readText(place(LIST))))
         return {
           askedAt: Number(askedAt) || 0,
-          reports: (Array.isArray(reports) ? reports : []).flatMap((one) => asKept(one) ?? [])
+          reports: (Array.isArray(reports) ? reports : []).flatMap((one) => asKept(one) ?? []),
+          gone: (Array.isArray(gone) ? gone : []).filter(isReportNumber)
         }
       } catch (error) {
         if (isMissing(error) || error instanceof SyntaxError) {
-          return { askedAt: 0, reports: [] }
+          return noReports()
         }
         throw error
       }
     },
     save: (list: KeptReports): Promise<void> => writeWhole(place(LIST), JSON.stringify(list)),
+    async files(): Promise<LooseFile[]> {
+      const names = await readdir(place('.')).catch((error: unknown) => {
+        if (isMissing(error)) {
+          return []
+        }
+        throw error
+      })
+      const ours = names.flatMap((name) => {
+        const { name: number, ext } = path.parse(name)
+        const isDraft = ext === '.tmp'
+        return isReportNumber(number) && (isDraft || ext === '.report')
+          ? [{ name, number, isDraft }]
+          : []
+      })
+      return Promise.all(
+        ours.map(async ({ name, number, isDraft }) => {
+          const { mtimeMs } = await stat(place(name))
+          return { number, isDraft, at: Math.round(mtimeMs) }
+        })
+      )
+    },
     async put(number: string, bytes: Uint8Array): Promise<void> {
       await mkdir(place('.'), { recursive: true })
       await whileHeld(() => writeFile(place(`${number}.tmp`), bytes))
       await whileHeld(() => rename(place(`${number}.tmp`), place(`${number}.report`)))
     },
-    bytes: async (number: string): Promise<Uint8Array | null> =>
-      whileHeld(() => readFile(place(`${number}.report`))).then(
+    bytes: async (number: string, isDraft = false): Promise<Uint8Array | null> =>
+      whileHeld(() => readFile(place(`${number}.${isDraft ? 'tmp' : 'report'}`))).then(
         (read) => new Uint8Array(read),
         (error: unknown) => {
           if (isMissing(error)) {
@@ -104,7 +151,10 @@ export function reportsShelf(folder: () => string) {
           throw error
         }
       ),
-    drop: (number: string): Promise<void> => rm(place(`${number}.report`), { force: true }),
+    async drop(number: string): Promise<void> {
+      await whileHeld(() => rm(place(`${number}.report`), { force: true }))
+      await whileHeld(() => rm(place(`${number}.tmp`), { force: true }))
+    },
     clear: (): Promise<void> => whileHeld(() => rm(place('.'), { recursive: true, force: true }))
   }
 }

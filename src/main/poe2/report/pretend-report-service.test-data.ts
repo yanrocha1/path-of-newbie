@@ -44,7 +44,7 @@ export function pretendPhoto(size = 64, width = 10, height = 10): Uint8Array {
   return bytes
 }
 
-/** A JPEG as the apps up to 0.11 draw it, from its header to its end, of this many bytes. */
+/** A JPEG as the apps up to 0.12.1 draw it, from its header to its end, of this many bytes. */
 export function oldPhoto(size = 64, width = 10, height = 10): Uint8Array {
   const frame = [
     0xff,

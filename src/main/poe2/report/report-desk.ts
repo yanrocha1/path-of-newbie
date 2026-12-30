@@ -1,11 +1,5 @@
 import type { Poe2MyReport, Poe2ReportKind, Poe2ReportSent } from '../../../shared/poe2/report'
-import {
-  asState,
-  lockOf,
-  newReportSecret,
-  STATUS_LIMITS,
-  STATUS_TYPE
-} from '../../../shared/poe2/report/report-status'
+import { lockOf, newReportSecret, STATUS_LIMITS } from '../../../shared/poe2/report/report-status'
 import { packReport } from '../../../shared/poe2/report/pack-report'
 import {
   isTooBig,
@@ -13,8 +7,17 @@ import {
   type SentAbout,
   type SentReport
 } from '../../../shared/poe2/report/sent-report'
-import { asShown, type KeptReport, type KeptReports, type ReportsShelf } from './my-reports'
-import { createReportSender, postToService, type ReportOutcome } from './report-send'
+import { askAbout } from './ask-about-reports'
+import {
+  asShown,
+  noReports,
+  waitingReport,
+  type KeptReport,
+  type KeptReports,
+  type ReportsShelf
+} from './my-reports'
+import { recoverReports } from './recover-reports'
+import { createReportSender, type ReportOutcome } from './report-send'
 
 const MINUTE = 60_000
 const HOUR = 60 * MINUTE
@@ -25,7 +28,6 @@ const LOOK_EVERY_MS = MINUTE
 const KEPT_BY_SERVICE_MS = 90 * DAY
 const MOST_WAITING = 10
 const MOST_KEPT = 50
-const START_LENGTH = 90
 
 const TRY_AGAIN_MS = {
   offline: MINUTE,
@@ -70,8 +72,21 @@ export function createReportDesk({
   /** Grows when the person has everything forgotten: what was on its way then writes nothing. */
   let life = 0
 
-  const ready = async (): Promise<KeptReports> =>
-    (list ??= await (loading ??= shelf.load().finally(() => (loading = null))))
+  async function load(): Promise<KeptReports> {
+    const all = await shelf.load()
+    await recoverReports(shelf, all).catch((error: unknown) => {
+      console.error('[poe2] what was left behind was not looked for', error)
+    })
+    return all
+  }
+  async function ready(): Promise<KeptReports> {
+    if (list) {
+      return list
+    }
+    const loaded = await (loading ??= load().finally(() => (loading = null)))
+    // The person may have had everything forgotten meanwhile.
+    return (list ??= loaded)
+  }
   const find = (number: string): KeptReport | undefined =>
     list?.reports.find((one) => one.number === number)
   const shown = (): Poe2MyReport[] => (list?.reports ?? []).map(asShown)
@@ -125,9 +140,17 @@ export function createReportDesk({
   async function remove(number: string): Promise<void> {
     if (list) {
       list.reports = list.reports.filter((one) => one.number !== number)
+      list.gone.push(number)
     }
     await changed()
-    await shelf.drop(number).catch(() => undefined)
+    const isErased = await shelf.drop(number).then(
+      () => true,
+      () => false
+    )
+    if (list && isErased) {
+      list.gone = list.gone.filter((one) => one !== number)
+      await save().catch(() => undefined)
+    }
   }
 
   async function keep(report: ReportToKeep, secret: string): Promise<SentReport | null> {
@@ -139,17 +162,10 @@ export function createReportDesk({
     }
     const all = await ready()
     const kind: Poe2ReportKind = report.about.kind
-    all.reports.unshift({
-      number: report.id,
-      secret,
-      at: now(),
-      kind,
-      start: start.replace(/\s+/g, ' ').trim().slice(0, START_LENGTH),
-      queue: { wait: null, next: now() + 5 * MINUTE },
-      state: { seen: false, fixed: null, answer: null },
-      isNew: false,
-      isClosed: false
-    })
+    const at = now()
+    all.reports.unshift(
+      waitingReport({ number: report.id, secret, at, kind, start }, at + 5 * MINUTE)
+    )
     forgetOldest(all)
     await shelf.put(report.id, bytes)
     if (!find(report.id)) {
@@ -161,7 +177,11 @@ export function createReportDesk({
 
   async function open(kept: KeptReport): Promise<SentReport | null> {
     const bytes = await shelf.bytes(kept.number)
-    return bytes && unpackReport(bytes)
+    const report = bytes && unpackReport(bytes)
+    // One that was recovered has a new secret, and its file still has the print of the lost one.
+    return report?.about
+      ? { ...report, about: { ...report.about, lock: await lockOf(kept.secret) } }
+      : report
   }
 
   /** The answer of a press: what waits is `queued`, and the person hears of it. */
@@ -232,34 +252,23 @@ export function createReportDesk({
     }
   }
 
-  const isOpen = ({ queue, state, isClosed, at }: KeptReport): boolean =>
-    !queue && !isClosed && state.fixed === null && now() - at < KEPT_BY_SERVICE_MS
+  /** Fixed ones too: the owner may still answer, or say another version. */
+  const isOpen = ({ queue, isClosed, at }: KeptReport): boolean =>
+    !queue && !isClosed && now() - at < KEPT_BY_SERVICE_MS
 
   async function ask(every: number): Promise<void> {
     const all = await ready()
-    const open = all.reports.filter(isOpen).slice(0, STATUS_LIMITS.asks)
+    const open = all.reports.filter(isOpen)
     // A clock set back must not silence it for good.
     const since = Math.abs(now() - all.askedAt)
     if (open.length === 0 || since < every || !isOnline()) {
       return
     }
     all.askedAt = now()
-    const asks = open.map(({ number: id, secret }) => ({ id, secret }))
-    const question = new TextEncoder().encode(JSON.stringify({ v: 1, asks }))
-    const { outcome, body } = await postToService(questions, STATUS_TYPE, question, patienceMs)
-    const answers = outcome === 'sent' && Array.isArray(body.reports) ? body.reports : []
-    if (answers.length === open.length) {
-      open.forEach((kept, index) => {
-        const state = asState(answers[index])
-        if (answers[index] === null) {
-          kept.isClosed = true
-        } else if (state) {
-          // Only seen says nothing the person could read, so it calls nobody.
-          const isNews = state.fixed !== kept.state.fixed || state.answer !== kept.state.answer
-          kept.isNew ||= isNews && (state.fixed !== null || state.answer !== null)
-          kept.state = state
-        }
-      })
+    for (let from = 0; from < open.length; from += STATUS_LIMITS.asks) {
+      if (!(await askAbout(open.slice(from, from + STATUS_LIMITS.asks), questions, patienceMs))) {
+        break
+      }
     }
     await changed()
   }
@@ -298,8 +307,9 @@ export function createReportDesk({
     },
     async forget(): Promise<boolean> {
       life += 1
-      list = { askedAt: 0, reports: [] }
+      list = noReports()
       tell([])
+      await loading?.catch(() => undefined)
       await saving.catch(() => undefined)
       await shelf.clear()
       return true

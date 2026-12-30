@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useText, type Localized } from '../i18n/use-text'
 import { useDialog } from '../shell/dialog'
 import { Button } from '../system/Button'
@@ -53,7 +53,8 @@ function Done(props: {
 /** One field, and all of what goes a click away. Without an address to send to, it saves a file. */
 export function ReportDialog({ problem }: { problem?: string }): React.JSX.Element {
   const { l } = useText()
-  const { shown, isSeeing, done } = useReportDraft()
+  const { shown, isSeeing, done, notSent } = useReportDraft()
+  const root = useRef<HTMLDivElement>(null)
   const count = useMyReports(({ reports }) => reports.length)
   const hasNews = useMyReports(({ reports }) => reports.some(({ isNew }) => isNew))
   const [canSend, setCanSend] = useState(true)
@@ -66,6 +67,19 @@ export function ReportDialog({ problem }: { problem?: string }): React.JSX.Eleme
   useEffect(() => {
     void window.api.poe2Report.canSend().then(setCanSend, () => setCanSend(false))
   }, [])
+
+  // After every change: the button that was pressed may be gone, and the keyboard with it.
+  useEffect(() => {
+    if (document.activeElement === document.body) {
+      root.current?.focus({ preventScroll: true })
+    }
+  })
+  // Both are said beside the buttons, below what a low window shows.
+  useEffect(() => {
+    if (notice || notSent) {
+      root.current?.scrollIntoView({ block: 'end' })
+    }
+  }, [notice, notSent])
 
   const go = (toMine: boolean): void => {
     setNotice(null)
@@ -83,7 +97,7 @@ export function ReportDialog({ problem }: { problem?: string }): React.JSX.Eleme
       </Button>
     ) : null
   return (
-    <div className="report">
+    <div className="report" ref={root} tabIndex={-1}>
       {isMine ? (
         <MyReports onBack={() => go(false)} onNotice={setNotice} />
       ) : done ? (

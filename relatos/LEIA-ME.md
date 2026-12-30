@@ -27,7 +27,7 @@ O programa cria o armazém `relatos-path-of-newbie-relatos` e escreve um `id` no
 
 `npm run publicar` na mesma pasta de onde saiu a primeira vez, com o `id` que o programa escreveu no `wrangler.toml`. O endereço, os relatos e a contagem continuam. **Publique antes de lançar a versão do app que mostra Meus relatos.** Se a ordem inverter, o serviço antigo recusa os relatos com foto (a pessoa ainda pode salvar o arquivo), e os só com texto ficam sem situação para sempre.
 
-Os apps 0.9 a 0.11 continuam mandando do jeito deles. Eles não têm segredo, então não têm resposta.
+Os apps 0.9 a 0.12.1 continuam mandando do jeito deles. Eles não têm segredo, então não têm resposta.
 
 Para experimentar sem conta: `npm run experimentar`, e `node ler-relatos.ts --local` para ler o que chegou. Na sua máquina, esse programa guarda os pedidos em `.wrangler`.
 
@@ -43,7 +43,7 @@ Cada grupo tem um código, como `g1a2b3c4d`. Com ele, ou com o número de um rel
 | `node ler-relatos.ts consertado 0.12.1 g1a2b3c4d` | Consertado na versão 0.12.1       |
 | `node ler-relatos.ts responder g1a2b3c4d "texto"` | A resposta, com até 600 letras    |
 
-`consertado` e `responder` fecham o relato: as fotos dele são apagadas do serviço, menos as que você ainda não baixou. O texto fica.
+`consertado` e `responder` fecham o relato: as fotos dele são apagadas do serviço, menos as que você ainda não baixou. O texto fica. Mesmo fechado, você ainda pode responder ou trocar a versão: o app da pessoa continua perguntando até os 90 dias.
 
 Eles usam a sua entrada no `wrangler`: não existe endereço na internet para marcar nem responder. A resposta vai para todos do grupo, então não ponha nela nada de um relato só. Para outra pasta, junte `--pasta=C:\outra\pasta`.
 
@@ -60,7 +60,7 @@ Eles usam a sua entrada no `wrangler`: não existe endereço na internet para ma
 
 ## O que o serviço aceita
 
-- Só `POST /relato`, no formato do app, com no máximo 3 fotos. O app novo manda até 1 MB de texto e três fotos WebP de até 300 KB; os apps 0.9 a 0.11, até 12 MB com JPEG. O resto é recusado. Não existe endereço para ler um relato.
+- Só `POST /relato`, no formato do app, com no máximo 3 fotos. O app novo manda até 1 MB de texto e três fotos WebP de até 300 KB; os apps 0.9 a 0.12.1, até 12 MB com JPEG. O resto é recusado. Não existe endereço para ler um relato.
 - `POST /situacao`, com até 30 pares de número e segredo. Devolve só visto, versão do conserto e resposta. Número que não existe, segredo errado e relato de app antigo recebem a mesma resposta. O serviço guarda só a marca (SHA-256) do segredo. São 30 perguntas por hora de cada endereço de internet.
 - Relato com número que já chegou recebe "sim" e não é guardado outra vez.
 - 10 por hora de cada endereço de internet.
@@ -120,7 +120,7 @@ O serviço lê só um cabeçalho pequeno. O texto e as fotos passam adiante sem 
 | Só texto                                      |       | 0,7 ms             |                     |
 | Três fotos de 250 KB                          |       | 1,9 ms             | 1,5 ms              |
 | O maior do app novo: 1,7 MB, com 0,8 de texto |       | 4,8 ms (pior: 7,9) |                     |
-| O maior dos apps 0.9 a 0.11: 12 MB            | 46 ms | 21 ms              | 20 ms               |
+| O maior dos apps 0.9 a 0.12.1: 12 MB          | 46 ms | 21 ms              | 20 ms               |
 
 No de 12 MB, o nosso código gasta menos de 1 ms, e o resto é receber. Não sei se a Cloudflare conta o recebimento nos 10 ms. Se contar, um relato antigo acima de uns 5 MB pode falhar, e o app antigo oferece salvar o arquivo. O app novo nunca chega a esse tamanho.
 

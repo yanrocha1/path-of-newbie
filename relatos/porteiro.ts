@@ -33,7 +33,7 @@ export type Visit = {
   address: string
   now: number
   limits: GateLimits
-  /** The print of its secret; null in what the apps up to 0.11 send. */
+  /** The print of its secret; null in what the apps up to 0.12.1 send. */
   lock: string | null
 }
 export type Question = {

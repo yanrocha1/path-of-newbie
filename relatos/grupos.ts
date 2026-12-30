@@ -15,7 +15,7 @@ const lineOf = (text: string, label: string): string | null =>
     ?.slice(label.length + 2)
     .trim() ?? null
 
-/** The apps up to 0.11 send only the text. */
+/** The apps up to 0.12.1 send only the text. */
 export function aboutOfText(text: string): About {
   const words = Object.values(REPORT_WORDS).find((one) => lineOf(text, one.version))
   if (!words) {

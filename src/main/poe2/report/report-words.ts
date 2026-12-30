@@ -108,3 +108,15 @@ export const REPORT_WORDS: Record<'pt' | 'en', Words> = {
     cut: 'Where [***] appears, the app cut something personal.'
   }
 }
+
+/** What the person told, out of the text of a report; all of it when they changed its titles. */
+export function happenedIn(text: string, kind: Poe2ReportKind): string {
+  for (const words of Object.values(REPORT_WORDS)) {
+    const [, told] = text.split(`\n${words.happened[kind].toUpperCase()}\n`)
+    if (told !== undefined) {
+      const answer = told.split(`\n\n${words.about.toUpperCase()}\n`)[0]!.trim()
+      return answer === words.noAnswer ? '' : answer
+    }
+  }
+  return text
+}

@@ -1,3 +1,4 @@
+import { useId } from 'react'
 import { FACES } from '../agent/bot-look'
 import { justMet } from '../agent/just-thought'
 import { LivingFace } from '../agent/LivingFace'
@@ -10,10 +11,11 @@ import { Bot } from '../system/Bot'
 export function FaceChoice(): React.JSX.Element {
   const { t } = useText()
   const { face } = useAgent()
+  const reach = useId()
   return (
     <div className="face-choice">
       <LivingFace face={face} size={104} mood="rest" feels={justMet} />
-      <div role="group" aria-label={t('agentFace')}>
+      <div role="group" aria-label={t('agentFace')} aria-describedby={reach}>
         {FACES.map(({ id, look }) => (
           <button
             key={id}
@@ -26,6 +28,7 @@ export function FaceChoice(): React.JSX.Element {
           </button>
         ))}
       </div>
+      <p id={reach}>{t('agentFaceText')}</p>
     </div>
   )
 }

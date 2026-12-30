@@ -38,7 +38,13 @@ export function useMapWords(
   const kept = useRef(nothingKept())
   const names = useRef<NameLayer | null>(null)
   const [away] = useState(() => new WordsAway())
-  useEffect(() => () => away.stop(), [away])
+  useEffect(
+    () => () => {
+      away.stop()
+      names.current?.stop()
+    },
+    [away]
+  )
   return useMemo(() => {
     kept.current.settled = null
     return {

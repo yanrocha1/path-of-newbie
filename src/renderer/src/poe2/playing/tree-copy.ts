@@ -1,5 +1,6 @@
 import { drawLight } from '../tree/draw-light'
 import { drawTree, type TreeMarks } from '../tree/draw-tree'
+import { letGo } from '../tree/let-go'
 import type { Camera, Size } from '../tree/tree-camera'
 import type { TreeScene } from '../tree/tree-scene'
 
@@ -111,6 +112,10 @@ export class Making {
         return
       }
     }
+  }
+
+  letGo(): void {
+    ;[this.canvas, this.light, this.strip].forEach(letGo)
   }
 
   copy(): Copy {

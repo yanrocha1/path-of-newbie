@@ -21,7 +21,7 @@ export function ReportProblemButton({
       type="button"
       className={className}
       onClick={() =>
-        open({ title: l(REPORT_TEXT.title), body: <ReportDialog problem={problem} /> })
+        open({ title: l(REPORT_TEXT.tellUs), body: <ReportDialog problem={problem} /> })
       }
     >
       {l(REPORT_TEXT.title)}

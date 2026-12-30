@@ -7,6 +7,7 @@ import { textsIn } from '../i18n/texts'
 export const NOTICE_KINDS = [
   'forget',
   'data',
+  'closed',
   'follow',
   'question',
   'switch',

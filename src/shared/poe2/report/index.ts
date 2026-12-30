@@ -1,10 +1,22 @@
-/** One shows the report and one saves it. Only `send` lets it leave the computer, on the person's press. */
+import type { REPORT_KINDS } from './sent-report'
+
+/** `send` alone lets a report leave the computer, on the person's press: without internet it waits and
+ *  leaves later. `changed` goes to the window, with the person's own reports. */
 export const POE2_REPORT_CHANNELS = {
   preview: 'poe2-report:preview',
   save: 'poe2-report:save',
   canSend: 'poe2-report:can-send',
-  send: 'poe2-report:send'
+  send: 'poe2-report:send',
+  photo: 'poe2-report:photo',
+  mine: 'poe2-report:mine',
+  look: 'poe2-report:look',
+  cancel: 'poe2-report:cancel',
+  closed: 'poe2-report:closed',
+  closedTold: 'poe2-report:closed-told',
+  changed: 'poe2-report:changed'
 } as const
+
+export type Poe2ReportKind = (typeof REPORT_KINDS)[number]
 
 export const REPORT_SCREENS = [
   'build',
@@ -38,7 +50,6 @@ export const REPORT_LIMITS = {
   messages: 40,
   imageBytes: 10 * 1024 * 1024,
   images: 3,
-  name: 40,
   /** Each of the two texts the person may have edited. */
   shownText: 400_000
 } as const
@@ -64,21 +75,23 @@ export function shortenedForReport(whole: string, limit: number = REPORT_LIMITS.
 export type Poe2ReportMessage = { from: 'person' | 'ai'; text: string }
 
 export type Poe2ReportRequest = {
+  kind: Poe2ReportKind
   happened: string
-  expected: string
   screen: Poe2ReportScreen
   language: 'pt' | 'en'
   ai: Poe2ReportAi
   /** What this window saw fail, oldest first. */
   errors: string[]
+  /** The app's version, Windows's and the errors. The screen always goes. */
+  includeFacts: boolean
+  /** The item as the game copied it; null unless the person ticked it. */
+  item: string | null
   /** Only a yes: the program reads the build it keeps. */
   includeBuild: boolean
   /** Null unless the person ticked it. */
   conversation: Poe2ReportMessage[] | null
-  /** Chosen or pasted by the person: PNG or JPEG. */
+  /** WebP, already small; PNG or JPEG from the page of an app that did not open. */
   images: Uint8Array[]
-  /** Who the person says they are, empty when they said nothing. */
-  name: string
 }
 
 export type Poe2ReportPreview =
@@ -87,7 +100,7 @@ export type Poe2ReportPreview =
       id: string
       /** What the person told, the computer and the errors. */
       summary: string
-      /** The build and the conversation, when they were ticked. */
+      /** The item, the build and the conversation, when they were ticked. */
       extras: string | null
       /** The pictures as they go. */
       images: string[]
@@ -104,6 +117,19 @@ export type Poe2ReportToSend = Poe2ReportToSave & { number: string }
 
 export type Poe2ReportSent =
   | 'sent'
+  /** Kept on this PC, and it leaves by itself. */
+  | 'queued'
+  | 'refused'
+  | 'big'
+  | 'empty'
+  | 'expired'
+  /** Too many already wait. */
+  | 'crowded'
+  /** It did not leave, and this PC could not keep it. */
+  | 'unkept'
+
+/** Why one still waits. */
+export type Poe2ReportWait =
   | 'offline'
   /** Thirty seconds went by. */
   | 'slow'
@@ -111,10 +137,23 @@ export type Poe2ReportSent =
   | 'hour'
   /** The service took all it takes in a day. */
   | 'full'
-  | 'refused'
-  | 'big'
-  | 'empty'
-  | 'expired'
+  /** Something else answered in the service's place, as the page of a hotel's network. */
+  | 'strange'
+
+export type Poe2MyReport = {
+  number: string
+  /** When the person pressed. */
+  at: number
+  kind: Poe2ReportKind
+  /** How the text begins. */
+  start: string
+  state: 'queued' | 'arrived' | 'seen' | 'fixed' | 'answered'
+  /** Only while it is in the queue and did not leave yet. */
+  wait: Poe2ReportWait | null
+  fixed: string | null
+  answer: string | null
+  isNew: boolean
+}
 
 export type Poe2ReportApi = {
   preview: (request: Poe2ReportRequest) => Promise<Poe2ReportPreview>
@@ -124,4 +163,16 @@ export type Poe2ReportApi = {
   canSend: () => Promise<boolean>
   /** Sends the report last shown, exactly as the person left it. */
   send: (report: Poe2ReportToSend) => Promise<Poe2ReportSent>
+  /** The app's own window as it is now, and nothing around it. */
+  photo: () => Promise<Uint8Array | null>
+  /** The reports sent from this PC, newest first. */
+  mine: () => Promise<Poe2MyReport[]>
+  /** The same, for the person who opened the list: it asks for news and nothing is new any more. */
+  look: () => Promise<Poe2MyReport[]>
+  /** Takes one out of the queue; false when it is already leaving. */
+  cancel: (number: string) => Promise<boolean>
+  /** When the app was open the last time, if it then closed by itself. */
+  closed: () => Promise<{ at: number } | null>
+  closedTold: () => Promise<void>
+  onChanged: (told: (reports: Poe2MyReport[]) => void) => () => void
 }

@@ -274,6 +274,10 @@
     justify-content: center;
     gap: var(--poe2-space-1);
   }
+  .face-choice > p {
+    font: var(--poe2-letter-2);
+    margin-top: var(--poe2-space-1);
+  }
   .welcome h2 {
     font: var(--poe2-title-2);
     margin: var(--poe2-space-2) 0 var(--poe2-space-1);

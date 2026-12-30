@@ -18,7 +18,7 @@ declare global {
   }
 }
 
-function openScreen(): Poe2ReportScreen {
+export function openScreen(): Poe2ReportScreen {
   const { tab, view } = useShellPlace.getState()
   if (!usePoe2Preferences.getState().setupDone) {
     return 'setup'
@@ -32,22 +32,24 @@ function openScreen(): Poe2ReportScreen {
 /** Has the report written for reading. Nothing leaves the computer. */
 export async function requestReport(
   { problem, ...draft }: ReportWords,
-  conversation: Poe2ReportMessage[] | null
+  conversation: Poe2ReportMessage[] | null,
+  item: string | null
 ): Promise<Poe2ReportPreview> {
   const { language, ai } = usePoe2Preferences.getState()
   const errors = [...(window.poe2StartReport?.errors ?? []), ...(problem ? [problem] : [])]
   return window.api.poe2Report.preview({
+    kind: draft.kind,
     happened: draft.happened,
-    expected: '',
-    screen: openScreen(),
+    screen: draft.screen ?? openScreen(),
     language,
     ai,
     errors: errors.map((error) => shortenedForReport(error)).slice(-REPORT_LIMITS.errors),
+    includeFacts: draft.facts,
+    item,
     includeBuild: draft.build,
     conversation,
     images: await Promise.all(
       draft.photos.map(async (photo) => new Uint8Array(await photo.arrayBuffer()))
-    ),
-    name: draft.name
+    )
   })
 }

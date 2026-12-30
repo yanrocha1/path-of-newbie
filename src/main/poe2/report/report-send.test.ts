@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { unpackReport, type SentReport } from '../../../shared/poe2/report/sent-report'
 import {
   listen,
+  oldPhoto,
   pretendPhoto,
   pretendService,
   pretendStorage
@@ -37,7 +38,7 @@ describe('sending a report', () => {
     const whole = {
       ...REPORT,
       extras: 'BUILD\nWitch',
-      photos: [pretendPhoto(900_000), pretendPhoto(500)]
+      photos: [oldPhoto(300_000), oldPhoto(500)]
     }
     // Pressed twice, and once more after it arrived.
     expect(await Promise.all([send(whole), send(whole)])).toEqual(['sent', 'sent'])
@@ -117,15 +118,39 @@ describe('sending a report', () => {
     ['a storage with no more for today', 503, '{"ok":false,"why":"later"}', 'full'],
     ["Cloudflare's own page for a plan used up", 429, '<html>error 1027</html>', 'full'],
     ['a refusal', 400, '{"ok":false,"why":"format"}', 'refused'],
-    ['a service that broke', 500, 'oops', 'refused'],
-    ['the page of a hotel network', 200, '<html>Welcome</html>', 'refused'],
-    ['an endless page', 200, `{"ok":true,"a":"${'a'.repeat(5000)}"}`, 'refused']
+    ['a service that broke', 500, 'oops', 'strange'],
+    ['the page of a hotel network', 200, '<html>Welcome</html>', 'strange'],
+    ['an endless page', 200, `{"ok":true,"a":"${'a'.repeat(200_000)}"}`, 'strange']
   ])('tells %s from a report that arrived', async (_name, status, body, outcome) => {
     const address = await answering((request, response) => {
       request.resume()
       response.writeHead(status).end(body)
     })
     expect(await createReportSender(address)(REPORT)).toBe(outcome)
+  })
+
+  it('is still taken by a service that knows only the older form', async () => {
+    const seen: (string | undefined)[] = []
+    const address = await answering(async (request, response) => {
+      const chunks: Buffer[] = []
+      for await (const chunk of request) {
+        chunks.push(chunk)
+      }
+      const about = unpackReport(new Uint8Array(Buffer.concat(chunks)))?.about
+      seen.push(about?.version ?? undefined)
+      response
+        .writeHead(about ? 400 : 201)
+        .end(about ? '{"ok":false,"why":"format"}' : '{"ok":true}')
+    })
+    const about = {
+      kind: 'idea' as const,
+      screen: null,
+      version: '0.12.0',
+      error: null,
+      lock: 'a'.repeat(64)
+    }
+    expect(await createReportSender(address)({ ...REPORT, about })).toBe('sent')
+    expect(seen).toEqual(['0.12.0', undefined])
   })
 
   it('follows nobody elsewhere', async () => {
@@ -146,7 +171,7 @@ describe('sending a report', () => {
     const address = await answering(() => expect.unreachable())
     const send = createReportSender(address)
     expect(
-      await send({ ...REPORT, photos: [pretendPhoto(7_000_000), pretendPhoto(7_000_000)] })
+      await send({ ...REPORT, photos: [pretendPhoto(7_000_000), pretendPhoto(6_000_000)] })
     ).toBe('big')
   })
 })

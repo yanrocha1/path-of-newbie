@@ -16,15 +16,16 @@ const SECRETS = /mariana|exemplo|abacaxi|exilada|4321|banana/i
 
 const REQUEST: Poe2ReportRequest = {
   happened: `Fechou sozinho. ${LEAK}`,
-  expected: `Continuar aberto. ${LEAK}`,
+  kind: 'broken',
   screen: 'tree',
   language: 'pt',
   ai: 'chatgpt',
   errors: [`TypeError: janela ${LEAK}`],
+  includeFacts: true,
+  item: null,
   includeBuild: false,
   conversation: null,
-  images: [],
-  name: ''
+  images: []
 }
 const FACTS: ReportFacts = {
   now: new Date('2026-12-23T14:30:00Z'),
@@ -47,7 +48,7 @@ describe('the written report', () => {
     expect(summary).not.toMatch(SECRETS)
     for (const kept of [
       'Fechou sozinho.',
-      'Continuar aberto.',
+      'Tipo: Algo quebrou',
       'TypeError: janela',
       'main: programa',
       'Witch',
@@ -151,6 +152,43 @@ describe('the written report', () => {
     expect(summary).toContain("Error: ENOENT: no such file, open '[***]'")
     expect(summary).toContain('at open (app\\out\\main\\index.js:12:34)')
     expect(summary).not.toMatch(/zé|zeca|tatu/i)
+  })
+})
+
+describe('the copied item', () => {
+  const ITEM = [
+    'Item Class: Rings',
+    'Rarity: Rare',
+    'Doom Loop',
+    'Sapphire Ring',
+    '--------',
+    'Item Level: 80',
+    '--------',
+    '+42 to maximum Life',
+    '+30% to Cold Resistance'
+  ]
+  const SOLD = [
+    ...ITEM,
+    '--------',
+    'Note: ~b/o 5 exalted',
+    '--------',
+    'Account: Vendedor#1234',
+    'Listed by VendedorDaSilva: https://www.pathofexile.com/trade2/search/poe2/Standard/AbC123',
+    'pathofexile.com/trade2/AbC123',
+    '@VendedorDaSilva Hi, I would like to buy your Doom Loop'
+  ]
+
+  it('goes whole, without who sells it, the price or the link of the offer', async () => {
+    for (const line of ['Nota: ~price 1 divine', 'Hinweis: ~c/o 3 chaos', '備註: ~b/o 2 exalted']) {
+      const item = [...SOLD, line].join('\r\n')
+      const { extras, summary } = await writeReport({ ...REQUEST, item }, FACTS, IDENTITY)
+      expect(extras).toBe(`ÚLTIMO ITEM COPIADO\n${ITEM.join('\n')}`)
+      expect(summary).not.toContain('Doom Loop')
+    }
+  })
+
+  it('is not there when the person did not tick it', async () => {
+    expect((await writeReport(REQUEST, FACTS, IDENTITY)).extras).toBeNull()
   })
 })
 

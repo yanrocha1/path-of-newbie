@@ -1,27 +1,35 @@
 import type { Poe2ReportMessage } from '../../../../shared/poe2/report'
 import type { Localized } from '../i18n/use-text'
 import { readConversation } from './read-conversation'
-import { useReportDraft, type ShownReport } from './report-draft'
+import { useLastCopied } from '../copied-item/last-copied'
+import { changeDraft, takesItem, useReportDraft, type ShownReport } from './report-draft'
 import { REPORT_TEXT } from './report-words'
 import { requestReport } from './request-report'
 
 /** Has it written, unless it already is. Says why when it cannot be. */
 async function write(): Promise<ShownReport | Localized> {
-  const draft = useReportDraft.getState()
-  if (draft.shown) {
-    return draft.shown
+  const { card } = useLastCopied.getState()
+  const itemId = takesItem(useReportDraft.getState()) ? (card?.id ?? null) : null
+  const before = useReportDraft.getState()
+  if (before.shown && before.itemId === itemId) {
+    return before.shown
   }
+  if (before.shown) {
+    // Another item was copied since it was written.
+    changeDraft({})
+  }
+  const draft = useReportDraft.getState()
   let conversation: Poe2ReportMessage[] | null = null
   try {
     conversation = draft.conversation ? await readConversation() : null
   } catch {
     return REPORT_TEXT.conversationFailed
   }
-  const report = await requestReport(draft, conversation)
+  const report = await requestReport(draft, conversation, itemId && card ? card.text : null)
   if (!report.ok) {
     return report.reason === 'image' ? REPORT_TEXT.imageBad : REPORT_TEXT.failed
   }
-  useReportDraft.setState({ shown: report })
+  useReportDraft.setState({ shown: report, itemId })
   return report
 }
 
@@ -70,7 +78,9 @@ export const sendReport = (): Promise<Localized | null> =>
       return expired()
     }
     useReportDraft.setState(
-      outcome === 'sent' ? { isSent: true, isSeeing: false } : { notSent: outcome }
+      outcome === 'sent' || outcome === 'queued'
+        ? { done: outcome, isSeeing: false }
+        : { notSent: outcome }
     )
     return null
   })
@@ -87,3 +97,16 @@ export const saveReport = (): Promise<Localized | null> =>
     }
     return outcome === 'failed' ? REPORT_TEXT.failed : null
   })
+
+/** Takes it out of the queue, and it is again only a draft. */
+export async function giveUpSending(): Promise<Localized | null> {
+  const isOut = await window.api.poe2Report
+    .cancel(useReportDraft.getState().number)
+    .catch(() => false)
+  if (isOut) {
+    // Another number: this one could still be on its way when the person presses again.
+    changeDraft({})
+    useReportDraft.setState({ done: null })
+  }
+  return isOut ? null : REPORT_TEXT.tooLate
+}

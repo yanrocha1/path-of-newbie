@@ -1,10 +1,20 @@
 import { nativeImage } from 'electron'
+import { plainWebp } from '../../../shared/poe2/report/sent-report'
 import { acceptedImageSize } from './report-image'
 
 const MAX_WIDTH = 1920
 const QUALITY = 85
 
-/** Drawn again from its pixels: where and with what it was taken stays behind. */
+export const WEBP_START = 'data:image/webp;base64,'
+
+/** The window already drew it again, small. Here only the picture of the file stays. */
+export function smallPicture(bytes: Uint8Array): string | null {
+  const plain = plainWebp(bytes)
+  return plain && `${WEBP_START}${Buffer.from(plain).toString('base64')}`
+}
+
+/** Drawn again from its pixels: where and with what it was taken stays behind. Only for the page of the
+ *  app that did not open, which saves a file and never sends. */
 export function redrawImage(bytes: Uint8Array): string | null {
   if (!acceptedImageSize(bytes)) {
     return null

@@ -26,6 +26,7 @@ import { SwitchOffer } from '../live/SwitchOffer'
 import { WhichBuild } from '../live/WhichBuild'
 import { useMoveOnChange } from '../motion/use-motion'
 import { ANOTHER, SHORT } from '../motion/use-opens'
+import { ClosedByItself } from '../report/ClosedByItself'
 import { DataNotOpened } from '../saved-data/DataNotOpened'
 import { FilterNews } from '../session-help/FilterNews'
 import { noticesSaid, useLastNotices, type NoticeKind } from '../session-help/last-notices'
@@ -55,6 +56,7 @@ function Offline(): React.JSX.Element | null {
 const NOTICES = [
   UnfinishedForget,
   DataNotOpened,
+  ClosedByItself,
   FollowPanel,
   LiveQuestion,
   SwitchOffer,
@@ -85,6 +87,7 @@ const ALL = [CopiedItemPanel, HiddenByGame, ...NOTICES]
 const KIND = new Map<() => React.ReactNode, NoticeKind>([
   [UnfinishedForget, 'forget'],
   [DataNotOpened, 'data'],
+  [ClosedByItself, 'closed'],
   [FollowPanel, 'follow'],
   [LiveQuestion, 'question'],
   [SwitchOffer, 'switch'],

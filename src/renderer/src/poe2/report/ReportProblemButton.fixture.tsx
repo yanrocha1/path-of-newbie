@@ -1,24 +1,25 @@
 // The problem report over the app, with an invented problem and picture.
 import type { PreloadApi } from '../../../../preload/api-types'
-import type { Poe2ReportSent } from '../../../../shared/poe2/report'
+import type { Poe2MyReport, Poe2ReportKind, Poe2ReportSent } from '../../../../shared/poe2/report'
 import { VOICE_MODEL_ID } from '../../../../shared/poe2/voice'
 import { defineFixture } from '../../component-fixtures/component-fixture'
-import { Full, pause, prepare } from '../playing/pretend-app.fixture-data'
+import { useLastCopied } from '../copied-item/last-copied'
+import { CARD, Full, pause, prepare } from '../playing/pretend-app.fixture-data'
 import { pretendAlso } from '../playing/pretend-main.fixture-data'
 import { Poe2Shell } from '../shell/Poe2Shell'
+import { useMyReports } from './my-reports-store'
 import { changeDraft, startNewDraft } from './report-draft'
-import { REPORT_TEXT } from './report-words'
 
 const REPORT = `Relato de problema · Path of Newbie
 2026-12-23 14:30
 
-Quem mandou: Fulano de Teste
+Tipo: Algo quebrou
 
 O QUE ACONTECEU
 Abri a árvore e a janela ficou preta.
 
 O APP E O COMPUTADOR
-Versão do app: 0.9.0
+Versão do app: 0.12.0
 Sistema: Windows 11 Pro (10.0.26100, x64)
 Tela aberta: Árvore
 
@@ -29,7 +30,43 @@ Tela aberta: Árvore
 
 Onde aparece [***], o app cortou algo pessoal.`
 
-const TOLD = 'Abri a árvore e a janela ficou preta. Só voltou quando fechei o app.'
+const TOLD: Record<Poe2ReportKind, string> = {
+  broken: 'Abri a árvore e a janela ficou preta. Só voltou quando fechei o app.',
+  number: 'A vida do anel está errada: no jogo é 667, e aqui aparece 612.',
+  idea: 'Queria comparar dois anéis lado a lado, sem ter que copiar os dois de novo.'
+}
+const DAY_MS = 24 * 3600 * 1000
+const sentBefore = (
+  number: string,
+  days: number,
+  start: string,
+  more: Partial<Poe2MyReport>
+): Poe2MyReport => ({
+  number,
+  at: Date.parse('2026-12-28T15:00:00Z') - days * DAY_MS,
+  kind: 'broken',
+  start,
+  state: 'arrived',
+  wait: null,
+  fixed: null,
+  answer: null,
+  isNew: false,
+  ...more
+})
+const MINE: readonly Poe2MyReport[] = [
+  sentBefore('2', 1, 'A vida do anel está errada: no jogo é 667, e aqui 612', {
+    state: 'fixed',
+    fixed: '0.12.1',
+    answer: 'Era a runa que não entrava na conta. Obrigado pelo item!',
+    isNew: true
+  }),
+  sentBefore('3', 3, 'Queria comparar dois anéis lado a lado', {
+    state: 'answered',
+    answer: 'Boa ideia. Entrou na lista do que vem depois.'
+  }),
+  sentBefore('4', 5, 'O mapa do Atlas abre em inglês', { state: 'seen' }),
+  sentBefore('5', 6, 'O botão de voltar some na janela pequena', {})
+]
 
 /** A screen that never was: a dark window with a few boxes. */
 async function pretendPhoto(): Promise<File> {
@@ -50,6 +87,17 @@ async function pretendPhoto(): Promise<File> {
 
 type Story = {
   language?: 'pt' | 'en'
+  kind?: Poe2ReportKind
+  /** The words are there. */
+  told?: boolean
+  /** The last item copied is known. */
+  copied?: boolean
+  withoutAi?: boolean
+  mine?: readonly Poe2MyReport[]
+  /** The person's own reports are open. */
+  opensMine?: boolean
+  /** The app closed by itself before, and the window of the report was not opened. */
+  crashed?: boolean
   /** False is the app without an address, which only saves. */
   canSend?: boolean
   photos?: number
@@ -80,9 +128,12 @@ function pretendVoice(speaks: Story['speaks']): void {
 }
 
 function report(story: Story) {
-  const { language = 'pt', canSend = true, photos = 0, outcome } = story
+  const { language = 'pt', canSend = true, photos = 0, outcome, kind = 'broken', mine = [] } = story
+  let listed = mine
   const start = (): void => {
-    prepare({ language, card: null })
+    prepare({ language, card: null, withoutAi: story.withoutAi })
+    useMyReports.setState({ reports: mine, hasCrashed: story.crashed === true })
+    useLastCopied.setState({ card: story.copied ? CARD : null, build: null })
     pretendVoice(story.speaks)
     pretendAlso({
       poe2Report: {
@@ -95,8 +146,21 @@ function report(story: Story) {
         }),
         save: async () => 'saved',
         canSend: async () => canSend,
-        send: () =>
-          outcome === 'never' ? new Promise(() => {}) : Promise.resolve(outcome ?? 'sent')
+        send: async ({ number }) => {
+          if (outcome === 'never') {
+            return new Promise(() => {})
+          }
+          if (outcome === 'queued') {
+            const waiting = { state: 'queued', wait: 'offline' } as const
+            const own = { ...sentBefore(number, 0, TOLD[kind], waiting), kind }
+            listed = [own, ...mine]
+            useMyReports.setState({ reports: listed })
+          }
+          return outcome ?? 'sent'
+        },
+        mine: async () => [...listed],
+        look: async () => [...listed],
+        closed: async () => (story.crashed ? { at: 1 } : null)
       }
     })
   }
@@ -110,22 +174,26 @@ function report(story: Story) {
       await pause()
       start()
       await pause()
-      if (photos > 0 || outcome || story.sees) {
+      if (story.crashed) {
+        return
+      }
+      if (photos > 0 || outcome || story.sees || story.told) {
         const photo = await pretendPhoto()
-        changeDraft({ happened: TOLD, photos: Array<File>(photos).fill(photo) })
+        changeDraft({ kind, happened: TOLD[kind], photos: Array<File>(photos).fill(photo) })
       }
       await press('.po-bar > button:nth-last-child(2)')
       if (story.speaks) {
-        await press('.report .buttons > .action')
+        await press('.report .speak')
       }
       if (story.sees) {
-        const see = REPORT_TEXT.see[language]
-        const links = [...document.querySelectorAll<HTMLButtonElement>('.report .quiet')]
-        links.find(({ textContent }) => textContent === see)?.click()
+        await press('.report .see')
         await pause()
       }
       if (outcome) {
-        await press('.report .buttons > .primary')
+        await press('.report .po-button[data-kind="main"]')
+      }
+      if (story.opensMine) {
+        await press('.report .mine')
       }
       if (story.closes) {
         await press('dialog > header button')
@@ -141,17 +209,34 @@ function report(story: Story) {
 
 export const empty = report({})
 export const emptyEnglish = report({ language: 'en' })
-export const photo = report({ photos: 1 })
+export const broken = report({ photos: 1, told: true, copied: true, mine: MINE })
+export const wrongNumber = report({ kind: 'number', told: true, copied: true, mine: MINE })
+export const idea = report({ kind: 'idea', told: true, copied: true, mine: MINE })
+export const ideaEnglish = report({ kind: 'idea', language: 'en', copied: true, mine: MINE })
+export const withoutAi = report({ withoutAi: true })
 export const threePhotos = report({ photos: 3 })
 export const sending = report({ photos: 1, outcome: 'never' })
 export const received = report({ photos: 1, outcome: 'sent' })
-export const failed = report({ photos: 1, outcome: 'offline' })
-export const failedEnglish = report({ language: 'en', photos: 1, outcome: 'hour' })
-export const waiting = report({ photos: 1, outcome: 'offline', closes: true })
+export const queued = report({ photos: 1, outcome: 'queued', mine: MINE })
+export const queuedEnglish = report({ language: 'en', photos: 1, outcome: 'queued', mine: MINE })
+export const failed = report({ photos: 1, outcome: 'refused' })
+export const failedEnglish = report({ language: 'en', photos: 1, outcome: 'crowded' })
+export const waiting = report({ photos: 1, outcome: 'refused', closes: true })
+export const myReports = report({ photos: 1, outcome: 'queued', mine: MINE, opensMine: true })
+export const myReportsEnglish = report({
+  language: 'en',
+  photos: 1,
+  outcome: 'queued',
+  mine: MINE,
+  opensMine: true
+})
+export const crashed = report({ crashed: true })
+export const crashedEnglish = report({ language: 'en', crashed: true })
 export const seen = report({ photos: 1, sees: true })
 export const seenExtras = report({
   sees: true,
-  extras: 'CONVERSA\nPessoa: Que gema entra aqui?\n\nChatGPT: Contagion entra.'
+  extras:
+    'ÚLTIMO ITEM COPIADO\nItem Class: Rings\nRarity: Rare\nDoom Loop\n\nCONVERSA\nPessoa: Que gema entra aqui?\n\nChatGPT: Contagion entra.'
 })
 export const onlyFile = report({ canSend: false })
 export const onlyFileSeen = report({ canSend: false, sees: true })

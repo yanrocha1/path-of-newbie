@@ -50,7 +50,6 @@ import { useKeptBuilds } from '../build/kept-builds'
 import { useCharacterLine } from './character-line'
 import { withFiles, wordsAlone } from './compose/attached-files'
 import { noteFrom } from './notebook'
-import { useNextFace } from './next-face'
 import { conversationBegins, conversationExists } from '../windows/birth'
 import type { OpeningMessage } from './Opening'
 
@@ -101,8 +100,6 @@ export function useCompanionChat(ai: AiEntry): CompanionChat {
   )
   const onOpened = useCallback(() => {
     put(scope, { opening: null })
-    // Only now: until here the opening message shows the face that was picked.
-    useNextFace.setState({ face: null })
   }, [put, scope])
 
   const chats = tabs.filter(isChatWith(ai.agent))
@@ -196,14 +193,12 @@ export function useCompanionChat(ai: AiEntry): CompanionChat {
         },
         {}
       )
-      const face = useNextFace.getState().face ?? usePoe2Preferences.getState().agentFace
       const { chatBuilds } = usePoe2Preferences.getState()
       const mine = { id: currentPlace().id, ai: ai.id, sessionId: handle.sessionId }
       const owner = chatOwner()
       rememberChat(handle.sessionId, {
         choicesKey: startedAs,
         character: characterLine,
-        face,
         follows,
         chatBuilds: withMain(chatBuilds, owner, mine)
       })

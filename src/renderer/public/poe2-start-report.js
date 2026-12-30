@@ -11,7 +11,6 @@
       private:
         'Nada é enviado. O app monta um arquivo, mostra tudo antes e você manda para quem quiser.',
       happened: 'O que aconteceu?',
-      expected: 'O que você esperava?',
       build: 'Incluir minha build',
       chooseImage: 'Escolher print',
       orPaste: 'ou cole aqui',
@@ -37,7 +36,6 @@
       private:
         'Nothing is sent. The app makes a file, shows it all first, and you send it to whoever you want.',
       happened: 'What happened?',
-      expected: 'What did you expect?',
       build: 'Include my build',
       chooseImage: 'Choose a screenshot',
       orPaste: 'or paste it here',
@@ -127,7 +125,6 @@
     const texts = TEXTS[language]
     const status = element('p', { role: 'status' })
     const happened = element('textarea', { rows: 3, maxLength: MAX_TEXT })
-    const expected = element('textarea', { rows: 3, maxLength: MAX_TEXT })
     const build = element('input', { type: 'checkbox' })
     const file = element('input', { type: 'file', accept: IMAGE_TYPES.join(',') })
     file.hidden = true
@@ -166,16 +163,17 @@
 
     async function review() {
       const report = await window.api.poe2Report.preview({
+        kind: 'broken',
         happened: happened.value,
-        expected: expected.value,
         screen: 'did-not-open',
         language,
         ai,
         errors: [...errors],
+        includeFacts: true,
+        item: null,
         includeBuild: build.checked,
         conversation: null,
-        images: image ? [image] : [],
-        name: ''
+        images: image ? [image] : []
       })
       if (!report.ok) {
         status.textContent = report.reason === 'image' ? texts.imageBad : texts.failed
@@ -249,7 +247,6 @@
         }
       },
       element('label', {}, texts.happened, happened),
-      element('label', {}, texts.expected, expected),
       element('div', { className: 'buttons' }, chooseImage, removeImage, imageNote, file),
       element('label', { className: 'tick' }, build, texts.build),
       element('div', { className: 'buttons' }, next, button(texts.back, close))

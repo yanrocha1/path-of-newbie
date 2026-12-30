@@ -1,14 +1,17 @@
-import type { Poe2ReportSent } from '../../../shared/poe2/report'
+import type { Poe2ReportWait } from '../../../shared/poe2/report'
 import sendAddress from '../../../shared/poe2/report/send-address.json'
+import { packReport } from '../../../shared/poe2/report/pack-report'
 import {
-  packReport,
-  SENT_REPORT_LIMITS,
+  isTooBig,
   SENT_REPORT_TYPE,
   type SentReport
 } from '../../../shared/poe2/report/sent-report'
 
+export type ReportOutcome = 'sent' | 'refused' | 'big' | Poe2ReportWait
+
 export const REPORT_PATIENCE_MS = 30_000
-const MOST_ANSWER_BYTES = 4 * 1024
+/** Thirty reports with the longest answer each. */
+const MOST_ANSWER_BYTES = 128 * 1024
 const PRETEND = /^http:\/\/127\.0\.0\.1:\d+\//
 
 function onlyHttps(address: string): string | null {
@@ -52,13 +55,20 @@ async function shortAnswer(response: Response): Promise<unknown> {
   }
 }
 
-/** The report and nothing else: no cookie, no account and nothing that names this PC. A page that is
- *  not our service, as the one of a hotel's network, is not a yes. */
-async function post(
+export type ServiceAnswer = {
+  outcome: Exclude<ReportOutcome, 'big'>
+  /** What came with a yes. */
+  body: Record<string, unknown>
+}
+
+/** What is asked and nothing else: no cookie, no account and nothing that names this PC. A page that is
+ *  not our service, as the one of a hotel's network, is neither a yes nor a no. */
+export async function postToService(
   address: string,
+  type: string,
   body: Uint8Array<ArrayBuffer>,
-  patienceMs: number
-): Promise<Poe2ReportSent> {
+  patienceMs = REPORT_PATIENCE_MS
+): Promise<ServiceAnswer> {
   const signal = AbortSignal.timeout(patienceMs)
   try {
     const response = await globalThis.fetch(address, {
@@ -68,22 +78,24 @@ async function post(
       referrerPolicy: 'no-referrer',
       cache: 'no-store',
       signal,
-      headers: { 'Content-Type': SENT_REPORT_TYPE, 'User-Agent': 'PathOfNewbie' },
+      headers: { 'Content-Type': type, 'User-Agent': 'PathOfNewbie' },
       body
     })
     const answer = Object(await shortAnswer(response))
     if (response.ok) {
-      return answer.ok === true ? 'sent' : 'refused'
+      return { outcome: answer.ok === true ? 'sent' : 'strange', body: answer }
     }
     if (answer.why === 'hour') {
-      return 'hour'
+      return { outcome: 'hour', body: {} }
     }
     // `later`: its storage took all it takes in a day. Without a word of ours, 429 is Cloudflare
     // itself saying the same of the whole service.
-    const isFull = ['full', 'later'].includes(answer.why) || response.status === 429
-    return isFull ? 'full' : 'refused'
+    if (['full', 'later'].includes(answer.why) || response.status === 429) {
+      return { outcome: 'full', body: {} }
+    }
+    return { outcome: answer.ok === false ? 'refused' : 'strange', body: {} }
   } catch {
-    return signal.aborted ? 'slow' : 'offline'
+    return { outcome: signal.aborted ? 'slow' : 'offline', body: {} }
   }
 }
 
@@ -92,9 +104,9 @@ async function post(
 export function createReportSender(
   address: string,
   patienceMs = REPORT_PATIENCE_MS
-): (report: SentReport) => Promise<Poe2ReportSent> {
+): (report: SentReport) => Promise<ReportOutcome> {
   const arrived = new Set<string>()
-  const leaving = new Map<string, Promise<Poe2ReportSent>>()
+  const leaving = new Map<string, Promise<ReportOutcome>>()
   return (report) => {
     const { id } = report
     if (arrived.has(id)) {
@@ -105,10 +117,18 @@ export function createReportSender(
       return already
     }
     const body = packReport(report)
-    if (body.byteLength > SENT_REPORT_LIMITS.bytes) {
+    if (isTooBig(body)) {
       return Promise.resolve('big')
     }
-    const going = post(address, body, patienceMs)
+    const going = postToService(address, SENT_REPORT_TYPE, body, patienceMs)
+      .then(async ({ outcome }) => {
+        if (outcome !== 'refused' || !report.about) {
+          return outcome
+        }
+        // A service still of before the numbers had a secret knows only the older form.
+        const older = packReport({ ...report, about: undefined })
+        return (await postToService(address, SENT_REPORT_TYPE, older, patienceMs)).outcome
+      })
       .then((outcome) => {
         if (outcome === 'sent') {
           arrived.add(id)

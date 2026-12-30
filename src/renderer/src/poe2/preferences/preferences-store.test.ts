@@ -34,7 +34,6 @@ const FIRST_RUN = {
   chatOpen: false,
   chats: {},
   chatCharacters: {},
-  chatFaces: {},
   chatFollows: {},
   chatBuilds: { builds: {}, of: {}, whose: {}, current: '' },
   chatListOpen: null,

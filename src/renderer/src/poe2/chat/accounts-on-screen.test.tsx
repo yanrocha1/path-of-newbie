@@ -143,9 +143,7 @@ describe('an answer that cannot go on', () => {
     const followUp = vi.fn()
     know(account('nova', { active: true }))
     render(
-      <ChatActionsContext
-        value={{ setUpAi() {}, startNew() {}, followUp, reading: null, face: 'newbie' }}
-      >
+      <ChatActionsContext value={{ setUpAi() {}, startNew() {}, followUp, reading: null }}>
         <AnswerFailed
           kind="historyInOtherAccount"
           words="This chat's history is in another Claude account"

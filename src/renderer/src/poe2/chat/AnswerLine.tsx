@@ -5,7 +5,6 @@ import { useAgent } from '../agent/use-agent'
 import { AiLogo } from '../ai/AiLogo'
 import { aiById } from '../ai/ai-registry'
 import { usePoe2Preferences } from '../preferences/preferences-store'
-import { useChatActions } from './chat-actions'
 import type { AnswerLineProps } from './companion-surface'
 
 /** Above each answer, from the first moment to the end: who answers, which AI, and how it goes. */
@@ -13,8 +12,7 @@ export function AnswerLine(props: AnswerLineProps & { isThinking?: boolean }): R
   const { children, isThinking = false, finishedFrom = null, failedFrom = null } = props
   // The open conversation is always one of the chosen AI's.
   const ai = aiById(usePoe2Preferences((state) => state.ai))
-  const { name } = useAgent()
-  const { face } = useChatActions()
+  const { name, face } = useAgent()
   const feels = useCallback(
     () => endedAs({ well: finishedFrom, badly: failedFrom }),
     [finishedFrom, failedFrom]

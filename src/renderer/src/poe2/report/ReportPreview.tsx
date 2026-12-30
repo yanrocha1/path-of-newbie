@@ -1,5 +1,6 @@
 import { REPORT_LIMITS } from '../../../../shared/poe2/report'
 import { useText, type Localized } from '../i18n/use-text'
+import { Button } from '../system/Button'
 import { editShown, useReportDraft, type ShownReport } from './report-draft'
 import { ReportActions } from './ReportActions'
 import { REPORT_TEXT } from './report-words'
@@ -60,15 +61,10 @@ export function ReportPreview(props: ReportPreviewProps): React.JSX.Element {
           ))}
         </ul>
       ) : null}
-      <ReportActions canSend={canSend} onNotice={onNotice}>
-        {canSend ? null : (
-          <button type="button" className="secondary" onClick={copy}>
-            {l(REPORT_TEXT.copy)}
-          </button>
-        )}
-        <button
-          type="button"
-          className="quiet"
+      <ReportActions canSend={canSend} isWhole onNotice={onNotice}>
+        {canSend ? null : <Button onClick={copy}>{l(REPORT_TEXT.copy)}</Button>}
+        <Button
+          kind="word"
           disabled={isBusy}
           onClick={() => {
             onNotice(null)
@@ -76,7 +72,7 @@ export function ReportPreview(props: ReportPreviewProps): React.JSX.Element {
           }}
         >
           {l(REPORT_TEXT.back)}
-        </button>
+        </Button>
       </ReportActions>
     </>
   )

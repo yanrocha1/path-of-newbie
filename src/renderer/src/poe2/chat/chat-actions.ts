@@ -1,5 +1,4 @@
 import { createContext, useContext } from 'react'
-import type { AgentFaceId } from '../../../../shared/poe2/player'
 
 /** What the writing box may ask of the app around the conversation. */
 export type ChatActions = {
@@ -17,16 +16,13 @@ export type ChatActions = {
     goOnHere: (() => void) | null
     goBack: () => void
   } | null
-  /** Who answers in the open conversation, or in the one about to begin. */
-  face: AgentFaceId
 }
 
 export const ChatActionsContext = createContext<ChatActions>({
   setUpAi: () => {},
   startNew: () => {},
   followUp: () => {},
-  reading: null,
-  face: 'newbie'
+  reading: null
 })
 
 export function useChatActions(): ChatActions {

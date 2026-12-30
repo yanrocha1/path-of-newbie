@@ -85,7 +85,7 @@ async function firstOpening() {
   `)
   // Only the account may be left out: what the program already says is not asked.
   const asked = seen.filter((step) => step !== 'connector' && step !== 'account').join(', ')
-  check(asked === 'want, ai, bot, character, play, ready', `primeira abertura: ${seen.join(', ')}`)
+  check(asked === 'want, ai, bot, character, told, play, ready', `primeira abertura: ${seen.join(', ')}`)
   const greeted = await inWindow(`
     await click('.po-bar button', /^Ajustes/)
     await click('nav button', /^Seu perfil/)

@@ -6,6 +6,7 @@ import type { IconName } from '../shell/Icon'
 export const TABLE_LOOKS: Readonly<Record<TableNumber, readonly [TextKey, IconName]>> = {
   total_dps: ['numbersTotal', 'damage'],
   main_skill_dps: ['numbersMainSkill', 'damage'],
+  explosion_dps: ['damagePerSecond', 'damage'],
   life: ['life', 'life'],
   energy_shield: ['shield', 'shield'],
   effective_life: ['effectiveLife', 'life'],

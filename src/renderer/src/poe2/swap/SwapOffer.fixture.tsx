@@ -20,6 +20,7 @@ import {
   ASCENDANCY,
   ASCENDANCY_SWAP,
   BUILD,
+  HERALD_STAFF,
   ITEM,
   POINT,
   SUPPORT,
@@ -314,4 +315,16 @@ export const pointNarrowEnglish = swaps({
   height: 1720,
   language: 'en',
   shown: [EN.point, ready(CHOSEN, 'This point helps with mana.')]
+})
+export const heraldNarrow = swaps({
+  width: 390,
+  height: 1000,
+  language: 'pt',
+  shown: [ready(HERALD_STAFF, 'Este cajado aumenta a explosão e tira do ataque.')]
+})
+export const heraldNarrowEnglish = swaps({
+  width: 390,
+  height: 1000,
+  language: 'en',
+  shown: [ready(HERALD_STAFF, 'This staff raises the explosion and takes from the attack.')]
 })

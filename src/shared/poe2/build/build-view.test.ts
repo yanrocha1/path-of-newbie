@@ -165,6 +165,9 @@ describe('the build on the screens', () => {
     expect(savedStats(shown, saved)).toEqual({ life: 1386, damage: 3567 })
     expect(savedStats(shown, { ...saved, skillSetId: '2' })).toEqual({})
     expect(savedStats(shown, withItemSet(shown, saved, '1'))).toEqual({})
+    // With Chaos Inoculation the file still carries the resistance that does nothing.
+    const immune = { ...shown.savedFileStats, stats: { Life: 1, ChaosResist: -56, FireResist: 60 } }
+    expect(savedStats({ ...shown, savedFileStats: immune }, saved)).toEqual({ life: 1, fire: 60 })
     expect(savedStats(shown, { ...saved, weaponSet: 2 })).toEqual({})
     expect(savedStats(build({}), saved)).toEqual({})
     expect(savedStats(build({ EnergyShield: 0 }), saved)).toEqual({ shield: 0 })

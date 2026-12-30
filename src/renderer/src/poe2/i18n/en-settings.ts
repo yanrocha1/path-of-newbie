@@ -48,7 +48,7 @@ export const enSettings: Record<keyof typeof ptSettings, string> = {
   setCharacter: 'Character and build',
   setCharacterAbout: 'The character the app shows and the AI knows.',
   setData: 'Data and cleanup',
-  setDataAbout: 'What is kept on this PC and how to erase it.',
+  setDataAbout: 'What stays on this PC, what leaves it and how to erase it.',
   setAbout: 'About',
   setAboutAbout: 'Version, notices and licenses.',
   setInApp: 'In the app',

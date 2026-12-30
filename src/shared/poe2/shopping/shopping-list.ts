@@ -7,6 +7,7 @@ import { SHOP_PLACES, type ShopPlace } from './shop-places'
 /** Where a piece changes these, the person sees it before and after. */
 export const OFFER_NUMBERS = [
   'damage',
+  'explosion',
   'life',
   'shield',
   'fire',

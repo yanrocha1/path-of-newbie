@@ -35,6 +35,7 @@ import {
   syncCompanionCalculatedSummary
 } from './pob-engine-summary-sync'
 import { SwapTrial, type SimulateInWorker } from './pob-engine-trial'
+import { withHeraldPace } from './herald-pace'
 import { fingerprintXml } from './pob-engine-xml'
 import { DressedEngine } from './pob-engine-dressed'
 
@@ -114,14 +115,12 @@ export class PobEngineService {
     this.enabled = options.enabled ?? isPobEngineBundled(this.resourcePaths)
     this.onChanged = options.onChanged
     this.inGame = new EngineInGame(this.memoryGuard, this.readingsHost, () => this.controller)
+    const { workerEntryPath, pobRoot, harnessPath } = this.resourcePaths
+    const isolatedDir = path.join(this.buildStore.getUserDataDir(), 'pob-engine-runtime')
     this.controller = new PobEngineController({
-      spawnConfig: {
-        workerEntryPath: this.resourcePaths.workerEntryPath,
-        pobRoot: this.resourcePaths.pobRoot,
-        harnessPath: this.resourcePaths.harnessPath,
-        isolatedDir: path.join(this.buildStore.getUserDataDir(), 'pob-engine-runtime')
-      },
+      spawnConfig: { workerEntryPath, pobRoot, harnessPath, isolatedDir },
       spawnProcess: options.spawnProcess,
+      heraldPace: () => this.buildStore.heraldPace?.(),
       ...this.memoryGuard,
       ...this.inGame.controllerOptions,
       ...options.controllerOptions
@@ -139,6 +138,9 @@ export class PobEngineService {
       void this.inTurn(() => this.calculatePhase())
     })
   }
+
+  /** The text the engine really gets. */
+  asPlayed = (xml: string): string => withHeraldPace(xml, this.buildStore.heraldPace?.())
 
   /** Where Path of Building's own lists are. */
   get pobRoot(): string {
@@ -195,7 +197,7 @@ export class PobEngineService {
     }
     this.trial.forget()
 
-    const fp = fingerprintXml(xml)
+    const fp = fingerprintXml(this.asPlayed(xml))
     const cacheKey = `${fp}|${phaseKey}`
     const cached = this.phaseCache.get(cacheKey)
     if (cached) {
@@ -299,7 +301,7 @@ export class PobEngineService {
       return { reason: 'no-build' }
     }
     const { build, xml } = saved
-    const fp = fingerprintXml(xml)
+    const fp = fingerprintXml(this.asPlayed(xml))
     const inView = this.phaseBuild === fp ? this.currentPhase : defaultPhaseFromBuild(build)
     const phase = phaseOf ? phaseOf(build) : inView
     return this.enabled ? { xml, fp, phase, arrival } : { reason: 'engine-disabled' }

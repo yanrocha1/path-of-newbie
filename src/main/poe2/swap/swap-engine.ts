@@ -1,3 +1,4 @@
+import { playedSkill } from '../../../shared/poe2/engine/shown-numbers'
 import type {
   Poe2EnginePhaseSnapshot,
   Poe2EngineUnavailableReason,
@@ -126,7 +127,7 @@ async function worseInItsSkill(
     }
     const after = await engine.read(watchBuild)
     return before && after
-      ? worseNumbers(before, after, chosen.data.stats.phase.mainSkill, true)
+      ? worseNumbers(before, after, playedSkill(chosen.data.stats), true)
       : null
   } catch (error) {
     console.error('[poe2] what the swap makes worse in its skill was not read', error)

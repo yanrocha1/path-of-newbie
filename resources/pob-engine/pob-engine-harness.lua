@@ -487,11 +487,313 @@ function isPunch(skill)
 	return skill ~= nil and skill.activeEffect.grantedEffect.id == "MeleeUnarmedPlayer"
 end
 
+-- poe2: what a skill gathers first and gives back as damage. PoB reads none of these, so the number it has for the
+-- skill is only of its own hit: true, and not the whole. The day it reads one, that skill is whole here again.
+do
+	local GIVEN_BACK = {
+		"blood_hunt_explosion_%_blood_loss_to_deal_as_life_loss",
+		"sword_dash_%_consumed_blood_loss_to_deal_as_life_loss",
+		"skill_herald_bleeding_enemies_explode_for_%_blood_loss_as_unscalable_physical_damage",
+		"toxic_pustule_max_burst_damage_+%_final_from_stored_poison",
+		"poison_vine_arrow_vine_stored_poison_damage_+%_final",
+		"plague_burst_%_stored_value_to_deal_as_physical_damage",
+		"harbinger_of_madness_additional_damage_from_%_source_enemy_life",
+		"warding_steel_maximum_stored_mitigated_physical_damage",
+		"leech_bearer_maximum_stored_physical_damage",
+		"briarpatch_maximum_stored_physical_damage",
+		"serpent_bearer_maximum_stored_poison_damage",
+		"herald_of_ash_%_overkill_damage_as_fire_attack_damage",
+		"triggered_blood_moon_crystals_physical_damage_equal_to_x_permilliage_of_remaining_bleed_damage",
+		"support_haemocrystals_physical_damage_equal_to_%_of_remaining_bleed_damage",
+		"support_flame_pillar_fire_damage_equal_to_%_of_remaining_ignite_damage",
+		"unique_flame_pillar_fire_damage_equal_to_%_of_remaining_ignite_damage",
+		"support_battershout_physical_damage_equal_to_%_of_broken_armour",
+		"support_creeping_chill_cold_damage_equal_to_%_ice_crystal_maximum_life",
+	}
+	local isGivenBack = {}
+	for _, stat in ipairs(GIVEN_BACK) do isGivenBack[stat] = true end
+
+	-- "stored": the damage it is used for is not in the number. "zero": there is no number at all.
+	local function unknownOf(skill, output)
+		if not skill or skill.minion then return nil end
+		local effect = skill.activeEffect.grantedEffect
+		for _, set in ipairs(effect.statSets or {}) do
+			local function isUnread(stat)
+				local read = set.statMap and set.statMap[stat]
+				return isGivenBack[stat] and not (read and read[1])
+			end
+			for _, stat in ipairs(set.stats or {}) do if isUnread(stat) then return "stored" end end
+			for _, pair in ipairs(set.constantStats or {}) do if isUnread(pair[1]) then return "stored" end end
+		end
+		local types, flags = effect.skillTypes or {}, skill.activeEffect.statSet and skill.activeEffect.statSet.skillFlags or skill.skillFlags or {}
+		local deals = types[SkillType.Damage] or types[SkillType.Hit] or types[SkillType.DamageOverTime]
+		return deals and not flags.disable and (numOrNil(output.CombinedDPS) or 0) <= 0 and (numOrNil(output.TotalDPS) or 0) <= 0 and "zero" or nil
+	end
+
+	-- What the shown damage leaves out, and of which skill. A sum leaves out what any of its skills does.
+	function unknownDamage(env, output)
+		local main = env and env.player and env.player.mainSkill
+		if not main or shownHerald(output) then return nil end
+		if (numOrNil(output.FullDPS) or 0) <= 0 then
+			local why = unknownOf(main, output)
+			return why, why and main.activeEffect.grantedEffect.name
+		end
+		for _, skill in ipairs(env.player.activeSkillList) do
+			if skill.socketGroup and skill.socketGroup.includeInFullDPS and unknownOf(skill, output) == "stored" then
+				return "stored", skill.activeEffect.grantedEffect.name
+			end
+		end
+	end
+end
+
+-- poe2: PoB has no number for the explosion of Herald of Chayula, only for the skill that builds the Decay up. This
+-- works it out around PoB's own calculation. The damage of the build is the bigger of the two, by the same rule in every
+-- calculation, so that no change is measured from one to the other for nothing. Not local: see above.
+do
+	local DEALS, APPLIES = "skill_deal_X_chaos_damage_per_decay_consumed", "skill_grants_apply_X_decay_on_hit_with_non_herald_attacks"
+	local FULL, WAKES = "skill_show_decay_indicator_when_enemies_have_X_decay", "HeraldOfChayulaActivePlayer"
+	-- So big that the flat damage of the gear, which is not of the Decay, does not show beside it.
+	local PROBE = 1e9
+	-- The same the screen asks for: nobody plays outside of them, whatever a file says.
+	local LIMITS = { poe2HeraldCycle = { 1, 120 }, poe2HeraldHits = { 0.1, 50 } }
+	local REPLACED = { "CombinedDPS", "TotalDPS", "TotalDotDPS", "AverageDamage", "AverageHit", "Speed", "CritChance", "CritMultiplier", "HitChance" }
+	local busy = false
+
+	local function setWith(effect, stat)
+		for index, set in ipairs(effect and effect.statSets or {}) do
+			for _, name in ipairs(set.stats or {}) do if name == stat then return index, set end end
+			for _, pair in ipairs(set.constantStats or {}) do if pair[1] == stat then return index, set end end
+		end
+	end
+
+	local function find(env)
+		local herald, wakes
+		for _, skill in ipairs(env.player.activeSkillList) do
+			local effect = skill.activeEffect.grantedEffect
+			if effect.id == WAKES then wakes = skill
+			elseif not herald and setWith(effect, DEALS) and setWith(effect, APPLIES) then herald = skill end
+		end
+		return wakes and herald, wakes
+	end
+
+	-- What puts Decay on the target: an attack the person chose. Not a Herald, a minion or the bare strike of a weapon.
+	local function applies(skill)
+		return skill and not skill.minion and skill.skillTypes[SkillType.Attack] and not skill.skillTypes[SkillType.Herald]
+			and skill.activeEffect.grantedEffect.id ~= WAKES and not setWith(skill.activeEffect.grantedEffect, DEALS)
+			and not (skill.socketGroup and skill.socketGroup.source == "Default Attack") and not isPunch(skill)
+	end
+
+	local function placeOf(build, group)
+		for index, one in ipairs(build.skillsTab.socketGroupList) do if one == group then return index end end
+	end
+
+	-- The same change, with another skill as the main one and in the weapon set of that one.
+	local function measured(calcs, env, group, prepare)
+		local override = copyTable(env.override or {}, true)
+		override.mainSocketGroup, override.weaponSet = placeOf(env.build, group), nil
+		if not override.mainSocketGroup then return nil end
+		local wasMain = env.build.mainSocketGroup
+		local done, made = pcall(function()
+			local new = calcs.initEnv(env.build, "CALCULATOR", override)
+			new.triggerSourceCache = {}
+			if prepare then prepare(new) end
+			calcs.perform(new, true)
+			return new
+		end)
+		env.build.mainSocketGroup = wasMain
+		if not done then error(made, 0) end
+		return made
+	end
+
+	local function perSecond(output)
+		local speed, chance = numOrNil(output.HitSpeed) or numOrNil(output.Speed), numOrNil(output.HitChance)
+		return speed and speed > 0 and chance and speed * chance / 100 or nil
+	end
+
+	local function sourceOf(env, skill, output, decay)
+		local increased = calcLib.mod(skill.skillModList, skill.skillCfg, "DecayInflicted")
+		return {
+			name = skill.activeEffect.grantedEffect.name, group = skill.socketGroup, weaponSet = env.weaponSet,
+			increased = increased, perHit = decay * increased, hits = perSecond(output),
+			damage = numOrNil(output.CombinedDPS) or 0,
+		}
+	end
+
+	-- With the Herald itself as the main skill, the attack that puts the most on.
+	local function bestSource(calcs, env, decay)
+		local best, seen = nil, {}
+		for _, skill in ipairs(env.player.activeSkillList) do
+			local group = skill.socketGroup
+			if group and not seen[group] and applies(skill) then
+				seen[group] = true
+				local made = measured(calcs, env, group)
+				local one = made and applies(made.player.mainSkill) and sourceOf(made, made.player.mainSkill, made.player.output, decay)
+				if one and (not best or one.perHit * (one.hits or 0) > best.perHit * (best.hits or 0)) then best = one end
+			end
+		end
+		return best
+	end
+
+	local function explosionOf(calcs, env, herald)
+		local gem, effect = herald.activeEffect.srcInstance, herald.activeEffect.grantedEffect
+		if not gem or not herald.socketGroup then return nil end
+		local wasSet, wasPart = gem.statSet, herald.socketGroup.mainActiveSkill
+		-- The group also has the skill that sets it off, and which of the two is measured is the group's own choice.
+		local at = 1
+		for _, skill in ipairs(env.player.activeSkillList) do
+			if skill == herald then break end
+			if skill.socketGroup == herald.socketGroup then at = at + 1 end
+		end
+		gem.statSet, herald.socketGroup.mainActiveSkill = { [effect.id] = (setWith(effect, DEALS)) }, at
+		local done, made = pcall(measured, calcs, env, herald.socketGroup, function(new)
+			local data = new.player.mainSkill.skillData
+			data.ChaosMin, data.ChaosMax = PROBE, PROBE
+		end)
+		gem.statSet, herald.socketGroup.mainActiveSkill = wasSet, wasPart
+		if not done then error(made, 0) end
+		if not made or made.player.mainSkill.activeEffect.grantedEffect.id ~= effect.id then return nil end
+		local output = made.player.output
+		return (numOrNil(output.AverageDamage) or 0) / PROBE, made.weaponSet, output
+	end
+
+	-- What the person said of their own play, written in the text by the app, for the attack they said it of.
+	local function asked(env, name, source)
+		local input = env.build.configTab.input
+		local value = input.poe2HeraldSkill == source.name and tonumber(input[name])
+		return value and value >= LIMITS[name][1] and value <= LIMITS[name][2] and value or nil
+	end
+
+	-- Gives the place of the damage to the explosion when it is the bigger, or the only one asked for. Asked again once
+	-- the sum of the skills the person chose is known.
+	local function settle(output)
+		local herald = output.HeraldExplosion
+		if not herald then return output end
+		for _, name in ipairs(REPLACED) do output[name] = herald.replaced[name] end
+		local each, sum = herald.damagePerSecond or 0, #(output.SkillDPS or {}) > 0 and numOrNil(output.FullDPS) or 0
+		local own = numOrNil(output.CombinedDPS) or 0
+		if own <= 0 then own = numOrNil(output.TotalDPS) or 0 end
+		-- What a change is judged by: all of the attack and all of the explosion. The screens never show the two added.
+		herald.attack, herald.attackSkill = herald.isOwn and herald.sourceDamage or own, herald.source
+		if sum > 0 then
+			herald.attack, herald.attackSkill = sum, output.SkillDPS[1].name
+			for _, one in ipairs(output.SkillDPS) do if one.name ~= herald.attackSkill then herald.attackSkill = nil break end end
+		end
+		herald.both = herald.attack + each
+		herald.isShown = each > (sum > 0 and sum or own) or (herald.isOwn and sum <= 0)
+		if not herald.isShown then return output end
+		for _, name in ipairs(REPLACED) do output[name] = herald.shown[name] end
+		if #(output.SkillDPS or {}) > 0 then
+			output.FullDPS, output.FullDotDPS, output.SkillDPS = each, 0, { { name = herald.name, dps = each, count = 1 } }
+		end
+		return output
+	end
+
+	-- The explosion the damage of these numbers is of; nil while it is of the skill itself.
+	function shownHerald(output)
+		return output.HeraldExplosion and output.HeraldExplosion.isShown and output.HeraldExplosion or nil
+	end
+
+	-- Of what the damage a change is judged by is; nil when the person's sum has several skills.
+	function judgedSkill(output, name)
+		local herald = output.HeraldExplosion
+		if not herald then return name end
+		return herald.attackSkill and herald.attackSkill .. " + " .. herald.name or nil
+	end
+
+	local function estimate(calcs, env)
+		local main, output = env.player.mainSkill, env.player.output
+		local herald, wakes = find(env)
+		if not herald then return end
+		local isOwn = main == herald or main == wakes
+		if not isOwn and not applies(main) then return end
+		local effect = herald.activeEffect
+		local _, set = setWith(effect.grantedEffect, APPLIES)
+		local stats, _, dealing = calcLib.buildSkillInstanceStats(effect, effect.grantedEffect, set), setWith(effect.grantedEffect, DEALS)
+		local decay = numOrNil(stats[APPLIES]) or 0
+		local each = numOrNil(calcLib.buildSkillInstanceStats(effect, effect.grantedEffect, dealing)[DEALS]) or 0
+		if decay <= 0 or each <= 0 then return end
+		local source
+		if isOwn then source = bestSource(calcs, env, decay) else source = sourceOf(env, main, output, decay) end
+		if not source then return end
+		local scale, weaponSet, exploded = explosionOf(calcs, env, herald)
+		if not scale or scale <= 0 then return end
+		scale = scale * each
+
+		local own = wakes.activeEffect.grantedEffect.levels[wakes.activeEffect.level]
+		local rest = own and own.attackTime and own.attackTime / 1000 or 0
+		-- The amount at which the game marks the target as full.
+		local full = numOrNil(stats[FULL])
+		local hits = asked(env, "poe2HeraldHits", source) or source.hits
+		local usual = source.hits and full and math.max(1, math.ceil((full / (source.perHit * source.hits) + rest) * 10) / 10) or nil
+		local cycle = asked(env, "poe2HeraldCycle", source) or usual
+		local stored = hits and cycle and source.perHit * hits * math.max(0, cycle - rest) or nil
+		local explosion = stored and stored * scale or nil
+		local perCycle = explosion and explosion / cycle or nil
+		local replaced = {}
+		for _, name in ipairs(REPLACED) do replaced[name] = output[name] end
+		output.HeraldExplosion = {
+			name = effect.grantedEffect.name, level = effect.level, source = source.name,
+			decay = decay, increased = source.increased, decayPerHit = source.perHit, hitSet = source.weaponSet,
+			scale = scale, explosionSet = weaponSet, full = full, rest = rest,
+			usualHits = source.hits, usualCycle = usual, hits = hits, cycle = cycle, stored = stored, explosion = explosion,
+			damagePerSecond = perCycle, isOwn = isOwn, sourceDamage = source.damage, replaced = replaced,
+			attackSpeed = not isOwn and replaced.Speed or nil,
+			shown = {
+				CombinedDPS = perCycle or 0, TotalDPS = perCycle or 0, TotalDotDPS = 0,
+				AverageDamage = explosion, AverageHit = explosion, Speed = cycle and 1 / cycle or nil,
+				CritChance = exploded.CritChance, CritMultiplier = exploded.CritMultiplier, HitChance = exploded.HitChance,
+			},
+		}
+		settle(output)
+	end
+
+	function countHeraldExplosion(build)
+		local calcs = build.calcsTab and build.calcsTab.calcs
+		if not calcs then return end
+		-- Each build makes PoB define some of these again, on the same table: only those are wrapped again.
+		local wrapped = calcs.poe2Wrapped or {}
+		calcs.poe2Wrapped = wrapped
+		local function wrap(name, make)
+			if calcs[name] == wrapped[name] then return end
+			wrapped[name] = make(calcs[name])
+			calcs[name] = wrapped[name]
+		end
+		wrap("perform", function(perform)
+			return function(env, skipEHP)
+				perform(env, skipEHP)
+				-- The parts PoB measures on its own skip the toughness, and none of them is a number the app reads.
+				if skipEHP or busy or env.mode == "CALCS" then return end
+				busy = true
+				local done, why = pcall(estimate, calcs, env)
+				busy = false
+				if not done then error(why, 0) end
+			end
+		end)
+		wrap("buildOutput", function(buildOutput)
+			return function(...)
+				local env = buildOutput(...)
+				settle(env.player.output)
+				return env
+			end
+		end)
+		wrap("getMiscCalculator", function(getMiscCalculator)
+			return function(...)
+				local calc, output = getMiscCalculator(...)
+				return function(...) return settle(calc(...)) end, settle(output)
+			end
+		end)
+	end
+end
+
 local function extractCalculatedStats(build)
 	local o = build.calcsTab and build.calcsTab.mainOutput or {}
 	local env = build.calcsTab and build.calcsTab.mainEnv
 	local ms = env and env.player and env.player.mainSkill
+	-- Always the skill played, also while the damage shown is of the explosion: that name is `herald.name`.
 	local mainSkillName = ms and ms.activeEffect and ms.activeEffect.grantedEffect and ms.activeEffect.grantedEffect.name or ""
+
+	local herald = o.HeraldExplosion
+	local unknown, unknownSkill = nil, nil
 
 	local allocCount = 0
 	if build.spec and build.spec.allocNodes then
@@ -517,6 +819,7 @@ local function extractCalculatedStats(build)
 	local minionOut = env and env.minion and o.Minion or nil
 	local useMinionOffence = minionOut ~= nil and (deals(minionOut) or not deals(o))
 	local off = isPunch(ms) and {} or useMinionOffence and minionOut or o
+	if not useMinionOffence and not isPunch(ms) then unknown, unknownSkill = unknownDamage(env, o) end
 
 	return {
 		kind = "calculated-now",
@@ -590,7 +893,11 @@ local function extractCalculatedStats(build)
 			critMultiplier = numOrNil(off.CritMultiplier),
 			hitChance = numOrNil(off.HitChance),
 			skills = skills,
+			herald = herald,
+			unknown = unknown,
+			unknownSkill = unknownSkill,
 		},
+		chaosImmune = o.ChaosInoculation == true,
 		unrecognised = unrecognised(build),
 	}
 end
@@ -680,6 +987,7 @@ function api_load(xmlText)
 		nextFrame()
 		nextFrame()
 		local build = __mainObject__.main.modes["BUILD"]
+		countHeraldExplosion(build)
 		build.buildFlag = true
 		nextFrame()
 		state.build = build
@@ -1479,7 +1787,8 @@ local function shortfall(worn, bare)
 	for _, elem in ipairs({ "Fire", "Cold", "Lightning", "Chaos" }) do
 		local now = numOrNil(worn[elem .. "Resist"])
 		local total = numOrNil(bare[elem .. "ResistTotal"]) or numOrNil(bare[elem .. "Resist"])
-		keep.resistances[elem:lower()] = now and total and math.max(0, math.ceil(now - total)) or 0
+		local counts = elem ~= "Chaos" or not worn.ChaosInoculation
+		keep.resistances[elem:lower()] = counts and now and total and math.max(0, math.ceil(now - total)) or 0
 	end
 	for _, attr in ipairs({ "Str", "Dex", "Int" }) do
 		local need = math.min(numOrNil(worn["Req" .. attr]) or 0, numOrNil(worn[attr]) or 0)
@@ -1527,7 +1836,7 @@ function api_mod_values(jsonPayload)
 			if not done then error(output, 0) end
 			return output
 		end
-		local function damageOf(output) return data.powerStatList.GetFromOutput(output, { stat = "FullDPS" }, true) end
+		local function damageOf(output) return output.HeraldExplosion and output.HeraldExplosion.both or data.powerStatList.GetFromOutput(output, { stat = "FullDPS" }, true) end
 		local bareOutput = outputWith(bare)
 		local bareDamage, bareEhp = damageOf(bareOutput), numOrNil(bareOutput.TotalEHP)
 		-- Quanto do dano some se a nova peca for de outra base, sem a skill desta.
@@ -1581,7 +1890,7 @@ function api_mod_values(jsonPayload)
 			grantedDamage = numOrNil(grantedDamage),
 			level = build.characterLevel or 1,
 			measured = wornOutput.FullDPS ~= nil and "included-skills" or "main-skill",
-			mainSkill = mainSkill and mainSkill.activeEffect.grantedEffect.name or "",
+			mainSkill = judgedSkill(wornOutput, mainSkill and mainSkill.activeEffect.grantedEffect.name or "") or "",
 			keep = keep,
 			wornGain = wornGain,
 			properties = {
@@ -1676,6 +1985,8 @@ local LESS_IS_BETTER = { "EnergyShieldRechargeDelay", "Cooldown", "MinionRevival
 local function watch(into, out, prefix)
 	for _, name in ipairs(MORE_IS_BETTER) do into[prefix .. name] = numOrNil(out[name]) end
 	for _, name in ipairs(LESS_IS_BETTER) do into[prefix .. name] = numOrNil(out[name]) and -out[name] or nil end
+	-- poe2: whoever takes no chaos damage neither wins nor loses with this resistance.
+	if out.ChaosInoculation then into[prefix .. "ChaosResist"] = nil end
 end
 
 -- Quanto cada numero pode cair sem a pessoa notar. Spirit nada: poucos pontos a menos ja desligam um lacaio.
@@ -1687,7 +1998,9 @@ end
 local function worsened(new, old)
 	local list = {}
 	for name, was in pairs(old.watched) do
-		if (new.watched[name] or 0) < was - slack(name, was) then list[#list + 1] = name end
+		-- poe2: gone because the change made the build immune, it is no loss.
+		local isImmune = name == "ChaosResist" and new.watched[name] == nil
+		if not isImmune and (new.watched[name] or 0) < was - slack(name, was) then list[#list + 1] = name end
 	end
 	table.sort(list)
 	return list
@@ -1701,17 +2014,25 @@ local function readOutput(out)
 	local watched = {}
 	watch(watched, out, "")
 	if minion then watch(watched, minion, "Minion.") end
+	-- poe2: the attack and the explosion are watched apart, whichever of them is shown: one may grow while the other falls.
+	-- Also of a change that takes the Herald away, for it to be measured the same way.
+	local herald = not minion and out.HeraldExplosion or nil
+	local worn = state.build and state.build.calcsTab and state.build.calcsTab.mainOutput
+	if herald or not minion and worn and worn.HeraldExplosion then
+		watched.TotalDPS = herald and herald.attack or sum or numOrNil(own.CombinedDPS) or 0
+		watched.HeraldExplosion = herald and numOrNil(herald.damagePerSecond) or 0
+	end
 	return {
 		watched = watched,
 		manaCost = numOrNil(out.ManaCost),
-		damage = sum or numOrNil(own.CombinedDPS) or 0,
+		damage = herald and herald.both or sum or numOrNil(own.CombinedDPS) or 0,
 		-- So os golpes: sangramento, veneno e fogo de varios lacaios nao se somam no mesmo alvo.
-		hits = sum or numOrNil(own.TotalDPS) or 0,
+		hits = herald and herald.both or sum or numOrNil(own.TotalDPS) or 0,
 		minion = minion ~= nil,
 		toughness = numOrNil(out.TotalEHP),
 		minionToughness = minion and numOrNil(minion.TotalEHP) or nil,
 		area = numOrNil(own.AreaOfEffectMod) or numOrNil(out.AreaOfEffectMod),
-		speed = numOrNil(own.Speed),
+		speed = numOrNil(herald and herald.replaced.Speed or own.Speed),
 		-- O que a build pede, mesmo o que nao cabe: `SpiritReserved` para no que a pessoa tem.
 		spiritUsed = (numOrNil(out.Spirit) or 0) - (numOrNil(out.SpiritUnreserved) or 0),
 		spirit = math.max(0, -(numOrNil(out.SpiritUnreserved) or 0)),
@@ -2219,7 +2540,7 @@ function api_node_values(jsonPayload)
 		return {
 			ok = true,
 			measured = measured,
-			mainSkill = env.player.mainSkill and env.player.mainSkill.activeEffect.grantedEffect.name or "",
+			mainSkill = judgedSkill(wornOutput, env.player.mainSkill and env.player.mainSkill.activeEffect.grantedEffect.name or "") or "",
 			minion = wornOutput.Minion ~= nil,
 			-- O arquivo nao diz quantos pontos sobram; este e o maximo do nivel, com todas as missoes.
 			pointsUsed = (build.spec:CountAllocNodes()),
@@ -2989,7 +3310,9 @@ local function planMeter(build)
 	local meter = { measure = measure, measured = measured, counted = counted, worn = measure(), wornOutput = wornOutput, groups = {} }
 	-- De que skill e o dano. Sem nome quando ele soma varias.
 	local main = build.calcsTab.mainEnv.player.mainSkill
-	if measured == "main-skill" and main then meter.skill = main.activeEffect.grantedEffect.name end
+	if measured ~= "all-minions" and (measured == "main-skill" or wornOutput.HeraldExplosion) and main then
+		meter.skill = judgedSkill(wornOutput, main.activeEffect.grantedEffect.name)
+	end
 	local made, madePieces = {}, {}
 	function meter.pieces(plan) return planPieces(build, plan, counted, madePieces) end
 	function meter.wornGroup(index)

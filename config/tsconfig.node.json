@@ -23,6 +23,9 @@
     "../relatos/caixa.ts",
     "../relatos/porteiro.ts",
     "../relatos/receber.ts",
+    // poe2: the service that counts the open apps, held to what the app sends the same way.
+    "../contagem/contar.ts",
+    "../contagem/receber.ts",
     "../src/cli/runtime/connection/transport.ts",
     "../src/cli/runtime/connection/types.ts",
     "../src/cli/runtime/connection/runtime-access-denied.ts",

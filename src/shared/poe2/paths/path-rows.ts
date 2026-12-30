@@ -51,6 +51,7 @@ export function numbersThatMatter(side: Facts): readonly TableNumber[] {
   const isOut: Partial<Record<TableNumber, boolean>> = {
     total_dps: !hasTotal,
     main_skill_dps: hasTotal && !isMainApart,
+    explosion_dps: values.explosion_dps === null,
     life: isInoculated(side),
     energy_shield: !usesShield(side),
     spirit_left: (values.spirit_left ?? 0) >= 0,
@@ -121,9 +122,23 @@ export type PathTable = {
   readonly isDamageApart: boolean
 }
 
-export function pathTable(now: Side, options: readonly Side[]): PathTable {
+/** Beside a build with an explosion, one without it has none: that is zero, and may be a loss. */
+function withExplosion(sides: readonly Side[]): readonly Side[] {
+  return sides.every(({ values }) => values.explosion_dps === null)
+    ? sides
+    : sides.map((side) => ({
+        ...side,
+        values: { ...side.values, explosion_dps: side.values.explosion_dps ?? 0 }
+      }))
+}
+
+export function pathTable(first: Side, others: readonly Side[]): PathTable {
+  const [now, ...options] = withExplosion([first, ...others]) as [Side, ...Side[]]
   const matters = new Set([now, ...options].flatMap(numbersThatMatter))
-  const rows = TABLE_NUMBERS.map((id): PathRow => ({
+  const ids = TABLE_NUMBERS.filter(
+    (id) => id !== 'explosion_dps' || now.values.explosion_dps !== null
+  )
+  const rows = ids.map((id): PathRow => ({
     id,
     before: valueOf(now, id),
     cells: options.map((option) => cellOf(id, now, option))
@@ -174,8 +189,9 @@ export function pathHighlights(before: Side, after: Side): readonly PathRow[] {
   const pool: TableNumber =
     !isInoculated(after) && (life ?? 0) >= (shield ?? 0) ? 'life' : 'energy_shield'
   const [total, main] = [told('total_dps'), told('main_skill_dps')]
+  const explosion = told('explosion_dps')
   const damage = total.some(({ cells }) => cells[0]?.change !== null) || main.length === 0
-  const first = [...(damage ? total : main), ...told('effective_life'), ...told(pool)]
+  const first = [...(damage ? total : main), ...explosion, ...told('effective_life'), ...told(pool)]
   // The price of a path is never left for the whole table.
   const left = changed.filter((row) => row.cells[0]?.tone !== null && !first.includes(row))
   const isLoss = ({ cells }: PathRow): number => Number(cells[0]?.tone === 'loss')

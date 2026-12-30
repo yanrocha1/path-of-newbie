@@ -6,7 +6,7 @@ import {
   type TableValues
 } from '../../../shared/poe2/paths'
 import { FIRST_AT_THE_END, OWN_SLOTS, type OwnSlot } from '../../../shared/poe2/live'
-import { isSameDamage } from '../../../shared/poe2/live/character-shots'
+import { isSameDamage, numberIn } from '../../../shared/poe2/live/character-shots'
 import type {
   CharacterShot,
   PiecesChange,
@@ -21,6 +21,7 @@ const COLUMN: Readonly<Partial<Record<ShotNumber, TableNumber>>> = {
   life: 'life',
   shield: 'energy_shield',
   damage: 'total_dps',
+  explosion: 'explosion_dps',
   fire: 'fire_resistance',
   cold: 'cold_resistance',
   lightning: 'lightning_resistance',
@@ -39,9 +40,12 @@ const FELL = 0.95
 export const HOW_TO_COPY =
   'To tell the app what they wear: open "Conferir minhas peças" ("Check my items") in the "Jogando" ("Playing") tab, point at each piece in the game and press Ctrl+C.'
 
-const valuesOf = (shot: CharacterShot): Partial<TableValues> =>
+const valuesOf = (shot: CharacterShot, other = shot): Partial<TableValues> =>
   Object.fromEntries(
-    Object.entries(COLUMN).map(([id, column]) => [column, shot.numbers[id as ShotNumber] ?? null])
+    Object.entries(COLUMN).map(([id, column]) => [
+      column,
+      numberIn(shot, other, id as ShotNumber) ?? null
+    ])
   )
 const totalFrom = ({ damageOf }: CharacterShot): PathNumbers['totalFrom'] =>
   damageOf === 'minions' ? 'minion' : 'player'
@@ -49,11 +53,10 @@ const totalFrom = ({ damageOf }: CharacterShot): PathNumbers['totalFrom'] =>
 /** The same table as every comparison, so the conversation draws it and no AI copies a number wrong. */
 function changeTable(change: PiecesChange, whole: PathNumbers): NumbersTable {
   const { before, now } = change
-  const is = valuesOf(now)
   if (!before) {
-    return { now: { ...whole, values: { ...whole.values, ...is } }, options: [] }
+    return { now: { ...whole, values: { ...whole.values, ...valuesOf(now) } }, options: [] }
   }
-  const was = valuesOf(before)
+  const [was, is] = [valuesOf(before, now), valuesOf(now, before)]
   // Only what is known of both moments: the rest did not appear with the pieces.
   const isSame = isSameDamage(before, now)
   const both = (values: Partial<TableValues>): TableValues =>
@@ -103,9 +106,10 @@ export function worstProblem(
   if (change && before) {
     for (const [id, name] of [
       ['life', 'Life'],
-      ['damage', 'Damage']
+      ['damage', 'Damage'],
+      ['explosion', 'The explosion of Herald of Chayula, an estimate,']
     ] as const) {
-      const [was, is] = [before.numbers[id], change.now.numbers[id]]
+      const [was, is] = [numberIn(before, change.now, id), numberIn(change.now, before, id)]
       const isSame = id !== 'damage' || isSameDamage(before, change.now)
       if (isSame && was !== undefined && is !== undefined && is < was * FELL) {
         return `${name} fell from ${was} to ${is} with the new items.`
@@ -113,7 +117,7 @@ export function worstProblem(
     }
   }
   const chaos = stats.resistances.chaos.value
-  if (isEnd && chaos !== null && chaos < 0) {
+  if (isEnd && !stats.chaosImmune && chaos !== null && chaos < 0) {
     return `Chaos resistance is ${Math.round(chaos)}%.`
   }
   return ELEMENTS.some(([id]) => stats.resistances[id].value === null)

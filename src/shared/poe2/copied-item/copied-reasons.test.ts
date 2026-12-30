@@ -195,3 +195,24 @@ it('says first what it mends the most, which is what made it a choice', () => {
     left: 31
   })
 })
+
+it('gives the attack and the explosion each its own name and number', () => {
+  const herald = (attack: number, explosion: number): Record<string, number> => ({
+    damage: attack + explosion,
+    '=TotalDPS': attack,
+    '=HeraldExplosion': explosion
+  })
+  const told = (before: Record<string, number>, after: Record<string, number>) =>
+    read('trade-off', {
+      numbers: { ...NUMBERS, before, after, damageSkill: 'Whirling Assault + Herald of Chayula' }
+    }).reasons
+  expect(told(herald(180, 179), herald(129, 190))).toMatchObject([
+    { skill: 'Herald of Chayula', before: 179, after: 190, better: true },
+    { skill: 'Whirling Assault', before: 180, after: 129, better: false }
+  ])
+  // The piece took the Herald away.
+  expect(told(herald(180, 179), herald(300, 0))).toMatchObject([
+    { skill: 'Whirling Assault', before: 180, after: 300, better: true },
+    { skill: 'Herald of Chayula', before: 179, after: 0, better: false }
+  ])
+})

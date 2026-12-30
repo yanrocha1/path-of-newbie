@@ -1,5 +1,6 @@
 import type { Poe2JudgedPlace, Poe2PieceFacts, Poe2PieceJudgement } from '../engine'
-import type { DamageSkill } from '../engine/shown-numbers'
+import { HERALD_OF_CHAYULA } from '../engine/herald-estimate'
+import { attackIn, type DamageSkill } from '../engine/shown-numbers'
 import { isShownChange, type SwapWorseId } from '../swap'
 import type { PieceTriage } from '../upgrades'
 import type { CopiedNeed, CopiedReason, CopiedResult } from './copied-item'
@@ -60,17 +61,40 @@ const LESS_IS_BETTER: readonly SwapWorseId[] = ['cooldown', 'shieldDelay', 'revi
 const slack = (what: SwapWorseId, was: number): number =>
   what === 'spirit' ? 1e-6 : Math.max(0.01 * Math.abs(was), 0.001)
 
+const ATTACK = '=TotalDPS'
+const EXPLOSION = '=HeraldExplosion'
+
+/** The attack and the explosion that comes of it, each with its own name and number. */
+function bothIn({ before, after, damageSkill }: CopiedNumbers) {
+  const isIn = (numbers: CopiedNumbers['before']): boolean => numbers[EXPLOSION] !== undefined
+  return isIn(before) || isIn(after)
+    ? [
+        {
+          name: ATTACK,
+          skill: attackIn(damageSkill),
+          // Without a Herald the engine watches the hits alone there.
+          was: isIn(before) ? null : (before.damage ?? null)
+        },
+        { name: EXPLOSION, skill: HERALD_OF_CHAYULA, was: before[EXPLOSION] ?? 0 }
+      ]
+    : null
+}
+
 function changed(numbers: CopiedNumbers): NumberReason[] {
   const { before, after, minion, damageSkill, chaosImmune } = numbers
+  const damages = bothIn(numbers) ?? [
+    { name: minion ? 'hits' : 'damage', skill: damageSkill, was: null }
+  ]
   const main = [
-    [minion ? 'hits' : 'damage', 'damage', minion],
-    ['toughness', 'effectiveLife', false]
-  ] as const
+    ...damages.map(({ name }) => [name, 'damage', minion] as const),
+    ['toughness', 'effectiveLife', false] as const
+  ]
   const own = NUMBERS.map(([name, what]) => [`=${name}`, what, false] as const)
   const ofMinion = NUMBERS.map(([name, what]) => [`=Minion.${name}`, what, true] as const)
   const found = [...main, ...own, ...(minion ? ofMinion : [])].flatMap(
     ([name, what, ofIt]): NumberReason[] => {
-      const was = before[name]
+      const damage = damages.find((one) => one.name === name)
+      const was = damage?.was ?? before[name]
       const is = after[name] ?? 0
       const written = LESS_IS_BETTER.includes(what) ? -1 : 1
       return was === undefined ||
@@ -85,7 +109,7 @@ function changed(numbers: CopiedNumbers): NumberReason[] {
               before: was * written,
               after: is * written,
               better: is > was,
-              ...(what === 'damage' && damageSkill !== undefined && { skill: damageSkill })
+              ...(damage?.skill !== undefined && { skill: damage.skill })
             }
           ]
     }

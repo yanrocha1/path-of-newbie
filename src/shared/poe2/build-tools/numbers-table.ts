@@ -5,7 +5,7 @@ import {
   type PathNumbers,
   type TableNumber
 } from '../paths/path-numbers'
-import { numbersThatMatter, pathTable } from '../paths/path-rows'
+import { numbersThatMatter, pathTable, type PathValue } from '../paths/path-rows'
 import { USE_MARK } from '../use-build'
 import { OFFER_MARK } from './offer-receipt'
 
@@ -32,6 +32,9 @@ const START = '[engine numbers]'
 const END = '[end of numbers]'
 const SHOWN = 'the player sees this table'
 const NOT_INFORMED = 'not informed'
+const ESTIMATE =
+  'explosion_dps is an estimate of the app, of Herald of Chayula, and never added to the other damage'
+const NO_DAMAGE = 'damage the app cannot calculate whole'
 const LONGEST_NAME = 80
 export const MOST_OPTIONS = 4
 
@@ -43,7 +46,7 @@ export const plainName = (name: string): string =>
     .slice(0, LONGEST_NAME)
     .trim()
 
-const shown = (value: number | null): string => (value === null ? NOT_INFORMED : String(value))
+const shown = (value: PathValue): string => (value === null ? NOT_INFORMED : String(value))
 
 const listed = (all: readonly string[]): string => all.map(plainName).join(', ') || 'none'
 
@@ -65,16 +68,22 @@ export function numbersText({ now, options }: NumbersTable, isShown = true): str
     line('main skill damage of', ({ damageFrom }) => damageFrom),
     line('total damage of', ({ totalFrom }) => totalFrom ?? NOT_INFORMED),
     line('immune to chaos', ({ chaosImmune }) => (chaosImmune ? 'yes' : 'no')),
+    ...(all.some(({ values }) => values.explosion_dps !== null)
+      ? [line(ESTIMATE, ({ values }) => (values.explosion_dps === null ? 'no' : 'yes'))]
+      : []),
+    ...(all.some(({ unknownDamage }) => unknownDamage)
+      ? [line(NO_DAMAGE, ({ unknownDamage }) => unknownDamage ?? 'no')]
+      : []),
     line('matters', (one) => numbersThatMatter(one).join(' ')),
     line('not counted by the engine', ({ notCounted }) => listed(notCounted)),
     ...[...changed, ...rest]
       .toSorted((one, other) => TABLE_NUMBERS.indexOf(one.id) - TABLE_NUMBERS.indexOf(other.id))
-      .map(({ id, cells }) => {
-        const values = options.map((one, at) => {
-          const change = cells[at]?.change ?? 0
-          return `${shown(one.values[id])}${change ? ` (${change > 0 ? '+' : ''}${change})` : ''}`
+      .map(({ id, before, cells }) => {
+        const values = cells.map(({ value, change: by }) => {
+          const change = by ?? 0
+          return `${shown(value)}${change ? ` (${change > 0 ? '+' : ''}${change})` : ''}`
         })
-        return `${id}: ${[shown(now.values[id]), ...values].join(' | ')}`
+        return `${id}: ${[shown(before), ...values].join(' | ')}`
       }),
     END
   ].join('\n')
@@ -145,6 +154,7 @@ export function numbersIn(output: string): NumbersTable | null {
     if (!of) {
       return null
     }
+    const why = (['stored', 'zero'] as const).find((one) => one === cell(NO_DAMAGE))
     return {
       of,
       name: said('path', '-'),
@@ -155,6 +165,7 @@ export function numbersIn(output: string): NumbersTable | null {
       damageFrom: cell('main skill damage of') === 'minion' ? 'minion' : 'player',
       totalFrom: DAMAGE_FROM.find((one) => one === cell('total damage of')) ?? null,
       chaosImmune: cell('immune to chaos') === 'yes',
+      ...(why && { unknownDamage: why }),
       notCounted: said('not counted by the engine', 'none').split(', ').filter(Boolean),
       values: Object.fromEntries(TABLE_NUMBERS.map((id) => [id, numberIn(cell(id))])) as Record<
         TableNumber,

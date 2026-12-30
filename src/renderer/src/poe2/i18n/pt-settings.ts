@@ -47,7 +47,7 @@ export const ptSettings = {
   setCharacter: 'Personagem e build',
   setCharacterAbout: 'O personagem que o app mostra e que a IA conhece.',
   setData: 'Dados e limpeza',
-  setDataAbout: 'O que fica guardado neste PC e como apagar.',
+  setDataAbout: 'O que fica neste PC, o que sai dele e como apagar.',
   setAbout: 'Sobre',
   setAboutAbout: 'Versão, avisos e licenças.',
   setInApp: 'No app',

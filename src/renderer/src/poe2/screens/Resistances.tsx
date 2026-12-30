@@ -24,9 +24,17 @@ export function Resistances(props: {
   if (character.withoutItems) {
     return null
   }
+  const isImmune = (id: ResistanceId): boolean =>
+    id === 'chaos' && character.facts?.chaosImmune === true
   const about = (id: ResistanceId): string | null => {
+    if (isImmune(id)) {
+      return null
+    }
     const value = character.stats[id]
     const now = today?.stats[id]
+    if (id === 'chaos' && today?.facts?.chaosImmune) {
+      return t('buildToday', { n: t('chaosImmune') })
+    }
     if (now !== undefined) {
       return t('buildToday', { n: `${now}%` })
     }
@@ -48,7 +56,7 @@ export function Resistances(props: {
       {RESISTANCES.map((id) => {
         const value = character.stats[id]
         const max = character.more?.limits[id]?.max ?? null
-        const isFull = value !== undefined && max !== null && value >= max
+        const isFull = isImmune(id) || (value !== undefined && max !== null && value >= max)
         const said = about(id)
         return (
           <BuildNumber
@@ -56,20 +64,23 @@ export function Resistances(props: {
             icon={id}
             label={t(id)}
             target={`stat:${id}`}
+            hint={isImmune(id) ? t('chaosImmuneWhy') : undefined}
             value={value}
             of={numberOf(from)}
             ofBuild={from.whose === 'goal'}
             state={
-              value === undefined
-                ? undefined
-                : value < 0
-                  ? 'below-zero'
-                  : isFull
-                    ? 'full'
-                    : // Chaos has no level everyone wants.
-                      id === 'chaos'
-                      ? undefined
-                      : 'short'
+              isImmune(id)
+                ? 'full'
+                : value === undefined
+                  ? undefined
+                  : value < 0
+                    ? 'below-zero'
+                    : isFull
+                      ? 'full'
+                      : // Chaos has no level everyone wants.
+                        id === 'chaos'
+                        ? undefined
+                        : 'short'
             }
             note={
               said ? <small data-full={(isFull && !today) || undefined}>{said}</small> : undefined

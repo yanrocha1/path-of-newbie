@@ -1,0 +1,37 @@
+# Conta quantos usam o Path of Newbie. Sem número de conta, de armazém nem chave: o programa da
+# Cloudflare acha a conta por quem entrou nele e cria o armazém na primeira publicação.
+# Se ele escrever um "id" aqui depois de publicar, não mande essa linha para o repositório.
+name = "contagem-path-of-newbie"
+main = "servico.ts"
+compatibility_date = "2026-11-01"
+workers_dev = true
+preview_urls = false
+send_metrics = false
+
+# Os números sorteados de cada dia já fechado. Cada dia some sozinho quando sai dos últimos 30.
+[[kv_namespaces]]
+binding = "DIAS"
+
+# Quem conta, um pedido de cada vez. "sqlite" é o tipo que existe no plano gratuito.
+[[durable_objects.bindings]]
+name = "CONTADOR"
+class_name = "Contador"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Contador"]
+
+# Nada do que chega vai para os registros da Cloudflare, nem o endereço de internet.
+[observability]
+enabled = false
+
+[vars]
+# De um mesmo endereço de internet, em uma hora: avisos, e números que ainda não apareceram no dia.
+POR_HORA_DE_UM_ENDERECO = "120"
+NOVOS_POR_HORA_DE_UM_ENDERECO = "20"
+# De todo mundo junto, em uma hora. Depois do primeiro, o serviço pede aos apps que avisem só de
+# hora em hora; depois do segundo, recusa. Assim a cota grátis sobra para os relatos.
+RITMO_CALMO_ATE = "2000"
+POR_HORA = "3000"
+# Números diferentes contados em um dia.
+INSTALACOES_POR_DIA = "10000"

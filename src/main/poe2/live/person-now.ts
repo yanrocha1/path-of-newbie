@@ -8,6 +8,7 @@ import {
   type WeaponSet,
   type WornPiece
 } from '../../../shared/poe2/live'
+import { withHeraldPace } from '../engine/herald-pace'
 import { itemTextIn } from '../build/item-text'
 import type { LastNumbers, NumbersOwner } from './last-numbers'
 import type { LiveDesk } from './live-desk-type'
@@ -50,7 +51,7 @@ export function personNow(of: {
       ? {
           character: who.key,
           build: `${kept.id}/${kept.broughtAt}`,
-          xml: saved.xml,
+          xml: saved.xml && withHeraldPace(saved.xml, kept.herald),
           pieces: worn,
           said
         }

@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { RecoverableRenderErrorBoundary } from '@/components/error-boundaries/RecoverableRenderErrorBoundary'
 import { PortalContainerContext } from '@/components/ui/portal-container-context'
 import { POE2_APP_IDENTITY } from '../../../../shared/poe2/app-identity'
+import { useCount } from '../count/count-store'
 import { useText } from '../i18n/use-text'
 import { IconButton } from '../system/Button'
 import { Field } from '../system/Field'
@@ -57,8 +58,10 @@ function Menu({ page }: { page: SettingsPageId }): React.JSX.Element {
   const [typed, setTyped] = useState('')
   const menu = useRef<HTMLDivElement>(null)
   const hasLimits = useHasLimits()
+  const isCountHere = useCount(({ state }) => state?.isHere === true)
   const found = findSettings(typed, t, [
     ...(hasLimits ? [] : (['usageLimits'] as const)),
+    ...(isCountHere ? [] : (['setCount'] as const)),
     ...(POE2_APP_IDENTITY.gamePictures ? [] : (['setPictures'] as const)),
     ...(POE2_APP_IDENTITY.tradeValues ? [] : (['setAsksSite'] as const))
   ])

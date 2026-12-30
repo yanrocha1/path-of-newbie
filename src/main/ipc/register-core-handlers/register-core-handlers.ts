@@ -15,7 +15,7 @@ import { registerPoe2SwapHandlers } from '../../poe2/swap/swap-ipc'
 import { registerPoe2BuildTools } from '../../poe2/build-tools/build-tools-ipc'
 import { registerPoe2PathHandlers } from '../../poe2/paths/path-ipc'
 import { registerPoe2ToGameHandlers } from '../../poe2/to-game/to-game-ipc'
-import { registerPoe2Version } from '../../poe2/app-version/version-ipc'
+import { registerPoe2ThisCopy } from '../../poe2/register-this-copy'
 import { registerPoe2CopiedItem } from '../../poe2/copied-item/copied-item-ipc'
 import { registerPoe2Live } from '../../poe2/live/live-ipc'
 import { registerPieceWishes } from '../../poe2/live/piece-wishes-ipc'
@@ -236,7 +236,7 @@ export async function registerCoreHandlers(
       openTradeValues(poe2BuildStore, poe2Prices, () => poe2Live.desk.state())
     )
     registerPoe2ToGameHandlers(poe2BuildStore, poe2Engine)
-    registerPoe2Version(poe2Folder)
+    registerPoe2ThisCopy(poe2Folder)
     registerPoe2WebHandlers()
     const antigravity = registerPoe2SignIn(claudeAccounts, codexAccounts, store)
     registerPoe2Accounts(claudeAccounts, codexAccounts, store, antigravity)

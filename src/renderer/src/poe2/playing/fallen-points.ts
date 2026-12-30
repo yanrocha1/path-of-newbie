@@ -93,7 +93,7 @@ function life({ t, n }: Poe2Texts, { stats }: Measured, level: number, aim: Aim 
 
 function chaos({ t, n }: Poe2Texts, { stats }: Measured): readonly WeakPoint[] {
   const { value } = stats.resistances.chaos
-  return value !== null && Math.round(value) < 0
+  return !stats.chaosImmune && value !== null && Math.round(value) < 0
     ? [
         {
           key: 'chaos',

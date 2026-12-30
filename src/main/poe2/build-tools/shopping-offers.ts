@@ -62,6 +62,7 @@ export const shown = ({ chosen, measured }: Shopper): OfferNumbers => {
   const values = tableValues(knownStats(chosen, measured))
   const all = {
     damage: values.total_dps ?? values.main_skill_dps,
+    explosion: values.explosion_dps,
     life: values.life,
     shield: values.energy_shield,
     fire: values.fire_resistance,

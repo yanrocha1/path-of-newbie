@@ -1,0 +1,17 @@
+{
+  "name": "contagem-path-of-newbie",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "experimentar": "wrangler dev --local",
+    "publicar": "wrangler deploy",
+    "chave": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON chave.ts",
+    "numeros": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON numeros.ts"
+  },
+  "devDependencies": {
+    "wrangler": "4.177.0"
+  },
+  "engines": {
+    "node": ">=22.19"
+  }
+}

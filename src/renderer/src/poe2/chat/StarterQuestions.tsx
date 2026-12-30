@@ -41,6 +41,7 @@ export function Starters({ onPick }: { onPick: (question: string) => void }): Re
       alike: card && POE2_APP_IDENTITY.tradeValues ? askForAlike(card, texts) : null,
       level: own ? (ownLevel ?? character.level) : null,
       lack: notice ? { title: notice.title, question: notice.question } : null,
+      isChaosImmune: character?.facts?.chaosImmune === true,
       skill: skill && words.name('gems', skill.name)
     })
   }, [

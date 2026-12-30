@@ -9,6 +9,11 @@ import {
   type Poe2BuildItem
 } from '../../../shared/poe2/build'
 import type { Poe2CalculatedStats } from '../../../shared/poe2/engine'
+import {
+  bothDamages,
+  playedSkill,
+  unknownDamageOf
+} from '../../../shared/poe2/engine/shown-numbers'
 import type { Poe2CompactTree } from '../../../shared/poe2/tree'
 import { asData } from '../game-files/file-tools'
 import { ascendancySaid } from '../../../shared/poe2/live/ascendancy-order'
@@ -45,12 +50,16 @@ export const knownStats = (
 
 export function tableValues(stats: Poe2CalculatedStats): TableValues {
   const { resources, attributes, resistances, defences, offence } = stats
-  const main = whole(offence.combinedDps || (offence.totalDps ?? offence.combinedDps))
+  const both = bothDamages(stats)
+  const main = whole(
+    both ? both.attack : offence.combinedDps || (offence.totalDps ?? offence.combinedDps)
+  )
   // Path of Building writes zero when no skill counts, or when it cannot tell what one does: that is
   // not the damage, and beside a number it would look like a loss.
   return {
-    total_dps: whole(offence.fullDps) || null,
+    total_dps: (offence.fullDps && both ? main : whole(offence.fullDps)) || null,
     main_skill_dps: main || null,
+    explosion_dps: both && whole(both.explosion),
     life: whole(resources.life),
     energy_shield: whole(resources.energyShield),
     effective_life: whole(defences.totalEhp),
@@ -60,11 +69,11 @@ export function tableValues(stats: Poe2CalculatedStats): TableValues {
     max_fire_hit: whole(defences.fireMaxHit),
     max_cold_hit: whole(defences.coldMaxHit),
     max_lightning_hit: whole(defences.lightningMaxHit),
-    max_chaos_hit: whole(defences.chaosMaxHit),
+    max_chaos_hit: stats.chaosImmune ? null : whole(defences.chaosMaxHit),
     fire_resistance: whole(resistances.fire.value),
     cold_resistance: whole(resistances.cold.value),
     lightning_resistance: whole(resistances.lightning.value),
-    chaos_resistance: whole(resistances.chaos.value),
+    chaos_resistance: stats.chaosImmune ? null : whole(resistances.chaos.value),
     strength: whole(attributes.str),
     dexterity: whole(attributes.dex),
     intelligence: whole(attributes.int)
@@ -101,10 +110,11 @@ export function pathNumbers(
     draft,
     level: saidLevel(chosen.build),
     penalty: chosen.isPenaltyUnknown ? null : measured.penalty,
-    skill: stats.phase.mainSkill,
+    skill: playedSkill(stats),
     damageFrom: damageSource,
     totalFrom,
     chaosImmune: measured.chaosImmune,
+    ...(unknownDamageOf(stats) && { unknownDamage: unknownDamageOf(stats)! }),
     notCounted: notCountedOf(measured),
     values
   }

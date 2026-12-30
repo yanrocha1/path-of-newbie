@@ -167,6 +167,8 @@ function Confere-Ias {
 $instalar = Start-Process (Resolve-Path $Instalador) '/S' -PassThru -Wait
 Confere ($instalar.ExitCode -eq 0) "instalador terminou com $($instalar.ExitCode)"
 Confere (Test-Path "$pasta\$programa") "programa em $pasta"
+# A contagem de uso só liga na cópia que tem ao lado o desinstalador com este nome (count-ipc.ts).
+Confere (Test-Path "$pasta\Uninstall $($identidade.executableName).exe") 'o desinstalador tem o nome que a contagem procura'
 foreach ($termos in 'TERMOS-DE-USO.txt', 'resources\licenses\TERMOS-DE-USO.txt') {
   Confere (Test-Path "$pasta\$termos") "termos de uso em $termos"
 }

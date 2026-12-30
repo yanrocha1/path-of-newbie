@@ -11,7 +11,15 @@ import { Ember } from '../shell/Ember'
 import { Icon } from '../shell/Icon'
 import { sayGives } from './alone-words'
 import { mostToldOf } from './brief-reasons'
-import { asAdjusted, Changes, Drawing, isOfBetter, isWhose, Reasons } from './CopiedItem'
+import {
+  asAdjusted,
+  Changes,
+  Drawing,
+  isLongName,
+  isOfBetter,
+  isWhose,
+  Reasons
+} from './CopiedItem'
 import { leadOf, sayAlso, sayLooking, sayMoreWorse } from './copied-words'
 import { sayCard, sayGesture } from './kept-words'
 import { LastLine } from './LastLine'
@@ -60,7 +68,11 @@ export function CopiedBrief(props: {
       <Engraving />
       <header>
         <Drawing head={card.head} about={card.about} />
-        <span className="copied-name" data-rarity={card.head.rarity}>
+        <span
+          className="copied-name"
+          data-rarity={card.head.rarity}
+          data-long={isLongName(name) || undefined}
+        >
           <b title={[name, share?.tip].filter(Boolean).join('. ') || undefined}>
             {name ?? t('copiedUnnamed')}
           </b>

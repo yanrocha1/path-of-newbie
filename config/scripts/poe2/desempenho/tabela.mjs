@@ -90,6 +90,9 @@ export function mostrar(medida) {
     `Processador por item copiado, em ms: ${porQuem(medida.cpuDasCopias ?? [])}`,
     `Processador em segundo plano: ${curto(gastoTotal(medida))}% de um núcleo (${porQuem(medida.fundo.cpuPorCento)})`
   ]
+  if (medida.janela && (medida.janela.naTela || medida.janela.naFrente)) {
+    partes.push('A janela apareceu num monitor ou recebeu o foco: avise, porque não devia.')
+  }
   if (!medida.fundo.escondida) {
     partes.push('A janela NÃO ficou escondida: a medida em segundo plano não vale.')
   }

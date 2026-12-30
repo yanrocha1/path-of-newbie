@@ -2,14 +2,17 @@
 #
 #   powershell -NoProfile -ExecutionPolicy Bypass -File config\scripts\poe2\windows\medir.ps1
 #
-# Abre uma janela do app por conta própria, com uma pessoa inventada: a sua build e as suas contas não são
-# lidas. Não use o PC enquanto mede. Ele copia 30 itens de mentira e devolve o texto que você tinha copiado.
+# Usa uma pessoa inventada: a sua build, as suas contas, os seus Documentos e o registro do jogo não são
+# lidos nem mudados. A janela fica fora da tela e não pega o foco. Não use o PC enquanto mede. Ele copia
+# 30 itens de mentira e devolve o que você tinha copiado.
+# Recusa rodar com o jogo ou o Path of Newbie abertos, e no fim fecha só o que abriu.
 #
+# -AntesEDepois     prepara esta cópia, mede o app instalado, mede esta cópia e mostra a diferença
 # -App <arquivo>    mede o app instalado, sem montar nada: -App "C:\...\PathOfNewbie.exe"
 # -Fundo <minutos>  tempo com o app minimizado; -Fundo 10 é a medida longa
 # -Nome <nome>      nome do resultado, guardado em .path-of-newbie\medidas
 # -Comparar <nome>  mostra também a diferença para um resultado guardado
-param([string]$App, [double]$Fundo, [string]$Nome = 'medida', [string]$Comparar)
+param([string]$App, [double]$Fundo, [string]$Nome = 'medida', [string]$Comparar, [switch]$AntesEDepois)
 $ErrorActionPreference = 'Stop'
 $projeto = (Resolve-Path "$PSScriptRoot\..\..\..\..").Path
 $pasta = "$projeto\.path-of-newbie"
@@ -22,16 +25,34 @@ function Stop-Aqui([string]$motivo) {
   exit 1
 }
 
+function Invoke-Medida([string]$nome, [string]$programa) {
+  $opcoes = @("--saida=$medidas\$nome.json")
+  if ($Fundo -gt 0) { $opcoes += "--fundo=$($Fundo.ToString([Globalization.CultureInfo]::InvariantCulture))" }
+  if ($programa) { $opcoes += "--app=$programa" }
+  Write-Host "Medindo: $nome"
+  node $roteiro @opcoes
+  if ($LASTEXITCODE -ne 0) { Stop-Aqui 'A medida não terminou. O motivo está nas linhas acima.' }
+  Write-Host "Guardado em $medidas\$nome.json"
+}
+
+if ($AntesEDepois -and -not $App) { $App = "$env:LOCALAPPDATA\Programs\poe2-app\PathOfNewbie.exe" }
+if ($App -and -not (Test-Path $App)) { Stop-Aqui "Não achei $App." }
+if (-not (Get-Command node -ErrorAction SilentlyContinue)) { Stop-Aqui 'Falta o Node 24. Baixe em https://nodejs.org' }
 if ($Comparar -and -not (Test-Path "$medidas\$Comparar.json")) { Stop-Aqui "Não há resultado guardado com o nome $Comparar." }
 New-Item -ItemType Directory -Force $medidas | Out-Null
 Set-Content "$pasta\.gitignore" '*' -Encoding ASCII
-$opcoes = @("--saida=$medidas\$Nome.json")
-if ($Fundo -gt 0) { $opcoes += "--fundo=$($Fundo.ToString([Globalization.CultureInfo]::InvariantCulture))" }
+# O que é temporário fica no projeto, e não na pasta de quem mede.
+New-Item -ItemType Directory -Force "$pasta\tmp" | Out-Null
+$env:TEMP = $env:TMP = "$pasta\tmp"
+# Antes de montar qualquer coisa: a montagem demora.
+node $roteiro --conferir
+if ($LASTEXITCODE -ne 0) { Stop-Aqui 'O motivo está na linha acima.' }
 
-if ($App) {
-  if (-not (Test-Path $App)) { Stop-Aqui "Não achei $App." }
-  $opcoes += "--app=$((Resolve-Path $App).Path)"
-} else {
+if ($AntesEDepois) {
+  powershell -NoProfile -ExecutionPolicy Bypass -File "$PSScriptRoot\preparar.ps1"
+  if ($LASTEXITCODE -ne 0) { Stop-Aqui 'Não consegui preparar esta cópia. O motivo está nas linhas acima.' }
+}
+if ($AntesEDepois -or -not $App) {
   if (-not (Test-Path "$projeto\node_modules\electron\dist\electron.exe")) {
     Stop-Aqui 'Esta cópia ainda não foi preparada. Rode antes o preparar.ps1, que fica nesta mesma pasta.'
   }
@@ -51,8 +72,12 @@ if ($App) {
   if ($LASTEXITCODE -ne 0) { Stop-Aqui 'Não consegui montar o app. O motivo está nas linhas acima.' }
 }
 
-node $roteiro @opcoes
-if ($LASTEXITCODE -ne 0) { Stop-Aqui 'A medida não terminou. O motivo está nas linhas acima.' }
-Write-Host "Guardado em $medidas\$Nome.json"
+if ($AntesEDepois) {
+  Invoke-Medida 'antes' (Resolve-Path $App).Path
+  Invoke-Medida 'depois' ''
+  node $roteiro --comparar "$medidas\antes.json" "$medidas\depois.json"
+  exit $LASTEXITCODE
+}
+Invoke-Medida $Nome $(if ($App) { (Resolve-Path $App).Path })
 if ($Comparar) { node $roteiro --comparar "$medidas\$Comparar.json" "$medidas\$Nome.json" }
 exit $LASTEXITCODE

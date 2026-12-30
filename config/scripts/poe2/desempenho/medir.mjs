@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // Mede a memória e a velocidade do app, do mesmo jeito em qualquer PC. Leva cerca de um minuto.
 //   node medir.mjs [--app=<programa instalado>] [--fundo=<minutos>] [--saida=<arquivo.json>]
+//   node medir.mjs --conferir   só diz se o jogo ou o app estão abertos
 //   node medir.mjs --comparar <antes.json> <depois.json>
 // Sem --app, abre o app montado em `out`. Usa sempre uma pasta de dados nova, com uma pessoa inventada:
 // a build, as conversas e as contas de quem mede não são lidas. O site de trocas fica desligado.
@@ -9,12 +10,13 @@ import { spawn, spawnSync } from 'node:child_process'
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { createServer } from 'node:net'
-import { tmpdir } from 'node:os'
+import { homedir, tmpdir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 import { setTimeout as espera } from 'node:timers/promises'
 import { windowOfApp } from '../windows/janela-do-app.mjs'
+import { ambienteDaPessoa } from './ambiente.mjs'
 import { itemDeProva } from './itens-de-prova.mjs'
-import { abrirSistema } from './sistema.mjs'
+import { abrirSistema, fecharMeus, quemAtrapalha } from './sistema.mjs'
 import { mostrar, comparar } from './tabela.mjs'
 
 const RAIZ = resolve(import.meta.dirname, '../../../..')
@@ -35,8 +37,8 @@ if (!(fundoMs > 0)) {
 
 const pasta = mkdtempSync(join(tmpdir(), 'poe2-medir-'))
 const dados = join(pasta, 'dados')
-const casa = join(pasta, 'casa')
 const sistema = abrirSistema(pasta)
+let app = null
 
 function portaLivre() {
   return new Promise((achou, falhou) => {
@@ -49,48 +51,33 @@ function portaLivre() {
   })
 }
 
-/** Nenhuma chave nem pasta das IAs de quem mede chega ao app, como no abrir.ps1. */
-function ambiente() {
-  const fora =
-    /^(ORCA|CLAUDE|ANTHROPIC|OPENAI|CODEX|OPENCODE|DEEPSEEK|GEMINI|GOOGLE|XDG|ELECTRON|CLOUDFLARE|CF_|AWS|AZURE|GROQ|MISTRAL|OPENROUTER|XAI|GITHUB|GH_)|KEY|TOKEN|SECRET/i
-  const limpo = Object.fromEntries(Object.entries(process.env).filter(([nome]) => !fora.test(nome)))
-  const appData = join(casa, 'AppData', 'Roaming')
-  const local = join(casa, 'AppData', 'Local')
-  const temp = join(pasta, 'tmp')
-  for (const uma of [appData, local, temp]) {
-    mkdirSync(uma, { recursive: true })
-  }
-  return {
-    ...limpo,
-    HOME: casa,
-    USERPROFILE: casa,
-    APPDATA: appData,
-    LOCALAPPDATA: local,
-    TEMP: temp,
-    TMP: temp,
-    ORCA_DEV_USER_DATA_PATH: dados,
-    ...sistema.ambiente
-  }
-}
-
 async function abrir(porta) {
+  await recusarSeAberto()
   const instalado = opcao('app')
   const programa = instalado ?? createRequire(join(RAIZ, 'package.json'))('electron')
   const abertoEm = Date.now()
-  const app = spawn(
+  app = spawn(
     programa,
     [
       ...(instalado ? [] : [...sistema.abrirCom, RAIZ]),
       `--user-data-dir=${dados}`,
       `--remote-debugging-port=${porta}`,
+      // Fora do monitor, o Windows pararia de desenhar a janela.
+      '--disable-features=CalculateNativeWinOcclusion',
       ...(process.getuid?.() === 0 ? ['--no-sandbox'] : [])
     ],
-    { env: ambiente(), stdio: 'ignore', cwd: instalado ? dirname(instalado) : RAIZ }
+    {
+      env: {
+        ...ambienteDaPessoa(process.env, { pasta, daPessoa: homedir() }),
+        ...sistema.ambiente
+      },
+      stdio: 'ignore',
+      cwd: instalado ? dirname(instalado) : RAIZ
+    }
   )
-  app.on('error', (erro) => {
-    throw erro
-  })
-  return { app, abertoEm }
+  await new Promise((abriu, falhou) => app.once('spawn', abriu).once('error', falhou))
+  await sistema.guardarJanela(app.pid)
+  return abertoEm
 }
 
 /** Fica pronto quando a tela muda e o navegador já pintou o quadro dela. */
@@ -121,7 +108,7 @@ async function medir() {
   writeFileSync(join(dados, 'poe2-copied-item.json'), '{"on":true}')
 
   const porta = await portaLivre()
-  const { app, abertoEm } = await abrir(porta)
+  const abertoEm = await abrir(porta)
   const leituras = []
   let naJanela = null
   const ler = async (quando) => {
@@ -178,6 +165,8 @@ async function medir() {
       leituras,
       trocas,
       copias,
+      // Quantas vezes a janela foi vista num monitor ou com o foco: o certo é zero.
+      janela: await sistema.janela(),
       // Milissegundos de processador por item copiado.
       cpuDasCopias,
       fundo: {
@@ -188,8 +177,6 @@ async function medir() {
     }
   } finally {
     naJanela?.close()
-    await fechar(app)
-    await sistema.fechar()
   }
 }
 
@@ -259,24 +246,52 @@ async function copiarItens(naJanela) {
   })
 }
 
-async function fechar(app) {
-  if (app.exitCode !== null) {
-    return
+async function recusarSeAberto() {
+  const abertos = quemAtrapalha(await sistema.todos())
+  if (abertos.length > 0) {
+    throw new Error(`Feche ${abertos.join(' e ')} e rode de novo. Nada foi aberto nem medido.`)
   }
-  const saiu = new Promise((fim) => app.once('exit', fim))
-  app.kill()
-  await Promise.race([saiu, espera(8000, null, { ref: false }).then(() => app.kill('SIGKILL'))])
 }
 
-try {
-  const medida = await medir()
-  const saida = opcao('saida')
-  if (saida) {
-    mkdirSync(dirname(resolve(saida)), { recursive: true })
-    writeFileSync(saida, `${JSON.stringify(medida, null, 1)}\n`)
+/** Uma limpeza que falha não esconde o motivo de a medida ter parado, nem impede a seguinte. */
+async function limpar() {
+  const passos = [
+    () => app && fecharMeus(sistema, app),
+    () => sistema.fechar(),
+    // É a pasta criada acima, só com a pessoa inventada.
+    () => rmSync(pasta, { recursive: true, force: true, maxRetries: 20, retryDelay: 300 })
+  ]
+  for (const passo of passos) {
+    try {
+      await passo()
+    } catch (erro) {
+      console.error(`A limpeza falhou: ${erro.message}`)
+    }
   }
-  console.log(mostrar(medida))
-} finally {
-  // É a pasta criada acima, só com a pessoa inventada.
-  rmSync(pasta, { recursive: true, force: true, maxRetries: 10, retryDelay: 300 })
 }
+
+const interrompida = new Promise((_, falhou) => {
+  for (const sinal of ['SIGINT', 'SIGBREAK', 'SIGTERM']) {
+    process.once(sinal, () => falhou(new Error('A medida foi interrompida.')))
+  }
+})
+
+try {
+  if (argumentos.includes('--conferir')) {
+    await recusarSeAberto()
+  } else {
+    const medida = await Promise.race([medir(), interrompida])
+    const saida = opcao('saida')
+    if (saida) {
+      mkdirSync(dirname(resolve(saida)), { recursive: true })
+      writeFileSync(saida, `${JSON.stringify(medida, null, 1)}\n`)
+    }
+    console.log(mostrar(medida))
+  }
+} catch (erro) {
+  console.error(erro.message)
+  process.exitCode = 1
+} finally {
+  await limpar()
+}
+process.exit()

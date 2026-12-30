@@ -59,16 +59,17 @@ node node_modules/vitest/vitest.mjs run --config config/vitest.config.ts --maxWo
 
 ## Medir a memória e a velocidade
 
-Feche o jogo e o app, rode e não mexa no PC por um minuto. Ele abre o app com uma pessoa inventada, passa pelas abas, copia 30 itens e mostra uma tabela.
+Feche o jogo e o app, rode e não mexa no PC até acabar. O roteiro se recusa a rodar se um dos dois estiver aberto.
 
 ```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File config\scripts\poe2\windows\medir.ps1 -Nome antes
-powershell -NoProfile -ExecutionPolicy Bypass -File config\scripts\poe2\windows\medir.ps1 -Nome depois -Comparar antes
+powershell -NoProfile -ExecutionPolicy Bypass -File config\scripts\poe2\windows\medir.ps1 -AntesEDepois
 ```
 
-Para medir o app instalado, junte `-App` com o caminho do `.exe`. Para ver dez minutos com o app minimizado, junte `-Fundo 10`.
+Ele prepara esta cópia, mede o app instalado, mede esta cópia e mostra a diferença. Usa uma pessoa inventada: os seus Documentos, as suas contas e o registro do jogo não são lidos nem mudados. A janela fica fora da tela.
 
-Os 30 itens de mentira aparecem no histórico da área de transferência (Win+V), se ele estiver ligado. O texto que estava copiado volta no fim.
+Sem `-AntesEDepois`, mede só esta cópia, em cerca de um minuto. Para ver dez minutos com o app minimizado, junte `-Fundo 10`.
+
+Os 30 itens de mentira aparecem no histórico da área de transferência (Win+V), se ele estiver ligado. O que estava copiado volta no fim.
 
 ## Mandar o seu trabalho
 

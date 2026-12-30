@@ -1,0 +1,49 @@
+name: Prova do medir.ps1
+
+# Só roda quando o roteiro de medir muda. Instala a versão pública numa máquina descartável e passa o
+# comando do dono do começo ao fim. Só lê o projeto: sem segredos, sem cache e sem publicar nada.
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - .github/workflows/medir-windows.yml
+      - config/scripts/poe2/desempenho/**
+      - config/scripts/poe2/windows/janela-do-app.mjs
+      - config/scripts/poe2/windows/*medir.ps1
+      - config/scripts/poe2/windows/preparar.ps1
+      - config/scripts/poe2/windows/vigia-de-*.cs
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: medir-windows-${{ github.head_ref || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  prova:
+    name: Prova do medir.ps1 no Windows
+    runs-on: windows-2022
+    timeout-minutes: 45
+    steps:
+      - name: Baixar o projeto
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+      - name: Preparar o Node
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with:
+          node-version-file: package.json
+          package-manager-cache: false
+      - name: Provar
+        shell: pwsh
+        run: ./config/scripts/poe2/windows/provar-medir.ps1 -Saida resultado
+      - name: Guardar as medidas
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: medidas-windows-${{ github.run_attempt }}
+          path: resultado
+          if-no-files-found: ignore
+          retention-days: 7

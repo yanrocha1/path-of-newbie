@@ -67,7 +67,9 @@ export const POE2_ALLOWED_IPC_HANDLE_CHANNELS: ReadonlySet<string> = new Set([
   // main/poe2/antigravity/account-ipc.ts: both take nothing.
   ...Object.values(POE2_ANTIGRAVITY_CHANNELS),
   ...requests(POE2_SIGN_IN_CHANNELS),
-  ...Object.values(POE2_REPORT_CHANNELS),
+  // main/poe2/report/report-ipc.ts: `cancel` takes the number of one of the person's own reports, and
+  // `photo`, `mine`, `look`, `closed` and `closedTold` nothing. `photo` answers with this same window's page.
+  ...requests(POE2_REPORT_CHANNELS),
   // main/poe2/swap/swap-ipc.ts checks every field; accept and undo take only the card's id.
   ...Object.values(POE2_SWAP_CHANNELS),
   // `look` and `choices` take nothing; to-game-ipc.ts checks `save`, which has no field for a place, and

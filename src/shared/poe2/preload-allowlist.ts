@@ -74,8 +74,22 @@ export const POE2_ALLOWED_PRELOAD_API: Readonly<Record<string, readonly string[]
   poe2SignIn: ['current', 'openAgain', 'copyLink', 'useCode', 'sendCode', 'onChanged'],
   // People without a programmer's tools need a way to say what failed. No call takes a path or
   // an address: preview writes a report to read, save and send take the one last shown. Send goes only
-  // to the address of our own file (report/send-address.json), when the person presses, never by itself.
-  poe2Report: ['preview', 'save', 'canSend', 'send'],
+  // to the address of our own file (report/send-address.json), only after the person pressed: without internet it waits on this PC, and cancel takes it out by its number.
+  // photo gives this window's own page and never the desktop. mine and look list what was sent from this
+  // PC, without the secrets. closed says whether the app closed by itself, and closedTold that it was offered.
+  poe2Report: [
+    'preview',
+    'save',
+    'canSend',
+    'send',
+    'photo',
+    'mine',
+    'look',
+    'cancel',
+    'closed',
+    'closedTold',
+    'onChanged'
+  ],
   // The swap the AI suggests, for the person to accept or undo in the conversation. It names pieces
   // and gives the person's own item; never a path, a number or a whole build. Only the app's copy
   // of the build changes, and undo gives back the earlier one.

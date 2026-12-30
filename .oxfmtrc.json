@@ -25,6 +25,8 @@
     "docs/reference/plugin-theme-tokens.md",
     "src/renderer/src/poe2/assets/game-art/*.json",
     "resources/poe2-atlas/*.json",
-    "src/main/poe2/saved-data/examples/**"
+    "src/main/poe2/saved-data/examples/**",
+    "docs/path-of-newbie/IMAGENS-DO-JOGO.md",
+    "docs/path-of-newbie/dados/fotos-achadas.json"
   ]
 }

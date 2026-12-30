@@ -13,7 +13,6 @@ import { ChatHistory } from './ChatHistory'
 import { ChatTop } from './ChatTop'
 import { useChatSigns, useWatchReady } from './chat-signs'
 import { Conversation } from './Conversation'
-import { useNextFace } from './next-face'
 import { useChatListPlace } from './use-chat-list-place'
 import { useAccount } from './use-account'
 import { useCompanionChat } from './use-companion-chat'
@@ -34,10 +33,7 @@ function AiConversation(props: ChatPanelProps & { ai: AiEntry }): React.JSX.Elem
     starting: chat.status === 'starting',
     question: chat.opening?.text ?? null
   })
-  const { name, face: usualFace } = useAgent()
-  const nextFace = useNextFace((state) => state.face)
-  const keptFace = usePoe2Preferences((state) => state.chatFaces[chat.tab?.entityId ?? ''])
-  const face = (chat.tab ? keptFace : nextFace) ?? usualFace
+  const { name } = useAgent()
   const list = useChatListPlace()
   const others = [...useChatSigns()].filter(([id]) => id !== chat.tab?.entityId)
   const news = others.some(([, sign]) => sign !== 'answering')
@@ -81,10 +77,9 @@ function AiConversation(props: ChatPanelProps & { ai: AiEntry }): React.JSX.Elem
               switchBuild: canSwitch ? () => act.current.chat.switchBuild() : null,
               goOnHere: canGoOn ? () => act.current.chat.goOnHere() : null,
               goBack: () => act.current.chat.goBack?.()
-            },
-      face
+            }
     }),
-    [onChooseAi, openId, text, canGoOn, canSwitch, face]
+    [onChooseAi, openId, text, canGoOn, canSwitch]
   )
   return (
     <ChatActionsContext value={actions}>

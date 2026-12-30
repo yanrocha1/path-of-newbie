@@ -7,6 +7,7 @@ import { useLastNotices, type NoticeKind } from './last-notices'
 const PLACE: Readonly<Record<NoticeKind, { page: SettingsPageId } | { tab: TabId }>> = {
   forget: { page: 'data' },
   data: { page: 'data' },
+  closed: { page: 'about' },
   follow: { tab: 'build' },
   question: { page: 'character' },
   switch: { tab: 'builds' },

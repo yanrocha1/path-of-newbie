@@ -7,19 +7,21 @@ import {
   type Poe2ReportToSave,
   type Poe2ReportToSend
 } from '../../../shared/poe2/report'
-import { isReportNumber } from '../../../shared/poe2/report/sent-report'
+import { isItemText } from '../../../shared/poe2/copied-item/item-text'
+import { isReportNumber, REPORT_KINDS } from '../../../shared/poe2/report/sent-report'
 
 const FIELDS: readonly (keyof Poe2ReportRequest)[] = [
+  'kind',
   'happened',
-  'expected',
   'screen',
   'language',
   'ai',
   'errors',
+  'includeFacts',
+  'item',
   'includeBuild',
   'conversation',
-  'images',
-  'name'
+  'images'
 ]
 
 /** A plain object with these fields and no other. */
@@ -65,18 +67,18 @@ export function isReportRequest(value: unknown): value is Poe2ReportRequest {
   return (
     hasExactly(value, FIELDS) &&
     isText(value.happened) &&
-    isText(value.expected) &&
+    REPORT_KINDS.some((kind) => kind === value.kind) &&
     REPORT_SCREENS.some((screen) => screen === value.screen) &&
     (value.language === 'pt' || value.language === 'en') &&
     typeof value.ai === 'string' &&
     Object.hasOwn(REPORT_AIS, value.ai) &&
     isListOf(value.errors, REPORT_LIMITS.errors, isText) &&
+    typeof value.includeFacts === 'boolean' &&
+    (value.item === null || (typeof value.item === 'string' && isItemText(value.item))) &&
     typeof value.includeBuild === 'boolean' &&
     (value.conversation === null ||
       isListOf(value.conversation, REPORT_LIMITS.messages, isMessage)) &&
-    isListOf(value.images, REPORT_LIMITS.images, isImage) &&
-    typeof value.name === 'string' &&
-    value.name.length <= REPORT_LIMITS.name
+    isListOf(value.images, REPORT_LIMITS.images, isImage)
   )
 }
 

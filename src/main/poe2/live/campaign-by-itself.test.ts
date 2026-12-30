@@ -114,13 +114,13 @@ it('believes nobody who writes the same words in the chat', async () => {
       .said(`${who}Achivement stored: FRAct1Complete`)
   }
   chat
-    .said(`Rui: hi\u2028: ${words}`)
+    .said(`Rui: greetings\u2028: ${words}`)
     .said(`: Rui ${words}`)
-    .said(`${words} hi`)
-    .said(`: ${words} hi`)
+    .said(`${words} greetings`)
+    .said(`: ${words} greetings`)
   const campaign = await told(chat.take('w2').text())
   expect(campaign).toEqual({ act: 1, actNow: 1, area: 10, rewards: [] })
-  expect(JSON.stringify(await kept())).not.toMatch(/Rui|Ana|received|hi/)
+  expect(JSON.stringify(await kept())).not.toMatch(/Rui|Ana|received|greetings/)
 })
 
 it('takes the line with nothing before it as well, and not the one that is cut', async () => {

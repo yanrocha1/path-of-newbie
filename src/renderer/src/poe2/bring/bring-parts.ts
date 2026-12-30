@@ -10,7 +10,7 @@ import { usePoe2Preferences } from '../preferences/preferences-store'
 import {
   arrived,
   backToBuild,
-  buildInUse,
+  inUseNow,
   endBring,
   goOnOrBegin,
   hasBuildCome,
@@ -281,7 +281,7 @@ async function join(withoutSwaps: boolean): Promise<void> {
   const isInside = (id: string): boolean => draft.some(({ from }) => from === id)
   // A build whose phase the person took out of the list is not of this one: it stays as it is.
   const inside = drop.filter(isInside)
-  const before = buildInUse()
+  const before = inUseNow()
   const isKeptApart = into !== null && drop.length > 0 && !isInside(into)
   const target = isKeptApart ? (inside[0] ?? null) : into
   const result = await joinPartsOfGuide({

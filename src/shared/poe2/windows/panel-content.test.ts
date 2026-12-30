@@ -28,6 +28,14 @@ it('puts the dearest first whatever the coin, and only what has a value in this 
   expect(ids(before)).toEqual(['1 divine', '5 chaos', '30 exalted'])
 })
 
+it('says no order when the rate of some coin is not known', () => {
+  const { before, isDearestFirst } = itemsToShow({ id: 'new' } as CopiedItemCard, VALUES, {
+    is: 'off'
+  })
+  expect(isDearestFirst).toBe(false)
+  expect(ids(before)).toEqual(['30 exalted', '1 divine', '5 chaos'])
+})
+
 it('begins with the last one kept after the app starts again, and never says an item twice', () => {
   const { last, before } = itemsToShow(null, VALUES, PRICES)
   expect(last).toMatchObject({ card: { id: '30 exalted' }, at: 5 })

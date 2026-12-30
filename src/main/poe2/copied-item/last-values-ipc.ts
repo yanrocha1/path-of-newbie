@@ -1,5 +1,6 @@
 import { ipcMain } from 'electron'
-import { POE2_LAST_VALUES_CHANNELS } from '../../../shared/poe2/copied-item'
+import { POE2_LAST_VALUES_CHANNELS, type CopiedItemCard } from '../../../shared/poe2/copied-item'
+import type { PanelUnsought } from '../../../shared/poe2/windows/panel'
 import { sendToTrustedUIRenderer } from '../../ipc/ui'
 import type { PriceDesk } from '../prices/price-desk'
 import type { TradeValueDesk } from '../trade-value'
@@ -40,10 +41,21 @@ export function openLastValues(of: {
 export function registerLastValues(
   lastValues: Pick<LastValues, 'state' | 'searchAgain'>,
   ready: Promise<unknown>,
-  /** The app looks at what is copied. */
-  isOn: () => boolean
+  /** For the panel over the game. */
+  ofPanel: {
+    /** The app looks at what is copied. */
+    readonly copies: () => boolean
+    /** Null in a version that never asks the site. */
+    readonly site: { readonly unsought: () => PanelUnsought | null } | null
+    readonly card: () => CopiedItemCard | null
+  }
 ): void {
-  panelSources.feed({ copies: isOn })
+  const { copies, site, card } = ofPanel
+  panelSources.feed({
+    copies,
+    unsought: () => site?.unsought() ?? null,
+    adjusted: () => (card()?.adjusted?.found ? (card()?.id ?? null) : null)
+  })
   ipcMain.handle(POE2_LAST_VALUES_CHANNELS.get, async (event) => {
     onlyApp(event)
     await ready

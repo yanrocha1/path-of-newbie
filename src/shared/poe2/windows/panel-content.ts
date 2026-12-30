@@ -39,19 +39,25 @@ export function itemsToShow(
 ): {
   last: { card: LastValue['card'] | CopiedItemCard; at: number | null } | null
   before: LastValue[]
+  /** False without the rate of some coin: then they come as they were copied. */
+  isDearestFirst: boolean
 } {
   const valued = values.filter(hasValue)
   const [latest] = valued
   const last = copied
     ? { card: copied, at: valued.find(({ card }) => card.id === copied.id)?.at ?? null }
     : (latest ?? null)
+  const before = valued
+    .filter(({ card }) => card.id !== last?.card.id)
+    .map((one) => ({ one, worth: worthInExalted(one.card, prices) }))
+  const isDearestFirst = before.every(({ worth }) => worth !== null)
   return {
     last: last && { card: last.card, at: last.at },
-    before: valued
-      .filter(({ card }) => card.id !== last?.card.id)
-      .map((one) => ({ one, worth: worthInExalted(one.card, prices) ?? -1 }))
-      .toSorted((a, b) => b.worth - a.worth)
-      .map(({ one }) => one)
+    before: (isDearestFirst
+      ? before.toSorted((a, b) => (b.worth ?? 0) - (a.worth ?? 0))
+      : before
+    ).map(({ one }) => one),
+    isDearestFirst
   }
 }
 

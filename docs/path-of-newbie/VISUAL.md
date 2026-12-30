@@ -476,12 +476,15 @@ O lugar do valor já nasce com a altura final, com "vendo no site de trocas", e 
 F6 abre e fecha. Mostra quatro coisas, de cima para baixo: o último item com o valor, a única coisa grande; quanto valem Divine e Chaos; até três itens copiados antes, do mais caro ao mais barato, sem soma; e o próximo ponto da árvore. É um couro só, como o cartão, sem botão nem movimento (`glance/PanelOver.tsx`).
 
 - **O valor é o do cartão:** o mesmo componente, com as mesmas palavras e a mesma confiança.
+- **Cada item tem a idade do valor.** "Do mais caro ao mais barato" só aparece quando o app sabe a cotação de todos; sem ela, ficam na ordem das cópias.
+- **Item sem valor diz por quê:** busca desligada, aviso do preço ainda não lido, ou o app ainda não sabe.
 - **O que falta vira uma linha,** com o que fazer: copiar um item, trazer a build ou responder no app.
-- **Quatro lugares,** todos longe de vida, mana, minimapa e efeitos. O lugar cresce com a altura do jogo, então vale em tela larga (`src/shared/poe2/windows/panel-place.ts`). Onde a altura é pouca, a lista perde linhas, e só depois o painel encolhe.
+- **Quatro lugares,** todos longe de vida, mana, minimapa e efeitos. O lugar cresce com a altura do jogo, então vale em tela larga (`src/shared/poe2/windows/panel-place.ts`). Onde a altura é pouca, a lista perde linhas. O painel encolhe até 10% para mostrar pelo menos um item, como em 1080p à direita, onde encolhe 3%.
 - **Nunca cobre o cartão:** o cartão vai para o lado. Se a tela não tem lugar para os dois, fica o cartão.
 
 ![Painel](visual/painel-jogo/painel-1920.webp)
 ![Com o cartão do item](visual/painel-jogo/com-o-cartao-1920.webp)
+![Com a busca de preço desligada](visual/painel-jogo/busca-desligada-1920.webp)
 ![Sem build e sem item](visual/painel-jogo/sem-nada-1920.webp)
 ![Em tela larga](visual/painel-jogo/tela-larga-3440.webp)
 ![Em Ajustes](visual/painel-jogo/ajustes-1440.webp)

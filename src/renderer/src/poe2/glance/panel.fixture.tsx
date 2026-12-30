@@ -71,6 +71,9 @@ const FULL: Omit<PanelView, 'corner' | 'inset' | 'height' | 'scale'> = {
   shortcut: 'F6',
   copies: true,
   last: LAST,
+  unsought: null,
+  isAdjusted: false,
+  isDearestFirst: true,
   rates: { divine: 240, chaos: 12, at: new Date().setHours(0, 10, 0, 0) },
   before: BEFORE,
   next: {
@@ -205,6 +208,20 @@ const over = (
 
 export const full = over(FULL)
 export const fullEnglish = over(FULL, 'left-top', 'en')
+/** Nothing was looked for, and the ones before it are of other days. */
+const UNSOUGHT: typeof FULL = {
+  ...FULL,
+  last: { card: { ...LAST.card, worth: undefined }, at: null },
+  unsought: 'off',
+  rates: null,
+  isDearestFirst: false,
+  before: BEFORE.map((one, days) => ({ ...one, at: one.at - days * 24 * 60 * MINUTE }))
+}
+export const searchOff = over(UNSOUGHT)
+export const searchOffEnglish = over(UNSOUGHT, 'left-top', 'en')
+export const untold = over({ ...UNSOUGHT, unsought: 'untold' })
+export const adjusted = over({ ...FULL, isAdjusted: true })
+export const adjustedEnglish = over({ ...FULL, isAdjusted: true }, 'left-top', 'en')
 export const empty = over(EMPTY)
 export const emptyEnglish = over(EMPTY, 'left-top', 'en')
 export const longest = over(LONGEST)

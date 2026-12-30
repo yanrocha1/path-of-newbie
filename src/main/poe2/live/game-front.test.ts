@@ -17,6 +17,7 @@ let isGameInFront: () => boolean
 let isGameOpen: () => boolean
 let find: () => Promise<boolean>
 let onEntered: ReturnType<typeof createGameFront>['onEntered']
+let onChanged: ReturnType<typeof createGameFront>['onChanged']
 
 beforeEach(() => {
   vi.useFakeTimers()
@@ -28,6 +29,7 @@ beforeEach(() => {
   isGameOpen = game.isOpen
   find = game.find
   onEntered = game.onEntered
+  onChanged = game.onChanged
   onEntered(entered)
 })
 
@@ -47,6 +49,22 @@ it('knows the game by its name, and tells of it each time it comes to the front'
   expect(entered.mock.calls).toEqual([[GAME]])
   await comes(BROWSER)
   expect(await comes(GAME)).toBe(true)
+  expect(entered).toHaveBeenCalledTimes(2)
+})
+
+it('tells everybody who follows when the game comes and when it leaves', async () => {
+  const [one, other] = [vi.fn(), vi.fn()]
+  const stop = onChanged(one)
+  onChanged(other)
+  await comes(BROWSER)
+  await comes(GAME)
+  await comes(GAME)
+  await comes(BROWSER)
+  expect(one.mock.calls).toEqual([[true], [false]])
+  stop()
+  await comes(GAME)
+  expect(one).toHaveBeenCalledTimes(2)
+  expect(other.mock.calls).toEqual([[true], [false], [true]])
   expect(entered).toHaveBeenCalledTimes(2)
 })
 

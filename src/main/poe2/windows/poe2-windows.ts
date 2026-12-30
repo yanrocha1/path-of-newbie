@@ -28,11 +28,11 @@ import {
 import { overTheGame } from './over-window'
 import {
   isShortcutTaken,
-  panelKeyOf,
   releaseShortcuts,
   setChoosingShortcut,
   shortcutWorks,
-  syncShortcuts
+  syncShortcuts,
+  whoHasKeys
 } from './own-shortcut'
 import { sendView, tellPlaying } from './tell-windows'
 import { bringBack, followScreens } from './window-place'
@@ -71,8 +71,7 @@ export function poe2WindowsState(): Poe2WindowsState {
     ...over.state(),
     miniShown: open.mini !== null,
     secondOpen: open.second !== null,
-    shortcutTaken: isShortcutTaken(),
-    panelKeyOf: panelKeyOf(),
+    ...whoHasKeys(),
     ...tellUnsent()
   }
 }
@@ -214,7 +213,8 @@ function closeWindow(kind: OwnKind): void {
 function followShortcut(): void {
   syncShortcuts({
     mini: () => (open.mini ? closeWindow('mini') : openMini()),
-    panel: over.panel.press
+    panel: over.panel.press,
+    panelKeyChanged: tellApp
   })
   applyClicksPass()
 }

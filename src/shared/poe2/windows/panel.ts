@@ -50,6 +50,9 @@ export type PanelNext =
       readonly sets?: PlayingNextSet
     }
 
+/** Why an item has no value: the person turned the search off, or was not told of it yet. */
+export type PanelUnsought = 'off' | 'untold'
+
 export type PanelView = {
   readonly corner: PanelCorner
   /** From the edge of the window to where the panel begins. */
@@ -61,11 +64,15 @@ export type PanelView = {
   readonly copies: boolean
   /** The item copied last; `at` is null while it has no value kept. */
   readonly last: {
-    readonly card: Pick<CopiedItemCard, 'id' | 'head' | 'about' | 'price' | 'worth'>
+    readonly card: Pick<CopiedItemCard, 'id' | 'head' | 'about' | 'price' | 'worth' | 'asksWorth'>
     readonly at: number | null
   } | null
+  readonly unsought: PanelUnsought | null
+  /** The person has a value of their own for it in the app; here is the app's. */
+  readonly isAdjusted: boolean
   readonly rates: PanelRates | null
-  /** The ones before it that have a value, the dearest first, as many as there is room for. */
+  /** The ones before it that have a value, as many as there is room for. */
   readonly before: readonly LastValue[]
+  readonly isDearestFirst: boolean
   readonly next: PanelNext
 }

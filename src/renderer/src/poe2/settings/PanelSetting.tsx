@@ -16,6 +16,9 @@ const CORNERS: Record<PanelCorner, TextKey> = {
   'right-bottom': 'panelRightBottom'
 }
 
+/** The game's own key for a screenshot, which the panel would take from it. */
+const PHOTO_OF_GAME = 'F8'
+
 /** The panel over the game, that only its shortcut opens. */
 export function PanelSetting(): React.JSX.Element | null {
   const { t } = useText()
@@ -56,9 +59,11 @@ export function PanelSetting(): React.JSX.Element | null {
               usedBy={(keys) =>
                 mini.on && keys === mini.shortcut
                   ? 'winShortcutOfMini'
-                  : isShortcutOfApp(keys)
-                    ? 'winShortcutOfApp'
-                    : null
+                  : keys === PHOTO_OF_GAME
+                    ? 'panelShortcutPhoto'
+                    : isShortcutOfApp(keys)
+                      ? 'winShortcutOfApp'
+                      : null
               }
               onProblem={(text, keys) => setProblem(text && { text, ...(keys && { keys }) })}
             />

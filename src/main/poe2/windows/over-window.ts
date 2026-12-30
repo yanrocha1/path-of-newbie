@@ -86,9 +86,9 @@ export function overTheGame(outside: {
       return null
     }
     const { snapshot, copied, lastCopied } = outside.view()
-    const { prices, values, copies } = panelSources.now()
+    const { prices, values, copies, unsought, adjusted } = panelSources.now()
     const { corner, shortcut } = savedWindows().panel
-    const { last, before } = itemsToShow(copied ?? lastCopied, values(), prices())
+    const { last, before, isDearestFirst } = itemsToShow(copied ?? lastCopied, values(), prices())
     return {
       corner,
       inset: place.inset,
@@ -97,8 +97,11 @@ export function overTheGame(outside: {
       shortcut,
       copies: copies(),
       last,
+      unsought: unsought(),
+      isAdjusted: last !== null && adjusted() === last.card.id,
       rates: ratesToShow(prices()),
       before: before.slice(0, place.rows),
+      isDearestFirst,
       next: nextToShow(isFed ? snapshot : null)
     }
   }

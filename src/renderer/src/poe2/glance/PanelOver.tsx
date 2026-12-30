@@ -2,6 +2,7 @@ import type { LastValue } from '../../../../shared/poe2/copied-item'
 import type { PanelNext, PanelView } from '../../../../shared/poe2/windows/panel'
 import { Drawing } from '../copied-item/CopiedItem'
 import type { Poe2Texts, TextKey } from '../i18n/texts'
+import { useEachMinute } from '../last-values/use-each-minute'
 import { sayAge } from '../last-values/value-age'
 import { NextSet } from '../playing/NextSet'
 import { sayPrice, sayWorth, valueToShow, whenOf } from '../prices/price-words'
@@ -13,6 +14,12 @@ import { useAppAlive } from './use-app-alive'
 const nameOf = ({ head }: Pick<LastValue['card'], 'head'>, { t }: Poe2Texts): string =>
   (head.said ?? head).name ?? t('copiedUnnamed')
 
+const UNSOUGHT = { off: 'panelValueOff', untold: 'panelValueUntold' } as const
+
+/** Never "no value": who is new would take it for an item that is worth nothing. */
+const whyNoValue = ({ last, unsought }: PanelView): TextKey =>
+  unsought ? UNSOUGHT[unsought] : last?.card.asksWorth ? 'worthLooking' : 'panelNoValue'
+
 function LastItem({ view, texts }: { view: PanelView; texts: Poe2Texts }): React.JSX.Element {
   const { t } = texts
   const { last } = view
@@ -21,21 +28,25 @@ function LastItem({ view, texts }: { view: PanelView; texts: Poe2Texts }): React
   }
   const { card, at } = last
   const { base } = card.head.said ?? card.head
+  const hasValue = Boolean(card.price || card.worth)
+  const under = view.isAdjusted ? t('panelNotAdjusted') : base
   return (
     <>
       <header>
         <Drawing head={card.head} about={card.about} />
         <span className="copied-name" data-rarity={card.head.rarity}>
           <b>{nameOf(card, texts)}</b>
-          {base ? <small>{base}</small> : null}
+          {under ? <small>{under}</small> : null}
         </span>
-        {at === null ? null : <small className="panel-quiet">{sayAge(at, texts)}</small>}
+        {at === null || !hasValue ? null : (
+          <small className="panel-quiet">{sayAge(at, texts)}</small>
+        )}
       </header>
       <div className="copied-price panel-value">
-        {card.price || card.worth ? (
+        {hasValue ? (
           <ValueLines card={card} texts={texts} large />
         ) : (
-          <span>{t('panelNoValue')}</span>
+          <span>{t(whyNoValue(view))}</span>
         )}
       </div>
     </>
@@ -77,7 +88,7 @@ function Rates({ view, texts }: { view: PanelView; texts: Poe2Texts }): React.JS
 /** The same number and the same trust the card gave it. */
 function BeforeRow({ of, texts }: { of: LastValue; texts: Poe2Texts }): React.JSX.Element | null {
   const { t } = texts
-  const { card } = of
+  const { card, at } = of
   const { worth, price } = valueToShow(card)
   const said =
     worth && !price
@@ -102,7 +113,10 @@ function BeforeRow({ of, texts }: { of: LastValue; texts: Poe2Texts }): React.JS
   return (
     <li>
       <Drawing head={card.head} about={card.about} />
-      <b>{nameOf(card, texts)}</b>
+      <span>
+        <b>{nameOf(card, texts)}</b>
+        <small>{sayAge(at, texts)}</small>
+      </span>
       <span>
         <b>{said.value}</b>
         {trust ? <small data-weak={isWeak || undefined}>{trust}</small> : null}
@@ -156,6 +170,7 @@ export function PanelOver({
   const { t } = texts
   const { corner, inset, height, scale, before } = view
   const isAlive = useAppAlive()
+  useEachMinute()
   const [side, end] = corner.split('-')
   return isAlive ? (
     <div className="over-panel-place" style={{ [side!]: inset.x, [end!]: inset.y }}>
@@ -175,7 +190,9 @@ export function PanelOver({
           <div>
             <p className="panel-head">
               <b>{t('panelBefore')}</b>
-              <span className="panel-quiet">{t('panelDearest')}</span>
+              {view.isDearestFirst ? (
+                <span className="panel-quiet">{t('panelDearest')}</span>
+              ) : null}
             </p>
             <ul>
               {before.map((one) => (

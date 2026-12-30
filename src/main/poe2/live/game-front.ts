@@ -19,6 +19,8 @@ export type GameFront = {
   readonly find: () => Promise<boolean>
   /** Told each time the game comes to the front, and at the next look when it is there already. */
   readonly onEntered: (listener: (game: number) => void) => () => void
+  /** Told when it comes to the front and when it leaves. It only says what somebody's look found. */
+  readonly onChanged: (listener: (isInFront: boolean) => void) => () => void
 }
 
 /** Whether the game is the program in front. Only the number of that program is asked each time; the
@@ -34,8 +36,19 @@ export function createGameFront(outside: {
   let last = 0
   let asking: Promise<void> | null = null
   let entered: ((game: number) => void) | null = null
+  const followers = new Set<(isInFront: boolean) => void>()
+  let wasInFront = false
   /** When the last list could not be read. */
   let missedAt: number | null = null
+
+  function tell(): boolean {
+    const isInFront = known.get(last)?.isGame === true
+    if (isInFront !== wasInFront) {
+      wasInFront = isInFront
+      followers.forEach((follower) => follower(isInFront))
+    }
+    return isInFront
+  }
 
   function came(program: number): void {
     if (known.get(program)?.isGame) {
@@ -65,6 +78,7 @@ export function createGameFront(outside: {
         if (last !== program && last !== 0 && !known.has(last)) {
           ask(last)
         }
+        tell()
       })
   }
 
@@ -81,7 +95,7 @@ export function createGameFront(outside: {
     } else if (missedAt !== null && now !== 0 && performance.now() - missedAt >= ASK_AGAIN_MS) {
       ask(now)
     }
-    return known.get(now)?.isGame === true
+    return tell()
   }
   return {
     isNow: look,
@@ -102,6 +116,10 @@ export function createGameFront(outside: {
           entered = null
         }
       }
+    },
+    onChanged(listener) {
+      followers.add(listener)
+      return () => void followers.delete(listener)
     }
   }
 }

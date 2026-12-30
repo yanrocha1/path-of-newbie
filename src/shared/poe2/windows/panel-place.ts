@@ -10,6 +10,8 @@ export const PANEL_WIDTH = 400
 export const PANEL_HEIGHT = 486
 export const PANEL_ROW = 45
 export const MOST_ROWS = 3
+/** It gets this much smaller, and no more, to show one item of the list. */
+const LEAST_WITH_A_ROW = 0.9
 
 /** What the game keeps for itself at a height of 1080; it grows with the height, also on a wide screen. */
 const GAME = { height: 1080, orbs: 236, map: 328, effects: 64, side: 24 }
@@ -34,10 +36,15 @@ export function placePanel(corner: PanelCorner, game: Rect, area: Rect): PanelPl
   const top = game.y + (isLeft ? GAME.effects : GAME.map) * unit
   const bottom = game.y + game.height - GAME.orbs * unit
   const room = bottom - top
-  const scale = Math.min(1, room / PANEL_HEIGHT, (game.width - 2 * GAME.side * unit) / PANEL_WIDTH)
+  const withOne = room / (PANEL_HEIGHT + PANEL_ROW)
+  const scale = Math.min(
+    1,
+    withOne >= LEAST_WITH_A_ROW ? withOne : room / PANEL_HEIGHT,
+    (game.width - 2 * GAME.side * unit) / PANEL_WIDTH
+  )
   const rows = Math.max(
     0,
-    Math.min(MOST_ROWS, Math.floor((room / scale - PANEL_HEIGHT) / PANEL_ROW))
+    Math.min(MOST_ROWS, Math.floor((room / scale - PANEL_HEIGHT) / PANEL_ROW + 1e-6))
   )
   const width = Math.ceil(PANEL_WIDTH * scale)
   const height = Math.ceil((PANEL_HEIGHT + rows * PANEL_ROW) * scale)

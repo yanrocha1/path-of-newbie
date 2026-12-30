@@ -9,7 +9,7 @@ const inWindows = (written: string): string | null => {
   return read.ok ? read.accelerator : null
 }
 
-/** The app does something else with these keys, so taking them everywhere would stop it. */
+/** The app does something else with these keys, and one key for two things confuses. */
 export const isShortcutOfApp = (keys: string): boolean =>
   OURS.includes(keys) ||
   KEYBINDING_DEFINITIONS.some(({ defaultBindings }) =>

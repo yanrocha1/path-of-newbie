@@ -86,7 +86,13 @@
   width: calc(var(--poe2-unit) * 2.25);
   height: calc(var(--poe2-unit) * 2.25);
 }
-.poe2 .over-panel li > b,
+.poe2 .over-panel li > span {
+  min-width: 0;
+}
+.poe2 .over-panel li b {
+  display: block;
+}
+.poe2 .over-panel li b,
 .poe2 .over-panel h1 {
   overflow: hidden;
   text-overflow: ellipsis;

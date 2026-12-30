@@ -74,6 +74,14 @@ it('shows the whole list in the first corner of a common screen', () => {
   })
 })
 
+it('gets a little smaller to show one item under the map of a common screen', () => {
+  for (const corner of ['right-top', 'right-bottom'] as const) {
+    const { rows, scale } = placePanel(corner, SCREENS['1080p'], SCREENS['1080p'])
+    expect(rows).toBe(1)
+    expect(scale).toBeGreaterThan(0.95)
+  }
+})
+
 it('says that a small screen has no room for both', () => {
   const small = screen(760, 600)
   const { seen } = placePanel('left-top', small, small)

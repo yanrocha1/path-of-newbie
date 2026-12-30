@@ -517,11 +517,7 @@
     padding-block: var(--poe2-space-1);
   }
   .poe2.mini-view .copied-item .copied-share {
-    line-height: 1.2;
-
-    > * {
-      line-height: inherit;
-    }
+    font: var(--poe2-letter-1);
   }
   .poe2.mini-view .copied-item .copied-answer {
     padding-top: var(--poe2-space-1);

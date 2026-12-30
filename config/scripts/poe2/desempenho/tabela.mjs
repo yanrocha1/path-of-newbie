@@ -60,7 +60,7 @@ export function mostrar(medida) {
     ...new Set(medida.leituras.flatMap(({ processos }) => [...porPapel(processos).keys()]))
   ]
   const partes = [
-    `Versão ${medida.versao}, ${medida.sistema}`,
+    `Versão ${medida.versao}, ${medida.instalado ? 'do app instalado' : 'desta cópia'}, ${medida.sistema}`,
     '',
     ...cabeca(
       'Memória própria (MB)',
@@ -102,7 +102,7 @@ export function mostrar(medida) {
 export function comparar(antes, depois) {
   const novas = new Map(resumo(depois))
   return [
-    ...cabeca('Medida', 'Antes', 'Depois', 'Diferença'),
+    ...cabeca('Medida', `Antes: ${antes.versao}`, `Depois: ${depois.versao}`, 'Diferença'),
     ...resumo(antes)
       .filter(([nome]) => novas.has(nome))
       .map(([nome, valor]) => {

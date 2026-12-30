@@ -1,11 +1,21 @@
 import { spawn, spawnSync } from 'node:child_process'
-import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync } from 'node:fs'
+import {
+  copyFileSync,
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  realpathSync,
+  rmSync
+} from 'node:fs'
 import { tmpdir } from 'node:os'
 import { delimiter, join } from 'node:path'
 import { setTimeout as espera } from 'node:timers/promises'
 import { afterEach, beforeEach, expect, it } from 'vitest'
 import { personFolders } from '../../../../src/main/poe2/game-files/allowed-folders'
 import { ambienteDaPessoa } from './ambiente.mjs'
+import { porQueParar } from './disco.mjs'
+import { apagarSobras } from './sobras.mjs'
 import { abrirSistema, familia, fecharMeus } from './sistema.mjs'
 
 let pasta
@@ -114,6 +124,33 @@ it('fecha só o que abriu, e deixa outro programa igual', { timeout: 60_000 }, a
   await espera(500)
   expect([vivo(app.pid), vivo(filho.pid), vivo(outro.pid)]).toEqual([false, false, true])
   await sistema.fechar()
+})
+
+it('só começa fora do disco do Windows e com espaço', () => {
+  const com = (onde, livre = 6) =>
+    porQueParar({ windows: 'C:\\', lugares: [{ nome: 'A pasta', onde }], livre, precisa: 5 })
+  expect(com('c:\\projeto')).toContain('A pasta está no disco do Windows')
+  expect(com('D:\\projeto', 4)).toContain('Libere espaço')
+  expect(com('D:\\projeto')).toBe(null)
+})
+
+it('apaga só as pastas de medidas que caíram, e nenhuma com outra medida andando', () => {
+  const minha = join(pasta, 'poe2-medir-Minha1')
+  const sobra = join(pasta, 'poe2-medir-Sobra1')
+  const outras = ['poe2-medir-teste-Abc123', 'poe2-medir-', 'fotos'].map((um) => join(pasta, um))
+  for (const um of [minha, sobra, ...outras]) {
+    mkdirSync(um)
+  }
+  apagarSobras(pasta, minha, [{ pid: 1, nome: 'node.exe', argumentos: 'node D:\\x\\medir.mjs' }])
+  expect(existsSync(sobra)).toBe(true)
+  apagarSobras(pasta, minha, [])
+  expect([sobra, minha, ...outras].map((um) => existsSync(um))).toEqual([
+    false,
+    true,
+    true,
+    true,
+    true
+  ])
 })
 
 it('não toma por filho quem herdou o número de um processo já fechado', () => {

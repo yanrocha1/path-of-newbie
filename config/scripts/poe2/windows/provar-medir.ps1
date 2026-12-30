@@ -22,9 +22,9 @@ function Compila([string]$fonte, [string]$destino, [string]$tipo = 'exe') {
   & "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe" /nologo /codepage:65001 "/target:$tipo" /reference:System.Windows.Forms.dll "/out:$destino" $fonte | Out-Host
   if ($LASTEXITCODE -ne 0) { throw "não consegui montar $destino" }
 }
-function Roda-Medir([string[]]$com) {
+function Roda-Medir([string[]]$com, [string]$copia = $raiz) {
   # Para um arquivo: lido direto, este PowerShell troca os erros do outro por um aviso de XML.
-  cmd /c "powershell -NoProfile -ExecutionPolicy Bypass -File `"$PSScriptRoot\medir.ps1`" $com > `"$prova\dito.txt`" 2>&1"
+  cmd /c "powershell -NoProfile -ExecutionPolicy Bypass -File `"$copia\config\scripts\poe2\windows\medir.ps1`" $com > `"$prova\dito.txt`" 2>&1"
   $codigo = $LASTEXITCODE
   $dito = @(Get-Content "$prova\dito.txt" -Encoding utf8 | Where-Object { $_ -notmatch '^out/' })
   $dito | ForEach-Object { Write-Host "    $_" }
@@ -105,6 +105,29 @@ Confere (-not $doDono.HasExited) 'o app do dono continua aberto'
 $doDono | Stop-Process -Force
 Start-Sleep 1
 
+# --- nada no disco do Windows: nem a cópia do projeto, nem a pasta temporária por um atalho ---
+$nossa = "$raiz\.path-of-newbie"
+$noC = "$env:SystemDrive\copia-de-prova"
+git clone --quiet --no-hardlinks "$raiz" $noC
+$veio = Roda-Medir @('-AntesEDepois') $noC
+Confere ($veio.codigo -ne 0 -and $veio.dito -match 'A pasta do projeto está no disco do Windows' -and $veio.dito -match 'outro disco, como D:') 'para com a cópia no disco do Windows, e diz para pôr em outro'
+Confere (-not (Test-Path "$noC\.path-of-newbie") -and -not (Test-Path "$noC\node_modules")) 'e não gravou nada lá'
+Remove-Item "$nossa\tmp" -Recurse -Force -ErrorAction SilentlyContinue
+New-Item -ItemType Directory -Force "$env:SystemDrive\tmp-de-prova", $nossa | Out-Null
+New-Item -ItemType Junction "$nossa\tmp" -Target "$env:SystemDrive\tmp-de-prova" | Out-Null
+$veio = Roda-Medir @('-AntesEDepois')
+Confere ($veio.codigo -ne 0 -and $veio.dito -match 'A pasta temporária está no disco do Windows') 'para com a pasta temporária no disco do Windows'
+Confere (-not (Get-ChildItem "$env:SystemDrive\tmp-de-prova" -Force)) 'e não gravou nada nela'
+cmd /c rmdir "$nossa\tmp"
+
+# --- a sobra de uma queda, ao lado de uma pasta que não é da medida ---
+New-Item -ItemType Directory -Force "$nossa\tmp\poe2-medir-AbC123\dados", "$nossa\tmp\poe2-medir-de-outra-coisa" | Out-Null
+Set-Content "$nossa\tmp\poe2-medir-AbC123\dados\um.txt" 'sobra'
+# Esta cópia passa a ter outra versão, para a do app instalado não ser tomada por ela.
+$identidade = "$raiz\src\shared\poe2\app-identity.json"
+$eraIdentidade = [IO.File]::ReadAllText($identidade)
+[IO.File]::WriteAllText($identidade, $eraIdentidade.Replace("`"version`": `"$((ConvertFrom-Json $eraIdentidade).version)`"", '"version": "9.9.9"'))
+
 # --- o comando do dono, do começo ao fim, com outros programas abertos ao lado ---
 $aoLado = Start-Process node '-e', '"setInterval(()=>{},1000)"' -WindowStyle Hidden -PassThru
 Add-Type -AssemblyName System.Windows.Forms
@@ -117,6 +140,26 @@ $levou = [Math]::Round(((Get-Date) - $inicio).TotalMinutes, 1)
 Confere ($veio.codigo -eq 0) "o comando inteiro terminou, em $levou minutos"
 Copy-Item "$raiz\.path-of-newbie\medidas\*.json" $Saida -ErrorAction SilentlyContinue
 Start-Sleep 3
+
+$linhas = $veio.dito
+Confere ($linhas.IndexOf('Baixa, se ainda') -ge 0 -and $linhas.IndexOf('Baixa, se ainda') -lt $linhas.IndexOf('== Baixar as dependências')) 'diz o que baixa antes de baixar'
+foreach ($dito in 'registry.npmjs.org', 'github.com', 'electronjs.org', "$raiz\node_modules", "$nossa\cache", "$raiz\out", "$nossa\tmp", 'Ocupa uns') {
+  Confere ($linhas.Contains($dito)) "o aviso diz $dito"
+}
+Confere ($linhas -match "Antes: $([regex]::Escape($Versao)) \| Depois: 9\.9\.9") 'a tabela mostra a versão do app instalado e a desta cópia'
+Confere ($linhas -match 'Apaguei a sobra' -and -not (Test-Path "$nossa\tmp\poe2-medir-AbC123")) 'a sobra da queda foi apagada'
+Confere (Test-Path "$nossa\tmp\poe2-medir-de-outra-coisa") 'e a pasta que não é da medida ficou'
+Remove-Item "$nossa\tmp\poe2-medir-de-outra-coisa"
+[IO.File]::WriteAllText($identidade, $eraIdentidade)
+# O que apareceu na pasta da pessoa, no disco do Windows, enquanto o comando rodava.
+$noDisco = @(Get-ChildItem $env:USERPROFILE -Recurse -File -Force -ErrorAction SilentlyContinue | Where-Object { $_.CreationTime -gt $inicio })
+$noDisco | Sort-Object Length -Descending | Select-Object -First 15 | ForEach-Object { Write-Host "    no C: $($_.Length) $($_.FullName)" }
+$dePreparo = @($noDisco | Where-Object { $_.FullName -match 'pnpm|corepack|electron|node-gyp|npm-cache|node\\|esbuild|bun' })
+Confere ($dePreparo.Count -eq 0) "nada do pnpm, do Electron nem do compilador foi para o C $($dePreparo.FullName -join '; ')"
+foreach ($um in "$raiz\node_modules", "$nossa\cache", "$raiz\out", "$nossa\tmp") {
+  $soma = (Get-ChildItem $um -Recurse -File -Force -ErrorAction SilentlyContinue | Measure-Object Length -Sum).Sum
+  Write-Host "    tamanho com repetidos: $um $([Math]::Round($soma / 1GB, 2)) GB"
+}
 
 $agora = @(Lidas | Select-Object -Skip $lidasAntes)
 Confere ($agora.Count -eq 0) "nenhuma isca foi lida $($agora -join '; ')"
@@ -138,4 +181,25 @@ $sobrou = @(Get-CimInstance Win32_Process | Where-Object { $_.Name -match '^(Pat
 Confere ($sobrou.Count -eq 0) "nada do que o roteiro abriu ficou aberto $($sobrou -join ', ')"
 $restos = @(Get-ChildItem "$raiz\.path-of-newbie\tmp", $env:TEMP -Filter 'poe2-medir-*' -Force -ErrorAction SilentlyContinue)
 Confere ($restos.Count -eq 0) "a pasta da pessoa inventada foi apagada $($restos.FullName -join ', ')"
+
+# --- com pouco espaço, mesmo já preparada ---
+$letra = (Get-Item $raiz).PSDrive
+foreach ($caso in @{ com = '-AntesEDepois'; deixa = 3GB; pede = '5,0 GB' }, @{ com = ''; deixa = 0.5GB; pede = '1,0 GB' }) {
+  $enche = "$($letra.Root)enche.bin"
+  fsutil file createnew $enche ([long]([IO.DriveInfo]::new($letra.Root).AvailableFreeSpace - $caso.deixa)) | Out-Null
+  $veio = Roda-Medir @($caso.com)
+  Remove-Item $enche
+  Confere ($veio.codigo -ne 0 -and $veio.dito -match "livres e precisa de $($caso.pede)" -and (Test-Path "$raiz\node_modules")) "para com pouco espaço, já preparada: medir.ps1 $($caso.com)"
+}
+
+# --- as linhas de apagar, coladas como a pessoa colaria ---
+$apagar = @($linhas -split "`n" | Where-Object { $_ -match '^\s*cmd /c rmdir' })
+Set-Content "$prova\apagar.ps1" $apagar -Encoding utf8BOM
+powershell -NoProfile -ExecutionPolicy Bypass -File "$prova\apagar.ps1"
+$fica = @("$raiz\node_modules", "$raiz\out", "$nossa\cache", "$nossa\tmp" | Where-Object { Test-Path $_ })
+Confere ($apagar.Count -ge 4 -and $fica.Count -eq 0) "as linhas do fim apagam o que ficou $($fica -join ', ')"
+$sumiu = @(git -C $raiz status --porcelain --untracked-files=no)
+Confere ($sumiu.Count -eq 0) "e não tocam no projeto $($sumiu -join ', ')"
+$resto = (Get-ChildItem $raiz -Recurse -File -Force | Where-Object { $_.FullName -notmatch '\\\.git\\' } | Measure-Object Length -Sum).Sum
+Write-Host "    sobrou no projeto, com o código: $([Math]::Round($resto / 1GB, 2)) GB"
 if ($falhas) { throw "$($falhas.Count) falha(s): $($falhas -join '; ')" }

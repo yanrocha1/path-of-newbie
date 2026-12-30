@@ -26,7 +26,9 @@ import { windowOfApp } from '../windows/janela-do-app.mjs'
 import { ambienteDaPessoa } from './ambiente.mjs'
 import { itemDeProva } from './itens-de-prova.mjs'
 import { abrirSistema, fecharMeus, quemAtrapalha } from './sistema.mjs'
+import { apagarSobras } from './sobras.mjs'
 import { mostrar, comparar } from './tabela.mjs'
+import { versaoMedida } from './versao.mjs'
 
 const RAIZ = resolve(import.meta.dirname, '../../../..')
 const argumentos = process.argv.slice(2)
@@ -166,8 +168,7 @@ async function medir() {
     const durou = Date.now() - inicio
     const depois = await ler(`em segundo plano por ${opcao('fundo') ?? '0,2'} min`)
     return {
-      versao: JSON.parse(readFileSync(join(RAIZ, 'src/shared/poe2/app-identity.json'), 'utf8'))
-        .version,
+      ...versaoMedida(opcao('app')),
       sistema: process.platform,
       abertura: {
         janelaMs: desde(abriu.janela),
@@ -259,10 +260,12 @@ async function copiarItens(naJanela) {
 }
 
 async function recusarSeAberto() {
-  const abertos = quemAtrapalha(await sistema.todos())
+  const todos = await sistema.todos()
+  const abertos = quemAtrapalha(todos)
   if (abertos.length > 0) {
     throw new Error(`Feche ${abertos.join(' e ')} e rode de novo. Nada foi aberto nem medido.`)
   }
+  apagarSobras(tmpdir(), pasta, todos)
 }
 
 /** Uma limpeza que falha não esconde o motivo de a medida ter parado, nem impede a seguinte. */

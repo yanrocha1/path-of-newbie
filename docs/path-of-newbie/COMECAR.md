@@ -67,6 +67,8 @@ powershell -NoProfile -ExecutionPolicy Bypass -File config\scripts\poe2\windows\
 
 Ele prepara esta cópia, mede o app instalado, mede esta cópia e mostra a diferença. Usa uma pessoa inventada: os seus Documentos, as suas contas e o registro do jogo não são lidos nem mudados. A janela fica fora da tela.
 
+**O projeto tem de estar fora do disco do Windows**, como em `D:\path-of-newbie`. Se a pasta do projeto ou a temporária estiver lá, ele para antes de gravar. Ele diz antes o que baixa, de onde, onde guarda e quanto ocupa, e confere o espaço livre: 5 GB para preparar, 1 GB só para montar. No fim diz o que ficou e mostra as linhas para apagar.
+
 Sem `-AntesEDepois`, mede só esta cópia, em cerca de um minuto. Para ver dez minutos com o app minimizado, junte `-Fundo 10`.
 
 Os 30 itens de mentira aparecem no histórico da área de transferência (Win+V), se ele estiver ligado. O que estava copiado volta no fim.

@@ -10,6 +10,8 @@ on:
       - config/scripts/poe2/desempenho/**
       - config/scripts/poe2/windows/janela-do-app.mjs
       - config/scripts/poe2/windows/*medir.ps1
+      - config/scripts/poe2/windows/montar.ps1
+      - config/scripts/poe2/windows/pastas-do-preparo.ps1
       - config/scripts/poe2/windows/preparar.ps1
       - config/scripts/poe2/windows/vigia-de-*.cs
   workflow_dispatch:

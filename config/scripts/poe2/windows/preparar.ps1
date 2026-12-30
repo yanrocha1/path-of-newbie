@@ -89,29 +89,14 @@ if (-not (Get-Command corepack -ErrorAction SilentlyContinue)) { Stop-Aqui 'Falt
 $versao = (Get-Content "$projeto\package.json" -Raw -Encoding UTF8 | ConvertFrom-Json).version
 $fonte = Select-Nativas $versao
 $livre = [math]::Round((Get-Item $projeto).PSDrive.Free / 1GB, 1)
-if (-not (Test-Path "$projeto\node_modules") -and $livre -lt 5) {
+if ($livre -lt 5) {
   Stop-Aqui "O disco tem $livre GB livres. Precisa de uns 5 GB."
 }
 Write-Host "Node $node, Orca $versao, $livre GB livres. Partes nativas: $($fonte.Jeito) $($fonte.Pasta)"
 if ($Passo -eq 'conferir') { exit 0 }
 
 # --- ambiente só deste preparo ----------------------------------------------------------------
-Get-ChildItem Env: | Where-Object { $_.Name -match '^(ORCA_|ELECTRON_)' } | Remove-Item
-New-Item -ItemType Directory -Force "$pasta\bin", "$pasta\tmp" | Out-Null
-Set-Content "$pasta\.gitignore" '*' -Encoding ASCII
-Set-Content "$pasta\bin\pnpm.cmd" '@corepack pnpm %*' -Encoding ASCII
-$env:Path = "$pasta\bin;$env:Path"
-$env:TEMP = $env:TMP = "$pasta\tmp"
-$env:COREPACK_HOME = "$pasta\cache\corepack"
-$env:COREPACK_ENABLE_DOWNLOAD_PROMPT = '0'
-$env:PNPM_HOME = "$pasta\cache\pnpm"
-$env:pnpm_config_cache_dir = "$pasta\cache\metadata"
-$env:pnpm_config_store_dir = "$pasta\cache\store"
-# Pacotes em node_modules, como de costume, e não no depósito que o Orca divide entre projetos.
-$env:ORCA_PNPM_GLOBAL_VIRTUAL_STORE = '0'
-$env:npm_config_cache = "$pasta\cache\npm"
-$env:npm_config_devdir = "$pasta\cache\headers"
-$env:electron_config_cache = "$pasta\cache\electron"
+. "$PSScriptRoot\pastas-do-preparo.ps1"
 
 # --- passos -----------------------------------------------------------------------------------
 if ($Passo -in 'tudo', 'dependencias') {

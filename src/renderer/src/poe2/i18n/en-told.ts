@@ -11,9 +11,9 @@ export const enTold: Record<keyof typeof ptTold, string> = {
     'GGG, who makes the game, does not approve or guarantee any outside program. Using one is your own choice and responsibility.',
   toldRules: 'See the official rules',
   toldPriceOff:
-    'Off. Nothing is looked up when you copy an item. To turn it on again: Settings, General.',
+    'Off. No price is looked up when you copy an item. To turn it on again: Settings, General.',
   toldPriceOffHere:
-    'Off. Nothing is looked up when you copy an item. To turn it on again, use this switch.',
+    'Off. No price is looked up when you copy an item. To turn it on again, use this switch.',
   toldPriceOffFailed:
     'It stopped now, but this could not be saved on this PC. If it stays like this, it comes back when the app opens again.',
   toldCountText:

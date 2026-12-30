@@ -3,12 +3,17 @@ import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import type { CopiedItemState } from '../../../shared/poe2/copied-item'
-import { CURRENT_TRADE_LEAGUE, type CopiedWorth } from '../../../shared/poe2/trade'
+import {
+  CURRENT_TRADE_LEAGUE,
+  type AdjustChosen,
+  type AdjustedWorth,
+  type CopiedWorth
+} from '../../../shared/poe2/trade'
 import { createGameFront } from '../live/game-front'
 import { isGameName } from '../live/game-open'
 import { registerPoe2CopiedItem } from './copied-item-ipc'
 
-type Handler = (event: { app: boolean }, input?: unknown) => Promise<CopiedItemState>
+type Handler = (event: { app: boolean }, ...input: unknown[]) => Promise<CopiedItemState>
 const mocks = vi.hoisted(() => ({ handlers: new Map<string, unknown>() }))
 vi.mock('electron', () => ({
   ipcMain: { handle: (channel: string, handler: unknown) => mocks.handlers.set(channel, handler) }
@@ -20,6 +25,7 @@ vi.mock('../../ipc/ui', () => ({
 vi.mock('../windows/glance-window', () => ({ showApp: () => {} }))
 vi.mock('../windows/poe2-windows', () => ({ showCopiedItem: () => {}, onCopiedItemAct: () => {} }))
 
+const CHOICE = [{ key: 'line # to maximum life', min: 40 }]
 const FILE = 'poe2-trade-site.json'
 const item = (name: string): string =>
   `Item Class: Rings\nRarity: Rare\n${name}\nSapphire Ring\n--------\n+55 to maximum Life`
@@ -47,11 +53,13 @@ let clipboard: { count: number; text: string }
 /** Every question to the trade site, of any kind. */
 let asked: { text: string; signal: AbortSignal }[]
 let answers: boolean
+/** The adjusted search gets no answer. */
+let holdsAdjusted: boolean
 
-const call = (name: string, input?: unknown): Promise<CopiedItemState> =>
+const call = (name: string, ...input: unknown[]): Promise<CopiedItemState> =>
   (mocks.handlers.get(name.includes(':') ? name : `poe2CopiedItem:${name}`) as Handler)(
     { app: true },
-    input
+    ...input
   )
 
 /** The app opens, or opens again: the one of before is closed, and reads its last clipboard. */
@@ -90,6 +98,14 @@ async function open(saved?: string | null): Promise<void> {
         await ask(text, signal)
         return null
       },
+      adjusted: async (text, choice, signal) => {
+        await ask(text, signal)
+        if (holdsAdjusted) {
+          await new Promise(() => {})
+        }
+        return answers ? { worth: FOUND as AdjustedWorth, chose: choice as AdjustChosen[] } : null
+      },
+      linesOf: async () => [],
       forgetSeen: async () => {},
       askedByAi: async () => null,
       paidFor: async () => null
@@ -121,6 +137,7 @@ beforeEach(async () => {
   folder = await mkdtemp(path.join(tmpdir(), 'poe2-site-'))
   asked = []
   answers = false
+  holdsAdjusted = false
 })
 afterEach(async () => {
   await call('setOn', false)
@@ -136,6 +153,8 @@ it.each([
   const card = await copy('First')
   expect(card).not.toHaveProperty('asksWorth')
   await call('checkCloser', card!.id)
+  await call('adjust', card!.id, CHOICE)
+  expect(await call('linesToAdjust', card!.id)).toBeNull()
   // Turning it on in Settings is not having seen the notice.
   await call('setAsksSite', true)
   await copy('Second')
@@ -191,12 +210,13 @@ it('the one on its way is stopped when it is turned off, also when that cannot b
   expect(asked).toHaveLength(1)
 })
 
-it('neither a closer look nor another search of a kept one goes out once it is off', async () => {
+it('no closer look, adjusted search or search of a kept one goes out once it is off', async () => {
   answers = true
   await open('{"on":true,"told":"closed"}')
   const card = await copy('Ring')
   await call('checkCloser', card!.id)
-  expect(asked).toHaveLength(2)
+  await call('adjust', card!.id, CHOICE)
+  expect(asked).toHaveLength(3)
   const kept = (await call('poe2LastValues:get')) as unknown as {
     values: { card: { id: string } }[]
   }
@@ -204,9 +224,24 @@ it('neither a closer look nor another search of a kept one goes out once it is o
   asked = []
   await call('setAsksSite', false)
   await call('checkCloser', card!.id)
+  await call('adjust', card!.id, CHOICE)
+  expect(await call('linesToAdjust', card!.id)).toBeNull()
   await call('poe2LastValues:searchAgain', kept.values[0].card.id)
   expect(asked).toEqual([])
   await call('setAsksSite', true)
   await call('poe2LastValues:searchAgain', kept.values[0].card.id)
   expect(asked).toHaveLength(1)
+})
+
+it('an adjusted search on its way is stopped when it is turned off', async () => {
+  answers = true
+  await open('{"on":true,"told":"closed"}')
+  const card = await copy('Ring')
+  asked = []
+  holdsAdjusted = true
+  void call('adjust', card!.id, CHOICE)
+  await vi.waitFor(() => expect(asked).toHaveLength(1))
+  await call('setAsksSite', false)
+  expect(asked[0].signal.aborted).toBe(true)
+  expect((await call('get')).card).not.toHaveProperty('adjusted')
 })

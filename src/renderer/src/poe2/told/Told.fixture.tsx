@@ -123,6 +123,18 @@ export const off = page('pt', { over: 'settings' }, {}, { press: COUNT })
 export const notKept = page('pt', { over: 'settings' }, {}, { press: COUNT, keeps: false })
 export const prices = page('pt', { over: 'settings' }, {}, GENERAL)
 export const pricesOff = page('pt', { over: 'settings' }, {}, { ...GENERAL, press: PRICES })
+export const pricesNotKept = page(
+  'pt',
+  { over: 'settings' },
+  {},
+  { ...GENERAL, press: PRICES, keeps: false }
+)
+export const pricesNotKeptEnglish = page(
+  'en',
+  { over: 'settings' },
+  {},
+  { ...GENERAL, press: PRICES, keeps: false }
+)
 export const pricesOffEnglish = page('en', { over: 'settings' }, {}, { ...GENERAL, press: PRICES })
 
 /** Who already used the app, once. */

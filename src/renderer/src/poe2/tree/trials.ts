@@ -32,8 +32,10 @@ function trialsIn(places: readonly PlayingTrial[], taken: readonly number[]): Tr
 }
 
 /** As the Playing tab has them. */
-export const trialsOfPath = ({ trials = [], won = [] }: PlayingTree): Trials =>
-  trialsIn(trials, won)
+export const trialsOfPath = ({
+  trials = [],
+  won = []
+}: Pick<PlayingTree, 'trials' | 'won'>): Trials => trialsIn(trials, won)
 
 /** What the hint over a point says of it. */
 export const trialAbout = (

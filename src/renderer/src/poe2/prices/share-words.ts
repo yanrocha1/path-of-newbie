@@ -42,6 +42,8 @@ export type ShareWords = {
   /** What the number does not say. */
   readonly beside: string | null
   readonly full: string
+  /** The same, and how it is counted. */
+  readonly tip: string
   /** Only the number, beside the name of the base. */
   readonly short: string
 }
@@ -67,10 +69,12 @@ export function sayShare(
     [share.percent > 100 ? t('shareOver') : null, besides && t(besides)]
       .filter(Boolean)
       .join(' ') || null
+  const full = [line, beside].filter(Boolean).join(' ')
   return {
     line,
     beside,
-    full: [line, beside].filter(Boolean).join(' '),
+    full,
+    tip: `${full} ${t('shareQuality')}`,
     short: t(share.of.length === 1 ? SHORT[share.of[0]!] : 'shareShortMixed', { n: percent })
   }
 }

@@ -20,16 +20,16 @@ powershell -NoProfile -ExecutionPolicy Bypass -File config\scripts\poe2\windows\
 powershell -NoProfile -ExecutionPolicy Bypass -File config\scripts\poe2\windows\abrir.ps1
 ```
 
-| Etapa | Tempo medido | Espaço |
-|---|---|---|
-| Clonar | menos de um minuto | até 0,6 GB |
-| `preparar.ps1` | 2 minutos | mais 2,3 GB |
-| `abrir.ps1`, primeira vez | quase 3 minutos | pouco |
-| `abrir.ps1`, depois | 30 segundos | pouco |
+| Etapa                     | Tempo medido       | Espaço      |
+| ------------------------- | ------------------ | ----------- |
+| Clonar                    | menos de um minuto | até 0,6 GB  |
+| `preparar.ps1`            | 2 minutos          | mais 2,3 GB |
+| `abrir.ps1`, primeira vez | quase 3 minutos    | pouco       |
+| `abrir.ps1`, depois       | 30 segundos        | pouco       |
 
 O tempo do download depende da sua internet.
 
-**O que foi provado:** em 23/12/2026, numa cópia nova do repositório, num PC só, com o caminho de **copiar**. O caminho de **compilar** está escrito, mas não foi provado, porque aquele PC não tem as Build Tools. Se algo falhar, abra uma *issue* com o texto do erro, sem nome de conta nem de pasta pessoal.
+**O que foi provado:** em 23/12/2026, numa cópia nova do repositório, num PC só, com o caminho de **copiar**. O caminho de **compilar** está escrito, mas não foi provado, porque aquele PC não tem as Build Tools. Se algo falhar, abra uma _issue_ com o texto do erro, sem nome de conta nem de pasta pessoal.
 
 **Quando atualizar o código** (`git pull`), rode o `preparar.ps1` de novo. Se nada mudou, leva segundos.
 
@@ -57,25 +57,41 @@ node node_modules/vitest/vitest.mjs run --config config/vitest.config.ts --maxWo
 
 - Uma coisa pesada por vez, e nada pesado com o jogo aberto.
 
+## Medir a memória e a velocidade
+
+Feche o jogo e o app, rode e não mexa no PC até acabar. O roteiro se recusa a rodar se um dos dois estiver aberto.
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File config\scripts\poe2\windows\medir.ps1 -AntesEDepois
+```
+
+Ele prepara esta cópia, mede o app instalado, mede esta cópia e mostra a diferença. Usa uma pessoa inventada: os seus Documentos, as suas contas e o registro do jogo não são lidos nem mudados. A janela fica fora da tela.
+
+**O projeto tem de estar fora do disco do Windows**, como em `D:\path-of-newbie`. Se a pasta do projeto ou a temporária estiver lá, ele para antes de gravar. Ele diz antes o que baixa, de onde, onde guarda e quanto ocupa, e confere o espaço livre: 5 GB para preparar, 1 GB só para montar. Se `node_modules` ou outra pasta dele for atalho para fora do projeto, ele também para, e o `preparar.ps1` faz o mesmo. No fim diz o que ficou e mostra as linhas para apagar.
+
+Sem `-AntesEDepois`, mede só esta cópia, em cerca de um minuto. Para ver dez minutos com o app minimizado, junte `-Fundo 10`.
+
+Os 30 itens de mentira aparecem no histórico da área de transferência (Win+V), se ele estiver ligado. O que estava copiado volta no fim.
+
 ## Mandar o seu trabalho
 
 1. No GitHub, faça a sua cópia do projeto com o botão **Fork** e clone essa cópia.
 2. Crie um ramo com um nome curto: `git switch -c minha-mudanca`.
 3. Trabalhe em pedaços pequenos e envie: `git push -u origin minha-mudanca`.
-4. Abra um *pull request* para `main` neste projeto. Diga o que mudou, como você testou e coloque uma imagem se for tela.
+4. Abra um _pull request_ para `main` neste projeto. Diga o que mudou, como você testou e coloque uma imagem se for tela.
 5. Quem escreveu não confere: outra pessoa olha antes de juntar. Ninguém envia direto para `main`.
 
-O resto está em [CONTRIBUTING.md](../../CONTRIBUTING.md). Combinados, dúvidas e problemas ficam nas *issues*.
+O resto está em [CONTRIBUTING.md](../../CONTRIBUTING.md). Combinados, dúvidas e problemas ficam nas _issues_.
 
 ## Onde fica o nosso código
 
-| Pasta | O que tem |
-|---|---|
-| `src/renderer/src/poe2` | Telas, conversa, textos em português e inglês |
-| `src/main/poe2` | Motor da build, IA e segurança |
-| `src/shared/poe2` | O que os dois lados usam, com a lista do que a tela pode pedir |
-| `resources/pob-engine` | Motor do Path of Building |
-| `resources/poe2`, `resources/poe2-trees` | Marca e dados da árvore |
+| Pasta                                    | O que tem                                                      |
+| ---------------------------------------- | -------------------------------------------------------------- |
+| `src/renderer/src/poe2`                  | Telas, conversa, textos em português e inglês                  |
+| `src/main/poe2`                          | Motor da build, IA e segurança                                 |
+| `src/shared/poe2`                        | O que os dois lados usam, com a lista do que a tela pode pedir |
+| `resources/pob-engine`                   | Motor do Path of Building                                      |
+| `resources/poe2`, `resources/poe2-trees` | Marca e dados da árvore                                        |
 
 O resto é o Orca. Mexa o mínimo e marque com um comentário `poe2:`. Assim ainda dá para receber as atualizações dele.
 

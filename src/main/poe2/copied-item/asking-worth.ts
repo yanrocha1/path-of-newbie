@@ -1,5 +1,7 @@
 import type {
   CopiedAbout,
+  CopiedAdjusted,
+  CopiedAdjusting,
   CopiedCloser,
   CopiedHead,
   CopiedItemCard
@@ -26,10 +28,28 @@ export type CloserOf = (
   missed?: readonly string[]
 ) => Promise<Checkable | CopiedCloser | null>
 
+/** Again, with the lines the person chose: `TradeValueDesk.adjusted`. */
+export type AdjustedOf = (
+  text: string,
+  choice: unknown,
+  signal: AbortSignal,
+  say: (now: CopiedAdjusting) => void,
+  missed?: readonly string[]
+) => Promise<NonNullable<CopiedAdjusted['found']> | CopiedAdjusting | null>
+
+const isOnItsWay = (card: CopiedItemCard): boolean =>
+  !card.worth ||
+  card.worth.is === 'looking' ||
+  card.worth.is === 'queued' ||
+  card.closer?.is === 'looking' ||
+  card.adjusted?.now?.is === 'looking' ||
+  card.adjusted?.now?.is === 'queued'
+
 /** Goes with the copy, not with the build: another build changes nothing in what others ask for it. */
 export function askingWorth(desk: {
   readonly of: WorthOf | undefined
   readonly closer: CloserOf | undefined
+  readonly adjusted: AdjustedOf | undefined
   readonly card: () => CopiedItemCard | null
   readonly show: (card: CopiedItemCard) => void
 }) {
@@ -79,11 +99,10 @@ export function askingWorth(desk: {
     async check(id: string): Promise<void> {
       const card = desk.card()
       const worth = card?.worth
-      const isBusy = card?.closer?.is === 'looking'
       if (
         !desk.closer ||
         card?.id !== id ||
-        isBusy ||
+        isOnItsWay(card) ||
         (worth?.is !== 'range' && worth?.is !== 'none') ||
         !worth.canCheck
       ) {
@@ -109,11 +128,49 @@ export function askingWorth(desk: {
           : { ...rest, ...(found && { closer: found }) }
       )
     },
+    /** The same, for a search the person made. The app's own value stays beside it. */
+    async adjust(id: string, choice: unknown): Promise<void> {
+      const card = desk.card()
+      if (!desk.adjusted || card?.id !== id || isOnItsWay(card)) {
+        return
+      }
+      stop()
+      const { signal } = (asking = new AbortController())
+      const tell = (next: (before: CopiedAdjusted) => CopiedAdjusted): void => {
+        const one = desk.card()
+        if (one?.id === id && !signal.aborted) {
+          desk.show({ ...one, adjusted: next(one.adjusted ?? {}) })
+        }
+      }
+      const say = (now: CopiedAdjusting): void => tell((before) => ({ ...before, now }))
+      say({ is: 'looking' })
+      const came = await desk
+        .adjusted(card.text, choice, signal, say, card.missed)
+        .catch((error: unknown) => {
+          console.error('[poe2] the search the person adjusted was not made', error)
+          return { is: 'failed' } as const
+        })
+      if (came && 'worth' in came) {
+        const worth = inItsWords(came.worth, card.wording)
+        tell(() => ({ found: { ...came, worth } }))
+      } else {
+        say(came ?? { is: 'failed' })
+      }
+    },
+    /** Nothing is asked: the app's own value never left the card. */
+    dropAdjusted(id: string): void {
+      const card = desk.card()
+      if (card?.id === id && card.adjusted) {
+        stop()
+        const { adjusted: _gone, ...rest } = card
+        desk.show(rest)
+      }
+    },
     forget(): void {
       stop()
       const card = desk.card()
       if (card?.worth || card?.asksWorth) {
-        const { worth: _gone, asksWorth: _no, closer: _none, ...rest } = card
+        const { worth: _gone, asksWorth: _no, closer: _none, adjusted: _mine, ...rest } = card
         desk.show(rest)
       }
     }

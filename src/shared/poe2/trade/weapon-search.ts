@@ -60,6 +60,12 @@ function bestOfDamage(item: ItemLines, stats: TradeStats, share: number): Asked 
     .toSorted((a, b) => b.like!.value - a.like!.value)[0]
 }
 
+/** The one number of its damage that people buy it for. */
+export function damageShown(item: ItemLines): readonly ['pdps' | 'dps', number] {
+  const { physical, whole } = onEqualFooting(item)
+  return physical >= whole * MOSTLY_PHYSICAL ? ['pdps', physical] : ['dps', whole]
+}
+
 /** What a weapon does, its level and what it has beside the damage. */
 export function weaponQuery(
   item: ItemLines,
@@ -78,14 +84,7 @@ export function weaponQuery(
     LEAST[step].mod
   )
   const asked = worthAsking(mods.asked, item.rarity !== 'Magic')
-  const { physical, whole } = onEqualFooting(item)
-  const isPhysical = physical >= whole * MOSTLY_PHYSICAL
-  const damage = shownOf(
-    item.mods.filter(isDamage),
-    [isPhysical ? ['pdps', physical] : ['dps', whole]],
-    DAMAGE_WORTH,
-    share
-  )
+  const damage = shownOf(item.mods.filter(isDamage), [damageShown(item)], DAMAGE_WORTH, share)
   const query = (stats: TradeStatGroup[]): TradeQuery => ({
     status: { option: 'securable' },
     stats,

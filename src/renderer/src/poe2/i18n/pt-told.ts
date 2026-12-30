@@ -11,9 +11,9 @@ export const ptTold = {
     'A GGG, dona do jogo, não aprova nem garante nenhum programa de fora. Usar um é escolha e responsabilidade sua.',
   toldRules: 'Ver as regras oficiais',
   toldPriceOff:
-    'Desligada. Nada é buscado quando você copia um item. Para ligar de novo: Ajustes, Geral.',
+    'Desligada. Nenhum preço é buscado quando você copia um item. Para ligar de novo: Ajustes, Geral.',
   toldPriceOffHere:
-    'Desligada. Nada é buscado quando você copia um item. Para ligar de novo, use este botão.',
+    'Desligada. Nenhum preço é buscado quando você copia um item. Para ligar de novo, use este botão.',
   toldPriceOffFailed:
     'Parou agora, mas não consegui guardar isso neste PC. Se ficar assim, ela volta quando o app abrir de novo.',
   toldCountText:

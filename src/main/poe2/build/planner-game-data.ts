@@ -223,8 +223,16 @@ export function uniquesIn(lua: string): PlannerUnique[] {
   )
 }
 
-/** Reads the lists once, when the first file of the game's planner shows up. */
+const readers = new Map<string, () => Promise<PlannerGameData>>()
+
+/** Reads the lists once for the whole app, when somebody first needs them. */
 export function plannerGameDataReader(pobRoot: string): () => Promise<PlannerGameData> {
+  const reader = readers.get(pobRoot) ?? readerOf(pobRoot)
+  readers.set(pobRoot, reader)
+  return reader
+}
+
+function readerOf(pobRoot: string): () => Promise<PlannerGameData> {
   const src = path.join(pobRoot, 'src')
   const readAll = async (): Promise<PlannerGameData> => {
     const uniquesFolder = path.join(src, 'Data', 'Uniques')
@@ -241,7 +249,12 @@ export function plannerGameDataReader(pobRoot: string): () => Promise<PlannerGam
     for (const unique of uniques.flatMap(uniquesIn)) {
       byName.set(unique.name.toLowerCase(), unique)
     }
-    return { ...treePartsIn(tree ?? ''), gems: gemsIn(gems ?? ''), uniques: byName }
+    // Copied, because a name cut from a file keeps all of the file in memory: seven megabytes for the tree.
+    return structuredClone({
+      ...treePartsIn(tree ?? ''),
+      gems: gemsIn(gems ?? ''),
+      uniques: byName
+    })
   }
   let reading: Promise<PlannerGameData> | null = null
   return () => {

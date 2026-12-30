@@ -25,11 +25,12 @@ const siteWasLeft = (): void => tellSite('closed')
 
 function PriceTold({ on }: { on: boolean }): React.JSX.Element {
   const { t } = useText()
-  const [failed, setFailed] = useState<'on' | 'off' | null>(null)
+  const isOffLost = useCopiedItem(({ isSiteOffLost }) => isSiteOffLost === true)
+  const [onFailed, setOnFailed] = useState(false)
   const place = useSeen({ seen: siteWasSeen, left: siteWasLeft })
   const turn = async (next: boolean): Promise<void> => {
     const isDone = await turnAsksSite(next)
-    setFailed(isDone ? null : next ? 'on' : 'off')
+    setOnFailed(!isDone && next)
     if (isDone) {
       tellSite('closed')
     }
@@ -43,13 +44,13 @@ function PriceTold({ on }: { on: boolean }): React.JSX.Element {
           <>
             <span>{t('toldPriceText')}</span>
             <span>{t('toldGame')}</span>
-            {on || failed === 'off' ? null : <strong role="status">{t('toldPriceOff')}</strong>}
+            {on || isOffLost ? null : <strong role="status">{t('toldPriceOff')}</strong>}
           </>
         }
-        problem={failed ? t(failed === 'off' ? 'toldPriceOffFailed' : 'setCopiedFailed') : null}
+        problem={isOffLost ? t('toldPriceOffFailed') : onFailed ? t('setCopiedFailed') : null}
         below={
           <div className="told-acts">
-            {failed === 'off' ? (
+            {isOffLost ? (
               <Button onClick={() => void turn(false)}>{t('updateAgain')}</Button>
             ) : (
               <Button onClick={() => void turn(!on)}>{t(on ? 'countOff' : 'toldOn')}</Button>

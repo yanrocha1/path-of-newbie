@@ -716,7 +716,7 @@ Sete símbolos ganham um gesto próprio: vida, escudo, mana, Spirit, dano, resis
 - Desligou, a tela diz onde liga de novo e só sai quando a pessoa aperta Entendi ou Continuar.
 - Só conta como visto com 90% de cada um à vista. Antes disso nada sai, e quem não viu recebe a tela depois (`tests/poe2-room/told-first-run.spec.ts`).
 - **O que não coube avisa:** em toda tela do primeiro uso, "Tem mais embaixo" aparece enquanto há o que ler, e apertar desce.
-- **Ajustes:** Geral tem a chave do preço; Dados e limpeza tem a da contagem, com o texto inteiro. Desligada, a linha diz que nada sai. Se o PC não guardou, diz isso e oferece tentar de novo.
+- **Ajustes:** Geral tem a chave do preço; Dados e limpeza tem a da contagem, com o texto inteiro. Desligada, a linha diz que nada sai. Se o PC não guardou, diz isso e oferece tentar de novo, que pede sempre para desligar, nunca para ligar.
 - Sem endereço ou numa cópia que não conta, a contagem não aparece. As provas estão em `told/Told.fixture.tsx`.
 
 ![Primeiro uso](visual/aviso-preco/primeiro-uso-1440.webp)
@@ -724,6 +724,7 @@ Sete símbolos ganham um gesto próprio: vida, escudo, mana, Spirit, dano, resis
 ![Desligadas ali mesmo](visual/aviso-preco/desligadas-1440.webp)
 ![Janela pequena a 130%](visual/aviso-preco/primeiro-uso-1093-em-130.webp)
 ![Ajustes, preço desligado](visual/aviso-preco/ajustes-desligada-1440.webp)
+![Ajustes, preço desligado e não guardado](visual/aviso-preco/ajustes-nao-guardou-1440.webp)
 ![Ajustes, contagem ligada](visual/contagem/ajustes.webp)
 ![Ajustes, contagem desligada](visual/contagem/ajustes-desligada.webp)
 

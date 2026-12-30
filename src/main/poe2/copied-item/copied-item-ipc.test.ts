@@ -133,6 +133,8 @@ let looked: {
   /** The site has nothing more to say. */
   end: () => void
 }[]
+const none = async (): Promise<null> => null
+const UNUSED = { linesOf: none, adjusted: none, askedByAi: none, paidFor: none }
 const start = ({ isTest = false, withValues = true } = {}): void => {
   // The app of before is closed: left on, it would take the copies and answers of this one.
   tellBuild(null)
@@ -183,9 +185,8 @@ const start = ({ isTest = false, withValues = true } = {}): void => {
             new Promise((end) => questions.push({ text: raw, signal, tell, end })),
           closer: (raw, first, signal) =>
             new Promise((answer) => closers.push({ text: raw, first, signal, answer })),
-          forgetSeen: async () => {},
-          askedByAi: async () => null,
-          paidFor: async () => null
+          ...UNUSED,
+          forgetSeen: async () => {}
         }
       : null,
     createGameFront({

@@ -16,6 +16,8 @@ import type { PriceDesk } from '../prices/price-desk'
 import type { TradeValueDesk } from '../trade-value'
 import { showApp } from '../windows/glance-window'
 import { onCopiedItemAct, showCopiedItem, showServedLate } from '../windows/poe2-windows'
+import { asTheAppSaysIt } from './adjusted-lines'
+import { registerAdjusting } from './adjusting-ipc'
 import { createCopiedItemDesk } from './copied-item-desk'
 import { registerCopiedList } from './copied-list-ipc'
 import { readCopiedItemSaved, saveCopiedItem } from './copied-item-setting'
@@ -105,13 +107,13 @@ export function registerPoe2CopiedItem(
         await values?.of(text, signal, tell, missed)
       }
     },
-    closerOf: async (text, first, signal, missed) =>
-      site.mayAsk() && values ? values.closer(text, first, signal, missed) : null,
+    closerOf: async (...asked) => (site.mayAsk() && values ? values.closer(...asked) : null),
+    adjustedOf: async (...asked) => (site.mayAsk() && values ? values.adjusted(...asked) : null),
     ...(values && { paidFor: values.paidFor }),
     ...(list && { taken: list.taken, measured: list.measured }),
     changed: () => {
       sendToTrustedUIRenderer(POE2_COPIED_ITEM_CHANNELS.changed, state())
-      showCopiedItem(desk.card())
+      showCopiedItem(asTheAppSaysIt(desk.card()))
       lastValues.note(desk.card())
       list?.noted(desk.card())
       own?.noted?.(desk.card())
@@ -292,6 +294,7 @@ export function registerPoe2CopiedItem(
     await desk.checkCloser(id)
   })
 
+  registerAdjusting(desk, ready, () => (site.mayAsk() ? values : null))
   registerLastValues(lastValues, ready)
 
   // The small window only says what was pressed; the app's own window writes and opens.

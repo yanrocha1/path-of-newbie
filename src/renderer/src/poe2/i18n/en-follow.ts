@@ -12,7 +12,7 @@ export const enFollow: Record<keyof typeof ptFollow, string> = {
     'The file {file} is incomplete or is not a Path of Exile 2 build. The build here stays as it was.',
   followNotSaved: 'The new build could not be kept on this PC. The build here stays as it was.',
   followBeside:
-    'Another build on the screen: the one now in {file}. The one before, {build}, is kept whole.',
+    'Another build on the screen: the one now in {file}. The one before, {build}, is kept whole. If you go back, it stops following that file.',
   followBack: 'Back',
   followNoRoom:
     'Another build in {file}, but you already have 20. Remove one from the list to bring it in. The build here stays as it was.',
@@ -26,6 +26,9 @@ export const enFollow: Record<keyof typeof ptFollow, string> = {
     'You undid here the swap that {file} did not have. You can use the build in the file now.',
   followChooseUnknown:
     'You saved {file}, but the build here may have swaps that it does not. The app lost the list of them.',
+  followChooseOther:
+    'The file {file} seems to have another build. The one here has this, which you accepted and the file lacks:',
+  followChooseOtherOnly: 'The file {file} seems to have another build.',
   followOnlyOut: '{name} leaves',
   followOnlyIn: '{name} comes in',
   followMore: 'and {n} more',
@@ -33,6 +36,8 @@ export const enFollow: Record<keyof typeof ptFollow, string> = {
   followKeep: 'Keep the one here',
   followTakeText: 'If you use the one in the file, what is on the list leaves the build.',
   followTakeWhole: 'If you use the one in the file, it takes the place of the one here.',
+  followTakeBeside:
+    'If you use the one in the file, it comes beside, and the one here is kept whole in the list.',
   followChooseLater: 'You can switch as soon as the answer ends.',
 
   setFollow: 'Follow the build file',

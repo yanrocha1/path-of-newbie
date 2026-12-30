@@ -24,9 +24,11 @@ export async function othersLetGo(
     await changeFollow(folder, (kept) => {
       const { followed, rested } = kept
       if (followed && followed.seen !== content && isOfIt(followed.place)) {
-        return { ...kept, followed: null, rested: rests ? followed : null }
+        return { ...kept, followed: null, rested: { ...followed, byHand: !rests } }
       }
-      return rested && !rests && isOfIt(rested.place) ? { ...kept, rested: null } : kept
+      return rested && !rested.byHand && !rests && isOfIt(rested.place)
+        ? { ...kept, rested: { ...rested, byHand: true } }
+        : kept
     }).catch(warn)
   }
 }

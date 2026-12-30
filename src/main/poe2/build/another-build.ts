@@ -74,5 +74,17 @@ export function likeness(now: Poe2Build, next: Poe2Build): number | null {
   return isSame ? alike : null
 }
 
+/** From 0 to 2, and the same both ways: a small build inside a bigger one is far from it. */
+export const closeness = (one: Poe2Build, other: Poe2Build): number => {
+  const [points, others] = [one, other].map(
+    ({ sets }) => new Set(sets.trees.flatMap((tree) => [...pointsIn(tree)]))
+  )
+  return shared(points, others) + shared(skillsOf(one), skillsOf(other))
+}
+
+/** Nearly all it had is still there. */
+export const isGrownFrom = (now: Poe2Build, next: Poe2Build): boolean =>
+  (treeKept(now, next) ?? 1) >= NEARLY_ALL
+
 export const isAnotherBuild = (now: Poe2Build, next: Poe2Build): boolean =>
   likeness(now, next) === null

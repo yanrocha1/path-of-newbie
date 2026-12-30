@@ -33,7 +33,8 @@ export type FollowAsk = 'swaps' | 'undone' | 'unknown'
 
 /** The file was saved with another build. Without `ask` the window takes it as soon as no answer is
  *  being written. `isBack`: with it comes a swap that was undone here. `isOther`: it is not this build
- *  after a change, so it comes beside the one here, which stays whole. */
+ *  after a change, so it comes beside the one here, which stays whole; with
+ *  `ask`, it only seems so. */
 export type FollowNews = {
   readonly id: string
   readonly ask: FollowAsk | null

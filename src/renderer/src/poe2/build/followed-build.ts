@@ -31,6 +31,8 @@ type Followed = {
   failed: boolean
   /** There was no room for it in the list of builds. */
   isFull: boolean
+  /** The person closed what it says of that. */
+  isFullClosed: boolean
 }
 
 export const useFollowed = create<Followed>(() => ({
@@ -39,7 +41,8 @@ export const useFollowed = create<Followed>(() => ({
   closed: readClosed(),
   busy: false,
   failed: false,
-  isFull: false
+  isFull: false,
+  isFullClosed: false
 }))
 
 const CLOSED_KEY = 'poe2.follow.closed'
@@ -82,6 +85,9 @@ export function toldFollowed(state: FollowState): void {
   }
 }
 
+/** The file waits: it is tried again when it is saved, or when they ask for it in the settings. */
+export const closeNoRoom = (): void => useFollowed.setState({ isFullClosed: true })
+
 export function closeFollowNotice(): void {
   const { state, closed, updated } = useFollowed.getState()
   const isTrouble = Boolean(state?.trouble) && state?.trouble !== closed
@@ -102,7 +108,8 @@ const isPlanInUse = (): boolean =>
 const tellTaken = (answer: FollowTaken): void =>
   useFollowed.setState({
     failed: answer === 'not-saved' || answer === 'no-room',
-    isFull: answer === 'no-room'
+    isFull: answer === 'no-room',
+    isFullClosed: false
   })
 
 /** Puts the file's build on the screen. The Atlas stays the one of this character, unless it is another

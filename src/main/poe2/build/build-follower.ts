@@ -309,7 +309,7 @@ export class BuildFollower {
     this.pending = null
     if (followed && current) {
       const asked = this.isAsked ? { ...followed, refused: null } : followed
-      const found = await newsIn(read, asked, current, this.parts.behind)
+      const found = await newsIn(read, asked, current, this.parts)
       if (typeof found === 'object') {
         this.pending = found
       } else if (found !== 'refused') {

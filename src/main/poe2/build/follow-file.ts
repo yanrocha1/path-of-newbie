@@ -25,6 +25,9 @@ export type FollowedFile = {
   readonly readAt: string
 }
 
+/** `byHand`: the person brought the file again, so this build stays as it is. */
+export type RestedFile = FollowedFile & { readonly byHand: boolean }
+
 /** `of`: as in the followed file. */
 export type LeftFile = { readonly of: string; readonly why: NotFollowed }
 export type KeptFollow = {
@@ -32,7 +35,7 @@ export type KeptFollow = {
   readonly followed: FollowedFile | null
   readonly left: LeftFile | null
   /** What it followed until another build came in that file. */
-  readonly rested: FollowedFile | null
+  readonly rested: RestedFile | null
 }
 
 const isText = (value: unknown): value is string => typeof value === 'string' && value !== ''
@@ -55,6 +58,11 @@ function followedFile(raw: unknown): FollowedFile | null {
     : null
 }
 
+function restedFile(raw: unknown): RestedFile | null {
+  const file = followedFile(raw)
+  return file && { ...file, byHand: (raw as Partial<RestedFile>).byHand === true }
+}
+
 function leftFile(raw: unknown): LeftFile | null {
   const { of, why }: Partial<Record<keyof LeftFile, unknown>> =
     raw && typeof raw === 'object' ? raw : {}
@@ -73,7 +81,7 @@ export async function readFollow(folder: string): Promise<KeptFollow> {
       on: on !== false,
       followed: followedFile(followed),
       left: leftFile(left),
-      rested: followedFile(rested)
+      rested: restedFile(rested)
     }
   } catch {
     return { on: true, followed: null, left: null, rested: null }

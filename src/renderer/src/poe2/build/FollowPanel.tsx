@@ -11,6 +11,7 @@ import { useIsAnswering } from '../windows/shown-chat'
 import { forgetImportError, switchToBuild } from './current-build'
 import {
   closeFollowNotice,
+  closeNoRoom,
   keepMine,
   takeFollowed,
   useFollowed,
@@ -82,20 +83,25 @@ function Choice({ news, file }: { news: FollowNews; file: string }): React.JSX.E
   const busy = useFollowed((all) => all.busy)
   const failed = useFollowed((all) => all.failed)
   const answering = useIsAnswering()
-  const { id, ask, missing } = news
+  const isFull = useFollowed((all) => all.isFull)
+  const { id, ask, missing, isOther } = news
   const more = missing.length - SHOWN_SWAPS
   return (
     <section className="follow-choice" aria-label={t('followChoose')}>
       <h3>{t('followChoose')}</h3>
       <p>
         {t(
-          ask === 'undone'
-            ? 'followChooseUndone'
-            : ask === 'unknown'
-              ? 'followChooseUnknown'
-              : missing.length === 1
-                ? 'followChooseOne'
-                : 'followChooseMany',
+          isOther
+            ? missing.length > 0
+              ? 'followChooseOther'
+              : 'followChooseOtherOnly'
+            : ask === 'undone'
+              ? 'followChooseUndone'
+              : ask === 'unknown'
+                ? 'followChooseUnknown'
+                : missing.length === 1
+                  ? 'followChooseOne'
+                  : 'followChooseMany',
           { file }
         )}
       </p>
@@ -110,12 +116,16 @@ function Choice({ news, file }: { news: FollowNews; file: string }): React.JSX.E
       <p role="status" className={failed ? 'warning' : undefined}>
         {t(
           failed
-            ? 'followNotSaved'
+            ? isFull
+              ? 'buildTooMany'
+              : 'followNotSaved'
             : answering
               ? 'followChooseLater'
-              : missing.length > 0
-                ? 'followTakeText'
-                : 'followTakeWhole'
+              : isOther
+                ? 'followTakeBeside'
+                : missing.length > 0
+                  ? 'followTakeText'
+                  : 'followTakeWhole'
         )}
       </p>
       <div className="swap-buttons">
@@ -205,6 +215,7 @@ export function FollowPanel(): React.JSX.Element | null {
   const closed = useFollowed((all) => all.closed)
   const failed = useFollowed((all) => all.failed)
   const isFull = useFollowed((all) => all.isFull)
+  const isFullClosed = useFollowed((all) => all.isFullClosed)
   const updated = useUpdatedWhileNew()
   const before = useKeptBuilds(({ kept }) => kept.find(({ id }) => id === updated?.before))
   const answering = useIsAnswering()
@@ -220,6 +231,9 @@ export function FollowPanel(): React.JSX.Element | null {
   if (news?.ask) {
     return <Choice news={news} file={file} />
   }
+  if (news && failed && isFullClosed) {
+    return null
+  }
   if (news && failed) {
     const run = (): void => void takeFollowed(news.id)
     return (
@@ -228,6 +242,7 @@ export function FollowPanel(): React.JSX.Element | null {
         warning
         words={t(isFull ? 'followNoRoom' : 'followNotSaved', { file })}
         action={{ label: t('followTryAgain'), run }}
+        onClose={isFull ? closeNoRoom : undefined}
       />
     )
   }

@@ -151,7 +151,8 @@ beforeEach(async () => {
     closed: null,
     busy: false,
     failed: false,
-    isFull: false
+    isFull: false,
+    isFullClosed: false
   })
   useBuild.setState({ build: null, loaded: true, reading: false })
   usePoe2Preferences.setState({ character: 'build', build: 'one', language: 'pt' })
@@ -347,6 +348,33 @@ it('says that another build came beside, and gives the way back until it is clos
   expect(useKept).toHaveBeenCalledExactlyOnceWith('old')
   expect(useBuild.getState().build).toBe(mine)
   expect(screen.queryByText(/ficou guardada inteira/)).toBeNull()
+})
+
+it('says that the file seems to have another build when it asks', async () => {
+  render(<App />)
+  await pass(0)
+  await say(news('n1', [RING], { isOther: true }))
+  expect(screen.getByText(words('followChooseOther'))).toBeTruthy()
+  expect(screen.getByText(pt.followTakeBeside)).toBeTruthy()
+})
+
+it('closes that the list is full, and says it again at the next saving', async () => {
+  api.take.mockResolvedValueOnce('no-room').mockResolvedValueOnce('no-room')
+  render(<App />)
+  await pass(0)
+  await say(news('n1', [], { isOther: true }))
+  await pass(500)
+  act(again)
+  expect(screen.getByText(words('followNoRoom'))).toBeTruthy()
+  fireEvent.click(screen.getByRole('button', { name: pt.followClose }))
+  await pass(5000)
+  act(again)
+  expect(screen.queryByText(words('followNoRoom'))).toBeNull()
+  expect(api.take).toHaveBeenCalledOnce()
+  await say(news('n2', [], { isOther: true }))
+  await pass(500)
+  act(again)
+  expect(screen.getByText(words('followNoRoom'))).toBeTruthy()
 })
 
 it('says that a swap undone here came back', async () => {

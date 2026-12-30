@@ -1,8 +1,10 @@
 import { useId, useState } from 'react'
-import type { DamageOf } from '../build/calculated'
-import { useDamageSkill } from '../build/damage-skill'
+import { damageOfSame, type DamageOf } from '../build/calculated'
+import { sayDamageSkill, useDamageSkill } from '../build/damage-skill'
+import { paceOf, sayDamageFact, sayDamageOwner } from '../build/number-facts-words'
 import { useCalculatedWith } from '../build/other-weapons'
 import { useIsChecked } from '../check-up/check-light'
+import { useGameWords } from '../game-tip/use-game-words'
 import { useText, type TextKey } from '../i18n/use-text'
 import { usePoe2Preferences } from '../preferences/preferences-store'
 import { Icon } from '../shell/Icon'
@@ -151,8 +153,14 @@ function Numbers(props: {
   today: NumbersOf['character']
 }): React.JSX.Element | null {
   const { from, numbers, today } = props
-  const { t, n } = useText()
+  const texts = useText()
+  const { t, n } = texts
+  const words = useGameWords()
   const { character } = numbers
+  const facts = character?.facts
+  const isSpecial = facts?.estimate != null || facts?.unknownDamage?.why === 'stored'
+  // Beside an explosion the name says which of the two damages it is.
+  const isWhole = isSpecial || facts?.beside != null
   const more = character?.more
   const skill = useDamageSkill(character?.damageSkill)
   const ofBuild = from.whose === 'goal'
@@ -180,6 +188,8 @@ function Numbers(props: {
     </BuildNumber>
   )
   const isTotal = skill === t('numbersTotal')
+  const same = today && damageOfSame(character?.damageSkill ?? facts?.unknownDamage?.skill, today)
+  const other = sayDamageSkill(same?.other, texts, words)
   const spiritNow = today?.more?.spirit
   return (
     <dl>
@@ -189,14 +199,29 @@ function Numbers(props: {
         icon="damage"
         label={t(DAMAGE_LABEL[character?.damageOf ?? 'player'])}
         value={character?.stats.damage}
-        of={`${of} ${character?.damageOf} ${character?.damageSkill}`}
+        of={`${of} ${character?.damageOf} ${character?.damageSkill} ${paceOf(facts?.estimate)}`}
+        hint={(facts && sayDamageFact(facts, texts, words)) ?? undefined}
         note={
           <>
-            {now(today?.stats.damage)}
+            {other && same ? (
+              <small data-whole>
+                {t('buildToday', {
+                  n: `${n(same.damage)} (${today.facts ? sayDamageOwner(other, today.facts, texts) : other})`
+                })}
+              </small>
+            ) : (
+              now(same?.damage)
+            )}
             {skill ? (
-              <em className={isTotal || today ? 'po-said' : undefined} title={skill}>
-                {skill}
+              <em
+                className={isTotal || (today && !isWhole) ? 'po-said' : undefined}
+                data-whole={isWhole || undefined}
+                title={isWhole ? undefined : skill}
+              >
+                {facts ? sayDamageOwner(skill, facts, texts) : skill}
               </em>
+            ) : facts?.unknownDamage ? (
+              <em>{words.name('gems', facts.unknownDamage.skill)}</em>
             ) : null}
           </>
         }

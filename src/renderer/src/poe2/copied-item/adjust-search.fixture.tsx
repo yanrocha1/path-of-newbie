@@ -167,3 +167,18 @@ export const waystone = open(
   },
   WAYSTONE
 )
+
+const BETTER: CopiedAdjusted = {
+  found: {
+    worth: range(9, 12),
+    chose: [{ key: 'life', says: ['+80 de Vida máxima'], min: 120, isAbove: true }]
+  }
+}
+export const better = open({ ...RING, adjusted: BETTER }, RING_PT, 'pt', false)
+export const betterFolded = inApp({
+  tab: 'build',
+  chatting: true,
+  isNew: true,
+  card: { ...RING, adjusted: BETTER }
+})
+export const tooBig = open(RING, [line('life', '+80 de Vida máxima', 80, 9_999_999)])

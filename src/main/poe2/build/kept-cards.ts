@@ -80,7 +80,8 @@ export function keptBuilds(
     characters: entry.characters,
     refused: entry.refused,
     marked: entry.marked,
-    ...(entry.rooms && { rooms: entry.rooms })
+    ...(entry.rooms && { rooms: entry.rooms }),
+    ...(entry.herald && { herald: entry.herald })
   }))
   return kept.toSorted((one, other) => Number(other.current) - Number(one.current))
 }

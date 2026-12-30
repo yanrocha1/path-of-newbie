@@ -13,6 +13,7 @@ import { piecePicture } from '../build/item-look'
 import { GamePicture } from '../pictures/GamePicture'
 import { sayLikeness } from '../prices/likeness-words'
 import { sayPaid, sayPrice, sayWorth, valueToShow } from '../prices/price-words'
+import { sayShare } from '../prices/share-words'
 import { ValueLines } from '../prices/ValueLines'
 import { Ember } from '../shell/Ember'
 import { Icon } from '../shell/Icon'
@@ -243,6 +244,10 @@ function Found(props: {
 export const asAdjusted = (card: CopiedItemCard): CopiedItemCard =>
   card.adjusted?.found ? { ...card, price: undefined, worth: card.adjusted.found.worth } : card
 
+/** The person asked for more than the item has, so the value is not of ones like it. */
+export const isOfBetter = ({ adjusted }: CopiedItemCard): boolean =>
+  adjusted?.found?.worth.is === 'range' && adjusted.found.chose.some(({ isAbove }) => isAbove)
+
 function Value({
   card: whole,
   texts,
@@ -266,6 +271,7 @@ function Value({
       {chose ? (
         <small className="copied-mine">{texts.t('adjustMine', { n: texts.n(chose.length) })}</small>
       ) : null}
+      {isOfBetter(whole) ? <small className="copied-mine">{texts.t('adjustBetter')}</small> : null}
       {price?.about ? (
         <small>{[price.warning, price.about].filter(Boolean).join(' ')}</small>
       ) : seen ? (
@@ -310,6 +316,7 @@ export function CopiedItem(props: {
   const search = !still && searchOf(card) !== null
   // Not identified, it is not kept: it says nothing of what it gives.
   const wear = still || isUnidentified(card.text) ? null : props.wear
+  const share = sayShare(card, texts)
   const root = useRef<HTMLElement>(null)
   useItemArrives(root, {
     id: card.id,
@@ -353,6 +360,12 @@ export function CopiedItem(props: {
       {/* The words scroll in a small window; the buttons and how much more gets worse are always there. */}
       <div ref={list} className="copied-found" onScroll={count}>
         <Value card={card} texts={texts} onCheck={props.onCheck} />
+        {share ? (
+          <p className="copied-share" title={share.tip}>
+            {share.line}
+            {share.beside ? <small>{share.beside}</small> : null}
+          </p>
+        ) : null}
         {props.adjust}
         {card.result &&
         !card.about &&

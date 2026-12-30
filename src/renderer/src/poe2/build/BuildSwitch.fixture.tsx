@@ -138,6 +138,7 @@ function prepareKept(told: Scene): void {
       renameKept: async () => undefined,
       linkCharacter: async () => undefined,
       keepMarked: async () => undefined,
+      keepPace: async () => undefined,
       keepRooms: async () => undefined,
       keepStage: async () => undefined
     }

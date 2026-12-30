@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest'
 import { textsIn } from '../i18n/texts'
-import { readNumber, sayLeft, writeNumber } from './adjust-words'
+import { isTooBig, readNumber, sayLeft, writeNumber } from './adjust-words'
 import { copiedCard, copiedWorth } from './copied-item.fixture'
 import { askAboutCopied } from './copied-question'
 
@@ -18,6 +18,20 @@ it('reads back every least as it wrote it, in both languages', () => {
 
 it.each(['', '0', '-3', 'abc', '1e9', '9999999', '1 2'])('takes %j for no least', (said) => {
   expect(readNumber(said, pt)).toBeNull()
+})
+
+it('tells what is too big from what is no number', () => {
+  const said = ['1000000', '1.000.000', '1000000,5', '9999999', '9'.repeat(400), '0', 'abc', '1e9']
+  expect(said.map((one) => isTooBig(one, pt))).toEqual([
+    false,
+    false,
+    true,
+    true,
+    true,
+    false,
+    false,
+    false
+  ])
 })
 
 it('never says that less is left than there is', () => {

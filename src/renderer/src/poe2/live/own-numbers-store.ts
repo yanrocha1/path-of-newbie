@@ -39,6 +39,11 @@ const keep = (weaponSet: WeaponSet, found: Measured): void =>
 const wanted: Record<WeaponSet, string | null> = { 1: null, 2: null }
 const asked: Record<WeaponSet, number> = { 1: 0, 2: 0 }
 
+/** Times the person said how they play a skill the app estimates: the same build has other numbers. */
+const usePaceTold = create<{ readonly times: number }>(() => ({ times: 0 }))
+export const measureWithNewPace = (): void =>
+  usePaceTold.setState(({ times }) => ({ times: times + 1 }))
+
 /** What the numbers would be of now, or null while there is nothing to measure. */
 export function useOwnNumbersKey(): string | null {
   const character = useLive(({ state }) => state?.character ?? null)
@@ -47,11 +52,12 @@ export function useOwnNumbersKey(): string | null {
   const isBuild = usePoe2Preferences((state) => state.character === 'build')
   const build = useBuild(buildMark)
   const isOther = useIsOther()
+  const paceTold = usePaceTold(({ times }) => times)
   // Saying whose build it is changes nothing else here, and until then main knows no numbers.
   const who = usePlayed()
   const played = who.is === 'build' ? who.build.id : who.is
   return isBuild && build && !isOther && character?.level && character.taken
-    ? JSON.stringify([build, character.level, character.taken, change, played, whose])
+    ? JSON.stringify([build, character.level, character.taken, change, played, whose, paceTold])
     : null
 }
 

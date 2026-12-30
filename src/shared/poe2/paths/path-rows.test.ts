@@ -20,6 +20,7 @@ const made = ({ values, ...change }: Change = {}): PathNumbers => ({
   values: {
     total_dps: 50_000,
     main_skill_dps: 40_000,
+    explosion_dps: null,
     life: 2000,
     energy_shield: 1000,
     effective_life: 9000,
@@ -141,7 +142,8 @@ it('says where a path wins and loses, without what nobody would notice', () => {
   const { changed, rest } = pathTable(made(), [then])
   expect(changed.map(({ id }) => id)).toEqual(['total_dps', 'life', 'cold_resistance', 'strength'])
   expect([...changed, ...rest].map(({ id }) => id).toSorted()).toEqual(
-    [...TABLE_NUMBERS].toSorted()
+    // No explosion on either side, and so no line of it.
+    TABLE_NUMBERS.filter((id) => id !== 'explosion_dps').toSorted()
   )
 })
 

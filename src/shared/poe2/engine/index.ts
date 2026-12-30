@@ -1,4 +1,5 @@
 export * from './ascendancy-options'
+export * from './herald-estimate'
 export * from './asks'
 export * from './build-plan'
 export * from './check-up'

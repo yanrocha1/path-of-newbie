@@ -41,7 +41,11 @@ export type AdjustLine = {
 }
 export type AdjustChoice = { readonly key: string; readonly min: number | null }
 /** What the value came from, to tell the AI. */
-export type AdjustChosen = AdjustChoice & Pick<AdjustLine, 'says' | 'number'>
+export type AdjustChosen = AdjustChoice &
+  Pick<AdjustLine, 'says' | 'number'> & {
+    /** More than the item has of it. */
+    readonly isAbove?: true
+  }
 
 export type AdjustedWorth =
   | Extract<CopiedWorth, { is: 'range' | 'none' | 'unsure' }>

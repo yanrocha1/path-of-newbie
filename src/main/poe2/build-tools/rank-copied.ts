@@ -1,3 +1,5 @@
+import { HERALD_OF_CHAYULA } from '../../../shared/poe2/engine/herald-estimate'
+import { attackIn } from '../../../shared/poe2/engine/shown-numbers'
 import { plainName } from '../../../shared/poe2/build-tools'
 import type {
   CopiedListState,
@@ -72,7 +74,7 @@ const percent = (share: number | null): string =>
 function reasonText(reason: CopiedReason): string {
   switch (reason.is) {
     case 'number':
-      return `${reason.minion ? 'minion ' : ''}${reason.what} ${Math.round(reason.before * 100) / 100} -> ${Math.round(reason.after * 100) / 100} (${reason.better ? 'better' : 'worse'})`
+      return `${reason.minion ? 'minion ' : ''}${reason.what}${reason.skill === HERALD_OF_CHAYULA ? ` of the explosion of ${HERALD_OF_CHAYULA} (an estimate)` : ''} ${Math.round(reason.before * 100) / 100} -> ${Math.round(reason.after * 100) / 100} (${reason.better ? 'better' : 'worse'})`
     case 'lack':
       return `${reason.missing} ${reason.what} short`
     case 'mend':
@@ -100,6 +102,17 @@ function whyUnknown({ result }: ListedCopy): string {
   return (result.why && WHY[result.why]) ?? 'it could not be measured now'
 }
 
+/** With a Herald the damage is judged by the attack and the explosion, which the reasons say apart. */
+function ofSkill(result: ListedCopy['result']): string {
+  const skill = result?.damageSkill
+  const attack = attackIn(skill)
+  return !skill
+    ? ''
+    : attack === skill
+      ? ` (of the skill ${skill} alone)`
+      : ` (of ${attack} and of the explosion of ${HERALD_OF_CHAYULA}, both counted: the reasons give each its own number; never give the two added)`
+}
+
 function itemText(item: ListedCopy): string {
   const { rank, group, head, place, result, damage, toughness } = item
   const name = plainName([head.name, head.base].filter(Boolean).join(', ')) || 'Item'
@@ -115,8 +128,7 @@ function itemText(item: ListedCopy): string {
       `${place.emptyHand ? '' : 'it takes both hands: '}${plainName(place.outToo)} comes off too, and the numbers count that`,
     place?.emptyHand &&
       'the numbers leave the other hand empty: it may do better with something there',
-    damage !== null &&
-      `damage ${percent(damage)}${result?.damageSkill ? ` (of the skill ${result.damageSkill} alone)` : ''}`,
+    damage !== null && `damage ${percent(damage)}${ofSkill(result)}`,
     toughness !== null && `effective life ${percent(toughness)}`,
     result?.answer === 'with-runes' &&
       `only with these runes in it: ${result.withRunes.map(plainName).join(', ')}`,

@@ -43,6 +43,20 @@ export const ITEM: SwapCard = {
   level: { asks: 65, has: 42 }
 }
 
+/** A staff that raises the explosion of a Herald and takes from the attack that feeds it. */
+export const HERALD_STAFF: SwapCard = {
+  ...ITEM,
+  out: [{ name: 'Oak Song', base: 'Gothic Quarterstaff', rarity: 'RARE' }],
+  in: [{ name: 'Dread Pole', base: 'Gothic Quarterstaff', rarity: 'RARE' }],
+  before: { ...numbers, chaos: 0, damage: 180 },
+  after: { ...numbers, chaos: 0, damage: 129 },
+  explosion: { before: 179, after: 190 },
+  damage: { of: 'main-skill', skill: 'Whirling Assault', from: 'player', countsSwap: true },
+  worse: [],
+  lacks: {},
+  level: null
+}
+
 export const POINT: SwapCard = {
   ...SUPPORT,
   kind: 'point',

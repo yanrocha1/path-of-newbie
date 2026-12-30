@@ -5,7 +5,15 @@ import type { Poe2Texts } from '../i18n/texts'
 import { sayWorth } from '../prices/price-words'
 import { Button } from '../system/Button'
 import { Field } from '../system/Field'
-import { aboutLine, nameOfLine, readNumber, sayLeft, writeNumber } from './adjust-words'
+import {
+  aboutLine,
+  isTooBig,
+  MOST,
+  nameOfLine,
+  readNumber,
+  sayLeft,
+  writeNumber
+} from './adjust-words'
 
 const NOT_YET: ReadonlySet<string> = new Set(['looking', 'queued', 'identify', 'bound', 'exchange'])
 /** Only once the app has said its own, of what has lines to choose from. */
@@ -148,7 +156,12 @@ export function AdjustSearch(props: {
     chosen.length === 0
       ? t('adjustPickOne')
       : choice.some(({ isWhole }) => !isWhole)
-        ? t('adjustNumber')
+        ? t(
+            chosen.some(({ line, least }) => line.min !== null && isTooBig(least, texts))
+              ? 'adjustTooBig'
+              : 'adjustNumber',
+            { most: texts.n(MOST) }
+          )
         : null
   const isBusy = now?.is === 'looking' || now?.is === 'queued'
   const isHeld = (now?.is === 'wait' || now?.is === 'stopped') && left > 0
@@ -203,7 +216,6 @@ export function AdjustSearch(props: {
                 {/* Above the button, or it could be out of sight in a low window. */}
                 <p role="status">{said}</p>
                 <Button
-                  className="copied-adjust-search"
                   waiting={isBusy}
                   aria-disabled={isBusy || isHeld || wrong !== null || undefined}
                   onClick={() =>

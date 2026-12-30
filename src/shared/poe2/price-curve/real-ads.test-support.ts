@@ -21,8 +21,9 @@ const MS = 1000
 const HOUR = 60 * 60 * MS
 const dayOf = (at: number): string => new Date(at).toISOString().slice(0, 10)
 
-/** The real ads of the study, as the app would have kept them. */
-export function realAds(): readonly KeptAd[] {
+/** The real ads of the study, as the app would have kept them. `isAt20`: also those with more quality, as if
+ *  they had 20. */
+export function realAds(isAt20 = false): readonly KeptAd[] {
   const ads: readonly RealAd[] = JSON.parse(readFileSync(join(process.cwd(), FILE), 'utf8'))
   const divineOf = new Map(
     ads
@@ -38,7 +39,7 @@ export function realAds(): readonly KeptAd[] {
     }
     const shown = (name: string): number => Number.parseFloat(ad.pr[name] ?? '') || 0
     const quality = Math.abs(shown('Quality'))
-    const fair = (100 + Math.max(20, quality)) / (100 + quality)
+    const fair = (100 + (isAt20 ? 20 : Math.max(20, quality))) / (100 + quality)
     const perSecond = shown('Attacks per Second')
     const damage = (name: string, by = 1): number =>
       [...(ad.pr[name] ?? '').matchAll(/(\d+)-(\d+)/g)].reduce(

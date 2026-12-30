@@ -6,7 +6,7 @@ import { useText } from '../i18n/use-text'
 import { sayPrice, sayWorth, shortValue, valueToShow } from '../prices/price-words'
 import { Ember } from '../shell/Ember'
 import { Icon } from '../shell/Icon'
-import { asAdjusted, Drawing } from './CopiedItem'
+import { asAdjusted, isOfBetter, Drawing } from './CopiedItem'
 import { askOfCopied, closeCopied } from './copied-item-store'
 import { sayCard } from './kept-words'
 import { useItemArrives } from './use-item-arrives'
@@ -35,7 +35,9 @@ function Value(props: {
       <b className="copied-value">
         {value}
         {props.card.adjusted?.found ? (
-          <small className="copied-mine">{t('adjustMineShort')}</small>
+          <small className="copied-mine">
+            {t(isOfBetter(props.card) ? 'adjustBetterShort' : 'adjustMineShort')}
+          </small>
         ) : null}
       </b>
     )

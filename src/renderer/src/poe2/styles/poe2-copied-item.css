@@ -248,6 +248,16 @@
   padding: var(--poe2-space-1) var(--poe2-space-3);
   font-weight: 600;
 }
+/* How near its best the piece is, and what that does not say. */
+.poe2 .copied-share {
+  margin: 0;
+  padding: 0 var(--poe2-space-3) var(--poe2-space-2);
+}
+.poe2 .copied-share > small {
+  display: block;
+  color: var(--poe2-muted);
+  font: var(--poe2-letter-1);
+}
 /* It announces the list under it. */
 .poe2 .copied-lead {
   margin: 0;

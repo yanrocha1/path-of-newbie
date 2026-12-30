@@ -22,8 +22,14 @@ export function chosenOf({ lines }: Adjustable, raw: unknown): readonly AdjustCh
   const chosen = lines
     .filter(({ key, cannot }) => wanted.has(key) && !cannot)
     .map(({ key, says, number, value }) => {
-      const min = value === null ? null : wanted.get(key)
-      return { key, says, min: min as number | null, ...(number && { number }) }
+      const min = (value === null ? null : wanted.get(key)) as number | null
+      return {
+        key,
+        says,
+        min,
+        ...(number && { number }),
+        ...(min !== null && value !== null && min > value && ({ isAbove: true } as const))
+      }
     })
   const isWhole = chosen.every(
     ({ min }) => min === null || (Number.isFinite(min) && min > 0 && min <= MOST)

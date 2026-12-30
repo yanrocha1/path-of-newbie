@@ -4,9 +4,11 @@ import { withoutCampaignNames } from '../../../../shared/poe2/leveling/spoiler-n
 import type { Poe2Texts } from '../i18n/texts'
 import { SLOT_WORDS } from '../live/slot-words'
 import { whyFrom } from '../../../../shared/poe2/trade/why-from'
+import { sayShare } from '../prices/share-words'
 import { sayPaid, sayPrice, sayWorth, type OtherCoins } from '../prices/price-words'
 import { nameOfLine, writeNumber } from './adjust-words'
 import { sayGemPlace, sayType } from './about-words'
+import { isOfBetter } from './CopiedItem'
 import { sayAlso, sayCopied, saySet } from './copied-words'
 import { sayReasons } from './reason-words'
 import { sayServes } from './serves-words'
@@ -42,7 +44,8 @@ function asksFor(card: CopiedItemCard, texts: Poe2Texts): string {
     : value
   return [
     t('adjustQuestionApp', { said: own || t('adjustQuestionNone') }),
-    t('adjustQuestionMine', { value: said })
+    t('adjustQuestionMine', { value: said }),
+    ...(isOfBetter(card) ? [t('adjustQuestionBetter')] : [])
   ].join(' ')
 }
 
@@ -165,8 +168,18 @@ function askAboutWorn(card: CopiedItemCard, texts: Poe2Texts): string {
   const lent = result?.lent ? t('copiedLent') : ''
   const whose = result ? whoseIs(result, texts) : ''
   const paid = card.paid ? sayPaid(card.paid, texts) : ''
+  const share = sayShare(card, texts)?.full ?? ''
   const serves = card.serves ? sayServes(card.serves, texts) : ''
-  const reasons = [whose, ...parts, also && written(also), lent, serves, asksFor(card, texts), paid]
+  const reasons = [
+    whose,
+    ...parts,
+    also && written(also),
+    lent,
+    serves,
+    share,
+    asksFor(card, texts),
+    paid
+  ]
     .filter(Boolean)
     .map((part) => `${part}${/[.!?]$/.test(part!) ? '' : '.'} `)
     .join('')

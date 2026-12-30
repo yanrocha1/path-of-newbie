@@ -54,7 +54,8 @@ export function sayLeft(ms: number, { t, n }: Poe2Texts): string {
     : t('adjustHours', { h: n(Math.floor(minutes / 60)), n: n(minutes % 60) })
 }
 
-const MOST = 1_000_000
+/** The app refuses more than this: `adjust-search.ts`. */
+export const MOST = 1_000_000
 const marks = ({ l }: Poe2Texts): { readonly point: string; readonly thousands: string } => ({
   point: l({ pt: ',', en: '.' }),
   thousands: l({ pt: '.', en: ',' })
@@ -64,12 +65,18 @@ const marks = ({ l }: Poe2Texts): { readonly point: string; readonly thousands: 
 export const writeNumber = (value: number, texts: Poe2Texts): string =>
   String(value).replace('.', marks(texts).point)
 
-/** As the person writes it in their language; null when it is no least to ask for. */
-export function readNumber(text: string, texts: Poe2Texts): number | null {
+function numberIn(text: string, texts: Poe2Texts): number {
   const { point, thousands } = marks(texts)
   const said = text.trim()
   const isGrouped = new RegExp(`^\\d{1,3}(?:\\${thousands}\\d{3})+(?:\\${point}\\d+)?$`).test(said)
   const plain = isGrouped ? said.replaceAll(thousands, '') : said
-  const value = /^\d+(?:[.,]\d+)?$/.test(plain) ? Number(plain.replace(',', '.')) : 0
+  return /^\d+(?:[.,]\d+)?$/.test(plain) ? Number(plain.replace(',', '.')) : 0
+}
+
+/** As the person writes it in their language; null when it is no least to ask for. */
+export function readNumber(text: string, texts: Poe2Texts): number | null {
+  const value = numberIn(text, texts)
   return value > 0 && value <= MOST ? value : null
 }
+
+export const isTooBig = (text: string, texts: Poe2Texts): boolean => numberIn(text, texts) > MOST

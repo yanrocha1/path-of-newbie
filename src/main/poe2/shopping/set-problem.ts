@@ -29,11 +29,11 @@ const tallyOf = (lines: readonly string[]): Tally => {
 const isAttribute = (need: Need): need is keyof typeof GIVEN_AS => Object.hasOwn(GIVEN_AS, need)
 
 /** A rough order, only to choose which few the engine measures: the engine has the last word. */
-function strengthOf(ad: TradeAd): number {
+function strengthOf(ad: TradeAd, isChaosImmune: boolean): number {
   const given = new Map(givenBy(linesOf(ad)).map(({ what, amount }) => [what, amount ?? 0]))
   const of = (what: 'life' | 'shield' | 'chaos' | 'moveSpeed'): number => given.get(what) ?? 0
   const shield = shownIn(ad, 'Energy Shield') || of('shield')
-  return of('life') + shield + of('chaos') + 2 * of('moveSpeed')
+  return of('life') + shield + (isChaosImmune ? 0 : of('chaos')) + 2 * of('moveSpeed')
 }
 
 /** What was found for each place, as the count needs it. What has no price in the money of the list, or
@@ -41,14 +41,15 @@ function strengthOf(ad: TradeAd): number {
 export function offersFrom(
   found: ReadonlyMap<ShopPlace, readonly TradeAd[]>,
   level: number,
-  costOf: (ad: TradeAd) => number | null
+  costOf: (ad: TradeAd) => number | null,
+  isChaosImmune = false
 ): readonly SetOffer[] {
   return [...found].flatMap(([place, ads]) => {
     const usable = ads.flatMap((ad) => {
       const cost = costOf(ad)
       return cost === null || (ad.requires.level ?? 0) > level
         ? []
-        : [{ ad, cost, raw: strengthOf(ad) }]
+        : [{ ad, cost, raw: strengthOf(ad, isChaosImmune) }]
     })
     const most = Math.max(1, ...usable.map(({ raw }) => raw))
     return usable.map(({ ad, cost, raw }) => {

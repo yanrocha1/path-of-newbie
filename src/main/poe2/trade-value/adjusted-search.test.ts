@@ -387,6 +387,51 @@ describe('a search with the lines the person chose', () => {
     expect(kept).not.toEqual([])
   })
 
+  it('knows what is more than the item has', async () => {
+    const aboveOf = async (text: string, key: string, min: number) => {
+      const { came } = await press(open(), text, [{ key, min }])
+      return came && 'chose' in came && came.chose[0]!.isAbove === true
+    }
+    const life = 'line # to maximum life'
+    const less = 'line #% reduced attribute requirements'
+    expect([await aboveOf(RING, life, 80), await aboveOf(RING, life, 81)]).toEqual([false, true])
+    expect([await aboveOf(ITEMS.armour, less, 30), await aboveOf(ITEMS.armour, less, 31)]).toEqual([
+      false,
+      true
+    ])
+  })
+
+  it('doubts a low value for a piece of high defence, without another number, and only for that piece', async () => {
+    const helmet = (shield: number): string =>
+      piece(
+        'Helmets',
+        'Rare',
+        'Doom Cowl\nAncestral Tiara',
+        RULE,
+        'Quality: +20% (augmented)',
+        `Energy Shield: ${shield} (augmented)`,
+        RULE,
+        'Item Level: 82',
+        RULE,
+        '+90 to maximum Life',
+        '91% increased Energy Shield'
+      )
+    const desk = open()
+    const choice = [{ key: 'line # to maximum life', min: 40 }]
+    const plain = (await press(desk, helmet(200), choice)).came
+    expect(plain).toMatchObject({ worth: { is: 'range', low: 5 } })
+    expect(plain).not.toHaveProperty('worth.atLeast')
+    // The same search, so what was kept answers it.
+    expect((await press(desk, helmet(480), choice)).came).toMatchObject({
+      worth: { low: 5, high: 5, atLeast: true, trust: 'low', why: 'near-best' }
+    })
+    expect((await press(desk, helmet(200), choice)).came).toEqual(plain)
+    expect(searches()).toHaveLength(1)
+    expect((await press(open(), helmet(480), choice)).came).toMatchObject({
+      worth: { low: 5, high: 5, why: 'near-best' }
+    })
+  })
+
   it('reads the answer of the real site, kept from it', async () => {
     site.replies.search = realAnswer.search
     site.replies.fetch = realAnswer.fetch

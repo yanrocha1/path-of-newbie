@@ -2,6 +2,7 @@ import type { CopiedAdjusting } from '../../../shared/poe2/copied-item/copied-it
 import {
   adjustableOf,
   adjustedSearch,
+  besideItsBest,
   chosenOf,
   rangeFound,
   shownLines,
@@ -14,6 +15,7 @@ import {
   type TradeQuery,
   type ValueSearch
 } from '../../../shared/poe2/trade'
+import { linesOfItem } from '../../../shared/poe2/trade/copied-lines'
 import type { createKeptWorth } from './kept-worth'
 import { AFTER_FAILURE_MS, KEEP_ITEM_MS, keyOf } from './search-keys'
 import { createTradeAnswers } from './trade-answer'
@@ -46,6 +48,12 @@ export function createAdjustedValue(desk: {
       : (range ?? (first.total > 0 ? { is: 'no-price', search } : { is: 'none', search }))
   }
 
+  /** Of the item and not of the search, so it is never kept: another item may make the same search. */
+  function besideThePiece(worth: AdjustedWorth, text: string): AdjustedWorth {
+    const item = worth.is === 'range' ? linesOfItem(text) : null
+    return item && worth.is === 'range' ? besideItsBest(worth, item, outside.inExalted) : worth
+  }
+
   return {
     /** The lines of an item, for the person to choose. The site is asked nothing. */
     async linesOf(
@@ -75,7 +83,9 @@ export function createAdjustedValue(desk: {
       return turns.inTurn('copied', async () => {
         const again = known(key)
         if (again) {
-          return again.is === 'failed' ? { is: 'failed' } : { worth: again as AdjustedWorth, chose }
+          return again.is === 'failed'
+            ? { is: 'failed' }
+            : { worth: besideThePiece(again as AdjustedWorth, text), chose }
         }
         const held = turns.held()
         if (held) {
@@ -95,10 +105,9 @@ export function createAdjustedValue(desk: {
           return null
         }
         if (!('is' in first)) {
-          return {
-            worth: keep(key, adjustedWorth(of, first), KEEP_ITEM_MS) as AdjustedWorth,
-            chose
-          }
+          const worth = adjustedWorth(of, first)
+          keep(key, worth, KEEP_ITEM_MS)
+          return { worth: besideThePiece(worth, text), chose }
         }
         if (first.is === 'failed') {
           keep(key, { is: 'failed', search: of.query }, AFTER_FAILURE_MS)

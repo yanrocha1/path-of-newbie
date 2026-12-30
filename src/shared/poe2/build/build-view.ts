@@ -138,6 +138,10 @@ export function savedStats(
   const { stats } = build.savedFileStats
   const found: Partial<Record<StatId, number>> = {}
   for (const stat of STATS) {
+    // A life of 1 is of Chaos Inoculation, and the file still carries a resistance that counts for nothing.
+    if (stat === 'chaos' && stats.Life === 1) {
+      continue
+    }
     const values = FILE_STATS[stat]
       .map((name) => stats[name])
       .filter((value) => value !== undefined)

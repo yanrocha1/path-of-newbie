@@ -8,6 +8,7 @@ import {
 import { isUncounted, rewardsMayCover } from '../../../../shared/poe2/build/campaign-rewards'
 import type { StatId } from '../../../../shared/poe2/highlight-targets'
 import { useGameWords } from '../game-tip/use-game-words'
+import { useExplosionName } from '../build/damage-skill'
 import { useOwnLevel } from '../build/shown-character'
 import { useText, type TextKey } from '../i18n/use-text'
 import { isPercentStat } from '../screens/screen-parts'
@@ -95,11 +96,17 @@ type NumberRow = {
   readonly changes: boolean
 }
 
+const OF_DAMAGE = {
+  part: 'damageStored',
+  unknown: 'damageCannotOf'
+} as const
+
 /** Damage, effective life and whatever changes are in sight; what stays the same is a click away. */
 function Numbers({ card }: { card: Card }): React.JSX.Element {
   const { t } = useText()
   const words = useGameWords()
-  const { before, after, damage, effectiveLife, chaosImmune } = card
+  const { before, after, damage, explosion, effectiveLife, chaosImmune } = card
+  const explosionName = useExplosionName()
   const row = (stat: StatId, label: TextKey = stat): React.JSX.Element => (
     <div key={stat} className="swap-row">
       <span>
@@ -135,14 +142,27 @@ function Numbers({ card }: { card: Card }): React.JSX.Element {
       <p>{t('swapOfBuild')}</p>
       {row('damage', damageLabel(card))}
       {/* Only part of the damage: hidden, it would be taken for all of it. */}
-      {about === null ? (
-        <p>{t('swapOfSkill', { skill: words.name('gems', damage.skill) })}</p>
+      {about === null || damage.is ? (
+        <p>
+          {t(damage.is ? OF_DAMAGE[damage.is] : 'swapOfSkill', {
+            skill: words.name('gems', damage.skill)
+          })}
+        </p>
       ) : null}
       {damage.countsSwap || !card.skill ? null : (
         <p className="swap-warning">
           {t('swapNotCounted', { changed: words.name('gems', card.skill.name) })}
         </p>
       )}
+      {explosion ? (
+        <div className="swap-row">
+          <span>
+            <Icon name="damage" />
+            {explosionName}
+          </span>
+          <Change {...explosion} />
+        </div>
+      ) : null}
       {effectiveLife ? (
         <div className="swap-row">
           <span>

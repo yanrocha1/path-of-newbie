@@ -1,9 +1,14 @@
 import type { Poe2CalculatedStats, Poe2Unrecognised } from '../engine'
+import { estimateBeside, shownEstimate, unknownDamageOf } from '../engine/shown-numbers'
 import { OWN_SLOTS } from '../live/own-pieces'
 import { officialGem } from './game-names'
 
 /** Said of any name the game does not have: the written one may be somebody's sentence. */
 export const UNKNOWN_NAME = 'not recognised'
+const HERALD_LEAVES_OUT =
+  'the hits of the attack itself, flat damage of items, other enemies hit by the explosion, the explosion of a dying enemy, any Decay that is wasted, and a limit to the Decay on a target, which the data does not tell'
+const HERALD_NEEDS =
+  "on a living enemy the explosion only comes by using Dreamer's Wrath; without it, only when an attack kills"
 const MAX_SKILLS_DPS = 12
 
 function round1(value: number | null): number | null {
@@ -31,6 +36,50 @@ function leftOutSummary({ pieces, gems, points }: Poe2Unrecognised): Record<stri
   }
 }
 
+/** What the damage above is, when it is not the engine's own number for the main skill. */
+function damageSaid(calculated: Poe2CalculatedStats): Record<string, unknown> {
+  const herald = shownEstimate(calculated)
+  const beside = estimateBeside(calculated)
+  const unknown = unknownDamageOf(calculated)
+  if (unknown) {
+    const skill = officialGem(calculated.offence.unknownSkill ?? '') ?? 'the main skill'
+    return {
+      notKnown:
+        unknown === 'stored'
+          ? `the whole damage of ${skill}: it gathers something and gives it back as damage, and the number above is only of its hit. Say it is a part, and never give a number for the rest`
+          : `the damage of ${skill}: the engine has no number for it. Say so, and never give a number`
+    }
+  }
+  return herald
+    ? {
+        estimate: {
+          of: `the explosion of ${officialGem(herald.name) ?? UNKNOWN_NAME}, which the engine does not count: the damage above is worked out by the app and not checked in the game. Always say it is an estimate`,
+          decayAppliedBy: officialGem(herald.source) ?? UNKNOWN_NAME,
+          decayPerHit: round1(herald.decayPerHit),
+          hitsPerSecond: round1(herald.hits),
+          secondsPerExplosion: round1(herald.cycle),
+          decayStored: round0(herald.stored),
+          explosionDamage: round0(herald.explosion),
+          attackDamagePerSecond: round0(herald.attack),
+          twoDamages:
+            'the attack and the explosion are two damages: give each its own number, never the two added. A change that raises one and lowers the other is not simply better: say the loss',
+          needs: HERALD_NEEDS,
+          leavesOut: HERALD_LEAVES_OUT
+        }
+      }
+    : beside
+      ? {
+          estimateBeside: {
+            of: `the explosion of ${officialGem(beside.name) ?? UNKNOWN_NAME}, smaller than the damage above and not in it: worked out by the app and not checked in the game. Always say it is an estimate`,
+            damagePerSecond: round0(beside.damagePerSecond),
+            twoDamages:
+              'a change that raises one of the two and lowers the other is not simply better: say the loss',
+            needs: HERALD_NEEDS
+          }
+        }
+      : {}
+}
+
 export function calculatedNumbersSummary(calculated: Poe2CalculatedStats): Record<string, unknown> {
   const skills = calculated.offence.skills.slice(0, MAX_SKILLS_DPS).map((sk) => ({
     name: officialGem(sk.name) ?? UNKNOWN_NAME,
@@ -54,7 +103,9 @@ export function calculatedNumbersSummary(calculated: Poe2CalculatedStats): Recor
       fire: calculated.resistances.fire,
       cold: calculated.resistances.cold,
       lightning: calculated.resistances.lightning,
-      chaos: calculated.resistances.chaos
+      chaos: calculated.chaosImmune
+        ? 'immune: chaos resistance means nothing here'
+        : calculated.resistances.chaos
     },
     totalEhp: round0(calculated.defences.totalEhp),
     armour: round0(calculated.defences.armour),
@@ -78,7 +129,8 @@ export function calculatedNumbersSummary(calculated: Poe2CalculatedStats): Recor
       critChance: round1(calculated.offence.critChance),
       critMultiplier: round1(calculated.offence.critMultiplier),
       hitChance: round1(calculated.offence.hitChance),
-      ...(skills.length > 0 ? { skills } : {})
+      ...(skills.length > 0 ? { skills } : {}),
+      ...damageSaid(calculated)
     },
     ...(calculated.unrecognised ? { leftOut: leftOutSummary(calculated.unrecognised) } : {})
   }

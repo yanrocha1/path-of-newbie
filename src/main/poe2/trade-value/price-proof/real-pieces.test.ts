@@ -4,7 +4,7 @@ import { join } from 'node:path'
 import { afterAll, beforeAll, expect, it } from 'vitest'
 import { CURRENT_TRADE_LEAGUE } from '../../../../shared/poe2/trade'
 import { createKeptAdsDesk } from '../../price-curve/kept-ads-desk'
-import { copied } from '../wide-proof/ask-app.test-support'
+import { copied, inTheChat } from '../wide-proof/ask-app.test-support'
 import { RATES } from './pretend-piece.test-support'
 import { READ_AT, REAL_PIECES, realMarket, simply } from './real-market.test-support'
 
@@ -67,3 +67,20 @@ it.each([[[48, 60]], [[50, 55, 60]], [[48, 50, 55, 60]]])(
     expect(worth).not.toHaveProperty('closest')
   }
 )
+
+it('a real piece near its best is never told as a low closed value, on the card nor in the chat', async () => {
+  const cowl = REAL_PIECES.find(({ name }) => name === 'Skull Cowl')!
+  // Fractured, its value would not be closed for another reason.
+  const text = simply(cowl.text).replace(/ \(fractured\)|\n-+\s*\nFractured Item/g, '')
+  const cheap = realMarket(cowl, READ_AT).map((ad, at) => ({
+    ...ad,
+    amount: 5 + (at % 3),
+    currency: 'chaos'
+  }))
+  const { worth, card } = await copied(text, cheap, { at: READ_AT })
+  expect(worth).toMatchObject({ is: 'range', atLeast: true, trust: 'low', why: 'near-best' })
+  expect(card).toMatch(/^a partir de \d/)
+  const { text: told } = await inTheChat(text, cheap)
+  expect(told).toContain('It has 94% of the most energy shield a helmet can have.')
+  expect(told).toContain('never a closed range or a lower number')
+})

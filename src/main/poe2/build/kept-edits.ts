@@ -11,6 +11,8 @@ export class KeptEdits {
       /** One write at a time, with those of the builds. */
       readonly inTurn: (task: () => Promise<void>) => Promise<void>
       readonly tell: () => Promise<void>
+      /** To who works out the numbers of the one on the screens. */
+      readonly tellShown: () => Promise<void>
     }
   ) {}
 
@@ -29,6 +31,13 @@ export class KeptEdits {
     await this.changeOf(importedAt, { rooms })
   }
 
+  /** How they play it, for what the engine only estimates: the numbers change, and no build does. */
+  async keepPace(importedAt: string, herald: KeptEntry['herald']): Promise<void> {
+    if (await this.changeOf(importedAt, { herald })) {
+      await this.deps.tellShown()
+    }
+  }
+
   async rename(id: string, label: string): Promise<void> {
     await this.changeList((list) =>
       this.deps.shelf.cards.has(id) ? withEntry(list, id, { label }) : null
@@ -42,7 +51,7 @@ export class KeptEdits {
     )
   }
 
-  private changeOf(importedAt: string, change: Partial<KeptEntry>): Promise<void> {
+  private changeOf(importedAt: string, change: Partial<KeptEntry>): Promise<boolean> {
     return this.changeList(async (list) => {
       const found = (await this.deps.shelf.known()).find((one) => one.importedAt === importedAt)
       return found ? withEntry(list, found.id, change) : null
@@ -51,7 +60,7 @@ export class KeptEdits {
 
   private async changeList(
     change: (list: KeptList) => KeptList | null | Promise<KeptList | null>
-  ): Promise<void> {
+  ): Promise<boolean> {
     await this.deps.ready()
     let isChanged = false
     await this.deps.inTurn(async () => {
@@ -64,5 +73,6 @@ export class KeptEdits {
     if (isChanged) {
       await this.deps.tell()
     }
+    return isChanged
   }
 }

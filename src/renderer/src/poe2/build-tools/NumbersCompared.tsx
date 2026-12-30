@@ -1,6 +1,8 @@
 import { useMemo } from 'react'
+import { HERALD_OF_CHAYULA } from '../../../../shared/poe2/engine/herald-estimate'
 import type { NumbersTable } from '../../../../shared/poe2/build-tools'
 import { pathTable, type PathNumbers, type PathRow } from '../../../../shared/poe2/paths'
+import { sayUnknownDamage } from '../build/number-facts-words'
 import { useGameWords } from '../game-tip/use-game-words'
 import { useText } from '../i18n/use-text'
 import { Icon } from '../shell/Icon'
@@ -108,6 +110,16 @@ function Notes({ table: { now, options } }: { table: NumbersTable }): React.JSX.
     }
     if (option.skill && option.skill !== now.skill) {
       said.push(t('numbersSkillIn', { name, skill: words.name('gems', option.skill) }))
+    }
+  }
+  for (const { values, unknownDamage, skill } of [now, ...options]) {
+    const about = values.explosion_dps
+      ? t('numbersEstimate', { skill: words.name('gems', HERALD_OF_CHAYULA) })
+      : unknownDamage
+        ? sayUnknownDamage({ why: unknownDamage, skill }, { t }, words)
+        : ''
+    if (!said.includes(about)) {
+      said.push(about)
     }
   }
   const unknown = new Set([now, ...options].flatMap(({ notCounted }) => notCounted))

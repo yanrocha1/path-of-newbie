@@ -79,10 +79,6 @@
 .poe2 .copied-adjust li[data-wrong] .po-field-box {
   box-shadow: var(--poe2-shadow-problem);
 }
-.poe2 .copied-adjust-search[aria-disabled] {
-  color: var(--poe2-muted);
-  cursor: default;
-}
 .poe2 .copied-price > .copied-mine {
   margin-top: var(--poe2-space-0);
   color: var(--poe2-text);

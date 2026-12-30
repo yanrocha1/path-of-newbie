@@ -25,8 +25,8 @@ const worth: Extract<CopiedWorth, { is: 'range' }> = {
 }
 
 it('over the game never says that nothing is missing beside a value that is only from there up', () => {
-  expect(sayAlikeShort(worth, textsIn('pt'))).toBe('Falta comparar: linha fraturada')
-  expect(sayAlikeShort(worth, textsIn('en'))).toBe('Not compared: a fractured line')
+  expect(sayAlikeShort(worth, textsIn('pt'))).toEqual(['Falta comparar: linha fraturada'])
+  expect(sayAlikeShort(worth, textsIn('en'))).toEqual(['Not compared: a fractured line'])
 })
 
 it('says in the app and over the game what a few that have it ask, in their own coin', () => {
@@ -36,11 +36,13 @@ it('says in the app and over the game what a few that have it ask, in their own 
     currency: 'exalted'
   } as const
   const [pt, en] = [textsIn('pt'), textsIn('en')]
-  expect(sayAlikeShort(asked, pt)).toBe(
-    'Os mais parecidos pedem de 0,86 a 1 Divine · Falta comparar: linha fraturada'
-  )
-  expect(sayAlikeShort(asked, en)).toBe(
-    'The most alike ask 0.86 to 1 Divine · Not compared: a fractured line'
-  )
+  expect(sayAlikeShort(asked, pt)).toEqual([
+    'Os mais parecidos pedem de 0,86 a 1 Divine',
+    'Falta comparar: linha fraturada'
+  ])
+  expect(sayAlikeShort(asked, en)).toEqual([
+    'The most alike ask 0.86 to 1 Divine',
+    'Not compared: a fractured line'
+  ])
   expect(sayLikeness(asked, pt)).toContain('Os mais parecidos pedem de 0,86 a 1 Divine')
 })

@@ -202,10 +202,24 @@ it.each(DRAWS)('says beside the value what a few with the fractured line ask', a
     lacks: [{ is: 'fractured' }]
   })
   const { closest } = worth as Extract<CopiedWorth, { is: 'range' }>
-  // Under one divine it may be said in chaos.
-  const inDivine = (amount: number): number => (amount * RATES[closest!.currency!]!) / RATES.divine!
+  // Under one divine it is said in the coin of the value.
+  const inDivine = (amount: number): number =>
+    (amount * RATES[closest!.currency ?? 'exalted']!) / RATES.divine!
   expect(inDivine(closest!.low)).toBeCloseTo(Math.min(...asks))
   expect(inDivine(closest!.high)).toBeCloseTo(Math.max(...asks))
+})
+
+it.each([
+  ['the same as the value', [10, 10, 10], undefined],
+  ['nothing together', [30, 90], undefined],
+  ['bait and a dream around two that agree', [2, 300, 340, 4000], { low: 300, high: 340 }]
+])('beside the value leaves out %s', async (_what, asks, closest) => {
+  const worth = await worthOf(RESISTANT, [
+    ...RESISTANT_PLAIN,
+    ...asks.map((amount) => ad([amount, 'exalted'], { lines: [LIFE, resistance('fractured')] }))
+  ])
+  expect(worth).toMatchObject({ is: 'range', low: 10, atLeast: true })
+  expect((worth as Extract<CopiedWorth, { is: 'range' }>).closest).toEqual(closest)
 })
 
 it('says nothing more when none with the fractured line is for sale', async () => {

@@ -58,6 +58,7 @@ export const enPrices: typeof ptPrices = {
   alikeLacks: 'yours also has: {what}',
   overLacks: 'Not compared: {what}',
   alikeMore: '{what} and {n} more',
+  alikeClosestOne: 'The most alike ask {high}',
   alikeClosest: 'The most alike ask {low} to {high}',
   apartFractured: 'a fractured line',
   apartCorrupted: 'corrupted',

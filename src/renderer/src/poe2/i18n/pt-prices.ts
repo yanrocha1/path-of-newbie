@@ -58,6 +58,7 @@ export const ptPrices = {
   alikeLacks: 'o seu também tem: {what}',
   overLacks: 'Falta comparar: {what}',
   alikeMore: '{what} e mais {n}',
+  alikeClosestOne: 'Os mais parecidos pedem {high}',
   alikeClosest: 'Os mais parecidos pedem de {low} a {high}',
   apartFractured: 'linha fraturada',
   apartCorrupted: 'corrompido',

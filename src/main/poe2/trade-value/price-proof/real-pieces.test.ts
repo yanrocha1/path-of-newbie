@@ -50,3 +50,20 @@ it.each(
   expect(inDivine(worth.low)).toBeLessThanOrEqual(piece.to)
   await curve?.erase()
 })
+
+it.each([[[48, 60]], [[50, 55, 60]], [[48, 50, 55, 60]]])(
+  'a few more who dream with %j do not raise the real chest',
+  async (dreams) => {
+    const chest = REAL_PIECES[0]!
+    const real = realMarket(chest, READ_AT)
+    const like = real.find(({ piece, amount }) => piece.sockets === 3 && amount === 30)!
+    const more = dreams.map((amount) => ({ ...like, amount, seller: `Pretend#dream${amount}` }))
+    const { worth } = await copied(chest.text, [...real, ...more], { at: READ_AT })
+    if (worth?.is !== 'range') {
+      throw new Error(`no price: ${worth?.is}`)
+    }
+    expect(worth).toMatchObject({ atLeast: true, currency: 'divine' })
+    expect(worth.low).toBeCloseTo(30)
+    expect(worth).not.toHaveProperty('closest')
+  }
+)

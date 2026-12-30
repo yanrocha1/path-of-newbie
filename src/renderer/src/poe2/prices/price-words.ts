@@ -172,6 +172,7 @@ const WHY: Record<ReasonSaid, TextKey> = {
   'dear-rare': 'whyDearRare',
   'curve-apart': 'whyCurveApart',
   'set-apart': 'whySetApart',
+  'near-best': 'whyNearBest',
   'few-alike': 'whyFewAlike',
   'only-worse': 'whyOnlyWorse',
   'under-many': 'whyUnderMany',

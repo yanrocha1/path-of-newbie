@@ -5,7 +5,6 @@ import {
   savedChoicesFile
 } from '../../../../shared/poe2/companion-choices'
 import { keptFrom, notesOf, savedAsks, withMarks, withRoom } from '../../../../shared/poe2/notebook'
-import type { AgentFaceId } from '../../../../shared/poe2/player'
 import { summaryKey, withGameNames } from '../../../../shared/poe2/build/build-summary'
 import { withGemOrder } from '../../../../shared/poe2/build/summary-gem-order'
 import type { AiId } from '../ai/ai-registry'
@@ -148,7 +147,6 @@ function withChanges(file: Poe2Preferences, { changes, forgets }: Unread): Poe2P
     aiOptions: { ...file.aiOptions, ...changes.aiOptions },
     chats: { ...file.chats, ...changes.chats },
     chatCharacters: { ...file.chatCharacters, ...changes.chatCharacters },
-    chatFaces: { ...file.chatFaces, ...changes.chatFaces },
     chatFollows: { ...file.chatFollows, ...changes.chatFollows },
     chatBuilds: changes.chatBuilds
       ? withChatBuilds(file.chatBuilds, changes.chatBuilds)
@@ -317,16 +315,14 @@ export function rememberChat(
   started: {
     choicesKey: string
     character: string
-    face: AgentFaceId
     follows: string | null
     chatBuilds: ChatBuilds
   }
 ): void {
-  const { chats, chatCharacters, chatFaces, chatFollows } = usePoe2Preferences.getState()
+  const { chats, chatCharacters, chatFollows } = usePoe2Preferences.getState()
   updatePreferences({
     chats: withLatest(chats, sessionId, started.choicesKey),
     chatCharacters: withLatest(chatCharacters, sessionId, started.character),
-    chatFaces: withLatest(chatFaces, sessionId, started.face),
     chatBuilds: started.chatBuilds,
     ...(started.follows === null
       ? {}

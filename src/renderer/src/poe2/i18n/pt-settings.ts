@@ -89,7 +89,7 @@ export const ptSettings = {
   keyClose: 'Fechar a janela aberta',
   agentWho: 'Quem é',
   agentFace: 'Boneco',
-  agentFaceText: 'Cada conversa nova começa com este.',
+  agentFaceText: 'Vale para todas as conversas.',
   agentName: 'Nome',
   agentNameText: 'Se ficar vazio, ele usa o nome do app.',
   agentNameExample: 'Escolha um nome',

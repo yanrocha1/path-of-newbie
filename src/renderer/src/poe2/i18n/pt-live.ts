@@ -54,8 +54,6 @@ export const ptLive = {
   besideOff: 'Fica neste PC, a IA só recebe quando você pergunta algo, e dá para desligar em',
   besideSite:
     'Só saem daqui buscas no site oficial de trocas: pelo valor do item copiado e pelo item que você pedir à IA.',
-  besideSiteOnly:
-    'Ao copiar um item, o app agora busca o valor dele no site oficial de trocas. Dá para desligar em',
   besideSettings: 'Ajustes',
   besideOn: 'Ligado',
   besideFound: 'Achei você: {character}.',

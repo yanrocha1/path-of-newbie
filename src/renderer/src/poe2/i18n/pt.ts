@@ -14,6 +14,7 @@ import { ptGemOrder } from './pt-gem-order'
 import { ptSwap } from './pt-swap'
 import { ptCopiedItem } from './pt-copied-item'
 import { ptCount } from './pt-count'
+import { ptTold } from './pt-told'
 import { ptFollow } from './pt-follow'
 import { ptHerald } from './pt-herald'
 import { ptLeveling } from './pt-leveling'
@@ -55,6 +56,7 @@ export const pt = {
   ...ptSwap,
   ...ptCopiedItem,
   ...ptCount,
+  ...ptTold,
   ...ptFollow,
   ...ptHerald,
   ...ptLeveling,

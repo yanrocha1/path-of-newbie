@@ -24,7 +24,6 @@ export const NOTICE_KINDS = [
   'filter',
   'vendors',
   'to-game',
-  'count',
   'level'
 ] as const
 export type NoticeKind = (typeof NOTICE_KINDS)[number]

@@ -20,6 +20,7 @@ export const poe2CopiedItemApi = {
   get: () => ipcRenderer.invoke(POE2_COPIED_ITEM_CHANNELS.get),
   setOn: (on) => ipcRenderer.invoke(POE2_COPIED_ITEM_CHANNELS.setOn, on),
   setAsksSite: (on) => ipcRenderer.invoke(POE2_COPIED_ITEM_CHANNELS.setAsksSite, on),
+  siteTold: (told) => ipcRenderer.invoke(POE2_COPIED_ITEM_CHANNELS.siteTold, told),
   dismiss: (id) => ipcRenderer.invoke(POE2_COPIED_ITEM_CHANNELS.dismiss, id),
   checkCloser: (id) => ipcRenderer.invoke(POE2_COPIED_ITEM_CHANNELS.checkCloser, id),
   linesToAdjust: (id) => ipcRenderer.invoke(POE2_COPIED_ITEM_CHANNELS.linesToAdjust, id),

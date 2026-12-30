@@ -219,6 +219,7 @@ beforeEach(async () => {
   vi.clearAllMocks()
   // Turned off by the person: what each test begins from.
   await writeFile(path.join(folder, 'poe2-copied-item.json'), '{"on":false}')
+  await writeFile(path.join(folder, 'poe2-trade-site.json'), '{"on":true,"told":"closed"}')
   wear.mockReset()
   start()
 })
@@ -234,7 +235,7 @@ it('answers only what the window may ask, and all of it', () => {
   )
 })
 
-const OFF = { on: false, broken: false, asksSite: true, siteUntold: true, card: null }
+const OFF = { on: false, broken: false, asksSite: true, card: null }
 
 /** As in the first opening of the app. */
 async function startNew(isTest = false): Promise<void> {
@@ -740,18 +741,13 @@ describe('the value of the copied item', () => {
     await wait()
   })
 
-  it('works from the first opening, over the game too, with nothing chosen in Settings', async () => {
+  it('works over the game too, from the notice on', async () => {
     await startNew()
-    expect(await call('get')).toMatchObject({ on: true, untold: true, siteUntold: true })
+    expect(await call('get')).toMatchObject({ on: true, untold: true, asksSite: true })
     await copy(item('Ring'))
     expect(await shown()).toMatchObject({ asksWorth: true })
     looked[0].tell(found)
     expect(mocks.toMini.mock.lastCall?.[0]).toMatchObject({ head: { name: 'Ring' }, worth: found })
-    // Who had turned the rest on before is told of this one alone.
-    expect(await call('setOn', true)).toMatchObject({ siteUntold: true })
-    expect(await call('setAsksSite', true)).not.toHaveProperty('siteUntold')
-    start()
-    expect(await call('get')).not.toHaveProperty('siteUntold')
   })
 
   it('is asked for only when the person copies an item: not at the start, nor for another build', async () => {
@@ -871,6 +867,8 @@ describe('the value of the copied item', () => {
   it('takes the choice only from the app, and has none in a version without it', async () => {
     await expect(call('setAsksSite', false, false)).rejects.toThrow()
     await expect(call('setAsksSite', 'no')).rejects.toThrow('Blocked')
+    await expect(call('siteTold', 'closed', false)).rejects.toThrow()
+    await expect(call('siteTold', 'no')).rejects.toThrow('Blocked')
     start({ withValues: false })
     expect(await call('get')).not.toHaveProperty('asksSite')
     await expect(call('setAsksSite', true)).rejects.toThrow('Blocked')

@@ -15,10 +15,10 @@ function PlaysAlong(): React.JSX.Element {
   const { t } = text
   const live = useLive(({ state }) => state)
   const copied = useCopiedItem(({ state }) => state)
-  const { follow, copy, site } = useBesideUntold()
+  const { follow, copy } = useBesideUntold()
   const build = useShownBuild()
   const lacksBuild = useLacksBuild()
-  const isUntold = follow || copy || site
+  const isUntold = follow || copy
   const isOfAnother = Boolean(live?.on && live.character && !live.isSupposed && lacksBuild)
   const title = t(isUntold ? 'besideTitle' : 'besideOn')
   return (
@@ -28,14 +28,8 @@ function PlaysAlong(): React.JSX.Element {
         <h2>{title}</h2>
         {isUntold ? (
           <p>
-            {follow || copy ? (
-              <>
-                {t(follow && copy ? 'besideBoth' : follow ? 'besideFollow' : 'besideCopy')}{' '}
-                {t('besideOff')}
-              </>
-            ) : (
-              t('besideSiteOnly')
-            )}{' '}
+            {t(follow && copy ? 'besideBoth' : follow ? 'besideFollow' : 'besideCopy')}{' '}
+            {t('besideOff')}{' '}
             <button
               type="button"
               className="beside-link"
@@ -43,7 +37,7 @@ function PlaysAlong(): React.JSX.Element {
             >
               {t('besideSettings')}
             </button>
-            .{site && (follow || copy) ? <> {t('besideSite')}</> : null}
+            .{copy && copied?.asksSite ? <> {t('besideSite')}</> : null}
           </p>
         ) : null}
         {live?.on ? <p role="status">{seenWords(text, live, build)}</p> : null}
@@ -81,9 +75,9 @@ function PlaysAlong(): React.JSX.Element {
  *  updates the app, and after the person turns one of them on. */
 export function PlayBesideNotice(): React.JSX.Element | null {
   const turnedOn = useBeside((state) => state.turnedOn)
-  const { follow, copy, site } = useBesideUntold()
+  const { follow, copy } = useBesideUntold()
   const isAnyOn = useIsAnyOn()
-  return follow || copy || site || (turnedOn && isAnyOn) ? (
+  return follow || copy || (turnedOn && isAnyOn) ? (
     <div className="panel-notice beside">
       <PlaysAlong />
     </div>

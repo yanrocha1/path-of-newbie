@@ -244,9 +244,15 @@ function Found(props: {
 export const asAdjusted = (card: CopiedItemCard): CopiedItemCard =>
   card.adjusted?.found ? { ...card, price: undefined, worth: card.adjusted.found.worth } : card
 
-/** The person asked for more than the item has, so the value is not of ones like it. */
-export const isOfBetter = ({ adjusted }: CopiedItemCard): boolean =>
+/** The person asked for more than the item has. */
+export const asksAbove = ({ adjusted }: CopiedItemCard): boolean =>
   adjusted?.found?.worth.is === 'range' && adjusted.found.chose.some(({ isAbove }) => isAbove)
+
+/** So the value is not of ones like it. "From there up" already says that the item may be worth more. */
+export const isOfBetter = (card: CopiedItemCard): boolean => {
+  const worth = card.adjusted?.found?.worth
+  return asksAbove(card) && worth?.is === 'range' && !worth.atLeast
+}
 
 function Value({
   card: whole,
@@ -271,7 +277,11 @@ function Value({
       {chose ? (
         <small className="copied-mine">{texts.t('adjustMine', { n: texts.n(chose.length) })}</small>
       ) : null}
-      {isOfBetter(whole) ? <small className="copied-mine">{texts.t('adjustBetter')}</small> : null}
+      {asksAbove(whole) ? (
+        <small className="copied-mine">
+          {texts.t(isOfBetter(whole) ? 'adjustBetter' : 'adjustAbove')}
+        </small>
+      ) : null}
       {price?.about ? (
         <small>{[price.warning, price.about].filter(Boolean).join(' ')}</small>
       ) : seen ? (

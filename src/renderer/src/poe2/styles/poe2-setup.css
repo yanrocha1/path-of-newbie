@@ -141,11 +141,11 @@
   .setup-body:has(> .beside-guide) {
     width: 100%;
   }
-  .setup-body > .setup-count {
+  .setup-body > .told {
     width: 100%;
   }
   .setup-body > .po-settings,
-  .setup-count > .po-settings {
+  .told > .po-settings {
     width: 100%;
     margin-top: 0;
   }
@@ -156,6 +156,39 @@
   }
   .setup-body > p.loss {
     color: var(--poe2-loss);
+  }
+  /* Over the end of what is in sight; it takes no room of its own. */
+  .setup-more[data-in='page'] {
+    position: sticky;
+    z-index: 1;
+    bottom: 0;
+    display: flex;
+    align-items: end;
+    justify-content: center;
+    width: min(100%, calc(var(--poe2-unit) * 44));
+    height: 0;
+    pointer-events: none;
+  }
+  .setup-more[data-in='page'] > .po-button {
+    background: var(--poe2-surface);
+    outline: 1px solid var(--poe2-line);
+    pointer-events: auto;
+  }
+  .told-acts {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--poe2-space-2);
+  }
+  .told .po-setting p > :is(span, strong) {
+    display: block;
+  }
+  .told .po-setting p > span ~ * {
+    margin-top: var(--poe2-space-1);
+  }
+  .told strong {
+    color: var(--poe2-text);
+    font-weight: 600;
   }
   .setup > main > footer {
     display: flex;

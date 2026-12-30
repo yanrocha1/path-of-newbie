@@ -22,6 +22,9 @@ export const poe2CopiedItemApi = {
   setAsksSite: (on) => ipcRenderer.invoke(POE2_COPIED_ITEM_CHANNELS.setAsksSite, on),
   dismiss: (id) => ipcRenderer.invoke(POE2_COPIED_ITEM_CHANNELS.dismiss, id),
   checkCloser: (id) => ipcRenderer.invoke(POE2_COPIED_ITEM_CHANNELS.checkCloser, id),
+  linesToAdjust: (id) => ipcRenderer.invoke(POE2_COPIED_ITEM_CHANNELS.linesToAdjust, id),
+  adjust: (id, choice) => ipcRenderer.invoke(POE2_COPIED_ITEM_CHANNELS.adjust, id, choice),
+  dropAdjusted: (id) => ipcRenderer.invoke(POE2_COPIED_ITEM_CHANNELS.dropAdjusted, id),
   onChanged: (callback) => listen<CopiedItemState>(POE2_COPIED_ITEM_CHANNELS.changed, callback),
   onWanted: (callback) => listen<CopiedItemWanted>(POE2_COPIED_ITEM_CHANNELS.wanted, callback)
 } satisfies PreloadApi['poe2CopiedItem']

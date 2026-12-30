@@ -139,6 +139,9 @@ const QUIET: Main = {
     setOn: async (on) => ({ ...noCopy, on }),
     setAsksSite: async (asksSite) => ({ ...noCopy, asksSite }),
     checkCloser: nothing,
+    linesToAdjust: async () => null,
+    adjust: nothing,
+    dropAdjusted: nothing,
     dismiss: nothing,
     onChanged: never,
     onWanted: never

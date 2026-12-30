@@ -40,7 +40,7 @@ const WHY: Readonly<Record<ReasonSaid, string>> = {
   'curve-apart': 'other pieces with about the same main number ask far more or far less than these',
   'set-apart': 'it has something that no search can compare, so it may be worth more',
   'near-best':
-    'its energy shield is near the most its type can have, and the ones found ask too little for that',
+    'its energy shield is high for this piece, and the ones found ask too little for that',
   'few-alike': 'few like it are for sale',
   'only-worse': 'all that came are worse than it',
   'under-many': 'fewer than a hundred like it are for sale',

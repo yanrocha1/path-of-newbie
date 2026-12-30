@@ -3,6 +3,7 @@ import { isBoundItem, isExchanged, typeOfItem } from '../../../shared/poe2/copie
 import { closerSearch, type TradeQuery, type ValueSearch } from '../../../shared/poe2/trade'
 
 export const KEEP_ITEM_MS = 10 * 60_000
+export const AFTER_FAILURE_MS = 60_000
 export const KEEP_BASE_MS = 30 * 60_000
 export const keepMs = ({ byBase }: ValueSearch): number => (byBase ? KEEP_BASE_MS : KEEP_ITEM_MS)
 

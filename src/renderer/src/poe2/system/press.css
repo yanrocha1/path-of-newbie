@@ -88,17 +88,17 @@
 }
 
 /* Off: still readable, with nothing that asks to be pressed. */
-:is(.po-button, .po-icon-button):disabled {
+:is(.po-button, .po-icon-button):is(:disabled, [aria-disabled='true']:not([aria-busy])) {
   background: none;
   color: var(--poe2-quiet);
   cursor: default;
   text-decoration: none;
 }
-.po-button[data-kind='main']:disabled {
+.po-button[data-kind='main']:is(:disabled, [aria-disabled='true']:not([aria-busy])) {
   background: color-mix(in srgb, var(--poe2-accent) 26%, var(--poe2-background));
   color: var(--poe2-muted);
 }
-.po-button[data-kind='plain']:disabled {
+.po-button[data-kind='plain']:is(:disabled, [aria-disabled='true']:not([aria-busy])) {
   background: color-mix(in srgb, var(--poe2-raised) 50%, transparent);
 }
 

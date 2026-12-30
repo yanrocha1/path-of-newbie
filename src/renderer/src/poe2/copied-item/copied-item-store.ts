@@ -4,6 +4,7 @@ import {
   type CopiedItemCard,
   type CopiedItemState
 } from '../../../../shared/poe2/copied-item'
+import type { AdjustChoice } from '../../../../shared/poe2/trade'
 import { openTrade } from '../browser/open-trade'
 import { askInConversation } from '../chat/ask-in-conversation'
 import type { Poe2Texts } from '../i18n/texts'
@@ -82,6 +83,17 @@ export function checkCloser(id: string): void {
     .checkCloser(id)
     .catch((error: unknown) => console.error('[poe2] the value was not looked at again', error))
 }
+
+export function adjustSearch(id: string, choice: readonly AdjustChoice[]): void {
+  window.api.poe2CopiedItem
+    .adjust(id, choice)
+    .catch((error: unknown) => console.error('[poe2] the adjusted search was not made', error))
+}
+
+export const dropAdjusted = (id: string): Promise<void> =>
+  window.api.poe2CopiedItem
+    .dropAdjusted(id)
+    .catch((error: unknown) => console.error('[poe2] the value of the app did not return', error))
 
 /** Writes the question where the person writes; only they send it. */
 export function askOfCopied(id: string, texts: Poe2Texts): void {

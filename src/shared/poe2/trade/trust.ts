@@ -24,7 +24,7 @@ export const TRUST_REASONS = [
   'few-alike',
   /** Pieces with about the same number ask far more or far less than these. */
   'curve-apart',
-  /** Its defence is near the most its type can have, and those found ask too little for that. */
+  /** Its defence is high for such a piece, and those found ask too little for that. */
   'near-best',
   /** All that came are worse than the item, so it is worth that much at least. */
   'only-worse',

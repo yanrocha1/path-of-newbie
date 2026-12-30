@@ -205,7 +205,11 @@ function Found(props: {
         <Reasons reasons={needs} texts={texts} />
         {text ? <p>{text}</p> : null}
         {whom ? <small className="copied-for">{whom}</small> : null}
-        <LastLine card={card} texts={texts} />
+        {/* How much to ask is of the app's own value, and never beside another one. */}
+        <LastLine
+          card={card.adjusted?.found ? { ...card, worth: undefined } : card}
+          texts={texts}
+        />
         {result.why && isWhose(result.why) && settle ? (
           <div className="copied-settle">{settle}</div>
         ) : null}
@@ -236,8 +240,16 @@ function Found(props: {
   )
 }
 
+/** The value to show: the one of the lines the person chose, while there is one. */
+export const asAdjusted = (card: CopiedItemCard): CopiedItemCard =>
+  card.adjusted?.found ? { ...card, price: undefined, worth: card.adjusted.found.worth } : card
+
+/** The person asked for more than the item has, so the value is not of ones like it. */
+export const isOfBetter = ({ adjusted }: CopiedItemCard): boolean =>
+  adjusted?.found?.worth.is === 'range' && adjusted.found.chose.some(({ isAbove }) => isAbove)
+
 function Value({
-  card,
+  card: whole,
   texts,
   onCheck
 }: {
@@ -245,6 +257,8 @@ function Value({
   texts: Poe2Texts
   onCheck?: (() => void) | undefined
 }): React.JSX.Element | null {
+  const card = asAdjusted(whole)
+  const chose = whole.adjusted?.found?.chose
   const value = valueToShow(card)
   const price = value.price && sayPrice(value.price, texts)
   const seen = !price && value.worth ? sayWorth(value.worth, texts).seen : null
@@ -254,6 +268,10 @@ function Value({
   return card.price || card.worth || paid ? (
     <div className="copied-price" aria-live="polite">
       <ValueLines card={card} texts={texts} large />
+      {chose ? (
+        <small className="copied-mine">{texts.t('adjustMine', { n: texts.n(chose.length) })}</small>
+      ) : null}
+      {isOfBetter(whole) ? <small className="copied-mine">{texts.t('adjustBetter')}</small> : null}
       {price?.about ? (
         <small>{[price.warning, price.about].filter(Boolean).join(' ')}</small>
       ) : seen ? (
@@ -286,6 +304,8 @@ export function CopiedItem(props: {
   onSearch: () => void
   /** Only in the app's own window: over the game nothing asks the trade site again. */
   onCheck?: (() => void) | undefined
+  /** How to choose the lines that count; only there too. */
+  adjust?: React.ReactNode
   onClose?: () => void
 }): React.JSX.Element {
   const { card, texts, still = false, past = false } = props
@@ -341,11 +361,12 @@ export function CopiedItem(props: {
       <div ref={list} className="copied-found" onScroll={count}>
         <Value card={card} texts={texts} onCheck={props.onCheck} />
         {share ? (
-          <p className="copied-share">
+          <p className="copied-share" title={share.tip}>
             {share.line}
             {share.beside ? <small>{share.beside}</small> : null}
           </p>
         ) : null}
+        {props.adjust}
         {card.result &&
         !card.about &&
         !card.price &&

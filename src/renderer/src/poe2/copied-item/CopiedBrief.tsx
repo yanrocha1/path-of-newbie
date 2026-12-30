@@ -11,7 +11,7 @@ import { Ember } from '../shell/Ember'
 import { Icon } from '../shell/Icon'
 import { sayGives } from './alone-words'
 import { mostToldOf } from './brief-reasons'
-import { Changes, Drawing, isWhose, Reasons } from './CopiedItem'
+import { asAdjusted, Changes, Drawing, isOfBetter, isWhose, Reasons } from './CopiedItem'
 import { leadOf, sayAlso, sayLooking, sayMoreWorse } from './copied-words'
 import { sayCard, sayGesture } from './kept-words'
 import { LastLine } from './LastLine'
@@ -61,11 +61,11 @@ export function CopiedBrief(props: {
       <header>
         <Drawing head={card.head} about={card.about} />
         <span className="copied-name" data-rarity={card.head.rarity}>
-          <b title={[name, share?.full].filter(Boolean).join('. ') || undefined}>
+          <b title={[name, share?.tip].filter(Boolean).join('. ') || undefined}>
             {name ?? t('copiedUnnamed')}
           </b>
           {base ? <small>{base}</small> : null}
-          {share ? <small title={share.full}>{share.short}</small> : null}
+          {share ? <small title={share.tip}>{share.short}</small> : null}
         </span>
         {onWhole ? (
           <button type="button" className="copied-whole" onClick={onWhole}>
@@ -90,14 +90,22 @@ export function CopiedBrief(props: {
                 <Icon name={said.icon} size={22} inherit />
                 {said.answer}
               </h3>
-              <ShortValue card={card} texts={texts} />
+              <ShortValue card={asAdjusted(card)} texts={texts} />
+              {card.adjusted?.found ? (
+                <small className="copied-mine">
+                  {t(isOfBetter(card) ? 'adjustBetterShort' : 'adjustMineShort')}
+                </small>
+              ) : null}
               {text ? (
                 <p title={text} data-missed={result.missed.length > 0 || undefined}>
                   {text}
                 </p>
               ) : null}
               {result.also ? <p>{sayAlso(result.also, texts).title}</p> : null}
-              <LastLine card={card} texts={texts} />
+              <LastLine
+                card={card.adjusted?.found ? { ...card, worth: undefined } : card}
+                texts={texts}
+              />
               {gesture?.is === 'not-kept' ? (
                 <p className="copied-gesture" data-is="not-kept">
                   {gesture.text}

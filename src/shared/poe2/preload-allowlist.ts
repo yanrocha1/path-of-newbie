@@ -163,11 +163,16 @@ export const POE2_ALLOWED_PRELOAD_API: Readonly<Record<string, readonly string[]
   // pressed in the mini window. `setAsksSite` is the person's yes or no to looking for the item on the
   // official trade site: the screen never says what to look for, main reads it from the copied text.
   // `checkCloser` is a press of the person, once for each item: it only names the card on the screen.
+  // `adjust` is another one: it says which lines of that card count and the least of each, and main
+  // checks them against the lines it read itself. `linesToAdjust` and `dropAdjusted` ask no site.
   poe2CopiedItem: [
     'get',
     'setOn',
     'setAsksSite',
     'checkCloser',
+    'linesToAdjust',
+    'adjust',
+    'dropAdjusted',
     'dismiss',
     'onChanged',
     'onWanted'

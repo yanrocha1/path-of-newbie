@@ -41,7 +41,7 @@ export const ptParts = {
   partsLack: 'Falta esta fase',
   partsFromTo: '{from} a {to}',
   partsInOrder: 'em ordem de nível',
-  partsMore: 'Falta alguma da lista do guia? Dá para trazer depois.',
+  partsMore: 'Falta alguma? Dá para trazer depois.',
   partsMissing: 'Dá para trazer a que falta depois.',
   partsArrive: 'Cada uma aparece aqui quando chega.',
   partsHow: 'Se o guia tiver uma lista de fases, baixe todas, uma por uma. Eu junto numa build só.',

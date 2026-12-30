@@ -42,7 +42,7 @@ export const enParts: Record<keyof typeof ptParts, string> = {
   partsLack: 'This phase is missing',
   partsFromTo: '{from} to {to}',
   partsInOrder: 'in level order',
-  partsMore: 'Missing one from the guide? You can bring it later.',
+  partsMore: 'Missing one? You can bring it later.',
   partsMissing: 'You can bring the missing one later.',
   partsArrive: 'Each one shows here as it arrives.',
   partsHow:

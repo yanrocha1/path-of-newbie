@@ -240,6 +240,15 @@ export const minhaTela = defineFixture({
 - **Primeiro uso** (`setup/SetupWizard.tsx`): três partes, Sua IA, Seu bot e Sua build. A primeira pergunta é se a pessoa quer uma IA; "Agora não" vai direto para a build. Idioma, spoilers e apelido já têm resposta e ficam no botão discreto do canto.
 - **Criar o bot** (`setup/BotStep.tsx`): oito bonecos e um nome, que começa vazio e sem sugestão. A escolha é a mesma peça de Ajustes e da conversa, `agent/BotPicker.tsx`.
 - **Trazer a build** (`bring/BringPlace.tsx`): link, arquivos, as fases em ordem de nível e o guia ao lado. É uma tela por cima das abas, não uma conversa. "Falta esta fase" só aparece quando os arquivos dizem que sobrou um intervalo de níveis entre eles (`bring/parts-ranges.ts`).
+  - Serve igual ao primeiro uso, à aba Build vazia e ao Trocar de build, sem IA. Quem não tem os arquivos vê três passos (`bring/GuideSteps.tsx`), e o guia abre no navegador da pessoa, só quando ela aperta.
+  - A lista já mostra a build que vai sair (`bring/parts-layout.ts`): nome, níveis, classe e ascendência, o que falta e o que veio repetido. Corrigir a ordem é mudar o nível ali mesmo.
+  - Arquivo estragado, grande demais ou de outra classe é uma linha com o nome dele e o motivo, e não para os outros (`bring/LeftOutFiles.tsx`).
+  - A página do guia salva serve só para a lista de fases (`page-variants.ts`): diz quais faltam baixar.
+  - Quem já tem build escolhe entre trocar e guardar como outra. As duas ficam guardadas, com um botão para voltar.
+
+![Arquivos soltos](visual/build-sem-ia/arquivos-1440.webp)
+![Sem arquivos](visual/build-sem-ia/passos-1440.webp)
+
 - **Ajustes**: toda linha é `SettingRow`, `SettingOption` ou `SettingOpen`, dentro de um `SettingGroup`.
 
 ## Também vale em todas as telas

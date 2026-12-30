@@ -95,3 +95,10 @@ it('hears "up to" as the most it is worth, and never as a range', async () => {
   expect(text).toContain('worth at most 14 exalted')
   expect(text).not.toContain('10 to 14')
 })
+
+it('hears what a few that have what it has ask, in their own coin', async () => {
+  const text = await told(
+    range({ atLeast: true, trust: 'low', closest: { low: 3, high: 4, currency: 'divine' } })
+  )
+  expect(text).toContain('The ones most like it ask 3 to 4 divine')
+})

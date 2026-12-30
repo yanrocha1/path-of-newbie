@@ -119,29 +119,97 @@ it('says it does not know when none has the line the site has no name for', asyn
   expect(worth).toMatchObject({ is: 'unsure', lacks: [{ is: 'line', text: line }] })
 })
 
+const CHEST = { category: 'armour.chest', base: 'Vile Robe', numbers: { es: 300 } }
+const ENERGY = { stat: 'explicit.stat_4052037485', text: '+90 to maximum Energy Shield' }
+const THREE_PLACES = [
+  'Item Class: Body Armours',
+  'Rarity: Rare',
+  'Pretend Shell',
+  'Vile Robe',
+  '--------',
+  'Quality: +20% (augmented)',
+  'Energy Shield: 300 (augmented)',
+  '--------',
+  'Sockets: S S S',
+  '--------',
+  'Item Level: 82',
+  '--------',
+  '+90 to maximum Energy Shield'
+]
+
 it('asks for the places for runes when there are more than usual', async () => {
-  const chest = { category: 'armour.chest', base: 'Vile Robe', numbers: { es: 300 } }
-  const energy = { stat: 'explicit.stat_4052037485', text: '+90 to maximum Energy Shield' }
-  const text = [
-    'Item Class: Body Armours',
-    'Rarity: Rare',
-    'Pretend Shell',
-    'Vile Robe',
-    '--------',
-    'Quality: +20% (augmented)',
-    'Energy Shield: 300 (augmented)',
-    '--------',
-    'Sockets: S S S',
-    '--------',
-    'Item Level: 82',
-    '--------',
-    '+90 to maximum Energy Shield'
-  ]
+  const chest = CHEST
+  const [energy, text] = [ENERGY, THREE_PLACES]
   const worth = await worthOf(text, [
     ...many(20, [1, 'chaos'], { ...chest, sockets: 2, lines: [energy] }),
     ...many(6, [3, 'divine'], { ...chest, sockets: 3, lines: [energy] })
   ])
   expect(worth).toMatchObject({ is: 'range', low: 3, currency: 'divine' })
+})
+
+/** The same twenty draws each time. */
+const DRAWS = Array.from({ length: 20 }, (_, seed) => {
+  let state = seed * 7919 + 1
+  return (from: number, to: number): number => {
+    state = (state * 48271) % 2147483647
+    return Number((from + (to - from) * (state / 2147483647)).toFixed(2))
+  }
+})
+
+it.each(DRAWS)(
+  'is worth what five or more with its places for runes ask together',
+  async (draw) => {
+    const together = Math.round(draw(5, 9))
+    const worth = await worthOf(THREE_PLACES, [
+      ...many(20, [4, 'exalted'], { ...CHEST, sockets: 2, lines: [ENERGY] }),
+      ...Array.from({ length: 10 }, (_, at) =>
+        ad([at < together ? draw(3, 4) : draw(9, 30), 'divine'], {
+          ...CHEST,
+          sockets: 3,
+          lines: [ENERGY]
+        })
+      )
+    ])
+    expect(worth).toMatchObject({ is: 'range', currency: 'divine' })
+    expect(worth).toHaveProperty(
+      'low',
+      expect.toSatisfy((low: number) => low >= 3 && low <= 4)
+    )
+  }
+)
+
+const RESISTANCE = '+23% to Chaos Resistance'
+const resistance = (kind: string) => ({ stat: `${kind}.stat_2923486259`, text: RESISTANCE })
+const RESISTANT = [
+  ...ring(`${RESISTANCE} (fractured)`, '+60 to maximum Life'),
+  '--------',
+  'Fractured Item'
+]
+const RESISTANT_PLAIN = many(20, [10, 'exalted'], { lines: [LIFE, resistance('explicit')] })
+
+it.each(DRAWS)('says beside the value what a few with the fractured line ask', async (draw) => {
+  const asks = [draw(0.86, 1), draw(0.86, 1), draw(0.86, 1)]
+  const worth = await worthOf(RESISTANT, [
+    ...RESISTANT_PLAIN,
+    ...asks.map((amount) => ad([amount, 'divine'], { lines: [LIFE, resistance('fractured')] }))
+  ])
+  expect(worth).toMatchObject({
+    is: 'range',
+    low: 10,
+    currency: 'exalted',
+    atLeast: true,
+    trust: 'low',
+    lacks: [{ is: 'fractured' }]
+  })
+  const { closest } = worth as Extract<CopiedWorth, { is: 'range' }>
+  // Under one divine it may be said in chaos.
+  const inDivine = (amount: number): number => (amount * RATES[closest!.currency!]!) / RATES.divine!
+  expect(inDivine(closest!.low)).toBeCloseTo(Math.min(...asks))
+  expect(inDivine(closest!.high)).toBeCloseTo(Math.max(...asks))
+})
+
+it('says nothing more when none with the fractured line is for sale', async () => {
+  expect(await worthOf(RESISTANT, RESISTANT_PLAIN)).not.toHaveProperty('closest')
 })
 
 /** A ring worth 5 divine was told as "0.40 to 4". */

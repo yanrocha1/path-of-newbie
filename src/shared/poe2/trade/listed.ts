@@ -1,4 +1,5 @@
 import type { InCoin } from '../prices/coins'
+import type { PriceCurrency } from '../prices/price-file'
 import type { AdValues } from './ad-values'
 import type { Alike, Likeness } from './likeness'
 import type { NotCompared } from './not-compared'
@@ -49,7 +50,12 @@ export type ListedRange = InCoin &
     /** What the item has and most of those do not, or nobody can tell. */
     readonly lacks?: readonly NotCompared[]
     /** What the ones most like it ask, dearer than those the price came from. */
-    readonly closest?: { readonly low: number; readonly high: number }
+    readonly closest?: {
+      readonly low: number
+      readonly high: number
+      /** Only when it is another than the one of the value. */
+      readonly currency?: PriceCurrency
+    }
   }
 
 /** What is known of the search the ads came from. */

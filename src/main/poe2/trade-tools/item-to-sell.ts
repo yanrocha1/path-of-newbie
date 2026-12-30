@@ -77,7 +77,7 @@ function toldLikeness({
       ? ` Of what it has, this was not compared or is missing in them: ${lacksIn(lacks)}.`
       : '',
     closest
-      ? ` The ones most like it ask ${shownAmount(closest.low)} to ${shownAmount(closest.high)} ${currency}: tell the player that too.`
+      ? ` The ones most like it ask ${shownAmount(closest.low)} to ${shownAmount(closest.high)} ${closest.currency ?? currency}: tell the player that too.`
       : ''
   ].join('')
 }

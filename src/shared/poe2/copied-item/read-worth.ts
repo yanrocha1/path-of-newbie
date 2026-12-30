@@ -85,6 +85,7 @@ const MOST_LACKS = 20
 function readLikeness(raw: Fields): Pick<Range, 'alike' | 'lacks' | 'closest'> {
   const { alike, lacks } = raw
   const closest = readEnds(raw.closest)
+  const currency = isObject(raw.closest) ? oneOf(PRICE_CURRENCIES, raw.closest.currency) : null
   const read = (Array.isArray(lacks) ? lacks.slice(0, MOST_LACKS) : []).flatMap(
     (one: unknown): readonly NotCompared[] => {
       if (!isObject(one)) {
@@ -104,7 +105,7 @@ function readLikeness(raw: Fields): Pick<Range, 'alike' | 'lacks' | 'closest'> {
       isAmount(alike.in) &&
       isAmount(alike.of) && { alike: { in: alike.in, of: alike.of } }),
     ...(read.length > 0 && { lacks: read }),
-    ...(closest && { closest })
+    ...(closest && { closest: { ...closest, ...(currency && { currency }) } })
   }
 }
 

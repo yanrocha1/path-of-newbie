@@ -20,8 +20,9 @@ export function registerPoe2Count(folder: () => string): void {
   const address = countAddressOf({
     isPackaged: app.isPackaged,
     isTestCopy: POE2_APP_IDENTITY.testCopy === true,
+    // The installer names it by the program file, and not by the name people see.
     isInstalled: existsSync(
-      join(dirname(app.getPath('exe')), `Uninstall ${POE2_APP_IDENTITY.displayName}.exe`)
+      join(dirname(app.getPath('exe')), `Uninstall ${POE2_APP_IDENTITY.executableName}.exe`)
     ),
     hasUsualData: relative(usual, folder()) === '',
     isDriven: app.commandLine.hasSwitch('remote-debugging-port'),

@@ -1,6 +1,6 @@
 import { useId, useState } from 'react'
-import type { DamageOf } from '../build/calculated'
-import { useDamageSkill } from '../build/damage-skill'
+import { damageOfSame, type DamageOf } from '../build/calculated'
+import { sayDamageSkill, useDamageSkill } from '../build/damage-skill'
 import { paceOf, sayDamageFact, sayDamageOwner } from '../build/number-facts-words'
 import { useCalculatedWith } from '../build/other-weapons'
 import { useIsChecked } from '../check-up/check-light'
@@ -188,6 +188,8 @@ function Numbers(props: {
     </BuildNumber>
   )
   const isTotal = skill === t('numbersTotal')
+  const same = today && damageOfSame(character?.damageSkill ?? facts?.unknownDamage?.skill, today)
+  const other = sayDamageSkill(same?.other, texts, words)
   const spiritNow = today?.more?.spirit
   return (
     <dl>
@@ -201,7 +203,15 @@ function Numbers(props: {
         hint={(facts && sayDamageFact(facts, texts, words)) ?? undefined}
         note={
           <>
-            {now(today?.stats.damage)}
+            {other && same ? (
+              <small data-whole>
+                {t('buildToday', {
+                  n: `${n(same.damage)} (${today.facts ? sayDamageOwner(other, today.facts, texts) : other})`
+                })}
+              </small>
+            ) : (
+              now(same?.damage)
+            )}
             {skill ? (
               <em
                 className={isTotal || (today && !isWhole) ? 'po-said' : undefined}

@@ -25,7 +25,11 @@ export function shownDamageSkill(stats: Poe2CalculatedStats): DamageSkill | unde
     const [first, ...others] = new Set(skills.map(({ name }) => name))
     return first && others.length === 0 ? first : null
   }
-  return combinedDps || totalDps ? stats.phase.mainSkill || undefined : undefined
+  if (!combinedDps && !totalDps) {
+    return undefined
+  }
+  // The explosion takes the place of the damage, and the main skill is still the one played.
+  return (shownEstimate(stats)?.name ?? stats.phase.mainSkill) || undefined
 }
 
 /** What the engine cannot count of the damage: a part of it, or all. */
@@ -56,6 +60,38 @@ export function bothDamages({ offence: { herald } }: Poe2CalculatedStats): {
   return herald
     ? { attack: herald.attack, skill: herald.attackSkill, explosion: herald.damagePerSecond ?? 0 }
     : null
+}
+
+/** The damage of that same skill in other numbers. When they have none, the one they show, which is then of
+ *  another skill and has to say its name. Undefined without a damage. */
+export function damageOfSame(
+  skill: DamageSkill | undefined,
+  {
+    stats,
+    damageSkill,
+    facts
+  }: {
+    readonly stats: Partial<Readonly<Record<StatId, number>>>
+    readonly damageSkill?: DamageSkill | undefined
+    readonly facts?: NumberFacts | null
+  }
+): { readonly damage: number; readonly other: DamageSkill | undefined } | undefined {
+  if (stats.damage === undefined) {
+    return undefined
+  }
+  if (skill === undefined || skill === damageSkill) {
+    return { damage: stats.damage, other: undefined }
+  }
+  const { estimate, beside } = facts ?? {}
+  const hidden =
+    beside?.name === skill
+      ? beside.damagePerSecond
+      : estimate?.attackSkill === skill
+        ? estimate.attack
+        : null
+  return hidden
+    ? { damage: Math.round(hidden), other: undefined }
+    : { damage: stats.damage, other: damageSkill }
 }
 
 /** Between the two names in the engine's, when a change is judged by both. */

@@ -69,7 +69,8 @@ const HERALD_NUMBERS: readonly (keyof HeraldEstimate)[] = [
   'stored',
   'explosion',
   'damagePerSecond',
-  'attack'
+  'attack',
+  'attackSpeed'
 ]
 const PHASE_NUMBERS: readonly (keyof Poe2CalculatedStats['phase'])[] = [
   'activeSpec',

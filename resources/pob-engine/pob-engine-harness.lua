@@ -737,6 +737,7 @@ do
 			scale = scale, explosionSet = weaponSet, full = full, rest = rest,
 			usualHits = source.hits, usualCycle = usual, hits = hits, cycle = cycle, stored = stored, explosion = explosion,
 			damagePerSecond = perCycle, isOwn = isOwn, sourceDamage = source.damage, replaced = replaced,
+			attackSpeed = not isOwn and replaced.Speed or nil,
 			shown = {
 				CombinedDPS = perCycle or 0, TotalDPS = perCycle or 0, TotalDotDPS = 0,
 				AverageDamage = explosion, AverageHit = explosion, Speed = cycle and 1 / cycle or nil,
@@ -788,10 +789,10 @@ local function extractCalculatedStats(build)
 	local o = build.calcsTab and build.calcsTab.mainOutput or {}
 	local env = build.calcsTab and build.calcsTab.mainEnv
 	local ms = env and env.player and env.player.mainSkill
+	-- Always the skill played, also while the damage shown is of the explosion: that name is `herald.name`.
 	local mainSkillName = ms and ms.activeEffect and ms.activeEffect.grantedEffect and ms.activeEffect.grantedEffect.name or ""
 
 	local herald = o.HeraldExplosion
-	if shownHerald(o) then mainSkillName = herald.name end
 	local unknown, unknownSkill = nil, nil
 
 	local allocCount = 0

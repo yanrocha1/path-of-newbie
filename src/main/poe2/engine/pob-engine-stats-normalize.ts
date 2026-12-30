@@ -62,6 +62,7 @@ function normalizeHerald(raw: unknown): HeraldEstimate | null {
     damagePerSecond: numOrNull(root.damagePerSecond),
     attack: numOrNull(root.attack),
     attackSkill: typeof root.attackSkill === 'string' ? root.attackSkill : null,
+    attackSpeed: numOrNull(root.attackSpeed),
     isShown: root.isShown === true
   }
 }

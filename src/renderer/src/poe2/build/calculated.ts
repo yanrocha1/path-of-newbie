@@ -13,6 +13,7 @@ import { treeOf } from '../tree/use-tree-data'
 import { engineSelection } from '../../../../shared/poe2/build/phases'
 
 export {
+  damageOfSame,
   shownDamageOf,
   shownDamageSkill,
   shownNumbers,

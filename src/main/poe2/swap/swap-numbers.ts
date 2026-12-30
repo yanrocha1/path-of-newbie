@@ -100,8 +100,11 @@ export function feltGain(before: Side, after: Side): FeltStep['gain'] {
     was && typeof is === 'number' ? is / was - 1 : null
   const area = ({ watched }: Side): number | undefined =>
     watched?.now['=Minion.AreaOfEffectMod'] ?? watched?.now['=AreaOfEffectMod']
+  // Never the pace of the attack beside that of the explosion.
+  const speed = ({ stats: { offence } }: Side): number | null =>
+    offence.herald ? offence.herald.attackSpeed : offence.speed
   return {
-    speed: more(before.stats.offence.speed, after.stats.offence.speed),
+    speed: more(speed(before), speed(after)),
     area: more(area(before), area(after))
   }
 }

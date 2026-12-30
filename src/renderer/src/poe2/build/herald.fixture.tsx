@@ -32,23 +32,31 @@ const HERALD: NonNullable<Poe2CalculatedStats['offence']['herald']> = {
   damagePerSecond: 143.06,
   attack: 58.8,
   attackSkill: 'Whirling Assault',
+  attackSpeed: 1.2,
   isShown: true
 }
 const resistance = (value: number) => ({ value, overCap: 0, max: 75 })
 type Stage = Parameters<typeof pretendStats>[0]
 
-type Kind = 'explosion' | 'part' | 'beside' | 'slow'
+type Kind = 'explosion' | 'part' | 'beside' | 'slow' | 'attack' | 'plain'
 /** What the engine and the app give for the same monk, with each kind of damage. */
 const OF: Record<Kind, readonly [string, number, Partial<Poe2CalculatedStats['offence']>]> = {
-  explosion: ['Herald of Chayula', 143.06, { herald: HERALD }],
+  explosion: ['Whirling Assault', 143.06, { herald: HERALD }],
   part: ['Blood Hunt', 19.8, { unknown: 'stored', unknownSkill: 'Blood Hunt' }],
   beside: [
     'Whirling Assault',
     3742,
     { herald: { ...HERALD, damagePerSecond: 126.7, attack: 3742, isShown: false } }
   ],
+  // What the explosion would do is less than the attack, and the other way round in `explosion`.
+  attack: [
+    'Whirling Assault',
+    180.2,
+    { herald: { ...HERALD, damagePerSecond: 143.06, attack: 180.2, isShown: false } }
+  ],
+  plain: ['Whirling Assault', 180.2, {}],
   slow: [
-    'Herald of Chayula',
+    'Whirling Assault',
     26.3,
     { herald: { ...HERALD, usualHits: 0.059, hits: 0.059, usualCycle: 168.8, cycle: 168.8 } }
   ]
@@ -86,14 +94,20 @@ function statsOf(stage: Stage, kind: Kind): Poe2CalculatedStats {
 
 const monk = (
   story: Story,
-  shown: { readonly kind?: Kind; readonly isOpen?: true; readonly whose?: 'goal' } = {}
+  shown: {
+    readonly kind?: Kind
+    /** What the character has, when it is not the same as the goal. */
+    readonly today?: Kind
+    readonly isOpen?: true
+    readonly whose?: 'goal'
+  } = {}
 ): ReturnType<typeof defineFixture> => {
-  const { kind = 'explosion', isOpen, whose = 'own' } = shown
+  const { kind = 'explosion', today = kind, isOpen, whose = 'own' } = shown
   const show = (): void => {
     showMonk(story)
     const own: OwnNumbers = {
       status: 'calculated',
-      stats: statsOf({ spec: 5, itemSet: 1, skillSet: 5 }, kind),
+      stats: statsOf({ spec: 5, itemSet: 1, skillSet: 5 }, today),
       ownPieces: 6,
       unread: [],
       withoutAscendancy: false,
@@ -141,6 +155,16 @@ const monk = (
 
 export const build = monk({ tab: 'build' })
 export const buildGoal = monk({ tab: 'build' }, { whose: 'goal' })
+export const goalExplodes = monk({ tab: 'build' }, { whose: 'goal', today: 'attack' })
+export const goalHits = monk(
+  { tab: 'build' },
+  { whose: 'goal', kind: 'attack', today: 'explosion' }
+)
+export const goalOfAnother = monk({ tab: 'build' }, { whose: 'goal', today: 'plain' })
+export const goalOfAnotherEnglish = monk(
+  { tab: 'build', language: 'en' },
+  { whose: 'goal', today: 'plain' }
+)
 export const buildOpen = monk({ tab: 'build' }, { isOpen: true })
 export const buildOpenEnglish = monk({ tab: 'build', language: 'en' }, { isOpen: true })
 export const playing = monk({ tab: 'playing' })

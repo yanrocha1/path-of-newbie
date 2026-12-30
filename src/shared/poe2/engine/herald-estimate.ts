@@ -40,6 +40,8 @@ export type HeraldEstimate = {
   /** What the attack does, or the sum the person chose, and of which skill; null when it adds up several. */
   readonly attack: number | null
   readonly attackSkill: string | null
+  /** How many times a second the attack is used: while the explosion is shown, the speed is its own. */
+  readonly attackSpeed: number | null
   /** The damage on the screens is this one: the attack beside it does less. */
   readonly isShown: boolean
 }

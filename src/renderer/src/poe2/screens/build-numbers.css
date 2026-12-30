@@ -71,7 +71,7 @@
   font: var(--poe2-letter-1);
   text-overflow: ellipsis;
 }
-/* That it is an estimate is never cut off. */
+/* Neither that it is an estimate nor whose the damage is gets cut off. */
 .poe2 .bd-number dd > [data-whole] {
   white-space: normal;
 }

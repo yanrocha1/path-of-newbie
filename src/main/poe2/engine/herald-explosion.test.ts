@@ -3,9 +3,16 @@ import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import type { HeraldPace, Poe2CalculatedStats } from '../../../shared/poe2/engine'
-import { shownDamageSkill, shownNumbers } from '../../../shared/poe2/engine/shown-numbers'
+import {
+  bothDamages,
+  shownDamageSkill,
+  shownNumbers
+} from '../../../shared/poe2/engine/shown-numbers'
 import { calculatedNumbersSummary } from '../../../shared/poe2/build/summary-numbers'
 import { reasonsFor } from '../../../shared/poe2/copied-item/copied-reasons'
+import { parsePob2Xml } from '../build/pob-parser'
+import { measuredBeside, skillLeft } from '../build-tools/main-skill-said'
+import type { MeasuredBuild } from '../build-tools/measure-build'
 import { readCopiedPiece } from './build-copied-piece'
 import { PobEngineController } from './pob-engine-controller'
 import { getPobEngineResourcePaths } from './pob-engine-paths'
@@ -179,6 +186,49 @@ describe.runIf(process.platform === 'win32')('the explosion of Herald of Chayula
       ).toEqual(said)
     }
   }, 90_000)
+
+  it.each([
+    ['the explosion becomes the bigger', [249, 0], [199, 10], [180, 129], [179, 190]],
+    ['only the explosion grows', [249, 0], [249, 40], [180, 180], [179, 221]],
+    ['the attack becomes the bigger', [238, 0], [249, 0], [168, 180], [179, 179]]
+  ] as const)(
+    'never says that the main skill left when %s',
+    async (_, from, then, attack, explosion) => {
+      const told = async ([physical, chaos]: readonly [number, number]) => {
+        const xml = build({
+          mods: [
+            `Adds ${physical} to ${physical} Physical Damage`,
+            '+3000 to Accuracy Rating',
+            ...(chaos > 0 ? [`${chaos}% increased Chaos Damage`] : [])
+          ]
+        })
+        const stats = await measured(xml)
+        const read: MeasuredBuild = {
+          stats,
+          penalty: null,
+          chaosImmune: false,
+          worn: new Set(),
+          emptyRunes: []
+        }
+        const text = { xml, build: parsePob2Xml(xml, { kind: 'code', importedAt: '' }) }
+        return { text, read, both: bothDamages(stats)!, shown: shownDamageSkill(stats) }
+      }
+      const [was, is] = [await told(from), await told(then)]
+      expect([was, is].map(({ both }) => Math.round(both.attack!))).toEqual(attack)
+      expect([was, is].map(({ both }) => Math.round(both.explosion))).toEqual(explosion)
+      expect(was.shown).not.toBe(is.shown)
+      expect([was, is].map(({ read }) => read.stats.phase.mainSkill)).toEqual([
+        'Whirling Assault',
+        'Whirling Assault'
+      ])
+      const before = { from: was.text, before: was.read }
+      expect(skillLeft(before, { chosen: is.text, measured: is.read })).toEqual([])
+      const asked: (number | undefined)[] = []
+      await measuredBeside(before, is.text, async (group) => (asked.push(group), is.read))
+      expect(asked).toEqual([undefined])
+    },
+    60_000
+  )
 
   it('gives a point of Decay its worth also to who hits much harder than the explosion', async () => {
     const strong = ['Adds 2000 to 3000 Physical Damage']

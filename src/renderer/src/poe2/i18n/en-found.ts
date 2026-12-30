@@ -39,7 +39,7 @@ export const enFound: Record<keyof typeof ptFound, string> = {
   foundJewel: 'a jewel in the tree',
   foundPoint: 'the next point',
   foundElement: '{what} resistance',
-  foundElementShort: '{n}% {what}',
+  foundElementShort: '{n}% short',
   foundResistanceText: 'Below the limit, hits of that element hurt a lot more.',
   foundAttributeText:
     'You have {now} and need {need}. Without it, part of the build does not work.',

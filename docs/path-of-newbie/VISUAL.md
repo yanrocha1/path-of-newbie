@@ -409,6 +409,8 @@ Uma coisa grande de cada vez, sobre a pintura da forja (`shopping/Showcase.tsx`)
 - **Os três pontos** (`shopping/ShopMenu.tsx`) guardam o dinheiro que sobra, a conta das resistências, Montar minha lista e Últimos valores.
 
 ![O que melhorar, com a foto aprovada à esquerda](visual/telas/melhorar-1440.webp)
+
+![O que eu melhoro?, com o primeiro passo no centro](visual/o-que-melhoro/ataque-1440.webp)
 ![Navegador](visual/inteiro/navegador.webp)
 
 ## Documentos

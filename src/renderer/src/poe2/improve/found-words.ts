@@ -107,9 +107,7 @@ export function stepWords(step: ImproveStep, known: Known): StepWords {
       return {
         title: swapTitle('foundRaise', t('foundElement', { what: names }), texts),
         text: t('foundResistanceText'),
-        short: worst
-          ? t('foundElementShort', { n: missing(worst), what: t(worst.element).toLowerCase() })
-          : ''
+        short: worst ? t('foundElementShort', { n: missing(worst) }) : ''
       }
     }
     case 'attribute': {

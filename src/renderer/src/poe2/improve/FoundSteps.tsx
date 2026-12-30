@@ -150,7 +150,7 @@ function Accepting(props: {
         <Button kind="word" onClick={() => showAll(step.card)}>
           {t('foundAll')}
         </Button>
-        <small>{t('foundOnlyHere')}</small>
+        <small data-below>{t('foundOnlyHere')}</small>
       </div>
       {plan?.problem ? (
         <p className="im-old" role="status">

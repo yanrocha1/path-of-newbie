@@ -37,7 +37,7 @@ export const ptFound = {
   foundJewel: 'uma joia na árvore',
   foundPoint: 'o próximo ponto',
   foundElement: 'resistência a {what}',
-  foundElementShort: '{n}% de {what}',
+  foundElementShort: 'faltam {n}%',
   foundResistanceText: 'Abaixo do limite, golpes desse elemento machucam bem mais.',
   foundAttributeText: 'Você tem {now} e precisa de {need}. Sem isso, parte da build não funciona.',
   foundAttributeBy: 'Você tem {now}, e {by} pede {need}. Sem isso, não funciona.',

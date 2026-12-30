@@ -182,6 +182,9 @@
 .poe2 .im-acts > .po-button {
   text-shadow: none;
 }
+.poe2 .im-acts > small[data-below] {
+  flex-basis: 100%;
+}
 .poe2 .im-acts > small {
   color: var(--poe2-quiet);
   font: var(--poe2-letter-1);

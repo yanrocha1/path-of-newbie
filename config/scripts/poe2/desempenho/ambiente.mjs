@@ -19,7 +19,11 @@ export function ambienteDaPessoa(env, { pasta, daPessoa }) {
   const roaming = join(casa, 'AppData', 'Roaming')
   const local = join(casa, 'AppData', 'Local')
   const temp = join(pasta, 'tmp')
-  for (const uma of [roaming, local, temp, join(pessoa, 'Documents')]) {
+  // O Windows só diz ao app uma pasta que existe, e procura estas a partir de USERPROFILE.
+  const daCasa = ['Documents', 'Desktop', 'Downloads', 'Music', 'Pictures', 'Videos'].map((um) =>
+    join(casa, um)
+  )
+  for (const uma of [roaming, local, temp, join(pessoa, 'Documents'), ...daCasa]) {
     mkdirSync(uma, { recursive: true })
   }
   const trocados = {

@@ -65,9 +65,9 @@ foreach ($isca in $iscas) {
 }
 $guardadas = "$documentos", $jogo, "$env:APPDATA\poe2-app", "$env:LOCALAPPDATA\poe2-app", "$env:USERPROFILE\.poe2-app", "$env:USERPROFILE\.claude", "$env:USERPROFILE\.codex"
 function Retrato {
-  # Sem abrir o conteúdo: a vigia tocaria.
+  # Sem abrir o conteúdo: a vigia tocaria. De pasta, só o nome: o Windows acerta a hora dela com atraso.
   (Get-ChildItem $guardadas -Recurse -Force -ErrorAction SilentlyContinue |
-    ForEach-Object { "$($_.FullName) $($_.LastWriteTimeUtc.Ticks) $(if (-not $_.PSIsContainer) { $_.Length })" } | Sort-Object) -join "`n"
+    ForEach-Object { if ($_.PSIsContainer) { $_.FullName } else { "$($_.FullName) $($_.CreationTimeUtc.Ticks) $($_.LastWriteTimeUtc.Ticks) $($_.Length)" } } | Sort-Object) -join "`n"
 }
 
 # --- as vigias: quem abre uma isca, e que janela aparece ou fica na frente ---

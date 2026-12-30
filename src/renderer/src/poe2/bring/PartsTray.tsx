@@ -69,7 +69,7 @@ export function PartsTray(): React.JSX.Element | null {
   const inUse = parts.filter(({ used }) => used)
   const n = inUse.length
   const ranges = partRanges(inUse, into === null)
-  const isMissing = ranges.some(({ part }) => part === null)
+  const isMissing = ranges.some(({ part, isTail }) => part === null && !isTail)
   const isGuess = ranges.some(({ isSure }) => !isSure)
   const canFind = hasGuide(page, tray)
   return (
@@ -90,7 +90,7 @@ export function PartsTray(): React.JSX.Element | null {
         </div>
       ) : null}
       <ol>
-        {ranges.flatMap(({ part, from, to }) =>
+        {ranges.flatMap(({ part, from, to, isTail }) =>
           part
             ? [part, ...parts.filter(({ used, level }) => !used && level === part.level)].map(
                 (one) => <Part key={one.id} part={one} to={to} isFixing={isFixing} />
@@ -98,8 +98,8 @@ export function PartsTray(): React.JSX.Element | null {
             : [
                 <li key={from} className="part" data-missing="">
                   <b>{to > from ? t('partsFromTo', { from, to }) : from}</b>
-                  <span>{t('partsLack')}</span>
-                  {canFind ? (
+                  <span>{t(isTail ? 'partsNoneAfter' : 'partsLack')}</span>
+                  {canFind && !isTail ? (
                     <Button kind="main" onClick={findInGuide}>
                       {t('partsFind')}
                     </Button>

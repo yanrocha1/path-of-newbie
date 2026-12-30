@@ -182,7 +182,7 @@ it('never joins other classes or other guides by itself, and what came with no g
   // Of two classes, not even the person can.
   expect(screen.queryByRole('button', { name: t('partsAllSame') })).toBeNull()
   await press(/^Slam/)
-  expect(importBrought).toHaveBeenCalledExactlyOnceWith('Slam')
+  expect(importBrought).toHaveBeenCalledExactlyOnceWith('Slam', false)
   expect(joinParts).not.toHaveBeenCalled()
 
   act(closeBring)
@@ -221,7 +221,7 @@ it('asks before putting a file of an unknown guide in the build in use', async (
   await press(/^Usar com/)
   expect(screen.getByText(t('partsOfThis', { build: 'mine' }))).toBeTruthy()
   await press(t('placeUse'))
-  expect(importBrought).toHaveBeenCalledExactlyOnceWith('Solta')
+  expect(importBrought).toHaveBeenCalledExactlyOnceWith('Solta', true)
   expect(joinParts).not.toHaveBeenCalled()
 })
 
@@ -232,7 +232,7 @@ it('keeps a phase apart from a build too old to say what is in it', async () => 
   await press(/^Usar com/)
   await press(t('partsOfThisYes'))
   expect(screen.getByText(t('partsTooOld'))).toBeTruthy()
-  expect(importBrought).toHaveBeenCalledExactlyOnceWith('Solta')
+  expect(importBrought).toHaveBeenCalledExactlyOnceWith('Solta', true)
   expect(joinParts).not.toHaveBeenCalled()
 })
 

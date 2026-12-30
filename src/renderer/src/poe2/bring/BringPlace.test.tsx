@@ -182,7 +182,7 @@ it('opens a guide as a visit of the person and waits for the file of its button'
   expect(screen.getByText('Versão a')).toBeTruthy()
   expect(screen.queryByText('Versão velha')).toBeNull()
   await press(t('partsUseOne'))
-  expect(api.importBrought).toHaveBeenCalledExactlyOnceWith('a')
+  expect(api.importBrought).toHaveBeenCalledExactlyOnceWith('a', false)
   // How to bring it was read: it leaves room for the build.
   expect(screen.queryByText(t('bringMaxroll'))).toBeNull()
   await press(t('bringNotStarted'))
@@ -231,6 +231,20 @@ it('explains the way round where the app cannot take the build, and reads the sa
   api.importLink.mockResolvedValueOnce(OK)
   await press('Fim')
   expect(api.importLink).toHaveBeenLastCalledWith('https://pobb.in/Bb2')
+})
+
+it('never goes to the internet for a link in a saved page before the person presses it', async () => {
+  startBring()
+  render(<BringPlace hasAi={false} />)
+  const page = (link: string, name: string): File =>
+    new File([`<h2>Lich</h2>https://pobb.in/${link} `], name)
+  await act(() => bringFiles([page('Aa1', 'um.html'), page('Bb2', 'dois.html')]))
+  await settle()
+  expect(api.importLink).not.toHaveBeenCalled()
+  expect(screen.getByText(t('bringPagesFirst', { name: 'um.html' }))).toBeTruthy()
+  api.importLink.mockResolvedValueOnce(OK)
+  await press('Lich')
+  expect(api.importLink).toHaveBeenCalledExactlyOnceWith('https://pobb.in/Aa1')
 })
 
 it('says what went wrong, and that no link was found', async () => {

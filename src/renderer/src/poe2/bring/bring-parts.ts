@@ -145,7 +145,7 @@ export const answerTarget = once(async (as: 'phase' | 'use' | 'keep'): Promise<v
   tell(TARGET_ANSWERS[as])
   const { groups, into } = useBring.getState()
   useBring.setState({ placed: as === 'phase' ? null : as })
-  await put(groups.flat(), as === 'phase' ? into : null)
+  await put(groups.flat(), as === 'phase' ? into : null, as !== 'phase')
 })
 
 export const TARGET_ANSWERS = {
@@ -161,10 +161,15 @@ export async function insideOf(id: string): Promise<readonly Inside[]> {
   return parts.map((part) => ({ ...part, from: id }))
 }
 
-async function put(parts: readonly Poe2BroughtBuild[], into: string | null): Promise<void> {
+/** `isAnother`: they were told it stays apart, so it takes the place of none. */
+async function put(
+  parts: readonly Poe2BroughtBuild[],
+  into: string | null,
+  isAnother = false
+): Promise<void> {
   const [only] = parts
   if (into === null && only && parts.length === 1) {
-    await take(() => importBroughtBuild(only.id))
+    await take(() => importBroughtBuild(only.id, isAnother))
     return
   }
   try {
@@ -174,7 +179,7 @@ async function put(parts: readonly Poe2BroughtBuild[], into: string | null): Pro
     if (into !== null && inside.length === 0) {
       // An older version of the app kept too little of it to put anything beside.
       add(say({ key: 'partsTooOld' }))
-      await put(parts, null)
+      await put(parts, null, true)
       return
     }
     const isStill = ({ id }: DraftPart): boolean =>

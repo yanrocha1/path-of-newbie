@@ -460,3 +460,35 @@ it('never puts a phase in the place of a build whose own file nobody can make ag
   await expect(desk.join(request)).rejects.toMatchObject({ code: 'bad-file' })
   expect(await store.getCurrent()).toEqual(kept)
 })
+
+const PLAIN = JSON.stringify({ passives: ['p1', 'p2'], skills: [CONTAGION] })
+const FULLER = JSON.stringify({ passives: ['p1', 'p2', 'p3'], skills: [CONTAGION] })
+
+it.each([
+  ['Build (1).build', 'Build (1)'],
+  ['Build.build', 'Build (2)']
+])('keeps the one before, with its progress, when %s is brought as another', async (file, name) => {
+  const first = await store.importText(PLAIN, 'Build.build')
+  const stage = { itemSetId: '1', skillSetId: '1', weaponSet: 1, treeIndex: 1 } as const
+  await store.edits.keepStage(first.source.importedAt, stage)
+  await store.edits.keepMarked(first.source.importedAt, [1, 2])
+  const second = await store.importText(FULLER, file, { into: null })
+  expect(second.source.importedAt).not.toBe(first.source.importedAt)
+
+  open()
+  const kept = await store.listKept()
+  expect(kept.map((one) => [one.label || one.name, one.stage, one.marked])).toEqual([
+    [name, null, null],
+    ['Build', stage, [1, 2]]
+  ])
+  expect(await store.use(kept[1]!.id)).toEqual(first)
+})
+
+it('never takes the place of one that is off the screens and only alike', async () => {
+  const lich = await store.importText(PLAIN, 'Build.build')
+  await store.importText(other, 'Slam.build')
+  await store.importText(FULLER, 'Build (1).build')
+  const kept = await store.listKept()
+  expect(kept.map((one) => one.label || one.name)).toEqual(['Build (1)', 'Slam', 'Build'])
+  expect(await store.use(kept[2]!.id)).toEqual(lich)
+})

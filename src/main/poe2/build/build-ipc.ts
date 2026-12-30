@@ -246,11 +246,15 @@ export function registerPoe2BuildHandlers(): Poe2BuildStore {
 
   ipcMain.handle(
     POE2_BUILD_CHANNELS.importBrought,
-    async (event, id: unknown): Promise<Poe2BuildImportResult> => {
+    async (event, id: unknown, beside: unknown): Promise<Poe2BuildImportResult> => {
       assertAppRenderer(event.sender)
       try {
         const { fileName, text, site, guide } = await brought.read(id)
-        const build = await store.importText(text, fileName, { site, guide })
+        const build = await store.importText(text, fileName, {
+          site,
+          guide,
+          ...(beside === true && { into: null })
+        })
         await follower.cannotFollow(build, 'planner')
         return { ok: true, build }
       } catch (error) {

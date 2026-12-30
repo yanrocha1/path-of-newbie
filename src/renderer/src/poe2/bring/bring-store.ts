@@ -6,6 +6,7 @@ import {
   forgetImportError,
   importBuild,
   importDroppedBuild,
+  linkIn,
   useBuild
 } from '../build/current-build'
 import { giveFilesTo } from '../build/several-files'
@@ -31,7 +32,7 @@ import {
 } from './bring-flow'
 import { openGuide, saysToSave } from './bring-guide'
 import { trayTakes } from './bring-parts'
-import { add, say, useBring, type Choice, type Wait } from './bring-state'
+import { add, say, useBring, type Choice, type Say, type Wait } from './bring-state'
 import { isVideoLink, linkInWords } from './build-in-text'
 
 const FIRST_LEVEL = 1
@@ -181,7 +182,14 @@ export async function bringFiles(files: readonly File[]): Promise<void> {
     who: 'me',
     text: names.length > MOST_SHOWN ? `${names.slice(0, MOST_SHOWN)}\u2026` : names
   })
-  const page = files.find(({ name }) => isPage(name))
+  const [page, ...pages] = files.filter(({ name }) => isPage(name))
+  if (page && pages.length > 0) {
+    add(say({ key: 'bringPagesFirst', params: { name: page.name.slice(0, MOST_SHOWN) } }))
+  }
+  if (page && files.length === pages.length + 1) {
+    await answerInTurn(() => readFile(page))
+    return
+  }
   const phases = files.filter(({ name }) => !isPage(name))
   const fine: { name: string; bytes: Uint8Array }[] = []
   const left: LeftOut[] = []
@@ -243,10 +251,11 @@ async function readFile(file: File): Promise<void> {
     } else {
       add(say({ key: 'bringPageNone' }))
     }
-  } else if (found.length === 1) {
+  } else if (found.length === 1 && !linkIn(first.source)) {
     await take(() => importBuild(first.source))
   } else {
-    add(say({ key: 'bringPageMany', params: { n: found.length } }), {
+    // A link is only followed when the person presses it.
+    add(say(pageSays(found)), {
       ...setAside(),
       wait: 'choose',
       choices: found.map(({ name, source }, at) => ({
@@ -256,6 +265,14 @@ async function readFile(file: File): Promise<void> {
       }))
     })
   }
+}
+
+/** What to say of the builds a saved page mentions. */
+export const pageSays = (found: readonly { readonly source: string }[]): Say => {
+  const link = found.length === 1 && linkIn(found[0]!.source)
+  return link
+    ? { key: 'bringPageOne', params: { site: new URL(link).hostname } }
+    : { key: 'bringPageMany', params: { n: found.length } }
 }
 
 export async function choose(choice: Choice, name: string): Promise<void> {
@@ -278,7 +295,7 @@ export function keepOwn(): void {
 /** Shows the versions again, to change. */
 export const chooseAgain = (): void => {
   const { choices } = useBring.getState()
-  add(say({ key: 'bringPageMany', params: { n: choices.length } }), { wait: 'choose' })
+  add(say(pageSays(choices)), { wait: 'choose' })
 }
 
 /** What a guide's export button gave: one phase, which waits for the others. Nothing takes the place

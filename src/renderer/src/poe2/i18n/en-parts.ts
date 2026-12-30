@@ -40,6 +40,7 @@ export const enParts: Record<keyof typeof ptParts, string> = {
   partsUse: 'Use with {n} phases',
   partsFind: 'Find in the guide',
   partsLack: 'This phase is missing',
+  partsNoneAfter: 'No file covers these levels',
   partsFromTo: '{from} to {to}',
   partsInOrder: 'in level order',
   partsMore: 'Missing one? You can bring it later.',

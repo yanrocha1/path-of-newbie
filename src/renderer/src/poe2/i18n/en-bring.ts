@@ -45,6 +45,9 @@ export const enBring: Record<keyof typeof ptBring, string> = {
   bringPageNone:
     'I read the saved page and did not find the build in it. Look in the guide for an export button, or for a pobb.in link to paste here.',
   bringPageMany: 'I found {n} builds in this page. Which one do you want to play?',
+  bringPageOne:
+    'I found 1 build in this page, in a link to {site}. Press it and I get it from the internet.',
+  bringPagesFirst: 'Of the saved pages, only the first one counted: {name}.',
   bringPageUnnamed: 'Build {n} of the page',
   bringPageLarge: 'That file is too large to be a guide page. Check that it is the right file.',
   bringKeep: 'Keep mine',

@@ -39,6 +39,7 @@ export const ptParts = {
   partsUse: 'Usar com {n} fases',
   partsFind: 'Achar no guia',
   partsLack: 'Falta esta fase',
+  partsNoneAfter: 'Nenhum arquivo traz estes níveis',
   partsFromTo: '{from} a {to}',
   partsInOrder: 'em ordem de nível',
   partsMore: 'Falta alguma? Dá para trazer depois.',

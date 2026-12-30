@@ -245,7 +245,8 @@ async function copiarItens(naJanela) {
     await naJanela(`
       for (let vez = 0; vez < 150 && !window.medidas.get(${JSON.stringify(nome)})?.resposta; vez += 1) await wait(20)
     `)
-    await espera(150)
+    // O app olha a área de transferência de tempo em tempo: cada cópia cai num ponto diferente da espera.
+    await espera(150 + ((vez * 110) % 300))
   }
   const vistas = await naJanela('window.pararDeMedir(); return [...window.medidas]')
   const porNome = new Map(vistas)

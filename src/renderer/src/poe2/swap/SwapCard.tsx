@@ -95,6 +95,8 @@ type NumberRow = {
   readonly changes: boolean
 }
 
+const OF_DAMAGE = { estimate: 'numbersEstimate', unknown: 'damageCannotOf' } as const
+
 /** Damage, effective life and whatever changes are in sight; what stays the same is a click away. */
 function Numbers({ card }: { card: Card }): React.JSX.Element {
   const { t } = useText()
@@ -136,7 +138,11 @@ function Numbers({ card }: { card: Card }): React.JSX.Element {
       {row('damage', damageLabel(card))}
       {/* Only part of the damage: hidden, it would be taken for all of it. */}
       {about === null ? (
-        <p>{t('swapOfSkill', { skill: words.name('gems', damage.skill) })}</p>
+        <p>
+          {t(damage.is ? OF_DAMAGE[damage.is] : 'swapOfSkill', {
+            skill: words.name('gems', damage.skill)
+          })}
+        </p>
       ) : null}
       {damage.countsSwap || !card.skill ? null : (
         <p className="swap-warning">

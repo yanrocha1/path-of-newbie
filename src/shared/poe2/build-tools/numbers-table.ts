@@ -32,6 +32,8 @@ const START = '[engine numbers]'
 const END = '[end of numbers]'
 const SHOWN = 'the player sees this table'
 const NOT_INFORMED = 'not informed'
+const ESTIMATE = 'damage is an estimate of the app'
+const NO_DAMAGE = 'the app cannot calculate this damage'
 const LONGEST_NAME = 80
 export const MOST_OPTIONS = 4
 
@@ -44,6 +46,11 @@ export const plainName = (name: string): string =>
     .trim()
 
 const shown = (value: number | null): string => (value === null ? NOT_INFORMED : String(value))
+
+const said = ({ values, chaosImmune }: PathNumbers, id: TableNumber): string =>
+  chaosImmune && (id === 'chaos_resistance' || id === 'max_chaos_hit')
+    ? 'immune'
+    : shown(values[id])
 
 const listed = (all: readonly string[]): string => all.map(plainName).join(', ') || 'none'
 
@@ -65,6 +72,12 @@ export function numbersText({ now, options }: NumbersTable, isShown = true): str
     line('main skill damage of', ({ damageFrom }) => damageFrom),
     line('total damage of', ({ totalFrom }) => totalFrom ?? NOT_INFORMED),
     line('immune to chaos', ({ chaosImmune }) => (chaosImmune ? 'yes' : 'no')),
+    ...(all.some(({ isEstimate }) => isEstimate)
+      ? [line(ESTIMATE, ({ isEstimate }) => (isEstimate ? 'yes' : 'no'))]
+      : []),
+    ...(all.some(({ unknownDamage }) => unknownDamage)
+      ? [line(NO_DAMAGE, ({ unknownDamage }) => unknownDamage ?? 'no')]
+      : []),
     line('matters', (one) => numbersThatMatter(one).join(' ')),
     line('not counted by the engine', ({ notCounted }) => listed(notCounted)),
     ...[...changed, ...rest]
@@ -72,9 +85,9 @@ export function numbersText({ now, options }: NumbersTable, isShown = true): str
       .map(({ id, cells }) => {
         const values = options.map((one, at) => {
           const change = cells[at]?.change ?? 0
-          return `${shown(one.values[id])}${change ? ` (${change > 0 ? '+' : ''}${change})` : ''}`
+          return `${said(one, id)}${change ? ` (${change > 0 ? '+' : ''}${change})` : ''}`
         })
-        return `${id}: ${[shown(now.values[id]), ...values].join(' | ')}`
+        return `${id}: ${[said(now, id), ...values].join(' | ')}`
       }),
     END
   ].join('\n')
@@ -145,6 +158,7 @@ export function numbersIn(output: string): NumbersTable | null {
     if (!of) {
       return null
     }
+    const why = (['stored', 'zero'] as const).find((one) => one === cell(NO_DAMAGE))
     return {
       of,
       name: said('path', '-'),
@@ -155,6 +169,8 @@ export function numbersIn(output: string): NumbersTable | null {
       damageFrom: cell('main skill damage of') === 'minion' ? 'minion' : 'player',
       totalFrom: DAMAGE_FROM.find((one) => one === cell('total damage of')) ?? null,
       chaosImmune: cell('immune to chaos') === 'yes',
+      ...(cell(ESTIMATE) === 'yes' && { isEstimate: true }),
+      ...(why && { unknownDamage: why }),
       notCounted: said('not counted by the engine', 'none').split(', ').filter(Boolean),
       values: Object.fromEntries(TABLE_NUMBERS.map((id) => [id, numberIn(cell(id))])) as Record<
         TableNumber,

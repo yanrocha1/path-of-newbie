@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto'
 import { readdir, rm, stat } from 'node:fs/promises'
 import path from 'node:path'
 import { LONGEST_BUILD_LABEL, type BuildSelection } from '../../../shared/poe2/build'
+import { heraldPaceIn, type HeraldPace } from '../../../shared/poe2/engine'
 import { keptRoomsIn, type KeptRooms } from '../../../shared/poe2/live/said-rooms'
 import { POE2_LEVELING_AI_FILE, POE2_LEVELING_FILE } from '../leveling/leveling-files'
 import { POE2_PLANS_FILE } from '../plan/plan-shelf'
@@ -38,6 +39,8 @@ export type KeptEntry = {
   readonly marked: readonly number[] | null
   /** What the person read of each set of weapons. Missing in a list from before 0.9.1. */
   readonly rooms?: KeptRooms
+  /** How they play, for the estimate of a Herald. */
+  readonly herald?: HeraldPace
   /** The folder of the path in use; empty for the build's own files. */
   readonly path: string
 }
@@ -108,9 +111,11 @@ function entryIn(value: unknown): KeptEntry {
     refused,
     marked,
     rooms,
+    herald,
     path: inUse
   } = record(value)
   const read = keptRoomsIn(rooms)
+  const pace = heraldPaceIn(herald)
   return {
     usedAt: typeof usedAt === 'number' && Number.isFinite(usedAt) ? usedAt : 0,
     broughtAt: typeof broughtAt === 'string' ? broughtAt : '',
@@ -122,6 +127,7 @@ function entryIn(value: unknown): KeptEntry {
     refused: charactersIn(refused),
     marked: markedIn(marked) ?? null,
     ...(read && { rooms: read }),
+    ...(pace && { herald: pace }),
     path: typeof inUse === 'string' && isPathFolder(inUse) ? inUse : ''
   }
 }

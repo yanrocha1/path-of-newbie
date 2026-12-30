@@ -1,3 +1,5 @@
+import type { UnknownDamage } from '../engine/herald-estimate'
+
 /** The numbers of a build, in the order the screens and the AI read them. */
 export const TABLE_NUMBERS = [
   'total_dps',
@@ -50,6 +52,10 @@ export type PathNumbers = {
   readonly totalFrom: DamageFrom | null
   /** Chaos damage does nothing to it. */
   readonly chaosImmune: boolean
+  /** The damage is the app's own estimate of an explosion the engine does not count. */
+  readonly isEstimate?: true
+  /** Why there is no damage, when the engine cannot give one. */
+  readonly unknownDamage?: UnknownDamage
   /** The gems and the places with something the engine does not know, so no number counts them. */
   readonly notCounted: readonly string[]
   readonly values: TableValues
@@ -79,6 +85,10 @@ export function pathNumbersIn(value: unknown): PathNumbers | null {
     damageFrom: from.damageFrom === 'minion' ? 'minion' : 'player',
     totalFrom: DAMAGE_FROM.find((one) => one === from.totalFrom) ?? null,
     chaosImmune: from.chaosImmune === true,
+    ...(from.isEstimate === true && { isEstimate: true }),
+    ...((from.unknownDamage === 'stored' || from.unknownDamage === 'zero') && {
+      unknownDamage: from.unknownDamage
+    }),
     notCounted: (Array.isArray(from.notCounted) ? from.notCounted : [])
       .slice(0, MOST_NOT_COUNTED)
       .map(text)

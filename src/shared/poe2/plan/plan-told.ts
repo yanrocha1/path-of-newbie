@@ -56,15 +56,14 @@ export const swapWords = (card: SwapCard): { out: readonly string[]; in: readonl
   in: counted(card.in, 'in')
 })
 
-function changes({ before, after, effectiveLife }: SwapCard): Record<string, unknown> {
+function changes({ before, after, effectiveLife, chaosImmune }: SwapCard): Record<string, unknown> {
   const sides = {
     damage: [before.damage, after.damage],
     effectiveLife: [effectiveLife?.before, effectiveLife?.after],
     ...Object.fromEntries(
-      (['life', 'shield', 'fire', 'cold', 'lightning', 'chaos'] as const).map((name) => [
-        name,
-        [before[name], after[name]]
-      ])
+      (['life', 'shield', 'fire', 'cold', 'lightning', 'chaos'] as const)
+        .filter((name) => name !== 'chaos' || !chaosImmune)
+        .map((name) => [name, [before[name], after[name]]])
     )
   }
   return Object.fromEntries(Object.entries(sides).filter(([, [was, is]]) => was !== is))

@@ -71,6 +71,10 @@
   font: var(--poe2-letter-1);
   text-overflow: ellipsis;
 }
+/* That it is an estimate is never cut off. */
+.poe2 .bd-number dd > [data-whole] {
+  white-space: normal;
+}
 .poe2 .bd-number dd > .po-said {
   position: absolute;
 }
@@ -162,6 +166,9 @@
 .poe2 .own-attributes form > p {
   flex-basis: 100%;
   margin: 0;
+}
+.poe2 .bd-herald > div > p {
+  margin: 0 0 var(--poe2-space-1);
 }
 .poe2 .own-attributes .po-field {
   width: calc(var(--poe2-unit) * 8);

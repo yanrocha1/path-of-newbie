@@ -1,15 +1,16 @@
 import { createHash } from 'node:crypto'
 import { rm } from 'node:fs/promises'
 import path from 'node:path'
-import type { Poe2CalculatedStats } from '../../../shared/poe2/engine'
+import type { HeraldEstimate, Poe2CalculatedStats } from '../../../shared/poe2/engine'
 import type { LastOwnNumbers, WeaponSet, WornPiece } from '../../../shared/poe2/live'
 import { isJewelSlot, isOwnSlot } from '../../../shared/poe2/live/own-pieces'
 import type { SaidAttributes } from './own-attributes'
 import { readText, writeWhole } from '../saved-data/held-files'
 
 const FILE = 'poe2-last-numbers.json'
-/** Before the second the points of any attribute counted as nothing. */
-const VERSION = 2
+/** Before the second the points of any attribute counted as nothing; before the third the damage of a
+ *  Herald that explodes was of the attack beside it. */
+const VERSION = 3
 /** Both sets of weapons of a few characters. */
 const MOST = 12
 
@@ -59,6 +60,16 @@ const RESISTANCES: readonly (keyof Poe2CalculatedStats['resistances'])[] = [
   'lightning',
   'chaos'
 ]
+const HERALD_NUMBERS: readonly (keyof HeraldEstimate)[] = [
+  'full',
+  'usualHits',
+  'usualCycle',
+  'hits',
+  'cycle',
+  'stored',
+  'explosion',
+  'damagePerSecond'
+]
 const PHASE_NUMBERS: readonly (keyof Poe2CalculatedStats['phase'])[] = [
   'activeSpec',
   'activeItemSet',
@@ -97,6 +108,13 @@ const isUnrecognised = (raw: unknown): boolean =>
     isListOf(raw.gems, isText) &&
     isListOf(raw.points, isNumber))
 
+const isHerald = (raw: unknown): boolean =>
+  raw === undefined ||
+  (hasNumbers(raw, HERALD_NUMBERS) &&
+    [raw.name, raw.source].every(isText) &&
+    [raw.level, raw.decay, raw.increased, raw.decayPerHit, raw.scale, raw.rest].every(isNumber) &&
+    [raw.hitSet, raw.explosionSet].every((set) => isOneOf(set, 1, 2)))
+
 function isStats(raw: unknown): boolean {
   if (!isRecord(raw) || raw.kind !== 'calculated-now' || raw.calculatedNow !== true) {
     return false
@@ -115,6 +133,9 @@ function isStats(raw: unknown): boolean {
       offence.skills,
       (one) => hasNumbers(one, ['dps']) && isText(one.name) && isNumber(one.count)
     ) &&
+    isHerald(offence.herald) &&
+    isOneOf(offence.unknown, undefined, 'stored', 'zero') &&
+    isOneOf(raw.chaosImmune, undefined, true) &&
     isUnrecognised(raw.unrecognised)
   )
 }

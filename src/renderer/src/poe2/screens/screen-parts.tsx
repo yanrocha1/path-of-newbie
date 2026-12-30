@@ -48,17 +48,30 @@ export function isPercentStat(stat: StatId): boolean {
 /** The number of whoever it is given, or of the build at the stage on the screen. */
 export function StatValue(props: {
   stat: StatId
-  of?: Pick<ShownCharacter, 'stats' | 'calculating' | 'withoutItems'> | null
+  of?: Pick<ShownCharacter, 'stats' | 'calculating' | 'withoutItems' | 'facts'> | null
 }): React.JSX.Element {
   const { stat } = props
   const { t, n } = useText()
   const shown = useShownCharacter()
   const character = props.of ?? shown
   const value = character?.stats[stat]
+  const isImmune = stat === 'chaos' && character?.facts?.chaosImmune === true
+  if (isImmune) {
+    return <>{t('chaosImmune')}</>
+  }
+  const isBeyond = stat === 'damage' && character?.facts?.unknownDamage != null
   const unsaid = character?.withoutItems && PERCENT.has(stat)
   return value === undefined ? (
     <small className="unknown">
-      {t(unsaid ? 'pieceUnsaid' : character?.calculating ? 'calculating' : 'notInformed')}
+      {t(
+        isBeyond
+          ? 'damageCannot'
+          : unsaid
+            ? 'pieceUnsaid'
+            : character?.calculating
+              ? 'calculating'
+              : 'notInformed'
+      )}
     </small>
   ) : (
     <>{PERCENT.has(stat) ? `${value}%` : n(value)}</>

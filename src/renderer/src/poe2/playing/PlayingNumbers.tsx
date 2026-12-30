@@ -55,8 +55,12 @@ function tellHeight(numbers: HTMLElement | null): (() => void) | undefined {
 export function PlayingNumbers({ view, texts, act }: PlayingPart): React.JSX.Element {
   const { t, n } = texts
   const { otherStage, numbers, numbersNote, numbersAre, calculating, unsaid } = view
-  const written = ({ id, value, of }: PlayingNumber): React.ReactNode =>
-    value === null ? (
+  const written = ({ id, value, of, immune, is }: PlayingNumber): React.ReactNode =>
+    immune ? (
+      t('chaosImmune')
+    ) : is === 'beyond' ? (
+      <small>{t('damageCannot')}</small>
+    ) : value === null ? (
       <small>{calculating && isFirst ? '…' : t('notInformed')}</small>
     ) : RESISTANCES.includes(id) ? (
       `${n(value)}%`
@@ -71,13 +75,17 @@ export function PlayingNumbers({ view, texts, act }: PlayingPart): React.JSX.Ele
   const isFirst = numbers.every(({ value }) => value === null)
   // What comes from pieces the file does not bring is said once, under them.
   const isGoal = view.board?.whose === 'goal' && numbersAre === 'target'
-  const isKnown = ({ value }: PlayingNumber): boolean =>
-    value !== null || calculating || !(unsaid?.pieces || isGoal)
+  const isKnown = ({ value, immune, is }: PlayingNumber): boolean =>
+    value !== null ||
+    immune === true ||
+    is === 'beyond' ||
+    calculating ||
+    !(unsaid?.pieces || isGoal)
   /** The Spirit is in the Build tab, and here only while it is a problem. */
   const isWanted = ({ id, short }: PlayingNumber): boolean => id !== 'spirit' || short
   /** Of a resistance, how much is missing to its limit. */
-  const missing = ({ id, value, of }: PlayingNumber): React.ReactNode =>
-    RESISTANCES.includes(id) && value !== null && of !== null ? (
+  const missing = ({ id, value, of, immune }: PlayingNumber): React.ReactNode =>
+    !immune && RESISTANCES.includes(id) && value !== null && of !== null ? (
       <small className="pl-missing" data-full={value >= of ? '' : undefined}>
         {value >= of ? t('atLimit') : t('playLeft', { n: of - value })}
       </small>
@@ -121,7 +129,7 @@ export function PlayingNumbers({ view, texts, act }: PlayingPart): React.JSX.Ele
           .map((number) => (
             <div
               key={number.id}
-              title={t(labelOf(number))}
+              title={number.immune ? t('chaosImmuneWhy') : (number.why ?? t(labelOf(number)))}
               data-short={number.short ? '' : undefined}
               data-gesture={gestureOf(number)}
             >
@@ -141,7 +149,11 @@ export function PlayingNumbers({ view, texts, act }: PlayingPart): React.JSX.Ele
               <dd>{written(number)}</dd>
               {missing(number)}
               {number.skill && number.skill !== t('numbersTotal') ? (
-                <small title={number.skill}>{number.skill}</small>
+                <small title={number.why ?? number.skill}>
+                  {number.is === 'estimate'
+                    ? t('estimateTitle', { skill: number.skill })
+                    : number.skill}
+                </small>
               ) : null}
             </div>
           ))}

@@ -48,6 +48,9 @@ it('gives the conversation the same table the AI reads, also inside JSON', () =>
         draft: 'draft-2',
         penalty: null,
         chaosImmune: true,
+        isEstimate: true,
+        // As the app gives them: nothing is missing to whoever takes no chaos damage.
+        values: values({ chaos_resistance: null, max_chaos_hit: null }),
         notCounted: ['Ring 1', 'Odd Gem']
       })
     ]

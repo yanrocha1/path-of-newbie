@@ -9,6 +9,7 @@ import {
   type Poe2BuildItem
 } from '../../../shared/poe2/build'
 import type { Poe2CalculatedStats } from '../../../shared/poe2/engine'
+import { shownEstimate, unknownDamageOf } from '../../../shared/poe2/engine/shown-numbers'
 import type { Poe2CompactTree } from '../../../shared/poe2/tree'
 import { asData } from '../game-files/file-tools'
 import { ascendancySaid } from '../../../shared/poe2/live/ascendancy-order'
@@ -60,11 +61,11 @@ export function tableValues(stats: Poe2CalculatedStats): TableValues {
     max_fire_hit: whole(defences.fireMaxHit),
     max_cold_hit: whole(defences.coldMaxHit),
     max_lightning_hit: whole(defences.lightningMaxHit),
-    max_chaos_hit: whole(defences.chaosMaxHit),
+    max_chaos_hit: stats.chaosImmune ? null : whole(defences.chaosMaxHit),
     fire_resistance: whole(resistances.fire.value),
     cold_resistance: whole(resistances.cold.value),
     lightning_resistance: whole(resistances.lightning.value),
-    chaos_resistance: whole(resistances.chaos.value),
+    chaos_resistance: stats.chaosImmune ? null : whole(resistances.chaos.value),
     strength: whole(attributes.str),
     dexterity: whole(attributes.dex),
     intelligence: whole(attributes.int)
@@ -105,6 +106,8 @@ export function pathNumbers(
     damageFrom: damageSource,
     totalFrom,
     chaosImmune: measured.chaosImmune,
+    ...(shownEstimate(stats) && { isEstimate: true }),
+    ...(unknownDamageOf(stats) && { unknownDamage: unknownDamageOf(stats)! }),
     notCounted: notCountedOf(measured),
     values
   }

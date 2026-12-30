@@ -32,6 +32,8 @@ export const poe2BuildApi = {
     ipcRenderer.invoke(POE2_BUILD_CHANNELS.linkCharacter, character, id),
   keepRooms: (importedAt, rooms) =>
     ipcRenderer.invoke(POE2_BUILD_CHANNELS.keepRooms, importedAt, rooms),
+  keepPace: (importedAt, pace) =>
+    ipcRenderer.invoke(POE2_BUILD_CHANNELS.keepPace, importedAt, pace),
   keepMarked: (importedAt, points) =>
     ipcRenderer.invoke(POE2_BUILD_CHANNELS.keepMarked, importedAt, points),
   clear: () => ipcRenderer.invoke(POE2_BUILD_CHANNELS.clear),

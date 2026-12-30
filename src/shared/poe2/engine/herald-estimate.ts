@@ -1,0 +1,76 @@
+/** What the person said of how they play, for the explosion of a Herald: only for the attack they said it of. */
+export type HeraldPace = {
+  /** The attack that puts the Decay on, by its English name. */
+  readonly skill: string
+  /** Seconds from one explosion to the next; null for the app's own. */
+  readonly cycle: number | null
+  /** Hits a second on the target; null for the engine's. */
+  readonly hits: number | null
+}
+
+/** poe2: the engine has no number for this explosion: the harness works it out, and it is an estimate. */
+export type HeraldEstimate = {
+  readonly name: string
+  readonly level: number
+  /** The attack that puts the Decay on. */
+  readonly source: string
+  /** Of the gem at this level, and the multiplier of the set of weapons the attack uses. */
+  readonly decay: number
+  readonly increased: number
+  readonly decayPerHit: number
+  readonly hitSet: 1 | 2
+  /** What one of Decay does as chaos damage, in the set of weapons the explosion comes with. */
+  readonly scale: number
+  readonly explosionSet: 1 | 2
+  /** The Decay at which the game marks the target. */
+  readonly full: number | null
+  /** Seconds of the cycle the explosion takes, with no hit in them. */
+  readonly rest: number
+  readonly usualHits: number | null
+  readonly usualCycle: number | null
+  /** In use now: the person's, or the usual ones. */
+  readonly hits: number | null
+  readonly cycle: number | null
+  readonly stored: number | null
+  readonly explosion: number | null
+  readonly damagePerSecond: number | null
+}
+
+/** "stored": what the skill gathers comes back as damage the engine does not count. "zero": the engine
+ *  has no number for the skill. */
+export type UnknownDamage = 'stored' | 'zero'
+
+/** What the app adds to the damage the engine gives. */
+export type DamageFacts = {
+  /** The damage is this estimate, and not the engine's. */
+  readonly herald?: HeraldEstimate
+  /** Why there is no damage. */
+  readonly unknown?: UnknownDamage
+}
+
+export type ChaosFact = {
+  /** Chaos damage does nothing to it, so its chaos resistance means nothing. */
+  readonly chaosImmune?: boolean
+}
+
+export const PACE_LIMITS = { cycle: { min: 1, max: 120 }, hits: { min: 0.1, max: 50 } } as const
+const SKILL = /^[\p{L}\d' ,:().-]{1,60}$/u
+
+/** Null for a number nobody would play at. */
+export function paceNumber(what: keyof typeof PACE_LIMITS, value: unknown): number | null {
+  const { min, max } = PACE_LIMITS[what]
+  return typeof value === 'number' && value >= min && value <= max
+    ? Math.round(value * 100) / 100
+    : null
+}
+
+/** Undefined for what says nothing, whoever wrote it. */
+export function heraldPaceIn(raw: unknown): HeraldPace | undefined {
+  const { skill, cycle, hits } = (raw ?? {}) as Record<string, unknown>
+  const pace = { cycle: paceNumber('cycle', cycle), hits: paceNumber('hits', hits) }
+  return typeof skill === 'string' &&
+    SKILL.test(skill) &&
+    (pace.cycle !== null || pace.hits !== null)
+    ? { skill, ...pace }
+    : undefined
+}

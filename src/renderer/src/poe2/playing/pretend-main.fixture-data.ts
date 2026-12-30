@@ -125,6 +125,7 @@ const QUIET: Main = {
     renameKept: nothing,
     linkCharacter: nothing,
     keepMarked: nothing,
+    keepPace: nothing,
     keepRooms: nothing,
     keepStage: nothing,
     onKeptChanged: never,

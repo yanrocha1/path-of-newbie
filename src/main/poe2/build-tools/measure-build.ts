@@ -30,7 +30,8 @@ export type SupportToCheck = {
 }
 
 export type Failed = { readonly reason: Poe2EngineUnavailableReason | 'out-of-time' }
-type LendingEngine = Pick<PobEngineService, 'borrowAside'>
+type LendingEngine = Pick<PobEngineService, 'borrowAside'> &
+  Partial<Pick<PobEngineService, 'asPlayed'>>
 
 /** The last ones measured: asked again after a copied item took its turn, the AI goes on from there. */
 const MOST_KEPT = 40
@@ -72,7 +73,7 @@ export function buildMeasurer(service: LendingEngine) {
     /** The place, in the engine's own list, of the skill to take as the main one. */
     mainGroup = otherMainPlace(build)
   ): Promise<MeasuredBuild | Failed> {
-    const key = `${fingerprintXml(xml)} ${mainGroup ?? ''}`
+    const key = `${fingerprintXml(service.asPlayed?.(xml) ?? xml)} ${mainGroup ?? ''}`
     const known = kept.get(key)
     if (known) {
       return known

@@ -113,7 +113,7 @@ export function worstProblem(
     }
   }
   const chaos = stats.resistances.chaos.value
-  if (isEnd && chaos !== null && chaos < 0) {
+  if (isEnd && !stats.chaosImmune && chaos !== null && chaos < 0) {
     return `Chaos resistance is ${Math.round(chaos)}%.`
   }
   return ELEMENTS.some(([id]) => stats.resistances[id].value === null)

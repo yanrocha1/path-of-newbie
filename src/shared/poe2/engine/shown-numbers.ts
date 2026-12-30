@@ -1,5 +1,6 @@
 import type { StatId } from '../highlight-targets'
 import type { Poe2CalculatedStats } from './engine-types'
+import type { HeraldEstimate, UnknownDamage } from './herald-estimate'
 
 /** Whose damage the screens show: the player's, all the minions' together, or a single minion's. */
 export type DamageOf = 'player' | 'minions' | 'oneMinion'
@@ -27,6 +28,30 @@ export function shownDamageSkill(stats: Poe2CalculatedStats): DamageSkill | unde
   return combinedDps || totalDps ? stats.phase.mainSkill || undefined : undefined
 }
 
+/** Why the damage has no number, when the engine is what cannot give one. */
+export const unknownDamageOf = ({ offence }: Poe2CalculatedStats): UnknownDamage | null =>
+  offence.fullDps || offence.combinedDps || offence.totalDps ? null : (offence.unknown ?? null)
+
+/** The estimate the shown damage is; null when it is the engine's own number. */
+export const shownEstimate = ({ offence }: Poe2CalculatedStats): HeraldEstimate | null =>
+  offence.herald && !offence.fullDps ? offence.herald : null
+
+/** What the screens say in words beside the numbers. */
+export type NumberFacts = {
+  readonly chaosImmune: boolean
+  readonly estimate: HeraldEstimate | null
+  readonly unknownDamage: { readonly why: UnknownDamage; readonly skill: string } | null
+}
+
+export function numberFacts(stats: Poe2CalculatedStats): NumberFacts {
+  const why = unknownDamageOf(stats)
+  return {
+    chaosImmune: stats.chaosImmune === true,
+    estimate: shownEstimate(stats),
+    unknownDamage: why && { why, skill: stats.phase.mainSkill }
+  }
+}
+
 /** The numbers the screens show, from the engine's. A missing one stays missing, never zero. */
 export function shownNumbers(stats: Poe2CalculatedStats): Partial<Record<StatId, number>> {
   const { fullDps, combinedDps, totalDps } = stats.offence
@@ -39,7 +64,8 @@ export function shownNumbers(stats: Poe2CalculatedStats): Partial<Record<StatId,
     fire: stats.resistances.fire.value,
     cold: stats.resistances.cold.value,
     lightning: stats.resistances.lightning.value,
-    chaos: stats.resistances.chaos.value
+    // Said in words: whoever takes no chaos damage has none missing.
+    chaos: stats.chaosImmune ? null : stats.resistances.chaos.value
   }
   return Object.fromEntries(
     Object.entries(all).flatMap(([stat, value]) =>

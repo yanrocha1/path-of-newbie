@@ -1,4 +1,5 @@
 import type {
+  HeraldEstimate,
   Poe2CalculatedStats,
   Poe2EnginePhaseSnapshot,
   Poe2Unrecognised
@@ -34,6 +35,34 @@ function normalizeUnrecognised(raw: unknown): Poe2Unrecognised | null {
   return pieces.length + gems.length + points.length > 0 ? { pieces, gems, points } : null
 }
 
+function normalizeHerald(raw: unknown): HeraldEstimate | null {
+  const root = asRec(raw)
+  const [decay, increased, scale] = [root.decay, root.increased, root.scale].map(numOrNull)
+  if (typeof root.name !== 'string' || !decay || !increased || !scale) {
+    return null
+  }
+  return {
+    name: root.name,
+    level: Number(root.level ?? 1),
+    source: String(root.source ?? ''),
+    decay,
+    increased,
+    decayPerHit: numOrNull(root.decayPerHit) ?? decay * increased,
+    hitSet: root.hitSet === 2 ? 2 : 1,
+    scale,
+    explosionSet: root.explosionSet === 2 ? 2 : 1,
+    full: numOrNull(root.full),
+    rest: numOrNull(root.rest) ?? 0,
+    usualHits: numOrNull(root.usualHits),
+    usualCycle: numOrNull(root.usualCycle),
+    hits: numOrNull(root.hits),
+    cycle: numOrNull(root.cycle),
+    stored: numOrNull(root.stored),
+    explosion: numOrNull(root.explosion),
+    damagePerSecond: numOrNull(root.damagePerSecond)
+  }
+}
+
 export function normalizeCalculatedStats(raw: unknown): Poe2CalculatedStats {
   const root = asRec(raw)
   const ph = asRec(root.phase)
@@ -44,6 +73,7 @@ export function normalizeCalculatedStats(raw: unknown): Poe2CalculatedStats {
   const rg = asRec(root.regeneration)
   const of = asRec(root.offence)
   const unrecognised = normalizeUnrecognised(root.unrecognised)
+  const herald = normalizeHerald(of.herald)
   const rawSkills = Array.isArray(of.skills) ? (of.skills as Rec[]) : []
 
   return {
@@ -126,8 +156,11 @@ export function normalizeCalculatedStats(raw: unknown): Poe2CalculatedStats {
         name: String(sk.name ?? ''),
         dps: numOrNull(sk.dps),
         count: Number(sk.count ?? 1)
-      }))
+      })),
+      ...(herald ? { herald } : {}),
+      ...(of.unknown === 'stored' || of.unknown === 'zero' ? { unknown: of.unknown } : {})
     },
+    ...(root.chaosImmune === true ? { chaosImmune: true } : {}),
     ...(unrecognised ? { unrecognised } : {})
   }
 }

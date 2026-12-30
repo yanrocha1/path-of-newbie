@@ -40,6 +40,11 @@ export type PlayingNumber = {
   readonly whose?: 'minions' | 'oneMinion'
   /** Of what the damage is, in words. */
   readonly skill?: string
+  /** Chaos damage does nothing to them: there is no number to show. */
+  readonly immune?: true
+  /** The damage is an estimate of the app, or cannot be calculated; and how or why, in words. */
+  readonly is?: 'estimate' | 'beyond'
+  readonly why?: string
 }
 
 export { PLAYING_MARKS, type PlayingMark, type PlayingPiece } from './playing-piece'
@@ -181,6 +186,8 @@ export type PlayingView = {
 
 const NAME = 80
 const LINE = 200
+/** How a damage was estimated, whole. */
+const WHY = 900
 export const MOST_POINTS = 400
 const MOST_STAGES = 40
 const MOST_TIPS = 200
@@ -273,10 +280,15 @@ function readNumber(raw: unknown): PlayingNumber | null {
   const id = oneOf(PLAYING_NUMBERS, from.id)
   const whose = oneOf(['minions', 'oneMinion'], from.whose)
   const skill = wordsOrNull(from.skill, NAME)
+  const is = oneOf(['estimate', 'beyond'], from.is)
+  const why = wordsOrNull(from.why, WHY)
   return (
     id && {
       ...(whose && { whose }),
       ...(skill && { skill }),
+      ...(from.immune === true && { immune: true as const }),
+      ...(is && { is }),
+      ...(why && { why }),
       id,
       value: wholeOrNull(from.value, MOST_NUMBER),
       of: wholeOrNull(from.of, MOST_NUMBER),

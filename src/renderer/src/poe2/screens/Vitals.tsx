@@ -1,8 +1,10 @@
 import { useId, useState } from 'react'
 import type { DamageOf } from '../build/calculated'
 import { useDamageSkill } from '../build/damage-skill'
+import { paceOf, sayDamageFact } from '../build/number-facts-words'
 import { useCalculatedWith } from '../build/other-weapons'
 import { useIsChecked } from '../check-up/check-light'
+import { useGameWords } from '../game-tip/use-game-words'
 import { useText, type TextKey } from '../i18n/use-text'
 import { usePoe2Preferences } from '../preferences/preferences-store'
 import { Icon } from '../shell/Icon'
@@ -151,8 +153,12 @@ function Numbers(props: {
   today: NumbersOf['character']
 }): React.JSX.Element | null {
   const { from, numbers, today } = props
-  const { t, n } = useText()
+  const texts = useText()
+  const { t, n } = texts
+  const words = useGameWords()
   const { character } = numbers
+  const facts = character?.facts
+  const isEstimate = facts?.estimate != null
   const more = character?.more
   const skill = useDamageSkill(character?.damageSkill)
   const ofBuild = from.whose === 'goal'
@@ -189,14 +195,21 @@ function Numbers(props: {
         icon="damage"
         label={t(DAMAGE_LABEL[character?.damageOf ?? 'player'])}
         value={character?.stats.damage}
-        of={`${of} ${character?.damageOf} ${character?.damageSkill}`}
+        of={`${of} ${character?.damageOf} ${character?.damageSkill} ${paceOf(facts?.estimate)}`}
+        hint={(facts && sayDamageFact(facts, texts, words)) ?? undefined}
         note={
           <>
             {now(today?.stats.damage)}
             {skill ? (
-              <em className={isTotal || today ? 'po-said' : undefined} title={skill}>
-                {skill}
+              <em
+                className={isTotal || (today && !isEstimate) ? 'po-said' : undefined}
+                data-whole={isEstimate || undefined}
+                title={isEstimate ? undefined : skill}
+              >
+                {isEstimate ? t('estimateTitle', { skill }) : skill}
               </em>
+            ) : facts?.unknownDamage ? (
+              <em>{words.name('gems', facts.unknownDamage.skill)}</em>
             ) : null}
           </>
         }

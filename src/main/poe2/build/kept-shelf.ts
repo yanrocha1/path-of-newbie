@@ -10,6 +10,7 @@ import {
   saveList,
   usingBuild,
   withEntry,
+  type KeptEntry,
   type KeptList
 } from './kept-list'
 
@@ -35,6 +36,11 @@ export class KeptShelf {
     private readonly root: string,
     private readonly now: () => string
   ) {}
+
+  /** How the person plays the build on the screens. */
+  pace(): KeptEntry['herald'] | null {
+    return this.list.builds[this.list.current]?.herald ?? null
+  }
 
   folderOf(id: string): string {
     return folderOfBuild(this.root, id)

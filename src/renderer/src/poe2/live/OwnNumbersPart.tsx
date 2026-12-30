@@ -1,8 +1,10 @@
 import { useMemo } from 'react'
 import { STATS, type StatId } from '../../../../shared/poe2/highlight-targets'
 import type { JewelLeftOut, OwnSlot } from '../../../../shared/poe2/live'
-import { shownDamageOf, shownDamageSkill, shownNumbers } from '../build/calculated'
+import { numberFacts, shownDamageOf, shownDamageSkill, shownNumbers } from '../build/calculated'
 import { useDamageSkill } from '../build/damage-skill'
+import { sayDamageFact } from '../build/number-facts-words'
+import { useGameWords } from '../game-tip/use-game-words'
 import { useTipPiece } from '../game-tip/use-tip-anchor'
 import type { Poe2Texts } from '../i18n/texts'
 import { useText } from '../i18n/use-text'
@@ -44,6 +46,7 @@ const sayJewelLeft = ({ what, lines }: JewelLeftOut, t: Poe2Texts['t']): string 
  *  in that sum are. */
 export function OwnNumbersPart(): React.JSX.Element | null {
   const { t, n } = useText()
+  const words = useGameWords()
   const check = usePieceCheck()
   const { numbers, isMeasuring, last = null } = useOwnMeasuring()
   const isUnsure = useOwnPieces(({ pieces }) => pieces.whose === 'unsure' && pieces.everyone > 0)
@@ -58,10 +61,11 @@ export function OwnNumbersPart(): React.JSX.Element | null {
           title: t('liveNow'),
           lines: [
             ...(isKnown ? [ownNumbersNote({ t }, known)] : []),
-            t(known.progress === 'end' ? 'liveCountsAll' : 'liveCountsSome')
-          ]
+            t(known.progress === 'end' ? 'liveCountsAll' : 'liveCountsSome'),
+            sayDamageFact(numberFacts(known.stats), { t, n }, words) ?? ''
+          ].filter(Boolean)
         },
-      [isKnown, known, t]
+      [isKnown, known, t, n, words]
     )
   )
   const skill = useDamageSkill(known ? shownDamageSkill(known.stats) : undefined)
@@ -70,8 +74,17 @@ export function OwnNumbersPart(): React.JSX.Element | null {
   }
   const lacksPieces = numbers?.status === 'not-calculated' && numbers.reason === 'no-pieces'
   const stats = known ? shownNumbers(known.stats) : {}
+  const facts = known && numberFacts(known.stats)
   const said = (value: number | undefined, stat: StatId): string =>
-    value === undefined ? t('notInformed') : isPercentStat(stat) ? `${value}%` : n(value)
+    stat === 'chaos' && facts?.chaosImmune
+      ? t('chaosImmune')
+      : stat === 'damage' && facts?.unknownDamage
+        ? t('damageCannot')
+        : value === undefined
+          ? t('notInformed')
+          : isPercentStat(stat)
+            ? `${value}%`
+            : n(value)
   return (
     <>
       <RuledTitle>{t('liveNow')}</RuledTitle>
@@ -85,7 +98,12 @@ export function OwnNumbersPart(): React.JSX.Element | null {
       {known ? (
         <>
           <dl className="own-numbers" {...tip}>
-            {STATS.filter((stat) => stats[stat] !== undefined || stat === 'damage').map((stat) => (
+            {STATS.filter(
+              (stat) =>
+                stats[stat] !== undefined ||
+                stat === 'damage' ||
+                (stat === 'chaos' && facts?.chaosImmune)
+            ).map((stat) => (
               <div key={stat}>
                 <dt>
                   <Icon name={stat} size={16} />
@@ -97,7 +115,12 @@ export function OwnNumbersPart(): React.JSX.Element | null {
                           ? 'shieldShort'
                           : stat
                     )}
-                    {stat === 'damage' && skill ? <small>{skill}</small> : null}
+                    {stat === 'damage' && skill ? (
+                      <small>{facts?.estimate ? t('estimateTitle', { skill }) : skill}</small>
+                    ) : null}
+                    {stat === 'damage' && facts?.unknownDamage ? (
+                      <small>{words.name('gems', facts.unknownDamage.skill)}</small>
+                    ) : null}
                   </span>
                 </dt>
                 <dd>{said(stats[stat], stat)}</dd>

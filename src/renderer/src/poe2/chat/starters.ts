@@ -14,6 +14,8 @@ export type StarterFacts = {
   level: number | null
   /** What the build lacks first. */
   lack: { title: string; question: string } | null
+  /** Chaos damage does nothing to them. */
+  isChaosImmune: boolean
   /** As the game calls it. */
   skill: string | null
 }
@@ -34,7 +36,7 @@ const LAST_LEVELS = 60
 /** Three questions for an empty conversation: what just happened, then the build, then what anyone
  *  can ask. */
 export function startersFor(facts: StarterFacts): readonly Starter[] {
-  const { hasCharacter, died, levelled, copied, alike, level, lack, skill } = facts
+  const { hasCharacter, died, levelled, copied, alike, level, lack, skill, isChaosImmune } = facts
   const isBeginning = level !== null && level <= FIRST_LEVELS
   const general: Starter[] = hasCharacter
     ? [
@@ -42,7 +44,7 @@ export function startersFor(facts: StarterFacts): readonly Starter[] {
         ...(level !== null && level < LAST_LEVELS && !isBeginning
           ? [{ icon: 'chat', text: { key: 'askNextLevels' } } as const]
           : []),
-        { icon: 'chaos', text: { key: 'askChaos' } },
+        ...(isChaosImmune ? [] : [{ icon: 'chaos', text: { key: 'askChaos' } } as const]),
         { icon: 'tree', text: { key: 'askPoints' } }
       ]
     : [

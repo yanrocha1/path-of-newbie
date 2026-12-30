@@ -1,9 +1,12 @@
 import type { Poe2CalculatedStats, Poe2Unrecognised } from '../engine'
+import { shownEstimate, unknownDamageOf } from '../engine/shown-numbers'
 import { OWN_SLOTS } from '../live/own-pieces'
 import { officialGem } from './game-names'
 
 /** Said of any name the game does not have: the written one may be somebody's sentence. */
 export const UNKNOWN_NAME = 'not recognised'
+const HERALD_LEAVES_OUT =
+  'the hits of the attack itself, flat damage of items, other enemies hit by the explosion, the explosion of a dying enemy, and any Decay that is wasted'
 const MAX_SKILLS_DPS = 12
 
 function round1(value: number | null): number | null {
@@ -31,6 +34,33 @@ function leftOutSummary({ pieces, gems, points }: Poe2Unrecognised): Record<stri
   }
 }
 
+/** What the damage above is, when it is not the engine's own number for the main skill. */
+function damageSaid(calculated: Poe2CalculatedStats): Record<string, unknown> {
+  const herald = shownEstimate(calculated)
+  const unknown = unknownDamageOf(calculated)
+  if (unknown) {
+    const why =
+      unknown === 'stored'
+        ? 'it gathers something and gives it back as damage, and the engine only counts the part that gathers'
+        : 'the engine has no damage number for it'
+    return { notKnown: `the damage of the main skill: ${why}. Say so, and never give a number` }
+  }
+  return herald
+    ? {
+        estimate: {
+          of: `the explosion of ${officialGem(herald.name) ?? UNKNOWN_NAME}, which the engine does not count: the damage above is worked out by the app and not checked in the game. Always say it is an estimate`,
+          decayAppliedBy: officialGem(herald.source) ?? UNKNOWN_NAME,
+          decayPerHit: round1(herald.decayPerHit),
+          hitsPerSecond: round1(herald.hits),
+          secondsPerExplosion: round1(herald.cycle),
+          decayStored: round0(herald.stored),
+          explosionDamage: round0(herald.explosion),
+          leavesOut: HERALD_LEAVES_OUT
+        }
+      }
+    : {}
+}
+
 export function calculatedNumbersSummary(calculated: Poe2CalculatedStats): Record<string, unknown> {
   const skills = calculated.offence.skills.slice(0, MAX_SKILLS_DPS).map((sk) => ({
     name: officialGem(sk.name) ?? UNKNOWN_NAME,
@@ -54,7 +84,9 @@ export function calculatedNumbersSummary(calculated: Poe2CalculatedStats): Recor
       fire: calculated.resistances.fire,
       cold: calculated.resistances.cold,
       lightning: calculated.resistances.lightning,
-      chaos: calculated.resistances.chaos
+      chaos: calculated.chaosImmune
+        ? 'immune: chaos resistance means nothing here'
+        : calculated.resistances.chaos
     },
     totalEhp: round0(calculated.defences.totalEhp),
     armour: round0(calculated.defences.armour),
@@ -78,7 +110,8 @@ export function calculatedNumbersSummary(calculated: Poe2CalculatedStats): Recor
       critChance: round1(calculated.offence.critChance),
       critMultiplier: round1(calculated.offence.critMultiplier),
       hitChance: round1(calculated.offence.hitChance),
-      ...(skills.length > 0 ? { skills } : {})
+      ...(skills.length > 0 ? { skills } : {}),
+      ...damageSaid(calculated)
     },
     ...(calculated.unrecognised ? { leftOut: leftOutSummary(calculated.unrecognised) } : {})
   }

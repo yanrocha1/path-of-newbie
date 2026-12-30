@@ -1,6 +1,7 @@
 import { useMemo } from 'react'
 import type { NumbersTable } from '../../../../shared/poe2/build-tools'
 import { pathTable, type PathNumbers, type PathRow } from '../../../../shared/poe2/paths'
+import { sayUnknownDamage } from '../build/number-facts-words'
 import { useGameWords } from '../game-tip/use-game-words'
 import { useText } from '../i18n/use-text'
 import { Icon } from '../shell/Icon'
@@ -108,6 +109,17 @@ function Notes({ table: { now, options } }: { table: NumbersTable }): React.JSX.
     }
     if (option.skill && option.skill !== now.skill) {
       said.push(t('numbersSkillIn', { name, skill: words.name('gems', option.skill) }))
+    }
+  }
+  for (const { isEstimate, unknownDamage, skill } of [now, ...options]) {
+    const name = words.name('gems', skill)
+    const about = isEstimate
+      ? t('numbersEstimate', { skill: name })
+      : unknownDamage
+        ? sayUnknownDamage({ why: unknownDamage, skill }, { t }, words)
+        : ''
+    if (!said.includes(about)) {
+      said.push(about)
     }
   }
   const unknown = new Set([now, ...options].flatMap(({ notCounted }) => notCounted))

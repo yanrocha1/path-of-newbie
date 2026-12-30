@@ -14,6 +14,7 @@ import { enGemOrder } from './en-gem-order'
 import { enSwap } from './en-swap'
 import { enCopiedItem } from './en-copied-item'
 import { enFollow } from './en-follow'
+import { enHerald } from './en-herald'
 import { enLeveling } from './en-leveling'
 import { enLive } from './en-live'
 import { enPlan } from './en-plan'
@@ -54,6 +55,7 @@ export const en: Poe2Text = {
   ...enSwap,
   ...enCopiedItem,
   ...enFollow,
+  ...enHerald,
   ...enLeveling,
   ...enLive,
   ...enPlan,

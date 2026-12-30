@@ -16,6 +16,8 @@ export {
   shownDamageOf,
   shownDamageSkill,
   shownNumbers,
+  numberFacts,
+  type NumberFacts,
   type DamageOf,
   type DamageSkill
 } from '../../../../shared/poe2/engine/shown-numbers'

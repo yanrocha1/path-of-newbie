@@ -78,3 +78,10 @@ it('keeps of the check-up of the build only what protects', () => {
     ]).map(({ key }) => key)
   ).toEqual(['chaos', 'freeze'])
 })
+
+it('misses no chaos resistance of who takes no chaos damage', () => {
+  const measured = own('end', [75, 75, 75, -56], 1, 3120)
+  expect(keys(measured, 80, null)).toEqual(['chaos'])
+  const immune = { ...measured, stats: { ...measured.stats, chaosImmune: true } }
+  expect(keys(immune, 80, null)).toEqual([])
+})

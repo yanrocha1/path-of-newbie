@@ -148,7 +148,12 @@ export async function chooseSet(
     const ads = new Map([...found.values()].flat().map((ad) => [ad.id, ad]))
     const problem: SetProblem = {
       places: open,
-      offers: offersFrom(found, bare.shopper.chosen.build.character.level, costOf),
+      offers: offersFrom(
+        found,
+        bare.shopper.chosen.build.character.level,
+        costOf,
+        bare.shopper.measured.chaosImmune
+      ),
       ...bare.balance,
       slack: USUAL_SLACK,
       // What the other pieces of the plan may cost is theirs.

@@ -121,7 +121,7 @@ it('takes a missing or damaged file for none, and writes a whole one over it', a
     '',
     'null',
     good.slice(0, -20),
-    good.replace('"version":2', '"version":1'),
+    good.replace('"version":3', '"version":2'),
     good.replace('"life":1000', '"life":"1000"'),
     good.replace('"life":1000,', ''),
     good.replace('"fire":{"value":75', '"fire":{"value":[]'),

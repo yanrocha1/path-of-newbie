@@ -13,7 +13,7 @@ function numbersOf(stats: Poe2CalculatedStats, damage: DamageField): SwapNumbers
   return {
     life: rounded(resources.life),
     shield: rounded(resources.energyShield),
-    damage: rounded(offence[damage]),
+    damage: offence.unknown && !offence[damage] ? null : rounded(offence[damage]),
     fire: rounded(resistances.fire.value),
     cold: rounded(resistances.cold.value),
     lightning: rounded(resistances.lightning.value),
@@ -66,7 +66,9 @@ export function comparedNumbers(
       skill: after.phase.mainSkill,
       from: (isTotal ? after.offence.fullDpsSource : after.offence.damageSource) ?? 'player',
       countsSwap:
-        counts === null || (isTotal ? counts.total : counts.group === before.phase.mainSocketGroup)
+        counts === null || (isTotal ? counts.total : counts.group === before.phase.mainSocketGroup),
+      ...(!isTotal && after.offence.herald ? { is: 'estimate' as const } : {}),
+      ...(after.offence.unknown && !after.offence[field] ? { is: 'unknown' as const } : {})
     },
     lacks: lacksAfter(before, after)
   }

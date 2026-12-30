@@ -13,6 +13,7 @@ import { piecePicture } from '../build/item-look'
 import { GamePicture } from '../pictures/GamePicture'
 import { sayLikeness } from '../prices/likeness-words'
 import { sayPaid, sayPrice, sayWorth, valueToShow } from '../prices/price-words'
+import { sayShare } from '../prices/share-words'
 import { ValueLines } from '../prices/ValueLines'
 import { Ember } from '../shell/Ember'
 import { Icon } from '../shell/Icon'
@@ -295,6 +296,7 @@ export function CopiedItem(props: {
   const search = !still && searchOf(card) !== null
   // Not identified, it is not kept: it says nothing of what it gives.
   const wear = still || isUnidentified(card.text) ? null : props.wear
+  const share = sayShare(card, texts)
   const root = useRef<HTMLElement>(null)
   useItemArrives(root, {
     id: card.id,
@@ -338,6 +340,12 @@ export function CopiedItem(props: {
       {/* The words scroll in a small window; the buttons and how much more gets worse are always there. */}
       <div ref={list} className="copied-found" onScroll={count}>
         <Value card={card} texts={texts} onCheck={props.onCheck} />
+        {share ? (
+          <p className="copied-share">
+            {share.line}
+            {share.beside ? <small>{share.beside}</small> : null}
+          </p>
+        ) : null}
         {card.result &&
         !card.about &&
         !card.price &&

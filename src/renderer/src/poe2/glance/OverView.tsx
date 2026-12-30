@@ -15,6 +15,7 @@ import { sayCard, sayGesture } from '../copied-item/kept-words'
 import { textsIn, type Poe2Texts, type TextKey } from '../i18n/texts'
 import { SLOT_WORDS } from '../live/slot-words'
 import { sayAlikeShort } from '../prices/likeness-words'
+import { sayShare } from '../prices/share-words'
 import { ValueLines } from '../prices/ValueLines'
 import { Ember } from '../shell/Ember'
 import { Icon } from '../shell/Icon'
@@ -146,6 +147,7 @@ function Found(props: {
 function Over({ card, texts }: { card: CopiedItemCard; texts: Poe2Texts }): React.JSX.Element {
   const { t } = texts
   const { name, base } = card.head.said ?? card.head
+  const share = sayShare(card, texts)
   const { price, worth } = card
   const value = {
     price: price?.is === 'price' ? price : undefined,
@@ -162,6 +164,7 @@ function Over({ card, texts }: { card: CopiedItemCard; texts: Poe2Texts }): Reac
         <span className="copied-name" data-rarity={card.head.rarity}>
           <b>{name ?? t('copiedUnnamed')}</b>
           {base ? <small>{base}</small> : null}
+          {share ? <small>{share.short}</small> : null}
         </span>
       </header>
       {value.price || value.worth || (card.asksWorth && worth?.is !== 'identify') ? (

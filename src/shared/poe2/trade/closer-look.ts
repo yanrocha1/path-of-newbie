@@ -42,9 +42,15 @@ function ofTheGood(
   second: Range,
   inExalted: (currency: string) => number | null
 ): Range | null {
-  const least = second.atLeast ? null : amountIn(first, second.currency, inExalted)
+  const isFloorOfGood = second.why === 'near-best'
+  const least =
+    second.atLeast && !isFloorOfGood ? null : amountIn(first, second.currency, inExalted)
   if (least === null) {
     return null
+  }
+  // From there up, by those as good: only a higher start says something new.
+  if (isFloorOfGood) {
+    return second.low > least ? second : null
   }
   const apart = Math.max(second.low / least, least / second.low)
   if (second.sellers === 1 && apart > AGREE) {

@@ -1,5 +1,6 @@
 import { inCoins } from '../../../shared/poe2/prices'
 import {
+  besideItsBest,
   hasMoreThanItsNumber,
   withCurve,
   type Answer,
@@ -56,18 +57,26 @@ export function createCurveBeside(
       const { low, high, currency } = said
       return { low, high, currency, middle: first.middle * (high / first.high) }
     },
+    /** The value beside what the curve says, and then beside how good the piece is by itself. */
     async held(
       text: string,
       worth: CopiedWorth,
       answers: readonly (Answer | null | undefined)[]
     ): Promise<CopiedWorth> {
-      if (worth.is !== 'range' || worth.ofBase || worth.ofPart) {
+      if (worth.is !== 'range') {
         return worth
       }
-      const listed = answers.flatMap((one) => one?.listed ?? [])
-      const said = await orNull(desk?.together(text, worth, listed))
       const item = linesOfItem(text)
-      return withCurve(worth, said, inExalted, item !== null && hasMoreThanItsNumber(item))
+      const beside = async (): Promise<typeof worth> => {
+        if (worth.ofBase || worth.ofPart) {
+          return worth
+        }
+        const listed = answers.flatMap((one) => one?.listed ?? [])
+        const said = await orNull(desk?.together(text, worth, listed))
+        return withCurve(worth, said, inExalted, item !== null && hasMoreThanItsNumber(item))
+      }
+      const held = await beside()
+      return item ? besideItsBest(held, item, inExalted) : held
     },
     erase: async (): Promise<void> => {
       read = []

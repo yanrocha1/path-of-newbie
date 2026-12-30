@@ -5,6 +5,7 @@ import {
   type CopiedReason
 } from '../../../../shared/poe2/copied-item'
 import type { Poe2Texts } from '../i18n/texts'
+import { sayShare } from '../prices/share-words'
 import { ShortValue } from '../prices/ValueLines'
 import { Ember } from '../shell/Ember'
 import { Icon } from '../shell/Icon'
@@ -41,6 +42,7 @@ export function CopiedBrief(props: {
   const said = sayCard(useCardInWords(card), texts)
   const gesture = sayGesture(card, texts)
   const told = mostToldOf(result?.needs ?? NONE, result?.reasons ?? NONE)
+  const share = sayShare(card, texts)
   const root = useRef<HTMLElement>(null)
   useItemArrives(root, { id: card.id, tone: said?.tone ?? null })
   const { list, below, isAll, count } = useLossesBelow(result)
@@ -59,8 +61,11 @@ export function CopiedBrief(props: {
       <header>
         <Drawing head={card.head} about={card.about} />
         <span className="copied-name" data-rarity={card.head.rarity}>
-          <b title={name ?? undefined}>{name ?? t('copiedUnnamed')}</b>
+          <b title={[name, share?.full].filter(Boolean).join('. ') || undefined}>
+            {name ?? t('copiedUnnamed')}
+          </b>
           {base ? <small>{base}</small> : null}
+          {share ? <small title={share.full}>{share.short}</small> : null}
         </span>
         {onWhole ? (
           <button type="button" className="copied-whole" onClick={onWhole}>

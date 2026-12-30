@@ -58,7 +58,6 @@ export const enLeveling: Record<keyof typeof ptLeveling, string> = {
   levelMoreGems: '{n} more gems',
   levelLess: 'Less',
   levelEmpty: 'Your campaign',
-  levelAsk: 'Ask the AI to set it up',
   levelComplete: 'Complete it with the AI',
   levelOver: 'I finished the campaign',
   levelAllDone: 'All done',

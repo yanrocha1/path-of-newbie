@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react'
 import type { LevelingAct, LevelingPlan, LevelingStep } from '../../../../shared/poe2/leveling'
+import { goOnOrBegin } from '../bring/bring-flow'
 import { useText } from '../i18n/use-text'
 import { usePoe2Preferences } from '../preferences/preferences-store'
 import { Ember } from '../shell/Ember'
@@ -11,7 +12,7 @@ import { CampaignList } from './CampaignList'
 import { InUse } from './InUse'
 import { LeftBehind } from './LeftBehind'
 import { useLeveling } from './leveling-store'
-import { PlanActions, useAsk } from './PlanActions'
+import { PlanActions } from './PlanActions'
 import { EmptyRoad, Road } from './Road'
 import { AT_NOW, shownOf, stepOf, type Look } from './road-plan'
 import { SpoilerState } from './SpoilerState'
@@ -29,8 +30,8 @@ function Empty(): React.JSX.Element {
       <header>
         <ScreenTitle title={first} ember={last ?? undefined} />
         <div className="lv-do">
-          <Button kind="main" symbol="chat" onClick={useAsk()}>
-            {t('levelAsk')}
+          <Button kind="main" symbol="build" onClick={goOnOrBegin}>
+            {t('playedBring')}
           </Button>
         </div>
       </header>

@@ -57,7 +57,6 @@ export const ptLeveling = {
   levelMoreGems: 'Mais {n} gemas',
   levelLess: 'Menos',
   levelEmpty: 'Sua campanha',
-  levelAsk: 'Pedir à IA para montar',
   levelComplete: 'Completar com a IA',
   levelOver: 'Terminei a campanha',
   levelAllDone: 'Tudo feito',

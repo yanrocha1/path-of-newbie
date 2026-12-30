@@ -150,8 +150,10 @@ export function PlayingNumbers({ view, texts, act }: PlayingPart): React.JSX.Ele
               {missing(number)}
               {number.skill && number.skill !== t('numbersTotal') ? (
                 <small title={number.why ?? number.skill}>
-                  {number.is === 'estimate'
-                    ? t('estimateTitle', { skill: number.skill })
+                  {number.is === 'estimate' || number.is === 'part'
+                    ? t(number.is === 'part' ? 'partTitle' : 'estimateTitle', {
+                        skill: number.skill
+                      })
                     : number.skill}
                 </small>
               ) : null}

@@ -59,7 +59,8 @@ function normalizeHerald(raw: unknown): HeraldEstimate | null {
     cycle: numOrNull(root.cycle),
     stored: numOrNull(root.stored),
     explosion: numOrNull(root.explosion),
-    damagePerSecond: numOrNull(root.damagePerSecond)
+    damagePerSecond: numOrNull(root.damagePerSecond),
+    isShown: root.isShown === true
   }
 }
 
@@ -158,7 +159,8 @@ export function normalizeCalculatedStats(raw: unknown): Poe2CalculatedStats {
         count: Number(sk.count ?? 1)
       })),
       ...(herald ? { herald } : {}),
-      ...(of.unknown === 'stored' || of.unknown === 'zero' ? { unknown: of.unknown } : {})
+      ...(of.unknown === 'stored' || of.unknown === 'zero' ? { unknown: of.unknown } : {}),
+      ...(typeof of.unknownSkill === 'string' ? { unknownSkill: of.unknownSkill } : {})
     },
     ...(root.chaosImmune === true ? { chaosImmune: true } : {}),
     ...(unrecognised ? { unrecognised } : {})

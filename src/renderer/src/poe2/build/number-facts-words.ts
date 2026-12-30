@@ -41,13 +41,25 @@ export function sayEstimate(
   ]
 }
 
-/** Why there is no damage, for the hint of its place. */
+/** What the damage leaves out, for the hint of its place. */
 export const sayUnknownDamage = (
   { why, skill }: NonNullable<NumberFacts['unknownDamage']>,
   { t }: Pick<Poe2Texts, 't'>,
   words: Words
 ): string =>
   t(why === 'stored' ? 'damageStored' : 'damageZero', { skill: words.name('gems', skill) })
+
+/** The skill a damage is of, with what kind of number it is. */
+export const sayDamageOwner = (
+  skill: string,
+  { estimate, unknownDamage }: Pick<NumberFacts, 'estimate' | 'unknownDamage'>,
+  { t }: Pick<Poe2Texts, 't'>
+): string =>
+  estimate
+    ? t('estimateTitle', { skill })
+    : unknownDamage?.why === 'stored'
+      ? t('partTitle', { skill })
+      : skill
 
 /** One line for a place without a hint of its own; null when the damage is the engine's own number. */
 export const sayDamageFact = (

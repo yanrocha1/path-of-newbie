@@ -76,7 +76,8 @@ export function onlyKnown(
         fullDpsSource: offence.fullDpsSource,
         skills: [],
         herald: undefined,
-        unknown: undefined
+        unknown: undefined,
+        unknownSkill: undefined
       }
     })
   }

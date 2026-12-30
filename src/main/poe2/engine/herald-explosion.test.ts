@@ -16,24 +16,30 @@ const WAY =
   '44683,10364,55342,17248,53960,8975,61196,56045,11604,17088,16387,51741,57821,31765,59538,47976,14446,61403,56349,74,32771'
 const DECAY = '53756,21377,45922,2226'
 const HERALD = '34817'
+const PLAIN = ['Adds 50 to 60 Physical Damage']
 
 /** An invented Monk. */
 const build = ({
   nodes = [WAY, DECAY, HERALD],
   gems = [gem('Whirling Assault', 18)],
-  mods = []
+  mods = [],
+  weapon = 'Gothic Quarterstaff',
+  isSummed = false
 }: {
   readonly nodes?: readonly string[]
   readonly gems?: readonly string[]
   readonly mods?: readonly string[]
+  readonly weapon?: string
+  /** The person marked the skills in "Include in Full DPS". */
+  readonly isSummed?: boolean
 } = {}): string => `<?xml version="1.0"?>
 <PathOfBuilding2>
 <Build level="90" targetVersion="0_1" className="Monk" ascendClassName="Acolyte of Chayula" mainSocketGroup="1" viewMode="TREE"/>
 <Tree activeSpec="1"><Spec title="Main" treeVersion="1_0" classId="10" ascendClassId="3" ascendancyInternalId="Monk3" nodes="${nodes.join(',')}"/></Tree>
-<Skills activeSkillSet="1"><SkillSet id="1">${gems.map((one) => `<Skill enabled="true" mainActiveSkill="1">${one}</Skill>`).join('')}</SkillSet></Skills>
+<Skills activeSkillSet="1"><SkillSet id="1">${gems.map((one) => `<Skill enabled="true" includeInFullDPS="${isSummed}" mainActiveSkill="1">${one}</Skill>`).join('')}</SkillSet></Skills>
 <Items activeItemSet="1"><Item id="1">Rarity: RARE
-Test Staff
-Gothic Quarterstaff
+Test Weapon
+${weapon}
 Implicits: 0
 ${['50% increased Chaos Damage', '20% increased Attack Speed', ...mods].join('\n')}</Item><ItemSet id="1"><Slot name="Weapon 1" itemId="1"/></ItemSet></Items>
 <Config activeConfigSet="1"><ConfigSet id="1" title="Default"></ConfigSet></Config>
@@ -103,15 +109,49 @@ describe.runIf(process.platform === 'win32')('the explosion of Herald of Chayula
     expect(shownDamageSkill(without)).toBe('Whirling Assault')
   }, 60_000)
 
-  it('shows no number for a skill whose damage the engine only counts in part', async () => {
-    for (const [name, id] of [
-      ['Blood Hunt', 'BloodHunt'],
-      ['Toxic Growth', 'ToxicGrowth']
+  it('never hides an attack that does more, and says the explosion beside it', async () => {
+    const strong = ['Adds 2000 to 3000 Physical Damage']
+    const [spark] = DECAY.split(',')
+    const attack = shownNumbers(await measured(build({ nodes: [WAY, DECAY], mods: strong }))).damage
+    expect(attack).toBeGreaterThan(1000)
+    for (const points of ['', `${spark},`, `${DECAY},`]) {
+      const stats = await measured(build({ nodes: [WAY, points + HERALD], mods: strong }))
+      expect(shownNumbers(stats).damage).toBe(attack)
+      expect(shownDamageSkill(stats)).toBe('Whirling Assault')
+      expect(stats.offence.herald!.isShown).toBe(false)
+      expect(stats.offence.herald!.damagePerSecond).toBeGreaterThan(10)
+    }
+    // The worst point of all really reads "30% reduced Damage": none takes nearly everything away.
+    await measured(build({ nodes: [WAY, `${spark},${HERALD}`], mods: strong }))
+    const { adds } = (await controller.read((send) =>
+      send({ op: 'nodeValues', params: {} as never })
+    )) as { readonly adds: readonly { readonly gain: { readonly damage: number } }[] }
+    expect(Math.min(...adds.map(({ gain }) => gain.damage))).toBeGreaterThan(-0.4)
+    expect(Math.max(...adds.map(({ gain }) => gain.damage))).toBeGreaterThan(0)
+  }, 60_000)
+
+  it('says the same of every build opened after the first, also in a sum the person chose', async () => {
+    for (let opened = 0; opened < 3; opened += 1) {
+      const stats = await measured(build({ isSummed: true }))
+      expect(shownNumbers(stats).damage).toBe(143)
+      expect(shownDamageSkill(stats)).toBe('Herald of Chayula')
+    }
+  }, 60_000)
+
+  it('keeps the hit of a skill the engine only counts in part, and says so', async () => {
+    for (const [name, id, weapon] of [
+      ['Blood Hunt', 'BloodHunt', 'Hardwood Spear'],
+      ['Vine Arrow', 'VineArrow', 'Crude Bow'],
+      ['Toxic Growth', 'ToxicGrowth', 'Crude Bow']
     ] as const) {
-      const stats = await measured(build({ nodes: [WAY], gems: [gem(name, 15, id)] }))
-      expect(stats.offence.unknown).toBe('stored')
-      expect(shownNumbers(stats).damage).toBeUndefined()
-      expect(JSON.stringify(calculatedNumbersSummary(stats))).toContain('never give a number')
+      for (const isSummed of [false, true]) {
+        const stats = await measured(
+          build({ nodes: [WAY], gems: [gem(name, 15, id)], mods: PLAIN, weapon, isSummed })
+        )
+        expect(stats.offence).toMatchObject({ unknown: 'stored', unknownSkill: name })
+        expect(shownNumbers(stats).damage).toBeGreaterThan(0)
+        expect(JSON.stringify(calculatedNumbersSummary(stats))).toContain('Say it is a part')
+      }
     }
   }, 60_000)
 

@@ -45,7 +45,10 @@ function PaceForm(props: { herald: HeraldEstimate; onDone: () => void }): React.
     hits: writtenOf(herald.hits, language)
   })
   const [state, setState] = useState<'open' | 'waiting' | 'failed'>('open')
-  const isWrong = (id: keyof Written): boolean => paceNumber(id, numberIn(written[id])) === null
+  // The app's own may be outside of what a person can say: whoever hits very slowly.
+  const isWrong = (id: keyof Written): boolean =>
+    (written[id] !== usual[id] || written[id] === '') &&
+    paceNumber(id, numberIn(written[id])) === null
   const isOwn = herald.cycle !== usualCycle || herald.hits !== usualHits
   const keep = async (pace: HeraldPace | null): Promise<void> => {
     if (!importedAt) {
@@ -70,6 +73,7 @@ function PaceForm(props: { herald: HeraldEstimate; onDone: () => void }): React.
   }
   return (
     <>
+      {herald.isShown ? null : <p>{t('heraldBesideWhy')}</p>}
       {sayEstimate(herald, { t, n }, words).map((line) => (
         <p key={line}>{line}</p>
       ))}
@@ -97,9 +101,7 @@ function PaceForm(props: { herald: HeraldEstimate; onDone: () => void }): React.
                 ? t('heraldBetween', { min: n(PACE_LIMITS[id].min, 1), max: PACE_LIMITS[id].max })
                 : undefined
             }
-            onChange={({ target }) =>
-              setWritten({ ...written, [id]: target.value.replaceAll(/[^\d.,]/g, '') })
-            }
+            onChange={({ target }) => setWritten({ ...written, [id]: target.value })}
           />
         ))}
         <Button
@@ -126,7 +128,7 @@ export function HeraldPart({ herald }: { herald: HeraldEstimate }): React.JSX.El
   const words = useGameWords()
   const [open, setOpen] = useState(false)
   const form = useId()
-  const { cycle, hits } = herald
+  const { cycle, hits, damagePerSecond } = herald
   return (
     <section className="bd-further own-attributes bd-herald">
       <button
@@ -136,11 +138,16 @@ export function HeraldPart({ herald }: { herald: HeraldEstimate }): React.JSX.El
         aria-controls={open ? form : undefined}
         onClick={() => setOpen(!open)}
       >
-        {t('heraldLine', {
-          skill: words.name('gems', herald.name),
-          cycle: cycle === null ? '?' : n(cycle, 1),
-          hits: hits === null ? '?' : n(hits, 2)
-        })}
+        {herald.isShown || damagePerSecond === null
+          ? t('heraldLine', {
+              skill: words.name('gems', herald.name),
+              cycle: cycle === null ? '?' : n(cycle, 1),
+              hits: hits === null ? '?' : n(hits, 2)
+            })
+          : t('heraldBeside', {
+              skill: words.name('gems', herald.name),
+              damage: n(Math.round(damagePerSecond))
+            })}
         <Icon name="arrow" size={15} inherit />
       </button>
       {open ? (

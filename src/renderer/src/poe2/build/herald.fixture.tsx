@@ -29,14 +29,32 @@ const HERALD: NonNullable<Poe2CalculatedStats['offence']['herald']> = {
   cycle: 14.7,
   stored: 1078.82,
   explosion: 2103.05,
-  damagePerSecond: 143.06
+  damagePerSecond: 143.06,
+  isShown: true
 }
 const resistance = (value: number) => ({ value, overCap: 0, max: 75 })
 type Stage = Parameters<typeof pretendStats>[0]
 
-function statsOf(stage: Stage, isUnknown: boolean): Poe2CalculatedStats {
+type Kind = 'explosion' | 'part' | 'beside' | 'slow'
+/** What the engine and the app give for the same monk, with each kind of damage. */
+const OF: Record<Kind, readonly [string, number, Partial<Poe2CalculatedStats['offence']>]> = {
+  explosion: ['Herald of Chayula', 143.06, { herald: HERALD }],
+  part: ['Blood Hunt', 19.8, { unknown: 'stored', unknownSkill: 'Blood Hunt' }],
+  beside: [
+    'Whirling Assault',
+    3742,
+    { herald: { ...HERALD, damagePerSecond: 126.7, isShown: false } }
+  ],
+  slow: [
+    'Herald of Chayula',
+    26.3,
+    { herald: { ...HERALD, usualHits: 0.059, hits: 0.059, usualCycle: 168.8, cycle: 168.8 } }
+  ]
+}
+
+function statsOf(stage: Stage, kind: Kind): Poe2CalculatedStats {
   const stats = pretendStats(stage)
-  const damage = isUnknown ? 0 : 143.06
+  const [mainSkill, damage, facts] = OF[kind]
   return {
     ...stats,
     phase: {
@@ -44,14 +62,14 @@ function statsOf(stage: Stage, isUnknown: boolean): Poe2CalculatedStats {
       level: 92,
       className: 'Monk',
       ascendancy: 'Acolyte of Chayula',
-      mainSkill: isUnknown ? 'Blood Hunt' : 'Herald of Chayula'
+      mainSkill
     },
     offence: {
       ...stats.offence,
       fullDps: null,
       combinedDps: damage,
       totalDps: damage,
-      ...(isUnknown ? { unknown: 'stored' } : { herald: HERALD })
+      ...facts
     },
     resources: { ...stats.resources, life: 1, energyShield: 3120 },
     resistances: {
@@ -66,14 +84,14 @@ function statsOf(stage: Stage, isUnknown: boolean): Poe2CalculatedStats {
 
 const monk = (
   story: Story,
-  shown: { readonly isUnknown?: true; readonly isOpen?: true; readonly whose?: 'goal' } = {}
+  shown: { readonly kind?: Kind; readonly isOpen?: true; readonly whose?: 'goal' } = {}
 ): ReturnType<typeof defineFixture> => {
-  const { isUnknown = false, isOpen, whose = 'own' } = shown
+  const { kind = 'explosion', isOpen, whose = 'own' } = shown
   const show = (): void => {
     showMonk(story)
     const own: OwnNumbers = {
       status: 'calculated',
-      stats: statsOf({ spec: 5, itemSet: 1, skillSet: 5 }, isUnknown),
+      stats: statsOf({ spec: 5, itemSet: 1, skillSet: 5 }, kind),
       ownPieces: 6,
       unread: [],
       withoutAscendancy: false,
@@ -87,9 +105,9 @@ const monk = (
         selectPhase: async (stage) => ({
           ...calculated,
           fromCache: false,
-          stats: statsOf(stage, isUnknown)
+          stats: statsOf(stage, kind)
         }),
-        numbersAt: async (stage) => ({ ...calculated, values: statsOf(stage, isUnknown) })
+        numbersAt: async (stage) => ({ ...calculated, values: statsOf(stage, kind) })
       }
     })
     showGearOf(whose)
@@ -125,5 +143,7 @@ export const buildOpen = monk({ tab: 'build' }, { isOpen: true })
 export const buildOpenEnglish = monk({ tab: 'build', language: 'en' }, { isOpen: true })
 export const playing = monk({ tab: 'playing' })
 export const tree = monk({ tab: 'tree' })
-export const unknown = monk({ tab: 'build' }, { isUnknown: true })
-export const unknownPlaying = monk({ tab: 'playing' }, { isUnknown: true })
+export const unknown = monk({ tab: 'build' }, { kind: 'part' })
+export const unknownPlaying = monk({ tab: 'playing' }, { kind: 'part' })
+export const beside = monk({ tab: 'build' }, { kind: 'beside', isOpen: true })
+export const slow = monk({ tab: 'build' }, { kind: 'slow', isOpen: true })

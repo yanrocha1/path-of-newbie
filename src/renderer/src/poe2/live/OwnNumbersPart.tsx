@@ -3,7 +3,7 @@ import { STATS, type StatId } from '../../../../shared/poe2/highlight-targets'
 import type { JewelLeftOut, OwnSlot } from '../../../../shared/poe2/live'
 import { numberFacts, shownDamageOf, shownDamageSkill, shownNumbers } from '../build/calculated'
 import { useDamageSkill } from '../build/damage-skill'
-import { sayDamageFact } from '../build/number-facts-words'
+import { sayDamageFact, sayDamageOwner } from '../build/number-facts-words'
 import { useGameWords } from '../game-tip/use-game-words'
 import { useTipPiece } from '../game-tip/use-tip-anchor'
 import type { Poe2Texts } from '../i18n/texts'
@@ -78,7 +78,7 @@ export function OwnNumbersPart(): React.JSX.Element | null {
   const said = (value: number | undefined, stat: StatId): string =>
     stat === 'chaos' && facts?.chaosImmune
       ? t('chaosImmune')
-      : stat === 'damage' && facts?.unknownDamage
+      : stat === 'damage' && value === undefined && facts?.unknownDamage
         ? t('damageCannot')
         : value === undefined
           ? t('notInformed')
@@ -116,9 +116,9 @@ export function OwnNumbersPart(): React.JSX.Element | null {
                           : stat
                     )}
                     {stat === 'damage' && skill ? (
-                      <small>{facts?.estimate ? t('estimateTitle', { skill }) : skill}</small>
+                      <small>{facts ? sayDamageOwner(skill, facts, { t }) : skill}</small>
                     ) : null}
-                    {stat === 'damage' && facts?.unknownDamage ? (
+                    {stat === 'damage' && !skill && facts?.unknownDamage ? (
                       <small>{words.name('gems', facts.unknownDamage.skill)}</small>
                     ) : null}
                   </span>

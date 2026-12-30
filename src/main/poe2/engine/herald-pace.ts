@@ -1,6 +1,11 @@
 import type { HeraldPace } from '../../../shared/poe2/engine'
 
-const OURS = /<Input\b[^>]*\bname="poe2Herald[^>]*\/>/g
+const INPUT = /<Input\b(?:[^>"']|"[^"]*"|'[^']*')*>(?:\s*<\/Input\s*>)?/g
+const plain = (text: string): string =>
+  text
+    .replaceAll(/&#x([\da-f]{1,6});/gi, (_, code: string) => letter(Number.parseInt(code, 16)))
+    .replaceAll(/&#(\d{1,7});/g, (_, code: string) => letter(Number(code)))
+const letter = (code: number): string => (code <= 0x10_ffff ? String.fromCodePoint(code) : '')
 
 const escaped = (text: string): string =>
   text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('"', '&quot;')
@@ -11,7 +16,8 @@ export type PaceSource = { readonly heraldPace?: () => HeraldPace | null | undef
 /** The build's text with how the person plays in it, where the harness reads it. Only for the engine:
  *  the build itself is never written with this. */
 export function withHeraldPace(xml: string, pace: HeraldPace | null | undefined): string {
-  const clean = xml.replace(OURS, '')
+  // However it is written: only the person says how they play, never the file.
+  const clean = xml.replace(INPUT, (input) => (plain(input).includes('poe2Herald') ? '' : input))
   if (!pace) {
     return clean
   }

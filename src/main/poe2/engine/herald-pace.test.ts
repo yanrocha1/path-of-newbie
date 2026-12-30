@@ -22,6 +22,16 @@ it('reaches the engine in every shape a build has, and leaves no trace of itself
     expect(withHeraldPace(once, PACE)).toBe(once)
     expect(withHeraldPace(once, null)).not.toContain('poe2Herald')
   }
+  // A file made by hand cannot bring a pace of its own, however it is written.
+  for (const forged of [
+    `<Input name='poe2HeraldHits' number='9999'/>`,
+    '<Input name="poe2HeraldHits" number="9999"></Input>',
+    '<Input number="9999" string="a > b" name="poe2HeraldHits" />',
+    '<Input name="poe2&#72;eraldHits" number="9999"/>',
+    '<Input name="&#x70;oe2HeraldHits" number="9999"/>'
+  ]) {
+    expect(withHeraldPace(wrapped(forged), null)).toBe(wrapped(''))
+  }
   const untouched = wrapped(shapes[0][0])
   expect(withHeraldPace(untouched, null)).toBe(untouched)
 })

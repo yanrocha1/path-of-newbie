@@ -1,3 +1,4 @@
+import { shownEstimate, unknownDamageOf } from '../../../shared/poe2/engine/shown-numbers'
 import type { Poe2CalculatedStats } from '../../../shared/poe2/engine'
 import type { SwapCard, SwapNumbers } from '../../../shared/poe2/swap'
 import type { FeltStep } from '../plan/plan-feel'
@@ -44,6 +45,10 @@ function lacksAfter(before: Poe2CalculatedStats, after: Poe2CalculatedStats): Sw
   )
 }
 
+/** An explosion and the attack that feeds it are one way of playing: which of the two is bigger may change. */
+const playedSkill = (stats: Poe2CalculatedStats): string =>
+  shownEstimate(stats)?.source ?? stats.phase.mainSkill
+
 /** The same damage on both sides: a total beside a single skill's would invent a gain. */
 export function comparedNumbers(
   before: Poe2CalculatedStats,
@@ -53,7 +58,7 @@ export function comparedNumbers(
   const field = DAMAGE.find((name) => before.offence[name] || after.offence[name]) ?? 'combinedDps'
   const isTotal = field === 'fullDps'
   // What one skill did says nothing of what another does.
-  const isSame = isTotal || before.phase.mainSkill === after.phase.mainSkill
+  const isSame = isTotal || playedSkill(before) === playedSkill(after)
   return {
     before: { ...numbersOf(before, field), ...(!isSame && { damage: null }) },
     after: numbersOf(after, field),
@@ -63,12 +68,14 @@ export function comparedNumbers(
     },
     damage: {
       of: isTotal ? 'total' : 'main-skill',
-      skill: after.phase.mainSkill,
+      skill: (shownEstimate(after) ?? shownEstimate(before))?.name ?? after.phase.mainSkill,
       from: (isTotal ? after.offence.fullDpsSource : after.offence.damageSource) ?? 'player',
       countsSwap:
         counts === null || (isTotal ? counts.total : counts.group === before.phase.mainSocketGroup),
-      ...(!isTotal && after.offence.herald ? { is: 'estimate' as const } : {}),
-      ...(after.offence.unknown && !after.offence[field] ? { is: 'unknown' as const } : {})
+      ...(shownEstimate(before) || shownEstimate(after) ? { is: 'estimate' as const } : {}),
+      ...(unknownDamageOf(after) && {
+        is: after.offence[field] ? ('part' as const) : ('unknown' as const)
+      })
     },
     lacks: lacksAfter(before, after)
   }

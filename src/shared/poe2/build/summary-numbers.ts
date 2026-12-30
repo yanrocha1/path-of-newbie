@@ -1,12 +1,14 @@
 import type { Poe2CalculatedStats, Poe2Unrecognised } from '../engine'
-import { shownEstimate, unknownDamageOf } from '../engine/shown-numbers'
+import { estimateBeside, shownEstimate, unknownDamageOf } from '../engine/shown-numbers'
 import { OWN_SLOTS } from '../live/own-pieces'
 import { officialGem } from './game-names'
 
 /** Said of any name the game does not have: the written one may be somebody's sentence. */
 export const UNKNOWN_NAME = 'not recognised'
 const HERALD_LEAVES_OUT =
-  'the hits of the attack itself, flat damage of items, other enemies hit by the explosion, the explosion of a dying enemy, and any Decay that is wasted'
+  'the hits of the attack itself, flat damage of items, other enemies hit by the explosion, the explosion of a dying enemy, any Decay that is wasted, and a limit to the Decay on a target, which the data does not tell'
+const HERALD_NEEDS =
+  "on a living enemy the explosion only comes by using Dreamer's Wrath; without it, only when an attack kills"
 const MAX_SKILLS_DPS = 12
 
 function round1(value: number | null): number | null {
@@ -37,13 +39,16 @@ function leftOutSummary({ pieces, gems, points }: Poe2Unrecognised): Record<stri
 /** What the damage above is, when it is not the engine's own number for the main skill. */
 function damageSaid(calculated: Poe2CalculatedStats): Record<string, unknown> {
   const herald = shownEstimate(calculated)
+  const beside = estimateBeside(calculated)
   const unknown = unknownDamageOf(calculated)
   if (unknown) {
-    const why =
-      unknown === 'stored'
-        ? 'it gathers something and gives it back as damage, and the engine only counts the part that gathers'
-        : 'the engine has no damage number for it'
-    return { notKnown: `the damage of the main skill: ${why}. Say so, and never give a number` }
+    const skill = officialGem(calculated.offence.unknownSkill ?? '') ?? 'the main skill'
+    return {
+      notKnown:
+        unknown === 'stored'
+          ? `the whole damage of ${skill}: it gathers something and gives it back as damage, and the number above is only of its hit. Say it is a part, and never give a number for the rest`
+          : `the damage of ${skill}: the engine has no number for it. Say so, and never give a number`
+    }
   }
   return herald
     ? {
@@ -55,10 +60,19 @@ function damageSaid(calculated: Poe2CalculatedStats): Record<string, unknown> {
           secondsPerExplosion: round1(herald.cycle),
           decayStored: round0(herald.stored),
           explosionDamage: round0(herald.explosion),
+          needs: HERALD_NEEDS,
           leavesOut: HERALD_LEAVES_OUT
         }
       }
-    : {}
+    : beside
+      ? {
+          estimateBeside: {
+            of: `the explosion of ${officialGem(beside.name) ?? UNKNOWN_NAME}, smaller than the damage above and not in it: worked out by the app and not checked in the game. Always say it is an estimate`,
+            damagePerSecond: round0(beside.damagePerSecond),
+            needs: HERALD_NEEDS
+          }
+        }
+      : {}
 }
 
 export function calculatedNumbersSummary(calculated: Poe2CalculatedStats): Record<string, unknown> {

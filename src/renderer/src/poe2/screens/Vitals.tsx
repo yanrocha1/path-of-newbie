@@ -1,7 +1,7 @@
 import { useId, useState } from 'react'
 import type { DamageOf } from '../build/calculated'
 import { useDamageSkill } from '../build/damage-skill'
-import { paceOf, sayDamageFact } from '../build/number-facts-words'
+import { paceOf, sayDamageFact, sayDamageOwner } from '../build/number-facts-words'
 import { useCalculatedWith } from '../build/other-weapons'
 import { useIsChecked } from '../check-up/check-light'
 import { useGameWords } from '../game-tip/use-game-words'
@@ -158,7 +158,7 @@ function Numbers(props: {
   const words = useGameWords()
   const { character } = numbers
   const facts = character?.facts
-  const isEstimate = facts?.estimate != null
+  const isSpecial = facts?.estimate != null || facts?.unknownDamage?.why === 'stored'
   const more = character?.more
   const skill = useDamageSkill(character?.damageSkill)
   const ofBuild = from.whose === 'goal'
@@ -202,11 +202,11 @@ function Numbers(props: {
             {now(today?.stats.damage)}
             {skill ? (
               <em
-                className={isTotal || (today && !isEstimate) ? 'po-said' : undefined}
-                data-whole={isEstimate || undefined}
-                title={isEstimate ? undefined : skill}
+                className={isTotal || (today && !isSpecial) ? 'po-said' : undefined}
+                data-whole={isSpecial || undefined}
+                title={isSpecial ? undefined : skill}
               >
-                {isEstimate ? t('estimateTitle', { skill }) : skill}
+                {facts ? sayDamageOwner(skill, facts, texts) : skill}
               </em>
             ) : facts?.unknownDamage ? (
               <em>{words.name('gems', facts.unknownDamage.skill)}</em>

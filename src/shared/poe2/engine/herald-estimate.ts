@@ -34,18 +34,21 @@ export type HeraldEstimate = {
   readonly stored: number | null
   readonly explosion: number | null
   readonly damagePerSecond: number | null
+  /** The damage on the screens is this one: the attack beside it does less. */
+  readonly isShown: boolean
 }
 
-/** "stored": what the skill gathers comes back as damage the engine does not count. "zero": the engine
- *  has no number for the skill. */
+/** "stored": the number is only of the hit: what the skill gathers comes back as damage the engine does
+ *  not count. "zero": the engine has no number for the skill. */
 export type UnknownDamage = 'stored' | 'zero'
 
 /** What the app adds to the damage the engine gives. */
 export type DamageFacts = {
-  /** The damage is this estimate, and not the engine's. */
+  /** The explosion the engine does not count: in place of the damage, or beside it. */
   readonly herald?: HeraldEstimate
-  /** Why there is no damage. */
+  /** What the damage leaves out, and of which skill. */
   readonly unknown?: UnknownDamage
+  readonly unknownSkill?: string
 }
 
 export type ChaosFact = {

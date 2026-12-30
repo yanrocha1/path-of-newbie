@@ -37,7 +37,9 @@ export function numbersOf(
   const isDamage: PlayingNumber['is'] | null = facts?.estimate
     ? 'estimate'
     : beyond
-      ? 'beyond'
+      ? stats.damage === undefined
+        ? 'beyond'
+        : 'part'
       : null
   const isShort = (target: CheckTarget): boolean =>
     notices?.some(({ targets }) => targets.includes(target)) ?? false

@@ -36,7 +36,8 @@ export function BuildScreen({ onSetup }: ScreenProps): React.JSX.Element {
   const character = useShownCharacter()
   const gear = useGearView()
   const plan = usePlannerPlan()
-  const herald = useNumbersOf(gear).character?.facts?.estimate
+  const facts = useNumbersOf(gear).character?.facts
+  const herald = facts?.estimate ?? facts?.beside
   // Below what is seen on opening: drawn right after it, so the tab does not wait for both.
   const isRestIn = useDeferredValue(true, false)
   return (

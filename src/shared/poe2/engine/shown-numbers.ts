@@ -28,18 +28,25 @@ export function shownDamageSkill(stats: Poe2CalculatedStats): DamageSkill | unde
   return combinedDps || totalDps ? stats.phase.mainSkill || undefined : undefined
 }
 
-/** Why the damage has no number, when the engine is what cannot give one. */
+/** What the engine cannot count of the damage: a part of it, or all. */
 export const unknownDamageOf = ({ offence }: Poe2CalculatedStats): UnknownDamage | null =>
-  offence.fullDps || offence.combinedDps || offence.totalDps ? null : (offence.unknown ?? null)
+  offence.unknown === 'zero' && (offence.fullDps || offence.combinedDps || offence.totalDps)
+    ? null
+    : (offence.unknown ?? null)
 
 /** The estimate the shown damage is; null when it is the engine's own number. */
 export const shownEstimate = ({ offence }: Poe2CalculatedStats): HeraldEstimate | null =>
-  offence.herald && !offence.fullDps ? offence.herald : null
+  offence.herald?.isShown ? offence.herald : null
+
+/** The explosion that does less than the attack, and is in no number. */
+export const estimateBeside = ({ offence }: Poe2CalculatedStats): HeraldEstimate | null =>
+  offence.herald && !offence.herald.isShown ? offence.herald : null
 
 /** What the screens say in words beside the numbers. */
 export type NumberFacts = {
   readonly chaosImmune: boolean
   readonly estimate: HeraldEstimate | null
+  readonly beside: HeraldEstimate | null
   readonly unknownDamage: { readonly why: UnknownDamage; readonly skill: string } | null
 }
 
@@ -48,7 +55,8 @@ export function numberFacts(stats: Poe2CalculatedStats): NumberFacts {
   return {
     chaosImmune: stats.chaosImmune === true,
     estimate: shownEstimate(stats),
-    unknownDamage: why && { why, skill: stats.phase.mainSkill }
+    beside: estimateBeside(stats),
+    unknownDamage: why && { why, skill: stats.offence.unknownSkill ?? stats.phase.mainSkill }
   }
 }
 

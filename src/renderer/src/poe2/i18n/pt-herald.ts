@@ -4,6 +4,9 @@ export const ptHerald = {
   chaosImmuneWhy: 'Com Chaos Inoculation, dano de caos não faz nada em você.',
   estimate: 'estimativa',
   estimateTitle: '{skill}, estimativa',
+  partTitle: '{skill}, só uma parte',
+  heraldBeside: '{skill}, estimativa: {damage} por segundo, fora do dano mostrado',
+  heraldBesideWhy: 'O dano mostrado é o do ataque, que é maior. O app não soma os dois.',
   heraldLine: '{skill}, estimativa: uma explosão a cada {cycle} s, {hits} acertos por segundo',
   heraldHits:
     'Cada acerto de {source} põe {each} de Decay: {decay} da gema no nível {level}, vezes {increased} de aumento.',
@@ -12,7 +15,7 @@ export const ptHerald = {
   heraldExplosion:
     'A explosão dá {explosion} de dano de caos: {stored} de Decay, vezes {scale}. O dano por segundo é ela dividida pelos {cycle} s.',
   heraldMissing:
-    'Não entram na conta: os acertos do próprio ataque, dano fixo dos itens, outros inimigos na explosão, a explosão de quem morre e o Decay que sobra. Conta não conferida no jogo.',
+    "Não entram na conta: os acertos do próprio ataque, dano fixo dos itens, outros inimigos na explosão, a explosão de quem morre, o Decay que sobra e um limite de Decay no inimigo, que os dados não dizem. Num inimigo vivo, a explosão só vem quando você usa Dreamer's Wrath; sem ele, só quando o ataque mata. Conta não conferida no jogo.",
   heraldCycle: 'Segundos entre explosões',
   heraldHitsField: 'Acertos por segundo',
   heraldStart:
@@ -25,7 +28,7 @@ export const ptHerald = {
   damageCannot: 'O app não sabe calcular',
   damageCannotOf: 'O app não sabe calcular o dano de {skill}.',
   damageStored:
-    '{skill} junta algo e devolve como dano. O motor só conta a parte que junta, então o app não mostra número.',
+    '{skill} junta algo e devolve como dano. O motor só conta o acerto dela; o que volta como dano o app não sabe calcular.',
   damageZero: 'O motor não tem número de dano para {skill}.',
   numbersEstimate: 'O dano de {skill} é uma estimativa do app, não conferida no jogo.'
 }

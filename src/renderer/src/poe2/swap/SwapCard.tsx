@@ -95,7 +95,11 @@ type NumberRow = {
   readonly changes: boolean
 }
 
-const OF_DAMAGE = { estimate: 'numbersEstimate', unknown: 'damageCannotOf' } as const
+const OF_DAMAGE = {
+  estimate: 'numbersEstimate',
+  part: 'damageStored',
+  unknown: 'damageCannotOf'
+} as const
 
 /** Damage, effective life and whatever changes are in sight; what stays the same is a click away. */
 function Numbers({ card }: { card: Card }): React.JSX.Element {
@@ -137,7 +141,7 @@ function Numbers({ card }: { card: Card }): React.JSX.Element {
       <p>{t('swapOfBuild')}</p>
       {row('damage', damageLabel(card))}
       {/* Only part of the damage: hidden, it would be taken for all of it. */}
-      {about === null ? (
+      {about === null || damage.is ? (
         <p>
           {t(damage.is ? OF_DAMAGE[damage.is] : 'swapOfSkill', {
             skill: words.name('gems', damage.skill)

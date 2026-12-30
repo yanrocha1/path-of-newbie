@@ -33,7 +33,7 @@ const END = '[end of numbers]'
 const SHOWN = 'the player sees this table'
 const NOT_INFORMED = 'not informed'
 const ESTIMATE = 'damage is an estimate of the app'
-const NO_DAMAGE = 'the app cannot calculate this damage'
+const NO_DAMAGE = 'damage the app cannot calculate whole'
 const LONGEST_NAME = 80
 export const MOST_OPTIONS = 4
 

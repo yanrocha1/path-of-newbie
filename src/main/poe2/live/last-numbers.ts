@@ -113,6 +113,7 @@ const isHerald = (raw: unknown): boolean =>
   (hasNumbers(raw, HERALD_NUMBERS) &&
     [raw.name, raw.source].every(isText) &&
     [raw.level, raw.decay, raw.increased, raw.decayPerHit, raw.scale, raw.rest].every(isNumber) &&
+    isOneOf(raw.isShown, true, false) &&
     [raw.hitSet, raw.explosionSet].every((set) => isOneOf(set, 1, 2)))
 
 function isStats(raw: unknown): boolean {
@@ -135,6 +136,7 @@ function isStats(raw: unknown): boolean {
     ) &&
     isHerald(offence.herald) &&
     isOneOf(offence.unknown, undefined, 'stored', 'zero') &&
+    (offence.unknownSkill === undefined || isText(offence.unknownSkill)) &&
     isOneOf(raw.chaosImmune, undefined, true) &&
     isUnrecognised(raw.unrecognised)
   )

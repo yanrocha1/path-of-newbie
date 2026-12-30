@@ -56,6 +56,7 @@ export const ptPrices = {
   whySetApart: 'Tem algo que a busca não compara',
   alikeLines: 'Parecido em {in} de {of} linhas',
   alikeLacks: 'o seu também tem: {what}',
+  overLacksMany: 'Falta comparar {n} coisas: {what}',
   overLacks: 'Falta comparar: {what}',
   alikeMore: '{what} e mais {n}',
   alikeClosestOne: 'Os mais parecidos pedem {high}',

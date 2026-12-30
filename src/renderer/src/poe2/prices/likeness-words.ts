@@ -27,9 +27,17 @@ export function sayAlikeShort(worth: CopiedWorth, texts: Poe2Texts): readonly st
     return []
   }
   const asked = worth.atLeast ? sayClosest(worth, texts) : null
-  // Under the other one, one name and how many more there are is what fits.
-  const what = worth.atLeast ? sayLacks(worth.lacks ?? [], texts, asked ? 1 : 2) : ''
-  const said = [asked, what ? texts.t('overLacks', { what }) : null]
+  const lacks = worth.atLeast ? (worth.lacks ?? []) : []
+  // How many goes first: a long name is cut at its end.
+  const named = lacks.slice(0, asked ? 1 : 2)
+  const what = sayLacks(named, texts)
+  const isMore = lacks.length > named.length
+  const said = [
+    asked,
+    what
+      ? texts.t(isMore ? 'overLacksMany' : 'overLacks', { what, n: texts.n(lacks.length) })
+      : null
+  ]
   const lines = said.filter((line) => line !== null)
   return lines.length > 0 ? lines : [sayAlike(worth, texts)].filter((line) => line !== null)
 }

@@ -46,3 +46,14 @@ it('says in the app and over the game what a few that have it ask, in their own 
   ])
   expect(sayLikeness(asked, pt)).toContain('Os mais parecidos pedem de 0,86 a 1 Divine')
 })
+
+it('over the game says how many are missing before a name that may be cut', () => {
+  const long = { is: 'line', text: '38% increased Energy Shield Recharge Rate' } as const
+  const many = { ...worth, lacks: [long, { is: 'fractured' }, { is: 'sockets' }] } as const
+  const asked = { ...many, closest: { low: 6, high: 7 } }
+  expect(sayAlikeShort(asked, textsIn('pt'))[1]).toBe(`Falta comparar 3 coisas: ${long.text}`)
+  expect(sayAlikeShort(asked, textsIn('en'))[1]).toBe(`3 things not compared: ${long.text}`)
+  expect(sayAlikeShort(many, textsIn('pt'))).toEqual([
+    `Falta comparar 3 coisas: ${long.text}, linha fraturada`
+  ])
+})

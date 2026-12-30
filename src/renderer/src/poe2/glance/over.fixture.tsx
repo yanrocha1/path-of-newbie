@@ -245,9 +245,22 @@ const FROM_LINE: CopiedWorth = {
   ...FROM,
   lacks: [{ is: 'line', text: '56% reduced Ignite Duration on you' }, { is: 'sockets' }]
 }
+const FROM_LONG: CopiedWorth = {
+  ...FROM,
+  lacks: [
+    {
+      is: 'line',
+      text: "41% increased Lightning Damage if you've collected an Elemental Infusion Recently"
+    },
+    { is: 'sanctified' },
+    { is: 'sockets' }
+  ]
+}
 export const fromDark = overTheGame(worth(WORSE, FROM), 'dark')
 export const fromEnglish = overTheGame(worth(WORSE, FROM), 'dark', 'en')
 export const fromLineLight = overTheGame(worth(BETTER, FROM_LINE), 'light')
+export const fromLongDark = overTheGame(worth(WORSE, FROM_LONG), 'dark')
+export const fromLongEnglish = overTheGame(worth(WORSE, FROM_LONG), 'dark', 'en')
 export const fromLongestDark = overTheGame(worth(LONGEST, FROM_LINE), 'dark')
 export const fromLongestEnglish = overTheGame(worth(LONGEST, FROM_LINE), 'dark', 'en')
 export const worthNoneDark = overTheGame(worth(BETTER, { is: 'none', search }), 'dark')

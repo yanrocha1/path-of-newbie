@@ -56,6 +56,7 @@ export const enPrices: typeof ptPrices = {
   whySetApart: 'It has something the search cannot compare',
   alikeLines: 'Alike in {in} of {of} lines',
   alikeLacks: 'yours also has: {what}',
+  overLacksMany: '{n} things not compared: {what}',
   overLacks: 'Not compared: {what}',
   alikeMore: '{what} and {n} more',
   alikeClosestOne: 'The most alike ask {high}',

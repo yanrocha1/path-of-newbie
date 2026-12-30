@@ -1,6 +1,6 @@
 # Contagem
 
-Responde três perguntas do dono: quantos baixaram, quantos usam por dia, semana e mês, e quantos estão com o app aberto agora. É um Cloudflare Worker pequeno, fora do pacote do app e separado do `relatos`. **Ainda não foi publicado**: enquanto `src/shared/poe2/count/count-address.json` estiver vazio, o app não manda nada e não mostra nada sobre isso.
+Responde três perguntas do dono: quantos baixaram, quantos usam por dia, semana e mês, e quantos estão com o app aberto agora. É um Cloudflare Worker pequeno, fora do pacote do app e separado do `relatos`. No ar desde 30/12/2026, e o app conta a partir da 0.13. Com `src/shared/poe2/count/count-address.json` vazio, o app não manda nada e não mostra nada sobre isso.
 
 | Arquivo                    | O que é                                                              |
 | -------------------------- | -------------------------------------------------------------------- |
@@ -98,5 +98,5 @@ Não tem volta. Dentro da pasta `contagem`:
 
 ## O que falta provar
 
-- Rodou no simulador da Cloudflare, neste projeto, e nos testes. **Nada foi publicado**, então falta ver no ar: a criação do KV sozinha na primeira publicação, a limpeza das 2h e o gasto real de linhas.
+- Publicado em 30/12/2026: o KV foi criado sozinho, os números começaram em zero e os pedidos errados foram recusados. Falta ver no ar a limpeza das 2h e o gasto real de linhas.
 - O armazém apaga sozinho no prazo pedido, segundo a Cloudflare. Pode demorar um pouco além dele; por isso o prazo é de 30 dias, e a promessa, de 35.

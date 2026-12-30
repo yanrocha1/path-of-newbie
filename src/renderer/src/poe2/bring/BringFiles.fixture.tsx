@@ -3,7 +3,7 @@ import type { PartFacts } from '../../../../shared/poe2/build'
 import type { defineFixture } from '../../component-fixtures/component-fixture'
 import { trayTakes } from './bring-parts'
 import { useBring } from './bring-state'
-import { startBring } from './bring-store'
+import { bringFiles, startBring } from './bring-store'
 import { APPROVED_PAGE, type Of, facts, scene } from './bring-story.fixture-data'
 
 /** The same with no guide beside: files the person dropped, and one of each thing that may be wrong. */
@@ -74,6 +74,31 @@ export const sevenPhases = scene({
     await trayTakes({ ids: seven.map(({ id }) => id), out: [] })
   }
 })
+/** The last file stops a little before the end. */
+const short = seven.slice(0, 6).map((one, at) => (at === 5 ? { ...one, lastLevel: 90 } : one))
+export const stopsShort = scene({
+  tab: 'build',
+  withoutAi: true,
+  came: short,
+  run: async () => {
+    startBring()
+    await trayTakes({ ids: short.map(({ id }) => id), out: [] })
+  }
+})
+/** Two saved pages at once, and the first has one link. */
+const pages = (language: Of): ReturnType<typeof defineFixture> =>
+  scene({
+    tab: 'build',
+    language,
+    withoutAi: true,
+    run: async () => {
+      startBring()
+      const page = '<h2>Voidbound Lich</h2>https://pobb.in/Invented1 '
+      await bringFiles(['lich.html', 'titan.html'].map((name) => new File([page], name)))
+    }
+  })
+export const twoPages = pages('pt')
+export const twoPagesEnglish = pages('en')
 /** Before any file, with the steps to get them. */
 const empty = { tab: 'build', withoutAi: true, run: () => startBring() } as const
 export const noFiles = scene(empty)

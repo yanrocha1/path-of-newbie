@@ -47,7 +47,7 @@ export type OrderedPart<T extends PartFacts = PartFacts> = T & {
 export const MOST_PARTS = 10
 export const LAST_LEVEL = 100
 /** From here on a guide has little left to add. */
-const NEAR_THE_END = 85
+export const NEAR_THE_END = 85
 /** Nobody changes to a phase to leave it right after. */
 const SHORTEST = 4
 

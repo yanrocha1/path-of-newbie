@@ -301,13 +301,13 @@ export class Poe2BuildStore {
     return this.save(await this.reader.file(filePath))
   }
 
-  /** `from`: the site and the page whose own button gave the file. */
+  /** `site` and `guide`: the site and the page whose own button gave the file. */
   async importText(
     text: string,
     fileName: string,
-    from: { readonly site?: string; readonly guide?: string } = {}
+    { guide, ...by }: Pick<Bringing, 'site' | 'into'> & { readonly guide?: string } = {}
   ): Promise<Poe2Build> {
-    return this.save(await this.reader.text(text, fileName, from.guide), { site: from.site })
+    return this.save(await this.reader.text(text, fileName, guide), by)
   }
 
   /** Several files of a guide as one build: in the place of a kept one, or beside the others. Those in

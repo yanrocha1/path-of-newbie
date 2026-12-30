@@ -45,6 +45,9 @@ export const ptBring = {
   bringPageNone:
     'Li a página salva e não achei a build nela. Procure no guia um botão de exportar, ou um link do pobb.in para colar aqui.',
   bringPageMany: 'Achei {n} builds nesta página. Qual você quer jogar?',
+  bringPageOne:
+    'Achei 1 build nesta página, num link do {site}. Aperte para eu buscar na internet.',
+  bringPagesFirst: 'Das páginas salvas, só a primeira contou: {name}.',
   bringPageUnnamed: 'Build {n} da página',
   bringPageLarge:
     'Esse arquivo é grande demais para ser uma página de guia. Veja se é o arquivo certo.',

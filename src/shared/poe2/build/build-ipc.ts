@@ -193,7 +193,8 @@ export type Poe2BuildApi = {
   listFound: () => Promise<readonly Poe2FoundBuild[]>
   importFound: (id: string) => Promise<Poe2BuildImportResult>
   listBrought: () => Promise<readonly Poe2BroughtBuild[]>
-  importBrought: (id: string) => Promise<Poe2BuildImportResult>
+  /** `beside`: the person said it is another build, and it takes the place of none. */
+  importBrought: (id: string, beside?: boolean) => Promise<Poe2BuildImportResult>
   keepFiles: (files: readonly DroppedFile[]) => Promise<KeptFiles>
   /** `ids` are of `listFound`. */
   keepFound: (ids: readonly string[]) => Promise<KeptFiles>

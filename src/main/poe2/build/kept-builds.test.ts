@@ -43,6 +43,7 @@ it('updates a build brought again, keeping its identity, stage and place', async
   const stage = { itemSetId: '1', skillSetId: '1', weaponSet: 1, treeIndex: 2 } as const
   await store.edits.keepStage(source.importedAt, stage)
   await store.importText(HUNTER, 'Hunter.xml')
+  expect((await store.importText(LICH, 'Lich.xml')).source.importedAt).toBe(source.importedAt)
   const again = await store.importText(xmlOf('Witch', 'Lich', 41), 'Lich.xml')
   expect(again.source.importedAt).toBe(source.importedAt)
   const kept = await open().listKept()
@@ -131,10 +132,16 @@ it('names the builds that came by a code, so one is told from the other', async 
   await store.importCode(withGem('Witch', 'Lich', 'Spark'))
   await store.importCode(withGem('Witch', 'Lich', 'Contagion'))
   await store.importCode(xmlOf('Mercenary', 'None', 3))
-  expect(await namesIn(store)).toEqual(['Mercenary', 'Lich · Contagion', 'Lich · Spark'])
+  await store.importCode(withGem('Huntress', 'Ritualist', 'Spectre: {0}'))
+  expect(await namesIn(store)).toEqual([
+    'Ritualist · Spectre',
+    'Mercenary',
+    'Lich · Contagion',
+    'Lich · Spark'
+  ])
   // The name the person gives stays theirs, and the origin still says it was a code.
-  const [, contagion] = await store.listKept()
+  const [, , contagion] = await store.listKept()
   await store.edits.rename(contagion!.id, 'Peste')
-  const [, renamed] = await open().listKept()
+  const [, , renamed] = await open().listKept()
   expect(renamed).toMatchObject({ label: 'Peste', origin: { kind: 'code' } })
 })

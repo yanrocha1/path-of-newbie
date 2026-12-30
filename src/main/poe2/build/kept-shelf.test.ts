@@ -60,7 +60,9 @@ it('a build taken out while the list is being read does not come back', async ()
 })
 
 it('a build brought again meanwhile stays as it came', async () => {
+  const [, witch] = await open().listKept()
   const { store, listing } = await whileListing()
+  await store.use(witch!.id)
   await store.importText(xmlOf('Witch', 41), 'Witch.xml')
   release()
   await listing

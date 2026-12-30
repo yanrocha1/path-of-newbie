@@ -250,8 +250,8 @@ export function importFoundBuild(id: string): Promise<boolean> {
 }
 
 /** Reads a build that a site's export button gave, by the id its list gave. */
-export function importBroughtBuild(id: string): Promise<boolean> {
-  return bring(() => window.api.poe2Build.importBrought(id))
+export function importBroughtBuild(id: string, beside = false): Promise<boolean> {
+  return bring(() => window.api.poe2Build.importBrought(id, beside))
 }
 
 /** Makes one build of the phases of a guide. A number is of accepted swaps it would lose: the person

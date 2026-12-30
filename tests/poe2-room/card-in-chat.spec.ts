@@ -19,6 +19,7 @@ const EMPTY = [
   'noValue',
   'sell'
 ].map((name) => `poe2/copied-item/card-in-chat:${name}`)
+const FITS = ['ring', 'adjusted', 'adjustedLarge', 'adjustedEnglish', 'noValue', 'sell']
 const TALKING = ['itemOne', 'itemMany', 'itemManyEnglish', 'bothMany'].map(
   (name) => `poe2/chat/RoomToRead:${name}`
 )
@@ -60,10 +61,14 @@ const measure = (page: Page) =>
       ),
       isNameCut: name.scrollHeight > name.clientHeight + 1 || name.scrollWidth > name.clientWidth,
       cardScrolls: slot.scrollHeight - slot.clientHeight,
-      wholeButtons: [...card.querySelectorAll('footer button')].every(
+      wholeButtons: [...card.querySelectorAll(':is(footer, .copied-adjust-foot) button')].every(
         (one) => one.getBoundingClientRect().bottom <= end && one.scrollWidth <= one.clientWidth
       ),
       read: found.clientHeight,
+      hidden: found.scrollHeight - found.clientHeight,
+      foot: [...card.querySelectorAll(':is(footer, .copied-adjust-foot) button')]
+        .filter((one) => one.checkVisibility())
+        .map((one) => one.textContent),
       outline: slot.matches(':focus-visible') ? getComputedStyle(slot).outlineStyle : 'not marked'
     }
   })
@@ -84,7 +89,18 @@ for (const id of [...EMPTY, ...TALKING]) {
       expect.soft(seen.wholeButtons, at).toBe(true)
       expect.soft(seen.read, at).toBeGreaterThan(120)
       expect.soft(seen.outline, at).toBe('none')
-      await page.locator('.app-notices [data-notice]:not([hidden]) footer button').last().focus()
+      // What gets better or worse is seen at once, in the usual window.
+      if (size.width >= 1440 && FITS.some((name) => id.endsWith(`:${name}`))) {
+        expect.soft(seen.hidden, at).toBe(0)
+      }
+      if (id.includes(':lines')) {
+        expect.soft(seen.foot, at).toEqual(['Buscar de novo'])
+      }
+      await page
+        .locator('.app-notices [data-notice]:not([hidden]) :is(footer, .copied-adjust-foot) button')
+        .filter({ visible: true })
+        .last()
+        .focus()
       const inside = await page.evaluate(
         () => getComputedStyle(document.activeElement!).outlineStyle
       )

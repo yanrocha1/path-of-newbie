@@ -1,4 +1,5 @@
-import { useEffect, useId, useState } from 'react'
+import { useCallback, useEffect, useId, useState } from 'react'
+import { createPortal } from 'react-dom'
 import type { CopiedAdjusting, CopiedItemCard } from '../../../../shared/poe2/copied-item'
 import { isAdjustable, type AdjustChoice, type AdjustLine } from '../../../../shared/poe2/trade'
 import type { Poe2Texts } from '../i18n/texts'
@@ -123,6 +124,11 @@ export function AdjustSearch(props: {
   const [rows, setRows] = useState<readonly Row[] | 'reading' | 'none'>('reading')
   const left = useLeft(now && 'until' in now ? now.until : null)
   const panel = useId()
+  const [inCard, setInCard] = useState<Element | null>(null)
+  const findCard = useCallback(
+    (own: HTMLElement | null) => setInCard(own?.closest('.copied-item') ?? null),
+    []
+  )
 
   async function read(): Promise<void> {
     setRows('reading')
@@ -174,7 +180,7 @@ export function AdjustSearch(props: {
     return null
   }
   return (
-    <section className="copied-adjust" aria-label={t('adjust')}>
+    <section ref={findCard} className="copied-adjust" aria-label={t('adjust')}>
       <div className="copied-adjust-acts">
         <Button
           symbol="find"
@@ -212,22 +218,30 @@ export function AdjustSearch(props: {
                   />
                 ))}
               </ul>
-              <div className="copied-adjust-acts">
-                {/* Above the button, or it could be out of sight in a low window. */}
-                <p role="status">{said}</p>
-                <Button
-                  waiting={isBusy}
-                  aria-disabled={isBusy || isHeld || wrong !== null || undefined}
-                  onClick={() =>
-                    !isBusy &&
-                    !isHeld &&
-                    wrong === null &&
-                    onSearch(choice.map(({ key, min }) => ({ key, min })))
-                  }
-                >
-                  {t('adjustSearch')}
-                </Button>
-              </div>
+              {/* At the foot of the card, always whole, while the lines scroll. */}
+              {inCard &&
+                createPortal(
+                  <div className="copied-adjust-foot">
+                    {' '}
+                    <div className="copied-adjust-acts">
+                      {/* Above the button, or it could be out of sight in a low window. */}
+                      <p role="status">{said}</p>
+                      <Button
+                        waiting={isBusy}
+                        aria-disabled={isBusy || isHeld || wrong !== null || undefined}
+                        onClick={() =>
+                          !isBusy &&
+                          !isHeld &&
+                          wrong === null &&
+                          onSearch(choice.map(({ key, min }) => ({ key, min })))
+                        }
+                      >
+                        {t('adjustSearch')}
+                      </Button>
+                    </div>
+                  </div>,
+                  inCard
+                )}
             </>
           ) : (
             <p role="status">{t(rows === 'none' ? 'adjustNoLines' : 'adjustReading')}</p>

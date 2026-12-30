@@ -30,12 +30,100 @@
 .poe2 .chat-column > .app-notices[data-fold='open'] .panel-notice {
   border-bottom: 0;
 }
-/* Low as the window may be, it starts with the answer, and all of it scrolls. */
+/* Its name and its buttons are always there, and only what is between them scrolls. */
 .poe2 .app-notices[data-fold='open'] .copied-item {
-  flex: none;
+  container: opened-item / inline-size;
+  /* Lower than this, its place scrolls too. */
+  min-height: 260px;
+}
+.poe2 .app-notices[data-fold='open'] .copied-name > :is(b, small) {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+/* What is cut by the scroll fades out, on the side where there is more. */
+@property --more-above {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0;
+}
+@property --more-below {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0;
+}
+@keyframes poe2-more-to-read {
+  0% {
+    --more-above: 0;
+    --more-below: calc(var(--poe2-unit) * 2.25);
+  }
+  10%,
+  90% {
+    --more-above: calc(var(--poe2-unit) * 2.25);
+    --more-below: calc(var(--poe2-unit) * 2.25);
+  }
+  100% {
+    --more-above: calc(var(--poe2-unit) * 2.25);
+    --more-below: 0;
+  }
 }
 .poe2 .app-notices[data-fold='open'] .copied-found {
-  overflow: visible;
+  /* use-losses-below.ts: what is in the fade does not count as read. */
+  scroll-padding-block: calc(var(--poe2-unit) * 2.25);
+  scrollbar-width: thin;
+  mask-image: linear-gradient(#0000, #000 var(--more-above) calc(100% - var(--more-below)), #0000);
+  animation: poe2-more-to-read linear both;
+  animation-timeline: scroll(self);
+}
+/* The name comes before the button to ask, which goes under it. */
+@container opened-item (max-width: 480px) {
+  .poe2 .app-notices[data-fold='open'] .copied-item > header {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    row-gap: var(--poe2-space-1);
+  }
+  .poe2 .app-notices[data-fold='open'] .copied-item > header > .copied-image {
+    grid-row: 1 / span 2;
+    align-self: start;
+  }
+  .poe2 .app-notices[data-fold='open'] .copied-item > header > .copied-close {
+    grid-area: 1 / 3;
+  }
+  .poe2 .app-notices[data-fold='open'] .copied-item > header > .copied-ask {
+    grid-area: 2 / 2;
+    justify-self: start;
+  }
+  .poe2 .app-notices[data-fold='open'] .copied-item > footer p + button {
+    flex: 1 1 auto;
+  }
+}
+/* Side by side, the two main buttons leave their place to what is read. */
+@media (max-height: 700px) {
+  .poe2 .app-notices[data-fold='open'] .copied-item > footer > button {
+    padding-inline: var(--poe2-space-1);
+
+    > span:not(.short) {
+      display: none;
+    }
+    > .short {
+      display: inline;
+    }
+  }
+}
+/* There they fit side by side too, and the answer fits without the scroll. */
+@container opened-item (320px <= width <= 480px) {
+  .poe2 .app-notices[data-fold='open'] .copied-item > footer > button {
+    padding-inline: var(--poe2-space-1);
+
+    > span:not(.short) {
+      display: none;
+    }
+    > .short {
+      display: inline;
+    }
+  }
 }
 .poe2 .fold-notice,
 .poe2 .notice-line {

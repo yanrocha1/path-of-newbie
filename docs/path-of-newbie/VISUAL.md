@@ -248,6 +248,7 @@ export const minhaTela = defineFixture({
 - Sem título para o que já se entende olhando, e sem borda dentro de borda.
 - Aviso é uma linha. A lista abre com um clique, e o app lembra se ela ficou aberta.
 - **A conversa vem primeiro na coluna dela.** O que o app diz em cima das mensagens (item copiado, perguntas, versão nova) fica em até um terço do espaço; com mensagens na tela, vira uma linha. O resto abre com um clique por cima das mensagens, sem mover nenhuma. A conta está só em `shell/use-room-to-read.ts`, e `tests/poe2-room/room-to-read.spec.ts` mede a altura numa janela de verdade.
+- **O item aberto na conversa** mostra sempre o nome e os botões do pé; só o meio rola, e o corte some aos poucos. Com pouca largura, Perguntar fica embaixo do nome, e nome comprido usa duas linhas. A moldura de foco é só do botão, nunca do quadro. `tests/poe2-room/card-in-chat.spec.ts` mede isso. ![Antes e depois](visual/cartao-na-conversa/linhas-escolhidas-1440.webp)
 
 - **Arte da classe** (`art/ClassArt.tsx`): inteira, à direita. Com pouco espaço ela diminui e vai para a direita: o título nunca encosta na figura, e o rosto fica à vista também com a conversa aberta. As 37 pinturas (`assets/classes`) têm a mesma composição: metade esquerda escura, rosto e arma à direita.
 - **Símbolo da classe** (`ClassSymbol`): para lugares pequenos, na cor do texto ao lado, com o nome escrito junto.

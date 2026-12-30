@@ -41,10 +41,19 @@ function resumo(medida) {
     'Ctrl+C até a resposta (ms)',
     meio(medida.copias.map(({ respostaMs }) => respostaMs))
   ])
+  linhas.push([
+    'Processador por item copiado (ms)',
+    medida.cpuDasCopias ? soma(medida.cpuDasCopias, ({ valor }) => valor) : null
+  ])
   return linhas
 }
 
 const gastoTotal = ({ fundo }) => soma(fundo.cpuPorCento, ({ valor }) => valor)
+const porQuem = (gastos) =>
+  gastos
+    .filter(({ valor }) => valor >= 0.05)
+    .map(({ papel, valor }) => `${papel} ${curto(valor)}`)
+    .join(', ')
 
 export function mostrar(medida) {
   const papeis = [
@@ -78,10 +87,8 @@ export function mostrar(medida) {
       .filter(([nome]) => nome.endsWith('(ms)'))
       .map(([nome, valor]) => linha(nome.slice(0, -' (ms)'.length), inteiro(valor))),
     '',
-    `Processador em segundo plano: ${curto(gastoTotal(medida))}% de um núcleo (${medida.fundo.cpuPorCento
-      .filter(({ valor }) => valor >= 0.05)
-      .map(({ papel, valor }) => `${papel} ${curto(valor)}`)
-      .join(', ')})`
+    `Processador por item copiado, em ms: ${porQuem(medida.cpuDasCopias ?? [])}`,
+    `Processador em segundo plano: ${curto(gastoTotal(medida))}% de um núcleo (${porQuem(medida.fundo.cpuPorCento)})`
   ]
   if (!medida.fundo.escondida) {
     partes.push('A janela NÃO ficou escondida: a medida em segundo plano não vale.')

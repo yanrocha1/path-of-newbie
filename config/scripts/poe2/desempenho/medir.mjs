@@ -99,6 +99,15 @@ const NA_TELA = `
   const abas = () => [...document.querySelectorAll('.shell-top nav button, .shell-top [data-tab]')]
 `
 
+/** O processador que cada processo gastou entre as duas leituras, repartido por `partes`. */
+function gasto(antes, depois, partes) {
+  const era = new Map(antes.map(({ pid, cpuMs }) => [pid, cpuMs]))
+  return depois.map(({ pid, papel, cpuMs }) => ({
+    papel,
+    valor: (cpuMs - (era.get(pid) ?? 0)) / partes
+  }))
+}
+
 async function medir() {
   const perfil = spawnSync(
     process.execPath,
@@ -142,7 +151,9 @@ async function medir() {
     await ler('parado, na Jogando')
 
     const trocas = await trocarAbas(naJanela, ler)
+    const antesDeCopiar = await sistema.processos(app.pid)
     const copias = await copiarItens(naJanela)
+    const cpuDasCopias = gasto(antesDeCopiar, await sistema.processos(app.pid), COPIAS)
     await ler(`depois de ${COPIAS} cópias`)
     await naJanela.command('HeapProfiler.collectGarbage')
     await ler('depois de limpar a memória da tela')
@@ -155,7 +166,6 @@ async function medir() {
     await espera(fundoMs)
     const durou = Date.now() - inicio
     const depois = await ler(`em segundo plano por ${opcao('fundo') ?? '0,2'} min`)
-    const gasto = new Map(antes.map(({ pid, cpuMs }) => [pid, cpuMs]))
     return {
       versao: JSON.parse(readFileSync(join(RAIZ, 'src/shared/poe2/app-identity.json'), 'utf8'))
         .version,
@@ -168,13 +178,12 @@ async function medir() {
       leituras,
       trocas,
       copias,
+      // Milissegundos de processador por item copiado.
+      cpuDasCopias,
       fundo: {
         escondida,
         // De um núcleo só: 100 é um núcleo inteiro ocupado.
-        cpuPorCento: depois.map(({ pid, papel, cpuMs }) => ({
-          papel,
-          valor: ((cpuMs - (gasto.get(pid) ?? 0)) / durou) * 100
-        }))
+        cpuPorCento: gasto(antes, depois, durou / 100)
       }
     }
   } finally {

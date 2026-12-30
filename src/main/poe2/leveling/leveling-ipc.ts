@@ -3,6 +3,7 @@ import { isStepId, NOBODY, POE2_LEVELING_CHANNELS } from '../../../shared/poe2/l
 import { sendToTrustedUIRenderer } from '../../ipc/ui'
 import { assertAppRenderer, withoutPlaces } from '../build/build-ipc-guards'
 import type { Poe2BuildStore } from '../build/build-store'
+import { CompactTreeReader } from '../engine/compact-tree-reader'
 import { getPobEngineResourcePaths } from '../engine/pob-engine-paths'
 import type { LiveDesk } from '../live/live-desk-type'
 import { loadPassivePoints, type PassivePoints } from '../live/passive-points'
@@ -21,7 +22,8 @@ export function registerPoe2Leveling(
   store: Poe2BuildStore,
   live: { readonly desk: Pick<LiveDesk, 'state'>; readonly onState: (listener: () => void) => void }
 ): LevelingDesk {
-  const { pobRoot } = getPobEngineResourcePaths()
+  const { pobRoot, treesDir } = getPobEngineResourcePaths()
+  const trees = new CompactTreeReader(treesDir)
   const played = playedReader(store, live.desk.state)
   let loading: Promise<PassivePoints | null> | undefined
   const points = (): Promise<PassivePoints | null> =>
@@ -42,6 +44,7 @@ export function registerPoe2Leveling(
     },
     files: levelingFiles(),
     game: guideGameReader(pobRoot),
+    tree: (version) => trees.read(version),
     person,
     owner,
     changed
@@ -83,6 +86,9 @@ export function registerPoe2Leveling(
     isStepId(step) && (option === null || isStepId(option))
       ? withoutPlaces(() => desk.choose(step, option))
       : refused()
+  )
+  handle(POE2_LEVELING_CHANNELS.useOwn, async (own) =>
+    typeof own === 'boolean' ? withoutPlaces(() => desk.useOwn(own)) : refused()
   )
   handle(POE2_LEVELING_CHANNELS.readCampaign, () => withoutPlaces(desk.said))
   handle(POE2_LEVELING_CHANNELS.sayCampaign, async (answer, whose) =>

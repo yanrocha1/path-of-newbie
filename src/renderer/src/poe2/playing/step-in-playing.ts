@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type RefObject } from 'react'
-import type { LevelingPlan, LevelingStep } from '../../../../shared/poe2/leveling'
+import { nextIn, type LevelingPlan, type LevelingStep } from '../../../../shared/poe2/leveling'
 import type { PlayingView } from '../../../../shared/poe2/windows/playing'
 import { readRoad, type PlayingRoad } from '../../../../shared/poe2/windows/playing-road'
 import { useText } from '../i18n/use-text'
@@ -44,7 +44,10 @@ export function stepWithoutPoint(plan: LevelingPlan): LevelingStep | null {
     .filter(({ id }) => id >= plan.now)
     .flatMap(({ steps }) => steps.filter((step) => !isDone(step) && !onlySpends(step)))
   return (
-    ahead.find(({ act }) => act === plan.now) ??
+    nextIn(
+      ahead.filter(({ act }) => act === plan.now),
+      plan.level
+    ) ??
     stepOf(plan, plan.left[0] ?? null) ??
     ahead[0] ??
     null

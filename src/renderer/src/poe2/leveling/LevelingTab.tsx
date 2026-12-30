@@ -81,6 +81,12 @@ function Way({ plan }: { plan: LevelingPlan }): React.JSX.Element {
         words.step(one).why ?? words.note(one).how ?? (one.kind === 'bonus' ? one.choice : null)
     ) ?? false
   const left = plan.left.flatMap((id) => stepOf(plan, id) ?? [])
+  const at = act?.steps.findIndex(({ id }) => id === plan.next) ?? -1
+  const isPassed = (one: LevelingStep): boolean => (act?.steps.indexOf(one) ?? at) < at
+  const actName = (id: LevelingAct['id']): string =>
+    plan.nowFrom === 'level' && id === plan.now
+      ? t('levelByLevel', { act: words.act(id) })
+      : words.act(id)
   const stateOf = (one: LevelingStep): string =>
     t(
       one.state === 'seen'
@@ -89,14 +95,14 @@ function Way({ plan }: { plan: LevelingPlan }): React.JSX.Element {
           ? 'levelDone'
           : one === next
             ? 'levelNext'
-            : one.act < home
+            : one.act < home || isPassed(one)
               ? 'levelMissing'
               : 'levelAhead'
     )
   const above = step
-    ? `${words.act(step.act)}, ${stateOf(step).toLocaleLowerCase()}`
+    ? `${actName(step.act)}, ${stateOf(step).toLocaleLowerCase()}`
     : isHere
-      ? words.act(shown)
+      ? actName(shown)
       : t(act?.state === 'done' ? 'levelBehind' : 'levelAhead')
   const [all, done] = emberOf(t('levelAllDone'))
   const beside = (

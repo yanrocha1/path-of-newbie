@@ -1,17 +1,29 @@
 import type { Poe2Build } from '../build'
-import { officialBase, officialGem, officialUnique } from '../build/game-names'
 import { ownSetOf, phasesOf, type BuildPhase } from '../build/phases'
 import { fileSlot, treeIn } from '../build/build-view'
 import { reachOfSource } from '../build/build-parts'
-import { ITEM_SLOTS, type ItemSlot } from '../highlight-targets'
-import { askedAt, FAMILY, type AskedAt, type GemLevels } from '../live/level-news'
-import { pointsOf } from '../live/way-ahead'
+import type { ItemSlot } from '../highlight-targets'
+import { askedAt, type AskedAt, type GemLevels } from '../live/level-news'
+import { pointsHeld, pointsOf } from '../live/way-ahead'
 import { hasSets } from '../live/weapon-sets'
+import type { Poe2CompactTree } from '../tree'
+import { classNameId } from '../class-names'
 import { actOf, LAST_LEVEL, span } from './act-levels'
+import { readyBefore } from './before-guide'
 import { CAMPAIGN, REWARD_NODES } from './campaign-table'
 import { guidePoints, type TreeStage } from './guide-points'
-import { ENDGAME_ACT, LEVELING_ACTS, type LevelingActId, type LevelingText } from './leveling-types'
-import { lookForOf } from './look-for'
+import { LEVELING_ACTS, type LevelingActId, type LevelingText } from './leveling-types'
+import {
+  everyPlace,
+  leavesFor,
+  levelOf,
+  piecesOf,
+  sameName,
+  withoutWords,
+  type Piece
+} from './guide-pieces'
+import { skillsIn } from './guide-skills'
+import { withToward } from './points-toward'
 
 export type ActGem = {
   readonly gem: string
@@ -40,6 +52,8 @@ export type ActPoints = {
   readonly back: number
   readonly level: number | null
   readonly why: LevelingText | null
+  /** The named points they lead to, the nearest first. */
+  readonly toward?: readonly { readonly id: number; readonly name: string }[]
   /** When the tree changes for another: the points that go out, and those that come in. */
   readonly turn?: { readonly gone: readonly number[]; readonly came: readonly number[] }
 }
@@ -49,6 +63,8 @@ export type BuildAct = {
   readonly skills: readonly ActSkill[] | null
   readonly pieces: readonly ActPiece[] | null
   readonly points: readonly ActPoints[] | null
+  /** Before the guide begins: what of its first stage the game already lets one use. */
+  readonly ready?: { readonly gems: readonly ActGem[]; readonly pieces: readonly ActPiece[] }
 }
 export type BuildActs = Readonly<Record<LevelingActId, BuildAct>>
 
@@ -57,11 +73,12 @@ export type GameOfGuide = {
   readonly baseLevel: (base: string) => number | null
   /** One nobody spends a point of the levels on: a class's beginning or an ascendancy's. */
   readonly isFree: (point: number) => boolean
+  /** The drawing of the build's tree; without it no point has a name. */
+  readonly tree?: Poe2CompactTree | null
 }
 
 const NOTHING: BuildAct = { skills: null, pieces: null, points: null }
 const ENDGAME_LEVEL = CAMPAIGN.acts.at(-1)?.from ?? 65
-const FLASKS: readonly ItemSlot[] = ['lifeFlask', 'manaFlask']
 
 type Stage = BuildPhase & { readonly level: number }
 
@@ -80,180 +97,51 @@ function stagesOf(build: Poe2Build): readonly Stage[] {
   ]
 }
 
-function skillsIn(
-  act: LevelingActId,
-  first: number,
-  last: number,
-  at: (level: number) => AskedAt
-): readonly ActSkill[] | null {
-  const { from, end } = span(act)
-  if (first > end || from > last) {
-    return null
+/** A build whose stages have no levels is one stage: of the level its only file says, else its end. */
+function onlyStage(build: Poe2Build): Stage {
+  const { sets, source } = build
+  const [part, ...others] = source.kind === 'planner' ? (source.parts ?? []) : []
+  const isSaid = part !== undefined && others.length === 0 && part.by !== 'points'
+  const weaponSet = sets.items.find(({ id }) => id === sets.activeItemSetId)?.weaponSet
+  return {
+    key: String(sets.activeTreeIndex),
+    level: isSaid ? part.level : ENDGAME_LEVEL,
+    until: null,
+    lastLevel: null,
+    final: !isSaid,
+    title: '',
+    selection: {
+      itemSetId: sets.activeItemSetId,
+      weaponSet: weaponSet === 2 ? 2 : 1,
+      skillSetId: sets.activeSkillSetId,
+      treeIndex: sets.activeTreeIndex
+    },
+    configSetId: sets.activeConfigSetId
   }
-  const begin = Math.max(from, first)
-  const stop = Math.min(end, last)
-  const seen = new Map<string, ActGem>()
-  let before: AskedAt['skills'] = begin > first ? at(begin - 1).skills : new Map()
-  for (let level = begin; level <= stop; level += 1) {
-    const now = at(level).skills
-    for (const [skill, { supports }] of now) {
-      const had = before.get(skill)
-      if (!had && !seen.has(skill)) {
-        seen.set(skill, { gem: skill, level, instead: null, why: null })
-      }
-      const left = [...(had?.supports ?? [])].filter((one) => !supports.has(one))
-      for (const gem of supports) {
-        const key = `${skill}\n${gem}`
-        if (!had?.supports.has(gem) && !seen.has(key)) {
-          const instead = left.find((one) => FAMILY.get(gem)?.includes(one)) ?? null
-          seen.set(key, { gem, level, instead, why: null })
-        }
-      }
-    }
-    before = now
-  }
-  const gemOf = (key: string, gem: string): ActGem =>
-    seen.get(key) ?? { gem, level: null, instead: null, why: null }
-  // Only names of the game's own list go on: the file may have any words in their place.
-  return [...before]
-    .filter(([skill]) => officialGem(skill) !== null)
-    .map(([skill, { supports }]) => ({
-      ...gemOf(skill, skill),
-      supports: [...supports]
-        .filter((gem) => officialGem(gem) !== null)
-        .map((gem) => gemOf(`${skill}\n${gem}`, gem))
-    }))
 }
 
-/** What a planner's author only described: its own words tell one from another and go no further. */
-function describedIn(
-  { source }: Poe2Build,
-  { selection, level, until }: Worn,
-  slot: ItemSlot
-): readonly Piece[] {
-  const place = fileSlot(selection, slot)
-  const said =
-    source.kind === 'planner'
-      ? source.plan.notes.findLast(
-          ({ kind, about, from, to }) =>
-            kind === 'item' && about === place && from <= (until ?? LAST_LEVEL) && to >= level
-        )
-      : undefined
-  return said
-    ? [
-        {
-          slot,
-          unique: null,
-          base: null,
-          lookFor: lookForOf(said.text.split('\n')),
-          level: Math.min(Math.max(level, said.from), LAST_LEVEL),
-          why: null,
-          words: said.text
-        }
-      ]
-    : []
+/** Null when nothing says it: the plan then takes the build as the end of the way. */
+export function guideBegins(build: Poe2Build): number | null {
+  const [first = onlyStage(build)] = stagesOf(build)
+  const isSaid = phasesOf(build).some(({ level }) => level === first.level) || !first.final
+  return isSaid ? first.level : null
 }
 
-/** `words`: of the author, only to tell two pieces apart. `had`: the names its place had before it. */
-type Piece = ActPiece & { readonly words?: string; readonly had?: readonly (string | null)[] }
-type Worn = Pick<Stage, 'selection' | 'level' | 'until'>
-
-function piecesOf(
-  build: Poe2Build,
-  stage: Worn,
-  baseLevel: GameOfGuide['baseLevel']
-): readonly Piece[] {
-  const { selection } = stage
-  const slots = build.sets.items.find(({ id }) => id === selection.itemSetId)?.slots ?? {}
-  return ITEM_SLOTS.filter((slot) => !FLASKS.includes(slot)).flatMap((slot): Piece[] => {
-    const item = slots[fileSlot(selection, slot)]
-    if (!item) {
-      return [...describedIn(build, stage, slot)]
-    }
-    // One the game does not have still fills its place, without the name somebody wrote.
-    const unique = item.rarity === 'UNIQUE' ? officialUnique(item.name) : null
-    const base = officialBase(item.base)
-    const asked = Math.max(item.levelReq ?? 0, (base === null ? null : baseLevel(base)) ?? 0)
-    const level = Math.min(Math.max(stage.level, asked), LAST_LEVEL)
-    const lookFor = unique ? [] : lookForOf(item.lines)
-    return [{ slot, unique, base, lookFor, level, why: null }]
-  })
-}
-
-const sameSlot = (slot: ItemSlot): string => slot.replace(/\d$/, '')
-const sameName = (a: Piece, b: Piece): boolean =>
-  sameSlot(a.slot) === sameSlot(b.slot) &&
-  a.unique === b.unique &&
-  a.base === b.base &&
-  a.words === b.words
-
-const levelOf = ({ level }: Piece): number => level ?? 1
-const withoutWords = ({ slot, unique, base, lookFor, level, why, leaves }: Piece): ActPiece => ({
-  slot,
-  unique,
-  base,
-  lookFor,
-  level,
-  why,
-  ...(leaves !== undefined && { leaves })
-})
-const nameOf = ({ unique, base }: Piece): string | null => unique ?? base
-
-/** By its place in the file, both sets of weapons: the one not in use stays with the person too. */
-const everyPlace = (
-  build: Poe2Build,
-  stage: Worn,
-  baseLevel: GameOfGuide['baseLevel']
-): ReadonlyMap<string, string | null> =>
-  new Map(
-    ([1, 2] as const).flatMap((weaponSet) => {
-      const selection = { ...stage.selection, weaponSet }
-      return piecesOf(build, { ...stage, selection }, baseLevel).map(
-        (piece) => [fileSlot(selection, piece.slot), nameOf(piece)] as const
-      )
-    })
-  )
-
-/** What the plan had in its place, unless the stage that brings it still has that one anywhere. */
-function leavesFor(piece: Piece, asked: readonly Piece[]): string | null {
-  const inPlan = (name: string | null): boolean =>
-    name === null ||
-    asked.some((one) => sameSlot(one.slot) === sameSlot(piece.slot) && nameOf(one) === name)
-  return piece.had?.findLast(inPlan) ?? null
-}
-
-/** What the guide itself says, act by act: from its stages and the levels the game asks. A guide with
- *  only its last stage says nothing of the campaign. */
+/** What the guide itself says, act by act: from its stages and the levels the game asks. Before its
+ *  first stage it says nothing, and only what the game already lets one use is told. */
 export function guideActs(build: Poe2Build, game: GameOfGuide): BuildActs {
-  const stages = stagesOf(build)
+  const told = stagesOf(build)
+  const isOne = told.length === 0
+  const stages = isOne ? [onlyStage(build)] : told
   const acts = Object.fromEntries(LEVELING_ACTS.map((act) => [act, { ...NOTHING }])) as Record<
     LevelingActId,
     { -readonly [Part in keyof BuildAct]: BuildAct[Part] }
   >
   const ends = reachOfSource(build.source)?.level ?? LAST_LEVEL
-  if (stages.length === 0) {
-    const whole = askedAt(build, LAST_LEVEL, game.gems, [])
-    const { activeItemSetId } = build.sets
-    const weaponSet = build.sets.items.find(({ id }) => id === activeItemSetId)?.weaponSet
-    const selection = {
-      itemSetId: activeItemSetId,
-      weaponSet: weaponSet === 2 ? (2 as const) : (1 as const),
-      skillSetId: build.sets.activeSkillSetId,
-      treeIndex: build.sets.activeTreeIndex
-    }
-    acts[ENDGAME_ACT] = {
-      skills: skillsIn(ENDGAME_ACT, ENDGAME_LEVEL - 1, LAST_LEVEL, () => whole),
-      pieces: piecesOf(build, { selection, level: ENDGAME_LEVEL, until: null }, game.baseLevel).map(
-        withoutWords
-      ),
-      points: null
-    }
-    return acts
-  }
 
   const isPlanner = build.source.kind === 'planner'
   const having = (part: 'tree' | 'skill' | 'item'): readonly Stage[] =>
-    stages.filter((stage) => isPlanner || ownSetOf(build, stage, part) !== null)
+    stages.filter((stage) => isOne || isPlanner || ownSetOf(build, stage, part) !== null)
   // A set nobody filled says nothing.
   const wearing = (some: readonly Stage[]): readonly Stage[] =>
     some.filter((stage) => piecesOf(build, stage, game.baseLevel).length > 0)
@@ -262,7 +150,7 @@ export function guideActs(build: Poe2Build, game: GameOfGuide): BuildActs {
   const [firstSkill] = bySkill
   const known = new Map<number, AskedAt>()
   const at = (level: number): AskedAt => {
-    const found = known.get(level) ?? askedAt(build, level, game.gems, stages)
+    const found = known.get(level) ?? askedAt(build, level, game.gems, isOne ? [] : stages)
     known.set(level, found)
     return found
   }
@@ -324,8 +212,25 @@ export function guideActs(build: Poe2Build, game: GameOfGuide): BuildActs {
       })
     }
   })
-  for (const { act, points } of guidePoints(trees)) {
+  const given = guidePoints(trees)
+  const { tree } = game
+  const { ascendancy, className } = build.character
+  const ofClass = classNameId(ascendancy) ?? classNameId(className)
+  const named = tree
+    ? withToward(given, trees, tree, pointsHeld(tree, { taken: [], className: ofClass }).starts)
+    : given
+  for (const { act, points } of named) {
     acts[act].points = [...(acts[act].points ?? []), points]
+  }
+
+  const [first] = stages
+  const ready = readyBefore(game, {
+    skills: at(first!.level).skills,
+    pieces: byItem[0] ? piecesOf(build, { ...byItem[0], level: 1 }, game.baseLevel) : [],
+    act: actOf(first!.level)
+  })
+  for (const [act, early] of ready) {
+    acts[act].ready = early
   }
   return acts
 }

@@ -85,7 +85,7 @@ it('ties the stages of a guide to the acts by the level', async () => {
     [],
     [],
     [],
-    ['65 points +1 -1', '65 gem Essence Drain', '65 support Rapid Casting II']
+    ['65 points +1 -1', '65 gem Essence Drain < Despair', '65 support Rapid Casting II']
   ])
   expect(acts.map(({ unknown }) => unknown)).toEqual([['pieces'], [], [], [], [], [], []])
   // In use, also where nothing of it is new.
@@ -120,10 +120,12 @@ it('says what a guide with only its last stage does not tell', async () => {
     acts
       .slice(0, 6)
       .every(
-        ({ skills, steps }) => skills.length === 0 && steps.every(({ from }) => from === 'campaign')
+        ({ skills, steps }) =>
+          skills.length === 0 &&
+          steps.every(({ from, id }) => from === 'campaign' || id === 'ready/despair')
       )
   ).toBe(true)
-  expect(acts.map(({ unknown }) => unknown.length)).toEqual([3, 3, 3, 3, 3, 3, 1])
+  expect(acts.map(({ unknown }) => unknown.length)).toEqual([3, 3, 3, 3, 3, 3, 0])
   expect(acts[6]!.skills.map(({ gem }) => gem)).toEqual(['Despair'])
 })
 

@@ -26,7 +26,7 @@ export function costIn({ ofOne, ofTwo }: TreeStage, ids: Iterable<number>): numb
 const isSame = (one: TreeStage, other: TreeStage, id: number): boolean =>
   one.ofOne?.has(id) === other.ofOne?.has(id) && one.ofTwo?.has(id) === other.ofTwo?.has(id)
 type Turn = NonNullable<ActPoints['turn']>
-type OfAct = { readonly act: LevelingActId; readonly points: ActPoints }
+export type OfAct = { readonly act: LevelingActId; readonly points: ActPoints }
 
 const REWARDS = CAMPAIGN.rewards.map(({ level, gives }) => ({ level, points: gives.points ?? 0 }))
 

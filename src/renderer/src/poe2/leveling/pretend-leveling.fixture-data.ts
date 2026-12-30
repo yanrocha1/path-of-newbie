@@ -276,6 +276,8 @@ function planOf(
     build: 'pretend',
     path: 'original',
     byAi: !automatic,
+    hasAi: !automatic,
+    begins: 1,
     acts,
     now,
     nowFrom: 'game',
@@ -306,6 +308,7 @@ export function pretendLeveling(told: PretendLeveling): Poe2LevelingApi {
       }
       return true
     },
+    useOwn: async () => false,
     readCampaign: async () => ({ answer: null, whose: '', isNew: false }),
     sayCampaign: async () => true,
     onChanged: () => () => {}

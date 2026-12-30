@@ -19,10 +19,59 @@ export type LevelingEdits = {
   readonly choices: Readonly<
     Record<string, { readonly option: string; readonly why: LevelingText | null }>
   >
+  /** What the person put aside to use the app's own: kept here whole, and only not shown. */
+  readonly aside?: readonly string[]
 }
 
 export const NO_MARKS: LevelingMarks = { version: 1, steps: {}, options: {} }
 export const NO_EDITS: LevelingEdits = { version: 1, acts: {}, choices: {} }
+
+const PARTS = ['skills', 'pieces', 'points'] as const satisfies readonly (keyof BuildAct)[]
+type Written = Pick<LevelingEdits, 'acts' | 'choices'>
+const partKey = (act: LevelingActId, part: string): string => `${act}/${part}`
+
+/** The name of each thing written, to put it aside or bring it back. */
+export const keysOf = ({ acts, choices }: Written): readonly string[] => [
+  ...LEVELING_ACTS.flatMap((act) =>
+    PARTS.filter((part) => acts[act]?.[part]).map((part) => partKey(act, part))
+  ),
+  ...Object.keys(choices)
+]
+
+/** What is in use of what the AI wrote. */
+export function editsInUse({ acts, choices, aside = [] }: LevelingEdits): Written {
+  const isUsed = (key: string): boolean => !aside.includes(key)
+  return {
+    acts: Object.fromEntries(
+      LEVELING_ACTS.flatMap((act) => {
+        const parts = PARTS.filter((part) => acts[act]?.[part] && isUsed(partKey(act, part)))
+        return parts.length > 0
+          ? [[act, Object.fromEntries(parts.map((part) => [part, acts[act]![part]]))]]
+          : []
+      })
+    ),
+    choices: Object.fromEntries(Object.entries(choices).filter(([step]) => isUsed(step)))
+  }
+}
+
+/** New writing over the old: only what is written again changes, and it comes into use. */
+export function withWritten(
+  edits: LevelingEdits,
+  { acts, choices }: Written,
+  isFromGuide: boolean
+): LevelingEdits {
+  const fresh = new Set(keysOf({ acts, choices }))
+  const aside = (isFromGuide ? keysOf(edits) : (edits.aside ?? [])).filter((key) => !fresh.has(key))
+  const merged = LEVELING_ACTS.flatMap((act) =>
+    edits.acts[act] || acts[act] ? [[act, { ...edits.acts[act], ...acts[act] }] as const] : []
+  )
+  return {
+    version: 1,
+    acts: Object.fromEntries(merged),
+    choices: { ...edits.choices, ...choices },
+    ...(aside.length > 0 && { aside })
+  }
+}
 
 const LONGEST_ID = 200
 const MOST = 2000
@@ -133,7 +182,7 @@ const pointsIn = (raw: unknown): readonly ActPoints[] =>
   })
 
 export function editsIn(raw: unknown): LevelingEdits | null {
-  const { version, acts, choices } = looseIn(raw)
+  const { version, acts, choices, aside } = looseIn(raw)
   if (version !== 1) {
     return null
   }
@@ -156,6 +205,7 @@ export function editsIn(raw: unknown): LevelingEdits | null {
           ? [[step, { option, why: wordsIn(why) }]]
           : []
       })
-    )
+    ),
+    ...(Array.isArray(aside) && { aside: listIn(aside).filter(isStepId) })
   }
 }

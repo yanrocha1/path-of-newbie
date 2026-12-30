@@ -143,6 +143,8 @@ export function useLevelingWords(inList = false): LevelingWords {
         ? words.name('bases', step.base)
         : t(SLOT_NAMES[step.slot])
 
+  const pointName = ({ id, name }: { id: number; name: string }): string => words.point(id, name)
+
   const withSupports = ({ act, gem: name }: LevelingStep & { kind: 'gem' }): readonly string[] => {
     const skill = plan?.acts.find(({ id }) => id === act)?.skills.find((one) => one.gem === name)
     return skill && skill.supports.length > 0
@@ -190,9 +192,14 @@ export function useLevelingWords(inList = false): LevelingWords {
             : [])
         ]
       case 'points':
-        return step.take > 0 && step.back > 0
-          ? [t(step.back === 1 ? 'levelBackOne' : 'levelBack', { n: step.back })]
-          : []
+        return [
+          ...(step.take > 0 && step.back > 0
+            ? [t(step.back === 1 ? 'levelBackOne' : 'levelBack', { n: step.back })]
+            : []),
+          ...(step.toward
+            ? [t('levelToward', { names: step.toward.map(pointName).join(', ') })]
+            : [])
+        ]
       case 'flask':
         return [
           `${words.name('bases', `${step.name} Life Flask`)}, ${words.name('bases', `${step.name} Mana Flask`)}`

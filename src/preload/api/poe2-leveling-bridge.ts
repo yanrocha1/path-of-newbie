@@ -6,6 +6,7 @@ export const poe2LevelingApi = {
   get: () => ipcRenderer.invoke(POE2_LEVELING_CHANNELS.get),
   mark: (step, done) => ipcRenderer.invoke(POE2_LEVELING_CHANNELS.mark, step, done),
   choose: (step, option) => ipcRenderer.invoke(POE2_LEVELING_CHANNELS.choose, step, option),
+  useOwn: (own) => ipcRenderer.invoke(POE2_LEVELING_CHANNELS.useOwn, own),
   readCampaign: () => ipcRenderer.invoke(POE2_LEVELING_CHANNELS.readCampaign),
   sayCampaign: (answer, whose) =>
     ipcRenderer.invoke(POE2_LEVELING_CHANNELS.sayCampaign, answer, whose),

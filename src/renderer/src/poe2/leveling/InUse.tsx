@@ -1,26 +1,16 @@
 import { useId, useState } from 'react'
-import type {
-  LevelingAct,
-  LevelingLink,
-  LevelingSkill,
-  LevelingUnknown
-} from '../../../../shared/poe2/leveling'
+import type { LevelingAct, LevelingLink, LevelingSkill } from '../../../../shared/poe2/leveling'
 import { useTipPiece } from '../game-tip/use-tip-anchor'
-import type { TextKey } from '../i18n/texts'
 import { useText } from '../i18n/use-text'
 import { GemStone } from '../shell/GemStone'
 import { imageNamed } from '../shell/item-images'
 import { Button } from '../system/Button'
+import { NotSaid } from './NotSaid'
 import { isDone } from './road-plan'
 import type { LevelingWords } from './step-words'
 
 /** More of them would all weigh the same; the rest is one click away. */
 const MOST_SKILLS = 3
-const UNKNOWN = {
-  gems: 'levelNoGems',
-  pieces: 'levelNoPieces',
-  points: 'levelNoPoints'
-} as const satisfies Record<LevelingUnknown, TextKey>
 
 function Stone(props: {
   link: LevelingLink
@@ -73,8 +63,7 @@ export function InUse(props: { act: LevelingAct; words: LevelingWords }): React.
   const shown = all ? skills : skills.slice(0, MOST_SKILLS)
   const rest = skills.length - MOST_SKILLS
   if (skills.length === 0) {
-    const [first] = act.unknown
-    return first ? <p className="lv-unknown">{t(UNKNOWN[first])}</p> : null
+    return <NotSaid act={act} className="lv-unknown" />
   }
   return (
     <div className="lv-in-use">
@@ -94,6 +83,7 @@ export function InUse(props: { act: LevelingAct; words: LevelingWords }): React.
           {all ? t('levelLess') : `+${rest}`}
         </Button>
       ) : null}
+      <NotSaid act={act} className="lv-left-out" />
     </div>
   )
 }

@@ -51,8 +51,9 @@
     flex-direction: column;
     min-height: 0;
   }
+  /* The app puts the focus here by itself; what the person presses inside has its own mark. */
   .app-notices > :focus-visible {
-    outline-offset: -2px;
+    outline: none;
   }
   .notice-spoken {
     position: absolute;

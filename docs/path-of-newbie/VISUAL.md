@@ -711,9 +711,9 @@ Sete símbolos ganham um gesto próprio: vida, escudo, mana, Spirit, dano, resis
 
 ## Contagem de uso
 
-- **Primeiro uso:** a última tela mostra a chave já ligada, com o que sai e o que nunca vai. Desligar é ali mesmo.
+- **Primeiro uso:** a última tela mostra a chave já ligada e, em no máximo três linhas, o que sai e que nome e conversa nunca vão. Desligar é ali mesmo. Só conta como visto com 90% do quadro à vista; quem não viu recebe o aviso depois (`tests/poe2-room/count-first-run.spec.ts`).
 - **Quem já usava o app** vê um aviso com Entendi e Desligar. Dobrado numa linha ele ainda não foi lido, e nada sai até a pessoa abrir.
-- **Ajustes, Dados e limpeza** tem a mesma chave, logo depois de Neste PC. Desligada, a linha diz que nada sai e que o número foi apagado.
+- **Ajustes, Dados e limpeza** tem a mesma chave, logo depois de Neste PC. O texto inteiro mora aqui. Desligada, a linha diz que nada sai e que o número foi apagado; se o PC não guardou, diz isso e oferece tentar de novo.
 - Numa cópia que não conta, nada disso aparece. As provas estão em `count/Count.fixture.tsx`.
 
 ![Aviso](visual/contagem/aviso.webp)

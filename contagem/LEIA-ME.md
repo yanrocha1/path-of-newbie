@@ -56,10 +56,12 @@ O serviço não escreve registro nenhum, e os registros da Cloudflare estão des
 | Avisos de um endereço de internet, por hora | 120    |
 | Números novos de um endereço, por hora      | 20     |
 | Avisos de todos por hora, até pedir calma   | 2.000  |
-| Avisos de todos por hora, até recusar       | 3.500  |
+| Avisos de todos por hora, até recusar       | 3.000  |
 | Números diferentes por dia                  | 10.000 |
 
 Passou de 2.000 numa hora, o serviço pede aos apps que avisem de hora em hora. Os limites por hora moram na memória e recomeçam se o serviço dormir.
+
+Com o dia inteiro no limite e 10 mil números inventados, são perto de 92 mil linhas gravadas, dentro das 100 mil grátis.
 
 **O que isso não impede:** alguém com paciência e muitos endereços pode inventar números ou gastar a cota do dia. Trate um salto estranho como suspeito, não como gente nova. O app não sente nada disso.
 
@@ -75,6 +77,8 @@ Conta feita por um teste (`src/main/poe2/count/count-service.test.ts`) com **mil
 | Linhas lidas              | 5 milhões | 64.001                                            | cerca de 25.000                        |
 | Gravações no KV           | 1.000     | 1                                                 | 1                                      |
 | Leituras no KV            | 100.000   | 29 ao fechar o dia, e 29 a cada `npm run numeros` | igual                                  |
+
+O tempo ligado do Durable Object também tem cota, e a Cloudflare não o cobra enquanto ele está parado e pode dormir.
 
 A cota é da conta inteira, dividida com o `relatos`, que gasta pouco. No pior caso ainda sobram 40 mil pedidos.
 

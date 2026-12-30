@@ -1,3 +1,5 @@
+import http from 'node:http'
+import https from 'node:https'
 import countAddress from '../../../shared/poe2/count/count-address.json'
 import {
   MOST_PING_MINUTES,
@@ -43,19 +45,40 @@ export function countAddressOf(
   return url?.protocol === 'https:' && url.username === '' && url.password === '' ? url.href : null
 }
 
-async function shortAnswer(response: Response): Promise<unknown> {
-  const reader = response.body?.getReader()
-  const chunks: Uint8Array[] = []
-  let total = 0
-  for (let part = await reader?.read(); part && !part.done; part = await reader?.read()) {
-    total += part.value.byteLength
-    if (total > MOST_ANSWER_BYTES) {
-      await reader?.cancel().catch(() => undefined)
-      return null
-    }
-    chunks.push(part.value)
-  }
-  return JSON.parse(Buffer.concat(chunks).toString('utf8'))
+/** By Node's own request and not by `fetch`, which adds the language and other words of its own and,
+ *  stopped in the middle, opens one more connection. A redirect is only a strange answer here. */
+function ask(address: string, body: string, signal: AbortSignal): Promise<string | null> {
+  const url = new URL(address)
+  return new Promise((resolve, reject) => {
+    const request = (url.protocol === 'https:' ? https : http).request(url, {
+      method: 'POST',
+      agent: false,
+      signal,
+      headers: {
+        'Content-Type': PING_TYPE,
+        'Content-Length': Buffer.byteLength(body),
+        'User-Agent': 'PathOfNewbie'
+      }
+    })
+    request.on('error', reject)
+    request.on('response', (response) => {
+      const chunks: Buffer[] = []
+      let total = 0
+      response.on('error', reject)
+      response.on('data', (chunk: Buffer) => {
+        total += chunk.byteLength
+        chunks.push(chunk)
+        if (total > MOST_ANSWER_BYTES) {
+          request.destroy()
+          resolve(null)
+        }
+      })
+      response.on('end', () =>
+        resolve(response.statusCode === 200 ? Buffer.concat(chunks).toString('utf8') : null)
+      )
+    })
+    request.end(body)
+  })
 }
 
 /** The two words of the ping and nothing else: no cookie, no account, no language and nothing of this
@@ -66,18 +89,9 @@ export async function sendPing(
   signal: AbortSignal
 ): Promise<number | null> {
   try {
-    const response = await globalThis.fetch(address, {
-      method: 'POST',
-      redirect: 'error',
-      credentials: 'omit',
-      referrerPolicy: 'no-referrer',
-      cache: 'no-store',
-      signal: AbortSignal.any([signal, AbortSignal.timeout(PATIENCE_MS)]),
-      headers: { 'Content-Type': PING_TYPE, 'User-Agent': 'PathOfNewbie' },
-      body: writePing(ping)
-    })
-    const { ok, again } = Object(await shortAnswer(response))
-    if (!response.ok || ok !== true) {
+    const limit = AbortSignal.any([signal, AbortSignal.timeout(PATIENCE_MS)])
+    const { ok, again } = Object(JSON.parse((await ask(address, writePing(ping), limit)) ?? 'null'))
+    if (ok !== true) {
       return null
     }
     return typeof again === 'number' && again >= PING_MINUTES

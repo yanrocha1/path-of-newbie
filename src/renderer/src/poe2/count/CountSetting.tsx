@@ -2,9 +2,11 @@ import { useEffect } from 'react'
 import { ChartNoAxesColumn } from 'lucide-react'
 import { useText } from '../i18n/use-text'
 import { SettingGroup, SettingRow } from '../system/Settings'
-import { closeCountNotice, countWasShown, turnCount, useCount } from './count-store'
+import { Button } from '../system/Button'
+import { closeCountNotice, turnCount, useCount } from './count-store'
+import { useCountSeen } from './use-count-seen'
 
-function CountRow(): React.JSX.Element {
+function CountRow({ isShort = false }: { isShort?: boolean }): React.JSX.Element {
   const { t } = useText()
   const { state, failed } = useCount()
   const on = state?.on === true
@@ -13,7 +15,9 @@ function CountRow(): React.JSX.Element {
       symbol={ChartNoAxesColumn}
       name={t('setCount')}
       text={
-        on ? (
+        on && isShort ? (
+          t('countShort')
+        ) : on ? (
           <>
             <span>{t('countGoes')}</span>
             <span>{t('countNever')}</span>
@@ -27,7 +31,11 @@ function CountRow(): React.JSX.Element {
       id="settings-count"
       on={on}
       onChange={(next) => void turnCount(next)}
-    />
+    >
+      {failed === 'off' ? (
+        <Button onClick={() => void turnCount(false)}>{t('updateAgain')}</Button>
+      ) : null}
+    </SettingRow>
   )
 }
 
@@ -42,19 +50,27 @@ export function CountSetting(): React.JSX.Element | null {
   ) : null
 }
 
-/** At the end of the first run, where it is told and turned off in the same place. */
+function FirstTime(): React.JSX.Element {
+  const { place, seen } = useCountSeen()
+  useEffect(
+    () => () => {
+      if (seen.current) {
+        closeCountNotice()
+      }
+    },
+    [seen]
+  )
+  return (
+    <div ref={place} className="setup-count">
+      <SettingGroup>
+        <CountRow isShort />
+      </SettingGroup>
+    </div>
+  )
+}
+
+/** At the end of the first run, where it is told and turned off in the same place. Who leaves without
+ *  having it in sight gets the usual notice later. */
 export function CountFirstTime(): React.JSX.Element | null {
-  const isHere = useIsHere()
-  useEffect(() => {
-    if (!isHere) {
-      return
-    }
-    countWasShown()
-    return closeCountNotice
-  }, [isHere])
-  return isHere ? (
-    <SettingGroup>
-      <CountRow />
-    </SettingGroup>
-  ) : null
+  return useIsHere() ? <FirstTime /> : null
 }

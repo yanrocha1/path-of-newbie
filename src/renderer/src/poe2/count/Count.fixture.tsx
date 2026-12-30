@@ -28,7 +28,11 @@ function pretendCount(first: Partial<CountState>, keeps: boolean): void {
         }
         return next
       },
-      close: async () => void become({ notice: false })
+      shown: async () => void Object.assign(window, { countTold: 'shown' }),
+      close: async () => {
+        Object.assign(window, { countTold: 'closed' })
+        become({ notice: false })
+      }
     }
   })
   useCount.setState({ state, failed: null })
@@ -85,6 +89,7 @@ export const offEnglish = page('en', { over: 'settings' }, {}, { press: SWITCH }
 export const notKept = page('pt', { over: 'settings' }, {}, { press: SWITCH, keeps: false })
 
 const NOBODY: Story = { over: 'first-use', character: 'none', withoutAi: true }
+export const noticeNotKept = page('pt', {}, { notice: true }, { walk: [pt.countOff], keeps: false })
 export const firstRun = page(
   'pt',
   NOBODY,

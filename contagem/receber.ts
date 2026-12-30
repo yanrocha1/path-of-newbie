@@ -37,7 +37,7 @@ const limitsOf = (settings: ServiceSettings): CounterLimits => ({
   ofHome: limitOf(settings.POR_HORA_DE_UM_ENDERECO, 120),
   newOfHome: limitOf(settings.NOVOS_POR_HORA_DE_UM_ENDERECO, 20),
   calm: limitOf(settings.RITMO_CALMO_ATE, 2000),
-  ofHour: limitOf(settings.POR_HORA, 3500),
+  ofHour: limitOf(settings.POR_HORA, 3000),
   installsOfDay: limitOf(settings.INSTALACOES_POR_DIA, 10_000)
 })
 

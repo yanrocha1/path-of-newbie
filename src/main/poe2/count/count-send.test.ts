@@ -72,17 +72,10 @@ it('sends the drawn number and the version, and nothing else of the person or th
   expect(body).toBe(`{"id":"${PING.id}","version":"0.5.0"}`)
   const { host, 'content-length': length, ...headers } = request.headers
   expect([host, length]).toEqual([new URL(address).host, String(body.length)])
-  // What any request of Node has, the same in every PC; `*` is no language.
   expect(headers).toEqual({
     'content-type': 'application/x-path-of-newbie-open',
     'user-agent': 'PathOfNewbie',
-    accept: '*/*',
-    'accept-language': '*',
-    'accept-encoding': 'gzip, deflate',
-    'cache-control': 'no-cache',
-    pragma: 'no-cache',
-    connection: 'keep-alive',
-    'sec-fetch-mode': 'cors'
+    connection: 'close'
   })
 })
 
@@ -105,4 +98,23 @@ it('is never asked to hurry, and takes any strange answer as not counted', async
   expect(await send(address)).toBeNull()
   expect(got).toHaveLength(1)
   expect(await send('http://127.0.0.1:1/aberto')).toBeNull()
+})
+
+it('turned off with no answer yet, closes the connection and opens no other', async () => {
+  let opened = 0
+  let closed = (): void => {}
+  const isClosed = new Promise<void>((done) => (closed = done))
+  const server = createServer(() => stop.abort())
+  server.on('connection', (socket) => {
+    opened += 1
+    socket.on('close', closed)
+  })
+  await new Promise<void>((done) => server.listen(0, '127.0.0.1', done))
+  close = () => void server.close()
+  const stop = new AbortController()
+  const { port } = Object(server.address())
+  expect(await sendPing(`http://127.0.0.1:${port}/aberto`, PING, stop.signal)).toBeNull()
+  await isClosed
+  await new Promise((done) => setTimeout(done, 300))
+  expect(opened).toBe(1)
 })

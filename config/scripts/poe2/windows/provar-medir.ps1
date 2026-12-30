@@ -23,7 +23,8 @@ function Compila([string]$fonte, [string]$destino, [string]$tipo = 'exe') {
   if ($LASTEXITCODE -ne 0) { throw "não consegui montar $destino" }
 }
 function Roda-Medir([string[]]$com) {
-  powershell -NoProfile -ExecutionPolicy Bypass -File "$PSScriptRoot\medir.ps1" @com 2>&1 | ForEach-Object { "$_" } | Tee-Object -Variable dito | Out-Host
+  # Pelo cmd: direto, este PowerShell troca os erros do outro por um aviso de XML.
+  cmd /c "powershell -NoProfile -ExecutionPolicy Bypass -File `"$PSScriptRoot\medir.ps1`" $com 2>&1" | ForEach-Object { "$_" } | Tee-Object -Variable dito | Out-Host
   @{ codigo = $LASTEXITCODE; dito = $dito -join "`n" }
 }
 

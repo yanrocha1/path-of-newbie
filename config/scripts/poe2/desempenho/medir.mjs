@@ -7,7 +7,16 @@
 // a build, as conversas e as contas de quem mede não são lidas. O site de trocas fica desligado.
 // --fundo troca a espera curta com o app minimizado pela longa: --fundo=10 é a medida de dez minutos.
 import { spawn, spawnSync } from 'node:child_process'
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import {
+  closeSync,
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  openSync,
+  readFileSync,
+  rmSync,
+  writeFileSync
+} from 'node:fs'
 import { createRequire } from 'node:module'
 import { createServer } from 'node:net'
 import { homedir, tmpdir } from 'node:os'
@@ -38,6 +47,7 @@ if (!(fundoMs > 0)) {
 const pasta = mkdtempSync(join(tmpdir(), 'poe2-medir-'))
 const dados = join(pasta, 'dados')
 const sistema = abrirSistema(pasta)
+const ditoPeloApp = join(pasta, 'dito.txt')
 let app = null
 
 function portaLivre() {
@@ -55,6 +65,7 @@ async function abrir(porta) {
   await recusarSeAberto()
   const instalado = opcao('app')
   const programa = instalado ?? createRequire(join(RAIZ, 'package.json'))('electron')
+  const dito = openSync(ditoPeloApp, 'w')
   const abertoEm = Date.now()
   app = spawn(
     programa,
@@ -71,11 +82,12 @@ async function abrir(porta) {
         ...ambienteDaPessoa(process.env, { pasta, daPessoa: homedir() }),
         ...sistema.ambiente
       },
-      stdio: 'ignore',
+      stdio: ['ignore', dito, dito],
       cwd: instalado ? dirname(instalado) : RAIZ
     }
   )
   await new Promise((abriu, falhou) => app.once('spawn', abriu).once('error', falhou))
+  closeSync(dito)
   await sistema.guardarJanela(app.pid)
   return abertoEm
 }
@@ -290,6 +302,10 @@ try {
   }
 } catch (erro) {
   console.error(erro.message)
+  if (existsSync(ditoPeloApp)) {
+    const linhas = readFileSync(ditoPeloApp, 'utf8').trim().split('\n')
+    console.error(`O que o app disse por último:\n${linhas.slice(-15).join('\n')}`)
+  }
   process.exitCode = 1
 } finally {
   await limpar()

@@ -17,9 +17,11 @@ import {
   type Second,
   type ValueSearch
 } from '../../../shared/poe2/trade'
+import { createAdjustedValue } from './adjusted-value'
 import { createCurveBeside, withGuess } from './curve-beside'
 import { createKeptWorth } from './kept-worth'
 import {
+  AFTER_FAILURE_MS,
   canCheck,
   closerOne,
   isSame,
@@ -36,7 +38,6 @@ export { KEEP_BASE_MS, KEEP_ITEM_MS } from './search-keys'
 export { STOP_MS } from './trade-turns'
 
 const MINUTE = 60_000
-const AFTER_FAILURE_MS = MINUTE
 
 /** What the trade site says of a copied item: one search and one reading for each copy, and once more by
  *  itself when those did not say enough. One copy at a time, and nothing without one. */
@@ -295,6 +296,7 @@ export function createTradeValueDesk(
           return { is: 'failed' }
       }
     },
+    ...createAdjustedValue({ outside, turns, refused, kept: { keep, known }, about }),
     /** The same for an item the person asks the AI about, through the AI's own turns and quota. What was
      *  just looked for is not asked again. */
     async askedByAi(text: string, isCloser: boolean, by: Asking): Promise<CopiedWorth | null> {

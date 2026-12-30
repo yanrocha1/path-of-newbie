@@ -4,12 +4,15 @@ import { useText } from '../i18n/use-text'
 import { usePlayed } from '../live/played'
 import { PlayedChoices } from '../live/WhichBuild'
 import { TurnOnHere } from '../ready-to-play/TurnOnHere'
+import { AdjustSearch } from './AdjustSearch'
 import { CopiedBrief } from './CopiedBrief'
 import { CopiedItem } from './CopiedItem'
 import {
+  adjustSearch,
   askOfCopied,
   checkCloser,
   closeCopied,
+  dropAdjusted,
   searchLikeCopied,
   useCopiedItem
 } from './copied-item-store'
@@ -60,6 +63,16 @@ export function CopiedHere(props: {
         {...shared}
         onAsk={() => askOfCopied(card.id, texts)}
         onCheck={() => checkCloser(card.id)}
+        adjust={
+          <AdjustSearch
+            key={card.id}
+            card={card}
+            texts={texts}
+            linesOf={() => window.api.poe2CopiedItem.linesToAdjust(card.id)}
+            onSearch={(choice) => adjustSearch(card.id, choice)}
+            onBack={() => dropAdjusted(card.id)}
+          />
+        }
       />
       {lacksValue ? <TurnOnHere id="value" /> : null}
     </>

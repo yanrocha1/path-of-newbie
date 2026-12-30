@@ -5,6 +5,7 @@ import type { Poe2CannotTell, Poe2PieceAnswer, Poe2UnreadReason } from '../engin
 import type { DamageSkill } from '../engine/shown-numbers'
 import type { ItemPrice } from '../prices'
 import type { SwapWorseId } from '../swap'
+import type { AdjustChoice, AdjustChosen, AdjustedWorth, AdjustLine } from '../trade/adjust-lines'
 import type { TradeQuery } from '../trade/trade-link'
 import type { ItemWording } from './item-wording'
 import type { CopiedWorth } from '../trade/copied-worth'
@@ -22,6 +23,9 @@ export const POE2_COPIED_ITEM_CHANNELS = {
   setOn: 'poe2CopiedItem:setOn',
   setAsksSite: 'poe2CopiedItem:setAsksSite',
   checkCloser: 'poe2CopiedItem:checkCloser',
+  linesToAdjust: 'poe2CopiedItem:linesToAdjust',
+  adjust: 'poe2CopiedItem:adjust',
+  dropAdjusted: 'poe2CopiedItem:dropAdjusted',
   dismiss: 'poe2CopiedItem:dismiss',
   // It is told.
   changed: 'poe2CopiedItem:changed',
@@ -217,6 +221,19 @@ export type CopiedCloser =
   /** The site allows no more for a while, or refused. In ms. */
   | { readonly is: 'wait'; readonly until: number }
 
+export type CopiedAdjusting =
+  | { readonly is: 'looking' | 'failed' | 'league' }
+  /** `queued`: its turn comes by itself, in seconds. The others ask for another press. In ms. */
+  | { readonly is: 'queued' | 'wait' | 'stopped'; readonly until: number }
+
+/** The search made again with the lines the person chose. `worth` of the card stays the app's own. */
+export type CopiedAdjusted = {
+  /** Until it ends, or why nothing came. */
+  readonly now?: CopiedAdjusting
+  /** What came of it, and of which lines. */
+  readonly found?: { readonly worth: AdjustedWorth; readonly chose: readonly AdjustChosen[] }
+}
+
 export type CopiedItemCard = {
   readonly id: string
   readonly head: CopiedHead
@@ -238,6 +255,8 @@ export type CopiedItemCard = {
   readonly paid?: Paid
   /** How a closer look at the value goes, from the press until it ends; `worth` has what came of it. */
   readonly closer?: CopiedCloser
+  /** Only in the app's own window. */
+  readonly adjusted?: CopiedAdjusted
   readonly kept?: CopiedKept
   /** The person never copied an item twice yet: one line teaches it. */
   readonly teach?: true
@@ -282,12 +301,21 @@ export type Poe2CopiedItemApi = {
   dismiss: (id: string) => Promise<void>
   /** Asks the trade site once more about the item of the card. Only a press does it. */
   checkCloser: (id: string) => Promise<void>
+  /** The lines of the item of the card. The site is asked nothing. */
+  linesToAdjust: (id: string) => Promise<readonly AdjustLine[] | null>
+  /** Asks the site for the lines the person chose. Only a press does it. */
+  adjust: (id: string, choice: readonly AdjustChoice[]) => Promise<void>
+  /** Back to the app's own value, without asking the site. */
+  dropAdjusted: (id: string) => Promise<void>
   onChanged: (callback: (state: CopiedItemState) => void) => () => void
   onWanted: (callback: (wanted: CopiedItemWanted) => void) => () => void
 }
 
 /** The search the person may open in their own browser: the one its value came from, when there is one. */
-export function searchOf({ worth, result }: CopiedItemCard): TradeQuery | null {
+export function searchOf({ worth, result, adjusted }: CopiedItemCard): TradeQuery | null {
+  if (adjusted?.found) {
+    return adjusted.found.worth.search
+  }
   if (worth && 'search' in worth && worth.is !== 'looking' && worth.is !== 'queued') {
     return worth.search
   }

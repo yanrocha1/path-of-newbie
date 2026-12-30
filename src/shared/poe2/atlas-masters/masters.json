@@ -1,0 +1,932 @@
+{
+  "masters": [
+    {
+      "id": "hilda",
+      "name": "Hilda",
+      "panel": "Hilda's Hunting",
+      "options": [
+        {
+          "number": 1,
+          "row": 1,
+          "name": {
+            "text": "Mighty Prey",
+            "safe": true
+          },
+          "effects": {
+            "en": [
+              {
+                "text": "25% chance to upgrade Map Bosses to Powerful Map Bosses",
+                "safe": true
+              }
+            ],
+            "pt": [
+              {
+                "text": "Chance de 25% de atualizar chefes de mapa para chefes de mapas poderosos",
+                "safe": true
+              }
+            ]
+          }
+        },
+        {
+          "number": 2,
+          "row": 1,
+          "name": {
+            "text": "Breeding Season",
+            "safe": true
+          },
+          "effects": {
+            "en": [
+              {
+                "text": "15% increased Rare Monsters",
+                "safe": true
+              },
+              {
+                "text": "Rare Monsters have 25% increased chance of Monster Modifiers",
+                "safe": true
+              }
+            ],
+            "pt": [
+              {
+                "text": "Quantidade de monstros raros aumentada em 15%",
+                "safe": true
+              },
+              {
+                "text": "Monstros raros têm uma chance aumentada em 25% de ter modificadores de monstro",
+                "safe": true
+              }
+            ]
+          }
+        },
+        {
+          "number": 3,
+          "row": 1,
+          "name": {
+            "text": "Contagious Carrion",
+            "safe": true
+          },
+          "effects": {
+            "en": [
+              {
+                "text": "Essences have 25% chance to transfer to a random Unique Monster when the Essence Monster is slain",
+                "safe": true
+              }
+            ],
+            "pt": [
+              {
+                "text": "Essências têm 25% de chance de serem transferidas para um monstro único aleatório quando o monstro da essência for morto",
+                "safe": true
+              }
+            ]
+          }
+        },
+        {
+          "number": 4,
+          "row": 2,
+          "name": {
+            "text": "Dangerous Game",
+            "safe": true
+          },
+          "effects": {
+            "en": [
+              {
+                "text": "Rogue Exiles have 20% chance to Flee to an adjacent Map and upgrade their Equipment",
+                "safe": true
+              }
+            ],
+            "pt": [
+              {
+                "text": "Exilados Renegados têm 20% de chance de fugir para um mapa adjacente e atualizar o próprio equipamento",
+                "safe": true
+              }
+            ]
+          }
+        },
+        {
+          "number": 5,
+          "row": 2,
+          "name": {
+            "text": "Soul Eaters",
+            "safe": true
+          },
+          "effects": {
+            "en": [
+              {
+                "text": "Map Bosses have 2% increased Effectiveness per 100 Power of Monsters slain in the Area",
+                "safe": true
+              }
+            ],
+            "pt": [
+              {
+                "text": "Chefes de mapa têm a efetividade aumentada em 2% por 100 de Poder dos monstros mortos na área",
+                "safe": true
+              }
+            ]
+          }
+        },
+        {
+          "number": 6,
+          "row": 2,
+          "name": {
+            "text": "Will of the Draíocht"
+          },
+          "effects": {
+            "en": [
+              {
+                "text": "Azmeri Spirits cannot Possess Rare Monsters"
+              }
+            ],
+            "pt": [
+              {
+                "text": "Espíritos Azmeri não podem possuir monstros raros"
+              }
+            ]
+          }
+        },
+        {
+          "number": 7,
+          "row": 3,
+          "name": {
+            "text": "Call of the Spirits",
+            "safe": true
+          },
+          "effects": {
+            "en": [
+              {
+                "text": "Possessed Unique Monsters have 0.5% chance per empowerment to Release Spirits on death",
+                "safe": true
+              }
+            ],
+            "pt": [
+              {
+                "text": "Monstros únicos possuídos têm 0,5% de chance por fortalecimento de liberar espíritos ao morrer",
+                "safe": true
+              }
+            ]
+          }
+        },
+        {
+          "number": 8,
+          "row": 3,
+          "name": {
+            "text": "Ancient Inscriptions",
+            "safe": true
+          },
+          "effects": {
+            "en": [
+              {
+                "text": "8% increased effect of Explicit Modifiers on Tablets for each type of Tablet affecting Map area",
+                "safe": true
+              }
+            ],
+            "pt": [
+              {
+                "text": "Efeito dos modificadores explícitos das tábuas aumentado em 8% para cada tipo de tábua afetando a área do mapa",
+                "safe": true
+              }
+            ]
+          }
+        },
+        {
+          "number": 9,
+          "row": 3,
+          "name": {
+            "text": "Lethal Adaptation",
+            "safe": true
+          },
+          "effects": {
+            "en": [
+              {
+                "text": "40% increased Effectiveness of Unique Monsters with Modifiers",
+                "safe": true
+              }
+            ],
+            "pt": [
+              {
+                "text": "Efetividade de monstros únicos com modificadores aumentada em 40%",
+                "safe": true
+              }
+            ]
+          }
+        },
+        {
+          "number": 10,
+          "row": 4,
+          "name": {
+            "text": "Patient Battue",
+            "safe": true
+          },
+          "effects": {
+            "en": [
+              {
+                "text": "5% chance 3 additional Rare Monsters are replaced by a random Map Boss",
+                "safe": true
+              }
+            ],
+            "pt": [
+              {
+                "text": "5% de chance de 3 monstros raros adicionais serem substituídos por um chefe de mapa aleatório",
+                "safe": true
+              }
+            ]
+          }
+        },
+        {
+          "number": 11,
+          "row": 4,
+          "name": {
+            "text": "Gutting and Skinning",
+            "safe": true
+          },
+          "effects": {
+            "en": [
+              {
+                "text": "Pinnacle Bosses may be scavenged for 5% chance to drop an additional Unique item"
+              },
+              {
+                "text": "1% chance Unique Monsters may be scavenged for a Unique item",
+                "safe": true
+              }
+            ],
+            "pt": [
+              {
+                "text": "Chefes supremos podem ser vasculhados com 5% de chance de largar um item único adicional"
+              },
+              {
+                "text": "1% de chance de os monstros únicos serem vasculhados por um item único",
+                "safe": true
+              }
+            ]
+          }
+        },
+        {
+          "number": 12,
+          "row": 4,
+          "name": {
+            "text": "Claimed Territories",
+            "safe": true
+          },
+          "effects": {
+            "en": [
+              {
+                "text": "Overlord's Influence and Overlord's Domain Atlas Passive Skills have 45% chance to add twice as much content"
+              }
+            ],
+            "pt": [
+              {
+                "text": "As habilidades passivas do Atlas ''Influência do Soberano'' e ''Domínio do Soberano'' têm 45% de chance de adicionar o dobro de conteúdo"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "doryani",
+      "name": "Doryani",
+      "panel": "Doryani's Science",
+      "options": [
+        {
+          "number": 1,
+          "row": 1,
+          "name": {
+            "text": "Stitch the Flesh",
+            "safe": true
+          },
+          "effects": {
+            "en": [
+              {
+                "text": "Your Maps have an additional Revival, up to 6",
+                "safe": true
+              }
+            ],
+            "pt": [
+              {
+                "text": "Seus mapas têm 1 renascimento adicional, até 6",
+                "safe": true
+              }
+            ]
+          }
+        },
+        {
+          "number": 2,
+          "row": 1,
+          "name": {
+            "text": "Archaic Corruption",
+            "safe": true
+          },
+          "effects": {
+            "en": [
+              {
+                "text": "Monsters released from Essences are Corrupted",
+                "safe": true
+              },
+              {
+                "text": "13% chance when Corrupting Essences to Corrupt them an additional time",
+                "safe": true
+              }
+            ],
+            "pt": [
+              {
+                "text": "Monstros libertados de essências são corrompidos",
+                "safe": true
+              },
+              {
+                "text": "Ao corromper essências, há 13% de chance de corrompê-las mais uma vez",
+                "safe": true
+              }
+            ]
+          }
+        },
+        {
+          "number": 3,
+          "row": 1,
+          "name": {
+            "text": "Evolutionary Pressure",
+            "safe": true
+          },
+          "effects": {
+            "en": [
+              {
+                "text": "1% increased Rarity of Items Dropped by Monsters per Explicit Modifier on the Map",
+                "safe": true
+              },
+              {
+                "text": "2% increased Effectiveness of Monsters per Explicit Modifier on the Map",
+                "safe": true
+              },
+              {
+                "text": "Rare Monsters have a 3% increased chance of Monster Modifiers per Explicit Modifier on the Map",
+                "safe": true
+              }
+            ],
+            "pt": [
+              {
+                "text": "Raridade de itens largados por monstros aumentada em 1% por modificador explícito no mapa",
+                "safe": true
+              },
+              {
+                "text": "Efetividade de monstros aumentada em 2% por modificador explícito no mapa",
+                "safe": true
+              },
+              {
+                "text": "Monstros raros têm uma chance aumentada em 3% de ter modificadores de monstro por modificador explícito no mapa",
+                "safe": true
+              }
+            ]
+          }
+        },
+        {
+          "number": 4,
+          "row": 2,
+          "name": {
+            "text": "Improved Calibration",
+            "safe": true
+          },
+          "effects": {
+            "en": [
+              {
+                "text": "Waystones have 25% more effect of Prefix Modifiers or 25% more effect of Suffix Modifiers when opening Maps",
+                "safe": true
+              }
+            ],
+            "pt": [
+              {
+                "text": "Pedras-guia têm +25% de efeito dos modificadores de prefixos ou +25% de efeito dos modificadores de sufixos ao abrir mapas",
+                "safe": true
+              }
+            ]
+          }
+        },
+        {
+          "number": 5,
+          "row": 2,
+          "name": {
+            "text": "Disengaged Safeties",
+            "safe": true
+          },
+          "effects": {
+            "en": [
+              {
+                "text": "Map Areas are Irradiated",
+                "safe": true
+              },
+              {
+                "text": "Area has +1 to Monster Level.",
+                "safe": true
+              }
+            ],
+            "pt": [
+              {
+                "text": "Áreas de mapa são irradiadas",
+                "safe": true
+              },
+              {
+                "text": "A área tem +1 ao nível dos monstros.",
+                "safe": true
+              }
+            ]
+          }
+        },
+        {
+          "number": 6,
+          "row": 2,
+          "name": {
+            "text": "Careful Procurement",
+            "safe": true
+          },
+          "effects": {
+            "en": [
+              {
+                "text": "Magic Monster Packs have 35% chance to have an additional Modifier",
+                "safe": true
+              }
+            ],
+            "pt": [
+              {
+                "text": "Grupos de monstros mágicos têm 35% de chance de ter 1 modificador adicional",
+                "safe": true
+              }
+            ]
+          }
+        },
+        {
+          "number": 7,
+          "row": 3,
+          "name": {
+            "text": "Volatile Connection",
+            "safe": true
+          },
+          "effects": {
+            "en": [
+              {
+                "text": "15% chance areas are Cleansed or Corrupted"
+              }
+            ],
+            "pt": [
+              {
+                "text": "15% de chance de as áreas serem purificadas ou corrompidas"
+              }
+            ]
+          }
+        },
+        {
+          "number": 8,
+          "row": 3,
+          "name": {
+            "text": "Mechanical Guardians",
+            "safe": true
+          },
+          "effects": {
+            "en": [
+              {
+                "text": "Non-Unique Strongboxes are guarded by a dormant Construct",
+                "safe": true
+              },
+              {
+                "text": "These Strongboxes only roll Modifiers which apply to the Construct",
+                "safe": true
+              },
+              {
+                "text": "Opening the Strongbox activates the Construct",
+                "safe": true
+              },
+              {
+                "text": "Strongboxes have 2% increased Item Quantity per Modifier",
+                "safe": true
+              }
+            ],
+            "pt": [
+              {
+                "text": "Caixas-forte não únicas são guardadas por um construto adormecido raro",
+                "safe": true
+              },
+              {
+                "text": "Essas caixas-forte geram apenas modificadores que se aplicam ao construto",
+                "safe": true
+              },
+              {
+                "text": "Abrir a caixa-forte ativa o construto",
+                "safe": true
+              },
+              {
+                "text": "Caixas-forte têm a quantidade de itens aumentada em 2% por modificador",
+                "safe": true
+              }
+            ]
+          }
+        },
+        {
+          "number": 9,
+          "row": 3,
+          "name": {
+            "text": "Hidden Patterns",
+            "safe": true
+          },
+          "effects": {
+            "en": [
+              {
+                "text": "10% chance when completing a Map to make nearby Maps accessible",
+                "safe": true
+              }
+            ],
+            "pt": [
+              {
+                "text": "10% de chance de tornar os mapas próximos acessíveis ao concluir um mapa",
+                "safe": true
+              }
+            ]
+          }
+        },
+        {
+          "number": 10,
+          "row": 4,
+          "name": {
+            "text": "Dam the River",
+            "safe": true
+          },
+          "effects": {
+            "en": [
+              {
+                "text": "Azmeri Spirits may Influence Rare monsters"
+              },
+              {
+                "text": "Azmeri Spirits only Possess monsters after reaching maximum empowerment"
+              }
+            ],
+            "pt": [
+              {
+                "text": "Espíritos Azmeri podem influenciar monstros raros"
+              },
+              {
+                "text": "Espíritos Azmeri só possuem monstros após atingirem o nível máximo de fortalecimento"
+              }
+            ]
+          }
+        },
+        {
+          "number": 11,
+          "row": 4,
+          "name": {
+            "text": "Remnants of Greatness",
+            "safe": true
+          },
+          "effects": {
+            "en": [
+              {
+                "text": "Map Bosses have 20% chance to be guarding a Precursor Terraformer which can be used to change the biome of a group of maps nearby"
+              }
+            ],
+            "pt": [
+              {
+                "text": "Chefes de mapa têm 20% de chance de estarem guardando um Terraformador Precursor, que pode ser usado para alterar o bioma de um grupo de mapas próximos"
+              }
+            ]
+          }
+        },
+        {
+          "number": 12,
+          "row": 4,
+          "name": {
+            "text": "Head of the Snake"
+          },
+          "effects": {
+            "en": [
+              {
+                "text": "Pinnacle Bosses have 25% chance to drop an additional Unique item"
+              },
+              {
+                "text": "Players may not Revive during Pinnacle Boss Encounters"
+              },
+              {
+                "text": "Powerful Map Bosses have 5% chance when defeated to reveal a nearby Citadel"
+              }
+            ],
+            "pt": [
+              {
+                "text": "Chefes supremos têm 25% de chance de largar um item único adicional"
+              },
+              {
+                "text": "Os jogadores não podem reviver durante encontros com chefes supremos"
+              },
+              {
+                "text": "Chefes de mapa poderosos derrotados têm 5% de chance de revelar uma cidadela próxima"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "jado",
+      "name": "Jado",
+      "panel": "Jado's Spycraft",
+      "options": [
+        {
+          "number": 1,
+          "row": 1,
+          "name": {
+            "text": "Trove Seekers",
+            "safe": true
+          },
+          "effects": {
+            "en": [
+              {
+                "text": "100% increased amount of Rare Chests",
+                "safe": true
+              },
+              {
+                "text": "Strongboxes have 100% increased chance to be Unique",
+                "safe": true
+              }
+            ],
+            "pt": [
+              {
+                "text": "Quantidade de baús raros aumentada em 100%",
+                "safe": true
+              },
+              {
+                "text": "Caixas-forte têm uma chance aumentada em 100% de serem únicas",
+                "safe": true
+              }
+            ]
+          }
+        },
+        {
+          "number": 2,
+          "row": 1,
+          "name": {
+            "text": "In The Wrong Hands",
+            "safe": true
+          },
+          "effects": {
+            "en": [
+              {
+                "text": "Powerful Map Bosses drop an additional unique item",
+                "safe": true
+              }
+            ],
+            "pt": [
+              {
+                "text": "Chefes de mapa poderosos largam um item único adicional",
+                "safe": true
+              }
+            ]
+          }
+        },
+        {
+          "number": 3,
+          "row": 1,
+          "name": {
+            "text": "Unexpected Missions",
+            "safe": true
+          },
+          "effects": {
+            "en": [
+              {
+                "text": "Corrupted Waystones open a Random Map Area when used on Basic Maps",
+                "safe": true
+              },
+              {
+                "text": "Corrupted Waystones open Maps with 1 additional random Modifier",
+                "safe": true
+              }
+            ],
+            "pt": [
+              {
+                "text": "Pedras-guia corrompidas abrem uma área de mapa aleatória quando usadas em mapas básicos",
+                "safe": true
+              },
+              {
+                "text": "Pedras-guia corrompidas abrem mapas com 1 modificador aleatório adicional",
+                "safe": true
+              }
+            ]
+          }
+        },
+        {
+          "number": 4,
+          "row": 2,
+          "name": {
+            "text": "Unforeseen Threats",
+            "safe": true
+          },
+          "effects": {
+            "en": [
+              {
+                "text": "5% chance on completing Maps for a nearby Anomaly Map to be revealed"
+              }
+            ],
+            "pt": [
+              {
+                "text": "5% de chance de um Mapa de Anomalia próximo ser revelado ao concluir mapas"
+              }
+            ]
+          }
+        },
+        {
+          "number": 5,
+          "row": 2,
+          "name": {
+            "text": "Mysterious Gifts",
+            "safe": true
+          },
+          "effects": {
+            "en": [
+              {
+                "text": "Rare Strongbox Monsters have 5% chance to drop a Cryptic Key",
+                "safe": true
+              },
+              {
+                "text": "Unique Monsters have 1% chance to drop a Cryptic Key",
+                "safe": true
+              }
+            ],
+            "pt": [
+              {
+                "text": "Monstros de caixas-forte raras têm 5% de chance de largar uma Chave Críptica",
+                "safe": true
+              },
+              {
+                "text": "Monstros únicos têm 1% de chance de largar uma Chave Críptica",
+                "safe": true
+              }
+            ]
+          }
+        },
+        {
+          "number": 6,
+          "row": 2,
+          "name": {
+            "text": "Secrets of the Azmeri"
+          },
+          "effects": {
+            "en": [
+              {
+                "text": "Players that kill Possessed monsters are Possessed by one Non-Released Spirit for 1 second per 10 empowerment of the Azmeri Spirit"
+              },
+              {
+                "text": "Players may only be Possessed by one Azmeri Spirit this way"
+              },
+              {
+                "text": "50% reduced maximum empowerment of Azmeri Spirits"
+              }
+            ],
+            "pt": [
+              {
+                "text": "Jogadores que matam monstros possuídos são possuídos por um espírito não liberado durante 1 segundo para cada 10 de fortalecimento do Espírito Azmeri"
+              },
+              {
+                "text": "Jogadores só podem ser possuídos por um Espírito Azmeri dessa forma"
+              },
+              {
+                "text": "Fortalecimento máximo dos Espíritos Azmeri reduzido em 50%"
+              }
+            ]
+          }
+        },
+        {
+          "number": 7,
+          "row": 3,
+          "name": {
+            "text": "Partial Translations",
+            "safe": true
+          },
+          "effects": {
+            "en": [
+              {
+                "text": "Randomly gain between 0 and 40% increased effect of Explicit Modifiers on Tablets",
+                "safe": true
+              }
+            ],
+            "pt": [
+              {
+                "text": "Efeito dos modificadores explícitos das tábuas aumentado aleatoriamente entre 0 e 40%",
+                "safe": true
+              }
+            ]
+          }
+        },
+        {
+          "number": 8,
+          "row": 3,
+          "name": {
+            "text": "Long Days",
+            "safe": true
+          },
+          "effects": {
+            "en": [
+              {
+                "text": "20% more chance of Random Extra Content",
+                "safe": true
+              }
+            ],
+            "pt": [
+              {
+                "text": "+20% de chance de conteúdo adicional aleatório",
+                "safe": true
+              }
+            ]
+          }
+        },
+        {
+          "number": 9,
+          "row": 3,
+          "name": {
+            "text": "Stolen Relics",
+            "safe": true
+          },
+          "effects": {
+            "en": [
+              {
+                "text": "Unique Strongboxes may be the Legacy of the Order, dropping a Twilight Reliquary Key"
+              }
+            ],
+            "pt": [
+              {
+                "text": "Caixas-forte únicas podem ser Legado da Ordem e largar uma Chave do Relicário do Crepúsculo"
+              }
+            ]
+          }
+        },
+        {
+          "number": 10,
+          "row": 4,
+          "name": {
+            "text": "Keen Appraisal",
+            "safe": true
+          },
+          "effects": {
+            "en": [
+              {
+                "text": "50% increased Exceptional Items found",
+                "safe": true
+              }
+            ],
+            "pt": [
+              {
+                "text": "Itens excepcionais encontrados aumentados em 50%",
+                "safe": true
+              }
+            ]
+          }
+        },
+        {
+          "number": 11,
+          "row": 4,
+          "name": {
+            "text": "Untold Histories",
+            "safe": true
+          },
+          "effects": {
+            "en": [
+              {
+                "text": "35% increased chance to find Lineage Supports",
+                "safe": true
+              },
+              {
+                "text": "Pinnacle Bosses take 35% less Damage"
+              },
+              {
+                "text": "Pinnacle Bosses have an 50% increased chance to drop Lineage Supports"
+              }
+            ],
+            "pt": [
+              {
+                "text": "Chance de encontrar reforços de origem aumentada em 35%",
+                "safe": true
+              },
+              {
+                "text": "Chefes supremos sofrem -35% de dano"
+              },
+              {
+                "text": "Chefes supremos têm 50% de chance de largar reforços de origem"
+              }
+            ]
+          }
+        },
+        {
+          "number": 12,
+          "row": 4,
+          "name": {
+            "text": "Ancient Activations",
+            "safe": true
+          },
+          "effects": {
+            "en": [
+              {
+                "text": "Powerful Map Bosses have 5% chance to add an Ancient Modifier to a nearby Map",
+                "safe": true
+              }
+            ],
+            "pt": [
+              {
+                "text": "Chefes de mapa poderosos têm 5% de chance de adicionar um modificador antigo a um mapa próximo",
+                "safe": true
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

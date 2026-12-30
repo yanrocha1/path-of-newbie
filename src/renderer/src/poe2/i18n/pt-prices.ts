@@ -135,6 +135,7 @@ export const ptPrices = {
   adjustMine: 'Com as linhas que você escolheu ({n})',
   adjustMineShort: 'ajustado por você',
   adjustBetter: 'Você pediu mais do que o seu item tem: o valor é de itens melhores que o seu.',
+  adjustAbove: 'Você pediu mais do que o seu item tem.',
   adjustBetterShort: 'ajustado, itens melhores',
   adjustSeconds: '{n} s',
   adjustMinutes: '{n} min',
@@ -155,6 +156,7 @@ export const ptPrices = {
     'Valor ajustado por mim, só com as linhas que eu escolhi (estão no fim): {value}.',
   adjustQuestionBetter:
     'Pedi mais do que o meu item tem, então esse valor é de itens melhores que o meu.',
+  adjustQuestionAbove: 'Pedi mais do que o meu item tem.',
   adjustQuestionLines: 'As linhas que eu escolhi, com o mínimo de cada uma:',
   changeFound: 'Achei parecidos.',
   changeBase: 'Achei só a base.',
@@ -191,7 +193,7 @@ export const ptPrices = {
   priceQuestion: 'O preço estimado dele é {value}.',
   setAsksSite: 'Buscar o valor no site de trocas',
   setAsksSiteText:
-    'Ao copiar um item, o app manda ao site oficial só a busca por parecidos (tipo, nível e modificadores do item; de um único, também o nome), nada seu nem da sua build. Desligar não muda o que você pede à IA na conversa.',
+    'Ao copiar um item, o app manda ao site oficial só a busca por parecidos (tipo, nível e modificadores do item; de um único, também o nome), nada seu nem da sua build. Desligar vale só para o item copiado. Quando você pede um item à IA, ou diz que está pronto para comprar, ela ainda busca no site.',
   findAsksSite: 'preço valor quanto vale exalted divine trade mercado vender',
 
   /** The last items that had a value. */

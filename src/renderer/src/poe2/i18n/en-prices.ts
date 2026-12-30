@@ -134,6 +134,7 @@ export const enPrices: typeof ptPrices = {
   adjustMine: 'With the lines you chose ({n})',
   adjustMineShort: 'adjusted by you',
   adjustBetter: 'You asked for more than your item has: the value is of better items than yours.',
+  adjustAbove: 'You asked for more than your item has.',
   adjustBetterShort: 'adjusted, better items',
   adjustSeconds: '{n} s',
   adjustMinutes: '{n} min',
@@ -154,6 +155,7 @@ export const enPrices: typeof ptPrices = {
     'Value adjusted by me, only with the lines I chose (they are at the end): {value}.',
   adjustQuestionBetter:
     'I asked for more than my item has, so that value is of better items than mine.',
+  adjustQuestionAbove: 'I asked for more than my item has.',
   adjustQuestionLines: 'The lines I chose, with the least of each:',
   changeFound: 'Found similar ones.',
   changeBase: 'Found only the base.',
@@ -190,7 +192,7 @@ export const enPrices: typeof ptPrices = {
   priceQuestion: 'Its estimated price is {value}.',
   setAsksSite: 'Look up the value on the trade site',
   setAsksSiteText:
-    'When you copy an item, the app sends the official site only the search for similar ones (type, level and modifiers of the item; for a unique, also its name), nothing of yours or of your build. Turning it off does not change what you ask the AI for in the conversation.',
+    'When you copy an item, the app sends the official site only the search for similar ones (type, level and modifiers of the item; for a unique, also its name), nothing of yours or of your build. Turning it off is only for the copied item. When you ask the AI for an item, or say that you are ready to buy, it still searches the site.',
   findAsksSite: 'price value worth exalted divine trade market sell',
 
   lastValues: 'Last values',

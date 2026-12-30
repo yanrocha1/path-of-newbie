@@ -17,6 +17,8 @@ export const useCopiedItem = create<{
   seen: string | null
   /** All of its answer was asked for, and the conversation opens with it. */
   readonly asked?: string | null
+  /** The trade site was turned off and that could not be kept: it would be back in the next start. */
+  readonly isSiteOffLost?: boolean
 }>(() => ({ state: null, seen: null }))
 
 let asked = 0
@@ -54,7 +56,7 @@ export async function turnAsksSite(on: boolean): Promise<boolean> {
   siteAsked += 1
   const mine = siteAsked
   const { state: before } = useCopiedItem.getState()
-  useCopiedItem.setState({ state: before && { ...before, asksSite: on } })
+  useCopiedItem.setState({ state: before && { ...before, asksSite: on }, isSiteOffLost: false })
   try {
     const state = await window.api.poe2CopiedItem.setAsksSite(on)
     if (mine === siteAsked) {
@@ -66,10 +68,21 @@ export async function turnAsksSite(on: boolean): Promise<boolean> {
     if (mine !== siteAsked) {
       return true
     }
-    useCopiedItem.setState({ state: before })
+    // Off is off at once, also when it could not be kept for the next start.
+    const state = await window.api.poe2CopiedItem.get().catch(() => before)
+    if (mine === siteAsked) {
+      useCopiedItem.setState({ state, isSiteOffLost: !on })
+    }
     return false
   }
 }
+
+/** The notice about it is in sight, or was answered. */
+export const tellSite = (told: 'shown' | 'closed'): void =>
+  void window.api.poe2CopiedItem.siteTold(told).then(
+    (state) => useCopiedItem.setState({ state }),
+    (error: unknown) => console.error('[poe2] the notice of the trade site was not told', error)
+  )
 
 export function closeCopied(id: string): void {
   window.api.poe2CopiedItem

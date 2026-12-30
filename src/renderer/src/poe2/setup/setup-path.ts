@@ -8,6 +8,7 @@ export type SetupStep =
   | 'account'
   | 'bot'
   | 'character'
+  | 'told'
   | 'play'
   | 'ready'
 
@@ -17,7 +18,7 @@ export type CountedStep = 'ai' | 'bot' | 'character'
 export const countedStep = (step: SetupStep): CountedStep =>
   step === 'bot'
     ? 'bot'
-    : step === 'character' || step === 'play' || step === 'ready'
+    : step === 'character' || step === 'told' || step === 'play' || step === 'ready'
       ? 'character'
       : 'ai'
 
@@ -26,8 +27,8 @@ export const countedPath = (path: readonly SetupStep[]): readonly CountedStep[] 
 ]
 
 /** What the app can see for itself, so the person is never asked for it; without an AI, all that is
- *  about one. */
-export type Solved = { connector: boolean; account: boolean; withoutAi?: boolean }
+ *  about one; and in a version with nothing to tell, that step. */
+export type Solved = { connector: boolean; account: boolean; withoutAi?: boolean; told?: boolean }
 
 /** The steps this person walks: a free AI has no account, and what is already used reopens only a
  *  piece. */
@@ -38,7 +39,7 @@ export function setupPath(ai: AiEntry, only: SetupStep | null): readonly SetupSt
     return only === 'ai' ? connection : [only]
   }
   // The build comes when there is already someone to talk to about it.
-  return ['want', ...connection, 'bot', 'character', 'play', 'ready']
+  return ['want', ...connection, 'bot', 'character', 'told', 'play', 'ready']
 }
 
 export function isSolved(step: SetupStep, solved: Solved): boolean {
@@ -46,7 +47,8 @@ export function isSolved(step: SetupStep, solved: Solved): boolean {
     (solved.withoutAi === true &&
       (countedStep(step) === 'ai' ? step !== 'want' : step === 'bot')) ||
     (step === 'connector' && solved.connector) ||
-    (step === 'account' && solved.account)
+    (step === 'account' && solved.account) ||
+    (step === 'told' && solved.told === true)
   )
 }
 

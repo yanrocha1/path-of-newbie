@@ -74,6 +74,7 @@ export const ICON_SHAPES = {
   copy: { tone: 'muted', line: 'M8 8H21V21H8ZM4 16H3V3H16V4' },
   openOutside: { tone: 'muted', line: 'M12 4H4V20H20V12M13 11L22 2M15 2H22V9' },
   download: { tone: 'muted', line: 'M12 2V15M6 9L12 16L18 9M3 15V21H21V15' },
+  down: { tone: 'muted', line: 'M4 8L12 16L20 8' },
   alert: { tone: 'muted', line: 'M12 2L23 21H1ZM12 9V14M12 17V18' },
   lifeFlask: {
     tone: 'life',

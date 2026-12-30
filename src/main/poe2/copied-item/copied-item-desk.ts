@@ -72,6 +72,7 @@ export function createCopiedItemDesk(outside: {
   let work: AbortController | null = null
   /** Grows with each copy, so an earlier one still being read is let go. */
   let copies = 0
+  let askHeld: (() => void) | null = null
   /** The text copied last, and when its card is there. */
   let last: { readonly text: string; readonly ready: Promise<unknown> } | null = null
   /** The game wrote whether the character of that moment can use the item: later, another may be in
@@ -190,7 +191,7 @@ export function createCopiedItemDesk(outside: {
     work = null
     worth.stop()
     copies += 1
-    last = null
+    last = askHeld = null
     if (card) {
       show(null)
     }
@@ -212,6 +213,7 @@ export function createCopiedItemDesk(outside: {
     const start = (english: ItemInEnglish, said: CopiedHead): void => {
       const of = { alone, english, said, isFromGame }
       const next = firstCard(outside, of)
+      askHeld = () => worth.askHeld(next.id, firstCard(outside, of).asksWorth)
       tellsWho = isFromGame && !next.about
       if (isFromGame && !next.about) {
         outside.taken?.(next)
@@ -296,6 +298,7 @@ export function createCopiedItemDesk(outside: {
     wearing,
     /** The person no longer wants the trade site asked. */
     forgetWorth: worth.forget,
+    askHeld: () => askHeld?.(),
     checkCloser: worth.check,
     adjust: worth.adjust,
     dropAdjusted: worth.dropAdjusted,

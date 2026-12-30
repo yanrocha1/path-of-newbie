@@ -12,7 +12,6 @@ import { HiddenByGame } from '../copied-item/HiddenByGame'
 import { useCopiedItem } from '../copied-item/copied-item-store'
 import { useItemHere } from '../copied-item/use-item-here'
 import { useWholeBeside } from '../copied-item/whole-beside'
-import { CountNotice } from '../count/CountNotice'
 import { useText } from '../i18n/use-text'
 import { CharacterChanged } from '../live/CharacterChanged'
 import { AiMissedNotice } from '../live/AiMissedNotice'
@@ -72,7 +71,6 @@ const NOTICES = [
   AiMissedNotice,
   PlayBesideNotice,
   UnrecognisedNotice,
-  CountNotice,
   VendorNews,
   FilterNews,
   ToGameNotice,
@@ -101,7 +99,6 @@ const KIND = new Map<() => React.ReactNode, NoticeKind>([
   [AiMissedNotice, 'ai-missed'],
   [PlayBesideNotice, 'beside'],
   [UnrecognisedNotice, 'unrecognised'],
-  [CountNotice, 'count'],
   [VendorNews, 'vendors'],
   [FilterNews, 'filter'],
   [ToGameNotice, 'to-game'],

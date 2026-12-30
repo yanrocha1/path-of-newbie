@@ -14,7 +14,6 @@ import { onlyApp } from '../live/live-ipc-guards'
 import type { LiveForCopied } from '../live/live-for-copied'
 import type { PriceDesk } from '../prices/price-desk'
 import type { TradeValueDesk } from '../trade-value'
-import { readAsksSite, saveAsksSite } from '../trade-value/trade-value-setting'
 import { showApp } from '../windows/glance-window'
 import { onCopiedItemAct, showCopiedItem, showServedLate } from '../windows/poe2-windows'
 import { asTheAppSaysIt } from './adjusted-lines'
@@ -27,6 +26,7 @@ import { openLastValues, registerLastValues } from './last-values-ipc'
 import { moreFrom } from './more-about'
 import { watchCopies, windowsCopies, type Copies } from './copy-watch'
 import { readyInGame } from './ready-in-game'
+import { createSiteChoice } from './site-choice'
 
 /** Looks at new copies unless the person turned it off. What an item is and what it is worth need no
  *  build; only the engine waits for one. */
@@ -44,9 +44,6 @@ export function registerPoe2CopiedItem(
   let on = false
   /** On by itself, and the person was not told yet. */
   let untold = false
-  let asksSite = false
-  /** The same of asking the trade site. */
-  let siteUntold = false
   let knowsGesture = false
   let broken = false
   /** Null until the first answer about it. */
@@ -55,9 +52,16 @@ export function registerPoe2CopiedItem(
   let stop: (() => void) | null = null
   let stopFront: (() => void) | null = null
 
+  const site = createSiteChoice({
+    folder: () => store.getUserDataDir(),
+    stopped: () => {
+      desk.forgetWorth()
+      lastValues.stop()
+    }
+  })
   const lastValues = openLastValues({
     folder: () => store.getUserDataDir(),
-    asksSite: () => asksSite,
+    asksSite: site.mayAsk,
     values,
     prices
   })
@@ -97,14 +101,14 @@ export function registerPoe2CopiedItem(
     inEnglish: itemInEnglish,
     priceOf: (name, base) => prices?.of(name, base) ?? null,
     priceOfStack: (text) => prices?.ofStack(text) ?? null,
-    asksWorth: () => values !== null && asksSite,
+    asksWorth: () => values !== null && site.mayAsk(),
     worthOf: async (text, signal, tell, missed) => {
-      if (asksSite) {
+      if (site.mayAsk()) {
         await values?.of(text, signal, tell, missed)
       }
     },
-    closerOf: async (...asked) => (asksSite && values ? values.closer(...asked) : null),
-    adjustedOf: async (...asked) => (asksSite && values ? values.adjusted(...asked) : null),
+    closerOf: async (...asked) => (site.mayAsk() && values ? values.closer(...asked) : null),
+    adjustedOf: async (...asked) => (site.mayAsk() && values ? values.adjusted(...asked) : null),
     ...(values && { paidFor: values.paidFor }),
     ...(list && { taken: list.taken, measured: list.measured }),
     changed: () => {
@@ -118,10 +122,10 @@ export function registerPoe2CopiedItem(
   const state = (): CopiedItemState => ({
     on,
     broken,
-    ...(values && { asksSite }),
+    ...(values && { asksSite: site.isOn() }),
     card: desk.card(),
     ...(untold && { untold }),
-    ...(values && siteUntold && { siteUntold })
+    ...(values && site.isUntold() && { siteUntold: true })
   })
 
   const warm = readyInGame(
@@ -187,15 +191,13 @@ export function registerPoe2CopiedItem(
   const ready = Promise.all([
     readCopiedItemSaved(store.getUserDataDir()),
     store.getCurrent(),
-    readAsksSite(store.getUserDataDir()),
-    lastValues.load()
-  ]).then(([saved, build, siteChosen]) => {
+    lastValues.load(),
+    site.load()
+  ]).then(([saved, build]) => {
     // A test launch would look at the person's real copies.
     on = saved.on ?? own?.isTest !== true
     untold = saved.on === null && on
     knowsGesture = saved.knowsGesture
-    asksSite = siteChosen ?? true
-    siteUntold = siteChosen === null
     hasBuild ??= build !== null
     follow()
   })
@@ -244,24 +246,6 @@ export function registerPoe2CopiedItem(
     }
   }
 
-  let siteAsked = 0
-  /** Off at once, and on only when it is sure to be known the next time. */
-  async function turnSite(wanted: boolean): Promise<void> {
-    siteAsked += 1
-    const mine = siteAsked
-    asksSite &&= wanted
-    if (!wanted) {
-      desk.forgetWorth()
-      lastValues.stop()
-    }
-    saving = saving.catch(() => {}).then(() => saveAsksSite(store.getUserDataDir(), wanted))
-    await saving
-    if (mine === siteAsked) {
-      asksSite = wanted
-      siteUntold = false
-    }
-  }
-
   ipcMain.handle(POE2_COPIED_ITEM_CHANNELS.get, async (event) => {
     onlyApp(event)
     await ready
@@ -282,7 +266,20 @@ export function registerPoe2CopiedItem(
       throw new Error('Blocked by Path of Newbie: invalid choice')
     }
     await ready
-    await turnSite(raw)
+    await site.turn(raw)
+    return state()
+  })
+  ipcMain.handle(POE2_COPIED_ITEM_CHANNELS.siteTold, async (event, raw: unknown) => {
+    onlyApp(event)
+    if ((raw !== 'shown' && raw !== 'closed') || !values) {
+      throw new Error('Blocked by Path of Newbie: invalid choice')
+    }
+    await ready
+    await site.tell(raw)
+    if (raw === 'closed') {
+      // The item copied while the notice waited has its value now, without another copy.
+      desk.askHeld()
+    }
     return state()
   })
   ipcMain.handle(POE2_COPIED_ITEM_CHANNELS.dismiss, (event, raw: unknown) => {
@@ -297,7 +294,7 @@ export function registerPoe2CopiedItem(
     await desk.checkCloser(id)
   })
 
-  registerAdjusting(desk, ready, () => (asksSite ? values : null))
+  registerAdjusting(desk, ready, () => (site.mayAsk() ? values : null))
   registerLastValues(lastValues, ready)
 
   // The small window only says what was pressed; the app's own window writes and opens.

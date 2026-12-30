@@ -226,7 +226,7 @@ export function prepare(story: Story): void {
   const { asksSite, isNew, untold } = story
   const site = {
     ...(asksSite === undefined ? {} : { asksSite }),
-    ...(untold ? { untold, siteUntold: untold } : {})
+    ...(untold ? { untold } : {})
   }
   useCopiedItem.setState({
     state: { on: copiedOn, broken: false, ...site, card: isNew ? card : null }

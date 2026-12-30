@@ -92,7 +92,7 @@ it('stays away from the trade site after it refused', async () => {
 
 it('keeps what the person chose, and the last values', async () => {
   await saveCopiedItem(folder, { on: true })
-  await saveAsksSite(folder, false)
+  await saveAsksSite(folder, { on: false, told: 'closed' })
   const one = {
     card: {
       id: 'one',
@@ -105,12 +105,12 @@ it('keeps what the person chose, and the last values', async () => {
   const files = ['poe2-copied-item.json', 'poe2-trade-site.json', 'poe2-last-values.json']
   files.forEach((file) => held.add(file))
   expect(await readCopiedItemSaved(folder)).toMatchObject({ on: true })
-  expect(await readAsksSite(folder)).toBe(false)
+  expect(await readAsksSite(folder)).toEqual({ on: false, told: 'closed' })
   expect(await readSavedValues(folder)).toMatchObject([{ card: { id: 'one' } }])
   expect(held.size).toBe(0)
   files.forEach((file) => held.add(file))
   await saveCopiedItem(folder, { on: false })
-  await saveAsksSite(folder, true)
+  await saveAsksSite(folder, { on: true, told: 'closed' })
   await saveLastValues(folder, [])
   expect(held.size).toBe(0)
 })

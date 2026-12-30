@@ -79,9 +79,9 @@ export const THINGS: Readonly<Record<ThingId, Thing>> = {
     name: 'setAsksSite',
     gain: 'readyValue',
     more: ['setAsksSiteText'],
+    // What it does is told in a screen of its own.
     now: ({ copied }) =>
-      copied &&
-      (copied.asksSite === undefined ? 'absent' : startsOn(copied.asksSite, copied.siteUntold)),
+      copied && (copied.asksSite === undefined ? 'absent' : startsOn(copied.asksSite)),
     turn: turnAsksSite
   },
   filter: {

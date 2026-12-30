@@ -60,6 +60,15 @@ export function askingWorth(desk: {
   }
   return {
     stop,
+    /** The card on the screen was copied before the site could be asked. */
+    askHeld(id: string, asksWorth: CopiedItemCard['asksWorth']): void {
+      const card = desk.card()
+      if (asksWorth && card?.id === id && !card.asksWorth && !card.worth) {
+        const now = { ...card, asksWorth }
+        desk.show(now)
+        this.ask(now)
+      }
+    },
     /** It never holds the rest: the card is already on the screen. */
     ask({ id, text, missed }: CopiedItemCard): void {
       stop()

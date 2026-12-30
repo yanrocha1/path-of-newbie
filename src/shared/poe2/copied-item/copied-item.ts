@@ -22,6 +22,7 @@ export const POE2_COPIED_ITEM_CHANNELS = {
   get: 'poe2CopiedItem:get',
   setOn: 'poe2CopiedItem:setOn',
   setAsksSite: 'poe2CopiedItem:setAsksSite',
+  siteTold: 'poe2CopiedItem:siteTold',
   checkCloser: 'poe2CopiedItem:checkCloser',
   linesToAdjust: 'poe2CopiedItem:linesToAdjust',
   adjust: 'poe2CopiedItem:adjust',
@@ -285,7 +286,8 @@ export type CopiedItemState = {
   readonly card: CopiedItemCard | null
   /** On by itself since the first opening, and the person was not told yet. */
   readonly untold?: boolean
-  /** The same of looking for it on the trade site, which came later. */
+  /** What looking for it on the trade site is was not answered yet, whether it is on or off. Until the
+   *  person has it in sight, nothing is looked for. */
   readonly siteUntold?: boolean
 }
 
@@ -298,6 +300,8 @@ export type Poe2CopiedItemApi = {
   get: () => Promise<CopiedItemState>
   setOn: (on: boolean) => Promise<CopiedItemState>
   setAsksSite: (on: boolean) => Promise<CopiedItemState>
+  /** The notice about the trade site is in sight, or was answered. */
+  siteTold: (told: 'shown' | 'closed') => Promise<CopiedItemState>
   dismiss: (id: string) => Promise<void>
   /** Asks the trade site once more about the item of the card. Only a press does it. */
   checkCloser: (id: string) => Promise<void>

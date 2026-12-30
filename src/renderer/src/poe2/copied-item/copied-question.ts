@@ -8,7 +8,7 @@ import { sayShare } from '../prices/share-words'
 import { sayPaid, sayPrice, sayWorth, type OtherCoins } from '../prices/price-words'
 import { nameOfLine, writeNumber } from './adjust-words'
 import { sayGemPlace, sayType } from './about-words'
-import { isOfBetter } from './CopiedItem'
+import { asksAbove, isOfBetter } from './CopiedItem'
 import { sayAlso, sayCopied, saySet } from './copied-words'
 import { sayReasons } from './reason-words'
 import { sayServes } from './serves-words'
@@ -45,7 +45,9 @@ function asksFor(card: CopiedItemCard, texts: Poe2Texts): string {
   return [
     t('adjustQuestionApp', { said: own || t('adjustQuestionNone') }),
     t('adjustQuestionMine', { value: said }),
-    ...(isOfBetter(card) ? [t('adjustQuestionBetter')] : [])
+    ...(asksAbove(card)
+      ? [t(isOfBetter(card) ? 'adjustQuestionBetter' : 'adjustQuestionAbove')]
+      : [])
   ].join(' ')
 }
 

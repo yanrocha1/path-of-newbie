@@ -12,6 +12,7 @@ import { choose, chooseAgain, keepOwn, notChosen, notStarted, takeExample } from
 import { isPart } from './GuidePhases'
 import { PartsOrder } from './PartsOrder'
 import { PartsQuestions } from './PartsQuestions'
+import { BackToBefore, KeptAnswers, PlaceAnswers } from './PlaceAnswers'
 import { PartsTray } from './PartsTray'
 
 function Choices(props: {
@@ -55,7 +56,7 @@ export function BringAnswers(props: {
   onSee: (() => void) | null
 }): React.JSX.Element | null {
   const { t } = useText()
-  const { wait, choices, guide, page, tray, into, levelOf } = useBring()
+  const { wait, choices, guide, page, tray, listed, into, levelOf } = useBring()
   const example = usePoe2Preferences((state) => state.character === 'example')
   const { reading, build } = useBuild()
   const isOwn = usePoe2Preferences((state) => state.character === 'build')
@@ -100,7 +101,7 @@ export function BringAnswers(props: {
           <div className="bring-answers">
             {reopen}
             {/* The guide beside has this one of its own. */}
-            {guide || tray.length > 0 ? null : quiet(t('bringNoButton'), noButton)}
+            {guide || tray.length + listed.length > 0 ? null : quiet(t('bringNoButton'), noButton)}
             {own}
           </div>
         </>
@@ -118,7 +119,6 @@ export function BringAnswers(props: {
     case 'order':
       return <PartsOrder />
     case 'group':
-    case 'same':
     case 'target':
     case 'either':
     case 'swaps':
@@ -140,6 +140,7 @@ export function BringAnswers(props: {
         <div className="bring-answers">
           <Button onClick={notStarted}>{t('bringNotStarted')}</Button>
           {rest ?? reopen}
+          <BackToBefore />
         </div>
       )
     case 'next':
@@ -162,7 +163,12 @@ export function BringAnswers(props: {
           ) : null}
           {choices.length > 1 ? quiet(t('bringOther'), chooseAgain) : null}
           {rest ?? reopen}
+          <BackToBefore />
         </div>
       )
+    case 'place':
+      return <PlaceAnswers />
+    case 'kept':
+      return <KeptAnswers />
   }
 }

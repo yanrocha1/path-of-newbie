@@ -5,7 +5,8 @@ import {
   POE2_BUILD_CHANNELS,
   type DroppedFile,
   type JoinResult,
-  type KeptFiles
+  type KeptFiles,
+  type LeftOut
 } from '../../../shared/poe2/build'
 import type { BuildFollower } from './build-follower'
 import { assertAppRenderer, failureResult, LONGEST_ID, withoutPlaces } from './build-ipc-guards'
@@ -69,16 +70,16 @@ export function registerPartsHandlers({
       throw new Error('Blocked by Path of Newbie: invalid files')
     }
     const ids: string[] = []
-    let refused = 0
+    const out: LeftOut[] = []
     for (const id of raw) {
       const file = await found.read(id).catch(() => null)
       const kept = file && {
         ...(await desk.keep([{ fileName: file.fileName, bytes: Buffer.from(file.text) }]))
       }
       ids.push(...(kept?.ids ?? []))
-      refused += kept?.refused ?? 1
+      out.push(...(kept?.out ?? [{ name: '', why: 'broken' } as const]))
     }
-    return { ids, refused }
+    return { ids, out }
   })
 
   ipcMain.handle(POE2_BUILD_CHANNELS.partsOf, (event, id: unknown) => {

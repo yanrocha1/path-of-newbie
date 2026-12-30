@@ -326,7 +326,12 @@ it('opens a zip with only what is a build in it', async () => {
     { fileName: 'Late.build', bytes: strToU8(late) },
     { fileName: 'other.exe', bytes: strToU8(late) }
   ])
-  expect(kept).toMatchObject({ refused: 3 })
+  expect(kept.out).toHaveLength(3)
+  expect(kept.out).toMatchObject([
+    { name: 'all.zip', why: 'zip' },
+    { name: 'broken.zip', why: 'broken' },
+    { name: 'other.exe', why: 'not-build' }
+  ])
   expect((await brought.list()).map(({ id }) => id).toSorted()).toEqual([...kept.ids].toSorted())
 })
 
@@ -362,8 +367,8 @@ it('says when a zip has more files than it takes', async () => {
     ])
   )
   const kept = await desk.keep([{ fileName: 'all.zip', bytes: zipSync(many) }])
-  expect(kept.ids.length + kept.refused).toBe(13)
-  expect(kept.refused).toBeGreaterThan(0)
+  expect(kept.ids).toHaveLength(10)
+  expect(kept.out).toEqual([{ name: 'all.zip', why: 'zip' }])
 })
 
 it('keeps one of the same file twice, and the guide it is of', async () => {

@@ -1,5 +1,5 @@
 import { create } from 'zustand'
-import type { Poe2BroughtBuild } from '../../../../shared/poe2/build'
+import type { LeftOut, Poe2BroughtBuild } from '../../../../shared/poe2/build'
 import type { TextKey } from '../i18n/use-text'
 import type { DraftPart } from './parts-draft'
 
@@ -23,14 +23,17 @@ export type Wait =
   | 'choose'
   | 'level'
   | 'next'
-  /** Putting the phases of a guide together: which guide, whether they are of one, or of the build
-   *  there is, their order, one of two for the same level, and losing accepted swaps. */
+  /** Putting the phases of a guide together: which guide, whether they are of the build there is,
+   *  their order, one of two for the same level, and losing accepted swaps. */
   | 'group'
-  | 'same'
   | 'target'
   | 'order'
   | 'either'
   | 'swaps'
+  /** Whether the new build takes the place of the one in use, or is only kept. */
+  | 'place'
+  /** The new one is kept, and theirs is on the screens again. */
+  | 'kept'
 
 export type Choice = {
   readonly id: string
@@ -52,6 +55,18 @@ export type Talk = {
   guide: string | null
   /** The phases that arrived and are not a build yet. */
   tray: readonly Poe2BroughtBuild[]
+  /** The files of the last drop that are no phase, each with why. */
+  out: readonly LeftOut[]
+  /** The level the person gave to a phase of the tray, by its id. */
+  said: Readonly<Record<string, number>>
+  /** The phases they chose over another of the same level, or over those of another class. */
+  picked: readonly string[]
+  /** The phases the saved page of the guide lists, by name. */
+  listed: readonly string[]
+  /** The kept build that was in use before this one came: the way back. */
+  before: string | null
+  /** What they already said to do with the new build. */
+  placed: 'use' | 'keep' | null
   /** Those that may be of the same guide, when the person has to say. */
   groups: readonly (readonly Poe2BroughtBuild[])[]
   draft: readonly DraftPart[]
@@ -94,6 +109,12 @@ export const EMPTY: Talk = {
   noButton: false,
   choices: [],
   tray: [],
+  out: [],
+  said: {},
+  picked: [],
+  listed: [],
+  before: null,
+  placed: null,
   groups: [],
   draft: [],
   changed: null,

@@ -13,7 +13,7 @@ export const enBring: Record<keyof typeof ptBring, string> = {
   bringTake: 'Bring it',
   bringBeside: 'Open beside',
   ...enParts,
-  bringField: 'Paste the guide’s link',
+  bringField: 'Paste a link or code of the build',
   bringFieldLevel: 'Type the level',
   bringNotYet: 'I have not chosen yet',
   bringLater:
@@ -73,6 +73,7 @@ export const enBring: Record<keyof typeof ptBring, string> = {
   bringSee: 'See the build',
   bringReopen: 'Reopen the guide',
   bringOther: 'Change version',
+  bringPageNoList: 'The saved page has no list of phases. The files are enough.',
   bringOdd:
     'I did not find a link there. Open the guide in your browser, copy the address at the top of the window and paste it here.',
   bringOddAsk: 'Have a question? Keep it for the chat with the AI, right after this part.',

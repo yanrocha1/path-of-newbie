@@ -90,7 +90,7 @@
   .part[data-unsure='true'] input {
     outline: 2px solid var(--poe2-warning);
   }
-  .part[data-unsure='true'] span > small {
+  .part[data-unsure='true'] span > small:not(.part-who) {
     color: var(--poe2-warning);
   }
   .part[data-unused='true'] > :is(span, b) {
@@ -113,6 +113,39 @@
   .part-out:is(:hover, :focus-visible) > .icon:first-child,
   .part-out:not(:hover, :focus-visible) > .icon:last-child {
     display: none;
+  }
+  .part[data-unused='true'] > .part-out {
+    color: var(--poe2-muted);
+  }
+  .part[data-unused='true'] > .part-out > .icon {
+    display: block;
+  }
+  .parts > ul {
+    display: grid;
+    gap: var(--poe2-space-0);
+    margin: 0;
+    padding: 0;
+    color: var(--poe2-muted);
+    list-style: none;
+    overflow-wrap: anywhere;
+  }
+  .parts > ul b {
+    color: var(--poe2-text);
+    font-weight: 600;
+  }
+  .parts-left > .po-button {
+    justify-self: start;
+  }
+  .parts-left > h3 {
+    font: var(--poe2-title-1);
+    letter-spacing: var(--poe2-title-tight);
+  }
+  .guide-steps ol {
+    display: grid;
+    gap: var(--poe2-space-1);
+    margin: 0;
+    padding-left: var(--poe2-space-4);
+    list-style: decimal;
   }
   .parts-end {
     display: flex;

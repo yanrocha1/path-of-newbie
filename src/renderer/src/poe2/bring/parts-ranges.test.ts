@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import type { PartFacts } from '../../../../shared/poe2/build'
+import { orderParts, type PartFacts } from '../../../../shared/poe2/build'
 import { partRanges } from './parts-ranges'
 
 const part = (id: string, nameLevel: number | null, lastLevel: number | null): PartFacts => ({
@@ -15,7 +15,7 @@ const part = (id: string, nameLevel: number | null, lastLevel: number | null): P
   lastLevel
 })
 const shown = (parts: readonly PartFacts[]): unknown =>
-  partRanges(parts).map((one) => [one.part?.id ?? null, one.from, one.to])
+  partRanges(orderParts(parts)).map((one) => [one.part?.id ?? null, one.from, one.to])
 
 it('says a phase is missing only where the files themselves leave levels out', () => {
   expect(shown([part('c', 68, 100), part('a', 1, 30), part('b', 31, 52)])).toEqual([
@@ -28,5 +28,11 @@ it('says a phase is missing only where the files themselves leave levels out', (
   expect(shown([part('a', 1, null), part('b', 40, null)])).toEqual([
     ['a', 1, 39],
     ['b', 40, 100]
+  ])
+  // Neither the beginning nor the end came.
+  expect(shown([part('b', 31, 52)])).toEqual([
+    [null, 1, 30],
+    ['b', 31, 52],
+    [null, 53, 100]
   ])
 })

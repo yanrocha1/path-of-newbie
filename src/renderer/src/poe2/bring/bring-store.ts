@@ -1,5 +1,6 @@
-import type { Poe2BroughtNews } from '../../../../shared/poe2/build'
+import type { LeftOut, LeftOutWhy, Poe2BroughtNews } from '../../../../shared/poe2/build'
 import { buildsInPage, MAX_PAGE_BYTES } from '../../../../shared/poe2/build/page-builds'
+import { variantsInPage } from '../../../../shared/poe2/build/page-variants'
 import { BUILD_ERRORS } from '../build/build-error-text'
 import {
   forgetImportError,
@@ -17,6 +18,7 @@ import {
   askLevel,
   begin,
   backToBuild,
+  buildInUse,
   endBring,
   goBackToIt,
   goOn,
@@ -53,7 +55,7 @@ export function startBring(): void {
 
 export const closeBring = endBring
 
-const MIDWAY: ReadonlySet<Wait> = new Set<Wait>(['choose', 'group', 'same', 'target'])
+const MIDWAY: ReadonlySet<Wait> = new Set<Wait>(['choose', 'group', 'target', 'place'])
 
 async function readLink(link: string): Promise<void> {
   if (isVideoLink(link)) {
@@ -63,8 +65,9 @@ async function readLink(link: string): Promise<void> {
     add(say({ key: 'bringVideo' }), isMidway ? {} : { wait: 'link', page: null, guide: null })
     return
   }
+  const before = buildInUse()
   if (await importBuild(link)) {
-    arrived()
+    await arrived(false, before)
     return
   }
   if (useBuild.getState().error !== 'link-not-accepted') {
@@ -77,7 +80,7 @@ async function readLink(link: string): Promise<void> {
   }
 }
 
-const isCode = (text: string): boolean => /^<|^[\w+/=-]{80,}$/.test(text)
+export const isCode = (text: string): boolean => /^<|^[\w+/=-]{80,}$/.test(text)
 const MOST_SHOWN = 120
 /** Only a level: said again, it corrects the one before. */
 const LONE_LEVEL = /^(?:n[i\u00ed]vel|level|lvl|nv)?\.?\s*\d{1,3}$/i
@@ -155,15 +158,20 @@ const isPhase = (name: string): boolean => /\.(?:build|zip)$/i.test(name)
 export const isBuildFile = (name: string): boolean =>
   /\.xml$/i.test(name) || isPhase(name) || isPage(name)
 
-/** What the person dropped or chose: a build, a saved page, or the phases of a guide in several files
- *  or in a zip. */
+const whyNot = ({ name, size }: File): LeftOutWhy | null =>
+  !isPhase(name)
+    ? /\.xml$/i.test(name)
+      ? 'program'
+      : 'not-build'
+    : size > MOST_FILE_BYTES
+      ? 'too-large'
+      : null
+
+/** What the person dropped or chose: the phases of a guide in one file each or in a zip, with the page of
+ *  the guide or without it; or, alone, a build of Path of Building or a page they saved. */
 export async function bringFiles(files: readonly File[]): Promise<void> {
   const [first] = files
-  const { wait, into } = useBring.getState()
-  // Also where another phase was asked for and nobody knows the page of the guide.
-  const isAsked = wait === 'guide' || (wait === 'link' && into !== null)
-  const isPhaseToCome = isAsked && isPhase(first?.name ?? '')
-  if (first && files.length === 1 && !isPhaseToCome && !/\.zip$/i.test(first.name)) {
+  if (first && files.length === 1 && !isPhase(first.name)) {
     await bringFile(first)
     return
   }
@@ -173,18 +181,36 @@ export async function bringFiles(files: readonly File[]): Promise<void> {
     who: 'me',
     text: names.length > MOST_SHOWN ? `${names.slice(0, MOST_SHOWN)}\u2026` : names
   })
-  const read = await Promise.all(
-    files.slice(0, MOST_FILES).map(async (file) => {
-      const isFine = isPhase(file.name) && file.size <= MOST_FILE_BYTES
-      const bytes = isFine ? await file.arrayBuffer().catch(() => null) : null
-      return bytes ? [{ name: file.name, bytes: new Uint8Array(bytes) }] : []
-    })
-  )
-  const fine = read.flat()
+  const page = files.find(({ name }) => isPage(name))
+  const phases = files.filter(({ name }) => !isPage(name))
+  const fine: { name: string; bytes: Uint8Array }[] = []
+  const left: LeftOut[] = []
+  for (const [at, file] of phases.entries()) {
+    const why = at < MOST_FILES ? whyNot(file) : 'many'
+    const bytes = why ? null : await file.arrayBuffer().catch(() => null)
+    if (bytes) {
+      fine.push({ name: file.name, bytes: new Uint8Array(bytes) })
+    } else {
+      left.push({ name: file.name.slice(0, MOST_SHOWN), why: why ?? 'broken' })
+    }
+  }
+  const guide = page && page.size <= MAX_PAGE_BYTES ? variantsInPage(await textOf(page)) : null
   await inTurn(async () => {
-    const kept = await window.api.poe2Build.keepFiles(fine)
-    await trayTakes({ ...kept, refused: kept.refused + files.length - fine.length })
+    const kept = fine.length > 0 ? await window.api.poe2Build.keepFiles(fine) : { ids: [], out: [] }
+    await trayTakes({ ids: kept.ids, out: [...left, ...kept.out] })
+    if (guide) {
+      takeList(guide)
+    } else if (page) {
+      add(say({ key: 'bringPageNoList' }))
+    }
   })
+}
+
+const textOf = (file: File): Promise<string> => file.text().catch(() => '')
+
+/** The phases the guide has, by the page they saved: only their names, to say which did not come. */
+function takeList({ guide, names }: NonNullable<ReturnType<typeof variantsInPage>>): void {
+  useBring.setState({ ...setAside(), listed: names, page: guide, wait: 'guide' })
 }
 
 /** A file the person dropped or chose: a build, or a page of a guide they saved. */
@@ -203,9 +229,14 @@ async function readFile(file: File): Promise<void> {
     add(say({ key: 'bringPageLarge' }))
     return
   }
-  const found = buildsInPage(await file.text().catch(() => ''))
+  const page = await textOf(file)
+  const found = buildsInPage(page)
+  const guide =
+    found.length === 0 || useBring.getState().tray.length > 0 ? variantsInPage(page) : null
   const [first] = found
-  if (!first) {
+  if (guide) {
+    takeList(guide)
+  } else if (!first) {
     if (useBring.getState().noButton) {
       // The button and the page were both tried: what is left is another link.
       add(say({ key: 'bringNoButtonEnd' }), { wait: 'link' })
@@ -254,7 +285,7 @@ export const chooseAgain = (): void => {
  *  of a build without the person saying so. */
 async function fromSite(news: Poe2BroughtNews): Promise<void> {
   if (!('error' in news)) {
-    await trayTakes({ ids: [news.id], refused: 0 })
+    await trayTakes({ ids: [news.id], out: [] })
     return
   }
   await readingEnds()

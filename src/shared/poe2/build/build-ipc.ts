@@ -83,8 +83,12 @@ export type Poe2BuildImportResult =
   | { readonly ok: false; readonly error: Poe2BuildErrorPayload }
   | { readonly ok: false; readonly cancelled: true }
 
-/** Files kept beside each other, not yet a build: ids of `listBrought`, and how many were no build. */
-export type KeptFiles = { readonly ids: readonly string[]; readonly refused: number }
+/** Why a file did not become a phase. `zip`: only some of what is in it opened. */
+export type LeftOutWhy = 'broken' | 'not-build' | 'too-large' | 'again' | 'zip' | 'program' | 'many'
+/** A file left out of the phases, which never stops the others. `name` is empty when it is not known. */
+export type LeftOut = { readonly name: string; readonly why: LeftOutWhy }
+/** Files kept beside each other, not yet a build: ids of `listBrought`, and those left out. */
+export type KeptFiles = { readonly ids: readonly string[]; readonly out: readonly LeftOut[] }
 /** What the person picked: more than one file waits to be put together. */
 export type Poe2FileImportResult =
   | Poe2BuildImportResult

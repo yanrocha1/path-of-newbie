@@ -8,10 +8,10 @@ import {
   chooseEither,
   chooseGroup,
   isOneClass,
+  joinGuides,
   leaveParts,
   loseSwaps,
-  notSameGuide,
-  sameGuide
+  TARGET_ANSWERS
 } from './bring-parts'
 import { useBring, type Wait } from './bring-state'
 import { guideBeside, toChoose } from './parts-draft'
@@ -59,7 +59,7 @@ function Groups(): React.JSX.Element {
       })}
       {/* Two classes never are one build. */}
       {isOneClass(groups.flat()) ? (
-        <Button kind="word" onClick={() => void sameGuide('partsAllSame')}>
+        <Button kind="word" onClick={() => void joinGuides()}>
           {t('partsAllSame')}
         </Button>
       ) : null}
@@ -109,15 +109,22 @@ export function PartsQuestions({ wait }: { wait: Wait }): React.JSX.Element | nu
       return <Groups />
     case 'either':
       return <Either />
-    case 'same':
-      return two(
-        [t('partsSameYes'), () => void sameGuide('partsSameYes')],
-        [t('partsSameNo'), notSameGuide]
-      )
     case 'target':
-      return two(
-        [t('partsOfThisYes'), () => void answerTarget(true)],
-        [t('partsOfThisNo'), () => void answerTarget(false)]
+      return (
+        <>
+          <div className="bring-answers">
+            {(['phase', 'use', 'keep'] as const).map((one) => (
+              <Button
+                key={one}
+                kind={one === 'phase' ? 'main' : 'plain'}
+                onClick={() => void answerTarget(one)}
+              >
+                {t(TARGET_ANSWERS[one])}
+              </Button>
+            ))}
+          </div>
+          <p className="muted">{t('placeNote')}</p>
+        </>
       )
     case 'swaps':
       // Losing something is never the strong button.

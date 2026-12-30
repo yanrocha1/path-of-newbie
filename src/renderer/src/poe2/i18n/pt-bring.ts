@@ -13,7 +13,7 @@ export const ptBring = {
   bringTake: 'Trazer',
   bringBeside: 'Abrir ao lado',
   ...ptParts,
-  bringField: 'Cole o link do guia',
+  bringField: 'Cole um link ou código da build',
   bringFieldLevel: 'Escreva o nível',
   bringNotYet: 'Ainda não escolhi',
   bringLater:
@@ -74,6 +74,7 @@ export const ptBring = {
   bringSee: 'Ver a build',
   bringReopen: 'Reabrir o guia',
   bringOther: 'Trocar de versão',
+  bringPageNoList: 'A página salva não traz a lista de fases. Os arquivos já bastam.',
   bringOdd:
     'Não achei um link aí. Abra o guia no navegador, copie o endereço no alto da janela e cole aqui.',
   bringOddAsk: 'Quer perguntar algo? Guarde para a conversa com a IA, logo depois desta parte.',

@@ -1,6 +1,7 @@
 import { startBring } from '../bring/bring-store'
 import { BringWaiting } from '../bring/BringWaiting'
 import { BringDrop, BringLink } from '../bring/BringForm'
+import { GuideSteps } from '../bring/GuideSteps'
 import { FoundBuilds, useFoundBuilds } from '../build/FoundBuilds'
 import { focusQuestion } from '../chat/focus-question'
 import { useText } from '../i18n/use-text'
@@ -31,6 +32,7 @@ export function NoCharacterScreen(): React.JSX.Element {
           <BringWaiting kind="main" />
           <BringLink />
           <BringDrop />
+          <GuideSteps />
           {found && found.length > 0 ? (
             <section className="found-builds">
               <h2>{t('foundBuilds')}</h2>

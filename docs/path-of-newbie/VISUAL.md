@@ -374,6 +374,10 @@ A primeira tela cabe inteira: o nome sobre a pintura da classe, os nove números
 - **Três pontos** ao lado do título guardam o que não é de todo dia. Eles abrem a lista na própria coluna, porque ali cabe a rota inteira com explicação.
 - **Árvore**: o título diz quanto falta. "Você" e "Objetivo" trocam o que a coluna mostra. A legenda fica na faixa, e o conjunto 1 e o 2 têm sempre a forma e o número.
 - **Atlas**: uma tela só para a árvore principal e as das mecânicas (`atlas/main/AtlasRoom.tsx`), e a faixa troca de uma para outra. No ponto com opções, a recomendada fica em brasa; até quatro aparecem na ordem do jogo, e com mais elas ficam em "Ver as outras".
+- **Mestres do Atlas** (`atlas/masters`): o mesmo molde, sem mapa. No lugar dele, um mestre por vez e as 4 opções numeradas, com o porquê, a linha do painel do jogo e a marca de um clique. O título é a próxima opção. Na coluna, o efeito inteiro da aberta; as outras 8 só a pedido.
+
+  ![Mestres do Atlas](visual/mestres/hilda-1440x900.webp)
+
 - Caminho feito em creme, trecho até o próximo em brasa, o que falta em tracejado. No Atlas, só os três seguintes têm número.
 - **Depois** lista todos os pontos com nome próprio que ainda faltam na rota, em ordem (`map-room/ThenList.tsx`). Os pequenos de caminho só contam no "a N passos". A lista rola dentro da coluna e esmaece no fim enquanto tem mais. O mouse numa linha acende o ponto no mapa; o clique leva até ele. No Atlas a linha diz também a opção a pegar, e o ponto escondido pela história continua "Ponto N".
 

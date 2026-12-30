@@ -1,8 +1,10 @@
 import { ptAtlasMain } from './pt-atlas-main'
+import { ptMasters } from './pt-masters'
 
 /** The Atlas map's texts. The points' names never go here: they are the game's own words. */
 export const ptAtlas = {
   ...ptAtlasMain,
+  ...ptMasters,
   atlasMapLabel:
     'Mapa do Atlas. Pontos marcados: {n}. Use as setas para mover e + ou − para aproximar.',
   atlasNoPlan: 'Ainda sem rota aqui. Peça uma na conversa ou monte a sua no mapa.',

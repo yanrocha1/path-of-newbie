@@ -1,0 +1,128 @@
+/* The masters of the Atlas, in the mould of the maps: the four options go where the map would be. */
+.mr-words:has(.ma-list) {
+  bottom: calc(var(--strip) + var(--edge) * 2);
+  /* Room for the line of the keyboard, which what rolls would cut. */
+  left: calc(var(--start) - var(--poe2-space-1));
+  padding: 0 var(--poe2-space-1);
+  align-content: start;
+  max-width: min(calc(var(--poe2-unit) * 44), calc(100% - var(--start) - var(--column) - 8%));
+  overflow: hidden auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--poe2-line) transparent;
+  pointer-events: auto;
+}
+/* The dark would move with what rolls. */
+.mr-words:has(.ma-list)::before {
+  content: none;
+}
+.ma-list {
+  display: grid;
+  gap: var(--poe2-space-3);
+  width: 100%;
+}
+.ma-list > ol {
+  display: grid;
+  padding: 0;
+  list-style: none;
+}
+.ma-list li {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: var(--poe2-space-2);
+  align-items: center;
+  padding: var(--poe2-space-0) 0;
+  border-top: 1px solid var(--poe2-line);
+}
+.ma-list li > button:first-child {
+  display: grid;
+  grid-template-columns: 1.5em 1fr auto;
+  gap: var(--poe2-space-2);
+  align-items: center;
+  min-width: 0;
+  min-height: var(--poe2-press);
+  padding: var(--poe2-space-1) var(--poe2-space-2);
+  border: 0;
+  border-radius: var(--poe2-corner);
+  background: none;
+  color: var(--poe2-text);
+  font: var(--poe2-letter-2);
+  text-align: left;
+  cursor: pointer;
+  transition: background-color var(--poe2-quick);
+}
+.ma-list li > button:first-child:hover {
+  background: var(--poe2-raised);
+}
+.ma-list li > button:first-child:focus-visible {
+  outline: 2px solid var(--poe2-focus);
+  outline-offset: -2px;
+}
+.ma-list li > button:first-child[aria-current] {
+  background: var(--poe2-chosen);
+  color: var(--poe2-ink);
+}
+.ma-list li b {
+  color: var(--poe2-muted);
+  font: var(--poe2-title-2);
+  text-align: center;
+}
+.ma-list li strong {
+  display: block;
+  font-weight: 600;
+}
+.ma-list li small {
+  color: var(--poe2-muted);
+  font: var(--poe2-letter-1);
+}
+.ma-list li [aria-current] :is(b, small) {
+  color: inherit;
+}
+.ma-strong {
+  display: flex;
+  align-items: center;
+  gap: var(--poe2-space-2);
+}
+.ma-rest > .po-button {
+  justify-self: start;
+}
+.ma-open {
+  gap: var(--poe2-space-2);
+}
+.ma-others {
+  display: grid;
+  gap: var(--poe2-space-3);
+  padding: 0;
+  list-style: none;
+}
+.ma-others > li {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: var(--poe2-space-0) var(--poe2-space-2);
+}
+.ma-others > li > :is(ul, p) {
+  grid-column: 1 / -1;
+  font: var(--poe2-letter-1);
+}
+.ma-others b {
+  font-weight: 600;
+}
+.ma-others small {
+  color: var(--poe2-muted);
+  font: var(--poe2-letter-1);
+}
+.mr-side-foot > .po-progress + p {
+  margin-top: var(--poe2-space-2);
+}
+
+/* One thing under the other: there is no map to leave room for. */
+@container map-room not ((min-width: 620px) and (min-aspect-ratio: 1/1)) {
+  .mr-page:has(.ma-list) > .mr-place {
+    display: none;
+  }
+  .mr-page > .mr-words:has(.ma-list) {
+    inset: auto;
+    max-width: none;
+    padding: 0;
+    overflow: visible;
+  }
+}

@@ -9,9 +9,9 @@ export const ATLAS_TOOL_DEFINITIONS: readonly {
   {
     name: 'find_atlas_points',
     description:
-      "Searches the player's Atlas trees. Gives each point's number, effects, options, cost and path.",
+      "Searches the player's Atlas trees. Gives each point's number, effects, options, cost and path. Also the Atlas masters (Hilda, Doryani, Jado): which options to take.",
     inputSchema: object({
-      text: text('A name, effect or mechanic.'),
+      text: text('A name, effect, mechanic or master.'),
       tree: text('main, Breach...')
     })
   },

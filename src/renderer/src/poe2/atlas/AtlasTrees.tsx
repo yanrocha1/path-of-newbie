@@ -1,4 +1,5 @@
 import { isAtlasPoint, planSteps, pointsUsed, type AtlasTree } from '../../../../shared/poe2/atlas'
+import { MASTERS, masters, orderOf } from '../../../../shared/poe2/atlas-masters/atlas-masters'
 import { GameArtImage, useGameArt } from '../art/game-art/GameArtImage'
 import { hasGameArt } from '../art/game-art/game-art'
 import { useText } from '../i18n/use-text'
@@ -49,7 +50,25 @@ function TreeChoice(props: { tree: AtlasTree; name: string; isShown: boolean }):
   )
 }
 
-/** Every tree of the Atlas, in the strip under the map. */
+function MastersChoice({ isShown }: { isShown: boolean }): React.JSX.Element {
+  const { t } = useText()
+  const marks = useTreeProgress(MASTERS)
+  const four = masters.flatMap((one) => orderOf(one, marks))
+  const n = four.filter(({ id }) => marks.placed.includes(id)).length
+  return (
+    <button type="button" aria-pressed={isShown} onClick={() => showTree(MASTERS)}>
+      <span className="ar-emblem">
+        <Icon name="followers" />
+      </span>
+      <span>
+        <b>{t('mastersName')}</b>
+        <small>{n > 0 ? t('atlasCount', { n, total: four.length }) : t('atlasBegin')}</small>
+      </span>
+    </button>
+  )
+}
+
+/** Every tree of the Atlas and its masters, in the strip under the map. */
 export function AtlasTrees(props: {
   trees: readonly AtlasTree[]
   shown: string
@@ -66,6 +85,7 @@ export function AtlasTrees(props: {
           isShown={one.id === shown}
         />
       ))}
+      <MastersChoice isShown={shown === MASTERS} />
     </div>
   )
 }

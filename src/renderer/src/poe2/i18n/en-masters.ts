@@ -1,0 +1,26 @@
+/** The masters of the Atlas. The options' own words come from the game. */
+export const enMasters = {
+  mastersName: 'Masters',
+  mastersAll: 'Atlas masters',
+  mastersNext: 'Next option, in row {n}',
+  mastersDone: 'List complete',
+  mastersWhich: 'Which master',
+  mastersList: 'The options, in order',
+  mastersRow: 'row {n}',
+  mastersRowOf: 'Row {n} of {panel}',
+  mastersHas: 'I have it',
+  mastersTakeOut: 'Unmark',
+  mastersMarkOf: 'I have {name}',
+  mastersFar: 'Row {n} opens later, in the missions of this master.',
+  mastersSameRow: 'If the game takes only one of row {n}, the next is {name}.',
+  mastersSameRowLast: 'If the game takes only one of row {n}, the list ends here.',
+  mastersRefused: 'The game did not let me',
+  mastersWasRefused: 'refused',
+  mastersStrong: 'I hardly die and use Waystones with 6 modifiers',
+  mastersOneMap: 'Only one master counts per map: choose before you open it. Changing is free.',
+  mastersSource: 'The order comes from guides of version 1.0, not from measuring.',
+  mastersOwnMark: 'The game does not record these choices: here the mark is yours.',
+  mastersOthers: 'See the other 8',
+  mastersOthersLabel: 'The other 8 options',
+  mastersEffectSecret: 'The effect tells of the story, so it is kept hidden. The game shows it.'
+}

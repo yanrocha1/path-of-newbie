@@ -9,6 +9,8 @@ import type {
   Poe2PhaseReading,
   Poe2PieceWishes
 } from '../../../shared/poe2/engine'
+import type { OwnSlot } from '../../../shared/poe2/live/own-pieces'
+import { placesUnknown } from '../../../shared/poe2/live/unknown-places'
 import type { Poe2CompactTree } from '../../../shared/poe2/tree'
 import type { SavedBuild } from '../build/build-files'
 import { findPieceWishes, type ShortOf } from '../engine/build-piece-wishes'
@@ -17,6 +19,7 @@ import { itemModValues, type EngineReading } from '../engine/pob-engine-readings
 import type { PobEngineService } from '../engine/pob-engine-service'
 import { normalizeEngineSnapshot } from '../engine/pob-engine-stats-normalize'
 import { defaultPhaseFromBuild } from '../engine/pob-engine-summary-sync'
+import { wornAndDisplaced } from '../live/displaced-weapons'
 import { dressedAs } from '../live/dress-engine'
 import type { OwnForCopied } from '../live/own-copied'
 import type { PointToTake } from '../live/point-to-take'
@@ -47,6 +50,13 @@ export type ImproveSubject = {
   readonly held: () => Promise<readonly number[] | null>
   /** The worn places, by the engine's names. */
   readonly places: readonly string[]
+  /** Those the person said to be empty. */
+  readonly bare: readonly OwnSlot[]
+  /** Those of the body the app knows nothing of: while there is one, no resistance, attribute or
+   *  Spirit read here is theirs. */
+  readonly unknown: readonly OwnSlot[]
+  /** Copying a piece now tells the app of this person. */
+  readonly canCopy: boolean
   /** Whether the piece there is the person's own, and not one of the build in its place. */
   readonly wears: (slot: string) => boolean
   readonly checkUp: (signal: AbortSignal) => Promise<Poe2PhaseReading<Poe2CheckUp>>
@@ -73,6 +83,8 @@ export type PersonToImprove = {
   /** Which of their characters; null when the game does not tell. */
   readonly character: string | null
   readonly own: OwnForCopied
+  /** Places they said to be empty. */
+  readonly bare: readonly OwnSlot[]
   readonly point: PointToTake | null
 }
 
@@ -128,8 +140,16 @@ export function improveEngine(
       const hands =
         own.stage.weaponSet === 2 ? ['Weapon 1 Swap', 'Weapon 2 Swap'] : ['Weapon 1', 'Weapon 2']
       const level = own.level ?? build.character.level
+      const bare = found?.bare ?? []
+      // A flask or a charm less changes none of the numbers.
+      const naked = bare.filter((slot) => !/^(Flask|Charm)/.test(slot)).toSorted()
+      const { worn } = wornAndDisplaced({
+        now: Object.fromEntries(own.pieces.map(({ slot, text }) => [slot, text])),
+        before: []
+      })
+      const texts = own.pieces.map(({ slot, text }) => [slot, text])
       return {
-        key: JSON.stringify(own.pieces.map(({ slot, text }) => [slot, text])),
+        key: JSON.stringify(naked.length > 0 ? [...texts, { bare: naked }] : texts),
         who: found?.character ?? null,
         of: has ? 'person' : 'build',
         lent: has?.own.lent === true,
@@ -145,6 +165,13 @@ export function improveEngine(
             ? null
             : (own.points?.taken ?? (level < levelOfTree(build, await tree()) ? [] : null)),
         places: [...hands, ...PLACES],
+        bare,
+        // A whole build answers for itself, and a guide of the planner has no plain pieces.
+        unknown:
+          has || build.source.kind === 'planner'
+            ? placesUnknown(worn, bare, own.stage.weaponSet === 2 ? 2 : 1)
+            : [],
+        canCopy: found !== null,
         wears: (slot) => own.pieces.some((piece) => piece.slot === slot),
         checkUp: (signal) => read(buildCheckUp, signal),
         stats: (signal) => read(statsNow, signal),

@@ -3,6 +3,7 @@ import type { Poe2Attribute, Poe2Element } from '../engine/item-mod-values'
 import type { UnknownDamage } from '../engine/herald-estimate'
 import type { Poe2PieceWish } from '../engine/piece-wishes'
 import type { Poe2UnreadReason } from '../engine'
+import type { OwnSlot } from '../live/own-pieces'
 import type { SwapCard } from '../swap'
 import type { TradeQuery } from '../trade/trade-link'
 
@@ -58,7 +59,9 @@ export type BrokenStep =
       readonly low: readonly ShortResistance[]
       readonly buy: ImproveBuy
     }
-  | (Unseen & { readonly kind: 'empty'; readonly slot: string; readonly buy: ImproveBuy })
+  /** Places nobody told the app of, for the person to copy what they wear there or say it is empty. */
+  | { readonly kind: 'copy'; readonly slots: readonly OwnSlot[] }
+  | { readonly kind: 'empty'; readonly slot: string; readonly buy: ImproveBuy }
   | (Unseen & { readonly kind: 'charm'; readonly count: number; readonly buy: ImproveBuy })
   | (Unseen & { readonly kind: 'socket'; readonly point: number })
 
@@ -99,6 +102,9 @@ export type ImproveAbout = {
   readonly lacks: boolean
   /** Some of it could not be measured. */
   readonly missed: boolean
+  /** The app does not know what is worn somewhere on the body: the resistances, the attributes and the
+   *  Spirit are not known, and nothing here says them. */
+  readonly withoutPieces?: true
 }
 
 /** The level they are at, when the steps were found at another, and maybe for another stage. Missing
@@ -108,7 +114,11 @@ type LevelNow = number | null
 export type ImproveState =
   | { readonly status: 'none' }
   /** The build or the pieces are others since then. */
-  | { readonly status: 'changed' }
+  | {
+      readonly status: 'changed'
+      /** Only because the last piece the app did not know was told. */
+      readonly knowsPieces?: true
+    }
   | { readonly status: 'failed'; readonly reason: Poe2UnreadReason }
   | {
       readonly status: 'working'

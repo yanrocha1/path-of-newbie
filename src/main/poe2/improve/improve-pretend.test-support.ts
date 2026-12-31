@@ -109,6 +109,9 @@ export function pretendImproveEngine(read: () => PretendCharacter): ImproveEngin
         spare: async () => 0,
         held: async () => null,
         places: Object.keys(CATEGORY),
+        bare: [],
+        unknown: [],
+        canCopy: true,
         wears: () => true,
         checkUp: async () =>
           more.unread

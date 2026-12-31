@@ -260,6 +260,8 @@ export const POE2_ALLOWED_PRELOAD_API: Readonly<Record<string, readonly string[]
     'rightPlace',
     'passWeapons',
     'takeOff',
+    // Only names of places: the person wears nothing there, and the app stops asking.
+    'sayBare',
     'givePieces',
     'forgetPieces',
     'movePieces',

@@ -53,11 +53,23 @@ export const ptFound = {
   foundBuildAttributeBy: 'A build tem {now}, e {by} pede {need}. Sem isso, não funciona.',
   foundSpiritText: 'Faltam {n} de Spirit, e nem tudo consegue ficar ligado.',
   foundSpiritOff: 'Até lá, desligue {list}.',
-  foundEmptyText: 'O lugar está vazio: uma peça ali só soma.',
+  foundEmptyText:
+    'O lugar está vazio: uma peça ali só soma. Se usa alguma, copie com Ctrl+C, duas vezes seguidas.',
+  foundYourPieces: 'as suas peças',
+  foundCopyText:
+    'Seus números aparecem com as suas peças. No jogo, copie cada uma com Ctrl+C, duas vezes seguidas.',
+  foundCopyOther:
+    'O app não sabe o que você usa aí. No jogo, copie com Ctrl+C, duas vezes seguidas.',
+  foundCopyShort: 'faltam {n}',
+  foundToCopy: 'O que falta copiar',
+  foundIsBare: 'Está vazio',
+  foundIsBareOf: 'Está vazio: {place}',
+  foundRestIsBare: 'O resto está vazio',
+  foundWithoutPieces: 'Sem as peças, o app não sabe resistência, atributo nem Spirit.',
+  foundKnowsPieces: 'O app já sabe as suas peças',
+  foundKnowsPiecesText: 'Procure de novo para ver os seus números.',
   foundCopy: 'Copie {piece}',
   foundUse: 'Use {piece}',
-  foundUnseenText:
-    'O app não sabe o que você usa aí. No jogo, aperte Ctrl+C duas vezes na peça. Se não usa nada, abra a busca.',
   foundCharmUnseen: 'O app não sabe se você já usa. Ele te protege sozinho na hora do aperto.',
   foundSocketUnseen: 'O app não sabe se já tem uma joia neste encaixe.',
   foundUnseenShort: 'não sei',

@@ -58,11 +58,23 @@ export const enFound: Record<keyof typeof ptFound, string> = {
     'The build has {now}, and {by} asks for {need}. Without it, it does not work.',
   foundSpiritText: 'You are {n} Spirit short, and not everything can stay on.',
   foundSpiritOff: 'Until then, turn off {list}.',
-  foundEmptyText: 'The place is empty: a piece there only adds.',
+  foundEmptyText:
+    'The place is empty: a piece there only adds. If you do wear one, copy it with Ctrl+C, twice in a row.',
+  foundYourPieces: 'your items',
+  foundCopyText:
+    'Your numbers show with your items. In the game, copy each one with Ctrl+C, twice in a row.',
+  foundCopyOther:
+    'The app does not know what you wear there. In the game, copy it with Ctrl+C, twice in a row.',
+  foundCopyShort: '{n} missing',
+  foundToCopy: 'Still to copy',
+  foundIsBare: 'It is empty',
+  foundIsBareOf: 'It is empty: {place}',
+  foundRestIsBare: 'The rest is empty',
+  foundWithoutPieces: 'Without the items, the app does not know resistance, attributes or Spirit.',
+  foundKnowsPieces: 'The app knows your items now',
+  foundKnowsPiecesText: 'Look again to see your numbers.',
   foundCopy: 'Copy {piece}',
   foundUse: 'Use {piece}',
-  foundUnseenText:
-    'The app does not know what you wear there. In the game, press Ctrl+C twice on the piece. If you wear nothing, open the search.',
   foundCharmUnseen:
     'The app does not know if you already use one. It protects you by itself in a tight spot.',
   foundSocketUnseen: 'The app does not know if this socket already has a jewel.',

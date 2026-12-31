@@ -4,6 +4,7 @@ import path from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { Poe2CheckUpFinding } from '../../../shared/poe2/engine'
 import type { ImproveState, ImproveStep } from '../../../shared/poe2/improve'
+import type { OwnSlot } from '../../../shared/poe2/live'
 import { improveDetails } from '../../../shared/poe2/improve/improve-told'
 import { Poe2BuildStore } from '../build/build-store'
 import { PlanDesk } from '../plan/plan-desk'
@@ -199,7 +200,7 @@ describe('six invented builds', () => {
         { ...COLD, now: 20, basis: 'advice' },
         { basis: 'missing', kind: 'empty-slot', slot: 'Boots' }
       ],
-      change: { point: { taken: new Set([1, 2]), next: { point: 3, to: 9 } } }
+      change: { bare: ['Boots'], point: { taken: new Set([1, 2]), next: { point: 3, to: 9 } } }
     }
     const { steps } = await answer()
     expect(kinds(steps)).toEqual(['empty', 'point'])
@@ -233,16 +234,78 @@ describe('six invented builds', () => {
   })
 })
 
-it('a place nobody copied a piece of is not known, and one of a whole build is empty', async () => {
+describe('while the app does not know every piece of the body', () => {
+  const NAKED: PretendCharacter = {
+    findings: [
+      { ...COLD, now: -35 },
+      { basis: 'broken', kind: 'attribute', attribute: 'int', now: 10, need: 131 },
+      { basis: 'broken', kind: 'spirit', short: 130 },
+      { basis: 'missing', kind: 'empty-slot', slot: 'Boots' },
+      { basis: 'missing', kind: 'empty-slot', slot: 'Flask 1' }
+    ],
+    wishes: { 'Ring 1': [COLD_RING], Helmet: [wish('+90 to Life', share('effectiveLife', 0.3))] }
+  }
+  const knowing = (unknown: readonly OwnSlot[], more: PretendCharacter['change'] = {}) => ({
+    ...NAKED,
+    change: { key: `without ${unknown.join()}`, unknown, ...more }
+  })
+
+  it('asks for those pieces in one step, buys nothing, and what is free goes on', async () => {
+    who = knowing(['Boots', 'Ring 2'], {
+      point: { taken: new Set([1]), next: { point: 3, to: 9 } }
+    })
+    const { steps, about } = await answer()
+    expect(steps[0]).toEqual({ kind: 'copy', slots: ['Boots', 'Ring 2'] })
+    expect(kinds(steps)).toEqual(['copy', 'point', 'plan', 'plan'])
+    expect(slots(steps)).toEqual([])
+    expect(about).toMatchObject({ withoutPieces: true, unsure: [] })
+  })
+
+  it('a piece copied leaves one less to copy, and the last one calls for the numbers', async () => {
+    open(NOTHING_FREE)
+    who = knowing(['Boots', 'Ring 2'])
+    await answer()
+    who = knowing(['Ring 2'])
+    expect(await desk.get()).toMatchObject({
+      status: 'ready',
+      steps: [{ kind: 'copy', slots: ['Ring 2'] }]
+    })
+    who = knowing([])
+    expect(await desk.get()).toEqual({ status: 'changed', knowsPieces: true })
+    news.length = 0
+    expect(kinds((await answer()).steps)).toContain('resistance')
+  })
+
+  it('a list with numbers made up without the pieces is not shown again', async () => {
+    open(NOTHING_FREE)
+    who = NAKED
+    await answer()
+    who = { ...NAKED, change: { unknown: ['Boots'] } }
+    expect(await desk.get()).toEqual({ status: 'changed' })
+  })
+
+  it('a guide with no pieces and nobody playing it says none of it, and asks nobody', async () => {
+    open(NOTHING_FREE)
+    who = knowing(['Boots'], { of: 'build', canCopy: false })
+    expect(await answer()).toMatchObject({ steps: [], about: { withoutPieces: true } })
+  })
+})
+
+it('a flask nobody copied is asked for, and one said to be empty is empty', async () => {
   open(NOTHING_FREE)
-  who = { findings: [{ basis: 'missing', kind: 'empty-slot', slot: 'Boots' }] }
-  const { steps } = await answer()
-  expect(steps).toMatchObject([{ kind: 'empty', slot: 'Boots', unseen: true }])
-  who = { ...who, change: { key: 'none', of: 'build' } }
+  const findings = (['Flask 1', 'Flask 2'] as const).map(
+    (slot) => ({ basis: 'missing', kind: 'empty-slot', slot }) as const
+  )
+  who = { findings }
+  expect((await answer()).steps).toEqual([{ kind: 'copy', slots: ['Flask 1', 'Flask 2'] }])
+  who = { findings, change: { bare: ['Flask 1'] } }
+  expect(await desk.get()).toMatchObject({ steps: [{ kind: 'copy', slots: ['Flask 2'] }] })
   news.length = 0
-  const { steps: ofBuild } = await answer()
-  expect(ofBuild[0]).toMatchObject({ kind: 'empty', slot: 'Boots' })
-  expect(ofBuild[0]).not.toHaveProperty('unseen')
+  const { steps } = await answer()
+  expect(steps).toMatchObject([
+    { kind: 'copy', slots: ['Flask 2'] },
+    { kind: 'empty', slot: 'Flask 1' }
+  ])
 })
 
 it('says there is nothing when all is right', async () => {

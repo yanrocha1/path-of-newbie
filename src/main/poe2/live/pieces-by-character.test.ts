@@ -175,6 +175,19 @@ it('goes on with the last one played when the game is opened, without asking', a
   expect(showApp).not.toHaveBeenCalled()
 })
 
+it('what they said to be empty is of that character, is kept, and ends when a piece is put there', async () => {
+  await follow()
+  await call('sayBare', ['Ring 1', 'Helmet'])
+  expect((await call('getPieces')).bare).toEqual(['Ring 1', 'Helmet'])
+  await pick('witch')
+  expect((await call('getPieces')).bare).toBeUndefined()
+  await pick('monk')
+  expect((await wear('Monk Loop')).bare).toEqual(['Helmet'])
+  await written()
+  open()
+  await vi.waitFor(async () => expect((await call('getPieces')).bare).toEqual(['Helmet']))
+})
+
 it('goes along when the game shows another, and back when the person says so', async () => {
   await follow()
   await wear('Monk Loop')

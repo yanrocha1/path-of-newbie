@@ -1,13 +1,14 @@
 // @vitest-environment happy-dom
 import { cleanup, render, screen } from '@testing-library/react'
-import { beforeEach, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { ImproveState } from '../../../../shared/poe2/improve'
+import { useCopiedItem } from '../copied-item/copied-item-store'
 import { updatePreferences } from '../preferences/preferences-store'
 import { FoundSteps } from './FoundSteps'
 
 vi.mock('../atlas/ask-ai', () => ({ useAiCanAnswer: () => false }))
 
-const READY: ImproveState = {
+const READY: ImproveState & { status: 'ready' } = {
   status: 'ready',
   stopped: false,
   steps: [{ kind: 'point', point: 7, to: null }],
@@ -52,10 +53,25 @@ it('a list of another level says so and asks to look again, also when it found n
   screen.getByText('Lista de antes: é do nível 57, e você está no 59.')
 })
 
-it('says it does not know what is worn there, and never that the place is empty', () => {
-  const buy = { slot: 'Body Armour', wishes: [], search: {} as never }
-  const steps = [{ kind: 'empty', slot: 'Body Armour', unseen: true, buy }] as const
-  render(<FoundSteps state={{ ...READY, steps }} menu={null} />)
-  screen.getByText(/O app não sabe o que você usa aí/)
-  expect(screen.queryByText(/vazio/)).toBeNull()
+describe('the pieces the app does not know', () => {
+  const steps = [{ kind: 'copy', slots: ['Boots', 'Ring 2'] }] as const
+  const about = { ...READY.about, withoutPieces: true } as const
+  const show = (on: boolean): void => {
+    useCopiedItem.setState({ state: { on } as never })
+    render(<FoundSteps state={{ ...READY, about, steps }} menu={null} />)
+  }
+
+  it('names them, and what the person wears nowhere is said to be empty', () => {
+    const sayBare = vi.fn(async () => ({}))
+    window.api.poe2Live = { sayBare } as never
+    show(true)
+    screen.getByText('Botas')
+    expect(screen.queryByRole('button', { name: 'Ligar' })).toBeNull()
+    screen.getByRole('button', { name: 'Está vazio: Botas' }).click()
+    screen.getByRole('button', { name: 'O resto está vazio' }).click()
+    expect(sayBare.mock.calls).toEqual([
+      [['Boots'], null],
+      [['Boots', 'Ring 2'], null]
+    ])
+  })
 })

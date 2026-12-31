@@ -33,6 +33,8 @@ export const enGear: Record<keyof typeof ptGear, string> = {
   gearSeeOwn: 'See what you wear',
   gearCopyIt: 'I do not know this item yet. In the game, hover it and press Ctrl+C.',
   gearCopyMore: 'Empty place? In the game, hover the item and press Ctrl+C.',
+  gearSaidBare:
+    'You said it is empty. If you wear an item there, copy it with Ctrl+C, twice in a row.',
   gearHandTaken: 'Your weapon takes both hands.',
   gearNothing: 'You have not copied any of your items yet. These are the ones the build asks for.',
   gearNothingHow: 'In the game, hover each item you wear and press Ctrl+C.',

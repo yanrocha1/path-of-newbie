@@ -1,22 +1,15 @@
 import { useState } from 'react'
 import type { ImproveBuy, ImproveState, ImproveStep } from '../../../../shared/poe2/improve'
 import { placeOf } from '../../../../shared/poe2/live/worn-place'
-import { TREE_NOW } from '../../../../shared/poe2/live/way-ahead'
 import type { SwapCard as Card } from '../../../../shared/poe2/swap'
 import { useAiCanAnswer } from '../atlas/ask-ai'
 import { openTrade } from '../browser/open-trade'
-import { useGearView } from '../build/gear-view'
-import { useGoalItems } from '../build/goal-items'
-import { useOwnItems } from '../build/own-items'
-import type { ShownItem } from '../build/shown-item'
 import { askInConversation } from '../chat/ask-in-conversation'
 import { goToChecked } from '../check-up/go-to-checked'
-import { useGameWords } from '../game-tip/use-game-words'
 import { useText } from '../i18n/use-text'
 import { FeelNotice } from '../plan/PlanNotes'
 import { acceptStep, undoStep, useFollowedPlan, usePlans } from '../plan/plan-store'
 import { STOP_TEXT } from '../plan/plan-words'
-import { usePoe2Preferences } from '../preferences/preferences-store'
 import { ELEMENT, gainWords, lookLines, RESISTANCE } from '../shopping/improve-words'
 import { figureOf, linesOf } from '../shopping/piece-look'
 import { Gain, Showcase, SideTable } from '../shopping/Showcase'
@@ -26,11 +19,16 @@ import { REFUSAL_TEXT } from '../swap/swap-words'
 import { Button } from '../system/Button'
 import { Change } from '../system/Numbers'
 import { ListRow } from '../system/Rows'
-import { pointName } from '../tree/tree-words'
-import { shownNumbers } from '../build/calculated'
-import { useOwnMeasuring } from '../live/own-numbers-store'
-import { useTreeData } from '../tree/use-tree-data'
-import { aboutWords, cardLines, stepWords, type Known, type StepWords } from './found-words'
+import { CopyPieces } from './CopyPieces'
+import {
+  aboutWords,
+  cardLines,
+  stepWords,
+  withoutResistances,
+  type Known,
+  type StepWords
+} from './found-words'
+import { useKnown } from './use-known'
 import { findImprovements, lookAgain, stopImproving } from './improve-store'
 
 const LOOKING = {
@@ -38,43 +36,6 @@ const LOOKING = {
   free: 'foundLookingFree',
   pieces: 'foundLookingPieces'
 } as const
-
-/** What the steps are said with, and the piece worn in each place. */
-function useKnown(of: 'person' | 'build'): Known & {
-  pieceIn: (slot: string) => ShownItem | null
-  own: ReturnType<typeof shownNumbers>
-  of: 'person' | 'build'
-  /** Over the numbers of before. */
-  now: string
-} {
-  const texts = useText()
-  const words = useGameWords()
-  const language = usePoe2Preferences((state) => state.language)
-  const { weaponSet } = useGearView()
-  const ownIn = useOwnItems(weaponSet)
-  const goalIn = useGoalItems({ weaponSet })
-  const tree = useTreeData(TREE_NOW)
-  const { numbers } = useOwnMeasuring(of === 'person')
-  const pieceIn = (slot: string): ShownItem | null => {
-    const place = placeOf(slot)
-    return place ? (of === 'person' ? ownIn : goalIn)(place) : null
-  }
-  return {
-    texts,
-    words,
-    pieceIn,
-    of,
-    now: texts.t(of === 'person' ? 'improveLookNow' : 'foundInBuild'),
-    own: of === 'person' && numbers?.status === 'calculated' ? shownNumbers(numbers.stats) : {},
-    kindIn: (slot) => pieceIn(slot)?.kind ?? null,
-    pointName: (id) => {
-      const node = tree?.nodes[String(id)]
-      // A small attribute point has no name of its own.
-      return node && node.name !== 'Attribute' ? pointName(node, words) : null
-    },
-    list: (names) => new Intl.ListFormat(language).format(names)
-  }
-}
 
 /** What to look for on the site, beside the worn piece, and the one way to it. */
 function Buying(props: {
@@ -184,15 +145,19 @@ function Body(props: {
   const { step, known, before } = props
   const { texts, now: today, of } = known
   const { t } = texts
+  if (step.kind === 'copy') {
+    return <CopyPieces slots={step.slots} />
+  }
   if (step.kind === 'plan') {
+    const shown = known.withoutPieces ? { ...step, card: withoutResistances(step.card) } : step
     return (
       <>
         <SideTable
           title={t('foundChanges')}
           heads={[today, t('after')]}
-          lines={cardLines(step.card, texts)}
+          lines={cardLines(shown.card, texts)}
         />
-        <Accepting key={`${step.plan}/${step.step}`} step={step} before={before} />
+        <Accepting key={`${step.plan}/${step.step}`} step={shown} before={before} />
       </>
     )
   }
@@ -262,7 +227,7 @@ export function FoundSteps(props: {
   const [picked, setPicked] = useState<number | null>(null)
   const canAsk = useAiCanAnswer()
   const about = 'about' in state ? state.about : null
-  const known = useKnown(about?.of ?? 'person')
+  const known = useKnown(about?.of ?? 'person', about?.withoutPieces === true)
   const { t } = known.texts
   const steps = 'steps' in state ? state.steps : []
   const isWorking = state.status === 'working'
@@ -304,7 +269,9 @@ export function FoundSteps(props: {
           : state.status === 'failed'
             ? [t('foundFailed'), t(STOP_TEXT[state.reason])]
             : state.status === 'changed'
-              ? [t('foundChanged'), t('foundChangedText')]
+              ? state.knowsPieces
+                ? [t('foundKnowsPieces'), t('foundKnowsPiecesText')]
+                : [t('foundChanged'), t('foundChangedText')]
               : [t('foundLooking'), t('foundLookingText')]
     return (
       <Showcase title={title ?? ''} text={text} note={note} menu={menu}>
@@ -313,8 +280,7 @@ export function FoundSteps(props: {
       </Showcase>
     )
   }
-  const words = (one: ImproveStep): StepWords =>
-    stepWords(one, known, known.of, about?.level ?? null)
+  const words = (one: ImproveStep): StepWords => stepWords(one, known, known.of, about ?? {})
   const { title, text } = words(step)
   const slot = 'buy' in step ? step.buy.slot : null
   const place = slot ? placeOf(slot) : undefined

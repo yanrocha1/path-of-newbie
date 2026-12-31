@@ -22,6 +22,7 @@ import { POE2_COUNT_CHANNELS } from './count'
 import { POE2_LIVE_HANDLED } from './live'
 import { POE2_TO_GAME_CHANNELS } from './to-game'
 import { POE2_SESSION_HELP_REQUESTS } from './session-help'
+import { POE2_IMPROVE_CHANNELS } from './improve'
 import { POE2_PLAN_CHANNELS } from './plan'
 import { POE2_USE_BUILD_CHANNELS } from './use-build'
 import { POE2_PATH_CHANNELS } from './paths/path-ipc'
@@ -99,6 +100,9 @@ export const POE2_ALLOWED_IPC_HANDLE_CHANNELS: ReadonlySet<string> = new Set([
   // main/poe2/plan/plan-ipc.ts takes a goal of three words and a yes or no to start, and otherwise
   // only the plan's id and a step's number; anything else is refused.
   ...requests(POE2_PLAN_CHANNELS),
+  // main/poe2/improve/improve-ipc.ts: `start`, `stop` and `get` take nothing, and none of them reaches
+  // the internet: a search on the trade site is an address the person opens.
+  ...requests(POE2_IMPROVE_CHANNELS),
   // main/poe2/paths/path-ipc.ts takes the id of a kept build, the id of a path and, to rename, one
   // short line; anything else is refused, and the original is never changed nor taken out.
   ...requests(POE2_PATH_CHANNELS),

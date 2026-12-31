@@ -74,11 +74,13 @@ export type SwapRefusal =
 
 export type SwapPiece = {
   /** Only when it is not of the card's own kind: a step may change several things at once. */
-  readonly kind?: SwapSuggestion['kind'] | 'rune' | 'anoint' | 'jewel' | 'attribute'
+  readonly kind?: SwapSuggestion['kind'] | 'rune' | 'anoint' | 'jewel' | 'attribute' | 'quality'
   readonly name: string
   /** Where it goes, in a card of several places: a skill of the build, or a place of its items. */
   readonly skill?: string
   readonly slot?: ItemSlot
+  /** Of a skill gem, in percent. */
+  readonly quality?: number
   /** What a point gives where the person picks the attribute. */
   readonly attribute?: SwapAttribute
   /** What it takes to make an anointment, by the game's own names. */

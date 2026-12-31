@@ -5,6 +5,8 @@ import { askInConversation } from '../chat/ask-in-conversation'
 import { useText } from '../i18n/use-text'
 import { LastValues } from '../last-values/LastValues'
 import { usePoe2Preferences } from '../preferences/preferences-store'
+import { FoundSteps } from '../improve/FoundSteps'
+import { findImprovements, isImproveOpen, useImprove } from '../improve/improve-store'
 import { BuyingList } from '../shopping/BuyingList'
 import { useShopPlace } from '../shopping/shop-place'
 import { ShopMenu } from '../shopping/ShopMenu'
@@ -58,10 +60,26 @@ export function ShopScreen(): React.JSX.Element {
   const withoutAi = !useAiCanAnswer()
   const showValues = useValues()
   const list = isReal && kept && !isOver(kept) ? kept : null
-  const menu = <ShopMenu list={list} withoutAi={withoutAi} onValues={showValues} />
+  const { state: improve } = useImprove()
+  const isOpen = useImprove(isImproveOpen)
+  const hasAnswer = improve.status === 'ready' || improve.status === 'working'
+  const show = (isShown: boolean) => (): void => useImprove.setState({ isOpen: isShown })
+  const menu = (
+    <>
+      {!isReal ? null : isOpen ? (
+        <Button onClick={show(false)}>{t('foundPieces')}</Button>
+      ) : (
+        <Button onClick={hasAnswer ? show(true) : findImprovements}>{t('foundAsk')}</Button>
+      )}
+      <ShopMenu list={list} withoutAi={withoutAi} onValues={showValues} />
+    </>
+  )
   if (isReal && !isRead) {
     // Main says in a moment whether there is a list.
     return <Showcase title={t('shop')} />
+  }
+  if (isReal && isOpen) {
+    return <FoundSteps state={improve} menu={menu} />
   }
   return list ? (
     <BuyingList list={list} menu={menu} />

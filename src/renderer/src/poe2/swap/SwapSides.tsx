@@ -28,7 +28,8 @@ const KIND_TEXT: Partial<Record<PieceKind, TextKey>> = {
   rune: 'planRune',
   anoint: 'planAnoint',
   jewel: 'planJewel',
-  attribute: 'planAttribute'
+  attribute: 'planAttribute',
+  quality: 'planQuality'
 }
 
 /** The rest of a long step stays one click away. */
@@ -37,8 +38,8 @@ const MOST_SHOWN = 3
 const isPoint = (kind: PieceKind | 'step'): boolean => kind === 'point' || kind === 'attribute'
 
 function PieceImage({ piece, kind }: { piece: SwapPiece; kind: PieceKind }): React.JSX.Element {
-  if (kind === 'support') {
-    return <GemStone name={piece.name} image={gemImage(piece.name)} support />
+  if (kind === 'support' || kind === 'quality') {
+    return <GemStone name={piece.name} image={gemImage(piece.name)} support={kind === 'support'} />
   }
   const drawing = piece.base ? itemKind(piece.base) : null
   return (
@@ -83,7 +84,9 @@ export function nameOf(
 ): string {
   const name = piece.attribute
     ? t(ATTRIBUTE_TEXT[piece.attribute])
-    : pieceName(piece, piece.kind ?? kind, words)
+    : piece.quality === undefined
+      ? pieceName(piece, piece.kind ?? kind, words)
+      : `${pieceName(piece, 'quality', words)} ${piece.quality}%`
   return times > 1 ? t('swapTimes', { name, n: times }) : name
 }
 

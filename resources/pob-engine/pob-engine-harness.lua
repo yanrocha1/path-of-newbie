@@ -4277,8 +4277,8 @@ function api_node_effects(jsonPayload)
 		local gems = planGems(build, plan, {})
 		local cursor, first, effects = math.max(1, math.floor(tonumber(opts.cursor) or 1)), true, {}
 		local before
-		withPieces(build, pieces, function() return withGems(gems, function()
-			local gemsMoved = next(gems) ~= nil or next(pieces) ~= nil
+		withPieces(build, pieces, function() return withGems(gems, function() return withGemLevels(build, plan, function()
+			local gemsMoved = next(gems) ~= nil or next(pieces) ~= nil or next(plan.gems or {}) ~= nil
 			local function around(change)
 				local add, remove = {}, {}
 				for node in pairs(nodes.add) do add[node] = true end
@@ -4307,7 +4307,7 @@ function api_node_effects(jsonPayload)
 				effects[#effects + 1] = { delta = delta, hidden = hidden }
 				cursor, first = cursor + 1, false
 			end
-		end) end)
+		end) end) end)
 		return {
 			ok = true, nodes = (tonumber(opts.cursor) or 1) <= 1 and list or nil,
 			mostSetPoints = (build.maxWeaponSets or 0) + (build.calcsTab.mainOutput.PassivePointsToWeaponSetPoints or 0), effects = effects, before = before, floors = planFloors(meter.worn), worn = planValues(meter.worn),

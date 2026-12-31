@@ -1,0 +1,50 @@
+import path from 'node:path'
+import { rm } from 'node:fs/promises'
+import type { ImproveAbout, ImproveStep } from '../../../shared/poe2/improve'
+import { readText, writeWhole } from '../saved-data/held-files'
+
+export const POE2_IMPROVE_FILE = 'poe2-improve.json'
+
+export type KeptImprove = {
+  readonly version: 1
+  /** The fingerprint of the build it is for, and the pieces the person wore. */
+  readonly base: string
+  readonly pieces: string
+  /** The plan its steps are in; null when it had none. */
+  readonly plan: string | null
+  readonly stopped: boolean
+  readonly steps: readonly ImproveStep[]
+  readonly about: ImproveAbout
+}
+
+function isKept(value: unknown): value is KeptImprove {
+  const kept: Partial<Record<keyof KeptImprove, unknown>> =
+    value && typeof value === 'object' ? value : {}
+  return (
+    kept.version === 1 &&
+    typeof kept.base === 'string' &&
+    typeof kept.pieces === 'string' &&
+    (kept.plan === null || typeof kept.plan === 'string') &&
+    typeof kept.stopped === 'boolean' &&
+    Array.isArray(kept.steps) &&
+    kept.steps.every((step) => typeof step?.kind === 'string') &&
+    Boolean(kept.about) &&
+    typeof kept.about === 'object'
+  )
+}
+
+/** The last answer of each build, in the folder of that build. */
+export const improveShelf = {
+  read: async (folder: string): Promise<KeptImprove | null> => {
+    try {
+      const saved: unknown = JSON.parse(await readText(path.join(folder, POE2_IMPROVE_FILE)))
+      return isKept(saved) ? saved : null
+    } catch {
+      return null
+    }
+  },
+  keep: (folder: string, kept: KeptImprove): Promise<void> =>
+    writeWhole(path.join(folder, POE2_IMPROVE_FILE), JSON.stringify(kept)),
+  clear: (folder: string): Promise<void> =>
+    rm(path.join(folder, POE2_IMPROVE_FILE), { force: true })
+}

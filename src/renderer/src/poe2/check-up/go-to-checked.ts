@@ -14,7 +14,11 @@ export function forgetAskedPoint(): void {
 }
 
 /** Takes the person to what the notice is about. It only looks: nothing changes in the build. */
-export function goToChecked({ goesTo, targets, point }: CheckNotice): void {
+export function goToChecked({
+  goesTo,
+  targets,
+  point
+}: Pick<CheckNotice, 'goesTo' | 'targets' | 'point'>): void {
   const target = goesTo ?? targets[0]
   if (target === 'tree') {
     useAskedPoint.setState({ id: point ?? null })

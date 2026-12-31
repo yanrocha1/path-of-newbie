@@ -25,6 +25,7 @@ import { poe2SessionHelpApi } from './poe2-session-help-bridge'
 import { poe2VersionApi } from './poe2-version-bridge'
 import { poe2CountApi } from './poe2-count-bridge'
 import { poe2LiveApi } from './poe2-live-bridge'
+import { poe2ImproveApi } from './poe2-improve-bridge'
 import { poe2PlanApi } from './poe2-plan-bridge'
 import { poe2UseBuildApi } from './poe2-use-build-bridge'
 import { poe2PathApi } from './poe2-path-bridge'
@@ -60,6 +61,7 @@ export const poe2Apis = {
   poe2Count: poe2CountApi,
   poe2Live: poe2LiveApi,
   poe2Plan: poe2PlanApi,
+  poe2Improve: poe2ImproveApi,
   poe2Path: poe2PathApi,
   poe2UseBuild: poe2UseBuildApi,
   poe2Shopping: poe2ShoppingApi,

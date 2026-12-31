@@ -47,6 +47,7 @@ export const enPlan = {
   planAnoint: 'Anointment',
   planJewel: 'Jewel',
   planAttribute: 'Attribute passive',
+  planQuality: 'Quality',
   planRecipe: 'It takes: {list}.',
   swapOfAllMinions: 'It adds up the hits of all your minions.'
 }

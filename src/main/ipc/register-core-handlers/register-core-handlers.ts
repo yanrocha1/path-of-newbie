@@ -18,7 +18,7 @@ import { registerPoe2ToGameHandlers } from '../../poe2/to-game/to-game-ipc'
 import { registerPoe2ThisCopy } from '../../poe2/register-this-copy'
 import { registerPoe2CopiedItem } from '../../poe2/copied-item/copied-item-ipc'
 import { registerPoe2Live } from '../../poe2/live/live-ipc'
-import { registerPieceWishes } from '../../poe2/live/piece-wishes-ipc'
+import { registerPoe2Improve } from '../../poe2/improve/improve-ipc'
 import { openTradeValues } from '../../poe2/trade-value'
 import { registerPoe2Prices } from '../../poe2/prices/prices-ipc'
 import { registerPoe2SessionHelp } from '../../poe2/session-help/session-help-ipc'
@@ -220,10 +220,10 @@ export async function registerCoreHandlers(
     const poe2BuildStore = registerPoe2BuildHandlers()
     const poe2Folder = (): string => poe2BuildStore.getUserDataDir()
     const poe2Engine = registerPoe2EngineHandlers(poe2BuildStore)
-    registerPoe2SwapHandlers(poe2BuildStore, poe2Engine)
+    const { plans: poe2Plans } = registerPoe2SwapHandlers(poe2BuildStore, poe2Engine)
     const poe2Measurer = registerPoe2PathHandlers(poe2BuildStore, poe2Engine)
     const poe2Live = registerPoe2Live(poe2BuildStore, poe2Engine, showApp)
-    registerPieceWishes(poe2Engine, poe2Live.wishes)
+    registerPoe2Improve(poe2BuildStore, poe2Engine, poe2Plans, poe2Live)
     const poe2Prices = registerPoe2Prices(poe2Folder)
     registerPoe2BuildTools(poe2BuildStore, poe2Engine, poe2Measurer, poe2Live, poe2Prices)
     registerPoe2SessionHelp(poe2Folder, poe2Live.session, poe2Prices)

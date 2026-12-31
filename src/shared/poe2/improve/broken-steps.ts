@@ -1,0 +1,224 @@
+import {
+  END_RESISTANCE_PENALTY,
+  rewardsMayCover,
+  type UncountedRewards
+} from '../build/campaign-rewards'
+import type { Poe2CheckUp, Poe2CheckUpFinding } from '../engine/check-up'
+import type { TradeQuery, TradeStatFilter } from '../trade/trade-link'
+import type { BrokenStep, ImproveAbout, ImproveBuy, ShortResistance } from './index'
+
+const CATEGORIES: Readonly<Record<string, string>> = {
+  Helmet: 'armour.helmet',
+  'Body Armour': 'armour.chest',
+  Gloves: 'armour.gloves',
+  Boots: 'armour.boots',
+  Belt: 'accessory.belt',
+  Amulet: 'accessory.amulet',
+  'Ring 1': 'accessory.ring',
+  'Ring 2': 'accessory.ring',
+  'Ring 3': 'accessory.ring',
+  'Flask 1': 'flask.life',
+  'Flask 2': 'flask.mana'
+}
+/** Of the main weapon, what goes in the other hand. */
+const OTHER_HAND: Readonly<Record<string, string>> = {
+  'weapon.bow': 'armour.quiver',
+  'weapon.wand': 'armour.focus',
+  'weapon.sceptre': 'armour.focus'
+}
+const RESISTS = {
+  fire: 'pseudo.pseudo_total_fire_resistance',
+  cold: 'pseudo.pseudo_total_cold_resistance',
+  lightning: 'pseudo.pseudo_total_lightning_resistance'
+} as const
+const ATTRIBUTES = {
+  str: 'pseudo.pseudo_total_strength',
+  dex: 'pseudo.pseudo_total_dexterity',
+  int: 'pseudo.pseudo_total_intelligence'
+} as const
+const SPIRIT = 'explicit.stat_3981240776'
+/** A piece with one of these is worth looking at; any more would leave out most of them. */
+const SOME_RESISTANCE = 10
+
+/** A piece for an empty place: whatever it brings is more than nothing, and nothing is lost. */
+export function searchForEmpty(
+  slot: string,
+  known: {
+    readonly level: number
+    readonly low: readonly ShortResistance[]
+    /** The trade site's name for the weapon in the main hand. */
+    readonly mainHand: string | null
+    /** What it is looked for, besides filling the place. */
+    readonly need?: TradeStatFilter
+  }
+): TradeQuery {
+  const { level, low, mainHand, need } = known
+  const category = slot.startsWith('Weapon 2')
+    ? (OTHER_HAND[mainHand ?? ''] ?? 'armour.shield')
+    : slot.startsWith('Weapon')
+      ? 'weapon'
+      : (CATEGORIES[slot] ?? 'accessory')
+  const wanted = category.startsWith('flask') || category === 'weapon' ? [] : low
+  return {
+    status: { option: 'securable' },
+    stats: need
+      ? [{ type: 'and', filters: [need] }]
+      : wanted.length > 0
+        ? [
+            {
+              type: 'count',
+              value: { min: 1 },
+              filters: wanted.map(({ element }) => ({
+                id: RESISTS[element],
+                value: { min: SOME_RESISTANCE }
+              }))
+            }
+          ]
+        : [],
+    filters: {
+      type_filters: {
+        filters: { category: { option: category }, rarity: { option: 'nonunique' } }
+      },
+      req_filters: { filters: { lvl: { max: level } } }
+    }
+  }
+}
+
+/** The one every player wears first, and another once it is there. By its base: the site has no sure
+ *  name for the kind. */
+const charmSearch = (thaws: boolean, level: number): TradeQuery => ({
+  status: { option: 'securable' },
+  type: thaws ? 'Stone Charm' : 'Thawing Charm',
+  stats: [],
+  filters: {
+    type_filters: { filters: { rarity: { option: 'nonunique' } } },
+    req_filters: { filters: { lvl: { max: level } } }
+  }
+})
+
+const atLeast = (id: string, short: number): TradeStatFilter => ({
+  id,
+  value: { min: Math.ceil(short) }
+})
+/** So that who still wears little also hears of what is free. */
+const MOST_PLACES = 2
+const empty = (slot: string, search: TradeQuery): ImproveBuy => ({ slot, wishes: [], search })
+/** Where most people find what they are short of, until the engine says where it costs nothing. */
+const USUAL_PLACE = { resistance: 'Ring 1', attribute: 'Ring 1', spirit: 'Amulet' } as const
+
+export type BrokenSituation = {
+  readonly level: number
+  /** Of which numbers the file marks no reward of the campaign. */
+  readonly uncounted: UncountedRewards
+  readonly mainHand: string | null
+}
+
+/** What does not work and what kills, the most urgent first, with what is only suspected apart: a
+ *  reward of the campaign the file leaves out may be all that is missing. */
+export function brokenSteps(
+  { facts, findings }: Poe2CheckUp,
+  { level, uncounted, mainHand }: BrokenSituation
+): { readonly steps: readonly BrokenStep[] } & Pick<ImproveAbout, 'unsure' | 'lacks'> {
+  const unsure = new Set<ImproveAbout['unsure'][number]>()
+  const low: ShortResistance[] = []
+  // As in the check-up of the build: what the game takes at the end of the campaign is no hole of today.
+  const isOfTheEnd = facts.campaign && facts.resistancePenalty === END_RESISTANCE_PENALTY
+  for (const one of findings) {
+    if (one.kind !== 'resistance' || one.element === 'chaos' || one.basis === 'advice') {
+      continue
+    }
+    const { element, now, cap } = one
+    const enough = facts.campaign ? 0 : cap
+    if (isOfTheEnd || one.basis === 'unsure' || rewardsMayCover(uncounted, element, enough - now)) {
+      unsure.add('resistance')
+    } else {
+      low.push({ element, now, cap, enough })
+    }
+  }
+  low.sort((a, b) => a.now - a.enough - (b.now - b.enough))
+  const usual = (kind: keyof typeof USUAL_PLACE, need?: TradeStatFilter): ImproveBuy => {
+    const slot = USUAL_PLACE[kind]
+    // Any of them fills an empty place, but a step for the lowest one looks for that one.
+    return empty(
+      slot,
+      searchForEmpty(slot, { level, low: low.slice(0, 1), mainHand, ...(need && { need }) })
+    )
+  }
+  const stepOf = (one: Poe2CheckUpFinding): BrokenStep | null => {
+    switch (one.kind) {
+      case 'attribute': {
+        const { attribute, now, need, by } = one
+        if (rewardsMayCover(uncounted, attribute, need - now)) {
+          unsure.add('attribute')
+          return null
+        }
+        return {
+          kind: 'attribute',
+          attribute,
+          now,
+          need,
+          ...(by && { by }),
+          buy: usual('attribute', atLeast(ATTRIBUTES[attribute], need - now))
+        }
+      }
+      case 'spirit': {
+        if (one.basis === 'unsure' || rewardsMayCover(uncounted, 'spirit', one.short)) {
+          unsure.add('spirit')
+          return null
+        }
+        const off = one.fit?.off.map(({ name }) => name) ?? []
+        return {
+          kind: 'spirit',
+          short: Math.ceil(one.short),
+          off,
+          buy: usual('spirit', atLeast(SPIRIT, one.short))
+        }
+      }
+      case 'empty-slot': {
+        const { slot } = one
+        const [, socket] = /^Jewel (\d+)$/.exec(slot) ?? []
+        return socket === undefined
+          ? {
+              kind: 'empty',
+              slot,
+              buy: empty(slot, searchForEmpty(slot, { level, low, mainHand }))
+            }
+          : { kind: 'socket', point: Number(socket) }
+      }
+      case 'empty-charms':
+        return {
+          kind: 'charm',
+          count: one.count,
+          buy: empty('Charm 1', charmSearch(facts.thaws, level))
+        }
+      default:
+        return null
+    }
+  }
+  const steps = findings.flatMap((one) => (one.basis === 'advice' ? [] : (stepOf(one) ?? [])))
+  const order: readonly BrokenStep['kind'][] = ['attribute', 'spirit']
+  const isBroken = ({ kind }: BrokenStep): boolean => order.includes(kind)
+  const places = steps.filter((one) => !isBroken(one)).slice(0, MOST_PLACES)
+  return {
+    steps: [
+      ...steps.filter(isBroken),
+      ...(low.length > 0
+        ? [
+            {
+              kind: 'resistance' as const,
+              low,
+              buy: usual('resistance')
+            }
+          ]
+        : []),
+      ...places
+    ],
+    unsure: [...unsure],
+    lacks: findings.some(
+      (one) =>
+        one.basis === 'broken' ||
+        (one.basis === 'missing' &&
+          !(isOfTheEnd && one.kind === 'resistance' && one.element !== 'chaos'))
+    )
+  }
+}

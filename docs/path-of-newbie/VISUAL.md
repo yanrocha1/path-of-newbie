@@ -424,7 +424,8 @@ A regra dos grupos mora só em `tree/point-group.ts`, e o teste ao lado guarda a
 
 Uma coisa grande de cada vez, sobre a pintura da forja (`shopping/Showcase.tsx`): o que trocar, quanto a build ganha e a peça no medalhão. O resto fica no couro do canto, e clicar numa linha traz a peça dela para o centro, com o teclado junto. Um aviso do app empurra a forja para baixo, nunca fica sob ela.
 
-- **Sem lista** (`shopping/WeakestPiece.tsx`), funciona sem IA nenhuma: entram as peças que a pessoa usa e a build troca. A aba abre na hora: o motor mede em segundo plano, uma por vez, e o app guarda a resposta (`wishes/wishes-in-turn.ts`). Sair da aba não para a conta, e a peça que a pessoa abre passa na frente. A que mais ajuda vem primeiro; primeiro o que falta para a build funcionar, depois a parte que ela cresce (`shopping/improve-order.ts`). Enquanto mede, nenhuma linha troca de lugar.
+- **Sem lista** (`shopping/WeakestPiece.tsx`), funciona sem IA nenhuma: entram as peças que a pessoa usa e a build troca. A aba abre na hora: o motor mede em segundo plano, uma por vez, e o app guarda a resposta (`wishes/wishes-in-turn.ts`). Sair da aba não para a conta, e a peça que a pessoa abre passa na frente. A que mais ajuda vem primeiro; primeiro o que falta para a build funcionar, depois a parte que ela cresce (`src/shared/poe2/improve/gain-worth.ts`). Enquanto mede, nenhuma linha troca de lugar.
+- **O que eu melhoro?** (`improve/FoundSteps.tsx`), no alto da aba, sem IA: até cinco passos, um grande de cada vez e os outros no couro do canto. A ordem é sempre a mesma: o que está quebrado ou mata, o que é de graça, a peça para comprar. Cada passo tem uma frase, o porquê, os números do motor e um botão: **Aceitar na build**, **Mostrar na árvore** ou **Abrir a busca**. O primeiro aparece assim que fica pronto, **Parar** deixa o que já saiu, e a resposta fica guardada até a build ou as peças mudarem. Um passo já escrito nunca muda de lugar. O que o motor não calcula é dito, e nada quebrado nem ganho achado vira uma frase: "Está tudo certo". Sem peças da pessoa, uma linha diz que os números são da build seguida, e "sua" e "hoje" saem dali. **As peças** volta para a lista de sempre.
 - **Só diz o que sabe** (`shopping/improve-state.ts`). "Troque" só com ganho medido. Sem ganho, a peça fica; sem resposta do motor, a tela diz que não mediu e traz **Medir de novo**. "Em dia" só com todas as peças que a build pede conhecidas e o personagem sendo o da build. Faltando peça, diz quantas e como copiar; com outro personagem em jogo, oferece a build dele. Enquanto não se sabe qual build é do personagem, não mede nada e pergunta: a conta sairia com a peça da build, não com a da pessoa. Ao mudar de nível ou de pontos, diz que mede de novo e tira o ganho antigo. Quando a pessoa desliga o acompanhamento, diz isso, e não que o nível mudou. A peça já medida aqui abre medida na coluna da Build. Uma pergunta sem resposta não prende a fila: depois de 45 segundos ela segue, e outra build passa na hora.
 - **O que procurar** são as linhas que o motor mediu, ao lado das da peça de hoje. O que pode sair diz "pode perder".
 - **Ver preço** escreve o pedido na conversa, e só a pessoa envia. Sem IA, abre o site de trocas no navegador dela.
@@ -432,6 +433,8 @@ Uma coisa grande de cada vez, sobre a pintura da forja (`shopping/Showcase.tsx`)
 - **Os três pontos** (`shopping/ShopMenu.tsx`) guardam o dinheiro que sobra, a conta das resistências, Montar minha lista e Últimos valores.
 
 ![O que melhorar, com a foto aprovada à esquerda](visual/telas/melhorar-1440.webp)
+
+![O que eu melhoro?, com o primeiro passo no centro](visual/o-que-melhoro/ataque-1440.webp)
 ![Navegador](visual/inteiro/navegador.webp)
 
 ## Documentos

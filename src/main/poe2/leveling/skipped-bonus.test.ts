@@ -36,6 +36,8 @@ const PLACES: Readonly<Record<string, readonly [area: string, given: 'there' | '
   'a6-pontos-1': ['G6_5', 'there'],
   'a6-pontos-2': ['G_Endgame_Town', 'there']
 }
+const IS_BOOK = (id: string): boolean =>
+  PLACES[id]![1] === 'there' && !['a3-pontos-2', 'a6-pontos-2'].includes(id)
 const BONUSES = CAMPAIGN.rewards.flatMap(({ id, act, level, gives }) =>
   gives.points && level !== null ? [{ id, act, level, points: gives.points }] : []
 )
@@ -98,8 +100,22 @@ const guides: Partial<Record<Phases, ReturnType<typeof guideActs>>> = {}
 
 /** Somebody who plays all the campaign and does what the screen says. In the town, they answer before they
  *  are given what they came for. `idleVisits`: how many times they go into each place, do nothing and come
- *  back, before the one that counts. */
-function play(phases: Phases, player: Player, log: Log, idleVisits = 0): Counted {
+ *  back, before the one that counts. `isHeld`: what falls in a place is a book, which they only use a level
+ *  after saying that they have no point. `isMistaken`: they say so once with each new point in hand. */
+function play(
+  phases: Phases,
+  player: Player,
+  log: Log,
+  {
+    idleVisits = 0,
+    isHeld = false,
+    isMistaken = false
+  }: {
+    readonly idleVisits?: number
+    readonly isHeld?: boolean
+    readonly isMistaken?: boolean
+  } = {}
+): Counted {
   const guide = (guides[phases] ??= guideActs(GUIDES[phases](), game))
   const { from } = log
   let signs: CampaignSigns = { isWhole: log.isWhole, upTo: null, area: null, list: [] }
@@ -109,6 +125,7 @@ function play(phases: Phases, player: Player, log: Log, idleVisits = 0): Counted
   let act: LevelingActId = 1
   let has = 0
   let held = 0
+  const wrongs = new Set<number>()
   const silent: number[] = []
   const wrong: string[] = []
   let asked = 0
@@ -187,6 +204,11 @@ function play(phases: Phases, player: Player, log: Log, idleVisits = 0): Counted
       if (!spare) {
         return
       }
+      if (has > held && isMistaken && !wrongs.has(has - level)) {
+        wrongs.add(has - level)
+        marks = withMark(marks, spare, true)
+        continue
+      }
       if (has > held) {
         held += 1
         continue
@@ -197,6 +219,7 @@ function play(phases: Phases, player: Player, log: Log, idleVisits = 0): Counted
     }
   }
   const isDone = new Set<string>()
+  let books = 0
   const doneAt = (at: number): number => PLAYERS[player](BONUSES[at]!.level, at)
   BONUSES.forEach((one, at) => {
     if (doneAt(at) < from) {
@@ -219,6 +242,11 @@ function play(phases: Phases, player: Player, log: Log, idleVisits = 0): Counted
       note({ is: 'place', code: 'MapPretend' })
     }
     look()
+    while (books > 0) {
+      books -= 1
+      giveOf(2)
+      look()
+    }
     BONUSES.forEach((one, at) => {
       if (isDone.has(one.id) || doneAt(at) !== level) {
         return
@@ -230,7 +258,11 @@ function play(phases: Phases, player: Player, log: Log, idleVisits = 0): Counted
         look(area !== 'G_Endgame_Town')
         const isTheOne = visit === idleVisits
         if (isTheOne && given === 'there') {
-          giveOf(one.points)
+          if (isHeld && IS_BOOK(one.id)) {
+            books += 1
+          } else {
+            giveOf(one.points)
+          }
         }
         note({ is: 'place', code: area === 'G_Endgame_Town' ? 'MapPretend' : inTown })
         look()
@@ -253,8 +285,8 @@ function play(phases: Phases, player: Player, log: Log, idleVisits = 0): Counted
 const MOST_ASKED = {
   'whole, Portuguese': 5,
   'whole, English': 1,
-  'cut, from 30': 13,
-  'cut, from 1': 17
+  'cut, from 30': 21,
+  'cut, from 1': 29
 } as const satisfies Record<keyof typeof LOGS, number>
 const CASES = ([1, 2, 4] as const).flatMap((phases) =>
   (Object.keys(PLAYERS) as Player[]).flatMap((player) =>
@@ -271,8 +303,34 @@ it.each(CASES)(
   }
 )
 
+/** The most levels that may end silent for who does not do as the screen asks, by what the app reads. */
+const MOST_SILENT = {
+  'whole, Portuguese': { isHeld: 6, isMistaken: 34, idleVisits: 4 },
+  'whole, English': { isHeld: 0, isMistaken: 0, idleVisits: 0 },
+  'cut, from 30': { isHeld: 4, isMistaken: 22, idleVisits: 4 },
+  'cut, from 1': { isHeld: 6, isMistaken: 34, idleVisits: 4 }
+} as const satisfies Record<keyof typeof LOGS, unknown>
+
+it.each(Object.keys(LOGS) as (keyof typeof LOGS)[])(
+  'comes back to who said no and has the point later, log %s',
+  (log) => {
+    const ways = { isHeld: true, isMistaken: true, idleVisits: 2 } as const
+    for (const way of ['isHeld', 'isMistaken', 'idleVisits'] as const) {
+      const { silent, wrong } = play(2, 'on time', LOGS[log], { [way]: ways[way] })
+      expect(wrong).toEqual([])
+      expect(silent.length).toBeLessThanOrEqual(MOST_SILENT[log][way])
+    }
+  }
+)
+
+it('asks no more of who does all on time and is right', () => {
+  const askedIn = (log: keyof typeof LOGS): number => play(2, 'on time', LOGS[log]).asked
+  expect((Object.keys(LOGS) as (keyof typeof LOGS)[]).map(askedIn)).toEqual([5, 0, 11, 17])
+})
+
 it('asks once for each time they leave the place, and once more after the town that gives it', () => {
-  const asked = (idle: number): number => play(2, 'on time', LOGS['cut, from 1'], idle).asked
+  const asked = (idle: number): number =>
+    play(2, 'on time', LOGS['cut, from 1'], { idleVisits: idle }).asked
   // Seven fall in the place and four are given in the town after it. The town of the endgame is new once.
   expect(asked(2) - asked(1)).toBe(7 + 4 * 2)
 })

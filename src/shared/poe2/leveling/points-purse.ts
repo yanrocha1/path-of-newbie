@@ -53,21 +53,36 @@ function provenOf(unsaid: typeof WITH_POINTS, beyond: number): number {
 /** Many do a bonus this many levels after the table. */
 const LEVELS_LATE = 4
 
-/** During the campaign each bonus nobody told of may be a new point twice: at its level, and for who does
- *  it late. Where the game shows when they go to each place, only that brings a new one. */
-const chancesBy = (
+/** Where the game shows when they go to each place, only these may still come to who already left it: a book
+ *  kept in the bag, and what waits in the town of the endgame. By levels after the table. */
+const STILL_TO_COME: Readonly<Record<string, readonly number[]>> = {
+  'a1-pontos-1': [2, LEVELS_LATE],
+  'a2-pontos-1': [2, LEVELS_LATE],
+  'a3-pontos-1': [2, LEVELS_LATE],
+  'a4-pontos-2': [2, LEVELS_LATE],
+  'a5-pontos-2': [2, LEVELS_LATE],
+  'a6-pontos-1': [2],
+  'a6-pontos-2': [LEVELS_LATE]
+}
+
+/** Each bonus nobody told of may be a new point again some levels later. Without the log, at its level and
+ *  for who does it late, and only during the campaign. */
+function chancesBy(
   unsaid: typeof WITH_POINTS,
   level: number,
   { been }: PointClues
-): readonly number[] =>
-  been === undefined && level < ENDGAME_LEVEL
-    ? [
-        unsaid.reduce(
-          (sum, one) => sum + Number(one.level <= level) + Number(one.level + LEVELS_LATE <= level),
-          0
-        )
-      ]
-    : []
+): readonly number[] {
+  const sumOf = (chances: (id: string) => readonly number[]): number =>
+    unsaid.reduce(
+      (sum, one) => sum + chances(one.id).filter((late) => one.level + late <= level).length,
+      0
+    )
+  return been !== undefined
+    ? [sumOf((id) => STILL_TO_COME[id] ?? [])]
+    : level >= ENDGAME_LEVEL
+      ? []
+      : [sumOf(() => [0, LEVELS_LATE])]
+}
 
 /** What the person has to spend. Points spent say how many bonuses were taken, and never which ones. */
 export function purseOf(

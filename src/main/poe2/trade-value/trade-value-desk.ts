@@ -3,6 +3,7 @@ import type { Paid } from '../../../shared/poe2/shopping/paid-for'
 import {
   closerLook,
   closerSearch,
+  heldByRareLine,
   rangeFound,
   searchOfItem,
   secondSearch,
@@ -115,8 +116,8 @@ export function createTradeValueDesk(
         ? nothing(of)
         : keep(keyOf(of), { is: 'no-price', search: of.query }, keepMs(of))
     }
-    const isOnlyOne = next?.how === 'own' && second?.total === 0
-    const lacks = whyUnsure(of, range, outside.inExalted, isOnlyOne)
+    const how = second ? next?.how : undefined
+    const lacks = whyUnsure(of, range, outside.inExalted, how, second?.total)
     if (lacks) {
       // Without the second search it is asked again sooner.
       return keep(
@@ -136,9 +137,11 @@ export function createTradeValueDesk(
   /** The value held by the curve, which is also what is told of the same item later. */
   const heldWorth = async (
     text: string,
-    ...[of, ...answers]: Parameters<typeof worthOf>
-  ): Promise<CopiedWorth> =>
-    retold(keyOf(of), await curve.held(text, worthOf(of, ...answers), [answers[0], answers[2]]))
+    ...[of, first, next, second]: Parameters<typeof worthOf>
+  ): Promise<CopiedWorth> => {
+    const held = await curve.held(text, worthOf(of, first, next, second), [first, second])
+    return retold(keyOf(of), heldByRareLine(held, next, second, outside.inExalted))
+  }
 
   /** The second search of an item that already has its answer. Null when there is nothing more to ask. */
   function closerOf(

@@ -1,5 +1,13 @@
 import type { CopiedKind } from '../copied-item/item-text'
-import { BESIDE_BEST, LEAST, stepOf, type Asked, type SearchStep } from './asked-groups'
+import {
+  BESIDE_BEST,
+  bestOf,
+  LEAST,
+  MOST_MODS,
+  stepOf,
+  type Asked,
+  type SearchStep
+} from './asked-groups'
 import { ALL_RESISTANCES, resistanceIn } from './ad-values'
 import {
   ARMOUR,
@@ -22,10 +30,14 @@ import { isInDefences } from './line-worth'
 import type { OwnSearch } from './own-search'
 import type { NotCompared } from './not-compared'
 import type { TradeQuery } from './trade-link'
+import { rareLineSearch, type RareSearch } from './rare-line'
 import { readLine, type TradeStats } from './trade-stats'
 import { hasUnknownLine, headerSearch, paidLines } from './waystone-value'
+import { alsoOf, wandTrio } from './wand-trio'
 import { partsOf, weaponQuery, worthAsking, type Searched } from './weapon-search'
 
+/** With less than half of a line, it is another item. */
+const HALF = 0.5
 /** Half of such a line is not in the elemental resistances. */
 const WITH_CHAOS = /\bchaos\b/i
 /** As much as the best of its mods. */
@@ -76,6 +88,8 @@ export type ValueSearch = {
   readonly like?: Likeness
   /** Asked by the app itself when too few came: the weakest lines go first, and never the strongest. */
   readonly wider?: TradeQuery
+  /** In the place of the wider one, for an item with a line that is paid for by itself. */
+  readonly rare?: RareSearch
   /** For what sets it apart, asked by the app itself. */
   readonly own?: OwnSearch
   /** With the best line of the damage too, only to say what the ones most like it ask. */
@@ -99,9 +113,12 @@ export type ValueSearch = {
   readonly mayBeUnknown?: true
 }
 
-/** The defences the piece shows, when its own mods made them what they are; a plain base has them too. */
+/** The defences the piece shows, when its own mods made them what they are; a plain base has them too. Of a
+ *  focus they always count: seen in ads, from 130 up the same one asks for twice what it does up to 100. */
 function defencesOf(item: ItemLines, share: number): Shown {
-  if (!ARMOUR.has(item.kind) || !item.mods.some((line) => isInDefences(readLine(line).shape))) {
+  const isMade = item.mods.some((line) => isInDefences(readLine(line).shape))
+  const isFocus = item.kind === 'focus' && item.rarity === 'Rare'
+  if (!ARMOUR.has(item.kind) || !(isMade || isFocus)) {
     return { least: {}, like: [] }
   }
   const { ar, ev, es } = onEqualFooting(item).defences
@@ -192,11 +209,16 @@ function pieceQuery(
   const isTablet = pieceOf(item) === 'tablet'
   // Its header is stronger than any of its lines.
   const isHeaderAlone = step === 'wider' && header.like.length > 0
-  const asked = isHeaderAlone
+  const trio = wandTrio(item, mods).map(([best]) => best!)
+  const paid = isHeaderAlone
     ? []
     : isTablet
       ? ofTablet(mods)
       : worthAsking(resistance.value > 0 ? [together, ...mods] : mods, hasDefences)
+  const asked =
+    trio.length > 0
+      ? bestOf([...new Set([...trio, ...paid])].slice(0, MOST_MODS), MOST_MODS, 0)
+      : paid
   const isAsked = (line: string): boolean =>
     asked.some(({ like }) => like?.keys.includes(readLine(line).shape))
   const isLeftOut = isCompared && ((isRelic(item) && item.base === null) || !own.every(isAsked))
@@ -210,6 +232,13 @@ function pieceQuery(
   const isPlain = asked.length + header.like.length === 0 && !hasDefences
   const category = isToMake || isPlain ? undefined : CATEGORIES.get(item.kind ?? '')
   const { type, ...ofRelic } = baseOf(item)
+  const groups = stepOf(asked, step, {
+    hasMore: hasDefences,
+    isOfOne,
+    ...(isTablet && { coreOf: TABLET_CORE })
+  })
+  // What was let go of the three only has to be there.
+  const loose = trio.length > 0 ? wandTrio(item, askedOf(own, item, stats, HALF, true).asked) : []
   return {
     byBase: isPlain,
     unsaid,
@@ -227,14 +256,7 @@ function pieceQuery(
     query: {
       status: { option: 'securable' },
       ...(category === undefined && type && { type }),
-      stats: [
-        ...stepOf(asked, step, {
-          hasMore: hasDefences,
-          isOfOne,
-          ...(isTablet && { coreOf: TABLET_CORE })
-        }),
-        ...usesLeft(item, stats)
-      ],
+      stats: [...groups, ...alsoOf(groups, loose), ...usesLeft(item, stats)],
       filters: {
         type_filters: {
           filters: {
@@ -283,6 +305,8 @@ export function valueSearch(item: ItemLines, stats: TradeStats): ValueSearch | n
       ? { byBase: false, ...weaponQuery(item, category, stats, step) }
       : pieceQuery(item, stats, step)
   const usual = search('usual')
+  const wider = search('wider').query
+  const rare = rareLineSearch(item, usual.like ?? [], wider, stats)
   const looser = SEARCHED_UNWORN.includes(item.itemClass)
     ? { looser: baseQuery(item, stats), isLooserOfBase: true as const }
     : { looser: search('looser').query }
@@ -291,8 +315,9 @@ export function valueSearch(item: ItemLines, stats: TradeStats): ValueSearch | n
     ...unsure,
     ...(usual.blind && { isUnread: true }),
     isOwn: !usual.byBase,
+    ...(rare && { rare }),
     ...(!usual.byBase && {
-      wider: search('wider').query,
+      wider,
       closer: { ...looser, tighter: search('tighter').query }
     })
   }

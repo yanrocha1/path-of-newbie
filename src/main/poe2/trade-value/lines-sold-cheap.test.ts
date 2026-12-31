@@ -1,0 +1,290 @@
+import { expect, it } from 'vitest'
+import {
+  heldByRareLine,
+  type Answer,
+  type CopiedWorth,
+  type TradeQuery
+} from '../../../shared/poe2/trade'
+import { NOW } from './price-proof/goods-market.test-support'
+import type { PretendAd } from './price-proof/pretend-piece.test-support'
+import { RATES } from './price-proof/pretend-piece.test-support'
+import { STAT_LIST } from './price-proof/trade-stat-texts.test-support'
+import { shapeOf } from './wide-proof/game-data.test-support'
+import { copied, type Beside } from './wide-proof/ask-app.test-support'
+
+/** Every item and every ad here is invented. */
+const idOf = (text: string): string => {
+  const own = STAT_LIST.filter(([id]) => id.startsWith('explicit.'))
+  const found = own.find(([, said]) => shapeOf(said) === shapeOf(text))
+  if (!found) {
+    throw new Error(`no name for ${text}`)
+  }
+  return found[0]
+}
+type Thing = { readonly category: string; readonly base: string; readonly itemClass: string }
+const AMULET = { category: 'accessory.amulet', base: 'Stellar Amulet', itemClass: 'Amulets' }
+const BELT = { category: 'accessory.belt', base: 'Heavy Belt', itemClass: 'Belts' }
+const WAND = { category: 'weapon.wand', base: 'Withered Wand', itemClass: 'Wands' }
+const FOCUS = { category: 'armour.focus', base: 'Druidic Focus', itemClass: 'Foci' }
+
+let sellers = 0
+const sells = (
+  { category, base }: Thing,
+  chaos: number,
+  lines: readonly string[],
+  { es = 0, instant = true, standsFor = 1 } = {}
+): PretendAd => ({
+  piece: {
+    category,
+    base,
+    rarity: 'Rare',
+    itemLevel: 82,
+    level: 60,
+    sockets: 0,
+    quality: 0,
+    corrupted: false,
+    lines: lines.map((text) => ({ stat: idOf(text), text })),
+    numbers: es > 0 ? { es } : {}
+  },
+  amount: chaos,
+  currency: 'chaos',
+  instant,
+  seller: `Pretend#${(sellers += 1)}`,
+  listedAt: NOW - 3_600_000,
+  standsFor
+})
+const textOf = ({ base, itemClass }: Thing, lines: readonly string[], es = 0): string =>
+  `Item Class: ${itemClass}\nRarity: Rare\nDoom Loop\n${base}\n--------\n${es ? `Energy Shield: ${es}\n--------\n` : ''}Item Level: 82\n--------\n${lines.join('\n')}`
+
+type Range = Extract<CopiedWorth, { is: 'range' }>
+async function valueOf(text: string, ads: readonly PretendAd[], beside?: Beside) {
+  const { worth, searches } = await copied(text, ads, beside)
+  if (worth?.is !== 'range') {
+    throw new Error(`no value: ${worth?.is}`)
+  }
+  const chaos = (amount: number): number => (amount * RATES[worth.currency]!) / RATES.chaos!
+  return { worth, searches, low: chaos(worth.low), high: chaos(worth.high) }
+}
+const asked = ({ stats }: TradeQuery): readonly unknown[] =>
+  stats.flatMap(({ filters }) =>
+    [...filters].map(({ id, value }) => [id, value && 'min' in value ? value.min : undefined])
+  )
+
+const BESIDE = ['+88 to maximum Life', '+31% to Fire Resistance']
+const JUNK = ['+12 to Strength', '+20 to maximum Mana']
+/** Without the rare line, as many as anybody wants for next to nothing. */
+const poor = (thing: Thing): readonly PretendAd[] =>
+  Array.from({ length: 12 }, () => sells(thing, 0.1, BESIDE, { standsFor: 20 }))
+const withRare = (thing: Thing, rare: string, from: number): readonly PretendAd[] => [
+  sells(thing, 1, [rare, ...JUNK], { instant: false }),
+  ...[0, 1, 2, 3, 4, 5].map((more) => sells(thing, from + more, [rare, ...JUNK]))
+]
+
+const RARES = [
+  [AMULET, '+1 to Level of all Skills'],
+  [AMULET, '+3 to Level of all Minion Skills'],
+  [AMULET, '+4 to Level of all Spell Skills'],
+  [BELT, "Minions' Strikes have Melee Splash"]
+] as const
+
+it.each(RARES)(
+  '%o with %s and no equal is worth at least what its line asks',
+  async (thing, rare) => {
+    const text = textOf(thing, [rare, ...BESIDE])
+    const { worth, searches, low } = await valueOf(text, [
+      ...poor(thing),
+      ...withRare(thing, rare, 20)
+    ])
+    expect(searches).toBe(2)
+    expect(low).toBeGreaterThanOrEqual(20)
+    expect(worth.atLeast).toBe(true)
+    expect(worth).not.toHaveProperty('sale')
+    // The rare line alone, as much of it as the item has, and only of who sells at once.
+    expect(asked(worth.search)).toEqual([
+      [idOf(rare), rare.startsWith('+') ? Number(rare[1]) : undefined]
+    ])
+    expect(worth.search.status).toEqual({ option: 'securable' })
+  }
+)
+
+it('spends no search on the floor when enough equals came', async () => {
+  const [thing, rare] = RARES[1]
+  const lines = [rare, ...BESIDE]
+  const equals = [40, 41, 42, 43, 44, 45].map((chaos) =>
+    sells(thing, chaos, lines, { standsFor: 5 })
+  )
+  const { worth, searches, low } = await valueOf(textOf(thing, lines), [
+    ...equals,
+    ...withRare(thing, rare, 20)
+  ])
+  expect(searches).toBe(1)
+  expect(low).toBeCloseTo(40)
+  expect(worth.atLeast).toBeUndefined()
+})
+
+it('has no floor with less of the line than people pay for by itself', async () => {
+  const rare = '+2 to Level of all Minion Skills'
+  const { worth } = await copied(textOf(AMULET, [rare, ...BESIDE]), withRare(AMULET, rare, 20))
+  expect(worth?.is).toBe('none')
+})
+
+const RANGE: Range = {
+  is: 'range',
+  low: 2,
+  high: 3,
+  currency: 'chaos',
+  trust: 'medium',
+  why: 'few-alike',
+  sellers: 4,
+  sale: { quick: 2, patient: 3 },
+  also: [{ low: 36, high: 54, currency: 'exalted' }],
+  total: 4,
+  at: NOW,
+  league: 'Pretend League',
+  search: { status: { option: 'securable' }, stats: [], filters: { type_filters: { filters: {} } } }
+}
+it('that disagrees with the rest is only from so much up, and never less than the cheapest', () => {
+  const second: Answer = {
+    total: 3,
+    listed: [
+      { amount: 1, currency: 'exalted', instant: false },
+      { amount: 0.5, currency: 'divine', instant: true },
+      { amount: 30, currency: 'chaos', instant: true }
+    ]
+  }
+  const next = { how: 'rare', isRare: true, query: RANGE.search } as const
+  const rateOf = (coin: string): number | null =>
+    ({ exalted: 1, chaos: 18, divine: 360 })[coin] ?? null
+  const held = heldByRareLine(RANGE, next, second, rateOf)
+  expect(held).toMatchObject({
+    low: 10,
+    high: 10,
+    atLeast: true,
+    trust: 'low',
+    also: [{ low: 180, high: 180, currency: 'exalted' }]
+  })
+  expect(held).not.toHaveProperty('sale')
+  // Already above it, it is the value it was.
+  expect(heldByRareLine({ ...RANGE, low: 12, high: 14 }, next, second, rateOf)).toMatchObject({
+    low: 12,
+    high: 14,
+    trust: 'medium'
+  })
+})
+
+const LEVEL = '+4 to Level of all Chaos Spell Skills'
+const wand = (chaos: number, ...lines: readonly string[]): PretendAd =>
+  sells(WAND, chaos, [LEVEL, ...lines, '+20 to maximum Mana'])
+it.each([
+  ['spell damage', '72% increased Spell Damage'],
+  ['damage as extra', 'Gain 20% of Damage as Extra Cold Damage']
+])(
+  'a wand with the level, %s and speed is not told by those without one of them',
+  async (_, own) => {
+    const { searches, low } = await valueOf(
+      textOf(WAND, [LEVEL, own, '22% increased Cast Speed']),
+      [
+        ...Array.from({ length: 10 }, () => wand(0.5, own)),
+        ...Array.from({ length: 10 }, () => wand(0.5, '22% increased Cast Speed')),
+        ...Array.from({ length: 10 }, () => wand(0.5)),
+        ...[10, 11, 12, 13].map((chaos) => wand(chaos, own, '15% increased Cast Speed'))
+      ]
+    )
+    expect(searches).toBe(2)
+    expect(low).toBeGreaterThanOrEqual(10)
+  }
+)
+
+it('with much else that pays, those with only the rare line do not bring it down', async () => {
+  const rare = '+3 to Level of all Minion Skills'
+  const { searches, low } = await valueOf(
+    textOf(AMULET, [
+      rare,
+      '+50 to Spirit',
+      '58% increased Critical Damage Bonus',
+      '37% increased Critical Hit Chance',
+      '+188 to maximum Life'
+    ]),
+    [
+      ...withRare(AMULET, rare, 2),
+      ...[50, 51, 52, 53, 54].map((chaos) =>
+        sells(AMULET, chaos, [
+          rare,
+          '+42 to Spirit',
+          '48% increased Critical Damage Bonus',
+          '31% increased Critical Hit Chance',
+          '+156 to maximum Life'
+        ])
+      )
+    ]
+  )
+  expect(searches).toBe(2)
+  expect(low).toBeGreaterThanOrEqual(50)
+})
+
+it('knows the rare line of an item copied in Portuguese', async () => {
+  const text = `Classe do Item: Amuletos
+Raridade: Raro
+Sussurro Inventado
+Amuleto Estelar
+--------
+Nível do Item: 82
+--------
++3 ao nível de todas as habilidades de lacaio
++88 de vida máxima`
+  const { worth, searches, low } = await valueOf(
+    text,
+    withRare(AMULET, '+3 to Level of all Minion Skills', 20)
+  )
+  expect(searches).toBe(2)
+  expect(low).toBeGreaterThanOrEqual(20)
+  expect(worth.atLeast).toBe(true)
+})
+
+it('of the curve does not go below what the rare line asks', async () => {
+  const [thing, rare] = RARES[1]
+  const said = {
+    low: 1,
+    middle: 2,
+    high: 3,
+    trust: 'high',
+    from: 'both',
+    isApart: false,
+    isLeast: false,
+    isStale: false
+  } as const
+  const curve = {
+    first: async () => null,
+    together: async () => said,
+    keep: async () => {},
+    erase: async () => {}
+  }
+  const { low } = await valueOf(
+    textOf(thing, [rare, ...BESIDE]),
+    withRare(thing, rare, 20).slice(0, 4),
+    {
+      curve
+    }
+  )
+  expect(low).toBeCloseTo(20)
+})
+
+it('of a focus the shield counts, also when all of it is of the base', async () => {
+  const lines = ['+1 to Level of all Spell Skills', '18% increased Cast Speed']
+  const { low } = await valueOf(textOf(FOCUS, lines, 135), [
+    ...Array.from({ length: 25 }, () => sells(FOCUS, 3, lines, { es: 80 })),
+    ...[6, 6.2, 6.4, 6.6, 6.8].map((chaos) => sells(FOCUS, chaos, lines, { es: 170, standsFor: 5 }))
+  ])
+  expect(low).toBeGreaterThanOrEqual(6)
+})
+
+it('a line that is not understood still leaves the value open', async () => {
+  const [thing, rare] = RARES[1]
+  const strange = 'Pretend Beetles sing 7% louder'
+  const { worth } = await valueOf(
+    textOf(thing, [rare, ...BESIDE, strange]),
+    withRare(thing, rare, 20)
+  )
+  expect(worth.atLeast).toBe(true)
+  expect(worth.lacks).toContainEqual({ is: 'line', text: strange })
+})

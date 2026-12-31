@@ -1,0 +1,113 @@
+import type { CopiedKind } from '../copied-item/item-text'
+import { allOf, LEAST } from './asked-groups'
+import { askedOf, CATEGORIES } from './asked-lines'
+import { amountIn } from './listed-range'
+import type { ItemLines } from './copied-lines'
+import type { CopiedWorth } from './copied-worth'
+import type { Answer, Second } from './second-search'
+import type { TradeQuery } from './trade-link'
+import type { TradeStats } from './trade-stats'
+import { strongOf, type Likeness } from './likeness'
+import { alsoOf } from './wand-trio'
+
+/** A line that somebody always pays for, whatever else the item has. `from`: the least of it that does. How
+ *  much they pay is only ever read from the ads. */
+const RARE_LINES: readonly {
+  readonly on: CopiedKind
+  readonly line: RegExp
+  readonly from: number
+}[] = [
+  { on: 'amulet', line: /^# to level of all skills$/, from: 1 },
+  { on: 'amulet', line: /^# to level of all (?:\w+ )+skills$/, from: 3 },
+  { on: 'belt', line: /^minions' strikes have melee splash$/, from: 0 }
+]
+
+/** With more than this many other lines that count, the wider search says more, as long as it asks for the rare
+ *  one too. Measured without equals for sale: up to two, the rare line alone gave 12 answers more and 3 lower
+ *  floors; from three on, 19 more and 126 lower. */
+const MOST_BESIDE = 2
+/** Less than this is as good as nothing. */
+const COUNTS = 1.5
+
+export type RareSearch = {
+  /** `rare`: its rare line alone. `wider`: the wider one, that never lets go of the rare line. */
+  readonly how: 'rare' | 'wider'
+  readonly query: TradeQuery
+}
+
+/** What is asked for in the place of the wider search, with as much of the rare line as the item has. Null for
+ *  an item without one. */
+export function rareLineSearch(
+  item: ItemLines,
+  like: Likeness,
+  wider: TradeQuery,
+  stats: TradeStats
+): RareSearch | null {
+  const category = CATEGORIES.get(item.kind ?? '')
+  const rares = RARE_LINES.filter(({ on }) => on === item.kind)
+  if (!category || rares.length === 0) {
+    return null
+  }
+  const [rare] = askedOf(item.mods, item, stats, LEAST.usual.mod)
+    .asked.filter(({ like }) =>
+      rares.some(({ line, from }) => like && line.test(like.keys[0]!) && like.value >= from)
+    )
+    .toSorted((a, b) => b.worth - a.worth)
+  if (!rare) {
+    return null
+  }
+  const beside = strongOf(like).filter(
+    ({ keys, worth }) => worth >= COUNTS && keys[0] !== rare.like?.keys[0]
+  )
+  const rarity = wider.filters.type_filters.filters.rarity!
+  return beside.length > MOST_BESIDE
+    ? {
+        how: 'wider',
+        query: { ...wider, stats: [...wider.stats, ...alsoOf(wider.stats, [[rare]])] }
+      }
+    : {
+        how: 'rare',
+        query: {
+          status: wider.status,
+          stats: allOf([rare]),
+          filters: { type_filters: { filters: { category: { option: category }, rarity } } }
+        }
+      }
+}
+
+const ROUNDED = 1.001
+/** Never below the cheapest of those with its rare line: then the two do not agree, and only from where it goes
+ *  up is known. */
+export function heldByRareLine(
+  worth: CopiedWorth,
+  next: Second | null,
+  second: Answer | null | undefined,
+  inExalted: (currency: string) => number | null
+): CopiedWorth {
+  if (worth.is !== 'range' || !next?.isRare) {
+    return worth
+  }
+  const asks = (second?.listed ?? []).flatMap(({ amount, currency, instant }) => {
+    const asked = instant ? amountIn({ low: amount, currency }, worth.currency, inExalted) : null
+    return asked !== null && asked > 0 ? [asked] : []
+  })
+  const least = Math.min(...asks)
+  if (asks.length === 0 || worth.low * ROUNDED >= least) {
+    return worth
+  }
+  const { sale: _sale, glut: _glut, atMost: _most, also, ...rest } = worth
+  return {
+    ...rest,
+    low: least,
+    high: least,
+    ...(also && {
+      also: also.map((one) => {
+        const amount = (one.high / worth.high) * least
+        return { ...one, low: amount, high: amount }
+      })
+    }),
+    trust: 'low',
+    why: worth.why === 'unknown-mod' ? worth.why : 'only-worse',
+    atLeast: true
+  }
+}

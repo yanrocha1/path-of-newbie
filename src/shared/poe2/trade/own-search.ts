@@ -1,3 +1,4 @@
+import type { Second } from './second-search'
 import { LEAST } from './asked-groups'
 import { askedOf, nameOnSite } from './asked-lines'
 import type { CopiedWorth } from './copied-worth'
@@ -75,9 +76,16 @@ export function whyUnsure(
   { like = [] }: ValueSearch,
   { low, currency, atLeast, scattered, lacks = [] }: Extract<CopiedWorth, { is: 'range' }>,
   inExalted: (currency: string) => number | null,
-  /** Its fractured line was looked for, and nobody sells one. */
-  isOnlyOne = false
+  how?: Second['how'],
+  /** How many that second search found. */
+  found = 0
 ): readonly NotCompared[] | null {
+  // What its rare line asks is a floor, whatever else they lack.
+  if (how === 'rare' && found > 0) {
+    return null
+  }
+  // Its fractured line was looked for, and nobody sells one.
+  const isOnlyOne = how === 'own' && found === 0
   const divine = inExalted('divine')
   const little = divine === null ? LITTLE.exalted : divine * LITTLE.divine
   const makesIt = (one: NotCompared): boolean =>

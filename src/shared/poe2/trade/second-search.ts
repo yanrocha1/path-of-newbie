@@ -1,4 +1,4 @@
-import { comparable, FAR_FROM_FEW, IN_LINE } from './asked-range'
+import { comparable, FAR, FAR_FROM_FEW, IN_LINE } from './asked-range'
 import { asLeast } from './base-worth'
 import { closerLook, type Checkable } from './closer-look'
 import type { CopiedWorth } from './copied-worth'
@@ -21,10 +21,12 @@ const NEXT_TO_NOTHING = { divine: 0.1, exalted: 20 }
 const DEAR_DIVINE = 1
 
 export type Second = {
-  /** `wider`: too few came. `own`: the first left out what sets the item apart. `tighter`: far too many, for nothing. `closest`: the price is known, and what
+  /** `wider`: too few came. `rare`: the same, of an item with a line that is paid for by itself. `own`: the first left out what sets the item apart. `tighter`: far too many, for nothing. `closest`: the price is known, and what
    *  the ones most like it ask is still to be said. */
-  readonly how: 'wider' | 'own' | 'tighter' | 'closest'
+  readonly how: 'wider' | 'rare' | 'own' | 'tighter' | 'closest'
   readonly query: TradeQuery
+  /** All it finds have the rare line of the item, so none asks for less than that is worth. */
+  readonly isRare?: true
 }
 
 /** What is found of one search, as it is told. Null when none of it has a price that can be compared. */
@@ -61,7 +63,7 @@ export function rangeFound(
 
 /** The one search more that the app makes by itself, when the first one did not say enough. */
 export function secondSearch(
-  { query, wider, own, closest, closer, byBase, isUnread, isPartial }: ValueSearch,
+  { query, wider, rare, own, closest, closer, byBase, isUnread, isPartial }: ValueSearch,
   { total, low = null }: { readonly total: number; readonly low?: number | null },
   inExalted: RateOf
 ): Second | null {
@@ -71,6 +73,9 @@ export function secondSearch(
     return null
   }
   if (total < FEW_FOUND) {
+    if (rare) {
+      return isOther(rare.query) ? { ...rare, isRare: true } : null
+    }
     return isOther(wider) ? { how: 'wider', query: wider } : null
   }
   if (own) {
@@ -124,6 +129,14 @@ export function worthOfBoth(
 ): Range | null {
   const alone = first.total > 0 ? rangeFound(of, first, inExalted, about) : null
   switch (next.how) {
+    case 'rare':
+      return aboveItsRareLine(
+        alone,
+        second && second.total > 0
+          ? rangeFound({ ...of, query: next.query }, second, inExalted, about)
+          : null,
+        inExalted
+      )
     case 'wider': {
       if (!second || second.total === 0) {
         return alone
@@ -151,6 +164,22 @@ export function worthOfBoth(
     case 'closest':
       return alone && second ? withClosest(alone, second.listed, alone.currency, inExalted) : alone
   }
+}
+
+/** Most with its rare line have nothing else of the item, so they never bring down what its equals ask. One alone
+ *  that asks far more than they do, or some that do not agree, say nothing yet. */
+function aboveItsRareLine(
+  alone: Range | null,
+  ofRare: Range | null,
+  inExalted: RateOf
+): Range | null {
+  if (!alone || !ofRare) {
+    return alone ?? ofRare
+  }
+  const least = amountIn(ofRare, alone.currency, inExalted)
+  const isNoPrice =
+    alone.scattered || (alone.sellers === 1 && least !== null && alone.low > least * FAR)
+  return isNoPrice ? ofRare : alone
 }
 
 function ofItsOwn(

@@ -201,7 +201,7 @@ Mercados 201 a 203, 1.500 itens de dez tipos. Cada item foi medido inteiro e, de
 
 "Antes" é a 0.15.0. Tudo com itens e anúncios inventados.
 
-**Prova grande** (`prova-grande.mjs`, coleções 1, 2 e 3, 1.224 itens): nenhum valor mudou, nem para baixo nem para cima.
+**Prova grande** (coleções 1, 2 e 3, 1.224 itens): nenhum valor mudou, nem para baixo nem para cima. Em mais seis coleções (4 a 9, 2.448 itens), também nenhum.
 
 | Resultado             | Coleção 1 | Coleção 2 | Coleção 3 |
 | --------------------- | --------- | --------- | --------- |
@@ -213,18 +213,23 @@ Mercados 201 a 203, 1.500 itens de dez tipos. Cada item foi medido inteiro e, de
 | Sem resposta          | 4 → 4     | 4 → 4     | 6 → 6     |
 | Certo                 | 380 → 380 | 373 → 373 | 378 → 378 |
 
-Ela tem poucos itens destes tipos e quase sempre um igual à venda. Por isso medimos à parte 80 itens de cada tipo no mesmo mercado, e de novo sem ninguém vendendo um com todas as linhas do item. O roteiro dessa medida não ficou no repositório.
+Ela tem poucos itens destes tipos e quase sempre um igual à venda. Por isso medimos à parte 280 itens de cada tipo no mesmo mercado, e de novo sem ninguém vendendo um com todas as linhas do item. O roteiro dessa medida não ficou no repositório.
 
-| Sem um igual à venda | Mais barato | Mais caro | Certo   | Abaixo, "a partir de" | Não sei dizer | Sem resposta |
-| -------------------- | ----------- | --------- | ------- | --------------------- | ------------- | ------------ |
-| Amuleto, +3 num tipo | 1           | 0         | 40 → 40 | 19 → 19               | 6 → 6         | 1 → 1        |
-| Amuleto, +1 em todas | 0           | 0         | 35 → 35 | 28 → 28               | 5 → 5         | 3 → 3        |
-| Cinto com splash     | 2           | 8         | 50 → 52 | 12 → 18               | 1 → 6         | 15 → 3       |
-| Varinha com as três  | 4           | 5         | 23 → 23 | 49 → 48               | 2 → 2         | 2 → 3        |
-| Foco                 | 0           | 0         | 49 → 49 | 3 → 3                 | 2 → 2         | 9 → 9        |
+| Sem um igual à venda | Mais barato | Mais caro | Ganhou valor | Perdeu valor | Certo     | Abaixo  | Acima   | Não sei dizer | Sem resposta |
+| -------------------- | ----------- | --------- | ------------ | ------------ | --------- | ------- | ------- | ------------- | ------------ |
+| Amuleto, +3 num tipo | 8           | 0         | 30           | 2            | 74 → 91   | 18 → 37 | 58 → 50 | 7 → 11        | 123 → 91     |
+| Amuleto, +1 em todas | 1           | 0         | 44           | 0            | 97 → 117  | 36 → 59 | 20 → 21 | 2 → 11        | 125 → 72     |
+| Cinto com splash     | 0           | 0         | 36           | 0            | 146 → 171 | 10 → 21 | 1 → 1   | 1 → 6         | 122 → 81     |
+| Varinha com as três  | 4           | 14        | 2            | 1            | 183 → 173 | 50 → 49 | 24 → 36 | 7 → 6         | 16 → 16      |
+| Foco                 | 10          | 2         | 6            | 0            | 145 → 153 | 4 → 3   | 86 → 85 | 11 → 10       | 34 → 29      |
 
-- Com um igual à venda, em 400 itens um subiu e um desceu (cinto, de 2,2 para 2 Chaos).
-- As quatro varinhas que desceram eram comparadas com varinhas sem uma das três; uma delas ficou sem resposta.
-- O amuleto e os cintos desceram menos de um terço, e continuam na faixa do justo. A segunda busca deles trocou de anúncios.
-- **A busca só pela linha rara não serve para todo item.** Usada sempre, ela baixou 129 pisos de 240 e deu 31 respostas novas: quem só tem a linha rara pede muito menos que quem tem mais três linhas boas. Com até duas outras, foram 12 respostas novas (5 delas saem hoje como "não sei dizer", pela regra abaixo) e 3 pisos menores. Daí o corte em duas.
+- "Abaixo" cresce porque quem não tinha resposta ganhou um piso. É quase sempre "a partir de".
+- **Nenhum valor caiu sem motivo.** Olhamos um por um:
+  - Os 8 amuletos com +3 que desceram, e os 2 que perderam o valor, estavam de 5 a quase 800 vezes acima do justo. Um de 44 Exalted saía por 54 Divine.
+  - Das 4 varinhas, a que mais desceu foi de 41 para 24 a 30 Divine, e o justo é 28. As outras desceram menos de um quarto. A que perdeu o valor diz agora "não sei dizer".
+  - Os focos desceram quase todos de 2 para 1 Exalted, que é o justo.
+  - O amuleto com +1 em todas foi de 14 para 13 Chaos.
+- Com um igual à venda, em 1.400 itens dois desceram: um foco e um cinto, de menos de 3 Exalted.
+- **A busca só pela linha rara não serve para todo item.** Quem só tem a linha rara pede muito menos que quem tem mais uma linha boa. Com o corte em duas outras, um amuleto de 847 Exalted foi de "a partir de 3 Divine" para "a partir de 6,8 Chaos", e 27 amuletos e cintos caíram mais de 30%. Com o corte em uma, contando toda linha que a busca pede, só caem os que estavam altos demais. O custo: 110 respostas novas em vez de 144.
+- **A varinha com as três não pode ficar sem resposta.** Quando as duas buscas pediam sempre as três, 70 de 280 ficavam sem resposta. Com a busca larga comum depois do zero, são 16, como na 0.15.
 - Um piso quase de graça, num item com outra linha forte que ninguém à venda tem, continua sendo "não sei dizer".

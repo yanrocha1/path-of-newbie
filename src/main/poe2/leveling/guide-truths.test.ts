@@ -115,7 +115,13 @@ it('asks for a gem of the ascendancy only after the trial that gives it', () => 
     true
   )
   const newsAt = (level: number) => {
-    const news = levelNews(build, game.gems, { level, after: level - 1, of: '', point: false })
+    const news = levelNews(build, game.gems, {
+      level,
+      after: level - 1,
+      of: '',
+      point: false,
+      done: []
+    })
     return news?.skills.map(({ name }) => name) ?? []
   }
   expect(newsAt(16)).not.toContain('Into the Breach')

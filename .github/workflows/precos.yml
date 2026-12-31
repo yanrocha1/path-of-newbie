@@ -3,6 +3,8 @@ name: Preços
 # Busca os preços a cada 30 minutos e grava o arquivo no ramo precos-no-ar deste mesmo repositório, com o
 # GITHUB_TOKEN da própria rodada. Não usa segredo nenhum. Numa cópia do projeto o trabalho é pulado: termina
 # sem erro, não abre máquina nenhuma e não pede nada à fonte.
+# No fim de cada rodada, o trabalho "proxima" espera 30 minutos no environment espera-dos-precos, sem ocupar
+# máquina, e chama esta rotina de novo. A agenda atrasa e pula: ela só religa a corrente se parar.
 # Fora da virada da hora e da meia hora, quando o GitHub mais atrasa.
 # Mudou aqui, mude também "horasEntreColetas" no config.json.
 on:
@@ -14,19 +16,23 @@ on:
         description: 'Gravar sem comparar com o arquivo no ar (liga nova ou depois de conferir os preços)'
         type: boolean
         default: false
+      corrente:
+        description: 'Deixe desmarcado: é a rotina que usa, para não passar por uma pessoa'
+        type: boolean
+        default: false
 
 permissions: {}
-
-concurrency:
-  group: precos
-  cancel-in-progress: false
 
 jobs:
   precos:
     if: github.repository == 'yanrocha1/path-of-newbie'
     # A máquina menor, que já traz o Node. Nada se instala nela, e só rodam os programas desta pasta.
     runs-on: ubuntu-slim
-    timeout-minutes: 10
+    timeout-minutes: 15
+    # Uma coleta por vez. O grupo é do trabalho, e não da rotina: assim quem roda à mão não espera a corrente.
+    concurrency:
+      group: precos
+      cancel-in-progress: false
     permissions:
       contents: write
     defaults:
@@ -44,11 +50,13 @@ jobs:
       # Fala com a fonte, e por isso não recebe o token.
       - name: Coletar
         id: coleta
+        # Antes do limite do trabalho: um passo que estoura é falha, e a corrente segue.
+        timeout-minutes: 9
         run: node coletar.mjs
         env:
           # Só para a primeira vez, enquanto o ramo não tem arquivo: é com ele que os preços são comparados.
           PRECOS_ANTIGO: https://gist.githubusercontent.com/yanrocha1/f0df52e817b6e9e45f4b87a85f3ca281/raw/unicos.json
-          PRECOS_A_MAO: ${{ github.event_name == 'workflow_dispatch' }}
+          PRECOS_A_MAO: ${{ github.event_name == 'workflow_dispatch' && !inputs.corrente }}
           PRECOS_LIBERAR: ${{ inputs.liberar || false }}
       - name: Gravar no ramo
         if: steps.coleta.outputs.publicar == 'true'
@@ -59,3 +67,33 @@ jobs:
       - name: Avisar
         if: steps.coleta.outputs.avisar == 'true'
         run: echo 'Uma pessoa precisa olhar. O motivo está no passo Coletar e no estado do arquivo.'; exit 1
+
+  proxima:
+    needs: precos
+    # Com sucesso ou não. Cancelada por alguém, a corrente para até a agenda religar.
+    if: ${{ !cancelled() && github.repository == 'yanrocha1/path-of-newbie' && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-slim
+    timeout-minutes: 5
+    # A espera, sem criar um registro de deployment a cada rodada.
+    environment:
+      name: espera-dos-precos
+      deployment: false
+    # Uma espera só: a rodada mais nova toma o lugar da que esperava.
+    concurrency:
+      group: precos-proxima
+      cancel-in-progress: true
+    permissions:
+      actions: write
+      contents: read
+    defaults:
+      run:
+        working-directory: precos
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: precos
+      - name: Chamar a próxima
+        run: node corrente.mjs
+        env:
+          GITHUB_TOKEN: ${{ github.token }}

@@ -53,7 +53,7 @@
 
 - **`valeAte`** já conta o tempo que a fonte pede para guardar, mais a folga da agenda: de 2,5 a 26 horas depois de `coletadoEm`. O app não precisa calcular nada.
 - **Data no futuro:** se `coletadoEm` estiver mais de 10 minutos à frente do relógio do computador, um dos dois está errado. Mostre o valor com "preço de" e a data, como se tivesse vencido.
-- **`estado` diz como vai a coleta**, e não muda a tabela. `situacao` é `certo`, `falhou` (tenta de novo na próxima vez da agenda), `esperando` (a fonte pediu uma pausa) ou `parado` (só volta com uma pessoa). `desde` é quando a situação deixou de ser `certo`. Em `parado`, o app pode dizer "Atualização de preços parada". `motivo` e `proximaTentativa` são para quem cuida da coleta: não mostre, nem use para decidir quando ler.
+- **`estado` diz como vai a coleta**, e não muda a tabela. `situacao` é `certo`, `falhou` (tenta de novo na próxima rodada), `esperando` (a fonte pediu uma pausa) ou `parado` (só volta com uma pessoa). `desde` é quando a situação deixou de ser `certo`. Em `parado`, o app pode dizer "Atualização de preços parada". `motivo` e `proximaTentativa` são para quem cuida da coleta: não mostre, nem use para decidir quando ler.
 - **Fora do ar:** use a cópia guardada, com a mesma tabela. Sem cópia: "Preço indisponível agora". O resto do app segue normal.
 - **Item fora de `itens`:** "Sem preço confiável". Nunca zero.
 - **Liga:** só mostre valor se a liga do personagem for igual a `liga`, letra por letra, sem contar maiúsculas nem espaços nas pontas. Hardcore, solo e permanente são outras ligas, com outro nome: "HC" na frente já é diferente.

@@ -21,6 +21,6 @@ O limite do Pages sobra. Um arquivo de 500 itens fica com uns 90 KB com a refer�
 ## A agenda do GitHub
 
 - **Repositório parado:** num repositório público, a agenda é desligada depois de **60 dias sem atividade**. Não conte com o commit do robô no ramo dos preços como atividade. Religar é um clique, e o app mostra os preços como velhos até lá.
-- **Atraso:** a agenda atrasa e às vezes pula uma vez, mais na virada da hora. Por isso roda nos minutos 17 e 47.
+- **Atraso:** a agenda atrasa e pula, mais na virada da hora. Em 31/12/2026 não disparou nenhuma vez em duas horas e meia. Por isso quem mantém a coleta é a [corrente](LEIA-ME.md#a-corrente), e a agenda, nos minutos 17 e 47, só a religa.
 
 Fontes, lidas em 24/12/2026: [limites do Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits), [releases](https://docs.github.com/en/repositories/releasing-projects-on-github/about-releases), [agenda](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule).

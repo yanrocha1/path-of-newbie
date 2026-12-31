@@ -358,7 +358,8 @@ it('tells a skill from a support as the game does, in every gem there is', () =>
   const lua = readFileSync(
     path.join(process.cwd(), 'resources/pob-engine/pob/src/Data/Gems.lua'),
     'utf8'
-  )
+    // The checkout on Windows has CRLF.
+  ).replaceAll('\r\n', '\n')
   const gems = [...lua.matchAll(/^\t\["([^"]+)"\] = \{\n([\s\S]*?)^\t\},/gm)].map(
     ([, id, body]) => {
       const of = (key: string): string =>

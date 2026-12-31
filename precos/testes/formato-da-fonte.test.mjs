@@ -106,9 +106,10 @@ test('liga que saiu da lista para antes de pedir preços; liga nova avisa e cont
   assert.throws(() => conferirLiga({ quebrou: true }, config), /não está mais na lista/)
 })
 
-test('a hora seguinte compara o câmbio com o do arquivo no ar', async () => {
+test('o câmbio é comparado com o da referência, e não com o da última leitura', async () => {
   const { arquivo } = await rodar(internet(paginas()), { liberado: true })
-  const depois = { ...arquivo, cambio: { chaos: 10.5, exalted: 1, divine: 20 } }
+  const referencia = { ...arquivo.referencia, cambio: { chaos: 10.5, exalted: 1, divine: 20 } }
+  const depois = { ...arquivo, referencia }
   const seguinte = await rodar(internet({ ...paginas(), [NO_AR]: depois }), {
     agora: () => AGORA + 3_600_000
   })

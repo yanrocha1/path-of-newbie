@@ -9,7 +9,7 @@ import {
 } from '../../../shared/poe2/copied-item'
 import { placesFor } from '../../../shared/poe2/live'
 import { unreadHeader } from '../../../shared/poe2/trade'
-import { priceAtHand } from './asking-worth'
+import { priceAtHand, type PricesAtHand } from './asking-worth'
 import { NOTHING } from './copied-result'
 
 /** Copied in English too, its header may have a label the app does not know. */
@@ -19,7 +19,7 @@ const missedOf = ({ text, missed }: ItemInEnglish): readonly string[] => [
 
 /** The card as the copy comes: of what nobody wears, it already has the whole answer. */
 export function firstCard(
-  outside: Parameters<typeof priceAtHand>[0] & { readonly teaches?: () => boolean },
+  outside: PricesAtHand & { readonly teaches?: () => boolean },
   of: {
     /** As the game of the person wrote it. */
     readonly alone: string

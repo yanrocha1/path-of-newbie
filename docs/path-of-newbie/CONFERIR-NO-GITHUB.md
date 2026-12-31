@@ -1,6 +1,6 @@
 # Conferir no GitHub
 
-As máquinas do GitHub conferem o projeto, montam o instalador e o provam no Windows. Nada roda no seu PC e nada é publicado.
+As máquinas do GitHub conferem o projeto, montam o instalador e o provam no Windows. Nada roda no seu PC e nada disso é publicado. A coleta de preços é outra rotina, a **Preços**, e está em [precos](../../precos/LEIA-ME.md).
 
 ## Apertar o botão
 
@@ -11,10 +11,10 @@ As máquinas do GitHub conferem o projeto, montam o instalador e o provam no Win
 
 ## O que cada rotina faz
 
-| Rotina                            | Quando roda                                                           | O que faz                                                                |
-| --------------------------------- | --------------------------------------------------------------------- | ------------------------------------------------------------------------ |
-| **Conferir**                      | Em cada pull request para a `main`, em cada push na `main` e no botão | Tipos, lint, formatação e todos os testes poe2, no Ubuntu e no Windows   |
-| **Instalador e prova no Windows** | Só no botão                                                           | Monta o instalador, escreve o SHA-256 e o prova em cinco máquinas limpas |
+| Rotina                            | Quando roda                                                           | O que faz                                                                                |
+| --------------------------------- | --------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| **Conferir**                      | Em cada pull request para a `main`, em cada push na `main` e no botão | Tipos, lint, formatação, testes da coleta e todos os testes poe2, no Ubuntu e no Windows |
+| **Instalador e prova no Windows** | Só no botão                                                           | Monta o instalador, escreve o SHA-256 e o prova em cinco máquinas limpas                 |
 
 As cinco partes da prova:
 

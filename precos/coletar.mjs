@@ -1,13 +1,14 @@
-// Roda na agenda: pede os preços, confere e escreve saida/v1/unicos.json.
+// Roda na agenda: pede os preços, confere e escreve saida/unicos.json.
 // Se algo não estiver certo, os preços e a hora que estão no ar ficam iguais, e só o `estado` muda. É ele
-// que lembra, de uma hora para outra, que a fonte pediu para esperar ou proibiu.
-import { appendFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+// que lembra, de uma rodada para outra, que a fonte pediu para esperar ou proibiu.
+import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { setTimeout as esperar } from 'node:timers/promises'
 import { pathToFileURL } from 'node:url'
 import {
   comparar,
   conferirLiga,
+  emTexto,
   faltasDaConfiguracao,
   FORMATO,
   lerAnterior,
@@ -18,7 +19,9 @@ import {
   semSaltos
 } from './precos.mjs'
 
-export const CAMINHO = 'v1/unicos.json'
+/** O que está no ar, lido do ramo por `ramo.mjs`, e o que vai para lá. */
+export const NO_AR = 'saida/no-ar.json'
+export const NOVO = 'saida/unicos.json'
 const MAIOR_RESPOSTA = 5_000_000
 const PAUSA_ENTRE_PEDIDOS = 5_000
 /** O app 0.4.1 recusa um arquivo de mais de 512 KB: perto disso, os empilháveis ficam de fora. */
@@ -26,22 +29,29 @@ export const MAIOR_ARQUIVO = 480_000
 const MINUTO = 60_000
 const HORA = 60 * MINUTO
 const DIA = 24 * HORA
-/** Menos de uma hora, porque o GitHub atrasa a agenda e a próxima pode vir mais perto. */
-const INTERVALO_MINIMO = 40 * MINUTO
+/** Menos que a meia hora da agenda, porque o GitHub atrasa uma e a próxima pode vir mais perto. A fonte pede
+ *  10 minutos. */
+const INTERVALO_MINIMO = 20 * MINUTO
+/** Quando a fonte recusa, espera pelo menos isto. */
+const MENOR_ESPERA = 40 * MINUTO
 /** Um "guarde por um ano" da fonte pararia a coleta sem ninguém saber. */
 const MAIOR_GUARDA = DIA
 /** Espera maior que esta quem decide é uma pessoa. */
 const MAIOR_ESPERA = 7 * DIA
 export const VELHO = 48 * HORA
+/** Uma falha sozinha quase sempre se resolve na rodada seguinte. */
+const SEGUIDAS_PARA_AVISAR = 3
+/** Enquanto não se resolve, um e-mail a cada tanto, e não um por rodada. */
+const ENTRE_AVISOS = 12 * HORA
 
 /** Quanto a fonte pediu para esperar: em segundos ou numa data. Sem dizer, um dia. */
 function esperaPedida(resposta, agora) {
   const pedida = resposta.headers.get('retry-after')?.trim() ?? ''
   const espera = /^\d+$/.test(pedida) ? Number(pedida) * 1000 : Date.parse(pedida) - agora
-  return Number.isFinite(espera) ? Math.max(espera, INTERVALO_MINIMO) : DIA
+  return Number.isFinite(espera) ? Math.max(espera, MENOR_ESPERA) : DIA
 }
 
-/** O que a recusa muda nas próximas horas. Erro comum não muda nada: tenta de novo na hora seguinte. */
+/** O que a recusa muda nas próximas horas. Erro comum não muda nada: tenta de novo na rodada seguinte. */
 function lerRecusa(resposta, agora) {
   const { status, headers } = resposta
   if (status === 429 || (status === 503 && headers.has('retry-after'))) {
@@ -51,7 +61,7 @@ function lerRecusa(resposta, agora) {
   return { parar: status === 401 || status === 403 || status === 451 }
 }
 
-/** Um pedido, sem repetir: se falhar, a próxima tentativa é a da próxima hora, ou depois. */
+/** Um pedido, sem repetir: se falhar, a próxima tentativa é a da próxima rodada, ou depois. */
 export async function pedirJson(endereco, agente, buscar = fetch, agora = Date.now) {
   const { host } = new URL(endereco)
   let resposta
@@ -105,8 +115,6 @@ async function buscarAnterior(endereco, agente, buscar, liberado) {
   }
 }
 
-const emTexto = (hora) => new Date(hora).toISOString()
-
 function estadoDaFalha(erro, anterior, hora) {
   const situacao = erro.parar ? 'parado' : erro.espera ? 'esperando' : 'falhou'
   return {
@@ -117,14 +125,36 @@ function estadoDaFalha(erro, anterior, hora) {
   }
 }
 
+/** Com o que se compara. O arquivo de antes desta regra ainda não tem a sua: é ele mesmo. */
+const referenciaDe = ({ referencia, coletadoEm, itens, semPreco, cambio, empilhaveis }) =>
+  referencia ?? { coletadoEm, itens, semPreco, cambio, empilhaveis }
+
+/** Anota no `estado` quantas rodadas seguidas tiveram um `alerta`, e diz se é hora de mandar e-mail. */
+function comAviso({ arquivo, alerta, urgente = false }, anterior, hora) {
+  const base = arquivo ?? anterior
+  if (!alerta || !base) {
+    return { arquivo, alerta, avisar: Boolean(alerta) }
+  }
+  const { seguidas = 0, avisadoEm } = anterior?.estado ?? {}
+  const agoraSao = seguidas + 1
+  const avisouFazPouco = avisadoEm && hora - Date.parse(avisadoEm) < ENTRE_AVISOS
+  const avisar = (urgente || agoraSao >= SEGUIDAS_PARA_AVISAR) && !avisouFazPouco
+  const quando = avisar ? emTexto(hora) : avisadoEm
+  const estado = { ...base.estado, seguidas: agoraSao, ...(quando && { avisadoEm: quando }) }
+  return { arquivo: { ...base, estado }, alerta, avisar }
+}
+
 /**
- * Devolve o `arquivo` a publicar, ou null se nada muda, e um `alerta` quando uma pessoa precisa saber.
+ * Devolve o `arquivo` a publicar, ou null se nada muda, um `alerta` com o que não deu certo, e `avisar`
+ * quando uma pessoa precisa saber dele.
+ * `antigo`: de onde vem o arquivo com que comparar na primeira vez, sem nenhum em `publicado`.
  * `aMao`: uma pessoa mandou rodar, o que basta para tentar de novo depois de uma proibição.
  * `liberado`: ela também aceita publicar sem comparar.
  */
 export async function coletar({
   config,
   publicado,
+  antigo = null,
   aMao = false,
   liberado = false,
   buscar = fetch,
@@ -136,7 +166,8 @@ export async function coletar({
     throw new NaoPublicar(`falta preencher no config.json:\n- ${faltas.join('\n- ')}`)
   }
   const agente = `PathOfNewbie-precos/${FORMATO} (contato: ${config.contato})`
-  const anterior = await buscarAnterior(publicado, agente, buscar, liberado)
+  const noAr = await buscarAnterior(publicado, agente, buscar, liberado)
+  const anterior = noAr ?? (antigo && (await buscarAnterior(antigo, agente, buscar, liberado)))
   const mesmaLiga = anterior?.liga === config.liga
   if (anterior) {
     const { situacao, motivo, proximaTentativa } = anterior.estado
@@ -146,19 +177,28 @@ export async function coletar({
     if (parado || cedo) {
       const velho = agora() - Date.parse(anterior.coletadoEm) > VELHO
       const alerta = parado ? motivo : velho ? 'a última coleta boa tem mais de 48 horas' : ''
-      return { arquivo: null, alerta }
+      // Na primeira vez, o antigo já vai para o lugar novo.
+      return comAviso(
+        { arquivo: noAr ? null : anterior, alerta, urgente: parado },
+        anterior,
+        agora()
+      )
     }
   }
   try {
-    return await colherAgora()
+    return comAviso({ ...(await colherAgora()), urgente: aMao }, anterior, agora())
   } catch (erro) {
     if (!anterior || !(erro instanceof NaoPublicar)) {
       throw erro
     }
     const estado = estadoDaFalha(erro, anterior.estado, agora())
-    const { situacao, motivo } = anterior.estado
-    const igual = estado.situacao === 'falhou' && situacao === 'falhou' && motivo === estado.motivo
-    return { arquivo: igual ? null : { ...anterior, estado }, alerta: erro.message }
+    // Proibição só uma pessoa resolve, e quem rodou à mão está olhando.
+    const urgente = aMao || estado.situacao === 'parado'
+    return comAviso(
+      { arquivo: { ...anterior, estado }, alerta: erro.message, urgente },
+      anterior,
+      agora()
+    )
   }
 
   async function colherAgora() {
@@ -182,28 +222,36 @@ export async function coletar({
       guardarPor = Math.max(guardarPor, daFonte)
     }
     const lidos = lerItens(respostas, config)
-    const { itens, semPreco } = liberado
-      ? { itens: lidos, semPreco: [] }
-      : comparar(lidos, anterior, config.limites)
-    const cambio = lerCambio(respostas, config, liberado ? null : anterior.cambio)
-    const extra = await colherEmpilhaveis()
+    const antes = liberado ? null : referenciaDe(anterior)
+    const passo = config.limites.horasEntreComparacoes * HORA
+    const vira = !antes || agora() - Date.parse(antes.coletadoEm) >= passo
+    const { itens, semPreco, referencia } = antes
+      ? comparar(lidos, antes, config.limites, vira)
+      : { itens: lidos, semPreco: [], referencia: { itens: lidos, semPreco: [] } }
+    const cambio = lerCambio(respostas, config, antes?.cambio)
+    const extra = await colherEmpilhaveis(passo)
     alerta ||= extra.alerta
     guardarPor = Math.max(guardarPor, extra.espera)
     const hora = agora()
+    const cambioDeAntes = vira ? cambio : (antes.cambio ?? cambio)
     const { nome, pagina, credito } = config.fonte
     const arquivo = {
       formato: FORMATO,
       liga: config.liga,
       coletadoEm: emTexto(hora),
       // Duas horas de folga para a agenda do GitHub, que atrasa e às vezes pula uma.
-      valeAte: emTexto(
-        hora + Math.max(guardarPor, (config.horasEntreColetas ?? 1) * HORA) + 2 * HORA
-      ),
+      valeAte: emTexto(hora + Math.max(guardarPor, config.horasEntreColetas * HORA) + 2 * HORA),
       fonte: { nome, pagina, credito },
       ...(cambio ? { cambio } : {}),
       itens: itens.toSorted((a, b) => (a.nome + a.base < b.nome + b.base ? -1 : 1)),
       semPreco,
       ...(extra.empilhaveis ? { empilhaveis: extra.empilhaveis } : {}),
+      referencia: {
+        coletadoEm: vira ? emTexto(hora) : antes.coletadoEm,
+        ...referencia,
+        ...(cambioDeAntes ? { cambio: cambioDeAntes } : {}),
+        ...(extra.referencia ? { empilhaveis: extra.referencia } : {})
+      },
       estado: {
         situacao: 'certo',
         motivo: '',
@@ -213,6 +261,7 @@ export async function coletar({
     }
     if (Buffer.byteLength(JSON.stringify(arquivo)) > MAIOR_ARQUIVO) {
       delete arquivo.empilhaveis
+      delete arquivo.referencia.empilhaveis
       alerta ||= 'o arquivo ficou grande demais, e os empilháveis saíram dele'
     }
     return { arquivo, alerta }
@@ -220,14 +269,14 @@ export async function coletar({
 
   /** Moedas, runas, gemas e o resto que se empilha, na mesma rodada. Nada daqui derruba os únicos: um
    *  tipo que falha fica sem preço, e uma recusa da fonte para os pedidos. */
-  async function colherEmpilhaveis() {
+  async function colherEmpilhaveis(passo) {
     const { empilhaveis: pedidos } = config.fonte
     const antes = mesmaLiga ? (anterior.empilhaveis ?? null) : null
-    const nada = { empilhaveis: antes, alerta: '', espera: 0 }
+    const guardada = mesmaLiga ? (referenciaDe(anterior).empilhaveis ?? null) : null
+    const nada = { empilhaveis: antes, referencia: guardada, alerta: '', espera: 0 }
     if (!pedidos || (antes?.parado && !aMao)) {
       return nada
     }
-    const recentes = antes && agora() - Date.parse(antes.coletadoEm) <= VELHO ? antes : null
     let moeda = null
     let precos = {}
     for (const tipo of pedidos.tipos) {
@@ -253,9 +302,9 @@ export async function coletar({
         if (erro.parar) {
           const vazio = { coletadoEm: emTexto(agora()), moeda: 'exalted', precos: {} }
           return {
+            ...nada,
             empilhaveis: { ...(antes ?? vazio), parado: true },
-            alerta: `empilháveis: ${erro.message}`,
-            espera: 0
+            alerta: `empilháveis: ${erro.message}`
           }
         }
         if (erro.espera) {
@@ -264,41 +313,70 @@ export async function coletar({
         console.warn(`Sem preço de ${tipo}: ${erro.message}`)
       }
     }
-    const comparaveis = recentes?.moeda === moeda ? recentes?.precos : null
-    const certos = semSaltos(precos, comparaveis, config.limites.vezesQueUmPrecoPodeMudar)
-    return Object.keys(certos).length
-      ? { ...nada, empilhaveis: { coletadoEm: emTexto(agora()), moeda, precos: certos } }
-      : nada
+    const hora = agora()
+    const idade = guardada ? hora - Date.parse(guardada.coletadoEm) : Infinity
+    const comparavel = guardada?.moeda === moeda && idade <= VELHO ? guardada : null
+    const vira = !comparavel || idade >= passo
+    const { certos, guardados, fora } = semSaltos(precos, comparavel, {
+      vezes: config.limites.vezesQueUmPrecoPodeMudar,
+      espera: passo,
+      hora,
+      vira
+    })
+    if (!Object.keys(certos).length) {
+      return nada
+    }
+    return {
+      ...nada,
+      empilhaveis: { coletadoEm: emTexto(hora), moeda, precos: certos },
+      referencia: {
+        coletadoEm: vira ? emTexto(hora) : comparavel.coletadoEm,
+        moeda,
+        precos: guardados,
+        ...(Object.keys(fora).length ? { fora } : {})
+      }
+    }
   }
 }
 
-/** Um gist não tem pastas: aí o endereço já é o do arquivo. */
-export const enderecoDoArquivo = (raiz) => (raiz.endsWith('.json') ? raiz : `${raiz}/${CAMINHO}`)
+/** O arquivo do ramo já está no disco. O resto vai pela rede. */
+const doDisco = (endereco, arquivo) => async (pedido, opcoes) => {
+  if (pedido !== endereco) {
+    return fetch(pedido, opcoes)
+  }
+  return existsSync(arquivo)
+    ? new Response(readFileSync(arquivo))
+    : new Response(null, { status: 404 })
+}
 
 async function rodar() {
   const pasta = import.meta.dirname
   const config = JSON.parse(readFileSync(join(pasta, 'config.json'), 'utf8'))
-  const raiz = process.env.PRECOS_NO_AR?.replace(/\/+$/, '')
-  if (!raiz) {
-    throw new NaoPublicar('falta PRECOS_NO_AR, o endereço onde o arquivo é publicado')
+  if (!existsSync(join(pasta, dirname(NO_AR)))) {
+    throw new NaoPublicar('falta ler o que está no ar: rode "node ramo.mjs ler" antes')
   }
-  const { arquivo, alerta } = await coletar({
+  const publicado = pathToFileURL(join(pasta, NO_AR)).href
+  const { arquivo, alerta, avisar } = await coletar({
     config,
-    publicado: enderecoDoArquivo(raiz),
+    publicado,
+    antigo: process.env.PRECOS_ANTIGO || null,
     aMao: process.env.PRECOS_A_MAO === 'true',
-    liberado: process.env.PRECOS_LIBERAR === 'true'
+    liberado: process.env.PRECOS_LIBERAR === 'true',
+    buscar: doDisco(publicado, join(pasta, NO_AR))
   })
-  const avisa = (linha) =>
+  const diz = (linha) =>
     process.env.GITHUB_OUTPUT && appendFileSync(process.env.GITHUB_OUTPUT, `${linha}\n`)
   if (arquivo) {
-    const destino = join(pasta, 'saida', CAMINHO)
+    const destino = join(pasta, NOVO)
     mkdirSync(dirname(destino), { recursive: true })
     writeFileSync(destino, JSON.stringify(arquivo))
-    avisa('publicar=true')
+    diz('publicar=true')
+  }
+  if (avisar) {
+    diz('avisar=true')
   }
   if (alerta) {
-    avisa('alerta=true')
-    console.error(`Sem preços novos: ${alerta}`)
+    console.error(`Atenção: ${alerta}`)
   } else if (arquivo) {
     console.log(`${arquivo.itens.length} preços, ${arquivo.semPreco.length} sem preço confiável.`)
   } else {

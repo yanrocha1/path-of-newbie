@@ -248,9 +248,21 @@ it.each([
   })
 })
 
+it('takes from our file what is always the same, without asking the site', async () => {
+  const desk = await open()
+  const gem = card('Gem', { price: average(3) })
+  desk.note(gem)
+  clock += 30 * HOUR
+  price = average(6)
+  await desk.searchAgain(gem.id)
+  expect(asked).toEqual([])
+  expect(desk.state()).toMatchObject({ again: null, values: [{ at: clock, card: { price } }] })
+})
+
 it('of a unique with only the average of its name, takes the average of today', async () => {
   const desk = await open()
-  const one = card('Unique', { price: average(3) })
+  const { head } = card('Unique')
+  const one = card('Unique', { price: average(3), head: { ...head, rarity: 'unique' } })
   desk.note(one)
   clock += 30 * HOUR
   price = average(6)

@@ -15,6 +15,7 @@ import {
   type LevelingPlan,
   type LevelingStep,
   type SaidCampaign,
+  withAllTaken,
   withMark
 } from '../../../shared/poe2/leveling'
 import type { Poe2Build, Poe2TreeVersion } from '../../../shared/poe2/build'
@@ -132,6 +133,17 @@ export function levelingDesk({
               options: { ...others, [step]: option }
             }
       })
+    },
+    tookAll: async (all: boolean): Promise<boolean> => {
+      const [place, { level }] = await Promise.all([placeNow(), person()])
+      if (!place || level === null) {
+        return false
+      }
+      await files.marks.change(place.ownFolder, (marks) =>
+        withAllTaken(marks ?? NO_MARKS, level, all)
+      )
+      changed()
+      return true
     },
     /** The app's own, from the build, or back to the one the AI wrote, which is never erased. */
     useOwn: async (own: boolean): Promise<boolean> => {

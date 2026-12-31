@@ -3,7 +3,7 @@ import { REWARD_NODES } from './campaign-table'
 import type { ActPoints } from './guide-acts'
 import { costIn, type TreeStage } from './guide-points'
 import { ENDGAME_ACT } from './leveling-types'
-import { purseOf } from './points-purse'
+import { purseOf, type BonusesKnown } from './points-purse'
 
 export type PointsLeft = Pick<ActPoints, 'take' | 'back' | 'moves' | 'level'> & {
   /** The game shows all of it done. */
@@ -16,6 +16,8 @@ export type PointsLeft = Pick<ActPoints, 'take' | 'back' | 'moves' | 'level'> & 
   readonly isSure: boolean
   /** The bonus that gives its points, by its id in the table: without it the person has none to spend. */
   readonly lacks?: string
+  /** Nobody knows whether the person has it: they do if they took a bonus nobody told of. */
+  readonly isMaybe?: true
   /** Points of its tree the person has once it is done. */
   readonly upTo?: number
   /** What of it only the next levels give, and the level that has given all of it. */
@@ -25,11 +27,12 @@ export type PointsLeft = Pick<ActPoints, 'take' | 'back' | 'moves' | 'level'> & 
 export type PointsOfPerson = {
   readonly taken: ReadonlySet<number> | null
   readonly level: number | null
-  /** The bonuses of the campaign somebody said they took, by their ids in the table. */
-  readonly told?: ReadonlySet<string>
+  readonly bonuses?: BonusesKnown
   /** One nobody spends a point of the levels on. */
   readonly isFree?: (point: number) => boolean
 }
+
+const NOT_KNOWN: BonusesKnown = { told: new Set(), absent: new Set() }
 
 type Step = ActPoints & { readonly asks: NonNullable<ActPoints['asks']> }
 /** One tree that only grows, from one change to the next. */
@@ -91,7 +94,7 @@ function placeOf(
  *  the person has, for what another one already asks, nor now for what no level gave yet. */
 export function pointsLeft(
   all: readonly ActPoints[],
-  { taken, level, told = new Set(), isFree = () => false }: PointsOfPerson
+  { taken, level, bonuses = NOT_KNOWN, isFree = () => false }: PointsOfPerson
 ): ReadonlyMap<ActPoints, PointsLeft> {
   const left = new Map<ActPoints, PointsLeft>()
   const stretches = stretchesOf(all)
@@ -122,7 +125,7 @@ export function pointsLeft(
   const back = old ? costIn(old, extra) : 0
   const spent = has + costIn(old ?? tree, others)
   /** What they can still put in by this level, with all that the change gives back. */
-  const purse = purseOf(told, level, spent)
+  const purse = purseOf(bonuses, level, spent)
   const mayTake = (by: number): number => Math.max(back, purse.by(by) - spent + back)
   const free = Math.min(missing, level === null ? Infinity : mayTake(level))
   const stay = turn?.turn?.moved.filter((id) => held.has(id)).length ?? 0
@@ -130,9 +133,11 @@ export function pointsLeft(
   const areMoved = back + free === 0 && (turn?.turn?.came.some((id) => held.has(id)) ?? false)
   const moves = areMoved ? 0 : stay
 
-  const hoped = Math.min(missing, purse.all - spent)
-  const lacks = level !== null && free + back + moves === 0 && hoped > 0 ? purse.lacking : undefined
-  const take = lacks === undefined ? free : hoped
+  const isIdle = level !== null && missing > 0 && free + back + moves === 0
+  const hoped = Math.min(missing, purse.whole - spent)
+  const lacks = isIdle && hoped > 0 ? purse.lacking : undefined
+  const isMaybe = isIdle && lacks === undefined && purse.most > spent
+  const take = lacks !== undefined ? hoped : isMaybe ? 1 : free
 
   const isMet = ({ asks }: Step): boolean => asks.upTo <= heldIn(asks.tree)
   const last = due.at(-1) ?? ofTree[0]!
@@ -143,7 +148,7 @@ export function pointsLeft(
       ? turn
       : (now.steps.slice(from).find((one) => one.asks.tree === tree && !isMet(one)) ?? last)
   const doesNow = take + back + moves > 0
-  const isSure = back + moves > 0 || (take > 0 && lacks === undefined)
+  const isSure = back + moves > 0 || (take > 0 && lacks === undefined && !isMaybe)
 
   stretches.slice(0, at).forEach(({ steps }) =>
     steps.forEach((one) => {
@@ -196,6 +201,7 @@ export function pointsLeft(
         isSure: isHost && isSure,
         ...(isHost && { upTo: has + take }),
         ...(isHost && lacks !== undefined && { lacks }),
+        ...(isHost && isMaybe && { isMaybe }),
         ...(told && { rest: told })
       })
       return

@@ -3,7 +3,9 @@ import type { defineFixture } from '../../component-fixtures/component-fixture'
 import {
   makePlan,
   NO_EDITS,
+  NO_MARKS,
   NOBODY,
+  withAllTaken,
   withWritten,
   type BuildActs,
   type LevelingEdits,
@@ -67,6 +69,7 @@ function apiOf({ build, level, done = [], ai = false }: Story): Poe2LevelingApi 
   let steps: Record<string, boolean> = Object.fromEntries(done.map((id) => [id, true]))
   let options: Record<string, string> = {}
   let isOwn = false
+  let isAsked = false
   const { guide, begins } = made[build]
   const get: Poe2LevelingApi['get'] = async () =>
     makePlan({
@@ -75,7 +78,7 @@ function apiOf({ build, level, done = [], ai = false }: Story): Poe2LevelingApi 
       guide: guide as unknown as BuildActs,
       begins,
       edits: ai ? (isOwn ? withWritten(BY_AI, { acts: {}, choices: {} }, true) : BY_AI) : NO_EDITS,
-      marks: { version: 1, steps, options },
+      marks: { version: 1, steps, options, ...(isAsked && { asked: true }) },
       person: { ...NOBODY, level },
       said: null
     })
@@ -88,6 +91,11 @@ function apiOf({ build, level, done = [], ai = false }: Story): Poe2LevelingApi 
     choose: async (step, option) => {
       steps = { ...steps, [step]: true }
       options = option === null ? {} : { ...options, [step]: option }
+      return true
+    },
+    tookAll: async (all) => {
+      isAsked = true
+      steps = withAllTaken({ ...NO_MARKS, steps }, level ?? 1, all).steps
       return true
     },
     useOwn: async (own) => {
@@ -133,6 +141,21 @@ const bonuses = (...acts: readonly string[][]): readonly string[] => [
 const FOUR: Story = { build: 'four', level: 46, done: bonuses(ACT_1, ACT_2, ACT_3) }
 const SEVEN: Story = { build: 'seven', level: 26, done: bonuses(ACT_1) }
 
+/** The game told nothing of the bonuses, and the app asks once. */
+const ASKS: Story = { build: 'four', level: 27 }
+export const asksOfAll = shown(ASKS)
+export const asksOfAllEnglish = shown({ ...ASKS, language: 'en' })
+export const asksOfAllList = shown({ ...ASKS, view: 'list' })
+export const asksOfAllListEnglish = shown({ ...ASKS, view: 'list', language: 'en' })
+export const saidNotAll = shown({
+  ...ASKS,
+  press: ['.lv-ask [data-kind="word"]', '.lv-left > button']
+})
+export const saidNotAllEnglish = shown({
+  ...ASKS,
+  language: 'en',
+  press: ['.lv-ask [data-kind="word"]', '.lv-left > button']
+})
 export const onePhase = shown({ build: 'one', level: 3 })
 export const onePhaseEnglish = shown({ build: 'one', level: 3, language: 'en' })
 export const onePhaseList = shown({ build: 'one', level: 3, view: 'list' })

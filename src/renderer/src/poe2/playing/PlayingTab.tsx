@@ -7,6 +7,8 @@ import { useLastCopied } from '../copied-item/last-copied'
 import { useItemHere } from '../copied-item/use-item-here'
 import { useShowsWhole } from '../copied-item/whole-beside'
 import { useText } from '../i18n/use-text'
+import { AskAll } from '../leveling/AskAll'
+import { useLeveling } from '../leveling/leveling-store'
 import { openSettings } from '../settings/settings-place'
 import { PathMark } from '../paths/PathMark'
 import { useBothSides } from '../shell/use-chat-visible'
@@ -32,6 +34,7 @@ export function PlayingTab(): React.JSX.Element | null {
   const whole = isBeside && view && here && !view.example ? copiedHere(view, here) : null
   useShowsWhole(whole?.id ?? null)
   const fallen = useFallenHelp()
+  const asks = useLeveling(({ plan }) => plan?.asks === true)
   const label = texts.t('playOtherWindow')
   return view ? (
     <PlayingPanel
@@ -48,6 +51,7 @@ export function PlayingTab(): React.JSX.Element | null {
       })}
       whole={whole && <CopiedHere card={whole} isBrief />}
       fallen={view.example ? null : fallen}
+      asks={asks && !view.example ? <AskAll /> : null}
       time={
         view.example ? null : (
           <>

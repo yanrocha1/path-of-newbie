@@ -4,8 +4,10 @@ import { treeIn } from '../../../shared/poe2/build/build-view'
 import { mainGemOf } from '../../../shared/poe2/build/main-gem'
 import { phaseAtLevel, phasesOf } from '../../../shared/poe2/build/phases'
 import {
+  CAMPAIGN,
   marksIn,
   NO_MARKS,
+  withAllTaken,
   withMark,
   type LevelingPlan,
   type LevelingStep
@@ -185,8 +187,42 @@ it('takes what the game shows as done, in the plan and in the notice of the phas
   const due = pointsIn(at(70, some)).find(({ state }) => state !== 'seen')
   // Of the six, their level and the bonus of the endgame gave five: the other comes with the next one.
   expect(due).toMatchObject({ level: 66, take: 5, state: 'now' })
-  expect(pointsIn(at(70, some)).filter(({ level }) => level === 71)).toMatchObject([{ take: 1 }])
-  expect(begunPhaseChange(build, 67, [...some])?.taken).toBe(6)
+  expect(pointsIn(at(70, some)).filter(({ level }) => level === 72)).toMatchObject([{ take: 1 }])
+  // All that level 67 gives is in the tree already.
+  expect(begunPhaseChange(build, 67, [...some])?.taken).toBe(0)
+  expect(begunPhaseChange(build, 70, [...some])?.taken).toBe(3)
+})
+
+it('asks at a change of phase for no more points than fit in the level', () => {
+  const { build } = pretendGuide([
+    { title: 'Level 1-69', nodes: nodes(90101, 60), gems: [['Contagion']] },
+    {
+      title: 'Level 70-100',
+      nodes: [...nodes(90101, 50), ...nodes(90301, 65)],
+      gems: [['Contagion']]
+    }
+  ])
+  // Level 70 has 93 points: 50 stay, and the other 22 of the new tree come with the levels.
+  const turn = pointsIn(planOf(build)).filter(({ level }) => level! >= 70)
+  expect(turn).toMatchObject([
+    { level: 70, back: 10, take: 43 },
+    { level: 92, back: 0, take: 22 }
+  ])
+  // One more may come from the maps.
+  const road = walk('Monk', 125)
+  const idOf = (key: string): number => data.nodes.get(key)!.id
+  const file = buildOf('Monk3', [
+    { level: 1, points: road.slice(0, 60), skills: [['Ice Strike']] },
+    {
+      level: 70,
+      points: [...road.slice(0, 50), ...road.slice(60, 125)],
+      skills: [['Ice Strike']]
+    }
+  ])
+  const held = road.slice(0, 60).map(idOf)
+  expect(begunPhaseChange(file, 70, held)).toMatchObject({ back: 10, taken: 44 })
+  expect(nextPhaseChange(file, 68)).toMatchObject({ back: 10, taken: 44 })
+  expect(nextPhaseChange(file, 68, held)).toMatchObject({ back: 10, taken: 44 })
 })
 
 it('never leads with a cry or a dash because it has more supports', () => {
@@ -355,12 +391,13 @@ it('never holds the way with points that no level gave yet', () => {
     { title: 'Level 1-64', nodes: nodes(90101, 80), gems: [['Contagion']] },
     { title: 'Level 65-100', nodes: nodes(90101, 110), gems: [['Contagion']], pieces: helmet }
   ])
-  const plan = planOf(build, 78, NO_MARKS, { taken: new Set(nodes(90101, 101)) })
+  const plan = planOf(build, 80, NO_MARKS, { taken: new Set(nodes(90101, 103)) })
+  // Only a bonus nobody knows of would give one more; the piece comes first.
   const next = stepsOf(plan).find(({ id }) => id === plan.next)
   expect(next).toMatchObject({ kind: 'piece', base: 'Imperial Greathelm' })
-  // The nine left come with the next nine levels.
+  // The seven left come with the next seven levels.
   expect(pointsIn(plan).filter(({ state }) => state === 'later')).toMatchObject([
-    { level: 87, take: 9 }
+    { level: 87, take: 7 }
   ])
 })
 
@@ -481,7 +518,8 @@ it('asks for the bonus that gives the points, and never for points the person do
   const build = oneTree()
   // The two of act 1 are done and the first of act 2 is not: 20 levels and 4 points, all spent.
   const marks = doneBy(build, 20)
-  expect(nextOf(planOf(build, 21, marks, withPoints(24)))).toMatchObject({
+  const absent = new Set(['a2-pontos-1'])
+  expect(nextOf(planOf(build, 21, marks, { ...withPoints(24), absent }))).toMatchObject({
     kind: 'bonus',
     id: 'bonus/a2-pontos-1'
   })
@@ -494,11 +532,15 @@ it('asks for the bonus that gives the points, and never for points the person do
   const others = Object.fromEntries(
     Object.entries(doneBy(build, 70).steps).filter(([id]) => !id.includes('ponto'))
   )
-  const skipped = planOf(build, 62, { ...NO_MARKS, steps: others }, withPoints(61))
-  expect(nextOf(skipped)?.id).toBe('bonus/a1-pontos-1')
-  // More spent than the levels give is proof of the first ones.
-  const some = planOf(build, 62, { ...NO_MARKS, steps: others }, withPoints(65))
-  expect(nextOf(some)?.id).toBe('bonus/a2-pontos-1')
+  const none = { ...NO_MARKS, steps: others }
+  const skipped = { ...withPoints(61), absent: new Set(CAMPAIGN.rewards.map(({ id }) => id)) }
+  expect(nextOf(planOf(build, 62, none, skipped))?.id).toBe('bonus/a1-pontos-1')
+  // With nobody to say it, no bonus is asked for, and no point is said to be there.
+  expect(nextOf(planOf(build, 62, none, withPoints(61)))).toMatchObject({
+    kind: 'points',
+    take: 1,
+    isMaybe: true
+  })
 })
 
 it('asks for more points in a later level after the person marked those of an earlier one', () => {
@@ -530,7 +572,7 @@ it('keeps the points of the next tree while nothing is missing in the one of now
       ({ level, state }) => level! >= 50 && level! < 75 && state === 'seen'
     )
   )
-  expect(nextOf(at(70, 72))).toMatchObject({ level: 75, back: 0 })
+  expect(nextOf(at(70, 72))).toBeUndefined()
 })
 
 it('says once that the two weapons change place, and keeps both in use', () => {
@@ -580,6 +622,69 @@ it('warns of what the campaign lacks when the guide leaves the Spirit of a piece
   expect(at('+# to Spirit')).toEqual(open)
   expect(at('+30 to Spirit')).toEqual([[10, { asks: 60, has: 30, ofPieces: true }]])
   expect(at('+60 to Spirit')).toEqual([])
+  // Out of a list somebody wrote.
+  expect(at('1. +60 to Spirit')).toEqual([])
+  expect(at('2) +30 to Spirit')).toEqual([[10, { asks: 60, has: 30, ofPieces: true }]])
   // Of what skills keep it says nothing sure.
   expect(at('#% increased Reservation Efficiency of Skills')).toEqual([])
+})
+
+/** Seventy points in one part and a hundred and ten in the other. */
+const twoParts = () =>
+  pretendGuide([
+    { title: 'Level 1-64', nodes: nodes(90101, 70), gems: [['Contagion']] },
+    { title: 'Level 65-100', nodes: nodes(90101, 110), gems: [['Contagion']] }
+  ]).build
+
+it('never sends to a bonus nobody knows of, and asks once whether they took them all', () => {
+  const build = twoParts()
+  // Both of act 1 done, and nothing marked: the points spent say how many, and one is left.
+  const both = planOf(build, 16, NO_MARKS, withPoints(18))
+  expect(nextOf(both)).toMatchObject({ kind: 'points', take: 1 })
+  expect(nextOf(both)).not.toHaveProperty('isMaybe')
+  expect(both.asks).toBe(true)
+  // The first skipped and the second done: neither is the next step, nor a point they do not have.
+  const one = planOf(build, 15, NO_MARKS, withPoints(16))
+  expect(nextOf(one)?.kind).not.toBe('bonus')
+  expect(pointsIn(one).filter(({ isMaybe, state }) => state !== 'seen' && !isMaybe)).toEqual(
+    pointsIn(one).filter(({ level, isMaybe }) => !isMaybe && level! > 15)
+  )
+  expect(one.asks).toBe(true)
+  // With the log whole it is known which.
+  const log = { rewards: new Set(['a1-pontos-2']), absent: new Set(['a1-pontos-1']) }
+  const known = planOf(build, 15, NO_MARKS, { ...withPoints(16), ...log })
+  expect(known).toMatchObject({ next: 'bonus/a1-pontos-1' })
+  expect(known).not.toHaveProperty('asks')
+  // A log that says fewer than the points spent lacks something: it is not believed.
+  const wrong = { absent: new Set(CAMPAIGN.rewards.map(({ id }) => id)) }
+  expect(nextOf(planOf(build, 16, NO_MARKS, { ...withPoints(19), ...wrong }))?.kind).not.toBe(
+    'bonus'
+  )
+})
+
+it('takes one yes for all the bonuses up to the level, and never asks again', () => {
+  const build = twoParts()
+  const said = { ...NO_MARKS, steps: { 'bonus/a3-pontos-1': false } }
+  const yes = withAllTaken(said, 66, true)
+  const plan = planOf(build, 66, yes, withPoints(87))
+  expect(plan).not.toHaveProperty('asks')
+  // The one they said they do not have stays so.
+  expect(plan.left.filter((id) => id.startsWith('bonus/'))).toEqual(['bonus/a3-pontos-1'])
+  const no = withAllTaken(said, 66, false)
+  expect(no).toEqual({ ...said, asked: true })
+  expect(planOf(build, 66, no, withPoints(87))).not.toHaveProperty('asks')
+  expect(marksIn(JSON.parse(JSON.stringify(yes)))).toEqual(yes)
+})
+
+it('never has a gem or a piece of a level still to come as the next step', () => {
+  const helmet = { Helmet: rare('Imperial Greathelm', 78) }
+  const { build } = pretendGuide([
+    { title: 'Level 1-64', nodes: nodes(90101, 60), gems: [['Contagion']] },
+    { title: 'Level 65-100', nodes: nodes(90101, 60), gems: [['Comet']], pieces: helmet }
+  ])
+  for (const level of [20, 40, 60, 70]) {
+    const next = nextOf(planOf(build, level, doneBy(build, level), withPoints(60)))
+    const isPart = next?.kind === 'gem' || next?.kind === 'piece'
+    expect(isPart ? next.level : 0).toBeLessThanOrEqual(level)
+  }
 })

@@ -17,6 +17,8 @@ export type LevelingMarks = {
   readonly options: Readonly<Record<string, string>>
   /** By step of points: how many of its tree the person said they had. A later level asks for more. */
   readonly points?: Readonly<Record<string, number>>
+  /** Whether they took all the bonuses was asked, and they answered. */
+  readonly asked?: true
 }
 
 /** What the AI wrote for one path of a build. A part it did not write stays as the guide has it. */
@@ -111,6 +113,14 @@ export function withMark(marks: LevelingMarks, step: LevelingStep, done: boolean
     : { ...marks, steps }
 }
 
+/** The answer to whether the person took every bonus up to their level. One they said they do not have
+ *  stays so. */
+export function withAllTaken(marks: LevelingMarks, level: number, all: boolean): LevelingMarks {
+  const due = CAMPAIGN.rewards.filter((one) => one.level !== null && one.level <= level)
+  const taken = all ? due.map(({ id }) => [bonusStep(id), true] as const) : []
+  return { ...marks, steps: { ...Object.fromEntries(taken), ...marks.steps }, asked: true }
+}
+
 /** One of the bonuses that let one choose. */
 export const choiceOf = (step: string) =>
   CAMPAIGN.rewards.find(({ id, options }) => options.length > 0 && step === bonusStep(id)) ?? null
@@ -124,7 +134,7 @@ const isOption = (step: string, option: unknown): boolean =>
 
 /** Field by field; null when it is not one of ours. */
 export function marksIn(raw: unknown): LevelingMarks | null {
-  const { version, steps, options, points } = looseIn(raw)
+  const { version, steps, options, points, asked } = looseIn(raw)
   const counts = optionsIn(points).filter(
     (one): one is [string, number] => isStepId(one[0]) && countIn(one[1]) > 0
   )
@@ -139,7 +149,8 @@ export function marksIn(raw: unknown): LevelingMarks | null {
         options: Object.fromEntries(
           optionsIn(options).filter((one): one is [string, string] => isOption(one[0], one[1]))
         ),
-        ...(counts.length > 0 && { points: Object.fromEntries(counts) })
+        ...(counts.length > 0 && { points: Object.fromEntries(counts) }),
+        ...(asked === true && { asked })
       }
     : null
 }

@@ -124,6 +124,8 @@ export type LiveState = {
     readonly area: number | null
     /** The bonuses the game wrote as taken, by the ids of the campaign table. */
     readonly rewards: readonly string[]
+    /** Those it surely did not write yet. Missing while something of this character may be too. */
+    readonly absent?: readonly string[]
     /** The trials of the ascendancy the game wrote as passed, while they were played. */
     readonly trials?: number
   }

@@ -148,6 +148,8 @@ export type LevelingPoints = Common & {
   readonly moves?: number
   /** Points of its tree the person has once it is done, where the game showed what they have. */
   readonly upTo?: number
+  /** Only if a point is left: the person may have it, and nobody knows. */
+  readonly isMaybe?: true
   /** The named points they lead to, the nearest first; missing when the app does not know. */
   readonly toward?: readonly { readonly id: number; readonly name: string }[]
 }
@@ -242,6 +244,12 @@ export type LevelingPlan = {
   readonly level: number | null
   /** The step with the state `now`; null when nothing is left. */
   readonly next: string | null
+  /** The one for who has no point to spend, when it is another; null when there is none. */
+  readonly beside?: string | null
+  /** Points of the bonuses nobody knows whether the person took. */
+  readonly unsaid?: number
+  /** To ask, once, whether they took all the bonuses up to here. */
+  readonly asks?: true
   /** Bonuses of acts already behind that nobody marked, by their step's id. */
   readonly left: readonly string[]
   readonly over: { readonly is: boolean; readonly from: 'game' | 'person' | null }

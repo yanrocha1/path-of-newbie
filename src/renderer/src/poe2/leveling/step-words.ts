@@ -217,6 +217,7 @@ export function useLevelingWords(inList = false): LevelingWords {
         ]
       case 'points':
         return [
+          ...(step.isMaybe ? [t('levelPointMaybe')] : []),
           ...(step.take > 0 && step.back > 0
             ? [t(step.back === 1 ? 'levelBackOne' : 'levelBack', { n: step.back })]
             : []),

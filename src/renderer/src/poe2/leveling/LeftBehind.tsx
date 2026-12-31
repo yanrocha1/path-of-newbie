@@ -24,6 +24,11 @@ function LeftList({ steps, words, onLook }: LeftProps): React.JSX.Element {
       role="dialog"
       aria-label={t(steps.length === 1 ? 'levelLeftOne' : 'levelLeft', { n: steps.length })}
     >
+      {steps.length > 1 ? (
+        <Button kind="word" onClick={() => steps.forEach((step) => void markStep(step.id, true))}>
+          {t('levelTookAll')}
+        </Button>
+      ) : null}
       <ul>
         {steps.map((step) => (
           <li key={step.id}>

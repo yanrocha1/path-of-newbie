@@ -126,7 +126,10 @@ it('goes on by the level alone, and still waits for a bonus', () => {
   const build = buildOf('Sorceress1', FOUR)
   expect(planOf(build, 20)).toMatchObject({ now: 2, next: 'gem/orb-of-storms' })
   expect(planOf(build, 47)).toMatchObject({ now: 4, next: 'gem/comet' })
-  expect(planOf(build, 52)).toMatchObject({ now: 4, next: 'bonus/a4-mana' })
+  const absent = new Set(['a4-mana'])
+  expect(planOf(build, 52, NO_MARKS, { absent })).toMatchObject({ now: 4, next: 'bonus/a4-mana' })
+  // Nobody knows whether they have it, and nobody is sent to it.
+  expect(planOf(build, 52).next).not.toMatch(/^bonus/)
   const behind = [76, 91].map((level) => ({ kind: 'points', level }) as LevelingStep)
   expect(nextIn(behind, 95)?.level).toBe(91)
 })

@@ -125,7 +125,7 @@ export function guidePoints(every: readonly TreeStage[]): readonly OfAct[] {
     left = whole - Math.max(0, costIn(stage, stay) - (staying - (held - back)))
     before = stage
     if (old && gone.length + moved.length > 0) {
-      const take = actOf(level) === ENDGAME_ACT ? left : fitsAt(level)
+      const take = fitsAt(level)
       give(actOf(level), level, take, back, { gone, came, moved })
     }
 
@@ -137,7 +137,9 @@ export function guidePoints(every: readonly TreeStage[]): readonly OfAct[] {
       // In the maps a stage is a goal by itself, whatever the level that ends it.
       const take = act === ENDGAME_ACT ? left : fitsAt(to)
       let when = from
-      while (act !== ENDGAME_ACT && when < to && fitsAt(when) < take) {
+      // After a change of tree, the rest of it comes with the levels.
+      const isAfterTurn = all.at(-1)?.points.turn !== undefined && all.at(-1)?.points.key === key
+      while ((act !== ENDGAME_ACT || isAfterTurn) && when < to && fitsAt(when) < take) {
         when += 1
       }
       give(act, when, take, 0)

@@ -4,6 +4,8 @@ import { gemsIn, treeIn, type BuildSelection } from '../build/build-view'
 import { attributeOfPoint } from '../build/point-attributes'
 import { phaseAtLevel, phasesOf, type BuildPhase } from '../build/phases'
 import { givenByTrial } from './ascendancy-gems'
+import { mostAt } from '../leveling/guide-points'
+import { MAPS_FROM } from './level-points'
 import { pointsOf } from './way-ahead'
 
 /** What the next phase of a guide asks of who plays the one before it. */
@@ -71,6 +73,7 @@ export const nextPhaseChange = (
   changeWith(
     build,
     laterParts(build).find((one) => one.level > level),
+    level,
     taken
   )
 
@@ -83,6 +86,7 @@ export const begunPhaseChange = (
   changeWith(
     build,
     laterParts(build).findLast((one) => one.level <= level),
+    level,
     taken
   )
 
@@ -90,6 +94,7 @@ export const begunPhaseChange = (
 function changeWith(
   build: Poe2Build,
   part: Poe2BuildPart | undefined,
+  level: number,
   taken: readonly number[] | null
 ): PhaseChange | null {
   const phases = phasesOf(build)
@@ -126,12 +131,19 @@ function changeWith(
     : 0
   const take = is ? costPast(is, [...has], new Set([...had, ...(held ?? [])])) : 0
   // The game never tells in which set a point is: with the new ones in, these are too.
+  // Nobody has more than the levels and the campaign gave, whatever the guide marks.
+  const when = Math.max(level, part.level)
+  const stay = is
+    ? costPast(is, [...has], new Set([...has].filter((id) => !(held ?? had).has(id))))
+    : 0
+  const kept = held ? stay : Math.min(stay, mostAt(part.level - 1))
+  const fits = Math.max(0, mostAt(when) + Number(when >= MAPS_FROM) - kept)
   const isDone = back + take === 0 && [...has].some((id) => !had.has(id) && held?.has(id))
   const change = {
     part,
     stage,
     back,
-    taken: take,
+    taken: Math.min(take, fits),
     toWeapons: isDone ? 0 : toWeapons,
     toEveryWeapon: isDone ? 0 : moved.length - toWeapons,
     attributes: stays.filter((id) => {

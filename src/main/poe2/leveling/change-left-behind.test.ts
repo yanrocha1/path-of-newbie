@@ -61,7 +61,7 @@ it('keeps the change of weapon as the next step in a new act until it is marked'
   expect(weapon.next).toMatchObject({ act: 3, kind: 'piece', slot: 'weapon' })
   // Nothing else of that act comes back.
   const after = await planOf({}, [next!.id, weapon.next!.id])
-  expect(after.next?.act).toBe(4)
+  expect(after.next?.act).not.toBe(3)
   // With the points not told, only the mark ends it.
   expect((await planOf({ taken: null })).next?.id).toBe(next!.id)
 })

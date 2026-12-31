@@ -38,3 +38,7 @@ export function shownOf(plan: LevelingPlan, look: Look): Shown {
     step: chosen ?? (id === home ? next : null)
   }
 }
+
+/** Whether a step is still to come. */
+export const hasMore = ({ acts }: LevelingPlan): boolean =>
+  acts.some(({ steps }) => steps.some((step) => !isDone(step)))

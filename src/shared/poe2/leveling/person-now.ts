@@ -10,6 +10,8 @@ export type LevelingPerson = {
   readonly actNow: LevelingActId | null
   /** The bonuses the game wrote as taken, by their ids in the table. */
   readonly rewards: ReadonlySet<string>
+  /** Those they surely did not take, where all that the game wrote of them is known. */
+  readonly absent?: ReadonlySet<string>
   /** Points spent in the ascendancy. */
   readonly ascended: number
   /** All the points spent; null when the game did not tell them. */

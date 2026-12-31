@@ -1,4 +1,4 @@
-import { CAMPAIGN, type CampaignGives } from './campaign-table'
+import { CAMPAIGN } from './campaign-table'
 import { changeLeft } from './change-left'
 import type { ActPoints, ActSkill, BuildAct, BuildActs } from './guide-acts'
 import {
@@ -9,13 +9,14 @@ import {
   type LevelingMarks
 } from './leveling-saved'
 import type { SaidCampaign } from './leveling-ipc'
-import { nextIn } from './next-step'
+import { nextOf } from './next-step'
+import { asksOfAll, bonusesKnown } from './bonuses-known'
+import { pointsUnsaid } from './points-purse'
 import { whereOf, type LevelingPerson } from './person-now'
 import { pointsLeft, type PointsLeft } from './points-left'
-import { summed } from './leveling-totals'
+import { earnedOf } from './leveling-totals'
 import { campaignSteps, gemSteps, idMaker, inOrder, slug } from './plan-steps'
 import {
-  ENDGAME_ACT,
   LEVELING_ACTS,
   type LevelingAct,
   type LevelingPlan,
@@ -37,6 +38,8 @@ export type PlanParts = {
   readonly isFree?: (point: number) => boolean
 }
 
+const pick = ({ upTo, isMaybe }: PointsLeft) => ({ upTo, isMaybe })
+
 /** More of them would not be read. */
 const MOST_NAMED = 3
 
@@ -48,17 +51,18 @@ export function makePlan(parts: PlanParts): LevelingPlan {
   const idFor = idMaker()
 
   const turns = new Map<string, NonNullable<ActPoints['turn']>>()
-  const told = new Set(
-    CAMPAIGN.rewards
-      .map(({ id }) => id)
-      .filter((id) => marks.steps[bonusStep(id)] ?? person.rewards.has(id))
-  )
+  const bonuses = bonusesKnown(marks, person, parts.isFree)
   const left = pointsLeft(
     LEVELING_ACTS.flatMap((act) => guide[act].points ?? []),
-    { ...person, told, isFree: parts.isFree }
+    { ...person, bonuses, isFree: parts.isFree }
   )
   /** What the person can do with the points they have, and what waits for the ones to come. */
-  const [possible, sure, waiting] = [new Set<string>(), new Set<string>(), new Set<string>()]
+  const can = {
+    possible: new Set<string>(),
+    sure: new Set<string>(),
+    waiting: new Set<string>(),
+    maybe: new Set<string>()
+  }
   /** By a step whose points the person does not have: the bonus that gives them. */
   const giving = new Map<string, string>()
   /** The mark was for fewer points than the person can have by now. */
@@ -75,6 +79,10 @@ export function makePlan(parts: PlanParts): LevelingPlan {
           ? step.given.points.some((id) => person.taken?.has(id))
           : // The first point of each trial spent is proof of it.
             step.kind === 'ascendancy' && person.ascended >= step.upTo - 1
+  const isAbsent = ({ id }: LevelingStep): boolean =>
+    // With nobody playing it yet, none was taken.
+    person.level === null ||
+    CAMPAIGN.rewards.some((one) => bonusStep(one.id) === id && bonuses.absent.has(one.id))
   /** What was asked before the guide began, by the id it has in the guide; and then the other way. */
   const early = new Map<string, string>()
   const sameAs = new Map<string, string>()
@@ -140,11 +148,12 @@ export function makePlan(parts: PlanParts): LevelingPlan {
       ),
       ...(points.value ?? []).flatMap((one): readonly LevelingStep[] => {
         const { key, level, why, toward = [], turn } = one
-        const id = idFor(`points/${slug(key)}`, act)
+        const now = left.get(one)
+        // Its mark says nothing of the points that surely come later.
+        const id = idFor(`points/${slug(key)}`, act) + (now?.isMaybe ? '/maybe' : '')
         if (turn) {
           turns.set(id, turn)
         }
-        const now = left.get(one)
         const isDone = now
           ? now.isSeen
           : // What the AI wrote names no point: with all of the guide's in the act taken, so is it.
@@ -168,15 +177,15 @@ export function makePlan(parts: PlanParts): LevelingPlan {
           if (now.lacks !== undefined) {
             giving.set(id, bonusStep(now.lacks))
           }
-          ;(now.isNow ? possible : waiting).add(id)
-          waiting.add(restId)
+          can[now.isMaybe ? 'maybe' : now.isNow ? 'possible' : 'waiting'].add(id)
+          can.waiting.add(restId)
           if (now.isSure) {
-            sure.add(id)
+            can.sure.add(id)
           }
         }
         const ahead = toward.filter((point) => isDone || !person.taken?.has(point.id))
         const stepOf = (
-          own: Pick<PointsLeft, 'take' | 'back' | 'level' | 'moves' | 'upTo'>,
+          own: Pick<PointsLeft, 'take' | 'back' | 'level' | 'moves' | 'upTo' | 'isMaybe'>,
           name: string
         ) =>
           ({
@@ -190,6 +199,7 @@ export function makePlan(parts: PlanParts): LevelingPlan {
             why,
             ...(own.moves && { moves: own.moves }),
             ...(own.upTo !== undefined && { upTo: own.upTo }),
+            ...(own.isMaybe && { isMaybe: own.isMaybe }),
             ...(ahead.length > 0 && own.take > 0 && { toward: ahead.slice(0, MOST_NAMED) })
           }) as const
         const isOver = now !== undefined && !isDone && !isMarked
@@ -198,9 +208,7 @@ export function makePlan(parts: PlanParts): LevelingPlan {
         return [
           ...(isHidden
             ? []
-            : [
-                stepOf({ take, back, moves, level: when, upTo: isDone ? undefined : now?.upTo }, id)
-              ]),
+            : [stepOf({ take, back, moves, level: when, ...(!isDone && now && pick(now)) }, id)]),
           ...(rest ? [stepOf({ ...rest, back: 0 }, restId)] : [])
         ]
       })
@@ -231,51 +239,29 @@ export function makePlan(parts: PlanParts): LevelingPlan {
     }
   })
 
-  const isLeft = ({ state }: LevelingStep): boolean => state === 'later'
-  const behind = acts
-    .filter(({ id }) => id < where.now)
-    .flatMap(({ steps }) =>
-      steps.filter(({ kind }) => kind === 'bonus' || kind === 'ascendancy').filter(isLeft)
-    )
-  const ahead = acts
-    .filter(({ id }) => id >= where.now)
-    .flatMap(({ steps }) => steps.filter(isLeft))
-  // The points they have now may be of a step of an act already behind.
-  const late = acts
-    .filter(({ id }) => id < where.now)
-    .flatMap(({ steps }) => steps.filter((step) => isLeft(step) && possible.has(step.id)))
-  const canDo = ({ id }: LevelingStep): boolean => !waiting.has(id)
-  const change = changeLeft(
-    acts.flatMap(({ steps }) => steps),
-    { now: where.now, isOver: where.over.is, turns, oldWeapons, taken: person.taken }
+  const all = acts.flatMap(({ steps }) => steps)
+  const behind = all.filter(
+    ({ act, kind, state }) =>
+      act < where.now && state === 'later' && (kind === 'bonus' || kind === 'ascendancy')
   )
-  const wanted =
-    change?.id ??
-    nextIn(
-      [...late, ...ahead.filter(({ act }) => act === where.now)].filter(canDo),
-      person.level,
-      ({ id }) => sure.has(id)
-    )?.id ??
-    behind[0]?.id ??
-    ahead.find(canDo)?.id ??
-    ahead[0]?.id ??
-    null
-  // Nobody spends what they do not have: first the bonus that gives it.
-  const next = giving.get(wanted ?? '') ?? wanted
-
-  const has = (id: string): boolean =>
-    acts.some(({ steps }) =>
-      steps.some((step) => step.id === id && (step.state === 'done' || step.state === 'seen'))
-    )
-  const counted = CAMPAIGN.rewards.filter(({ act }) => act !== ENDGAME_ACT || where.over.is)
-  const taken = counted.filter(({ id }) => has(bonusStep(id)))
-  // What a choice adds is only of who took it: it counts on both sides.
-  const chosen = taken.flatMap(({ id, options }) =>
-    options.filter((one) => one.id === marks.options[bonusStep(id)]).map(({ adds }) => adds)
-  )
-  const trials = CAMPAIGN.ascensions.filter(({ act }) => act !== ENDGAME_ACT || where.over.is)
-  const passed = trials.filter(({ upTo }) => has(`ascendancy/${upTo}`))
-  const ofTrials = (some: typeof trials): CampaignGives => ({ ascendancy: some.length * 2 })
+  const change = changeLeft(all, {
+    now: where.now,
+    isOver: where.over.is,
+    turns,
+    oldWeapons,
+    taken: person.taken
+  })
+  const known = {
+    steps: all,
+    now: where.now,
+    level: person.level,
+    change,
+    ...can,
+    giving,
+    isAbsent
+  }
+  const next = nextOf(known)
+  const beside = nextOf(known, (step) => step.kind === 'points' && step.back === 0)
 
   return {
     build: parts.build,
@@ -290,10 +276,10 @@ export function makePlan(parts: PlanParts): LevelingPlan {
     ...where,
     level: person.level,
     next,
+    ...(beside !== next && { beside }),
+    unsaid: pointsUnsaid(bonuses),
+    ...(asksOfAll(marks, person, bonuses) && { asks: true }),
     left: behind.map(({ id }) => id),
-    earned: {
-      has: summed([...taken.map(({ gives }) => gives), ...chosen, ofTrials(passed)]),
-      all: summed([...counted.map(({ gives }) => gives), ...chosen, ofTrials(trials)])
-    }
+    earned: earnedOf(all, marks, where.over.is)
   }
 }

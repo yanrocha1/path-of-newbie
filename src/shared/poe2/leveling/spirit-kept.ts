@@ -24,6 +24,9 @@ export type SpiritRules = {
 /** "+# to Spirit", or one that depends on something else. */
 const GIVES_MORE = /to (?:Maximum )?Spirit\b|(?:increased|more) Spirit\b(?! Reservation)/i
 
+/** The number or the dash of a list somebody wrote by hand. */
+const LISTED = /^\s*(?:\d+\s*[.):]\s+|\d+\s*-\s+|[-*•–]\s+)/
+
 const RANGE = String.raw`\(?(\d+(?:\.\d+)?)(?:-(\d+(?:\.\d+)?))?\)?`
 const FLAT = new RegExp(`^\\+${RANGE} to (?:Maximum )?Spirit$`, 'i')
 const RAISED = new RegExp(`^${RANGE}% (increased|reduced) Spirit$`, 'i')
@@ -53,7 +56,8 @@ export function spiritRules(lines: readonly string[]): SpiritRules {
   let [flat, raised, isSure, isOpen] = [0, 0, true, false]
   const efficiency: Efficiency[] = []
   const less: { of: string; percent: number }[] = []
-  for (const line of lines.flatMap((one) => one.split('\n'))) {
+  for (const said of lines.flatMap((one) => one.split('\n'))) {
+    const line = said.replace(LISTED, '').trim()
     if (!/Spirit|Reserv/i.test(line)) {
       continue
     }

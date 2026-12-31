@@ -101,6 +101,8 @@ export function PlayingPanel(
     manyOpen?: React.ReactNode
     /** Help after a death, where the window has it. */
     fallen?: FallenHelp | null
+    /** One thing to ask of the campaign, where the window may ask. */
+    asks?: React.ReactNode
     /** For how long, where the window has it. */
     time?: React.ReactNode
     tools?: readonly MoreItem[]
@@ -138,7 +140,9 @@ export function PlayingPanel(
     fallen?.line ??
     (lack && !fallen && (isWhere || !view.levelNews) ? (
       <AheadLine ahead={lack} texts={texts} onWhere={openWhere} />
-    ) : null)
+    ) : (
+      props.asks
+    ))
   const trial = view.tree?.ascendancy ?? null
   const card = copiedHere(view, copied)
   // With a few pieces brought, their numbers come before the word on the others.

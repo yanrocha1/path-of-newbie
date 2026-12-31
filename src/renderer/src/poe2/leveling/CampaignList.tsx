@@ -4,13 +4,14 @@ import { useText } from '../i18n/use-text'
 import { useOpens } from '../motion/use-opens'
 import { Button } from '../system/Button'
 import { Titled } from '../system/Titled'
+import { AskAll } from './AskAll'
 import { ActsLine } from './ActsLine'
 import { useLeveling } from './leveling-store'
 import { listedPlan, piecesLeaving } from './list-plan'
 import { ListAct } from './ListAct'
 import type { RowContext } from './ListRow'
 import { PlanActions } from './PlanActions'
-import { AT_NOW, shownOf } from './road-plan'
+import { AT_NOW, hasMore, shownOf } from './road-plan'
 import { SpoilerState } from './SpoilerState'
 import { useLevelingWords } from './step-words'
 import { useListPlace } from './use-list-place'
@@ -83,6 +84,7 @@ export function CampaignList({ plan }: { plan: LevelingPlan }): React.JSX.Elemen
             goTo(id)
           }}
         />
+        <AskAll />
         {failed ? (
           <p className="ll-failed" role="alert">
             {t('levelNotKept')}
@@ -103,7 +105,9 @@ export function CampaignList({ plan }: { plan: LevelingPlan }): React.JSX.Elemen
           >
             {act.id === home ? (
               <div className="lv-do">
-                {plan.next === null ? <p className="ll-all">{t('levelAllDone')}</p> : null}
+                {plan.next === null ? (
+                  <p className="ll-all">{t(hasMore(plan) ? 'levelNothingNow' : 'levelAllDone')}</p>
+                ) : null}
                 <PlanActions plan={plan} />
               </div>
             ) : null}

@@ -1,6 +1,6 @@
 # Plano
 
-Situação da versão 0.14.0, em dezembro de 2026.
+Situação da versão 0.15.0, em dezembro de 2026.
 
 **A direção:** o app tem de ser útil sem IA nenhuma. A IA é um extra.
 
@@ -9,9 +9,9 @@ Situação da versão 0.14.0, em dezembro de 2026.
 - O app abre com nome, marca e telas próprias, em português e inglês.
 - Primeira vez passo a passo: dizer se quer uma IA, criar o bot e trazer a build. Quem não quer IA vai direto para a build.
 - A conversa abre com ChatGPT, Claude, Gemini (pelo Antigravity), OpenCode grátis ou uma chave de API da pessoa (DeepSeek, OpenRouter ou Google), com voz, arquivos, lista de conversas e editar mensagem. Dá para pular a IA e usar o resto.
-- **Leveling:** a campanha passo a passo, como estrada ou lista, sem spoilers até a pessoa pedir. O app monta sozinho, sem IA, com o que as fases da build dizem: o próximo passo, as gemas de cada ato e quando trocar de peça. A IA pode completar, e a pessoa volta para o do app quando quiser.
+- **Leveling:** a campanha passo a passo, como estrada ou lista, sem spoilers até a pessoa pedir. O app monta sozinho, sem IA, com o que as fases da build dizem: o próximo passo, as gemas de cada ato e quando trocar de peça. A IA pode completar, e a pessoa volta para o do app quando quiser. Nos mapas, os pontos de uma fase vêm divididos pelos níveis que os dão. Se o jogo não conta quais bônus da campanha a pessoa pegou, o app pergunta uma vez se foram todos, e o Sim tem desfazer.
 - A build entra sem IA, por arquivo, código, link ou pela lista de builds do PC, e continua lá ao reabrir. Os arquivos podem vir todos de uma vez, e o que não serve aparece com o motivo. Já havia uma build? A pessoa escolhe trocar ou guardar como outra, e a antiga fica inteira na lista. Lê também o arquivo `.build` do planejador do jogo, com a ordem dos pontos.
-- **Fases de um guia numa build só:** a pessoa solta os arquivos das fases, e o app junta em ordem de nível quando ela aperta "Usar com 4 fases". Ele mostra os níveis sem fase e, com a página do guia salva junto, diz quais faltam. Sem certeza do nível, ele pergunta. Se veio só uma parte, diz até que nível ela serve. Dois níveis antes de uma fase nova, avisa o que muda, e de novo quando ela começa. Também junta dois guias da mesma classe: a pessoa diz em que nível um dá lugar ao outro.
+- **Fases de um guia numa build só:** a pessoa solta os arquivos das fases, e o app junta em ordem de nível quando ela aperta "Usar com 4 fases". Ele mostra os níveis sem fase e, com a página do guia salva junto, diz quais faltam. Sem certeza do nível, ele pergunta. Se veio só uma parte, diz até que nível ela serve. Dois níveis antes de uma fase nova, avisa o que muda, e de novo quando ela começa. Se os arquivos são de dois guias misturados, ele pergunta qual usar. Também junta dois guias da mesma classe: a pessoa diz em que nível um dá lugar ao outro.
 - **O app acompanha:** salvou o arquivo da build, a build se atualiza. Se o arquivo passou a ter outra build, ela entra ao lado e a antiga fica inteira. Se a troca tiraria algo que a pessoa aceitou, o app pergunta qual usar. Com a permissão da pessoa, o nível e os pontos vêm do registro do jogo, e a árvore mostra o que ela tem e o próximo ponto.
 - Pinturas e símbolos próprios de cada classe.
 - **Uma conversa por build:** cada build tem a sua, que continua sempre; sem build, uma geral. Conversa longa se resume sozinha, e as antigas ficam no histórico.
@@ -38,7 +38,7 @@ Situação da versão 0.14.0, em dezembro de 2026.
 - Últimos avisos do app, e um lembrete de olhar os vendedores ao subir de nível.
 - **Contagem de uso:** quantos usam por dia, semana e mês e quantos estão abertos agora, sem saber quem. Vem ligada, com aviso antes, e desliga em Ajustes, Dados e limpeza. O serviço está em [contagem](../../contagem/LEIA-ME.md).
 - Janelinha por cima do jogo e segunda tela.
-- **Atlas:** a árvore principal é um mapa que se arrasta e dá zoom, com o próximo ponto e a opção a escolher. Uma rota para cada mecânica, rota pelo que a pessoa quer e importação de rota. Os personagens da mesma liga usam um Atlas só, sem pergunta: pontos, rota e passos. Os três mestres, com as 4 opções que vale pegar em cada um.
+- **Atlas:** a árvore principal é um mapa que se arrasta e dá zoom, com o próximo ponto e a opção a escolher. Uma rota para cada mecânica, rota pelo que a pessoa quer e importação de rota. Os personagens da mesma liga usam um Atlas só, sem pergunta: pontos, rota e passos. Os três mestres, com as 4 opções que vale pegar em cada um, em ordem, e a próxima em destaque.
 
 ## Falta
 

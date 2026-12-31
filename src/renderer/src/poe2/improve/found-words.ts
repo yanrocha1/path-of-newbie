@@ -7,7 +7,7 @@ import { mainPiece } from '../../../../shared/poe2/swap/main-piece'
 import { placeOf } from '../../../../shared/poe2/live/worn-place'
 import type { ItemKind } from '../../../../shared/poe2/build/item-kinds'
 import type { Poe2Texts, TextKey } from '../i18n/texts'
-import { swapTitle, thePiece } from '../shopping/improve-words'
+import { ELEMENT, OF_ELEMENT, swapTitle, thePiece } from '../shopping/improve-words'
 import { ATTRIBUTE_TEXT } from '../swap/SwapSides'
 import { pieceName } from '../swap/piece-in-game'
 import type { TableLine } from '../shopping/Showcase'
@@ -130,7 +130,7 @@ export function stepWords(
     case 'resistance': {
       const asked = askedResistances(step)
       const [worst] = asked
-      const names = list(asked.map(({ element }) => t(element).toLowerCase()))
+      const names = list(asked.map(({ element }) => t(OF_ELEMENT[element])))
       const isOne = asked.length === 1
       const isBelowZero = worst !== undefined && worst.enough < worst.cap
       return {
@@ -227,7 +227,7 @@ export function cardLines(card: SwapCard, { t, n }: Poe2Texts): readonly TableLi
     ['shield', before.shield, after.shield, ''],
     ...(['fire', 'cold', 'lightning', 'chaos'] as const)
       .filter((stat) => stat !== 'chaos' || !chaosImmune)
-      .map((stat) => [stat, before[stat], after[stat], '%'] as const)
+      .map((stat) => [ELEMENT[stat], before[stat], after[stat], '%'] as const)
   ]
   return rows.flatMap(([name, was, is, unit]) =>
     was === null || is === null || Math.round(was) === Math.round(is)

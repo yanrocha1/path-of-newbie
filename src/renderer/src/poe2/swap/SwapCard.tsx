@@ -16,7 +16,7 @@ import { Icon } from '../shell/Icon'
 import { damageLabel } from './swap-words'
 import { pieceName } from './piece-in-game'
 import { ATTRIBUTE_TEXT, counted, nameOf, SwapSides } from './SwapSides'
-import { SwapWorseList } from './SwapWorse'
+import { SwapWorseList, type WorseNames } from './SwapWorse'
 
 const RESISTANCES = ['fire', 'cold', 'lightning', 'chaos'] as const satisfies readonly StatId[]
 
@@ -89,6 +89,7 @@ function ManaCost({ skill, by }: { skill: string; by: number | null }): React.JS
   )
 }
 
+type Names = Partial<Record<StatId, TextKey>>
 type NumberRow = {
   readonly key: string
   readonly row: React.JSX.Element
@@ -102,7 +103,8 @@ const OF_DAMAGE = {
 } as const
 
 /** Damage, effective life and whatever changes are in sight; what stays the same is a click away. */
-function Numbers({ card }: { card: Card }): React.JSX.Element {
+function Numbers(props: { card: Card; names?: Names; worseNames?: WorseNames }): React.JSX.Element {
+  const { card, names, worseNames } = props
   const { t } = useText()
   const words = useGameWords()
   const { before, after, damage, explosion, effectiveLife, chaosImmune } = card
@@ -121,7 +123,7 @@ function Numbers({ card }: { card: Card }): React.JSX.Element {
   const rows: readonly NumberRow[] = [
     ...(['life', 'shield', ...resistances] as const).map((stat) => ({
       key: stat,
-      row: row(stat),
+      row: row(stat, names?.[stat]),
       changes: before[stat] !== after[stat]
     })),
     ...costs.map(({ skill, by }, at) => ({
@@ -173,14 +175,14 @@ function Numbers({ card }: { card: Card }): React.JSX.Element {
         </div>
       ) : null}
       {rows.filter(({ changes }) => changes).map((one) => one.row)}
-      {worse?.length === 0 ? null : <SwapWorseList worse={worse} />}
+      {worse?.length === 0 ? null : <SwapWorseList worse={worse} names={worseNames} />}
       <details className="swap-rest">
         {/* A support may take away an effect nobody measures: never "the rest stays the same". */}
         <summary>{t(rest.length === 0 ? 'swapAbout' : 'swapRest')}</summary>
         {rest.map((one) => one.row)}
         {about ? <p>{t(about)}</p> : null}
         {effectiveLife ? <p>{t('swapEffectiveLife')}</p> : null}
-        {hasNoLoss ? <SwapWorseList worse={worse} /> : null}
+        {hasNoLoss ? <SwapWorseList worse={worse} names={worseNames} /> : null}
       </details>
     </div>
   )
@@ -325,12 +327,15 @@ export function SwapCard(props: {
   card: Card
   choosing: boolean
   onAttribute?: (attribute: SwapAttribute) => void
+  /** What the screen around it calls a number, when not as here. */
+  names?: Names
+  worseNames?: WorseNames
 }): React.JSX.Element {
   const { card } = props
   return (
     <>
       <SwapSides card={card} />
-      <Numbers card={card} />
+      <Numbers card={card} names={props.names} worseNames={props.worseNames} />
       <Warnings {...props} />
     </>
   )

@@ -162,8 +162,8 @@ describe.runIf(process.platform === 'win32')('what the steps say, with the real 
       ['cold', 3],
       ['fire', 30]
     ])
-    expect(say(step!).title).toEqual(['Suba as', 'resistências a gelo e fogo'])
-    expect(say(step!).text).toContain('golpes de gelo e fogo')
+    expect(say(step!).title).toEqual(['Suba as', 'resistências a dano de frio e de fogo'])
+    expect(say(step!).text).toContain('dano de frio e de fogo')
     expect(least(step!.buy.search)).toMatchObject({
       [COLD]: expect.any(Number),
       [FIRE]: expect.any(Number)

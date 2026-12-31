@@ -84,6 +84,8 @@
 }
 .ma-rest > .po-button {
   justify-self: start;
+  /* Its words, and not its edge, on the line of the column. */
+  margin-left: calc(-1 * var(--poe2-space-0));
 }
 .ma-open {
   gap: var(--poe2-space-2);

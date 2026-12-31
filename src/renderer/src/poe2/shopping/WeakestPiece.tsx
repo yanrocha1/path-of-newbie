@@ -156,7 +156,7 @@ function wordsOf(of: Candidate, texts: Poe2Texts): { title: [string, string]; te
       text: first
         ? t(wishes[0]?.better ? 'improveHasLittle' : 'improveHasNot', {
             piece: own.name ?? own.slotName,
-            what: first.name
+            what: first.said
           })
         : ''
     }

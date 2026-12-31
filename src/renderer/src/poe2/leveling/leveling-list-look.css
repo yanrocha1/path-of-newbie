@@ -161,7 +161,6 @@
   gap: var(--poe2-space-3);
   min-height: calc(var(--poe2-unit) * 3.75);
   padding: var(--poe2-space-1);
-  border-radius: var(--poe2-corner);
 }
 .poe2 .ll-rows > .ll-row + .ll-row {
   border-top: 1px solid var(--poe2-line);

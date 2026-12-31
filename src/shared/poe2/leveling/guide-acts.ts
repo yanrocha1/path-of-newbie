@@ -64,6 +64,8 @@ export type ActPiece = {
   readonly weaponSet?: 1 | 2
   /** What is to be in the hand, where the guide says no more than that. */
   readonly held?: ItemKind
+  /** The author's own words of a piece they do not name. Never told to the AI. */
+  readonly said?: string
   /** The level the next one in its place comes at: from then on nobody asks for this one. */
   readonly until?: number
 }
@@ -84,6 +86,8 @@ export type ActPoints = {
   }
   /** Points that stay and count with other weapons from now on: none of them is given up. */
   readonly moves?: number
+  /** The levels until its own give them, a few at a time. */
+  readonly isGradual?: true
   /** How many points of its tree there should be after it, to tell what the person already has. */
   readonly asks?: { readonly tree: TreeStage; readonly upTo: number }
 }

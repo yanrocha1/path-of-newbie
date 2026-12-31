@@ -74,7 +74,7 @@ export function useNumbersOf({ whose, weaponSet }: NumbersFrom): NumbersOf {
         : isKnown
           ? ownNumbersNote({ t }, known)
           : isMeasuring
-            ? unknownNote({ t }, known.progress)
+            ? unknownNote({ t }, known)
             : t('numbersNotUpdated')
     }
   }, [whose, goal, isFailed, isShort, numbers, isMeasuring, last, weaponSet, t])

@@ -1,6 +1,7 @@
 import { useMemo } from 'react'
 import type { BuildSelection } from '../../../../shared/poe2/build/build-view'
 import { ITEM_SLOTS, type ItemSlot } from '../../../../shared/poe2/highlight-targets'
+import { isSaidBare } from '../../../../shared/poe2/live'
 import type { PlayingPiece, PlayingView } from '../../../../shared/poe2/windows/playing'
 import type { TipView } from '../../../../shared/poe2/windows/tip-view'
 import { usePlannerPlan } from '../build/author-notes'
@@ -56,6 +57,7 @@ export function usePlayingGear(
   const goalIn = useGoalItems({ weaponSet: gear.weaponSet, stage })
   const isPlanner = usePlannerPlan() !== null
   const isBuild = usePoe2Preferences((state) => state.character === 'build')
+  const bare = useOwnPieces(({ pieces }) => pieces.bare)
   const isUnsure = useOwnPieces(({ pieces }) => pieces.whose === 'unsure')
   return useMemo(() => {
     const { whose, hasOwn, weaponSet, hasSecond, toChange } = gear
@@ -110,9 +112,14 @@ export function usePlayingGear(
           whose,
           hasOwn,
           weaponSet: hasSecond ? weaponSet : null,
-          asksForMore: !isUnsure && pieces.some(({ slot, name }) => !name && ALWAYS_WORN.has(slot))
+          asksForMore:
+            !isUnsure &&
+            pieces.some(
+              ({ slot, name }) =>
+                !name && ALWAYS_WORN.has(slot) && !isSaidBare(bare, weaponSet, slot)
+            )
         }
       })
     }
-  }, [gear, ownIn, goalIn, notices, isPlanner, isBuild, isUnsure, t, write])
+  }, [gear, ownIn, goalIn, notices, isPlanner, isBuild, isUnsure, bare, t, write])
 }

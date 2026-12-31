@@ -3,6 +3,7 @@ import type { PlayingRoad } from '../../../../shared/poe2/windows/playing-road'
 import { StepNote } from '../leveling/StepNote'
 import { useMoveOnChange } from '../motion/use-motion'
 import { Icon } from '../shell/Icon'
+import { Button } from '../system/Button'
 import type { PlayingPart } from './playing-part'
 
 const ARRIVES = [
@@ -15,6 +16,7 @@ export function PlayingStep(
   props: Pick<PlayingPart, 'texts' | 'act'> & { road: PlayingRoad; notice: React.ReactNode }
 ): React.JSX.Element {
   const { road, notice, act } = props
+  const { spare } = road
   const { t } = props.texts
   const title = useRef<HTMLHeadingElement>(null)
   useMoveOnChange(title, road.id, ARRIVES, { duration: 280 })
@@ -43,6 +45,17 @@ export function PlayingStep(
               where={t('levelWhere')}
               onWhere={() => act({ name: 'playing-step-where', step: road.id })}
             />
+            {spare ? (
+              <div className="pl-spare">
+                <span>{spare.line}</span>
+                <Button
+                  kind="word"
+                  onClick={() => act({ name: 'playing-step-done', step: spare.id })}
+                >
+                  {spare.did}
+                </Button>
+              </div>
+            ) : null}
           </div>
         </div>
         <button

@@ -11,6 +11,7 @@ import {
 } from './character-thread'
 import { enteredAt, type LevelAt } from './entered-at'
 import type { PassivePoints } from './passive-points'
+import { pointsFell } from './points-fell'
 import { ReachedBook } from './reached'
 import { GainsBook } from './set-gains'
 import type { LiveAnswers, LiveDoubt, Rebuilt, RebuiltCharacter } from './rebuilt'
@@ -237,6 +238,7 @@ export class RebuildState {
         return {
           ...this.characterOf(thread),
           enteredAt: enteredAt(thread.moves, levels, this.points),
+          fell: pointsFell(thread.moves, levels),
           isFollowed: isFollowed(levels)
         }
       }),

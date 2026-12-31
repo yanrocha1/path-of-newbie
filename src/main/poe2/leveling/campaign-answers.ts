@@ -7,6 +7,7 @@ import {
 import type { Poe2KeptBuild } from '../../../shared/poe2/build'
 import { ownerOfBuild, pileOf } from '../live/piece-piles'
 import type { Played } from '../live/played'
+import type { Rival } from './marks-by-person'
 
 type Answer = Exclude<SaidCampaign, null>
 type Answers = Readonly<Record<string, Answer>>
@@ -27,6 +28,8 @@ export type CampaignOwner = {
   readonly character: string | null
   readonly build: string | null
   readonly broughtAt: string | null
+  /** The other character of that build who got further. */
+  readonly rival?: Rival | null
   /** The character in play while the app asks which build is theirs: the tabs are already of them. */
   readonly asked?: { readonly character: string; readonly isOver: boolean } | null
 }
@@ -58,7 +61,7 @@ export function campaignIn(raw: unknown): CampaignFile | null {
 /** Whoever plays the build on the screens; only the build, when another one is being played. The keys
  *  tell nothing of the game's log, which the person can have forgotten. */
 export function ownerOf(
-  { who, kept }: Pick<Played, 'who' | 'kept'>,
+  { who, kept, rival = null }: Pick<Played, 'who' | 'kept' | 'rival'>,
   all: readonly Poe2KeptBuild[],
   inPlay: Pick<LevelingPerson, 'level' | 'act'>
 ): CampaignOwner {
@@ -68,6 +71,7 @@ export function ownerOf(
     character: isPlayed ? pileOf(who.character.id) : null,
     build: shown ? pileOf(ownerOfBuild(shown.id)) : null,
     broughtAt: shown?.broughtAt ?? null,
+    ...(isPlayed && rival && { rival }),
     asked:
       who.is === 'which-build'
         ? { character: pileOf(who.character.id), isOver: hasEnded(inPlay) }

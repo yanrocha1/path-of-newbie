@@ -46,6 +46,7 @@ export const ptPlan = {
   planAnoint: 'Unção',
   planJewel: 'Joia',
   planAttribute: 'Ponto de atributo',
+  planQuality: 'Qualidade',
   planRecipe: 'Leva: {list}.',
   swapOfAllMinions: 'É a soma dos golpes de todos os seus Minions.'
 }

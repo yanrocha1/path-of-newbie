@@ -8,6 +8,7 @@ import { EngineTurns } from '../engine/pob-engine-turns'
 import { PRETEND_POINTS } from './live-pretend.test-support'
 import { otherBuilds } from './other-builds'
 import type { Played } from './played'
+import { rewardsKnown } from './rewards-known'
 import { ownerOfBuild } from './piece-piles'
 
 /** What the engine finds for each build; the reading itself has tests of its own. */
@@ -180,10 +181,12 @@ function others() {
     service: { borrowAside: (...asked) => dressed.borrowAside(...asked) },
     desk: {
       state: () => ({ on: true, characters }) as never,
-      pointsOf: (character) => points(character) as never
+      pointsOf: (character) => points(character) as never,
+      campaignOf: () => undefined
     },
     played: async () => ({ who: { is: 'open' }, kept: mine, saved: null }) as unknown as Played,
     pieces: { textsOf: async (key) => pieces.get(key) ?? [] },
+    rewardsOf: rewardsKnown(() => ({ character: null })),
     measured: () => {}
   })
   const copyInGame = (): Promise<unknown> =>

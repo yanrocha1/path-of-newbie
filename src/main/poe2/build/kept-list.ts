@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto'
 import { readdir, rm, stat } from 'node:fs/promises'
 import path from 'node:path'
 import { LONGEST_BUILD_LABEL, type BuildSelection } from '../../../shared/poe2/build'
+import { cutAtWord } from '../../../shared/poe2/cut-at-word'
 import { heraldPaceIn, type HeraldPace } from '../../../shared/poe2/engine'
 import { keptRoomsIn, type KeptRooms } from '../../../shared/poe2/live/said-rooms'
 import { POE2_LEVELING_AI_FILE, POE2_LEVELING_FILE } from '../leveling/leveling-files'
@@ -92,11 +93,7 @@ export function markedIn(value: unknown): readonly number[] | null | undefined {
 /** One line of plain text. */
 export const labelIn = (value: unknown): string =>
   typeof value === 'string'
-    ? value
-        .replace(/[\p{C}\s]+/gu, ' ')
-        .trim()
-        .slice(0, LONGEST_BUILD_LABEL)
-        .trim()
+    ? cutAtWord(value.replace(/[\p{C}\s]+/gu, ' ').trim(), LONGEST_BUILD_LABEL)
     : ''
 
 function entryIn(value: unknown): KeptEntry {

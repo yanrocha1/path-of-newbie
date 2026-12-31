@@ -2,15 +2,21 @@ import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import { UNCHANGED_PLAN, type Poe2BuildPlan } from '../../../shared/poe2/engine'
+import {
+  UNCHANGED_PLAN,
+  type Poe2BuildPlan,
+  type Poe2OptimizedBuild,
+  type Poe2PlanStep
+} from '../../../shared/poe2/engine'
 import { Poe2BuildStore } from '../build/build-store'
 import { getPobEngineResourcePaths } from '../engine/pob-engine-paths'
 import { readPieces, supportValues, treeModel } from '../engine/pob-engine-readings'
 import { PobEngineService } from '../engine/pob-engine-service'
 import { defaultPhaseFromBuild } from '../engine/pob-engine-summary-sync'
+import { HAMMER_WARRIOR, POISON_RANGER } from '../engine/wish-builds.test-support'
 import { supportGemReader } from '../swap/support-gems'
 import { planEngine, type PlanEngine } from './plan-engine'
-import { differing } from './plan-making'
+import { differing, makePlan } from './plan-making'
 
 const NODES = [50459, 13828, 1140, 15507, 48401, 10909, 16489, 3492]
 const BUILD = `<?xml version="1.0" encoding="UTF-8"?>
@@ -45,6 +51,7 @@ const JEWEL = 'Rarity: RARE\nNew Eye\nEmerald\nImplicits: 0\n12% increased Light
 // The bundled Lua runtime is Windows DLLs, so nothing outside Windows can load it.
 describe.runIf(process.platform === 'win32')('a step of a plan with the real engine', () => {
   let root: string
+  let store: Poe2BuildStore
   let service: PobEngineService
   let engine: PlanEngine
   const read = async <T>(
@@ -57,7 +64,7 @@ describe.runIf(process.platform === 'win32')('a step of a plan with the real eng
 
   beforeAll(async () => {
     root = await mkdtemp(path.join(tmpdir(), 'poe2-plan-engine-'))
-    const store = new Poe2BuildStore({ userDataDir: root })
+    store = new Poe2BuildStore({ userDataDir: root })
     await store.importText(BUILD, 'invented.xml')
     const paths = getPobEngineResourcePaths()
     service = new PobEngineService({
@@ -168,4 +175,60 @@ describe.runIf(process.platform === 'win32')('a step of a plan with the real eng
     const [again] = await Promise.all([write(), another()])
     expect(again).toEqual(written)
   }, 60_000)
+  it('counts the quality of a gem wherever it reads the numbers of a plan', async () => {
+    const build = await store.importText(HAMMER_WARRIOR, 'hammer.xml')
+    const phase = defaultPhaseFromBuild(build)
+    const plan: Poe2BuildPlan = { ...UNCHANGED_PLAN, gems: [{ group: 1, quality: 20 }] }
+    const numbers = await engine.numbers(HAMMER_WARRIOR, phase, [plan])
+    const written = await engine.write(HAMMER_WARRIOR, HAMMER_WARRIOR, phase, plan)
+    if ('reason' in numbers || 'reason' in written) {
+      throw new Error(JSON.stringify([numbers, written]))
+    }
+    const [before, after] = numbers.numbers
+    expect(after!.damage! / before!.damage!).toBeGreaterThan(1.05)
+    expect(differing(after!, written.after.watched.now)).toEqual([])
+  }, 60_000)
+
+  it('gives points back, for gold, only after the steps that use the points there are', async () => {
+    const build = await store.importText(POISON_RANGER, 'poison.xml')
+    const phase = defaultPhaseFromBuild(build)
+    const node = (id: number) =>
+      ({ id, name: String(id), kind: 'normal', attribute: null, mainSetOnly: false }) as const
+    const stepOf = (changes: Partial<Poe2BuildPlan>) => ({
+      changes: { ...UNCHANGED_PLAN, ...changes },
+      nodesIn: changes.add?.map(node) ?? [],
+      nodesOut: changes.remove?.map(node) ?? []
+    })
+    const moved = stepOf({ add: [11826], remove: [43923] })
+    const spent = stepOf({
+      add: [5802, 11825, 18049, 27500, 28050, 35901, 47374, 63888],
+      attributes: [11825, 27500, 28050, 35901, 63888].map((id) => ({ id, attribute: 'Strength' }))
+    })
+    const plans = [
+      moved.changes,
+      { ...moved.changes, ...spent.changes, add: [...moved.changes.add, ...spent.changes.add] }
+    ].map((plan) => ({ ...plan, remove: moved.changes.remove }))
+    const measured = await engine.gains(POISON_RANGER, phase, plans)
+    const found = [moved, spent].map((step, at): Poe2PlanStep => {
+      const none = { gain: measured!.gains[at]!, worse: [], lacks: null }
+      const rest = { pieces: [], runes: [], anoint: null, supports: [], nodesChanged: [] }
+      return { ...step, ...none, ...rest, plan: plans[at]!, since: none }
+    })
+    const calculated = <T>(values: T) => ({ status: 'calculated', phaseKey: '', values }) as const
+    const made = await makePlan(
+      {
+        ...engine,
+        search: async () => calculated({ measured: 'main-skill' } as Poe2OptimizedBuild),
+        split: async () => calculated(found)
+      },
+      { xml: POISON_RANGER, build },
+      phase,
+      { kind: 'plan', goal: 'both', anoint: false },
+      { signal: new AbortController().signal, onStage: () => {}, ownFirst: true }
+    )
+    expect(made.steps.map(({ card }) => [card.points?.spent, card.points?.back])).toEqual([
+      [8, 0],
+      [1, 1]
+    ])
+  }, 120_000)
 })

@@ -9,6 +9,7 @@ import type {
 } from '../engine'
 import type { CharacterShots } from './character-shots'
 import type { LevelingActId } from '../leveling/leveling-types'
+import type { PointClues } from '../leveling/points-purse'
 import type { Poe2LiveCharacter } from './live-character'
 import type { LevelDone, LevelNews } from './level-news'
 import type { AheadWhere, LiveAhead } from './look-ahead'
@@ -50,6 +51,7 @@ export const POE2_LIVE_CHANNELS = {
   rightPlace: 'poe2Live:rightPlace',
   passWeapons: 'poe2Live:passWeapons',
   takeOff: 'poe2Live:takeOff',
+  sayBare: 'poe2Live:sayBare',
   givePieces: 'poe2Live:givePieces',
   forgetPieces: 'poe2Live:forgetPieces',
   movePieces: 'poe2Live:movePieces',
@@ -129,6 +131,8 @@ export type LiveState = {
     /** The trials of the ascendancy the game wrote as passed, while they were played. */
     readonly trials?: number
   }
+  /** Missing while nobody is followed. */
+  readonly clues?: PointClues
   /** What the log does not tell: the first points of this character, or some in between. */
   readonly missing: 'beginning' | 'middle' | null
   /** The only thing asked, when the log alone cannot tell which character this is. */
@@ -314,8 +318,11 @@ export type OwnNumbers =
       /** The build knows nothing of the person's ascendancy, so its points are not counted. */
       readonly withoutAscendancy: boolean
       /** How far the level alone tells they are in the campaign, which takes from the resistances. When
-       *  `unknown`, what depends on it is null. Its rewards count only at the `end`. */
+       *  `unknown`, what depends on it is null. */
       readonly progress: 'start' | 'unknown' | 'end'
+      /** Nobody knows whether they took some bonus of the campaign: it is not counted, and the elemental
+       *  resistances or the Spirit may be higher. */
+      readonly rewardsUnknown?: true
       /** Strength, Dexterity and Intelligence are an estimate while `free` points of any attribute have
        *  their choice untold. `said`: they go by the numbers the person read in the game. */
       readonly attributes?: Poe2FittedAttributes & { readonly said: boolean }
@@ -383,6 +390,8 @@ export type Poe2LiveApi = {
   passWeapons: (passes: readonly WeaponPass[], of: string | null) => Promise<OwnPieces>
   /** Leaves these places to the build's own pieces; `undoWear` puts them back. */
   takeOff: (slots: readonly OwnPlace[], of: string | null) => Promise<OwnPieces>
+  /** They wear nothing in these places, until a piece is put there. */
+  sayBare: (slots: readonly OwnSlot[], of: string | null) => Promise<OwnPieces>
   /** Says whose the pieces with nobody are. */
   givePieces: (given: PiecesGiven) => Promise<OwnPieces>
   /** Those of every character; `undoWear` right after puts them back. */

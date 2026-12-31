@@ -1,6 +1,7 @@
 import { actOfLevel } from './campaign-table'
 import type { SaidCampaign } from './leveling-ipc'
 import { ENDGAME_ACT, type LevelingActId, type LevelingPlan } from './leveling-types'
+import type { PointClues } from './points-purse'
 
 /** What the game's log told of who plays the build. */
 export type LevelingPerson = {
@@ -16,6 +17,7 @@ export type LevelingPerson = {
   readonly ascended: number
   /** All the points spent; null when the game did not tell them. */
   readonly taken: ReadonlySet<number> | null
+  readonly clues?: PointClues
 }
 export const NOBODY: LevelingPerson = {
   level: null,

@@ -68,6 +68,16 @@ it('shows only the place that was asked for', () => {
 })
 
 it('lets nothing but the words of the step into another window', () => {
-  const road = { id: 'bonus/x', eyebrow: 'a', name: 'b', note: 'c', hides: true, did: 'd' }
+  const road = {
+    id: 'bonus/x',
+    eyebrow: 'a',
+    name: 'b',
+    note: 'c',
+    spare: { id: 'points/maybe/1', line: 'e', did: 'f' },
+    hides: true,
+    did: 'd'
+  }
   expect(readPlaying({ road: { ...road, spoiler: { area: 'Clearfell' } } })?.road).toEqual(road)
+  const { id: _, ...unnamed } = road.spare
+  expect(readPlaying({ road: { ...road, spare: unnamed } })?.road?.spare).toBeNull()
 })

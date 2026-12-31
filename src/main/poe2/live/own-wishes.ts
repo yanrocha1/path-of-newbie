@@ -4,6 +4,7 @@ import type {
   Poe2PieceWishesRequest,
   Poe2WishesOfPiece
 } from '../../../shared/poe2/engine'
+import { leftAt } from '../../../shared/poe2/leveling/person-rewards'
 import type { OwnPlace } from '../../../shared/poe2/live'
 import { findPieceWishes } from '../engine/build-piece-wishes'
 import type { DressedBuild } from '../engine/pob-engine-loan'
@@ -42,7 +43,11 @@ export function ownWishes(
             phaseKey: phaseSelectionKey(dressed.phase),
             values: {
               ...reading.values,
-              own: { head, ...(person.lent && { lent: true as const }) }
+              own: {
+                head,
+                ...(person.lent && { lent: true as const }),
+                ...(person.rewards && { rewardsLeft: leftAt(person.rewards, person.level) })
+              }
             }
           }
         : reading

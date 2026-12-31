@@ -2,15 +2,12 @@ import { useState } from 'react'
 import type { ItemSlot } from '../../../../shared/poe2/highlight-targets'
 import { ownPieceIn } from '../../../../shared/poe2/live'
 import { useGearView } from '../build/gear-view'
-import type { ShownItem } from '../build/shown-item'
 import { openTrade } from '../browser/open-trade'
 import { askInConversation } from '../chat/ask-in-conversation'
 import { useGameWords } from '../game-tip/use-game-words'
 import type { Poe2Texts, TextKey } from '../i18n/texts'
 import { useText } from '../i18n/use-text'
 import { useOwnPieces } from '../live/own-pieces-store'
-import { isEmpty } from '../screens/Inventory'
-import { PieceFigure } from '../shell/PieceFigure'
 import { Button } from '../system/Button'
 import { Change } from '../system/Numbers'
 import { PieceFrame } from '../system/PieceFrame'
@@ -20,6 +17,7 @@ import { measureAgain } from '../wishes/wishes-in-turn'
 import { isWithoutGain, type Said } from './improve-state'
 import { lookLines, swapTitle, thePiece } from './improve-words'
 import { NextStep, NO_PIECE } from './NoPiece'
+import { figureOf, linesOf } from './piece-look'
 import { joined, sayPlace } from './shopping-words'
 import { Gain, Showcase, SideTable } from './Showcase'
 import { useBlock } from './use-block'
@@ -43,21 +41,6 @@ const AGAIN = {
   'not-followed': 'improveReadingOffText',
   other: 'improveReadingText'
 } as const satisfies Record<string, TextKey>
-
-const figureOf = (slot: ItemSlot, item: ShownItem): React.JSX.Element => (
-  <PieceFigure
-    slot={slot}
-    image={item.image}
-    picture={item.picture}
-    kind={item.kind}
-    empty={isEmpty(item)}
-  />
-)
-const linesOf = ({ parts }: ShownItem): readonly string[] => [
-  ...parts.own,
-  ...parts.base,
-  ...parts.runeLines
-]
 
 /** How many pieces were never copied, and how to: by their names while they are few. */
 function sayMissing(missing: readonly string[], texts: Poe2Texts): string | null {
@@ -173,7 +156,7 @@ function wordsOf(of: Candidate, texts: Poe2Texts): { title: [string, string]; te
       text: first
         ? t(wishes[0]?.better ? 'improveHasLittle' : 'improveHasNot', {
             piece: own.name ?? own.slotName,
-            what: first.name
+            what: first.said
           })
         : ''
     }

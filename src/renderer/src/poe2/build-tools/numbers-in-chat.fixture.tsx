@@ -53,10 +53,10 @@ const WORDS = {
     ask: 'O que muda se eu trocar o anel por este?',
     ring: 'Anel novo',
     ringSaid:
-      'O anel dá mais vida e gelo, mas tira um pouco de dano e raio. São números da build, com a penalidade de 60%.',
+      'O anel dá mais vida e resistência a dano de frio, mas tira um pouco de dano e de resistência a dano elétrico. São números da build, com a penalidade de 60%.',
     askMany: 'E qual destes caminhos fica melhor?',
     many: ['Mais dano', 'Mais defesa', 'Os dois um pouco'],
-    manySaid: 'Os dois um pouco: ganha dano e gelo sem perder vida.',
+    manySaid: 'Os dois um pouco: ganha dano e resistência a dano de frio sem perder vida.',
     askShield: 'E se eu for de Chaos Inoculation?',
     shield: 'Caminho de escudo',
     shieldSaid: 'A vida cai para 1, mas o escudo segura golpes maiores. O dano quase não muda.',

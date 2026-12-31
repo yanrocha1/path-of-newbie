@@ -1,6 +1,6 @@
 import type { Poe2Build } from '../../../shared/poe2/build'
 import { savedSelection } from '../../../shared/poe2/build/build-view'
-import { rewardsMayCover, uncountedRewards } from '../../../shared/poe2/build/campaign-rewards'
+import { rewardsLeft, uncountedRewards } from '../../../shared/poe2/build/campaign-rewards'
 import {
   engineSelection,
   phaseAtLevel,
@@ -9,8 +9,8 @@ import {
 } from '../../../shared/poe2/build/phases'
 import { headOfItem } from '../../../shared/poe2/copied-item'
 import type { Poe2BuildAsks } from '../../../shared/poe2/engine'
+import { leftAt } from '../../../shared/poe2/leveling/person-rewards'
 import {
-  FIRST_AT_THE_END,
   lackIn,
   NOTHING_AHEAD,
   onBody,
@@ -69,7 +69,8 @@ export function lookAhead(service: Reads) {
       return known
     }
     const stage = phase ? engineSelection(build, phase.selection) : own.stage
-    const plain: OwnForCopied = { ...own, stage, level: null, points: null, pieces: [] }
+    const { rewards: _, ...others } = own
+    const plain: OwnForCopied = { ...others, stage, level: null, points: null, pieces: [] }
     const read = await service.readAside(dressedAs(plain), readBuildAsks)
     if (read.status !== 'calculated') {
       return null
@@ -109,38 +110,35 @@ export function lookAhead(service: Reads) {
     const { asks, own } = person
     const { level } = own
     const of = madeOf({ build, name, own })!
-    const isAtEnd = level !== null && level >= FIRST_AT_THE_END
-    // Past the campaign everybody has its fixed rewards, whatever the file marks.
-    const spirit = asks.has.spirit + (isAtEnd ? asks.spiritToCome : 0)
-    const mayStillCome = isAtEnd ? 0 : asks.spiritToCome
-    const short = spiritShortOf(asks, spirit, level)
-    const spiritShort = short && {
-      ...short,
-      unsure: short.asked - short.has <= mayStillCome,
-      of
-    }
+    const { spirit } = asks.has
+    // What the app does not know they took may still be theirs.
+    const leftBy = (when: number | null) => own.rewards && { left: leftAt(own.rewards, when) }
+    const leftNow = leftBy(level)
+    const mayStillCome = leftNow ? rewardsLeft(leftNow, 'spirit') : asks.spiritToCome
+    const short = spiritShortOf(asks, spirit, level, mayStillCome)
+    const spiritShort = short && { ...short, of }
     const next =
       level === null
         ? null
-        : await nextOf(asked, { level, has: { ...asks.has, spirit }, now: asks, plain: asks.plain })
+        : await nextOf(asked, { level, has: asks.has, now: asks, plain: asks.plain })
     if (next === undefined) {
       return null
     }
+    const lacks = next ? next.need - next.has : 0
+    const leftThen = next ? leftBy(next.level) : undefined
+    const maybe = !next
+      ? 0
+      : next.what === 'spirit' && !leftThen
+        ? mayStillCome
+        : rewardsLeft(leftThen ?? uncountedRewards(build, next.selection), next.what)
     const lack = next && {
       ...next,
       points: pointsToCome(next.asks, next.what, own.points?.taken ?? null),
-      unsure:
-        next.what === 'spirit'
-          ? next.need - next.has <= mayStillCome
-          : rewardsMayCover(
-              // The game's log tells the points of the levels, and never of the rewards.
-              own.points !== null || uncountedRewards(build, next.selection),
-              next.what,
-              next.need - next.has
-            ),
+      unsure: lacks <= maybe,
+      ...(lacks > maybe && maybe > 0 && { maybe }),
       of
     }
-    // Before the end nobody knows how much of the campaign's Spirit they have.
+    // The Spirit of the campaign may be there already: nothing is said to be missing.
     const isGuess = lack?.what === 'spirit' && lack.unsure
     return { next: lack && !isGuess ? bare(lack) : null, spirit: spiritShort }
   }
@@ -154,10 +152,23 @@ export function lookAhead(service: Reads) {
     const later = phases.slice(at + 1, at + 1 + MOST_STAGES_AHEAD)
     const selection = now?.selection ?? savedSelection(build)
     const own = { key: now?.key ?? '', level: having.level, until: later[0]?.level ?? null }
-    const first = lackIn({ ...own, asks: having.now }, having)
+    const whole = await stageAsks(asked, now)
+    if (!whole) {
+      return undefined
+    }
+    // The gems of the person are at the level of today: the ones to come are in the stage as it ends.
+    const asks: Poe2BuildAsks = {
+      ...having.now,
+      gems: whole.gems,
+      supports: whole.supports,
+      spiritOf: [
+        ...whole.spiritOf.filter(({ isGem }) => isGem),
+        ...having.now.spiritOf.filter(({ isGem }) => !isGem)
+      ]
+    }
+    const first = lackIn({ ...own, asks }, having)
     if (first) {
-      const asks = await stageAsks(asked, now)
-      return asks ? { ...first, stage: null, asks, selection } : undefined
+      return { ...first, stage: null, asks: whole, selection }
     }
     for (const [index, phase] of later.entries()) {
       const asks = await stageAsks(asked, phase)
@@ -184,7 +195,7 @@ export function lookAhead(service: Reads) {
     const slots = OWN_SLOTS.filter(
       (slot) => !slot.endsWith('Swap') && slot !== asker && (mine.has(slot) || inBuild[slot])
     )
-    const shortOf = { what: lack.what, short: lack.need - lack.has }
+    const shortOf = { what: lack.what, short: lack.need - lack.has - (lack.maybe ?? 0) }
     const rows: WhereToGet[] = []
     let isMissed = false
     for (const slot of slots) {
@@ -238,6 +249,17 @@ export function lookAhead(service: Reads) {
   return { ahead, where }
 }
 
-function bare({ what, level, stage, need, has, by, points, unsure, of }: AheadLack): AheadLack {
-  return { what, level, stage, need, has, by, points, unsure, of }
+function bare({
+  what,
+  level,
+  stage,
+  need,
+  has,
+  by,
+  points,
+  unsure,
+  maybe,
+  of
+}: AheadLack): AheadLack {
+  return { what, level, stage, need, has, by, points, unsure, ...(maybe && { maybe }), of }
 }

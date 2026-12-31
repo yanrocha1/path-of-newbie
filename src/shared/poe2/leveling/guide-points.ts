@@ -88,7 +88,8 @@ export function guidePoints(every: readonly TreeStage[]): readonly OfAct[] {
       from: number,
       take: number,
       back: number,
-      turn?: Turn
+      turn?: Turn,
+      isGradual = false
     ): void => {
       const moves = turn?.moved.length ?? 0
       if (take + back + moves > 0) {
@@ -103,6 +104,7 @@ export function guidePoints(every: readonly TreeStage[]): readonly OfAct[] {
             why: null,
             ...(moves > 0 && { moves }),
             ...(turn && { turn }),
+            ...(isGradual && { isGradual }),
             asks: { tree: stage, upTo: whole - left }
           }
         })
@@ -125,7 +127,8 @@ export function guidePoints(every: readonly TreeStage[]): readonly OfAct[] {
     left = whole - Math.max(0, costIn(stage, stay) - (staying - (held - back)))
     before = stage
     if (old && gone.length + moved.length > 0) {
-      const take = fitsAt(level)
+      // A guide that already marked more than fits counts the change by itself, and so does its list.
+      const take = held > mostAt(level) ? left : fitsAt(level)
       give(actOf(level), level, take, back, { gone, came, moved })
     }
 
@@ -142,7 +145,7 @@ export function guidePoints(every: readonly TreeStage[]): readonly OfAct[] {
       while ((act !== ENDGAME_ACT || isAfterTurn) && when < to && fitsAt(when) < take) {
         when += 1
       }
-      give(act, when, take, 0)
+      give(act, when, take, 0, undefined, when > from)
     }
   })
   return all

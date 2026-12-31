@@ -7,6 +7,7 @@ import { pathStages } from '../../../../shared/poe2/live/said-points'
 import { useTreeData } from '../tree/use-tree-data'
 import { chooseSets, useBuild } from './current-build'
 import { phaseShown, phasesOf, type BuildPhase } from '../../../../shared/poe2/build/phases'
+import { cutAtWord } from '../../../../shared/poe2/cut-at-word'
 import { withoutCampaignNames } from '../../../../shared/poe2/leveling'
 
 const LABEL_LENGTH = 18
@@ -32,7 +33,7 @@ export function phaseName(
     return t('phaseLevels', { n: phase.level, to: phase.until })
   }
   return phase.level === null || phase.byAct
-    ? titleOf(phase).slice(0, LABEL_LENGTH)
+    ? cutAtWord(titleOf(phase), LABEL_LENGTH, '…')
     : t('phaseLevel', { n: phase.level })
 }
 

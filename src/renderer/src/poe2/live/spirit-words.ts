@@ -14,23 +14,28 @@ type Texts = Pick<Poe2Texts, 't' | 'n'>
 export function spiritFix(
   { t, n }: Texts,
   gemName: (english: string) => string,
-  { asked, has, off }: Pick<SpiritShort, 'asked' | 'has' | 'off'>
+  { asked, has, off, maybe = 0 }: Pick<SpiritShort, 'asked' | 'has' | 'off' | 'maybe'>
 ): string {
   const short = n(Math.ceil(asked - has))
   const names = off.map(({ name, spirit }) => `${gemName(name)} (${n(spirit)})`).join(' + ')
+  if (maybe > 0) {
+    const least = n(Math.ceil(asked - has - maybe))
+    const values = { least, n: short, maybe: t('rewardsMayGive', { n: n(maybe) }) }
+    return names ? t('spiritTurnOffSome', { ...values, names }) : t('spiritGetSome', values)
+  }
   return names ? t('spiritTurnOff', { names, n: short }) : t('spiritGet', { n: short })
 }
 
 /** The same of a build, as the check-up says it. */
 export function spiritOver(
   words: Texts & { readonly gemName: (english: string) => string },
-  { short, fit }: Extract<Poe2CheckUpFinding, { kind: 'spirit' }>
+  { short, fit, maybe }: Extract<Poe2CheckUpFinding, { kind: 'spirit' }>
 ): { title: string; why: string } {
   const { t, n, gemName } = words
   return fit
     ? {
         title: t('checkSpiritFit', { asked: n(fit.asked), has: n(fit.has) }),
-        why: spiritFix(words, gemName, fit)
+        why: spiritFix(words, gemName, { ...fit, ...(maybe && { maybe }) })
       }
     : { title: t('checkSpirit', { n: n(Math.ceil(short)) }), why: t('checkSpiritWhy') }
 }

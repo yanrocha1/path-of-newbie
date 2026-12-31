@@ -11,12 +11,13 @@ import type { Poe2PhaseCalculationResult } from '../../../../shared/poe2/engine/
 import type { FollowState } from '../../../../shared/poe2/followed-build'
 import type { GameFilesState } from '../../../../shared/poe2/game-files'
 import { LIVE_OFF, NO_PIECES } from '../../../../shared/poe2/live'
-import type { PlanDecision, PlanState } from '../../../../shared/poe2/plan'
+import type { PlanDecision } from '../../../../shared/poe2/plan'
 import type { SwapAnswer } from '../../../../shared/poe2/swap'
 import { pretendCopies } from '../copied-list/pretend-copies.fixture-data'
 import { pretendPages } from '../documents/pretend-documents.fixture-data'
 import { pretendReport } from '../report/pretend-report.fixture-data'
 import { pretendSessionHelp } from '../session-help/pretend-session-help.fixture-data'
+import { pretendShop } from '../improve/pretend-improve.fixture-data'
 import { pretendUseBuild } from '../use-build/pretend-use-build.fixture-data'
 import {
   DEFAULT_MINI,
@@ -41,8 +42,7 @@ const notCalculated: Poe2PhaseCalculationResult = {
   reason: 'engine-disabled'
 }
 const refused: SwapAnswer = { status: 'refused', reason: 'engine-disabled' }
-const noPlan: PlanState = { status: 'none' }
-const noDecision: PlanDecision = { state: noPlan, refused: null, build: null }
+const noDecision: PlanDecision = { state: { status: 'none' }, refused: null, build: null }
 const noVersion: VersionState = {
   on: true,
   offer: null,
@@ -219,6 +219,7 @@ const QUIET: Main = {
     rightPlace: async () => NO_PIECES,
     passWeapons: async () => NO_PIECES,
     takeOff: async () => NO_PIECES,
+    sayBare: async () => NO_PIECES,
     givePieces: async () => NO_PIECES,
     forgetPieces: async () => NO_PIECES,
     movePieces: async () => NO_PIECES,
@@ -240,15 +241,15 @@ const QUIET: Main = {
   },
   poe2UseBuild: pretendUseBuild,
   poe2Plan: {
-    start: async () => noPlan,
-    cancel: async () => noPlan,
-    get: async () => noPlan,
+    start: async () => noDecision.state,
+    cancel: async () => noDecision.state,
+    get: async () => noDecision.state,
     accept: async () => noDecision,
     undo: async () => noDecision,
     onChanged: never
   },
   ...pretendPages,
-  poe2Shopping: { get: async () => null, mark: async () => null, onChanged: never },
+  ...pretendShop,
   poe2Leveling: {
     get: async () => null,
     ...unmarked,

@@ -2,8 +2,9 @@ import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { beforeAll, describe, expect, it } from 'vitest'
-import type { Poe2CalculatedStats } from '../../../shared/poe2/engine'
-import type { WornPiece } from '../../../shared/poe2/live'
+import { CAMPAIGN } from '../../../shared/poe2/leveling'
+import { personRewards, type PersonRewards } from '../../../shared/poe2/leveling/person-rewards'
+import type { LiveState, OwnNumbers, WornPiece } from '../../../shared/poe2/live'
 import { plannerGameDataReader } from '../build/planner-game-data'
 import { parsePob2Xml } from '../build/pob-parser'
 import { getPobEngineResourcePaths } from '../engine/pob-engine-paths'
@@ -145,8 +146,20 @@ describe('the build with what the person really has', () => {
       try {
         const measure = ownNumbers(service, gameData)
         const taken = way.slice(0, 2)
+        const NONE = { has: [], left: {} }
+        let rewards: PersonRewards | undefined
+        const every = {
+          rewards: CAMPAIGN.rewards.map(({ id }) => id)
+        } as unknown as LiveState['campaign']
+        // Those with a choice give nothing while nobody knows which one.
+        const ALL = personRewards({ campaign: every, character: null }, null)
+        expect(ALL.left).toMatchObject({ fire: 5, cold: 5, lightning: 5 })
+        expect(ALL.left.spirit ?? 0).toBe(0)
         const measured = (pieces: readonly WornPiece[], level: number) =>
-          measure({ spec: 1, itemSet: 1 }, { taken, level, pieces, points, className: 'witch' })
+          measure(
+            { spec: 1, itemSet: 1 },
+            { taken, level, pieces, points, className: 'witch', ...(rewards && { rewards }) }
+          )
         const life = async (pieces: readonly WornPiece[], level: number) => {
           const found = await measured(pieces, level)
           return found.status === 'calculated'
@@ -171,21 +184,34 @@ describe('the build with what the person really has', () => {
           unread: ['Ring 2']
         })
         expect(((await life([least], 40)) as { life: number }).life).toBeGreaterThan(lowest)
-        // The penalty and the Spirit only where the level alone tells them.
-        for (const [level, fire, spirit] of [
+        // The penalty where the level tells it, and the Spirit where every bonus that gives it is known.
+        for (const [level, fire, spirit, known] of [
           [1, 0, null],
           [2, 0, null],
           [12, 0, null],
           [40, null, null],
-          [90, -45, 110]
+          // At the end what the app counted shows, with the note that it may be more.
+          [90, -60, 0],
+          // Nobody has a bonus at level 1: known to have none, zero is their Spirit and no doubt.
+          [1, 0, 0, NONE],
+          [2, 0, 0, NONE],
+          [12, 0, 0, NONE],
+          [40, null, 0, NONE],
+          [90, -60, 0, NONE],
+          [90, -45, 110, ALL]
         ] as const) {
-          const { stats } = (await measured([least], level)) as { stats: Poe2CalculatedStats }
+          rewards = known
+          const found = (await measured([least], level)) as OwnNumbers & { status: 'calculated' }
+          const { stats, rewardsUnknown } = found
+          // Of all of them, those with a choice are still in doubt.
+          expect(rewardsUnknown).toBe(known === NONE ? undefined : true)
           expect([level, stats.resistances.fire.value, stats.resources.spiritUnreserved]).toEqual([
             level,
             fire,
             spirit
           ])
         }
+        rewards = undefined
         // Only the last one asked is worth the engine's time.
         expect(await Promise.all([life([least], 20), life([least], 20)])).toEqual([
           'replaced',

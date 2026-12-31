@@ -8,6 +8,7 @@ import {
   NO_EDITS,
   NO_MARKS,
   NOBODY,
+  NO_POINT,
   type GameOfGuide,
   type LevelingEdits,
   type LevelingMarks,
@@ -16,13 +17,22 @@ import {
   type LevelingStep,
   type SaidCampaign,
   withAllTaken,
-  withMark
+  withMark,
+  withoutAllTaken,
+  withoutYesOf
 } from '../../../shared/poe2/leveling'
 import type { Poe2Build, Poe2TreeVersion } from '../../../shared/poe2/build'
 import type { Poe2CompactTree } from '../../../shared/poe2/tree'
 import type { BuildPlace } from '../build/kept-shelf'
 import { answerFor, nameOf, withAnswer, type CampaignOwner } from './campaign-answers'
 import type { LevelingFiles } from './leveling-files'
+import {
+  marksOfPerson,
+  withEachMarks,
+  withMarksOf,
+  withOwner,
+  type MarksFile
+} from './marks-by-person'
 
 export type LevelingOutside = {
   /** The app's own folder. */
@@ -71,15 +81,28 @@ export function levelingDesk({
     return { answer: answerFor(file, whose, who), whose: nameOf(whose), isNew: file === null }
   }
 
+  /** Who plays the build on the screens has their own marks in it. */
+  async function changeMarks(
+    { ownFolder }: BuildPlace,
+    alter: (marks: LevelingMarks) => LevelingMarks
+  ): Promise<void> {
+    const [{ character, rival }, who] = await Promise.all([owner(), person()])
+    await files.marks.change(ownFolder, (file) =>
+      withMarksOf(file, character, { ...who, rival }, alter)
+    )
+  }
+
   async function planOf(place: BuildPlace, edits?: LevelingEdits): Promise<LevelingPlan> {
     const { build } = place.saved
-    const [known, marks, written, who, answer] = await Promise.all([
+    const [known, file, written, who, answer, whose] = await Promise.all([
       game(build),
       orNone(files.marks.read(place.ownFolder)),
       edits ?? orNone(editsOf(place)),
       person(),
-      orNone(said())
+      orNone(said()),
+      owner()
     ])
+    const marks = marksOfPerson(file, whose.character, { ...who, rival: whose.rival })
     return makePlan({
       build: place.id,
       path: place.path,
@@ -106,7 +129,7 @@ export function levelingDesk({
     if (!found) {
       return false
     }
-    await files.marks.change(place.ownFolder, (marks) => alter(marks ?? NO_MARKS, found))
+    await changeMarks(place, (marks) => alter(marks, found))
     changed()
     return true
   }
@@ -117,13 +140,25 @@ export function levelingDesk({
       const place = await placeNow()
       return place && planOf(place)
     },
+    /** Gives the marks an older version kept to one character, once it is known who plays. */
+    nameMarks: async (): Promise<void> => {
+      const [place, { character, rival }, who] = await Promise.all([placeNow(), owner(), person()])
+      if (!place || character === null) {
+        return
+      }
+      const named = (file: MarksFile | null) => withOwner(file, character, { ...who, rival })
+      if (named(await files.marks.read(place.ownFolder))) {
+        await files.marks.change(place.ownFolder, (file) => named(file) ?? file!)
+      }
+    },
     mark: (step: string, done: boolean): Promise<boolean> =>
       mark(step, (marks, found) => withMark(marks, found, done)),
     choose: async (step: string, option: string | null): Promise<boolean> => {
       if (option !== null && !choiceOf(step)?.options.some(({ id }) => id === option)) {
         return false
       }
-      return mark(step, (marks) => {
+      return mark(step, (saved) => {
+        const marks = withoutYesOf(saved, step)
         const { [step]: _, ...others } = marks.options
         return option === null
           ? { ...marks, options: others }
@@ -134,13 +169,13 @@ export function levelingDesk({
             }
       })
     },
-    tookAll: async (all: boolean): Promise<boolean> => {
+    tookAll: async (all: boolean | null): Promise<boolean> => {
       const [place, { level }] = await Promise.all([placeNow(), person()])
       if (!place || level === null) {
         return false
       }
-      await files.marks.change(place.ownFolder, (marks) =>
-        withAllTaken(marks ?? NO_MARKS, level, all)
+      await changeMarks(place, (marks) =>
+        all === null ? withoutAllTaken(marks) : withAllTaken(marks, level, all)
       )
       changed()
       return true
@@ -188,24 +223,30 @@ export function levelingDesk({
       if (!marks) {
         return
       }
-      const { acts } = makePlan({
-        build: '',
-        path: '',
-        guide: guideActs(to.build, await game(to.build)),
-        edits: edits ?? NO_EDITS,
-        marks,
-        person: NOBODY,
-        said: null
-      })
-      const steps = new Set(acts.flatMap((act) => act.steps.map(({ id }) => id)))
-      const still = <T>(all: Readonly<Record<string, T>>): Record<string, T> =>
-        Object.fromEntries(Object.entries(all).filter(([id]) => steps.has(id)))
-      await files.marks.change(to.folder, () => ({
-        ...marks,
-        steps: still(marks.steps),
-        options: still(marks.options),
-        ...(marks.points && { points: still(marks.points) })
-      }))
+      const known = await game(to.build)
+      const stillOf = (one: LevelingMarks): LevelingMarks => {
+        const { acts } = makePlan({
+          build: '',
+          path: '',
+          guide: guideActs(to.build, known),
+          edits: edits ?? NO_EDITS,
+          marks: one,
+          person: NOBODY,
+          said: null
+        })
+        const steps = new Set(acts.flatMap((act) => act.steps.map(({ id }) => id)))
+        const still = <T>(all: Readonly<Record<string, T>>): Record<string, T> =>
+          Object.fromEntries(
+            Object.entries(all).filter(([id]) => steps.has(id) || id.startsWith(NO_POINT))
+          )
+        return {
+          ...one,
+          steps: still(one.steps),
+          options: still(one.options),
+          ...(one.points && { points: still(one.points) })
+        }
+      }
+      await files.marks.change(to.folder, () => withEachMarks(marks, stillOf))
     },
     /** For the AI's tool: `alter` may refuse by throwing, and then nothing is written. The plan is the
      *  one that build and path have after it. */

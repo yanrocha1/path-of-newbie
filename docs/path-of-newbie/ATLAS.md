@@ -55,9 +55,21 @@ Sem IA, com o limite no fim ou sem resposta, o app monta a rota da mecânica cli
 
 Quando a pessoa pede uma rota sem dizer a mecânica e a IA responde com uma pergunta, o app põe os botões na conversa (`RouteQuestion.tsx`), com qualquer IA.
 
+### Os mestres do Atlas
+
+**Mestres** é a última entrada da faixa. Dentro dela, Hilda, Doryani e Jado, cada um com as 4 opções que vale pegar, em ordem (`atlas/masters/MastersRoom.tsx`).
+
+- **A ordem vem de guias da versão 1.0, não de medição,** e a tela diz isso. Ela mora em `src/shared/poe2/atlas-masters/atlas-masters.ts`, e o porquê de cada opção em `masters-words.ts`.
+- **O app não diz qual mestre é o melhor nem promete duas opções da mesma linha:** os guias discordam. Quando a próxima é de uma linha que a pessoa já usou, a tela diz qual vem depois, e "O jogo não deixou" passa para ela.
+- **Quem quase não morre e usa Pedra-guia com 6 modificadores** liga isso no Doryani, e Stitch the Flesh vai para terceiro.
+- **A marca é da pessoa.** O registro do jogo não grava essas escolhas. Elas ficam em `trees.masters` do Atlas da liga, com desfazer, como os pontos. O número de cada opção (101 a 112, 201 a 212, 301 a 312) nunca pode mudar.
+- **Os efeitos vêm do RePoE,** em português e inglês: `node config/scripts/poe2/generate-atlas.mjs <pasta> --masters` faz só eles. O nome, a linha e o número de cada opção não estão no RePoE: ficam em `config/scripts/poe2/atlas-options/masters.json`, copiados de guias. **Os nomes estão em inglês nas duas línguas**, porque não achamos os oficiais em português.
+- Texto que conta história sai sem `safe` e fica escondido, também para a IA. As 12 recomendadas não têm nenhum.
+- A IA sabe dos mestres por `find_atlas_points` (`masters-for-ai.ts`), com as marcas da pessoa e o que os guias não resolvem.
+
 ### As ferramentas da IA
 
-- `find_atlas_points`: procura por nome, efeito ou mecânica em todas as árvores, com o caminho e o custo.
+- `find_atlas_points`: procura por nome, efeito ou mecânica em todas as árvores, com o caminho e o custo. Com um mestre ou uma opção dele, responde o que vale pegar.
 - `make_atlas_route`: a IA diz o que importa, e o app liga, põe em ordem, conta e devolve o que não coube. Nome que não existe volta como erro, com os parecidos. A mecânica dita primeiro abre o cartão. Com `back`, volta a rota de antes: é o "não gostei, volta".
 
 Elas rodam na janela (`answer-ai.ts`), onde estão os pontos e os spoilers. O programa principal pergunta por `poe2-atlas:asked` e espera a resposta por até 8 segundos. A resposta traz `[atlas route]` e um número, e a conversa mostra o cartão (`RouteOffer.tsx`). No acesso total, a rota só entra direto quando a frase da própria pessoa começa pelo pedido ("monta uma rota de Breach", "não gostei, volta"). Pergunta, dúvida ou comentário recebe o cartão (`asked-for-route.ts`).

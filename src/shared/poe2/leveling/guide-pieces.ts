@@ -15,7 +15,7 @@ const FLASKS: readonly ItemSlot[] = ['lifeFlask', 'manaFlask']
 const HANDS: readonly ItemSlot[] = ['weapon', 'offhand']
 
 /** What a planner's author only described. Their words tell one from another, and which piece of the game
- *  they name: nothing else of them goes further. */
+ *  they name; where they name none, the person reads them, and never the AI. */
 function describedIn(
   { source }: Poe2Build,
   { level, until }: Worn,
@@ -44,6 +44,7 @@ function describedIn(
       unique: null,
       base,
       ...(held && { held }),
+      ...(base === null && !held && { said: said.text }),
       lookFor: lookForOf(said.text.split('\n')),
       level: Math.min(Math.max(level, said.from, usable), LAST_LEVEL),
       why: null,
@@ -202,7 +203,8 @@ export const withoutWords = ({
   swaps,
   weaponSet,
   until,
-  held
+  held,
+  said
 }: Piece): ActPiece => ({
   slot,
   unique,
@@ -214,6 +216,7 @@ export const withoutWords = ({
   ...(swaps && { swaps }),
   ...(weaponSet && { weaponSet }),
   ...(held && { held }),
+  ...(said && { said }),
   ...(until !== undefined && { until })
 })
 const nameOf = ({ unique, base }: Piece): string | null => unique ?? base

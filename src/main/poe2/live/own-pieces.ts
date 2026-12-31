@@ -7,6 +7,7 @@ import {
   type JewelSlot,
   type OwnPieces,
   type OwnPlace,
+  type OwnSlot,
   type PiecesGiven,
   type PiecesMoved,
   type WeaponPass,
@@ -14,11 +15,13 @@ import {
 } from '../../../shared/poe2/live/own-pieces'
 import type { Held } from '../../../shared/poe2/live/own-places'
 import {
+  bareKept,
   changed,
   changedSince,
   countOf,
   lastOf,
   isPileByBuild,
+  joined,
   NO_PILE,
   NOBODY,
   NOTHING,
@@ -30,6 +33,8 @@ import {
   takenBack,
   timed,
   VERSION,
+  withBare,
+  withoutPlaces,
   withoutPiece,
   wornWith,
   type Kept,
@@ -85,7 +90,7 @@ export function ownPieces(
   function change(to: (piles: Kept['piles']) => Kept['piles']): Promise<void> {
     const next = work.then(async () => {
       const before = await now()
-      const wanted: Kept = { version: VERSION, piles: to(before.piles) }
+      const wanted: Kept = { version: VERSION, piles: withBare(before.piles, to(before.piles)) }
       if (wanted.piles === before.piles) {
         return
       }
@@ -212,10 +217,10 @@ export function ownPieces(
     passWeapons: async (passes: readonly WeaponPass[]): Promise<boolean> =>
       (await putFor(mine(), (from) => passed(from, passes))) !== null,
     takeOff: (slots: readonly OwnPlace[]): Promise<void> =>
-      changeMine((from) => {
-        const rest = Object.entries(from.now).filter(([slot]) => !slots.some((one) => one === slot))
-        return rest.length === countOf(from) ? from : changed(from, Object.fromEntries(rest))
-      }),
+      changeMine((from) => withoutPlaces(from, slots)),
+    /** They wear nothing there. A piece the app knows there stays. */
+    sayBare: (slots: readonly OwnSlot[]): Promise<void> =>
+      changeMine((from) => ({ ...from, bare: [...(from.bare ?? []), ...slots] })),
     async undo(): Promise<void> {
       const id = mine()
       const all = forgotten
@@ -260,7 +265,7 @@ export function ownPieces(
         }
         const its = piles[pileOf(to)] ?? NO_PILE
         const gave = { from, texts: loose.now }
-        return { ...left, [pileOf(to)]: changed(its, wornWith(loose.now, its.now), gave, loose) }
+        return { ...left, [pileOf(to)]: joined(its, loose, gave) }
       }),
     /** The game now tells of the character the person had only a build for. True when it had pieces. */
     async adopt(character: string, build: string): Promise<boolean> {
@@ -278,7 +283,7 @@ export function ownPieces(
         return {
           ...piles,
           [from]: changed(loose, {}),
-          [pileOf(character)]: changed(its, wornWith(loose.now, its.now), gave, loose)
+          [pileOf(character)]: joined(its, loose, gave)
         }
       })
       return true
@@ -289,7 +294,7 @@ export function ownPieces(
         const its = piles[pileOf(ownerOfBuild(from))]
         const id = pileOf(ownerOfBuild(to))
         return its && !piles[id] && countOf(its) > 0
-          ? { ...piles, [id]: changed(NO_PILE, its.now, undefined, its) }
+          ? { ...piles, [id]: bareKept(changed(NO_PILE, its.now, undefined, its), its) }
           : piles
       }),
     move: ({ from, to, slot }: PiecesMoved): Promise<void> =>

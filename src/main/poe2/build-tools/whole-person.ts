@@ -9,6 +9,7 @@ import { buildHasSets } from '../../../shared/poe2/live/weapon-sets'
 import { treePointsOf } from '../live/said-count'
 import { withSets } from '../live/set-costs'
 import type { OwnCharacter } from '../live/own-numbers'
+import { NO_REWARDS_KNOWN } from '../../../shared/poe2/leveling/person-rewards'
 import { ownOnlyXml, progressAt } from '../live/own-only-xml'
 import { steppedXml } from '../swap/step-xml'
 import { plainItemText } from '../swap/swap-plan'
@@ -27,6 +28,9 @@ export type WholePerson = {
   readonly xml: string
   readonly build: Poe2Build
   readonly isPenaltyUnknown: boolean
+  readonly knowsSpirit: boolean
+  /** The most Spirit the bonuses nobody knows they took could give. */
+  readonly spiritLeft: number
   readonly notes: readonly string[]
 }
 
@@ -61,6 +65,7 @@ export function wholePerson(
   const items = onBody(own.pieces).map(({ slot, text }) => ({ slot, raw: plainItemText(text) }))
   const xml = steppedXml(levelled, UNCHANGED_PLAN, { items, weaponSet: 1 }, [], null)
   const isBetween = progressAt(own.level) === 'unknown'
+  const { has, left } = own.rewards ?? NO_REWARDS_KNOWN
   const isKnown = own.penalty !== null && own.penalty !== undefined
   const places = onBody(own.pieces).map(({ slot }) => slot)
   const jewels = jewelsOf(own.pieces).length
@@ -68,16 +73,21 @@ export function wholePerson(
     xml,
     build: parsePob2Xml(xml, saved.build.source),
     isPenaltyUnknown: isBetween && !isKnown,
+    knowsSpirit: !left.spirit,
+    spiritLeft: left.spirit ?? 0,
     notes: [
       `Of the player: level ${own.level}, ${buildHasSets(saved.build) ? treePointsOf(own, withSets(own.points, saved.build, own.level, own.enteredAt)) : own.taken.length} passive points and the items kept in ${places.join(', ')}. Every other place counts as empty. ${jewels > 0 ? `Jewels of theirs counted: ${jewels}.` : 'No jewel is counted: they told of none.'}`,
       withSkills
         ? `The skills are those of the build "${plainName(buildName)}" their level allows, not necessarily theirs.`
         : 'The skills of their build would need more Spirit than they have, so no skill is counted.',
       ...(isBetween && isKnown
-        ? [
-            `By the game's log their elemental resistances lose ${own.penalty} where they are. No reward of the campaign is counted, so the real ones may be a little higher.`
-          ]
+        ? [`By the game's log their elemental resistances lose ${own.penalty} where they are.`]
         : []),
+      `Bonuses of the campaign counted, those the app knows they took: ${has.length}.${
+        Object.keys(left).length > 0
+          ? ' Whether they took the others is not known: the real resistances, attributes and Spirit may be a little higher, so say to check in the game before calling any of those short.'
+          : ''
+      }`,
       ...(withoutAscendancy ? ['The points of their ascendancy are not counted.'] : [])
     ]
   }

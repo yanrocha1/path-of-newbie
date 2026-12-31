@@ -221,6 +221,7 @@ export function atlasDetails(told: string): readonly string[] {
       : []),
     '- Everybody fills the main tree: only its order matters, and options change for free (never Effectiveness early on). The mechanic is a choice: ten points in one beat two in five.',
     `- The player's goal comes first. The build only rules out what it cannot take, by defence, then clear speed; boss damage counts only for a boss goal. Ask one question only if it changes the route; when they leave it to you, ask nothing and say why.`,
+    '- The Atlas masters (mestres: Hilda, Doryani, Jado) are not in the data: look them up with find_atlas_points before you speak of their options.',
     '- What pays most is opinion of guides: say so and whose, and promise no amount.',
     '- Answer in two short sentences: the app shows the card. With "totalPointsNotInformed" nobody knows the total of that tree.',
     `<atlas-data>${told}</atlas-data>`

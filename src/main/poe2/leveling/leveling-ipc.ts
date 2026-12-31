@@ -20,7 +20,11 @@ const LONGEST_NAME = 100
  *  bonus or one of two words: never a place, a reward or a text. */
 export function registerPoe2Leveling(
   store: Poe2BuildStore,
-  live: { readonly desk: Pick<LiveDesk, 'state'>; readonly onState: (listener: () => void) => void }
+  live: {
+    readonly desk: Pick<LiveDesk, 'state'>
+    readonly onState: (listener: () => void) => void
+    readonly bonusesMarked: () => void
+  }
 ): LevelingDesk {
   const { pobRoot, treesDir } = getPobEngineResourcePaths()
   const trees = new CompactTreeReader(treesDir)
@@ -47,7 +51,10 @@ export function registerPoe2Leveling(
     tree: (version) => trees.read(version),
     person,
     owner,
-    changed
+    changed: () => {
+      changed()
+      live.bonusesMarked()
+    }
   })
 
   store.subscribe(changed)
@@ -57,6 +64,11 @@ export function registerPoe2Leveling(
     const now = `${nameOf(whose)} ${whose.asked?.isOver ?? ''} ${personKey(await person())}`
     if (now !== lastPerson) {
       lastPerson = now
+      await desk
+        .nameMarks()
+        .catch((error: NodeJS.ErrnoException) =>
+          console.error('[poe2] the marks were not given to who plays', error.code ?? error.name)
+        )
       changed()
     }
   }
@@ -88,7 +100,7 @@ export function registerPoe2Leveling(
       : refused()
   )
   handle(POE2_LEVELING_CHANNELS.tookAll, async (all) =>
-    typeof all === 'boolean' ? withoutPlaces(() => desk.tookAll(all)) : refused()
+    all === null || typeof all === 'boolean' ? withoutPlaces(() => desk.tookAll(all)) : refused()
   )
   handle(POE2_LEVELING_CHANNELS.useOwn, async (own) =>
     typeof own === 'boolean' ? withoutPlaces(() => desk.useOwn(own)) : refused()

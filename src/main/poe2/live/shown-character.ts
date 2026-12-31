@@ -7,6 +7,7 @@ import {
   penaltyOfArea,
   whereOf
 } from '../../../shared/poe2/leveling'
+import type { PointClues } from '../../../shared/poe2/leveling/points-purse'
 import type { LiveOption, LiveState } from '../../../shared/poe2/live'
 import { buildHasSets, MOST_SLOTS } from '../../../shared/poe2/live/weapon-sets'
 import { mostEverAt, mostShownAt } from '../../../shared/poe2/live/level-points'
@@ -17,7 +18,13 @@ import { isoOf, optionOf, questionOf } from './log-events'
 import type { WhoPlays } from './own-pieces'
 import { ownerOfBuild } from './piece-piles'
 import type { PassivePoints } from './passive-points'
-import { actBySigns, isPointReward, pointsBySigns, trialsBySigns } from './point-rewards'
+import {
+  actBySigns,
+  isPointReward,
+  pointsBySigns,
+  trialsBySigns,
+  visitsBySigns
+} from './point-rewards'
 import type { Rebuilt, RebuiltCharacter } from './rebuilt'
 import { roomsOf } from './rooms-of-sets'
 import { countNow, treePointsOf } from './said-count'
@@ -60,16 +67,26 @@ export function toldPoints(
     : null
 }
 
+/** The same of any of them, in play or not. */
+export function toldCampaign(
+  now: Rebuilt | null,
+  signs: LiveMemory['signs'],
+  character: string
+): LiveState['campaign'] {
+  const one = now?.characters.find(({ key }) => key === character)
+  return now && one ? campaignOf(now, one, signs) : undefined
+}
+
 /** How far the character got, with the rewards by our own ids: the game's have names in them. */
 function campaignOf(
   { reached, lostPlaces }: Rebuilt,
   { key, missing }: RebuiltCharacter,
-  isWhole: boolean
+  known: LiveMemory['signs']
 ): LiveState['campaign'] {
   const found = reached.get(key)
   const signs = found?.signs ?? []
   const trials = trialsBySigns(signs)
-  const isCut = missing !== null || !isWhole
+  const isCut = missing !== null || known?.isWhole === false
   const { taken: points, absent } = pointsBySigns(signs, {
     isCut,
     act: found?.act ?? null,
@@ -92,6 +109,27 @@ function campaignOf(
       ...(trials > 0 && { trials })
     }
   )
+}
+
+/** What may have brought points the log does not tell of, or left some to spend. */
+function cluesOf(
+  now: Rebuilt,
+  { key, fell, missing }: RebuiltCharacter,
+  known: LiveMemory['signs']
+): PointClues {
+  const found = now.reached.get(key)
+  const signs = found?.signs ?? []
+  const here = known?.area ?? null
+  // Until it is told who is played, that place may be of another: only one of theirs counts.
+  const isTheirs = signs.findLast(({ is }) => is === 'place')?.area === here
+  const at = { area: now.isToldNow || isTheirs ? here : null, lost: now.lostPlaces }
+  const isCut = missing !== null || known?.isWhole === false
+  const { going } = pointsBySigns(signs, { ...at, isCut, act: found?.act ?? null })
+  return {
+    been: visitsBySigns(signs, at),
+    ...(going.length > 0 && { going }),
+    ...(fell && { fell })
+  }
 }
 
 /** What was marked by hand went in nobody knows when. */
@@ -151,7 +189,7 @@ export function shownPart(
   const points = withSets(every, build, level, current.enteredAt)
   const said = countNow(current, counts?.[current.key], points)
   const taken = takenNow(current, points, build, said)
-  const campaign = campaignOf(now, current, signs?.isWhole ?? true)
+  const campaign = campaignOf(now, current, signs)
   const rooms = roomsOf(current, kept?.[current.key])
   const setPlaces = placesRead(now, current)
   const entered = build && buildHasSets(build) && taken ? enteredOf(current, taken) : undefined
@@ -171,6 +209,7 @@ export function shownPart(
     },
     className,
     ...(campaign && { campaign }),
+    clues: cluesOf(now, current, signs),
     missing: isTooMany ? 'middle' : missing,
     question: doubt && questionOf(doubt),
     characters: optionsOf(now),

@@ -3,14 +3,18 @@
  *
  * Source: the `data` folder of https://github.com/repoe-fork/poe2 (served at repoe-fork.github.io/poe2).
  *   git clone --depth 1 --filter=blob:none --no-checkout https://github.com/repoe-fork/poe2 <folder>
- *   git -C <folder> checkout HEAD -- data/passive_skill_trees data/Portuguese/passive_skill_trees version.txt
- *   node config/scripts/poe2/generate-atlas.mjs <folder>
+ *   git -C <folder> checkout HEAD -- data/passive_skill_trees data/Portuguese/passive_skill_trees \
+ *     data/stat_translations data/Portuguese/stat_translations \
+ *     data/keywords.json data/Portuguese/keywords.json version.txt
+ *   node config/scripts/poe2/generate-atlas.mjs <folder>             (--masters: only the three masters)
  * What each choice point offers is not in that folder: it comes from atlas-options/options.json.
+ * The names of the options of the three masters are not either: atlas-options/masters.json.
  */
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import { withOptions } from './atlas-options/join-options.mjs'
 import { linesOf, mark, plain, tells } from './atlas-options/game-texts.mjs'
+import { writeMasters } from './atlas-options/write-masters.mjs'
 
 const OUT = path.resolve(import.meta.dirname, '../../../resources/poe2-atlas')
 const LANGUAGES = { en: 'data', 'pt-BR': 'data/Portuguese' }
@@ -172,5 +176,8 @@ function write(language) {
   )
 }
 
-mkdirSync(OUT, { recursive: true })
-Object.keys(LANGUAGES).forEach(write)
+if (!process.argv.includes('--masters')) {
+  mkdirSync(OUT, { recursive: true })
+  Object.keys(LANGUAGES).forEach(write)
+}
+writeMasters(read, LANGUAGES)

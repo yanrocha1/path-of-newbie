@@ -37,7 +37,7 @@ it('says once that an attribute is missing, and counts the losses it leaves out'
   expect(screen.getByText('Faltam 12 de Inteligência')).toBeTruthy()
   expect(screen.queryByText(/Sem isso/)).toBeNull()
   expect(screen.getByText('No lugar de Old Loop.')).toBeTruthy()
-  expect(screen.queryByText('Resistência a gelo')).toBeNull()
+  expect(screen.queryByText('Resistência a dano de frio')).toBeNull()
   expect(screen.getByText('E mais 2 coisas pioram.').closest('footer')).not.toBeNull()
 })
 

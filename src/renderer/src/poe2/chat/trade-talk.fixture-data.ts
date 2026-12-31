@@ -24,7 +24,7 @@ const WORDS: Record<Poe2Language, Record<'asked' | 'found' | 'wait', string>> = 
     asked: 'Tenho 1 divine. Acha um anel melhor que o meu?',
     found:
       'O **Pretend Loop** é o melhor: 84 de vida, e o seu tem 41. Aperte o botão e, no site, viaje até o esconderijo de quem vende.',
-    wait: 'O site de trocas pediu uma pausa de uns 12 minutos, então não consegui escolher um anel só. Enquanto isso, o botão abre a **busca** pronta, com vida e resistência a gelo.'
+    wait: 'O site de trocas pediu uma pausa de uns 12 minutos, então não consegui escolher um anel só. Enquanto isso, o botão abre a **busca** pronta, com vida e resistência a dano de frio.'
   },
   en: {
     asked: 'I have 1 divine. Can you find a better ring than mine?',

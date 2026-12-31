@@ -131,10 +131,12 @@ export const enLive: Record<keyof typeof ptLive, string> = {
   livePiecesSome: 'Counting your level, your points and {n} items of yours.',
   liveSeeInGame: 'Resistances and Spirit: check in the game.',
   liveSeeResistances: 'Resistances: check in the game.',
+  liveMayBeHigher:
+    'Resistances and Spirit may be higher in the game: in Leveling, mark the campaign bonuses you already took.',
   liveCountsSome:
-    'Of the build’s skills, only those your level allows. The campaign’s rewards are left out.',
+    'Of the build’s skills, only those your level allows. Of the campaign’s bonuses, only those the app knows you took.',
   liveCountsAll:
-    'Of the build’s skills, only those your level allows. With the campaign’s rewards.',
+    'Of the build’s skills, only those your level allows. With your bonuses from the campaign.',
   liveNeedsPieces: 'Your numbers show with your items. In the game, copy each one with Ctrl+C.',
   liveUnread: 'The app does not know your item in: {places}. It is left out.',
   liveJewelWhole: 'One of your jewels is left out: I do not know its type.',

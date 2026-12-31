@@ -3,7 +3,8 @@ import { REWARD_NODES } from './campaign-table'
 import type { ActPoints } from './guide-acts'
 import { costIn, type TreeStage } from './guide-points'
 import { ENDGAME_ACT } from './leveling-types'
-import { purseOf, type BonusesKnown } from './points-purse'
+import { comingLeft, spreadOver, type Step, type Stretch } from './points-coming'
+import { purseOf, type BonusesKnown, type PointClues } from './points-purse'
 
 export type PointsLeft = Pick<ActPoints, 'take' | 'back' | 'moves' | 'level'> & {
   /** The game shows all of it done. */
@@ -18,6 +19,8 @@ export type PointsLeft = Pick<ActPoints, 'take' | 'back' | 'moves' | 'level'> & 
   readonly lacks?: string
   /** Nobody knows whether the person has it: they do if they took a bonus nobody told of. */
   readonly isMaybe?: true
+  /** What is known of the bonuses of the campaign: a no to that point holds until this changes. */
+  readonly knows?: string
   /** Points of its tree the person has once it is done. */
   readonly upTo?: number
   /** What of it only the next levels give, and the level that has given all of it. */
@@ -28,15 +31,12 @@ export type PointsOfPerson = {
   readonly taken: ReadonlySet<number> | null
   readonly level: number | null
   readonly bonuses?: BonusesKnown
+  readonly clues?: PointClues
   /** One nobody spends a point of the levels on. */
   readonly isFree?: (point: number) => boolean
 }
 
 const NOT_KNOWN: BonusesKnown = { told: new Set(), absent: new Set() }
-
-type Step = ActPoints & { readonly asks: NonNullable<ActPoints['asks']> }
-/** One tree that only grows, from one change to the next. */
-type Stretch = { readonly turn: Step | null; readonly steps: readonly Step[] }
 
 function stretchesOf(all: readonly ActPoints[]): readonly Stretch[] {
   const steps = all.filter((one): one is Step => one.asks !== undefined)
@@ -94,7 +94,7 @@ function placeOf(
  *  the person has, for what another one already asks, nor now for what no level gave yet. */
 export function pointsLeft(
   all: readonly ActPoints[],
-  { taken, level, bonuses = NOT_KNOWN, isFree = () => false }: PointsOfPerson
+  { taken, level, bonuses = NOT_KNOWN, clues, isFree = () => false }: PointsOfPerson
 ): ReadonlyMap<ActPoints, PointsLeft> {
   const left = new Map<ActPoints, PointsLeft>()
   const stretches = stretchesOf(all)
@@ -125,7 +125,7 @@ export function pointsLeft(
   const back = old ? costIn(old, extra) : 0
   const spent = has + costIn(old ?? tree, others)
   /** What they can still put in by this level, with all that the change gives back. */
-  const purse = purseOf(bonuses, level, spent)
+  const purse = purseOf(bonuses, level, spent, clues)
   const mayTake = (by: number): number => Math.max(back, purse.by(by) - spent + back)
   const free = Math.min(missing, level === null ? Infinity : mayTake(level))
   const stay = turn?.turn?.moved.filter((id) => held.has(id)).length ?? 0
@@ -135,8 +135,11 @@ export function pointsLeft(
 
   const isIdle = level !== null && missing > 0 && free + back + moves === 0
   const hoped = Math.min(missing, purse.whole - spent)
-  const lacks = isIdle && hoped > 0 ? purse.lacking : undefined
-  const isMaybe = isIdle && lacks === undefined && purse.most > spent
+  // A bonus that surely lacks says nothing of the others: each one counts by itself.
+  const isMaybe = isIdle && purse.most > spent
+  const lacks = isIdle && !isMaybe && hoped > 0 ? purse.lacking : undefined
+  // Nobody is asked again and again for a point they may not have.
+  const knows = isMaybe ? purse.knows : undefined
   const take = lacks !== undefined ? hoped : isMaybe ? 1 : free
 
   const isMet = ({ asks }: Step): boolean => asks.upTo <= heldIn(asks.tree)
@@ -169,15 +172,10 @@ export function pointsLeft(
     if (level === null) {
       return undefined
     }
-    const wanted = Math.min(upTo - has - asked, mayTake(end) - asked)
-    let when = level + 1
-    while (when < end && mayTake(when) - asked < wanted) {
-      when += 1
-    }
-    return wanted > 0 && when <= end
-      ? { take: wanted, level: when, upTo: has + asked + wanted }
-      : undefined
+    const rest = spreadOver(upTo - has - asked, level + 1, end, (when) => mayTake(when) - asked)
+    return rest && rest.level <= end ? { ...rest, upTo: has + asked + rest.take } : undefined
   }
+  const nextTurn = stretches[at + 1]?.turn
   now.steps.forEach((one, place) => {
     const isDue = place <= from
     const { asks } = one
@@ -202,46 +200,51 @@ export function pointsLeft(
         ...(isHost && { upTo: has + take }),
         ...(isHost && lacks !== undefined && { lacks }),
         ...(isHost && isMaybe && { isMaybe }),
+        ...(isHost && knows !== undefined && { knows }),
         ...(told && { rest: told })
       })
       return
     }
     const by = one.level ?? LAST_LEVEL
     const wanted = Math.max(0, asks.upTo - heldIn(asks.tree) - asked)
-    // In the maps a stage is a goal by itself.
-    const more =
-      actOf(by) === ENDGAME_ACT ? wanted : Math.min(wanted, Math.max(0, mayTake(by) - asked))
+    const more = level === null ? wanted : Math.min(wanted, Math.max(0, mayTake(by) - asked))
     asked += more
+    // In the maps a stage is a goal by itself: what its first level does not give comes after it.
+    const following = now.steps[place + 1]
+    const rest =
+      level !== null && actOf(by) === ENDGAME_ACT && following?.asks.tree !== asks.tree
+        ? spreadOver(
+            wanted - more,
+            by,
+            (following?.level ?? nextTurn?.level ?? LAST_LEVEL + 1) - 1,
+            (when) => mayTake(when) - asked
+          )
+        : undefined
+    const upTo = heldIn(asks.tree) + asked + (rest?.take ?? 0)
+    asked += rest?.take ?? 0
     left.set(one, {
       take: more,
       back: 0,
       moves: 0,
       level: one.level,
       isSeen: wanted === 0 && isMet(one),
-      isPast: more === 0 && !isMet(one),
+      isPast: more === 0 && !rest && !isMet(one),
       isNow: false,
-      isSure: false
+      isSure: false,
+      ...(rest && { rest: { ...rest, upTo } })
     })
   })
 
-  stretches.slice(at + 1).forEach(({ steps }) => {
-    let coming = 0
-    steps.forEach((one) => {
-      const more = Math.max(0, Math.min(one.take, one.asks.upTo - heldIn(one.asks.tree) - coming))
-      coming += more
-      const { back: gives, moves: goes = 0, level: when } = one
-      const isEmpty = more + gives + goes === 0
-      left.set(one, {
-        take: more,
-        back: gives,
-        moves: goes,
-        level: when,
-        isSeen: isEmpty,
-        isPast: false,
-        isNow: false,
-        isSure: false
-      })
-    })
-  })
+  const isBack = back > 0
+  const afterNow = new Set(isBack ? [...held].filter((id) => !extra.includes(id)) : held)
+  comingLeft({
+    stretches: stretches.slice(at + 1),
+    before: new Set([...before, ...now.steps.flatMap(({ asks }) => [...asks.tree.has])]),
+    tree: now.steps.at(-1)!.asks.tree,
+    held: afterNow,
+    asked,
+    level,
+    most: (when) => purse.by(when) - spent + back
+  }).forEach((one, step) => left.set(step, one))
   return left
 }

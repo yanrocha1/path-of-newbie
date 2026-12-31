@@ -3,6 +3,7 @@ import { headOfItem, isItemText, isUnidentified, sameItem } from '../../../share
 import {
   canHoldTogether,
   isJewelSlot,
+  isOwnSlot,
   placesFor,
   placesIn,
   type JewelSlot,
@@ -23,6 +24,8 @@ export type Pile = {
   readonly now: Texts
   /** Missing in what comes from before this was kept; an older version leaves it out. */
   readonly said?: Said
+  /** Places the person said to be empty. */
+  readonly bare?: readonly OwnSlot[]
   /** What was worn before each change, the last one first. */
   readonly before: readonly {
     readonly texts: Texts
@@ -87,10 +90,13 @@ function readSaid(raw: unknown): { said?: Said } {
 }
 
 function readPile(raw: unknown): Pile {
-  const { now, said, before }: Record<string, unknown> = isRecord(raw) ? raw : {}
+  const { now, said, bare, before }: Record<string, unknown> = isRecord(raw) ? raw : {}
+  const texts = readTexts(now)
+  const empty = (Array.isArray(bare) ? bare : []).filter(isOwnSlot)
   return {
-    now: readTexts(now),
+    now: texts,
     ...readSaid(said),
+    ...(empty.length > 0 && { bare: empty }),
     before: (Array.isArray(before) ? before : [])
       .filter(isRecord)
       .map(({ texts, said: of, at, gave }) => ({
@@ -181,6 +187,25 @@ export function wornWith(before: Texts, put: Texts): Texts {
 }
 
 export const countOf = ({ now }: Pile): number => Object.keys(now).length
+
+/** What was said to be empty stays so until something is put there, or everything is forgotten.
+ *  `from`: also of a pile whose pieces came along. */
+export function bareKept(pile: Pile, ...from: readonly (Pile | undefined)[]): Pile {
+  const { bare: said, ...rest } = pile
+  const before = countOf(pile) > 0 ? from.flatMap((one) => one?.bare ?? []) : []
+  const bare = [...new Set(said ?? before)].filter((slot) => pile.now[slot] === undefined)
+  return bare.length > 0 ? { ...rest, bare } : rest
+}
+
+export const withBare = (was: Kept['piles'], now: Kept['piles']): Kept['piles'] =>
+  now === was
+    ? was
+    : Object.fromEntries(
+        Object.entries(now).map(([id, pile]) => [
+          id,
+          pile === was[id] ? pile : bareKept(pile, was[id])
+        ])
+      )
 
 export const heldIn = ({ now }: Pile): Held =>
   Object.fromEntries(placesIn(now).map((slot) => [slot, headOfItem(now[slot]!).kind]))
@@ -283,4 +308,13 @@ export function withoutPiece({ now, before }: Pile, slot: OwnPlace): Texts {
     !mayHaveMore(last) &&
     jewelsLike(rest, last).length > 0
   return last === undefined || isElsewhere ? rest : wornWith(rest, { [slot]: last })
+}
+
+/** One pile with the pieces of nobody yet: its own ones stay where both have something. */
+export const joined = (its: Pile, loose: Pile, gave: Pile['before'][number]['gave']): Pile =>
+  bareKept(changed(its, wornWith(loose.now, its.now), gave, loose), its, loose)
+
+export function withoutPlaces(pile: Pile, slots: readonly OwnPlace[]): Pile {
+  const rest = Object.entries(pile.now).filter(([slot]) => !slots.some((one) => one === slot))
+  return rest.length === countOf(pile) ? pile : changed(pile, Object.fromEntries(rest))
 }

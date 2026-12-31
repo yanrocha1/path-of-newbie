@@ -21,6 +21,7 @@ import {
   POE2_LEVELING_AI_FILE,
   POE2_LEVELING_FILE
 } from '../leveling/leveling-files'
+import { POE2_IMPROVE_FILE } from '../improve/improve-shelf'
 import { POE2_PLANS_FILE } from '../plan/plan-shelf'
 import { POE2_SHOPPING_FILE } from '../shopping/shopping-shelf'
 import { POE2_SWAPS_FILE } from '../swap/swap-history'
@@ -45,6 +46,7 @@ export const PART_OF: Readonly<Record<string, SavedPart>> = {
   [POE2_BUILD_STORAGE_FILE]: 'build',
   [POE2_SWAPS_FILE]: 'build',
   [POE2_PLANS_FILE]: 'build',
+  [POE2_IMPROVE_FILE]: 'build',
   [POE2_SHOPPING_FILE]: 'build',
   [POE2_LEVELING_FILE]: 'build',
   [POE2_LEVELING_AI_FILE]: 'build',
@@ -73,6 +75,7 @@ export const OF_ONE_BUILD: readonly string[] = [
   POE2_BUILD_STORAGE_FILE,
   POE2_SWAPS_FILE,
   POE2_PLANS_FILE,
+  POE2_IMPROVE_FILE,
   POE2_SHOPPING_FILE,
   POE2_LEVELING_FILE,
   POE2_LEVELING_AI_FILE,

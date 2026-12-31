@@ -8,6 +8,7 @@ import {
   POE2_LEVELING_AI_FILE,
   POE2_LEVELING_FILE
 } from '../leveling/leveling-files'
+import { POE2_IMPROVE_FILE } from '../improve/improve-shelf'
 import { POE2_PLANS_FILE } from '../plan/plan-shelf'
 import { POE2_SHOPPING_FILE } from '../shopping/shopping-shelf'
 import { POE2_SWAPS_FILE } from '../swap/swap-history'
@@ -31,6 +32,7 @@ const CHECKS: Readonly<Record<string, Check>> = {
   [POE2_BUILD_STORAGE_FILE]: isPoe2Build,
   [POE2_SWAPS_FILE]: Array.isArray,
   [POE2_PLANS_FILE]: Array.isArray,
+  [POE2_IMPROVE_FILE]: ofVersion(1),
   [POE2_SHOPPING_FILE]: ofVersion(1),
   [POE2_LEVELING_FILE]: ofVersion(1),
   [POE2_LEVELING_AI_FILE]: ofVersion(1),

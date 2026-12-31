@@ -38,7 +38,7 @@ export const EXAMPLE_ITEMS = {
     'Oracular_Focus',
     text('+68 de escudo', '+68 shield'),
     text('+68 de escudo de energia máximo', '+68 maximum energy shield'),
-    text('+18% de resistência a fogo', '+18% fire resistance'),
+    text('+18% de resistência a dano de fogo', '+18% fire resistance'),
     text('+15 de inteligência', '+15 intelligence')
   ),
   helmet: item(
@@ -47,7 +47,7 @@ export const EXAMPLE_ITEMS = {
     'Magus_Tiara',
     text('+62 de escudo', '+62 shield'),
     text('+62 de escudo de energia máximo', '+62 maximum energy shield'),
-    text('+22% de resistência a raio', '+22% lightning resistance'),
+    text('+22% de resistência a dano elétrico', '+22% lightning resistance'),
     text('+35 de mana máxima', '+35 maximum mana')
   ),
   vileRobe: item(
@@ -55,7 +55,7 @@ export const EXAMPLE_ITEMS = {
     'Vile Robe',
     'Vile_Robe',
     text('+24% de fogo', '+24% fire'),
-    text('+24% de resistência a fogo', '+24% fire resistance'),
+    text('+24% de resistência a dano de fogo', '+24% fire resistance'),
     text('+18 de escudo de energia máximo', '+18 maximum energy shield'),
     text('+15% de escudo de energia', '+15% energy shield')
   ),
@@ -65,7 +65,7 @@ export const EXAMPLE_ITEMS = {
     'Adorned_Gloves',
     text('+48 de vida', '+48 life'),
     text('+48 de vida máxima', '+48 maximum life'),
-    text('+18% de resistência a gelo', '+18% cold resistance')
+    text('+18% de resistência a dano de frio', '+18% cold resistance')
   ),
   boots: item(
     text('Botas', 'Boots'),
@@ -74,7 +74,7 @@ export const EXAMPLE_ITEMS = {
     text('+25% de movimento', '+25% movement'),
     text('+25% de velocidade de movimento', '+25% movement speed'),
     text('+32 de escudo de energia máximo', '+32 maximum energy shield'),
-    text('+17% de resistência a fogo', '+17% fire resistance')
+    text('+17% de resistência a dano de fogo', '+17% fire resistance')
   ),
   belt: item(
     text('Cinto', 'Belt'),
@@ -94,14 +94,14 @@ export const EXAMPLE_ITEMS = {
     text('+10 de Spirit', '+10 Spirit'),
     text('+15 de inteligência', '+15 intelligence'),
     text('+36 de mana máxima', '+36 maximum mana'),
-    text('+18% de resistência a caos', '+18% chaos resistance')
+    text('+18% de resistência a dano de caos', '+18% chaos resistance')
   ),
   ring1: item(
     RING,
     'Sapphire Ring',
     'Sapphire_Ring',
-    text('+20% de gelo', '+20% cold'),
-    text('+20% de resistência a gelo', '+20% cold resistance'),
+    text('+20% de frio', '+20% cold'),
+    text('+20% de resistência a dano de frio', '+20% cold resistance'),
     text('+45 de mana máxima', '+45 maximum mana'),
     text('+24 de vida máxima', '+24 maximum life')
   ),
@@ -109,9 +109,9 @@ export const EXAMPLE_ITEMS = {
     text('Anel 2', 'Ring 2'),
     'Sapphire Ring',
     'Sapphire_Ring',
-    text('+24% de raio', '+24% lightning'),
-    text('+22% de resistência a gelo', '+22% cold resistance'),
-    text('+24% de resistência a raio', '+24% lightning resistance'),
+    text('+24% elétrico', '+24% lightning'),
+    text('+22% de resistência a dano de frio', '+22% cold resistance'),
+    text('+24% de resistência a dano elétrico', '+24% lightning resistance'),
     text('+16 de destreza', '+16 dexterity')
   ),
   lifeFlask: item(
@@ -154,7 +154,7 @@ export const EXAMPLE_ITEMS = {
     'Altar Robe',
     'Altar_Robe',
     text('+12% de fogo', '+12% fire'),
-    text('+12% de resistência a fogo', '+12% fire resistance'),
+    text('+12% de resistência a dano de fogo', '+12% fire resistance'),
     text('+88 de escudo de energia máximo', '+88 maximum energy shield'),
     text('+91% de escudo de energia', '+91% energy shield')
   ),
@@ -163,9 +163,9 @@ export const EXAMPLE_ITEMS = {
     'Amethyst Ring',
     'Amethyst_Ring',
     text('+28% de caos', '+28% chaos'),
-    text('+10% de resistência a caos', '+10% chaos resistance'),
-    text('+18% de resistência a caos', '+18% chaos resistance'),
-    text('+14% de resistência a gelo', '+14% cold resistance'),
+    text('+10% de resistência a dano de caos', '+10% chaos resistance'),
+    text('+18% de resistência a dano de caos', '+18% chaos resistance'),
+    text('+14% de resistência a dano de frio', '+14% cold resistance'),
     text('+45 de mana máxima', '+45 maximum mana'),
     text('+24 de vida máxima', '+24 maximum life')
   )

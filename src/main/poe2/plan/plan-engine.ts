@@ -2,12 +2,15 @@ import {
   UNCHANGED_PLAN,
   type Poe2BuildPlan,
   type Poe2OptimizedBuild,
+  type Poe2OptimizeOptions,
   type Poe2PhaseReading,
   type Poe2PhaseSelection,
   type Poe2PlanStep
 } from '../../../shared/poe2/engine'
+import type { Poe2TreeVersion } from '../../../shared/poe2/build'
 import type { PlanSuggestion } from '../../../shared/poe2/plan'
 import type { SwapRefusal } from '../../../shared/poe2/swap'
+import type { Poe2CompactTree } from '../../../shared/poe2/tree'
 import { mapErrorToReason } from '../engine/pob-engine-guard'
 import { asList, asRec } from '../engine/pob-engine-upgrade-values'
 import { measurePlans, numbersWith, type SendToEngine } from '../engine/pob-engine-readings'
@@ -37,17 +40,22 @@ export type NumbersOfPlans = {
   readonly mainGroup: number | null
 }
 
+/** What only the app itself says of a search: never the AI. */
+export type PlanWanted = PlanSuggestion & Pick<Poe2OptimizeOptions, 'sparePoints' | 'extraSeconds'>
+
 /** All a plan needs from the engine; the tests give a pretend one. */
 export type PlanEngine = {
   /** The names of the supports that end freezing, shocking and igniting. */
   readonly stoppers: () => Promise<ReadonlySet<string>>
+  /** Null when the app has no tree of that version. */
+  readonly tree: (version: Poe2TreeVersion) => Promise<Poe2CompactTree | null>
   readonly search: (
-    wanted: PlanSuggestion,
+    wanted: PlanWanted,
     signal: AbortSignal
   ) => Promise<Poe2PhaseReading<Poe2OptimizedBuild>>
   readonly split: (
     built: Poe2OptimizedBuild,
-    wanted: PlanSuggestion,
+    wanted: PlanWanted,
     signal: AbortSignal
   ) => Promise<Poe2PhaseReading<readonly Poe2PlanStep[]>>
   /** Every number of the saved build with each plan; the first is of the build as it is. */
@@ -73,7 +81,7 @@ export type PlanEngine = {
 
 type Engine = Parameters<Parameters<PobEngineService['borrow']>[0]>[0]
 
-const optionsOf = ({ goal, anoint }: PlanSuggestion) => ({ goal, anoint })
+const optionsOf = ({ kind: _kind, ...options }: PlanWanted): Poe2OptimizeOptions => options
 
 async function textsOf(
   send: SendToEngine,
@@ -89,7 +97,7 @@ async function textsOf(
 }
 
 export function planEngine(
-  service: Pick<PobEngineService, 'borrow' | 'plans'>,
+  service: Pick<PobEngineService, 'borrow' | 'plans' | 'getTreeData'>,
   readGems: () => Promise<readonly SupportGem[]>
 ): PlanEngine {
   /** Only on the build the plan is for, never on one saved in the meantime. */
@@ -125,6 +133,7 @@ export function planEngine(
   }
   return {
     stoppers: async () => stoppersAmong(await readGems()),
+    tree: (version) => service.getTreeData(version),
     numbers: (savedXml, phase, plans) =>
       borrow(savedXml, (engine) => numbersIn(engine, savedXml, phase, plans)),
     // One loan for both: between two, another build or stage may be loaded.

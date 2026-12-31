@@ -15,11 +15,11 @@ export const TALKS: Record<Poe2Language, Record<string, Talk>> = {
       ]
     },
     monk: {
-      label: 'Resistência a gelo do monge',
+      label: 'Resistência a dano de frio do monge',
       character: 'Invoker · Nível 61',
       said: [
-        ['person', 'Minha resistência a gelo está baixa?'],
-        ['ai', 'Está em 41%. O limite comum é 75%, então vale procurar um anel com gelo.']
+        ['person', 'Minha resistência a dano de frio está baixa?'],
+        ['ai', 'Está em 41%. O limite comum é 75%, então vale procurar um anel que ajude.']
       ]
     },
     older: {
@@ -40,10 +40,10 @@ export const TALKS: Record<Poe2Language, Record<string, Talk>> = {
           'Anotado: **nada de arma de duas mãos**. O plano tem três passos:\n\n1. Trocar o suporte.\n2. Trocar o anel.\n3. Pegar o ponto de mana.'
         ],
         ['person', 'Aceitei o primeiro. E agora?'],
-        ['ai', 'O próximo é o anel: procure vida e resistência a gelo.'],
+        ['ai', 'O próximo é o anel: procure vida e resistência a dano de frio.'],
         ['shortened', ''],
         ['person', 'Qual anel eu procuro?'],
-        ['ai', 'Um com **vida** e **resistência a gelo**. Não precisa ser caro.']
+        ['ai', 'Um com **vida** e **resistência a dano de frio**. Não precisa ser caro.']
       ]
     },
     next: {

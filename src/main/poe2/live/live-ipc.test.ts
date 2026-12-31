@@ -59,7 +59,12 @@ let build: Poe2Build | null
 
 const open = () =>
   registerPoe2Live(
-    { getUserDataDir: () => root, ...storeOf(() => build), subscribe: () => () => {} },
+    {
+      getUserDataDir: () => root,
+      shelf: { folderOf: () => root },
+      ...storeOf(() => build),
+      subscribe: () => () => {}
+    },
     NO_ENGINE
   )
 

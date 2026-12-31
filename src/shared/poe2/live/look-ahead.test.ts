@@ -100,8 +100,11 @@ describe('spirit', () => {
     expect(spiritShortOf(of, 40, 20)).toEqual({
       asked: 100,
       has: 40,
-      off: [{ name: 'Grim Feast', spirit: 60 }]
+      off: [{ name: 'Grim Feast', spirit: 60 }],
+      unsure: false
     })
+    // Ten more may be theirs: only the other fifty are sure.
+    expect(spiritShortOf(of, 40, 20, 10)).toMatchObject({ unsure: false, maybe: 10 })
   })
 })
 

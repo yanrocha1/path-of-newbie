@@ -5,6 +5,7 @@ import {
   bonusStep,
   editsInUse,
   keysOf,
+  NO_POINT,
   type LevelingEdits,
   type LevelingMarks
 } from './leveling-saved'
@@ -150,7 +151,8 @@ export function makePlan(parts: PlanParts): LevelingPlan {
         const { key, level, why, toward = [], turn } = one
         const now = left.get(one)
         // Its mark says nothing of the points that surely come later.
-        const id = idFor(`points/${slug(key)}`, act) + (now?.isMaybe ? '/maybe' : '')
+        const ofStep = idFor(`points/${slug(key)}`, act)
+        const id = now?.knows !== undefined ? `${NO_POINT}${now.knows}` : ofStep
         if (turn) {
           turns.set(id, turn)
         }
@@ -164,7 +166,7 @@ export function makePlan(parts: PlanParts): LevelingPlan {
         }
         // Once done it says what it was.
         const { take, back, moves } = now && !isDone ? now : one
-        if (isOld(id, isDone ? undefined : now?.upTo)) {
+        if (isOld(id, isDone || now?.knows !== undefined ? undefined : now?.upTo)) {
           old.add(id)
         }
         const isMarked = id in marks.steps && !old.has(id)
@@ -203,13 +205,24 @@ export function makePlan(parts: PlanParts): LevelingPlan {
             ...(ahead.length > 0 && own.take > 0 && { toward: ahead.slice(0, MOST_NAMED) })
           }) as const
         const isOver = now !== undefined && !isDone && !isMarked
-        const isHidden = isOver && (now.isPast || (rest !== undefined && !now.isNow))
+        const isHidden =
+          isOver &&
+          (now.isPast || (rest !== undefined && !now.isNow && take + back + (moves ?? 0) === 0))
         const when = isOver ? now.level : level
+        const isSpread = one.isGradual === true && !isDone && take > 1 && !now?.isNow
         return [
           ...(isHidden
             ? []
-            : [stepOf({ take, back, moves, level: when, ...(!isDone && now && pick(now)) }, id)]),
-          ...(rest ? [stepOf({ ...rest, back: 0 }, restId)] : [])
+            : [
+                {
+                  ...stepOf(
+                    { take, back, moves, level: when, ...(!isDone && now && pick(now)) },
+                    id
+                  ),
+                  ...(isSpread && { isSpread })
+                }
+              ]),
+          ...(rest ? [{ ...stepOf({ ...rest, back: 0 }, restId), isSpread: true as const }] : [])
         ]
       })
     ]
@@ -265,6 +278,7 @@ export function makePlan(parts: PlanParts): LevelingPlan {
     isAbsent
   }
   const next = nextOf(known)
+  const spare = all.find(({ id, state }) => can.maybe.has(id) && state === 'later')
   const beside = nextOf(known, (step) => step.kind === 'points' && step.back === 0)
 
   return {
@@ -281,8 +295,10 @@ export function makePlan(parts: PlanParts): LevelingPlan {
     level: person.level,
     next,
     ...(beside !== next && { beside }),
+    ...(spare && { spare: spare.id }),
     unsaid: pointsUnsaid(bonuses),
     ...(asksOfAll(marks, person, bonuses) && { asks: true }),
+    ...(marks.all && marks.all.level === person.level && { saidAll: true }),
     left: behind.map(({ id }) => id),
     earned: earnedOf(all, marks, where.over.is)
   }

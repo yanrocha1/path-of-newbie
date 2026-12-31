@@ -2,6 +2,7 @@
 export const ptAhead = {
   aheadLine: 'No nível {level} você vai precisar de {need} de {what}, tem {has}',
   aheadLineMaybe: 'No nível {level} talvez falte {what}: pede {need}, tem {has}',
+  aheadLineSome: 'No nível {level} vai faltar {what}: pede {need}, e o app contou {has}. {maybe}',
   aheadLent: 'e parte vem da build',
   aheadBuild: 'pela build',
   aheadSome: 'com as peças que você guardou',
@@ -19,6 +20,8 @@ export const ptAhead = {
   spiritAsked: 'Spirit pedido',
   spiritTurnOff: 'Desligue {names} ou consiga mais {n}.',
   spiritGet: 'Consiga mais {n}.',
+  spiritTurnOffSome: 'Comece desligando {names}: faltam de {least} a {n}. {maybe}',
+  spiritGetSome: 'Faltam de {least} a {n}. {maybe}',
   spiritNoFit: 'Não cabe todo o Spirit. {fix}',
   spiritMaybe:
     'Suas skills pedem {asked} de Spirit e o app só contou {has}. Veja no jogo se a campanha já deu o resto.',

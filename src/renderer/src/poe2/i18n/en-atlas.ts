@@ -1,10 +1,12 @@
 import { enAtlasMain } from './en-atlas-main'
+import { enMasters } from './en-masters'
 
 import type { ptAtlas } from './pt-atlas'
 
 /** The Atlas map's texts. The points' names never go here: they are the game's own words. */
 export const enAtlas = {
   ...enAtlasMain,
+  ...enMasters,
   atlasMapLabel: 'Atlas map. Points marked: {n}. Use the arrow keys to move and + or − to zoom.',
   atlasNoPlan: 'No route here yet. Ask for one in the conversation, or make your own on the map.',
   atlasImport: 'Import route',

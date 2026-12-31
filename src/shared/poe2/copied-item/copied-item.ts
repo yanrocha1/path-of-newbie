@@ -147,6 +147,8 @@ export type CopiedResult = {
     | null
   /** Rewards of the campaign the file does not mark could give what is said to be lacking. */
   readonly rewardsMayCover: boolean
+  /** Those rewards are of the person, and not of the file of the build. */
+  readonly rewardsOf?: 'person'
   /** Still in the campaign, and a resistance here already counts what the game takes after it. */
   readonly endPenalty: boolean
   /** The build stood in for something of the person the app does not know: the other pieces, the tree

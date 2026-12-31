@@ -1,9 +1,12 @@
 import {
   END_RESISTANCE_PENALTY,
+  rewardsLeft,
   rewardsMayCover,
+  type RewardedStat,
   type UncountedRewards
 } from '../build/campaign-rewards'
 import type { Poe2CheckUp, Poe2CheckUpFinding } from '../engine/check-up'
+import { whatToTurnOff } from '../live/look-ahead'
 import { isOwnSlot, type OwnSlot } from '../live/own-pieces'
 import type { TradeQuery, TradeStatFilter } from '../trade/trade-link'
 import type { BrokenStep, ImproveAbout, ImproveBuy, ShortResistance } from './index'
@@ -109,7 +112,7 @@ const USUAL_PLACE = { resistance: 'Ring 1', attribute: 'Ring 1', spirit: 'Amulet
 
 export type BrokenSituation = {
   readonly level: number
-  /** Of which numbers the file marks no reward of the campaign. */
+  /** Of which numbers the file marks no reward of the campaign, or what is left to know of a person. */
   readonly uncounted: UncountedRewards
   readonly mainHand: string | null
   /** The app only knows the pieces somebody copied, or that the file has: an empty place may not be. */
@@ -126,6 +129,13 @@ export function brokenSteps(
 ): { readonly steps: readonly BrokenStep[] } & Pick<ImproveAbout, 'unsure' | 'lacks'> {
   const unsure = new Set<ImproveAbout['unsure'][number]>()
   const low: ShortResistance[] = []
+  // Of a person the app knows which bonuses are in doubt, and the engine only whether there is any.
+  const isUnsure = (basis: Poe2CheckUpFinding['basis']): boolean =>
+    basis === 'unsure' && !(typeof uncounted === 'object' && 'left' in uncounted)
+  const maybeOf = (stat: RewardedStat): { maybe?: number } => {
+    const maybe = rewardsLeft(uncounted, stat)
+    return maybe > 0 ? { maybe } : {}
+  }
   // As in the check-up of the build: what the game takes at the end of the campaign is no hole of today.
   const isOfTheEnd = facts.campaign && facts.resistancePenalty === END_RESISTANCE_PENALTY
   for (const one of findings) {
@@ -134,10 +144,10 @@ export function brokenSteps(
     }
     const { element, now, cap } = one
     const enough = facts.campaign ? 0 : cap
-    if (isOfTheEnd || one.basis === 'unsure' || rewardsMayCover(uncounted, element, enough - now)) {
+    if (isOfTheEnd || isUnsure(one.basis) || rewardsMayCover(uncounted, element, enough - now)) {
       unsure.add('resistance')
     } else {
-      low.push({ element, now, cap, enough })
+      low.push({ element, now, cap, enough, ...maybeOf(element) })
     }
   }
   low.sort((a, b) => a.now - a.enough - (b.now - b.enough))
@@ -164,20 +174,27 @@ export function brokenSteps(
           now,
           need,
           ...(by && { by }),
-          buy: usual('attribute', atLeast(ATTRIBUTES[attribute], need - now))
+          ...maybeOf(attribute),
+          buy: usual(
+            'attribute',
+            atLeast(ATTRIBUTES[attribute], need - now - (maybeOf(attribute).maybe ?? 0))
+          )
         }
       }
       case 'spirit': {
-        if (one.basis === 'unsure' || rewardsMayCover(uncounted, 'spirit', one.short)) {
+        if (isUnsure(one.basis) || rewardsMayCover(uncounted, 'spirit', one.short)) {
           unsure.add('spirit')
           return null
         }
-        const off = one.fit?.off.map(({ name }) => name) ?? []
+        const { maybe = 0 } = maybeOf('spirit')
+        const all = facts.spirit
+        const off = all ? whatToTurnOff(all.skills, one.short - maybe) : (one.fit?.off ?? [])
         return {
           kind: 'spirit',
           short: Math.ceil(one.short),
-          off,
-          buy: usual('spirit', atLeast(SPIRIT, one.short))
+          off: off.map(({ name }) => name),
+          ...maybeOf('spirit'),
+          buy: usual('spirit', atLeast(SPIRIT, one.short - maybe))
         }
       }
       case 'empty-slot': {
@@ -191,6 +208,7 @@ export function brokenSteps(
           : {
               kind: 'empty',
               slot,
+              ...(isOwnSlot(slot) && bare.includes(slot) && { said: true as const }),
               buy: empty(slot, searchForEmpty(slot, { level, low, mainHand }))
             }
       }
@@ -198,7 +216,7 @@ export function brokenSteps(
         return {
           kind: 'charm',
           count: one.count,
-          ...mark,
+          ...(bare.some((slot) => slot.startsWith('Charm')) ? {} : mark),
           buy: empty('Charm 1', charmSearch(facts.thaws, level))
         }
       default:

@@ -31,6 +31,7 @@ import { withLent, type OwnForCopied } from './own-copied'
 import type { ownPieces } from './own-pieces'
 import { ownerOfBuild } from './piece-piles'
 import type { Played } from './played'
+import type { RewardsOf } from './rewards-known'
 
 /** Each one is a build to load: more of them would only take longer to say nothing. */
 const MOST_BUILDS = 3
@@ -85,9 +86,10 @@ function gainIn({ judged, numbers }: MeasuredAside['piece']): CopiedServes['gain
 export function otherBuilds(of: {
   readonly store: Pick<Poe2BuildStore, 'listKept' | 'openKept'>
   readonly service: Pick<PobEngineService, 'borrowAside'>
-  readonly desk: Pick<LiveDesk, 'state' | 'pointsOf'>
+  readonly desk: Pick<LiveDesk, 'state' | 'pointsOf' | 'campaignOf'>
   readonly played: () => Promise<Played>
   readonly pieces: Pick<ReturnType<typeof ownPieces>, 'textsOf'>
+  readonly rewardsOf: RewardsOf
   /** Another build was in the engine. */
   readonly measured: () => void
 }): OtherBuilds {
@@ -132,12 +134,15 @@ export function otherBuilds(of: {
   ): Promise<OwnForCopied> {
     const level = character?.level ?? null
     const points = character && desk.pointsOf(character.id)
+    const campaign = character ? desk.campaignOf(character.id) : undefined
+    const rewards = await of.rewardsOf({ kept }, { character: null, ...(campaign && { campaign }) })
     return withLent(build, {
       stage: stageOf(build, level),
       itemSetId: selectionAtLevel(build, level).itemSetId,
       level,
       points: points && { taken: points.taken, all: points.points },
       pieces: await of.pieces.textsOf(character?.id ?? ownerOfBuild(kept.id)),
+      rewards: rewards(),
       xml
     })
   }
@@ -190,7 +195,8 @@ export function otherBuilds(of: {
       { ...headOfItem(text), unusable: false },
       [],
       [],
-      own.level
+      own.level,
+      own.rewards?.left
     )
     const unknown = piece.numbers?.unknownPlaces ?? []
     const isSure = best?.out && !placesCompared(best).some((slot) => unknown.includes(slot))

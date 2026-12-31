@@ -12,7 +12,7 @@ import { RuledTitle } from '../screens/Panel'
 import { isPercentStat } from '../screens/screen-parts'
 import { Ember } from '../shell/Ember'
 import { Icon } from '../shell/Icon'
-import { ownNumbersNote } from './live-words'
+import { ownNumbersNote, unknownNote } from './live-words'
 import { useOwnMeasuring } from './own-numbers-store'
 import { useOwnPieces } from './own-pieces-store'
 import { usePieceCheck } from './PieceCheck'
@@ -61,7 +61,7 @@ export function OwnNumbersPart(): React.JSX.Element | null {
           title: t('liveNow'),
           lines: [
             ...(isKnown ? [ownNumbersNote({ t }, known)] : []),
-            t(known.progress === 'end' ? 'liveCountsAll' : 'liveCountsSome'),
+            t(known.rewardsUnknown ? 'liveCountsSome' : 'liveCountsAll'),
             sayDamageFact(numberFacts(known.stats), { t, n }, words) ?? ''
           ].filter(Boolean)
         },
@@ -72,6 +72,7 @@ export function OwnNumbersPart(): React.JSX.Element | null {
   if (!isMeasuring && !numbers) {
     return null
   }
+  const unsaid = known && unknownNote({ t }, known)
   const lacksPieces = numbers?.status === 'not-calculated' && numbers.reason === 'no-pieces'
   const stats = known ? shownNumbers(known.stats) : {}
   const facts = known && numberFacts(known.stats)
@@ -127,7 +128,7 @@ export function OwnNumbersPart(): React.JSX.Element | null {
               </div>
             ))}
           </dl>
-          {known.progress === 'unknown' ? <p className="muted">{t('liveSeeInGame')}</p> : null}
+          {unsaid ? <p className="muted">{unsaid}</p> : null}
           {isUnsure ? <p>{t('piecesUnsure')}</p> : <PiecesOwner words="piecesOf" />}
           {known.unread.length > 0 ? (
             <p>{t('liveUnread', { places: placesIn(t, known.unread) })}</p>

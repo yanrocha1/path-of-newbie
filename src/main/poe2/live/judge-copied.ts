@@ -106,6 +106,7 @@ export function judgeForPlayed({ desk, played, own, measure }: Known) {
           level: has?.level ?? null,
           itemSetId: has?.itemSetId ?? null,
           lent: has?.lent === true,
+          ...(has?.rewards && { rewardsLeft: has.rewards.left }),
           ...found
         }
       : { ...about, reading: { status: 'not-calculated', reason: 'build-changed' } }

@@ -1,5 +1,5 @@
 import type { ImproveAbout, ImproveStep } from '../../../../shared/poe2/improve'
-import { askedResistances } from '../../../../shared/poe2/improve/piece-steps'
+import { askedResistances, shortAtBest } from '../../../../shared/poe2/improve/piece-steps'
 import { goldFor } from '../../../../shared/poe2/improve/respec-gold'
 import type { GameWords } from '../../../../shared/poe2/game-language'
 import type { SwapCard } from '../../../../shared/poe2/swap'
@@ -120,6 +120,13 @@ function planWords(card: SwapCard, known: Known, level: number | null): StepWord
   }
 }
 
+/** From the best case to what the app counted. */
+const shortRange = (short: number, maybe: number | undefined, { n }: Poe2Texts): string =>
+  maybe ? `${n(Math.ceil(short - maybe))}–${n(Math.ceil(short))}` : n(Math.ceil(short))
+
+const maybeWords = (maybe: number | undefined, { t, n }: Poe2Texts): string =>
+  maybe ? t('rewardsMayGive', { n: n(maybe) }) : ''
+
 export function stepWords(
   step: ImproveStep,
   known: Known,
@@ -141,11 +148,18 @@ export function stepWords(
           t(isOne ? 'foundElement' : 'foundElements', { what: names }),
           texts
         ),
-        text: t(isBelowZero ? 'foundResistanceBelow' : 'foundResistanceText', { what: names }),
+        text: [
+          t(isBelowZero ? 'foundResistanceBelow' : 'foundResistanceText', { what: names }),
+          maybeWords(worst?.maybe, texts)
+        ]
+          .filter(Boolean)
+          .join(' '),
         short: worst
           ? isBelowZero
             ? `${n(worst.now)}%`
-            : t('foundElementShort', { n: n(worst.enough - worst.now) })
+            : t('foundElementShort', {
+                n: shortRange(worst.enough - worst.now, worst.maybe, texts)
+              })
           : ''
       }
     }
@@ -159,10 +173,18 @@ export function stepWords(
           : theSlot(step.by.slot, known, of)
       return {
         title: swapTitle('foundGet', what, texts),
-        text: by
-          ? t(of === 'person' ? 'foundAttributeBy' : 'foundBuildAttributeBy', { ...asks, by })
-          : t(of === 'person' ? 'foundAttributeText' : 'foundBuildAttribute', asks),
-        short: `${n(Math.ceil(step.need - step.now))} ${what.toLowerCase()}`
+        text: step.maybe
+          ? [
+              t(by ? 'foundAttributeCountedBy' : 'foundAttributeCounted', {
+                ...asks,
+                by: by ?? ''
+              }),
+              maybeWords(step.maybe, texts)
+            ].join(' ')
+          : by
+            ? t(of === 'person' ? 'foundAttributeBy' : 'foundBuildAttributeBy', { ...asks, by })
+            : t(of === 'person' ? 'foundAttributeText' : 'foundBuildAttribute', asks),
+        short: `${shortRange(step.need - step.now, step.maybe, texts)} ${what.toLowerCase()}`
       }
     }
     case 'spirit': {
@@ -170,18 +192,21 @@ export function stepWords(
       return {
         title: swapTitle('foundGet', t('swapSpirit'), texts),
         text: [
-          t('foundSpiritText', { n: n(step.short) }),
+          step.maybe
+            ? t('foundSpiritSome', { least: n(shortAtBest(step)), n: n(step.short) })
+            : t('foundSpiritText', { n: n(step.short) }),
+          maybeWords(step.maybe, texts),
           off ? t('foundSpiritOff', { list: off }) : ''
         ]
-          .join(' ')
-          .trim(),
-        short: `${n(step.short)} ${t('swapSpirit')}`
+          .filter(Boolean)
+          .join(' '),
+        short: `${shortRange(step.short, step.maybe, texts)} ${t('swapSpirit')}`
       }
     }
     case 'empty':
       return {
         title: swapTitle('foundMissing', theSlot(step.slot, known, of), texts),
-        text: t('foundEmptyText'),
+        text: t(step.said ? 'foundEmptySaid' : 'foundEmptyText'),
         short: t('foundEmptyShort')
       }
     case 'copy': {
@@ -216,8 +241,10 @@ export function stepWords(
         short: t('foundFree')
       }
     }
-    case 'plan':
-      return planWords(step.card, known, level ?? null)
+    case 'plan': {
+      const words = planWords(step.card, known, level ?? null)
+      return of === 'person' ? { ...words, text: `${words.text} ${t('swapOfBuild')}` } : words
+    }
     case 'piece':
       return {
         title: swapTitle('improveSwap', theSlot(step.buy.slot, known, of), texts),
@@ -268,7 +295,7 @@ export function cardLines(card: SwapCard, { t, n }: Poe2Texts): readonly TableLi
 
 /** What the answer does not know, so that nobody takes it for more. */
 export function aboutWords(
-  { of, unknownDamage, skill, unsure, missed, withoutPieces }: ImproveAbout,
+  { of, unknownDamage, withoutWeapon, skill, unsure, missed, withoutPieces }: ImproveAbout,
   { texts, words, list }: Known
 ): readonly string[] {
   const { t } = texts
@@ -281,7 +308,13 @@ export function aboutWords(
     ...(of === 'build' ? [t('swapOfBuild')] : []),
     ...(withoutPieces ? [t('foundWithoutPieces')] : []),
     ...(unknownDamage
-      ? [skill ? t('foundNoDamage', { skill: words.name('gems', skill) }) : t('foundNoDamageAny')]
+      ? [
+          skill
+            ? t(withoutWeapon ? 'foundNoWeapon' : 'foundNoDamage', {
+                skill: words.name('gems', skill)
+              })
+            : t(withoutWeapon ? 'foundNoWeaponAny' : 'foundNoDamageAny')
+        ]
       : []),
     ...(unsure.length > 0
       ? [t('foundUnsure', { what: list(unsure.map((one) => t(WHAT[one]))) })]

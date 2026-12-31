@@ -1,5 +1,5 @@
+import type { TakenReward } from '../../../shared/poe2/leveling/person-rewards'
 import { classNameId, type ClassNameId } from '../../../shared/poe2/class-names'
-import rewards from '../../../shared/poe2/build/campaign-rewards.json'
 import { END_RESISTANCE_PENALTY } from '../../../shared/poe2/build/campaign-rewards'
 import type { Poe2PhaseSelection } from '../../../shared/poe2/engine'
 import { FIRST_AT_THE_END, jewelsOf, type WornPiece } from '../../../shared/poe2/live'
@@ -19,6 +19,7 @@ import {
 } from '../swap/xml-places'
 import { ownBuildXml, type OwnBuild } from './own-build-xml'
 import { jewelledXml } from './own-jewels-xml'
+import { rewardedXml } from './own-rewards-xml'
 import type { PassivePoints } from './passive-points'
 
 /** Everybody past these levels is before the first penalty, or after the last one. In between the
@@ -30,16 +31,14 @@ export type Progress = 'start' | 'unknown' | 'end'
 export const progressAt = (level: number): Progress =>
   level <= LAST_BEFORE_PENALTY ? 'start' : level >= FIRST_AT_THE_END ? 'end' : 'unknown'
 
-/** What the campaign gives to everybody; those that let one choose are not known. */
-const { spirit, fire, cold, lightning } = rewards.marks
-const REWARDS = [...spirit, ...fire, ...cold, ...lightning]
-
 export type OwnOnly = {
   readonly level: number
   readonly taken: readonly number[]
   readonly className: ClassNameId | null
   readonly points: PassivePoints
   readonly pieces: readonly WornPiece[]
+  /** The bonuses of the campaign they are known to have. */
+  readonly rewards?: { readonly has: readonly TakenReward[] }
 }
 
 /** The saved text with nothing of the build but the skills the person's level allows: no piece, no
@@ -47,22 +46,21 @@ export type OwnOnly = {
 export function ownOnlyXml(
   saved: string,
   stage: Poe2PhaseSelection,
-  { level, taken, className, points, pieces }: OwnOnly,
+  { level, taken, className, points, pieces, rewards }: OwnOnly,
   game: PlannerGameData,
   withSkills: boolean,
   /** When it is known and the level alone does not tell it. */
   known: number | null = null
 ): OwnBuild {
   const progress = progressAt(level)
-  const given = progress === 'end' ? REWARDS : []
   const base = className && baseClassOf(className)
   const start = base ? points.startOf.get(base) : undefined
-  const own = ownBuildXml(saved, stage, [...new Set([...taken, ...given])], points, [], {
+  const own = ownBuildXml(saved, stage, taken, points, [], {
     level,
     worn: pieces,
     ...(start !== undefined && { start })
   })
-  const { xml } = own
+  const xml = rewardedXml(own.xml, rewards?.has ?? [])
   const root = xmlPlaces(xml)
   const tree = one(root, 'Tree')
   const spec =

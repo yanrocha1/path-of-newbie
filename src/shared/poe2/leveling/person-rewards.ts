@@ -1,0 +1,94 @@
+import type { RewardedNumber, RewardsLeft } from '../build/campaign-rewards'
+import type { Poe2Attributes } from '../engine'
+import type { LiveState } from '../live'
+import { bonusesKnown } from './bonuses-known'
+import { CAMPAIGN, type CampaignReward } from './campaign-table'
+import { bonusStep, NO_MARKS, type LevelingMarks } from './leveling-saved'
+import { NOBODY } from './person-now'
+
+/** A bonus the person took, as the tree of Path of Building has it. */
+export type TakenReward = {
+  readonly node: number
+  /** What they chose in it; null for one that lets nobody choose. */
+  readonly effectId: number | null
+}
+export type PersonRewards = {
+  readonly has: readonly TakenReward[]
+  /** What those nobody knows of could still give, at the most. */
+  readonly left: RewardsLeft
+}
+
+/** What each choice is in the tree of the game 1.0, and what it gives that a person may lack. */
+const CHOICES: Readonly<
+  Record<string, { readonly effectId: number; readonly gives?: RewardsLeft }>
+> = {
+  'a2-charm/charges': { effectId: 59392 },
+  'a2-charm/duration': { effectId: 53229 },
+  'a3-veneno/stun': { effectId: 51539 },
+  'a3-veneno/ailments': { effectId: 1322 },
+  'a3-veneno/mana': { effectId: 23584 },
+  'a4-frasco/life-flasks': { effectId: 37114 },
+  'a4-frasco/mana-flasks': { effectId: 57480 },
+  'a4-licao/one-defence': { effectId: 53541 },
+  'a4-licao/mixed-defence': { effectId: 28333 },
+  'a4-tat-raio/dexterity': { effectId: 27836, gives: { dex: 5 } },
+  'a4-tat-raio/lightning': { effectId: 24890, gives: { lightning: 5 } },
+  'a4-tat-frio/intelligence': { effectId: 29191, gives: { int: 5 } },
+  'a4-tat-frio/cold': { effectId: 37405, gives: { cold: 5 } },
+  'a4-tat-fogo/strength': { effectId: 28411, gives: { str: 5 } },
+  'a4-tat-fogo/fire': { effectId: 47471, gives: { fire: 5 } }
+}
+
+function mayGive({ id, gives, options }: CampaignReward): RewardsLeft {
+  const { spirit = 0, fire = 0, cold = 0, lightning = 0, charms = 0, manaPercent = 0 } = gives
+  // Of one with a choice, the best for each number.
+  const chosen = Object.assign({}, ...options.map((one) => CHOICES[`${id}/${one.id}`]?.gives))
+  return { spirit, fire, cold, lightning, charms, mana: manaPercent, ...chosen }
+}
+
+/** What the bonuses they have give of each attribute. */
+export const attributesOfRewards = (has: readonly TakenReward[]): Poe2Attributes => {
+  const gives = has.flatMap(
+    ({ effectId }) => Object.values(CHOICES).find((one) => one.effectId === effectId)?.gives ?? []
+  )
+  const sumOf = (name: keyof Poe2Attributes): number =>
+    gives.reduce((sum, one) => sum + (one[name] ?? 0), 0)
+  return { str: sumOf('str'), dex: sumOf('dex'), int: sumOf('int') }
+}
+
+/** The bonuses of the campaign as the app knows them of this person: what they marked, and then what
+ *  the game wrote. One with a choice nobody told is not known. */
+export function personRewards(
+  { campaign, character }: Pick<LiveState, 'campaign' | 'character'>,
+  marks: LevelingMarks | null
+): PersonRewards {
+  const said = marks ?? NO_MARKS
+  const { told, absent } = bonusesKnown(said, {
+    ...NOBODY,
+    level: character?.level ?? null,
+    rewards: new Set(campaign?.rewards),
+    absent: new Set(campaign?.absent)
+  })
+  const has: TakenReward[] = []
+  const left: Partial<Record<RewardedNumber, number>> = {}
+  for (const one of CAMPAIGN.rewards) {
+    const { id, node, options } = one
+    if (node === null || absent.has(id)) {
+      continue
+    }
+    const effectId = CHOICES[`${id}/${said.options[bonusStep(id)] ?? ''}`]?.effectId ?? null
+    if (told.has(id) && (options.length === 0 || effectId !== null)) {
+      has.push({ node, effectId })
+      continue
+    }
+    for (const [number, amount] of Object.entries(mayGive(one)) as [RewardedNumber, number][]) {
+      if (amount > 0) {
+        left[number] = (left[number] ?? 0) + amount
+      }
+    }
+  }
+  return { has, left }
+}
+
+/** Of somebody the app knows nothing of. */
+export const NO_REWARDS_KNOWN: PersonRewards = personRewards({ character: null }, null)

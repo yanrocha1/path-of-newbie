@@ -26,7 +26,8 @@ const damageIn = (offence: Partial<typeof stats.offence>): number | null | undef
 it('says what the numbers count only when they are the ones of now', () => {
   expect(say({ numbers: KNOWN, isMeasuring: false }).numbersNote).toMatch(/^Contando seu nível/)
   expect(say({ numbers: null, isMeasuring: true, last: KNOWN }).numbersNote).toBeNull()
-  const unknown = { ...KNOWN, progress: 'unknown' } as const
+  const resources = { ...stats.resources, spirit: null }
+  const unknown = { ...KNOWN, stats: { ...stats, resources }, progress: 'unknown' } as const
   expect(say({ numbers: null, isMeasuring: true, last: unknown }).numbersNote).toBe(
     texts.t('liveSeeInGame')
   )

@@ -21,6 +21,7 @@ export function checkUp(facts: Poe2CheckUpFacts): readonly Poe2CheckUpFinding[] 
     }
     return now + mayHave(element) >= (facts.campaign ? 0 : cap) ? 'unsure' : 'missing'
   }
+  const maybe = spiritLeft + mayHave('spirit') < 0 ? mayHave('spirit') : 0
   const { chaos } = resistances
   const drain = mana.spent - mana.back
   const seconds = drain > 0 ? mana.pool / drain : Infinity
@@ -34,11 +35,12 @@ export function checkUp(facts: Poe2CheckUpFacts): readonly Poe2CheckUpFinding[] 
             basis: spiritLeft + mayHave('spirit') >= 0 ? 'unsure' : 'broken',
             kind: 'spirit',
             short: -spiritLeft,
+            ...(maybe > 0 && { maybe }),
             ...(spirit && {
               fit: {
                 asked: spirit.asked,
                 has: spirit.has,
-                off: whatToTurnOff(spirit.skills, -spiritLeft)
+                off: whatToTurnOff(spirit.skills, -spiritLeft - maybe)
               }
             })
           } as const

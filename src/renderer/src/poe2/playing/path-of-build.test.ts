@@ -10,7 +10,7 @@ import type { Poe2CompactTree } from '../../../../shared/poe2/tree'
 import { useBuild } from '../build/current-build'
 import { useLive as useLog } from '../live/live-store'
 import { usePoe2Preferences } from '../preferences/preferences-store'
-import { useLive } from './live-character'
+import { markByHand, useLive } from './live-character'
 import { FollowedStage } from './FollowedStage'
 import { usePath } from './path-of-build'
 import { PRETEND_BUILD } from './pretend-build.fixture-data'
@@ -51,7 +51,9 @@ beforeEach(() => {
   localStorage.clear()
   correct.mockClear()
   mark.mockClear()
-  Object.assign(window, { api: { poe2Live: { correct, mark, undoMark } } })
+  Object.assign(window, {
+    api: { poe2Live: { correct, mark, undoMark }, poe2Build: { keepMarked: async () => {} } }
+  })
   usePoe2Preferences.setState({ character: 'build', language: 'pt' })
   useBuild.setState({
     build: PRETEND_BUILD,
@@ -162,6 +164,40 @@ it('calls the points of the build an estimate until the person says how many the
   expect(pathWith({ ...supposed, said: 33 }).points).toMatchObject({ count: 33, estimated: false })
   expect(pathWith(told({})).points).toMatchObject({ estimated: false })
 })
+
+it.each([1, 2, 4])(
+  'supposes no point of who did not start yet, with a guide of %i phases',
+  (count) => {
+    const trees = PRETEND_BUILD.sets.trees.slice(-count)
+    const levels = [1, 28, 45, 65]
+    const build = {
+      ...PRETEND_BUILD,
+      sets: {
+        ...PRETEND_BUILD.sets,
+        activeTreeIndex: count,
+        trees: trees.map((one, index) => ({
+          ...one,
+          index: index + 1,
+          title: count === 1 ? one.title : `Level ${levels[index]}`
+        }))
+      }
+    }
+    useBuild.setState({ build, selection: savedSelection(build) })
+    const owner = pathWith(null).owner
+    act(() => markByHand(owner, { level: 1 }))
+    const { result } = renderHook(usePlaying)
+    const tree = result.current.view!.tree!
+    expect(tree).toMatchObject({ count: 0, taken: [], estimated: false })
+    const { nodes } = treeNow as unknown as Poe2CompactTree
+    const beside = Object.values(nodes).filter(
+      ({ id, edges }) => edges.includes(tree.ahead[0]!) || nodes[tree.ahead[0]!]!.edges.includes(id)
+    )
+    expect(beside.some(({ id }) => isStart(id))).toBe(true)
+    // The first one they take is the only one they have.
+    act(() => result.current.act({ name: 'playing-take', id: tree.ahead[0]! }))
+    expect(result.current.view!.tree).toMatchObject({ count: 1, ahead: tree.ahead.slice(1) })
+  }
+)
 
 it('hands a click to whoever reads the game, whether the first points are supposed or told', () => {
   const characters = [{ id: 'ana', className: null, level: 30, points: 30 }]

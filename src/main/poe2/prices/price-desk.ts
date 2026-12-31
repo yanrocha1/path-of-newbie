@@ -15,10 +15,22 @@ import type { PriceMemory } from './price-memory'
 export const FIRST_LOOK_MS = 20_000
 export const NEXT_LOOK_MS = 60_000
 export const ASK_EVERY_MS = 60 * 60_000
+/** Who copies an item wants the price of now: from this age on, the file is read again first. */
+export const COPY_ASKS_MS = 15 * 60_000
+/** And that is how long the price waits for it. */
+export const COPY_WAIT_MS = 2_000
 const OLD_RATES_MS = 24 * 60 * 60_000
 
-/** Keeps the prices of uniques: asks for our file at most once an hour, also when it fails, and holds
- *  the last good one until it is too old to show. */
+/** The file being read for an item just copied. */
+export type PricesComing = {
+  /** When to answer with what there is: it was read, or it is taking long. */
+  readonly soon: Promise<void>
+  /** Read, or known to have failed. */
+  readonly done: Promise<void>
+}
+
+/** Keeps the prices of uniques: asks for our file once an hour, and when an item is copied if the last
+ *  time was a while ago, also when it fails. Holds the last good one until it is too old to show. */
 export function createPriceDesk(outside: {
   /** Null while there is no address, or in a copy that may ask nobody. */
   readonly fetchFile: ((signal: AbortSignal) => Promise<string>) | null
@@ -34,6 +46,8 @@ export function createPriceDesk(outside: {
   let list: PriceList | null = null
   let told: string | null = null
   let timer: ReturnType<typeof setTimeout> | undefined
+  /** One question at a time, whoever wants it. */
+  let asking: Promise<void> | null = null
 
   const prices = (): Prices => pricesNow(list, now())
 
@@ -53,23 +67,38 @@ export function createPriceDesk(outside: {
       .catch((error: unknown) => console.warn('[poe2] the prices were not kept', error))
   }
 
-  async function look(): Promise<void> {
-    const { askedAt } = memory
-    const isDue = askedAt === null || askedAt > now() || now() - askedAt >= ASK_EVERY_MS
-    if (fetchFile && isDue) {
-      // Kept before the question, so a failure also waits for the next hour.
-      await keep({ askedAt: now() })
-      try {
-        const file = await fetchFile(stop.signal)
-        const read = readPriceFile(file)
-        if (read) {
-          list = read
-          await keep({ file })
-        }
-      } catch {
-        // The last good file goes on until it is too old.
+  const isDue = (every: number): boolean =>
+    memory.askedAt === null || memory.askedAt > now() || now() - memory.askedAt >= every
+
+  async function ask(fetchFrom: NonNullable<typeof fetchFile>): Promise<void> {
+    // Kept before the question, so a failure also waits for the next time.
+    const noted = keep({ askedAt: now() })
+    try {
+      const file = await fetchFrom(stop.signal)
+      const read = readPriceFile(file)
+      if (read) {
+        list = read
+        await noted
+        await keep({ file })
       }
+    } catch {
+      // The last good file goes on until it is too old.
     }
+    tell()
+  }
+
+  /** Null when the last time was less than `every` ago. */
+  function askIfDue(every: number): Promise<void> | null {
+    if (!asking && fetchFile && isDue(every) && !stop.signal.aborted) {
+      asking = ask(fetchFile).finally(() => {
+        asking = null
+      })
+    }
+    return asking
+  }
+
+  async function look(): Promise<void> {
+    await askIfDue(ASK_EVERY_MS)
     tell()
   }
 
@@ -84,11 +113,14 @@ export function createPriceDesk(outside: {
     timer.unref?.()
   }
 
+  /** Before it, when the app last asked is not known. */
+  let isReady = false
   // A copy kept from another day says nothing once there is no address.
   const ready = fetchFile
     ? outside.remember().then((kept) => {
         memory = kept
         list = kept.file === null ? null : readPriceFile(kept.file)
+        isReady = true
       })
     : Promise.resolve()
 
@@ -107,6 +139,18 @@ export function createPriceDesk(outside: {
     async get(): Promise<Prices> {
       await ready
       return prices()
+    },
+    /** An item was copied. Null when the file is recent enough: then there is nothing to wait for. */
+    forCopy(): PricesComing | null {
+      const done = isReady ? askIfDue(COPY_ASKS_MS) : null
+      if (!done) {
+        return null
+      }
+      const late = new Promise<void>((answer) => {
+        const waiting = setTimeout(answer, COPY_WAIT_MS)
+        void done.then(() => clearTimeout(waiting))
+      })
+      return { soon: Promise.race([done, late]), done }
     },
     of: (name: string, base: string): ItemPrice | null => priceOfUnique(prices(), name, base),
     ofStack: (text: string): ItemPrice | null => priceOfStack(prices(), text, now()),

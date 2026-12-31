@@ -95,8 +95,14 @@ export const gemAsksLevel = (gemLevel: number): number =>
 /** Whether a character of this level can already use the gem at its lowest. */
 export const isGemAllowed = (gem: PlannerGem, level: number): boolean => gemUsableFrom(gem) <= level
 
+/** How many of the levels a gem can have a character of this level can already use. */
+export const gemStepAt = (level: number): number =>
+  GEM_LEVELS.filter((asked) => asked <= level).length
+/** Past this step nothing holds a gem back. */
+export const LAST_GEM_STEP = GEM_LEVELS.length
+
 export const gemLevelAt = (gem: PlannerGem, level: number): number =>
-  Math.max(1, Math.min(gem.maxLevel, GEM_LEVELS.filter((asked) => asked <= level).length))
+  Math.max(1, Math.min(gem.maxLevel, gemStepAt(level)))
 
 const escaped = (text: string): string =>
   text

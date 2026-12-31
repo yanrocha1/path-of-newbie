@@ -7,6 +7,7 @@ import {
   penaltyOfArea,
   whereOf
 } from '../../../shared/poe2/leveling'
+import type { PointClues } from '../../../shared/poe2/leveling/points-purse'
 import type { LiveOption, LiveState } from '../../../shared/poe2/live'
 import { buildHasSets, MOST_SLOTS } from '../../../shared/poe2/live/weapon-sets'
 import { mostEverAt, mostShownAt } from '../../../shared/poe2/live/level-points'
@@ -17,7 +18,13 @@ import { isoOf, optionOf, questionOf } from './log-events'
 import type { WhoPlays } from './own-pieces'
 import { ownerOfBuild } from './piece-piles'
 import type { PassivePoints } from './passive-points'
-import { actBySigns, isPointReward, pointsBySigns, trialsBySigns } from './point-rewards'
+import {
+  actBySigns,
+  isPointReward,
+  pointsBySigns,
+  trialsBySigns,
+  visitsBySigns
+} from './point-rewards'
 import type { Rebuilt, RebuiltCharacter } from './rebuilt'
 import { roomsOf } from './rooms-of-sets'
 import { countNow, treePointsOf } from './said-count'
@@ -60,6 +67,16 @@ export function toldPoints(
     : null
 }
 
+/** The same of any of them, in play or not. */
+export function toldCampaign(
+  now: Rebuilt | null,
+  signs: LiveMemory['signs'],
+  character: string
+): LiveState['campaign'] {
+  const one = now?.characters.find(({ key }) => key === character)
+  return now && one ? campaignOf(now, one, signs?.isWhole ?? true) : undefined
+}
+
 /** How far the character got, with the rewards by our own ids: the game's have names in them. */
 function campaignOf(
   { reached, lostPlaces }: Rebuilt,
@@ -92,6 +109,14 @@ function campaignOf(
       ...(trials > 0 && { trials })
     }
   )
+}
+
+/** What may have brought points the log does not tell of, or left some to spend. */
+function cluesOf(now: Rebuilt, { key, fell }: RebuiltCharacter, area: string | null): PointClues {
+  const signs = now.reached.get(key)?.signs ?? []
+  // Until it is told who is played, that place may be of another.
+  const at = { area: now.isToldNow ? area : null, lost: now.lostPlaces }
+  return { been: visitsBySigns(signs, at), ...(fell && { fell }) }
 }
 
 /** What was marked by hand went in nobody knows when. */
@@ -171,6 +196,7 @@ export function shownPart(
     },
     className,
     ...(campaign && { campaign }),
+    clues: cluesOf(now, current, signs?.area ?? null),
     missing: isTooMany ? 'middle' : missing,
     question: doubt && questionOf(doubt),
     characters: optionsOf(now),

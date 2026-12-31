@@ -49,6 +49,8 @@ import { wearCopied } from './wear-copied'
 import { personAlong } from '../use-build/goes-along'
 import { registerPiecesHandlers } from './pieces-ipc'
 import type { Righted } from './worn-places'
+import { levelingFiles } from '../leveling/leveling-files'
+import { bonusesWatch, rewardsKnown } from './rewards-known'
 import { LIVE_TREE_VERSION, loadPassivePoints } from './passive-points'
 
 const failed =
@@ -70,7 +72,7 @@ export function registerPoe2Live(
     | 'listKept'
     | 'openKept'
     | 'getUserDataDir'
-  >,
+  > & { readonly shelf: Pick<Poe2BuildStore['shelf'], 'folderOf'> },
   service: LiveEngine,
   /** Brings the app's window to the front: what the person has to answer is there. */
   showApp: () => void = () => {}
@@ -91,6 +93,8 @@ export function registerPoe2Live(
   readonly along: ReturnType<typeof personAlong>
   /** Another character, level or point, or something of the game was read. */
   readonly onState: (listener: () => void) => void
+  /** They may have marked other bonuses of the campaign than those counted so far. */
+  readonly bonusesMarked: () => void
   /** The person had what the app knows of them erased; false when something stayed. */
   readonly forget: () => Promise<boolean>
 } {
@@ -188,10 +192,12 @@ export function registerPoe2Live(
 
   const last = lastNumbersBook(folder)
   const attributes = ownAttributes(folder)
+  const { marks } = levelingFiles()
+  const rewardsOf = rewardsKnown(desk.state, (build) => marks.read(store.shelf.folderOf(build)))
+  const known = { desk, played, rewardsOf }
   const { numbers, lastNumbers, numbersWith, sayAttributes, ownOf } = personNow({
-    desk,
+    ...known,
     pieces: counted.texts,
-    played,
     buildId: () => buildId,
     measure: ownNumbers(service, gameData),
     // Its own turn: asked with the other, each would let go of the one before.
@@ -285,12 +291,13 @@ export function registerPoe2Live(
         }
       )
     },
-    person: personForAi({ desk, played, pieces: counted.texts }),
+    person: personForAi({ ...known, pieces: counted.texts }),
     change: async () => (mayTellAi(desk.state()) ? shots.change() : null),
     worn: counted.texts,
     onPieces: (listener) => void onPieces.add(listener),
     along: personAlong(played, pieces),
     onState: (listener) => void onState.add(listener),
+    bonusesMarked: bonusesWatch({ rewardsOf, played, told }),
     forget,
     session: session.live,
     copied: {
@@ -300,7 +307,7 @@ export function registerPoe2Live(
       onPlayed: (listener) => void onPlayed.add(listener),
       soon: async (text, head) => soonKnown(text, head, await counted.texts(), counted.sockets()),
       makeReady,
-      others: otherBuilds({ store, service, desk, played, pieces: counted, measured: makeReady }),
+      others: otherBuilds({ ...known, store, service, pieces: counted, measured: makeReady }),
       buildNow: async () => (await played()).saved?.build ?? null,
       isFollowing: () => desk.state().on,
       noted,

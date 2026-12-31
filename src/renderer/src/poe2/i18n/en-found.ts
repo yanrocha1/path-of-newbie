@@ -12,8 +12,9 @@ export const enFound: Record<keyof typeof ptFound, string> = {
   foundLooking: 'Looking at the build',
   foundLookingText: 'The first step shows here as soon as it is ready.',
   foundLookingBroken: 'Looking for what is missing…',
-  foundLookingFree: 'Looking for what is free…',
-  foundLookingPieces: 'Measuring the pieces…',
+  foundLookingFix: 'Still looking: which piece can give what is missing…',
+  foundLookingFree: 'Still looking: what is free…',
+  foundLookingPieces: 'Still looking: measuring the pieces…',
   foundRight: 'Everything is right',
   foundRightText: 'The build lacks nothing, and the app found nothing to improve now.',
   foundNothing: 'Nothing to improve now',
@@ -32,6 +33,10 @@ export const enFound: Record<keyof typeof ptFound, string> = {
   foundNoDamage:
     'The app cannot calculate the damage of {skill}: here it only looks at the defence.',
   foundNoDamageAny: 'The app cannot calculate the damage: here it only looks at the defence.',
+  foundNoWeapon:
+    'A weapon is missing to work out the damage of {skill}: here the app only looks at defence.',
+  foundNoWeaponAny:
+    'A weapon is missing to work out the damage: here the app only looks at defence.',
   foundResistances: 'resistance',
   foundAttributes: 'an attribute',
   foundRaise: 'Raise {piece}',
@@ -52,14 +57,18 @@ export const enFound: Record<keyof typeof ptFound, string> = {
   foundAttributeText:
     'You have {now} and need {need}. Without it, part of the build does not work.',
   foundAttributeBy: 'You have {now}, and {by} asks for {need}. Without it, it does not work.',
+  foundAttributeCounted: 'The app counted {now}, and the build needs {need}.',
+  foundAttributeCountedBy: 'The app counted {now}, and {by} asks for {need}.',
   foundBuildAttribute:
     'The build has {now} and needs {need}. Without it, part of it does not work.',
   foundBuildAttributeBy:
     'The build has {now}, and {by} asks for {need}. Without it, it does not work.',
   foundSpiritText: 'You are {n} Spirit short, and not everything can stay on.',
+  foundSpiritSome: 'You are {least} to {n} Spirit short, and not everything can stay on.',
   foundSpiritOff: 'Until then, turn off {list}.',
   foundEmptyText:
     'The place is empty: a piece there only adds. If you do wear one, copy it with Ctrl+C, twice in a row.',
+  foundEmptySaid: 'You said this slot is empty: any piece there only adds.',
   foundYourPieces: 'your items',
   foundCopyText:
     'Your numbers show with your items. In the game, copy each one with Ctrl+C, twice in a row.',

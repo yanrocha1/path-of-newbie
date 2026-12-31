@@ -140,6 +140,10 @@ export function pieceOrder(
     .map(({ slot, wishes }) => ({ slot, wishes }))
 }
 
+/** What has to be found even if the person has every bonus nobody knows of. */
+export const shortAtBest = (step: Exclude<Need, { kind: 'resistance' }>): number =>
+  Math.ceil((step.kind === 'spirit' ? step.short : step.need - step.now) - (step.maybe ?? 0))
+
 /** A better piece for one place. It must bring all the build would be short of without the worn one,
  *  and whatever `fix` is for on top of it. */
 export function searchFor(values: Poe2ItemModValues, goal: SearchGoal, fix?: Need): TradeQuery {
@@ -157,7 +161,7 @@ export function searchFor(values: Poe2ItemModValues, goal: SearchGoal, fix?: Nee
       resistances[one.element] += Math.ceil(Math.min(gain || SOME, one.cap - one.now))
     }
   } else {
-    const short = fix.kind === 'spirit' ? fix.short : Math.ceil(fix.need - fix.now)
+    const short = shortAtBest(fix)
     const more = wish ? Math.ceil(mends(fix, wish)) : short
     if (fix.kind === 'spirit') {
       spirit += more

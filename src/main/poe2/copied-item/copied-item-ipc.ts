@@ -23,6 +23,7 @@ import { knownId } from './known-id'
 import { openLastValues, registerLastValues } from './last-values-ipc'
 import { moreFrom } from './more-about'
 import { watchCopies, windowsCopies, type Copies } from './copy-watch'
+import { pricesAtHand } from './prices-at-hand'
 import { readyInGame } from './ready-in-game'
 import { createSiteChoice } from './site-choice'
 import { followSmallWindows } from './small-window-acts'
@@ -36,7 +37,7 @@ export function registerPoe2CopiedItem(
   },
   own: LiveForCopied | null = null,
   findCopies: () => Copies | null = windowsCopies,
-  prices: Pick<PriceDesk, 'of' | 'ofStack'> | null = null,
+  prices: Pick<PriceDesk, 'of' | 'ofStack' | 'forCopy'> | null = null,
   values: TradeValueDesk | null = null,
   front: GameFront = gameFront
 ): { readonly forgetValues: () => Promise<boolean> } {
@@ -58,11 +59,12 @@ export function registerPoe2CopiedItem(
       lastValues.stop()
     }
   })
+  const atHand = pricesAtHand(prices)
   const lastValues = openLastValues({
     folder: () => store.getUserDataDir(),
     asksSite: site.mayAsk,
     values,
-    prices
+    prices: atHand
   })
   const list = registerCopiedList({
     live: own?.list,
@@ -98,8 +100,7 @@ export function registerPoe2CopiedItem(
     teaches: () => own !== null && !knowsGesture,
     build: () => store.getCurrent(),
     inEnglish: itemInEnglish,
-    priceOf: (name, base) => prices?.of(name, base) ?? null,
-    priceOfStack: (text) => prices?.ofStack(text) ?? null,
+    ...atHand,
     asksWorth: () => values !== null && site.mayAsk(),
     opensWhole: () => values !== null && copyOpensWhole(),
     isUnsought: () => !site.mayAsk(),

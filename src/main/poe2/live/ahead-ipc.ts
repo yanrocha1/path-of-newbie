@@ -26,7 +26,14 @@ export function registerAhead(of: {
       return null
     }
     const { own, name } = who
-    const key = JSON.stringify([name, own.stage, own.level, own.points?.taken ?? null, own.pieces])
+    const key = JSON.stringify([
+      name,
+      own.stage,
+      own.level,
+      own.points?.taken ?? null,
+      own.pieces,
+      own.rewards
+    ])
     if (last?.key !== key) {
       const mine = { key, answer: of.ahead.ahead(who) }
       last = mine

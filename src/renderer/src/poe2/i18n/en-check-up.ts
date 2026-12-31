@@ -18,6 +18,8 @@ export const enCheckUp: Record<keyof typeof ptCheckUp, string> = {
     'The fire, cold and lightning resistances on this screen already leave out {n}%. In the game, yours may be different.',
   checkCampaignStill: 'You are still in the campaign.',
   checkUncounted: 'The build file may leave out the campaign rewards.',
+  rewardsNotKnown: 'The app does not know all your bonuses from the campaign. Check in the game.',
+  rewardsMayGive: 'A campaign bonus the app does not count may give up to {n}: check in the game.',
   checkAskCampaign: 'I am still in the campaign.',
   checkAttribute: 'Not enough {what}: the build has {now} and needs {need}',
   checkAttributeText:

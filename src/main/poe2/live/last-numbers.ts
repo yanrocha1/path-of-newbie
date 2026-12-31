@@ -4,13 +4,15 @@ import path from 'node:path'
 import type { HeraldEstimate, Poe2CalculatedStats } from '../../../shared/poe2/engine'
 import type { LastOwnNumbers, WeaponSet, WornPiece } from '../../../shared/poe2/live'
 import { isJewelSlot, isOwnSlot } from '../../../shared/poe2/live/own-pieces'
+import type { PersonRewards } from '../../../shared/poe2/leveling/person-rewards'
 import type { SaidAttributes } from './own-attributes'
 import { readText, writeWhole } from '../saved-data/held-files'
 
 const FILE = 'poe2-last-numbers.json'
 /** Before the second the points of any attribute counted as nothing; before the third the damage of a
- *  Herald that explodes was of the attack beside it. */
-const VERSION = 3
+ *  Herald that explodes was of the attack beside it; before the fourth the bonuses of the campaign were
+ *  supposed. */
+const VERSION = 4
 /** Both sets of weapons of a few characters. */
 const MOST = 12
 
@@ -21,6 +23,7 @@ export type NumbersOwner = {
   readonly xml: string | null
   readonly pieces: readonly WornPiece[]
   readonly said?: SaidAttributes | null
+  readonly rewards?: PersonRewards
 }
 type Kept = { readonly whose: string; readonly of: string; readonly numbers: LastOwnNumbers }
 
@@ -168,6 +171,7 @@ const isKnown = (raw: unknown): boolean =>
   (raw.jewels === undefined || isListOf(raw.jewels, isJewel)) &&
   typeof raw.withoutAscendancy === 'boolean' &&
   isOneOf(raw.progress, 'start', 'unknown', 'end') &&
+  isOneOf(raw.rewardsUnknown, undefined, true) &&
   isAttributes(raw.attributes)
 
 const isKept = (raw: unknown): raw is Kept =>
@@ -199,7 +203,7 @@ export function lastNumbersBook(folder: string) {
   }
   const marks = (owner: NumbersOwner, weaponSet: WeaponSet) => ({
     whose: markOf([owner.character, weaponSet]),
-    of: markOf([owner.build, owner.xml, owner.pieces, owner.said ?? null])
+    of: markOf([owner.build, owner.xml, owner.pieces, owner.said ?? null, owner.rewards ?? null])
   })
   return {
     of: (owner: NumbersOwner, weaponSet: WeaponSet): Promise<LastOwnNumbers | null> =>

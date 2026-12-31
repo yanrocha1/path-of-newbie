@@ -75,6 +75,24 @@ describe('lookAhead', () => {
     expect((await ahead(person({ lent: true })))?.next?.of).toBe('lent')
   })
 
+  it('finds the next step in the guide, for the gems of the person are only at the level of today', async () => {
+    const today = asks({ gems: [{ name: 'Spark', from: 1, steps: [step(1, 10)] }] })
+    const stage = asks({
+      gems: [
+        { name: 'Spark', from: 1, steps: [step(1, 10), step(31, 62)] },
+        { name: 'Trinity', from: 36, steps: [step(36, 90)] }
+      ]
+    })
+    const own = person({ rewards: { has: [], left: { int: 5 } } })
+    expect((await engine({ person: today, stage }).ahead(own))?.next).toMatchObject({
+      level: 31,
+      need: 62,
+      by: { gem: 'Spark' },
+      unsure: false,
+      maybe: 5
+    })
+  })
+
   it('says nothing when it is solved, nor when no level is known', async () => {
     const solved = asks({ has: { str: 0, dex: 0, int: 62, spirit: 0 } })
     expect((await engine({ person: solved }).ahead(person()))?.next).toBeNull()
@@ -88,8 +106,13 @@ describe('lookAhead', () => {
       asked: 30,
       unsure: true
     })
-    // At the end everybody has the rewards, and the 30 fit.
-    expect((await engine({ person: short }).ahead(person({ level: 80 })))?.spirit).toBeNull()
+    // Neither at the end does everybody have them.
+    const of = (left: number) => person({ level: 80, rewards: { has: [], left: { spirit: left } } })
+    const spiritOf = async (left: number) =>
+      (await engine({ person: short }).ahead(of(left)))?.spirit
+    expect(await spiritOf(30)).toMatchObject({ unsure: true })
+    expect(await spiritOf(10)).toMatchObject({ unsure: false, maybe: 10 })
+    expect(await spiritOf(0)).toMatchObject({ unsure: false, off: [{ name: 'Herald of Ash' }] })
     const marked = { ...short, rewards: { spirit: 110, anyTaken: true } }
     expect((await engine({ person: marked }).ahead(person()))?.spirit).toMatchObject({
       unsure: false,

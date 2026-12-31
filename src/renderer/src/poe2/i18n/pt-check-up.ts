@@ -17,6 +17,8 @@ export const ptCheckUp = {
     'As resistências a dano de fogo, frio e elétrico desta tela já descontam {n}%. No jogo, as suas podem ser outras.',
   checkCampaignStill: 'Você ainda está na campanha.',
   checkUncounted: 'O arquivo da build pode não contar as recompensas da campanha.',
+  rewardsNotKnown: 'O app não sabe de todos os seus bônus da campanha. Confira no jogo.',
+  rewardsMayGive: 'Um bônus da campanha que o app não conta pode dar até {n}: confira no jogo.',
   checkAskCampaign: 'Ainda estou na campanha.',
   checkAttribute: 'Falta {what}: a build tem {now} e precisa de {need}',
   checkAttributeText:

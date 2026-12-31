@@ -152,10 +152,7 @@ export function makePlan(parts: PlanParts): LevelingPlan {
         const now = left.get(one)
         // Its mark says nothing of the points that surely come later.
         const ofStep = idFor(`points/${slug(key)}`, act)
-        const id =
-          now?.knows !== undefined
-            ? `${NO_POINT}${now.knows}`
-            : ofStep + (now?.isMaybe ? '/maybe' : '')
+        const id = now?.knows !== undefined ? `${NO_POINT}${now.knows}` : ofStep
         if (turn) {
           turns.set(id, turn)
         }
@@ -212,10 +209,19 @@ export function makePlan(parts: PlanParts): LevelingPlan {
           isOver &&
           (now.isPast || (rest !== undefined && !now.isNow && take + back + (moves ?? 0) === 0))
         const when = isOver ? now.level : level
+        const isSpread = one.isGradual === true && !isDone && take > 1 && !now?.isNow
         return [
           ...(isHidden
             ? []
-            : [stepOf({ take, back, moves, level: when, ...(!isDone && now && pick(now)) }, id)]),
+            : [
+                {
+                  ...stepOf(
+                    { take, back, moves, level: when, ...(!isDone && now && pick(now)) },
+                    id
+                  ),
+                  ...(isSpread && { isSpread })
+                }
+              ]),
           ...(rest ? [{ ...stepOf({ ...rest, back: 0 }, restId), isSpread: true as const }] : [])
         ]
       })

@@ -20,7 +20,11 @@ const LONGEST_NAME = 100
  *  bonus or one of two words: never a place, a reward or a text. */
 export function registerPoe2Leveling(
   store: Poe2BuildStore,
-  live: { readonly desk: Pick<LiveDesk, 'state'>; readonly onState: (listener: () => void) => void }
+  live: {
+    readonly desk: Pick<LiveDesk, 'state'>
+    readonly onState: (listener: () => void) => void
+    readonly bonusesMarked: () => void
+  }
 ): LevelingDesk {
   const { pobRoot, treesDir } = getPobEngineResourcePaths()
   const trees = new CompactTreeReader(treesDir)
@@ -47,7 +51,10 @@ export function registerPoe2Leveling(
     tree: (version) => trees.read(version),
     person,
     owner,
-    changed
+    changed: () => {
+      changed()
+      live.bonusesMarked()
+    }
   })
 
   store.subscribe(changed)

@@ -3,7 +3,14 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { CURRENT_TRADE_LEAGUE } from '../../../shared/poe2/trade/trade-link'
-import { ASK_EVERY_MS, createPriceDesk, FIRST_LOOK_MS } from './price-desk'
+import {
+  ASK_EVERY_MS,
+  COPY_ASKS_MS,
+  COPY_WAIT_MS,
+  createPriceDesk,
+  FIRST_LOOK_MS
+} from './price-desk'
+import { PRICES_FILE_URL } from '../../../shared/poe2/prices'
 import { fetchPriceFile, MOST_PRICE_BYTES, priceFileAddress } from './price-fetch'
 import { readPriceMemory, savePriceMemory, type PriceMemory } from './price-memory'
 
@@ -76,6 +83,44 @@ describe('the price desk', () => {
     expect(price()).toMatchObject({ amount: 3 })
   })
 
+  it('reads the file again for a copy, once and only when the last time was 15 minutes ago', async () => {
+    let answer = (_file: string): void => {}
+    const fetchFile = vi.fn(() => new Promise<string>((done) => (answer = done)))
+    const kept = { askedAt: START - COPY_ASKS_MS + 1000, file: file(3) }
+    const { desk, price } = open(fetchFile, kept)
+    await vi.advanceTimersByTimeAsync(0)
+    expect(desk.forCopy()).toBeNull()
+    await vi.advanceTimersByTimeAsync(1000)
+    const [coming, other] = [desk.forCopy()!, desk.forCopy()!]
+    expect(fetchFile).toHaveBeenCalledTimes(1)
+    const soon = vi.fn()
+    void coming.soon.then(soon)
+    await vi.advanceTimersByTimeAsync(COPY_WAIT_MS - 1)
+    expect(soon).not.toHaveBeenCalled()
+    await vi.advanceTimersByTimeAsync(1)
+    // It takes long: the copy is answered with what there was, and the new one comes after.
+    expect(soon).toHaveBeenCalled()
+    expect(price()).toMatchObject({ amount: 3 })
+    answer(file(5))
+    await Promise.all([coming.done, other.done])
+    expect(price()).toMatchObject({ amount: 5 })
+    expect(desk.forCopy()).toBeNull()
+    await vi.advanceTimersByTimeAsync(ASK_EVERY_MS / 2)
+    expect(fetchFile).toHaveBeenCalledTimes(1)
+  })
+
+  it('a copy that finds no network keeps the old file, and the next asks only 15 minutes later', async () => {
+    const fetchFile = vi.fn(() => Promise.reject(new Error('no network')))
+    const { desk, price } = open(fetchFile, { askedAt: START - COPY_ASKS_MS, file: file(3) })
+    await vi.advanceTimersByTimeAsync(0)
+    await desk.forCopy()!.soon
+    expect(price()).toMatchObject({ amount: 3 })
+    expect(desk.forCopy()).toBeNull()
+    await vi.advanceTimersByTimeAsync(COPY_ASKS_MS)
+    expect(desk.forCopy()).not.toBeNull()
+    expect(fetchFile).toHaveBeenCalledTimes(2)
+  })
+
   it('without an address asks nobody, reads nothing and says nothing', async () => {
     const { desk, changed, remember } = open(null, { askedAt: null, file: file(3) })
     await vi.advanceTimersByTimeAsync(3 * ASK_EVERY_MS)
@@ -87,6 +132,12 @@ describe('the price desk', () => {
 
 describe('the question', () => {
   const REAL = 'https://prices.invalid/unicos.json'
+
+  it('is for our own open repository, never for where the prices come from', () => {
+    expect(PRICES_FILE_URL).toBe(
+      'https://raw.githubusercontent.com/yanrocha1/path-of-newbie/precos-no-ar/unicos.json'
+    )
+  })
   const signal = new AbortController().signal
 
   it('goes only to the real address in an installed app, and a hidden test copy asks nobody', () => {

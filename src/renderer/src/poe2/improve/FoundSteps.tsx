@@ -154,7 +154,7 @@ function Body(props: {
       <>
         <SideTable
           title={t('foundChanges')}
-          heads={[today, t('after')]}
+          heads={[t('foundInBuild'), t('after')]}
           lines={cardLines(shown.card, texts)}
         />
         <Accepting key={`${step.plan}/${step.step}`} step={shown} before={before} />
@@ -238,7 +238,9 @@ export function FoundSteps(props: {
     <Button onClick={findImprovements}>{t('foundAgain')}</Button>
   )
   const notes = [
-    isWorking ? t(LOOKING[state.stage]) : null,
+    isWorking
+      ? t(state.stage === 'broken' && steps.length > 0 ? 'foundLookingFix' : LOOKING[state.stage])
+      : null,
     state.status === 'ready' && state.stopped && steps.length > 0 ? t('foundStopped') : null,
     ...(about ? aboutWords(about, known) : [])
   ].filter((note) => note !== null)

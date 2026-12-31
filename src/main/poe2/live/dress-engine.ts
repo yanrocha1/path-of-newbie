@@ -1,32 +1,45 @@
 import { isJewelSlot, jewelsOf, type OwnPlace } from '../../../shared/poe2/live'
+import { gemStepAt } from '../build/planner-build'
+import { plannerGameDataReader } from '../build/planner-game-data'
 import type { DressedBuild } from '../engine/pob-engine-loan'
+import { getPobEngineResourcePaths } from '../engine/pob-engine-paths'
 import { fingerprintXml } from '../engine/pob-engine-xml'
-import { ownBuildXml } from './own-build-xml'
+import { ownBuildXml, withStage } from './own-build-xml'
 import type { OwnForCopied } from './own-copied'
+import { ownGemsXml } from './own-gems-xml'
+import { rewardedXml } from './own-rewards-xml'
 import { putOn } from './put-on'
+
+const gameData = () => plannerGameDataReader(getPobEngineResourcePaths().pobRoot)()
 
 /** The person as they are now, and which of their pieces the engine could read. A copied item and what
  *  to look for both go by this, so one never loads again what the other left there. */
 export function dressedAs(own: OwnForCopied): DressedBuild<readonly OwnPlace[]> {
-  const { stage, level, points, pieces, xml, said, lent } = own
+  const { stage, level, points, pieces, xml, said, lent, rewards } = own
   const phase = level === null ? stage : { ...stage, level }
   // They go in with the tree, so another one of them opens it again.
   const jewels = points ? jewelsOf(pieces) : []
   const text = xml ? fingerprintXml(xml) : null
   return {
-    key: JSON.stringify([phase, points?.taken, pieces, text, said]),
+    key: JSON.stringify([phase, points?.taken, pieces, text, said, rewards?.has]),
     // A level left out would be the one of before.
     base: JSON.stringify([
       { ...phase, level: phase.level === undefined },
       points?.taken,
       text,
-      jewels
+      jewels,
+      rewards?.has,
+      level === null ? null : gemStepAt(level)
     ]),
     phase,
-    open: (engine, open) => {
+    open: async (engine, open) => {
       const saved = xml ?? open
+      const tree = points
+        ? ownBuildXml(saved, stage, points.taken, points.all, jewels, { level }).xml
+        : saved
+      const given = rewards ? rewardedXml(withStage(tree, stage), rewards.has) : tree
       return engine.loadBuild(
-        points ? ownBuildXml(saved, stage, points.taken, points.all, jewels, { level }).xml : saved
+        level === null ? given : ownGemsXml(given, stage, level, await gameData())
       )
     },
     dress: async (engine, isAwaited) => {

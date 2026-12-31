@@ -6,7 +6,12 @@ import { stripVTControlCharacters } from 'node:util'
 
 const pasta = process.argv[2] ?? 'resultados'
 const PARTES = { Ubuntu: 4, Windows: 6 }
-const CODIGO = { tipos: 'Tipos', lint: 'Lint', formatacao: 'Formatação' }
+const CODIGO = {
+  tipos: 'Tipos',
+  lint: 'Lint',
+  formatacao: 'Formatação',
+  precos: 'Coleta de preços'
+}
 const semCor = (texto) => stripVTControlCharacters(texto)
 const ler = (nome) => {
   const arquivo = path.join(pasta, nome)

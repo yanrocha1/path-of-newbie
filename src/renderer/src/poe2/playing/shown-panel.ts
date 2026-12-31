@@ -162,7 +162,7 @@ export function numbersPart(
         (isKnown
           ? ownNumbersNote({ t }, shown, saysSpirit)
           : calculating
-            ? unknownNote({ t }, shown.progress, saysSpirit)
+            ? unknownNote({ t }, shown, saysSpirit)
             : t('numbersNotUpdated')),
       isCounted: isKnown && numbers.progress !== 'unknown',
       numbersAre: 'mine',

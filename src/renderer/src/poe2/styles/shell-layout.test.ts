@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs'
 import path from 'node:path'
 import { beforeEach, expect, it } from 'vitest'
 
-const FILES = ['poe2-shell.css', 'poe2-chat.css', '../shell/shell.css']
+const FILES = ['poe2-shell.css', 'poe2-parts.css', 'poe2-chat.css', '../shell/shell.css']
 
 /** The rules without their @scope, which this DOM does not know. */
 const unscoped = (css: string): string =>
@@ -43,4 +43,13 @@ it('lets a notice scroll in its own place, and keeps the room of the field to wr
     '<div class="poe2"><div class="chat-column"><div class="app-notices"><div class="slot"></div></div><div class="chat-stage"></div></div></div>'
   expect(styleOf('.slot')).toMatchObject({ overflow: 'auto', minHeight: '0', flexShrink: '1' })
   expect(styleOf('.chat-stage').minHeight).toMatch(/px/)
+})
+
+it('gives the button of a new phase a line of its own only in the conversation', () => {
+  const notice =
+    '<section class="status-notice"><div><dl class="phase-change"></dl></div><div class="campaign-answers"></div></section>'
+  document.body.innerHTML = `<div class="poe2">${notice}</div>`
+  expect(styleOf('.campaign-answers').flexBasis).not.toBe('100%')
+  document.body.innerHTML = `<div class="poe2"><div class="chat-column">${notice}</div></div>`
+  expect(styleOf('.campaign-answers').flexBasis).toBe('100%')
 })

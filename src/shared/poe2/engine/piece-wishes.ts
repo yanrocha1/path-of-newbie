@@ -1,4 +1,5 @@
 import type { Poe2Need } from './asks'
+import type { RewardsLeft } from '../build/campaign-rewards'
 import type { CopiedHead } from '../copied-item'
 import type { DamageSkill } from './shown-numbers'
 import type { SwapWorseId } from '../swap/swap-worse'
@@ -56,7 +57,12 @@ export type Poe2PieceWishes = {
 export type Poe2WishesOfPiece = Poe2PieceWishes & {
   /** The piece the person said they wear there, `head` as the game writes it. Null when they said
    *  nothing of that place. */
-  readonly own: { readonly head: CopiedHead; readonly lent?: true } | null
+  readonly own: {
+    readonly head: CopiedHead
+    readonly lent?: true
+    /** What the bonuses of the campaign nobody knows they took could still give them. */
+    readonly rewardsLeft?: RewardsLeft
+  } | null
 }
 
 export type Poe2PieceWishesRequest = {

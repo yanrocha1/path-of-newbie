@@ -16,6 +16,7 @@ import {
   type Checkable,
   type CopiedWorth
 } from '../../../shared/poe2/trade'
+import type { PricesComing } from '../prices/price-desk'
 
 /** What an item is worth on the trade site: told at once, and again when the site answers. `missed`: its
  *  lines that were not understood. */
@@ -25,6 +26,26 @@ export type WorthOf = (
   tell: (worth: CopiedWorth) => void,
   missed?: readonly string[]
 ) => Promise<void>
+
+/** What our own file says, and whether the site may be asked for the rest. */
+export type PricesAtHand = {
+  readonly priceOf?: (name: string, base: string) => ItemPrice | null
+  /** Of what comes in piles, by its text in English. */
+  readonly priceOfStack?: (text: string) => ItemPrice | null
+  /** The file being read again for this copy. */
+  readonly pricesComing?: () => PricesComing | null
+  /** A unique with nothing that changes from one to the other. */
+  readonly isFixed?: (text: string) => boolean
+  /** Whether what any item is worth is looked for. */
+  readonly asksWorth?: () => boolean
+}
+
+/** All that is asked of prices for a copy. */
+export type WorthAtHand = PricesAtHand & {
+  readonly worthOf?: WorthOf
+  readonly closerOf?: CloserOf
+  readonly adjustedOf?: AdjustedOf
+}
 
 /** One more look at what it is worth: `TradeValueDesk.closer`. */
 export type CloserOf = (
@@ -251,11 +272,7 @@ export function askingWorth(desk: {
 
 /** What is known at once: the price in the app's own file, and whether the site will be asked. */
 export function priceAtHand(
-  from: {
-    readonly priceOf?: (name: string, base: string) => ItemPrice | null
-    readonly priceOfStack?: (text: string) => ItemPrice | null
-    readonly asksWorth?: () => boolean
-  },
+  from: PricesAtHand,
   text: string,
   head: CopiedHead,
   isFromGame: boolean,
@@ -275,6 +292,7 @@ export function priceAtHand(
   // What has its price in the file is never looked for on the site, nor what nobody can buy.
   const isAsked =
     isFromGame &&
+    !(price && price.is === 'price' && from.isFixed?.(text)) &&
     (!price || rarity === 'unique') &&
     (!about || isForTrade(about.type, text)) &&
     from.asksWorth?.()

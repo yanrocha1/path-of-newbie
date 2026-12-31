@@ -25,7 +25,7 @@ export type OwnBuild = {
   readonly withoutAscendancy: boolean
 }
 
-function specsOf(xml: string): { tree: XmlPlace; specs: readonly XmlPlace[] } {
+export function specsOf(xml: string): { tree: XmlPlace; specs: readonly XmlPlace[] } {
   const tree = one(xmlPlaces(xml), 'Tree')
   if (!tree) {
     throw new Error('no tree')
@@ -34,7 +34,7 @@ function specsOf(xml: string): { tree: XmlPlace; specs: readonly XmlPlace[] } {
 }
 
 /** The stage put in the place of the one the file was saved with, which is where changes go. */
-function withStage(xml: string, { spec, itemSet }: Poe2PhaseSelection): string {
+export function withStage(xml: string, { spec, itemSet }: Poe2PhaseSelection): string {
   const { tree } = specsOf(xml)
   const items = one(xmlPlaces(xml), 'Items')
   return applyEdits(xml, [

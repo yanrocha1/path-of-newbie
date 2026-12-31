@@ -47,6 +47,9 @@ export const measureWithNewPace = (): void =>
 /** What the numbers would be of now, or null while there is nothing to measure. */
 export function useOwnNumbersKey(): string | null {
   const character = useLive(({ state }) => state?.character ?? null)
+  // Those they marked come with `change`.
+  const rewards = useLive(({ state }) => state?.campaign?.rewards.join() ?? null)
+  const absent = useLive(({ state }) => state?.campaign?.absent?.join() ?? null)
   const change = useOwnPieces((state) => state.change)
   const whose = useOwnPieces(({ pieces }) => pieces.character)
   const isBuild = usePoe2Preferences((state) => state.character === 'build')
@@ -57,7 +60,17 @@ export function useOwnNumbersKey(): string | null {
   const who = usePlayed()
   const played = who.is === 'build' ? who.build.id : who.is
   return isBuild && build && !isOther && character?.level && character.taken
-    ? JSON.stringify([build, character.level, character.taken, change, played, whose, paceTold])
+    ? JSON.stringify([
+        build,
+        character.level,
+        character.taken,
+        change,
+        played,
+        whose,
+        paceTold,
+        rewards,
+        absent
+      ])
     : null
 }
 

@@ -70,12 +70,13 @@ export function shortDoubt(text: Pick<Poe2Texts, 't'>, state: LiveState): string
 /** What the person's own numbers count, and where to see what the app cannot know. */
 export function ownNumbersNote(
   { t }: Pick<Poe2Texts, 't'>,
-  { ownPieces: n, progress }: Extract<OwnNumbers, { status: 'calculated' }>,
+  numbers: Extract<OwnNumbers, { status: 'calculated' }>,
   /** The Spirit has a sentence of its own there. */
   saysSpirit = false
 ): string {
+  const { ownPieces: n } = numbers
   const counted = t(n === 1 ? 'livePiecesOne' : 'livePiecesSome', { n })
-  const unsaid = unknownNote({ t }, progress, saysSpirit)
+  const unsaid = unknownNote({ t }, numbers, saysSpirit)
   return unsaid ? `${counted} ${unsaid}` : counted
 }
 
@@ -83,10 +84,18 @@ export function ownNumbersNote(
  *  counted may no longer be what the person has. */
 export function unknownNote(
   { t }: Pick<Poe2Texts, 't'>,
-  progress: Extract<OwnNumbers, { status: 'calculated' }>['progress'],
+  {
+    progress,
+    rewardsUnknown,
+    stats
+  }: Pick<Extract<OwnNumbers, { status: 'calculated' }>, 'progress' | 'rewardsUnknown' | 'stats'>,
   saysSpirit = false
 ): string | null {
-  return progress === 'unknown' ? t(saysSpirit ? 'liveSeeResistances' : 'liveSeeInGame') : null
+  return progress === 'unknown'
+    ? t(saysSpirit || stats.resources.spirit !== null ? 'liveSeeResistances' : 'liveSeeInGame')
+    : progress === 'end' && rewardsUnknown
+      ? t('liveMayBeHigher')
+      : null
 }
 
 /** Why the app no longer sees what the person does in the game, or null while it does. */

@@ -32,11 +32,12 @@ function said(step: ImproveStep): Record<string, unknown> {
     case 'point':
       return { passivePointToTake: step.point }
     case 'plan': {
-      const { before, after, effectiveLife } = step.card
+      const { before, after, effectiveLife, points } = step.card
       return {
         ...swapWords(step.card),
         damage: [before.damage, after.damage],
-        effectiveLife: [effectiveLife?.before, effectiveLife?.after]
+        effectiveLife: [effectiveLife?.before, effectiveLife?.after],
+        ...(points?.back ? { givesBackPoints: points.back, costsGold: true } : {})
       }
     }
     case 'piece':

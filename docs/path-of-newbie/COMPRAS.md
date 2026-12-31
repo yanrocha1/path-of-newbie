@@ -43,8 +43,9 @@ Fica em `src/shared/poe2/shopping/gear-set.ts`, com testes. Não é palpite da I
 
 O botão no alto da aba acha até cinco passos com o motor (`src/main/poe2/improve`), para quem não usa IA. Nada sai para a internet.
 
-- **Quebrado** (`shared/poe2/improve/broken-steps.ts`): atributo, Spirit, resistência elemental abaixo do teto, lugar vazio. Na campanha, resistência só entra abaixo de zero. O que uma recompensa da campanha pode cobrir não vira passo: diz para conferir no jogo.
-- **De graça:** o próximo ponto da build, quando a pessoa tem um sobrando, e o plano de passos pequenos, que começa pela qualidade das gemas. O plano mexe na build; por isso fica de fora quando a pessoa está mais de cinco níveis abaixo dela.
+- **Quebrado** (`shared/poe2/improve/broken-steps.ts`): atributo, Spirit, resistência elemental abaixo do teto, lugar vazio. Na campanha vale a mesma regra do exame da build: resistência só entra abaixo de zero, e nunca quando a conta já traz o desconto do fim da campanha. No máximo dois lugares vazios por vez, para sobrar vaga ao que é de graça. O que uma recompensa da campanha pode cobrir não vira passo: diz para conferir no jogo.
+- **De graça:** o próximo ponto da build, quando a pessoa tem um sobrando, e o plano de passos pequenos, que começa pela qualidade das gemas. Passo que devolve ponto diz quantos e que isso custa ouro, e vem depois dos que só usam ponto livre. O plano mexe na build; por isso fica de fora quando a pessoa está mais de cinco níveis abaixo dela.
 - **Peças** (`piece-steps.ts`): o peso muda com o lugar. Dano vale inteiro na arma e metade na armadura; defesa vale inteira na armadura e um quarto na arma. Sem dano calculado, a arma fica de fora e só a defesa conta.
-- **A busca** pede tudo o que a peça de hoje segura (resistência, atributo e Spirit) e mais o que falta. Assim nenhuma peça achada quebra a build.
+- **A busca** pede tudo o que a peça de hoje segura (resistência, atributo e Spirit) e mais o que falta. Assim nenhuma peça achada quebra a build. O passo de resistência começa pela mais baixa, pede também as outras que cabem na mesma peça, e o título só diz as que a busca pede. Muito abaixo do nível da build, a peça emprestada dela não entra na conta.
+- **Sem peças da pessoa** os números são da build seguida, e a tela diz isso em uma linha.
 - **Guardado** em `poe2-improve.json`, na pasta de cada build. Aceitar um passo não joga a resposta fora; outra peça ou outra build, sim.

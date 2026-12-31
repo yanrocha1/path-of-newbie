@@ -35,6 +35,8 @@ export type ImproveSubject = {
   readonly spare: () => Promise<number>
   /** The worn places, by the engine's names. */
   readonly places: readonly string[]
+  /** Whether the piece there is the person's own, and not one of the build in its place. */
+  readonly wears: (slot: string) => boolean
   readonly checkUp: (signal: AbortSignal) => Promise<Poe2PhaseReading<Poe2CheckUp>>
   readonly stats: (signal: AbortSignal) => Promise<Poe2PhaseReading<Poe2CalculatedStats>>
   readonly wishes: (
@@ -128,6 +130,7 @@ export function improveEngine(
         spare: async () =>
           has?.point || !spec ? 0 : sparePoints(build, await service.getTreeData(spec.treeVersion)),
         places: [...hands, ...PLACES],
+        wears: (slot) => own.pieces.some((piece) => piece.slot === slot),
         checkUp: (signal) => read(buildCheckUp, signal),
         stats: (signal) => read(statsNow, signal),
         wishes: (slot, shortOf, signal) =>

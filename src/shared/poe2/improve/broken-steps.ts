@@ -1,4 +1,8 @@
-import { rewardsMayCover, type UncountedRewards } from '../build/campaign-rewards'
+import {
+  END_RESISTANCE_PENALTY,
+  rewardsMayCover,
+  type UncountedRewards
+} from '../build/campaign-rewards'
 import type { Poe2CheckUp, Poe2CheckUpFinding } from '../engine/check-up'
 import type { TradeQuery, TradeStatFilter } from '../trade/trade-link'
 import type { BrokenStep, ImproveAbout, ImproveBuy, ShortResistance } from './index'
@@ -96,6 +100,8 @@ const atLeast = (id: string, short: number): TradeStatFilter => ({
   id,
   value: { min: Math.ceil(short) }
 })
+/** So that who still wears little also hears of what is free. */
+const MOST_PLACES = 2
 const empty = (slot: string, search: TradeQuery): ImproveBuy => ({ slot, wishes: [], search })
 /** Where most people find what they are short of, until the engine says where it costs nothing. */
 const USUAL_PLACE = { resistance: 'Ring 1', attribute: 'Ring 1', spirit: 'Amulet' } as const
@@ -115,22 +121,28 @@ export function brokenSteps(
 ): { readonly steps: readonly BrokenStep[] } & Pick<ImproveAbout, 'unsure' | 'lacks'> {
   const unsure = new Set<ImproveAbout['unsure'][number]>()
   const low: ShortResistance[] = []
+  // As in the check-up of the build: what the game takes at the end of the campaign is no hole of today.
+  const isOfTheEnd = facts.campaign && facts.resistancePenalty === END_RESISTANCE_PENALTY
   for (const one of findings) {
     if (one.kind !== 'resistance' || one.element === 'chaos' || one.basis === 'advice') {
       continue
     }
     const { element, now, cap } = one
-    // In the campaign nobody is at the limit: there, only below zero is a hole.
-    const short = (facts.campaign ? 0 : cap) - now
-    if (one.basis === 'unsure' || rewardsMayCover(uncounted, element, short)) {
+    const enough = facts.campaign ? 0 : cap
+    if (isOfTheEnd || one.basis === 'unsure' || rewardsMayCover(uncounted, element, enough - now)) {
       unsure.add('resistance')
     } else {
-      low.push({ element, now, cap: facts.campaign ? 0 : cap })
+      low.push({ element, now, cap, enough })
     }
   }
+  low.sort((a, b) => a.now - a.enough - (b.now - b.enough))
   const usual = (kind: keyof typeof USUAL_PLACE, need?: TradeStatFilter): ImproveBuy => {
     const slot = USUAL_PLACE[kind]
-    return empty(slot, searchForEmpty(slot, { level, low, mainHand, ...(need && { need }) }))
+    // Any of them fills an empty place, but a step for the lowest one looks for that one.
+    return empty(
+      slot,
+      searchForEmpty(slot, { level, low: low.slice(0, 1), mainHand, ...(need && { need }) })
+    )
   }
   const stepOf = (one: Poe2CheckUpFinding): BrokenStep | null => {
     switch (one.kind) {
@@ -186,6 +198,7 @@ export function brokenSteps(
   const steps = findings.flatMap((one) => (one.basis === 'advice' ? [] : (stepOf(one) ?? [])))
   const order: readonly BrokenStep['kind'][] = ['attribute', 'spirit']
   const isBroken = ({ kind }: BrokenStep): boolean => order.includes(kind)
+  const places = steps.filter((one) => !isBroken(one)).slice(0, MOST_PLACES)
   return {
     steps: [
       ...steps.filter(isBroken),
@@ -193,14 +206,19 @@ export function brokenSteps(
         ? [
             {
               kind: 'resistance' as const,
-              low: low.toSorted((a, b) => a.now - a.cap - (b.now - b.cap)),
+              low,
               buy: usual('resistance')
             }
           ]
         : []),
-      ...steps.filter((one) => !isBroken(one))
+      ...places
     ],
     unsure: [...unsure],
-    lacks: findings.some(({ basis }) => basis === 'broken' || basis === 'missing')
+    lacks: findings.some(
+      (one) =>
+        one.basis === 'broken' ||
+        (one.basis === 'missing' &&
+          !(isOfTheEnd && one.kind === 'resistance' && one.element !== 'chaos'))
+    )
   }
 }

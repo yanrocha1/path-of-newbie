@@ -68,6 +68,9 @@ export async function findImprovements(parts: ImproveRunParts): Promise<{
 }> {
   const { engine, subject, signal, plan, tell } = parts
   const { build } = subject
+  const isFar = subject.of === 'person' && subject.level < build.character.level - FAR_FROM_BUILD
+  // A piece of the finished build says nothing of what to look for that far below it.
+  const theirs = subject.places.filter((slot) => !isFar || subject.wears(slot))
   let steps: readonly ImproveStep[] = []
   let missed = false
   const valued = async <T>(work: Promise<Poe2PhaseReading<T>>): Promise<T | null> => {
@@ -148,7 +151,6 @@ export async function findImprovements(parts: ImproveRunParts): Promise<{
       steps = [...steps, { kind: 'point', point, to }]
     }
     told('free')
-    const isFar = subject.of === 'person' && subject.level < build.character.level - FAR_FROM_BUILD
     if (room() > 0 && !isFar) {
       steps = [...steps, ...(await smallSteps(Math.max(1, room() - 1)))]
     }
@@ -156,7 +158,7 @@ export async function findImprovements(parts: ImproveRunParts): Promise<{
 
   if (room() > 0) {
     told('pieces')
-    for (const slot of subject.places) {
+    for (const slot of theirs) {
       await wishesOf(slot)
     }
     const order = pieceOrder(wishes, { today: own, knowsDamage, broken: steps.filter(isBroken) })
@@ -183,7 +185,7 @@ export async function findImprovements(parts: ImproveRunParts): Promise<{
           : []
       )
     )
-    const places = [...subject.places].toSorted((a, b) => orderOf(a) - orderOf(b))
+    const places = theirs.toSorted((a, b) => orderOf(a) - orderOf(b))
     const found = step.kind === 'resistance' ? wishes : new Map<string, Poe2PieceWishes>()
     const shortOf =
       step.kind === 'resistance'
@@ -206,20 +208,13 @@ export async function findImprovements(parts: ImproveRunParts): Promise<{
     }
     const fix = bestFix(step, found as WishesBySlot, taken)
     const slot = fix?.slot ?? step.buy.slot
-    const measured = await valuesOf(slot)
-    return measured
-      ? {
-          ...step,
-          buy: {
-            slot,
-            wishes: fix ? [fix.wish] : [],
-            search: searchFor(measured, goalIn(slot, knowsDamage), {
-              step,
-              wish: fix?.wish ?? null
-            })
-          }
-        }
-      : step
+    const measured = theirs.includes(slot) ? await valuesOf(slot) : null
+    if (!measured) {
+      return step
+    }
+    const fixed = { ...step, buy: { ...step.buy, slot, wishes: fix?.wishes ?? [] } }
+    const search = searchFor(measured, goalIn(slot, knowsDamage), fixed)
+    return { ...fixed, buy: { ...fixed.buy, search } }
   }
 
   async function smallSteps(most: number): Promise<readonly FreeStep[]> {
@@ -235,6 +230,7 @@ export async function findImprovements(parts: ImproveRunParts): Promise<{
     signal.throwIfAborted()
     const { id, state } = await plan(goal, {
       gems,
+      ownFirst: true,
       extraSeconds: SEARCH_SECONDS,
       ...(spare > 0 && { sparePoints: spare })
     })

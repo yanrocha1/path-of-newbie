@@ -125,6 +125,7 @@ export function pretendPlanEngine(change: Partial<PlanEngine> = {}): PlanEngine 
   const calculated = <T>(values: T) => ({ status: 'calculated', phaseKey: '', values }) as const
   return {
     stoppers: async () => new Set(),
+    tree: async () => null,
     search: async () => calculated({ measured: 'main-skill' } as Poe2OptimizedBuild),
     split: async () => calculated(pretendSteps()),
     numbers: async (xml, _phase, plans) => ({ numbers: await numbersOf(xml, plans), mainGroup: 1 }),

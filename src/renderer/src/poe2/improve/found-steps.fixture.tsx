@@ -18,7 +18,7 @@ import { ALL_PIECES, tellAllKnown } from '../screens/approved-improve.fixture-da
 import { showApproved } from '../screens/approved-screens.fixture-data'
 import { APPROVED_WISHES } from '../screens/approved-wishes.fixture-data'
 import { Poe2Shell } from '../shell/Poe2Shell'
-import { SUPPORT } from '../swap/swap-cards.fixture-data'
+import { POINT, SUPPORT } from '../swap/swap-cards.fixture-data'
 import { improveSaying } from './pretend-improve.fixture-data'
 import { useImprove } from './improve-store'
 
@@ -63,14 +63,59 @@ const plan = (step: number): ImproveStep => ({
   step,
   card: cards[step - 1]!
 })
-const RESISTANCE: ImproveStep = {
-  kind: 'resistance',
-  low: [
-    { element: 'cold', now: 32, cap: 75 },
-    { element: 'fire', now: 58, cap: 75 }
-  ],
-  buy: buy('Ring 2', APPROVED_WISHES['Ring 2'])
+type Element = 'fire' | 'cold' | 'lightning'
+/** The search asks for each of them, as the engine finds it: the lowest first, in the same piece. */
+const short = (
+  slot: string,
+  rises: Partial<Record<Element, readonly [now: number, by: number]>>,
+  enough = 75
+): ImproveStep => {
+  const all = Object.entries(rises).map(([name, [now, by]]) => ({
+    element: name as Element,
+    now,
+    by
+  }))
+  const line = { fire: 'Fire', cold: 'Cold', lightning: 'Lightning' }
+  return {
+    kind: 'resistance',
+    low: all.map(({ element, now }) => ({ element, now, cap: 75, enough })),
+    buy: buy(
+      slot,
+      all.map(({ element, now, by }) => ({
+        lines: [`+${by}% to ${line[element]} Resistance`],
+        instead: null,
+        better: false,
+        gain: { is: 'number', what: [element], minion: false, by, short: 75 - now }
+      }))
+    )
+  }
 }
+const RESISTANCE = short('Ring 2', { cold: [32, 40], fire: [58, 17] })
+/** The big point first and the way to it after, as the engine tells them. */
+const POINTS: SwapCard = {
+  ...POINT,
+  kind: 'step',
+  in: [
+    { kind: 'point', name: 'Breath of Fire' },
+    { kind: 'point', name: 'Fire Penetration and Fire Damage' },
+    { kind: 'attribute', name: 'Attribute', attribute: 'int' }
+  ],
+  after: { ...POINT.after, damage: 2140, life: 1210 },
+  effectiveLife: { before: 4100, after: 4100 },
+  points: { spent: 3, back: 0, attributes: 0, attribute: null, node: 24655 }
+}
+const GIVES_BACK: SwapCard = {
+  ...POINTS,
+  in: [{ kind: 'point', name: 'Heavy Buffer' }],
+  out: [{ kind: 'point', name: 'Energy Shield Recharge' }],
+  points: { ...POINTS.points!, spent: 17, back: 17 }
+}
+const onTree = (card: SwapCard, step = 1): ImproveStep => ({
+  kind: 'plan',
+  plan: 'improve/1-1',
+  step,
+  card
+})
 const WEAPON: ImproveStep = { kind: 'piece', buy: buy('Weapon 1', APPROVED_WISHES['Weapon 1']) }
 const ABOUT: ImproveAbout = {
   of: 'person',
@@ -205,6 +250,35 @@ export const unknownDamage = scene(
     unknownDamage: 'zero',
     missed: true
   })
+)
+export const points = scene(ready([onTree(POINTS), onTree(GIVES_BACK, 2), WEAPON]))
+export const givesBack = scene(ready([onTree(POINTS), onTree(GIVES_BACK, 2), WEAPON]), { opens: 0 })
+export const givesBackEnglish = scene(ready([onTree(GIVES_BACK)]), { language: 'en' })
+export const oneResistance = scene(ready([short('Ring 2', { cold: [32, 40] }), WEAPON]))
+export const threeResistances = scene(
+  ready([short('Belt', { cold: [3, 33], lightning: [18, 33], fire: [30, 33] }), WEAPON])
+)
+export const belowZero = scene(ready([short('Ring 2', { cold: [-30, 14], fire: [-12, 14] }, 0)]))
+const OF_BUILD = { of: 'build' } as const
+// Only a person has a point to take.
+const WHOLE_OF_BUILD = WHOLE.filter(({ kind }) => kind !== 'point')
+export const ofBuild = scene(ready(WHOLE_OF_BUILD, OF_BUILD))
+export const ofBuildEnglish = scene(ready(WHOLE_OF_BUILD, OF_BUILD), { language: 'en' })
+export const ofBuildAttribute = scene(
+  ready(
+    [
+      {
+        kind: 'attribute',
+        attribute: 'int',
+        now: 98,
+        need: 131,
+        by: { gem: 'Contagion' },
+        buy: buy('Amulet', [mend('int', '+33 to Intelligence', 33)])
+      },
+      onTree(POINTS)
+    ],
+    OF_BUILD
+  )
 )
 export const allRight = scene(ready([]))
 export const allRightEnglish = scene(ready([]), { language: 'en' })

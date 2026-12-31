@@ -29,6 +29,8 @@ export type ShortResistance = {
   readonly element: Exclude<Poe2Element, 'chaos'>
   readonly now: number
   readonly cap: number
+  /** To reach now: in the campaign nobody is at the limit, and only below zero is a hole. */
+  readonly enough: number
 }
 
 /** What does not work, or is how people die. */

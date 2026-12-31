@@ -3,7 +3,7 @@ import type { Poe2PieceWish, Poe2PieceWishes, Poe2WishGain } from '../engine/pie
 import { itemSearch, type SearchGoal } from '../trade/item-search'
 import type { TradeQuery } from '../trade/trade-link'
 import { worthOf, type OwnToday } from './gain-worth'
-import type { BrokenStep } from './index'
+import type { BrokenStep, ShortResistance } from './index'
 
 /** What the engine said of each worn piece, by its place. */
 export type WishesBySlot = ReadonlyMap<string, Poe2PieceWishes>
@@ -46,24 +46,46 @@ export function mends(step: Need, { gain }: Poe2PieceWish): number {
       ? 0
       : step.low
           .filter(({ element }) => gain.what.includes(element))
-          .reduce((sum, { now, cap }) => sum + Math.min(gain.by, cap - now), 0)
+          .reduce((sum, { now, enough }) => sum + Math.min(gain.by, enough - now), 0)
   }
   const what = step.kind === 'spirit' ? 'spirit' : step.attribute
   return gain.is === 'mend' && gain.what === what ? gain.missing - gain.left : 0
 }
 
-/** The worn piece where most of it can come from, by the engine's measure, and what to look for there. */
+type Resistance = Extract<BrokenStep, { kind: 'resistance' }>
+
+const risesWith = ({ element }: ShortResistance, { gain }: Poe2PieceWish): number =>
+  gain.is === 'number' && gain.what.includes(element) ? gain.by : 0
+
+/** The ones the search of the step asks for, the lowest first: without a measured line, only that. */
+export const askedResistances = ({ low, buy }: Resistance): readonly ShortResistance[] =>
+  buy.wishes.length > 0
+    ? low.filter((one) => buy.wishes.some((wish) => risesWith(one, wish) > 0))
+    : low.slice(0, 1)
+
+/** The worn piece where it can come from, by the engine's measure, and what to look for there. Of the
+ *  resistances the lowest one rules, with the others that fit in the same piece. */
 export function bestFix(
   step: Need,
   all: WishesBySlot,
   /** Already to be changed for something else. */
   taken: ReadonlySet<string>
-): { readonly slot: string; readonly wish: Poe2PieceWish } | null {
-  const found = [...all].flatMap(([slot, { wishes }]) =>
-    taken.has(slot) ? [] : wishes.map((wish) => ({ slot, wish, gives: mends(step, wish) }))
-  )
-  const [best] = found.filter(({ gives }) => gives > 0).toSorted((a, b) => b.gives - a.gives)
-  return best ? { slot: best.slot, wish: best.wish } : null
+): { readonly slot: string; readonly wishes: readonly Poe2PieceWish[] } | null {
+  const lowest = (wish: Poe2PieceWish): number =>
+    step.kind === 'resistance' ? step.low.findIndex((one) => risesWith(one, wish) > 0) : 0
+  const found = [...all].flatMap(([slot, { wishes }]) => {
+    const covered = new Set<number>()
+    const useful = wishes
+      .filter((wish) => mends(step, wish) > 0)
+      .toSorted((a, b) => lowest(a) - lowest(b) || mends(step, b) - mends(step, a))
+      // One line for each: a second one for the same would only make the piece harder to find.
+      .filter((wish) => !covered.has(lowest(wish)) && covered.add(lowest(wish)))
+    const [first] = useful
+    const gives = useful.reduce((sum, wish) => sum + mends(step, wish), 0)
+    return first && !taken.has(slot) ? [{ slot, wishes: useful, first: lowest(first), gives }] : []
+  })
+  const [best] = found.toSorted((a, b) => a.first - b.first || b.gives - a.gives)
+  return best ? { slot: best.slot, wishes: best.wishes } : null
 }
 
 /** What stays short once the pieces of the steps before are bought. */
@@ -72,15 +94,17 @@ const solves = (steps: readonly BrokenStep[], wish: Poe2PieceWish): boolean =>
     if (!isNeed(step) || mends(step, wish) === 0) {
       return false
     }
-    const [fix] = step.buy.wishes
-    const given = fix ? mends(step, fix) : 0
-    const short =
-      step.kind === 'resistance'
-        ? step.low.reduce((sum, { now, cap }) => sum + cap - now, 0)
-        : step.kind === 'spirit'
-          ? step.short
-          : step.need - step.now
-    return given >= short
+    // What a resistance still lacks after it may be looked for in another piece.
+    return (
+      step.kind !== 'resistance' ||
+      step.low
+        .filter((one) => risesWith(one, wish) > 0)
+        .every(
+          (one) =>
+            step.buy.wishes.reduce((sum, given) => sum + risesWith(one, given), 0) >=
+            one.enough - one.now
+        )
+    )
   })
 
 /** The worn pieces worth changing, the one that helps this build most first, each with its best line
@@ -100,7 +124,13 @@ export function pieceOrder(
   return [...all]
     .flatMap(([slot, { wishes }]) => {
       const useful = wishes
-        .filter((wish) => (knowsDamage || !isDamage(wish.gain)) && !solves(broken, wish))
+        .filter(
+          (wish) =>
+            (knowsDamage || !isDamage(wish.gain)) &&
+            // The search of a piece asks for no attribute nor Spirit: that is of the step for it.
+            wish.gain.is !== 'mend' &&
+            !solves(broken, wish)
+        )
         .toSorted((a, b) => weighed(slot, b, today) - weighed(slot, a, today))
       const [first] = useful
       const isOut = taken.has(slot) || (!knowsDamage && kindOf(slot) === 'weapon')
@@ -112,35 +142,31 @@ export function pieceOrder(
 
 /** A better piece for one place. It must bring all the build would be short of without the worn one,
  *  and whatever `fix` is for on top of it. */
-export function searchFor(
-  values: Poe2ItemModValues,
-  goal: SearchGoal,
-  fix?: { readonly step: Need; readonly wish: Poe2PieceWish | null }
-): TradeQuery {
+export function searchFor(values: Poe2ItemModValues, goal: SearchGoal, fix?: Need): TradeQuery {
   const { keep } = values
   if (!fix) {
     return itemSearch(values, { goal })
   }
-  const { step, wish } = fix
+  const [wish = null] = fix.buy.wishes
   const resistances = { ...keep.resistances }
   const attributes = { ...keep.attributes }
   let { spirit } = keep
-  if (step.kind === 'resistance') {
-    for (const { element, now, cap } of step.low) {
-      const gain = wish?.gain.is === 'number' && wish.gain.what.includes(element) ? wish.gain.by : 0
-      resistances[element] += Math.ceil(Math.min(wish ? gain : SOME, cap - now))
+  if (fix.kind === 'resistance') {
+    for (const one of askedResistances(fix)) {
+      const gain = fix.buy.wishes.reduce((sum, each) => sum + risesWith(one, each), 0)
+      resistances[one.element] += Math.ceil(Math.min(gain || SOME, one.cap - one.now))
     }
   } else {
-    const short = step.kind === 'spirit' ? step.short : Math.ceil(step.need - step.now)
-    const more = wish ? Math.ceil(mends(step, wish)) : short
-    if (step.kind === 'spirit') {
+    const short = fix.kind === 'spirit' ? fix.short : Math.ceil(fix.need - fix.now)
+    const more = wish ? Math.ceil(mends(fix, wish)) : short
+    if (fix.kind === 'spirit') {
       spirit += more
     } else {
-      attributes[step.attribute] += more
+      attributes[fix.attribute] += more
     }
   }
   return itemSearch({ ...values, keep: { resistances, attributes, spirit } }, { goal })
 }
 
-/** Of each resistance that is short, without a measured line to go by. */
+/** Of the lowest resistance, without a measured line to go by. */
 const SOME = 10

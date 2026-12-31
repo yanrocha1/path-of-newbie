@@ -104,6 +104,7 @@ export function pretendImproveEngine(read: () => PretendCharacter): ImproveEngin
         point: null,
         spare: async () => 0,
         places: Object.keys(CATEGORY),
+        wears: () => true,
         checkUp: async () =>
           more.unread
             ? { status: 'not-calculated', reason: more.unread }

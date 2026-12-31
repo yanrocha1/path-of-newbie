@@ -43,6 +43,9 @@ const LOOKING = {
 function useKnown(of: 'person' | 'build'): Known & {
   pieceIn: (slot: string) => ShownItem | null
   own: ReturnType<typeof shownNumbers>
+  of: 'person' | 'build'
+  /** Over the numbers of before. */
+  now: string
 } {
   const texts = useText()
   const words = useGameWords()
@@ -60,6 +63,8 @@ function useKnown(of: 'person' | 'build'): Known & {
     texts,
     words,
     pieceIn,
+    of,
+    now: texts.t(of === 'person' ? 'improveLookNow' : 'foundInBuild'),
     own: of === 'person' && numbers?.status === 'calculated' ? shownNumbers(numbers.stats) : {},
     kindIn: (slot) => pieceIn(slot)?.kind ?? null,
     pointName: (id) => {
@@ -72,8 +77,14 @@ function useKnown(of: 'person' | 'build'): Known & {
 }
 
 /** What to look for on the site, beside the worn piece, and the one way to it. */
-function Buying({ buy, known }: { buy: ImproveBuy; known: ReturnType<typeof useKnown> }) {
-  const { texts, words, list, pieceIn, own } = known
+function Buying(props: {
+  buy: ImproveBuy
+  known: ReturnType<typeof useKnown>
+  /** A table above already says what is short. */
+  isShort: boolean
+}): React.JSX.Element {
+  const { buy, known, isShort } = props
+  const { texts, words, list, pieceIn, own, now } = known
   const { t } = texts
   const worn = pieceIn(buy.slot)
   const wishes = buy.wishes.map(({ lines, instead, better }) => ({
@@ -84,10 +95,10 @@ function Buying({ buy, known }: { buy: ImproveBuy; known: ReturnType<typeof useK
   const [first] = buy.wishes
   return (
     <>
-      {first ? <Gain of={gainWords(first.gain, texts, words, own, list)} /> : null}
+      {first && !isShort ? <Gain of={gainWords(first.gain, texts, words, own, list)} /> : null}
       <SideTable
         title={t('improveLook')}
-        heads={[t('improveLookNow'), t('improveLookFor')]}
+        heads={[now, t('improveLookFor')]}
         lines={lookLines(wishes, worn ? linesOf(worn) : [], texts).map(({ wanted, ...line }) => ({
           ...line,
           after: wanted
@@ -167,14 +178,14 @@ function Body(props: {
   before: { at: number; show: () => void } | null
 }): React.JSX.Element {
   const { step, known, before } = props
-  const { texts } = known
+  const { texts, now: today, of } = known
   const { t } = texts
   if (step.kind === 'plan') {
     return (
       <>
         <SideTable
           title={t('foundChanges')}
-          heads={[t('improveLookNow'), t('after')]}
+          heads={[today, t('after')]}
           lines={cardLines(step.card, texts)}
         />
         <Accepting key={`${step.plan}/${step.step}`} step={step} before={before} />
@@ -195,8 +206,8 @@ function Body(props: {
     <>
       {step.kind === 'resistance' ? (
         <SideTable
-          title={t('foundYourResistance')}
-          heads={[t('improveLookNow'), t('foundLimit')]}
+          title={t(of === 'person' ? 'foundYourResistance' : 'foundBuildResistance')}
+          heads={[today, t('foundLimit')]}
           lines={step.low.map(({ element, now, cap }) => ({
             name: t(element),
             now: `${now}%`,
@@ -204,7 +215,7 @@ function Body(props: {
           }))}
         />
       ) : null}
-      <Buying buy={step.buy} known={known} />
+      <Buying buy={step.buy} known={known} isShort={step.kind === 'resistance'} />
     </>
   )
 }
@@ -269,7 +280,7 @@ export function FoundSteps(props: {
       </Showcase>
     )
   }
-  const { title, text } = stepWords(step, known)
+  const { title, text } = stepWords(step, known, known.of)
   const slot = 'buy' in step ? step.buy.slot : null
   const place = slot ? placeOf(slot) : undefined
   const piece = slot ? known.pieceIn(slot) : null
@@ -296,7 +307,7 @@ export function FoundSteps(props: {
       : text
   const others = steps.length > 1 || isWorking
   const said = (one: ImproveStep): string => {
-    const { short } = stepWords(one, known)
+    const { short } = stepWords(one, known, known.of)
     const [first] = 'buy' in one ? one.buy.wishes : []
     return one.kind === 'piece' && first
       ? gainWords(first.gain, known.texts, known.words, {}, known.list).short
@@ -322,7 +333,7 @@ export function FoundSteps(props: {
                   : [
                       <ListRow
                         key={index}
-                        title={stepWords(one, known).title.join(' ')}
+                        title={stepWords(one, known, known.of).title.join(' ')}
                         order={index + 1}
                         aside={
                           one.done ? (

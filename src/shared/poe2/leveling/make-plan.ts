@@ -203,7 +203,9 @@ export function makePlan(parts: PlanParts): LevelingPlan {
             ...(ahead.length > 0 && own.take > 0 && { toward: ahead.slice(0, MOST_NAMED) })
           }) as const
         const isOver = now !== undefined && !isDone && !isMarked
-        const isHidden = isOver && (now.isPast || (rest !== undefined && !now.isNow))
+        const isHidden =
+          isOver &&
+          (now.isPast || (rest !== undefined && !now.isNow && take + back + (moves ?? 0) === 0))
         const when = isOver ? now.level : level
         return [
           ...(isHidden

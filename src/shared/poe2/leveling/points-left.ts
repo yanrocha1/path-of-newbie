@@ -3,6 +3,7 @@ import { REWARD_NODES } from './campaign-table'
 import type { ActPoints } from './guide-acts'
 import { costIn, type TreeStage } from './guide-points'
 import { ENDGAME_ACT } from './leveling-types'
+import { comingLeft, spreadOver, type Step, type Stretch } from './points-coming'
 import { purseOf, type BonusesKnown } from './points-purse'
 
 export type PointsLeft = Pick<ActPoints, 'take' | 'back' | 'moves' | 'level'> & {
@@ -33,10 +34,6 @@ export type PointsOfPerson = {
 }
 
 const NOT_KNOWN: BonusesKnown = { told: new Set(), absent: new Set() }
-
-type Step = ActPoints & { readonly asks: NonNullable<ActPoints['asks']> }
-/** One tree that only grows, from one change to the next. */
-type Stretch = { readonly turn: Step | null; readonly steps: readonly Step[] }
 
 function stretchesOf(all: readonly ActPoints[]): readonly Stretch[] {
   const steps = all.filter((one): one is Step => one.asks !== undefined)
@@ -170,15 +167,10 @@ export function pointsLeft(
     if (level === null) {
       return undefined
     }
-    const wanted = Math.min(upTo - has - asked, mayTake(end) - asked)
-    let when = level + 1
-    while (when < end && mayTake(when) - asked < wanted) {
-      when += 1
-    }
-    return wanted > 0 && when <= end
-      ? { take: wanted, level: when, upTo: has + asked + wanted }
-      : undefined
+    const rest = spreadOver(upTo - has - asked, level + 1, end, (when) => mayTake(when) - asked)
+    return rest && rest.level <= end ? { ...rest, upTo: has + asked + rest.take } : undefined
   }
+  const nextTurn = stretches[at + 1]?.turn
   now.steps.forEach((one, place) => {
     const isDue = place <= from
     const { asks } = one
@@ -209,40 +201,44 @@ export function pointsLeft(
     }
     const by = one.level ?? LAST_LEVEL
     const wanted = Math.max(0, asks.upTo - heldIn(asks.tree) - asked)
-    // In the maps a stage is a goal by itself.
-    const more =
-      actOf(by) === ENDGAME_ACT ? wanted : Math.min(wanted, Math.max(0, mayTake(by) - asked))
+    const more = level === null ? wanted : Math.min(wanted, Math.max(0, mayTake(by) - asked))
     asked += more
+    // In the maps a stage is a goal by itself: what its first level does not give comes after it.
+    const following = now.steps[place + 1]
+    const rest =
+      level !== null && actOf(by) === ENDGAME_ACT && following?.asks.tree !== asks.tree
+        ? spreadOver(
+            wanted - more,
+            by,
+            (following?.level ?? nextTurn?.level ?? LAST_LEVEL + 1) - 1,
+            (when) => mayTake(when) - asked
+          )
+        : undefined
+    const upTo = heldIn(asks.tree) + asked + (rest?.take ?? 0)
+    asked += rest?.take ?? 0
     left.set(one, {
       take: more,
       back: 0,
       moves: 0,
       level: one.level,
       isSeen: wanted === 0 && isMet(one),
-      isPast: more === 0 && !isMet(one),
+      isPast: more === 0 && !rest && !isMet(one),
       isNow: false,
-      isSure: false
+      isSure: false,
+      ...(rest && { rest: { ...rest, upTo } })
     })
   })
 
-  stretches.slice(at + 1).forEach(({ steps }) => {
-    let coming = 0
-    steps.forEach((one) => {
-      const more = Math.max(0, Math.min(one.take, one.asks.upTo - heldIn(one.asks.tree) - coming))
-      coming += more
-      const { back: gives, moves: goes = 0, level: when } = one
-      const isEmpty = more + gives + goes === 0
-      left.set(one, {
-        take: more,
-        back: gives,
-        moves: goes,
-        level: when,
-        isSeen: isEmpty,
-        isPast: false,
-        isNow: false,
-        isSure: false
-      })
-    })
-  })
+  const isBack = back > 0
+  const afterNow = new Set(isBack ? [...held].filter((id) => !extra.includes(id)) : held)
+  comingLeft({
+    stretches: stretches.slice(at + 1),
+    before: new Set([...before, ...now.steps.flatMap(({ asks }) => [...asks.tree.has])]),
+    tree: now.steps.at(-1)!.asks.tree,
+    held: afterNow,
+    asked,
+    level,
+    most: (when) => purse.by(when) - spent + back
+  }).forEach((one, step) => left.set(step, one))
   return left
 }

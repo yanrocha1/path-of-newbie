@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 import type { Poe2Build } from '../../../../shared/poe2/build'
 import { reachOfSource } from '../../../../shared/poe2/build/build-parts'
 import type { LevelingPlan } from '../../../../shared/poe2/leveling'
+import { LEVELS_BEFORE } from '../../../../shared/poe2/leveling/points-coming'
 import { begunPhaseChange, nextPhaseChange } from '../../../../shared/poe2/live/phase-change'
 import { moreParts } from '../bring/kept-parts'
 import { useBring } from '../bring/bring-state'
@@ -16,8 +17,6 @@ import { aheadWords } from './ahead-words'
 import { answeredOnce } from './answered-once'
 import { useIsOther, useShownBuild } from './played'
 
-/** How many levels before it the person hears of what comes. */
-const LEVELS_BEFORE = 2
 /** And how many after it that is still news, for who did not play at the very level. */
 const LEVELS_AFTER = 2
 const MOST_NAMES = 4

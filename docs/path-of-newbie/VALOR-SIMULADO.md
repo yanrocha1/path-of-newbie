@@ -196,3 +196,35 @@ Mercados 201 a 203, 1.500 itens de dez tipos. Cada item foi medido inteiro e, de
 - Antes, 112 desses itens ouviam que não valiam o tempo e 138, todos únicos, ganhavam preço para anunciar como se a linha não existisse. Agora são zero e zero.
 - As buscas também são as mesmas: nenhuma a mais por cópia.
 - O mercado simulado não tem waystone. Ela é conferida só em `portuguese-waystone.test.ts`.
+
+## Linha rara, varinha e foco: antes → depois
+
+"Antes" é a 0.15.0. Tudo com itens e anúncios inventados.
+
+**Prova grande** (`prova-grande.mjs`, coleções 1, 2 e 3, 1.224 itens): nenhum valor mudou, nem para baixo nem para cima.
+
+| Resultado             | Coleção 1 | Coleção 2 | Coleção 3 |
+| --------------------- | --------- | --------- | --------- |
+| Abaixo, valor fechado | 2 → 2     | 1 → 1     | 5 → 5     |
+| Abaixo, "a partir de" | 3 → 3     | 13 → 13   | 4 → 4     |
+| Acima, valor fechado  | 10 → 10   | 11 → 11   | 8 → 8     |
+| Acima, "a partir de"  | 7 → 7     | 5 → 5     | 6 → 6     |
+| Não sei dizer         | 2 → 2     | 1 → 1     | 1 → 1     |
+| Sem resposta          | 4 → 4     | 4 → 4     | 6 → 6     |
+| Certo                 | 380 → 380 | 373 → 373 | 378 → 378 |
+
+Ela tem poucos itens destes tipos e quase sempre um igual à venda. Por isso medimos à parte 80 itens de cada tipo no mesmo mercado, e de novo sem ninguém vendendo um com todas as linhas do item. O roteiro dessa medida não ficou no repositório.
+
+| Sem um igual à venda | Mais barato | Mais caro | Certo   | Abaixo, "a partir de" | Não sei dizer | Sem resposta |
+| -------------------- | ----------- | --------- | ------- | --------------------- | ------------- | ------------ |
+| Amuleto, +3 num tipo | 1           | 0         | 40 → 40 | 19 → 19               | 6 → 6         | 1 → 1        |
+| Amuleto, +1 em todas | 0           | 0         | 35 → 35 | 28 → 28               | 5 → 5         | 3 → 3        |
+| Cinto com splash     | 2           | 8         | 50 → 52 | 12 → 18               | 1 → 6         | 15 → 3       |
+| Varinha com as três  | 4           | 5         | 23 → 23 | 49 → 48               | 2 → 2         | 2 → 3        |
+| Foco                 | 0           | 0         | 49 → 49 | 3 → 3                 | 2 → 2         | 9 → 9        |
+
+- Com um igual à venda, em 400 itens um subiu e um desceu (cinto, de 2,2 para 2 Chaos).
+- As quatro varinhas que desceram eram comparadas com varinhas sem uma das três; uma delas ficou sem resposta.
+- O amuleto e os cintos desceram menos de um terço, e continuam na faixa do justo. A segunda busca deles trocou de anúncios.
+- **A busca só pela linha rara não serve para todo item.** Usada sempre, ela baixou 129 pisos de 240 e deu 31 respostas novas: quem só tem a linha rara pede muito menos que quem tem mais três linhas boas. Com até duas outras, foram 12 respostas novas e 3 pisos menores. Daí o corte em duas.
+- Um piso quase de graça, num item com outra linha forte que ninguém à venda tem, continua sendo "não sei dizer".

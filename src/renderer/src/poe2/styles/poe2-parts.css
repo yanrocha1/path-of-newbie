@@ -219,9 +219,12 @@
   .status-notice:has(.phase-change) > .campaign-answers {
     position: sticky;
     bottom: 4px;
-    flex-basis: 100%;
     padding-block: var(--poe2-space-2) var(--poe2-space-1);
     background: var(--poe2-background);
+  }
+  /* As wide as the conversation; beside the tabs it is the size of the other notices' buttons. */
+  .chat-column .status-notice:has(.phase-change) > .campaign-answers {
+    flex-basis: 100%;
   }
   /* On a small notebook the whole list and its button have to fit in the conversation. */
   @media (max-height: 700px) {

@@ -9,10 +9,13 @@ import {
   NOBODY,
   type BuildActs,
   type LevelingEdits,
-  type LevelingPlan
+  type LevelingPlan,
+  type LevelingStep
 } from '../../../../shared/poe2/leveling'
 import type { PlayingView } from '../../../../shared/poe2/windows/playing'
-import { useWithRoad } from '../playing/step-in-playing'
+import { textsIn } from '../i18n/texts'
+import { PlayingStep } from '../playing/PlayingStep'
+import { actOnStep, useWithRoad } from '../playing/step-in-playing'
 import {
   parsePreferences,
   usePoe2Preferences,
@@ -94,6 +97,45 @@ it('keeps one mark for the list, the road and Playing', async () => {
   expect(document.querySelector(row('g1'))?.getAttribute('data-state')).toBe('now')
   expect(playing.result.current?.road?.id).toBe('g1')
   expect(nowRows()).toBe(1)
+})
+
+it('takes the no to an uncertain point in Playing itself, also after the campaign', async () => {
+  await open({ act: 7, done: 0 })
+  const plan = useLeveling.getState().plan!
+  const step: LevelingStep = {
+    id: 'points/maybe/1-1',
+    kind: 'points',
+    from: 'guide',
+    act: 7,
+    state: 'later',
+    level: 70,
+    why: null,
+    take: 1,
+    back: 0,
+    isMaybe: true
+  }
+  const acts = plan.acts.map((one) =>
+    one.id === 7 ? { ...one, steps: [...one.steps, step] } : one
+  )
+  const mark = vi.spyOn(window.api.poe2Leveling, 'mark').mockResolvedValue(true)
+  show({ ...plan, level: 70, acts, spare: step.id })
+  const view = {
+    level: 70,
+    following: true,
+    tree: { count: 69 + plan.earned.has.points, ahead: [1], estimated: false }
+  } as unknown as PlayingView
+  const road = renderHook(() => useWithRoad(view)).result.current!.road!
+  expect(road.id).not.toBe(step.id)
+  render(
+    <PlayingStep
+      road={road}
+      texts={textsIn('pt')}
+      act={(asked) => actOnStep(asked as Parameters<typeof actOnStep>[0])}
+      notice={null}
+    />
+  )
+  await press('.pl-spare button')
+  expect(mark).toHaveBeenCalledExactlyOnceWith(step.id, true)
 })
 
 it('takes back at once what is marked by mistake, however slow the disk is', async () => {

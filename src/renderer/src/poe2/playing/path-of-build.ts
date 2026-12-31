@@ -78,7 +78,9 @@ export function usePath(): Path | null {
     // The file is saved at its last stage, which is of nobody who still has to begin.
     const begins =
       known.source === 'build-file' && phases[0]?.level != null && isStillToCome(log, build, kept)
-    const live = begins ? { ...known, level: null } : known
+    // Who is at the first level took no point yet.
+    const isNew = known.level === 1 && known.taken === null && known.source !== 'build-file'
+    const live = begins ? { ...known, level: null } : isNew ? { ...known, taken: [] } : known
     // Nobody said the level: every tab speaks of the stage on the screen, and so does this one.
     const looked = live.source === 'build-file' && shown && !begins ? phases.indexOf(shown) : -1
     // Whoever marks points by hand says nothing of the level, and the file's may be far from theirs:

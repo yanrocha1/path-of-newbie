@@ -4,7 +4,7 @@ import type { ActPoints } from './guide-acts'
 import { costIn, type TreeStage } from './guide-points'
 import { ENDGAME_ACT } from './leveling-types'
 import { comingLeft, spreadOver, type Step, type Stretch } from './points-coming'
-import { purseOf, type BonusesKnown } from './points-purse'
+import { purseOf, type BonusesKnown, type PointClues } from './points-purse'
 
 export type PointsLeft = Pick<ActPoints, 'take' | 'back' | 'moves' | 'level'> & {
   /** The game shows all of it done. */
@@ -31,6 +31,7 @@ export type PointsOfPerson = {
   readonly taken: ReadonlySet<number> | null
   readonly level: number | null
   readonly bonuses?: BonusesKnown
+  readonly clues?: PointClues
   /** One nobody spends a point of the levels on. */
   readonly isFree?: (point: number) => boolean
 }
@@ -93,7 +94,7 @@ function placeOf(
  *  the person has, for what another one already asks, nor now for what no level gave yet. */
 export function pointsLeft(
   all: readonly ActPoints[],
-  { taken, level, bonuses = NOT_KNOWN, isFree = () => false }: PointsOfPerson
+  { taken, level, bonuses = NOT_KNOWN, clues, isFree = () => false }: PointsOfPerson
 ): ReadonlyMap<ActPoints, PointsLeft> {
   const left = new Map<ActPoints, PointsLeft>()
   const stretches = stretchesOf(all)
@@ -124,7 +125,7 @@ export function pointsLeft(
   const back = old ? costIn(old, extra) : 0
   const spent = has + costIn(old ?? tree, others)
   /** What they can still put in by this level, with all that the change gives back. */
-  const purse = purseOf(bonuses, level, spent)
+  const purse = purseOf(bonuses, level, spent, clues)
   const mayTake = (by: number): number => Math.max(back, purse.by(by) - spent + back)
   const free = Math.min(missing, level === null ? Infinity : mayTake(level))
   const stay = turn?.turn?.moved.filter((id) => held.has(id)).length ?? 0

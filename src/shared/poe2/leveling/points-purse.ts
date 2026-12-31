@@ -14,6 +14,27 @@ export type BonusesKnown = {
   readonly absent: ReadonlySet<string>
 }
 
+/** What the game shows, in any language, of points it does not write: a no said before it holds no more. */
+export type PointClues = {
+  /** By bonus: when they last went where it is and where they are since then, or that somebody nobody
+   *  can name went there. */
+  readonly been?: Readonly<Record<string, { readonly at: string; readonly isLost?: boolean }>>
+  /** When the points spent last went down against the levels. */
+  readonly fell?: string
+}
+
+/** Only of the bonuses nobody told of. */
+function cluesIn(unsaid: typeof WITH_POINTS, { been = {}, fell }: PointClues): readonly string[] {
+  const visits = unsaid.flatMap(({ id }) => been[id] ?? [])
+  const last = visits.map(({ at }) => at).reduce((one, at) => (at > one ? at : one), '')
+  const lost = visits.filter(({ isLost }) => isLost).length
+  return [
+    ...(last ? [last] : []),
+    ...(lost > 0 ? [`lost${lost}`] : []),
+    ...(fell ? [`fell${fell.replace(/\D/g, '')}`] : [])
+  ]
+}
+
 /** The fewest points of the campaign that explain those spent beyond the levels: a bonus gives all of its
  *  points at once. */
 function provenOf(unsaid: typeof WITH_POINTS, beyond: number): number {
@@ -43,7 +64,12 @@ const chancesBy = (unsaid: typeof WITH_POINTS, level: number): readonly number[]
     : []
 
 /** What the person has to spend. Points spent say how many bonuses were taken, and never which ones. */
-export function purseOf({ told, absent }: BonusesKnown, level: number | null, spent: number) {
+export function purseOf(
+  { told, absent }: BonusesKnown,
+  level: number | null,
+  spent: number,
+  clues: PointClues = {}
+) {
   const base = (level ?? 1) - 1 + summed(WITH_POINTS.filter(({ id }) => told.has(id)))
   const unsaid = WITH_POINTS.filter(({ id }) => !told.has(id) && !absent.has(id))
   const isDue = (one: { readonly level: number }): boolean => one.level <= (level ?? 0)
@@ -64,7 +90,8 @@ export function purseOf({ told, absent }: BonusesKnown, level: number | null, sp
     knows: [
       base - (level ?? 1) + 1,
       spent - (level ?? 1) + 1,
-      ...chancesBy(unsaid, level ?? 1)
+      ...chancesBy(unsaid, level ?? 1),
+      ...cluesIn(unsaid, clues)
     ].join('-'),
     /** With the bonuses that surely lack. */
     whole: sure + summed(missing),

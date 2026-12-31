@@ -89,11 +89,14 @@ export function buildChooser(of: BuildChoices) {
       throw new ToolRefused(NO_PERSON[now])
     }
     const game = await of.game()
-    const withSkills = wholePerson(now, game, true)
+    const { spiritLeft, ...withSkills } = wholePerson(now, game, true)
     const measured = await of.measurer.measure(withSkills, signal)
     // Nobody can reserve more Spirit than they have: these are not the skills they use.
-    const isOver = !('reason' in measured) && (measured.stats.resources.spiritUnreserved ?? 0) < 0
-    const whole = isOver ? wholePerson(now, game, false) : withSkills
+    const isOver =
+      !('reason' in measured) && (measured.stats.resources.spiritUnreserved ?? 0) + spiritLeft < 0
+    const { spiritLeft: _, ...whole } = isOver
+      ? wholePerson(now, game, false)
+      : { ...withSkills, spiritLeft }
     return { ...whole, of: 'person', name: '', made: [] }
   }
 

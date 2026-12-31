@@ -20,6 +20,8 @@ export type AheadLack = {
   readonly points: { readonly count: number; readonly gives: number } | null
   /** A reward of the campaign may be enough. */
   readonly unsure: boolean
+  /** The rewards nobody knows of may give this much of what lacks: never all of it. */
+  readonly maybe?: number
   readonly of: AheadOf
 }
 
@@ -27,9 +29,12 @@ export type AheadLack = {
 export type SpiritShort = {
   readonly asked: number
   readonly has: number
-  /** What to turn off so that the rest fits; empty when nothing can be. */
+  /** What to turn off so that the rest fits, and no more than the best case needs; empty when nothing
+   *  can be. */
   readonly off: readonly { readonly name: string; readonly spirit: number }[]
   readonly unsure: boolean
+  /** The rewards nobody knows of may give this much of what lacks: never all of it. */
+  readonly maybe?: number
   readonly of: AheadOf
 }
 
@@ -185,9 +190,22 @@ export function whatToTurnOff(
 export function spiritShortOf(
   asks: Poe2BuildAsks,
   has: number,
-  level: number | null
-): Pick<SpiritShort, 'asked' | 'has' | 'off'> | null {
+  level: number | null,
+  /** The most the rewards of the campaign nobody knows of may still give. */
+  left = 0
+): Pick<SpiritShort, 'asked' | 'has' | 'off' | 'unsure' | 'maybe'> | null {
   const used = level === null ? asks.spiritOf : usedAt(asks, level)
   const asked = used.length === asks.spiritOf.length ? asks.spiritAsked : sumOf(used)
-  return asked > has ? { asked, has, off: whatToTurnOff(used, asked - has) } : null
+  const short = asked - has
+  if (short <= 0) {
+    return null
+  }
+  const unsure = short <= left
+  return {
+    asked,
+    has,
+    off: whatToTurnOff(used, unsure ? short : short - left),
+    unsure,
+    ...(!unsure && left > 0 && { maybe: left })
+  }
 }

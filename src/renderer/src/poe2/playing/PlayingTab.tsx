@@ -36,7 +36,7 @@ export function PlayingTab(): React.JSX.Element | null {
   const whole = isBeside && view && here && !view.example ? copiedHere(view, here) : null
   useShowsWhole(whole?.id ?? null)
   const fallen = useFallenHelp()
-  const asks = useLeveling(({ plan }) => plan?.asks === true)
+  const asks = useLeveling(({ plan }) => plan?.asks === true || plan?.saidAll === true)
   const label = texts.t('playOtherWindow')
   return view ? (
     <PlayingPanel

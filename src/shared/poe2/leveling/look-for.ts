@@ -8,10 +8,18 @@ const KINDS: readonly (readonly [RegExp, string, string])[] = [
   [/to maximum life|increased maximum life/i, 'Vida máxima', 'Maximum life'],
   [/maximum energy shield|increased energy shield/i, 'Escudo de energia', 'Energy shield'],
   [/all elemental resistances/i, 'Todas as resistências elementais', 'All elemental resistances'],
-  [/to fire (?:and \w+ )?resistances?/i, 'Resistência a fogo', 'Fire resistance'],
-  [/to (?:\w+ and )?cold (?:and \w+ )?resistances?/i, 'Resistência a gelo', 'Cold resistance'],
-  [/to (?:\w+ and )?lightning resistances?/i, 'Resistência a raio', 'Lightning resistance'],
-  [/to chaos resistance/i, 'Resistência a caos', 'Chaos resistance'],
+  [/to fire (?:and \w+ )?resistances?/i, 'Resistência a dano de fogo', 'Fire resistance'],
+  [
+    /to (?:\w+ and )?cold (?:and \w+ )?resistances?/i,
+    'Resistência a dano de frio',
+    'Cold resistance'
+  ],
+  [
+    /to (?:\w+ and )?lightning resistances?/i,
+    'Resistência a dano elétrico',
+    'Lightning resistance'
+  ],
+  [/to chaos resistance/i, 'Resistência a dano de caos', 'Chaos resistance'],
   [/increased spell damage/i, 'Dano de feitiço', 'Spell damage'],
   [/increased (?:\w+ )?physical damage/i, 'Dano físico', 'Physical damage'],
   [

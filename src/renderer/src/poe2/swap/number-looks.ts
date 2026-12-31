@@ -42,6 +42,14 @@ export const NUMBER_LOOKS: Readonly<Record<SwapWorseId, readonly [TextKey, IconN
   charms: ['swapCharms', 'charm']
 }
 
+/** What comes after "dano", as the lines of a piece say it: "de frio", "elétrico". */
+export const OF_ELEMENT = {
+  fire: 'improveOfFire',
+  cold: 'improveOfCold',
+  lightning: 'improveOfLightning',
+  chaos: 'improveOfChaos'
+} as const satisfies Partial<Record<SwapWorseId, TextKey>>
+
 /** Both numbers in words, or null for a change too small to be told. */
 export function writtenChange(
   change: Pick<SwapWorse, 'what' | 'before' | 'after'>,

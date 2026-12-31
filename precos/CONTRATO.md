@@ -1,13 +1,13 @@
 # Contrato do arquivo com o app
 
-**Endereço:** `https://gist.githubusercontent.com/<conta>/<código>/raw/unicos.json`, com um arquivo novo duas vezes por dia. No app, ele fica num lugar só do código. Mudança que quebre o app ganha outro endereço.
+**Endereço:** `https://raw.githubusercontent.com/yanrocha1/path-of-newbie/precos-no-ar/unicos.json`, com um arquivo novo a cada 30 minutos. O GitHub repete a mesma resposta por até 5 minutos. No app, ele fica num lugar só do código. Mudança que quebre o app ganha outro endereço.
 
 ```json
 {
   "formato": 1,
   "liga": "Liga Inventada",
   "coletadoEm": "2030-01-01T12:00:00.000Z",
-  "valeAte": "2030-01-01T15:00:00.000Z",
+  "valeAte": "2030-01-01T14:30:00.000Z",
   "fonte": { "nome": "…", "pagina": "https://…", "credito": "…" },
   "itens": [
     { "nome": "Único 1", "base": "Base Inventada", "valor": 12.5, "moeda": "divine" },
@@ -27,8 +27,9 @@
     "situacao": "certo",
     "motivo": "",
     "desde": "2030-01-01T12:00:00.000Z",
-    "proximaTentativa": "2030-01-01T12:40:00.000Z"
-  }
+    "proximaTentativa": "2030-01-01T12:20:00.000Z"
+  },
+  "referencia": { "coletadoEm": "2030-01-01T04:00:00.000Z", "itens": [], "semPreco": [] }
 }
 ```
 
@@ -39,9 +40,10 @@
 - **`empilhaveis`** (a partir do app 0.4.2) traz o preço de **uma unidade** de moedas, runas, essências, gemas brutas e outros itens de pilha: `{ "coletadoEm": "…", "moeda": "divine", "precos": { "Orbe Inventado": 0.004 } }`, com o nome em inglês. Pode faltar, e tem a hora dele: a regra das 48 horas olha essa hora. `parado` é memória do programa. A versão 0.4.1 pula esta parte, então nada do resto pode mudar por causa dela.
 - **Tamanho:** a versão 0.4.1 recusa um arquivo de mais de 512 KB. Perto disso, a coleta deixa os empilháveis de fora.
 - **`semPreco` é memória do programa.** O app não mostra esses números: trata o item como sem preço.
+- **`referencia` também é memória do programa:** os preços de até 12 horas atrás, com que cada coleta é comparada. O app não lê. Em `estado`, `seguidas` e `avisadoEm` contam as falhas para o e-mail.
 - **É uma estimativa** do item em geral. Não considera os números sorteados nem se está corrompido.
 
-**Leitura:** no máximo uma vez por hora com o app aberto, sem repetir em rajada se falhar. Guarde a última cópia boa. Arquivo que não se lê ou com `formato` diferente de 1 vale como fora do ar.
+**Leitura:** uma vez por hora com o app aberto. Ao copiar um item, se a última leitura foi há 15 minutos ou mais, o app lê de novo antes de dizer o preço: espera até 2 segundos, senão responde com o que tem e troca quando chegar. Uma leitura por vez, e uma que falha também conta. Guarde a última cópia boa. Arquivo que não se lê ou com `formato` diferente de 1 vale como fora do ar.
 
 | Agora                                                 | O que mostrar                           |
 | ----------------------------------------------------- | --------------------------------------- |
@@ -49,7 +51,7 @@
 | Depois de `valeAte`, com `coletadoEm` de até 48 horas | O valor, com "preço de" e a data e hora |
 | `coletadoEm` com mais de 48 horas                     | "Sem preço recente", sem número         |
 
-- **`valeAte`** já conta o tempo que a fonte pede para guardar, mais a folga da agenda: de 5 a 26 horas depois de `coletadoEm`. O app não precisa calcular nada.
+- **`valeAte`** já conta o tempo que a fonte pede para guardar, mais a folga da agenda: de 2,5 a 26 horas depois de `coletadoEm`. O app não precisa calcular nada.
 - **Data no futuro:** se `coletadoEm` estiver mais de 10 minutos à frente do relógio do computador, um dos dois está errado. Mostre o valor com "preço de" e a data, como se tivesse vencido.
 - **`estado` diz como vai a coleta**, e não muda a tabela. `situacao` é `certo`, `falhou` (tenta de novo na próxima vez da agenda), `esperando` (a fonte pediu uma pausa) ou `parado` (só volta com uma pessoa). `desde` é quando a situação deixou de ser `certo`. Em `parado`, o app pode dizer "Atualização de preços parada". `motivo` e `proximaTentativa` são para quem cuida da coleta: não mostre, nem use para decidir quando ler.
 - **Fora do ar:** use a cópia guardada, com a mesma tabela. Sem cópia: "Preço indisponível agora". O resto do app segue normal.

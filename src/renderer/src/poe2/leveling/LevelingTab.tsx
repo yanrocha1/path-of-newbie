@@ -15,10 +15,10 @@ import { LeftBehind } from './LeftBehind'
 import { useLeveling } from './leveling-store'
 import { PlanActions } from './PlanActions'
 import { EmptyRoad, Road } from './Road'
-import { AT_NOW, hasMore, shownOf, stepOf, type Look } from './road-plan'
+import { AT_NOW, hasMore, isDone, isToCome, shownOf, stepOf, type Look } from './road-plan'
 import { SpoilerState } from './SpoilerState'
 import { StepHead } from './StepHead'
-import { useLevelingWords } from './step-words'
+import { doneOf, useLevelingWords } from './step-words'
 import { useRoadHand } from './use-road-hand'
 import { ViewSwitch } from './ViewSwitch'
 
@@ -77,10 +77,13 @@ function Way({ plan }: { plan: LevelingPlan }): React.JSX.Element {
     follows: isHere && !isLooking
   })
   const isTall =
-    act?.steps.some(
+    plan.asks === true ||
+    plan.saidAll === true ||
+    (act?.steps.some(
       (one) =>
         words.step(one).why ?? words.note(one).how ?? (one.kind === 'bonus' ? one.choice : null)
-    ) ?? false
+    ) ??
+      false)
   const left = plan.left.flatMap((id) => stepOf(plan, id) ?? [])
   const at = act?.steps.findIndex(({ id }) => id === plan.next) ?? -1
   const isPassed = (one: LevelingStep): boolean => (act?.steps.indexOf(one) ?? at) < at
@@ -90,23 +93,25 @@ function Way({ plan }: { plan: LevelingPlan }): React.JSX.Element {
       : words.act(id)
   const stateOf = (one: LevelingStep): string =>
     t(
-      one.state === 'seen'
-        ? 'levelSeen'
-        : one.state === 'done'
-          ? 'levelDone'
-          : one === next
-            ? 'levelNext'
-            : one.act < home || isPassed(one)
-              ? 'levelMissing'
-              : 'levelAhead'
+      isDone(one)
+        ? doneOf(one)
+        : one === next
+          ? 'levelNext'
+          : !isToCome(one, plan.level) && (one.act < home || isPassed(one))
+            ? 'levelMissing'
+            : 'levelAhead'
     )
   const above = step
-    ? `${actName(step.act)}, ${stateOf(step).toLocaleLowerCase()}`
+    ? // Of a point nobody knows of, neither is sure.
+      step.id === plan.spare
+      ? actName(step.act)
+      : `${actName(step.act)}, ${stateOf(step).toLocaleLowerCase()}`
     : isHere
       ? actName(shown)
       : t(act?.state === 'done' ? 'levelBehind' : 'levelAhead')
   // Nothing now is not all done: more comes with the levels, or nobody knows of it.
   const [all, done] = emberOf(t(hasMore(plan) ? 'levelNothingNow' : 'levelAllDone'))
+  const spare = stepOf(plan, plan.spare ?? null)
   const beside = (
     <>
       {isLooking || isAway ? (
@@ -123,6 +128,15 @@ function Way({ plan }: { plan: LevelingPlan }): React.JSX.Element {
       ) : (
         <PlanActions plan={plan} />
       )}
+      {spare && spare !== step ? (
+        <Button
+          kind="word"
+          className="lv-spare"
+          onClick={() => setLook({ act: spare.act, step: spare.id })}
+        >
+          {t('levelSpare', { name: words.step(spare).name })}
+        </Button>
+      ) : null}
       <LeftBehind
         steps={left}
         words={words}

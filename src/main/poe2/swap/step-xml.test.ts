@@ -66,7 +66,7 @@ it('writes changes of every kind at once, and nothing else', () => {
 it.each([
   ['a group the file does not have', { supports: [{ group: 9, index: 1 }] }],
   ['a support nobody knows', { supports: [{ group: 1, index: 2, gemId: 'made-up' }] }],
-  ['a level it cannot write', { gems: [{ group: 1, level: 20 }] }]
+  ['a skill the file does not have', { gems: [{ group: 9, quality: 20 }] }]
 ])('refuses %s', (_name, change) => {
   expect(() =>
     steppedXml(
@@ -77,4 +77,28 @@ it.each([
       null
     )
   ).toThrow()
+})
+
+it('raises the skill of a group and leaves its supports as they were', () => {
+  const next = steppedXml(
+    PRETEND_XML,
+    { ...UNCHANGED_PLAN, gems: [{ group: 1, quality: 20 }] },
+    { items: [], weaponSet: 1 },
+    gems,
+    null
+  )
+  const qualities = (xml: string) =>
+    read(xml).sets.skills.map(({ groups }) =>
+      groups.map((group) => group.gems.map((one) => one.quality))
+    )
+  const before = qualities(PRETEND_XML)
+  const after = qualities(next)
+  const changed = before.flatMap((groups, set) =>
+    groups.flatMap((all, group) =>
+      all.flatMap((was, at) =>
+        was === after[set]![group]![at] ? [] : [[at, after[set]![group]![at]]]
+      )
+    )
+  )
+  expect(changed).toEqual([[0, 20]])
 })

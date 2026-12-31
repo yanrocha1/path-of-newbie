@@ -128,10 +128,12 @@ export const ptLive = {
   livePiecesSome: 'Contando seu nível, seus pontos e {n} peças suas.',
   liveSeeInGame: 'Resistências e Spirit: veja no jogo.',
   liveSeeResistances: 'Resistências: veja no jogo.',
+  liveMayBeHigher:
+    'Resistências e Spirit podem ser maiores no jogo: marque na Leveling os bônus da campanha que você já pegou.',
   liveCountsSome:
-    'Das skills da build, só as que o seu nível permite. As recompensas da campanha ficam de fora.',
+    'Das skills da build, só as que o seu nível permite. Dos bônus da campanha, só os que o app sabe que você pegou.',
   liveCountsAll:
-    'Das skills da build, só as que o seu nível permite. Com as recompensas da campanha.',
+    'Das skills da build, só as que o seu nível permite. Com os seus bônus da campanha.',
   liveNeedsPieces: 'Seus números aparecem com as suas peças. No jogo, copie cada uma com Ctrl+C.',
   liveUnread: 'O app não conhece a sua peça em: {places}. Ela ficou fora da conta.',
   liveJewelWhole: 'Uma joia sua ficou fora da conta: não conheço o tipo dela.',

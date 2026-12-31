@@ -7,6 +7,7 @@ export type PieceKind = NonNullable<SwapPiece['kind']>
 
 const NAME_KIND: Record<PieceKind, NameKind> = {
   support: 'gems',
+  quality: 'gems',
   item: 'bases',
   jewel: 'bases',
   rune: 'bases',
@@ -28,7 +29,7 @@ export function pieceTip(
   kind: PieceKind,
   worn: TipSubject | null
 ): TipSubject | null {
-  if (kind === 'support') {
+  if (kind === 'support' || kind === 'quality') {
     return { kind: 'gem', name: piece.name }
   }
   if (kind !== 'item' && kind !== 'jewel') {

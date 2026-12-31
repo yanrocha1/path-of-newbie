@@ -98,6 +98,10 @@
   max-width: calc(var(--poe2-unit) * 46);
   text-shadow: var(--poe2-shadow-line);
 }
+/* Only told to the keyboard and the reader: nothing here is pressed. */
+.poe2 .im-next:focus {
+  outline: none;
+}
 .poe2 .im-next > .po-title > p:not(:first-child) {
   max-width: calc(var(--poe2-unit) * 24);
   margin: 0;
@@ -175,8 +179,18 @@
   gap: var(--poe2-space-2) calc(var(--poe2-unit) * 1);
   margin-top: calc(var(--poe2-unit) * 1.125);
 }
+.poe2 .im-of-before > p {
+  margin: 0;
+}
 .poe2 .im-acts > .po-button {
   text-shadow: none;
+}
+/* Its words, and not its edge, on the line of the column. */
+.poe2 .im-acts > .po-button[data-kind='word']:first-child {
+  margin-left: calc(-1 * var(--poe2-space-0));
+}
+.poe2 .im-acts > small[data-below] {
+  flex-basis: 100%;
 }
 .poe2 .im-acts > small {
   color: var(--poe2-quiet);
@@ -283,6 +297,16 @@
 }
 
 /* A low window: the button stays in sight. */
+/* A whole body to copy fits without scrolling. */
+.poe2 .im-copy[data-many] {
+  width: min(100%, var(--poe2-unit) * 42);
+}
+.poe2 .im-copy[data-many] > .po-rows {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: var(--poe2-space-4);
+}
+
 @media (max-height: 700px) {
   .poe2 .im-look :is(th, td) {
     padding-block: calc(var(--poe2-unit) * 0.5);

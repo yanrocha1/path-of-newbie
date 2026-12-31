@@ -25,6 +25,13 @@ const NEED_WORDS = {
   intelligence: 'intelligence',
   spirit: 'tipSpirit'
 } as const satisfies Record<Need, TextKey>
+/** "12% de elétrico" is nothing anybody says. */
+const IN_SENTENCE = {
+  ...NEED_WORDS,
+  fire: 'swapFire',
+  cold: 'swapCold',
+  lightning: 'swapLightning'
+} as const satisfies Record<Need, TextKey>
 
 export const sayPlace = (place: ShopPlace, { t }: Poe2Texts): string => t(SLOT_WORDS[place])
 export const sayNeed = (need: Need, { t }: Poe2Texts): string => t(NEED_WORDS[need])
@@ -44,7 +51,10 @@ export const sayAmount = (need: Need, amount: number): string =>
 const sayLacks = (lacks: readonly Lack[], texts: Poe2Texts): string =>
   joined(
     lacks.map(({ need, by }) =>
-      texts.t('shopNeedOf', { n: sayAmount(need, by), what: sayNeed(need, texts).toLowerCase() })
+      texts.t('shopNeedOf', {
+        n: sayAmount(need, by),
+        what: texts.t(IN_SENTENCE[need]).toLowerCase()
+      })
     ),
     texts
   )

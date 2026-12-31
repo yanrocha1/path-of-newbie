@@ -15,10 +15,10 @@ import { Poe2Shell } from '../shell/Poe2Shell'
 const CHAT: GlanceChat = {
   status: 'idle',
   id: 'chat-pretend',
-  title: 'Anel com resistência a fogo',
-  question: 'Onde eu acho um anel com resistência a fogo?',
+  title: 'Anel com resistência a dano de fogo',
+  question: 'Onde eu acho um anel com resistência a dano de fogo?',
   answer:
-    'Procure um **Ruby Ring**: ele já vem com resistência a fogo.\n\n- Olhe primeiro nos vendedores da cidade.\n- Se nada servir, use a aba O que melhorar.',
+    'Procure um **Ruby Ring**: ele já vem com resistência a dano de fogo.\n\n- Olhe primeiro nos vendedores da cidade.\n- Se nada servir, use a aba O que melhorar.',
   problem: null
 }
 const inWindow = (view: 'second' | 'mini', story: Story, more?: () => void) =>

@@ -183,11 +183,10 @@ function numbersSaid({ numbers, build }: LiveFacts): Said {
       ...calculatedNumbersSummary(numbers.stats),
       madeOf:
         'their level, points, own items and own jewels only, with the skills of the target their level allows and its attribute choices; a place with no item of theirs counts as empty, so the real numbers may be higher',
-      notKnown:
-        numbers.progress === 'unknown'
-          ? 'what is null: how far they are in the campaign is not known, and it changes the resistances and the Spirit. Ask what the game shows them'
-          : 'what is null',
-      campaignRewards: numbers.progress === 'end' ? 'supposed all taken' : 'not counted',
+      notKnown: `what is null${numbers.progress === 'unknown' ? ': how far they are in the campaign is not known, and it changes the resistances. Ask what the game shows them' : ''}`,
+      campaignRewards: numbers.rewardsUnknown
+        ? 'only those the app knows they took; it does not know of all, so the real elemental resistances and Spirit may be higher: ask them to check in the game'
+        : 'those they took, all known',
       ...jewelsLeftOut(numbers.jewels),
       ...(numbers.withoutAscendancy ? { leavesOut: 'their ascendancy points' } : {})
     }

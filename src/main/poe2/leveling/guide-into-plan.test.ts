@@ -8,6 +8,7 @@ import {
   whereOf
 } from '../../../shared/poe2/leveling'
 import type { Poe2Build } from '../../../shared/poe2/build'
+import { planSaid } from '../build-tools/leveling-words'
 import { buildOfPlanner } from '../build/planner-build'
 import { readPlannerFile } from '../build/planner-file'
 import { plannerGameDataReader } from '../build/planner-game-data'
@@ -20,13 +21,13 @@ import { pretendGuide } from './leveling-pretend.test-support'
 const { pobRoot, treesDir } = getPobEngineResourcePaths()
 const readGame = guideGameReader(pobRoot)
 
-const stepsOf = async (build: Poe2Build) => {
+const planOf = async (build: Poe2Build) => {
   const guide = guideActs(build, await readGame())
   const parts = { build: 'a', path: '', edits: NO_EDITS, marks: NO_MARKS, person: NOBODY }
-  return makePlan({ ...parts, guide, said: null }).acts.flatMap(({ steps }) =>
-    steps.filter(({ from }) => from === 'guide')
-  )
+  return makePlan({ ...parts, guide, said: null })
 }
+const stepsOf = async (build: Poe2Build) =>
+  (await planOf(build)).acts.flatMap(({ steps }) => steps.filter(({ from }) => from === 'guide'))
 const pieces = async (build: Poe2Build) =>
   (await stepsOf(build)).flatMap((step) =>
     step.kind === 'piece' ? [[step.act, step.level, step.slot, step.base]] : []
@@ -34,7 +35,7 @@ const pieces = async (build: Poe2Build) =>
 const rare = (base: string, level: number): string =>
   `Rarity: RARE\nGrim Song\n${base}\nLevelReq: ${level}\nImplicits: 0\n+40 to maximum Life`
 
-it('keeps a piece the author only describes, with nothing of what they wrote', async () => {
+it('keeps a piece the author only describes, with what they wrote for the person alone', async () => {
   const text = JSON.stringify({
     name: 'x',
     ascendancy: 'Witch1',
@@ -65,7 +66,13 @@ it('keeps a piece the author only describes, with nothing of what they wrote', a
   ])
   const steps = await stepsOf(build)
   expect(steps[0]).toMatchObject({ lookFor: [{ en: 'Maximum life' }] })
-  expect(JSON.stringify(steps)).not.toMatch(/Geonor|dropped|better/)
+  expect(steps[0]).toMatchObject({ said: '+30 to maximum Life, dropped by Count Geonor' })
+  // Nowhere else, and never to the AI.
+  const others = JSON.stringify(steps, (key, value) => (key === 'said' ? undefined : value))
+  expect(others).not.toMatch(/Geonor|dropped|better/)
+  const told = planSaid(await planOf(build))
+  expect(told).toContain('helmet at 5')
+  expect(told).not.toMatch(/Geonor|dropped|better/)
 })
 
 it('keeps a piece whose base the game does not have', async () => {

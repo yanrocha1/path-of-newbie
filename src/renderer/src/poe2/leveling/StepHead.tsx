@@ -17,7 +17,7 @@ import { isDone } from './road-plan'
 import { showPlaceOf } from './shown-places'
 import { shortOption } from './short-names'
 import { StepNote } from './StepNote'
-import { DID, type LevelingWords } from './step-words'
+import { didOf, type LevelingWords } from './step-words'
 
 /** Longer than this, it would not be alone on its line. */
 const SHORT_NAME = 22
@@ -89,7 +89,7 @@ export function DidButton({ step }: { step: LevelingStep }): React.JSX.Element {
       symbol={done ? 'undo' : 'accept'}
       onClick={() => void markStep(step.id, !done)}
     >
-      {t(done ? 'levelUnmark' : DID[step.kind])}
+      {t(done ? 'levelUnmark' : didOf(step))}
     </Button>
   )
 }

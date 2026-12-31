@@ -31,7 +31,10 @@ function displacedIn({ now, before }: Pile): readonly SeenPiece[] {
   return found.slice(0, MOST)
 }
 
-export const wornAndDisplaced = (pile: Pile): Required<Pick<OwnPieces, 'worn' | 'displaced'>> => ({
+export const wornAndDisplaced = (
+  pile: Pile
+): Required<Pick<OwnPieces, 'worn' | 'displaced'>> & Pick<OwnPieces, 'bare'> => ({
+  ...(pile.bare && { bare: pile.bare }),
   worn: seen(pile).filter((one): one is SeenPiece => isOwnSlot(one.slot)),
   displaced: displacedIn(pile)
 })

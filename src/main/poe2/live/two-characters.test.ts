@@ -358,7 +358,7 @@ describe('a Lich standing still after a Mercenary of level 2', () => {
     // The pretend engine measures nothing: what counts is whom it was given.
     await numbers().catch(() => null)
     expect(atLevels[0]).toBe(92)
-    expect(loaded[0]).toMatch(/ascendClassName="Lich".*nodes="1,101,/)
+    expect(loaded[0]).toMatch(/ascendClassName="Lich".*nodes="1,101"/)
     // Opening the game, and who levels up beside the person, show nobody else.
     log.opened().entered().level('Eva', 'Huntress', 30)
     await written()

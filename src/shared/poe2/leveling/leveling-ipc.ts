@@ -32,8 +32,8 @@ export type Poe2LevelingApi = {
   mark: (step: string, done: boolean) => Promise<boolean>
   /** Says which option of a bonus the person took, and marks it. Null takes only the option away. */
   choose: (step: string, option: string | null) => Promise<boolean>
-  /** Whether the person took all the bonuses up to their level: asked once. */
-  tookAll: (all: boolean) => Promise<boolean>
+  /** Whether the person took all the bonuses up to their level: asked once. Null takes a yes back. */
+  tookAll: (all: boolean | null) => Promise<boolean>
   /** True puts what the AI wrote aside and shows the app's own; false brings it back whole. */
   useOwn: (own: boolean) => Promise<boolean>
   readCampaign: () => Promise<CampaignNow>

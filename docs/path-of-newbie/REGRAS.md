@@ -15,7 +15,7 @@ Valem para as pessoas e para as IAs.
 - **Toda tela usa o sistema visual**: as medidas de `styles/poe2-theme.css` e as peças de `src/renderer/src/poe2/system`, como explica o [VISUAL.md](VISUAL.md). Nada de cor, letra, espaço, canto ou sombra escritos à mão: um teste recusa, e a dívida dos arquivos antigos só diminui.
 - Conversa sempre na esquerda; o resto na direita.
 - **A IA fala só na conversa.** Na direita, nada de dica, conselho, estrelinha ou bloco de IA. A direita só destaca a peça de que a IA falou.
-- Aceitar ou desfazer uma troca também fica na conversa.
+- Aceitar ou desfazer uma troca também fica na conversa. A exceção é **O que eu melhoro?**, na aba O que melhorar: é o motor quem acha os passos, sem IA, e a pessoa aceita ou desfaz ali mesmo.
 - Sem boneco de personagem. Itens dispostos como no inventário do jogo.
 - Não pode parecer com o Mobalytics nem com outro concorrente.
 - Preço e veredito em tamanho normal.
@@ -110,7 +110,7 @@ Valem para as pessoas e para as IAs.
     - se o site pede espera ou a pessoa copia outro item no meio, fica o que a primeira disse, sem repetir sozinho;
   - sem conta, cookie ou sessão da pessoa, e com o nome do programa, sem fingir ser navegador;
   - vai só a busca (tipo, nível e modificadores do item; de um único, também o nome dele). Nada da pessoa nem da build;
-  - **tudo que se vende tem uma resposta.** O que tem preço no arquivo do dia (moeda, runa, essência, presságio, fragmento, diário, gema bruta) usa o arquivo e não vai ao site. Tablet, waystone, relíquia e gema têm busca própria. O resto vai pelo nome (`name-search.ts`): item de entrada, wombgift, chave e classe que o app não conhece. "Ainda não sei" só vale depois de tentar. Nome que o site recusa, ou que veio em português sem inglês conhecido, vira "não sei procurar", e não se pergunta de novo até fechar o app;
+  - **tudo que se vende tem uma resposta.** O que tem preço no arquivo do dia (moeda, runa, essência, presságio, fragmento, diário, gema bruta) usa o arquivo e não vai ao site. O único que sai sempre igual (`fixed-unique.ts`) também, se ninguém mexeu nele; os outros únicos vão ao site, porque o valor muda com as linhas. O arquivo é o do nosso ramo `precos-no-ar` ([contrato](../../precos/CONTRATO.md)), relido na cópia se a última leitura tem 15 minutos ou mais. O app nunca fala com a fonte dos preços. Tablet, waystone, relíquia e gema têm busca própria. O resto vai pelo nome (`name-search.ts`): item de entrada, wombgift, chave e classe que o app não conhece. "Ainda não sei" só vale depois de tentar. Nome que o site recusa, ou que veio em português sem inglês conhecido, vira "não sei procurar", e não se pergunta de novo até fechar o app;
   - **o que empilha e não está no arquivo não gasta busca** (`isExchanged`): quase nunca está à venda na hora, porque troca de mãos na troca de moedas do jogo. O cartão diz isso e que o app não tem o preço. Visto no site com Expedition Logbook e Simulacrum: zero à venda na hora;
   - missão, preso à conta (equipamento, pilha e o pedido à IA também), enfeite de esconderijo e parecidos dizem "Não dá para vender", sem preço, e não vão ao site. Exalted, Chaos e Divine também não vão: são a moeda do preço;
   - tablet e waystone não identificadas são buscadas entre as não identificadas. Equipamento não identificado continua "identifique primeiro";
@@ -157,6 +157,7 @@ Valem para as pessoas e para as IAs.
   - não começa se alguma peça tiver menos de três opções que fecham a conta. Depois de começar, avisa antes de a pessoa gastar mais;
   - vão de dois a quatro links em ordem. A IA e a tela só têm o número de substitutas, nunca a lista;
   - a lista guarda no disco a peça escolhida, o preço e o link sem o nome de quem vende. Abrir a aba, marcar Comprei ou Já vendeu nunca consulta o site.
+- **O que eu melhoro? nunca consulta o site:** o app só escreve o endereço da busca, e quem abre é o clique da pessoa, no navegador dela.
 - **Continua proibido no site de trocas:** consultar em segundo plano, ao abrir o app ou a aba O que melhorar, montar uma lista de anúncios, repetir a busca sozinho, contornar limite ou recusa, usar a conta da pessoa, comprar ou sussurrar. Só `src/main/poe2/trade-value/trade-site.ts` fala com ele, e um teste garante isso.
 - **O valor não pode sair menor do que o item vale** (`src/shared/poe2/trade`), porque vender barato não tem volta:
   - **nenhuma linha some calada** (`asked-lines.ts`, `not-compared.ts`). Cada linha é pedida, ou comparada com cada anúncio lido, ou deixa o valor em "a partir de" com o nome dela na tela. O mesmo vale para o que tira o item da comparação normal: fraturado, corrompido, espelhado, santificado, encaixe a mais, encantamento e habilidade que a base não dá. Nesses casos o valor não fecha: é "a partir de", com o nome do que faltou, também no cartão por cima do jogo, e não há preço para anunciar. Waystone corrompida é a exceção: se vende assim o tempo todo e é buscada entre as corrompidas;

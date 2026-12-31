@@ -1,0 +1,28 @@
+/** The masters of the Atlas. The options' own words come from the game. */
+export const ptMasters = {
+  mastersName: 'Mestres',
+  mastersAll: 'Mestres do Atlas',
+  mastersNext: 'Próxima opção, na linha {n}',
+  mastersDone: 'Lista pronta',
+  mastersLeft: 'Você tem {n} de {all}',
+  mastersLeftText: 'O jogo recusou esta. Se um dia ele deixar, marque aqui.',
+  mastersWhich: 'Qual mestre',
+  mastersList: 'As opções, em ordem',
+  mastersRow: 'linha {n}',
+  mastersRowOf: 'Linha {n} de {panel}',
+  mastersHas: 'Já peguei',
+  mastersTakeOut: 'Desmarcar',
+  mastersMarkOf: 'Já peguei {name}',
+  mastersFar: 'A linha {n} pode abrir mais à frente, nas missões deste mestre.',
+  mastersSameRow: 'Se o jogo só deixar uma da linha {n}, a próxima é {name}.',
+  mastersSameRowLast: 'Se o jogo só deixar uma da linha {n}, a lista acaba aqui.',
+  mastersRefused: 'O jogo não deixou',
+  mastersWasRefused: 'recusada',
+  mastersStrong: 'Quase não morro e uso Pedra-guia com 6 modificadores',
+  mastersOneMap: 'Só um mestre vale por mapa: escolha antes de abrir. Trocar é de graça.',
+  mastersSource: 'A ordem vem de guias da versão 1.0, não de medição.',
+  mastersOwnMark: 'O jogo não registra estas escolhas: aqui a marca é sua.',
+  mastersOthers: 'Ver as outras 8',
+  mastersOthersLabel: 'As outras 8 opções',
+  mastersEffectSecret: 'O efeito conta algo da história, então fica guardado. No jogo ele aparece.'
+}

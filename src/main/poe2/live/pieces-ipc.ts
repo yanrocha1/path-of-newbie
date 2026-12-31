@@ -138,6 +138,22 @@ export function registerPiecesHandlers({
     await quietly(pieces.takeOff(slots))
     return told()
   })
+  ipcMain.handle(POE2_LIVE_CHANNELS.sayBare, async (event, raw: unknown, of: unknown) => {
+    onlyApp(event)
+    if (
+      !Array.isArray(raw) ||
+      raw.length === 0 ||
+      raw.length > OWN_SLOTS.length ||
+      !raw.every(isOwnSlot)
+    ) {
+      throw new Error('Blocked by Path of Newbie: invalid place')
+    }
+    if (!isStill(of)) {
+      return quietly(pieces.state())
+    }
+    await quietly(pieces.sayBare(raw))
+    return told()
+  })
   ipcMain.handle(POE2_LIVE_CHANNELS.givePieces, async (event, raw: unknown) => {
     onlyApp(event)
     if (!isPiecesGiven(raw)) {

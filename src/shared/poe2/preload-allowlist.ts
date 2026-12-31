@@ -103,6 +103,9 @@ export const POE2_ALLOWED_PRELOAD_API: Readonly<Record<string, readonly string[]
   // The plan of small steps, for the same purpose. The window asks for one, may stop the search, and
   // accepts or undoes the step on its screen; the engine alone finds the changes and their numbers.
   poe2Plan: ['start', 'cancel', 'get', 'accept', 'undo', 'onChanged'],
+  // What to improve in the build, without any AI: the window only starts it, stops it and reads what the
+  // engine found. Accepting a step goes through the plan above.
+  poe2Improve: ['start', 'stop', 'get', 'onChanged'],
   poe2Shopping: ['get', 'mark', 'onChanged'],
   // The pages the AI makes. The window reads them, takes one out, brings it back or undoes its last change by its id, and hands
   // over a finished file for main to write where the person says; it never gives a place nor changes one.
@@ -257,6 +260,8 @@ export const POE2_ALLOWED_PRELOAD_API: Readonly<Record<string, readonly string[]
     'rightPlace',
     'passWeapons',
     'takeOff',
+    // Only names of places: the person wears nothing there, and the app stops asking.
+    'sayBare',
     'givePieces',
     'forgetPieces',
     'movePieces',

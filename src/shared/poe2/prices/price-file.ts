@@ -2,7 +2,7 @@
  *  and shows no price. Only our own file goes here, never the site the prices come from nor the trade
  *  site. */
 export const PRICES_FILE_URL: string | null =
-  'https://gist.githubusercontent.com/yanrocha1/f0df52e817b6e9e45f4b87a85f3ca281/raw/unicos.json'
+  'https://raw.githubusercontent.com/yanrocha1/path-of-newbie/precos-no-ar/unicos.json'
 
 export const PRICE_CURRENCIES = ['chaos', 'exalted', 'divine'] as const
 export type PriceCurrency = (typeof PRICE_CURRENCIES)[number]

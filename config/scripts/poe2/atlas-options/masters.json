@@ -1,0 +1,245 @@
+{
+  "source": "Names, rows and numbers: guides of 1.0, read on 2026-12-30. RePoE has the text of each effect, not the names nor the numbers.",
+  "masters": [
+    {
+      "id": "hilda",
+      "name": "Hilda",
+      "panel": "Hilda's Hunting",
+      "options": [
+        { "row": 1, "name": "Mighty Prey", "stats": [["map_powerful_boss_chance_%", 25]] },
+        {
+          "row": 1,
+          "name": "Breeding Season",
+          "stats": [
+            ["map_number_of_rare_packs_+%", 15],
+            ["map_rare_monster_modifiers_chance_%", 25]
+          ]
+        },
+        {
+          "row": 1,
+          "name": "Contagious Carrion",
+          "stats": [["map_essence_passes_to_random_unique_monster_when_slain_chance_%", 25]]
+        },
+        {
+          "row": 2,
+          "name": "Dangerous Game",
+          "stats": [["map_rogue_exile_flee_to_adjacent_map_on_death_chance_%", 20]]
+        },
+        {
+          "row": 2,
+          "name": "Soul Eaters",
+          "stats": [["map_unique_monsters_gain_effectiveness_from_slain_power_+%", 2]]
+        },
+        {
+          "row": 2,
+          "name": "Will of the Draíocht",
+          "stats": [["map_azmeri_spirit_cannot_possess_rare_monsters", 1]]
+        },
+        {
+          "row": 3,
+          "name": "Call of the Spirits",
+          "stats": [["map_unique_tormented_spirit_release_chance_%", 0.5]]
+        },
+        {
+          "row": 3,
+          "name": "Ancient Inscriptions",
+          "stats": [["tablet_effect_+%_when_opening_a_map_per_different_tablet_affecting_area", 8]]
+        },
+        {
+          "row": 3,
+          "name": "Lethal Adaptation",
+          "stats": [["map_unique_monster_potency_+%_if_modified", 40]]
+        },
+        {
+          "row": 4,
+          "name": "Patient Battue",
+          "stats": [
+            ["map_1_rare_monster_replaced_by_random_map_boss_chance_%", 25],
+            ["map_3_rare_monster_replaced_by_random_map_boss_chance_%", 5]
+          ]
+        },
+        {
+          "row": 4,
+          "name": "Gutting and Skinning",
+          "stats": [
+            ["map_pinnacle_can_get_bonus_loot_from_corpse_chance_%", 5],
+            ["map_unique_monster_can_get_guaranteed_unique_from_corpse_chance_%", 1]
+          ]
+        },
+        {
+          "row": 4,
+          "name": "Claimed Territories",
+          "stats": [["map_powerful_map_boss_added_content_adds_extra_content_+%", 45]]
+        }
+      ]
+    },
+    {
+      "id": "doryani",
+      "name": "Doryani",
+      "panel": "Doryani's Science",
+      "options": [
+        { "row": 1, "name": "Stitch the Flesh", "stats": [["map_contains_+_portals", 1]] },
+        {
+          "row": 1,
+          "name": "Archaic Corruption",
+          "stats": [
+            ["map_essence_monsters_are_corrupt", 1],
+            ["map_essence_%_chance_double_corrupted", 13]
+          ]
+        },
+        {
+          "row": 1,
+          "name": "Evolutionary Pressure",
+          "stats": [
+            ["map_monster_dropped_item_rarity_+%_per_explicit_map_mod_affecting_area", 1],
+            ["map_monster_potency_+%_per_explicit_map_mod_affecting_area", 2],
+            ["map_rare_monster_modifiers_chance_%_per_explicit_map_mod_affecting_area", 3]
+          ]
+        },
+        {
+          "row": 2,
+          "name": "Improved Calibration",
+          "stats": [["atlas_keystone_prefix_or_suffix_mod_effect_+%_final", 25]]
+        },
+        {
+          "row": 2,
+          "name": "Disengaged Safeties",
+          "stats": [["map_opened_maps_are_irradiated", 1]],
+          "keyword": "ContainsIrradiated"
+        },
+        {
+          "row": 2,
+          "name": "Careful Procurement",
+          "stats": [["map_magic_monster_additional_modifier_chance_%", 35]]
+        },
+        {
+          "row": 3,
+          "name": "Volatile Connection",
+          "stats": [["map_additional_corrupt_or_cleansed_mod_chance_%", 15]]
+        },
+        {
+          "row": 3,
+          "name": "Mechanical Guardians",
+          "stats": [
+            ["map_strongbox_robot_rare_guard_enabled", 1],
+            ["map_strongboxes_have_+%_quantity_per_mod", 2]
+          ]
+        },
+        {
+          "row": 3,
+          "name": "Hidden Patterns",
+          "stats": [["map_nearby_maps_accessible_on_completion_chance_%", 10]]
+        },
+        {
+          "row": 4,
+          "name": "Dam the River",
+          "stats": [
+            ["map_azmeri_spirits_can_touch_rares", 1],
+            ["map_azmeri_spirits_only_possess_at_full_power", 1]
+          ]
+        },
+        {
+          "row": 4,
+          "name": "Remnants of Greatness",
+          "stats": [["map_spawn_precursor_terraformer_chance_%", 20]]
+        },
+        {
+          "row": 4,
+          "name": "Head of the Snake",
+          "stats": [
+            ["map_pinnacle_boss_additional_unique_drop_chance_%", 25],
+            ["map_pinnacles_have_1_portal", 1],
+            ["map_powerful_map_boss_chance_to_reveal_citadel_nearby_%", 5]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "jado",
+      "name": "Jado",
+      "panel": "Jado's Spycraft",
+      "options": [
+        {
+          "row": 1,
+          "name": "Trove Seekers",
+          "stats": [
+            ["map_rare_chest_amount_+%", 100],
+            ["map_strongboxes_chance_to_be_unique_+%", 100]
+          ]
+        },
+        {
+          "row": 1,
+          "name": "In The Wrong Hands",
+          "stats": [["map_powerful_boss_has_guaranteed_unique_item", 1]]
+        },
+        {
+          "row": 1,
+          "name": "Unexpected Missions",
+          "stats": [
+            ["map_corrupted_waystone_world_area_is_random_map", 1],
+            ["map_corrupted_waystone_additional_mods_+", 1]
+          ]
+        },
+        {
+          "row": 2,
+          "name": "Unforeseen Threats",
+          "stats": [["map_completion_reveal_hidden_map_type_chance_%", 5]]
+        },
+        {
+          "row": 2,
+          "name": "Mysterious Gifts",
+          "stats": [
+            ["map_strongbox_keys_drop_from_strongbox_rare_monsters_chance_%", 5],
+            ["map_strongbox_keys_drop_from_unique_monsters_chance_%", 1]
+          ]
+        },
+        {
+          "row": 2,
+          "name": "Secrets of the Azmeri",
+          "stats": [
+            [
+              "map_azmeri_spirit_possess_player_when_not_releasing_x_seconds_scaled_by_empowerment",
+              10
+            ],
+            ["map_tormented_spirits_maximum_power_+%", -50]
+          ]
+        },
+        {
+          "row": 3,
+          "name": "Partial Translations",
+          "stats": [["tablet_effect_+%_when_opening_a_map_random_chance_up_to_X", 40]]
+        },
+        {
+          "row": 3,
+          "name": "Long Days",
+          "stats": [["atlas_keystone_extra_content_chance_+%_final", 20]]
+        },
+        {
+          "row": 3,
+          "name": "Stolen Relics",
+          "stats": [["map_strongbox_can_find_reliquary_box", 1]],
+          "tells": true
+        },
+        {
+          "row": 4,
+          "name": "Keen Appraisal",
+          "stats": [["map_items_drop_exceptional_chance_+%", 50]]
+        },
+        {
+          "row": 4,
+          "name": "Untold Histories",
+          "stats": [
+            ["map_lineage_support_drop_chance_+%", 35],
+            ["map_pinnacle_damage_taken_+%_final_from_master_keystone", -35],
+            ["map_pinnacle_second_lineage_support_drop_chance_+%", 50]
+          ]
+        },
+        {
+          "row": 4,
+          "name": "Ancient Activations",
+          "stats": [["map_powerful_map_boss_chance_to_add_atlas_event_when_killed_%", 5]]
+        }
+      ]
+    }
+  ]
+}

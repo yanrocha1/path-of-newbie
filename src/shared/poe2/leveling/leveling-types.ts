@@ -138,6 +138,8 @@ export type LevelingPiece = Common & {
   readonly weaponSet?: 1 | 2
   /** What is to be in the hand, where the guide says no more than that. */
   readonly held?: ItemKind
+  /** The author's own words of a piece they do not name. Never told to the AI. */
+  readonly said?: string
 }
 export type LevelingPoints = Common & {
   readonly kind: 'points'
@@ -150,6 +152,8 @@ export type LevelingPoints = Common & {
   readonly upTo?: number
   /** Only if a point is left: the person may have it, and nobody knows. */
   readonly isMaybe?: true
+  /** The levels until this one give them, a few at a time. */
+  readonly isSpread?: true
   /** The named points they lead to, the nearest first; missing when the app does not know. */
   readonly toward?: readonly { readonly id: number; readonly name: string }[]
 }
@@ -246,10 +250,14 @@ export type LevelingPlan = {
   readonly next: string | null
   /** The one for who has no point to spend, when it is another; null when there is none. */
   readonly beside?: string | null
+  /** The points to take only if one is left, by their step: nobody knows whether there is one. */
+  readonly spare?: string
   /** Points of the bonuses nobody knows whether the person took. */
   readonly unsaid?: number
   /** To ask, once, whether they took all the bonuses up to here. */
   readonly asks?: true
+  /** They said yes at this very level, and may take it back. */
+  readonly saidAll?: true
   /** Bonuses of acts already behind that nobody marked, by their step's id. */
   readonly left: readonly string[]
   readonly over: { readonly is: boolean; readonly from: 'game' | 'person' | null }

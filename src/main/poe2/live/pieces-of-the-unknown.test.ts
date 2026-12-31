@@ -53,7 +53,12 @@ let log: ReturnType<typeof pretendLog>
 
 function open(): void {
   ;({ desk, copied } = registerPoe2Live(
-    { getUserDataDir: () => root, ...storeOf(() => null), subscribe: () => () => {} },
+    {
+      getUserDataDir: () => root,
+      shelf: { folderOf: () => root },
+      ...storeOf(() => null),
+      subscribe: () => () => {}
+    },
     NO_ENGINE,
     showApp
   ))

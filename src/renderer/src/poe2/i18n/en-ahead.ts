@@ -2,6 +2,8 @@
 export const enAhead = {
   aheadLine: 'At level {level} you will need {need} {what}, you have {has}',
   aheadLineMaybe: 'At level {level} {what} may fall short: needs {need}, you have {has}',
+  aheadLineSome:
+    'At level {level} {what} will fall short: needs {need}, and the app counted {has}. {maybe}',
   aheadLent: 'part of it from the build',
   aheadBuild: 'by the build',
   aheadSome: 'with the pieces you kept',
@@ -19,6 +21,8 @@ export const enAhead = {
   spiritAsked: 'Spirit asked',
   spiritTurnOff: 'Turn off {names} or get {n} more.',
   spiritGet: 'Get {n} more.',
+  spiritTurnOffSome: 'Start by turning off {names}: you are {least} to {n} short. {maybe}',
+  spiritGetSome: 'You are {least} to {n} short. {maybe}',
   spiritNoFit: 'Not all the Spirit fits. {fix}',
   spiritMaybe:
     'Your skills ask for {asked} Spirit and the app only counted {has}. Check in the game whether the campaign gave you the rest.',

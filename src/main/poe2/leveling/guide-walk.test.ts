@@ -57,6 +57,11 @@ function guide() {
   return { build, trees: trees.map((keys) => keys.map(idOf)) }
 }
 
+/** Where a point may be new for who said they have none: at the level of a bonus, and for who is late. */
+const CHANCES = CAMPAIGN.rewards.flatMap(({ level, gives }) =>
+  gives.points && level !== null ? [level, level + 4] : []
+)
+
 type Walk = {
   readonly log: 'whole' | 'none'
   /** How many levels after the table each bonus of points is done. */
@@ -87,6 +92,8 @@ it.each(WALKS)(
         const seen = new Set<string>()
         /** The most points held when they said they have none left. */
         let refused = -1
+        /** The level of the last no. */
+        let refusedAt: number | null = null
         for (let level = 1; level <= 100; level += 1) {
           const phase = BEGINS.findLastIndex((from) => from <= level)
           const has = trees[Math.max(0, Math.min(4, phase + offset))]!
@@ -121,7 +128,10 @@ it.each(WALKS)(
               said: null,
               person: { ...NOBODY, level, taken: held, ...told }
             })
-            const next = plan.acts.flatMap((act) => act.steps).find(({ id }) => id === plan.next)
+            // With nothing else to do, the line beside is what they read.
+            const next = plan.acts
+              .flatMap((act) => act.steps)
+              .find(({ id }) => id === (plan.next ?? plan.spare))
             const tell = (what: string): void => {
               wrong.push(`${who}, ${order}, ${level}: ${what} ${JSON.stringify(next)}`)
             }
@@ -140,7 +150,16 @@ it.each(WALKS)(
               break
             }
             if (!next) {
-              if (back + take > 0 && held.size > refused) {
+              // One no holds until there may be another point, and past the campaign to the end, whatever
+              // they do after it without saying so.
+              const since = refusedAt
+              const holds =
+                since !== null &&
+                (level >= 65
+                  ? since >= 65
+                  : !CHANCES.some((chance) => chance > since && chance <= level))
+              const isTold = log === 'whole' || back > 0 || !holds
+              if (isTold && back + take > 0 && held.size > refused) {
                 tell(`forgets to give back ${back} and take ${take}, and says`)
               }
               break
@@ -169,6 +188,7 @@ it.each(WALKS)(
                 break
               }
               refused = held.size
+              refusedAt = level
               marks = withMark(marks, next, true)
               continue
             }

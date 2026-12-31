@@ -7,6 +7,7 @@ import {
   type Poe2Build,
   type Poe2KeptBuild
 } from '../../../shared/poe2/build'
+import { cutAtWord } from '../../../shared/poe2/cut-at-word'
 import { buildName } from '../../../shared/poe2/build/build-name'
 import { reachOfSource } from '../../../shared/poe2/build/build-parts'
 import { buildOwner, lastingNames, type BuildOwner } from '../../../shared/poe2/build/build-owner'
@@ -117,7 +118,7 @@ function labelApart(name: string, others: readonly KnownCard[]): string {
   }
   for (let n = 2; ; n += 1) {
     const mark = ` (${n})`
-    const label = labelIn(name.slice(0, LONGEST_BUILD_LABEL - mark.length) + mark)
+    const label = labelIn(cutAtWord(name, LONGEST_BUILD_LABEL - mark.length) + mark)
     if (!shown.has(label.toLowerCase())) {
       return label
     }

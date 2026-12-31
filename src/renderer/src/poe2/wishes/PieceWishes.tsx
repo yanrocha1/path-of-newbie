@@ -2,7 +2,8 @@ import { useEffect, useRef } from 'react'
 import {
   END_RESISTANCE_PENALTY,
   isUncounted,
-  uncountedRewards
+  uncountedRewards,
+  type RewardsLeft
 } from '../../../../shared/poe2/build/campaign-rewards'
 import type { Poe2PieceWish } from '../../../../shared/poe2/engine'
 import type { ItemSlot } from '../../../../shared/poe2/highlight-targets'
@@ -30,7 +31,15 @@ const SAID = {
 } as const satisfies Record<string, TextKey>
 
 /** The mod as the game writes it and its gain; how it was measured is in the hint. */
-function Wish({ wish, isOwn }: { wish: Poe2PieceWish; isOwn: boolean }): React.JSX.Element {
+function Wish({
+  wish,
+  isOwn,
+  left
+}: {
+  wish: Poe2PieceWish
+  isOwn: boolean
+  left: RewardsLeft | null
+}): React.JSX.Element {
   const texts = useText()
   const { t, n } = texts
   const words = useGameWords()
@@ -40,7 +49,7 @@ function Wish({ wish, isOwn }: { wish: Poe2PieceWish; isOwn: boolean }): React.J
   const checkUp = useCheckUp()
   const inCampaign = useCampaignNow(checkUp) !== 'over'
   const { gain, instead, better } = wish
-  const uncounted = !build || !selection || uncountedRewards(build, selection)
+  const uncounted = left ? { left } : !build || !selection || uncountedRewards(build, selection)
   const list = (names: readonly string[]): string => new Intl.ListFormat(language).format(names)
   const { icon, text } = wishWords(gain, texts, list, uncounted, isOwn, words)
   const title = words.lines(wish.lines).join(' · ')
@@ -63,7 +72,7 @@ function Wish({ wish, isOwn }: { wish: Poe2PieceWish; isOwn: boolean }): React.J
       ? [t('wishEndPenalty', { n: n(penalty) })]
       : []),
     ...(lack !== null && isUncounted(uncounted, lack as Parameters<typeof isUncounted>[1])
-      ? [t('checkUncounted')]
+      ? [t(left ? 'rewardsNotKnown' : 'checkUncounted')]
       : [])
   ]
   const tip = useTipPiece({ kind: 'words', title, type: text, lines })
@@ -104,7 +113,12 @@ function Read({ read }: { read: WishesRead }): React.JSX.Element {
       {typeof read !== 'string' && read.status === 'wishes' ? (
         <ol>
           {read.wishes.map((wish) => (
-            <Wish key={wish.lines.join()} wish={wish} isOwn={own !== null} />
+            <Wish
+              key={wish.lines.join()}
+              wish={wish}
+              isOwn={own !== null}
+              left={own?.rewardsLeft ?? null}
+            />
           ))}
         </ol>
       ) : (

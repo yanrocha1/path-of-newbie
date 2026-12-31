@@ -24,7 +24,8 @@ import { rebuildKept } from './rebuild-characters'
 import type { Rebuilt } from './rebuilt'
 import { sayBuild } from './said-build'
 import { settled } from './said-count'
-import { optionsOf, ownOf, switchOf, toldPoints, vouchedAt, whoPlays } from './shown-character'
+import { optionsOf, ownOf, switchOf, whoPlays } from './shown-character'
+import { toldOfAny } from './told-of-any'
 
 /** The game may be writing or changing the file at that very moment. */
 const FAILURES_TO_TELL = 3
@@ -323,9 +324,8 @@ export function createLiveDesk(outside: Outside): LiveDesk {
       }),
     levelDone: (did) => changeLevels((kept, now) => levels.done(kept, now, did) ?? kept),
     own: () => ownOf(state(), points),
-    pointsOf: (character) => points && toldPoints(rebuilt, points, character),
+    ...toldOfAny(() => ({ rebuilt, points, signs: memory?.signs })),
     launchedAt: () => session.launchedAt(),
-    vouchedAt: (character) => vouchedAt(rebuilt, character),
     who: () => whoPlays(state(), rebuilt?.doubt?.about === 'characters'),
     buildChanged: (next, played) => {
       build = next

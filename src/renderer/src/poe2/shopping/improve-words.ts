@@ -4,7 +4,7 @@ import type { ItemKind } from '../../../../shared/poe2/build/item-kinds'
 import type { ItemSlot, StatId } from '../../../../shared/poe2/highlight-targets'
 import type { Poe2Texts, TextKey } from '../i18n/texts'
 import { readLine, type Read } from '../screens/compare-lines'
-import { NUMBER_LOOKS } from '../swap/number-looks'
+import { NUMBER_LOOKS, OF_ELEMENT } from '../swap/number-looks'
 
 type Texts = Pick<Poe2Texts, 't' | 'n'>
 
@@ -65,7 +65,7 @@ const MENDED = {
   int: 'intelligence',
   spirit: 'swapSpirit'
 } as const satisfies Record<string, TextKey>
-const RESISTS: readonly string[] = ['fire', 'cold', 'lightning', 'chaos']
+const isResisted = (what: string): what is keyof typeof OF_ELEMENT => what in OF_ELEMENT
 
 export type GainWords = {
   /** What grows, over the big number. */
@@ -127,10 +127,10 @@ export function gainWords(
     }
   }
   const [what] = gain.what
-  const resists = gain.what.filter((one) => RESISTS.includes(one))
+  const resists = gain.what.filter(isResisted)
   if (resists.length > 1) {
     const value = `${written(gain.by)}%`
-    const all = list(resists.map((one) => lower(t(one as 'fire'))))
+    const all = list(resists.map((one) => t(OF_ELEMENT[one])))
     return {
       name: t('improveResistances', { what: all }),
       value,
@@ -139,7 +139,7 @@ export function gainWords(
       detail: null
     }
   }
-  const isResistance = RESISTS.includes(what)
+  const isResistance = isResisted(what)
   const value =
     what === 'moveSpeed'
       ? `${written(gain.by * 100)}%`
@@ -168,15 +168,22 @@ export type LookLine = {
   readonly name: string
   readonly now: string
   readonly wanted: string
+  /** The whole line as a piece has it: theirs, or the wanted one while there is none. */
+  readonly said: string
   /** Free to go: nothing to look for. */
   readonly goes?: true
 }
 
 /** In Portuguese the number comes last, after what says that it scales. */
 const SCALED = /( aumentad[oa]s?) em …$/
-const readPlain = (line: string): Read => {
+const readPlain = (line: string): Read & { line: string } => {
   const read = readLine(line)
-  return { ...read, name: read.name.replace(SCALED, '$1'), short: read.short.replace(SCALED, '') }
+  return {
+    ...read,
+    line,
+    name: read.name.replace(SCALED, '$1'),
+    short: read.short.replace(SCALED, '')
+  }
 }
 /** A number that adds and one that scales are never the same line. */
 const keyOf = ({ kind, name }: Read): string => `${kind} ${name}`
@@ -188,7 +195,7 @@ export function lookLines(
   { t }: Pick<Texts, 't'>
 ): readonly LookLine[] {
   const theirs = worn.map(readPlain)
-  const has = new Map(theirs.map((line) => [keyOf(line), line.value]))
+  const has = new Map(theirs.map((line) => [keyOf(line), line]))
   const wanted = wishes.flatMap(({ lines }) => lines).map(readPlain)
   const named = new Set(wanted.map(keyOf))
   const gone = wishes
@@ -201,13 +208,15 @@ export function lookLines(
   return [
     ...wanted.map((line) => ({
       name: nameOf(line),
-      now: has.get(keyOf(line)) ?? (line.value ? '0' : t('buildHasNot')),
-      wanted: line.value ? t('improveOrMore', { n: line.value }) : t('buildHas')
+      now: has.get(keyOf(line))?.value ?? (line.value ? '0' : t('buildHasNot')),
+      wanted: line.value ? t('improveOrMore', { n: line.value }) : t('buildHas'),
+      said: (has.get(keyOf(line)) ?? line).line
     })),
     ...gone.map((line) => ({
       name: nameOf(line),
       now: line.value || t('buildHas'),
       wanted: t('improveMayLose'),
+      said: line.line,
       goes: true as const
     }))
   ]

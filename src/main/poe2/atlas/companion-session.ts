@@ -34,7 +34,7 @@ import {
 } from '../companion-folder'
 
 const SPEAKS_OF_ATLAS =
-  /\b(?:atlas|breach|fenda|delirium|del[ií]rio|ritual|expedition|expedi[cç][aã]o|abyss|abismo|incursion|incurs[aã]o|temple|templo)\b/i
+  /\b(?:atlas|breach|fenda|delirium|del[ií]rio|ritual|expedition|expedi[cç][aã]o|abyss|abismo|incursion|incurs[aã]o|temple|templo|masters?|mestres?|hilda|doryani|jado)\b/i
 const KEPT_CHATS = 200
 /** Longer than any part waits by itself. The message goes without what is not read by then: until it
  *  goes, the conversation takes no other message and not even a Stop. */

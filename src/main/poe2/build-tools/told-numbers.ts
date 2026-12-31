@@ -32,7 +32,12 @@ const whole = (value: number | null): number | null =>
 
 /** Without what nobody told the app of the person. */
 export const knownStats = (
-  { of, build, isPenaltyUnknown }: Pick<ChosenBuild, 'of' | 'build' | 'isPenaltyUnknown'>,
+  {
+    of,
+    build,
+    isPenaltyUnknown,
+    knowsSpirit
+  }: Pick<ChosenBuild, 'of' | 'build' | 'isPenaltyUnknown' | 'knowsSpirit'>,
   { stats, worn }: Pick<MeasuredBuild, 'stats' | 'worn'>
 ): Poe2CalculatedStats =>
   of === 'person'
@@ -40,11 +45,11 @@ export const knownStats = (
         stats,
         isPenaltyUnknown
           ? 'unknown'
-          : // Until the end the rewards are not counted, and the Spirit is mostly of them.
-            progressAt(build.character.level) === 'end'
+          : progressAt(build.character.level) === 'end'
             ? 'end'
             : 'start',
-        worn.has('Weapon 1')
+        worn.has('Weapon 1'),
+        knowsSpirit
       )
     : stats
 
@@ -80,7 +85,7 @@ export function tableValues(stats: Poe2CalculatedStats): TableValues {
   }
 }
 
-type Told = Pick<ChosenBuild, 'of' | 'name' | 'xml' | 'build' | 'isPenaltyUnknown'>
+type Told = Pick<ChosenBuild, 'of' | 'name' | 'xml' | 'build' | 'isPenaltyUnknown' | 'knowsSpirit'>
 
 export type MeasuredOption = {
   readonly name: string

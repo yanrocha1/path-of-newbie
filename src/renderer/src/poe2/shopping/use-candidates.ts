@@ -1,7 +1,9 @@
 import { ITEM_SLOTS, type ItemSlot, type StatId } from '../../../../shared/poe2/highlight-targets'
+import { worthOf } from '../../../../shared/poe2/improve/gain-worth'
 import {
   goalItemIn,
   isHandTaken,
+  isSaidBare,
   ownPieceIn,
   stillToChange,
   type WeaponSet
@@ -21,7 +23,6 @@ import { useOwnPieces } from '../live/own-pieces-store'
 import { useIsOther, usePlayed } from '../live/played'
 import { usePoe2Preferences } from '../preferences/preferences-store'
 import { useCanAskWishes, useWishesOf } from '../wishes/use-piece-wishes'
-import { worthOf } from './improve-order'
 import { isUnmeasured, saidOf, standingOf, type Said, type Standing } from './improve-state'
 import { gainWords, type GainWords } from './improve-words'
 
@@ -53,6 +54,7 @@ function useNamed(): { named: number; missing: readonly string[]; otherSet: Weap
   const build = useBuild((state) => state.build)
   const selection = useBuild((state) => state.selection)
   const worn = useOwnPieces(({ pieces }) => pieces.worn)
+  const bare = useOwnPieces(({ pieces }) => pieces.bare)
   const ownIn = useOwnItems(weaponSet)
   if (!build || !selection) {
     return { named: 0, missing: [], otherSet: null }
@@ -63,7 +65,12 @@ function useNamed(): { named: number; missing: readonly string[]; otherSet: Weap
     ...(hasSecond ? HANDS.map((slot) => ({ slot, set: other })) : [])
   ].filter(({ slot, set }) => goalItemIn(build, selection, set, slot))
   const missing = places
-    .filter(({ slot, set }) => !ownPieceIn(worn, set, slot) && !isHandTaken(worn, set, slot))
+    .filter(
+      ({ slot, set }) =>
+        !ownPieceIn(worn, set, slot) &&
+        !isHandTaken(worn, set, slot) &&
+        !isSaidBare(bare, set, slot)
+    )
     .map(({ slot, set }) => {
       const place = ownIn(slot).slotName
       return hasSecond && HANDS.includes(slot) ? t('improveOfSet', { place, n: set }) : place

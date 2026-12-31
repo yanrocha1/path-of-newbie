@@ -5,6 +5,7 @@ import {
   type Poe2UpgradeGain
 } from '../../../shared/poe2/engine'
 import { feelOf, givesLittle } from './plan-feel'
+import { walkOf, type PlanTree } from './plan-walk'
 import { SMALL_STEP, type PlanNumbers } from './plan-small-steps'
 
 export type OrderedSteps = {
@@ -76,36 +77,33 @@ function keepsTheSum(old: OrderedSteps, now: OrderedSteps, order: readonly numbe
   })
 }
 
-/** A step that changes how the build plays and gives little goes as near the end as it can, so
- *  the person may stop before it. It stays where it is when the others need it or the sum would not be the same. */
-export async function littleFeelLast(
+/** Moves the steps that `isLate` as near the end as they can go: past the last one first, then before
+ *  it, and so on. One stays where it is when the others need it or the sum would not be the same. */
+async function lateLast(
   found: OrderedSteps,
-  mainGroup: number | null,
   measure: MeasurePlans,
-  stoppers: ReadonlySet<string> = new Set()
+  isLate: readonly boolean[],
+  mayMove: (
+    step: Poe2PlanStep,
+    passed: readonly Poe2PlanStep[],
+    all: readonly Poe2PlanStep[]
+  ) => boolean
 ): Promise<OrderedSteps> {
-  const { steps, numbers } = found
-  const isLittle = steps.map((step, at) => {
-    const [before = {}, after = {}] = [numbers[at], numbers[at + 1]]
-    const gainBefore = steps[at - 1]?.gain ?? null
-    return (
-      givesLittle(before, after) &&
-      feelOf(step, { gainBefore, before, after, mainGroup, stoppers }).size > 0
-    )
-  })
+  const { steps } = found
   let best = found
   let order = steps.map((_, at) => at)
   for (const [at, step] of steps.entries()) {
     const start = order.indexOf(at)
     const rest = order.filter((other) => other !== at)
-    // As late as it can be: past the last one first, then before it, and so on.
-    for (let place = rest.length; isLittle[at] && place > start; place -= 1) {
+    for (let place = rest.length; isLate[at] && place > start; place -= 1) {
       const passed = rest.slice(start, place)
-      if (passed.every((other) => isLittle[other])) {
+      if (passed.every((other) => isLate[other])) {
         break
       }
       const next = [...rest.slice(0, place), at, ...rest.slice(place)]
-      const now = mayWait(step, stepsAt(passed)) ? await inOrder(stepsAt(next)) : null
+      const now = mayMove(step, stepsAt(passed), stepsAt(next))
+        ? await inOrder(stepsAt(next))
+        : null
       if (now && keepsTheSum(found, now, next)) {
         best = now
         order = next
@@ -134,4 +132,46 @@ export async function littleFeelLast(
       numbers: measured.numbers
     }
   }
+}
+
+/** A step that changes how the build plays and gives little goes as near the end as it can, so
+ *  the person may stop before it. */
+export function littleFeelLast(
+  found: OrderedSteps,
+  mainGroup: number | null,
+  measure: MeasurePlans,
+  stoppers: ReadonlySet<string> = new Set()
+): Promise<OrderedSteps> {
+  const { steps, numbers } = found
+  const isLittle = steps.map((step, at) => {
+    const [before = {}, after = {}] = [numbers[at], numbers[at + 1]]
+    const gainBefore = steps[at - 1]?.gain ?? null
+    return (
+      givesLittle(before, after) &&
+      feelOf(step, { gainBefore, before, after, mainGroup, stoppers }).size > 0
+    )
+  })
+  return lateLast(found, measure, isLittle, mayWait)
+}
+
+const costsGold = ({ changes }: Poe2PlanStep): boolean => changes.remove.length > 0
+
+/** Giving a point back costs gold, so the steps that only use what the person has come before. */
+export function goldLast(
+  found: OrderedSteps,
+  tree: PlanTree,
+  measure: MeasurePlans
+): Promise<OrderedSteps> {
+  const most = Math.max(0, ...(walkOf(found.steps, tree)?.spent ?? []))
+  const loose = new Set(walkOf(found.steps, tree)?.loose)
+  return lateLast(found, measure, found.steps.map(costsGold), (step, passed, all) => {
+    const slots = new Set(slotsOf(step.changes))
+    const walk = walkOf(all, tree)
+    return (
+      !passed.some(({ changes }) => slotsOf(changes).some((slot) => slots.has(slot))) &&
+      walk !== null &&
+      walk.spent.every((spent) => spent <= most) &&
+      walk.loose.every((id) => loose.has(id))
+    )
+  })
 }

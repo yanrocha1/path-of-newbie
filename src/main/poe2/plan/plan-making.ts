@@ -1,13 +1,21 @@
 import type { Poe2Build } from '../../../shared/poe2/build'
-import type { Poe2PhaseReading, Poe2PhaseSelection } from '../../../shared/poe2/engine'
-import type { PlanStage, PlanStop, PlanSuggestion } from '../../../shared/poe2/plan'
+import { treeIn } from '../../../shared/poe2/build/build-view'
+import {
+  UNCHANGED_PLAN,
+  type Poe2PhaseReading,
+  type Poe2PhaseSelection,
+  type Poe2PlanGem,
+  type Poe2PlanStep
+} from '../../../shared/poe2/engine'
+import type { PlanStage, PlanStop } from '../../../shared/poe2/plan'
 import type { SwapRefusal } from '../../../shared/poe2/swap'
 import { parsePob2Xml } from '../build/pob-parser'
 import { stepCard } from './plan-card'
-import type { PlanEngine } from './plan-engine'
-import { littleFeelLast, type OrderedSteps } from './plan-order'
+import type { PlanEngine, PlanWanted } from './plan-engine'
+import { goldLast, littleFeelLast, type MeasurePlans, type OrderedSteps } from './plan-order'
 import type { KeptPlan, KeptStep } from './plan-shelf'
 import { withoutSmallSteps, type PlanNumbers } from './plan-small-steps'
+import { stepsWithin } from './plan-walk'
 
 /** The end of a search that gives no plan. */
 export class PlanStopped extends Error {
@@ -41,8 +49,23 @@ export async function makePlan(
   engine: PlanEngine,
   { xml, build }: { readonly xml: string; readonly build: Poe2Build },
   phase: Poe2PhaseSelection,
-  wanted: PlanSuggestion,
-  { signal, onStage }: { signal: AbortSignal; onStage: (stage: PlanStage) => void }
+  wanted: PlanWanted,
+  {
+    signal,
+    onStage,
+    gems = [],
+    ownFirst = false,
+    held
+  }: {
+    signal: AbortSignal
+    onStage: (stage: PlanStage) => void
+    /** To raise before anything else, all in one step: it costs next to nothing. */
+    gems?: readonly Poe2PlanGem[]
+    /** What only uses the points the person has comes before what gives some back, for gold. */
+    ownFirst?: boolean
+    /** The points the person has, when the tree of the build may be ahead of theirs. */
+    held?: readonly number[]
+  }
 ): Promise<Pick<KeptPlan, 'steps' | 'hidden'>> {
   const valuesOf = <T>(reading: Poe2PhaseReading<T>): T => {
     if (reading.status !== 'calculated') {
@@ -62,7 +85,7 @@ export async function makePlan(
 
   const built = valuesOf(await engine.search(wanted, signal))
   onStage('splitting')
-  const measured = valuesOf(await engine.split(built, wanted, signal))
+  const measured = await withGems(valuesOf(await engine.split(built, wanted, signal)))
   if (measured.length === 0) {
     throw new PlanStopped('nothing-better')
   }
@@ -76,27 +99,64 @@ export async function makePlan(
   )
   const found = { steps: measured, numbers }
   const stoppers = await engine.stoppers()
-  const ordered = await littleFeelLast(
-    found,
-    mainGroup,
-    async (plans) => (signal.aborted ? null : engine.gains(xml, phase, plans)),
-    stoppers
-  )
-  const made = await write(ordered)
+  const measure: MeasurePlans = async (plans) =>
+    signal.aborted ? null : engine.gains(xml, phase, plans)
+  const felt = await littleFeelLast(found, mainGroup, measure, stoppers)
+  const spec = treeIn(build, build.sets.activeTreeIndex)
+  const tree = (ownFirst || held) && spec ? await engine.tree(spec.treeVersion) : null
+  const ordered =
+    ownFirst && tree && spec
+      ? await goldLast(felt, { nodes: tree.nodes, taken: spec.nodes }, measure)
+      : felt
+  let made = await write(ordered)
   // An order of our own that does not read the same is given up; the engine's own is cut there.
-  const { kept, hidden } =
-    ordered !== found && made.kept.length < made.steps ? await write(found) : made
+  for (const other of new Set([felt, found])) {
+    if (other !== ordered && made.kept.length < made.steps) {
+      made = await write(other)
+    }
+  }
+  const { kept, hidden } = made
   if (kept.length === 0) {
     throw new PlanStopped('numbers-differ')
   }
   return { steps: kept, hidden }
+
+  /** The search knows nothing of these gems, so every step after them is measured again. */
+  async function withGems(steps: readonly Poe2PlanStep[]): Promise<readonly Poe2PlanStep[]> {
+    const plans = [UNCHANGED_PLAN, ...steps.map(({ plan }) => plan)]
+    const raised = plans.map((plan) => ({ ...plan, gems: [...gems, ...plan.gems] }))
+    const again = gems.length > 0 ? await engine.gains(xml, phase, raised) : null
+    if (!again || again.gains.length !== raised.length) {
+      return steps
+    }
+    const none = { worse: [], lacks: null }
+    const [gain, ...gains] = again.gains
+    return [
+      {
+        plan: raised[0]!,
+        changes: { ...UNCHANGED_PLAN, gems },
+        gain: gain!,
+        ...none,
+        since: { gain: gain!, ...none },
+        pieces: [],
+        runes: [],
+        anoint: null,
+        supports: [],
+        nodesIn: [],
+        nodesOut: [],
+        nodesChanged: []
+      },
+      ...steps.map((step, at) => ({ ...step, plan: raised[at + 1]!, gain: gains[at] ?? step.gain }))
+    ]
+  }
 
   async function write({ steps: all, numbers: read }: OrderedSteps): Promise<{
     readonly kept: readonly KeptStep[]
     readonly steps: number
     readonly hidden: number
   }> {
-    const { steps, hidden } = withoutSmallSteps(all, read)
+    const within = held ? stepsWithin(all, { nodes: tree?.nodes ?? {}, taken: held }) : all.length
+    const { steps, hidden } = withoutSmallSteps(all.slice(0, within), read.slice(0, within + 1))
     if (steps.length === 0) {
       throw new PlanStopped('nothing-better')
     }

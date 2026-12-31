@@ -47,13 +47,19 @@ const cannot = (says: string, isUnread = true): AdjustLine => ({
 })
 const RING_PT: readonly AdjustLine[] = [
   {
-    ...line('res', '+35% de Resistência a Fogo', 60, 51),
+    ...line('res', '+35% à resistência a dano de fogo', 60, 51),
     number: 'resistance',
-    says: ['+35% de Resistência a Fogo', '+25% de Resistência a Gelo']
+    says: ['+35% à resistência a dano de fogo', '+25% à resistência a dano de frio']
   },
   line('life', '+80 de Vida máxima', 80, 68),
-  line('fire', '+35% de Resistência a Fogo', 35, 29, { counted: false, within: 'resistance' }),
-  line('cold', '+25% de Resistência a Gelo', 25, 21, { counted: false, within: 'resistance' }),
+  line('fire', '+35% à resistência a dano de fogo', 35, 29, {
+    counted: false,
+    within: 'resistance'
+  }),
+  line('cold', '+25% à resistência a dano de frio', 25, 21, {
+    counted: false,
+    within: 'resistance'
+  }),
   line('mana', 'Regeneração de Mana aumentada em 8%', 8, 7, { counted: false })
 ]
 const UNREAD_PT = [...RING_PT, cannot('Uma linha inventada que o app não conhece')]

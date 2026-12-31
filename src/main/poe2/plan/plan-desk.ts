@@ -1,4 +1,5 @@
 import type { Poe2Build } from '../../../shared/poe2/build'
+import type { Poe2PlanGem } from '../../../shared/poe2/engine'
 import { summariseBuild } from '../../../shared/poe2/build/build-summary'
 import {
   planOfStep,
@@ -17,7 +18,7 @@ import { parsePob2Xml } from '../build/pob-parser'
 import { defaultPhaseFromBuild } from '../engine/pob-engine-summary-sync'
 import { fingerprintXml } from '../engine/pob-engine-xml'
 import type { SwapDesk } from '../swap/swap-desk'
-import type { PlanEngine } from './plan-engine'
+import type { PlanEngine, PlanWanted } from './plan-engine'
 import { makePlan, PlanStopped } from './plan-making'
 import { PlanShelf, type KeptPlan } from './plan-shelf'
 
@@ -36,7 +37,18 @@ type Run = {
   /** Where the build it is for keeps its plans, and that build. */
   readonly folder: string
   readonly xml: string
+  readonly ended?: (state: PlanState) => void
   stage: PlanStage
+}
+
+/** What only the app itself says of a plan: never the AI, nor the window. */
+export type PlanByTheApp = Pick<PlanWanted, 'sparePoints' | 'extraSeconds'> & {
+  readonly gems?: readonly Poe2PlanGem[]
+  readonly ownFirst?: boolean
+  /** The points the person has: no step changes one they do not have yet. */
+  readonly held?: readonly number[]
+  /** Told once, however it ends. */
+  readonly ended?: (state: PlanState) => void
 }
 
 type Current = { readonly xml: string; readonly build: Poe2Build }
@@ -50,6 +62,7 @@ export class PlanDesk {
   private run: Run | null = null
   /** Being accepted or undone right now, so not yet, or still, in the build. */
   private deciding: readonly string[] = []
+  private decided: Promise<unknown> = Promise.resolve()
 
   constructor(parts: PlanDeskParts) {
     this.parts = parts
@@ -90,10 +103,15 @@ export class PlanDesk {
   }
 
   /** Answers at once; the rest comes as news. Another plan being worked out gives place to it. */
-  async start({ id, wanted }: PlanRequest): Promise<PlanState> {
+  async start(
+    { id, wanted }: PlanRequest,
+    { gems, ownFirst, held, ended, ...more }: PlanByTheApp = {}
+  ): Promise<PlanState> {
     const [current, folder] = [await this.current(), await this.parts.store.folder()]
     if (!current) {
-      return { status: 'stopped', reason: 'no-build' }
+      const nothing: PlanState = { status: 'stopped', reason: 'no-build' }
+      ended?.(nothing)
+      return nothing
     }
     if (this.run?.id === id) {
       return this.working(this.run)
@@ -106,19 +124,30 @@ export class PlanDesk {
       abort: new AbortController(),
       folder,
       xml: current.xml,
+      ended,
       stage: 'searching'
     }
     this.run = run
     this.keep(run, { stopped: null })
-    void makePlan(this.parts.engine, current, defaultPhaseFromBuild(current.build), wanted, {
-      signal: run.abort.signal,
-      onStage: (stage) => {
-        run.stage = stage
-        if (this.run === run) {
-          this.tell(id, this.working(run))
+    const phase = defaultPhaseFromBuild(current.build)
+    void makePlan(
+      this.parts.engine,
+      current,
+      phase,
+      { ...wanted, ...more },
+      {
+        signal: run.abort.signal,
+        gems,
+        ownFirst,
+        held,
+        onStage: (stage) => {
+          run.stage = stage
+          if (this.run === run) {
+            this.tell(id, this.working(run))
+          }
         }
       }
-    }).then(
+    ).then(
       (plan) => this.finish(run, { stopped: null, ...plan }),
       (error: unknown) => {
         if (!(error instanceof PlanStopped)) {
@@ -128,6 +157,11 @@ export class PlanDesk {
       }
     )
     return this.working(run)
+  }
+
+  /** The build is written before the history of what was accepted: whoever compares them waits. */
+  async settled(): Promise<void> {
+    await this.decided
   }
 
   /** The app is closing: what is on the disk already says the search stopped in the middle, and the
@@ -200,8 +234,10 @@ export class PlanDesk {
     ) => Promise<SwapAnswer | null>
   ): Promise<PlanDecision> {
     this.deciding = [...this.deciding, id]
+    const decision = this.decideNow(id, act)
+    this.decided = Promise.allSettled([this.decided, decision])
     try {
-      return await this.decideNow(id, act)
+      return await decision
     } finally {
       this.deciding = this.deciding.toSpliced(this.deciding.indexOf(id), 1)
     }
@@ -263,7 +299,10 @@ export class PlanDesk {
     if (this.run === run) {
       this.run = null
       this.keep(run, end)
-      void this.get(run.id).then((state) => this.tell(run.id, state))
+      void this.get(run.id).then((state) => {
+        this.tell(run.id, state)
+        run.ended?.(state)
+      })
     }
   }
 

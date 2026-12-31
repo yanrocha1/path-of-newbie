@@ -45,6 +45,8 @@ export type LiveDesk = {
   readonly own: () => Omit<OwnCharacter, 'pieces'> | null
   /** The points of any of their characters, in play or not. Null when the log did not tell them all. */
   readonly pointsOf: (character: string) => Pick<OwnCharacter, 'taken' | 'points'> | null
+  /** How far any of them got in the campaign, with the bonuses the log told of. */
+  readonly campaignOf: (character: string) => LiveState['campaign']
   /** Whose the pieces the person keeps are. */
   readonly who: () => WhoPlays
   /** The last time the game itself spoke for this character, or was opened: what the person kept for it

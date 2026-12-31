@@ -329,3 +329,13 @@
   opacity: 0;
   pointer-events: none;
 }
+/* Quieter than the step it stands under. */
+.poe2 .pl-effect > .pl-spare {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: var(--poe2-space-3);
+  margin: var(--poe2-space-1) 0 0;
+  color: var(--poe2-muted);
+  font: var(--poe2-letter-2);
+}

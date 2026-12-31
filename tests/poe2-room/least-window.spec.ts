@@ -15,6 +15,7 @@ const SCREENS = [
   'map-room/map-rooms:treeLongEnglish',
   'map-room/map-rooms:atlasLong',
   'map-room/map-rooms:atlasLongEnglish',
+  'atlas/masters/Masters:opened',
   'screens/approved-screens:settingsGeneral'
 ]
 /** Width, height and how much the app was enlarged: the least follows it, so the page is the same. */

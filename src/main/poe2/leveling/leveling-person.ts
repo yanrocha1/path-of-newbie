@@ -4,7 +4,7 @@ import type { PassivePoints } from '../live/passive-points'
 
 /** What the game told of the character in play, as the plan needs it. */
 export function personOf(
-  { character, campaign }: LiveState,
+  { character, campaign, clues }: LiveState,
   points: PassivePoints | null
 ): LevelingPerson {
   const ascended = (character?.taken ?? []).filter((id) => {
@@ -20,6 +20,7 @@ export function personOf(
     absent: new Set(campaign?.absent),
     // Two points for each trial passed, spent or not.
     ascended: Math.max(ascended.length, 2 * (campaign?.trials ?? 0)),
+    ...(clues && { clues }),
     // The first ones may only be supposed from the build, which proves nothing.
     taken: character?.taken && character.source !== 'build-file' ? new Set(character.taken) : null
   }

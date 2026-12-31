@@ -2,11 +2,13 @@ import { useEffect, useMemo } from 'react'
 import { atlasWithin } from '../../../../shared/poe2/atlas'
 import { useBuild } from '../build/current-build'
 import { usePoe2Preferences } from '../preferences/preferences-store'
+import { MASTERS } from '../../../../shared/poe2/atlas-masters/atlas-masters'
 import { useAtlasData } from './atlas-data'
 import { useAtlasPlace } from './atlas-place'
 import { settleAtlas, useAtlasId } from './atlas-store'
 import { AtlasTrees } from './AtlasTrees'
 import { AtlasRoom } from './main/AtlasRoom'
+import { MastersRoom } from './masters/MastersRoom'
 
 /** Each tree of the person's Atlas file. Hidden names are taken out here, before any drawing. */
 export function AtlasTab(): React.JSX.Element {
@@ -22,10 +24,17 @@ export function AtlasTab(): React.JSX.Element {
   if (!atlas || !tree) {
     return <div className="panel-empty" />
   }
+  if (chosen === MASTERS) {
+    return (
+      <MastersRoom key={id}>
+        <AtlasTrees trees={trees} shown={MASTERS} />
+      </MastersRoom>
+    )
+  }
   return (
     // Keyed: a point chosen or a draft begun means nothing in another tree or for another build.
     <AtlasRoom key={`${tree.id} ${id}`} tree={tree} file={atlas}>
-      {trees.length > 1 ? <AtlasTrees trees={trees} shown={tree.id} /> : null}
+      <AtlasTrees trees={trees} shown={tree.id} />
     </AtlasRoom>
   )
 }

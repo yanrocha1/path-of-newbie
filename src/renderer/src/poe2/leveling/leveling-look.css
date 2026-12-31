@@ -656,3 +656,6 @@
     transition: none;
   }
 }
+.poe2 .lv-ask[data-said] {
+  color: var(--poe2-muted);
+}

@@ -101,6 +101,14 @@ function piecesOf(step: PlannedStep, { xml, build }: StepSides): Pieces {
       found.places.push(`gem:${gem.id}`)
     }
   }
+  for (const { group, quality } of step.changes.gems) {
+    const gem = gems.find((one) => one.group === fileGroup(xml, group))
+    if (gem && quality !== undefined) {
+      const where = { kind: 'quality', name: gem.name } as const
+      put({ ...where, quality: gem.quality ?? 0 }, { ...where, quality })
+      found.places.push(`gem:${gem.id}`)
+    }
+  }
   if (step.anoint) {
     const { out, in: name, stats, recipe } = step.anoint
     const where = { kind: 'anoint', slot: 'amulet' } as const

@@ -1,4 +1,5 @@
 import type { LevelingActId } from '../../../shared/poe2/leveling/leveling-types'
+import type { PointClues } from '../../../shared/poe2/leveling/points-purse'
 import { areaOf } from './area-lines'
 import type { CampaignSign } from './campaign-signs'
 
@@ -31,8 +32,31 @@ const SOURCES: readonly Source[] = [
   { id: 'a6-pontos-2', act: 6, areas: ['G6_6_1', 'G6_6_2', 'G_Endgame_Town'], isThere: false }
 ]
 
+/** The town of the endgame. */
+const HUB = 'G_Endgame_Town'
 const PLACES = new Set(SOURCES.flatMap(({ areas }) => areas))
 export const isPointPlace = (code: string): boolean => PLACES.has(code)
+
+export const isTown = (code: string): boolean => /_town$/i.test(code)
+
+/** The same as before they went into the place where they are: nothing was done there yet, and nobody is
+ *  asked for only going in. The town that gives one is no such place. */
+function beforeIn(
+  signs: readonly CampaignSign[],
+  area: string | null
+): { readonly signs: readonly CampaignSign[]; readonly area: string | null } {
+  const at = signs.findLastIndex(({ is }) => is === 'place')
+  const sign = signs[at]
+  if (area === null || area === HUB || sign?.is !== 'place' || sign.area !== area) {
+    return { signs, area }
+  }
+  const from = sign.from ?? null
+  const before = signs.toSpliced(at, 1)
+  const isSamePlace = SOURCES.some(
+    ({ areas }) => from !== null && areas.includes(from) && areas.includes(area)
+  )
+  return isSamePlace ? beforeIn(before, from) : { signs: before, area: from }
+}
 
 type Known = {
   /** Something of this character is missing in the log, so nothing can be ruled out. */
@@ -41,6 +65,8 @@ type Known = {
   readonly act: LevelingActId | null
   /** Places somebody went to, and nobody can say who. */
   readonly lost: ReadonlySet<string>
+  /** Where they are now. */
+  readonly area?: string | null
 }
 
 export const isPointReward = (reward: string): boolean => SOURCES.some(({ id }) => id === reward)
@@ -49,8 +75,13 @@ export const isPointReward = (reward: string): boolean => SOURCES.some(({ id }) 
  *  did not: neither says anything of the rest. */
 export function pointsBySigns(
   signs: readonly CampaignSign[],
-  { isCut, act, lost }: Known
-): { readonly taken: readonly string[]; readonly absent: readonly string[] } {
+  { isCut, act, lost, area: now = null }: Known
+): {
+  readonly taken: readonly string[]
+  readonly absent: readonly string[]
+  /** Not known to lack only for being where it is right now, for the first time. */
+  readonly going: readonly string[]
+} {
   const been = new Set(lost)
   /** Where a book they may still carry is from: whoever uses one uses all they have. */
   let carried = new Set(lost)
@@ -91,11 +122,50 @@ export function pointsBySigns(
       !doubtful.has(id) &&
       (isRead || !areas.some((code) => been.has(code)))
   )
-  return { taken: [...taken], absent: absent.map(({ id }) => id) }
+  const left = new Set([...lost, ...beforeIn(signs, now).signs.map(({ area }) => area)])
+  const going = SOURCES.filter(
+    ({ areas }) =>
+      !isCut && areas.some((code) => been.has(code)) && !areas.some((code) => left.has(code))
+  )
+  return {
+    taken: [...taken],
+    absent: absent.map(({ id }) => id),
+    going: going.map(({ id }) => id)
+  }
 }
 
 export const takenBySigns = (...asked: Parameters<typeof pointsBySigns>): readonly string[] =>
   pointsBySigns(...asked).taken
+
+const digitsOf = (at: string): string => at.replace(/\D/g, '')
+
+/** By reward, the last time they left where it is. One that somebody gives in the town may be asked of
+ *  twice, there and once they leave it: who said no before it was given has it by then. The game writes this in any language. `lost`: nobody can say who went to these. */
+export function visitsBySigns(
+  all: readonly CampaignSign[],
+  { area: now, lost }: { readonly area: string | null; readonly lost: ReadonlySet<string> }
+): NonNullable<PointClues['been']> {
+  const { signs, area } = beforeIn(all, now)
+  return Object.fromEntries(
+    SOURCES.flatMap(({ id, areas, isThere }) => {
+      let last: CampaignSign | undefined
+      for (const sign of signs) {
+        const isHere = sign.is === 'place' && areas.includes(sign.area ?? '')
+        // After the campaign everybody comes back to this town after each map.
+        if (isHere && !(sign.area === HUB && last?.area === HUB)) {
+          last = sign
+        }
+      }
+      const isLost = areas.some((code) => lost.has(code))
+      if (!last && !isLost) {
+        return []
+      }
+      const isGiven = !isThere && isTown(area ?? '')
+      const at = last ? `${digitsOf(last.at)}${isGiven ? 'town' : 'out'}` : ''
+      return [[id, { at, ...(isLost && { isLost }) }] as const]
+    })
+  )
+}
 
 /** Where a trial is: an achievement of one that comes anywhere else proves nothing. */
 const TRIAL = /^(?:G2_13|G3_10|Sanctum_)/

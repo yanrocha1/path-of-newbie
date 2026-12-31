@@ -20,6 +20,8 @@ export function createLastValues(outside: {
   readonly worthOf: WorthOf | null
   /** From our own file. */
   readonly priceOf: (card: Pick<CopiedItemCard, 'head' | 'text'>) => ItemPrice | null
+  /** A unique with nothing that changes from one to the other. */
+  readonly isFixed?: (text: string) => boolean
   /** What was kept of the ads the values came from. */
   readonly forgetSeen?: () => Promise<void>
   readonly changed: () => void
@@ -96,6 +98,19 @@ export function createLastValues(outside: {
         return
       }
       search?.abort()
+      // What always is the same has its whole answer in the file.
+      const isAsked = one.card.head.rarity === 'unique' && !outside.isFixed?.(one.card.text)
+      const listed = isAsked ? null : outside.priceOf(one.card)
+      if (listed?.is === 'price') {
+        const { league } = listed
+        const next = change(id, (old) => ({
+          card: { ...old.card, price: listed },
+          at: now(),
+          league
+        }))
+        set({ values: next, again: null })
+        return
+      }
       const { signal } = (search = new AbortController())
       set({ again: { id, busy: true, worth: null } })
       const tell = (told: CopiedWorth): void => {

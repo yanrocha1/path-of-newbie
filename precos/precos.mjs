@@ -27,6 +27,9 @@ export function faltasDaConfiguracao(config) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(config.regrasConferidasEm ?? '')) {
     faltas.push('regrasConferidasEm: o dia (AAAA-MM-DD) em que uma pessoa leu as regras da fonte')
   }
+  if (!(config.horasEntreColetas > 0)) {
+    faltas.push('horasEntreColetas: o intervalo da agenda da rotina, em horas')
+  }
   if (!config.liga) {
     faltas.push('liga: o nome da liga atual')
   }
@@ -66,6 +69,7 @@ export function faltasDaConfiguracao(config) {
     'maiorValor',
     'vezesQueUmPrecoPodeMudar',
     'leiturasParaAceitarMudanca',
+    'horasEntreComparacoes',
     'vezesQueOCambioPodeMudar',
     'parteInvalidaAceita',
     'parteQuePodeSumir',
@@ -174,15 +178,39 @@ export function lerEmpilhaveis(resposta, config) {
   return Object.keys(precos).length ? { moeda, precos } : null
 }
 
-/** Quem saltou de uma vez fica de fora desta rodada; na outra, sem o antigo para comparar, volta. */
-export function semSaltos(precos, antes, vezes) {
-  return Object.fromEntries(
-    Object.entries(precos).filter(([nome, valor]) => {
-      const antigo = antes && Object.hasOwn(antes, nome) ? antes[nome] : null
-      return !(antigo > 0) || Math.max(valor / antigo, antigo / valor) <= vezes
-    })
-  )
+/**
+ * O que se empilha e saltou fica de fora até o salto durar `espera`, contada da primeira vez em que ele foi
+ * visto. `antes` é a referência; devolve também a próxima. `vira`: a referência já tem idade para ser trocada.
+ */
+export function semSaltos(precos, antes, { vezes, espera, hora, vira }) {
+  const certos = {}
+  const guardados = { ...antes?.precos }
+  const fora = { ...antes?.fora }
+  for (const [nome, valor] of Object.entries(precos)) {
+    const antigo = Object.hasOwn(guardados, nome) ? guardados[nome] : null
+    const saltou = antigo > 0 && Math.max(valor / antigo, antigo / valor) > vezes
+    const desde = saltou ? (fora[nome] ?? emTexto(hora)) : null
+    if (saltou && hora - Date.parse(desde) < espera) {
+      fora[nome] = desde
+      continue
+    }
+    delete fora[nome]
+    certos[nome] = valor
+    if (antigo === null || saltou) {
+      guardados[nome] = valor
+    }
+  }
+  const dosDeFora = Object.keys(fora).filter((nome) => Object.hasOwn(guardados, nome))
+  return {
+    certos,
+    guardados: vira
+      ? { ...certos, ...Object.fromEntries(dosDeFora.map((nome) => [nome, guardados[nome]])) }
+      : guardados,
+    fora
+  }
 }
+
+export const emTexto = (hora) => new Date(hora).toISOString()
 
 const quatroCasas = (numero) => Number(numero.toPrecision(4))
 
@@ -244,20 +272,21 @@ const lerMoeda = (moedas, codigo) =>
 export function lerAnterior(arquivo) {
   const nomeado = (item) => texto(item?.nome) && texto(item?.base)
   const preco = (item) => item?.valor > 0 && MOEDAS.includes(item.moeda)
+  const listas = (um) =>
+    Number.isFinite(Date.parse(um?.coletadoEm)) &&
+    (!um.cambio || MOEDAS.every((moeda) => um.cambio[moeda] > 0)) &&
+    Array.isArray(um.itens) &&
+    um.itens.every((item) => nomeado(item) && preco(item)) &&
+    Array.isArray(um.semPreco) &&
+    um.semPreco.every((item) => nomeado(item) && item.leituras >= 0 && preco(item.ultimoConfiavel))
   const certo =
     arquivo?.formato === FORMATO &&
     typeof arquivo.liga === 'string' &&
-    Number.isFinite(Date.parse(arquivo.coletadoEm)) &&
+    listas(arquivo) &&
+    (!arquivo.referencia || listas(arquivo.referencia)) &&
     Number.isFinite(Date.parse(arquivo.valeAte)) &&
     SITUACOES.includes(arquivo.estado?.situacao) &&
-    Number.isFinite(Date.parse(arquivo.estado.proximaTentativa)) &&
-    (!arquivo.cambio || MOEDAS.every((moeda) => arquivo.cambio[moeda] > 0)) &&
-    Array.isArray(arquivo.itens) &&
-    arquivo.itens.every((item) => nomeado(item) && preco(item)) &&
-    Array.isArray(arquivo.semPreco) &&
-    arquivo.semPreco.every(
-      (item) => nomeado(item) && item.leituras >= 0 && preco(item.ultimoConfiavel)
-    )
+    Number.isFinite(Date.parse(arquivo.estado.proximaTentativa))
   if (!certo) {
     throw new NaoPublicar('o arquivo que está no ar não se lê', { estragado: true })
   }
@@ -265,22 +294,28 @@ export function lerAnterior(arquivo) {
 }
 
 /**
- * Compara com o que está no ar. Preço que salta sai do arquivo até o salto se repetir por várias
+ * Compara com a `referencia`: os preços de até umas 12 horas atrás, e não os da última leitura, ou um número
+ * falso subiria aos poucos, um pedaço a cada leitura. Preço que salta sai do arquivo até o salto se repetir por várias
  * leituras, sempre perto do mesmo tamanho. Quem saltou ou sumiu fica em `semPreco` com o último valor
  * confiável, para não voltar com qualquer número como se fosse item novo. Mudança em muitos de uma vez
  * parece troca de unidade, não mercado, e só uma pessoa libera.
+ *
+ * Só quando a referência é trocada (`vira`) uma leitura conta para aceitar o salto. Entre uma troca e outra,
+ * ela só pode desfazer a conta. Devolve também a próxima `referencia`.
  */
-export function comparar(lidos, anterior, limites) {
+export function comparar(lidos, referencia, limites, vira = true) {
   const conhecidos = new Map()
-  for (const item of anterior.semPreco) {
+  for (const item of referencia.semPreco) {
     conhecidos.set(chave(item), { ...item, noAr: false })
   }
-  for (const { nome, base, valor, moeda } of anterior.itens) {
+  for (const { nome, base, valor, moeda } of referencia.itens) {
     const ultimoConfiavel = { valor, moeda }
     conhecidos.set(chave({ nome, base }), { nome, base, ultimoConfiavel, leituras: 0, noAr: true })
   }
   const itens = []
   const semPreco = []
+  const novos = []
+  const recomecam = new Set()
   let continuam = 0
   let saltos = 0
   for (const item of lidos) {
@@ -289,6 +324,11 @@ export function comparar(lidos, anterior, limites) {
     continuam += antes?.noAr ? 1 : 0
     if (!antes || parecido(item, antes.ultimoConfiavel, limites.vezesQueUmPrecoPodeMudar)) {
       itens.push(item)
+      if (!antes) {
+        novos.push(item)
+      } else if (!antes.noAr) {
+        recomecam.add(chave(item))
+      }
       continue
     }
     saltos += antes.noAr ? 1 : 0
@@ -296,8 +336,11 @@ export function comparar(lidos, anterior, limites) {
     const salto = tamanhoDoSalto(item, ultimoConfiavel)
     const repetiu = antes.salto && salto.moeda === antes.salto.moeda
     const perto = repetiu && Math.abs(salto.dobras - antes.salto.dobras) <= 1
-    const leituras = perto ? antes.leituras + 1 : 1
-    if (leituras >= limites.leiturasParaAceitarMudanca) {
+    if (!perto) {
+      recomecam.add(chave(item))
+    }
+    const leituras = (perto ? antes.leituras : 0) + (vira ? 1 : 0)
+    if (vira && leituras >= limites.leiturasParaAceitarMudanca) {
       itens.push(item)
     } else {
       semPreco.push({ nome, base, ultimoConfiavel, leituras, salto })
@@ -306,7 +349,7 @@ export function comparar(lidos, anterior, limites) {
   for (const { nome, base, ultimoConfiavel } of conhecidos.values()) {
     semPreco.push({ nome, base, ultimoConfiavel, leituras: 0 })
   }
-  const estavam = anterior.itens.length
+  const estavam = referencia.itens.length
   if (estavam && 1 - continuam / estavam > limites.parteQuePodeSumir) {
     throw new NaoPublicar(`sumiram ${estavam - continuam} de ${estavam} itens de uma vez`)
   }
@@ -316,7 +359,15 @@ export function comparar(lidos, anterior, limites) {
   if (itens.length < limites.minimoDeItens) {
     throw new NaoPublicar(`só ${itens.length} preços sem suspeita, menos que o mínimo`)
   }
-  return { itens, semPreco }
+  const deAntes = {
+    itens: [...referencia.itens, ...novos],
+    semPreco: referencia.semPreco.map(({ salto, leituras, ...item }) =>
+      recomecam.has(chave(item))
+        ? { ...item, leituras: 0 }
+        : { ...item, leituras, ...(salto && { salto }) }
+    )
+  }
+  return { itens, semPreco, referencia: vira ? { itens, semPreco } : deAntes }
 }
 
 /** Quantas vezes dobrou ou caiu pela metade: reconhece o salto sem guardar o número suspeito. */

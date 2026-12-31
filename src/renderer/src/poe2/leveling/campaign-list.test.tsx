@@ -9,10 +9,13 @@ import {
   NOBODY,
   type BuildActs,
   type LevelingEdits,
-  type LevelingPlan
+  type LevelingPlan,
+  type LevelingStep
 } from '../../../../shared/poe2/leveling'
 import type { PlayingView } from '../../../../shared/poe2/windows/playing'
-import { useWithRoad } from '../playing/step-in-playing'
+import { textsIn } from '../i18n/texts'
+import { PlayingStep } from '../playing/PlayingStep'
+import { actOnStep, useWithRoad } from '../playing/step-in-playing'
 import {
   parsePreferences,
   usePoe2Preferences,
@@ -24,7 +27,11 @@ import { pretendLeveling, type PretendLeveling } from './pretend-leveling.fixtur
 import { showPlaceOf, useShownPlaces } from './shown-places'
 
 vi.mock('../game-tip/use-game-words', () => ({
-  useGameWords: () => ({ language: 'en', name: (_kind: string, name: string) => name })
+  useGameWords: () => ({
+    language: 'en',
+    name: (_kind: string, name: string) => name,
+    point: (_id: number, name: string) => name
+  })
 }))
 
 const settle = (): Promise<void> => act(() => new Promise<void>((done) => setTimeout(done)))
@@ -90,6 +97,45 @@ it('keeps one mark for the list, the road and Playing', async () => {
   expect(document.querySelector(row('g1'))?.getAttribute('data-state')).toBe('now')
   expect(playing.result.current?.road?.id).toBe('g1')
   expect(nowRows()).toBe(1)
+})
+
+it('takes the no to an uncertain point in Playing itself, also after the campaign', async () => {
+  await open({ act: 7, done: 0 })
+  const plan = useLeveling.getState().plan!
+  const step: LevelingStep = {
+    id: 'points/maybe/1-1',
+    kind: 'points',
+    from: 'guide',
+    act: 7,
+    state: 'later',
+    level: 70,
+    why: null,
+    take: 1,
+    back: 0,
+    isMaybe: true
+  }
+  const acts = plan.acts.map((one) =>
+    one.id === 7 ? { ...one, steps: [...one.steps, step] } : one
+  )
+  const mark = vi.spyOn(window.api.poe2Leveling, 'mark').mockResolvedValue(true)
+  show({ ...plan, level: 70, acts, spare: step.id })
+  const view = {
+    level: 70,
+    following: true,
+    tree: { count: 69 + plan.earned.has.points, ahead: [1], estimated: false }
+  } as unknown as PlayingView
+  const road = renderHook(() => useWithRoad(view)).result.current!.road!
+  expect(road.id).not.toBe(step.id)
+  render(
+    <PlayingStep
+      road={road}
+      texts={textsIn('pt')}
+      act={(asked) => actOnStep(asked as Parameters<typeof actOnStep>[0])}
+      notice={null}
+    />
+  )
+  await press('.pl-spare button')
+  expect(mark).toHaveBeenCalledExactlyOnceWith(step.id, true)
 })
 
 it('takes back at once what is marked by mistake, however slow the disk is', async () => {
@@ -297,4 +343,87 @@ it('has no switch before there is a plan', async () => {
   await open({ none: true })
   expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Sua campanha')
   expect(document.querySelector('.lv-views')).toBeNull()
+})
+
+it.each([
+  ['pt', 'até o nível 99', 'mais adiante', 'ficou para trás'],
+  ['en', 'by level 99', 'later on', 'left behind']
+] as const)(
+  'says until when spread points come, and never as left behind, in %s',
+  async (language, until, ahead, behind) => {
+    await open({ act: 7, done: 0 })
+    act(() => usePoe2Preferences.setState({ language, levelingView: 'road' }))
+    const { plan } = useLeveling.getState()
+    const points = {
+      act: 7,
+      kind: 'points',
+      from: 'guide',
+      state: 'later',
+      why: null,
+      back: 0
+    } as const
+    // A trial the table says no level of is the next step, after all that has one.
+    const trial = {
+      ...plan!.acts.flatMap(({ steps }) => steps).find(({ kind }) => kind === 'ascendancy')!,
+      id: 'trial',
+      act: 7,
+      level: null,
+      state: 'now'
+    } as const
+    const steps = [
+      { ...points, id: 'old', level: 70, take: 3 },
+      {
+        ...points,
+        id: 'rest',
+        level: 99,
+        take: 19,
+        isSpread: true,
+        toward: [{ id: 1, name: 'Mind Over Matter' }]
+      },
+      trial
+    ] as const
+    show({
+      ...plan!,
+      level: 79,
+      next: 'trial',
+      acts: plan!.acts.map((one) => (one.id === 7 ? { ...one, steps } : one))
+    })
+    const headOf = async (id: string): Promise<string> => {
+      await press(`.lv-stop[data-step="${id}"]`)
+      return document.querySelector('.lv-way > header')!.textContent!
+    }
+    const rest = await headOf('rest')
+    expect(rest).toContain(until)
+    expect(rest).toContain(ahead)
+    expect(rest).not.toContain(behind)
+    expect(await headOf('old')).toContain(behind)
+    act(() => usePoe2Preferences.setState({ levelingView: 'list' }))
+    expect(document.querySelector(`${row('rest')} .ll-level`)?.textContent).toBe(until)
+  }
+)
+
+it('answers a point that only may be there with a no', async () => {
+  await open({ act: 7, done: 0 })
+  const { plan } = useLeveling.getState()
+  const spare = {
+    act: 7,
+    kind: 'points',
+    from: 'guide',
+    state: 'later',
+    why: null,
+    back: 0,
+    id: 'points/maybe/0-6',
+    level: 79,
+    take: 1,
+    isMaybe: true
+  } as const
+  act(() => usePoe2Preferences.setState({ levelingView: 'road' }))
+  show({
+    ...plan!,
+    spare: spare.id,
+    acts: plan!.acts.map((one) => (one.id === 7 ? { ...one, steps: [spare, ...one.steps] } : one))
+  })
+  await press('.lv-spare')
+  expect(document.querySelector('.lv-did')?.textContent).toBe('Não tenho')
+  expect(document.querySelector('.lv-way > header')?.textContent).not.toContain('ficou para trás')
 })

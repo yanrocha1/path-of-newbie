@@ -39,6 +39,11 @@ export function shownOf(plan: LevelingPlan, look: Look): Shown {
   }
 }
 
+/** What only a later level gives was never left behind, wherever the plan has it. The level of a bonus is
+ *  the one of its area. */
+export const isToCome = ({ kind, level }: LevelingStep, now: number | null): boolean =>
+  kind !== 'bonus' && kind !== 'ascendancy' && level !== null && now !== null && level > now
+
 /** Whether a step is still to come. */
 export const hasMore = ({ acts }: LevelingPlan): boolean =>
   acts.some(({ steps }) => steps.some((step) => !isDone(step)))

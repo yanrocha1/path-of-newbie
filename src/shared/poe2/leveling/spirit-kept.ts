@@ -9,7 +9,7 @@ type Efficiency = {
   readonly isMore: boolean
 }
 export type SpiritRules = {
-  /** The most the lines give, and by how many percent they raise it. */
+  /** What the lines surely give, the least of a range, and by how many percent they raise it. */
   readonly flat: number
   readonly raised: number
   readonly efficiency: readonly Efficiency[]
@@ -25,10 +25,15 @@ export type SpiritRules = {
 const GIVES_MORE = /to (?:Maximum )?Spirit\b|(?:increased|more) Spirit\b(?! Reservation)/i
 
 /** The number or the dash of a list somebody wrote by hand. */
-const LISTED = /^\s*(?:\d+\s*[.):]\s+|\d+\s*-\s+|[-*•–]\s+)/
+const LISTED = /^\s*(?:\d+\s*[.):]\s+|\d\s*-\s+|\d+\s*-\s+(?!\d+(?!\d|\s*\+))|[-*•–]\s+)/
 
 const RANGE = String.raw`\(?(\d+(?:\.\d+)?)(?:-(\d+(?:\.\d+)?))?\)?`
-const FLAT = new RegExp(`^\\+${RANGE} to (?:Maximum )?Spirit$`, 'i')
+/** As the game writes it, and as an author does: "(50-60) to Spirit", "60+ Spirit". */
+const FLAT =
+  /^\+?\s*\(?(\d+)(?:\s*(?:[-–]|to|a)\s*(\d+))?\)?\s*\+?\s+(?:(?:to|of|de)\s+)?(?:Maximum )?Spirit$/i
+/** "Spirit: 60+", "Spirit 50-60". */
+const FLAT_AFTER =
+  /^(?:Maximum )?Spirit\s*[:=]?\s*\+?\s*\(?(\d+)(?:\s*(?:[-–]|to|a)\s*(\d+))?\)?\s*\+?$/i
 const RAISED = new RegExp(`^${RANGE}% (increased|reduced) Spirit$`, 'i')
 const OF = String.raw`(?:(non-)?(minion|herald|companion|meta|banner|totem|remnant) )?skills`
 const AFTER = new RegExp(
@@ -61,14 +66,13 @@ export function spiritRules(lines: readonly string[]): SpiritRules {
     if (!/Spirit|Reserv/i.test(line)) {
       continue
     }
-    const [gives, raises, after, before] = [FLAT, RAISED, AFTER, BEFORE].map((one) =>
-      one.exec(line)
-    )
+    const gives = FLAT.exec(line) ?? FLAT_AFTER.exec(line)
+    const [raises, after, before] = [RAISED, AFTER, BEFORE].map((one) => one.exec(line))
     const [buffs, all] = [BUFFS_LESS.exec(line), ALL_LESS.exec(line)]
     if (gives) {
-      flat += Number(gives[2] ?? gives[1])
+      flat += Math.min(Number(gives[1]), Number(gives[2] ?? gives[1]))
     } else if (raises) {
-      raised += signedOf(raises[1]!, raises[2], raises[3]!)
+      raised += signedOf(raises[1]!, undefined, raises[3]!)
     } else if (after) {
       const [, low, high, word, non, kind] = after
       const percent = signedOf(low!, high, word!)

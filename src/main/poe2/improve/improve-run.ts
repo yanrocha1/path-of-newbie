@@ -42,6 +42,8 @@ export class NotMeasured extends Error {
 export type ImproveSteps = {
   readonly steps: readonly ImproveStep[]
   readonly about: ImproveAbout | null
+  /** Where to find what is missing is still to be measured from this one on. */
+  readonly whole?: number
 }
 
 export type ImproveRunParts = {
@@ -75,6 +77,7 @@ export async function findImprovements(parts: ImproveRunParts): Promise<{
   const isFarBelow = (level: number | null): boolean =>
     subject.of === 'person' && (level === null || subject.level < level - FAR_FROM_BUILD)
   let steps: readonly ImproveStep[] = []
+  const unmeasured = new Set<ImproveStep>()
   let missed = false
   const valued = async <T>(work: Promise<Poe2PhaseReading<T>>): Promise<T | null> => {
     const answer = await work
@@ -158,8 +161,12 @@ export async function findImprovements(parts: ImproveRunParts): Promise<{
       ...(withoutPieces && { withoutPieces })
     }
   }
-  const told = (stage: ImproveStage): void => tell(stage, { steps, about: about() })
+  const told = (stage: ImproveStage): void => {
+    const whole = steps.findIndex((step) => unmeasured.has(step))
+    tell(stage, { steps, about: about(), ...(whole !== -1 && { whole }) })
+  }
   steps = broken.slice(0, MOST_IMPROVE_STEPS)
+  steps.filter(isNeed).forEach((step) => unmeasured.add(step))
   const room = (): number => MOST_IMPROVE_STEPS - steps.length
   if (room() > 0 && subject.point?.next) {
     const { point, to } = subject.point.next
@@ -180,6 +187,7 @@ export async function findImprovements(parts: ImproveRunParts): Promise<{
   for (const step of steps) {
     if (isNeed(step)) {
       const fixed = await withFix(step as Need)
+      unmeasured.delete(step)
       steps = steps.map((one) => (one === step ? fixed : one))
       told('broken')
     }

@@ -1,12 +1,12 @@
-import type { LevelingMarks } from '../../../shared/poe2/leveling'
 import { personRewards, type PersonRewards } from '../../../shared/poe2/leveling/person-rewards'
 import type { LiveState } from '../../../shared/poe2/live'
+import { marksOfPerson, toldBy, whoseMarks, type MarksFile } from '../leveling/marks-by-person'
 import type { Played } from './played'
 
 /** The bonuses of who is in play. Reading what they marked takes a moment, and what the game tells is
  *  taken after it, so that it is of the same character as the level and the points. */
 export type RewardsOf = (
-  played: Pick<Played, 'kept'>,
+  played: Pick<Played, 'kept' | 'who' | 'rival'>,
   /** Of another of their characters than the one in play. */
   other?: Pick<LiveState, 'campaign' | 'character'>
 ) => Promise<() => PersonRewards>
@@ -14,16 +14,21 @@ export type RewardsOf = (
 export function rewardsKnown(
   state: () => Pick<LiveState, 'campaign' | 'character'>,
   /** Of a build, whichever one is on the screens. */
-  marksOf: (build: string) => Promise<LevelingMarks | null> = async () => null
+  marksOf: (build: string) => Promise<MarksFile | null> = async () => null
 ): RewardsOf {
-  return async ({ kept }, other) => {
-    const marks =
+  return async ({ kept, who, rival }, other) => {
+    const file =
       kept &&
       (await marksOf(kept.id).catch((error: NodeJS.ErrnoException) => {
         console.error('[poe2] the marked bonuses were not read', error.code ?? error.name)
         return null
       }))
-    return () => personRewards(other ?? state(), marks)
+    return () => {
+      const now = other ?? state()
+      const told = toldBy(now, rival)
+      const level = told.level ?? (who.is === 'build' ? who.character.level : null)
+      return personRewards(now, marksOfPerson(file, whoseMarks({ who }), { ...told, level }))
+    }
   }
 }
 

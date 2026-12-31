@@ -1,5 +1,5 @@
 import type { LogNote } from './log-notes'
-import { isPointPlace } from './point-rewards'
+import { isPointPlace, isTown } from './point-rewards'
 
 /** A note of the game that may say which reward or act somebody has. `area`: where they were, by the
  *  game's own code; null when that is not known. */
@@ -8,8 +8,9 @@ export type CampaignSign = {
   readonly area: string | null
 } &
   /** They went where a reward is. */
+  /** `from`: the town or the other place of a reward they came from. */
   (
-    | { readonly is: 'place' }
+    | { readonly is: 'place'; readonly from?: string }
     | { readonly is: 'points' }
     | { readonly is: 'act' | 'trial'; readonly n: number }
   )
@@ -64,9 +65,10 @@ export function withNotes(kept: CampaignSigns, notes: readonly LogNote[]): Campa
   for (const note of notes) {
     if (note.is === 'place') {
       const isSame = area === note.code
+      const from = area !== null && (isTown(area) || isPointPlace(area)) ? area : null
       area = note.code
       if (!isSame && isPointPlace(area)) {
-        add({ at: note.at, is: 'place', area })
+        add({ at: note.at, is: 'place', area, ...(from && { from }) })
       }
     } else if (note.is === 'points') {
       add({ at: note.at, is: 'points', area })

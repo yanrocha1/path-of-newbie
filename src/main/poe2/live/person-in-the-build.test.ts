@@ -2,7 +2,7 @@ import { readFile } from 'node:fs/promises'
 import path from 'node:path'
 import { beforeAll, describe, expect, it } from 'vitest'
 import { CAMPAIGN, NO_MARKS, type LevelingMarks } from '../../../shared/poe2/leveling'
-import { personRewards } from '../../../shared/poe2/leveling/person-rewards'
+import { leftAt, personRewards } from '../../../shared/poe2/leveling/person-rewards'
 import { parsePob2Xml } from '../build/pob-parser'
 import { plannerGameDataReader, type PlannerGameData } from '../build/planner-game-data'
 import { getPobEngineResourcePaths } from '../engine/pob-engine-paths'
@@ -11,6 +11,7 @@ import type { OwnForCopied } from './own-copied'
 import { isGemToCome } from './own-gems-xml'
 import { ownOfPlayed } from './own-of-played'
 import { ownOnlyXml } from './own-only-xml'
+import { pileOf } from './piece-piles'
 import { loadPassivePoints, type PassivePoints } from './passive-points'
 import { rewardsKnown } from './rewards-known'
 
@@ -100,15 +101,22 @@ describe('the bonuses of the campaign', () => {
       () => state as never,
       async (build) => {
         asked.push(build)
-        return marked({ 'bonus/a5-spirit': true })
+        const mine = marked({ 'bonus/a5-spirit': true })
+        const others = { other: marked({ 'bonus/a1-spirit': false }) }
+        return { ...mine, whose: pileOf('one'), others }
       }
     )
     const desk = { own: () => null, state: () => state } as never
     const build = parsePob2Xml(guide(), { kind: 'code', importedAt: '' } as never)
-    const played = { kept: { id: 'theirs', current: true }, saved: { build, xml: guide() } }
+    const who = { is: 'build', character: { id: 'one' } }
+    const played = { who, kept: { id: 'theirs', current: true }, saved: { build, xml: guide() } }
     const own = await ownOfPlayed(desk, async () => [], undefined, rewardsOf)(played as never)
     expect(asked).toEqual(['theirs'])
     expect(nodesIn(await given(own!, guide())).toSorted()).toEqual([WITCH, ...SPIRIT].toSorted())
+    // Another one in the same build has only what the game told of them.
+    const another = { ...played, who: { ...who, character: { id: 'two' } } }
+    const theirs = await ownOfPlayed(desk, async () => [], undefined, rewardsOf)(another as never)
+    expect(nodesIn(await given(theirs!, guide()))).not.toContain(SPIRIT[2])
   })
 
   it('are not lent by the guide when nobody knows the person took them', async () => {
@@ -145,6 +153,14 @@ describe('the bonuses of the campaign', () => {
     )
     expect(has.map(({ node }) => node)).toEqual([SPIRIT[0], SPIRIT[1]])
     expect(left).toMatchObject({ spirit: 40, fire: 10, str: 5 })
+  })
+
+  it('count only the ones somebody of that level can have done', () => {
+    const none = personRewards({ character: null }, null)
+    const spiritAt = [5, 12, 38, 40, 56, 64, 65].map((level) => leftAt(none, level).spirit)
+    expect(spiritAt).toEqual([0, 30, 60, 60, 100, 110, 110])
+    expect(leftAt(none, null)).toEqual(none.left)
+    expect(leftAt(none, 100)).toEqual(none.left)
   })
 
   it('name each choice as the tree of the game does', async () => {

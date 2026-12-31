@@ -1,14 +1,10 @@
 import path from 'node:path'
-import {
-  editsIn,
-  marksIn,
-  type LevelingEdits,
-  type LevelingMarks
-} from '../../../shared/poe2/leveling'
+import { editsIn, type LevelingEdits } from '../../../shared/poe2/leveling'
 import { campaignIn, type CampaignFile } from './campaign-answers'
+import { marksFileIn, type MarksFile } from './marks-by-person'
 import { isMissing, readText, writeWhole } from '../saved-data/held-files'
 
-/** What the person marked: of the build, whichever path is in use. */
+/** What each character marked: of the build, whichever path is in use. */
 export const POE2_LEVELING_FILE = 'poe2-leveling.json'
 /** What the AI wrote: of one path. */
 export const POE2_LEVELING_AI_FILE = 'poe2-leveling-ai.json'
@@ -58,7 +54,7 @@ function keptIn<T>(name: string, read: (raw: unknown) => T | null) {
 }
 
 export const levelingFiles = () => ({
-  marks: keptIn<LevelingMarks>(POE2_LEVELING_FILE, marksIn),
+  marks: keptIn<MarksFile>(POE2_LEVELING_FILE, marksFileIn),
   edits: keptIn<LevelingEdits>(POE2_LEVELING_AI_FILE, editsIn),
   campaign: keptIn<CampaignFile>(POE2_CAMPAIGN_FILE, campaignIn)
 })

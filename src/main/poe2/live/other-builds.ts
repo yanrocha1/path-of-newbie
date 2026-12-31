@@ -8,6 +8,7 @@ import {
   type CopiedOther,
   type CopiedServes
 } from '../../../shared/poe2/copied-item'
+import { leftAt } from '../../../shared/poe2/leveling/person-rewards'
 import {
   characterOfBuild,
   classOfBuild,
@@ -30,6 +31,7 @@ import { stageOf } from './own-of-played'
 import { withLent, type OwnForCopied } from './own-copied'
 import type { ownPieces } from './own-pieces'
 import { ownerOfBuild } from './piece-piles'
+import { rivalOf } from '../leveling/marks-by-person'
 import type { Played } from './played'
 import type { RewardsOf } from './rewards-known'
 
@@ -135,7 +137,16 @@ export function otherBuilds(of: {
     const level = character?.level ?? null
     const points = character && desk.pointsOf(character.id)
     const campaign = character ? desk.campaignOf(character.id) : undefined
-    const rewards = await of.rewardsOf({ kept }, { character: null, ...(campaign && { campaign }) })
+    const rewards = await of.rewardsOf(
+      {
+        kept,
+        who: character ? { is: 'build', character, build: kept } : { is: 'open' },
+        rival:
+          character &&
+          rivalOf(character.id, kept.id, await store.listKept(), desk.state().characters)
+      },
+      { character: null, ...(campaign && { campaign }) }
+    )
     return withLent(build, {
       stage: stageOf(build, level),
       itemSetId: selectionAtLevel(build, level).itemSetId,
@@ -196,7 +207,7 @@ export function otherBuilds(of: {
       [],
       [],
       own.level,
-      own.rewards?.left
+      own.rewards && leftAt(own.rewards, own.level)
     )
     const unknown = piece.numbers?.unknownPlaces ?? []
     const isSure = best?.out && !placesCompared(best).some((slot) => unknown.includes(slot))

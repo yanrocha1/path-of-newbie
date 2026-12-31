@@ -226,11 +226,11 @@ describe('six invented builds', () => {
     expect((await answer()).about).not.toHaveProperty('withoutWeapon')
   })
 
-  it('tells what is broken before the engine measures anything else', async () => {
+  it('shows a step once it is measured, and a stop before that still leaves it', async () => {
     open(NOTHING_FREE)
     const never = new Promise<never>(() => {})
     who = {
-      findings: [COLD],
+      findings: [],
       change: {
         piecesFrom: () => never,
         stats: () => never,
@@ -241,10 +241,23 @@ describe('six invented builds', () => {
     await vi.waitFor(() =>
       expect(news.at(-1)).toMatchObject({
         status: 'working',
-        steps: [{ kind: 'resistance' }, { kind: 'point' }],
+        steps: [{ kind: 'point' }],
         about: { unknownDamage: null }
       })
     )
+    await desk.stop()
+    who = { ...who, findings: [COLD] }
+    news.length = 0
+    await desk.start()
+    await vi.waitFor(() => expect(news).toHaveLength(2))
+    expect(news.map((one) => ('steps' in one ? [one.steps, one.about] : one))).toEqual(
+      news.map(() => [[], null])
+    )
+    expect(await desk.stop()).toMatchObject({
+      status: 'ready',
+      stopped: true,
+      steps: [{ kind: 'resistance' }, { kind: 'point' }]
+    })
   })
 
   it('damage over time: a skill the engine counts without hits is still judged by its damage', async () => {

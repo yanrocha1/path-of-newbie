@@ -63,6 +63,41 @@ it('has each mark on the disk before it answers, of its build and of every path 
   expect(await stateOf('bonus/a1-frio')).not.toBe('done')
 })
 
+it('starts another character in the same build with nothing of the one before marked', async () => {
+  owner = { character: 'lich', build: 'one', broughtAt: null }
+  person = { ...NOBODY, level: 67 }
+  await open().mark('bonus/a5-spirit', true)
+  await open().tookAll(true)
+  owner = { ...owner, character: 'monk' }
+  person = { ...NOBODY, level: 12 }
+  expect(await stateOf('bonus/a5-spirit')).toBe('later')
+  await open().mark('bonus/a1-frio', true)
+  const folder = path.join(root, 'newer')
+  await open().carryMarks(place.ownFolder, { build: place.saved.build, folder })
+  place = at('newer')
+  owner = { ...owner, character: 'lich' }
+  person = { ...NOBODY, level: 67 }
+  expect(await stateOf('bonus/a5-spirit')).toBe('done')
+})
+
+it('gives the marks of an older version to who got further, on the disk', async () => {
+  await mkdir(place.ownFolder, { recursive: true })
+  const file = path.join(place.ownFolder, 'poe2-leveling.json')
+  await writeFile(file, '{"version":1,"steps":{"bonus/a1-frio":true},"options":{}}')
+  const lich = { whose: 'lich', level: 67 }
+  owner = { character: 'monk', build: 'one', broughtAt: null, rival: lich }
+  person = { ...NOBODY, level: 12 }
+  await open().nameMarks()
+  expect(await stateOf('bonus/a1-frio')).not.toBe('done')
+  // Further than the other one later, and still not theirs.
+  person = { ...NOBODY, level: 70 }
+  await open().nameMarks()
+  expect(await stateOf('bonus/a1-frio')).not.toBe('done')
+  owner = { ...owner, character: 'lich', rival: { whose: 'monk', level: 70 } }
+  person = { ...NOBODY, level: 67 }
+  expect(await stateOf('bonus/a1-frio')).toBe('done')
+})
+
 it('never writes over marks that did not open', async () => {
   vi.spyOn(console, 'error').mockImplementation(() => {})
   await mkdir(place.ownFolder, { recursive: true })

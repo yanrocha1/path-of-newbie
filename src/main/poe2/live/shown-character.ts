@@ -74,19 +74,19 @@ export function toldCampaign(
   character: string
 ): LiveState['campaign'] {
   const one = now?.characters.find(({ key }) => key === character)
-  return now && one ? campaignOf(now, one, signs?.isWhole ?? true) : undefined
+  return now && one ? campaignOf(now, one, signs) : undefined
 }
 
 /** How far the character got, with the rewards by our own ids: the game's have names in them. */
 function campaignOf(
   { reached, lostPlaces }: Rebuilt,
   { key, missing }: RebuiltCharacter,
-  isWhole: boolean
+  known: LiveMemory['signs']
 ): LiveState['campaign'] {
   const found = reached.get(key)
   const signs = found?.signs ?? []
   const trials = trialsBySigns(signs)
-  const isCut = missing !== null || !isWhole
+  const isCut = missing !== null || known?.isWhole === false
   const { taken: points, absent } = pointsBySigns(signs, {
     isCut,
     act: found?.act ?? null,
@@ -112,11 +112,24 @@ function campaignOf(
 }
 
 /** What may have brought points the log does not tell of, or left some to spend. */
-function cluesOf(now: Rebuilt, { key, fell }: RebuiltCharacter, area: string | null): PointClues {
-  const signs = now.reached.get(key)?.signs ?? []
-  // Until it is told who is played, that place may be of another.
-  const at = { area: now.isToldNow ? area : null, lost: now.lostPlaces }
-  return { been: visitsBySigns(signs, at), ...(fell && { fell }) }
+function cluesOf(
+  now: Rebuilt,
+  { key, fell, missing }: RebuiltCharacter,
+  known: LiveMemory['signs']
+): PointClues {
+  const found = now.reached.get(key)
+  const signs = found?.signs ?? []
+  const here = known?.area ?? null
+  // Until it is told who is played, that place may be of another: only one of theirs counts.
+  const isTheirs = signs.findLast(({ is }) => is === 'place')?.area === here
+  const at = { area: now.isToldNow || isTheirs ? here : null, lost: now.lostPlaces }
+  const isCut = missing !== null || known?.isWhole === false
+  const { going } = pointsBySigns(signs, { ...at, isCut, act: found?.act ?? null })
+  return {
+    been: visitsBySigns(signs, at),
+    ...(going.length > 0 && { going }),
+    ...(fell && { fell })
+  }
 }
 
 /** What was marked by hand went in nobody knows when. */
@@ -176,7 +189,7 @@ export function shownPart(
   const points = withSets(every, build, level, current.enteredAt)
   const said = countNow(current, counts?.[current.key], points)
   const taken = takenNow(current, points, build, said)
-  const campaign = campaignOf(now, current, signs?.isWhole ?? true)
+  const campaign = campaignOf(now, current, signs)
   const rooms = roomsOf(current, kept?.[current.key])
   const setPlaces = placesRead(now, current)
   const entered = build && buildHasSets(build) && taken ? enteredOf(current, taken) : undefined
@@ -196,7 +209,7 @@ export function shownPart(
     },
     className,
     ...(campaign && { campaign }),
-    clues: cluesOf(now, current, signs?.area ?? null),
+    clues: cluesOf(now, current, signs),
     missing: isTooMany ? 'middle' : missing,
     question: doubt && questionOf(doubt),
     characters: optionsOf(now),

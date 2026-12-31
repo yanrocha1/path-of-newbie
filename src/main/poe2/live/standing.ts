@@ -1,3 +1,4 @@
+import { leftAt } from '../../../shared/poe2/leveling/person-rewards'
 import { fingerprintXml } from '../engine/pob-engine-xml'
 import type { Standing } from '../copied-item/copied-list-desk'
 import { dressedAs } from './dress-engine'
@@ -21,7 +22,7 @@ export const standingOf = ({ who, saved }: Played, own: OwnForCopied | null): St
     fingerprintXml(
       printOf(saved) +
         dressedAs({ ...own, xml: null }).key +
-        JSON.stringify(own.rewards?.left ?? null)
+        JSON.stringify(own.rewards ? leftAt(own.rewards, own.level) : null)
     ),
   owner: 'character' in who ? who.character.id : null,
   level: own?.level ?? null

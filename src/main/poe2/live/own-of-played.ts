@@ -21,9 +21,9 @@ export const ownOfPlayed =
     said: () => Promise<SaidAttributes | null> = async () => null,
     rewardsOf: RewardsOf = rewardsKnown(desk.state)
   ) =>
-  async ({ kept, saved }: Played): Promise<OwnForCopied | null> => {
+  async ({ kept, saved, who, rival }: Played): Promise<OwnForCopied | null> => {
     const attributes = await said()
-    const rewardsNow = await rewardsOf({ kept })
+    const rewardsNow = await rewardsOf({ kept, who, rival })
     // Last, so that they are of the same character as the level and the points.
     const worn = await texts()
     const own = desk.own()

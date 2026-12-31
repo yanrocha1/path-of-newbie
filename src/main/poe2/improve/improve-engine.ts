@@ -11,6 +11,7 @@ import type {
   Poe2PhaseReading,
   Poe2PieceWishes
 } from '../../../shared/poe2/engine'
+import { leftAt } from '../../../shared/poe2/leveling/person-rewards'
 import type { OwnSlot } from '../../../shared/poe2/live/own-pieces'
 import { placesUnknown } from '../../../shared/poe2/live/unknown-places'
 import type { Poe2CompactTree } from '../../../shared/poe2/tree'
@@ -27,6 +28,7 @@ import { defaultPhaseFromBuild } from '../engine/pob-engine-summary-sync'
 import { wornAndDisplaced } from '../live/displaced-weapons'
 import { dressedAs } from '../live/dress-engine'
 import { isGemToCome } from '../live/own-gems-xml'
+import { withoutSkillsToCome } from './skills-to-come'
 import type { OwnForCopied } from '../live/own-copied'
 import type { PointToTake } from '../live/point-to-take'
 import { levelOfPieces, levelOfSteps, levelOfTree, spentIn } from './ready-for'
@@ -173,7 +175,7 @@ export function improveEngine(
         piecesFrom: async () => levelOfPieces(build, own.stage, await tree()),
         stepsFrom: async () => levelOfSteps(build, own.stage, await tree()),
         build,
-        rewardsLeft: (has && own.rewards?.left) || null,
+        rewardsLeft: has && own.rewards ? leftAt(own.rewards, level) : null,
         point: has?.point ?? null,
         spare: async () => (has?.point || !spec ? 0 : sparePoints(build, await tree())),
         held: async () =>
@@ -194,15 +196,17 @@ export function improveEngine(
           if (answer.status !== 'calculated' || own.level === null) {
             return answer
           }
-          // The main skill is measured even while it is still to come: what it asks is not of today.
           const known = await game()
-          const isToCome = (one: Poe2CheckUp['findings'][number]): boolean =>
-            one.kind === 'attribute' &&
-            one.by !== undefined &&
-            'gem' in one.by &&
-            isGemToCome(one.by.gem, own.level!, known)
-          const findings = answer.values.findings.filter((one) => !isToCome(one))
-          return { ...answer, values: { ...answer.values, findings } }
+          const today = await withoutSkillsToCome(
+            answer.values,
+            own.level,
+            (gem) => isGemToCome(gem, own.level!, known),
+            async () => {
+              const asks = await read(readBuildAsks, signal)
+              return asks.status === 'calculated' ? asks.values : null
+            }
+          )
+          return { ...answer, values: today }
         },
         asks: (signal) => read(readBuildAsks, signal),
         stats: (signal) => read(statsNow, signal),

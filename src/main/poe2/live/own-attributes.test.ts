@@ -21,7 +21,7 @@ it('keeps what the person read as a difference, for each character, also after a
   await ownAttributes(folder).say(
     'ana',
     { str: 45, dex: 60, int: 41 },
-    { fixed: FIXED, taken: [1, 3], points, rewards: NONE }
+    { fixed: FIXED, taken: [1, 3], points, rewards: NONE, level: 60 }
   )
   const again = ownAttributes(folder)
   expect(await again.of('ana', [1, 3], points)).toEqual({
@@ -33,7 +33,7 @@ it('keeps what the person read as a difference, for each character, also after a
   expect((await again.of('ana', [1, 2, 3], points))?.counted).toEqual([1])
   expect(await again.of('ana', [3], points)).toBeNull()
   expect(await again.of('bia', [1, 3], points)).toBeNull()
-  await again.say('ana', null, { fixed: FIXED, taken: [1, 3], points, rewards: NONE })
+  await again.say('ana', null, { fixed: FIXED, taken: [1, 3], points, rewards: NONE, level: 60 })
   expect(await again.of('ana', [1, 3], points)).toBeNull()
 })
 
@@ -42,7 +42,7 @@ it('leaves no file behind once forgotten', async () => {
   await kept.say(
     'ana',
     { str: 45, dex: 60, int: 41 },
-    { fixed: FIXED, taken: [1], points, rewards: NONE }
+    { fixed: FIXED, taken: [1], points, rewards: NONE, level: 60 }
   )
   await kept.forget()
   expect(await readdir(folder)).toEqual([])

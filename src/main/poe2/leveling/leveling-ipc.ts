@@ -64,6 +64,11 @@ export function registerPoe2Leveling(
     const now = `${nameOf(whose)} ${whose.asked?.isOver ?? ''} ${personKey(await person())}`
     if (now !== lastPerson) {
       lastPerson = now
+      await desk
+        .nameMarks()
+        .catch((error: NodeJS.ErrnoException) =>
+          console.error('[poe2] the marks were not given to who plays', error.code ?? error.name)
+        )
       changed()
     }
   }

@@ -13,9 +13,10 @@ import { itemTextIn } from '../build/item-text'
 import type { LastNumbers, NumbersOwner } from './last-numbers'
 import type { LiveDesk } from './live-desk-type'
 import { measuredOnce, type ownNumbers } from './own-numbers'
-import type { ownAttributes } from './own-attributes'
+import { saidWith, type ownAttributes } from './own-attributes'
 import { ownOfPlayed, stageOf } from './own-of-played'
 import type { Played } from './played'
+import { rewardsKnown, type RewardsOf } from './rewards-known'
 
 /** The person as far as the app knows, for their numbers and for what they copy. */
 export function personNow(of: {
@@ -31,8 +32,10 @@ export function personNow(of: {
   readonly last: Pick<LastNumbers, 'of' | 'keep'>
   /** The attributes each one read in the game. */
   readonly attributes: Pick<ReturnType<typeof ownAttributes>, 'of' | 'say'>
+  readonly rewardsOf?: RewardsOf
 }) {
   const { desk, pieces, played, buildId, last, attributes } = of
+  const { rewardsOf = rewardsKnown(desk.state) } = of
   const saidNow = async () => {
     const who = desk.who()
     const own = desk.own()
@@ -44,7 +47,7 @@ export function personNow(of: {
   const ownerNow = (
     { kept, saved }: Played,
     worn: readonly WornPiece[],
-    said: NumbersOwner['said']
+    { said, rewards }: Pick<NumbersOwner, 'said' | 'rewards'>
   ): NumbersOwner | null => {
     const who = desk.who()
     return who.is === 'character' && kept && saved
@@ -53,7 +56,8 @@ export function personNow(of: {
           build: `${kept.id}/${kept.broughtAt}`,
           xml: saved.xml && withHeraldPace(saved.xml, kept.herald),
           pieces: worn,
-          said
+          said,
+          rewards
         }
       : null
   }
@@ -62,18 +66,21 @@ export function personNow(of: {
       const mine = buildId()
       const now = await played()
       const { kept, saved } = now
-      const said = await saidNow()
+      const read = await saidNow()
+      const rewardsNow = await rewardsOf(now)
       // Last, so that they are of the same character as the level and the points.
       const worn = await pieces()
       const own = desk.own()
-      const owner = ownerNow(now, worn, said)
+      const rewards = rewardsNow()
+      const said = saidWith(read, rewards)
+      const owner = ownerNow(now, worn, { said, rewards })
       if (!own || !kept || !saved) {
         return { status: 'not-calculated', reason: 'not-known' }
       }
       const found = await measure(
         `${kept.id}/${mine}`,
         { ...stageOf(saved.build, own.level), weaponSet },
-        { ...own, pieces: worn, said },
+        { ...own, pieces: worn, said, rewards },
         kept.current ? null : saved.xml
       )
       of.measured()
@@ -93,10 +100,14 @@ export function personNow(of: {
     },
     async numbersWith({ slot, weaponSet, itemSetId }: GoalPlace): Promise<OwnNumbers> {
       const mine = buildId()
-      const { kept, saved } = await played()
-      const said = await saidNow()
+      const now = await played()
+      const { kept, saved } = now
+      const read = await saidNow()
+      const rewardsNow = await rewardsOf(now)
       const worn = await pieces()
       const own = desk.own()
+      const rewards = rewardsNow()
+      const said = saidWith(read, rewards)
       const place = OWN_SLOTS.find((one) => one === fileSlot({ weaponSet }, slot))
       const goal = saved?.build.sets.items.find(({ id }) => id === itemSetId)?.slots[place ?? '']
       const text = saved?.xml && goal ? itemTextIn(saved.xml, goal.id) : null
@@ -109,6 +120,7 @@ export function personNow(of: {
         {
           ...own,
           said,
+          rewards,
           pieces: [...worn.filter((piece) => piece.slot !== place), { slot: place, text }]
         },
         kept.current ? null : saved.xml
@@ -125,9 +137,12 @@ export function personNow(of: {
     /** Those of the last time, only while the build, the character and the pieces are the same. */
     async lastNumbers(weaponSet: WeaponSet): Promise<LastOwnNumbers | null> {
       const now = await played()
-      const said = await saidNow()
+      const read = await saidNow()
+      const rewardsNow = await rewardsOf(now)
       const worn = await pieces()
-      const owner = desk.state().on ? ownerNow(now, worn, said) : null
+      const rewards = rewardsNow()
+      const said = saidWith(read, rewards)
+      const owner = desk.state().on ? ownerNow(now, worn, { said, rewards }) : null
       return owner && last.of(owner, weaponSet)
     },
     /** What the game shows now, against what the app adds up now. */
@@ -147,14 +162,16 @@ export function personNow(of: {
       if (!isTheirs() || now?.taken.join() !== own.taken.join() || (said && !fixed)) {
         return false
       }
+      const rewards = await rewardsOf(await played())
       await attributes.say(character, said, {
+        rewards: rewards(),
         fixed: fixed ?? { str: 0, dex: 0, int: 0 },
         taken: own.taken,
         points: own.points
       })
       return true
     },
-    ownOf: ownOfPlayed(desk, pieces, saidNow)
+    ownOf: ownOfPlayed(desk, pieces, saidNow, rewardsOf)
   }
   return book
 }

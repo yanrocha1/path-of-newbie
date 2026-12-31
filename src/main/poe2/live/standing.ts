@@ -15,7 +15,14 @@ function printOf(saved: NonNullable<Played['saved']>): string {
 
 /** Two of the same key give the same numbers for any item. */
 export const standingOf = ({ who, saved }: Played, own: OwnForCopied | null): Standing => ({
-  key: saved && own && fingerprintXml(printOf(saved) + dressedAs({ ...own, xml: null }).key),
+  key:
+    saved &&
+    own &&
+    fingerprintXml(
+      printOf(saved) +
+        dressedAs({ ...own, xml: null }).key +
+        JSON.stringify(own.rewards?.left ?? null)
+    ),
   owner: 'character' in who ? who.character.id : null,
   level: own?.level ?? null
 })

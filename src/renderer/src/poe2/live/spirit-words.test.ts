@@ -33,7 +33,10 @@ it('never sends anybody to turn a skill off on what the app does not know', () =
 })
 
 it('is spoken of once: the note on the numbers leaves it out where it has a sentence', () => {
-  const numbers = { ownPieces: 9, progress: 'unknown' } as Parameters<typeof ownNumbersNote>[1]
+  const stats = { resources: { spirit: null } }
+  const numbers = { ownPieces: 9, progress: 'unknown', stats } as Parameters<
+    typeof ownNumbersNote
+  >[1]
   expect(ownNumbersNote(textsIn('pt'), numbers)).toMatch(/Spirit/)
   expect(ownNumbersNote(textsIn('pt'), numbers, true)).toMatch(/Resistências: veja no jogo\.$/)
 })

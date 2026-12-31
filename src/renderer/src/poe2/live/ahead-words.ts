@@ -71,7 +71,9 @@ export function aheadWords(
   ].slice(0, 4)
   return {
     what,
-    line: `${t(lack.unsure ? 'aheadLineMaybe' : 'aheadLine', values)}${whose(texts, of)}`,
+    line: lack.maybe
+      ? t('aheadLineSome', { ...values, maybe: t('rewardsMayGive', { n: n(lack.maybe) }) })
+      : `${t(lack.unsure ? 'aheadLineMaybe' : 'aheadLine', values)}${whose(texts, of)}`,
     why:
       [stage && t('aheadStage', { phase: stage }), asks && t('aheadFor', { who: asks })]
         .filter(Boolean)

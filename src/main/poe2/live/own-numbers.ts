@@ -16,6 +16,7 @@ import { jewelsLeftOut } from './jewels-left-out'
 import { ownOnlyXml, progressAt, type Progress } from './own-only-xml'
 import type { EnteredAt } from '../../../shared/poe2/live/entered-at'
 import type { PassivePoints } from './passive-points'
+import { NO_REWARDS_KNOWN, type PersonRewards } from '../../../shared/poe2/leveling/person-rewards'
 import type { SaidAttributes } from './own-attributes'
 import { putOn } from './put-on'
 
@@ -30,7 +31,11 @@ export type OwnCharacter = {
   /** The level they were when each point went in. */
   readonly enteredAt?: EnteredAt
   readonly said?: SaidAttributes | null
+  readonly rewards?: PersonRewards
 }
+
+/** What the screen shows and a bonus nobody knows of may raise. */
+const LEANS = ['fire', 'cold', 'lightning', 'spirit'] as const
 
 const OF_FIRST: ReadonlySet<OwnSlot> = new Set(['Weapon 1', 'Weapon 2'])
 const OF_SECOND: ReadonlySet<OwnSlot> = new Set(['Weapon 1 Swap', 'Weapon 2 Swap'])
@@ -42,7 +47,9 @@ const nothing = <T extends object>(all: T): T =>
 export function onlyKnown(
   stats: Poe2CalculatedStats,
   progress: Progress,
-  knowsHits: boolean
+  knowsHits: boolean,
+  /** No bonus of the campaign that gives Spirit is left to know of. */
+  knowsSpirit = false
 ): Poe2CalculatedStats {
   const { resources, resistances, defences, offence } = stats
   const { fire, cold, lightning, chaos } = resistances
@@ -66,9 +73,10 @@ export function onlyKnown(
       }
     }),
     // Spirit is all given by the campaign and the pieces.
-    ...(progress !== 'end' && {
-      resources: { ...resources, spirit: null, spiritReserved: null, spiritUnreserved: null }
-    }),
+    ...(progress !== 'end' &&
+      !knowsSpirit && {
+        resources: { ...resources, spirit: null, spiritReserved: null, spiritUnreserved: null }
+      }),
     ...(!knowsHits && {
       offence: {
         ...nothing(offence),
@@ -111,6 +119,7 @@ export function ownNumbers(
     }
     const game = await gameData()
     const progress = progressAt(own.level)
+    const { left } = own.rewards ?? NO_REWARDS_KNOWN
     const measured = await service.borrowShown<OwnNumbers>(async (engine, saved, isAwaited) => {
       // While this waited for its turn the person took another point.
       if (mine !== asked[weaponSet]) {
@@ -168,7 +177,7 @@ export function ownNumbers(
         return found
       }
       // Nobody can reserve more Spirit than they have: these are not the skills they use.
-      if ((found.stats.resources.spiritUnreserved ?? 0) < 0) {
+      if ((found.stats.resources.spiritUnreserved ?? 0) + (left.spirit ?? 0) < 0) {
         found = await measure(false)
         if (found === GAVE_WAY) {
           return found
@@ -184,12 +193,13 @@ export function ownNumbers(
       return {
         status: 'calculated',
         // Without the skills what is left is the attack of the weapon, which is not how they hit.
-        stats: onlyKnown(stats, progress, isArmed && withSkills),
+        stats: onlyKnown(stats, progress, isArmed && withSkills, !left.spirit),
         ownPieces: worn.length - unread.length,
         unread,
         ...(jewels.length > 0 && { jewels }),
         withoutAscendancy,
         progress,
+        ...(LEANS.some((number) => left[number]) && { rewardsUnknown: true as const }),
         attributes
       }
     })
@@ -210,8 +220,8 @@ export function measuredOnce(measure: ReturnType<typeof ownNumbers>) {
     own: OwnCharacter,
     other: string | null = null
   ): Promise<OwnNumbers> => {
-    const { level, taken, className, pieces, said } = own
-    const of = JSON.stringify([buildId, stage, level, taken, className, pieces, said])
+    const { level, taken, className, pieces, said, rewards } = own
+    const of = JSON.stringify([buildId, stage, level, taken, className, pieces, said, rewards])
     const set = stage.weaponSet ?? 1
     const before = last[set]
     if (before?.of === of) {

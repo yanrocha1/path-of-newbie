@@ -1,5 +1,10 @@
 import { savedSelection, type Poe2Build } from '../../../shared/poe2/build'
-import { rewardsMayCover, uncountedRewards } from '../../../shared/poe2/build/campaign-rewards'
+import {
+  isUncounted,
+  rewardsMayCover,
+  uncountedRewards,
+  type RewardsLeft
+} from '../../../shared/poe2/build/campaign-rewards'
 import type { Poe2PhaseReading } from '../../../shared/poe2/engine'
 import {
   reasonsFor,
@@ -35,6 +40,8 @@ export type JudgedCopy = {
   readonly why?: CopiedWhose
   /** Where the person wears this very item. */
   readonly worn?: string
+  /** What the bonuses of the campaign nobody knows they took could still give them. */
+  readonly rewardsLeft?: RewardsLeft
   /** Who it was measured for, for the list of copied items. */
   readonly standing?: Standing
 }
@@ -117,9 +124,10 @@ export function copiedResult(
   head: CopiedHead,
   missed: readonly string[] = [],
   kept: readonly KeptPiece[] = [],
-  level: number | null = null
+  level: number | null = null,
+  left: RewardsLeft | null = null
 ): CopiedResult {
-  const measured = ofThePerson(measuredResult(reading, build, kept), level)
+  const measured = ofThePerson(measuredResult(reading, build, kept, left), level)
   return asTheGameSays(withoutLines(measured, missed), head)
 }
 
@@ -169,7 +177,8 @@ function alsoServes({ judged, also }: CopiedPiece): CopiedResult['also'] {
 function measuredResult(
   reading: Reading,
   build: Poe2Build | null,
-  kept: readonly KeptPiece[]
+  kept: readonly KeptPiece[],
+  left: RewardsLeft | null
 ): CopiedResult {
   if (reading.status !== 'calculated') {
     return { ...NOTHING, answer: 'not-measured', why: reading.reason }
@@ -201,8 +210,12 @@ function measuredResult(
     ...(numbers?.damageSkill !== undefined && { damageSkill: numbers.damageSkill }),
     also,
     rewardsMayCover: [...needs, ...(also?.needs ?? []), ...shown].some(
-      (one) => 'missing' in one && rewardsMayCover(uncounted, one.what, one.missing)
+      (one) =>
+        'missing' in one &&
+        // The number of a person is short of whatever is left to know, even of a part of it.
+        (left ? isUncounted({ left }, one.what) : rewardsMayCover(uncounted, one.what, one.missing))
     ),
+    ...(left && { rewardsOf: 'person' as const }),
     endPenalty:
       numbers?.endPenalty === true &&
       (facts?.characterLevel ?? 0) < LAST_CAMPAIGN_LEVEL &&

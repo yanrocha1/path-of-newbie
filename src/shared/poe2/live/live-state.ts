@@ -315,8 +315,11 @@ export type OwnNumbers =
       /** The build knows nothing of the person's ascendancy, so its points are not counted. */
       readonly withoutAscendancy: boolean
       /** How far the level alone tells they are in the campaign, which takes from the resistances. When
-       *  `unknown`, what depends on it is null. Its rewards count only at the `end`. */
+       *  `unknown`, what depends on it is null. */
       readonly progress: 'start' | 'unknown' | 'end'
+      /** Nobody knows whether they took some bonus of the campaign: it is not counted, and the elemental
+       *  resistances or the Spirit may be higher. */
+      readonly rewardsUnknown?: true
       /** Strength, Dexterity and Intelligence are an estimate while `free` points of any attribute have
        *  their choice untold. `said`: they go by the numbers the person read in the game. */
       readonly attributes?: Poe2FittedAttributes & { readonly said: boolean }

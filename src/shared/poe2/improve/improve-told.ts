@@ -10,6 +10,10 @@ const buying = ({ slot, wishes }: ImproveBuy): Record<string, unknown> => ({
     : { notMeasured: true })
 })
 
+/** The person may have bonuses of the campaign the app does not know of. */
+const lessBy = (maybe: number | undefined): Record<string, unknown> =>
+  maybe ? { unknownCampaignBonusesMayGive: maybe, soCheckInTheGameFirst: true } : {}
+
 const goldOf = (points: number, level: number | null): Record<string, unknown> => {
   const gold = goldFor(points, level)
   return gold === null ? { costsGold: true } : { costsGoldUpTo: gold }
@@ -19,11 +23,18 @@ const goldOf = (points: number, level: number | null): Record<string, unknown> =
 function said(step: ImproveStep, level: number | null): Record<string, unknown> {
   switch (step.kind) {
     case 'attribute':
-      return { short: step.attribute, has: step.now, needs: step.need, buy: buying(step.buy) }
+      return {
+        short: step.attribute,
+        has: step.now,
+        needs: step.need,
+        ...lessBy(step.maybe),
+        buy: buying(step.buy)
+      }
     case 'spirit':
       return {
         short: 'spirit',
         by: step.short,
+        ...lessBy(step.maybe),
         turnOff: step.off.map((name) => officialGem(name) ?? 'not recognised'),
         buy: buying(step.buy)
       }
@@ -43,6 +54,7 @@ function said(step: ImproveStep, level: number | null): Record<string, unknown> 
       const { before, after, effectiveLife, points } = step.card
       return {
         ...swapWords(step.card),
+        numbersOf: 'the build the player follows, not the player',
         damage: [before.damage, after.damage],
         effectiveLife: [effectiveLife?.before, effectiveLife?.after],
         ...(points?.back ? { givesBackPoints: points.back, ...goldOf(points.back, level) } : {})
@@ -78,7 +90,11 @@ export function improveDetails(state: ImproveState, mayTellPerson: boolean): str
   const told = {
     steps,
     ...(about.withoutPieces ? { resistancesAttributesAndSpiritAreNotKnown: true } : {}),
-    ...(about.unknownDamage ? { damageCannotBeCalculated: true } : {}),
+    ...(about.withoutWeapon
+      ? { damageNotCalculatedForLackOfAWeaponInHand: true }
+      : about.unknownDamage
+        ? { damageCannotBeCalculated: true }
+        : {}),
     ...(mayTellPerson && state.levelNow !== undefined ? { foundAtAnotherLevel: true } : {}),
     ...(state.stopped ? { stoppedByThePlayer: true } : {})
   }

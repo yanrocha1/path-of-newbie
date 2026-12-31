@@ -42,7 +42,11 @@ export function ownWishes(
             phaseKey: phaseSelectionKey(dressed.phase),
             values: {
               ...reading.values,
-              own: { head, ...(person.lent && { lent: true as const }) }
+              own: {
+                head,
+                ...(person.lent && { lent: true as const }),
+                ...(person.rewards && { rewardsLeft: person.rewards.left })
+              }
             }
           }
         : reading

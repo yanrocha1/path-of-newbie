@@ -72,7 +72,10 @@ export type Poe2CheckUpFinding = { readonly basis: Poe2CheckUpBasis } & (
   | {
       readonly kind: 'spirit'
       readonly short: number
-      /** What is asked of all there is, and what to turn off so that the rest fits. */
+      /** What the bonuses of the campaign the file leaves out may give of it: never all. */
+      readonly maybe?: number
+      /** What is asked of all there is, and what to turn off so that the rest fits: no more than the
+       *  best case needs. */
       readonly fit?: {
         readonly asked: number
         readonly has: number

@@ -38,7 +38,8 @@ export function resultOfCopy(
   }
   const { text, head, missed } = card
   const judgement = reading?.status === 'calculated' ? reading.values.judged : null
-  const found = reading && copiedResult(reading, build, head, missed, kept, level)
+  const found =
+    reading && copiedResult(reading, build, head, missed, kept, level, judged.rewardsLeft)
   const [best] = judgement?.places ?? []
   const unsaid = best ? unsaidHand(best, kept) : null
   const also = reading?.status === 'calculated' ? reading.values.also : null

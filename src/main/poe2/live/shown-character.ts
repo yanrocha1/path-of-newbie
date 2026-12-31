@@ -60,6 +60,16 @@ export function toldPoints(
     : null
 }
 
+/** The same of any of them, in play or not. */
+export function toldCampaign(
+  now: Rebuilt | null,
+  signs: LiveMemory['signs'],
+  character: string
+): LiveState['campaign'] {
+  const one = now?.characters.find(({ key }) => key === character)
+  return now && one ? campaignOf(now, one, signs?.isWhole ?? true) : undefined
+}
+
 /** How far the character got, with the rewards by our own ids: the game's have names in them. */
 function campaignOf(
   { reached, lostPlaces }: Rebuilt,

@@ -321,7 +321,9 @@ export function copiedNotes(card: MeasuredCard, texts: Poe2Texts): string[] {
     result.missed.length > 0 && !isMissedInAnswer(result) ? sayMissed(result, texts) : '',
     unread ? t('copiedUnread', { line: unread }) : result.unsure ? t('copiedUnsure') : '',
     result.again.length > 0 ? t('copiedAgain', { list: result.again.join(', ') }) : '',
-    result.rewardsMayCover ? t('copiedRewards') : '',
+    result.rewardsMayCover
+      ? t(result.rewardsOf === 'person' ? 'rewardsNotKnown' : 'copiedRewards')
+      : '',
     result.endPenalty ? t('copiedEndPenalty') : '',
     result.lent ? t('copiedLent') : ''
   ].filter(Boolean)

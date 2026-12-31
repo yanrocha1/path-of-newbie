@@ -26,34 +26,37 @@ export type ImproveBuy = {
   readonly search: TradeQuery
 }
 
+/** The bonuses of the campaign nobody knows of may give this much of what is short: never all of it. */
+type Maybe = { readonly maybe?: number }
+
 export type ShortResistance = {
   readonly element: Exclude<Poe2Element, 'chaos'>
   readonly now: number
   readonly cap: number
   /** To reach now: in the campaign nobody is at the limit, and only below zero is a hole. */
   readonly enough: number
-}
+} & Maybe
 
 /** Nobody told the app what is there: it may well not be empty. */
 type Unseen = { readonly unseen?: true }
 
 /** What does not work, or is how people die. */
 export type BrokenStep =
-  | {
+  | (Maybe & {
       readonly kind: 'attribute'
       readonly attribute: Poe2Attribute
       readonly now: number
       readonly need: number
       readonly by?: Poe2AskedBy
       readonly buy: ImproveBuy
-    }
-  | {
+    })
+  | (Maybe & {
       readonly kind: 'spirit'
       readonly short: number
-      /** What to turn off meanwhile, so that the rest works. */
+      /** What to turn off meanwhile, so that the rest works: no more than the best case needs. */
       readonly off: readonly string[]
       readonly buy: ImproveBuy
-    }
+    })
   | {
       readonly kind: 'resistance'
       readonly low: readonly ShortResistance[]
@@ -61,7 +64,13 @@ export type BrokenStep =
     }
   /** Places nobody told the app of, for the person to copy what they wear there or say it is empty. */
   | { readonly kind: 'copy'; readonly slots: readonly OwnSlot[] }
-  | { readonly kind: 'empty'; readonly slot: string; readonly buy: ImproveBuy }
+  | {
+      readonly kind: 'empty'
+      readonly slot: string
+      /** The person said that nothing is there: nobody asks them to copy it. */
+      readonly said?: true
+      readonly buy: ImproveBuy
+    }
   | (Unseen & { readonly kind: 'charm'; readonly count: number; readonly buy: ImproveBuy })
   | (Unseen & { readonly kind: 'socket'; readonly point: number })
 
@@ -95,6 +104,8 @@ export type ImproveAbout = {
   readonly level: number | null
   /** Why the engine has no whole number for the damage; null when it has. */
   readonly unknownDamage: UnknownDamage | null
+  /** What the damage lacks is a weapon in the hand, not a way to count the skill. */
+  readonly withoutWeapon?: true
   readonly skill: string
   /** Short only if the rewards of the campaign the file leaves out were not taken. */
   readonly unsure: readonly ('attribute' | 'spirit' | 'resistance')[]

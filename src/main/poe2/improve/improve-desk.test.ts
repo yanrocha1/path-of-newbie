@@ -178,6 +178,75 @@ describe('six invented builds', () => {
     expect(slots(steps)).toEqual(['Body Armour', 'Helmet'])
   })
 
+  it('asks for no attribute of a skill it says to turn off, only for what else still asks', async () => {
+    open(NOTHING_FREE)
+    const gem = (name: string, dex: number) => ({
+      name,
+      from: 1,
+      steps: [{ from: 1, str: 0, dex, int: 0 }]
+    })
+    const asks = (others: number) => ({
+      plain: true,
+      gems: [gem('Herald of Thunder', 131), gem('Spark', others)],
+      supports: [],
+      pieces: []
+    })
+    const findings: readonly Poe2CheckUpFinding[] = [
+      {
+        basis: 'broken',
+        kind: 'attribute',
+        attribute: 'dex',
+        now: 100,
+        need: 131,
+        by: { gem: 'Herald of Thunder' }
+      },
+      {
+        basis: 'broken',
+        kind: 'spirit',
+        short: 130,
+        fit: { asked: 230, has: 100, off: [{ name: 'Herald of Thunder', spirit: 130 }] }
+      }
+    ]
+    who = { findings, asks: asks(90) }
+    expect(kinds((await answer()).steps)).toEqual(['spirit'])
+    who = { findings, asks: asks(110) }
+    news.length = 0
+    expect((await answer()).steps).toMatchObject([
+      { kind: 'attribute', need: 110, by: { gem: 'Spark' } },
+      { kind: 'spirit' }
+    ])
+  })
+
+  it('says a weapon is missing, and not that the skill cannot be counted', async () => {
+    open(NOTHING_FREE)
+    who = { damage: null, change: { unknown: ['Weapon 1'] } }
+    expect((await answer()).about).toMatchObject({ unknownDamage: 'zero', withoutWeapon: true })
+    news.length = 0
+    who = { damage: null, change: { unknown: ['Helmet'] } }
+    expect((await answer()).about).not.toHaveProperty('withoutWeapon')
+  })
+
+  it('tells what is broken before the engine measures anything else', async () => {
+    open(NOTHING_FREE)
+    const never = new Promise<never>(() => {})
+    who = {
+      findings: [COLD],
+      change: {
+        piecesFrom: () => never,
+        stats: () => never,
+        point: { taken: new Set([1, 2]), next: { point: 3, to: 9 } }
+      }
+    }
+    await desk.start()
+    await vi.waitFor(() =>
+      expect(news.at(-1)).toMatchObject({
+        status: 'working',
+        steps: [{ kind: 'resistance' }, { kind: 'point' }],
+        about: { unknownDamage: null }
+      })
+    )
+  })
+
   it('damage over time: a skill the engine counts without hits is still judged by its damage', async () => {
     open(NOTHING_FREE)
     who = {

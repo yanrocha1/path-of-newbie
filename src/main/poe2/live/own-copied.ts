@@ -14,6 +14,7 @@ import { readCopiedPiece, type CopiedPiece } from '../engine/build-copied-piece'
 import type { DressedBuild } from '../engine/pob-engine-loan'
 import type { PobEngineService } from '../engine/pob-engine-service'
 import { phaseSelectionKey } from '../engine/pob-engine-summary-sync'
+import type { PersonRewards } from '../../../shared/poe2/leveling/person-rewards'
 import { dressedAs } from './dress-engine'
 import type { SaidAttributes } from './own-attributes'
 import { socketsOf } from './own-jewels'
@@ -26,6 +27,8 @@ export type OwnForCopied = {
   readonly points: { readonly taken: readonly number[]; readonly all: PassivePoints } | null
   readonly pieces: readonly WornPiece[]
   readonly said?: SaidAttributes | null
+  /** The bonuses of the campaign. Without it the build answers for itself, with those of its file. */
+  readonly rewards?: PersonRewards
   /** The pieces of that stage in the build, by the number of their set. */
   readonly itemSetId?: string
   /** The text of their build, when it is not the one on the screens. Then only that one answers. */

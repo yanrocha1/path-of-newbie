@@ -27,13 +27,18 @@ export type Draft = {
   /** Of the person: nobody told the app how far they are in the campaign, and the resistances lean on
    *  it. */
   readonly isPenaltyUnknown?: boolean
+  /** Every bonus of the campaign that gives Spirit is known, as taken or not. */
+  readonly knowsSpirit?: boolean
   /** The build it began from, before any change. */
   readonly origin?: Origin
   /** The stage the file was saved with, while another one is in use to be measured. */
   readonly saved?: Stage
 }
 
-export type Origin = Pick<Draft, 'of' | 'name' | 'xml' | 'build' | 'isPenaltyUnknown'>
+export type Origin = Pick<
+  Draft,
+  'of' | 'name' | 'xml' | 'build' | 'isPenaltyUnknown' | 'knowsSpirit'
+>
 
 const MOST_DRAFTS = 60
 const MOST_BYTES = 32 * 1024 * 1024

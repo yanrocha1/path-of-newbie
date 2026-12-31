@@ -1,4 +1,5 @@
 import type {
+  Poe2BuildAsks,
   Poe2CalculatedStats,
   Poe2CheckUpFinding,
   Poe2ItemModValues,
@@ -33,6 +34,8 @@ export type PretendCharacter = {
   /** Of the main skill; null when the engine cannot count it. */
   readonly damage?: number | null
   readonly unread?: Poe2UnreadReason
+  readonly asks?: Partial<Poe2BuildAsks>
+  readonly emptySlots?: readonly string[]
   readonly change?: Partial<ImproveSubject>
 }
 
@@ -106,6 +109,7 @@ export function pretendImproveEngine(read: () => PretendCharacter): ImproveEngin
         stepsFrom: async () => build.character.level,
         build,
         point: null,
+        rewardsLeft: null,
         spare: async () => 0,
         held: async () => null,
         places: Object.keys(CATEGORY),
@@ -117,9 +121,10 @@ export function pretendImproveEngine(read: () => PretendCharacter): ImproveEngin
           more.unread
             ? { status: 'not-calculated', reason: more.unread }
             : calculated({
-                facts: { campaign, thaws: false, emptySlots: [] },
+                facts: { campaign, thaws: false, emptySlots: more.emptySlots ?? [] },
                 findings
               } as never),
+        asks: async () => calculated(more.asks as Poe2BuildAsks),
         stats: async () => calculated(statsOf(damage)),
         wishes: async (slot, shortOf) => {
           const all = (wishes[slot] ?? []).filter(

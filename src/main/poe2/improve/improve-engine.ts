@@ -1,7 +1,9 @@
 import type { Poe2Build } from '../../../shared/poe2/build'
 import { saidLevel, treeIn } from '../../../shared/poe2/build/build-view'
+import type { RewardsLeft } from '../../../shared/poe2/build/campaign-rewards'
 import { phasesOf } from '../../../shared/poe2/build/phases'
 import type {
+  Poe2BuildAsks,
   Poe2CalculatedStats,
   Poe2CheckUp,
   Poe2GemUpgrades,
@@ -13,6 +15,9 @@ import type { OwnSlot } from '../../../shared/poe2/live/own-pieces'
 import { placesUnknown } from '../../../shared/poe2/live/unknown-places'
 import type { Poe2CompactTree } from '../../../shared/poe2/tree'
 import type { SavedBuild } from '../build/build-files'
+import { plannerGameDataReader, type PlannerGameData } from '../build/planner-game-data'
+import { getPobEngineResourcePaths } from '../engine/pob-engine-paths'
+import { readBuildAsks } from '../engine/build-asks'
 import { findPieceWishes, type ShortOf } from '../engine/build-piece-wishes'
 import { buildCheckUp } from '../engine/pob-engine-check-up'
 import { itemModValues, type EngineReading } from '../engine/pob-engine-readings'
@@ -21,6 +26,7 @@ import { normalizeEngineSnapshot } from '../engine/pob-engine-stats-normalize'
 import { defaultPhaseFromBuild } from '../engine/pob-engine-summary-sync'
 import { wornAndDisplaced } from '../live/displaced-weapons'
 import { dressedAs } from '../live/dress-engine'
+import { isGemToCome } from '../live/own-gems-xml'
 import type { OwnForCopied } from '../live/own-copied'
 import type { PointToTake } from '../live/point-to-take'
 import { levelOfPieces, levelOfSteps, levelOfTree, spentIn } from './ready-for'
@@ -28,7 +34,7 @@ import { levelOfPieces, levelOfSteps, levelOfTree, spentIn } from './ready-for'
 /** Whom the answer is for: the person as they are now, or the build alone while the app knows
  *  nothing of them. */
 export type ImproveSubject = {
-  /** Changes with the pieces they wear. */
+  /** Changes with the pieces they wear and the bonuses of the campaign they took. */
   readonly key: string
   /** Which of their characters it is of; null when the game does not tell, or of the build alone. */
   readonly who: string | null
@@ -42,6 +48,8 @@ export type ImproveSubject = {
   /** What the small steps are for; null while they are in an earlier stage. */
   readonly stepsFrom: () => Promise<number | null>
   readonly build: Poe2Build
+  /** What the bonuses of the campaign nobody knows of may give them; null for the build alone. */
+  readonly rewardsLeft: RewardsLeft | null
   readonly point: PointToTake | null
   /** Points the tree of the file surely still has, for the plan to spend. */
   readonly spare: () => Promise<number>
@@ -60,6 +68,8 @@ export type ImproveSubject = {
   /** Whether the piece there is the person's own, and not one of the build in its place. */
   readonly wears: (slot: string) => boolean
   readonly checkUp: (signal: AbortSignal) => Promise<Poe2PhaseReading<Poe2CheckUp>>
+  /** What each gem and piece of theirs asks for. */
+  readonly asks: (signal: AbortSignal) => Promise<Poe2PhaseReading<Poe2BuildAsks>>
   readonly stats: (signal: AbortSignal) => Promise<Poe2PhaseReading<Poe2CalculatedStats>>
   readonly wishes: (
     slot: string,
@@ -106,7 +116,8 @@ export function sparePoints(build: Poe2Build, tree: Poe2CompactTree | null): num
 export function improveEngine(
   service: Pick<PobEngineService, 'readAs' | 'plans' | 'getTreeData'>,
   /** Null while the build on the screens is not the one being played. */
-  person: () => Promise<PersonToImprove | null>
+  person: () => Promise<PersonToImprove | null>,
+  game: () => Promise<PlannerGameData> = plannerGameDataReader(getPobEngineResourcePaths().pobRoot)
 ): ImproveEngine {
   return {
     gems: () => service.plans.gemUpgrades(),
@@ -149,7 +160,11 @@ export function improveEngine(
       })
       const texts = own.pieces.map(({ slot, text }) => [slot, text])
       return {
-        key: JSON.stringify(naked.length > 0 ? [...texts, { bare: naked }] : texts),
+        key: JSON.stringify([
+          ...texts,
+          ...(naked.length > 0 ? [{ bare: naked }] : []),
+          ...(has && own.rewards ? [{ rewards: own.rewards }] : [])
+        ]),
         who: found?.character ?? null,
         of: has ? 'person' : 'build',
         lent: has?.own.lent === true,
@@ -158,6 +173,7 @@ export function improveEngine(
         piecesFrom: async () => levelOfPieces(build, own.stage, await tree()),
         stepsFrom: async () => levelOfSteps(build, own.stage, await tree()),
         build,
+        rewardsLeft: (has && own.rewards?.left) || null,
         point: has?.point ?? null,
         spare: async () => (has?.point || !spec ? 0 : sparePoints(build, await tree())),
         held: async () =>
@@ -173,7 +189,22 @@ export function improveEngine(
             : [],
         canCopy: found !== null,
         wears: (slot) => own.pieces.some((piece) => piece.slot === slot),
-        checkUp: (signal) => read(buildCheckUp, signal),
+        checkUp: async (signal) => {
+          const answer = await read(buildCheckUp, signal)
+          if (answer.status !== 'calculated' || own.level === null) {
+            return answer
+          }
+          // The main skill is measured even while it is still to come: what it asks is not of today.
+          const known = await game()
+          const isToCome = (one: Poe2CheckUp['findings'][number]): boolean =>
+            one.kind === 'attribute' &&
+            one.by !== undefined &&
+            'gem' in one.by &&
+            isGemToCome(one.by.gem, own.level!, known)
+          const findings = answer.values.findings.filter((one) => !isToCome(one))
+          return { ...answer, values: { ...answer.values, findings } }
+        },
+        asks: (signal) => read(readBuildAsks, signal),
         stats: (signal) => read(statsNow, signal),
         wishes: (slot, shortOf, signal) =>
           read((send) => findPieceWishes(send, { slot, level }, shortOf), signal),

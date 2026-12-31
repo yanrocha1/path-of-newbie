@@ -1,5 +1,7 @@
 import { uncountedRewards } from '../../../shared/poe2/build/campaign-rewards'
 import type {
+  Poe2CalculatedStats,
+  Poe2CheckUp,
   Poe2ItemModValues,
   Poe2PhaseReading,
   Poe2PieceWishes,
@@ -21,12 +23,14 @@ import {
   goalIn,
   pieceOrder,
   searchFor,
+  shortAtBest,
   type WishesBySlot
 } from '../../../shared/poe2/improve/piece-steps'
 import type { PlanGoal, PlanState } from '../../../shared/poe2/plan'
 import { losesNothing, worthOf } from '../../../shared/poe2/upgrades'
 import type { PlanByTheApp } from '../plan/plan-desk'
 import type { ImproveEngine, ImproveSubject } from './improve-engine'
+import { withoutTurnedOff } from './turned-off'
 
 /** The engine says nothing of this build. */
 export class NotMeasured extends Error {
@@ -70,9 +74,6 @@ export async function findImprovements(parts: ImproveRunParts): Promise<{
   const { build } = subject
   const isFarBelow = (level: number | null): boolean =>
     subject.of === 'person' && (level === null || subject.level < level - FAR_FROM_BUILD)
-  const isFar = isFarBelow(await subject.piecesFrom())
-  // A piece of the finished build says nothing of what to look for that far below it.
-  const theirs = subject.places.filter((slot) => !isFar || subject.wears(slot))
   let steps: readonly ImproveStep[] = []
   let missed = false
   const valued = async <T>(work: Promise<Poe2PhaseReading<T>>): Promise<T | null> => {
@@ -105,11 +106,6 @@ export async function findImprovements(parts: ImproveRunParts): Promise<{
   if (checked.status === 'not-calculated') {
     throw new NotMeasured(checked.reason)
   }
-  const stats = await valued(subject.stats(signal))
-  const today = stats && shownNumbers(stats)
-  const facts = stats && numberFacts(stats)
-  const knowsDamage = facts !== null && !facts.unknownDamage && today?.damage !== undefined
-  const own = today && { life: today.life ?? 0, shield: today.shield ?? 0 }
   const hasMainHand = !checked.values.facts.emptySlots.some((slot) => slot.startsWith('Weapon 1'))
   // Without them the engine counts a naked character: what it lacks is not what the person lacks.
   const withoutPieces = subject.unknown.length > 0
@@ -121,33 +117,65 @@ export async function findImprovements(parts: ImproveRunParts): Promise<{
   const [mainHandPlace = 'Weapon 1'] = subject.places
   const mainHand =
     needsMainHand && hasMainHand ? ((await valuesOf(mainHandPlace))?.category ?? null) : null
+  const brokenIn = (checkUp: Poe2CheckUp): ReturnType<typeof brokenSteps> =>
+    brokenSteps(checkUp, {
+      level: subject.level,
+      uncounted: subject.rewardsLeft
+        ? { left: subject.rewardsLeft }
+        : uncountedRewards(build, {
+            itemSetId: build.sets.activeItemSetId,
+            weaponSet: 1,
+            skillSetId: build.sets.activeSkillSetId,
+            treeIndex: build.sets.activeTreeIndex
+          }),
+      mainHand,
+      // What a person copied is all that is known of them, and a guide of the planner has no plain pieces.
+      unseen: subject.of === 'person' || build.source.kind === 'planner',
+      bare: subject.bare
+    })
   const { steps: broken, ...known } = withoutPieces
     ? whatToCopy(subject)
-    : brokenSteps(checked.values, {
-        level: subject.level,
-        uncounted: uncountedRewards(build, {
-          itemSetId: build.sets.activeItemSetId,
-          weaponSet: 1,
-          skillSetId: build.sets.activeSkillSetId,
-          treeIndex: build.sets.activeTreeIndex
-        }),
-        mainHand,
-        // What a person copied is all that is known of them, and a guide of the planner has no plain pieces.
-        unseen: subject.of === 'person' || build.source.kind === 'planner',
-        bare: subject.bare
-      })
-  const about = (): ImproveAbout => ({
-    of: subject.of,
-    lent: subject.lent,
-    level: subject.saidLevel,
-    unknownDamage: facts ? (facts.unknownDamage?.why ?? (knowsDamage ? null : 'zero')) : 'zero',
-    skill: facts?.unknownDamage?.skill ?? stats?.phase.mainSkill ?? '',
-    ...known,
-    missed,
-    ...(withoutPieces && { withoutPieces })
-  })
+    : await withoutTurnedOff(checked.values, subject.level, brokenIn, () =>
+        valued(subject.asks(signal))
+      )
+  let stats: Poe2CalculatedStats | null = null
+  let isRead = false
+  const about = (): ImproveAbout => {
+    const facts = stats && numberFacts(stats)
+    const isKnown = stats !== null && shownNumbers(stats).damage !== undefined
+    // Until it is read, nobody says that it cannot be.
+    const unknownDamage = !isRead ? null : (facts?.unknownDamage?.why ?? (isKnown ? null : 'zero'))
+    const lacksWeapon = !hasMainHand || subject.unknown.some((slot) => slot === mainHandPlace)
+    return {
+      of: subject.of,
+      lent: subject.lent,
+      level: subject.saidLevel,
+      unknownDamage,
+      ...(stats && unknownDamage === 'zero' && lacksWeapon && { withoutWeapon: true as const }),
+      skill: facts?.unknownDamage?.skill ?? stats?.phase.mainSkill ?? '',
+      ...known,
+      missed,
+      ...(withoutPieces && { withoutPieces })
+    }
+  }
   const told = (stage: ImproveStage): void => tell(stage, { steps, about: about() })
   steps = broken.slice(0, MOST_IMPROVE_STEPS)
+  const room = (): number => MOST_IMPROVE_STEPS - steps.length
+  if (room() > 0 && subject.point?.next) {
+    const { point, to } = subject.point.next
+    steps = [...steps, { kind: 'point', point, to }]
+  }
+  // All of this is known already: where to find each thing takes the engine most of a minute.
+  told('broken')
+  const isFar = isFarBelow(await subject.piecesFrom())
+  // A piece of the finished build says nothing of what to look for that far below it.
+  const theirs = subject.places.filter((slot) => !isFar || subject.wears(slot))
+  stats = await valued(subject.stats(signal))
+  isRead = true
+  const today = stats && shownNumbers(stats)
+  const knowsDamage =
+    stats !== null && !numberFacts(stats).unknownDamage && today?.damage !== undefined
+  const own = today && { life: today.life ?? 0, shield: today.shield ?? 0 }
   told('broken')
   for (const step of steps) {
     if (isNeed(step)) {
@@ -157,12 +185,7 @@ export async function findImprovements(parts: ImproveRunParts): Promise<{
     }
   }
 
-  const room = (): number => MOST_IMPROVE_STEPS - steps.length
   if (room() > 0) {
-    if (subject.point?.next) {
-      const { point, to } = subject.point.next
-      steps = [...steps, { kind: 'point', point, to }]
-    }
     told('free')
     if (room() > 0 && !isFarBelow(await subject.stepsFrom())) {
       steps = [...steps, ...(await smallSteps(Math.max(1, room() - 1)))]
@@ -204,8 +227,8 @@ export async function findImprovements(parts: ImproveRunParts): Promise<{
       step.kind === 'resistance'
         ? null
         : step.kind === 'spirit'
-          ? { what: 'spirit' as const, short: step.short }
-          : { what: step.attribute, short: Math.ceil(step.need - step.now) }
+          ? { what: 'spirit' as const, short: shortAtBest(step) }
+          : { what: step.attribute, short: shortAtBest(step) }
     for (const slot of places) {
       if (shortOf === null) {
         await wishesOf(slot)

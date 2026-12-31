@@ -138,6 +138,7 @@ function open(): void {
   desk = registerPoe2Live(
     {
       getUserDataDir: () => root,
+      shelf: { folderOf: () => root },
       ...storeOf(() => build),
       subscribe: (listener) => {
         tellBuild = listener

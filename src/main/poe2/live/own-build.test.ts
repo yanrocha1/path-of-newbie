@@ -3,7 +3,9 @@ import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { beforeAll, describe, expect, it } from 'vitest'
 import type { Poe2CalculatedStats } from '../../../shared/poe2/engine'
-import type { WornPiece } from '../../../shared/poe2/live'
+import { CAMPAIGN } from '../../../shared/poe2/leveling'
+import { personRewards } from '../../../shared/poe2/leveling/person-rewards'
+import type { LiveState, WornPiece } from '../../../shared/poe2/live'
 import { plannerGameDataReader } from '../build/planner-game-data'
 import { parsePob2Xml } from '../build/pob-parser'
 import { getPobEngineResourcePaths } from '../engine/pob-engine-paths'
@@ -145,8 +147,17 @@ describe('the build with what the person really has', () => {
       try {
         const measure = ownNumbers(service, gameData)
         const taken = way.slice(0, 2)
+        const NONE = { has: [], left: {} }
+        const every = {
+          rewards: CAMPAIGN.rewards.map(({ id }) => id)
+        } as unknown as LiveState['campaign']
+        // Those with a choice give nothing while nobody knows which one.
+        const ALL = personRewards({ campaign: every, character: null }, null)
         const measured = (pieces: readonly WornPiece[], level: number) =>
-          measure({ spec: 1, itemSet: 1 }, { taken, level, pieces, points, className: 'witch' })
+          measure(
+            { spec: 1, itemSet: 1 },
+            { taken, level, pieces, points, className: 'witch', rewards: level === 90 ? ALL : NONE }
+          )
         const life = async (pieces: readonly WornPiece[], level: number) => {
           const found = await measured(pieces, level)
           return found.status === 'calculated'

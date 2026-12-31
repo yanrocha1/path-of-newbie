@@ -83,7 +83,7 @@ const asked = ({ stats }: TradeQuery): readonly unknown[] =>
 
 const LEVEL = '+4 to Level of all Chaos Spell Skills'
 const TRIO = [LEVEL, '72% increased Spell Damage', '14% increased Cast Speed']
-const BESIDE = ['+88 to maximum Life', '+31% to Fire Resistance']
+const BESIDE = ['+88 to maximum Life', '+31% to Fire Resistance'] as const
 const JUNK = ['+12 to Strength', '+20 to maximum Mana']
 /** Without the rare line, as many as anybody wants for next to nothing. */
 const poor = (thing: Thing): readonly PretendAd[] =>
@@ -103,7 +103,7 @@ const RARES = [
 it.each(RARES)(
   '%o with %s and no equal is worth at least what its line asks',
   async (thing, rare) => {
-    const text = textOf(thing, [rare, ...BESIDE])
+    const text = textOf(thing, [rare, BESIDE[0]])
     const { worth, searches, low } = await valueOf(text, [
       ...poor(thing),
       ...withRare(thing, rare, 20)
@@ -146,6 +146,16 @@ it.each([RARES[0], RARES[3]])(
     expect(low).toBeGreaterThanOrEqual(55)
   }
 )
+
+it('nor is one whose second line beside it pays little', async () => {
+  const [thing, rare] = RARES[0]
+  const { searches, low } = await valueOf(textOf(thing, [rare, ...BESIDE]), [
+    ...Array.from({ length: 10 }, () => sells(thing, 5, [rare, ...JUNK])),
+    ...[55, 56, 57, 58, 59].map((chaos) => sells(thing, chaos, [rare, BESIDE[0], ...JUNK]))
+  ])
+  expect(searches).toBe(2)
+  expect(low).toBeGreaterThanOrEqual(55)
+})
 
 it('a closer look at one with a rare line is one search and no more', () => {
   const item = linesOfItem(textOf(AMULET, [RARES[1][1], BESIDE[0]]))!
@@ -342,7 +352,7 @@ it('of the curve does not go below what the rare line asks', async () => {
     erase: async () => {}
   }
   const { low } = await valueOf(
-    textOf(thing, [rare, ...BESIDE]),
+    textOf(thing, [rare, BESIDE[0]]),
     withRare(thing, rare, 20).slice(0, 4),
     {
       curve
@@ -364,7 +374,7 @@ it('a line that is not understood still leaves the value open', async () => {
   const [thing, rare] = RARES[1]
   const strange = 'Pretend Beetles sing 7% louder'
   const { worth } = await valueOf(
-    textOf(thing, [rare, ...BESIDE, strange]),
+    textOf(thing, [rare, BESIDE[0], strange]),
     withRare(thing, rare, 20)
   )
   expect(worth.atLeast).toBe(true)

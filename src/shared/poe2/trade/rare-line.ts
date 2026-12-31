@@ -7,7 +7,6 @@ import type { CopiedWorth } from './copied-worth'
 import type { Answer, Second } from './second-search'
 import type { TradeQuery } from './trade-link'
 import type { TradeStats } from './trade-stats'
-import { strongOf, type Likeness } from './likeness'
 import { alsoOf } from './wand-trio'
 
 /** A line that somebody always pays for, whatever else the item has. `from`: the least of it that does. How
@@ -22,12 +21,10 @@ const RARE_LINES: readonly {
   { on: 'belt', line: /^minions' strikes have melee splash$/, from: 0 }
 ]
 
-/** Beside one other line that counts, the wider search lets go of nothing, so the rare line alone finds more.
+/** Beside one other line that is asked for, the wider search lets go of nothing, so the rare line alone finds more.
  *  With more, the wider one asks for the rare line and the best of them, and those with the rare one alone ask for
  *  far less: at two, an amulet went from 3 divine to 5 chaos. */
 const MOST_BESIDE = 1
-/** Less than this is as good as nothing. */
-const COUNTS = 1.5
 
 export type RareSearch = {
   /** `rare`: its rare line alone. `wider`: the wider one, that never lets go of the rare line. */
@@ -39,7 +36,7 @@ export type RareSearch = {
  *  an item without one. */
 export function rareLineSearch(
   item: ItemLines,
-  like: Likeness,
+  usual: TradeQuery,
   wider: TradeQuery,
   stats: TradeStats
 ): RareSearch | null {
@@ -56,9 +53,8 @@ export function rareLineSearch(
   if (!rare) {
     return null
   }
-  const beside = strongOf(like).filter(
-    ({ keys, worth }) => worth >= COUNTS && keys[0] !== rare.like?.keys[0]
-  )
+  const names = new Set(rare.filters.map(({ id }) => id))
+  const beside = usual.stats.filter(({ filters }) => !filters.some(({ id }) => names.has(id)))
   const { type_filters: type, misc_filters, trade_filters } = wider.filters
   const rarity = type.filters.rarity!
   return beside.length > MOST_BESIDE

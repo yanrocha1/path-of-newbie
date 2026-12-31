@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom'
 import type { CopiedItemCard } from '../../../../shared/poe2/copied-item'
 import { SLACKS, type AdjustChoice, type Slack } from '../../../../shared/poe2/trade'
 import type { Poe2Texts, TextKey } from '../i18n/texts'
-import { Button } from '../system/Button'
+import { Button, IconButton } from '../system/Button'
 import { Choice } from '../system/Choice'
 import { Field } from '../system/Field'
 import { Moment } from '../system/Rows'
@@ -43,15 +43,36 @@ const OWN_NUMBERS = -1
 function LineToAdjust(props: {
   row: Row
   texts: Poe2Texts
+  /** In one row, with its most and what is said of it only once the person opens it. */
+  compact: boolean
   onChange: (change: Partial<Row>) => void
 }): React.JSX.Element {
-  const { row, texts, onChange } = props
+  const { row, texts, compact, onChange } = props
   const { line, isOn, least, most } = row
+  const [isOpen, setOpen] = useState(most !== '')
+  const isWhole = !compact || isOpen
   const id = useId()
   const name = nameOfLine(line, texts)
-  const about = aboutLine(line, texts)
+  const about =
+    compact && line.cannot ? texts.t('adjustCannot') : isWhole ? aboutLine(line, texts) : null
+  const mostField =
+    line.value !== null && isWhole ? (
+      <Field
+        label={texts.t(compact ? 'adjustMost' : 'adjustMax', { name })}
+        labelHidden={!compact}
+        inputMode="decimal"
+        autoComplete="off"
+        value={most}
+        disabled={!isOn}
+        onChange={(event) => onChange({ most: event.target.value })}
+      />
+    ) : null
   return (
-    <li data-cannot={line.cannot} data-wrong={wrongIn(row, texts) ? true : undefined}>
+    <li
+      data-cannot={line.cannot}
+      data-open={(compact && isOpen) || undefined}
+      data-wrong={wrongIn(row, texts) ? true : undefined}
+    >
       <label>
         <input
           type="checkbox"
@@ -60,7 +81,7 @@ function LineToAdjust(props: {
           aria-describedby={about ? id : undefined}
           onChange={(event) => onChange({ isOn: event.target.checked })}
         />
-        <span>
+        <span title={compact && !isOpen ? name : undefined}>
           {name}
           {about ? <small id={id}>{about}</small> : null}
         </span>
@@ -76,15 +97,18 @@ function LineToAdjust(props: {
             disabled={!isOn}
             onChange={(event) => onChange({ least: event.target.value })}
           />
-          <Field
-            label={texts.t('adjustMax', { name })}
-            labelHidden
-            inputMode="decimal"
-            autoComplete="off"
-            value={most}
-            disabled={!isOn}
-            onChange={(event) => onChange({ most: event.target.value })}
-          />
+          {compact ? (
+            <IconButton
+              symbol="more"
+              aria-expanded={isOpen}
+              name={texts.t('adjustOpenLine', { name })}
+              tip="left"
+              // What is asked for is never out of sight.
+              aria-disabled={(isOpen && most !== '') || undefined}
+              onClick={() => setOpen(!isOpen || most !== '')}
+            />
+          ) : null}
+          {mostField}
         </>
       )}
     </li>
@@ -104,8 +128,20 @@ export function SearchByLines(props: {
   unsought?: string | null
   /** Where the button goes; under the lines without it. Null until that place is there. */
   footIn?: Element | null
+  /** For a narrow place: each line in one row. */
+  compact?: boolean
 }): React.JSX.Element {
-  const { card, texts, rows, onRows, onSearch, onOpenSite, unsought, footIn } = props
+  const {
+    card,
+    texts,
+    rows,
+    onRows,
+    onSearch,
+    onOpenSite,
+    unsought,
+    footIn,
+    compact = false
+  } = props
   const { t } = texts
   const { now, found } = card.adjusted ?? {}
   const left = useLeft(now && 'until' in now ? now.until : null)
@@ -150,7 +186,7 @@ export function SearchByLines(props: {
     <div className="search-by-lines">
       <section aria-label={t('adjustWhat')}>
         <header>
-          <h4>{t('adjustWhat')}</h4>
+          <h4>{t(compact ? 'adjustSlackShort' : 'adjustWhat')}</h4>
           <Choice
             label={t('adjustSlack')}
             even
@@ -162,12 +198,21 @@ export function SearchByLines(props: {
                 onRows(withSlack(rows, one, texts))
               }
             }}
-            options={SLACKS.map((one) => ({ value: one as number, name: t(SLACK_NAMES[one]) }))}
+            options={SLACKS.map((one) => ({
+              value: one as number,
+              name: !compact
+                ? t(SLACK_NAMES[one])
+                : one === 0
+                  ? t('adjustSlackNo')
+                  : `${texts.n(one)}%`
+            }))}
           />
-          <p aria-hidden="true" className="search-by-lines-heads">
-            <span>{t('adjustLeast')}</span>
-            <span>{t('adjustMost')}</span>
-          </p>
+          {compact ? null : (
+            <p aria-hidden="true" className="search-by-lines-heads">
+              <span>{t('adjustLeast')}</span>
+              <span>{t('adjustMost')}</span>
+            </p>
+          )}
         </header>
         <ul>
           {rows.map((row) => (
@@ -175,6 +220,7 @@ export function SearchByLines(props: {
               key={row.line.key}
               row={row}
               texts={texts}
+              compact={compact}
               onChange={(change) =>
                 onRows(rows.map((one) => (one === row ? { ...one, ...change } : one)))
               }
@@ -189,6 +235,7 @@ export function SearchByLines(props: {
           lines={rows.map(({ line }) => line)}
           texts={texts}
           isPast={isBusy}
+          compact={compact}
           onOpenSite={onOpenSite}
         />
       ) : beside ? (

@@ -97,9 +97,10 @@ function Ad(props: {
   lines: readonly AdjustLine[]
   texts: Poe2Texts
   isOpen: boolean
+  compact: boolean
   onPress: () => void
 }): React.JSX.Element {
-  const { ad, lines, texts, isOpen, onPress } = props
+  const { ad, lines, texts, isOpen, compact, onPress } = props
   const { t, n } = texts
   const has = lines
     .filter(({ key }) => Object.hasOwn(ad.has, key))
@@ -112,7 +113,7 @@ function Ad(props: {
             {n(ad.amount, 2)} {sayCurrency(ad.currency)}
           </b>
           {ad.listedAt === null ? null : <small>{sayAge(ad.listedAt, texts)}</small>}
-          {ad.itemLevel === null ? null : (
+          {ad.itemLevel === null || (compact && !isOpen) ? null : (
             <small className="ad-level">{t('adsItemLevel', { level: n(ad.itemLevel) })}</small>
           )}
         </span>
@@ -152,9 +153,11 @@ export function AdsForSale(props: {
   texts: Poe2Texts
   /** Another search is on its way: these are of the one before. */
   isPast: boolean
+  /** For a narrow place: the level of each item only once it is open. */
+  compact: boolean
   onOpenSite: () => void
 }): React.JSX.Element {
-  const { found, lines, texts, isPast, onOpenSite } = props
+  const { found, lines, texts, isPast, compact, onOpenSite } = props
   const { t, n } = texts
   useEachMinute()
   const [open, setOpen] = useState<string | null>(null)
@@ -174,7 +177,7 @@ export function AdsForSale(props: {
           ) : (
             <p>
               {sayAsked(found, texts)}
-              {total > ads.length && ads.length > 0
+              {!compact && total > ads.length && ads.length > 0
                 ? ` ${t('adsCheapest', { n: n(ads.length) })}`
                 : null}
             </p>
@@ -195,6 +198,7 @@ export function AdsForSale(props: {
                 lines={lines}
                 texts={texts}
                 isOpen={name === open}
+                compact={compact}
                 onPress={() => setOpen(name === open ? null : name)}
               />
             )

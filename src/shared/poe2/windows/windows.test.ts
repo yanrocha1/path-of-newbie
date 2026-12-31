@@ -260,6 +260,11 @@ describe('what the small windows are told and may ask', () => {
   })
 
   it('has no request that could reach another program', () => {
+    expect(readGlanceAct({ name: 'whole-push', x: 300, y: 9 })).toEqual({
+      name: 'whole-push',
+      x: 300
+    })
+    expect(() => readGlanceAct({ name: 'whole-push', x: '300' })).toThrow(/Blocked/)
     expect(readGlanceAct({ name: 'hide', target: 'PathOfExile' })).toEqual({ name: 'hide' })
     for (const bad of [{ name: 'press', value: 'F5' }, { name: 'click' }, { name: 'opacity' }, 7]) {
       expect(() => readGlanceAct(bad)).toThrow(/Blocked/)

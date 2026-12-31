@@ -8,7 +8,6 @@ import { aroundBoth, placeApart, placePanel } from '../../../../shared/poe2/wind
 import { defineFixture } from '../../component-fixtures/component-fixture'
 import { CARD, Full, pause } from '../playing/pretend-app.fixture-data'
 import '../styles/every-look.css'
-import '../styles/poe2-over.css'
 import '../styles/poe2-panel-over.css'
 import { OverView } from './OverView'
 

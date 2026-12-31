@@ -2,11 +2,11 @@ import { useState } from 'react'
 import { Keyboard, Search } from 'lucide-react'
 import type { Poe2WindowsChange } from '../../../../shared/poe2/windows/windows-state'
 import { useText, type TextKey } from '../i18n/use-text'
-import { Choice } from '../system/Choice'
 import { SettingRow } from '../system/Settings'
 import { isShortcutOfApp } from '../windows/shortcut-of-app'
 import { ShortcutField } from '../windows/ShortcutField'
 import { changeWindows, useWindows } from '../windows/windows-store'
+import { CopyVersions } from './CopyVersions'
 import { PHOTO_OF_GAME } from './PanelSetting'
 
 const TAKEN = {
@@ -33,19 +33,14 @@ export function WholeSetting(): React.JSX.Element | null {
       <SettingRow
         symbol={Search}
         name={t('wholeOpens')}
-        text={t('wholeOpensText')}
         problem={failed ? t('winFailed') : null}
-      >
-        <Choice
-          label={t('wholeOpens')}
-          value={whole.opens}
-          onChange={(value) => change({ name: 'copyOpens', value })}
-          options={[
-            { value: 'card', name: t('wholeCard') },
-            { value: 'whole', name: t('wholeWhole') }
-          ]}
-        />
-      </SettingRow>
+        below={
+          <CopyVersions
+            value={whole.opens}
+            onChange={(value) => change({ name: 'copyOpens', value })}
+          />
+        }
+      />
       <SettingRow
         symbol={Keyboard}
         name={t('wholeShortcut')}

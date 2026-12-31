@@ -327,7 +327,7 @@ export function actOnGlance(kind: GlanceKind, act: GlanceAct): void {
       }
       break
     default:
-      if (mayAsk(kind)) {
+      if (mayAsk(kind) && act.name !== 'whole-push') {
         actOnQuestion(act)
       }
   }

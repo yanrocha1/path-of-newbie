@@ -33,8 +33,8 @@
 @import '../playing/playing-look-wide.css';
 @import '../playing/playing-look-standing.css';
 @import './poe2-motion.css';
+@import './poe2-over.css';
+@import './poe2-whole-over.css';
 /* Only in these windows. */
 @import './poe2-glance.css';
-@import './poe2-over.css';
 @import './poe2-panel-over.css';
-@import './poe2-whole-over.css';

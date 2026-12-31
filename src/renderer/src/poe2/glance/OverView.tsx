@@ -146,7 +146,13 @@ function Found(props: {
   )
 }
 
-function Over({ card, texts }: { card: CopiedItemCard; texts: Poe2Texts }): React.JSX.Element {
+export function Over({
+  card,
+  texts
+}: {
+  card: CopiedItemCard
+  texts: Poe2Texts
+}): React.JSX.Element {
   const { t } = texts
   const { name, base } = card.head.said ?? card.head
   const share = sayShare(card, texts)

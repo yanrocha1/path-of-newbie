@@ -49,6 +49,7 @@ export const SETTINGS_GROUPS: readonly {
           'setHideSpoilers',
           'campaign',
           'setCopied',
+          'wholeOpens',
           'overOn',
           'setAsksSite'
         ]

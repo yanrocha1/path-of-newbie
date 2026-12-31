@@ -110,6 +110,7 @@ export const ICON_SHAPES = {
     line: 'M5 11A1 1 0 1 1 5 13A1 1 0 1 1 5 11M12 11A1 1 0 1 1 12 13A1 1 0 1 1 12 11M19 11A1 1 0 1 1 19 13A1 1 0 1 1 19 11'
   },
   arrow: { tone: 'muted', line: 'M2 12L21 12M14 5L21 12L14 19' },
+  aside: { tone: 'muted', line: 'M3 12H21M8 7L3 12L8 17M16 7L21 12L16 17' },
   chat: { tone: 'muted', line: 'M3 4H21V17H11L5 22V17H3ZM7 9H17M7 13H13' },
   book: {
     tone: 'muted',

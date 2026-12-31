@@ -31,3 +31,41 @@ for (const [width, height, least] of CASES) {
     })
   }
 }
+
+/** Of the game at a height of 1080, as in src/shared/poe2/windows/whole.ts. */
+const PANEL = 666
+const COLUMN = [
+  ['columnFound', 1920, 1080, 10],
+  ['columnFound', 1440, 900, 7],
+  ['columnFound', 2560, 1440, 10],
+  ['columnFound', 3440, 1440, 10],
+  ['columnMany', 1920, 1080, 4],
+  ['columnMany', 1440, 900, 4]
+] as const
+
+for (const [story, width, height, least] of COLUMN) {
+  test(`${story}: ${least} ads in the column at ${width}`, async ({ browser, baseURL }) => {
+    const page = await browser.newPage({ baseURL, viewport: { width, height } })
+    await page.goto(`/fixtures.html?id=poe2/glance/whole:${story}&theme=dark`)
+    await page.waitForFunction(() => document.documentElement.dataset.fixtureState === 'ready')
+    await page.waitForTimeout(900)
+    const seen = await page.evaluate(() => {
+      const box = (which: string): DOMRect => document.querySelector(which)!.getBoundingClientRect()
+      const list = document.querySelector('.ads-for-sale > ol')!
+      const foot = Math.min(box('.ads-for-sale > ol').bottom, innerHeight) + 0.5
+      return {
+        whole: [...list.children].filter((ad) => ad.getBoundingClientRect().bottom <= foot).length,
+        left: box('.whole-item').left,
+        right: box('.whole-item').right,
+        button: box('.copied-adjust-foot button').bottom,
+        list: box('.ads-for-sale > ol').top
+      }
+    })
+    await page.close()
+    const panel = (PANEL * height) / 1080
+    expect(seen.whole).toBeGreaterThanOrEqual(least)
+    expect(seen.left).toBeGreaterThanOrEqual(panel)
+    expect(seen.right).toBeLessThanOrEqual(width - panel)
+    expect(seen.button).toBeLessThanOrEqual(seen.list)
+  })
+}

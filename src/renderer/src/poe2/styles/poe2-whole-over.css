@@ -66,3 +66,173 @@ html[data-view='whole'] :is(body, #root) {
   overflow-y: auto;
   overscroll-behavior: contain;
 }
+
+/* The column beside the bag of the game: from the top the item, what is asked and how many there are, the
+   lines, the button, and the ads with what is left. */
+.poe2.whole-view[data-form='column'] {
+  /* What is around it is why the person chose it. */
+  background: color-mix(in srgb, var(--poe2-background) 22%, transparent);
+}
+.poe2 .whole-item[data-form='column'] {
+  border-radius: 0;
+}
+.poe2 .whole-item[data-form='column'] > header {
+  gap: var(--poe2-space-2);
+  cursor: grab;
+  touch-action: none;
+}
+.poe2 .whole-item[data-form='column'] > header:active {
+  cursor: grabbing;
+}
+.poe2 .whole-item > header > .whole-push {
+  cursor: inherit;
+}
+.poe2 .whole-item[data-form='column'] > .search-by-lines {
+  display: flex;
+  flex-direction: column;
+  padding: 0 var(--poe2-space-3);
+}
+.poe2 .whole-item[data-form='column'] > header > .copied-image {
+  width: calc(var(--poe2-unit) * 3.2);
+  height: calc(var(--poe2-unit) * 3.2);
+}
+.poe2 .whole-item[data-form='column'] > header > button {
+  margin-left: calc(var(--poe2-space-2) * -1);
+}
+.poe2 .whole-item[data-form='column'] .copied-name > b {
+  font: var(--poe2-title-2);
+}
+/* Their parts take turns: what was found is said over the lines, and its list is under them. */
+.poe2 .whole-item[data-form='column'] :is(.search-by-lines > section:first-child, .ads-for-sale) {
+  display: contents;
+}
+.poe2
+  .whole-item[data-form='column']
+  .search-by-lines
+  > :is(section, .po-moment):not(:first-child) {
+  border-left: 0;
+}
+.poe2 .whole-item[data-form='column'] .ads-for-sale > header {
+  order: -1;
+  flex: none;
+  padding: var(--poe2-space-2) 0;
+  border-bottom: 1px solid var(--poe2-line);
+}
+.poe2 .whole-item[data-form='column'] .ads-for-sale > header p {
+  color: var(--poe2-text);
+}
+.poe2 .whole-item[data-form='column'] section:first-child > header {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--poe2-space-2);
+  padding: var(--poe2-space-1) 0;
+}
+.poe2 .whole-item[data-form='column'] section:first-child > header h4 {
+  font: var(--poe2-letter-2);
+  font-weight: 600;
+}
+.poe2 .whole-item[data-form='column'] .search-by-lines .po-choice {
+  margin: 0;
+}
+.poe2 .whole-item[data-form='column'] .search-by-lines .po-choice label {
+  min-height: 30px;
+  padding: 0 var(--poe2-space-2);
+}
+.poe2 .whole-item[data-form='column'] section:first-child > ul {
+  flex: 0 1 auto;
+  min-height: 0;
+}
+.poe2 .whole-item[data-form='column'] .copied-adjust-foot {
+  order: 1;
+  padding: var(--poe2-space-1) 0;
+}
+/* With many lines it is they that scroll: four ads are always there. */
+.poe2 .whole-item[data-form='column'] .ads-for-sale > ol {
+  order: 2;
+  flex: 1 0 auto;
+  margin-top: 0;
+}
+.poe2 .whole-item[data-form='column'] .ads-for-sale > ol:has(> :nth-child(5)) {
+  flex-basis: 16em;
+}
+.poe2 .whole-item[data-form='column'] .search-by-lines > .po-moment {
+  order: 2;
+  flex: 1 0 auto;
+}
+.poe2 .whole-item[data-form='column'] section:first-child li {
+  gap: var(--poe2-space-0);
+  padding: 0;
+  font: var(--poe2-letter-1);
+}
+.poe2 .whole-item[data-form='column'] section:first-child li > label {
+  gap: var(--poe2-space-1);
+  min-height: 32px;
+}
+.poe2 .whole-item[data-form='column'] section:first-child li > label > span {
+  min-width: 0;
+}
+.poe2
+  .whole-item[data-form='column']
+  section:first-child
+  li:not([data-open])
+  > label
+  > :is(span, span > small) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.poe2 .whole-item[data-form='column'] section:first-child li[data-open] {
+  flex-wrap: wrap;
+  padding-bottom: var(--poe2-space-1);
+}
+.poe2 .whole-item[data-form='column'] .search-by-lines .po-field {
+  width: 4em;
+}
+.poe2 .whole-item[data-form='column'] .search-by-lines :is(.po-field-box, .po-field-box input) {
+  min-height: 0;
+  height: 28px;
+}
+.poe2 .whole-item[data-form='column'] section:first-child li > .po-icon-button {
+  width: var(--poe2-space-5);
+  margin-left: calc(var(--poe2-space-0) * -1);
+  min-width: 0;
+  height: 28px;
+  min-height: 0;
+}
+.poe2 .whole-item[data-form='column'] li > .po-icon-button > .icon {
+  width: 16px;
+  height: 16px;
+}
+.poe2 .whole-item[data-form='column'] li > .po-icon-button[aria-expanded='true'] > .icon {
+  rotate: 180deg;
+}
+/* The most, under the least. */
+.poe2 .whole-item[data-form='column'] li > .po-icon-button ~ .po-field {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--poe2-space-1);
+  flex: 1 0 100%;
+  box-sizing: border-box;
+  padding-right: var(--poe2-space-5);
+}
+.poe2 .whole-item[data-form='column'] li > .po-icon-button ~ .po-field > label {
+  color: var(--poe2-muted);
+  font: var(--poe2-letter-1);
+}
+.poe2 .whole-item[data-form='column'] li > .po-icon-button ~ .po-field > .po-field-box {
+  flex: none;
+  width: 4em;
+}
+.poe2 .whole-item[data-form='column'] .ads-for-sale > ol > li > button {
+  gap: var(--poe2-space-2);
+  padding-block: var(--poe2-space-0);
+}
+.poe2 .whole-item[data-form='column'] .ad-asks {
+  width: 6.6em;
+}
+.poe2 .whole-item[data-form='column'] .ad-asks > * {
+  flex: 1 0 100%;
+}

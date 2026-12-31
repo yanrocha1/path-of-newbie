@@ -1,0 +1,165 @@
+import { useEffect, useRef, useState } from 'react'
+import type { AdjustLine } from '../../../../shared/poe2/trade'
+import type { GlanceAct } from '../../../../shared/poe2/windows/glance'
+import type { WholeView as Whole } from '../../../../shared/poe2/windows/whole'
+import { rowsOf } from '../copied-item/by-lines'
+import { Drawing, isLongName } from '../copied-item/CopiedItem'
+import { sayGesture } from '../copied-item/kept-words'
+import { SearchByLines } from '../copied-item/SearchByLines'
+import type { Poe2Texts } from '../i18n/texts'
+import { IconButton } from '../system/Button'
+import { Engraving } from '../system/Engraving'
+
+type Act = (what: GlanceAct) => void
+const UNSOUGHT = { off: 'wholeOff', untold: 'wholeUntold' } as const
+/** Of one press of an arrow: further than what main takes for the first place. */
+const STEP = 24
+
+function Lines(props: {
+  of: Whole & { readonly card: NonNullable<Whole['card']> }
+  lines: readonly AdjustLine[]
+  texts: Poe2Texts
+  act: Act
+}): React.JSX.Element {
+  const { of, lines, texts, act } = props
+  const { card, unsought } = of
+  // What the person marks stays, whatever comes after of the item.
+  const [rows, setRows] = useState(() => rowsOf(lines, texts))
+  return (
+    <SearchByLines
+      card={card}
+      texts={texts}
+      rows={rows}
+      onRows={setRows}
+      compact={of.form === 'column'}
+      unsought={unsought && texts.t(UNSOUGHT[unsought])}
+      onSearch={(choice) => act({ name: 'whole-search', id: card.id, choice })}
+      onOpenSite={() => act({ name: 'item-search', id: card.id })}
+    />
+  )
+}
+
+function Inside({ of, texts, act }: { of: Whole; texts: Poe2Texts; act: Act }): React.JSX.Element {
+  const { t } = texts
+  const { card, lines } = of
+  if (!card) {
+    return <p className="whole-say">{t('wholeCopy')}</p>
+  }
+  if (card.worth?.is === 'bound') {
+    return <p className="whole-say">{t('wholeBound')}</p>
+  }
+  return typeof lines === 'string' ? (
+    <p className="whole-say" role="status">
+      {t(lines === 'none' ? 'wholeNoLines' : 'adjustReading')}
+    </p>
+  ) : (
+    <Lines key={card.id} of={{ ...of, card }} lines={lines} texts={texts} act={act} />
+  )
+}
+
+/** The column follows the mouse at once, and main says where it stays. */
+function usePush(
+  { at, form }: Whole,
+  act: Act
+): {
+  x: number
+  push: (x: number) => void
+  header: React.ComponentProps<'header'>
+} {
+  const [pushed, setPushed] = useState<number | null>(null)
+  const from = useRef<number | null>(null)
+  useEffect(() => {
+    if (from.current === null) {
+      setPushed(null)
+    }
+  }, [at])
+  const x = pushed ?? at.x
+  const push = (to: number): void => {
+    setPushed(to)
+    act({ name: 'whole-push', x: to })
+  }
+  const end = (): void => {
+    if (from.current !== null) {
+      from.current = null
+      if (pushed !== null) {
+        push(pushed)
+      }
+    }
+  }
+  return {
+    x,
+    push,
+    header:
+      form === 'column'
+        ? {
+            onPointerDown: (event) => {
+              if (event.button === 0 && !(event.target as Element).closest('[data-fixed]')) {
+                event.currentTarget.setPointerCapture(event.pointerId)
+                from.current = event.clientX - x
+              }
+            },
+            onPointerMove: (event) => {
+              if (from.current !== null) {
+                const most = Math.max(0, innerWidth - at.width)
+                setPushed(Math.min(most, Math.max(0, event.clientX - from.current)))
+              }
+            },
+            onPointerUp: end,
+            onPointerCancel: end
+          }
+        : {}
+  }
+}
+
+/** The search with all the lines of the item: in a window, or in a column beside the bag of the game. */
+export function WholeItem(props: { whole: Whole; texts: Poe2Texts; act: Act }): React.JSX.Element {
+  const { whole, texts, act } = props
+  const { t } = texts
+  const { at, card, form } = whole
+  const { x, push, header } = usePush(whole, act)
+  const { name, base } = card ? (card.head.said ?? card.head) : { name: null, base: null }
+  const gesture = card?.kept ? sayGesture(card, texts) : null
+  return (
+    <section
+      className="copied-item whole-item"
+      data-form={form}
+      aria-label={t('wholeTitle')}
+      style={{ left: x, top: at.y, width: at.width, height: at.height }}
+    >
+      <Engraving />
+      <header {...header}>
+        {card ? <Drawing head={card.head} about={card.about} /> : null}
+        <span
+          className="copied-name"
+          data-rarity={card?.head.rarity}
+          data-long={isLongName(name) || undefined}
+        >
+          <b>{card ? (name ?? t('copiedUnnamed')) : t('wholeTitle')}</b>
+          {base ? <small>{base}</small> : null}
+          {gesture ? <small>{gesture.text}</small> : null}
+        </span>
+        {form === 'column' ? (
+          <IconButton
+            symbol="aside"
+            className="whole-push"
+            name={t('wholePush')}
+            tip="bottom"
+            onKeyDown={({ key }) => {
+              if (key === 'ArrowLeft' || key === 'ArrowRight') {
+                push(x + (key === 'ArrowLeft' ? -STEP : STEP))
+              }
+            }}
+          />
+        ) : null}
+        <IconButton
+          symbol="close"
+          data-fixed=""
+          name={t('wholeCloses', { keys: whole.shortcut })}
+          tip="left"
+          onClick={() => act({ name: 'hide' })}
+        />
+      </header>
+      <Inside of={whole} texts={texts} act={act} />
+    </section>
+  )
+}

@@ -53,9 +53,16 @@ for (const file of readdirSync(path.join(root, 'resources/poe2-trees')).filter((
 }
 const needs = {}
 const spirit = {}
+/** Takes whoever uses it to another place first, and hits by the way. No tag of the game says it. */
+const moves = {}
+const AWAY =
+  /^(?:Shapeshift into an? \w+ and )?(?:spin|leap|flip|step|dash|launch yourself) (?:for|back)wards?\b/i
 for (const [name, gem] of Object.entries(gems)) {
   if (gem.needs && !gem.support) {
     needs[name] = gem.needs
+  }
+  if (!gem.support && skills[name]?.[0] === 'damage' && AWAY.test(gem.about ?? '')) {
+    moves[name] = 1
   }
   if (gem.spirit) {
     // Up to the level twenty, which is as far as a gem goes by itself.
@@ -65,7 +72,8 @@ for (const [name, gem] of Object.entries(gems)) {
 if (
   Object.keys(needs).length < 200 ||
   Object.keys(spirit).length < 90 ||
-  !given['Into the Breach']
+  !given['Into the Breach'] ||
+  !moves['Whirling Blades']
 ) {
   throw new Error("The data's format changed.")
 }
@@ -78,7 +86,7 @@ const rows = (all) =>
     .join(',\n')
 writeFileSync(
   path.join(root, 'src/shared/poe2/gem-order/gem-asks.json'),
-  `{\n${Object.entries({ needs, spirit, given })
+  `{\n${Object.entries({ needs, spirit, given, moves })
     .map(([name, all]) => `  "${name}": {\n${rows(all)}\n  }`)
     .join(',\n')}\n}\n`
 )

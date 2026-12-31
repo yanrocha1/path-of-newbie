@@ -117,12 +117,20 @@ export const sameName = (a: Piece, b: Piece): boolean =>
   a.base === b.base &&
   a.words === b.words
 
-/** Those that the ones before do not have, one for one: two of the same are two pieces. */
+/** Those that the ones before do not have, one for one: two of the same are two pieces. A weapon that
+ *  goes to the other set is new there when what it takes the place of leaves the build. */
 export function newIn(now: readonly Piece[], worn: readonly Piece[]): readonly Piece[] {
   const left = [...worn]
+  const isTaking = (piece: Piece): boolean => {
+    const old = worn.find(({ place }) => place === piece.place)
+    return old !== undefined && !now.some((one) => sameName(one, old))
+  }
   const takes = (piece: Piece, isSure: boolean): boolean => {
     const at = left.findIndex(
-      (one) => sameName(one, piece) && (!isSure || one.place === piece.place)
+      (one) =>
+        sameName(one, piece) &&
+        (one.place === piece.place ||
+          (!isSure && (setOfHand(one) === setOfHand(piece) || !isTaking(piece))))
     )
     return at !== -1 && left.splice(at, 1).length > 0
   }

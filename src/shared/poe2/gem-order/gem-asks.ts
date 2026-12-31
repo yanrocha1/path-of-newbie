@@ -19,6 +19,9 @@ export function spiritOf(gem: string, level: number | null): number {
   return (level === null ? null : said[level - 1]) ?? Math.min(...all)
 }
 
+/** Moves whoever uses it, and only hits by the way. */
+export const movesAway = (gem: string): boolean => gem in asks.moves
+
 /** The points of an ascendancy that give the gem, and how many points it takes to reach each. */
 export const pointsGiving = (gem: string): readonly (readonly [id: number, cost: number])[] =>
   Object.entries(GIVEN[gem] ?? {}).map(([id, cost]) => [Number(id), cost])

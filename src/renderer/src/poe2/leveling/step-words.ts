@@ -16,7 +16,7 @@ import type { TextKey } from '../i18n/texts'
 import { useText } from '../i18n/use-text'
 import { usePoe2Preferences } from '../preferences/preferences-store'
 import { useLeveling } from './leveling-store'
-import { heldName, placeOf } from './piece-words'
+import { heldName, neededOf, placeOf } from './piece-words'
 import { useShownPlaces } from './shown-places'
 import { shortBonus, shortOption } from './short-names'
 
@@ -141,18 +141,9 @@ export function useLevelingWords(inList = false): LevelingWords {
     const { needs, spirit } = step
     // A support is cut as any other: only its skill is of the ascendancy.
     const given = step.kind === 'gem' ? step.given : undefined
-    const names = needs?.weapons.map((name) => words.name('words', name)).join(` ${t('levelOr')} `)
     return [
       ...(given ? [t('levelFromAscension', { n: given.upTo / 2 })] : []),
-      ...(needs && names
-        ? [
-            needs.from === null
-              ? t('levelNeeds', { names })
-              : needs.weaponSet
-                ? t('levelNeedsFromSet', { names, level: needs.from, n: needs.weaponSet })
-                : t('levelNeedsFrom', { names, level: needs.from })
-          ]
-        : []),
+      ...(needs ? [neededOf(needs, t, words)] : []),
       ...(spirit
         ? [
             t(spirit.ofPieces ? 'levelSpiritPieces' : 'levelSpirit', {

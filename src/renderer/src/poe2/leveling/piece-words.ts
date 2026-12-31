@@ -1,7 +1,7 @@
 import type { ItemKind } from '../../../../shared/poe2/build/item-kinds'
 import type { GameWords } from '../../../../shared/poe2/game-language'
 import type { ItemSlot } from '../../../../shared/poe2/highlight-targets'
-import type { LevelingPiece } from '../../../../shared/poe2/leveling'
+import type { GemWarnings, LevelingPiece } from '../../../../shared/poe2/leveling'
 import type { Poe2Texts, TextKey } from '../i18n/texts'
 
 type Say = Poe2Texts['t']
@@ -52,6 +52,37 @@ const HELD_ANY: Partial<Record<ItemKind, TextKey>> = {
   shield: 'levelShield'
 }
 
+/** As one says it in a sentence, in the language of the app: the game's own names begin with a capital. */
+const NEEDED: Readonly<Record<string, TextKey>> = {
+  Bow: 'levelABow',
+  Crossbow: 'levelACrossbow',
+  Dagger: 'levelADagger',
+  Quarterstaff: 'levelAQuarterstaff',
+  Spear: 'levelASpear',
+  Talisman: 'levelATalisman'
+}
+const HIS: ReadonlySet<string> = new Set(['Bow', 'Quarterstaff', 'Talisman'])
+
+/** The weapon a gem does not work without: any of its kind does, and the guide's comes in later. */
+export function neededOf(
+  { weapons, from, weaponSet }: NonNullable<GemWarnings['needs']>,
+  t: Say,
+  words: GameWords
+): string {
+  const names = weapons
+    .map((name) => (NEEDED[name] ? t(NEEDED[name]) : words.name('words', name)))
+    .join(` ${t('levelOr')} `)
+  const [only = ''] = weapons
+  const isHis = weapons.length === 1 && HIS.has(only)
+  const needs = t('levelNeeds', { names })
+  if (from === null) {
+    return needs
+  }
+  const when = weaponSet
+    ? t('levelNeedsInSet', { level: from, n: weaponSet })
+    : t('levelNeedsAt', { level: from })
+  return `${needs}. ${t(isHis ? 'levelNeedsHis' : 'levelNeedsHer')} ${when}`
+}
 /** Where a piece goes, and of which set of weapons in a build with both. */
 export function placeOf({ slot, weaponSet }: LevelingPiece, t: Say): string {
   const place = t(SLOT_NAMES[slot])

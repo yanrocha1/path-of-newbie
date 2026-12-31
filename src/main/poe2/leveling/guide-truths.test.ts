@@ -10,7 +10,15 @@ import { askedAt, levelNews } from '../../../shared/poe2/live/level-news'
 import { begunPhaseChange, nextPhaseChange } from '../../../shared/poe2/live/phase-change'
 import { parsePob2Xml } from '../build/pob-parser'
 import { fivePhases } from './five-phases.test-support'
-import { game, planOf, pointsIn, readsGame, stepsOf } from './guide-from-files.test-support'
+import {
+  buildOf,
+  game,
+  planOf,
+  pointsIn,
+  readsGame,
+  stepsOf,
+  type Skill
+} from './guide-from-files.test-support'
 import { pretendGuide } from './leveling-pretend.test-support'
 
 readsGame()
@@ -345,4 +353,64 @@ it('never holds the way with points that no level gave yet', () => {
   expect(pointsIn(plan).filter(({ state }) => state === 'later')).toMatchObject([
     { level: 87, take: 9 }
   ])
+})
+
+it('asks for the weapon of the other set when it becomes the main one, and tells what leaves', () => {
+  const [bow, dagger] = [rare('Crude Bow', 1), rare('Glass Shank', 1)]
+  const { build } = pretendGuide([
+    {
+      title: 'Level 1-41',
+      nodes: nodes(90101, 50),
+      gems: [['Contagion']],
+      pieces: { 'Weapon 1': bow, 'Weapon 1 Swap': dagger }
+    },
+    {
+      title: 'Level 42-100',
+      nodes: [...nodes(90101, 14), ...nodes(90301, 60)],
+      gems: [['Contagion']],
+      pieces: { 'Weapon 1': dagger }
+    }
+  ])
+  const weapons = pieces(planOf(build))
+  expect(weapons.map(({ base, level, leaves }) => [base, level, leaves ?? null])).toEqual([
+    ['Crude Bow', 1, null],
+    ['Glass Shank', 1, null],
+    ['Glass Shank', 42, 'Crude Bow']
+  ])
+  // Who is still in the old tree in the next act changes it first, and then the weapon.
+  const person = { taken: new Set(nodes(90101, 50)), act: 4, actNow: 4 } as const
+  const late = planOf(build, 46, doneBy(build, 46), person)
+  expect(stepsOf(late).find(({ id }) => id === late.next)).toMatchObject({ level: 42, back: 36 })
+  const marks = doneBy(build, 46)
+  const steps = { ...marks.steps, [late.next!]: true }
+  const then = planOf(build, 46, { ...marks, steps }, person)
+  expect(stepsOf(then).find(({ id }) => id === then.next)).toMatchObject({
+    kind: 'piece',
+    base: 'Glass Shank',
+    level: 42
+  })
+})
+
+it('leads with what hits in place before what hits by the way, unless the author says so', () => {
+  const guide = [
+    {
+      title: 'Level 1-100',
+      nodes: nodes(90101, 5),
+      gems: [
+        ['Whirling Blades', 'Rapid Attacks I', 'Prolonged Duration I', 'Rage I'],
+        ['Blade Vortex', 'Rapid Attacks I', 'Prolonged Duration I']
+      ]
+    }
+  ]
+  const { xml } = pretendGuide(guide)
+  // No group is the one the file was saved with.
+  const unsaid = xml.replace('mainSocketGroup="1"', 'mainSocketGroup="9"')
+  const mainOf = (text: string) => mainGemOf(parsed(unsaid.replace('<Notes>', `<Notes>${text}`)))
+  expect(mainOf('')).toBe('Blade Vortex')
+  expect(mainOf('Main skill: Whirling Blades')).toBe('Whirling Blades')
+  const skills = [guide[0]!.gems[0]!, guide[0]!.gems[1]!] as unknown as Skill[]
+  const planned = buildOf('Monk3', [{ level: 1, points: 5, skills }])
+  expect(mainGemOf(planned)).toBe('Blade Vortex')
+  const at = [...askedAt(planned, 45, withTrials(planned, game.gems)).skills.keys()]
+  expect(at[0]).toBe('Blade Vortex')
 })

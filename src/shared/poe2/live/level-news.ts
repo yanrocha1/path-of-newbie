@@ -1,6 +1,6 @@
 import type { Poe2Build, Poe2PlannedGem, Poe2SkillGroup } from '../build'
 import gemFamilies from '../build/gem-levels.json'
-import { leadOf, mainGemOf } from '../build/main-gem'
+import { leadOf, mainGemOf, saidMains } from '../build/main-gem'
 import { phaseAtLevel, phasesOf, saidSkillSet, type BuildPhase } from '../build/phases'
 import { withTrials } from './ascendancy-gems'
 
@@ -180,6 +180,7 @@ export function askedAt(
     }
   }
   const main =
+    saidMains(build, found.keys())[0] ??
     [...found.keys()].find((name) => name === mainGemOf(build)) ??
     [...found].toSorted(
       ([one, a], [other, b]) => leadOf(other) - leadOf(one) || b.supports.size - a.supports.size

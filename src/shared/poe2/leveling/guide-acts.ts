@@ -27,6 +27,7 @@ import {
   levelOf,
   newIn,
   piecesOf,
+  sameName,
   withoutWords,
   type Piece
 } from './guide-pieces'
@@ -225,9 +226,13 @@ export function guideActs(build: Poe2Build, game: GameOfGuide): BuildActs {
     )
     had.clear()
     kept.forEach(([place, names]) => had.set(place, names))
-    const nextOf = (old: Piece): Piece | undefined => came.find((one) => one.place === old.place)
-    // One that only goes to another place is still in use.
-    const isStill = (old: Piece): boolean => newIn([old], now).length === 0
+    const nextOf = (old: Piece): Piece | undefined =>
+      came.find((one) => one.place === old.place) ?? came.find((one) => sameName(one, old))
+    // One that only goes to another place is still in use, unless the plan asks for it again there.
+    const isStill = (old: Piece): boolean =>
+      newIn([old], now).length === 0 &&
+      (now.some((one) => one.place === old.place && sameName(one, old)) ||
+        !came.some((one) => sameName(one, old)))
     // A weapon of two hands leaves nothing in the other one.
     const isFreed = ({ slot, place }: Piece): boolean =>
       slot === 'offhand' && !places.has(place) && places.has(place.replace('2', '1'))

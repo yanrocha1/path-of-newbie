@@ -449,5 +449,16 @@
     "Summon Squire": { "52006": 2 },
     "Blood Reservoir": { "52703": 4 },
     "Dominate": { "65518": 2 }
+  },
+  "moves": {
+    "Escape Shot": 1,
+    "Wave of Frost": 1,
+    "Frozen Locus": 1,
+    "Wing Blast": 1,
+    "Cross Slash": 1,
+    "Sand Scour": 1,
+    "Ethereal Knives": 1,
+    "Shadow Extraction": 1,
+    "Whirling Blades": 1
   }
 }

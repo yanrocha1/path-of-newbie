@@ -113,10 +113,15 @@ export function withMark(marks: LevelingMarks, step: LevelingStep, done: boolean
     : { ...marks, steps }
 }
 
-/** The answer to whether the person took every bonus up to their level. One they said they do not have
- *  stays so. */
+/** This many levels after a bonus, who follows the campaign has it. */
+export const LEVELS_AFTER = 2
+
+/** The answer to whether the person took every bonus of the levels behind them. One they may not have
+ *  reached yet stays unknown, and one they said they do not have stays so. */
 export function withAllTaken(marks: LevelingMarks, level: number, all: boolean): LevelingMarks {
-  const due = CAMPAIGN.rewards.filter((one) => one.level !== null && one.level <= level)
+  const due = CAMPAIGN.rewards.filter(
+    (one) => one.level !== null && one.level + LEVELS_AFTER <= level
+  )
   const taken = all ? due.map(({ id }) => [bonusStep(id), true] as const) : []
   return { ...marks, steps: { ...Object.fromEntries(taken), ...marks.steps }, asked: true }
 }

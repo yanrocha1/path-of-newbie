@@ -1,10 +1,7 @@
 import { CAMPAIGN, REWARD_NODES } from './campaign-table'
-import { bonusStep, type LevelingMarks } from './leveling-saved'
+import { bonusStep, LEVELS_AFTER, type LevelingMarks } from './leveling-saved'
 import type { LevelingPerson } from './person-now'
 import { absentFor, areProven, givesPoints, type BonusesKnown } from './points-purse'
-
-/** This many levels after a bonus, who follows the campaign has it. */
-const LEVELS_AFTER = 2
 
 const spentOf = (taken: LevelingPerson['taken'], isFree: (point: number) => boolean): number =>
   [...(taken ?? [])].filter((id) => !isFree(id) && !REWARD_NODES.has(id)).length

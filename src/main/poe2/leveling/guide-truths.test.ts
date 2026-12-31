@@ -687,6 +687,29 @@ it('takes one yes for all the bonuses up to the level, and never asks again', ()
   expect(marksIn(JSON.parse(JSON.stringify(yes)))).toEqual(yes)
 })
 
+it('takes no yes for a bonus the person may not have reached yet', () => {
+  const build = oneTree()
+  const late = [
+    ['a1-pontos-2', 12],
+    ['a2-pontos-1', 21],
+    ['a2-pontos-2', 28],
+    ['a3-pontos-2', 44],
+    ['a4-pontos-1', 47]
+  ] as const
+  for (const [missing, at] of late) {
+    const yes = withAllTaken(NO_MARKS, at, true)
+    expect(yes.steps, missing).not.toHaveProperty(`bonus/${missing}`)
+    const given = CAMPAIGN.rewards
+      .filter(({ id, level }) => id !== missing && level !== null && level < at)
+      .reduce((sum, { gives }) => sum + (gives.points ?? 0), 0)
+    for (let level = at; level < at + 8; level++) {
+      // Every point they have is spent.
+      const next = nextOf(planOf(build, level, yes, withPoints(level - 1 + given)))
+      expect(next?.kind === 'points' && !next.isMaybe, `${missing} at ${level}`).toBe(false)
+    }
+  }
+})
+
 it('never has a gem or a piece of a level still to come as the next step', () => {
   const helmet = { Helmet: rare('Imperial Greathelm', 78) }
   const { build } = pretendGuide([

@@ -23,69 +23,69 @@ Como ler: **[confirmado]** = duas fontes ou mais. **[uma fonte só]** = tratar c
 
 ### Ato 1 (4 pontos, +30 Spirit, +10% frio, +20 vida)
 
-| Área (nível)         | De onde vem                                                      | O que dá                | Nó      | Situação     |
-| -------------------- | ---------------------------------------------------------------- | ----------------------- | ------- | ------------ |
-| Clearfell (2)        | Beira of the Rotten Pack                                         | +10% resistência a frio | 34570   | [confirmado] |
-| Hunting Grounds (10) | The Crowbell                                                     | Pontos                  | não tem | [confirmado] |
-| Freythorn (11)       | Altares de ritual e The King in the Mists; usar a Gembloom Skull | +30 Spirit              | 46213   | [confirmado] |
-| Ogham Farmlands (12) | Achar Una's Lute e entregar a Una                                | Pontos                  | não tem | [confirmado] |
-| Ogham Manor (15)     | Candlemass, the Living Rite                                      | +20 de vida             | 17386   | [confirmado] |
+| Área (nível) | De onde vem | O que dá | Nó | Situação |
+|---|---|---|---|---|
+| Clearfell (2) | Beira of the Rotten Pack | +10% resistência a frio | 34570 | [confirmado] |
+| Hunting Grounds (10) | The Crowbell | Pontos | não tem | [confirmado] |
+| Freythorn (11) | Altares de ritual e The King in the Mists; usar a Gembloom Skull | +30 Spirit | 46213 | [confirmado] |
+| Ogham Farmlands (12) | Achar Una's Lute e entregar a Una | Pontos | não tem | [confirmado] |
+| Ogham Manor (15) | Candlemass, the Living Rite | +20 de vida | 17386 | [confirmado] |
 
 ### Ato 2 (4 pontos, +10% raio, 1 vaga de charm)
 
-| Área (nível)              | De onde vem                                                                      | O que dá                           | Nó      | Situação     |
-| ------------------------- | -------------------------------------------------------------------------------- | ---------------------------------- | ------- | ------------ |
-| Keth (21)                 | Kabala, Constrictor Queen                                                        | Pontos                             | não tem | [confirmado] |
-| Valley of the Titans (21) | Altar com duas relíquias: Kabala (cai em Keth) e Sun Clan (cai em The Bone Pits) | +1 vaga de charm **e uma escolha** | 22820   | [confirmado] |
-| Deshar (28)               | Final Letter, entregue a Shambrin                                                | Pontos                             | não tem | [confirmado] |
-| The Spires of Deshar (30) | Santuário Sisters of Garukhan                                                    | +10% resistência a raio            | 49308   | [confirmado] |
+| Área (nível) | De onde vem | O que dá | Nó | Situação |
+|---|---|---|---|---|
+| Keth (21) | Kabala, Constrictor Queen | Pontos | não tem | [confirmado] |
+| Valley of the Titans (21) | Altar com duas relíquias: Kabala (cai em Keth) e Sun Clan (cai em The Bone Pits) | +1 vaga de charm **e uma escolha** | 22820 | [confirmado] |
+| Deshar (28) | Final Letter, entregue a Shambrin | Pontos | não tem | [confirmado] |
+| The Spires of Deshar (30) | Santuário Sisters of Garukhan | +10% resistência a raio | 49308 | [confirmado] |
 
 As relíquias caem de inimigos comuns, ao acaso. É a recompensa que mais toma tempo no ato.
 
 ### Ato 3 (4 pontos, +30 Spirit, +10% fogo)
 
-| Área (nível)               | De onde vem                                                                     | O que dá                | Nó      | Situação     |
-| -------------------------- | ------------------------------------------------------------------------------- | ----------------------- | ------- | ------------ |
-| Jungle Ruins (34)          | Mighty Silverfist                                                               | Pontos                  | não tem | [confirmado] |
-| The Venom Crypts (35)      | Corpse-snake Venom, entregue a Servi                                            | **Uma escolha**         | 52660   | [confirmado] |
-| Jiquani's Machinarium (37) | Blackjaw, the Remnant; precisa de um Small Soul Core a mais                     | +10% resistência a fogo | 49123   | [confirmado] |
-| The Azak Bog (40)          | Ignagduk, the Bog Witch; usar a Gemrot Skull                                    | +30 Spirit              | 14354   | [confirmado] |
-| Aggorat (44)               | Sacrificial Heart (cai em Utzaal ou Aggorat) no altar, com a Sacrificial Dagger | Pontos                  | não tem | [confirmado] |
+| Área (nível) | De onde vem | O que dá | Nó | Situação |
+|---|---|---|---|---|
+| Jungle Ruins (34) | Mighty Silverfist | Pontos | não tem | [confirmado] |
+| The Venom Crypts (35) | Corpse-snake Venom, entregue a Servi | **Uma escolha** | 52660 | [confirmado] |
+| Jiquani's Machinarium (37) | Blackjaw, the Remnant; precisa de um Small Soul Core a mais | +10% resistência a fogo | 49123 | [confirmado] |
+| The Azak Bog (40) | Ignagduk, the Bog Witch; usar a Gemrot Skull | +30 Spirit | 14354 | [confirmado] |
+| Aggorat (44) | Sacrificial Heart (cai em Utzaal ou Aggorat) no altar, com a Sacrificial Dagger | Pontos | não tem | [confirmado] |
 
 The Azak Bog é um beco que sai de The Matlan Waterways: fácil de passar sem ver.
 
 ### Ato 4 (4 pontos, +5% mana, 5 escolhas)
 
-| Área (nível)                | De onde vem                                                  | O que dá           | Nó      | Situação     |
-| --------------------------- | ------------------------------------------------------------ | ------------------ | ------- | ------------ |
-| Journey's End (47)          | Captain Hartlin, libertar Freya, Omniphobia, falar com Tujen | Pontos             | não tem | [confirmado] |
-| Eye of Hinekora (46)        | Prestar respeito em Navali's Rest                            | +5% de mana máxima | 9654    | [confirmado] |
-| Whakapanu Island (46)       | Great White One; levar a Shark Fin a Kaimana                 | **Uma escolha**    | 61963   | [confirmado] |
-| Abandoned Prison (46)       | Estátua Goddess of Justice, com a chave da capela            | **Uma escolha**    | 64768   | [confirmado] |
-| Halls of the Dead (47)      | Teste de Tawhoa                                              | **Uma escolha**    | 30762   | [confirmado] |
-| Halls of the Dead (47)      | Teste de Tasalio                                             | **Uma escolha**    | 61559   | [confirmado] |
-| Halls of the Dead (47)      | Teste de Ngamahu                                             | **Uma escolha**    | 7855    | [confirmado] |
-| Trial of the Ancestors (51) | Yama the White, em Halls of the Dead, e depois a prova       | Pontos             | não tem | [confirmado] |
+| Área (nível) | De onde vem | O que dá | Nó | Situação |
+|---|---|---|---|---|
+| Journey's End (47) | Captain Hartlin, libertar Freya, Omniphobia, falar com Tujen | Pontos | não tem | [confirmado] |
+| Eye of Hinekora (46) | Prestar respeito em Navali's Rest | +5% de mana máxima | 9654 | [confirmado] |
+| Whakapanu Island (46) | Great White One; levar a Shark Fin a Kaimana | **Uma escolha** | 61963 | [confirmado] |
+| Abandoned Prison (46) | Estátua Goddess of Justice, com a chave da capela | **Uma escolha** | 64768 | [confirmado] |
+| Halls of the Dead (47) | Teste de Tawhoa | **Uma escolha** | 30762 | [confirmado] |
+| Halls of the Dead (47) | Teste de Tasalio | **Uma escolha** | 61559 | [confirmado] |
+| Halls of the Dead (47) | Teste de Ngamahu | **Uma escolha** | 7855 | [confirmado] |
+| Trial of the Ancestors (51) | Yama the White, em Halls of the Dead, e depois a prova | Pontos | não tem | [confirmado] |
 
 O mapa do jogo marca Yama e a prova com os mesmos pontos. O app deve contar uma vez só.
 
 ### Ato 5 (4 pontos, +40 Spirit, +5% vida)
 
-| Área (nível)         | De onde vem                                        | O que dá           | Nó      | Situação     |
-| -------------------- | -------------------------------------------------- | ------------------ | ------- | ------------ |
-| The Cisterns (55)    | Limpar os ninhos da Waterwheel e voltar a Elwynian | +5% de vida máxima | 48343   | [confirmado] |
-| The Grand Arena (56) | Thrax; entregar Veronica a Cedrus ou Elwynian      | Pontos             | não tem | [confirmado] |
-| Blighted Crypt (58)  | Blighted Revulsion; usar a Gemcrust Skull          | +40 Spirit         | 55625   | [confirmado] |
-| Den of Pleasure (59) | Armando, the Showman                               | Pontos             | não tem | [confirmado] |
+| Área (nível) | De onde vem | O que dá | Nó | Situação |
+|---|---|---|---|---|
+| The Cisterns (55) | Limpar os ninhos da Waterwheel e voltar a Elwynian | +5% de vida máxima | 48343 | [confirmado] |
+| The Grand Arena (56) | Thrax; entregar Veronica a Cedrus ou Elwynian | Pontos | não tem | [confirmado] |
+| Blighted Crypt (58) | Blighted Revulsion; usar a Gemcrust Skull | +40 Spirit | 55625 | [confirmado] |
+| Den of Pleasure (59) | Armando, the Showman | Pontos | não tem | [confirmado] |
 
 A história nunca manda ir à Blighted Crypt, que sai de The Hallowed Tombs. É o maior Spirit da campanha e o mais fácil de perder de vista.
 
 ### Ato 6 (4 pontos)
 
-| Área (nível)             | De onde vem                                                 | O que dá | Nó      | Situação                              |
-| ------------------------ | ----------------------------------------------------------- | -------- | ------- | ------------------------------------- |
-| Oriana's Dream (63)      | Oriana, the Fractured; o livro pode demorar uns 30 segundos | Pontos   | não tem | [confirmado]                          |
-| The Ziggurat Refuge (65) | Falar com Doryani depois de The Beast                       | Pontos   | não tem | Pontos [confirmado]; lugar em disputa |
+| Área (nível) | De onde vem | O que dá | Nó | Situação |
+|---|---|---|---|---|
+| Oriana's Dream (63) | Oriana, the Fractured; o livro pode demorar uns 30 segundos | Pontos | não tem | [confirmado] |
+| The Ziggurat Refuge (65) | Falar com Doryani depois de The Beast | Pontos | não tem | Pontos [confirmado]; lugar em disputa |
 
 Quatro fontes dizem Doryani. Output Lag e MetaBot dizem que o livro cai de The Beast. Texto seguro para o app: "confira a bolsa e fale com Doryani".
 
@@ -93,31 +93,31 @@ Quatro fontes dizem Doryani. Output Lag e MetaBot dizem que o livro cai de The B
 
 A coluna "costuma servir para" é **sugestão minha**, a partir do efeito. Precisa do olhar do Aguiar.
 
-| Onde             | Opção (número no PoB)                                                                                             | Costuma servir para                                         |
-| ---------------- | ----------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------- |
-| Ato 2, relíquias | 30% mais cargas de charm (59392)                                                                                  | Quase todos                                                 |
-|                  | 30% mais duração do charm (53229)                                                                                 | Quem usa charm com efeito que vale alongar                  |
-| Ato 3, veneno    | 25% de limiar de atordoamento (51539)                                                                             | Corpo a corpo, quem é interrompido                          |
-|                  | 30% de limiar de efeitos elementais (1322)                                                                        | Quem é congelado ou eletrizado com frequência               |
-|                  | 25% de regeneração de mana (23584)                                                                                | Conjurador sem mana                                         |
-| Ato 4, Kaimana   | 30% mais armadura, evasão e escudo (53541)                                                                        | Quem junta muito de um tipo só                              |
-|                  | 15% da armadura vale contra elementos, deflexão igual a 12% da evasão, recarga do escudo começa 12% antes (28333) | Muita armadura, ou defesa misturada; medir as duas no motor |
-| Ato 4, estátua   | Frasco de vida recupera 30% mais (37114)                                                                          | Quase todos                                                 |
-|                  | Frasco de mana recupera 30% mais (57480)                                                                          | Quem vive de mana ou não usa vida                           |
-| Ato 4, Tawhoa    | +5 Destreza (27836) ou +5% raio (24890)                                                                           | Resistência; atributo só se faltar para gema ou peça        |
-| Ato 4, Tasalio   | +5 Inteligência (29191) ou +5% frio (37405)                                                                       | Igual                                                       |
-| Ato 4, Ngamahu   | +5 Força (28411) ou +5% fogo (47471)                                                                              | Igual                                                       |
+| Onde | Opção (número no PoB) | Costuma servir para |
+|---|---|---|
+| Ato 2, relíquias | 30% mais cargas de charm (59392) | Quase todos |
+| | 30% mais duração do charm (53229) | Quem usa charm com efeito que vale alongar |
+| Ato 3, veneno | 25% de limiar de atordoamento (51539) | Corpo a corpo, quem é interrompido |
+| | 30% de limiar de efeitos elementais (1322) | Quem é congelado ou eletrizado com frequência |
+| | 25% de regeneração de mana (23584) | Conjurador sem mana |
+| Ato 4, Kaimana | 30% mais armadura, evasão e escudo (53541) | Quem junta muito de um tipo só |
+| | 15% da armadura vale contra elementos, deflexão igual a 12% da evasão, recarga do escudo começa 12% antes (28333) | Muita armadura, ou defesa misturada; medir as duas no motor |
+| Ato 4, estátua | Frasco de vida recupera 30% mais (37114) | Quase todos |
+| | Frasco de mana recupera 30% mais (57480) | Quem vive de mana ou não usa vida |
+| Ato 4, Tawhoa | +5 Destreza (27836) ou +5% raio (24890) | Resistência; atributo só se faltar para gema ou peça |
+| Ato 4, Tasalio | +5 Inteligência (29191) ou +5% frio (37405) | Igual |
+| Ato 4, Ngamahu | +5 Força (28411) ou +5% fogo (47471) | Igual |
 
 A vaga de charm vem junto com a primeira escolha, seja qual for a opção. A do altar e a da estátua também podem ser trocadas no próprio lugar.
 
 ### Provações de Ascendência
 
-| Pontos | Onde                                                         | O que precisa                                                   | Se falhar     | Situação     |
-| ------ | ------------------------------------------------------------ | --------------------------------------------------------------- | ------------- | ------------ |
-| 1 e 2  | Trial of the Sekhemas, Ato 2 (nível 22), 1 andar             | Balbala's Barya, de Balbala em Traitor's Passage                | A chave volta | [confirmado] |
-| 3 e 4  | Trial of Chaos, Ato 3 (nível 38), 4 salas                    | Chimeral Inscribed Ultimatum, de Xyclucian em Chimeral Wetlands | A chave volta | [confirmado] |
-| 5 e 6  | Sekhemas com 3 andares ou Chaos com 10 salas                 | Barya nível 60+ ou Ultimatum nível 65+                          | Perde a chave | [confirmado] |
-| 7 e 8  | Sekhemas com 4 andares e Zarokh, ou The Trialmaster no Chaos | Barya nível 75+ ou Ultimatum 65+ com três fragmentos            | Perde a chave | [confirmado] |
+| Pontos | Onde | O que precisa | Se falhar | Situação |
+|---|---|---|---|---|
+| 1 e 2 | Trial of the Sekhemas, Ato 2 (nível 22), 1 andar | Balbala's Barya, de Balbala em Traitor's Passage | A chave volta | [confirmado] |
+| 3 e 4 | Trial of Chaos, Ato 3 (nível 38), 4 salas | Chimeral Inscribed Ultimatum, de Xyclucian em Chimeral Wetlands | A chave volta | [confirmado] |
+| 5 e 6 | Sekhemas com 3 andares ou Chaos com 10 salas | Barya nível 60+ ou Ultimatum nível 65+ | Perde a chave | [confirmado] |
+| 7 e 8 | Sekhemas com 4 andares e Zarokh, ou The Trialmaster no Chaos | Barya nível 75+ ou Ultimatum 65+ com três fragmentos | Perde a chave | [confirmado] |
 
 - Na primeira prova, o que acaba é a **Honra**, não a vida. Na 1.0, dano no Ward também tira Honra.
 - Quem fizer a prova do Ato 3 sem ter feito a do Ato 2 ganha os pontos 1 e 2, não os 3 e 4.
@@ -127,37 +127,37 @@ A vaga de charm vem junto com a primeira escolha, seja qual for a opção. A do 
 
 Base: tabela de missões do poe2db, comparada com o PoExile.
 
-| Ato | O que vem                                                                                                                                              |
-| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| 1   | 2 gemas de habilidade nível 1 no começo e 1 de nível 5 (The Trail of Corruption); 4 ou mais de suporte; charm de resistência à escolha; runa à escolha |
-| 2   | Habilidade nível 5 (Earning Passage) e 7 (The Trail of Corruption); 3 de suporte; 1 de Spirit na primeira vitória sobre Rattlecage                     |
-| 3   | Habilidade nível 11 e Artificer's Orb (The Molten Vault); outro Artificer's Orb com o veneno; charm; Lesser Jeweller's Orb em Sandswept Marsh          |
-| 4   | Habilidade nível 12 (várias ilhas) e 13 (Dark Mists); anel de resistência e amuleto à escolha; Lesser Jeweller's Orb em Kedge Bay [uma fonte só]       |
-| 5   | Habilidade nível 14 (The Blighted)                                                                                                                     |
+| Ato | O que vem |
+|---|---|
+| 1 | 2 gemas de habilidade nível 1 no começo e 1 de nível 5 (The Trail of Corruption); 4 ou mais de suporte; charm de resistência à escolha; runa à escolha |
+| 2 | Habilidade nível 5 (Earning Passage) e 7 (The Trail of Corruption); 3 de suporte; 1 de Spirit na primeira vitória sobre Rattlecage |
+| 3 | Habilidade nível 11 e Artificer's Orb (The Molten Vault); outro Artificer's Orb com o veneno; charm; Lesser Jeweller's Orb em Sandswept Marsh |
+| 4 | Habilidade nível 12 (várias ilhas) e 13 (Dark Mists); anel de resistência e amuleto à escolha; Lesser Jeweller's Orb em Kedge Bay [uma fonte só] |
+| 5 | Habilidade nível 14 (The Blighted) |
 
 Níveis das gemas de Spirit que caem com a caveira: 4 no Ato 1 e 10 no Ato 3 [uma fonte só].
 
 ### Quem destrava vendedor ou bancada
 
-| Ato | O que destrava                                                                  | Como                                                                                | Situação       |
-| --- | ------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- | -------------- |
-| 1   | Bancada de desmontar itens                                                      | Devolver os Smithing Tools a Renly                                                  | [confirmado]   |
-| 1   | Identificar de graça, devolver pontos por ouro, transformar gema usada em bruta | Libertar The Hooded One                                                             | [confirmado]   |
-| 2   | Vendedora de apostas                                                            | Libertar Risu em Mawdun Mine                                                        | [confirmado]   |
-| 2   | Criação com ossos (desecration)                                                 | Lightless Passage até The Well of Souls                                             | [uma fonte só] |
-| 3   | Bancada que junta três itens em um                                              | Mektul, em The Molten Vault (uns 4 minutos de prazo), e entregar o martelo a Oswald | [confirmado]   |
-| 4   | Câmbio de moedas e esconderijo                                                  | Ange, em Kingsmarch                                                                 | [uma fonte só] |
+| Ato | O que destrava | Como | Situação |
+|---|---|---|---|
+| 1 | Bancada de desmontar itens | Devolver os Smithing Tools a Renly | [confirmado] |
+| 1 | Identificar de graça, devolver pontos por ouro, transformar gema usada em bruta | Libertar The Hooded One | [confirmado] |
+| 2 | Vendedora de apostas | Libertar Risu em Mawdun Mine | [confirmado] |
+| 2 | Criação com ossos (desecration) | Lightless Passage até The Well of Souls | [uma fonte só] |
+| 3 | Bancada que junta três itens em um | Mektul, em The Molten Vault (uns 4 minutos de prazo), e entregar o martelo a Oswald | [confirmado] |
+| 4 | Câmbio de moedas e esconderijo | Ange, em Kingsmarch | [uma fonte só] |
 
 ### No endgame (não é campanha)
 
 Vêm de encontros de Expedition nos mapas. [confirmado]
 
-| Item          | O que dá                                 | Nó      |
-| ------------- | ---------------------------------------- | ------- |
+| Item | O que dá | Nó |
+|---|---|---|
 | Olroth's Boon | +1 ponto de conjunto de armas (total 25) | não tem |
-| Vorana's Boon | +5% em fogo, frio e raio                 | 44745   |
-| Uhtred's Boon | +10 Spirit                               | 7753    |
-| Medved's Boon | +5% de vida e de mana                    | 57906   |
+| Vorana's Boon | +5% em fogo, frio e raio | 44745 |
+| Uhtred's Boon | +10 Spirit | 7753 |
+| Medved's Boon | +5% de vida e de mana | 57906 |
 
 ### Não contar
 
@@ -169,15 +169,15 @@ Vêm de encontros de Expedition nos mapas. [confirmado]
 
 ## 2. Ato por ato: números e conselhos
 
-| Ato   | Nível das áreas | Entrar com | Sair com | Perda de resistência | Meta nas três resistências                            |
-| ----- | --------------- | ---------- | -------- | -------------------- | ----------------------------------------------------- |
-| 1     | 1 a 15          | 1          | 14 a 16  | 0                    | Nenhuma; guardar o que aparecer                       |
-| 2     | 16 a 31         | 14 a 16    | 30 a 32  | −10%                 | Nada negativo; mirar 30%                              |
-| 3     | 33 a 45         | 30 a 32    | 44 a 46  | −20%                 | 50% antes do último chefe                             |
-| 4     | 46 a 53         | 44 a 46    | 52 a 54  | −30%                 | 50% a 60%                                             |
-| 5     | 54 a 60         | 52 a 54    | 59 a 61  | −40%, e −50% no fim  | 60% ou mais; raio e fogo perto de 75% no último chefe |
-| 6     | 61 a 64         | 59 a 61    | 64 a 65  | −50%                 | 75% se der                                            |
-| Mapas | 65+             | 65         |          | −60%                 | 75%                                                   |
+| Ato | Nível das áreas | Entrar com | Sair com | Perda de resistência | Meta nas três resistências |
+|---|---|---|---|---|---|
+| 1 | 1 a 15 | 1 | 14 a 16 | 0 | Nenhuma; guardar o que aparecer |
+| 2 | 16 a 31 | 14 a 16 | 30 a 32 | −10% | Nada negativo; mirar 30% |
+| 3 | 33 a 45 | 30 a 32 | 44 a 46 | −20% | 50% antes do último chefe |
+| 4 | 46 a 53 | 44 a 46 | 52 a 54 | −30% | 50% a 60% |
+| 5 | 54 a 60 | 52 a 54 | 59 a 61 | −40%, e −50% no fim | 60% ou mais; raio e fogo perto de 75% no último chefe |
+| 6 | 61 a 64 | 59 a 61 | 64 a 65 | −50% | 75% se der |
+| Mapas | 65+ | 65 | | −60% | 75% |
 
 - **A perda segue o nível da área, não o da pessoa.** Degraus: 16, 33, 45, 54, 60 e 65. O degrau exato em 45 é de uma fonte só; os valores por ato são [confirmado]. Caos não sofre perda.
 - **As metas são uma média dos guias**, que não concordam entre si. Output Lag pede 75% já antes do Ato 5; outro guia de Lich pede 50% nos Atos 3 e 4 e 65% no fim.
@@ -185,16 +185,16 @@ Vêm de encontros de Expedition nos mapas. [confirmado]
 
 ### Frascos, botas e anéis
 
-| Nível | Frasco novo  | Vida / mana |
-| ----- | ------------ | ----------- |
-| 4     | Medium       | 90 / 70     |
-| 10    | Greater      | 150 / 90    |
-| 16    | Grand        | 260 / 110   |
-| 23    | Giant        | 340 / 165   |
-| 30    | Colossal     | 450 / 165   |
-| 40    | Gargantuan   | 710 / 185   |
-| 50    | Transcendent | 840 / 285   |
-| 60    | Ultimate     | 920 / 310   |
+| Nível | Frasco novo | Vida / mana |
+|---|---|---|
+| 4 | Medium | 90 / 70 |
+| 10 | Greater | 150 / 90 |
+| 16 | Grand | 260 / 110 |
+| 23 | Giant | 340 / 165 |
+| 30 | Colossal | 450 / 165 |
+| 40 | Gargantuan | 710 / 185 |
+| 50 | Transcendent | 840 / 285 |
+| 60 | Ultimate | 920 / 310 |
 
 - Trocas que mais pesam: níveis 10, 16 e 40.
 - Velocidade máxima nas botas pelo nível do item: 10% no 1, 15% no 16, 20% no 33, 25% no 46, 30% no 65, 35% no 82.
@@ -207,7 +207,6 @@ O estoque muda a cada nível da pessoa. As visitas que valem são perto dos nív
 ### Conselhos por ato
 
 **Ato 1**
-
 1. Pôr a melhor gema bruta sempre na habilidade principal.
 2. Trocar a arma a cada poucos níveis: na campanha, ela pesa mais que o resto.
 3. Bota com velocidade vale mais que bota com defesa.
@@ -215,14 +214,12 @@ O estoque muda a cada nível da pessoa. As visitas que valem são perto dos nív
 5. Guardar anéis de resistência para o Ato 2.
 
 **Ato 2**
-
 1. Fazer a primeira ascensão assim que a chave aparecer; se estiver difícil, subir um ou dois níveis e voltar.
 2. Trocar arma e frascos por volta do 16.
 3. A segunda metade do ato é onde muita gente fica para trás: rever arma e resistência antes de Deshar.
 4. Não sair sem a vaga de charm.
 
 **Ato 3**
-
 1. Comprar bota de 20% por volta do 33.
 2. Não passar reto por The Azak Bog.
 3. Fazer o ritual de Aggorat antes de The Black Chambers.
@@ -230,21 +227,18 @@ O estoque muda a cada nível da pessoa. As visitas que valem são perto dos nív
 5. Fazer a segunda ascensão.
 
 **Ato 4**
-
 1. As ilhas podem ser feitas em outra ordem: começar pela que combina com a resistência que se tem.
 2. Usar os três testes para cobrir a menor resistência.
 3. Trocar arma e bota por volta do 46.
 4. Trocar o frasco no 50.
 
 **Ato 5**
-
 1. Entrar na Blighted Crypt por conta própria: são 40 de Spirit.
 2. Rever as resistências no nível 60 da área, quando a perda sobe.
 3. Priorizar raio, depois fogo, para o último chefe.
 4. Trocar o frasco no 60.
 
 **Ato 6**
-
 1. Escolher a ordem dos três sonhos pela resistência mais alta.
 2. Esperar o livro de Oriana cair.
 3. Guardar ouro e peças com resistência: os mapas tiram mais 10%.
@@ -266,18 +260,18 @@ O estoque muda a cada nível da pessoa. As visitas que valem são perto dos nív
 
 Caminhos relativos a o projeto, versão `b99d5eb05`.
 
-| A IA precisa dizer                | De onde sai hoje                                                                      | O que falta                                                             |
-| --------------------------------- | ------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
-| Quais gemas em cada faixa         | Arquivo da build por fases: `src/shared/poe2/build/phases.ts` e `planner-plan.ts`     | Quando o guia só tem a fase final, montar as anteriores                 |
-| O que muda de uma fase para outra | `src/shared/poe2/live/phase-change.ts` já diz gemas, peças e pontos que entram e saem | Ligar a mudança ao ato                                                  |
-| Nível de cada gema bruta          | `src/shared/poe2/build/gem-levels.json`                                               | Nada; a tabela foi conferida e está no JSON                             |
-| Momento de cada suporte           | Famílias I, II e III em `gem-levels.json`; `Tier` em `Data/Gems.lua` do motor         | **O nível em que cada degrau começa a cair não está em nenhum arquivo** |
-| Quantos suportes cabem            | Fixo: começa com 2; Jeweller's Orb Lesser, Greater e Perfect abrem o 3º, o 4º e o 5º  | Dizer em qual habilidade gastar                                         |
-| Quando trocar a arma              | Nível exigido em `Data/Bases/*.lua` do motor                                          | Escolher as trocas que importam                                         |
-| O que procurar na peça            | `Data/ModItem.lua` do motor, com o nível de cada degrau                               | Uma ordem de prioridade por peça e faixa                                |
-| Se a troca melhora                | Motor do Path of Building, pela ferramenta `try_changes`                              | Usar a perda certa do ato                                               |
-| Pontos da árvore em cada nível    | Fases, ou `new_build`                                                                 | Juntar com os pontos da campanha                                        |
-| Spirit em cada momento            | 0, 30, 60 e 100 pelas recompensas                                                     | Conferir se as auras da build cabem em cada passo                       |
+| A IA precisa dizer | De onde sai hoje | O que falta |
+|---|---|---|
+| Quais gemas em cada faixa | Arquivo da build por fases: `src/shared/poe2/build/phases.ts` e `planner-plan.ts` | Quando o guia só tem a fase final, montar as anteriores |
+| O que muda de uma fase para outra | `src/shared/poe2/live/phase-change.ts` já diz gemas, peças e pontos que entram e saem | Ligar a mudança ao ato |
+| Nível de cada gema bruta | `src/shared/poe2/build/gem-levels.json` | Nada; a tabela foi conferida e está no JSON |
+| Momento de cada suporte | Famílias I, II e III em `gem-levels.json`; `Tier` em `Data/Gems.lua` do motor | **O nível em que cada degrau começa a cair não está em nenhum arquivo** |
+| Quantos suportes cabem | Fixo: começa com 2; Jeweller's Orb Lesser, Greater e Perfect abrem o 3º, o 4º e o 5º | Dizer em qual habilidade gastar |
+| Quando trocar a arma | Nível exigido em `Data/Bases/*.lua` do motor | Escolher as trocas que importam |
+| O que procurar na peça | `Data/ModItem.lua` do motor, com o nível de cada degrau | Uma ordem de prioridade por peça e faixa |
+| Se a troca melhora | Motor do Path of Building, pela ferramenta `try_changes` | Usar a perda certa do ato |
+| Pontos da árvore em cada nível | Fases, ou `new_build` | Juntar com os pontos da campanha |
+| Spirit em cada momento | 0, 30, 60 e 100 pelas recompensas | Conferir se as auras da build cabem em cada passo |
 
 **Gema por nível da pessoa:** 1 no 1, 2 no 3, 3 no 6, 4 no 10, 5 no 14, 6 no 18, 7 no 22, 8 no 26, 9 no 31, 10 no 36, 11 no 41, 12 no 46, 13 no 52, 14 no 58, 15 no 64.
 
@@ -299,16 +293,16 @@ O jogo escreve uma linha a cada área gerada:
 
 `Generating level <nível> area "<código>" with seed <número>`
 
-| Código                | Significa                             |
-| --------------------- | ------------------------------------- |
-| `G1_` a `G6_`         | O número é o ato                      |
-| `G1_town` e parecidos | Cidade do ato                         |
-| `G2_13` e `Sanctum_`  | Trial of the Sekhemas                 |
-| `G3_10`               | Trial of Chaos                        |
-| `G_Endgame_Town`      | **Campanha terminada**                |
-| `Map`                 | Mapas                                 |
-| `Hideout`             | Esconderijo; sempre nível 65, ignorar |
-| `Abyss_`              | Área lateral; ignorar para o ato      |
+| Código | Significa |
+|---|---|
+| `G1_` a `G6_` | O número é o ato |
+| `G1_town` e parecidos | Cidade do ato |
+| `G2_13` e `Sanctum_` | Trial of the Sekhemas |
+| `G3_10` | Trial of Chaos |
+| `G_Endgame_Town` | **Campanha terminada** |
+| `Map` | Mapas |
+| `Hideout` | Esconderijo; sempre nível 65, ignorar |
+| `Abyss_` | Área lateral; ignorar para o ato |
 
 - **O código é igual em qualquer idioma**; o nome da área, não. Usar o código.
 - **Usar o nível da linha, não o da tabela.** Em áreas dos Atos 2 e 4 o nível gerado sai maior.
@@ -352,21 +346,21 @@ No JSON, `semSpoiler` traz só o bônus. Área, chefe e modo de pegar ficam dent
 
 Lidos: duas páginas de guia, uma de Lich e uma de assassina, que não estão neste repositório.
 
-| O que há nos guias                                             | No app                                  |
-| -------------------------------------------------------------- | --------------------------------------- |
-| Etapas por ato com lista de tarefas e progresso                | Não tem                                 |
+| O que há nos guias | No app |
+|---|---|
+| Etapas por ato com lista de tarefas e progresso | Não tem |
 | Gemas por etapa com o porquê, marcadas como nova, mudou ou sai | Tem a mudança entre fases, sem o porquê |
-| "Quando trocar a arma e onde usar Jeweller's Orb"              | Não tem                                 |
-| O que procurar em cada peça, por faixa                         | Parcial, nas compras                    |
-| Meta de resistência por ato                                    | Só a final                              |
-| Quanto Spirit há e o que cabe em cada momento                  | Não tem                                 |
-| Atributos necessários por faixa                                | Parcial                                 |
-| Frascos e charms por faixa, charm por perigo                   | Não tem                                 |
-| **Como jogar**: o que apertar em grupos e em chefes            | Não tem                                 |
-| Plano de troca de build com custo em ouro e ordem dos pontos   | Parcial                                 |
-| "Morrendo?" e "Sem dano?" em lista curta                       | Parcial, na revisão e no aviso de morte |
-| Glossário                                                      | Não tem                                 |
-| Spoiler desligado mostra ato e bônus                           | Só em volta do Atlas                    |
+| "Quando trocar a arma e onde usar Jeweller's Orb" | Não tem |
+| O que procurar em cada peça, por faixa | Parcial, nas compras |
+| Meta de resistência por ato | Só a final |
+| Quanto Spirit há e o que cabe em cada momento | Não tem |
+| Atributos necessários por faixa | Parcial |
+| Frascos e charms por faixa, charm por perigo | Não tem |
+| **Como jogar**: o que apertar em grupos e em chefes | Não tem |
+| Plano de troca de build com custo em ouro e ordem dos pontos | Parcial |
+| "Morrendo?" e "Sem dano?" em lista curta | Parcial, na revisão e no aviso de morte |
+| Glossário | Não tem |
+| Spoiler desligado mostra ato e bônus | Só em volta do Atlas |
 
 Dois pontos para copiar primeiro: **a etapa com lista de tarefas** e **como jogar a build**. O arquivo `data.js` da Assassina já tem quase o formato que a IA teria de preencher: metas, gemas com motivo, armas com nível, frascos, charms e árvore por etapa.
 

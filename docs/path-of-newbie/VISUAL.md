@@ -293,9 +293,9 @@ Jogando, Leveling, Build, Árvore e O que melhorar; o app abre na Jogando. Quand
 - O nível de cada ato é aproximado e a tela diz: "mais ou menos" no ato e "Perto do" quando só o nível diz em que ato a pessoa está. O passo que só depende do nível deixa de ser o próximo quando fica mais de três níveis para trás; o bônus espera.
 - A troca de habilidade sai das gemas da fase inteira. A principal fica até a nova poder ser usada ("Até lá, siga com"), e na dúvida a tela não diz troca (`leveling/guide-skills.ts`).
 - Troca de fase só manda devolver o ponto que a fase deixa de usar. O que segue na build e muda de conjunto de armas é dito à parte, sem "devolver" (`leveling/guide-points.ts`).
-- Com os pontos lidos do jogo, cada passo da árvore pede só o que falta, e o aviso de troca de fase também (`leveling/points-left.ts`). A árvore em que a pessoa está sai da fase do nível dela, ou da próxima quando ela já tem pontos que só a próxima usa. Devolver e pegar ficam no mesmo passo, e o plano nunca pede ponto que o nível ainda não deu.
+- Com os pontos lidos do jogo, cada passo da árvore pede só o que falta, e o aviso de troca de fase também (`leveling/points-left.ts`).
 - A peça de uma fase vale até a próxima começar. Numa build com dois conjuntos de armas, cada arma diz de qual é.
-- Embaixo da gema aparece o que falta para ela funcionar: a ascensão que a dá, a arma que ainda não chegou e o Spirit que a campanha ainda não deu (`leveling/gem-warnings.ts`). Qualquer arma do tipo serve: o nível é o da arma do guia, e o texto diz isso. O Spirit é o mínimo que a build pede, com o que os pontos e as peças do guia mudam na reserva (`leveling/spirit-kept.ts`). Sai uma vez por nível, pela soma. Com uma linha que o app não sabe contar, não avisa.
+- Embaixo da gema aparece o que falta para ela funcionar: a ascensão que a dá, a arma que ainda não chegou e o Spirit que a campanha ainda não deu (`leveling/gem-warnings.ts`). O Spirit é o mínimo que a build pede, somado às peças do guia.
 - O leveling da IA nunca é apagado. O mesmo botão de texto vai para o do app e volta.
 
 ![Leveling, com a foto aprovada à esquerda](visual/telas/leveling-1440.webp)

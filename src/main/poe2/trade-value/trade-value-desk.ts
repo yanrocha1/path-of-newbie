@@ -116,8 +116,8 @@ export function createTradeValueDesk(
         ? nothing(of)
         : keep(keyOf(of), { is: 'no-price', search: of.query }, keepMs(of))
     }
-    const how = second ? next?.how : undefined
-    const lacks = whyUnsure(of, range, outside.inExalted, how, second?.total)
+    const isOnlyOne = next?.how === 'own' && second?.total === 0
+    const lacks = whyUnsure(of, range, outside.inExalted, isOnlyOne)
     if (lacks) {
       // Without the second search it is asked again sooner.
       return keep(

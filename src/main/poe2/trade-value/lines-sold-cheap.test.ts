@@ -288,3 +288,12 @@ it('a line that is not understood still leaves the value open', async () => {
   expect(worth.atLeast).toBe(true)
   expect(worth.lacks).toContainEqual({ is: 'line', text: strange })
 })
+
+it('does not say a floor of next to nothing of one with another line that makes it', async () => {
+  const [thing, rare] = RARES[3]
+  const { worth } = await copied(
+    textOf(thing, [rare, 'Minions have 29% increased maximum Life']),
+    withRare(thing, rare, 1)
+  )
+  expect(worth?.is).toBe('unsure')
+})

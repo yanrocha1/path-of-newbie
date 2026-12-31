@@ -26,11 +26,7 @@ describe('the options of the masters', () => {
         'Ancient Inscriptions',
         '8% increased effect of Explicit Modifiers on Tablets for each type of Tablet affecting Map area'
       ],
-      [
-        4,
-        'Patient Battue',
-        '5% chance 3 additional Rare Monsters are replaced by a random Map Boss'
-      ],
+      [4, 'Patient Battue', '25% chance 1 Rare Monster is replaced by a random Map Boss'],
       [1, 'Stitch the Flesh', 'Your Maps have an additional Revival, up to 6'],
       [
         1,

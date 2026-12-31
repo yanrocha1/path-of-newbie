@@ -11,7 +11,7 @@ export const ptMasters = {
   mastersHas: 'Já peguei',
   mastersTakeOut: 'Desmarcar',
   mastersMarkOf: 'Já peguei {name}',
-  mastersFar: 'A linha {n} abre mais à frente, nas missões deste mestre.',
+  mastersFar: 'A linha {n} pode abrir mais à frente, nas missões deste mestre.',
   mastersSameRow: 'Se o jogo só deixar uma da linha {n}, a próxima é {name}.',
   mastersSameRowLast: 'Se o jogo só deixar uma da linha {n}, a lista acaba aqui.',
   mastersRefused: 'O jogo não deixou',

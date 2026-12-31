@@ -53,7 +53,10 @@
         {
           "row": 4,
           "name": "Patient Battue",
-          "stats": [["map_3_rare_monster_replaced_by_random_map_boss_chance_%", 5]]
+          "stats": [
+            ["map_1_rare_monster_replaced_by_random_map_boss_chance_%", 25],
+            ["map_3_rare_monster_replaced_by_random_map_boss_chance_%", 5]
+          ]
         },
         {
           "row": 4,

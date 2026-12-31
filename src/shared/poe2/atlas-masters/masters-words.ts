@@ -21,8 +21,8 @@ export const MASTER_LINE: Readonly<Record<MasterId, InTwo>> = {
 /** By the id of the option: why it is among the four. */
 export const OPTION_WHY: Readonly<Record<number, InTwo>> = {
   101: {
-    pt: 'Chefe poderoso solta Pedra-guia um nível acima.',
-    en: 'A powerful boss drops a Waystone one tier higher.'
+    pt: 'Às vezes o chefe fica poderoso, e esse costuma soltar Pedra-guia melhor.',
+    en: 'Sometimes the boss is a powerful one, which often drops a better Waystone.'
   },
   102: {
     pt: 'Mais monstros raros no mapa, e mais fortes.',
@@ -33,8 +33,8 @@ export const OPTION_WHY: Readonly<Record<number, InTwo>> = {
     en: 'Strengthens Tablets. Good with three different types.'
   },
   110: {
-    pt: 'Troca monstros raros por um chefe. Perigosa com build fraca.',
-    en: 'Trades rare monsters for a boss. Dangerous for a weak build.'
+    pt: 'Pode trocar monstro raro por chefe. Perigosa com build fraca.',
+    en: 'May trade a rare monster for a boss. Dangerous for a weak build.'
   },
   201: {
     pt: 'Uma vida a mais no mapa.',
@@ -53,8 +53,8 @@ export const OPTION_WHY: Readonly<Record<number, InTwo>> = {
     en: 'Monsters one level higher.'
   },
   302: {
-    pt: 'Um item único a mais, sem deixar o mapa mais difícil.',
-    en: 'One more unique item, and the map gets no harder.'
+    pt: 'Chefe poderoso solta um item único a mais.',
+    en: 'A powerful boss drops one more unique item.'
   },
   307: {
     pt: 'Fortalece as Tábuas, na sorte. Melhor com três iguais.',

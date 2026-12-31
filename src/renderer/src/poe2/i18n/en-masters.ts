@@ -11,7 +11,7 @@ export const enMasters = {
   mastersHas: 'I have it',
   mastersTakeOut: 'Unmark',
   mastersMarkOf: 'I have {name}',
-  mastersFar: 'Row {n} opens later, in the missions of this master.',
+  mastersFar: 'Row {n} may open later, in the missions of this master.',
   mastersSameRow: 'If the game takes only one of row {n}, the next is {name}.',
   mastersSameRowLast: 'If the game takes only one of row {n}, the list ends here.',
   mastersRefused: 'The game did not let me',

@@ -218,11 +218,19 @@
           "effects": {
             "en": [
               {
+                "text": "25% chance 1 Rare Monster is replaced by a random Map Boss",
+                "safe": true
+              },
+              {
                 "text": "5% chance 3 additional Rare Monsters are replaced by a random Map Boss",
                 "safe": true
               }
             ],
             "pt": [
+              {
+                "text": "25% de chance de 1 monstro raro ser substituído por um chefe de mapa aleatório",
+                "safe": true
+              },
               {
                 "text": "5% de chance de 3 monstros raros adicionais serem substituídos por um chefe de mapa aleatório",
                 "safe": true

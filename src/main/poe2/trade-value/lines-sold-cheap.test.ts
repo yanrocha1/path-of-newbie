@@ -126,6 +126,20 @@ it.each([
   expect(low).toBeGreaterThanOrEqual(20)
 })
 
+it.each([RARES[0], RARES[3]])(
+  '%o with %s and two more that pay is not told by those with the rare line alone',
+  async (thing, rare) => {
+    const best = thing === AMULET ? '+48 to Spirit' : '31% increased Rarity of Items found'
+    const { searches, low } = await valueOf(textOf(thing, [rare, best, BESIDE[0]]), [
+      ...Array.from({ length: 10 }, () => sells(thing, 5, [rare, ...JUNK])),
+      ...[55, 56, 57, 58, 59].map((chaos) => sells(thing, chaos, [rare, best, ...JUNK])),
+      ...[55, 56, 57, 58, 59].map((chaos) => sells(thing, chaos, [rare, BESIDE[0], ...JUNK]))
+    ])
+    expect(searches).toBe(2)
+    expect(low).toBeGreaterThanOrEqual(55)
+  }
+)
+
 it('spends no search on the floor when enough equals came', async () => {
   const [thing, rare] = RARES[1]
   const lines = [rare, ...BESIDE]

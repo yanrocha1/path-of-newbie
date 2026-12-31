@@ -306,7 +306,11 @@ export function valueSearch(item: ItemLines, stats: TradeStats): ValueSearch | n
       : pieceQuery(item, stats, step)
   const usual = search('usual')
   const wider = search('wider').query
-  const rare = rareLineSearch(item, usual.like ?? [], wider, stats)
+  // No search can ask for what the site has no name for, so there it is as if it was not in the item.
+  const said = usual.like?.filter(
+    ({ says = [] }) => !says.some((one) => usual.unsaid?.includes(one))
+  )
+  const rare = rareLineSearch(item, said ?? [], wider, stats)
   const looser = SEARCHED_UNWORN.includes(item.itemClass)
     ? { looser: baseQuery(item, stats), isLooserOfBase: true as const }
     : { looser: search('looser').query }

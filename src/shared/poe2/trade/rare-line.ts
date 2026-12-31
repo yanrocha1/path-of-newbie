@@ -22,10 +22,10 @@ const RARE_LINES: readonly {
   { on: 'belt', line: /^minions' strikes have melee splash$/, from: 0 }
 ]
 
-/** With more than this many other lines that count, the wider search says more, as long as it asks for the rare
- *  one too. Measured without equals for sale: up to two, the rare line alone gave 12 answers more and 3 lower
- *  floors; from three on, 19 more and 126 lower. */
-const MOST_BESIDE = 2
+/** Beside one other line that counts, the wider search lets go of nothing, so the rare line alone finds more.
+ *  With more, the wider one asks for the rare line and the best of them, and those with the rare one alone ask for
+ *  far less: at two, an amulet went from 3 divine to 5 chaos. */
+const MOST_BESIDE = 1
 /** Less than this is as good as nothing. */
 const COUNTS = 1.5
 

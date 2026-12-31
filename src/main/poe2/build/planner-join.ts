@@ -10,6 +10,9 @@ const BEGINNING = 2
 /** A file with this many different levels in its points tells the way, and not one moment. */
 const A_WAY = 3
 
+/** No author writes a longer name, and a file may bring anything. */
+const LONGEST_READ = 1000
+
 const firstOf = (entries: readonly PlannerEntry[]): number =>
   Math.min(LAST_LEVEL + 1, ...entries.map(({ from }) => from))
 
@@ -50,11 +53,24 @@ export const nameOfFile = (fileName: string): string =>
 /** What a file says of itself as a phase of a guide. */
 export function factsOf(
   parts: PlannerFile,
-  { id, name, fileName, guide }: { id: string; name: string; fileName: string; guide: string },
+  {
+    id,
+    name,
+    whole = name,
+    fileName,
+    guide
+  }: {
+    id: string
+    name: string
+    /** Before it was cut to fit a line: what it says of levels may be past the cut. */
+    whole?: string
+    fileName: string
+    guide: string
+  },
   game: PlannerGameData
 ): PartFacts {
   const file = nameOfFile(fileName)
-  const [byName, byFile] = [name, file].map(levelsInName)
+  const [byName, byFile] = [whole, file].map((said) => levelsInName(said.slice(0, LONGEST_READ)))
   const lastInFile = Math.max(
     0,
     ...[...parts.passives, ...parts.skills, ...parts.items].map(({ to }) => to)

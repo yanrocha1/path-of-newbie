@@ -16,6 +16,7 @@ import type { Poe2CompactTree, Poe2TreeNode } from '../../../shared/poe2/tree'
 import { SwapHistory } from '../swap/swap-history'
 import { BroughtBuilds } from './brought-builds'
 import { Poe2BuildStore } from './build-store'
+import { factsOfText } from './part-files'
 import { PartsDesk } from './parts-desk'
 import { CONTAGION, GAME, SWIFT } from './pretend-game.test-support'
 
@@ -169,4 +170,26 @@ it('lists the points of a set of weapons where the guide has them, not after all
     'Other.build'
   )
   expect(aheadOf(build, 10, [21, 22]).list).toEqual([1, 2, 6, 5])
+})
+
+it('reads the level and the act a long name ends with, and shows them', () => {
+  const long = 'Guia Inventado do Monge das Montanhas Congeladas do Norte Distante e Além'
+  const read = (name: string) =>
+    factsOfText(
+      { id: 'x', fileName: 'download.build', guide: '', text: guide(name, [always('p1')]) },
+      GAME
+    )
+  for (const [from, more] of [1, 40, 65, 80].flatMap((from) =>
+    ['', ' xx', ' com Gelo e Raio'].map((more) => [from, more] as const)
+  )) {
+    const facts = read(`${long}${more} - Level ${from}-100`)
+    expect(facts).toMatchObject({ nameLevel: from, lastLevel: 100 })
+    expect(facts.name.length).toBeLessThanOrEqual(80)
+    expect(facts.name).toContain(`Level ${from}-100`)
+  }
+  const acts = [`${long} - Act 1`, `${long} - Act 3`, `${long} - Endgame`].map(read)
+  expect(orderParts(acts).slice(0, 2)).toMatchObject([
+    { level: 1, isSure: true },
+    { level: 31, isSure: true }
+  ])
 })

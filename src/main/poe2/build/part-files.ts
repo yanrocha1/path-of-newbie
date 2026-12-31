@@ -20,6 +20,7 @@ import type { PlannerGameData } from './planner-game-data'
 import { factsOf, joinPlanner, nameOfFile } from './planner-join'
 
 const LONGEST_NAME = 80
+const ENDING = 30
 
 /** A file of a guide as it came. */
 export type PartText = {
@@ -63,9 +64,20 @@ export const partFilesIn = (value: unknown): readonly PartFile[] | undefined =>
     ? value
     : undefined
 
+const flat = (text: string): string => text.replace(/[\p{C}\s]+/gu, ' ').trim()
 /** Plain words of a site or of a file's author, for one line of a list. */
-export const oneLine = (text: string): string =>
-  cutAtWord(text.replace(/[\p{C}\s]+/gu, ' ').trim(), LONGEST_NAME)
+export const oneLine = (text: string): string => cutAtWord(flat(text), LONGEST_NAME)
+
+/** The name of a phase. Its end tells which one it is, as in "... - Act 3", so a long one is cut in the
+ *  middle. */
+function nameOfPart(text: string): string {
+  const name = flat(text)
+  const at = name.length - ENDING
+  const end = name.slice(at).replace(/^\S*\s+/, '')
+  return name.length <= LONGEST_NAME || end.length === ENDING
+    ? oneLine(name)
+    : `${cutAtWord(name, LONGEST_NAME - end.length - 1, '…')} ${end}`
+}
 
 /** Which page of a site it is, without what changes from one visit to another. */
 export function guideOfPage(address: string): string {
@@ -99,8 +111,8 @@ export function factsOfText(
   game: PlannerGameData
 ): PartFacts {
   const file = readPlannerFile(text)
-  const name = oneLine(file.name) || oneLine(nameOfFile(fileName))
-  const of = { id, name, fileName, guide: guide || guideInFile(file.link) }
+  const name = nameOfPart(file.name) || nameOfPart(nameOfFile(fileName))
+  const of = { id, name, whole: file.name, fileName, guide: guide || guideInFile(file.link) }
   return {
     ...factsOf(file, of, game),
     mark: markOf(file),

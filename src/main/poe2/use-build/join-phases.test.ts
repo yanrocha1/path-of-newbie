@@ -114,6 +114,18 @@ it('leaves another guide out, and says so', async () => {
   expect((await partsAfter(answer))?.map(([name]) => name)).toEqual(['Act 1-3', 'Early Maps'])
 })
 
+it('asks of files with no link whose names say two guides, and joins them when they are named', async () => {
+  const keys = await send(
+    phase('Raio - Act 1-3', ['p1'], ''),
+    phase('Raio - Act 4', ['p1', 'p2'], ''),
+    phase('Cometa - Early Maps', ['p1', 'p2', 'p3'], '')
+  )
+  const answer = await ask(keys[0]!)
+  expect(answer).toContain('joined from 2 files')
+  expect(answer).toMatch(/Cometa - Early Maps\.build"\): left out, it may be of another guide/)
+  expect(await ask(keys[0]!, { others: keys.slice(1) })).toContain('joined from 3 files')
+})
+
 it('joins a later message only when it is of the same guide', async () => {
   await send(ACTS)
   await send(phase('Other', ['p1', 'p5'], ''))

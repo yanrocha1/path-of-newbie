@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { PartFacts } from './build-parts'
+import { guideKey, ONE_GUIDE } from './guide-names'
 import { layOut, pickOfGuide, toJoin } from './parts-layout'
 import { pickAll, pickOnly } from './same-name'
 
@@ -197,5 +198,69 @@ describe('files of two guides of one class', () => {
 
   it('takes a file that names no guide as one of the only guide there is', () => {
     expect(layOut([files[0]!, part('Act 4')], NONE).parts).toHaveLength(2)
+  })
+})
+
+describe('files with no link whose names say two guides', () => {
+  const of = (guide: string, link = '') =>
+    ['Act 1-3', 'Act 4', 'Endgame'].map((name, at) =>
+      part(`${guide} ${name}`, { points: 40 + at * 35, guide: link })
+    )
+  const both = [...of('Raio'), ...of('Cometa')]
+  const idsOf = (guides: readonly (readonly PartFacts[])[]) =>
+    guides.map((all) => all.map(({ id }) => id.split(' ')[0])).map((all) => [...new Set(all)])
+
+  it('asks before it mixes them, also with a link in only one of them', () => {
+    for (const files of [
+      both,
+      [...of('Raio', 'maxroll.gg/poe2/build-guides/raio'), ...of('Cometa')]
+    ]) {
+      for (const order of [files, files.toReversed()]) {
+        const { parts, guides, isByName } = layOut(order, NONE)
+        expect(parts).toEqual([])
+        expect(isByName).toBe(true)
+        expect(idsOf(guides).toSorted()).toEqual([['Cometa'], ['Raio']])
+      }
+    }
+  })
+
+  it('makes the build of the one they pick, or of all of them when it is one guide', () => {
+    const one = layOut(both, { said: {}, picked: [pickOfGuide(guideKey(both[3]!))] })
+    expect(one.parts.map(({ id }) => id)).toEqual([
+      'Cometa Act 1-3',
+      'Cometa Act 4',
+      'Cometa Endgame'
+    ])
+    expect(one.apart).toHaveLength(3)
+    expect(idsOf(one.left)).toEqual([['Raio']])
+    const all = layOut(both, { said: {}, picked: [ONE_GUIDE] })
+    expect(all.parts).toHaveLength(6)
+    expect(all).toMatchObject({ guides: [], apart: [], isByName: false })
+  })
+
+  it('reads the name of the guide before the phase, inside the file or outside', () => {
+    const files = ['Um', 'Dois'].flatMap((name) =>
+      ['Campaign', 'Early Maps'].map((file) =>
+        part(`${name} ${file}`, { name: `Guia ${name}`, file })
+      )
+    )
+    expect(layOut(files, NONE).guides).toHaveLength(2)
+    const shared = ['Um', 'Dois'].flatMap((name) =>
+      [40, 90].map((points) => part(`${name}${points}`, { name, file: 'export', points }))
+    )
+    expect(layOut(shared, NONE).guides).toHaveLength(2)
+  })
+
+  it('asks nothing when the names say one guide, or none', () => {
+    for (const names of [
+      ['Raio - Campaign', 'Raio Deadeye - Early Game', 'Guia Raio v2 - Aspirational'],
+      ['Act 1-3', 'Act 4 Raio', 'Endgame Gelo', 'Endgame Fogo'],
+      ['Raio - Campaign', 'Early Maps', 'Endgame'],
+      ['Campaign', 'Midgame', 'Min Max'],
+      ['export', 'planner']
+    ]) {
+      const files = names.map((name, at) => part(name, { points: 20 + at * 30 }))
+      expect(layOut(files, NONE).guides, names.join()).toEqual([])
+    }
   })
 })

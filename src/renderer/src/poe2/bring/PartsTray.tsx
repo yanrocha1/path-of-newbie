@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import {
+  guideKey,
   layOut,
   pickAll,
   pickOfGuide,
@@ -12,7 +13,7 @@ import { useText, type TextKey } from '../i18n/use-text'
 import { Icon } from '../shell/Icon'
 import { Button } from '../system/Button'
 import { findInGuide, hasGuide } from './bring-guide'
-import { finishParts, outOfTray, pickPart, sayLevel } from './bring-parts'
+import { finishParts, outOfTray, pickPart, sayLevel, sayOneGuide } from './bring-parts'
 import { useBring } from './bring-state'
 import { LevelInput } from './LevelInput'
 import { Groups } from './PartsQuestions'
@@ -114,13 +115,19 @@ export function PartsTray(): React.JSX.Element | null {
   if (tray.length === 0) {
     return null
   }
-  const { parts, guides } = layOut(tray, { said, picked })
+  const { parts, guides, isByName } = layOut(tray, { said, picked })
   if (guides.length > 1) {
     return (
       <section className="parts" aria-label={t('partsTray')}>
-        <h2 role="status">{t('partsManyGuides', { n: guides.length })}</h2>
-        <p>{t('partsWhichGuide')}</p>
-        <Groups groups={guides} onPick={([first]) => pickPart(pickOfGuide(first!.guide))} />
+        <h2 role="status">
+          {t(isByName ? 'partsPerhapsGuides' : 'partsManyGuides', { n: guides.length })}
+        </h2>
+        <p>{t(isByName ? 'partsWhichName' : 'partsWhichGuide')}</p>
+        <Groups
+          groups={guides}
+          onPick={([first]) => pickPart(pickOfGuide(guideKey(first!)))}
+          {...(isByName && { onOneGuide: sayOneGuide })}
+        />
       </section>
     )
   }

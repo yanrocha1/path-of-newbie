@@ -216,6 +216,24 @@ it('goes back to the guide for the rest, and puts it in the build there is', asy
   ])
 })
 
+it('asks when only the names say two guides, and one press joins them all', async () => {
+  const files = ['Raio', 'Cometa'].flatMap((guide, of) =>
+    ['Act 1-3', 'Endgame'].map((phase, at) =>
+      facts(`${guide} ${phase}`, { guide: '', points: 30 + at * 70 + of * 20 })
+    )
+  )
+  await arrive(...files)
+  expect(screen.getByText(t('partsPerhapsGuides', { n: 2 }))).toBeTruthy()
+  await press(/^Cometa/)
+  expect(screen.getAllByText(new RegExp(t('outPerhapsGuide')))).toHaveLength(2)
+  await press(t('partsAllSame'))
+  expect(screen.queryByText(new RegExp(t('outPerhapsGuide')))).toBeNull()
+  await press(/^Usar com/)
+  expect(joinParts.mock.lastCall?.[0].parts.map(({ id }) => id).toSorted()).toEqual(
+    files.map(({ id }) => id).toSorted()
+  )
+})
+
 it('puts all the files of one name in the build, each at its level, or only the one they say', async () => {
   const same = [40, 80, 118].map((points) =>
     facts(`f${points}`, { name: 'Lich', file: 'export', points })

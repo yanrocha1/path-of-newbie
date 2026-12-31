@@ -413,7 +413,6 @@ it('says of a saved page with files that it has no phases, or that they could no
   await act(() => bringFiles([new File([cut], 'guia.html')]))
   expect(screen.getByText(t('bringPageCut'))).toBeTruthy()
   expect(useBring.getState().listed).toEqual([])
-  expect(useBring.getState().listed).toEqual([])
   await act(() => bringFiles([saved(button('Ato 4') + button('Mapas'))]))
   expect(useBring.getState().listed).toEqual(['Ato 4', 'Mapas'])
 })

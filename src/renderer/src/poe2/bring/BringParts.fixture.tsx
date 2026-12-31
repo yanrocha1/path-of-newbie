@@ -280,6 +280,21 @@ export const sameNameOnly = scene({
   run: () => arriving([0, 1, 2]).then(() => pickPart(pickOnly('phase-1')))
 })
 
+/** Of one class and no link: only the names say there are two guides. */
+const byName = {
+  tab: 'build',
+  came: twoGuides.map((one) => ({ ...one, guide: '' })),
+  run: () => arriving([0, 1, 2, 3, 4])
+} as const
+export const guidesByName = scene(byName)
+export const guidesByNameEnglish = scene({ ...byName, language: 'en' })
+const byNamePicked = {
+  ...byName,
+  run: () => arriving([0, 1, 2, 3, 4]).then(() => pickPart('phase-1'))
+}
+export const guidesByNamePicked = scene(byNamePicked)
+export const guidesByNamePickedEnglish = scene({ ...byNamePicked, language: 'en' })
+
 const DAY = Date.UTC(2026, 11, 20, 15, 30)
 /** Two versions of one phase, and two endings that ask for the same. */
 const twins = {
@@ -308,6 +323,17 @@ export const listUnsure = scene(odd)
 export const listUnsureEnglish = scene({ ...odd, language: 'en' })
 const pageOf = (inside: string): File =>
   new File([`<link rel="canonical" href="https://${PAGE}">${inside}</body></html>`], 'guia.html')
+const cutPage = async (): Promise<void> => {
+  await guideOpen()
+  await bringFiles([
+    new File(
+      [`<link rel="canonical" href="https://${PAGE}"><button role="radio">Ato 4`],
+      'guia.html'
+    )
+  ])
+}
+export const pageCut = scene({ tab: 'build', run: cutPage })
+export const pageCutEnglish = scene({ tab: 'build', language: 'en', run: cutPage })
 const savedPage = (inside: string) => async (): Promise<void> => {
   await guideOpen()
   await bringFiles([pageOf(inside)])

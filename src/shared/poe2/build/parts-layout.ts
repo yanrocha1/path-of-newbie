@@ -7,6 +7,7 @@ import {
   type OrderedPart,
   type PartFacts
 } from './build-parts'
+import { byName, guideKey, ONE_GUIDE } from './guide-names'
 import { areAlike, orderNamed, withSharedNames, type NamedPhase, type Phase } from './same-name'
 
 /** What the person said of the files: the level of a phase, and which of two they want. */
@@ -44,6 +45,10 @@ export type Laid<T extends WaitingPart = WaitingPart> = {
   readonly apart: readonly T[]
   /** The files of each guide, when they are of more than one and only the person can say which. */
   readonly guides: readonly (readonly T[])[]
+  /** The guides the person did not choose, each with its files. */
+  readonly left: readonly (readonly T[])[]
+  /** Only their names say they are of different guides: they may be of one. */
+  readonly isByName: boolean
 }
 
 /** The person's word for a whole guide, or a class, among those they picked: it says nothing of one file. */
@@ -167,12 +172,17 @@ export function layOut<T extends WaitingPart>(
   const others = tray.filter((one) => differ(one.className, className))
   // Of two classes as many times, only the person can say which one: until then nothing is compared.
   const isTied = className === null && ofClass.some((one) => one.className)
-  const guides = isTied ? [ofClass] : byGuide(ofClass)
-  const lastOfGuide = lastPicked(ofClass, (one) => pickOfGuide(one.guide))
+  const byPage = isTied ? [ofClass] : byGuide(ofClass)
+  const lastOfGuide = lastPicked(ofClass, (one) => pickOfGuide(guideKey(one)))
+  const isGuideWord = (one: string): boolean =>
+    one === ONE_GUIDE || ofClass.some((part) => pickOfGuide(guideKey(part)) === one)
+  const mayBeMany = !isTied && byPage.length === 1 && picked.findLast(isGuideWord) !== ONE_GUIDE
+  const guides = mayBeMany ? byName(ofClass) : byPage
+  const isByName = mayBeMany && guides.length > 1
   const own =
     guides.length < 2 ? ofClass : guides.find((all) => all.some((one) => one === lastOfGuide))
   if (!own) {
-    return { parts: [], others, apart: [], guides }
+    return { parts: [], others, apart: [], guides, left: [], isByName }
   }
   const phases: readonly NamedPhase<T>[] = isTied
     ? own.map((use) => ({ use, rest: [], left: [], shared: null }))
@@ -248,7 +258,9 @@ export function layOut<T extends WaitingPart>(
     parts: laid.toSorted((a, b) => a.level - b.level || Number(b.used) - Number(a.used)),
     others,
     apart: ofClass.filter((one) => !own.includes(one)),
-    guides: []
+    guides: [],
+    left: guides.filter((all) => all !== own && guides.length > 1),
+    isByName
   }
 }
 

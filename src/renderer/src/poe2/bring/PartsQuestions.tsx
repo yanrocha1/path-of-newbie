@@ -1,4 +1,4 @@
-import { titleOfGuide, type Poe2BroughtBuild } from '../../../../shared/poe2/build'
+import { guideNameOf, titleOfGuide, type Poe2BroughtBuild } from '../../../../shared/poe2/build'
 import { ClassSymbol } from '../art/ClassSymbol'
 import { useText } from '../i18n/use-text'
 import { PanelRow } from '../screens/Panel'
@@ -20,14 +20,18 @@ import { guideBeside, toChoose } from './parts-draft'
 export function Groups(props: {
   groups: readonly (readonly Poe2BroughtBuild[])[]
   onPick: (group: readonly Poe2BroughtBuild[], name: string) => void
+  /** Only their names tell them apart: together, they are of one guide. */
+  onOneGuide?: () => void
 }): React.JSX.Element {
-  const { groups, onPick } = props
+  const { groups, onPick, onOneGuide } = props
+  const titleOf = (one: Poe2BroughtBuild): string =>
+    onOneGuide ? guideNameOf(one) : titleOfGuide(one.guide)
   const { t } = useText()
   const nameOf = (group: readonly Poe2BroughtBuild[]): string =>
     group.length === 1
-      ? titleOfGuide(group[0]!.guide) || group[0]!.name
+      ? titleOf(group[0]!) || group[0]!.name
       : [
-          titleOfGuide(group[0]!.guide) ||
+          titleOf(group[0]!) ||
             group.find((one) => one.ascendancy)?.ascendancy ||
             group.find((one) => one.className)?.className,
           t('partsCount', { n: group.length })
@@ -54,10 +58,7 @@ export function Groups(props: {
             title={name}
             text={
               group.length === 1
-                ? [
-                    titleOfGuide(first!.guide) && first!.name,
-                    t('bringPoints', { n: first!.points })
-                  ]
+                ? [titleOf(first!) && first!.name, t('bringPoints', { n: first!.points })]
                     .filter(Boolean)
                     .join(' \u00b7 ')
                 : group.map((one) => one.name).join(', ')
@@ -69,7 +70,7 @@ export function Groups(props: {
       })}
       {/* Two classes never are one build. */}
       {isOneClass(groups.flat()) ? (
-        <Button kind="word" onClick={() => void joinGuides()}>
+        <Button kind="word" onClick={onOneGuide ?? (() => void joinGuides())}>
           {t('partsAllSame')}
         </Button>
       ) : null}

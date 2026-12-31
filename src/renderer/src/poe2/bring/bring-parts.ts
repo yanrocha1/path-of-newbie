@@ -3,6 +3,7 @@ import {
   groupParts,
   isSameContent,
   layOut,
+  ONE_GUIDE,
   MOST_PARTS,
   pickOfNow,
   toJoin,
@@ -126,6 +127,9 @@ export const joinGuides = once(async (): Promise<void> => {
   await goOnWith(all.flat())
 })
 
+/** Files whose names seem of two guides are all of one: the list shows them together. */
+export const sayOneGuide = (): void => pickPart(ONE_GUIDE)
+
 export const chooseGroup = once(
   async (group: readonly Poe2BroughtBuild[], name: string): Promise<void> => {
     add({ who: 'me', text: name })
@@ -198,9 +202,10 @@ async function put(
     }
     const isStill = ({ id }: DraftPart): boolean =>
       into !== null || parts.some((part) => part.id === id)
-    const { said } = useBring.getState()
+    const { said, picked } = useBring.getState()
     // Each guide by itself: what is beside a file is only of its own guide.
-    const laid = byGuide(parts).flatMap((all) => toJoin(layOut(all, useBring.getState()).parts))
+    const asOne = { said, picked: [...picked, ONE_GUIDE] }
+    const laid = byGuide(parts).flatMap((all) => toJoin(layOut(all, asOne).parts))
     const inUse = new Set(laid.flatMap(({ id, used }) => (used ? [id] : [])))
     const mayStay = parts.filter(({ id }) => inUse.has(id))
     // They saw the list as it is now, with every level that was only a guess.

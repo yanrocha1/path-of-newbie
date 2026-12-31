@@ -1,9 +1,11 @@
 import {
+  guideKey,
+  guideNameOf,
   MOST_PARTS,
+  ONE_GUIDE,
   pickOfClass,
   pickOfGuide,
   pickOnly,
-  titleOfGuide,
   type WhyUsed
 } from '../../../shared/poe2/build'
 import { plainName } from '../../../shared/poe2/build-tools'
@@ -97,7 +99,7 @@ const OUT = {
 const SHARED = (points: number): string =>
   `; ${points} points, and another file has this same name with other points: whether they are phases or versions of one is NOT KNOWN. All are in use: tell the player the points and the level of each, and ask`
 
-function tell({ parts, others, apart }: LaidFiles, broken: readonly string[]): string {
+function tell({ parts, others, apart, isByName }: LaidFiles, broken: readonly string[]): string {
   const named = (one: { id: string; fileName: string }): string =>
     `"${plainName(one.id)}" ("${plainName(one.fileName)}")`
   const inUse = parts.filter(({ used }) => used)
@@ -105,7 +107,7 @@ function tell({ parts, others, apart }: LaidFiles, broken: readonly string[]): s
     ...others.map((one) => `${named(one)}: left out, it is of another class`),
     ...apart.map(
       (one) =>
-        `${named(one)}: left out, it is of another guide (${plainName(titleOfGuide(one.guide)) || 'not named'})`
+        `${named(one)}: left out, it ${isByName ? 'may be' : 'is'} of another guide (${plainName(guideNameOf(one)) || 'not named'})${isByName ? ', by its name alone: ask the player whether they are all of one guide, and if so call use_build again with all of them in "others"' : ''}`
     ),
     ...broken.map((name) => `"${plainName(name)}": left out, it does not open as a build`)
   ]
@@ -157,10 +159,12 @@ export async function joinPhases(
   const broken = all.filter((one) => !opens.includes(one)).map(({ fileName }) => fileName)
   // The guide and the class are of the file named first; it does not win over another ending by that.
   const alone = await parts.reader.laid([first], [])
-  const { guide, className } = alone.parts[0]!
+  const [one] = alone.parts
+  const { className } = one!
   const laid = await parts.reader.laid(opens, [
     ...(className ? [pickOfClass(className)] : []),
-    pickOfGuide(guide),
+    // Named one by one, the player said they go together.
+    others ? ONE_GUIDE : pickOfGuide(guideKey(one!)),
     ...(picked ? [picked.id, pickOnly(picked.id)] : [])
   ])
   const count = laid.parts.filter(({ used }) => used).length

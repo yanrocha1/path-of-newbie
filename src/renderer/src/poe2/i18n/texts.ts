@@ -15,6 +15,8 @@ export type Poe2Texts = {
   n: (value: number, digits?: number) => string
   /** A day and its month. */
   day: (date: string) => string
+  /** The day, its month and the time. */
+  moment: (at: number) => string
 }
 
 export function textsIn(language: Poe2Language): Poe2Texts {
@@ -27,6 +29,13 @@ export function textsIn(language: Poe2Language): Poe2Texts {
     n: (value, digits = 0) =>
       value.toLocaleString(LOCALES[language], { maximumFractionDigits: digits }),
     day: (date) =>
-      new Date(date).toLocaleDateString(LOCALES[language], { day: '2-digit', month: '2-digit' })
+      new Date(date).toLocaleDateString(LOCALES[language], { day: '2-digit', month: '2-digit' }),
+    moment: (at) =>
+      new Date(at).toLocaleString(LOCALES[language], {
+        day: '2-digit',
+        month: '2-digit',
+        hour: '2-digit',
+        minute: '2-digit'
+      })
   }
 }

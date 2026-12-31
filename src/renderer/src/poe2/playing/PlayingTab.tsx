@@ -1,6 +1,6 @@
 import type { Poe2TreeVersion } from '../../../../shared/poe2/build'
-import { CopiedHere } from '../copied-item/CopiedHere'
-import { checkCloser } from '../copied-item/copied-item-store'
+import { AdjustHere, CopiedHere } from '../copied-item/CopiedHere'
+import { checkCloser, useCopiedItem } from '../copied-item/copied-item-store'
 import { CopiedListOver } from '../copied-list/CopiedList'
 import { ManyCopied } from '../copied-list/ManyCopied'
 import { useLastCopied } from '../copied-item/last-copied'
@@ -28,6 +28,8 @@ export function PlayingTab(): React.JSX.Element | null {
   const art = useTreeArt(version)
   const copied = useLastCopied((state) => state.card)
   const here = useItemHere()
+  // Closed, the app no longer looks for it.
+  const isOpen = useCopiedItem(({ state }) => copied !== null && state?.card?.id === copied.id)
   const isBeside = useBothSides()
   const whole = isBeside && view && here && !view.example ? copiedHere(view, here) : null
   useShowsWhole(whole?.id ?? null)
@@ -43,6 +45,7 @@ export function PlayingTab(): React.JSX.Element | null {
       copied={copied}
       {...(!view.example && {
         onCheck: checkCloser,
+        adjust: copied && isOpen && <AdjustHere card={copied} />,
         many: <ManyCopied />,
         manyOpen: <CopiedListOver />
       })}

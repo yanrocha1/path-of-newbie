@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs'
+import path from 'node:path'
 import { deflateSync } from 'node:zlib'
 import { describe, expect, it } from 'vitest'
 import { Poe2BuildError, type Poe2BuildSource } from '../../../shared/poe2/build'
@@ -350,4 +352,45 @@ describe('PoB2 build parser and decoder', () => {
     expect(Object.getPrototypeOf(build.sets.items[0]!.slots)).toBe(Object.prototype)
     expectErrorCode(() => parsePob2Xml(xml('Helmet', '&constructor;'), CODE_SOURCE), 'invalid-code')
   })
+})
+
+it('tells a skill from a support as the game does, in every gem there is', () => {
+  const lua = readFileSync(
+    path.join(process.cwd(), 'resources/pob-engine/pob/src/Data/Gems.lua'),
+    'utf8'
+  )
+  const gems = [...lua.matchAll(/^\t\["([^"]+)"\] = \{\n([\s\S]*?)^\t\},/gm)].map(
+    ([, id, body]) => {
+      const of = (key: string): string =>
+        new RegExp(`^\\t\\t${key} = "([^"]*)"`, 'm').exec(body!)?.[1] ?? ''
+      return {
+        id: id!,
+        name: of('name'),
+        skillId: of('grantedEffectId'),
+        variantId: of('variantId'),
+        isSupport: of('gemType') === 'Support'
+      }
+    }
+  )
+  expect(gems.length).toBeGreaterThan(1000)
+  const written = gems
+    .map(
+      ({ id, name, skillId, variantId }) =>
+        `<Gem nameSpec="${name.replaceAll('&', '&amp;')}" level="1" gemId="${id}" skillId="${skillId}" variantId="${variantId}"/>`
+    )
+    .map((gem) => `<Skill enabled="true">${gem}</Skill>`)
+  const wrong: string[] = []
+  for (let at = 0; at < gems.length; at += 50) {
+    const xml = SAMPLE_POE2_XML.replace(
+      /<Skill enabled[\s\S]*?<\/Skill>/,
+      written.slice(at, at + 50).join('')
+    )
+    const groups = parsePob2Xml(xml, CODE_SOURCE).sets.skills[1]!.groups
+    gems.slice(at, at + 50).forEach(({ name, isSupport }, one) => {
+      if (groups[one]?.gems[0]?.isSupport !== isSupport) {
+        wrong.push(name)
+      }
+    })
+  }
+  expect(wrong).toEqual([])
 })

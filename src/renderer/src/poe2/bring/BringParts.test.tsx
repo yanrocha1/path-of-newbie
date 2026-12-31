@@ -23,6 +23,7 @@ import { useBring } from './bring-state'
 import { bringFiles, closeBring, startBring, watchBrought } from './bring-store'
 import { BringPlace } from './BringPlace'
 import { apartOf } from './parts-apart'
+import { draftWith } from './parts-draft'
 
 vi.mock('../browser/GuideBeside', () => ({
   GuideBeside: ({ children }: { children: React.ReactNode }) => children
@@ -314,8 +315,7 @@ const setLevel = (name: string, value: number): boolean =>
 
 it('joins two guides when the person asks, at the level they say, with one beginning', async () => {
   await arrive(FIRST, ...NEXT)
-  await press(/^Usar com/)
-  expect(joinParts).not.toHaveBeenCalled()
+  expect(screen.queryByRole('button', { name: /^Usar com/ })).toBeNull()
   await press(t('partsAllSame'))
   expect(screen.getByText(t('partsMixed'))).toBeTruthy()
   setLevel(NEXT[1].name, 41)
@@ -532,4 +532,67 @@ it('loses neither build, whether the new one takes the place or is only kept', a
   await press(t('placeBack', { build: 'mine' }))
   expect(useKeptBuilds.getState().kept.find(({ current }) => current)?.id).toBe('mine')
   expect(useKeptBuilds.getState().kept).toHaveLength(2)
+})
+
+
+it('asks which of two guides before anything is mixed, and the other stays a press away', async () => {
+  startBring()
+  await arrive(
+    facts('Ato A', { nameLevel: 1 }),
+    facts('Ato B', { nameLevel: 1, guide: OTHER }),
+    facts('Mapas B', { nameLevel: 65, guide: OTHER })
+  )
+  expect(screen.getByText(t('partsManyGuides', { n: 2 }))).toBeTruthy()
+  await press(/^Outra/)
+  expect(screen.queryByText('Ato A')?.closest('.parts-left')).toBeTruthy()
+  await press(t('outUseGuide', { name: 'Inventada' }))
+  await press(t('outUseGuide', { name: 'Outra' }))
+  await press(/^Usar com/)
+  expect(joined()).toEqual([
+    ['Ato B', 1, true],
+    ['Mapas B', 65, true]
+  ])
+})
+
+it('says why one of two endings is in use, and swaps them in one press', async () => {
+  startBring()
+  await arrive(
+    facts('Ato', { nameLevel: 1, mark: 'a' }),
+    facts('Final Gelo', { points: 120, mark: 'b' }),
+    facts('Final Fogo', { points: 120, mark: 'c' })
+  )
+  expect(screen.getByText(t('partsWhyName'))).toBeTruthy()
+  await press(t('partsUseThis'))
+  expect(screen.getByText(t('partsWhyPerson'))).toBeTruthy()
+  await press(/^Usar com/)
+  expect(joined()).toMatchObject([
+    ['Ato', 1, true],
+    ['Final Gelo', expect.any(Number), true],
+    ['Final Fogo', expect.any(Number), false]
+  ])
+})
+
+it('keeps the newest version of a phase the build has, whichever came last, with the other', async () => {
+  const day = (n: number): number => Date.UTC(2026, 0, n)
+  const kept = inside('old', 45, { name: 'Ato 4', file: 'Ato 4', mark: 'one', made: day(2) })
+  const came = (id: string, n: number): PartFacts =>
+    facts(id, { name: 'Ato 4', file: 'Ato 4', mark: id, made: day(n) })
+  expect(draftWith([kept], [came('newer', 3)]).map(({ id, used }) => [id, used])).toEqual([
+    ['newer', true],
+    ['old', false]
+  ])
+  expect(draftWith([kept], [came('older', 1)]).map(({ id, used }) => [id, used])).toEqual([
+    ['old', true],
+    ['older', false]
+  ])
+  // The same content is the same phase.
+  expect(draftWith([kept], [{ ...came('copy', 9), mark: 'one' }])).toHaveLength(1)
+})
+
+it('does not say that a phase is missing while a file is of none of the list', async () => {
+  startBring()
+  await arrive(facts('Campaign', { nameLevel: 1 }), facts('Lich v3'))
+  act(() => useBring.setState({ listed: ['Campaign', 'Endgame'] }))
+  expect(screen.getByText(t('guideListUnsure', { names: 'Lich v3' }))).toBeTruthy()
+  expect(screen.queryByText(t('guideListLackOne', { all: 2 }))).toBeNull()
 })

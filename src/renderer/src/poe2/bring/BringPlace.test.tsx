@@ -393,3 +393,21 @@ it('never says the guide opened without internet, and opens it when tried again'
   expect(useBring.getState().guide).toBe(link)
   online.mockRestore()
 })
+
+it('says of a saved page with files that it has no phases, or that they could not be read', async () => {
+  const saved = (inside: string): File =>
+    new File(
+      [`<link rel="canonical" href="https://maxroll.gg/poe2/build-guides/inventada">${inside}`],
+      'guia.html'
+    )
+  const button = (name: string): string => `<button role="radio"><span>${name}</span></button>`
+  startBring()
+  render(<BringPlace hasAi={false} />)
+  await act(() => bringFiles([saved('<p>uma build só</p>')]))
+  expect(screen.getByText(t('bringPageNoPhases'))).toBeTruthy()
+  await act(() => bringFiles([saved(button('Ato 4') + button(''))]))
+  expect(screen.getByText(t('bringPageUnread'))).toBeTruthy()
+  expect(useBring.getState().listed).toEqual([])
+  await act(() => bringFiles([saved(button('Ato 4') + button('Mapas'))]))
+  expect(useBring.getState().listed).toEqual(['Ato 4', 'Mapas'])
+})

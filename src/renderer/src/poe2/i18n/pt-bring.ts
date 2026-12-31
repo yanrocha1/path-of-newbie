@@ -77,7 +77,11 @@ export const ptBring = {
   bringSee: 'Ver a build',
   bringReopen: 'Reabrir o guia',
   bringOther: 'Trocar de versão',
-  bringPageNoList: 'A página salva não traz a lista de fases. Os arquivos já bastam.',
+  bringPageNoList: 'A página salva não tem fases. Os arquivos já bastam.',
+  bringPageNoPhases:
+    'Esta página não tem fases: a build é uma só. Baixe o arquivo dela no guia e solte aqui.',
+  bringPageUnread:
+    'Não consegui ler as fases desta página, então não sei dizer se falta alguma. Os arquivos que você baixou no guia funcionam do mesmo jeito.',
   bringOdd:
     'Não achei um link aí. Abra o guia no navegador, copie o endereço no alto da janela e cole aqui.',
   bringOddAsk: 'Quer perguntar algo? Guarde para a conversa com a IA, logo depois desta parte.',

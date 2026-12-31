@@ -14,13 +14,14 @@ import { nameIn } from '../build-tools/read-changes'
 import { namesToAi, ToolRefused } from '../build-tools/tool-refused'
 import { asData } from '../game-files/file-tools'
 import { FileRefused } from '../game-files/folder-jail'
+import { joinPhases, MOST_FILES, type AskedPhases } from './join-phases'
 import { keptAs } from './kept-as'
 import { characterOf, type FoundToUse, type UseBuildDesk } from './use-build-desk'
 
 export type UseBuildParts = {
   readonly desk: UseBuildDesk
   readonly store: Pick<Poe2BuildStore, 'listKept' | 'openKept'>
-  readonly reader: Pick<BuildReader, 'text'>
+  readonly reader: Pick<BuildReader, 'text' | 'laid' | 'joined'>
   /** The drafts and what the player pasted, as the other tools name them. */
   readonly choose: (sessionId: string, name: string, signal: AbortSignal) => Promise<ChosenBuild>
   readonly readFile: (
@@ -106,16 +107,20 @@ async function keptOne(
 
 async function findToUse(
   parts: UseBuildParts,
-  written: string,
+  { build: written, others, pick }: AskedPhases,
   name: string,
   sessionId: string,
   signal: AbortSignal
-): Promise<FoundToUse> {
+): Promise<FoundToUse & { readonly told?: string }> {
   const word = written.toLowerCase()
   if (word === '' || word === 'current' || word === 'person') {
     throw new ToolRefused(
       'Say in "build" which one: an attached file, a file of the PC, a draft, "pasted" or one of list_builds.'
     )
+  }
+  const joined = await joinPhases(parts, { build: written, others, pick }, sessionId)
+  if (joined) {
+    return { read: joined.read, name: name || buildName(joined.read.build), told: joined.told }
   }
   const attached = await attachedBuild(sessionId, word)
   if (attached) {
@@ -153,6 +158,25 @@ async function findToUse(
   return { read, name: name || buildName(read.build) || path.parse(fileName).name }
 }
 
+const pathIn = (value: unknown): string | null => {
+  if (value === undefined || value === null) {
+    return null
+  }
+  if (typeof value !== 'string' || value.trim() === '' || value.length > LONGEST_PATH) {
+    throw new ToolRefused('Each file must be one name or one path.')
+  }
+  return value.trim()
+}
+function othersIn(value: unknown): readonly string[] | null {
+  if (value === undefined || value === null) {
+    return null
+  }
+  if (!Array.isArray(value) || value.length > MOST_FILES) {
+    throw new ToolRefused(`"others" must be a list of up to ${MOST_FILES} files.`)
+  }
+  return value.flatMap((one) => pathIn(one) ?? [])
+}
+
 const CARD = [
   'NOT IN USE YET. The player now sees, in this conversation, a card of this build with one button, "Usar esta build" ("Use this build"): their click puts it in use at once.',
   'This same conversation goes on with the new build, and the one in use now stays in My builds. Answer in one short sentence that it is ready on the card. Never say that you cannot do it, never send them to look for it in a list, and never ask them to copy a summary to another conversation.'
@@ -171,7 +195,9 @@ async function bringOne(
   }
   const name =
     fields.name === undefined || fields.name === null ? '' : plainName(nameIn(fields.name, 'name'))
-  const found = await findToUse(parts, written, name, sessionId, signal)
+  const asked = { build: written, others: othersIn(fields.others), pick: pathIn(fields.pick) }
+  const found = await findToUse(parts, asked, name, sessionId, signal)
+  const told = found.told ? [found.told] : []
   signal.throwIfAborted()
   const place = 'kept' in found ? found.kept : await keptAs(parts.store, found.read)
   if (
@@ -183,7 +209,7 @@ async function bringOne(
   const id = parts.desk.offer(sessionId, found)
   const turn = parts.takeTurn(sessionId)
   if (!turn) {
-    return `${toUseReceipt(id)}\n${CARD}`
+    return [toUseReceipt(id), CARD, ...told].join('\n')
   }
   const done = await parts.desk.use(id).catch((error: unknown) => {
     turn.giveBack()
@@ -199,6 +225,7 @@ async function bringOne(
   return [
     toUseReceipt(id, true),
     `DONE: "${plainName(found.name)}" (${plainName(characterOf(build.character))}) is the build in use now. The one before it stays in My builds, and the player sees one line of it here with an Undo button.`,
+    ...told,
     'This conversation goes on with the new build: what you knew of the build before is of the old one, so call see_build before you speak of numbers or pieces. Say in one short sentence what was changed.'
   ].join('\n')
 }

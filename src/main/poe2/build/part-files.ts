@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto'
 import {
   MOST_PARTS,
   orderParts,
@@ -13,7 +14,7 @@ import {
 } from '../../../shared/poe2/build'
 import { MAX_PLANNER_FILE_BYTES } from './build-limits'
 import { buildOfPlanner, type PlannerBuild } from './planner-build'
-import { readPlannerFile } from './planner-file'
+import { readPlannerFile, type PlannerFile } from './planner-file'
 import type { PlannerGameData } from './planner-game-data'
 import { factsOf, joinPlanner, nameOfFile } from './planner-join'
 
@@ -26,6 +27,8 @@ export type PartText = {
   /** The page that gave it, as in `guideOfPage`. */
   readonly guide: string
   readonly text: string
+  /** When the file was made, where it is known. */
+  readonly made?: number
 }
 /** One inside a build, kept whole so that phases can come, go or change their level later. */
 export type PartFile = PartText & {
@@ -79,13 +82,32 @@ export function guideOfPage(address: string): string {
   }
 }
 
+/** The page a file says it is of: many write no `https://`. */
+const guideInFile = (link = ''): string =>
+  guideOfPage(link.trim().replace(/^(?:https?:\/\/)?(?=[\w-]+\.)/i, 'https://'))
+
+/** The guide a file names; it throws for one that does not open. */
+export const guideOfText = (text: string): string => guideInFile(readPlannerFile(text).link)
+
+/** What a file brings, whatever its name, its guide and the way it is written. */
+const markOf = ({ ascendancy, passives, skills, items }: PlannerFile): string =>
+  createHash('sha256')
+    .update(JSON.stringify([ascendancy, passives, skills, items]))
+    .digest('hex')
+    .slice(0, 20)
+
 export function factsOfText(
-  { id, fileName, guide, text }: PartText,
+  { id, fileName, guide, text, made }: PartText,
   game: PlannerGameData
 ): PartFacts {
   const file = readPlannerFile(text)
   const name = oneLine(file.name) || oneLine(nameOfFile(fileName))
-  return factsOf(file, { id, name, fileName, guide }, game)
+  const of = { id, name, fileName, guide: guide || guideInFile(file.link) }
+  return {
+    ...factsOf(file, of, game),
+    mark: markOf(file),
+    ...(made !== undefined && { made })
+  }
 }
 
 /** Those in use as one file. One alone is read as it is: its level only counts once there is another. */
@@ -103,6 +125,8 @@ export type PartsBuild = PlannerBuild & {
   readonly parts: readonly Poe2BuildPart[]
   readonly reach: PartReach | null
   readonly title: string
+  /** The page they are of; not there when none says it. */
+  readonly guide?: string
 }
 
 /** Several files of a guide as the one build the person plays. Those of another class are refused, and
@@ -119,13 +143,15 @@ export function buildOfParts(files: readonly PartFile[], game: PlannerGameData):
     throw new Poe2BuildError('bad-file', 'these phases are not of one build')
   }
   const { file, begins } = joinedParts(files)
+  const guide = (inUse.find((one) => one.guide) ?? facts.find((one) => one.guide))?.guide ?? ''
   return {
     ...buildOfPlanner(file, game, begins),
     parts: facts
       .map(({ id, name, level, by, points, used }) => ({ id, name, level, by, points, used }))
       .toSorted((a, b) => a.level - b.level || Number(b.used) - Number(a.used)),
     reach: reachOf(last),
-    title: titleOfGuide(facts.find(({ guide }) => guide)?.guide ?? '')
+    title: titleOfGuide(guide),
+    ...(guide && { guide })
   }
 }
 

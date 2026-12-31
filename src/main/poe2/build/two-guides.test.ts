@@ -79,8 +79,10 @@ async function bothGuides(): Promise<Poe2Build> {
   expect(facts.every(({ fileLevel, nameLevel }) => fileLevel === null && nameLevel === null)).toBe(
     true
   )
-  // Every level is a guess, and is said to be one.
-  expect(orderParts(facts).some(({ isSure }) => isSure)).toBe(false)
+  // Only the act is said; every other level is a guess, and is said to be one.
+  expect(orderParts(facts).flatMap(({ name, isSure }) => (isSure ? [name] : []))).toEqual([
+    'Other Build - Act 4 Decay +'
+  ])
   const chosen: Record<string, [level: number, used: boolean]> = {
     'Author Build - Campaign': [1, true],
     'Other Build - Campaign': [1, false],

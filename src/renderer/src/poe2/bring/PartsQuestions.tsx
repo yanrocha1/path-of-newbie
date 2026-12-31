@@ -1,4 +1,4 @@
-import type { Poe2BroughtBuild } from '../../../../shared/poe2/build'
+import { titleOfGuide, type Poe2BroughtBuild } from '../../../../shared/poe2/build'
 import { ClassSymbol } from '../art/ClassSymbol'
 import { useText } from '../i18n/use-text'
 import { PanelRow } from '../screens/Panel'
@@ -16,14 +16,19 @@ import {
 import { useBring, type Wait } from './bring-state'
 import { guideBeside, toChoose } from './parts-draft'
 
-function Groups(): React.JSX.Element {
+/** The builds the files may be of, each in one press, and all of them together. */
+export function Groups(props: {
+  groups: readonly (readonly Poe2BroughtBuild[])[]
+  onPick: (group: readonly Poe2BroughtBuild[], name: string) => void
+}): React.JSX.Element {
+  const { groups, onPick } = props
   const { t } = useText()
-  const groups = useBring((state) => state.groups)
   const nameOf = (group: readonly Poe2BroughtBuild[]): string =>
     group.length === 1
       ? group[0]!.name
       : [
-          group.find((one) => one.ascendancy)?.ascendancy ??
+          titleOfGuide(group[0]!.guide) ||
+            group.find((one) => one.ascendancy)?.ascendancy ||
             group.find((one) => one.className)?.className,
           t('partsCount', { n: group.length })
         ]
@@ -53,7 +58,7 @@ function Groups(): React.JSX.Element {
                 : group.map((one) => one.name).join(', ')
             }
             end="arrow"
-            onPress={() => void chooseGroup(group, name)}
+            onPress={() => onPick(group, name)}
           />
         )
       })}
@@ -96,6 +101,7 @@ function Either(): React.JSX.Element {
 /** What only the person can say of the phases, each in one press. */
 export function PartsQuestions({ wait }: { wait: Wait }): React.JSX.Element | null {
   const { t } = useText()
+  const groups = useBring((state) => state.groups)
   const two = (yes: [string, () => void], no: [string, () => void]): React.JSX.Element => (
     <div className="bring-answers">
       <Button kind="main" onClick={yes[1]}>
@@ -106,7 +112,7 @@ export function PartsQuestions({ wait }: { wait: Wait }): React.JSX.Element | nu
   )
   switch (wait) {
     case 'group':
-      return <Groups />
+      return <Groups groups={groups} onPick={(group, name) => void chooseGroup(group, name)} />
     case 'either':
       return <Either />
     case 'target':

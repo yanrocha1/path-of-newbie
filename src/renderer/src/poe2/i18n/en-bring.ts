@@ -76,7 +76,11 @@ export const enBring: Record<keyof typeof ptBring, string> = {
   bringSee: 'See the build',
   bringReopen: 'Reopen the guide',
   bringOther: 'Change version',
-  bringPageNoList: 'The saved page has no list of phases. The files are enough.',
+  bringPageNoList: 'The saved page has no phases. The files are enough.',
+  bringPageNoPhases:
+    'This page has no phases: it is a single build. Download its file from the guide and drop it here.',
+  bringPageUnread:
+    'I could not read the phases of this page, so I cannot tell if one is missing. The files you downloaded from the guide work just the same.',
   bringOdd:
     'I did not find a link there. Open the guide in your browser, copy the address at the top of the window and paste it here.',
   bringOddAsk: 'Have a question? Keep it for the chat with the AI, right after this part.',

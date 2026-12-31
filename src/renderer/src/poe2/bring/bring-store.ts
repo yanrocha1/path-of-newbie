@@ -1,6 +1,11 @@
-import type { LeftOut, LeftOutWhy, Poe2BroughtNews } from '../../../../shared/poe2/build'
+import type {
+  DroppedFile,
+  LeftOut,
+  LeftOutWhy,
+  Poe2BroughtNews
+} from '../../../../shared/poe2/build'
 import { buildsInPage, MAX_PAGE_BYTES } from '../../../../shared/poe2/build/page-builds'
-import { variantsInPage } from '../../../../shared/poe2/build/page-variants'
+import { phasesInPage, type PagePhases } from '../../../../shared/poe2/build/page-variants'
 import { BUILD_ERRORS } from '../build/build-error-text'
 import {
   forgetImportError,
@@ -191,25 +196,27 @@ export async function bringFiles(files: readonly File[]): Promise<void> {
     return
   }
   const phases = files.filter(({ name }) => !isPage(name))
-  const fine: { name: string; bytes: Uint8Array }[] = []
+  const fine: DroppedFile[] = []
   const left: LeftOut[] = []
   for (const [at, file] of phases.entries()) {
     const why = at < MOST_FILES ? whyNot(file) : 'many'
     const bytes = why ? null : await file.arrayBuffer().catch(() => null)
     if (bytes) {
-      fine.push({ name: file.name, bytes: new Uint8Array(bytes) })
+      fine.push({ name: file.name, bytes: new Uint8Array(bytes), made: file.lastModified })
     } else {
       left.push({ name: file.name.slice(0, MOST_SHOWN), why: why ?? 'broken' })
     }
   }
-  const guide = page && page.size <= MAX_PAGE_BYTES ? variantsInPage(await textOf(page)) : null
+  const guide = page && page.size <= MAX_PAGE_BYTES ? phasesInPage(await textOf(page)) : null
   await inTurn(async () => {
     const kept = fine.length > 0 ? await window.api.poe2Build.keepFiles(fine) : { ids: [], out: [] }
     await trayTakes({ ids: kept.ids, out: [...left, ...kept.out] })
-    if (guide) {
+    if (guide?.is === 'list') {
       takeList(guide)
     } else if (page) {
-      add(say({ key: 'bringPageNoList' }))
+      add(say({ key: guide?.is === 'none' ? 'bringPageNoList' : 'bringPageUnread' }), {
+        listed: []
+      })
     }
   })
 }
@@ -217,7 +224,7 @@ export async function bringFiles(files: readonly File[]): Promise<void> {
 const textOf = (file: File): Promise<string> => file.text().catch(() => '')
 
 /** The phases the guide has, by the page they saved: only their names, to say which did not come. */
-function takeList({ guide, names }: NonNullable<ReturnType<typeof variantsInPage>>): void {
+function takeList({ guide, names }: Extract<PagePhases, { is: 'list' }>): void {
   useBring.setState({ ...setAside(), listed: names, page: guide, wait: 'guide' })
 }
 
@@ -240,10 +247,14 @@ async function readFile(file: File): Promise<void> {
   const page = await textOf(file)
   const found = buildsInPage(page)
   const guide =
-    found.length === 0 || useBring.getState().tray.length > 0 ? variantsInPage(page) : null
+    found.length === 0 || useBring.getState().tray.length > 0 ? phasesInPage(page) : null
   const [first] = found
-  if (guide) {
+  if (guide?.is === 'list') {
     takeList(guide)
+  } else if (guide && !first) {
+    const isAlone = useBring.getState().tray.length === 0
+    const none = isAlone ? 'bringPageNoPhases' : 'bringPageNoList'
+    add(say({ key: guide.is === 'none' ? none : 'bringPageUnread' }), { listed: [] })
   } else if (!first) {
     if (useBring.getState().noButton) {
       // The button and the page were both tried: what is left is another link.

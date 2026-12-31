@@ -74,7 +74,11 @@ export class PartsDesk {
 
   /** Files the person dropped or picked, beside those that came by a site's button. */
   async keep(
-    files: readonly { readonly fileName: string; readonly bytes: Uint8Array }[]
+    files: readonly {
+      readonly fileName: string
+      readonly bytes: Uint8Array
+      readonly made?: number
+    }[]
   ): Promise<KeptFiles> {
     const ids = new Map<string, string>()
     const out: LeftOut[] = []
@@ -88,7 +92,7 @@ export class PartsDesk {
       })
     }
     const texts = new Set<string>()
-    for (const { fileName, bytes } of files) {
+    for (const { fileName, bytes, made } of files) {
       if (!isZipFile(fileName) && !isPlannerFile(fileName)) {
         out.push({ name: oneLine(fileName), why: 'not-build' })
         continue
@@ -106,7 +110,12 @@ export class PartsDesk {
             continue
           }
           try {
-            const id = await this.deps.brought.add({ ...one, site: '', guide: '' })
+            const id = await this.deps.brought.add({
+              ...one,
+              site: '',
+              guide: '',
+              ...(made !== undefined && { made })
+            })
             ids.set(id, one.fileName)
             texts.add(one.text)
           } catch (error) {
@@ -214,8 +223,9 @@ export class PartsDesk {
       const kept = there.get(id)
       const came = kept ? null : await brought.read(id)
       site ||= came?.site ?? ''
-      const { fileName, guide, text } = (kept ?? came)!
-      chosen.push({ id, fileName, guide, text, level, by, used })
+      const { fileName, guide, text, made } = (kept ?? came)!
+      const file: PartFile = { id, fileName, guide, text, level, by, used }
+      chosen.push(made === undefined ? file : { ...file, made })
     }
     if (!partFilesIn(chosen)) {
       throw new Poe2BuildError('bad-file', 'the phases are not whole')

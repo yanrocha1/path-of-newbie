@@ -1,21 +1,42 @@
 import { useState } from 'react'
-import { useText } from '../i18n/use-text'
+import {
+  layOut,
+  pickOfGuide,
+  type LaidPart,
+  type Poe2BroughtBuild,
+  type WhyUsed
+} from '../../../../shared/poe2/build'
+import { useText, type TextKey } from '../i18n/use-text'
 import { Icon } from '../shell/Icon'
 import { Button } from '../system/Button'
 import { findInGuide, hasGuide } from './bring-guide'
 import { finishParts, outOfTray, pickPart, sayLevel } from './bring-parts'
 import { useBring } from './bring-state'
 import { LevelInput } from './LevelInput'
-import { layOut, type LaidPart } from './parts-layout'
+import { Groups } from './PartsQuestions'
 import { partRanges } from './parts-ranges'
 
-function Part(props: { part: LaidPart; to: number; isFixing: boolean }): React.JSX.Element {
+type TrayPart = LaidPart<Poe2BroughtBuild>
+
+const WHY: Record<WhyUsed, TextKey> = {
+  person: 'partsWhyPerson',
+  newest: 'partsWhyNewest',
+  'same-date': 'partsWhySameDate',
+  points: 'partsWhyPoints',
+  cheap: 'partsWhyCheap',
+  name: 'partsWhyName'
+}
+
+function Part(props: { part: TrayPart; to: number; isFixing: boolean }): React.JSX.Element {
   const { part, to, isFixing } = props
-  const { id, name, file, level, className, ascendancy, isSure, isAgain, isOdd, used } = part
-  const { t } = useText()
+  const { id, name, file, level, className, ascendancy, isSure, beside, why, isOdd, used } = part
+  const { t, moment } = useText()
+  const date = moment(part.made ?? part.at)
   const who = [className, ascendancy].filter(Boolean).join(' \u00b7 ')
   const note = !used
-    ? t(isAgain ? 'partsAgain' : 'partsUnused')
+    ? beside === 'version'
+      ? t('partsVersion', { date })
+      : t(beside === 'again' ? 'partsAgain' : 'partsUnused')
     : isOdd
       ? t('partsOdd')
       : isSure
@@ -32,6 +53,11 @@ function Part(props: { part: LaidPart; to: number; isFixing: boolean }): React.J
         {name}
         {who ? <small className="part-who">{who}</small> : null}
         {note ? <small>{note}</small> : null}
+        {why.map((one) => (
+          <small key={one} className="part-why">
+            {t(WHY[one], { date })}
+          </small>
+        ))}
       </span>
       {used ? (
         file && file !== name ? (
@@ -65,7 +91,16 @@ export function PartsTray(): React.JSX.Element | null {
   if (tray.length === 0) {
     return null
   }
-  const { parts } = layOut(tray, { said, picked })
+  const { parts, guides } = layOut(tray, { said, picked })
+  if (guides.length > 1) {
+    return (
+      <section className="parts" aria-label={t('partsTray')}>
+        <h2 role="status">{t('partsManyGuides', { n: guides.length })}</h2>
+        <p>{t('partsWhichGuide')}</p>
+        <Groups groups={guides} onPick={([first]) => pickPart(pickOfGuide(first!.guide))} />
+      </section>
+    )
+  }
   const inUse = parts.filter(({ used }) => used)
   const n = inUse.length
   const ranges = partRanges(inUse, into === null)

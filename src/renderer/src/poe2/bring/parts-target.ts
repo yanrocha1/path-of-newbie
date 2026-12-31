@@ -1,7 +1,6 @@
-import type { Poe2BroughtBuild, Poe2KeptBuild } from '../../../../shared/poe2/build'
+import { differ, type Poe2BroughtBuild, type Poe2KeptBuild } from '../../../../shared/poe2/build'
 import { useKeptBuilds } from '../build/kept-builds'
 import { useBring } from './bring-state'
-import { differ } from './parts-apart'
 
 /** Which kept build these are phases of: the one of the same page, or perhaps the one in use. */
 export function targetOf(parts: readonly Poe2BroughtBuild[]): {

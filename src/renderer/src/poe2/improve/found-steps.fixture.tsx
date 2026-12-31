@@ -120,6 +120,7 @@ const WEAPON: ImproveStep = { kind: 'piece', buy: buy('Weapon 1', APPROVED_WISHE
 const ABOUT: ImproveAbout = {
   of: 'person',
   lent: false,
+  level: 60,
   unknownDamage: null,
   skill: 'Contagion',
   unsure: [],

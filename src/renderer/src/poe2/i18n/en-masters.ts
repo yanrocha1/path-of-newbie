@@ -4,6 +4,8 @@ export const enMasters = {
   mastersAll: 'Atlas masters',
   mastersNext: 'Next option, in row {n}',
   mastersDone: 'List complete',
+  mastersLeft: 'You have {n} of {all}',
+  mastersLeftText: 'The game refused this one. If it ever lets you, mark it here.',
   mastersWhich: 'Which master',
   mastersList: 'The options, in order',
   mastersRow: 'row {n}',

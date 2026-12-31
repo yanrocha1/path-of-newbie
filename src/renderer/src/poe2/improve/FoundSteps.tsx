@@ -30,7 +30,7 @@ import { pointName } from '../tree/tree-words'
 import { shownNumbers } from '../build/calculated'
 import { useOwnMeasuring } from '../live/own-numbers-store'
 import { useTreeData } from '../tree/use-tree-data'
-import { aboutWords, cardLines, stepWords, type Known } from './found-words'
+import { aboutWords, cardLines, stepWords, type Known, type StepWords } from './found-words'
 import { findImprovements, lookAgain, stopImproving } from './improve-store'
 
 const LOOKING = {
@@ -280,7 +280,9 @@ export function FoundSteps(props: {
       </Showcase>
     )
   }
-  const { title, text } = stepWords(step, known, known.of)
+  const words = (one: ImproveStep): StepWords =>
+    stepWords(one, known, known.of, about?.level ?? null)
+  const { title, text } = words(step)
   const slot = 'buy' in step ? step.buy.slot : null
   const place = slot ? placeOf(slot) : undefined
   const piece = slot ? known.pieceIn(slot) : null
@@ -307,7 +309,7 @@ export function FoundSteps(props: {
       : text
   const others = steps.length > 1 || isWorking
   const said = (one: ImproveStep): string => {
-    const { short } = stepWords(one, known, known.of)
+    const { short } = words(one)
     const [first] = 'buy' in one ? one.buy.wishes : []
     return one.kind === 'piece' && first
       ? gainWords(first.gain, known.texts, known.words, {}, known.list).short
@@ -333,7 +335,8 @@ export function FoundSteps(props: {
                   : [
                       <ListRow
                         key={index}
-                        title={stepWords(one, known, known.of).title.join(' ')}
+                        title={words(one).title.join(' ')}
+                        text={words(one).cost}
                         order={index + 1}
                         aside={
                           one.done ? (

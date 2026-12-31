@@ -61,6 +61,7 @@ export function MasterSide(props: {
   option: MasterOption
   next: NextOption | null
   has: boolean
+  isRefused: boolean
   onMark: (has: boolean) => void
   onRefused: () => void
   onNext: () => void
@@ -81,6 +82,7 @@ export function MasterSide(props: {
         <p className="mr-quiet">{t('mastersRowOf', { n: row, panel: master.panel })}</p>
         <h3 lang="en">{option.name.text}</h3>
         <Effect option={option} />
+        {props.isRefused ? <p className="mr-quiet">{t('mastersLeftText')}</p> : null}
         {isNext && next.isFar ? <p className="mr-quiet">{t('mastersFar', { n: row })}</p> : null}
         {isNext && next.instead ? (
           <p className="mr-quiet">

@@ -1,6 +1,7 @@
 import { officialGem } from '../build/game-names'
 import { swapWords } from '../plan/plan-told'
 import type { ImproveBuy, ImproveState, ImproveStep } from './index'
+import { goldFor } from './respec-gold'
 
 const buying = ({ slot, wishes }: ImproveBuy): Record<string, unknown> => ({
   place: slot,
@@ -9,8 +10,13 @@ const buying = ({ slot, wishes }: ImproveBuy): Record<string, unknown> => ({
     : { notMeasured: true })
 })
 
+const goldOf = (points: number, level: number | null): Record<string, unknown> => {
+  const gold = goldFor(points, level)
+  return gold === null ? { costsGold: true } : { costsGoldUpTo: gold }
+}
+
 /** Names come from the game's lists, never from the build's file. */
-function said(step: ImproveStep): Record<string, unknown> {
+function said(step: ImproveStep, level: number | null): Record<string, unknown> {
   switch (step.kind) {
     case 'attribute':
       return { short: step.attribute, has: step.now, needs: step.need, buy: buying(step.buy) }
@@ -37,7 +43,7 @@ function said(step: ImproveStep): Record<string, unknown> {
         ...swapWords(step.card),
         damage: [before.damage, after.damage],
         effectiveLife: [effectiveLife?.before, effectiveLife?.after],
-        ...(points?.back ? { givesBackPoints: points.back, costsGold: true } : {})
+        ...(points?.back ? { givesBackPoints: points.back, ...goldOf(points.back, level) } : {})
       }
     }
     case 'piece':
@@ -52,8 +58,15 @@ export function improveDetails(state: ImproveState, mayTellPerson: boolean): str
     return null
   }
   const { about } = state
+  // The price tells the level, which is of the character.
+  const level = mayTellPerson || about.of === 'build' ? about.level : null
   const steps = state.steps
-    .map((step, at) => ({ step: at + 1, ...said(step), done: step.done === true, kind: step.kind }))
+    .map((step, at) => ({
+      step: at + 1,
+      ...said(step, level),
+      done: step.done === true,
+      kind: step.kind
+    }))
     .filter(({ kind }) => mayTellPerson || about.of === 'build' || kind === 'plan')
   if (steps.length === 0) {
     return null

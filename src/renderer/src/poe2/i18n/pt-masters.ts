@@ -4,6 +4,8 @@ export const ptMasters = {
   mastersAll: 'Mestres do Atlas',
   mastersNext: 'Próxima opção, na linha {n}',
   mastersDone: 'Lista pronta',
+  mastersLeft: 'Você tem {n} de {all}',
+  mastersLeftText: 'O jogo recusou esta. Se um dia ele deixar, marque aqui.',
   mastersWhich: 'Qual mestre',
   mastersList: 'As opções, em ordem',
   mastersRow: 'linha {n}',

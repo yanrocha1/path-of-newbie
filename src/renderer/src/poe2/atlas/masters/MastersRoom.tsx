@@ -115,9 +115,20 @@ export function MastersRoom(props: {
   const master = masters.find(({ id }) => id === shown) ?? masters[0]!
   const next = nextOption(master, marks)
   const order = orderOf(master, marks)
-  const open = order.find(({ id }) => id === openId) ?? next?.option ?? order.at(-1)!
+  const open =
+    order.find(({ id }) => id === openId) ??
+    next?.option ??
+    order.find(({ id }) => !marks.placed.includes(id)) ??
+    order.at(-1)!
   const had = order.filter(({ id }) => marks.placed.includes(id)).length
-  const [first, last] = emberOf(next ? next.option.name.text : t('mastersDone'))
+  const isWhole = had === order.length
+  const [first, last] = emberOf(
+    next
+      ? next.option.name.text
+      : isWhole
+        ? t('mastersDone')
+        : t('mastersLeft', { n: had, all: order.length })
+  )
   useEscape(openId !== null, () => setOpenId(null))
   return (
     <MapRoom
@@ -169,6 +180,7 @@ export function MastersRoom(props: {
           option={open}
           next={next}
           has={marks.placed.includes(open.id)}
+          isRefused={marks.options[open.id] === REFUSED}
           onMark={(has) => {
             mark(marks, open, has)
             setOpenId(null)

@@ -74,6 +74,18 @@ export const start = shown({})
 /** The next one is in the row of the one marked: the game may refuse it. */
 export const sameRow = shown({ marks: [101] })
 export const refused = shown({ marks: [101], press: [/^O jogo não deixou$/] })
+/** All of them taken but the one the game refused. */
+export const leftOne = shown({
+  marks: [101, 108, 110],
+  options: { 102: 'refused' },
+  press: [/^Hilda$/]
+})
+export const leftOneEnglish = shown({
+  language: 'en',
+  marks: [101, 108, 110],
+  options: { 102: 'refused' },
+  press: [/^Hilda$/]
+})
 export const done = shown({ marks: [101, 102, 108, 110], press: [/^Hilda$/] })
 export const doryani = shown({ marks: [101], press: [/^Doryani$/] })
 export const strong = shown({ options: { doryani: 'strong' }, press: [/^Doryani$/] })

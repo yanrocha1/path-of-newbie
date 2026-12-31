@@ -85,6 +85,8 @@ export type ImproveAbout = {
   readonly of: 'person' | 'build'
   /** The build stands in for something of the person. */
   readonly lent: boolean
+  /** Null when neither the game nor the file said it. */
+  readonly level: number | null
   /** Why the engine has no whole number for the damage; null when it has. */
   readonly unknownDamage: UnknownDamage | null
   readonly skill: string

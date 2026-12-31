@@ -1,5 +1,6 @@
 import type { ImproveAbout, ImproveStep } from '../../../../shared/poe2/improve'
 import { askedResistances } from '../../../../shared/poe2/improve/piece-steps'
+import { goldFor } from '../../../../shared/poe2/improve/respec-gold'
 import type { GameWords } from '../../../../shared/poe2/game-language'
 import type { SwapCard } from '../../../../shared/poe2/swap'
 import { mainPiece } from '../../../../shared/poe2/swap/main-piece'
@@ -17,6 +18,8 @@ export type StepWords = {
   readonly text: string
   /** Beside its name among the others. */
   readonly short: string
+  /** Under its name there. */
+  readonly cost?: string
 }
 
 /** Below this nobody feels it. */
@@ -71,7 +74,7 @@ function planTitle(card: SwapCard, known: Known): readonly [string, string] {
   return swapTitle(key, name, texts)
 }
 
-function planWords(card: SwapCard, known: Known): StepWords {
+function planWords(card: SwapCard, known: Known, level: number | null): StepWords {
   const { t, n } = known.texts
   const { damage, life } = gains(card)
   const isHarder = damage > NOTICED
@@ -92,12 +95,14 @@ function planWords(card: SwapCard, known: Known): StepWords {
   )
   const by = (share: number): string => n(share * 100, share < 0.1 ? 1 : 0)
   const back = card.points?.back ?? 0
+  const gold = goldFor(back, level)
+  const price = gold === null ? t('foundCostsGold') : t('foundCostsUpTo', { gold: n(gold) })
   return {
     title: planTitle(card, known),
     text: [
       support && t('foundSupportIn', { skill: known.words.name('gems', support) }),
       why,
-      back > 0 && t(back === 1 ? 'foundGivesOneBack' : 'foundGivesBack', { n: back })
+      back > 0 && t(back === 1 ? 'foundGivesOneBack' : 'foundGivesBack', { n: back, price })
     ]
       .filter(Boolean)
       .join(' '),
@@ -106,14 +111,18 @@ function planWords(card: SwapCard, known: Known): StepWords {
         ? `${by(damage)}% ${t('damageShort').toLowerCase()}`
         : isTougher
           ? `${by(life)}% ${t('life').toLowerCase()}`
-          : t(back > 0 ? 'foundCostsGold' : 'foundFree')
+          : back > 0
+            ? ''
+            : t('foundFree'),
+    ...(back > 0 && { cost: price })
   }
 }
 
 export function stepWords(
   step: ImproveStep,
   known: Known,
-  of: ImproveAbout['of'] = 'person'
+  of: ImproveAbout['of'] = 'person',
+  level: number | null = null
 ): StepWords {
   const { texts, words, list } = known
   const { t, n } = texts
@@ -194,7 +203,7 @@ export function stepWords(
       }
     }
     case 'plan':
-      return planWords(step.card, known)
+      return planWords(step.card, known, level)
     case 'piece':
       return {
         title: swapTitle('improveSwap', theSlot(step.buy.slot, known, of), texts),

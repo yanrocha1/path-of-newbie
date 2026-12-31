@@ -99,6 +99,7 @@ export function pretendImproveEngine(read: () => PretendCharacter): ImproveEngin
         key: 'pieces',
         of: 'person',
         lent: false,
+        saidLevel: level,
         level,
         build,
         point: null,

@@ -128,6 +128,7 @@ export async function findImprovements(parts: ImproveRunParts): Promise<{
   const about = (): ImproveAbout => ({
     of: subject.of,
     lent: subject.lent,
+    level: subject.saidLevel,
     unknownDamage: facts ? (facts.unknownDamage?.why ?? (knowsDamage ? null : 'zero')) : 'zero',
     skill: facts?.unknownDamage?.skill ?? stats?.phase.mainSkill ?? '',
     ...known,

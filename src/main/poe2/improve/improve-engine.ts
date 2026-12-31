@@ -29,6 +29,8 @@ export type ImproveSubject = {
   readonly of: 'person' | 'build'
   readonly lent: boolean
   readonly level: number
+  /** Null when `level` is only what a file without one opens with. */
+  readonly saidLevel: number | null
   readonly build: Poe2Build
   readonly point: PointToTake | null
   /** Points the tree of the file surely still has, for the plan to spend. */
@@ -125,6 +127,7 @@ export function improveEngine(
         of: has ? 'person' : 'build',
         lent: has?.own.lent === true,
         level,
+        saidLevel: own.level ?? saidLevel(build),
         build,
         point: has?.point ?? null,
         spare: async () =>

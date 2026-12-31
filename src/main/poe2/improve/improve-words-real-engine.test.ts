@@ -17,9 +17,15 @@ type Said = {
   readonly title: readonly [string, string]
   readonly text: string
   readonly short: string
+  readonly cost?: string
 }
 type Words = {
-  readonly stepWords: (step: ImproveStep, known: object, of: ImproveAbout['of']) => Said
+  readonly stepWords: (
+    step: ImproveStep,
+    known: object,
+    of: ImproveAbout['of'],
+    level: number | null
+  ) => Said
   readonly aboutWords: (about: ImproveAbout, known: object) => readonly string[]
 }
 const SCREEN = '../../../renderer/src/poe2'
@@ -36,7 +42,7 @@ const COLD = 'pseudo.pseudo_total_cold_resistance'
 // The bundled Lua runtime is Windows DLLs, so nothing outside Windows can load it.
 describe.runIf(process.platform === 'win32')('what the steps say, with the real engine', () => {
   let real: RealImprove
-  let say: (step: ImproveStep, of?: ImproveAbout['of']) => Said & { readonly whole: string }
+  let say: (step: ImproveStep, level?: number) => Said & { readonly whole: string }
   let notes: (state: ImproveState & { status: 'ready' }) => readonly string[]
 
   beforeAll(async () => {
@@ -51,8 +57,8 @@ describe.runIf(process.platform === 'win32')('what the steps say, with the real 
       kindIn: () => null,
       list: (names: readonly string[]) => new Intl.ListFormat('pt').format(names)
     }
-    say = (step, of = 'build') => {
-      const said = words.stepWords(step, known, of)
+    say = (step, level) => {
+      const said = words.stepWords(step, known, 'build', level ?? null)
       return { ...said, whole: [...said.title, said.text].join(' ') }
     }
     notes = ({ about }) => words.aboutWords(about, known)
@@ -94,12 +100,16 @@ describe.runIf(process.platform === 'win32')('what the steps say, with the real 
     expect(back.length).toBeGreaterThan(0)
     for (const step of back) {
       const count = step.card.points!.back
-      expect(say(step).text).toContain(
+      // 1130 each at level 51, by the game's own table.
+      const gold = new Intl.NumberFormat('pt-BR').format(count * 1130)
+      const said = say(step, state.about.level ?? undefined)
+      expect(said.text).toContain(
         count === 1
-          ? 'Devolve 1 ponto, e isso custa ouro.'
-          : `Devolve ${count} pontos, e isso custa ouro.`
+          ? `Devolve 1 ponto, e isso custa até ${gold} de ouro.`
+          : `Devolve ${count} pontos, e isso custa até ${gold} de ouro.`
       )
-      expect(say(step).short).not.toBe('de graça')
+      expect(said.short).not.toBe('de graça')
+      expect(said.cost).toBe(`custa até ${gold} de ouro`)
     }
   }, 300_000)
 

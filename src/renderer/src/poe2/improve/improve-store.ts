@@ -44,4 +44,8 @@ export const stopImproving = (): Promise<void> => ask(() => window.api.poe2Impro
 export const lookAgain = (): Promise<void> => ask(() => window.api.poe2Improve.get())
 
 export const isImproveOpen = ({ state, isOpen }: Improve): boolean =>
-  isOpen ?? (state.status === 'working' || state.status === 'ready')
+  isOpen ??
+  (state.status === 'working' ||
+    state.status === 'ready' ||
+    // Whoever just told of the last piece is asked to look again right there.
+    (state.status === 'changed' && state.knowsPieces === true))

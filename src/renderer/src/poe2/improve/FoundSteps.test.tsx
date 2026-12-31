@@ -5,6 +5,7 @@ import type { ImproveState } from '../../../../shared/poe2/improve'
 import { useCopiedItem } from '../copied-item/copied-item-store'
 import { updatePreferences } from '../preferences/preferences-store'
 import { FoundSteps } from './FoundSteps'
+import { isImproveOpen } from './improve-store'
 
 vi.mock('../atlas/ask-ai', () => ({ useAiCanAnswer: () => false }))
 
@@ -73,6 +74,14 @@ describe('the pieces the app does not know', () => {
       [['Boots'], null],
       [['Boots', 'Ring 2'], null]
     ])
+  })
+
+  it('once the last one is known, invites to look again without leaving the screen', () => {
+    const state: ImproveState = { status: 'changed', knowsPieces: true }
+    expect(isImproveOpen({ state, isOpen: null })).toBe(true)
+    render(<FoundSteps state={state} menu={null} />)
+    screen.getByText('Procure de novo para ver os seus números.')
+    screen.getByRole('button', { name: 'Procurar de novo' })
   })
 
   it('with Ctrl+C off, says so and turns it on right there', async () => {

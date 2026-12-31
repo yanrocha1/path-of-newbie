@@ -293,6 +293,16 @@
 }
 
 /* A low window: the button stays in sight. */
+/* A whole body to copy fits without scrolling. */
+.poe2 .im-copy[data-many] {
+  width: min(100%, var(--poe2-unit) * 42);
+}
+.poe2 .im-copy[data-many] > .po-rows {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: var(--poe2-space-4);
+}
+
 @media (max-height: 700px) {
   .poe2 .im-look :is(th, td) {
     padding-block: calc(var(--poe2-unit) * 0.5);

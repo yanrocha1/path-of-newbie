@@ -27,7 +27,7 @@ export function CopyPieces({ slots }: { slots: readonly OwnSlot[] }): React.JSX.
           {t('setCopiedBroken')}
         </p>
       ) : null}
-      <section className="im-look">
+      <section className="im-look im-copy" data-many={slots.length > 4 || undefined}>
         <h2>{t('foundToCopy')}</h2>
         <Rows label={t('foundToCopy')}>
           {slots.map((slot) => (

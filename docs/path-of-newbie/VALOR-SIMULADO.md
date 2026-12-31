@@ -213,23 +213,33 @@ Mercados 201 a 203, 1.500 itens de dez tipos. Cada item foi medido inteiro e, de
 | Sem resposta          | 4 → 4     | 4 → 4     | 6 → 6     |
 | Certo                 | 380 → 380 | 373 → 373 | 378 → 378 |
 
-Ela tem poucos itens destes tipos e quase sempre um igual à venda. Por isso medimos à parte 280 itens de cada tipo no mesmo mercado, e de novo sem ninguém vendendo um com todas as linhas do item. O roteiro dessa medida não ficou no repositório.
+Ela tem poucos itens destes tipos e quase sempre um igual à venda. Por isso medimos à parte 960 itens de cada tipo no mesmo mercado, tirando da venda só o que a primeira busca acharia: todos, ou todos menos um. O roteiro dessa medida não ficou no repositório.
 
-| Sem um igual à venda | Mais barato | Mais caro | Ganhou valor | Perdeu valor | Certo     | Abaixo  | Acima   | Não sei dizer | Sem resposta |
-| -------------------- | ----------- | --------- | ------------ | ------------ | --------- | ------- | ------- | ------------- | ------------ |
-| Amuleto, +3 num tipo | 8           | 0         | 30           | 2            | 74 → 91   | 18 → 37 | 58 → 50 | 7 → 11        | 123 → 91     |
-| Amuleto, +1 em todas | 1           | 0         | 44           | 0            | 97 → 117  | 36 → 59 | 20 → 21 | 2 → 11        | 125 → 72     |
-| Cinto com splash     | 0           | 0         | 36           | 0            | 146 → 171 | 10 → 21 | 1 → 1   | 1 → 6         | 122 → 81     |
-| Varinha com as três  | 4           | 14        | 2            | 1            | 183 → 173 | 50 → 49 | 24 → 36 | 7 → 6         | 16 → 16      |
-| Foco                 | 10          | 2         | 6            | 0            | 145 → 153 | 4 → 3   | 86 → 85 | 11 → 10       | 34 → 29      |
+"Caiu" é mais de 30% abaixo da 0.15 **e** abaixo de 70% do justo. "Antes do conserto" é o commit `c9195a60c`.
 
-- "Abaixo" cresce porque quem não tinha resposta ganhou um piso. É quase sempre "a partir de".
-- **Nenhum valor caiu sem motivo.** Olhamos um por um:
-  - Os 8 amuletos com +3 que desceram, e os 2 que perderam o valor, estavam de 5 a quase 800 vezes acima do justo. Um de 44 Exalted saía por 54 Divine.
-  - Das 4 varinhas, a que mais desceu foi de 41 para 24 a 30 Divine, e o justo é 28. As outras desceram menos de um quarto. A que perdeu o valor diz agora "não sei dizer".
-  - Os focos desceram quase todos de 2 para 1 Exalted, que é o justo.
-  - O amuleto com +1 em todas foi de 14 para 13 Chaos.
-- Com um igual à venda, em 1.400 itens dois desceram: um foco e um cinto, de menos de 3 Exalted.
-- **A busca só pela linha rara não serve para todo item.** Quem só tem a linha rara pede muito menos que quem tem mais uma linha boa. Com o corte em duas outras, um amuleto de 847 Exalted foi de "a partir de 3 Divine" para "a partir de 6,8 Chaos", e 27 amuletos e cintos caíram mais de 30%. Com o corte em uma, contando toda linha que a busca pede, só caem os que estavam altos demais. O custo: 110 respostas novas em vez de 144.
-- **A varinha com as três não pode ficar sem resposta.** Quando as duas buscas pediam sempre as três, 70 de 280 ficavam sem resposta. Com a busca larga comum depois do zero, são 16, como na 0.15.
+| Caíram: antes do conserto → agora     | Com um igual | Sem igual |
+| ------------------------------------- | ------------ | --------- |
+| Amuleto, +3 num tipo                  | 117 → 0      | 82 → 0    |
+| Amuleto, +1 em todas                  | 135 → 0      | 77 → 0    |
+| Amuleto com +1 em todas e +3 num tipo | 188 → 0      | 0 → 0     |
+| Cinto com splash                      | 116 → 0      | 27 → 0    |
+| Varinha com as três                   | 57 → 0       | 0 → 0     |
+| Foco                                  | 0 → 0        | 0 → 0     |
+
+- **Nenhum item que tinha valor na 0.15 ficou sem.** Antes do conserto, 74 ficavam sem igual à venda e 233 com um igual.
+- O foco dava zero nesta conta, mas caía noutra: tirando da venda o que a busca nova acharia, em vez do que a 0.15 acharia. Hoje a primeira busca dele é a da 0.15, e as duas contas são a mesma.
+
+| Sem igual à venda                     | Sem resposta: 0.15 → agora | Respostas novas: antes do conserto → agora |
+| ------------------------------------- | -------------------------- | ------------------------------------------ |
+| Amuleto, +3 num tipo                  | 401 → 374                  | 111 → 27                                   |
+| Amuleto, +1 em todas                  | 383 → 311                  | 112 → 72                                   |
+| Amuleto com +1 em todas e +3 num tipo | 558 → 153                  | 405 → 405                                  |
+| Cinto com splash                      | 464 → 369                  | 159 → 95                                   |
+| Varinha com as três                   | 45 → 45                    | 0 → 0                                      |
+| Foco                                  | 131 → 131                  | 6 → 0                                      |
+
+- **O custo:** menos respostas novas. Quase sempre elas são um piso bem abaixo do justo, dito "a partir de".
+- Com um igual que pede caro demais, o valor sai tão alto quanto saía na 0.15, só que "a partir de".
+- **Por que a linha rara sozinha só vale quando a busca larga pede o mesmo:** aí a 0.15 não acharia ninguém a mais, então não há valor para cair. Aceitar a larga pedindo até 10% menos deixava 4 quedas em mais de 15 mil respostas.
+- **Fora desta conta, com três iguais à venda:** 1 varinha em 960 caiu, de "a partir de 3" para "a partir de 2 Chaos". Ali a segunda busca ainda pede as três, com metade da que seria largada.
 - Um piso quase de graça, num item com outra linha forte que ninguém à venda tem, continua sendo "não sei dizer".

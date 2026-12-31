@@ -1,14 +1,14 @@
 import { screen, type BrowserWindow } from 'electron'
 import type { CopiedItemCard } from '../../../shared/poe2/copied-item'
 import type { GlanceView } from '../../../shared/poe2/windows/glance'
-import { areaOverGame } from '../../../shared/poe2/windows/over-place'
 import { itemsToShow, nextToShow, ratesToShow } from '../../../shared/poe2/windows/panel-content'
 import type { PanelView } from '../../../shared/poe2/windows/panel'
 import type { Poe2WindowsChange } from '../../../shared/poe2/windows/windows-state'
 import { isWindowlessLaunch } from '../../window/activation/foreground-activation-policy'
 import type { WindowRect } from '../../window/presentation/window-bounds-validation'
+import { areasOfGame, openAboveGame } from './above-game'
 import { createGameWindow } from './game-window'
-import { createGlanceWindow } from './glance-window'
+import { createOneAtATime } from './one-at-a-time'
 import { createOverGame } from './over-game'
 import { panelSources } from './panel-sources'
 import { sendView } from './tell-windows'
@@ -17,24 +17,9 @@ import { savedWindows, saveWindows } from './windows-store'
 
 const DAY_MS = 24 * 3_600_000
 
-/** Over the game it can take nothing from it: no keyboard, no click, no place in Alt+Tab. */
+/** It can take nothing from the game: no keyboard and no click. */
 function openOver(place: WindowRect): BrowserWindow {
-  const window = createGlanceWindow('over', {
-    ...place,
-    frame: false,
-    transparent: true,
-    backgroundColor: '#00000000',
-    hasShadow: false,
-    type: 'toolbar',
-    focusable: false,
-    skipTaskbar: true,
-    resizable: false,
-    movable: false,
-    maximizable: false,
-    minimizable: false,
-    fullscreenable: false
-  })
-  window.setAlwaysOnTop(true, 'screen-saver')
+  const window = openAboveGame('over', place, { focusable: false })
   // Never with `forward`: that makes Windows report the mouse of every program to us.
   window.setIgnoreMouseEvents(true)
   return window
@@ -108,17 +93,12 @@ export function overTheGame(outside: {
       next: nextToShow(isFed ? snapshot : null)
     }
   }
+  const onlyOne = createOneAtATime()
   const over = createOverGame({
     open: openOver,
     game: createGameWindow(),
     cursor: () => screen.getCursorScreenPoint(),
-    areaOf: (game, cursor) => {
-      const place = game && screen.screenToDipRect(null, game)
-      return areaOverGame(
-        place,
-        place ? screen.getDisplayMatching(place) : screen.getDisplayNearestPoint(cursor)
-      )
-    },
+    areaOf: (game, cursor) => areasOfGame(game, cursor).usable,
     settings: () => savedWindows().over,
     // The whole search has the place of the card too.
     isMiniOpen: () => outside.isMiniOpen() || whole.isOpen(),
@@ -127,6 +107,7 @@ export function overTheGame(outside: {
     mayShow: () => !isWindowlessLaunch(),
     placeOf: (game) => screen.screenToDipRect(null, game),
     corner: () => savedWindows().panel.corner,
+    panelBegins: onlyOne.add(() => over.panel.hide()),
     panelChanged: () => {
       forgetFeed()
       outside.tellApp()

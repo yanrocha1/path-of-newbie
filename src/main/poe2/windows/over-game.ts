@@ -60,6 +60,7 @@ export function createOverGame(outside: {
   readonly placeOf?: (game: WindowRect) => WindowRect
   readonly corner?: () => PanelCorner
   readonly panelChanged?: () => void
+  readonly panelBegins?: () => void
   /** False where no window may show. */
   readonly mayShow: () => boolean
 }) {
@@ -90,6 +91,7 @@ export function createOverGame(outside: {
     },
     corner: () => outside.corner?.() ?? 'left-top',
     tellHidden: outside.tellHidden,
+    begins: () => outside.panelBegins?.(),
     changed: () => {
       if (panel.place()) {
         makeRoom()

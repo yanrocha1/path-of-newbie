@@ -231,11 +231,12 @@ export async function findImprovements(parts: ImproveRunParts): Promise<{
           ? [{ group, quality: toQuality.to }]
           : []
       ) ?? []
-    const spare = await subject.spare()
+    const [spare, held] = [await subject.spare(), await subject.held()]
     signal.throwIfAborted()
     const { id, state } = await plan(goal, {
       gems,
       ownFirst: true,
+      ...(held && { held }),
       extraSeconds: SEARCH_SECONDS,
       ...(spare > 0 && { sparePoints: spare })
     })

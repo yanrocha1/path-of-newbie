@@ -20,7 +20,7 @@ import { defaultPhaseFromBuild } from '../engine/pob-engine-summary-sync'
 import { dressedAs } from '../live/dress-engine'
 import type { OwnForCopied } from '../live/own-copied'
 import type { PointToTake } from '../live/point-to-take'
-import { levelOfPieces, levelOfSteps, spentIn } from './ready-for'
+import { levelOfPieces, levelOfSteps, levelOfTree, spentIn } from './ready-for'
 
 /** Whom the answer is for: the person as they are now, or the build alone while the app knows
  *  nothing of them. */
@@ -42,6 +42,9 @@ export type ImproveSubject = {
   readonly point: PointToTake | null
   /** Points the tree of the file surely still has, for the plan to spend. */
   readonly spare: () => Promise<number>
+  /** The points they have in the tree; null when it is the one of the build. None while the app does
+   *  not know them and the whole tree of the file does not fit their level. */
+  readonly held: () => Promise<readonly number[] | null>
   /** The worn places, by the engine's names. */
   readonly places: readonly string[]
   /** Whether the piece there is the person's own, and not one of the build in its place. */
@@ -137,6 +140,10 @@ export function improveEngine(
         build,
         point: has?.point ?? null,
         spare: async () => (has?.point || !spec ? 0 : sparePoints(build, await tree())),
+        held: async () =>
+          !has
+            ? null
+            : (own.points?.taken ?? (level < levelOfTree(build, await tree()) ? [] : null)),
         places: [...hands, ...PLACES],
         wears: (slot) => own.pieces.some((piece) => piece.slot === slot),
         checkUp: (signal) => read(buildCheckUp, signal),

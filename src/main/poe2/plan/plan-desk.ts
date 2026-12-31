@@ -45,6 +45,8 @@ type Run = {
 export type PlanByTheApp = Pick<PlanWanted, 'sparePoints' | 'extraSeconds'> & {
   readonly gems?: readonly Poe2PlanGem[]
   readonly ownFirst?: boolean
+  /** The points the person has: no step changes one they do not have yet. */
+  readonly held?: readonly number[]
   /** Told once, however it ends. */
   readonly ended?: (state: PlanState) => void
 }
@@ -103,7 +105,7 @@ export class PlanDesk {
   /** Answers at once; the rest comes as news. Another plan being worked out gives place to it. */
   async start(
     { id, wanted }: PlanRequest,
-    { gems, ownFirst, ended, ...more }: PlanByTheApp = {}
+    { gems, ownFirst, held, ended, ...more }: PlanByTheApp = {}
   ): Promise<PlanState> {
     const [current, folder] = [await this.current(), await this.parts.store.folder()]
     if (!current) {
@@ -137,6 +139,7 @@ export class PlanDesk {
         signal: run.abort.signal,
         gems,
         ownFirst,
+        held,
         onStage: (stage) => {
           run.stage = stage
           if (this.run === run) {

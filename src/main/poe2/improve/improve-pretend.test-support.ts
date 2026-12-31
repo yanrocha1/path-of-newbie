@@ -107,6 +107,7 @@ export function pretendImproveEngine(read: () => PretendCharacter): ImproveEngin
         build,
         point: null,
         spare: async () => 0,
+        held: async () => null,
         places: Object.keys(CATEGORY),
         wears: () => true,
         checkUp: async () =>

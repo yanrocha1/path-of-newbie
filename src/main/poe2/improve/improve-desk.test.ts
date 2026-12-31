@@ -257,6 +257,20 @@ it('a build the engine does not open says why, and nothing is kept', async () =>
   expect(await desk.get()).toEqual({ status: 'none' })
 })
 
+it('in the last stage no step changes a point they do not have yet', async () => {
+  open({ tree: async () => PRETEND_TREE })
+  const stepsWith = async (held: readonly number[] | null): Promise<number> => {
+    who = { change: { key: JSON.stringify(held), held: async () => held } }
+    news.length = 0
+    return (await answer()).steps.length
+  }
+  // A support, then two points for the last one (5), then one more.
+  expect(await stepsWith(null)).toBe(3)
+  expect(await stepsWith([2, 3, 4, 5])).toBe(3)
+  expect(await stepsWith([2, 3])).toBe(1)
+  expect(await stepsWith([])).toBe(1)
+})
+
 it('stops with what it found, and the search of the engine stops too', async () => {
   let signal: AbortSignal | undefined
   open({

@@ -1,3 +1,4 @@
+import { ENDGAME_LEVEL } from './act-levels'
 import { CAMPAIGN } from './campaign-table'
 
 const WITH_POINTS = CAMPAIGN.rewards
@@ -26,6 +27,21 @@ function provenOf(unsaid: typeof WITH_POINTS, beyond: number): number {
   return proven
 }
 
+/** Many do a bonus this many levels after the table. */
+const LEVELS_LATE = 4
+
+/** During the campaign each bonus nobody told of may be a new point twice: at its level, and for who does
+ *  it late. */
+const chancesBy = (unsaid: typeof WITH_POINTS, level: number): readonly number[] =>
+  level < ENDGAME_LEVEL
+    ? [
+        unsaid.reduce(
+          (sum, one) => sum + Number(one.level <= level) + Number(one.level + LEVELS_LATE <= level),
+          0
+        )
+      ]
+    : []
+
 /** What the person has to spend. Points spent say how many bonuses were taken, and never which ones. */
 export function purseOf({ told, absent }: BonusesKnown, level: number | null, spent: number) {
   const base = (level ?? 1) - 1 + summed(WITH_POINTS.filter(({ id }) => told.has(id)))
@@ -45,7 +61,11 @@ export function purseOf({ told, absent }: BonusesKnown, level: number | null, sp
     /** The most they may have, if they took each bonus nobody knows of. */
     most: Math.max(sure, base + summed(unsaid.filter(isDue))),
     /** What the points spent and the marks say of the bonuses: the same while nothing new is known. */
-    knows: `${base - (level ?? 1) + 1}-${spent - (level ?? 1) + 1}`,
+    knows: [
+      base - (level ?? 1) + 1,
+      spent - (level ?? 1) + 1,
+      ...chancesBy(unsaid, level ?? 1)
+    ].join('-'),
     /** With the bonuses that surely lack. */
     whole: sure + summed(missing),
     lacking: missing[0]?.id

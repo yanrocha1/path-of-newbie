@@ -15,6 +15,11 @@ it('reads the Spirit an author writes, by its lowest value', () => {
     ['60+ to Spirit', 60],
     ['- 60+ to maximum Spirit', 60],
     ['1 - 60+ Spirit', 60],
+    ['10 - 60+ Spirit', 60],
+    ['Spirit: 60+', 60],
+    ['Spirit 50-60', 50],
+    ['50 to 60 Spirit', 50],
+    ['60+ de Spirit', 60],
     ['+45 to Spirit', 45]
   ] as const) {
     expect([line, ...read(line)]).toEqual([line, spirit, false, true])

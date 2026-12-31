@@ -25,11 +25,15 @@ export type SpiritRules = {
 const GIVES_MORE = /to (?:Maximum )?Spirit\b|(?:increased|more) Spirit\b(?! Reservation)/i
 
 /** The number or the dash of a list somebody wrote by hand. */
-const LISTED = /^\s*(?:\d+\s*[.):]\s+|\d\s*-\s+|\d+\s*-\s+(?!\d)|[-*•–]\s+)/
+const LISTED = /^\s*(?:\d+\s*[.):]\s+|\d\s*-\s+|\d+\s*-\s+(?!\d+(?!\d|\s*\+))|[-*•–]\s+)/
 
 const RANGE = String.raw`\(?(\d+(?:\.\d+)?)(?:-(\d+(?:\.\d+)?))?\)?`
 /** As the game writes it, and as an author does: "(50-60) to Spirit", "60+ Spirit". */
-const FLAT = /^\+?\s*\(?(\d+)(?:\s*[-–]\s*(\d+))?\)?\s*\+?\s+(?:to\s+)?(?:Maximum )?Spirit$/i
+const FLAT =
+  /^\+?\s*\(?(\d+)(?:\s*(?:[-–]|to|a)\s*(\d+))?\)?\s*\+?\s+(?:(?:to|of|de)\s+)?(?:Maximum )?Spirit$/i
+/** "Spirit: 60+", "Spirit 50-60". */
+const FLAT_AFTER =
+  /^(?:Maximum )?Spirit\s*[:=]?\s*\+?\s*\(?(\d+)(?:\s*(?:[-–]|to|a)\s*(\d+))?\)?\s*\+?$/i
 const RAISED = new RegExp(`^${RANGE}% (increased|reduced) Spirit$`, 'i')
 const OF = String.raw`(?:(non-)?(minion|herald|companion|meta|banner|totem|remnant) )?skills`
 const AFTER = new RegExp(
@@ -62,9 +66,8 @@ export function spiritRules(lines: readonly string[]): SpiritRules {
     if (!/Spirit|Reserv/i.test(line)) {
       continue
     }
-    const [gives, raises, after, before] = [FLAT, RAISED, AFTER, BEFORE].map((one) =>
-      one.exec(line)
-    )
+    const gives = FLAT.exec(line) ?? FLAT_AFTER.exec(line)
+    const [raises, after, before] = [RAISED, AFTER, BEFORE].map((one) => one.exec(line))
     const [buffs, all] = [BUFFS_LESS.exec(line), ALL_LESS.exec(line)]
     if (gives) {
       flat += Math.min(Number(gives[1]), Number(gives[2] ?? gives[1]))

@@ -184,3 +184,36 @@ it('gives a newer version of the build the marks whose step it still has, and th
   expect(carried.steps).toEqual({ 'bonus/a1-frio': mark })
   expect(await readFile(file, 'utf8')).toBe(before)
 })
+
+it("changes between what the AI wrote and the app's own, and loses nothing", async () => {
+  expect(await open().useOwn(true)).toBe(false)
+  const points = [{ key: 'p', take: 9, back: 0, level: 10, why: null }]
+  await open().write(async (edits) => ({ ...edits, acts: { 1: { points } } }))
+  const file = path.join(place.ownFolder, 'poe2-leveling-ai.json')
+  const before = await readFile(file, 'utf8')
+  const seen = async () => {
+    const plan = await open().get()
+    const isThere = plan?.acts[0]?.steps.some((step) => step.kind === 'points' && step.take === 9)
+    return [plan?.byAi, plan?.hasAi, isThere]
+  }
+  // From a path that shows what was written for the build.
+  place = at('one', 'other-way')
+  expect(await open().useOwn(true)).toBe(true)
+  expect(await seen()).toEqual([false, true, false])
+  expect(await open().useOwn(false)).toBe(true)
+  expect(await seen()).toEqual([true, true, true])
+  expect(await readFile(file, 'utf8')).toBe(before)
+})
+
+it('takes what the AI wrote to a newer version of the build', async () => {
+  const points = [{ key: 'p', take: 9, back: 0, level: 10, why: null }]
+  await open().write(async (edits) => ({ ...edits, acts: { 1: { points } } }))
+  await open().mark('points/p', true)
+  const newer = at('newer')
+  await open().carryMarks(place.ownFolder, { build: newer.saved.build, folder: newer.folder })
+  place = newer
+  expect(await stateOf('points/p')).toBe('done')
+  expect(await open().useOwn(true)).toBe(true)
+  place = at('one')
+  expect(await open().get()).toMatchObject({ byAi: true })
+})

@@ -113,6 +113,8 @@ export type LevelingPoints = Common & {
   /** Points that come in with this stage of the guide, and those to give back. */
   readonly take: number
   readonly back: number
+  /** The named points they lead to, the nearest first; missing when the app does not know. */
+  readonly toward?: readonly { readonly id: number; readonly name: string }[]
 }
 export type LevelingFlask = Common & {
   readonly kind: 'flask'
@@ -189,6 +191,10 @@ export type LevelingPlan = {
   readonly path: string
   /** The AI wrote part of it. */
   readonly byAi: boolean
+  /** The AI wrote one, shown or put aside: nothing of it is lost while the app's is in use. */
+  readonly hasAi: boolean
+  /** The level the guide begins at; null when it does not say. */
+  readonly begins: number | null
   /** Always all seven, in order. */
   readonly acts: readonly LevelingAct[]
   /** The highest act reached. */

@@ -226,7 +226,7 @@ it('puts what leaves beside what comes in, from the guide and from the AI', () =
   // Nobody says what takes its place, so it only leaves.
   expect(document.querySelector('[data-act="2"] .ll-gems')?.textContent).toBe('Saem de usoSpark')
   expect(document.querySelector('[data-act="3"] .ll-unknown')?.textContent).toBe(
-    'O guia não diz deste ato: gemas, peças, árvore.'
+    'O guia não traz deste ato: gemas, peças, árvore.'
   )
   expect(screen.queryByText('Completar com a IA')).not.toBeNull()
 

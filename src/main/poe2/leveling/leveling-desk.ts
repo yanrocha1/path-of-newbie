@@ -2,6 +2,8 @@ import {
   choiceOf,
   type CampaignNow,
   guideActs,
+  guideBegins,
+  keysOf,
   makePlan,
   NO_EDITS,
   NO_MARKS,
@@ -13,7 +15,8 @@ import {
   type LevelingPlan,
   type SaidCampaign
 } from '../../../shared/poe2/leveling'
-import type { Poe2Build } from '../../../shared/poe2/build'
+import type { Poe2Build, Poe2TreeVersion } from '../../../shared/poe2/build'
+import type { Poe2CompactTree } from '../../../shared/poe2/tree'
 import type { BuildPlace } from '../build/kept-shelf'
 import { answerFor, nameOf, withAnswer, type CampaignOwner } from './campaign-answers'
 import type { LevelingFiles } from './leveling-files'
@@ -25,6 +28,8 @@ export type LevelingOutside = {
   readonly place: () => Promise<BuildPlace | null>
   readonly files: LevelingFiles
   readonly game: () => Promise<GameOfGuide>
+  /** The drawing of a tree, to name its points; null when it did not open. */
+  readonly tree?: (version: Poe2TreeVersion) => Promise<Poe2CompactTree | null>
   /** Whoever plays the build on the screens; nobody when it is of another. */
   readonly person: () => Promise<LevelingPerson>
   /** Whose answer about the campaign is asked and kept. */
@@ -37,7 +42,8 @@ export function levelingDesk({
   root,
   place: placeNow,
   files,
-  game,
+  game: gameNow,
+  tree,
   person,
   owner,
   changed
@@ -48,6 +54,11 @@ export function levelingDesk({
       console.error('[poe2] a file of the leveling did not open', (error as { code?: string }).code)
       return null
     })
+  const game = async ({ sets }: Poe2Build): Promise<GameOfGuide> => {
+    const version = sets.trees.find(({ index }) => index === sets.activeTreeIndex)?.treeVersion
+    const [known, drawn] = await Promise.all([gameNow(), version ? tree?.(version) : null])
+    return { ...known, tree: drawn }
+  }
   /** A path with nothing of its own goes by what was written for the build. */
   const editsOf = async ({ folder, ownFolder }: BuildPlace): Promise<LevelingEdits | null> =>
     (await files.edits.read(folder)) ?? (folder === ownFolder ? null : files.edits.read(ownFolder))
@@ -60,7 +71,7 @@ export function levelingDesk({
   async function planOf(place: BuildPlace, edits?: LevelingEdits): Promise<LevelingPlan> {
     const { build } = place.saved
     const [known, marks, written, who, answer] = await Promise.all([
-      game(),
+      game(build),
       orNone(files.marks.read(place.ownFolder)),
       edits ?? orNone(editsOf(place)),
       person(),
@@ -70,6 +81,7 @@ export function levelingDesk({
       build: place.id,
       path: place.path,
       guide: guideActs(build, known),
+      begins: guideBegins(build),
       edits: written ?? NO_EDITS,
       marks: marks ?? NO_MARKS,
       person: who,
@@ -117,6 +129,23 @@ export function levelingDesk({
             }
       })
     },
+    /** The app's own, from the build, or back to the one the AI wrote, which is never erased. */
+    useOwn: async (own: boolean): Promise<boolean> => {
+      const place = await placeNow()
+      if (!place) {
+        return false
+      }
+      const holder = (await files.edits.read(place.folder)) ? place.folder : place.ownFolder
+      if (!(await files.edits.read(holder))) {
+        return false
+      }
+      await files.edits.change(holder, (edits) => {
+        const { aside: _, ...whole } = edits ?? NO_EDITS
+        return own ? { ...whole, aside: keysOf(whole) } : whole
+      })
+      changed()
+      return true
+    },
     say: async (answer: Exclude<SaidCampaign, null>, whose: string | null): Promise<boolean> => {
       const now = await owner()
       if (whose !== null && whose !== nameOf(now)) {
@@ -130,17 +159,24 @@ export function levelingDesk({
       changed()
       return true
     },
-    /** The marks of an older version of a build that still have a step in this one, which is new here. */
+    /** What the AI wrote in an older version of a build, and the marks that still have a step in this one,
+     *  which is new here. */
     carryMarks: async (from: string, to: { build: Poe2Build; folder: string }): Promise<void> => {
-      const marks = await orNone(files.marks.read(from))
+      const [marks, edits] = await Promise.all([
+        orNone(files.marks.read(from)),
+        orNone(files.edits.read(from))
+      ])
+      if (edits) {
+        await files.edits.change(to.folder, () => edits)
+      }
       if (!marks) {
         return
       }
       const { acts } = makePlan({
         build: '',
         path: '',
-        guide: guideActs(to.build, await game()),
-        edits: NO_EDITS,
+        guide: guideActs(to.build, await game(to.build)),
+        edits: edits ?? NO_EDITS,
         marks,
         person: NOBODY,
         said: null

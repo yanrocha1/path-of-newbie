@@ -253,6 +253,7 @@ const QUIET: Main = {
     mark: async () => false,
     choose: async () => false,
     readCampaign: async () => ({ answer: null, whose: '', isNew: false }),
+    useOwn: async () => false,
     sayCampaign: async () => true,
     onChanged: never
   },

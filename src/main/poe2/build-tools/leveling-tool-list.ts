@@ -95,7 +95,8 @@ export const LEVELING_TOOL: BuildToolDefinition = {
     },
     from_guide: {
       type: 'boolean',
-      description: 'True forgets all you wrote and goes back to what the guide says.'
+      description:
+        'True goes back to what the guide says. What you wrote stays kept, and the player can bring it back.'
     }
   })
 }

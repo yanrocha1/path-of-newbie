@@ -98,6 +98,8 @@ export const APPROVED_ROAD: LevelingPlan = {
   build: 'approved',
   path: 'original',
   byAi: true,
+  hasAi: true,
+  begins: 1,
   acts: LEVELING_ACTS.map(actOf),
   now: NOW,
   nowFrom: 'game',

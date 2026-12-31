@@ -27,7 +27,10 @@ const KIND_ORDER = ['points', 'ascendancy', 'bonus', 'gem', 'support', 'flask', 
 
 export function campaignSteps(
   act: LevelingActId,
-  { edits, marks }: { readonly edits: LevelingEdits; readonly marks: LevelingMarks }
+  {
+    edits,
+    marks
+  }: { readonly edits: Pick<LevelingEdits, 'choices'>; readonly marks: LevelingMarks }
 ): readonly LevelingStep[] {
   const common = { act, state: 'later', from: 'campaign', why: null } as const
   const bonuses = CAMPAIGN.rewards

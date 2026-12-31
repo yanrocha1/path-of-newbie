@@ -1,6 +1,6 @@
 import {
   LEVELING_ACTS,
-  NO_EDITS,
+  withWritten,
   type ActGem,
   type LevelingActId,
   type LevelingEdits
@@ -149,18 +149,9 @@ export async function levelingTool(
     return plan ? planSaid(plan) : NO_BUILD
   }
   signal.throwIfAborted()
-  const written = await leveling.write(async (edits) => {
-    const from = isFromGuide ? NO_EDITS : edits
-    const merged = Object.entries(acts).map(([act, part]) => [
-      act,
-      { ...from.acts[Number(act) as LevelingActId], ...part }
-    ])
-    return {
-      ...from,
-      acts: { ...from.acts, ...Object.fromEntries(merged) },
-      choices: { ...from.choices, ...choices }
-    }
-  })
+  const written = await leveling.write(async (edits) =>
+    withWritten(edits, { acts, choices }, isFromGuide)
+  )
   if (!written) {
     throw new ToolRefused(NO_BUILD)
   }

@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react'
 import type { LevelingAct, LevelingPlan, LevelingStep } from '../../../../shared/poe2/leveling'
+import { goOnOrBegin } from '../bring/bring-flow'
 import { useText } from '../i18n/use-text'
 import { usePoe2Preferences } from '../preferences/preferences-store'
 import { Ember } from '../shell/Ember'
@@ -11,7 +12,7 @@ import { CampaignList } from './CampaignList'
 import { InUse } from './InUse'
 import { LeftBehind } from './LeftBehind'
 import { useLeveling } from './leveling-store'
-import { PlanActions, useAsk } from './PlanActions'
+import { PlanActions } from './PlanActions'
 import { EmptyRoad, Road } from './Road'
 import { AT_NOW, shownOf, stepOf, type Look } from './road-plan'
 import { SpoilerState } from './SpoilerState'
@@ -29,8 +30,8 @@ function Empty(): React.JSX.Element {
       <header>
         <ScreenTitle title={first} ember={last ?? undefined} />
         <div className="lv-do">
-          <Button kind="main" symbol="chat" onClick={useAsk()}>
-            {t('levelAsk')}
+          <Button kind="main" symbol="build" onClick={goOnOrBegin}>
+            {t('playedBring')}
           </Button>
         </div>
       </header>
@@ -80,6 +81,12 @@ function Way({ plan }: { plan: LevelingPlan }): React.JSX.Element {
         words.step(one).why ?? words.note(one).how ?? (one.kind === 'bonus' ? one.choice : null)
     ) ?? false
   const left = plan.left.flatMap((id) => stepOf(plan, id) ?? [])
+  const at = act?.steps.findIndex(({ id }) => id === plan.next) ?? -1
+  const isPassed = (one: LevelingStep): boolean => (act?.steps.indexOf(one) ?? at) < at
+  const actName = (id: LevelingAct['id']): string =>
+    plan.nowFrom === 'level' && id === plan.now
+      ? t('levelByLevel', { act: words.act(id) })
+      : words.act(id)
   const stateOf = (one: LevelingStep): string =>
     t(
       one.state === 'seen'
@@ -88,14 +95,14 @@ function Way({ plan }: { plan: LevelingPlan }): React.JSX.Element {
           ? 'levelDone'
           : one === next
             ? 'levelNext'
-            : one.act < home
+            : one.act < home || isPassed(one)
               ? 'levelMissing'
               : 'levelAhead'
     )
   const above = step
-    ? `${words.act(step.act)}, ${stateOf(step).toLocaleLowerCase()}`
+    ? `${actName(step.act)}, ${stateOf(step).toLocaleLowerCase()}`
     : isHere
-      ? words.act(shown)
+      ? actName(shown)
       : t(act?.state === 'done' ? 'levelBehind' : 'levelAhead')
   const [all, done] = emberOf(t('levelAllDone'))
   const beside = (

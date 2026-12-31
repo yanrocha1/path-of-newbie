@@ -1,0 +1,677 @@
+{
+  "one": {
+    "begins": 65,
+    "guide": {
+      "1": {
+        "skills": null,
+        "pieces": null,
+        "points": null,
+        "ready": {
+          "gems": [
+            {
+              "gem": "Essence Drain",
+              "level": 6,
+              "instead": null,
+              "why": {
+                "pt": "É da build, e o jogo já deixa usar.",
+                "en": "It is in the build, and the game already lets you use it."
+              }
+            },
+            {
+              "gem": "Contagion",
+              "level": 1,
+              "instead": null,
+              "why": {
+                "pt": "É da build, e o jogo já deixa usar.",
+                "en": "It is in the build, and the game already lets you use it."
+              }
+            }
+          ],
+          "pieces": []
+        }
+      },
+      "2": { "skills": null, "pieces": null, "points": null },
+      "3": {
+        "skills": null,
+        "pieces": null,
+        "points": null,
+        "ready": {
+          "gems": [
+            {
+              "gem": "Despair",
+              "level": 31,
+              "instead": null,
+              "why": {
+                "pt": "É da build, e o jogo já deixa usar.",
+                "en": "It is in the build, and the game already lets you use it."
+              }
+            }
+          ],
+          "pieces": []
+        }
+      },
+      "4": { "skills": null, "pieces": null, "points": null },
+      "5": {
+        "skills": null,
+        "pieces": null,
+        "points": null,
+        "ready": {
+          "gems": [],
+          "pieces": [
+            {
+              "slot": "helmet",
+              "unique": "Abyssus",
+              "base": "Goliath Greathelm",
+              "lookFor": [],
+              "level": 58,
+              "why": {
+                "pt": "É da build, e o jogo já deixa usar.",
+                "en": "It is in the build, and the game already lets you use it."
+              }
+            }
+          ]
+        }
+      },
+      "6": { "skills": null, "pieces": null, "points": null },
+      "7": {
+        "skills": [
+          {
+            "gem": "Essence Drain",
+            "level": 65,
+            "instead": null,
+            "why": null,
+            "supports": [
+              { "gem": "Rapid Casting II", "level": 65, "instead": null, "why": null },
+              { "gem": "Magnified Area I", "level": 65, "instead": null, "why": null }
+            ]
+          },
+          {
+            "gem": "Contagion",
+            "level": 65,
+            "instead": null,
+            "why": null,
+            "supports": [
+              { "gem": "Prolonged Duration I", "level": 65, "instead": null, "why": null }
+            ]
+          },
+          {
+            "gem": "Despair",
+            "level": 65,
+            "instead": null,
+            "why": null,
+            "supports": [{ "gem": "Heightened Curse", "level": 65, "instead": null, "why": null }]
+          }
+        ],
+        "pieces": [
+          {
+            "slot": "helmet",
+            "unique": "Abyssus",
+            "base": "Goliath Greathelm",
+            "lookFor": [],
+            "level": 65,
+            "why": null,
+            "leaves": null
+          }
+        ],
+        "points": [
+          {
+            "key": "1",
+            "take": 100,
+            "back": 0,
+            "level": 65,
+            "why": null,
+            "toward": [
+              { "id": 2254, "name": "Pure Energy" },
+              { "id": 9642, "name": "Dampening Shield" },
+              { "id": 17973, "name": "Rapid Recharge" }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "four": {
+    "begins": 1,
+    "guide": {
+      "1": {
+        "skills": [
+          { "gem": "Spark", "level": 1, "instead": null, "why": null, "supports": [] },
+          { "gem": "Flame Wall", "level": 1, "instead": null, "why": null, "supports": [] }
+        ],
+        "pieces": [
+          {
+            "slot": "boots",
+            "unique": null,
+            "base": null,
+            "lookFor": [
+              { "pt": "Velocidade de movimento", "en": "Movement speed" },
+              { "pt": "Vida máxima", "en": "Maximum life" }
+            ],
+            "level": 1,
+            "why": null,
+            "leaves": null
+          }
+        ],
+        "points": [{ "key": "1", "take": 15, "back": 0, "level": 12, "why": null }]
+      },
+      "2": {
+        "skills": [
+          {
+            "gem": "Spark",
+            "level": null,
+            "instead": null,
+            "why": null,
+            "supports": [{ "gem": "Rapid Casting I", "level": 20, "instead": null, "why": null }]
+          },
+          {
+            "gem": "Orb of Storms",
+            "level": 20,
+            "instead": null,
+            "why": null,
+            "supports": [{ "gem": "Magnified Area I", "level": 20, "instead": null, "why": null }]
+          },
+          { "gem": "Flame Wall", "level": null, "instead": null, "why": null, "supports": [] }
+        ],
+        "pieces": [
+          {
+            "slot": "weapon",
+            "unique": null,
+            "base": null,
+            "lookFor": [
+              { "pt": "Dano de feitiço", "en": "Spell damage" },
+              { "pt": "Velocidade de conjuração", "en": "Cast speed" }
+            ],
+            "level": 20,
+            "why": null,
+            "leaves": null
+          }
+        ],
+        "points": [
+          {
+            "key": "2",
+            "take": 22,
+            "back": 0,
+            "level": 30,
+            "why": null,
+            "toward": [
+              { "id": 2254, "name": "Pure Energy" },
+              { "id": 51184, "name": "Raw Power" },
+              { "id": 9642, "name": "Dampening Shield" }
+            ]
+          }
+        ]
+      },
+      "3": {
+        "skills": [
+          {
+            "gem": "Spark",
+            "level": null,
+            "instead": null,
+            "why": null,
+            "supports": [{ "gem": "Rapid Casting I", "level": null, "instead": null, "why": null }]
+          },
+          {
+            "gem": "Orb of Storms",
+            "level": null,
+            "instead": null,
+            "why": null,
+            "supports": [{ "gem": "Magnified Area I", "level": null, "instead": null, "why": null }]
+          },
+          { "gem": "Flame Wall", "level": null, "instead": null, "why": null, "supports": [] }
+        ],
+        "pieces": [],
+        "points": [{ "key": "2", "take": 1, "back": 0, "level": 31, "why": null }]
+      },
+      "4": {
+        "skills": [
+          {
+            "gem": "Comet",
+            "level": 45,
+            "instead": "Spark",
+            "why": null,
+            "supports": [
+              { "gem": "Rapid Casting II", "level": 45, "instead": null, "why": null },
+              { "gem": "Magnified Area I", "level": 45, "instead": null, "why": null }
+            ]
+          },
+          {
+            "gem": "Orb of Storms",
+            "level": null,
+            "instead": null,
+            "why": null,
+            "supports": [{ "gem": "Magnified Area I", "level": null, "instead": null, "why": null }]
+          },
+          { "gem": "Flame Wall", "level": null, "instead": null, "why": null, "supports": [] }
+        ],
+        "pieces": [
+          {
+            "slot": "body",
+            "unique": null,
+            "base": null,
+            "lookFor": [
+              { "pt": "Vida máxima", "en": "Maximum life" },
+              { "pt": "Escudo de energia", "en": "Energy shield" }
+            ],
+            "level": 45,
+            "why": null,
+            "leaves": null
+          }
+        ],
+        "points": [
+          {
+            "key": "3",
+            "take": 29,
+            "back": 0,
+            "level": 52,
+            "why": null,
+            "toward": [
+              { "id": 17973, "name": "Rapid Recharge" },
+              { "id": 59636, "name": "Open Mind" },
+              { "id": 36302, "name": "Practiced Signs" }
+            ]
+          }
+        ]
+      },
+      "5": {
+        "skills": [
+          {
+            "gem": "Comet",
+            "level": null,
+            "instead": null,
+            "why": null,
+            "supports": [
+              { "gem": "Rapid Casting II", "level": null, "instead": null, "why": null },
+              { "gem": "Magnified Area I", "level": null, "instead": null, "why": null }
+            ]
+          },
+          {
+            "gem": "Orb of Storms",
+            "level": null,
+            "instead": null,
+            "why": null,
+            "supports": [{ "gem": "Magnified Area I", "level": null, "instead": null, "why": null }]
+          },
+          { "gem": "Flame Wall", "level": null, "instead": null, "why": null, "supports": [] }
+        ],
+        "pieces": [],
+        "points": [{ "key": "3", "take": 3, "back": 0, "level": 55, "why": null }]
+      },
+      "6": {
+        "skills": [
+          {
+            "gem": "Comet",
+            "level": null,
+            "instead": null,
+            "why": null,
+            "supports": [
+              { "gem": "Rapid Casting II", "level": null, "instead": null, "why": null },
+              { "gem": "Magnified Area I", "level": null, "instead": null, "why": null }
+            ]
+          },
+          {
+            "gem": "Orb of Storms",
+            "level": null,
+            "instead": null,
+            "why": null,
+            "supports": [{ "gem": "Magnified Area I", "level": null, "instead": null, "why": null }]
+          },
+          { "gem": "Flame Wall", "level": null, "instead": null, "why": null, "supports": [] }
+        ],
+        "pieces": [],
+        "points": []
+      },
+      "7": {
+        "skills": [
+          {
+            "gem": "Comet",
+            "level": null,
+            "instead": null,
+            "why": null,
+            "supports": [
+              { "gem": "Rapid Casting II", "level": null, "instead": null, "why": null },
+              {
+                "gem": "Magnified Area II",
+                "level": 70,
+                "instead": "Magnified Area I",
+                "why": null
+              }
+            ]
+          },
+          { "gem": "Frost Wall", "level": 70, "instead": null, "why": null, "supports": [] }
+        ],
+        "pieces": [
+          {
+            "slot": "helmet",
+            "unique": "Abyssus",
+            "base": "Goliath Greathelm",
+            "lookFor": [],
+            "level": 70,
+            "why": null,
+            "leaves": null
+          }
+        ],
+        "points": [
+          {
+            "key": "4",
+            "take": 35,
+            "back": 0,
+            "level": 70,
+            "why": null,
+            "toward": [
+              { "id": 51335, "name": "Affliction Enforcer" },
+              { "id": 3823, "name": "Elemental Force" },
+              { "id": 64046, "name": "Principal Infusion" }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "seven": {
+    "begins": 1,
+    "guide": {
+      "1": {
+        "skills": [
+          { "gem": "Rolling Slam", "level": 1, "instead": null, "why": null, "supports": [] },
+          { "gem": "Boneshatter", "level": 14, "instead": null, "why": null, "supports": [] }
+        ],
+        "pieces": [
+          {
+            "slot": "weapon",
+            "unique": null,
+            "base": null,
+            "lookFor": [{ "pt": "Dano físico", "en": "Physical damage" }],
+            "level": 1,
+            "why": null,
+            "leaves": null
+          }
+        ],
+        "points": [
+          { "key": "1", "take": 12, "back": 0, "level": 11, "why": null },
+          {
+            "key": "2",
+            "take": 5,
+            "back": 0,
+            "level": 14,
+            "why": null,
+            "toward": [
+              { "id": 5710, "name": "Brutal" },
+              { "id": 7721, "name": "Relentless" }
+            ]
+          }
+        ]
+      },
+      "2": {
+        "skills": [
+          { "gem": "Rolling Slam", "level": null, "instead": null, "why": null, "supports": [] },
+          { "gem": "Boneshatter", "level": null, "instead": null, "why": null, "supports": [] }
+        ],
+        "pieces": [
+          {
+            "slot": "helmet",
+            "unique": null,
+            "base": null,
+            "lookFor": [
+              { "pt": "Vida máxima", "en": "Maximum life" },
+              { "pt": "Resistência a fogo", "en": "Fire resistance" }
+            ],
+            "level": 25,
+            "why": null,
+            "leaves": null
+          }
+        ],
+        "points": [
+          { "key": "2", "take": 10, "back": 0, "level": 22, "why": null },
+          {
+            "key": "3",
+            "take": 10,
+            "back": 0,
+            "level": 30,
+            "why": null,
+            "toward": [
+              { "id": 32416, "name": "Sturdy Metal" },
+              { "id": 59767, "name": "Reverberating Impact" },
+              { "id": 45363, "name": "Smash" }
+            ]
+          }
+        ]
+      },
+      "3": {
+        "skills": [
+          {
+            "gem": "Earthquake",
+            "level": 38,
+            "instead": "Rolling Slam",
+            "why": null,
+            "supports": []
+          },
+          { "gem": "Boneshatter", "level": null, "instead": null, "why": null, "supports": [] }
+        ],
+        "pieces": [
+          {
+            "slot": "weapon",
+            "unique": null,
+            "base": null,
+            "lookFor": [
+              { "pt": "Dano físico", "en": "Physical damage" },
+              { "pt": "Velocidade de ataque", "en": "Attack speed" }
+            ],
+            "level": 38,
+            "why": null,
+            "leaves": null
+          }
+        ],
+        "points": [
+          { "key": "3", "take": 5, "back": 0, "level": 34, "why": null },
+          {
+            "key": "4",
+            "take": 13,
+            "back": 0,
+            "level": 44,
+            "why": null,
+            "toward": [
+              { "id": 64327, "name": "Defender's Resolve" },
+              { "id": 62732, "name": "Titan's Determination" },
+              { "id": 48006, "name": "Devastation" }
+            ]
+          }
+        ]
+      },
+      "4": {
+        "skills": [
+          { "gem": "Earthquake", "level": null, "instead": null, "why": null, "supports": [] },
+          { "gem": "Boneshatter", "level": null, "instead": null, "why": null, "supports": [] }
+        ],
+        "pieces": [],
+        "points": [
+          { "key": "4", "take": 2, "back": 0, "level": 46, "why": null },
+          {
+            "key": "5",
+            "take": 10,
+            "back": 0,
+            "level": 52,
+            "why": null,
+            "toward": [{ "id": 53294, "name": "Burn Away" }]
+          }
+        ]
+      },
+      "5": {
+        "skills": [
+          { "gem": "Earthquake", "level": null, "instead": null, "why": null, "supports": [] },
+          { "gem": "Boneshatter", "level": null, "instead": null, "why": null, "supports": [] }
+        ],
+        "pieces": [],
+        "points": [{ "key": "5", "take": 5, "back": 0, "level": 56, "why": null }]
+      },
+      "6": {
+        "skills": [
+          { "gem": "Earthquake", "level": null, "instead": null, "why": null, "supports": [] },
+          { "gem": "Boneshatter", "level": null, "instead": null, "why": null, "supports": [] },
+          { "gem": "Seismic Cry", "level": 62, "instead": null, "why": null, "supports": [] }
+        ],
+        "pieces": [],
+        "points": [{ "key": "6", "take": 13, "back": 0, "level": 64, "why": null }]
+      },
+      "7": {
+        "skills": [
+          { "gem": "Earthquake", "level": null, "instead": null, "why": null, "supports": [] },
+          { "gem": "Boneshatter", "level": null, "instead": null, "why": null, "supports": [] },
+          { "gem": "Seismic Cry", "level": null, "instead": null, "why": null, "supports": [] }
+        ],
+        "pieces": [],
+        "points": [
+          { "key": "6", "take": 2, "back": 0, "level": 65, "why": null },
+          {
+            "key": "7",
+            "take": 15,
+            "back": 0,
+            "level": 80,
+            "why": null,
+            "toward": [{ "id": 6898, "name": "Relentless Vindicator" }]
+          }
+        ]
+      }
+    }
+  },
+  "late": {
+    "guide": {
+      "1": {
+        "skills": [
+          {
+            "gem": "Spark",
+            "level": 1,
+            "instead": null,
+            "why": null,
+            "supports": [{ "gem": "Rapid Casting I", "level": 1, "instead": null, "why": null }]
+          }
+        ],
+        "pieces": null,
+        "points": [
+          {
+            "key": "1",
+            "take": 17,
+            "back": 0,
+            "level": 14,
+            "why": null,
+            "toward": [
+              { "id": 2254, "name": "Pure Energy" },
+              { "id": 51184, "name": "Raw Power" }
+            ]
+          }
+        ]
+      },
+      "2": {
+        "skills": [
+          {
+            "gem": "Spark",
+            "level": null,
+            "instead": null,
+            "why": null,
+            "supports": [{ "gem": "Rapid Casting I", "level": null, "instead": null, "why": null }]
+          }
+        ],
+        "pieces": null,
+        "points": [{ "key": "1", "take": 13, "back": 0, "level": 25, "why": null }]
+      },
+      "3": {
+        "skills": [
+          {
+            "gem": "Comet",
+            "level": 41,
+            "instead": "Spark",
+            "why": null,
+            "supports": [{ "gem": "Rapid Casting I", "level": 41, "instead": null, "why": null }]
+          },
+          { "gem": "Frost Wall", "level": 31, "instead": null, "why": null, "supports": [] }
+        ],
+        "pieces": null,
+        "points": [
+          {
+            "key": "2",
+            "take": 25,
+            "back": 0,
+            "level": 44,
+            "why": null,
+            "toward": [
+              { "id": 9642, "name": "Dampening Shield" },
+              { "id": 17973, "name": "Rapid Recharge" },
+              { "id": 59636, "name": "Open Mind" }
+            ]
+          }
+        ]
+      },
+      "4": {
+        "skills": [
+          {
+            "gem": "Comet",
+            "level": null,
+            "instead": null,
+            "why": null,
+            "supports": [{ "gem": "Rapid Casting I", "level": null, "instead": null, "why": null }]
+          },
+          { "gem": "Frost Wall", "level": null, "instead": null, "why": null, "supports": [] }
+        ],
+        "pieces": null,
+        "points": [{ "key": "2", "take": 5, "back": 0, "level": 47, "why": null }]
+      },
+      "5": {
+        "skills": [
+          {
+            "gem": "Comet",
+            "level": null,
+            "instead": null,
+            "why": null,
+            "supports": [{ "gem": "Rapid Casting I", "level": null, "instead": null, "why": null }]
+          },
+          { "gem": "Frost Wall", "level": null, "instead": null, "why": null, "supports": [] }
+        ],
+        "pieces": null,
+        "points": []
+      },
+      "6": {
+        "skills": [
+          {
+            "gem": "Comet",
+            "level": null,
+            "instead": null,
+            "why": null,
+            "supports": [
+              { "gem": "Rapid Casting II", "level": 61, "instead": "Rapid Casting I", "why": null }
+            ]
+          },
+          { "gem": "Frost Wall", "level": null, "instead": null, "why": null, "supports": [] }
+        ],
+        "pieces": null,
+        "points": [
+          {
+            "key": "3",
+            "take": 25,
+            "back": 0,
+            "level": 64,
+            "why": null,
+            "toward": [
+              { "id": 61027, "name": "Mana Blessing" },
+              { "id": 51335, "name": "Affliction Enforcer" },
+              { "id": 3823, "name": "Elemental Force" }
+            ]
+          }
+        ]
+      },
+      "7": {
+        "skills": [
+          {
+            "gem": "Comet",
+            "level": null,
+            "instead": null,
+            "why": null,
+            "supports": [{ "gem": "Rapid Casting II", "level": null, "instead": null, "why": null }]
+          },
+          { "gem": "Frost Wall", "level": null, "instead": null, "why": null, "supports": [] }
+        ],
+        "pieces": null,
+        "points": [{ "key": "3", "take": 20, "back": 0, "level": 65, "why": null }]
+      }
+    },
+    "begins": 1
+  }
+}

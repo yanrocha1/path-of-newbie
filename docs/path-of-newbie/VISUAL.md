@@ -289,6 +289,10 @@ Jogando, Leveling, Build, Árvore e O que melhorar; o app abre na Jogando. Quand
 - **A Lista** (`leveling/CampaignList.tsx`) tem três alturas e mais nenhuma: ato em serifa grande, grupo em itálico com símbolo (Gemas, Peças, Campanha, Árvore) e linha. Só a linha de agora tem fundo e botão com palavra. Sem caixa em volta de linha, grupo ou ato.
 - A Lista abre no passo de agora e depois só anda quando a pessoa pede. "Voltar para o agora" fica na linha do alto, para não cobrir nada. Ato concluído é uma linha que abre; o que ficou para trás continua embaixo dela.
 - Sem spoilers, a Lista não tem "Mostrar onde" nem repete o lugar aberto na estrada.
+- Sem IA, o plano sai da build nas mesmas telas: gema que entra e a que sai, peças com o que procurar e pontos com "Rumo a", na regra da aba Árvore. O que o guia não traz aparece escrito (`leveling/NotSaid.tsx`), uma vez por ato. Antes de o guia começar, só entram a gema e a peça única que o jogo já deixa usar.
+- O nível de cada ato é aproximado e a tela diz: "mais ou menos" no ato e "Perto do" quando só o nível diz em que ato a pessoa está. O passo que só depende do nível deixa de ser o próximo quando fica mais de três níveis para trás; o bônus espera.
+- A troca de habilidade sai das gemas da fase inteira. A principal fica até a nova poder ser usada ("Até lá, siga com"), e na dúvida a tela não diz troca (`leveling/guide-skills.ts`).
+- O leveling da IA nunca é apagado. O mesmo botão de texto vai para o do app e volta.
 
 ![Leveling, com a foto aprovada à esquerda](visual/telas/leveling-1440.webp)
 

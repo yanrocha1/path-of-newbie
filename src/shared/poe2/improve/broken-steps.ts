@@ -4,6 +4,7 @@ import {
   type UncountedRewards
 } from '../build/campaign-rewards'
 import type { Poe2CheckUp, Poe2CheckUpFinding } from '../engine/check-up'
+import { isOwnSlot, type OwnSlot } from '../live/own-pieces'
 import type { TradeQuery, TradeStatFilter } from '../trade/trade-link'
 import type { BrokenStep, ImproveAbout, ImproveBuy, ShortResistance } from './index'
 
@@ -113,13 +114,15 @@ export type BrokenSituation = {
   readonly mainHand: string | null
   /** The app only knows the pieces somebody copied, or that the file has: an empty place may not be. */
   readonly unseen: boolean
+  /** Places the person said to be empty: those are. */
+  readonly bare: readonly OwnSlot[]
 }
 
 /** What does not work and what kills, the most urgent first, with what is only suspected apart: a
  *  reward of the campaign the file leaves out may be all that is missing. */
 export function brokenSteps(
   { facts, findings }: Poe2CheckUp,
-  { level, uncounted, mainHand, unseen }: BrokenSituation
+  { level, uncounted, mainHand, unseen, bare }: BrokenSituation
 ): { readonly steps: readonly BrokenStep[] } & Pick<ImproveAbout, 'unsure' | 'lacks'> {
   const unsure = new Set<ImproveAbout['unsure'][number]>()
   const low: ShortResistance[] = []
@@ -180,14 +183,16 @@ export function brokenSteps(
       case 'empty-slot': {
         const { slot } = one
         const [, socket] = /^Jewel (\d+)$/.exec(slot) ?? []
-        return socket === undefined
-          ? {
+        if (socket !== undefined) {
+          return { kind: 'socket', point: Number(socket), ...mark }
+        }
+        return unseen && isOwnSlot(slot) && !bare.includes(slot)
+          ? { kind: 'copy', slots: [slot] }
+          : {
               kind: 'empty',
               slot,
-              ...mark,
               buy: empty(slot, searchForEmpty(slot, { level, low, mainHand }))
             }
-          : { kind: 'socket', point: Number(socket), ...mark }
       }
       case 'empty-charms':
         return {
@@ -203,7 +208,11 @@ export function brokenSteps(
   const steps = findings.flatMap((one) => (one.basis === 'advice' ? [] : (stepOf(one) ?? [])))
   const order: readonly BrokenStep['kind'][] = ['attribute', 'spirit']
   const isBroken = ({ kind }: BrokenStep): boolean => order.includes(kind)
-  const places = steps.filter((one) => !isBroken(one)).slice(0, MOST_PLACES)
+  const toCopy = steps.flatMap((one) => (one.kind === 'copy' ? one.slots : []))
+  const places = [
+    ...(toCopy.length > 0 ? [{ kind: 'copy' as const, slots: toCopy }] : []),
+    ...steps.filter((one) => !isBroken(one) && one.kind !== 'copy')
+  ].slice(0, MOST_PLACES)
   return {
     steps: [
       ...steps.filter(isBroken),

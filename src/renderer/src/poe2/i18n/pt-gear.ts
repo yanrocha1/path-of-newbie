@@ -31,6 +31,8 @@ export const ptGear = {
   gearSeeOwn: 'Ver o que você usa',
   gearCopyIt: 'Ainda não sei esta peça. No jogo, passe o mouse nela e aperte Ctrl+C.',
   gearCopyMore: 'Lugar vazio? No jogo, passe o mouse na peça e aperte Ctrl+C.',
+  gearSaidBare:
+    'Você disse que está vazio. Se usa uma peça aí, copie com Ctrl+C, duas vezes seguidas.',
   gearHandTaken: 'A sua arma usa as duas mãos.',
   gearNothing: 'Você ainda não copiou nenhuma peça sua. Estas são as que a build pede.',
   gearNothingHow: 'No jogo, passe o mouse em cada peça que você usa e aperte Ctrl+C.',

@@ -34,6 +34,7 @@ export const poe2LiveApi = {
   rightPlace: (piece, to, of) => ipcRenderer.invoke(POE2_LIVE_CHANNELS.rightPlace, piece, to, of),
   passWeapons: (passes, of) => ipcRenderer.invoke(POE2_LIVE_CHANNELS.passWeapons, passes, of),
   takeOff: (slots, of) => ipcRenderer.invoke(POE2_LIVE_CHANNELS.takeOff, slots, of),
+  sayBare: (slots, of) => ipcRenderer.invoke(POE2_LIVE_CHANNELS.sayBare, slots, of),
   givePieces: (given) => ipcRenderer.invoke(POE2_LIVE_CHANNELS.givePieces, given),
   forgetPieces: () => ipcRenderer.invoke(POE2_LIVE_CHANNELS.forgetPieces),
   movePieces: (moved) => ipcRenderer.invoke(POE2_LIVE_CHANNELS.movePieces, moved),

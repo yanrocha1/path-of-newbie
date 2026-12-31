@@ -17,7 +17,7 @@ export type ImproveDeskParts = {
 }
 
 /** Its level says the stage too. */
-type Whose = Pick<ImproveSubject, 'key' | 'who' | 'saidLevel'>
+type Whose = Pick<ImproveSubject, 'key' | 'who' | 'saidLevel' | 'unknown'>
 
 type Run = {
   readonly folder: string
@@ -27,6 +27,8 @@ type Run = {
   /** Null until the engine says whom it is for. */
   whose: Whose | null
   levelNow: number | null
+  /** Pieces copied meanwhile only leave fewer to copy. */
+  toCopy: Pick<ImproveSubject, 'unknown' | 'bare'>
   plan: string | null
   stage: ImproveStage
   so: ImproveSteps
@@ -57,6 +59,7 @@ export class ImproveDesk {
       since: Date.now(),
       whose: null,
       levelNow: null,
+      toCopy: { unknown: [], bare: [] },
       plan: null,
       stage: 'broken',
       so: { steps: [], about: null }
@@ -98,20 +101,26 @@ export class ImproveDesk {
       return { status: 'none' }
     }
     const plan = kept.plan ? await this.parts.plans.get(kept.plan) : null
-    return kept.pieces === subject.key && isOfBuild(kept, saved.xml, plan)
+    if (!isOfBuild(kept, saved.xml, plan)) {
+      return { status: 'changed' }
+    }
+    const wasWithout = kept.about.withoutPieces === true
+    return isSamePerson({ key: kept.pieces, isWithout: wasWithout }, subject)
       ? {
           status: 'ready',
           stopped: kept.stopped,
           about: kept.about,
           ...ofLevel(
-            kept.steps.map((step) =>
+            stillToCopy(kept.steps, subject).map((step) =>
               isDone(step, plan, subject) ? { ...step, done: true } : step
             ),
             kept.about.level,
             subject.saidLevel
           )
         }
-      : { status: 'changed' }
+      : wasWithout && subject.unknown.length === 0
+        ? { status: 'changed', knowsPieces: true }
+        : { status: 'changed' }
   }
 
   /** The build, the pieces or a point may be others now. */
@@ -145,12 +154,19 @@ export class ImproveDesk {
     if (!run.whose) {
       return true
     }
-    const { key, who, saidLevel } = await this.parts.engine.who(saved)
-    if (key !== run.whose.key || who !== run.whose.who) {
+    const { whose } = run
+    const now = await this.parts.engine.who(saved)
+    const isWithout = whose.unknown.length > 0
+    if (now.who !== whose.who || !isSamePerson({ key: whose.key, isWithout }, now)) {
       return false
     }
-    if (this.run === run && run.levelNow !== saidLevel) {
-      run.levelNow = saidLevel
+    const isNews =
+      run.levelNow !== now.saidLevel ||
+      run.toCopy.unknown.join() !== now.unknown.join() ||
+      run.toCopy.bare.join() !== now.bare.join()
+    if (this.run === run && isNews) {
+      run.levelNow = now.saidLevel
+      run.toCopy = now
       this.parts.onChanged(working(run))
     }
     return true
@@ -161,6 +177,7 @@ export class ImproveDesk {
       const subject = await this.parts.engine.who(saved)
       run.whose = subject
       run.levelNow = subject.saidLevel
+      run.toCopy = subject
       run.abort.signal.throwIfAborted()
       run.so = await findImprovements({
         engine: this.parts.engine,
@@ -239,12 +256,31 @@ export class ImproveDesk {
   }
 }
 
-const working = ({ stage, since, so, whose, levelNow }: Run): ImproveState => ({
+/** While the app does not know them all, one piece more only leaves fewer to copy. */
+const isSamePerson = (
+  was: { readonly key: string; readonly isWithout: boolean },
+  { key, unknown }: ImproveSubject
+): boolean => was.isWithout === unknown.length > 0 && (was.isWithout || was.key === key)
+
+/** With the body known, the flasks said to be empty since then are not asked for either. */
+const stillToCopy = (
+  steps: readonly ImproveStep[],
+  { unknown, bare }: Pick<ImproveSubject, 'unknown' | 'bare'>
+): readonly ImproveStep[] =>
+  steps.map((step) => {
+    if (step.kind !== 'copy') {
+      return step
+    }
+    const slots = unknown.length > 0 ? unknown : step.slots.filter((slot) => !bare.includes(slot))
+    return slots.length > 0 ? { ...step, slots } : { ...step, done: true }
+  })
+
+const working = ({ stage, since, so, whose, levelNow, toCopy }: Run): ImproveState => ({
   status: 'working',
   stage,
   since,
   about: so.about,
-  ...ofLevel(so.steps, whose?.saidLevel ?? null, levelNow)
+  ...ofLevel(stillToCopy(so.steps, toCopy), whose?.saidLevel ?? null, levelNow)
 })
 
 const ofLevel = (

@@ -147,6 +147,15 @@ export async function takeAllOff(): Promise<boolean> {
   }
 }
 
+/** They wear nothing in these places: the app stops asking for a piece of them. */
+export async function sayBare(slots: readonly OwnSlot[]): Promise<void> {
+  try {
+    await window.api.poe2Live.sayBare(slots, shownNow())
+  } catch (error) {
+    console.error('[poe2] the empty places were not kept', error)
+  }
+}
+
 /** Resolves once the app knows which character it is for: at once, most of the time. */
 function whoIsKnown(card: string): Promise<boolean> {
   const { pieces, waiting } = useOwnPieces.getState()

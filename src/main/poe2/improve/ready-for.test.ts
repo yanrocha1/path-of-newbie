@@ -35,8 +35,8 @@ it('goes by the stage they are in, and never by the 100 of a guide that says no 
 })
 
 it('gives small steps only in the last stage, the one they change', () => {
-  // 110 points: 24 of the campaign and one of each level after the first.
-  expect(levelOfSteps(JOINED, at(4), TREE)).toBe(87)
+  // Its 110 points only fit at the 87, and who is at the 65 is already in it.
+  expect(levelOfSteps(JOINED, at(4), TREE)).toBe(65)
   expect([1, 2, 3].map((stage) => levelOfSteps(JOINED, at(stage), TREE))).toEqual([
     null,
     null,

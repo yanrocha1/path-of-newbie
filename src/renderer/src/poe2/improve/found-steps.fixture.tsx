@@ -257,13 +257,41 @@ export const campaign = scene(
   )
 )
 const UNSEEN: readonly ImproveStep[] = [
-  { kind: 'empty', slot: 'Weapon 1', unseen: true, buy: buy('Weapon 1') },
+  { kind: 'copy', slots: ['Flask 1', 'Flask 2'] },
   { kind: 'charm', count: 1, unseen: true, buy: buy('Charm 1') },
   { kind: 'socket', point: 48401, unseen: true }
 ]
 export const unseen = scene(ready(UNSEEN))
 export const unseenEnglish = scene(ready(UNSEEN), { language: 'en' })
 export const unseenCharm = scene(ready(UNSEEN), { opens: 0 })
+const TO_COPY: readonly ImproveStep[] = [
+  {
+    kind: 'copy',
+    slots: [
+      'Weapon 1',
+      'Weapon 2',
+      'Helmet',
+      'Body Armour',
+      'Gloves',
+      'Boots',
+      'Belt',
+      'Amulet',
+      'Ring 1',
+      'Ring 2'
+    ]
+  },
+  { kind: 'point', point: 48401, to: 1140 },
+  plan(1),
+  plan(2)
+]
+const WITHOUT = { withoutPieces: true, lacks: true } as const
+export const toCopy = scene(ready(TO_COPY, WITHOUT))
+export const toCopyEnglish = scene(ready(TO_COPY, WITHOUT), { language: 'en' })
+export const toCopyTwo = scene(
+  ready([{ kind: 'copy', slots: ['Boots', 'Ring 2'] }, ...TO_COPY.slice(1)], WITHOUT)
+)
+export const toCopyQuality = scene(ready(TO_COPY, WITHOUT), { opens: 1 })
+export const piecesKnown = scene({ status: 'changed', knowsPieces: true })
 export const unknownDamage = scene(
   ready([{ kind: 'piece', buy: buy('Helmet', APPROVED_WISHES.Helmet) }, RESISTANCE], {
     unknownDamage: 'zero',

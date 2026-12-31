@@ -8,6 +8,7 @@ import {
   POISON_RANGER,
   witchWearing
 } from '../engine/wish-builds.test-support'
+import { OWN_SLOTS } from '../../../shared/poe2/live'
 import type { TradeQuery } from '../../../shared/poe2/trade/trade-link'
 import type { PersonToImprove } from './improve-engine'
 import { openRealImprove, type RealImprove } from './improve-real.test-support'
@@ -24,7 +25,7 @@ type Words = {
     step: ImproveStep,
     known: object,
     of: ImproveAbout['of'],
-    level: number | null
+    about: Pick<ImproveAbout, 'level'>
   ) => Said
   readonly aboutWords: (about: ImproveAbout, known: object) => readonly string[]
 }
@@ -58,7 +59,7 @@ describe.runIf(process.platform === 'win32')('what the steps say, with the real 
       list: (names: readonly string[]) => new Intl.ListFormat('pt').format(names)
     }
     say = (step, level) => {
-      const said = words.stepWords(step, known, 'build', level ?? null)
+      const said = words.stepWords(step, known, 'build', { level: level ?? null })
       return { ...said, whole: [...said.title, said.text].join(' ') }
     }
     notes = ({ about }) => words.aboutWords(about, known)
@@ -136,6 +137,7 @@ describe.runIf(process.platform === 'win32')('what the steps say, with the real 
         ],
         lent: true
       },
+      bare: OWN_SLOTS.filter((slot) => slot !== 'Helmet'),
       point: null
     }
     const { state } = await real.improve(xml, who)

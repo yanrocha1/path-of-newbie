@@ -15,6 +15,7 @@ import type { PlanEngine, PlanWanted } from './plan-engine'
 import { goldLast, littleFeelLast, type MeasurePlans, type OrderedSteps } from './plan-order'
 import type { KeptPlan, KeptStep } from './plan-shelf'
 import { withoutSmallSteps, type PlanNumbers } from './plan-small-steps'
+import { stepsWithin } from './plan-walk'
 
 /** The end of a search that gives no plan. */
 export class PlanStopped extends Error {
@@ -53,7 +54,8 @@ export async function makePlan(
     signal,
     onStage,
     gems = [],
-    ownFirst = false
+    ownFirst = false,
+    held
   }: {
     signal: AbortSignal
     onStage: (stage: PlanStage) => void
@@ -61,6 +63,8 @@ export async function makePlan(
     gems?: readonly Poe2PlanGem[]
     /** What only uses the points the person has comes before what gives some back, for gold. */
     ownFirst?: boolean
+    /** The points the person has, when the tree of the build may be ahead of theirs. */
+    held?: readonly number[]
   }
 ): Promise<Pick<KeptPlan, 'steps' | 'hidden'>> {
   const valuesOf = <T>(reading: Poe2PhaseReading<T>): T => {
@@ -99,9 +103,11 @@ export async function makePlan(
     signal.aborted ? null : engine.gains(xml, phase, plans)
   const felt = await littleFeelLast(found, mainGroup, measure, stoppers)
   const spec = treeIn(build, build.sets.activeTreeIndex)
-  const tree = ownFirst && spec ? await engine.tree(spec.treeVersion) : null
+  const tree = (ownFirst || held) && spec ? await engine.tree(spec.treeVersion) : null
   const ordered =
-    tree && spec ? await goldLast(felt, { nodes: tree.nodes, taken: spec.nodes }, measure) : felt
+    ownFirst && tree && spec
+      ? await goldLast(felt, { nodes: tree.nodes, taken: spec.nodes }, measure)
+      : felt
   let made = await write(ordered)
   // An order of our own that does not read the same is given up; the engine's own is cut there.
   for (const other of new Set([felt, found])) {
@@ -149,7 +155,8 @@ export async function makePlan(
     readonly steps: number
     readonly hidden: number
   }> {
-    const { steps, hidden } = withoutSmallSteps(all, read)
+    const within = held ? stepsWithin(all, { nodes: tree?.nodes ?? {}, taken: held }) : all.length
+    const { steps, hidden } = withoutSmallSteps(all.slice(0, within), read.slice(0, within + 1))
     if (steps.length === 0) {
       throw new PlanStopped('nothing-better')
     }

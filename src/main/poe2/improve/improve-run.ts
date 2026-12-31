@@ -111,24 +111,31 @@ export async function findImprovements(parts: ImproveRunParts): Promise<{
   const knowsDamage = facts !== null && !facts.unknownDamage && today?.damage !== undefined
   const own = today && { life: today.life ?? 0, shield: today.shield ?? 0 }
   const hasMainHand = !checked.values.facts.emptySlots.some((slot) => slot.startsWith('Weapon 1'))
-  const needsMainHand = checked.values.findings.some(
-    (one) => one.kind === 'empty-slot' && one.slot.startsWith('Weapon 2')
-  )
+  // Without them the engine counts a naked character: what it lacks is not what the person lacks.
+  const withoutPieces = subject.unknown.length > 0
+  const needsMainHand =
+    !withoutPieces &&
+    checked.values.findings.some(
+      (one) => one.kind === 'empty-slot' && one.slot.startsWith('Weapon 2')
+    )
   const [mainHandPlace = 'Weapon 1'] = subject.places
   const mainHand =
     needsMainHand && hasMainHand ? ((await valuesOf(mainHandPlace))?.category ?? null) : null
-  const { steps: broken, ...known } = brokenSteps(checked.values, {
-    level: subject.level,
-    uncounted: uncountedRewards(build, {
-      itemSetId: build.sets.activeItemSetId,
-      weaponSet: 1,
-      skillSetId: build.sets.activeSkillSetId,
-      treeIndex: build.sets.activeTreeIndex
-    }),
-    mainHand,
-    // What a person copied is all that is known of them, and a guide of the planner has no plain pieces.
-    unseen: subject.of === 'person' || build.source.kind === 'planner'
-  })
+  const { steps: broken, ...known } = withoutPieces
+    ? whatToCopy(subject)
+    : brokenSteps(checked.values, {
+        level: subject.level,
+        uncounted: uncountedRewards(build, {
+          itemSetId: build.sets.activeItemSetId,
+          weaponSet: 1,
+          skillSetId: build.sets.activeSkillSetId,
+          treeIndex: build.sets.activeTreeIndex
+        }),
+        mainHand,
+        // What a person copied is all that is known of them, and a guide of the planner has no plain pieces.
+        unseen: subject.of === 'person' || build.source.kind === 'planner',
+        bare: subject.bare
+      })
   const about = (): ImproveAbout => ({
     of: subject.of,
     lent: subject.lent,
@@ -136,7 +143,8 @@ export async function findImprovements(parts: ImproveRunParts): Promise<{
     unknownDamage: facts ? (facts.unknownDamage?.why ?? (knowsDamage ? null : 'zero')) : 'zero',
     skill: facts?.unknownDamage?.skill ?? stats?.phase.mainSkill ?? '',
     ...known,
-    missed
+    missed,
+    ...(withoutPieces && { withoutPieces })
   })
   const told = (stage: ImproveStage): void => tell(stage, { steps, about: about() })
   steps = broken.slice(0, MOST_IMPROVE_STEPS)
@@ -161,7 +169,7 @@ export async function findImprovements(parts: ImproveRunParts): Promise<{
     }
   }
 
-  if (room() > 0) {
+  if (room() > 0 && !withoutPieces) {
     told('pieces')
     for (const slot of theirs) {
       await wishesOf(slot)
@@ -231,11 +239,12 @@ export async function findImprovements(parts: ImproveRunParts): Promise<{
           ? [{ group, quality: toQuality.to }]
           : []
       ) ?? []
-    const spare = await subject.spare()
+    const [spare, held] = [await subject.spare(), await subject.held()]
     signal.throwIfAborted()
     const { id, state } = await plan(goal, {
       gems,
       ownFirst: true,
+      ...(held && { held }),
       extraSeconds: SEARCH_SECONDS,
       ...(spare > 0 && { sparePoints: spare })
     })
@@ -250,6 +259,12 @@ export async function findImprovements(parts: ImproveRunParts): Promise<{
   }
 }
 
+const whatToCopy = ({ canCopy, unknown }: ImproveSubject): ReturnType<typeof brokenSteps> => ({
+  steps: canCopy ? [{ kind: 'copy', slots: unknown }] : [],
+  unsure: [],
+  lacks: true
+})
+
 const orderOf = (slot: string): number => {
   const at = FIRST_PLACES.indexOf(slot)
   return at === -1 ? FIRST_PLACES.length : at
@@ -259,6 +274,7 @@ const BROKEN: readonly ImproveStep['kind'][] = [
   'attribute',
   'spirit',
   'resistance',
+  'copy',
   'empty',
   'charm',
   'socket'

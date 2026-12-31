@@ -32,19 +32,20 @@ export const levelOfPieces = (
   stage: Poe2PhaseSelection,
   tree: Poe2CompactTree | null
 ): number =>
-  phasesOf(build).find(({ selection }) => isAt(selection, stage))?.level ?? levelOf(build, tree)
+  phasesOf(build).find(({ selection }) => isAt(selection, stage))?.level ?? levelOfTree(build, tree)
 
 /** One of the planner says no level, and the one the app keeps for it is nobody's: then it is the first
  *  that may have all its points. */
-function levelOf(build: Poe2Build, tree: Poe2CompactTree | null): number {
+export function levelOfTree(build: Poe2Build, tree: Poe2CompactTree | null): number {
   const said = saidLevel(build)
   const spent = said === null ? spentIn(build, tree) : null
   return said ?? (spent === null ? build.character.level : Math.max(1, spent - mostPointsAt(1) + 1))
 }
 
 /** The level the small steps are for: they change the last tree and gems of the file, never those of an
- *  earlier stage. Null for who is in one of these, unless the file itself says its level: its last stage
- *  may have a name without one. */
+ *  earlier stage. Who is in that stage already goes by where it begins, as with the pieces: its whole
+ *  tree only fits at its end. Null for who is in an earlier one, unless the file itself says its level:
+ *  its last stage may have a name without one. */
 export function levelOfSteps(
   build: Poe2Build,
   stage: Poe2PhaseSelection,
@@ -52,7 +53,11 @@ export function levelOfSteps(
 ): number | null {
   const { activeTreeIndex, activeSkillSetId } = build.sets
   const isOfOther = stage.spec !== activeTreeIndex || String(stage.skillSet) !== activeSkillSetId
-  return !isOfOther ? levelOf(build, tree) : isPast(build, stage) ? null : saidLevel(build)
+  return !isOfOther
+    ? levelOfPieces(build, stage, tree)
+    : isPast(build, stage)
+      ? null
+      : saidLevel(build)
 }
 
 /** The person is in a stage after the one the file was saved with. */

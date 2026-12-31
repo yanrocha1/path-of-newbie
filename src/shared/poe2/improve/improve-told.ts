@@ -30,7 +30,9 @@ function said(step: ImproveStep, level: number | null): Record<string, unknown> 
     case 'resistance':
       return { short: 'elemental resistances', of: step.low, buy: buying(step.buy) }
     case 'empty':
-      return { [step.unseen ? 'placeTheAppDoesNotKnow' : 'emptyPlace']: step.slot }
+      return { emptyPlace: step.slot }
+    case 'copy':
+      return { placesTheAppDoesNotKnow: step.slots }
     case 'charm':
       return { [step.unseen ? 'charmPlacesTheAppDoesNotKnow' : 'emptyCharmPlaces']: step.count }
     case 'socket':
@@ -67,12 +69,15 @@ export function improveDetails(state: ImproveState, mayTellPerson: boolean): str
       done: step.done === true,
       kind: step.kind
     }))
-    .filter(({ kind }) => mayTellPerson || about.of === 'build' || kind === 'plan')
+    .filter(
+      ({ kind }) => mayTellPerson || (about.of === 'build' && kind !== 'copy') || kind === 'plan'
+    )
   if (steps.length === 0) {
     return null
   }
   const told = {
     steps,
+    ...(about.withoutPieces ? { resistancesAttributesAndSpiritAreNotKnown: true } : {}),
     ...(about.unknownDamage ? { damageCannotBeCalculated: true } : {}),
     ...(mayTellPerson && state.levelNow !== undefined ? { foundAtAnotherLevel: true } : {}),
     ...(state.stopped ? { stoppedByThePlayer: true } : {})

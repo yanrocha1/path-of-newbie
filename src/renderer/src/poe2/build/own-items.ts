@@ -2,7 +2,7 @@ import { useMemo } from 'react'
 import { fileSlot } from '../../../../shared/poe2/build/build-view'
 import { itemFromText } from '../../../../shared/poe2/copied-item'
 import type { ItemSlot } from '../../../../shared/poe2/highlight-targets'
-import { isHandTaken, ownPieceIn, type WeaponSet } from '../../../../shared/poe2/live'
+import { isHandTaken, isSaidBare, ownPieceIn, type WeaponSet } from '../../../../shared/poe2/live'
 import { useGameWords } from '../game-tip/use-game-words'
 import { useText } from '../i18n/use-text'
 import { useOwnPieces } from '../live/own-pieces-store'
@@ -16,13 +16,18 @@ export function useOwnItems(weaponSet: WeaponSet): (slot: ItemSlot) => ShownItem
   const { t } = useText()
   const words = useGameWords()
   const worn = useOwnPieces(({ pieces }) => pieces.worn)
+  const bare = useOwnPieces(({ pieces }) => pieces.bare)
   return useMemo(
     () => (slot) => {
       // Which set it is, the screen says once.
       const slotName = t(SLOT_WORDS[fileSlot({ weaponSet: 1 }, slot) as keyof typeof SLOT_WORDS])
       const own = ownPieceIn(worn, weaponSet, slot)
       if (!own) {
-        const why = isHandTaken(worn, weaponSet, slot) ? 'gearHandTaken' : 'gearCopyIt'
+        const why = isHandTaken(worn, weaponSet, slot)
+          ? 'gearHandTaken'
+          : isSaidBare(bare, weaponSet, slot)
+            ? 'gearSaidBare'
+            : 'gearCopyIt'
         return {
           ...emptyPlace(slotName, t(why)),
           tip: { kind: 'words', title: slotName, lines: [t(why)], author: [] }
@@ -53,6 +58,6 @@ export function useOwnItems(weaponSet: WeaponSet): (slot: ItemSlot) => ShownItem
         tip: { kind: 'words', title: name, type: slotName, lines: [] }
       }
     },
-    [worn, weaponSet, t, words]
+    [worn, bare, weaponSet, t, words]
   )
 }

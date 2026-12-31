@@ -12,6 +12,7 @@ import { OF_ELEMENT } from '../swap/number-looks'
 import { ATTRIBUTE_TEXT } from '../swap/SwapSides'
 import { pieceName } from '../swap/piece-in-game'
 import type { TableLine } from '../shopping/Showcase'
+import { SLOT_WORDS } from '../live/slot-words'
 import { damageLabel } from '../swap/swap-words'
 
 export type StepWords = {
@@ -123,7 +124,7 @@ export function stepWords(
   step: ImproveStep,
   known: Known,
   of: ImproveAbout['of'] = 'person',
-  level: number | null = null
+  { level, withoutPieces }: Partial<Pick<ImproveAbout, 'level' | 'withoutPieces'>> = {}
 ): StepWords {
   const { texts, words, list } = known
   const { t, n } = texts
@@ -179,14 +180,22 @@ export function stepWords(
     }
     case 'empty':
       return {
+        title: swapTitle('foundMissing', theSlot(step.slot, known, of), texts),
+        text: t('foundEmptyText'),
+        short: t('foundEmptyShort')
+      }
+    case 'copy': {
+      const [slot] = step.slots
+      return {
         title: swapTitle(
-          step.unseen ? 'foundCopy' : 'foundMissing',
-          theSlot(step.slot, known, of),
+          'foundCopy',
+          step.slots.length === 1 && slot ? t(SLOT_WORDS[slot]) : t('foundYourPieces'),
           texts
         ),
-        text: t(step.unseen ? 'foundUnseenText' : 'foundEmptyText'),
-        short: t(step.unseen ? 'foundUnseenShort' : 'foundEmptyShort')
+        text: t(withoutPieces ? 'foundCopyText' : 'foundCopyOther'),
+        short: t('foundCopyShort', { n: step.slots.length })
       }
+    }
     case 'charm':
       return {
         title: swapTitle(step.unseen ? 'foundUse' : 'foundMissing', t('foundOneCharm'), texts),
@@ -208,13 +217,26 @@ export function stepWords(
       }
     }
     case 'plan':
-      return planWords(step.card, known, level)
+      return planWords(step.card, known, level ?? null)
     case 'piece':
       return {
         title: swapTitle('improveSwap', theSlot(step.buy.slot, known, of), texts),
         text: '',
         short: ''
       }
+  }
+}
+
+const RESISTANCES = ['fire', 'cold', 'lightning', 'chaos'] as const
+
+/** Without the pieces the engine counts the resistances of nobody: the card does not say them. */
+export const withoutResistances = (card: SwapCard): SwapCard => {
+  const hidden = { fire: null, cold: null, lightning: null, chaos: null }
+  return {
+    ...card,
+    before: { ...card.before, ...hidden },
+    after: { ...card.after, ...hidden },
+    worse: card.worse?.filter(({ what }) => !RESISTANCES.some((one) => one === what)) ?? null
   }
 }
 
@@ -226,9 +248,9 @@ export function cardLines(card: SwapCard, { t, n }: Poe2Texts): readonly TableLi
     ['effectiveLife', effectiveLife?.before ?? null, effectiveLife?.after ?? null, ''],
     ['life', before.life, after.life, ''],
     ['shield', before.shield, after.shield, ''],
-    ...(['fire', 'cold', 'lightning', 'chaos'] as const)
-      .filter((stat) => stat !== 'chaos' || !chaosImmune)
-      .map((stat) => [stat, before[stat], after[stat], '%'] as const)
+    ...RESISTANCES.filter((stat) => stat !== 'chaos' || !chaosImmune).map(
+      (stat) => [stat, before[stat], after[stat], '%'] as const
+    )
   ]
   return rows.flatMap(([name, was, is, unit]) =>
     was === null || is === null || Math.round(was) === Math.round(is)
@@ -246,7 +268,7 @@ export function cardLines(card: SwapCard, { t, n }: Poe2Texts): readonly TableLi
 
 /** What the answer does not know, so that nobody takes it for more. */
 export function aboutWords(
-  { of, unknownDamage, skill, unsure, missed }: ImproveAbout,
+  { of, unknownDamage, skill, unsure, missed, withoutPieces }: ImproveAbout,
   { texts, words, list }: Known
 ): readonly string[] {
   const { t } = texts
@@ -257,6 +279,7 @@ export function aboutWords(
   } as const
   return [
     ...(of === 'build' ? [t('swapOfBuild')] : []),
+    ...(withoutPieces ? [t('foundWithoutPieces')] : []),
     ...(unknownDamage
       ? [skill ? t('foundNoDamage', { skill: words.name('gems', skill) }) : t('foundNoDamageAny')]
       : []),

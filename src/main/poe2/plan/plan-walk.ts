@@ -20,6 +20,25 @@ function looseIn(nodes: PlanTree['nodes'], taken: ReadonlySet<number>): readonly
   return [...taken].filter((id) => !held.has(id) && !nodes[String(id)]?.ascendancy)
 }
 
+/** How many of the first steps somebody with only these points can take in the game: none gives back,
+ *  or goes on from, a point they do not have yet. */
+export function stepsWithin(
+  steps: readonly Poe2PlanStep[],
+  { nodes, taken: points }: PlanTree
+): number {
+  // The game never tells of the beginning of the class: nobody spends a point there.
+  const starts = Object.values(nodes).filter(
+    ({ kind, edges }) => kind === 'class-start' && edges.some((id) => points.includes(id))
+  )
+  const taken = [...new Set([...starts.map(({ id }) => id), ...points])]
+  const before = new Set(looseIn(nodes, new Set(taken)))
+  const cut = steps.findIndex((_, at) => {
+    const walk = walkOf(steps.slice(0, at + 1), { nodes, taken })
+    return walk === null || walk.loose.some((id) => !before.has(id))
+  })
+  return cut === -1 ? steps.length : cut
+}
+
 /** The steps taken one after another: how many points each prefix spends, and those left without a way.
  *  Null when a step gives back what is not there, or takes what already is. */
 export function walkOf(

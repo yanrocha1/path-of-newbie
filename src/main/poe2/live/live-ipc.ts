@@ -280,6 +280,7 @@ export function registerPoe2Live(
         own && {
           character: 'character' in now.who ? now.who.character.id : null,
           own,
+          bare: (await pieces.state()).bare ?? [],
           point: pointToTake(desk.state(), now, await service.getTreeData(LIVE_TREE_VERSION))
         }
       )

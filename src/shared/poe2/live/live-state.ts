@@ -50,6 +50,7 @@ export const POE2_LIVE_CHANNELS = {
   rightPlace: 'poe2Live:rightPlace',
   passWeapons: 'poe2Live:passWeapons',
   takeOff: 'poe2Live:takeOff',
+  sayBare: 'poe2Live:sayBare',
   givePieces: 'poe2Live:givePieces',
   forgetPieces: 'poe2Live:forgetPieces',
   movePieces: 'poe2Live:movePieces',
@@ -383,6 +384,8 @@ export type Poe2LiveApi = {
   passWeapons: (passes: readonly WeaponPass[], of: string | null) => Promise<OwnPieces>
   /** Leaves these places to the build's own pieces; `undoWear` puts them back. */
   takeOff: (slots: readonly OwnPlace[], of: string | null) => Promise<OwnPieces>
+  /** They wear nothing in these places, until a piece is put there. */
+  sayBare: (slots: readonly OwnSlot[], of: string | null) => Promise<OwnPieces>
   /** Says whose the pieces with nobody are. */
   givePieces: (given: PiecesGiven) => Promise<OwnPieces>
   /** Those of every character; `undoWear` right after puts them back. */

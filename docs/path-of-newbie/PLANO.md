@@ -1,6 +1,6 @@
 # Plano
 
-Situação da versão 0.15.0, em dezembro de 2026.
+Situação da versão 0.16.0, em dezembro de 2026.
 
 **A direção:** o app tem de ser útil sem IA nenhuma. A IA é um extra.
 

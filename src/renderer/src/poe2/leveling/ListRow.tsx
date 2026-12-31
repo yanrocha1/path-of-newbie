@@ -6,7 +6,7 @@ import { toggleStep } from './leveling-store'
 import { isDone } from './road-plan'
 import { StepOptions, Why } from './StepHead'
 import { StepPicture } from './StepPicture'
-import { didOf, type LevelingWords } from './step-words'
+import { didOf, levelKeyOf, type LevelingWords } from './step-words'
 import { WholeWords } from './WholeWords'
 
 export type RowContext = {
@@ -126,7 +126,7 @@ export function ListRow(props: {
         ) : null}
       </div>
       <span className="ll-level">
-        {step.level === null ? null : t('levelShort', { n: step.level })}
+        {step.level === null ? null : t(levelKeyOf(step), { n: step.level })}
       </span>
       <Mark step={step} name={name} isNow={isNow} />
     </li>

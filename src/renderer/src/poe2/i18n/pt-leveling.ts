@@ -83,6 +83,7 @@ export const ptLeveling = {
   levelLookFor: 'Procure: {names}',
   levelShort: 'Nv {n}',
   levelInLevel: 'nível {n}',
+  levelUntil: 'até o nível {n}',
   levelLevels: 'Níveis {from} a {to}, mais ou menos',
   levelLevelsOn: 'Do nível {from} em diante',
   levelGoal: 'Mire {n}% nas resistências',

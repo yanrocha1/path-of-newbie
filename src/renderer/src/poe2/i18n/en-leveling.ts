@@ -85,6 +85,7 @@ export const enLeveling: Record<keyof typeof ptLeveling, string> = {
   levelLookFor: 'Look for: {names}',
   levelShort: 'Lv {n}',
   levelInLevel: 'level {n}',
+  levelUntil: 'by level {n}',
   levelLevels: 'Levels {from} to {to}, more or less',
   levelLevelsOn: 'From level {from} on',
   levelGoal: 'Aim for {n}% resistances',

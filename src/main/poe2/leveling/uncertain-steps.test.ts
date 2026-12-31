@@ -77,6 +77,13 @@ it('goes on saying it after the campaign, and one no holds until something new i
   expect(pointsIn(at(80, 78)).find(({ state }) => state === 'now')).toMatchObject({ take: 1 })
 })
 
+it('marks the points that only the next levels give, a few at a time', () => {
+  const points = pointsIn(planOf(guide(), 79, NO_MARKS, withPoints(80)))
+  const spread = points.filter(({ isSpread }) => isSpread)
+  expect(spread.map(({ id }) => id.endsWith('/rest'))).toEqual([true])
+  expect(spread[0]!.level).toBeGreaterThan(79)
+})
+
 it('takes the yes for all the bonuses back, and nothing the person said by themselves', () => {
   const before = { ...NO_MARKS, steps: { 'bonus/a1-vida': true, 'bonus/a1-frio': false } }
   const yes = withAllTaken(before, 40, true)

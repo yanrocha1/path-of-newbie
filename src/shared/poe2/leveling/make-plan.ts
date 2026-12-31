@@ -216,7 +216,7 @@ export function makePlan(parts: PlanParts): LevelingPlan {
           ...(isHidden
             ? []
             : [stepOf({ take, back, moves, level: when, ...(!isDone && now && pick(now)) }, id)]),
-          ...(rest ? [stepOf({ ...rest, back: 0 }, restId)] : [])
+          ...(rest ? [{ ...stepOf({ ...rest, back: 0 }, restId), isSpread: true as const }] : [])
         ]
       })
     ]

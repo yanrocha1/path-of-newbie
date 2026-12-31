@@ -216,7 +216,7 @@ export class ImproveDesk {
     const kept: KeptImprove | null =
       so.about && whose
         ? {
-            version: 2,
+            version: 1,
             base,
             pieces: whose.key,
             who: whose.who,

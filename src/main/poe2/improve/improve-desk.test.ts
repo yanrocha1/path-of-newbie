@@ -16,7 +16,9 @@ import {
   PRETEND_XML,
   pretendEngine
 } from '../swap/swap-pretend.test-support'
+import { isFileWhole } from '../saved-data/file-checks'
 import { ImproveDesk } from './improve-desk'
+import { POE2_IMPROVE_FILE } from './improve-shelf'
 import {
   pretendImproveEngine,
   share,
@@ -299,6 +301,8 @@ it('a look begun before the search never says there is none', async () => {
 it('keeps the answer until the pieces or the build change, and not for a step taken from it', async () => {
   const first = await answer()
   const step = first.steps.find((one) => one.kind === 'plan')!
+  // The next opening sets apart whatever the check does not know.
+  expect(await isFileWhole(POE2_IMPROVE_FILE, path.join(folder, POE2_IMPROVE_FILE))).toBe(true)
   open()
   expect(await desk.get()).toEqual(first)
 

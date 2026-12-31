@@ -400,9 +400,13 @@ it('of a focus the shield never brings the value down', async () => {
   expect(low).toBeGreaterThanOrEqual(18)
 })
 
-it('with one wand alone with the three, those without one of them are asked for too', () => {
+it('however few have the three, those without one of them are asked for too', () => {
   const of = valueSearch(linesOfItem(textOf(WAND, TRIO))!, readTradeStats(STATS_FILE))!
   expect(of.query.stats).toHaveLength(3)
-  expect(secondSearch(of, { total: 1 }, () => 1)?.query.stats).toHaveLength(2)
-  expect(secondSearch(of, { total: 2 }, () => 1)?.query.stats).toHaveLength(3)
+  for (const total of [0, 1, 2, 5]) {
+    const next = secondSearch(of, { total }, () => 1)
+    expect(next?.query.stats).toHaveLength(2)
+    // With two or more, the price may be closed.
+    expect(next?.isAnyWand).toBe(total <= 1 ? true : undefined)
+  }
 })

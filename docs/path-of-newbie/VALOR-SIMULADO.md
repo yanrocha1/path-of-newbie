@@ -241,5 +241,16 @@ Ela tem poucos itens destes tipos e quase sempre um igual à venda. Por isso med
 - **O custo:** menos respostas novas. Quase sempre elas são um piso bem abaixo do justo, dito "a partir de".
 - Com um igual que pede caro demais, o valor sai tão alto quanto saía na 0.15, só que "a partir de".
 - **Por que a linha rara sozinha só vale quando a busca larga pede o mesmo:** aí a 0.15 não acharia ninguém a mais, então não há valor para cair. Aceitar a larga pedindo até 10% menos deixava 4 quedas em mais de 15 mil respostas.
-- **Fora desta conta, com três iguais à venda:** 1 varinha em 960 caiu, de "a partir de 3" para "a partir de 2 Chaos". Ali a segunda busca ainda pede as três, com metade da que seria largada.
+- **Varinha com 2 a 5 iguais à venda:** a segunda busca ainda pedia as três, com metade da que seria largada, e algumas caíam ou ficavam sem resposta. Agora ela é sempre a busca larga comum. Medido em 982 varinhas, deixando à venda só alguns dos que a primeira busca acharia; "antes" é o commit `4f1f0b54b`:
+
+| Iguais à venda | Varinhas | Caíram: antes → agora | Perderam a resposta: antes → agora | Mesmos números da 0.15, agora |
+| -------------- | -------- | --------------------- | ---------------------------------- | ----------------------------- |
+| Nenhum         | 982      | 0 → 0                 | 0 → 0                              | 974                           |
+| 1              | 982      | 0 → 0                 | 0 → 0                              | 934                           |
+| 2              | 982      | 9 → 0                 | 2 → 0                              | 982                           |
+| 3              | 982      | 1 → 0                 | 1 → 0                              | 982                           |
+| 4              | 981      | 1 → 0                 | 0 → 0                              | 981                           |
+| 6              | 977      | 0 → 0                 | 0 → 0                              | 977                           |
+| 10             | 885      | 0 → 0                 | 0 → 0                              | 885                           |
+
 - Um piso quase de graça, num item com outra linha forte que ninguém à venda tem, continua sendo "não sei dizer".

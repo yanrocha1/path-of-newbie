@@ -92,8 +92,9 @@ export function secondSearch(
     if (rare) {
       return isOther(rare.query) ? { ...rare, isRare: true } : null
     }
-    if (total <= 1 && anyWand) {
-      return { how: 'wider', query: anyWand, isAnyWand: true }
+    if (anyWand) {
+      // Two or more with the three do close the price.
+      return { how: 'wider', query: anyWand, ...(total <= 1 && { isAnyWand: true }) }
     }
     return isOther(wider) ? { how: 'wider', query: wider } : null
   }

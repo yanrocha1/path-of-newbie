@@ -153,6 +153,8 @@ describe('the build with what the person really has', () => {
         } as unknown as LiveState['campaign']
         // Those with a choice give nothing while nobody knows which one.
         const ALL = personRewards({ campaign: every, character: null }, null)
+        expect(ALL.left).toMatchObject({ fire: 5, cold: 5, lightning: 5 })
+        expect(ALL.left.spirit ?? 0).toBe(0)
         const measured = (pieces: readonly WornPiece[], level: number) =>
           measure(
             { spec: 1, itemSet: 1 },
@@ -201,7 +203,8 @@ describe('the build with what the person really has', () => {
           rewards = known
           const found = (await measured([least], level)) as OwnNumbers & { status: 'calculated' }
           const { stats, rewardsUnknown } = found
-          expect(rewardsUnknown).toBe(known ? undefined : true)
+          // Of all of them, those with a choice are still in doubt.
+          expect(rewardsUnknown).toBe(known === NONE ? undefined : true)
           expect([level, stats.resistances.fire.value, stats.resources.spiritUnreserved]).toEqual([
             level,
             fire,

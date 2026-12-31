@@ -182,7 +182,8 @@ it('never joins other classes or other guides by itself, and what came with no g
   expect(screen.getByText(t('partsGuides', { n: 2 }))).toBeTruthy()
   // Of two classes, not even the person can.
   expect(screen.queryByRole('button', { name: t('partsAllSame') })).toBeNull()
-  await press(/^Slam/)
+  // Named by its guide, with the file under it.
+  await press(/^Other.*Slam/)
   expect(importBrought).toHaveBeenCalledExactlyOnceWith('Slam', false)
   expect(joinParts).not.toHaveBeenCalled()
 

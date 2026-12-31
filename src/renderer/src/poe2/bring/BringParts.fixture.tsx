@@ -14,6 +14,7 @@ import {
   APPROVED_PHASES,
   BIG,
   FOUR_PHASES,
+  type GuidePhase,
   type Of,
   PAGE,
   PHASES,
@@ -23,8 +24,7 @@ import {
   showGuide
 } from './bring-story.fixture-data'
 
-type Phases = typeof APPROVED_PHASES | typeof FOUR_PHASES
-const approvedParts = (of: Of, phases: Phases): PartFacts[] =>
+const approvedParts = (of: Of, phases: readonly GuidePhase[]): PartFacts[] =>
   phases.flatMap(([from, to, name], at) =>
     name
       ? [
@@ -43,7 +43,7 @@ const approvedParts = (of: Of, phases: Phases): PartFacts[] =>
   )
 const approvedBring = (
   language: Of,
-  phases: Phases = APPROVED_PHASES
+  phases: readonly GuidePhase[] = APPROVED_PHASES
 ): ReturnType<typeof defineFixture> =>
   scene({
     tab: 'build',

@@ -83,7 +83,7 @@ function Differs({
           <Has line={line} value={value} texts={texts} />
         </span>
       ))}
-      {differs.length === 0 && said.length > 0 ? <span>{t('adsSame')}</span> : null}
+      {differs.length === 0 && unsaid === 0 ? <span>{t('adsSame')}</span> : null}
       {unsaid > 0 ? (
         <span>{t(unsaid === 1 ? 'adsUnsaidOne' : 'adsUnsaidMany', { n: n(unsaid) })}</span>
       ) : null}
@@ -124,9 +124,9 @@ function Ad(props: {
               </span>
             ))}
           </span>
-        ) : has.length > 0 ? (
+        ) : (
           <Differs has={has} texts={texts} />
-        ) : null}
+        )}
       </button>
     </li>
   )

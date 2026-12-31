@@ -1,0 +1,190 @@
+// @vitest-environment happy-dom
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
+import { useState } from 'react'
+import { afterEach, expect, it, vi } from 'vitest'
+import type { AdjustedFound, CopiedItemCard } from '../../../../shared/poe2/copied-item'
+import { everyLine, type AdjustedAd, type AdjustLine } from '../../../../shared/poe2/trade'
+import { textsIn } from '../i18n/texts'
+import { rowsOf } from './by-lines'
+import { copiedCard } from './copied-item.fixture'
+import { SearchByLines } from './SearchByLines'
+
+afterEach(cleanup)
+
+const texts = textsIn('pt')
+const line = (key: string, says: string, value: number, more: Partial<AdjustLine> = {}) => ({
+  key,
+  says: [says],
+  value,
+  min: 1,
+  counted: false,
+  ...more
+})
+const LINES = everyLine([
+  line('life', '+80 de Vida', 80),
+  line('fire', '+40% de Fogo', 40),
+  line('level', '+3 de Nível', 3),
+  line('odd', 'Uma linha inventada', 0, {
+    value: null,
+    min: null,
+    cannot: true,
+    isUnread: true
+  })
+])
+const search = {
+  status: { option: 'securable' },
+  stats: [],
+  filters: { type_filters: { filters: {} } }
+} as const
+const ad = (amount: number, has: AdjustedAd['has']): AdjustedAd => ({
+  amount,
+  currency: 'divine',
+  listedAt: Date.now() - 3 * 3_600_000,
+  itemLevel: 81,
+  has
+})
+const found = (more: Partial<AdjustedFound> = {}): AdjustedFound => ({
+  worth: { is: 'none', search },
+  chose: [],
+  total: 0,
+  ads: [],
+  ...more
+})
+const range = (atLeast: boolean): AdjustedFound['worth'] => ({
+  is: 'range',
+  low: 4,
+  high: 5,
+  currency: 'divine',
+  total: 31,
+  at: 0,
+  league: 'Pretend League',
+  search,
+  trust: 'medium',
+  why: 'some-spread',
+  sellers: 9,
+  ...(atLeast && { atLeast })
+})
+
+function open(adjusted?: CopiedItemCard['adjusted'], unsought?: string) {
+  const onSearch = vi.fn()
+  const card: CopiedItemCard = {
+    ...copiedCard({ answer: 'alone', place: null, needs: [], reasons: [] }),
+    ...(adjusted && { adjusted })
+  }
+  function Held(): React.JSX.Element {
+    const [rows, setRows] = useState(() => rowsOf(LINES, texts))
+    return (
+      <SearchByLines
+        card={card}
+        texts={texts}
+        rows={rows}
+        onRows={setRows}
+        onSearch={onSearch}
+        onOpenSite={() => {}}
+        unsought={unsought}
+      />
+    )
+  }
+  render(<Held />)
+  return onSearch
+}
+const box = (name: RegExp): HTMLInputElement => screen.getByRole('checkbox', { name })
+const field = (name: RegExp): HTMLInputElement => screen.getByRole('textbox', { name })
+const button = (): HTMLElement => screen.getByRole('button', { name: texts.t('adjustSearch') })
+const listed = (): HTMLElement[] =>
+  within(screen.getByRole('region', { name: texts.t('adsTitle') })).getAllByRole('listitem')
+
+it('begins with every line the site takes, from the number of the item and without a most', () => {
+  open()
+  for (const name of [/Vida/, /Fogo/, /Nível/]) {
+    expect(box(name).checked).toBe(true)
+  }
+  expect(field(/^Mínimo.*Vida/).value).toBe('80')
+  expect(field(/^Máximo.*Vida/).value).toBe('')
+  // The one it does not take is there, out, and says why.
+  const odd = box(/inventada/)
+  expect([odd.checked, odd.disabled]).toEqual([false, true])
+  expect(screen.getByText(texts.t('adjustUnread'))).toBeDefined()
+})
+
+it('asks the site only on the press of the button, with what is on the screen', () => {
+  const onSearch = open()
+  fireEvent.click(screen.getByRole('radio', { name: texts.t('adjustSlackTen') }))
+  expect(field(/^Mínimo.*Vida/).value).toBe('72')
+  expect(field(/^Mínimo.*Fogo/).value).toBe('36')
+  // Of 3 levels, a tenth less is still 3.
+  expect(field(/^Mínimo.*Nível/).value).toBe('3')
+  fireEvent.click(box(/Fogo/))
+  fireEvent.change(field(/^Máximo.*Vida/), { target: { value: '95' } })
+  expect(onSearch).not.toHaveBeenCalled()
+  fireEvent.click(button())
+  expect(onSearch.mock.calls).toEqual([
+    [
+      [
+        { key: 'life', min: 72, max: 95 },
+        { key: 'level', min: 3 }
+      ]
+    ]
+  ])
+})
+
+it('says how long the site wants, and the button asks nothing before', () => {
+  const onSearch = open({ now: { is: 'stopped', until: Date.now() + 90_000 } })
+  expect(screen.getByText(/O site recusou a busca\. Falta 2 min/)).toBeDefined()
+  fireEvent.click(button())
+  expect(onSearch).not.toHaveBeenCalled()
+})
+
+it('asks nothing while the person does not want the site', () => {
+  const onSearch = open(undefined, 'Desligado')
+  fireEvent.click(button())
+  expect(onSearch).not.toHaveBeenCalled()
+})
+
+it('with none like it, says so, keeps the lines marked and says which to try without', () => {
+  open({ found: found({ tryWithout: 'fire' }) })
+  expect(screen.getByRole('heading', { name: 'Nenhum igual à venda' })).toBeDefined()
+  expect(screen.getByText('Tente tirar primeiro: +40% de Fogo.')).toBeDefined()
+  expect(box(/Fogo/).checked).toBe(true)
+})
+
+it('each ad says only what is not as in the item, the worse first, and all of it once pressed', () => {
+  open({
+    found: found({
+      total: 31,
+      worth: range(false),
+      ads: [
+        ad(4, { life: 80, fire: 40, level: 3 }),
+        ad(5, { life: 95, fire: 36, level: 3 }),
+        ad(6, { life: 80, fire: null, level: 3 })
+      ]
+    })
+  })
+  const [same, other, unsaid] = listed()
+  expect(same!.textContent).toMatch(/^4 Divine.*há 3 h.*nível do item 81Igual ao seu$/)
+  const turns = [...other!.querySelectorAll('.po-change')].map((one) => [
+    one.getAttribute('data-turn'),
+    one.textContent
+  ])
+  expect(turns).toEqual([
+    ['worse', 'pior: +36%'],
+    ['better', 'melhor: +95']
+  ])
+  expect(other!.textContent).not.toContain('Nível')
+  // What the ad does not say is not called the same.
+  expect(unsaid!.textContent).not.toContain('Igual ao seu')
+  expect(unsaid!.textContent).toContain('1 linha não informada')
+  fireEvent.click(within(other!).getByRole('button'))
+  expect(other!.textContent).toContain('+3 de Nível (seu: 3)')
+  expect(other!.textContent).toContain('(seu: 80)')
+})
+
+it('says how many there are, and calls no asking price the value of the item', () => {
+  open({ found: found({ total: 31, worth: range(false), ads: [ad(4, { life: 80 })] }) })
+  expect(screen.getByRole('heading', { name: '31 à venda' })).toBeDefined()
+  expect(screen.getByText(/^Pedem 4 a 5 Divine\./)).toBeDefined()
+  expect(document.body.textContent).not.toMatch(/[Vv]ale /)
+  cleanup()
+  open({ found: found({ total: 31, worth: range(true), ads: [ad(4, { life: 60 })] }) })
+  expect(screen.getByText(/^O seu: a partir de 4 Divine\./)).toBeDefined()
+})

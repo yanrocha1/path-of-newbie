@@ -1,10 +1,11 @@
 import { readdirSync, readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import type { CopiedAdjusting } from '../../../shared/poe2/copied-item'
+import type { AdjustedFound, CopiedAdjusting } from '../../../shared/poe2/copied-item'
 import { UNWORN_ITEMS } from '../../../shared/poe2/copied-item/any-item.test-support'
 import { TABLETS } from '../../../shared/poe2/copied-item/tablets.test-support'
 import {
+  EVERY_LINE,
   isAdjustable,
   readBaseFacts,
   readTradeStats,
@@ -273,6 +274,90 @@ describe('a search with the lines the person chose', () => {
       ...(shown && { equipment_filters: shown }),
       ...(header && { map_filters: header })
     }).toEqual(filters)
+  })
+
+  it('of the whole item asks once for every line, each from its own number up', async () => {
+    await press(open(), UNREAD_RING, EVERY_LINE)
+    expect(searches().map(({ stats }) => stats)).toEqual([
+      [
+        line('explicit.stat_3299347043', { min: 80 }),
+        line('explicit.stat_3372524247', { min: 35 }),
+        line('explicit.stat_789117908', { min: 8 })
+      ]
+    ])
+  })
+
+  it('asks for no more than the most the person said', async () => {
+    await press(open(), RING, [{ key: 'line # to maximum life', min: 70, max: 90 }])
+    await press(open(), ITEMS.armour, [
+      { key: 'line #% reduced attribute requirements', min: 25, max: 35 }
+    ])
+    expect(searches().map(({ stats }) => stats)).toEqual([
+      [line('explicit.stat_3299347043', { min: 70, max: 90 })],
+      [line('explicit.stat_3639275092', { min: -35, max: -25 })]
+    ])
+    const wrong = [{ key: 'line # to maximum life', min: 70, max: 60 }]
+    expect((await press(open(), RING, wrong)).came).toBeNull()
+    expect(searches()).toHaveLength(2)
+  })
+
+  it('has the ads from the cheapest up, whatever the coin, and never who sells them', async () => {
+    site.replies.fetch = read(
+      ad(1, 'divine', true, 'InventedSeller#1'),
+      ad(30, 'exalted', true, 'InventedSeller#2'),
+      ad(2, 'chaos', true, 'InventedSeller#3'),
+      ad(1, 'exalted', false, 'InventedSeller#4')
+    )
+    const { came } = await press(open(), RING, EVERY_LINE)
+    const { ads, total } = came as AdjustedFound
+    expect(ads.map(({ amount, currency }) => [amount, currency])).toEqual([
+      [2, 'chaos'],
+      [30, 'exalted'],
+      [1, 'divine']
+    ])
+    expect(total).toBe(150)
+    expect(ads[0]!.listedAt).toBe(Date.parse('2030-01-01T00:00:00Z'))
+    expect(JSON.stringify(came)).not.toMatch(/InventedSeller|seller"/)
+  })
+
+  it('with none for sale says which line to try without: the one people pay the least for', async () => {
+    site.replies.search = found(0)
+    const { came } = await press(open(), RING, EVERY_LINE)
+    expect(came).toMatchObject({
+      total: 0,
+      ads: [],
+      tryWithout: 'line #% increased mana regeneration rate'
+    })
+    expect((came as AdjustedFound).chose).toHaveLength(3)
+    // With one line only there is nothing to try without.
+    const one = await press(open(), RING, [{ key: 'line # to maximum life', min: 80 }])
+    expect(one.came).not.toHaveProperty('tryWithout')
+  })
+
+  it('is from that price up for an item that is above all the ones for sale', async () => {
+    const selling = (life: number) => (one: object) => {
+      const { item, ...rest } = one as { item: object }
+      return {
+        ...rest,
+        item: {
+          ...item,
+          explicitMods: [
+            `+${life} to maximum Life`,
+            '+35% to Fire Resistance',
+            '8% increased Mana Regeneration Rate'
+          ]
+        }
+      }
+    }
+    const choice = [{ key: 'line # to maximum life', min: 60 }]
+    const four = [ad(5, 'exalted'), ad(5, 'exalted'), ad(5.5, 'exalted'), ad(6, 'exalted')]
+    site.replies.fetch = read(...four.map(selling(70)))
+    const above = await press(open(), RING, choice)
+    expect(above.came).toMatchObject({ worth: { is: 'range', atLeast: true } })
+    expect((above.came as AdjustedFound).ads[0]!.has).toEqual({ 'line # to maximum life': 70 })
+    site.replies.fetch = read(...four.map(selling(90)))
+    const among = await press(open(), RING, choice)
+    expect((among.came as AdjustedFound).worth).not.toHaveProperty('atLeast')
   })
 
   it('is one search and one reading for each press, and none for the same choice again', async () => {

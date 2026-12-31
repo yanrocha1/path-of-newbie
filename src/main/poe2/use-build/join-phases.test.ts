@@ -52,10 +52,10 @@ const ask = (build: string, more: object = {}): Promise<string> =>
     new AbortController().signal
   )
 /** The names the AI gets for the files of one message. */
-async function send(...files: readonly [string, string][]): Promise<readonly string[]> {
+async function send(...files: readonly [string, string | Buffer][]): Promise<readonly string[]> {
   const paths: string[] = []
   for (const [name, text] of files) {
-    const kept = await attachments.keep(name, Buffer.from(text))
+    const kept = await attachments.keep(name, typeof text === 'string' ? Buffer.from(text) : text)
     if (!kept.ok) {
       throw new Error(kept.why)
     }
@@ -134,6 +134,34 @@ it('joins a later message only when it is of the same guide', async () => {
     'Act 1-3',
     'Early Maps'
   ])
+})
+
+it('names the files it could not read, with why', async () => {
+  const large: [string, string] = ['Endgame.build', END[1] + ' '.repeat(1_500_000)]
+  const odd: [string, Buffer] = ['Mapas.build', Buffer.from([0x89, 0x50, 0, 1, 2, 3])]
+  const [first] = await send(ACTS, ACT_4, large, odd)
+  const answer = await ask(first!)
+  expect(answer).toContain('joined from 2 files')
+  expect(answer).toMatch(/Endgame\.build"\): left out, it is too large/)
+  expect(answer).toMatch(/Mapas\.build"\): left out, it is not a text file/)
+  // Also when only one of the message opens.
+  const alone = phase('Early Maps', ['p1', 'p2', 'p3'], TWO)
+  const [maps] = await send(alone, ['Final.build', large[1]])
+  expect(await ask(maps!)).toMatch(/Final\.build"\): left out, it is too large/)
+})
+
+it('names the phases with no link of other messages, and joins them once the player says so', async () => {
+  const [acts] = await send(phase('Act 1-3', ['p1'], ''))
+  const [act4] = await send(phase('Act 4', ['p1', 'p2'], ''))
+  const [maps] = await send(phase('Early Maps', ['p1', 'p2', 'p3'], ''))
+  const answer = await ask(maps!)
+  expect(answer).toContain('NOT in this build')
+  expect(answer).toMatch(/Act 1-3\.build[^]*Act 4\.build[^]*ask if they are phases/)
+  const whole = await ask(maps!, { others: [acts, act4] })
+  expect(whole).toContain('joined from 3 files')
+  expect(whole).not.toContain('NOT in this build')
+  // The player already said it is that one alone.
+  expect(await ask(maps!, { others: [] })).not.toContain('NOT in this build')
 })
 
 it('uses one file alone, or the ending the player said', async () => {

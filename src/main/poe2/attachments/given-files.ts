@@ -9,11 +9,15 @@ import { isPlannerFile } from '../build/pob-file'
 import { textIn } from './attachment-rules'
 import { kindOf, type Held } from './held-files'
 
+export type UnreadWhy = 'too-large' | 'not-text' | 'gone'
+
 /** A phase of a guide the person handed over. */
 export type AttachedPhase = {
   readonly key: string
   readonly name: string
-  readonly text: string
+  /** Null for one that cannot be read, with why. */
+  readonly text: string | null
+  readonly why?: UnreadWhy
   /** Which message brought it: a later one counts as newer. */
   readonly at: number
 }
@@ -25,10 +29,18 @@ export function phaseIn(
   { uploadId, name, at }: Given,
   bytes: Uint8Array | null
 ): AttachedPhase | null {
-  const text = bytes && isPlannerFile(name) ? textIn(bytes) : null
-  return text === null || text.length > MAX_PLANNER_FILE_BYTES
-    ? null
-    : { key: attachmentKey(uploadId), name, text, at }
+  if (!isPlannerFile(name)) {
+    return null
+  }
+  const file = { key: attachmentKey(uploadId), name, at }
+  const text = bytes && textIn(bytes)
+  return !bytes
+    ? { ...file, text: null, why: 'gone' }
+    : bytes.byteLength > MAX_PLANNER_FILE_BYTES
+      ? { ...file, text: null, why: 'too-large' }
+      : text === null
+        ? { ...file, text: null, why: 'not-text' }
+        : { ...file, text, at }
 }
 
 export const isSameName = (name: string, written: string): boolean =>

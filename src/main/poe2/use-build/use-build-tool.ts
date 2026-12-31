@@ -119,13 +119,17 @@ async function findToUse(
     )
   }
   const joined = await joinPhases(parts, { build: written, others, pick }, sessionId)
-  if (joined) {
+  if (joined?.read) {
     return { read: joined.read, name: name || buildName(joined.read.build), told: joined.told }
   }
   const attached = await attachedBuild(sessionId, word)
   if (attached) {
     const read = await attached.read()
-    return { read, name: name || attached.name || buildName(read.build) }
+    return {
+      read,
+      name: name || attached.name || buildName(read.build),
+      ...(joined && { told: joined.told })
+    }
   }
   if (/^(?:draft|pasted)(?:[- ]?\d+)?$/.test(word)) {
     const chosen = await parts.choose(sessionId, written, signal)

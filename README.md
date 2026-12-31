@@ -84,7 +84,7 @@ The **Leveling** tab comes out of that build by itself. The more phases you brin
 
 Copy an item with Ctrl+C and the card shows up over the game: what people ask for similar ones they sell on the spot, whether it is worth using, and what goes up or down. When a line of the item could make it worth more and there is nothing like it to compare, the card says "from" a price, or that it cannot tell, and names the line. The damage comes with the name of the skill. It works on Waystones, Tablets, relics and currency too.
 
-If you want to see the ads yourself, choose **Whole search** in Settings, or press F9 for the last item you copied. It looks for the item with all its lines and lists the ten cheapest for sale, each with only what is better or worse than yours. Untick a line or change a number, and press Search. Asking prices are not sales, so the app never calls the cheapest one the value of your item.
+If you want to see the ads yourself, choose **Medium** (a column beside your inventory) or **Full** (a large window) in Settings, or press F9 for the last item you copied. It looks for the item with all its lines and lists the ten cheapest for sale, each with only what is better or worse than yours. Untick a line or change a number, and press Search. Asking prices are not sales, so the app never calls the cheapest one the value of your item.
 
 <img src="docs/path-of-newbie/visual/readme/whole-search.webp" alt="The whole search: the lines of a ring on the left, and ten rings for sale on the right with what is better than yours" width="840">
 

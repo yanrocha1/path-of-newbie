@@ -228,14 +228,14 @@ Valem para as pessoas e para as IAs.
   - O atalho só é do app com o jogo na frente (`own-shortcut.ts`). Quando o jogo sai, a tecla volta para os outros programas em menos de meio segundo. Para isso o app só pergunta ao Windows qual programa está na frente, quatro vezes por segundo, e só com o painel ligado em Ajustes. Fora do jogo a tecla é pedida e solta uma vez, para saber se outro programa já a tem.
   - O atalho não pode ser um que o app já usa, nem F8, que é a foto do jogo.
   - Valor velho nunca parece novo: cada item diz há quanto tempo o valor é. Item sem valor diz por quê, e nunca que não vale nada. O valor é sempre o do app; se a pessoa ajustou a busca, o painel diz que ali está sem o ajuste dela.
-- **A busca completa por cima do jogo** (`src/main/poe2/windows/whole-window.ts`) é a única janela ali que recebe mouse e teclado, e só enquanto está aberta. Abre com o jogo na frente: pelo Ctrl+C, se a pessoa escolheu isso em Ajustes, ou pelo atalho dela.
+- **A busca por cima do jogo, na média e na completa** (`src/main/poe2/windows/whole-window.ts`) é a única janela ali que recebe mouse e teclado, e só enquanto está aberta. Abre com o jogo na frente: pelo Ctrl+C, se a pessoa escolheu isso em Ajustes, ou pelo atalho dela.
   - Fecha com Esc, com o mesmo atalho, no X, com um clique fora ou quando a pessoa vai para outro programa. Fechada, é destruída, e o teclado volta para o jogo. Nunca manda tecla nem clique para o jogo.
   - Copiar faz uma busca só, com todas as linhas, no lugar da busca do cartão simples. Depois, só o botão busca, na mesma fila e nos mesmos limites.
   - Todas as linhas que o site aceita começam marcadas, com o mínimo no número do item. A soma das resistências começa desmarcada, porque não é uma linha do item. Linha que não dá para buscar aparece com o motivo e nunca some.
   - Sem nenhum igual, o app indica qual linha tentar tirar, a que menos pesa no preço. Quem tira é a pessoa.
   - Anúncio é pedido, não venda: nenhum deles é chamado de valor do item. Item melhor que todos os da lista diz "a partir de".
   - O nome de quem vende é descartado na leitura da resposta do site: não chega à tela, ao registro nem à IA.
-  - O atalho de fábrica é o F9: F6 é do painel, F7 é do app, F8 é a foto do jogo e a janelinha, e F10 e F12 são do Windows e de outros programas. Vale só com o jogo na frente, como o do painel.
+  - O atalho de fábrica é o F9: F6 é do painel, F7 é do app, F8 é a foto do jogo e a janelinha, e F10 e F12 são do Windows e de outros programas. Vale só com o jogo na frente, como o do painel. Abre a versão escolhida; para quem usa a simples, abre a média.
 - **As joias da árvore** (`src/main/poe2/live/own-jewels.ts`, `src/renderer/src/poe2/live/own-jewels.ts`). O registro do jogo não diz qual joia está em qual encaixe: quem conta é a pessoa.
   - ficam por encaixe e por personagem, junto das outras peças, no mesmo arquivo. Só contam e só aparecem enquanto o encaixe está pego; fora disso ficam guardadas e voltam com ele;
   - só um clique da pessoa ou o pedido dela no chat põe, troca ou tira. Encaixe que ela não pegou nunca é oferecido, e item que não é joia nunca entra;

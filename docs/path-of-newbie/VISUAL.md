@@ -523,13 +523,24 @@ F6 abre e fecha. Mostra quatro coisas, de cima para baixo: o último item com o 
 ![Em tela larga](visual/painel-jogo/tela-larga-3440.webp)
 ![Em Ajustes](visual/painel-jogo/ajustes-1440.webp)
 
-### Busca completa por cima do jogo
+### Busca por cima do jogo
 
-Duas colunas no mesmo couro do cartão: à esquerda, as linhas do item, com mínimo e máximo; à direita, o que está à venda (`glance/WholeView.tsx`). A peça é a mesma de Ajustar a busca (`copied-item/SearchByLines.tsx`). O jogo escurece um pouco atrás, para a pessoa ver que o mouse não é dele agora.
+Três versões do que o Ctrl+C abre: **simples** (o cartão), **média** (uma coluna) e **completa** (uma janela). As duas que buscam são a mesma janela e as mesmas peças (`glance/WholeItem.tsx`); só o arranjo muda, em `styles/poe2-whole-over.css`.
+
+A completa tem duas colunas no mesmo couro do cartão: à esquerda, as linhas do item, com mínimo e máximo; à direita, o que está à venda (`glance/WholeItem.tsx`). A peça é a mesma de Ajustar a busca (`copied-item/SearchByLines.tsx`). O jogo escurece um pouco atrás, para a pessoa ver que o mouse não é dele agora.
 
 - **Cada anúncio cabe em até duas linhas** (`copied-item/AdsForSale.tsx`): preço, há quanto tempo, nível do item e só o que muda do item da pessoa. O pior vem primeiro, em vermelho; o melhor, em verde. Sem diferença, "Igual ao seu". Clicar abre todas as linhas.
 - **Os dez cabem em 1920 sem rolar,** e pelo menos sete em 1440. `tests/poe2-room/whole-list.spec.ts`
 - **Lugar:** do outro lado do item copiado, fora de vida, mana e efeitos (`src/shared/poe2/windows/whole.ts`).
+
+A média vai de cima a baixo, encostada no inventário do jogo e sem cobrir o baú:
+
+- **Lugar pela altura do jogo,** porque os painéis dele crescem com a altura: 666 de largura cada um em 1080. A coluna tem de 380 a 440. Quando os dois painéis deixam menos que isso, como em 1440 × 900, ela encolhe até 320. A pessoa empurra pelo topo ou com ← e →, e o app guarda o lugar.
+- **De cima a baixo:** item, quantos à venda e valor, folga, linhas, Buscar e anúncios. Cada linha ocupa uma fileira, com a caixa e o mínimo; aberta, mostra o texto inteiro e o máximo.
+- **Quatro anúncios sempre à vista:** com muitas linhas, quem rola são elas. Os dez cabem em 1920. O nível do item só aparece no anúncio aberto.
+- **Em volta escurece menos** que na completa: ver o inventário e o baú é o motivo de escolher a coluna.
+
+Nos Ajustes, as três ficam lado a lado (`settings/CopyVersions.tsx`). A prévia é a versão de verdade, com um item inventado, sobre um desenho nosso da tela do jogo (`settings/GameScene.tsx`), reduzida. Clicar escolhe; "Ver grande" mostra antes de escolher.
 
 ### A peça em uso
 

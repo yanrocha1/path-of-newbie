@@ -125,7 +125,8 @@ export function guidePoints(every: readonly TreeStage[]): readonly OfAct[] {
     left = whole - Math.max(0, costIn(stage, stay) - (staying - (held - back)))
     before = stage
     if (old && gone.length + moved.length > 0) {
-      const take = fitsAt(level)
+      // A guide that already marked more than fits counts the change by itself, and so does its list.
+      const take = held > mostAt(level) ? left : fitsAt(level)
       give(actOf(level), level, take, back, { gone, came, moved })
     }
 

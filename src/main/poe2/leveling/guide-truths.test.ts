@@ -208,7 +208,6 @@ it('asks at a change of phase for no more points than fit in the level', () => {
     { level: 70, back: 10, take: 43 },
     { level: 92, back: 0, take: 22 }
   ])
-  // One more may come from the maps.
   const road = walk('Monk', 125)
   const idOf = (key: string): number => data.nodes.get(key)!.id
   const file = buildOf('Monk3', [
@@ -221,7 +220,8 @@ it('asks at a change of phase for no more points than fit in the level', () => {
   ])
   const held = road.slice(0, 60).map(idOf)
   expect(begunPhaseChange(file, 70, held)).toMatchObject({ back: 10, taken: 44 })
-  expect(nextPhaseChange(file, 68)).toMatchObject({ back: 10, taken: 44 })
+  expect(nextPhaseChange(file, 68)).toMatchObject({ back: 10, taken: 43 })
+  // One more may come from the maps, for who the game showed.
   expect(nextPhaseChange(file, 68, held)).toMatchObject({ back: 10, taken: 44 })
 })
 

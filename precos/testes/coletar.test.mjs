@@ -250,6 +250,21 @@ test('uma recusa sem prazo certo espera pelo menos 40 minutos', async () => {
   assert.equal(arquivo.estado.proximaTentativa, new Date(AGORA + 40 * 60_000).toISOString())
 })
 
+test('falha comum: outra rodada logo depois não pede de novo, e uma pessoa pede', async () => {
+  const caiu = () => ({ [NO_AR]: noAr(60), [FONTE]: new Error('sem rede') })
+  const { arquivo } = await rodar(caiu()).feito
+  const depois = (minutos, muda) =>
+    rodar(
+      { [NO_AR]: arquivo, [FONTE]: resposta(linhas(60)) },
+      { agora: () => AGORA + minutos * 60_000, ...muda }
+    )
+  const cedo = depois(1)
+  assert.equal((await cedo.feito).arquivo, null)
+  assert.equal(cedo.pedidos.length, 1)
+  assert.equal((await depois(1, { aMao: true }).feito).arquivo.estado.situacao, 'certo')
+  assert.equal((await depois(30).feito).arquivo.estado.situacao, 'certo')
+})
+
 test('a espera vale também para quem roda à mão', async () => {
   const esperando = estadoNoAr({ situacao: 'esperando', proximaTentativa: daqui(5) })
   const muda = { aMao: true, liberado: true }

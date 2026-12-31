@@ -1,5 +1,5 @@
-// Lê e grava o arquivo de preços no ramo dele, pela API do GitHub. É o único programa que recebe o
-// GITHUB_TOKEN da rodada: ele vai só para api.github.com e nunca aparece no que se escreve na tela.
+// Lê e grava o arquivo de preços no ramo dele, pela API do GitHub. Só este programa e o `corrente.mjs`
+// recebem o GITHUB_TOKEN da rodada: ele vai só para api.github.com e nunca aparece no que se escreve na tela.
 // A leitura também é por aqui porque raw.githubusercontent.com repete a mesma resposta por 5 minutos, e uma
 // espera pedida pela fonte não pode passar despercebida.
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
@@ -19,7 +19,7 @@ O robô deste repositório refaz este ramo a cada coleta: ele tem sempre um comm
 Não mude nada aqui: a próxima coleta apaga. O programa e as regras estão na pasta [precos](../main/precos/LEIA-ME.md) do ramo principal.
 `
 
-function abrir({ repositorio, token, buscar = fetch, pausa = 10_000 }) {
+export function abrir({ repositorio, token, buscar = fetch, pausa = 10_000 }) {
   if (!/^\w[\w.-]*\/[\w.-]+$/.test(repositorio ?? '')) {
     throw new Error('GITHUB_REPOSITORY não é o nome de um repositório')
   }

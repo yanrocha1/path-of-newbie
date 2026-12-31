@@ -27,6 +27,7 @@ import { defaultPhaseFromBuild } from '../engine/pob-engine-summary-sync'
 import { wornAndDisplaced } from '../live/displaced-weapons'
 import { dressedAs } from '../live/dress-engine'
 import { isGemToCome } from '../live/own-gems-xml'
+import { withoutSkillsToCome } from './skills-to-come'
 import type { OwnForCopied } from '../live/own-copied'
 import type { PointToTake } from '../live/point-to-take'
 import { levelOfPieces, levelOfSteps, levelOfTree, spentIn } from './ready-for'
@@ -194,15 +195,17 @@ export function improveEngine(
           if (answer.status !== 'calculated' || own.level === null) {
             return answer
           }
-          // The main skill is measured even while it is still to come: what it asks is not of today.
           const known = await game()
-          const isToCome = (one: Poe2CheckUp['findings'][number]): boolean =>
-            one.kind === 'attribute' &&
-            one.by !== undefined &&
-            'gem' in one.by &&
-            isGemToCome(one.by.gem, own.level!, known)
-          const findings = answer.values.findings.filter((one) => !isToCome(one))
-          return { ...answer, values: { ...answer.values, findings } }
+          const today = await withoutSkillsToCome(
+            answer.values,
+            own.level,
+            (gem) => isGemToCome(gem, own.level!, known),
+            async () => {
+              const asks = await read(readBuildAsks, signal)
+              return asks.status === 'calculated' ? asks.values : null
+            }
+          )
+          return { ...answer, values: today }
         },
         asks: (signal) => read(readBuildAsks, signal),
         stats: (signal) => read(statsNow, signal),

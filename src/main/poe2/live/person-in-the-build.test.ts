@@ -11,6 +11,7 @@ import type { OwnForCopied } from './own-copied'
 import { isGemToCome } from './own-gems-xml'
 import { ownOfPlayed } from './own-of-played'
 import { ownOnlyXml } from './own-only-xml'
+import { pileOf } from './piece-piles'
 import { loadPassivePoints, type PassivePoints } from './passive-points'
 import { rewardsKnown } from './rewards-known'
 
@@ -100,15 +101,22 @@ describe('the bonuses of the campaign', () => {
       () => state as never,
       async (build) => {
         asked.push(build)
-        return marked({ 'bonus/a5-spirit': true })
+        const mine = marked({ 'bonus/a5-spirit': true })
+        const others = { other: marked({ 'bonus/a1-spirit': false }) }
+        return { ...mine, whose: pileOf('one'), others }
       }
     )
     const desk = { own: () => null, state: () => state } as never
     const build = parsePob2Xml(guide(), { kind: 'code', importedAt: '' } as never)
-    const played = { kept: { id: 'theirs', current: true }, saved: { build, xml: guide() } }
+    const who = { is: 'build', character: { id: 'one' } }
+    const played = { who, kept: { id: 'theirs', current: true }, saved: { build, xml: guide() } }
     const own = await ownOfPlayed(desk, async () => [], undefined, rewardsOf)(played as never)
     expect(asked).toEqual(['theirs'])
     expect(nodesIn(await given(own!, guide())).toSorted()).toEqual([WITCH, ...SPIRIT].toSorted())
+    // Another one in the same build has only what the game told of them.
+    const another = { ...played, who: { ...who, character: { id: 'two' } } }
+    const theirs = await ownOfPlayed(desk, async () => [], undefined, rewardsOf)(another as never)
+    expect(nodesIn(await given(theirs!, guide()))).not.toContain(SPIRIT[2])
   })
 
   it('are not lent by the guide when nobody knows the person took them', async () => {

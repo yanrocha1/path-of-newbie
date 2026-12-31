@@ -135,7 +135,10 @@ export function otherBuilds(of: {
     const level = character?.level ?? null
     const points = character && desk.pointsOf(character.id)
     const campaign = character ? desk.campaignOf(character.id) : undefined
-    const rewards = await of.rewardsOf({ kept }, { character: null, ...(campaign && { campaign }) })
+    const rewards = await of.rewardsOf(
+      { kept, who: character ? { is: 'build', character, build: kept } : { is: 'open' } },
+      { character: null, ...(campaign && { campaign }) }
+    )
     return withLent(build, {
       stage: stageOf(build, level),
       itemSetId: selectionAtLevel(build, level).itemSetId,

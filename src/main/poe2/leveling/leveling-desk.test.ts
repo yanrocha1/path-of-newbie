@@ -63,6 +63,23 @@ it('has each mark on the disk before it answers, of its build and of every path 
   expect(await stateOf('bonus/a1-frio')).not.toBe('done')
 })
 
+it('starts another character in the same build with nothing of the one before marked', async () => {
+  owner = { character: 'lich', build: 'one', broughtAt: null }
+  person = { ...NOBODY, level: 67 }
+  await open().mark('bonus/a5-spirit', true)
+  await open().tookAll(true)
+  owner = { ...owner, character: 'monk' }
+  person = { ...NOBODY, level: 12 }
+  expect(await stateOf('bonus/a5-spirit')).toBe('later')
+  await open().mark('bonus/a1-frio', true)
+  const folder = path.join(root, 'newer')
+  await open().carryMarks(place.ownFolder, { build: place.saved.build, folder })
+  place = at('newer')
+  owner = { ...owner, character: 'lich' }
+  person = { ...NOBODY, level: 67 }
+  expect(await stateOf('bonus/a5-spirit')).toBe('done')
+})
+
 it('never writes over marks that did not open', async () => {
   vi.spyOn(console, 'error').mockImplementation(() => {})
   await mkdir(place.ownFolder, { recursive: true })

@@ -95,7 +95,12 @@ export type Poe2FileImportResult =
   | { readonly ok: false; readonly files: KeptFiles }
 
 /** A file the person dropped: never a place on the disk. */
-export type DroppedFile = { readonly name: string; readonly bytes: Uint8Array }
+export type DroppedFile = {
+  readonly name: string
+  readonly bytes: Uint8Array
+  /** When it was last changed, by the system. */
+  readonly made?: number
+}
 
 /** One of the files a build is to be made of, by the id `listBrought` or `partsOf` gave. */
 export type ChosenPart = {

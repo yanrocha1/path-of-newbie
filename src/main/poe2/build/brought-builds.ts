@@ -19,13 +19,20 @@ type Kept = {
   /** The page that gave it, as in `guideOfPage`; empty when it is not known. */
   readonly guide: string
   readonly text: string
+  readonly made?: number
 }
 
 function keptIn(value: unknown): Kept | null {
-  const { fileName, site, text, guide }: Partial<Record<keyof Kept, unknown>> =
+  const { fileName, site, text, guide, made }: Partial<Record<keyof Kept, unknown>> =
     value && typeof value === 'object' ? value : {}
   return typeof fileName === 'string' && typeof site === 'string' && typeof text === 'string'
-    ? { fileName, site, text, guide: typeof guide === 'string' ? guide : '' }
+    ? {
+        fileName,
+        site,
+        text,
+        guide: typeof guide === 'string' ? guide : '',
+        ...(typeof made === 'number' && { made })
+      }
     : null
 }
 

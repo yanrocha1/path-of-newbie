@@ -7,6 +7,7 @@ import { Ember } from '../shell/Ember'
 import { Button } from '../system/Button'
 import { ScreenTitle } from '../system/ScreenTitle'
 import { emberOf } from '../system/Titled'
+import { AskAll } from './AskAll'
 import { ActsLine } from './ActsLine'
 import { CampaignList } from './CampaignList'
 import { InUse } from './InUse'
@@ -14,7 +15,7 @@ import { LeftBehind } from './LeftBehind'
 import { useLeveling } from './leveling-store'
 import { PlanActions } from './PlanActions'
 import { EmptyRoad, Road } from './Road'
-import { AT_NOW, shownOf, stepOf, type Look } from './road-plan'
+import { AT_NOW, hasMore, shownOf, stepOf, type Look } from './road-plan'
 import { SpoilerState } from './SpoilerState'
 import { StepHead } from './StepHead'
 import { useLevelingWords } from './step-words'
@@ -104,7 +105,8 @@ function Way({ plan }: { plan: LevelingPlan }): React.JSX.Element {
     : isHere
       ? actName(shown)
       : t(act?.state === 'done' ? 'levelBehind' : 'levelAhead')
-  const [all, done] = emberOf(t('levelAllDone'))
+  // Nothing now is not all done: more comes with the levels, or nobody knows of it.
+  const [all, done] = emberOf(t(hasMore(plan) ? 'levelNothingNow' : 'levelAllDone'))
   const beside = (
     <>
       {isLooking || isAway ? (
@@ -145,6 +147,7 @@ function Way({ plan }: { plan: LevelingPlan }): React.JSX.Element {
             <div className="lv-do">{beside}</div>
           </>
         )}
+        <AskAll />
         {failed ? (
           <p className="lv-more" role="alert">
             {t('levelNotKept')}

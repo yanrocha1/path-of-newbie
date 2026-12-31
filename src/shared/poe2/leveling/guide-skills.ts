@@ -1,4 +1,5 @@
 import { officialGem } from '../build/game-names'
+import { leadOf } from '../build/main-gem'
 import { FAMILY, type AskedAt } from '../live/level-news'
 import { span } from './act-levels'
 import type { ActGem, ActSkill } from './guide-acts'
@@ -13,7 +14,12 @@ const mainOf = (skills: Skills): string | undefined => skills.keys().next().valu
 /** With as many supports as another, only the order tells which one is the main. */
 function isClearMain(skills: Skills, name: string, main: string | undefined): boolean {
   const most = (one: string): number => skills.get(one)?.supports.size ?? 0
-  return name === main || [...skills.keys()].every((one) => one === name || most(one) < most(name))
+  return (
+    name === main ||
+    [...skills.keys()].every(
+      (one) => one === name || leadOf(one) < leadOf(name) || most(one) < most(name)
+    )
+  )
 }
 
 /** One skill for another, by all that a phase has and not by what its first level can use. */

@@ -1,7 +1,7 @@
-import names from '../../../../shared/poe2/build/game-names.json'
-import type { GameWords } from '../../../../shared/poe2/game-language'
-import { placesFor } from '../../../../shared/poe2/live/own-pieces'
-import { itemKind } from './item-look'
+import names from './game-names.json'
+import type { GameWords } from '../game-language'
+import { placesFor } from '../live/own-pieces'
+import { itemKind } from './item-kinds'
 
 /** Bases whose name is also the everyday word for the piece. */
 const EVERYDAY: ReadonlySet<string> = new Set(['Ring', 'Garment'])

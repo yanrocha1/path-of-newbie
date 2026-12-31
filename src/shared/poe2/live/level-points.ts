@@ -7,7 +7,7 @@ export const mostPointsAt = (level: number): number => Math.max(0, level - 1) + 
 
 /** One more comes from the maps, and nothing tells who has it. */
 const POINT_OF_THE_MAPS = 1
-const MAPS_FROM = 65
+export const MAPS_FROM = 65
 
 /** The same, with the one of the maps for who may be there already: what the game or a build shows is
  *  only too many above this. Never what to suppose of somebody. */

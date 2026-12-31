@@ -52,3 +52,64 @@ export const fresh = copied(ALONE)
 export const freshEnglish = copied(ALONE, { language: 'en' })
 export const swapped = copied(SWAPPED)
 export const swappedCharmEnglish = copied(CHARM, { language: 'en' })
+
+/** All of an item with nothing of the person to compare it with: every line, and its search. */
+const FIVE: CopiedItemCard = {
+  ...ALONE,
+  text: `${CARD.text}\r\n--------\r\n+80 to maximum Life\r\n+35% to Fire Resistance`,
+  asksWorth: true,
+  worth: {
+    is: 'range',
+    total: 37,
+    at: 0,
+    league: 'Pretend League',
+    search: {
+      status: { option: 'available' },
+      type: 'Sapphire Ring',
+      stats: [],
+      filters: { type_filters: { filters: {} } }
+    },
+    low: 2,
+    high: 3,
+    currency: 'exalted',
+    trust: 'high',
+    why: 'many-near',
+    sellers: 9
+  },
+  result: {
+    ...ALONE.result!,
+    alone: {
+      slot: 'Ring 1',
+      why: 'unknown',
+      goal: null,
+      meets: null,
+      lacks: [],
+      more: 2,
+      rest: [
+        { is: 'gives', what: 'lightning', amount: 15, percent: true, wanted: false, goal: null },
+        { is: 'gives', what: 'str', amount: 12, percent: false, wanted: false, goal: null }
+      ]
+    }
+  }
+}
+const lines = (...says: readonly string[]): Story['lines'] =>
+  says.map((one, at) => ({ key: one, says: [one], value: 30 + at, min: 25, counted: at < 2 }))
+const LINES_PT = lines('+30% de Resistência a Gelo', '+31 de Vida máxima', '+32 de Mana máxima')
+const LINES_EN = lines('+30% to Cold Resistance', '+31 to maximum Life', '+32 to maximum Mana')
+export const cut = copied(FIVE)
+export const whole = copied(FIVE, { lines: LINES_PT, click: '.copied-all' })
+export const wholeEnglish = copied(FIVE, { lines: LINES_EN, click: '.copied-all', language: 'en' })
+/** The conversation, closed, has a card with this button too. */
+const searchOpen = (language: 'pt' | 'en'): ReturnType<typeof copied> => {
+  const lines = language === 'pt' ? LINES_PT : LINES_EN
+  const shown = copied(FIVE, { lines, click: '.copied-all', language })
+  return {
+    ...shown,
+    interact: async (...all) => {
+      await shown.interact(...all)
+      document.querySelector<HTMLElement>('.pl-over .copied-adjust button')?.click()
+    }
+  }
+}
+export const wholeSearch = searchOpen('pt')
+export const wholeSearchEnglish = searchOpen('en')

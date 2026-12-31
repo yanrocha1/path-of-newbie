@@ -1,6 +1,5 @@
 import { expect, it } from 'vitest'
-import type { Poe2BroughtBuild } from '../../../../shared/poe2/build'
-import { layOut, notHereYet } from './parts-layout'
+import { layOut, notHereYet, type Poe2BroughtBuild } from '../../../../shared/poe2/build'
 import { partRanges } from './parts-ranges'
 
 let at = 0
@@ -67,8 +66,8 @@ it('uses the newest of a phase that came twice, or the one the person says', () 
   const tray = [now, SEVEN[0]!, old]
   const used = (picked: string[]) =>
     layOut(tray, { said: {}, picked }).parts.filter((one) => !one.used)
-  expect(used([])).toMatchObject([{ id: old.id, isAgain: true }])
-  expect(used([old.id])).toMatchObject([{ id: now.id, isAgain: true }])
+  expect(used([])).toMatchObject([{ id: old.id, beside: 'again' }])
+  expect(used([old.id])).toMatchObject([{ id: now.id, beside: 'again' }])
 })
 
 it('leaves another class out of the build, until the person says it is theirs', () => {
@@ -89,8 +88,18 @@ it('goes by the level the person gives', () => {
 
 it('says which phases of the guide did not come, each file answering for one', () => {
   const tray = [file('Meu guia - Early Maps', 60), file('Campaign', 1)]
-  expect(notHereYet(['Campaign', 'Early Maps', 'Maps', 'Endgame'], tray)).toEqual([
-    'Maps',
-    'Endgame'
-  ])
+  expect(notHereYet(['Campaign', 'Early Maps', 'Maps', 'Endgame'], tray)).toEqual({
+    missing: ['Maps', 'Endgame'],
+    unknown: []
+  })
+})
+
+it('tells a file whose name is not in the list, which may be any that seems to be missing', () => {
+  const odd = file('Lich v3', 60)
+  // The button says the level too, and a second copy is no file out of the list.
+  const tray = [file('Campaign', 1), file('Campaign', 1), odd]
+  expect(notHereYet(['Campaign Lv. 1', 'Endgame'], tray)).toEqual({
+    missing: ['Endgame'],
+    unknown: [odd]
+  })
 })

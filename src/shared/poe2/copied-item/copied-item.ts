@@ -272,8 +272,10 @@ export type CopiedItemCard = {
   readonly soon?: {
     readonly against: string
     readonly gives: readonly CopiedReason[]
-    /** Lines of a jewel with no room there. */
+    /** Lines with no room there. */
     readonly more?: number
+    /** These, for the open card. */
+    readonly rest?: readonly CopiedReason[]
   }
 }
 

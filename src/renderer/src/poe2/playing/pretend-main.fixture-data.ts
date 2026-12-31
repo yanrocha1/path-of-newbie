@@ -31,6 +31,7 @@ export type MainAnswers = { readonly [Name in Channel]?: Partial<Main[Name]> }
 
 const nothing = async (): Promise<void> => {}
 const no = async (): Promise<boolean> => false
+const unmarked = { mark: no, choose: no, tookAll: no, useOwn: no }
 const never = (): (() => void) => () => {}
 
 const cancelled: Poe2BuildImportResult = { ok: false, cancelled: true }
@@ -250,10 +251,8 @@ const QUIET: Main = {
   poe2Shopping: { get: async () => null, mark: async () => null, onChanged: never },
   poe2Leveling: {
     get: async () => null,
-    mark: async () => false,
-    choose: async () => false,
+    ...unmarked,
     readCampaign: async () => ({ answer: null, whose: '', isNew: false }),
-    useOwn: async () => false,
     sayCampaign: async () => true,
     onChanged: never
   },

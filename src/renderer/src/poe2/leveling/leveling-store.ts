@@ -79,5 +79,8 @@ export async function toggleStep(step: string, shownDone: boolean): Promise<void
 export const chooseOption = (step: string, option: string | null): Promise<void> =>
   change((api) => api.choose(step, option))
 
+/** Whether they took every bonus up to their level. */
+export const sayTookAll = (all: boolean): Promise<void> => change((api) => api.tookAll(all))
+
 /** The app's own, from the build, or back to the one the AI wrote. */
 export const showOwnLeveling = (own: boolean): Promise<void> => change((api) => api.useOwn(own))

@@ -17,7 +17,7 @@ import { isoOf, optionOf, questionOf } from './log-events'
 import type { WhoPlays } from './own-pieces'
 import { ownerOfBuild } from './piece-piles'
 import type { PassivePoints } from './passive-points'
-import { actBySigns, takenBySigns, trialsBySigns } from './point-rewards'
+import { actBySigns, isPointReward, pointsBySigns, trialsBySigns } from './point-rewards'
 import type { Rebuilt, RebuiltCharacter } from './rebuilt'
 import { roomsOf } from './rooms-of-sets'
 import { countNow, treePointsOf } from './said-count'
@@ -69,19 +69,26 @@ function campaignOf(
   const found = reached.get(key)
   const signs = found?.signs ?? []
   const trials = trialsBySigns(signs)
-  const points = takenBySigns(signs, {
-    isCut: missing !== null || !isWhole,
+  const isCut = missing !== null || !isWhole
+  const { taken: points, absent } = pointsBySigns(signs, {
+    isCut,
     act: found?.act ?? null,
     lost: lostPlaces
   })
+  const isTaken = ({ id, logId }: (typeof CAMPAIGN.rewards)[number]): boolean =>
+    points.includes(id) || (logId !== null && found?.rewards.includes(logId) === true)
+  // One with no line of its own in the log is never known to lack.
+  const isAbsent = (one: (typeof CAMPAIGN.rewards)[number]): boolean =>
+    isPointReward(one.id) ? absent.includes(one.id) : one.logId !== null && !isTaken(one)
   return (
     found && {
       act: actBySigns(signs, found.act),
       actNow: found.actNow,
       area: found.area,
-      rewards: CAMPAIGN.rewards.flatMap(({ id, logId }) =>
-        points.includes(id) || (logId !== null && found.rewards.includes(logId)) ? [id] : []
-      ),
+      rewards: CAMPAIGN.rewards.filter(isTaken).map(({ id }) => id),
+      ...(!isCut && {
+        absent: CAMPAIGN.rewards.filter(isAbsent).map(({ id }) => id)
+      }),
       ...(trials > 0 && { trials })
     }
   )

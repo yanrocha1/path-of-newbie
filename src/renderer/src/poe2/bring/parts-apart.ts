@@ -1,8 +1,4 @@
-import type { Poe2KeptBuild } from '../../../../shared/poe2/build'
-
-/** Both are known, and not the same. */
-export const differ = (one: string | null, other: string | null): boolean =>
-  Boolean(one && other && one !== other)
+import { differ, type Poe2KeptBuild } from '../../../../shared/poe2/build'
 
 /** The kept builds that look like phases of one guide, each brought by itself; the one in use first. */
 export function apartOf(kept: readonly Poe2KeptBuild[]): readonly Poe2KeptBuild[] {

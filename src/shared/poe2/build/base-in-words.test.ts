@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import { ENGLISH_WORDS, type GameWords } from '../../../../shared/poe2/game-language'
+import { ENGLISH_WORDS, type GameWords } from '../game-language'
 import { baseInWords } from './base-in-words'
 
 const PORTUGUESE: GameWords = {

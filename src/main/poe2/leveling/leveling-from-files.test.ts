@@ -1,113 +1,17 @@
-import { beforeAll, expect, it } from 'vitest'
-import { reachOf, type Poe2Build } from '../../../shared/poe2/build'
+import { expect, it } from 'vitest'
+import { CAMPAIGN, nextIn, NO_MARKS, type LevelingStep } from '../../../shared/poe2/leveling'
 import {
-  CAMPAIGN,
-  guideActs,
-  guideBegins,
-  makePlan,
-  nextIn,
-  NO_EDITS,
-  NO_MARKS,
-  NOBODY,
-  type GameOfGuide,
-  type LevelingPlan,
-  type LevelingStep
-} from '../../../shared/poe2/leveling'
-import { buildOfPlanner } from '../build/planner-build'
-import { readPlannerFile, type PlannerFile } from '../build/planner-file'
-import { plannerGameDataReader, type PlannerGameData } from '../build/planner-game-data'
-import { joinPlanner } from '../build/planner-join'
-import { parsePob2Xml } from '../build/pob-parser'
-import { CompactTreeReader } from '../engine/compact-tree-reader'
-import { getPobEngineResourcePaths } from '../engine/pob-engine-paths'
-import { guideGameReader } from './guide-game'
+  buildOf,
+  game,
+  planOf,
+  pointsIn,
+  readsGame,
+  stepsOf,
+  type Phase,
+  type Skill
+} from './guide-from-files.test-support'
 
-const { pobRoot, treesDir } = getPobEngineResourcePaths()
-let data: PlannerGameData
-let game: GameOfGuide
-beforeAll(async () => {
-  data = await plannerGameDataReader(pobRoot)()
-  const tree = await new CompactTreeReader(treesDir).read('1_0')
-  game = { ...(await guideGameReader(pobRoot)()), tree }
-})
-
-type Skill = readonly [string, ...string[]]
-type Phase = { level: number; points: number; skills: readonly Skill[]; pieces?: object[] }
-
-/** The first points out of where a class begins. */
-function walk(className: string, count: number): string[] {
-  const byId = new Map([...data.nodes].map(([key, node]) => [node.id, { key, node }]))
-  const begins = [...data.starts].find(([, names]) => names.includes(className))![0]
-  const seen = [begins]
-  for (const at of seen) {
-    for (const link of byId.get(at)?.node.links ?? []) {
-      const isFree = data.starts.has(link) || byId.get(link)?.node.ascendancy !== null
-      if (!isFree && !seen.includes(link)) {
-        seen.push(link)
-      }
-    }
-  }
-  return seen.slice(1, count + 1).map((id) => byId.get(id)!.key)
-}
-
-function buildOf(
-  ascendancy: string,
-  phases: readonly Phase[],
-  by: 'name' | 'points' = 'name'
-): Poe2Build {
-  const { className } = data.ascendancies.get(ascendancy)!
-  const gem = (name: string): string =>
-    [...data.gems.values()].find((one) => one.name === name)!.gameId
-  const files = phases.map(({ level, points, skills, pieces = [] }) => {
-    const file: PlannerFile = readPlannerFile(
-      JSON.stringify({
-        name: 'Invented',
-        ascendancy,
-        passives: walk(className, points),
-        skills: skills.map(([skill, ...supports]) => ({
-          id: gem(skill),
-          support_skills: supports.map(gem)
-        })),
-        inventory_slots: pieces
-      })
-    )
-    return { level, file }
-  })
-  const { file, begins } = joinPlanner(files)
-  const { xml, plan } = buildOfPlanner(file, data, begins)
-  const parts = phases.map(({ level, points }) => ({
-    id: String(level),
-    name: 'Invented',
-    level,
-    by,
-    points,
-    used: true
-  }))
-  return parsePob2Xml(xml, {
-    kind: 'planner',
-    importedAt: '2026-12-25T00:00:00.000Z',
-    fileName: 'invented.build',
-    plan,
-    parts,
-    reach: reachOf({ level: 1, points: phases.at(-1)!.points, lastLevel: null })
-  })
-}
-
-const planOf = (build: Poe2Build, level: number | null = null, marks = NO_MARKS): LevelingPlan =>
-  makePlan({
-    build: 'a',
-    path: '',
-    guide: guideActs(build, game),
-    begins: guideBegins(build),
-    edits: NO_EDITS,
-    marks,
-    person: { ...NOBODY, level },
-    said: null
-  })
-const stepsOf = ({ acts }: LevelingPlan) =>
-  acts.flatMap(({ steps }) => steps.filter(({ from }) => from === 'guide'))
-const pointsIn = (plan: LevelingPlan) =>
-  stepsOf(plan).flatMap((step) => (step.kind === 'points' ? [step] : []))
+readsGame()
 
 const LICH: readonly Skill[] = [
   ['Contagion', 'Rapid Casting I'],
@@ -222,7 +126,10 @@ it('goes on by the level alone, and still waits for a bonus', () => {
   const build = buildOf('Sorceress1', FOUR)
   expect(planOf(build, 20)).toMatchObject({ now: 2, next: 'gem/orb-of-storms' })
   expect(planOf(build, 47)).toMatchObject({ now: 4, next: 'gem/comet' })
-  expect(planOf(build, 52)).toMatchObject({ now: 4, next: 'bonus/a4-mana' })
+  const absent = new Set(['a4-mana'])
+  expect(planOf(build, 52, NO_MARKS, { absent })).toMatchObject({ now: 4, next: 'bonus/a4-mana' })
+  // Nobody knows whether they have it, and nobody is sent to it.
+  expect(planOf(build, 52).next).not.toMatch(/^bonus/)
   const behind = [76, 91].map((level) => ({ kind: 'points', level }) as LevelingStep)
   expect(nextIn(behind, 95)?.level).toBe(91)
 })

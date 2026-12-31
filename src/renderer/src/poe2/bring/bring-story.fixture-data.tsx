@@ -33,20 +33,33 @@ export const PHASES = [
 export type Of = 'pt' | 'en'
 /** The guide of the approved picture: one of its five phases was not downloaded yet. */
 export const APPROVED_PAGE = 'maxroll.gg/poe2/build-guides/voidbound-lich'
-export const APPROVED_PHASES = [
+/** From which level to which, and its name when it came. */
+export type GuidePhase = readonly [
+  from: number,
+  to: number,
+  name: Readonly<Record<Of, string>> | null
+]
+export const APPROVED_PHASES: readonly GuidePhase[] = [
   [1, 30, { pt: 'Começo', en: 'Start' }],
   [31, 52, { pt: 'Meio da campanha', en: 'Mid campaign' }],
   [53, 67, null],
   [68, 84, { pt: 'Primeiros mapas', en: 'First maps' }],
   [85, 100, { pt: 'Build pronta', en: 'Finished build' }]
-] as const
+]
 const line = (width: string, height = 10): string =>
   `<i style="display:block;width:${width};height:${height}px;margin:10px 0;background:#cfc9c4"></i>`
-export const approvedGuide = (of: Of): string => {
+/** A guide whose four phases all came. */
+export const FOUR_PHASES: readonly GuidePhase[] = [
+  [1, 30, { pt: 'Começo', en: 'Start' }],
+  [31, 64, { pt: 'Campanha', en: 'Campaign' }],
+  [65, 84, { pt: 'Primeiros mapas', en: 'First maps' }],
+  [85, 100, { pt: 'Build pronta', en: 'Finished build' }]
+]
+export const approvedGuide = (of: Of, phases: readonly GuidePhase[] = APPROVED_PHASES): string => {
   const say = of === 'pt' ? ['Baixe cada fase', 'Nível', 'a'] : ['Get each phase', 'Level', 'to']
   return `<div style="height:100%;box-sizing:border-box;padding:24px 28px;overflow:hidden;font:600 14px/1.5 sans-serif;color:#2a2522;background:#e8e4dc">
 <b style="font-size:23px">Voidbound Lich</b>${line('92%')}${line('84%')}${line('60%')}${line('100%', 120)}${line('88%')}<p style="font-size:16px">${say[0]}</p>
-${APPROVED_PHASES.map(([from, to]) => `<p style="margin:6px 0;padding:10px 14px;background:#dad5cb">${say[1]} ${from} ${say[2]} ${to}</p>`).join('')}</div>`
+${phases.map(([from, to]) => `<p style="margin:6px 0;padding:10px 14px;background:#dad5cb">${say[1]} ${from} ${say[2]} ${to}</p>`).join('')}</div>`
 }
 let shownGuide = ''
 export const showGuide = (page: string): void => {

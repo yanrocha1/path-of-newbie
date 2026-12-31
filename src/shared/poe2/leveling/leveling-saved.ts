@@ -1,7 +1,12 @@
 import { ITEM_SLOTS } from '../highlight-targets'
 import { CAMPAIGN } from './campaign-table'
 import type { ActGem, ActPiece, ActPoints, ActSkill, BuildAct } from './guide-acts'
-import { LEVELING_ACTS, type LevelingActId, type LevelingText } from './leveling-types'
+import {
+  LEVELING_ACTS,
+  type LevelingActId,
+  type LevelingStep,
+  type LevelingText
+} from './leveling-types'
 
 /** What the person marked in a build, whichever path of it is in use. */
 export type LevelingMarks = {
@@ -10,6 +15,10 @@ export type LevelingMarks = {
   readonly steps: Readonly<Record<string, boolean>>
   /** By bonus: the option taken. */
   readonly options: Readonly<Record<string, string>>
+  /** By step of points: how many of its tree the person said they had. A later level asks for more. */
+  readonly points?: Readonly<Record<string, number>>
+  /** Whether they took all the bonuses was asked, and they answered. */
+  readonly asked?: true
 }
 
 /** What the AI wrote for one path of a build. A part it did not write stays as the guide has it. */
@@ -96,6 +105,27 @@ function wordsIn(raw: unknown): LevelingText | null {
 export const isStepId = (value: unknown): value is string =>
   typeof value === 'string' && value.length > 0 && value.length <= LONGEST_ID
 
+/** The marks with this step done, or not. */
+export function withMark(marks: LevelingMarks, step: LevelingStep, done: boolean): LevelingMarks {
+  const steps = { ...marks.steps, [step.id]: done }
+  return step.kind === 'points' && step.upTo !== undefined
+    ? { ...marks, steps, points: { ...marks.points, [step.id]: step.upTo } }
+    : { ...marks, steps }
+}
+
+/** This many levels after a bonus, who follows the campaign has it. */
+export const LEVELS_AFTER = 2
+
+/** The answer to whether the person took every bonus of the levels behind them. One they may not have
+ *  reached yet stays unknown, and one they said they do not have stays so. */
+export function withAllTaken(marks: LevelingMarks, level: number, all: boolean): LevelingMarks {
+  const due = CAMPAIGN.rewards.filter(
+    (one) => one.level !== null && one.level + LEVELS_AFTER <= level
+  )
+  const taken = all ? due.map(({ id }) => [bonusStep(id), true] as const) : []
+  return { ...marks, steps: { ...Object.fromEntries(taken), ...marks.steps }, asked: true }
+}
+
 /** One of the bonuses that let one choose. */
 export const choiceOf = (step: string) =>
   CAMPAIGN.rewards.find(({ id, options }) => options.length > 0 && step === bonusStep(id)) ?? null
@@ -109,7 +139,10 @@ const isOption = (step: string, option: unknown): boolean =>
 
 /** Field by field; null when it is not one of ours. */
 export function marksIn(raw: unknown): LevelingMarks | null {
-  const { version, steps, options } = looseIn(raw)
+  const { version, steps, options, points, asked } = looseIn(raw)
+  const counts = optionsIn(points).filter(
+    (one): one is [string, number] => isStepId(one[0]) && countIn(one[1]) > 0
+  )
   return version === 1
     ? {
         version,
@@ -120,7 +153,9 @@ export function marksIn(raw: unknown): LevelingMarks | null {
         ),
         options: Object.fromEntries(
           optionsIn(options).filter((one): one is [string, string] => isOption(one[0], one[1]))
-        )
+        ),
+        ...(counts.length > 0 && { points: Object.fromEntries(counts) }),
+        ...(asked === true && { asked })
       }
     : null
 }

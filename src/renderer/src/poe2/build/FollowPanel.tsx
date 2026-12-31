@@ -7,6 +7,7 @@ import { pathTitle } from '../paths/path-words'
 import { usePoe2Preferences } from '../preferences/preferences-store'
 import { Icon, type IconName } from '../shell/Icon'
 import { NoticeShown } from '../shell/notice-shown'
+import { Button } from '../system/Button'
 import { useIsAnswering } from '../windows/shown-chat'
 import { forgetImportError, switchToBuild } from './current-build'
 import {
@@ -129,12 +130,12 @@ function Choice({ news, file }: { news: FollowNews; file: string }): React.JSX.E
         )}
       </p>
       <div className="swap-buttons">
-        <button type="button" disabled={busy} onClick={() => void keepMine(id)}>
+        <Button disabled={busy} onClick={() => void keepMine(id)}>
           {t('followKeep')}
-        </button>
-        <button type="button" disabled={busy || answering} onClick={() => void takeFollowed(id)}>
+        </Button>
+        <Button disabled={busy || answering} onClick={() => void takeFollowed(id)}>
           {t('followTake')}
-        </button>
+        </Button>
       </div>
     </section>
   )

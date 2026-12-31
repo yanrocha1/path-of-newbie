@@ -16,7 +16,7 @@ import { BroughtBuilds } from './brought-builds'
 import { Poe2BuildStore } from './build-store'
 import { buildsInZip } from './build-zip'
 import { folderOfBuild } from './kept-list'
-import { guideOfPage } from './part-files'
+import { factsOfText, guideOfPage } from './part-files'
 import { joinRequestIn, PartsDesk } from './parts-desk'
 import { CONTAGION, GAME, SWIFT } from './pretend-game.test-support'
 
@@ -507,4 +507,23 @@ it('never takes the place of one that is off the screens and only alike', async 
   const kept = await store.listKept()
   expect(kept.map((one) => one.label || one.name)).toEqual(['Build (1)', 'Slam', 'Build'])
   expect(await store.use(kept[2]!.id)).toEqual(lich)
+})
+
+it('reads the guide a file names, and tells a copy of it from another version', () => {
+  const link = 'https://maxroll.gg/poe2/build-guides/pretend-lich/'
+  const facts = (text: object, fileName = 'x.build', guide = '') =>
+    factsOfText({ id: 'x', fileName, guide, text: JSON.stringify(text) }, GAME)
+  const phase = { name: 'Act 4', link, passives: ['p1', 'p2'], skills: [CONTAGION] }
+  const one = facts(phase)
+  expect(one.guide).toBe(GUIDE)
+  expect(facts({ ...phase, link: 'www.maxroll.gg/poe2/build-guides/pretend-lich' }).guide).toBe(
+    GUIDE
+  )
+  expect(facts({ ...phase, link: 'javascript:alert(1)' }).guide).toBe('')
+  expect(facts(phase, 'x.build', 'mobalytics.gg/other').guide).toBe('mobalytics.gg/other')
+  // The same content under another name, and as many points spent elsewhere.
+  expect(facts({ ...phase, name: 'Ato 4', link: '' }, 'y.build').mark).toBe(one.mark)
+  const changed = facts({ ...phase, passives: ['p1', 'p3'] })
+  expect(changed.points).toBe(one.points)
+  expect(changed.mark).not.toBe(one.mark)
 })

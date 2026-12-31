@@ -88,7 +88,7 @@ export function adsFound(
   /** The search takes who is without some of them. */
   mayLack = false
 ): readonly AdjustedAd[] {
-  const { lines, item } = of
+  const { lines, item, hasUnread } = of
   const isAsked = ({ key }: Line): boolean => chosen.some((one) => one.key === key)
   const asked = lines.filter((line) => line.value !== null && isAsked(line))
   const isMissing = (ad: Listed, line: Line): boolean =>
@@ -99,7 +99,8 @@ export function adsFound(
   // The sum of the resistances is no line of the item.
   const own = lines.filter(({ number }) => number !== 'resistance')
   const isAllAsked = own.every(isAsked)
-  const moreOf = moreThan(of)
+  // What it seems to have more may be the very line that was not understood.
+  const moreOf = hasUnread ? () => [] : moreThan(of)
   const hasMoreAbove = ({ gives = {} }: Listed): boolean =>
     HEADER_NAMES.some((name) => (gives[name] ?? 0) > 0 && !item.header[name])
   const atOnce = listed.filter(({ instant }) => instant)

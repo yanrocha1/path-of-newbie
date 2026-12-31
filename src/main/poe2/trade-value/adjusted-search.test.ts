@@ -278,6 +278,25 @@ describe('what an ad is beside the whole item', () => {
     expect(unread).toMatchObject([{ isWhole: false, more: [] }])
   })
 
+  it('does not say that an ad has more while a line of the item was not understood', async () => {
+    const said = 'Velocidade inventada aumentada em 16%'
+    const own = OWN.slice(0, 3)
+    const sold = [...own, '16% increased Cast Speed']
+    site.replies.fetch = read(selling(sold))
+    const missed = await press(open(), `${RING}\n${said}`, EVERY_LINE, [said])
+    expect((missed.came as AdjustedFound).ads).toMatchObject([{ isWhole: false, more: [] }])
+    // With all of it understood, it does.
+    const { ads } = await adsOf(RING, EVERY_LINE, selling(sold))
+    expect(ads).toMatchObject([{ isWhole: false, more: ['16% increased Cast Speed'] }])
+  })
+
+  it('says so of a unique too', async () => {
+    const said = 'Quando inventa, ganha o que inventou'
+    site.replies.fetch = read(selling(['+45 to maximum Life', 'Invented words of the site']))
+    const { came } = await press(open(), `${ITEMS.unique}\n${said}`, EVERY_LINE, [said])
+    expect((came as AdjustedFound).ads).toMatchObject([{ isWhole: false, more: [] }])
+  })
+
   it('takes nothing of a waystone for more, but for a number the other does not show', async () => {
     const mods = [
       '25% increased Quantity of Items found in Map',

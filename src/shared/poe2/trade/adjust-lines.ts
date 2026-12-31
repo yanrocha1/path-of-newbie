@@ -70,6 +70,8 @@ export type Line = AdjustLine & {
 export type Adjustable = {
   readonly of: ValueSearch
   readonly lines: readonly Line[]
+  /** Some of what it says was not understood. */
+  readonly hasUnread: boolean
   /** All it says, also what is never asked for. */
   readonly item: ItemLines
 }
@@ -233,6 +235,8 @@ export async function adjustableOf(
   return {
     of,
     item,
+    hasUnread:
+      missed.some((line) => !line.includes('(rune)')) || lines.some((line) => line.isUnread),
     lines: [...lines, ...implicits, ...cannotAsk(unread, true), ...cannotAsk(others)].map(
       (line) => {
         if (line.cannot) {

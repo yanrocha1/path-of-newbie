@@ -254,6 +254,17 @@ export const twoGuidesFirstEnglish = scene({
   language: 'en',
   run: () => arriving([0, 1, 2, 3, 4])
 })
+/** The files of both dropped at once, with no guide open beside. */
+const bothDropped = {
+  ...mixed,
+  withoutAi: true,
+  run: () => {
+    startBring()
+    return trayTakes({ ids: twoGuides.map(({ id }) => id), out: [] })
+  }
+} as const
+export const twoGuidesDropped = scene(bothDropped)
+export const twoGuidesDroppedEnglish = scene({ ...bothDropped, language: 'en' })
 const oneOfTwo = { ...mixed, run: () => arriving([0, 1, 2, 3, 4]).then(() => pickPart('phase-1')) }
 export const twoGuidesPicked = scene(oneOfTwo)
 export const twoGuidesPickedEnglish = scene({ ...oneOfTwo, language: 'en' })

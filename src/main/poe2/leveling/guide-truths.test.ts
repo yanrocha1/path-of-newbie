@@ -657,9 +657,20 @@ it('never sends to a bonus nobody knows of, and asks once whether they took them
   expect(known).not.toHaveProperty('asks')
   // A log that says fewer than the points spent lacks something: it is not believed.
   const wrong = { absent: new Set(CAMPAIGN.rewards.map(({ id }) => id)) }
-  expect(nextOf(planOf(build, 16, NO_MARKS, { ...withPoints(19), ...wrong }))?.kind).not.toBe(
-    'bonus'
-  )
+  const doubted = planOf(build, 16, NO_MARKS, { ...withPoints(19), ...wrong })
+  expect(nextOf(doubted)?.kind).not.toBe('bonus')
+  expect(doubted.asks).toBe(true)
+})
+
+it('leaves behind no bonus that the points spent prove', () => {
+  const build = twoParts()
+  const behind = (level: number, count: number) =>
+    planOf(build, level, NO_MARKS, withPoints(count)).left.filter((id) => id.includes('pontos'))
+  // Level 32 gives 31: four bonuses were due by then, and seven points more need all four.
+  expect(behind(32, 38)).toEqual([])
+  expect(behind(32, 37)).toContain('bonus/a1-pontos-1')
+  // With the points not read, or fewer than the levels give, nothing is proven.
+  expect(behind(32, 20)).toContain('bonus/a1-pontos-1')
 })
 
 it('takes one yes for all the bonuses up to the level, and never asks again', () => {

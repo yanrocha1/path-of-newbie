@@ -68,5 +68,17 @@ export function hasSpare(level: number, told: number, spent: number, unsaid = 0)
   return beyond < 0 || (beyond % 2 === 1 && beyond < unsaid)
 }
 
+/** Whether the points spent prove that each bonus up to the level was taken, though nobody marked them. */
+export function areProven(known: BonusesKnown, level: number | null, spent: number): boolean {
+  const { told, absent } = known
+  const due = WITH_POINTS.filter(
+    (one) => one.level <= (level ?? 0) && !told.has(one.id) && !absent.has(one.id)
+  )
+  const base = (level ?? 1) - 1 + summed(WITH_POINTS.filter(({ id }) => told.has(id)))
+  return provenOf(due, spent - base) === summed(due)
+}
+
+export const givesPoints = (id: string): boolean => WITH_POINTS.some((one) => one.id === id)
+
 export const pointsUnsaid = ({ told, absent }: BonusesKnown): number =>
   summed(WITH_POINTS.filter(({ id }) => !told.has(id) && !absent.has(id)))

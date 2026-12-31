@@ -35,8 +35,12 @@ async function open(): Promise<LiveDesk> {
 }
 async function told(text: string) {
   await writeFile(log, text)
-  const { absent: _, ...campaign } = (await open()).state().campaign ?? {}
-  return campaign
+  const { campaign } = (await open()).state()
+  if (!campaign) {
+    return campaign
+  }
+  const { absent: _, ...own } = campaign
+  return own
 }
 const absentIn = async (text: string) => {
   await writeFile(log, text)

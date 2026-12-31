@@ -10,7 +10,7 @@ import {
 } from './leveling-saved'
 import type { SaidCampaign } from './leveling-ipc'
 import { nextOf } from './next-step'
-import { asksOfAll, bonusesKnown } from './bonuses-known'
+import { asksOfAll, bonusesKnown, provenSteps } from './bonuses-known'
 import { pointsUnsaid } from './points-purse'
 import { whereOf, type LevelingPerson } from './person-now'
 import { pointsLeft, type PointsLeft } from './points-left'
@@ -240,9 +240,13 @@ export function makePlan(parts: PlanParts): LevelingPlan {
   })
 
   const all = acts.flatMap(({ steps }) => steps)
+  const proven = provenSteps(bonuses, person, parts.isFree ?? (() => false))
   const behind = all.filter(
-    ({ act, kind, state }) =>
-      act < where.now && state === 'later' && (kind === 'bonus' || kind === 'ascendancy')
+    ({ id, act, kind, state }) =>
+      act < where.now &&
+      state === 'later' &&
+      (kind === 'bonus' || kind === 'ascendancy') &&
+      !proven.has(id)
   )
   const change = changeLeft(all, {
     now: where.now,

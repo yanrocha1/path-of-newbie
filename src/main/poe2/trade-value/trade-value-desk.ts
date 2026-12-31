@@ -3,6 +3,7 @@ import type { Paid } from '../../../shared/poe2/shopping/paid-for'
 import {
   closerLook,
   closerSearch,
+  heldByRareLine,
   rangeFound,
   searchOfItem,
   secondSearch,
@@ -142,14 +143,14 @@ export function createTradeValueDesk(
   /** The value held by the curve, which is also what is told of the same item later. */
   const heldWorth = async (
     text: string,
-    ...[of, ...came]: Parameters<typeof worthOf>
+    ...[of, first, next, second]: Parameters<typeof worthOf>
   ): Promise<CopiedWorth> => {
-    const [first, next, second] = came
     note(of.query, first)
     if (next && second) {
       note(next.query, second)
     }
-    return retold(keyOf(of), await curve.held(text, worthOf(of, ...came), [first, second]))
+    const held = await curve.held(text, worthOf(of, first, next, second), [first, second])
+    return retold(keyOf(of), heldByRareLine(held, next, second, outside.inExalted))
   }
 
   /** The second search of an item that already has its answer. Null when there is nothing more to ask. */

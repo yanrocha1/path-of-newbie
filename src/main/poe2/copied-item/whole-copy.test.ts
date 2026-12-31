@@ -43,6 +43,13 @@ const RING = piece(
   '+31% to Lightning Resistance',
   '8% increased Mana Regeneration Rate'
 )
+const RARE_AMULET = piece(
+  'Amulets',
+  'Rare',
+  'Doom Whisper\nStellar Amulet',
+  '+3 to Level of all Minion Skills',
+  '+2 to Level of all Projectile Skills'
+)
 const ITEMS = {
   ring: RING,
   'ring not all understood': `${RING}\nInvented words nobody knows`,
@@ -54,6 +61,7 @@ const ITEMS = {
     '12% increased Cast Speed',
     '40% increased Critical Hit Chance for Spells'
   ),
+  'amulet with a rare line': RARE_AMULET,
   unique: piece(
     'Belts',
     'Unique',
@@ -180,6 +188,29 @@ it('the shortcut shows what the simple card came from, and asks the site nothing
   expect(worth).toEqual(before.worth)
   expect(forSale).toMatchObject({ total: 150 })
   expect(searches()).toHaveLength(1)
+})
+
+it('with a value of the rare line, the list, the count and the site are of its search', async () => {
+  const card = async (opensWhole: boolean): Promise<CopiedItemCard> => {
+    let asked = 0
+    site.replies.search = () => ((asked += 1) === 1 ? found(0) : found(4, 6))
+    site.replies.fetch = read(...plain)
+    const { desk, until } = open(opensWhole)
+    desk.take(RARE_AMULET)
+    const { id } = await until(isAnswered)
+    desk.wholeOf(id)
+    return until(({ forSale }) => forSale !== undefined)
+  }
+  const [simple, whole] = [await card(false), await card(true)]
+  const [first, second] = searches()
+  expect(first!.stats).toHaveLength(2)
+  expect(second!.stats).toHaveLength(1)
+  for (const { worth, forSale } of [simple, whole]) {
+    expect(worth).toMatchObject({ is: 'range', low: 5, total: 6, search: second })
+    expect(forSale).toMatchObject({ total: 6 })
+    expect(forSale!.chose.map(({ key }) => key)).toEqual(['line # to level of all minion skills'])
+  }
+  expect(searches()).toHaveLength(4)
 })
 
 it('the search of the person leaves the value as it was', async () => {

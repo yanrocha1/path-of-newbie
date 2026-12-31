@@ -44,7 +44,7 @@ export type Asked = {
 }
 
 /** One of these. A line may have two names on the site, so what must be there goes in a group of its own. */
-const oneOf = (asked: readonly Asked[]): TradeStatGroup => ({
+export const oneOf = (asked: readonly Asked[]): TradeStatGroup => ({
   type: 'count',
   value: { min: 1 },
   filters: asked.flatMap(({ filters }) => filters)

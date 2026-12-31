@@ -68,6 +68,8 @@ Adaga, garra, espadas, machados, maças, lança, mangual, bordão, arco, besta, 
 | Cetro                 | Aliados: dano, velocidade, crítico                       | 2,5 a 3 | Spirit                  | Lacaios e quem joga em grupo           | média                          |
 | Cetro                 | Vida por segundo e precisão de aliados, área de presença | 1,2     | nada                    | Pouco efeito                           | baixa                          |
 
+Visto em anúncios: a varinha com o nível alto e só uma das outras duas (dano, conjuração) fica no mínimo; com as duas, pede de 3 a 30 vezes mais. Entre focos parecidos, os de mais de 130 de escudo pedem o dobro dos de até 100.
+
 ## Armaduras
 
 O que faz o preço é o **total da peça com a qualidade igualada**, que a busca já pede à parte. As linhas de defesa só contam para formar esse total.
@@ -112,6 +114,8 @@ O que faz o preço é o **total da peça com a qualidade igualada**, que a busca
 | Aljava             | Flecha a mais                                              | 4             | velocidade          | Mais acertos                                       | média                            |
 | Aljava             | Velocidade; dano com arco                                  | 3             | crítico             | Todo arco                                          | média                            |
 | Todas              | Atributos, mana, regeneração de mana                       | 1 a 1,5       | nada                | Enchem um buraco da build                          | média                            |
+
+**Linhas raras, que seguram o valor por baixo:** no amuleto, +1 ou mais em todas as habilidades e +3 ou mais num tipo; no cinto, Melee Splash para lacaios. O piso vem dos anúncios do dia (`rare-line.ts`), nunca daqui.
 
 ## Joias, frascos e amuletos de charme
 

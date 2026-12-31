@@ -1,5 +1,13 @@
 import type { CopiedKind } from '../copied-item/item-text'
-import { BESIDE_BEST, LEAST, stepOf, type Asked, type SearchStep } from './asked-groups'
+import {
+  BESIDE_BEST,
+  bestOf,
+  LEAST,
+  MOST_MODS,
+  stepOf,
+  type Asked,
+  type SearchStep
+} from './asked-groups'
 import { ALL_RESISTANCES, resistanceIn } from './ad-values'
 import {
   ARMOUR,
@@ -22,10 +30,14 @@ import { isInDefences } from './line-worth'
 import type { OwnSearch } from './own-search'
 import type { NotCompared } from './not-compared'
 import type { TradeQuery } from './trade-link'
+import { rareLineSearch, type RareSearch } from './rare-line'
 import { readLine, type TradeStats } from './trade-stats'
 import { hasUnknownLine, headerSearch, paidLines } from './waystone-value'
+import { alsoOf, wandTrio } from './wand-trio'
 import { partsOf, weaponQuery, worthAsking, type Searched } from './weapon-search'
 
+/** With less than half of a line, it is another item. */
+const HALF = 0.5
 /** Half of such a line is not in the elemental resistances. */
 const WITH_CHAOS = /\bchaos\b/i
 /** As much as the best of its mods. */
@@ -76,8 +88,17 @@ export type ValueSearch = {
   readonly like?: Likeness
   /** Asked by the app itself when too few came: the weakest lines go first, and never the strongest. */
   readonly wider?: TradeQuery
+  /** In the place of the wider one, for an item with a line that is paid for by itself. */
+  readonly rare?: RareSearch
+  /** It has the three things that make a wand. */
+  readonly isTrio?: true
+  /** In the place of the wider one when nobody sells a wand with the three: those without one of them only say
+   *  from where it goes up. */
+  readonly anyWand?: TradeQuery
   /** For what sets it apart, asked by the app itself. */
   readonly own?: OwnSearch
+  /** Of a focus, those with as much shield too. They only raise the value. */
+  readonly shield?: TradeQuery
   /** With the best line of the damage too, only to say what the ones most like it ask. */
   readonly closest?: TradeQuery
   /** Its lines the site has no name for. */
@@ -115,6 +136,24 @@ function defencesOf(item: ItemLines, share: number): Shown {
     DEFENCES_WORTH,
     share
   )
+}
+
+/** Seen in ads: from this shield up, the same focus asks for twice what it does up to 100. */
+const MUCH_SHIELD = 130
+/** Of a focus the shield counts also when all of it is of the base: the same search, for those with as much. */
+function withShield(item: ItemLines, { filters, ...query }: TradeQuery): TradeQuery | null {
+  const es = item.kind === 'focus' && item.rarity === 'Rare' ? onEqualFooting(item).defences.es : 0
+  if (!es || es < MUCH_SHIELD || filters.equipment_filters?.filters.es) {
+    return null
+  }
+  const least = { es: { min: Math.floor(es * LEAST.usual.shown) } }
+  return {
+    ...query,
+    filters: {
+      ...filters,
+      equipment_filters: { filters: { ...filters.equipment_filters?.filters, ...least } }
+    }
+  }
 }
 
 /** A place for runes more than the item usually has. */
@@ -155,8 +194,9 @@ function pieceQuery(
   item: ItemLines,
   stats: TradeStats,
   step: SearchStep,
-  share: number = LEAST[step].mod
-): Searched & Pick<ValueSearch, 'byBase' | 'ofBase' | 'isPartial'> {
+  share: number = LEAST[step].mod,
+  isAnyWand = false
+): Searched & Pick<ValueSearch, 'byBase' | 'ofBase' | 'isPartial' | 'isTrio'> {
   const isUnworn = SEARCHED_UNWORN.includes(item.itemClass)
   const isResistance = (line: string): boolean => !isUnworn && resistanceIn(line) > 0
   const resistance = [...item.implicits, ...item.mods]
@@ -192,26 +232,39 @@ function pieceQuery(
   const isTablet = pieceOf(item) === 'tablet'
   // Its header is stronger than any of its lines.
   const isHeaderAlone = step === 'wider' && header.like.length > 0
-  const asked = isHeaderAlone
+  const trio = isAnyWand ? [] : wandTrio(item, mods).map(([best]) => best!)
+  const paid = isHeaderAlone
     ? []
     : isTablet
       ? ofTablet(mods)
       : worthAsking(resistance.value > 0 ? [together, ...mods] : mods, hasDefences)
+  const asked =
+    trio.length > 0
+      ? bestOf([...new Set([...trio, ...paid])].slice(0, MOST_MODS), MOST_MODS, 0)
+      : paid
   const isAsked = (line: string): boolean =>
     asked.some(({ like }) => like?.keys.includes(readLine(line).shape))
   const isLeftOut = isCompared && ((isRelic(item) && item.base === null) || !own.every(isAsked))
   const hasBest = asked.some(({ isTop }) => isTop)
   const beside = step === 'usual' || step === 'wider' ? BESIDE_BEST[step] : share
   if (hasBest && share !== beside) {
-    return pieceQuery(item, stats, step, beside)
+    return pieceQuery(item, stats, step, beside, isAnyWand)
   }
   // One that is still to be made is bought for its base; with nothing to ask for, so is any other.
   const isToMake = item.rarity === 'Magic'
   const isPlain = asked.length + header.like.length === 0 && !hasDefences
   const category = isToMake || isPlain ? undefined : CATEGORIES.get(item.kind ?? '')
   const { type, ...ofRelic } = baseOf(item)
+  const groups = stepOf(asked, step, {
+    hasMore: hasDefences,
+    isOfOne,
+    ...(isTablet && { coreOf: TABLET_CORE })
+  })
+  // What was let go of the three only has to be there.
+  const loose = trio.length > 0 ? wandTrio(item, askedOf(own, item, stats, HALF, true).asked) : []
   return {
     byBase: isPlain,
+    ...(trio.length > 0 && { isTrio: true }),
     unsaid,
     blind: blind || (isUnworn && hasUnknownLine(item, isOnSite)),
     ...(isPlain && isUnworn && { ofBase: true }),
@@ -227,14 +280,7 @@ function pieceQuery(
     query: {
       status: { option: 'securable' },
       ...(category === undefined && type && { type }),
-      stats: [
-        ...stepOf(asked, step, {
-          hasMore: hasDefences,
-          isOfOne,
-          ...(isTablet && { coreOf: TABLET_CORE })
-        }),
-        ...usesLeft(item, stats)
-      ],
+      stats: [...groups, ...alsoOf(groups, loose), ...usesLeft(item, stats)],
       filters: {
         type_filters: {
           filters: {
@@ -282,7 +328,10 @@ export function valueSearch(item: ItemLines, stats: TradeStats): ValueSearch | n
     category && isWeapon
       ? { byBase: false, ...weaponQuery(item, category, stats, step) }
       : pieceQuery(item, stats, step)
-  const usual = search('usual')
+  const usual: Searched & Partial<ValueSearch> & Pick<ValueSearch, 'byBase'> = search('usual')
+  const wider = search('wider').query
+  const rare = rareLineSearch(item, usual.query, wider, stats)
+  const shield = withShield(item, usual.query)
   const looser = SEARCHED_UNWORN.includes(item.itemClass)
     ? { looser: baseQuery(item, stats), isLooserOfBase: true as const }
     : { looser: search('looser').query }
@@ -291,8 +340,13 @@ export function valueSearch(item: ItemLines, stats: TradeStats): ValueSearch | n
     ...unsure,
     ...(usual.blind && { isUnread: true }),
     isOwn: !usual.byBase,
+    ...(rare && { rare }),
+    ...(shield && { shield }),
+    ...(usual.isTrio && {
+      anyWand: pieceQuery(item, stats, 'wider', LEAST.wider.mod, true).query
+    }),
     ...(!usual.byBase && {
-      wider: search('wider').query,
+      wider,
       closer: { ...looser, tighter: search('tighter').query }
     })
   }

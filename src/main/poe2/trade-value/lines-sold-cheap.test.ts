@@ -32,7 +32,13 @@ const sells = (
   { category, base }: Thing,
   chaos: number,
   lines: readonly string[],
-  { es = 0, instant = true, standsFor = 1 } = {}
+  {
+    es = 0,
+    instant = true,
+    standsFor = 1,
+    corrupted = false,
+    seller = `Pretend#${(sellers += 1)}`
+  } = {}
 ): PretendAd => ({
   piece: {
     category,
@@ -42,14 +48,14 @@ const sells = (
     level: 60,
     sockets: 0,
     quality: 0,
-    corrupted: false,
+    corrupted,
     lines: lines.map((text) => ({ stat: idOf(text), text })),
     numbers: es > 0 ? { es } : {}
   },
   amount: chaos,
   currency: 'chaos',
   instant,
-  seller: `Pretend#${(sellers += 1)}`,
+  seller,
   listedAt: NOW - 3_600_000,
   standsFor
 })
@@ -106,6 +112,19 @@ it.each(RARES)(
     expect(worth.search.status).toEqual({ option: 'securable' })
   }
 )
+
+it.each([
+  ['corrupted ones', { corrupted: true }],
+  ['ten ads of one seller', { seller: 'Pretend bait' }]
+])('its rare line is not told by %s', async (_, bait) => {
+  const [thing, rare] = RARES[1]
+  const { searches, low } = await valueOf(textOf(thing, [rare, BESIDE[0]]), [
+    ...Array.from({ length: 10 }, () => sells(thing, 2, [rare, ...JUNK], bait)),
+    ...withRare(thing, rare, 20)
+  ])
+  expect(searches).toBe(2)
+  expect(low).toBeGreaterThanOrEqual(20)
+})
 
 it('spends no search on the floor when enough equals came', async () => {
   const [thing, rare] = RARES[1]

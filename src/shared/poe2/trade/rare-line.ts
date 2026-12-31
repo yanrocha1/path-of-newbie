@@ -59,7 +59,8 @@ export function rareLineSearch(
   const beside = strongOf(like).filter(
     ({ keys, worth }) => worth >= COUNTS && keys[0] !== rare.like?.keys[0]
   )
-  const rarity = wider.filters.type_filters.filters.rarity!
+  const { type_filters: type, misc_filters, trade_filters } = wider.filters
+  const rarity = type.filters.rarity!
   return beside.length > MOST_BESIDE
     ? {
         how: 'wider',
@@ -70,7 +71,12 @@ export function rareLineSearch(
         query: {
           status: wider.status,
           stats: allOf([rare]),
-          filters: { type_filters: { filters: { category: { option: category }, rarity } } }
+          // Those of another state have another price, and one seller alone could fill the whole reading.
+          filters: {
+            type_filters: { filters: { category: { option: category }, rarity } },
+            misc_filters,
+            trade_filters
+          }
         }
       }
 }

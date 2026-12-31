@@ -4,6 +4,7 @@ import {
   isSameContent,
   layOut,
   MOST_PARTS,
+  pickOfNow,
   toJoin,
   withSaid,
   type KeptFiles,
@@ -59,7 +60,7 @@ export async function trayTakes({ ids, out }: KeptFiles): Promise<void> {
       ...[...again.values()].map(({ file }) => ({ name: file, why: 'again' as const }))
     ],
     said: Object.fromEntries(Object.entries(said).map(([id, level]) => [nowOf(id), level])),
-    picked: picked.map(nowOf)
+    picked: picked.map((one) => pickOfNow(one, nowOf))
   })
   if (tray.length === 0) {
     return

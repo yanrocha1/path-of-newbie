@@ -2,6 +2,7 @@ import {
   MOST_PARTS,
   pickOfClass,
   pickOfGuide,
+  pickOnly,
   titleOfGuide,
   type WhyUsed
 } from '../../../shared/poe2/build'
@@ -89,8 +90,12 @@ const FROM = {
 const OUT = {
   again: 'left out, it brings the same as another',
   version: 'kept but not in use, another version of the same phase',
-  option: 'kept but not in use, another choice for the same moment'
+  option: 'kept but not in use, another choice for the same moment',
+  'same-name': 'kept but not in use, the player chose another of that same name'
 } as const
+
+const SHARED = (points: number): string =>
+  `; ${points} points, and another file has this same name with other points: whether they are phases or versions of one is NOT KNOWN. All are in use: tell the player the points and the level of each, and ask`
 
 function tell({ parts, others, apart }: LaidFiles, broken: readonly string[]): string {
   const named = (one: { id: string; fileName: string }): string =>
@@ -109,7 +114,7 @@ function tell({ parts, others, apart }: LaidFiles, broken: readonly string[]): s
     ...parts.map((one) =>
       one.beside
         ? `- ${named(one)}: ${OUT[one.beside]}`
-        : `- ${named(one)}: from level ${one.level}, ${FROM[one.by]}${one.isSure ? '' : ', not sure'}${one.why.map((why) => `; ${WHY[why]}`).join('')}`
+        : `- ${named(one)}: from level ${one.level}, ${FROM[one.by]}${one.isSure ? '' : ', not sure'}${one.why.map((why) => `; ${WHY[why]}`).join('')}${one.shared && one.why.length === 0 ? SHARED(one.points) : ''}`
     ),
     ...left.map((one) => `- ${one}`),
     'Tell the player in one short sentence how many phases it has, and what stayed out or was only suggested, if any. To change which of two is used, call use_build again with that file in "pick".'
@@ -156,7 +161,7 @@ export async function joinPhases(
   const laid = await parts.reader.laid(opens, [
     ...(className ? [pickOfClass(className)] : []),
     pickOfGuide(guide),
-    ...(picked ? [picked.id] : [])
+    ...(picked ? [picked.id, pickOnly(picked.id)] : [])
   ])
   const count = laid.parts.filter(({ used }) => used).length
   if (count > MOST_PARTS) {

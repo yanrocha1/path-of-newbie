@@ -92,6 +92,11 @@ export const enParts: Record<keyof typeof ptParts, string> = {
   partsByPoints: 'Guessed from its tree points',
   partsByPerson: 'You chose it',
   partsUnused: 'Another option for this level',
+  partsSameName:
+    'Some files have the same name and very different points. They may be phases of the guide: check the level of each, or use only one.',
+  partsSameNameLeft: 'Same name, with other points',
+  partsUseOnly: 'Use only this one',
+  partsUseAll: 'Use all of them',
   partsUseThis: 'Use this one',
   partsOrderYes: 'That is right',
   partsAdd: 'Bring another phase',

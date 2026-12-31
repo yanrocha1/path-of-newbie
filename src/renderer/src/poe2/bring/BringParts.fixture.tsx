@@ -1,5 +1,5 @@
 // The phases of an invented guide, from the first one that arrives to the build made of them.
-import type { PartFacts } from '../../../../shared/poe2/build'
+import { pickOnly, type PartFacts } from '../../../../shared/poe2/build'
 import type { defineFixture } from '../../component-fixtures/component-fixture'
 import { keptBuild } from '../build/kept-build.test-support'
 import { pause } from '../playing/pretend-app.fixture-data'
@@ -257,6 +257,28 @@ export const twoGuidesFirstEnglish = scene({
 const oneOfTwo = { ...mixed, run: () => arriving([0, 1, 2, 3, 4]).then(() => pickPart('phase-1')) }
 export const twoGuidesPicked = scene(oneOfTwo)
 export const twoGuidesPickedEnglish = scene({ ...oneOfTwo, language: 'en' })
+
+/** A guide that writes its own name in every file, and nothing of the phase. */
+const oneName = {
+  tab: 'build',
+  came: [40, 80, 118].map((points, at) =>
+    facts(1, {
+      id: `phase-${at}`,
+      name: 'Lich da Neblina',
+      file: 'Lich da Neblina',
+      mark: String(at),
+      points,
+      nameLevel: null
+    })
+  ),
+  run: () => arriving([0, 1, 2])
+} as const
+export const sameName = scene(oneName)
+export const sameNameEnglish = scene({ ...oneName, language: 'en' })
+export const sameNameOnly = scene({
+  ...oneName,
+  run: () => arriving([0, 1, 2]).then(() => pickPart(pickOnly('phase-1')))
+})
 
 const DAY = Date.UTC(2026, 11, 20, 15, 30)
 /** Two versions of one phase, and two endings that ask for the same. */

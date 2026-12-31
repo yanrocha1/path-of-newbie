@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { PartFacts } from './build-parts'
 import { layOut, pickOfGuide, toJoin } from './parts-layout'
+import { pickAll, pickOnly } from './same-name'
 
 const part = (id: string, more: Partial<PartFacts> = {}): PartFacts => ({
   id,
@@ -107,6 +108,59 @@ describe('a phase that came again', () => {
   it('does not take for versions the files of a guide that writes its name in all of them', () => {
     const all = ['Act 1-3', 'Act 4', 'Early Maps'].map((file) => part(file, { name: 'Lich' }))
     expect(laidInEveryOrder(all).every(({ used }) => used)).toBe(true)
+  })
+})
+
+describe('files of one name with points far apart', () => {
+  const same = { name: 'Lich', file: 'export' }
+  const files = [40, 80, 118].map((points, at) =>
+    part(`f${points}`, { ...same, points, made: 1_000 * (3 - at) })
+  )
+
+  it('says nothing of versions, and uses each at the level its points tell', () => {
+    const laid = laidInEveryOrder(files)
+    expect(laid.map(({ id, used, beside, why }) => [id, used, beside, why])).toEqual([
+      ['f40', true, null, []],
+      ['f80', true, null, []],
+      ['f118', true, null, []]
+    ])
+    const levels = laid.map(({ level }) => level)
+    expect(levels[0]).toBe(1)
+    expect(levels[1]).toBeGreaterThan(25)
+    expect(levels[2]).toBeGreaterThan(levels[1]! + 20)
+    const { parts } = layOut(files, NONE)
+    expect(parts.slice(1)).toMatchObject([
+      { by: 'points', isSure: false, shared: 'Lich\nexport' },
+      { by: 'points', isSure: false }
+    ])
+  })
+
+  it('uses only the one the person says, until they want all again', () => {
+    const only = laidInEveryOrder(files, [pickOnly('f80')])
+    expect(only.filter(({ used }) => used)).toMatchObject([{ id: 'f80', why: ['person'] }])
+    expect(only.filter(({ beside }) => beside === 'same-name')).toHaveLength(2)
+    const all = laidInEveryOrder(files, [pickOnly('f80'), pickAll('Lich\nexport')])
+    expect(all.every(({ used }) => used)).toBe(true)
+  })
+
+  it('keeps the level the name says for the first of them, and the one the person gives', () => {
+    const acts = [60, 100].map((points) =>
+      part(`a${points}`, { name: 'Act 4', file: 'Act 4', points })
+    )
+    const [, first, second] = layOut([START, ...acts], NONE).parts
+    expect(first).toMatchObject({ id: 'a60', level: 45, isSure: true, used: true })
+    expect(second).toMatchObject({ id: 'a100', by: 'points', isSure: false, used: true })
+    expect(second!.level).toBeGreaterThan(45)
+    const said = layOut([START, ...acts], { said: { a100: 70 }, picked: [] }).parts[2]
+    expect(said).toMatchObject({ id: 'a100', level: 70, by: 'person', used: true })
+  })
+
+  it('still takes a phase that was downloaded again for a newer version', () => {
+    const again = part('again', { ...same, points: 84, made: 9_000 })
+    expect(laidInEveryOrder([...files.slice(0, 2), again]).slice(1)).toMatchObject([
+      { id: 'again', used: true, why: ['newest'] },
+      { id: 'f80', used: false, beside: 'version' }
+    ])
   })
 })
 

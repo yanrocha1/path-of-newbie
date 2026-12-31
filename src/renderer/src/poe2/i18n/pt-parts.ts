@@ -90,6 +90,11 @@ export const ptParts = {
   partsByPoints: 'Estimado pelos pontos da árvore',
   partsByPerson: 'Você escolheu',
   partsUnused: 'Outra opção para este nível',
+  partsSameName:
+    'Há arquivos com o mesmo nome e pontos bem diferentes. Podem ser fases do guia: confira o nível de cada um, ou use só um.',
+  partsSameNameLeft: 'Mesmo nome, com outros pontos',
+  partsUseOnly: 'Usar só esta',
+  partsUseAll: 'Usar todas',
   partsUseThis: 'Usar esta',
   partsOrderYes: 'Está certo',
   partsAdd: 'Trazer outra fase',

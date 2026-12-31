@@ -1,7 +1,8 @@
 import {
+  areAlike,
   differ,
   MOST_PARTS,
-  orderParts,
+  orderNamed,
   sameLevelParts,
   titleOfGuide,
   withOwnNames,
@@ -30,7 +31,8 @@ const isAgainOf = (old: PartFacts, came: PartFacts): boolean =>
     fileOf(old) === fileOf(came) &&
     !differ(old.guide, came.guide) &&
     !differ(old.className, came.className) &&
-    ((old.guide !== '' && old.guide === came.guide) || old.points === came.points))
+    ((old.guide !== '' && old.guide === came.guide && areAlike(old, came)) ||
+      old.points === came.points))
 
 /** Both say what they bring, and it is not the same. */
 const isOtherVersion = (old: PartFacts, came: PartFacts): boolean =>
@@ -118,7 +120,7 @@ function withNew(kept: readonly KeptInside[], came: readonly PartFacts[]): reado
     const isSaid = before || by === 'person' || (one.fileLevel ?? one.nameLevel) === null
     return level !== null && isSaid ? { ...one, fileLevel: level, nameLevel: null } : one
   })
-  return orderParts(withOwnNames(facts))
+  return orderNamed(withOwnNames(facts), (id) => stays.has(id))
     .map((part) => {
       const before = stays.get(part.id)
       if (before) {

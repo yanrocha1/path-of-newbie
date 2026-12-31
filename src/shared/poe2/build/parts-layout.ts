@@ -2,12 +2,12 @@ import {
   compareText,
   CHEAP,
   MOST_PARTS,
-  orderParts,
   sameLevelParts,
   withOwnNames,
   type OrderedPart,
   type PartFacts
 } from './build-parts'
+import { areAlike, orderNamed, withSharedNames, type NamedPhase, type Phase } from './same-name'
 
 /** What the person said of the files: the level of a phase, and which of two they want. */
 export type SaidOfParts = {
@@ -17,9 +17,9 @@ export type SaidOfParts = {
 /** A file as it waits, with the moment it came for who has no date. */
 export type WaitingPart = PartFacts & { readonly at?: number }
 
-/** What an unused file is beside the one in use: the same, another version of it, or another way of the
- *  same moment. */
-export type Beside = 'again' | 'version' | 'option'
+/** What an unused file is beside the one in use: the same, another version of it, another way of the
+ *  same moment, or one of the same name with other points, that the person left. */
+export type Beside = 'again' | 'version' | 'option' | 'same-name'
 /** Why this one is in use, and not those beside it. */
 export type WhyUsed = 'person' | 'newest' | 'same-date' | 'points' | 'cheap' | 'name'
 
@@ -32,6 +32,8 @@ export type LaidPart<T extends WaitingPart = WaitingPart> = OrderedPart<T> & {
   readonly why: readonly WhyUsed[]
   /** Of another ascendancy than most of them: perhaps of another guide. */
   readonly isOdd: boolean
+  /** The name other files have too, with other points: only the person knows if they are phases. */
+  readonly shared: string | null
 }
 export type Laid<T extends WaitingPart = WaitingPart> = {
   /** In the order they are played. */
@@ -96,9 +98,12 @@ export const isSameContent = (one: PartFacts, other: PartFacts): boolean =>
     : one.mark === other.mark
 
 /** One phase as its author left it on two days. Files with the guide's own name inside are told apart
- *  by the names of the files. */
+ *  by the names of the files, and with that name too, by points far from the other's. */
 const isVersionOf = (one: PartFacts, other: PartFacts): boolean =>
-  one.name === other.name && one.file === other.file && !differ(one.guide, other.guide)
+  one.name === other.name &&
+  one.file === other.file &&
+  !differ(one.guide, other.guide) &&
+  areAlike(one, other)
 
 const dateOf = ({ made, at }: WaitingPart): number => made ?? at ?? 0
 const byNewest = (a: WaitingPart, b: WaitingPart): number =>
@@ -108,11 +113,12 @@ const byNewest = (a: WaitingPart, b: WaitingPart): number =>
 function phasesOnce<T extends WaitingPart>(
   parts: readonly T[],
   picked: readonly string[]
-): readonly { readonly use: T; readonly rest: readonly T[] }[] {
+): readonly Phase<T>[] {
   const phases: T[][] = []
   for (const part of parts.toSorted(byNewest)) {
-    const phase = phases.find((all) =>
-      all.some((one) => isSameContent(one, part) || isVersionOf(one, part))
+    // Against the newest alone: from one to another, small changes would add up.
+    const phase = phases.find(
+      (all) => all.some((one) => isSameContent(one, part)) || isVersionOf(all[0]!, part)
     )
     if (phase) {
       phase.push(part)
@@ -168,13 +174,16 @@ export function layOut<T extends WaitingPart>(
   if (!own) {
     return { parts: [], others, apart: [], guides }
   }
-  const phases = isTied ? own.map((use) => ({ use, rest: [] })) : phasesOnce(own, picked)
+  const phases: readonly NamedPhase<T>[] = isTied
+    ? own.map((use) => ({ use, rest: [], left: [], shared: null }))
+    : withSharedNames(phasesOnce(own, picked), picked)
   const isSaid = (id: string): boolean => said[id] !== undefined
-  const ordered = orderParts(
+  const ordered = orderNamed(
     withSaid(
       phases.map(({ use }) => use),
       said
-    )
+    ),
+    isSaid
   ).map((part) => (isSaid(part.id) ? { ...part, by: 'person' as const, isSure: true } : part))
   const usedBy = new Map<string, string>()
   const why = new Map<string, WhyUsed[]>()
@@ -195,7 +204,7 @@ export function layOut<T extends WaitingPart>(
   const names = new Map(withOwnNames(ordered).map((one) => [one.id, one.name]))
   const ascendancy = most(own.map((one) => one.ascendancy))
   const laid = ordered.flatMap((part): LaidPart<T>[] => {
-    const { rest } = phases.find(({ use }) => use.id === part.id)!
+    const { rest, left, shared } = phases.find(({ use }) => use.id === part.id)!
     const older = rest.filter((one) => !isSameContent(one, part))
     const isUsed = !usedBy.has(part.id)
     if (older.length > 0 && isUsed) {
@@ -209,6 +218,9 @@ export function layOut<T extends WaitingPart>(
             : 'newest'
       )
     }
+    if (left.length > 0 && isUsed) {
+      because(part.id, 'person')
+    }
     const as = (one: OrderedPart<T>, beside: Beside | null): LaidPart<T> => ({
       ...one,
       name: names.get(part.id) ?? one.name,
@@ -216,7 +228,8 @@ export function layOut<T extends WaitingPart>(
       from: null,
       beside,
       why: beside === null ? (why.get(one.id) ?? []) : [],
-      isOdd: differ(one.ascendancy, ascendancy)
+      isOdd: differ(one.ascendancy, ascendancy),
+      shared
     })
     return [
       as(part, isUsed ? null : 'option'),
@@ -225,6 +238,9 @@ export function layOut<T extends WaitingPart>(
           { ...one, level: part.level, by: part.by, isSure: part.isSure },
           isSameContent(one, part) ? 'again' : 'version'
         )
+      ),
+      ...left.map((one) =>
+        as({ ...one, level: part.level, by: part.by, isSure: part.isSure }, 'same-name')
       )
     ]
   })
@@ -242,7 +258,9 @@ export function toJoin<T extends WaitingPart>(
   parts: readonly LaidPart<T>[]
 ): readonly LaidPart<T>[] {
   const once = parts.filter(({ beside }) => beside !== 'again')
-  return once.length > MOST_PARTS ? once.filter(({ beside }) => beside !== 'version') : once
+  return once.length > MOST_PARTS
+    ? once.filter(({ beside }) => beside !== 'version' && beside !== 'same-name')
+    : once
 }
 
 const plain = (name: string): string => name.toLowerCase().replace(/[^\p{L}\d]+/gu, '')

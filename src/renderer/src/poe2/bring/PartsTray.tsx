@@ -1,7 +1,9 @@
 import { useState } from 'react'
 import {
   layOut,
+  pickAll,
   pickOfGuide,
+  pickOnly,
   type LaidPart,
   type Poe2BroughtBuild,
   type WhyUsed
@@ -30,13 +32,20 @@ const WHY: Record<WhyUsed, TextKey> = {
 function Part(props: { part: TrayPart; to: number; isFixing: boolean }): React.JSX.Element {
   const { part, to, isFixing } = props
   const { id, name, file, level, className, ascendancy, isSure, beside, why, isOdd, used } = part
+  const { shared, points } = part
   const { t, moment } = useText()
   const date = moment(part.made ?? part.at)
   const who = [className, ascendancy].filter(Boolean).join(' \u00b7 ')
   const note = !used
     ? beside === 'version'
       ? t('partsVersion', { date })
-      : t(beside === 'again' ? 'partsAgain' : 'partsUnused')
+      : t(
+          beside === 'again'
+            ? 'partsAgain'
+            : beside === 'same-name'
+              ? 'partsSameNameLeft'
+              : 'partsUnused'
+        )
     : isOdd
       ? t('partsOdd')
       : isSure
@@ -51,7 +60,11 @@ function Part(props: { part: TrayPart; to: number; isFixing: boolean }): React.J
       )}
       <span>
         {name}
-        {who ? <small className="part-who">{who}</small> : null}
+        {who || shared ? (
+          <small className="part-who">
+            {[shared && t('bringPoints', { n: points }), who].filter(Boolean).join(' \u00b7 ')}
+          </small>
+        ) : null}
         {note ? <small>{note}</small> : null}
         {why.map((one) => (
           <small key={one} className="part-why">
@@ -59,12 +72,22 @@ function Part(props: { part: TrayPart; to: number; isFixing: boolean }): React.J
           </small>
         ))}
       </span>
-      {used ? (
+      {used && shared ? (
+        <Button
+          kind="word"
+          onClick={() => pickPart(why.includes('person') ? pickAll(shared) : pickOnly(id))}
+        >
+          {t(why.includes('person') ? 'partsUseAll' : 'partsUseOnly')}
+        </Button>
+      ) : used ? (
         file && file !== name ? (
           <small title={file}>{file}</small>
         ) : null
       ) : (
-        <Button kind="word" onClick={() => pickPart(id)}>
+        <Button
+          kind="word"
+          onClick={() => pickPart(shared && beside !== 'version' ? pickOnly(id) : id)}
+        >
           {t('partsUseThis')}
         </Button>
       )}
@@ -123,6 +146,9 @@ export function PartsTray(): React.JSX.Element | null {
             />
           ))}
         </div>
+      ) : null}
+      {inUse.some(({ shared, why }) => shared && !why.includes('person')) ? (
+        <p role="status">{t('partsSameName')}</p>
       ) : null}
       <ol>
         {ranges.flatMap(({ part, from, to, isTail }) =>

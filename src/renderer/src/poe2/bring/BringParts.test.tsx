@@ -202,7 +202,7 @@ it('never joins other classes or other guides by itself, and what came with no g
 
 it('goes back to the guide for the rest, and puts it in the build there is', async () => {
   useKeptBuilds.setState({ kept: [PARTLY] })
-  partsOf.mockResolvedValue([inside('Campaign One', 1), inside('Campaign Two', 25)])
+  partsOf.mockResolvedValue([inside('Campaign One', 1, { points: 22 }), inside('Campaign Two', 25)])
   act(moreParts)
   expect(useBring.getState().guide).toBe(`https://${GUIDE}`)
   // Brought again: its new file takes the place of the old one.
@@ -214,6 +214,37 @@ it('goes back to the guide for the rest, and puts it in the build there is', asy
     ['Campaign Two', 25, true],
     ['Early', 55, true]
   ])
+})
+
+it('puts all the files of one name in the build, each at its level, or only the one they say', async () => {
+  const same = [40, 80, 118].map((points) =>
+    facts(`f${points}`, { name: 'Lich', file: 'export', points })
+  )
+  await arrive(...same)
+  expect(screen.getByText(t('partsSameName'))).toBeTruthy()
+  expect(screen.queryByText(/versões/)).toBeNull()
+  for (const points of [40, 80, 118]) {
+    expect(screen.getByText(new RegExp(`^${t('bringPoints', { n: points })}`))).toBeTruthy()
+  }
+  fireEvent.click(screen.getAllByRole('button', { name: t('partsUseOnly') })[1]!)
+  expect(screen.getByRole('button', { name: t('partsUseOne') })).toBeTruthy()
+  await press(t('partsUseAll'))
+  await press(/^Usar com 3/)
+  expect(joinParts.mock.lastCall?.[0].parts).toMatchObject([
+    { id: 'f40', level: 1, used: true },
+    { id: 'f80', used: true },
+    { id: 'f118', used: true }
+  ])
+})
+
+it('does not take a file of the same name and far more points for a new version', () => {
+  const kept = [{ ...inside('old', 1, { name: 'Lich', file: 'export', points: 40 }), from: 'mine' }]
+  const draft = draftWith(kept, [facts('new', { name: 'Lich', file: 'export', points: 100 })])
+  expect(draft.map(({ id, used }) => [id, used])).toEqual([
+    ['old', true],
+    ['new', true]
+  ])
+  expect(draft[1]!.level).toBeGreaterThan(20)
 })
 
 it('asks before putting a file of an unknown guide in the build in use', async () => {
@@ -385,7 +416,7 @@ it('keeps the level the person gave to a phase that comes again', async () => {
   useKeptBuilds.setState({ kept: [PARTLY] })
   partsOf.mockResolvedValue([
     inside('Campaign One', 1),
-    { ...inside('Early', 41), by: 'person' },
+    { ...inside('Early', 41, { points: 88 }), by: 'person' },
     inside('Late', 90)
   ])
   act(moreParts)

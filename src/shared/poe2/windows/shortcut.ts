@@ -1,6 +1,9 @@
 import { parseKeybinding } from '../../keybindings/parser'
 
 export const DEFAULT_MINI_SHORTCUT = 'F8'
+/** A letter, also with Ctrl, Shift or Alt, may be a skill in the game. F8 takes its photo, F5 and F7 are of
+ *  this app, and F10 to F12 of Windows and of the full screen. */
+export const DEFAULT_PANEL_SHORTCUT = 'F6'
 
 export type ShortcutProblem =
   /** It would take a key away from every other program. */

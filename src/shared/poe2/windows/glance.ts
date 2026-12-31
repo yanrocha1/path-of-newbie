@@ -17,6 +17,7 @@ import {
   type ShownQuestion
 } from './question'
 import { fields, oneOf, words, wordsOrNull } from './fields'
+import type { PanelView } from './panel'
 import { readPlaying, type PlayingView } from './playing'
 import { readPlayingAct, type PlayingAct } from './playing-acts'
 import { AI_PROBLEMS, readOpacity, type AiProblem } from './windows-state'
@@ -122,6 +123,10 @@ export type GlanceView = {
   copied: CopiedItemCard | null
   /** The same one after its card was closed. `playing.copied` says whether it still stands. */
   lastCopied: CopiedItemCard | null
+  /** Only over the game: where the card is in the window, while the panel shares it. */
+  cardAt?: { x: number; y: number; width: number; height: number } | null
+  /** Only over the game, while the person has it open. */
+  panel?: PanelView | null
   /** The second screen shows the conversation beside the panel. */
   secondChat: boolean
 }

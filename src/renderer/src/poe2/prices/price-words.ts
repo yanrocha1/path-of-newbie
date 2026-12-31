@@ -72,7 +72,7 @@ export type PriceWords = {
 
 const isSameDay = (one: Date, other: Date): boolean => one.toDateString() === other.toDateString()
 
-function whenOf(at: number, { l }: Poe2Texts, now: number): string {
+export function whenOf(at: number, { l }: Poe2Texts, now = Date.now()): string {
   const read = new Date(at)
   const locale = l({ pt: 'pt-BR', en: 'en-US' })
   const time = { hour: hourDigits(locale), minute: '2-digit' } as const

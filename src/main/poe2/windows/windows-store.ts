@@ -9,6 +9,11 @@ import {
   type MiniSettings,
   type OverSettings
 } from '../../../shared/poe2/windows/windows-state'
+import {
+  DEFAULT_PANEL,
+  readPanelSettings,
+  type PanelSettings
+} from '../../../shared/poe2/windows/panel'
 import { putInPlace, readText } from '../saved-data/held-files'
 import type { WindowRect } from '../../window/presentation/window-bounds-validation'
 
@@ -22,6 +27,7 @@ export type SavedWindows = {
   /** The conversation beside the panel, on the second screen. */
   secondChat: boolean
   over: OverSettings
+  panel: PanelSettings
   /** When the app last said that the game hides the answer. */
   hiddenToldAt: number | null
   language: 'pt' | 'en'
@@ -34,6 +40,7 @@ let saved: SavedWindows = {
   secondMaximized: false,
   secondChat: false,
   over: DEFAULT_OVER,
+  panel: DEFAULT_PANEL,
   hiddenToldAt: null,
   language: 'pt'
 }
@@ -59,6 +66,7 @@ async function read(): Promise<void> {
       secondMaximized: raw.secondMaximized === true,
       secondChat: raw.secondChat === true,
       over: readOverSettings(raw.over),
+      panel: readPanelSettings(raw.panel),
       hiddenToldAt: Number.isFinite(raw.hiddenToldAt) ? Number(raw.hiddenToldAt) : null,
       language: raw.language === 'en' ? 'en' : 'pt'
     }

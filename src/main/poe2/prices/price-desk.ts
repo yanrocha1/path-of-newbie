@@ -102,6 +102,8 @@ export function createPriceDesk(outside: {
       clearTimeout(timer)
       stop.abort()
     },
+    /** What is known already; the file is not looked for. */
+    now: prices,
     async get(): Promise<Prices> {
       await ready
       return prices()

@@ -295,7 +295,7 @@ export function registerPoe2CopiedItem(
   })
 
   registerAdjusting(desk, ready, () => (site.mayAsk() ? values : null))
-  registerLastValues(lastValues, ready)
+  registerLastValues(lastValues, ready, { copies: () => on, site: values && site, card: desk.card })
 
   // The small window only says what was pressed; the app's own window writes and opens.
   onCopiedItemAct((act) => {

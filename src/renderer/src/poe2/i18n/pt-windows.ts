@@ -103,5 +103,36 @@ export const ptWindows = {
   overWhereText: 'O cartão não cobre o cursor.',
   overByItem: 'Perto do item',
   overInCorner: 'Num canto da tela',
-  overGoesIn: 'Lugar: {place}'
+  overGoesIn: 'Lugar: {place}',
+
+  panelOn: 'Painel por cima do jogo',
+  panelOnText:
+    'Aperte {keys} no jogo para abrir ou fechar. Ele só mostra: mouse e teclado continuam no jogo, e nada é buscado no site de trocas.',
+  panelShortcut: 'Atalho do painel',
+  panelShortcutText:
+    'Só vale com o jogo na frente. Nos outros programas, {keys} continua fazendo o de sempre.',
+  panelWhere: 'Canto do painel',
+  panelWhereText: 'Em todos, vida, mana e minimapa ficam à vista.',
+  panelLeftTop: 'Em cima, à esquerda',
+  panelRightTop: 'À direita, sob o minimapa',
+  panelLeftBottom: 'À esquerda, sobre a vida',
+  panelRightBottom: 'À direita, sobre a mana',
+  winShortcutOfPanel: '{keys} já abre o painel por cima do jogo. Escolha outra.',
+  winShortcutOfMini: '{keys} já é da janelinha sobre o jogo. Escolha outra.',
+  winShortcutOfApp: 'O app já usa {keys} para outra coisa. Escolha outra.',
+  panelCopy: 'Copie um item no jogo com Ctrl+C.',
+  panelCopyOff: 'Ligue “Avaliar itens copiados” em Ajustes.',
+  panelNoValue: 'Ainda não sei o valor deste item.',
+  panelValueOff: 'Preço não buscado. A busca está desligada em Ajustes.',
+  panelValueUntold: 'Preço não buscado. Abra o app para ler o aviso do preço.',
+  panelNotAdjusted: 'valor do app, sem o seu ajuste',
+  panelShortcutPhoto: 'No jogo, {keys} tira foto da tela. Escolha outra.',
+  panelRates: 'Cotação: {when} · 1 Divine ≈ {chaos} Chaos',
+  panelNoRates: 'Sem cotação recente de Divine e Chaos.',
+  panelBefore: 'Copiados antes',
+  panelDearest: 'do mais caro ao mais barato',
+  panelNext: 'Próximo ponto da árvore',
+  panelNoBuild: 'Traga sua build no app para ver o próximo ponto.',
+  panelSayInApp: 'Responda no app, na aba Jogando.',
+  panelCloses: '{keys} fecha'
 }

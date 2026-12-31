@@ -1,0 +1,132 @@
+/* The panel the person opens over the game: one leather, as the card. */
+.poe2.over-view {
+  position: relative;
+}
+.poe2 :is(.over-card, .over-panel-place) {
+  position: absolute;
+}
+.poe2 .over-panel.copied-item {
+  box-sizing: border-box;
+  width: 400px;
+  padding: var(--poe2-space-1) var(--poe2-space-3) var(--poe2-space-2);
+}
+.poe2 .over-panel > div {
+  flex: none;
+  padding-block: var(--poe2-space-2);
+}
+.poe2 .over-panel > div + div {
+  border-top: 1px solid var(--poe2-line);
+}
+.poe2 .over-panel :is(p, h1, h2, ul) {
+  margin: 0;
+}
+.poe2 .over-panel header {
+  display: flex;
+  align-items: center;
+  gap: var(--poe2-space-2);
+}
+.poe2 .over-panel header > .panel-quiet {
+  align-self: flex-start;
+}
+.poe2 .over-panel .panel-value {
+  display: flex;
+  flex-direction: column;
+  padding: var(--poe2-space-1) 0 0;
+}
+.poe2 .over-panel .panel-quiet {
+  color: var(--poe2-quiet);
+  font: var(--poe2-letter-1);
+}
+.poe2 .over-panel .panel-say {
+  color: var(--poe2-muted);
+}
+.poe2 .over-panel .panel-coins {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+.poe2 .over-panel .panel-coins p {
+  color: var(--poe2-muted);
+}
+.poe2 .over-panel .panel-coins p + p {
+  padding-left: var(--poe2-space-3);
+  border-left: 1px solid var(--poe2-line);
+}
+.poe2 .over-panel .panel-coins b {
+  display: block;
+  color: var(--poe2-text);
+  font: var(--poe2-title-1);
+}
+.poe2 .over-panel .panel-coins small {
+  color: var(--poe2-muted);
+  font: var(--poe2-letter-2);
+}
+.poe2 .over-panel .panel-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+.poe2 .over-panel .panel-head b {
+  font: var(--poe2-title-1);
+}
+.poe2 .over-panel ul {
+  padding: 0;
+  list-style: none;
+}
+.poe2 .over-panel li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--poe2-space-2);
+  padding-block: var(--poe2-space-0);
+}
+.poe2 .over-panel li + li {
+  border-top: 1px solid var(--poe2-line);
+}
+.poe2 .over-panel li .copied-image {
+  width: calc(var(--poe2-unit) * 2.25);
+  height: calc(var(--poe2-unit) * 2.25);
+}
+.poe2 .over-panel li > span {
+  min-width: 0;
+}
+.poe2 .over-panel li b {
+  display: block;
+}
+.poe2 .over-panel li b,
+.poe2 .over-panel h1 {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.poe2 .over-panel li > span:last-child {
+  text-align: right;
+}
+.poe2 .over-panel li small {
+  display: block;
+  color: var(--poe2-quiet);
+  font: var(--poe2-letter-1);
+}
+.poe2 .over-panel li small[data-weak] {
+  color: var(--poe2-warning);
+}
+.poe2 .over-panel h1 {
+  font: var(--poe2-title-2);
+  letter-spacing: var(--poe2-title-tight);
+}
+.poe2 .over-panel h2 {
+  font: var(--poe2-title-1);
+}
+.poe2 .over-panel .panel-line {
+  display: -webkit-box;
+  overflow: hidden;
+  color: var(--poe2-muted);
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.poe2 .over-panel .panel-line[data-doubt] {
+  color: var(--poe2-warning);
+}
+.poe2 .over-panel .panel-closes {
+  flex: none;
+  text-align: right;
+}

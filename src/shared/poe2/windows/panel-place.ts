@@ -14,7 +14,7 @@ export const MOST_ROWS = 3
 const LEAST_WITH_A_ROW = 0.9
 
 /** What the game keeps for itself at a height of 1080; it grows with the height, also on a wide screen. */
-const GAME = { height: 1080, orbs: 236, map: 328, effects: 64, side: 24 }
+export const GAME = { height: 1080, orbs: 236, map: 328, effects: 64, side: 24 }
 /** Between the panel and the card. */
 const APART = 12
 

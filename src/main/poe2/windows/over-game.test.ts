@@ -3,6 +3,7 @@ import type { CopiedItemCard } from '../../../shared/poe2/copied-item'
 import { OVER_SIZE } from '../../../shared/poe2/windows/over-place'
 import type { OverSettings } from '../../../shared/poe2/windows/windows-state'
 import type { WindowRect } from '../../window/presentation/window-bounds-validation'
+import { createOneAtATime } from './one-at-a-time'
 import { createOverGame } from './over-game'
 
 const GAME = 77
@@ -21,6 +22,7 @@ let gamePlace: WindowRect | null
 /** What the person saw, in order: an item's name, or null for an empty window. */
 let told: (string | null)[]
 let panelChanges: number
+let onlyOne: ReturnType<typeof createOneAtATime>
 let opened: ReturnType<typeof pretendWindow>[]
 let over: ReturnType<typeof createOverGame>
 
@@ -83,6 +85,7 @@ beforeEach(() => {
   told = []
   opened = []
   panelChanges = 0
+  onlyOne = createOneAtATime()
   over = createOverGame({
     open: (place) => {
       opened.push(pretendWindow(place))
@@ -99,6 +102,7 @@ beforeEach(() => {
     tellHidden: (isHidden) => void hidden.push(isHidden),
     tell: () => void told.push(over.card()?.id ?? null),
     panelChanged: () => void (panelChanges += 1),
+    panelBegins: onlyOne.add(() => over.panel.hide()),
     mayShow: () => true
   })
 })
@@ -403,6 +407,19 @@ it('makes room for the panel when the card came first', async () => {
   await press()
   expect(over.card()?.id).toBe('one')
   expect(isApart()).toBe(true)
+})
+
+it('never stays with another one the person opens over the game, also when both are still opening', async () => {
+  let isOtherOpen = true
+  const otherBegins = onlyOne.add(() => (isOtherOpen = false))
+  await press()
+  expect([isOtherOpen, over.panel.place() !== null]).toEqual([false, true])
+  otherBegins()
+  expect(over.panel.place()).toBeNull()
+  const opening = press()
+  otherBegins()
+  await opening
+  expect(over.panel.place()).toBeNull()
 })
 
 it('leaves nothing on the screen when its page breaks or the app closes', async () => {

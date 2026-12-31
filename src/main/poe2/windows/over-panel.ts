@@ -5,9 +5,7 @@ import type { PanelCorner } from '../../../shared/poe2/windows/panel'
 import type { WindowRect } from '../../window/presentation/window-bounds-validation'
 import type { GameWindow } from './game-window'
 import type { OverHost } from './over-host'
-
-/** Only while it is open. */
-const LOOK_MS = 250
+import { whileInFront } from './while-in-front'
 
 export function createOverPanel(outside: {
   readonly host: OverHost
@@ -16,18 +14,20 @@ export function createOverPanel(outside: {
   readonly areasOf: (game: WindowRect | null) => { game: WindowRect; card: WindowRect }
   readonly corner: () => PanelCorner
   readonly tellHidden: (isHidden: boolean) => void
+  /** It was asked for: what else is open over the game closes. */
+  readonly begins: () => void
   /** It opened or closed. */
   readonly changed: () => void
 }) {
   const { host, game } = outside
   let place: PanelPlace | null = null
   let areas: ReturnType<typeof outside.areasOf> | null = null
-  let looking: NodeJS.Timeout | undefined
+  let stopLooking = (): void => {}
   /** Pressed again before the game was found: the last press counts. */
   let asked = 0
 
   function closed(): void {
-    clearInterval(looking)
+    stopLooking()
     asked += 1
     if (place) {
       place = null
@@ -44,6 +44,7 @@ export function createOverPanel(outside: {
   }
 
   async function open(): Promise<void> {
+    outside.begins()
     asked += 1
     const mine = asked
     const found = await game.find().catch(() => null)
@@ -59,12 +60,8 @@ export function createOverPanel(outside: {
       return
     }
     host.show('panel', place.part)
-    clearInterval(looking)
-    looking = setInterval(() => {
-      if (!game.isFront(found.window)) {
-        hide()
-      }
-    }, LOOK_MS)
+    stopLooking()
+    stopLooking = whileInFront(() => game.isFront(found.window), hide)
   }
 
   return {

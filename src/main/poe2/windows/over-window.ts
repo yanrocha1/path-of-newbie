@@ -12,6 +12,7 @@ import { createGlanceWindow } from './glance-window'
 import { createOverGame } from './over-game'
 import { panelSources } from './panel-sources'
 import { sendView } from './tell-windows'
+import { wholeSearch } from './whole-search'
 import { savedWindows, saveWindows } from './windows-store'
 
 const DAY_MS = 24 * 3_600_000
@@ -48,6 +49,8 @@ export function overTheGame(outside: {
   readonly isOtherOpen: () => boolean
   /** The app has something else to say of it. */
   readonly tellApp: () => void
+  /** The keys that work are others: the whole search opened or closed. */
+  readonly followShortcut: () => void
 }) {
   let isHidden = false
   /** The app told how the build is while some window was there to hear it: older news may be of another. */
@@ -117,7 +120,8 @@ export function overTheGame(outside: {
       )
     },
     settings: () => savedWindows().over,
-    isMiniOpen: outside.isMiniOpen,
+    // The whole search has the place of the card too.
+    isMiniOpen: () => outside.isMiniOpen() || whole.isOpen(),
     tellHidden,
     tell: (window) => sendView(window, view),
     mayShow: () => !isWindowlessLaunch(),
@@ -128,19 +132,38 @@ export function overTheGame(outside: {
       outside.tellApp()
     }
   })
+  const whole = wholeSearch({
+    view: outside.view,
+    tellHidden,
+    changed: () => {
+      if (whole.isOpen()) {
+        over.hide()
+        over.panel.hide()
+      }
+      outside.followShortcut()
+    }
+  })
   panelSources.onChanged(over.panel.tell)
   return {
     ...over,
+    whole,
+    close(): void {
+      over.close()
+      whole.close()
+    },
     show(card: CopiedItemCard | null): void {
-      over.show(card)
+      over.show(card?.whole ? null : card)
       over.panel.tell()
+      whole.show(card)
     },
     panel: {
       ...over.panel,
-      press: () =>
+      press(): void {
+        whole.close()
         void over.panel
           .toggle()
-          .catch((error: unknown) => console.error('[poe2] the panel did not open', error)),
+          .catch((error: unknown) => console.error('[poe2] the panel did not open', error))
+      },
       /** The app said how the build is; it may come after the panel closed. */
       fed(): void {
         isFed = over.panel.place() !== null || outside.isOtherOpen()
@@ -152,6 +175,7 @@ export function overTheGame(outside: {
     state: () => ({
       over: savedWindows().over,
       overHidden: isHidden,
+      whole: savedWindows().whole,
       panel: savedWindows().panel,
       panelShown: over.panel.place() !== null
     }),
@@ -167,10 +191,12 @@ export function overTheGame(outside: {
             | 'panel'
             | 'panelShortcut'
             | 'panelCorner'
+            | 'copyOpens'
+            | 'wholeShortcut'
         }
       >
     ): void {
-      const { over: now, panel, language } = savedWindows()
+      const { over: now, panel, whole, language } = savedWindows()
       if (change.name === 'overHidden') {
         isHidden = change.value
         return
@@ -197,6 +223,14 @@ export function overTheGame(outside: {
       if (change.name === 'panelCorner') {
         saveWindows({ panel: { ...panel, corner: change.value } })
         over.panel.moved()
+        return
+      }
+      if (change.name === 'copyOpens') {
+        saveWindows({ whole: { ...whole, opens: change.value } })
+        return
+      }
+      if (change.name === 'wholeShortcut') {
+        saveWindows({ whole: { ...whole, shortcut: change.value } })
         return
       }
       if (change.name === 'overPlace') {

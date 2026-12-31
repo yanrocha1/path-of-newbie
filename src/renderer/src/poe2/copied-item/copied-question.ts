@@ -58,10 +58,13 @@ function chosenLines({ adjusted }: CopiedItemCard, texts: Poe2Texts): string {
     ? ''
     : [
         `\n\n${texts.t('adjustQuestionLines')}\n`,
-        ...chose.map(
-          (one) =>
-            `- ${nameOfLine(one, texts)}${one.min === null ? '' : ` (≥ ${writeNumber(one.min, texts)})`}`
-        )
+        ...chose.map((one) => {
+          const asked = [
+            one.min === null ? null : `≥ ${writeNumber(one.min, texts)}`,
+            one.max === undefined ? null : `≤ ${writeNumber(one.max, texts)}`
+          ].filter(Boolean)
+          return `- ${nameOfLine(one, texts)}${asked.length === 0 ? '' : ` (${asked.join(', ')})`}`
+        })
       ].join('\n')
 }
 

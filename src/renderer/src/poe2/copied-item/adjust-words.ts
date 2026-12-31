@@ -30,7 +30,11 @@ export function aboutLine(line: AdjustLine, { t }: Poe2Texts): string | null {
     return t(isUnread ? 'adjustUnread' : 'adjustCannot')
   }
   if (number) {
-    return WITH_QUALITY.has(number) ? t('adjustQuality') : null
+    return WITH_QUALITY.has(number)
+      ? t('adjustQuality')
+      : number === 'resistance'
+        ? t('adjustSum')
+        : null
   }
   const said = [
     within ? t('adjustWithin', { what: t(NUMBERS[within]) }) : null,

@@ -25,6 +25,8 @@ const card: CopiedItemCard = {
     lacks: []
   }
 }
+const least = (): HTMLInputElement =>
+  screen.getByRole<HTMLInputElement>('textbox', { name: /^Mínimo/ })
 const life = { key: 'life', says: ['+80 de Vida'], value: 80, min: 68, counted: true }
 
 it('keeps what the person typed when another width of the window draws the card elsewhere', async () => {
@@ -35,15 +37,16 @@ it('keeps what the person typed when another width of the window draws the card 
         texts={texts}
         linesOf={async () => [life]}
         onSearch={() => {}}
+        onOpenSite={() => {}}
         onBack={async () => {}}
       />
     </article>
   )
   const { rerender } = render(at('wide'))
   await act(async () => fireEvent.click(screen.getByRole('button', { name: texts.t('adjust') })))
-  fireEvent.change(screen.getByRole('textbox'), { target: { value: '75' } })
+  fireEvent.change(least(), { target: { value: '75' } })
   rerender(at('narrow'))
-  expect(screen.getByRole<HTMLInputElement>('textbox').value).toBe('75')
+  expect(least().value).toBe('75')
   // Closed by the person, the card begins again as the app says.
   rerender(<p />)
   rerender(at('wide'))

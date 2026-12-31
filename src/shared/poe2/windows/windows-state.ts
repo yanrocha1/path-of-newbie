@@ -3,6 +3,7 @@ import type { SentQuestion } from './question'
 import type { PlayingAct } from './playing-acts'
 import { readCorner, type PanelCorner, type PanelSettings } from './panel'
 import { DEFAULT_MINI_SHORTCUT, readShortcut } from './shortcut'
+import { COPY_OPENS, type CopyOpens, type WholeSettings } from './whole'
 
 /** Between the app's own window and the two small ones it opens: the second screen and the mini
  *  window that stays over the game. */
@@ -79,6 +80,9 @@ export type Poe2WindowsState = {
   panelShown: boolean
   /** Who has the panel's shortcut, when it is not the panel. */
   panelKeyOf: 'mini' | 'other' | null
+  whole: WholeSettings
+  /** The same, of the whole search. */
+  wholeKeyOf: 'mini' | 'panel' | 'other' | null
   miniShown: boolean
   secondOpen: boolean
   /** Another program already has the shortcut. */
@@ -113,6 +117,9 @@ export type Poe2WindowsChange =
   | { name: 'panel'; value: boolean }
   | { name: 'panelShortcut'; value: string }
   | { name: 'panelCorner'; value: PanelCorner }
+  /** What a copy in the game opens. */
+  | { name: 'copyOpens'; value: CopyOpens }
+  | { name: 'wholeShortcut'; value: string }
   /** The person has read that the game hides the answer. */
   | { name: 'overHidden'; value: false }
   /** The app's, for the window that shows without the app having told it anything else. */
@@ -149,7 +156,10 @@ export function readWindowsChange(raw: unknown): Poe2WindowsChange {
   if (name === 'overHidden' && value === false) {
     return { name, value }
   }
-  if ((name === 'shortcut' || name === 'panelShortcut') && typeof value === 'string') {
+  if (
+    (name === 'shortcut' || name === 'panelShortcut' || name === 'wholeShortcut') &&
+    typeof value === 'string'
+  ) {
     const read = readShortcut(value)
     if (read.ok) {
       return { name, value: read.accelerator }
@@ -168,6 +178,10 @@ export function readWindowsChange(raw: unknown): Poe2WindowsChange {
   const corner = name === 'panelCorner' ? readCorner(value) : undefined
   if (corner) {
     return { name: 'panelCorner', value: corner }
+  }
+  const opens = name === 'copyOpens' ? COPY_OPENS.find((one) => one === value) : undefined
+  if (opens) {
+    return { name: 'copyOpens', value: opens }
   }
   if (name === 'language' && (value === 'pt' || value === 'en')) {
     return { name, value }

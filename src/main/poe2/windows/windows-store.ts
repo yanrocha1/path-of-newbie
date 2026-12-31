@@ -14,6 +14,11 @@ import {
   readPanelSettings,
   type PanelSettings
 } from '../../../shared/poe2/windows/panel'
+import {
+  DEFAULT_WHOLE,
+  readWholeSettings,
+  type WholeSettings
+} from '../../../shared/poe2/windows/whole'
 import { putInPlace, readText } from '../saved-data/held-files'
 import type { WindowRect } from '../../window/presentation/window-bounds-validation'
 
@@ -28,6 +33,7 @@ export type SavedWindows = {
   secondChat: boolean
   over: OverSettings
   panel: PanelSettings
+  whole: WholeSettings
   /** When the app last said that the game hides the answer. */
   hiddenToldAt: number | null
   language: 'pt' | 'en'
@@ -41,6 +47,7 @@ let saved: SavedWindows = {
   secondChat: false,
   over: DEFAULT_OVER,
   panel: DEFAULT_PANEL,
+  whole: DEFAULT_WHOLE,
   hiddenToldAt: null,
   language: 'pt'
 }
@@ -67,6 +74,7 @@ async function read(): Promise<void> {
       secondChat: raw.secondChat === true,
       over: readOverSettings(raw.over),
       panel: readPanelSettings(raw.panel),
+      whole: readWholeSettings(raw.whole),
       hiddenToldAt: Number.isFinite(raw.hiddenToldAt) ? Number(raw.hiddenToldAt) : null,
       language: raw.language === 'en' ? 'en' : 'pt'
     }

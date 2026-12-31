@@ -18,6 +18,8 @@ export type Listed = {
   readonly seller?: string | null
   /** In ms. */
   readonly listedAt?: number | null
+  /** Absent when the site did not say. */
+  readonly itemLevel?: number
   /** What it gives, to compare with the item. Absent when the site did not say. */
   readonly gives?: AdValues
   /** Which search found it, when more than one was made. */

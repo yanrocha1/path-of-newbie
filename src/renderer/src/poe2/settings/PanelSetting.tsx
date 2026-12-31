@@ -17,7 +17,7 @@ const CORNERS: Record<PanelCorner, TextKey> = {
 }
 
 /** The game's own key for a screenshot, which the panel would take from it. */
-const PHOTO_OF_GAME = 'F8'
+export const PHOTO_OF_GAME = 'F8'
 
 /** The panel over the game, that only its shortcut opens. */
 export function PanelSetting(): React.JSX.Element | null {
@@ -28,7 +28,7 @@ export function PanelSetting(): React.JSX.Element | null {
   if (!state) {
     return null
   }
-  const { mini, panel, panelKeyOf } = state
+  const { mini, panel, whole, panelKeyOf } = state
   const change = (next: Poe2WindowsChange): void =>
     void changeWindows(next).then((changed) => setFailed(!changed))
   const said =
@@ -59,11 +59,13 @@ export function PanelSetting(): React.JSX.Element | null {
               usedBy={(keys) =>
                 mini.on && keys === mini.shortcut
                   ? 'winShortcutOfMini'
-                  : keys === PHOTO_OF_GAME
-                    ? 'panelShortcutPhoto'
-                    : isShortcutOfApp(keys)
-                      ? 'winShortcutOfApp'
-                      : null
+                  : keys === whole.shortcut
+                    ? 'winShortcutOfWhole'
+                    : keys === PHOTO_OF_GAME
+                      ? 'panelShortcutPhoto'
+                      : isShortcutOfApp(keys)
+                        ? 'winShortcutOfApp'
+                        : null
               }
               onProblem={(text, keys) => setProblem(text && { text, ...(keys && { keys }) })}
             />

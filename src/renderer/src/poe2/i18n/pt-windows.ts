@@ -105,6 +105,23 @@ export const ptWindows = {
   overInCorner: 'Num canto da tela',
   overGoesIn: 'Lugar: {place}',
 
+  wholeOpens: 'O que o Ctrl+C abre no jogo',
+  wholeOpensText:
+    'O cartão mostra o valor e some sozinho. A busca completa procura o item com todas as linhas e mostra o que está à venda.',
+  wholeCard: 'Cartão simples',
+  wholeWhole: 'Busca completa',
+  wholeShortcut: 'Atalho da busca completa',
+  wholeShortcutText: 'Abre a busca completa do último item copiado. Só vale com o jogo na frente.',
+  winShortcutOfWhole: '{keys} já abre a busca completa. Escolha outra.',
+  wholeTitle: 'Busca completa',
+  wholeCopy: 'Copie no jogo, com Ctrl+C, um item com linhas para buscar.',
+  wholeBound: 'Este item não dá para vender.',
+  wholeNoLines: 'Este item não tem linhas para buscar.',
+  wholeOff: 'A busca no site está desligada em Ajustes.',
+  wholeUntold: 'Abra o app para ler o aviso do preço. Depois disso, a busca funciona aqui.',
+  wholeCloses: 'Fechar (Esc ou {keys})',
+  panelOnlyWhole: 'O preço está na busca completa.',
+
   panelOn: 'Painel por cima do jogo',
   panelOnText:
     'Aperte {keys} no jogo para abrir ou fechar. Ele só mostra: mouse e teclado continuam no jogo, e nada é buscado no site de trocas.',

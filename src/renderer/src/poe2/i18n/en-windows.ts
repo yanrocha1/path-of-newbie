@@ -108,6 +108,24 @@ export const enWindows: Record<keyof typeof ptWindows, string> = {
   overInCorner: 'In a corner of the screen',
   overGoesIn: 'Place: {place}',
 
+  wholeOpens: 'What Ctrl+C opens in the game',
+  wholeOpensText:
+    'The card shows the value and leaves by itself. The whole search looks for the item with all its lines and shows what is for sale.',
+  wholeCard: 'Simple card',
+  wholeWhole: 'Whole search',
+  wholeShortcut: 'Whole search shortcut',
+  wholeShortcutText:
+    'Opens the whole search of the item copied last. It only works with the game in front.',
+  winShortcutOfWhole: '{keys} already opens the whole search. Choose another.',
+  wholeTitle: 'Whole search',
+  wholeCopy: 'In the game, copy with Ctrl+C an item with lines to search for.',
+  wholeBound: 'This item cannot be sold.',
+  wholeNoLines: 'This item has no lines to search for.',
+  wholeOff: 'The search on the site is off in Settings.',
+  wholeUntold: 'Open the app to read the price notice. After that, the search works here.',
+  wholeCloses: 'Close (Esc or {keys})',
+  panelOnlyWhole: 'The price is in the whole search.',
+
   panelOn: 'Panel over the game',
   panelOnText:
     'Press {keys} in the game to open or close it. It only shows: the mouse and the keyboard stay in the game, and nothing is searched on the trade site.',

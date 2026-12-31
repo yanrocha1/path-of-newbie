@@ -27,7 +27,12 @@ vi.mock('../../ipc/ui', () => ({
   sendToTrustedUIRenderer: () => {}
 }))
 vi.mock('../windows/glance-window', () => ({ showApp: () => {} }))
-vi.mock('../windows/poe2-windows', () => ({ showCopiedItem: () => {}, onCopiedItemAct: () => {} }))
+vi.mock('../windows/poe2-windows', () => ({
+  showCopiedItem: () => {},
+  onCopiedItemAct: () => {},
+  feedWholeSearch: () => {},
+  copyOpensWhole: () => false
+}))
 
 let folder = ''
 afterEach(() => rm(folder, { recursive: true, force: true, maxRetries: 5 }))

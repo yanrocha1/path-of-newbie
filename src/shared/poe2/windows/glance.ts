@@ -1,6 +1,7 @@
 import type { Poe2TreeVersion } from '../build/build-types'
 import type { CopiedItemCard } from '../copied-item'
 import { OWN_SLOTS, type OwnSlot } from '../live'
+import type { AdjustChoice } from '../trade/adjust-lines'
 import type { Poe2CompactTree } from '../tree'
 import type { PicturesDoor } from '../game-pictures'
 import { isAgentFace, type AgentFaceId } from '../player'
@@ -20,6 +21,7 @@ import { fields, oneOf, words, wordsOrNull } from './fields'
 import type { PanelView } from './panel'
 import { readPlaying, type PlayingView } from './playing'
 import { readPlayingAct, type PlayingAct } from './playing-acts'
+import { readChoice, type WholeView } from './whole'
 import { AI_PROBLEMS, readOpacity, type AiProblem } from './windows-state'
 
 export type GlanceChat = {
@@ -127,6 +129,8 @@ export type GlanceView = {
   cardAt?: { x: number; y: number; width: number; height: number } | null
   /** Only over the game, while the person has it open. */
   panel?: PanelView | null
+  /** Only of the whole search over the game. */
+  whole?: WholeView | null
   /** The second screen shows the conversation beside the panel. */
   secondChat: boolean
 }
@@ -151,12 +155,14 @@ export type GlanceAct =
   /** Shows, in the app, the conversation this question was written in. */
   | { name: 'open-origin'; id: string }
   | { name: 'second-chat'; value: boolean }
+  /** The person's press, with the lines they left marked. */
+  | { name: 'whole-search'; id: string; choice: readonly AdjustChoice[] }
   | CopiedItemAct
   | PlayingAct
 
 /** Rebuilds the request; there is nothing here that could reach another program. */
 export function readGlanceAct(raw: unknown): GlanceAct {
-  const { name, value, id, text, slot } = fields(raw, 'request')
+  const { name, value, id, text, slot, choice } = fields(raw, 'request')
   const onPanel = readPlayingAct(raw)
   if (onPanel) {
     return onPanel
@@ -178,6 +184,10 @@ export function readGlanceAct(raw: unknown): GlanceAct {
   const onItem = oneOf(['item-dismiss', 'item-ask', 'item-search'], name)
   if (onItem) {
     return { name: onItem, id: readId(id) }
+  }
+  const chosen = name === 'whole-search' ? readChoice(choice) : null
+  if (chosen) {
+    return { name: 'whole-search', id: readId(id), choice: chosen }
   }
   if (name === 'arrived' || name === 'ask-again' || name === 'open-origin') {
     return { name, id: readId(id) }

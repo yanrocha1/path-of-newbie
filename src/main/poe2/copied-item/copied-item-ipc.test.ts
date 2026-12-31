@@ -49,9 +49,9 @@ vi.mock('../../ipc/ui', () => ({
 vi.mock('../windows/glance-window', () => ({ showApp: mocks.showApp }))
 vi.mock('../windows/poe2-windows', () => ({
   showCopiedItem: mocks.toMini,
-  onCopiedItemAct: (act: (act: unknown) => void) => {
-    mocks.press = act
-  }
+  feedWholeSearch: () => {},
+  copyOpensWhole: () => false,
+  onCopiedItemAct: (act: (act: unknown) => void) => void (mocks.press = act)
 }))
 
 const item = (name: string): string =>

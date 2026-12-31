@@ -1,5 +1,6 @@
 export * from './adjust-lines'
 export * from './adjust-search'
+export * from './adjusted-ads'
 export * from './item-search'
 export * from './similar-search'
 export * from './trade-link'

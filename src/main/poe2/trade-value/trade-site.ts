@@ -170,7 +170,7 @@ function readListed(raw: unknown): readonly Listed[] | null {
   return result.slice(0, MOST_READ).flatMap((one) => {
     const listing = record(record(one).listing)
     const { amount, currency } = record(listing.price)
-    const { lines = [], totals = {} } = readTradeAd(one) ?? {}
+    const { lines = [], totals = {}, itemLevel } = readTradeAd(one) ?? {}
     const header = onlyHeader(totals)
     const at = typeof listing.indexed === 'string' ? Date.parse(listing.indexed) : Number.NaN
     return typeof amount === 'number' &&
@@ -186,6 +186,7 @@ function readListed(raw: unknown): readonly Listed[] | null {
             instant: typeof listing.fee === 'number' || typeof listing.hideout_token === 'string',
             seller: markOf(record(listing.account).name),
             listedAt: Number.isFinite(at) ? at : null,
+            ...(itemLevel && { itemLevel }),
             ...(lines.length + Object.keys(header).length > 0 && {
               gives: adValues(lines, { ...shownBySite(one), ...header })
             })

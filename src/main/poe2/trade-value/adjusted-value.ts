@@ -1,13 +1,17 @@
-import type { CopiedAdjusting } from '../../../shared/poe2/copied-item/copied-item'
+import type { AdjustedFound, CopiedAdjusting } from '../../../shared/poe2/copied-item/copied-item'
 import {
   adjustableOf,
   adjustedSearch,
+  adsFound,
   besideItsBest,
   chosenOf,
+  firstToLetGo,
+  fromAllBelow,
   rangeFound,
   shownLines,
   whyUnsure,
   withoutRefused,
+  type Adjustable,
   type AdjustChosen,
   type AdjustedWorth,
   type AdjustLine,
@@ -16,7 +20,7 @@ import {
   type ValueSearch
 } from '../../../shared/poe2/trade'
 import { linesOfItem } from '../../../shared/poe2/trade/copied-lines'
-import type { createKeptWorth } from './kept-worth'
+import { createKeptWorth } from './kept-worth'
 import { AFTER_FAILURE_MS, KEEP_ITEM_MS, keyOf } from './search-keys'
 import { createTradeAnswers } from './trade-answer'
 import type { TradeTurns } from './trade-turns'
@@ -29,12 +33,12 @@ export function createAdjustedValue(desk: {
   readonly turns: TradeTurns
   /** The filters the site does not take: read here, and never added to. */
   readonly refused: ReadonlySet<string>
-  readonly kept: Pick<ReturnType<typeof createKeptWorth>, 'keep' | 'known'>
   readonly about: () => Parameters<typeof rangeFound>[3]
 }) {
   const { outside, turns, refused, about } = desk
-  const { keep, known } = desk.kept
   const { now, wait } = turns
+  /** What the site said, and nothing of the item: another one may make the same search. */
+  const { keep, known } = createKeptWorth<Answer | 'failed'>(now)
   /** What is read is not kept for the curve. */
   const answerToChoice = createTradeAnswers(turns)
 
@@ -48,10 +52,27 @@ export function createAdjustedValue(desk: {
       : (range ?? (first.total > 0 ? { is: 'no-price', search } : { is: 'none', search }))
   }
 
-  /** Of the item and not of the search, so it is never kept: another item may make the same search. */
   function besideThePiece(worth: AdjustedWorth, text: string): AdjustedWorth {
     const item = worth.is === 'range' ? linesOfItem(text) : null
     return item && worth.is === 'range' ? besideItsBest(worth, item, outside.inExalted) : worth
+  }
+
+  function foundOf(
+    { total, listed }: Answer,
+    of: ValueSearch,
+    adjustable: Adjustable,
+    chose: readonly AdjustChosen[],
+    text: string
+  ): AdjustedFound {
+    const worth = besideThePiece(adjustedWorth(of, { total, listed }), text)
+    const tryWithout = total === 0 ? firstToLetGo(adjustable, chose) : null
+    return {
+      worth: fromAllBelow(worth, adjustable, listed),
+      chose,
+      total,
+      ads: adsFound(adjustable, chose, listed, outside.inExalted),
+      ...(tryWithout !== null && { tryWithout })
+    }
   }
 
   return {
@@ -72,7 +93,7 @@ export function createAdjustedValue(desk: {
       signal: AbortSignal,
       say: (now: CopiedAdjusting) => void,
       missed?: readonly string[]
-    ): Promise<{ worth: AdjustedWorth; chose: readonly AdjustChosen[] } | CopiedAdjusting | null> {
+    ): Promise<AdjustedFound | CopiedAdjusting | null> {
       const adjustable = await adjustableOf(text, outside, missed)
       const chose = adjustable && chosenOf(adjustable, choice)
       const of = chose && withoutRefused(adjustedSearch(adjustable, chose), refused)
@@ -83,9 +104,7 @@ export function createAdjustedValue(desk: {
       return turns.inTurn('copied', async () => {
         const again = known(key)
         if (again) {
-          return again.is === 'failed'
-            ? { is: 'failed' }
-            : { worth: besideThePiece(again as AdjustedWorth, text), chose }
+          return again === 'failed' ? { is: 'failed' } : foundOf(again, of, adjustable, chose, text)
         }
         const held = turns.held()
         if (held) {
@@ -105,12 +124,11 @@ export function createAdjustedValue(desk: {
           return null
         }
         if (!('is' in first)) {
-          const worth = adjustedWorth(of, first)
-          keep(key, worth, KEEP_ITEM_MS)
-          return { worth: besideThePiece(worth, text), chose }
+          keep(key, first, KEEP_ITEM_MS)
+          return foundOf(first, of, adjustable, chose, text)
         }
         if (first.is === 'failed') {
-          keep(key, { is: 'failed', search: of.query }, AFTER_FAILURE_MS)
+          keep(key, 'failed', AFTER_FAILURE_MS)
           return { is: 'failed' }
         }
         return first

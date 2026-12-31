@@ -20,6 +20,7 @@
 /* The screens: they may change the system, never the other way round. */
 @import './poe2-game-tip.css';
 @import './poe2-copied-item.css';
+@import './poe2-adjust-search.css';
 @import './poe2-number-change.css';
 @import './poe2-point-clicks.css';
 @import '../tree/words/map-words.css';
@@ -36,3 +37,4 @@
 @import './poe2-glance.css';
 @import './poe2-over.css';
 @import './poe2-panel-over.css';
+@import './poe2-whole-over.css';

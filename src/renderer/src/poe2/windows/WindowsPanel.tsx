@@ -51,7 +51,7 @@ export function WindowsPanel(): React.JSX.Element | null {
   if (!state) {
     return null
   }
-  const { mini, miniShown, panel, shortcutTaken } = state
+  const { mini, miniShown, panel, whole, shortcutTaken } = state
   const change = (next: Poe2WindowsChange): void =>
     void changeWindows(next).then((changed) => setFailed(!changed))
   const shortcutProblem = problem ?? (shortcutTaken ? 'winShortcutTaken' : null)
@@ -86,7 +86,11 @@ export function WindowsPanel(): React.JSX.Element | null {
                 of="shortcut"
                 shortcut={mini.shortcut}
                 usedBy={(keys) =>
-                  panel.on && keys === panel.shortcut ? 'winShortcutOfPanel' : null
+                  panel.on && keys === panel.shortcut
+                    ? 'winShortcutOfPanel'
+                    : keys === whole.shortcut
+                      ? 'winShortcutOfWhole'
+                      : null
                 }
                 onProblem={(what, keys) => {
                   setProblem(what)

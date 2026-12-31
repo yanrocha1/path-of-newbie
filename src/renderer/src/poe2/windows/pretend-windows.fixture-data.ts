@@ -1,4 +1,5 @@
 import { DEFAULT_PANEL } from '../../../../shared/poe2/windows/panel'
+import { DEFAULT_WHOLE } from '../../../../shared/poe2/windows/whole'
 import {
   DEFAULT_MINI,
   DEFAULT_OVER,
@@ -13,6 +14,8 @@ export const noWindows: Poe2WindowsState = {
   panel: DEFAULT_PANEL,
   panelShown: false,
   panelKeyOf: null,
+  whole: DEFAULT_WHOLE,
+  wholeKeyOf: null,
   miniShown: false,
   secondOpen: false,
   shortcutTaken: false,

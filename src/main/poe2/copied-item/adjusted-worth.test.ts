@@ -70,7 +70,7 @@ it('is kept beside the value of the app, one press at a time, and goes without a
   expect(adjusted.map(({ choice }) => choice)).toEqual([CHOICE])
   adjusted[0]!.say({ is: 'queued', until: 9 })
   expect(shown().adjusted).toEqual({ now: { is: 'queued', until: 9 } })
-  adjusted[0]!.answer({ worth: range(5), chose: CHOSE })
+  adjusted[0]!.answer({ worth: range(5), chose: CHOSE, total: 0, ads: [] })
   await Promise.all(pressed)
   expect(shown()).toMatchObject({
     worth: { low: 1 },
@@ -94,7 +94,7 @@ it('is never over the game nor among the last values', async () => {
   await copy('Ring')
   looked[0]!(range(1))
   const pressed = press()
-  adjusted[0]!.answer({ worth: range(5), chose: CHOSE })
+  adjusted[0]!.answer({ worth: range(5), chose: CHOSE, total: 0, ads: [] })
   await pressed
   expect(shown().adjusted).toBeDefined()
   expect(asTheAppSaysIt(shown())).toMatchObject({ worth: { low: 1 } })
@@ -110,14 +110,14 @@ it('is let go with the item left behind, or once the site is not asked', async (
   const first = press()
   await copy('Other')
   expect(adjusted[0]!.signal.aborted).toBe(true)
-  adjusted[0]!.answer({ worth: range(5), chose: CHOSE })
+  adjusted[0]!.answer({ worth: range(5), chose: CHOSE, total: 0, ads: [] })
   await first
   expect(shown().adjusted).toBeUndefined()
   looked[1]!(range(2))
   const second = press()
   desk.forgetWorth()
   expect(adjusted[1]!.signal.aborted).toBe(true)
-  adjusted[1]!.answer({ worth: range(5), chose: CHOSE })
+  adjusted[1]!.answer({ worth: range(5), chose: CHOSE, total: 0, ads: [] })
   await second
   expect(shown().adjusted).toBeUndefined()
 })

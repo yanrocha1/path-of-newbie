@@ -29,6 +29,8 @@ export type AdjustLine = {
   readonly value: number | null
   /** The least asked for: what counted in the value or, of a line that did not, what the app would ask. */
   readonly min: number | null
+  /** The most asked for, when the person said one. */
+  readonly max?: number
   readonly counted: boolean
   /** Of a line with two numbers, the site compares the middle of them. */
   readonly isMiddle?: true
@@ -39,7 +41,11 @@ export type AdjustLine = {
   /** It may be what makes the price, so the value is only from there up. */
   readonly isUnread?: true
 }
-export type AdjustChoice = { readonly key: string; readonly min: number | null }
+export type AdjustChoice = {
+  readonly key: string
+  readonly min: number | null
+  readonly max?: number
+}
 /** What the value came from, to tell the AI. */
 export type AdjustChosen = AdjustChoice &
   Pick<AdjustLine, 'says' | 'number'> & {
@@ -55,6 +61,8 @@ type Line = AdjustLine & {
   readonly ids: readonly string[]
   /** The site has what is reduced as an increase below zero. */
   readonly isLess?: true
+  /** What people pay for it, only to tell which line to let go first: the smallest. */
+  readonly weight: number
 }
 export type Adjustable = { readonly of: ValueSearch; readonly lines: readonly Line[] }
 
@@ -117,11 +125,17 @@ const numberOf = (
   key: number,
   number,
   says: [],
-  value: Math.round(value * 10) / 10,
+  value: Math.floor(value * 10 + 1e-6) / 10,
   min: Math.max(1, Math.floor(value * share)),
   counted: false,
-  ids
+  ids,
+  // What the piece is, before any line of it.
+  weight: Infinity
 })
+
+/** A set-apart line is what somebody may want it for, and one that pays nothing goes first. */
+const SPECIAL = 100
+const WEAK = { nothing: -20, little: -10 } as const
 
 function numbersOf(item: ItemLines): readonly Line[] {
   const { shown } = LEAST.usual
@@ -185,7 +199,7 @@ function linesFrom(item: ItemLines, stats: TradeStats, numbers: readonly Line[])
           ? numbers.find(({ key }) => key === 'ar' || key === 'ev' || key === 'es')?.number
           : undefined
   }
-  const known = asked.flatMap(({ filters, like }): readonly Line[] => {
+  const known = asked.flatMap(({ filters, like, worth, weak, isSpecial }): readonly Line[] => {
     const [first] = filters
     const line = like?.says?.[0]
     if (!first || line === undefined) {
@@ -198,10 +212,11 @@ function linesFrom(item: ItemLines, stats: TradeStats, numbers: readonly Line[])
       {
         key: `line ${readLine(line).shape}`,
         says: like!.says!,
-        value: isPlain ? null : Math.round(like!.value * 100) / 100,
+        value: isPlain ? null : Math.floor(like!.value * 100 + 1e-6) / 100,
         min: min ?? (max === undefined ? null : -max),
         counted: false,
         ids: filters.map(({ id }) => id),
+        weight: worth + (weak ? WEAK[weak] : 0) + (isSpecial || like!.isFractured ? SPECIAL : 0),
         ...(max !== undefined && { isLess: true }),
         ...(!isPlain && readLine(line).numbers.length > 1 && { isMiddle: true }),
         ...(within && { within })
@@ -225,6 +240,7 @@ const cannotAsk = (says: readonly string[], isUnread = false): readonly Line[] =
     counted: false,
     cannot: true,
     ids: [],
+    weight: Infinity,
     ...(isUnread && { isUnread: true })
   }))
 
@@ -282,4 +298,40 @@ export async function adjustableOf(
 
 /** What the screen is given of them. */
 export const shownLines = ({ lines }: Adjustable): readonly AdjustLine[] =>
-  lines.map(({ ids: _ids, isLess: _less, ...line }) => line)
+  lines.map(({ ids: _ids, isLess: _less, weight: _weight, ...line }) => line)
+
+/** How much less than the item the person lets the others have, in percent. */
+export const SLACKS = [0, 10, 20] as const
+export type Slack = (typeof SLACKS)[number]
+
+/** Never less than that part of it: of 3 levels, a tenth less is still 3. */
+export function leastWith(value: number, slack: Slack): number {
+  const least = (value * (100 - slack)) / 100
+  const digits = Number.isInteger(value) ? 1 : 100
+  return Math.ceil(least * digits - 1e-6) / digits
+}
+
+/** All the site takes, each with at least what the item has. Only the sum of the resistances begins out: it is no
+ *  line of the item, and it would still hold a resistance the person let go. */
+export const everyLine = <One extends AdjustLine>(lines: readonly One[]): readonly One[] =>
+  lines.map((line) =>
+    line.cannot
+      ? line
+      : {
+          ...line,
+          counted: line.number !== 'resistance' && (line.value === null || line.value > 0),
+          min: line.value === null ? null : leastWith(line.value, 0)
+        }
+  )
+
+/** Marked as the person chose them last. */
+export const asChosen = (
+  lines: readonly AdjustLine[],
+  chose: readonly AdjustChoice[]
+): readonly AdjustLine[] =>
+  lines.map((line) => {
+    const own = chose.find(({ key }) => key === line.key)
+    return own
+      ? { ...line, min: own.min, ...(own.max !== undefined && { max: own.max }), counted: true }
+      : { ...line, counted: false }
+  })

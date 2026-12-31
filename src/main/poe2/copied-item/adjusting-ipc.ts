@@ -6,8 +6,8 @@ import { linesToAdjust } from './adjusted-lines'
 import type { createCopiedItemDesk } from './copied-item-desk'
 import { knownId } from './known-id'
 
-/** The lines, the search by them and the way back: only of the app's own window, for over the game nothing
- *  asks the site again. `values`: null while the site is not asked. */
+/** The lines, the search by them and the way back: of the app's own window. Over the game only the whole
+ *  search has them, by its own door. `values`: null while the site is not asked. */
 export function registerAdjusting(
   desk: Pick<ReturnType<typeof createCopiedItemDesk>, 'card' | 'adjust' | 'dropAdjusted'>,
   ready: Promise<unknown>,
@@ -19,7 +19,7 @@ export function registerAdjusting(
     await ready
     const card = desk.card()
     const known = values()
-    return card?.id === id && known ? linesToAdjust(card, known) : null
+    return card?.id === id && known ? linesToAdjust(card, known, card.whole) : null
   })
   ipcMain.handle(POE2_COPIED_ITEM_CHANNELS.adjust, async (event, raw: unknown, choice: unknown) => {
     onlyApp(event)

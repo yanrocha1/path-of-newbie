@@ -64,7 +64,10 @@ export type PanelView = {
   readonly copies: boolean
   /** The item copied last; `at` is null while it has no value kept. */
   readonly last: {
-    readonly card: Pick<CopiedItemCard, 'id' | 'head' | 'about' | 'price' | 'worth' | 'asksWorth'>
+    readonly card: Pick<
+      CopiedItemCard,
+      'id' | 'head' | 'about' | 'price' | 'worth' | 'asksWorth' | 'whole'
+    >
     readonly at: number | null
   } | null
   readonly unsought: PanelUnsought | null

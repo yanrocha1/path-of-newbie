@@ -17,6 +17,7 @@ import {
   showWindowWithoutStealingFocus
 } from '../../window/activation/foreground-activation-policy'
 import { copiedShown } from './copied-shown'
+import { viewOfBoth } from './glance-view'
 import { rememberPlace, showApp, type GlanceKind } from './glance-window'
 import { followKeyboard } from './keyboard-return'
 import {
@@ -27,7 +28,6 @@ import {
 } from './person-windows'
 import { overTheGame } from './over-window'
 import {
-  isShortcutTaken,
   releaseShortcuts,
   setChoosingShortcut,
   shortcutWorks,
@@ -47,7 +47,7 @@ import {
 import { savedWindows, saveMini, saveWindows } from './windows-store'
 
 /** The ones the person opens and closes. */
-type OwnKind = Exclude<GlanceKind, 'over'>
+type OwnKind = Exclude<GlanceKind, 'over' | 'whole'>
 const open: Record<OwnKind, BrowserWindow | null> = { second: null, mini: null }
 /** Who had the keyboard before the mini window; a new one each time it opens. */
 let keyboard: ReturnType<typeof followKeyboard> | null = null
@@ -57,9 +57,14 @@ let clicksShouldPass = false
 const over = overTheGame({
   isMiniOpen: () => open.mini !== null,
   isOtherOpen: () => open.mini !== null || open.second !== null,
-  view: glanceView,
-  tellApp
+  view: () => glanceView(),
+  tellApp,
+  followShortcut
 })
+
+/** What it asks comes from the item copied last. */
+export const feedWholeSearch = over.whole.feed
+export const copyOpensWhole = (): boolean => savedWindows().whole.opens === 'whole'
 
 onQuestionChange({ app: () => tellApp(), window: tellBoth })
 
@@ -79,26 +84,15 @@ export function poe2WindowsState(): Poe2WindowsState {
 export function glanceWindowOf(sender: WebContents): GlanceKind | null {
   return over.isPage(sender)
     ? 'over'
-    : ((['second', 'mini'] as const).find((kind) => open[kind]?.webContents === sender) ?? null)
+    : over.whole.isPage(sender)
+      ? 'whole'
+      : ((['second', 'mini'] as const).find((kind) => open[kind]?.webContents === sender) ?? null)
 }
 
-export function glanceView(): GlanceView {
-  const { mini, language } = savedWindows()
-  return {
-    ...shownNow(),
-    language: shownNow().snapshot?.language ?? language,
-    opacity: mini.opacity,
-    shortcut: mini.shortcut,
-    clicksPass: clicksPass(),
-    alwaysPass: mini.clicksPass,
-    shortcutTaken: isShortcutTaken(),
-    ...copiedShown.now(),
-    secondChat: savedWindows().secondChat
-  }
-}
+export const glanceView = (): GlanceView => viewOfBoth(clicksPass())
 
 export const viewOf = (kind: GlanceKind): GlanceView =>
-  kind === 'over' ? over.view() : glanceView()
+  kind === 'over' ? over.view() : kind === 'whole' ? over.whole.view() : glanceView()
 
 /** The mini window only shows: the conversation is in the app. The second screen asks only with the
  *  conversation beside the panel. */
@@ -214,7 +208,9 @@ function followShortcut(): void {
   syncShortcuts({
     mini: () => (open.mini ? closeWindow('mini') : openMini()),
     panel: over.panel.press,
-    panelKeyChanged: tellApp
+    whole: () => void over.whole.press(),
+    isWholeOpen: over.whole.isOpen,
+    keysChanged: tellApp
   })
   applyClicksPass()
 }
@@ -283,6 +279,10 @@ export function changePoe2Windows(change: Poe2WindowsChange): Poe2WindowsState {
 export function actOnGlance(kind: GlanceKind, act: GlanceAct): void {
   if (kind === 'over') {
     throw new Error('Blocked by Path of Newbie: this window only shows')
+  }
+  if (kind === 'whole') {
+    over.whole.act(act)
+    return
   }
   if (isPlayingAct(act)) {
     tellPlaying(act)

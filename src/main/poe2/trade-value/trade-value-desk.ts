@@ -47,7 +47,7 @@ export function createTradeValueDesk(
   turns: TradeTurns = createTradeTurns(outside)
 ) {
   const { league, now, wait } = turns
-  const { keep, known, retold } = createKeptWorth(now)
+  const { keep, known, retold } = createKeptWorth<CopiedWorth>(now)
   const curve = createCurveBeside(outside.curve, outside.inExalted)
   const answerTo = createTradeAnswers(turns, curve.seen)
   /** The first answer, when another copy came before the second search. */
@@ -296,7 +296,7 @@ export function createTradeValueDesk(
           return { is: 'failed' }
       }
     },
-    ...createAdjustedValue({ outside, turns, refused, kept: { keep, known }, about }),
+    ...createAdjustedValue({ outside, turns, refused, about }),
     /** The same for an item the person asks the AI about, through the AI's own turns and quota. What was
      *  just looked for is not asked again. */
     async askedByAi(text: string, isCloser: boolean, by: Asking): Promise<CopiedWorth | null> {

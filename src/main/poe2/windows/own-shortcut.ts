@@ -1,18 +1,30 @@
 import { globalShortcut } from 'electron'
+import type { Poe2WindowsState } from '../../../shared/poe2/windows/windows-state'
 import { gameFront } from '../live/game-front'
 import { savedWindows } from './windows-store'
 
 // A shortcut is Windows' own way of telling an app that its keys were pressed; no key is read.
-type OwnShortcut = 'mini' | 'panel'
-type Act = Record<OwnShortcut, () => void> & { readonly panelKeyChanged: () => void }
+/** Only with the game in front, so that every other program keeps its keys. */
+type InGame = 'panel' | 'whole'
+type OwnShortcut = 'mini' | InGame
+type Act = Record<OwnShortcut, () => void> & {
+  /** Who has the keys of one of them is not who had them. */
+  readonly keysChanged: () => void
+  /** With its own window in front, the same keys still close it. */
+  readonly isWholeOpen: () => boolean
+}
 
-/** How soon the panel's keys go back to the other programs once the game leaves the front. */
+/** The one before keeps the keys both have. */
+const IN_GAME: readonly InGame[] = ['panel', 'whole']
+
+/** How soon the keys go back to the other programs once the game leaves the front. */
 const LOOK_MS = 250
 
-const registered: Record<OwnShortcut, string | null> = { mini: null, panel: null }
+const registered: Record<OwnShortcut, string | null> = { mini: null, panel: null, whole: null }
 let isMiniTaken = false
-/** The panel's keys that were asked for last, and whether another program had them. */
-let tried: { readonly keys: string; readonly isTaken: boolean } | null = null
+type Tried = { readonly keys: string; readonly isTaken: boolean } | null
+/** The keys that were asked for last, and whether another program had them. */
+const tried: Record<InGame, Tried> = { panel: null, whole: null }
 let choosing = false
 let isGameInFront = false
 let unfollow: (() => void) | null = null
@@ -24,9 +36,12 @@ export const shortcutWorks = (): boolean => registered.mini !== null
 export const isShortcutTaken = (): boolean => isMiniTaken
 
 /** Only there does the app know that the game is in front. */
-const panelKeys = (): string | null => {
-  const { panel } = savedWindows()
-  return panel.on && process.platform === 'win32' ? panel.shortcut : null
+const keysOf = (own: InGame): string | null => {
+  const { panel, whole } = savedWindows()
+  if (process.platform !== 'win32') {
+    return null
+  }
+  return own === 'whole' ? whole.shortcut : panel.on ? panel.shortcut : null
 }
 
 /** The small window goes first: without its keys the mouse could stay behind it. */
@@ -35,20 +50,37 @@ const isOfMini = (keys: string): boolean => {
   return mini.on && mini.shortcut === keys
 }
 
-export function panelKeyOf(): 'mini' | 'other' | null {
-  const keys = panelKeys()
+type Owner = Poe2WindowsState['wholeKeyOf']
+function ownerOf(own: InGame): Owner {
+  const keys = keysOf(own)
   if (keys === null) {
     return null
   }
-  return isOfMini(keys) ? 'mini' : tried?.keys === keys && tried.isTaken ? 'other' : null
+  if (isOfMini(keys)) {
+    return 'mini'
+  }
+  if (own === 'whole' && keysOf('panel') === keys) {
+    return 'panel'
+  }
+  return tried[own]?.keys === keys && tried[own].isTaken ? 'other' : null
 }
 
-export const whoHasKeys = () => ({ shortcutTaken: isMiniTaken, panelKeyOf: panelKeyOf() })
+export function panelKeyOf(): Poe2WindowsState['panelKeyOf'] {
+  const owner = ownerOf('panel')
+  return owner === 'panel' ? null : owner
+}
+
+export const whoHasKeys = () => ({
+  shortcutTaken: isMiniTaken,
+  panelKeyOf: panelKeyOf(),
+  wholeKeyOf: ownerOf('whole')
+})
 
 /** While the person presses the new keys, the old ones must not act. */
 export function setChoosingShortcut(value: boolean): void {
   choosing = value
-  tried = null
+  tried.panel = null
+  tried.whole = null
 }
 
 function release(own: OwnShortcut): void {
@@ -60,7 +92,7 @@ function release(own: OwnShortcut): void {
 }
 
 function followGame(): void {
-  if (panelKeys() === null) {
+  if (IN_GAME.every((own) => keysOf(own) === null)) {
     unfollow?.()
     return
   }
@@ -70,10 +102,10 @@ function followGame(): void {
   isGameInFront = gameFront.isNow()
   const stop = gameFront.onChanged((isInFront) => {
     isGameInFront = isInFront
-    const before = panelKeyOf()
+    const before = IN_GAME.map(ownerOf).join()
     sync()
-    if (panelKeyOf() !== before) {
-      act?.panelKeyChanged()
+    if (IN_GAME.map(ownerOf).join() !== before) {
+      act?.keysChanged()
     }
   })
   const timer = setInterval(gameFront.isNow, LOOK_MS)
@@ -90,19 +122,32 @@ export function releaseShortcuts(): void {
   unfollow?.()
   release('mini')
   release('panel')
+  release('whole')
 }
 
 function sync(): void {
   if (!act) {
     return
   }
+  const { panel, whole, isWholeOpen } = act
+  const press: Record<InGame, () => void> = { panel, whole }
   const { mini } = savedWindows()
   const miniKeys = mini.on && !choosing ? mini.shortcut : null
-  const keys = choosing ? null : panelKeys()
-  const ofPanel = keys !== null && !isOfMini(keys) ? keys : null
-  // Both are given back first: one may be taking the keys the other had.
-  if (registered.panel !== ofPanel || !isGameInFront) {
-    release('panel')
+  const wanted = IN_GAME.map((own) => {
+    const keys = choosing ? null : keysOf(own)
+    const isFree =
+      keys !== null && !isOfMini(keys) && !(own === 'whole' && keysOf('panel') === keys)
+    return {
+      own,
+      keys: isFree ? keys : null,
+      isIn: isGameInFront || (own === 'whole' && isWholeOpen())
+    }
+  })
+  // All are given back first: one may be taking the keys another had.
+  for (const { own, keys, isIn } of wanted) {
+    if (registered[own] !== keys || !isIn) {
+      release(own)
+    }
   }
   if (registered.mini !== miniKeys) {
     release('mini')
@@ -114,18 +159,19 @@ function sync(): void {
     isMiniTaken = miniKeys !== null && registered.mini === null
   }
   // Away from the game they are asked for only once, to know whether another program has them.
-  if (ofPanel && !registered.panel && (isGameInFront || tried?.keys !== ofPanel)) {
-    const isOurs = globalShortcut.register(ofPanel, act.panel)
-    tried = { keys: ofPanel, isTaken: !isOurs }
-    registered.panel = isOurs ? ofPanel : null
-    if (!isGameInFront) {
-      release('panel')
+  for (const { own, keys, isIn } of wanted) {
+    if (keys && !registered[own] && (isIn || tried[own]?.keys !== keys)) {
+      const isOurs = globalShortcut.register(keys, press[own])
+      tried[own] = { keys, isTaken: !isOurs }
+      registered[own] = isOurs ? keys : null
+      if (!isIn) {
+        release(own)
+      }
     }
   }
 }
 
-/** Makes Windows know the shortcuts that are saved, and no other: the panel's only while the game is in
- *  front, so that every other program keeps its keys. */
+/** Makes Windows know the shortcuts that are saved, and no other. */
 export function syncShortcuts(next: Act): void {
   act = next
   followGame()

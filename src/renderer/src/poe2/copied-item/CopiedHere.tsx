@@ -41,6 +41,7 @@ export function AdjustHere({ card }: { card: CopiedItemCard }): React.JSX.Elemen
       texts={texts}
       linesOf={() => window.api.poe2CopiedItem.linesToAdjust(card.id)}
       onSearch={(choice) => adjustSearch(card.id, choice)}
+      onOpenSite={() => searchLikeCopied(card.id)}
       onBack={() => dropAdjusted(card.id)}
     />
   )

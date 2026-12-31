@@ -33,6 +33,9 @@ export type ShortResistance = {
   readonly enough: number
 }
 
+/** Nobody told the app what is there: it may well not be empty. */
+type Unseen = { readonly unseen?: true }
+
 /** What does not work, or is how people die. */
 export type BrokenStep =
   | {
@@ -55,9 +58,9 @@ export type BrokenStep =
       readonly low: readonly ShortResistance[]
       readonly buy: ImproveBuy
     }
-  | { readonly kind: 'empty'; readonly slot: string; readonly buy: ImproveBuy }
-  | { readonly kind: 'charm'; readonly count: number; readonly buy: ImproveBuy }
-  | { readonly kind: 'socket'; readonly point: number }
+  | (Unseen & { readonly kind: 'empty'; readonly slot: string; readonly buy: ImproveBuy })
+  | (Unseen & { readonly kind: 'charm'; readonly count: number; readonly buy: ImproveBuy })
+  | (Unseen & { readonly kind: 'socket'; readonly point: number })
 
 export type FreeStep =
   /** The person has a point to spend, and the build says where. */

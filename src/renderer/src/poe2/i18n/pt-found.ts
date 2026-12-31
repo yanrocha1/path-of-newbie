@@ -54,6 +54,13 @@ export const ptFound = {
   foundSpiritText: 'Faltam {n} de Spirit, e nem tudo consegue ficar ligado.',
   foundSpiritOff: 'Até lá, desligue {list}.',
   foundEmptyText: 'O lugar está vazio: uma peça ali só soma.',
+  foundCopy: 'Copie {piece}',
+  foundUse: 'Use {piece}',
+  foundUnseenText:
+    'O app não sabe o que você usa aí. No jogo, aperte Ctrl+C duas vezes na peça. Se não usa nada, abra a busca.',
+  foundCharmUnseen: 'O app não sabe se você já usa. Ele te protege sozinho na hora do aperto.',
+  foundSocketUnseen: 'O app não sabe se já tem uma joia neste encaixe.',
+  foundUnseenShort: 'não sei',
   foundCharmText: 'O lugar está vazio, e um Charm te protege sozinho na hora do aperto.',
   foundSocketText: 'A árvore tem um encaixe vazio esperando uma joia.',
   foundPointText: 'Você tem um ponto livre, e este é o próximo da sua build.',

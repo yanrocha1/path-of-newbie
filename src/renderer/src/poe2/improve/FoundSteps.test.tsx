@@ -51,3 +51,11 @@ it('a list of another level says so and asks to look again, also when it found n
   expect(screen.queryByText('Está tudo certo')).toBeNull()
   screen.getByText('Lista de antes: é do nível 57, e você está no 59.')
 })
+
+it('says it does not know what is worn there, and never that the place is empty', () => {
+  const buy = { slot: 'Body Armour', wishes: [], search: {} as never }
+  const steps = [{ kind: 'empty', slot: 'Body Armour', unseen: true, buy }] as const
+  render(<FoundSteps state={{ ...READY, steps }} menu={null} />)
+  screen.getByText(/O app não sabe o que você usa aí/)
+  expect(screen.queryByText(/vazio/)).toBeNull()
+})

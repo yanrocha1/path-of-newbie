@@ -256,6 +256,14 @@ export const campaign = scene(
     { unsure: ['resistance', 'spirit'] }
   )
 )
+const UNSEEN: readonly ImproveStep[] = [
+  { kind: 'empty', slot: 'Weapon 1', unseen: true, buy: buy('Weapon 1') },
+  { kind: 'charm', count: 1, unseen: true, buy: buy('Charm 1') },
+  { kind: 'socket', point: 48401, unseen: true }
+]
+export const unseen = scene(ready(UNSEEN))
+export const unseenEnglish = scene(ready(UNSEEN), { language: 'en' })
+export const unseenCharm = scene(ready(UNSEEN), { opens: 0 })
 export const unknownDamage = scene(
   ready([{ kind: 'piece', buy: buy('Helmet', APPROVED_WISHES.Helmet) }, RESISTANCE], {
     unknownDamage: 'zero',

@@ -30,11 +30,11 @@ function said(step: ImproveStep, level: number | null): Record<string, unknown> 
     case 'resistance':
       return { short: 'elemental resistances', of: step.low, buy: buying(step.buy) }
     case 'empty':
-      return { emptyPlace: step.slot }
+      return { [step.unseen ? 'placeTheAppDoesNotKnow' : 'emptyPlace']: step.slot }
     case 'charm':
-      return { emptyCharmPlaces: step.count }
+      return { [step.unseen ? 'charmPlacesTheAppDoesNotKnow' : 'emptyCharmPlaces']: step.count }
     case 'socket':
-      return { emptyJewelSocket: step.point }
+      return { [step.unseen ? 'jewelSocketTheAppDoesNotKnow' : 'emptyJewelSocket']: step.point }
     case 'point':
       return { passivePointToTake: step.point }
     case 'plan': {

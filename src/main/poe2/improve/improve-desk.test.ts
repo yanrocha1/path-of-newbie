@@ -231,6 +231,18 @@ describe('six invented builds', () => {
   })
 })
 
+it('a place nobody copied a piece of is not known, and one of a whole build is empty', async () => {
+  open(NOTHING_FREE)
+  who = { findings: [{ basis: 'missing', kind: 'empty-slot', slot: 'Boots' }] }
+  const { steps } = await answer()
+  expect(steps).toMatchObject([{ kind: 'empty', slot: 'Boots', unseen: true }])
+  who = { ...who, change: { key: 'none', of: 'build' } }
+  news.length = 0
+  const { steps: ofBuild } = await answer()
+  expect(ofBuild[0]).toMatchObject({ kind: 'empty', slot: 'Boots' })
+  expect(ofBuild[0]).not.toHaveProperty('unseen')
+})
+
 it('says there is nothing when all is right', async () => {
   open(NOTHING_FREE)
   expect(await answer()).toMatchObject({ steps: [], about: { lacks: false, missed: false } })

@@ -101,7 +101,8 @@ export const begunPhaseChange = (
 function stepOfStage(
   plan: LevelingPlan | null,
   { key }: BuildPhase,
-  level: number
+  level: number,
+  begins: number
 ): LevelingPoints | null | undefined {
   if (!plan || plan.byAi || plan.level !== level) {
     return undefined
@@ -115,6 +116,8 @@ function stepOfStage(
           step.kind === 'points' &&
           (step.id === id || step.id.startsWith(`${id}@`)) &&
           !/\/(?:rest|maybe)$/.test(step.id) &&
+          // Another act of the same stage asks for more, later.
+          (step.level ?? 0) <= Math.max(level, begins) &&
           (step.state === 'now' || step.state === 'later')
       ) ?? null
   )
@@ -174,7 +177,7 @@ function changeWith(
   const ofMaps = Number(held !== null && when >= MAPS_FROM)
   const fits = isOver ? take : Math.max(0, mostAt(when) + ofMaps - kept)
   const isDone = back + take === 0 && [...has].some((id) => !had.has(id) && held?.has(id))
-  const step = stepOfStage(plan, stage, level)
+  const step = stepOfStage(plan, stage, level, part.level)
   const isStill = step === undefined ? !isDone : (step?.moves ?? 0) > 0
   const change = {
     part,

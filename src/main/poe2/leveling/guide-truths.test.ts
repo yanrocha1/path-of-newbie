@@ -175,7 +175,8 @@ it('takes what the game shows as done, in the plan and in the notice of the phas
   // Nothing was to give back in any of these steps.
   const all = treeAt(build, 70)
   expect(pointsIn(at(70, all)).filter(({ state }) => state !== 'seen')).toMatchObject([
-    { level: 80, take: 25 }
+    { level: 80, take: 9 },
+    { level: 96, take: 16 }
   ])
   expect(begunPhaseChange(build, 67, [...all])).toMatchObject({
     back: 0,

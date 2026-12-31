@@ -325,7 +325,7 @@ Amuleto Estelar
 Nível do Item: 82
 --------
 +3 ao nível de todas as habilidades de lacaio
-+2 ao nível de todas as habilidades de projéteis`
++2 ao nível de todas as habilidades de projétil`
   const { worth, searches, low } = await valueOf(
     text,
     withRare(AMULET, '+3 to Level of all Minion Skills', 20)

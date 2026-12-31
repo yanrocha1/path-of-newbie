@@ -17,7 +17,7 @@ import { FeelNotice } from '../plan/PlanNotes'
 import { acceptStep, undoStep, useFollowedPlan, usePlans } from '../plan/plan-store'
 import { STOP_TEXT } from '../plan/plan-words'
 import { usePoe2Preferences } from '../preferences/preferences-store'
-import { gainWords, lookLines } from '../shopping/improve-words'
+import { ELEMENT, gainWords, lookLines, RESISTANCE } from '../shopping/improve-words'
 import { figureOf, linesOf } from '../shopping/piece-look'
 import { Gain, Showcase, SideTable } from '../shopping/Showcase'
 import { useDialog } from '../shell/dialog'
@@ -99,10 +99,14 @@ function Buying(props: {
       <SideTable
         title={t('improveLook')}
         heads={[now, t('improveLookFor')]}
-        lines={lookLines(wishes, worn ? linesOf(worn) : [], texts).map(({ wanted, ...line }) => ({
-          ...line,
-          after: wanted
-        }))}
+        lines={lookLines(wishes, worn ? linesOf(worn) : [], texts).map(
+          ({ name, now, wanted, goes }) => ({
+            name,
+            now,
+            after: wanted,
+            ...(goes && { goes })
+          })
+        )}
       />
       {first ? null : <p className="im-old">{t('foundUnmeasured')}</p>}
       <div className="im-acts">
@@ -137,7 +141,7 @@ function Accepting(props: {
       title: t('foundChanges'),
       body: (
         <div className="poe2-swap">
-          <SwapCard card={card} choosing={false} />
+          <SwapCard card={card} choosing={false} names={ELEMENT} worseNames={RESISTANCE} />
         </div>
       )
     })
@@ -209,7 +213,7 @@ function Body(props: {
           title={t(of === 'person' ? 'foundYourResistance' : 'foundBuildResistance')}
           heads={[today, t('foundLimit')]}
           lines={step.low.map(({ element, now, cap }) => ({
-            name: t(element),
+            name: t(ELEMENT[element]),
             now: `${now}%`,
             after: `${cap}%`
           }))}
@@ -333,7 +337,7 @@ export function FoundSteps(props: {
     look && piece && step.kind === 'piece'
       ? t(step.buy.wishes[0]?.better ? 'improveHasLittle' : 'improveHasNot', {
           piece: piece.name ?? piece.slotName,
-          what: look.name
+          what: look.said
         })
       : text
   const others = steps.length > 1 || isWorking

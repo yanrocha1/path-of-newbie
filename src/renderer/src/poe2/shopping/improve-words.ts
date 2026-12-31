@@ -46,13 +46,31 @@ export function swapTitle(key: TextKey, piece: string, { t }: Pick<Texts, 't'>):
   return [t(key, { piece: '' }).trim(), piece]
 }
 
+type Resisted = 'fire' | 'cold' | 'lightning' | 'chaos'
+/** One name for each damage, the one the lines of a piece have: alone, and after "dano". */
+export const ELEMENT = {
+  fire: 'improveFire',
+  cold: 'improveCold',
+  lightning: 'improveLightning',
+  chaos: 'improveChaos'
+} as const satisfies Record<Resisted, TextKey>
+export const OF_ELEMENT = {
+  fire: 'improveOfFire',
+  cold: 'improveOfCold',
+  lightning: 'improveOfLightning',
+  chaos: 'improveOfChaos'
+} as const satisfies Record<Resisted, TextKey>
+export const RESISTANCE = {
+  fire: 'improveResistFire',
+  cold: 'improveResistCold',
+  lightning: 'improveResistLightning',
+  chaos: 'improveResistChaos'
+} as const satisfies Record<Resisted, TextKey>
+
 const SHORT: Partial<Record<string, TextKey>> = {
   moveSpeed: 'improveSpeed',
   shield: 'shieldShort',
-  fire: 'fire',
-  cold: 'cold',
-  lightning: 'lightning',
-  chaos: 'chaos'
+  ...ELEMENT
 }
 const LITTLE: Partial<Record<string, TextKey>> = {
   life: 'improveLittleLife',
@@ -65,7 +83,7 @@ const MENDED = {
   int: 'intelligence',
   spirit: 'swapSpirit'
 } as const satisfies Record<string, TextKey>
-const RESISTS: readonly string[] = ['fire', 'cold', 'lightning', 'chaos']
+const isResisted = (what: string): what is Resisted => what in ELEMENT
 
 export type GainWords = {
   /** What grows, over the big number. */
@@ -127,10 +145,10 @@ export function gainWords(
     }
   }
   const [what] = gain.what
-  const resists = gain.what.filter((one) => RESISTS.includes(one))
+  const resists = gain.what.filter(isResisted)
   if (resists.length > 1) {
     const value = `${written(gain.by)}%`
-    const all = list(resists.map((one) => lower(t(one as 'fire'))))
+    const all = list(resists.map((one) => t(OF_ELEMENT[one])))
     return {
       name: t('improveResistances', { what: all }),
       value,
@@ -139,12 +157,12 @@ export function gainWords(
       detail: null
     }
   }
-  const isResistance = RESISTS.includes(what)
+  const isResistance = isResisted(what)
   const value =
     what === 'moveSpeed'
       ? `${written(gain.by * 100)}%`
       : `${written(gain.by)}${isResistance ? '%' : ''}`
-  const name = t(NUMBER_LOOKS[what][0])
+  const name = t(isResisted(what) ? RESISTANCE[what] : NUMBER_LOOKS[what][0])
   const short = SHORT[what]
   return {
     name,
@@ -168,15 +186,22 @@ export type LookLine = {
   readonly name: string
   readonly now: string
   readonly wanted: string
+  /** The whole line as a piece has it: theirs, or the wanted one while there is none. */
+  readonly said: string
   /** Free to go: nothing to look for. */
   readonly goes?: true
 }
 
 /** In Portuguese the number comes last, after what says that it scales. */
 const SCALED = /( aumentad[oa]s?) em …$/
-const readPlain = (line: string): Read => {
+const readPlain = (line: string): Read & { line: string } => {
   const read = readLine(line)
-  return { ...read, name: read.name.replace(SCALED, '$1'), short: read.short.replace(SCALED, '') }
+  return {
+    ...read,
+    line,
+    name: read.name.replace(SCALED, '$1'),
+    short: read.short.replace(SCALED, '')
+  }
 }
 /** A number that adds and one that scales are never the same line. */
 const keyOf = ({ kind, name }: Read): string => `${kind} ${name}`
@@ -188,7 +213,7 @@ export function lookLines(
   { t }: Pick<Texts, 't'>
 ): readonly LookLine[] {
   const theirs = worn.map(readPlain)
-  const has = new Map(theirs.map((line) => [keyOf(line), line.value]))
+  const has = new Map(theirs.map((line) => [keyOf(line), line]))
   const wanted = wishes.flatMap(({ lines }) => lines).map(readPlain)
   const named = new Set(wanted.map(keyOf))
   const gone = wishes
@@ -201,13 +226,15 @@ export function lookLines(
   return [
     ...wanted.map((line) => ({
       name: nameOf(line),
-      now: has.get(keyOf(line)) ?? (line.value ? '0' : t('buildHasNot')),
-      wanted: line.value ? t('improveOrMore', { n: line.value }) : t('buildHas')
+      now: has.get(keyOf(line))?.value ?? (line.value ? '0' : t('buildHasNot')),
+      wanted: line.value ? t('improveOrMore', { n: line.value }) : t('buildHas'),
+      said: (has.get(keyOf(line)) ?? line).line
     })),
     ...gone.map((line) => ({
       name: nameOf(line),
       now: line.value || t('buildHas'),
       wanted: t('improveMayLose'),
+      said: line.line,
       goes: true as const
     }))
   ]

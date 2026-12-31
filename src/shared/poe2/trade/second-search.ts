@@ -27,6 +27,8 @@ export type Second = {
   readonly query: TradeQuery
   /** All it finds have the rare line of the item, so none asks for less than that is worth. */
   readonly isRare?: true
+  /** Some it finds lack one of the three things that make the wand. */
+  readonly isAnyWand?: true
 }
 
 /** What is found of one search, as it is told. Null when none of it has a price that can be compared. */
@@ -49,10 +51,12 @@ export function rangeFound(
     unsaid,
     apart
   })
+  // One alone may ask whatever it wants for such a wand.
+  const isOneAlone = of.isTrio && found?.sellers === 1
   return (
     found && {
       is: 'range',
-      ...asLeast(found, of),
+      ...asLeast(isOneAlone ? asFloor(found) : found, of),
       total,
       at: about.now ?? Date.now(),
       league,
@@ -63,7 +67,7 @@ export function rangeFound(
 
 /** The one search more that the app makes by itself, when the first one did not say enough. */
 export function secondSearch(
-  { query, wider, rare, own, closest, closer, byBase, isUnread, isPartial }: ValueSearch,
+  { query, wider, rare, anyWand, own, closest, closer, byBase, isUnread, isPartial }: ValueSearch,
   { total, low = null }: { readonly total: number; readonly low?: number | null },
   inExalted: RateOf
 ): Second | null {
@@ -75,6 +79,9 @@ export function secondSearch(
   if (total < FEW_FOUND) {
     if (rare) {
       return isOther(rare.query) ? { ...rare, isRare: true } : null
+    }
+    if (total === 0 && anyWand) {
+      return { how: 'wider', query: anyWand, isAnyWand: true }
     }
     return isOther(wider) ? { how: 'wider', query: wider } : null
   }
@@ -144,7 +151,7 @@ export function worthOfBoth(
       const all = together(of.query, first, next.query, second)
       const range = rangeFound(of, all, inExalted, about)
       // What the person opens is where the price came from.
-      return range && { ...range, search: next.query }
+      return range && { ...range, ...(next.isAnyWand && asFloor(range)), search: next.query }
     }
     case 'own':
       return second && second.total > 0

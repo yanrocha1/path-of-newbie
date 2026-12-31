@@ -38,6 +38,8 @@ export const closerOne = (
   query,
   closer: undefined,
   wider: undefined,
+  rare: undefined,
+  anyWand: undefined,
   closest: undefined,
   ...(how === 'looser' &&
     of.closer?.isLooserOfBase && {

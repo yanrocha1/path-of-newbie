@@ -90,6 +90,11 @@ export type ValueSearch = {
   readonly wider?: TradeQuery
   /** In the place of the wider one, for an item with a line that is paid for by itself. */
   readonly rare?: RareSearch
+  /** It has the three things that make a wand. */
+  readonly isTrio?: true
+  /** In the place of the wider one when nobody sells a wand with the three: those without one of them only say
+   *  from where it goes up. */
+  readonly anyWand?: TradeQuery
   /** For what sets it apart, asked by the app itself. */
   readonly own?: OwnSearch
   /** With the best line of the damage too, only to say what the ones most like it ask. */
@@ -172,8 +177,9 @@ function pieceQuery(
   item: ItemLines,
   stats: TradeStats,
   step: SearchStep,
-  share: number = LEAST[step].mod
-): Searched & Pick<ValueSearch, 'byBase' | 'ofBase' | 'isPartial'> {
+  share: number = LEAST[step].mod,
+  isAnyWand = false
+): Searched & Pick<ValueSearch, 'byBase' | 'ofBase' | 'isPartial' | 'isTrio'> {
   const isUnworn = SEARCHED_UNWORN.includes(item.itemClass)
   const isResistance = (line: string): boolean => !isUnworn && resistanceIn(line) > 0
   const resistance = [...item.implicits, ...item.mods]
@@ -209,7 +215,7 @@ function pieceQuery(
   const isTablet = pieceOf(item) === 'tablet'
   // Its header is stronger than any of its lines.
   const isHeaderAlone = step === 'wider' && header.like.length > 0
-  const trio = wandTrio(item, mods).map(([best]) => best!)
+  const trio = isAnyWand ? [] : wandTrio(item, mods).map(([best]) => best!)
   const paid = isHeaderAlone
     ? []
     : isTablet
@@ -225,7 +231,7 @@ function pieceQuery(
   const hasBest = asked.some(({ isTop }) => isTop)
   const beside = step === 'usual' || step === 'wider' ? BESIDE_BEST[step] : share
   if (hasBest && share !== beside) {
-    return pieceQuery(item, stats, step, beside)
+    return pieceQuery(item, stats, step, beside, isAnyWand)
   }
   // One that is still to be made is bought for its base; with nothing to ask for, so is any other.
   const isToMake = item.rarity === 'Magic'
@@ -241,6 +247,7 @@ function pieceQuery(
   const loose = trio.length > 0 ? wandTrio(item, askedOf(own, item, stats, HALF, true).asked) : []
   return {
     byBase: isPlain,
+    ...(trio.length > 0 && { isTrio: true }),
     unsaid,
     blind: blind || (isUnworn && hasUnknownLine(item, isOnSite)),
     ...(isPlain && isUnworn && { ofBase: true }),
@@ -304,7 +311,7 @@ export function valueSearch(item: ItemLines, stats: TradeStats): ValueSearch | n
     category && isWeapon
       ? { byBase: false, ...weaponQuery(item, category, stats, step) }
       : pieceQuery(item, stats, step)
-  const usual = search('usual')
+  const usual: Searched & Partial<ValueSearch> & Pick<ValueSearch, 'byBase'> = search('usual')
   const wider = search('wider').query
   // No search can ask for what the site has no name for, so there it is as if it was not in the item.
   const said = usual.like?.filter(
@@ -320,6 +327,9 @@ export function valueSearch(item: ItemLines, stats: TradeStats): ValueSearch | n
     ...(usual.blind && { isUnread: true }),
     isOwn: !usual.byBase,
     ...(rare && { rare }),
+    ...(usual.isTrio && {
+      anyWand: pieceQuery(item, stats, 'wider', LEAST.wider.mod, true).query
+    }),
     ...(!usual.byBase && {
       wider,
       closer: { ...looser, tighter: search('tighter').query }

@@ -1,14 +1,19 @@
 import { expect, it } from 'vitest'
 import {
   heldByRareLine,
+  readTradeStats,
+  secondSearch,
+  valueSearch,
   type Answer,
   type CopiedWorth,
   type TradeQuery
 } from '../../../shared/poe2/trade'
+import { linesOfItem } from '../../../shared/poe2/trade/copied-lines'
 import { NOW } from './price-proof/goods-market.test-support'
 import type { PretendAd } from './price-proof/pretend-piece.test-support'
 import { RATES } from './price-proof/pretend-piece.test-support'
-import { STAT_LIST } from './price-proof/trade-stat-texts.test-support'
+import { STAT_LIST, STATS_FILE } from './price-proof/trade-stat-texts.test-support'
+import { closerOne } from './search-keys'
 import { shapeOf } from './wide-proof/game-data.test-support'
 import { copied, type Beside } from './wide-proof/ask-app.test-support'
 
@@ -76,6 +81,8 @@ const asked = ({ stats }: TradeQuery): readonly unknown[] =>
     [...filters].map(({ id, value }) => [id, value && 'min' in value ? value.min : undefined])
   )
 
+const LEVEL = '+4 to Level of all Chaos Spell Skills'
+const TRIO = [LEVEL, '72% increased Spell Damage', '14% increased Cast Speed']
 const BESIDE = ['+88 to maximum Life', '+31% to Fire Resistance']
 const JUNK = ['+12 to Strength', '+20 to maximum Mana']
 /** Without the rare line, as many as anybody wants for next to nothing. */
@@ -139,6 +146,16 @@ it.each([RARES[0], RARES[3]])(
     expect(low).toBeGreaterThanOrEqual(55)
   }
 )
+
+it('a closer look at one with a rare line is one search and no more', () => {
+  const item = linesOfItem(textOf(AMULET, [RARES[1][1], BESIDE[0]]))!
+  const of = valueSearch(item, readTradeStats(STATS_FILE))!
+  expect(secondSearch(of, { total: 5 }, () => 1)?.isRare).toBe(true)
+  for (const how of ['looser', 'tighter'] as const) {
+    const closer = closerOne(of, { how, query: of.closer![how] })
+    expect(secondSearch(closer, { total: 5 }, () => 1)).toBeNull()
+  }
+})
 
 it('spends no search on the floor when enough equals came', async () => {
   const [thing, rare] = RARES[1]
@@ -205,7 +222,6 @@ it('that disagrees with the rest is only from so much up, and never less than th
   })
 })
 
-const LEVEL = '+4 to Level of all Chaos Spell Skills'
 const wand = (chaos: number, ...lines: readonly string[]): PretendAd =>
   sells(WAND, chaos, [LEVEL, ...lines, '+20 to maximum Mana'])
 it.each([
@@ -220,13 +236,46 @@ it.each([
         ...Array.from({ length: 10 }, () => wand(0.5, own)),
         ...Array.from({ length: 10 }, () => wand(0.5, '22% increased Cast Speed')),
         ...Array.from({ length: 10 }, () => wand(0.5)),
-        ...[10, 11, 12, 13].map((chaos) => wand(chaos, own, '15% increased Cast Speed'))
+        ...[10, 11, 12, 13].map((chaos) => wand(chaos, own, '19% increased Cast Speed'))
       ]
     )
     expect(searches).toBe(2)
     expect(low).toBeGreaterThanOrEqual(10)
   }
 )
+
+const withoutOne = (chaos: number): readonly PretendAd[] =>
+  Array.from({ length: 9 }, (_, more) => wand(chaos + more * 0.1, TRIO[1]!))
+
+it('a wand with the three and nobody else is worth from what those without one of them ask', async () => {
+  const { worth, searches, low } = await valueOf(textOf(WAND, TRIO), withoutOne(12))
+  expect(searches).toBe(2)
+  expect(low).toBeGreaterThanOrEqual(12)
+  expect(worth.atLeast).toBe(true)
+  expect(worth).not.toHaveProperty('sale')
+  expect(worth.lacks).toContainEqual({ is: 'line', text: TRIO[2] })
+})
+
+it('those without one of the three never close the price, also when all else is the same', async () => {
+  const lines = [...TRIO, '+120 to maximum Mana']
+  const { worth, searches } = await valueOf(
+    textOf(WAND, lines),
+    Array.from({ length: 30 }, () => sells(WAND, 12, [LEVEL, TRIO[1]!, lines[3]!]))
+  )
+  expect(searches).toBe(2)
+  expect(worth.atLeast).toBe(true)
+})
+
+it('one wand alone with the three does not close the price', async () => {
+  const { worth, searches } = await valueOf(textOf(WAND, TRIO), [
+    ...withoutOne(12),
+    sells(WAND, 900, TRIO)
+  ])
+  expect(searches).toBe(2)
+  expect(worth.atLeast).toBe(true)
+  expect(worth.trust).toBe('low')
+  expect(worth).not.toHaveProperty('sale')
+})
 
 it('with much else that pays, those with only the rare line do not bring it down', async () => {
   const rare = '+3 to Level of all Minion Skills'

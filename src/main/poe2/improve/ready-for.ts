@@ -1,6 +1,11 @@
 import type { Poe2Build } from '../../../shared/poe2/build'
-import { saidLevel, treeIn, type BuildSelection } from '../../../shared/poe2/build/build-view'
-import { phasesOf } from '../../../shared/poe2/build/phases'
+import {
+  savedSelection,
+  saidLevel,
+  treeIn,
+  type BuildSelection
+} from '../../../shared/poe2/build/build-view'
+import { phaseShown, phasesOf } from '../../../shared/poe2/build/phases'
 import type { Poe2PhaseSelection } from '../../../shared/poe2/engine'
 import { mostPointsAt } from '../../../shared/poe2/live/level-points'
 import type { Poe2CompactTree } from '../../../shared/poe2/tree'
@@ -26,23 +31,34 @@ export const levelOfPieces = (build: Poe2Build, stage: Poe2PhaseSelection): numb
   phasesOf(build).find(({ selection }) => isAt(selection, stage))?.level ?? build.character.level
 
 /** The level the small steps are for: they change the last tree and gems of the file, never those of an
- *  earlier stage. Null for who is in one of these. */
+ *  earlier stage. Null for who is in one of these, unless the file itself says its level: its last stage
+ *  may have a name without one. */
 export function levelOfSteps(
   build: Poe2Build,
   stage: Poe2PhaseSelection,
   tree: Poe2CompactTree | null
 ): number | null {
   const { activeTreeIndex, activeSkillSetId } = build.sets
+  const said = saidLevel(build)
   if (stage.spec !== activeTreeIndex || String(stage.skillSet) !== activeSkillSetId) {
-    return null
+    return isPast(build, stage) ? null : said
   }
   const spent = spentIn(build, tree)
   // One of the planner says no level: the first that may have all its points.
   return (
-    saidLevel(build) ??
+    said ??
     (phasesOf(build).length > 0 && spent !== null
       ? Math.max(1, spent - mostPointsAt(1) + 1)
       : build.character.level)
+  )
+}
+
+/** The person is in a stage after the one the file was saved with. */
+function isPast(build: Poe2Build, stage: Poe2PhaseSelection): boolean {
+  const phases = phasesOf(build)
+  const saved = phaseShown(phases, savedSelection(build))
+  return (
+    saved !== null && phases.findIndex((one) => isAt(one.selection, stage)) > phases.indexOf(saved)
   )
 }
 

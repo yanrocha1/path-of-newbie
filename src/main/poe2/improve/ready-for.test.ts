@@ -41,3 +41,27 @@ it('gives small steps only in the last stage, the one they change', () => {
     null
   ])
 })
+
+/** One of Path of Building, saved at a level of its own in the stage `active`. */
+const saidAt = (level: number, titles: readonly string[], active = titles.length): Poe2Build =>
+  ({
+    ...JOINED,
+    source: { kind: 'xml' },
+    character: { level },
+    sets: {
+      ...JOINED.sets,
+      activeItemSetId: String(active),
+      activeSkillSetId: String(active),
+      activeTreeIndex: active,
+      trees: titles.map((title, one) => ({ ...JOINED.sets.trees[one]!, title })),
+      skills: titles.map((title, one) => ({ ...JOINED.sets.skills[one]!, title })),
+      items: titles.map((title, one) => ({ ...JOINED.sets.items[one]!, title }))
+    }
+  }) as unknown as Poe2Build
+
+it('goes by the level the file says while the person is still in the stage before its last', () => {
+  expect(levelOfSteps(saidAt(97, ['Level 1', 'Level 65', 'Endgame']), at(2), TREE)).toBe(97)
+  expect(levelOfSteps(saidAt(90, ['Level 65', 'Level 90']), at(1), TREE)).toBe(90)
+  // Saved in an earlier stage than theirs: its small steps are behind them.
+  expect(levelOfSteps(saidAt(65, ['Level 65', 'Level 90'], 1), at(2), TREE)).toBeNull()
+})

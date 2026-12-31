@@ -1,6 +1,6 @@
 # Plano
 
-Situação da versão 0.13.1, em dezembro de 2026.
+Situação da versão 0.14.0, em dezembro de 2026.
 
 **A direção:** o app tem de ser útil sem IA nenhuma. A IA é um extra.
 
@@ -36,7 +36,7 @@ Situação da versão 0.13.1, em dezembro de 2026.
 - Navegador dentro do app. O site oficial de trocas abre sempre no navegador da pessoa, fora do app.
 - **Filtro de itens da build:** desligado de início. Um arquivo só do app na pasta do jogo, por cima do filtro da pessoa, que muda com o nível e a fase (`src/main/poe2/session-help`). Acompanha as versões do NeverSink quando a pessoa aceita (`src/main/poe2/neversink`).
 - Últimos avisos do app, e um lembrete de olhar os vendedores ao subir de nível.
-- **Contagem de uso:** quantos usam por dia, semana e mês e quantos estão abertos agora, sem saber quem. Vem ligada, com aviso antes, e desliga em Ajustes, Dados e limpeza. Só começa quando o dono publicar a [contagem](../../contagem/LEIA-ME.md).
+- **Contagem de uso:** quantos usam por dia, semana e mês e quantos estão abertos agora, sem saber quem. Vem ligada, com aviso antes, e desliga em Ajustes, Dados e limpeza. O serviço está em [contagem](../../contagem/LEIA-ME.md).
 - Janelinha por cima do jogo e segunda tela.
 - **Atlas:** a árvore principal é um mapa que se arrasta e dá zoom, com o próximo ponto e a opção a escolher. Uma rota para cada mecânica, rota pelo que a pessoa quer e importação de rota. Os personagens da mesma liga usam um Atlas só, sem pergunta: pontos, rota e passos.
 

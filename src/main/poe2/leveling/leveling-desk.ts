@@ -17,7 +17,8 @@ import {
   type SaidCampaign,
   withAllTaken,
   withMark,
-  withoutAllTaken
+  withoutAllTaken,
+  withoutYesOf
 } from '../../../shared/poe2/leveling'
 import type { Poe2Build, Poe2TreeVersion } from '../../../shared/poe2/build'
 import type { Poe2CompactTree } from '../../../shared/poe2/tree'
@@ -124,7 +125,8 @@ export function levelingDesk({
       if (option !== null && !choiceOf(step)?.options.some(({ id }) => id === option)) {
         return false
       }
-      return mark(step, (marks) => {
+      return mark(step, (saved) => {
+        const marks = withoutYesOf(saved, step)
         const { [step]: _, ...others } = marks.options
         return option === null
           ? { ...marks, options: others }

@@ -79,6 +79,15 @@ it('takes the yes for all the bonuses back, and nothing the person said by thems
   expect(withAllTaken(NO_MARKS, 40, false)).toEqual({ ...NO_MARKS, asked: true })
 })
 
+it('leaves what the person marked again by themselves when the yes is taken back', () => {
+  const yes = withAllTaken(NO_MARKS, 40, true)
+  const id = 'bonus/a1-pontos-1'
+  const step = everything(planOf(guide(), 40)).find((one) => one.id === id)!
+  const again = withMark(withMark(yes, step, false), step, true)
+  expect(marksIn(JSON.parse(JSON.stringify(again)))).toEqual(again)
+  expect(withoutAllTaken(again).steps).toEqual({ [id]: true })
+})
+
 it('never sends to an ascension many levels ahead when the log lacks lines', () => {
   const build = guide()
   const next = (level: number, act: 2 | 3 | 7) => {

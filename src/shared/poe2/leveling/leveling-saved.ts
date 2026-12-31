@@ -107,12 +107,19 @@ function wordsIn(raw: unknown): LevelingText | null {
 export const isStepId = (value: unknown): value is string =>
   typeof value === 'string' && value.length > 0 && value.length <= LONGEST_ID
 
+/** What the person says of a step by itself is theirs: taking the yes back leaves it. */
+export const withoutYesOf = (marks: LevelingMarks, step: string): LevelingMarks =>
+  marks.all?.steps.includes(step)
+    ? { ...marks, all: { ...marks.all, steps: marks.all.steps.filter((one) => one !== step) } }
+    : marks
+
 /** The marks with this step done, or not. */
 export function withMark(marks: LevelingMarks, step: LevelingStep, done: boolean): LevelingMarks {
+  const own = withoutYesOf(marks, step.id)
   const steps = { ...marks.steps, [step.id]: done }
   return step.kind === 'points' && step.upTo !== undefined
-    ? { ...marks, steps, points: { ...marks.points, [step.id]: step.upTo } }
-    : { ...marks, steps }
+    ? { ...own, steps, points: { ...marks.points, [step.id]: step.upTo } }
+    : { ...own, steps }
 }
 
 /** This many levels after a bonus, who follows the campaign has it. */

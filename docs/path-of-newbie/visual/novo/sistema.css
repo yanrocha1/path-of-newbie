@@ -1,27 +1,40 @@
 /* Path of Newbie · o sistema visual do app, "A imagem manda"
    As cores, as letras e o corte vêm da página de divulgação. Trocar o app inteiro: só neste :root. */
-@font-face { font-family: Lora; src: url(arte/Lora.ttf); font-weight: 400 700; }
-@font-face { font-family: Lora; src: url(arte/Lora-Italic.ttf); font-weight: 400 700; font-style: italic; }
-@font-face { font-family: Inter; src: url(arte/Inter.ttf); font-weight: 100 900; }
+@font-face {
+  font-family: Lora;
+  src: url(arte/Lora.ttf);
+  font-weight: 400 700;
+}
+@font-face {
+  font-family: Lora;
+  src: url(arte/Lora-Italic.ttf);
+  font-weight: 400 700;
+  font-style: italic;
+}
+@font-face {
+  font-family: Inter;
+  src: url(arte/Inter.ttf);
+  font-weight: 100 900;
+}
 
 :root {
   /* fundo e superfícies: um preto quente, em três degraus */
-  --fundo: #0b0a0a;                 /* o mesmo da página */
-  --veu: #0b0a0ae0;                 /* escurece a pintura atrás de palavra */
+  --fundo: #0b0a0a; /* o mesmo da página */
+  --veu: #0b0a0ae0; /* escurece a pintura atrás de palavra */
   --veu-0: #0b0a0a00;
-  --lado: #12100e;                  /* conversa */
-  --bloco: #15110ef0;               /* bloco de informação sobre a pintura */
-  --couro-claro: #3d2e22;           /* couro do quadro inteiro, luz no meio */
-  --couro-escuro: #1b1511;          /* couro do quadro inteiro, beira */
-  --gravura: #d9a878;               /* linha do desenho gravado: um só por quadro */
-  --gravura-forca: .25;
-  --lugar: #fff4e90d;               /* lugar da peça: só uma claridade, o desenho do quadro passa por trás */
+  --lado: #12100e; /* conversa */
+  --bloco: #15110ef0; /* bloco de informação sobre a pintura */
+  --couro-claro: #3d2e22; /* couro do quadro inteiro, luz no meio */
+  --couro-escuro: #1b1511; /* couro do quadro inteiro, beira */
+  --gravura: #d9a878; /* linha do desenho gravado: um só por quadro */
+  --gravura-forca: 0.25;
+  --lugar: #fff4e90d; /* lugar da peça: só uma claridade, o desenho do quadro passa por trás */
   --lugar-mouse: #fff4e91f;
-  --lugar-fio: #fff4e91a;           /* o fio que diz onde a peça começa */
-  --relevo: #fff4e914;              /* botão comum, campo */
+  --lugar-fio: #fff4e91a; /* o fio que diz onde a peça começa */
+  --relevo: #fff4e914; /* botão comum, campo */
   --relevo-mouse: #fff4e926;
-  --ligado: #fff4e9;                /* o que está escolhido: creme, nunca brasa */
-  --risco: #fff4e91f;               /* linha que separa números */
+  --ligado: #fff4e9; /* o que está escolhido: creme, nunca brasa */
+  --risco: #fff4e91f; /* linha que separa números */
 
   /* texto */
   --texto: #fff4e9;
@@ -30,112 +43,358 @@
   --texto-no-claro: #24180f;
 
   /* função */
-  --brasa: #ffac71;                 /* cheia: só o próximo passo. Letra: só a parte em itálico do título */
+  --brasa: #ffac71; /* cheia: só o próximo passo. Letra: só a parte em itálico do título */
   --brasa-mouse: #ffc296;
-  --ganho: #a4dcb6;                 /* sempre com seta para cima */
-  --perda: #ff9d8c;                 /* sempre com seta para baixo */
+  --ganho: #a4dcb6; /* sempre com seta para cima */
+  --perda: #ff9d8c; /* sempre com seta para baixo */
 
   /* conjuntos de arma: cor, número e forma */
-  --conjunto-1: #6f7ce0;            /* losango, índigo */
-  --conjunto-2: #bd8f2e;            /* hexágono, ouro velho */
+  --conjunto-1: #6f7ce0; /* losango, índigo */
+  --conjunto-2: #bd8f2e; /* hexágono, ouro velho */
   --conjunto-tinta: #1a0f0a;
 
   /* símbolos pequenos do jogo */
-  --vida: #f18a80; --escudo: #a8cbe6; --mana: #8fb2ea; --spirit: #ecd9bd; --dano: #ecd9bd;
-  --fogo: #f79a68; --gelo: #9cdbe4; --raio: #eed07c; --caos: #c8a4ec;
+  --vida: #f18a80;
+  --escudo: #a8cbe6;
+  --mana: #8fb2ea;
+  --spirit: #ecd9bd;
+  --dano: #ecd9bd;
+  --fogo: #f79a68;
+  --gelo: #9cdbe4;
+  --raio: #eed07c;
+  --caos: #c8a4ec;
 
   /* árvore */
-  --arvore-linha: #4a413a; --arvore-meu: #f6dfb6; --arvore-falta: #b7a894;
+  --arvore-linha: #4a413a;
+  --arvore-meu: #f6dfb6;
+  --arvore-falta: #b7a894;
 
   /* letra */
   --titulo: Lora, Georgia, serif;
-  --letra: Inter, "Segoe UI", sans-serif;
-  --aperto: -.04em;                 /* o título junto, como na página */
-  --t-1: max(12px, .8125rem);
-  --t-2: max(13px, .9375rem);
+  --letra: Inter, 'Segoe UI', sans-serif;
+  --aperto: -0.04em; /* o título junto, como na página */
+  --t-1: max(12px, 0.8125rem);
+  --t-2: max(13px, 0.9375rem);
   --t-3: 1.125rem;
   --t-4: 1.625rem;
   --t-5: 5rem;
 
   /* espaço */
-  --e-1: .25rem; --e-2: .5rem; --e-3: .75rem; --e-4: 1rem; --e-5: 1.5rem; --e-6: 2rem;
+  --e-1: 0.25rem;
+  --e-2: 0.5rem;
+  --e-3: 0.75rem;
+  --e-4: 1rem;
+  --e-5: 1.5rem;
+  --e-6: 2rem;
 
   /* canto: cortado em dois lados só no botão principal e no lugar da peça. O resto é quase reto */
-  --corte: .5625rem;
-  --cortado: polygon(var(--corte) 0, 100% 0, 100% calc(100% - var(--corte)), calc(100% - var(--corte)) 100%, 0 100%, 0 var(--corte));
-  --canto: .375rem;
+  --corte: 0.5625rem;
+  --cortado: polygon(
+    var(--corte) 0,
+    100% 0,
+    100% calc(100% - var(--corte)),
+    calc(100% - var(--corte)) 100%,
+    0 100%,
+    0 var(--corte)
+  );
+  --canto: 0.375rem;
   --borda: 0;
 
   /* luz e sombra */
-  --sombra-texto: 0 0 .625rem #0b0a0a, 0 .0625rem .1875rem #0b0a0a, 0 0 1.75rem #0b0a0a;
-  --sombra-peca: drop-shadow(0 .375rem .375rem #000000b3);
+  --sombra-texto: 0 0 0.625rem #0b0a0a, 0 0.0625rem 0.1875rem #0b0a0a, 0 0 1.75rem #0b0a0a;
+  --sombra-peca: drop-shadow(0 0.375rem 0.375rem #000000b3);
 
   --foco: #ffcfaa;
-  --desligado: .42;
+  --desligado: 0.42;
 }
 
-
-html { font-size: clamp(11.5px, min(1.1111vw, 1.7778vh), 20px); }
-* { box-sizing: border-box; margin: 0; }
-body { background: var(--fundo); color: var(--texto); font: 400 var(--t-2)/1.45 var(--letra); overflow: hidden; height: 100vh; font-variant-numeric: lining-nums tabular-nums; }
-button { font: inherit; color: inherit; background: none; border: var(--borda); cursor: pointer; }
-h1, h2, h3 { font-family: var(--titulo); font-weight: 500; letter-spacing: var(--aperto); word-spacing: -.12em; line-height: 1.08; }
-h1 i { color: var(--brasa); font-weight: 400; }
-b { font-weight: 600; }
-svg.i { width: 1.375em; height: 1.375em; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+html {
+  font-size: clamp(11.5px, min(1.1111vw, 1.7778vh), 20px);
+}
+* {
+  box-sizing: border-box;
+  margin: 0;
+}
+body {
+  background: var(--fundo);
+  color: var(--texto);
+  font: 400 var(--t-2)/1.45 var(--letra);
+  overflow: hidden;
+  height: 100vh;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: var(--borda);
+  cursor: pointer;
+}
+h1,
+h2,
+h3 {
+  font-family: var(--titulo);
+  font-weight: 500;
+  letter-spacing: var(--aperto);
+  word-spacing: -0.12em;
+  line-height: 1.08;
+}
+h1 i {
+  color: var(--brasa);
+  font-weight: 400;
+}
+b {
+  font-weight: 600;
+}
+svg.i {
+  width: 1.375em;
+  height: 1.375em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex: none;
+}
 
 /* ── bloco ── */
-.bloco { background: var(--bloco); border-radius: var(--canto); padding: var(--e-4); }
+.bloco {
+  background: var(--bloco);
+  border-radius: var(--canto);
+  padding: var(--e-4);
+}
 /* quadro de peças: couro com um desenho só, atrás de tudo */
-.couro { position: relative; overflow: hidden; background: radial-gradient(ellipse at 50% 58%, var(--couro-claro), var(--couro-escuro) 82%); }
-.couro > * { position: relative; }
-.couro > .medalhao { position: absolute; left: 50%; top: 58%; width: 31rem; height: 31rem; translate: -50% -50%; color: var(--gravura); opacity: var(--gravura-forca); }
+.couro {
+  position: relative;
+  overflow: hidden;
+  background: radial-gradient(ellipse at 50% 58%, var(--couro-claro), var(--couro-escuro) 82%);
+}
+.couro > * {
+  position: relative;
+}
+.couro > .medalhao {
+  position: absolute;
+  left: 50%;
+  top: 58%;
+  width: 31rem;
+  height: 31rem;
+  translate: -50% -50%;
+  color: var(--gravura);
+  opacity: var(--gravura-forca);
+}
 
 /* ── os três botões ── */
-.b { display: inline-flex; align-items: center; justify-content: center; gap: var(--e-2); min-height: 2.75rem; font-size: var(--t-2); font-weight: 600; white-space: nowrap; border-radius: var(--canto); }
-.b-principal { background: var(--brasa); color: var(--texto-no-claro); padding: 0 var(--e-5); clip-path: var(--cortado); border-radius: 0; }
-.b-comum { background: var(--relevo); padding: 0 var(--e-4); }
-.b-texto { color: var(--texto-2); padding: 0 var(--e-1); text-decoration: underline; text-decoration-color: var(--texto-3); text-decoration-thickness: 1px; text-underline-offset: .3em; }
-.b-principal:hover, .b-principal.mouse { background: var(--brasa-mouse); }
-.b-comum:hover, .b-comum.mouse { background: var(--relevo-mouse); }
-.b-texto:hover, .b-texto.mouse { color: var(--texto); text-decoration-color: currentColor; }
-.b-comum.ligado { background: var(--ligado); color: var(--texto-no-claro); }
-.b.so { padding: 0; width: 2.75rem; text-decoration: none; }
-.b:focus-visible, .b.foco { outline: 2px solid var(--foco); outline-offset: 3px; }
-.b-principal:focus-visible, .b-principal.foco { outline-color: var(--texto-no-claro); outline-offset: -5px; }
-.b:disabled, .b.desligado { opacity: var(--desligado); pointer-events: none; }
+.b {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--e-2);
+  min-height: 2.75rem;
+  font-size: var(--t-2);
+  font-weight: 600;
+  white-space: nowrap;
+  border-radius: var(--canto);
+}
+.b-principal {
+  background: var(--brasa);
+  color: var(--texto-no-claro);
+  padding: 0 var(--e-5);
+  clip-path: var(--cortado);
+  border-radius: 0;
+}
+.b-comum {
+  background: var(--relevo);
+  padding: 0 var(--e-4);
+}
+.b-texto {
+  color: var(--texto-2);
+  padding: 0 var(--e-1);
+  text-decoration: underline;
+  text-decoration-color: var(--texto-3);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.3em;
+}
+.b-principal:hover,
+.b-principal.mouse {
+  background: var(--brasa-mouse);
+}
+.b-comum:hover,
+.b-comum.mouse {
+  background: var(--relevo-mouse);
+}
+.b-texto:hover,
+.b-texto.mouse {
+  color: var(--texto);
+  text-decoration-color: currentColor;
+}
+.b-comum.ligado {
+  background: var(--ligado);
+  color: var(--texto-no-claro);
+}
+.b.so {
+  padding: 0;
+  width: 2.75rem;
+  text-decoration: none;
+}
+.b:focus-visible,
+.b.foco {
+  outline: 2px solid var(--foco);
+  outline-offset: 3px;
+}
+.b-principal:focus-visible,
+.b-principal.foco {
+  outline-color: var(--texto-no-claro);
+  outline-offset: -5px;
+}
+.b:disabled,
+.b.desligado {
+  opacity: var(--desligado);
+  pointer-events: none;
+}
 
 /* ── selo do conjunto: 1 é losango, 2 é hexágono ── */
-.selo { display: inline-grid; place-items: center; width: 1.75rem; height: 1.75rem; font: 700 var(--t-1)/1 var(--letra); color: var(--conjunto-tinta); flex: none; }
-.selo-1 { background: var(--conjunto-1); clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); }
-.selo-2 { background: var(--conjunto-2); clip-path: polygon(50% 2%, 93% 26%, 93% 74%, 50% 98%, 7% 74%, 7% 26%); }
+.selo {
+  display: inline-grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  font: 700 var(--t-1)/1 var(--letra);
+  color: var(--conjunto-tinta);
+  flex: none;
+}
+.selo-1 {
+  background: var(--conjunto-1);
+  clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+}
+.selo-2 {
+  background: var(--conjunto-2);
+  clip-path: polygon(50% 2%, 93% 26%, 93% 74%, 50% 98%, 7% 74%, 7% 26%);
+}
 
 /* ── lugar da peça: sem fundo próprio. O desenho do quadro passa por trás; um fio e uma claridade dizem onde ela começa ── */
-.peca { position: relative; min-width: 0; min-height: 0; border-radius: var(--canto); background: var(--lugar); box-shadow: inset 0 0 0 1px var(--lugar-fio); }
-.peca img { position: absolute; inset: 0; margin: auto; max-width: 84%; max-height: 88%; filter: brightness(1.32) contrast(1.04) var(--sombra-peca); }
-.peca .escura { filter: brightness(1.75) contrast(1.02) var(--sombra-peca); }
-.peca:hover, .peca.mouse { background: var(--lugar-mouse); }
-.peca.escolhida { box-shadow: inset 0 0 0 2px var(--ligado); background: var(--lugar-mouse); }
-.peca.foco { outline: 2px solid var(--foco); outline-offset: 2px; }
+.peca {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  border-radius: var(--canto);
+  background: var(--lugar);
+  box-shadow: inset 0 0 0 1px var(--lugar-fio);
+}
+.peca img {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  max-width: 84%;
+  max-height: 88%;
+  filter: brightness(1.32) contrast(1.04) var(--sombra-peca);
+}
+.peca .escura {
+  filter: brightness(1.75) contrast(1.02) var(--sombra-peca);
+}
+.peca:hover,
+.peca.mouse {
+  background: var(--lugar-mouse);
+}
+.peca.escolhida {
+  box-shadow: inset 0 0 0 2px var(--ligado);
+  background: var(--lugar-mouse);
+}
+.peca.foco {
+  outline: 2px solid var(--foco);
+  outline-offset: 2px;
+}
 /* o que a build pede e a pessoa ainda não tem: tracejado, como o ponto que falta na árvore */
-.peca.falta { background: none; box-shadow: none; outline: 1.5px dashed var(--arvore-falta); outline-offset: -1.5px; }
-.peca.falta.escolhida { outline: 2px dashed var(--ligado); outline-offset: -2px; background: var(--lugar); }
-.troca { position: absolute; z-index: 1; top: .3125rem; right: .3125rem; width: 1.375rem; height: 1.375rem; display: grid; place-items: center; background: var(--ligado); color: var(--texto-no-claro); border-radius: 50%; }
-.troca svg.i { width: .875rem; height: .875rem; stroke-width: 2.4; }
+.peca.falta {
+  background: none;
+  box-shadow: none;
+  outline: 1.5px dashed var(--arvore-falta);
+  outline-offset: -1.5px;
+}
+.peca.falta.escolhida {
+  outline: 2px dashed var(--ligado);
+  outline-offset: -2px;
+  background: var(--lugar);
+}
+.troca {
+  position: absolute;
+  z-index: 1;
+  top: 0.3125rem;
+  right: 0.3125rem;
+  width: 1.375rem;
+  height: 1.375rem;
+  display: grid;
+  place-items: center;
+  background: var(--ligado);
+  color: var(--texto-no-claro);
+  border-radius: 50%;
+}
+.troca svg.i {
+  width: 0.875rem;
+  height: 0.875rem;
+  stroke-width: 2.4;
+}
 
 /* ── aviso ── */
-.aviso { display: flex; align-items: center; gap: var(--e-4); }
-.aviso > svg.i { width: 1.625rem; height: 1.625rem; color: var(--raio); }
-.aviso .b { margin-left: auto; }
+.aviso {
+  display: flex;
+  align-items: center;
+  gap: var(--e-4);
+}
+.aviso > svg.i {
+  width: 1.625rem;
+  height: 1.625rem;
+  color: var(--raio);
+}
+.aviso .b {
+  margin-left: auto;
+}
 
 /* ── progresso ── */
-.progresso { height: .25rem; background: var(--risco); }
-.progresso i { display: block; height: 100%; background: var(--texto); }
+.progresso {
+  height: 0.25rem;
+  background: var(--risco);
+}
+.progresso i {
+  display: block;
+  height: 100%;
+  background: var(--texto);
+}
 
-.rotulo { display: flex; align-items: center; gap: var(--e-2); color: var(--texto-2); font-weight: 500; }
-.rotulo svg.i { width: 1.25rem; height: 1.25rem; }
-.sub { color: var(--texto-2); }
-.quieto { color: var(--texto-3); font-size: var(--t-1); }
-.sobe { color: var(--ganho); } .desce { color: var(--perda); }
-.sobe::before, .desce::before { content: ""; display: inline-block; width: .56em; height: .48em; margin-right: .3em; vertical-align: .08em; background: currentColor; clip-path: polygon(50% 0, 100% 100%, 0 100%); }
-.desce::before { transform: rotate(180deg); }
+.rotulo {
+  display: flex;
+  align-items: center;
+  gap: var(--e-2);
+  color: var(--texto-2);
+  font-weight: 500;
+}
+.rotulo svg.i {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+.sub {
+  color: var(--texto-2);
+}
+.quieto {
+  color: var(--texto-3);
+  font-size: var(--t-1);
+}
+.sobe {
+  color: var(--ganho);
+}
+.desce {
+  color: var(--perda);
+}
+.sobe::before,
+.desce::before {
+  content: '';
+  display: inline-block;
+  width: 0.56em;
+  height: 0.48em;
+  margin-right: 0.3em;
+  vertical-align: 0.08em;
+  background: currentColor;
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+}
+.desce::before {
+  transform: rotate(180deg);
+}

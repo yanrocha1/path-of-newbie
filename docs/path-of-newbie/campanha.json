@@ -1,2770 +1,2269 @@
 {
- "versao": 1,
- "geradoEm": "2026-12-25",
- "jogo": "1.0.x (dezembro de 2026)",
- "aviso": "Os campos \"spoiler\", \"nomeSpoiler\", \"de\" e \"obs\" têm nomes de áreas, chefes e missões. Com spoilers desligados, mostrar só \"semSpoiler\".",
- "significado": {
-  "confirmado": "duas fontes ou mais",
-  "ato": "7 é o endgame"
- },
- "fontes": {
-  "pob": "Path of Building 0.28 (motor do app), árvore 1_0",
-  "poe2db": "https://poe2db.tw/us/Quest",
-  "wiki": "https://www.poe2wiki.net/wiki/List_of_quest_rewards",
-  "cc": "https://conquestcapped.com/guides/path-of-exile-2/permanent-stats/",
-  "goe": "https://guidesofexile.com/poe2/kampagne",
-  "pex": "https://poexile.com/campaign/",
-  "atl": "https://poe2atlas.wiki/rewards/act-1-to-6-rewards-guide/",
-  "lag": "https://outputlag.com/guides/path-of-exile-2-permanent-campaign-buffs-rewards-checklist/",
-  "meta": "https://metabot.gg/en/path-of-exile-2/permanent-bonuses",
-  "wikiOlroth": "https://www.poe2wiki.net/wiki/Olroth%27s_Boon",
-  "asc": "https://conquestcapped.com/guides/path-of-exile-2/ascendancy-points-guide/",
-  "sek": "https://www.poe2wiki.net/wiki/Trial_of_the_Sekhemas",
-  "cha": "https://www.poe2wiki.net/wiki/The_Trial_of_Chaos",
-  "trials": "https://metabot.gg/en/path-of-exile-2/trials",
-  "res": "https://www.poe2wiki.net/wiki/Resistance",
-  "die": "https://poexile.com/campaign/dying/",
-  "lvl": "https://outputlag.com/guides/path-of-exile-2-1-0-leveling-guide-level-fast/",
-  "spd": "https://conquestcapped.com/guides/path-of-exile-2/campaign-speedrun/",
-  "notas": "https://guidesofexile.com/poe2/patch-notes-1-0",
-  "ggg": "https://x.com/pathofexile/status/2131236238787223975",
-  "end": "https://outputlag.com/guides/path-of-exile-2-1-0-endgame-atlas-guide-waystones/",
-  "pend": "https://poexile.com/endgame/",
-  "sulf": "https://www.poe2wiki.net/wiki/Sulphite_Potion"
- },
- "totais": {
-  "campanha": {
-   "frio": 10,
-   "pontosConjuntoArmas": 24,
-   "spirit": 100,
-   "vidaFixa": 20,
-   "vagasCharm": 1,
-   "raio": 10,
-   "fogo": 10,
-   "manaPct": 5,
-   "vidaPct": 5,
-   "pontosAscendencia": 4
+  "versao": 1,
+  "geradoEm": "2026-12-25",
+  "jogo": "1.0.x (dezembro de 2026)",
+  "aviso": "Os campos \"spoiler\", \"nomeSpoiler\", \"de\" e \"obs\" têm nomes de áreas, chefes e missões. Com spoilers desligados, mostrar só \"semSpoiler\".",
+  "significado": {
+    "confirmado": "duas fontes ou mais",
+    "ato": "7 é o endgame"
   },
-  "endgame": {
-   "pontosConjuntoArmas": 1,
-   "spirit": 10,
-   "fogo": 5,
-   "frio": 5,
-   "raio": 5,
-   "vidaPct": 5,
-   "manaPct": 5,
-   "pontosAscendencia": 4
-  }
- },
- "penalidadePorNivelDaArea": [
-  {
-   "de": 1,
-   "ate": 15,
-   "perde": 0,
-   "onde": "Ato 1"
+  "fontes": {
+    "pob": "Path of Building 0.28 (motor do app), árvore 1_0",
+    "poe2db": "https://poe2db.tw/us/Quest",
+    "wiki": "https://www.poe2wiki.net/wiki/List_of_quest_rewards",
+    "cc": "https://conquestcapped.com/guides/path-of-exile-2/permanent-stats/",
+    "goe": "https://guidesofexile.com/poe2/kampagne",
+    "pex": "https://poexile.com/campaign/",
+    "atl": "https://poe2atlas.wiki/rewards/act-1-to-6-rewards-guide/",
+    "lag": "https://outputlag.com/guides/path-of-exile-2-permanent-campaign-buffs-rewards-checklist/",
+    "meta": "https://metabot.gg/en/path-of-exile-2/permanent-bonuses",
+    "wikiOlroth": "https://www.poe2wiki.net/wiki/Olroth%27s_Boon",
+    "asc": "https://conquestcapped.com/guides/path-of-exile-2/ascendancy-points-guide/",
+    "sek": "https://www.poe2wiki.net/wiki/Trial_of_the_Sekhemas",
+    "cha": "https://www.poe2wiki.net/wiki/The_Trial_of_Chaos",
+    "trials": "https://metabot.gg/en/path-of-exile-2/trials",
+    "res": "https://www.poe2wiki.net/wiki/Resistance",
+    "die": "https://poexile.com/campaign/dying/",
+    "lvl": "https://outputlag.com/guides/path-of-exile-2-1-0-leveling-guide-level-fast/",
+    "spd": "https://conquestcapped.com/guides/path-of-exile-2/campaign-speedrun/",
+    "notas": "https://guidesofexile.com/poe2/patch-notes-1-0",
+    "ggg": "https://x.com/pathofexile/status/2131236238787223975",
+    "end": "https://outputlag.com/guides/path-of-exile-2-1-0-endgame-atlas-guide-waystones/",
+    "pend": "https://poexile.com/endgame/",
+    "sulf": "https://www.poe2wiki.net/wiki/Sulphite_Potion"
   },
-  {
-   "de": 16,
-   "ate": 32,
-   "perde": 10,
-   "onde": "Ato 2"
-  },
-  {
-   "de": 33,
-   "ate": 44,
-   "perde": 20,
-   "onde": "Ato 3"
-  },
-  {
-   "de": 45,
-   "ate": 53,
-   "perde": 30,
-   "onde": "fim do Ato 3 e Ato 4"
-  },
-  {
-   "de": 54,
-   "ate": 59,
-   "perde": 40,
-   "onde": "Ato 5"
-  },
-  {
-   "de": 60,
-   "ate": 64,
-   "perde": 50,
-   "onde": "fim do Ato 5 e Ato 6"
-  },
-  {
-   "de": 65,
-   "ate": null,
-   "perde": 60,
-   "onde": "mapas"
-  }
- ],
- "penalidadeConfirmacao": "Valores por ato confirmados (PoB, wiki, guias). O degrau no nível 45 e no 60 vem do PoExile; o do 60 também do Guides of Exile.",
- "atos": [
-  {
-   "ato": 1,
-   "nivelArea": [
-    1,
-    15
-   ],
-   "nivelAoEntrar": 1,
-   "nivelAoSair": [
-    14,
-    16
-   ],
-   "minimoDeQuemCorre": [
-    13,
-    14
-   ],
-   "penalidade": [
-    0
-   ],
-   "metaResistencia": "nenhuma; não deixar passar anel ou bota com resistência",
-   "semSpoiler": [
-    "+4 pontos",
-    "+30 de Spirit",
-    "+10% frio",
-    "+20 de vida"
-   ],
-   "frascos": [
-    4,
-    10
-   ],
-   "vendedor": [
-    5,
-    10
-   ],
-   "gemaMax": 5
-  },
-  {
-   "ato": 2,
-   "nivelArea": [
-    16,
-    31
-   ],
-   "nivelAoEntrar": [
-    14,
-    16
-   ],
-   "nivelAoSair": [
-    30,
-    32
-   ],
-   "minimoDeQuemCorre": [
-    28,
-    29
-   ],
-   "penalidade": [
-    10
-   ],
-   "metaResistencia": "nenhuma negativa; mirar 30%",
-   "semSpoiler": [
-    "+4 pontos",
-    "+10% raio",
-    "+1 vaga de charm",
-    "primeira ascensão (2 pontos)"
-   ],
-   "frascos": [
-    16,
-    23,
-    30
-   ],
-   "vendedor": [
-    16,
-    30
-   ],
-   "gemaMax": 9
-  },
-  {
-   "ato": 3,
-   "nivelArea": [
-    33,
-    45
-   ],
-   "nivelAoEntrar": [
-    30,
-    32
-   ],
-   "nivelAoSair": [
-    44,
-    46
-   ],
-   "minimoDeQuemCorre": [
-    41,
-    41
-   ],
-   "penalidade": [
-    20,
-    30
-   ],
-   "metaResistencia": "50% nas três antes do último chefe",
-   "semSpoiler": [
-    "+4 pontos",
-    "+30 de Spirit",
-    "+10% fogo",
-    "1 bônus à escolha",
-    "segunda ascensão (2 pontos)"
-   ],
-   "frascos": [
-    40
-   ],
-   "vendedor": [
-    33
-   ],
-   "gemaMax": 11
-  },
-  {
-   "ato": 4,
-   "nivelArea": [
-    46,
-    53
-   ],
-   "nivelAoEntrar": [
-    44,
-    46
-   ],
-   "nivelAoSair": [
-    52,
-    54
-   ],
-   "minimoDeQuemCorre": [
-    48,
-    48
-   ],
-   "penalidade": [
-    30
-   ],
-   "metaResistencia": "50% a 60%",
-   "semSpoiler": [
-    "+4 pontos",
-    "+5% de mana",
-    "5 bônus à escolha (3 podem ser resistência)"
-   ],
-   "frascos": [
-    50
-   ],
-   "vendedor": [
-    46
-   ],
-   "gemaMax": 13
-  },
-  {
-   "ato": 5,
-   "nivelArea": [
-    54,
-    60
-   ],
-   "nivelAoEntrar": [
-    52,
-    54
-   ],
-   "nivelAoSair": [
-    59,
-    61
-   ],
-   "minimoDeQuemCorre": [
-    54,
-    55
-   ],
-   "penalidade": [
-    40,
-    50
-   ],
-   "metaResistencia": "60% ou mais; 75% em raio e o mais perto disso em fogo antes do último chefe",
-   "semSpoiler": [
-    "+4 pontos",
-    "+40 de Spirit",
-    "+5% de vida"
-   ],
-   "frascos": [
-    60
-   ],
-   "vendedor": [],
-   "gemaMax": 14
-  },
-  {
-   "ato": 6,
-   "nivelArea": [
-    61,
-    64
-   ],
-   "nivelAoEntrar": [
-    59,
-    61
-   ],
-   "nivelAoSair": [
-    64,
-    65
-   ],
-   "minimoDeQuemCorre": [
-    58,
-    58
-   ],
-   "penalidade": [
-    50
-   ],
-   "metaResistencia": "75% nas três se der; sobra para o próximo degrau",
-   "semSpoiler": [
-    "+4 pontos"
-   ],
-   "frascos": [],
-   "vendedor": [
-    65
-   ],
-   "gemaMax": 15
-  }
- ],
- "recompensas": [
-  {
-   "id": "a1-frio",
-   "ato": 1,
-   "tipo": "resistencia",
-   "semSpoiler": "+10% de resistência a frio",
-   "spoiler": {
-    "area": "Clearfell",
-    "codigoArea": "G1_2",
-    "nivelArea": 2,
-    "alvo": "Beira of the Rotten Pack",
-    "como": "matar o chefe opcional",
-    "itemParaUsar": "Head of the Winter Wolf"
-   },
-   "valor": {
-    "frio": 10
-   },
-   "escolha": false,
-   "noPob": 34570,
-   "stringId": "QuestFlagRewardPassiveCroneDropUsed",
-   "perdeSeNaoPegar": false,
-   "daParaVoltar": true,
-   "confirmacao": "confirmado",
-   "fontes": [
-    "pob",
-    "poe2db",
-    "wiki",
-    "cc",
-    "goe",
-    "pex",
-    "atl"
-   ],
-   "textoDoJogo": [
-    "+10% to Cold Resistance"
-   ]
-  },
-  {
-   "id": "a1-pontos-1",
-   "ato": 1,
-   "tipo": "pontos",
-   "semSpoiler": "+2 pontos de passiva de conjunto de armas",
-   "spoiler": {
-    "area": "Hunting Grounds",
-    "codigoArea": "G1_11",
-    "nivelArea": 10,
-    "alvo": "The Crowbell",
-    "como": "matar o chefe opcional",
-    "itemParaUsar": "Book of Specialisation"
-   },
-   "valor": {
-    "pontosConjuntoArmas": 2
-   },
-   "escolha": false,
-   "noPob": null,
-   "stringId": null,
-   "perdeSeNaoPegar": false,
-   "daParaVoltar": true,
-   "confirmacao": "confirmado",
-   "fontes": [
-    "poe2db",
-    "wiki",
-    "cc",
-    "goe",
-    "pex",
-    "atl"
-   ]
-  },
-  {
-   "id": "a1-spirit",
-   "ato": 1,
-   "tipo": "spirit",
-   "semSpoiler": "+30 de Spirit",
-   "spoiler": {
-    "area": "Freythorn",
-    "codigoArea": "G1_12",
-    "nivelArea": 11,
-    "alvo": "The King in the Mists",
-    "como": "ativar os altares de ritual da área e matar o chefe",
-    "itemParaUsar": "Gembloom Skull"
-   },
-   "valor": {
-    "spirit": 30
-   },
-   "escolha": false,
-   "noPob": 46213,
-   "stringId": "QuestFlagRewardPassiveSpiritDraught1Used",
-   "perdeSeNaoPegar": false,
-   "daParaVoltar": true,
-   "confirmacao": "confirmado",
-   "fontes": [
-    "pob",
-    "poe2db",
-    "wiki",
-    "cc",
-    "goe",
-    "pex",
-    "atl"
-   ],
-   "textoDoJogo": [
-    "+30 to Spirit"
-   ],
-   "obs": "O chefe também larga uma gema de Spirit bruta de nível 4 [uma fonte só para o nível]."
-  },
-  {
-   "id": "a1-pontos-2",
-   "ato": 1,
-   "tipo": "pontos",
-   "semSpoiler": "+2 pontos de passiva de conjunto de armas",
-   "spoiler": {
-    "area": "Ogham Farmlands",
-    "codigoArea": "G1_13_1",
-    "nivelArea": 12,
-    "alvo": "Una's Lute",
-    "como": "achar o alaúde numa das cabanas e entregar a Una na cidade",
-    "itemParaUsar": "Book of Specialisation"
-   },
-   "valor": {
-    "pontosConjuntoArmas": 2
-   },
-   "escolha": false,
-   "noPob": null,
-   "stringId": null,
-   "perdeSeNaoPegar": false,
-   "daParaVoltar": true,
-   "confirmacao": "confirmado",
-   "fontes": [
-    "poe2db",
-    "wiki",
-    "cc",
-    "goe",
-    "pex",
-    "atl"
-   ]
-  },
-  {
-   "id": "a1-vida",
-   "ato": 1,
-   "tipo": "vida",
-   "semSpoiler": "+20 de vida máxima",
-   "spoiler": {
-    "area": "Ogham Manor",
-    "codigoArea": "G1_15",
-    "nivelArea": 15,
-    "alvo": "Candlemass, the Living Rite",
-    "como": "ler o Psalm of Madness para acordar o chefe e matar",
-    "itemParaUsar": "Candlemass' Essence"
-   },
-   "valor": {
-    "vidaFixa": 20
-   },
-   "escolha": false,
-   "noPob": 17386,
-   "stringId": "QuestFlagRewardPassiveManorGargoyleUsed",
-   "perdeSeNaoPegar": false,
-   "daParaVoltar": true,
-   "confirmacao": "confirmado",
-   "fontes": [
-    "pob",
-    "poe2db",
-    "wiki",
-    "cc",
-    "goe",
-    "pex",
-    "atl"
-   ],
-   "textoDoJogo": [
-    "+20 to maximum Life"
-   ]
-  },
-  {
-   "id": "a2-pontos-1",
-   "ato": 2,
-   "tipo": "pontos",
-   "semSpoiler": "+2 pontos de passiva de conjunto de armas",
-   "spoiler": {
-    "area": "Keth",
-    "codigoArea": "G2_4_1",
-    "nivelArea": 21,
-    "alvo": "Kabala, Constrictor Queen",
-    "como": "matar a chefe opcional",
-    "itemParaUsar": "Book of Specialisation"
-   },
-   "valor": {
-    "pontosConjuntoArmas": 2
-   },
-   "escolha": false,
-   "noPob": null,
-   "stringId": null,
-   "perdeSeNaoPegar": false,
-   "daParaVoltar": true,
-   "confirmacao": "confirmado",
-   "fontes": [
-    "poe2db",
-    "wiki",
-    "cc",
-    "goe",
-    "pex",
-    "atl"
-   ]
-  },
-  {
-   "id": "a2-charm",
-   "ato": 2,
-   "tipo": "charm",
-   "semSpoiler": "+1 vaga de charm e um bônus de charm à escolha",
-   "spoiler": {
-    "area": "Valley of the Titans",
-    "codigoArea": "G2_6",
-    "nivelArea": 21,
-    "alvo": "Relic Altar",
-    "como": "juntar as duas relíquias (Kabala Clan Relic, em Keth; Sun Clan Relic, em The Bone Pits) e pôr no altar",
-    "itemParaUsar": null
-   },
-   "valor": {
-    "vagasCharm": 1
-   },
-   "escolha": true,
-   "noPob": 22820,
-   "stringId": "QuestFlagRewardPassiveMedallion",
-   "perdeSeNaoPegar": false,
-   "daParaVoltar": true,
-   "confirmacao": "confirmado",
-   "fontes": [
-    "pob",
-    "poe2db",
-    "cc",
-    "goe",
-    "pex",
-    "atl"
-   ],
-   "opcoes": [
-    {
-     "effectId": 59392,
-     "nome": "Kabala Clan Relic",
-     "texto": [
-      "+1 Charm Slot",
-      "30% increased Charm Charges gained"
-     ],
-     "costumaServirPara": "Quem quer charms prontos mais vezes. É a escolha mais comum de quem corre."
+  "totais": {
+    "campanha": {
+      "frio": 10,
+      "pontosConjuntoArmas": 24,
+      "spirit": 100,
+      "vidaFixa": 20,
+      "vagasCharm": 1,
+      "raio": 10,
+      "fogo": 10,
+      "manaPct": 5,
+      "vidaPct": 5,
+      "pontosAscendencia": 4
     },
-    {
-     "effectId": 53229,
-     "nome": "Sun Clan Relic",
-     "texto": [
-      "30% increased Charm Effect Duration",
-      "+1 Charm Slot"
-     ],
-     "costumaServirPara": "Quem usa charm com efeito que vale a pena alongar."
+    "endgame": {
+      "pontosConjuntoArmas": 1,
+      "spirit": 10,
+      "fogo": 5,
+      "frio": 5,
+      "raio": 5,
+      "vidaPct": 5,
+      "manaPct": 5,
+      "pontosAscendencia": 4
     }
-   ],
-   "trocaDepois": {
-    "pode": true,
-    "onde": "tela de Habilidades Passivas ou o próprio altar"
-   },
-   "obs": "A vaga vem com as duas opções. A wiki ainda mostra uma segunda opção antiga (mana dos frascos)."
   },
-  {
-   "id": "a2-pontos-2",
-   "ato": 2,
-   "tipo": "pontos",
-   "semSpoiler": "+2 pontos de passiva de conjunto de armas",
-   "spoiler": {
-    "area": "Deshar",
-    "codigoArea": "G2_8",
-    "nivelArea": 28,
-    "alvo": "Final Letter",
-    "como": "pegar a carta no corpo e entregar a Shambrin na cidade",
-    "itemParaUsar": "Book of Specialisation"
-   },
-   "valor": {
-    "pontosConjuntoArmas": 2
-   },
-   "escolha": false,
-   "noPob": null,
-   "stringId": null,
-   "perdeSeNaoPegar": false,
-   "daParaVoltar": true,
-   "confirmacao": "confirmado",
-   "fontes": [
-    "poe2db",
-    "wiki",
-    "cc",
-    "goe",
-    "pex",
-    "atl"
-   ]
-  },
-  {
-   "id": "a2-raio",
-   "ato": 2,
-   "tipo": "resistencia",
-   "semSpoiler": "+10% de resistência a raio",
-   "spoiler": {
-    "area": "The Spires of Deshar",
-    "codigoArea": "G2_9_2",
-    "nivelArea": 30,
-    "alvo": "Sisters of Garukhan",
-    "como": "clicar no santuário",
-    "itemParaUsar": null
-   },
-   "valor": {
-    "raio": 10
-   },
-   "escolha": false,
-   "noPob": 49308,
-   "stringId": "QuestFlagRewardPassiveKinarhaShrineActivated",
-   "perdeSeNaoPegar": false,
-   "daParaVoltar": true,
-   "confirmacao": "confirmado",
-   "fontes": [
-    "pob",
-    "poe2db",
-    "wiki",
-    "cc",
-    "goe",
-    "pex",
-    "atl"
-   ],
-   "textoDoJogo": [
-    "+10% to Lightning Resistance"
-   ]
-  },
-  {
-   "id": "a3-pontos-1",
-   "ato": 3,
-   "tipo": "pontos",
-   "semSpoiler": "+2 pontos de passiva de conjunto de armas",
-   "spoiler": {
-    "area": "Jungle Ruins",
-    "codigoArea": "G3_3",
-    "nivelArea": 34,
-    "alvo": "Mighty Silverfist",
-    "como": "matar o chefe opcional",
-    "itemParaUsar": "Book of Specialisation"
-   },
-   "valor": {
-    "pontosConjuntoArmas": 2
-   },
-   "escolha": false,
-   "noPob": null,
-   "stringId": null,
-   "perdeSeNaoPegar": false,
-   "daParaVoltar": true,
-   "confirmacao": "confirmado",
-   "fontes": [
-    "poe2db",
-    "wiki",
-    "cc",
-    "goe",
-    "pex",
-    "atl"
-   ]
-  },
-  {
-   "id": "a3-veneno",
-   "ato": 3,
-   "tipo": "escolha",
-   "semSpoiler": "Um bônus à escolha: atordoamento, efeitos elementais ou mana",
-   "spoiler": {
-    "area": "The Venom Crypts",
-    "codigoArea": "G3_4",
-    "nivelArea": 35,
-    "alvo": "Corpse-snake Venom",
-    "como": "achar o veneno e entregar a Servi na cidade",
-    "itemParaUsar": null
-   },
-   "valor": null,
-   "escolha": true,
-   "noPob": 52660,
-   "stringId": "QuestFlagRewardPassiveSnakeLadyPotion_",
-   "perdeSeNaoPegar": false,
-   "daParaVoltar": true,
-   "confirmacao": "confirmado",
-   "fontes": [
-    "pob",
-    "poe2db",
-    "wiki",
-    "cc",
-    "goe",
-    "pex",
-    "atl"
-   ],
-   "opcoes": [
+  "penalidadePorNivelDaArea": [
     {
-     "effectId": 51539,
-     "nome": "Venom Draught of Stone",
-     "texto": [
-      "25% increased Stun Threshold"
-     ],
-     "costumaServirPara": "Corpo a corpo e quem é interrompido o tempo todo."
+      "de": 1,
+      "ate": 15,
+      "perde": 0,
+      "onde": "Ato 1"
     },
     {
-     "effectId": 1322,
-     "nome": "Venom Draught of the Veil",
-     "texto": [
-      "30% increased Elemental Ailment Threshold"
-     ],
-     "costumaServirPara": "Quem é congelado, eletrizado ou incendiado com frequência; build de escudo de energia ou evasão com pouca vida."
+      "de": 16,
+      "ate": 32,
+      "perde": 10,
+      "onde": "Ato 2"
     },
     {
-     "effectId": 23584,
-     "nome": "Venom Draught of Clarity",
-     "texto": [
-      "25% increased Mana Regeneration Rate"
-     ],
-     "costumaServirPara": "Conjurador que fica sem mana."
+      "de": 33,
+      "ate": 44,
+      "perde": 20,
+      "onde": "Ato 3"
+    },
+    {
+      "de": 45,
+      "ate": 53,
+      "perde": 30,
+      "onde": "fim do Ato 3 e Ato 4"
+    },
+    {
+      "de": 54,
+      "ate": 59,
+      "perde": 40,
+      "onde": "Ato 5"
+    },
+    {
+      "de": 60,
+      "ate": 64,
+      "perde": 50,
+      "onde": "fim do Ato 5 e Ato 6"
+    },
+    {
+      "de": 65,
+      "ate": null,
+      "perde": 60,
+      "onde": "mapas"
     }
-   ],
-   "trocaDepois": {
-    "pode": true,
-    "onde": "tela de Habilidades Passivas"
-   },
-   "obs": "Guias da 0.5 dizem que a escolha é definitiva. Na 1.0 não é mais."
-  },
-  {
-   "id": "a3-fogo",
-   "ato": 3,
-   "tipo": "resistencia",
-   "semSpoiler": "+10% de resistência a fogo",
-   "spoiler": {
-    "area": "Jiquani's Machinarium",
-    "codigoArea": "G3_6_1",
-    "nivelArea": 37,
-    "alvo": "Blackjaw, the Remnant",
-    "como": "abrir a sala com um Small Soul Core extra e matar o chefe opcional",
-    "itemParaUsar": "The Flame Core"
-   },
-   "valor": {
-    "fogo": 10
-   },
-   "escolha": false,
-   "noPob": 49123,
-   "stringId": "QuestFlagRewardPassiveSoulCoreConsumableUsed",
-   "perdeSeNaoPegar": false,
-   "daParaVoltar": true,
-   "confirmacao": "confirmado",
-   "fontes": [
-    "pob",
-    "poe2db",
-    "wiki",
-    "cc",
-    "goe",
-    "pex",
-    "atl"
-   ],
-   "textoDoJogo": [
-    "+10% to Fire Resistance"
-   ]
-  },
-  {
-   "id": "a3-spirit",
-   "ato": 3,
-   "tipo": "spirit",
-   "semSpoiler": "+30 de Spirit",
-   "spoiler": {
-    "area": "The Azak Bog",
-    "codigoArea": "G3_7",
-    "nivelArea": 40,
-    "alvo": "Ignagduk, the Bog Witch",
-    "como": "matar a chefe opcional; a área é um beco que sai de The Matlan Waterways",
-    "itemParaUsar": "Gemrot Skull"
-   },
-   "valor": {
-    "spirit": 30
-   },
-   "escolha": false,
-   "noPob": 14354,
-   "stringId": "QuestFlagRewardPassiveSpiritDraught2Used",
-   "perdeSeNaoPegar": false,
-   "daParaVoltar": true,
-   "confirmacao": "confirmado",
-   "fontes": [
-    "pob",
-    "poe2db",
-    "wiki",
-    "cc",
-    "goe",
-    "pex",
-    "atl"
-   ],
-   "textoDoJogo": [
-    "+30 to Spirit"
-   ]
-  },
-  {
-   "id": "a3-pontos-2",
-   "ato": 3,
-   "tipo": "pontos",
-   "semSpoiler": "+2 pontos de passiva de conjunto de armas",
-   "spoiler": {
-    "area": "Aggorat",
-    "codigoArea": "G3_16",
-    "nivelArea": 44,
-    "alvo": "Sacrificial Heart",
-    "como": "pegar o coração que os inimigos de Utzaal e Aggorat largam e usar no altar, com o Sacrificial Dagger na bolsa",
-    "itemParaUsar": null
-   },
-   "valor": {
-    "pontosConjuntoArmas": 2
-   },
-   "escolha": false,
-   "noPob": null,
-   "stringId": null,
-   "perdeSeNaoPegar": false,
-   "daParaVoltar": true,
-   "confirmacao": "confirmado",
-   "fontes": [
-    "poe2db",
-    "wiki",
-    "cc",
-    "goe",
-    "pex",
-    "atl"
-   ]
-  },
-  {
-   "id": "a4-pontos-1",
-   "ato": 4,
-   "tipo": "pontos",
-   "semSpoiler": "+2 pontos de passiva de conjunto de armas",
-   "spoiler": {
-    "area": "Journey's End",
-    "codigoArea": "G4_2_2",
-    "nivelArea": 47,
-    "alvo": "Omniphobia, Fear Manifest",
-    "como": "vencer Captain Hartlin, libertar Freya, vencer Omniphobia e falar com Tujen",
-    "itemParaUsar": "Mist-shrouded Tome"
-   },
-   "valor": {
-    "pontosConjuntoArmas": 2
-   },
-   "escolha": false,
-   "noPob": null,
-   "stringId": null,
-   "perdeSeNaoPegar": false,
-   "daParaVoltar": true,
-   "confirmacao": "confirmado",
-   "fontes": [
-    "poe2db",
-    "wiki",
-    "cc",
-    "goe",
-    "pex",
-    "atl"
-   ]
-  },
-  {
-   "id": "a4-mana",
-   "ato": 4,
-   "tipo": "mana",
-   "semSpoiler": "+5% de mana máxima",
-   "spoiler": {
-    "area": "Eye of Hinekora",
-    "codigoArea": "G4_4_1",
-    "nivelArea": 46,
-    "alvo": "Navali's Rest (Silent Hall)",
-    "como": "prestar respeito no salão perto do fim da área",
-    "itemParaUsar": null
-   },
-   "valor": {
-    "manaPct": 5
-   },
-   "escolha": false,
-   "noPob": 9654,
-   "stringId": "QuestFlagRewardPassiveNavaliCorpseActivated",
-   "perdeSeNaoPegar": false,
-   "daParaVoltar": true,
-   "confirmacao": "confirmado",
-   "fontes": [
-    "pob",
-    "poe2db",
-    "wiki",
-    "cc",
-    "goe",
-    "pex",
-    "atl"
-   ],
-   "textoDoJogo": [
-    "5% increased maximum Mana"
-   ],
-   "obs": "A área só abre depois de libertar Matiki em Volcanic Warrens."
-  },
-  {
-   "id": "a4-frasco",
-   "ato": 4,
-   "tipo": "escolha",
-   "semSpoiler": "Frascos de vida ou de mana recuperam 30% mais",
-   "spoiler": {
-    "area": "Abandoned Prison",
-    "codigoArea": "G4_5_1",
-    "nivelArea": 46,
-    "alvo": "Goddess of Justice",
-    "como": "abrir a capela com a chave achada na prisão e escolher",
-    "itemParaUsar": null
-   },
-   "valor": null,
-   "escolha": true,
-   "noPob": 64768,
-   "stringId": "QuestFlagRewardPassiveJusticeScaleActive",
-   "perdeSeNaoPegar": false,
-   "daParaVoltar": true,
-   "confirmacao": "confirmado",
-   "fontes": [
-    "pob",
-    "poe2db",
-    "wiki",
-    "cc",
-    "goe",
-    "pex",
-    "atl"
-   ],
-   "opcoes": [
-    {
-     "effectId": 37114,
-     "nome": "Goddess of Justice",
-     "texto": [
-      "30% increased Life Recovery from Flasks"
-     ],
-     "costumaServirPara": "Quase toda build na campanha."
-    },
-    {
-     "effectId": 57480,
-     "nome": "Goddess of Justice",
-     "texto": [
-      "30% increased Mana Recovery from Flasks"
-     ],
-     "costumaServirPara": "Conjurador que vive no frasco de mana, ou quem não usa vida (Chaos Inoculation)."
-    }
-   ],
-   "trocaDepois": {
-    "pode": true,
-    "onde": "tela de Habilidades Passivas ou a própria estátua"
-   }
-  },
-  {
-   "id": "a4-licao",
-   "ato": 4,
-   "tipo": "escolha",
-   "semSpoiler": "Um bônus de defesa à escolha",
-   "spoiler": {
-    "area": "Whakapanu Island",
-    "codigoArea": "G4_3_1",
-    "nivelArea": 46,
-    "alvo": "Great White One",
-    "como": "matar o chefe opcional e levar a Shark Fin a Kaimana",
-    "itemParaUsar": null
-   },
-   "valor": null,
-   "escolha": true,
-   "noPob": 61963,
-   "stringId": "QuestFlagRewardPassiveAct4Totem",
-   "perdeSeNaoPegar": false,
-   "daParaVoltar": true,
-   "confirmacao": "confirmado",
-   "fontes": [
-    "pob",
-    "poe2db",
-    "wiki",
-    "cc",
-    "goe",
-    "pex",
-    "atl"
-   ],
-   "opcoes": [
-    {
-     "effectId": 53541,
-     "nome": "Kaom's Lesson",
-     "texto": [
-      "30% increased Armour, Evasion and Energy Shield"
-     ],
-     "costumaServirPara": "Quem junta muita defesa de um tipo só, principalmente escudo de energia ou evasão."
-    },
-    {
-     "effectId": 28333,
-     "nome": "Rakiata's Lesson",
-     "texto": [
-      "+15% of Armour also applies to Elemental Damage",
-      "Gain Deflection Rating equal to 12% of Evasion Rating",
-      "12% faster start of Energy Shield Recharge"
-     ],
-     "costumaServirPara": "Quem usa muita armadura e apanha de elementos, ou mistura armadura, evasão e escudo. Vale medir as duas no motor."
-    }
-   ],
-   "trocaDepois": {
-    "pode": true,
-    "onde": "tela de Habilidades Passivas"
-   }
-  },
-  {
-   "id": "a4-tat-raio",
-   "ato": 4,
-   "tipo": "escolha",
-   "semSpoiler": "+5 de Destreza ou +5% de resistência a raio",
-   "spoiler": {
-    "area": "Halls of the Dead",
-    "codigoArea": "G4_4_2",
-    "nivelArea": 47,
-    "alvo": "Tawhoa's Test",
-    "como": "passar no teste",
-    "itemParaUsar": null
-   },
-   "valor": null,
-   "escolha": true,
-   "noPob": 30762,
-   "stringId": "QuestFlagRewardPassiveTattoo1_",
-   "perdeSeNaoPegar": false,
-   "daParaVoltar": true,
-   "confirmacao": "confirmado",
-   "fontes": [
-    "pob",
-    "poe2db",
-    "wiki",
-    "cc",
-    "goe",
-    "pex",
-    "atl"
-   ],
-   "opcoes": [
-    {
-     "effectId": 27836,
-     "nome": "Dexterity Tattoo of Tawhoa",
-     "texto": [
-      "+5 to Dexterity"
-     ],
-     "costumaServirPara": "Só se faltar Destreza para uma gema ou peça."
-    },
-    {
-     "effectId": 24890,
-     "nome": "Lightning Tattoo of Tawhoa",
-     "texto": [
-      "+5% to Lightning Resistance"
-     ],
-     "costumaServirPara": "O padrão: resistência é mais difícil de achar."
-    }
-   ],
-   "trocaDepois": {
-    "pode": true,
-    "onde": "tela de Habilidades Passivas"
-   }
-  },
-  {
-   "id": "a4-tat-frio",
-   "ato": 4,
-   "tipo": "escolha",
-   "semSpoiler": "+5 de Inteligência ou +5% de resistência a frio",
-   "spoiler": {
-    "area": "Halls of the Dead",
-    "codigoArea": "G4_4_2",
-    "nivelArea": 47,
-    "alvo": "Tasalio's Test",
-    "como": "passar no teste",
-    "itemParaUsar": null
-   },
-   "valor": null,
-   "escolha": true,
-   "noPob": 61559,
-   "stringId": "QuestFlagRewardPassiveTattoo2",
-   "perdeSeNaoPegar": false,
-   "daParaVoltar": true,
-   "confirmacao": "confirmado",
-   "fontes": [
-    "pob",
-    "poe2db",
-    "wiki",
-    "cc",
-    "goe",
-    "pex",
-    "atl"
-   ],
-   "opcoes": [
-    {
-     "effectId": 29191,
-     "nome": "Intelligence Tattoo of Tasalio",
-     "texto": [
-      "+5 to Intelligence"
-     ],
-     "costumaServirPara": "Só se faltar Inteligência para uma gema ou peça."
-    },
-    {
-     "effectId": 37405,
-     "nome": "Cold Tattoo of Tasalio",
-     "texto": [
-      "+5% to Cold Resistance"
-     ],
-     "costumaServirPara": "O padrão."
-    }
-   ],
-   "trocaDepois": {
-    "pode": true,
-    "onde": "tela de Habilidades Passivas"
-   }
-  },
-  {
-   "id": "a4-tat-fogo",
-   "ato": 4,
-   "tipo": "escolha",
-   "semSpoiler": "+5 de Força ou +5% de resistência a fogo",
-   "spoiler": {
-    "area": "Halls of the Dead",
-    "codigoArea": "G4_4_2",
-    "nivelArea": 47,
-    "alvo": "Ngamahu's Test",
-    "como": "passar no teste",
-    "itemParaUsar": null
-   },
-   "valor": null,
-   "escolha": true,
-   "noPob": 7855,
-   "stringId": "QuestFlagRewardPassiveTattoo3",
-   "perdeSeNaoPegar": false,
-   "daParaVoltar": true,
-   "confirmacao": "confirmado",
-   "fontes": [
-    "pob",
-    "poe2db",
-    "wiki",
-    "cc",
-    "goe",
-    "pex",
-    "atl"
-   ],
-   "opcoes": [
-    {
-     "effectId": 28411,
-     "nome": "Strength Tattoo of Ngamahu",
-     "texto": [
-      "+5 to Strength"
-     ],
-     "costumaServirPara": "Só se faltar Força para uma gema ou peça."
-    },
-    {
-     "effectId": 47471,
-     "nome": "Fire Tattoo of Ngamahu",
-     "texto": [
-      "+5% to Fire Resistance"
-     ],
-     "costumaServirPara": "O padrão."
-    }
-   ],
-   "trocaDepois": {
-    "pode": true,
-    "onde": "tela de Habilidades Passivas"
-   }
-  },
-  {
-   "id": "a4-pontos-2",
-   "ato": 4,
-   "tipo": "pontos",
-   "semSpoiler": "+2 pontos de passiva de conjunto de armas",
-   "spoiler": {
-    "area": "Trial of the Ancestors",
-    "codigoArea": "G4_4_3",
-    "nivelArea": 51,
-    "alvo": "Yama the White",
-    "como": "vencer Yama em Halls of the Dead, entregar a Silver Coin e terminar a prova",
-    "itemParaUsar": "Tattoo of Hinekora"
-   },
-   "valor": {
-    "pontosConjuntoArmas": 2
-   },
-   "escolha": false,
-   "noPob": null,
-   "stringId": null,
-   "perdeSeNaoPegar": false,
-   "daParaVoltar": true,
-   "confirmacao": "confirmado",
-   "fontes": [
-    "poe2db",
-    "wiki",
-    "cc",
-    "goe",
-    "pex",
-    "atl"
-   ],
-   "obs": "O mapa marca Yama e a prova com os mesmos dois pontos: contar uma vez só."
-  },
-  {
-   "id": "a5-vida",
-   "ato": 5,
-   "tipo": "vida",
-   "semSpoiler": "+5% de vida máxima",
-   "spoiler": {
-    "area": "The Cisterns",
-    "codigoArea": "G5_3_1",
-    "nivelArea": 55,
-    "alvo": "Roach Nests (Waterwheel)",
-    "como": "falar com Elwynian, limpar os ninhos na roda-d’água e voltar a Elwynian",
-    "itemParaUsar": "Mysterious Vial"
-   },
-   "valor": {
-    "vidaPct": 5
-   },
-   "escolha": false,
-   "noPob": 48343,
-   "stringId": "QuestFlagRewardPassiveWaterWheelVial-TitansHeadUsed",
-   "perdeSeNaoPegar": false,
-   "daParaVoltar": true,
-   "confirmacao": "confirmado",
-   "fontes": [
-    "pob",
-    "poe2db",
-    "cc",
-    "goe",
-    "pex",
-    "atl"
-   ],
-   "textoDoJogo": [
-    "5% increased maximum Life"
-   ]
-  },
-  {
-   "id": "a5-pontos-1",
-   "ato": 5,
-   "tipo": "pontos",
-   "semSpoiler": "+2 pontos de passiva de conjunto de armas",
-   "spoiler": {
-    "area": "The Grand Arena",
-    "codigoArea": "G5_6",
-    "nivelArea": 56,
-    "alvo": "Thrax, Cyclops of Trarthus",
-    "como": "vencer o chefe opcional, pegar Veronica e devolver a Cedrus ou Elwynian",
-    "itemParaUsar": "Book of Specialisation"
-   },
-   "valor": {
-    "pontosConjuntoArmas": 2
-   },
-   "escolha": false,
-   "noPob": null,
-   "stringId": null,
-   "perdeSeNaoPegar": false,
-   "daParaVoltar": true,
-   "confirmacao": "confirmado",
-   "fontes": [
-    "poe2db",
-    "cc",
-    "goe",
-    "pex",
-    "atl"
-   ]
-  },
-  {
-   "id": "a5-spirit",
-   "ato": 5,
-   "tipo": "spirit",
-   "semSpoiler": "+40 de Spirit",
-   "spoiler": {
-    "area": "Blighted Crypt",
-    "codigoArea": "G5_8_2",
-    "nivelArea": 58,
-    "alvo": "Blighted Revulsion",
-    "como": "destruir o Heart of the Blight e vencer o chefe; a missão principal nunca manda ir lá",
-    "itemParaUsar": "Gemcrust Skull"
-   },
-   "valor": {
-    "spirit": 40
-   },
-   "escolha": false,
-   "noPob": 55625,
-   "stringId": "QuestFlagRewardPassiveGemcrustSkullUsed",
-   "perdeSeNaoPegar": false,
-   "daParaVoltar": true,
-   "confirmacao": "confirmado",
-   "fontes": [
-    "pob",
-    "poe2db",
-    "cc",
-    "goe",
-    "pex",
-    "atl"
-   ],
-   "textoDoJogo": [
-    "+40 to Spirit"
-   ]
-  },
-  {
-   "id": "a5-pontos-2",
-   "ato": 5,
-   "tipo": "pontos",
-   "semSpoiler": "+2 pontos de passiva de conjunto de armas",
-   "spoiler": {
-    "area": "Den of Pleasure",
-    "codigoArea": "G5_4",
-    "nivelArea": 59,
-    "alvo": "Armando, the Showman",
-    "como": "vencer o chefe opcional",
-    "itemParaUsar": "Book of Specialisation"
-   },
-   "valor": {
-    "pontosConjuntoArmas": 2
-   },
-   "escolha": false,
-   "noPob": null,
-   "stringId": null,
-   "perdeSeNaoPegar": false,
-   "daParaVoltar": true,
-   "confirmacao": "confirmado",
-   "fontes": [
-    "poe2db",
-    "cc",
-    "goe",
-    "pex",
-    "atl"
-   ]
-  },
-  {
-   "id": "a6-pontos-1",
-   "ato": 6,
-   "tipo": "pontos",
-   "semSpoiler": "+2 pontos de passiva de conjunto de armas",
-   "spoiler": {
-    "area": "Oriana's Dream",
-    "codigoArea": "G6_5",
-    "nivelArea": 63,
-    "alvo": "Oriana, the Fractured",
-    "como": "vencer a chefe (é do caminho) e esperar o livro, que pode demorar uns 30 segundos",
-    "itemParaUsar": "Book of Specialisation"
-   },
-   "valor": {
-    "pontosConjuntoArmas": 2
-   },
-   "escolha": false,
-   "noPob": null,
-   "stringId": null,
-   "perdeSeNaoPegar": false,
-   "daParaVoltar": true,
-   "confirmacao": "confirmado",
-   "fontes": [
-    "poe2db",
-    "cc",
-    "goe",
-    "pex",
-    "atl"
-   ]
-  },
-  {
-   "id": "a6-pontos-2",
-   "ato": 6,
-   "tipo": "pontos",
-   "semSpoiler": "+2 pontos de passiva de conjunto de armas",
-   "spoiler": {
-    "area": "The Ziggurat Refuge",
-    "codigoArea": "G_Endgame_Town",
-    "nivelArea": 65,
-    "alvo": "Doryani",
-    "como": "depois de vencer The Beast, falar com Doryani em The Ziggurat Refuge",
-    "itemParaUsar": "Book of Specialisation"
-   },
-   "valor": {
-    "pontosConjuntoArmas": 2
-   },
-   "escolha": false,
-   "noPob": null,
-   "stringId": null,
-   "perdeSeNaoPegar": false,
-   "daParaVoltar": true,
-   "confirmacao": "confirmado",
-   "fontes": [
-    "cc",
-    "goe",
-    "pex",
-    "atl"
-   ],
-   "obs": "Todas as fontes confirmam os 2 pontos; duas (Output Lag e MetaBot) dizem que o livro cai da Beast. O app deve dizer: confira a bolsa e fale com Doryani."
-  },
-  {
-   "id": "fim-ponto",
-   "ato": 7,
-   "tipo": "pontos",
-   "semSpoiler": "+1 ponto de passiva de conjunto de armas",
-   "spoiler": {
-    "area": "Expedition",
-    "codigoArea": null,
-    "nivelArea": null,
-    "alvo": "Olroth's Boon",
-    "como": "encontros de Expedition Remnant no endgame",
-    "itemParaUsar": "Olroth's Boon"
-   },
-   "valor": {
-    "pontosConjuntoArmas": 1
-   },
-   "escolha": false,
-   "noPob": null,
-   "stringId": null,
-   "perdeSeNaoPegar": false,
-   "daParaVoltar": true,
-   "confirmacao": "confirmado",
-   "fontes": [
-    "poe2db",
-    "pex",
-    "meta",
-    "wikiOlroth"
-   ],
-   "obs": "Leva o total a 25. Não tem nó na árvore do PoB."
-  },
-  {
-   "id": "fim-res",
-   "ato": 7,
-   "tipo": "resistencia",
-   "semSpoiler": "+5% em fogo, frio e raio",
-   "spoiler": {
-    "area": "Expedition",
-    "codigoArea": null,
-    "nivelArea": null,
-    "alvo": "Vorana's Boon",
-    "como": "encontros de Expedition Remnant no endgame",
-    "itemParaUsar": "Vorana's Boon"
-   },
-   "valor": {
-    "fogo": 5,
-    "frio": 5,
-    "raio": 5
-   },
-   "escolha": false,
-   "noPob": 44745,
-   "stringId": "QuestFlagRewardPassiveLogbookQuestRune2Used_",
-   "perdeSeNaoPegar": false,
-   "daParaVoltar": true,
-   "confirmacao": "confirmado",
-   "fontes": [
-    "pob",
-    "poe2db",
-    "pex",
-    "meta"
-   ],
-   "textoDoJogo": [
-    "+5% to all Elemental Resistances"
-   ]
-  },
-  {
-   "id": "fim-spirit",
-   "ato": 7,
-   "tipo": "spirit",
-   "semSpoiler": "+10 de Spirit",
-   "spoiler": {
-    "area": "Expedition",
-    "codigoArea": null,
-    "nivelArea": null,
-    "alvo": "Uhtred's Boon",
-    "como": "encontros de Expedition Remnant no endgame",
-    "itemParaUsar": "Uhtred's Boon"
-   },
-   "valor": {
-    "spirit": 10
-   },
-   "escolha": false,
-   "noPob": 7753,
-   "stringId": "QuestFlagRewardPassiveLogbookQuestRune3Used",
-   "perdeSeNaoPegar": false,
-   "daParaVoltar": true,
-   "confirmacao": "confirmado",
-   "fontes": [
-    "pob",
-    "poe2db",
-    "pex",
-    "meta"
-   ],
-   "textoDoJogo": [
-    "+10 to Spirit"
-   ]
-  },
-  {
-   "id": "fim-vida",
-   "ato": 7,
-   "tipo": "vida",
-   "semSpoiler": "+5% de vida e de mana máximas",
-   "spoiler": {
-    "area": "Expedition",
-    "codigoArea": null,
-    "nivelArea": null,
-    "alvo": "Medved's Boon",
-    "como": "encontros de Expedition Remnant no endgame",
-    "itemParaUsar": "Medved's Boon"
-   },
-   "valor": {
-    "vidaPct": 5,
-    "manaPct": 5
-   },
-   "escolha": false,
-   "noPob": 57906,
-   "stringId": "QuestFlagRewardPassiveLogbookQuestRune4Used__",
-   "perdeSeNaoPegar": false,
-   "daParaVoltar": true,
-   "confirmacao": "confirmado",
-   "fontes": [
-    "pob",
-    "poe2db",
-    "pex",
-    "meta"
-   ],
-   "textoDoJogo": [
-    "5% increased maximum Life",
-    "5% increased maximum Mana"
-   ]
-  }
- ],
- "provacoes": [
-  {
-   "pontos": "1-2",
-   "ato": 2,
-   "semSpoiler": "Primeira ascensão: escolhe a especialização e ganha 2 pontos",
-   "spoiler": "Trial of the Sekhemas, 1 andar, nível 22, com a Balbala’s Barya (chefe Balbala, em Traitor’s Passage). Derrotar Rattlecage pela primeira vez também dá uma gema de Spirit bruta.",
-   "seFalhar": "a chave volta; pode repetir",
-   "confirmacao": "confirmado",
-   "fontes": [
-    "asc",
-    "sek",
-    "goe",
-    "notas"
-   ]
-  },
-  {
-   "pontos": "3-4",
-   "ato": 3,
-   "semSpoiler": "Segunda ascensão: +2 pontos",
-   "spoiler": "Trial of Chaos em The Temple of Chaos, 4 salas, nível 38, com o Chimeral Inscribed Ultimatum (chefe Xyclucian, em Chimeral Wetlands).",
-   "seFalhar": "pode repetir",
-   "confirmacao": "confirmado",
-   "obs": "A tabela do MetaBot conta esta prova como os pontos 1-2; a wiki explica: só vale 3-4 para quem já fez a primeira.",
-   "fontes": [
-    "asc",
-    "cha",
-    "goe"
-   ]
-  },
-  {
-   "pontos": "5-6",
-   "ato": 7,
-   "semSpoiler": "Terceira ascensão, nos primeiros mapas",
-   "spoiler": "Sekhemas com 3 andares (Djinn Barya de nível 60+) ou Trial of Chaos com 10 salas (Inscribed Ultimatum de nível 65+).",
-   "seFalhar": "a chave comum se perde",
-   "confirmacao": "confirmado",
-   "obs": "O MetaBot ainda diz Ultimatum 75+; a wiki registra que baixou para 65.",
-   "fontes": [
-    "asc",
-    "cha",
-    "sek"
-   ]
-  },
-  {
-   "pontos": "7-8",
-   "ato": 7,
-   "semSpoiler": "Quarta ascensão, nos mapas avançados",
-   "spoiler": "Sekhemas com 4 andares (Barya 75+) vencendo Zarokh, ou vencer The Trialmaster no Trial of Chaos com três fragmentos.",
-   "seFalhar": "a chave comum se perde",
-   "confirmacao": "confirmado",
-   "fontes": [
-    "asc",
-    "cha",
-    "sek"
-   ]
-  }
- ],
- "destravas": [
-  {
-   "ato": 1,
-   "semSpoiler": "Bancada de desmontar itens",
-   "spoiler": "Entregar os Smithing Tools (Ogham Village) a Renly; missão Finding the Forge",
-   "confirmacao": "confirmado",
-   "fontes": [
-    "poe2db",
-    "goe",
-    "pex",
-    "lvl"
-   ]
-  },
-  {
-   "ato": 1,
-   "semSpoiler": "Devolver pontos por ouro, identificar de graça e transformar gema usada em bruta",
-   "spoiler": "Libertar The Hooded One (The Grelwood)",
-   "confirmacao": "confirmado",
-   "fontes": [
-    "pex",
-    "lvl"
-   ]
-  },
-  {
-   "ato": 1,
-   "semSpoiler": "Bancada da liga",
-   "spoiler": "Forged in Blood, com Varric (Mausoleum of the Praetor)",
-   "confirmacao": "uma fonte só",
-   "fontes": [
-    "lag"
-   ]
-  },
-  {
-   "ato": 2,
-   "semSpoiler": "Vendedora de apostas",
-   "spoiler": "Libertar Risu em Mawdun Mine",
-   "confirmacao": "confirmado",
-   "fontes": [
-    "pex",
-    "goe"
-   ]
-  },
-  {
-   "ato": 2,
-   "semSpoiler": "Criação com ossos (desecration)",
-   "spoiler": "Lightless Passage, em Mastodon Badlands, até The Well of Souls",
-   "confirmacao": "uma fonte só",
-   "fontes": [
-    "pex"
-   ]
-  },
-  {
-   "ato": 3,
-   "semSpoiler": "Bancada de juntar três itens em um",
-   "spoiler": "Vencer Mektul em The Molten Vault e entregar o Hammer of Kamasa a Oswald (Forgemaster's Bench, antiga Reforging Bench)",
-   "confirmacao": "confirmado",
-   "fontes": [
-    "poe2db",
-    "pex",
-    "goe",
-    "lvl"
-   ]
-  },
-  {
-   "ato": 4,
-   "semSpoiler": "Câmbio de moedas e esconderijo",
-   "spoiler": "Ange, em Kingsmarch",
-   "confirmacao": "uma fonte só",
-   "fontes": [
-    "pex"
-   ]
-  }
- ],
- "gemasGarantidas": [
-  {
-   "ato": 1,
-   "tipo": "habilidade",
-   "nivel": 1,
-   "de": "baú da primeira área e chegada à cidade",
-   "confirmacao": "confirmado",
-   "fontes": [
-    "poe2db",
-    "pex"
-   ]
-  },
-  {
-   "ato": 1,
-   "tipo": "suporte",
-   "nivel": 1,
-   "de": "Treacherous Ground, Cracks in the Earth, Sorrow Among Stones e The Mad Wolf of Ogham",
-   "confirmacao": "confirmado",
-   "fontes": [
-    "poe2db",
-    "pex"
-   ]
-  },
-  {
-   "ato": 1,
-   "tipo": "spirit",
-   "nivel": 4,
-   "de": "The King in the Mists",
-   "confirmacao": "uma fonte só para o nível",
-   "fontes": [
-    "poe2db",
-    "pex"
-   ]
-  },
-  {
-   "ato": 1,
-   "tipo": "habilidade",
-   "nivel": 5,
-   "de": "The Trail of Corruption",
-   "confirmacao": "confirmado",
-   "fontes": [
-    "poe2db",
-    "pex"
-   ]
-  },
-  {
-   "ato": 2,
-   "tipo": "habilidade",
-   "nivel": 5,
-   "de": "Earning Passage",
-   "confirmacao": "confirmado",
-   "fontes": [
-    "poe2db",
-    "pex"
-   ]
-  },
-  {
-   "ato": 2,
-   "tipo": "habilidade",
-   "nivel": 7,
-   "de": "The Trail of Corruption",
-   "confirmacao": "confirmado",
-   "fontes": [
-    "poe2db",
-    "pex"
-   ]
-  },
-  {
-   "ato": 2,
-   "tipo": "suporte",
-   "nivel": 2,
-   "de": "The City of Seven Waters, A Theft of Ivory e A Crown of Stone",
-   "confirmacao": "confirmado",
-   "fontes": [
-    "poe2db",
-    "pex"
-   ]
-  },
-  {
-   "ato": 2,
-   "tipo": "spirit",
-   "nivel": null,
-   "de": "primeira vitória sobre Rattlecage, na primeira provação",
-   "confirmacao": "confirmado",
-   "fontes": [
-    "poe2db",
-    "pex"
-   ]
-  },
-  {
-   "ato": 3,
-   "tipo": "spirit",
-   "nivel": 10,
-   "de": "Ignagduk",
-   "confirmacao": "uma fonte só",
-   "fontes": [
-    "poe2db",
-    "pex"
-   ]
-  },
-  {
-   "ato": 3,
-   "tipo": "habilidade",
-   "nivel": 11,
-   "de": "Treasures of Utzaal (The Molten Vault)",
-   "confirmacao": "confirmado",
-   "fontes": [
-    "poe2db",
-    "pex"
-   ]
-  },
-  {
-   "ato": 4,
-   "tipo": "habilidade",
-   "nivel": 12,
-   "de": "The Blind Beast, Shrike Island, Whakapanu Island e Abandoned Prison",
-   "confirmacao": "confirmado",
-   "fontes": [
-    "poe2db",
-    "pex"
-   ]
-  },
-  {
-   "ato": 4,
-   "tipo": "habilidade",
-   "nivel": 13,
-   "de": "Dark Mists",
-   "confirmacao": "confirmado",
-   "fontes": [
-    "poe2db",
-    "pex"
-   ]
-  },
-  {
-   "ato": 5,
-   "tipo": "habilidade",
-   "nivel": 14,
-   "de": "The Blighted",
-   "confirmacao": "confirmado",
-   "fontes": [
-    "poe2db",
-    "pex"
-   ]
-  }
- ],
- "nivelDaGema": [
-  {
-   "gema": 1,
-   "personagem": 1
-  },
-  {
-   "gema": 2,
-   "personagem": 3
-  },
-  {
-   "gema": 3,
-   "personagem": 6
-  },
-  {
-   "gema": 4,
-   "personagem": 10
-  },
-  {
-   "gema": 5,
-   "personagem": 14
-  },
-  {
-   "gema": 6,
-   "personagem": 18
-  },
-  {
-   "gema": 7,
-   "personagem": 22
-  },
-  {
-   "gema": 8,
-   "personagem": 26
-  },
-  {
-   "gema": 9,
-   "personagem": 31
-  },
-  {
-   "gema": 10,
-   "personagem": 36
-  },
-  {
-   "gema": 11,
-   "personagem": 41
-  },
-  {
-   "gema": 12,
-   "personagem": 46
-  },
-  {
-   "gema": 13,
-   "personagem": 52
-  },
-  {
-   "gema": 14,
-   "personagem": 58
-  },
-  {
-   "gema": 15,
-   "personagem": 64
-  },
-  {
-   "gema": 16,
-   "personagem": 66
-  },
-  {
-   "gema": 17,
-   "personagem": 72
-  },
-  {
-   "gema": 18,
-   "personagem": 78
-  },
-  {
-   "gema": 19,
-   "personagem": 84
-  },
-  {
-   "gema": 20,
-   "personagem": 90
-  }
- ],
- "frascos": [
-  {
-   "nivel": 1,
-   "nome": "Lesser",
-   "vida": 50,
-   "mana": 50
-  },
-  {
-   "nivel": 4,
-   "nome": "Medium",
-   "vida": 90,
-   "mana": 70
-  },
-  {
-   "nivel": 10,
-   "nome": "Greater",
-   "vida": 150,
-   "mana": 90
-  },
-  {
-   "nivel": 16,
-   "nome": "Grand",
-   "vida": 260,
-   "mana": 110
-  },
-  {
-   "nivel": 23,
-   "nome": "Giant",
-   "vida": 340,
-   "mana": 165
-  },
-  {
-   "nivel": 30,
-   "nome": "Colossal",
-   "vida": 450,
-   "mana": 165
-  },
-  {
-   "nivel": 40,
-   "nome": "Gargantuan",
-   "vida": 710,
-   "mana": 185
-  },
-  {
-   "nivel": 50,
-   "nome": "Transcendent",
-   "vida": 840,
-   "mana": 285
-  },
-  {
-   "nivel": 60,
-   "nome": "Ultimate",
-   "vida": 920,
-   "mana": 310
-  }
- ],
- "botasVelocidade": [
-  {
-   "nivelItem": 1,
-   "velocidade": 10
-  },
-  {
-   "nivelItem": 16,
-   "velocidade": 15
-  },
-  {
-   "nivelItem": 33,
-   "velocidade": 20
-  },
-  {
-   "nivelItem": 46,
-   "velocidade": 25
-  },
-  {
-   "nivelItem": 65,
-   "velocidade": 30
-  },
-  {
-   "nivelItem": 82,
-   "velocidade": 35
-  }
- ],
- "aneisResistencia": [
-  {
-   "nivel": 8,
-   "nome": "Ruby Ring",
-   "elemento": "fogo"
-  },
-  {
-   "nivel": 12,
-   "nome": "Sapphire Ring",
-   "elemento": "frio"
-  },
-  {
-   "nivel": 16,
-   "nome": "Topaz Ring",
-   "elemento": "raio"
-  },
-  {
-   "nivel": 20,
-   "nome": "Amethyst Ring",
-   "elemento": "caos"
-  }
- ],
- "naoContar": [
-  {
-   "nome": "Sulphite Potion (+10% raio, Ato 4)",
-   "motivo": "O texto ainda está nos dados e um guia conta, mas a wiki marca como fora do jogo e ela não tem nó na árvore.",
-   "fontes": [
-    "sulf",
-    "poe2db",
-    "lag"
-   ]
-  },
-  {
-   "nome": "Livro da biblioteca (+5% caos, Ato 5)",
-   "motivo": "Só o MetaBot cita; o poe2db marca o item como não usado.",
-   "fontes": [
-    "meta",
-    "poe2db"
-   ]
-  },
-  {
-   "nome": "Peixe do Ato 5 (+1 ponto)",
-   "motivo": "Só o MetaBot cita; as outras fontes somam 24.",
-   "fontes": [
-    "meta"
-   ]
-  },
-  {
-   "nome": "Recompensas dos Interlúdios",
-   "motivo": "Removidas na 1.0; ainda estão no QuestRewards.lua do Path of Building.",
-   "fontes": [
-    "notas"
-   ]
-  }
- ],
- "leituraDoJogo": {
-  "linhaDeArea": "Generating level <nivel> area \"<codigo>\" with seed <n>",
-  "ato": "G<ato>_ no começo do código",
-  "fimDaCampanha": "primeira vez em G_Endgame_Town",
-  "foraDaCampanha": [
-   "Hideout*",
-   "Map*",
-   "Sanctum_*",
-   "Abyss_*"
   ],
-  "obs": "Usar o nível da linha, não o da tabela: em várias áreas dos Atos 2 e 4 ele sai maior."
- },
- "areas": [
-  {
-   "codigo": "G1_town",
-   "ato": 1,
-   "nivelTabela": 15,
-   "nomeSpoiler": "Clearfell Encampment",
-   "cidade": true
-  },
-  {
-   "codigo": "G1_1",
-   "ato": 1,
-   "nivelTabela": 1,
-   "nomeSpoiler": "The Riverbank",
-   "cidade": false
-  },
-  {
-   "codigo": "G1_2",
-   "ato": 1,
-   "nivelTabela": 2,
-   "nomeSpoiler": "Clearfell",
-   "cidade": false
-  },
-  {
-   "codigo": "G1_3",
-   "ato": 1,
-   "nivelTabela": 3,
-   "nomeSpoiler": "Mud Burrow",
-   "cidade": false
-  },
-  {
-   "codigo": "G1_4",
-   "ato": 1,
-   "nivelTabela": 4,
-   "nomeSpoiler": "The Grelwood",
-   "cidade": false
-  },
-  {
-   "codigo": "G1_5",
-   "ato": 1,
-   "nivelTabela": 5,
-   "nomeSpoiler": "The Red Vale",
-   "cidade": false
-  },
-  {
-   "codigo": "G1_6",
-   "ato": 1,
-   "nivelTabela": 6,
-   "nomeSpoiler": "The Grim Tangle",
-   "cidade": false
-  },
-  {
-   "codigo": "G1_7",
-   "ato": 1,
-   "nivelTabela": 7,
-   "nomeSpoiler": "Cemetery of the Eternals",
-   "cidade": false
-  },
-  {
-   "codigo": "G1_8",
-   "ato": 1,
-   "nivelTabela": 8,
-   "nomeSpoiler": "Mausoleum of the Praetor",
-   "cidade": false
-  },
-  {
-   "codigo": "G1_9",
-   "ato": 1,
-   "nivelTabela": 8,
-   "nomeSpoiler": "Tomb of the Consort",
-   "cidade": false
-  },
-  {
-   "codigo": "G1_10",
-   "ato": 1,
-   "nivelTabela": 15,
-   "nomeSpoiler": "Root Hollow",
-   "cidade": false
-  },
-  {
-   "codigo": "G1_11",
-   "ato": 1,
-   "nivelTabela": 10,
-   "nomeSpoiler": "Hunting Grounds",
-   "cidade": false
-  },
-  {
-   "codigo": "G1_12",
-   "ato": 1,
-   "nivelTabela": 11,
-   "nomeSpoiler": "Freythorn",
-   "cidade": false
-  },
-  {
-   "codigo": "G1_13_1",
-   "ato": 1,
-   "nivelTabela": 12,
-   "nomeSpoiler": "Ogham Farmlands",
-   "cidade": false
-  },
-  {
-   "codigo": "G1_13_2",
-   "ato": 1,
-   "nivelTabela": 13,
-   "nomeSpoiler": "Ogham Village",
-   "cidade": false
-  },
-  {
-   "codigo": "G1_14",
-   "ato": 1,
-   "nivelTabela": 14,
-   "nomeSpoiler": "The Manor Ramparts",
-   "cidade": false
-  },
-  {
-   "codigo": "G1_15",
-   "ato": 1,
-   "nivelTabela": 15,
-   "nomeSpoiler": "Ogham Manor",
-   "cidade": false
-  },
-  {
-   "codigo": "G2_town",
-   "ato": 2,
-   "nivelTabela": 32,
-   "nomeSpoiler": "The Ardura Caravan",
-   "cidade": true
-  },
-  {
-   "codigo": "G2_1",
-   "ato": 2,
-   "nivelTabela": 16,
-   "nomeSpoiler": "Vastiri Outskirts",
-   "cidade": false
-  },
-  {
-   "codigo": "G2_2",
-   "ato": 2,
-   "nivelTabela": 19,
-   "nomeSpoiler": "Traitor's Passage",
-   "cidade": false
-  },
-  {
-   "codigo": "G2_3",
-   "ato": 2,
-   "nivelTabela": 20,
-   "nomeSpoiler": "The Halani Gates",
-   "cidade": false
-  },
-  {
-   "codigo": "G2_3a",
-   "ato": 2,
-   "nivelTabela": 20,
-   "nomeSpoiler": "The Halani Gates",
-   "cidade": false
-  },
-  {
-   "codigo": "G2_3s",
-   "ato": 2,
-   "nivelTabela": 20,
-   "nomeSpoiler": "The Halani Gates",
-   "cidade": false
-  },
-  {
-   "codigo": "G2_4_1",
-   "ato": 2,
-   "nivelTabela": 21,
-   "nomeSpoiler": "Keth",
-   "cidade": false
-  },
-  {
-   "codigo": "G2_4_2",
-   "ato": 2,
-   "nivelTabela": 22,
-   "nomeSpoiler": "The Lost City",
-   "cidade": false
-  },
-  {
-   "codigo": "G2_4_3",
-   "ato": 2,
-   "nivelTabela": 23,
-   "nomeSpoiler": "Buried Shrines",
-   "cidade": false
-  },
-  {
-   "codigo": "G2_5_1",
-   "ato": 2,
-   "nivelTabela": 21,
-   "nomeSpoiler": "Mastodon Badlands",
-   "cidade": false
-  },
-  {
-   "codigo": "G2_5_2",
-   "ato": 2,
-   "nivelTabela": 22,
-   "nomeSpoiler": "The Bone Pits",
-   "cidade": false
-  },
-  {
-   "codigo": "G2_6",
-   "ato": 2,
-   "nivelTabela": 21,
-   "nomeSpoiler": "Valley of the Titans",
-   "cidade": false
-  },
-  {
-   "codigo": "G2_7",
-   "ato": 2,
-   "nivelTabela": 22,
-   "nomeSpoiler": "The Titan Grotto",
-   "cidade": false
-  },
-  {
-   "codigo": "G2_8",
-   "ato": 2,
-   "nivelTabela": 28,
-   "nomeSpoiler": "Deshar",
-   "cidade": false
-  },
-  {
-   "codigo": "G2_8a",
-   "ato": 2,
-   "nivelTabela": 28,
-   "nomeSpoiler": "Deshar",
-   "cidade": false
-  },
-  {
-   "codigo": "G2_9_1",
-   "ato": 2,
-   "nivelTabela": 29,
-   "nomeSpoiler": "Path of Mourning",
-   "cidade": false
-  },
-  {
-   "codigo": "G2_9_2",
-   "ato": 2,
-   "nivelTabela": 30,
-   "nomeSpoiler": "The Spires of Deshar",
-   "cidade": false
-  },
-  {
-   "codigo": "G2_10_1",
-   "ato": 2,
-   "nivelTabela": 17,
-   "nomeSpoiler": "Mawdun Quarry",
-   "cidade": false
-  },
-  {
-   "codigo": "G2_10_2",
-   "ato": 2,
-   "nivelTabela": 18,
-   "nomeSpoiler": "Mawdun Mine",
-   "cidade": false
-  },
-  {
-   "codigo": "G2_11",
-   "ato": 2,
-   "nivelTabela": 30,
-   "nomeSpoiler": "The Dreadnought's Wake",
-   "cidade": false
-  },
-  {
-   "codigo": "G2_12",
-   "ato": 2,
-   "nivelTabela": 31,
-   "nomeSpoiler": "Dreadnought",
-   "cidade": false
-  },
-  {
-   "codigo": "G2_13",
-   "ato": 2,
-   "nivelTabela": 22,
-   "nomeSpoiler": "Trial of the Sekhemas",
-   "cidade": false
-  },
-  {
-   "codigo": "G3_town",
-   "ato": 3,
-   "nivelTabela": 44,
-   "nomeSpoiler": "Ziggurat Encampment",
-   "cidade": true
-  },
-  {
-   "codigo": "G3_1",
-   "ato": 3,
-   "nivelTabela": 33,
-   "nomeSpoiler": "Sandswept Marsh",
-   "cidade": false
-  },
-  {
-   "codigo": "G3_2_1",
-   "ato": 3,
-   "nivelTabela": 35,
-   "nomeSpoiler": "Infested Barrens",
-   "cidade": false
-  },
-  {
-   "codigo": "G3_2_2",
-   "ato": 3,
-   "nivelTabela": 39,
-   "nomeSpoiler": "The Matlan Waterways",
-   "cidade": false
-  },
-  {
-   "codigo": "G3_3",
-   "ato": 3,
-   "nivelTabela": 34,
-   "nomeSpoiler": "Jungle Ruins",
-   "cidade": false
-  },
-  {
-   "codigo": "G3_4",
-   "ato": 3,
-   "nivelTabela": 35,
-   "nomeSpoiler": "The Venom Crypts",
-   "cidade": false
-  },
-  {
-   "codigo": "G3_5",
-   "ato": 3,
-   "nivelTabela": 36,
-   "nomeSpoiler": "Chimeral Wetlands",
-   "cidade": false
-  },
-  {
-   "codigo": "G3_6_1",
-   "ato": 3,
-   "nivelTabela": 37,
-   "nomeSpoiler": "Jiquani's Machinarium",
-   "cidade": false
-  },
-  {
-   "codigo": "G3_6_2",
-   "ato": 3,
-   "nivelTabela": 38,
-   "nomeSpoiler": "Jiquani's Sanctum",
-   "cidade": false
-  },
-  {
-   "codigo": "G3_7",
-   "ato": 3,
-   "nivelTabela": 40,
-   "nomeSpoiler": "The Azak Bog",
-   "cidade": false
-  },
-  {
-   "codigo": "G3_8",
-   "ato": 3,
-   "nivelTabela": 40,
-   "nomeSpoiler": "The Drowned City",
-   "cidade": false
-  },
-  {
-   "codigo": "G3_9",
-   "ato": 3,
-   "nivelTabela": 41,
-   "nomeSpoiler": "The Molten Vault",
-   "cidade": false
-  },
-  {
-   "codigo": "G3_10",
-   "ato": 3,
-   "nivelTabela": 38,
-   "nomeSpoiler": "The Trial of Chaos",
-   "cidade": false
-  },
-  {
-   "codigo": "G3_10_Airlock",
-   "ato": 3,
-   "nivelTabela": 38,
-   "nomeSpoiler": "The Temple of Chaos",
-   "cidade": false
-  },
-  {
-   "codigo": "G3_11",
-   "ato": 3,
-   "nivelTabela": 41,
-   "nomeSpoiler": "Apex of Filth",
-   "cidade": false
-  },
-  {
-   "codigo": "G3_12",
-   "ato": 3,
-   "nivelTabela": 42,
-   "nomeSpoiler": "Temple of Kopec",
-   "cidade": false
-  },
-  {
-   "codigo": "G3_14",
-   "ato": 3,
-   "nivelTabela": 43,
-   "nomeSpoiler": "Utzaal",
-   "cidade": false
-  },
-  {
-   "codigo": "G3_15",
-   "ato": 3,
-   "nivelTabela": 43,
-   "nomeSpoiler": "Library of Kamasa",
-   "cidade": false
-  },
-  {
-   "codigo": "G3_16",
-   "ato": 3,
-   "nivelTabela": 44,
-   "nomeSpoiler": "Aggorat",
-   "cidade": false
-  },
-  {
-   "codigo": "G3_17",
-   "ato": 3,
-   "nivelTabela": 45,
-   "nomeSpoiler": "The Black Chambers",
-   "cidade": false
-  },
-  {
-   "codigo": "G4_town",
-   "ato": 4,
-   "nivelTabela": 53,
-   "nomeSpoiler": "Kingsmarch",
-   "cidade": true
-  },
-  {
-   "codigo": "G4_1_1",
-   "ato": 4,
-   "nivelTabela": 46,
-   "nomeSpoiler": "Isle of Kin",
-   "cidade": false
-  },
-  {
-   "codigo": "G4_1_2",
-   "ato": 4,
-   "nivelTabela": 47,
-   "nomeSpoiler": "Volcanic Warrens",
-   "cidade": false
-  },
-  {
-   "codigo": "G4_2_1",
-   "ato": 4,
-   "nivelTabela": 46,
-   "nomeSpoiler": "Kedge Bay",
-   "cidade": false
-  },
-  {
-   "codigo": "G4_2_2",
-   "ato": 4,
-   "nivelTabela": 47,
-   "nomeSpoiler": "Journey's End",
-   "cidade": false
-  },
-  {
-   "codigo": "G4_3_1",
-   "ato": 4,
-   "nivelTabela": 46,
-   "nomeSpoiler": "Whakapanu Island",
-   "cidade": false
-  },
-  {
-   "codigo": "G4_3_2",
-   "ato": 4,
-   "nivelTabela": 47,
-   "nomeSpoiler": "Singing Caverns",
-   "cidade": false
-  },
-  {
-   "codigo": "G4_4_1",
-   "ato": 4,
-   "nivelTabela": 46,
-   "nomeSpoiler": "Eye of Hinekora",
-   "cidade": false
-  },
-  {
-   "codigo": "G4_4_2",
-   "ato": 4,
-   "nivelTabela": 47,
-   "nomeSpoiler": "Halls of the Dead",
-   "cidade": false
-  },
-  {
-   "codigo": "G4_4_3",
-   "ato": 4,
-   "nivelTabela": 51,
-   "nomeSpoiler": "Trial of the Ancestors",
-   "cidade": false
-  },
-  {
-   "codigo": "G4_5_1",
-   "ato": 4,
-   "nivelTabela": 46,
-   "nomeSpoiler": "Abandoned Prison",
-   "cidade": false
-  },
-  {
-   "codigo": "G4_5_2",
-   "ato": 4,
-   "nivelTabela": 47,
-   "nomeSpoiler": "Solitary Confinement",
-   "cidade": false
-  },
-  {
-   "codigo": "G4_7",
-   "ato": 4,
-   "nivelTabela": 46,
-   "nomeSpoiler": "Shrike Island",
-   "cidade": false
-  },
-  {
-   "codigo": "G4_8a",
-   "ato": 4,
-   "nivelTabela": 52,
-   "nomeSpoiler": "Arastas",
-   "cidade": false
-  },
-  {
-   "codigo": "G4_8b",
-   "ato": 4,
-   "nivelTabela": 52,
-   "nomeSpoiler": "Arastas",
-   "cidade": false
-  },
-  {
-   "codigo": "G4_9_",
-   "ato": 4,
-   "nivelTabela": 53,
-   "nomeSpoiler": "Isle of Decay",
-   "cidade": false
-  },
-  {
-   "codigo": "G4_10",
-   "ato": 4,
-   "nivelTabela": 52,
-   "nomeSpoiler": "The Excavation",
-   "cidade": false
-  },
-  {
-   "codigo": "G4_11_1a",
-   "ato": 4,
-   "nivelTabela": 53,
-   "nomeSpoiler": "Ngakanu",
-   "cidade": false
-  },
-  {
-   "codigo": "G4_11_1b",
-   "ato": 4,
-   "nivelTabela": 53,
-   "nomeSpoiler": "Ngakanu",
-   "cidade": false
-  },
-  {
-   "codigo": "G4_11_2",
-   "ato": 4,
-   "nivelTabela": 53,
-   "nomeSpoiler": "Heart of the Tribe",
-   "cidade": false
-  },
-  {
-   "codigo": "G4_13",
-   "ato": 4,
-   "nivelTabela": 53,
-   "nomeSpoiler": "Plunder's Point",
-   "cidade": false
-  },
-  {
-   "codigo": "G4_14",
-   "ato": 4,
-   "nivelTabela": 53,
-   "nomeSpoiler": "Brinerot Cove",
-   "cidade": false
-  },
-  {
-   "codigo": "G5_town",
-   "ato": 5,
-   "nivelTabela": 60,
-   "nomeSpoiler": "The Hideaway",
-   "cidade": true
-  },
-  {
-   "codigo": "G5_1",
-   "ato": 5,
-   "nivelTabela": 54,
-   "nomeSpoiler": "Oriath Harbour",
-   "cidade": false
-  },
-  {
-   "codigo": "G5_2",
-   "ato": 5,
-   "nivelTabela": 54,
-   "nomeSpoiler": "Slums of Theopolis",
-   "cidade": false
-  },
-  {
-   "codigo": "G5_3_1",
-   "ato": 5,
-   "nivelTabela": 55,
-   "nomeSpoiler": "The Cisterns",
-   "cidade": false
-  },
-  {
-   "codigo": "G5_4",
-   "ato": 5,
-   "nivelTabela": 59,
-   "nomeSpoiler": "Den of Pleasure",
-   "cidade": false
-  },
-  {
-   "codigo": "G5_5",
-   "ato": 5,
-   "nivelTabela": 55,
-   "nomeSpoiler": "Plaza of Patrons",
-   "cidade": false
-  },
-  {
-   "codigo": "G5_6",
-   "ato": 5,
-   "nivelTabela": 56,
-   "nomeSpoiler": "The Grand Arena",
-   "cidade": false
-  },
-  {
-   "codigo": "G5_7",
-   "ato": 5,
-   "nivelTabela": 56,
-   "nomeSpoiler": "Eternal Pantheon",
-   "cidade": false
-  },
-  {
-   "codigo": "G5_8_1",
-   "ato": 5,
-   "nivelTabela": 56,
-   "nomeSpoiler": "The Hallowed Tombs",
-   "cidade": false
-  },
-  {
-   "codigo": "G5_8_2",
-   "ato": 5,
-   "nivelTabela": 58,
-   "nomeSpoiler": "Blighted Crypt",
-   "cidade": false
-  },
-  {
-   "codigo": "G5_9",
-   "ato": 5,
-   "nivelTabela": 57,
-   "nomeSpoiler": "Gardens of Cecilia",
-   "cidade": false
-  },
-  {
-   "codigo": "G5_10",
-   "ato": 5,
-   "nivelTabela": 57,
-   "nomeSpoiler": "Fallen Estates",
-   "cidade": false
-  },
-  {
-   "codigo": "G5_11",
-   "ato": 5,
-   "nivelTabela": 58,
-   "nomeSpoiler": "Estate of the High Templar",
-   "cidade": false
-  },
-  {
-   "codigo": "G5_12",
-   "ato": 5,
-   "nivelTabela": 58,
-   "nomeSpoiler": "The Undercroft",
-   "cidade": false
-  },
-  {
-   "codigo": "G5_13",
-   "ato": 5,
-   "nivelTabela": 59,
-   "nomeSpoiler": "Cradle of the Nine",
-   "cidade": false
-  },
-  {
-   "codigo": "G5_14",
-   "ato": 5,
-   "nivelTabela": 59,
-   "nomeSpoiler": "The Procession Hall",
-   "cidade": false
-  },
-  {
-   "codigo": "G5_15",
-   "ato": 5,
-   "nivelTabela": 60,
-   "nomeSpoiler": "Noble Terraces",
-   "cidade": false
-  },
-  {
-   "codigo": "G5_16",
-   "ato": 5,
-   "nivelTabela": 60,
-   "nomeSpoiler": "Square of the Saviour",
-   "cidade": false
-  },
-  {
-   "codigo": "G6_town",
-   "ato": 6,
-   "nivelTabela": 64,
-   "nomeSpoiler": "All That Remains",
-   "cidade": true
-  },
-  {
-   "codigo": "G6_1",
-   "ato": 6,
-   "nivelTabela": 61,
-   "nomeSpoiler": "Corrupted Expanse",
-   "cidade": false
-  },
-  {
-   "codigo": "G6_2",
-   "ato": 6,
-   "nivelTabela": 61,
-   "nomeSpoiler": "Asala's Dream",
-   "cidade": false
-  },
-  {
-   "codigo": "G6_3",
-   "ato": 6,
-   "nivelTabela": 61,
-   "nomeSpoiler": "Doryani's Dream",
-   "cidade": false
-  },
-  {
-   "codigo": "G6_4",
-   "ato": 6,
-   "nivelTabela": 61,
-   "nomeSpoiler": "Tavakai's Dream",
-   "cidade": false
-  },
-  {
-   "codigo": "G6_5",
-   "ato": 6,
-   "nivelTabela": 63,
-   "nomeSpoiler": "Oriana's Dream",
-   "cidade": false
-  },
-  {
-   "codigo": "G6_6_1",
-   "ato": 6,
-   "nivelTabela": 64,
-   "nomeSpoiler": "Domain of the Beast",
-   "cidade": false
-  },
-  {
-   "codigo": "G6_6_2",
-   "ato": 6,
-   "nivelTabela": 64,
-   "nomeSpoiler": "Nexus of Nightmare",
-   "cidade": false
-  }
- ]
+  "penalidadeConfirmacao": "Valores por ato confirmados (PoB, wiki, guias). O degrau no nível 45 e no 60 vem do PoExile; o do 60 também do Guides of Exile.",
+  "atos": [
+    {
+      "ato": 1,
+      "nivelArea": [1, 15],
+      "nivelAoEntrar": 1,
+      "nivelAoSair": [14, 16],
+      "minimoDeQuemCorre": [13, 14],
+      "penalidade": [0],
+      "metaResistencia": "nenhuma; não deixar passar anel ou bota com resistência",
+      "semSpoiler": ["+4 pontos", "+30 de Spirit", "+10% frio", "+20 de vida"],
+      "frascos": [4, 10],
+      "vendedor": [5, 10],
+      "gemaMax": 5
+    },
+    {
+      "ato": 2,
+      "nivelArea": [16, 31],
+      "nivelAoEntrar": [14, 16],
+      "nivelAoSair": [30, 32],
+      "minimoDeQuemCorre": [28, 29],
+      "penalidade": [10],
+      "metaResistencia": "nenhuma negativa; mirar 30%",
+      "semSpoiler": ["+4 pontos", "+10% raio", "+1 vaga de charm", "primeira ascensão (2 pontos)"],
+      "frascos": [16, 23, 30],
+      "vendedor": [16, 30],
+      "gemaMax": 9
+    },
+    {
+      "ato": 3,
+      "nivelArea": [33, 45],
+      "nivelAoEntrar": [30, 32],
+      "nivelAoSair": [44, 46],
+      "minimoDeQuemCorre": [41, 41],
+      "penalidade": [20, 30],
+      "metaResistencia": "50% nas três antes do último chefe",
+      "semSpoiler": [
+        "+4 pontos",
+        "+30 de Spirit",
+        "+10% fogo",
+        "1 bônus à escolha",
+        "segunda ascensão (2 pontos)"
+      ],
+      "frascos": [40],
+      "vendedor": [33],
+      "gemaMax": 11
+    },
+    {
+      "ato": 4,
+      "nivelArea": [46, 53],
+      "nivelAoEntrar": [44, 46],
+      "nivelAoSair": [52, 54],
+      "minimoDeQuemCorre": [48, 48],
+      "penalidade": [30],
+      "metaResistencia": "50% a 60%",
+      "semSpoiler": ["+4 pontos", "+5% de mana", "5 bônus à escolha (3 podem ser resistência)"],
+      "frascos": [50],
+      "vendedor": [46],
+      "gemaMax": 13
+    },
+    {
+      "ato": 5,
+      "nivelArea": [54, 60],
+      "nivelAoEntrar": [52, 54],
+      "nivelAoSair": [59, 61],
+      "minimoDeQuemCorre": [54, 55],
+      "penalidade": [40, 50],
+      "metaResistencia": "60% ou mais; 75% em raio e o mais perto disso em fogo antes do último chefe",
+      "semSpoiler": ["+4 pontos", "+40 de Spirit", "+5% de vida"],
+      "frascos": [60],
+      "vendedor": [],
+      "gemaMax": 14
+    },
+    {
+      "ato": 6,
+      "nivelArea": [61, 64],
+      "nivelAoEntrar": [59, 61],
+      "nivelAoSair": [64, 65],
+      "minimoDeQuemCorre": [58, 58],
+      "penalidade": [50],
+      "metaResistencia": "75% nas três se der; sobra para o próximo degrau",
+      "semSpoiler": ["+4 pontos"],
+      "frascos": [],
+      "vendedor": [65],
+      "gemaMax": 15
+    }
+  ],
+  "recompensas": [
+    {
+      "id": "a1-frio",
+      "ato": 1,
+      "tipo": "resistencia",
+      "semSpoiler": "+10% de resistência a frio",
+      "spoiler": {
+        "area": "Clearfell",
+        "codigoArea": "G1_2",
+        "nivelArea": 2,
+        "alvo": "Beira of the Rotten Pack",
+        "como": "matar o chefe opcional",
+        "itemParaUsar": "Head of the Winter Wolf"
+      },
+      "valor": {
+        "frio": 10
+      },
+      "escolha": false,
+      "noPob": 34570,
+      "stringId": "QuestFlagRewardPassiveCroneDropUsed",
+      "perdeSeNaoPegar": false,
+      "daParaVoltar": true,
+      "confirmacao": "confirmado",
+      "fontes": ["pob", "poe2db", "wiki", "cc", "goe", "pex", "atl"],
+      "textoDoJogo": ["+10% to Cold Resistance"]
+    },
+    {
+      "id": "a1-pontos-1",
+      "ato": 1,
+      "tipo": "pontos",
+      "semSpoiler": "+2 pontos de passiva de conjunto de armas",
+      "spoiler": {
+        "area": "Hunting Grounds",
+        "codigoArea": "G1_11",
+        "nivelArea": 10,
+        "alvo": "The Crowbell",
+        "como": "matar o chefe opcional",
+        "itemParaUsar": "Book of Specialisation"
+      },
+      "valor": {
+        "pontosConjuntoArmas": 2
+      },
+      "escolha": false,
+      "noPob": null,
+      "stringId": null,
+      "perdeSeNaoPegar": false,
+      "daParaVoltar": true,
+      "confirmacao": "confirmado",
+      "fontes": ["poe2db", "wiki", "cc", "goe", "pex", "atl"]
+    },
+    {
+      "id": "a1-spirit",
+      "ato": 1,
+      "tipo": "spirit",
+      "semSpoiler": "+30 de Spirit",
+      "spoiler": {
+        "area": "Freythorn",
+        "codigoArea": "G1_12",
+        "nivelArea": 11,
+        "alvo": "The King in the Mists",
+        "como": "ativar os altares de ritual da área e matar o chefe",
+        "itemParaUsar": "Gembloom Skull"
+      },
+      "valor": {
+        "spirit": 30
+      },
+      "escolha": false,
+      "noPob": 46213,
+      "stringId": "QuestFlagRewardPassiveSpiritDraught1Used",
+      "perdeSeNaoPegar": false,
+      "daParaVoltar": true,
+      "confirmacao": "confirmado",
+      "fontes": ["pob", "poe2db", "wiki", "cc", "goe", "pex", "atl"],
+      "textoDoJogo": ["+30 to Spirit"],
+      "obs": "O chefe também larga uma gema de Spirit bruta de nível 4 [uma fonte só para o nível]."
+    },
+    {
+      "id": "a1-pontos-2",
+      "ato": 1,
+      "tipo": "pontos",
+      "semSpoiler": "+2 pontos de passiva de conjunto de armas",
+      "spoiler": {
+        "area": "Ogham Farmlands",
+        "codigoArea": "G1_13_1",
+        "nivelArea": 12,
+        "alvo": "Una's Lute",
+        "como": "achar o alaúde numa das cabanas e entregar a Una na cidade",
+        "itemParaUsar": "Book of Specialisation"
+      },
+      "valor": {
+        "pontosConjuntoArmas": 2
+      },
+      "escolha": false,
+      "noPob": null,
+      "stringId": null,
+      "perdeSeNaoPegar": false,
+      "daParaVoltar": true,
+      "confirmacao": "confirmado",
+      "fontes": ["poe2db", "wiki", "cc", "goe", "pex", "atl"]
+    },
+    {
+      "id": "a1-vida",
+      "ato": 1,
+      "tipo": "vida",
+      "semSpoiler": "+20 de vida máxima",
+      "spoiler": {
+        "area": "Ogham Manor",
+        "codigoArea": "G1_15",
+        "nivelArea": 15,
+        "alvo": "Candlemass, the Living Rite",
+        "como": "ler o Psalm of Madness para acordar o chefe e matar",
+        "itemParaUsar": "Candlemass' Essence"
+      },
+      "valor": {
+        "vidaFixa": 20
+      },
+      "escolha": false,
+      "noPob": 17386,
+      "stringId": "QuestFlagRewardPassiveManorGargoyleUsed",
+      "perdeSeNaoPegar": false,
+      "daParaVoltar": true,
+      "confirmacao": "confirmado",
+      "fontes": ["pob", "poe2db", "wiki", "cc", "goe", "pex", "atl"],
+      "textoDoJogo": ["+20 to maximum Life"]
+    },
+    {
+      "id": "a2-pontos-1",
+      "ato": 2,
+      "tipo": "pontos",
+      "semSpoiler": "+2 pontos de passiva de conjunto de armas",
+      "spoiler": {
+        "area": "Keth",
+        "codigoArea": "G2_4_1",
+        "nivelArea": 21,
+        "alvo": "Kabala, Constrictor Queen",
+        "como": "matar a chefe opcional",
+        "itemParaUsar": "Book of Specialisation"
+      },
+      "valor": {
+        "pontosConjuntoArmas": 2
+      },
+      "escolha": false,
+      "noPob": null,
+      "stringId": null,
+      "perdeSeNaoPegar": false,
+      "daParaVoltar": true,
+      "confirmacao": "confirmado",
+      "fontes": ["poe2db", "wiki", "cc", "goe", "pex", "atl"]
+    },
+    {
+      "id": "a2-charm",
+      "ato": 2,
+      "tipo": "charm",
+      "semSpoiler": "+1 vaga de charm e um bônus de charm à escolha",
+      "spoiler": {
+        "area": "Valley of the Titans",
+        "codigoArea": "G2_6",
+        "nivelArea": 21,
+        "alvo": "Relic Altar",
+        "como": "juntar as duas relíquias (Kabala Clan Relic, em Keth; Sun Clan Relic, em The Bone Pits) e pôr no altar",
+        "itemParaUsar": null
+      },
+      "valor": {
+        "vagasCharm": 1
+      },
+      "escolha": true,
+      "noPob": 22820,
+      "stringId": "QuestFlagRewardPassiveMedallion",
+      "perdeSeNaoPegar": false,
+      "daParaVoltar": true,
+      "confirmacao": "confirmado",
+      "fontes": ["pob", "poe2db", "cc", "goe", "pex", "atl"],
+      "opcoes": [
+        {
+          "effectId": 59392,
+          "nome": "Kabala Clan Relic",
+          "texto": ["+1 Charm Slot", "30% increased Charm Charges gained"],
+          "costumaServirPara": "Quem quer charms prontos mais vezes. É a escolha mais comum de quem corre."
+        },
+        {
+          "effectId": 53229,
+          "nome": "Sun Clan Relic",
+          "texto": ["30% increased Charm Effect Duration", "+1 Charm Slot"],
+          "costumaServirPara": "Quem usa charm com efeito que vale a pena alongar."
+        }
+      ],
+      "trocaDepois": {
+        "pode": true,
+        "onde": "tela de Habilidades Passivas ou o próprio altar"
+      },
+      "obs": "A vaga vem com as duas opções. A wiki ainda mostra uma segunda opção antiga (mana dos frascos)."
+    },
+    {
+      "id": "a2-pontos-2",
+      "ato": 2,
+      "tipo": "pontos",
+      "semSpoiler": "+2 pontos de passiva de conjunto de armas",
+      "spoiler": {
+        "area": "Deshar",
+        "codigoArea": "G2_8",
+        "nivelArea": 28,
+        "alvo": "Final Letter",
+        "como": "pegar a carta no corpo e entregar a Shambrin na cidade",
+        "itemParaUsar": "Book of Specialisation"
+      },
+      "valor": {
+        "pontosConjuntoArmas": 2
+      },
+      "escolha": false,
+      "noPob": null,
+      "stringId": null,
+      "perdeSeNaoPegar": false,
+      "daParaVoltar": true,
+      "confirmacao": "confirmado",
+      "fontes": ["poe2db", "wiki", "cc", "goe", "pex", "atl"]
+    },
+    {
+      "id": "a2-raio",
+      "ato": 2,
+      "tipo": "resistencia",
+      "semSpoiler": "+10% de resistência a raio",
+      "spoiler": {
+        "area": "The Spires of Deshar",
+        "codigoArea": "G2_9_2",
+        "nivelArea": 30,
+        "alvo": "Sisters of Garukhan",
+        "como": "clicar no santuário",
+        "itemParaUsar": null
+      },
+      "valor": {
+        "raio": 10
+      },
+      "escolha": false,
+      "noPob": 49308,
+      "stringId": "QuestFlagRewardPassiveKinarhaShrineActivated",
+      "perdeSeNaoPegar": false,
+      "daParaVoltar": true,
+      "confirmacao": "confirmado",
+      "fontes": ["pob", "poe2db", "wiki", "cc", "goe", "pex", "atl"],
+      "textoDoJogo": ["+10% to Lightning Resistance"]
+    },
+    {
+      "id": "a3-pontos-1",
+      "ato": 3,
+      "tipo": "pontos",
+      "semSpoiler": "+2 pontos de passiva de conjunto de armas",
+      "spoiler": {
+        "area": "Jungle Ruins",
+        "codigoArea": "G3_3",
+        "nivelArea": 34,
+        "alvo": "Mighty Silverfist",
+        "como": "matar o chefe opcional",
+        "itemParaUsar": "Book of Specialisation"
+      },
+      "valor": {
+        "pontosConjuntoArmas": 2
+      },
+      "escolha": false,
+      "noPob": null,
+      "stringId": null,
+      "perdeSeNaoPegar": false,
+      "daParaVoltar": true,
+      "confirmacao": "confirmado",
+      "fontes": ["poe2db", "wiki", "cc", "goe", "pex", "atl"]
+    },
+    {
+      "id": "a3-veneno",
+      "ato": 3,
+      "tipo": "escolha",
+      "semSpoiler": "Um bônus à escolha: atordoamento, efeitos elementais ou mana",
+      "spoiler": {
+        "area": "The Venom Crypts",
+        "codigoArea": "G3_4",
+        "nivelArea": 35,
+        "alvo": "Corpse-snake Venom",
+        "como": "achar o veneno e entregar a Servi na cidade",
+        "itemParaUsar": null
+      },
+      "valor": null,
+      "escolha": true,
+      "noPob": 52660,
+      "stringId": "QuestFlagRewardPassiveSnakeLadyPotion_",
+      "perdeSeNaoPegar": false,
+      "daParaVoltar": true,
+      "confirmacao": "confirmado",
+      "fontes": ["pob", "poe2db", "wiki", "cc", "goe", "pex", "atl"],
+      "opcoes": [
+        {
+          "effectId": 51539,
+          "nome": "Venom Draught of Stone",
+          "texto": ["25% increased Stun Threshold"],
+          "costumaServirPara": "Corpo a corpo e quem é interrompido o tempo todo."
+        },
+        {
+          "effectId": 1322,
+          "nome": "Venom Draught of the Veil",
+          "texto": ["30% increased Elemental Ailment Threshold"],
+          "costumaServirPara": "Quem é congelado, eletrizado ou incendiado com frequência; build de escudo de energia ou evasão com pouca vida."
+        },
+        {
+          "effectId": 23584,
+          "nome": "Venom Draught of Clarity",
+          "texto": ["25% increased Mana Regeneration Rate"],
+          "costumaServirPara": "Conjurador que fica sem mana."
+        }
+      ],
+      "trocaDepois": {
+        "pode": true,
+        "onde": "tela de Habilidades Passivas"
+      },
+      "obs": "Guias da 0.5 dizem que a escolha é definitiva. Na 1.0 não é mais."
+    },
+    {
+      "id": "a3-fogo",
+      "ato": 3,
+      "tipo": "resistencia",
+      "semSpoiler": "+10% de resistência a fogo",
+      "spoiler": {
+        "area": "Jiquani's Machinarium",
+        "codigoArea": "G3_6_1",
+        "nivelArea": 37,
+        "alvo": "Blackjaw, the Remnant",
+        "como": "abrir a sala com um Small Soul Core extra e matar o chefe opcional",
+        "itemParaUsar": "The Flame Core"
+      },
+      "valor": {
+        "fogo": 10
+      },
+      "escolha": false,
+      "noPob": 49123,
+      "stringId": "QuestFlagRewardPassiveSoulCoreConsumableUsed",
+      "perdeSeNaoPegar": false,
+      "daParaVoltar": true,
+      "confirmacao": "confirmado",
+      "fontes": ["pob", "poe2db", "wiki", "cc", "goe", "pex", "atl"],
+      "textoDoJogo": ["+10% to Fire Resistance"]
+    },
+    {
+      "id": "a3-spirit",
+      "ato": 3,
+      "tipo": "spirit",
+      "semSpoiler": "+30 de Spirit",
+      "spoiler": {
+        "area": "The Azak Bog",
+        "codigoArea": "G3_7",
+        "nivelArea": 40,
+        "alvo": "Ignagduk, the Bog Witch",
+        "como": "matar a chefe opcional; a área é um beco que sai de The Matlan Waterways",
+        "itemParaUsar": "Gemrot Skull"
+      },
+      "valor": {
+        "spirit": 30
+      },
+      "escolha": false,
+      "noPob": 14354,
+      "stringId": "QuestFlagRewardPassiveSpiritDraught2Used",
+      "perdeSeNaoPegar": false,
+      "daParaVoltar": true,
+      "confirmacao": "confirmado",
+      "fontes": ["pob", "poe2db", "wiki", "cc", "goe", "pex", "atl"],
+      "textoDoJogo": ["+30 to Spirit"]
+    },
+    {
+      "id": "a3-pontos-2",
+      "ato": 3,
+      "tipo": "pontos",
+      "semSpoiler": "+2 pontos de passiva de conjunto de armas",
+      "spoiler": {
+        "area": "Aggorat",
+        "codigoArea": "G3_16",
+        "nivelArea": 44,
+        "alvo": "Sacrificial Heart",
+        "como": "pegar o coração que os inimigos de Utzaal e Aggorat largam e usar no altar, com o Sacrificial Dagger na bolsa",
+        "itemParaUsar": null
+      },
+      "valor": {
+        "pontosConjuntoArmas": 2
+      },
+      "escolha": false,
+      "noPob": null,
+      "stringId": null,
+      "perdeSeNaoPegar": false,
+      "daParaVoltar": true,
+      "confirmacao": "confirmado",
+      "fontes": ["poe2db", "wiki", "cc", "goe", "pex", "atl"]
+    },
+    {
+      "id": "a4-pontos-1",
+      "ato": 4,
+      "tipo": "pontos",
+      "semSpoiler": "+2 pontos de passiva de conjunto de armas",
+      "spoiler": {
+        "area": "Journey's End",
+        "codigoArea": "G4_2_2",
+        "nivelArea": 47,
+        "alvo": "Omniphobia, Fear Manifest",
+        "como": "vencer Captain Hartlin, libertar Freya, vencer Omniphobia e falar com Tujen",
+        "itemParaUsar": "Mist-shrouded Tome"
+      },
+      "valor": {
+        "pontosConjuntoArmas": 2
+      },
+      "escolha": false,
+      "noPob": null,
+      "stringId": null,
+      "perdeSeNaoPegar": false,
+      "daParaVoltar": true,
+      "confirmacao": "confirmado",
+      "fontes": ["poe2db", "wiki", "cc", "goe", "pex", "atl"]
+    },
+    {
+      "id": "a4-mana",
+      "ato": 4,
+      "tipo": "mana",
+      "semSpoiler": "+5% de mana máxima",
+      "spoiler": {
+        "area": "Eye of Hinekora",
+        "codigoArea": "G4_4_1",
+        "nivelArea": 46,
+        "alvo": "Navali's Rest (Silent Hall)",
+        "como": "prestar respeito no salão perto do fim da área",
+        "itemParaUsar": null
+      },
+      "valor": {
+        "manaPct": 5
+      },
+      "escolha": false,
+      "noPob": 9654,
+      "stringId": "QuestFlagRewardPassiveNavaliCorpseActivated",
+      "perdeSeNaoPegar": false,
+      "daParaVoltar": true,
+      "confirmacao": "confirmado",
+      "fontes": ["pob", "poe2db", "wiki", "cc", "goe", "pex", "atl"],
+      "textoDoJogo": ["5% increased maximum Mana"],
+      "obs": "A área só abre depois de libertar Matiki em Volcanic Warrens."
+    },
+    {
+      "id": "a4-frasco",
+      "ato": 4,
+      "tipo": "escolha",
+      "semSpoiler": "Frascos de vida ou de mana recuperam 30% mais",
+      "spoiler": {
+        "area": "Abandoned Prison",
+        "codigoArea": "G4_5_1",
+        "nivelArea": 46,
+        "alvo": "Goddess of Justice",
+        "como": "abrir a capela com a chave achada na prisão e escolher",
+        "itemParaUsar": null
+      },
+      "valor": null,
+      "escolha": true,
+      "noPob": 64768,
+      "stringId": "QuestFlagRewardPassiveJusticeScaleActive",
+      "perdeSeNaoPegar": false,
+      "daParaVoltar": true,
+      "confirmacao": "confirmado",
+      "fontes": ["pob", "poe2db", "wiki", "cc", "goe", "pex", "atl"],
+      "opcoes": [
+        {
+          "effectId": 37114,
+          "nome": "Goddess of Justice",
+          "texto": ["30% increased Life Recovery from Flasks"],
+          "costumaServirPara": "Quase toda build na campanha."
+        },
+        {
+          "effectId": 57480,
+          "nome": "Goddess of Justice",
+          "texto": ["30% increased Mana Recovery from Flasks"],
+          "costumaServirPara": "Conjurador que vive no frasco de mana, ou quem não usa vida (Chaos Inoculation)."
+        }
+      ],
+      "trocaDepois": {
+        "pode": true,
+        "onde": "tela de Habilidades Passivas ou a própria estátua"
+      }
+    },
+    {
+      "id": "a4-licao",
+      "ato": 4,
+      "tipo": "escolha",
+      "semSpoiler": "Um bônus de defesa à escolha",
+      "spoiler": {
+        "area": "Whakapanu Island",
+        "codigoArea": "G4_3_1",
+        "nivelArea": 46,
+        "alvo": "Great White One",
+        "como": "matar o chefe opcional e levar a Shark Fin a Kaimana",
+        "itemParaUsar": null
+      },
+      "valor": null,
+      "escolha": true,
+      "noPob": 61963,
+      "stringId": "QuestFlagRewardPassiveAct4Totem",
+      "perdeSeNaoPegar": false,
+      "daParaVoltar": true,
+      "confirmacao": "confirmado",
+      "fontes": ["pob", "poe2db", "wiki", "cc", "goe", "pex", "atl"],
+      "opcoes": [
+        {
+          "effectId": 53541,
+          "nome": "Kaom's Lesson",
+          "texto": ["30% increased Armour, Evasion and Energy Shield"],
+          "costumaServirPara": "Quem junta muita defesa de um tipo só, principalmente escudo de energia ou evasão."
+        },
+        {
+          "effectId": 28333,
+          "nome": "Rakiata's Lesson",
+          "texto": [
+            "+15% of Armour also applies to Elemental Damage",
+            "Gain Deflection Rating equal to 12% of Evasion Rating",
+            "12% faster start of Energy Shield Recharge"
+          ],
+          "costumaServirPara": "Quem usa muita armadura e apanha de elementos, ou mistura armadura, evasão e escudo. Vale medir as duas no motor."
+        }
+      ],
+      "trocaDepois": {
+        "pode": true,
+        "onde": "tela de Habilidades Passivas"
+      }
+    },
+    {
+      "id": "a4-tat-raio",
+      "ato": 4,
+      "tipo": "escolha",
+      "semSpoiler": "+5 de Destreza ou +5% de resistência a raio",
+      "spoiler": {
+        "area": "Halls of the Dead",
+        "codigoArea": "G4_4_2",
+        "nivelArea": 47,
+        "alvo": "Tawhoa's Test",
+        "como": "passar no teste",
+        "itemParaUsar": null
+      },
+      "valor": null,
+      "escolha": true,
+      "noPob": 30762,
+      "stringId": "QuestFlagRewardPassiveTattoo1_",
+      "perdeSeNaoPegar": false,
+      "daParaVoltar": true,
+      "confirmacao": "confirmado",
+      "fontes": ["pob", "poe2db", "wiki", "cc", "goe", "pex", "atl"],
+      "opcoes": [
+        {
+          "effectId": 27836,
+          "nome": "Dexterity Tattoo of Tawhoa",
+          "texto": ["+5 to Dexterity"],
+          "costumaServirPara": "Só se faltar Destreza para uma gema ou peça."
+        },
+        {
+          "effectId": 24890,
+          "nome": "Lightning Tattoo of Tawhoa",
+          "texto": ["+5% to Lightning Resistance"],
+          "costumaServirPara": "O padrão: resistência é mais difícil de achar."
+        }
+      ],
+      "trocaDepois": {
+        "pode": true,
+        "onde": "tela de Habilidades Passivas"
+      }
+    },
+    {
+      "id": "a4-tat-frio",
+      "ato": 4,
+      "tipo": "escolha",
+      "semSpoiler": "+5 de Inteligência ou +5% de resistência a frio",
+      "spoiler": {
+        "area": "Halls of the Dead",
+        "codigoArea": "G4_4_2",
+        "nivelArea": 47,
+        "alvo": "Tasalio's Test",
+        "como": "passar no teste",
+        "itemParaUsar": null
+      },
+      "valor": null,
+      "escolha": true,
+      "noPob": 61559,
+      "stringId": "QuestFlagRewardPassiveTattoo2",
+      "perdeSeNaoPegar": false,
+      "daParaVoltar": true,
+      "confirmacao": "confirmado",
+      "fontes": ["pob", "poe2db", "wiki", "cc", "goe", "pex", "atl"],
+      "opcoes": [
+        {
+          "effectId": 29191,
+          "nome": "Intelligence Tattoo of Tasalio",
+          "texto": ["+5 to Intelligence"],
+          "costumaServirPara": "Só se faltar Inteligência para uma gema ou peça."
+        },
+        {
+          "effectId": 37405,
+          "nome": "Cold Tattoo of Tasalio",
+          "texto": ["+5% to Cold Resistance"],
+          "costumaServirPara": "O padrão."
+        }
+      ],
+      "trocaDepois": {
+        "pode": true,
+        "onde": "tela de Habilidades Passivas"
+      }
+    },
+    {
+      "id": "a4-tat-fogo",
+      "ato": 4,
+      "tipo": "escolha",
+      "semSpoiler": "+5 de Força ou +5% de resistência a fogo",
+      "spoiler": {
+        "area": "Halls of the Dead",
+        "codigoArea": "G4_4_2",
+        "nivelArea": 47,
+        "alvo": "Ngamahu's Test",
+        "como": "passar no teste",
+        "itemParaUsar": null
+      },
+      "valor": null,
+      "escolha": true,
+      "noPob": 7855,
+      "stringId": "QuestFlagRewardPassiveTattoo3",
+      "perdeSeNaoPegar": false,
+      "daParaVoltar": true,
+      "confirmacao": "confirmado",
+      "fontes": ["pob", "poe2db", "wiki", "cc", "goe", "pex", "atl"],
+      "opcoes": [
+        {
+          "effectId": 28411,
+          "nome": "Strength Tattoo of Ngamahu",
+          "texto": ["+5 to Strength"],
+          "costumaServirPara": "Só se faltar Força para uma gema ou peça."
+        },
+        {
+          "effectId": 47471,
+          "nome": "Fire Tattoo of Ngamahu",
+          "texto": ["+5% to Fire Resistance"],
+          "costumaServirPara": "O padrão."
+        }
+      ],
+      "trocaDepois": {
+        "pode": true,
+        "onde": "tela de Habilidades Passivas"
+      }
+    },
+    {
+      "id": "a4-pontos-2",
+      "ato": 4,
+      "tipo": "pontos",
+      "semSpoiler": "+2 pontos de passiva de conjunto de armas",
+      "spoiler": {
+        "area": "Trial of the Ancestors",
+        "codigoArea": "G4_4_3",
+        "nivelArea": 51,
+        "alvo": "Yama the White",
+        "como": "vencer Yama em Halls of the Dead, entregar a Silver Coin e terminar a prova",
+        "itemParaUsar": "Tattoo of Hinekora"
+      },
+      "valor": {
+        "pontosConjuntoArmas": 2
+      },
+      "escolha": false,
+      "noPob": null,
+      "stringId": null,
+      "perdeSeNaoPegar": false,
+      "daParaVoltar": true,
+      "confirmacao": "confirmado",
+      "fontes": ["poe2db", "wiki", "cc", "goe", "pex", "atl"],
+      "obs": "O mapa marca Yama e a prova com os mesmos dois pontos: contar uma vez só."
+    },
+    {
+      "id": "a5-vida",
+      "ato": 5,
+      "tipo": "vida",
+      "semSpoiler": "+5% de vida máxima",
+      "spoiler": {
+        "area": "The Cisterns",
+        "codigoArea": "G5_3_1",
+        "nivelArea": 55,
+        "alvo": "Roach Nests (Waterwheel)",
+        "como": "falar com Elwynian, limpar os ninhos na roda-d’água e voltar a Elwynian",
+        "itemParaUsar": "Mysterious Vial"
+      },
+      "valor": {
+        "vidaPct": 5
+      },
+      "escolha": false,
+      "noPob": 48343,
+      "stringId": "QuestFlagRewardPassiveWaterWheelVial-TitansHeadUsed",
+      "perdeSeNaoPegar": false,
+      "daParaVoltar": true,
+      "confirmacao": "confirmado",
+      "fontes": ["pob", "poe2db", "cc", "goe", "pex", "atl"],
+      "textoDoJogo": ["5% increased maximum Life"]
+    },
+    {
+      "id": "a5-pontos-1",
+      "ato": 5,
+      "tipo": "pontos",
+      "semSpoiler": "+2 pontos de passiva de conjunto de armas",
+      "spoiler": {
+        "area": "The Grand Arena",
+        "codigoArea": "G5_6",
+        "nivelArea": 56,
+        "alvo": "Thrax, Cyclops of Trarthus",
+        "como": "vencer o chefe opcional, pegar Veronica e devolver a Cedrus ou Elwynian",
+        "itemParaUsar": "Book of Specialisation"
+      },
+      "valor": {
+        "pontosConjuntoArmas": 2
+      },
+      "escolha": false,
+      "noPob": null,
+      "stringId": null,
+      "perdeSeNaoPegar": false,
+      "daParaVoltar": true,
+      "confirmacao": "confirmado",
+      "fontes": ["poe2db", "cc", "goe", "pex", "atl"]
+    },
+    {
+      "id": "a5-spirit",
+      "ato": 5,
+      "tipo": "spirit",
+      "semSpoiler": "+40 de Spirit",
+      "spoiler": {
+        "area": "Blighted Crypt",
+        "codigoArea": "G5_8_2",
+        "nivelArea": 58,
+        "alvo": "Blighted Revulsion",
+        "como": "destruir o Heart of the Blight e vencer o chefe; a missão principal nunca manda ir lá",
+        "itemParaUsar": "Gemcrust Skull"
+      },
+      "valor": {
+        "spirit": 40
+      },
+      "escolha": false,
+      "noPob": 55625,
+      "stringId": "QuestFlagRewardPassiveGemcrustSkullUsed",
+      "perdeSeNaoPegar": false,
+      "daParaVoltar": true,
+      "confirmacao": "confirmado",
+      "fontes": ["pob", "poe2db", "cc", "goe", "pex", "atl"],
+      "textoDoJogo": ["+40 to Spirit"]
+    },
+    {
+      "id": "a5-pontos-2",
+      "ato": 5,
+      "tipo": "pontos",
+      "semSpoiler": "+2 pontos de passiva de conjunto de armas",
+      "spoiler": {
+        "area": "Den of Pleasure",
+        "codigoArea": "G5_4",
+        "nivelArea": 59,
+        "alvo": "Armando, the Showman",
+        "como": "vencer o chefe opcional",
+        "itemParaUsar": "Book of Specialisation"
+      },
+      "valor": {
+        "pontosConjuntoArmas": 2
+      },
+      "escolha": false,
+      "noPob": null,
+      "stringId": null,
+      "perdeSeNaoPegar": false,
+      "daParaVoltar": true,
+      "confirmacao": "confirmado",
+      "fontes": ["poe2db", "cc", "goe", "pex", "atl"]
+    },
+    {
+      "id": "a6-pontos-1",
+      "ato": 6,
+      "tipo": "pontos",
+      "semSpoiler": "+2 pontos de passiva de conjunto de armas",
+      "spoiler": {
+        "area": "Oriana's Dream",
+        "codigoArea": "G6_5",
+        "nivelArea": 63,
+        "alvo": "Oriana, the Fractured",
+        "como": "vencer a chefe (é do caminho) e esperar o livro, que pode demorar uns 30 segundos",
+        "itemParaUsar": "Book of Specialisation"
+      },
+      "valor": {
+        "pontosConjuntoArmas": 2
+      },
+      "escolha": false,
+      "noPob": null,
+      "stringId": null,
+      "perdeSeNaoPegar": false,
+      "daParaVoltar": true,
+      "confirmacao": "confirmado",
+      "fontes": ["poe2db", "cc", "goe", "pex", "atl"]
+    },
+    {
+      "id": "a6-pontos-2",
+      "ato": 6,
+      "tipo": "pontos",
+      "semSpoiler": "+2 pontos de passiva de conjunto de armas",
+      "spoiler": {
+        "area": "The Ziggurat Refuge",
+        "codigoArea": "G_Endgame_Town",
+        "nivelArea": 65,
+        "alvo": "Doryani",
+        "como": "depois de vencer The Beast, falar com Doryani em The Ziggurat Refuge",
+        "itemParaUsar": "Book of Specialisation"
+      },
+      "valor": {
+        "pontosConjuntoArmas": 2
+      },
+      "escolha": false,
+      "noPob": null,
+      "stringId": null,
+      "perdeSeNaoPegar": false,
+      "daParaVoltar": true,
+      "confirmacao": "confirmado",
+      "fontes": ["cc", "goe", "pex", "atl"],
+      "obs": "Todas as fontes confirmam os 2 pontos; duas (Output Lag e MetaBot) dizem que o livro cai da Beast. O app deve dizer: confira a bolsa e fale com Doryani."
+    },
+    {
+      "id": "fim-ponto",
+      "ato": 7,
+      "tipo": "pontos",
+      "semSpoiler": "+1 ponto de passiva de conjunto de armas",
+      "spoiler": {
+        "area": "Expedition",
+        "codigoArea": null,
+        "nivelArea": null,
+        "alvo": "Olroth's Boon",
+        "como": "encontros de Expedition Remnant no endgame",
+        "itemParaUsar": "Olroth's Boon"
+      },
+      "valor": {
+        "pontosConjuntoArmas": 1
+      },
+      "escolha": false,
+      "noPob": null,
+      "stringId": null,
+      "perdeSeNaoPegar": false,
+      "daParaVoltar": true,
+      "confirmacao": "confirmado",
+      "fontes": ["poe2db", "pex", "meta", "wikiOlroth"],
+      "obs": "Leva o total a 25. Não tem nó na árvore do PoB."
+    },
+    {
+      "id": "fim-res",
+      "ato": 7,
+      "tipo": "resistencia",
+      "semSpoiler": "+5% em fogo, frio e raio",
+      "spoiler": {
+        "area": "Expedition",
+        "codigoArea": null,
+        "nivelArea": null,
+        "alvo": "Vorana's Boon",
+        "como": "encontros de Expedition Remnant no endgame",
+        "itemParaUsar": "Vorana's Boon"
+      },
+      "valor": {
+        "fogo": 5,
+        "frio": 5,
+        "raio": 5
+      },
+      "escolha": false,
+      "noPob": 44745,
+      "stringId": "QuestFlagRewardPassiveLogbookQuestRune2Used_",
+      "perdeSeNaoPegar": false,
+      "daParaVoltar": true,
+      "confirmacao": "confirmado",
+      "fontes": ["pob", "poe2db", "pex", "meta"],
+      "textoDoJogo": ["+5% to all Elemental Resistances"]
+    },
+    {
+      "id": "fim-spirit",
+      "ato": 7,
+      "tipo": "spirit",
+      "semSpoiler": "+10 de Spirit",
+      "spoiler": {
+        "area": "Expedition",
+        "codigoArea": null,
+        "nivelArea": null,
+        "alvo": "Uhtred's Boon",
+        "como": "encontros de Expedition Remnant no endgame",
+        "itemParaUsar": "Uhtred's Boon"
+      },
+      "valor": {
+        "spirit": 10
+      },
+      "escolha": false,
+      "noPob": 7753,
+      "stringId": "QuestFlagRewardPassiveLogbookQuestRune3Used",
+      "perdeSeNaoPegar": false,
+      "daParaVoltar": true,
+      "confirmacao": "confirmado",
+      "fontes": ["pob", "poe2db", "pex", "meta"],
+      "textoDoJogo": ["+10 to Spirit"]
+    },
+    {
+      "id": "fim-vida",
+      "ato": 7,
+      "tipo": "vida",
+      "semSpoiler": "+5% de vida e de mana máximas",
+      "spoiler": {
+        "area": "Expedition",
+        "codigoArea": null,
+        "nivelArea": null,
+        "alvo": "Medved's Boon",
+        "como": "encontros de Expedition Remnant no endgame",
+        "itemParaUsar": "Medved's Boon"
+      },
+      "valor": {
+        "vidaPct": 5,
+        "manaPct": 5
+      },
+      "escolha": false,
+      "noPob": 57906,
+      "stringId": "QuestFlagRewardPassiveLogbookQuestRune4Used__",
+      "perdeSeNaoPegar": false,
+      "daParaVoltar": true,
+      "confirmacao": "confirmado",
+      "fontes": ["pob", "poe2db", "pex", "meta"],
+      "textoDoJogo": ["5% increased maximum Life", "5% increased maximum Mana"]
+    }
+  ],
+  "provacoes": [
+    {
+      "pontos": "1-2",
+      "ato": 2,
+      "semSpoiler": "Primeira ascensão: escolhe a especialização e ganha 2 pontos",
+      "spoiler": "Trial of the Sekhemas, 1 andar, nível 22, com a Balbala’s Barya (chefe Balbala, em Traitor’s Passage). Derrotar Rattlecage pela primeira vez também dá uma gema de Spirit bruta.",
+      "seFalhar": "a chave volta; pode repetir",
+      "confirmacao": "confirmado",
+      "fontes": ["asc", "sek", "goe", "notas"]
+    },
+    {
+      "pontos": "3-4",
+      "ato": 3,
+      "semSpoiler": "Segunda ascensão: +2 pontos",
+      "spoiler": "Trial of Chaos em The Temple of Chaos, 4 salas, nível 38, com o Chimeral Inscribed Ultimatum (chefe Xyclucian, em Chimeral Wetlands).",
+      "seFalhar": "pode repetir",
+      "confirmacao": "confirmado",
+      "obs": "A tabela do MetaBot conta esta prova como os pontos 1-2; a wiki explica: só vale 3-4 para quem já fez a primeira.",
+      "fontes": ["asc", "cha", "goe"]
+    },
+    {
+      "pontos": "5-6",
+      "ato": 7,
+      "semSpoiler": "Terceira ascensão, nos primeiros mapas",
+      "spoiler": "Sekhemas com 3 andares (Djinn Barya de nível 60+) ou Trial of Chaos com 10 salas (Inscribed Ultimatum de nível 65+).",
+      "seFalhar": "a chave comum se perde",
+      "confirmacao": "confirmado",
+      "obs": "O MetaBot ainda diz Ultimatum 75+; a wiki registra que baixou para 65.",
+      "fontes": ["asc", "cha", "sek"]
+    },
+    {
+      "pontos": "7-8",
+      "ato": 7,
+      "semSpoiler": "Quarta ascensão, nos mapas avançados",
+      "spoiler": "Sekhemas com 4 andares (Barya 75+) vencendo Zarokh, ou vencer The Trialmaster no Trial of Chaos com três fragmentos.",
+      "seFalhar": "a chave comum se perde",
+      "confirmacao": "confirmado",
+      "fontes": ["asc", "cha", "sek"]
+    }
+  ],
+  "destravas": [
+    {
+      "ato": 1,
+      "semSpoiler": "Bancada de desmontar itens",
+      "spoiler": "Entregar os Smithing Tools (Ogham Village) a Renly; missão Finding the Forge",
+      "confirmacao": "confirmado",
+      "fontes": ["poe2db", "goe", "pex", "lvl"]
+    },
+    {
+      "ato": 1,
+      "semSpoiler": "Devolver pontos por ouro, identificar de graça e transformar gema usada em bruta",
+      "spoiler": "Libertar The Hooded One (The Grelwood)",
+      "confirmacao": "confirmado",
+      "fontes": ["pex", "lvl"]
+    },
+    {
+      "ato": 1,
+      "semSpoiler": "Bancada da liga",
+      "spoiler": "Forged in Blood, com Varric (Mausoleum of the Praetor)",
+      "confirmacao": "uma fonte só",
+      "fontes": ["lag"]
+    },
+    {
+      "ato": 2,
+      "semSpoiler": "Vendedora de apostas",
+      "spoiler": "Libertar Risu em Mawdun Mine",
+      "confirmacao": "confirmado",
+      "fontes": ["pex", "goe"]
+    },
+    {
+      "ato": 2,
+      "semSpoiler": "Criação com ossos (desecration)",
+      "spoiler": "Lightless Passage, em Mastodon Badlands, até The Well of Souls",
+      "confirmacao": "uma fonte só",
+      "fontes": ["pex"]
+    },
+    {
+      "ato": 3,
+      "semSpoiler": "Bancada de juntar três itens em um",
+      "spoiler": "Vencer Mektul em The Molten Vault e entregar o Hammer of Kamasa a Oswald (Forgemaster's Bench, antiga Reforging Bench)",
+      "confirmacao": "confirmado",
+      "fontes": ["poe2db", "pex", "goe", "lvl"]
+    },
+    {
+      "ato": 4,
+      "semSpoiler": "Câmbio de moedas e esconderijo",
+      "spoiler": "Ange, em Kingsmarch",
+      "confirmacao": "uma fonte só",
+      "fontes": ["pex"]
+    }
+  ],
+  "gemasGarantidas": [
+    {
+      "ato": 1,
+      "tipo": "habilidade",
+      "nivel": 1,
+      "de": "baú da primeira área e chegada à cidade",
+      "confirmacao": "confirmado",
+      "fontes": ["poe2db", "pex"]
+    },
+    {
+      "ato": 1,
+      "tipo": "suporte",
+      "nivel": 1,
+      "de": "Treacherous Ground, Cracks in the Earth, Sorrow Among Stones e The Mad Wolf of Ogham",
+      "confirmacao": "confirmado",
+      "fontes": ["poe2db", "pex"]
+    },
+    {
+      "ato": 1,
+      "tipo": "spirit",
+      "nivel": 4,
+      "de": "The King in the Mists",
+      "confirmacao": "uma fonte só para o nível",
+      "fontes": ["poe2db", "pex"]
+    },
+    {
+      "ato": 1,
+      "tipo": "habilidade",
+      "nivel": 5,
+      "de": "The Trail of Corruption",
+      "confirmacao": "confirmado",
+      "fontes": ["poe2db", "pex"]
+    },
+    {
+      "ato": 2,
+      "tipo": "habilidade",
+      "nivel": 5,
+      "de": "Earning Passage",
+      "confirmacao": "confirmado",
+      "fontes": ["poe2db", "pex"]
+    },
+    {
+      "ato": 2,
+      "tipo": "habilidade",
+      "nivel": 7,
+      "de": "The Trail of Corruption",
+      "confirmacao": "confirmado",
+      "fontes": ["poe2db", "pex"]
+    },
+    {
+      "ato": 2,
+      "tipo": "suporte",
+      "nivel": 2,
+      "de": "The City of Seven Waters, A Theft of Ivory e A Crown of Stone",
+      "confirmacao": "confirmado",
+      "fontes": ["poe2db", "pex"]
+    },
+    {
+      "ato": 2,
+      "tipo": "spirit",
+      "nivel": null,
+      "de": "primeira vitória sobre Rattlecage, na primeira provação",
+      "confirmacao": "confirmado",
+      "fontes": ["poe2db", "pex"]
+    },
+    {
+      "ato": 3,
+      "tipo": "spirit",
+      "nivel": 10,
+      "de": "Ignagduk",
+      "confirmacao": "uma fonte só",
+      "fontes": ["poe2db", "pex"]
+    },
+    {
+      "ato": 3,
+      "tipo": "habilidade",
+      "nivel": 11,
+      "de": "Treasures of Utzaal (The Molten Vault)",
+      "confirmacao": "confirmado",
+      "fontes": ["poe2db", "pex"]
+    },
+    {
+      "ato": 4,
+      "tipo": "habilidade",
+      "nivel": 12,
+      "de": "The Blind Beast, Shrike Island, Whakapanu Island e Abandoned Prison",
+      "confirmacao": "confirmado",
+      "fontes": ["poe2db", "pex"]
+    },
+    {
+      "ato": 4,
+      "tipo": "habilidade",
+      "nivel": 13,
+      "de": "Dark Mists",
+      "confirmacao": "confirmado",
+      "fontes": ["poe2db", "pex"]
+    },
+    {
+      "ato": 5,
+      "tipo": "habilidade",
+      "nivel": 14,
+      "de": "The Blighted",
+      "confirmacao": "confirmado",
+      "fontes": ["poe2db", "pex"]
+    }
+  ],
+  "nivelDaGema": [
+    {
+      "gema": 1,
+      "personagem": 1
+    },
+    {
+      "gema": 2,
+      "personagem": 3
+    },
+    {
+      "gema": 3,
+      "personagem": 6
+    },
+    {
+      "gema": 4,
+      "personagem": 10
+    },
+    {
+      "gema": 5,
+      "personagem": 14
+    },
+    {
+      "gema": 6,
+      "personagem": 18
+    },
+    {
+      "gema": 7,
+      "personagem": 22
+    },
+    {
+      "gema": 8,
+      "personagem": 26
+    },
+    {
+      "gema": 9,
+      "personagem": 31
+    },
+    {
+      "gema": 10,
+      "personagem": 36
+    },
+    {
+      "gema": 11,
+      "personagem": 41
+    },
+    {
+      "gema": 12,
+      "personagem": 46
+    },
+    {
+      "gema": 13,
+      "personagem": 52
+    },
+    {
+      "gema": 14,
+      "personagem": 58
+    },
+    {
+      "gema": 15,
+      "personagem": 64
+    },
+    {
+      "gema": 16,
+      "personagem": 66
+    },
+    {
+      "gema": 17,
+      "personagem": 72
+    },
+    {
+      "gema": 18,
+      "personagem": 78
+    },
+    {
+      "gema": 19,
+      "personagem": 84
+    },
+    {
+      "gema": 20,
+      "personagem": 90
+    }
+  ],
+  "frascos": [
+    {
+      "nivel": 1,
+      "nome": "Lesser",
+      "vida": 50,
+      "mana": 50
+    },
+    {
+      "nivel": 4,
+      "nome": "Medium",
+      "vida": 90,
+      "mana": 70
+    },
+    {
+      "nivel": 10,
+      "nome": "Greater",
+      "vida": 150,
+      "mana": 90
+    },
+    {
+      "nivel": 16,
+      "nome": "Grand",
+      "vida": 260,
+      "mana": 110
+    },
+    {
+      "nivel": 23,
+      "nome": "Giant",
+      "vida": 340,
+      "mana": 165
+    },
+    {
+      "nivel": 30,
+      "nome": "Colossal",
+      "vida": 450,
+      "mana": 165
+    },
+    {
+      "nivel": 40,
+      "nome": "Gargantuan",
+      "vida": 710,
+      "mana": 185
+    },
+    {
+      "nivel": 50,
+      "nome": "Transcendent",
+      "vida": 840,
+      "mana": 285
+    },
+    {
+      "nivel": 60,
+      "nome": "Ultimate",
+      "vida": 920,
+      "mana": 310
+    }
+  ],
+  "botasVelocidade": [
+    {
+      "nivelItem": 1,
+      "velocidade": 10
+    },
+    {
+      "nivelItem": 16,
+      "velocidade": 15
+    },
+    {
+      "nivelItem": 33,
+      "velocidade": 20
+    },
+    {
+      "nivelItem": 46,
+      "velocidade": 25
+    },
+    {
+      "nivelItem": 65,
+      "velocidade": 30
+    },
+    {
+      "nivelItem": 82,
+      "velocidade": 35
+    }
+  ],
+  "aneisResistencia": [
+    {
+      "nivel": 8,
+      "nome": "Ruby Ring",
+      "elemento": "fogo"
+    },
+    {
+      "nivel": 12,
+      "nome": "Sapphire Ring",
+      "elemento": "frio"
+    },
+    {
+      "nivel": 16,
+      "nome": "Topaz Ring",
+      "elemento": "raio"
+    },
+    {
+      "nivel": 20,
+      "nome": "Amethyst Ring",
+      "elemento": "caos"
+    }
+  ],
+  "naoContar": [
+    {
+      "nome": "Sulphite Potion (+10% raio, Ato 4)",
+      "motivo": "O texto ainda está nos dados e um guia conta, mas a wiki marca como fora do jogo e ela não tem nó na árvore.",
+      "fontes": ["sulf", "poe2db", "lag"]
+    },
+    {
+      "nome": "Livro da biblioteca (+5% caos, Ato 5)",
+      "motivo": "Só o MetaBot cita; o poe2db marca o item como não usado.",
+      "fontes": ["meta", "poe2db"]
+    },
+    {
+      "nome": "Peixe do Ato 5 (+1 ponto)",
+      "motivo": "Só o MetaBot cita; as outras fontes somam 24.",
+      "fontes": ["meta"]
+    },
+    {
+      "nome": "Recompensas dos Interlúdios",
+      "motivo": "Removidas na 1.0; ainda estão no QuestRewards.lua do Path of Building.",
+      "fontes": ["notas"]
+    }
+  ],
+  "leituraDoJogo": {
+    "linhaDeArea": "Generating level <nivel> area \"<codigo>\" with seed <n>",
+    "ato": "G<ato>_ no começo do código",
+    "fimDaCampanha": "primeira vez em G_Endgame_Town",
+    "foraDaCampanha": ["Hideout*", "Map*", "Sanctum_*", "Abyss_*"],
+    "obs": "Usar o nível da linha, não o da tabela: em várias áreas dos Atos 2 e 4 ele sai maior."
+  },
+  "areas": [
+    {
+      "codigo": "G1_town",
+      "ato": 1,
+      "nivelTabela": 15,
+      "nomeSpoiler": "Clearfell Encampment",
+      "cidade": true
+    },
+    {
+      "codigo": "G1_1",
+      "ato": 1,
+      "nivelTabela": 1,
+      "nomeSpoiler": "The Riverbank",
+      "cidade": false
+    },
+    {
+      "codigo": "G1_2",
+      "ato": 1,
+      "nivelTabela": 2,
+      "nomeSpoiler": "Clearfell",
+      "cidade": false
+    },
+    {
+      "codigo": "G1_3",
+      "ato": 1,
+      "nivelTabela": 3,
+      "nomeSpoiler": "Mud Burrow",
+      "cidade": false
+    },
+    {
+      "codigo": "G1_4",
+      "ato": 1,
+      "nivelTabela": 4,
+      "nomeSpoiler": "The Grelwood",
+      "cidade": false
+    },
+    {
+      "codigo": "G1_5",
+      "ato": 1,
+      "nivelTabela": 5,
+      "nomeSpoiler": "The Red Vale",
+      "cidade": false
+    },
+    {
+      "codigo": "G1_6",
+      "ato": 1,
+      "nivelTabela": 6,
+      "nomeSpoiler": "The Grim Tangle",
+      "cidade": false
+    },
+    {
+      "codigo": "G1_7",
+      "ato": 1,
+      "nivelTabela": 7,
+      "nomeSpoiler": "Cemetery of the Eternals",
+      "cidade": false
+    },
+    {
+      "codigo": "G1_8",
+      "ato": 1,
+      "nivelTabela": 8,
+      "nomeSpoiler": "Mausoleum of the Praetor",
+      "cidade": false
+    },
+    {
+      "codigo": "G1_9",
+      "ato": 1,
+      "nivelTabela": 8,
+      "nomeSpoiler": "Tomb of the Consort",
+      "cidade": false
+    },
+    {
+      "codigo": "G1_10",
+      "ato": 1,
+      "nivelTabela": 15,
+      "nomeSpoiler": "Root Hollow",
+      "cidade": false
+    },
+    {
+      "codigo": "G1_11",
+      "ato": 1,
+      "nivelTabela": 10,
+      "nomeSpoiler": "Hunting Grounds",
+      "cidade": false
+    },
+    {
+      "codigo": "G1_12",
+      "ato": 1,
+      "nivelTabela": 11,
+      "nomeSpoiler": "Freythorn",
+      "cidade": false
+    },
+    {
+      "codigo": "G1_13_1",
+      "ato": 1,
+      "nivelTabela": 12,
+      "nomeSpoiler": "Ogham Farmlands",
+      "cidade": false
+    },
+    {
+      "codigo": "G1_13_2",
+      "ato": 1,
+      "nivelTabela": 13,
+      "nomeSpoiler": "Ogham Village",
+      "cidade": false
+    },
+    {
+      "codigo": "G1_14",
+      "ato": 1,
+      "nivelTabela": 14,
+      "nomeSpoiler": "The Manor Ramparts",
+      "cidade": false
+    },
+    {
+      "codigo": "G1_15",
+      "ato": 1,
+      "nivelTabela": 15,
+      "nomeSpoiler": "Ogham Manor",
+      "cidade": false
+    },
+    {
+      "codigo": "G2_town",
+      "ato": 2,
+      "nivelTabela": 32,
+      "nomeSpoiler": "The Ardura Caravan",
+      "cidade": true
+    },
+    {
+      "codigo": "G2_1",
+      "ato": 2,
+      "nivelTabela": 16,
+      "nomeSpoiler": "Vastiri Outskirts",
+      "cidade": false
+    },
+    {
+      "codigo": "G2_2",
+      "ato": 2,
+      "nivelTabela": 19,
+      "nomeSpoiler": "Traitor's Passage",
+      "cidade": false
+    },
+    {
+      "codigo": "G2_3",
+      "ato": 2,
+      "nivelTabela": 20,
+      "nomeSpoiler": "The Halani Gates",
+      "cidade": false
+    },
+    {
+      "codigo": "G2_3a",
+      "ato": 2,
+      "nivelTabela": 20,
+      "nomeSpoiler": "The Halani Gates",
+      "cidade": false
+    },
+    {
+      "codigo": "G2_3s",
+      "ato": 2,
+      "nivelTabela": 20,
+      "nomeSpoiler": "The Halani Gates",
+      "cidade": false
+    },
+    {
+      "codigo": "G2_4_1",
+      "ato": 2,
+      "nivelTabela": 21,
+      "nomeSpoiler": "Keth",
+      "cidade": false
+    },
+    {
+      "codigo": "G2_4_2",
+      "ato": 2,
+      "nivelTabela": 22,
+      "nomeSpoiler": "The Lost City",
+      "cidade": false
+    },
+    {
+      "codigo": "G2_4_3",
+      "ato": 2,
+      "nivelTabela": 23,
+      "nomeSpoiler": "Buried Shrines",
+      "cidade": false
+    },
+    {
+      "codigo": "G2_5_1",
+      "ato": 2,
+      "nivelTabela": 21,
+      "nomeSpoiler": "Mastodon Badlands",
+      "cidade": false
+    },
+    {
+      "codigo": "G2_5_2",
+      "ato": 2,
+      "nivelTabela": 22,
+      "nomeSpoiler": "The Bone Pits",
+      "cidade": false
+    },
+    {
+      "codigo": "G2_6",
+      "ato": 2,
+      "nivelTabela": 21,
+      "nomeSpoiler": "Valley of the Titans",
+      "cidade": false
+    },
+    {
+      "codigo": "G2_7",
+      "ato": 2,
+      "nivelTabela": 22,
+      "nomeSpoiler": "The Titan Grotto",
+      "cidade": false
+    },
+    {
+      "codigo": "G2_8",
+      "ato": 2,
+      "nivelTabela": 28,
+      "nomeSpoiler": "Deshar",
+      "cidade": false
+    },
+    {
+      "codigo": "G2_8a",
+      "ato": 2,
+      "nivelTabela": 28,
+      "nomeSpoiler": "Deshar",
+      "cidade": false
+    },
+    {
+      "codigo": "G2_9_1",
+      "ato": 2,
+      "nivelTabela": 29,
+      "nomeSpoiler": "Path of Mourning",
+      "cidade": false
+    },
+    {
+      "codigo": "G2_9_2",
+      "ato": 2,
+      "nivelTabela": 30,
+      "nomeSpoiler": "The Spires of Deshar",
+      "cidade": false
+    },
+    {
+      "codigo": "G2_10_1",
+      "ato": 2,
+      "nivelTabela": 17,
+      "nomeSpoiler": "Mawdun Quarry",
+      "cidade": false
+    },
+    {
+      "codigo": "G2_10_2",
+      "ato": 2,
+      "nivelTabela": 18,
+      "nomeSpoiler": "Mawdun Mine",
+      "cidade": false
+    },
+    {
+      "codigo": "G2_11",
+      "ato": 2,
+      "nivelTabela": 30,
+      "nomeSpoiler": "The Dreadnought's Wake",
+      "cidade": false
+    },
+    {
+      "codigo": "G2_12",
+      "ato": 2,
+      "nivelTabela": 31,
+      "nomeSpoiler": "Dreadnought",
+      "cidade": false
+    },
+    {
+      "codigo": "G2_13",
+      "ato": 2,
+      "nivelTabela": 22,
+      "nomeSpoiler": "Trial of the Sekhemas",
+      "cidade": false
+    },
+    {
+      "codigo": "G3_town",
+      "ato": 3,
+      "nivelTabela": 44,
+      "nomeSpoiler": "Ziggurat Encampment",
+      "cidade": true
+    },
+    {
+      "codigo": "G3_1",
+      "ato": 3,
+      "nivelTabela": 33,
+      "nomeSpoiler": "Sandswept Marsh",
+      "cidade": false
+    },
+    {
+      "codigo": "G3_2_1",
+      "ato": 3,
+      "nivelTabela": 35,
+      "nomeSpoiler": "Infested Barrens",
+      "cidade": false
+    },
+    {
+      "codigo": "G3_2_2",
+      "ato": 3,
+      "nivelTabela": 39,
+      "nomeSpoiler": "The Matlan Waterways",
+      "cidade": false
+    },
+    {
+      "codigo": "G3_3",
+      "ato": 3,
+      "nivelTabela": 34,
+      "nomeSpoiler": "Jungle Ruins",
+      "cidade": false
+    },
+    {
+      "codigo": "G3_4",
+      "ato": 3,
+      "nivelTabela": 35,
+      "nomeSpoiler": "The Venom Crypts",
+      "cidade": false
+    },
+    {
+      "codigo": "G3_5",
+      "ato": 3,
+      "nivelTabela": 36,
+      "nomeSpoiler": "Chimeral Wetlands",
+      "cidade": false
+    },
+    {
+      "codigo": "G3_6_1",
+      "ato": 3,
+      "nivelTabela": 37,
+      "nomeSpoiler": "Jiquani's Machinarium",
+      "cidade": false
+    },
+    {
+      "codigo": "G3_6_2",
+      "ato": 3,
+      "nivelTabela": 38,
+      "nomeSpoiler": "Jiquani's Sanctum",
+      "cidade": false
+    },
+    {
+      "codigo": "G3_7",
+      "ato": 3,
+      "nivelTabela": 40,
+      "nomeSpoiler": "The Azak Bog",
+      "cidade": false
+    },
+    {
+      "codigo": "G3_8",
+      "ato": 3,
+      "nivelTabela": 40,
+      "nomeSpoiler": "The Drowned City",
+      "cidade": false
+    },
+    {
+      "codigo": "G3_9",
+      "ato": 3,
+      "nivelTabela": 41,
+      "nomeSpoiler": "The Molten Vault",
+      "cidade": false
+    },
+    {
+      "codigo": "G3_10",
+      "ato": 3,
+      "nivelTabela": 38,
+      "nomeSpoiler": "The Trial of Chaos",
+      "cidade": false
+    },
+    {
+      "codigo": "G3_10_Airlock",
+      "ato": 3,
+      "nivelTabela": 38,
+      "nomeSpoiler": "The Temple of Chaos",
+      "cidade": false
+    },
+    {
+      "codigo": "G3_11",
+      "ato": 3,
+      "nivelTabela": 41,
+      "nomeSpoiler": "Apex of Filth",
+      "cidade": false
+    },
+    {
+      "codigo": "G3_12",
+      "ato": 3,
+      "nivelTabela": 42,
+      "nomeSpoiler": "Temple of Kopec",
+      "cidade": false
+    },
+    {
+      "codigo": "G3_14",
+      "ato": 3,
+      "nivelTabela": 43,
+      "nomeSpoiler": "Utzaal",
+      "cidade": false
+    },
+    {
+      "codigo": "G3_15",
+      "ato": 3,
+      "nivelTabela": 43,
+      "nomeSpoiler": "Library of Kamasa",
+      "cidade": false
+    },
+    {
+      "codigo": "G3_16",
+      "ato": 3,
+      "nivelTabela": 44,
+      "nomeSpoiler": "Aggorat",
+      "cidade": false
+    },
+    {
+      "codigo": "G3_17",
+      "ato": 3,
+      "nivelTabela": 45,
+      "nomeSpoiler": "The Black Chambers",
+      "cidade": false
+    },
+    {
+      "codigo": "G4_town",
+      "ato": 4,
+      "nivelTabela": 53,
+      "nomeSpoiler": "Kingsmarch",
+      "cidade": true
+    },
+    {
+      "codigo": "G4_1_1",
+      "ato": 4,
+      "nivelTabela": 46,
+      "nomeSpoiler": "Isle of Kin",
+      "cidade": false
+    },
+    {
+      "codigo": "G4_1_2",
+      "ato": 4,
+      "nivelTabela": 47,
+      "nomeSpoiler": "Volcanic Warrens",
+      "cidade": false
+    },
+    {
+      "codigo": "G4_2_1",
+      "ato": 4,
+      "nivelTabela": 46,
+      "nomeSpoiler": "Kedge Bay",
+      "cidade": false
+    },
+    {
+      "codigo": "G4_2_2",
+      "ato": 4,
+      "nivelTabela": 47,
+      "nomeSpoiler": "Journey's End",
+      "cidade": false
+    },
+    {
+      "codigo": "G4_3_1",
+      "ato": 4,
+      "nivelTabela": 46,
+      "nomeSpoiler": "Whakapanu Island",
+      "cidade": false
+    },
+    {
+      "codigo": "G4_3_2",
+      "ato": 4,
+      "nivelTabela": 47,
+      "nomeSpoiler": "Singing Caverns",
+      "cidade": false
+    },
+    {
+      "codigo": "G4_4_1",
+      "ato": 4,
+      "nivelTabela": 46,
+      "nomeSpoiler": "Eye of Hinekora",
+      "cidade": false
+    },
+    {
+      "codigo": "G4_4_2",
+      "ato": 4,
+      "nivelTabela": 47,
+      "nomeSpoiler": "Halls of the Dead",
+      "cidade": false
+    },
+    {
+      "codigo": "G4_4_3",
+      "ato": 4,
+      "nivelTabela": 51,
+      "nomeSpoiler": "Trial of the Ancestors",
+      "cidade": false
+    },
+    {
+      "codigo": "G4_5_1",
+      "ato": 4,
+      "nivelTabela": 46,
+      "nomeSpoiler": "Abandoned Prison",
+      "cidade": false
+    },
+    {
+      "codigo": "G4_5_2",
+      "ato": 4,
+      "nivelTabela": 47,
+      "nomeSpoiler": "Solitary Confinement",
+      "cidade": false
+    },
+    {
+      "codigo": "G4_7",
+      "ato": 4,
+      "nivelTabela": 46,
+      "nomeSpoiler": "Shrike Island",
+      "cidade": false
+    },
+    {
+      "codigo": "G4_8a",
+      "ato": 4,
+      "nivelTabela": 52,
+      "nomeSpoiler": "Arastas",
+      "cidade": false
+    },
+    {
+      "codigo": "G4_8b",
+      "ato": 4,
+      "nivelTabela": 52,
+      "nomeSpoiler": "Arastas",
+      "cidade": false
+    },
+    {
+      "codigo": "G4_9_",
+      "ato": 4,
+      "nivelTabela": 53,
+      "nomeSpoiler": "Isle of Decay",
+      "cidade": false
+    },
+    {
+      "codigo": "G4_10",
+      "ato": 4,
+      "nivelTabela": 52,
+      "nomeSpoiler": "The Excavation",
+      "cidade": false
+    },
+    {
+      "codigo": "G4_11_1a",
+      "ato": 4,
+      "nivelTabela": 53,
+      "nomeSpoiler": "Ngakanu",
+      "cidade": false
+    },
+    {
+      "codigo": "G4_11_1b",
+      "ato": 4,
+      "nivelTabela": 53,
+      "nomeSpoiler": "Ngakanu",
+      "cidade": false
+    },
+    {
+      "codigo": "G4_11_2",
+      "ato": 4,
+      "nivelTabela": 53,
+      "nomeSpoiler": "Heart of the Tribe",
+      "cidade": false
+    },
+    {
+      "codigo": "G4_13",
+      "ato": 4,
+      "nivelTabela": 53,
+      "nomeSpoiler": "Plunder's Point",
+      "cidade": false
+    },
+    {
+      "codigo": "G4_14",
+      "ato": 4,
+      "nivelTabela": 53,
+      "nomeSpoiler": "Brinerot Cove",
+      "cidade": false
+    },
+    {
+      "codigo": "G5_town",
+      "ato": 5,
+      "nivelTabela": 60,
+      "nomeSpoiler": "The Hideaway",
+      "cidade": true
+    },
+    {
+      "codigo": "G5_1",
+      "ato": 5,
+      "nivelTabela": 54,
+      "nomeSpoiler": "Oriath Harbour",
+      "cidade": false
+    },
+    {
+      "codigo": "G5_2",
+      "ato": 5,
+      "nivelTabela": 54,
+      "nomeSpoiler": "Slums of Theopolis",
+      "cidade": false
+    },
+    {
+      "codigo": "G5_3_1",
+      "ato": 5,
+      "nivelTabela": 55,
+      "nomeSpoiler": "The Cisterns",
+      "cidade": false
+    },
+    {
+      "codigo": "G5_4",
+      "ato": 5,
+      "nivelTabela": 59,
+      "nomeSpoiler": "Den of Pleasure",
+      "cidade": false
+    },
+    {
+      "codigo": "G5_5",
+      "ato": 5,
+      "nivelTabela": 55,
+      "nomeSpoiler": "Plaza of Patrons",
+      "cidade": false
+    },
+    {
+      "codigo": "G5_6",
+      "ato": 5,
+      "nivelTabela": 56,
+      "nomeSpoiler": "The Grand Arena",
+      "cidade": false
+    },
+    {
+      "codigo": "G5_7",
+      "ato": 5,
+      "nivelTabela": 56,
+      "nomeSpoiler": "Eternal Pantheon",
+      "cidade": false
+    },
+    {
+      "codigo": "G5_8_1",
+      "ato": 5,
+      "nivelTabela": 56,
+      "nomeSpoiler": "The Hallowed Tombs",
+      "cidade": false
+    },
+    {
+      "codigo": "G5_8_2",
+      "ato": 5,
+      "nivelTabela": 58,
+      "nomeSpoiler": "Blighted Crypt",
+      "cidade": false
+    },
+    {
+      "codigo": "G5_9",
+      "ato": 5,
+      "nivelTabela": 57,
+      "nomeSpoiler": "Gardens of Cecilia",
+      "cidade": false
+    },
+    {
+      "codigo": "G5_10",
+      "ato": 5,
+      "nivelTabela": 57,
+      "nomeSpoiler": "Fallen Estates",
+      "cidade": false
+    },
+    {
+      "codigo": "G5_11",
+      "ato": 5,
+      "nivelTabela": 58,
+      "nomeSpoiler": "Estate of the High Templar",
+      "cidade": false
+    },
+    {
+      "codigo": "G5_12",
+      "ato": 5,
+      "nivelTabela": 58,
+      "nomeSpoiler": "The Undercroft",
+      "cidade": false
+    },
+    {
+      "codigo": "G5_13",
+      "ato": 5,
+      "nivelTabela": 59,
+      "nomeSpoiler": "Cradle of the Nine",
+      "cidade": false
+    },
+    {
+      "codigo": "G5_14",
+      "ato": 5,
+      "nivelTabela": 59,
+      "nomeSpoiler": "The Procession Hall",
+      "cidade": false
+    },
+    {
+      "codigo": "G5_15",
+      "ato": 5,
+      "nivelTabela": 60,
+      "nomeSpoiler": "Noble Terraces",
+      "cidade": false
+    },
+    {
+      "codigo": "G5_16",
+      "ato": 5,
+      "nivelTabela": 60,
+      "nomeSpoiler": "Square of the Saviour",
+      "cidade": false
+    },
+    {
+      "codigo": "G6_town",
+      "ato": 6,
+      "nivelTabela": 64,
+      "nomeSpoiler": "All That Remains",
+      "cidade": true
+    },
+    {
+      "codigo": "G6_1",
+      "ato": 6,
+      "nivelTabela": 61,
+      "nomeSpoiler": "Corrupted Expanse",
+      "cidade": false
+    },
+    {
+      "codigo": "G6_2",
+      "ato": 6,
+      "nivelTabela": 61,
+      "nomeSpoiler": "Asala's Dream",
+      "cidade": false
+    },
+    {
+      "codigo": "G6_3",
+      "ato": 6,
+      "nivelTabela": 61,
+      "nomeSpoiler": "Doryani's Dream",
+      "cidade": false
+    },
+    {
+      "codigo": "G6_4",
+      "ato": 6,
+      "nivelTabela": 61,
+      "nomeSpoiler": "Tavakai's Dream",
+      "cidade": false
+    },
+    {
+      "codigo": "G6_5",
+      "ato": 6,
+      "nivelTabela": 63,
+      "nomeSpoiler": "Oriana's Dream",
+      "cidade": false
+    },
+    {
+      "codigo": "G6_6_1",
+      "ato": 6,
+      "nivelTabela": 64,
+      "nomeSpoiler": "Domain of the Beast",
+      "cidade": false
+    },
+    {
+      "codigo": "G6_6_2",
+      "ato": 6,
+      "nivelTabela": 64,
+      "nomeSpoiler": "Nexus of Nightmare",
+      "cidade": false
+    }
+  ]
 }

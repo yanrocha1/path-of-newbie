@@ -20,12 +20,15 @@ Passar o mouse ou focar um nome de item ou gema abre a ficha.
 ## Um passo da lista
 
 ```html
-<li class="step bonus"><b class="num">01</b><div>
- <h3>Título do passo <span>Nv. 10</span><em class="tag bonus">Bônus permanente</em></h3>
- <p class="instruction">O que fazer, em uma ou duas frases.</p>
- <p class="gain">◆ O que se ganha</p>
- <p class="hint"><strong>Dica</strong> · Uma linha.</p>
-</div></li>
+<li class="step bonus">
+  <b class="num">01</b>
+  <div>
+    <h3>Título do passo <span>Nv. 10</span><em class="tag bonus">Bônus permanente</em></h3>
+    <p class="instruction">O que fazer, em uma ou duas frases.</p>
+    <p class="gain">◆ O que se ganha</p>
+    <p class="hint"><strong>Dica</strong> · Uma linha.</p>
+  </div>
+</li>
 ```
 
 ## O que já deu reclamação em páginas assim

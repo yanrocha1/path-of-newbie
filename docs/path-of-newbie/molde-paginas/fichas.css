@@ -1,8 +1,42 @@
-#tip{left:0;top:0;transform-origin:top left;max-height:none;overflow:visible}
-#tip .spec{display:flex;align-items:center}
-#tip img{border:none;background:none;border-radius:0;flex:none}
-#tip .passive img{width:56px;height:56px;border-radius:50%;box-shadow:0 0 0 1px #d6a565,0 0 0 4px #0a0908,0 0 13px #c997576b}
-.ref{scroll-margin:110px 0 12px}
-.step h3 .ref{font:inherit;color:inherit}
-@media(max-width:760px){#tip{font-size:15px}.spec,.effect{font-size:14px}}
-
+#tip {
+  left: 0;
+  top: 0;
+  transform-origin: top left;
+  max-height: none;
+  overflow: visible;
+}
+#tip .spec {
+  display: flex;
+  align-items: center;
+}
+#tip img {
+  border: none;
+  background: none;
+  border-radius: 0;
+  flex: none;
+}
+#tip .passive img {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 1px #d6a565,
+    0 0 0 4px #0a0908,
+    0 0 13px #c997576b;
+}
+.ref {
+  scroll-margin: 110px 0 12px;
+}
+.step h3 .ref {
+  font: inherit;
+  color: inherit;
+}
+@media (max-width: 760px) {
+  #tip {
+    font-size: 15px;
+  }
+  .spec,
+  .effect {
+    font-size: 14px;
+  }
+}

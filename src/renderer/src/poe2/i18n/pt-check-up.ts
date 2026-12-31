@@ -10,11 +10,11 @@ export const ptCheckUp = {
   checkFine: 'Build conferida: nada faltando.',
   checkAsk: 'Perguntar',
   checkAskAbout: 'Levar para a conversa: {what}',
-  checkCampaignShort: 'Fogo, gelo e raio já descontam {n}% da campanha.',
+  checkCampaignShort: 'Fogo, frio e elétrico já descontam {n}% da campanha.',
   checkCampaign:
-    'As resistências a fogo, gelo e raio desta tela já descontam {n}%, que é o que o jogo tira no fim da campanha. Hoje, no jogo, as suas podem estar mais altas.',
+    'As resistências a dano de fogo, frio e elétrico desta tela já descontam {n}%, que é o que o jogo tira no fim da campanha. Hoje, no jogo, as suas podem estar mais altas.',
   checkCampaignPart:
-    'As resistências a fogo, gelo e raio desta tela já descontam {n}%. No jogo, as suas podem ser outras.',
+    'As resistências a dano de fogo, frio e elétrico desta tela já descontam {n}%. No jogo, as suas podem ser outras.',
   checkCampaignStill: 'Você ainda está na campanha.',
   checkUncounted: 'O arquivo da build pode não contar as recompensas da campanha.',
   checkAskCampaign: 'Ainda estou na campanha.',
@@ -43,7 +43,7 @@ export const ptCheckUp = {
     'Pela build faltariam {n}, mas o arquivo dela pode não contar as recompensas de Spirit da campanha. Se no jogo tudo liga, não falta nada.',
   checkSpiritMaybeAsk:
     'O app diz que faltariam {n} de Spirit na minha build, mas o arquivo dela pode não contar as recompensas da campanha. Como eu confiro no jogo?',
-  checkResistance: 'Resistência a {what} da build abaixo do limite',
+  checkResistance: 'Resistência a dano {what} da build abaixo do limite',
   checkResistances: 'Resistências da build abaixo do limite',
   checkResistanceOne: '{what} {now}% de {cap}%',
   checkResistanceText: '{list}. Quanto mais resistência, menos dano desse tipo você toma.',
@@ -54,7 +54,7 @@ export const ptCheckUp = {
     'Pela build: {list}. Mas o arquivo dela pode não contar as recompensas da campanha. Se no jogo elas estão no limite, não falta nada.',
   checkResistanceMaybeAsk:
     'O app diz que as resistências da minha build estão abaixo do limite ({list}), mas o arquivo dela pode não contar as recompensas da campanha. Como eu confiro no jogo?',
-  checkResistanceBelow: 'Resistência a {what} da build abaixo de zero',
+  checkResistanceBelow: 'Resistência a dano {what} da build abaixo de zero',
   checkResistancesBelow: 'Resistências da build abaixo de zero',
   checkResistanceBelowText: '{list}. Abaixo de zero, esse dano dói mais do que o normal.',
   checkResistanceBelowAsk:
@@ -68,14 +68,15 @@ export const ptCheckUp = {
     'Pela build: {list}, já com o desconto do fim da campanha. Hoje, no jogo, podem estar mais altas.',
   checkResistanceEndAsk:
     'O app mostra {list} na minha build, já com o desconto do fim da campanha. Como eu confiro no jogo quanto tenho hoje?',
-  checkChaosBelow: 'Resistência a caos da build negativa: {now}%',
+  checkChaosBelow: 'Resistência a dano de caos da build negativa: {now}%',
   checkChaosBelowWhy: 'Abaixo de zero, dói mais do que o normal',
   checkChaosWhy: 'O limite é {cap}%',
   checkChaosBelowText: 'Abaixo de zero, o dano de caos dói mais do que o normal.',
-  checkChaos: 'Resistência a caos da build em {now}%',
+  checkChaos: 'Resistência a dano de caos da build em {now}%',
   checkChaosText:
     'Caos é um tipo de dano à parte, com limite de {cap}%. Quanto basta, você decide.',
-  checkChaosAsk: 'A resistência a caos da minha build está em {now}%. Vale a pena subir agora?',
+  checkChaosAsk:
+    'A resistência a dano de caos da minha build está em {now}%. Vale a pena subir agora?',
   checkSlot: 'Lugar vazio na build: {list}',
   checkSlots: 'Lugares vazios na build: {list}',
   checkSlotWhy: 'Cabe mais uma peça',

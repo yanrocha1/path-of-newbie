@@ -33,7 +33,7 @@ export const crowd = (
       unique: at === 1 ? 'Mask of the Stitched Demon' : null,
       base: 'Runeforged Dunerunner Sandals',
       lookFor: [
-        both('resistência a relâmpago', 'lightning resistance'),
+        both('resistência a dano elétrico', 'lightning resistance'),
         both('chance de acerto crítico', 'critical hit chance'),
         both('velocidade de ataque', 'attack speed'),
         both('nível de gemas de chaos', 'level of chaos gems')

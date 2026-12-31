@@ -24,8 +24,8 @@ const worth: Extract<CopiedWorth, { is: 'range' }> = {
 export const LINES = [
   { key: 'life', says: ['+80 de Vida máxima'], value: 80, min: 68, counted: true },
   { key: 'mana', says: ['+42 de Mana máxima'], value: 42, min: 36, counted: false },
-  { key: 'cold', says: ['+25% de Resistência a Gelo'], value: 25, min: 21, counted: true },
-  { key: 'fire', says: ['+35% de Resistência a Fogo'], value: 35, min: 29, counted: false }
+  { key: 'cold', says: ['+25% à resistência a dano de frio'], value: 25, min: 21, counted: true },
+  { key: 'fire', says: ['+35% à resistência a dano de fogo'], value: 35, min: 29, counted: false }
 ]
 export const RING: CopiedItemCard = {
   ...CARD,
@@ -40,7 +40,7 @@ export const ADJUSTED: CopiedItemCard = {
       worth: { ...worth, low: 5, high: 7 },
       chose: [
         { key: 'life', says: ['+80 de Vida máxima'], min: 68 },
-        { key: 'cold', says: ['+25% de Resistência a Gelo'], min: 21 }
+        { key: 'cold', says: ['+25% à resistência a dano de frio'], min: 21 }
       ]
     }
   }

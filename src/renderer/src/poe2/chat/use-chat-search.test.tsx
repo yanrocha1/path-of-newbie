@@ -3,7 +3,10 @@ import { cleanup, renderHook, waitFor } from '@testing-library/react'
 import { afterEach, expect, it, vi } from 'vitest'
 import type { KeptChat } from './kept-chats'
 
-const SAID: Record<string, string> = { ring: 'Procure resistência a gelo.', bow: 'Use um arco.' }
+const SAID: Record<string, string> = {
+  ring: 'Procure resistência a dano de frio.',
+  bow: 'Use um arco.'
+}
 vi.mock('@/runtime/native-chat/requests/structured-agent-session-call', () => ({
   callStructuredAgentSession: async (
     _target: unknown,

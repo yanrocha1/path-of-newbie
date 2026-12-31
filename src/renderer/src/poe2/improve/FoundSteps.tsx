@@ -17,7 +17,7 @@ import { FeelNotice } from '../plan/PlanNotes'
 import { acceptStep, undoStep, useFollowedPlan, usePlans } from '../plan/plan-store'
 import { STOP_TEXT } from '../plan/plan-words'
 import { usePoe2Preferences } from '../preferences/preferences-store'
-import { ELEMENT, gainWords, lookLines, RESISTANCE } from '../shopping/improve-words'
+import { gainWords, lookLines } from '../shopping/improve-words'
 import { figureOf, linesOf } from '../shopping/piece-look'
 import { Gain, Showcase, SideTable } from '../shopping/Showcase'
 import { useDialog } from '../shell/dialog'
@@ -141,7 +141,7 @@ function Accepting(props: {
       title: t('foundChanges'),
       body: (
         <div className="poe2-swap">
-          <SwapCard card={card} choosing={false} names={ELEMENT} worseNames={RESISTANCE} />
+          <SwapCard card={card} choosing={false} />
         </div>
       )
     })
@@ -213,7 +213,7 @@ function Body(props: {
           title={t(of === 'person' ? 'foundYourResistance' : 'foundBuildResistance')}
           heads={[today, t('foundLimit')]}
           lines={step.low.map(({ element, now, cap }) => ({
-            name: t(ELEMENT[element]),
+            name: t(element),
             now: `${now}%`,
             after: `${cap}%`
           }))}

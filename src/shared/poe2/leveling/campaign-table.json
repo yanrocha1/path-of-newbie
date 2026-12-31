@@ -86,7 +86,7 @@
       "act": 1,
       "level": 2,
       "title": {
-        "pt": "+10% de resistência a gelo",
+        "pt": "+10% de resistência a dano de frio",
         "en": "+10% cold resistance"
       },
       "gains": ["cold"],
@@ -295,7 +295,7 @@
       "act": 2,
       "level": 30,
       "title": {
-        "pt": "+10% de resistência a raio",
+        "pt": "+10% de resistência a dano elétrico",
         "en": "+10% lightning resistance"
       },
       "gains": ["lightning"],
@@ -390,7 +390,7 @@
       "act": 3,
       "level": 37,
       "title": {
-        "pt": "+10% de resistência a fogo",
+        "pt": "+10% de resistência a dano de fogo",
         "en": "+10% fire resistance"
       },
       "gains": ["fire"],
@@ -588,7 +588,7 @@
       "act": 4,
       "level": 47,
       "title": {
-        "pt": "+5 de Destreza ou +5% de resistência a raio",
+        "pt": "+5 de Destreza ou +5% de resistência a dano elétrico",
         "en": "+5 Dexterity or +5% lightning resistance"
       },
       "gains": ["choice"],
@@ -605,7 +605,7 @@
         {
           "id": "lightning",
           "gives": {
-            "pt": "+5% de resistência a raio",
+            "pt": "+5% de resistência a dano elétrico",
             "en": "+5% lightning resistance"
           },
           "adds": {
@@ -629,7 +629,7 @@
       "act": 4,
       "level": 47,
       "title": {
-        "pt": "+5 de Inteligência ou +5% de resistência a gelo",
+        "pt": "+5 de Inteligência ou +5% de resistência a dano de frio",
         "en": "+5 Intelligence or +5% cold resistance"
       },
       "gains": ["choice"],
@@ -646,7 +646,7 @@
         {
           "id": "cold",
           "gives": {
-            "pt": "+5% de resistência a gelo",
+            "pt": "+5% de resistência a dano de frio",
             "en": "+5% cold resistance"
           },
           "adds": {
@@ -670,7 +670,7 @@
       "act": 4,
       "level": 47,
       "title": {
-        "pt": "+5 de Força ou +5% de resistência a fogo",
+        "pt": "+5 de Força ou +5% de resistência a dano de fogo",
         "en": "+5 Strength or +5% fire resistance"
       },
       "gains": ["choice"],
@@ -687,7 +687,7 @@
         {
           "id": "fire",
           "gives": {
-            "pt": "+5% de resistência a fogo",
+            "pt": "+5% de resistência a dano de fogo",
             "en": "+5% fire resistance"
           },
           "adds": {
@@ -903,7 +903,7 @@
       "act": 7,
       "level": null,
       "title": {
-        "pt": "+5% em fogo, gelo e raio",
+        "pt": "+5% de resistência a dano de fogo, frio e elétrico",
         "en": "+5% fire, cold and lightning resistance"
       },
       "gains": ["fire", "cold", "lightning"],

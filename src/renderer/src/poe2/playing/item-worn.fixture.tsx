@@ -94,7 +94,11 @@ const FIVE: CopiedItemCard = {
 }
 const lines = (...says: readonly string[]): Story['lines'] =>
   says.map((one, at) => ({ key: one, says: [one], value: 30 + at, min: 25, counted: at < 2 }))
-const LINES_PT = lines('+30% de Resistência a Gelo', '+31 de Vida máxima', '+32 de Mana máxima')
+const LINES_PT = lines(
+  '+30% à resistência a dano de frio',
+  '+31 de Vida máxima',
+  '+32 de Mana máxima'
+)
 const LINES_EN = lines('+30% to Cold Resistance', '+31 to maximum Life', '+32 to maximum Mana')
 export const cut = copied(FIVE)
 export const whole = copied(FIVE, { lines: LINES_PT, click: '.copied-all' })

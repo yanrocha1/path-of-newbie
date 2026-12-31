@@ -54,7 +54,7 @@ const SAID = {
     ['person', 'O que eu faço agora?'],
     [
       'ai',
-      'Coloque o próximo ponto em **Breath of Fire**, o que está aceso na árvore.\n\nGelo já está no limite. Suba **fogo** agora: troque o elmo ou o segundo anel.'
+      'Coloque o próximo ponto em **Breath of Fire**, o que está aceso na árvore.\n\nFrio já está no limite. Suba **fogo** agora: troque o elmo ou o segundo anel.'
     ],
     ['person', 'Qual primeiro?'],
     ['ai', 'O **anel**. Custa menos.']

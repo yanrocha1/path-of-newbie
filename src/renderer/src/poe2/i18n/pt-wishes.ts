@@ -16,7 +16,7 @@ export const ptWishes = {
   wishMinionDamage: '+{n}% de dano dos Minions',
   wishEffectiveLife: '+{n}% de vida efetiva',
   wishNumber: '+{n} de {what}',
-  wishResistance: '+{n} de resistência a {what}',
+  wishResistance: '+{n} de resistência a dano {what}',
   wishWhole: 'Cobre os {missing} de {what} que faltam {whose}',
   wishPart: 'Dá {n} de {what}. Faltam {missing} {whose}.',
   wishWholeMaybe: 'Cobre os {missing} de {what} que podem faltar {whose}',

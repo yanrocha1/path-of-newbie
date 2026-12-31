@@ -42,7 +42,7 @@ export function ExampleChat(): React.JSX.Element {
         </p>
         <p>
           {say(
-            'Gelo já está no limite. Suba fogo agora: troque o elmo ou o segundo anel.',
+            'Frio já está no limite. Suba fogo agora: troque o elmo ou o segundo anel.',
             'Cold is at its limit. Raise fire now: change the helmet or the second ring.'
           )}
         </p>

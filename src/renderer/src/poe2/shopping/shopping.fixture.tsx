@@ -32,7 +32,7 @@ const piece = (
   place,
   what,
   needs: [],
-  why: 'Fecha a sua resistência a gelo.',
+  why: 'Fecha a sua resistência a dano de frio.',
   old: 'guarde para outro personagem.',
   levels: [40, 45],
   most: 20,
@@ -56,14 +56,14 @@ const PT: ShoppingList = {
   goal: 75,
   penalty: null,
   pieces: [
-    piece('Ring 1', 'Anel com gelo e vida', {
+    piece('Ring 1', 'Anel com vida e resistência', {
       status: 'waiting',
       offer: offer('Storm Shelter', {}),
       inSet: true,
       spares: 4
     }),
     piece('Weapon 1', 'Arma com mais dano', { most: 45 }),
-    piece('Boots', 'Botas com velocidade e raio', { most: 15, inSet: true }),
+    piece('Boots', 'Botas com velocidade e resistência', { most: 15, inSet: true }),
     piece('Amulet', 'Amuleto com Spirit', {
       status: 'bought',
       offer: offer('Quiet Charm', { id: 'quiet' }),
@@ -133,7 +133,7 @@ const inSet: ShoppingList = {
         cost: 12.5
       }),
       spares: 2,
-      why: 'Fecha o raio e deixa você mais rápido.'
+      why: 'Fecha a resistência a dano elétrico e deixa você mais rápido.'
     },
     { ...PT.pieces[3]!, mayWear: false },
     PT.pieces[1]!

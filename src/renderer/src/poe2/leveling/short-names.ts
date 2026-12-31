@@ -5,19 +5,19 @@ const SPIRIT = (n: number): LevelingText => both(`+${n} Spirit`, `+${n} Spirit`)
 
 /** The bonuses of the campaign in the few words that fit the road, by their step's id. */
 const BONUSES: Readonly<Record<string, LevelingText>> = {
-  'a1-frio': both('+10% de gelo', '+10% cold'),
+  'a1-frio': both('+10% de frio', '+10% cold'),
   'a1-spirit': SPIRIT(30),
   'a1-vida': both('+20 de vida', '+20 life'),
   'a2-charm': both('+1 vaga de charm', '+1 charm slot'),
-  'a2-raio': both('+10% de raio', '+10% lightning'),
+  'a2-raio': both('+10% elétrico', '+10% lightning'),
   'a3-veneno': both('Um bônus à escolha', 'A bonus to choose'),
   'a3-fogo': both('+10% de fogo', '+10% fire'),
   'a3-spirit': SPIRIT(30),
   'a4-mana': both('+5% de mana', '+5% mana'),
   'a4-frasco': both('Frascos mais fortes', 'Stronger flasks'),
   'a4-licao': both('Uma defesa à escolha', 'A defence to choose'),
-  'a4-tat-raio': both('Destreza ou raio', 'Dexterity or lightning'),
-  'a4-tat-frio': both('Inteligência ou gelo', 'Intelligence or cold'),
+  'a4-tat-raio': both('Destreza ou elétrico', 'Dexterity or lightning'),
+  'a4-tat-frio': both('Inteligência ou frio', 'Intelligence or cold'),
   'a4-tat-fogo': both('Força ou fogo', 'Strength or fire'),
   'a5-vida': both('+5% de vida', '+5% life'),
   'a5-spirit': SPIRIT(40),
@@ -40,8 +40,8 @@ const OPTIONS: Readonly<Record<string, LevelingText>> = {
   dexterity: both('+5 de Destreza', '+5 Dexterity'),
   intelligence: both('+5 de Inteligência', '+5 Intelligence'),
   strength: both('+5 de Força', '+5 Strength'),
-  lightning: both('+5% de raio', '+5% lightning'),
-  cold: both('+5% de gelo', '+5% cold'),
+  lightning: both('+5% elétrico', '+5% lightning'),
+  cold: both('+5% de frio', '+5% cold'),
   fire: both('+5% de fogo', '+5% fire')
 }
 

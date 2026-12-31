@@ -67,7 +67,7 @@ const EXTRAS: readonly LevelingStep[] = [
     slot: 'ring1',
     unique: null,
     base: 'Sapphire Ring',
-    lookFor: [both('gelo', 'cold'), both('vida', 'life')]
+    lookFor: [both('frio', 'cold'), both('vida', 'life')]
   },
   {
     ...guide(2, 's2', 18),

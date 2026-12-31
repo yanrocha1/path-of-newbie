@@ -23,7 +23,7 @@ const own = {
   }
 }
 const QUEUE = {
-  pt: ['E a resistência a gelo, está boa?', 'Vale trocar o cajado também?'],
+  pt: ['E a resistência a dano de frio, está boa?', 'Vale trocar o cajado também?'],
   en: ['And is my cold resistance fine?', 'Should I swap the staff too?']
 }
 const working = { witch: 'working' } as const

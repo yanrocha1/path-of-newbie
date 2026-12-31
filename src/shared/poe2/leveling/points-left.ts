@@ -51,26 +51,35 @@ function isCloser(one: TreeStage, other: TreeStage, held: ReadonlySet<number>): 
   return a > b && likeness(one, a) > likeness(other, b)
 }
 
-/** The steps this level already asks for: the last one's tree is the one to have. */
-const dueIn = ({ steps }: Stretch, level: number | null): readonly Step[] =>
-  steps.filter((one) => level !== null && (one.level ?? Infinity) <= level)
-const treeIn = (stretch: Stretch, level: number | null): TreeStage =>
-  (dueIn(stretch, level).at(-1) ?? stretch.steps[0]!).asks.tree
-
-/** The stretch the person is in: the one of their level, or a later one whose tree they already have more
- *  of. One change at a time: a tree of long after may share more with the first than the next one does. */
-function placeOf(all: readonly Stretch[], held: ReadonlySet<number>, level: number | null): number {
-  let at = Math.max(
+/** The tree the person is in, with the place of its stretch: the one of the phase of their level, or a later
+ *  one they already have more of. One change at a time: a tree of long after may share more with the first
+ *  than the next one does. */
+function placeOf(
+  all: readonly Stretch[],
+  held: ReadonlySet<number>,
+  level: number | null
+): { readonly at: number; readonly tree: TreeStage } {
+  const trees = all.flatMap(({ steps }, at) =>
+    [...new Set(steps.map(({ asks }) => asks.tree))].map((tree) => ({ at, tree }))
+  )
+  // A phase begins before the level that gives all of its first step.
+  let place = Math.max(
     0,
-    all.findLastIndex(({ turn }) => turn === null || (turn.level ?? Infinity) <= (level ?? 0))
+    trees.findLastIndex(({ tree }) => tree.level <= (level ?? 0))
   )
   for (;;) {
-    const [now, next] = [all[at], all[at + 1]]
-    if (!now || !next || !isCloser(next.steps[0]!.asks.tree, treeIn(now, level), held)) {
-      return at
+    const next = trees[place + 1]?.tree
+    const known = trees.slice(0, place + 1)
+    // Old points that come back later say nothing: who is late has them too.
+    const hasNew = [...held].some(
+      (id) => next?.has.has(id) && !known.some(({ tree }) => tree.has.has(id))
+    )
+    if (!next || !hasNew || !isCloser(next, trees[place]!.tree, held)) {
+      break
     }
-    at += 1
+    place += 1
   }
+  return trees[place]!
 }
 
 /** What is still to do of each step of the tree, by the points the game shows: none asks again for what
@@ -91,11 +100,11 @@ export function pointsLeft(
       tree,
       [...held].filter((id) => tree.has.has(id))
     )
-  const at = placeOf(stretches, held, level)
+  const { at, tree } = placeOf(stretches, held, level)
   const now = stretches[at]!
   const { turn } = now
-  const due = dueIn(now, level)
-  const tree = treeIn(now, level)
+  const ofTree = now.steps.filter(({ asks }) => asks.tree === tree)
+  const due = ofTree.filter((one) => level !== null && (one.level ?? Infinity) <= level)
   const old = stretches[at - 1]?.steps.at(-1)?.asks.tree
   const before = new Set(
     stretches.slice(0, at).flatMap(({ steps }) => steps.flatMap(({ asks }) => [...asks.tree.has]))
@@ -115,7 +124,7 @@ export function pointsLeft(
   const moves = areMoved ? 0 : stay
 
   const isMet = ({ asks }: Step): boolean => asks.upTo <= heldIn(asks.tree)
-  const last = due.at(-1) ?? now.steps[0]!
+  const last = due.at(-1) ?? ofTree[0]!
   const from = now.steps.indexOf(last)
   /** One step says all there is to do now: the change itself while something of it is left. */
   const host =

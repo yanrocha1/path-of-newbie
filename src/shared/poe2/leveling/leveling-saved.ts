@@ -85,7 +85,7 @@ export function withWritten(
   }
 }
 
-/** The point nobody knows of past the campaign, by what is known of the bonuses: it is of the person, and
+/** The point nobody knows of, by what is known of the bonuses: it is of the person, and
  *  of no level nor step of the guide. */
 export const NO_POINT = 'points/maybe/'
 

@@ -2,7 +2,12 @@
 // is there only while it is open: it covers the game, a press beside it closes it, and the keyboard goes
 // back to the game. Nothing here presses a key or a button in the game.
 import type { BrowserWindow, WebContents } from 'electron'
-import { placeWhole } from '../../../shared/poe2/windows/whole'
+import {
+  asideOf,
+  placeColumn,
+  placeWhole,
+  type SearchForm
+} from '../../../shared/poe2/windows/whole'
 import type { WindowRect } from '../../window/presentation/window-bounds-validation'
 import type { FoundGame, GameWindow } from './game-window'
 
@@ -11,12 +16,22 @@ const LOOK_MS = 250
 /** Going from the game to it, Windows may say for an instant that nobody is in front. */
 const LOOKS_AWAY = 2
 
+const within = (at: WindowRect, area: WindowRect): WindowRect => ({
+  ...at,
+  x: at.x - area.x,
+  y: at.y - area.y
+})
+
 export function createWholeWindow(outside: {
   readonly open: (place: WindowRect) => BrowserWindow
   readonly game: GameWindow
   readonly cursor: () => { x: number; y: number }
   /** Where the game is on the screen, in its units. */
   readonly areaOf: (game: WindowRect | null) => WindowRect
+  /** Which one to open, and how far from its first place the person left the column. */
+  readonly form: () => SearchForm
+  readonly aside: () => number
+  readonly keepAside: (aside: number) => void
   readonly followKeyboard: (window: BrowserWindow) => { look: () => void; giveBack: () => void }
   /** Esc is its own only while it is open. Gives it back. */
   readonly holdEscape: (press: () => void) => () => void
@@ -28,7 +43,10 @@ export function createWholeWindow(outside: {
 }) {
   let now: {
     readonly window: BrowserWindow
-    readonly at: WindowRect
+    /** The same while it is open, whatever is chosen meanwhile. */
+    readonly form: SearchForm
+    readonly area: WindowRect
+    at: WindowRect
     readonly giveBack: () => void
     readonly end: () => void
   } | null = null
@@ -63,7 +81,9 @@ export function createWholeWindow(outside: {
 
   function put(game: FoundGame): void {
     const area = outside.areaOf(game.place)
-    const at = placeWhole(outside.cursor(), area)
+    const form = outside.form()
+    const at =
+      form === 'column' ? placeColumn(area, outside.aside()) : placeWhole(outside.cursor(), area)
     const window = outside.open(area)
     const keyboard = outside.followKeyboard(window)
     const letEscape = outside.holdEscape(close)
@@ -77,7 +97,9 @@ export function createWholeWindow(outside: {
     }, LOOK_MS)
     now = {
       window,
-      at: { ...at, x: at.x - area.x, y: at.y - area.y },
+      form,
+      area,
+      at: within(at, area),
       giveBack: keyboard.giveBack,
       end: () => {
         clearInterval(looking)
@@ -128,10 +150,24 @@ export function createWholeWindow(outside: {
     return true
   }
 
+  /** To that place of its window, and the next time it opens too. */
+  function push(x: number): void {
+    if (now?.form !== 'column') {
+      return
+    }
+    const { area } = now
+    const aside = asideOf(x + area.x, area)
+    now.at = within(placeColumn(area, aside), area)
+    outside.keepAside(asideOf(now.at.x + area.x, area))
+    tell()
+  }
+
   return {
     open,
     close,
     tell,
+    push,
+    form: (): SearchForm | null => now?.form ?? null,
     isOpen: (): boolean => now !== null,
     at: (): WindowRect | null => now?.at ?? null,
     isPage: (page: WebContents): boolean => now?.window.webContents === page

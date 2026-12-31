@@ -1,6 +1,7 @@
 import { EventEmitter } from 'node:events'
 import type { BrowserWindow } from 'electron'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
+import type { SearchForm } from '../../../shared/poe2/windows/whole'
 import type { FoundGame } from './game-window'
 import { createWholeWindow } from './whole-window'
 
@@ -13,6 +14,8 @@ let front: 'game' | 'own' | 'other'
 let game: FoundGame | null
 let escape: (() => void) | null
 let shown: string[]
+let form: SearchForm
+let aside: number
 const giveBack = vi.fn()
 const tell = vi.fn()
 
@@ -41,7 +44,10 @@ const open = () =>
       isFront: () => front === 'game'
     },
     cursor: () => ({ x: 1600, y: 700 }),
-    areaOf: () => GAME.place!,
+    areaOf: () => game?.place ?? GAME.place!,
+    form: () => form,
+    aside: () => aside,
+    keepAside: (kept) => (aside = kept),
     followKeyboard: () => ({ look: () => {}, giveBack }),
     holdEscape: (press) => {
       escape = press
@@ -59,6 +65,8 @@ beforeEach(() => {
   front = 'game'
   game = GAME
   escape = null
+  form = 'whole'
+  aside = 0
   shown = []
 })
 afterEach(() => {
@@ -77,19 +85,23 @@ it('opens only with the game in front, and never when the game would hide it', a
   expect(escape).toBeNull()
 })
 
-it('has Esc only while it is open, and gives the keyboard back to the game', async () => {
-  const whole = open()
-  await whole.open()
-  page.emit('ready-to-show')
-  expect(shown).toEqual(['inactive'])
-  expect(tell).toHaveBeenCalledTimes(1)
-  front = 'own'
-  escape!()
-  expect(whole.isOpen()).toBe(false)
-  expect(page.isDestroyed()).toBe(true)
-  expect(giveBack).toHaveBeenCalledTimes(1)
-  expect(escape).toBeNull()
-})
+it.each(['whole', 'column'] as const)(
+  'has Esc only while it is open, and gives the keyboard back to the game: %s',
+  async (chosen) => {
+    form = chosen
+    const whole = open()
+    await whole.open()
+    page.emit('ready-to-show')
+    expect(shown).toEqual(['inactive'])
+    expect(tell).toHaveBeenCalledTimes(1)
+    front = 'own'
+    escape!()
+    expect(whole.isOpen()).toBe(false)
+    expect(page.isDestroyed()).toBe(true)
+    expect(giveBack).toHaveBeenCalledTimes(1)
+    expect(escape).toBeNull()
+  }
+)
 
 it('stays while the person is in it, and leaves the keyboard to another program they went to', async () => {
   const whole = open()
@@ -115,3 +127,36 @@ it.each(['render-process-gone', 'unresponsive'])(
     expect(escape).toBeNull()
   }
 )
+
+it('keeps where the person pushed the column, on a second monitor and for the next time', async () => {
+  form = 'column'
+  game = { ...GAME, place: { x: -2560, y: 200, width: 2560, height: 1440 } }
+  const whole = open()
+  await whole.open()
+  page.emit('ready-to-show')
+  const first = whole.at()!
+  expect(first).toMatchObject({ y: 0, height: 1440 })
+  whole.push(300)
+  expect(whole.at()!.x).toBe(300)
+  expect(tell).toHaveBeenCalledTimes(2)
+  whole.close()
+  await whole.open()
+  expect(whole.at()!.x).toBe(300)
+  whole.push(-900)
+  expect(whole.at()!.x).toBe(0)
+  whole.push(first.x + 9)
+  expect(whole.at()!.x).toBe(first.x)
+  expect(aside).toBe(0)
+  whole.close()
+})
+
+it('stays the one it opened as, whatever is chosen meanwhile', async () => {
+  const whole = open()
+  await whole.open()
+  form = 'column'
+  const { x } = whole.at()!
+  whole.push(x + 200)
+  expect(whole.form()).toBe('whole')
+  expect(whole.at()!.x).toBe(x)
+  whole.close()
+})

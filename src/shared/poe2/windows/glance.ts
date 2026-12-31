@@ -157,12 +157,14 @@ export type GlanceAct =
   | { name: 'second-chat'; value: boolean }
   /** The person's press, with the lines they left marked. */
   | { name: 'whole-search'; id: string; choice: readonly AdjustChoice[] }
+  /** The person pushed the column to there, from the left of its window. */
+  | { name: 'whole-push'; x: number }
   | CopiedItemAct
   | PlayingAct
 
 /** Rebuilds the request; there is nothing here that could reach another program. */
 export function readGlanceAct(raw: unknown): GlanceAct {
-  const { name, value, id, text, slot, choice } = fields(raw, 'request')
+  const { name, value, id, text, slot, choice, x } = fields(raw, 'request')
   const onPanel = readPlayingAct(raw)
   if (onPanel) {
     return onPanel
@@ -188,6 +190,9 @@ export function readGlanceAct(raw: unknown): GlanceAct {
   const chosen = name === 'whole-search' ? readChoice(choice) : null
   if (chosen) {
     return { name: 'whole-search', id: readId(id), choice: chosen }
+  }
+  if (name === 'whole-push' && typeof x === 'number' && Number.isFinite(x)) {
+    return { name, x }
   }
   if (name === 'arrived' || name === 'ask-again' || name === 'open-origin') {
     return { name, id: readId(id) }

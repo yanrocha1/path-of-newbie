@@ -64,7 +64,7 @@ const over = overTheGame({
 
 /** What it asks comes from the item copied last. */
 export const feedWholeSearch = over.whole.feed
-export const copyOpensWhole = (): boolean => savedWindows().whole.opens === 'whole'
+export const copyOpensWhole = (): boolean => savedWindows().whole.opens !== 'card'
 
 onQuestionChange({ app: () => tellApp(), window: tellBoth })
 

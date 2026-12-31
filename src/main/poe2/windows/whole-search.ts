@@ -4,7 +4,7 @@ import type { CopiedItemCard } from '../../../shared/poe2/copied-item'
 import type { AdjustLine } from '../../../shared/poe2/trade'
 import type { GlanceAct, GlanceView } from '../../../shared/poe2/windows/glance'
 import { areaOverGame } from '../../../shared/poe2/windows/over-place'
-import type { WholeView } from '../../../shared/poe2/windows/whole'
+import { formOf, type WholeView } from '../../../shared/poe2/windows/whole'
 import { isWindowlessLaunch } from '../../window/activation/foreground-activation-policy'
 import type { WindowRect } from '../../window/presentation/window-bounds-validation'
 import { copiedShown } from './copied-shown'
@@ -14,7 +14,7 @@ import { followKeyboard } from './keyboard-return'
 import { panelSources } from './panel-sources'
 import { sendView } from './tell-windows'
 import { createWholeWindow } from './whole-window'
-import { savedWindows } from './windows-store'
+import { savedWindows, saveWindows } from './windows-store'
 
 /** What it asks of the item copied last. Each search is of a copy or of a press of the person. */
 export type WholeDoor = {
@@ -77,6 +77,9 @@ export function wholeSearch(outside: {
         : screen.getDisplayNearestPoint(screen.getCursorScreenPoint())
       return place ?? areaOverGame(null, display)
     },
+    form: () => formOf(savedWindows().whole.opens),
+    aside: () => savedWindows().whole.aside,
+    keepAside: (aside) => saveWindows({ whole: { ...savedWindows().whole, aside } }),
     followKeyboard,
     holdEscape,
     tellHidden: outside.tellHidden,
@@ -92,6 +95,7 @@ export function wholeSearch(outside: {
 
   function view(): GlanceView {
     const at = window.at()
+    const form = window.form()
     const card = shown()
     return {
       ...outside.view(),
@@ -100,13 +104,15 @@ export function wholeSearch(outside: {
       question: { id: '', text: '', state: null, elsewhere: null },
       copied: null,
       lastCopied: null,
-      whole: at && {
-        at,
-        shortcut: savedWindows().whole.shortcut,
-        card,
-        lines: card && read?.id === card.id ? read.lines : 'reading',
-        unsought: unsought()
-      }
+      whole: at &&
+        form && {
+          form,
+          at,
+          shortcut: savedWindows().whole.shortcut,
+          card,
+          lines: card && read?.id === card.id ? read.lines : 'reading',
+          unsought: unsought()
+        }
     }
   }
 
@@ -183,6 +189,8 @@ export function wholeSearch(outside: {
     act(act: GlanceAct): void {
       if (act.name === 'hide') {
         window.close()
+      } else if (act.name === 'whole-push') {
+        window.push(act.x)
       } else if (act.name === 'whole-search') {
         door?.search(act.id, act.choice)
       } else if (act.name === 'item-search') {

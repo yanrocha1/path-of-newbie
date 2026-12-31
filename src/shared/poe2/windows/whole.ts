@@ -3,28 +3,42 @@ import type { AdjustChoice, AdjustLine } from '../trade/adjust-lines'
 import type { PanelUnsought } from './panel'
 import { DEFAULT_WHOLE_SHORTCUT, readShortcut } from './shortcut'
 
-export const COPY_OPENS = ['card', 'whole'] as const
-/** What a copy in the game opens: the card, or the search with all the lines of the item. */
+export const COPY_OPENS = ['card', 'column', 'whole'] as const
+/** What a copy in the game opens: the card, or the search with all the lines of the item, in a column
+ *  beside the bag of the game or in a window of its own. */
 export type CopyOpens = (typeof COPY_OPENS)[number]
+
+/** The two that search and are pressed. */
+export type SearchForm = Exclude<CopyOpens, 'card'>
+/** What the shortcut opens: the one the person chose, and the smaller one of who has the card. */
+export const formOf = (opens: CopyOpens): SearchForm => (opens === 'card' ? 'column' : opens)
 
 export type WholeSettings = {
   readonly opens: CopyOpens
-  /** Opens the whole one of the item copied last, whatever a copy opens. */
+  /** Opens the search of the item copied last, whatever a copy opens. */
   readonly shortcut: string
+  /** How far the person pushed the column from its first place, in heights of the game. */
+  readonly aside: number
 }
-export const DEFAULT_WHOLE: WholeSettings = { opens: 'card', shortcut: DEFAULT_WHOLE_SHORTCUT }
+export const DEFAULT_WHOLE: WholeSettings = {
+  opens: 'card',
+  shortcut: DEFAULT_WHOLE_SHORTCUT,
+  aside: 0
+}
 
 export function readWholeSettings(raw: unknown): WholeSettings {
   const saved = (raw && typeof raw === 'object' ? raw : {}) as Record<string, unknown>
   const shortcut = typeof saved.shortcut === 'string' ? readShortcut(saved.shortcut) : null
   return {
     opens: COPY_OPENS.find((one) => one === saved.opens) ?? DEFAULT_WHOLE.opens,
-    shortcut: shortcut?.ok ? shortcut.accelerator : DEFAULT_WHOLE.shortcut
+    shortcut: shortcut?.ok ? shortcut.accelerator : DEFAULT_WHOLE.shortcut,
+    aside: isNumber(saved.aside) ? saved.aside : DEFAULT_WHOLE.aside
   }
 }
 
-/** The whole search over the game, while it is open. */
+/** The search over the game, while it is open. */
 export type WholeView = {
+  readonly form: SearchForm
   /** Where it is drawn: the window itself covers the game, so that a press beside it closes it. */
   readonly at: Rect
   readonly shortcut: string
@@ -58,7 +72,7 @@ export function readChoice(raw: unknown): readonly AdjustChoice[] | null {
   return choice.every((one) => one !== null) ? choice : null
 }
 
-type Rect = {
+export type Rect = {
   readonly x: number
   readonly y: number
   readonly width: number
@@ -94,4 +108,33 @@ export function placeWhole(cursor: { readonly x: number; readonly y: number }, g
     width: Math.floor(width),
     height: Math.floor(Math.min(SIZE.height, bottom - top))
   }
+}
+
+/** The bag and the stash of the game, open, at a height of 1080: a little over a third of 1920. They grow
+ *  with the height, so a wider screen only has more room between them. */
+export const SIDE_PANEL = 666
+const COLUMN = { width: 410, least: 380, most: 440, narrowest: 320 }
+/** Pushed back this close to its first place, it goes to it. */
+const NEAR_HOME = 16
+
+/** From the top to the foot of the game, against the bag and, while there is room, clear of the stash. */
+export function placeColumn(game: Rect, aside = 0): Rect {
+  const unit = game.height / GAME.height
+  const between = game.width - 2 * SIDE_PANEL * unit
+  const wanted = Math.min(COLUMN.most, Math.max(COLUMN.least, COLUMN.width * unit))
+  const width = Math.floor(
+    Math.min(wanted, Math.max(COLUMN.narrowest, between), game.width - 2 * MARGIN)
+  )
+  const home = game.x + game.width - SIDE_PANEL * unit - width
+  const x = Math.min(
+    Math.max(home + aside * game.height, game.x),
+    Math.max(game.x, game.x + game.width - width)
+  )
+  return { x: Math.floor(x), y: game.y, width, height: game.height }
+}
+
+/** What to keep so that the column is at this place again, also in a game of another size. */
+export function asideOf(x: number, game: Rect): number {
+  const away = x - placeColumn(game).x
+  return Math.abs(away) < NEAR_HOME ? 0 : away / game.height
 }

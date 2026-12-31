@@ -166,7 +166,9 @@ it('takes what the game shows as done, in the plan and in the notice of the phas
   // With some of them, only the others are left.
   const some = new Set([...all].slice(0, all.size - 6))
   const due = pointsIn(at(70, some)).find(({ state }) => state !== 'seen')
-  expect(due).toMatchObject({ level: 66, take: 6, state: 'now' })
+  // Of the six, their level gave four: the other two come with the next ones.
+  expect(due).toMatchObject({ level: 66, take: 4, state: 'now' })
+  expect(pointsIn(at(70, some)).filter(({ level }) => level === 72)).toMatchObject([{ take: 2 }])
   expect(begunPhaseChange(build, 67, [...some])?.taken).toBe(6)
 })
 
@@ -269,4 +271,78 @@ it.each([
       expect(late).toBeLessThanOrEqual(2)
     }
   }
+})
+
+/** Who took each bonus and passed each trial of the campaign up to this level. */
+const doneBy = (build: Poe2Build, level: number) => ({
+  ...NO_MARKS,
+  steps: Object.fromEntries(
+    planOf(build).acts.flatMap(({ steps }) =>
+      steps.flatMap((step) =>
+        ['bonus', 'ascendancy', 'flask'].includes(step.kind) && (step.level ?? 65) <= level
+          ? [[step.id, true] as const]
+          : []
+      )
+    )
+  )
+})
+
+/** Twelve points of the beginning go out at 50 and come back at 75. */
+const comesBack = () =>
+  pretendGuide([
+    { title: 'Level 1-49', nodes: nodes(90101, 60), gems: [['Contagion']] },
+    { title: 'Level 50-74', nodes: nodes(90113, 80), gems: [['Contagion']] },
+    { title: 'Level 75-100', nodes: nodes(90101, 105), gems: [['Contagion']] }
+  ]).build
+
+it('takes the person as in the tree of their level when a later one has the same points', () => {
+  const build = comesBack()
+  const at = (level: number, taken: number[]) => {
+    const plan = planOf(build, level, doneBy(build, level), { taken: new Set(taken) })
+    return { plan, next: pointsIn(plan).find(({ id }) => id === plan.next) }
+  }
+  const early = at(12, nodes(90101, 12))
+  // Eleven levels and four of the campaign.
+  expect(early.next).toMatchObject({ act: 1, take: 3, back: 0 })
+  expect(
+    pointsIn(early.plan).flatMap(({ level, back }) => (back > 0 ? [[level, back]] : []))
+  ).toEqual([[50, 12]])
+  // One level before the change nobody has to begin it.
+  expect(at(49, nodes(90101, 60)).next?.back ?? 0).toBe(0)
+  expect(at(50, nodes(90101, 60)).next).toMatchObject({ level: 50, back: 12, take: 15 })
+  // Who changed before the level is in the new tree, and not in the one after it.
+  const ahead = at(48, nodes(90113, 60))
+  expect(ahead.next?.back ?? 0).toBe(0)
+  expect(pointsIn(ahead.plan).filter(({ back }) => back > 0)).toMatchObject([])
+})
+
+it('gives back and takes in one step when the change of tree is late', () => {
+  const { build } = pretendGuide([
+    { title: 'Level 1-41', nodes: nodes(90101, 50), gems: [['Contagion']] },
+    {
+      title: 'Level 42-100',
+      nodes: [...nodes(90101, 14), ...nodes(90301, 60)],
+      gems: [['Contagion']]
+    }
+  ])
+  const plan = planOf(build, 45, NO_MARKS, { taken: new Set(nodes(90101, 50)) })
+  const steps = pointsIn(plan).filter(({ state }) => state !== 'seen')
+  // Forty-four levels and twelve of the campaign, less the fourteen that stay.
+  expect(steps[0]).toMatchObject({ id: plan.next, level: 42, back: 36, take: 42 })
+  expect(steps.slice(1).every(({ back }) => back === 0)).toBe(true)
+})
+
+it('never holds the way with points that no level gave yet', () => {
+  const helmet = { Helmet: rare('Imperial Greathelm', 78) }
+  const { build } = pretendGuide([
+    { title: 'Level 1-64', nodes: nodes(90101, 80), gems: [['Contagion']] },
+    { title: 'Level 65-100', nodes: nodes(90101, 110), gems: [['Contagion']], pieces: helmet }
+  ])
+  const plan = planOf(build, 78, NO_MARKS, { taken: new Set(nodes(90101, 101)) })
+  const next = stepsOf(plan).find(({ id }) => id === plan.next)
+  expect(next).toMatchObject({ kind: 'piece', base: 'Imperial Greathelm' })
+  // The nine left come with the next nine levels.
+  expect(pointsIn(plan).filter(({ state }) => state === 'later')).toMatchObject([
+    { level: 87, take: 9 }
+  ])
 })

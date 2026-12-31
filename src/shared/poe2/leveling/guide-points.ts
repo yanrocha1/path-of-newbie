@@ -38,7 +38,7 @@ const REWARDS = CAMPAIGN.rewards.map(({ level, gives }) => ({ level, points: giv
 
 /** The most a tree can mark at this level: one for each level, and those of the campaign, which are
  *  spent once in each set of weapons. */
-function mostAt(level: number, ofSets: readonly [number, number] = [0, 0]): number {
+export function mostAt(level: number, ofSets: readonly [number, number] = [0, 0]): number {
   const given = REWARDS.reduce(
     (sum, one) => sum + (one.level !== null && one.level <= level ? one.points : 0),
     0

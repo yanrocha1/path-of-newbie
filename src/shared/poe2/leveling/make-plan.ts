@@ -1,4 +1,4 @@
-import { actOfLevel, CAMPAIGN, type CampaignGives } from './campaign-table'
+import { CAMPAIGN, type CampaignGives } from './campaign-table'
 import { changeLeft } from './change-left'
 import type { ActPoints, ActSkill, BuildAct, BuildActs } from './guide-acts'
 import {
@@ -10,40 +10,18 @@ import {
 } from './leveling-saved'
 import type { SaidCampaign } from './leveling-ipc'
 import { nextIn } from './next-step'
+import { whereOf, type LevelingPerson } from './person-now'
 import { pointsLeft } from './points-left'
 import { campaignSteps, gemSteps, idMaker, inOrder, slug } from './plan-steps'
 import {
   ENDGAME_ACT,
   LEVELING_ACTS,
   type LevelingAct,
-  type LevelingActId,
   type LevelingPlan,
   type LevelingStep,
   type LevelingTotals,
   type LevelingUnknown
 } from './leveling-types'
-
-/** What the game's log told of who plays the build. */
-export type LevelingPerson = {
-  readonly level: number | null
-  /** The highest act of its areas, and the one they are in now. */
-  readonly act: LevelingActId | null
-  readonly actNow: LevelingActId | null
-  /** The bonuses the game wrote as taken, by their ids in the table. */
-  readonly rewards: ReadonlySet<string>
-  /** Points spent in the ascendancy. */
-  readonly ascended: number
-  /** All the points spent; null when the game did not tell them. */
-  readonly taken: ReadonlySet<number> | null
-}
-export const NOBODY: LevelingPerson = {
-  level: null,
-  act: null,
-  actNow: null,
-  rewards: new Set(),
-  ascended: 0,
-  taken: null
-}
 
 export type PlanParts = {
   readonly build: string
@@ -55,58 +33,12 @@ export type PlanParts = {
   readonly marks: LevelingMarks
   readonly person: LevelingPerson
   readonly said: SaidCampaign
+  /** One nobody spends a point of the levels on. */
+  readonly isFree?: (point: number) => boolean
 }
 
 /** More of them would not be read. */
 const MOST_NAMED = 3
-
-/** By this level nobody is still in the campaign. */
-const SURELY_OVER = 70
-/** And below this one nobody has ended it. */
-const EARLIEST_END = 50
-
-type Where = Pick<LevelingPlan, 'now' | 'nowFrom' | 'backIn' | 'over'>
-
-/** The game itself shows that the campaign is over. */
-export const hasEnded = ({ level, act }: Pick<LevelingPerson, 'level' | 'act'>): boolean =>
-  act === ENDGAME_ACT || (level ?? 0) >= SURELY_OVER
-
-/** The act they are in. The app may have begun to read the areas only now, with the person back in an
- *  early one: an act far behind their level is not their highest. */
-export function whereOf(person: LevelingPerson, said: SaidCampaign): Where {
-  const { level, act, actNow } = person
-  const byLevel = level === null ? null : actOfLevel(level)
-  const isBehind = act !== null && byLevel !== null && byLevel - act > 1
-  const game = isBehind ? null : act
-  const isOver = hasEnded(person)
-  // Said of another character: the level of this one is still far from the end.
-  const isOfAnother = level !== null && level < EARLIEST_END
-  if (isOver || (said === 'done' && !isOfAnother)) {
-    const backIn = actNow !== null && actNow !== ENDGAME_ACT ? actNow : null
-    return {
-      now: ENDGAME_ACT,
-      nowFrom: isOver ? 'game' : 'person',
-      backIn,
-      over: { is: true, from: isOver ? 'game' : 'person' }
-    }
-  }
-  // The level alone never says that the campaign ended.
-  const likely = byLevel === ENDGAME_ACT ? 6 : byLevel
-  const now = game ?? likely ?? 1
-  return {
-    now,
-    nowFrom: game !== null ? 'game' : likely !== null ? 'level' : null,
-    backIn: actNow !== null && actNow < now ? actNow : null,
-    over: { is: false, from: null }
-  }
-}
-
-/** False for who is surely still in it, whatever was said of another character. */
-export function mayBeOver(person: LevelingPerson): boolean {
-  const { now, nowFrom } = whereOf(person, null)
-  const isInside = nowFrom === 'game' && now !== ENDGAME_ACT
-  return !isInside && (person.level ?? EARLIEST_END) >= EARLIEST_END
-}
 
 const NOTHING: LevelingTotals = {
   points: 0,
@@ -139,10 +71,18 @@ export function makePlan(parts: PlanParts): LevelingPlan {
   const idFor = idMaker()
 
   const turns = new Map<string, NonNullable<ActPoints['turn']>>()
+  const untold = CAMPAIGN.rewards
+    .filter(({ id, level: from }) => {
+      const isBefore = from !== null && from <= (person.level ?? 0)
+      return isBefore && marks.steps[bonusStep(id)] !== true && !person.rewards.has(id)
+    })
+    .reduce((sum, { gives }) => sum + (gives.points ?? 0), 0)
   const left = pointsLeft(
     LEVELING_ACTS.flatMap((act) => guide[act].points ?? []),
-    person
+    { ...person, untold, isFree: parts.isFree }
   )
+  /** What the person can do with the points they have, and what waits for the ones to come. */
+  const [possible, sure, waiting] = [new Set<string>(), new Set<string>(), new Set<string>()]
   const seen = new Set<string>()
   const isSeen = (step: LevelingStep): boolean =>
     step.kind === 'bonus'
@@ -230,23 +170,37 @@ export function makePlan(parts: PlanParts): LevelingPlan {
         }
         // Once done it says what it was.
         const { take, back, moves } = now && !isDone ? now : one
+        const isMarked = id in marks.steps
+        const rest = now && !isDone && !isMarked ? now.rest : undefined
+        const restId = idFor(`points/${slug(key)}/rest`, act)
+        if (now) {
+          ;(now.isNow ? possible : waiting).add(id)
+          waiting.add(restId)
+          if (now.isSure) {
+            sure.add(id)
+          }
+        }
         const ahead = toward.filter((point) => isDone || !person.taken?.has(point.id))
-        return now?.isPast && !isDone && !(id in marks.steps)
-          ? []
-          : [
-              {
-                ...common,
-                id,
-                kind: 'points',
-                from: points.from,
-                take,
-                back,
-                level,
-                why,
-                ...(moves && { moves }),
-                ...(ahead.length > 0 && take > 0 && { toward: ahead.slice(0, MOST_NAMED) })
-              }
-            ]
+        const stepOf = (own: Pick<ActPoints, 'take' | 'back' | 'moves' | 'level'>, name: string) =>
+          ({
+            ...common,
+            id: name,
+            kind: 'points',
+            from: points.from,
+            take: own.take,
+            back: own.back,
+            level: own.level,
+            why,
+            ...(own.moves && { moves: own.moves }),
+            ...(ahead.length > 0 && own.take > 0 && { toward: ahead.slice(0, MOST_NAMED) })
+          }) as const
+        const isOver = now !== undefined && !isDone && !isMarked
+        const isHidden = isOver && (now.isPast || (rest !== undefined && !now.isNow))
+        const when = isOver ? now.level : level
+        return [
+          ...(isHidden ? [] : [stepOf({ take, back, moves, level: when }, id)]),
+          ...(rest ? [stepOf({ ...rest, back: 0 }, restId)] : [])
+        ]
       })
     ]
     steps.filter(({ kind }) => kind === 'gem' || kind === 'piece').forEach(isAskedAgain)
@@ -284,18 +238,24 @@ export function makePlan(parts: PlanParts): LevelingPlan {
   const ahead = acts
     .filter(({ id }) => id >= where.now)
     .flatMap(({ steps }) => steps.filter(isLeft))
+  // The points they have now may be of a step of an act already behind.
+  const late = acts
+    .filter(({ id }) => id < where.now)
+    .flatMap(({ steps }) => steps.filter((step) => isLeft(step) && possible.has(step.id)))
+  const canDo = ({ id }: LevelingStep): boolean => !waiting.has(id)
   const change = changeLeft(
     acts.flatMap(({ steps }) => steps),
-    { now: where.now, isOver: where.over.is, taken: person.taken, turns, oldWeapons }
+    { now: where.now, isOver: where.over.is, turns, oldWeapons, taken: person.taken }
   )
   const next =
     change?.id ??
     nextIn(
-      ahead.filter(({ act }) => act === where.now),
+      [...late, ...ahead.filter(({ act }) => act === where.now)].filter(canDo),
       person.level,
-      (step) => step.kind === 'points' && step.take + step.back > 0 && person.taken !== null
+      ({ id }) => sure.has(id)
     )?.id ??
     behind[0]?.id ??
+    ahead.find(canDo)?.id ??
     ahead[0]?.id ??
     null
 

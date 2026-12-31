@@ -4,16 +4,6 @@ import type { LevelingActId, LevelingStep } from './leveling-types'
 type Turn = NonNullable<ActPoints['turn']>
 type Taken = ReadonlySet<number> | null
 
-/** The game shows the tree changed: nothing of the old one is held, and something of the new one is. */
-export function isChanged(turn: Turn | undefined, taken: Taken): boolean {
-  return (
-    turn !== undefined &&
-    taken !== null &&
-    !turn.gone.some((id) => taken.has(id)) &&
-    turn.came.some((id) => taken.has(id))
-  )
-}
-
 /** The change of weapon an act already behind asked for and nobody made: the points to give back, and
  *  then the weapon. Without it the build does not work, so it stays the next step in any act. */
 export function changeLeft(
@@ -29,10 +19,8 @@ export function changeLeft(
 ): LevelingStep | null {
   const { now, isOver, taken, turns, oldWeapons = [] } = person
   // A later change done says that this one is behind.
-  const isMade = (step: LevelingStep): boolean =>
-    step.state !== 'later' || isChanged(turns.get(step.id), taken)
   const last = steps.findLastIndex(
-    (step) => step.kind === 'points' && turns.has(step.id) && isMade(step)
+    (step) => step.kind === 'points' && turns.has(step.id) && step.state !== 'later'
   )
   const open = steps
     .slice(Math.max(0, last))

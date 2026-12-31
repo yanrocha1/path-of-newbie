@@ -85,6 +85,7 @@ export function levelingDesk({
       edits: written ?? NO_EDITS,
       marks: marks ?? NO_MARKS,
       person: who,
+      isFree: known.isFree,
       said: answer?.answer ?? null
     })
   }

@@ -65,7 +65,8 @@ it('keeps the change of weapon as the next step in a new act until it is marked'
 it('lets it go once the game shows it done', async () => {
   const taken = new Set([...shared, ...ofDaggers.slice(0, 5)])
   const { plan, next } = await planOf({ taken })
-  expect(next?.act).toBe(4)
+  // Those points are theirs to spend, and no change of weapon holds the way.
+  expect(next).toMatchObject({ act: 3, back: 0, take: 25 })
   // Nothing to give back any more, and only what the tree still lacks to take.
   const points = plan.acts[2]!.steps.filter((step) => step.kind === 'points')
   expect(points).toMatchObject([{ back: 0, take: 25 }])

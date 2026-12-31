@@ -117,6 +117,7 @@ export const planOf = (
     edits: NO_EDITS,
     marks,
     person: { ...NOBODY, level, ...person },
+    isFree: game.isFree,
     said: null
   })
 export const stepsOf = ({ acts }: LevelingPlan) =>

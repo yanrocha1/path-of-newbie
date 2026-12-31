@@ -1,84 +1,217 @@
-import { actOf } from './act-levels'
+import { actOf, LAST_LEVEL } from './act-levels'
+import { REWARD_NODES } from './campaign-table'
 import type { ActPoints } from './guide-acts'
-import { isChanged } from './change-left'
-import { costIn } from './guide-points'
+import { costIn, mostAt, type TreeStage } from './guide-points'
+import { ENDGAME_ACT } from './leveling-types'
 
-export type PointsLeft = Pick<ActPoints, 'take' | 'back' | 'moves'> & {
+export type PointsLeft = Pick<ActPoints, 'take' | 'back' | 'moves' | 'level'> & {
   /** The game shows all of it done. */
   readonly isSeen: boolean
-  /** It is of a tree the guide already left for another: nobody has to do it any more. */
+  /** Another step asks for it, or nobody has to do it any more. */
   readonly isPast: boolean
+  /** The person has the points for it at this moment. */
+  readonly isNow: boolean
+  /** And has them even without the bonuses nobody told they took. */
+  readonly isSure: boolean
+  /** What of it only the next levels give, and the level that has given all of it. */
+  readonly rest?: { readonly take: number; readonly level: number }
 }
 
-/** What is still to do of each step of the tree, by the points the game shows and in the order of the
- *  guide: none asks again for what the person has, nor for what one before it already asks. */
+export type PointsOfPerson = {
+  readonly taken: ReadonlySet<number> | null
+  readonly level: number | null
+  /** Points of the campaign up to this level that nobody said they took. */
+  readonly untold?: number
+  /** One nobody spends a point of the levels on. */
+  readonly isFree?: (point: number) => boolean
+}
+
+type Step = ActPoints & { readonly asks: NonNullable<ActPoints['asks']> }
+/** One tree that only grows, from one change to the next. */
+type Stretch = { readonly turn: Step | null; readonly steps: readonly Step[] }
+
+function stretchesOf(all: readonly ActPoints[]): readonly Stretch[] {
+  const steps = all.filter((one): one is Step => one.asks !== undefined)
+  const begins = steps.flatMap((one, at) => (at === 0 || one.turn ? [at] : []))
+  return begins.map((from, at) => ({
+    turn: steps[from]!.turn ? steps[from]! : null,
+    steps: steps.slice(from, begins[at + 1])
+  }))
+}
+
+const sharedWith = (tree: TreeStage, held: ReadonlySet<number>): number =>
+  [...held].filter((id) => tree.has.has(id)).length
+
+/** Whether what the person has is more of the one tree than of the other, counting also how much of each
+ *  is still missing: points both have say nothing. */
+function isCloser(one: TreeStage, other: TreeStage, held: ReadonlySet<number>): boolean {
+  const [a, b] = [sharedWith(one, held), sharedWith(other, held)]
+  const likeness = (tree: TreeStage, both: number): number =>
+    both / Math.max(1, tree.has.size + held.size - both)
+  return a > b && likeness(one, a) > likeness(other, b)
+}
+
+/** The steps this level already asks for: the last one's tree is the one to have. */
+const dueIn = ({ steps }: Stretch, level: number | null): readonly Step[] =>
+  steps.filter((one) => level !== null && (one.level ?? Infinity) <= level)
+const treeIn = (stretch: Stretch, level: number | null): TreeStage =>
+  (dueIn(stretch, level).at(-1) ?? stretch.steps[0]!).asks.tree
+
+/** The stretch the person is in: the one of their level, or a later one whose tree they already have more
+ *  of. One change at a time: a tree of long after may share more with the first than the next one does. */
+function placeOf(all: readonly Stretch[], held: ReadonlySet<number>, level: number | null): number {
+  let at = Math.max(
+    0,
+    all.findLastIndex(({ turn }) => turn === null || (turn.level ?? Infinity) <= (level ?? 0))
+  )
+  for (;;) {
+    const [now, next] = [all[at], all[at + 1]]
+    if (!now || !next || !isCloser(next.steps[0]!.asks.tree, treeIn(now, level), held)) {
+      return at
+    }
+    at += 1
+  }
+}
+
+/** What is still to do of each step of the tree, by the points the game shows: none asks again for what
+ *  the person has, for what another one already asks, nor now for what no level gave yet. */
 export function pointsLeft(
   all: readonly ActPoints[],
-  { taken, level }: { readonly taken: ReadonlySet<number> | null; readonly level: number | null }
+  { taken, level, untold = 0, isFree = () => false }: PointsOfPerson
 ): ReadonlyMap<ActPoints, PointsLeft> {
-  if (taken === null) {
-    return new Map()
-  }
-  const isTurn = ({ turn }: ActPoints): boolean => turn !== undefined
-  /** The person is in the tree this one begins, or should be by their level. */
-  const now = all.findLastIndex(
-    (one) =>
-      isTurn(one) &&
-      (isChanged(one.turn, taken) || (level !== null && (one.level ?? Infinity) <= level))
-  )
-  const held = new Set(taken)
   const left = new Map<ActPoints, PointsLeft>()
-  const before = new Set<number>()
-  let asked = 0
-  let isAhead = false
-  all.forEach((one, at) => {
-    const { asks, turn } = one
-    if (!asks) {
+  const stretches = stretchesOf(all)
+  const held = new Set([...(taken ?? [])].filter((id) => !isFree(id) && !REWARD_NODES.has(id)))
+  // With none at all the game was not read yet: nobody plays without them.
+  if (held.size === 0 || stretches.length === 0) {
+    return left
+  }
+  const heldIn = (tree: TreeStage): number =>
+    costIn(
+      tree,
+      [...held].filter((id) => tree.has.has(id))
+    )
+  const at = placeOf(stretches, held, level)
+  const now = stretches[at]!
+  const { turn } = now
+  const due = dueIn(now, level)
+  const tree = treeIn(now, level)
+  const old = stretches[at - 1]?.steps.at(-1)?.asks.tree
+  const before = new Set(
+    stretches.slice(0, at).flatMap(({ steps }) => steps.flatMap(({ asks }) => [...asks.tree.has]))
+  )
+  const others = [...held].filter((id) => !tree.has.has(id))
+  const extra = others.filter((id) => before.has(id))
+  const back = old ? costIn(old, extra) : 0
+  const has = heldIn(tree)
+  const missing = costIn(tree, tree.has) - has
+  const spent = has + costIn(old ?? tree, others)
+  /** What they can still put in by this level, with all that the change gives back. */
+  const mayTake = (by: number): number => Math.max(back, mostAt(by) - spent + back)
+  const take = Math.min(missing, level === null ? Infinity : mayTake(level))
+  const stay = turn?.turn?.moved.filter((id) => held.has(id)).length ?? 0
+  // The game never tells in which set a point is: with the new ones in, these are too.
+  const areMoved = back + take === 0 && (turn?.turn?.came.some((id) => held.has(id)) ?? false)
+  const moves = areMoved ? 0 : stay
+
+  const isMet = ({ asks }: Step): boolean => asks.upTo <= heldIn(asks.tree)
+  const last = due.at(-1) ?? now.steps[0]!
+  const from = now.steps.indexOf(last)
+  /** One step says all there is to do now: the change itself while something of it is left. */
+  const host =
+    turn && back + moves > 0
+      ? turn
+      : (now.steps.slice(from).find((one) => one.asks.tree === tree && !isMet(one)) ?? last)
+  const doesNow = take + back + moves > 0
+  const isSure = back + moves > 0 || (take > 0 && (level === null || mayTake(level) > untold))
+
+  stretches.slice(0, at).forEach(({ steps }) =>
+    steps.forEach((one) => {
+      const isGone = one.turn?.gone.some((id) => held.has(id)) ?? false
+      const isSeen = isMet(one) && !isGone
+      left.set(one, { ...one, isSeen, isPast: !isSeen, isNow: false, isSure: false })
+    })
+  )
+
+  let asked = take
+  const nextTree = all.find(
+    ({ asks, level: when }) =>
+      asks !== undefined && asks.tree !== tree && (when ?? 0) > (level ?? LAST_LEVEL)
+  )
+  const end = nextTree?.level ? nextTree.level - 1 : LAST_LEVEL
+  /** What only the next levels give, before the tree of the next stage. */
+  const restOf = (upTo: number): PointsLeft['rest'] => {
+    if (level === null) {
+      return undefined
+    }
+    const wanted = Math.min(upTo - has - asked, mayTake(end) - asked)
+    let when = level + 1
+    while (when < end && mayTake(when) - asked < wanted) {
+      when += 1
+    }
+    return wanted > 0 && when <= end ? { take: wanted, level: when } : undefined
+  }
+  now.steps.forEach((one, place) => {
+    const isDue = place <= from
+    const { asks } = one
+    if (isDue || one === host) {
+      const isHost = one === host && doesNow
+      // What is left of all that is due goes with the last one of it.
+      const isLast = one === host ? place >= from : place === from
+      const later = one.level !== null && level !== null && one.level > level
+      const rest = isLast ? restOf(Math.max(asks.upTo, last.asks.upTo)) : undefined
+      asked += rest?.take ?? 0
+      const told = rest && later && isHost ? { ...rest, level: one.level } : rest
+      const isSeen = !isHost && !rest && isMet(one)
+      left.set(one, {
+        take: isHost ? take : 0,
+        back: isHost ? back : 0,
+        moves: isHost ? moves : 0,
+        level: later ? level : one.level,
+        isSeen,
+        isPast: !isSeen && !isHost && !rest,
+        isNow: isHost,
+        isSure: isHost && isSure,
+        ...(told && { rest: told })
+      })
       return
     }
-    if (turn && at > now) {
-      isAhead = true
-    }
-    if (turn) {
-      asked = 0
-    }
-    const { tree, upTo } = asks
-    const missing = Math.max(
-      0,
-      upTo -
-        costIn(
-          tree,
-          [...held].filter((id) => tree.has.has(id))
-        ) -
-        asked
-    )
-    // What is late goes into the step of now: two would ask for one thing in two places.
-    const after = all[at + 1]
-    const isLate =
-      !isAhead &&
-      level !== null &&
-      after?.asks?.tree === tree &&
-      ((after.level ?? 0) <= level || actOf(one.level ?? 0) < actOf(level))
-    // After a change still to come, what both trees share is asked for before it.
-    const take = isAhead ? Math.min(one.take, missing) : isLate ? 0 : missing
-    asked += take
-    // By then they will have all that the change gives back.
-    const isDue = turn !== undefined && !isAhead
-    const extra = [...before].filter((id) => held.has(id) && !tree.has.has(id))
-    const old = all.findLast((other, place) => place < at && other.asks?.tree !== tree)?.asks?.tree
-    const back = isDue ? costIn(old ?? tree, extra) : one.back
-    const moves = isDue ? turn.moved.filter((id) => held.has(id)).length : (one.moves ?? 0)
-    const isDone = missing + back === 0
-    // The game never tells in which set a point is: with the new ones in, these are too.
-    const areMoved = isDone && turn !== undefined && turn.came.some((id) => held.has(id))
+    const by = one.level ?? LAST_LEVEL
+    const wanted = Math.max(0, asks.upTo - heldIn(asks.tree) - asked)
+    // In the maps a stage is a goal by itself.
+    const more =
+      actOf(by) === ENDGAME_ACT ? wanted : Math.min(wanted, Math.max(0, mayTake(by) - asked))
+    asked += more
     left.set(one, {
-      take,
-      back,
-      moves: areMoved ? 0 : moves,
-      isSeen: isDone && (moves === 0 || areMoved),
-      isPast: at < now || (isLate && back + moves === 0)
+      take: more,
+      back: 0,
+      moves: 0,
+      level: one.level,
+      isSeen: wanted === 0 && isMet(one),
+      isPast: more === 0 && !isMet(one),
+      isNow: false,
+      isSure: false
     })
-    tree.has.forEach((id) => before.add(id))
+  })
+
+  stretches.slice(at + 1).forEach(({ steps }) => {
+    let coming = 0
+    steps.forEach((one) => {
+      const more = Math.max(0, Math.min(one.take, one.asks.upTo - heldIn(one.asks.tree) - coming))
+      coming += more
+      const { back: gives, moves: goes = 0, level: when } = one
+      const isEmpty = more + gives + goes === 0
+      left.set(one, {
+        take: more,
+        back: gives,
+        moves: goes,
+        level: when,
+        isSeen: isEmpty,
+        isPast: false,
+        isNow: false,
+        isSure: false
+      })
+    })
   })
   return left
 }

@@ -123,13 +123,25 @@ html[data-view='whole'] :is(body, #root) {
   > :is(section, .po-moment):not(:first-child) {
   border-left: 0;
 }
+/* What is said of them has the whole width, under the button: beside it, it took up to three lines. */
 .poe2 .whole-item[data-form='column'] .ads-for-sale > header {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0 var(--poe2-space-2);
   order: -1;
   flex: none;
-  padding: var(--poe2-space-2) 0;
+  padding: var(--poe2-space-0) 0;
   border-bottom: 1px solid var(--poe2-line);
 }
+.poe2 .whole-item[data-form='column'] .ads-for-sale > header > div {
+  display: contents;
+}
+.poe2 .whole-item[data-form='column'] .ads-for-sale > header > button {
+  grid-area: 1 / 2;
+}
 .poe2 .whole-item[data-form='column'] .ads-for-sale > header p {
+  grid-column: 1 / -1;
   color: var(--poe2-text);
 }
 .poe2 .whole-item[data-form='column'] section:first-child > header {

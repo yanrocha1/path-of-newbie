@@ -202,3 +202,22 @@ export const foundLess = scene({
 })
 /** What it came from is not known any more. */
 export const lost = scene({ forSale: null })
+
+/** The value above is the average of the name, and the list is of the search. */
+const OF_NAME: Partial<CopiedItemCard> = {
+  head: { ...SEARCHED_CARD.head, rarity: 'unique' },
+  worth: { is: 'none', search },
+  price: {
+    is: 'price',
+    amount: 7,
+    currency: 'divine',
+    also: [],
+    uncertain: false,
+    at: Date.now(),
+    league: 'Pretend League'
+  },
+  forSale: NONE
+}
+export const ofName = scene(OF_NAME)
+export const columnOfName = scene(OF_NAME, column)
+export const columnOfNameEnglish = scene(OF_NAME, { ...column, language: 'en' })

@@ -39,6 +39,8 @@ const COLUMN = [
   ['columnFound', 1440, 900, 7],
   ['columnFound', 2560, 1440, 10],
   ['columnFound', 3440, 1440, 10],
+  ['columnEnglish', 1440, 900, 7],
+  ['columnYours', 1440, 900, 7],
   ['columnMore', 1920, 1080, 10],
   ['columnMany', 1920, 1080, 4],
   ['columnMany', 1440, 900, 4]

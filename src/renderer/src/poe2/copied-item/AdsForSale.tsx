@@ -167,6 +167,8 @@ function sayAsked(worth: AdjustedWorth, texts: Poe2Texts): string {
 export function AdsForSale(props: {
   /** `worth`: only of a search of the person. The app's value is above, and nothing here is another one. */
   found: ForSale & { readonly worth?: AdjustedWorth }
+  /** The value above is of the price file, and not of this search. */
+  isValueOfFile?: boolean
   /** Of the item, with its own numbers. */
   lines: readonly AdjustLine[]
   texts: Poe2Texts
@@ -176,7 +178,7 @@ export function AdsForSale(props: {
   compact: boolean
   onOpenSite: () => void
 }): React.JSX.Element {
-  const { found, lines, texts, isPast, compact, onOpenSite } = props
+  const { found, isValueOfFile = false, lines, texts, isPast, compact, onOpenSite } = props
   const { t, n } = texts
   useEachMinute()
   const [open, setOpen] = useState<string | null>(null)
@@ -191,11 +193,8 @@ export function AdsForSale(props: {
           </h4>
           <p>
             {[
-              worth ? sayAsked(worth, texts) : t('adsOfValue'),
-              !compact &&
-                total > ads.length &&
-                ads.length > 0 &&
-                t('adsCheapest', { n: n(ads.length) })
+              worth ? sayAsked(worth, texts) : t(isValueOfFile ? 'adsOfSite' : 'adsOfValue'),
+              total > ads.length && ads.length > 0 && t('adsCheapest', { n: n(ads.length) })
             ]
               .filter(Boolean)
               .join(' ')}

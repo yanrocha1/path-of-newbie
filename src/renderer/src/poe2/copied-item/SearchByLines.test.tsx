@@ -76,7 +76,8 @@ const range = (atLeast: boolean): AdjustedFound['worth'] => ({
 function open(
   adjusted?: CopiedItemCard['adjusted'],
   unsought?: string,
-  more: Partial<CopiedItemCard> = {}
+  more: Partial<CopiedItemCard> = {},
+  compact = false
 ) {
   const onSearch = vi.fn()
   const card: CopiedItemCard = {
@@ -95,6 +96,7 @@ function open(
         onSearch={onSearch}
         onOpenSite={() => {}}
         unsought={unsought}
+        compact={compact}
       />
     )
   }
@@ -234,4 +236,32 @@ it('says what an ad is without, first of all, and never calls that one the same'
   const { worth: _none, ...forSale } = found({ total: 31, ads: [one] })
   open(undefined, undefined, { forSale })
   expect(listed()[0]!.textContent).toMatch(/Não tem: \+40% de Fogo$/)
+})
+
+it('says that they are the cheapest in the narrow window too', () => {
+  const { worth: _none, ...forSale } = found({
+    total: 31,
+    ads: [ad(4, { life: 80 }), ad(5, { life: 81 })]
+  })
+  open(undefined, undefined, { forSale }, true)
+  expect(screen.getByText('Da busca do valor. Os 2 mais baratos:')).toBeDefined()
+})
+
+it('does not call the search that of the value when the value is of the price file', () => {
+  const { worth: _none, ...forSale } = found()
+  const price = {
+    is: 'price',
+    amount: 7,
+    currency: 'divine',
+    pile: 1,
+    uncertain: false,
+    at: 0,
+    league: 'Pretend League'
+  } as never
+  open(undefined, undefined, { forSale, price, worth: { is: 'none', search } })
+  expect(screen.getByText('Da busca no site.')).toBeDefined()
+  cleanup()
+  // What others ask for one like it goes before the price of its name.
+  open(undefined, undefined, { forSale, price, worth: range(false) as never })
+  expect(screen.getByText('Da busca do valor.')).toBeDefined()
 })

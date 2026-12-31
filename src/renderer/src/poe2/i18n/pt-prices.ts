@@ -149,6 +149,7 @@ export const ptPrices = {
   adsAsked: 'Da sua busca: pedem {value}.',
   adsYoursFrom: 'Da sua busca: {value}.',
   adsOfValue: 'Da busca do valor.',
+  adsOfSite: 'Da busca no site.',
   adsOfYours: 'Da sua busca.',
   adsPress: 'Marque as linhas e aperte Buscar.',
   adsLacks: 'Não tem: {lines}',

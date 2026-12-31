@@ -19,7 +19,7 @@ import {
   wrongIn,
   type Row
 } from './by-lines'
-import { sayWorth } from '../prices/price-words'
+import { sayWorth, valueToShow } from '../prices/price-words'
 
 /** Ticks each second, only until then. */
 function useLeft(until: number | null): number {
@@ -254,6 +254,7 @@ export function SearchByLines(props: {
       {found ? (
         <AdsForSale
           found={found}
+          isValueOfFile={valueToShow(card).price?.is === 'price'}
           lines={rows.map(({ line }) => line)}
           texts={texts}
           isPast={isBusy}

@@ -33,7 +33,7 @@ export type ImproveSubject = {
   /** Null when `level` is only what a file without one opens with. */
   readonly saidLevel: number | null
   /** What the pieces of the build are for, at the stage they are in. */
-  readonly piecesFrom: number
+  readonly piecesFrom: () => Promise<number>
   /** What the small steps are for; null while they are in an earlier stage. */
   readonly stepsFrom: () => Promise<number | null>
   readonly build: Poe2Build
@@ -95,6 +95,8 @@ export function improveEngine(
       const found = await person()
       const has = found && (found.own.pieces.length > 0 || found.own.points) ? found : null
       const spec = treeIn(build, build.sets.activeTreeIndex)
+      const tree = async (): Promise<Poe2CompactTree | null> =>
+        spec && (await service.getTreeData(spec.treeVersion))
       const own: OwnForCopied = has?.own ?? {
         stage: defaultPhaseFromBuild(build),
         level: null,
@@ -125,13 +127,11 @@ export function improveEngine(
         lent: has?.own.lent === true,
         level,
         saidLevel: own.level ?? saidLevel(build),
-        piecesFrom: levelOfPieces(build, own.stage),
-        stepsFrom: async () =>
-          levelOfSteps(build, own.stage, spec && (await service.getTreeData(spec.treeVersion))),
+        piecesFrom: async () => levelOfPieces(build, own.stage, await tree()),
+        stepsFrom: async () => levelOfSteps(build, own.stage, await tree()),
         build,
         point: has?.point ?? null,
-        spare: async () =>
-          has?.point || !spec ? 0 : sparePoints(build, await service.getTreeData(spec.treeVersion)),
+        spare: async () => (has?.point || !spec ? 0 : sparePoints(build, await tree())),
         places: [...hands, ...PLACES],
         wears: (slot) => own.pieces.some((piece) => piece.slot === slot),
         checkUp: (signal) => read(buildCheckUp, signal),

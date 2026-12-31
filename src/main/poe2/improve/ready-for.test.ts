@@ -29,7 +29,9 @@ const JOINED = {
 const at = (stage: number) => ({ spec: stage, skillSet: stage, itemSet: stage })
 
 it('goes by the stage they are in, and never by the 100 of a guide that says no level', () => {
-  expect([1, 2, 3, 4].map((stage) => levelOfPieces(JOINED, at(stage)))).toEqual([1, 22, 45, 65])
+  expect([1, 2, 3, 4].map((stage) => levelOfPieces(JOINED, at(stage), TREE))).toEqual([
+    1, 22, 45, 65
+  ])
 })
 
 it('gives small steps only in the last stage, the one they change', () => {
@@ -64,4 +66,22 @@ it('goes by the level the file says while the person is still in the stage befor
   expect(levelOfSteps(saidAt(90, ['Level 65', 'Level 90']), at(1), TREE)).toBe(90)
   // Saved in an earlier stage than theirs: its small steps are behind them.
   expect(levelOfSteps(saidAt(65, ['Level 65', 'Level 90'], 1), at(2), TREE)).toBeNull()
+})
+
+it('goes by the points of a guide in one file, without stages, and never by its 100', () => {
+  const { sets } = JOINED
+  const alone = {
+    ...JOINED,
+    sets: {
+      ...sets,
+      activeItemSetId: '1',
+      activeSkillSetId: '1',
+      activeTreeIndex: 1,
+      trees: [{ ...sets.trees[3], index: 1 }],
+      skills: [{ ...sets.skills[3], id: '1' }],
+      items: [{ ...sets.items[3], id: '1' }]
+    }
+  } as Poe2Build
+  expect(levelOfPieces(alone, at(1), TREE)).toBe(87)
+  expect(levelOfSteps(alone, at(1), TREE)).toBe(87)
 })

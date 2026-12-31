@@ -13,7 +13,7 @@ export const enBring: Record<keyof typeof ptBring, string> = {
   bringTake: 'Bring it',
   bringBeside: 'Open beside',
   ...enParts,
-  bringField: 'Paste the guide’s link',
+  bringField: 'Paste a link or code of the build',
   bringFieldLevel: 'Type the level',
   bringNotYet: 'I have not chosen yet',
   bringLater:
@@ -24,7 +24,7 @@ export const enBring: Record<keyof typeof ptBring, string> = {
     'The {site} guide did not open, because the computer has no internet. Once it is back, just try again.',
   bringOutside: 'I opened the {site} guide in your browser.',
   bringMaxroll:
-    'In the items or gems box, press the icon at the top right corner. In the planner that opens, press the button that exports to the game (“Export Build Planner” or a similar name).',
+    'On the side of the page, press “Build File Export” (or a similar name) and download the file of each phase.',
   bringMobalytics:
     'Look in the page for the button that exports to the game’s planner (“Build Planner Export” or a similar name) and download the build file.',
   bringDrag: 'Then drag the downloaded files onto this window. All at once is fine.',
@@ -45,6 +45,9 @@ export const enBring: Record<keyof typeof ptBring, string> = {
   bringPageNone:
     'I read the saved page and did not find the build in it. Look in the guide for an export button, or for a pobb.in link to paste here.',
   bringPageMany: 'I found {n} builds in this page. Which one do you want to play?',
+  bringPageOne:
+    'I found 1 build in this page, in a link to {site}. Press it and I get it from the internet.',
+  bringPagesFirst: 'Of the saved pages, only the first one counted: {name}.',
   bringPageUnnamed: 'Build {n} of the page',
   bringPageLarge: 'That file is too large to be a guide page. Check that it is the right file.',
   bringKeep: 'Keep mine',
@@ -73,6 +76,7 @@ export const enBring: Record<keyof typeof ptBring, string> = {
   bringSee: 'See the build',
   bringReopen: 'Reopen the guide',
   bringOther: 'Change version',
+  bringPageNoList: 'The saved page has no list of phases. The files are enough.',
   bringOdd:
     'I did not find a link there. Open the guide in your browser, copy the address at the top of the window and paste it here.',
   bringOddAsk: 'Have a question? Keep it for the chat with the AI, right after this part.',

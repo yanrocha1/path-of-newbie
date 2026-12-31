@@ -13,7 +13,7 @@ export const ptBring = {
   bringTake: 'Trazer',
   bringBeside: 'Abrir ao lado',
   ...ptParts,
-  bringField: 'Cole o link do guia',
+  bringField: 'Cole um link ou código da build',
   bringFieldLevel: 'Escreva o nível',
   bringNotYet: 'Ainda não escolhi',
   bringLater:
@@ -24,7 +24,7 @@ export const ptBring = {
     'O guia do {site} não abriu, porque o computador está sem internet. Quando ela voltar, é só tentar de novo.',
   bringOutside: 'Abri o guia do {site} no seu navegador.',
   bringMaxroll:
-    'No quadro de peças ou de gemas, aperte o ícone do canto de cima, à direita. No planejador que abrir, aperte o botão de exportar para o jogo (“Export Build Planner” ou um nome parecido).',
+    'Na lateral da página, aperte “Build File Export” (ou um nome parecido) e baixe o arquivo de cada fase.',
   bringMobalytics:
     'Procure na página o botão de exportar para o planejador do jogo (“Build Planner Export” ou um nome parecido) e baixe o arquivo da build.',
   bringDrag: 'Depois, arraste os arquivos baixados para esta janela. Pode ser todos de uma vez.',
@@ -45,6 +45,9 @@ export const ptBring = {
   bringPageNone:
     'Li a página salva e não achei a build nela. Procure no guia um botão de exportar, ou um link do pobb.in para colar aqui.',
   bringPageMany: 'Achei {n} builds nesta página. Qual você quer jogar?',
+  bringPageOne:
+    'Achei 1 build nesta página, num link do {site}. Aperte para eu buscar na internet.',
+  bringPagesFirst: 'Das páginas salvas, só a primeira contou: {name}.',
   bringPageUnnamed: 'Build {n} da página',
   bringPageLarge:
     'Esse arquivo é grande demais para ser uma página de guia. Veja se é o arquivo certo.',
@@ -74,6 +77,7 @@ export const ptBring = {
   bringSee: 'Ver a build',
   bringReopen: 'Reabrir o guia',
   bringOther: 'Trocar de versão',
+  bringPageNoList: 'A página salva não traz a lista de fases. Os arquivos já bastam.',
   bringOdd:
     'Não achei um link aí. Abra o guia no navegador, copie o endereço no alto da janela e cole aqui.',
   bringOddAsk: 'Quer perguntar algo? Guarde para a conversa com a IA, logo depois desta parte.',

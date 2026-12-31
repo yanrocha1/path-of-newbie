@@ -95,11 +95,10 @@ it('hands the talk all the phases dropped at once, and never brings only one of 
   expect(importDroppedBuild).not.toHaveBeenCalled()
 })
 
-it('reads a build dropped elsewhere at once, and needs the talk for a page', () => {
+it('never puts a build dropped anywhere in the place of theirs by itself', () => {
   drop('main', 'a.build')
-  expect(importDroppedBuild).toHaveBeenCalledTimes(1)
+  drop('main', 'codigo.xml')
   drop('main', 'guia.html')
-  talk.open = true
-  drop('main', 'a.build')
-  expect(talk.bringFiles).toHaveBeenCalledTimes(2)
+  expect(talk.bringFiles).toHaveBeenCalledTimes(3)
+  expect(importDroppedBuild).not.toHaveBeenCalled()
 })

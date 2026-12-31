@@ -124,6 +124,14 @@ export function noButton(): void {
   add(saysToSave('bringWithoutButton'), { wait: 'page', guide: null, noButton: true })
 }
 
+/** Where Maxroll lists its guides, for who has not chosen one yet. */
+const GUIDE_LIST = 'https://maxroll.gg/poe2/build-guides'
+
+/** The guide they are at, or the list of them, in their own browser. The app never enters it. */
+export function openGuideSite(): void {
+  openOutside(guideOf(useBring.getState().page ?? '')?.url ?? GUIDE_LIST)
+}
+
 export function openPageOutside(): void {
   const { page } = useBring.getState()
   if (page) {

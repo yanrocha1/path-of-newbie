@@ -1,4 +1,5 @@
 import {
+  LONGEST_BUILD_LABEL,
   MOST_KEPT_BUILDS,
   Poe2BuildError,
   saidLevel,
@@ -8,12 +9,7 @@ import {
 } from '../../../shared/poe2/build'
 import { buildName } from '../../../shared/poe2/build/build-name'
 import { reachOfSource } from '../../../shared/poe2/build/build-parts'
-import {
-  buildOwner,
-  lastingNames,
-  sameBuildOf,
-  type BuildOwner
-} from '../../../shared/poe2/build/build-owner'
+import { buildOwner, lastingNames, type BuildOwner } from '../../../shared/poe2/build/build-owner'
 import {
   freeId,
   labelIn,
@@ -113,26 +109,36 @@ export type Bringing = {
   readonly prepare?: (id: string, build: Poe2Build, folder: string) => Promise<void>
 }
 
-/** One of several files put together is never the newer version of a file alone, which has less; nor is
- *  what is left of them, when it is not of that file. */
-const olderVersion = (owner: BuildOwner, known: readonly KnownCard[]): string | null =>
-  sameBuildOf(
-    owner,
-    known
-      .filter(({ parts, isOfOther }) => parts.length < 2 && !isOfOther)
-      .map((one) => ({ id: one.id, owner: one.owner, names: one.entry.names }))
-  )
+/** A name no other in the list shows; empty when the build's own already is one. */
+function labelApart(name: string, others: readonly KnownCard[]): string {
+  const shown = new Set(others.map((one) => (one.entry.label || one.name).toLowerCase()))
+  if (!shown.has(name.toLowerCase())) {
+    return ''
+  }
+  for (let n = 2; ; n += 1) {
+    const mark = ` (${n})`
+    const label = labelIn(name.slice(0, LONGEST_BUILD_LABEL - mark.length) + mark)
+    if (!shown.has(label.toLowerCase())) {
+      return label
+    }
+  }
+}
 
-/** Where a build just brought goes: the place of its own older version, or a new one beside the others.
- *  Never the place of another. */
+/** Where a build just brought goes: the place of the one with the very same content (`there.same`), or a
+ *  new one beside the others. Never the place of another. */
 export function placeOf(
   brought: Poe2Build,
-  there: { known: readonly KnownCard[]; list: KeptList; ids: readonly string[] },
+  there: {
+    known: readonly KnownCard[]
+    list: KeptList
+    ids: readonly string[]
+    same: { readonly id: string } | null
+  },
   { site = '', into, drop = [] }: Bringing = {}
 ): { id: string; isNew: boolean; build: Poe2Build; entry: KeptEntry } {
   const { known, list, ids } = there
   const owner = buildOwner(brought)
-  const same = into === undefined ? olderVersion(owner, known) : into
+  const same = into === undefined ? (there.same?.id ?? null) : into
   if (into && !known.some(({ id }) => id === into)) {
     throw new Poe2BuildError('bad-file', 'the kept build is not there')
   }
@@ -142,7 +148,11 @@ export function placeOf(
   const id = same ?? freeId({ list, ids })
   const { importedAt } = brought.source
   const before = known.find((one) => one.id === same)
-  const entry = before?.entry ?? NEW_ENTRY
+  const others = known.filter((one) => !drop.includes(one.id))
+  const entry = before?.entry ?? {
+    ...NEW_ENTRY,
+    label: labelApart(buildName(brought), others)
+  }
   const inside = known.filter((one) => drop.includes(one.id))
   const isKept = into !== undefined && before?.isPlanner
   const { source } = brought

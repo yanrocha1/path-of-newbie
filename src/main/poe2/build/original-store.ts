@@ -8,7 +8,10 @@ import type { KeptShelf } from './kept-shelf'
 export type OriginalStore = Pick<
   Poe2BuildStore,
   'folder' | 'getCurrent' | 'getCurrentXml' | 'getUserDataDir' | 'saveOver' | 'subscribe'
->
+> & {
+  /** Of every kept build. */
+  readonly folders: () => Promise<readonly string[]>
+}
 
 type Parts = {
   readonly store: Poe2BuildStore
@@ -59,6 +62,10 @@ export function originalOf({ store, shelf, hold, tell }: Parts): OriginalStore {
     folder: async () => {
       await store.getSaved()
       return shelf.folderOf(shelf.list.current)
+    },
+    folders: async () => {
+      await store.getSaved()
+      return [...shelf.cards.keys()].map((id) => shelf.folderOf(id))
     },
     getCurrent: async () => (await own())?.build ?? null,
     getCurrentXml: async () => (await own())?.xml ?? null,

@@ -1,11 +1,15 @@
 import { z } from 'zod'
+import { LAST_LEVEL } from '../../../../shared/poe2/build'
 import type { TextKey } from '../i18n/use-text'
 import { linkInWords } from './build-in-text'
 import type { Talk, Wait } from './bring-state'
 import type { DraftPart } from './parts-draft'
 
 export type KeptPart = Pick<DraftPart, 'id' | 'level' | 'by' | 'used' | 'isSure' | 'from'>
-export type KeptTalk = Omit<Talk, 'tray' | 'groups' | 'draft' | 'changed' | 'behind'> & {
+export type KeptTalk = Omit<
+  Talk,
+  'tray' | 'groups' | 'draft' | 'changed' | 'behind' | 'out' | 'placed'
+> & {
   readonly tray: readonly string[]
   readonly groups: readonly (readonly string[])[]
   readonly draft: readonly KeptPart[]
@@ -28,16 +32,21 @@ const WAITS = {
   level: 0,
   next: 0,
   group: 0,
-  same: 0,
   target: 0,
   order: 0,
   either: 0,
-  swaps: 0
+  swaps: 0,
+  place: 0,
+  kept: 0
 } satisfies Record<Wait, 0>
 
 const ids = z.array(z.string())
 const address = z.string().startsWith('https://').nullable()
-const wait = z.custom<Wait>((one) => typeof one === 'string' && Object.hasOwn(WAITS, one))
+const wait = z.preprocess(
+  // Up to 0.13 it was asked whether they were of one guide: the list of the phases says it now.
+  (one) => (one === 'same' ? 'guide' : one),
+  z.custom<Wait>((one) => typeof one === 'string' && Object.hasOwn(WAITS, one))
+)
 const says = z.object({
   // Whether this version has these words is looked at where they come back.
   key: z.custom<TextKey>((one) => typeof one === 'string'),
@@ -73,6 +82,10 @@ const talk: z.ZodType<KeptTalk> = z.lazy(() =>
     levelOf: z.string().nullable(),
     unseen: z.boolean().default(false),
     tray: ids,
+    said: z.record(z.string(), z.number().int().min(1).max(LAST_LEVEL)).default({}),
+    picked: ids.default([]),
+    listed: ids.default([]),
+    before: z.string().nullable().default(null),
     groups: z.array(ids),
     draft,
     changed: z.object({ of: z.string().nullable(), draft, drop: ids }).nullable(),

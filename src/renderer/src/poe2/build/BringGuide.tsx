@@ -7,9 +7,7 @@ import { GUIDE_NAMES, type GuideSite } from './guide-links'
 type Source = GuideSite | 'program' | 'pobbin'
 
 /** A small drawing of what to look for: a page with its button, a file, or this app. */
-type Figure =
-  | { on: 'page'; button?: string; corner?: boolean }
-  | { on: 'thing'; icon: IconName; name: string }
+type Figure = { on: 'page'; button: string } | { on: 'thing'; icon: IconName; name: string }
 type Step = { text: TextKey; figure: Figure }
 
 const FILE: Step = {
@@ -19,11 +17,7 @@ const FILE: Step = {
 const PASTE: Step = { text: 'guidePaste', figure: { on: 'thing', icon: 'copy', name: 'Ctrl+V' } }
 
 const STEPS: Record<Source, readonly Step[]> = {
-  maxroll: [
-    { text: 'guideMaxroll1', figure: { on: 'page', corner: true } },
-    { text: 'guideMaxroll2', figure: { on: 'page', button: 'Export Build Planner (GGG)' } },
-    FILE
-  ],
+  maxroll: [{ text: 'guideMaxroll', figure: { on: 'page', button: 'Build File Export' } }, FILE],
   mobalytics: [
     { text: 'guideMobalytics1', figure: { on: 'page', button: 'Build Planner Export' } },
     { text: 'guideMobalytics2', figure: { on: 'page', button: 'Download Build File' } },
@@ -45,8 +39,7 @@ function Drawing({ figure }: { figure: Figure }): React.JSX.Element {
     <span className="figure page" aria-hidden>
       <i />
       <i />
-      {figure.corner ? <em /> : null}
-      {figure.button ? <b>{figure.button}</b> : null}
+      <b>{figure.button}</b>
     </span>
   ) : (
     <span className="figure" aria-hidden>

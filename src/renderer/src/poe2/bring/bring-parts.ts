@@ -3,7 +3,6 @@ import {
   MOST_PARTS,
   type KeptFiles,
   type Poe2BroughtBuild,
-  type Poe2KeptBuild,
   type Poe2KeptPart
 } from '../../../../shared/poe2/build'
 import { importBroughtBuild, joinPartsOfGuide, useBuild } from '../build/current-build'
@@ -11,10 +10,12 @@ import { usePoe2Preferences } from '../preferences/preferences-store'
 import {
   arrived,
   backToBuild,
+  inUseNow,
   endBring,
   goOnOrBegin,
   hasBuildCome,
   isGoingOn,
+  nameOf,
   readingEnds,
   setAside,
   take,
@@ -23,22 +24,32 @@ import {
 import { add, say, useBring, type Say } from './bring-state'
 import { once } from './one-answer'
 import { draftWith, isOfManyGuides, toChoose, withPart, type DraftPart } from './parts-draft'
+import { layOut, withSaid } from './parts-layout'
 import { targetOf } from './parts-target'
 
 export const tell = (key: Say['key'], params?: Say['params']): void =>
   add({ who: 'me', say: { key, ...(params && { params }) } })
 
-/** What arrived waits beside the others until the person says that was all: nothing changes yet. */
-export async function trayTakes({ ids, refused }: KeptFiles): Promise<void> {
+/** What arrived waits beside the others until the person says that was all: nothing changes yet. What is no
+ *  phase is said by its name, and stops none of the others. */
+export async function trayTakes({ ids, out }: KeptFiles): Promise<void> {
   await readingEnds()
   const wasOpen = isGoingOn()
   goOnOrBegin()
   const brought = await window.api.poe2Build.listBrought()
-  const inTray = new Set([...useBring.getState().tray.map(({ id }) => id), ...ids])
+  const { tray: before, said, picked } = useBring.getState()
+  const inTray = new Set([...before.map(({ id }) => id), ...ids])
   const tray = brought.filter(({ id }) => inTray.has(id)).toReversed()
-  if (refused > 0) {
-    add(say({ key: refused === 1 ? 'partsRefusedOne' : 'partsRefused', params: { n: refused } }))
-  }
+  const again = cameAgain(before, tray)
+  const nowOf = (id: string): string => again.get(id)?.id ?? id
+  useBring.setState({
+    out: [
+      ...out,
+      ...[...again.values()].map(({ file }) => ({ name: file, why: 'again' as const }))
+    ],
+    said: Object.fromEntries(Object.entries(said).map(([id, level]) => [nowOf(id), level])),
+    picked: picked.map(nowOf)
+  })
   if (tray.length === 0) {
     return
   }
@@ -48,39 +59,58 @@ export async function trayTakes({ ids, refused }: KeptFiles): Promise<void> {
   useBring.setState({ ...setAside(), tray, wait: 'guide' })
 }
 
+/** The same file brought once more takes the place of the one before it, with what the person said of it. */
+function cameAgain(
+  before: readonly Poe2BroughtBuild[],
+  now: readonly Poe2BroughtBuild[]
+): ReadonlyMap<string, Poe2BroughtBuild> {
+  const isIn = (all: readonly Poe2BroughtBuild[], id: string): boolean =>
+    all.some((one) => one.id === id)
+  return new Map(
+    before.flatMap((old) => {
+      const same = isIn(now, old.id)
+        ? undefined
+        : now.find(
+            (one) => !isIn(before, one.id) && one.name === old.name && one.points === old.points
+          )
+      return same ? [[old.id, same] as const] : []
+    })
+  )
+}
+
+/** The level a phase begins at, by the person. */
+export const sayLevel = (id: string, level: number): void =>
+  useBring.setState(({ said }) => ({ said: { ...said, [id]: level } }))
+
+/** This one of two for the same level, or the class of this one. */
+export const pickPart = (id: string): void =>
+  useBring.setState(({ picked }) => ({ picked: [...picked.filter((one) => one !== id), id] }))
+
 export const outOfTray = (id: string): void =>
   useBring.setState(({ tray }) => ({ tray: tray.filter((one) => one.id !== id) }))
 
-/** The person says there is no other phase to bring. */
+/** The person says there is no other phase to bring. What the list shows is what is joined. */
 export const finishParts = once(async (): Promise<void> => {
-  const { tray } = useBring.getState()
+  const { tray, said, picked } = useBring.getState()
   if (tray.length === 0 || useBuild.getState().reading) {
     return
   }
   tell('partsArrived', { n: tray.length })
-  const { groups, isSure } = groupParts(tray)
+  const { others } = layOut(tray, { said, picked })
+  const own = tray.filter((one) => !others.includes(one))
+  const { groups } = groupParts(own)
   if (groups.length > 1) {
     add(say({ key: 'partsGuides', params: { n: groups.length } }), { wait: 'group', groups })
-  } else if (!isSure) {
-    add(say({ key: 'partsSame', params: { n: tray.length } }), { wait: 'same', groups })
   } else {
-    await goOnWith(tray)
+    await goOnWith(own)
   }
 })
 
-export const sameGuide = once(async (pressed: 'partsAllSame' | 'partsSameYes'): Promise<void> => {
-  tell(pressed)
+/** Two guides in one build, because the person asked. */
+export const joinGuides = once(async (): Promise<void> => {
+  tell('partsAllSame')
   await goOnWith(useBring.getState().groups.flat())
 })
-
-export function notSameGuide(): void {
-  tell('partsSameNo')
-  const groups = useBring
-    .getState()
-    .groups.flat()
-    .map((one) => [one])
-  add(say({ key: 'partsGuides', params: { n: groups.length } }), { wait: 'group', groups })
-}
 
 export const chooseGroup = once(
   async (group: readonly Poe2BroughtBuild[], name: string): Promise<void> => {
@@ -110,13 +140,19 @@ async function goOnWith(parts: readonly Poe2BroughtBuild[]): Promise<void> {
   await put(parts, target?.build.id ?? null)
 }
 
-const nameOf = ({ label, name }: Poe2KeptBuild): string => label || name
-
-export const answerTarget = once(async (isOfIt: boolean): Promise<void> => {
-  tell(isOfIt ? 'partsOfThisYes' : 'partsOfThisNo')
+/** Another phase of that build, or a build of its own: in the place of the one in use, or only kept. */
+export const answerTarget = once(async (as: 'phase' | 'use' | 'keep'): Promise<void> => {
+  tell(TARGET_ANSWERS[as])
   const { groups, into } = useBring.getState()
-  await put(groups.flat(), isOfIt ? into : null)
+  useBring.setState({ placed: as === 'phase' ? null : as })
+  await put(groups.flat(), as === 'phase' ? into : null, as !== 'phase')
 })
+
+export const TARGET_ANSWERS = {
+  phase: 'partsOfThisYes',
+  use: 'placeUse',
+  keep: 'placeKeep'
+} as const
 
 type Inside = Poe2KeptPart & { readonly from: string }
 
@@ -125,10 +161,15 @@ export async function insideOf(id: string): Promise<readonly Inside[]> {
   return parts.map((part) => ({ ...part, from: id }))
 }
 
-async function put(parts: readonly Poe2BroughtBuild[], into: string | null): Promise<void> {
+/** `isAnother`: they were told it stays apart, so it takes the place of none. */
+async function put(
+  parts: readonly Poe2BroughtBuild[],
+  into: string | null,
+  isAnother = false
+): Promise<void> {
   const [only] = parts
   if (into === null && only && parts.length === 1) {
-    await take(() => importBroughtBuild(only.id))
+    await take(() => importBroughtBuild(only.id, isAnother))
     return
   }
   try {
@@ -138,12 +179,17 @@ async function put(parts: readonly Poe2BroughtBuild[], into: string | null): Pro
     if (into !== null && inside.length === 0) {
       // An older version of the app kept too little of it to put anything beside.
       add(say({ key: 'partsTooOld' }))
-      await put(parts, null)
+      await put(parts, null, true)
       return
     }
     const isStill = ({ id }: DraftPart): boolean =>
       into !== null || parts.some((part) => part.id === id)
-    const draft = draftWith(inside, parts).filter(isStill)
+    const { said } = useBring.getState()
+    // They saw the list as it is now, with every level that was only a guess.
+    const draft =
+      into === null && !mine && !isOfManyGuides(parts)
+        ? layOut(parts, useBring.getState()).parts.map((part) => ({ ...part, isSure: true }))
+        : draftWith(inside, withSaid(parts, said)).filter(isStill)
     useBring.setState({ into, drop: mine?.drop ?? [], changed: null, draft })
     if (mine && into !== null) {
       // They left the list to bring this one: back to it, with what they had changed in it.
@@ -235,6 +281,7 @@ async function join(withoutSwaps: boolean): Promise<void> {
   const isInside = (id: string): boolean => draft.some(({ from }) => from === id)
   // A build whose phase the person took out of the list is not of this one: it stays as it is.
   const inside = drop.filter(isInside)
+  const before = inUseNow()
   const isKeptApart = into !== null && drop.length > 0 && !isInside(into)
   const target = isKeptApart ? (inside[0] ?? null) : into
   const result = await joinPartsOfGuide({
@@ -248,7 +295,7 @@ async function join(withoutSwaps: boolean): Promise<void> {
       wait: 'swaps'
     })
   } else if (result) {
-    arrived(target !== null)
+    await arrived(target !== null, target === null ? before : null)
   } else if (!tellError()) {
     add(say({ key: 'partsFailed' }))
   }

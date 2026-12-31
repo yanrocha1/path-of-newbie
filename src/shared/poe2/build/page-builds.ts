@@ -26,7 +26,7 @@ const ENTITIES: Readonly<Record<string, string>> = {
 }
 
 /** A site's words as one plain line: no tag, no mark that turns the text around. */
-function plainText(html: string): string {
+export function plainText(html: string): string {
   return html
     .replace(/<[^>]*>/g, ' ')
     .replace(/&(#39|\w{2,5});/g, (whole, name: string) => ENTITIES[name] ?? whole)

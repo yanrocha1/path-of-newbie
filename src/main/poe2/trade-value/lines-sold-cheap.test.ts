@@ -382,10 +382,28 @@ it('a line that is not understood still leaves the value open', async () => {
 })
 
 it('does not say a floor of next to nothing of one with another line that makes it', async () => {
-  const [thing, rare] = RARES[3]
+  const [thing, rare] = RARES[0]
   const { worth } = await copied(
-    textOf(thing, [rare, 'Minions have 29% increased maximum Life']),
+    textOf(thing, [rare, '+3 to Level of all Spell Skills']),
     withRare(thing, rare, 1)
   )
   expect(worth?.is).toBe('unsure')
+})
+
+it('of a focus the shield never brings the value down', async () => {
+  const [level, speed] = ['+1 to Level of all Spell Skills', '18% increased Cast Speed']
+  const { low } = await valueOf(textOf(FOCUS, [level, speed], 135), [
+    ...[18, 18.5, 19, 19.5, 20].map((chaos) => sells(FOCUS, chaos, [level, speed], { es: 80 })),
+    ...[5, 5.2, 5.4].map((chaos) =>
+      sells(FOCUS, chaos, [level, '14% increased Cast Speed'], { es: 135 })
+    )
+  ])
+  expect(low).toBeGreaterThanOrEqual(18)
+})
+
+it('with one wand alone with the three, those without one of them are asked for too', () => {
+  const of = valueSearch(linesOfItem(textOf(WAND, TRIO))!, readTradeStats(STATS_FILE))!
+  expect(of.query.stats).toHaveLength(3)
+  expect(secondSearch(of, { total: 1 }, () => 1)?.query.stats).toHaveLength(2)
+  expect(secondSearch(of, { total: 2 }, () => 1)?.query.stats).toHaveLength(3)
 })

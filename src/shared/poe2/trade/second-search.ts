@@ -67,7 +67,19 @@ export function rangeFound(
 
 /** The one search more that the app makes by itself, when the first one did not say enough. */
 export function secondSearch(
-  { query, wider, rare, anyWand, own, closest, closer, byBase, isUnread, isPartial }: ValueSearch,
+  {
+    query,
+    wider,
+    rare,
+    anyWand,
+    own,
+    shield,
+    closest,
+    closer,
+    byBase,
+    isUnread,
+    isPartial
+  }: ValueSearch,
   { total, low = null }: { readonly total: number; readonly low?: number | null },
   inExalted: RateOf
 ): Second | null {
@@ -80,7 +92,7 @@ export function secondSearch(
     if (rare) {
       return isOther(rare.query) ? { ...rare, isRare: true } : null
     }
-    if (total === 0 && anyWand) {
+    if (total <= 1 && anyWand) {
       return { how: 'wider', query: anyWand, isAnyWand: true }
     }
     return isOther(wider) ? { how: 'wider', query: wider } : null
@@ -98,9 +110,10 @@ export function secondSearch(
     return { how: 'tighter', query: closer.tighter }
   }
   const isDear = divine !== null && low >= divine * DEAR_DIVINE
-  return isDear && total >= ENOUGH_ALIKE && isOther(closest)
-    ? { how: 'closest', query: closest }
-    : null
+  if (isDear && total >= ENOUGH_ALIKE && isOther(closest)) {
+    return { how: 'closest', query: closest }
+  }
+  return shield ? { how: 'own', query: shield } : null
 }
 
 const sameAd = ({ amount, currency, listedAt, gives }: Listed): string =>

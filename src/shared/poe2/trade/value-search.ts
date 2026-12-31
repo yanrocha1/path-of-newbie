@@ -97,6 +97,8 @@ export type ValueSearch = {
   readonly anyWand?: TradeQuery
   /** For what sets it apart, asked by the app itself. */
   readonly own?: OwnSearch
+  /** Of a focus, those with as much shield too. They only raise the value. */
+  readonly shield?: TradeQuery
   /** With the best line of the damage too, only to say what the ones most like it ask. */
   readonly closest?: TradeQuery
   /** Its lines the site has no name for. */
@@ -118,12 +120,9 @@ export type ValueSearch = {
   readonly mayBeUnknown?: true
 }
 
-/** The defences the piece shows, when its own mods made them what they are; a plain base has them too. Of a
- *  focus they always count: seen in ads, from 130 up the same one asks for twice what it does up to 100. */
+/** The defences the piece shows, when its own mods made them what they are; a plain base has them too. */
 function defencesOf(item: ItemLines, share: number): Shown {
-  const isMade = item.mods.some((line) => isInDefences(readLine(line).shape))
-  const isFocus = item.kind === 'focus' && item.rarity === 'Rare'
-  if (!ARMOUR.has(item.kind) || !(isMade || isFocus)) {
+  if (!ARMOUR.has(item.kind) || !item.mods.some((line) => isInDefences(readLine(line).shape))) {
     return { least: {}, like: [] }
   }
   const { ar, ev, es } = onEqualFooting(item).defences
@@ -137,6 +136,24 @@ function defencesOf(item: ItemLines, share: number): Shown {
     DEFENCES_WORTH,
     share
   )
+}
+
+/** Seen in ads: from this shield up, the same focus asks for twice what it does up to 100. */
+const MUCH_SHIELD = 130
+/** Of a focus the shield counts also when all of it is of the base: the same search, for those with as much. */
+function withShield(item: ItemLines, { filters, ...query }: TradeQuery): TradeQuery | null {
+  const es = item.kind === 'focus' && item.rarity === 'Rare' ? onEqualFooting(item).defences.es : 0
+  if (!es || es < MUCH_SHIELD || filters.equipment_filters?.filters.es) {
+    return null
+  }
+  const least = { es: { min: Math.floor(es * LEAST.usual.shown) } }
+  return {
+    ...query,
+    filters: {
+      ...filters,
+      equipment_filters: { filters: { ...filters.equipment_filters?.filters, ...least } }
+    }
+  }
 }
 
 /** A place for runes more than the item usually has. */
@@ -314,6 +331,7 @@ export function valueSearch(item: ItemLines, stats: TradeStats): ValueSearch | n
   const usual: Searched & Partial<ValueSearch> & Pick<ValueSearch, 'byBase'> = search('usual')
   const wider = search('wider').query
   const rare = rareLineSearch(item, usual.query, wider, stats)
+  const shield = withShield(item, usual.query)
   const looser = SEARCHED_UNWORN.includes(item.itemClass)
     ? { looser: baseQuery(item, stats), isLooserOfBase: true as const }
     : { looser: search('looser').query }
@@ -323,6 +341,7 @@ export function valueSearch(item: ItemLines, stats: TradeStats): ValueSearch | n
     ...(usual.blind && { isUnread: true }),
     isOwn: !usual.byBase,
     ...(rare && { rare }),
+    ...(shield && { shield }),
     ...(usual.isTrio && {
       anyWand: pieceQuery(item, stats, 'wider', LEAST.wider.mod, true).query
     }),

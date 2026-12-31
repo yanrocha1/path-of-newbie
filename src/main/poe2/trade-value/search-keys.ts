@@ -9,8 +9,8 @@ export const keepMs = ({ byBase }: ValueSearch): number => (byBase ? KEEP_BASE_M
 
 /** With what the item gives: two that are searched alike may be worth more or less than the same ads. */
 export const keyOf = (of: ValueSearch): string => {
-  const { query, blind, like, isUnread, ofBase, isPartial, unsaid, apart } = of
-  return JSON.stringify([query, blind, like, isUnread, ofBase, isPartial, unsaid, apart])
+  const { query, blind, like, isUnread, ofBase, isPartial, unsaid, apart, shield } = of
+  return JSON.stringify([query, blind, like, isUnread, ofBase, isPartial, unsaid, apart, shield])
 }
 export const isSame = (one: TradeQuery, other: TradeQuery): boolean =>
   JSON.stringify(one) === JSON.stringify(other)
@@ -40,6 +40,7 @@ export const closerOne = (
   wider: undefined,
   rare: undefined,
   anyWand: undefined,
+  shield: undefined,
   closest: undefined,
   ...(how === 'looser' &&
     of.closer?.isLooserOfBase && {

@@ -5,7 +5,7 @@ import { amountIn } from './listed-range'
 import type { ItemLines } from './copied-lines'
 import type { CopiedWorth } from './copied-worth'
 import type { Answer, Second } from './second-search'
-import type { TradeQuery } from './trade-link'
+import type { TradeQuery, TradeStatGroup } from './trade-link'
 import type { TradeStats } from './trade-stats'
 import { alsoOf } from './wand-trio'
 
@@ -25,6 +25,16 @@ const RARE_LINES: readonly {
  *  With more, the wider one asks for the rare line and the best of them, and those with the rare one alone ask for
  *  far less: at two, an amulet went from 3 divine to 5 chaos. */
 const MOST_BESIDE = 1
+
+/** Asking less than this of that line, the wider search already finds those a little weaker in it. */
+const ABOUT_THE_SAME = 0.9
+type Filter = TradeStatGroup['filters'][number]
+const filtersOf = (groups: readonly TradeStatGroup[]): readonly Filter[] =>
+  groups.flatMap(({ filters }): readonly Filter[] => filters)
+const leastIn = ({ stats }: TradeQuery, id: string): number => {
+  const value = filtersOf(stats).find((one) => one.id === id)?.value
+  return value && 'min' in value ? (value.min ?? 0) : 0
+}
 
 export type RareSearch = {
   /** `rare`: its rare line alone. `wider`: the wider one, that never lets go of the rare line. */
@@ -55,9 +65,12 @@ export function rareLineSearch(
   }
   const names = new Set(rare.filters.map(({ id }) => id))
   const beside = usual.stats.filter(({ filters }) => !filters.some(({ id }) => names.has(id)))
+  const isLoosened = filtersOf(beside).some(
+    ({ id }) => leastIn(wider, id) < leastIn(usual, id) * ABOUT_THE_SAME
+  )
   const { type_filters: type, misc_filters, trade_filters } = wider.filters
   const rarity = type.filters.rarity!
-  return beside.length > MOST_BESIDE
+  return beside.length > MOST_BESIDE || isLoosened
     ? {
         how: 'wider',
         query: { ...wider, stats: [...wider.stats, ...alsoOf(wider.stats, [[rare]])] }

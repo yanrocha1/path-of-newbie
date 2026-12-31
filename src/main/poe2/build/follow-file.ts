@@ -25,12 +25,17 @@ export type FollowedFile = {
   readonly readAt: string
 }
 
+/** `byHand`: the person brought the file again, so this build stays as it is. */
+export type RestedFile = FollowedFile & { readonly byHand: boolean }
+
 /** `of`: as in the followed file. */
 export type LeftFile = { readonly of: string; readonly why: NotFollowed }
 export type KeptFollow = {
   readonly on: boolean
   readonly followed: FollowedFile | null
   readonly left: LeftFile | null
+  /** What it followed until another build came in that file. */
+  readonly rested: RestedFile | null
 }
 
 const isText = (value: unknown): value is string => typeof value === 'string' && value !== ''
@@ -53,6 +58,11 @@ function followedFile(raw: unknown): FollowedFile | null {
     : null
 }
 
+function restedFile(raw: unknown): RestedFile | null {
+  const file = followedFile(raw)
+  return file && { ...file, byHand: (raw as Partial<RestedFile>).byHand === true }
+}
+
 function leftFile(raw: unknown): LeftFile | null {
   const { of, why }: Partial<Record<keyof LeftFile, unknown>> =
     raw && typeof raw === 'object' ? raw : {}
@@ -65,11 +75,16 @@ function leftFile(raw: unknown): LeftFile | null {
 export async function readFollow(folder: string): Promise<KeptFollow> {
   try {
     const saved: unknown = JSON.parse(await readText(path.join(folder, POE2_FOLLOW_FILE)))
-    const { on, followed, left }: Partial<Record<keyof KeptFollow, unknown>> =
+    const { on, followed, left, rested }: Partial<Record<keyof KeptFollow, unknown>> =
       saved && typeof saved === 'object' ? saved : {}
-    return { on: on !== false, followed: followedFile(followed), left: leftFile(left) }
+    return {
+      on: on !== false,
+      followed: followedFile(followed),
+      left: leftFile(left),
+      rested: restedFile(rested)
+    }
   } catch {
-    return { on: true, followed: null, left: null }
+    return { on: true, followed: null, left: null, rested: null }
   }
 }
 
@@ -89,8 +104,12 @@ async function write(folder: string, kept: KeptFollow): Promise<void> {
   await putInPlace(`${file}.tmp`, file)
 }
 
-export const saveFollow = (folder: string, kept: KeptFollow): Promise<void> =>
-  inTurn(() => write(folder, kept))
+/** Following nothing, it may still have the file it followed before. */
+export const saveFollow = (folder: string, kept: Omit<KeptFollow, 'rested'>): Promise<void> =>
+  inTurn(async () => {
+    const rested = kept.followed || kept.left ? null : (await readFollow(folder)).rested
+    await write(folder, { ...kept, rested })
+  })
 
 /** Whether files are followed at all is one choice for every build, kept where the first one is. */
 export const saveChoice = (root: string, on: boolean): Promise<void> =>
@@ -99,9 +118,9 @@ export const saveChoice = (root: string, on: boolean): Promise<void> =>
 /** The first build is gone: only that choice stays. */
 export const forgetFollowed = (root: string): Promise<void> =>
   inTurn(async () => {
-    const { on, followed, left } = await readFollow(root)
-    await (followed || left
-      ? write(root, { on, followed: null, left: null })
+    const { on, followed, left, rested } = await readFollow(root)
+    await (followed || left || rested
+      ? write(root, { on, followed: null, left: null, rested: null })
       : rm(path.join(root, `${POE2_FOLLOW_FILE}.tmp`), { force: true }))
   })
 
@@ -110,14 +129,14 @@ export const warn = (error: unknown): void => {
 }
 
 /** Changes what one build follows, with nothing written in between. */
-export const changeFollowed = (
+export const changeFollow = (
   folder: string,
-  change: (followed: FollowedFile) => FollowedFile | null
+  change: (kept: KeptFollow) => KeptFollow
 ): Promise<void> =>
   inTurn(async () => {
     const kept = await readFollow(folder)
-    const followed = kept.followed && change(kept.followed)
-    if (followed !== kept.followed) {
-      await write(folder, { ...kept, followed })
+    const changed = change(kept)
+    if (changed !== kept) {
+      await write(folder, changed)
     }
   })

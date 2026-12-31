@@ -11,6 +11,12 @@ export type OriginalStore = Pick<
 > & {
   /** Of every kept build. */
   readonly folders: () => Promise<readonly string[]>
+  /** Another build of the same file: beside this one, and on the screens. */
+  readonly bringBeside: (xml: string, fileName: string) => Promise<Poe2Build>
+  /** Of the kept build with this folder, whichever path it is on. */
+  readonly originalIn: (folder: string) => Promise<Poe2Build | null>
+  /** Puts it on the screens. */
+  readonly useIn: (folder: string) => Promise<Poe2Build>
 }
 
 type Parts = {
@@ -28,6 +34,9 @@ export function originalOf({ store, shelf, hold, tell }: Parts): OriginalStore {
     const { current } = shelf.list
     return saved && shelf.inUse(current) !== '' ? readBuildIn(shelf.folderOf(current)) : saved
   }
+
+  const idOf = (folder: string): string =>
+    [...shelf.cards.keys()].find((id) => shelf.folderOf(id) === folder) ?? ''
 
   /** The guide's own file has another text: the original is that one from now on. Whoever is on a path
    *  of their own stays there. */
@@ -71,6 +80,10 @@ export function originalOf({ store, shelf, hold, tell }: Parts): OriginalStore {
     getCurrentXml: async () => (await own())?.xml ?? null,
     getUserDataDir: () => store.getUserDataDir(),
     saveOver,
+    bringBeside: (xml, fileName) => store.importText(xml, fileName),
+    originalIn: (folder) =>
+      store.inTurn(async () => (await store.paths.roots(idOf(folder)))?.original.build ?? null),
+    useIn: (folder) => store.use(idOf(folder)),
     subscribe: (listener) => store.subscribe(listener)
   }
 }

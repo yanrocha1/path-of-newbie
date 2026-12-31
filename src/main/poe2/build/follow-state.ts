@@ -15,7 +15,7 @@ export type FollowerParts = {
 
 /** What the window is told of the file being followed. */
 export const followState = (
-  { on, followed, left }: KeptFollow,
+  { on, followed, left }: Omit<KeptFollow, 'rested'>,
   trouble: FollowTrouble | null,
   pending: PendingBuild | null
 ): FollowState => ({

@@ -149,7 +149,9 @@ it.each([
     const [, before] = await call<Kept[]>(POE2_BUILD_CHANNELS.listKept)
     await call(POE2_BUILD_CHANNELS.useKept, before!.id)
     await call(POE2_FOLLOW_CHANNELS.setOn, true)
-    // Long enough for a look at the file, which has the other one.
+    expect((await state()).file).toBeNull()
+    // Saved again, it is of the new one: long enough for a look at it.
+    await writeFile(mocks.picked, LATER.replace('level="55"', 'level="56"'))
     await new Promise((done) => setTimeout(done, 2500))
     expect((await state()).news).toBeNull()
     expect(await levels()).toEqual([42, 55])

@@ -18,7 +18,8 @@ export type RoomToRead = {
   readonly free: number
   /** Of the notice on the screen, for its line. */
   readonly title: string
-  /** The word of its button marked `data-quick`, which the line has too: one press is enough. */
+  /** The word of its button marked `data-quick`, or the shorter one in its `data-short`, which the
+   *  line has too: one press is enough. */
   readonly quick: string | null
 }
 const WHOLE: RoomToRead = { isFolded: false, isLine: false, free: 0, title: '', quick: null }
@@ -59,12 +60,13 @@ export function useRoomToRead(
       const top = heightOf(column.querySelector<HTMLElement>('.chat-top'))
       const free = Math.max(0, column.clientHeight - top - heightOf(fieldNow()))
       const most = isTalking ? LINE_PX : free * SHARE - (hasMore ? MORE_PX : 0)
+      const quick = slot.querySelector<HTMLElement>('button[data-quick]')
       const next = {
         isFolded: isItem || slot.scrollHeight > most,
         isLine: most < TWO_ROWS_PX,
         free,
         title: (slot.querySelector('h2, p') ?? slot).textContent?.trim() ?? '',
-        quick: slot.querySelector('button[data-quick]')?.textContent ?? null
+        quick: quick ? (quick.dataset.short ?? quick.textContent) : null
       }
       setRoom((before) => (isSame(before, next) ? before : next))
     }

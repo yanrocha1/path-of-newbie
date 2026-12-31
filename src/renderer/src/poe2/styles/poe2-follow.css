@@ -43,6 +43,20 @@
   padding: 0 var(--poe2-space-2);
   font-weight: 600;
 }
+.poe2 .chat-column .follow-line:has(> .action) {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+}
+/* Under the words: a long name of a build would leave no room for them beside it. */
+.poe2 .chat-column .follow-line > .action {
+  grid-row: 2;
+  grid-column: 2 / -1;
+  justify-self: start;
+  max-width: 100%;
+  padding-block: var(--poe2-space-1);
+  margin-left: calc(-1 * var(--poe2-space-2));
+  text-align: left;
+}
 .poe2 .follow-line > .close {
   display: grid;
   place-items: center;

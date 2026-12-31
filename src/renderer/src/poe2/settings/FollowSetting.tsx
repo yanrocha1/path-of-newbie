@@ -31,6 +31,7 @@ type Asked = 'no' | 'reading' | 'answered' | 'failed'
 function useOutcome(asked: Asked, before: BuildUpdated | null): TextKey | null {
   const state = useFollowed((all) => all.state)
   const notSaved = useFollowed((all) => all.failed)
+  const isFull = useFollowed((all) => all.isFull)
   const updated = useFollowed((all) => all.updated)
   const busy = useFollowed((all) => all.busy)
   const answering = useIsAnswering()
@@ -41,7 +42,9 @@ function useOutcome(asked: Asked, before: BuildUpdated | null): TextKey | null {
     return state.news.ask
       ? 'setFollowChoose'
       : notSaved
-        ? 'followNotSaved'
+        ? isFull
+          ? 'buildTooMany'
+          : 'followNotSaved'
         : answering
           ? 'followWaits'
           : null

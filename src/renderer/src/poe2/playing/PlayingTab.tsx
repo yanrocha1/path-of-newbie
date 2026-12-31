@@ -1,12 +1,14 @@
 import type { Poe2TreeVersion } from '../../../../shared/poe2/build'
-import { CopiedHere } from '../copied-item/CopiedHere'
-import { checkCloser } from '../copied-item/copied-item-store'
+import { AdjustHere, CopiedHere } from '../copied-item/CopiedHere'
+import { checkCloser, useCopiedItem } from '../copied-item/copied-item-store'
 import { CopiedListOver } from '../copied-list/CopiedList'
 import { ManyCopied } from '../copied-list/ManyCopied'
 import { useLastCopied } from '../copied-item/last-copied'
 import { useItemHere } from '../copied-item/use-item-here'
 import { useShowsWhole } from '../copied-item/whole-beside'
 import { useText } from '../i18n/use-text'
+import { AskAll } from '../leveling/AskAll'
+import { useLeveling } from '../leveling/leveling-store'
 import { openSettings } from '../settings/settings-place'
 import { PathMark } from '../paths/PathMark'
 import { useBothSides } from '../shell/use-chat-visible'
@@ -28,10 +30,13 @@ export function PlayingTab(): React.JSX.Element | null {
   const art = useTreeArt(version)
   const copied = useLastCopied((state) => state.card)
   const here = useItemHere()
+  // Closed, the app no longer looks for it.
+  const isOpen = useCopiedItem(({ state }) => copied !== null && state?.card?.id === copied.id)
   const isBeside = useBothSides()
   const whole = isBeside && view && here && !view.example ? copiedHere(view, here) : null
   useShowsWhole(whole?.id ?? null)
   const fallen = useFallenHelp()
+  const asks = useLeveling(({ plan }) => plan?.asks === true)
   const label = texts.t('playOtherWindow')
   return view ? (
     <PlayingPanel
@@ -43,11 +48,13 @@ export function PlayingTab(): React.JSX.Element | null {
       copied={copied}
       {...(!view.example && {
         onCheck: checkCloser,
+        adjust: copied && isOpen && <AdjustHere card={copied} />,
         many: <ManyCopied />,
         manyOpen: <CopiedListOver />
       })}
       whole={whole && <CopiedHere card={whole} isBrief />}
       fallen={view.example ? null : fallen}
+      asks={asks && !view.example ? <AskAll /> : null}
       time={
         view.example ? null : (
           <>

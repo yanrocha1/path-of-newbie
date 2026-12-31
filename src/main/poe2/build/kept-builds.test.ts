@@ -37,19 +37,35 @@ it('keeps the build there was when another comes, and gives it back whole', asyn
   expect(await namesIn(open())).toEqual(['Lich', 'Hunter'])
 })
 
-it('updates a build brought again, keeping its identity, stage and place', async () => {
+it('keeps the one before whole beside another version of it, and takes the same content as the same', async () => {
   const store = open()
   const { source } = await store.importText(LICH, 'Lich.xml')
   const stage = { itemSetId: '1', skillSetId: '1', weaponSet: 1, treeIndex: 2 } as const
   await store.edits.keepStage(source.importedAt, stage)
   await store.importText(HUNTER, 'Hunter.xml')
-  const again = await store.importText(xmlOf('Witch', 'Lich', 41), 'Lich.xml')
-  expect(again.source.importedAt).toBe(source.importedAt)
+  expect((await store.importText(LICH, 'Lich.xml')).source.importedAt).toBe(source.importedAt)
+  await store.edits.keepMarked(source.importedAt, [1])
+  await store.edits.rename('first', 'Meu Lich')
+  const lich = await store.getSaved()
+  const folder = await store.folder()
+  await writeFile(path.join(folder, 'poe2-leveling.json'), 'of the AI')
+  const other = await store.importText(xmlOf('Witch', 'Lich', 41), 'Lich.xml')
+  expect(other.source.importedAt).not.toBe(source.importedAt)
   const kept = await open().listKept()
-  expect(kept.map(({ name, level, stage: of }) => [name, level, of])).toEqual([
-    ['Lich', 41, stage],
-    ['Hunter', 3, null]
+  expect(
+    kept.map(({ name, label, level, stage: of, marked }) => [label || name, level, of, marked])
+  ).toEqual([
+    ['Lich', 41, null, null],
+    ['Meu Lich', 40, stage, [1]],
+    ['Hunter', 3, null, null]
   ])
+  await store.use('first')
+  expect(await store.getSaved()).toEqual(lich)
+  expect(await store.folder()).toBe(folder)
+  expect(await readFile(path.join(folder, 'poe2-leveling.json'), 'utf8')).toBe('of the AI')
+  // An old copy of a build that went on is not that build any more.
+  await store.importText(LICH, 'Lich.xml')
+  expect(await store.listKept()).toHaveLength(3)
 })
 
 it('gives each build its own swaps and its own file to follow', async () => {
@@ -109,6 +125,10 @@ it('says when there is no room, and takes none out by itself', async () => {
   }
   await expect(store.importText(LICH, 'Lich.xml')).rejects.toMatchObject({ code: 'too-many' })
   await store.importText(HUNTER, 'Hunter 0.xml')
+  const last = await store.getSaved()
+  const newer = xmlOf('Mercenary', 'Witchhunter', 4)
+  await expect(store.importText(newer, 'Hunter 0.xml')).rejects.toMatchObject({ code: 'too-many' })
+  expect(await store.getSaved()).toEqual(last)
   expect(await store.listKept()).toHaveLength(MOST_KEPT_BUILDS)
 })
 
@@ -131,10 +151,16 @@ it('names the builds that came by a code, so one is told from the other', async 
   await store.importCode(withGem('Witch', 'Lich', 'Spark'))
   await store.importCode(withGem('Witch', 'Lich', 'Contagion'))
   await store.importCode(xmlOf('Mercenary', 'None', 3))
-  expect(await namesIn(store)).toEqual(['Mercenary', 'Lich · Contagion', 'Lich · Spark'])
+  await store.importCode(withGem('Huntress', 'Ritualist', 'Spectre: {0}'))
+  expect(await namesIn(store)).toEqual([
+    'Ritualist · Spectre',
+    'Mercenary',
+    'Lich · Contagion',
+    'Lich · Spark'
+  ])
   // The name the person gives stays theirs, and the origin still says it was a code.
-  const [, contagion] = await store.listKept()
+  const [, , contagion] = await store.listKept()
   await store.edits.rename(contagion!.id, 'Peste')
-  const [, renamed] = await open().listKept()
+  const [, , renamed] = await open().listKept()
   expect(renamed).toMatchObject({ label: 'Peste', origin: { kind: 'code' } })
 })

@@ -245,15 +245,6 @@
     border: 1px solid var(--poe2-accent);
     background: var(--poe2-tint);
   }
-  .figure.page em {
-    position: absolute;
-    top: 6px;
-    right: 6px;
-    width: 18px;
-    height: 18px;
-    border: 2px solid var(--poe2-accent);
-    background: var(--poe2-tint);
-  }
   .build-drop {
     position: fixed;
     z-index: 60;

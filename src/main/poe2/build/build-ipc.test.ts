@@ -40,6 +40,8 @@ vi.mock('../game-files/allowed-folders', () => ({
   personFolders: () => ({ documents: [mocks.home] })
 }))
 
+const LATER = PRETEND_XML.replace('level="42"', 'level="55"')
+
 async function call<T>(channel: string, input?: unknown, app = true): Promise<T> {
   return (await (mocks.handlers.get(channel) as Handler)({ app, sender: {} }, input)) as T
 }
@@ -129,6 +131,32 @@ it('reads a dropped file by its name and text, keeps no place, and does not foll
   await drop('Invented.xml', PRETEND_XML)
   expect(await state()).toMatchObject({ file: null, notFollowed: 'dropped' })
 })
+
+it.each([
+  ['picked', () => call(POE2_BUILD_CHANNELS.importFile)],
+  ['dropped', () => drop('Mine.xml', LATER)]
+])(
+  'keeps the build before whole when its file is %s with another build in it',
+  async (_, again) => {
+    type Kept = { id: string; level: number }
+    const levels = async () =>
+      (await call<Kept[]>(POE2_BUILD_CHANNELS.listKept)).map(({ level }) => level)
+    await call(POE2_BUILD_CHANNELS.importFile)
+    await call(POE2_FOLLOW_CHANNELS.setOn, false)
+    await writeFile(mocks.picked, LATER)
+    await again()
+    expect(await levels()).toEqual([55, 42])
+    const [, before] = await call<Kept[]>(POE2_BUILD_CHANNELS.listKept)
+    await call(POE2_BUILD_CHANNELS.useKept, before!.id)
+    await call(POE2_FOLLOW_CHANNELS.setOn, true)
+    expect((await state()).file).toBeNull()
+    // Saved again, it is of the new one: long enough for a look at it.
+    await writeFile(mocks.picked, LATER.replace('level="55"', 'level="56"'))
+    await new Promise((done) => setTimeout(done, 2500))
+    expect((await state()).news).toBeNull()
+    expect(await levels()).toEqual([42, 55])
+  }
+)
 
 it('brings a file of the game’s planner picked by the person, and does not follow it', async () => {
   mocks.picked = path.join(builds(), 'Mine.xml')

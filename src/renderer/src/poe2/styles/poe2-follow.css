@@ -43,6 +43,20 @@
   padding: 0 var(--poe2-space-2);
   font-weight: 600;
 }
+.poe2 .chat-column .follow-line:has(> .action) {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+}
+/* Under the words: a long name of a build would leave no room for them beside it. */
+.poe2 .chat-column .follow-line > .action {
+  grid-row: 2;
+  grid-column: 2 / -1;
+  justify-self: start;
+  max-width: 100%;
+  padding-block: var(--poe2-space-1);
+  margin-left: calc(-1 * var(--poe2-space-2));
+  text-align: left;
+}
 .poe2 .follow-line > .close {
   display: grid;
   place-items: center;
@@ -56,10 +70,21 @@
   outline-offset: -2px;
 }
 .poe2 .follow-choice {
-  max-height: 60%;
-  overflow: auto;
-  padding: var(--poe2-space-2) var(--poe2-space-3) var(--poe2-space-3);
+  padding: var(--poe2-space-2) var(--poe2-space-3) 0;
   border-color: var(--poe2-frame);
+}
+/* It is a question: it may take more room than a notice, so its list fits in a low window. */
+.poe2 main > .app-notices > :not([hidden]):has(> .follow-choice) {
+  max-height: 60%;
+}
+/* The place of the notice scrolls: the two answers stay in sight at its foot. */
+.poe2 .follow-choice > .swap-buttons {
+  position: sticky;
+  bottom: 0;
+  margin-top: 0;
+  padding-block: var(--poe2-space-2) var(--poe2-space-3);
+  border-radius: inherit;
+  background: var(--poe2-surface);
 }
 .poe2 .follow-choice h3 {
   font: var(--poe2-title-1);

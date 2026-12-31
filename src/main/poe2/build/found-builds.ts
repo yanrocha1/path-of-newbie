@@ -260,11 +260,16 @@ export class FoundBuilds {
 
   /** What is in the file behind a listed name. Anything not listed is refused, and so is a file that
    *  became a link, or whose folder did, after it was listed. */
-  async read(id: unknown): Promise<BuildFile & { file: string }> {
+  async read(id: unknown): Promise<BuildFile & { file: string; made?: number }> {
     const file = typeof id === 'string' ? this.files.get(id) : undefined
     if (!file) {
       throw new Poe2BuildError('invalid-code', 'not a listed build')
     }
-    return { ...(await readBuildFile(file)), file }
+    const read = await readBuildFile(file)
+    const made = await stat(file).then(
+      ({ mtimeMs }) => ({ made: mtimeMs }),
+      () => ({})
+    )
+    return { ...read, ...made, file }
   }
 }

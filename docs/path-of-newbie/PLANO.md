@@ -1,6 +1,6 @@
 # Plano
 
-Situação da versão 0.13.1, em dezembro de 2026.
+Situação da versão 0.14.0, em dezembro de 2026.
 
 **A direção:** o app tem de ser útil sem IA nenhuma. A IA é um extra.
 
@@ -9,10 +9,10 @@ Situação da versão 0.13.1, em dezembro de 2026.
 - O app abre com nome, marca e telas próprias, em português e inglês.
 - Primeira vez passo a passo: dizer se quer uma IA, criar o bot e trazer a build. Quem não quer IA vai direto para a build.
 - A conversa abre com ChatGPT, Claude, Gemini (pelo Antigravity), OpenCode grátis ou uma chave de API da pessoa (DeepSeek, OpenRouter ou Google), com voz, arquivos, lista de conversas e editar mensagem. Dá para pular a IA e usar o resto.
-- **Leveling:** a campanha passo a passo, como estrada ou lista, sem spoilers até a pessoa pedir.
-- A build entra por arquivo, código, link ou pela lista de builds do PC, e continua lá ao reabrir. Lê também o arquivo `.build` do planejador do jogo, com a ordem dos pontos.
-- **Fases de um guia numa build só:** a pessoa baixa todas as fases da lista, aperta "Terminei" e o app junta em ordem de nível. Sem certeza do nível, ele pergunta. Se veio só uma parte, diz até que nível ela serve. Dois níveis antes de uma fase nova, avisa o que muda, e de novo quando ela começa. Também junta dois guias da mesma classe: a pessoa diz em que nível um dá lugar ao outro.
-- **O app acompanha:** salvou o arquivo da build, a build se atualiza. Com a permissão da pessoa, o nível e os pontos vêm do registro do jogo, e a árvore mostra o que ela tem e o próximo ponto.
+- **Leveling:** a campanha passo a passo, como estrada ou lista, sem spoilers até a pessoa pedir. O app monta sozinho, sem IA, com o que as fases da build dizem: o próximo passo, as gemas de cada ato e quando trocar de peça. A IA pode completar, e a pessoa volta para o do app quando quiser.
+- A build entra sem IA, por arquivo, código, link ou pela lista de builds do PC, e continua lá ao reabrir. Os arquivos podem vir todos de uma vez, e o que não serve aparece com o motivo. Já havia uma build? A pessoa escolhe trocar ou guardar como outra, e a antiga fica inteira na lista. Lê também o arquivo `.build` do planejador do jogo, com a ordem dos pontos.
+- **Fases de um guia numa build só:** a pessoa solta os arquivos das fases, e o app junta em ordem de nível quando ela aperta "Usar com 4 fases". Ele mostra os níveis sem fase e, com a página do guia salva junto, diz quais faltam. Sem certeza do nível, ele pergunta. Se veio só uma parte, diz até que nível ela serve. Dois níveis antes de uma fase nova, avisa o que muda, e de novo quando ela começa. Também junta dois guias da mesma classe: a pessoa diz em que nível um dá lugar ao outro.
+- **O app acompanha:** salvou o arquivo da build, a build se atualiza. Se o arquivo passou a ter outra build, ela entra ao lado e a antiga fica inteira. Se a troca tiraria algo que a pessoa aceitou, o app pergunta qual usar. Com a permissão da pessoa, o nível e os pontos vêm do registro do jogo, e a árvore mostra o que ela tem e o próximo ponto.
 - Pinturas e símbolos próprios de cada classe.
 - **Uma conversa por build:** cada build tem a sua, que continua sempre; sem build, uma geral. Conversa longa se resume sozinha, e as antigas ficam no histórico.
 - Jogando, Build e Árvore mostram a build de verdade, calculada pelo motor do Path of Building dentro do app.
@@ -36,7 +36,7 @@ Situação da versão 0.13.1, em dezembro de 2026.
 - Navegador dentro do app. O site oficial de trocas abre sempre no navegador da pessoa, fora do app.
 - **Filtro de itens da build:** desligado de início. Um arquivo só do app na pasta do jogo, por cima do filtro da pessoa, que muda com o nível e a fase (`src/main/poe2/session-help`). Acompanha as versões do NeverSink quando a pessoa aceita (`src/main/poe2/neversink`).
 - Últimos avisos do app, e um lembrete de olhar os vendedores ao subir de nível.
-- **Contagem de uso:** quantos usam por dia, semana e mês e quantos estão abertos agora, sem saber quem. Vem ligada, com aviso antes, e desliga em Ajustes, Dados e limpeza. Só começa quando o dono publicar a [contagem](../../contagem/LEIA-ME.md).
+- **Contagem de uso:** quantos usam por dia, semana e mês e quantos estão abertos agora, sem saber quem. Vem ligada, com aviso antes, e desliga em Ajustes, Dados e limpeza. O serviço está em [contagem](../../contagem/LEIA-ME.md).
 - Janelinha por cima do jogo e segunda tela.
 - **Atlas:** a árvore principal é um mapa que se arrasta e dá zoom, com o próximo ponto e a opção a escolher. Uma rota para cada mecânica, rota pelo que a pessoa quer e importação de rota. Os personagens da mesma liga usam um Atlas só, sem pergunta: pontos, rota e passos. Os três mestres, com as 4 opções que vale pegar em cada um.
 

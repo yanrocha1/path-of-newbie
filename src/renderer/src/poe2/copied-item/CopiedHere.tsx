@@ -31,6 +31,21 @@ function wouldAskSite({ head, about, text, price, worth, result }: CopiedItemCar
   )
 }
 
+/** The lines that count for the price, for the person to change. */
+export function AdjustHere({ card }: { card: CopiedItemCard }): React.JSX.Element {
+  const texts = useText()
+  return (
+    <AdjustSearch
+      key={card.id}
+      card={card}
+      texts={texts}
+      linesOf={() => window.api.poe2CopiedItem.linesToAdjust(card.id)}
+      onSearch={(choice) => adjustSearch(card.id, choice)}
+      onBack={() => dropAdjusted(card.id)}
+    />
+  )
+}
+
 /** The answer of the item just copied, in the app's own window. */
 export function CopiedHere(props: {
   card: CopiedItemCard
@@ -63,16 +78,7 @@ export function CopiedHere(props: {
         {...shared}
         onAsk={() => askOfCopied(card.id, texts)}
         onCheck={() => checkCloser(card.id)}
-        adjust={
-          <AdjustSearch
-            key={card.id}
-            card={card}
-            texts={texts}
-            linesOf={() => window.api.poe2CopiedItem.linesToAdjust(card.id)}
-            onSearch={(choice) => adjustSearch(card.id, choice)}
-            onBack={() => dropAdjusted(card.id)}
-          />
-        }
+        adjust={<AdjustHere card={card} />}
       />
       {lacksValue ? <TurnOnHere id="value" /> : null}
     </>

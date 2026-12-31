@@ -30,11 +30,9 @@ export function soonKnown(
   }
   const { name, base } = headOfItem(piece.text)
   const against = [name, base].filter(Boolean).join(', ')
-  if (kind !== 'jewel') {
-    return { against, gives: whatItGives(text) }
-  }
-  const { reasons, alone } = jewelByItself(text)
-  return { against, gives: reasons, ...(alone.more && { more: alone.more }) }
+  const { reasons, alone } = kind === 'jewel' ? jewelByItself(text) : whatItGives(text)
+  const { more, rest } = alone
+  return { against, gives: reasons, ...(more && { more }), ...(rest && { rest }) }
 }
 
 /** Says it only of an item that takes long, and never once there is an answer. */

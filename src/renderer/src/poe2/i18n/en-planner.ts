@@ -41,10 +41,8 @@ export const enPlanner: Record<keyof typeof ptPlanner, string> = {
   guideNotOpened: 'The app does not open guide pages. Download the build file and bring it here:',
   guideOpen: 'Open the guide on {site}',
   guideProgram: 'Path of Building',
-  guideMaxroll1:
-    'In the guide, go to the items or gems box and press the icon at its top right corner. It opens the planner.',
-  guideMaxroll2:
-    'In the planner, press “Export Build Planner (GGG)”. The .build file is downloaded.',
+  guideMaxroll:
+    'Open the guide and, on the side of the page, press “Build File Export”. Each phase downloads one file.',
   guideMobalytics1: 'In the guide, look for the “Build Planner Export” section.',
   guideMobalytics2: 'Press “Download Build File”. The .build file is downloaded.',
   guideBring: 'Drag the file onto this window, or press “Choose file”.',

@@ -51,7 +51,7 @@ export function BringLink({ page }: { page?: string | null }): React.JSX.Element
         }}
       />
       <Button type="submit" disabled={reading || !text.trim()}>
-        {t(link && !guideOf(link) ? 'bringTake' : 'bringBeside')}
+        {t(link && guideOf(link) ? 'bringBeside' : 'bringTake')}
       </Button>
     </form>
   )

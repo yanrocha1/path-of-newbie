@@ -7,7 +7,7 @@ import { SettingGroup, SettingRow } from '../system/Settings'
 import { waitingTalk } from './bring-flow'
 import { saidNow } from './said-now'
 import { useBring } from './bring-state'
-import { startBring } from './bring-store'
+import { pageSays, startBring } from './bring-store'
 
 /** Where there is no build yet: the one being brought was left in the middle, and is a press away. */
 export function BringWaiting({
@@ -27,6 +27,7 @@ export function BringWaiting({
   }
   const { wait, tray, draft, groups, choices, page, unseen, lines } = talk
   const n = draft.length || groups.flat().length || tray.length
+  const found = pageSays(choices)
   const said = unseen ? saidNow(lines)[0] : null
   const text = said
     ? t(said.key, said.params)
@@ -35,7 +36,7 @@ export function BringWaiting({
       : wait === 'level'
         ? t('bringLevel')
         : wait === 'choose'
-          ? t('bringPageMany', { n: choices.length })
+          ? t(found.key, found.params)
           : n > 0
             ? t(n === 1 ? 'partsArrivedOne' : 'partsArrived', { n })
             : page?.replace(/^https:\/\/(?:www\.)?/, '')

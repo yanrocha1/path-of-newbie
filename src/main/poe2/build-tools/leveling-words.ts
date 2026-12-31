@@ -50,11 +50,16 @@ function stepSaid(step: LevelingStep): string | null {
   const by = step.from === 'ai' ? ' (yours)' : ''
   switch (step.kind) {
     case 'piece':
-      return `${step.slot}${at(step.level)}: ${step.unique ?? step.base ?? 'any'}${
+      if (step.swaps) {
+        return `weapon sets change places${at(step.level)}: ${step.unique ?? step.base ?? 'any'} goes to set 1, ${step.swaps.unique ?? step.swaps.base ?? 'any'} to set 2${by}`
+      }
+      return `${step.slot}${step.weaponSet ? ` of weapon set ${step.weaponSet}` : ''}${at(step.level)}: ${step.unique ?? step.base ?? step.held ?? 'any'}${
         step.lookFor.length > 0 ? `, look for ${step.lookFor.map(({ en }) => en).join(', ')}` : ''
       }${by}`
     case 'points':
-      return `points${at(step.level)}: take ${step.take}, give back ${step.back}${by}`
+      return `points${at(step.level)}: ${step.isMaybe ? 'only if one is left, ' : ''}take ${step.take}, give back ${step.back}${
+        step.moves ? `, ${step.moves} stay and only change weapon set` : ''
+      }${by}`
     case 'support':
       return `support ${step.gem} in ${step.skill}${at(step.level)}${
         step.instead ? ` instead of ${step.instead}` : ''

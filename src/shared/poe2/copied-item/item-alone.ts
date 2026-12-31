@@ -21,8 +21,10 @@ export type CopiedAlone = {
    *  of one of them, and `little` is all that is below that. */
   readonly meets: 'all' | 'some' | 'little' | 'none' | null
   readonly lacks: readonly GivenId[]
-  /** Lines of a jewel that have no room among the reasons. */
+  /** Lines that have no room among the reasons. */
   readonly more?: number
+  /** These, for the open card; a jewel is read again there. */
+  readonly rest?: readonly CopiedReason[]
 }
 
 const MOST_GIVEN = 3
@@ -138,13 +140,12 @@ function ownWords(text: string): readonly CopiedReason[] {
   return lines
     .slice(after + 1)
     .filter((line) => /\d/.test(line) && !/^[{(]|^[\w ]+:/.test(line))
-    .slice(0, MOST_GIVEN)
     .map((line) => ({ is: 'mod', line, tier: null }))
 }
 
 /** Only what its own lines say, with nothing to compare it to. */
-export const whatItGives = (text: string): readonly CopiedReason[] =>
-  itemByItself(text, { slot: null, why: 'unknown' }, null).reasons
+export const whatItGives = (text: string): ReturnType<typeof itemByItself> =>
+  itemByItself(text, { slot: null, why: 'unknown' }, null)
 
 export function itemByItself(
   text: string,
@@ -165,7 +166,7 @@ export function itemByItself(
           : lacks.length < asks.length
             ? 'little'
             : 'none'
-  const reasons = gives
+  const known: readonly CopiedReason[] = gives
     .filter(hasNumber)
     .map((one) => {
       const asked = asks.find(({ what }) => what === one.what)
@@ -178,9 +179,17 @@ export function itemByItself(
       }
     })
     .toSorted((a, b) => Number(b.wanted) - Number(a.wanted))
-    .slice(0, MOST_GIVEN)
+  const all = known.length > 0 ? known : ownWords(text)
+  const rest = all.slice(MOST_GIVEN)
   return {
-    alone: { slot, why, goal: goal?.name ?? null, meets, lacks },
-    reasons: reasons.length > 0 ? reasons : ownWords(text)
+    alone: {
+      slot,
+      why,
+      goal: goal?.name ?? null,
+      meets,
+      lacks,
+      ...(rest.length > 0 && { more: rest.length, rest })
+    },
+    reasons: all.slice(0, MOST_GIVEN)
   }
 }

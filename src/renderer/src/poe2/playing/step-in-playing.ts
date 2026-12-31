@@ -1,11 +1,11 @@
 import { useEffect, useMemo, useRef, useState, type RefObject } from 'react'
-import type { LevelingPlan, LevelingStep } from '../../../../shared/poe2/leveling'
+import { hasSpare, type LevelingPlan, type LevelingStep } from '../../../../shared/poe2/leveling'
 import type { PlayingView } from '../../../../shared/poe2/windows/playing'
 import { readRoad, type PlayingRoad } from '../../../../shared/poe2/windows/playing-road'
 import { useText } from '../i18n/use-text'
 import { markStep, useLeveling } from '../leveling/leveling-store'
 import { showPlaceOf } from '../leveling/shown-places'
-import { isDone, stepOf } from '../leveling/road-plan'
+import { stepOf } from '../leveling/road-plan'
 import { DID, useLevelingWords } from '../leveling/step-words'
 import { isCountToAsk } from './count-to-ask'
 
@@ -19,6 +19,7 @@ export function hasPointToSpend(
   },
   plan: {
     readonly level: number | null
+    readonly unsaid?: number
     readonly earned: { readonly has: { readonly points: number } }
   }
 ): boolean {
@@ -28,7 +29,7 @@ export function hasPointToSpend(
     next?.sets?.isPaid === true ||
     plan.level === null ||
     !tree ||
-    level - 1 + plan.earned.has.points > tree.count
+    hasSpare(level, plan.earned.has.points, tree.count, plan.unsaid)
   )
 }
 
@@ -36,19 +37,7 @@ export function hasPointToSpend(
  *  nothing they can do now. To give some back they can. */
 export function stepWithoutPoint(plan: LevelingPlan): LevelingStep | null {
   const next = stepOf(plan, plan.next)
-  const onlySpends = (step: LevelingStep): boolean => step.kind === 'points' && step.back === 0
-  if (!next || !onlySpends(next)) {
-    return next
-  }
-  const ahead = plan.acts
-    .filter(({ id }) => id >= plan.now)
-    .flatMap(({ steps }) => steps.filter((step) => !isDone(step) && !onlySpends(step)))
-  return (
-    ahead.find(({ act }) => act === plan.now) ??
-    stepOf(plan, plan.left[0] ?? null) ??
-    ahead[0] ??
-    null
-  )
+  return next?.kind === 'points' && next.back === 0 ? stepOf(plan, plan.beside ?? null) : next
 }
 
 /** The step of the campaign for the title, when there is no point to spend: never both. Null too while

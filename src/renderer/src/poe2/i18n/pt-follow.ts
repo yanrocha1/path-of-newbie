@@ -11,6 +11,11 @@ export const ptFollow = {
   followDamaged:
     'O arquivo {file} está incompleto ou não é uma build de Path of Exile 2. A build daqui continua como estava.',
   followNotSaved: 'Não consegui guardar a build nova neste PC. A build daqui continua como estava.',
+  followBeside:
+    'Outra build na tela: é a que está agora em {file}. A de antes, {build}, ficou guardada inteira. Se voltar, ela deixa de acompanhar esse arquivo.',
+  followBack: 'Voltar',
+  followNoRoom:
+    'Outra build em {file}, mas você já tem 20 guardadas. Tire uma da lista para ela entrar. A build daqui continua como estava.',
   followTryAgain: 'Tentar de novo',
   followClose: 'Fechar aviso',
 
@@ -21,6 +26,9 @@ export const ptFollow = {
     'Você desfez aqui a troca que {file} não tinha. Agora dá para usar a build do arquivo.',
   followChooseUnknown:
     'Você salvou {file}, mas a build daqui pode ter trocas que ele não tem. O app perdeu a lista delas.',
+  followChooseOther:
+    'O arquivo {file} parece ter outra build. A daqui tem isto, que você aceitou e ele não tem:',
+  followChooseOtherOnly: 'O arquivo {file} parece ter outra build.',
   followOnlyOut: '{name} sai',
   followOnlyIn: '{name} entra',
   followMore: 'e mais {n}',
@@ -28,6 +36,8 @@ export const ptFollow = {
   followKeep: 'Ficar com a daqui',
   followTakeText: 'Se usar a do arquivo, o que está na lista sai da build.',
   followTakeWhole: 'Se usar a do arquivo, ela entra no lugar da daqui.',
+  followTakeBeside:
+    'Se usar a do arquivo, ela entra ao lado, e a daqui fica guardada inteira na lista.',
   followChooseLater: 'Quando a resposta terminar, você já pode trocar.',
 
   setFollow: 'Acompanhar o arquivo da build',

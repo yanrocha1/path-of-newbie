@@ -26,9 +26,9 @@ it('asks in each act only for the points somebody can have by its end', async ()
     // Thirteen of the levels and four of the campaign, and so on.
     [1, 14, 17, 0],
     [2, 30, 20, 0],
-    [3, 44, 19, 0],
-    // All that was given back goes to the new one at once, and the rest with the levels.
-    [4, 45, 56, 56],
+    [3, 44, 18, 0],
+    // The last of the first tree did not fit in it, and nobody gives back what they never had. All that was given back goes to the new one at once, and the rest with the levels.
+    [4, 45, 56, 55],
     [4, 47, 4, 0]
   ])
 })

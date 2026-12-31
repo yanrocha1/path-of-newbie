@@ -1,17 +1,23 @@
 import { create } from 'zustand'
-import type { FollowState, FollowTrouble } from '../../../../shared/poe2/followed-build'
+import type {
+  FollowState,
+  FollowTaken,
+  FollowTrouble
+} from '../../../../shared/poe2/followed-build'
 import { holdAtlas } from '../atlas/atlas-store'
 import { holdChat } from '../chat/chat-place'
 import { usePlans } from '../plan/plan-store'
 import { tellSwapsOfNewBuild } from '../swap/swap-store'
 import { goingOnWith } from './current-build'
+import { useKeptBuilds } from './kept-builds'
 
 /** The new build came in. `plan`: a plan of small steps was of the one before. `isBack`: with it came
- *  a swap that was undone here. */
+ *  a swap that was undone here. `before`: the kept build the file was of until another one came in it. */
 export type BuildUpdated = {
   readonly at: number
   readonly plan: boolean
   readonly isBack: boolean
+  readonly before: string | null
 }
 
 type Followed = {
@@ -23,6 +29,10 @@ type Followed = {
   busy: boolean
   /** The new build was not kept by this PC. */
   failed: boolean
+  /** There was no room for it in the list of builds. */
+  isFull: boolean
+  /** The person closed what it says of that. */
+  isFullClosed: boolean
 }
 
 export const useFollowed = create<Followed>(() => ({
@@ -30,7 +40,9 @@ export const useFollowed = create<Followed>(() => ({
   updated: null,
   closed: readClosed(),
   busy: false,
-  failed: false
+  failed: false,
+  isFull: false,
+  isFullClosed: false
 }))
 
 const CLOSED_KEY = 'poe2.follow.closed'
@@ -73,9 +85,14 @@ export function toldFollowed(state: FollowState): void {
   }
 }
 
+/** The file waits: it is tried again when it is saved, or when they ask for it in the settings. */
+export const closeNoRoom = (): void => useFollowed.setState({ isFullClosed: true })
+
 export function closeFollowNotice(): void {
-  const { state } = useFollowed.getState()
-  useFollowed.setState({ updated: null })
+  const { state, closed, updated } = useFollowed.getState()
+  const isTrouble = Boolean(state?.trouble) && state?.trouble !== closed
+  // The way back to another build waits behind the trouble, and was not read yet.
+  useFollowed.setState({ updated: isTrouble && updated?.before ? updated : null })
   if (state?.trouble) {
     keepClosed(state.trouble)
   }
@@ -88,7 +105,15 @@ const isPlanInUse = (): boolean =>
       (state?.status === 'ready' && state.place === 'here' && state.taken < state.steps.length)
   )
 
-/** Puts the file's build on the screen. The Atlas stays the one of this character. */
+const tellTaken = (answer: FollowTaken): void =>
+  useFollowed.setState({
+    failed: answer === 'not-saved' || answer === 'no-room',
+    isFull: answer === 'no-room',
+    isFullClosed: false
+  })
+
+/** Puts the file's build on the screen. The Atlas stays the one of this character, unless it is another
+ *  build: then each has its own. */
 export async function takeFollowed(id: string): Promise<void> {
   if (useFollowed.getState().busy) {
     return
@@ -96,27 +121,31 @@ export async function takeFollowed(id: string): Promise<void> {
   const { news } = useFollowed.getState().state ?? {}
   const gone = news?.id === id ? news.missing.map((swap) => swap.id) : []
   const isBack = news?.id === id && news.isBack
+  const isOther = news?.id === id && news.isOther
+  const old = useKeptBuilds.getState().kept.find(({ current }) => current)?.id ?? null
   useFollowed.setState({ busy: true })
   const plan = isPlanInUse()
   try {
-    let refused = false
-    const keepAtlas = holdAtlas()
-    const keepChat = holdChat()
+    let answer: FollowTaken = 'stale'
+    const holds = isOther ? [] : [holdAtlas(), holdChat()]
     const taken = await goingOnWith(async () => {
-      const answer = await window.api.poe2Follow.take(id)
-      refused = answer === 'not-saved'
+      answer = await window.api.poe2Follow.take(id)
       return answer === 'done'
     })
     if (taken) {
-      keepAtlas()
-      keepChat()
-      tellSwapsOfNewBuild(gone)
-      useFollowed.setState({ updated: { at: Date.now(), plan, isBack } })
+      holds.forEach((keep) => keep())
+      if (!isOther) {
+        tellSwapsOfNewBuild(gone)
+      }
+      // Saved again, the new one still has the way back.
+      const before = isOther ? old : (useFollowed.getState().updated?.before ?? null)
+      const updated = { at: Date.now(), plan: plan && !isOther, isBack, before }
+      useFollowed.setState({ updated })
     }
-    useFollowed.setState({ failed: refused })
+    tellTaken(answer)
   } catch (error) {
     console.error('[poe2] the build of the file was not taken', error)
-    useFollowed.setState({ failed: true })
+    useFollowed.setState({ failed: true, isFull: false })
   } finally {
     useFollowed.setState({ busy: false })
   }
@@ -129,7 +158,7 @@ export async function keepMine(id: string): Promise<void> {
     useFollowed.setState({ failed: false })
   } catch (error) {
     console.error('[poe2] the choice of the build was not kept', error)
-    useFollowed.setState({ failed: true })
+    useFollowed.setState({ failed: true, isFull: false })
   }
 }
 

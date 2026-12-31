@@ -1,3 +1,4 @@
+import type { ItemKind } from '../build/item-kinds'
 import type { ItemSlot } from '../highlight-targets'
 
 /** The six acts, and then the beginning of the endgame. */
@@ -79,23 +80,47 @@ export type LevelingAscendancy = Common & {
   readonly upTo: number
   readonly spoiler: LevelingSpoiler | null
 }
+/** What a gem asks besides its level, only where it matters. */
+export type GemWarnings = {
+  /** The ascendancy gives it: nobody cuts it, and not before these points of it. */
+  readonly given?: { readonly upTo: number; readonly points: readonly number[] }
+  /** It does not work with what the plan has in hand at its level. */
+  readonly needs?: {
+    /** The weapons it goes with, in the game's words. */
+    readonly weapons: readonly string[]
+    /** When the plan brings one, and for which set; null when it never does. */
+    readonly from: number | null
+    readonly weaponSet?: 1 | 2
+  }
+  /** With all that keeps Spirit at its level, more than there is. */
+  readonly spirit?: {
+    readonly asks: number
+    readonly has: number
+    /** Some of it is of the pieces the guide asks for, and not of the campaign. */
+    readonly ofPieces: boolean
+    /** Those pieces give more, and the guide does not say how much: none of it is in `has`. */
+    readonly isOpen?: true
+  }
+}
 /** Names of gems and pieces are the game's, in English, as in the build. */
-export type LevelingGem = Common & {
-  readonly kind: 'gem'
-  readonly gem: string
-  /** The gem it takes the place of. */
-  readonly instead: string | null
-}
-export type LevelingSupport = Common & {
-  readonly kind: 'support'
-  readonly gem: string
-  /** The skill it goes in. */
-  readonly skill: string
-  readonly instead: string | null
-  /** Percent of damage the swap gives, measured by the engine at that level. Missing when nobody
-   *  measured it: never to be guessed. */
-  readonly damage?: number
-}
+export type LevelingGem = Common &
+  GemWarnings & {
+    readonly kind: 'gem'
+    readonly gem: string
+    /** The gem it takes the place of. */
+    readonly instead: string | null
+  }
+export type LevelingSupport = Common &
+  GemWarnings & {
+    readonly kind: 'support'
+    readonly gem: string
+    /** The skill it goes in. */
+    readonly skill: string
+    readonly instead: string | null
+    /** Percent of damage the swap gives, measured by the engine at that level. Missing when nobody
+     *  measured it: never to be guessed. */
+    readonly damage?: number
+  }
 export type LevelingPiece = Common & {
   readonly kind: 'piece'
   readonly slot: ItemSlot
@@ -107,12 +132,26 @@ export type LevelingPiece = Common & {
   /** The name of what leaves the build from its very place; null when the guide does not make that
    *  sure, and missing in what no guide told. */
   readonly leaves?: string | null
+  /** The weapon of the first set that goes to the second one, while this one takes its place. */
+  readonly swaps?: { readonly unique: string | null; readonly base: string | null }
+  /** Of which set of weapons, in a build with both. */
+  readonly weaponSet?: 1 | 2
+  /** What is to be in the hand, where the guide says no more than that. */
+  readonly held?: ItemKind
 }
 export type LevelingPoints = Common & {
   readonly kind: 'points'
   /** Points that come in with this stage of the guide, and those to give back. */
   readonly take: number
   readonly back: number
+  /** Points that stay and only change the set of weapons they are of. */
+  readonly moves?: number
+  /** Points of its tree the person has once it is done, where the game showed what they have. */
+  readonly upTo?: number
+  /** Only if a point is left: the person may have it, and nobody knows. */
+  readonly isMaybe?: true
+  /** The named points they lead to, the nearest first; missing when the app does not know. */
+  readonly toward?: readonly { readonly id: number; readonly name: string }[]
 }
 export type LevelingFlask = Common & {
   readonly kind: 'flask'
@@ -189,6 +228,10 @@ export type LevelingPlan = {
   readonly path: string
   /** The AI wrote part of it. */
   readonly byAi: boolean
+  /** The AI wrote one, shown or put aside: nothing of it is lost while the app's is in use. */
+  readonly hasAi: boolean
+  /** The level the guide begins at; null when it does not say. */
+  readonly begins: number | null
   /** Always all seven, in order. */
   readonly acts: readonly LevelingAct[]
   /** The highest act reached. */
@@ -201,6 +244,12 @@ export type LevelingPlan = {
   readonly level: number | null
   /** The step with the state `now`; null when nothing is left. */
   readonly next: string | null
+  /** The one for who has no point to spend, when it is another; null when there is none. */
+  readonly beside?: string | null
+  /** Points of the bonuses nobody knows whether the person took. */
+  readonly unsaid?: number
+  /** To ask, once, whether they took all the bonuses up to here. */
+  readonly asks?: true
   /** Bonuses of acts already behind that nobody marked, by their step's id. */
   readonly left: readonly string[]
   readonly over: { readonly is: boolean; readonly from: 'game' | 'person' | null }

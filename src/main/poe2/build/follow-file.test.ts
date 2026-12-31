@@ -11,7 +11,7 @@ import {
   type KeptFollow
 } from './follow-file'
 
-const KEPT: KeptFollow = { on: true, followed: null, left: { of: 'a', why: 'place' } }
+const KEPT: KeptFollow = { on: true, followed: null, left: { of: 'a', why: 'place' }, rested: null }
 let folder: string
 
 beforeEach(async () => {
@@ -31,8 +31,8 @@ it('many savings at once: none fails, and the last one stays', async () => {
 it('the choice and the build taken out at once: neither undoes the other', async () => {
   await saveFollow(folder, KEPT)
   await Promise.all([saveChoice(folder, false), forgetFollowed(folder)])
-  expect(await readFollow(folder)).toEqual({ on: false, followed: null, left: null })
+  expect(await readFollow(folder)).toEqual({ on: false, followed: null, left: null, rested: null })
   await saveFollow(folder, KEPT)
   await Promise.all([forgetFollowed(folder), saveChoice(folder, false)])
-  expect(await readFollow(folder)).toEqual({ on: false, followed: null, left: null })
+  expect(await readFollow(folder)).toEqual({ on: false, followed: null, left: null, rested: null })
 })

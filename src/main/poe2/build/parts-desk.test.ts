@@ -16,7 +16,7 @@ import { BroughtBuilds } from './brought-builds'
 import { Poe2BuildStore } from './build-store'
 import { buildsInZip } from './build-zip'
 import { folderOfBuild } from './kept-list'
-import { guideOfPage } from './part-files'
+import { factsOfText, guideOfPage } from './part-files'
 import { joinRequestIn, PartsDesk } from './parts-desk'
 import { CONTAGION, GAME, SWIFT } from './pretend-game.test-support'
 
@@ -326,7 +326,12 @@ it('opens a zip with only what is a build in it', async () => {
     { fileName: 'Late.build', bytes: strToU8(late) },
     { fileName: 'other.exe', bytes: strToU8(late) }
   ])
-  expect(kept).toMatchObject({ refused: 3 })
+  expect(kept.out).toHaveLength(3)
+  expect(kept.out).toMatchObject([
+    { name: 'all.zip', why: 'zip' },
+    { name: 'broken.zip', why: 'broken' },
+    { name: 'other.exe', why: 'not-build' }
+  ])
   expect((await brought.list()).map(({ id }) => id).toSorted()).toEqual([...kept.ids].toSorted())
 })
 
@@ -362,8 +367,8 @@ it('says when a zip has more files than it takes', async () => {
     ])
   )
   const kept = await desk.keep([{ fileName: 'all.zip', bytes: zipSync(many) }])
-  expect(kept.ids.length + kept.refused).toBe(13)
-  expect(kept.refused).toBeGreaterThan(0)
+  expect(kept.ids).toHaveLength(10)
+  expect(kept.out).toEqual([{ name: 'all.zip', why: 'zip' }])
 })
 
 it('keeps one of the same file twice, and the guide it is of', async () => {
@@ -454,4 +459,71 @@ it('never puts a phase in the place of a build whose own file nobody can make ag
   const request = { into: 'first', parts, drop: [], withoutSwaps: false }
   await expect(desk.join(request)).rejects.toMatchObject({ code: 'bad-file' })
   expect(await store.getCurrent()).toEqual(kept)
+})
+
+const PLAIN = JSON.stringify({ passives: ['p1', 'p2'], skills: [CONTAGION] })
+const FULLER = JSON.stringify({ passives: ['p1', 'p2', 'p3'], skills: [CONTAGION] })
+
+it.each([
+  ['Build (1).build', 'Build (1)'],
+  ['Build.build', 'Build (2)']
+])('keeps the one before, with its progress, when %s is brought as another', async (file, name) => {
+  const first = await store.importText(PLAIN, 'Build.build')
+  const stage = { itemSetId: '1', skillSetId: '1', weaponSet: 1, treeIndex: 1 } as const
+  await store.edits.keepStage(first.source.importedAt, stage)
+  await store.edits.keepMarked(first.source.importedAt, [1, 2])
+  const second = await store.importText(FULLER, file, { into: null })
+  expect(second.source.importedAt).not.toBe(first.source.importedAt)
+
+  open()
+  const kept = await store.listKept()
+  expect(kept.map((one) => [one.label || one.name, one.stage, one.marked])).toEqual([
+    [name, null, null],
+    ['Build', stage, [1, 2]]
+  ])
+  expect(await store.use(kept[1]!.id)).toEqual(first)
+})
+
+it('keeps a build that goes to the end beside another with its name, and what they said of it', async () => {
+  const first = await store.importText(PLAIN, 'Build.build')
+  await store.edits.keepMarked(first.source.importedAt, [1, 2])
+  const [part] = await desk.partsOf('first')
+  await joined({ into: 'first', parts: [at(part!.id, 31)], drop: [], withoutSwaps: false })
+  // The same file again: the level they gave it stays.
+  await store.importText(PLAIN, 'Build.build')
+  expect(await only()).toMatchObject({ parts: [{ level: 31 }], marked: [1, 2] })
+  await store.importText(FULLER, 'Build.build')
+  const kept = await store.listKept()
+  expect(kept.map((one) => [one.label || one.name, one.marked])).toEqual([
+    ['Build (2)', null],
+    ['Build', [1, 2]]
+  ])
+})
+
+it('never takes the place of one that is off the screens and only alike', async () => {
+  const lich = await store.importText(PLAIN, 'Build.build')
+  await store.importText(other, 'Slam.build')
+  await store.importText(FULLER, 'Build (1).build')
+  const kept = await store.listKept()
+  expect(kept.map((one) => one.label || one.name)).toEqual(['Build (1)', 'Slam', 'Build'])
+  expect(await store.use(kept[2]!.id)).toEqual(lich)
+})
+
+it('reads the guide a file names, and tells a copy of it from another version', () => {
+  const link = 'https://maxroll.gg/poe2/build-guides/pretend-lich/'
+  const facts = (text: object, fileName = 'x.build', guide = '') =>
+    factsOfText({ id: 'x', fileName, guide, text: JSON.stringify(text) }, GAME)
+  const phase = { name: 'Act 4', link, passives: ['p1', 'p2'], skills: [CONTAGION] }
+  const one = facts(phase)
+  expect(one.guide).toBe(GUIDE)
+  expect(facts({ ...phase, link: 'www.maxroll.gg/poe2/build-guides/pretend-lich' }).guide).toBe(
+    GUIDE
+  )
+  expect(facts({ ...phase, link: 'javascript:alert(1)' }).guide).toBe('')
+  expect(facts(phase, 'x.build', 'mobalytics.gg/other').guide).toBe('mobalytics.gg/other')
+  // The same content under another name, and as many points spent elsewhere.
+  expect(facts({ ...phase, name: 'Ato 4', link: '' }, 'y.build').mark).toBe(one.mark)
+  const changed = facts({ ...phase, passives: ['p1', 'p3'] })
+  expect(changed.points).toBe(one.points)
+  expect(changed.mark).not.toBe(one.mark)
 })

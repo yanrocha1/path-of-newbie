@@ -509,6 +509,10 @@
   opacity: 0.35;
   filter: grayscale(0.6);
 }
+.poe2 .lv-left-out {
+  margin: 0;
+  font: var(--poe2-letter-1);
+}
 .poe2 .lv-unknown {
   margin: var(--poe2-space-3) 0 0;
   color: var(--poe2-muted);
@@ -554,6 +558,18 @@
   text-underline-offset: 6px;
 }
 
+.poe2 .ll-top > .lv-ask {
+  padding-bottom: var(--poe2-space-2);
+}
+.poe2 .lv-ask {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--poe2-space-1) var(--poe2-space-2);
+  margin: var(--poe2-space-2) 0 0;
+  color: var(--poe2-text);
+  font: var(--poe2-letter-2);
+}
 .poe2 .lv-left {
   position: relative;
 }

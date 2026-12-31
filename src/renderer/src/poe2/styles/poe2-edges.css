@@ -114,3 +114,8 @@
 .poe2 :is(.choices, .tools, .check-up) {
   overflow: clip;
 }
+
+/* A row with only the line under it: a corner would bend the ends of the line. */
+.poe2 .bring button.panel-row.panel-row.panel-row {
+  border-radius: 0;
+}

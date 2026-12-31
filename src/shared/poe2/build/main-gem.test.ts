@@ -49,18 +49,18 @@ const DAGGERS: readonly Skill[] = [
 
 it('never goes by a Herald or a dash when an attack with supports is there', () => {
   const made = build(PLANNER, 1, BOW, DAGGERS)
-  expect(mainsOf(made)).toEqual(['Poisonburst Arrow', 'Whirling Blades'])
-  expect(mainGemOf(made)).toBe('Whirling Blades')
+  expect(mainsOf(made)).toEqual(['Poisonburst Arrow', 'Blade Vortex'])
+  expect(mainGemOf(made)).toBe('Blade Vortex')
 })
 
 it('tells the engine the same skill in every stage', () => {
   const made = build(PLANNER, 1, BOW, DAGGERS)
   expect(phasesOf(made).map(({ selection }) => engineSelection(made, selection))).toMatchObject([
     { skillSet: 1, mainSocketGroup: 2 },
-    { skillSet: 2, mainSocketGroup: 4 }
+    { skillSet: 2, mainSocketGroup: 5 }
   ])
-  expect(defaultPhaseFromBuild(made).mainSocketGroup).toBe(4)
-  expect(otherMainPlace(made)).toBe(4)
+  expect(defaultPhaseFromBuild(made).mainSocketGroup).toBe(5)
+  expect(otherMainPlace(made)).toBe(5)
 })
 
 it('keeps the skill the file says, and that one in the other stages', () => {

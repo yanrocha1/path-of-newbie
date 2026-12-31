@@ -10,7 +10,7 @@ export const GUIDE_NAMES: Record<GuideSite, string> = {
  *  change them, so the app says what to look for and gives these as an example. A new site needs a
  *  line here, its name and its addresses. */
 export const GUIDE_BUTTONS: Record<GuideSite, readonly [string, ...string[]]> = {
-  maxroll: ['Export Build Planner (GGG)'],
+  maxroll: ['Build File Export'],
   mobalytics: ['Build Planner Export', 'Download Build File']
 }
 

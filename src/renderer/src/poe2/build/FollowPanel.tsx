@@ -1,4 +1,5 @@
-import { useContext, useEffect } from 'react'
+import { useContext, useEffect, useState } from 'react'
+import type { Poe2KeptBuild } from '../../../../shared/poe2/build'
 import type { FollowNews, FollowTrouble, MissingSwap } from '../../../../shared/poe2/followed-build'
 import { useText, type TextKey } from '../i18n/use-text'
 import { usePathInUse } from '../paths/path-store'
@@ -6,14 +7,18 @@ import { pathTitle } from '../paths/path-words'
 import { usePoe2Preferences } from '../preferences/preferences-store'
 import { Icon, type IconName } from '../shell/Icon'
 import { NoticeShown } from '../shell/notice-shown'
+import { Button } from '../system/Button'
 import { useIsAnswering } from '../windows/shown-chat'
+import { forgetImportError, switchToBuild } from './current-build'
 import {
   closeFollowNotice,
+  closeNoRoom,
   keepMine,
   takeFollowed,
   useFollowed,
   type BuildUpdated
 } from './followed-build'
+import { useKeptBuilds } from './kept-builds'
 
 export const TROUBLE_TEXT: Readonly<Record<FollowTrouble, TextKey>> = {
   gone: 'followGone',
@@ -25,12 +30,13 @@ const SHOWN_SWAPS = 4
 /** Long enough to be read once, and longer when a plan has to be asked for again. */
 const readingTime = ({ plan, isBack }: BuildUpdated): number => (plan || isBack ? 60_000 : 12_000)
 
-/** Gone by itself, but only after the person was here to read it: they save in another program. */
+/** Gone by itself, but only after the person was here to read it: they save in another program. The way
+ *  back to another build stays until they close it. */
 function useUpdatedWhileNew(): BuildUpdated | null {
   const updated = useFollowed((all) => all.updated)
   const onScreen = useContext(NoticeShown)
   useEffect(() => {
-    if (!updated || !onScreen) {
+    if (!updated || updated.before !== null || !onScreen) {
       return
     }
     let timer: ReturnType<typeof setTimeout> | undefined
@@ -78,20 +84,25 @@ function Choice({ news, file }: { news: FollowNews; file: string }): React.JSX.E
   const busy = useFollowed((all) => all.busy)
   const failed = useFollowed((all) => all.failed)
   const answering = useIsAnswering()
-  const { id, ask, missing } = news
+  const isFull = useFollowed((all) => all.isFull)
+  const { id, ask, missing, isOther } = news
   const more = missing.length - SHOWN_SWAPS
   return (
     <section className="follow-choice" aria-label={t('followChoose')}>
       <h3>{t('followChoose')}</h3>
       <p>
         {t(
-          ask === 'undone'
-            ? 'followChooseUndone'
-            : ask === 'unknown'
-              ? 'followChooseUnknown'
-              : missing.length === 1
-                ? 'followChooseOne'
-                : 'followChooseMany',
+          isOther
+            ? missing.length > 0
+              ? 'followChooseOther'
+              : 'followChooseOtherOnly'
+            : ask === 'undone'
+              ? 'followChooseUndone'
+              : ask === 'unknown'
+                ? 'followChooseUnknown'
+                : missing.length === 1
+                  ? 'followChooseOne'
+                  : 'followChooseMany',
           { file }
         )}
       </p>
@@ -106,21 +117,25 @@ function Choice({ news, file }: { news: FollowNews; file: string }): React.JSX.E
       <p role="status" className={failed ? 'warning' : undefined}>
         {t(
           failed
-            ? 'followNotSaved'
+            ? isFull
+              ? 'buildTooMany'
+              : 'followNotSaved'
             : answering
               ? 'followChooseLater'
-              : missing.length > 0
-                ? 'followTakeText'
-                : 'followTakeWhole'
+              : isOther
+                ? 'followTakeBeside'
+                : missing.length > 0
+                  ? 'followTakeText'
+                  : 'followTakeWhole'
         )}
       </p>
       <div className="swap-buttons">
-        <button type="button" disabled={busy} onClick={() => void keepMine(id)}>
+        <Button disabled={busy} onClick={() => void keepMine(id)}>
           {t('followKeep')}
-        </button>
-        <button type="button" disabled={busy || answering} onClick={() => void takeFollowed(id)}>
+        </Button>
+        <Button disabled={busy || answering} onClick={() => void takeFollowed(id)}>
           {t('followTake')}
-        </button>
+        </Button>
       </div>
     </section>
   )
@@ -130,7 +145,8 @@ function Line(props: {
   icon: IconName
   words: string
   warning?: boolean
-  action?: { label: string; run: () => void }
+  /** `short`: the same in one word, for when the notice is a single line. */
+  action?: { label: string; short?: string; run: () => void }
   onClose?: () => void
 }): React.JSX.Element {
   const { t } = useText()
@@ -140,7 +156,13 @@ function Line(props: {
       <Icon name={props.icon} size={17} />
       <p role="status">{props.words}</p>
       {action ? (
-        <button type="button" className="action" onClick={action.run}>
+        <button
+          type="button"
+          className="action"
+          data-quick={action.short && ''}
+          data-short={action.short}
+          onClick={action.run}
+        >
           {action.label}
         </button>
       ) : null}
@@ -159,12 +181,44 @@ function Line(props: {
   )
 }
 
+/** The file had another build: both are kept, and the one before is a press away. */
+function CameBeside({ file, before }: { file: string; before: Poe2KeptBuild }): React.JSX.Element {
+  const { t } = useText()
+  const [failed, setFailed] = useState(false)
+  const answering = useIsAnswering()
+  const build = before.label || before.name
+  const goBack = async (): Promise<void> => {
+    if (await switchToBuild(before.id)) {
+      closeFollowNotice()
+    } else {
+      forgetImportError()
+      setFailed(true)
+    }
+  }
+  return (
+    <Line
+      icon={failed ? 'alert' : 'build'}
+      warning={failed}
+      words={t(failed ? 'switchFailed' : 'followBeside', { file, build })}
+      action={
+        answering
+          ? undefined
+          : { label: t('placeBack', { build }), short: t('followBack'), run: () => void goBack() }
+      }
+      onClose={closeFollowNotice}
+    />
+  )
+}
+
 /** What the followed file did, in one line; or the choice only the person can make. */
 export function FollowPanel(): React.JSX.Element | null {
   const state = useFollowed((all) => all.state)
   const closed = useFollowed((all) => all.closed)
   const failed = useFollowed((all) => all.failed)
+  const isFull = useFollowed((all) => all.isFull)
+  const isFullClosed = useFollowed((all) => all.isFullClosed)
   const updated = useUpdatedWhileNew()
+  const before = useKeptBuilds(({ kept }) => kept.find(({ id }) => id === updated?.before))
   const answering = useIsAnswering()
   const text = useText()
   const { t } = text
@@ -178,14 +232,18 @@ export function FollowPanel(): React.JSX.Element | null {
   if (news?.ask) {
     return <Choice news={news} file={file} />
   }
+  if (news && failed && isFullClosed) {
+    return null
+  }
   if (news && failed) {
     const run = (): void => void takeFollowed(news.id)
     return (
       <Line
         icon="alert"
         warning
-        words={t('followNotSaved')}
+        words={t(isFull ? 'followNoRoom' : 'followNotSaved', { file })}
         action={{ label: t('followTryAgain'), run }}
+        onClose={isFull ? closeNoRoom : undefined}
       />
     )
   }
@@ -195,6 +253,9 @@ export function FollowPanel(): React.JSX.Element | null {
   if (trouble && trouble !== closed) {
     const words = t(TROUBLE_TEXT[trouble], { file })
     return <Line icon="alert" warning words={words} onClose={closeFollowNotice} />
+  }
+  if (before && !before.current) {
+    return <CameBeside key={before.id} file={file} before={before} />
   }
   return updated ? (
     <Line

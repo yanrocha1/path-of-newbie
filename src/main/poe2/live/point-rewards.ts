@@ -43,11 +43,14 @@ type Known = {
   readonly lost: ReadonlySet<string>
 }
 
-/** The rewards one character surely took: by the place, or because it can be no other. */
-export function takenBySigns(
+export const isPointReward = (reward: string): boolean => SOURCES.some(({ id }) => id === reward)
+
+/** The rewards one character surely took, by the place or because it can be no other, and those it surely
+ *  did not: neither says anything of the rest. */
+export function pointsBySigns(
   signs: readonly CampaignSign[],
   { isCut, act, lost }: Known
-): readonly string[] {
+): { readonly taken: readonly string[]; readonly absent: readonly string[] } {
   const been = new Set(lost)
   /** Where a book they may still carry is from: whoever uses one uses all they have. */
   let carried = new Set(lost)
@@ -78,8 +81,21 @@ export function takenBySigns(
     }
   }
   settle(open, taken)
-  return [...taken]
+  const doubtful = new Set(open.flat())
+  // The line is read only in English: who went there and has none may play in another language.
+  const isRead = open.length + taken.size > 0
+  const absent = SOURCES.filter(
+    ({ id, areas }) =>
+      !isCut &&
+      !taken.has(id) &&
+      !doubtful.has(id) &&
+      (isRead || !areas.some((code) => been.has(code)))
+  )
+  return { taken: [...taken], absent: absent.map(({ id }) => id) }
 }
+
+export const takenBySigns = (...asked: Parameters<typeof pointsBySigns>): readonly string[] =>
+  pointsBySigns(...asked).taken
 
 /** Where a trial is: an achievement of one that comes anywhere else proves nothing. */
 const TRIAL = /^(?:G2_13|G3_10|Sanctum_)/

@@ -3,6 +3,7 @@ import path from 'node:path'
 import type { Poe2Attributes } from '../../../shared/poe2/engine'
 import {
   attributesOfRewards,
+  leftAt,
   type PersonRewards
 } from '../../../shared/poe2/leveling/person-rewards'
 import { readText, writeWhole } from '../saved-data/held-files'
@@ -126,10 +127,12 @@ export function ownAttributes(folder: string) {
         readonly taken: readonly number[]
         readonly points: PassivePoints
         readonly rewards: PersonRewards
+        readonly level: number | null
       }
     ): Promise<void> =>
       next(async () => {
         const { [character]: _before, ...others } = await read()
+        const left = leftAt(own.rewards, own.level)
         const mine: SaidAttributes | null = said && {
           beyond: {
             str: said.str - own.fixed.str,
@@ -140,9 +143,9 @@ export function ownAttributes(folder: string) {
           bonuses: {
             gave: attributesOfRewards(own.rewards.has),
             might: {
-              str: own.rewards.left.str ?? 0,
-              dex: own.rewards.left.dex ?? 0,
-              int: own.rewards.left.int ?? 0
+              str: left.str ?? 0,
+              dex: left.dex ?? 0,
+              int: left.int ?? 0
             }
           }
         }

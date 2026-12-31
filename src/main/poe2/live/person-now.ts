@@ -167,7 +167,8 @@ export function personNow(of: {
         rewards: rewards(),
         fixed: fixed ?? { str: 0, dex: 0, int: 0 },
         taken: own.taken,
-        points: own.points
+        points: own.points,
+        level: own.level
       })
       return true
     },

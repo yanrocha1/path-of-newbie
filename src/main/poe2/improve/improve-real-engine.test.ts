@@ -69,7 +69,10 @@ describe.runIf(process.platform === 'win32')('what to improve, with the real eng
     const skill = (inside: string): string =>
       `<Skill enabled="true" mainActiveSkill="1">${inside}</Skill>`
     const withSkills = (...gems: readonly string[]): string =>
-      HAMMER_WARRIOR.replace(/<Skill enabled.*<\/Skill>/, gems.map(skill).join(''))
+      HAMMER_WARRIOR.replace(/<Skill enabled.*<\/Skill>/, gems.map(skill).join('')).replace(
+        / nodes="[^"]*"/,
+        ' nodes="47175"'
+      )
     const brokenAt = async (level: number, ...gems: readonly string[]) => {
       const text = 'Item Class: Belts\nRarity: Normal\nRawhide Belt\n--------\nItem Level: 1'
       const stage = { spec: 1, itemSet: 1, mainSocketGroup: 1 }
@@ -84,7 +87,7 @@ describe.runIf(process.platform === 'win32')('what to improve, with the real eng
         (one) => one.kind === 'spirit' || (one.kind === 'attribute' && one.attribute === 'int')
       )
     }
-    // A warrior has little of the intelligence that both ask, and only one of them is of today.
+    // Without a point taken a warrior lacks the intelligence that both ask, and only one of them is of today.
     expect(await brokenAt(30, gem('Comet', 'Comet', 12), gem('Spark', 'Spark', 12))).toMatchObject([
       { kind: 'attribute', attribute: 'int', by: { gem: 'Spark' } }
     ])

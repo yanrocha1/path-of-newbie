@@ -9,6 +9,7 @@ import {
 } from '../../../shared/poe2/build/phases'
 import { headOfItem } from '../../../shared/poe2/copied-item'
 import type { Poe2BuildAsks } from '../../../shared/poe2/engine'
+import { leftAt } from '../../../shared/poe2/leveling/person-rewards'
 import {
   lackIn,
   NOTHING_AHEAD,
@@ -110,9 +111,10 @@ export function lookAhead(service: Reads) {
     const { level } = own
     const of = madeOf({ build, name, own })!
     const { spirit } = asks.has
-    // What the app does not know they took may still be theirs, at any level.
-    const left = own.rewards ? { left: own.rewards.left } : null
-    const mayStillCome = left ? rewardsLeft(left, 'spirit') : asks.spiritToCome
+    // What the app does not know they took may still be theirs.
+    const leftBy = (when: number | null) => own.rewards && { left: leftAt(own.rewards, when) }
+    const leftNow = leftBy(level)
+    const mayStillCome = leftNow ? rewardsLeft(leftNow, 'spirit') : asks.spiritToCome
     const short = spiritShortOf(asks, spirit, level, mayStillCome)
     const spiritShort = short && { ...short, of }
     const next =
@@ -123,11 +125,12 @@ export function lookAhead(service: Reads) {
       return null
     }
     const lacks = next ? next.need - next.has : 0
+    const leftThen = next ? leftBy(next.level) : undefined
     const maybe = !next
       ? 0
-      : next.what === 'spirit'
+      : next.what === 'spirit' && !leftThen
         ? mayStillCome
-        : rewardsLeft(left ?? uncountedRewards(build, next.selection), next.what)
+        : rewardsLeft(leftThen ?? uncountedRewards(build, next.selection), next.what)
     const lack = next && {
       ...next,
       points: pointsToCome(next.asks, next.what, own.points?.taken ?? null),

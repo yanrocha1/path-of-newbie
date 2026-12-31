@@ -1,6 +1,7 @@
 import type { RewardedNumber, RewardsLeft } from '../build/campaign-rewards'
 import type { Poe2Attributes } from '../engine'
 import type { LiveState } from '../live'
+import { ENDGAME_LEVEL } from './act-levels'
 import { bonusesKnown } from './bonuses-known'
 import { CAMPAIGN, type CampaignReward } from './campaign-table'
 import { bonusStep, NO_MARKS, type LevelingMarks } from './leveling-saved'
@@ -16,6 +17,24 @@ export type PersonRewards = {
   readonly has: readonly TakenReward[]
   /** What those nobody knows of could still give, at the most. */
   readonly left: RewardsLeft
+  /** What each of those gives, and from which level somebody takes it. */
+  readonly from?: readonly { readonly level: number; readonly gives: RewardsLeft }[]
+}
+
+/** Who plays well takes a bonus this many levels before the table. */
+const LEVELS_EARLY = 2
+
+/** What nobody knows of and somebody of this level may already have. */
+export function leftAt({ left, from = [] }: PersonRewards, level: number | null): RewardsLeft {
+  const now: Partial<Record<RewardedNumber, number>> = { ...left }
+  for (const one of level === null ? [] : from) {
+    if (one.level > level! + LEVELS_EARLY) {
+      for (const [number, amount] of Object.entries(one.gives) as [RewardedNumber, number][]) {
+        now[number] = (now[number] ?? 0) - amount
+      }
+    }
+  }
+  return now
 }
 
 /** What each choice is in the tree of the game 1.0, and what it gives that a person may lack. */
@@ -71,6 +90,7 @@ export function personRewards(
   })
   const has: TakenReward[] = []
   const left: Partial<Record<RewardedNumber, number>> = {}
+  const from: NonNullable<PersonRewards['from']>[number][] = []
   for (const one of CAMPAIGN.rewards) {
     const { id, node, options } = one
     if (node === null || absent.has(id)) {
@@ -81,13 +101,15 @@ export function personRewards(
       has.push({ node, effectId })
       continue
     }
-    for (const [number, amount] of Object.entries(mayGive(one)) as [RewardedNumber, number][]) {
-      if (amount > 0) {
-        left[number] = (left[number] ?? 0) + amount
-      }
+    const gives = Object.entries(mayGive(one)).filter(([, amount]) => amount > 0)
+    for (const [number, amount] of gives as [RewardedNumber, number][]) {
+      left[number] = (left[number] ?? 0) + amount
+    }
+    if (gives.length > 0) {
+      from.push({ level: one.level ?? ENDGAME_LEVEL, gives: Object.fromEntries(gives) })
     }
   }
-  return { has, left }
+  return { has, left, from }
 }
 
 /** Of somebody the app knows nothing of. */

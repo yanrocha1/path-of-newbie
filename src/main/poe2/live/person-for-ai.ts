@@ -24,8 +24,8 @@ export const personForAi =
       return 'not-allowed'
     }
     await atMost(desk.look(true), LOOK_WAIT_MS).catch(() => null)
-    const { kept, saved, who } = await played()
-    const rewards = await rewardsOf({ kept, who })
+    const { kept, saved, who, rival } = await played()
+    const rewards = await rewardsOf({ kept, who, rival })
     // Last, so that they are of the same character as the level and the points.
     const worn = await pieces()
     const own = desk.own()

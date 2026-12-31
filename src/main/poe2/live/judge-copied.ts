@@ -1,4 +1,5 @@
 import { headOfItem, sameItem, type CopiedHead } from '../../../shared/poe2/copied-item'
+import { leftAt } from '../../../shared/poe2/leveling/person-rewards'
 import type { LiveState } from '../../../shared/poe2/live'
 import type { JudgedCopy } from '../copied-item/copied-result'
 import type { LiveDesk } from './live-desk-type'
@@ -106,7 +107,7 @@ export function judgeForPlayed({ desk, played, own, measure }: Known) {
           level: has?.level ?? null,
           itemSetId: has?.itemSetId ?? null,
           lent: has?.lent === true,
-          ...(has?.rewards && { rewardsLeft: has.rewards.left }),
+          ...(has?.rewards && { rewardsLeft: leftAt(has.rewards, has.level) }),
           ...found
         }
       : { ...about, reading: { status: 'not-calculated', reason: 'build-changed' } }

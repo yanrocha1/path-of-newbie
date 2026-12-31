@@ -1,6 +1,14 @@
 import { expect, it } from 'vitest'
 import { marksIn, NO_MARKS, type LevelingMarks } from '../../../shared/poe2/leveling'
-import { marksFileIn, marksOfPerson, withMarksOf, type MarksFile } from './marks-by-person'
+import { pileOf } from '../live/piece-piles'
+import {
+  marksFileIn,
+  marksOfPerson,
+  rivalOf,
+  withMarksOf,
+  withOwner,
+  type MarksFile
+} from './marks-by-person'
 
 const marks = (...steps: string[]): LevelingMarks => ({
   ...NO_MARKS,
@@ -45,4 +53,40 @@ it('gives the marks from before to the one they may be of, and loses none', () =
     marks('bonus/a5-spirit', 'gem/spark', 'bonus/a3-spirit')
   )
   expect(marksOfPerson(theirs, 'third', OLD)).toBeNull()
+})
+
+it('names the marks from before by who got further in the build, and that one keeps them for good', () => {
+  const before = marks('bonus/a1-frio', 'gem/spark')
+  const young = { level: 40, absent: [], rival: { whose: 'old', level: 67 } }
+  // The one in play is behind: nothing is theirs, and the other one loses nothing.
+  expect(marksOfPerson(before, 'young', young)).toBeNull()
+  const named = kept(withOwner(before, 'young', young)!)
+  expect(marksOfPerson(named, 'old', OLD)).toEqual(before)
+  expect(marksOfPerson(named, 'young', { level: 80, rival: young.rival })).toBeNull()
+  expect(withOwner(named, 'young', { level: 80 })).toBeNull()
+  // Alone or ahead, they are of who plays.
+  expect(withOwner(before, 'old', OLD)?.whose).toBe('old')
+  // Nobody known may have marked these: they wait.
+  expect(withOwner(marks('bonus/a5-spirit'), 'new', NEW)).toBeNull()
+  expect(withOwner(before, 'old', ANY)).toBeNull()
+})
+
+it('names them also after another one marked first', () => {
+  const before = marks('bonus/a5-spirit')
+  const after = kept(withMarksOf(before, 'new', NEW, add('bonus/a1-frio')))
+  const named = kept(withOwner(after, 'old', OLD)!)
+  expect(marksOfPerson(named, 'old', OLD)).toEqual(before)
+  expect(marksOfPerson(named, 'new', NEW)).toEqual(marks('bonus/a1-frio'))
+  expect(marksOfPerson(named, 'third', { level: 90 })).toBeNull()
+})
+
+it('finds who got further among the characters of that build alone', () => {
+  const build = (id: string, characters: readonly string[]) =>
+    ({ id, className: 'Witch', ascendancy: null, characters, refused: [] }) as never
+  const one = (id: string, level: number) =>
+    ({ id, level, className: 'witch', points: null }) as const
+  const all = [build('lich', ['young', 'old', 'older']), build('other', ['far'])]
+  const characters = [one('young', 12), one('old', 67), one('far', 95), one('older', 41)]
+  expect(rivalOf('young', 'lich', all, characters)).toEqual({ whose: pileOf('old'), level: 67 })
+  expect(rivalOf('far', 'other', all, characters)).toBeNull()
 })

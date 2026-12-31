@@ -1,12 +1,7 @@
-import {
-  CAMPAIGN,
-  marksIn,
-  NO_MARKS,
-  type LevelingMarks,
-  type LevelingPerson
-} from '../../../shared/poe2/leveling'
+import { CAMPAIGN, marksIn, NO_MARKS, type LevelingMarks } from '../../../shared/poe2/leveling'
 import { bonusStep } from '../../../shared/poe2/leveling/leveling-saved'
-import type { LiveState } from '../../../shared/poe2/live'
+import { buildOf, type LiveOption, type LiveState } from '../../../shared/poe2/live'
+import type { Poe2KeptBuild } from '../../../shared/poe2/build'
 import { pileOf } from '../live/piece-piles'
 import type { Played } from '../live/played'
 
@@ -17,8 +12,11 @@ export type MarksFile = LevelingMarks & {
   readonly whose?: string
   readonly others?: Readonly<Record<string, LevelingMarks>>
 }
+/** The other character of the same build with the highest level. */
+export type Rival = { readonly whose: string; readonly level: number }
 /** What the game tells of who asks. */
 type Told = {
+  readonly rival?: Rival | null
   readonly level: number | null
   readonly absent?: ReadonlySet<string> | readonly string[]
 }
@@ -48,10 +46,29 @@ export function marksFileIn(raw: unknown): MarksFile | null {
 export const whoseMarks = ({ who }: Pick<Played, 'who'>): string | null =>
   who.is === 'build' ? pileOf(who.character.id) : null
 
-export const toldBy = ({
-  campaign,
-  character
-}: Pick<LiveState, 'campaign' | 'character'>): Told => ({
+/** Of the build this character plays. */
+export function rivalOf(
+  character: string,
+  build: string,
+  all: readonly Poe2KeptBuild[],
+  characters: readonly LiveOption[] = []
+): Rival | null {
+  const [first] = characters
+    .flatMap((one) => {
+      const who = one.id === character ? null : buildOf(one, all, characters)
+      return who?.is === 'build' && who.build.id === build && one.level !== null
+        ? [{ whose: pileOf(one.id), level: one.level }]
+        : []
+    })
+    .toSorted((a, b) => b.level - a.level)
+  return first ?? null
+}
+
+export const toldBy = (
+  { campaign, character }: Pick<LiveState, 'campaign' | 'character'>,
+  rival: Rival | null = null
+): Told => ({
+  rival,
   level: character?.level ?? null,
   absent: campaign?.absent ?? []
 })
@@ -61,9 +78,16 @@ const byPerson = ({ whose, others, ...top }: MarksFile): Record<string, Leveling
   [whose ?? LOOSE]: top
 })
 
-/** Whether marks with no name may be of this one: not with a bonus of levels ahead that the game says
- *  they never took. */
-function mayBeOf(marks: LevelingMarks, { level, absent }: Pick<LevelingPerson, 'level'> & Told) {
+const isBehind = ({ level, rival }: Told): boolean =>
+  level !== null && !!rival && rival.level > level
+
+/** Whether marks with no name may be of this one: not while the build has a character further on, nor
+ *  with a bonus of levels ahead that the game says they never took. */
+function mayBeOf(marks: LevelingMarks, told: Told): boolean {
+  const { level, absent } = told
+  if (isBehind(told)) {
+    return false
+  }
   const lacks = new Set(absent)
   return !CAMPAIGN.rewards.some(
     (one) =>
@@ -89,6 +113,31 @@ export function marksOfPerson(
   const all = byPerson(file)
   const loose = all[LOOSE]
   return all[whose] ?? (loose && mayBeOf(loose, told) ? loose : null)
+}
+
+/** The marks from before each one had their own get their name as soon as the app knows who plays, so that
+ *  a character who gets further later does not take them. Null when there is nothing to name. */
+export function withOwner(file: MarksFile | null, whose: string, told: Told): MarksFile | null {
+  const all = file ? byPerson(file) : {}
+  const { [LOOSE]: loose, ...named } = all
+  if (!file || !loose || told.level === null) {
+    return null
+  }
+  const isAhead = CAMPAIGN.rewards.some(
+    ({ id, level }) => loose.steps[bonusStep(id)] === true && (level ?? 0) > told.level!
+  )
+  const owner = isBehind(told) ? told.rival!.whose : isAhead ? null : whose
+  if (owner === null || named[owner]) {
+    return null
+  }
+  return file.whose === undefined
+    ? { ...file, whose: owner }
+    : {
+        ...file,
+        others: Object.fromEntries(
+          [...Object.entries(named), [owner, loose]].filter(([key]) => key !== file.whose)
+        )
+      }
 }
 
 /** The file after this character marked: what was with no name and may be theirs is theirs from now on. */

@@ -8,6 +8,7 @@ import {
 } from '../../../shared/poe2/live'
 import type { SavedBuild } from '../build/build-files'
 import type { Poe2BuildStore } from '../build/build-store'
+import { rivalOf, type Rival } from '../leveling/marks-by-person'
 
 /** What the person plays, and the text of the build it is played with. */
 export type Played = {
@@ -15,6 +16,8 @@ export type Played = {
   /** Null while it is not known which build that is. */
   readonly kept: Poe2KeptBuild | null
   readonly saved: SavedBuild | null
+  /** The other character of that build who got further. */
+  readonly rival?: Rival | null
 }
 
 /** Reads the build of the character in play, whichever one is on the screens. `missed`: it did not open,
@@ -47,14 +50,17 @@ export function playedReader(
   }
   return async () => {
     const all = await store.listKept()
-    const who = playedBuild(state(), all)
+    const now = state()
+    const who = playedBuild(now, all)
+    const rival =
+      who.is === 'build' ? rivalOf(who.character.id, who.build.id, all, now.characters) : null
     const kept =
       'build' in who
         ? who.build
         : who.is === 'open'
           ? (all.find(({ current }) => current) ?? null)
           : null
-    return { who, kept, saved: kept && (await read(kept)) }
+    return { who, kept, saved: kept && (await read(kept)), rival }
   }
 }
 

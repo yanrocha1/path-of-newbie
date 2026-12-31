@@ -275,12 +275,13 @@ const stillToCopy = (
     return slots.length > 0 ? { ...step, slots } : { ...step, done: true }
   })
 
+/** A step shows once it is whole: its table coming later would push the buttons away from the click. */
 const working = ({ stage, since, so, whose, levelNow, toCopy }: Run): ImproveState => ({
   status: 'working',
   stage,
   since,
-  about: so.about,
-  ...ofLevel(stillToCopy(so.steps, toCopy), whose?.saidLevel ?? null, levelNow)
+  about: so.whole === 0 ? null : so.about,
+  ...ofLevel(stillToCopy(so.steps.slice(0, so.whole), toCopy), whose?.saidLevel ?? null, levelNow)
 })
 
 const ofLevel = (

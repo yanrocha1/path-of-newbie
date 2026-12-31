@@ -26,7 +26,13 @@ import type { Poe2CompactTree } from '../../../shared/poe2/tree'
 import type { BuildPlace } from '../build/kept-shelf'
 import { answerFor, nameOf, withAnswer, type CampaignOwner } from './campaign-answers'
 import type { LevelingFiles } from './leveling-files'
-import { marksOfPerson, withEachMarks, withMarksOf } from './marks-by-person'
+import {
+  marksOfPerson,
+  withEachMarks,
+  withMarksOf,
+  withOwner,
+  type MarksFile
+} from './marks-by-person'
 
 export type LevelingOutside = {
   /** The app's own folder. */
@@ -80,8 +86,10 @@ export function levelingDesk({
     { ownFolder }: BuildPlace,
     alter: (marks: LevelingMarks) => LevelingMarks
   ): Promise<void> {
-    const [{ character }, who] = await Promise.all([owner(), person()])
-    await files.marks.change(ownFolder, (file) => withMarksOf(file, character, who, alter))
+    const [{ character, rival }, who] = await Promise.all([owner(), person()])
+    await files.marks.change(ownFolder, (file) =>
+      withMarksOf(file, character, { ...who, rival }, alter)
+    )
   }
 
   async function planOf(place: BuildPlace, edits?: LevelingEdits): Promise<LevelingPlan> {
@@ -94,7 +102,7 @@ export function levelingDesk({
       orNone(said()),
       owner()
     ])
-    const marks = marksOfPerson(file, whose.character, who)
+    const marks = marksOfPerson(file, whose.character, { ...who, rival: whose.rival })
     return makePlan({
       build: place.id,
       path: place.path,
@@ -131,6 +139,17 @@ export function levelingDesk({
     get: async (): Promise<LevelingPlan | null> => {
       const place = await placeNow()
       return place && planOf(place)
+    },
+    /** Gives the marks an older version kept to one character, once it is known who plays. */
+    nameMarks: async (): Promise<void> => {
+      const [place, { character, rival }, who] = await Promise.all([placeNow(), owner(), person()])
+      if (!place || character === null) {
+        return
+      }
+      const named = (file: MarksFile | null) => withOwner(file, character, { ...who, rival })
+      if (named(await files.marks.read(place.ownFolder))) {
+        await files.marks.change(place.ownFolder, (file) => named(file) ?? file!)
+      }
     },
     mark: (step: string, done: boolean): Promise<boolean> =>
       mark(step, (marks, found) => withMark(marks, found, done)),

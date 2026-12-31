@@ -2,7 +2,7 @@ import { readFile } from 'node:fs/promises'
 import path from 'node:path'
 import { beforeAll, describe, expect, it } from 'vitest'
 import { CAMPAIGN, NO_MARKS, type LevelingMarks } from '../../../shared/poe2/leveling'
-import { personRewards } from '../../../shared/poe2/leveling/person-rewards'
+import { leftAt, personRewards } from '../../../shared/poe2/leveling/person-rewards'
 import { parsePob2Xml } from '../build/pob-parser'
 import { plannerGameDataReader, type PlannerGameData } from '../build/planner-game-data'
 import { getPobEngineResourcePaths } from '../engine/pob-engine-paths'
@@ -153,6 +153,14 @@ describe('the bonuses of the campaign', () => {
     )
     expect(has.map(({ node }) => node)).toEqual([SPIRIT[0], SPIRIT[1]])
     expect(left).toMatchObject({ spirit: 40, fire: 10, str: 5 })
+  })
+
+  it('count only the ones somebody of that level can have done', () => {
+    const none = personRewards({ character: null }, null)
+    const spiritAt = [5, 12, 38, 40, 56, 64, 65].map((level) => leftAt(none, level).spirit)
+    expect(spiritAt).toEqual([0, 30, 60, 60, 100, 110, 110])
+    expect(leftAt(none, null)).toEqual(none.left)
+    expect(leftAt(none, 100)).toEqual(none.left)
   })
 
   it('name each choice as the tree of the game does', async () => {

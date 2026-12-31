@@ -11,6 +11,7 @@ import type {
   Poe2PhaseReading,
   Poe2PieceWishes
 } from '../../../shared/poe2/engine'
+import { leftAt } from '../../../shared/poe2/leveling/person-rewards'
 import type { OwnSlot } from '../../../shared/poe2/live/own-pieces'
 import { placesUnknown } from '../../../shared/poe2/live/unknown-places'
 import type { Poe2CompactTree } from '../../../shared/poe2/tree'
@@ -174,7 +175,7 @@ export function improveEngine(
         piecesFrom: async () => levelOfPieces(build, own.stage, await tree()),
         stepsFrom: async () => levelOfSteps(build, own.stage, await tree()),
         build,
-        rewardsLeft: (has && own.rewards?.left) || null,
+        rewardsLeft: has && own.rewards ? leftAt(own.rewards, level) : null,
         point: has?.point ?? null,
         spare: async () => (has?.point || !spec ? 0 : sparePoints(build, await tree())),
         held: async () =>

@@ -51,7 +51,7 @@ function esperaPedida(resposta, agora) {
   return Number.isFinite(espera) ? Math.max(espera, MENOR_ESPERA) : DIA
 }
 
-/** O que a recusa muda nas próximas horas. Erro comum não muda nada: tenta de novo na rodada seguinte. */
+/** O que a recusa muda nas próximas horas. Erro comum só espera o intervalo mínimo. */
 function lerRecusa(resposta, agora) {
   const { status, headers } = resposta
   if (status === 429 || (status === 503 && headers.has('retry-after'))) {
@@ -117,11 +117,12 @@ async function buscarAnterior(endereco, agente, buscar, liberado) {
 
 function estadoDaFalha(erro, anterior, hora) {
   const situacao = erro.parar ? 'parado' : erro.espera ? 'esperando' : 'falhou'
+  const espera = erro.espera ?? (erro.parar ? 0 : INTERVALO_MINIMO)
   return {
     situacao,
     motivo: erro.message,
     desde: anterior.situacao === 'certo' ? emTexto(hora) : anterior.desde,
-    proximaTentativa: emTexto(hora + (erro.espera ?? 0))
+    proximaTentativa: emTexto(hora + espera)
   }
 }
 
@@ -173,7 +174,9 @@ export async function coletar({
     const { situacao, motivo, proximaTentativa } = anterior.estado
     const parado = situacao === 'parado' && !aMao
     // O que se guardou da liga velha não segura a primeira coleta da nova; uma recusa segura.
-    const cedo = agora() < Date.parse(proximaTentativa) && (mesmaLiga || situacao !== 'certo')
+    // Depois de uma falha comum, só uma pessoa tenta de novo antes da hora.
+    const segura = situacao === 'falhou' ? !aMao : mesmaLiga || situacao !== 'certo'
+    const cedo = agora() < Date.parse(proximaTentativa) && segura
     if (parado || cedo) {
       const velho = agora() - Date.parse(anterior.coletadoEm) > VELHO
       const alerta = parado ? motivo : velho ? 'a última coleta boa tem mais de 48 horas' : ''

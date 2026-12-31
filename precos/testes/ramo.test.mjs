@@ -80,22 +80,36 @@ test('recusa para na hora, sem o token nem a resposta no motivo', async () => {
 test('a rotina: só aqui, na agenda ou à mão, sem segredo, e o token longe da fonte', () => {
   const ler = (nome) => readFileSync(join(import.meta.dirname, '..', nome), 'utf8')
   const rotina = ler('../.github/workflows/precos.yml').replace(/^\s*#.*$/gm, '')
-  assert.match(rotina, /^ {4}if: github\.repository == 'yanrocha1\/path-of-newbie'$/m)
+  const [coleta, proxima] = rotina.split('\n  proxima:')
+  assert.match(coleta, /^ {4}if: github\.repository == 'yanrocha1\/path-of-newbie'$/m)
+  assert.match(
+    proxima,
+    /^ {4}if: \$\{\{ !cancelled\(\) && github\.repository == 'yanrocha1\/path-of-newbie' && /m
+  )
   const gatilhos = rotina.split('\non:')[1].split('\npermissions:')[0]
   assert.deepEqual(gatilhos.match(/^ {2}\w+/gm), ['  schedule', '  workflow_dispatch'])
   assert.doesNotMatch(rotina, /secrets\.|PRECOS_GIST/)
   assert.match(rotina, /^permissions: \{\}$/m)
   assert.equal(rotina.match(/contents: write/g).length, 1)
   const usados = rotina.match(/uses: .*/g)
-  assert.equal(usados.length, 1)
-  assert.match(usados[0], /actions\/checkout@[0-9a-f]{40}/)
+  assert.equal(usados.length, 2)
+  assert.ok(usados.every((uso) => /actions\/checkout@[0-9a-f]{40}/.test(uso)))
   assert.deepEqual(rotina.match(/run: node .*/g), [
     'run: node ramo.mjs ler',
     'run: node coletar.mjs',
-    'run: node ramo.mjs gravar'
+    'run: node ramo.mjs gravar',
+    'run: node corrente.mjs'
   ])
   const coletar = rotina.split('- name: Coletar')[1].split('- name:')[0]
   assert.doesNotMatch(coletar, /token/i)
+  // Senão a corrente furaria a parada por proibição.
+  assert.match(coletar, /PRECOS_A_MAO: .*'workflow_dispatch' && !inputs\.corrente/)
+  assert.doesNotMatch(coleta, /actions: write/)
+  assert.match(proxima, /name: espera-dos-precos\n {6}deployment: false\n/)
+  // Um grupo da rotina inteira prenderia quem roda à mão durante a espera.
+  assert.doesNotMatch(rotina, /^concurrency:/m)
+  assert.match(coleta, /group: precos\n {6}cancel-in-progress: false/)
+  assert.match(proxima, /group: precos-proxima\n {6}cancel-in-progress: true/)
   const minutos = rotina
     .match(/cron: '(\d+),(\d+) \* \* \* \*'/)
     .slice(1)

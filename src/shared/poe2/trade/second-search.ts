@@ -1,4 +1,4 @@
-import { comparable, FAR, FAR_FROM_FEW, IN_LINE } from './asked-range'
+import { comparable, FAR_FROM_FEW, IN_LINE } from './asked-range'
 import { asLeast } from './base-worth'
 import { closerLook, type Checkable } from './closer-look'
 import type { CopiedWorth } from './copied-worth'
@@ -141,8 +141,7 @@ export function worthOfBoth(
         alone,
         second && second.total > 0
           ? rangeFound({ ...of, query: next.query }, second, inExalted, about)
-          : null,
-        inExalted
+          : null
       )
     case 'wider': {
       if (!second || second.total === 0) {
@@ -173,20 +172,10 @@ export function worthOfBoth(
   }
 }
 
-/** Most with its rare line have nothing else of the item, so they never bring down what its equals ask. One alone
- *  that asks far more than they do, or some that do not agree, say nothing yet. */
-function aboveItsRareLine(
-  alone: Range | null,
-  ofRare: Range | null,
-  inExalted: RateOf
-): Range | null {
-  if (!alone || !ofRare) {
-    return alone ?? ofRare
-  }
-  const least = amountIn(ofRare, alone.currency, inExalted)
-  const isNoPrice =
-    alone.scattered || (alone.sellers === 1 && least !== null && alone.low > least * FAR)
-  return isNoPrice ? ofRare : alone
+/** Most with its rare line have nothing else of the item, so they never bring down what its equals ask, not even
+ *  one alone: that only does not close the price. They speak when nobody sells an equal. */
+function aboveItsRareLine(alone: Range | null, ofRare: Range | null): Range | null {
+  return alone?.sellers === 1 ? { ...alone, ...asFloor(alone) } : (alone ?? ofRare)
 }
 
 function ofItsOwn(

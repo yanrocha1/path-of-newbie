@@ -79,6 +79,8 @@ export const enBring: Record<keyof typeof ptBring, string> = {
   bringPageNoList: 'The saved page has no phases. The files are enough.',
   bringPageNoPhases:
     'This page has no phases: it is a single build. Download its file from the guide and drop it here.',
+  bringPageCut:
+    'The saved page did not come whole, so I cannot tell if a phase is missing. Save it again with Ctrl+S once the page has fully loaded. The files you downloaded from the guide work just the same.',
   bringPageUnread:
     'I could not read the phases of this page, so I cannot tell if one is missing. The files you downloaded from the guide work just the same.',
   bringOdd:

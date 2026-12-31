@@ -307,7 +307,7 @@ const odd = {
 export const listUnsure = scene(odd)
 export const listUnsureEnglish = scene({ ...odd, language: 'en' })
 const pageOf = (inside: string): File =>
-  new File([`<link rel="canonical" href="https://${PAGE}">${inside}`], 'guia.html')
+  new File([`<link rel="canonical" href="https://${PAGE}">${inside}</body></html>`], 'guia.html')
 const savedPage = (inside: string) => async (): Promise<void> => {
   await guideOpen()
   await bringFiles([pageOf(inside)])

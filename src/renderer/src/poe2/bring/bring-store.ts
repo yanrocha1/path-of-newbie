@@ -35,7 +35,7 @@ import {
   take,
   tellError
 } from './bring-flow'
-import { openGuide, saysToSave } from './bring-guide'
+import { NO_LIST, openGuide, saysToSave } from './bring-guide'
 import { trayTakes } from './bring-parts'
 import { add, say, useBring, type Choice, type Say, type Wait } from './bring-state'
 import { isVideoLink, linkInWords } from './build-in-text'
@@ -207,16 +207,15 @@ export async function bringFiles(files: readonly File[]): Promise<void> {
       left.push({ name: file.name.slice(0, MOST_SHOWN), why: why ?? 'broken' })
     }
   }
-  const guide = page && page.size <= MAX_PAGE_BYTES ? phasesInPage(await textOf(page)) : null
+  const pageText = page && page.size <= MAX_PAGE_BYTES ? await textOf(page) : null
   await inTurn(async () => {
     const kept = fine.length > 0 ? await window.api.poe2Build.keepFiles(fine) : { ids: [], out: [] }
     await trayTakes({ ids: kept.ids, out: [...left, ...kept.out] })
+    const guide = pageText === null ? null : phasesInPage(pageText, useBring.getState().tray)
     if (guide?.is === 'list') {
       takeList(guide)
     } else if (page) {
-      add(say({ key: guide?.is === 'none' ? 'bringPageNoList' : 'bringPageUnread' }), {
-        listed: []
-      })
+      add(say({ key: NO_LIST[guide?.is ?? 'unread'] }), { listed: [] })
     }
   })
 }
@@ -247,14 +246,16 @@ async function readFile(file: File): Promise<void> {
   const page = await textOf(file)
   const found = buildsInPage(page)
   const guide =
-    found.length === 0 || useBring.getState().tray.length > 0 ? phasesInPage(page) : null
+    found.length === 0 || useBring.getState().tray.length > 0
+      ? phasesInPage(page, useBring.getState().tray)
+      : null
   const [first] = found
   if (guide?.is === 'list') {
     takeList(guide)
   } else if (guide && !first) {
     const isAlone = useBring.getState().tray.length === 0
-    const none = isAlone ? 'bringPageNoPhases' : 'bringPageNoList'
-    add(say({ key: guide.is === 'none' ? none : 'bringPageUnread' }), { listed: [] })
+    const isNone = isAlone && guide.is === 'none'
+    add(say({ key: isNone ? 'bringPageNoPhases' : NO_LIST[guide.is] }), { listed: [] })
   } else if (!first) {
     if (useBring.getState().noButton) {
       // The button and the page were both tried: what is left is another link.

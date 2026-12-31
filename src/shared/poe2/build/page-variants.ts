@@ -1,4 +1,6 @@
 import { plainText } from './page-builds'
+import { notHereYet } from './parts-layout'
+import { isPhaseName } from './phase-names'
 
 /** More than this is a list of something else. */
 const MOST_VARIANTS = 20
@@ -134,15 +136,27 @@ function buttonGroups(page: string): readonly (readonly string[])[] {
   return groups.filter((names) => names.length > 1 && names.some(isPhase))
 }
 
-/** What a saved page of a guide says of its phases. `unread`: it has them, and which ones is not sure. */
+/** What a saved page of a guide says of its phases. `unread`: it has them, and which ones is not sure.
+ *  `cut`: the file ends before the page does, so whatever it lists may lack the rest. */
 export type PagePhases =
   | { readonly guide: string; readonly is: 'list'; readonly names: readonly string[] }
-  | { readonly guide: string; readonly is: 'none' | 'unread' }
+  | { readonly guide: string; readonly is: 'none' | 'unread' | 'cut' }
+
+/** Every browser ends a page it saved with these two; an extension may write a note after them. */
+const WHOLE = /<\/body\s*>\s*(?:<!--[^>]*>\s*)*<\/html\s*>\s*(?:<!--[^>]*>\s*)*$/i
+const LONGEST_ENDING = 4_000
+
+type Came = Parameters<typeof notHereYet>[1]
+/** Buttons of anything may be there, as Dark and Light: those of the phases have names of phases, or the
+ *  names of files that came. One alone may be by chance. */
+const areOfPhases = (names: readonly string[], came: Came): boolean =>
+  names.filter(isPhaseName).length * 2 >= names.length ||
+  names.length - notHereYet(names, came).missing.length > 1
 
 /** What a saved page of Maxroll lists: the phases its guide has, by name alone. The points and the
  *  pieces are never in it. The buttons the person sees say it; the data of the page has lists of other
  *  planners too, so it only tells which buttons are the phases. Null for a page of any other site. */
-export function phasesInPage(page: string): PagePhases | null {
+export function phasesInPage(page: string, came: Came = []): PagePhases | null {
   const address = OWN_ADDRESS.flatMap((found) => found.exec(page)?.[1] ?? []).find((one) =>
     /^https:\/\/(?:www\.)?maxroll\.gg\/poe2\//.test(one)
   )
@@ -150,17 +164,21 @@ export function phasesInPage(page: string): PagePhases | null {
     return null
   }
   const guide = address.replace(/[?#].*$/, '')
+  if (!WHOLE.test(page.slice(-LONGEST_ENDING))) {
+    return { guide, is: 'cut' }
+  }
   const groups = buttonGroups(page)
   const read = eachOnce(
     groups.flatMap((names) => (names.every(Boolean) ? [once(names)] : []))
-  ).filter(({ length }) => length > 1 && length <= MOST_VARIANTS)
+  ).filter((names) => names.length > 1 && names.length <= MOST_VARIANTS && areOfPhases(names, came))
   const inData = listsInData(page)
-  const isWhole = groups.length > 0 && groups.every((names) => names.every(Boolean))
+  // A group with a name that was not read may be the one.
+  const isWhole = groups.every((names) => names.every(Boolean))
   if (read.length === 1 && isWhole) {
     return { guide, is: 'list', names: read[0]! }
   }
   const known = read.filter((names) => inData.some((list) => keyOf(list) === keyOf(names)))
   return known.length === 1
     ? { guide, is: 'list', names: known[0]! }
-    : { guide, is: groups.length + inData.length > 0 ? 'unread' : 'none' }
+    : { guide, is: !isWhole || read.length + inData.length > 0 ? 'unread' : 'none' }
 }

@@ -80,6 +80,8 @@ export const ptBring = {
   bringPageNoList: 'A página salva não tem fases. Os arquivos já bastam.',
   bringPageNoPhases:
     'Esta página não tem fases: a build é uma só. Baixe o arquivo dela no guia e solte aqui.',
+  bringPageCut:
+    'A página salva não veio inteira, então não sei dizer se falta alguma fase. Salve de novo com Ctrl+S, com a página toda aberta. Os arquivos que você baixou no guia funcionam do mesmo jeito.',
   bringPageUnread:
     'Não consegui ler as fases desta página, então não sei dizer se falta alguma. Os arquivos que você baixou no guia funcionam do mesmo jeito.',
   bringOdd:

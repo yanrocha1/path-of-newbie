@@ -1,7 +1,8 @@
 import type { ReadBuild } from '../build/build-files'
 import { FileRefused } from '../game-files/folder-jail'
 import type { FileAnswer } from '../game-files/game-files'
-import type { AttachedPhase, AttachmentDesk } from './attachment-desk'
+import type { AttachmentDesk } from './attachment-desk'
+import type { AttachedPhase } from './given-files'
 
 // What each AI's door asks of the files the person attached. Without the holder nothing is read.
 

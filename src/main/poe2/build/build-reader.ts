@@ -130,10 +130,10 @@ export class BuildReader {
 
   joined({ parts }: LaidFiles): Promise<ReadBuild> {
     return this.parts(
-      toJoin(parts).map(({ id, fileName, guide, text, level, by, used, made }) => ({
-        ...{ id, fileName, guide, text, level, by, used },
-        ...(made !== undefined && { made })
-      }))
+      toJoin(parts).map(({ id, fileName, guide, text, level, by, used, made }) => {
+        const file: PartFile = { id, fileName, guide, text, level, by, used }
+        return made === undefined ? file : { ...file, made }
+      })
     )
   }
 

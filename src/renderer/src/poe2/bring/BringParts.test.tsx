@@ -534,7 +534,6 @@ it('loses neither build, whether the new one takes the place or is only kept', a
   expect(useKeptBuilds.getState().kept).toHaveLength(2)
 })
 
-
 it('asks which of two guides before anything is mixed, and the other stays a press away', async () => {
   startBring()
   await arrive(
@@ -574,7 +573,8 @@ it('says why one of two endings is in use, and swaps them in one press', async (
 
 it('keeps the newest version of a phase the build has, whichever came last, with the other', async () => {
   const day = (n: number): number => Date.UTC(2026, 0, n)
-  const kept = inside('old', 45, { name: 'Ato 4', file: 'Ato 4', mark: 'one', made: day(2) })
+  const old = inside('old', 45, { name: 'Ato 4', file: 'Ato 4', mark: 'one', made: day(2) })
+  const kept = { ...old, from: null }
   const came = (id: string, n: number): PartFacts =>
     facts(id, { name: 'Ato 4', file: 'Ato 4', mark: id, made: day(n) })
   expect(draftWith([kept], [came('newer', 3)]).map(({ id, used }) => [id, used])).toEqual([

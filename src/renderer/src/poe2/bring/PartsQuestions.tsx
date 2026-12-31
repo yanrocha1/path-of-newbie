@@ -25,7 +25,7 @@ export function Groups(props: {
   const { t } = useText()
   const nameOf = (group: readonly Poe2BroughtBuild[]): string =>
     group.length === 1
-      ? group[0]!.name
+      ? titleOfGuide(group[0]!.guide) || group[0]!.name
       : [
           titleOfGuide(group[0]!.guide) ||
             group.find((one) => one.ascendancy)?.ascendancy ||
@@ -54,7 +54,12 @@ export function Groups(props: {
             title={name}
             text={
               group.length === 1
-                ? t('bringPoints', { n: first?.points ?? 0 })
+                ? [
+                    titleOfGuide(first!.guide) && first!.name,
+                    t('bringPoints', { n: first!.points })
+                  ]
+                    .filter(Boolean)
+                    .join(' \u00b7 ')
                 : group.map((one) => one.name).join(', ')
             }
             end="arrow"

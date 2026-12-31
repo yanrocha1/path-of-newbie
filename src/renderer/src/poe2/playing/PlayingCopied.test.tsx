@@ -17,8 +17,13 @@ it('shows in the open card every line of the item, and the way to change its sea
     needs: [],
     reasons: [1, 2, 3].map(line),
     alone: {
-      ...{ slot: 'Ring 1', why: 'unknown', goal: null, meets: null, lacks: [] },
-      ...{ more: 2, rest: [4, 5].map(line) }
+      slot: 'Ring 1',
+      why: 'unknown',
+      goal: null,
+      meets: null,
+      lacks: [],
+      more: 2,
+      rest: [4, 5].map(line)
     }
   })
   render(

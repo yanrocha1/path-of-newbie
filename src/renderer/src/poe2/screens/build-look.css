@@ -124,7 +124,8 @@
   min-height: 0;
 }
 .poe2 .bd-board > .po-engraving {
-  overflow: hidden;
+  /* Whole up to its last ring: the ones beyond it would run under the words. */
+  clip-path: circle(51.8%);
   width: 64%;
 }
 .poe2 .bd-board h2 {

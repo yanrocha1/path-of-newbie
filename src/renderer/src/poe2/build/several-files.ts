@@ -13,6 +13,6 @@ export async function keepFoundFiles(ids: readonly string[]): Promise<void> {
     takeFiles(await window.api.poe2Build.keepFound(ids))
   } catch (error) {
     console.error('[poe2] the files of the planner were not read', error)
-    taker({ ids: [], refused: ids.length })
+    taker({ ids: [], out: ids.map(() => ({ name: '', why: 'broken' })) })
   }
 }

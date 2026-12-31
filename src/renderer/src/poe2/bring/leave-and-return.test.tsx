@@ -130,23 +130,18 @@ const MOMENTS: Record<string, { reach: () => Promise<void>; isThere: () => void 
     reach: async () => {
       await send(GUIDE)
       await arrive(ONE, TWO)
-      await press(t('partsUse', { n: 2 }))
       const level = screen.getByLabelText(t('partsLevelOf', { name: 'Fase two' }))
-      fireEvent.change(level, { target: { value: '42' } })
+      fireEvent.blur(level, { target: { value: '42' } })
     },
     isThere: () => {
-      const level = screen.getByLabelText(t('partsLevelOf', { name: 'Fase two' }))
-      expect((level as HTMLInputElement).value).toBe('42')
-      expect(screen.getByRole('button', { name: t('partsOrderYes') })).toBeTruthy()
+      expect(screen.getByText(t('partsFromTo', { from: 42, to: 100 }))).toBeTruthy()
+      expect(screen.getByRole('button', { name: t('partsUse', { n: 2 }) })).toBeTruthy()
     }
   },
   'the choice between two guides': {
-    reach: async () => {
-      await arrive(ONE, APART)
-      await press(t('partsUse', { n: 2 }))
-    },
+    reach: () => arrive(ONE, APART),
     isThere: () => {
-      expect(screen.getByText(t('partsGuides', { n: 2 }))).toBeTruthy()
+      expect(screen.getByText(t('partsManyGuides', { n: 2 }))).toBeTruthy()
       expect(screen.getByRole('button', { name: /Fase apart/ })).toBeTruthy()
     }
   },
@@ -316,7 +311,10 @@ it.each([
   ['a link in the conversation', async () => bringWritten('https://youtu.be/abc')],
   ['a refused file', () => bringFiles([new File(['x'], 'foto.build'), new File([''], 'a.png')])]
 ])('loses no phase to %s', async (_, come) => {
-  window.api.poe2Build.keepFiles = async () => ({ ids: [], refused: 1 })
+  window.api.poe2Build.keepFiles = async () => ({
+    ids: [],
+    out: [{ name: 'foto.build', why: 'broken' as const }]
+  })
   has(null)
   render(<App />)
   await back()
@@ -393,8 +391,7 @@ it('asks the level again when another guide is given up', async () => {
   MOMENTS['the level asked']!.isThere()
   await send(GUIDE)
   await arrive(ONE, TWO)
-  await press(t('partsUse', { n: 2 }))
-  await press(t('partsLeave'))
+  await press(t('bringKeep'))
   MOMENTS['the level asked']!.isThere()
 })
 

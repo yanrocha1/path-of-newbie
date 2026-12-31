@@ -1,5 +1,6 @@
 // The title of Playing: a point to spend, or the next step of the act with where it is.
 import { defineFixture } from '../../component-fixtures/component-fixture'
+import type { GemWarnings, LevelingPlan, LevelingStep } from '../../../../shared/poe2/leveling'
 import { useLeveling } from '../leveling/leveling-store'
 import { pretendLeveling, type PretendLeveling } from '../leveling/pretend-leveling.fixture-data'
 import { updatePreferences, type Poe2Language } from '../preferences/preferences-store'
@@ -14,10 +15,55 @@ type Told = PretendLeveling & {
   isSecond?: boolean
   language?: Poe2Language
   spoilers?: boolean
+  /** Said of the next step, which is then a gem that lacks something. */
+  warned?: GemWarnings
+  /** The next step is two weapons that change place. */
+  isSwap?: boolean
+}
+
+type OwnStep = Partial<LevelingStep> & Pick<LevelingStep, 'id' | 'kind'>
+const lacking = (warned: GemWarnings): OwnStep => ({
+  ...warned,
+  id: 'gem/explosive-shot',
+  kind: 'gem',
+  gem: 'Explosive Shot',
+  instead: null
+})
+const SWAP: OwnStep = {
+  id: 'piece/weapon/swap-glass-shank',
+  kind: 'piece',
+  slot: 'weapon',
+  unique: null,
+  base: 'Glass Shank',
+  lookFor: [],
+  weaponSet: 1,
+  swaps: { unique: null, base: 'Crude Bow' }
+}
+
+/** The same plan with another step as its next one. */
+function withNext(plan: LevelingPlan, own: OwnStep): LevelingPlan {
+  const acts = plan.acts.map((one) => ({
+    ...one,
+    steps: one.steps.map((step): LevelingStep => {
+      const { act, state, level } = step
+      return step.id === plan.next
+        ? ({ act, state, level, from: 'guide', why: null, ...own } as LevelingStep)
+        : step
+    })
+  }))
+  return { ...plan, acts, next: own.id }
 }
 
 function at(told: Told): ReturnType<typeof defineFixture> {
-  const api = pretendLeveling({ act: 3, ...told })
+  const own = pretendLeveling({ act: 3, ...told })
+  const next = told.warned ? lacking(told.warned) : told.isSwap ? SWAP : null
+  const get = async (): Promise<LevelingPlan | null> => {
+    const plan = await own.get()
+    // With no level in the plan the screen never says there is no point to spend.
+    const known = plan && { ...plan, level: 36 }
+    return known && next ? withNext(known, next) : known
+  }
+  const api = { ...own, get }
   const show = (): void => {
     prepare({ card: null, gameLevel: 36, language: told.language })
     updatePreferences({ spoilers: told.spoilers ?? false })
@@ -59,3 +105,26 @@ export const roadCrowded = at({ done: 5, crowded: true })
 export const roadCrowdedPiece = at({ done: 6, crowded: true })
 export const roadPieceEnglish = at({ act: 2, done: 6, language: 'en' })
 export const secondCrowded = at({ done: 6, crowded: true, isSecond: true })
+const LACKS: Told = {
+  done: 5,
+  warned: {
+    needs: { weapons: ['Crossbow'], from: 45, weaponSet: 2 },
+    spirit: { asks: 90, has: 60, ofPieces: true }
+  }
+}
+export const roadWarned = at(LACKS)
+export const roadWarnedEnglish = at({ ...LACKS, language: 'en' })
+/** The guide says a piece gives Spirit, and not how much. */
+const OPEN: Told = {
+  ...LACKS,
+  warned: { ...LACKS.warned, spirit: { asks: 90, has: 60, ofPieces: false, isOpen: true } }
+}
+export const roadOpenSpirit = at(OPEN)
+export const roadOpenSpiritEnglish = at({ ...OPEN, language: 'en' })
+export const roadSwap = at({ done: 5, isSwap: true })
+export const roadSwapEnglish = at({ done: 5, isSwap: true, language: 'en' })
+export const roadAsks = at({ done: 5, asks: true })
+export const roadAsksEnglish = at({ done: 5, asks: true, language: 'en' })
+export const roadAsksPoint = at({ done: 5, points: 24, asks: true })
+export const roadAsksPointEnglish = at({ done: 5, points: 24, asks: true, language: 'en' })
+export const secondWarned = at({ ...LACKS, isSecond: true })

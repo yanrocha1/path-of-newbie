@@ -1,10 +1,5 @@
 import { useId, useRef } from 'react'
-import type {
-  LevelingAct,
-  LevelingGain,
-  LevelingStep,
-  LevelingUnknown
-} from '../../../../shared/poe2/leveling'
+import type { LevelingAct, LevelingGain, LevelingStep } from '../../../../shared/poe2/leveling'
 import type { TextKey } from '../i18n/texts'
 import { useText } from '../i18n/use-text'
 import { useOpens } from '../motion/use-opens'
@@ -13,13 +8,8 @@ import { Icon, type IconName } from '../shell/Icon'
 import { imageNamed } from '../shell/item-images'
 import type { ListedAct, ListedSkill } from './list-plan'
 import { ListRow, type RowContext } from './ListRow'
+import { NotSaid } from './NotSaid'
 import { isDone } from './road-plan'
-
-const UNKNOWN = {
-  gems: 'levelGems',
-  pieces: 'levelPieces',
-  points: 'levelTree'
-} as const satisfies Record<LevelingUnknown, TextKey>
 
 const GIVES: Readonly<Partial<Record<LevelingGain, TextKey>>> = {
   spirit: 'levelGivesSpirit',
@@ -133,7 +123,6 @@ function ActBody(props: {
   opens: boolean
 }): React.JSX.Element {
   const { act, listed, context } = props
-  const { t } = useText()
   const body = useRef<HTMLDivElement>(null)
   useOpens(body, props.opens)
   const { skills, gone, kept, pieces, campaign, points } = listed
@@ -163,13 +152,7 @@ function ActBody(props: {
           <Rows steps={points} context={context} />
         </Group>
       ) : null}
-      {act.unknown.length > 0 ? (
-        <p className="ll-unknown">
-          {t('levelNotSaid', {
-            names: act.unknown.map((one) => t(UNKNOWN[one]).toLowerCase()).join(', ')
-          })}
-        </p>
-      ) : null}
+      <NotSaid act={act} className="ll-unknown" isListed />
     </div>
   )
 }

@@ -59,7 +59,6 @@ export function BuildDrop(): React.JSX.Element | null {
         giveFiles(files)
         return
       }
-      const talks = useBring.getState().open || inConversation(event)
       if (files.length > 0 && inConversation(event) && !useBring.getState().open) {
         if (giveFiles(files)) {
           event.preventDefault()
@@ -77,8 +76,8 @@ export function BuildDrop(): React.JSX.Element | null {
         return
       }
       setProblem(null)
-      // Several files are phases of a guide, and a saved page may have more than one build.
-      if (files.length > 1 || (isBuild(file) && (talks || !/\.(?:build|xml)$/i.test(file.name)))) {
+      // The screen that brings a build shows what came, and never puts it in the place of theirs unasked.
+      if (files.length > 1 || isBuild(file)) {
         void bringFiles(files)
         return
       }

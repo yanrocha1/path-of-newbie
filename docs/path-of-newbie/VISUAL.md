@@ -240,6 +240,22 @@ export const minhaTela = defineFixture({
 - **Primeiro uso** (`setup/SetupWizard.tsx`): três partes, Sua IA, Seu bot e Sua build. A primeira pergunta é se a pessoa quer uma IA; "Agora não" vai direto para a build. Idioma, spoilers e apelido já têm resposta e ficam no botão discreto do canto.
 - **Criar o bot** (`setup/BotStep.tsx`): oito bonecos e um nome, que começa vazio e sem sugestão. A escolha é a mesma peça de Ajustes e da conversa, `agent/BotPicker.tsx`.
 - **Trazer a build** (`bring/BringPlace.tsx`): link, arquivos, as fases em ordem de nível e o guia ao lado. É uma tela por cima das abas, não uma conversa. "Falta esta fase" só aparece quando os arquivos dizem que sobrou um intervalo de níveis entre eles (`bring/parts-ranges.ts`).
+  - Serve igual ao primeiro uso, à aba Build vazia e ao Trocar de build, sem IA. Quem não tem os arquivos vê três passos (`bring/GuideSteps.tsx`), e o guia abre no navegador da pessoa, só quando ela aperta.
+  - Outra build com o mesmo nome, classe e ascendência entra ao lado sem pergunta, e a tela oferece "Voltar para". Conteúdo igual é a mesma build (`build/same-content.ts`). O arquivo do Path of Building que o app acompanha atualiza no lugar enquanto for a mesma build. Com outra classe ou outra build (`build/another-build.ts`; só a ascendência diferente não decide, e na dúvida é outra), a nova entra ao lado, ou volta a que já veio daquele arquivo (`build/rested-builds.ts`; vale também quando a da tela é uma build pequena que cabe inteira na outra), e o aviso fica até a pessoa fechar, com "Voltar para" embaixo do texto.
+  - Quem responde "Trocar para a nova" ou "Guardar como outra" fica com as duas, sempre. Com o mesmo nome, a nova ganha "(2)" na lista (`build/kept-cards.ts`).
+  - Link dentro de uma página salva só é buscado quando a pessoa aperta. De várias páginas soltas juntas, a tela diz qual contou.
+  - A lista já mostra a build que vai sair (`src/shared/poe2/build/parts-layout.ts`, o mesmo caminho da ferramenta da IA): nome, níveis, classe e ascendência, o que falta e o que veio repetido. Corrigir a ordem é mudar o nível ali mesmo.
+  - Repetido é só o que tem conteúdo igual. Se a mesma fase vem em versões diferentes, fica a mais nova e a linha diz qual; entre finais do mesmo nível, uma já vem sugerida com o porquê. "Usar esta" troca com um clique, e a ordem de chegada nunca muda o resultado.
+  - Arquivos de guias diferentes (o `link` de dentro de cada um) não se misturam: a tela pergunta qual guia usar, ou se é para juntar todos numa build só.
+  - Sem link, ou com link só num deles, os nomes contam (`build/guide-names.ts`): se são de guias diferentes, a tela diz que **podem** ser dois guias e pergunta, com "Juntar todas numa build só" a um clique.
+  - Fases com o mesmo nome e pontos bem diferentes não são chamadas de versões: entram todas, cada uma com os pontos e o nível, e dá para usar só uma (`build/same-name.ts`).
+  - Arquivo estragado, grande demais ou de outra classe é uma linha com o nome dele e o motivo, e não para os outros (`bring/LeftOutFiles.tsx`).
+  - A página do guia salva serve só para a lista de fases (`page-variants.ts`, que lê os botões que a pessoa vê): diz quais faltam baixar. Página sem fases diz isso, e a que não deu para ler também; na dúvida, nunca diz que falta algo. Página cortada, sem o fim, diz que não veio inteira.
+  - Quem já tem build escolhe entre trocar e guardar como outra. As duas ficam guardadas, com um botão para voltar.
+
+![Arquivos soltos](visual/build-sem-ia/arquivos-1440.webp)
+![Sem arquivos](visual/build-sem-ia/passos-1440.webp)
+
 - **Ajustes**: toda linha é `SettingRow`, `SettingOption` ou `SettingOpen`, dentro de um `SettingGroup`.
 
 ## Também vale em todas as telas
@@ -248,6 +264,8 @@ export const minhaTela = defineFixture({
 - Sem título para o que já se entende olhando, e sem borda dentro de borda.
 - Aviso é uma linha. A lista abre com um clique, e o app lembra se ela ficou aberta.
 - **A conversa vem primeiro na coluna dela.** O que o app diz em cima das mensagens (item copiado, perguntas, versão nova) fica em até um terço do espaço; com mensagens na tela, vira uma linha. O resto abre com um clique por cima das mensagens, sem mover nenhuma. A conta está só em `shell/use-room-to-read.ts`, e `tests/poe2-room/room-to-read.spec.ts` mede a altura numa janela de verdade.
+- **O item aberto na conversa** mostra sempre o nome e os botões do pé; só o meio rola, e o corte some aos poucos. Com pouca largura, Perguntar é só o ícone ao lado do X, e nome com mais de 20 letras fica menor e usa até três linhas. Um anel com dois números cabe sem rolar em 1440 × 900. Com Ajustar a busca aberto, Buscar de novo toma o lugar dos botões do pé. A moldura de foco é só do botão, nunca do quadro. `tests/poe2-room/card-in-chat.spec.ts` mede isso. ![Antes e depois](visual/cartao-na-conversa/linhas-escolhidas-1440.webp)
+- **O item fechado**, na conversa vazia ou em uma linha com mensagens, mostra sempre o nome, o veredito e o preço: o que não cabe ao lado vai para a linha de baixo, e nada sai pela borda. Sobre a Build, nome comprido usa a linha da base. ![Antes e depois](visual/cartao-na-conversa/fechado-defesa-1440.webp)
 
 - **Arte da classe** (`art/ClassArt.tsx`): inteira, à direita. Com pouco espaço ela diminui e vai para a direita: o título nunca encosta na figura, e o rosto fica à vista também com a conversa aberta. As 37 pinturas (`assets/classes`) têm a mesma composição: metade esquerda escura, rosto e arma à direita.
 - **Símbolo da classe** (`ClassSymbol`): para lugares pequenos, na cor do texto ao lado, com o nome escrito junto.
@@ -275,6 +293,14 @@ Jogando, Leveling, Build, Árvore e O que melhorar; o app abre na Jogando. Quand
 - **A Lista** (`leveling/CampaignList.tsx`) tem três alturas e mais nenhuma: ato em serifa grande, grupo em itálico com símbolo (Gemas, Peças, Campanha, Árvore) e linha. Só a linha de agora tem fundo e botão com palavra. Sem caixa em volta de linha, grupo ou ato.
 - A Lista abre no passo de agora e depois só anda quando a pessoa pede. "Voltar para o agora" fica na linha do alto, para não cobrir nada. Ato concluído é uma linha que abre; o que ficou para trás continua embaixo dela.
 - Sem spoilers, a Lista não tem "Mostrar onde" nem repete o lugar aberto na estrada.
+- Sem IA, o plano sai da build nas mesmas telas: gema que entra e a que sai, peças com o que procurar e pontos com "Rumo a", na regra da aba Árvore. O que o guia não traz aparece escrito (`leveling/NotSaid.tsx`), uma vez por ato. Antes de o guia começar, só entram a gema e a peça única que o jogo já deixa usar.
+- O nível de cada ato é aproximado e a tela diz: "mais ou menos" no ato e "Perto do" quando só o nível diz em que ato a pessoa está. O passo que só depende do nível deixa de ser o próximo quando fica mais de três níveis para trás; o bônus espera.
+- A troca de habilidade sai das gemas da fase inteira. A principal fica até a nova poder ser usada ("Até lá, siga com"), e na dúvida a tela não diz troca (`leveling/guide-skills.ts`).
+- Troca de fase só manda devolver o ponto que a fase deixa de usar. O que segue na build e muda de conjunto de armas é dito à parte, sem "devolver" (`leveling/guide-points.ts`).
+- Com os pontos lidos do jogo, cada passo da árvore pede só o que falta, e o aviso de troca de fase também (`leveling/points-left.ts`). A árvore em que a pessoa está sai da fase do nível dela, ou da próxima quando ela já tem pontos que só a próxima usa. Devolver e pegar ficam no mesmo passo, e o plano nunca pede ponto que a pessoa não tem: o jogo não conta qual bônus da campanha foi pego, então só vale o que ela marcou ou o que os pontos gastos provam. Um bônus só vira o próximo passo quando se sabe que falta aquele: o registro do jogo está inteiro e não o tem, ou a pessoa disse que não tem (`leveling/bonuses-known.ts`, `next-step.ts`). Quando só se sabe quantos, o destaque é outro passo possível; ponto que talvez exista fica por último e diz "Só se tiver ponto sobrando". O app pergunta uma vez só, em uma linha, "Pegou todos os bônus até aqui?". Gema ou peça de nível que ainda não chegou nunca é o próximo passo; sem nada a fazer, o título é "Nada por agora". Marcar um passo de pontos vale para o nível daquela hora; mais adiante, o plano pede os novos.
+- A peça de uma fase vale até a próxima começar. Numa build com dois conjuntos de armas, cada arma diz de qual é. Duas armas que trocam de lugar são um passo só, "Trocar os conjuntos de armas".
+- Embaixo da gema aparece o que falta para ela funcionar: a ascensão que a dá, a arma que ainda não chegou e o Spirit que a campanha ainda não deu (`leveling/gem-warnings.ts`). Qualquer arma do tipo serve: o nível é o da arma do guia, e o texto diz isso. O Spirit é o mínimo que a build pede, com o que os pontos e as peças do guia mudam na reserva (`leveling/spirit-kept.ts`). Sai uma vez por nível, pela soma. Se a peça do guia dá Spirit sem dizer quanto, o aviso diz o que a campanha deu e que o resto vem das peças. Com uma linha de reserva que o app não sabe contar, não avisa.
+- O leveling da IA nunca é apagado. O mesmo botão de texto vai para o do app e volta.
 
 ![Leveling, com a foto aprovada à esquerda](visual/telas/leveling-1440.webp)
 

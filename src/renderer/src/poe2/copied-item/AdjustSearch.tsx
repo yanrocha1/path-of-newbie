@@ -1,4 +1,5 @@
-import { useEffect, useId, useState } from 'react'
+import { useCallback, useEffect, useId, useLayoutEffect, useState } from 'react'
+import { createPortal } from 'react-dom'
 import type { CopiedAdjusting, CopiedItemCard } from '../../../../shared/poe2/copied-item'
 import { isAdjustable, type AdjustChoice, type AdjustLine } from '../../../../shared/poe2/trade'
 import type { Poe2Texts } from '../i18n/texts'
@@ -21,6 +22,12 @@ export const mayAdjust = ({ text, worth }: CopiedItemCard): boolean =>
   worth !== undefined && !NOT_YET.has(worth.is) && isAdjustable(text)
 
 type Row = { readonly line: AdjustLine; readonly isOn: boolean; readonly least: string }
+
+type Shown = { readonly isOpen: boolean; readonly rows: readonly Row[] | 'reading' | 'none' }
+const SHUT: Shown = { isOpen: false, rows: 'reading' }
+/** What is on screen now. Another width of the window draws the card anew, elsewhere: that one begins from
+ *  here, and a card that closes leaves nothing. */
+let onScreen: (Shown & { readonly id: string }) | null = null
 
 /** Ticks each second, only until then. */
 function useLeft(until: number | null): number {
@@ -119,10 +126,22 @@ export function AdjustSearch(props: {
   const { card, texts, linesOf, onSearch, onBack } = props
   const { t } = texts
   const { now, found } = card.adjusted ?? {}
-  const [isOpen, setOpen] = useState(false)
-  const [rows, setRows] = useState<readonly Row[] | 'reading' | 'none'>('reading')
+  const [begun] = useState(() => (onScreen?.id === card.id ? onScreen : SHUT))
+  const [isOpen, setOpen] = useState(begun.isOpen)
+  const [rows, setRows] = useState(begun.rows)
+  useLayoutEffect(() => {
+    onScreen = { id: card.id, isOpen, rows }
+    return () => {
+      onScreen = null
+    }
+  }, [card.id, isOpen, rows])
   const left = useLeft(now && 'until' in now ? now.until : null)
   const panel = useId()
+  const [inCard, setInCard] = useState<Element | null>(null)
+  const findCard = useCallback(
+    (own: HTMLElement | null) => setInCard(own?.closest('.copied-item') ?? null),
+    []
+  )
 
   async function read(): Promise<void> {
     setRows('reading')
@@ -174,7 +193,7 @@ export function AdjustSearch(props: {
     return null
   }
   return (
-    <section className="copied-adjust" aria-label={t('adjust')}>
+    <section ref={findCard} className="copied-adjust" aria-label={t('adjust')}>
       <div className="copied-adjust-acts">
         <Button
           symbol="find"
@@ -212,22 +231,30 @@ export function AdjustSearch(props: {
                   />
                 ))}
               </ul>
-              <div className="copied-adjust-acts">
-                {/* Above the button, or it could be out of sight in a low window. */}
-                <p role="status">{said}</p>
-                <Button
-                  waiting={isBusy}
-                  aria-disabled={isBusy || isHeld || wrong !== null || undefined}
-                  onClick={() =>
-                    !isBusy &&
-                    !isHeld &&
-                    wrong === null &&
-                    onSearch(choice.map(({ key, min }) => ({ key, min })))
-                  }
-                >
-                  {t('adjustSearch')}
-                </Button>
-              </div>
+              {/* At the foot of the card, always whole, while the lines scroll. */}
+              {inCard &&
+                createPortal(
+                  <div className="copied-adjust-foot">
+                    {' '}
+                    <div className="copied-adjust-acts">
+                      {/* Above the button, or it could be out of sight in a low window. */}
+                      <p role="status">{said}</p>
+                      <Button
+                        waiting={isBusy}
+                        aria-disabled={isBusy || isHeld || wrong !== null || undefined}
+                        onClick={() =>
+                          !isBusy &&
+                          !isHeld &&
+                          wrong === null &&
+                          onSearch(choice.map(({ key, min }) => ({ key, min })))
+                        }
+                      >
+                        {t('adjustSearch')}
+                      </Button>
+                    </div>
+                  </div>,
+                  inCard
+                )}
             </>
           ) : (
             <p role="status">{t(rows === 'none' ? 'adjustNoLines' : 'adjustReading')}</p>

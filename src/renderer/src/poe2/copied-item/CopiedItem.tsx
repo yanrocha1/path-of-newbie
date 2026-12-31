@@ -173,7 +173,8 @@ function Found(props: {
       ? jewelByItself(card.text, Infinity).reasons
       : null
   // Here there is room for every line.
-  const alone = ofJewel && result?.alone ? { ...result.alone, more: 0 } : result?.alone
+  const alone =
+    result?.alone && (ofJewel || result.alone.rest) ? { ...result.alone, more: 0 } : result?.alone
   const said = sayCard({ ...card, result: result && { ...result, alone: alone ?? null } }, texts)
   if (!result || !said) {
     return (
@@ -183,7 +184,11 @@ function Found(props: {
           {sayLooking(card, texts)}
         </p>
         {card.soon ? (
-          <Reasons title={t('aloneGives')} reasons={ofJewel ?? card.soon.gives} texts={texts} />
+          <Reasons
+            title={t('aloneGives')}
+            reasons={ofJewel ?? [...card.soon.gives, ...(card.soon.rest ?? [])]}
+            texts={texts}
+          />
         ) : null}
       </>
     )
@@ -217,7 +222,11 @@ function Found(props: {
       {ofLater ? <p className="copied-when">{t('copiedWhenAble')}</p> : null}
       {lead ? <p className="copied-lead">{lead}</p> : null}
       <Changes
-        of={ofJewel && result.alone ? { ...result, reasons: ofJewel } : result}
+        of={
+          result.alone
+            ? { ...result, reasons: ofJewel ?? [...reasons, ...(result.alone.rest ?? [])] }
+            : result
+        }
         texts={texts}
       />
       {ofJewel && !result.alone ? (
@@ -296,6 +305,9 @@ function Value({
   ) : null
 }
 
+/** The letters of these are smaller and take two lines, so that they are read whole. */
+export const isLongName = (name: string | null): boolean => (name?.length ?? 0) > 20
+
 /** What the app found of the item copied last. It works in the app and in the small window, so its
  *  words and what its buttons do come from outside. */
 export function CopiedItem(props: {
@@ -339,7 +351,11 @@ export function CopiedItem(props: {
       <Engraving />
       <header>
         <Drawing head={card.head} about={card.about} />
-        <span className="copied-name" data-rarity={card.head.rarity}>
+        <span
+          className="copied-name"
+          data-rarity={card.head.rarity}
+          data-long={isLongName(name) || undefined}
+        >
           <b>{name ?? t('copiedUnnamed')}</b>
           {base ? <small>{base}</small> : null}
         </span>

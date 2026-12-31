@@ -35,6 +35,13 @@ function tellOffline(guide: { site: GuideSite; url: string }): void {
   })
 }
 
+/** What a saved page without a list to go by says. */
+export const NO_LIST = {
+  none: 'bringPageNoList',
+  unread: 'bringPageUnread',
+  cut: 'bringPageCut'
+} as const
+
 let stopFollowing = (): void => {}
 
 /** A PC may have a network that leads nowhere, and then only the page finds out. */
@@ -122,6 +129,14 @@ export const saysToSave = (first: TextKey): AppLine =>
 export function noButton(): void {
   add({ who: 'me', say: { key: 'bringNoButton' } })
   add(saysToSave('bringWithoutButton'), { wait: 'page', guide: null, noButton: true })
+}
+
+/** Where Maxroll lists its guides, for who has not chosen one yet. */
+const GUIDE_LIST = 'https://maxroll.gg/poe2/build-guides'
+
+/** The guide they are at, or the list of them, in their own browser. The app never enters it. */
+export function openGuideSite(): void {
+  openOutside(guideOf(useBring.getState().page ?? '')?.url ?? GUIDE_LIST)
 }
 
 export function openPageOutside(): void {

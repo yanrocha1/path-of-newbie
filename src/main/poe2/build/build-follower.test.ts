@@ -1,147 +1,36 @@
-import {
-  mkdir,
-  mkdtemp,
-  readFile,
-  rename,
-  rm,
-  stat,
-  symlink,
-  utimes,
-  writeFile
-} from 'node:fs/promises'
-import { tmpdir } from 'node:os'
-import path from 'node:path'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import type { FollowState } from '../../../shared/poe2/followed-build'
-import type { SwapRequest } from '../../../shared/poe2/swap'
-import { SwapDesk } from '../swap/swap-desk'
-import { POE2_SWAPS_FILE, SwapHistory } from '../swap/swap-history'
-import {
-  PRETEND_SUPPORTS,
-  PRETEND_TREE,
-  PRETEND_XML,
-  pretendEngine
-} from '../swap/swap-pretend.test-support'
-import { BuildFollower } from './build-follower'
-import { Poe2BuildStore } from './build-store'
+import { mkdir, readFile, rename, rm, stat, symlink, utimes, writeFile } from 'node:fs/promises'
+import { describe, expect, it, vi } from 'vitest'
+import { POE2_SWAPS_FILE } from '../swap/swap-history'
+import { PRETEND_XML } from '../swap/swap-pretend.test-support'
 import { MAX_POB_XML_BYTES } from './build-limits'
 import { POE2_FOLLOW_FILE } from './follow-file'
-
-const PACE = { look: 20, settle: 40, gone: 120, damaged: 200, away: 30, read: 2000 }
-const RING =
-  'Item Class: Rings\r\nRarity: Rare\r\nNew Loop\r\nSapphire Ring\r\n--------\r\n+55 to maximum Life'
-const SUPPORT: SwapRequest = {
-  id: 'local:chat/support',
-  suggestion: {
-    kind: 'support',
-    skill: 'contagion',
-    remove: 'Swift Affliction I',
-    add: 'magnified area ii'
-  },
-  itemText: null,
-  attribute: null,
-  calculate: true
-}
-const RING_SWAP: SwapRequest = {
-  ...SUPPORT,
-  id: 'local:chat/ring',
-  suggestion: { kind: 'item', slot: 'ring1' },
-  itemText: RING
-}
-
-const RUNE = '<RuneSlot slotName="Helmet Rune #1" runeName="Iron Rune"/>'
-const level = (value: number, xml = PRETEND_XML): string =>
-  xml.replace('level="42"', `level="${value}"`)
-
-let home: string
-let data: string
-let file: string
-let store: Poe2BuildStore
-let desk: SwapDesk
-let follower: BuildFollower
-let told: FollowState[]
-let writes: number
-/** Where a reading of the file under way stops, and goes on when the test says so. */
-let midway: () => Promise<void>
-
-function open(pace = PACE): void {
-  told = []
-  writes = 0
-  midway = async () => {}
-  store = new Poe2BuildStore({
-    userDataDir: data,
-    onChanged: () => void (writes += 1)
-  })
-  desk = new SwapDesk({
-    store,
-    engine: pretendEngine(),
-    readSupports: async () => PRETEND_SUPPORTS,
-    readTree: async () => PRETEND_TREE
-  })
-  const history = new SwapHistory(data)
-  follower = new BuildFollower({
-    store: store.original,
-    behind: async (xml) => {
-      await midway()
-      return history.behind(xml)
-    },
-    changed: (state) => void told.push(state),
-    pace
-  })
-}
-
-async function bring(place = file, xml = PRETEND_XML): Promise<void> {
-  await writeFile(place, xml)
-  await follower.follow(place, await store.importText(xml, path.basename(place)), xml)
-}
-
-/** The first look at the file just brought is over: it gives the time of the reading once more. */
-async function firstLook(): Promise<void> {
-  const { readAt } = follower.state()
-  await until((state) => state.readAt !== readAt)
-}
-
-const pause = (ms = 150): Promise<void> => new Promise((done) => setTimeout(done, ms))
-const levelNow = async (): Promise<number | undefined> =>
-  (await store.getCurrent())?.character.level
-const until = (is: (state: FollowState) => boolean): Promise<FollowState> =>
-  vi.waitFor(
-    () => {
-      const state = follower.state()
-      expect(is(state)).toBe(true)
-      return state
-    },
-    { timeout: 4000, interval: 10 }
-  )
-const news = async (): Promise<NonNullable<FollowState['news']>> =>
-  (await until((state) => state.news !== null)).news!
-const trouble = async (which: FollowState['trouble']): Promise<FollowState> =>
-  until((state) => state.trouble === which)
-const accept = async (swap: SwapRequest): Promise<void> => {
-  await desk.check(swap)
-  expect(await desk.accept(swap.id)).toMatchObject({ status: 'accepted' })
-}
-const reopen = (): void => {
-  follower.close()
-  open()
-}
-
-beforeEach(async () => {
-  home = await mkdtemp(path.join(tmpdir(), 'poe2-follow-'))
-  data = path.join(home, 'data')
-  await mkdir(data)
-  await mkdir(path.join(home, 'Builds'))
-  file = path.join(home, 'Builds', 'Minha Lich.xml')
-  open()
-  // That there is no build yet is told too, before or after the first import: it is no writing.
-  await follower.get()
-  writes = 0
-})
-afterEach(async () => {
-  follower.close()
-  await follower.get()
-  await rm(home, { recursive: true, force: true })
-})
+import path from 'node:path'
+import {
+  PACE,
+  SUPPORT,
+  RING_SWAP,
+  RUNE,
+  level,
+  home,
+  data,
+  file,
+  store,
+  desk,
+  follower,
+  told,
+  writes,
+  open,
+  bring,
+  firstLook,
+  pause,
+  levelNow,
+  until,
+  news,
+  trouble,
+  accept,
+  reopen,
+  stopMidway
+} from './follower-bench.test-support'
 
 describe('the file is saved', () => {
   it('has the new build ready, and changes nothing before it is taken', async () => {
@@ -158,6 +47,17 @@ describe('the file is saved', () => {
     expect((await follower.get()).news).toBeNull()
   })
 
+  it('goes on in the same build, and the list has no other', async () => {
+    await bring()
+    const before = await store.getCurrent()
+    for (const at of [43, 44]) {
+      await writeFile(file, level(at))
+      expect(await follower.take((await news()).id)).toBe('done')
+    }
+    expect((await store.getCurrent())?.source).toEqual(before!.source)
+    expect((await store.listKept()).map((one) => one.level)).toEqual([44])
+  })
+
   it('never says where the file is', async () => {
     await bring()
     await writeFile(file, level(43))
@@ -168,7 +68,7 @@ describe('the file is saved', () => {
 
   it('makes one change of many savings in a row', async () => {
     await bring()
-    told = []
+    told.length = 0
     for (const value of [43, 44, 45, 46, 47]) {
       await writeFile(file, level(value))
       await pause(15)
@@ -272,7 +172,7 @@ describe('the file is not there or not good', () => {
     follower.close()
     open({ ...PACE, gone: 3000 })
     await bring()
-    told = []
+    told.length = 0
     await writeFile(`${file}.tmp`, level(43))
     await rm(file)
     await pause(50)
@@ -556,14 +456,14 @@ describe('what is followed', () => {
     await firstLook()
     let goOn = (): void => {}
     const reading = new Promise<void>((isReading) => {
-      midway = () => {
+      stopMidway(() => {
         isReading()
         return new Promise((resolve) => (goOn = resolve))
-      }
+      })
     })
     await writeFile(file, level(43))
     await reading
-    midway = async () => {}
+    stopMidway(async () => {})
     await store.clear()
     goOn()
     await until((state) => state.file === null)
@@ -579,7 +479,7 @@ describe('what is followed', () => {
       await Promise.all([store.clear(), turned])
       await follower.get()
       const kept = JSON.parse(await readFile(path.join(data, POE2_FOLLOW_FILE), 'utf8'))
-      expect(kept).toEqual({ on, followed: null, left: null })
+      expect(kept).toEqual({ on, followed: null, left: null, rested: null })
       expect(await store.getCurrent()).toBeNull()
     }
   })

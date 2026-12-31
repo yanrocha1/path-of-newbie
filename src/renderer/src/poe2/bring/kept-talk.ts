@@ -52,6 +52,10 @@ const toKeep = (talk: Talk): KeptTalk => ({
   levelOf: talk.levelOf,
   unseen: talk.unseen,
   tray: talk.tray.map(({ id }) => id),
+  said: talk.said,
+  picked: talk.picked,
+  listed: talk.listed,
+  before: talk.before,
   groups: talk.groups.map((group) => group.map(({ id }) => id)),
   draft: talk.draft.map(partToKeep),
   changed: talk.changed && { ...talk.changed, draft: talk.changed.draft.map(partToKeep) },
@@ -111,7 +115,7 @@ function partsAgain(kept: readonly KeptPart[], { all }: Files): readonly DraftPa
   return here.map(({ facts, one }) => ({ ...facts, ...named.get(one.id), ...one }))
 }
 
-const OF_GROUPS: ReadonlySet<Wait> = new Set<Wait>(['group', 'same', 'target'])
+const OF_GROUPS: ReadonlySet<Wait> = new Set<Wait>(['group', 'target'])
 const OF_DRAFT: ReadonlySet<Wait> = new Set<Wait>(['order', 'either', 'swaps'])
 
 function talkAgain(kept: KeptTalk | null, files: Files): Talk | null {

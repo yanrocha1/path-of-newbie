@@ -26,7 +26,7 @@ export type PlanAhead = {
 }
 
 /** The first step to the nearest named point, through what is missing. */
-function nearestNamed(
+export function nearestNamed(
   tree: Poe2CompactTree,
   has: ReadonlySet<number>,
   missing: ReadonlySet<number>

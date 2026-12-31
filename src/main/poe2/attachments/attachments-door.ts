@@ -2,6 +2,7 @@ import type { ReadBuild } from '../build/build-files'
 import { FileRefused } from '../game-files/folder-jail'
 import type { FileAnswer } from '../game-files/game-files'
 import type { AttachmentDesk } from './attachment-desk'
+import type { AttachedPhase } from './given-files'
 
 // What each AI's door asks of the files the person attached. Without the holder nothing is read.
 
@@ -38,6 +39,14 @@ export const attachedBuild = async (
   written: string
 ): Promise<{ name: string; read: () => Promise<ReadBuild> } | null> =>
   desk?.build(sessionId, written) ?? null
+
+export const attachedPhase = async (
+  sessionId: string,
+  written: string
+): Promise<AttachedPhase | null> => desk?.phase(sessionId, written) ?? null
+
+export const attachedPhases = async (sessionId: string): Promise<readonly AttachedPhase[]> =>
+  desk?.phases(sessionId) ?? []
 
 export const mayOpenAttachment = async (sessionId: string, file: string): Promise<boolean> =>
   desk?.mayOpen(sessionId, file) ?? false

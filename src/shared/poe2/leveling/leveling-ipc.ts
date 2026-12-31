@@ -4,6 +4,8 @@ export const POE2_LEVELING_CHANNELS = {
   get: 'poe2-leveling:get',
   mark: 'poe2-leveling:mark',
   choose: 'poe2-leveling:choose',
+  tookAll: 'poe2-leveling:took-all',
+  useOwn: 'poe2-leveling:use-own',
   readCampaign: 'poe2-leveling:read-campaign',
   sayCampaign: 'poe2-leveling:say-campaign',
   /** Main to window: the plan is another one now. */
@@ -30,6 +32,10 @@ export type Poe2LevelingApi = {
   mark: (step: string, done: boolean) => Promise<boolean>
   /** Says which option of a bonus the person took, and marks it. Null takes only the option away. */
   choose: (step: string, option: string | null) => Promise<boolean>
+  /** Whether the person took all the bonuses up to their level: asked once. */
+  tookAll: (all: boolean) => Promise<boolean>
+  /** True puts what the AI wrote aside and shows the app's own; false brings it back whole. */
+  useOwn: (own: boolean) => Promise<boolean>
   readCampaign: () => Promise<CampaignNow>
   /** On the disk before it answers. False when the screens are of another one now. A null `whose` is
    *  the one answer an older version had for every character, and it goes over nothing. */

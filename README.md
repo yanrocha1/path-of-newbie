@@ -19,7 +19,7 @@
   <a href="#help-out">Help out</a>
 </h3>
 
-Path of Newbie is a free Windows app for people who enjoy Path of Exile 2 and get lost in it. Bring the build you follow. The app tells you which passive point to take next, what to do in the campaign, and whether the item you just picked up is any good for you.
+Path of Newbie is a free Windows app for people who enjoy Path of Exile 2 and get lost in it. Bring the build you follow: drop the files of the guide, or paste a link or a code. The app tells you which passive point to take next, what to do in the campaign, and whether the item you just picked up is any good for you.
 
 It works without any AI. If you want one, pick a bot and give it a name. It waits in the bar on the left, and one click opens the conversation beside your build.
 
@@ -32,7 +32,7 @@ It works without any AI. If you want one, pick a bot and give it a name. It wait
 | Part                | What you get                                                                                                                                                                                                                                         |
 | ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Playing**         | Your next passive point, the gear you wear with its numbers, and how much is left to finish the build. Press a weapon set and the map goes to its points. In the endgame, how your last map went.                                                    |
-| **Leveling**        | The campaign step by step: what to pick up, when to change gear and gems. No spoilers until you ask for them.                                                                                                                                        |
+| **Leveling**        | The campaign step by step, made by the app from the build you brought: the next step, the gems of each act and when to change gear. No spoilers until you ask for them.                                                                              |
 | **Build**           | What you wear and the goal, laid out like the inventory in the game, for both weapon sets. Your numbers, from the Path of Building engine, show as soon as you open the app. Your attributes are an estimate until you type the ones the game shows. |
 | **Tree**            | The path of the build, with each weapon set in its own color and shape, and a list of every named point still to come. One click puts it in the tree planner inside the game, and the app keeps it up to date.                                       |
 | **Item copy**       | Press Ctrl+C on an item in the game. A card tells you if it beats what you wear, even if it is another type of weapon, and what people ask for it.                                                                                                   |
@@ -48,8 +48,8 @@ The app speaks English and Portuguese. Names of items, gems and points stay in t
 <table>
   <tr>
     <td width="50%" valign="top">
-      <img src="docs/path-of-newbie/visual/readme/leveling.webp" alt="The Leveling tab, with the road of the campaign and the next step"><br>
-      <b>Leveling</b><br>One step at a time, with places hidden until you ask.
+      <img src="docs/path-of-newbie/visual/readme/leveling.webp" alt="The Leveling tab, with the road of the campaign, the next gem to swap and the gems of the act"><br>
+      <b>Leveling</b><br>The next step and the gems of the act, straight from your build. Places stay hidden until you ask.
     </td>
     <td width="50%" valign="top">
       <img src="docs/path-of-newbie/visual/readme/build.webp" alt="The Build tab, with the gear you wear laid out like the inventory in the game, and what the build asks for in the chosen slot"><br>
@@ -67,6 +67,16 @@ The app speaks English and Portuguese. Names of items, gems and points stay in t
     </td>
   </tr>
 </table>
+
+### Bringing your build
+
+![The Build tab with four phases of a made-up guide in level order, the one that is missing, and the guide open beside](docs/path-of-newbie/visual/readme/bring.webp)
+
+No AI needed. Open the guide on Maxroll, press **Build File Export** in each phase, and drop the `.build` files in the app, all at once. It puts them in level order and makes one build of them. If it is not sure where a phase begins, it asks you. It shows when some levels have no phase, and if you also drop the guide's page saved with Ctrl+S, it says which phases of the guide are missing.
+
+A Path of Building file, code or link works too. The builds you already had stay in your list.
+
+The **Leveling** tab comes out of that build by itself. The more phases you bring, the more it has to tell. If you use an AI, you can ask it to complete the rest.
 
 ### The card over the game
 
@@ -87,7 +97,7 @@ Inside the app, the same card has **Adjust the search**: tick the lines of the i
 
 1. [Download the installer](https://github.com/yanrocha1/path-of-newbie-instalador/releases/latest/download/PathOfNewbie-Setup.exe) (about 220 MB, no account needed) and open it.
 2. If Windows shows a blue screen, press **More info**, then **Run anyway**. The app is new and has no paid signature yet.
-3. Say if you want an AI, make your bot if you do, and bring your build.
+3. Say if you want an AI, make your bot if you do, and bring your build: the files of the guide, a link or a code.
 
 It needs 64-bit Windows 10 or 11. This is a test version, so expect bugs. The bug button inside the app sends us a report, and you read all of it before it goes.
 
@@ -154,7 +164,7 @@ This is a non-commercial fan project. It is not affiliated with or endorsed by G
 
 <br>
 
-O Path of Newbie é um app grátis de Windows para quem gosta de Path of Exile 2 e se perde nele. Você traz a sua build e ele diz qual é o próximo ponto da árvore, o que fazer na campanha e se o item que você copiou serve. Os pontos que você pega no jogo, na árvore e no Atlas, se marcam sozinhos, e um clique leva a build para o planejador da árvore dentro do jogo. Os nomes ficam no idioma do seu jogo e a explicação sai em português. Funciona sem IA nenhuma; ela é um extra.
+O Path of Newbie é um app grátis de Windows para quem gosta de Path of Exile 2 e se perde nele. Você traz a sua build, soltando os arquivos do guia todos de uma vez, e ele diz qual é o próximo ponto da árvore, o que fazer na campanha e se o item que você copiou serve. O leveling sai da build sozinho. Os pontos que você pega no jogo, na árvore e no Atlas, se marcam sozinhos, e um clique leva a build para o planejador da árvore dentro do jogo. Os nomes ficam no idioma do seu jogo e a explicação sai em português. Funciona sem IA nenhuma; ela é um extra.
 
 - **[Baixar para Windows](https://github.com/yanrocha1/path-of-newbie-instalador/releases/latest/download/PathOfNewbie-Setup.exe)**
 - **Rodar o código:** [Como começar](docs/path-of-newbie/COMECAR.md)

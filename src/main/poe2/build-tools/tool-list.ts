@@ -193,7 +193,7 @@ export const BUILD_TOOL_DEFINITIONS: readonly BuildToolDefinition[] = [
   {
     name: 'use_build',
     description:
-      'Puts another build in use, from this conversation, which goes on with it. The app reads and checks the file itself. Use it whenever the player asks to use, switch to or bring a build. Depending on their access, the app shows a card with one button or changes it at once; the answer says which. For a change of the build in use you worked out, use offer_build.',
+      'Puts another build in use, from this conversation, which goes on with it. The app reads and checks the file itself. Use it whenever the player asks to use, switch to or bring a build. The .build files of the phases of one guide become one build in one call: never one call for each. Depending on their access, the app shows a card with one button or changes it at once; the answer says which. For a change of the build in use you worked out, use offer_build.',
     inputSchema: object(
       {
         build: text(
@@ -201,6 +201,15 @@ export const BUILD_TOOL_DEFINITIONS: readonly BuildToolDefinition[] = [
         ),
         name: text(
           'A short name for it, in the language of the player. Leave it out to keep its own.'
+        ),
+        others: {
+          type: 'array',
+          description:
+            'Only for a .build file that is one phase of a guide: the other files of the same build, attached or of the PC. Leave it out to join those attached in the same message, and the attached ones of the same guide. Send an empty list to use that file alone.',
+          items: text('One file, named as in "build".')
+        },
+        pick: text(
+          'Which file goes in use, of two versions or endings of the same moment. Only when the player said which.'
         )
       },
       ['build']

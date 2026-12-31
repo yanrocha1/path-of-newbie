@@ -18,6 +18,7 @@ import { KeptMade } from './kept-made'
 import { KeptShelf } from './kept-shelf'
 import { WriteTurns } from './write-turns'
 import { PathShelf } from '../paths/path-shelf'
+import { whatIsThere } from './same-content'
 import { originalOf, type OriginalStore } from './original-store'
 import type { PartFile } from './part-files'
 
@@ -150,25 +151,25 @@ export class Poe2BuildStore {
     return this.shelf.cards.has(id) ? this.shelf.read(id) : null
   }
 
-  /** Beside the others, or in the place of its own older version. Never in the place of another. */
-  async save({ build: brought, xml, files }: ReadBuild, by: Bringing = {}): Promise<Poe2Build> {
-    let build = brought
+  /** Beside the others, or as the one with the very same content. Never in the place of another. */
+  async save(came: ReadBuild, by: Bringing = {}): Promise<Poe2Build> {
+    let { build } = came
     let used = ''
     try {
       await this.shelf.open()
       await this.turns.next(async () => {
-        const there = {
-          known: await this.shelf.known(),
-          list: this.shelf.list,
-          ids: [...this.shelf.cards.keys()]
-        }
-        const place = placeOf(brought, there, by)
+        const there = await whatIsThere(came, this, by)
+        const place = placeOf(came.build, there, by)
         const { id } = place
-        build = place.build
+        const fresh = { ...came, build: place.build }
+        const next = there.same?.stays ?? fresh
+        build = next.build
         used = id
-        await (place.isNew
-          ? writeBuild(this.shelf.folderOf(id), { build, xml, files })
-          : this.paths.writeOriginal(id, { build, xml, files }, { keepsSwaps: true }))
+        if (place.isNew) {
+          await writeBuild(this.shelf.folderOf(id), fresh)
+        } else if (next === fresh) {
+          await this.paths.writeOriginal(id, fresh, { keepsSwaps: true })
+        }
         const list = broughtAs(this.shelf.using(id, { ...place.entry, path: '' }), id, by)
         try {
           await by.prepare?.(id, build, this.shelf.folderOf(id))
@@ -179,7 +180,7 @@ export class Poe2BuildStore {
           }
           throw error
         }
-        this.hold(id, { build, xml, files })
+        this.hold(id, next)
       })
     } catch (error) {
       throw isPoe2BuildError(error)
@@ -301,13 +302,13 @@ export class Poe2BuildStore {
     return this.save(await this.reader.file(filePath))
   }
 
-  /** `from`: the site and the page whose own button gave the file. */
+  /** `site` and `guide`: the site and the page whose own button gave the file. */
   async importText(
     text: string,
     fileName: string,
-    from: { readonly site?: string; readonly guide?: string } = {}
+    { guide, ...by }: Pick<Bringing, 'site' | 'into'> & { readonly guide?: string } = {}
   ): Promise<Poe2Build> {
-    return this.save(await this.reader.text(text, fileName, from.guide), { site: from.site })
+    return this.save(await this.reader.text(text, fileName, guide), by)
   }
 
   /** Several files of a guide as one build: in the place of a kept one, or beside the others. Those in

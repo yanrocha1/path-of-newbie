@@ -1,6 +1,6 @@
 import type { CopiedItemCard, CopiedResult } from '../../../../shared/poe2/copied-item'
 import type { GlanceView } from '../../../../shared/poe2/windows/glance'
-import { Drawing, Reasons } from '../copied-item/CopiedItem'
+import { Drawing, isLongName, Reasons } from '../copied-item/CopiedItem'
 import {
   copiedNotes,
   leadOf,
@@ -163,7 +163,11 @@ function Over({ card, texts }: { card: CopiedItemCard; texts: Poe2Texts }): Reac
       <Engraving />
       <header>
         <Drawing head={card.head} about={card.about} />
-        <span className="copied-name" data-rarity={card.head.rarity}>
+        <span
+          className="copied-name"
+          data-rarity={card.head.rarity}
+          data-long={isLongName(name) || undefined}
+        >
           <b>{name ?? t('copiedUnnamed')}</b>
           {base ? <small>{base}</small> : null}
           {share ? <small>{share.short}</small> : null}

@@ -7,6 +7,7 @@ import {
   type ChosenPart,
   type JoinRequest,
   type KeptFiles,
+  type LeftOut,
   type Poe2Build,
   type Poe2KeptPart
 } from '../../../shared/poe2/build'
@@ -16,7 +17,14 @@ import type { SavedBuild } from './build-files'
 import type { Poe2BuildStore } from './build-store'
 import { buildsInZip, isZipFile } from './build-zip'
 import { madeOfText } from './attributes-again'
-import { aloneAs, factsOfText, partFilesIn, type PartFile, type PartText } from './part-files'
+import {
+  aloneAs,
+  factsOfText,
+  oneLine,
+  partFilesIn,
+  type PartFile,
+  type PartText
+} from './part-files'
 import { folderOfBuild } from './kept-list'
 import type { PlannerGameData } from './planner-game-data'
 import { plannerTextOf } from './planner-recover'
@@ -66,39 +74,67 @@ export class PartsDesk {
 
   /** Files the person dropped or picked, beside those that came by a site's button. */
   async keep(
-    files: readonly { readonly fileName: string; readonly bytes: Uint8Array }[]
+    files: readonly {
+      readonly fileName: string
+      readonly bytes: Uint8Array
+      readonly made?: number
+    }[]
   ): Promise<KeptFiles> {
-    const ids = new Set<string>()
-    let refused = 0
-    for (const { fileName, bytes } of files) {
+    const ids = new Map<string, string>()
+    const out: LeftOut[] = []
+    const leave = (fileName: string, error: unknown): void => {
+      if (!isPoe2BuildError(error)) {
+        throw error
+      }
+      out.push({
+        name: oneLine(fileName),
+        why: error.code === 'too-large' ? 'too-large' : 'broken'
+      })
+    }
+    const texts = new Set<string>()
+    for (const { fileName, bytes, made } of files) {
+      if (!isZipFile(fileName) && !isPlannerFile(fileName)) {
+        out.push({ name: oneLine(fileName), why: 'not-build' })
+        continue
+      }
       try {
         const inside = isZipFile(fileName)
           ? buildsInZip(bytes)
-          : isPlannerFile(fileName)
-            ? { files: [{ fileName, text: Buffer.from(bytes).toString('utf8') }], left: 0 }
-            : { files: [], left: 1 }
-        refused += inside.left
+          : { files: [{ fileName, text: Buffer.from(bytes).toString('utf8') }], left: 0 }
+        if (inside.left > 0) {
+          out.push({ name: oneLine(fileName), why: 'zip' })
+        }
         for (const one of inside.files) {
-          await this.deps.brought.add({ ...one, site: '', guide: '' }).then(
-            (id) => ids.add(id),
-            (error: unknown) => {
-              if (!isPoe2BuildError(error)) {
-                throw error
-              }
-              refused += 1
-            }
-          )
+          if (texts.has(one.text)) {
+            out.push({ name: oneLine(one.fileName), why: 'again' })
+            continue
+          }
+          try {
+            const id = await this.deps.brought.add({
+              ...one,
+              site: '',
+              guide: '',
+              ...(made !== undefined && { made })
+            })
+            ids.set(id, one.fileName)
+            texts.add(one.text)
+          } catch (error) {
+            leave(one.fileName, error)
+          }
         }
       } catch (error) {
-        if (!isPoe2BuildError(error)) {
-          throw error
-        }
-        refused += 1
+        leave(fileName, error)
       }
     }
     // The same file twice is one, and the oldest leave when there are too many.
     const still = new Set((await this.deps.brought.list()).map(({ id }) => id))
-    return { ids: [...ids].filter((id) => still.has(id)), refused }
+    for (const [id, fileName] of ids) {
+      if (!still.has(id)) {
+        ids.delete(id)
+        out.push({ name: oneLine(fileName), why: 'many' })
+      }
+    }
+    return { ids: [...ids.keys()], out }
   }
 
   /** The files a kept build was made of. One saved before they were kept has its own again: the file
@@ -187,8 +223,9 @@ export class PartsDesk {
       const kept = there.get(id)
       const came = kept ? null : await brought.read(id)
       site ||= came?.site ?? ''
-      const { fileName, guide, text } = (kept ?? came)!
-      chosen.push({ id, fileName, guide, text, level, by, used })
+      const { fileName, guide, text, made } = (kept ?? came)!
+      const file: PartFile = { id, fileName, guide, text, level, by, used }
+      chosen.push(made === undefined ? file : { ...file, made })
     }
     if (!partFilesIn(chosen)) {
       throw new Poe2BuildError('bad-file', 'the phases are not whole')

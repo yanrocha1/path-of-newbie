@@ -102,6 +102,8 @@ export type Story = {
   /** Which part of the app is over the tabs. */
   over?: 'settings' | 'first-use'
   language?: Poe2Language
+  /** How big the person has the letters of the conversation. */
+  textSize?: 'normal' | 'larger'
   character?: 'build' | 'example' | 'none'
   /** Following the game is there to be turned on. */
   canFollow?: boolean
@@ -160,6 +162,7 @@ export function prepare(story: Story): void {
   const {
     language = 'pt',
     character = 'build',
+    textSize = 'normal',
     card = CARD,
     copiedOn = true,
     level,
@@ -214,6 +217,7 @@ export function prepare(story: Story): void {
   })
   usePoe2Preferences.setState({
     language,
+    textSize,
     setupDone: story.over !== 'first-use',
     // Its own pages show it.
     readyToPlaySeen: true,

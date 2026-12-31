@@ -1,7 +1,7 @@
-import type { ItemSlot } from '../../../../shared/poe2/highlight-targets'
 import {
   clueOf,
   ENDGAME_ACT,
+  type GemWarnings,
   type LevelingActId,
   type LevelingGain,
   type LevelingPiece,
@@ -16,26 +16,9 @@ import type { TextKey } from '../i18n/texts'
 import { useText } from '../i18n/use-text'
 import { usePoe2Preferences } from '../preferences/preferences-store'
 import { useLeveling } from './leveling-store'
+import { heldName, neededOf, placeOf } from './piece-words'
 import { useShownPlaces } from './shown-places'
 import { shortBonus, shortOption } from './short-names'
-
-const SLOT_NAMES = {
-  weapon: 'slotWeapon1',
-  offhand: 'slotWeapon2',
-  helmet: 'slotHelmet',
-  body: 'slotBody',
-  gloves: 'slotGloves',
-  boots: 'slotBoots',
-  belt: 'slotBelt',
-  amulet: 'slotAmulet',
-  ring1: 'slotRing1',
-  ring2: 'slotRing2',
-  lifeFlask: 'slotFlask1',
-  manaFlask: 'slotFlask2',
-  charm1: 'slotCharm1',
-  charm2: 'slotCharm2',
-  charm3: 'slotCharm3'
-} as const satisfies Record<ItemSlot, TextKey>
 
 /** Their short name leaves out what they are of. */
 const SHORTENED: ReadonlySet<LevelingGain> = new Set(['fire', 'cold', 'lightning', 'points'])
@@ -115,11 +98,17 @@ function nameOf(
     case 'support':
       return words.name('gems', step.gem)
     case 'piece':
-      return step.unique ? words.name('uniques', step.unique) : t(SLOT_NAMES[step.slot])
+      return step.swaps
+        ? t('levelSwap')
+        : step.unique
+          ? words.name('uniques', step.unique)
+          : placeOf(step, t)
     case 'points':
       return step.take > 0
         ? t(step.take === 1 ? 'levelPointOne' : 'levelPoints', { n: step.take })
-        : t(step.back === 1 ? 'levelBackOne' : 'levelBack', { n: step.back })
+        : step.back > 0 || !step.moves
+          ? t(step.back === 1 ? 'levelBackOne' : 'levelBack', { n: step.back })
+          : t(step.moves === 1 ? 'levelMovesOne' : 'levelMoves', { n: step.moves })
     case 'flask':
       return t('levelFlask')
   }
@@ -136,18 +125,50 @@ export function useLevelingWords(inList = false): LevelingWords {
   const words = useGameWords()
   const text = (one: LevelingText): string => one[language]
   const gem = (english: string): string => words.name('gems', english)
+  const calledIn = ({ unique, base }: Pick<LevelingPiece, 'unique' | 'base'>): string =>
+    unique
+      ? words.name('uniques', unique)
+      : base
+        ? words.name('bases', base)
+        : t('levelOtherWeapon')
   const piece = (step: LevelingPiece): string =>
-    step.unique
-      ? words.name('uniques', step.unique)
-      : step.base
-        ? words.name('bases', step.base)
-        : t(SLOT_NAMES[step.slot])
+    step.swaps
+      ? t('levelSwap')
+      : step.unique
+        ? words.name('uniques', step.unique)
+        : step.base
+          ? words.name('bases', step.base)
+          : (heldName(step, t, words) ?? placeOf(step, t))
+
+  const pointName = ({ id, name }: { id: number; name: string }): string => words.point(id, name)
 
   const withSupports = ({ act, gem: name }: LevelingStep & { kind: 'gem' }): readonly string[] => {
     const skill = plan?.acts.find(({ id }) => id === act)?.skills.find((one) => one.gem === name)
     return skill && skill.supports.length > 0
       ? [t('levelWith', { names: skill.supports.map((one) => gem(one.gem)).join(', ') })]
       : []
+  }
+  /** What it takes for the gem to work, before all else that is said of it. */
+  const warningsOf = (step: GemWarnings & { kind: string }): readonly string[] => {
+    const { needs, spirit } = step
+    // A support is cut as any other: only its skill is of the ascendancy.
+    const given = step.kind === 'gem' ? step.given : undefined
+    return [
+      ...(given ? [t('levelFromAscension', { n: given.upTo / 2 })] : []),
+      ...(needs ? [neededOf(needs, t, words)] : []),
+      ...(spirit
+        ? [
+            t(
+              spirit.isOpen
+                ? 'levelSpiritOpen'
+                : spirit.ofPieces
+                  ? 'levelSpiritPieces'
+                  : 'levelSpirit',
+              { asks: spirit.asks, has: spirit.has }
+            )
+          ]
+        : [])
+    ]
   }
   const spoiler = (step: LevelingStep): LevelingSpoiler | null =>
     (step.kind === 'bonus' || step.kind === 'ascendancy') &&
@@ -172,6 +193,7 @@ export function useLevelingWords(inList = false): LevelingWords {
       case 'gem':
       case 'support':
         return [
+          ...warningsOf(step),
           ...(step.kind === 'support' && !inList
             ? [t('levelSupportOf', { name: gem(step.skill) })]
             : []),
@@ -182,17 +204,32 @@ export function useLevelingWords(inList = false): LevelingWords {
             : [])
         ]
       case 'piece':
+        if (step.swaps) {
+          return [t('levelSwapHow', { first: calledIn(step), second: calledIn(step.swaps) })]
+        }
         return [
-          ...(step.unique || (inList && step.base) ? [t(SLOT_NAMES[step.slot])] : []),
+          ...(step.unique || (inList && (step.base || step.held)) ? [placeOf(step, t)] : []),
+          ...(!inList && !step.unique && !step.base ? [heldName(step, t, words) ?? ''] : []),
           ...(step.base && (step.unique || !inList) ? [words.name('bases', step.base)] : []),
           ...(step.lookFor.length > 0
             ? [t('levelLookFor', { names: step.lookFor.map(text).join(', ') })]
             : [])
         ]
       case 'points':
-        return step.take > 0 && step.back > 0
-          ? [t(step.back === 1 ? 'levelBackOne' : 'levelBack', { n: step.back })]
-          : []
+        return [
+          ...(step.isMaybe ? [t('levelPointMaybe')] : []),
+          ...(step.take > 0 && step.back > 0
+            ? [t(step.back === 1 ? 'levelBackOne' : 'levelBack', { n: step.back })]
+            : []),
+          ...(step.moves && step.take + step.back > 0
+            ? [t(step.moves === 1 ? 'levelMovesTooOne' : 'levelMovesToo', { n: step.moves })]
+            : step.moves
+              ? [t('levelMovesHow')]
+              : []),
+          ...(step.toward
+            ? [t('levelToward', { names: step.toward.map(pointName).join(', ') })]
+            : [])
+        ]
       case 'flask':
         return [
           `${words.name('bases', `${step.name} Life Flask`)}, ${words.name('bases', `${step.name} Mana Flask`)}`

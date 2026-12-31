@@ -1,0 +1,84 @@
+import { CAMPAIGN } from './campaign-table'
+
+const WITH_POINTS = CAMPAIGN.rewards
+  .flatMap(({ id, level, gives }) =>
+    gives.points ? [{ id, level: level ?? Infinity, points: gives.points }] : []
+  )
+  .toSorted((a, b) => a.level - b.level)
+const summed = (some: typeof WITH_POINTS): number => some.reduce((sum, one) => sum + one.points, 0)
+
+/** What is known of each bonus of the campaign, by their ids in the table. In neither: nobody knows. */
+export type BonusesKnown = {
+  readonly told: ReadonlySet<string>
+  readonly absent: ReadonlySet<string>
+}
+
+/** The fewest points of the campaign that explain those spent beyond the levels: a bonus gives all of its
+ *  points at once. */
+function provenOf(unsaid: typeof WITH_POINTS, beyond: number): number {
+  let proven = 0
+  for (const { points } of unsaid) {
+    if (proven >= beyond) {
+      break
+    }
+    proven += points
+  }
+  return proven
+}
+
+/** What the person has to spend. Points spent say how many bonuses were taken, and never which ones. */
+export function purseOf({ told, absent }: BonusesKnown, level: number | null, spent: number) {
+  const base = (level ?? 1) - 1 + summed(WITH_POINTS.filter(({ id }) => told.has(id)))
+  const unsaid = WITH_POINTS.filter(({ id }) => !told.has(id) && !absent.has(id))
+  const isDue = (one: { readonly level: number }): boolean => one.level <= (level ?? 0)
+  const missing = WITH_POINTS.filter((one) => absent.has(one.id) && isDue(one))
+  const sure = base + (level === null ? 0 : provenOf(unsaid, spent - base))
+  return {
+    /** Surely by now; for a level to come, with all the table gives until then. */
+    by: (when: number): number =>
+      when > (level ?? 0)
+        ? Math.max(
+            sure + when - (level ?? 0),
+            when - 1 + summed(WITH_POINTS.filter((one) => told.has(one.id) || one.level <= when))
+          )
+        : sure,
+    /** The most they may have, if they took each bonus nobody knows of. */
+    most: Math.max(sure, base + summed(unsaid.filter(isDue))),
+    /** With the bonuses that surely lack. */
+    whole: sure + summed(missing),
+    lacking: missing[0]?.id
+  }
+}
+
+/** The bonuses still to take, for sure. A log that lacks a line is known by the points: more of them spent
+ *  than the bonuses it shows can give, each of them once in both sets of weapons. */
+export function absentFor(
+  { told, absent }: BonusesKnown,
+  level: number | null,
+  spent: number
+): ReadonlySet<string> {
+  const most = summed(WITH_POINTS.filter(({ id }) => !absent.has(id) || told.has(id)))
+  return level !== null && spent > level - 1 + 2 * most ? new Set() : absent
+}
+
+/** Whether there is surely a point to spend, by how many the tree shows. `unsaid`: points of the bonuses
+ *  nobody knows of. */
+export function hasSpare(level: number, told: number, spent: number, unsaid = 0): boolean {
+  const beyond = spent - (level - 1) - told
+  return beyond < 0 || (beyond % 2 === 1 && beyond < unsaid)
+}
+
+/** Whether the points spent prove that each bonus up to the level was taken, though nobody marked them. */
+export function areProven(known: BonusesKnown, level: number | null, spent: number): boolean {
+  const { told, absent } = known
+  const due = WITH_POINTS.filter(
+    (one) => one.level <= (level ?? 0) && !told.has(one.id) && !absent.has(one.id)
+  )
+  const base = (level ?? 1) - 1 + summed(WITH_POINTS.filter(({ id }) => told.has(id)))
+  return provenOf(due, spent - base) === summed(due)
+}
+
+export const givesPoints = (id: string): boolean => WITH_POINTS.some((one) => one.id === id)
+
+export const pointsUnsaid = ({ told, absent }: BonusesKnown): number =>
+  summed(WITH_POINTS.filter(({ id }) => !told.has(id) && !absent.has(id)))

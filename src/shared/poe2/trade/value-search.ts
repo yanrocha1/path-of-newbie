@@ -92,8 +92,8 @@ export type ValueSearch = {
   readonly rare?: RareSearch
   /** It has the three things that make a wand. */
   readonly isTrio?: true
-  /** In the place of the wider one when nobody sells a wand with the three: those without one of them only say
-   *  from where it goes up. */
+  /** In the place of the wider one for a wand with the three, as those without one of them count too. With less
+   *  than two that have the three, they only say from where it goes up. */
   readonly anyWand?: TradeQuery
   /** For what sets it apart, asked by the app itself. */
   readonly own?: OwnSearch

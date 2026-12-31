@@ -19,6 +19,8 @@ export type PointClues = {
   /** By bonus: when they last went where it is and where they are since then, or that somebody nobody
    *  can name went there. */
   readonly been?: Readonly<Record<string, { readonly at: string; readonly isLost?: boolean }>>
+  /** Where they are for the first time, with nothing done yet that anybody can know of. */
+  readonly going?: readonly string[]
   /** When the points spent last went down against the levels. */
   readonly fell?: string
 }
@@ -52,9 +54,13 @@ function provenOf(unsaid: typeof WITH_POINTS, beyond: number): number {
 const LEVELS_LATE = 4
 
 /** During the campaign each bonus nobody told of may be a new point twice: at its level, and for who does
- *  it late. */
-const chancesBy = (unsaid: typeof WITH_POINTS, level: number): readonly number[] =>
-  level < ENDGAME_LEVEL
+ *  it late. Where the game shows when they go to each place, only that brings a new one. */
+const chancesBy = (
+  unsaid: typeof WITH_POINTS,
+  level: number,
+  { been }: PointClues
+): readonly number[] =>
+  been === undefined && level < ENDGAME_LEVEL
     ? [
         unsaid.reduce(
           (sum, one) => sum + Number(one.level <= level) + Number(one.level + LEVELS_LATE <= level),
@@ -73,6 +79,11 @@ export function purseOf(
   const base = (level ?? 1) - 1 + summed(WITH_POINTS.filter(({ id }) => told.has(id)))
   const unsaid = WITH_POINTS.filter(({ id }) => !told.has(id) && !absent.has(id))
   const isDue = (one: { readonly level: number }): boolean => one.level <= (level ?? 0)
+  // Some do it before the level of the table.
+  const mayHave = unsaid.filter(
+    (one) =>
+      (isDue(one) || clues.been?.[one.id] !== undefined) && clues.going?.includes(one.id) !== true
+  )
   const missing = WITH_POINTS.filter((one) => absent.has(one.id) && isDue(one))
   const sure = base + (level === null ? 0 : provenOf(unsaid, spent - base))
   return {
@@ -85,12 +96,12 @@ export function purseOf(
           )
         : sure,
     /** The most they may have, if they took each bonus nobody knows of. */
-    most: Math.max(sure, base + summed(unsaid.filter(isDue))),
+    most: Math.max(sure, base + summed(mayHave)),
     /** What the points spent and the marks say of the bonuses: the same while nothing new is known. */
     knows: [
       base - (level ?? 1) + 1,
       spent - (level ?? 1) + 1,
-      ...chancesBy(unsaid, level ?? 1),
+      ...chancesBy(unsaid, level ?? 1, clues),
       ...cluesIn(unsaid, clues)
     ].join('-'),
     /** With the bonuses that surely lack. */

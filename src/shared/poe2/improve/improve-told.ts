@@ -74,6 +74,7 @@ export function improveDetails(state: ImproveState, mayTellPerson: boolean): str
   const told = {
     steps,
     ...(about.unknownDamage ? { damageCannotBeCalculated: true } : {}),
+    ...(mayTellPerson && state.levelNow !== undefined ? { foundAtAnotherLevel: true } : {}),
     ...(state.stopped ? { stoppedByThePlayer: true } : {})
   }
   return [

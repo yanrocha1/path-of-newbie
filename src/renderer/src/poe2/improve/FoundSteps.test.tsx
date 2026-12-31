@@ -1,0 +1,47 @@
+// @vitest-environment happy-dom
+import { cleanup, render, screen } from '@testing-library/react'
+import { beforeEach, expect, it, vi } from 'vitest'
+import type { ImproveState } from '../../../../shared/poe2/improve'
+import { updatePreferences } from '../preferences/preferences-store'
+import { FoundSteps } from './FoundSteps'
+
+vi.mock('../atlas/ask-ai', () => ({ useAiCanAnswer: () => false }))
+
+const READY: ImproveState = {
+  status: 'ready',
+  stopped: false,
+  steps: [{ kind: 'point', point: 7, to: null }],
+  about: {
+    of: 'person',
+    lent: false,
+    level: 57,
+    unknownDamage: null,
+    skill: '',
+    unsure: [],
+    lacks: false,
+    missed: false
+  }
+}
+
+beforeEach(() => {
+  cleanup()
+  window.api = {
+    fs: { writeFile: async () => {} },
+    app: {},
+    poe2Engine: { getTreeData: async () => null }
+  } as never
+  updatePreferences({ language: 'pt', setupDone: true, character: 'build' })
+})
+
+it('a list of another level says so and asks to look again, also when it found nothing', () => {
+  const { rerender } = render(<FoundSteps state={READY} menu={null} />)
+  expect(screen.queryByText(/Lista de antes/)).toBeNull()
+
+  rerender(<FoundSteps state={{ ...READY, levelNow: 59 }} menu={null} />)
+  screen.getByText('Lista de antes: é do nível 57, e você está no 59.')
+  expect(screen.getAllByRole('button', { name: 'Procurar de novo' })).toHaveLength(1)
+
+  rerender(<FoundSteps state={{ ...READY, steps: [], levelNow: 59 }} menu={null} />)
+  expect(screen.queryByText('Está tudo certo')).toBeNull()
+  screen.getByText('Lista de antes: é do nível 57, e você está no 59.')
+})

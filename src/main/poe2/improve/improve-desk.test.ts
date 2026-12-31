@@ -306,6 +306,52 @@ it('keeps the answer until the pieces or the build change, and not for a step ta
   expect((await desk.get()).status).not.toBe('ready')
 })
 
+it('a level later the steps say they are of before, and their searches go by the level of now', async () => {
+  open(NOTHING_FREE)
+  who = { level: 57, findings: [COLD], wishes: { 'Ring 1': [COLD_RING] } }
+  const first = await answer()
+  expect(first.levelNow).toBeUndefined()
+  const LEVEL = 'buy.search.filters.req_filters.filters.lvl.max'
+  expect(first.steps[0]).toHaveProperty(LEVEL, 57)
+
+  who = { ...who, level: 59 }
+  const later = await desk.get()
+  expect(later).toMatchObject({ status: 'ready', levelNow: 59, about: { level: 57 } })
+  expect(later.status === 'ready' && later.steps[0]).toHaveProperty(LEVEL, 59)
+
+  who = { ...who, level: 57 }
+  expect(await desk.get()).toEqual(first)
+})
+
+it('a level in the middle of the search does not end it, and the steps say it at once', async () => {
+  let isSearching = false
+  open({
+    search: (_wanted, given) => {
+      isSearching = true
+      return new Promise((_resolve, reject) => {
+        given.addEventListener('abort', () => reject(new Error('stopped')))
+      })
+    }
+  })
+  who = { level: 57, findings: [COLD] }
+  await desk.start()
+  await vi.waitFor(() => expect(isSearching).toBe(true))
+  who = { ...who, level: 59 }
+  desk.look()
+  await vi.waitFor(() => expect(news.at(-1)).toMatchObject({ status: 'working', levelNow: 59 }))
+  expect(await desk.stop()).toMatchObject({ status: 'ready', stopped: true, levelNow: 59 })
+})
+
+it('with another character the steps go away, and come back with the one they are of', async () => {
+  open(NOTHING_FREE)
+  who = { findings: [COLD] }
+  const first = await answer()
+  who = { ...who, change: { who: 'other' } }
+  expect(await desk.get()).toEqual({ status: 'none' })
+  who = { findings: [COLD] }
+  expect(await desk.get()).toEqual(first)
+})
+
 it('tells the AI of the pieces worn only with leave, and never a name the file made up', async () => {
   open(NOTHING_FREE)
   who = {

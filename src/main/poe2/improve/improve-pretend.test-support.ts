@@ -97,6 +97,7 @@ export function pretendImproveEngine(read: () => PretendCharacter): ImproveEngin
       } = read()
       return {
         key: 'pieces',
+        who: 'one',
         of: 'person',
         lent: false,
         saidLevel: level,

@@ -98,6 +98,10 @@ export type ImproveAbout = {
   readonly missed: boolean
 }
 
+/** The level they are at, when the steps were found at another, and maybe for another stage. Missing
+ *  while these are of now. */
+type LevelNow = number | null
+
 export type ImproveState =
   | { readonly status: 'none' }
   /** The build or the pieces are others since then. */
@@ -110,6 +114,7 @@ export type ImproveState =
       readonly since: number
       readonly steps: readonly ImproveStep[]
       readonly about: ImproveAbout | null
+      readonly levelNow?: LevelNow
     }
   | {
       readonly status: 'ready'
@@ -117,6 +122,7 @@ export type ImproveState =
       readonly stopped: boolean
       readonly steps: readonly ImproveStep[]
       readonly about: ImproveAbout
+      readonly levelNow?: LevelNow
     }
 
 export type Poe2ImproveApi = {

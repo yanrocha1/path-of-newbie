@@ -22,6 +22,9 @@ export const enFound: Record<keyof typeof ptFound, string> = {
   foundMissed: 'The app could not measure a part of it.',
   foundChanged: 'The build changed',
   foundChangedText: 'The steps were from before. Look again.',
+  foundOld: 'An older list: it is for level {was}, and you are at {now}.',
+  foundOldAny: 'An older list: your level changed.',
+  foundOldTitle: 'Your level changed',
   foundFailed: 'The app could not measure',
   foundUnsure: 'You may lack {what}. Check it in the game.',
   foundNoDamage:

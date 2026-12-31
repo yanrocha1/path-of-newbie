@@ -27,6 +27,8 @@ import { levelOfPieces, levelOfSteps, spentIn } from './ready-for'
 export type ImproveSubject = {
   /** Changes with the pieces they wear. */
   readonly key: string
+  /** Which of their characters it is of; null when the game does not tell, or of the build alone. */
+  readonly who: string | null
   readonly of: 'person' | 'build'
   readonly lent: boolean
   readonly level: number
@@ -65,6 +67,8 @@ export type ImproveEngine = {
 }
 
 export type PersonToImprove = {
+  /** Which of their characters; null when the game does not tell. */
+  readonly character: string | null
   readonly own: OwnForCopied
   readonly point: PointToTake | null
 }
@@ -123,6 +127,7 @@ export function improveEngine(
       const level = own.level ?? build.character.level
       return {
         key: JSON.stringify(own.pieces.map(({ slot, text }) => [slot, text])),
+        who: found?.character ?? null,
         of: has ? 'person' : 'build',
         lent: has?.own.lent === true,
         level,

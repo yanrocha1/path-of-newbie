@@ -88,7 +88,7 @@ export function registerPoe2Leveling(
       : refused()
   )
   handle(POE2_LEVELING_CHANNELS.tookAll, async (all) =>
-    typeof all === 'boolean' ? withoutPlaces(() => desk.tookAll(all)) : refused()
+    all === null || typeof all === 'boolean' ? withoutPlaces(() => desk.tookAll(all)) : refused()
   )
   handle(POE2_LEVELING_CHANNELS.useOwn, async (own) =>
     typeof own === 'boolean' ? withoutPlaces(() => desk.useOwn(own)) : refused()

@@ -54,6 +54,7 @@ export function useWithRoad(view: PlayingView | null): PlayingView | null {
   const step =
     plan && (isToBegin || (isKnown && !hasPointToSpend(view, plan))) ? stepWithoutPoint(plan) : null
   const note = step && words.note(step)
+  const spare = plan && stepOf(plan, plan.spare ?? null)
   const packed =
     step &&
     JSON.stringify({
@@ -61,6 +62,7 @@ export function useWithRoad(view: PlayingView | null): PlayingView | null {
       eyebrow: `${words.act(step.act)} · ${t('levelNext')}`,
       name: words.step(step).name,
       note: note?.text ?? null,
+      spare: spare ? t('levelSpare', { name: words.step(spare).name }) : null,
       hides: note?.hides === true,
       did: t(DID[step.kind])
     } satisfies PlayingRoad)

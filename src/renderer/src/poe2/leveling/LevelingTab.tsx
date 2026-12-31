@@ -107,6 +107,7 @@ function Way({ plan }: { plan: LevelingPlan }): React.JSX.Element {
       : t(act?.state === 'done' ? 'levelBehind' : 'levelAhead')
   // Nothing now is not all done: more comes with the levels, or nobody knows of it.
   const [all, done] = emberOf(t(hasMore(plan) ? 'levelNothingNow' : 'levelAllDone'))
+  const spare = stepOf(plan, plan.spare ?? null)
   const beside = (
     <>
       {isLooking || isAway ? (
@@ -123,6 +124,15 @@ function Way({ plan }: { plan: LevelingPlan }): React.JSX.Element {
       ) : (
         <PlanActions plan={plan} />
       )}
+      {spare && spare !== step ? (
+        <Button
+          kind="word"
+          className="lv-spare"
+          onClick={() => setLook({ act: spare.act, step: spare.id })}
+        >
+          {t('levelSpare', { name: words.step(spare).name })}
+        </Button>
+      ) : null}
       <LeftBehind
         steps={left}
         words={words}

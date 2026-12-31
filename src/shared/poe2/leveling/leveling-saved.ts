@@ -19,6 +19,8 @@ export type LevelingMarks = {
   readonly points?: Readonly<Record<string, number>>
   /** Whether they took all the bonuses was asked, and they answered. */
   readonly asked?: true
+  /** What their yes marked, and at which level, to be taken back in one click. */
+  readonly all?: { readonly level: number; readonly steps: readonly string[] }
 }
 
 /** What the AI wrote for one path of a build. A part it did not write stays as the guide has it. */
@@ -122,8 +124,29 @@ export function withAllTaken(marks: LevelingMarks, level: number, all: boolean):
   const due = CAMPAIGN.rewards.filter(
     (one) => one.level !== null && one.level + LEVELS_AFTER <= level
   )
-  const taken = all ? due.map(({ id }) => [bonusStep(id), true] as const) : []
-  return { ...marks, steps: { ...Object.fromEntries(taken), ...marks.steps }, asked: true }
+  const steps = all
+    ? due.map(({ id }) => bonusStep(id)).filter((step) => marks.steps[step] === undefined)
+    : []
+  const taken = Object.fromEntries(steps.map((step) => [step, true]))
+  return {
+    ...marks,
+    steps: { ...taken, ...marks.steps },
+    asked: true,
+    ...(steps.length > 0 && { all: { level, steps } })
+  }
+}
+
+/** The yes taken back: what it marked is not known again, but for what the person said since then. */
+export function withoutAllTaken({ all, asked, ...marks }: LevelingMarks): LevelingMarks {
+  if (!all) {
+    return { ...marks, ...(asked && { asked }) }
+  }
+  const isOfYes = (step: string): boolean =>
+    all.steps.includes(step) && marks.steps[step] === true && marks.options[step] === undefined
+  return {
+    ...marks,
+    steps: Object.fromEntries(Object.entries(marks.steps).filter(([step]) => !isOfYes(step)))
+  }
 }
 
 /** One of the bonuses that let one choose. */
@@ -139,7 +162,8 @@ const isOption = (step: string, option: unknown): boolean =>
 
 /** Field by field; null when it is not one of ours. */
 export function marksIn(raw: unknown): LevelingMarks | null {
-  const { version, steps, options, points, asked } = looseIn(raw)
+  const { version, steps, options, points, asked, all } = looseIn(raw)
+  const yes = { level: levelIn(looseIn(all).level), steps: listIn(looseIn(all).steps) }
   const counts = optionsIn(points).filter(
     (one): one is [string, number] => isStepId(one[0]) && countIn(one[1]) > 0
   )
@@ -155,7 +179,8 @@ export function marksIn(raw: unknown): LevelingMarks | null {
           optionsIn(options).filter((one): one is [string, string] => isOption(one[0], one[1]))
         ),
         ...(counts.length > 0 && { points: Object.fromEntries(counts) }),
-        ...(asked === true && { asked })
+        ...(asked === true && { asked }),
+        ...(yes.level !== null && { all: { level: yes.level, steps: yes.steps.filter(isStepId) } })
       }
     : null
 }

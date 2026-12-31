@@ -1,3 +1,4 @@
+import { ENDGAME_LEVEL } from './act-levels'
 import type { LevelingActId, LevelingStep } from './leveling-types'
 
 /** Past these levels, what a level asked was done or was skipped: it no longer holds the way. */
@@ -31,7 +32,7 @@ type Known = {
   readonly waiting: ReadonlySet<string>
   /** The game shows it is still to do. */
   readonly sure: ReadonlySet<string>
-  /** Only if a point is left. */
+  /** Only if a point is left: said beside the next step, and never as it. */
   readonly maybe: ReadonlySet<string>
   /** By a step whose points the person does not have: the bonus that gives them. */
   readonly giving: ReadonlyMap<string, string>
@@ -47,7 +48,11 @@ export function nextOf(
 ): string | null {
   const { now, level, change, possible, waiting, sure, maybe, giving } = known
   const isReached = (step: LevelingStep): boolean =>
-    level === null || (step.level ?? 0) <= level || step.kind === 'ascendancy'
+    level === null ||
+    (step.kind === 'ascendancy'
+      ? // The act of a log that lacks lines says nothing of what they can enter.
+        (step.level ?? ENDGAME_LEVEL) <= level + LEVELS_TO_DO_IT
+      : (step.level ?? 0) <= level)
   const canDo = (step: LevelingStep): boolean =>
     step.state === 'later' &&
     !isLeftOut(step) &&
@@ -67,8 +72,7 @@ export function nextOf(
       ({ id }) => sure.has(id)
     ) ??
     behind.find(({ kind }) => kind === 'bonus' || kind === 'ascendancy') ??
-    doable.find(({ act }) => act > now) ??
-    steps.find(({ id }) => maybe.has(id))
+    doable.find(({ act }) => act > now)
   // Nobody spends what they do not have: first the bonus that gives it.
   return wanted ? (giving.get(wanted.id) ?? wanted.id) : null
 }

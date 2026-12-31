@@ -1,4 +1,5 @@
 import type { Poe2KeptBuild } from '../../../../shared/poe2/build'
+import { cutAtWord } from '../../../../shared/poe2/cut-at-word'
 import type { Poe2Texts } from '../i18n/use-text'
 
 const DAY_MS = 24 * 60 * 60 * 1000
@@ -18,7 +19,7 @@ export function usedText({ t, day }: Pick<Poe2Texts, 't' | 'day'>, at: number): 
 export const keptName = (
   { t }: Pick<Poe2Texts, 't'>,
   { name, label }: Pick<Poe2KeptBuild, 'name' | 'label'>
-): string => label || name.slice(0, NAME_LENGTH) || t('yourBuild')
+): string => label || cutAtWord(name, NAME_LENGTH, '…') || t('yourBuild')
 
 /** Which guide it came from; null when nothing says it. */
 export const originText = (

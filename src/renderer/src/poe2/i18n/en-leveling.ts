@@ -52,6 +52,10 @@ export const enLeveling: Record<keyof typeof ptLeveling, string> = {
   levelAskNo: 'No',
   levelTookAll: 'Got them all',
   levelNothingNow: 'Nothing for now',
+  levelSpare: 'Only if you have a point left: {name}',
+  levelSaidAll: 'Every bonus so far is marked',
+  levelNewPiece: 'New piece: {place}',
+  levelAuthorSays: 'The guide says: “{text}”',
   levelPointMaybe: 'Only if you have a point left',
   levelSpiritOpen:
     'Short on Spirit: asks {asks}, the campaign gave {has}. The rest has to come from the pieces',

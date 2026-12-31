@@ -265,6 +265,7 @@ export function makePlan(parts: PlanParts): LevelingPlan {
     isAbsent
   }
   const next = nextOf(known)
+  const spare = all.find(({ id, state }) => can.maybe.has(id) && state === 'later')
   const beside = nextOf(known, (step) => step.kind === 'points' && step.back === 0)
 
   return {
@@ -281,8 +282,10 @@ export function makePlan(parts: PlanParts): LevelingPlan {
     level: person.level,
     next,
     ...(beside !== next && { beside }),
+    ...(spare && { spare: spare.id }),
     unsaid: pointsUnsaid(bonuses),
     ...(asksOfAll(marks, person, bonuses) && { asks: true }),
+    ...(marks.all && marks.all.level === person.level && { saidAll: true }),
     left: behind.map(({ id }) => id),
     earned: earnedOf(all, marks, where.over.is)
   }

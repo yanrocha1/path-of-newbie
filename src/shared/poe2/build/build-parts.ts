@@ -1,3 +1,4 @@
+import { cutAtWord } from '../cut-at-word'
 import { CAMPAIGN } from '../leveling/campaign-table'
 import { levelForPoints } from '../live/level-points'
 import type { Poe2BuildSource } from './build-types'
@@ -179,20 +180,19 @@ export function withOwnNames<T extends Pick<PartFacts, 'name' | 'file'>>(
   return parts.map((part) => (isShared(part) && part.file ? { ...part, name: part.file } : part))
 }
 
+export const LONGEST_TITLE = 60
 const SMALL_WORD = /^(?:of|the|and|with|in|for|de|d[ao]s?|e|com|para)$/i
 
 /** The name in the address of a guide, as "Minion Lich"; empty when it has none. */
 export function titleOfGuide(guide: string): string {
   const last = guide.split('/').slice(1).at(-1) ?? ''
   const words = last.split(/[-_]+/).filter((word) => !/^(?:build|guide|poe2?|\d+)?$/i.test(word))
-  return /^[a-z]+(?: [a-z]+)*$/i.test(words.join(' '))
-    ? words
-        .map((word, at) =>
-          at > 0 && SMALL_WORD.test(word) ? word : word.charAt(0).toUpperCase() + word.slice(1)
-        )
-        .join(' ')
-        .slice(0, 60)
-    : ''
+  const title = words
+    .map((word, at) =>
+      at > 0 && SMALL_WORD.test(word) ? word : word.charAt(0).toUpperCase() + word.slice(1)
+    )
+    .join(' ')
+  return /^[a-z]+(?: [a-z]+)*$/i.test(title) ? cutAtWord(title, LONGEST_TITLE) : ''
 }
 
 type Said = { level: number; by: PartLevelFrom; isSure: boolean }

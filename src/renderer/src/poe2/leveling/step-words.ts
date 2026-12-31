@@ -8,8 +8,10 @@ import {
   type LevelingSpoiler,
   type LevelingStep,
   type LevelingText,
-  type StepClue
+  type StepClue,
+  withoutCampaignNames
 } from '../../../../shared/poe2/leveling'
+import { cutAtWord } from '../../../../shared/poe2/cut-at-word'
 import type { GameWords } from '../../../../shared/poe2/game-language'
 import { useGameWords } from '../game-tip/use-game-words'
 import type { TextKey } from '../i18n/texts'
@@ -22,6 +24,9 @@ import { shortBonus, shortOption } from './short-names'
 
 /** Their short name leaves out what they are of. */
 const SHORTENED: ReadonlySet<LevelingGain> = new Set(['fire', 'cold', 'lightning', 'points'])
+
+/** The beginning of what an author wrote of a piece: enough to know which one. */
+const LONGEST_SAID = 80
 
 const signed = (n: number): string => (n > 0 ? `+${n}` : String(n))
 
@@ -83,6 +88,10 @@ export type LevelingWords = {
   readonly spoiler: (step: LevelingStep) => LevelingSpoiler | null
 }
 
+/** Its place, and that another piece goes there where the author only described it. */
+const newOr = (step: LevelingPiece, t: ReturnType<typeof useText>['t']): string =>
+  step.said ? t('levelNewPiece', { place: placeOf(step, t) }) : placeOf(step, t)
+
 function nameOf(
   step: LevelingStep,
   t: ReturnType<typeof useText>['t'],
@@ -102,7 +111,7 @@ function nameOf(
         ? t('levelSwap')
         : step.unique
           ? words.name('uniques', step.unique)
-          : placeOf(step, t)
+          : newOr(step, t)
     case 'points':
       return step.take > 0
         ? t(step.take === 1 ? 'levelPointOne' : 'levelPoints', { n: step.take })
@@ -138,7 +147,7 @@ export function useLevelingWords(inList = false): LevelingWords {
         ? words.name('uniques', step.unique)
         : step.base
           ? words.name('bases', step.base)
-          : (heldName(step, t, words) ?? placeOf(step, t))
+          : (heldName(step, t, words) ?? newOr(step, t))
 
   const pointName = ({ id, name }: { id: number; name: string }): string => words.point(id, name)
 
@@ -179,6 +188,11 @@ export function useLevelingWords(inList = false): LevelingWords {
     (step.kind === 'bonus' || step.kind === 'ascendancy') &&
     Boolean(step.spoiler?.area || step.spoiler?.target || step.spoiler?.how)
 
+  const saidOf = (said: string): string => {
+    const line = said.replaceAll(/\s+/g, ' ').trim()
+    return cutAtWord(spoilers ? line : withoutCampaignNames(line), LONGEST_SAID, '…')
+  }
+
   const moreOf = (step: LevelingStep): readonly string[] => {
     switch (step.kind) {
       case 'bonus':
@@ -210,8 +224,10 @@ export function useLevelingWords(inList = false): LevelingWords {
         return [
           ...(step.unique || (inList && (step.base || step.held)) ? [placeOf(step, t)] : []),
           ...(!inList && !step.unique && !step.base ? [heldName(step, t, words) ?? ''] : []),
+          ...(step.said ? [t('levelAuthorSays', { text: saidOf(step.said) })] : []),
           ...(step.base && (step.unique || !inList) ? [words.name('bases', step.base)] : []),
-          ...(step.lookFor.length > 0
+          // The author's own words already tell them.
+          ...(step.lookFor.length > 0 && !step.said
             ? [t('levelLookFor', { names: step.lookFor.map(text).join(', ') })]
             : [])
         ]

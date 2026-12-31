@@ -121,7 +121,10 @@ it.each(WALKS)(
               said: null,
               person: { ...NOBODY, level, taken: held, ...told }
             })
-            const next = plan.acts.flatMap((act) => act.steps).find(({ id }) => id === plan.next)
+            // With nothing else to do, the line beside is what they read.
+            const next = plan.acts
+              .flatMap((act) => act.steps)
+              .find(({ id }) => id === (plan.next ?? plan.spare))
             const tell = (what: string): void => {
               wrong.push(`${who}, ${order}, ${level}: ${what} ${JSON.stringify(next)}`)
             }
@@ -140,7 +143,9 @@ it.each(WALKS)(
               break
             }
             if (!next) {
-              if (back + take > 0 && held.size > refused) {
+              // Past the campaign nobody is told of a point that only may be there.
+              const isTold = log === 'whole' || level < 65 || back > 0
+              if (isTold && back + take > 0 && held.size > refused) {
                 tell(`forgets to give back ${back} and take ${take}, and says`)
               }
               break

@@ -1,3 +1,4 @@
+import { cutAtWord } from '../cut-at-word'
 import { summaryKey } from './build-summary'
 import type { Poe2Build } from './build-types'
 
@@ -52,7 +53,7 @@ export function buildOwner(build: Owned): BuildOwner {
       ...(source.kind === 'link' ? [`link ${source.url}`] : []),
       `same ${summaryKey(JSON.stringify([character, sets, notes]))}`
     ].map((mark) => `${key}|${mark}`),
-    label: [className, later, file].filter(Boolean).join(' · ').slice(0, LABEL_LENGTH),
+    label: cutAtWord([className, later, file].filter(Boolean).join(' · '), LABEL_LENGTH),
     level,
     isNamed: file !== ''
   }

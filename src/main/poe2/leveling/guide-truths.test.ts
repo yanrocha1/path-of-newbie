@@ -535,12 +535,10 @@ it('asks for the bonus that gives the points, and never for points the person do
   const none = { ...NO_MARKS, steps: others }
   const skipped = { ...withPoints(61), absent: new Set(CAMPAIGN.rewards.map(({ id }) => id)) }
   expect(nextOf(planOf(build, 62, none, skipped))?.id).toBe('bonus/a1-pontos-1')
-  // With nobody to say it, no bonus is asked for, and no point is said to be there.
-  expect(nextOf(planOf(build, 62, none, withPoints(61)))).toMatchObject({
-    kind: 'points',
-    take: 1,
-    isMaybe: true
-  })
+  // With nobody to say it, no bonus is asked for, and the point is only said beside the next step.
+  const unsaid = planOf(build, 62, none, withPoints(61))
+  expect(unsaid.next).toBeNull()
+  expect(stepIn(unsaid, unsaid.spare!)).toMatchObject({ kind: 'points', take: 1, isMaybe: true })
 })
 
 it('asks for more points in a later level after the person marked those of an earlier one', () => {

@@ -104,9 +104,8 @@ export function createAdjustedValue(desk: {
         return 'no-lines'
       }
       const told = worth && 'search' in worth ? worth.search : null
-      const query = [told, withoutRefused(own.of, refused)?.query].find(
-        (one) => one && answerOf(one)
-      )
+      // Never the list of another search than the one that is told: better none.
+      const query = told ?? withoutRefused(own.of, refused)?.query
       const answer = query && answerOf(query)
       const adjustable = answer && (await adjustableOf(text, outside, missed, query))
       if (!adjustable) {

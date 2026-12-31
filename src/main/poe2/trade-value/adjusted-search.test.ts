@@ -337,6 +337,40 @@ describe('what is for sale in the search of the value', () => {
     expect(came).not.toHaveProperty('worth')
   })
 
+  it('is never of another search than the one that is told', async () => {
+    const desk = open()
+    const other = ITEMS.waystone.replace(
+      /(\d+)% increased/,
+      (_, more: string) => `${+more + 1}% increased`
+    )
+    expect(other).not.toBe(ITEMS.waystone)
+    site.replies.search = found(0)
+    const none = await copy(desk, ITEMS.waystone)
+    expect(none?.is).toBe('none')
+    site.replies.search = found(4, 12)
+    site.replies.fetch = read(...[5, 5.2, 5.5, 5.6].map((one) => ad(one, 'exalted')))
+    const { signal } = new AbortController()
+    await desk.closer(ITEMS.waystone, none as never, signal)
+    clock += 25 * 60_000
+    site.replies.search = found(0)
+    const worth = await copy(desk, other)
+    expect(worth).toMatchObject({ is: 'range', total: 12 })
+    expect(await desk.forSaleOf(other, worth)).toMatchObject({ total: 12 })
+    clock += 6 * 60_000
+    expect(await desk.forSaleOf(other, worth)).toBeNull()
+  })
+
+  it('without a price that can be compared, is of the search that did find some', async () => {
+    let asked = 0
+    site.replies.search = () => ((asked += 1) === 1 ? found(0) : found(3, 3))
+    site.replies.fetch = read(...[1, 2, 3].map((one) => ad(one, 'a-coin-nobody-knows')))
+    const desk = open()
+    const worth = await copy(desk, RING)
+    expect(searches()).toHaveLength(2)
+    expect(worth).toMatchObject({ is: 'no-price', search: searches()[1] })
+    expect(await desk.forSaleOf(RING, worth)).toMatchObject({ total: 3 })
+  })
+
   it('is not known without that search, nor of what has no lines', async () => {
     expect(await open().forSaleOf(RING, undefined)).toBeNull()
     expect(await open().forSaleOf(UNWORN_ITEMS.currency.en, undefined)).toBe('no-lines')

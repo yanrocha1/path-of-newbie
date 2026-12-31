@@ -114,9 +114,12 @@ export function createTradeValueDesk(
         ? rangeFound(of, first, outside.inExalted, about())
         : null
     if (!range) {
-      return first.total + (second?.total ?? 0) === 0
-        ? nothing(of)
-        : keep(keyOf(of), { is: 'no-price', search: of.query }, keepMs(of))
+      if (first.total + (second?.total ?? 0) === 0) {
+        return nothing(of)
+      }
+      // The one that did find them.
+      const search = first.total === 0 && next ? next.query : of.query
+      return keep(keyOf(of), { is: 'no-price', search }, keepMs(of))
     }
     const isOnlyOne = next?.how === 'own' && second?.total === 0
     const lacks = whyUnsure(of, range, outside.inExalted, isOnlyOne)

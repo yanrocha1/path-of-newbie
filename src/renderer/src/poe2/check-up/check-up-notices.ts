@@ -10,8 +10,8 @@ import {
   type UncountedRewards
 } from '../../../../shared/poe2/build/campaign-rewards'
 import type { ItemSlot } from '../../../../shared/poe2/highlight-targets'
-import type { TextKey } from '../i18n/use-text'
 import { spiritOver } from '../live/spirit-words'
+import { OF_ELEMENT } from '../swap/number-looks'
 import type { CheckNotice, CheckTarget, CheckWords } from './check-notice'
 import { askingPiece, ATTRIBUTES, CHARMS, isJewel, placeOf } from './check-places'
 
@@ -80,7 +80,6 @@ export function checkNotices(
     const maybe = surely.length === 0
     const low = maybe ? below : surely
     const elements = low.map(({ element }) => element)
-    const name = (key: TextKey): string => t(key).toLowerCase()
     const list = low
       .map(({ element, now, cap }) =>
         t('checkResistanceOne', { what: t(element), now: n(now), cap: n(cap) })
@@ -119,7 +118,7 @@ export function checkNotices(
         basis: low.every(({ basis }) => basis === 'unsure') ? 'unsure' : 'missing',
         title:
           low.length === 1
-            ? capital(t('checkResistanceBelow', { what: name(low[0]!.element) }))
+            ? capital(t('checkResistanceBelow', { what: t(OF_ELEMENT[low[0]!.element]) }))
             : t('checkResistancesBelow'),
         text: t('checkResistanceBelowText', { list }),
         question: inIt(t('checkResistanceBelowAsk', { list }))
@@ -130,7 +129,7 @@ export function checkNotices(
       basis: 'missing',
       title:
         low.length === 1
-          ? capital(t('checkResistance', { what: name(low[0]!.element) }))
+          ? capital(t('checkResistance', { what: t(OF_ELEMENT[low[0]!.element]) }))
           : t('checkResistances'),
       text: t('checkResistanceText', { list }),
       question: t('checkResistanceAsk', { list })

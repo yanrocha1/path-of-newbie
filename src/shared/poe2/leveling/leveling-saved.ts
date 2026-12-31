@@ -1,6 +1,7 @@
 import { ITEM_SLOTS } from '../highlight-targets'
 import { CAMPAIGN } from './campaign-table'
 import type { ActGem, ActPiece, ActPoints, ActSkill, BuildAct } from './guide-acts'
+import { LOOK_FOR } from './look-for'
 import {
   LEVELING_ACTS,
   type LevelingActId,
@@ -103,6 +104,10 @@ function wordsIn(raw: unknown): LevelingText | null {
   const [a, b] = [textIn(pt), textIn(en)]
   return a !== null && b !== null ? { pt: a, en: b } : null
 }
+
+/** Kept from when our words were others: the list has the ones of today. */
+const knownWords = (words: LevelingText | null): LevelingText | null =>
+  LOOK_FOR.find(({ en }) => en === words?.en) ?? words
 
 export const isStepId = (value: unknown): value is string =>
   typeof value === 'string' && value.length > 0 && value.length <= LONGEST_ID
@@ -223,7 +228,7 @@ const piecesIn = (raw: unknown): readonly ActPiece[] =>
             slot,
             unique: textIn(unique),
             base: textIn(base),
-            lookFor: listIn(lookFor).flatMap((words) => wordsIn(words) ?? []),
+            lookFor: listIn(lookFor).flatMap((words) => knownWords(wordsIn(words)) ?? []),
             level: levelIn(level),
             why: wordsIn(why)
           }

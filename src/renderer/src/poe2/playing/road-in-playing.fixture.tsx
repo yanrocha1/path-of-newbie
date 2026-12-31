@@ -49,7 +49,7 @@ const DESCRIBED: OwnStep = {
   unique: null,
   base: null,
   lookFor: [],
-  said: 'Capacete com vida e Spirit, de preferência com resistência a gelo e a caos até o Ato 5'
+  said: 'Capacete com vida e Spirit, de preferência com resistência a dano de frio e de caos até o Ato 5'
 }
 const withSpare = (plan: LevelingPlan): LevelingPlan => {
   const points = plan.acts.flatMap(({ steps }) => steps).filter(({ kind }) => kind === 'points')

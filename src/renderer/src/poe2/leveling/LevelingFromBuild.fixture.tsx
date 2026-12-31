@@ -76,7 +76,7 @@ function uncertain(plan: LevelingPlan): LevelingPlan {
   const piece = all.find(({ kind, state }) => kind === 'piece' && state === 'later')
   const point = all.find(({ kind, state }) => kind === 'points' && state === 'later')
   const said =
-    'Capacete com vida e Spirit, de preferência com resistência a gelo e a caos até o Ato 5'
+    'Capacete com vida e Spirit, de preferência com resistência a dano de frio e de caos até o Ato 5'
   return {
     ...plan,
     next: piece?.id ?? null,

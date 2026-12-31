@@ -31,13 +31,13 @@ export function useAmounts(): readonly AmountProps[] {
     { name: 'Spirit', value: '60', of: '100', symbol: 'spirit' },
     { name: say('Fogo', 'Fire'), value: '58%', symbol: 'fire', note: missing(17) },
     {
-      name: say('Gelo', 'Cold'),
+      name: say('Frio', 'Cold'),
       value: '75%',
       symbol: 'cold',
       note: say('no limite', 'at the limit'),
       full: true
     },
-    { name: say('Raio', 'Lightning'), value: '66%', symbol: 'lightning', note: missing(9) },
+    { name: say('Elétrico', 'Lightning'), value: '66%', symbol: 'lightning', note: missing(9) },
     { name: say('Caos', 'Chaos'), value: '19%', symbol: 'chaos', note: missing(56) }
   ]
 }

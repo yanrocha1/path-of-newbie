@@ -35,7 +35,7 @@ const keys = (...of: Parameters<typeof ownWeakPoints> extends [unknown, ...infer
 it('says at most two weak points, the resistances first', () => {
   const points = ownWeakPoints(texts, own('start', [-8, 30, 0, -12], 300), 30, aim)
   expect(points.map(({ title, why }) => `${title} | ${why}`)).toEqual([
-    'Resistência a fogo abaixo de zero | Fogo -8% de 75%',
+    'Resistência a dano de fogo abaixo de zero | Fogo -8% de 75%',
     'Vida baixa para o nível 30 | Você tem 300, a build tem 600'
   ])
 })

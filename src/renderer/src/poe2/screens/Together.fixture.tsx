@@ -32,7 +32,10 @@ const OWN = {
   pt: { notes: ['Lembre que eu não uso arma de duas mãos.'], asks: ['Explique em uma frase.'] },
   en: { notes: ['Remember that I never use two-handed weapons.'], asks: ['One sentence, please.'] }
 }
-const NEXT = { pt: 'E a resistência a gelo, está boa?', en: 'And is my cold resistance fine?' }
+const NEXT = {
+  pt: 'E a resistência a dano de frio, está boa?',
+  en: 'And is my cold resistance fine?'
+}
 const BUY = {
   pt: ['Tenho 1 divine. Acha um anel melhor?', 'Este tem a vida que falta no seu.'],
   en: ['I have 1 divine. Find me a better ring?', 'This one has the life yours lacks.']

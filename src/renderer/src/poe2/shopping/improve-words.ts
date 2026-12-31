@@ -4,7 +4,7 @@ import type { ItemKind } from '../../../../shared/poe2/build/item-kinds'
 import type { ItemSlot, StatId } from '../../../../shared/poe2/highlight-targets'
 import type { Poe2Texts, TextKey } from '../i18n/texts'
 import { readLine, type Read } from '../screens/compare-lines'
-import { NUMBER_LOOKS } from '../swap/number-looks'
+import { NUMBER_LOOKS, OF_ELEMENT } from '../swap/number-looks'
 
 type Texts = Pick<Poe2Texts, 't' | 'n'>
 
@@ -46,31 +46,13 @@ export function swapTitle(key: TextKey, piece: string, { t }: Pick<Texts, 't'>):
   return [t(key, { piece: '' }).trim(), piece]
 }
 
-type Resisted = 'fire' | 'cold' | 'lightning' | 'chaos'
-/** One name for each damage, the one the lines of a piece have: alone, and after "dano". */
-export const ELEMENT = {
-  fire: 'improveFire',
-  cold: 'improveCold',
-  lightning: 'improveLightning',
-  chaos: 'improveChaos'
-} as const satisfies Record<Resisted, TextKey>
-export const OF_ELEMENT = {
-  fire: 'improveOfFire',
-  cold: 'improveOfCold',
-  lightning: 'improveOfLightning',
-  chaos: 'improveOfChaos'
-} as const satisfies Record<Resisted, TextKey>
-export const RESISTANCE = {
-  fire: 'improveResistFire',
-  cold: 'improveResistCold',
-  lightning: 'improveResistLightning',
-  chaos: 'improveResistChaos'
-} as const satisfies Record<Resisted, TextKey>
-
 const SHORT: Partial<Record<string, TextKey>> = {
   moveSpeed: 'improveSpeed',
   shield: 'shieldShort',
-  ...ELEMENT
+  fire: 'fire',
+  cold: 'cold',
+  lightning: 'lightning',
+  chaos: 'chaos'
 }
 const LITTLE: Partial<Record<string, TextKey>> = {
   life: 'improveLittleLife',
@@ -83,7 +65,7 @@ const MENDED = {
   int: 'intelligence',
   spirit: 'swapSpirit'
 } as const satisfies Record<string, TextKey>
-const isResisted = (what: string): what is Resisted => what in ELEMENT
+const isResisted = (what: string): what is keyof typeof OF_ELEMENT => what in OF_ELEMENT
 
 export type GainWords = {
   /** What grows, over the big number. */
@@ -162,7 +144,7 @@ export function gainWords(
     what === 'moveSpeed'
       ? `${written(gain.by * 100)}%`
       : `${written(gain.by)}${isResistance ? '%' : ''}`
-  const name = t(isResisted(what) ? RESISTANCE[what] : NUMBER_LOOKS[what][0])
+  const name = t(NUMBER_LOOKS[what][0])
   const short = SHORT[what]
   return {
     name,

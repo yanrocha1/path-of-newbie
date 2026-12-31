@@ -6,7 +6,7 @@ import type { Poe2WishGain } from '../../../../shared/poe2/engine'
 import type { GameWords } from '../../../../shared/poe2/game-language'
 import type { Poe2Texts, TextKey } from '../i18n/use-text'
 import type { IconName } from '../shell/Icon'
-import { NUMBER_LOOKS } from '../swap/number-looks'
+import { NUMBER_LOOKS, OF_ELEMENT } from '../swap/number-looks'
 
 const LACKS = {
   str: ['strength', 'strength'],
@@ -84,9 +84,14 @@ export function wishWords(
     const maybe = resists[0] !== 'chaos' && rewardsMayCover(uncounted, resists[0]!, short)
     return {
       icon,
-      text: lack(t(resists[0]!).toLowerCase(), { by, missing: short, unit: '%', maybe })
+      text: lack(t(NUMBER_LOOKS[resists[0]!][0]).toLowerCase(), {
+        by,
+        missing: short,
+        unit: '%',
+        maybe
+      })
     }
   }
-  const what = list(resists.map((one) => t(one).toLowerCase()))
+  const what = list(resists.map((one) => t(OF_ELEMENT[one])))
   return { icon, text: t('wishResistance', { n: `${written(by)}%`, what }) }
 }

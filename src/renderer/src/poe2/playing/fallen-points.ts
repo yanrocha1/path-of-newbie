@@ -2,6 +2,7 @@ import type { OwnNumbers, OwnPieces, OwnSlot } from '../../../../shared/poe2/liv
 import type { CheckNotice } from '../check-up/check-notice'
 import type { Poe2Texts } from '../i18n/texts'
 import type { IconName } from '../shell/Icon'
+import { OF_ELEMENT } from '../swap/number-looks'
 
 /** What makes the character easy to kill, by the engine's numbers. */
 export type WeakPoint = Pick<CheckNotice, 'key' | 'title' | 'why'> & { readonly icon: IconName }
@@ -52,7 +53,7 @@ function resistances({ t, n }: Poe2Texts, { stats, progress }: Measured): readon
   if (!first) {
     return []
   }
-  const what = t(first.element).toLowerCase()
+  const what = t(OF_ELEMENT[first.element])
   return [
     {
       key: 'resistances',

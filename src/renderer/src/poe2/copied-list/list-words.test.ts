@@ -77,7 +77,7 @@ it('says what goes down, and "life" only when it is the life itself', () => {
   const taking = (...worse: string[]): readonly string[] =>
     both(listed({ damage: 0.2, toughness: -0.12 }, { worse: ['TotalEHP', ...worse] }))
   expect(taking('FireResist')).toEqual([
-    'Mais dano, menos resistência a fogo',
+    'Mais dano, menos resistência a dano de fogo',
     'More damage, less fire resistance'
   ])
   expect(taking('ColdResist', 'FireResist')).toEqual([
@@ -86,7 +86,7 @@ it('says what goes down, and "life" only when it is the life itself', () => {
   ])
   expect(taking('Life')).toEqual(['Mais dano, menos vida', 'More damage, less life'])
   expect(taking('FireResist', 'Life')).toEqual([
-    'Mais dano, menos vida e resistência a fogo',
+    'Mais dano, menos vida e resistência a dano de fogo',
     'More damage, less life and fire resistance'
   ])
   expect(taking('EnergyShield')[0]).toBe('Mais dano, menos escudo de energia')
@@ -97,7 +97,7 @@ it('says what goes down, and "life" only when it is the life itself', () => {
 it('says once what goes up too', () => {
   const fire = { is: 'number', what: 'fire', minion: false, before: 40, after: 70, better: true }
   const item = listed({ toughness: 0.1 }, { better: ['FireResist', 'TotalEHP'] }, [fire as never])
-  expect(both(item)).toEqual(['Mais resistência a fogo', 'More fire resistance'])
+  expect(both(item)).toEqual(['Mais resistência a dano de fogo', 'More fire resistance'])
 })
 
 it('says what would be missing with an item that solves another need', () => {

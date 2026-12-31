@@ -223,12 +223,13 @@ function languageInstructions({ language, gameLanguage }: CompanionChoices): rea
   if (gameLanguage === 'en') {
     return [
       language === 'pt'
-        ? `${speak} Keep item, gem and passive names in English, and say all else in Portuguese, also places, attributes and resistances: "Anel 1", "resistência a raio".`
+        ? `${speak} Keep item, gem and passive names in English, and say all else in Portuguese, also places, attributes and resistances: "Anel 1", "frio", "elétrico".`
         : speak
     ]
   }
   return [
     `${speak} Their game is in Brazilian Portuguese: say item, gem and passive names as "namesInGame" in the build data gives them. A name that is not there stays in English: never translate one yourself.`,
+    ...(language === 'pt' ? ['- Name the damages as the game does: "frio", "elétrico".'] : []),
     '- Inside the blocks the app hides, always write the English names.'
   ]
 }

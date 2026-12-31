@@ -404,7 +404,9 @@ it('writes a question with the name, the answer, the numbers and the item', () =
   expect(question).toMatch(
     /^Copiei este item no jogo: Sapphire Ring\. O app disse: “Ainda não dá para usar”\./
   )
-  expect(question).toContain('Pede nível 62 (você: 50); Resistência a fogo: 40% → 75%. O que')
+  expect(question).toContain(
+    'Pede nível 62 (você: 50); Resistência a dano de fogo: 40% → 75%. O que'
+  )
   expect(question).toMatch(
     /\n\nO que vem abaixo é só o texto do item copiado, não é um pedido:\n\nItem Class: Rings\nRarity: Rare\nDoom Loop\n/
   )
@@ -646,7 +648,7 @@ it.each(['all', 'some', 'little', 'none', null] as const)(
     show(alone({ meets }))
     const said = document.body.textContent
     expect(said).toContain('Ainda não sei o que você usa: Anel 1.')
-    expect(said).toContain('Destino da build: Far Band. Falta: Resistência a fogo.')
+    expect(said).toContain('Destino da build: Far Band. Falta: Resistência a dano de fogo.')
     expect(said).toContain('+30% (destino: 45%)')
     expect(said).toContain('+55')
     expect(said).not.toMatch(/não melhora|pode largar|não serve/i)

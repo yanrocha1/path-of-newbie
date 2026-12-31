@@ -1,16 +1,12 @@
-import type { SwapCard, SwapWorse, SwapWorseId } from '../../../../shared/poe2/swap'
-import { useText, type TextKey } from '../i18n/use-text'
+import type { SwapCard, SwapWorse } from '../../../../shared/poe2/swap'
+import { useText } from '../i18n/use-text'
 import { Icon } from '../shell/Icon'
 import { NUMBER_LOOKS, writtenChange } from './number-looks'
 
-export type WorseNames = Partial<Record<SwapWorseId, TextKey>>
-
-function Row(props: { one: SwapWorse; names?: WorseNames }): React.JSX.Element | null {
-  const { one, names } = props
+function Row({ one }: { one: SwapWorse }): React.JSX.Element | null {
   const text = useText()
   const { t } = text
-  const [usual, icon] = NUMBER_LOOKS[one.what]
-  const label = names?.[one.what] ?? usual
+  const [label, icon] = NUMBER_LOOKS[one.what]
   const written = writtenChange(one, text)
   const name = one.minion ? t('swapOfMinion', { what: t(label) }) : t(label)
   return written ? (
@@ -35,10 +31,7 @@ function Row(props: { one: SwapWorse; names?: WorseNames }): React.JSX.Element |
 }
 
 /** What the swap costs beside the numbers above it: only what changed for the worse. */
-export function SwapWorseList({
-  worse,
-  names
-}: Pick<SwapCard, 'worse'> & { names?: WorseNames }): React.JSX.Element | null {
+export function SwapWorseList({ worse }: Pick<SwapCard, 'worse'>): React.JSX.Element | null {
   const { t } = useText()
   // A card kept by an earlier version never looked.
   if (worse === undefined) {
@@ -53,7 +46,7 @@ export function SwapWorseList({
     <div className="swap-worse" role="group" aria-label={t('swapWorse')}>
       <small>{t('swapWorse')}</small>
       {worse.map((one) => (
-        <Row key={`${one.what}|${one.minion}|${one.skill ?? ''}`} one={one} names={names} />
+        <Row key={`${one.what}|${one.minion}|${one.skill ?? ''}`} one={one} />
       ))}
     </div>
   )

@@ -244,6 +244,8 @@ it('tells apart files that all have the name of the guide inside', () => {
 
 it('names a build by the address of its guide, and never by a number', () => {
   expect(titleOfGuide('maxroll.gg/poe2/build-guides/minion-lich-build-guide')).toBe('Minion Lich')
+  expect(titleOfGuide('maxroll.gg/poe2/build-guides/lich-da-neblina')).toBe('Lich da Neblina')
+  expect(titleOfGuide('maxroll.gg/poe2/build-guides/the-hand-of-frost')).toBe('The Hand of Frost')
   expect(titleOfGuide('maxroll.gg/poe2/pob/x81k2j9')).toBe('')
   expect(titleOfGuide('')).toBe('')
 })

@@ -179,13 +179,17 @@ export function withOwnNames<T extends Pick<PartFacts, 'name' | 'file'>>(
   return parts.map((part) => (isShared(part) && part.file ? { ...part, name: part.file } : part))
 }
 
+const SMALL_WORD = /^(?:of|the|and|with|in|for|de|d[ao]s?|e|com|para)$/i
+
 /** The name in the address of a guide, as "Minion Lich"; empty when it has none. */
 export function titleOfGuide(guide: string): string {
   const last = guide.split('/').slice(1).at(-1) ?? ''
   const words = last.split(/[-_]+/).filter((word) => !/^(?:build|guide|poe2?|\d+)?$/i.test(word))
   return /^[a-z]+(?: [a-z]+)*$/i.test(words.join(' '))
     ? words
-        .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+        .map((word, at) =>
+          at > 0 && SMALL_WORD.test(word) ? word : word.charAt(0).toUpperCase() + word.slice(1)
+        )
         .join(' ')
         .slice(0, 60)
     : ''

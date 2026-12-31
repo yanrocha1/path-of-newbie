@@ -1,3 +1,4 @@
+import type { ItemKind } from '../build/item-kinds'
 import type { ItemSlot } from '../highlight-targets'
 
 /** The six acts, and then the beginning of the endgame. */
@@ -79,23 +80,45 @@ export type LevelingAscendancy = Common & {
   readonly upTo: number
   readonly spoiler: LevelingSpoiler | null
 }
+/** What a gem asks besides its level, only where it matters. */
+export type GemWarnings = {
+  /** The ascendancy gives it: nobody cuts it, and not before these points of it. */
+  readonly given?: { readonly upTo: number; readonly points: readonly number[] }
+  /** It does not work with what the plan has in hand at its level. */
+  readonly needs?: {
+    /** The weapons it goes with, in the game's words. */
+    readonly weapons: readonly string[]
+    /** When the plan brings one, and for which set; null when it never does. */
+    readonly from: number | null
+    readonly weaponSet?: 1 | 2
+  }
+  /** With all that keeps Spirit at its level, more than there is. */
+  readonly spirit?: {
+    readonly asks: number
+    readonly has: number
+    /** Some of it is of the pieces the guide asks for, and not of the campaign. */
+    readonly ofPieces: boolean
+  }
+}
 /** Names of gems and pieces are the game's, in English, as in the build. */
-export type LevelingGem = Common & {
-  readonly kind: 'gem'
-  readonly gem: string
-  /** The gem it takes the place of. */
-  readonly instead: string | null
-}
-export type LevelingSupport = Common & {
-  readonly kind: 'support'
-  readonly gem: string
-  /** The skill it goes in. */
-  readonly skill: string
-  readonly instead: string | null
-  /** Percent of damage the swap gives, measured by the engine at that level. Missing when nobody
-   *  measured it: never to be guessed. */
-  readonly damage?: number
-}
+export type LevelingGem = Common &
+  GemWarnings & {
+    readonly kind: 'gem'
+    readonly gem: string
+    /** The gem it takes the place of. */
+    readonly instead: string | null
+  }
+export type LevelingSupport = Common &
+  GemWarnings & {
+    readonly kind: 'support'
+    readonly gem: string
+    /** The skill it goes in. */
+    readonly skill: string
+    readonly instead: string | null
+    /** Percent of damage the swap gives, measured by the engine at that level. Missing when nobody
+     *  measured it: never to be guessed. */
+    readonly damage?: number
+  }
 export type LevelingPiece = Common & {
   readonly kind: 'piece'
   readonly slot: ItemSlot
@@ -107,12 +130,18 @@ export type LevelingPiece = Common & {
   /** The name of what leaves the build from its very place; null when the guide does not make that
    *  sure, and missing in what no guide told. */
   readonly leaves?: string | null
+  /** Of which set of weapons, in a build with both. */
+  readonly weaponSet?: 1 | 2
+  /** What is to be in the hand, where the guide says no more than that. */
+  readonly held?: ItemKind
 }
 export type LevelingPoints = Common & {
   readonly kind: 'points'
   /** Points that come in with this stage of the guide, and those to give back. */
   readonly take: number
   readonly back: number
+  /** Points that stay and only change the set of weapons they are of. */
+  readonly moves?: number
   /** The named points they lead to, the nearest first; missing when the app does not know. */
   readonly toward?: readonly { readonly id: number; readonly name: string }[]
 }

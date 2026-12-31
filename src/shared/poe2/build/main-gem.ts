@@ -19,13 +19,23 @@ const savedMainGroup = (build: Poe2Build): Poe2SkillGroup | undefined =>
 
 const roleOf = (name: string): string | undefined => skillFacts(name)?.role
 
+/** How much a skill may be what a build is about: two for one that deals damage, none for what only
+ *  helps or moves, and one for what nobody knows. */
+export function leadOf(name: string): 0 | 1 | 2 {
+  const role = roleOf(name) ?? ''
+  return ['damage', 'minion'].includes(role)
+    ? 2
+    : ['curse', 'effect', 'guard', 'move'].includes(role)
+      ? 0
+      : 1
+}
+
 /** A Herald, an aura, a curse or a dash is not what a build is about. What nobody knows may be. */
 const mayLead = ({ activeGems }: Poe2SkillGroup): boolean =>
-  activeGems.some(({ name }) => !['curse', 'effect', 'guard', 'move'].includes(roleOf(name) ?? ''))
+  activeGems.some(({ name }) => leadOf(name) > 0)
 
 const dealsDamage = (group: Poe2SkillGroup): boolean =>
-  group.supportGems.some(({ enabled }) => enabled) &&
-  ['damage', 'minion'].includes(roleOf(gemOfGroup(group) ?? '') ?? '')
+  group.supportGems.some(({ enabled }) => enabled) && leadOf(gemOfGroup(group) ?? '') === 2
 
 /** With a gem of its own: what an item or the ascendancy gives is there by the way. */
 const isOwn = (group: Poe2SkillGroup): boolean =>
@@ -43,6 +53,14 @@ function damageGroup(build: Poe2Build, groups: readonly Poe2SkillGroup[]) {
 const withMostSupports = (groups: readonly Poe2SkillGroup[]): Poe2SkillGroup | undefined =>
   groups.toSorted((a, b) => b.supportGems.length - a.supportGems.length)[0]
 
+/** With no supports to tell it by: a skill that deals damage, before a cry or a dash with many. */
+function likeliest(groups: readonly Poe2SkillGroup[]): Poe2SkillGroup | undefined {
+  const most = Math.max(0, ...groups.map((group) => leadOf(gemOfGroup(group) ?? '')))
+  return most === 0
+    ? undefined
+    : withMostSupports(groups.filter((group) => leadOf(gemOfGroup(group) ?? '') === most))
+}
+
 /** The group of the skill the build is about, in any of its sets: the one place that says it. It is the
  *  one the file says, the same skill in another set, unless it deals no damage and another one does. */
 export function mainGroupOf(build: Poe2Build, skillSetId: string): Poe2SkillGroup | null {
@@ -51,13 +69,14 @@ export function mainGroupOf(build: Poe2Build, skillSetId: string): Poe2SkillGrou
   const saved = savedMainGroup(build)
   if (skillSetId === activeSkillSetId) {
     const said = saved && mayLead(saved) ? saved : damageGroup(build, groups)
-    return said ?? saved ?? withMostSupports(groups) ?? null
+    return said ?? likeliest(groups) ?? saved ?? withMostSupports(groups) ?? null
   }
   const main = mainGroupOf(build, activeSkillSetId)
   const name = main && gemOfGroup(main)
   const same = groups.find((group) => gemOfGroup(group) === name)
   return (
     (same && mayLead(same) ? same : damageGroup(build, groups)) ??
+    likeliest(groups) ??
     same ??
     withMostSupports(groups) ??
     null

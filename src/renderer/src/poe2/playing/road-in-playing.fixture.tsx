@@ -1,5 +1,6 @@
 // The title of Playing: a point to spend, or the next step of the act with where it is.
 import { defineFixture } from '../../component-fixtures/component-fixture'
+import type { GemWarnings, LevelingPlan, LevelingStep } from '../../../../shared/poe2/leveling'
 import { useLeveling } from '../leveling/leveling-store'
 import { pretendLeveling, type PretendLeveling } from '../leveling/pretend-leveling.fixture-data'
 import { updatePreferences, type Poe2Language } from '../preferences/preferences-store'
@@ -14,10 +15,45 @@ type Told = PretendLeveling & {
   isSecond?: boolean
   language?: Poe2Language
   spoilers?: boolean
+  /** Said of the next step, which is then a gem that lacks something. */
+  warned?: GemWarnings
+}
+
+/** The same plan with a gem that lacks something as its next step. */
+function withWarned(plan: LevelingPlan, warned: GemWarnings): LevelingPlan {
+  const acts = plan.acts.map((one) => ({
+    ...one,
+    steps: one.steps.map((step): LevelingStep => {
+      const { id, act, state, level } = step
+      return id === plan.next
+        ? {
+            id,
+            act,
+            state,
+            level,
+            ...warned,
+            from: 'guide',
+            why: null,
+            kind: 'gem',
+            gem: 'Explosive Shot',
+            instead: null
+          }
+        : step
+    })
+  }))
+  return { ...plan, acts }
 }
 
 function at(told: Told): ReturnType<typeof defineFixture> {
-  const api = pretendLeveling({ act: 3, ...told })
+  const own = pretendLeveling({ act: 3, ...told })
+  const { warned } = told
+  const get = async (): Promise<LevelingPlan | null> => {
+    const plan = await own.get()
+    // With no level in the plan the screen never says there is no point to spend.
+    const known = plan && { ...plan, level: 36 }
+    return known && warned ? withWarned(known, warned) : known
+  }
+  const api = { ...own, get }
   const show = (): void => {
     prepare({ card: null, gameLevel: 36, language: told.language })
     updatePreferences({ spoilers: told.spoilers ?? false })
@@ -59,3 +95,13 @@ export const roadCrowded = at({ done: 5, crowded: true })
 export const roadCrowdedPiece = at({ done: 6, crowded: true })
 export const roadPieceEnglish = at({ act: 2, done: 6, language: 'en' })
 export const secondCrowded = at({ done: 6, crowded: true, isSecond: true })
+const LACKS: Told = {
+  done: 5,
+  warned: {
+    needs: { weapons: ['Crossbow'], from: 45, weaponSet: 2 },
+    spirit: { asks: 90, has: 60, ofPieces: true }
+  }
+}
+export const roadWarned = at(LACKS)
+export const roadWarnedEnglish = at({ ...LACKS, language: 'en' })
+export const secondWarned = at({ ...LACKS, isSecond: true })

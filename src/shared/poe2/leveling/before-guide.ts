@@ -12,7 +12,7 @@ const WHY: LevelingText = {
 /** What of the first stage the game already lets somebody use in the acts before it. Only that: how
  *  to play those acts is what the guide does not say. */
 export function readyBefore(
-  game: GameOfGuide,
+  game: Pick<GameOfGuide, 'gems'>,
   first: {
     readonly skills: AskedAt['skills']
     readonly pieces: readonly ActPiece[]

@@ -1,28 +1,36 @@
+import type { ItemKind } from '../build/item-kinds'
 import type { Poe2Build } from '../build'
 import { ownSetOf, phasesOf, type BuildPhase } from '../build/phases'
-import { fileSlot, treeIn } from '../build/build-view'
+import { treeIn } from '../build/build-view'
 import { reachOfSource } from '../build/build-parts'
 import { mainGemOf } from '../build/main-gem'
 import type { ItemSlot } from '../highlight-targets'
 import { askedAt, type AskedAt, type GemLevels } from '../live/level-news'
 import { pointsHeld, pointsOf } from '../live/way-ahead'
 import { hasSets } from '../live/weapon-sets'
+import { withTrials } from '../live/ascendancy-gems'
 import type { Poe2CompactTree } from '../tree'
 import { classNameId } from '../class-names'
 import { actOf, LAST_LEVEL, span } from './act-levels'
 import { readyBefore } from './before-guide'
 import { CAMPAIGN, REWARD_NODES } from './campaign-table'
 import { guidePoints, type TreeStage } from './guide-points'
-import { LEVELING_ACTS, type LevelingActId, type LevelingText } from './leveling-types'
+import {
+  LEVELING_ACTS,
+  type GemWarnings,
+  type LevelingActId,
+  type LevelingText
+} from './leveling-types'
 import {
   everyPlace,
   leavesFor,
   levelOf,
+  newIn,
   piecesOf,
-  sameName,
   withoutWords,
   type Piece
 } from './guide-pieces'
+import { gemWarnings } from './gem-warnings'
 import { skillsByLevel, skillsIn } from './guide-skills'
 import { withToward } from './points-toward'
 
@@ -34,7 +42,7 @@ export type ActGem = {
   readonly why: LevelingText | null
   /** Percent of damage the change gave in the engine; missing when nobody measured it. */
   readonly damage?: number
-}
+} & GemWarnings
 export type ActSkill = ActGem & { readonly supports: readonly ActGem[] }
 export type ActPiece = {
   readonly slot: ItemSlot
@@ -46,6 +54,12 @@ export type ActPiece = {
   /** The name of what leaves the build from its very place; null when that is not sure, and missing in
    *  what no guide told. */
   readonly leaves?: string | null
+  /** Of which set of weapons, in a build with both. */
+  readonly weaponSet?: 1 | 2
+  /** What is to be in the hand, where the guide says no more than that. */
+  readonly held?: ItemKind
+  /** The level the next one in its place comes at: from then on nobody asks for this one. */
+  readonly until?: number
 }
 export type ActPoints = {
   readonly key: string
@@ -55,8 +69,17 @@ export type ActPoints = {
   readonly why: LevelingText | null
   /** The named points they lead to, the nearest first. */
   readonly toward?: readonly { readonly id: number; readonly name: string }[]
-  /** When the tree changes for another: the points that go out, and those that come in. */
-  readonly turn?: { readonly gone: readonly number[]; readonly came: readonly number[] }
+  /** When the tree changes for another: the points that go out, those that come in, and those that stay
+   *  and only change the set of weapons they are of. */
+  readonly turn?: {
+    readonly gone: readonly number[]
+    readonly came: readonly number[]
+    readonly moved: readonly number[]
+  }
+  /** Points that stay and count with other weapons from now on: none of them is given up. */
+  readonly moves?: number
+  /** How many points of its tree there should be after it, to tell what the person already has. */
+  readonly asks?: { readonly tree: TreeStage; readonly upTo: number }
 }
 /** What the build asks in an act. Null is what nobody said. */
 export type BuildAct = {
@@ -160,7 +183,8 @@ export function guideActs(build: Poe2Build, game: GameOfGuide): BuildActs {
       return found
     }
   }
-  const at = asking(game.gems)
+  const gems = withTrials(build, game.gems)
+  const at = asking(gems)
   const { source } = build
   const begins = (source.kind === 'planner' ? (source.parts ?? []) : [])
     .filter(({ used }) => used)
@@ -191,26 +215,34 @@ export function guideActs(build: Poe2Build, game: GameOfGuide): BuildActs {
     const now = piecesOf(build, stage, game.baseLevel)
     const places = everyPlace(build, stage, game.baseLevel)
     const stay = new Set(places.values())
-    const came = now
-      .filter((piece) => !worn.some((other) => sameName(piece, other)))
-      .map((piece): Piece => {
-        const before = had.get(fileSlot(stage.selection, piece.slot)) ?? []
-        return { ...piece, had: before.map((name) => (stay.has(name) ? null : name)) }
-      })
+    const came = newIn(now, worn).map((piece): Piece => {
+      const before = had.get(piece.place) ?? []
+      return { ...piece, had: before.map((name) => (stay.has(name) ? null : name)) }
+    })
     // An empty place begins again: what it had left before.
     const kept = [...places].map(
       ([place, name]) => [place, [...(had.get(place) ?? []), name]] as const
     )
     had.clear()
     kept.forEach(([place, names]) => had.set(place, names))
-    // The later stage has the last word on a place in its act, and over what nobody could wear yet.
-    const isReplaced = (old: Piece): boolean =>
-      came.some(
-        (one) =>
-          one.slot === old.slot &&
-          (levelOf(old) >= levelOf(one) || actOf(levelOf(old)) === actOf(levelOf(one)))
-      )
-    asked = [...asked.filter((old) => !isReplaced(old)), ...came]
+    const nextOf = (old: Piece): Piece | undefined => came.find((one) => one.place === old.place)
+    // One that only goes to another place is still in use.
+    const isStill = (old: Piece): boolean => newIn([old], now).length === 0
+    // A weapon of two hands leaves nothing in the other one.
+    const isFreed = ({ slot, place }: Piece): boolean =>
+      slot === 'offhand' && !places.has(place) && places.has(place.replace('2', '1'))
+    asked = [
+      ...asked
+        .map((old): Piece => {
+          const until = isStill(old)
+            ? null
+            : (nextOf(old)?.level ?? (isFreed(old) ? stage.level : null))
+          return until == null || old.until !== undefined ? old : { ...old, until }
+        })
+        // One nobody could wear before the next comes is never asked for.
+        .filter((old) => old.until === undefined || levelOf(old) < old.until),
+      ...came
+    ]
     worn = now
   }
   for (const piece of asked) {
@@ -246,13 +278,22 @@ export function guideActs(build: Poe2Build, game: GameOfGuide): BuildActs {
   }
 
   const [first] = stages
-  const ready = readyBefore(game, {
-    skills: at(first!.level).skills,
-    pieces: byItem[0] ? piecesOf(build, { ...byItem[0], level: 1 }, game.baseLevel) : [],
-    act: actOf(first!.level)
-  })
+  const ready = readyBefore(
+    { gems },
+    {
+      skills: at(first!.level).skills,
+      pieces: byItem[0] ? piecesOf(build, { ...byItem[0], level: 1 }, game.baseLevel) : [],
+      act: actOf(first!.level)
+    }
+  )
   for (const [act, early] of ready) {
     acts[act].ready = early
+  }
+  const warned = gemWarnings({ build, gems, asked, ready, inUse })
+  for (const act of LEVELING_ACTS) {
+    acts[act].skills = acts[act].skills?.map(warned.skill) ?? null
+    const early = acts[act].ready
+    acts[act].ready = early && { ...early, gems: early.gems.map((gem) => warned.gem(gem)) }
   }
   return acts
 }

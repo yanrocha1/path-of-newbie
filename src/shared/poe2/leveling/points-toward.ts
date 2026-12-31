@@ -3,9 +3,6 @@ import type { Poe2CompactTree } from '../tree'
 import type { ActPoints } from './guide-acts'
 import { costIn, type OfAct, type TreeStage } from './guide-points'
 
-/** More of them would not be read. */
-const MOST = 3
-
 /** The named points each step of the tree leads to, in the order the app always takes them: the
  *  nearest one first. A step whose points are not beside any other names none. */
 export function withToward(
@@ -39,7 +36,7 @@ export function withToward(
     }
     return {
       act,
-      points: toward.length > 0 ? { ...points, toward: toward.slice(0, MOST) } : points
+      points: toward.length > 0 ? { ...points, toward } : points
     }
   })
 }

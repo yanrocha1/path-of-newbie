@@ -1,0 +1,266 @@
+import { expect, it } from 'vitest'
+import type { Poe2Build } from '../../../shared/poe2/build'
+import { treeIn } from '../../../shared/poe2/build/build-view'
+import { mainGemOf } from '../../../shared/poe2/build/main-gem'
+import { phaseAtLevel, phasesOf } from '../../../shared/poe2/build/phases'
+import { NO_MARKS, type LevelingPlan, type LevelingStep } from '../../../shared/poe2/leveling'
+import { costIn } from '../../../shared/poe2/leveling/guide-points'
+import { withTrials } from '../../../shared/poe2/live/ascendancy-gems'
+import { askedAt, levelNews } from '../../../shared/poe2/live/level-news'
+import { begunPhaseChange, nextPhaseChange } from '../../../shared/poe2/live/phase-change'
+import { parsePob2Xml } from '../build/pob-parser'
+import { fivePhases } from './five-phases.test-support'
+import { game, planOf, pointsIn, readsGame, stepsOf } from './guide-from-files.test-support'
+import { pretendGuide } from './leveling-pretend.test-support'
+
+readsGame()
+
+const parsed = (xml: string): Poe2Build =>
+  parsePob2Xml(xml, { kind: 'code', importedAt: '2026-12-25T00:00:00.000Z' })
+const nodes = (from: number, count: number): number[] =>
+  Array.from({ length: count }, (_, at) => from + at)
+const rare = (base: string, level: number, line = '+40 to maximum Life'): string =>
+  `Rarity: RARE\nInvented ${base}\n${base}\nLevelReq: ${level}\nImplicits: 0\n${line}`
+const stepIn = (plan: LevelingPlan, id: string): LevelingStep | undefined =>
+  stepsOf(plan).find((step) => step.id === id)
+const pieces = (plan: LevelingPlan) =>
+  stepsOf(plan).flatMap((step) => (step.kind === 'piece' ? [step] : []))
+const sameTree = (build: Poe2Build, one: number, other: number): boolean =>
+  [...treeAt(build, one)].join() === [...treeAt(build, other)].join()
+/** All that the phase of this level has in its tree. */
+function treeAt(build: Poe2Build, level: number): Set<number> {
+  const tree = treeIn(build, phaseAtLevel(phasesOf(build), level)!.selection.treeIndex)!
+  return new Set([...tree.nodes, ...tree.weaponSet1Nodes, ...tree.weaponSet2Nodes])
+}
+
+it('gives back only the points a phase leaves, and never one that only changes of set', () => {
+  const { xml } = pretendGuide([
+    { title: 'Level 1-65', nodes: nodes(90101, 113), gems: [['Contagion']] },
+    { title: 'Level 66-100', nodes: nodes(90126, 113), gems: [['Contagion']] }
+  ])
+  // The second tree has sets, and the first says nothing of them.
+  const withSets = xml.replace(
+    /(nodes="90126,[^"]*")\/>/,
+    `$1><WeaponSet1 nodes="${nodes(90130, 10).join()}"/><WeaponSet2 nodes="${nodes(90200, 10).join()}"/></Spec>`
+  )
+  const build = parsed(withSets)
+  const turn = pointsIn(planOf(build)).find(({ back, moves }) => back > 0 || moves)
+  expect(turn).toMatchObject({ level: 66, back: 25, moves: 20 })
+  const five = pointsIn(planOf(fivePhases()))
+  expect(five.map(({ back }) => back)).toEqual(five.map(() => 0))
+  expect(five.flatMap(({ level, moves }) => (moves ? [[level, moves]] : []))).toEqual([
+    [41, 10],
+    [66, 20]
+  ])
+})
+
+it('asks for the piece of each phase until the next one begins, also inside one act', () => {
+  const phase = (title: string, base: string, level: number) => ({
+    title,
+    nodes: nodes(101, 5),
+    gems: [['Contagion']],
+    pieces: { Helmet: rare(base, level) }
+  })
+  const { build } = pretendGuide([
+    phase('Level 1-7', 'Rusted Greathelm', 1),
+    phase('Level 8-64', 'Soldier Greathelm', 8),
+    phase('Level 65-74', 'Elite Greathelm', 65),
+    phase('Level 75-89', 'Goliath Greathelm', 75),
+    phase('Level 90-100', 'Imperial Greathelm', 90)
+  ])
+  const at = (level: number | null) => pieces(planOf(build, level)).map(({ base }) => base)
+  expect(at(null)).toEqual([
+    'Rusted Greathelm',
+    'Soldier Greathelm',
+    'Elite Greathelm',
+    'Goliath Greathelm',
+    'Imperial Greathelm'
+  ])
+  expect(at(5)[0]).toBe('Rusted Greathelm')
+  expect(at(70)[0]).toBe('Elite Greathelm')
+  expect(at(80)[0]).toBe('Goliath Greathelm')
+  // What leaves is the one asked for right before it.
+  expect(pieces(planOf(build)).map(({ leaves }) => leaves)).toEqual([
+    null,
+    ...at(null).slice(0, -1)
+  ])
+})
+
+it('never says that a piece leaves when nobody could wear it and it was never asked for', () => {
+  const phase = (title: string, base: string, level: number) => ({
+    title,
+    nodes: nodes(101, 5),
+    gems: [['Contagion']],
+    pieces: { Helmet: rare(base, level) }
+  })
+  const { build } = pretendGuide([
+    phase('Level 65-74', 'Imperial Greathelm', 78),
+    phase('Level 75-100', 'Goliath Greathelm', 75)
+  ])
+  expect(pieces(planOf(build))).toMatchObject([{ base: 'Goliath Greathelm', leaves: null }])
+})
+
+it('asks for a gem of the ascendancy only after the trial that gives it', () => {
+  const build = fivePhases()
+  const plan = planOf(build)
+  const steps = stepsOf(plan)
+  expect(stepIn(plan, 'gem/into-the-breach')).toMatchObject({
+    act: 2,
+    level: 22,
+    given: { upTo: 2 }
+  })
+  const all = plan.acts.flatMap((act) => act.steps.map(({ id }) => id))
+  expect(all.indexOf('gem/into-the-breach')).toBeGreaterThan(all.indexOf('ascendancy/2'))
+  expect(steps.some((step) => step.kind === 'support' && step.skill === 'Into the Breach')).toBe(
+    true
+  )
+  const newsAt = (level: number) => {
+    const news = levelNews(build, game.gems, { level, after: level - 1, of: '', point: false })
+    return news?.skills.map(({ name }) => name) ?? []
+  }
+  expect(newsAt(16)).not.toContain('Into the Breach')
+  expect(newsAt(22)).toContain('Into the Breach')
+  expect(nextPhaseChange(build, 15)?.gemsIn).not.toContain('Into the Breach')
+  // Once the game shows the point that gives it, it is there.
+  const taken = new Set([1347, 50098])
+  const seen = stepIn(planOf(build, 24, NO_MARKS, { taken }), 'gem/into-the-breach')
+  expect(seen?.state).toBe('seen')
+})
+
+it('asks for the weapons of both sets, and warns of a gem that comes before its weapon', () => {
+  const plan = planOf(fivePhases())
+  const weapons = pieces(plan).filter(({ slot }) => slot === 'weapon')
+  expect(weapons.map(({ base, level, weaponSet }) => [base, level, weaponSet ?? null])).toEqual([
+    ['Wrapped Quarterstaff', 1, null],
+    ['Crackling Quarterstaff', 16, null],
+    ['Barrier Quarterstaff', 41, null],
+    ['Bombard Crossbow', 45, 2],
+    ['Aeonic Quarterstaff', 80, 1]
+  ])
+  expect(stepIn(plan, 'gem/explosive-shot')).toMatchObject({
+    level: 41,
+    needs: { weapons: ['Crossbow'], from: 45, weaponSet: 2 }
+  })
+  expect(stepIn(plan, 'gem/ice-strike')).not.toHaveProperty('needs')
+})
+
+it('takes what the game shows as done, in the plan and in the notice of the phase', () => {
+  const build = fivePhases()
+  const at = (level: number, taken: Set<number>) => planOf(build, level, NO_MARKS, { taken })
+  // Nothing was to give back in any of these steps.
+  const all = treeAt(build, 70)
+  expect(pointsIn(at(70, all)).filter(({ state }) => state !== 'seen')).toMatchObject([
+    { level: 80, take: 25 }
+  ])
+  expect(begunPhaseChange(build, 67, [...all])).toMatchObject({
+    back: 0,
+    taken: 0,
+    toEveryWeapon: 0
+  })
+  // With some of them, only the others are left.
+  const some = new Set([...all].slice(0, all.size - 6))
+  const due = pointsIn(at(70, some)).find(({ state }) => state !== 'seen')
+  expect(due).toMatchObject({ level: 66, take: 6, state: 'now' })
+  expect(begunPhaseChange(build, 67, [...some])?.taken).toBe(6)
+})
+
+it('never leads with a cry or a dash because it has more supports', () => {
+  const build = fivePhases()
+  expect(mainGemOf(build)).toBe('Ice Strike')
+  const mains = planOf(build).acts.map(({ skills }) => skills.find(({ main }) => main)?.gem)
+  expect(mains).toEqual([
+    'Falling Thunder',
+    'Falling Thunder',
+    ...Array.from({ length: 5 }, () => 'Ice Strike')
+  ])
+  const asked = askedAt(build, 20, withTrials(build, game.gems))
+  expect([...asked.skills.keys()][0]).not.toBe('Infernal Cry')
+})
+
+it('warns when what keeps Spirit asks for more than the campaign gave', () => {
+  const plan = planOf(fivePhases())
+  const warned = stepsOf(plan).filter((step) => 'spirit' in step)
+  // Three of 30 each, and 60 of the first and the third acts.
+  expect(warned).toMatchObject([
+    { gem: 'Wind Dancer', level: 41, spirit: { asks: 90, has: 60, ofPieces: false } }
+  ])
+})
+
+it('counts the Spirit of the pieces the guide asks for by then', () => {
+  const { build } = pretendGuide([
+    {
+      title: 'Level 45-100',
+      nodes: nodes(101, 5),
+      gems: [['Contagion'], ['Herald of Ice'], ['Herald of Thunder'], ['Wind Dancer']],
+      pieces: { 'Body Armour': rare('Rusted Cuirass', 1, '+30 to Spirit') }
+    }
+  ])
+  const plan = planOf(build)
+  expect(stepIn(plan, 'gem/wind-dancer')).not.toHaveProperty('spirit')
+  // Before the guide begins there is no such piece yet.
+  expect(stepIn(plan, 'ready/wind-dancer')).toMatchObject({ spirit: { asks: 90, has: 0 } })
+})
+
+it.each([
+  ['with no point told', false],
+  ['with the points the game shows', true]
+])('has nothing twice, impossible or against the file from 1 to 90, %s', (_, isTold) => {
+  const build = fivePhases()
+  const phases = phasesOf(build)
+  const file =
+    build.source.kind === 'planner' ? build.source.plan.points.map(({ node }) => node) : []
+  const isPaid = (id: number): boolean => !game.isFree(id)
+  for (let level = 1; level <= 90; level = level === 1 ? 5 : level + 5) {
+    const tree = treeIn(build, phaseAtLevel(phases, level)!.selection.treeIndex)!
+    const mine = treeAt(build, level)
+    const taken = new Set([...new Set(file)].filter((id) => mine.has(id)).slice(0, level - 1))
+    const plan = planOf(build, level, NO_MARKS, isTold ? { taken } : {})
+    const ids = plan.acts.flatMap(({ steps }) => steps.map(({ id }) => id))
+    expect(new Set(ids).size).toBe(ids.length)
+    const steps = stepsOf(plan)
+    for (const step of steps) {
+      const usable =
+        step.kind === 'gem' && !step.given
+          ? (game.gems.usableFrom({ gemId: '', name: step.gem }) ?? 0)
+          : step.kind === 'piece' && step.base
+            ? (game.baseLevel(step.base) ?? 0)
+            : 0
+      expect(step.level ?? Infinity).toBeGreaterThanOrEqual(usable)
+    }
+    // The skills of the act by its end are those that Playing asks for then.
+    for (const { id, skills, to } of plan.acts) {
+      const asked = askedAt(build, (to ?? 101) - 1, withTrials(build, game.gems)).skills
+      expect([id, ...skills.map(({ gem }) => gem).toSorted()]).toEqual([
+        id,
+        ...[...asked.keys()].toSorted()
+      ])
+    }
+    if (isTold) {
+      // What is left of the phase of now, with what they have, is its whole tree.
+      const { weaponSet1Nodes, weaponSet2Nodes } = tree
+      const now = {
+        key: '',
+        level,
+        has: new Set([...mine].filter(isPaid)),
+        ofOne: new Set(weaponSet1Nodes),
+        ofTwo: new Set(weaponSet2Nodes)
+      }
+      const end =
+        phases.find((phase) => phase.level! > level && !sameTree(build, level, phase.level!))
+          ?.level ?? 101
+      const left = pointsIn(plan)
+        .filter((step) => step.state !== 'seen' && (step.level ?? 0) < end)
+        .reduce((sum, { take }) => sum + take, 0)
+      const lacks =
+        costIn(now, now.has) -
+        costIn(
+          now,
+          [...taken].filter((id) => now.has.has(id))
+        )
+      // What no level gives before the next phase is asked for in it.
+      const late = Math.max(0, lacks - left)
+      expect([level, left]).toEqual([level, lacks - late])
+      expect(late).toBeLessThanOrEqual(2)
+    }
+  }
+})

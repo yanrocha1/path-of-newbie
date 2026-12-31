@@ -108,8 +108,9 @@ export function piecesLeaving(plan: LevelingPlan): ReadonlyMap<string, LevelingP
   for (const { steps } of plan.acts) {
     const pieces = steps.filter((step) => step.kind === 'piece')
     const came = pieces.map((step) => {
-      const old = worn.get(step.slot)
-      worn.set(step.slot, step)
+      const place = `${step.slot} ${step.weaponSet ?? 1}`
+      const old = worn.get(place)
+      worn.set(place, step)
       return { step, old }
     })
     // One that only goes to the other hand, or to the other ring, does not leave.

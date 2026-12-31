@@ -673,5 +673,311 @@
       }
     },
     "begins": 1
+  },
+  "five": {
+    "begins": 1,
+    "guide": {
+      "1": {
+        "skills": [
+          {
+            "gem": "Falling Thunder",
+            "level": 1,
+            "instead": null,
+            "why": null,
+            "supports": [{ "gem": "Rapid Attacks I", "level": 1, "instead": null, "why": null }]
+          },
+          { "gem": "Frozen Locus", "level": 1, "instead": null, "why": null, "supports": [] }
+        ],
+        "pieces": [
+          {
+            "slot": "weapon",
+            "unique": null,
+            "base": "Wrapped Quarterstaff",
+            "lookFor": [],
+            "level": 1,
+            "why": null,
+            "leaves": null,
+            "until": 16
+          }
+        ],
+        "points": [
+          {
+            "key": "1",
+            "take": 17,
+            "back": 0,
+            "level": 14,
+            "why": null,
+            "toward": [{ "id": 49220, "name": "Flow Like Water" }]
+          }
+        ]
+      },
+      "2": {
+        "skills": [
+          {
+            "gem": "Falling Thunder",
+            "level": null,
+            "instead": null,
+            "why": null,
+            "supports": [{ "gem": "Rapid Attacks I", "level": null, "instead": null, "why": null }]
+          },
+          { "gem": "Tempest Bell", "level": 16, "instead": null, "why": null, "supports": [] },
+          {
+            "gem": "Into the Breach",
+            "level": 22,
+            "instead": null,
+            "why": null,
+            "supports": [{ "gem": "Rapid Attacks I", "level": 22, "instead": null, "why": null }],
+            "given": { "upTo": 2, "points": [50098] }
+          },
+          {
+            "gem": "Infernal Cry",
+            "level": 16,
+            "instead": null,
+            "why": null,
+            "supports": [
+              { "gem": "Rapid Attacks I", "level": 16, "instead": null, "why": null },
+              { "gem": "Prolonged Duration I", "level": 16, "instead": null, "why": null },
+              { "gem": "Rage I", "level": 16, "instead": null, "why": null }
+            ]
+          }
+        ],
+        "pieces": [
+          {
+            "slot": "weapon",
+            "unique": null,
+            "base": "Crackling Quarterstaff",
+            "lookFor": [],
+            "level": 16,
+            "why": null,
+            "leaves": "Wrapped Quarterstaff",
+            "until": 41
+          }
+        ],
+        "points": [
+          { "key": "1", "take": 1, "back": 0, "level": 15, "why": null },
+          {
+            "key": "2",
+            "take": 19,
+            "back": 0,
+            "level": 30,
+            "why": null,
+            "toward": [
+              { "id": 48198, "name": "Step Like Mist" },
+              { "id": 34168, "name": "Crashing Wave" },
+              { "id": 34233, "name": "Flow State" },
+              { "id": 62984, "name": "Mindful Awareness" },
+              { "id": 36479, "name": "Essence of the Storm" },
+              { "id": 7344, "name": "Life from Death" }
+            ]
+          }
+        ]
+      },
+      "3": {
+        "skills": [
+          {
+            "gem": "Ice Strike",
+            "level": 41,
+            "instead": "Falling Thunder",
+            "why": null,
+            "supports": [{ "gem": "Rapid Attacks II", "level": 41, "instead": null, "why": null }]
+          },
+          {
+            "gem": "Into the Breach",
+            "level": null,
+            "instead": null,
+            "why": null,
+            "supports": [],
+            "given": { "upTo": 2, "points": [50098] }
+          },
+          { "gem": "Herald of Ice", "level": 41, "instead": null, "why": null, "supports": [] },
+          { "gem": "Herald of Thunder", "level": 41, "instead": null, "why": null, "supports": [] },
+          {
+            "gem": "Wind Dancer",
+            "level": 41,
+            "instead": null,
+            "why": null,
+            "supports": [],
+            "spirit": { "has": 60, "ofPieces": false, "asks": 90 }
+          },
+          {
+            "gem": "Explosive Shot",
+            "level": 41,
+            "instead": null,
+            "why": null,
+            "supports": [],
+            "needs": { "weapons": ["Crossbow"], "from": 45, "weaponSet": 2 }
+          }
+        ],
+        "pieces": [
+          {
+            "slot": "weapon",
+            "unique": null,
+            "base": "Barrier Quarterstaff",
+            "lookFor": [],
+            "level": 41,
+            "why": null,
+            "leaves": "Crackling Quarterstaff",
+            "until": 80
+          }
+        ],
+        "points": [
+          { "key": "2", "take": 12, "back": 0, "level": 40, "why": null },
+          { "key": "3", "take": 1, "back": 0, "level": 41, "why": null, "moves": 10 },
+          { "key": "3", "take": 5, "back": 0, "level": 44, "why": null }
+        ]
+      },
+      "4": {
+        "skills": [
+          {
+            "gem": "Ice Strike",
+            "level": null,
+            "instead": null,
+            "why": null,
+            "supports": [{ "gem": "Rapid Attacks II", "level": null, "instead": null, "why": null }]
+          },
+          {
+            "gem": "Into the Breach",
+            "level": null,
+            "instead": null,
+            "why": null,
+            "supports": [],
+            "given": { "upTo": 2, "points": [50098] }
+          },
+          { "gem": "Herald of Ice", "level": null, "instead": null, "why": null, "supports": [] },
+          {
+            "gem": "Herald of Thunder",
+            "level": null,
+            "instead": null,
+            "why": null,
+            "supports": []
+          },
+          { "gem": "Wind Dancer", "level": null, "instead": null, "why": null, "supports": [] },
+          { "gem": "Explosive Shot", "level": null, "instead": null, "why": null, "supports": [] }
+        ],
+        "pieces": [
+          {
+            "slot": "weapon",
+            "unique": null,
+            "base": "Bombard Crossbow",
+            "lookFor": [],
+            "level": 45,
+            "why": null,
+            "leaves": null,
+            "weaponSet": 2
+          }
+        ],
+        "points": [{ "key": "3", "take": 12, "back": 0, "level": 52, "why": null }]
+      },
+      "5": {
+        "skills": [
+          {
+            "gem": "Ice Strike",
+            "level": null,
+            "instead": null,
+            "why": null,
+            "supports": [{ "gem": "Rapid Attacks II", "level": null, "instead": null, "why": null }]
+          },
+          {
+            "gem": "Into the Breach",
+            "level": null,
+            "instead": null,
+            "why": null,
+            "supports": [],
+            "given": { "upTo": 2, "points": [50098] }
+          },
+          { "gem": "Herald of Ice", "level": null, "instead": null, "why": null, "supports": [] },
+          {
+            "gem": "Herald of Thunder",
+            "level": null,
+            "instead": null,
+            "why": null,
+            "supports": []
+          },
+          { "gem": "Wind Dancer", "level": null, "instead": null, "why": null, "supports": [] },
+          { "gem": "Explosive Shot", "level": null, "instead": null, "why": null, "supports": [] }
+        ],
+        "pieces": [],
+        "points": [{ "key": "3", "take": 3, "back": 0, "level": 55, "why": null }]
+      },
+      "6": {
+        "skills": [
+          {
+            "gem": "Ice Strike",
+            "level": null,
+            "instead": null,
+            "why": null,
+            "supports": [{ "gem": "Rapid Attacks II", "level": null, "instead": null, "why": null }]
+          },
+          {
+            "gem": "Into the Breach",
+            "level": null,
+            "instead": null,
+            "why": null,
+            "supports": [],
+            "given": { "upTo": 2, "points": [50098] }
+          },
+          { "gem": "Herald of Ice", "level": null, "instead": null, "why": null, "supports": [] },
+          {
+            "gem": "Herald of Thunder",
+            "level": null,
+            "instead": null,
+            "why": null,
+            "supports": []
+          },
+          { "gem": "Wind Dancer", "level": null, "instead": null, "why": null, "supports": [] },
+          { "gem": "Explosive Shot", "level": null, "instead": null, "why": null, "supports": [] }
+        ],
+        "pieces": [],
+        "points": []
+      },
+      "7": {
+        "skills": [
+          {
+            "gem": "Ice Strike",
+            "level": null,
+            "instead": null,
+            "why": null,
+            "supports": [
+              { "gem": "Rapid Attacks II", "level": null, "instead": null, "why": null },
+              { "gem": "Ice Bite I", "level": 80, "instead": null, "why": null }
+            ]
+          },
+          {
+            "gem": "Into the Breach",
+            "level": null,
+            "instead": null,
+            "why": null,
+            "supports": [],
+            "given": { "upTo": 2, "points": [50098] }
+          },
+          { "gem": "Herald of Ice", "level": null, "instead": null, "why": null, "supports": [] }
+        ],
+        "pieces": [
+          {
+            "slot": "helmet",
+            "unique": "Abyssus",
+            "base": "Goliath Greathelm",
+            "lookFor": [],
+            "level": 66,
+            "why": null,
+            "leaves": null
+          },
+          {
+            "slot": "weapon",
+            "unique": null,
+            "base": "Aeonic Quarterstaff",
+            "lookFor": [],
+            "level": 80,
+            "why": null,
+            "leaves": "Barrier Quarterstaff",
+            "weaponSet": 1
+          }
+        ],
+        "points": [
+          { "key": "5", "take": 15, "back": 0, "level": 66, "why": null, "moves": 20 },
+          { "key": "6", "take": 25, "back": 0, "level": 80, "why": null }
+        ]
+      }
+    }
   }
 }

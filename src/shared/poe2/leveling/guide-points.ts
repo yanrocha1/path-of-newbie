@@ -23,8 +23,14 @@ export function costIn({ ofOne, ofTwo }: TreeStage, ids: Iterable<number>): numb
   }
   return every + Math.max(one, two)
 }
+/** With which weapons a point counts. A tree with no sets says nothing of them: with any, as one that is
+ *  in both. */
+function setOf({ ofOne, ofTwo }: TreeStage, id: number): 0 | 1 | 2 {
+  const [isOne, isTwo] = [ofOne?.has(id) === true, ofTwo?.has(id) === true]
+  return isOne === isTwo ? 0 : isOne ? 1 : 2
+}
 const isSame = (one: TreeStage, other: TreeStage, id: number): boolean =>
-  one.ofOne?.has(id) === other.ofOne?.has(id) && one.ofTwo?.has(id) === other.ofTwo?.has(id)
+  setOf(one, id) === setOf(other, id)
 type Turn = NonNullable<ActPoints['turn']>
 export type OfAct = { readonly act: LevelingActId; readonly points: ActPoints }
 
@@ -84,39 +90,53 @@ export function guidePoints(every: readonly TreeStage[]): readonly OfAct[] {
       back: number,
       turn?: Turn
     ): void => {
-      if (take + back > 0) {
+      const moves = turn?.moved.length ?? 0
+      if (take + back + moves > 0) {
+        left -= take
         all.push({
           act,
-          points: { key, take, back, level: from, why: null, ...(turn && { turn }) }
+          points: {
+            key,
+            take,
+            back,
+            level: from,
+            why: null,
+            ...(moves > 0 && { moves }),
+            ...(turn && { turn }),
+            asks: { tree: stage, upTo: whole - left }
+          }
         })
-        left -= take
       }
     }
     const fitsAt = (when: number): number =>
       Math.min(left, Math.max(0, mostAt(when) - (whole - left)))
     const old = before
     const had: ReadonlySet<number> = old?.has ?? new Set()
-    const stays = (id: number): boolean =>
-      old !== null && had.has(id) && has.has(id) && isSame(old, stage, id)
-    const gone = [...had].filter((id) => !stays(id))
-    const came = [...has].filter((id) => !stays(id))
-    const kept = costIn(stage, [...has].filter(stays))
-    left += whole - kept
+    // One that only changes of set stays: nobody has to do without it.
+    const gone = [...had].filter((id) => !has.has(id))
+    const came = [...has].filter((id) => !had.has(id))
+    const stay = [...has].filter((id) => had.has(id))
+    const moved = old ? stay.filter((id) => !isSame(old, stage, id)) : []
+    // The levels may not have given all of the old one: nobody gives back more than they had.
+    const marked = old ? costIn(old, had) : 0
+    const held = old ? marked - left : 0
+    const staying = old ? costIn(old, stay) : 0
+    const back = Math.min(held, marked - staying)
+    left = whole - Math.max(0, costIn(stage, stay) - (staying - (held - back)))
     before = stage
-    if (gone.length > 0) {
-      give(actOf(level), level, fitsAt(level), old ? costIn(old, had) - kept : 0, { gone, came })
+    if (old && gone.length + moved.length > 0) {
+      const take = actOf(level) === ENDGAME_ACT ? left : fitsAt(level)
+      give(actOf(level), level, take, back, { gone, came, moved })
     }
 
     const next = stages[at + 1]
     const end = next ? Math.max(level, next.level - 1) : LAST_LEVEL
-    // Another tree comes: what is left of this one is asked for before it.
-    const isLast = !next || [...has].some((id) => !next.has.has(id) || !isSame(stage, next, id))
     for (const act of LEVELING_ACTS.filter((one) => one >= actOf(level) && one <= actOf(end))) {
       const from = Math.max(level, span(act).from)
       const to = Math.min(end, span(act).end)
-      const take = isLast && act === actOf(end) ? left : fitsAt(to)
-      let when = from
       // In the maps a stage is a goal by itself, whatever the level that ends it.
+      const take = act === ENDGAME_ACT ? left : fitsAt(to)
+      let when = from
       while (act !== ENDGAME_ACT && when < to && fitsAt(when) < take) {
         when += 1
       }

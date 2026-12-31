@@ -66,11 +66,12 @@ it('lets it go once the game shows it done', async () => {
   const taken = new Set([...shared, ...ofDaggers.slice(0, 5)])
   const { plan, next } = await planOf({ taken })
   expect(next?.act).toBe(4)
-  const turn = plan.acts[2]!.steps.find((step) => step.kind === 'points' && step.back > 0)
-  expect(turn?.state).toBe('seen')
-  // One still held is one still to give back.
+  // Nothing to give back any more, and only what the tree still lacks to take.
+  const points = plan.acts[2]!.steps.filter((step) => step.kind === 'points')
+  expect(points).toMatchObject([{ back: 0, take: 25 }])
+  // One still held is the only one still to give back.
   const half = await planOf({ taken: new Set([...taken, ofBow[0]!]) })
-  expect(half.next).toMatchObject({ act: 3, back: 20 })
+  expect(half.next).toMatchObject({ act: 3, back: 1 })
 })
 
 it('asks nothing of who is at the end and of whom the game told no points', async () => {

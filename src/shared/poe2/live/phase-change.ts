@@ -3,7 +3,7 @@ import type { Poe2BuildPart } from '../build/build-parts'
 import { gemsIn, treeIn, type BuildSelection } from '../build/build-view'
 import { attributeOfPoint } from '../build/point-attributes'
 import { phaseAtLevel, phasesOf, type BuildPhase } from '../build/phases'
-import { hasSets } from './weapon-sets'
+import { givenByTrial } from './ascendancy-gems'
 import { pointsOf } from './way-ahead'
 
 /** What the next phase of a guide asks of who plays the one before it. */
@@ -47,25 +47,15 @@ function setOf(tree: Poe2TreeSpec, id: number): 'one' | 'other' | 'every' {
   return first === second ? 'every' : first ? 'one' : 'other'
 }
 
-/** In points of the levels: one in each set of weapons is a single one. Those that only change their set
- *  are told apart. */
-function costChange(was: Poe2TreeSpec, is: Poe2TreeSpec): { back: number; take: number } {
-  const costOf = (tree: Poe2TreeSpec, ids: readonly number[]): number => {
+/** In points of the levels, where one in each set of weapons is a single one: what it takes from the first
+ *  to have the others too. */
+function costPast(tree: Poe2TreeSpec, all: readonly number[], had: ReadonlySet<number>): number {
+  const costOf = (ids: readonly number[]): number => {
     const sets = ids.map((id) => setOf(tree, id))
     const of = (wanted: string): number => sets.filter((set) => set === wanted).length
     return of('every') + Math.max(of('one'), of('other'))
   }
-  const changed = (tree: Poe2TreeSpec, other: Poe2TreeSpec): number => {
-    const all = [...pointsOf(tree)]
-    return (
-      costOf(tree, all) -
-      costOf(
-        tree,
-        all.filter((id) => pointsOf(other).has(id))
-      )
-    )
-  }
-  return { back: changed(was, is), take: changed(is, was) }
+  return costOf(all) - costOf(all.filter((id) => had.has(id)))
 }
 
 const laterParts = ({ source }: Poe2Build): readonly Poe2BuildPart[] =>
@@ -73,20 +63,35 @@ const laterParts = ({ source }: Poe2Build): readonly Poe2BuildPart[] =>
 
 /** The next phase of the guide after this level, and what changes with it. Null after the last one, or
  *  when nothing changes. */
-export const nextPhaseChange = (build: Poe2Build, level: number): PhaseChange | null =>
+export const nextPhaseChange = (
+  build: Poe2Build,
+  level: number,
+  taken: readonly number[] | null = null
+): PhaseChange | null =>
   changeWith(
     build,
-    laterParts(build).find((one) => one.level > level)
+    laterParts(build).find((one) => one.level > level),
+    taken
   )
 
 /** The same of the phase somebody of this level is in: null in the first one. */
-export const begunPhaseChange = (build: Poe2Build, level: number): PhaseChange | null =>
+export const begunPhaseChange = (
+  build: Poe2Build,
+  level: number,
+  taken: readonly number[] | null = null
+): PhaseChange | null =>
   changeWith(
     build,
-    laterParts(build).findLast((one) => one.level <= level)
+    laterParts(build).findLast((one) => one.level <= level),
+    taken
   )
 
-function changeWith(build: Poe2Build, part: Poe2BuildPart | undefined): PhaseChange | null {
+/** With the points the person has, only what is still to do. */
+function changeWith(
+  build: Poe2Build,
+  part: Poe2BuildPart | undefined,
+  taken: readonly number[] | null
+): PhaseChange | null {
   const phases = phasesOf(build)
   const [before, stage] = part
     ? [phaseAtLevel(phases, part.level - 1), phaseAtLevel(phases, part.level)]
@@ -111,26 +116,39 @@ function changeWith(build: Poe2Build, part: Poe2BuildPart | undefined): PhaseCha
     ReadonlySet<string>,
     ReadonlySet<string>
   ]
-  const moves = was && is && (hasSets(was) || hasSets(is)) ? costChange(was, is) : null
+  const held = taken && new Set(taken)
+  const back = was
+    ? costPast(
+        was,
+        [...had].filter((id) => held?.has(id) ?? true),
+        has
+      )
+    : 0
+  const take = is ? costPast(is, [...has], new Set([...had, ...(held ?? [])])) : 0
+  // The game never tells in which set a point is: with the new ones in, these are too.
+  const isDone = back + take === 0 && [...has].some((id) => !had.has(id) && held?.has(id))
   const change = {
     part,
     stage,
-    back: moves?.back ?? [...had].filter((id) => !has.has(id)).length,
-    taken: moves?.take ?? [...has].filter((id) => !had.has(id)).length,
-    toWeapons,
-    toEveryWeapon: moved.length - toWeapons,
+    back,
+    taken: take,
+    toWeapons: isDone ? 0 : toWeapons,
+    toEveryWeapon: isDone ? 0 : moved.length - toWeapons,
     attributes: stays.filter((id) => {
       const [before, now] = [was!, is!].map((one) => attributeOfPoint(one.attributeOverrides, id))
       return before && now && before !== now
     }).length,
-    gemsIn: without(hasGems, hadGems),
+    // What a later trial of the ascendancy gives is of no use yet.
+    gemsIn: without(hasGems, hadGems).filter(
+      (gem) => (givenByTrial(build, gem)?.level ?? 0) <= part.level
+    ),
     gemsOut: without(hadGems, hasGems),
     piecesIn: without(hasPieces, hadPieces),
     piecesOut: without(hadPieces, hasPieces)
   }
   const { gemsIn: gems, gemsOut, piecesIn, piecesOut } = change
   const isSame =
-    change.back + change.taken + moved.length + change.attributes === 0 &&
-    [gems, gemsOut, piecesIn, piecesOut].every(({ length }) => length === 0)
+    change.back + change.taken + change.toWeapons + change.toEveryWeapon + change.attributes ===
+      0 && [gems, gemsOut, piecesIn, piecesOut].every(({ length }) => length === 0)
   return isSame ? null : change
 }

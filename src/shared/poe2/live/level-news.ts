@@ -1,7 +1,8 @@
 import type { Poe2Build, Poe2PlannedGem, Poe2SkillGroup } from '../build'
 import gemFamilies from '../build/gem-levels.json'
-import { mainGemOf } from '../build/main-gem'
+import { leadOf, mainGemOf } from '../build/main-gem'
 import { phaseAtLevel, phasesOf, saidSkillSet, type BuildPhase } from '../build/phases'
+import { withTrials } from './ascendancy-gems'
 
 /** What the game's own list of gems says of each: null is what it does not say. */
 export type GemLevels = {
@@ -180,7 +181,9 @@ export function askedAt(
   }
   const main =
     [...found.keys()].find((name) => name === mainGemOf(build)) ??
-    [...found].toSorted(([, a], [, b]) => b.supports.size - a.supports.size)[0]?.[0]
+    [...found].toSorted(
+      ([one, a], [other, b]) => leadOf(other) - leadOf(one) || b.supports.size - a.supports.size
+    )[0]?.[0]
   return {
     stage,
     skills: new Map([...found].toSorted(([a], [b]) => Number(b === main) - Number(a === main)))
@@ -199,7 +202,7 @@ export const doneSupport = (skill: string, support: string): string => `gem\n${s
 /** Made only of what the build says: null while it asks for nothing else between the two levels. */
 export function levelNews(
   build: Poe2Build,
-  gems: GemLevels,
+  known: GemLevels,
   {
     of,
     after,
@@ -208,6 +211,7 @@ export function levelNews(
     done
   }: Pick<LevelNews, 'of' | 'after' | 'level' | 'point'> & { readonly done: readonly string[] }
 ): LevelNews | null {
+  const gems = withTrials(build, known)
   const [had, has] =
     after < level ? [askedAt(build, after, gems), askedAt(build, level, gems)] : [NOTHING, NOTHING]
   const isDone = new Set(done)

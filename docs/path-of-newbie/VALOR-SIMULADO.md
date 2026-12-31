@@ -226,5 +226,5 @@ Ela tem poucos itens destes tipos e quase sempre um igual à venda. Por isso med
 - Com um igual à venda, em 400 itens um subiu e um desceu (cinto, de 2,2 para 2 Chaos).
 - As quatro varinhas que desceram eram comparadas com varinhas sem uma das três; uma delas ficou sem resposta.
 - O amuleto e os cintos desceram menos de um terço, e continuam na faixa do justo. A segunda busca deles trocou de anúncios.
-- **A busca só pela linha rara não serve para todo item.** Usada sempre, ela baixou 129 pisos de 240 e deu 31 respostas novas: quem só tem a linha rara pede muito menos que quem tem mais três linhas boas. Com até duas outras, foram 12 respostas novas e 3 pisos menores. Daí o corte em duas.
+- **A busca só pela linha rara não serve para todo item.** Usada sempre, ela baixou 129 pisos de 240 e deu 31 respostas novas: quem só tem a linha rara pede muito menos que quem tem mais três linhas boas. Com até duas outras, foram 12 respostas novas (5 delas saem hoje como "não sei dizer", pela regra abaixo) e 3 pisos menores. Daí o corte em duas.
 - Um piso quase de graça, num item com outra linha forte que ninguém à venda tem, continua sendo "não sei dizer".

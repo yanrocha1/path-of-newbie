@@ -6,7 +6,7 @@ import { useText } from '../i18n/use-text'
 import { markStep, useLeveling } from '../leveling/leveling-store'
 import { showPlaceOf } from '../leveling/shown-places'
 import { stepOf } from '../leveling/road-plan'
-import { DID, useLevelingWords } from '../leveling/step-words'
+import { didOf, useLevelingWords } from '../leveling/step-words'
 import { isCountToAsk } from './count-to-ask'
 
 /** Whether the character has points nobody spent. Unknown counts as yes: the tree goes on as today. So
@@ -64,7 +64,7 @@ export function useWithRoad(view: PlayingView | null): PlayingView | null {
       note: note?.text ?? null,
       spare: spare ? t('levelSpare', { name: words.step(spare).name }) : null,
       hides: note?.hides === true,
-      did: t(DID[step.kind])
+      did: t(didOf(step))
     } satisfies PlayingRoad)
   return useMemo(() => {
     const road = packed ? readRoad(JSON.parse(packed)) : null

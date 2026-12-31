@@ -5,6 +5,7 @@ import {
   bonusStep,
   editsInUse,
   keysOf,
+  NO_POINT,
   type LevelingEdits,
   type LevelingMarks
 } from './leveling-saved'
@@ -150,7 +151,11 @@ export function makePlan(parts: PlanParts): LevelingPlan {
         const { key, level, why, toward = [], turn } = one
         const now = left.get(one)
         // Its mark says nothing of the points that surely come later.
-        const id = idFor(`points/${slug(key)}`, act) + (now?.isMaybe ? '/maybe' : '')
+        const ofStep = idFor(`points/${slug(key)}`, act)
+        const id =
+          now?.knows !== undefined
+            ? `${NO_POINT}${now.knows}`
+            : ofStep + (now?.isMaybe ? '/maybe' : '')
         if (turn) {
           turns.set(id, turn)
         }
@@ -164,7 +169,7 @@ export function makePlan(parts: PlanParts): LevelingPlan {
         }
         // Once done it says what it was.
         const { take, back, moves } = now && !isDone ? now : one
-        if (isOld(id, isDone ? undefined : now?.upTo)) {
+        if (isOld(id, isDone || now?.knows !== undefined ? undefined : now?.upTo)) {
           old.add(id)
         }
         const isMarked = id in marks.steps && !old.has(id)

@@ -56,6 +56,8 @@ export const ptLeveling = {
   levelNewPiece: 'Peça nova: {place}',
   levelAuthorSays: 'O guia diz: “{text}”',
   levelPointMaybe: 'Só se tiver ponto sobrando',
+  levelNoPoint: 'Não tenho',
+  levelSaidNoPoint: 'Você disse que não tem',
   levelSpiritOpen: 'Falta Spirit: pede {asks}, a campanha deu {has}. O resto tem de vir das peças',
   levelSwap: 'Trocar os conjuntos de armas',
   levelSwapHow: '{first} no conjunto 1, {second} no 2',

@@ -6,7 +6,7 @@ import { useText } from '../i18n/use-text'
 import { Icon } from '../shell/Icon'
 import { isDone } from './road-plan'
 import { StepPicture } from './StepPicture'
-import type { LevelingWords } from './step-words'
+import { doneOf, type LevelingWords } from './step-words'
 
 type Kind = 'done' | 'next' | 'later'
 
@@ -24,7 +24,7 @@ function Stop(props: {
   const kind = kindOf(step)
   const { name, small } = words.step(step)
   const place = words.spoiler(step)
-  const state = step.state === 'seen' ? t('levelSeen') : kind === 'done' ? t('levelDone') : null
+  const state = kind === 'done' ? t(doneOf(step)) : null
   const inLevel = t('levelInLevel', { n: step.level ?? 0 })
   const under =
     kind !== 'later'

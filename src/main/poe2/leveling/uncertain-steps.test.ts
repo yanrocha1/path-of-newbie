@@ -45,15 +45,34 @@ it('says a point nobody knows of beside the next step, and never as it', () => {
   expect(marked).not.toHaveProperty('spare')
 })
 
-it('says no uncertain point from level 65 on', () => {
-  const at = (level: number, count: number) => planOf(guide(), level, NO_MARKS, withPoints(count))
-  expect(at(64, 63)).toHaveProperty('spare')
-  for (const level of [65, 72, 80]) {
-    // Every level spent, and any of the bonuses may be missing.
-    const plan = at(level, level - 1)
-    expect(plan).not.toHaveProperty('spare')
-    expect(pointsIn(plan).filter(({ isMaybe }) => isMaybe)).toEqual([])
+it('goes on saying it after the campaign, and one no holds until something new is known', () => {
+  const at = (level: number, count: number, marks = NO_MARKS) =>
+    planOf(guide(), level, marks, withPoints(count))
+  for (const [level, count] of [
+    [64, 63],
+    [65, 70],
+    [80, 81],
+    [100, 101]
+  ] as const) {
+    const plan = at(level, count)
+    const spare = everything(plan).find(({ id }) => id === plan.spare)
+    expect(spare, `at ${level}`).toMatchObject({ kind: 'points', take: 1, isMaybe: true })
+    expect(plan.next).not.toBe(plan.spare)
   }
+  const plan = at(66, 71)
+  const no = withMark(
+    NO_MARKS,
+    everything(plan).find(({ id }) => id === plan.spare)!,
+    true
+  )
+  // Each level gives one, and it is spent.
+  for (let level = 66; level <= 100; level += 1) {
+    expect(at(level, level + 5, no), `at ${level}`).not.toHaveProperty('spare')
+  }
+  // Two more spent than the levels give, or a bonus they mark, say that there may be another.
+  expect(at(70, 77, no)).toHaveProperty('spare')
+  const marked = { ...no, steps: { ...no.steps, 'bonus/a6-pontos-2': true } }
+  expect(at(70, 75, marked)).toHaveProperty('spare')
   // One that is surely there is still the next step.
   expect(pointsIn(at(80, 78)).find(({ state }) => state === 'now')).toMatchObject({ take: 1 })
 })

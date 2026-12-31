@@ -87,6 +87,7 @@ it.each(WALKS)(
         const seen = new Set<string>()
         /** The most points held when they said they have none left. */
         let refused = -1
+        let isRefusedInMaps = false
         for (let level = 1; level <= 100; level += 1) {
           const phase = BEGINS.findLastIndex((from) => from <= level)
           const has = trees[Math.max(0, Math.min(4, phase + offset))]!
@@ -143,8 +144,8 @@ it.each(WALKS)(
               break
             }
             if (!next) {
-              // Past the campaign nobody is told of a point that only may be there.
-              const isTold = log === 'whole' || level < 65 || back > 0
+              // Past the campaign one no holds, whatever they do after it without saying so.
+              const isTold = log === 'whole' || level < 65 || back > 0 || !isRefusedInMaps
               if (isTold && back + take > 0 && held.size > refused) {
                 tell(`forgets to give back ${back} and take ${take}, and says`)
               }
@@ -174,6 +175,7 @@ it.each(WALKS)(
                 break
               }
               refused = held.size
+              isRefusedInMaps ||= level >= 65
               marks = withMark(marks, next, true)
               continue
             }

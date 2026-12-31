@@ -6,7 +6,7 @@ import { toggleStep } from './leveling-store'
 import { isDone } from './road-plan'
 import { StepOptions, Why } from './StepHead'
 import { StepPicture } from './StepPicture'
-import { DID, type LevelingWords } from './step-words'
+import { didOf, type LevelingWords } from './step-words'
 import { WholeWords } from './WholeWords'
 
 export type RowContext = {
@@ -21,7 +21,7 @@ function Mark(props: { step: LevelingStep; name: string; isNow: boolean }): Reac
   const { step, name, isNow } = props
   const { t } = useText()
   const done = isDone(step)
-  const did = t(DID[step.kind])
+  const did = t(didOf(step))
   return (
     <button
       type="button"

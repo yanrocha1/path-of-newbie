@@ -1,5 +1,6 @@
 import { expect, it } from 'vitest'
 import {
+  CAMPAIGN,
   guideActs,
   guideBegins,
   makePlan,
@@ -9,13 +10,14 @@ import {
   type LevelingMarks,
   type LevelingPlan
 } from '../../../shared/poe2/leveling'
-import { mostAt } from '../../../shared/poe2/leveling/guide-points'
 import { buildOf, data, game, readsGame, walk, type Skill } from './guide-from-files.test-support'
 
 readsGame()
 
 const BEGINS = [1, 16, 42, 66, 80]
 const WHO = { onTime: 0, late: -1, ahead: 1 } as const
+/** How many levels after the table each bonus of points is done; never, for the last. */
+const DELAYS = [0, 1, 2, 3, 5, Infinity]
 const helm = (name: string, from: number): object => ({
   inventory_id: 'Helm1',
   additional_text: name,
@@ -54,80 +56,95 @@ function guide() {
   return { build, trees: trees.map((keys) => keys.map(idOf)) }
 }
 
-it('leads the person through each level, late or not, with no phase skipped and nothing asked twice', () => {
-  const { build, trees } = guide()
-  const made = { guide: guideActs(build, game), begins: guideBegins(build) }
-  const planAt = (level: number, taken: ReadonlySet<number>, marks: LevelingMarks): LevelingPlan =>
-    makePlan({
-      ...made,
-      build: 'a',
-      path: '',
-      edits: NO_EDITS,
-      marks,
-      isFree: game.isFree,
-      said: null,
-      person: { ...NOBODY, level, taken }
-    })
-  const wrong: string[] = []
-  let asked = 0
-  for (const [who, offset] of Object.entries(WHO)) {
-    for (const order of ['file', 'nearest'] as const) {
-      const steps: Record<string, true> = {}
-      const seen = new Set<string>()
-      for (let level = 1; level <= 100; level += 1) {
-        const phase = BEGINS.findLastIndex((from) => from <= level)
-        const has = trees[Math.max(0, Math.min(4, phase + offset))]!
-        const spends = mostAt(level)
-        let held = new Set((order === 'file' ? has.toReversed() : has).slice(0, spends))
-        // Who is ahead keeps the tree they chose, once a point of it is not in the one of the level.
-        const isAhead = offset > 0 && [...held].some((id) => !trees[phase]!.includes(id))
-        const wanted = isAhead ? has : trees[phase]!
-        for (let turn = 0; ; turn += 1) {
-          const plan = planAt(level, held, { ...NO_MARKS, steps })
-          const next = plan.acts.flatMap((act) => act.steps).find(({ id }) => id === plan.next)
-          const tell = (what: string): void => {
-            wrong.push(`${who}, ${order}, ${level}: ${what} ${JSON.stringify(next)}`)
-          }
-          const back = [...held].filter((id) => !wanted.includes(id)).length
-          const missing = wanted.filter((id) => !held.has(id))
-          const take = held.size === 0 ? 0 : Math.min(missing.length, spends - held.size + back)
-          if (turn > 40) {
-            tell('never ends')
-            break
-          }
-          if (!next || (next.level ?? 0) > level) {
-            if (back + take > 0) {
-              tell(`forgets to give back ${back} and take ${take}, and says`)
+it.each(DELAYS)(
+  'leads the person through each level, late or not, with bonuses done %i later',
+  (delay) => {
+    const { build, trees } = guide()
+    const made = { guide: guideActs(build, game), begins: guideBegins(build) }
+    const planAt = (
+      level: number,
+      taken: ReadonlySet<number>,
+      marks: LevelingMarks
+    ): LevelingPlan =>
+      makePlan({
+        ...made,
+        build: 'a',
+        path: '',
+        edits: NO_EDITS,
+        marks,
+        isFree: game.isFree,
+        said: null,
+        person: { ...NOBODY, level, taken }
+      })
+    const wrong: string[] = []
+    let asked = 0
+    for (const [who, offset] of Object.entries(WHO)) {
+      for (const order of ['file', 'nearest'] as const) {
+        const steps: Record<string, true> = {}
+        const seen = new Set<string>()
+        for (let level = 1; level <= 100; level += 1) {
+          const phase = BEGINS.findLastIndex((from) => from <= level)
+          const has = trees[Math.max(0, Math.min(4, phase + offset))]!
+          const bonuses = CAMPAIGN.rewards.filter(
+            (one) => one.gives.points && one.level !== null && one.level + delay <= level
+          )
+          bonuses.forEach(({ id }) => (steps[`bonus/${id}`] = true))
+          const spends = level - 1 + 2 * bonuses.length
+          let held = new Set((order === 'file' ? has.toReversed() : has).slice(0, spends))
+          // Who is ahead keeps the tree they chose, once a point of it is not in the one of the level.
+          const isAhead = offset > 0 && [...held].some((id) => !trees[phase]!.includes(id))
+          const wanted = isAhead ? has : trees[phase]!
+          for (let turn = 0; ; turn += 1) {
+            const plan = planAt(level, held, { ...NO_MARKS, steps })
+            const next = plan.acts.flatMap((act) => act.steps).find(({ id }) => id === plan.next)
+            const tell = (what: string): void => {
+              wrong.push(`${who}, ${order}, ${level}: ${what} ${JSON.stringify(next)}`)
             }
-            break
-          }
-          if (next.kind !== 'points') {
-            if (seen.has(next.id)) {
-              tell('says again')
+            const back = [...held].filter((id) => !wanted.includes(id)).length
+            const missing = wanted.filter((id) => !held.has(id))
+            const take = held.size === 0 ? 0 : Math.min(missing.length, spends - held.size + back)
+            if (turn > 40) {
+              tell('never ends')
               break
             }
-            seen.add(next.id)
-            steps[next.id] = true
-            continue
+            if (!next || (next.level ?? 0) > level) {
+              if (back + take > 0) {
+                tell(`forgets to give back ${back} and take ${take}, and says`)
+              }
+              break
+            }
+            if (next.kind === 'bonus' && next.gains.includes('points')) {
+              // They go and do it: nothing to spend until then.
+              break
+            }
+            if (next.kind !== 'points') {
+              if (seen.has(next.id)) {
+                tell('says again')
+                break
+              }
+              seen.add(next.id)
+              steps[next.id] = true
+              continue
+            }
+            asked += 1
+            if (held.size === 0) {
+              // The game shows no point yet, so the plan asks by the level alone.
+              break
+            }
+            if (next.back !== back || next.take !== take || back + take === 0) {
+              tell(`should give back ${back} and take ${take}, and says`)
+              break
+            }
+            held = new Set([
+              ...[...held].filter((id) => wanted.includes(id)),
+              ...(order === 'file' ? missing.toReversed() : missing).slice(0, take)
+            ])
           }
-          asked += 1
-          if (held.size === 0) {
-            // The game shows no point yet, so the plan asks by the level alone.
-            break
-          }
-          if (next.back !== back || next.take !== take || back + take === 0) {
-            tell(`should give back ${back} and take ${take}, and says`)
-            break
-          }
-          held = new Set([
-            ...[...held].filter((id) => wanted.includes(id)),
-            ...(order === 'file' ? missing.toReversed() : missing).slice(0, take)
-          ])
         }
       }
     }
+    expect(wrong).toEqual([])
+    // Of who is late alone, each of dozens of levels has something to change or to take.
+    expect(asked).toBeGreaterThan(50)
   }
-  expect(wrong).toEqual([])
-  // Two hundred levels of the late one alone have something to change or to take.
-  expect(asked).toBeGreaterThan(100)
-})
+)

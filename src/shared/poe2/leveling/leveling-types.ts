@@ -142,6 +142,8 @@ export type LevelingPoints = Common & {
   readonly back: number
   /** Points that stay and only change the set of weapons they are of. */
   readonly moves?: number
+  /** Points of its tree the person has once it is done, where the game showed what they have. */
+  readonly upTo?: number
   /** The named points they lead to, the nearest first; missing when the app does not know. */
   readonly toward?: readonly { readonly id: number; readonly name: string }[]
 }

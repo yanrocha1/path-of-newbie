@@ -40,7 +40,11 @@ async function planOf(person: Partial<LevelingPerson>, done: readonly string[] =
     path: 'b',
     guide: guideActs(build, { ...(await readGame()), isFree: () => false }),
     edits: NO_EDITS,
-    marks: { ...NO_MARKS, steps: Object.fromEntries(done.map((id) => [id, true])) },
+    marks: {
+      ...NO_MARKS,
+      steps: Object.fromEntries(done.map((id) => [id, true])),
+      points: Object.fromEntries(done.map((id) => [id, 50]))
+    },
     person: { ...NOBODY, level: 46, act: 4, actNow: 4, taken: WITH_BOW, ...person },
     said: null
   })
@@ -64,7 +68,8 @@ it('keeps the change of weapon as the next step in a new act until it is marked'
 
 it('lets it go once the game shows it done', async () => {
   const taken = new Set([...shared, ...ofDaggers.slice(0, 5)])
-  const { plan, next } = await planOf({ taken })
+  const rewards = new Set(['a1-pontos-1', 'a1-pontos-2', 'a2-pontos-1'])
+  const { plan, next } = await planOf({ taken, rewards })
   // Those points are theirs to spend, and no change of weapon holds the way.
   expect(next).toMatchObject({ act: 3, back: 0, take: 25 })
   // Nothing to give back any more, and only what the tree still lacks to take.

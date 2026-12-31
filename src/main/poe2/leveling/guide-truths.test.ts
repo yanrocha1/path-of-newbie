@@ -3,7 +3,13 @@ import type { Poe2Build } from '../../../shared/poe2/build'
 import { treeIn } from '../../../shared/poe2/build/build-view'
 import { mainGemOf } from '../../../shared/poe2/build/main-gem'
 import { phaseAtLevel, phasesOf } from '../../../shared/poe2/build/phases'
-import { NO_MARKS, type LevelingPlan, type LevelingStep } from '../../../shared/poe2/leveling'
+import {
+  marksIn,
+  NO_MARKS,
+  withMark,
+  type LevelingPlan,
+  type LevelingStep
+} from '../../../shared/poe2/leveling'
 import { costIn } from '../../../shared/poe2/leveling/guide-points'
 import { withTrials } from '../../../shared/poe2/live/ascendancy-gems'
 import { askedAt, levelNews } from '../../../shared/poe2/live/level-news'
@@ -162,7 +168,8 @@ it('asks for the weapons of both sets, and warns of a gem that comes before its 
 
 it('takes what the game shows as done, in the plan and in the notice of the phase', () => {
   const build = fivePhases()
-  const at = (level: number, taken: Set<number>) => planOf(build, level, NO_MARKS, { taken })
+  const at = (level: number, taken: Set<number>) =>
+    planOf(build, level, doneBy(build, level), { taken })
   // Nothing was to give back in any of these steps.
   const all = treeAt(build, 70)
   expect(pointsIn(at(70, all)).filter(({ state }) => state !== 'seen')).toMatchObject([
@@ -176,9 +183,9 @@ it('takes what the game shows as done, in the plan and in the notice of the phas
   // With some of them, only the others are left.
   const some = new Set([...all].slice(0, all.size - 6))
   const due = pointsIn(at(70, some)).find(({ state }) => state !== 'seen')
-  // Of the six, their level gave four: the other two come with the next ones.
-  expect(due).toMatchObject({ level: 66, take: 4, state: 'now' })
-  expect(pointsIn(at(70, some)).filter(({ level }) => level === 72)).toMatchObject([{ take: 2 }])
+  // Of the six, their level and the bonus of the endgame gave five: the other comes with the next one.
+  expect(due).toMatchObject({ level: 66, take: 5, state: 'now' })
+  expect(pointsIn(at(70, some)).filter(({ level }) => level === 71)).toMatchObject([{ take: 1 }])
   expect(begunPhaseChange(build, 67, [...some])?.taken).toBe(6)
 })
 
@@ -232,7 +239,7 @@ it.each([
     const tree = treeIn(build, phaseAtLevel(phases, level)!.selection.treeIndex)!
     const mine = treeAt(build, level)
     const taken = new Set([...new Set(file)].filter((id) => mine.has(id)).slice(0, level - 1))
-    const plan = planOf(build, level, NO_MARKS, isTold ? { taken } : {})
+    const plan = planOf(build, level, doneBy(build, level), isTold ? { taken } : {})
     const ids = plan.acts.flatMap(({ steps }) => steps.map(({ id }) => id))
     expect(new Set(ids).size).toBe(ids.length)
     const steps = stepsOf(plan)
@@ -335,7 +342,7 @@ it('gives back and takes in one step when the change of tree is late', () => {
       gems: [['Contagion']]
     }
   ])
-  const plan = planOf(build, 45, NO_MARKS, { taken: new Set(nodes(90101, 50)) })
+  const plan = planOf(build, 45, doneBy(build, 45), { taken: new Set(nodes(90101, 50)) })
   const steps = pointsIn(plan).filter(({ state }) => state !== 'seen')
   // Forty-four levels and twelve of the campaign, less the fourteen that stay.
   expect(steps[0]).toMatchObject({ id: plan.next, level: 42, back: 36, take: 42 })
@@ -384,8 +391,8 @@ it('asks for the weapon of the other set when it becomes the main one, and tells
   const late = planOf(build, 46, doneBy(build, 46), person)
   expect(stepsOf(late).find(({ id }) => id === late.next)).toMatchObject({ level: 42, back: 36 })
   const marks = doneBy(build, 46)
-  const steps = { ...marks.steps, [late.next!]: true }
-  const then = planOf(build, 46, { ...marks, steps }, person)
+  const turned = stepsOf(late).find(({ id }) => id === late.next)!
+  const then = planOf(build, 46, withMark(marks, turned, true), person)
   expect(stepsOf(then).find(({ id }) => id === then.next)).toMatchObject({
     kind: 'piece',
     base: 'Glass Shank',
@@ -458,4 +465,70 @@ it('puts a gem of the ascendancy in the trial that pays for it, with its points 
     const plan = planOf(buildOf('Monk3', [{ level: 16, points, skills }]))
     expect(stepIn(plan, 'gem/archon-of-chayula')).toMatchObject({ level: 38, given: { upTo: 4 } })
   }
+})
+
+/** One tree that only grows, and somebody with the first of its points. */
+const oneTree = () =>
+  pretendGuide([
+    { title: 'Level 1-60', nodes: nodes(90101, 83), gems: [['Contagion']] },
+    { title: 'Level 61-100', nodes: nodes(90101, 110), gems: [['Contagion']] }
+  ]).build
+const withPoints = (count: number) => ({ taken: new Set(nodes(90101, count)) })
+const nextOf = (plan: LevelingPlan): LevelingStep | undefined =>
+  plan.acts.flatMap(({ steps }) => steps).find(({ id }) => id === plan.next)
+
+it('asks for the bonus that gives the points, and never for points the person does not have', () => {
+  const build = oneTree()
+  // The two of act 1 are done and the first of act 2 is not: 20 levels and 4 points, all spent.
+  const marks = doneBy(build, 20)
+  expect(nextOf(planOf(build, 21, marks, withPoints(24)))).toMatchObject({
+    kind: 'bonus',
+    id: 'bonus/a2-pontos-1'
+  })
+  // With one still to spend, one is asked for, and not three.
+  const one = planOf(build, 21, marks, withPoints(23))
+  expect(pointsIn(one).find(({ level }) => level === 21)).toMatchObject({ take: 1 })
+  const all = doneBy(build, 23)
+  expect(nextOf(planOf(build, 21, all, withPoints(24)))).toMatchObject({ kind: 'points', take: 2 })
+  // Who skipped them all reads which one is missing, and not 24 points.
+  const others = Object.fromEntries(
+    Object.entries(doneBy(build, 70).steps).filter(([id]) => !id.includes('ponto'))
+  )
+  const skipped = planOf(build, 62, { ...NO_MARKS, steps: others }, withPoints(61))
+  expect(nextOf(skipped)?.id).toBe('bonus/a1-pontos-1')
+  // More spent than the levels give is proof of the first ones.
+  const some = planOf(build, 62, { ...NO_MARKS, steps: others }, withPoints(65))
+  expect(nextOf(some)?.id).toBe('bonus/a2-pontos-1')
+})
+
+it('asks for more points in a later level after the person marked those of an earlier one', () => {
+  const build = oneTree()
+  const begun = doneBy(build, 8)
+  const campaign = { ...begun, steps: { ...begun.steps, 'gem/contagion': true } }
+  const early = nextOf(planOf(build, 4, campaign, withPoints(2)))!
+  expect(early).toMatchObject({ kind: 'points', take: 1 })
+  const marks = withMark(campaign, early, true)
+  expect(nextOf(planOf(build, 4, marks, withPoints(2)))?.id).not.toBe(early.id)
+  expect(nextOf(planOf(build, 8, marks, withPoints(4)))).toMatchObject({ kind: 'points', take: 3 })
+  // The file keeps it, and one of before it was kept asks again.
+  expect(marksIn(JSON.parse(JSON.stringify(marks)))).toEqual(marks)
+  const old = { ...NO_MARKS, steps: marks.steps }
+  expect(nextOf(planOf(build, 8, old, withPoints(4)))).toMatchObject({ kind: 'points', take: 3 })
+})
+
+it('keeps the points of the next tree while nothing is missing in the one of now', () => {
+  const { build } = pretendGuide([
+    { title: 'Level 1-49', nodes: nodes(90101, 60), gems: [['Contagion']] },
+    { title: 'Level 50-74', nodes: nodes(90113, 60), gems: [['Contagion']] },
+    { title: 'Level 75-100', nodes: nodes(90101, 105), gems: [['Contagion']] }
+  ])
+  const at = (level: number, count: number) =>
+    planOf(build, level, doneBy(build, level), withPoints(count))
+  // The whole tree of 50, and the twelve of the beginning that 75 brings back.
+  expect(pointsIn(at(70, 72)).filter(({ level }) => (level ?? 0) < 75 && level! >= 50)).toEqual(
+    pointsIn(at(70, 72)).filter(
+      ({ level, state }) => level! >= 50 && level! < 75 && state === 'seen'
+    )
+  )
+  expect(nextOf(at(70, 72))).toMatchObject({ level: 75, back: 0 })
 })

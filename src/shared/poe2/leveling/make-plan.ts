@@ -11,7 +11,8 @@ import {
 import type { SaidCampaign } from './leveling-ipc'
 import { nextIn } from './next-step'
 import { whereOf, type LevelingPerson } from './person-now'
-import { pointsLeft } from './points-left'
+import { pointsLeft, type PointsLeft } from './points-left'
+import { summed } from './leveling-totals'
 import { campaignSteps, gemSteps, idMaker, inOrder, slug } from './plan-steps'
 import {
   ENDGAME_ACT,
@@ -19,7 +20,6 @@ import {
   type LevelingAct,
   type LevelingPlan,
   type LevelingStep,
-  type LevelingTotals,
   type LevelingUnknown
 } from './leveling-types'
 
@@ -40,29 +40,6 @@ export type PlanParts = {
 /** More of them would not be read. */
 const MOST_NAMED = 3
 
-const NOTHING: LevelingTotals = {
-  points: 0,
-  spirit: 0,
-  fire: 0,
-  cold: 0,
-  lightning: 0,
-  life: 0,
-  lifePercent: 0,
-  manaPercent: 0,
-  charms: 0,
-  ascendancy: 0
-}
-
-const summed = (all: readonly CampaignGives[]): LevelingTotals => {
-  const sums = { ...NOTHING }
-  for (const one of all) {
-    for (const key of Object.keys(sums) as (keyof LevelingTotals)[]) {
-      sums[key] += one[key] ?? 0
-    }
-  }
-  return sums
-}
-
 /** The table, the guide, what the AI wrote and what is known of the person, as one plan. */
 export function makePlan(parts: PlanParts): LevelingPlan {
   const { guide, marks, person, said, begins = null } = parts
@@ -71,18 +48,23 @@ export function makePlan(parts: PlanParts): LevelingPlan {
   const idFor = idMaker()
 
   const turns = new Map<string, NonNullable<ActPoints['turn']>>()
-  const untold = CAMPAIGN.rewards
-    .filter(({ id, level: from }) => {
-      const isBefore = from !== null && from <= (person.level ?? 0)
-      return isBefore && marks.steps[bonusStep(id)] !== true && !person.rewards.has(id)
-    })
-    .reduce((sum, { gives }) => sum + (gives.points ?? 0), 0)
+  const told = new Set(
+    CAMPAIGN.rewards
+      .map(({ id }) => id)
+      .filter((id) => marks.steps[bonusStep(id)] ?? person.rewards.has(id))
+  )
   const left = pointsLeft(
     LEVELING_ACTS.flatMap((act) => guide[act].points ?? []),
-    { ...person, untold, isFree: parts.isFree }
+    { ...person, told, isFree: parts.isFree }
   )
   /** What the person can do with the points they have, and what waits for the ones to come. */
   const [possible, sure, waiting] = [new Set<string>(), new Set<string>(), new Set<string>()]
+  /** By a step whose points the person does not have: the bonus that gives them. */
+  const giving = new Map<string, string>()
+  /** The mark was for fewer points than the person can have by now. */
+  const old = new Set<string>()
+  const isOld = (id: string, upTo: number | undefined): boolean =>
+    marks.steps[id] === true && upTo !== undefined && (marks.points?.[id] ?? 0) < upTo
   const seen = new Set<string>()
   const isSeen = (step: LevelingStep): boolean =>
     step.kind === 'bonus'
@@ -105,7 +87,9 @@ export function makePlan(parts: PlanParts): LevelingPlan {
     }
   }
   const stated = (step: LevelingStep): LevelingStep => {
-    const mark = marks.steps[step.id] ?? marks.steps[sameAs.get(step.id) ?? '']
+    const mark = old.has(step.id)
+      ? undefined
+      : (marks.steps[step.id] ?? marks.steps[sameAs.get(step.id) ?? ''])
     const state = mark === true ? 'done' : mark === undefined && isSeen(step) ? 'seen' : 'later'
     return { ...step, state }
   }
@@ -170,10 +154,19 @@ export function makePlan(parts: PlanParts): LevelingPlan {
         }
         // Once done it says what it was.
         const { take, back, moves } = now && !isDone ? now : one
-        const isMarked = id in marks.steps
-        const rest = now && !isDone && !isMarked ? now.rest : undefined
+        if (isOld(id, isDone ? undefined : now?.upTo)) {
+          old.add(id)
+        }
+        const isMarked = id in marks.steps && !old.has(id)
+        const rest = now && !isDone ? now.rest : undefined
         const restId = idFor(`points/${slug(key)}/rest`, act)
+        if (isOld(restId, rest?.upTo)) {
+          old.add(restId)
+        }
         if (now) {
+          if (now.lacks !== undefined) {
+            giving.set(id, bonusStep(now.lacks))
+          }
           ;(now.isNow ? possible : waiting).add(id)
           waiting.add(restId)
           if (now.isSure) {
@@ -181,7 +174,10 @@ export function makePlan(parts: PlanParts): LevelingPlan {
           }
         }
         const ahead = toward.filter((point) => isDone || !person.taken?.has(point.id))
-        const stepOf = (own: Pick<ActPoints, 'take' | 'back' | 'moves' | 'level'>, name: string) =>
+        const stepOf = (
+          own: Pick<PointsLeft, 'take' | 'back' | 'level' | 'moves' | 'upTo'>,
+          name: string
+        ) =>
           ({
             ...common,
             id: name,
@@ -192,13 +188,18 @@ export function makePlan(parts: PlanParts): LevelingPlan {
             level: own.level,
             why,
             ...(own.moves && { moves: own.moves }),
+            ...(own.upTo !== undefined && { upTo: own.upTo }),
             ...(ahead.length > 0 && own.take > 0 && { toward: ahead.slice(0, MOST_NAMED) })
           }) as const
         const isOver = now !== undefined && !isDone && !isMarked
         const isHidden = isOver && (now.isPast || (rest !== undefined && !now.isNow))
         const when = isOver ? now.level : level
         return [
-          ...(isHidden ? [] : [stepOf({ take, back, moves, level: when }, id)]),
+          ...(isHidden
+            ? []
+            : [
+                stepOf({ take, back, moves, level: when, upTo: isDone ? undefined : now?.upTo }, id)
+              ]),
           ...(rest ? [stepOf({ ...rest, back: 0 }, restId)] : [])
         ]
       })
@@ -247,7 +248,7 @@ export function makePlan(parts: PlanParts): LevelingPlan {
     acts.flatMap(({ steps }) => steps),
     { now: where.now, isOver: where.over.is, turns, oldWeapons, taken: person.taken }
   )
-  const next =
+  const wanted =
     change?.id ??
     nextIn(
       [...late, ...ahead.filter(({ act }) => act === where.now)].filter(canDo),
@@ -258,6 +259,8 @@ export function makePlan(parts: PlanParts): LevelingPlan {
     ahead.find(canDo)?.id ??
     ahead[0]?.id ??
     null
+  // Nobody spends what they do not have: first the bonus that gives it.
+  const next = giving.get(wanted ?? '') ?? wanted
 
   const has = (id: string): boolean =>
     acts.some(({ steps }) =>

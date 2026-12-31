@@ -13,7 +13,9 @@ import {
   type LevelingMarks,
   type LevelingPerson,
   type LevelingPlan,
-  type SaidCampaign
+  type LevelingStep,
+  type SaidCampaign,
+  withMark
 } from '../../../shared/poe2/leveling'
 import type { Poe2Build, Poe2TreeVersion } from '../../../shared/poe2/build'
 import type { Poe2CompactTree } from '../../../shared/poe2/tree'
@@ -92,17 +94,18 @@ export function levelingDesk({
 
   async function mark(
     step: string,
-    alter: (marks: LevelingMarks) => LevelingMarks
+    alter: (marks: LevelingMarks, step: LevelingStep) => LevelingMarks
   ): Promise<boolean> {
     const place = await placeNow()
     if (!place) {
       return false
     }
     const { acts } = await planOf(place)
-    if (!acts.some(({ steps }) => steps.some(({ id }) => id === step))) {
+    const found = acts.flatMap(({ steps }) => steps).find(({ id }) => id === step)
+    if (!found) {
       return false
     }
-    await files.marks.change(place.ownFolder, (marks) => alter(marks ?? NO_MARKS))
+    await files.marks.change(place.ownFolder, (marks) => alter(marks ?? NO_MARKS, found))
     changed()
     return true
   }
@@ -114,7 +117,7 @@ export function levelingDesk({
       return place && planOf(place)
     },
     mark: (step: string, done: boolean): Promise<boolean> =>
-      mark(step, (marks) => ({ ...marks, steps: { ...marks.steps, [step]: done } })),
+      mark(step, (marks, found) => withMark(marks, found, done)),
     choose: async (step: string, option: string | null): Promise<boolean> => {
       if (option !== null && !choiceOf(step)?.options.some(({ id }) => id === option)) {
         return false

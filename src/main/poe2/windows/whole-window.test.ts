@@ -18,7 +18,8 @@ const tell = vi.fn()
 
 function pretendWindow() {
   let isGone = false
-  return Object.assign(new EventEmitter(), {
+  const events = new EventEmitter()
+  return Object.assign(events, {
     webContents: new EventEmitter(),
     isDestroyed: () => isGone,
     isFocused: () => front === 'own',
@@ -27,7 +28,7 @@ function pretendWindow() {
     focus: () => shown.push('active'),
     destroy(): void {
       isGone = true
-      this.emit('closed')
+      events.emit('closed')
     }
   })
 }

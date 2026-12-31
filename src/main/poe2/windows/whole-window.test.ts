@@ -38,6 +38,7 @@ function pretendWindow() {
 let page: ReturnType<typeof pretendWindow>
 const open = () =>
   createWholeWindow({
+    begins: () => {},
     open: () => (page = pretendWindow()) as unknown as BrowserWindow,
     game: {
       find: async () => (front === 'game' ? game : null),

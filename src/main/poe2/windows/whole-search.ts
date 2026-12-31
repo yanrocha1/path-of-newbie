@@ -1,15 +1,13 @@
 // What the whole search shows and does: the item copied last, its lines and what the site has for sale.
-import { globalShortcut, screen, type BrowserWindow } from 'electron'
+import { globalShortcut, screen } from 'electron'
 import type { CopiedItemCard } from '../../../shared/poe2/copied-item'
 import type { AdjustLine } from '../../../shared/poe2/trade'
 import type { GlanceAct, GlanceView } from '../../../shared/poe2/windows/glance'
-import { areaOverGame } from '../../../shared/poe2/windows/over-place'
 import { formOf, type WholeView } from '../../../shared/poe2/windows/whole'
 import { isWindowlessLaunch } from '../../window/activation/foreground-activation-policy'
-import type { WindowRect } from '../../window/presentation/window-bounds-validation'
+import { areasOfGame, openAboveGame } from './above-game'
 import { copiedShown } from './copied-shown'
 import { createGameWindow } from './game-window'
-import { createGlanceWindow } from './glance-window'
 import { followKeyboard } from './keyboard-return'
 import { panelSources } from './panel-sources'
 import { sendView } from './tell-windows'
@@ -25,25 +23,6 @@ export type WholeDoor = {
   readonly search: (id: string, choice: unknown) => void
 }
 
-function openWhole(place: WindowRect): BrowserWindow {
-  const window = createGlanceWindow('whole', {
-    ...place,
-    frame: false,
-    transparent: true,
-    backgroundColor: '#00000000',
-    hasShadow: false,
-    type: 'toolbar',
-    skipTaskbar: true,
-    resizable: false,
-    movable: false,
-    maximizable: false,
-    minimizable: false,
-    fullscreenable: false
-  })
-  window.setAlwaysOnTop(true, 'screen-saver')
-  return window
-}
-
 function holdEscape(press: () => void): () => void {
   // Taken by another program, the page itself still closes on it.
   const isOurs = globalShortcut.register('Escape', press)
@@ -56,6 +35,8 @@ function holdEscape(press: () => void): () => void {
 
 export function wholeSearch(outside: {
   readonly view: () => GlanceView
+  /** It was asked for: what else is open over the game closes. */
+  readonly begins: () => void
   readonly tellHidden: (isHidden: boolean) => void
   readonly changed: () => void
 }) {
@@ -67,15 +48,13 @@ export function wholeSearch(outside: {
   const shown = (): CopiedItemCard | null => door?.card() ?? null
 
   const window = createWholeWindow({
-    open: openWhole,
+    open: (place) => openAboveGame('whole', place),
+    begins: outside.begins,
     game: createGameWindow(),
     cursor: () => screen.getCursorScreenPoint(),
     areaOf: (game) => {
-      const place = game && screen.screenToDipRect(null, game)
-      const display = place
-        ? screen.getDisplayMatching(place)
-        : screen.getDisplayNearestPoint(screen.getCursorScreenPoint())
-      return place ?? areaOverGame(null, display)
+      const areas = areasOfGame(game, screen.getCursorScreenPoint())
+      return areas.game ?? areas.usable
     },
     form: () => formOf(savedWindows().whole.opens),
     aside: () => savedWindows().whole.aside,

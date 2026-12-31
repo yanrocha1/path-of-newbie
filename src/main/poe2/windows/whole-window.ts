@@ -10,9 +10,8 @@ import {
 } from '../../../shared/poe2/windows/whole'
 import type { WindowRect } from '../../window/presentation/window-bounds-validation'
 import type { FoundGame, GameWindow } from './game-window'
+import { whileInFront } from './while-in-front'
 
-/** Only while it is open. */
-const LOOK_MS = 250
 /** Going from the game to it, Windows may say for an instant that nobody is in front. */
 const LOOKS_AWAY = 2
 
@@ -24,6 +23,8 @@ const within = (at: WindowRect, area: WindowRect): WindowRect => ({
 
 export function createWholeWindow(outside: {
   readonly open: (place: WindowRect) => BrowserWindow
+  /** It was asked for: what else is open over the game closes. */
+  readonly begins: () => void
   readonly game: GameWindow
   readonly cursor: () => { x: number; y: number }
   /** Where the game is on the screen, in its units. */
@@ -87,14 +88,12 @@ export function createWholeWindow(outside: {
     const window = outside.open(area)
     const keyboard = outside.followKeyboard(window)
     const letEscape = outside.holdEscape(close)
-    let away = 0
-    const looking = setInterval(() => {
-      away = outside.game.isFront(game.window) || window.isFocused() ? 0 : away + 1
-      if (away >= LOOKS_AWAY) {
-        // The person went to another program: that one keeps the keyboard.
-        close(false)
-      }
-    }, LOOK_MS)
+    const stopLooking = whileInFront(
+      () => outside.game.isFront(game.window) || window.isFocused(),
+      // The person went to another program: that one keeps the keyboard.
+      () => close(false),
+      LOOKS_AWAY
+    )
     now = {
       window,
       form,
@@ -102,7 +101,7 @@ export function createWholeWindow(outside: {
       at: within(at, area),
       giveBack: keyboard.giveBack,
       end: () => {
-        clearInterval(looking)
+        stopLooking()
         letEscape()
       }
     }
@@ -135,6 +134,7 @@ export function createWholeWindow(outside: {
       tell()
       return true
     }
+    outside.begins()
     asked += 1
     const mine = asked
     const game = await outside.game.find().catch(() => null)

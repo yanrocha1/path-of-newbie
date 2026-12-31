@@ -1,6 +1,7 @@
 import type { CopiedItemCard } from '../copied-item'
 import type { AdjustChoice, AdjustLine } from '../trade/adjust-lines'
 import type { PanelUnsought } from './panel'
+import { GAME } from './panel-place'
 import { DEFAULT_WHOLE_SHORTCUT, readShortcut } from './shortcut'
 
 export const COPY_OPENS = ['card', 'column', 'whole'] as const
@@ -84,8 +85,6 @@ const SIZE = { width: 1200, least: 960, height: 820 }
 /** With less than this, seeing more lines is worth more than seeing the game around it. */
 const LEAST_HEIGHT = 640
 const MARGIN = 8
-/** What the game keeps for itself at a height of 1080, as in `panel-place.ts`. */
-const GAME = { height: 1080, orbs: 236, map: 328, effects: 64, side: 24 }
 
 /** At the other side of the item, and out of the life, the mana, the map and the effects while there is
  *  room. */

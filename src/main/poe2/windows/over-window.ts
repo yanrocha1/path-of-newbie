@@ -115,11 +115,11 @@ export function overTheGame(outside: {
   })
   const whole = wholeSearch({
     view: outside.view,
+    begins: onlyOne.add(() => whole.close()),
     tellHidden,
     changed: () => {
       if (whole.isOpen()) {
         over.hide()
-        over.panel.hide()
       }
       outside.followShortcut()
     }
@@ -133,18 +133,17 @@ export function overTheGame(outside: {
       whole.close()
     },
     show(card: CopiedItemCard | null): void {
+      // First: the card does not come while the search has its place.
+      whole.show(card)
       over.show(card?.whole ? null : card)
       over.panel.tell()
-      whole.show(card)
     },
     panel: {
       ...over.panel,
-      press(): void {
-        whole.close()
+      press: () =>
         void over.panel
           .toggle()
-          .catch((error: unknown) => console.error('[poe2] the panel did not open', error))
-      },
+          .catch((error: unknown) => console.error('[poe2] the panel did not open', error)),
       /** The app said how the build is; it may come after the panel closed. */
       fed(): void {
         isFed = over.panel.place() !== null || outside.isOtherOpen()

@@ -220,6 +220,20 @@ function Body(props: {
   )
 }
 
+/** Steps of another level are never shown as those of now. */
+function oldWords(
+  state: ImproveState & { status: 'ready' | 'working' },
+  { t }: Known['texts']
+): string | null {
+  const { about, levelNow } = state
+  const was = about?.level ?? null
+  return levelNow === undefined
+    ? null
+    : was === null || levelNow === null
+      ? t('foundOldAny')
+      : t('foundOld', { was, now: levelNow })
+}
+
 /** The answer without a step to show, in one sentence. */
 function sayNone(
   state: ImproveState & { status: 'ready' }
@@ -248,6 +262,7 @@ export function FoundSteps(props: {
   const { t } = known.texts
   const steps = 'steps' in state ? state.steps : []
   const isWorking = state.status === 'working'
+  const old = 'levelNow' in state ? oldWords(state, known.texts) : null
   const stop = isWorking ? (
     <Button onClick={() => void stopImproving()}>{t('foundStop')}</Button>
   ) : (
@@ -260,19 +275,33 @@ export function FoundSteps(props: {
   ].filter((note) => note !== null)
   const note = notes.join(' ')
 
+  if (state.status === 'none') {
+    return (
+      <Showcase title={t('foundAsk')} text={t('foundNoneText')} menu={menu}>
+        <div className="im-acts">
+          <Button kind="main" onClick={findImprovements}>
+            {t('foundLook')}
+          </Button>
+        </div>
+      </Showcase>
+    )
+  }
+
   // By itself it shows the first one still to do, and what the person picks stays.
   const next = steps.findIndex(({ done }) => !done)
   const at = picked !== null && picked < steps.length ? picked : Math.max(0, next)
   const step = steps[at]
   if (!step) {
     const [title, text] =
-      state.status === 'ready'
-        ? sayNone(state).map((key) => t(key))
-        : state.status === 'failed'
-          ? [t('foundFailed'), t(STOP_TEXT[state.reason])]
-          : state.status === 'changed'
-            ? [t('foundChanged'), t('foundChangedText')]
-            : [t('foundLooking'), t('foundLookingText')]
+      state.status === 'ready' && old
+        ? [t('foundOldTitle'), old]
+        : state.status === 'ready'
+          ? sayNone(state).map((key) => t(key))
+          : state.status === 'failed'
+            ? [t('foundFailed'), t(STOP_TEXT[state.reason])]
+            : state.status === 'changed'
+              ? [t('foundChanged'), t('foundChangedText')]
+              : [t('foundLooking'), t('foundLookingText')]
     return (
       <Showcase title={title ?? ''} text={text} note={note} menu={menu}>
         {isWorking ? <p className="im-old">{t('foundWorks')}</p> : null}
@@ -357,13 +386,19 @@ export function FoundSteps(props: {
           : undefined
       }
     >
+      {old ? (
+        <div className="im-acts im-of-before" role="status">
+          <p>{old}</p>
+          {isWorking ? null : stop}
+        </div>
+      ) : null}
       <Body
         step={step}
         known={known}
         before={beforeAt === -1 ? null : { at: beforeAt + 1, show: () => setPicked(beforeAt) }}
       />
       <div className="im-acts">
-        {stop}
+        {old && !isWorking ? null : stop}
         {canAsk ? (
           <Button
             kind="word"

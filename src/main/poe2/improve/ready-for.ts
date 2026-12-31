@@ -1,6 +1,11 @@
 import type { Poe2Build } from '../../../shared/poe2/build'
-import { saidLevel, treeIn, type BuildSelection } from '../../../shared/poe2/build/build-view'
-import { phasesOf } from '../../../shared/poe2/build/phases'
+import {
+  savedSelection,
+  saidLevel,
+  treeIn,
+  type BuildSelection
+} from '../../../shared/poe2/build/build-view'
+import { phaseShown, phasesOf } from '../../../shared/poe2/build/phases'
 import type { Poe2PhaseSelection } from '../../../shared/poe2/engine'
 import { mostPointsAt } from '../../../shared/poe2/live/level-points'
 import type { Poe2CompactTree } from '../../../shared/poe2/tree'
@@ -22,27 +27,40 @@ export function spentIn(build: Poe2Build, tree: Poe2CompactTree | null): number 
 
 /** The level the pieces of this stage are for: where it begins, and the one of the whole build when
  *  the file has no stages that say it. */
-export const levelOfPieces = (build: Poe2Build, stage: Poe2PhaseSelection): number =>
-  phasesOf(build).find(({ selection }) => isAt(selection, stage))?.level ?? build.character.level
+export const levelOfPieces = (
+  build: Poe2Build,
+  stage: Poe2PhaseSelection,
+  tree: Poe2CompactTree | null
+): number =>
+  phasesOf(build).find(({ selection }) => isAt(selection, stage))?.level ?? levelOf(build, tree)
+
+/** One of the planner says no level, and the one the app keeps for it is nobody's: then it is the first
+ *  that may have all its points. */
+function levelOf(build: Poe2Build, tree: Poe2CompactTree | null): number {
+  const said = saidLevel(build)
+  const spent = said === null ? spentIn(build, tree) : null
+  return said ?? (spent === null ? build.character.level : Math.max(1, spent - mostPointsAt(1) + 1))
+}
 
 /** The level the small steps are for: they change the last tree and gems of the file, never those of an
- *  earlier stage. Null for who is in one of these. */
+ *  earlier stage. Null for who is in one of these, unless the file itself says its level: its last stage
+ *  may have a name without one. */
 export function levelOfSteps(
   build: Poe2Build,
   stage: Poe2PhaseSelection,
   tree: Poe2CompactTree | null
 ): number | null {
   const { activeTreeIndex, activeSkillSetId } = build.sets
-  if (stage.spec !== activeTreeIndex || String(stage.skillSet) !== activeSkillSetId) {
-    return null
-  }
-  const spent = spentIn(build, tree)
-  // One of the planner says no level: the first that may have all its points.
+  const isOfOther = stage.spec !== activeTreeIndex || String(stage.skillSet) !== activeSkillSetId
+  return !isOfOther ? levelOf(build, tree) : isPast(build, stage) ? null : saidLevel(build)
+}
+
+/** The person is in a stage after the one the file was saved with. */
+function isPast(build: Poe2Build, stage: Poe2PhaseSelection): boolean {
+  const phases = phasesOf(build)
+  const saved = phaseShown(phases, savedSelection(build))
   return (
-    saidLevel(build) ??
-    (phasesOf(build).length > 0 && spent !== null
-      ? Math.max(1, spent - mostPointsAt(1) + 1)
-      : build.character.level)
+    saved !== null && phases.findIndex((one) => isAt(one.selection, stage)) > phases.indexOf(saved)
   )
 }
 

@@ -179,6 +179,9 @@
   gap: var(--poe2-space-2) calc(var(--poe2-unit) * 1);
   margin-top: calc(var(--poe2-unit) * 1.125);
 }
+.poe2 .im-of-before > p {
+  margin: 0;
+}
 .poe2 .im-acts > .po-button {
   text-shadow: none;
 }

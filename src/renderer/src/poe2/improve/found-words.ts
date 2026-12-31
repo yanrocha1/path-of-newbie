@@ -178,21 +178,25 @@ export function stepWords(
     }
     case 'empty':
       return {
-        title: swapTitle('foundMissing', theSlot(step.slot, known, of), texts),
-        text: t('foundEmptyText'),
-        short: t('foundEmptyShort')
+        title: swapTitle(
+          step.unseen ? 'foundCopy' : 'foundMissing',
+          theSlot(step.slot, known, of),
+          texts
+        ),
+        text: t(step.unseen ? 'foundUnseenText' : 'foundEmptyText'),
+        short: t(step.unseen ? 'foundUnseenShort' : 'foundEmptyShort')
       }
     case 'charm':
       return {
-        title: swapTitle('foundMissing', t('foundOneCharm'), texts),
-        text: t('foundCharmText'),
-        short: t('foundEmptyShort')
+        title: swapTitle(step.unseen ? 'foundUse' : 'foundMissing', t('foundOneCharm'), texts),
+        text: t(step.unseen ? 'foundCharmUnseen' : 'foundCharmText'),
+        short: t(step.unseen ? 'foundUnseenShort' : 'foundEmptyShort')
       }
     case 'socket':
       return {
-        title: swapTitle('foundMissing', t('foundJewel'), texts),
-        text: t('foundSocketText'),
-        short: t('foundEmptyShort')
+        title: swapTitle(step.unseen ? 'foundUse' : 'foundMissing', t('foundJewel'), texts),
+        text: t(step.unseen ? 'foundSocketUnseen' : 'foundSocketText'),
+        short: t(step.unseen ? 'foundUnseenShort' : 'foundEmptyShort')
       }
     case 'point': {
       const to = step.to === null || step.to === step.point ? null : known.pointName(step.to)

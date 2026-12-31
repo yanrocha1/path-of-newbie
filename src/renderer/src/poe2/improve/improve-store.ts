@@ -28,7 +28,15 @@ export function watchImprove(): () => void {
 }
 
 export function findImprovements(): void {
-  useImprove.setState({ isOpen: true })
+  // The button is answered at once: main says a moment later whether there is a build to look at.
+  const state: ImproveState = {
+    status: 'working',
+    stage: 'broken',
+    since: Date.now(),
+    steps: [],
+    about: null
+  }
+  useImprove.setState({ isOpen: true, state })
   void ask(() => window.api.poe2Improve.start())
 }
 export const stopImproving = (): Promise<void> => ask(() => window.api.poe2Improve.stop())

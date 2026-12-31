@@ -27,13 +27,15 @@ import { levelOfPieces, levelOfSteps, spentIn } from './ready-for'
 export type ImproveSubject = {
   /** Changes with the pieces they wear. */
   readonly key: string
+  /** Which of their characters it is of; null when the game does not tell, or of the build alone. */
+  readonly who: string | null
   readonly of: 'person' | 'build'
   readonly lent: boolean
   readonly level: number
   /** Null when `level` is only what a file without one opens with. */
   readonly saidLevel: number | null
   /** What the pieces of the build are for, at the stage they are in. */
-  readonly piecesFrom: number
+  readonly piecesFrom: () => Promise<number>
   /** What the small steps are for; null while they are in an earlier stage. */
   readonly stepsFrom: () => Promise<number | null>
   readonly build: Poe2Build
@@ -65,6 +67,8 @@ export type ImproveEngine = {
 }
 
 export type PersonToImprove = {
+  /** Which of their characters; null when the game does not tell. */
+  readonly character: string | null
   readonly own: OwnForCopied
   readonly point: PointToTake | null
 }
@@ -95,6 +99,8 @@ export function improveEngine(
       const found = await person()
       const has = found && (found.own.pieces.length > 0 || found.own.points) ? found : null
       const spec = treeIn(build, build.sets.activeTreeIndex)
+      const tree = async (): Promise<Poe2CompactTree | null> =>
+        spec && (await service.getTreeData(spec.treeVersion))
       const own: OwnForCopied = has?.own ?? {
         stage: defaultPhaseFromBuild(build),
         level: null,
@@ -121,17 +127,16 @@ export function improveEngine(
       const level = own.level ?? build.character.level
       return {
         key: JSON.stringify(own.pieces.map(({ slot, text }) => [slot, text])),
+        who: found?.character ?? null,
         of: has ? 'person' : 'build',
         lent: has?.own.lent === true,
         level,
         saidLevel: own.level ?? saidLevel(build),
-        piecesFrom: levelOfPieces(build, own.stage),
-        stepsFrom: async () =>
-          levelOfSteps(build, own.stage, spec && (await service.getTreeData(spec.treeVersion))),
+        piecesFrom: async () => levelOfPieces(build, own.stage, await tree()),
+        stepsFrom: async () => levelOfSteps(build, own.stage, await tree()),
         build,
         point: has?.point ?? null,
-        spare: async () =>
-          has?.point || !spec ? 0 : sparePoints(build, await service.getTreeData(spec.treeVersion)),
+        spare: async () => (has?.point || !spec ? 0 : sparePoints(build, await tree())),
         places: [...hands, ...PLACES],
         wears: (slot) => own.pieces.some((piece) => piece.slot === slot),
         checkUp: (signal) => read(buildCheckUp, signal),

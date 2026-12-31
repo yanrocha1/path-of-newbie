@@ -33,6 +33,9 @@ export type ShortResistance = {
   readonly enough: number
 }
 
+/** Nobody told the app what is there: it may well not be empty. */
+type Unseen = { readonly unseen?: true }
+
 /** What does not work, or is how people die. */
 export type BrokenStep =
   | {
@@ -55,9 +58,9 @@ export type BrokenStep =
       readonly low: readonly ShortResistance[]
       readonly buy: ImproveBuy
     }
-  | { readonly kind: 'empty'; readonly slot: string; readonly buy: ImproveBuy }
-  | { readonly kind: 'charm'; readonly count: number; readonly buy: ImproveBuy }
-  | { readonly kind: 'socket'; readonly point: number }
+  | (Unseen & { readonly kind: 'empty'; readonly slot: string; readonly buy: ImproveBuy })
+  | (Unseen & { readonly kind: 'charm'; readonly count: number; readonly buy: ImproveBuy })
+  | (Unseen & { readonly kind: 'socket'; readonly point: number })
 
 export type FreeStep =
   /** The person has a point to spend, and the build says where. */
@@ -98,6 +101,10 @@ export type ImproveAbout = {
   readonly missed: boolean
 }
 
+/** The level they are at, when the steps were found at another, and maybe for another stage. Missing
+ *  while these are of now. */
+type LevelNow = number | null
+
 export type ImproveState =
   | { readonly status: 'none' }
   /** The build or the pieces are others since then. */
@@ -110,6 +117,7 @@ export type ImproveState =
       readonly since: number
       readonly steps: readonly ImproveStep[]
       readonly about: ImproveAbout | null
+      readonly levelNow?: LevelNow
     }
   | {
       readonly status: 'ready'
@@ -117,6 +125,7 @@ export type ImproveState =
       readonly stopped: boolean
       readonly steps: readonly ImproveStep[]
       readonly about: ImproveAbout
+      readonly levelNow?: LevelNow
     }
 
 export type Poe2ImproveApi = {

@@ -10,6 +10,8 @@ export type KeptImprove = {
   /** The fingerprint of the build it is for, and the pieces the person wore. */
   readonly base: string
   readonly pieces: string
+  /** Which of their characters; null when the game did not tell. */
+  readonly who: string | null
   /** The plan its steps are in; null when it had none. */
   readonly plan: string | null
   readonly stopped: boolean
@@ -24,6 +26,7 @@ function isKept(value: unknown): value is KeptImprove {
     kept.version === 1 &&
     typeof kept.base === 'string' &&
     typeof kept.pieces === 'string' &&
+    (kept.who === null || typeof kept.who === 'string') &&
     (kept.plan === null || typeof kept.plan === 'string') &&
     typeof kept.stopped === 'boolean' &&
     Array.isArray(kept.steps) &&

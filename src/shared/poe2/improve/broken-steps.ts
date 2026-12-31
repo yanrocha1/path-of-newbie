@@ -111,13 +111,15 @@ export type BrokenSituation = {
   /** Of which numbers the file marks no reward of the campaign. */
   readonly uncounted: UncountedRewards
   readonly mainHand: string | null
+  /** The app only knows the pieces somebody copied, or that the file has: an empty place may not be. */
+  readonly unseen: boolean
 }
 
 /** What does not work and what kills, the most urgent first, with what is only suspected apart: a
  *  reward of the campaign the file leaves out may be all that is missing. */
 export function brokenSteps(
   { facts, findings }: Poe2CheckUp,
-  { level, uncounted, mainHand }: BrokenSituation
+  { level, uncounted, mainHand, unseen }: BrokenSituation
 ): { readonly steps: readonly BrokenStep[] } & Pick<ImproveAbout, 'unsure' | 'lacks'> {
   const unsure = new Set<ImproveAbout['unsure'][number]>()
   const low: ShortResistance[] = []
@@ -144,6 +146,7 @@ export function brokenSteps(
       searchForEmpty(slot, { level, low: low.slice(0, 1), mainHand, ...(need && { need }) })
     )
   }
+  const mark = unseen ? ({ unseen: true } as const) : {}
   const stepOf = (one: Poe2CheckUpFinding): BrokenStep | null => {
     switch (one.kind) {
       case 'attribute': {
@@ -181,14 +184,16 @@ export function brokenSteps(
           ? {
               kind: 'empty',
               slot,
+              ...mark,
               buy: empty(slot, searchForEmpty(slot, { level, low, mainHand }))
             }
-          : { kind: 'socket', point: Number(socket) }
+          : { kind: 'socket', point: Number(socket), ...mark }
       }
       case 'empty-charms':
         return {
           kind: 'charm',
           count: one.count,
+          ...mark,
           buy: empty('Charm 1', charmSearch(facts.thaws, level))
         }
       default:

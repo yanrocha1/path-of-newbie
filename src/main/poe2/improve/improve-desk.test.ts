@@ -16,7 +16,9 @@ import {
   PRETEND_XML,
   pretendEngine
 } from '../swap/swap-pretend.test-support'
+import { isFileWhole } from '../saved-data/file-checks'
 import { ImproveDesk } from './improve-desk'
+import { POE2_IMPROVE_FILE } from './improve-shelf'
 import {
   pretendImproveEngine,
   share,
@@ -231,6 +233,18 @@ describe('six invented builds', () => {
   })
 })
 
+it('a place nobody copied a piece of is not known, and one of a whole build is empty', async () => {
+  open(NOTHING_FREE)
+  who = { findings: [{ basis: 'missing', kind: 'empty-slot', slot: 'Boots' }] }
+  const { steps } = await answer()
+  expect(steps).toMatchObject([{ kind: 'empty', slot: 'Boots', unseen: true }])
+  who = { ...who, change: { key: 'none', of: 'build' } }
+  news.length = 0
+  const { steps: ofBuild } = await answer()
+  expect(ofBuild[0]).toMatchObject({ kind: 'empty', slot: 'Boots' })
+  expect(ofBuild[0]).not.toHaveProperty('unseen')
+})
+
 it('says there is nothing when all is right', async () => {
   open(NOTHING_FREE)
   expect(await answer()).toMatchObject({ steps: [], about: { lacks: false, missed: false } })
@@ -287,6 +301,8 @@ it('a look begun before the search never says there is none', async () => {
 it('keeps the answer until the pieces or the build change, and not for a step taken from it', async () => {
   const first = await answer()
   const step = first.steps.find((one) => one.kind === 'plan')!
+  // The next opening sets apart whatever the check does not know.
+  expect(await isFileWhole(POE2_IMPROVE_FILE, path.join(folder, POE2_IMPROVE_FILE))).toBe(true)
   open()
   expect(await desk.get()).toEqual(first)
 
@@ -304,6 +320,52 @@ it('keeps the answer until the pieces or the build change, and not for a step ta
   who = {}
   await store.importText(PRETEND_XML.replace('level="42"', 'level="43"'), 'other.xml')
   expect((await desk.get()).status).not.toBe('ready')
+})
+
+it('a level later the steps say they are of before, and their searches go by the level of now', async () => {
+  open(NOTHING_FREE)
+  who = { level: 57, findings: [COLD], wishes: { 'Ring 1': [COLD_RING] } }
+  const first = await answer()
+  expect(first.levelNow).toBeUndefined()
+  const LEVEL = 'buy.search.filters.req_filters.filters.lvl.max'
+  expect(first.steps[0]).toHaveProperty(LEVEL, 57)
+
+  who = { ...who, level: 59 }
+  const later = await desk.get()
+  expect(later).toMatchObject({ status: 'ready', levelNow: 59, about: { level: 57 } })
+  expect(later.status === 'ready' && later.steps[0]).toHaveProperty(LEVEL, 59)
+
+  who = { ...who, level: 57 }
+  expect(await desk.get()).toEqual(first)
+})
+
+it('a level in the middle of the search does not end it, and the steps say it at once', async () => {
+  let isSearching = false
+  open({
+    search: (_wanted, given) => {
+      isSearching = true
+      return new Promise((_resolve, reject) => {
+        given.addEventListener('abort', () => reject(new Error('stopped')))
+      })
+    }
+  })
+  who = { level: 57, findings: [COLD] }
+  await desk.start()
+  await vi.waitFor(() => expect(isSearching).toBe(true))
+  who = { ...who, level: 59 }
+  desk.look()
+  await vi.waitFor(() => expect(news.at(-1)).toMatchObject({ status: 'working', levelNow: 59 }))
+  expect(await desk.stop()).toMatchObject({ status: 'ready', stopped: true, levelNow: 59 })
+})
+
+it('with another character the steps go away, and come back with the one they are of', async () => {
+  open(NOTHING_FREE)
+  who = { findings: [COLD] }
+  const first = await answer()
+  who = { ...who, change: { who: 'other' } }
+  expect(await desk.get()).toEqual({ status: 'none' })
+  who = { findings: [COLD] }
+  expect(await desk.get()).toEqual(first)
 })
 
 it('tells the AI of the pieces worn only with leave, and never a name the file made up', async () => {

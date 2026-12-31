@@ -97,11 +97,12 @@ export function pretendImproveEngine(read: () => PretendCharacter): ImproveEngin
       } = read()
       return {
         key: 'pieces',
+        who: 'one',
         of: 'person',
         lent: false,
         saidLevel: level,
         level,
-        piecesFrom: build.character.level,
+        piecesFrom: async () => build.character.level,
         stepsFrom: async () => build.character.level,
         build,
         point: null,

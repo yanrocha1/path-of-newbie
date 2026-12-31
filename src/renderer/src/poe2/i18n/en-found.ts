@@ -7,6 +7,8 @@ export const enFound: Record<keyof typeof ptFound, string> = {
   foundAgain: 'Look again',
   foundStep: 'Step {n}',
   foundOthers: 'The other steps',
+  foundLook: 'Look',
+  foundNoneText: 'The app looks at the build you follow and shows up to five steps, without AI.',
   foundLooking: 'Looking at the build',
   foundLookingText: 'The first step shows here as soon as it is ready.',
   foundLookingBroken: 'Looking for what is missing…',
@@ -22,6 +24,9 @@ export const enFound: Record<keyof typeof ptFound, string> = {
   foundMissed: 'The app could not measure a part of it.',
   foundChanged: 'The build changed',
   foundChangedText: 'The steps were from before. Look again.',
+  foundOld: 'An older list: it is for level {was}, and you are at {now}.',
+  foundOldAny: 'An older list: your level changed.',
+  foundOldTitle: 'Your level changed',
   foundFailed: 'The app could not measure',
   foundUnsure: 'You may lack {what}. Check it in the game.',
   foundNoDamage:
@@ -54,6 +59,14 @@ export const enFound: Record<keyof typeof ptFound, string> = {
   foundSpiritText: 'You are {n} Spirit short, and not everything can stay on.',
   foundSpiritOff: 'Until then, turn off {list}.',
   foundEmptyText: 'The place is empty: a piece there only adds.',
+  foundCopy: 'Copy {piece}',
+  foundUse: 'Use {piece}',
+  foundUnseenText:
+    'The app does not know what you wear there. In the game, press Ctrl+C twice on the piece. If you wear nothing, open the search.',
+  foundCharmUnseen:
+    'The app does not know if you already use one. It protects you by itself in a tight spot.',
+  foundSocketUnseen: 'The app does not know if this socket already has a jewel.',
+  foundUnseenShort: 'not known',
   foundCharmText: 'The place is empty, and a Charm protects you by itself in a tight spot.',
   foundSocketText: 'The tree has an empty socket waiting for a jewel.',
   foundPointText: 'You have a point to spend, and this is the next one of your build.',

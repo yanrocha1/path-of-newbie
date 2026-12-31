@@ -70,7 +70,7 @@ export async function findImprovements(parts: ImproveRunParts): Promise<{
   const { build } = subject
   const isFarBelow = (level: number | null): boolean =>
     subject.of === 'person' && (level === null || subject.level < level - FAR_FROM_BUILD)
-  const isFar = isFarBelow(subject.piecesFrom)
+  const isFar = isFarBelow(await subject.piecesFrom())
   // A piece of the finished build says nothing of what to look for that far below it.
   const theirs = subject.places.filter((slot) => !isFar || subject.wears(slot))
   let steps: readonly ImproveStep[] = []
@@ -125,7 +125,9 @@ export async function findImprovements(parts: ImproveRunParts): Promise<{
       skillSetId: build.sets.activeSkillSetId,
       treeIndex: build.sets.activeTreeIndex
     }),
-    mainHand
+    mainHand,
+    // What a person copied is all that is known of them, and a guide of the planner has no plain pieces.
+    unseen: subject.of === 'person' || build.source.kind === 'planner'
   })
   const about = (): ImproveAbout => ({
     of: subject.of,

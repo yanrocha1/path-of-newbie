@@ -123,6 +123,7 @@ describe.runIf(process.platform === 'win32')('what the steps say, with the real 
   it('below zero in the campaign, asks for no more than who is far below the build can wear', async () => {
     const xml = witchWearing({ level: 85, penalty: 30 }, ['+45% to Fire Resistance'], [])
     const who: PersonToImprove = {
+      character: null,
       own: {
         stage: { itemSetId: '1', weaponSet: 1, skillSetId: '1', treeIndex: 1 } as never,
         level: 12,

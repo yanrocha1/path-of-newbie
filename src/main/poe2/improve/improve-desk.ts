@@ -1,4 +1,5 @@
 import type { ImproveStage, ImproveState, ImproveStep } from '../../../shared/poe2/improve'
+import { stepsAtLevel } from '../../../shared/poe2/improve/steps-at-level'
 import type { PlanGoal, PlanState } from '../../../shared/poe2/plan'
 import type { SavedBuild } from '../build/build-files'
 import type { Poe2BuildStore } from '../build/build-store'
@@ -15,12 +16,17 @@ export type ImproveDeskParts = {
   readonly onChanged: (state: ImproveState) => void
 }
 
+/** Its level says the stage too. */
+type Whose = Pick<ImproveSubject, 'key' | 'who' | 'saidLevel'>
+
 type Run = {
   readonly folder: string
   readonly base: string
   readonly abort: AbortController
   readonly since: number
-  pieces: string | null
+  /** Null until the engine says whom it is for. */
+  whose: Whose | null
+  levelNow: number | null
   plan: string | null
   stage: ImproveStage
   so: ImproveSteps
@@ -49,7 +55,8 @@ export class ImproveDesk {
       base: fingerprintXml(saved.xml),
       abort: new AbortController(),
       since: Date.now(),
-      pieces: null,
+      whose: null,
+      levelNow: null,
       plan: null,
       stage: 'broken',
       so: { steps: [], about: null }
@@ -86,15 +93,23 @@ export class ImproveDesk {
       return { status: 'none' }
     }
     const subject = await this.parts.engine.who(saved)
+    // Another character has nothing to do with these: they come back with the one they are of.
+    if (kept.who !== subject.who) {
+      return { status: 'none' }
+    }
     const plan = kept.plan ? await this.parts.plans.get(kept.plan) : null
     return kept.pieces === subject.key && isOfBuild(kept, saved.xml, plan)
       ? {
           status: 'ready',
           stopped: kept.stopped,
-          steps: kept.steps.map((step) =>
-            isDone(step, plan, subject) ? { ...step, done: true } : step
-          ),
-          about: kept.about
+          about: kept.about,
+          ...ofLevel(
+            kept.steps.map((step) =>
+              isDone(step, plan, subject) ? { ...step, done: true } : step
+            ),
+            kept.about.level,
+            subject.saidLevel
+          )
         }
       : { status: 'changed' }
   }
@@ -115,7 +130,7 @@ export class ImproveDesk {
         (await this.parts.store.folder()) === run.folder &&
         saved?.xml &&
         fingerprintXml(saved.xml) === run.base &&
-        (run.pieces === null || (await this.parts.engine.who(saved)).key === run.pieces)
+        (await this.isStill(run, saved))
       if (isSame || this.run !== run) {
         return
       }
@@ -125,10 +140,27 @@ export class ImproveDesk {
     this.parts.onChanged(await this.get())
   }
 
+  /** Whether the search is still for who plays. Another level does not end it: the steps say so. */
+  private async isStill(run: Run, saved: SavedBuild): Promise<boolean> {
+    if (!run.whose) {
+      return true
+    }
+    const { key, who, saidLevel } = await this.parts.engine.who(saved)
+    if (key !== run.whose.key || who !== run.whose.who) {
+      return false
+    }
+    if (this.run === run && run.levelNow !== saidLevel) {
+      run.levelNow = saidLevel
+      this.parts.onChanged(working(run))
+    }
+    return true
+  }
+
   private async work(run: Run, saved: SavedBuild): Promise<void> {
     try {
       const subject = await this.parts.engine.who(saved)
-      run.pieces = subject.key
+      run.whose = subject
+      run.levelNow = subject.saidLevel
       run.abort.signal.throwIfAborted()
       run.so = await findImprovements({
         engine: this.parts.engine,
@@ -179,11 +211,20 @@ export class ImproveDesk {
   }
 
   private async end(run: Run, stopped: boolean): Promise<void> {
-    const { folder, base, pieces, so } = run
+    const { folder, base, whose, so } = run
     const plan = so.steps.some(({ kind }) => kind === 'plan') ? run.plan : null
     const kept: KeptImprove | null =
-      so.about && pieces !== null
-        ? { version: 1, base, pieces, plan, stopped, steps: so.steps, about: so.about }
+      so.about && whose
+        ? {
+            version: 1,
+            base,
+            pieces: whose.key,
+            who: whose.who,
+            plan,
+            stopped,
+            steps: so.steps,
+            about: so.about
+          }
         : null
     if (kept) {
       await improveShelf.keep(folder, kept)
@@ -198,13 +239,20 @@ export class ImproveDesk {
   }
 }
 
-const working = ({ stage, since, so }: Run): ImproveState => ({
+const working = ({ stage, since, so, whose, levelNow }: Run): ImproveState => ({
   status: 'working',
   stage,
   since,
-  steps: so.steps,
-  about: so.about
+  about: so.about,
+  ...ofLevel(so.steps, whose?.saidLevel ?? null, levelNow)
 })
+
+const ofLevel = (
+  steps: readonly ImproveStep[],
+  foundAt: number | null,
+  levelNow: number | null
+): Pick<ImproveState & { status: 'ready' }, 'steps' | 'levelNow'> =>
+  foundAt === levelNow ? { steps } : { steps: stepsAtLevel(steps, levelNow), levelNow }
 
 const isOfBuild = (kept: KeptImprove, xml: string, plan: PlanState | null): boolean => {
   const hasPlan = kept.plan === null || plan?.status === 'ready'

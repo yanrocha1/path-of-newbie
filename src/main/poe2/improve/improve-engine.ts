@@ -20,6 +20,7 @@ import { defaultPhaseFromBuild } from '../engine/pob-engine-summary-sync'
 import { dressedAs } from '../live/dress-engine'
 import type { OwnForCopied } from '../live/own-copied'
 import type { PointToTake } from '../live/point-to-take'
+import { levelOfPieces, levelOfSteps, spentIn } from './ready-for'
 
 /** Whom the answer is for: the person as they are now, or the build alone while the app knows
  *  nothing of them. */
@@ -31,6 +32,10 @@ export type ImproveSubject = {
   readonly level: number
   /** Null when `level` is only what a file without one opens with. */
   readonly saidLevel: number | null
+  /** What the pieces of the build are for, at the stage they are in. */
+  readonly piecesFrom: number
+  /** What the small steps are for; null while they are in an earlier stage. */
+  readonly stepsFrom: () => Promise<number | null>
   readonly build: Poe2Build
   readonly point: PointToTake | null
   /** Points the tree of the file surely still has, for the plan to spend. */
@@ -73,18 +78,10 @@ const statsNow: EngineReading<Poe2CalculatedStats> = async (send) =>
  *  level: only a plain one tells for sure. The campaign gives more points, so this is the least. */
 export function sparePoints(build: Poe2Build, tree: Poe2CompactTree | null): number {
   const level = saidLevel(build)
-  const spec = treeIn(build, build.sets.activeTreeIndex)
-  if (level === null || !spec || !tree || phasesOf(build).length > 0) {
-    return 0
-  }
-  const isSpent = (id: number): boolean => {
-    const node = tree.nodes[String(id)]
-    return !node || (!node.ascendancy && node.kind !== 'class-start')
-  }
-  const inOneSet = new Set([...spec.weaponSet1Nodes, ...spec.weaponSet2Nodes])
-  const inBoth = spec.nodes.filter((id) => !inOneSet.has(id) && isSpent(id)).length
-  const inSet = Math.max(spec.weaponSet1Nodes.length, spec.weaponSet2Nodes.length)
-  return Math.max(0, level - 1 - inBoth - inSet)
+  const spent = spentIn(build, tree)
+  return level === null || spent === null || phasesOf(build).length > 0
+    ? 0
+    : Math.max(0, level - 1 - spent)
 }
 
 export function improveEngine(
@@ -128,6 +125,9 @@ export function improveEngine(
         lent: has?.own.lent === true,
         level,
         saidLevel: own.level ?? saidLevel(build),
+        piecesFrom: levelOfPieces(build, own.stage),
+        stepsFrom: async () =>
+          levelOfSteps(build, own.stage, spec && (await service.getTreeData(spec.treeVersion))),
         build,
         point: has?.point ?? null,
         spare: async () =>

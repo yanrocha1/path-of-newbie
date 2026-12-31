@@ -68,7 +68,9 @@ export async function findImprovements(parts: ImproveRunParts): Promise<{
 }> {
   const { engine, subject, signal, plan, tell } = parts
   const { build } = subject
-  const isFar = subject.of === 'person' && subject.level < build.character.level - FAR_FROM_BUILD
+  const isFarBelow = (level: number | null): boolean =>
+    subject.of === 'person' && (level === null || subject.level < level - FAR_FROM_BUILD)
+  const isFar = isFarBelow(subject.piecesFrom)
   // A piece of the finished build says nothing of what to look for that far below it.
   const theirs = subject.places.filter((slot) => !isFar || subject.wears(slot))
   let steps: readonly ImproveStep[] = []
@@ -152,7 +154,7 @@ export async function findImprovements(parts: ImproveRunParts): Promise<{
       steps = [...steps, { kind: 'point', point, to }]
     }
     told('free')
-    if (room() > 0 && !isFar) {
+    if (room() > 0 && !isFarBelow(await subject.stepsFrom())) {
       steps = [...steps, ...(await smallSteps(Math.max(1, room() - 1)))]
     }
   }

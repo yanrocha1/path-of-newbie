@@ -101,6 +101,8 @@ export function pretendImproveEngine(read: () => PretendCharacter): ImproveEngin
         lent: false,
         saidLevel: level,
         level,
+        piecesFrom: build.character.level,
+        stepsFrom: async () => build.character.level,
         build,
         point: null,
         spare: async () => 0,

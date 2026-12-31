@@ -57,7 +57,8 @@ export const NEAR_THE_END = 85
 const SHORTEST = 4
 
 /** A number after one of these words counts something else, as in "Acts 1-3" or "Tier 15+". */
-const NOT_OF_LEVELS = /(?<!(?<!\p{L})(?:tiers?|acts?|atos?|patch|phases?|fases?|t)\.?\s*)/u.source
+const NOT_OF_LEVELS =
+  /(?<!(?<!\p{L})(?:tiers?|acts?|atos?|akte?|actos?|actes?|patch|phases?|fases?|t)\.?\s*)/u.source
 /** "Part 1-30" is of levels, and "Part 1-3" counts parts. */
 const SHORTEST_SPAN_END = 10
 const SPAN = new RegExp(
@@ -97,7 +98,7 @@ export function levelsInName(name: string): {
 export const MAPS_FROM = CAMPAIGN.acts.at(-1)!.from
 const ROMAN = ['i', 'ii', 'iii', 'iv', 'v', 'vi']
 const ACT =
-  /(?<!\p{L})(?<after>(?:after|post|beyond|depois\s+d[oe]|ap[oó]s|p[oó]s)[\s-]+(?:the\s+|o\s+)?)?(?:acts?|atos?)\.?\s*(?<act>\d|vi|iv|v|i{1,3})(?![\p{L}\d])/iu
+  /(?<!\p{L})(?<after>(?:after|post|beyond|depois\s+d[oe]|ap[oó]s|p[oó]s)[\s-]+(?:the\s+|o\s+)?)?(?:acts?|atos?|akte?|actos?|actes?)\.?\s*(?<act>\d|vi|iv|v|i{1,3})(?![\p{L}\d])/iu
 const AFTER_IT =
   /(?<!\p{L})(?:after|post|beyond|depois\s+d[ae]|ap[oó]s|p[oó]s)[\s-]+(?:the\s+|a\s+)?(?:campaign|campanha)(?!\p{L})/iu
 const OF_CAMPAIGN = /(?<!\p{L})(?:campaign|campanha|level?ling|level\s*up|upando)(?!\p{L})/iu

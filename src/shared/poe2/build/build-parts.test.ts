@@ -152,6 +152,9 @@ describe('a level said in words', () => {
   })
 
   it('never begins the maps or the end before 65, with few points or after others', () => {
+    for (const act of ['Akt 4', 'Acto 4', 'Acte IV', 'Akt 4-6']) {
+      expect(levelsOf(['Leveling', 44], [act, 62])[1]).toEqual([act, 45, 'name'])
+    }
     const late = levelsOf(['Early Maps', 60], ['Mapping', 70], ['Endgame', 75], ['Act 4', 58])
     expect(late.map(([name]) => name)).toEqual(['Act 4', 'Early Maps', 'Mapping', 'Endgame'])
     expect(late.slice(1).every(([, level]) => Number(level) >= 65)).toBe(true)

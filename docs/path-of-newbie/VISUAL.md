@@ -247,8 +247,10 @@ export const minhaTela = defineFixture({
   - A lista já mostra a build que vai sair (`src/shared/poe2/build/parts-layout.ts`, o mesmo caminho da ferramenta da IA): nome, níveis, classe e ascendência, o que falta e o que veio repetido. Corrigir a ordem é mudar o nível ali mesmo.
   - Repetido é só o que tem conteúdo igual. Se a mesma fase vem em versões diferentes, fica a mais nova e a linha diz qual; entre finais do mesmo nível, uma já vem sugerida com o porquê. "Usar esta" troca com um clique, e a ordem de chegada nunca muda o resultado.
   - Arquivos de guias diferentes (o `link` de dentro de cada um) não se misturam: a tela pergunta qual guia usar, ou se é para juntar todos numa build só.
+  - Sem link, ou com link só num deles, os nomes contam (`build/guide-names.ts`): se são de guias diferentes, a tela diz que **podem** ser dois guias e pergunta, com "Juntar todas numa build só" a um clique.
+  - Fases com o mesmo nome e pontos bem diferentes não são chamadas de versões: entram todas, cada uma com os pontos e o nível, e dá para usar só uma (`build/same-name.ts`).
   - Arquivo estragado, grande demais ou de outra classe é uma linha com o nome dele e o motivo, e não para os outros (`bring/LeftOutFiles.tsx`).
-  - A página do guia salva serve só para a lista de fases (`page-variants.ts`, que lê os botões que a pessoa vê): diz quais faltam baixar. Página sem fases diz isso, e a que não deu para ler também; na dúvida, nunca diz que falta algo.
+  - A página do guia salva serve só para a lista de fases (`page-variants.ts`, que lê os botões que a pessoa vê): diz quais faltam baixar. Página sem fases diz isso, e a que não deu para ler também; na dúvida, nunca diz que falta algo. Página cortada, sem o fim, diz que não veio inteira.
   - Quem já tem build escolhe entre trocar e guardar como outra. As duas ficam guardadas, com um botão para voltar.
 
 ![Arquivos soltos](visual/build-sem-ia/arquivos-1440.webp)

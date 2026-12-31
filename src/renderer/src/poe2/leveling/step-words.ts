@@ -98,7 +98,11 @@ function nameOf(
     case 'support':
       return words.name('gems', step.gem)
     case 'piece':
-      return step.unique ? words.name('uniques', step.unique) : placeOf(step, t)
+      return step.swaps
+        ? t('levelSwap')
+        : step.unique
+          ? words.name('uniques', step.unique)
+          : placeOf(step, t)
     case 'points':
       return step.take > 0
         ? t(step.take === 1 ? 'levelPointOne' : 'levelPoints', { n: step.take })
@@ -121,12 +125,20 @@ export function useLevelingWords(inList = false): LevelingWords {
   const words = useGameWords()
   const text = (one: LevelingText): string => one[language]
   const gem = (english: string): string => words.name('gems', english)
+  const calledIn = ({ unique, base }: Pick<LevelingPiece, 'unique' | 'base'>): string =>
+    unique
+      ? words.name('uniques', unique)
+      : base
+        ? words.name('bases', base)
+        : t('levelOtherWeapon')
   const piece = (step: LevelingPiece): string =>
-    step.unique
-      ? words.name('uniques', step.unique)
-      : step.base
-        ? words.name('bases', step.base)
-        : (heldName(step, t, words) ?? placeOf(step, t))
+    step.swaps
+      ? t('levelSwap')
+      : step.unique
+        ? words.name('uniques', step.unique)
+        : step.base
+          ? words.name('bases', step.base)
+          : (heldName(step, t, words) ?? placeOf(step, t))
 
   const pointName = ({ id, name }: { id: number; name: string }): string => words.point(id, name)
 
@@ -146,10 +158,14 @@ export function useLevelingWords(inList = false): LevelingWords {
       ...(needs ? [neededOf(needs, t, words)] : []),
       ...(spirit
         ? [
-            t(spirit.ofPieces ? 'levelSpiritPieces' : 'levelSpirit', {
-              asks: spirit.asks,
-              has: spirit.has
-            })
+            t(
+              spirit.isOpen
+                ? 'levelSpiritOpen'
+                : spirit.ofPieces
+                  ? 'levelSpiritPieces'
+                  : 'levelSpirit',
+              { asks: spirit.asks, has: spirit.has }
+            )
           ]
         : [])
     ]
@@ -188,6 +204,9 @@ export function useLevelingWords(inList = false): LevelingWords {
             : [])
         ]
       case 'piece':
+        if (step.swaps) {
+          return [t('levelSwapHow', { first: calledIn(step), second: calledIn(step.swaps) })]
+        }
         return [
           ...(step.unique || (inList && (step.base || step.held)) ? [placeOf(step, t)] : []),
           ...(!inList && !step.unique && !step.base ? [heldName(step, t, words) ?? ''] : []),

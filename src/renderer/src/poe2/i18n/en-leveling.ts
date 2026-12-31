@@ -47,6 +47,11 @@ export const enLeveling: Record<keyof typeof ptLeveling, string> = {
   levelSword: 'Sword',
   levelShield: 'Shield',
   levelSpirit: 'Short on Spirit: asks {asks}, the campaign gave {has}',
+  levelSpiritOpen:
+    'Short on Spirit: asks {asks}, the campaign gave {has}. The rest has to come from the pieces',
+  levelSwap: 'Swap the weapon sets',
+  levelSwapHow: '{first} goes to set 1, {second} to set 2',
+  levelOtherWeapon: 'the other weapon',
   levelSpiritPieces: 'Short on Spirit: asks {asks}, {has} with the pieces',
   levelFlask: 'New flasks',
   levelSupportOf: 'Supports {name}',

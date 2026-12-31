@@ -127,7 +127,8 @@ export function makePlan(parts: PlanParts): LevelingPlan {
       ...gems.steps,
       ...(pieces.value ?? ready?.pieces ?? []).flatMap(
         ({ slot, until, ...piece }): readonly LevelingStep[] => {
-          const id = idFor(`piece/${slot}/${slug(piece.unique ?? piece.base ?? 'any')}`, act)
+          const name = slug(piece.unique ?? piece.base ?? 'any')
+          const id = idFor(`piece/${slot}/${piece.swaps ? 'swap-' : ''}${name}`, act)
           if (isGone(until, id)) {
             oldWeapons.push(
               ...(slot === 'weapon' && piece.weaponSet !== 2 ? [piece.level ?? 0] : [])

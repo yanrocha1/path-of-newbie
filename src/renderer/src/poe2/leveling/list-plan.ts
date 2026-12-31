@@ -111,6 +111,9 @@ export function piecesLeaving(plan: LevelingPlan): ReadonlyMap<string, LevelingP
       const place = `${step.slot} ${step.weaponSet ?? 1}`
       const old = worn.get(place)
       worn.set(place, step)
+      if (step.swaps && old) {
+        worn.set(`${step.slot} 2`, old)
+      }
       return { step, old }
     })
     // One that only goes to the other hand, or to the other ring, does not leave.

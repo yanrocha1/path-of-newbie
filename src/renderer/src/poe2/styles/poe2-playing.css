@@ -128,7 +128,9 @@
     align-content: center;
     font-size: calc(var(--u) * 2);
   }
+  /* Two warnings at once take three lines in a small window. */
   .pl-effect > .lv-note {
+    -webkit-line-clamp: 3;
     margin-top: 0.3em;
     min-height: 2lh;
   }

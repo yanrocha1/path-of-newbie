@@ -191,7 +191,8 @@ export function levelingDesk({
       await files.marks.change(to.folder, () => ({
         ...marks,
         steps: still(marks.steps),
-        options: still(marks.options)
+        options: still(marks.options),
+        ...(marks.points && { points: still(marks.points) })
       }))
     },
     /** For the AI's tool: `alter` may refuse by throwing, and then nothing is written. The plan is the

@@ -17,41 +17,51 @@ type Told = PretendLeveling & {
   spoilers?: boolean
   /** Said of the next step, which is then a gem that lacks something. */
   warned?: GemWarnings
+  /** The next step is two weapons that change place. */
+  isSwap?: boolean
 }
 
-/** The same plan with a gem that lacks something as its next step. */
-function withWarned(plan: LevelingPlan, warned: GemWarnings): LevelingPlan {
+type OwnStep = Partial<LevelingStep> & Pick<LevelingStep, 'id' | 'kind'>
+const lacking = (warned: GemWarnings): OwnStep => ({
+  ...warned,
+  id: 'gem/explosive-shot',
+  kind: 'gem',
+  gem: 'Explosive Shot',
+  instead: null
+})
+const SWAP: OwnStep = {
+  id: 'piece/weapon/swap-glass-shank',
+  kind: 'piece',
+  slot: 'weapon',
+  unique: null,
+  base: 'Glass Shank',
+  lookFor: [],
+  weaponSet: 1,
+  swaps: { unique: null, base: 'Crude Bow' }
+}
+
+/** The same plan with another step as its next one. */
+function withNext(plan: LevelingPlan, own: OwnStep): LevelingPlan {
   const acts = plan.acts.map((one) => ({
     ...one,
     steps: one.steps.map((step): LevelingStep => {
-      const { id, act, state, level } = step
-      return id === plan.next
-        ? {
-            id,
-            act,
-            state,
-            level,
-            ...warned,
-            from: 'guide',
-            why: null,
-            kind: 'gem',
-            gem: 'Explosive Shot',
-            instead: null
-          }
+      const { act, state, level } = step
+      return step.id === plan.next
+        ? ({ act, state, level, from: 'guide', why: null, ...own } as LevelingStep)
         : step
     })
   }))
-  return { ...plan, acts }
+  return { ...plan, acts, next: own.id }
 }
 
 function at(told: Told): ReturnType<typeof defineFixture> {
   const own = pretendLeveling({ act: 3, ...told })
-  const { warned } = told
+  const next = told.warned ? lacking(told.warned) : told.isSwap ? SWAP : null
   const get = async (): Promise<LevelingPlan | null> => {
     const plan = await own.get()
     // With no level in the plan the screen never says there is no point to spend.
     const known = plan && { ...plan, level: 36 }
-    return known && warned ? withWarned(known, warned) : known
+    return known && next ? withNext(known, next) : known
   }
   const api = { ...own, get }
   const show = (): void => {
@@ -104,4 +114,13 @@ const LACKS: Told = {
 }
 export const roadWarned = at(LACKS)
 export const roadWarnedEnglish = at({ ...LACKS, language: 'en' })
+/** The guide says a piece gives Spirit, and not how much. */
+const OPEN: Told = {
+  ...LACKS,
+  warned: { ...LACKS.warned, spirit: { asks: 90, has: 60, ofPieces: false, isOpen: true } }
+}
+export const roadOpenSpirit = at(OPEN)
+export const roadOpenSpiritEnglish = at({ ...OPEN, language: 'en' })
+export const roadSwap = at({ done: 5, isSwap: true })
+export const roadSwapEnglish = at({ done: 5, isSwap: true, language: 'en' })
 export const secondWarned = at({ ...LACKS, isSecond: true })

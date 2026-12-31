@@ -137,6 +137,10 @@ export function gemWarnings({ build, gems, asked, ready, inUse, linesAt }: Asked
     if (!speaker || speaker.gem !== gem || speaker.isSaid || known === null) {
       return undefined
     }
+    const ofTree = spiritRules(known)
+    if (ofTree.isOpen) {
+      return undefined
+    }
     const worn = asked.filter((piece) => isWorn(piece, level))
     const linesOf = (some: readonly Piece[]): readonly string[] =>
       some.flatMap(({ ofSpirit = [] }) => ofSpirit)
@@ -149,14 +153,18 @@ export function gemWarnings({ build, gems, asked, ready, inUse, linesAt }: Asked
         const rules = spiritRules([...known, ...ofPieces])
         const asks = [...keptBy(level, rules).values()].reduce((sum, one) => sum + one, 0)
         const has = spiritThere(ofCampaign(level), rules)
-        return { asks, has, ofPieces: ofPieces.length > 0, isSure: rules.isSure }
+        const { isSure, isOpen } = rules
+        return { asks, has, ofPieces: ofPieces.length > 0, isSure, isOpen }
       })
       .toSorted((a, b) => Number(a.isSure) - Number(b.isSure) || b.has - b.asks - (a.has - a.asks))
     if (!best?.isSure || best.asks <= best.has) {
       return undefined
     }
     speaker.isSaid = true
-    return { asks: best.asks, has: best.has, ofPieces: best.ofPieces }
+    const { asks, has, ofPieces, isOpen } = best
+    return isOpen
+      ? { asks, has: spiritThere(ofCampaign(level), ofTree), ofPieces: false, isOpen }
+      : { asks, has, ofPieces }
   }
 
   for (const [level, { skills }] of inUse) {

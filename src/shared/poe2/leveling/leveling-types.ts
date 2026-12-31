@@ -98,6 +98,8 @@ export type GemWarnings = {
     readonly has: number
     /** Some of it is of the pieces the guide asks for, and not of the campaign. */
     readonly ofPieces: boolean
+    /** Those pieces give more, and the guide does not say how much: none of it is in `has`. */
+    readonly isOpen?: true
   }
 }
 /** Names of gems and pieces are the game's, in English, as in the build. */
@@ -130,6 +132,8 @@ export type LevelingPiece = Common & {
   /** The name of what leaves the build from its very place; null when the guide does not make that
    *  sure, and missing in what no guide told. */
   readonly leaves?: string | null
+  /** The weapon of the first set that goes to the second one, while this one takes its place. */
+  readonly swaps?: { readonly unique: string | null; readonly base: string | null }
   /** Of which set of weapons, in a build with both. */
   readonly weaponSet?: 1 | 2
   /** What is to be in the hand, where the guide says no more than that. */

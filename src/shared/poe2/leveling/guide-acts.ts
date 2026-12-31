@@ -22,6 +22,7 @@ import {
   type LevelingText
 } from './leveling-types'
 import {
+  asSwap,
   everyPlace,
   leavesFor,
   levelOf,
@@ -57,6 +58,8 @@ export type ActPiece = {
   /** The name of what leaves the build from its very place; null when that is not sure, and missing in
    *  what no guide told. */
   readonly leaves?: string | null
+  /** The weapon of the first set that goes to the second one, while this one takes its place. */
+  readonly swaps?: { readonly unique: string | null; readonly base: string | null }
   /** Of which set of weapons, in a build with both. */
   readonly weaponSet?: 1 | 2
   /** What is to be in the hand, where the guide says no more than that. */
@@ -167,7 +170,7 @@ export function guideActs(build: Poe2Build, game: GameOfGuide): BuildActs {
     const now = piecesOf(build, stage, game.baseLevel)
     const places = everyPlace(build, stage, game.baseLevel)
     const stay = new Set(places.values())
-    const came = newIn(now, worn).map((piece): Piece => {
+    const came = asSwap(newIn(now, worn), now, worn).map((piece): Piece => {
       const before = had.get(piece.place) ?? []
       return { ...piece, had: before.map((name) => (stay.has(name) ? null : name)) }
     })
@@ -201,7 +204,7 @@ export function guideActs(build: Poe2Build, game: GameOfGuide): BuildActs {
     ]
     worn = now
   }
-  for (const piece of asked) {
+  for (const piece of asked.filter(({ isQuiet }) => !isQuiet)) {
     const act = actOf(levelOf(piece))
     const told = withoutWords({ ...piece, leaves: leavesFor(piece, asked) })
     acts[act].pieces = [...(acts[act].pieces ?? []), told]

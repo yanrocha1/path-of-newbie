@@ -60,6 +60,8 @@ export type Piece = ActPiece & {
   /** Its lines that speak of Spirit. */
   readonly ofSpirit?: readonly string[]
   readonly words?: string
+  /** Another step already says it. */
+  readonly isQuiet?: boolean
   readonly had?: readonly (string | null)[]
 }
 type Worn = Pick<BuildPhase, 'selection' | 'until'> & { readonly level: number }
@@ -133,12 +135,13 @@ export const sameName = (a: Piece, b: Piece): boolean =>
   a.words === b.words
 
 /** Those that the ones before do not have, one for one: two of the same are two pieces. A weapon that
- *  goes to the other set is new there when what it takes the place of leaves the build. */
+ *  goes to the other set is new there when what it takes the place of leaves the build, or goes to where
+ *  this one was. */
 export function newIn(now: readonly Piece[], worn: readonly Piece[]): readonly Piece[] {
   const left = [...worn]
   const isTaking = (piece: Piece): boolean => {
     const old = worn.find(({ place }) => place === piece.place)
-    return old !== undefined && !now.some((one) => sameName(one, old))
+    return old !== undefined && (!now.some((one) => sameName(one, old)) || isSwap(piece, now, worn))
   }
   const takes = (piece: Piece, isSure: boolean): boolean => {
     const at = left.findIndex(
@@ -152,6 +155,41 @@ export function newIn(now: readonly Piece[], worn: readonly Piece[]): readonly P
   return now.filter((piece) => !takes(piece, true)).filter((piece) => !takes(piece, false))
 }
 
+/** Two pieces, each now in the place of the other. */
+function isSwap(piece: Piece, now: readonly Piece[], worn: readonly Piece[]): boolean {
+  const old = worn.find(({ place }) => place === piece.place)
+  const [set, other] = [setOfHand(piece), setOfHand(piece) === 1 ? 2 : 1]
+  const isThere = (all: readonly Piece[], one: Piece): boolean =>
+    all.some((each) => each.slot === piece.slot && setOfHand(each) === other && sameName(each, one))
+  return (
+    set !== null &&
+    old !== undefined &&
+    !sameName(old, piece) &&
+    isThere(now, old) &&
+    isThere(worn, piece)
+  )
+}
+
+/** Two sets that change place are one step: the weapon that goes to the first one says it for all. */
+export function asSwap(
+  came: readonly Piece[],
+  now: readonly Piece[],
+  worn: readonly Piece[]
+): readonly Piece[] {
+  const swapped = came.filter((piece) => isSwap(piece, now, worn))
+  const teller =
+    swapped.find((one) => one.slot === 'weapon' && setOfHand(one) === 1) ??
+    swapped.find((one) => setOfHand(one) === 1)
+  const old = teller && worn.find(({ place }) => place === teller.place)
+  return came.map((piece) =>
+    piece === teller && old
+      ? { ...piece, swaps: { unique: old.unique, base: old.base } }
+      : swapped.includes(piece)
+        ? { ...piece, isQuiet: true }
+        : piece
+  )
+}
+
 export const levelOf = ({ level }: Piece): number => level ?? 1
 export const withoutWords = ({
   slot,
@@ -161,6 +199,7 @@ export const withoutWords = ({
   level,
   why,
   leaves,
+  swaps,
   weaponSet,
   until,
   held
@@ -171,7 +210,8 @@ export const withoutWords = ({
   lookFor,
   level,
   why,
-  ...(leaves !== undefined && { leaves }),
+  ...(leaves !== undefined && { leaves: swaps ? null : leaves }),
+  ...(swaps && { swaps }),
   ...(weaponSet && { weaponSet }),
   ...(held && { held }),
   ...(until !== undefined && { until })

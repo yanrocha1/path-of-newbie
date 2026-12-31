@@ -532,3 +532,54 @@ it('keeps the points of the next tree while nothing is missing in the one of now
   )
   expect(nextOf(at(70, 72))).toMatchObject({ level: 75, back: 0 })
 })
+
+it('says once that the two weapons change place, and keeps both in use', () => {
+  const [bow, dagger] = [rare('Crude Bow', 1), rare('Glass Shank', 1)]
+  const phase = (title: string, first: string, second: string) => ({
+    title,
+    nodes: nodes(90101, 50),
+    gems: [['Contagion'], ['Lightning Arrow']],
+    pieces: { 'Weapon 1': first, 'Weapon 1 Swap': second }
+  })
+  const plan = planOf(
+    pretendGuide([phase('Level 1-29', bow, dagger), phase('Level 30-100', dagger, bow)]).build
+  )
+  expect(pieces(plan).filter(({ level }) => level === 30)).toMatchObject([
+    {
+      id: 'piece/weapon/swap-glass-shank',
+      base: 'Glass Shank',
+      weaponSet: 1,
+      swaps: { unique: null, base: 'Crude Bow' }
+    }
+  ])
+  expect(pieces(plan)).toHaveLength(3)
+  // The bow is still there for the gem that needs one.
+  expect(JSON.stringify(plan)).not.toContain('"needs"')
+})
+
+it('leads with the skill that deals damage even before it has a support', () => {
+  const skills: Skill[] = [['Frozen Locus', 'Rapid Attacks I'], ['Ice Strike']]
+  expect(mainGemOf(buildOf('Monk3', [{ level: 1, points: 5, skills }]))).toBe('Ice Strike')
+})
+
+it('warns of what the campaign lacks when the guide leaves the Spirit of a piece without a number', () => {
+  const at = (line: string) => {
+    const pieces = { Amulet: rare('Crimson Amulet', 1, line) }
+    const gems = [['Contagion'], ['Herald of Ice'], ['Herald of Thunder']]
+    return spiritIn(
+      planOf(
+        pretendGuide([
+          { title: 'Level 1-9', nodes: nodes(90101, 5), gems: [['Contagion']] },
+          { title: 'Level 10-100', nodes: nodes(90101, 9), gems, pieces }
+        ]).build
+      )
+    )
+  }
+  const open = [[10, { asks: 60, has: 0, ofPieces: false, isOpen: true }]]
+  expect(at('# to Spirit')).toEqual(open)
+  expect(at('+# to Spirit')).toEqual(open)
+  expect(at('+30 to Spirit')).toEqual([[10, { asks: 60, has: 30, ofPieces: true }]])
+  expect(at('+60 to Spirit')).toEqual([])
+  // Of what skills keep it says nothing sure.
+  expect(at('#% increased Reservation Efficiency of Skills')).toEqual([])
+})

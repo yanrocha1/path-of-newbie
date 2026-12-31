@@ -50,6 +50,9 @@ function stepSaid(step: LevelingStep): string | null {
   const by = step.from === 'ai' ? ' (yours)' : ''
   switch (step.kind) {
     case 'piece':
+      if (step.swaps) {
+        return `weapon sets change places${at(step.level)}: ${step.unique ?? step.base ?? 'any'} goes to set 1, ${step.swaps.unique ?? step.swaps.base ?? 'any'} to set 2${by}`
+      }
       return `${step.slot}${step.weaponSet ? ` of weapon set ${step.weaponSet}` : ''}${at(step.level)}: ${step.unique ?? step.base ?? step.held ?? 'any'}${
         step.lookFor.length > 0 ? `, look for ${step.lookFor.map(({ en }) => en).join(', ')}` : ''
       }${by}`

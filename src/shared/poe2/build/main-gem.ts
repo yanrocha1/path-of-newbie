@@ -50,7 +50,13 @@ const isOwn = (group: Poe2SkillGroup): boolean =>
 function damageGroup(build: Poe2Build, groups: readonly Poe2SkillGroup[]) {
   const all = groups.filter(dealsDamage)
   const own = all.filter(isOwn)
-  const found = bestOf(own.length > 0 ? own : all)
+  const supported = bestOf(own.length > 0 ? own : all)
+  // Early on the one that deals the damage may have no support yet, and one that moves away has.
+  const plain = groups.filter((group) => isOwn(group) && leadIn(group) === 3)
+  const found = supported[0] && leadIn(supported[0]) === 3 ? supported : plain
+  if (found.length === 0) {
+    return build.source.kind === 'planner' ? supported[0] : withMostSupports(supported)
+  }
   return build.source.kind === 'planner' ? found[0] : withMostSupports(found)
 }
 

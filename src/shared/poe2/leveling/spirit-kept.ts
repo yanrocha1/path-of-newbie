@@ -15,9 +15,14 @@ export type SpiritRules = {
   readonly efficiency: readonly Efficiency[]
   /** Percent less that something keeps, by its kind. */
   readonly less: readonly { readonly of: string; readonly percent: number }[]
-  /** False with a line of Spirit nobody here can count. */
+  /** False with a line nobody here can count of what skills keep. */
   readonly isSure: boolean
+  /** A line gives more Spirit, and not how much: a guide may leave the number out. */
+  readonly isOpen: boolean
 }
+
+/** "+# to Spirit", or one that depends on something else. */
+const GIVES_MORE = /to (?:Maximum )?Spirit\b|(?:increased|more) Spirit\b(?! Reservation)/i
 
 const RANGE = String.raw`\(?(\d+(?:\.\d+)?)(?:-(\d+(?:\.\d+)?))?\)?`
 const FLAT = new RegExp(`^\\+${RANGE} to (?:Maximum )?Spirit$`, 'i')
@@ -45,7 +50,7 @@ const signedOf = (low: string, high: string | undefined, word: string): number =
 
 /** What the lines of pieces and points change in the Spirit there is and in what skills keep of it. */
 export function spiritRules(lines: readonly string[]): SpiritRules {
-  let [flat, raised, isSure] = [0, 0, true]
+  let [flat, raised, isSure, isOpen] = [0, 0, true, false]
   const efficiency: Efficiency[] = []
   const less: { of: string; percent: number }[] = []
   for (const line of lines.flatMap((one) => one.split('\n'))) {
@@ -73,10 +78,12 @@ export function spiritRules(lines: readonly string[]): SpiritRules {
     } else if (all) {
       less.push({ of: 'skill', percent: Number(all[1]) })
     } else if (!NO_MATTER.test(line)) {
-      isSure = false
+      const isMore = GIVES_MORE.test(line)
+      isOpen ||= isMore
+      isSure &&= isMore
     }
   }
-  return { flat, raised, efficiency, less, isSure }
+  return { flat, raised, efficiency, less, isSure, isOpen }
 }
 
 /** What there is, with what the campaign gave. */

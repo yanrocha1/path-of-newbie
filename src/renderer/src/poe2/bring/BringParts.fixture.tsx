@@ -1,227 +1,31 @@
 // The phases of an invented guide, from the first one that arrives to the build made of them.
-import type {
-  PartFacts,
-  PartReach,
-  Poe2BroughtBuild,
-  Poe2Build,
-  Poe2BuildPart,
-  Poe2KeptBuild,
-  Poe2KeptPart
-} from '../../../../shared/poe2/build'
-import { summariseBuild } from '../../../../shared/poe2/build/build-summary'
-import { savedSelection } from '../../../../shared/poe2/build/build-view'
-import { defineFixture } from '../../component-fixtures/component-fixture'
-import bigBuild from '../build/big-planner-build.fixture-data.json'
-import { useBuild } from '../build/current-build'
+import { pickOnly, type PartFacts } from '../../../../shared/poe2/build'
+import type { defineFixture } from '../../component-fixtures/component-fixture'
 import { keptBuild } from '../build/kept-build.test-support'
-import { tellKept } from '../build/kept-builds'
-import { useLive } from '../playing/live-character'
-import { Full, pause, prepare, type Story } from '../playing/pretend-app.fixture-data'
-import { pretendAlso } from '../playing/pretend-main.fixture-data'
-import { usePoe2Preferences } from '../preferences/preferences-store'
-import { Poe2Shell } from '../shell/Poe2Shell'
+import { pause } from '../playing/pretend-app.fixture-data'
 import { openTab } from '../shell/shell-place'
 import { arrived } from './bring-flow'
-import { confirmOrder, finishParts, sameGuide, trayTakes } from './bring-parts'
+import { confirmOrder, finishParts, joinGuides, pickPart, trayTakes } from './bring-parts'
 import { editParts, joinKept } from './kept-parts'
 import { useBring } from './bring-state'
-import { answerBring, startBring } from './bring-store'
+import { answerBring, bringFiles, startBring } from './bring-store'
+import {
+  APPROVED_PAGE,
+  APPROVED_PHASES,
+  BIG,
+  FOUR_PHASES,
+  type GuidePhase,
+  type Of,
+  PAGE,
+  PHASES,
+  approvedGuide,
+  facts,
+  scene,
+  showGuide
+} from './bring-story.fixture-data'
 
-const PAGE = 'maxroll.gg/poe2/build-guides/bruxa-do-brejo'
-const PHASES = [
-  ['Campanha: besta', 1, 24],
-  ['Campanha: lacaios (nível 20)', 20, 47],
-  ['Primeiros mapas', 55, 88],
-  ['Meio do caminho', 82, 109],
-  ['Final', 90, 122]
-] as const
-
-type Of = 'pt' | 'en'
-/** The guide of the approved picture: one of its five phases was not downloaded yet. */
-const APPROVED_PAGE = 'maxroll.gg/poe2/build-guides/voidbound-lich'
-const APPROVED_PHASES = [
-  [1, 30, { pt: 'Começo', en: 'Start' }],
-  [31, 52, { pt: 'Meio da campanha', en: 'Mid campaign' }],
-  [53, 67, null],
-  [68, 84, { pt: 'Primeiros mapas', en: 'First maps' }],
-  [85, 100, { pt: 'Build pronta', en: 'Finished build' }]
-] as const
-const line = (width: string, height = 10): string =>
-  `<i style="display:block;width:${width};height:${height}px;margin:10px 0;background:#cfc9c4"></i>`
-const approvedGuide = (of: Of): string => {
-  const say = of === 'pt' ? ['Baixe cada fase', 'Nível', 'a'] : ['Get each phase', 'Level', 'to']
-  return `<div style="height:100%;box-sizing:border-box;padding:24px 28px;overflow:hidden;font:600 14px/1.5 sans-serif;color:#2a2522;background:#e8e4dc">
-<b style="font-size:23px">Voidbound Lich</b>${line('92%')}${line('84%')}${line('60%')}${line('100%', 120)}${line('88%')}<p style="font-size:16px">${say[0]}</p>
-${APPROVED_PHASES.map(([from, to]) => `<p style="margin:6px 0;padding:10px 14px;background:#dad5cb">${say[1]} ${from} ${say[2]} ${to}</p>`).join('')}</div>`
-}
-let shownGuide = ''
-
-const GUIDE = `<div style="height:100%;font:16px/1.6 sans-serif;color:#d8dde6;background:#1c2430">
-<div style="padding:26px 34px"><h1>Bruxa do Brejo</h1><p>Guia inventado, só para esta foto.</p>
-${PHASES.map(([name, level]) => `<p><button style="padding:10px 16px;min-width:340px;text-align:left">${name}<br><small>Lv. ${level}+</small></button></p>`).join('')}
-</div></div>`
-
-const facts = (at: number, more: Partial<PartFacts> = {}): PartFacts => {
-  const [name, level, points] = PHASES[at]!
-  return {
-    id: `phase-${at}`,
-    name,
-    file: name,
-    guide: PAGE,
-    className: 'Witch',
-    ascendancy: at === 0 ? null : 'Lich',
-    points,
-    fileLevel: null,
-    nameLevel: level,
-    lastLevel: null,
-    ...more
-  }
-}
-const brought = (all: readonly PartFacts[]): Poe2BroughtBuild[] =>
-  all.map((one, at) => ({ ...one, at, site: 'maxroll.gg', gems: 5 })).toReversed()
-const partIn = (at: number): Poe2BuildPart & Poe2KeptPart => ({
-  ...facts(at),
-  level: PHASES[at]![1],
-  by: 'name',
-  used: true
-})
-
-const BIG = bigBuild as unknown as Poe2Build
-const WHOLE = BIG.sets.trees.at(-1)!
-const LAST_GEMS = BIG.sets.skills.at(-1)!
-/** One stage for each phase, as the main process makes them of the files. */
-function buildOf(parts: readonly Poe2BuildPart[], reach: PartReach | null = null): Poe2Build {
-  const source = { ...BIG.source, title: 'Bruxa do Brejo', guide: PAGE, parts, reach }
-  const titles = parts.map(
-    ({ level }, at) => `Level ${level}-${(parts[at + 1]?.level ?? (reach?.level ?? 100) + 1) - 1}`
-  )
-  const last = parts.length
-  return {
-    ...BIG,
-    source: source as Poe2Build['source'],
-    sets: {
-      ...BIG.sets,
-      trees: parts.map(({ points }, at) => ({
-        ...WHOLE,
-        index: at + 1,
-        title: titles[at]!,
-        // A few of the campaign's points are given back when the maps begin.
-        nodes: WHOLE.nodes.slice(at > 1 ? 4 : 0, points + (at > 1 ? 4 : 0)),
-        // And some count with one set of weapons from there on.
-        weaponSet1Nodes: at > 1 ? WHOLE.nodes.slice(20, 26) : []
-      })),
-      activeTreeIndex: last,
-      skills: titles.map((title, at) => ({
-        ...LAST_GEMS,
-        id: String(at + 1),
-        title,
-        groups: LAST_GEMS.groups.slice(0, 2 + at)
-      })),
-      activeSkillSetId: String(last),
-      items: titles.map((title, at) => ({
-        ...BIG.sets.items.at(-1)!,
-        id: String(at + 1),
-        title
-      })),
-      activeItemSetId: String(last)
-    }
-  }
-}
-const keptOf = (parts: readonly Poe2BuildPart[], reach: PartReach | null): Poe2KeptBuild =>
-  keptBuild(BIG.source.importedAt, {
-    current: true,
-    name: 'Bruxa do Brejo',
-    guide: PAGE,
-    parts,
-    reach
-  })
-
-type Scene = Story & {
-  /** What came by the guide's button. */
-  came?: readonly PartFacts[]
-  /** The phases of the build in use. */
-  has?: readonly number[]
-  reach?: PartReach | null
-  kept?: readonly Poe2KeptBuild[]
-  run?: () => Promise<void> | void
-}
-
-function show(scene: Scene): void {
-  const { came = [], has, reach = null, kept } = scene
-  const parts = (has ?? []).map(partIn)
-  const build = has ? buildOf(parts, reach) : null
-  prepare({ card: null, canFollow: true, character: build ? 'build' : 'none', ...scene })
-  const list = kept ?? (build ? [keptOf(parts, reach)] : [])
-  pretendAlso({
-    poe2Build: {
-      getCurrent: async () => build,
-      importLink: async () => ({ ok: false, error: { code: 'link-not-accepted', details: {} } }),
-      listKept: async () => list,
-      listBrought: async () => brought(came),
-      partsOf: async (id) =>
-        kept ? [{ ...partIn(kept.findIndex((one) => one.id === id)), id }] : parts,
-      joinParts: async () => {
-        const all = (kept ?? PHASES).map((_, at) => partIn(at))
-        tellKept([keptOf(all, null)])
-        return { ok: true, build: buildOf(all) }
-      }
-    }
-  })
-  tellKept(list)
-  if (build) {
-    const told = summariseBuild(build)
-    usePoe2Preferences.setState({ build: told.key })
-    useBuild.setState({ build, told, selection: savedSelection(build), loaded: true })
-  }
-  if (scene.gameLevel) {
-    useLive.setState({
-      game: {
-        level: scene.gameLevel,
-        taken: null,
-        source: 'game-log',
-        at: '2026-01-01T00:00:00Z'
-      }
-    })
-  }
-}
-
-/** Outside Electron a `<webview>` is an empty box: the made-up guide goes inside it. */
-function showGuideInPages(): void {
-  new MutationObserver(() => {
-    for (const page of document.querySelectorAll('webview:empty')) {
-      // No iframe: one taken out while it loads leaves the check waiting for ever.
-      const site = document.createElement('div')
-      site.attachShadow({ mode: 'open' }).innerHTML = shownGuide || GUIDE
-      site.style.cssText = 'width:100%;height:100%'
-      page.append(site)
-      setTimeout(() => page.dispatchEvent(new Event('did-stop-loading')), 60)
-    }
-  }).observe(document.body, { childList: true, subtree: true })
-}
-
-const scene = (story: Scene): ReturnType<typeof defineFixture> =>
-  defineFixture({
-    setup: () => {
-      showGuideInPages()
-      show(story)
-    },
-    interact: async () => {
-      // The shell looks for the saved files first, and here there are none.
-      await pause()
-      show(story)
-      await pause()
-      await story.run?.()
-      await pause()
-    },
-    render: () => (
-      <Full>
-        <Poe2Shell />
-      </Full>
-    )
-  })
-
-const approvedParts = (of: Of): PartFacts[] =>
-  APPROVED_PHASES.flatMap(([from, to, name], at) =>
+const approvedParts = (of: Of, phases: readonly GuidePhase[]): PartFacts[] =>
+  phases.flatMap(([from, to, name], at) =>
     name
       ? [
           facts(0, {
@@ -237,21 +41,26 @@ const approvedParts = (of: Of): PartFacts[] =>
         ]
       : []
   )
-const approvedBring = (language: Of): ReturnType<typeof defineFixture> =>
+const approvedBring = (
+  language: Of,
+  phases: readonly GuidePhase[] = APPROVED_PHASES
+): ReturnType<typeof defineFixture> =>
   scene({
     tab: 'build',
     language,
     withoutAi: true,
-    came: approvedParts(language),
+    came: approvedParts(language, phases),
     run: async () => {
-      shownGuide = approvedGuide(language)
+      showGuide(approvedGuide(language, phases))
       startBring()
       await answerBring(`https://${APPROVED_PAGE}`)
-      await trayTakes({ ids: approvedParts(language).map(({ id }) => id), refused: 0 })
+      await trayTakes({ ids: approvedParts(language, phases).map(({ id }) => id), out: [] })
     }
   })
 export const bringBuild = approvedBring('pt')
 export const bringBuildEnglish = approvedBring('en')
+export const bringWhole = approvedBring('pt', FOUR_PHASES)
+export const bringWholeEnglish = approvedBring('en', FOUR_PHASES)
 /** The Build tab before there is one, and the same screen in the first run. */
 export const noBuild = scene({ tab: 'build', withoutAi: true })
 export const noBuildEnglish = scene({ tab: 'build', language: 'en' })
@@ -270,7 +79,7 @@ async function guideOpen(): Promise<void> {
 }
 async function arriving(ids: readonly number[]): Promise<void> {
   await guideOpen()
-  await trayTakes({ ids: ids.map((at) => `phase-${at}`), refused: 0 })
+  await trayTakes({ ids: ids.map((at) => `phase-${at}`), out: [] })
 }
 
 /** The notices fold what they have to say into one line. */
@@ -349,7 +158,7 @@ export const either = scene({
 const came = async (): Promise<void> => {
   startBring()
   useBring.setState({ lines: [] })
-  arrived()
+  await arrived()
 }
 export const joined = scene({ tab: 'build', has: [0, 1, 2, 3, 4], run: came })
 const start = { has: [0], reach: { level: 20, isSure: true } } as const
@@ -403,7 +212,13 @@ export const apartJoined = scene({
 /** The campaign of one guide, and the rest of another. */
 const OTHER_PAGE = 'maxroll.gg/poe2/build-guides/lich-da-neblina'
 const twoGuides = [
-  facts(0, { id: 'phase-0', name: 'Bruxa do Brejo - Campanha', points: 40, nameLevel: null }),
+  facts(0, {
+    id: 'phase-0',
+    name: 'Bruxa do Brejo - Campanha',
+    file: 'Bruxa do Brejo - Campanha',
+    points: 40,
+    nameLevel: null
+  }),
   ...(
     [
       ['Lich da Neblina - Campanha', 44],
@@ -412,7 +227,14 @@ const twoGuides = [
       ['Lich da Neblina - Final', 121]
     ] as const
   ).map(([name, points], at) =>
-    facts(1, { id: `phase-${at + 1}`, name, points, guide: OTHER_PAGE, nameLevel: null })
+    facts(1, {
+      id: `phase-${at + 1}`,
+      name,
+      file: name,
+      points,
+      guide: OTHER_PAGE,
+      nameLevel: null
+    })
   )
 ]
 const mixed = {
@@ -421,10 +243,117 @@ const mixed = {
   run: () => arriving([0, 1, 2, 3, 4]).then(finishParts)
 } as const
 export const twoGuidesAsked = scene(mixed)
-const mixedOrder = { ...mixed, run: () => mixed.run().then(() => sameGuide('partsAllSame')) }
+const mixedOrder = { ...mixed, run: () => mixed.run().then(() => joinGuides()) }
 export const twoGuidesOrder = scene(mixedOrder)
 export const twoGuidesOrderEnglish = scene({ ...mixedOrder, language: 'en' })
 export const twoGuidesEither = scene({ ...mixed, run: () => mixedOrder.run().then(confirmOrder) })
+/** The question comes before anything is mixed, and the guide left out stays a press away. */
+export const twoGuidesFirst = scene({ ...mixed, run: () => arriving([0, 1, 2, 3, 4]) })
+export const twoGuidesFirstEnglish = scene({
+  ...mixed,
+  language: 'en',
+  run: () => arriving([0, 1, 2, 3, 4])
+})
+/** The files of both dropped at once, with no guide open beside. */
+const bothDropped = {
+  ...mixed,
+  withoutAi: true,
+  run: () => {
+    startBring()
+    return trayTakes({ ids: twoGuides.map(({ id }) => id), out: [] })
+  }
+} as const
+export const twoGuidesDropped = scene(bothDropped)
+export const twoGuidesDroppedEnglish = scene({ ...bothDropped, language: 'en' })
+const oneOfTwo = { ...mixed, run: () => arriving([0, 1, 2, 3, 4]).then(() => pickPart('phase-1')) }
+export const twoGuidesPicked = scene(oneOfTwo)
+export const twoGuidesPickedEnglish = scene({ ...oneOfTwo, language: 'en' })
+
+/** A guide that writes its own name in every file, and nothing of the phase. */
+const oneName = {
+  tab: 'build',
+  came: [40, 80, 118].map((points, at) =>
+    facts(1, {
+      id: `phase-${at}`,
+      name: 'Lich da Neblina',
+      file: 'Lich da Neblina',
+      mark: String(at),
+      points,
+      nameLevel: null
+    })
+  ),
+  run: () => arriving([0, 1, 2])
+} as const
+export const sameName = scene(oneName)
+export const sameNameEnglish = scene({ ...oneName, language: 'en' })
+export const sameNameOnly = scene({
+  ...oneName,
+  run: () => arriving([0, 1, 2]).then(() => pickPart(pickOnly('phase-1')))
+})
+
+/** Of one class and no link: only the names say there are two guides. */
+const byName = {
+  tab: 'build',
+  came: twoGuides.map((one) => ({ ...one, guide: '' })),
+  run: () => arriving([0, 1, 2, 3, 4])
+} as const
+export const guidesByName = scene(byName)
+export const guidesByNameEnglish = scene({ ...byName, language: 'en' })
+const byNamePicked = {
+  ...byName,
+  run: () => arriving([0, 1, 2, 3, 4]).then(() => pickPart('phase-1'))
+}
+export const guidesByNamePicked = scene(byNamePicked)
+export const guidesByNamePickedEnglish = scene({ ...byNamePicked, language: 'en' })
+
+const DAY = Date.UTC(2026, 11, 20, 15, 30)
+/** Two versions of one phase, and two endings that ask for the same. */
+const twins = {
+  tab: 'build',
+  came: [
+    facts(0, { mark: 'a' }),
+    facts(2, { id: 'phase-1', mark: 'old', made: DAY }),
+    facts(2, { id: 'phase-2', mark: 'new', made: DAY + 86_400_000 }),
+    facts(4, { id: 'phase-3', name: 'Final de fogo', file: 'Final de fogo', mark: 'b' }),
+    facts(4, { id: 'phase-4', name: 'Final de gelo', file: 'Final de gelo', mark: 'c' })
+  ],
+  run: () => arriving([0, 1, 2, 3, 4])
+} as const
+export const versions = scene(twins)
+export const versionsEnglish = scene({ ...twins, language: 'en' })
+/** A file of none of the names in the list of the guide. */
+const odd = {
+  tab: 'build',
+  came: [facts(0), facts(1, { name: 'Lich v3', file: 'Lich v3' })],
+  run: async () => {
+    await arriving([0, 1])
+    useBring.setState({ listed: PHASES.map(([name]) => name) })
+  }
+} as const
+export const listUnsure = scene(odd)
+export const listUnsureEnglish = scene({ ...odd, language: 'en' })
+const pageOf = (inside: string): File =>
+  new File([`<link rel="canonical" href="https://${PAGE}">${inside}</body></html>`], 'guia.html')
+const cutPage = async (): Promise<void> => {
+  await guideOpen()
+  await bringFiles([
+    new File(
+      [`<link rel="canonical" href="https://${PAGE}"><button role="radio">Ato 4`],
+      'guia.html'
+    )
+  ])
+}
+export const pageCut = scene({ tab: 'build', run: cutPage })
+export const pageCutEnglish = scene({ tab: 'build', language: 'en', run: cutPage })
+const savedPage = (inside: string) => async (): Promise<void> => {
+  await guideOpen()
+  await bringFiles([pageOf(inside)])
+}
+const UNREAD = '<button role="radio">Ato 4</button><button role="radio"></button>'
+export const pageUnread = scene({ tab: 'build', run: savedPage(UNREAD) })
+export const pageUnreadEnglish = scene({ tab: 'build', language: 'en', run: savedPage(UNREAD) })
+export const pageNoPhases = scene({ tab: 'build', run: savedPage('') })
+export const pageNoPhasesEnglish = scene({ tab: 'build', language: 'en', run: savedPage('') })
 const begun = { ...coming, gameLevel: 55 }
 export const phaseBegun = scene(begun)
 export const phaseBegunEnglish = scene({ ...begun, language: 'en' })

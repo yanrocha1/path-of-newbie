@@ -1,5 +1,5 @@
-import type { ItemKind } from '../../../../shared/poe2/build/item-kinds'
-import { placesFor } from '../../../../shared/poe2/live/own-pieces'
+import type { ItemKind } from './item-kinds'
+import { placesFor } from '../live/own-pieces'
 
 /** As the authors write them, in English and Portuguese, without accents. The longer names come first:
  *  what one of them took is not read again. */

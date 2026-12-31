@@ -59,10 +59,12 @@ it('a build taken out while the list is being read does not come back', async ()
   expect(await levelsIn(store)).toEqual([12])
 })
 
-it('a build brought again meanwhile stays as it came', async () => {
+it('a build brought meanwhile stays as it came, and so does the one before', async () => {
+  const [, witch] = await open().listKept()
   const { store, listing } = await whileListing()
+  await store.use(witch!.id)
   await store.importText(xmlOf('Witch', 41), 'Witch.xml')
   release()
   await listing
-  expect(await levelsIn(store)).toEqual([41, 12])
+  expect(await levelsIn(store)).toEqual([41, 40, 12])
 })

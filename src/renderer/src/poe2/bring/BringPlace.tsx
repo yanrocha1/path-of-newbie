@@ -14,6 +14,9 @@ import { useBring, type Say, type Wait } from './bring-state'
 import { answerBring, askAboutBuild, closeBring } from './bring-store'
 import { saidNow } from './said-now'
 import { BuildCame } from './BuildCame'
+import { GuideSteps } from './GuideSteps'
+import { LeftOutFiles } from './LeftOutFiles'
+import { ListedPhases } from './ListedPhases'
 import { NextStep } from './NextStep'
 
 /** How to bring it: once the first phase is here, the list says it all. */
@@ -112,8 +115,11 @@ export function BringPlace(props: {
       <section className="bring" aria-label={t('bringTalk')}>
         <BringLink page={page} />
         {TAKES_FILES.has(wait) ? <BringDrop isPage={wait === 'page'} /> : null}
+        {(wait === 'link' || wait === 'later') && !tray.length ? <GuideSteps /> : null}
         <div className="bring-said" role="log">
-          {hasCome && !tray.length && (wait === 'level' || wait === 'next') ? <BuildCame /> : null}
+          {hasCome && !tray.length && (wait === 'level' || wait === 'next' || wait === 'place') ? (
+            <BuildCame />
+          ) : null}
           <Said says={says} />
           {wait === 'next' ? <NextStep /> : null}
           {reading ? (
@@ -124,6 +130,12 @@ export function BringPlace(props: {
           ) : null}
         </div>
         {wait === 'level' && !reading ? <LevelField /> : null}
+        {TAKES_FILES.has(wait) ? (
+          <>
+            <LeftOutFiles />
+            {tray.length > 0 ? null : <ListedPhases />}
+          </>
+        ) : null}
         <BringAnswers
           onPresent={props.hasAi ? present : null}
           onSee={
@@ -135,6 +147,7 @@ export function BringPlace(props: {
               : null
           }
         />
+        {TAKES_FILES.has(wait) && tray.length > 0 ? <ListedPhases /> : null}
       </section>
     </GuideBeside>
   )

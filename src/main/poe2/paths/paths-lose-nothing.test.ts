@@ -89,7 +89,8 @@ it('opens the original when the build with the swaps is damaged, and keeps the o
 it('leaves no second path of the same swaps when the new version of the guide is not written', async () => {
   // Nothing can be written where the draft of the build goes.
   await mkdir(path.join(root, `${POE2_BUILD_STORAGE_FILE}.tmp`))
-  await expect(store.importText(xmlOf('1,9'), 'Lich.xml')).rejects.toThrow('could not be written')
+  const bringing = store.importText(xmlOf('1,9'), 'Lich.xml', { into: 'first' })
+  await expect(bringing).rejects.toThrow('could not be written')
   open()
   expect(await store.getCurrentXml()).toBe(SWAPPED)
   expect(await paths()).toEqual(['original', 'swaps'])

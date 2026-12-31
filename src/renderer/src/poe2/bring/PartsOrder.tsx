@@ -1,8 +1,9 @@
-import { LAST_LEVEL, MOST_PARTS, type PartLevelFrom } from '../../../../shared/poe2/build'
+import { MOST_PARTS, type PartLevelFrom } from '../../../../shared/poe2/build'
 import { useKeptBuilds } from '../build/kept-builds'
 import { useText, type TextKey } from '../i18n/use-text'
 import { Button, IconButton } from '../system/Button'
 import { changePart, confirmOrder, leaveParts, outOfDraft, takeInstead } from './bring-parts'
+import { LevelInput } from './LevelInput'
 import { morePartsOfList } from './kept-parts'
 import { useBring } from './bring-state'
 import { guideBeside, type DraftPart } from './parts-draft'
@@ -21,25 +22,11 @@ function Part(props: { part: DraftPart; guide: string; canLeave: boolean }): Rea
   return (
     <li className="part" data-unused={!used} data-unsure={!isSure}>
       {used ? (
-        <label>
-          <input
-            type="number"
-            min={1}
-            max={LAST_LEVEL}
-            aria-label={t('partsLevelOf', { name })}
-            defaultValue={level}
-            onChange={({ target }) => {
-              const said = target.valueAsNumber
-              if (Number.isInteger(said) && said >= 1 && said <= LAST_LEVEL) {
-                changePart(id, { level: said, by: 'person', isSure: true })
-              }
-            }}
-            // What is no level goes back to the one that counts.
-            onBlur={({ target }) => {
-              target.value = String(level)
-            }}
-          />
-        </label>
+        <LevelInput
+          name={name}
+          level={level}
+          onLevel={(said) => changePart(id, { level: said, by: 'person', isSure: true })}
+        />
       ) : (
         <b>{level}</b>
       )}

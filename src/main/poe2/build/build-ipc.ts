@@ -22,6 +22,7 @@ import { MAX_POB_XML_BYTES } from './build-limits'
 import { FoundBuilds } from './found-builds'
 import { plannerGameDataReader } from './planner-game-data'
 import { isZipFile } from './build-zip'
+import { othersLetGo } from './let-go'
 import { PartsDesk } from './parts-desk'
 import { openedFiles, registerPartsHandlers } from './parts-ipc'
 import { isPlannerFile, readBuildFile } from './pob-file'
@@ -113,6 +114,7 @@ export function registerPoe2BuildHandlers(): Poe2BuildStore {
     await follower.follow(place, build, text).catch((error: unknown) => {
       console.error('[poe2] the build file is not followed', error)
     })
+    await othersLetGo(store.original, place)
     return build
   }
 
@@ -178,6 +180,7 @@ export function registerPoe2BuildHandlers(): Poe2BuildStore {
       }
       const build = await store.importFile(place)
       await follower.cannotFollow(build, whyNot(place, 'place'))
+      await othersLetGo(store.original, place)
       return { ok: true, build }
     } catch (error) {
       return failureResult(error)
@@ -200,6 +203,7 @@ export function registerPoe2BuildHandlers(): Poe2BuildStore {
       try {
         const build = await store.importText(text, fileName)
         await follower.cannotFollow(build, whyNot(fileName, 'dropped'))
+        await othersLetGo(store.original, fileName)
         return { ok: true, build }
       } catch (error) {
         return failureResult(error)
@@ -246,11 +250,15 @@ export function registerPoe2BuildHandlers(): Poe2BuildStore {
 
   ipcMain.handle(
     POE2_BUILD_CHANNELS.importBrought,
-    async (event, id: unknown): Promise<Poe2BuildImportResult> => {
+    async (event, id: unknown, beside: unknown): Promise<Poe2BuildImportResult> => {
       assertAppRenderer(event.sender)
       try {
         const { fileName, text, site, guide } = await brought.read(id)
-        const build = await store.importText(text, fileName, { site, guide })
+        const build = await store.importText(text, fileName, {
+          site,
+          guide,
+          ...(beside === true && { into: null })
+        })
         await follower.cannotFollow(build, 'planner')
         return { ok: true, build }
       } catch (error) {

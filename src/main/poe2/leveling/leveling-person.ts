@@ -17,6 +17,7 @@ export function personOf(
     act: campaign?.act ?? null,
     actNow: campaign?.actNow ?? null,
     rewards: new Set(campaign?.rewards),
+    absent: new Set(campaign?.absent),
     // Two points for each trial passed, spent or not.
     ascended: Math.max(ascended.length, 2 * (campaign?.trials ?? 0)),
     // The first ones may only be supposed from the build, which proves nothing.
@@ -29,5 +30,6 @@ export const personKey = (person: LevelingPerson): string =>
   JSON.stringify({
     ...person,
     rewards: [...person.rewards],
+    absent: [...(person.absent ?? [])],
     taken: person.taken && [...person.taken]
   })

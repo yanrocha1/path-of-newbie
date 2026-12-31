@@ -5,7 +5,8 @@ import {
   POE2_BUILD_CHANNELS,
   type DroppedFile,
   type JoinResult,
-  type KeptFiles
+  type KeptFiles,
+  type LeftOut
 } from '../../../shared/poe2/build'
 import type { BuildFollower } from './build-follower'
 import { assertAppRenderer, failureResult, LONGEST_ID, withoutPlaces } from './build-ipc-guards'
@@ -17,13 +18,14 @@ import { joinRequestIn, type PartsDesk } from './parts-desk'
 const MOST_DROPPED = 20
 
 const isDropped = (value: unknown): value is DroppedFile => {
-  const { name, bytes }: Partial<Record<keyof DroppedFile, unknown>> =
+  const { name, bytes, made }: Partial<Record<keyof DroppedFile, unknown>> =
     value && typeof value === 'object' ? value : {}
   return (
     typeof name === 'string' &&
     name.length <= 260 &&
     bytes instanceof Uint8Array &&
-    bytes.byteLength <= MAX_BUILD_ZIP_BYTES
+    bytes.byteLength <= MAX_BUILD_ZIP_BYTES &&
+    (made === undefined || Number.isFinite(made))
   )
 }
 
@@ -32,12 +34,10 @@ const isDropped = (value: unknown): value is DroppedFile => {
 export const openedFiles = (places: readonly string[]) =>
   Promise.all(
     places.slice(0, MOST_DROPPED).map(async (place) => {
-      const isFine = await stat(place).then(
-        (file) => file.isFile() && file.size <= MAX_BUILD_ZIP_BYTES,
-        () => false
-      )
+      const file = await stat(place).catch(() => null)
+      const isFine = file !== null && file.isFile() && file.size <= MAX_BUILD_ZIP_BYTES
       const bytes = isFine ? await readFile(place).catch(() => Buffer.alloc(0)) : Buffer.alloc(0)
-      return { fileName: path.basename(place), bytes }
+      return { fileName: path.basename(place), bytes, ...(file && { made: file.mtimeMs }) }
     })
   )
 
@@ -56,9 +56,10 @@ export function registerPartsHandlers({
     if (!Array.isArray(raw) || raw.length > MOST_DROPPED || !raw.every(isDropped)) {
       throw new Error('Blocked by Path of Newbie: invalid files')
     }
-    const files = raw.map(({ name, bytes }) => ({
+    const files = raw.map(({ name, bytes, made }) => ({
       fileName: name.split(/[\\/]/).at(-1) ?? '',
-      bytes
+      bytes,
+      ...(made !== undefined && { made })
     }))
     return withoutPlaces(() => desk.keep(files))
   })
@@ -69,16 +70,22 @@ export function registerPartsHandlers({
       throw new Error('Blocked by Path of Newbie: invalid files')
     }
     const ids: string[] = []
-    let refused = 0
+    const out: LeftOut[] = []
     for (const id of raw) {
       const file = await found.read(id).catch(() => null)
       const kept = file && {
-        ...(await desk.keep([{ fileName: file.fileName, bytes: Buffer.from(file.text) }]))
+        ...(await desk.keep([
+          {
+            fileName: file.fileName,
+            bytes: Buffer.from(file.text),
+            ...(file.made !== undefined && { made: file.made })
+          }
+        ]))
       }
       ids.push(...(kept?.ids ?? []))
-      refused += kept?.refused ?? 1
+      out.push(...(kept?.out ?? [{ name: '', why: 'broken' } as const]))
     }
-    return { ids, refused }
+    return { ids, out }
   })
 
   ipcMain.handle(POE2_BUILD_CHANNELS.partsOf, (event, id: unknown) => {

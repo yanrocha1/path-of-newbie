@@ -6,6 +6,7 @@ import { useText } from '../i18n/use-text'
 import { usePoe2Preferences } from '../preferences/preferences-store'
 import { Button } from '../system/Button'
 import { showAtlasPart } from './atlas-part'
+import { showOwnLeveling } from './leveling-store'
 import { isDone } from './road-plan'
 
 /** Writes the request where the person writes; they are the one who sends it. */
@@ -43,11 +44,9 @@ export function PlanActions({ plan }: { plan: LevelingPlan }): React.JSX.Element
           {t('levelOver')}
         </Button>
       ) : null}
-      {plan.byAi ? null : (
-        <Button kind="word" onClick={ask}>
-          {t('levelComplete')}
-        </Button>
-      )}
+      <Button kind="word" onClick={plan.hasAi ? () => void showOwnLeveling(plan.byAi) : ask}>
+        {t(plan.byAi ? 'levelUseOwn' : plan.hasAi ? 'levelUseAi' : 'levelComplete')}
+      </Button>
     </>
   )
 }

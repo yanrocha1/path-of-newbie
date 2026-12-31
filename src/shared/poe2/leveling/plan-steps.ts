@@ -1,3 +1,4 @@
+import { leadOf } from '../build/main-gem'
 import { FAMILY } from '../live/level-news'
 import { CAMPAIGN } from './campaign-table'
 import type { ActGem, ActSkill } from './guide-acts'
@@ -27,7 +28,10 @@ const KIND_ORDER = ['points', 'ascendancy', 'bonus', 'gem', 'support', 'flask', 
 
 export function campaignSteps(
   act: LevelingActId,
-  { edits, marks }: { readonly edits: LevelingEdits; readonly marks: LevelingMarks }
+  {
+    edits,
+    marks
+  }: { readonly edits: Pick<LevelingEdits, 'choices'>; readonly marks: LevelingMarks }
 ): readonly LevelingStep[] {
   const common = { act, state: 'later', from: 'campaign', why: null } as const
   const bonuses = CAMPAIGN.rewards
@@ -125,8 +129,18 @@ export function gemSteps(
   const skills = skillsOnce(written)
   const steps: LevelingStep[] = []
   const begins = CAMPAIGN.acts[act - 1]!.from
-  const common = ({ level, why }: ActGem) =>
-    ({ act, level: level ?? begins, state: 'later', from, why }) as const
+  const common = ({ level, why, given, needs, spirit }: ActGem, waits = given) =>
+    ({
+      act,
+      // The table does not say the level of the last trials.
+      level: waits && isWithoutLevel(waits.upTo) ? null : (level ?? begins),
+      state: 'later',
+      from,
+      why,
+      ...(waits && { given: waits }),
+      ...(needs && { needs }),
+      ...(spirit && { spirit })
+    }) as const
   const shown = skills.map((skill, at): LevelingSkill => {
     const had = before.find(({ gem }) => gem === skill.gem)
     let step: string | null = null
@@ -146,7 +160,7 @@ export function gemSteps(
       )
       const id = idFor(`support/${slug(skill.gem)}/${slug(support.gem)}`, act)
       steps.push({
-        ...common(support),
+        ...common(support, had ? undefined : skill.given),
         id,
         kind: 'support',
         gem: support.gem,
@@ -156,14 +170,26 @@ export function gemSteps(
       })
       return { gem: support.gem, step: id }
     })
-    return { gem: skill.gem, step, main: at === 0, supports }
+    return { gem: skill.gem, step, main: at === 0 && leadOf(skill.gem) > 0, supports }
   })
   return { steps, skills: shown }
 }
 
+const isWithoutLevel = (upTo: number): boolean =>
+  CAMPAIGN.ascensions.some((one) => one.upTo === upTo && one.level === null)
+
+/** With no level to go by, what a trial gives comes right after it. */
+const placeOf = (step: LevelingStep): number => {
+  const kind = KIND_ORDER.indexOf(step.kind)
+  const upTo = step.kind === 'ascendancy' ? step.upTo : 'given' in step ? step.given?.upTo : null
+  return step.level === null && upTo
+    ? KIND_ORDER.indexOf('ascendancy') + (upTo + kind / 10) / 10
+    : kind
+}
+
 export const inOrder = (steps: readonly LevelingStep[]): readonly LevelingStep[] =>
   steps
-    .map((step) => ({ step, kind: KIND_ORDER.indexOf(step.kind) }))
+    .map((step) => ({ step, kind: placeOf(step) }))
     .toSorted(
       (a, b) => (a.step.level ?? Infinity) - (b.step.level ?? Infinity) || a.kind - b.kind || 0
     )

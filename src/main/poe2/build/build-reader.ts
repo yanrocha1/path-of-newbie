@@ -1,7 +1,14 @@
 import { randomUUID } from 'node:crypto'
 import { open, type FileHandle } from 'node:fs/promises'
 import path from 'node:path'
-import { isPoe2BuildError, orderParts, Poe2BuildError } from '../../../shared/poe2/build'
+import {
+  isPoe2BuildError,
+  layOut,
+  Poe2BuildError,
+  toJoin,
+  type Laid,
+  type PartFacts
+} from '../../../shared/poe2/build'
 import type { ReadBuild } from './build-files'
 import { MAX_PLANNER_FILE_BYTES, MAX_POB_XML_BYTES } from './build-limits'
 import { fetchPobBuildCode, type FetchPobBuildDeps } from './build-links'
@@ -10,6 +17,8 @@ import type { PlannerGameData } from './planner-game-data'
 import { decodePobCode } from './pob-decode'
 import { isPlannerFile } from './pob-file'
 import { parsePob2Xml } from './pob-parser'
+
+export type LaidFiles = Laid<PartText & PartFacts & { readonly at?: number }>
 
 /** Reads what the person brings: a code, a link or a file. It keeps nothing. */
 export class BuildReader {
@@ -100,18 +109,31 @@ export class BuildReader {
 
   /** Several files of the game's planner that came together, each at the level it says. */
   async phases(files: readonly PartText[]): Promise<ReadBuild> {
+    const laid = await this.laid(files, [])
+    if (laid.others.length > 0) {
+      throw new Poe2BuildError('bad-file', 'these phases are not of one build')
+    }
+    return this.joined(laid)
+  }
+
+  /** The files as the screen lays them out before the person presses the button; `picked` as there. */
+  async laid(
+    files: readonly (PartText & { readonly at?: number })[],
+    picked: readonly string[]
+  ): Promise<LaidFiles> {
     const game = await this.gameData()
-    const ordered = orderParts(files.map((file) => ({ ...file, ...factsOfText(file, game) })))
+    return layOut(
+      files.map((file) => ({ ...file, ...factsOfText(file, game) })),
+      { said: {}, picked }
+    )
+  }
+
+  joined({ parts }: LaidFiles): Promise<ReadBuild> {
     return this.parts(
-      ordered.map(({ id, fileName, guide, text, level, by }) => ({
-        id,
-        fileName,
-        guide,
-        text,
-        level,
-        by,
-        used: true
-      }))
+      toJoin(parts).map(({ id, fileName, guide, text, level, by, used, made }) => {
+        const file: PartFile = { id, fileName, guide, text, level, by, used }
+        return made === undefined ? file : { ...file, made }
+      })
     )
   }
 
@@ -121,13 +143,11 @@ export class BuildReader {
     const [first] = files.toSorted((a, b) => a.level - b.level)
     const fileName =
       files.length > 1 && made.title ? `${made.title}.build` : (first?.fileName ?? '')
-    const guide = files.find((one) => one.guide)?.guide
     const source = {
       kind: 'planner',
       importedAt,
       fileName,
-      ...made,
-      ...(guide && { guide })
+      ...made
     } as const
     return { build: parsePob2Xml(xml, source), xml, files }
   }

@@ -113,6 +113,28 @@ it('shows the number each line has where they do not add up, and never a name al
   ])
 })
 
+it('never drops a line of any other item without saying so, and keeps it for the open card', () => {
+  const usual = RING.replace(
+    '+55 to maximum Life',
+    '+55 to maximum Life\n+20% to Fire Resistance\n+15% to Lightning Resistance\n+12 to Strength'
+  )
+  const { alone, reasons } = itemByItself(usual, where, null)
+  expect(reasons).toHaveLength(3)
+  expect(alone.more).toBe(2)
+  const all = [...reasons, ...alone.rest!].map((one) => 'what' in one && one.what)
+  expect(all.toSorted()).toEqual(['cold', 'fire', 'life', 'lightning', 'str'])
+  // One of none of the usual lines, as many uniques.
+  const odd = RING.replace('+30% to Cold Resistance (implicit)', 'Grants 1 odd thing').replace(
+    '+55 to maximum Life',
+    'Grants 2 odd things\nGrants 3 odd things\nGrants 4 odd things'
+  )
+  expect(itemByItself(odd, where, null).alone).toMatchObject({
+    more: 1,
+    rest: [{ is: 'mod', line: 'Grants 4 odd things' }]
+  })
+  expect(itemByItself(RING, where, null).alone).not.toHaveProperty('more')
+})
+
 it('never drops a line of a jewel without saying so, and shows the damage first', () => {
   const jewel = (...lines: readonly string[]) =>
     [

@@ -65,25 +65,8 @@ const isMoment = (name: string): boolean => name.includes('|at ')
 export const lastingNames = ({ exact }: BuildOwner): readonly string[] =>
   exact.filter((name) => !isMoment(name))
 
-export type KnownBuild = {
-  readonly id: string
-  readonly owner: BuildOwner
-  /** What it was known by when it was brought: a swap changes what is in it. */
-  readonly names: readonly string[]
-}
-
-/** The kept build that this one, just brought, is a newer version of. Null when there is none, or when
- *  only the person could say: then it stays beside the others. */
-export function sameBuildOf(owner: BuildOwner, kept: readonly KnownBuild[]): string | null {
-  const names = new Set(lastingNames(owner))
-  const exact = kept.find((one) =>
-    [...one.names, ...lastingNames(one.owner)].some((name) => names.has(name))
-  )
-  if (exact) {
-    return exact.id
-  }
-  const [only, ...others] = kept.filter((one) => one.owner.key === owner.key)
-  return only && others.length === 0 && owner.isNamed && only.owner.level <= owner.level
-    ? only.id
-    : null
+/** For the person both are the same build, as another version of a file or of a link. */
+export function isNamedAlike(one: BuildOwner, other: BuildOwner): boolean {
+  const links = one.exact.filter((name) => name.includes('|link '))
+  return one.key === other.key && (one.isNamed || links.some((name) => other.exact.includes(name)))
 }

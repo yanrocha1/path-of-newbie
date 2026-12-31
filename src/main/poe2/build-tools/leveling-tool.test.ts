@@ -86,8 +86,14 @@ it('writes what depends on the build, and the table keeps the rest', async () =>
   const ofTable = (all: typeof steps) =>
     all.filter(({ from }) => from === 'campaign').map((step) => ({ ...step, state: null }))
   expect(ofTable(steps)).toEqual(ofTable(before.steps))
+  const { acts } = edits
   await call({ from_guide: true })
-  expect(edits).toEqual(NO_EDITS)
+  // Put aside, and never erased.
+  expect(edits.acts).toEqual(acts)
+  expect(await planOf()).toMatchObject({ byAi: false, hasAi: true })
+  await act1({ pieces: [] })
+  expect(edits.acts[1]?.skills).toEqual(acts[1]?.skills)
+  expect((await planOf()).acts[0]!.steps.every(({ from }) => from !== 'ai')).toBe(true)
 })
 
 it('shows once a skill the AI wrote twice, with the supports of both', async () => {

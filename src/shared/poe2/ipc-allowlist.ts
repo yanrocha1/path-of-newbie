@@ -115,7 +115,7 @@ export const POE2_ALLOWED_IPC_HANDLE_CHANNELS: ReadonlySet<string> = new Set([
   // picker, opened by main. The window never writes in a page.
   ...requests(POE2_DOCUMENTS_CHANNELS),
   // main/poe2/leveling/leveling-ipc.ts: `mark` takes a step of the plan on the screen and a yes or no,
-  // `choose` a bonus and one of its options, `sayCampaign` one of two words with the name `readCampaign` gave, and the others nothing.
+  // `choose` a bonus and one of its options, `useOwn` a yes or no, `sayCampaign` one of two words with the name `readCampaign` gave, and the others nothing.
   ...requests(POE2_LEVELING_CHANNELS),
   // The person's choice of what the AI may read; `setMode` takes one of three words, `addFolder`
   // takes nothing and `removeFolder` only a folder already on the list.

@@ -47,7 +47,9 @@ function usePlayedLevel() {
     return null
   }
   const live = liveCharacter({ game, byHand }, null)
-  return live.level ? { build, level: live.level } : null
+  // As in the Leveling: what a file says of somebody is of another day.
+  const taken = live.source === 'build-file' ? null : live.taken
+  return live.level ? { build, level: live.level, taken } : null
 }
 
 /** The build ends before the game does, and the person is almost there. */
@@ -95,12 +97,12 @@ export function EndOfParts(): React.JSX.Element | null {
 
 /** The phase of the guide that begins soon, for who can still get ready, or else the one that just
  *  began, when its points are due. */
-function phaseChangeAt(build: Poe2Build, level: number) {
-  const next = nextPhaseChange(build, level)
+function phaseChangeAt(build: Poe2Build, level: number, taken: readonly number[] | null) {
+  const next = nextPhaseChange(build, level, taken)
   if (next && level >= next.part.level - LEVELS_BEFORE) {
     return { change: next, isBegun: false }
   }
-  const begun = begunPhaseChange(build, level)
+  const begun = begunPhaseChange(build, level, taken)
   return begun && level <= begun.part.level + LEVELS_AFTER ? { change: begun, isBegun: true } : null
 }
 
@@ -113,7 +115,11 @@ export function PhaseComing(): React.JSX.Element | null {
   const { ahead } = useAhead()
   const build = played?.build ?? null
   const level = played?.level ?? 0
-  const news = useMemo(() => (build ? phaseChangeAt(build, level) : null), [build, level])
+  const taken = played?.taken ?? null
+  const news = useMemo(
+    () => (build ? phaseChangeAt(build, level, taken) : null),
+    [build, level, taken]
+  )
   const { change = null, isBegun = false } = news ?? {}
   const { isNew, close } = useReadOnce(
     change && build

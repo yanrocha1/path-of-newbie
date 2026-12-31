@@ -1,7 +1,11 @@
+import type { Poe2Build, Poe2KeptBuild } from '../../../../shared/poe2/build'
+import { buildOwner, isNamedAlike } from '../../../../shared/poe2/build/build-owner'
 import { BUILD_ERRORS } from '../build/build-error-text'
-import { forgetImportError, useBuild } from '../build/current-build'
-import { useLive } from '../playing/live-character'
+import { forgetImportError, switchToBuild, useBuild } from '../build/current-build'
+import { useKeptBuilds } from '../build/kept-builds'
+import { markByHand, useLive } from '../playing/live-character'
 import { ownerOf } from '../playing/live-owner'
+import { usePoe2Preferences } from '../preferences/preferences-store'
 import { useShellPlace } from '../shell/shell-place'
 import { add, EMPTY, say, useBring, type Line, type Talk, type Wait } from './bring-state'
 
@@ -10,14 +14,15 @@ export function begin(lines: readonly Line[], behind: Talk | null = null): void 
   showBring()
 }
 
-const SETTLED: ReadonlySet<Wait> = new Set<Wait>(['link', 'later', 'next'])
+const SETTLED: ReadonlySet<Wait> = new Set<Wait>(['link', 'later', 'next', 'kept'])
 /** Something of the person's would be lost with it. */
 export const holdsMore = ({ open, wait, tray, changed, unseen }: Talk): boolean =>
   open && (unseen || !SETTLED.has(wait) || tray.length > 0 || changed !== null)
 
-/** It still waits for the person. The level is asked of one build, and the game may have told it. */
+/** It still waits for the person. The level, and the place, are asked of one build, and the game may
+ *  have told the level. */
 export function isWaiting(talk: Talk): boolean {
-  if (talk.wait !== 'level') {
+  if (talk.wait !== 'level' && talk.wait !== 'place') {
     return holdsMore(talk)
   }
   const { build } = useBuild.getState()
@@ -25,7 +30,7 @@ export function isWaiting(talk: Talk): boolean {
     talk.open &&
     build !== null &&
     ownerOf(build) === talk.levelOf &&
-    !useLive.getState().game?.level
+    (talk.wait === 'place' || !useLive.getState().game?.level)
   )
 }
 
@@ -126,7 +131,19 @@ export function tellError(): boolean {
   return error !== null
 }
 
-const NO_PHASES = { tray: [], groups: [], draft: [], drop: [], changed: null, into: null }
+const NO_PHASES = {
+  tray: [],
+  out: [],
+  said: {},
+  picked: [],
+  listed: [],
+  groups: [],
+  draft: [],
+  drop: [],
+  changed: null,
+  into: null,
+  placed: null
+}
 
 /** What the person did to the phases, while the talk goes back to bringing others. */
 export function setAside(): Partial<Talk> {
@@ -141,10 +158,88 @@ export function setAside(): Partial<Talk> {
   }
 }
 
-/** The guide beside gave what it had, and leaves its room to the build. */
-export function arrived(isKnown = false): void {
-  add({ who: 'build' }, { ...NO_PHASES, guide: null })
-  askLevel(isKnown)
+/** The person's own build on the screens now: what a new one would take the place of. */
+export const buildInUse = (): Poe2KeptBuild | null =>
+  (usePoe2Preferences.getState().character === 'build' &&
+    useKeptBuilds.getState().kept.find(({ current }) => current)) ||
+  null
+
+type InUse = { readonly kept: Poe2KeptBuild; readonly build: Poe2Build | null }
+
+/** Asked before the new one comes. */
+export function inUseNow(): InUse | null {
+  const kept = buildInUse()
+  return kept && { kept, build: useBuild.getState().build }
+}
+
+/** What they said of their level in this talk is of them, and the new one of the same name asks nothing. */
+function goOnAsAlike(old: Poe2Build, now: Poe2Build): void {
+  const level = useLive.getState().byHand[ownerOf(old)]?.level
+  const isSaid = useBring.getState().lines.some(({ who }) => who === 'next')
+  if (isSaid && level && !useLive.getState().byHand[ownerOf(now)]) {
+    markByHand(ownerOf(now), { level })
+  }
+}
+
+/** The guide beside gave what it had, and leaves its room to the build. `was`: the one that was in use,
+ *  which the new one did not grow out of. */
+export async function arrived(isKnown = false, was: InUse | null = null): Promise<void> {
+  const before = was?.kept ?? null
+  const { build: now } = useBuild.getState()
+  const { placed } = useBring.getState()
+  const isOther = before !== null && before.id !== buildInUse()?.id
+  const isAlike =
+    isOther && now && was?.build ? isNamedAlike(buildOwner(was.build), buildOwner(now)) : false
+  // After others of this same talk the way back is still to the one from before it.
+  const isAnother = isOther && (isAlike || !hasBuildCome())
+  if (isAlike) {
+    goOnAsAlike(was!.build!, now!)
+  }
+  add({ who: 'build' }, { ...NO_PHASES, guide: null, ...(isAnother && { before: before.id }) })
+  if (!isAnother || !usePoe2Preferences.getState().setupDone) {
+    askLevel(isKnown)
+  } else if (placed === 'keep') {
+    await backToBefore()
+  } else if (placed === 'use' || isAlike) {
+    askLevel()
+  } else {
+    add(say({ key: 'placeAsk', params: { build: nameOf(before) } }), {
+      wait: 'place',
+      levelOf: now && ownerOf(now)
+    })
+  }
+}
+
+export const nameOf = ({ label, name }: Poe2KeptBuild): string => label || name
+
+/** The build that was in use goes back on the screens; the new one is only kept, and nothing of either
+ *  is lost. */
+export async function backToBefore(): Promise<void> {
+  const { before } = useBring.getState()
+  const now = buildInUse()
+  if (before === null || !(await switchToBuild(before))) {
+    forgetImportError()
+    add(say({ key: 'switchFailed' }))
+    return
+  }
+  add(say({ key: 'placeKept', params: { build: now ? nameOf(now) : '' } }), {
+    wait: 'kept',
+    before: now?.id ?? null,
+    levelOf: null
+  })
+}
+
+/** The new one after all, from where it was kept. */
+export async function takeNewOne(): Promise<void> {
+  const { before } = useBring.getState()
+  const now = buildInUse()
+  if (before !== null && (await switchToBuild(before))) {
+    useBring.setState({ before: now?.id ?? null })
+    askLevel(true)
+  } else {
+    forgetImportError()
+    add(say({ key: 'switchFailed' }))
+  }
 }
 
 /** The game may have told it, or the person: in this same talk, about another version, or before the
@@ -180,8 +275,9 @@ export function goOn(): void {
 }
 
 export async function take(bring: () => Promise<boolean>): Promise<void> {
+  const before = inUseNow()
   if (await bring()) {
-    arrived()
+    await arrived(false, before)
   } else {
     tellError()
   }

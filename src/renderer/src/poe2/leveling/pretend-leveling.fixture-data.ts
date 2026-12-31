@@ -211,6 +211,8 @@ export type PretendLeveling = {
   /** The rewards the game itself told; without it, one in three. */
   readonly seen?: readonly string[]
   readonly over?: boolean
+  /** The app asks whether they took all the bonuses. */
+  readonly asks?: true
   /** The app made it alone, from the guide. */
   readonly automatic?: boolean
   /** Points of the tree the campaign gave so far. */
@@ -276,6 +278,8 @@ function planOf(
     build: 'pretend',
     path: 'original',
     byAi: !automatic,
+    hasAi: !automatic,
+    begins: 1,
     acts,
     now,
     nowFrom: 'game',
@@ -285,6 +289,7 @@ function planOf(
     left: steps
       .filter((one) => one.kind === 'bonus' && one.act < now && !isMarked(one))
       .map(({ id }) => id),
+    ...(told.asks && { asks: true }),
     over: { is: over, from: over ? 'game' : null },
     earned: { has: { ...NONE, points: told.points ?? 0 }, all: NONE }
   }
@@ -306,6 +311,8 @@ export function pretendLeveling(told: PretendLeveling): Poe2LevelingApi {
       }
       return true
     },
+    tookAll: async () => true,
+    useOwn: async () => false,
     readCampaign: async () => ({ answer: null, whose: '', isNew: false }),
     sayCampaign: async () => true,
     onChanged: () => () => {}

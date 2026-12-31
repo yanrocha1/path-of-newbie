@@ -37,7 +37,14 @@ export function sayAlone({ slot, why, meets, more }: CopiedAlone, { t }: Poe2Tex
     tone,
     icon,
     answer: answer ? t(answer) : sayGives(more, { t }),
-    text: meets === 'none' || meets === 'little' ? `${unknown} ${t('aloneForNow')}` : unknown
+    text: [
+      unknown,
+      meets === 'none' || meets === 'little' ? t('aloneForNow') : '',
+      // The answer has no room for them.
+      answer && more ? sayMoreLines(more, { t }) : ''
+    ]
+      .filter(Boolean)
+      .join(' ')
   }
 }
 

@@ -107,11 +107,20 @@ export const POE2_ALLOWED_PRELOAD_API: Readonly<Record<string, readonly string[]
   // engine found. Accepting a step goes through the plan above.
   poe2Improve: ['start', 'stop', 'get', 'onChanged'],
   poe2Shopping: ['get', 'mark', 'onChanged'],
-  // The pages the AI makes. The window reads them, takes one out or brings it back by its id, and hands
+  // The pages the AI makes. The window reads them, takes one out, brings it back or undoes its last change by its id, and hands
   // over a finished file for main to write where the person says; it never gives a place nor changes one.
-  poe2Documents: ['get', 'leave', 'comeBack', 'erase', 'save', 'onChanged'],
+  poe2Documents: ['get', 'leave', 'comeBack', 'undo', 'erase', 'save', 'onChanged'],
   // The road of the campaign, and whether the person ended it: files of ours, whose names main knows.
-  poe2Leveling: ['get', 'mark', 'choose', 'readCampaign', 'sayCampaign', 'onChanged'],
+  poe2Leveling: [
+    'get',
+    'mark',
+    'choose',
+    'tookAll',
+    'useOwn',
+    'readCampaign',
+    'sayCampaign',
+    'onChanged'
+  ],
   // The person's own paths inside a build, beside the guide's original. The window lists them, puts one
   // on the screens, keeps one the conversation offered, gives it a short name, takes it out and asks for
   // the numbers of two. A build of another class is kept in My builds, and `undo` takes back that one

@@ -83,14 +83,15 @@ describe('the order of the parts of a guide', () => {
       'Mid CI',
       'Late'
     ])
-    expect(found.map(({ by }) => by)).toEqual(['points', 'name', 'points', 'points', 'points'])
-    expect(found.filter(({ isSure }) => isSure)).toHaveLength(1)
+    expect(found.map(({ by }) => by)).toEqual(['points', 'name', 'name', 'points', 'points'])
+    expect(found.filter(({ isSure }) => isSure)).toHaveLength(2)
     // Each begins where the one before it is whole, and never before it.
     const at = found.map(({ level }) => level)
     expect(at[0]).toBe(1)
     expect(at[1]).toBe(22)
+    expect(at[2]).toBe(65)
     expect(at.every((level, index) => index === 0 || level > at[index - 1]!)).toBe(true)
-    expect(at.at(-1)).toBeLessThan(95)
+    expect(at.at(-1)).toBeLessThan(100)
   })
 
   it('does not believe a file of the end that begins at level 1 against its own name', () => {
@@ -129,6 +130,72 @@ describe('the order of the parts of a guide', () => {
   })
 })
 
+describe('a level said in words', () => {
+  const levelsOf = (...all: readonly [name: string, points: number][]) =>
+    orderParts(all.map(([name, points]) => part(name, { points }))).map(({ name, level, by }) => [
+      name,
+      level,
+      by
+    ])
+
+  it('begins each act where the campaign has it, and the maps after the campaign', () => {
+    expect(levelsOf(['Act 1-3', 44], ['Act 4', 62], ['Early Maps', 63])).toEqual([
+      ['Act 1-3', 1, 'name'],
+      ['Act 4', 45, 'name'],
+      ['Early Maps', 65, 'name']
+    ])
+    expect(levelsOf(['Atos I a III', 44], ['Ato 4', 62], ['Primeiros mapas', 63])).toEqual([
+      ['Atos I a III', 1, 'name'],
+      ['Ato 4', 45, 'name'],
+      ['Primeiros mapas', 65, 'name']
+    ])
+  })
+
+  it('never begins the maps or the end before 65, with few points or after others', () => {
+    for (const act of ['Akt 4', 'Acto 4', 'Acte IV', 'Akt 4-6']) {
+      expect(levelsOf(['Leveling', 44], [act, 62])[1]).toEqual([act, 45, 'name'])
+    }
+    const late = levelsOf(['Early Maps', 60], ['Mapping', 70], ['Endgame', 75], ['Act 4', 58])
+    expect(late.map(([name]) => name)).toEqual(['Act 4', 'Early Maps', 'Mapping', 'Endgame'])
+    expect(late.slice(1).every(([, level]) => Number(level) >= 65)).toBe(true)
+    expect(levelsOf(['Act 4', 90], ['Mapas', 50])).toEqual([
+      ['Act 4', 45, 'name'],
+      ['Mapas', 65, 'name']
+    ])
+    expect(levelsOf(['Leveling', 40], ['Fim de jogo', 45])[1]).toEqual([
+      'Fim de jogo',
+      65,
+      'points'
+    ])
+    expect(levelsOf(['Leveling', 40], ["T15's", 45])[1]).toEqual(["T15's", 65, 'points'])
+  })
+
+  it('believes the file, and a number in the name, over the words', () => {
+    expect(
+      orderParts([
+        part('Early Maps', { fileLevel: 58 }),
+        part('Mapping Lv. 62', { points: 9 })
+      ]).map(({ level, by }) => [level, by])
+    ).toEqual([
+      [58, 'file'],
+      [62, 'name']
+    ])
+    // Written from level 1 to the end, as many are, it says nothing of when it begins.
+    expect(orderParts([part('Endgame', { fileLevel: 1, points: 40 })])[0]?.level).toBe(65)
+  })
+
+  it('goes by the files when all of them have the name of the guide inside', () => {
+    const files = ['Act 1-3', 'Act 4', 'Early Maps'].map((file, at) =>
+      part('Lich Endgame Guide', { id: file, file, points: 50 + at })
+    )
+    expect(orderParts(files).map(({ file, level }) => [file, level])).toEqual([
+      ['Act 1-3', 1],
+      ['Act 4', 45],
+      ['Early Maps', 65]
+    ])
+  })
+})
+
 describe('phases of two guides', () => {
   const [ONE, TWO] = ['maxroll.gg/one', 'maxroll.gg/two']
   it('sees that both bring the beginning, whatever each author calls the build', () => {
@@ -141,7 +208,9 @@ describe('phases of two guides', () => {
     expect(sameLevelParts(found).map((all) => all.map(({ name }) => name))).toEqual([
       ['Other Build - Campaign', 'Author Build - Campaign']
     ])
-    expect(found.every(({ isSure }) => !isSure)).toBe(true)
+    expect(found.filter(({ isSure }) => isSure).map(({ name }) => name)).toEqual([
+      'Other Build - Act 4 Decay +'
+    ])
   })
   it('does not take two phases for one because of a short ending or a price', () => {
     const found = orderParts([
@@ -175,6 +244,8 @@ it('tells apart files that all have the name of the guide inside', () => {
 
 it('names a build by the address of its guide, and never by a number', () => {
   expect(titleOfGuide('maxroll.gg/poe2/build-guides/minion-lich-build-guide')).toBe('Minion Lich')
+  expect(titleOfGuide('maxroll.gg/poe2/build-guides/lich-da-neblina')).toBe('Lich da Neblina')
+  expect(titleOfGuide('maxroll.gg/poe2/build-guides/the-hand-of-frost')).toBe('The Hand of Frost')
   expect(titleOfGuide('maxroll.gg/poe2/pob/x81k2j9')).toBe('')
   expect(titleOfGuide('')).toBe('')
 })

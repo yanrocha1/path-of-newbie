@@ -96,7 +96,7 @@ it.each([
 
 it('says what to look for on each site, and in words of its own on any other', () => {
   show('https://maxroll.gg/poe2/build-guides/x')
-  expect(pane()?.textContent).toContain('Export Build Planner (GGG)')
+  expect(pane()?.textContent).toContain('Build File Export')
   show('https://mobalytics.gg/poe-2/builds/x')
   expect(pane()?.textContent).toContain('Build Planner Export')
   expect(pane()?.textContent).toContain('Download Build File')

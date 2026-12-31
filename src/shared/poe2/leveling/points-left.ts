@@ -1,4 +1,4 @@
-import { actOf, LAST_LEVEL } from './act-levels'
+import { actOf, ENDGAME_LEVEL, LAST_LEVEL } from './act-levels'
 import { REWARD_NODES } from './campaign-table'
 import type { ActPoints } from './guide-acts'
 import { costIn, type TreeStage } from './guide-points'
@@ -136,7 +136,8 @@ export function pointsLeft(
   const isIdle = level !== null && missing > 0 && free + back + moves === 0
   const hoped = Math.min(missing, purse.whole - spent)
   const lacks = isIdle && hoped > 0 ? purse.lacking : undefined
-  const isMaybe = isIdle && lacks === undefined && purse.most > spent
+  // Once the campaign is over nobody is asked again and again for a point they may not have.
+  const isMaybe = isIdle && lacks === undefined && level < ENDGAME_LEVEL && purse.most > spent
   const take = lacks !== undefined ? hoped : isMaybe ? 1 : free
 
   const isMet = ({ asks }: Step): boolean => asks.upTo <= heldIn(asks.tree)

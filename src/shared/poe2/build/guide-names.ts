@@ -1,4 +1,5 @@
-import { compareText, titleOfGuide, type PartFacts } from './build-parts'
+import { cutAtWord } from '../cut-at-word'
+import { compareText, LONGEST_TITLE, titleOfGuide, type PartFacts } from './build-parts'
 import { areAlike } from './same-name'
 
 /** The person's word that files of different names are all of one guide. */
@@ -43,7 +44,7 @@ export const guideKey = (part: PartFacts): string =>
   part.guide || wordsOf(namedIn(part).title).join(' ')
 
 export const guideNameOf = (part: PartFacts): string =>
-  titleOfGuide(part.guide) || namedIn(part).title.slice(0, 60)
+  titleOfGuide(part.guide) || cutAtWord(namedIn(part).title, LONGEST_TITLE)
 
 /** One author may write a name longer in one file than in another. */
 const isSameTitle = (one: readonly string[], other: readonly string[]): boolean =>

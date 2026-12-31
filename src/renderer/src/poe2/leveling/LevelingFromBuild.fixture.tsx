@@ -6,9 +6,13 @@ import {
   NO_MARKS,
   NOBODY,
   withAllTaken,
+  withoutAllTaken,
+  type LevelingMarks,
   withWritten,
   type BuildActs,
   type LevelingEdits,
+  type LevelingPlan,
+  type LevelingStep,
   type Poe2LevelingApi
 } from '../../../../shared/poe2/leveling'
 // oxlint-disable-next-line no-restricted-imports -- the same window, for another proof page.
@@ -63,39 +67,68 @@ type Story = {
   spoilers?: boolean
   view?: LevelingView
   press?: readonly string[]
+  /** The next step is a piece the author only described, with a point nobody knows of beside it. */
+  isUncertain?: boolean
 }
 
-function apiOf({ build, level, done = [], ai = false }: Story): Poe2LevelingApi {
-  let steps: Record<string, boolean> = Object.fromEntries(done.map((id) => [id, true]))
-  let options: Record<string, string> = {}
+function uncertain(plan: LevelingPlan): LevelingPlan {
+  const all = plan.acts.flatMap(({ steps }) => steps)
+  const piece = all.find(({ kind, state }) => kind === 'piece' && state === 'later')
+  const point = all.find(({ kind, state }) => kind === 'points' && state === 'later')
+  const said =
+    'Capacete com vida e Spirit, de preferência com resistência a gelo e a caos até o Ato 5'
+  return {
+    ...plan,
+    next: piece?.id ?? null,
+    ...(point && { spare: point.id }),
+    acts: plan.acts.map((act) => ({
+      ...act,
+      steps: act.steps.map((step): LevelingStep => {
+        if (step.id === piece?.id && step.kind === 'piece') {
+          return { ...step, state: 'now', slot: 'helmet', unique: null, base: null, said }
+        }
+        if (step.id === point?.id && step.kind === 'points') {
+          return { ...step, take: 1, isMaybe: true }
+        }
+        return step.state === 'now' ? { ...step, state: 'later' } : step
+      })
+    }))
+  }
+}
+
+function apiOf({ build, level, done = [], ai = false, isUncertain }: Story): Poe2LevelingApi {
+  let marks: LevelingMarks = {
+    ...NO_MARKS,
+    steps: Object.fromEntries(done.map((id) => [id, true]))
+  }
   let isOwn = false
-  let isAsked = false
   const { guide, begins } = made[build]
-  const get: Poe2LevelingApi['get'] = async () =>
-    makePlan({
+  const get: Poe2LevelingApi['get'] = async () => {
+    const plan = makePlan({
       build,
       path: '',
       guide: guide as unknown as BuildActs,
       begins,
       edits: ai ? (isOwn ? withWritten(BY_AI, { acts: {}, choices: {} }, true) : BY_AI) : NO_EDITS,
-      marks: { version: 1, steps, options, ...(isAsked && { asked: true }) },
+      marks,
       person: { ...NOBODY, level },
       said: null
     })
+    return isUncertain ? uncertain(plan) : plan
+  }
   return {
     get,
     mark: async (step, isDone) => {
-      steps = { ...steps, [step]: isDone }
+      marks = { ...marks, steps: { ...marks.steps, [step]: isDone } }
       return true
     },
     choose: async (step, option) => {
-      steps = { ...steps, [step]: true }
-      options = option === null ? {} : { ...options, [step]: option }
+      const options = option === null ? {} : { ...marks.options, [step]: option }
+      marks = { ...marks, options, steps: { ...marks.steps, [step]: true } }
       return true
     },
     tookAll: async (all) => {
-      isAsked = true
-      steps = withAllTaken({ ...NO_MARKS, steps }, level ?? 1, all).steps
+      marks = all === null ? withoutAllTaken(marks) : withAllTaken(marks, level ?? 1, all)
       return true
     },
     useOwn: async (own) => {
@@ -147,6 +180,14 @@ export const asksOfAll = shown(ASKS)
 export const asksOfAllEnglish = shown({ ...ASKS, language: 'en' })
 export const asksOfAllList = shown({ ...ASKS, view: 'list' })
 export const asksOfAllListEnglish = shown({ ...ASKS, view: 'list', language: 'en' })
+const YES = '.lv-ask button'
+export const saidAll = shown({ ...ASKS, press: [YES] })
+export const saidAllEnglish = shown({ ...ASKS, press: [YES], language: 'en' })
+export const saidAllList = shown({ ...ASKS, press: [YES], view: 'list' })
+export const saidAllTakenBack = shown({ ...ASKS, press: [YES, YES] })
+export const uncertainRoad = shown({ ...ASKS, isUncertain: true })
+export const uncertainRoadEnglish = shown({ ...ASKS, isUncertain: true, language: 'en' })
+export const uncertainList = shown({ ...ASKS, isUncertain: true, view: 'list' })
 export const saidNotAll = shown({
   ...ASKS,
   press: ['.lv-ask [data-kind="word"]', '.lv-left > button']

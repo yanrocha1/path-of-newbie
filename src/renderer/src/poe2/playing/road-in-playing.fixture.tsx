@@ -19,6 +19,8 @@ type Told = PretendLeveling & {
   warned?: GemWarnings
   /** The next step is two weapons that change place. */
   isSwap?: boolean
+  /** The next step is a piece the author only described, with a point that may be there. */
+  isUncertain?: boolean
 }
 
 type OwnStep = Partial<LevelingStep> & Pick<LevelingStep, 'id' | 'kind'>
@@ -40,6 +42,25 @@ const SWAP: OwnStep = {
   swaps: { unique: null, base: 'Crude Bow' }
 }
 
+const DESCRIBED: OwnStep = {
+  id: 'piece/helmet/any',
+  kind: 'piece',
+  slot: 'helmet',
+  unique: null,
+  base: null,
+  lookFor: [],
+  said: 'Capacete com vida e Spirit, de preferência com resistência a gelo e a caos até o Ato 5'
+}
+const withSpare = (plan: LevelingPlan): LevelingPlan => {
+  const points = plan.acts.flatMap(({ steps }) => steps).filter(({ kind }) => kind === 'points')
+  const spare = points.find(({ state }) => state === 'later')?.id
+  const one = (step: LevelingStep): LevelingStep =>
+    step.kind === 'points' && step.id === spare ? { ...step, take: 1, isMaybe: true } : step
+  return spare
+    ? { ...plan, spare, acts: plan.acts.map((act) => ({ ...act, steps: act.steps.map(one) })) }
+    : plan
+}
+
 /** The same plan with another step as its next one. */
 function withNext(plan: LevelingPlan, own: OwnStep): LevelingPlan {
   const acts = plan.acts.map((one) => ({
@@ -56,12 +77,19 @@ function withNext(plan: LevelingPlan, own: OwnStep): LevelingPlan {
 
 function at(told: Told): ReturnType<typeof defineFixture> {
   const own = pretendLeveling({ act: 3, ...told })
-  const next = told.warned ? lacking(told.warned) : told.isSwap ? SWAP : null
+  const next = told.warned
+    ? lacking(told.warned)
+    : told.isSwap
+      ? SWAP
+      : told.isUncertain
+        ? DESCRIBED
+        : null
   const get = async (): Promise<LevelingPlan | null> => {
     const plan = await own.get()
     // With no level in the plan the screen never says there is no point to spend.
     const known = plan && { ...plan, level: 36 }
-    return known && next ? withNext(known, next) : known
+    const shown = known && next ? withNext(known, next) : known
+    return shown && told.isUncertain ? withSpare(shown) : shown
   }
   const api = { ...own, get }
   const show = (): void => {
@@ -123,6 +151,9 @@ export const roadOpenSpirit = at(OPEN)
 export const roadOpenSpiritEnglish = at({ ...OPEN, language: 'en' })
 export const roadSwap = at({ done: 5, isSwap: true })
 export const roadSwapEnglish = at({ done: 5, isSwap: true, language: 'en' })
+export const roadUncertain = at({ done: 5, isUncertain: true })
+export const roadUncertainEnglish = at({ done: 5, isUncertain: true, language: 'en' })
+export const secondUncertain = at({ done: 5, isUncertain: true, isSecond: true })
 export const roadAsks = at({ done: 5, asks: true })
 export const roadAsksEnglish = at({ done: 5, asks: true, language: 'en' })
 export const roadAsksPoint = at({ done: 5, points: 24, asks: true })

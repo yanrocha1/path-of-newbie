@@ -89,7 +89,7 @@
   font: var(--poe2-title-1);
 }
 .poe2
-  :is(.over-item, .copied-brief, .mini-view .copied-item)
+  :is(.over-item, .copied-item:not(.copied-line), .mini-view .copied-item)
   > header
   > .copied-name
   > :is(b, small:first-of-type) {
@@ -99,7 +99,7 @@
   white-space: normal;
 }
 .poe2
-  :is(.over-item, .copied-brief, .mini-view .copied-item)
+  :is(.over-item, .copied-item:not(.copied-line), .mini-view .copied-item)
   > header
   > .copied-name[data-long]
   > b {

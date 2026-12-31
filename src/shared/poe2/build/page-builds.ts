@@ -1,3 +1,4 @@
+import { cutAtWord } from '../cut-at-word'
 import { resolvePobBuildLink } from './build-site-links'
 
 /** What a page the person saved may weigh. */
@@ -27,13 +28,12 @@ const ENTITIES: Readonly<Record<string, string>> = {
 
 /** A site's words as one plain line: no tag, no mark that turns the text around. */
 export function plainText(html: string): string {
-  return html
+  const line = html
     .replace(/<[^>]*>/g, ' ')
     .replace(/&(#39|\w{2,5});/g, (whole, name: string) => ENTITIES[name] ?? whole)
     .replace(/[\p{C}\s]+/gu, ' ')
     .trim()
-    .slice(0, MOST_NAME)
-    .trim()
+  return cutAtWord(line, MOST_NAME)
 }
 
 /** The words of the link itself, or the title the build is under. */

@@ -12,6 +12,7 @@ import {
   type PartReach,
   type Poe2BuildPart
 } from '../../../shared/poe2/build'
+import { cutAtWord } from '../../../shared/poe2/cut-at-word'
 import { MAX_PLANNER_FILE_BYTES } from './build-limits'
 import { buildOfPlanner, type PlannerBuild } from './planner-build'
 import { readPlannerFile, type PlannerFile } from './planner-file'
@@ -64,10 +65,7 @@ export const partFilesIn = (value: unknown): readonly PartFile[] | undefined =>
 
 /** Plain words of a site or of a file's author, for one line of a list. */
 export const oneLine = (text: string): string =>
-  text
-    .replace(/[\p{C}\s]+/gu, ' ')
-    .trim()
-    .slice(0, LONGEST_NAME)
+  cutAtWord(text.replace(/[\p{C}\s]+/gu, ' ').trim(), LONGEST_NAME)
 
 /** Which page of a site it is, without what changes from one visit to another. */
 export function guideOfPage(address: string): string {

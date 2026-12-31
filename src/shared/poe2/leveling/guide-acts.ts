@@ -64,6 +64,8 @@ export type ActPiece = {
   readonly weaponSet?: 1 | 2
   /** What is to be in the hand, where the guide says no more than that. */
   readonly held?: ItemKind
+  /** The author's own words of a piece they do not name. Never told to the AI. */
+  readonly said?: string
   /** The level the next one in its place comes at: from then on nobody asks for this one. */
   readonly until?: number
 }

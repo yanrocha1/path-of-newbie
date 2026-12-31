@@ -43,6 +43,7 @@ export function PlayingStep(
               where={t('levelWhere')}
               onWhere={() => act({ name: 'playing-step-where', step: road.id })}
             />
+            {road.spare ? <p className="pl-spare">{road.spare}</p> : null}
           </div>
         </div>
         <button

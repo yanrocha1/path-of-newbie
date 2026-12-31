@@ -1,11 +1,13 @@
 import { useMemo, useState } from 'react'
 import type { Poe2Build } from '../../../../shared/poe2/build'
 import { reachOfSource } from '../../../../shared/poe2/build/build-parts'
+import type { LevelingPlan } from '../../../../shared/poe2/leveling'
 import { begunPhaseChange, nextPhaseChange } from '../../../../shared/poe2/live/phase-change'
 import { moreParts } from '../bring/kept-parts'
 import { useBring } from '../bring/bring-state'
 import { useGameWords } from '../game-tip/use-game-words'
 import { useText, type TextKey } from '../i18n/use-text'
+import { useLeveling } from '../leveling/leveling-store'
 import { liveCharacter, useLive } from '../playing/live-character'
 import { ownerOf } from '../playing/live-owner'
 import { Icon } from '../shell/Icon'
@@ -97,12 +99,17 @@ export function EndOfParts(): React.JSX.Element | null {
 
 /** The phase of the guide that begins soon, for who can still get ready, or else the one that just
  *  began, when its points are due. */
-function phaseChangeAt(build: Poe2Build, level: number, taken: readonly number[] | null) {
-  const next = nextPhaseChange(build, level, taken)
+function phaseChangeAt(
+  build: Poe2Build,
+  level: number,
+  taken: readonly number[] | null,
+  plan: LevelingPlan | null
+) {
+  const next = nextPhaseChange(build, level, taken, plan)
   if (next && level >= next.part.level - LEVELS_BEFORE) {
     return { change: next, isBegun: false }
   }
-  const begun = begunPhaseChange(build, level, taken)
+  const begun = begunPhaseChange(build, level, taken, plan)
   return begun && level <= begun.part.level + LEVELS_AFTER ? { change: begun, isBegun: true } : null
 }
 
@@ -116,9 +123,10 @@ export function PhaseComing(): React.JSX.Element | null {
   const build = played?.build ?? null
   const level = played?.level ?? 0
   const taken = played?.taken ?? null
+  const plan = useLeveling((state) => state.plan)
   const news = useMemo(
-    () => (build ? phaseChangeAt(build, level, taken) : null),
-    [build, level, taken]
+    () => (build ? phaseChangeAt(build, level, taken, plan) : null),
+    [build, level, taken, plan]
   )
   const { change = null, isBegun = false } = news ?? {}
   const { isNew, close } = useReadOnce(

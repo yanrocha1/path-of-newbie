@@ -5,6 +5,8 @@ import { attributeOfPoint } from '../build/point-attributes'
 import { phaseAtLevel, phasesOf, type BuildPhase } from '../build/phases'
 import { givenByTrial } from './ascendancy-gems'
 import { mostAt } from '../leveling/guide-points'
+import type { LevelingPlan, LevelingPoints } from '../leveling/leveling-types'
+import { slug } from '../leveling/plan-steps'
 import { MAPS_FROM } from './level-points'
 import { pointsOf } from './way-ahead'
 
@@ -68,34 +70,64 @@ const laterParts = ({ source }: Poe2Build): readonly Poe2BuildPart[] =>
 export const nextPhaseChange = (
   build: Poe2Build,
   level: number,
-  taken: readonly number[] | null = null
+  taken: readonly number[] | null = null,
+  plan: LevelingPlan | null = null
 ): PhaseChange | null =>
   changeWith(
     build,
     laterParts(build).find((one) => one.level > level),
     level,
-    taken
+    taken,
+    plan
   )
 
 /** The same of the phase somebody of this level is in: null in the first one. */
 export const begunPhaseChange = (
   build: Poe2Build,
   level: number,
-  taken: readonly number[] | null = null
+  taken: readonly number[] | null = null,
+  plan: LevelingPlan | null = null
 ): PhaseChange | null =>
   changeWith(
     build,
     laterParts(build).findLast((one) => one.level <= level),
     level,
-    taken
+    taken,
+    plan
   )
 
-/** With the points the person has, only what is still to do. */
+/** The step of the plan that asks for the points of this stage, while one is still to do. Undefined when
+ *  the plan does not tell: the AI wrote it, or it is of another moment. */
+function stepOfStage(
+  plan: LevelingPlan | null,
+  { key }: BuildPhase,
+  level: number
+): LevelingPoints | null | undefined {
+  if (!plan || plan.byAi || plan.level !== level) {
+    return undefined
+  }
+  const id = `points/${slug(key)}`
+  return (
+    plan.acts
+      .flatMap(({ steps }) => steps)
+      .find(
+        (step): step is LevelingPoints =>
+          step.kind === 'points' &&
+          (step.id === id || step.id.startsWith(`${id}@`)) &&
+          !/\/(?:rest|maybe)$/.test(step.id) &&
+          (step.state === 'now' || step.state === 'later')
+      ) ?? null
+  )
+}
+
+/** With the points the person has, only what is still to do; the same numbers as the plan, where it is
+ *  known. */
 function changeWith(
   build: Poe2Build,
   part: Poe2BuildPart | undefined,
   level: number,
-  taken: readonly number[] | null
+  taken: readonly number[] | null,
+  plan: LevelingPlan | null
 ): PhaseChange | null {
   const phases = phasesOf(build)
   const [before, stage] = part
@@ -110,8 +142,9 @@ function changeWith(
     ReadonlySet<number>
   ]
   const [was, is] = trees
+  const held = taken && new Set(taken)
   const stays = was && is ? [...has].filter((id) => had.has(id)) : []
-  const moved = stays.filter((id) => setOf(was!, id) !== setOf(is!, id))
+  const moved = stays.filter((id) => setOf(was!, id) !== setOf(is!, id) && (held?.has(id) ?? true))
   const toWeapons = moved.filter((id) => setOf(is!, id) !== 'every').length
   const [hadGems, hasGems] = [before, stage].map((one) => gemNames(build, one.selection)) as [
     ReadonlySet<string>,
@@ -121,7 +154,6 @@ function changeWith(
     ReadonlySet<string>,
     ReadonlySet<string>
   ]
-  const held = taken && new Set(taken)
   const back = was
     ? costPast(
         was,
@@ -137,15 +169,20 @@ function changeWith(
     ? costPast(is, [...has], new Set([...has].filter((id) => !(held ?? had).has(id))))
     : 0
   const kept = held ? stay : Math.min(stay, mostAt(part.level - 1))
-  const fits = Math.max(0, mostAt(when) + Number(when >= MAPS_FROM) - kept)
+  const isOver = !held && was && costPast(was, [...had], new Set()) > mostAt(when)
+  // The one of the maps is only supposed of points the game showed.
+  const ofMaps = Number(held !== null && when >= MAPS_FROM)
+  const fits = isOver ? take : Math.max(0, mostAt(when) + ofMaps - kept)
   const isDone = back + take === 0 && [...has].some((id) => !had.has(id) && held?.has(id))
+  const step = stepOfStage(plan, stage, level)
+  const isStill = step === undefined ? !isDone : (step?.moves ?? 0) > 0
   const change = {
     part,
     stage,
-    back,
-    taken: Math.min(take, fits),
-    toWeapons: isDone ? 0 : toWeapons,
-    toEveryWeapon: isDone ? 0 : moved.length - toWeapons,
+    back: step === undefined ? back : (step?.back ?? 0),
+    taken: step === undefined ? Math.min(take, fits) : (step?.take ?? 0),
+    toWeapons: isStill ? toWeapons : 0,
+    toEveryWeapon: isStill ? moved.length - toWeapons : 0,
     attributes: stays.filter((id) => {
       const [before, now] = [was!, is!].map((one) => attributeOfPoint(one.attributeOverrides, id))
       return before && now && before !== now

@@ -7,6 +7,8 @@ export type PlayingRoad = {
   readonly eyebrow: string
   readonly name: string
   readonly note: string | null
+  /** Points to take only if one is left, said under it. */
+  readonly spare: string | null
   /** Its place is known and not shown. */
   readonly hides: boolean
   /** The word of its button. */
@@ -28,6 +30,7 @@ export function readRoad(raw: unknown): PlayingRoad | null {
         eyebrow: words(from.eyebrow, NAME),
         name: words(from.name, NAME),
         note: wordsOrNull(from.note, LINE),
+        spare: wordsOrNull(from.spare, LINE),
         hides: from.hides === true,
         did: words(from.did, NAME)
       }

@@ -16,7 +16,8 @@ import {
   type LevelingStep,
   type SaidCampaign,
   withAllTaken,
-  withMark
+  withMark,
+  withoutAllTaken
 } from '../../../shared/poe2/leveling'
 import type { Poe2Build, Poe2TreeVersion } from '../../../shared/poe2/build'
 import type { Poe2CompactTree } from '../../../shared/poe2/tree'
@@ -134,13 +135,15 @@ export function levelingDesk({
             }
       })
     },
-    tookAll: async (all: boolean): Promise<boolean> => {
+    tookAll: async (all: boolean | null): Promise<boolean> => {
       const [place, { level }] = await Promise.all([placeNow(), person()])
       if (!place || level === null) {
         return false
       }
       await files.marks.change(place.ownFolder, (marks) =>
-        withAllTaken(marks ?? NO_MARKS, level, all)
+        all === null
+          ? withoutAllTaken(marks ?? NO_MARKS)
+          : withAllTaken(marks ?? NO_MARKS, level, all)
       )
       changed()
       return true

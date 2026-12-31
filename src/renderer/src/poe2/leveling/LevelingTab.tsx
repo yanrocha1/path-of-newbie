@@ -77,10 +77,13 @@ function Way({ plan }: { plan: LevelingPlan }): React.JSX.Element {
     follows: isHere && !isLooking
   })
   const isTall =
-    act?.steps.some(
+    plan.asks === true ||
+    plan.saidAll === true ||
+    (act?.steps.some(
       (one) =>
         words.step(one).why ?? words.note(one).how ?? (one.kind === 'bonus' ? one.choice : null)
-    ) ?? false
+    ) ??
+      false)
   const left = plan.left.flatMap((id) => stepOf(plan, id) ?? [])
   const at = act?.steps.findIndex(({ id }) => id === plan.next) ?? -1
   const isPassed = (one: LevelingStep): boolean => (act?.steps.indexOf(one) ?? at) < at
@@ -107,6 +110,7 @@ function Way({ plan }: { plan: LevelingPlan }): React.JSX.Element {
       : t(act?.state === 'done' ? 'levelBehind' : 'levelAhead')
   // Nothing now is not all done: more comes with the levels, or nobody knows of it.
   const [all, done] = emberOf(t(hasMore(plan) ? 'levelNothingNow' : 'levelAllDone'))
+  const spare = stepOf(plan, plan.spare ?? null)
   const beside = (
     <>
       {isLooking || isAway ? (
@@ -123,6 +127,15 @@ function Way({ plan }: { plan: LevelingPlan }): React.JSX.Element {
       ) : (
         <PlanActions plan={plan} />
       )}
+      {spare && spare !== step ? (
+        <Button
+          kind="word"
+          className="lv-spare"
+          onClick={() => setLook({ act: spare.act, step: spare.id })}
+        >
+          {t('levelSpare', { name: words.step(spare).name })}
+        </Button>
+      ) : null}
       <LeftBehind
         steps={left}
         words={words}

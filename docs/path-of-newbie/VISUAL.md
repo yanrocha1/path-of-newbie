@@ -244,9 +244,13 @@ export const minhaTela = defineFixture({
   - Outra build com o mesmo nome, classe e ascendência entra ao lado sem pergunta, e a tela oferece "Voltar para". Conteúdo igual é a mesma build (`build/same-content.ts`). O arquivo do Path of Building que o app acompanha atualiza no lugar enquanto for a mesma build. Com outra classe ou outra build (`build/another-build.ts`; só a ascendência diferente não decide, e na dúvida é outra), a nova entra ao lado, ou volta a que já veio daquele arquivo (`build/rested-builds.ts`; vale também quando a da tela é uma build pequena que cabe inteira na outra), e o aviso fica até a pessoa fechar, com "Voltar para" embaixo do texto.
   - Quem responde "Trocar para a nova" ou "Guardar como outra" fica com as duas, sempre. Com o mesmo nome, a nova ganha "(2)" na lista (`build/kept-cards.ts`).
   - Link dentro de uma página salva só é buscado quando a pessoa aperta. De várias páginas soltas juntas, a tela diz qual contou.
-  - A lista já mostra a build que vai sair (`bring/parts-layout.ts`): nome, níveis, classe e ascendência, o que falta e o que veio repetido. Corrigir a ordem é mudar o nível ali mesmo.
+  - A lista já mostra a build que vai sair (`src/shared/poe2/build/parts-layout.ts`, o mesmo caminho da ferramenta da IA): nome, níveis, classe e ascendência, o que falta e o que veio repetido. Corrigir a ordem é mudar o nível ali mesmo.
+  - Repetido é só o que tem conteúdo igual. Se a mesma fase vem em versões diferentes, fica a mais nova e a linha diz qual; entre finais do mesmo nível, uma já vem sugerida com o porquê. "Usar esta" troca com um clique, e a ordem de chegada nunca muda o resultado.
+  - Arquivos de guias diferentes (o `link` de dentro de cada um) não se misturam: a tela pergunta qual guia usar, ou se é para juntar todos numa build só.
+  - Sem link, ou com link só num deles, os nomes contam (`build/guide-names.ts`): se são de guias diferentes, a tela diz que **podem** ser dois guias e pergunta, com "Juntar todas numa build só" a um clique.
+  - Fases com o mesmo nome e pontos bem diferentes não são chamadas de versões: entram todas, cada uma com os pontos e o nível, e dá para usar só uma (`build/same-name.ts`).
   - Arquivo estragado, grande demais ou de outra classe é uma linha com o nome dele e o motivo, e não para os outros (`bring/LeftOutFiles.tsx`).
-  - A página do guia salva serve só para a lista de fases (`page-variants.ts`): diz quais faltam baixar.
+  - A página do guia salva serve só para a lista de fases (`page-variants.ts`, que lê os botões que a pessoa vê): diz quais faltam baixar. Página sem fases diz isso, e a que não deu para ler também; na dúvida, nunca diz que falta algo. Página cortada, sem o fim, diz que não veio inteira.
   - Quem já tem build escolhe entre trocar e guardar como outra. As duas ficam guardadas, com um botão para voltar.
 
 ![Arquivos soltos](visual/build-sem-ia/arquivos-1440.webp)

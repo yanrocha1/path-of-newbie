@@ -23,6 +23,7 @@ import { useBring } from './bring-state'
 import { bringFiles, closeBring, startBring, watchBrought } from './bring-store'
 import { BringPlace } from './BringPlace'
 import { apartOf } from './parts-apart'
+import { draftWith } from './parts-draft'
 
 vi.mock('../browser/GuideBeside', () => ({
   GuideBeside: ({ children }: { children: React.ReactNode }) => children
@@ -181,7 +182,8 @@ it('never joins other classes or other guides by itself, and what came with no g
   expect(screen.getByText(t('partsGuides', { n: 2 }))).toBeTruthy()
   // Of two classes, not even the person can.
   expect(screen.queryByRole('button', { name: t('partsAllSame') })).toBeNull()
-  await press(/^Slam/)
+  // Named by its guide, with the file under it.
+  await press(/^Other.*Slam/)
   expect(importBrought).toHaveBeenCalledExactlyOnceWith('Slam', false)
   expect(joinParts).not.toHaveBeenCalled()
 
@@ -200,7 +202,7 @@ it('never joins other classes or other guides by itself, and what came with no g
 
 it('goes back to the guide for the rest, and puts it in the build there is', async () => {
   useKeptBuilds.setState({ kept: [PARTLY] })
-  partsOf.mockResolvedValue([inside('Campaign One', 1), inside('Campaign Two', 25)])
+  partsOf.mockResolvedValue([inside('Campaign One', 1, { points: 22 }), inside('Campaign Two', 25)])
   act(moreParts)
   expect(useBring.getState().guide).toBe(`https://${GUIDE}`)
   // Brought again: its new file takes the place of the old one.
@@ -212,6 +214,55 @@ it('goes back to the guide for the rest, and puts it in the build there is', asy
     ['Campaign Two', 25, true],
     ['Early', 55, true]
   ])
+})
+
+it('asks when only the names say two guides, and one press joins them all', async () => {
+  const files = ['Raio', 'Cometa'].flatMap((guide, of) =>
+    ['Act 1-3', 'Endgame'].map((phase, at) =>
+      facts(`${guide} ${phase}`, { guide: '', points: 30 + at * 70 + of * 20 })
+    )
+  )
+  await arrive(...files)
+  expect(screen.getByText(t('partsPerhapsGuides', { n: 2 }))).toBeTruthy()
+  await press(/^Cometa/)
+  expect(screen.getAllByText(new RegExp(t('outPerhapsGuide')))).toHaveLength(2)
+  await press(t('partsAllSame'))
+  expect(screen.queryByText(new RegExp(t('outPerhapsGuide')))).toBeNull()
+  await press(/^Usar com/)
+  expect(joinParts.mock.lastCall?.[0].parts.map(({ id }) => id).toSorted()).toEqual(
+    files.map(({ id }) => id).toSorted()
+  )
+})
+
+it('puts all the files of one name in the build, each at its level, or only the one they say', async () => {
+  const same = [40, 80, 118].map((points) =>
+    facts(`f${points}`, { name: 'Lich', file: 'export', points })
+  )
+  await arrive(...same)
+  expect(screen.getByText(t('partsSameName'))).toBeTruthy()
+  expect(screen.queryByText(/versões/)).toBeNull()
+  for (const points of [40, 80, 118]) {
+    expect(screen.getByText(new RegExp(`^${t('bringPoints', { n: points })}`))).toBeTruthy()
+  }
+  fireEvent.click(screen.getAllByRole('button', { name: t('partsUseOnly') })[1]!)
+  expect(screen.getByRole('button', { name: t('partsUseOne') })).toBeTruthy()
+  await press(t('partsUseAll'))
+  await press(/^Usar com 3/)
+  expect(joinParts.mock.lastCall?.[0].parts).toMatchObject([
+    { id: 'f40', level: 1, used: true },
+    { id: 'f80', used: true },
+    { id: 'f118', used: true }
+  ])
+})
+
+it('does not take a file of the same name and far more points for a new version', () => {
+  const kept = [{ ...inside('old', 1, { name: 'Lich', file: 'export', points: 40 }), from: 'mine' }]
+  const draft = draftWith(kept, [facts('new', { name: 'Lich', file: 'export', points: 100 })])
+  expect(draft.map(({ id, used }) => [id, used])).toEqual([
+    ['old', true],
+    ['new', true]
+  ])
+  expect(draft[1]!.level).toBeGreaterThan(20)
 })
 
 it('asks before putting a file of an unknown guide in the build in use', async () => {
@@ -314,8 +365,7 @@ const setLevel = (name: string, value: number): boolean =>
 
 it('joins two guides when the person asks, at the level they say, with one beginning', async () => {
   await arrive(FIRST, ...NEXT)
-  await press(/^Usar com/)
-  expect(joinParts).not.toHaveBeenCalled()
+  expect(screen.queryByRole('button', { name: /^Usar com/ })).toBeNull()
   await press(t('partsAllSame'))
   expect(screen.getByText(t('partsMixed'))).toBeTruthy()
   setLevel(NEXT[1].name, 41)
@@ -384,7 +434,7 @@ it('keeps the level the person gave to a phase that comes again', async () => {
   useKeptBuilds.setState({ kept: [PARTLY] })
   partsOf.mockResolvedValue([
     inside('Campaign One', 1),
-    { ...inside('Early', 41), by: 'person' },
+    { ...inside('Early', 41, { points: 88 }), by: 'person' },
     inside('Late', 90)
   ])
   act(moreParts)
@@ -532,4 +582,67 @@ it('loses neither build, whether the new one takes the place or is only kept', a
   await press(t('placeBack', { build: 'mine' }))
   expect(useKeptBuilds.getState().kept.find(({ current }) => current)?.id).toBe('mine')
   expect(useKeptBuilds.getState().kept).toHaveLength(2)
+})
+
+it('asks which of two guides before anything is mixed, and the other stays a press away', async () => {
+  startBring()
+  await arrive(
+    facts('Ato A', { nameLevel: 1 }),
+    facts('Ato B', { nameLevel: 1, guide: OTHER }),
+    facts('Mapas B', { nameLevel: 65, guide: OTHER })
+  )
+  expect(screen.getByText(t('partsManyGuides', { n: 2 }))).toBeTruthy()
+  await press(/^Outra/)
+  expect(screen.queryByText('Ato A')?.closest('.parts-left')).toBeTruthy()
+  await press(t('outUseGuide', { name: 'Inventada' }))
+  await press(t('outUseGuide', { name: 'Outra' }))
+  await press(/^Usar com/)
+  expect(joined()).toEqual([
+    ['Ato B', 1, true],
+    ['Mapas B', 65, true]
+  ])
+})
+
+it('says why one of two endings is in use, and swaps them in one press', async () => {
+  startBring()
+  await arrive(
+    facts('Ato', { nameLevel: 1, mark: 'a' }),
+    facts('Final Gelo', { points: 120, mark: 'b' }),
+    facts('Final Fogo', { points: 120, mark: 'c' })
+  )
+  expect(screen.getByText(t('partsWhyName'))).toBeTruthy()
+  await press(t('partsUseThis'))
+  expect(screen.getByText(t('partsWhyPerson'))).toBeTruthy()
+  await press(/^Usar com/)
+  expect(joined()).toMatchObject([
+    ['Ato', 1, true],
+    ['Final Gelo', expect.any(Number), true],
+    ['Final Fogo', expect.any(Number), false]
+  ])
+})
+
+it('keeps the newest version of a phase the build has, whichever came last, with the other', async () => {
+  const day = (n: number): number => Date.UTC(2026, 0, n)
+  const old = inside('old', 45, { name: 'Ato 4', file: 'Ato 4', mark: 'one', made: day(2) })
+  const kept = { ...old, from: null }
+  const came = (id: string, n: number): PartFacts =>
+    facts(id, { name: 'Ato 4', file: 'Ato 4', mark: id, made: day(n) })
+  expect(draftWith([kept], [came('newer', 3)]).map(({ id, used }) => [id, used])).toEqual([
+    ['newer', true],
+    ['old', false]
+  ])
+  expect(draftWith([kept], [came('older', 1)]).map(({ id, used }) => [id, used])).toEqual([
+    ['old', true],
+    ['older', false]
+  ])
+  // The same content is the same phase.
+  expect(draftWith([kept], [{ ...came('copy', 9), mark: 'one' }])).toHaveLength(1)
+})
+
+it('does not say that a phase is missing while a file is of none of the list', async () => {
+  startBring()
+  await arrive(facts('Campaign', { nameLevel: 1 }), facts('Lich v3'))
+  act(() => useBring.setState({ listed: ['Campaign', 'Endgame'] }))
+  expect(screen.getByText(t('guideListUnsure', { names: 'Lich v3' }))).toBeTruthy()
+  expect(screen.queryByText(t('guideListLackOne', { all: 2 }))).toBeNull()
 })

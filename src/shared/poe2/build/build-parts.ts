@@ -1,3 +1,4 @@
+import { CAMPAIGN } from '../leveling/campaign-table'
 import { levelForPoints } from '../live/level-points'
 import type { Poe2BuildSource } from './build-types'
 import { poolOf, type Poe2PlannerPlan } from './planner-plan'
@@ -37,6 +38,10 @@ export type PartFacts = {
   readonly nameLevel: number | null
   /** The last level it says to be for; null when it goes on, or says nothing. */
   readonly lastLevel: number | null
+  /** The same in two files that bring the same. */
+  readonly mark?: string
+  /** When the file was made; not known for one kept by an older version. */
+  readonly made?: number
 }
 export type OrderedPart<T extends PartFacts = PartFacts> = T & {
   readonly level: number
@@ -52,7 +57,8 @@ export const NEAR_THE_END = 85
 const SHORTEST = 4
 
 /** A number after one of these words counts something else, as in "Acts 1-3" or "Tier 15+". */
-const NOT_OF_LEVELS = /(?<!(?<!\p{L})(?:tiers?|acts?|atos?|patch|phases?|fases?|t)\.?\s*)/u.source
+const NOT_OF_LEVELS =
+  /(?<!(?<!\p{L})(?:tiers?|acts?|atos?|akte?|actos?|actes?|patch|phases?|fases?|t)\.?\s*)/u.source
 /** "Part 1-30" is of levels, and "Part 1-3" counts parts. */
 const SHORTEST_SPAN_END = 10
 const SPAN = new RegExp(
@@ -63,6 +69,9 @@ const UNTIL =
   /(?<!\p{L})(?:up\s+to|to|until|till|até(?:\s+o)?)\s+(?:n[ií]vel|nv|level|lvl?)\.?\s*(\d{1,3})(?!\d)/iu
 const LEVEL = /(?<!\p{L})(?:n[ií]vel|nv|levels?|lvl?)\.?\s*(\d{1,3})(?!\d)/iu
 const ON = new RegExp(`(?<![\\p{L}\\d.–-]|[–-]\\s)${NOT_OF_LEVELS}(\\d{1,3})\\s*\\+`, 'iu')
+
+/** The same in every PC, whatever its language. */
+export const compareText = (a: string, b: string): number => (a < b ? -1 : a > b ? 1 : 0)
 
 const asLevel = (said: string | undefined): number | null => {
   const level = Number(said)
@@ -85,8 +94,63 @@ export function levelsInName(name: string): {
     : { from: null, to: until }
 }
 
+/** Nobody opens a map before the campaign ends. */
+export const MAPS_FROM = CAMPAIGN.acts.at(-1)!.from
+const ROMAN = ['i', 'ii', 'iii', 'iv', 'v', 'vi']
+const ACT =
+  /(?<!\p{L})(?<after>(?:after|post|beyond|depois\s+d[oe]|ap[oó]s|p[oó]s)[\s-]+(?:the\s+|o\s+)?)?(?:acts?|atos?|akte?|actos?|actes?)\.?\s*(?<act>\d|vi|iv|v|i{1,3})(?![\p{L}\d])/iu
+const AFTER_IT =
+  /(?<!\p{L})(?:after|post|beyond|depois\s+d[ae]|ap[oó]s|p[oó]s)[\s-]+(?:the\s+|a\s+)?(?:campaign|campanha)(?!\p{L})/iu
+const OF_CAMPAIGN = /(?<!\p{L})(?:campaign|campanha|level?ling|level\s*up|upando)(?!\p{L})/iu
+const MAPS =
+  /(?<!\p{L})(?:maps?|mapping|mapas?|mapeamento|atlas|t\d{1,2}(?:['’]?s)?)(?![\p{L}\d])/iu
+const END =
+  /(?<!\p{L})(?:end[\s-]?game|late[\s-]?game|final|finals|finais|fim\s+d[eo]\s+jogo|p[oó]s-?jogo)(?!\p{L})/iu
+const EARLY =
+  /(?<!\p{L})(?:early|first|starter|starting|in[ií]cio|come[cç]o|come[cç]ando|primeir[oa]s?|inicia(?:l|is))(?!\p{L})/iu
+/** The maps of the end. */
+const LATE = /(?<!\p{L})(?:late|high|t1\d|tier\s*1\d|altos|avan[cç]ados)(?!\d)/iu
+
+/** The moment of the game a name says without a number: at its beginning, or some time from there on. */
+type Moment = {
+  readonly is: 'act' | 'early' | 'maps' | 'end'
+  readonly from: number
+  readonly isStart: boolean
+}
+const ORDER: readonly Moment['is'][] = ['act', 'early', 'maps', 'end']
+
+/** Of two moments in a name, as "Act 4 to Maps", it begins at the first. */
+export function momentInName(name: string): Moment | null {
+  const { act, after } = ACT.exec(name)?.groups ?? {}
+  if (act) {
+    const number = (ROMAN.indexOf(act.toLowerCase()) + 1 || Number(act)) + (after ? 1 : 0)
+    const from = CAMPAIGN.acts[number - 1]?.from
+    return from === undefined
+      ? null
+      : { is: from < MAPS_FROM ? 'act' : 'early', from, isStart: true }
+  }
+  const early: Moment = { is: 'early', from: MAPS_FROM, isStart: true }
+  if (AFTER_IT.test(name)) {
+    return early
+  }
+  if (OF_CAMPAIGN.test(name)) {
+    return null
+  }
+  const [isEnd, isOfMaps] = [END.test(name), MAPS.test(name)]
+  return EARLY.test(name) && (isEnd || isOfMaps)
+    ? early
+    : isEnd
+      ? { is: 'end', from: MAPS_FROM, isStart: false }
+      : isOfMaps
+        ? { is: 'maps', from: MAPS_FROM, isStart: !LATE.test(name) }
+        : null
+}
+
 const PRICE =
   /(?<!\p{L})(?:budget|cheap|low[ -]?cost|expensive|mirror|luxury|high[ -]?(?:end|budget)|min[ -]?max(?:ed)?|bis|barat[ao]|car[ao]|econ[oô]mic[ao])(?!\p{L})/giu
+/** What a name says of the ending that asks for less. */
+export const CHEAP =
+  /(?<!\p{L})(?:budget|cheap|low[ -]?cost|starter|barat[ao]|econ[oô]mic[ao])(?!\p{L})/iu
 /** The name without its price: two that differ only in it are two ways of the same moment. */
 const momentIn = (name: string): string =>
   name
@@ -129,55 +193,87 @@ export function titleOfGuide(guide: string): string {
 
 type Said = { level: number; by: PartLevelFrom; isSure: boolean }
 
-function saidBy({ fileLevel, nameLevel }: PartFacts): Said | null {
+function saidBy({ fileLevel, nameLevel }: PartFacts, moment: Moment | null): Said | null {
   // Many files write the whole way from level 1, also those of the end.
-  const isWholeWay = fileLevel === 1 && (nameLevel ?? 1) > 1
+  const isWholeWay = fileLevel === 1 && (nameLevel ?? moment?.from ?? 1) > 1
   return fileLevel !== null && !isWholeWay
     ? { level: fileLevel, by: 'file', isSure: true }
     : nameLevel !== null
       ? { level: nameLevel, by: 'name', isSure: !isWholeWay }
-      : null
+      : moment?.isStart
+        ? { level: moment.from, by: 'name', isSure: true }
+        : null
 }
 
 /** The phases in the order they are played, each with the level it begins at: what its file says, else
- *  its name, else its points. The last is a guess, and says so. */
+ *  its name, else its points. The last is a guess, and says so. The same whatever order they come in. */
 export function orderParts<T extends PartFacts>(parts: readonly T[]): readonly OrderedPart<T>[] {
-  const byPoints = parts.toSorted((a, b) => a.points - b.points)
-  const known = new Map<T, Said>()
-  for (const part of byPoints) {
-    const said = saidBy(part)
+  // With the guide's own name in all of them, only the files tell which is which.
+  const named = withOwnNames(parts)
+  const all = parts
+    .map((part, at) => {
+      const { name, file } = named[at]!
+      return { part, own: named[at]!, moment: momentInName(name) ?? momentInName(file) }
+    })
+    .toSorted(
+      (a, b) =>
+        a.part.points - b.part.points ||
+        compareText(a.own.name, b.own.name) ||
+        compareText(a.part.mark ?? '', b.part.mark ?? '')
+    )
+  type One = (typeof all)[number]
+  // After the first maps, "Maps" is a later moment, and only its points tell when.
+  const hasEarly = all.some(({ moment }) => moment?.is === 'early')
+  for (const one of all) {
+    if (one.moment?.is === 'maps' && hasEarly) {
+      one.moment = { ...one.moment, isStart: false }
+    }
+  }
+  const rank = ({ moment }: One): number => (moment ? ORDER.indexOf(moment.is) : -1)
+  /** Only of moments both names say: else the points tell. */
+  const isBefore = (one: One, other: One): boolean =>
+    rank(one) > 0 && rank(other) > 0 && rank(one) !== rank(other)
+      ? rank(one) < rank(other)
+      : one.part.points < other.part.points
+  // Two files of the end are two ways of it.
+  const isTwin = (one: One, other: One): boolean =>
+    isSameMoment(one.own, other.own) || (one.moment?.is === 'end' && other.moment?.is === 'end')
+  const known = new Map<One, Said>()
+  for (const one of all) {
+    const said = saidBy(one.part, one.moment)
     // Only one of them can be the beginning.
     const isAnother =
       said?.by === 'file' &&
       said.level === 1 &&
-      [...known].some(([one, { level }]) => level === 1 && !isSameMoment(one, part))
+      [...known].some(([other, { level }]) => level === 1 && !isSameMoment(other.own, one.own))
     if (said && !isAnother) {
-      known.set(part, said)
+      known.set(one, said)
     }
   }
-  for (const part of byPoints) {
-    if (known.has(part)) {
+  // Those of the end last: each guess goes by the ones before it.
+  for (const one of all.toSorted((a, b) => Math.max(0, rank(a)) - Math.max(0, rank(b)))) {
+    if (known.has(one)) {
       continue
     }
-    const twin = [...known].find(([one]) => isSameMoment(one, part))
+    const twin = [...known].find(([other]) => isTwin(other, one))
     if (twin) {
-      known.set(part, { ...twin[1], by: 'points', isSure: false })
+      known.set(one, { ...twin[1], by: 'points', isSure: false })
       continue
     }
-    const before = [...known].filter(([one]) => one.points < part.points)
-    const after = [...known].filter(([one, { isSure }]) => isSure && one.points > part.points)
-    const whole = Math.max(0, ...before.map(([one]) => levelForPoints(one.points)))
+    const before = [...known].filter(([other]) => isBefore(other, one))
+    const after = [...known].filter(([other, { isSure }]) => isSure && isBefore(one, other))
+    const whole = Math.max(0, ...before.map(([other]) => levelForPoints(other.part.points)))
     const last = Math.max(0, ...before.map(([, { level }]) => level))
     const next = Math.min(LAST_LEVEL + 1, ...after.map(([, { level }]) => level))
-    const level = before.length === 0 ? 1 : Math.min(Math.max(whole, last + 1), next - 1)
-    known.set(part, {
-      level: Math.min(LAST_LEVEL, Math.max(1, level)),
+    const guess = before.length === 0 ? 1 : Math.min(Math.max(whole, last + 1), next - 1)
+    known.set(one, {
+      level: Math.min(LAST_LEVEL, Math.max(one.moment?.from ?? 1, guess)),
       by: 'points',
       isSure: parts.length === 1
     })
   }
-  return byPoints
-    .map((part) => ({ ...part, ...known.get(part)! }))
+  return all
+    .map((one) => ({ ...one.part, ...known.get(one)! }))
     .toSorted((a, b) => a.level - b.level)
 }
 

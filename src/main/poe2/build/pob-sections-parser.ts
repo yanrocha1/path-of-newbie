@@ -7,6 +7,7 @@ import type {
   Poe2SkillGroup,
   Poe2SkillSet
 } from '../../../shared/poe2/build'
+import { skillFacts, supportFacts } from '../../../shared/poe2/gem-order/gem-facts'
 import { MAX_POB_TEXT_CHARS } from './build-limits'
 import { parsePobItemText, sanitizeKey, sanitizePlainText } from './pob-item-parser'
 import { childElements, directText, firstChildElement, type XmlElement } from './safe-xml'
@@ -123,7 +124,16 @@ export function parseItemsSection(root: XmlElement): {
   return { sets, activeItemSetId, catalog }
 }
 
-function isSupportGem(gemId: string, skillId: string, variantId: string): boolean {
+/** "SupportingFirePlayer" is the skill Supporting Fire: the list of the game's skills says which are. */
+const isSkillOfGame = (name: string, skillId: string): boolean =>
+  [name, skillId.replace(/Player$/, '').replace(/([a-z])([A-Z])/g, '$1 $2')].some(
+    (one) => skillFacts(one) !== null && supportFacts(one) === null
+  )
+
+function isSupportGem(name: string, gemId: string, skillId: string, variantId: string): boolean {
+  if (isSkillOfGame(name, skillId)) {
+    return false
+  }
   return (
     gemId.includes('/SupportGem') ||
     skillId.startsWith('Support') ||
@@ -152,7 +162,7 @@ function parseSkillGroups(container: XmlElement): Poe2SkillGroup[] {
       const quality = Math.max(0, parseIntOr(gemEl.attrs.quality, 0))
       const count = Math.max(1, parseIntOr(gemEl.attrs.count, 1))
       const enabled = parseBool(gemEl.attrs.enabled, true)
-      const isSupport = isSupportGem(gemId, skillId, variantId)
+      const isSupport = isSupportGem(name, gemId, skillId, variantId)
       gems.push({ name, level, quality, enabled, isSupport, count, gemId, skillId, variantId })
     }
     const slot = sanitizePlainText(skillEl.attrs.slot ?? '', 64).trim() || null

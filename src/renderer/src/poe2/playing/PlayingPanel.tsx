@@ -94,6 +94,8 @@ export function PlayingPanel(
     copied: CopiedItemCard | null
     /** The answer of that item, where the window has it. */
     whole?: React.ReactNode
+    /** The search of the item copied last, for the person to change. */
+    adjust?: React.ReactNode
     /** Looks closer at its value, where the window may ask that. */
     onCheck?: (id: string) => void
     /** The way to the list of what was copied, and the list once it is open, where the window has it. */
@@ -163,6 +165,7 @@ export function PlayingPanel(
       onOpen={setReading}
       whole={props.whole}
       onCheck={props.onCheck}
+      adjust={props.adjust}
       many={props.many}
     />
   ) : null

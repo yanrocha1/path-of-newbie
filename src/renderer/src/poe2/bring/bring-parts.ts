@@ -1,6 +1,13 @@
 import {
+  byGuide,
   groupParts,
+  isSameContent,
+  layOut,
+  ONE_GUIDE,
   MOST_PARTS,
+  pickOfNow,
+  toJoin,
+  withSaid,
   type KeptFiles,
   type Poe2BroughtBuild,
   type Poe2KeptPart
@@ -23,8 +30,14 @@ import {
 } from './bring-flow'
 import { add, say, useBring, type Say } from './bring-state'
 import { once } from './one-answer'
-import { draftWith, isOfManyGuides, toChoose, withPart, type DraftPart } from './parts-draft'
-import { layOut, withSaid } from './parts-layout'
+import {
+  draftWith,
+  isOfManyGuides,
+  toChoose,
+  withPart,
+  withUnused,
+  type DraftPart
+} from './parts-draft'
 import { targetOf } from './parts-target'
 
 export const tell = (key: Say['key'], params?: Say['params']): void =>
@@ -48,7 +61,7 @@ export async function trayTakes({ ids, out }: KeptFiles): Promise<void> {
       ...[...again.values()].map(({ file }) => ({ name: file, why: 'again' as const }))
     ],
     said: Object.fromEntries(Object.entries(said).map(([id, level]) => [nowOf(id), level])),
-    picked: picked.map(nowOf)
+    picked: picked.map((one) => pickOfNow(one, nowOf))
   })
   if (tray.length === 0) {
     return
@@ -71,7 +84,7 @@ function cameAgain(
       const same = isIn(now, old.id)
         ? undefined
         : now.find(
-            (one) => !isIn(before, one.id) && one.name === old.name && one.points === old.points
+            (one) => !isIn(before, one.id) && one.file === old.file && isSameContent(one, old)
           )
       return same ? [[old.id, same] as const] : []
     })
@@ -82,7 +95,7 @@ function cameAgain(
 export const sayLevel = (id: string, level: number): void =>
   useBring.setState(({ said }) => ({ said: { ...said, [id]: level } }))
 
-/** This one of two for the same level, or the class of this one. */
+/** This one of two for the same level, or all of a class or of a guide. */
 export const pickPart = (id: string): void =>
   useBring.setState(({ picked }) => ({ picked: [...picked.filter((one) => one !== id), id] }))
 
@@ -96,8 +109,8 @@ export const finishParts = once(async (): Promise<void> => {
     return
   }
   tell('partsArrived', { n: tray.length })
-  const { others } = layOut(tray, { said, picked })
-  const own = tray.filter((one) => !others.includes(one))
+  const { others, apart } = layOut(tray, { said, picked })
+  const own = tray.filter((one) => !others.includes(one) && !apart.includes(one))
   const { groups } = groupParts(own)
   if (groups.length > 1) {
     add(say({ key: 'partsGuides', params: { n: groups.length } }), { wait: 'group', groups })
@@ -106,11 +119,16 @@ export const finishParts = once(async (): Promise<void> => {
   }
 })
 
-/** Two guides in one build, because the person asked. */
+/** Two guides in one build, because the person asked: in the question, or from the list of what came. */
 export const joinGuides = once(async (): Promise<void> => {
   tell('partsAllSame')
-  await goOnWith(useBring.getState().groups.flat())
+  const { groups, tray, said, picked } = useBring.getState()
+  const all = groups.length > 0 ? groups : layOut(tray, { said, picked }).guides
+  await goOnWith(all.flat())
 })
+
+/** Files whose names seem of two guides are all of one: the list shows them together. */
+export const sayOneGuide = (): void => pickPart(ONE_GUIDE)
 
 export const chooseGroup = once(
   async (group: readonly Poe2BroughtBuild[], name: string): Promise<void> => {
@@ -184,12 +202,22 @@ async function put(
     }
     const isStill = ({ id }: DraftPart): boolean =>
       into !== null || parts.some((part) => part.id === id)
-    const { said } = useBring.getState()
+    const { said, picked } = useBring.getState()
+    // Each guide by itself: what is beside a file is only of its own guide.
+    const asOne = { said, picked: [...picked, ONE_GUIDE] }
+    const laid = byGuide(parts).flatMap((all) => toJoin(layOut(all, asOne).parts))
+    const inUse = new Set(laid.flatMap(({ id, used }) => (used ? [id] : [])))
+    const mayStay = parts.filter(({ id }) => inUse.has(id))
     // They saw the list as it is now, with every level that was only a guess.
     const draft =
       into === null && !mine && !isOfManyGuides(parts)
-        ? layOut(parts, useBring.getState()).parts.map((part) => ({ ...part, isSure: true }))
-        : draftWith(inside, withSaid(parts, said)).filter(isStill)
+        ? laid.map((part) => ({ ...part, isSure: true }))
+        : withUnused(draftWith(inside, withSaid(mayStay, said)).filter(isStill), laid)
+    const wasUnused = new Set([...inside, ...laid].flatMap(({ id, used }) => (used ? [] : [id])))
+    const isNewVersion = draft.some(({ id, used }) => !used && !wasUnused.has(id))
+    if (isNewVersion) {
+      add(say({ key: 'partsVersionKept' }))
+    }
     useBring.setState({ into, drop: mine?.drop ?? [], changed: null, draft })
     if (mine && into !== null) {
       // They left the list to bring this one: back to it, with what they had changed in it.

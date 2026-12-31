@@ -106,11 +106,13 @@ export function PlayingCopied(
     whole?: React.ReactNode
     /** Looks closer at its value, where the window may ask that. */
     onCheck?: ((id: string) => void) | undefined
+    /** Its search, for the person to change, where the window may ask that. */
+    adjust?: React.ReactNode
     /** The way to the list of what was copied, where the window has it. */
     many?: React.ReactNode
   }
 ): React.JSX.Element {
-  const { view, texts, act, card, open, onOpen, whole, onCheck, many } = props
+  const { view, texts, act, card, open, onOpen, whole, onCheck, adjust, many } = props
   const { t } = texts
   const worn = typeof view.copied === 'object' ? view.copied.worn : null
   const root = useRef<HTMLElement>(null)
@@ -179,6 +181,7 @@ export function PlayingCopied(
               act({ name: 'playing-copied', what: 'ask', id: card.id })
             }}
             onCheck={onCheck && (() => onCheck(card.id))}
+            adjust={adjust}
             onSearch={() => act({ name: 'playing-copied', what: 'search', id: card.id })}
             onClose={() => onOpen(null)}
           />

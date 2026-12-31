@@ -139,12 +139,9 @@ const MOMENTS: Record<string, { reach: () => Promise<void>; isThere: () => void 
     }
   },
   'the choice between two guides': {
-    reach: async () => {
-      await arrive(ONE, APART)
-      await press(t('partsUse', { n: 2 }))
-    },
+    reach: () => arrive(ONE, APART),
     isThere: () => {
-      expect(screen.getByText(t('partsGuides', { n: 2 }))).toBeTruthy()
+      expect(screen.getByText(t('partsManyGuides', { n: 2 }))).toBeTruthy()
       expect(screen.getByRole('button', { name: /Fase apart/ })).toBeTruthy()
     }
   },

@@ -90,7 +90,7 @@
   .part[data-unsure='true'] input {
     outline: 2px solid var(--poe2-warning);
   }
-  .part[data-unsure='true'] span > small:not(.part-who) {
+  .part[data-unsure='true'] span > small:not(.part-who, .part-why) {
     color: var(--poe2-warning);
   }
   .part[data-unused='true'] > :is(span, b) {

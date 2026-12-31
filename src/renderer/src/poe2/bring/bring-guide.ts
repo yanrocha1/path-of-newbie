@@ -35,6 +35,13 @@ function tellOffline(guide: { site: GuideSite; url: string }): void {
   })
 }
 
+/** What a saved page without a list to go by says. */
+export const NO_LIST = {
+  none: 'bringPageNoList',
+  unread: 'bringPageUnread',
+  cut: 'bringPageCut'
+} as const
+
 let stopFollowing = (): void => {}
 
 /** A PC may have a network that leads nowhere, and then only the page finds out. */

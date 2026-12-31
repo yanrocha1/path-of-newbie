@@ -6,6 +6,7 @@ const MAX_SKILLS = 300
 const MAX_SUPPORTS = 40
 const MAX_ITEMS = 400
 const MAX_ID = 200
+const MAX_LINK = 300
 const MAX_NOTE = 4_000
 const FIRST_LEVEL = 1
 const LAST_LEVEL = 100
@@ -27,6 +28,8 @@ export type PlannerItem = PlannerEntry & {
 /** The game's build file, with only the fields the app uses. */
 export type PlannerFile = {
   readonly name: string
+  /** The page of its guide, as written. */
+  readonly link?: string
   readonly ascendancy: string | null
   readonly passives: readonly PlannerPassive[]
   readonly skills: readonly PlannerSkill[]
@@ -109,6 +112,7 @@ export function readPlannerFile(text: string): PlannerFile {
   }
   const file: PlannerFile = {
     name: textIn(raw.name, MAX_ID),
+    link: textIn(raw.link, MAX_LINK),
     ascendancy: textIn(raw.ascendancy, 40) || textIn(raw.ascendency, 40) || null,
     passives: entries(raw.passives, MAX_PASSIVES, 'id', (entry, { weapon_set: set }) => ({
       ...entry,

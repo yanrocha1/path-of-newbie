@@ -60,7 +60,7 @@ describe.each(['whole', 'column'] as const)('%s', (form) => {
   })
 })
 
-it('has in the column each line in one row, and its most once it is opened', () => {
+it('has in the column the most of a line only once it is opened', () => {
   show('column')
   const open = screen.getByRole('button', { name: t('adjustOpenLine', { name: '+80 de Vida' }) })
   expect(screen.getAllByRole('textbox')).toHaveLength(1)

@@ -42,7 +42,7 @@ A nuvem não tem Windows, o jogo nem o site de trocas. Falta ver isto com o jogo
 21. Repita em 2560 × 1440, em 1440 × 900 e numa tela ultralarga, se tiver. Se a ultralarga mostrar faixas pretas dos lados, anote onde a coluna ficou.
 22. Arraste a coluna pelo topo para a esquerda e solte. Feche, copie outro item: ela abre no mesmo lugar. Arraste de volta até perto do inventário: ela encaixa.
 23. Clique no botão das setas da coluna e use ← e → do teclado. A coluna anda, e o personagem não.
-24. Abra uma linha pela seta: aparecem o texto inteiro e o máximo. Preencha o máximo e busque: nenhum anúncio passa dele.
+24. Nenhum texto de linha é cortado: o que não cabe quebra em duas fileiras. Abra uma linha pela seta: aparece o máximo. Preencha o máximo e busque: nenhum anúncio passa dele.
 25. Copie uma arma com muitas linhas. Pelo menos quatro anúncios ficam à vista, só as linhas rolam, e o Buscar não sai do lugar.
 26. Copiar faz uma busca só. Marque, desmarque e mude a folga: nada é buscado até apertar "Buscar".
 

@@ -57,6 +57,13 @@ for (const [story, width, height, least] of COLUMN) {
         whole: [...list.children].filter((ad) => ad.getBoundingClientRect().bottom <= foot).length,
         left: box('.whole-item').left,
         right: box('.whole-item').right,
+        // An ad may be cut, a line of the item never.
+        cut: [...document.querySelectorAll('.search-by-lines > section:first-child li > label *')]
+          .filter(
+            (one) =>
+              one.scrollWidth > one.clientWidth + 1 && getComputedStyle(one).display !== 'inline'
+          )
+          .map((one) => one.textContent),
         button: box('.copied-adjust-foot button').bottom,
         list: box('.ads-for-sale > ol').top
       }
@@ -64,6 +71,7 @@ for (const [story, width, height, least] of COLUMN) {
     await page.close()
     const panel = (PANEL * height) / 1080
     expect(seen.whole).toBeGreaterThanOrEqual(least)
+    expect(seen.cut).toEqual([])
     expect(seen.left).toBeGreaterThanOrEqual(panel)
     expect(seen.right).toBeLessThanOrEqual(width - panel)
     expect(seen.button).toBeLessThanOrEqual(seen.list)

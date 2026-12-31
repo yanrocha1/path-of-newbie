@@ -43,7 +43,7 @@ const OWN_NUMBERS = -1
 function LineToAdjust(props: {
   row: Row
   texts: Poe2Texts
-  /** In one row, with its most and what is said of it only once the person opens it. */
+  /** Its most and what is said of it only once the person opens it. */
   compact: boolean
   onChange: (change: Partial<Row>) => void
 }): React.JSX.Element {
@@ -81,7 +81,7 @@ function LineToAdjust(props: {
           aria-describedby={about ? id : undefined}
           onChange={(event) => onChange({ isOn: event.target.checked })}
         />
-        <span title={compact && !isOpen ? name : undefined}>
+        <span>
           {name}
           {about ? <small id={id}>{about}</small> : null}
         </span>
@@ -128,7 +128,7 @@ export function SearchByLines(props: {
   unsought?: string | null
   /** Where the button goes; under the lines without it. Null until that place is there. */
   footIn?: Element | null
-  /** For a narrow place: each line in one row. */
+  /** For a narrow place: of each line, its most only once it is opened. */
   compact?: boolean
 }): React.JSX.Element {
   const {

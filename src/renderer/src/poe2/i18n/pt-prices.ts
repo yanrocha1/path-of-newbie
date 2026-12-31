@@ -113,7 +113,7 @@ export const ptPrices = {
   adjustWhat: 'O que conta no preço?',
   adjustMin: 'Mínimo de {name}',
   adjustMax: 'Máximo de {name}',
-  adjustOpenLine: 'Ver a linha inteira e o máximo: {name}',
+  adjustOpenLine: 'Ver o máximo: {name}',
   adjustLeast: 'Mínimo',
   adjustMost: 'Máximo',
   adjustSlack: 'Folga de todas as linhas',

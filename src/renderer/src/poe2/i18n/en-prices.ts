@@ -112,7 +112,7 @@ export const enPrices: typeof ptPrices = {
   adjustWhat: 'What counts for the price?',
   adjustMin: 'Least of {name}',
   adjustMax: 'Most of {name}',
-  adjustOpenLine: 'See the whole line and its most: {name}',
+  adjustOpenLine: 'See the most: {name}',
   adjustLeast: 'Least',
   adjustMost: 'Most',
   adjustSlack: 'Slack of all the lines',

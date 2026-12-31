@@ -170,18 +170,11 @@ html[data-view='whole'] :is(body, #root) {
   gap: var(--poe2-space-1);
   min-height: 32px;
 }
+/* A long line goes on under itself: what it is of may be its last word. */
 .poe2 .whole-item[data-form='column'] section:first-child li > label > span {
   min-width: 0;
-}
-.poe2
-  .whole-item[data-form='column']
-  section:first-child
-  li:not([data-open])
-  > label
-  > :is(span, span > small) {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  padding: var(--poe2-space-0) 0;
+  overflow-wrap: anywhere;
 }
 .poe2 .whole-item[data-form='column'] section:first-child li[data-open] {
   flex-wrap: wrap;

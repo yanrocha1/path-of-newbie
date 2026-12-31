@@ -17,6 +17,9 @@ export type GivenByTrial = {
 const POINTS_EACH = 2
 const LAST = CAMPAIGN.ascensions.at(-1)?.upTo ?? 8
 
+const trialOf = (place: number): number =>
+  Math.min(LAST, Math.ceil(place / POINTS_EACH) * POINTS_EACH)
+
 /** The place of a point in the order of a planner's file, as every screen takes it. */
 function placeInPlan({ source, sets }: Poe2Build, id: number): number | null {
   const { points } = source.kind === 'planner' ? source.plan : { points: [] }
@@ -47,13 +50,17 @@ export function givenByTrial(build: Poe2Build, gem: string): GivenByTrial | null
   })
   const first = found.map(({ id, cost, from }) => {
     const place = Math.max(cost, placeInPlan(build, id) ?? 0, 1)
-    const upTo = Math.min(LAST, Math.ceil(place / POINTS_EACH) * POINTS_EACH)
+    const upTo = trialOf(place)
     return { upTo, level: Math.max(from, levelOfTrial(upTo)) }
   })
-  const [soonest = { upTo: POINTS_EACH, level: levelOfTrial(POINTS_EACH) }] = first.toSorted(
+  // The file may name the gem and not the points that lead to it.
+  const costs = pointsGiving(gem).map(([, cost]) => cost)
+  const least = trialOf(costs.length > 0 ? Math.max(1, Math.min(...costs)) : 1)
+  const [soonest = { upTo: least, level: levelOfTrial(least) }] = first.toSorted(
     (a, b) => a.level - b.level || a.upTo - b.upTo
   )
-  return { ...soonest, points: found.map(({ id }) => id) }
+  const points = found.length > 0 ? found.map(({ id }) => id) : pointsGiving(gem).map(([id]) => id)
+  return { ...soonest, points }
 }
 
 /** With no phases nobody says it: the trial alone does. */

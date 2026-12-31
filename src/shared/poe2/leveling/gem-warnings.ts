@@ -1,7 +1,7 @@
 import { itemKind, type ItemKind } from '../build/item-kinds'
 import type { Poe2Build } from '../build'
 import { classNameId, type ClassNameId } from '../class-names'
-import { spiritOf, weaponFor } from '../gem-order/gem-asks'
+import { spiritForEach, spiritOf, weaponFor } from '../gem-order/gem-asks'
 import { givenByTrial } from '../live/ascendancy-gems'
 import { baseClassOf } from '../live/game-class-names'
 import type { GemLevels } from '../live/level-news'
@@ -11,6 +11,7 @@ import type { ActGem, ActSkill, BuildAct } from './guide-acts'
 import { levelOf, type Piece } from './guide-pieces'
 import type { InUseAt } from './guide-skills'
 import type { GemWarnings } from './leveling-types'
+import { spiritKept, spiritRules, spiritThere, type SpiritRules } from './spirit-kept'
 
 /** What each class has in hand before any piece of a guide; missing where nobody is sure. */
 const BEGINS_WITH: Partial<Record<ClassNameId, ItemKind>> = {
@@ -42,11 +43,13 @@ type Asked = {
   readonly asked: readonly Piece[]
   readonly ready: ReadonlyMap<number, NonNullable<BuildAct['ready']>>
   readonly inUse: ReadonlyMap<number, InUseAt>
+  /** What the points and jewels of the guide say by a level; null when nobody can read them. */
+  readonly linesAt: (level: number) => readonly string[] | null
 }
 
 /** What to say of each gem of the plan before it goes in: a weapon it does not have yet, or more Spirit
  *  than there is by then. */
-export function gemWarnings({ build, gems, asked, ready, inUse }: Asked) {
+export function gemWarnings({ build, gems, asked, ready, inUse, linesAt }: Asked) {
   const hands = asked.filter(isHand)
   const { className } = build.character
   const own = classNameId(className)
@@ -78,35 +81,82 @@ export function gemWarnings({ build, gems, asked, ready, inUse }: Asked) {
   }
 
   const readyGems = [...ready.values()].flatMap((early) => early.gems)
-  const keepingAt = (level: number): readonly string[] => {
+  const keepingAt = (level: number): ReadonlyMap<string, ReadonlySet<string>> => {
     const now = inUse.get(level)?.skills
-    return now
-      ? [...now].flatMap(([skill, { supports }]) => [skill, ...supports])
-      : readyGems.filter((gem) => (gem.level ?? 0) <= level).map(({ gem }) => gem)
+    return new Map(
+      now
+        ? [...now].map(([skill, { supports }]) => [skill, supports])
+        : readyGems
+            .filter((gem) => (gem.level ?? 0) <= level)
+            .map(({ gem }) => [gem, new Set<string>()])
+    )
   }
-  const spiritFor = (gem: string, level: number): number =>
-    spiritOf(gem, gems.mostAt({ gemId: '', name: gem }, level))
+  /** The other skills the build has in the same group: a curse inside a Blasphemy. */
+  const groups = build.sets.skills.flatMap((set) => set.groups)
+  const besides = (skill: string): readonly string[] =>
+    groups
+      .map(({ activeGems }) => activeGems.map(({ name }) => name))
+      .filter((names) => names.includes(skill))
+      .flat()
+  const keptBy = (level: number, rules: SpiritRules): ReadonlyMap<string, number> => {
+    const all = keepingAt(level)
+    const insideOf = (skill: string): readonly string[] =>
+      besides(skill).filter((one) => one !== skill && all.has(one))
+    // What is inside one that keeps for it keeps nothing of its own.
+    const held = new Set([...all.keys()].filter((one) => spiritForEach(one)).flatMap(insideOf))
+    return new Map(
+      [...all]
+        .filter(([skill]) => !held.has(skill))
+        .map(([skill, supports]) => {
+          const gemLevel = gems.mostAt({ gemId: '', name: skill }, level)
+          const kept = spiritKept(
+            { skill, supports, inside: insideOf(skill), gemLevel },
+            rules,
+            level
+          )
+          return [skill, kept] as const
+        })
+    )
+  }
+  const NONE = spiritRules([])
   /** The gem of each level that says it, for all that come in at once. */
-  const speaks = new Map<number, string>()
-  const note = (gem: string, level: number | null): void => {
-    if (level !== null && spiritFor(gem, level) > 0) {
-      speaks.set(level, gem)
+  const speaks = new Map<number, { readonly gem: string; isSaid: boolean }>()
+  const note = (gem: string, skill: string, level: number | null): void => {
+    const isAsking =
+      level !== null &&
+      (gem === skill
+        ? (keptBy(level, NONE).get(skill) ?? 0) > 0
+        : spiritOf(gem, null) > 0 && (keptBy(level, NONE).get(skill) ?? 0) > 0)
+    if (isAsking) {
+      speaks.set(level, { gem, isSaid: false })
     }
   }
   const spiritAt = (gem: string, level: number): GemWarnings['spirit'] => {
-    if (speaks.get(level) !== gem) {
+    const speaker = speaks.get(level)
+    const known = linesAt(level)
+    if (!speaker || speaker.gem !== gem || speaker.isSaid || known === null) {
       return undefined
     }
-    const asks = keepingAt(level).reduce((sum, one) => sum + spiritFor(one, level), 0)
     const worn = asked.filter((piece) => isWorn(piece, level))
-    const of = (some: readonly Piece[]): number =>
-      some.reduce((sum, { spirit = 0 }) => sum + spirit, 0)
-    const inSet = (set: 1 | 2): number =>
-      of(worn.filter((piece) => isHand(piece) && (piece.weaponSet ?? 1) === set))
-    // Only one of the two sets of weapons is in hand.
-    const ofPieces = of(worn.filter((piece) => !isHand(piece))) + Math.max(inSet(1), inSet(2))
-    const has = ofCampaign(level) + ofPieces
-    return asks > has ? { asks, has, ofPieces: ofPieces > 0 } : undefined
+    const linesOf = (some: readonly Piece[]): readonly string[] =>
+      some.flatMap(({ ofSpirit = [] }) => ofSpirit)
+    const inSet = (set: 1 | 2): readonly Piece[] =>
+      worn.filter((piece) => isHand(piece) && (piece.weaponSet ?? 1) === set)
+    // Only one of the two sets of weapons is in hand: the better one counts.
+    const [best] = ([1, 2] as const)
+      .map((set) => {
+        const ofPieces = linesOf([...worn.filter((piece) => !isHand(piece)), ...inSet(set)])
+        const rules = spiritRules([...known, ...ofPieces])
+        const asks = [...keptBy(level, rules).values()].reduce((sum, one) => sum + one, 0)
+        const has = spiritThere(ofCampaign(level), rules)
+        return { asks, has, ofPieces: ofPieces.length > 0, isSure: rules.isSure }
+      })
+      .toSorted((a, b) => Number(a.isSure) - Number(b.isSure) || b.has - b.asks - (a.has - a.asks))
+    if (!best?.isSure || best.asks <= best.has) {
+      return undefined
+    }
+    speaker.isSaid = true
+    return { asks: best.asks, has: best.has, ofPieces: best.ofPieces }
   }
 
   for (const [level, { skills }] of inUse) {
@@ -117,10 +167,10 @@ export function gemWarnings({ build, gems, asked, ready, inUse }: Asked) {
         ...(had ? [] : [skill]),
         ...[...supports].filter((one) => !had?.supports.has(one))
       ]
-      came.forEach((one) => note(one, level))
+      came.forEach((one) => note(one, skill, level))
     }
   }
-  readyGems.forEach(({ gem, level }) => note(gem, level))
+  readyGems.forEach(({ gem, level }) => note(gem, gem, level))
 
   const gem = <Gem extends ActGem>(one: Gem): Gem => {
     const { level } = one

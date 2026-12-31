@@ -36,6 +36,7 @@ function describedIn(
   const base = baseInWords([said.text], place, ENGLISH_WORDS)
   const held = base === null && HANDS.includes(slot) ? kindInWords([said.text], place).kind : null
   const usable = (base === null ? null : baseLevel(base)) ?? 0
+  const ofSpirit = spiritLines(said.text.split('\n'), held === 'sceptre' ? null : base)
   return [
     {
       slot,
@@ -46,7 +47,8 @@ function describedIn(
       lookFor: lookForOf(said.text.split('\n')),
       level: Math.min(Math.max(level, said.from, usable), LAST_LEVEL),
       why: null,
-      words: said.text
+      words: said.text,
+      ...(ofSpirit.length > 0 && { ofSpirit })
     }
   ]
 }
@@ -55,8 +57,8 @@ function describedIn(
 export type Piece = ActPiece & {
   /** In the file: a second set of weapons has places of its own. */
   readonly place: string
-  /** What its lines give of Spirit. */
-  readonly spirit?: number
+  /** Its lines that speak of Spirit. */
+  readonly ofSpirit?: readonly string[]
   readonly words?: string
   readonly had?: readonly (string | null)[]
 }
@@ -81,8 +83,19 @@ export function piecesOf(
     const asked = Math.max(item.levelReq ?? 0, (base === null ? null : baseLevel(base)) ?? 0)
     const level = Math.min(Math.max(stage.level, asked), LAST_LEVEL)
     const lookFor = unique ? [] : lookForOf(item.lines)
-    const spirit = spiritIn(item.lines) + (itemKind(item.base) === 'sceptre' ? SCEPTRE_SPIRIT : 0)
-    return [{ slot, place, unique, base, lookFor, level, why: null, ...(spirit > 0 && { spirit }) }]
+    const ofSpirit = spiritLines(item.lines, item.base)
+    return [
+      {
+        slot,
+        place,
+        unique,
+        base,
+        lookFor,
+        level,
+        why: null,
+        ...(ofSpirit.length > 0 && { ofSpirit })
+      }
+    ]
   }
   const { weaponSet } = selection
   const other = weaponSet === 2 ? 1 : 2
@@ -98,10 +111,12 @@ export function piecesOf(
 }
 
 /** Every sceptre of the game gives it by itself. */
-const SCEPTRE_SPIRIT = 100
-/** The least its lines give: a unique's may say a range. */
-const spiritIn = (lines: readonly string[]): number =>
-  lines.reduce((sum, line) => sum + Number(/^\+\(?(\d+)\S* to Spirit$/.exec(line)?.[1] ?? 0), 0)
+const OF_SCEPTRE = '+100 to Spirit'
+/** Those that change how much Spirit there is, or what skills keep of it. */
+export const spiritLines = (lines: readonly string[], base: string | null): readonly string[] => [
+  ...lines.filter((line) => /Spirit|Reserv/i.test(line)),
+  ...(base !== null && itemKind(base) === 'sceptre' ? [OF_SCEPTRE] : [])
+]
 
 const setOfHand = ({ slot, place }: Piece): 1 | 2 | null =>
   HANDS.includes(slot) ? (place.endsWith('Swap') ? 2 : 1) : null

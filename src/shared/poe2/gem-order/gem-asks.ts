@@ -9,6 +9,24 @@ const GIVEN: Readonly<Record<string, Readonly<Record<string, number>>>> = asks.g
 const inList = <T>(list: Readonly<Record<string, T>>, name: string): T | undefined =>
   list[name] ?? list[name.replace(/: .+$/, ': {0}')]
 
+export type SpiritKind = 'buff' | 'herald' | 'minion' | 'companion' | 'meta' | 'banner'
+const KIND_OF: Readonly<Record<string, readonly string[]>> = asks.kinds
+const EACH: Readonly<Record<string, readonly (string | number)[]>> = asks.keepsEach
+const EFFICIENT: Readonly<Record<string, number>> = asks.efficient
+const LESS: Readonly<Record<string, number>> = asks.less
+
+export const spiritKinds = (gem: string): readonly string[] => inList(KIND_OF, gem) ?? []
+
+/** What a gem keeps for each one of a kind inside it, as a Blasphemy for its curses. */
+export function spiritForEach(gem: string): { spirit: number; of: string } | null {
+  const [spirit, of] = EACH[gem] ?? []
+  return spirit === undefined ? null : { spirit: Number(spirit), of: String(of) }
+}
+/** Percent of reservation efficiency a gem has by itself, with all the quality one can give it. */
+export const efficiencyOf = (gem: string): number => inList(EFFICIENT, gem) ?? 0
+/** Percent less of Spirit a skill keeps with this support. */
+export const lessWith = (support: string): number => LESS[support] ?? 0
+
 /** The Spirit it keeps at this level of the gem, or the least it ever does when nobody says one. */
 export function spiritOf(gem: string, level: number | null): number {
   const said = inList(SPIRIT, gem) ?? 0

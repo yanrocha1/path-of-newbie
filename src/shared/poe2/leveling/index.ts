@@ -1,5 +1,6 @@
 export * from './campaign-table'
 export * from './guide-acts'
+export { guideBegins } from './guide-stages'
 export { mostInStages } from './guide-points'
 export * from './leveling-ipc'
 export * from './leveling-saved'

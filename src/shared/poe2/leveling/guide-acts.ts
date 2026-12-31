@@ -1,6 +1,6 @@
 import type { ItemKind } from '../build/item-kinds'
 import type { Poe2Build } from '../build'
-import { ownSetOf, phasesOf, type BuildPhase } from '../build/phases'
+import { ownSetOf } from '../build/phases'
 import { treeIn } from '../build/build-view'
 import { reachOfSource } from '../build/build-parts'
 import { mainGemOf } from '../build/main-gem'
@@ -13,7 +13,7 @@ import type { Poe2CompactTree } from '../tree'
 import { classNameId } from '../class-names'
 import { actOf, LAST_LEVEL, span } from './act-levels'
 import { readyBefore } from './before-guide'
-import { CAMPAIGN, REWARD_NODES } from './campaign-table'
+import { REWARD_NODES } from './campaign-table'
 import { guidePoints, type TreeStage } from './guide-points'
 import {
   LEVELING_ACTS,
@@ -32,6 +32,8 @@ import {
   type Piece
 } from './guide-pieces'
 import { gemWarnings } from './gem-warnings'
+import { onlyStage, stagesOf, type Stage } from './guide-stages'
+import { spiritLinesBy } from './stage-lines'
 import { skillsByLevel, skillsIn } from './guide-skills'
 import { withToward } from './points-toward'
 
@@ -103,57 +105,6 @@ export type GameOfGuide = {
 }
 
 const NOTHING: BuildAct = { skills: null, pieces: null, points: null }
-const ENDGAME_LEVEL = CAMPAIGN.acts.at(-1)?.from ?? 65
-
-type Stage = BuildPhase & { readonly level: number }
-
-/** The stages with a place in the levels: said by the file, by the act in the title, or by being the
- *  last one. Any other cannot be tied to an act. */
-function stagesOf(build: Poe2Build): readonly Stage[] {
-  const all = phasesOf(build)
-  const timed = all.flatMap((phase): Stage[] =>
-    phase.level === null ? [] : [{ ...phase, level: phase.level }]
-  )
-  const last = all.find((phase) => phase.final && phase.level === null)
-  const highest = Math.max(ENDGAME_LEVEL, ...timed.map(({ level }) => level))
-  return [
-    ...timed.toSorted((a, b) => a.level - b.level),
-    ...(last ? [{ ...last, level: Math.min(highest, LAST_LEVEL) }] : [])
-  ]
-}
-
-/** A build whose stages have no levels is one stage: of the level its only file says, else its beginning
- *  or its end, by how far its points go. */
-function onlyStage(build: Poe2Build): Stage {
-  const { sets, source } = build
-  const [part, ...others] = source.kind === 'planner' ? (source.parts ?? []) : []
-  const isSaid = part !== undefined && others.length === 0 && part.by !== 'points'
-  // Its points end long before the endgame: it is the first phase, and not the last.
-  const isEarly = !isSaid && (reachOfSource(source)?.level ?? LAST_LEVEL) < ENDGAME_LEVEL
-  const weaponSet = sets.items.find(({ id }) => id === sets.activeItemSetId)?.weaponSet
-  return {
-    key: String(sets.activeTreeIndex),
-    level: isSaid ? part.level : isEarly ? 1 : ENDGAME_LEVEL,
-    until: null,
-    lastLevel: null,
-    final: !isSaid && !isEarly,
-    title: '',
-    selection: {
-      itemSetId: sets.activeItemSetId,
-      weaponSet: weaponSet === 2 ? 2 : 1,
-      skillSetId: sets.activeSkillSetId,
-      treeIndex: sets.activeTreeIndex
-    },
-    configSetId: sets.activeConfigSetId
-  }
-}
-
-/** Null when nothing says it: the plan then takes the build as the end of the way. */
-export function guideBegins(build: Poe2Build): number | null {
-  const [first = onlyStage(build)] = stagesOf(build)
-  const isSaid = phasesOf(build).some(({ level }) => level === first.level) || !first.final
-  return isSaid ? first.level : null
-}
 
 /** What the guide itself says, act by act: from its stages and the levels the game asks. Before its
  *  first stage it says nothing, and only what the game already lets one use is told. */
@@ -294,7 +245,8 @@ export function guideActs(build: Poe2Build, game: GameOfGuide): BuildActs {
   for (const [act, early] of ready) {
     acts[act].ready = early
   }
-  const warned = gemWarnings({ build, gems, asked, ready, inUse })
+  const linesAt = spiritLinesBy(build, tree ?? null, { trees: byTree, items: byItem })
+  const warned = gemWarnings({ build, gems, asked, ready, inUse, linesAt })
   for (const act of LEVELING_ACTS) {
     acts[act].skills = acts[act].skills?.map(warned.skill) ?? null
     const early = acts[act].ready

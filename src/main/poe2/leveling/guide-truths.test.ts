@@ -12,11 +12,13 @@ import { parsePob2Xml } from '../build/pob-parser'
 import { fivePhases } from './five-phases.test-support'
 import {
   buildOf,
+  data,
   game,
   planOf,
   pointsIn,
   readsGame,
   stepsOf,
+  walk,
   type Skill
 } from './guide-from-files.test-support'
 import { pretendGuide } from './leveling-pretend.test-support'
@@ -413,4 +415,47 @@ it('leads with what hits in place before what hits by the way, unless the author
   expect(mainGemOf(planned)).toBe('Blade Vortex')
   const at = [...askedAt(planned, 45, withTrials(planned, game.gems)).skills.keys()]
   expect(at[0]).toBe('Blade Vortex')
+})
+
+const keyOf = (node: number): string => [...data.nodes].find(([, { id }]) => id === node)![0]
+const spiritIn = (plan: LevelingPlan) =>
+  stepsOf(plan).flatMap((step) => ('spirit' in step ? [[step.level, step.spirit]] : []))
+
+it('counts what an ascendancy takes off the Spirit that buffs keep', () => {
+  const guide = (ascended: readonly number[]) =>
+    buildOf('Mercenary1', [
+      { level: 1, points: 20, skills: [['Contagion']] },
+      {
+        level: 41,
+        points: [...walk('Mercenary', 70), ...ascended.map(keyOf)],
+        skills: [['Herald of Ice'], ['Herald of Thunder'], ['Wind Dancer']]
+      }
+    ])
+  expect(spiritIn(planOf(guide([])))).toEqual([[41, { asks: 90, has: 60, ofPieces: false }]])
+  // A Solid Plan: fifteen each, and the sum fits.
+  expect(spiritIn(planOf(guide([29162, 15044]))).filter(([level]) => level === 41)).toEqual([])
+})
+
+it('counts a Blasphemy by its curses, and says once what all of a level ask for', () => {
+  const guide = (...curses: string[]) =>
+    buildOf('Monk3', [
+      {
+        level: 42,
+        points: 60,
+        skills: [['Blasphemy', ...curses], ['War Banner'], ['Convalescence']] as Skill[]
+      }
+    ])
+  const at = (build: Poe2Build) => spiritIn(planOf(build)).filter(([level]) => level === 42)
+  expect(at(guide())).toEqual([[42, { asks: 120, has: 60, ofPieces: false }]])
+  expect(at(guide('Despair'))).toEqual([[42, { asks: 120, has: 60, ofPieces: false }]])
+  expect(at(guide('Despair', 'Enfeeble'))).toEqual([[42, { asks: 180, has: 60, ofPieces: false }]])
+})
+
+it('puts a gem of the ascendancy in the trial that pays for it, with its points in the file or not', () => {
+  const skills: Skill[] = [['Ice Strike'], ['Archon of Chayula']]
+  for (const ascended of [[], [1347, 34567]]) {
+    const points = [...walk('Monk', 70), ...ascended.map(keyOf)]
+    const plan = planOf(buildOf('Monk3', [{ level: 16, points, skills }]))
+    expect(stepIn(plan, 'gem/archon-of-chayula')).toMatchObject({ level: 38, given: { upTo: 4 } })
+  }
 })

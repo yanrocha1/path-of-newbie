@@ -223,6 +223,7 @@ Valem para as pessoas e para as IAs.
 - **O painel por cima do jogo** (`src/main/poe2/windows/over-panel.ts`) só abre quando a pessoa aperta o atalho com o jogo na frente. Nunca abre sozinho.
   - Só mostra: não recebe teclado nem clique, e não manda tecla nem clique para o jogo. Usa só o que o app já sabe; abrir nunca consulta o site de trocas nem baixa o arquivo de preços.
   - Divide uma janela só com o cartão do item copiado (`over-host.ts`). Um nunca cobre o outro, e um erro no painel não derruba o cartão.
+  - Do que a pessoa abre por cima do jogo, só um fica: o último pedido fecha o outro, também se ele ainda estava abrindo (`one-at-a-time.ts`). O que é igual nessas janelas é uma peça só: como a janela é feita e onde está o jogo (`above-game.ts`), sair junto com o jogo (`while-in-front.ts`) e devolver o teclado (`keyboard-return.ts`).
   - Some quando o jogo sai da frente e não volta sozinho. Se o app parar de responder, a página se esvazia em cerca de cinco segundos.
   - Fechado, nada dele roda além desse olhar do atalho. A janela só fica, escondida, se um item foi copiado há menos de três minutos, como já era.
   - O atalho só é do app com o jogo na frente (`own-shortcut.ts`). Quando o jogo sai, a tecla volta para os outros programas em menos de meio segundo. Para isso o app só pergunta ao Windows qual programa está na frente, quatro vezes por segundo, e só com o painel ligado em Ajustes. Fora do jogo a tecla é pedida e solta uma vez, para saber se outro programa já a tem.

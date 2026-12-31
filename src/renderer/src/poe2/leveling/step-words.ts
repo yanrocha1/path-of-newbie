@@ -31,7 +31,7 @@ const LONGEST_SAID = 80
 const signed = (n: number): string => (n > 0 ? `+${n}` : String(n))
 
 /** What the button says of each kind once it is done. */
-export const DID = {
+const DID = {
   bonus: 'levelTook',
   ascendancy: 'levelTook',
   gem: 'levelPlaced',
@@ -40,6 +40,18 @@ export const DID = {
   piece: 'levelSwapped',
   flask: 'levelSwapped'
 } as const satisfies Record<LevelingStep['kind'], TextKey>
+
+const isSpread = (step: LevelingStep): boolean => step.kind === 'points' && step.isSpread === true
+/** Points that come a few at a time are not of one level: it is where the last of them comes. */
+export const levelKeyOf = (step: LevelingStep): 'levelUntil' | 'levelShort' =>
+  isSpread(step) ? 'levelUntil' : 'levelShort'
+
+/** Of a point that only may be there the person says that it is not: spent, the game shows it. */
+const isUnsure = (step: LevelingStep): boolean => step.kind === 'points' && step.isMaybe === true
+export const didOf = (step: LevelingStep): TextKey =>
+  isUnsure(step) ? 'levelNoPoint' : DID[step.kind]
+export const doneOf = (step: LevelingStep): TextKey =>
+  step.state === 'seen' ? 'levelSeen' : isUnsure(step) ? 'levelSaidNoPoint' : 'levelDone'
 
 /** "First ascension: 2 points": the road has room for what comes before. */
 const nameAndRest = (title: string): readonly [string, string | null] => {
@@ -265,7 +277,7 @@ export function useLevelingWords(inList = false): LevelingWords {
           ? text(shortOption(picked))
           : step.level === null
             ? null
-            : t('levelShort', { n: step.level }),
+            : t(levelKeyOf(step), { n: step.level }),
         why: step.why && text(step.why)
       }
     },
@@ -282,9 +294,9 @@ export function useLevelingWords(inList = false): LevelingWords {
       const more = moreOf(step)
       const isSkillOrPiece = !isBonus && step.kind !== 'ascendancy'
       const level =
-        inList || step.level === null || (isSkillOrPiece && more.length > 0)
+        inList || step.level === null || (isSkillOrPiece && more.length > 0 && !isSpread(step))
           ? null
-          : t(isBonus ? 'levelInArea' : 'levelShort', { n: step.level })
+          : t(isBonus ? 'levelInArea' : levelKeyOf(step), { n: step.level })
       const where = hasName
         ? [place?.area, target]
         : place

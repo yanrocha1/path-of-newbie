@@ -8,6 +8,7 @@ import {
   NO_EDITS,
   NO_MARKS,
   NOBODY,
+  NO_POINT,
   type GameOfGuide,
   type LevelingEdits,
   type LevelingMarks,
@@ -204,7 +205,9 @@ export function levelingDesk({
       })
       const steps = new Set(acts.flatMap((act) => act.steps.map(({ id }) => id)))
       const still = <T>(all: Readonly<Record<string, T>>): Record<string, T> =>
-        Object.fromEntries(Object.entries(all).filter(([id]) => steps.has(id)))
+        Object.fromEntries(
+          Object.entries(all).filter(([id]) => steps.has(id) || id.startsWith(NO_POINT))
+        )
       await files.marks.change(to.folder, () => ({
         ...marks,
         steps: still(marks.steps),

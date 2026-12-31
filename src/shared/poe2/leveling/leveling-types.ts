@@ -152,6 +152,8 @@ export type LevelingPoints = Common & {
   readonly upTo?: number
   /** Only if a point is left: the person may have it, and nobody knows. */
   readonly isMaybe?: true
+  /** The levels until this one give them, a few at a time. */
+  readonly isSpread?: true
   /** The named points they lead to, the nearest first; missing when the app does not know. */
   readonly toward?: readonly { readonly id: number; readonly name: string }[]
 }

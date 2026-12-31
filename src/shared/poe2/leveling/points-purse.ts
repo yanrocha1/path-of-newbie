@@ -44,6 +44,8 @@ export function purseOf({ told, absent }: BonusesKnown, level: number | null, sp
         : sure,
     /** The most they may have, if they took each bonus nobody knows of. */
     most: Math.max(sure, base + summed(unsaid.filter(isDue))),
+    /** What the points spent and the marks say of the bonuses: the same while nothing new is known. */
+    knows: `${base - (level ?? 1) + 1}-${spent - (level ?? 1) + 1}`,
     /** With the bonuses that surely lack. */
     whole: sure + summed(missing),
     lacking: missing[0]?.id

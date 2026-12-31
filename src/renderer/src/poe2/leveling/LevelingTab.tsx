@@ -15,10 +15,10 @@ import { LeftBehind } from './LeftBehind'
 import { useLeveling } from './leveling-store'
 import { PlanActions } from './PlanActions'
 import { EmptyRoad, Road } from './Road'
-import { AT_NOW, hasMore, shownOf, stepOf, type Look } from './road-plan'
+import { AT_NOW, hasMore, isDone, isToCome, shownOf, stepOf, type Look } from './road-plan'
 import { SpoilerState } from './SpoilerState'
 import { StepHead } from './StepHead'
-import { useLevelingWords } from './step-words'
+import { doneOf, useLevelingWords } from './step-words'
 import { useRoadHand } from './use-road-hand'
 import { ViewSwitch } from './ViewSwitch'
 
@@ -93,18 +93,19 @@ function Way({ plan }: { plan: LevelingPlan }): React.JSX.Element {
       : words.act(id)
   const stateOf = (one: LevelingStep): string =>
     t(
-      one.state === 'seen'
-        ? 'levelSeen'
-        : one.state === 'done'
-          ? 'levelDone'
-          : one === next
-            ? 'levelNext'
-            : one.act < home || isPassed(one)
-              ? 'levelMissing'
-              : 'levelAhead'
+      isDone(one)
+        ? doneOf(one)
+        : one === next
+          ? 'levelNext'
+          : !isToCome(one, plan.level) && (one.act < home || isPassed(one))
+            ? 'levelMissing'
+            : 'levelAhead'
     )
   const above = step
-    ? `${actName(step.act)}, ${stateOf(step).toLocaleLowerCase()}`
+    ? // Of a point nobody knows of, neither is sure.
+      step.id === plan.spare
+      ? actName(step.act)
+      : `${actName(step.act)}, ${stateOf(step).toLocaleLowerCase()}`
     : isHere
       ? actName(shown)
       : t(act?.state === 'done' ? 'levelBehind' : 'levelAhead')

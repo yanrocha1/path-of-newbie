@@ -19,6 +19,8 @@ export type PointsLeft = Pick<ActPoints, 'take' | 'back' | 'moves' | 'level'> & 
   readonly lacks?: string
   /** Nobody knows whether the person has it: they do if they took a bonus nobody told of. */
   readonly isMaybe?: true
+  /** Past the campaign, what is known of its bonuses: a no to that point holds until this changes. */
+  readonly knows?: string
   /** Points of its tree the person has once it is done. */
   readonly upTo?: number
   /** What of it only the next levels give, and the level that has given all of it. */
@@ -133,8 +135,9 @@ export function pointsLeft(
   const isIdle = level !== null && missing > 0 && free + back + moves === 0
   const hoped = Math.min(missing, purse.whole - spent)
   const lacks = isIdle && hoped > 0 ? purse.lacking : undefined
+  const isMaybe = isIdle && lacks === undefined && purse.most > spent
   // Once the campaign is over nobody is asked again and again for a point they may not have.
-  const isMaybe = isIdle && lacks === undefined && level < ENDGAME_LEVEL && purse.most > spent
+  const knows = isMaybe && level >= ENDGAME_LEVEL ? purse.knows : undefined
   const take = lacks !== undefined ? hoped : isMaybe ? 1 : free
 
   const isMet = ({ asks }: Step): boolean => asks.upTo <= heldIn(asks.tree)
@@ -195,6 +198,7 @@ export function pointsLeft(
         ...(isHost && { upTo: has + take }),
         ...(isHost && lacks !== undefined && { lacks }),
         ...(isHost && isMaybe && { isMaybe }),
+        ...(isHost && knows !== undefined && { knows }),
         ...(told && { rest: told })
       })
       return

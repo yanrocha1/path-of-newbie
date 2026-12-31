@@ -57,7 +57,7 @@ function stepSaid(step: LevelingStep): string | null {
         step.lookFor.length > 0 ? `, look for ${step.lookFor.map(({ en }) => en).join(', ')}` : ''
       }${by}`
     case 'points':
-      return `points${at(step.level)}: ${step.isMaybe ? 'only if one is left, ' : ''}take ${step.take}, give back ${step.back}${
+      return `points${step.isSpread ? ` by level ${step.level}, a few at a time` : at(step.level)}: ${step.isMaybe ? 'only if one is left, ' : ''}take ${step.take}, give back ${step.back}${
         step.moves ? `, ${step.moves} stay and only change weapon set` : ''
       }${by}`
     case 'support':

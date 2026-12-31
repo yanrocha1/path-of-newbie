@@ -57,6 +57,8 @@ export const enLeveling: Record<keyof typeof ptLeveling, string> = {
   levelNewPiece: 'New piece: {place}',
   levelAuthorSays: 'The guide says: “{text}”',
   levelPointMaybe: 'Only if you have a point left',
+  levelNoPoint: 'I have none',
+  levelSaidNoPoint: 'You said you have none',
   levelSpiritOpen:
     'Short on Spirit: asks {asks}, the campaign gave {has}. The rest has to come from the pieces',
   levelSwap: 'Swap the weapon sets',
@@ -83,6 +85,7 @@ export const enLeveling: Record<keyof typeof ptLeveling, string> = {
   levelLookFor: 'Look for: {names}',
   levelShort: 'Lv {n}',
   levelInLevel: 'level {n}',
+  levelUntil: 'by level {n}',
   levelLevels: 'Levels {from} to {to}, more or less',
   levelLevelsOn: 'From level {from} on',
   levelGoal: 'Aim for {n}% resistances',

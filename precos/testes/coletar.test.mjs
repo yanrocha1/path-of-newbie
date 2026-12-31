@@ -1,10 +1,19 @@
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
-import { existsSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import test from 'node:test'
-import { coletar, enderecoDoArquivo, pedirJson } from '../coletar.mjs'
-import { AGORA, configCheia, internet, linhas, NO_AR, noAr, resposta } from './inventados.mjs'
+import { coletar, pedirJson } from '../coletar.mjs'
+import {
+  AGORA,
+  configCheia,
+  internet,
+  linha,
+  linhas,
+  NO_AR,
+  noAr,
+  resposta
+} from './inventados.mjs'
 
 const FONTE = 'https://fonte.invalid/a'
 const rodar = (paginas, muda = {}) => {
@@ -22,12 +31,12 @@ const rodar = (paginas, muda = {}) => {
 
 test('escreve o arquivo do contrato', async () => {
   const { feito, pedidos } = rodar({ [NO_AR]: noAr(60), [FONTE]: resposta(linhas(60)) })
-  const { itens, ...resto } = (await feito).arquivo
+  const { itens, referencia, ...resto } = (await feito).arquivo
   assert.deepEqual(resto, {
     formato: 1,
     liga: 'Liga Inventada',
     coletadoEm: '2030-01-01T12:00:00.000Z',
-    valeAte: '2030-01-01T15:00:00.000Z',
+    valeAte: '2030-01-01T14:30:00.000Z',
     fonte: {
       nome: 'Fonte Inventada',
       pagina: 'https://fonte.invalid',
@@ -38,10 +47,11 @@ test('escreve o arquivo do contrato', async () => {
       situacao: 'certo',
       motivo: '',
       desde: '2030-01-01T12:00:00.000Z',
-      proximaTentativa: '2030-01-01T12:40:00.000Z'
+      proximaTentativa: '2030-01-01T12:20:00.000Z'
     }
   })
   assert.equal(itens.length, 60)
+  assert.equal(referencia.coletadoEm, noAr(0).coletadoEm)
   assert.deepEqual(Object.keys(itens[0]), ['nome', 'base', 'valor', 'moeda'])
   assert.deepEqual(
     pedidos.map((pedido) => pedido.endereco),
@@ -58,14 +68,6 @@ test('vale até a próxima coleta da agenda, com duas horas de folga', async () 
     { config: configCheia({ horasEntreColetas: 3 }) }
   )
   assert.equal((await feito).arquivo.valeAte, '2030-01-01T17:00:00.000Z')
-})
-
-test('o arquivo no ar pode ser uma página ou um gist', () => {
-  assert.equal(enderecoDoArquivo('https://a.invalid/x'), 'https://a.invalid/x/v1/unicos.json')
-  assert.equal(
-    enderecoDoArquivo('https://a.invalid/raw/unicos.json'),
-    'https://a.invalid/raw/unicos.json'
-  )
 })
 
 test('sem contato, nenhum pedido sai', async () => {
@@ -139,15 +141,113 @@ test('a espera é a que a fonte disse, em data ou com 503', async () => {
   }
 })
 
-test('falha que continua: `desde` não anda, e a mesma falha não publica de novo', async () => {
+test('falha que continua: `desde` não anda', async () => {
   const desde = daqui(-7)
   const falhando = estadoNoAr({ situacao: 'falhou', motivo: 'outro', desde })
-  const paginas = { [NO_AR]: falhando, [FONTE]: new Error('sem rede') }
-  const { arquivo } = await rodar(paginas).feito
+  const { arquivo } = await rodar({ [NO_AR]: falhando, [FONTE]: new Error('sem rede') }).feito
   assert.equal(arquivo.estado.desde, desde)
-  const { arquivo: denovo, alerta } = await rodar({ ...paginas, [NO_AR]: arquivo }).feito
-  assert.equal(denovo, null)
-  assert.ok(alerta)
+})
+
+/** Rodadas de meia em meia hora: o que uma publica é o que a seguinte lê. */
+async function rodadas(quantas, naFonte, comeco = noAr(60), muda = {}) {
+  let atual = comeco
+  const passos = []
+  for (let vez = 0; vez < quantas; vez += 1) {
+    const { feito } = rodar(
+      { [NO_AR]: atual, [FONTE]: naFonte(vez / 2, atual) },
+      { agora: () => AGORA + vez * 1_800_000, ...muda }
+    )
+    const feita = await feito
+    atual = feita.arquivo ?? atual
+    passos.push({ ...feita, hora: vez / 2, noAr: atual })
+  }
+  return passos
+}
+const semRede = () => new Error('sem rede')
+
+test('só a terceira falha seguida manda e-mail, e depois uma vez a cada 12 horas', async () => {
+  const avisos = (passos) => passos.filter(({ avisar }) => avisar).map(({ hora }) => hora)
+  assert.deepEqual(avisos(await rodadas(60, semRede)), [1, 13, 25])
+  const umaSimUmaNao = (hora) => (Number.isInteger(hora) ? semRede() : resposta(linhas(60)))
+  assert.deepEqual(avisos(await rodadas(20, umaSimUmaNao)), [])
+  const daMao = await rodar({ [NO_AR]: noAr(60), [FONTE]: semRede() }, { aMao: true }).feito
+  assert.equal(daMao.avisar, true, 'quem rodou à mão vê na hora')
+  const proibido = () => new Response('', { status: 403 })
+  assert.deepEqual(avisos(await rodadas(30, proibido)), [0, 12], 'proibição só uma pessoa resolve')
+})
+
+test('sem nada mudado nos preços, grava a hora nova', async () => {
+  const [, segunda] = await rodadas(2, () => resposta(linhas(60)))
+  assert.equal(segunda.arquivo.coletadoEm, daqui(0.5))
+  assert.equal(segunda.arquivo.estado.situacao, 'certo')
+})
+
+const comOSete = (valor) =>
+  resposta(linhas(60).map((l, i) => (i === 7 ? linha(7, { preco: { v: valor, m: 'ex' } }) : l)))
+const precoDoSete = ({ noAr: { itens } }) => itens.find(({ nome }) => nome === 'Único 7')?.valor
+
+test('um salto só entra depois de 60 horas, como quando a coleta era de 12 em 12', async () => {
+  const passos = await rodadas(160, () => comOSete(777))
+  const entrou = passos.find((passo) => precoDoSete(passo) === 777)
+  // O arquivo do começo é de uma hora antes: a primeira leitura que conta é a das 11 horas.
+  assert.equal(entrou.hora, 71)
+  assert.ok(passos.slice(0, 142).every((passo) => precoDoSete(passo) === undefined))
+})
+
+test('preço falso por poucas horas não entra, nem subindo aos poucos', async () => {
+  // Quatro vezes a cada meia hora: cada degrau passaria se o de antes fosse a medida.
+  const degraus = await rodadas(12, (hora) => comOSete(Math.min(17 * 4 ** (hora * 2), 90_000)))
+  assert.ok(degraus.every((passo) => (precoDoSete(passo) ?? 0) <= 17 * 5))
+  // Só nas horas em que a referência é trocada: as leituras normais entre elas desfazem a conta.
+  const naHora = await rodadas(200, (hora, { referencia }) => {
+    const vira =
+      AGORA + hora * 3_600_000 - Date.parse(referencia?.coletadoEm ?? AGORA) >= 43_200_000
+    return comOSete(vira ? 777 : 17)
+  })
+  assert.ok(naHora.every((passo) => precoDoSete(passo) !== 777))
+})
+
+test('item novo que salta na meia hora seguinte também é segurado', async () => {
+  const comNovo = (valor) => resposta([...linhas(60), linha(99, { preco: { v: valor, m: 'ex' } })])
+  const passos = await rodadas(4, (hora) => comNovo(hora < 1 ? 10 : 5000))
+  const valores = passos.map(
+    ({ noAr: { itens } }) => itens.find((i) => i.nome === 'Único 99')?.valor
+  )
+  assert.deepEqual(valores, [10, 10, undefined, undefined])
+})
+
+test('sumiços e saltos de muitos aos poucos também recusam tudo', async () => {
+  const sumindo = await rodadas(8, (hora) => resposta(linhas(100 - hora * 2 * 10)), noAr(100))
+  assert.match(sumindo[5].alerta, /sumiram/)
+  assert.ok(sumindo.every(({ noAr: { itens } }) => itens.length >= 60))
+  const saltando = await rodadas(4, (hora) =>
+    resposta(
+      linhas(60).map((l, i) => (i < hora * 2 * 6 ? { ...l, preco: { v: 9000, m: 'ex' } } : l))
+    )
+  )
+  assert.match(saltando[3].alerta, /saltaram/)
+})
+
+test('a primeira vez no ramo compara com o arquivo antigo, sem pessoa', async () => {
+  const ANTIGO = 'https://antigo.invalid/unicos.json'
+  const salto = { [ANTIGO]: noAr(60), [FONTE]: comOSete(777) }
+  const { arquivo } = await rodar(salto, { antigo: ANTIGO }).feito
+  assert.equal(arquivo.itens.length, 59)
+  assert.equal(arquivo.coletadoEm, daqui(0))
+  // Com um no ramo, o antigo nem é lido.
+  const { feito, pedidos } = rodar({ ...salto, [NO_AR]: noAr(60) }, { antigo: ANTIGO })
+  await feito
+  assert.ok(!pedidos.some(({ endereco }) => endereco === ANTIGO))
+  // Cedo demais para a fonte: o antigo já vai para o lugar novo.
+  const cedo = estadoNoAr({ proximaTentativa: daqui(0.1) })
+  const copia = await rodar({ [ANTIGO]: cedo }, { antigo: ANTIGO }).feito
+  assert.deepEqual(copia.arquivo, cedo)
+})
+
+test('uma recusa sem prazo certo espera pelo menos 40 minutos', async () => {
+  const falha = new Response('', { status: 429, headers: { 'retry-after': '5' } })
+  const { arquivo } = await rodar({ [NO_AR]: noAr(60), [FONTE]: falha }).feito
+  assert.equal(arquivo.estado.proximaTentativa, new Date(AGORA + 40 * 60_000).toISOString())
 })
 
 test('a espera vale também para quem roda à mão', async () => {
@@ -179,7 +279,7 @@ test('proibido, ou espera de mais de uma semana: para e avisa até uma pessoa ro
 test('cedo demais, nem pergunta à fonte', async () => {
   const cedo = estadoNoAr({ proximaTentativa: daqui(0.1) })
   const { feito, pedidos } = rodar({ [NO_AR]: cedo, [FONTE]: resposta(linhas(60)) })
-  assert.deepEqual(await feito, { arquivo: null, alerta: '' })
+  assert.deepEqual(await feito, { arquivo: null, alerta: '', avisar: false })
   assert.equal(pedidos.length, 1)
 })
 
@@ -289,6 +389,7 @@ test('os empilháveis entram na mesma rodada, ao lado do que a versão 0.4.1 lê
   })
   const { arquivo: sem } = await rodar({ [NO_AR]: noAr(60), [FONTE]: resposta(linhas(60)) }).feito
   const { empilhaveis: _novo, ...velho } = arquivo
+  delete velho.referencia.empilhaveis
   assert.deepEqual(velho, sem)
   assert.equal(pedidos.length, 4)
 })
@@ -329,13 +430,16 @@ test('"pedidos demais" nos empilháveis vale para a rodada seguinte inteira', as
   assert.equal(arquivo.estado.proximaTentativa, daqui(10))
 })
 
-test('preço de empilhável que salta sai por uma rodada', async () => {
+test('preço de empilhável que salta sai por 12 horas, e não por uma rodada', async () => {
   const antes = { coletadoEm: daqui(-1), moeda: 'exalted', precos: { 'Orbe a': 1, 'Orbe b': 1 } }
   const novo = { [doTipo('Moedas')]: pilha({ a: 9, b: 2 }) }
-  const { arquivo } = await comPilhas(novo, noAr(60, { empilhaveis: antes })).feito
-  assert.deepEqual(arquivo.empilhaveis.precos, { 'Orbe b': 2 })
-  const seguinte = await comPilhas(novo, arquivo, { agora: () => AGORA + 3_600_000 }).feito
-  assert.deepEqual(seguinte.arquivo.empilhaveis.precos, { 'Orbe a': 9, 'Orbe b': 2 })
+  let atual = noAr(60, { empilhaveis: antes })
+  for (let vez = 0; vez <= 24; vez += 1) {
+    const agora = () => AGORA + vez * 1_800_000
+    atual = (await comPilhas(novo, atual, { agora }).feito).arquivo
+    const esperado = vez < 24 ? { 'Orbe b': 2 } : { 'Orbe a': 9, 'Orbe b': 2 }
+    assert.deepEqual(atual.empilhaveis.precos, esperado, `rodada ${vez}`)
+  }
 })
 
 test('perto do limite do app 0.4.1, os empilháveis saem do arquivo', async () => {
@@ -352,14 +456,21 @@ test('resposta grande demais é recusada', async () => {
   await assert.rejects(pedirJson(FONTE, 'teste', buscar), /não se lê/)
 })
 
-test('o programa, sem o endereço do arquivo no ar, recusa, não pede e não escreve nada', () => {
+test('o programa, sem ter lido o ramo, recusa, não pede e não escreve nada', () => {
   const raiz = join(import.meta.dirname, '..')
-  const { PRECOS_NO_AR: _, ...env } = process.env
   const { status, stderr } = spawnSync(process.execPath, [join(raiz, 'coletar.mjs')], {
-    encoding: 'utf8',
-    env
+    encoding: 'utf8'
   })
   assert.equal(status, 1)
-  assert.match(stderr, /PRECOS_NO_AR/)
+  assert.match(stderr, /ramo\.mjs ler/)
   assert.ok(!existsSync(join(raiz, 'saida')))
+})
+
+test('no config.json de verdade, cada proteção cobre o tempo de quando eram duas coletas por dia', () => {
+  const { horasEntreColetas, limites } = JSON.parse(
+    readFileSync(join(import.meta.dirname, '..', 'config.json'), 'utf8')
+  )
+  assert.equal(horasEntreColetas, 0.5)
+  assert.equal(limites.horasEntreComparacoes, 12)
+  assert.equal((limites.leiturasParaAceitarMudanca - 1) * limites.horasEntreComparacoes, 60)
 })

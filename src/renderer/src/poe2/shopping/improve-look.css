@@ -185,6 +185,10 @@
 .poe2 .im-acts > .po-button {
   text-shadow: none;
 }
+/* Its words, and not its edge, on the line of the column. */
+.poe2 .im-acts > .po-button[data-kind='word']:first-child {
+  margin-left: calc(-1 * var(--poe2-space-0));
+}
 .poe2 .im-acts > small[data-below] {
   flex-basis: 100%;
 }

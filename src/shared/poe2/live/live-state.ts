@@ -9,6 +9,7 @@ import type {
 } from '../engine'
 import type { CharacterShots } from './character-shots'
 import type { LevelingActId } from '../leveling/leveling-types'
+import type { PointClues } from '../leveling/points-purse'
 import type { Poe2LiveCharacter } from './live-character'
 import type { LevelDone, LevelNews } from './level-news'
 import type { AheadWhere, LiveAhead } from './look-ahead'
@@ -130,6 +131,8 @@ export type LiveState = {
     /** The trials of the ascendancy the game wrote as passed, while they were played. */
     readonly trials?: number
   }
+  /** Missing while nobody is followed. */
+  readonly clues?: PointClues
   /** What the log does not tell: the first points of this character, or some in between. */
   readonly missing: 'beginning' | 'middle' | null
   /** The only thing asked, when the log alone cannot tell which character this is. */

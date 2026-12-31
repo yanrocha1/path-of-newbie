@@ -62,7 +62,11 @@ export function useWithRoad(view: PlayingView | null): PlayingView | null {
       eyebrow: `${words.act(step.act)} · ${t('levelNext')}`,
       name: words.step(step).name,
       note: note?.text ?? null,
-      spare: spare ? t('levelSpare', { name: words.step(spare).name }) : null,
+      spare: spare && {
+        id: spare.id,
+        line: t('levelSpare', { name: words.step(spare).name }),
+        did: t(didOf(spare))
+      },
       hides: note?.hides === true,
       did: t(didOf(step))
     } satisfies PlayingRoad)

@@ -1,4 +1,5 @@
 import type { LevelingActId } from '../../../shared/poe2/leveling/leveling-types'
+import type { PointClues } from '../../../shared/poe2/leveling/points-purse'
 import { areaOf } from './area-lines'
 import type { CampaignSign } from './campaign-signs'
 
@@ -31,6 +32,8 @@ const SOURCES: readonly Source[] = [
   { id: 'a6-pontos-2', act: 6, areas: ['G6_6_1', 'G6_6_2', 'G_Endgame_Town'], isThere: false }
 ]
 
+/** The town of the endgame. */
+const HUB = 'G_Endgame_Town'
 const PLACES = new Set(SOURCES.flatMap(({ areas }) => areas))
 export const isPointPlace = (code: string): boolean => PLACES.has(code)
 
@@ -96,6 +99,36 @@ export function pointsBySigns(
 
 export const takenBySigns = (...asked: Parameters<typeof pointsBySigns>): readonly string[] =>
   pointsBySigns(...asked).taken
+
+const digitsOf = (at: string): string => at.replace(/\D/g, '')
+
+/** By reward, the last time they went where it is, and where they are since then: it is given there, or in
+ *  the town after it. The game writes this in any language. `lost`: nobody can say who went to these. */
+export function visitsBySigns(
+  signs: readonly CampaignSign[],
+  { area, lost }: { readonly area: string | null; readonly lost: ReadonlySet<string> }
+): NonNullable<PointClues['been']> {
+  return Object.fromEntries(
+    SOURCES.flatMap(({ id, areas, isThere }) => {
+      let last: CampaignSign | undefined
+      for (const sign of signs) {
+        const isHere = sign.is === 'place' && areas.includes(sign.area ?? '')
+        // After the campaign everybody comes back to this town after each map.
+        if (isHere && !(sign.area === HUB && last?.area === HUB)) {
+          last = sign
+        }
+      }
+      const isLost = areas.some((code) => lost.has(code))
+      if (!last && !isLost) {
+        return []
+      }
+      const isTown = !isThere && /_town$/i.test(area ?? '')
+      const now = areas.includes(area ?? '') ? 'in' : isTown ? 'town' : 'out'
+      const at = last ? `${digitsOf(last.at)}${now}` : ''
+      return [[id, { at, ...(isLost && { isLost }) }] as const]
+    })
+  )
+}
 
 /** Where a trial is: an achievement of one that comes anywhere else proves nothing. */
 const TRIAL = /^(?:G2_13|G3_10|Sanctum_)/

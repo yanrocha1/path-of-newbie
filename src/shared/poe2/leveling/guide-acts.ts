@@ -86,6 +86,8 @@ export type ActPoints = {
   }
   /** Points that stay and count with other weapons from now on: none of them is given up. */
   readonly moves?: number
+  /** The levels until its own give them, a few at a time. */
+  readonly isGradual?: true
   /** How many points of its tree there should be after it, to tell what the person already has. */
   readonly asks?: { readonly tree: TreeStage; readonly upTo: number }
 }

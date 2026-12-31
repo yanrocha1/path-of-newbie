@@ -35,6 +35,8 @@ export type RebuiltCharacter = {
   readonly missing: 'beginning' | 'middle' | null
   /** The level they were when each point went in. */
   readonly enteredAt?: EnteredAt
+  /** When the points spent last went down against their levels. */
+  readonly fell?: string
   /** The log tells every level of theirs. */
   readonly isFollowed?: boolean
   readonly marked?: MarkedPoints

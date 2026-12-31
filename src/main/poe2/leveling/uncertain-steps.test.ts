@@ -33,12 +33,12 @@ const restDone = (level: number): LevelingMarks => ({
 
 it('says a point nobody knows of beside the next step, and never as it', () => {
   const plan = planOf(guide(), 40, NO_MARKS, withPoints(39))
-  expect(plan.spare).toMatch(/\/maybe$/)
+  expect(plan.spare).toMatch(/^points\/maybe\//)
   expect(plan.next).not.toBeNull()
   expect(plan.next).not.toBe(plan.spare)
   const alone = planOf(guide(), 40, restDone(40), withPoints(39))
   expect(alone.next).toBeNull()
-  expect(alone.spare).toMatch(/\/maybe$/)
+  expect(alone.spare).toMatch(/^points\/maybe\//)
   // Marked, it is not said again.
   const step = everything(alone).find(({ id }) => id === alone.spare)!
   const marked = planOf(guide(), 40, withMark(restDone(40), step, true), withPoints(39))
@@ -75,6 +75,49 @@ it('goes on saying it after the campaign, and one no holds until something new i
   expect(at(70, 75, marked)).toHaveProperty('spare')
   // One that is surely there is still the next step.
   expect(pointsIn(at(80, 78)).find(({ state }) => state === 'now')).toMatchObject({ take: 1 })
+})
+
+it('holds a no during the campaign until another bonus of points may be there', () => {
+  const { build } = pretendGuide([
+    { title: 'Campaign 1-64', nodes: nodes(70), gems: [['Contagion']] },
+    { title: 'Mapping 65-100', nodes: nodes(110), gems: [['Contagion']] }
+  ])
+  const at = (level: number, count: number, marks: LevelingMarks, rewards: string[] = []) =>
+    planOf(build, level, marks, { ...withPoints(count), rewards: new Set(rewards) })
+  const refused = (plan: LevelingPlan, marks: LevelingMarks) =>
+    withMark(
+      marks,
+      everything(plan).find(({ id }) => id === plan.spare)!,
+      true
+    )
+  // The first of the four until this level was skipped, and each new point is spent.
+  const no = refused(at(30, 35, NO_MARKS), NO_MARKS)
+  expect(at(30, 35, no)).not.toHaveProperty('spare')
+  expect(at(31, 36, no)).not.toHaveProperty('spare')
+  // Seen doing one, or with one marked.
+  expect(at(31, 36, no, ['a1-pontos-2'])).toHaveProperty('spare')
+  const marked = { ...no, steps: { ...no.steps, 'bonus/a1-pontos-2': true } }
+  expect(at(31, 36, marked)).toHaveProperty('spare')
+  // The one of level 28 done late, and then the one of level 34.
+  expect(at(32, 37, no)).toHaveProperty('spare')
+  const later = refused(at(32, 37, no), no)
+  expect(at(33, 38, later)).not.toHaveProperty('spare')
+  expect(at(34, 39, later)).toHaveProperty('spare')
+})
+
+it('says until which level the points of a phase come, with none read from the game', () => {
+  const { build } = pretendGuide([
+    { title: 'Level 1-64', nodes: nodes(80), gems: [['Contagion']] },
+    { title: 'Level 65-100', nodes: nodes(110).slice(10), gems: [['Contagion']] }
+  ])
+  const inMaps = (plan: LevelingPlan) =>
+    pointsIn(plan)
+      .filter(({ act }) => act === 7)
+      .map(({ level, isSpread }) => [level, isSpread])
+  const alone = inMaps(planOf(build, 66))
+  expect(alone[0]).toEqual([65, undefined])
+  // A hundred points: 76 of the levels and 24 of the campaign.
+  expect(alone.at(-1)).toEqual([77, true])
 })
 
 it('marks the points that only the next levels give, a few at a time', () => {

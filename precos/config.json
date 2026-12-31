@@ -2,7 +2,7 @@
   "contato": "https://github.com/yanrocha1",
   "regrasConferidasEm": "2026-12-24",
   "liga": "Conquerors of Wraeclast",
-  "horasEntreColetas": 12,
+  "horasEntreColetas": 0.5,
   "fonte": {
     "nome": "poe.ninja",
     "pagina": "https://poe.ninja/poe2/economy",
@@ -72,6 +72,7 @@
     "maiorValor": 100000,
     "vezesQueUmPrecoPodeMudar": 5,
     "leiturasParaAceitarMudanca": 6,
+    "horasEntreComparacoes": 12,
     "vezesQueOCambioPodeMudar": 2,
     "parteInvalidaAceita": 0.1,
     "parteQuePodeSumir": 0.4,

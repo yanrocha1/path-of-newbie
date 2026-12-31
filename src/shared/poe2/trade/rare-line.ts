@@ -21,13 +21,12 @@ const RARE_LINES: readonly {
   { on: 'belt', line: /^minions' strikes have melee splash$/, from: 0 }
 ]
 
-/** Beside one other line that is asked for, the wider search lets go of nothing, so the rare line alone finds more.
+/** Beside one other line that is asked for, the wider search may ask for just the same: then the rare line alone
+ *  finds more. Asking any less of it, it already finds those a little weaker, that say more of the price.
  *  With more, the wider one asks for the rare line and the best of them, and those with the rare one alone ask for
  *  far less: at two, an amulet went from 3 divine to 5 chaos. */
 const MOST_BESIDE = 1
 
-/** Asking less than this of that line, the wider search already finds those a little weaker in it. */
-const ABOUT_THE_SAME = 0.9
 type Filter = TradeStatGroup['filters'][number]
 const filtersOf = (groups: readonly TradeStatGroup[]): readonly Filter[] =>
   groups.flatMap(({ filters }): readonly Filter[] => filters)
@@ -65,9 +64,7 @@ export function rareLineSearch(
   }
   const names = new Set(rare.filters.map(({ id }) => id))
   const beside = usual.stats.filter(({ filters }) => !filters.some(({ id }) => names.has(id)))
-  const isLoosened = filtersOf(beside).some(
-    ({ id }) => leastIn(wider, id) < leastIn(usual, id) * ABOUT_THE_SAME
-  )
+  const isLoosened = filtersOf(beside).some(({ id }) => leastIn(wider, id) < leastIn(usual, id))
   const { type_filters: type, misc_filters, trade_filters } = wider.filters
   const rarity = type.filters.rarity!
   return beside.length > MOST_BESIDE || isLoosened

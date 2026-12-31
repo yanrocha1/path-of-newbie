@@ -84,6 +84,8 @@ const asked = ({ stats }: TradeQuery): readonly unknown[] =>
 const LEVEL = '+4 to Level of all Chaos Spell Skills'
 const TRIO = [LEVEL, '72% increased Spell Damage', '14% increased Cast Speed']
 const BESIDE = ['+88 to maximum Life', '+31% to Fire Resistance'] as const
+/** The wider search asks for as much of it as the first one. */
+const WHOLE = '+2 to Level of all Projectile Skills'
 const JUNK = ['+12 to Strength', '+20 to maximum Mana']
 /** Without the rare line, as many as anybody wants for next to nothing. */
 const poor = (thing: Thing): readonly PretendAd[] =>
@@ -103,7 +105,7 @@ const RARES = [
 it.each(RARES)(
   '%o with %s and no equal is worth at least what its line asks',
   async (thing, rare) => {
-    const text = textOf(thing, [rare, BESIDE[0]])
+    const text = textOf(thing, [rare, WHOLE])
     const { worth, searches, low } = await valueOf(text, [
       ...poor(thing),
       ...withRare(thing, rare, 20)
@@ -125,7 +127,7 @@ it.each([
   ['ten ads of one seller', { seller: 'Pretend bait' }]
 ])('its rare line is not told by %s', async (_, bait) => {
   const [thing, rare] = RARES[1]
-  const { searches, low } = await valueOf(textOf(thing, [rare, BESIDE[0]]), [
+  const { searches, low } = await valueOf(textOf(thing, [rare, WHOLE]), [
     ...Array.from({ length: 10 }, () => sells(thing, 2, [rare, ...JUNK], bait)),
     ...withRare(thing, rare, 20)
   ])
@@ -323,7 +325,7 @@ Amuleto Estelar
 Nível do Item: 82
 --------
 +3 ao nível de todas as habilidades de lacaio
-+88 de vida máxima`
++2 ao nível de todas as habilidades de projéteis`
   const { worth, searches, low } = await valueOf(
     text,
     withRare(AMULET, '+3 to Level of all Minion Skills', 20)
@@ -352,7 +354,7 @@ it('of the curve does not go below what the rare line asks', async () => {
     erase: async () => {}
   }
   const { low } = await valueOf(
-    textOf(thing, [rare, BESIDE[0]]),
+    textOf(thing, [rare, WHOLE]),
     withRare(thing, rare, 20).slice(0, 4),
     {
       curve
@@ -373,10 +375,7 @@ it('of a focus the shield counts, also when all of it is of the base', async () 
 it('a line that is not understood still leaves the value open', async () => {
   const [thing, rare] = RARES[1]
   const strange = 'Pretend Beetles sing 7% louder'
-  const { worth } = await valueOf(
-    textOf(thing, [rare, BESIDE[0], strange]),
-    withRare(thing, rare, 20)
-  )
+  const { worth } = await valueOf(textOf(thing, [rare, WHOLE, strange]), withRare(thing, rare, 20))
   expect(worth.atLeast).toBe(true)
   expect(worth.lacks).toContainEqual({ is: 'line', text: strange })
 })

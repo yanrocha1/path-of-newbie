@@ -38,7 +38,7 @@ Situação da versão 0.14.0, em dezembro de 2026.
 - Últimos avisos do app, e um lembrete de olhar os vendedores ao subir de nível.
 - **Contagem de uso:** quantos usam por dia, semana e mês e quantos estão abertos agora, sem saber quem. Vem ligada, com aviso antes, e desliga em Ajustes, Dados e limpeza. O serviço está em [contagem](../../contagem/LEIA-ME.md).
 - Janelinha por cima do jogo e segunda tela.
-- **Atlas:** a árvore principal é um mapa que se arrasta e dá zoom, com o próximo ponto e a opção a escolher. Uma rota para cada mecânica, rota pelo que a pessoa quer e importação de rota. Os personagens da mesma liga usam um Atlas só, sem pergunta: pontos, rota e passos.
+- **Atlas:** a árvore principal é um mapa que se arrasta e dá zoom, com o próximo ponto e a opção a escolher. Uma rota para cada mecânica, rota pelo que a pessoa quer e importação de rota. Os personagens da mesma liga usam um Atlas só, sem pergunta: pontos, rota e passos. Os três mestres, com as 4 opções que vale pegar em cada um.
 
 ## Falta
 

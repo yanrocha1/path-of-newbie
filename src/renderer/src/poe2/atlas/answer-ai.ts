@@ -1,6 +1,8 @@
 import { atlasWithin } from '../../../../shared/poe2/atlas'
 import type { AtlasAnswer, AtlasAsked } from '../../../../shared/poe2/atlas/atlas-ipc'
 import { findPoints, type AtlasNow } from '../../../../shared/poe2/atlas-tools/find-points'
+import { MASTERS } from '../../../../shared/poe2/atlas-masters/atlas-masters'
+import { mastersTold } from '../../../../shared/poe2/atlas-masters/masters-for-ai'
 import { routeFromWish } from '../../../../shared/poe2/atlas-tools/make-route'
 import { readSearch, readWish } from '../../../../shared/poe2/atlas-tools/read-wish'
 import { routeReceipt } from '../../../../shared/poe2/atlas-tools/route-receipt'
@@ -108,6 +110,11 @@ export async function answerAi({
   }
   if (tool === 'find_atlas_points') {
     const asked = readSearch(args)
+    const { spoilers } = usePoe2Preferences.getState()
+    const told = mastersTold(`${asked.tree} ${asked.text}`, treeProgress(MASTERS), spoilers)
+    if (told) {
+      return { ok: true, used: false, head: '', data: told }
+    }
     return asked.text || asked.tree
       ? { ok: true, used: false, head: '', data: findPoints(now, asked) }
       : no('Say in "text" what to look for, or in "tree" which tree.')

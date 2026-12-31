@@ -187,6 +187,12 @@
     display: none;
   }
 }
+/* The letters are larger in a tall window, and take more of the same width. */
+@container map-room (min-width: 1320px) and (max-width: 1560px) and (min-height: 960px) {
+  .ar-trees .ar-emblem {
+    display: none;
+  }
+}
 /* A narrow place: the trees go on to the next line, and the map ends above the two. */
 @container map-room (max-width: 870px) {
   .mr-page:has(.ar-trees) {

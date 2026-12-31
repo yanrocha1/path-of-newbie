@@ -64,6 +64,7 @@
 @import './poe2-setup.css';
 @import './poe2-route-offer.css';
 @import '../atlas/atlas-room.css';
+@import '../atlas/masters/masters-look.css';
 @import './poe2-app-version.css';
 @import './poe2-copied-brief.css';
 @import './poe2-room-to-read.css';

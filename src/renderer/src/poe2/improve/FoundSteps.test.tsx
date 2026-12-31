@@ -33,6 +33,12 @@ beforeEach(() => {
   updatePreferences({ language: 'pt', setupDone: true, character: 'build' })
 })
 
+it('without a search going on it offers one, and never says it is looking', () => {
+  render(<FoundSteps state={{ status: 'none' }} menu={null} />)
+  expect(screen.queryByText('Olhando a build')).toBeNull()
+  screen.getByRole('button', { name: 'Procurar' })
+})
+
 it('a list of another level says so and asks to look again, also when it found nothing', () => {
   const { rerender } = render(<FoundSteps state={READY} menu={null} />)
   expect(screen.queryByText(/Lista de antes/)).toBeNull()

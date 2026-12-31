@@ -7,6 +7,8 @@ export const enFound: Record<keyof typeof ptFound, string> = {
   foundAgain: 'Look again',
   foundStep: 'Step {n}',
   foundOthers: 'The other steps',
+  foundLook: 'Look',
+  foundNoneText: 'The app looks at the build you follow and shows up to five steps, without AI.',
   foundLooking: 'Looking at the build',
   foundLookingText: 'The first step shows here as soon as it is ready.',
   foundLookingBroken: 'Looking for what is missing…',

@@ -275,6 +275,18 @@ export function FoundSteps(props: {
   ].filter((note) => note !== null)
   const note = notes.join(' ')
 
+  if (state.status === 'none') {
+    return (
+      <Showcase title={t('foundAsk')} text={t('foundNoneText')} menu={menu}>
+        <div className="im-acts">
+          <Button kind="main" onClick={findImprovements}>
+            {t('foundLook')}
+          </Button>
+        </div>
+      </Showcase>
+    )
+  }
+
   // By itself it shows the first one still to do, and what the person picks stays.
   const next = steps.findIndex(({ done }) => !done)
   const at = picked !== null && picked < steps.length ? picked : Math.max(0, next)

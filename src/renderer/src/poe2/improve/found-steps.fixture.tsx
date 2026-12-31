@@ -131,7 +131,12 @@ const ready = (
   steps: readonly ImproveStep[],
   about: Partial<ImproveAbout> = {},
   stopped = false
-): ImproveState => ({ status: 'ready', stopped, steps, about: { ...ABOUT, ...about } })
+): ImproveState & { status: 'ready' } => ({
+  status: 'ready',
+  stopped,
+  steps,
+  about: { ...ABOUT, ...about }
+})
 
 const planState = (taken: number): PlanState => ({
   status: 'ready',
@@ -194,6 +199,11 @@ const WHOLE = [
   WEAPON
 ]
 export const before = scene({ status: 'none' })
+/** Another build, or another character, came after the person asked. */
+export const nothingAsked = scene({ status: 'none' }, { press: ['.im-menu button'] })
+export const ofBefore = scene({ ...ready(WHOLE), levelNow: 62 })
+export const ofBeforeEnglish = scene({ ...ready(WHOLE), levelNow: 62 }, { language: 'en' })
+export const nothingOfBefore = scene({ ...ready([]), levelNow: 62 })
 export const attack = scene(ready(WHOLE))
 export const attackEnglish = scene(ready(WHOLE), { language: 'en' })
 export const withAi = scene(ready(WHOLE), { withoutAi: false })

@@ -6,6 +6,8 @@ export const ptFound = {
   foundAgain: 'Procurar de novo',
   foundStep: 'Passo {n}',
   foundOthers: 'Os outros passos',
+  foundLook: 'Procurar',
+  foundNoneText: 'O app olha a build que você segue e mostra até cinco passos, sem IA.',
   foundLooking: 'Olhando a build',
   foundLookingText: 'O primeiro passo aparece aqui assim que ficar pronto.',
   foundLookingBroken: 'Procurando o que falta…',

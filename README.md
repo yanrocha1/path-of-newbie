@@ -29,17 +29,17 @@ It works without any AI. If you want one, pick a bot and give it a name. It wait
 
 ## What it does
 
-| Part                | What you get                                                                                                                                                                                                                                         |
-| ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Playing**         | Your next passive point, the gear you wear with its numbers, and how much is left to finish the build. Press a weapon set and the map goes to its points. In the endgame, how your last map went.                                                    |
-| **Leveling**        | The campaign step by step, made by the app from the build you brought: the next step, the gems of each act and when to change gear. No spoilers until you ask for them.                                                                              |
-| **Build**           | What you wear and the goal, laid out like the inventory in the game, for both weapon sets. Your numbers, from the Path of Building engine, show as soon as you open the app. Your attributes are an estimate until you type the ones the game shows. |
-| **Tree**            | The path of the build, with each weapon set in its own color and shape, and a list of every named point still to come. One click puts it in the tree planner inside the game, and the app keeps it up to date.                                       |
-| **Item copy**       | Press Ctrl+C on an item in the game. A card tells you if it beats what you wear, even if it is another type of weapon, and what people ask for it.                                                                                                   |
-| **Atlas**           | The main tree is a map you drag and zoom. It shows the next point, which option to pick and all that comes after. Breach, Delirium, Ritual and the others have routes too.                                                                           |
-| **What to improve** | What to buy first and how much to pay at most. The links open the trade site in your browser.                                                                                                                                                        |
-| **Item filter**     | A filter on top of the newest NeverSink that also shows what your build is looking for. The app warns you if the game has another one loaded.                                                                                                        |
-| **Over the game**   | A small card and an optional window for your second screen.                                                                                                                                                                                          |
+| Part                | What you get                                                                                                                                                                                                                                                           |
+| ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Playing**         | Your next passive point, the gear you wear with its numbers, and how much is left to finish the build. Press a weapon set and the map goes to its points. In the endgame, how your last map went.                                                                      |
+| **Leveling**        | The campaign step by step, made by the app from the build you brought: the next step, the gems of each act and when to change gear. It asks once if you took every bonus so far. No spoilers until you ask for them.                                                   |
+| **Build**           | What you wear and the goal, laid out like the inventory in the game, for both weapon sets. Your numbers, from the Path of Building engine, show as soon as you open the app. Your attributes are an estimate until you type the ones the game shows.                   |
+| **Tree**            | The path of the build, with each weapon set in its own color and shape, and a list of every named point still to come. One click puts it in the tree planner inside the game, and the app keeps it up to date.                                                         |
+| **Item copy**       | Press Ctrl+C on an item in the game. A card tells you if it beats what you wear, even if it is another type of weapon, and what people ask for it.                                                                                                                     |
+| **Atlas**           | The main tree is a map you drag and zoom. It shows the next point, which option to pick and all that comes after. Breach, Delirium, Ritual and the others have routes too. **Masters** shows the four options worth taking from each master, and which one comes next. |
+| **What to improve** | Press **What do I improve?** for up to five steps, in order: what is broken, what is free, then what to buy. No AI needed. With one, you can also get a shopping list with how much to pay at most. The links open the trade site in your browser.                     |
+| **Item filter**     | A filter on top of the newest NeverSink that also shows what your build is looking for. The app warns you if the game has another one loaded.                                                                                                                          |
+| **Over the game**   | A small card and an optional window for your second screen.                                                                                                                                                                                                            |
 
 The app follows the game by reading the log file the game writes on your PC. The points you take in the passive tree and in the Atlas mark themselves. So do the campaign's point rewards, if your game is in English. You can turn this off. All your characters in the same league share one Atlas.
 
@@ -72,7 +72,7 @@ The app speaks English and Portuguese. Names of items, gems and points stay in t
 
 ![The Build tab with four phases of a made-up guide in level order, the one that is missing, and the guide open beside](docs/path-of-newbie/visual/readme/bring.webp)
 
-No AI needed. Open the guide on Maxroll, press **Build File Export** in each phase, and drop the `.build` files in the app, all at once. It puts them in level order and makes one build of them. If it is not sure where a phase begins, it asks you. It shows when some levels have no phase, and if you also drop the guide's page saved with Ctrl+S, it says which phases of the guide are missing.
+No AI needed. Open the guide on Maxroll, press **Build File Export** in each phase, and drop the `.build` files in the app, all at once. It puts them in level order and makes one build of them. If it is not sure where a phase begins, it asks you. If the files come from two guides, it asks which one to use. It shows when some levels have no phase, and if you also drop the guide's page saved with Ctrl+S, it says which phases of the guide are missing.
 
 A Path of Building file, code or link works too. The builds you already had stay in your list.
 
@@ -164,7 +164,7 @@ This is a non-commercial fan project. It is not affiliated with or endorsed by G
 
 <br>
 
-O Path of Newbie é um app grátis de Windows para quem gosta de Path of Exile 2 e se perde nele. Você traz a sua build, soltando os arquivos do guia todos de uma vez, e ele diz qual é o próximo ponto da árvore, o que fazer na campanha e se o item que você copiou serve. O leveling sai da build sozinho. Os pontos que você pega no jogo, na árvore e no Atlas, se marcam sozinhos, e um clique leva a build para o planejador da árvore dentro do jogo. Os nomes ficam no idioma do seu jogo e a explicação sai em português. Funciona sem IA nenhuma; ela é um extra.
+O Path of Newbie é um app grátis de Windows para quem gosta de Path of Exile 2 e se perde nele. Você traz a sua build, soltando os arquivos do guia todos de uma vez, e ele diz qual é o próximo ponto da árvore, o que fazer na campanha e se o item que você copiou serve. O leveling sai da build sozinho. **O que eu melhoro?** mostra os próximos passos para melhorar a build, e o Atlas diz o que pegar em cada mestre. Os pontos que você pega no jogo, na árvore e no Atlas, se marcam sozinhos, e um clique leva a build para o planejador da árvore dentro do jogo. Os nomes ficam no idioma do seu jogo e a explicação sai em português. Funciona sem IA nenhuma; ela é um extra.
 
 - **[Baixar para Windows](https://github.com/yanrocha1/path-of-newbie-instalador/releases/latest/download/PathOfNewbie-Setup.exe)**
 - **Rodar o código:** [Como começar](docs/path-of-newbie/COMECAR.md)

@@ -24,7 +24,7 @@ html[data-view='whole'] :is(body, #root) {
 .poe2 .whole-item > .search-by-lines {
   display: grid;
   flex: 1;
-  grid-template: minmax(0, 1fr) / minmax(0, 1.08fr) minmax(0, 1fr);
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr) minmax(0, 1.4fr);
   min-height: 0;
   border-top: 1px solid var(--poe2-line);
 }

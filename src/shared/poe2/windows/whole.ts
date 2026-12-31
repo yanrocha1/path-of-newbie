@@ -65,7 +65,8 @@ type Rect = {
   readonly height: number
 }
 
-const SIZE = { width: 960, height: 820 }
+/** The widest at a height of 1080 leaves the bag of the game, and the item in it, in sight. */
+const SIZE = { width: 1200, least: 960, height: 820 }
 /** With less than this, seeing more lines is worth more than seeing the game around it. */
 const LEAST_HEIGHT = 640
 const MARGIN = 8
@@ -84,7 +85,8 @@ export function placeWhole(cursor: { readonly x: number; readonly y: number }, g
     { top: game.y + MARGIN, bottom: game.y + game.height - MARGIN }
   ]
   const { top, bottom } = rooms.find((room) => room.bottom - room.top >= LEAST_HEIGHT) ?? rooms[2]!
-  const width = Math.min(SIZE.width, game.width - 2 * MARGIN)
+  const wanted = Math.min(SIZE.width, Math.max(SIZE.least, SIZE.width * unit))
+  const width = Math.min(wanted, game.width - 2 * MARGIN)
   const side = Math.min(GAME.side * unit, (game.width - width) / 2)
   return {
     x: Math.round(isLeft ? game.x + side : game.x + game.width - side - width),

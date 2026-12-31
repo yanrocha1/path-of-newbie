@@ -85,37 +85,68 @@
   font: var(--poe2-letter-2);
 }
 .poe2 .ads-for-sale > ol {
-  margin: var(--poe2-space-1) 0 0;
+  /* The light under the mouse goes a little past the words. */
+  margin: var(--poe2-space-1) calc(var(--poe2-space-1) * -1) 0;
   padding: 0;
   list-style: none;
 }
 .poe2 .ads-for-sale > ol > li {
-  padding: var(--poe2-space-2) 0;
   border-top: 1px solid var(--poe2-line);
 }
-.poe2 .ads-for-sale > ol > li > p {
+.poe2 .ads-for-sale > ol > li > button {
   display: flex;
+  align-items: flex-start;
+  gap: var(--poe2-space-2);
+  width: 100%;
+  padding: var(--poe2-space-1);
+  color: var(--poe2-muted);
+  font: var(--poe2-letter-1);
+  text-align: left;
+  cursor: pointer;
+}
+.poe2 .ads-for-sale > ol > li > button:hover {
+  background: var(--poe2-raised-hover);
+}
+.poe2 .ad-asks {
+  display: flex;
+  flex: none;
   flex-wrap: wrap;
   align-items: baseline;
-  justify-content: space-between;
-  gap: 0 var(--poe2-space-2);
+  gap: 0 var(--poe2-space-1);
+  width: 11.5em;
 }
-.poe2 .ads-for-sale > ol > li > p > b {
+.poe2 .ad-asks > b {
   color: var(--poe2-text);
-  font: var(--poe2-letter-3);
+  font: var(--poe2-letter-2);
   font-weight: 600;
   font-variant-numeric: tabular-nums;
+}
+.poe2 .ad-asks > .ad-level {
+  flex: 1 0 100%;
+}
+/* Two lines at most: pressed, the ad has them all. */
+.poe2 .ad-differs {
+  display: -webkit-box;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.poe2 .ad-differs > span:not(:last-child)::after {
+  color: var(--poe2-quiet);
+  content: ' · ';
 }
 .poe2 .ads-for-sale li small {
   color: var(--poe2-quiet);
   font: var(--poe2-letter-1);
 }
-.poe2 .ads-for-sale > ol ul {
-  margin-top: var(--poe2-space-0);
+.poe2 .ad-has {
+  flex: 1;
+  min-width: 0;
 }
-.poe2 .ads-for-sale > ol ul > li {
-  color: var(--poe2-muted);
-  font: var(--poe2-letter-1);
+.poe2 .ad-has > span {
+  display: block;
 }
 .poe2 .search-by-lines > section:first-child li {
   display: flex;
@@ -196,6 +227,16 @@
 }
 .poe2 .copied-adjust .search-by-lines li > label + .po-field {
   margin-left: auto;
+}
+.poe2 .copied-adjust .ads-for-sale > ol > li > button {
+  flex-wrap: wrap;
+  gap: 0;
+}
+.poe2 .copied-adjust .ads-for-sale > ol > li > button > * {
+  flex: 1 0 100%;
+}
+.poe2 .copied-adjust .ad-asks > .ad-level {
+  flex: none;
 }
 .poe2 .copied-adjust .search-by-lines .po-choice {
   grid-template-columns: 1fr 1fr;

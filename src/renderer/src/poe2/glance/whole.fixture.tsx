@@ -97,7 +97,13 @@ const ads = (keys: readonly string[], less = 0): readonly AdjustedAd[] =>
           ? [
               [
                 key,
-                at === 3 && key === 'flat' ? null : HAS[at]![of]! - ((at * 5 + of * 3) % (less + 1))
+                at === 3 && key === 'flat'
+                  ? null
+                  : // Never under what was asked for: the site would not have given it.
+                    Math.max(
+                      HAS[at]![of]! - ((at * 5 + of * 3) % (less + 1)),
+                      less > 0 ? leastWith(HAS[0]![of]!, 10) : HAS[0]![of]!
+                    )
               ]
             ]
           : []
@@ -120,8 +126,10 @@ const range = (low: number, high: number) =>
     at: 0,
     league: CURRENT_TRADE_LEAGUE,
     search,
-    trust: 'medium',
-    why: 'some-spread',
+    // It has a line the app does not know.
+    atLeast: true,
+    trust: 'low',
+    why: 'unknown-mod',
     sellers: 9
   }) as const
 const choseOf = (keys: readonly string[], slack: 0 | 10 | 20 = 0): AdjustedFound['chose'] =>
@@ -265,7 +273,7 @@ export const waiting = scene({ now: { is: 'looking' } })
 export const queued = scene({ found: FOUND, now: { is: 'queued', until: Date.now() + 9_000 } })
 export const refused = scene({ now: { is: 'stopped', until: Date.now() + 95_000 } })
 export const better = scene({
-  found: { ...LESS, worth: { ...range(3, 3), atLeast: true, why: 'only-worse', trust: 'low' } }
+  found: { ...LESS, worth: { ...range(3, 3), why: 'only-worse' } }
 })
 export const off = scene(undefined, { is: { unsought: 'off' } })
 export const empty = scene(undefined, { is: { card: null } })

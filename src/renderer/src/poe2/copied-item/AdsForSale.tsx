@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import type { AdjustedFound } from '../../../../shared/poe2/copied-item'
 import type { AdjustedAd, AdjustLine } from '../../../../shared/poe2/trade'
 import type { Poe2Texts } from '../i18n/texts'
@@ -28,17 +29,16 @@ function aroundNumber(
     : [`${name}: `, '', '', '']
 }
 
-function Has(props: {
-  line: AdjustLine
-  value: number | null
-  texts: Poe2Texts
-}): React.JSX.Element {
-  const { line, value, texts } = props
+type Compared = { readonly line: AdjustLine; readonly value: number | null }
+
+/** The line with the number of the ad in it, beside the one of the person's item when `own` is asked for. */
+function Has(props: Compared & { texts: Poe2Texts; withOwn?: true }): React.JSX.Element {
+  const { line, value, texts, withOwn } = props
   const { t, n } = texts
   const own = line.value!
   const [before, sign, percent, after] = aroundNumber(line, texts)
   return (
-    <li>
+    <>
       {before}
       {value === null ? (
         t('adsUnsaid')
@@ -55,40 +55,85 @@ function Has(props: {
           {percent}
         </span>
       )}
-      {after} <small>{t('adsYours', { value: n(own, 2) })}</small>
-    </li>
+      {after}
+      {withOwn ? <small> {t('adsYours', { value: n(own, 2) })}</small> : null}
+    </>
   )
 }
 
+/** Only what is not as in the person's item. The worse first: with no room for all, those are not the ones
+ *  left out. */
+function Differs({
+  has,
+  texts
+}: {
+  has: readonly Compared[]
+  texts: Poe2Texts
+}): React.JSX.Element {
+  const { t, n } = texts
+  const said = has.filter(({ value }) => value !== null)
+  const worse = said.filter(({ line, value }) => value! < line.value!)
+  const better = said.filter(({ line, value }) => value! > line.value!)
+  const differs = [...worse, ...better]
+  const unsaid = has.length - said.length
+  return (
+    <span className="ad-differs">
+      {differs.map(({ line, value }) => (
+        <span key={line.key}>
+          <Has line={line} value={value} texts={texts} />
+        </span>
+      ))}
+      {differs.length === 0 && said.length > 0 ? <span>{t('adsSame')}</span> : null}
+      {unsaid > 0 ? (
+        <span>{t(unsaid === 1 ? 'adsUnsaidOne' : 'adsUnsaidMany', { n: n(unsaid) })}</span>
+      ) : null}
+    </span>
+  )
+}
+
+/** One or two lines, to be read at a glance. Pressed, it has all its lines. */
 function Ad(props: {
   ad: AdjustedAd
   lines: readonly AdjustLine[]
   texts: Poe2Texts
+  isOpen: boolean
+  onPress: () => void
 }): React.JSX.Element {
-  const { ad, lines, texts } = props
+  const { ad, lines, texts, isOpen, onPress } = props
   const { t, n } = texts
-  const about = [
-    ad.listedAt === null ? null : t('adsSince', { age: sayAge(ad.listedAt, texts) }),
-    ad.itemLevel === null ? null : t('adsItemLevel', { level: n(ad.itemLevel) })
-  ].filter(Boolean)
+  const has = lines
+    .filter(({ key }) => Object.hasOwn(ad.has, key))
+    .map((line): Compared => ({ line, value: ad.has[line.key] ?? null }))
   return (
     <li>
-      <p>
-        <b>
-          {n(ad.amount, 2)} {sayCurrency(ad.currency)}
-        </b>
-        <small>{about.join(' · ')}</small>
-      </p>
-      <ul>
-        {lines
-          .filter(({ key }) => Object.hasOwn(ad.has, key))
-          .map((line) => (
-            <Has key={line.key} line={line} value={ad.has[line.key] ?? null} texts={texts} />
-          ))}
-      </ul>
+      <button type="button" aria-expanded={isOpen} onClick={onPress}>
+        <span className="ad-asks">
+          <b>
+            {n(ad.amount, 2)} {sayCurrency(ad.currency)}
+          </b>
+          {ad.listedAt === null ? null : <small>{sayAge(ad.listedAt, texts)}</small>}
+          {ad.itemLevel === null ? null : (
+            <small className="ad-level">{t('adsItemLevel', { level: n(ad.itemLevel) })}</small>
+          )}
+        </span>
+        {isOpen ? (
+          <span className="ad-has">
+            {has.map(({ line, value }) => (
+              <span key={line.key}>
+                <Has line={line} value={value} texts={texts} withOwn />
+              </span>
+            ))}
+          </span>
+        ) : has.length > 0 ? (
+          <Differs has={has} texts={texts} />
+        ) : null}
+      </button>
     </li>
   )
 }
+
+const nameOfAd = (at: number, { amount, currency, listedAt }: AdjustedAd): string =>
+  [at, amount, currency, listedAt].join(' ')
 
 /** An ad is what somebody asks and not what the item is worth, so no number here is called its value. */
 function sayAsked({ worth }: AdjustedFound, texts: Poe2Texts): string {
@@ -112,6 +157,7 @@ export function AdsForSale(props: {
   const { found, lines, texts, isPast, onOpenSite } = props
   const { t, n } = texts
   useEachMinute()
+  const [open, setOpen] = useState<string | null>(null)
   const { total, ads, tryWithout } = found
   const first = lines.find(({ key }) => key === tryWithout)
   return (
@@ -126,7 +172,12 @@ export function AdsForSale(props: {
               <p>{t('adsTryWithout', { name: nameOfLine(first, texts) })}</p>
             ) : null
           ) : (
-            <p>{sayAsked(found, texts)}</p>
+            <p>
+              {sayAsked(found, texts)}
+              {total > ads.length && ads.length > 0
+                ? ` ${t('adsCheapest', { n: n(ads.length) })}`
+                : null}
+            </p>
           )}
         </div>
         <Button symbol="openOutside" title={t('copiedSearchText')} onClick={onOpenSite}>
@@ -134,14 +185,21 @@ export function AdsForSale(props: {
         </Button>
       </header>
       {ads.length > 0 ? (
-        <>
-          {total > ads.length ? <p>{t('adsCheapest', { n: n(ads.length) })}</p> : null}
-          <ol>
-            {ads.map((ad, at) => (
-              <Ad key={at} ad={ad} lines={lines} texts={texts} />
-            ))}
-          </ol>
-        </>
+        <ol>
+          {ads.map((ad, at) => {
+            const name = nameOfAd(at, ad)
+            return (
+              <Ad
+                key={name}
+                ad={ad}
+                lines={lines}
+                texts={texts}
+                isOpen={name === open}
+                onPress={() => setOpen(name === open ? null : name)}
+              />
+            )
+          })}
+        </ol>
       ) : null}
     </section>
   )

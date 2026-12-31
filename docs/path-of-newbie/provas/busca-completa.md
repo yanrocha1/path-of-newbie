@@ -29,12 +29,12 @@ A nuvem não tem Windows, o jogo nem o site de trocas. Falta ver isto com o jogo
 11. Marque, desmarque e mude a folga. Nada é buscado até apertar "Buscar".
 12. Preencha um máximo e busque. Nenhum anúncio passa dele.
 13. Compare com "Abrir no site": são as mesmas linhas, os mesmos números e só compra na hora. O total e o mais barato combinam.
-14. Cada anúncio ocupa até duas linhas e diz só o que muda do seu item: melhor em verde, pior em vermelho. Confira três deles no site. Clicar no anúncio abre todas as linhas.
+14. Cada anúncio ocupa até duas linhas e diz só o que muda do seu item: melhor em verde, pior em vermelho. Confira três deles no site. Clicar no anúncio abre todas as linhas. "Igual ao seu" só aparece com tudo buscado e nada a mais; confira no site um que diga "Também tem".
 15. Nenhum nome de vendedor aparece.
 16. Copie um item com seis linhas boas. Se não houver igual, a janela diz isso, deixa tudo marcado e sugere uma linha para tirar.
 17. Busque com escolhas diferentes até o app pedir espera. A tela diz quanto falta, e o botão só volta quando o tempo acaba.
 18. Repita os passos 9 a 14 com uma arma, uma armadura, um único, uma joia, uma Waystone e uma Tablet.
-19. Copie uma moeda: aparece o cartão simples.
+19. Copie uma moeda: aparece o cartão simples. Copie um anel com resistência na base: ela vem marcada, com "Da base do item", e a busca funciona.
 
 ## Coluna
 

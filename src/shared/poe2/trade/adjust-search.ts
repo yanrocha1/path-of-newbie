@@ -1,5 +1,6 @@
 // The search made again with the lines the person chose. It starts from the app's own search of the item, so
 // what it is and its state stay the same, and only what is asked of it changes.
+import { resistanceIn } from './ad-values'
 import { everyLine, type Adjustable, type AdjustChoice, type AdjustChosen } from './adjust-lines'
 import type { LikePart } from './likeness'
 import type { TradeStatGroup } from './trade-link'
@@ -117,14 +118,27 @@ export function adjustedSearch(
     value: min ?? 0,
     worth: 1
   }))
-  const unsaid = lines.flatMap(({ isUnread, says }) => (isUnread ? says : []))
+  const has = (key: string): boolean => chosen.some((one) => one.key === key)
+  // The others may be without what the base of this one gives, and nothing in the search says so.
+  const isLeftOut = ({ key, isImplicit, says }: Adjustable['lines'][number]): boolean =>
+    isImplicit === true &&
+    query.name === undefined &&
+    says.some((line) => resistanceIn(line) > 0) &&
+    !has(key) &&
+    !has('resistance')
+  const unsaid = lines.flatMap((line) => (line.isUnread || isLeftOut(line) ? line.says : []))
+  const inSearch = new Set(
+    parts.flatMap(({ line }) => (line.isImplicit || line.number === 'resistance' ? line.says : []))
+  )
+  // Before, no search asked for what a base gives.
+  const apart = of.apart?.filter((one) => one.is !== 'line' || !inSearch.has(one.text))
   const isUnread = of.isUnread === true || unsaid.length > 0
   return {
     byBase: false,
     isOwn: of.isOwn,
     blind: isUnread,
     ...(isUnread && { isUnread: true }),
-    ...(of.apart && { apart: of.apart }),
+    ...(apart && { apart }),
     ...(unsaid.length > 0 && { unsaid }),
     ...(of.mayBeUnknown && { mayBeUnknown: true }),
     like,

@@ -170,6 +170,7 @@ export function createCopiedItemDesk(
     of: outside.worthOf,
     closer: outside.closerOf,
     adjusted: outside.adjustedOf,
+    inItsLanguage: outside.inItsLanguage,
     card: () => card,
     show
   })

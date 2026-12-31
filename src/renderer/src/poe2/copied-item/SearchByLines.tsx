@@ -53,8 +53,10 @@ function LineToAdjust(props: {
   const isWhole = !compact || isOpen
   const id = useId()
   const name = nameOfLine(line, texts)
+  // The base may give the same words as a line of the item's own.
+  const short = line.cannot ? 'adjustCannot' : line.isImplicit ? 'adjustOfBase' : null
   const about =
-    compact && line.cannot ? texts.t('adjustCannot') : isWhole ? aboutLine(line, texts) : null
+    isWhole && !(compact && line.cannot) ? aboutLine(line, texts) : short && texts.t(short)
   const mostField =
     line.value !== null && isWhole ? (
       <Field
@@ -226,6 +228,9 @@ export function SearchByLines(props: {
               }
             />
           ))}
+          {/\(rune\)/.test(card.text) ? (
+            <li className="search-by-lines-note">{t('adjustRunes')}</li>
+          ) : null}
         </ul>
         {footIn === undefined ? foot : footIn && createPortal(foot, footIn)}
       </section>

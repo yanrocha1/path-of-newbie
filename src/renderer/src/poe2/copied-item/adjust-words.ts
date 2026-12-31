@@ -25,11 +25,8 @@ export const nameOfLine = (
 
 /** What is worth knowing under the name of a line. */
 export function aboutLine(line: AdjustLine, { t }: Poe2Texts): string | null {
-  const { cannot, isUnread, number, within, isMiddle } = line
-  if (cannot) {
-    return t(isUnread ? 'adjustUnread' : 'adjustCannot')
-  }
-  if (number) {
+  const { cannot, isUnread, number, within, isMiddle, isImplicit } = line
+  if (number && !cannot) {
     return WITH_QUALITY.has(number)
       ? t('adjustQuality')
       : number === 'resistance'
@@ -37,6 +34,8 @@ export function aboutLine(line: AdjustLine, { t }: Poe2Texts): string | null {
         : null
   }
   const said = [
+    isImplicit ? t('adjustOfBase') : null,
+    cannot ? t(isUnread ? 'adjustUnread' : 'adjustCannot') : null,
     within ? t('adjustWithin', { what: t(NUMBERS[within]) }) : null,
     isMiddle ? t('adjustMiddle') : null
   ].filter((one) => one !== null)

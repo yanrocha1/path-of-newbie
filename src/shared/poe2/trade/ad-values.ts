@@ -27,6 +27,9 @@ const NOT_ITS_OWN: readonly string[] = ['rune', 'enchant']
 /** The site has the same line under another kind when it was made in another way. */
 const asExplicit = (stat: string): string => stat.replace(/^[a-z]+\./, 'explicit.')
 
+/** What the base gives counts apart from the item's own line of the same words. */
+export const keyOfImplicit = (shape: string): string => `implicit ${shape}`
+
 export function adValues(
   lines: readonly Pick<AdLine, 'text' | 'kind' | 'stat'>[],
   shown: Partial<Readonly<Record<ShownBySite, number>>> & HeaderNumbers
@@ -41,14 +44,13 @@ export function adValues(
       if (resistance > 0) {
         add(ALL_RESISTANCES, resistance)
       }
-      if (kind !== 'implicit') {
-        const { shape, numbers } = readLine(line)
-        const value = numbers.reduce((sum, one) => sum + one, 0) / (numbers.length || 1)
-        add(shape, value)
-        // Of a line in two parts the site has one name, and no telling which part it is of.
-        if (stat && !text.includes('\n')) {
-          add(asExplicit(stat), value)
-        }
+      const { shape, numbers } = readLine(line)
+      const value = numbers.reduce((sum, one) => sum + one, 0) / (numbers.length || 1)
+      const isOfBase = kind === 'implicit'
+      add(isOfBase ? keyOfImplicit(shape) : shape, value)
+      // Of a line in two parts the site has one name, and no telling which part it is of.
+      if (stat && !text.includes('\n')) {
+        add(isOfBase ? stat : asExplicit(stat), value)
       }
     }
   }

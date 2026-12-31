@@ -101,7 +101,9 @@ const ADS: readonly AdjustedAd[] = [5, 5, 6, 7, 7, 8, 9, 10, 12, 15].map((amount
   currency: 'divine',
   listedAt: Date.now() - (at + 1) * 47 * 60_000,
   itemLevel: 82 - at,
-  has: { life: 80 + ((at * 7) % 23) - 6, mana: at === 3 ? null : 8 + (at % 3) }
+  has: { life: 80 + ((at * 7) % 23) - 6, mana: at === 3 ? null : 8 + (at % 3) },
+  isWhole: false,
+  more: []
 }))
 const found = (worth: Extract<CopiedWorth, { is: 'range' }>): CopiedAdjusted => ({
   found: {

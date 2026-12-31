@@ -2,13 +2,14 @@
 import { linesOfItem, SEARCHED_UNWORN, type ItemLines } from './copied-lines'
 import { ALL_RESISTANCES, resistanceIn, type ShownBySite } from './ad-values'
 import { LEAST } from './asked-groups'
-import { ARMOUR, askedOf, leastGiven, NOTHING_GIVEN } from './asked-lines'
+import { ARMOUR, leastGiven, NOTHING_GIVEN } from './asked-lines'
 import { offersLike, usesLeft } from './base-search'
 import type { CopiedWorth } from './copied-worth'
 import { onEqualFooting } from './equal-footing'
 import { gemSearch } from './gem-search'
 import { searchOfItem } from './item-value-search'
 import { isInDefences, isOnlyInDamage } from './line-worth'
+import { cannotAsk, implicitsFrom, linesFrom } from './lines-of-item'
 import { withoutRange, withSkillsOfMods } from './not-compared'
 import type { TradeQuery, TradeStatFilter } from './trade-link'
 import { readLine, type TradeStats } from './trade-stats'
@@ -34,6 +35,8 @@ export type AdjustLine = {
   readonly counted: boolean
   /** Of a line with two numbers, the site compares the middle of them. */
   readonly isMiddle?: true
+  /** The base gives it. */
+  readonly isImplicit?: true
   /** It already counts in this number. */
   readonly within?: AdjustNumber
   /** The site has no name for it, or the app did not understand it. */
@@ -57,14 +60,19 @@ export type AdjustedWorth =
   | Extract<CopiedWorth, { is: 'range' | 'none' | 'unsure' }>
   | { readonly is: 'no-price'; readonly search: TradeQuery }
 
-type Line = AdjustLine & {
+export type Line = AdjustLine & {
   readonly ids: readonly string[]
   /** The site has what is reduced as an increase below zero. */
   readonly isLess?: true
   /** What people pay for it, only to tell which line to let go first: the smallest. */
   readonly weight: number
 }
-export type Adjustable = { readonly of: ValueSearch; readonly lines: readonly Line[] }
+export type Adjustable = {
+  readonly of: ValueSearch
+  readonly lines: readonly Line[]
+  /** All it says, also what is never asked for. */
+  readonly item: ItemLines
+}
 
 /** Whether it has lines to choose from: neither what comes in piles nor what has none yet. */
 export function isAdjustable(text: string): boolean {
@@ -99,7 +107,9 @@ function byName(item: ItemLines, stats: TradeStats): ValueSearch | null {
       }
 }
 
-const nameOf = (id: string): string => id.slice(id.indexOf('.') + 1)
+/** What a base gives is never the same line as one of the item's own. */
+const nameOf = (id: string): string =>
+  id.startsWith('implicit.') ? id : id.slice(id.indexOf('.') + 1)
 
 /** The least that one search asked of a line; undefined when it did not ask for it. */
 function askedIn(query: TradeQuery, { ids, number }: Line): { min: number | null } | undefined {
@@ -132,10 +142,6 @@ const numberOf = (
   // What the piece is, before any line of it.
   weight: Infinity
 })
-
-/** A set-apart line is what somebody may want it for, and one that pays nothing goes first. */
-const SPECIAL = 100
-const WEAK = { nothing: -20, little: -10 } as const
 
 function numbersOf(item: ItemLines): readonly Line[] {
   const { shown } = LEAST.usual
@@ -181,69 +187,6 @@ function numbersOf(item: ItemLines): readonly Line[] {
   ]
 }
 
-/** Each line of the item once, with what the site would be asked of it. */
-function linesFrom(item: ItemLines, stats: TradeStats, numbers: readonly Line[]): readonly Line[] {
-  const own = item.mods.filter((line) => item.itemClass !== 'Waystones' || headerOf(line) === null)
-  const { asked, compared, unsaid } = askedOf(own, item, stats, LEAST.usual.mod)
-  const has = (number: AdjustNumber): boolean => numbers.some(({ key }) => key === number)
-  const withinOf = (line: string): AdjustNumber | undefined => {
-    const { shape } = readLine(line)
-    const damage = numbers.find(({ key }) => key === 'pdps' || key === 'dps')
-    return damage
-      ? isOnlyInDamage(shape)
-        ? damage.number
-        : undefined
-      : resistanceIn(line) > 0 && has('resistance')
-        ? 'resistance'
-        : isInDefences(shape)
-          ? numbers.find(({ key }) => key === 'ar' || key === 'ev' || key === 'es')?.number
-          : undefined
-  }
-  const known = asked.flatMap(({ filters, like, worth, weak, isSpecial }): readonly Line[] => {
-    const [first] = filters
-    const line = like?.says?.[0]
-    if (!first || line === undefined) {
-      return []
-    }
-    const { min, max } = first.value ?? {}
-    const within = withinOf(line)
-    const isPlain = first.value === undefined
-    return [
-      {
-        key: `line ${readLine(line).shape}`,
-        says: like!.says!,
-        value: isPlain ? null : Math.floor(like!.value * 100 + 1e-6) / 100,
-        min: min ?? (max === undefined ? null : -max),
-        counted: false,
-        ids: filters.map(({ id }) => id),
-        weight: worth + (weak ? WEAK[weak] : 0) + (isSpecial || like!.isFractured ? SPECIAL : 0),
-        ...(max !== undefined && { isLess: true }),
-        ...(!isPlain && readLine(line).numbers.length > 1 && { isMiddle: true }),
-        ...(within && { within })
-      }
-    ]
-  })
-  const order = own.map(withoutRange)
-  const unknown = [...unsaid, ...compared.flatMap(({ says = [] }) => says)]
-  return [
-    ...known.toSorted((a, b) => order.indexOf(a.says[0]!) - order.indexOf(b.says[0]!)),
-    ...cannotAsk(unknown, true)
-  ]
-}
-
-const cannotAsk = (says: readonly string[], isUnread = false): readonly Line[] =>
-  [...new Set(says)].map((line) => ({
-    key: `cannot ${line}`,
-    says: [line],
-    value: null,
-    min: null,
-    counted: false,
-    cannot: true,
-    ids: [],
-    weight: Infinity,
-    ...(isUnread && { isUnread: true })
-  }))
-
 /** Every line of a copied item, and the app's own search it starts from. Null when the app knows no search
  *  for it. `countedIn`: the search its value came from. */
 export async function adjustableOf(
@@ -267,32 +210,41 @@ export async function adjustableOf(
     return null
   }
   const numbers = numbersOf(item)
-  const lines = [...numbers, ...linesFrom(item, stats, numbers)]
-  const isUnworn = SEARCHED_UNWORN.includes(item.itemClass)
-  const said = new Set(lines.flatMap(({ says }) => says))
-  // What a base, an enchantment or a skill gives is on the item too, and the site is never asked for it.
+  const isOfBase = (line: string): boolean => line.endsWith(' (implicit)')
+  const own = item.mods.filter((line) => item.itemClass !== 'Waystones' || headerOf(line) === null)
+  const lines = [...numbers, ...linesFrom(own, item, stats, numbers)]
+  // Of a tablet it says which one it is, and that is asked for apart.
+  const implicits = SEARCHED_UNWORN.includes(item.itemClass)
+    ? []
+    : implicitsFrom(item, stats, numbers, missed)
+  // A sum has the words of other lines, and is none of them.
+  const said = new Set(lines.flatMap(({ number, says }) => (number ? [] : says)))
+  // What an enchantment or a skill gives is on the item too, and the site is never asked for it.
   const isNew = (line: string): boolean => !said.has(line)
   const unread = missed
-    .filter((line) => !line.includes('(rune)'))
+    .filter((line) => !line.includes('(rune)') && !(implicits.length > 0 && isOfBase(line)))
     .map(withoutRange)
     .filter(isNew)
-  const others = [...(isUnworn ? [] : item.implicits), ...item.enchants, ...item.grants]
+  const others = [...item.enchants, ...item.grants]
     .map(withoutRange)
     .filter((line) => isNew(line) && !unread.includes(line))
+  const stumbled = new Set(missed.map((line) => withoutRange(line.replace(/ \(implicit\)$/, ''))))
   const counted = countedIn ?? of.query
   return {
     of,
-    lines: [...lines, ...cannotAsk(unread, true), ...cannotAsk(others)].map((line) => {
-      if (line.cannot) {
-        // Every unique of that name has the same ones, but for those its own search stumbled on.
-        const isOfName =
-          item.rarity === 'Unique' && !missed.map(withoutRange).includes(line.says[0]!)
-        const { isUnread: _same, ...rest } = line
-        return isOfName && !of.unsaid?.includes(line.says[0]!) ? rest : line
+    item,
+    lines: [...lines, ...implicits, ...cannotAsk(unread, true), ...cannotAsk(others)].map(
+      (line) => {
+        if (line.cannot) {
+          // Every unique of that name has the same ones, but for those its own search stumbled on.
+          const isOfName = item.rarity === 'Unique' && !stumbled.has(line.says[0]!)
+          const { isUnread: _same, ...rest } = line
+          return isOfName && !of.unsaid?.includes(line.says[0]!) ? rest : line
+        }
+        const least = askedIn(counted, line)
+        return least ? { ...line, counted: true, min: least.min ?? line.min } : line
       }
-      const least = askedIn(counted, line)
-      return least ? { ...line, counted: true, min: least.min ?? line.min } : line
-    })
+    )
   }
 }
 

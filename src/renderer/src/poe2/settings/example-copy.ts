@@ -87,6 +87,9 @@ export const ads = (keys: readonly string[], less = 0): readonly AdjustedAd[] =>
     currency: 'divine',
     listedAt: Date.now() - [3, 41, 95, 260, 340, 700, 1500, 1900, 4400, 7300][at]! * MINUTE,
     itemLevel: [82, 81, 79, 84, 82, 80, 78, 83, 82, 85][at]!,
+    // The item has a line the app does not know, so none is known to be the very same.
+    isWhole: false,
+    more: [],
     has: Object.fromEntries(
       KEYS.flatMap((key, of) =>
         keys.includes(key)

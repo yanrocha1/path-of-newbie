@@ -232,6 +232,8 @@ Valem para as pessoas e para as IAs.
   - Fecha com Esc, com o mesmo atalho, no X, com um clique fora ou quando a pessoa vai para outro programa. Fechada, é destruída, e o teclado volta para o jogo. Nunca manda tecla nem clique para o jogo.
   - Copiar faz uma busca só, com todas as linhas, no lugar da busca do cartão simples. Depois, só o botão busca, na mesma fila e nos mesmos limites.
   - Todas as linhas que o site aceita começam marcadas, com o mínimo no número do item. A soma das resistências começa desmarcada, porque não é uma linha do item. Linha que não dá para buscar aparece com o motivo e nunca some.
+  - O que vem da base do item (implícito) é uma linha como as outras, buscada pelo nome próprio que o site tem para ela. Resistência da base fora da busca deixa o valor em "a partir de", porque os outros podem não ter. Buscar pela soma das resistências também conta. As linhas das runas ficam de fora, e a tela diz.
+  - "Igual ao seu" só com todas as linhas do item buscadas e lidas no anúncio, e nenhuma a mais nele (`adjusted-ads.ts`). Nos outros casos é "Igual nas linhas buscadas", e o app diz o que o anúncio tem a mais.
   - Sem nenhum igual, o app indica qual linha tentar tirar, a que menos pesa no preço. Quem tira é a pessoa.
   - Anúncio é pedido, não venda: nenhum deles é chamado de valor do item. Item melhor que todos os da lista diz "a partir de".
   - O nome de quem vende é descartado na leitura da resposta do site: não chega à tela, ao registro nem à IA.

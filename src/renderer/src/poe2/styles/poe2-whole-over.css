@@ -67,6 +67,11 @@ html[data-view='whole'] :is(body, #root) {
   overscroll-behavior: contain;
 }
 
+/* What is said where the list goes, off the line in the middle. */
+.poe2 .whole-item[data-form='whole'] .search-by-lines > .po-moment {
+  padding: var(--poe2-space-3);
+}
+
 /* The column beside the bag of the game: from the top the item, what is asked and how many there are, the
    lines, the button, and the ads with what is left. */
 .poe2.whole-view[data-form='column'] {

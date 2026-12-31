@@ -529,7 +529,8 @@ Três versões do que o Ctrl+C abre: **simples** (o cartão), **média** (uma co
 
 A completa tem duas colunas no mesmo couro do cartão: à esquerda, as linhas do item, com mínimo e máximo; à direita, o que está à venda (`glance/WholeItem.tsx`). A peça é a mesma de Ajustar a busca (`copied-item/SearchByLines.tsx`). O jogo escurece um pouco atrás, para a pessoa ver que o mouse não é dele agora.
 
-- **Cada anúncio cabe em até duas linhas** (`copied-item/AdsForSale.tsx`): preço, há quanto tempo, nível do item e só o que muda do item da pessoa. O pior vem primeiro, em vermelho; o melhor, em verde. Sem diferença, "Igual ao seu". Clicar abre todas as linhas.
+- **Cada anúncio cabe em até duas linhas** (`copied-item/AdsForSale.tsx`): preço, há quanto tempo, nível do item e só o que muda do item da pessoa. O pior vem primeiro, em vermelho; o melhor, em verde. "Igual ao seu" só quando todas as linhas do item foram buscadas e lidas e o anúncio não tem outras. Senão, "Igual nas linhas buscadas". O que o anúncio tem a mais vem depois, em "Também tem:". Clicar abre todas as linhas buscadas e as que ele tem a mais.
+- **Linha da base** diz "Da base do item", porque o item pode ter outra com as mesmas palavras. Item com runas diz no fim da lista que elas ficam de fora.
 - **Os dez cabem em 1920 sem rolar,** e pelo menos sete em 1440. `tests/poe2-room/whole-list.spec.ts`
 - **Lugar:** do outro lado do item copiado, fora de vida, mana e efeitos (`src/shared/poe2/windows/whole.ts`).
 

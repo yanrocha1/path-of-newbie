@@ -55,7 +55,15 @@ it('keeps what the person typed when another width of the window draws the card 
 
 it('has in the app the same lines, the most of each and the list of the whole search', async () => {
   const has = { life: 90 }
-  const ad = { amount: 4, currency: 'divine', listedAt: null, itemLevel: 80, has }
+  const ad = {
+    amount: 4,
+    currency: 'divine',
+    listedAt: null,
+    itemLevel: 80,
+    has,
+    isWhole: false,
+    more: []
+  }
   const found = { worth: card.worth as never, chose: [], total: 1, ads: [ad] }
   render(
     <article className="copied-item">

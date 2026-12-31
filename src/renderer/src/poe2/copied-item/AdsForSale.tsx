@@ -65,9 +65,11 @@ function Has(props: Compared & { texts: Poe2Texts; withOwn?: true }): React.JSX.
  *  left out. */
 function Differs({
   has,
+  ad: { isWhole, more },
   texts
 }: {
   has: readonly Compared[]
+  ad: AdjustedAd
   texts: Poe2Texts
 }): React.JSX.Element {
   const { t, n } = texts
@@ -83,10 +85,13 @@ function Differs({
           <Has line={line} value={value} texts={texts} />
         </span>
       ))}
-      {differs.length === 0 && unsaid === 0 ? <span>{t('adsSame')}</span> : null}
+      {differs.length === 0 && unsaid === 0 ? (
+        <span>{t(isWhole ? 'adsSame' : 'adsSameAsked')}</span>
+      ) : null}
       {unsaid > 0 ? (
         <span>{t(unsaid === 1 ? 'adsUnsaidOne' : 'adsUnsaidMany', { n: n(unsaid) })}</span>
       ) : null}
+      {more.length > 0 ? <span>{t('adsMore', { lines: more.join(', ') })}</span> : null}
     </span>
   )
 }
@@ -124,9 +129,10 @@ function Ad(props: {
                 <Has line={line} value={value} texts={texts} withOwn />
               </span>
             ))}
+            {ad.more.length > 0 ? <span>{t('adsMore', { lines: ad.more.join(', ') })}</span> : null}
           </span>
         ) : (
-          <Differs has={has} texts={texts} />
+          <Differs has={has} ad={ad} texts={texts} />
         )}
       </button>
     </li>

@@ -45,7 +45,11 @@ export type WorthAtHand = PricesAtHand & {
   readonly worthOf?: WorthOf
   readonly closerOf?: CloserOf
   readonly adjustedOf?: AdjustedOf
+  /** What the site writes, in the language of an item that was not copied in English. */
+  readonly inItsLanguage?: InItsLanguage
 }
+
+export type InItsLanguage = (lines: readonly string[]) => Promise<readonly string[]>
 
 /** One more look at what it is worth: `TradeValueDesk.closer`. */
 export type CloserOf = (
@@ -77,6 +81,7 @@ export function askingWorth(desk: {
   readonly of: WorthOf | undefined
   readonly closer: CloserOf | undefined
   readonly adjusted: AdjustedOf | undefined
+  readonly inItsLanguage?: InItsLanguage | undefined
   readonly card: () => CopiedItemCard | null
   readonly show: (card: CopiedItemCard) => void
 }) {
@@ -225,7 +230,13 @@ export function askingWorth(desk: {
         })
       if (came && 'worth' in came) {
         const worth = inItsWords(came.worth, card.wording)
-        tell(() => ({ found: { ...came, worth } }))
+        const translate = card.wording ? desk.inItsLanguage : undefined
+        const ads = translate
+          ? await Promise.all(
+              came.ads.map(async (ad) => ({ ...ad, more: await translate(ad.more) }))
+            )
+          : came.ads
+        tell(() => ({ found: { ...came, worth, ads } }))
       } else if (!came && choice === EVERY_LINE && !signal.aborted) {
         this.simply(id)
       } else {

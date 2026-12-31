@@ -105,6 +105,21 @@ const scene = (
 
 export const found = scene({ found: FOUND })
 export const foundEnglish = scene({ found: FOUND }, { language: 'en' })
+/** Some have a line that the item has not. */
+const FOUND_MORE: AdjustedFound = {
+  ...FOUND,
+  ads: FOUND.ads.map((ad, at) => ({
+    ...ad,
+    has: at < 4 ? Object.fromEntries(FOUND.chose.map(({ key, min }) => [key, min])) : ad.has,
+    more:
+      at % 3 === 1
+        ? ['+45% à resistência a dano de caos', 'Velocidade de conjuração aumentada em 16%']
+        : at === 3
+          ? ['+31 de Inteligência']
+          : []
+  }))
+}
+export const foundMore = scene({ found: FOUND_MORE })
 export const none = scene({ found: NONE })
 export const without = scene({ found: LESS })
 export const waiting = scene({ now: { is: 'looking' } })
@@ -118,6 +133,7 @@ export const empty = scene(undefined, { is: { card: null } })
 
 const column = { form: 'column' } as const
 export const columnFound = scene({ found: FOUND }, column)
+export const columnMore = scene({ found: FOUND_MORE }, column)
 export const columnEnglish = scene({ found: FOUND }, { ...column, language: 'en' })
 export const columnNone = scene({ found: NONE }, column)
 export const columnWaiting = scene({ now: { is: 'looking' } }, column)

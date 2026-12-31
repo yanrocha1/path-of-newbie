@@ -36,12 +36,19 @@ const search = {
   stats: [],
   filters: { type_filters: { filters: {} } }
 } as const
-const ad = (amount: number, has: AdjustedAd['has']): AdjustedAd => ({
+const ad = (
+  amount: number,
+  has: AdjustedAd['has'],
+  more: readonly string[] = [],
+  isWhole = false
+): AdjustedAd => ({
   amount,
   currency: 'divine',
   listedAt: Date.now() - 3 * 3_600_000,
   itemLevel: 81,
-  has
+  has,
+  isWhole,
+  more
 })
 const found = (more: Partial<AdjustedFound> = {}): AdjustedFound => ({
   worth: { is: 'none', search },
@@ -154,7 +161,7 @@ it('each ad says only what is not as in the item, the worse first, and all of it
       total: 31,
       worth: range(false),
       ads: [
-        ad(4, { life: 80, fire: 40, level: 3 }),
+        ad(4, { life: 80, fire: 40, level: 3 }, [], true),
         ad(5, { life: 95, fire: 36, level: 3 }),
         ad(6, { life: 80, fire: null, level: 3 })
       ]
@@ -177,6 +184,20 @@ it('each ad says only what is not as in the item, the worse first, and all of it
   fireEvent.click(within(other!).getByRole('button'))
   expect(other!.textContent).toContain('+3 de Nível (seu: 3)')
   expect(other!.textContent).toContain('(seu: 80)')
+})
+
+it('calls an ad the same only when all of the item was compared, and says what else the ad has', () => {
+  const same = { life: 80, fire: 40, level: 3 }
+  const chaos = '+45% de Caos'
+  open({
+    found: found({ total: 31, worth: range(false), ads: [ad(4, same), ad(5, same, [chaos])] })
+  })
+  const [part, more] = listed()
+  expect(part!.textContent).toMatch(/Igual nas linhas buscadas$/)
+  expect(more!.textContent).toMatch(/Igual nas linhas buscadasTambém tem: \+45% de Caos$/)
+  fireEvent.click(within(more!).getByRole('button'))
+  expect(more!.textContent).toContain(`Também tem: ${chaos}`)
+  expect(document.body.textContent).not.toContain('Igual ao seu')
 })
 
 it('says how many there are, and calls no asking price the value of the item', () => {

@@ -8,7 +8,7 @@ const CASES = [
 ] as const
 
 for (const [width, height, least] of CASES) {
-  for (const story of ['found', 'without', 'foundEnglish']) {
+  for (const story of ['found', 'foundMore', 'without', 'foundEnglish']) {
     test(`${story}: ${least} ads at ${width}`, async ({ browser, baseURL }) => {
       const page = await browser.newPage({ baseURL, viewport: { width, height } })
       await page.goto(`/fixtures.html?id=poe2/glance/whole:${story}&theme=dark`)
@@ -39,6 +39,7 @@ const COLUMN = [
   ['columnFound', 1440, 900, 7],
   ['columnFound', 2560, 1440, 10],
   ['columnFound', 3440, 1440, 10],
+  ['columnMore', 1920, 1080, 10],
   ['columnMany', 1920, 1080, 4],
   ['columnMany', 1440, 900, 4]
 ] as const

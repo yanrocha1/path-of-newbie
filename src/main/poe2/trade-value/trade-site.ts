@@ -188,7 +188,8 @@ function readListed(raw: unknown): readonly Listed[] | null {
             listedAt: Number.isFinite(at) ? at : null,
             ...(itemLevel && { itemLevel }),
             ...(lines.length + Object.keys(header).length > 0 && {
-              gives: adValues(lines, { ...shownBySite(one), ...header })
+              gives: adValues(lines, { ...shownBySite(one), ...header }),
+              lines: lines.map(({ text, kind, stat }) => ({ text, kind, stat }))
             })
           }
         ]

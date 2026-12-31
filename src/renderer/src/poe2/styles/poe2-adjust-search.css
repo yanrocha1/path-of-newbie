@@ -170,6 +170,11 @@
 .poe2 .search-by-lines > section:first-child li[data-cannot] label {
   cursor: default;
 }
+.poe2 .search-by-lines > section:first-child li.search-by-lines-note {
+  padding: var(--poe2-space-1) 0;
+  color: var(--poe2-muted);
+  font: var(--poe2-letter-1);
+}
 .poe2 .search-by-lines > section:first-child input[type='checkbox'] {
   flex: none;
   width: 18px;

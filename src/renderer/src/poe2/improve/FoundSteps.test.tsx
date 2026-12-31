@@ -74,4 +74,14 @@ describe('the pieces the app does not know', () => {
       [['Boots', 'Ring 2'], null]
     ])
   })
+
+  it('with Ctrl+C off, says so and turns it on right there', async () => {
+    const setOn = vi.fn(async () => ({ on: true }))
+    window.api.poe2CopiedItem = { setOn } as never
+    show(false)
+    screen.getByText('Ctrl+C num item ainda está desligado')
+    screen.getByRole('button', { name: 'Ligar' }).click()
+    await vi.waitFor(() => expect(screen.queryByRole('button', { name: 'Ligar' })).toBeNull())
+    expect(setOn).toHaveBeenCalledWith(true)
+  })
 })

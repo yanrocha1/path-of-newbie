@@ -1,6 +1,8 @@
 import type { OwnSlot } from '../../../../shared/poe2/live'
+import { useCopiedItem } from '../copied-item/copied-item-store'
 import { useText } from '../i18n/use-text'
 import { sayBare } from '../live/own-pieces-store'
+import { turnCopyOn, useCopiedKnown } from '../live/play-beside'
 import { SLOT_WORDS } from '../live/slot-words'
 import { Button } from '../system/Button'
 import { ListRow, Rows } from '../system/Rows'
@@ -8,8 +10,23 @@ import { ListRow, Rows } from '../system/Rows'
 /** Which pieces the app does not know, each with the way to say there is none. */
 export function CopyPieces({ slots }: { slots: readonly OwnSlot[] }): React.JSX.Element {
   const { t } = useText()
+  useCopiedKnown()
+  const copied = useCopiedItem(({ state }) => state)
   return (
     <>
+      {copied && !copied.on ? (
+        <div className="im-acts im-of-before" role="status">
+          <p>{t('playCopyOff')}</p>
+          <Button kind="main" onClick={turnCopyOn}>
+            {t('liveTurnOn')}
+          </Button>
+        </div>
+      ) : null}
+      {copied?.on && copied.broken ? (
+        <p className="im-old" role="status">
+          {t('setCopiedBroken')}
+        </p>
+      ) : null}
       <section className="im-look">
         <h2>{t('foundToCopy')}</h2>
         <Rows label={t('foundToCopy')}>

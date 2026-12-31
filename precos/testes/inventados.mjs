@@ -8,6 +8,7 @@ export const configCheia = (muda = {}) => ({
   contato: 'contato@projeto-inventado.org',
   regrasConferidasEm: '2030-01-01',
   liga: 'Liga Inventada',
+  horasEntreColetas: 0.5,
   fonte: {
     nome: 'Fonte Inventada',
     pagina: 'https://fonte.invalid',
@@ -34,6 +35,7 @@ export const configCheia = (muda = {}) => ({
     maiorValor: 1000000,
     vezesQueUmPrecoPodeMudar: 5,
     leiturasParaAceitarMudanca: 6,
+    horasEntreComparacoes: 12,
     parteInvalidaAceita: 0.1,
     parteQuePodeSumir: 0.4,
     parteQuePodeMudarDeUmaVez: 0.2

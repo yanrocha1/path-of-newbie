@@ -134,7 +134,7 @@ let looked: {
   end: () => void
 }[]
 const none = async (): Promise<null> => null
-const UNUSED = { linesOf: none, adjusted: none, askedByAi: none, paidFor: none }
+const UNUSED = { linesOf: none, forSaleOf: none, adjusted: none, askedByAi: none, paidFor: none }
 const start = ({ isTest = false, withValues = true } = {}): void => {
   // The app of before is closed: left on, it would take the copies and answers of this one.
   tellBuild(null)

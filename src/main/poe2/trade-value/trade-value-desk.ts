@@ -19,6 +19,8 @@ import {
 } from '../../../shared/poe2/trade'
 import { createAdjustedValue } from './adjusted-value'
 import { createCurveBeside, withGuess } from './curve-beside'
+import { closerSaid } from './closer-said'
+import { createFoundBefore } from './found-before'
 import { createKeptWorth } from './kept-worth'
 import {
   AFTER_FAILURE_MS,
@@ -50,6 +52,7 @@ export function createTradeValueDesk(
   const { keep, known, retold } = createKeptWorth<CopiedWorth>(now)
   const curve = createCurveBeside(outside.curve, outside.inExalted)
   const answerTo = createTradeAnswers(turns, curve.seen)
+  const { of: answerOf, note } = createFoundBefore(now)
   /** The first answer, when another copy came before the second search. */
   let half: { readonly key: string; readonly first: Answer; readonly until: number } | null = null
   /** How many copies are being looked for, or waiting for their turn. */
@@ -136,9 +139,15 @@ export function createTradeValueDesk(
   /** The value held by the curve, which is also what is told of the same item later. */
   const heldWorth = async (
     text: string,
-    ...[of, ...answers]: Parameters<typeof worthOf>
-  ): Promise<CopiedWorth> =>
-    retold(keyOf(of), await curve.held(text, worthOf(of, ...answers), [answers[0], answers[2]]))
+    ...[of, ...came]: Parameters<typeof worthOf>
+  ): Promise<CopiedWorth> => {
+    const [first, next, second] = came
+    note(of.query, first)
+    if (next && second) {
+      note(next.query, second)
+    }
+    return retold(keyOf(of), await curve.held(text, worthOf(of, ...came), [first, second]))
+  }
 
   /** The second search of an item that already has its answer. Null when there is nothing more to ask. */
   function closerOf(
@@ -283,20 +292,9 @@ export function createTradeValueDesk(
       const second = await turns.inTurn('copied', async () =>
         signal.aborted ? null : ask(text, next.of, signal, () => undefined)
       )
-      switch (second?.is) {
-        case undefined:
-          return null
-        case 'range':
-        case 'none':
-          return next.both(second)
-        case 'wait':
-        case 'stopped':
-          return { is: 'wait', until: second.until }
-        default:
-          return { is: 'failed' }
-      }
+      return closerSaid(second, next.both)
     },
-    ...createAdjustedValue({ outside, turns, refused, about }),
+    ...createAdjustedValue({ outside, turns, refused, about, answerOf }),
     /** The same for an item the person asks the AI about, through the AI's own turns and quota. What was
      *  just looked for is not asked again. */
     async askedByAi(text: string, isCloser: boolean, by: Asking): Promise<CopiedWorth | null> {

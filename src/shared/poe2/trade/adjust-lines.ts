@@ -263,19 +263,6 @@ export function leastWith(value: number, slack: Slack): number {
   return Math.ceil(least * digits - 1e-6) / digits
 }
 
-/** All the site takes, each with at least what the item has. Only the sum of the resistances begins out: it is no
- *  line of the item, and it would still hold a resistance the person let go. */
-export const everyLine = <One extends AdjustLine>(lines: readonly One[]): readonly One[] =>
-  lines.map((line) =>
-    line.cannot
-      ? line
-      : {
-          ...line,
-          counted: line.number !== 'resistance' && (line.value === null || line.value > 0),
-          min: line.value === null ? null : leastWith(line.value, 0)
-        }
-  )
-
 /** Marked as the person chose them last. */
 export const asChosen = (
   lines: readonly AdjustLine[],

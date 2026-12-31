@@ -3,11 +3,11 @@
 import type {
   AdjustedFound,
   CopiedItemCard,
-  CopiedResult
+  CopiedResult,
+  ForSale
 } from '../../../../shared/poe2/copied-item'
 import {
   CURRENT_TRADE_LEAGUE,
-  everyLine,
   leastWith,
   type AdjustedAd,
   type AdjustLine
@@ -56,16 +56,14 @@ const LINES = [
   )
 ]
 export const linesIn = (language: 'pt' | 'en'): readonly AdjustLine[] =>
-  everyLine(
-    LINES.map(({ key, says, value, more }) => ({
-      key,
-      says: says.pt ? [says[language]] : [],
-      value,
-      min: value,
-      counted: false,
-      ...more
-    }))
-  )
+  LINES.map(({ key, says, value, more }) => ({
+    key,
+    says: says.pt ? [says[language]] : [],
+    value,
+    min: value,
+    counted: KEYS.includes(key),
+    ...more
+  }))
 
 const HAS = [
   [93, 38, 34, 15, 27, 12],
@@ -115,7 +113,7 @@ export const search = {
   stats: [],
   filters: { type_filters: { filters: {} } }
 } as const
-const asked = (low: number, high: number) =>
+export const asked = (low: number, high: number) =>
   ({
     is: 'range',
     low,
@@ -137,8 +135,8 @@ export const choseOf = (keys: readonly string[], slack: 0 | 10 | 20 = 0): Adjust
     .filter(({ key }) => keys.includes(key))
     .map(({ key, says, value }) => ({ key, says, min: value && leastWith(value, slack) }))
 
-export const FOUND: AdjustedFound = {
-  worth: range(4, 5),
+/** Of the search the value came from. */
+export const FOUND: ForSale = {
   chose: choseOf(KEYS),
   total: 23,
   ads: ads(KEYS)
@@ -177,6 +175,9 @@ const BETTER: CopiedResult = {
   search: null
 }
 
+/** What it is worth is the same in every version. */
+const WORTH = asked(4, 5)
+
 /** Of who has the simple version: what it is worth and whether it serves. */
 export const SIMPLE_CARD: CopiedItemCard = {
   id: 'example-simple',
@@ -184,7 +185,7 @@ export const SIMPLE_CARD: CopiedItemCard = {
   text: TEXT,
   missed: [],
   result: BETTER,
-  worth: asked(4, 5)
+  worth: WORTH
 }
 
 export const SEARCHED_CARD: CopiedItemCard = {
@@ -193,5 +194,7 @@ export const SEARCHED_CARD: CopiedItemCard = {
   text: TEXT,
   missed: [],
   result: BETTER,
-  whole: true
+  whole: true,
+  worth: WORTH,
+  forSale: FOUND
 }

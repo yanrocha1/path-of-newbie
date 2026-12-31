@@ -18,13 +18,7 @@ const UNSOUGHT = { off: 'panelValueOff', untold: 'panelValueUntold' } as const
 
 /** Never "no value": who is new would take it for an item that is worth nothing. */
 const whyNoValue = ({ last, unsought }: PanelView): TextKey =>
-  unsought
-    ? UNSOUGHT[unsought]
-    : last?.card.whole
-      ? 'panelOnlyWhole'
-      : last?.card.asksWorth
-        ? 'worthLooking'
-        : 'panelNoValue'
+  unsought ? UNSOUGHT[unsought] : last?.card.asksWorth ? 'worthLooking' : 'panelNoValue'
 
 function LastItem({ view, texts }: { view: PanelView; texts: Poe2Texts }): React.JSX.Element {
   const { t } = texts
@@ -35,7 +29,7 @@ function LastItem({ view, texts }: { view: PanelView; texts: Poe2Texts }): React
   const { card, at } = last
   const { base } = card.head.said ?? card.head
   const hasValue = Boolean(card.price || card.worth)
-  const under = view.isAdjusted && !card.whole ? t('panelNotAdjusted') : base
+  const under = view.isAdjusted ? t('panelNotAdjusted') : base
   return (
     <>
       <header>

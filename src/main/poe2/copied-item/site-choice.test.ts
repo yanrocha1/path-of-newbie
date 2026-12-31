@@ -113,6 +113,7 @@ async function open(saved?: string | null): Promise<void> {
           : null
       },
       linesOf: async () => [],
+      forSaleOf: async () => null,
       forgetSeen: async () => {},
       askedByAi: async () => null,
       paidFor: async () => null

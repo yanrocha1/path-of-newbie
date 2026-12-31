@@ -2,11 +2,12 @@ import { useEffect, useRef, useState } from 'react'
 import type { AdjustLine } from '../../../../shared/poe2/trade'
 import type { GlanceAct } from '../../../../shared/poe2/windows/glance'
 import type { WholeView as Whole } from '../../../../shared/poe2/windows/whole'
-import { rowsOf } from '../copied-item/by-lines'
+import { rowsOf, type Row } from '../copied-item/by-lines'
 import { Drawing, isLongName } from '../copied-item/CopiedItem'
 import { sayGesture } from '../copied-item/kept-words'
 import { SearchByLines } from '../copied-item/SearchByLines'
 import type { Poe2Texts } from '../i18n/texts'
+import { ValueLines } from '../prices/ValueLines'
 import { IconButton } from '../system/Button'
 import { Engraving } from '../system/Engraving'
 
@@ -23,14 +24,15 @@ function Lines(props: {
 }): React.JSX.Element {
   const { of, lines, texts, act } = props
   const { card, unsought } = of
-  // What the person marks stays, whatever comes after of the item.
-  const [rows, setRows] = useState(() => rowsOf(lines, texts))
+  // Until the person marks something, they are the ones the value came from; then theirs stay.
+  const [mine, setMine] = useState<readonly Row[] | null>(null)
+  const rows = mine ?? rowsOf(lines, texts)
   return (
     <SearchByLines
       card={card}
       texts={texts}
       rows={rows}
-      onRows={setRows}
+      onRows={setMine}
       compact={of.form === 'column'}
       unsought={unsought && texts.t(UNSOUGHT[unsought])}
       onSearch={(choice) => act({ name: 'whole-search', id: card.id, choice })}
@@ -159,6 +161,11 @@ export function WholeItem(props: { whole: Whole; texts: Poe2Texts; act: Act }): 
           onClick={() => act({ name: 'hide' })}
         />
       </header>
+      {card && (card.price || card.worth) && card.worth?.is !== 'bound' ? (
+        <div className="whole-value">
+          <ValueLines card={card} texts={texts} withoutCount={card.forSale != null} />
+        </div>
+      ) : null}
       <Inside of={whole} texts={texts} act={act} />
     </section>
   )

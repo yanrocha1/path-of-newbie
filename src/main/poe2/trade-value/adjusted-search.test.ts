@@ -1,11 +1,10 @@
 import { readdirSync, readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import type { AdjustedFound, CopiedAdjusting } from '../../../shared/poe2/copied-item'
+import type { AdjustedFound, CopiedAdjusting, ForSale } from '../../../shared/poe2/copied-item'
 import { UNWORN_ITEMS } from '../../../shared/poe2/copied-item/any-item.test-support'
 import { TABLETS } from '../../../shared/poe2/copied-item/tablets.test-support'
 import {
-  EVERY_LINE,
   isAdjustable,
   readBaseFacts,
   readTradeStats,
@@ -145,10 +144,17 @@ const open = () =>
     } as never
   })
 type Desk = ReturnType<typeof open>
+/** Each with what the item has; the sum of the resistances is none of them. */
+const EVERY_LINE = Symbol('every line of the item')
+const everyLine = async (desk: Desk, text: string, missed?: readonly string[]) =>
+  ((await desk.linesOf(text, missed)) ?? [])
+    .filter(({ cannot, number, value }) => !cannot && number !== 'resistance' && value !== 0)
+    .map(({ key, value }): AdjustChoice => ({ key, min: value }))
 const press = async (desk: Desk, text: string, choice: unknown, missed?: readonly string[]) => {
   const said: CopiedAdjusting[] = []
   const { signal } = new AbortController()
-  const came = await desk.adjusted(text, choice, signal, (now) => said.push(now), missed)
+  const wanted = choice === EVERY_LINE ? await everyLine(desk, text, missed) : choice
+  const came = await desk.adjusted(text, wanted, signal, (now) => said.push(now), missed)
   return { came, said }
 }
 const copy = async (desk: Desk, text: string): Promise<CopiedWorth | undefined> => {
@@ -295,6 +301,26 @@ describe('what an ad is beside the whole item', () => {
       [true, []],
       [false, []]
     ])
+  })
+})
+
+describe('what is for sale in the search of the value', () => {
+  it('is what that search already found, and says what an ad came without', async () => {
+    const own = OWN.slice(0, 3)
+    site.replies.fetch = read(selling(own), selling(own.slice(1)))
+    const desk = open()
+    const worth = await copy(desk, RING)
+    const asked = site.asked.length
+    const came = (await desk.forSaleOf(RING, worth)) as ForSale
+    expect(site.asked).toHaveLength(asked)
+    expect(came.chose.map(({ key }) => key)).toContain('line # to maximum life')
+    expect(came.ads.map(({ lacks = [] }) => lacks)).toEqual([[], ['line # to maximum life']])
+    expect(came).not.toHaveProperty('worth')
+  })
+
+  it('is not known without that search, nor of what has no lines', async () => {
+    expect(await open().forSaleOf(RING, undefined)).toBeNull()
+    expect(await open().forSaleOf(UNWORN_ITEMS.currency.en, undefined)).toBe('no-lines')
   })
 })
 

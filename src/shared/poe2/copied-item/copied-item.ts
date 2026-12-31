@@ -240,6 +240,9 @@ export type AdjustedFound = {
   readonly tryWithout?: string
 }
 
+/** What the search of the app's own value found. */
+export type ForSale = Omit<AdjustedFound, 'worth'>
+
 /** The search made again with the lines the person chose. `worth` of the card stays the app's own. */
 export type CopiedAdjusted = {
   /** Until it ends, or why nothing came. */
@@ -271,7 +274,9 @@ export type CopiedItemCard = {
   readonly closer?: CopiedCloser
   /** Only in the app's own window and in the whole search. */
   readonly adjusted?: CopiedAdjusted
-  /** The person wants the whole search for what they copy: the app looks for no value of its own. */
+  /** Only for the whole search. Null when what the value came from is not known any more. */
+  readonly forSale?: ForSale | null
+  /** What they copy opens the whole search. Its value is the one of the simple card. */
   readonly whole?: true
   readonly kept?: CopiedKept
   /** The person never copied an item twice yet: one line teaches it. */

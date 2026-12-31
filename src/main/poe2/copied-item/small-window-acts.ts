@@ -16,9 +16,9 @@ export function followSmallWindows(
     // The lines are of the item, and the site is asked nothing for them.
     linesOf: async (card) => {
       const known = values()
-      return known && linesToAdjust(card, known, true)
+      return known && linesToAdjust(card, known)
     },
-    begin: desk.wholeOf,
+    opened: desk.wholeOf,
     search: (id, choice) => void desk.adjust(id, choice)
   })
   // They only say what was pressed; the app's own window writes and opens.

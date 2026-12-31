@@ -1,7 +1,7 @@
 // The search made again with the lines the person chose. It starts from the app's own search of the item, so
 // what it is and its state stay the same, and only what is asked of it changes.
 import { resistanceIn } from './ad-values'
-import { everyLine, type Adjustable, type AdjustChoice, type AdjustChosen } from './adjust-lines'
+import type { Adjustable, AdjustChosen } from './adjust-lines'
 import type { LikePart } from './likeness'
 import type { TradeStatGroup } from './trade-link'
 import { USES_LEFT } from './unsure-filters'
@@ -13,12 +13,6 @@ const MOST = 1_000_000
 const isOfItself = ({ type, filters }: TradeStatGroup): boolean =>
   type === 'and' || filters.some(({ id }) => id === USES_LEFT)
 
-/** All of them, for the first search of the whole one. No screen can say it. */
-export const EVERY_LINE = Symbol('every line of the item')
-
-const choiceOfAll = ({ lines }: Adjustable): readonly AdjustChoice[] =>
-  everyLine(lines).flatMap(({ key, min, counted }) => (counted ? [{ key, min }] : []))
-
 const isAmount = (value: unknown): value is number =>
   typeof value === 'number' && Number.isFinite(value) && value > 0 && value <= MOST
 
@@ -26,12 +20,11 @@ const isAmount = (value: unknown): value is number =>
  *  for nothing. */
 export function chosenOf(of: Adjustable, said: unknown): readonly AdjustChosen[] | null {
   const { lines } = of
-  const raw = said === EVERY_LINE ? choiceOfAll(of) : said
-  if (!Array.isArray(raw) || raw.length === 0 || raw.length > lines.length) {
+  if (!Array.isArray(said) || said.length === 0 || said.length > lines.length) {
     return null
   }
   const wanted = new Map<unknown, { min?: unknown; max?: unknown }>(
-    raw.map((one) => [one?.key, one ?? {}])
+    said.map((one) => [one?.key, one ?? {}])
   )
   const chosen = lines
     .filter(({ key, cannot }) => wanted.has(key) && !cannot)
@@ -53,7 +46,7 @@ export function chosenOf(of: Adjustable, said: unknown): readonly AdjustChosen[]
       (min === null || isAmount(min)) &&
       (max === undefined || (isAmount(max) && (min === null || max >= min)))
   )
-  return isWhole && chosen.length === raw.length && wanted.size === raw.length ? chosen : null
+  return isWhole && chosen.length === said.length && wanted.size === said.length ? chosen : null
 }
 
 /** Its words and the site's names of it, as an ad has them. */

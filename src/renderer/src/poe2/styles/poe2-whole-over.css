@@ -20,6 +20,12 @@ html[data-view='whole'] :is(body, #root) {
   color: var(--poe2-muted);
   font: var(--poe2-letter-3);
 }
+/* The same as in the simple card, whatever is searched below. */
+.poe2 .whole-item > .whole-value {
+  flex: none;
+  padding: 0 var(--poe2-space-3) var(--poe2-space-2);
+  font: var(--poe2-letter-2);
+}
 /* Two columns, each with its own scroll: what counts, and what is for sale. */
 .poe2 .whole-item > .search-by-lines {
   display: grid;

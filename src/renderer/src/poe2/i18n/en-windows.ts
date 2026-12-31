@@ -132,7 +132,6 @@ export const enWindows: Record<keyof typeof ptWindows, string> = {
   wholeOff: 'The search on the site is off in Settings.',
   wholeUntold: 'Open the app to read the price notice. After that, the search works here.',
   wholeCloses: 'Close (Esc or {keys})',
-  panelOnlyWhole: 'The price is in the item search.',
 
   panelOn: 'Panel over the game',
   panelOnText:

@@ -10,7 +10,7 @@ import { Over } from '../glance/OverView'
 import { WholeItem } from '../glance/WholeItem'
 import { useText } from '../i18n/use-text'
 import { usePoe2Preferences } from '../preferences/preferences-store'
-import { FOUND, linesIn, SEARCHED_CARD, SIMPLE_CARD } from './example-copy'
+import { linesIn, SEARCHED_CARD, SIMPLE_CARD } from './example-copy'
 import { cursorIn, GameScene } from './GameScene'
 
 const GAME = { x: 0, y: 0, width: 1920, height: 1080 }
@@ -28,8 +28,9 @@ function Version({ opens }: { opens: CopyOpens }): React.JSX.Element {
             form: opens,
             at: opens === 'column' ? placeColumn(GAME) : placeWhole(CURSOR, GAME),
             shortcut: '',
-            card: { ...SEARCHED_CARD, adjusted: { found: FOUND } },
-            lines: linesIn(language),
+            card: SEARCHED_CARD,
+            // With one the app does not know, the value would only be from there up.
+            lines: linesIn(language).filter(({ cannot }) => !cannot),
             unsought: null
           },
     [opens, language]

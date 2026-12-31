@@ -129,7 +129,6 @@ export const ptWindows = {
   wholeOff: 'A busca no site está desligada em Ajustes.',
   wholeUntold: 'Abra o app para ler o aviso do preço. Depois disso, a busca funciona aqui.',
   wholeCloses: 'Fechar (Esc ou {keys})',
-  panelOnlyWhole: 'O preço está na busca do item.',
 
   panelOn: 'Painel por cima do jogo',
   panelOnText:

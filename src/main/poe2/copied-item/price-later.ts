@@ -12,9 +12,8 @@ export function withPriceLater(
   desk: {
     readonly card: () => CopiedItemCard | null
     readonly show: (card: CopiedItemCard) => void
-    readonly worth: Pick<ReturnType<typeof askingWorth>, 'ask' | 'begin' | 'stop'>
-  },
-  isUnsought = false
+    readonly worth: Pick<ReturnType<typeof askingWorth>, 'ask' | 'stop'>
+  }
 ): {
   readonly next: CopiedItemCard
   /** Once the card is on the screen. */
@@ -22,9 +21,7 @@ export function withPriceLater(
 } {
   const first = fresh()
   const ask = (card: CopiedItemCard): void => {
-    if (card.whole) {
-      desk.worth.begin(card, isUnsought)
-    } else if (isFromGame && (!card.about || card.asksWorth)) {
+    if (isFromGame && (!card.about || card.asksWorth)) {
       desk.worth.ask(card)
     } else {
       desk.worth.stop()
@@ -36,8 +33,6 @@ export function withPriceLater(
     return { next: first, later: () => ask(first) }
   }
   const { price: _old, asksWorth: _asks, worth: _said, ...next } = first
-  // The whole search was asked for by the person: no price in the file changes that.
-  const { whole } = first
   const now = (): CopiedItemCard | null => {
     const card = desk.card()
     return card?.id === first.id ? card : null
@@ -49,17 +44,16 @@ export function withPriceLater(
     if (!card) {
       return
     }
-    const { price, worth, ...read } = fresh()
-    const asksWorth = !whole && (read.asksWorth || read.whole)
+    const { price, asksWorth, worth } = fresh()
     // The person may have allowed the site meanwhile, and then its answer is on its way.
     const told = {
       ...card,
       ...(price && { price }),
-      ...(asksWorth && { asksWorth: true as const }),
-      ...(worth && !whole && !card.worth && { worth })
+      ...(asksWorth && { asksWorth }),
+      ...(worth && !card.worth && { worth })
     }
     desk.show(told)
-    if (!whole && !card.asksWorth) {
+    if (!card.asksWorth) {
       ask(told)
     }
     await done
@@ -72,11 +66,7 @@ export function withPriceLater(
   return {
     next,
     later: () => {
-      if (whole) {
-        ask(first)
-      } else {
-        desk.worth.stop()
-      }
+      desk.worth.stop()
       sayWhenRead(coming).catch((error: unknown) =>
         console.error('[poe2] the price was not said', error)
       )

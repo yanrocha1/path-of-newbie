@@ -18,8 +18,8 @@ import { savedWindows, saveWindows } from './windows-store'
 export type WholeDoor = {
   readonly card: () => CopiedItemCard | null
   readonly linesOf: (card: CopiedItemCard) => Promise<readonly AdjustLine[] | null>
-  /** The first search of it, with all the lines; none when it already had one. */
-  readonly begin: (id: string) => void
+  /** It shows what the value came from. The site is asked nothing. */
+  readonly opened: (id: string) => void
   readonly search: (id: string, choice: unknown) => void
 }
 
@@ -41,8 +41,12 @@ export function wholeSearch(outside: {
   readonly changed: () => void
 }) {
   let door: WholeDoor | null = null
-  /** The lines of the item that is there. */
-  let read: { readonly id: string; readonly lines: WholeView['lines'] } | null = null
+  /** The lines of the item that is there, marked by the search its value came from. */
+  let read: {
+    readonly id: string
+    readonly search: string | undefined
+    readonly lines: WholeView['lines']
+  } | null = null
 
   const unsought = (): WholeView['unsought'] => panelSources.now().unsought()
   const shown = (): CopiedItemCard | null => door?.card() ?? null
@@ -95,14 +99,17 @@ export function wholeSearch(outside: {
     }
   }
 
-  /** Once for each item: what the person marks stays while it does. */
+  /** Again when the value came from another search. What the person marked stays: the page keeps it. */
   function readLines(): void {
     const card = shown()
-    if (!card || !door || read?.id === card.id) {
+    const search =
+      card?.worth && 'search' in card.worth ? JSON.stringify(card.worth.search) : undefined
+    const isRead = read?.id === card?.id && (search === undefined || read?.search === search)
+    if (!card || !door || isRead) {
       return
     }
     const { id } = card
-    read = { id, lines: 'reading' }
+    const mine = (read = { id, search, lines: read?.id === id ? read.lines : 'reading' })
     door
       .linesOf(card)
       .catch((error: unknown) => {
@@ -110,8 +117,8 @@ export function wholeSearch(outside: {
         return null
       })
       .then((lines) => {
-        if (read?.id === id) {
-          read = { id, lines: lines ?? 'none' }
+        if (read === mine) {
+          read = { id, search, lines: lines ?? 'none' }
           window.tell()
         }
       })
@@ -146,8 +153,8 @@ export function wholeSearch(outside: {
       }
       await tryOpen()
       const card = shown()
-      if (window.isOpen() && card && unsought() === null) {
-        door?.begin(card.id)
+      if (window.isOpen() && card) {
+        door?.opened(card.id)
       }
     },
     /** The item copied last, each time more is known of it. */

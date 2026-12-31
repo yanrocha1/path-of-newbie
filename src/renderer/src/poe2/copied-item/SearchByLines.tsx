@@ -9,7 +9,16 @@ import { Field } from '../system/Field'
 import { Moment } from '../system/Rows'
 import { AdsForSale } from './AdsForSale'
 import { aboutLine, nameOfLine } from './adjust-words'
-import { choiceOf, sayNow, sayWrong, slacksOf, withSlack, wrongIn, type Row } from './by-lines'
+import {
+  choiceOf,
+  nowOf,
+  sayNow,
+  sayWrong,
+  slacksOf,
+  withSlack,
+  wrongIn,
+  type Row
+} from './by-lines'
 import { sayWorth } from '../prices/price-words'
 
 /** Ticks each second, only until then. */
@@ -117,6 +126,10 @@ function LineToAdjust(props: {
   )
 }
 
+/** Not while it is on its way. */
+const isListLost = ({ forSale, worth, asksWorth }: CopiedItemCard): boolean =>
+  forSale === null || (!worth && !asksWorth)
+
 /** The lines of the item, for the person to say which count and how much of each, and what the search found.
  *  The same in the app and over the game. Only the press on the button searches. */
 export function SearchByLines(props: {
@@ -145,7 +158,10 @@ export function SearchByLines(props: {
     compact = false
   } = props
   const { t } = texts
-  const { now, found } = card.adjusted ?? {}
+  const isOver = footIn === undefined
+  const mine = card.adjusted?.found
+  const now = card.adjusted?.now ?? (isOver && !mine ? nowOf(card) : undefined)
+  const found = mine ?? (isOver ? card.forSale : null)
   const left = useLeft(now && 'until' in now ? now.until : null)
   const [picked, setPicked] = useState<Slack | null>(null)
   const slacks = slacksOf(rows, texts)
@@ -157,16 +173,17 @@ export function SearchByLines(props: {
   const isShut = isBusy || isHeld || wrong !== null || Boolean(unsought)
   const told = sayNow(now, left, texts)
   // In the app the value is at the top of the card, out of sight from here.
-  const done = footIn !== undefined && found?.worth.is === 'range'
+  const done = !isOver && mine?.worth.is === 'range'
   const said =
     unsought ??
     (isBusy || isHeld
       ? told
       : (wrong ??
         told ??
-        (done ? t('adjustDone', { value: sayWorth(found.worth, texts).value }) : null)))
+        (done ? t('adjustDone', { value: sayWorth(mine.worth, texts).value }) : null)))
   // Over the game its place is where the list goes, while there is none.
-  const beside = footIn === undefined && !found ? (unsought ?? told) : null
+  const beside =
+    isOver && !found ? (unsought ?? told ?? (isListLost(card) ? t('adsPress') : null)) : null
 
   const foot = (
     <div className="copied-adjust-foot">
@@ -232,7 +249,7 @@ export function SearchByLines(props: {
             <li className="search-by-lines-note">{t('adjustRunes')}</li>
           ) : null}
         </ul>
-        {footIn === undefined ? foot : footIn && createPortal(foot, footIn)}
+        {isOver ? foot : footIn && createPortal(foot, footIn)}
       </section>
       {found ? (
         <AdsForSale

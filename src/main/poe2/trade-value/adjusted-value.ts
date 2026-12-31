@@ -1,4 +1,8 @@
-import type { AdjustedFound, CopiedAdjusting } from '../../../shared/poe2/copied-item/copied-item'
+import type {
+  AdjustedFound,
+  CopiedAdjusting,
+  ForSale
+} from '../../../shared/poe2/copied-item/copied-item'
 import {
   adjustableOf,
   adjustedSearch,
@@ -16,6 +20,7 @@ import {
   type AdjustedWorth,
   type AdjustLine,
   type Answer,
+  type CopiedWorth,
   type TradeQuery,
   type ValueSearch
 } from '../../../shared/poe2/trade'
@@ -34,8 +39,10 @@ export function createAdjustedValue(desk: {
   /** The filters the site does not take: read here, and never added to. */
   readonly refused: ReadonlySet<string>
   readonly about: () => Parameters<typeof rangeFound>[3]
+  /** What a search of the app's own value brought, a short while ago. */
+  readonly answerOf: (query: TradeQuery) => Answer | null
 }) {
-  const { outside, turns, refused, about } = desk
+  const { outside, turns, refused, about, answerOf } = desk
   const { now, wait } = turns
   /** What the site said, and nothing of the item: another one may make the same search. */
   const { keep, known } = createKeptWorth<Answer | 'failed'>(now)
@@ -84,6 +91,38 @@ export function createAdjustedValue(desk: {
     ): Promise<readonly AdjustLine[] | null> {
       const adjustable = await adjustableOf(text, outside, missed, countedIn)
       return adjustable && shownLines(adjustable)
+    },
+    /** What is for sale in the search the app's value came from. The site is asked nothing: null when that is
+     *  not known any more. */
+    async forSaleOf(
+      text: string,
+      worth: CopiedWorth | undefined,
+      missed?: readonly string[]
+    ): Promise<ForSale | 'no-lines' | null> {
+      const own = await adjustableOf(text, outside, missed)
+      if (!own) {
+        return 'no-lines'
+      }
+      const told = worth && 'search' in worth ? worth.search : null
+      const query = [told, withoutRefused(own.of, refused)?.query].find(
+        (one) => one && answerOf(one)
+      )
+      const answer = query && answerOf(query)
+      const adjustable = answer && (await adjustableOf(text, outside, missed, query))
+      if (!adjustable) {
+        return null
+      }
+      const { total, listed } = answer
+      const counted = adjustable.lines.filter((line) => line.counted && !line.cannot)
+      const chose = chosenOf(adjustable, counted) ?? []
+      const tryWithout = total === 0 ? firstToLetGo(adjustable, chose) : null
+      return {
+        chose,
+        total,
+        // That search asks for some of its lines, and not always for all of them.
+        ads: adsFound(adjustable, chose, listed, outside.inExalted, true),
+        ...(tryWithout !== null && { tryWithout })
+      }
     },
     /** One search and one reading with the lines the person chose, for each press. The same choice again is
      *  answered by what was kept. `say`: why it waits. Null when given up, or when the choice is not of it. */

@@ -1,4 +1,4 @@
-import type { CopiedAdjusting } from '../../../../shared/poe2/copied-item'
+import type { CopiedAdjusting, CopiedItemCard } from '../../../../shared/poe2/copied-item'
 import {
   leastWith,
   SLACKS,
@@ -87,6 +87,25 @@ export const slacksOf = (rows: readonly Row[], texts: Poe2Texts): readonly Slack
           ({ line, least }) => readNumber(least, texts) === leastWith(line.value!, slack)
         )
       )
+}
+
+/** The same of the search of the app's own value; undefined once it answered. */
+export function nowOf({ worth, asksWorth }: CopiedItemCard): CopiedAdjusting | undefined {
+  switch (worth?.is) {
+    case undefined:
+      return asksWorth ? { is: 'looking' } : undefined
+    case 'looking':
+    case 'queued':
+      return { is: 'looking' }
+    case 'wait':
+    case 'stopped':
+      return { is: worth.is, until: worth.until }
+    case 'failed':
+    case 'league':
+      return { is: worth.is }
+    default:
+      return undefined
+  }
 }
 
 /** How the search goes, or why it was not made and how long is left. */

@@ -1,6 +1,6 @@
 import { useState } from 'react'
-import type { AdjustedFound } from '../../../../shared/poe2/copied-item'
-import type { AdjustedAd, AdjustLine } from '../../../../shared/poe2/trade'
+import type { ForSale } from '../../../../shared/poe2/copied-item'
+import type { AdjustedAd, AdjustedWorth, AdjustLine } from '../../../../shared/poe2/trade'
 import type { Poe2Texts } from '../i18n/texts'
 import { useEachMinute } from '../last-values/use-each-minute'
 import { sayAge } from '../last-values/value-age'
@@ -65,10 +65,12 @@ function Has(props: Compared & { texts: Poe2Texts; withOwn?: true }): React.JSX.
  *  left out. */
 function Differs({
   has,
+  lacks,
   ad: { isWhole, more },
   texts
 }: {
   has: readonly Compared[]
+  lacks: string | null
   ad: AdjustedAd
   texts: Poe2Texts
 }): React.JSX.Element {
@@ -80,12 +82,13 @@ function Differs({
   const unsaid = has.length - said.length
   return (
     <span className="ad-differs">
+      {lacks ? <span>{lacks}</span> : null}
       {differs.map(({ line, value }) => (
         <span key={line.key}>
           <Has line={line} value={value} texts={texts} />
         </span>
       ))}
-      {differs.length === 0 && unsaid === 0 ? (
+      {differs.length === 0 && unsaid === 0 && !lacks ? (
         <span>{t(isWhole ? 'adsSame' : 'adsSameAsked')}</span>
       ) : null}
       {unsaid > 0 ? (
@@ -110,6 +113,11 @@ function Ad(props: {
   const has = lines
     .filter(({ key }) => Object.hasOwn(ad.has, key))
     .map((line): Compared => ({ line, value: ad.has[line.key] ?? null }))
+  const without = lines.filter(({ key }) => ad.lacks?.includes(key))
+  const lacks =
+    without.length > 0
+      ? t('adsLacks', { lines: without.map((line) => nameOfLine(line, texts)).join(', ') })
+      : null
   return (
     <li>
       <button type="button" aria-expanded={isOpen} onClick={onPress}>
@@ -124,6 +132,7 @@ function Ad(props: {
         </span>
         {isOpen ? (
           <span className="ad-has">
+            {lacks ? <span>{lacks}</span> : null}
             {has.map(({ line, value }) => (
               <span key={line.key}>
                 <Has line={line} value={value} texts={texts} withOwn />
@@ -132,7 +141,7 @@ function Ad(props: {
             {ad.more.length > 0 ? <span>{t('adsMore', { lines: ad.more.join(', ') })}</span> : null}
           </span>
         ) : (
-          <Differs has={has} ad={ad} texts={texts} />
+          <Differs has={has} lacks={lacks} ad={ad} texts={texts} />
         )}
       </button>
     </li>
@@ -143,17 +152,21 @@ const nameOfAd = (at: number, { amount, currency, listedAt }: AdjustedAd): strin
   [at, amount, currency, listedAt].join(' ')
 
 /** An ad is what somebody asks and not what the item is worth, so no number here is called its value. */
-function sayAsked({ worth }: AdjustedFound, texts: Poe2Texts): string {
+function sayAsked(worth: AdjustedWorth, texts: Poe2Texts): string {
   const { value, known } = sayWorth(worth, texts)
   if (!known) {
-    return `${value.charAt(0).toUpperCase()}${value.slice(1)}.`
+    // That there is none is already said over it.
+    return worth.is === 'none'
+      ? texts.t('adsOfYours')
+      : `${texts.t('adsOfYours')} ${value.charAt(0).toUpperCase()}${value.slice(1)}.`
   }
   return texts.t(worth.is === 'range' && worth.atLeast ? 'adsYoursFrom' : 'adsAsked', { value })
 }
 
 /** What the last search found: how many there are and the cheapest of them. Never who sells them. */
 export function AdsForSale(props: {
-  found: AdjustedFound
+  /** `worth`: only of a search of the person. The app's value is above, and nothing here is another one. */
+  found: ForSale & { readonly worth?: AdjustedWorth }
   /** Of the item, with its own numbers. */
   lines: readonly AdjustLine[]
   texts: Poe2Texts
@@ -167,7 +180,7 @@ export function AdsForSale(props: {
   const { t, n } = texts
   useEachMinute()
   const [open, setOpen] = useState<string | null>(null)
-  const { total, ads, tryWithout } = found
+  const { total, ads, tryWithout, worth } = found
   const first = lines.find(({ key }) => key === tryWithout)
   return (
     <section className="ads-for-sale" aria-label={t('adsTitle')} aria-busy={isPast || undefined}>
@@ -176,18 +189,20 @@ export function AdsForSale(props: {
           <h4>
             {total === 0 ? t('adsNone') : t(total === 1 ? 'adsOne' : 'adsTotal', { n: n(total) })}
           </h4>
-          {total === 0 ? (
-            first ? (
-              <p>{t('adsTryWithout', { name: nameOfLine(first, texts) })}</p>
-            ) : null
-          ) : (
-            <p>
-              {sayAsked(found, texts)}
-              {!compact && total > ads.length && ads.length > 0
-                ? ` ${t('adsCheapest', { n: n(ads.length) })}`
-                : null}
-            </p>
-          )}
+          <p>
+            {[
+              worth ? sayAsked(worth, texts) : t('adsOfValue'),
+              !compact &&
+                total > ads.length &&
+                ads.length > 0 &&
+                t('adsCheapest', { n: n(ads.length) })
+            ]
+              .filter(Boolean)
+              .join(' ')}
+          </p>
+          {total === 0 && first ? (
+            <p>{t('adsTryWithout', { name: nameOfLine(first, texts) })}</p>
+          ) : null}
         </div>
         <Button symbol="openOutside" title={t('copiedSearchText')} onClick={onOpenSite}>
           {t('adsOpenSite')}

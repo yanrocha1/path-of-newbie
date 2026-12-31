@@ -1,7 +1,7 @@
 // The whole search over the game, where main would put it. The item, the ads and the game behind are
 // invented: the outlines are ours and only mark where the bag and the stash are.
-import type { AdjustedFound, CopiedItemCard } from '../../../../shared/poe2/copied-item'
-import { asChosen, everyLine, type AdjustLine } from '../../../../shared/poe2/trade'
+import type { AdjustedFound, CopiedItemCard, ForSale } from '../../../../shared/poe2/copied-item'
+import { asChosen, type AdjustLine } from '../../../../shared/poe2/trade'
 import {
   placeColumn,
   placeWhole,
@@ -32,8 +32,7 @@ const LESS: AdjustedFound = {
   total: 118,
   ads: ads(WITHOUT, 6)
 }
-const NONE: AdjustedFound = {
-  worth: { is: 'none', search },
+const NONE: ForSale = {
   chose: choseOf(KEYS),
   total: 0,
   ads: [],
@@ -41,15 +40,16 @@ const NONE: AdjustedFound = {
 }
 
 function Scene(props: {
-  adjusted?: CopiedItemCard['adjusted']
+  card?: Partial<CopiedItemCard>
   language?: 'pt' | 'en'
   is?: Partial<Whole>
   form?: SearchForm
   lines?: readonly AdjustLine[]
 }): React.JSX.Element {
-  const { adjusted, language = 'pt', is, form = 'whole', lines } = props
+  const { card: of, language = 'pt', is, form = 'whole', lines } = props
   const game = { x: 0, y: 0, width: innerWidth, height: innerHeight }
-  const card = { ...SEARCHED_CARD, ...(adjusted && { adjusted }) }
+  const card = { ...SEARCHED_CARD, worth: range(4, 5), ...of }
+  const chose = (card.adjusted?.found ?? card.forSale)?.chose
   const given = lines ?? linesIn(language)
   return (
     <div className="poe2">
@@ -75,7 +75,7 @@ function Scene(props: {
                   : placeWhole({ x: innerWidth * 0.8, y: innerHeight * 0.65 }, game),
               shortcut: 'F9',
               card,
-              lines: adjusted?.found ? asChosen(given, adjusted.found.chose) : given,
+              lines: chose ? asChosen(given, chose) : given,
               unsought: null,
               ...is
             }}
@@ -87,8 +87,8 @@ function Scene(props: {
 }
 
 const scene = (
-  adjusted?: CopiedItemCard['adjusted'],
-  more: Omit<Parameters<typeof Scene>[0], 'adjusted'> = {}
+  card?: Partial<CopiedItemCard>,
+  more: Omit<Parameters<typeof Scene>[0], 'card'> = {}
 ) =>
   defineFixture({
     setup: () => {
@@ -98,15 +98,21 @@ const scene = (
     interact: pause,
     render: () => (
       <Full>
-        <Scene adjusted={adjusted} {...more} />
+        <Scene {...(card && { card })} {...more} />
       </Full>
     )
   })
 
-export const found = scene({ found: FOUND })
-export const foundEnglish = scene({ found: FOUND }, { language: 'en' })
+const UNASKED = { worth: undefined, forSale: undefined }
+const STOPPED = {
+  worth: { is: 'stopped', until: Date.now() + 95_000, search },
+  forSale: undefined
+} as const
+
+export const found = scene({ forSale: FOUND })
+export const foundEnglish = scene({ forSale: FOUND }, { language: 'en' })
 /** Some have a line that the item has not. */
-const FOUND_MORE: AdjustedFound = {
+const FOUND_MORE: ForSale = {
   ...FOUND,
   ads: FOUND.ads.map((ad, at) => ({
     ...ad,
@@ -119,26 +125,30 @@ const FOUND_MORE: AdjustedFound = {
           : []
   }))
 }
-export const foundMore = scene({ found: FOUND_MORE })
-export const none = scene({ found: NONE })
-export const without = scene({ found: LESS })
-export const waiting = scene({ now: { is: 'looking' } })
-export const queued = scene({ found: FOUND, now: { is: 'queued', until: Date.now() + 9_000 } })
-export const refused = scene({ now: { is: 'stopped', until: Date.now() + 95_000 } })
-export const better = scene({
-  found: { ...LESS, worth: { ...range(3, 3), why: 'only-worse' } }
+export const foundMore = scene({ forSale: FOUND_MORE })
+export const none = scene({ worth: { is: 'none', search }, forSale: NONE })
+export const without = scene({ adjusted: { found: LESS } })
+export const waiting = scene({ worth: { is: 'looking', search }, forSale: undefined })
+export const queued = scene({
+  forSale: FOUND,
+  adjusted: { now: { is: 'queued', until: Date.now() + 9_000 } }
 })
-export const off = scene(undefined, { is: { unsought: 'off' } })
+export const refused = scene({ ...STOPPED })
+export const better = scene({
+  adjusted: { found: { ...LESS, worth: { ...range(3, 3), why: 'only-worse' } } }
+})
+export const off = scene(UNASKED, { is: { unsought: 'off' } })
 export const empty = scene(undefined, { is: { card: null } })
 
 const column = { form: 'column' } as const
-export const columnFound = scene({ found: FOUND }, column)
-export const columnMore = scene({ found: FOUND_MORE }, column)
-export const columnEnglish = scene({ found: FOUND }, { ...column, language: 'en' })
-export const columnNone = scene({ found: NONE }, column)
-export const columnWaiting = scene({ now: { is: 'looking' } }, column)
-export const columnRefused = scene({ now: { is: 'stopped', until: Date.now() + 95_000 } }, column)
-export const columnOff = scene(undefined, { ...column, is: { unsought: 'off' } })
+export const columnFound = scene({ forSale: FOUND }, column)
+export const columnMore = scene({ forSale: FOUND_MORE }, column)
+export const columnEnglish = scene({ forSale: FOUND }, { ...column, language: 'en' })
+export const columnNone = scene({ worth: { is: 'none', search }, forSale: NONE }, column)
+export const columnYours = scene({ adjusted: { found: LESS } }, column)
+export const columnWaiting = scene({ worth: { is: 'looking', search }, forSale: undefined }, column)
+export const columnRefused = scene({ ...STOPPED }, column)
+export const columnOff = scene(UNASKED, { ...column, is: { unsought: 'off' } })
 
 /** A weapon with runes and more: as many lines as an item gets. */
 const MORE = [
@@ -153,15 +163,13 @@ const MORE = [
 ] as const
 const MANY = [
   ...linesIn('pt'),
-  ...everyLine(
-    MORE.map(([says, value], at) => ({
-      key: `more-${at}`,
-      says: [says],
-      value,
-      min: value,
-      counted: false
-    }))
-  )
+  ...MORE.map(([says, value], at) => ({
+    key: `more-${at}`,
+    says: [says],
+    value,
+    min: value,
+    counted: true
+  }))
 ]
 const FOUND_MANY = {
   ...FOUND,
@@ -177,4 +185,20 @@ const FOUND_MANY = {
     }
   }))
 }
-export const columnMany = scene({ found: FOUND_MANY }, { ...column, lines: MANY })
+export const columnMany = scene({ forSale: FOUND_MANY }, { ...column, lines: MANY })
+
+/** The value came from a search that asks for some of the lines, and not all of these have them all. */
+export const foundLess = scene({
+  forSale: {
+    ...FOUND,
+    chose: choseOf(WITHOUT),
+    ads: ads(WITHOUT).map((ad, at) => {
+      const { cold, ...has } = ad.has
+      return at % 3 === 2
+        ? { ...ad, has, lacks: ['cold'] }
+        : { ...ad, has: { ...has, cold: cold! } }
+    })
+  }
+})
+/** What it came from is not known any more. */
+export const lost = scene({ forSale: null })

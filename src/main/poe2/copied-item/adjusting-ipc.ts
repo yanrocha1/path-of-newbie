@@ -19,7 +19,7 @@ export function registerAdjusting(
     await ready
     const card = desk.card()
     const known = values()
-    return card?.id === id && known ? linesToAdjust(card, known, card.whole) : null
+    return card?.id === id && known ? linesToAdjust(card, known) : null
   })
   ipcMain.handle(POE2_COPIED_ITEM_CHANNELS.adjust, async (event, raw: unknown, choice: unknown) => {
     onlyApp(event)

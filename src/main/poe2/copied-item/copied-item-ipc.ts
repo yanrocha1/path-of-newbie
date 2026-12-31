@@ -112,7 +112,7 @@ export function registerPoe2CopiedItem(
     },
     closerOf: async (...asked) => (site.mayAsk() && values ? values.closer(...asked) : null),
     adjustedOf: async (...asked) => (site.mayAsk() && values ? values.adjusted(...asked) : null),
-    ...(values && { paidFor: values.paidFor }),
+    ...(values && { paidFor: values.paidFor, forSaleOf: values.forSaleOf }),
     ...(list && { taken: list.taken, measured: list.measured }),
     changed: () => {
       sendToTrustedUIRenderer(POE2_COPIED_ITEM_CHANNELS.changed, state())

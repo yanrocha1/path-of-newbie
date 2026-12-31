@@ -7,9 +7,9 @@ import { rowsOf, type Row } from './by-lines'
 import { SearchByLines } from './SearchByLines'
 
 const NOT_YET: ReadonlySet<string> = new Set(['looking', 'queued', 'identify', 'bound', 'exchange'])
-/** Only once the app has said its own, of what has lines to choose from. In the whole search it says none. */
-export const mayAdjust = ({ text, worth, whole }: CopiedItemCard): boolean =>
-  (whole ? !worth : worth !== undefined && !NOT_YET.has(worth.is)) && isAdjustable(text)
+/** Only once the app has said its own, of what has lines to choose from. */
+export const mayAdjust = ({ text, worth }: CopiedItemCard): boolean =>
+  worth !== undefined && !NOT_YET.has(worth.is) && isAdjustable(text)
 
 type Shown = { readonly isOpen: boolean; readonly rows: readonly Row[] | 'reading' | 'none' }
 const SHUT: Shown = { isOpen: false, rows: 'reading' }

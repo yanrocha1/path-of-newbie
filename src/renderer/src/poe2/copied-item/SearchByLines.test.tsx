@@ -3,7 +3,7 @@ import { cleanup, fireEvent, render, screen, within } from '@testing-library/rea
 import { useState } from 'react'
 import { afterEach, expect, it, vi } from 'vitest'
 import type { AdjustedFound, CopiedItemCard } from '../../../../shared/poe2/copied-item'
-import { everyLine, type AdjustedAd, type AdjustLine } from '../../../../shared/poe2/trade'
+import type { AdjustedAd, AdjustLine } from '../../../../shared/poe2/trade'
 import { textsIn } from '../i18n/texts'
 import { rowsOf } from './by-lines'
 import { copiedCard } from './copied-item.fixture'
@@ -16,11 +16,11 @@ const line = (key: string, says: string, value: number, more: Partial<AdjustLine
   key,
   says: [says],
   value,
-  min: 1,
-  counted: false,
+  min: value,
+  counted: true,
   ...more
 })
-const LINES = everyLine([
+const LINES: readonly AdjustLine[] = [
   line('life', '+80 de Vida', 80),
   line('fire', '+40% de Fogo', 40),
   line('level', '+3 de Nível', 3),
@@ -28,9 +28,10 @@ const LINES = everyLine([
     value: null,
     min: null,
     cannot: true,
-    isUnread: true
+    isUnread: true,
+    counted: false
   })
-])
+]
 const search = {
   status: { option: 'securable' },
   stats: [],
@@ -72,11 +73,16 @@ const range = (atLeast: boolean): AdjustedFound['worth'] => ({
   ...(atLeast && { atLeast })
 })
 
-function open(adjusted?: CopiedItemCard['adjusted'], unsought?: string) {
+function open(
+  adjusted?: CopiedItemCard['adjusted'],
+  unsought?: string,
+  more: Partial<CopiedItemCard> = {}
+) {
   const onSearch = vi.fn()
   const card: CopiedItemCard = {
     ...copiedCard({ answer: 'alone', place: null, needs: [], reasons: [] }),
-    ...(adjusted && { adjusted })
+    ...(adjusted && { adjusted }),
+    ...more
   }
   function Held(): React.JSX.Element {
     const [rows, setRows] = useState(() => rowsOf(LINES, texts))
@@ -203,9 +209,29 @@ it('calls an ad the same only when all of the item was compared, and says what e
 it('says how many there are, and calls no asking price the value of the item', () => {
   open({ found: found({ total: 31, worth: range(false), ads: [ad(4, { life: 80 })] }) })
   expect(screen.getByRole('heading', { name: '31 à venda' })).toBeDefined()
-  expect(screen.getByText(/^Pedem 4 a 5 Divine\./)).toBeDefined()
+  expect(screen.getByText(/^Da sua busca: pedem 4 a 5 Divine\./)).toBeDefined()
   expect(document.body.textContent).not.toMatch(/[Vv]ale /)
   cleanup()
   open({ found: found({ total: 31, worth: range(true), ads: [ad(4, { life: 60 })] }) })
-  expect(screen.getByText(/^O seu: a partir de 4 Divine\./)).toBeDefined()
+  // There is one value for the item, and it is not this one.
+  expect(screen.getByText(/^Da sua busca: a partir de 4 Divine\./)).toBeDefined()
+})
+
+it('says which search the list is of: the one of the value, or the one of the person', () => {
+  const { worth: _none, ...forSale } = found({ total: 31, ads: [ad(4, { life: 80 })] })
+  open(undefined, undefined, { forSale })
+  expect(screen.getByText(/^Da busca do valor\./)).toBeDefined()
+  expect(document.body.textContent).not.toMatch(/pedem|Da sua busca/)
+  cleanup()
+  const chose = [{ key: 'life', says: ['+80 de Vida'], min: 80 }]
+  open({ found: found({ total: 5, worth: range(false), chose }) }, undefined, { forSale })
+  expect(screen.getByText(/^Da sua busca: pedem 4 a 5/)).toBeDefined()
+  expect(screen.queryByText(/^Da busca do valor/)).toBeNull()
+})
+
+it('says what an ad is without, first of all, and never calls that one the same', () => {
+  const one = { ...ad(4, { life: 80, level: 3 }), lacks: ['fire'] }
+  const { worth: _none, ...forSale } = found({ total: 31, ads: [one] })
+  open(undefined, undefined, { forSale })
+  expect(listed()[0]!.textContent).toMatch(/Não tem: \+40% de Fogo$/)
 })

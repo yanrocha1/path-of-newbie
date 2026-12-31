@@ -170,6 +170,7 @@ export function createCopiedItemDesk(
     of: outside.worthOf,
     closer: outside.closerOf,
     adjusted: outside.adjustedOf,
+    forSale: outside.forSaleOf,
     inItsLanguage: outside.inItsLanguage,
     card: () => card,
     show
@@ -203,16 +204,13 @@ export function createCopiedItemDesk(
     const start = (english: ItemInEnglish, said: CopiedHead): void => {
       const of = { alone, english, said, isFromGame }
       const fresh = (): CopiedItemCard => firstCard(outside, of)
-      const { next, later } = withPriceLater(
-        fresh,
-        outside.pricesComing?.(),
-        isFromGame,
-        { card: () => card, show, worth },
-        outside.isUnsought?.() === true
-      )
+      const { next, later } = withPriceLater(fresh, outside.pricesComing?.(), isFromGame, {
+        card: () => card,
+        show,
+        worth
+      })
       askHeld = () => {
-        const { asksWorth, whole } = fresh()
-        worth.askHeld(next.id, asksWorth ?? whole)
+        worth.askHeld(next.id, fresh().asksWorth)
       }
       tellsWho = isFromGame && !next.about
       if (isFromGame && !next.about) {
@@ -298,7 +296,7 @@ export function createCopiedItemDesk(
     checkCloser: (id: string) => worth.check(id),
     adjust: (id: string, choice: unknown) => worth.adjust(id, choice),
     /** The person opened the whole search of the item copied last. */
-    wholeOf: (id: string) => void worth.whole(id),
+    wholeOf: (id: string) => worth.opened(id),
     dropAdjusted: worth.dropAdjusted,
     /** What was said is of the build that was there. */
     buildChanged(hasBuild: boolean): void {

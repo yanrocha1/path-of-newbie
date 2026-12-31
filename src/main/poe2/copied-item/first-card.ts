@@ -25,7 +25,7 @@ export type ToWhole = {
   readonly isUnsought?: () => boolean
 }
 
-/** One search is made for a copy, never two: this one goes without the app's own. */
+/** Its value is the same, by the same searches: only what opens is another. */
 function answeredWhole(
   card: CopiedItemCard,
   isFromGame: boolean,
@@ -37,8 +37,7 @@ function answeredWhole(
     !card.worth &&
     (card.asksWorth === true || isUnsought?.() === true) &&
     isAdjustable(card.text)
-  const { asksWorth: _simple, ...rest } = card
-  return isWhole ? { ...rest, whole: true } : card
+  return isWhole ? { ...card, whole: true } : card
 }
 
 /** The card as the copy comes: of what nobody wears, it already has the whole answer. */

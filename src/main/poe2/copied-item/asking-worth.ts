@@ -4,18 +4,13 @@ import type {
   CopiedAdjusting,
   CopiedCloser,
   CopiedHead,
-  CopiedItemCard
+  CopiedItemCard,
+  ForSale
 } from '../../../shared/poe2/copied-item'
 import { inItsWords } from '../../../shared/poe2/copied-item/item-wording'
 import { isBoundItem, isExchanged, isForTrade } from '../../../shared/poe2/copied-item/item-types'
 import type { ItemPrice } from '../../../shared/poe2/prices'
-import {
-  EVERY_LINE,
-  isAdjustable,
-  isSearched,
-  type Checkable,
-  type CopiedWorth
-} from '../../../shared/poe2/trade'
+import { isSearched, type Checkable, type CopiedWorth } from '../../../shared/poe2/trade'
 import type { PricesComing } from '../prices/price-desk'
 
 /** What an item is worth on the trade site: told at once, and again when the site answers. `missed`: its
@@ -45,6 +40,7 @@ export type WorthAtHand = PricesAtHand & {
   readonly worthOf?: WorthOf
   readonly closerOf?: CloserOf
   readonly adjustedOf?: AdjustedOf
+  readonly forSaleOf?: ForSaleOf
   /** What the site writes, in the language of an item that was not copied in English. */
   readonly inItsLanguage?: InItsLanguage
 }
@@ -68,6 +64,13 @@ export type AdjustedOf = (
   missed?: readonly string[]
 ) => Promise<NonNullable<CopiedAdjusted['found']> | CopiedAdjusting | null>
 
+/** What the search of its value found, without asking again: `TradeValueDesk.forSaleOf`. */
+export type ForSaleOf = (
+  text: string,
+  worth: CopiedWorth | undefined,
+  missed?: readonly string[]
+) => Promise<ForSale | 'no-lines' | null>
+
 const isOnItsWay = (card: CopiedItemCard): boolean =>
   (!card.worth && card.asksWorth === true) ||
   card.worth?.is === 'looking' ||
@@ -81,26 +84,38 @@ export function askingWorth(desk: {
   readonly of: WorthOf | undefined
   readonly closer: CloserOf | undefined
   readonly adjusted: AdjustedOf | undefined
+  readonly forSale: ForSaleOf | undefined
   readonly inItsLanguage?: InItsLanguage | undefined
   readonly card: () => CopiedItemCard | null
   readonly show: (card: CopiedItemCard) => void
 }) {
   let asking: AbortController | null = null
-  /** The item whose whole search waits for what was already being asked. */
-  let next: string | null = null
+  /** The item whose whole search the person opened. */
+  let seen: string | null = null
   const stop = (): void => {
     asking?.abort()
     asking = null
-    next = null
+  }
+  const inItsLanguage = async <Found extends ForSale>(
+    found: Found,
+    { wording }: CopiedItemCard
+  ): Promise<Found> => {
+    const translate = wording ? desk.inItsLanguage : undefined
+    return translate
+      ? {
+          ...found,
+          ads: await Promise.all(
+            found.ads.map(async (ad) => ({ ...ad, more: await translate(ad.more) }))
+          )
+        }
+      : found
   }
   return {
     stop,
     /** The card on the screen was copied before the site could be asked. */
     askHeld(id: string, asksWorth: CopiedItemCard['asksWorth']): void {
       const card = desk.card()
-      if (asksWorth && card?.id === id && card.whole) {
-        void this.whole(id)
-      } else if (asksWorth && card?.id === id && !card.asksWorth && !card.worth) {
+      if (asksWorth && card?.id === id && !card.asksWorth && !card.worth) {
         const now = { ...card, asksWorth }
         desk.show(now)
         this.ask(now)
@@ -130,8 +145,9 @@ export function askingWorth(desk: {
             const { asksWorth: _over, ...rest } = card
             desk.show(card.about ? rest : { ...card, worth: { is: 'unasked' } })
           }
-          this.goOn(signal)
+          return this.list(id)
         })
+        .catch((error: unknown) => console.error('[poe2] what is for sale was not shown', error))
     },
     /** Only when the person presses it, and one at a time. */
     async check(id: string): Promise<void> {
@@ -160,12 +176,13 @@ export function askingWorth(desk: {
         return
       }
       const { closer: _done, ...rest } = now
+      const { forSale: _ofBefore, ...anew } = rest
       desk.show(
         found?.is === 'range' || found?.is === 'none'
-          ? { ...rest, worth: inItsWords(found, now.wording) }
+          ? { ...anew, worth: inItsWords(found, now.wording) }
           : { ...rest, ...(found && { closer: found }) }
       )
-      this.goOn(signal)
+      await this.list(id)
     },
     /** The same, for a search the person made. The app's own value stays beside it. */
     async adjust(id: string, choice: unknown): Promise<void> {
@@ -174,37 +191,37 @@ export function askingWorth(desk: {
         await this.look(card, choice)
       }
     },
-    /** With all its lines, once for each item: again is for the person to press. What is being asked of it
-     *  ends first. */
-    async whole(id: string): Promise<void> {
-      const card = desk.card()
-      if (
-        card?.id !== id ||
-        card.adjusted ||
-        card.worth?.is === 'bound' ||
-        !isAdjustable(card.text)
-      ) {
+    /** The person opened the whole search of it. */
+    opened(id: string): void {
+      seen = id
+      void this.list(id)
+    },
+    /** For the whole search, once its value is known: what is for sale in the search it came from. */
+    async list(id: string): Promise<void> {
+      const one = desk.card()
+      const isWanted = one?.whole === true || seen === id
+      if (one?.id !== id || !isWanted || one.forSale !== undefined || (!one.worth && !one.price)) {
         return
       }
-      if (isOnItsWay(card)) {
-        next = id
-        desk.show({ ...card, adjusted: { now: { is: 'looking' } } })
+      if (isOnItsWay({ ...one, adjusted: undefined })) {
         return
       }
-      await this.look(card, EVERY_LINE)
-    },
-    /** Of a copy just made, while the person lets the site be asked. */
-    begin({ id }: CopiedItemCard, isUnsought: boolean): void {
-      stop()
-      if (!isUnsought) {
-        void this.whole(id)
-      }
-    },
-    goOn(before: AbortSignal): void {
+      const { text, worth, missed } = one
+      const came = await desk.forSale?.(text, worth, missed).catch((error: unknown) => {
+        console.error('[poe2] what is for sale was not found', error)
+        return null
+      })
+      const forSale = came && came !== 'no-lines' ? await inItsLanguage(came, one) : null
       const card = desk.card()
-      if (!before.aborted && card && card.id === next) {
-        next = null
-        void this.look(card, EVERY_LINE)
+      if (card?.id !== id || card.worth !== worth) {
+        return
+      }
+      if (came === 'no-lines') {
+        // The app knows no lines of it to choose from: it has the simple card.
+        const { whole: _none, ...rest } = card
+        desk.show(rest)
+      } else {
+        desk.show({ ...card, forSale })
       }
     },
     async look(card: CopiedItemCard, choice: unknown): Promise<void> {
@@ -230,42 +247,17 @@ export function askingWorth(desk: {
         })
       if (came && 'worth' in came) {
         const worth = inItsWords(came.worth, card.wording)
-        const translate = card.wording ? desk.inItsLanguage : undefined
-        const ads = translate
-          ? await Promise.all(
-              came.ads.map(async (ad) => ({ ...ad, more: await translate(ad.more) }))
-            )
-          : came.ads
-        tell(() => ({ found: { ...came, worth, ads } }))
-      } else if (!came && choice === EVERY_LINE && !signal.aborted) {
-        this.simply(id)
+        const found = await inItsLanguage(came, card)
+        tell(() => ({ found: { ...found, worth } }))
       } else {
         say(came ?? { is: 'failed' })
-      }
-    },
-    /** The app knows no lines of it to ask for: it has the simple card. */
-    simply(id: string): void {
-      const card = desk.card()
-      if (card?.id !== id) {
-        return
-      }
-      const { adjusted: _none, whole, ...rest } = card
-      const now: CopiedItemCard = whole ? { ...rest, asksWorth: true } : rest
-      desk.show(now)
-      if (whole) {
-        this.ask(now)
       }
     },
     /** Nothing is asked: the app's own value never left the card. */
     dropAdjusted(id: string): void {
       const card = desk.card()
       if (card?.id === id && card.adjusted) {
-        // The app's own value may still be coming, and goes on.
-        if (next === id) {
-          next = null
-        } else {
-          stop()
-        }
+        stop()
         const { adjusted: _gone, ...rest } = card
         desk.show(rest)
       }
@@ -274,7 +266,14 @@ export function askingWorth(desk: {
       stop()
       const card = desk.card()
       if (card?.worth || card?.asksWorth || card?.adjusted) {
-        const { worth: _gone, asksWorth: _no, closer: _none, adjusted: _mine, ...rest } = card
+        const {
+          worth: _gone,
+          asksWorth: _no,
+          closer: _none,
+          adjusted: _mine,
+          forSale: _list,
+          ...rest
+        } = card
         desk.show(rest)
       }
     }

@@ -18,6 +18,8 @@ export type AdjustedAd = {
   readonly itemLevel: number | null
   /** What it has of each line that was asked for, by its key. Null when the ad does not say. */
   readonly has: Readonly<Record<string, number | null>>
+  /** The lines that were asked for and it does not have, by their keys. */
+  readonly lacks?: readonly string[]
   /** Every line of the item was asked for and read in it, and it has no other. */
   readonly isWhole: boolean
   /** Its lines that the item does not have, as the site writes them. */
@@ -30,6 +32,10 @@ const valueIn = ({ gives = {} }: Listed, line: Line): number | undefined => {
   const key = keysOf(line).find((one) => Object.hasOwn(gives, one))
   return key === undefined ? undefined : gives[key]
 }
+
+/** Its name whatever gives it, but for what the base does. */
+const anyKind = (id: string): string =>
+  id.startsWith('implicit.') ? id : id.replace(/^[a-z]+\./, 'explicit.')
 
 type AdText = NonNullable<Listed['lines']>[number]
 
@@ -78,11 +84,18 @@ export function adsFound(
   of: Adjustable,
   chosen: readonly AdjustChosen[],
   listed: readonly Listed[],
-  inExalted: (currency: string) => number | null
+  inExalted: (currency: string) => number | null,
+  /** The search takes who is without some of them. */
+  mayLack = false
 ): readonly AdjustedAd[] {
   const { lines, item } = of
   const isAsked = ({ key }: Line): boolean => chosen.some((one) => one.key === key)
   const asked = lines.filter((line) => line.value !== null && isAsked(line))
+  const isMissing = (ad: Listed, line: Line): boolean =>
+    ad.lines !== undefined &&
+    !line.number &&
+    valueIn(ad, line) === undefined &&
+    !ad.lines.some(({ stat }) => stat !== null && line.ids.map(anyKind).includes(anyKind(stat)))
   // The sum of the resistances is no line of the item.
   const own = lines.filter(({ number }) => number !== 'resistance')
   const isAllAsked = own.every(isAsked)
@@ -96,12 +109,18 @@ export function adsFound(
   const isKnown = [...asks.values()].every(Number.isFinite)
   return (isKnown ? atOnce.toSorted((a, b) => asks.get(a)! - asks.get(b)!) : atOnce).map((ad) => {
     const more = moreOf(ad)
+    const lacks = mayLack ? lines.filter((line) => isAsked(line) && isMissing(ad, line)) : []
     return {
       amount: ad.amount,
       currency: ad.currency,
       listedAt: ad.listedAt ?? null,
       itemLevel: ad.itemLevel ?? null,
-      has: Object.fromEntries(asked.map((line) => [line.key, valueIn(ad, line) ?? null])),
+      has: Object.fromEntries(
+        asked
+          .filter((line) => !lacks.includes(line))
+          .map((line) => [line.key, valueIn(ad, line) ?? null])
+      ),
+      ...(lacks.length > 0 && { lacks: lacks.map(({ key }) => key) }),
       isWhole:
         isAllAsked &&
         more.length === 0 &&

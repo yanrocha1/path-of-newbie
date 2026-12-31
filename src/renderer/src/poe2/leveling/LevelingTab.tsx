@@ -77,10 +77,13 @@ function Way({ plan }: { plan: LevelingPlan }): React.JSX.Element {
     follows: isHere && !isLooking
   })
   const isTall =
-    act?.steps.some(
+    plan.asks === true ||
+    plan.saidAll === true ||
+    (act?.steps.some(
       (one) =>
         words.step(one).why ?? words.note(one).how ?? (one.kind === 'bonus' ? one.choice : null)
-    ) ?? false
+    ) ??
+      false)
   const left = plan.left.flatMap((id) => stepOf(plan, id) ?? [])
   const at = act?.steps.findIndex(({ id }) => id === plan.next) ?? -1
   const isPassed = (one: LevelingStep): boolean => (act?.steps.indexOf(one) ?? at) < at

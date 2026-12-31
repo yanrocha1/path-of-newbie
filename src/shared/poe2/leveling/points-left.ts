@@ -135,8 +135,9 @@ export function pointsLeft(
 
   const isIdle = level !== null && missing > 0 && free + back + moves === 0
   const hoped = Math.min(missing, purse.whole - spent)
-  const lacks = isIdle && hoped > 0 ? purse.lacking : undefined
-  const isMaybe = isIdle && lacks === undefined && purse.most > spent
+  // A bonus that surely lacks says nothing of the others: each one counts by itself.
+  const isMaybe = isIdle && purse.most > spent
+  const lacks = isIdle && !isMaybe && hoped > 0 ? purse.lacking : undefined
   // Nobody is asked again and again for a point they may not have.
   const knows = isMaybe ? purse.knows : undefined
   const take = lacks !== undefined ? hoped : isMaybe ? 1 : free

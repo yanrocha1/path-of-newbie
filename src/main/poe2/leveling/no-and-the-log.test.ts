@@ -41,9 +41,9 @@ afterEach(async () => {
 type Log = ReturnType<typeof pretendLog>
 /** Up to this level, with a point spent for each one. The app came in the middle: what the log tells of
  *  the campaign is not all of it. */
-async function playedTo(level: number, beyond: number): Promise<Log> {
+async function playedTo(level: number, beyond: number, from = level - 4): Promise<Log> {
   const log = pretendLog().opened().entered().area('G1_1', 1)
-  for (let one = level - 4; one <= level; one += 1) {
+  for (let one = from; one <= level; one += 1) {
     log.levelInPortuguese('Ana', 'Bruxa', one)
   }
   spent = level - 1 + beyond
@@ -90,10 +90,9 @@ it.each([
   // Any other place says nothing.
   await goOn(log.area('G2_town', 30).area('G2_3', 25))
   expect(isAsked()).toBe(false)
+  // Only going in brings no point: it is asked after they leave, and then no more.
   await goOn(log.area(place, level))
-  expect(isAsked()).toBe(true)
-  // Said before the boss fell: it is asked once more after they leave, and then no more.
-  sayNo()
+  expect(isAsked()).toBe(false)
   await goOn(log.area('G2_town', 30))
   expect(isAsked()).toBe(true)
   sayNo()
@@ -101,6 +100,24 @@ it.each([
   expect(isAsked()).toBe(false)
   // And once for each time they go.
   await goOn(log.area(place, level))
+  expect(isAsked()).toBe(false)
+  await goOn(log.area('G2_3', 25))
+  expect(isAsked()).toBe(true)
+})
+
+it('asks nothing for going back into the place from the town, nor for two parts of the same one', async () => {
+  const log = await playedTo(66, 0)
+  await goOn(log.area('G2_8', 28).area('G2_town', 30))
+  sayNo()
+  await goOn(log.area('G2_8', 28))
+  expect(isAsked()).toBe(false)
+  await goOn(log.area('G2_8a', 28))
+  expect(isAsked()).toBe(false)
+  await goOn(log.area('G2_town', 30))
+  expect(isAsked()).toBe(true)
+  sayNo()
+  // Said before it was given: once more when they leave the town.
+  await goOn(log.area('G2_3', 25))
   expect(isAsked()).toBe(true)
 })
 
@@ -142,4 +159,15 @@ it('does not go back to an old no after two points are spent and both given back
   spent += 1
   await goOn(log.levelInPortuguese('Ana', 'Bruxa', 67).take('w2'))
   expect(isAsked()).toBe(false)
+})
+
+it('tells of the points of a mission after one that surely was skipped, once they leave its place', async () => {
+  // All of the log is there, and it says that the first place was never seen.
+  const log = await playedTo(12, 0, 2)
+  expect(desk.state().campaign?.absent).toContain('a1-pontos-1')
+  expect(isAsked()).toBe(false)
+  await goOn(log.area('G1_13_1', 12))
+  expect(isAsked()).toBe(false)
+  await goOn(log.area('G1_town', 15))
+  expect(isAsked()).toBe(true)
 })

@@ -13,6 +13,7 @@ import {
   APPROVED_PAGE,
   APPROVED_PHASES,
   BIG,
+  FOUR_PHASES,
   type Of,
   PAGE,
   PHASES,
@@ -22,8 +23,9 @@ import {
   showGuide
 } from './bring-story.fixture-data'
 
-const approvedParts = (of: Of): PartFacts[] =>
-  APPROVED_PHASES.flatMap(([from, to, name], at) =>
+type Phases = typeof APPROVED_PHASES | typeof FOUR_PHASES
+const approvedParts = (of: Of, phases: Phases): PartFacts[] =>
+  phases.flatMap(([from, to, name], at) =>
     name
       ? [
           facts(0, {
@@ -39,21 +41,26 @@ const approvedParts = (of: Of): PartFacts[] =>
         ]
       : []
   )
-const approvedBring = (language: Of): ReturnType<typeof defineFixture> =>
+const approvedBring = (
+  language: Of,
+  phases: Phases = APPROVED_PHASES
+): ReturnType<typeof defineFixture> =>
   scene({
     tab: 'build',
     language,
     withoutAi: true,
-    came: approvedParts(language),
+    came: approvedParts(language, phases),
     run: async () => {
-      showGuide(approvedGuide(language))
+      showGuide(approvedGuide(language, phases))
       startBring()
       await answerBring(`https://${APPROVED_PAGE}`)
-      await trayTakes({ ids: approvedParts(language).map(({ id }) => id), out: [] })
+      await trayTakes({ ids: approvedParts(language, phases).map(({ id }) => id), out: [] })
     }
   })
 export const bringBuild = approvedBring('pt')
 export const bringBuildEnglish = approvedBring('en')
+export const bringWhole = approvedBring('pt', FOUR_PHASES)
+export const bringWholeEnglish = approvedBring('en', FOUR_PHASES)
 /** The Build tab before there is one, and the same screen in the first run. */
 export const noBuild = scene({ tab: 'build', withoutAi: true })
 export const noBuildEnglish = scene({ tab: 'build', language: 'en' })

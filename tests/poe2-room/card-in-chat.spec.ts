@@ -96,7 +96,7 @@ for (const id of [...EMPTY, ...TALKING]) {
         expect.soft(seen.hidden, at).toBe(0)
       }
       if (id.includes(':lines')) {
-        expect.soft(seen.foot, at).toEqual(['Buscar de novo'])
+        expect.soft(seen.foot, at).toEqual(['Buscar'])
       }
       await page
         .locator('.app-notices [data-notice]:not([hidden]) :is(footer, .copied-adjust-foot) button')

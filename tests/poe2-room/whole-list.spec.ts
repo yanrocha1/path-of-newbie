@@ -21,7 +21,7 @@ for (const [width, height, least] of CASES) {
           whole: [...list.children].filter((ad) => ad.getBoundingClientRect().bottom <= foot)
             .length,
           lines: [...list.querySelectorAll('.ad-differs')].map((one) =>
-            Math.round(one.clientHeight / parseFloat(getComputedStyle(one).lineHeight))
+            Math.round(one.clientHeight / Number.parseFloat(getComputedStyle(one).lineHeight))
           )
         }
       })

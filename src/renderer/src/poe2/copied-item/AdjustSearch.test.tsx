@@ -52,3 +52,25 @@ it('keeps what the person typed when another width of the window draws the card 
   rerender(at('wide'))
   expect(screen.queryByRole('textbox')).toBeNull()
 })
+
+it('has in the app the same lines, the most of each and the list of the whole search', async () => {
+  const has = { life: 90 }
+  const ad = { amount: 4, currency: 'divine', listedAt: null, itemLevel: 80, has }
+  const found = { worth: card.worth as never, chose: [], total: 1, ads: [ad] }
+  render(
+    <article className="copied-item">
+      <AdjustSearch
+        card={{ ...card, adjusted: { found } }}
+        texts={texts}
+        linesOf={async () => [life]}
+        onSearch={() => {}}
+        onOpenSite={() => {}}
+        onBack={async () => {}}
+      />
+    </article>
+  )
+  await act(async () => fireEvent.click(screen.getByRole('button', { name: texts.t('adjust') })))
+  expect(screen.getByRole<HTMLInputElement>('textbox', { name: /^Máximo/ }).value).toBe('')
+  expect(screen.getByRole('button', { name: /^4 Divine.*melhor: \+90 de Vida/ })).toBeDefined()
+  expect(screen.getByRole('button', { name: texts.t('adsOpenSite') })).toBeDefined()
+})

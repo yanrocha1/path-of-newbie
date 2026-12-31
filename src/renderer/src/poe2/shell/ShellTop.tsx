@@ -33,7 +33,7 @@ export function ShellTop(props: {
   onOpen: (tab: TabId) => void
 }): React.JSX.Element {
   const { t } = useText()
-  const line = useCharacterLine({ onlyKnown: true })
+  const line = useCharacterLine({ onlyKnown: true, asPlayed: true })
   const top = useRef<HTMLElement>(null)
   useOverChat(top)
   return (

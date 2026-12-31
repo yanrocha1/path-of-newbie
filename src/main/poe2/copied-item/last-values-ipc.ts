@@ -1,9 +1,9 @@
 import { ipcMain } from 'electron'
 import { POE2_LAST_VALUES_CHANNELS } from '../../../shared/poe2/copied-item'
 import { sendToTrustedUIRenderer } from '../../ipc/ui'
-import type { PriceDesk } from '../prices/price-desk'
 import type { TradeValueDesk } from '../trade-value'
 import { onlyApp } from '../live/live-ipc-guards'
+import type { PricesAtHand } from './asking-worth'
 import { knownId } from './known-id'
 import { createLastValues } from './last-values-desk'
 
@@ -13,19 +13,20 @@ export function openLastValues(of: {
   readonly folder: () => string
   readonly asksSite: () => boolean
   readonly values: TradeValueDesk | null
-  readonly prices: Pick<PriceDesk, 'of' | 'ofStack'> | null
+  readonly prices: Required<Pick<PricesAtHand, 'priceOf' | 'priceOfStack' | 'isFixed'>>
 }): LastValues {
   const { folder, asksSite, values, prices } = of
   const lastValues = createLastValues({
     folder,
     asksSite,
+    isFixed: prices.isFixed,
     worthOf: values?.of ?? null,
     priceOf: ({ head: { name, base, rarity }, text }) =>
       rarity === 'unique'
         ? name && base
-          ? (prices?.of(name, base) ?? null)
+          ? prices.priceOf(name, base)
           : null
-        : (prices?.ofStack(text) ?? null),
+        : prices.priceOfStack(text),
     ...(values && { forgetSeen: values.forgetSeen }),
     changed: () => sendToTrustedUIRenderer(POE2_LAST_VALUES_CHANNELS.changed, lastValues.state())
   })

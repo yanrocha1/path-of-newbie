@@ -47,6 +47,10 @@ jobs:
             comando: >-
               pnpm exec oxfmt --check . '!README.md' '!docs/path-of-newbie/**'
               '!resources/pob-engine/**' '!resources/poe2-trees/**'
+          # Com a fonte e o GitHub de mentira: nada é pedido de verdade.
+          - parte: precos
+            nome: Coleta de preços
+            comando: node --test 'precos/testes/*.test.mjs'
     steps:
       - name: Baixar o projeto
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0

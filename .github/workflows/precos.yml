@@ -1,21 +1,21 @@
 name: Preços
 
-# Só roda no repositório que tem a variável PRECOS_GIST. Sem ela o trabalho é pulado: termina sem erro,
-# não abre máquina nenhuma e não pede nada à fonte.
-# Duas vezes por dia (6h23 e 18h23 de Brasília), para pedir pouco à fonte, e fora da virada da hora, quando o GitHub mais atrasa.
+# Busca os preços a cada 30 minutos e grava o arquivo no ramo precos-no-ar deste mesmo repositório, com o
+# GITHUB_TOKEN da própria rodada. Não usa segredo nenhum. Numa cópia do projeto o trabalho é pulado: termina
+# sem erro, não abre máquina nenhuma e não pede nada à fonte.
+# Fora da virada da hora e da meia hora, quando o GitHub mais atrasa.
 # Mudou aqui, mude também "horasEntreColetas" no config.json.
 on:
   schedule:
-    - cron: '23 9,21 * * *'
+    - cron: '17,47 * * * *'
   workflow_dispatch:
     inputs:
       liberar:
-        description: 'Gravar sem comparar com o arquivo no ar (primeira vez, liga nova ou depois de conferir os preços)'
+        description: 'Gravar sem comparar com o arquivo no ar (liga nova ou depois de conferir os preços)'
         type: boolean
         default: false
 
-permissions:
-  contents: read
+permissions: {}
 
 concurrency:
   group: precos
@@ -23,10 +23,12 @@ concurrency:
 
 jobs:
   precos:
-    if: vars.PRECOS_GIST != ''
-    # A máquina menor, que já traz o Node.
+    if: github.repository == 'yanrocha1/path-of-newbie'
+    # A máquina menor, que já traz o Node. Nada se instala nela, e só rodam os programas desta pasta.
     runs-on: ubuntu-slim
-    timeout-minutes: 5
+    timeout-minutes: 10
+    permissions:
+      contents: write
     defaults:
       run:
         working-directory: precos
@@ -35,21 +37,25 @@ jobs:
         with:
           persist-credentials: false
           sparse-checkout: precos
+      - name: Ler o que está no ar
+        run: node ramo.mjs ler
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+      # Fala com a fonte, e por isso não recebe o token.
       - name: Coletar
         id: coleta
         run: node coletar.mjs
         env:
-          PRECOS_NO_AR: https://gist.githubusercontent.com/${{ github.repository_owner }}/${{ vars.PRECOS_GIST }}/raw/unicos.json
+          # Só para a primeira vez, enquanto o ramo não tem arquivo: é com ele que os preços são comparados.
+          PRECOS_ANTIGO: https://gist.githubusercontent.com/yanrocha1/f0df52e817b6e9e45f4b87a85f3ca281/raw/unicos.json
           PRECOS_A_MAO: ${{ github.event_name == 'workflow_dispatch' }}
           PRECOS_LIBERAR: ${{ inputs.liberar || false }}
-      # O único passo que recebe a chave. Não usa nada de terceiros.
-      - name: Gravar no gist
+      - name: Gravar no ramo
         if: steps.coleta.outputs.publicar == 'true'
-        run: node gravar-gist.mjs
+        run: node ramo.mjs gravar
         env:
-          PRECOS_GIST: ${{ vars.PRECOS_GIST }}
-          PRECOS_GIST_CHAVE: ${{ secrets.PRECOS_GIST_CHAVE }}
+          GITHUB_TOKEN: ${{ github.token }}
       # Deixa a execução vermelha, depois de gravar o estado, para o GitHub avisar por e-mail.
       - name: Avisar
-        if: steps.coleta.outputs.alerta == 'true'
-        run: echo 'Sem preços novos. O motivo está no passo Coletar e no estado do arquivo.'; exit 1
+        if: steps.coleta.outputs.avisar == 'true'
+        run: echo 'Uma pessoa precisa olhar. O motivo está no passo Coletar e no estado do arquivo.'; exit 1

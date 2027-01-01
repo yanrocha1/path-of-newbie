@@ -337,11 +337,11 @@ describe('when none of the ads asks about the value', () => {
 
   const LEAST = [
     'Este é o mínimo que achamos. Pode valer mais.',
-    'This is the least we found. It may be worth more.'
+    'The least we found. It may be worth more.'
   ]
   const MOST = [
     'Este é o máximo que achamos. Pode valer menos.',
-    'This is the most we found. It may be worth less.'
+    'The most we found. It may be worth less.'
   ]
   const ABOVE = ['O valor é mais alto que os 2 mais baratos.', 'The value is above the 2 cheapest.']
   const BELOW = [

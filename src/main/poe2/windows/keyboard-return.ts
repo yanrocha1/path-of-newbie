@@ -1,6 +1,7 @@
 // Gives the keyboard back to the window that had it before the small one took it. Windows is asked
 // for one thing, the number of the window in front, and told one thing, to put that window in front
 // again. No title, program or content is read, no key or click is made, and no key is listened to.
+// Before a press in the small window, rest-app.ts keeps the app's main one from coming with it.
 import { createRequire } from 'node:module'
 import { restApp } from './rest-app'
 import { windowsInFront, type WindowNumber } from './windows-in-front'

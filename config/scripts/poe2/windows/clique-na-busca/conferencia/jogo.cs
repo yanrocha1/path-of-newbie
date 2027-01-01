@@ -34,6 +34,15 @@ static class JogoDeMentira {
     jogo.Bounds = tela;
     jogo.BackColor = Color.Black;
     jogo.Shown += delegate {
+      if (Environment.GetEnvironmentVariable("TIRAR") == "1") {
+        for (int n = 0; n < 5; n++) {
+          IntPtr frente = GetForegroundWindow();
+          if (frente == jogo.Handle) break;
+          System.Text.StringBuilder classe = new System.Text.StringBuilder(200); GetClassName(frente, classe, 200);
+          if (classe.ToString() == "CASCADIA_HOSTING_WINDOW_CLASS") ShowWindow(frente, 0);
+          Thread.Sleep(300);
+        }
+      }
       Console.WriteLine("jogo " + jogo.Handle);
       Thread ouve = new Thread(Ouvir);
       ouve.IsBackground = true;

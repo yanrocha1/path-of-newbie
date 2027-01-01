@@ -3,7 +3,7 @@ import { app, BrowserWindow, screen } from 'electron'
 import { spawn } from 'node:child_process'
 import { createInterface } from 'node:readline'
 import { followKeyboard } from '../../../../../../src/main/poe2/windows/keyboard-return'
-import { showOverGame } from '../../../../../../src/main/poe2/windows/show-over-game'
+import { askOwnActive, showOverGame } from '../../../../../../src/main/poe2/windows/show-over-game'
 import { createWholeWindow } from '../../../../../../src/main/poe2/windows/whole-window'
 import { windowsInFront } from '../../../../../../src/main/poe2/windows/windows-in-front'
 
@@ -11,7 +11,18 @@ const [how, scene, program] = process.argv.slice(-3) as [string, string, string]
 const wait = (ms: number) => new Promise((done) => setTimeout(done, ms))
 const num = (w: BrowserWindow) => String(w.getNativeWindowHandle().readBigInt64LE())
 const page = (c: string) => `data:text/html,<body style="background:${c}">`
-const show = (w: BrowserWindow) => (how === 'com' ? showOverGame(w) : w.showInactive())
+const own = askOwnActive()
+const tell = (when: string) => console.log(`  ativa no app ${when}: ${names[String(own?.active())] ?? own?.active()}; na frente: ${names[String(own?.front())] ?? own?.front()}`)
+const show = (w: BrowserWindow) => {
+  tell('antes de mostrar')
+  if (how === 'com') {
+    showOverGame(w)
+  } else {
+    w.showInactive()
+  }
+  tell('logo depois')
+  setTimeout(() => tell('meio segundo depois'), 500)
+}
 const names: Record<string, string> = {}
 const over = { show: false, frame: false, transparent: true, backgroundColor: '#00000000', hasShadow: false, type: 'toolbar', skipTaskbar: true, resizable: false, movable: false, maximizable: false, minimizable: false, fullscreenable: false }
 

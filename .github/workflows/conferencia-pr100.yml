@@ -9,7 +9,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        maquina: [windows-2025]
+        maquina: [windows-2022, windows-2025]
     runs-on: ${{ matrix.maquina }}
     timeout-minutes: 20
     steps:
@@ -28,11 +28,15 @@ jobs:
           & "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe" /nologo /r:System.Windows.Forms.dll /r:System.Drawing.dll "/out:$jogo" "$d\jogo.cs"
           node node_modules\esbuild\bin\esbuild "$d\cenarios.ts" --bundle --platform=node --format=cjs --external:electron --external:koffi "--outfile=$d\cenarios.cjs"
           $electron = node -p "require('electron')"
-          foreach ($cena in 'nunca-focado','ja-focado','minimizado','aberto-minimizado','minimizado-e-de-volta','bandeja','bandeja-nunca-visto','nunca-criada','maximizado','sem-tomar-foco','outra-tela','duas-janelas','mini','mini-e-busca','tres-vezes','fecha-sem-clicar','pagina-recarrega','principal-mostrada-depois') {
-            foreach ($caso in 'sem','com') {
-              echo "== $caso $cena"
-              & $electron "$d\cenarios.cjs" $caso $cena $jogo 2>&1 | Out-String -Stream
-              Stop-Process -Name jogo -ErrorAction SilentlyContinue
-            }
-          }
+          $env:TIRAR = '1'
+          $peca = "$d\show-over-game.cjs"
+          node node_modules\esbuild\bin\esbuild src\main\poe2\windows\show-over-game.ts --bundle --platform=node --format=cjs "--outfile=$peca"
+          foreach ($n in 1..3) { foreach ($caso in 'sem','com') {
+            echo "== PROVA DO PR $caso $n"
+            & $electron config\scripts\poe2\windows\clique-na-busca\prova.cjs $caso $peca $jogo 2>&1 | Out-String -Stream
+            Stop-Process -Name jogo -ErrorAction SilentlyContinue
+            echo "== $caso nunca-focado $n"
+            & $electron "$d\cenarios.cjs" $caso nunca-focado $jogo 2>&1 | Out-String -Stream
+            Stop-Process -Name jogo -ErrorAction SilentlyContinue
+          } }
           exit 0

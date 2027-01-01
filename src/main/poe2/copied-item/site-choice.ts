@@ -1,3 +1,4 @@
+import type { PanelUnsought } from '../../../shared/poe2/windows/panel'
 import { readAsksSite, saveAsksSite, type AsksSite } from '../trade-value/trade-value-setting'
 
 /** Whether a copied item is looked for on the trade site: the person's choice, and whether they were
@@ -25,6 +26,8 @@ export function createSiteChoice(outside: {
     isOn: (): boolean => now.on,
     isUntold: (): boolean => now.told !== 'closed',
     mayAsk: (): boolean => now.on && now.told !== 'no',
+    /** Why nothing is asked, for who has to say it. */
+    unsought: (): PanelUnsought | null => (!now.on ? 'off' : now.told === 'no' ? 'untold' : null),
     async load(): Promise<void> {
       now = await readAsksSite(outside.folder())
       wanted = now.on

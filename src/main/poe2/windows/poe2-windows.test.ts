@@ -71,9 +71,13 @@ vi.mock('./kept-question', () => ({
 }))
 vi.mock('./windows-store', async () => {
   const { DEFAULT_MINI, DEFAULT_OVER } = await import('../../../shared/poe2/windows/windows-state')
+  const { DEFAULT_PANEL } = await import('../../../shared/poe2/windows/panel')
+  const { DEFAULT_WHOLE } = await import('../../../shared/poe2/windows/whole')
   let saved = {
     mini: DEFAULT_MINI,
     over: DEFAULT_OVER,
+    panel: DEFAULT_PANEL,
+    whole: DEFAULT_WHOLE,
     hiddenToldAt: null as number | null,
     language: 'pt',
     secondBounds: null,
@@ -428,4 +432,14 @@ it('says once a day that the game hides the answer, until it is closed or no lon
   now.mockRestore()
   mocks.hidesOthers = false
   mocks.isGameInFront = false
+})
+
+it('a copy searches for who chose either of the two that search, and not for who has the card', async () => {
+  const { changePoe2Windows, copyOpensWhole } = await import('./poe2-windows')
+  const said = (['card', 'column', 'whole'] as const).map((value) => {
+    changePoe2Windows({ name: 'copyOpens', value })
+    return copyOpensWhole()
+  })
+  expect(said).toEqual([false, true, true])
+  changePoe2Windows({ name: 'copyOpens', value: 'card' })
 })

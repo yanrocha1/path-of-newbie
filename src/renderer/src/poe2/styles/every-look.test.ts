@@ -14,7 +14,7 @@ const listed = (sheet: string): string[] =>
 const all = listed('every-look.css')
 const glance = listed('every-look-glance.css')
 /** Only for the windows beside the game, for a proof page or for a saved file. */
-const APART = ['styles/poe2-glance.css', 'styles/poe2-over.css']
+const APART = ['styles/poe2-glance.css', 'styles/poe2-panel-over.css']
 const NEVER = ['styles/poe2-theme-today.css', 'system/catalogue/catalogue.css']
 
 it('no component brings a look of its own', () => {

@@ -97,3 +97,7 @@
 @import './poe2-trade-offers.css';
 @import './poe2-use-build.css';
 @import './poe2-motion.css';
+/* The windows over the game, that the settings show before the person chooses one. */
+@import './poe2-over.css';
+@import './poe2-whole-over.css';
+@import './poe2-game-scene.css';

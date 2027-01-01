@@ -10,7 +10,24 @@ const RELIC_KIND = 'sanctum'
 export const relicShape = (shape: string): string => `${shape} (relic)`
 /** The name of a line that can no longer change, for when that is what is looked for. */
 export const fracturedShape = (shape: string): string => `${shape} (fractured)`
-/** Which map a tablet changes, and how many more. No other mod of a base is asked for. */
+/** What the base gives has a name of its own, and only the search by lines asks for it. */
+const implicitShape = (shape: string): string => `${shape} (implicit)`
+const IMPLICIT = / \(implicit\)$/
+const ofBases = new WeakMap<TradeStats, TradeStats>()
+/** The names of what a base gives, by what the line says. */
+export function implicitNames(stats: TradeStats): TradeStats {
+  let names = ofBases.get(stats)
+  if (!names) {
+    names = new Map(
+      [...stats].flatMap(([shape, ids]) =>
+        IMPLICIT.test(shape) ? [[shape.replace(IMPLICIT, ''), ids] as const] : []
+      )
+    )
+    ofBases.set(stats, names)
+  }
+  return names
+}
+/** Which map a tablet changes, and how many more. */
 const TABLET_KIND = 'implicit'
 const TABLET_ENDS = ' # use remaining'
 const OTHER_KINDS = ['fractured', 'crafted', 'desecrated']
@@ -81,9 +98,10 @@ export function readTradeStats(file: string): TradeStats {
     }
     return stats
   }
-  const tablets = [...read((kind) => kind === TABLET_KIND)]
-    .map(([shape, ids]) => [shape.replaceAll(/\s+/g, ' '), ids] as const)
-    .filter(([shape]) => shape.endsWith(TABLET_ENDS))
+  const bases = [...read((kind) => kind === TABLET_KIND)].map(
+    ([shape, ids]) => [shape.replaceAll(/\s+/g, ' '), ids] as const
+  )
+  const tablets = bases.filter(([shape]) => shape.endsWith(TABLET_ENDS))
   const own = read((kind) => kind === KIND)
   const gold = [...own]
     .filter(([shape]) => shape.endsWith(GOLD))
@@ -98,6 +116,7 @@ export function readTradeStats(file: string): TradeStats {
   return new Map([
     ...relics,
     ...fractured,
+    ...bases.map(([shape, ids]) => [implicitShape(shape), ids] as const),
     ...tablets,
     ...read((kind) => OTHER_KINDS.includes(kind)),
     ...gold,

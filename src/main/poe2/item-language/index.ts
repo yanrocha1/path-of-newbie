@@ -3,6 +3,7 @@ import {
   portugueseItems,
   type PortugueseItems
 } from '../../../shared/poe2/copied-item/portuguese-item'
+import { linesInPortuguese } from '../../../shared/poe2/copied-item/line-in-portuguese'
 import { namesInEnglish, type NamesInEnglish } from '../../../shared/poe2/trade-tools'
 
 // Without types to check: it is big and written by a script.
@@ -13,6 +14,7 @@ const readData = async (): Promise<PortugueseItems> =>
 
 let reader: Promise<(text: string) => ItemInEnglish> | null = null
 let names: Promise<NamesInEnglish> | null = null
+let back: Promise<(line: string) => string | null> | null = null
 
 const load = async (): Promise<(text: string) => ItemInEnglish> => portugueseItems(await readData())
 
@@ -23,6 +25,22 @@ export function portugueseNames(): Promise<NamesInEnglish> {
     names = null
   })
   return names
+}
+
+/** Lines of the trade site, for who plays in Portuguese. One with no sure translation stays as it was. */
+export async function saidInPortuguese(lines: readonly string[]): Promise<readonly string[]> {
+  if (lines.length === 0) {
+    return lines
+  }
+  back ??= readData().then(linesInPortuguese)
+  try {
+    const say = await back
+    return lines.map((line) => say(line) ?? line)
+  } catch (error) {
+    back = null
+    console.error('[poe2] the lines of the ads stayed in English', error)
+    return lines
+  }
 }
 
 /** Only read when the first item in Portuguese comes: who plays in English never pays for it. */

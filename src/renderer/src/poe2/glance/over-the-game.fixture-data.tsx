@@ -4,7 +4,6 @@ import { OVER_SIZE, placeBesideCursor } from '../../../../shared/poe2/windows/ov
 import { defineFixture } from '../../component-fixtures/component-fixture'
 import { Full, pause } from '../playing/pretend-app.fixture-data'
 import '../styles/every-look.css'
-import '../styles/poe2-over.css'
 import { OverView } from './OverView'
 
 const TASKBAR = 48

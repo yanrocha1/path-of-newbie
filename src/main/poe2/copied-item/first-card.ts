@@ -8,7 +8,7 @@ import {
   type ItemInEnglish
 } from '../../../shared/poe2/copied-item'
 import { placesFor } from '../../../shared/poe2/live'
-import { unreadHeader } from '../../../shared/poe2/trade'
+import { isAdjustable, unreadHeader } from '../../../shared/poe2/trade'
 import { priceAtHand, type PricesAtHand } from './asking-worth'
 import { NOTHING } from './copied-result'
 
@@ -17,9 +17,32 @@ const missedOf = ({ text, missed }: ItemInEnglish): readonly string[] => [
   ...new Set([...unreadHeader(text), ...missed])
 ]
 
+/** For who answers a copy with the whole search. */
+export type ToWhole = {
+  /** The person wants it for what they copy in the game. */
+  readonly opensWhole?: () => boolean
+  /** The site is not asked, by the choice of the person. */
+  readonly isUnsought?: () => boolean
+}
+
+/** Its value is the same, by the same searches: only what opens is another. */
+function answeredWhole(
+  card: CopiedItemCard,
+  isFromGame: boolean,
+  { opensWhole, isUnsought }: ToWhole
+): CopiedItemCard {
+  const isWhole =
+    isFromGame &&
+    opensWhole?.() === true &&
+    !card.worth &&
+    (card.asksWorth === true || isUnsought?.() === true) &&
+    isAdjustable(card.text)
+  return isWhole ? { ...card, whole: true } : card
+}
+
 /** The card as the copy comes: of what nobody wears, it already has the whole answer. */
 export function firstCard(
-  outside: PricesAtHand & { readonly teaches?: () => boolean },
+  outside: PricesAtHand & ToWhole & { readonly teaches?: () => boolean },
   of: {
     /** As the game of the person wrote it. */
     readonly alone: string
@@ -36,7 +59,7 @@ export function firstCard(
   const unworn = aboutItem(alone, text, of.showsStory)
   const canKeep = placesFor(head.kind).length > 0 && !isUnidentified(text)
   const teach = canKeep && outside.teaches?.() === true
-  return {
+  const card: CopiedItemCard = {
     id: randomUUID(),
     head: headShown(head, unworn?.about),
     text,
@@ -53,4 +76,5 @@ export function firstCard(
       reasons: unworn.mods
     }
   }
+  return answeredWhole(card, isFromGame, outside)
 }

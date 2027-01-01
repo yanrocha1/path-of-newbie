@@ -11,8 +11,8 @@ A nuvem não alcança o site de trocas. Os testes usam uma resposta gravada do s
 ## Com um anel raro
 
 1. Copie com Ctrl+C e espere o valor. No app, abra o cartão e clique em "Ajustar a busca". A lista abre com as linhas usadas já marcadas, no idioma do jogo, e o site não é consultado.
-2. Desmarque uma linha, mude um mínimo e clique em "Buscar de novo". O valor novo aparece no lugar do antigo, com "Com as linhas que você escolheu".
-3. Clique em "Ver parecidos no navegador". O site abre com as mesmas linhas e os mesmos mínimos, só com compra na hora, e o mais barato combina com o valor do app.
+2. Desmarque uma linha, mude um mínimo e clique em "Buscar". O valor novo aparece no lugar do antigo, com "Com as linhas que você escolheu".
+3. Clique em "Abrir no site". O site abre com as mesmas linhas e os mesmos mínimos, só com compra na hora, e o mais barato combina com o valor do app.
 4. Clique em "Voltar ao do app". O primeiro valor volta na hora.
 5. Repita a escolha do passo 2. A resposta vem na hora, sem busca nova.
 6. O cartão por cima do jogo continua com o valor do app e sem nada para clicar.
@@ -35,4 +35,4 @@ Repita os passos 1 a 3. O que olhar em cada um:
 
 - [ ] Marcar todas as linhas de um raro com seis modificadores: o site aceita a busca. Se recusar, o app diz que não deu, e o valor do app continua lá.
 - [ ] Marcar uma linha que quase ninguém procura: o site conhece o nome dela.
-- [ ] Clicar em "Buscar de novo" com escolhas diferentes até o app pedir espera: a tela diz quanto falta, nada é buscado enquanto isso, e o botão volta quando o tempo acaba.
+- [ ] Clicar em "Buscar" com escolhas diferentes até o app pedir espera: a tela diz quanto falta, nada é buscado enquanto isso, e o botão volta quando o tempo acaba.

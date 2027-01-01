@@ -264,7 +264,7 @@ export const minhaTela = defineFixture({
 - Sem título para o que já se entende olhando, e sem borda dentro de borda.
 - Aviso é uma linha. A lista abre com um clique, e o app lembra se ela ficou aberta.
 - **A conversa vem primeiro na coluna dela.** O que o app diz em cima das mensagens (item copiado, perguntas, versão nova) fica em até um terço do espaço; com mensagens na tela, vira uma linha. O resto abre com um clique por cima das mensagens, sem mover nenhuma. A conta está só em `shell/use-room-to-read.ts`, e `tests/poe2-room/room-to-read.spec.ts` mede a altura numa janela de verdade.
-- **O item aberto na conversa** mostra sempre o nome e os botões do pé; só o meio rola, e o corte some aos poucos. Com pouca largura, Perguntar é só o ícone ao lado do X, e nome com mais de 20 letras fica menor e usa até três linhas. Um anel com dois números cabe sem rolar em 1440 × 900. Com Ajustar a busca aberto, Buscar de novo toma o lugar dos botões do pé. A moldura de foco é só do botão, nunca do quadro. `tests/poe2-room/card-in-chat.spec.ts` mede isso. ![Antes e depois](visual/cartao-na-conversa/linhas-escolhidas-1440.webp)
+- **O item aberto na conversa** mostra sempre o nome e os botões do pé; só o meio rola, e o corte some aos poucos. Com pouca largura, Perguntar é só o ícone ao lado do X, e nome com mais de 20 letras fica menor e usa até três linhas. Um anel com dois números cabe sem rolar em 1440 × 900. Com Ajustar a busca aberto, Buscar toma o lugar dos botões do pé. A moldura de foco é só do botão, nunca do quadro. `tests/poe2-room/card-in-chat.spec.ts` mede isso. ![Antes e depois](visual/cartao-na-conversa/linhas-escolhidas-1440.webp)
 - **O item fechado**, na conversa vazia ou em uma linha com mensagens, mostra sempre o nome, o veredito e o preço: o que não cabe ao lado vai para a linha de baixo, e nada sai pela borda. Sobre a Build, nome comprido usa a linha da base. ![Antes e depois](visual/cartao-na-conversa/fechado-defesa-1440.webp)
 
 - **Arte da classe** (`art/ClassArt.tsx`): inteira, à direita. Com pouco espaço ela diminui e vai para a direita: o título nunca encosta na figura, e o rosto fica à vista também com a conversa aberta. As 37 pinturas (`assets/classes`) têm a mesma composição: metade esquerda escura, rosto e arma à direita.
@@ -504,6 +504,45 @@ O lugar do valor já nasce com a altura final, com "vendo no site de trocas", e 
 
 ![Item com valor](visual/inteiro/cartao-sobre-o-jogo.webp)
 ![Nada guardado ali](visual/042/peca-em-uso/cartao-novo-escuro-1440.webp)
+
+### Painel por cima do jogo
+
+F6 abre e fecha. Mostra quatro coisas, de cima para baixo: o último item com o valor, a única coisa grande; quanto valem Divine e Chaos; até três itens copiados antes, do mais caro ao mais barato, sem soma; e o próximo ponto da árvore. É um couro só, como o cartão, sem botão nem movimento (`glance/PanelOver.tsx`).
+
+- **O valor é o do cartão:** o mesmo componente, com as mesmas palavras e a mesma confiança.
+- **Cada item tem a idade do valor.** "Do mais caro ao mais barato" só aparece quando o app sabe a cotação de todos; sem ela, ficam na ordem das cópias.
+- **Item sem valor diz por quê:** busca desligada, aviso do preço ainda não lido, ou o app ainda não sabe.
+- **O que falta vira uma linha,** com o que fazer: copiar um item, trazer a build ou responder no app.
+- **Quatro lugares,** todos longe de vida, mana, minimapa e efeitos. O lugar cresce com a altura do jogo, então vale em tela larga (`src/shared/poe2/windows/panel-place.ts`). Onde a altura é pouca, a lista perde linhas. O painel encolhe até 10% para mostrar pelo menos um item, como em 1080p à direita, onde encolhe 3%.
+- **Nunca cobre o cartão:** o cartão vai para o lado. Se a tela não tem lugar para os dois, fica o cartão.
+
+![Painel](visual/painel-jogo/painel-1920.webp)
+![Com o cartão do item](visual/painel-jogo/com-o-cartao-1920.webp)
+![Com a busca de preço desligada](visual/painel-jogo/busca-desligada-1920.webp)
+![Sem build e sem item](visual/painel-jogo/sem-nada-1920.webp)
+![Em tela larga](visual/painel-jogo/tela-larga-3440.webp)
+![Em Ajustes](visual/painel-jogo/ajustes-1440.webp)
+
+### Busca por cima do jogo
+
+Três versões do que o Ctrl+C abre: **simples** (o cartão), **média** (uma coluna) e **completa** (uma janela). As duas que buscam são a mesma janela e as mesmas peças (`glance/WholeItem.tsx`); só o arranjo muda, em `styles/poe2-whole-over.css`.
+
+A completa tem duas colunas no mesmo couro do cartão: à esquerda, as linhas do item, com mínimo e máximo; à direita, o que está à venda (`glance/WholeItem.tsx`). A peça é a mesma de Ajustar a busca (`copied-item/SearchByLines.tsx`). O jogo escurece um pouco atrás, para a pessoa ver que o mouse não é dele agora.
+
+- **Cada anúncio cabe em até duas linhas** (`copied-item/AdsForSale.tsx`): preço, há quanto tempo, nível do item e só o que muda do item da pessoa. O pior vem primeiro, em vermelho; o melhor, em verde. "Igual ao seu" só quando todas as linhas do item foram buscadas e lidas e o anúncio não tem outras. Senão, "Igual nas linhas buscadas". O que o anúncio tem a mais vem depois, em "Também tem:". Clicar abre todas as linhas buscadas e as que ele tem a mais.
+- **O valor fica no alto,** com as palavras do cartão simples, e não muda com a busca da pessoa. Embaixo de quantos há à venda, a lista diz de que busca é.
+- **Linha da base** diz "Da base do item", porque o item pode ter outra com as mesmas palavras. Item com runas diz no fim da lista que elas ficam de fora.
+- **Os dez cabem em 1920 sem rolar,** e pelo menos sete em 1440. `tests/poe2-room/whole-list.spec.ts`
+- **Lugar:** do outro lado do item copiado, fora de vida, mana e efeitos (`src/shared/poe2/windows/whole.ts`).
+
+A média vai de cima a baixo, encostada no inventário do jogo e sem cobrir o baú:
+
+- **Lugar pela altura do jogo,** porque os painéis dele crescem com a altura: 666 de largura cada um em 1080. A coluna tem de 380 a 440. Quando os dois painéis deixam menos que isso, como em 1440 × 900, ela encolhe até 320. A pessoa empurra pelo topo ou com ← e →, e o app guarda o lugar.
+- **De cima a baixo:** item, valor, quantos à venda e de que busca, folga, linhas, Buscar e anúncios. Cada linha tem a caixa, o texto e o mínimo; aberta, mostra também o máximo. O texto da linha nunca é cortado: sem espaço, quebra em duas fileiras.
+- **Quatro anúncios sempre à vista:** com muitas linhas, quem rola são elas. Os dez cabem em 1920. O nível do item só aparece no anúncio aberto.
+- **Em volta escurece menos** que na completa: ver o inventário e o baú é o motivo de escolher a coluna.
+
+Nos Ajustes, as três ficam lado a lado (`settings/CopyVersions.tsx`). A prévia é a versão de verdade, com um item inventado, sobre um desenho nosso da tela do jogo (`settings/GameScene.tsx`), reduzida. Clicar escolhe; "Ver grande" mostra antes de escolher.
 
 ### A peça em uso
 

@@ -21,10 +21,14 @@ const NEXT_TO_NOTHING = { divine: 0.1, exalted: 20 }
 const DEAR_DIVINE = 1
 
 export type Second = {
-  /** `wider`: too few came. `own`: the first left out what sets the item apart. `tighter`: far too many, for nothing. `closest`: the price is known, and what
+  /** `wider`: too few came. `rare`: the same, of an item with a line that is paid for by itself. `own`: the first left out what sets the item apart. `tighter`: far too many, for nothing. `closest`: the price is known, and what
    *  the ones most like it ask is still to be said. */
-  readonly how: 'wider' | 'own' | 'tighter' | 'closest'
+  readonly how: 'wider' | 'rare' | 'own' | 'tighter' | 'closest'
   readonly query: TradeQuery
+  /** All it finds have the rare line of the item, so none asks for less than that is worth. */
+  readonly isRare?: true
+  /** Some it finds lack one of the three things that make the wand. */
+  readonly isAnyWand?: true
 }
 
 /** What is found of one search, as it is told. Null when none of it has a price that can be compared. */
@@ -47,10 +51,12 @@ export function rangeFound(
     unsaid,
     apart
   })
+  // One alone may ask whatever it wants for such a wand.
+  const isOneAlone = of.isTrio && found?.sellers === 1
   return (
     found && {
       is: 'range',
-      ...asLeast(found, of),
+      ...asLeast(isOneAlone ? asFloor(found) : found, of),
       total,
       at: about.now ?? Date.now(),
       league,
@@ -61,7 +67,19 @@ export function rangeFound(
 
 /** The one search more that the app makes by itself, when the first one did not say enough. */
 export function secondSearch(
-  { query, wider, own, closest, closer, byBase, isUnread, isPartial }: ValueSearch,
+  {
+    query,
+    wider,
+    rare,
+    anyWand,
+    own,
+    shield,
+    closest,
+    closer,
+    byBase,
+    isUnread,
+    isPartial
+  }: ValueSearch,
   { total, low = null }: { readonly total: number; readonly low?: number | null },
   inExalted: RateOf
 ): Second | null {
@@ -71,6 +89,13 @@ export function secondSearch(
     return null
   }
   if (total < FEW_FOUND) {
+    if (rare) {
+      return isOther(rare.query) ? { ...rare, isRare: true } : null
+    }
+    if (anyWand) {
+      // Two or more with the three do close the price.
+      return { how: 'wider', query: anyWand, ...(total <= 1 && { isAnyWand: true }) }
+    }
     return isOther(wider) ? { how: 'wider', query: wider } : null
   }
   if (own) {
@@ -86,9 +111,10 @@ export function secondSearch(
     return { how: 'tighter', query: closer.tighter }
   }
   const isDear = divine !== null && low >= divine * DEAR_DIVINE
-  return isDear && total >= ENOUGH_ALIKE && isOther(closest)
-    ? { how: 'closest', query: closest }
-    : null
+  if (isDear && total >= ENOUGH_ALIKE && isOther(closest)) {
+    return { how: 'closest', query: closest }
+  }
+  return shield ? { how: 'own', query: shield } : null
 }
 
 const sameAd = ({ amount, currency, listedAt, gives }: Listed): string =>
@@ -124,6 +150,13 @@ export function worthOfBoth(
 ): Range | null {
   const alone = first.total > 0 ? rangeFound(of, first, inExalted, about) : null
   switch (next.how) {
+    case 'rare':
+      return aboveItsRareLine(
+        alone,
+        second && second.total > 0
+          ? rangeFound({ ...of, query: next.query }, second, inExalted, about)
+          : null
+      )
     case 'wider': {
       if (!second || second.total === 0) {
         return alone
@@ -131,7 +164,7 @@ export function worthOfBoth(
       const all = together(of.query, first, next.query, second)
       const range = rangeFound(of, all, inExalted, about)
       // What the person opens is where the price came from.
-      return range && { ...range, search: next.query }
+      return range && { ...range, ...(next.isAnyWand && asFloor(range)), search: next.query }
     }
     case 'own':
       return second && second.total > 0
@@ -151,6 +184,12 @@ export function worthOfBoth(
     case 'closest':
       return alone && second ? withClosest(alone, second.listed, alone.currency, inExalted) : alone
   }
+}
+
+/** Most with its rare line have nothing else of the item, so they never bring down what its equals ask, not even
+ *  one alone: that only does not close the price. They speak when nobody sells an equal. */
+function aboveItsRareLine(alone: Range | null, ofRare: Range | null): Range | null {
+  return alone?.sellers === 1 ? { ...alone, ...asFloor(alone) } : (alone ?? ofRare)
 }
 
 function ofItsOwn(

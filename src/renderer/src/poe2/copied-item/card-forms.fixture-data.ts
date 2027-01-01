@@ -41,7 +41,9 @@ export const ADJUSTED: CopiedItemCard = {
       chose: [
         { key: 'life', says: ['+80 de Vida máxima'], min: 68 },
         { key: 'cold', says: ['+25% à resistência a dano de frio'], min: 21 }
-      ]
+      ],
+      total: 20,
+      ads: []
     }
   }
 }

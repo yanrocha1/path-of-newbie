@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import type { LastValue } from '../../../../shared/poe2/copied-item'
 import { CURRENT_TRADE_LEAGUE } from '../../../../shared/poe2/trade'
 import { Drawing } from '../copied-item/CopiedItem'
@@ -10,19 +10,10 @@ import { useDialog } from '../shell/dialog'
 import { Button } from '../system/Button'
 import { KeptValue } from './KeptValue'
 import { useLastValues } from './last-values-store'
+import { useEachMinute } from './use-each-minute'
 import { sayAge } from './value-age'
 
 const SHORT = 3
-const MINUTE = 60_000
-
-/** So that "5 min ago" does not stay so. */
-function useEachMinute(): void {
-  const [, tick] = useState(0)
-  useEffect(() => {
-    const timer = setInterval(() => tick((count) => count + 1), MINUTE)
-    return () => clearInterval(timer)
-  }, [])
-}
 
 function ValueRow({ of }: { of: LastValue }): React.JSX.Element {
   const texts = useText()

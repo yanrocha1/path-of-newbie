@@ -1,7 +1,9 @@
 import type { WindowsReport } from './glance'
 import type { SentQuestion } from './question'
 import type { PlayingAct } from './playing-acts'
+import { readCorner, type PanelCorner, type PanelSettings } from './panel'
 import { DEFAULT_MINI_SHORTCUT, readShortcut } from './shortcut'
+import { COPY_OPENS, type CopyOpens, type WholeSettings } from './whole'
 
 /** Between the app's own window and the two small ones it opens: the second screen and the mini
  *  window that stays over the game. */
@@ -74,6 +76,13 @@ export type Poe2WindowsState = {
   over: OverSettings
   /** The game is in exclusive full screen, where the answer does not show over it. */
   overHidden: boolean
+  panel: PanelSettings
+  panelShown: boolean
+  /** Who has the panel's shortcut, when it is not the panel. */
+  panelKeyOf: 'mini' | 'other' | null
+  whole: WholeSettings
+  /** The same, of the whole search. */
+  wholeKeyOf: 'mini' | 'panel' | 'other' | null
   miniShown: boolean
   secondOpen: boolean
   /** Another program already has the shortcut. */
@@ -105,12 +114,26 @@ export type Poe2WindowsChange =
   /** The answer to a copied item, over the game by itself. */
   | { name: 'over'; value: boolean }
   | { name: 'overPlace'; value: OverPlace }
+  | { name: 'panel'; value: boolean }
+  | { name: 'panelShortcut'; value: string }
+  | { name: 'panelCorner'; value: PanelCorner }
+  /** What a copy in the game opens. */
+  | { name: 'copyOpens'; value: CopyOpens }
+  | { name: 'wholeShortcut'; value: string }
   /** The person has read that the game hides the answer. */
   | { name: 'overHidden'; value: false }
   /** The app's, for the window that shows without the app having told it anything else. */
   | { name: 'language'; value: 'pt' | 'en' }
 
-const SWITCHES = ['mini', 'miniShown', 'second', 'clicksPass', 'choosingShortcut', 'over'] as const
+const SWITCHES = [
+  'mini',
+  'miniShown',
+  'second',
+  'clicksPass',
+  'choosingShortcut',
+  'over',
+  'panel'
+] as const
 
 export function readOpacity(value: unknown): number | null {
   return typeof value === 'number' && Number.isFinite(value)
@@ -133,7 +156,10 @@ export function readWindowsChange(raw: unknown): Poe2WindowsChange {
   if (name === 'overHidden' && value === false) {
     return { name, value }
   }
-  if (name === 'shortcut' && typeof value === 'string') {
+  if (
+    (name === 'shortcut' || name === 'panelShortcut' || name === 'wholeShortcut') &&
+    typeof value === 'string'
+  ) {
     const read = readShortcut(value)
     if (read.ok) {
       return { name, value: read.accelerator }
@@ -148,6 +174,14 @@ export function readWindowsChange(raw: unknown): Poe2WindowsChange {
   const place = name === 'overPlace' ? OVER_PLACES.find((one) => one === value) : undefined
   if (place) {
     return { name: 'overPlace', value: place }
+  }
+  const corner = name === 'panelCorner' ? readCorner(value) : undefined
+  if (corner) {
+    return { name: 'panelCorner', value: corner }
+  }
+  const opens = name === 'copyOpens' ? COPY_OPENS.find((one) => one === value) : undefined
+  if (opens) {
+    return { name: 'copyOpens', value: opens }
   }
   if (name === 'language' && (value === 'pt' || value === 'en')) {
     return { name, value }

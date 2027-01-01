@@ -45,11 +45,13 @@ export function WindowsPanel(): React.JSX.Element | null {
   const { t } = useText()
   const state = useWindows((store) => store.state)
   const [problem, setProblem] = useState<TextKey | null>(null)
+  /** The keys the problem is with, when they are not the saved ones. */
+  const [pressed, setPressed] = useState<string | null>(null)
   const [failed, setFailed] = useState(false)
   if (!state) {
     return null
   }
-  const { mini, miniShown, shortcutTaken } = state
+  const { mini, miniShown, panel, whole, shortcutTaken } = state
   const change = (next: Poe2WindowsChange): void =>
     void changeWindows(next).then((changed) => setFailed(!changed))
   const shortcutProblem = problem ?? (shortcutTaken ? 'winShortcutTaken' : null)
@@ -76,9 +78,25 @@ export function WindowsPanel(): React.JSX.Element | null {
               symbol={Keyboard}
               name={t('winShortcut')}
               text={shortcutProblem ? null : t('winShortcutText')}
-              problem={shortcutProblem ? t(shortcutProblem, { keys: mini.shortcut }) : null}
+              problem={
+                shortcutProblem ? t(shortcutProblem, { keys: pressed ?? mini.shortcut }) : null
+              }
             >
-              <ShortcutField shortcut={mini.shortcut} onProblem={setProblem} />
+              <ShortcutField
+                of="shortcut"
+                shortcut={mini.shortcut}
+                usedBy={(keys) =>
+                  panel.on && keys === panel.shortcut
+                    ? 'winShortcutOfPanel'
+                    : keys === whole.shortcut
+                      ? 'winShortcutOfWhole'
+                      : null
+                }
+                onProblem={(what, keys) => {
+                  setProblem(what)
+                  setPressed(keys ?? null)
+                }}
+              />
             </SettingRow>
             <SettingRow symbol={Contrast} name={t('winOpacity')} text={t('winOpacityText')}>
               <Slide

@@ -39,7 +39,7 @@ It works without any AI. If you want one, pick a bot and give it a name. It wait
 | **Atlas**           | The main tree is a map you drag and zoom. It shows the next point, which option to pick and all that comes after. Breach, Delirium, Ritual and the others have routes too. **Masters** shows the four options worth taking from each master, and which one comes next.                                                           |
 | **What to improve** | Press **What do I improve?** for up to five steps, in order: what is broken, what is free, then what to buy. If it does not know all the pieces you wear, it asks you to copy those first. No AI needed. With one, you can also get a shopping list with how much to pay at most. The links open the trade site in your browser. |
 | **Item filter**     | A filter on top of the newest NeverSink that also shows what your build is looking for. The app warns you if the game has another one loaded.                                                                                                                                                                                    |
-| **Over the game**   | A small card and an optional window for your second screen.                                                                                                                                                                                                                                                                      |
+| **Over the game**   | A small card, a panel you open with F6, and a window for your second screen.                                                                                                                                                                                                                                                     |
 
 The app follows the game by reading the log file the game writes on your PC. The points you take in the passive tree and in the Atlas mark themselves. So do the campaign's point rewards, if your game is in English. You can turn this off. All your characters in the same league share one Atlas.
 
@@ -84,7 +84,11 @@ The **Leveling** tab comes out of that build by itself. The more phases you brin
 
 Copy an item with Ctrl+C and the card shows up over the game: what people ask for similar ones they sell on the spot, whether it is worth using, and what goes up or down. When a line of the item could make it worth more and there is nothing like it to compare, the card says "from" a price, or that it cannot tell, and names the line. The damage comes with the name of the skill. It works on Waystones, Tablets, relics and currency too.
 
-Inside the app, the same card has **Adjust the search**: tick the lines of the item that matter, set the least of each one, and search again. The value it found first is one press away.
+If you want to see the ads yourself, choose **Medium** (a column beside your inventory) or **Full** (a large window) in Settings, or press F9 for the last item you copied. It shows the same value as the card, and the ten cheapest ads of the search that value came from, each with only what is better or worse than yours. Tick or untick a line, or change a number, and press Search: the list is then of your search, and the value stays. Asking prices are not sales, so the app never calls the cheapest one the value of your item.
+
+<img src="docs/path-of-newbie/visual/readme/whole-search.webp" alt="The whole search: the lines of a ring on the left, and ten rings for sale on the right with what is better than yours" width="840">
+
+Inside the app, the same card has **Adjust the search**: tick the lines of the item that matter, set the least and the most of each one, and search again. The value it found first is one press away.
 
 ### The optional AI
 

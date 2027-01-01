@@ -4,8 +4,10 @@ html[data-view='over'] :is(body, #root) {
   background: transparent;
 }
 /* A window of one size (OVER_SIZE): its letters do not follow it. */
-.poe2.over-view {
+.poe2:is(.over-view, .whole-view) {
   --poe2-unit: 14.6px;
+}
+.poe2.over-view {
   height: 100%;
   background: transparent;
   cursor: none;

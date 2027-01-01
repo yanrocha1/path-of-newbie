@@ -23,7 +23,12 @@ vi.mock('../../ipc/ui', () => ({
   sendToTrustedUIRenderer: () => {}
 }))
 vi.mock('../windows/glance-window', () => ({ showApp: () => {} }))
-vi.mock('../windows/poe2-windows', () => ({ showCopiedItem: () => {}, onCopiedItemAct: () => {} }))
+vi.mock('../windows/poe2-windows', () => ({
+  showCopiedItem: () => {},
+  onCopiedItemAct: () => {},
+  feedWholeSearch: () => {},
+  copyOpensWhole: () => false
+}))
 
 const CHOICE = [{ key: 'line # to maximum life', min: 40 }]
 const FILE = 'poe2-trade-site.json'
@@ -103,9 +108,12 @@ async function open(saved?: string | null): Promise<void> {
         if (holdsAdjusted) {
           await new Promise(() => {})
         }
-        return answers ? { worth: FOUND as AdjustedWorth, chose: choice as AdjustChosen[] } : null
+        return answers
+          ? { worth: FOUND as AdjustedWorth, chose: choice as AdjustChosen[], total: 0, ads: [] }
+          : null
       },
       linesOf: async () => [],
+      forSaleOf: async () => null,
       forgetSeen: async () => {},
       askedByAi: async () => null,
       paidFor: async () => null

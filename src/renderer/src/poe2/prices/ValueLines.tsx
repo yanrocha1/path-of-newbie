@@ -14,8 +14,10 @@ export function ValueLines(props: {
   texts: Poe2Texts
   /** The number on its own, and under it how far to trust it. */
   large?: boolean
+  /** How many are for sale is said beside it. */
+  withoutCount?: boolean
 }): React.JSX.Element | null {
-  const { card, texts, large = false } = props
+  const { card, texts, large = false, withoutCount = false } = props
   const { t } = texts
   const value = valueToShow(card)
   const price = value.price && sayPrice(value.price, texts)
@@ -44,7 +46,7 @@ export function ValueLines(props: {
         {t(worth.title)}: {worth.known ? <b>{worth.value}</b> : worth.value}
         {worth.of ? ` · ${worth.of}` : null}
         <Trust of={worth} />
-        {worth.about ? (
+        {worth.about && !withoutCount ? (
           <>
             {' · '}
             <span className="value-about">{worth.about}</span>

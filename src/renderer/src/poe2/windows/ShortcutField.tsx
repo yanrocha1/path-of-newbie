@@ -16,7 +16,11 @@ const ANY_KEY = { allowBareKeybindings: true, allowShiftOnlyKeybindings: true }
 /** Shows the shortcut and, once pressed, waits for the new one. Esc keeps the old. */
 export function ShortcutField(props: {
   shortcut: string
-  onProblem: (problem: TextKey | null) => void
+  /** Which of the app's shortcuts it is for. */
+  of: 'shortcut' | 'panelShortcut' | 'wholeShortcut'
+  /** What else of the app already uses these keys. */
+  usedBy: (keys: string) => TextKey | null
+  onProblem: (problem: TextKey | null, keys?: string) => void
 }): React.JSX.Element {
   const { t } = useText()
   const [choosing, setChoosing] = useState(false)
@@ -55,8 +59,13 @@ export function ShortcutField(props: {
       props.onProblem(PROBLEMS[read.problem])
       return
     }
+    const used = props.usedBy(read.accelerator)
+    if (used) {
+      props.onProblem(used, read.accelerator)
+      return
+    }
     props.onProblem(null)
-    void changeWindows({ name: 'shortcut', value: read.accelerator }).then((changed) => {
+    void changeWindows({ name: props.of, value: read.accelerator }).then((changed) => {
       setChoosing(false)
       props.onProblem(changed ? null : 'winFailed')
     })

@@ -1,6 +1,6 @@
 // The answer to the item the person copied, over the game for some seconds. The window only shows:
 // it takes neither the keyboard nor the mouse, and what is under it gets every click.
-import type { BrowserWindow, WebContents } from 'electron'
+import type { BrowserWindow } from 'electron'
 import type { CopiedItemCard } from '../../../shared/poe2/copied-item'
 import {
   OVER_SIZE,
@@ -8,20 +8,21 @@ import {
   hasLeft,
   placeInCorner
 } from '../../../shared/poe2/windows/over-place'
+import type { PanelCorner } from '../../../shared/poe2/windows/panel'
+import { placeApart } from '../../../shared/poe2/windows/panel-place'
 import type { OverPlace, OverSettings } from '../../../shared/poe2/windows/windows-state'
 import type { WindowRect } from '../../window/presentation/window-bounds-validation'
 import type { GameWindow } from './game-window'
+import { createOverHost } from './over-host'
+import { createOverPanel } from './over-panel'
 
 const ANSWERED_MS = 8_000
 /** The engine may be starting. Its answer still shows when it comes later. */
 const MEASURING_MS = 20_000
 /** With the answer there and its value still on the way: the longest the trade site is waited for. */
 const VALUING_MS = 45_000
-const UNUSED_MS = 3 * 60_000
 /** Only while it is on the screen: the person may go to another window. */
 const LOOK_MS = 120
-/** The page empties itself before it is hidden, so that the next item never begins with this one. */
-const EMPTYING_MS = 80
 
 type Point = { x: number; y: number }
 
@@ -30,7 +31,7 @@ type Copy = {
   isAnswered: boolean
   isValuing: boolean
   /** Null while it is looked for, and for good when the game was not in front. */
-  over: { game: number; place: WindowRect } | null
+  over: { game: number; area: WindowRect } | null
   /** Where the pointer was over the item. */
   from: Point
   /** The person moved on, so nothing more known of it brings it back. */
@@ -55,76 +56,73 @@ export function createOverGame(outside: {
   /** Whether the game, in front at a new copy, hides whatever shows over it. */
   readonly tellHidden: (isHidden: boolean) => void
   readonly tell: (window: BrowserWindow) => void
+  /** The game's own place, in the units of the screen. */
+  readonly placeOf?: (game: WindowRect) => WindowRect
+  readonly corner?: () => PanelCorner
+  readonly panelChanged?: () => void
+  readonly panelBegins?: () => void
   /** False where no window may show. */
   readonly mayShow: () => boolean
 }) {
-  let window: BrowserWindow | null = null
-  let isReady = false
-  let isShown = false
   let copy: Copy | null = null
   let leaving: NodeJS.Timeout | undefined
   let looking: NodeJS.Timeout | undefined
-  let hiding: NodeJS.Timeout | undefined
-  let closing: NodeJS.Timeout | undefined
 
-  function close(): void {
-    for (const timer of [leaving, looking, hiding, closing]) {
-      clearTimeout(timer)
-    }
-    isShown = false
-    const gone = window
-    window = null
-    if (gone && !gone.isDestroyed()) {
-      gone.destroy()
-    }
-  }
-
-  function hide(): void {
-    if (!isShown) {
-      return
-    }
-    isShown = false
+  function rest(): void {
     clearTimeout(leaving)
     clearInterval(looking)
-    if (window && isReady) {
-      outside.tell(window)
-    }
-    hiding = setTimeout(() => window?.hide(), EMPTYING_MS)
-    clearTimeout(closing)
-    closing = setTimeout(close, UNUSED_MS)
-    closing.unref()
   }
 
-  function appear(): void {
-    if (window && isReady && isShown) {
-      outside.tell(window)
-      if (outside.mayShow() && !window.isVisible()) {
-        // Inactive: the game keeps the keyboard.
-        window.showInactive()
+  const host = createOverHost({
+    open: outside.open,
+    tell: outside.tell,
+    mayShow: outside.mayShow,
+    closed: () => {
+      rest()
+      panel.closed()
+    }
+  })
+  const panel = createOverPanel({
+    host,
+    game: outside.game,
+    areasOf: (game) => {
+      const area = outside.areaOf(game, outside.cursor())
+      return { game: (game && outside.placeOf?.(game)) ?? area, card: area }
+    },
+    corner: () => outside.corner?.() ?? 'left-top',
+    tellHidden: outside.tellHidden,
+    begins: () => outside.panelBegins?.(),
+    changed: () => {
+      if (panel.place()) {
+        makeRoom()
       }
+      outside.panelChanged?.()
     }
+  })
+
+  function hide(): void {
+    rest()
+    host.hide('card')
   }
 
-  function put(place: WindowRect): void {
-    if (!window) {
-      const opened = outside.open(place)
-      window = opened
-      isReady = false
-      opened.once('ready-to-show', () => {
-        if (window === opened) {
-          isReady = true
-          appear()
-        }
-      })
-      opened.webContents.on('render-process-gone', () => window === opened && close())
-      opened.on('closed', () => window === opened && close())
-      return
+  /** Never one over the other. Where both do not fit, the answer stays: it was asked for last. */
+  function placeOf(from: Point, area: WindowRect): WindowRect {
+    const where: Record<OverPlace, typeof placeInCorner> = {
+      item: placeBesideCursor,
+      corner: placeInCorner
     }
-    window.setBounds(place)
-    // Going to a monitor of another scale, the first time still counts in the scale of the last one.
-    const now = window.getBounds()
-    if (now.width !== place.width || now.height !== place.height) {
-      window.setBounds(place)
+    const place = where[outside.settings().place]
+    const apart = placeApart(place, from, area, OVER_SIZE, panel.place()?.seen ?? null)
+    if (!apart) {
+      panel.hide()
+    }
+    return apart ?? place(from, area, OVER_SIZE)
+  }
+
+  /** The panel came, or changed its corner, with the card already there. */
+  function makeRoom(): void {
+    if (copy?.over && host.has('card')) {
+      host.show('card', placeOf(copy.from, copy.over.area))
     }
   }
 
@@ -141,13 +139,11 @@ export function createOverGame(outside: {
       hide()
       return
     }
-    clearTimeout(hiding)
-    clearTimeout(closing)
-    isShown = true
-    if (isNew || !window) {
-      put(over.place)
+    if (isNew || !host.has('card')) {
+      host.show('card', placeOf(one.from, over.area))
+    } else {
+      host.tell()
     }
-    appear()
     clearTimeout(leaving)
     leaving = setTimeout(hide, stayOf(one))
     clearInterval(looking)
@@ -180,15 +176,7 @@ export function createOverGame(outside: {
     }
     if (game) {
       outside.tellHidden(game.hidesOthers)
-      const where: Record<OverPlace, typeof placeInCorner> = {
-        item: placeBesideCursor,
-        corner: placeInCorner
-      }
-      const place = where[outside.settings().place]
-      mine.over = {
-        game: game.window,
-        place: place(cursor, outside.areaOf(game.place, cursor), OVER_SIZE)
-      }
+      mine.over = { game: game.window, area: outside.areaOf(game.place, cursor) }
     }
     present(mine, true)
   }
@@ -200,7 +188,13 @@ export function createOverGame(outside: {
       if (!card) {
         copy = null
         hide()
-      } else if (copy && copy.card.id === card.id && card.kept && !copy.card.kept && isShown) {
+      } else if (
+        copy &&
+        copy.card.id === card.id &&
+        card.kept &&
+        !copy.card.kept &&
+        host.has('card')
+      ) {
         // Copied again to say it is worn: the confirmation stays where the person is looking.
         copy = {
           ...copy,
@@ -223,17 +217,35 @@ export function createOverGame(outside: {
         copy.isValuing = isValuing(card)
         copy.card = card
         // The value never brings back what already left: only the answer does.
-        if (copy.over && (isFirstAnswer || ((isOtherWait || isServed) && isShown))) {
+        if (copy.over && (isFirstAnswer || ((isOtherWait || isServed) && host.has('card')))) {
           present(copy, false)
         } else {
-          appear()
+          host.tell()
         }
       }
     },
     /** Null while nothing is to be seen. */
-    card: (): CopiedItemCard | null => (isShown ? (copy?.card ?? null) : null),
-    isPage: (page: WebContents): boolean => window?.webContents === page,
+    card: (): CopiedItemCard | null => (host.has('card') ? (copy?.card ?? null) : null),
+    cardAt: host.cardAt,
+    panel: {
+      toggle: panel.toggle,
+      hide: panel.hide,
+      place: panel.place,
+      moved: () => {
+        panel.moved()
+        makeRoom()
+      },
+      /** Something it shows changed. */
+      tell: () => {
+        if (panel.place()) {
+          host.tell()
+        }
+      }
+    },
+    isPage: host.isPage,
     hide,
-    close
+    /** The person turned the answer off: only the panel may keep the window. */
+    turnedOff: () => (panel.place() ? hide() : host.close()),
+    close: host.close
   }
 }

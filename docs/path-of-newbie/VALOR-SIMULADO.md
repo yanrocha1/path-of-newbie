@@ -196,3 +196,61 @@ Mercados 201 a 203, 1.500 itens de dez tipos. Cada item foi medido inteiro e, de
 - Antes, 112 desses itens ouviam que não valiam o tempo e 138, todos únicos, ganhavam preço para anunciar como se a linha não existisse. Agora são zero e zero.
 - As buscas também são as mesmas: nenhuma a mais por cópia.
 - O mercado simulado não tem waystone. Ela é conferida só em `portuguese-waystone.test.ts`.
+
+## Linha rara, varinha e foco: antes → depois
+
+"Antes" é a 0.15.0. Tudo com itens e anúncios inventados.
+
+**Prova grande** (coleções 1, 2 e 3, 1.224 itens): nenhum valor mudou, nem para baixo nem para cima. Em mais seis coleções (4 a 9, 2.448 itens), também nenhum.
+
+| Resultado             | Coleção 1 | Coleção 2 | Coleção 3 |
+| --------------------- | --------- | --------- | --------- |
+| Abaixo, valor fechado | 2 → 2     | 1 → 1     | 5 → 5     |
+| Abaixo, "a partir de" | 3 → 3     | 13 → 13   | 4 → 4     |
+| Acima, valor fechado  | 10 → 10   | 11 → 11   | 8 → 8     |
+| Acima, "a partir de"  | 7 → 7     | 5 → 5     | 6 → 6     |
+| Não sei dizer         | 2 → 2     | 1 → 1     | 1 → 1     |
+| Sem resposta          | 4 → 4     | 4 → 4     | 6 → 6     |
+| Certo                 | 380 → 380 | 373 → 373 | 378 → 378 |
+
+Ela tem poucos itens destes tipos e quase sempre um igual à venda. Por isso medimos à parte 960 itens de cada tipo no mesmo mercado, tirando da venda só o que a primeira busca acharia: todos, ou todos menos um. O roteiro dessa medida não ficou no repositório.
+
+"Caiu" é mais de 30% abaixo da 0.15 **e** abaixo de 70% do justo. "Antes do conserto" é o commit `c9195a60c`.
+
+| Caíram: antes do conserto → agora     | Com um igual | Sem igual |
+| ------------------------------------- | ------------ | --------- |
+| Amuleto, +3 num tipo                  | 117 → 0      | 82 → 0    |
+| Amuleto, +1 em todas                  | 135 → 0      | 77 → 0    |
+| Amuleto com +1 em todas e +3 num tipo | 188 → 0      | 0 → 0     |
+| Cinto com splash                      | 116 → 0      | 27 → 0    |
+| Varinha com as três                   | 57 → 0       | 0 → 0     |
+| Foco                                  | 0 → 0        | 0 → 0     |
+
+- **Nenhum item que tinha valor na 0.15 ficou sem.** Antes do conserto, 74 ficavam sem igual à venda e 233 com um igual.
+- O foco dava zero nesta conta, mas caía noutra: tirando da venda o que a busca nova acharia, em vez do que a 0.15 acharia. Hoje a primeira busca dele é a da 0.15, e as duas contas são a mesma.
+
+| Sem igual à venda                     | Sem resposta: 0.15 → agora | Respostas novas: antes do conserto → agora |
+| ------------------------------------- | -------------------------- | ------------------------------------------ |
+| Amuleto, +3 num tipo                  | 401 → 374                  | 111 → 27                                   |
+| Amuleto, +1 em todas                  | 383 → 311                  | 112 → 72                                   |
+| Amuleto com +1 em todas e +3 num tipo | 558 → 153                  | 405 → 405                                  |
+| Cinto com splash                      | 464 → 369                  | 159 → 95                                   |
+| Varinha com as três                   | 45 → 45                    | 0 → 0                                      |
+| Foco                                  | 131 → 131                  | 6 → 0                                      |
+
+- **O custo:** menos respostas novas. Quase sempre elas são um piso bem abaixo do justo, dito "a partir de".
+- Com um igual que pede caro demais, o valor sai tão alto quanto saía na 0.15, só que "a partir de".
+- **Por que a linha rara sozinha só vale quando a busca larga pede o mesmo:** aí a 0.15 não acharia ninguém a mais, então não há valor para cair. Aceitar a larga pedindo até 10% menos deixava 4 quedas em mais de 15 mil respostas.
+- **Varinha com 2 a 5 iguais à venda:** a segunda busca ainda pedia as três, com metade da que seria largada, e algumas caíam ou ficavam sem resposta. Agora ela é sempre a busca larga comum. Medido em 982 varinhas, deixando à venda só alguns dos que a primeira busca acharia; "antes" é o commit `4f1f0b54b`:
+
+| Iguais à venda | Varinhas | Caíram: antes → agora | Perderam a resposta: antes → agora | Mesmos números da 0.15, agora |
+| -------------- | -------- | --------------------- | ---------------------------------- | ----------------------------- |
+| Nenhum         | 982      | 0 → 0                 | 0 → 0                              | 974                           |
+| 1              | 982      | 0 → 0                 | 0 → 0                              | 934                           |
+| 2              | 982      | 9 → 0                 | 2 → 0                              | 982                           |
+| 3              | 982      | 1 → 0                 | 1 → 0                              | 982                           |
+| 4              | 981      | 1 → 0                 | 0 → 0                              | 981                           |
+| 6              | 977      | 0 → 0                 | 0 → 0                              | 977                           |
+| 10             | 885      | 0 → 0                 | 0 → 0                              | 885                           |
+
+- Um piso quase de graça, num item com outra linha forte que ninguém à venda tem, continua sendo "não sei dizer".

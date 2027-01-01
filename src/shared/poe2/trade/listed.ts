@@ -1,5 +1,6 @@
 import type { InCoin } from '../prices/coins'
 import type { PriceCurrency } from '../prices/price-file'
+import type { AdLine } from '../trade-tools/trade-ad'
 import type { AdValues } from './ad-values'
 import type { Alike, Likeness } from './likeness'
 import type { NotCompared } from './not-compared'
@@ -18,8 +19,12 @@ export type Listed = {
   readonly seller?: string | null
   /** In ms. */
   readonly listedAt?: number | null
+  /** Absent when the site did not say. */
+  readonly itemLevel?: number
   /** What it gives, to compare with the item. Absent when the site did not say. */
   readonly gives?: AdValues
+  /** Its lines as the site writes them, to tell which ones the item does not have. */
+  readonly lines?: readonly Pick<AdLine, 'text' | 'kind' | 'stat'>[]
   /** Which search found it, when more than one was made. */
   readonly from?: TradeQuery
 }

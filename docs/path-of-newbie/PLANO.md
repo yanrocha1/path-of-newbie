@@ -1,6 +1,6 @@
 # Plano
 
-Situação da versão 0.15.0, em dezembro de 2026.
+Situação da versão 0.16.0, em dezembro de 2026.
 
 **A direção:** o app tem de ser útil sem IA nenhuma. A IA é um extra.
 
@@ -28,6 +28,7 @@ Situação da versão 0.15.0, em dezembro de 2026.
 - **O que eu melhoro?** Sem IA, na aba O que melhorar: até cinco passos em ordem. Primeiro o que está quebrado, depois o que é de graça, por último a peça para comprar, cada um com os números do motor e um botão. Enquanto o app não conhece todas as peças que a pessoa veste, ele não fala de resistência, atributo nem Spirit e não manda comprar: pede para copiar as que faltam ou dizer que o lugar está vazio, e segue com o que é de graça. Com IA, ela vê o mesmo plano e também pede o dela na conversa, que a pessoa aceita ou desfaz um passo de cada vez.
 - **Troca sugerida na conversa:** um suporte, uma peça ou pontos da árvore e da ascendência da build, com antes e depois, aceitar e desfazer. Se não dá para fazer, o cartão diz por quê e o que dá para fazer, e a IA fica sabendo.
 - **Ctrl+C num item do jogo:** do que se veste, o app diz se serve para a build; do resto, o que é, o que faz e quanto vale, mesmo sem build. O valor vem só de quem vende na hora. A pessoa desliga em Ajustes > Geral. Os copiados podem ser comparados numa lista.
+- **Busca do Ctrl+C por cima do jogo (0.16):** a pessoa escolhe em Ajustes > Geral, por três prévias, o que o Ctrl+C abre: a simples, que é o cartão e o padrão; a média, uma coluna ao lado do inventário; ou a completa, uma janela grande. F9 abre a que ela escolheu, ou a média para quem usa a simples. As três mostram o mesmo valor, com as mesmas buscas. As duas últimas mostram também até dez anúncios da busca que deu o valor, com o que muda do item da pessoa, e só buscam de novo no botão. "Ajustar a busca", no app, usa a mesma peça. Falta provar com o jogo aberto ([roteiro](provas/busca-completa.md)).
 - **Joias da árvore:** a pessoa diz qual joia está em qual encaixe, e as contas passam a usar as dela.
 - **O que falta na build:** atributos, Spirit, resistências e lugares vazios, na Build. Avisa quando o arquivo pode não contar as recompensas da campanha.
 - **O que melhorar:** a pessoa diz quanto tem, e a IA monta na aba o que comprar por bloco de nível, uma peça por lugar, sem quebrar as resistências.
@@ -38,6 +39,7 @@ Situação da versão 0.15.0, em dezembro de 2026.
 - Últimos avisos do app, e um lembrete de olhar os vendedores ao subir de nível.
 - **Contagem de uso:** quantos usam por dia, semana e mês e quantos estão abertos agora, sem saber quem. Vem ligada, com aviso antes, e desliga em Ajustes, Dados e limpeza. O serviço está em [contagem](../../contagem/LEIA-ME.md).
 - Janelinha por cima do jogo e segunda tela.
+- **Painel por cima do jogo:** F6 abre e fecha. Mostra o último valor, a cotação, os itens copiados que têm valor e o próximo ponto. Falta provar com o jogo aberto ([roteiro](provas/painel-por-cima-do-jogo.md)).
 - **Atlas:** a árvore principal é um mapa que se arrasta e dá zoom, com o próximo ponto e a opção a escolher. Uma rota para cada mecânica, rota pelo que a pessoa quer e importação de rota. Os personagens da mesma liga usam um Atlas só, sem pergunta: pontos, rota e passos. Os três mestres, com as 4 opções que vale pegar em cada um, em ordem, e a próxima em destaque.
 
 ## Falta

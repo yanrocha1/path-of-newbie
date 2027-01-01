@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import type { CopiedAdjusting } from '../../../shared/poe2/copied-item'
+import type { AdjustedFound, CopiedAdjusting, ForSale } from '../../../shared/poe2/copied-item'
 import { UNWORN_ITEMS } from '../../../shared/poe2/copied-item/any-item.test-support'
 import { TABLETS } from '../../../shared/poe2/copied-item/tablets.test-support'
 import {
@@ -144,10 +144,17 @@ const open = () =>
     } as never
   })
 type Desk = ReturnType<typeof open>
+/** Each with what the item has; the sum of the resistances is none of them. */
+const EVERY_LINE = Symbol('every line of the item')
+const everyLine = async (desk: Desk, text: string, missed?: readonly string[]) =>
+  ((await desk.linesOf(text, missed)) ?? [])
+    .filter(({ cannot, number, value }) => !cannot && number !== 'resistance' && value !== 0)
+    .map(({ key, value }): AdjustChoice => ({ key, min: value }))
 const press = async (desk: Desk, text: string, choice: unknown, missed?: readonly string[]) => {
   const said: CopiedAdjusting[] = []
   const { signal } = new AbortController()
-  const came = await desk.adjusted(text, choice, signal, (now) => said.push(now), missed)
+  const wanted = choice === EVERY_LINE ? await everyLine(desk, text, missed) : choice
+  const came = await desk.adjusted(text, wanted, signal, (now) => said.push(now), missed)
   return { came, said }
 }
 const copy = async (desk: Desk, text: string): Promise<CopiedWorth | undefined> => {
@@ -215,6 +222,210 @@ describe('the lines to choose from', () => {
   })
 })
 
+const BASE_RING = RING.replace(
+  `${RULE}\n+80`,
+  `${RULE}\n+25% to Cold Resistance (implicit)\n${RULE}\n+80`
+).concat('\n+31% to Cold Resistance')
+const OWN = [
+  '+80 to maximum Life',
+  '+35% to Fire Resistance',
+  '8% increased Mana Regeneration Rate',
+  '+31% to Cold Resistance'
+]
+const selling = (explicitMods: string[], implicitMods: string[] = [], more: object = {}) => {
+  const { item, ...rest } = ad(5, 'exalted') as { item: object }
+  return { ...rest, item: { ...item, explicitMods, implicitMods, ...more } }
+}
+const adsOf = async (text: string, choice: unknown, ...sold: object[]) => {
+  site.replies.fetch = read(...sold)
+  return (await press(open(), text, choice)).came as AdjustedFound
+}
+
+describe('what an ad is beside the whole item', () => {
+  const cold = ['+25% to Cold Resistance']
+
+  it('is the same only with every line asked for, read, and none besides', async () => {
+    const { ads } = await adsOf(
+      BASE_RING,
+      EVERY_LINE,
+      selling(OWN, cold),
+      selling([...OWN, '+45% to Chaos Resistance', '16% increased Cast Speed'], cold),
+      selling(OWN),
+      selling(OWN.slice(1), cold),
+      selling(OWN, cold, { enchantMods: ['20% increased Mana Regeneration Rate'] }),
+      // Whoever buys puts their own.
+      selling(OWN, cold, { runeMods: ['+12% to Chaos Resistance'] })
+    )
+    expect(ads.map(({ isWhole, more }) => [isWhole, more])).toEqual([
+      [true, []],
+      [false, ['+45% to Chaos Resistance', '16% increased Cast Speed']],
+      [false, []],
+      [false, []],
+      [false, ['20% increased Mana Regeneration Rate']],
+      [true, []]
+    ])
+  })
+
+  it('is not known to be the same with a line left out or not understood', async () => {
+    const own = OWN.slice(0, 3)
+    const choice = [
+      { key: 'line #% to fire resistance', min: 35 },
+      { key: 'line #% increased mana regeneration rate', min: 8 }
+    ]
+    const poor = selling(['+10 to maximum Life', ...own.slice(1)])
+    expect((await adsOf(RING, choice, poor)).ads).toMatchObject([{ isWhole: false, more: [] }])
+    const { ads: unread } = await adsOf(UNREAD_RING, EVERY_LINE, selling(own))
+    expect(unread).toMatchObject([{ isWhole: false, more: [] }])
+  })
+
+  it('does not say that an ad has more while a line of the item was not understood', async () => {
+    const said = 'Velocidade inventada aumentada em 16%'
+    const own = OWN.slice(0, 3)
+    const sold = [...own, '16% increased Cast Speed']
+    site.replies.fetch = read(selling(sold))
+    const missed = await press(open(), `${RING}\n${said}`, EVERY_LINE, [said])
+    expect((missed.came as AdjustedFound).ads).toMatchObject([{ isWhole: false, more: [] }])
+    // With all of it understood, it does.
+    const { ads } = await adsOf(RING, EVERY_LINE, selling(sold))
+    expect(ads).toMatchObject([{ isWhole: false, more: ['16% increased Cast Speed'] }])
+  })
+
+  it('says so of a unique too', async () => {
+    const said = 'Quando inventa, ganha o que inventou'
+    site.replies.fetch = read(selling(['+45 to maximum Life', 'Invented words of the site']))
+    const { came } = await press(open(), `${ITEMS.unique}\n${said}`, EVERY_LINE, [said])
+    expect((came as AdjustedFound).ads).toMatchObject([{ isWhole: false, more: [] }])
+  })
+
+  it('takes nothing of a waystone for more, but for a number the other does not show', async () => {
+    const mods = [
+      '25% increased Quantity of Items found in Map',
+      'Monsters deal 28% of Damage as Extra Cold',
+      'Players are Cursed with Enfeeble'
+    ]
+    const shows = (...labels: [string, string][]) => ({
+      properties: labels.map(([name, value]) => ({ name, values: [[value, 0]] }))
+    })
+    const own = [
+      ['Revives Available', '3'],
+      ['Waystone Drop Chance', '+45%']
+    ] satisfies [string, string][]
+    const { ads } = await adsOf(
+      ITEMS.waystone,
+      EVERY_LINE,
+      selling(mods, [], shows(...own)),
+      selling(mods, [], shows(...own, ['Pack Size', '+20%']))
+    )
+    expect(ads.map(({ isWhole, more }) => [isWhole, more])).toEqual([
+      [true, []],
+      [false, []]
+    ])
+  })
+})
+
+describe('what is for sale in the search of the value', () => {
+  it('is what that search already found, and says what an ad came without', async () => {
+    const own = OWN.slice(0, 3)
+    site.replies.fetch = read(selling(own), selling(own.slice(1)))
+    const desk = open()
+    const worth = await copy(desk, RING)
+    const asked = site.asked.length
+    const came = (await desk.forSaleOf(RING, worth)) as ForSale
+    expect(site.asked).toHaveLength(asked)
+    expect(came.chose.map(({ key }) => key)).toContain('line # to maximum life')
+    expect(came.ads.map(({ lacks = [] }) => lacks)).toEqual([[], ['line # to maximum life']])
+    expect(came).not.toHaveProperty('worth')
+  })
+
+  it('is never of another search than the one that is told', async () => {
+    const desk = open()
+    const other = ITEMS.waystone.replace(
+      /(\d+)% increased/,
+      (_, more: string) => `${+more + 1}% increased`
+    )
+    expect(other).not.toBe(ITEMS.waystone)
+    site.replies.search = found(0)
+    const none = await copy(desk, ITEMS.waystone)
+    expect(none?.is).toBe('none')
+    site.replies.search = found(4, 12)
+    site.replies.fetch = read(...[5, 5.2, 5.5, 5.6].map((one) => ad(one, 'exalted')))
+    const { signal } = new AbortController()
+    await desk.closer(ITEMS.waystone, none as never, signal)
+    clock += 25 * 60_000
+    site.replies.search = found(0)
+    const worth = await copy(desk, other)
+    expect(worth).toMatchObject({ is: 'range', total: 12 })
+    expect(await desk.forSaleOf(other, worth)).toMatchObject({ total: 12 })
+    clock += 6 * 60_000
+    expect(await desk.forSaleOf(other, worth)).toBeNull()
+  })
+
+  it('without a price that can be compared, is of the search that did find some', async () => {
+    let asked = 0
+    site.replies.search = () => ((asked += 1) === 1 ? found(0) : found(3, 3))
+    site.replies.fetch = read(...[1, 2, 3].map((one) => ad(one, 'a-coin-nobody-knows')))
+    const desk = open()
+    const worth = await copy(desk, RING)
+    expect(searches()).toHaveLength(2)
+    expect(worth).toMatchObject({ is: 'no-price', search: searches()[1] })
+    expect(await desk.forSaleOf(RING, worth)).toMatchObject({ total: 3 })
+  })
+
+  it('is not known without that search, nor of what has no lines', async () => {
+    expect(await open().forSaleOf(RING, undefined)).toBeNull()
+    expect(await open().forSaleOf(UNWORN_ITEMS.currency.en, undefined)).toBe('no-lines')
+  })
+})
+
+describe('what the base gives', () => {
+  const key = 'implicit #% to cold resistance'
+
+  it('is a line apart from the same one of the item, asked for by its own name', async () => {
+    const lines = await open().linesOf(BASE_RING)
+    expect(lines!.filter(({ says }) => /Cold/.test(says[0]!) && says.length === 1)).toMatchObject([
+      { key: 'line #% to cold resistance', value: 31, within: 'resistance' },
+      { key, value: 25, within: 'resistance', isImplicit: true }
+    ])
+    const { ads } = await adsOf(BASE_RING, EVERY_LINE, selling(OWN, ['+22% to Cold Resistance']))
+    expect(searches()[0]!.stats).toContainEqual(line('implicit.stat_4220027924', { min: 25 }))
+    expect(searches()[0]!.stats).toContainEqual(line('explicit.stat_4220027924', { min: 31 }))
+    expect(ads[0]!.has).toMatchObject({ 'line #% to cold resistance': 31, [key]: 22 })
+  })
+
+  it('stays when the item has the very same line of its own', async () => {
+    const lines = await open().linesOf(BASE_RING.replace('+31%', '+25%'))
+    expect(lines!.filter(({ says }) => says.join() === '+25% to Cold Resistance')).toHaveLength(2)
+  })
+
+  it('is there once when it was not understood', async () => {
+    const said = '+25% ao frio inventado (implicit)'
+    const text = BASE_RING.replace('+25% to Cold Resistance (implicit)', said)
+    const lines = await open().linesOf(text, [said])
+    expect(lines!.filter(({ says }) => says[0]!.includes('inventado'))).toMatchObject([
+      { says: ['+25% ao frio inventado'], cannot: true, isUnread: true, isImplicit: true }
+    ])
+  })
+
+  it('left out of the search, makes the value only from a price up', async () => {
+    const life = { key: 'line # to maximum life', min: 80 }
+    const sold = [90, 91, 92, 93].map(() => selling(['+99 to maximum Life', ...OWN.slice(1)]))
+    const { worth: out } = await adsOf(BASE_RING, [life], ...sold)
+    expect(out).toMatchObject({
+      atLeast: true,
+      lacks: [{ is: 'line', text: '+25% to Cold Resistance' }]
+    })
+    // Asked for by itself or in the sum of them, it is in.
+    for (const own of [
+      { key, min: 25 },
+      { key: 'resistance', min: 91 }
+    ]) {
+      const { worth } = await adsOf(BASE_RING, [life, own], ...sold)
+      expect(worth).toMatchObject({ is: 'range' })
+      expect(worth).not.toHaveProperty('atLeast')
+    }
+  })
+})
+
 describe('a search with the lines the person chose', () => {
   it.each<[keyof typeof ITEMS, AdjustChoice[], unknown[], object]>([
     [
@@ -273,6 +484,90 @@ describe('a search with the lines the person chose', () => {
       ...(shown && { equipment_filters: shown }),
       ...(header && { map_filters: header })
     }).toEqual(filters)
+  })
+
+  it('of the whole item asks once for every line, each from its own number up', async () => {
+    await press(open(), UNREAD_RING, EVERY_LINE)
+    expect(searches().map(({ stats }) => stats)).toEqual([
+      [
+        line('explicit.stat_3299347043', { min: 80 }),
+        line('explicit.stat_3372524247', { min: 35 }),
+        line('explicit.stat_789117908', { min: 8 })
+      ]
+    ])
+  })
+
+  it('asks for no more than the most the person said', async () => {
+    await press(open(), RING, [{ key: 'line # to maximum life', min: 70, max: 90 }])
+    await press(open(), ITEMS.armour, [
+      { key: 'line #% reduced attribute requirements', min: 25, max: 35 }
+    ])
+    expect(searches().map(({ stats }) => stats)).toEqual([
+      [line('explicit.stat_3299347043', { min: 70, max: 90 })],
+      [line('explicit.stat_3639275092', { min: -35, max: -25 })]
+    ])
+    const wrong = [{ key: 'line # to maximum life', min: 70, max: 60 }]
+    expect((await press(open(), RING, wrong)).came).toBeNull()
+    expect(searches()).toHaveLength(2)
+  })
+
+  it('has the ads from the cheapest up, whatever the coin, and never who sells them', async () => {
+    site.replies.fetch = read(
+      ad(1, 'divine', true, 'InventedSeller#1'),
+      ad(30, 'exalted', true, 'InventedSeller#2'),
+      ad(2, 'chaos', true, 'InventedSeller#3'),
+      ad(1, 'exalted', false, 'InventedSeller#4')
+    )
+    const { came } = await press(open(), RING, EVERY_LINE)
+    const { ads, total } = came as AdjustedFound
+    expect(ads.map(({ amount, currency }) => [amount, currency])).toEqual([
+      [2, 'chaos'],
+      [30, 'exalted'],
+      [1, 'divine']
+    ])
+    expect(total).toBe(150)
+    expect(ads[0]!.listedAt).toBe(Date.parse('2030-01-01T00:00:00Z'))
+    expect(JSON.stringify(came)).not.toMatch(/InventedSeller|seller"/)
+  })
+
+  it('with none for sale says which line to try without: the one people pay the least for', async () => {
+    site.replies.search = found(0)
+    const { came } = await press(open(), RING, EVERY_LINE)
+    expect(came).toMatchObject({
+      total: 0,
+      ads: [],
+      tryWithout: 'line #% increased mana regeneration rate'
+    })
+    expect((came as AdjustedFound).chose).toHaveLength(3)
+    // With one line only there is nothing to try without.
+    const one = await press(open(), RING, [{ key: 'line # to maximum life', min: 80 }])
+    expect(one.came).not.toHaveProperty('tryWithout')
+  })
+
+  it('is from that price up for an item that is above all the ones for sale', async () => {
+    const selling = (life: number) => (one: object) => {
+      const { item, ...rest } = one as { item: object }
+      return {
+        ...rest,
+        item: {
+          ...item,
+          explicitMods: [
+            `+${life} to maximum Life`,
+            '+35% to Fire Resistance',
+            '8% increased Mana Regeneration Rate'
+          ]
+        }
+      }
+    }
+    const choice = [{ key: 'line # to maximum life', min: 60 }]
+    const four = [ad(5, 'exalted'), ad(5, 'exalted'), ad(5.5, 'exalted'), ad(6, 'exalted')]
+    site.replies.fetch = read(...four.map(selling(70)))
+    const above = await press(open(), RING, choice)
+    expect(above.came).toMatchObject({ worth: { is: 'range', atLeast: true } })
+    expect((above.came as AdjustedFound).ads[0]!.has).toEqual({ 'line # to maximum life': 70 })
+    site.replies.fetch = read(...four.map(selling(90)))
+    const among = await press(open(), RING, choice)
+    expect((among.came as AdjustedFound).worth).not.toHaveProperty('atLeast')
   })
 
   it('is one search and one reading for each press, and none for the same choice again', async () => {

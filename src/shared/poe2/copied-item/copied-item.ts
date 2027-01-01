@@ -5,6 +5,7 @@ import type { Poe2CannotTell, Poe2PieceAnswer, Poe2UnreadReason } from '../engin
 import type { DamageSkill } from '../engine/shown-numbers'
 import type { ItemPrice } from '../prices'
 import type { SwapWorseId } from '../swap'
+import type { AdjustedAd } from '../trade/adjusted-ads'
 import type { AdjustChoice, AdjustChosen, AdjustedWorth, AdjustLine } from '../trade/adjust-lines'
 import type { TradeQuery } from '../trade/trade-link'
 import type { ItemWording } from './item-wording'
@@ -229,12 +230,25 @@ export type CopiedAdjusting =
   /** `queued`: its turn comes by itself, in seconds. The others ask for another press. In ms. */
   | { readonly is: 'queued' | 'wait' | 'stopped'; readonly until: number }
 
+export type AdjustedFound = {
+  readonly worth: AdjustedWorth
+  readonly chose: readonly AdjustChosen[]
+  /** How many are for sale at once like that, of which `ads` are the cheapest. */
+  readonly total: number
+  readonly ads: readonly AdjustedAd[]
+  /** With none for sale, the key of the line to let go first. Only the person does it. */
+  readonly tryWithout?: string
+}
+
+/** What the search of the app's own value found. */
+export type ForSale = Omit<AdjustedFound, 'worth'>
+
 /** The search made again with the lines the person chose. `worth` of the card stays the app's own. */
 export type CopiedAdjusted = {
   /** Until it ends, or why nothing came. */
   readonly now?: CopiedAdjusting
   /** What came of it, and of which lines. */
-  readonly found?: { readonly worth: AdjustedWorth; readonly chose: readonly AdjustChosen[] }
+  readonly found?: AdjustedFound
 }
 
 export type CopiedItemCard = {
@@ -258,8 +272,12 @@ export type CopiedItemCard = {
   readonly paid?: Paid
   /** How a closer look at the value goes, from the press until it ends; `worth` has what came of it. */
   readonly closer?: CopiedCloser
-  /** Only in the app's own window. */
+  /** Only in the app's own window and in the whole search. */
   readonly adjusted?: CopiedAdjusted
+  /** Only for the whole search. Null when what the value came from is not known any more. */
+  readonly forSale?: ForSale | null
+  /** What they copy opens the whole search. Its value is the one of the simple card. */
+  readonly whole?: true
   readonly kept?: CopiedKept
   /** The person never copied an item twice yet: one line teaches it. */
   readonly teach?: true

@@ -2,20 +2,18 @@ import { ipcMain } from 'electron'
 import {
   isItemText,
   POE2_COPIED_ITEM_CHANNELS,
-  type CopiedItemState,
-  type CopiedItemWanted
+  type CopiedItemState
 } from '../../../shared/poe2/copied-item'
 import { sendToTrustedUIRenderer } from '../../ipc/ui'
 import type { Poe2BuildStore } from '../build/build-store'
 import type { PobEngineService } from '../engine/pob-engine-service'
-import { itemInEnglish } from '../item-language'
+import { itemInEnglish, saidInPortuguese } from '../item-language'
 import { gameFront, type GameFront } from '../live/game-front'
 import { onlyApp } from '../live/live-ipc-guards'
 import type { LiveForCopied } from '../live/live-for-copied'
 import type { PriceDesk } from '../prices/price-desk'
 import type { TradeValueDesk } from '../trade-value'
-import { showApp } from '../windows/glance-window'
-import { onCopiedItemAct, showCopiedItem, showServedLate } from '../windows/poe2-windows'
+import { copyOpensWhole, showCopiedItem, showServedLate } from '../windows/poe2-windows'
 import { asTheAppSaysIt } from './adjusted-lines'
 import { registerAdjusting } from './adjusting-ipc'
 import { createCopiedItemDesk } from './copied-item-desk'
@@ -28,6 +26,7 @@ import { watchCopies, windowsCopies, type Copies } from './copy-watch'
 import { pricesAtHand } from './prices-at-hand'
 import { readyInGame } from './ready-in-game'
 import { createSiteChoice } from './site-choice'
+import { followSmallWindows } from './small-window-acts'
 
 /** Looks at new copies unless the person turned it off. What an item is and what it is worth need no
  *  build; only the engine waits for one. */
@@ -101,8 +100,11 @@ export function registerPoe2CopiedItem(
     teaches: () => own !== null && !knowsGesture,
     build: () => store.getCurrent(),
     inEnglish: itemInEnglish,
+    inItsLanguage: saidInPortuguese,
     ...atHand,
     asksWorth: () => values !== null && site.mayAsk(),
+    opensWhole: () => values !== null && copyOpensWhole(),
+    isUnsought: () => !site.mayAsk(),
     worthOf: async (text, signal, tell, missed) => {
       if (site.mayAsk()) {
         await values?.of(text, signal, tell, missed)
@@ -110,7 +112,7 @@ export function registerPoe2CopiedItem(
     },
     closerOf: async (...asked) => (site.mayAsk() && values ? values.closer(...asked) : null),
     adjustedOf: async (...asked) => (site.mayAsk() && values ? values.adjusted(...asked) : null),
-    ...(values && { paidFor: values.paidFor }),
+    ...(values && { paidFor: values.paidFor, forSaleOf: values.forSaleOf }),
     ...(list && { taken: list.taken, measured: list.measured }),
     changed: () => {
       sendToTrustedUIRenderer(POE2_COPIED_ITEM_CHANNELS.changed, state())
@@ -296,26 +298,9 @@ export function registerPoe2CopiedItem(
   })
 
   registerAdjusting(desk, ready, () => (site.mayAsk() ? values : null))
-  registerLastValues(lastValues, ready)
+  registerLastValues(lastValues, ready, { copies: () => on, site: values && site, card: desk.card })
 
-  // The small window only says what was pressed; the app's own window writes and opens.
-  onCopiedItemAct((act) => {
-    const { name, id } = act
-    if (name === 'item-dismiss') {
-      desk.dismiss(id)
-    } else if (desk.card()?.id === id) {
-      const wanted: CopiedItemWanted =
-        name === 'item-wear'
-          ? { id, what: 'wear', slot: act.slot }
-          : { id, what: name === 'item-ask' ? 'ask' : 'search' }
-      // A search opens the person's browser, and the app would come over it. A piece kept as worn
-      // leaves the person in the game.
-      if (wanted.what === 'ask') {
-        showApp()
-      }
-      sendToTrustedUIRenderer(POE2_COPIED_ITEM_CHANNELS.wanted, wanted)
-    }
-  })
+  followSmallWindows(desk, () => values)
   return {
     forgetValues: async () => {
       await ready.catch(() => {})

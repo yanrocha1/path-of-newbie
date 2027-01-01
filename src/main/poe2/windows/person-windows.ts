@@ -2,6 +2,7 @@
 import { screen, type BrowserWindow } from 'electron'
 import { fitWindow } from '../../../shared/poe2/windows/least-size'
 import type { MiniSettings } from '../../../shared/poe2/windows/windows-state'
+import { isBackgroundLaunch } from '../../window/activation/foreground-activation-policy'
 import type { WindowRect } from '../../window/presentation/window-bounds-validation'
 import { createGlanceWindow } from './glance-window'
 import { savedWindows } from './windows-store'
@@ -23,6 +24,16 @@ function atLeast(
     ...fitWindow(place, { width: minWidth, height: minHeight }, workArea),
     minWidth,
     minHeight
+  }
+}
+
+/** The one that is open already. */
+export function bringForward(window: BrowserWindow): void {
+  if (window.isMinimized()) {
+    window.restore()
+  }
+  if (!isBackgroundLaunch()) {
+    window.focus()
   }
 }
 

@@ -1,0 +1,227 @@
+/* The screen of the game, drawn by us, with the versions of the answer to a copy in their places. */
+.game-scene {
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(
+      circle at 50% 40%,
+      color-mix(in srgb, var(--poe2-engraving) 14%, transparent),
+      transparent 46%
+    ),
+    var(--poe2-background);
+}
+.game-scene [data-is] {
+  position: absolute;
+  box-sizing: border-box;
+}
+.game-scene [data-is='orb'] {
+  bottom: calc(var(--game) * 12);
+  left: calc(var(--game) * 12);
+  width: calc(var(--game) * 216);
+  height: calc(var(--game) * 216);
+  border: solid var(--poe2-frame);
+  border-width: calc(var(--game) * 5);
+  border-radius: var(--poe2-round);
+  background: color-mix(in srgb, var(--poe2-life) 34%, var(--poe2-background));
+}
+.game-scene [data-is='orb'][data-side] {
+  right: calc(var(--game) * 12);
+  left: auto;
+  background: color-mix(in srgb, var(--poe2-mana) 34%, var(--poe2-background));
+}
+.game-scene [data-is='skills'] {
+  right: calc(var(--game) * 244);
+  bottom: calc(var(--game) * 20);
+  width: calc(var(--game) * 330);
+  height: calc(var(--game) * 66);
+  background: linear-gradient(90deg, var(--poe2-raised) 88%, transparent 88%);
+  background-size: calc(var(--game) * 66) 100%;
+}
+/* The stash at the left and the bag at the right. */
+.game-scene [data-is='panel'] {
+  top: 0;
+  left: 0;
+  width: var(--side-panel);
+  height: calc(var(--game) * 900);
+  outline: solid var(--poe2-engraving);
+  outline-width: calc(var(--game) * 4);
+  outline-offset: calc(var(--game) * -4);
+  background: color-mix(in srgb, var(--poe2-engraving) 12%, var(--poe2-background));
+}
+.game-scene [data-is='panel'][data-side] {
+  right: 0;
+  left: auto;
+}
+.game-scene [data-is='panel'] > b {
+  position: absolute;
+  top: calc(var(--game) * 22);
+  width: 100%;
+  color: var(--poe2-engraving);
+  font: var(--poe2-title-3);
+  text-align: center;
+}
+.game-scene [data-is='cells'] {
+  --cell: calc(var(--game) * 52.5);
+  bottom: calc(var(--game) * 40);
+  left: calc((var(--side-panel) - var(--cell) * 12) / 2);
+  width: calc(var(--cell) * 12);
+  height: calc(var(--cell) * 12);
+  border: solid var(--poe2-line);
+  border-width: 0 1px 1px 0;
+  background:
+    linear-gradient(90deg, var(--poe2-line) 3%, transparent 3%),
+    linear-gradient(var(--poe2-line) 3%, transparent 3%), var(--poe2-background);
+  background-size: var(--cell) var(--cell);
+}
+.game-scene [data-side] > [data-is='cells'] {
+  height: calc(var(--cell) * 5);
+}
+.game-scene [data-is='worn'] {
+  --wide: 105;
+  --tall: 105;
+  top: calc(var(--game) * var(--y));
+  left: calc(var(--game) * var(--x));
+  width: calc(var(--game) * var(--wide));
+  height: calc(var(--game) * var(--tall));
+  border: 1px solid var(--poe2-line);
+  background: var(--poe2-background);
+}
+.game-scene [data-slot='weapon'] {
+  --x: 70;
+  --y: 150;
+  --tall: 210;
+}
+.game-scene [data-slot='offhand'] {
+  --x: 491;
+  --y: 150;
+  --tall: 210;
+}
+.game-scene [data-slot='helmet'] {
+  --x: 280;
+  --y: 90;
+}
+.game-scene [data-slot='body'] {
+  --x: 280;
+  --y: 210;
+  --tall: 158;
+}
+.game-scene [data-slot='belt'] {
+  --x: 280;
+  --y: 382;
+  --tall: 53;
+}
+.game-scene [data-slot='gloves'] {
+  --x: 130;
+  --y: 382;
+}
+.game-scene [data-slot='boots'] {
+  --x: 431;
+  --y: 382;
+}
+/* Under the pointer: see ITEM in settings/GameScene.tsx. */
+.game-scene [data-is='item'] {
+  top: calc(var(--game) * 674);
+  right: calc(var(--game) * 353);
+  display: grid;
+  place-items: center;
+  width: calc(var(--game) * 53);
+  height: calc(var(--game) * 53);
+  outline: solid var(--poe2-focus);
+  outline-width: calc(var(--game) * 3);
+  background: var(--poe2-raised);
+}
+.game-scene [data-is='item'] .copied-image {
+  width: 100%;
+  height: 100%;
+}
+.game-scene > .poe2.whole-view {
+  position: absolute;
+  inset: 0;
+}
+
+/* As wide as its place, whatever that is: the scene inside is always 1920 by 1080. */
+.version-preview {
+  container-type: inline-size;
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 16 / 9;
+  border-radius: var(--poe2-corner);
+}
+.version-preview > .game-scene {
+  position: absolute;
+  top: 0;
+  left: 0;
+  /* One length over another, as a number. */
+  transform: scale(tan(atan2(100cqw, 1920px)));
+  transform-origin: 0 0;
+}
+.copy-versions {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--poe2-space-2);
+}
+.copy-versions > div {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--poe2-space-1);
+  box-sizing: border-box;
+  padding: var(--poe2-space-1);
+  border-radius: var(--poe2-corner);
+}
+.copy-versions > div:hover {
+  background: var(--poe2-raised);
+}
+/* The version drawn inside has boxes and fields of its own. */
+.copy-versions > div:has(> label > :checked) {
+  outline: 2px solid var(--poe2-chosen);
+  background: var(--poe2-raised);
+}
+.copy-versions > div:has(> label > :focus-visible) {
+  outline: 2px solid var(--poe2-focus);
+  outline-offset: 3px;
+}
+.copy-versions label {
+  display: grid;
+  flex: 1;
+  align-content: start;
+  gap: var(--poe2-space-0);
+  font: var(--poe2-letter-1);
+}
+/* All of it is pressed, the drawing too. */
+.copy-versions > div > label > input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+.copy-versions :checked ~ span > .po-setting-mark {
+  background: var(--poe2-chosen);
+  color: var(--poe2-ink);
+}
+.copy-versions label > span:has(> b) {
+  display: flex;
+  align-items: center;
+}
+.copy-versions > div > .po-button {
+  position: relative;
+  align-self: flex-start;
+  padding: 0;
+}
+.poe2 dialog:has(> .version-large) {
+  width: min(1500px, calc(100vw - 48px), calc((100vh - 180px) * 16 / 9));
+  max-width: none;
+}
+.version-large > footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--poe2-space-3);
+  min-height: var(--poe2-press);
+  margin-top: var(--poe2-space-3);
+}
+.version-large p {
+  margin: 0;
+}

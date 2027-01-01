@@ -1,6 +1,6 @@
 // The person chooses which lines count for the price. Every item and price here is invented.
 import type { CopiedAdjusted, CopiedItemCard } from '../../../../shared/poe2/copied-item'
-import type { AdjustLine, CopiedWorth, TradeQuery } from '../../../../shared/poe2/trade'
+import type { AdjustedAd, AdjustLine, CopiedWorth, TradeQuery } from '../../../../shared/poe2/trade'
 import { CARD, inApp } from '../playing/pretend-app.fixture-data'
 
 const search: TradeQuery = {
@@ -96,9 +96,20 @@ const WAYSTONE: readonly AdjustLine[] = [
     min: null
   }
 ]
+const ADS: readonly AdjustedAd[] = [5, 5, 6, 7, 7, 8, 9, 10, 12, 15].map((amount, at) => ({
+  amount,
+  currency: 'divine',
+  listedAt: Date.now() - (at + 1) * 47 * 60_000,
+  itemLevel: 82 - at,
+  has: { life: 80 + ((at * 7) % 23) - 6, mana: at === 3 ? null : 8 + (at % 3) },
+  isWhole: false,
+  more: []
+}))
 const found = (worth: Extract<CopiedWorth, { is: 'range' }>): CopiedAdjusted => ({
   found: {
     worth,
+    total: 37,
+    ads: ADS,
     chose: [
       { key: 'life', says: ['+80 de Vida máxima'], min: 68 },
       { key: 'mana', says: ['Regeneração de Mana aumentada em 8%'], min: 7 }
@@ -177,6 +188,8 @@ export const waystone = open(
 const BETTER: CopiedAdjusted = {
   found: {
     worth: range(9, 12),
+    total: 4,
+    ads: ADS.slice(0, 4),
     chose: [{ key: 'life', says: ['+80 de Vida máxima'], min: 120, isAbove: true }]
   }
 }

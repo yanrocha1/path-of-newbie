@@ -20,6 +20,8 @@ async function viewHere(): Promise<(view: GlanceView) => React.JSX.Element | nul
   switch (location.hash) {
     case '#over':
       return (await import('./OverView')).OverView
+    case '#whole':
+      return (await import('./WholeView')).WholeView
     case '#mini':
       return (await import('./MiniView')).MiniView
     default:

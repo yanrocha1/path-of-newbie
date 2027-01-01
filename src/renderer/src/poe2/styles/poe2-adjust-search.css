@@ -1,4 +1,5 @@
-/* The lines of the copied item, for the person to say which count. Only in the app's own card. */
+/* The lines of the copied item, for the person to say which count, and what is for sale like that: the same in
+   the app's own card and in the whole search over the game. */
 .poe2 .copied-adjust {
   padding: 0 var(--poe2-space-3) var(--poe2-space-3);
 }
@@ -8,8 +9,8 @@
   align-items: center;
   gap: var(--poe2-space-1) var(--poe2-space-3);
 }
-.poe2 .copied-adjust h4 {
-  margin: var(--poe2-space-3) 0 0;
+.poe2 .search-by-lines > section:first-child h4 {
+  margin: 0;
   font: var(--poe2-title-1);
   letter-spacing: var(--poe2-title-tight);
 }
@@ -27,17 +28,134 @@
 .poe2 .copied-adjust-acts > p:empty {
   display: none;
 }
-.poe2 .copied-adjust ul {
+.poe2 .search-by-lines ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.poe2 .search-by-lines header {
+  padding-top: var(--poe2-space-3);
+}
+.poe2 .search-by-lines .po-choice {
   margin: var(--poe2-space-2) 0 0;
 }
-.poe2 .copied-adjust li {
+.poe2 .search-by-lines .po-choice label {
+  padding: 0 var(--poe2-space-1);
+  font: var(--poe2-letter-1);
+  font-weight: 600;
+}
+/* Over the two numbers of each line. */
+.poe2 .search-by-lines .search-by-lines-heads {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--poe2-space-1);
+  margin: var(--poe2-space-2) 0 var(--poe2-space-0);
+  color: var(--poe2-muted);
+  font: var(--poe2-letter-1);
+}
+.poe2 .search-by-lines-heads > span {
+  width: 5.2em;
+  text-align: center;
+}
+/* What is for sale, the cheapest first. */
+.poe2 .ads-for-sale {
+  color: var(--poe2-text);
+}
+.poe2 .ads-for-sale[aria-busy] > :not(header) {
+  opacity: 0.5;
+}
+.poe2 .ads-for-sale > header {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--poe2-space-2);
+  padding-bottom: var(--poe2-space-2);
+}
+.poe2 .ads-for-sale > header > div {
+  flex: 1;
+  min-width: 0;
+}
+.poe2 .ads-for-sale > header h4 {
+  margin: 0;
+  font: var(--poe2-title-2);
+  letter-spacing: var(--poe2-title-tight);
+}
+.poe2 .ads-for-sale p {
+  margin: 0;
+  color: var(--poe2-muted);
+  font: var(--poe2-letter-2);
+}
+.poe2 .ads-for-sale > ol {
+  /* The light under the mouse goes a little past the words. */
+  margin: var(--poe2-space-1) calc(var(--poe2-space-1) * -1) 0;
+  padding: 0;
+  list-style: none;
+}
+.poe2 .ads-for-sale > ol > li {
+  border-top: 1px solid var(--poe2-line);
+}
+.poe2 .ads-for-sale > ol > li > button {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--poe2-space-2);
+  width: 100%;
+  padding: var(--poe2-space-1);
+  color: var(--poe2-muted);
+  font: var(--poe2-letter-1);
+  text-align: left;
+  cursor: pointer;
+}
+.poe2 .ads-for-sale > ol > li > button:hover {
+  background: var(--poe2-raised-hover);
+}
+.poe2 .ad-asks {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 var(--poe2-space-1);
+  width: 11.5em;
+}
+.poe2 .ad-asks > b {
+  color: var(--poe2-text);
+  font: var(--poe2-letter-2);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.poe2 .ad-asks > .ad-level {
+  flex: 1 0 100%;
+}
+/* Two lines at most: pressed, the ad has them all. */
+.poe2 .ad-differs {
+  display: -webkit-box;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.poe2 .ad-differs > span:not(:last-child)::after {
+  color: var(--poe2-quiet);
+  content: ' · ';
+}
+.poe2 .ads-for-sale li small {
+  color: var(--poe2-quiet);
+  font: var(--poe2-letter-1);
+}
+.poe2 .ad-has {
+  flex: 1;
+  min-width: 0;
+}
+.poe2 .ad-has > span {
+  display: block;
+}
+.poe2 .search-by-lines > section:first-child li {
   display: flex;
   align-items: center;
-  gap: var(--poe2-space-2);
+  gap: var(--poe2-space-1);
   padding: var(--poe2-space-1) 0;
   border-top: 1px solid var(--poe2-line);
 }
-.poe2 .copied-adjust label {
+.poe2 .search-by-lines li > label {
   display: flex;
   flex: 1;
   align-items: center;
@@ -46,13 +164,18 @@
   min-height: var(--poe2-press);
   cursor: pointer;
 }
-.poe2 .copied-adjust li[data-cannot] {
+.poe2 .search-by-lines > section:first-child li[data-cannot] {
   color: var(--poe2-muted);
 }
-.poe2 .copied-adjust li[data-cannot] label {
+.poe2 .search-by-lines > section:first-child li[data-cannot] label {
   cursor: default;
 }
-.poe2 .copied-adjust input[type='checkbox'] {
+.poe2 .search-by-lines > section:first-child li.search-by-lines-note {
+  padding: var(--poe2-space-1) 0;
+  color: var(--poe2-muted);
+  font: var(--poe2-letter-1);
+}
+.poe2 .search-by-lines > section:first-child input[type='checkbox'] {
   flex: none;
   width: 18px;
   height: 18px;
@@ -60,23 +183,26 @@
   accent-color: var(--poe2-chosen);
   cursor: inherit;
 }
-.poe2 .copied-adjust label small {
+.poe2 .search-by-lines > section:first-child label small {
   display: block;
   color: var(--poe2-muted);
   font: var(--poe2-letter-1);
 }
-.poe2 .copied-adjust .po-field {
+.poe2 .search-by-lines .po-field {
   flex: none;
-  width: 5.5em;
+  width: 4.6em;
 }
-.poe2 .copied-adjust .po-field label {
+.poe2 .search-by-lines .po-field-box {
+  padding: 0 var(--poe2-space-1);
+}
+.poe2 .search-by-lines > section:first-child .po-field label {
   min-height: 0;
 }
-.poe2 .copied-adjust .po-field input {
+.poe2 .search-by-lines > section:first-child .po-field input {
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
-.poe2 .copied-adjust li[data-wrong] .po-field-box {
+.poe2 .search-by-lines > section:first-child li[data-wrong] .po-field-box {
   box-shadow: var(--poe2-shadow-problem);
 }
 .poe2 .copied-price > .copied-mine {
@@ -88,6 +214,41 @@
   display: block;
   color: var(--poe2-muted);
   font: var(--poe2-letter-1);
+}
+/* In the app what came is over the lines: under them it would be out of sight. */
+.poe2 .copied-adjust .search-by-lines {
+  display: flex;
+  flex-direction: column;
+}
+.poe2 .copied-adjust .search-by-lines > :nth-child(2) {
+  order: -1;
+}
+/* The column of the conversation is narrow: a line has its words first, and its numbers under them. */
+.poe2 .copied-adjust .search-by-lines :is(li, .ads-for-sale > header) {
+  flex-wrap: wrap;
+}
+.poe2 .copied-adjust .search-by-lines :is(li > label, .ads-for-sale > header > div) {
+  flex: 1 0 100%;
+}
+.poe2 .copied-adjust .search-by-lines li > label + .po-field {
+  margin-left: auto;
+}
+.poe2 .copied-adjust .ads-for-sale > ol > li > button {
+  flex-wrap: wrap;
+  gap: 0;
+}
+.poe2 .copied-adjust .ads-for-sale > ol > li > button > * {
+  flex: 1 0 100%;
+}
+.poe2 .copied-adjust .ad-asks > .ad-level {
+  flex: none;
+}
+.poe2 .copied-adjust .search-by-lines .po-choice {
+  grid-template-columns: 1fr 1fr;
+  grid-auto-flow: row;
+}
+.poe2 .copied-adjust .search-by-lines .po-choice > :first-child {
+  grid-column: 1 / -1;
 }
 /* While the search is adjusted its button has the place of the others. */
 .poe2 .copied-item:has(> .copied-adjust-foot) > footer {

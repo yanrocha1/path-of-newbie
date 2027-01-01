@@ -398,6 +398,7 @@ export function CopiedItem(props: {
         !card.price &&
         !card.worth &&
         !card.asksWorth &&
+        !card.whole &&
         card.head.rarity !== 'unique' ? (
           <div className="copied-price">
             <small>{t('priceNone')}</small>

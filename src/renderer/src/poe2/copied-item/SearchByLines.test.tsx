@@ -1,0 +1,267 @@
+// @vitest-environment happy-dom
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
+import { useState } from 'react'
+import { afterEach, expect, it, vi } from 'vitest'
+import type { AdjustedFound, CopiedItemCard } from '../../../../shared/poe2/copied-item'
+import type { AdjustedAd, AdjustLine } from '../../../../shared/poe2/trade'
+import { textsIn } from '../i18n/texts'
+import { rowsOf } from './by-lines'
+import { copiedCard } from './copied-item.fixture'
+import { SearchByLines } from './SearchByLines'
+
+afterEach(cleanup)
+
+const texts = textsIn('pt')
+const line = (key: string, says: string, value: number, more: Partial<AdjustLine> = {}) => ({
+  key,
+  says: [says],
+  value,
+  min: value,
+  counted: true,
+  ...more
+})
+const LINES: readonly AdjustLine[] = [
+  line('life', '+80 de Vida', 80),
+  line('fire', '+40% de Fogo', 40),
+  line('level', '+3 de Nível', 3),
+  line('odd', 'Uma linha inventada', 0, {
+    value: null,
+    min: null,
+    cannot: true,
+    isUnread: true,
+    counted: false
+  })
+]
+const search = {
+  status: { option: 'securable' },
+  stats: [],
+  filters: { type_filters: { filters: {} } }
+} as const
+const ad = (
+  amount: number,
+  has: AdjustedAd['has'],
+  more: readonly string[] = [],
+  isWhole = false
+): AdjustedAd => ({
+  amount,
+  currency: 'divine',
+  listedAt: Date.now() - 3 * 3_600_000,
+  itemLevel: 81,
+  has,
+  isWhole,
+  more
+})
+const found = (more: Partial<AdjustedFound> = {}): AdjustedFound => ({
+  worth: { is: 'none', search },
+  chose: [],
+  total: 0,
+  ads: [],
+  ...more
+})
+const range = (atLeast: boolean): AdjustedFound['worth'] => ({
+  is: 'range',
+  low: 4,
+  high: 5,
+  currency: 'divine',
+  total: 31,
+  at: 0,
+  league: 'Pretend League',
+  search,
+  trust: 'medium',
+  why: 'some-spread',
+  sellers: 9,
+  ...(atLeast && { atLeast })
+})
+
+function open(
+  adjusted?: CopiedItemCard['adjusted'],
+  unsought?: string,
+  more: Partial<CopiedItemCard> = {},
+  compact = false
+) {
+  const onSearch = vi.fn()
+  const card: CopiedItemCard = {
+    ...copiedCard({ answer: 'alone', place: null, needs: [], reasons: [] }),
+    ...(adjusted && { adjusted }),
+    ...more
+  }
+  function Held(): React.JSX.Element {
+    const [rows, setRows] = useState(() => rowsOf(LINES, texts))
+    return (
+      <SearchByLines
+        card={card}
+        texts={texts}
+        rows={rows}
+        onRows={setRows}
+        onSearch={onSearch}
+        onOpenSite={() => {}}
+        unsought={unsought}
+        compact={compact}
+      />
+    )
+  }
+  render(<Held />)
+  return onSearch
+}
+const box = (name: RegExp): HTMLInputElement => screen.getByRole('checkbox', { name })
+const field = (name: RegExp): HTMLInputElement => screen.getByRole('textbox', { name })
+const button = (): HTMLElement => screen.getByRole('button', { name: texts.t('adjustSearch') })
+const listed = (): HTMLElement[] =>
+  within(screen.getByRole('region', { name: texts.t('adsTitle') })).getAllByRole('listitem')
+
+it('begins with every line the site takes, from the number of the item and without a most', () => {
+  open()
+  for (const name of [/Vida/, /Fogo/, /Nível/]) {
+    expect(box(name).checked).toBe(true)
+  }
+  expect(field(/^Mínimo.*Vida/).value).toBe('80')
+  expect(field(/^Máximo.*Vida/).value).toBe('')
+  // The one it does not take is there, out, and says why.
+  const odd = box(/inventada/)
+  expect([odd.checked, odd.disabled]).toEqual([false, true])
+  expect(screen.getByText(texts.t('adjustUnread'))).toBeDefined()
+})
+
+it('asks the site only on the press of the button, with what is on the screen', () => {
+  const onSearch = open()
+  fireEvent.click(screen.getByRole('radio', { name: texts.t('adjustSlackTen') }))
+  expect(field(/^Mínimo.*Vida/).value).toBe('72')
+  expect(field(/^Mínimo.*Fogo/).value).toBe('36')
+  // Of 3 levels, a tenth less is still 3.
+  expect(field(/^Mínimo.*Nível/).value).toBe('3')
+  fireEvent.click(box(/Fogo/))
+  fireEvent.change(field(/^Máximo.*Vida/), { target: { value: '95' } })
+  expect(onSearch).not.toHaveBeenCalled()
+  fireEvent.click(button())
+  expect(onSearch.mock.calls).toEqual([
+    [
+      [
+        { key: 'life', min: 72, max: 95 },
+        { key: 'level', min: 3 }
+      ]
+    ]
+  ])
+})
+
+it('says how long the site wants, and the button asks nothing before', () => {
+  const onSearch = open({ now: { is: 'stopped', until: Date.now() + 90_000 } })
+  expect(screen.getByText(/O site recusou a busca\. Falta 2 min/)).toBeDefined()
+  fireEvent.click(button())
+  expect(onSearch).not.toHaveBeenCalled()
+})
+
+it('asks nothing while the person does not want the site', () => {
+  const onSearch = open(undefined, 'Desligado')
+  fireEvent.click(button())
+  expect(onSearch).not.toHaveBeenCalled()
+})
+
+it('with none like it, says so, keeps the lines marked and says which to try without', () => {
+  open({ found: found({ tryWithout: 'fire' }) })
+  expect(screen.getByRole('heading', { name: 'Nenhum igual à venda' })).toBeDefined()
+  expect(screen.getByText('Tente tirar primeiro: +40% de Fogo.')).toBeDefined()
+  expect(box(/Fogo/).checked).toBe(true)
+})
+
+it('each ad says only what is not as in the item, the worse first, and all of it once pressed', () => {
+  open({
+    found: found({
+      total: 31,
+      worth: range(false),
+      ads: [
+        ad(4, { life: 80, fire: 40, level: 3 }, [], true),
+        ad(5, { life: 95, fire: 36, level: 3 }),
+        ad(6, { life: 80, fire: null, level: 3 })
+      ]
+    })
+  })
+  const [same, other, unsaid] = listed()
+  expect(same!.textContent).toMatch(/^4 Divine.*há 3 h.*nível do item 81Igual ao seu$/)
+  const turns = [...other!.querySelectorAll('.po-change')].map((one) => [
+    one.getAttribute('data-turn'),
+    one.textContent
+  ])
+  expect(turns).toEqual([
+    ['worse', 'pior: +36%'],
+    ['better', 'melhor: +95']
+  ])
+  expect(other!.textContent).not.toContain('Nível')
+  // What the ad does not say is not called the same.
+  expect(unsaid!.textContent).not.toContain('Igual ao seu')
+  expect(unsaid!.textContent).toContain('1 linha não informada')
+  fireEvent.click(within(other!).getByRole('button'))
+  expect(other!.textContent).toContain('+3 de Nível (seu: 3)')
+  expect(other!.textContent).toContain('(seu: 80)')
+})
+
+it('calls an ad the same only when all of the item was compared, and says what else the ad has', () => {
+  const same = { life: 80, fire: 40, level: 3 }
+  const chaos = '+45% de Caos'
+  open({
+    found: found({ total: 31, worth: range(false), ads: [ad(4, same), ad(5, same, [chaos])] })
+  })
+  const [part, more] = listed()
+  expect(part!.textContent).toMatch(/Igual nas linhas buscadas$/)
+  expect(more!.textContent).toMatch(/Igual nas linhas buscadasTambém tem: \+45% de Caos$/)
+  fireEvent.click(within(more!).getByRole('button'))
+  expect(more!.textContent).toContain(`Também tem: ${chaos}`)
+  expect(document.body.textContent).not.toContain('Igual ao seu')
+})
+
+it('says how many there are, and calls no asking price the value of the item', () => {
+  open({ found: found({ total: 31, worth: range(false), ads: [ad(4, { life: 80 })] }) })
+  expect(screen.getByRole('heading', { name: '31 à venda' })).toBeDefined()
+  expect(screen.getByText(/^Da sua busca: pedem 4 a 5 Divine\./)).toBeDefined()
+  expect(document.body.textContent).not.toMatch(/[Vv]ale /)
+  cleanup()
+  open({ found: found({ total: 31, worth: range(true), ads: [ad(4, { life: 60 })] }) })
+  // There is one value for the item, and it is not this one.
+  expect(screen.getByText(/^Da sua busca: a partir de 4 Divine\./)).toBeDefined()
+})
+
+it('says which search the list is of: the one of the value, or the one of the person', () => {
+  const { worth: _none, ...forSale } = found({ total: 31, ads: [ad(4, { life: 80 })] })
+  open(undefined, undefined, { forSale })
+  expect(screen.getByText(/^Da busca do valor\./)).toBeDefined()
+  expect(document.body.textContent).not.toMatch(/pedem|Da sua busca/)
+  cleanup()
+  const chose = [{ key: 'life', says: ['+80 de Vida'], min: 80 }]
+  open({ found: found({ total: 5, worth: range(false), chose }) }, undefined, { forSale })
+  expect(screen.getByText(/^Da sua busca: pedem 4 a 5/)).toBeDefined()
+  expect(screen.queryByText(/^Da busca do valor/)).toBeNull()
+})
+
+it('says what an ad is without, first of all, and never calls that one the same', () => {
+  const one = { ...ad(4, { life: 80, level: 3 }), lacks: ['fire'] }
+  const { worth: _none, ...forSale } = found({ total: 31, ads: [one] })
+  open(undefined, undefined, { forSale })
+  expect(listed()[0]!.textContent).toMatch(/Não tem: \+40% de Fogo$/)
+})
+
+it('says that they are the cheapest in the narrow window too', () => {
+  const { worth: _none, ...forSale } = found({
+    total: 31,
+    ads: [ad(4, { life: 80 }), ad(5, { life: 81 })]
+  })
+  open(undefined, undefined, { forSale }, true)
+  expect(screen.getByText('Da busca do valor. Os 2 mais baratos:')).toBeDefined()
+})
+
+it('does not call the search that of the value when the value is of the price file', () => {
+  const { worth: _none, ...forSale } = found()
+  const price = {
+    is: 'price',
+    amount: 7,
+    currency: 'divine',
+    pile: 1,
+    uncertain: false,
+    at: 0,
+    league: 'Pretend League'
+  } as never
+  open(undefined, undefined, { forSale, price, worth: { is: 'none', search } })
+  expect(screen.getByText('Da busca no site.')).toBeDefined()
+  cleanup()
+  // What others ask for one like it goes before the price of its name.
+  open(undefined, undefined, { forSale, price, worth: range(false) as never })
+  expect(screen.getByText('Da busca do valor.')).toBeDefined()
+})

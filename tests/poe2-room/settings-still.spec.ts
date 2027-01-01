@@ -63,9 +63,10 @@ for (const size of SIZES) {
       await page.waitForTimeout(300)
       expect(await pushed(page)).toEqual([])
       await walk(page)
-      // Every choice hidden under what is pressed, last one first, or a text field.
+      // Every choice hidden under what is pressed, last one first, or a text field. A drawing takes no
+      // press: what is over it does.
       const hidden = page.locator(
-        ".settings-body .po-window > div:last-child > div :is(label:has(input:is([type='radio'], [type='checkbox'])), .po-field input, textarea)"
+        ".settings-body .po-window > div:last-child > div :is(label:has(input:is([type='radio'], [type='checkbox'])), .po-field input, textarea):not([inert] *)"
       )
       for (let at = (await hidden.count()) - 1; at >= 0; at -= 1) {
         const one = hidden.nth(at)

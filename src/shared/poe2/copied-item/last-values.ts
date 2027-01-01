@@ -43,7 +43,16 @@ export const MOST_VALUES = 10
 export type LastValue = {
   readonly card: Omit<
     CopiedItemCard,
-    'kept' | 'teach' | 'soon' | 'among' | 'asksWorth' | 'closer' | 'adjusted' | 'price' | 'worth'
+    | 'kept'
+    | 'teach'
+    | 'soon'
+    | 'among'
+    | 'asksWorth'
+    | 'closer'
+    | 'adjusted'
+    | 'forSale'
+    | 'price'
+    | 'worth'
   > & {
     readonly price?: Price
     readonly worth?: Range
@@ -105,6 +114,7 @@ function valued(card: CopiedItemCard, now: number): LastValue | null {
     closer: _closer,
     // The list keeps the app's own value.
     adjusted: _adjusted,
+    forSale: _forSale,
     paid: _paid,
     ...whole
   } = all

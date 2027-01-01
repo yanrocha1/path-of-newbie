@@ -9,15 +9,15 @@ import {
   type CopiedKept,
   type ItemInEnglish
 } from '../../../shared/poe2/copied-item'
-import type { Paid } from '../../../shared/poe2/shopping/paid-for'
 import type { OtherBuilds } from '../live/other-builds'
 import type { Righted } from '../live/worn-places'
 import { askingWorth, type WorthAtHand } from './asking-worth'
 import type { Standing } from './copied-list-desk'
 import { NOTHING, type JudgedCopy } from './copied-result'
-import { firstCard } from './first-card'
+import { firstCard, type ToWhole } from './first-card'
 import { judgedWhole } from './judged-whole'
 import { moreAbout, type MoreAbout } from './more-about'
+import { sayingPaid, type PaidFor } from './paid-known'
 import { withPriceLater } from './price-later'
 import { resultOfCopy, type FoundOfCopy } from './result-of-copy'
 import { isWornStill, saidInPlace } from './said-in-place'
@@ -29,35 +29,40 @@ const MEMORY_AGAIN_MS = 10_000
 
 /** The one item copied last: a new copy stops the one before, and another build measures it again. */
 export function createCopiedItemDesk(
-  outside: WorthAtHand & {
-    /** `head`: null when the item says nothing of who is in play. */
-    readonly judge: (
-      text: string,
-      signal: AbortSignal,
-      head: CopiedHead | null
-    ) => Promise<JudgedCopy>
-    readonly build: () => Promise<Poe2Build | null>
-    /** An item of a game in Portuguese, as the game in English writes it. */
-    readonly inEnglish: (text: string) => Promise<ItemInEnglish>
-    /** What the person paid for it, when the app knows. */
-    readonly paidFor?: (text: string) => Promise<Paid | null>
-    /** Keeps the item as worn. `compared`: the place the card spoke of. */
-    readonly wear?: (text: string, head: CopiedHead, compared: string | null) => Promise<CopiedKept>
-    /** The person never used the gesture that keeps it. */
-    readonly teaches?: () => boolean
-    /** What is sure of an item that takes long to measure. */
-    readonly soon?: (text: string, head: CopiedHead) => Promise<CopiedItemCard['soon'] | null>
-    readonly others?: OtherBuilds | undefined
-    /** Of what nobody wears. */
-    readonly more?: MoreAbout
-    /** It serves another build, and its card is no longer there. */
-    readonly servesLate?: (card: CopiedItemCard) => void
-    /** A piece copied in the game, before it is measured. Never what nobody wears. */
-    readonly taken?: (card: CopiedItemCard) => void
-    /** What the numbers said of it, and for whom. */
-    readonly measured?: (id: string, found: FoundOfCopy, standing: Standing | undefined) => void
-    readonly changed: () => void
-  }
+  outside: WorthAtHand &
+    ToWhole & {
+      /** `head`: null when the item says nothing of who is in play. */
+      readonly judge: (
+        text: string,
+        signal: AbortSignal,
+        head: CopiedHead | null
+      ) => Promise<JudgedCopy>
+      readonly build: () => Promise<Poe2Build | null>
+      /** An item of a game in Portuguese, as the game in English writes it. */
+      readonly inEnglish: (text: string) => Promise<ItemInEnglish>
+      /** What the person paid for it, when the app knows. */
+      readonly paidFor?: PaidFor
+      /** Keeps the item as worn. `compared`: the place the card spoke of. */
+      readonly wear?: (
+        text: string,
+        head: CopiedHead,
+        compared: string | null
+      ) => Promise<CopiedKept>
+      /** The person never used the gesture that keeps it. */
+      readonly teaches?: () => boolean
+      /** What is sure of an item that takes long to measure. */
+      readonly soon?: (text: string, head: CopiedHead) => Promise<CopiedItemCard['soon'] | null>
+      readonly others?: OtherBuilds | undefined
+      /** Of what nobody wears. */
+      readonly more?: MoreAbout
+      /** It serves another build, and its card is no longer there. */
+      readonly servesLate?: (card: CopiedItemCard) => void
+      /** A piece copied in the game, before it is measured. Never what nobody wears. */
+      readonly taken?: (card: CopiedItemCard) => void
+      /** What the numbers said of it, and for whom. */
+      readonly measured?: (id: string, found: FoundOfCopy, standing: Standing | undefined) => void
+      readonly changed: () => void
+    }
 ) {
   let card: CopiedItemCard | null = null
   let phaseKey: string | null = null
@@ -158,23 +163,15 @@ export function createCopiedItemDesk(
     }
   }
 
-  function sayPaid({ id, text }: CopiedItemCard): void {
-    outside
-      .paidFor?.(text)
-      .then((paid) => {
-        if (paid && card?.id === id) {
-          show({ ...card, paid })
-        }
-      })
-      .catch((error: unknown) => console.error('[poe2] what was paid was not read', error))
-  }
-
+  const sayPaid = sayingPaid({ of: outside.paidFor, card: () => card, show })
   const saySoon = sayingSoon({ of: outside.soon, card: () => card, show })
   const more = moreAbout({ of: outside.more, card: () => card, show })
   const worth = askingWorth({
     of: outside.worthOf,
     closer: outside.closerOf,
     adjusted: outside.adjustedOf,
+    forSale: outside.forSaleOf,
+    inItsLanguage: outside.inItsLanguage,
     card: () => card,
     show
   })
@@ -212,7 +209,9 @@ export function createCopiedItemDesk(
         show,
         worth
       })
-      askHeld = () => worth.askHeld(next.id, fresh().asksWorth)
+      askHeld = () => {
+        worth.askHeld(next.id, fresh().asksWorth)
+      }
       tellsWho = isFromGame && !next.about
       if (isFromGame && !next.about) {
         outside.taken?.(next)
@@ -294,8 +293,10 @@ export function createCopiedItemDesk(
     /** The person no longer wants the trade site asked. */
     forgetWorth: worth.forget,
     askHeld: () => askHeld?.(),
-    checkCloser: worth.check,
-    adjust: worth.adjust,
+    checkCloser: (id: string) => worth.check(id),
+    adjust: (id: string, choice: unknown) => worth.adjust(id, choice),
+    /** The person opened the whole search of the item copied last. */
+    wholeOf: (id: string) => worth.opened(id),
     dropAdjusted: worth.dropAdjusted,
     /** What was said is of the build that was there. */
     buildChanged(hasBuild: boolean): void {

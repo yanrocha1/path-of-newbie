@@ -1,15 +1,12 @@
 name: Clique na busca
 
-# Só roda quando a peça que abre a busca por cima do jogo muda. Usa um jogo de mentira numa máquina
-# descartável, sem segredos e sem publicar nada: clicar na busca nunca traz a janela principal do app.
+# Experimento do ramo: cada caminho, com os 18 casos, nos dois Windows.
 on:
-  pull_request:
-    branches: [main]
+  push:
+    branches: [claude/ajustes-0161]
     paths:
       - .github/workflows/clique-na-busca.yml
       - config/scripts/poe2/windows/clique-na-busca/**
-      - src/main/poe2/windows/show-over-game.ts
-  workflow_dispatch:
 
 permissions:
   contents: read
@@ -20,9 +17,14 @@ concurrency:
 
 jobs:
   prova:
-    name: Clique na busca no Windows
-    runs-on: windows-2022
-    timeout-minutes: 15
+    name: ${{ matrix.como }} no ${{ matrix.maquina }}
+    strategy:
+      fail-fast: false
+      matrix:
+        maquina: [windows-2022, windows-2025]
+        como: [sem, parada, parada-visivel, busca-ativa]
+    runs-on: ${{ matrix.maquina }}
+    timeout-minutes: 20
     steps:
       - name: Baixar o projeto
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
@@ -34,17 +36,15 @@ jobs:
           nativas: 'true'
       - name: Provar
         shell: pwsh
-        timeout-minutes: 4
+        timeout-minutes: 12
         run: |
+          $pasta = 'config\scripts\poe2\windows\clique-na-busca'
           $jogo = "$env:RUNNER_TEMP\jogo-de-mentira.exe"
-          & "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe" /nologo /r:System.Windows.Forms.dll /r:System.Drawing.dll "/out:$jogo" config\scripts\poe2\windows\clique-na-busca\jogo-de-mentira.cs
-          $peca = 'config\scripts\poe2\windows\clique-na-busca\show-over-game.cjs'
-          node node_modules\esbuild\bin\esbuild src\main\poe2\windows\show-over-game.ts --bundle --platform=node --format=cjs "--outfile=$peca"
+          & "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe" /nologo /r:System.Windows.Forms.dll /r:System.Drawing.dll "/out:$jogo" "$pasta\jogo-de-mentira.cs"
+          node node_modules\esbuild\bin\esbuild "$pasta\cenarios.ts" --bundle --platform=node --format=cjs --external:electron --external:koffi "--outfile=$pasta\cenarios.cjs"
           $electron = node -p "require('electron')"
-          $erros = 0
-          foreach ($caso in 'sem', 'com') {
-            & $electron config\scripts\poe2\windows\clique-na-busca\prova.cjs $caso $peca $jogo 2>&1 | Out-String -Stream
-            if ($LASTEXITCODE -ne 0) { $erros++ }
+          foreach ($cena in 'nunca-focado','ja-focado','minimizado','aberto-minimizado','minimizado-e-de-volta','bandeja','bandeja-nunca-visto','nunca-criada','maximizado','sem-tomar-foco','outra-tela','duas-janelas','mini','mini-e-busca','tres-vezes','fecha-sem-clicar','pagina-recarrega','principal-mostrada-depois') {
+            & $electron "$pasta\cenarios.cjs" ${{ matrix.como }} $cena $jogo 2>&1 | Out-String -Stream
             Stop-Process -Name jogo-de-mentira -ErrorAction SilentlyContinue
           }
-          exit $erros
+          exit 0

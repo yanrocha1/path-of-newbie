@@ -80,3 +80,41 @@ for (const [story, width, height, least] of COLUMN) {
     expect(seen.button).toBeLessThanOrEqual(seen.list)
   })
 }
+
+/** A notebook of 1366 by 768 in the 125% of Windows. Who marks lines wants to see them, and the ads as well. */
+const LOW = [
+  ['found', 7, 7],
+  ['foundEnglish', 7, 7],
+  ['above', 7, 7],
+  ['columnFound', 6, 4],
+  ['columnEnglish', 6, 4],
+  ['columnMany', 6, 4],
+  ['columnAbove', 5, 4],
+  ['columnFailedMine', 5, 4]
+] as const
+
+for (const [story, lines, ads] of LOW) {
+  test(`${story}: ${lines} lines and ${ads} ads at 1093`, async ({ browser, baseURL }) => {
+    const page = await browser.newPage({ baseURL, viewport: { width: 1093, height: 614 } })
+    await page.goto(`/fixtures.html?id=poe2/glance/whole:${story}&theme=dark`)
+    await page.waitForFunction(() => document.documentElement.dataset.fixtureState === 'ready')
+    await page.waitForTimeout(900)
+    const seen = await page.evaluate(() => {
+      const wholeOf = (which: string): number => {
+        const list = document.querySelector(which)!
+        const foot = Math.min(list.getBoundingClientRect().bottom, innerHeight) + 0.5
+        return [...list.children].filter((one) => one.getBoundingClientRect().bottom <= foot).length
+      }
+      const targets = document.querySelectorAll('.whole-item :is(button, input[type="text"])')
+      return {
+        lines: wholeOf('.search-by-lines > section:first-child ul'),
+        ads: wholeOf('.ads-for-sale > ol'),
+        lowest: Math.min(...[...targets].map((one) => one.getBoundingClientRect().height))
+      }
+    })
+    await page.close()
+    expect(seen.lines).toBeGreaterThanOrEqual(lines)
+    expect(seen.ads).toBeGreaterThanOrEqual(ads)
+    expect(seen.lowest).toBeGreaterThanOrEqual(28)
+  })
+}

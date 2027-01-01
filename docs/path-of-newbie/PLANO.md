@@ -7,7 +7,7 @@ Situação da versão 0.16.0, em dezembro de 2026.
 ## Já funciona
 
 - O app abre com nome, marca e telas próprias, em português e inglês.
-- Primeira vez passo a passo: dizer se quer uma IA, criar o bot e trazer a build. Quem não quer IA vai direto para a build.
+- Primeira vez passo a passo: dizer se quer uma IA, criar o assistente e trazer a build. Quem não quer IA vai direto para a build.
 - A conversa abre com ChatGPT, Claude, Gemini (pelo Antigravity), OpenCode grátis ou uma chave de API da pessoa (DeepSeek, OpenRouter ou Google), com voz, arquivos, lista de conversas e editar mensagem. Dá para pular a IA e usar o resto.
 - **Leveling:** a campanha passo a passo, como estrada ou lista, sem spoilers até a pessoa pedir. O app monta sozinho, sem IA, com o que as fases da build dizem: o próximo passo, as gemas de cada ato e quando trocar de peça. A IA pode completar, e a pessoa volta para o do app quando quiser. Nos mapas, os pontos de uma fase vêm divididos pelos níveis que os dão, e os que chegam aos poucos dizem "até o nível". Um ponto que pode estar sobrando continua à vista até a árvore fechar ou a pessoa dizer que não tem. Se o jogo não conta quais bônus da campanha a pessoa pegou, o app pergunta uma vez se foram todos, e o Sim tem desfazer.
 - A build entra sem IA, por arquivo, código, link ou pela lista de builds do PC, e continua lá ao reabrir. Os arquivos podem vir todos de uma vez, e o que não serve aparece com o motivo. Já havia uma build? A pessoa escolhe trocar ou guardar como outra, e a antiga fica inteira na lista. Lê também o arquivo `.build` do planejador do jogo, com a ordem dos pontos.

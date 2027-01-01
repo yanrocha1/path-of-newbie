@@ -26,7 +26,11 @@ const IN = '(?:n(?:o|a|os|as|ess[ae]s?|est[ae]s?)|em|in|on) '
 
 const ERASE = any('apag(?:a|ue|uem|ar)', 'delet(?:a|e|ar)', 'erase')
 const FORGET = any('esque(?:ce|ca|cer)', 'forget')
-const TAKE = any('tir(?:a|e|ar)', 'remov(?:a|e|er)')
+const TAKE = any(
+  'tir(?:a|e|ar)',
+  'remov(?:a|e|er)',
+  'take(?= (?:that|this|it|them) (?:out of|off) )'
+)
 const CORRECT = any('corri(?:ge|ja|gir)', 'correct')
 const SWAP = any('mud(?:a|e|ar)', 'tro(?:ca|que|car)', 'change')
 const RENEW = any('atualiz(?:a|e|ar)', 'update')
@@ -61,6 +65,7 @@ const between = (without: string): string => `(?<object>(?: (?!(?:${without})\\b
 
 const ITSELF = new RegExp(`^ ${NAME}`)
 const MEMORY = new RegExp(`^ (?:(?:the|a) )?${BARE}\\b`)
+const LAST_NOTE = /^ (?:the|your|my) (?:last|latest|first) notes?\b/
 const NOTED = new RegExp(`^ ${WHAT_IS_NOTED}`)
 /** "Erase that I hate ice from the notebook", "erase from the notebook that I hate ice". */
 const OUT_OF = new RegExp(
@@ -97,6 +102,17 @@ const OF_ANYTHING =
 /** "You can change that in the notebook" only tells how; "does it erase" is no wish. */
 const ONLY_TOLD =
   /^ ?nao *$|^ (?:e|foi|era|seria|is|was|would|does|are) (?:o|a|um|uma|the|what|ruim|bom|bad|good|not|nao)\b|\b(?:se|quando|caso|toda vez|sempre|sozinh[oa]|if|when|whenever|unless|always|every time|by itself)\b/
+
+/** "Can you erase that by mistake?", "will you forget that?": what may happen, not a wish. */
+const ONLY_WONDERED =
+  /\b(?:after|before|during|ever|someday|accidentally|by (?:mistake|accident)|depois d\w+|antes d\w+|durante|algum dia|um dia|por (?:engano|acidente)|sem querer)\b/
+const MAY_FORGET = new RegExp(
+  `^ *${GREETING}(?:(?:voce|vc|ce)|(?:will|would) you) ${FORGET}\\b[^?]*\\?`
+)
+/** "Erase the build and write it in the notebook": the notebook is of the second verb. */
+const THEN_ANOTHER =
+  /\b(?:e|and|then|depois|para|pra|to) (?:(?:me|then|depois|ja) )?(?:anot\w+|guard\w+|salv\w+|escrev\w+|coloc\w+|coloqu\w+|po[er]\w*|bot[ae]\w*|marc\w+|marqu\w+|registr\w+|copi\w+|col[ae]|adicion\w+|deix\w+|mant\w+|us[ae]|peg\w+|v(?:e|er|eja)|olh\w+|write|save|note|put|add|keep|copy|store|leave|use|get|see|check|look)\b/
+const AND_OR_THAT = /\b(?:e|and|que|q|that|which|what)\b/
 
 /** Someone else does it, or it only tells when it happens. */
 const OF_OTHERS =
@@ -140,6 +156,10 @@ function isOfTheNotes(verb: Groups, said: string, isOfPc: boolean): boolean {
       return true
     }
   }
+  const last = (verb.erase ?? verb.take) && LAST_NOTE.exec(said)
+  if (last && AT_END.test(said.slice(last[0].length))) {
+    return true
+  }
   const noted = NOTED.exec(said)
   if (noted && !verb.empty && ends(said.slice(noted[0].length))) {
     return true
@@ -156,6 +176,9 @@ function isOfTheNotes(verb: Groups, said: string, isOfPc: boolean): boolean {
     if (!ends(rest) || OF_ANYTHING.test(object) || (verb.empty && !groups.now)) {
       return false
     }
+    if (THEN_ANOTHER.test(object)) {
+      return false
+    }
     const isNamed =
       object === ''
         ? SAID_AFTER.test(rest) ||
@@ -163,6 +186,14 @@ function isOfTheNotes(verb: Groups, said: string, isOfPc: boolean): boolean {
           INTO_ANOTHER.test(rest) ||
           (Boolean(verb.swap) && FOR_ANOTHER.test(rest.split(',')[0]!))
         : STARTS_WITH_THAT.test(object) || THE_LINE.test(object)
+    // "The boots that are in the notebook" are not a line of it.
+    const after = object.replace(/^ \S+/, '')
+    if (
+      !isNamed &&
+      (place === OUT_OF ? /\b(?:que|q|that|which|what)\b/ : AND_OR_THAT).test(after)
+    ) {
+      return false
+    }
     if (!isPlainMention(groups)) {
       return !isOfPc && (isNamed || (Boolean(verb.erase) && place === OUT_OF))
     }
@@ -177,10 +208,6 @@ function isOfTheNotes(verb: Groups, said: string, isOfPc: boolean): boolean {
     }
     if (verb.erase) {
       return true
-    }
-    // "Take off the boots that are in the notebook" asks nothing of the notebook.
-    if (/\b(?:e|and|que|q|that|which|what)\b/.test(object.replace(/^ \S+/, ''))) {
-      return false
     }
     if (place === CHANGED_OF) {
       return Boolean(verb.correct) || INTO_ANOTHER.test(rest)
@@ -216,7 +243,7 @@ export function asksOfTheNotes(plainMessage: string): boolean {
     return false
   }
   if (FORGET_IT.test(message)) {
-    return true
+    return !MAY_FORGET.test(message)
   }
   const isOfPc = OF_THE_PC.test(message)
   const sentences = message.match(/[^.;!?\n]+(?:[.;!?]+(?!\s|$)[^.;!?\n]+)*[.;!?]*/g) ?? []
@@ -235,6 +262,9 @@ export function asksOfTheNotes(plainMessage: string): boolean {
       return true
     }
     const isQuestion = sentence.trimEnd().endsWith('?')
+    if (isQuestion && (ONLY_WONDERED.test(sentence) || MAY_FORGET.test(sentence))) {
+      return false
+    }
     const starts = [0]
     for (const { index } of text.matchAll(/[,:(]| - /g)) {
       starts.push(index + 1)

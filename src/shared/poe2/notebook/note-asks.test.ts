@@ -19,6 +19,25 @@ const opensTheirs = (message: string): boolean => {
 }
 
 const ONLY_TALK = [
+  'Apaga o filtro velho e anota no caderno',
+  'Apaga a build velha e guarda a nova no caderno',
+  'Apaga a build que está no caderno',
+  'Apague a build e anote na sua memória',
+  'Apaga o personagem que está na sua memória',
+  'Erase the old filter and write it in the notebook',
+  'Delete the builds that are not in the notebook',
+  'Apaga isso e anota no caderno',
+  'Apaga tudo e guarda a build nova no caderno',
+  'Apaga a build que eu copiei do caderno',
+  'Delete that and save the new one in your memory',
+  'Apaga a build para anotar no caderno',
+  'Will you forget that from your memory after an update?',
+  'Can you erase that from your memory by mistake?',
+  'Você esquece isso da sua memória?',
+  'Você esquece isso?',
+  'Você apaga isso do caderno por engano?',
+  'Delete the last note of the filter',
+  'Take it off and look in your notes',
   'Ficou na memória aquele mapa. Troco a bota?',
   'o mapa apaga da memória',
   'Tira essa dúvida: a memória do jogo muda?',
@@ -194,6 +213,12 @@ const ASKED_BEFORE = [
 
 /** Plain requests, however they are written. */
 const ASKED_PLAINLY = [
+  'Delete the last note',
+  'Take that out of your memory',
+  'Take it out of the notebook, please',
+  'Apaga o arco e a lança do caderno',
+  'Apaga a parte de gelo e fogo do caderno',
+  'Apaga isso que está no caderno',
   'apaga isso da sua memória, não uso mais arco',
   'esquece isso da memória',
   'esqueça que eu uso arco da sua memória',

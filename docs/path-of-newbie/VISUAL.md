@@ -231,14 +231,14 @@ export const minhaTela = defineFixture({
 - **Logo** (`shell/Brand.tsx`): o mascote atrás do mapa, em `assets/brand/mascote.webp`, com o nome escrito em texto. Toda tela usa este componente. Com o mouse em cima ele levanta os olhos e pisca, uma vez, em 920 ms. O ícone do Windows é `resources/poe2/path-of-newbie.ico`. Os outros tamanhos estão em `visual/novo/logo`.
 - **Pinturas**: estão em [visual/novo/pinturas](visual/novo/LEIA.md). Cada uma vai para `assets` junto com a sua tela, dentro do `PicturePlace`, que não mostra nada enquanto ela não chega. O catálogo lê a da forja direto dessa pasta; quando ela for para `assets`, mude o endereço lá. Acampamento e mesa já estão lá, em `setup/SetupScreen.tsx`.
 
-## Primeiro uso, bot, build e Ajustes
+## Primeiro uso, assistente, build e Ajustes
 
 ![Primeiro uso](visual/telas/primeiro-uso-1440.webp)
-![Criar o bot](visual/telas/criar-bot-1440.webp)
+![Criar o assistente](visual/telas/criar-bot-1440.webp)
 ![Importar a build](visual/telas/trazer-build-1440.webp)
 
 - **Primeiro uso** (`setup/SetupWizard.tsx`): três partes, Sua IA, Seu assistente e Sua build. A primeira pergunta é se a pessoa quer uma IA; "Agora não" vai direto para a build. Idioma, spoilers e apelido já têm resposta e ficam no botão discreto do canto.
-- **Criar o bot** (`setup/BotStep.tsx`): oito bonecos e um nome, que começa vazio e sem sugestão. A escolha é a mesma peça de Ajustes e da conversa, `agent/BotPicker.tsx`.
+- **Criar o assistente** (`setup/BotStep.tsx`): oito bonecos e um nome, que começa vazio e sem sugestão. A escolha é a mesma peça de Ajustes e da conversa, `agent/BotPicker.tsx`.
 - **Importar a build** (`bring/BringPlace.tsx`): link, arquivos, as fases em ordem de nível e o guia ao lado. É uma tela por cima das abas, não uma conversa. "Falta esta fase" só aparece quando os arquivos dizem que sobrou um intervalo de níveis entre eles (`bring/parts-ranges.ts`).
   - Serve igual ao primeiro uso, à aba Build vazia e ao Trocar de build, sem IA. Quem não tem os arquivos vê três passos (`bring/GuideSteps.tsx`), e o guia abre no navegador da pessoa, só quando ela aperta.
   - Outra build com o mesmo nome, classe e ascendência entra ao lado sem pergunta, e a tela oferece "Voltar para". Conteúdo igual é a mesma build (`build/same-content.ts`). O arquivo do Path of Building que o app acompanha atualiza no lugar enquanto for a mesma build. Com outra classe ou outra build (`build/another-build.ts`; só a ascendência diferente não decide, e na dúvida é outra), a nova entra ao lado, ou volta a que já veio daquele arquivo (`build/rested-builds.ts`; vale também quando a da tela é uma build pequena que cabe inteira na outra), e o aviso fica até a pessoa fechar, com "Voltar para" embaixo do texto.

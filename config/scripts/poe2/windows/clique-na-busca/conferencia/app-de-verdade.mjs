@@ -27,7 +27,7 @@ const clicaNoJogo = () => pede('clicar 6 6')
 await clicaNoJogo()
 const janelas = async () => JSON.parse(await pede('janelas'))
 const frente = async () => JSON.parse(await pede('frente'))
-const foto = (n) => pede(`foto ${b64(join(saida, 'fotos', `${n}.png`))}`)
+const foto = async (n) => { const f = await pede(`foto ${b64(join(saida, 'fotos', `${n}.png`))}`); console.log(`FOTO ${n} ${f}`) }
 let principal
 {
   const todas = await janelas()
@@ -94,7 +94,13 @@ async function busca(forma, n) {
   const antes = pedidos()
   await copia(n)
   const p = await paginaDaBusca()
-  if (!p) { diz(false, `${forma}: a busca não abriu`); await foto(`nao-abriu-${forma}`); return }
+  if (!p) {
+    diz(false, `${forma}: a busca não abriu`); await foto(`nao-abriu-${forma}`)
+    console.log('alvos', JSON.stringify((await fetch(`http://127.0.0.1:${porta}/json/list`).then((r) => r.json())).map(({ type, url }) => `${type} ${url.slice(-60)}`)))
+    console.log('cartão', JSON.stringify(await naJanela(`const s = await window.api.poe2CopiedItem.get(); return { ...s, card: s.card && { ...s.card, text: undefined, result: undefined } }`)).slice(0, 1500))
+    console.log('janelas', JSON.stringify(await naJanela(`return await window.api.poe2Windows.get()`)).slice(0, 900))
+    console.log('frente', JSON.stringify(await frente()), 'do app', JSON.stringify(await doApp()).slice(0, 2500)); return
+  }
   const pronta = await ate(20, () => p.js(`return document.querySelectorAll('.search-by-lines input[inputmode]').length`))
   await wait(1500)
   diz(pronta > 0, `${forma}: a busca do app abriu, com ${pronta} campos`)
@@ -135,7 +141,7 @@ await naJanela(`await window.api.poe2Windows.change({ name: 'copyOpens', value: 
 await passo('coluna', () => busca('column', 46))
 console.log('== principal escondida na bandeja')
 await passo('bandeja', async () => {
-  await naJanela(`await window.api.settings.set({ minimizeToTrayOnClose: true }); setTimeout(() => window.close(), 50)`)
+  await naJanela(`await window.api.settings.set({ minimizeToTrayOnClose: true }); return (await window.api.settings.get()).minimizeToTrayOnClose`).then((v) => console.log('bandeja ligada:', v)); await pede(`mensagem ${principal.h} 16 0 0`)
   await wait(1500); await clicaNoJogo()
   const some = (await doApp()).find((j) => j.h === principal.h); diz(some && !some.visivel, 'a principal foi para a bandeja')
   await pede('tecla 120'); const p = await paginaDaBusca(); await wait(1500)

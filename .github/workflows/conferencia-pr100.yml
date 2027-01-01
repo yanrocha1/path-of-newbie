@@ -1,0 +1,58 @@
+name: Conferência do PR 100
+on:
+  push:
+    branches: [claude/path-newbie-v016-review-3pvocv]
+permissions:
+  contents: read
+jobs:
+  clique:
+    strategy:
+      fail-fast: false
+      matrix:
+        maquina: [windows-2022, windows-2025]
+    runs-on: ${{ matrix.maquina }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/poe2-preparar
+        with:
+          nativas: 'true'
+      - name: Clique
+        shell: pwsh
+        timeout-minutes: 12
+        run: |
+          $d = 'config\scripts\poe2\windows\clique-na-busca\conferencia'
+          $jogo = "$env:RUNNER_TEMP\jogo.exe"
+          & "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe" /nologo /r:System.Windows.Forms.dll /r:System.Drawing.dll "/out:$jogo" "$d\jogo.cs"
+          node node_modules\esbuild\bin\esbuild "$d\cenarios.ts" --bundle --platform=node --format=cjs --external:electron --external:koffi "--outfile=$d\cenarios.cjs"
+          $electron = node -p "require('electron')"
+          foreach ($cena in 'nunca-focado','ja-focado','minimizado','aberto-minimizado','minimizado-e-de-volta','bandeja','bandeja-nunca-visto','nunca-criada','maximizado','sem-tomar-foco','outra-tela','duas-janelas','mini','mini-e-busca','tres-vezes','fecha-sem-clicar','pagina-recarrega','principal-mostrada-depois') {
+            foreach ($caso in 'sem','com') {
+              echo "== $caso $cena"
+              & $electron "$d\cenarios.cjs" $caso $cena $jogo 2>&1 | Out-String -Stream
+              Stop-Process -Name jogo -ErrorAction SilentlyContinue
+            }
+          }
+          exit 0
+  acompanhado:
+    runs-on: windows-2022
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/poe2-preparar
+        with:
+          nativas: 'true'
+      - name: Arquivo acompanhado
+        shell: bash
+        timeout-minutes: 14
+        run: |
+          T="node node_modules/vitest/vitest.mjs run --config config/vitest.config.ts --maxWorkers=1"
+          for v in build-follower antigo-follower; do for n in $(seq 12); do echo "== $v $n"; $T src/main/poe2/build/$v.test.ts 2>&1 | grep -E "Tests |EPERM|FAIL" | sort | uniq -c || true; done; done
+          echo "== vazamento: cada olhada deixa o arquivo aberto"
+          node -e "const f='src/main/poe2/build/pob-file-stamp.ts',s=require('fs');let t=s.readFileSync(f,'utf8');t=t.replace(\"import { lstat } from\",\"import { lstat, open } from\").replace('const { mtimeNs','(globalThis as any).preso = [...((globalThis as any).preso ?? []), await open(place)]\n    const { mtimeNs');s.writeFileSync(f,t)"
+          git diff --stat
+          $T src/main/poe2/build/build-follower.test.ts -t "goes on when it is back|became a link" 2>&1 | grep -E "Tests |EPERM|FAIL|✗|×" | sort | uniq -c || true

@@ -21,17 +21,6 @@ static class JogoDeMentira {
   [DllImport("user32.dll")] static extern bool ShowWindow(IntPtr janela, int como);
   [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern int GetClassName(IntPtr janela, System.Text.StringBuilder nome, int tamanho);
 
-  static IntPtr dono;
-  static void Clicar(int x, int y) {
-    SetCursorPos(x, y);
-    Thread.Sleep(200);
-    mouse_event(2, 0, 0, 0, UIntPtr.Zero);
-    Thread.Sleep(60);
-    mouse_event(4, 0, 0, 0, UIntPtr.Zero);
-    Thread.Sleep(700);
-  }
-  static bool primeiro = true;
-
   [STAThread]
   static void Main(string[] como) {
     SetProcessDPIAware();
@@ -45,7 +34,6 @@ static class JogoDeMentira {
     jogo.Bounds = tela;
     jogo.BackColor = Color.Black;
     jogo.Shown += delegate {
-      dono = jogo.Handle;
       Console.WriteLine("jogo " + jogo.Handle);
       Thread ouve = new Thread(Ouvir);
       ouve.IsBackground = true;
@@ -65,14 +53,6 @@ static class JogoDeMentira {
         Thread.Sleep(60);
         mouse_event(4, 0, 0, 0, UIntPtr.Zero);
         Thread.Sleep(700);
-        // No primeiro clique o jogo tem de ficar mesmo na frente: a janela da máquina sai (TIRAR: 0 esconde, 6 minimiza).
-        string como = Environment.GetEnvironmentVariable("TIRAR");
-        for (int n = 0; primeiro && como != null && n < 4 && GetForegroundWindow() != dono; n++) {
-          ShowWindow(GetForegroundWindow(), int.Parse(como));
-          Thread.Sleep(400);
-          Clicar(int.Parse(partes[1]), int.Parse(partes[2]));
-        }
-        primeiro = false;
         Console.WriteLine("clicou");
       } else if (partes[0] == "tirar") {
         // Só na máquina descartável: a janela dela que fica na frente de tudo.

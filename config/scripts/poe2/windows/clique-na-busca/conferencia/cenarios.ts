@@ -3,7 +3,6 @@ import { app, BrowserWindow, screen } from 'electron'
 import { spawn } from 'node:child_process'
 import { createInterface } from 'node:readline'
 import { followKeyboard } from '../../../../../../src/main/poe2/windows/keyboard-return'
-import { askOwnActive, showOverGame } from '../../../../../../src/main/poe2/windows/show-over-game'
 import { createWholeWindow } from '../../../../../../src/main/poe2/windows/whole-window'
 import { windowsInFront } from '../../../../../../src/main/poe2/windows/windows-in-front'
 
@@ -11,32 +10,9 @@ const [how, scene, program] = process.argv.slice(-3) as [string, string, string]
 const wait = (ms: number) => new Promise((done) => setTimeout(done, ms))
 const num = (w: BrowserWindow) => String(w.getNativeWindowHandle().readBigInt64LE())
 const page = (c: string) => `data:text/html,<body style="background:${c}">`
-const own = askOwnActive()
-const tell = (when: string) => console.log(`  ativa no app ${when}: ${names[String(own?.active())] ?? own?.active()}; na frente: ${names[String(own?.front())] ?? own?.front()}`)
-const show = (w: BrowserWindow) => {
-  tell('antes de mostrar')
-  if (how === 'passos') {
-    const { load } = require('koffi')
-    const u = load('user32.dll'), k = load('kernel32.dll')
-    const create = u.func('intptr_t __stdcall CreateWindowExW(uint32_t more, str16 kind, str16 title, uint32_t style, int x, int y, int width, int height, intptr_t owner, intptr_t menu, intptr_t program, intptr_t given)')
-    const activate = u.func('intptr_t __stdcall SetActiveWindow(intptr_t window)'), destroy = u.func('bool __stdcall DestroyWindow(intptr_t window)')
-    const error = k.func('uint32_t __stdcall GetLastError()')
-    const passing = create(0x80, 'STATIC', '', 0x80000000, -32000, -32000, 1, 1, 0, 0, 0, 0)
-    names[String(passing)] = 'passageira'
-    console.log('  criou:', passing, 'erro', error())
-    console.log('  SetActiveWindow deu:', activate(passing), 'erro', error())
-    tell('depois de ativar a passageira')
-    console.log('  destruiu:', destroy(passing))
-    tell('depois de destruir a passageira')
-    w.showInactive()
-  } else if (how === 'com') {
-    showOverGame(w)
-  } else {
-    w.showInactive()
-  }
-  tell('logo depois')
-  setTimeout(() => tell('meio segundo depois'), 500)
-}
+// A peça mudou de lugar no 4300a52fa: agora é o followKeyboard que a chama. Só isto mudou aqui.
+const show = (w: BrowserWindow) => w.showInactive()
+const follow = (w: BrowserWindow) => (how === 'com' ? followKeyboard(w) : followKeyboard(w, undefined, () => {}))
 const names: Record<string, string> = {}
 const over = { show: false, frame: false, transparent: true, backgroundColor: '#00000000', hasShadow: false, type: 'toolbar', skipTaskbar: true, resizable: false, movable: false, maximizable: false, minimizable: false, fullscreenable: false }
 
@@ -118,7 +94,7 @@ async function prove(): Promise<boolean> {
     mini = new BrowserWindow({ ...over, transparent: false, x: 20, y: 20, width: 380, height: 340 } as never)
     mini.setAlwaysOnTop(true, 'screen-saver')
     names[num(mini)] = 'mini'
-    const follows = followKeyboard(mini)
+    const follows = follow(mini)
     await mini.loadURL(page('green'))
     show(mini)
     follows.look()
@@ -145,8 +121,8 @@ async function prove(): Promise<boolean> {
     } as never,
     cursor: () => screen.getCursorScreenPoint(),
     areaOf: () => (isHalf ? { ...bounds, width: Math.round(bounds.width / 2) } : bounds),
-    form: () => 'whole', aside: () => 0, keepAside: () => {}, followKeyboard,
-    holdEscape: () => () => {}, tellHidden: () => {}, tell: () => {}, mayShow: () => true, show, changed: () => {}
+    form: () => 'whole', aside: () => 0, keepAside: () => {}, followKeyboard: follow,
+    holdEscape: () => () => {}, tellHidden: () => {}, tell: () => {}, mayShow: () => true, changed: () => {}
   })
   const x = Math.round(bounds.width / (isHalf ? 4 : 2)), y = Math.round(bounds.height / 2)
   const rounds = scene === 'tres-vezes' ? 3 : 1

@@ -10,7 +10,6 @@ import { copiedShown } from './copied-shown'
 import { createGameWindow } from './game-window'
 import { followKeyboard } from './keyboard-return'
 import { panelSources } from './panel-sources'
-import { showOverGame } from './show-over-game'
 import { sendView } from './tell-windows'
 import { createWholeWindow } from './whole-window'
 import { savedWindows, saveWindows } from './windows-store'
@@ -69,7 +68,6 @@ export function wholeSearch(outside: {
     tellHidden: outside.tellHidden,
     tell: (page) => sendView(page, view),
     mayShow: () => !isWindowlessLaunch(),
-    show: showOverGame,
     changed: () => {
       if (!window.isOpen()) {
         read = null

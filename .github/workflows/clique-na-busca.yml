@@ -1,28 +1,35 @@
 name: Clique na busca
 
-# Só roda quando a peça que abre a busca por cima do jogo muda. Usa um jogo de mentira numa máquina
-# descartável, sem segredos e sem publicar nada: clicar na busca nunca traz a janela principal do app.
+# Só roda quando a peça que cuida do clique muda. Abre a busca e a janelinha sobre um jogo de mentira, com a
+# janela principal em cada estado, e clica e digita. Máquina descartável, sem segredos e sem publicar nada.
 on:
   pull_request:
     branches: [main]
     paths:
       - .github/workflows/clique-na-busca.yml
       - config/scripts/poe2/windows/clique-na-busca/**
-      - src/main/poe2/windows/show-over-game.ts
+      - src/main/poe2/windows/above-game.ts
+      - src/main/poe2/windows/keyboard-return.ts
+      - src/main/poe2/windows/rest-app.ts
+      - src/main/poe2/windows/whole-window.ts
   workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: clique-na-busca-${{ github.head_ref || github.ref }}
+  group: prova-do-clique-${{ github.head_ref || github.ref }}
   cancel-in-progress: true
 
 jobs:
   prova:
-    name: Clique na busca no Windows
-    runs-on: windows-2022
-    timeout-minutes: 15
+    name: Clique na busca no ${{ matrix.maquina }}
+    strategy:
+      fail-fast: false
+      matrix:
+        maquina: [windows-2022, windows-2025]
+    runs-on: ${{ matrix.maquina }}
+    timeout-minutes: 20
     steps:
       - name: Baixar o projeto
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
@@ -34,17 +41,26 @@ jobs:
           nativas: 'true'
       - name: Provar
         shell: pwsh
-        timeout-minutes: 4
+        timeout-minutes: 12
         run: |
+          $pasta = 'config\scripts\poe2\windows\clique-na-busca'
           $jogo = "$env:RUNNER_TEMP\jogo-de-mentira.exe"
-          & "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe" /nologo /r:System.Windows.Forms.dll /r:System.Drawing.dll "/out:$jogo" config\scripts\poe2\windows\clique-na-busca\jogo-de-mentira.cs
-          $peca = 'config\scripts\poe2\windows\clique-na-busca\show-over-game.cjs'
-          node node_modules\esbuild\bin\esbuild src\main\poe2\windows\show-over-game.ts --bundle --platform=node --format=cjs "--outfile=$peca"
+          & "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe" /nologo /r:System.Windows.Forms.dll /r:System.Drawing.dll "/out:$jogo" "$pasta\jogo-de-mentira.cs"
+          node node_modules\esbuild\bin\esbuild "$pasta\cenarios.ts" --bundle --platform=node --format=cjs --external:electron --external:koffi "--outfile=$pasta\cenarios.cjs"
           $electron = node -p "require('electron')"
-          $erros = 0
-          foreach ($caso in 'sem', 'com') {
-            & $electron config\scripts\poe2\windows\clique-na-busca\prova.cjs $caso $peca $jogo 2>&1 | Out-String -Stream
-            if ($LASTEXITCODE -ne 0) { $erros++ }
+          function Provar($como, $cena) {
+            & $electron "$pasta\cenarios.cjs" $como $cena $jogo 2>&1 | Out-String -Stream | Out-Host
+            $saiu = $LASTEXITCODE
             Stop-Process -Name jogo-de-mentira -ErrorAction SilentlyContinue
+            return $saiu
           }
+          $erros = 0
+          # Sem o conserto tem de dar errado: senão a máquina não mostra o defeito, e o resto não prova nada.
+          foreach ($cena in 'nunca-focado', 'mini') {
+            if ((Provar 'sem' $cena) -eq 0) { $erros++; Write-Host "sem o conserto, $cena deveria dar errado" }
+          }
+          foreach ($cena in 'nunca-focado','ja-focado','minimizado','aberto-minimizado','minimizado-e-de-volta','bandeja','bandeja-nunca-visto','nunca-criada','maximizado','sem-tomar-foco','outra-tela','duas-janelas','mini','mini-e-busca','tres-vezes','fecha-sem-clicar','pagina-recarrega','principal-mostrada-depois','principal-ativada-depois','volta-ao-app') {
+            if ((Provar 'com' $cena) -ne 0) { $erros++ }
+          }
+          Write-Host "erros: $erros"
           exit $erros

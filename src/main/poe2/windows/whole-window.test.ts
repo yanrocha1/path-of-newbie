@@ -3,7 +3,6 @@ import type { BrowserWindow } from 'electron'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import type { SearchForm } from '../../../shared/poe2/windows/whole'
 import type { FoundGame } from './game-window'
-import { showOverGame, type OwnActive } from './show-over-game'
 import { createWholeWindow } from './whole-window'
 
 const GAME: FoundGame = {
@@ -11,32 +10,6 @@ const GAME: FoundGame = {
   place: { x: 0, y: 0, width: 1920, height: 1080 },
   hidesOthers: false
 }
-const APP = 1
-const SEARCH = 2
-/** As Windows did in clique-na-busca.yml: `above` is from the top down. */
-const pretendWindows = (active: number, above: number[]) => {
-  const now = { active, above, front: GAME.window }
-  const raise = (window: number): void => {
-    now.above = [window, ...now.above.filter((one) => one !== window)]
-  }
-  return {
-    now,
-    asked: {
-      active: () => now.active,
-      front: () => now.front,
-      letGo: () => void (now.active = 0)
-    } satisfies OwnActive,
-    /** The app gets to the front with its active window, and only then goes to the one pressed. */
-    press(window: number): void {
-      if (now.active !== 0) {
-        raise(now.active)
-      }
-      raise(window)
-      now.active = now.front = window
-    }
-  }
-}
-let windows: OwnActive | null
 let front: 'game' | 'own' | 'other'
 let game: FoundGame | null
 let escape: (() => void) | null
@@ -84,7 +57,6 @@ const open = () =>
     tellHidden: () => {},
     tell,
     mayShow: () => true,
-    show: (window) => showOverGame(window, windows),
     changed: () => {}
   })
 
@@ -97,7 +69,6 @@ beforeEach(() => {
   form = 'whole'
   aside = 0
   shown = []
-  windows = null
 })
 afterEach(() => {
   expect(vi.getTimerCount()).toBe(0)
@@ -132,21 +103,6 @@ it.each(['whole', 'column'] as const)(
     expect(escape).toBeNull()
   }
 )
-
-it.each([
-  ['never had the focus', APP],
-  ['had it and lost it', 0]
-])('never brings the app over the game on the first press in it, when it %s', async (_, active) => {
-  const pretend = pretendWindows(active, [SEARCH, GAME.window, APP])
-  windows = pretend.asked
-  const whole = open()
-  await whole.open()
-  page.emit('ready-to-show')
-  expect(shown).toEqual(['inactive'])
-  pretend.press(SEARCH)
-  expect(pretend.now.above).toEqual([SEARCH, GAME.window, APP])
-  whole.close()
-})
 
 it('stays while the person is in it, and leaves the keyboard to another program they went to', async () => {
   const whole = open()

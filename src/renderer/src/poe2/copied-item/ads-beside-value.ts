@@ -52,9 +52,17 @@ export function whyNoneAtValue(
     return isApart ? 'adsValueOfName' : null
   }
   const side = worth?.is === 'range' ? valueBesideAds(worth, ads) : null
+  if (worth?.is !== 'range' || side === null) {
+    return null
+  }
+  // "From" has no top and "up to" has no bottom: on that side nothing can be said of the value.
+  if (worth.atLeast && side !== 'above') {
+    return 'adsValueLeast'
+  }
+  if (worth.atMost && side !== 'below') {
+    return 'adsValueMost'
+  }
   switch (side) {
-    case null:
-      return null
     case 'above':
       return total > ads.length ? 'adsValueAbove' : 'adsValueAboveAll'
     case 'below':

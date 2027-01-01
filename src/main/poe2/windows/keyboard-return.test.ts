@@ -1,5 +1,6 @@
-import { beforeEach, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { followKeyboard } from './keyboard-return'
+import { createRestApp } from './rest-app'
 
 const MINI = 7
 const GAME = 100
@@ -90,4 +91,79 @@ it('moves nothing while the small window does not have the keyboard', () => {
   mini.giveBack()
   expect(screen.front).toBe(BAR)
   expect(blur).not.toHaveBeenCalled()
+})
+
+describe('the first press in it', () => {
+  const APP = 1
+  const UNSEEN = 9
+  /** As both Windows did in clique-na-busca.yml: the app gets to the front with its active window, and only
+   *  then goes to the one pressed. */
+  function pretendWindows(active: number) {
+    const now = { active, front: GAME, above: [MINI, GAME, APP], made: 0 }
+    const raise = (window: number): void => {
+      if (now.above.includes(window)) {
+        now.above = [window, ...now.above.filter((one) => one !== window)]
+      }
+    }
+    const rest = createRestApp(() => ({
+      active: () => now.active,
+      front: () => now.front,
+      activate: (window) => void (now.active = window),
+      makeUnseen: () => {
+        now.made += 1
+        return UNSEEN
+      }
+    }))
+    const told = new Map<string | number, () => void>()
+    const mini = followKeyboard(
+      {
+        webContents: { on: (name: string, tell: () => void) => told.set(name, tell) } as never,
+        hookWindowMessage: () => {},
+        getNativeWindowHandle: () => Buffer.alloc(8, MINI),
+        isDestroyed: () => false,
+        isFocused: () => now.active === MINI,
+        blur
+      },
+      () => null,
+      rest
+    )
+    const press = (window: number): void => {
+      if (window === MINI) {
+        told.get('before-mouse-event')?.()
+      }
+      if (window !== GAME) {
+        raise(now.active)
+      }
+      raise(window)
+      now.front = window
+      now.active = window === GAME ? 0 : window
+    }
+    return { now, mini, press }
+  }
+
+  it.each([
+    ['never had the focus', APP],
+    ['had it and lost it', 0]
+  ])('leaves the app behind the game when the app %s', (_, active) => {
+    const { now, mini, press } = pretendWindows(active)
+    mini.look()
+    press(MINI)
+    expect(now.above).toEqual([MINI, GAME, APP])
+  })
+
+  it('leaves it behind also when the app became the active one meanwhile', () => {
+    const { now, mini, press } = pretendWindows(APP)
+    mini.look()
+    now.active = APP
+    press(MINI)
+    expect(now.above).toEqual([MINI, GAME, APP])
+    expect(now.made).toBe(1)
+  })
+
+  it('takes nothing from the app while the person is in it', () => {
+    const { now, mini, press } = pretendWindows(0)
+    press(APP)
+    mini.look()
+    expect(now).toMatchObject({ active: APP, front: APP, made: 0 })
+  })
 })

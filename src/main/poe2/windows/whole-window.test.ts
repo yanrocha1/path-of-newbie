@@ -2,6 +2,7 @@ import { EventEmitter } from 'node:events'
 import type { BrowserWindow } from 'electron'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import type { SearchForm } from '../../../shared/poe2/windows/whole'
+import type { WindowRect } from '../../window/presentation/window-bounds-validation'
 import type { FoundGame } from './game-window'
 import { createWholeWindow } from './whole-window'
 
@@ -19,12 +20,13 @@ let aside: number
 const giveBack = vi.fn()
 const tell = vi.fn()
 
-function pretendWindow() {
+function pretendWindow(place: WindowRect) {
   let isGone = false
   const events = new EventEmitter()
   return Object.assign(events, {
     webContents: new EventEmitter(),
     isDestroyed: () => isGone,
+    getContentBounds: () => given ?? place,
     isFocused: () => front === 'own',
     showInactive: () => shown.push('inactive'),
     show: () => shown.push('active'),
@@ -36,10 +38,12 @@ function pretendWindow() {
   })
 }
 let page: ReturnType<typeof pretendWindow>
+/** What Windows gives of the place that was asked for. */
+let given: WindowRect | null
 const open = () =>
   createWholeWindow({
     begins: () => {},
-    open: () => (page = pretendWindow()) as unknown as BrowserWindow,
+    open: (place) => (page = pretendWindow(place)) as unknown as BrowserWindow,
     game: {
       find: async () => (front === 'game' ? game : null),
       isFront: () => front === 'game'
@@ -68,6 +72,7 @@ beforeEach(() => {
   escape = null
   form = 'whole'
   aside = 0
+  given = null
   shown = []
 })
 afterEach(() => {
@@ -159,5 +164,24 @@ it('stays the one it opened as, whatever is chosen meanwhile', async () => {
   whole.push(x + 200)
   expect(whole.form()).toBe('whole')
   expect(whole.at()!.x).toBe(x)
+  whole.close()
+})
+
+it('is drawn in the window Windows gave, and beside the bag of the whole game', async () => {
+  form = 'column'
+  game = { ...GAME, place: { x: 0, y: 0, width: 1366, height: 768 } }
+  const whole = open()
+  await whole.open()
+  page.emit('ready-to-show')
+  const { x, width } = whole.at()!
+  // The bar at the left: the window begins after it, and is as wide as what is left.
+  given = { x: 48, y: 0, width: 1318, height: 768 }
+  page.emit('resize')
+  expect(tell).toHaveBeenCalledTimes(2)
+  expect(whole.at()).toEqual({ x: x - 48, y: 0, width, height: 768 })
+  whole.push(x - 48)
+  expect(aside).toBe(0)
+  given = { x: 0, y: 0, width: 1366, height: 720 }
+  expect(whole.at()).toEqual({ x, y: 0, width, height: 720 })
   whole.close()
 })

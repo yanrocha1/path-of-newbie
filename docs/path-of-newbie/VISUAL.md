@@ -534,6 +534,8 @@ A completa tem duas colunas no mesmo couro do cartão: à esquerda, as linhas do
 - **Linha da base** diz "Da base do item", porque o item pode ter outra com as mesmas palavras. Item com runas diz no fim da lista que elas ficam de fora.
 - **Os dez cabem em 1920 sem rolar,** e pelo menos sete em 1440. `tests/poe2-room/whole-list.spec.ts`
 - **Jogo de pouca altura** (até 820, como 1093 × 614 e 1366 × 768): o topo, a folga e o Buscar cedem espaço às linhas do item. Nenhuma letra diminui e nenhum alvo tem menos de 28. Em 1093 cabem sete linhas na completa e seis na média. Mais alto que isso, nada muda. Vale pela altura da janela, e não do monitor, porque a prévia em Ajustes é reduzida.
+- **Barra de tarefas:** o Windows encolhe a nossa janela no tanto que ela ocupa, mesmo com o jogo na tela toda. A busca é desenhada no tamanho que a janela tem, com a barra embaixo, em cima ou ao lado: Buscar e fechar sempre inteiros, e o resto rola. O lado do inventário é contado pelo jogo inteiro. Sem barra, nada muda. `tests/poe2-room/whole-fits.spec.ts` (na página de prova, `&bar=bottom`, `top`, `left` ou `right`).
+- **Menos de 540 de altura,** como 1366 × 768 com a letra do Windows a 130%: na média, as linhas e os anúncios dividem o que sobra, cada um com a sua rolagem.
 - **Nenhum anúncio com o preço do valor:** uma frase curta embaixo de "à venda" diz por quê, como "O valor é mais alto que os 10 mais baratos.". Com "a partir de" ela diz "É uma estimativa por baixo. Pode valer mais.", e com "até", "É uma estimativa por cima. Pode valer menos.". Estas duas cabem sempre em uma linha.
 - **Sem resposta do site:** o aviso conta quanto falta, e o Buscar fica apagado até lá. Depois diz "Já dá para buscar de novo.".
 - **Lugar:** do outro lado do item copiado, fora de vida, mana e efeitos (`src/shared/poe2/windows/whole.ts`).
@@ -551,6 +553,9 @@ A média vai de cima a baixo, encostada no inventário do jogo e sem cobrir o ba
 ![Nenhum com o preço do valor](visual/ajustes-0161/valor-acima-completa-1440-depois.webp)
 ![Valor a partir de](visual/ajustes-0161/a-partir-de-completa-1440-depois.webp)
 ![Valor até](visual/ajustes-0161/ate-media-1440-depois.webp)
+![Completa em 1024 com a barra embaixo](visual/tela-baixa/completa-1024-barra-depois.webp)
+![Completa no Windows, em 1024 com a barra](visual/tela-baixa/windows-2025-depois.webp)
+![Média em 1366 × 768 a 125% com a letra a 130%](visual/tela-baixa/media-840-letra-130-depois.webp)
 
 Nos Ajustes, as três ficam lado a lado (`settings/CopyVersions.tsx`). A prévia é a versão de verdade, com um item inventado, sobre um desenho nosso da tela do jogo (`settings/GameScene.tsx`), reduzida. Clicar escolhe; "Ver grande" mostra antes de escolher.
 

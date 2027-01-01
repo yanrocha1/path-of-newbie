@@ -116,3 +116,48 @@ it('keeps the column where it was pushed, in a game of another size, and always 
     expect(pushed.x + pushed.width).toBeLessThanOrEqual(1280)
   }
 })
+
+it.each([
+  [1024, 768],
+  [1366, 768],
+  [1093, 614],
+  [1440, 900],
+  [1920, 1080],
+  [788, 591]
+])('is whole off the taskbar, and beside the same bag: %s x %s', (width, height) => {
+  const game = { x: -50, y: 30, width, height }
+  const bars = [
+    { ...game, height: height - 48 },
+    { ...game, y: 78, height: height - 48 },
+    { ...game, x: -2, width: width - 48 },
+    { ...game, width: width - 48 }
+  ]
+  for (const seen of bars) {
+    const column = placeColumn(game, 0, seen)
+    expect(column.x).toBe(placeColumn(game).x)
+    for (const side of [0.2, 0.8]) {
+      const whole = placeWhole({ x: game.x + width * side, y: 400 }, game, seen)
+      for (const at of [column, whole]) {
+        expect(at.x).toBeGreaterThanOrEqual(seen.x)
+        expect(at.y).toBeGreaterThanOrEqual(seen.y)
+        expect(at.x + at.width).toBeLessThanOrEqual(seen.x + seen.width)
+        expect(at.y + at.height).toBeLessThanOrEqual(seen.y + seen.height)
+      }
+    }
+  }
+})
+
+it('stays where it was with no taskbar', () => {
+  const at = (width: number, height: number): Rect[] => {
+    const game = { x: 0, y: 0, width, height }
+    return [placeWhole({ x: width * 0.8, y: 400 }, game), placeColumn(game)]
+  }
+  expect(at(1440, 900)).toEqual([
+    { x: 20, y: 53, width: 1000, height: 649 },
+    { x: 555, y: 0, width: 330, height: 900 }
+  ])
+  expect(at(1920, 1080)).toEqual([
+    { x: 24, y: 64, width: 1200, height: 780 },
+    { x: 844, y: 0, width: 410, height: 1080 }
+  ])
+})

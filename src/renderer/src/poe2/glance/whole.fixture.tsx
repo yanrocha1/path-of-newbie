@@ -5,6 +5,7 @@ import { asChosen, type AdjustLine } from '../../../../shared/poe2/trade'
 import {
   placeColumn,
   placeWhole,
+  type Rect,
   type SearchForm,
   type WholeView as Whole
 } from '../../../../shared/poe2/windows/whole'
@@ -40,6 +41,24 @@ const NONE: ForSale = {
   tryWithout: 'mana'
 }
 
+const BAR = 48
+/** What Windows leaves for the window with a taskbar: `&bar=bottom`, or top, left, right. */
+function seenOf(game: Rect): Rect {
+  const { x, y, width, height } = game
+  switch (new URLSearchParams(location.search).get('bar')) {
+    case 'bottom':
+      return { x, y, width, height: height - BAR }
+    case 'top':
+      return { x, y: y + BAR, width, height: height - BAR }
+    case 'left':
+      return { x: x + BAR, y, width: width - BAR, height }
+    case 'right':
+      return { x, y, width: width - BAR, height }
+    default:
+      return game
+  }
+}
+
 function Scene(props: {
   card?: Partial<CopiedItemCard>
   language?: 'pt' | 'en'
@@ -49,13 +68,28 @@ function Scene(props: {
 }): React.JSX.Element {
   const { card: of, language = 'pt', is, form = 'whole', lines } = props
   const game = { x: 0, y: 0, width: innerWidth, height: innerHeight }
+  const seen = seenOf(game)
+  const at =
+    form === 'column'
+      ? placeColumn(game, 0, seen)
+      : placeWhole({ x: innerWidth * 0.8, y: innerHeight * 0.65 }, game, seen)
   const card = { ...SEARCHED_CARD, worth: range(4, 5), ...of }
   const chose = (card.adjusted?.found ?? card.forSale)?.chose
   const given = lines ?? linesIn(language)
   return (
     <div className="poe2">
       <GameScene game={game} texts={textsIn(language)}>
-        <div style={{ position: 'absolute', inset: 0 }}>
+        <div
+          data-seen=""
+          style={{
+            position: 'absolute',
+            overflow: 'hidden',
+            left: seen.x,
+            top: seen.y,
+            width: seen.width,
+            height: seen.height
+          }}
+        >
           <WholeView
             snapshot={null}
             language={language}
@@ -70,10 +104,7 @@ function Scene(props: {
             secondChat={false}
             whole={{
               form,
-              at:
-                form === 'column'
-                  ? placeColumn(game)
-                  : placeWhole({ x: innerWidth * 0.8, y: innerHeight * 0.65 }, game),
+              at: { ...at, x: at.x - seen.x, y: at.y - seen.y },
               shortcut: 'F9',
               card,
               lines: chose ? asChosen(given, chose) : given,

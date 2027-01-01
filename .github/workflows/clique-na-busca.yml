@@ -17,12 +17,16 @@ concurrency:
 
 jobs:
   prova:
-    name: ${{ matrix.como }} no ${{ matrix.maquina }}
+    name: ${{ matrix.como }} no ${{ matrix.maquina }}, vez ${{ matrix.vez }}
     strategy:
       fail-fast: false
       matrix:
         maquina: [windows-2022, windows-2025]
-        como: [sem, parada, parada-visivel, busca-ativa]
+        como: [com, sem]
+        vez: [1, 2, 3]
+        exclude:
+          - { como: sem, vez: 2 }
+          - { como: sem, vez: 3 }
     runs-on: ${{ matrix.maquina }}
     timeout-minutes: 20
     steps:
@@ -43,7 +47,7 @@ jobs:
           & "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe" /nologo /r:System.Windows.Forms.dll /r:System.Drawing.dll "/out:$jogo" "$pasta\jogo-de-mentira.cs"
           node node_modules\esbuild\bin\esbuild "$pasta\cenarios.ts" --bundle --platform=node --format=cjs --external:electron --external:koffi "--outfile=$pasta\cenarios.cjs"
           $electron = node -p "require('electron')"
-          foreach ($cena in 'nunca-focado','ja-focado','minimizado','aberto-minimizado','minimizado-e-de-volta','bandeja','bandeja-nunca-visto','nunca-criada','maximizado','sem-tomar-foco','outra-tela','duas-janelas','mini','mini-e-busca','tres-vezes','fecha-sem-clicar','pagina-recarrega','principal-mostrada-depois') {
+          foreach ($cena in 'nunca-focado','ja-focado','minimizado','aberto-minimizado','minimizado-e-de-volta','bandeja','bandeja-nunca-visto','nunca-criada','maximizado','sem-tomar-foco','outra-tela','duas-janelas','mini','mini-e-busca','tres-vezes','fecha-sem-clicar','pagina-recarrega','principal-mostrada-depois','principal-ativada-depois','volta-ao-app') {
             & $electron "$pasta\cenarios.cjs" ${{ matrix.como }} $cena $jogo 2>&1 | Out-String -Stream
             Stop-Process -Name jogo-de-mentira -ErrorAction SilentlyContinue
           }

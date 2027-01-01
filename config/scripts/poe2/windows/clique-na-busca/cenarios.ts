@@ -1,4 +1,4 @@
-// Abre a busca do app (whole-window, keyboard-return, show-over-game) sobre um jogo de mentira, com a janela
+// Abre a busca do app (whole-window, keyboard-return, rest-app) sobre um jogo de mentira, com a janela
 // principal em cada estado, e clica, digita e fecha. A principal nunca pode passar à frente do jogo, e cada
 // letra tem de cair onde a pessoa clicou.
 //   electron cenarios.cjs <sem|com> <cena> <jogo-de-mentira.exe>
@@ -8,8 +8,6 @@ import { createInterface } from 'node:readline'
 import { followKeyboard } from '../../../../../src/main/poe2/windows/keyboard-return'
 import { createWholeWindow } from '../../../../../src/main/poe2/windows/whole-window'
 import { windowsInFront } from '../../../../../src/main/poe2/windows/windows-in-front'
-import { showOverGame } from '../../../../../src/main/poe2/windows/show-over-game'
-import { PATHS } from './caminhos'
 
 const [how, scene, program] = process.argv.slice(-3) as [string, string, string]
 const wait = (ms: number): Promise<void> => new Promise((done) => setTimeout(done, ms))
@@ -21,7 +19,9 @@ const named = (window: BrowserWindow, name: string): BrowserWindow => {
 const page = (color: string): string => `data:text/html,<body style="background:${color}">`
 /** Two fields that share the page: the left half and the right one. */
 const FIELDS = `data:text/html,<style>input{position:fixed;top:0;height:100vh;width:50vw;border:0;background:rgba(0,80,0,.7)}</style><input id=a style=left:0><input id=b style=left:50vw>`
-const show = how === 'com' ? (window: BrowserWindow) => showOverGame(window) : PATHS[how]!
+/** `sem` is without the fix: the proof has to see the defect where it is. */
+const follow = (window: BrowserWindow): ReturnType<typeof followKeyboard> =>
+  how === 'sem' ? followKeyboard(window, undefined, () => {}) : followKeyboard(window)
 const over = {
   show: false,
   frame: false,
@@ -53,7 +53,7 @@ function openGame(how: string[]) {
 }
 
 async function prove(): Promise<boolean> {
-  const isHalf = scene === 'outra-tela'
+  const isHalf = scene === 'outra-tela' || scene === 'volta-ao-app'
   const { bounds } = screen.getPrimaryDisplay()
   const middle = Math.round(bounds.width / 2)
   const makeMain = async (): Promise<BrowserWindow> => {
@@ -136,14 +136,18 @@ async function prove(): Promise<boolean> {
     say(`o jogo não recebeu: "${game_}"`, game_ === expected)
   }
 
+  // De volta do minimizado, o Windows pode pôr o app mesmo na frente: a busca só abre com o jogo nela.
+  if ((await game.ask('ordem'))[1] !== gameNumber) {
+    await game.ask('clicar 6 6')
+  }
   await check('antes', 'jogo')
   let mini: BrowserWindow | null = null
   if (scene.startsWith('mini') && !scene.startsWith('minimizado')) {
     mini = named(new BrowserWindow({ ...over, x: 20, y: 20, width: 380, height: 340 }), 'mini')
     mini.setAlwaysOnTop(true, 'screen-saver')
-    const follows = followKeyboard(mini)
+    const follows = follow(mini)
     await mini.loadURL(FIELDS)
-    show(mini)
+    mini.showInactive()
     follows.look()
     await wait(400)
     await check('mini aberta', 'jogo')
@@ -174,12 +178,11 @@ async function prove(): Promise<boolean> {
     form: () => 'whole',
     aside: () => 0,
     keepAside: () => {},
-    followKeyboard,
+    followKeyboard: follow,
     holdEscape: () => () => {},
     tellHidden: () => {},
     tell: () => {},
     mayShow: () => true,
-    show,
     changed: () => {}
   })
   const width = isHalf ? middle : bounds.width
@@ -202,6 +205,10 @@ async function prove(): Promise<boolean> {
     } else if (scene === 'principal-mostrada-depois') {
       main!.showInactive()
       await wait(400)
+    } else if (scene === 'principal-ativada-depois') {
+      main!.hide()
+      main!.show()
+      await wait(400)
     }
     await game.ask(`clicar ${Math.round(width * 0.4)} ${y}`)
     await check('clique na busca', 'busca')
@@ -218,6 +225,12 @@ async function prove(): Promise<boolean> {
     await game.ask('clicar 100 200')
     await check('clique na mini depois', 'mini')
     await toField(mini!, 'a', 'mn')
+  }
+  if (scene === 'volta-ao-app') {
+    await game.ask(`clicar ${middle + 200} 300`)
+    const front = (await game.ask('ordem'))[1]!
+    say(`clique no app: na frente ${names[front] ?? 'outro'}`, names[front] === 'app')
+    say('o app sabe que está na frente', main!.isFocused())
   }
   game.end()
   return isRight

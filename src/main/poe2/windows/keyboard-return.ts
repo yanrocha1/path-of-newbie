@@ -2,6 +2,7 @@
 // for one thing, the number of the window in front, and told one thing, to put that window in front
 // again. No title, program or content is read, no key or click is made, and no key is listened to.
 import { createRequire } from 'node:module'
+import { restApp } from './rest-app'
 import { windowsInFront, type WindowNumber } from './windows-in-front'
 
 export type FrontWindows = {
@@ -69,7 +70,8 @@ const MOUSE_ACTIVATES = 0x0021
  *  Windows tells us of that as it tells any window about its own mouse. */
 export function followKeyboard(
   window: SmallWindow,
-  load: () => FrontWindows | null = windowsOwn
+  load: () => FrontWindows | null = windowsOwn,
+  rest: () => void = restApp
 ): { look: () => void; giveBack: () => void } {
   const handle = window.getNativeWindowHandle()
   const own = handle.length >= 8 ? Number(handle.readBigInt64LE()) : handle.readInt32LE()
@@ -77,6 +79,8 @@ export function followKeyboard(
   const look = (): void => {
     if (!window.isDestroyed() && !window.isFocused()) {
       keyboard.look()
+      // Last thing before a press in it: only this one may come over the game.
+      rest()
     }
   }
   window.webContents.on('before-mouse-event', look)

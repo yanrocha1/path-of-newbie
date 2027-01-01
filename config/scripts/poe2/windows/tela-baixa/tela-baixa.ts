@@ -1,6 +1,6 @@
 // Abre a busca por cima do jogo (a janela e a página do app, com um item inventado) sobre um jogo de mentira
 // e confere, na tela de verdade, que nada fica cortado: clica na beirada de Buscar e no X. Sem site nenhum.
-//   electron out/main/tela-baixa.cjs <nome> <PathOfExileSteam.exe> <pasta das fotos>
+//   electron out/main/tela-baixa.cjs <nome> <largura>x<altura> <PathOfExileSteam.exe> <pasta das fotos>
 import { app, BrowserWindow, ipcMain, screen } from 'electron'
 import { spawn } from 'node:child_process'
 import { join } from 'node:path'
@@ -18,7 +18,7 @@ import { readGlanceAct, type GlanceView } from '../../../../../src/shared/poe2/w
 import { SIDE_PANEL } from '../../../../../src/shared/poe2/windows/whole'
 import { POE2_WINDOWS_CHANNELS } from '../../../../../src/shared/poe2/windows/windows-state'
 
-const [name, program, photos] = process.argv.slice(-3) as [string, string, string]
+const [name, size, program, photos] = process.argv.slice(-4) as [string, string, string, string]
 const wait = (ms: number): Promise<void> => new Promise((done) => setTimeout(done, ms))
 const CARD: CopiedItemCard = { ...SEARCHED_CARD, forSale: FOUND, whole: true }
 const VIEW: GlanceView = {
@@ -70,10 +70,13 @@ const isIn = (one: Box, other: Box): boolean =>
   one.bottom <= other.bottom + 1
 
 async function prove(): Promise<void> {
-  const { bounds, workArea, scaleFactor } = screen.getPrimaryDisplay()
-  console.log(
-    `${name}: tela ${JSON.stringify(bounds)} livre ${JSON.stringify(workArea)} escala ${scaleFactor}`
-  )
+  const { workArea, scaleFactor } = screen.getPrimaryDisplay()
+  // Com a escala forçada, o Electron divide o tamanho da tela duas vezes: vale o que foi pedido ao Windows.
+  const [width, height] = size.split('x').map((side) => Number(side) / scaleFactor) as [
+    number,
+    number
+  ]
+  console.log(`${name}: tela ${size} livre ${JSON.stringify(workArea)} escala ${scaleFactor}`)
   // O tamanho do app fica na janela principal: a da busca é de outra partição.
   const main = new BrowserWindow({ show: false })
   await main.loadFile(desktopRendererHtmlPath('glance.html'), { hash: 'whole' }).catch(() => {})
@@ -98,7 +101,7 @@ async function prove(): Promise<void> {
   )
   const game = await openGame()
   const pixels = (value: number): number => Math.round(value * scaleFactor)
-  const overBag = `clicar ${pixels(bounds.width * 0.8)} ${pixels(bounds.height * 0.65)}`
+  const overBag = `clicar ${pixels(width * 0.8)} ${pixels(height * 0.65)}`
   await wait(400)
 
   for (const form of ['whole', 'column'] as const) {
@@ -127,7 +130,7 @@ async function prove(): Promise<void> {
     )
     say(`${form}: fechar inteiro`, isIn(seen.close, seen.inside))
     if (form === 'column') {
-      const bag = bounds.x + bounds.width - (SIDE_PANEL * bounds.height) / 1080
+      const bag = width - (SIDE_PANEL * height) / 1080
       const gap = bag - (place.x + seen.item.right)
       say(`column: a ${gap.toFixed(1)} do inventário`, gap >= -1 && gap <= 2)
     }

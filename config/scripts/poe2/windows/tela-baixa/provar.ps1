@@ -1,6 +1,6 @@
 # Põe a tela e a barra de tarefas de cada jeito e chama a prova. Muda a tela e reinicia o Explorer: só roda
 # na máquina descartável.
-param([string]$Fotos, [string]$Jogo)
+param([string]$Fotos, [string]$Jogo, [string]$So = '*')
 if (-not $env:CI) { throw 'Esta prova muda a tela e a barra de tarefas: só roda na máquina descartável.' }
 New-Item -ItemType Directory -Force $Fotos | Out-Null
 $electron = node -p "require('electron')"
@@ -33,10 +33,15 @@ foreach ($caso in @(
     @('1366-esquerda', 1366, 768, 'esquerda', $false, 1),
     @('1366-direita', 1366, 768, 'direita', $false, 1))) {
   $nome, $largura, $altura, $lado, $escondida, $escala = $caso
+  if ($nome -notlike $So) { continue }
+  if ($lado -ne 'baixo' -and [Environment]::OSVersion.Version.Build -ge 22000) {
+    Write-Host "${nome}: não se aplica, este Windows só tem a barra embaixo"
+    continue
+  }
   Set-DisplayResolution -Width $largura -Height $altura -Force | Out-Null
   if ($agora -ne "$lado $escondida") { Barra $lado $escondida; $agora = "$lado $escondida" }
   Start-Sleep 1
-  & $electron "--force-device-scale-factor=$escala" out\main\tela-baixa.cjs $nome $Jogo $Fotos 2>&1 | Out-String -Stream | Out-Host
+  & $electron "--force-device-scale-factor=$escala" out\main\tela-baixa.cjs $nome "${largura}x$altura" $Jogo $Fotos 2>&1 | Out-String -Stream | Out-Host
   if ($LASTEXITCODE -ne 0) { $erros++ }
   Stop-Process -Name PathOfExileSteam -ErrorAction SilentlyContinue
 }

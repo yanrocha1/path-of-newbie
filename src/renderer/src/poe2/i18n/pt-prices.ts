@@ -155,6 +155,8 @@ export const ptPrices = {
   adsValueAboveAll: 'O valor é mais alto do que pedem nestes.',
   adsValueBelow: 'O valor é mais baixo: já houve parecidos por menos.',
   adsValueBetween: 'O valor fica entre estes preços.',
+  adsValueLeast: 'Este é o mínimo que achamos. Pode valer mais.',
+  adsValueMost: 'Este é o máximo que achamos. Pode valer menos.',
   adsValueOfName: 'O valor é a média do nome, não destes.',
   adsPress: 'Marque as linhas e aperte Buscar.',
   adsLacks: 'Não tem: {lines}',

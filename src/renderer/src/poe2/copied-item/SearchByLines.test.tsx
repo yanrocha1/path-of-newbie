@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { AdjustedFound, CopiedItemCard } from '../../../../shared/poe2/copied-item'
 import type { AdjustedAd, AdjustLine } from '../../../../shared/poe2/trade'
 import { textsIn } from '../i18n/texts'
+import { whyNoneAtValue } from './ads-beside-value'
 import { rowsOf } from './by-lines'
 import { copiedCard } from './copied-item.fixture'
 import { SearchByLines } from './SearchByLines'
@@ -333,6 +334,43 @@ describe('when none of the ads asks about the value', () => {
     open(undefined, undefined, { worth, forSale: { chose: [], total, ads: ads(...asks) } })
     expect(screen.getByText(why).textContent).toBe(said)
   })
+
+  const LEAST = [
+    'Este é o mínimo que achamos. Pode valer mais.',
+    'This is the least we found. It may be worth more.'
+  ]
+  const MOST = [
+    'Este é o máximo que achamos. Pode valer menos.',
+    'This is the most we found. It may be worth less.'
+  ]
+  const ABOVE = ['O valor é mais alto que os 2 mais baratos.', 'The value is above the 2 cheapest.']
+  const BELOW = [
+    'O valor é mais baixo: já houve parecidos por menos.',
+    'The value is lower: others like it asked for less.'
+  ]
+  it.each([
+    ['from', 'over it', { atLeast: true }, [6, 9], LEAST],
+    ['from', 'on both sides', { atLeast: true }, [3, 9], LEAST],
+    ['from', 'under it', { atLeast: true }, [2, 3], ABOVE],
+    ['up to', 'under it', { atMost: true }, [2, 3], MOST],
+    ['up to', 'on both sides', { atMost: true }, [3, 9], MOST],
+    ['up to', 'over it', { atMost: true }, [6, 9], BELOW]
+  ] as const)(
+    'of a value that is "%s", with ads %s, says only what holds',
+    (_, _where, open_, asks, said) => {
+      const card = {
+        ...copiedCard({ answer: 'alone', place: null, needs: [], reasons: [] }),
+        worth: { ...worth, ...open_ }
+      }
+      const key = whyNoneAtValue(card, {
+        total: 31,
+        ads: ads(...asks.map((one) => [one, 'divine'] as const))
+      })
+      expect(
+        (['pt', 'en'] as const).map((language) => textsIn(language).t(key!, { n: 2 }))
+      ).toEqual(said)
+    }
+  )
 
   it.each([
     [

@@ -61,12 +61,13 @@ async function oneCase(name, { hadFocus = false, before = () => {}, after = () =
   const focused = []
   app.on('browser-window-focus', (_e, w) => focused.push(w === main ? 'app' : 'busca'))
   if (click) await say(`clicar ${Math.round(area.width / 2)} ${Math.round(area.height / 2)}`)
-  const after = await order(main, whole)
-  console.log(name, 'DEPOIS DO CLIQUE', JSON.stringify(after), 'focos', focused.join())
+  const then = await order(main, whole)
+  console.log(name, 'DEPOIS DO CLIQUE', JSON.stringify(then), 'focos', focused.join())
   app.removeAllListeners('browser-window-focus')
   whole.destroy(); main.destroy(); game.stdin.write('sair\n')
   await wait(500)
 }
+setTimeout(() => { console.log('sem resposta em 20 s'); app.exit(1) }, 20_000)
 app.on('window-all-closed', () => {})
 app.whenReady().then(async () => {
   try {

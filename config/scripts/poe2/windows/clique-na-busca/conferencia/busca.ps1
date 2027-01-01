@@ -1,0 +1,20 @@
+# Chamado de dentro do provar-roteiro.ps1, com as funções dele.
+Instala $Instalador
+Prepara-Mentiras
+Abre-App 'busca'
+node "$env:CONF\app-de-verdade.mjs" $porta $Saida "$jogo\PathOfExileSteam.exe" $sites "$pasta\$programa"
+Write-Host "== fechar o app, com a janela viva"
+try { Fecha-App | Out-Host; Write-Host 'certo fechou pelo X e nada sobrou' } catch { Write-Host "ERRADO fechar: $($_.Exception.Message)" }
+Write-Host "== instalar por cima com o app aberto e a janela viva"
+Abre-App 'busca2'
+node "$env:CONF\so-abre.mjs" $porta "$jogo\PathOfExileSteam.exe"
+$antes = @(Do-App | Where-Object { "$($_.ExecutablePath)".StartsWith("$pasta\", 'OrdinalIgnoreCase') }).ProcessId
+$relogio = [Diagnostics.Stopwatch]::StartNew()
+$i = Start-Process (Resolve-Path $Instalador) '/S' -PassThru
+$acabou = $i.WaitForExit(120000)
+$depois = @(Do-App | Where-Object { $antes -contains $_.ProcessId })
+Write-Host "$(if ($acabou -and $i.ExitCode -eq 0 -and $depois.Count -eq 0) { 'certo' } else { 'ERRADO' }) atualizar por cima: acabou=$acabou código=$($i.ExitCode) processos de antes ainda abertos=$($depois.Count) de $($antes.Count) em $([int]$relogio.Elapsed.TotalSeconds) s"
+Abre-App 'busca3'
+node -e "import('file:///$($PSScriptRoot.Replace('\', '/'))/tela.mjs').then(async (m) => { const t = await m.abrirTela($porta, process.argv[1]); console.log((await m.ate(40, async () => (await t.texto()).length > 50)) ? 'certo abre de novo depois de atualizar' : 'ERRADO não abre'); process.exit(0) })" "$Saida\fotos"
+Do-App | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }
+Get-Process PathOfExileSteam -ErrorAction SilentlyContinue | Stop-Process -Force

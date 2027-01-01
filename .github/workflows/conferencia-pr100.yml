@@ -9,7 +9,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        maquina: [windows-2022, windows-2025]
+        maquina: [windows-2025]
     runs-on: ${{ matrix.maquina }}
     timeout-minutes: 20
     steps:

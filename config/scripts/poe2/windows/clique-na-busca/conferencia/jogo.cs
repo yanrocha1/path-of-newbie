@@ -60,7 +60,7 @@ static class JogoDeMentira {
         uint programa; GetWindowThreadProcessId(frente, out programa);
         System.Text.StringBuilder classe = new System.Text.StringBuilder(200); GetClassName(frente, classe, 200);
         string nome = "?";
-        try { System.Diagnostics.Process dono = System.Diagnostics.Process.GetProcessById((int)programa); nome = dono.ProcessName; if (nome != "explorer" && nome != "jogo") dono.Kill(); } catch (Exception) { }
+        try { System.Diagnostics.Process dono = System.Diagnostics.Process.GetProcessById((int)programa); nome = dono.ProcessName; } catch (Exception) { }
         ShowWindow(frente, 0);
         Thread.Sleep(800);
         Console.WriteLine("tirou " + nome + "/" + classe.ToString().Replace(' ', '_'));

@@ -145,11 +145,15 @@ describe('the file is saved', () => {
   })
 })
 
+/** Windows moves no folder while a file in it is being read, and the follower looks every few moments. */
+const moveFolder = (to: string): Promise<void> =>
+  vi.waitFor(() => rename(path.dirname(file), path.join(home, to)), { timeout: 2000, interval: 5 })
+
 describe('the file is not there or not good', () => {
   it.each([
     ['gone', () => rm(file)],
     ['gone', () => rename(file, `${file}.old`)],
-    ['gone', () => rename(path.dirname(file), path.join(home, 'Other'))],
+    ['gone', () => moveFolder('Other')],
     ['damaged', () => writeFile(file, 'nothing of a build')],
     ['damaged', () => writeFile(file, level(43).slice(0, 900))],
     ['damaged', () => writeFile(file, level(43).replaceAll('PathOfBuilding2', 'PathOfBuilding'))],
@@ -186,7 +190,7 @@ describe('the file is not there or not good', () => {
     const other = path.join(home, 'secret')
     await mkdir(other)
     await writeFile(path.join(other, 'Minha Lich.xml'), level(99))
-    await rename(path.dirname(file), path.join(home, 'Old'))
+    await moveFolder('Old')
     await symlink(other, path.dirname(file), 'junction')
     await trouble('unreadable')
     expect(follower.state().news).toBeNull()

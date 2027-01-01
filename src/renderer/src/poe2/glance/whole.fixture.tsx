@@ -13,6 +13,7 @@ import { textsIn } from '../i18n/texts'
 import { Full, pause } from '../playing/pretend-app.fixture-data'
 import {
   ads,
+  asked,
   choseOf,
   FOUND,
   KEYS,
@@ -104,6 +105,9 @@ const scene = (
   })
 
 const UNASKED = { worth: undefined, forSale: undefined }
+/** Nobody answered: the internet, or the site, is down. */
+const unanswered = () => ({ is: 'failed', until: Date.now() + 45_000 }) as const
+const FAILED = { worth: { ...unanswered(), search }, forSale: undefined } as const
 const STOPPED = {
   worth: { is: 'stopped', until: Date.now() + 95_000, search },
   forSale: undefined
@@ -134,6 +138,8 @@ export const queued = scene({
   adjusted: { now: { is: 'queued', until: Date.now() + 9_000 } }
 })
 export const refused = scene({ ...STOPPED })
+export const failed = scene(FAILED)
+export const failedMine = scene({ forSale: FOUND, adjusted: { now: unanswered() } })
 export const better = scene({
   adjusted: { found: { ...LESS, worth: { ...range(3, 3), why: 'only-worse' } } }
 })
@@ -148,6 +154,8 @@ export const columnNone = scene({ worth: { is: 'none', search }, forSale: NONE }
 export const columnYours = scene({ adjusted: { found: LESS } }, column)
 export const columnWaiting = scene({ worth: { is: 'looking', search }, forSale: undefined }, column)
 export const columnRefused = scene({ ...STOPPED }, column)
+export const columnFailed = scene(FAILED, column)
+export const columnFailedMine = scene({ forSale: FOUND, adjusted: { now: unanswered() } }, column)
 export const columnOff = scene(UNASKED, { ...column, is: { unsought: 'off' } })
 
 /** A weapon with runes and more: as many lines as an item gets. */
@@ -202,6 +210,34 @@ export const foundLess = scene({
 })
 /** What it came from is not known any more. */
 export const lost = scene({ forSale: null })
+
+/** None of these asks for the value: it counts others too. */
+const ABOVE: Partial<CopiedItemCard> = {
+  worth: { ...asked(29, 31), trust: 'medium', why: 'few-alike' },
+  forSale: FOUND
+}
+export const above = scene(ABOVE)
+export const aboveEnglish = scene(ABOVE, { language: 'en' })
+/** From that up, with the ads on both sides of it: nothing says it is between them. */
+const LEAST: Partial<CopiedItemCard> = {
+  worth: { ...asked(4.5, 4.5), trust: 'low', why: 'few-alike', atLeast: true },
+  forSale: FOUND
+}
+export const least = scene(LEAST)
+export const leastEnglish = scene(LEAST, { language: 'en' })
+export const columnLeast = scene(LEAST, column)
+export const columnLeastEnglish = scene(LEAST, { ...column, language: 'en' })
+/** Up to that, with the ads on both sides of it too. */
+const MOST: Partial<CopiedItemCard> = {
+  worth: { ...asked(4.5, 4.5), trust: 'low', why: 'old-ads', atMost: true },
+  forSale: FOUND
+}
+export const most = scene(MOST)
+export const mostEnglish = scene(MOST, { language: 'en' })
+export const columnMost = scene(MOST, column)
+export const columnMostEnglish = scene(MOST, { ...column, language: 'en' })
+export const columnAbove = scene(ABOVE, column)
+export const columnAboveEnglish = scene(ABOVE, { ...column, language: 'en' })
 
 /** The value above is the average of the name, and the list is of the search. */
 const OF_NAME: Partial<CopiedItemCard> = {

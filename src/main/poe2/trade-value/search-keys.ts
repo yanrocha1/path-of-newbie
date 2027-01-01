@@ -1,9 +1,13 @@
 import { isUnidentified } from '../../../shared/poe2/copied-item/item-text'
 import { isBoundItem, isExchanged, typeOfItem } from '../../../shared/poe2/copied-item/item-types'
 import { closerSearch, type TradeQuery, type ValueSearch } from '../../../shared/poe2/trade'
+import type { TradeTurns } from './trade-turns'
 
 export const KEEP_ITEM_MS = 10 * 60_000
 export const AFTER_FAILURE_MS = 60_000
+/** After no answer: when the same may be asked again, never sooner than the limits of the site allow. */
+export const triedAgainAt = ({ now, freeAt }: Pick<TradeTurns, 'now' | 'freeAt'>): number =>
+  Math.max(now() + AFTER_FAILURE_MS, freeAt('search'))
 export const KEEP_BASE_MS = 30 * 60_000
 export const keepMs = ({ byBase }: ValueSearch): number => (byBase ? KEEP_BASE_MS : KEEP_ITEM_MS)
 

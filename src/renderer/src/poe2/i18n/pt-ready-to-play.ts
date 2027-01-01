@@ -33,7 +33,7 @@ export const ptReadyToPlay = {
   readyOpenText: 'Ligue ou desligue tudo numa tela só.',
   readyTurnOnOf: 'Ligar: {name}',
   readyAiMissed: 'A IA precisa saber como você está no jogo',
-  readyPlaySummary: 'Enquanto você joga',
+  readyPlaySummary: 'Recursos',
   readyPlayAll: 'Tudo ligado',
   readyPlaySome: '{n} de {total} ligados',
   readyPlayNone: 'Tudo desligado'

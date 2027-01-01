@@ -34,7 +34,7 @@ export const enReadyToPlay: Record<keyof typeof ptReadyToPlay, string> = {
   readyOpenText: 'Turn them on or off, all on one screen.',
   readyTurnOnOf: 'Turn on: {name}',
   readyAiMissed: 'The AI needs to know how you are in the game',
-  readyPlaySummary: 'While you play',
+  readyPlaySummary: 'Features',
   readyPlayAll: 'Everything on',
   readyPlaySome: '{n} of {total} on',
   readyPlayNone: 'Everything off'

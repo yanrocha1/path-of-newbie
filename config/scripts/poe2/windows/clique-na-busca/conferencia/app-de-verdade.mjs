@@ -7,6 +7,7 @@ import { join } from 'node:path'
 import { setTimeout as wait } from 'node:timers/promises'
 import { pessoa } from '../../roteiro/pessoa.mjs'
 import { abrirTela, ate } from '../../roteiro/tela.mjs'
+import { semVez } from './sem-vez.mjs'
 const [porta, saida, programa, sites, app] = process.argv.slice(2)
 const diz = (ok, t) => console.log(`${ok === null ? 'NOTA ' : ok ? 'certo' : 'ERRADO'} ${t}`)
 const b64 = (t) => Buffer.from(t).toString('base64')
@@ -43,6 +44,7 @@ let principal
   if (!principal) { console.log(JSON.stringify(todas.filter((j) => j.visivel))); process.exit(1) }
 }
 const pid = principal.pid
+console.log('NOTA', await semVez(pede, principal.h, numeroDoJogo))
 const doApp = async () => (await janelas()).filter((j) => j.pid === pid)
 const viva = async () => (await doApp()).filter((j) => j.classe === 'Static' && j.titulo === '')
 const nome = (j) => (j.h === numeroDoJogo ? 'jogo' : j.h === principal.h ? 'principal' : j.pid === pid ? 'busca' : j.classe)

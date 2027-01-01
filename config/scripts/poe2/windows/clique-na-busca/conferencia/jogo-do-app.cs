@@ -71,10 +71,11 @@ static class JogoDoApp {
         } else if (p[0] == "teclar") { foreach (char c in p[1]) Tecla((byte)char.ToUpperInvariant(c)); Thread.Sleep(200); }
         else if (p[0] == "tecla") { Tecla(byte.Parse(p[1])); Thread.Sleep(300); }
         else if (p[0] == "alttab") { keybd_event(0x12, 0, 0, UIntPtr.Zero); Thread.Sleep(60); Tecla(0x09); Thread.Sleep(400); keybd_event(0x12, 0, 2, UIntPtr.Zero); Thread.Sleep(900); }
+        else if (p[0] == "tabs") { keybd_event(0x12, 0, 0, UIntPtr.Zero); Thread.Sleep(60); for (int n = 0; n < int.Parse(p[1]); n++) { Tecla(0x09); Thread.Sleep(250); } keybd_event(0x12, 0, 2, UIntPtr.Zero); Thread.Sleep(900); }
         else if (p[0] == "letras") r = letras;
         else if (p[0] == "copiar") { string t = Encoding.UTF8.GetString(Convert.FromBase64String(p[1])); jogo.Invoke((MethodInvoker)delegate { Clipboard.SetDataObject(t, true, 10, 100); }); }
         else if (p[0] == "abrir") { System.Diagnostics.ProcessStartInfo c = new System.Diagnostics.ProcessStartInfo(Encoding.UTF8.GetString(Convert.FromBase64String(p[1]))); c.UseShellExecute = true; System.Diagnostics.Process.Start(c); Thread.Sleep(5000); }
-        else if (p[0] == "mensagem") { uint pid; GetWindowThreadProcessId((IntPtr)long.Parse(p[1]), out pid); AllowSetForegroundWindow(pid); r = PostMessage((IntPtr)long.Parse(p[1]), uint.Parse(p[2]), (IntPtr)long.Parse(p[3]), (IntPtr)long.Parse(p[4])).ToString(); Thread.Sleep(300); }
+        else if (p[0] == "mensagem") { uint pid; GetWindowThreadProcessId((IntPtr)long.Parse(p[1]), out pid); if (p.Length < 6) AllowSetForegroundWindow(pid); r = PostMessage((IntPtr)long.Parse(p[1]), uint.Parse(p[2]), (IntPtr)long.Parse(p[3]), (IntPtr)long.Parse(p[4])).ToString(); Thread.Sleep(300); }
         else if (p[0] == "foto") { Rectangle b = Screen.PrimaryScreen.Bounds; using (Bitmap i = new Bitmap(b.Width, b.Height)) { using (Graphics g = Graphics.FromImage(i)) g.CopyFromScreen(b.Location, Point.Empty, b.Size); i.Save(Encoding.UTF8.GetString(Convert.FromBase64String(p[1])));
           // O registro da rodada leva a foto, em pequeno: é o que dá para ler de fora.
           using (Bitmap m = new Bitmap(i, b.Width * 3 / 4, b.Height * 3 / 4)) using (System.IO.MemoryStream s = new System.IO.MemoryStream()) { m.Save(s, System.Drawing.Imaging.ImageFormat.Jpeg); r = Convert.ToBase64String(s.ToArray()); } } }

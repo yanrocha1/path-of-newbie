@@ -321,7 +321,7 @@ export class BuildTools {
     return [
       offerReceipt(id),
       isApart
-        ? 'NOT SAVED YET. The player now sees a card of this build: only their click on it keeps the build (in My builds, "Minhas builds" in Portuguese).'
+        ? 'NOT SAVED YET. The player now sees a card of this build: only their click on it keeps the build (in "Minhas builds" ("My builds")).'
         : 'NOT SAVED YET. The player now sees a card of this path of their build: what changes, before and now, and the buttons to use it or to keep it for later. Only their click does either, and the build of the guide stays whole as the original.',
       'The card also copies the Path of Building code. Never say that you kept, saved or put it in use, even if they asked you to. Answer in one short sentence that it is ready and that they choose on the card.'
     ].join('\n')

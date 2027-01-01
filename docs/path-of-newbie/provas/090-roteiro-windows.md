@@ -90,7 +90,7 @@ Com o personagem reconhecido em Jogando.
 3. **Três em seguida:** tire todas, clique num encaixe vazio e copie três joias. Cada uma vai para um encaixe. No meio, copie um anel: nada muda.
 4. **Já usada:** copie de novo uma joia que está num encaixe. Ela não sai do lugar nem conta duas vezes.
 5. **Escolha:** com dois encaixes vazios, Estou usando pede o encaixe. Teste o clique, Cancelar e Esc.
-6. **Trocar, Tirar e Desmarcar este ponto**, com o Desfazer de cada um.
+6. **Trocar, Remover e Desmarcar este ponto**, com o Desfazer de cada um.
 7. **Contas:** compare vida e dano, antes e depois, com o Path of Building.
 8. **Tipos:** uma única, uma de tempo e uma não identificada. A última pede para identificar e não entra.
 9. **Devolva o ponto** no jogo: a joia some da conta. Pegue de novo: ela volta. Troque de personagem e volte.

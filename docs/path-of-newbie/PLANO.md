@@ -22,7 +22,7 @@ Situação da versão 0.16.0, em dezembro de 2026.
 - **O que o jogo já diz:** recompensas de pontos da campanha, pontos do Atlas, tempo e mortes do último mapa e filtro errado se marcam sozinhos pelo registro.
 - Ajustes em janela, com perfil, jeito de falar e "esquecer o que sabe de mim". Se o app fechar no meio, ele pergunta ao abrir se deve terminar; sozinho, não apaga nada.
 - A IA lê, muda e abre coisas no PC pedindo antes. A pessoa escolhe, em cada conversa, o quanto ela faz sozinha, e em Ajustes quais pastas já ficam liberadas para ler.
-- Relatar um problema pelo besouro, com os dados pessoais cortados antes. Só sai quando a pessoa aperta Mandar; sem internet, espera na fila. A situação e a resposta aparecem em Meus relatos.
+- Relatar um problema pelo besouro, com os dados pessoais cortados antes. Só sai quando a pessoa aperta Enviar; sem internet, espera na fila. A situação e a resposta aparecem em Meus relatos.
 - **Memória da IA:** o que a pessoa contou de si para a IA, à vista e fácil de apagar.
 - **Documentos:** páginas que a IA monta e a pessoa guarda.
 - **Buscar melhorias:** sem IA, na aba O que melhorar: até cinco passos em ordem. Primeiro o que está quebrado, depois o que é de graça, por último a peça para comprar, cada um com os números do motor e um botão. Enquanto o app não conhece todas as peças que a pessoa veste, ele não fala de resistência, atributo nem Spirit e não manda comprar: pede para copiar as que faltam ou dizer que o lugar está vazio, e segue com o que é de graça. Com IA, ela vê o mesmo plano e também pede o dela na conversa, que a pessoa aceita ou desfaz um passo de cada vez.

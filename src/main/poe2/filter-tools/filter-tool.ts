@@ -31,14 +31,13 @@ const RELOAD =
   'Remind them to press reload in the game (Options > Game > Item Filter), or nothing changes there.'
 const CHANGES = ['cleaner', 'looser', 'before'] as const
 const WHY_NOT = {
-  off: "The app's item filter is off. The player turns it on in Settings > Item filter.",
+  off: `The app's item filter is off. The player turns it on in "Ajustes" > "Filtro de itens" ("Settings" > "Item filter").`,
   nobody: 'The app does not know yet which character and build is played, so nothing was changed.',
   nothing: 'Nothing was changed: it already is like that, or there is nothing further that way.',
   'no-folder': "Nothing was changed: the game's folder was not found on this PC.",
   taken:
     "Nothing was changed: the app's filter file was changed by hand, and the app leaves it alone.",
-  'base-gone':
-    "Nothing was changed: the filter under the app's own is gone or did not open. The player picks another in Settings > Item filter.",
+  'base-gone': `Nothing was changed: the filter under the app's own is gone or did not open. The player picks another in "Ajustes" > "Filtro de itens" ("Settings" > "Item filter").`,
   failed: 'Nothing was changed: the file could not be written now.'
 } as const
 
@@ -136,7 +135,7 @@ export function filterTool(of: {
     const { filter } = await desk.get()
     const now = { step: filter.cleaning.step ?? 0, keep: filter.cleaning.keep }
     return {
-      text: `${filterReceipt(id, was, now)}\nDONE. ${howItIs(filter)} The player sees one line of it here, with an Undo button. Say in one sentence what changed. ${RELOAD}`,
+      text: `${filterReceipt(id, was, now)}\nDONE. ${howItIs(filter)} The player sees one line of it here, with a "Desfazer" ("Undo") button. Say in one sentence what changed. ${RELOAD}`,
       ok: true
     }
   }

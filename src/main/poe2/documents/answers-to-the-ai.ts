@@ -175,7 +175,7 @@ export function answersToTheAi(of: {
           ? 'The text seems cut at the end: write that last part again, whole, with this id.'
           : isComing
             ? 'Now write the next part, with this id. Leave "more" out in the last one.'
-            : 'The player sees a card that opens it, with an Undo button. Answer in one or two sentences, without repeating the page, and say what you did not confirm.'
+            : 'The player sees a card that opens it, with a "Desfazer" ("Undo") button. Answer in one or two sentences, without repeating the page, and say what you did not confirm.'
       ].join('\n')
     )
   }
@@ -203,7 +203,7 @@ export function answersToTheAi(of: {
           : one.chat === chat || inSight(all).length === 1))
     if (!isIt) {
       return no(
-        'NOT DELETED: only the player asks for it, in their own words and saying which page. Tell them in one short sentence that the Delete button is on the page, in "Documentos" ("Documents").'
+        'NOT DELETED: only the player asks for it, in their own words and saying which page. Tell them in one short sentence that the "Apagar" ("Delete") button is on the page, in "Documentos" ("Documents").'
       )
     }
     answer.removed = true
@@ -212,7 +212,7 @@ export function answersToTheAi(of: {
     await put(all, { ...one, leaving: true })
     left(one.id)
     return yes(
-      'DELETED. For one minute the player can press Undo in "Documentos" ("Documents"). Say it in one short sentence.'
+      'DELETED. For one minute the player can press "Desfazer" ("Undo") in "Documentos" ("Documents"). Say it in one short sentence.'
     )
   }
 

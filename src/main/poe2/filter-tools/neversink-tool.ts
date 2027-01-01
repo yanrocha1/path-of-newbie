@@ -125,7 +125,7 @@ export function neverSinkTool(of: {
     }
     if (!(await desk.get()).filter.on) {
       return {
-        text: "The app's item filter is off. The player turns it on in Settings > Item filter.",
+        text: `The app's item filter is off. The player turns it on in "Ajustes" > "Filtro de itens" ("Settings" > "Item filter").`,
         ok: false
       }
     }
@@ -159,7 +159,7 @@ export function neverSinkTool(of: {
     }
     const receipt = done.what ? `${neverSinkReceipt(id, done.what)}\n` : ''
     return {
-      text: `${receipt}DONE.${blocks} The player sees one line of it here, with an Undo button. ${await toldInGame()}`,
+      text: `${receipt}DONE.${blocks} The player sees one line of it here, with a "Desfazer" ("Undo") button. ${await toldInGame()}`,
       ok: true
     }
   }

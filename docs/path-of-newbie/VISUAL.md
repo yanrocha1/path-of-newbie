@@ -444,7 +444,7 @@ Uma coisa grande de cada vez, sobre a pintura da forja (`shopping/Showcase.tsx`)
 
 ## Documentos
 
-As páginas que a IA monta ([plano](PAGINAS.md)). A IA só escreve texto; as peças são nossas (`poe2/documents`), e o arquivo baixado usa as mesmas peças e a mesma folha, `poe2-document.css`, que por isso só depende das cores do tema. Excluir não pergunta antes: o aviso com Desfazer fica no pé da tela, sem cobrir a lista. Os exemplos da lista vazia e o Continuar mandam a mensagem no clique; Pedir mudança só cita o documento no campo, porque falta a pessoa dizer o quê.
+As páginas que a IA monta ([plano](PAGINAS.md)). A IA só escreve texto; as peças são nossas (`poe2/documents`), e o arquivo baixado usa as mesmas peças e a mesma folha, `poe2-document.css`, que por isso só depende das cores do tema. Apagar não pergunta antes: o aviso com Desfazer fica no pé da tela, sem cobrir a lista. Os exemplos da lista vazia e o Continuar mandam a mensagem no clique; Pedir mudança só cita o documento no campo, porque falta a pessoa dizer o quê.
 
 ## Jogando, segunda tela e janela flutuante
 
@@ -533,7 +533,7 @@ A completa tem duas colunas no mesmo couro do cartão: à esquerda, as linhas do
 - **O valor fica no alto,** com as palavras do cartão simples, e não muda com a busca da pessoa. Embaixo de quantos há à venda, a lista diz de que busca é.
 - **Linha da base** diz "Da base do item", porque o item pode ter outra com as mesmas palavras. Item com runas diz no fim da lista que elas ficam de fora.
 - **Os dez cabem em 1920 sem rolar,** e pelo menos sete em 1440. `tests/poe2-room/whole-list.spec.ts`
-- **Jogo de pouca altura** (até 820, como 1093 × 614 e 1366 × 768): o topo, a folga e o Buscar cedem espaço às linhas do item. Nenhuma letra diminui e nenhum alvo tem menos de 28. Em 1093 cabem sete linhas na completa e seis na média. Mais alto que isso, nada muda. Vale pela altura da janela, e não do monitor, porque a prévia em Ajustes é reduzida.
+- **Jogo de pouca altura** (até 820, como 1093 × 614 e 1366 × 768): o topo, a margem e o Buscar cedem espaço às linhas do item. Nenhuma letra diminui e nenhum alvo tem menos de 28. Em 1093 cabem sete linhas na completa e seis na média. Mais alto que isso, nada muda. Vale pela altura da janela, e não do monitor, porque a prévia em Ajustes é reduzida.
 - **Nenhum anúncio com o preço do valor:** uma frase curta embaixo de "à venda" diz por quê, como "O preço é mais alto que os 10 mais baratos.". Com "a partir de" ela diz "É uma estimativa por baixo. Pode valer mais.", e com "até", "É uma estimativa por cima. Pode valer menos.". Estas duas cabem sempre em uma linha.
 - **Sem resposta do site:** o aviso conta quanto falta, e o Buscar fica apagado até lá. Depois diz "Já dá para buscar de novo.".
 - **Lugar:** do outro lado do item copiado, fora de vida, mana e efeitos (`src/shared/poe2/windows/whole.ts`).
@@ -541,7 +541,7 @@ A completa tem duas colunas no mesmo couro do cartão: à esquerda, as linhas do
 A média vai de cima a baixo, encostada no inventário do jogo e sem cobrir o baú:
 
 - **Lugar pela altura do jogo,** porque os painéis dele crescem com a altura: 666 de largura cada um em 1080. A coluna tem de 380 a 440. Quando os dois painéis deixam menos que isso, como em 1440 × 900, ela encolhe até 320. A pessoa empurra pelo topo ou com ← e →, e o app guarda o lugar.
-- **De cima a baixo:** item, valor, quantos à venda e de que busca, folga, linhas, Buscar e anúncios. Cada linha tem a caixa, o texto e o mínimo; aberta, mostra também o máximo. O texto da linha nunca é cortado: sem espaço, quebra em duas fileiras.
+- **De cima a baixo:** item, valor, quantos à venda e de que busca, margem, linhas, Buscar e anúncios. Cada linha tem a caixa, o texto e o mínimo; aberta, mostra também o máximo. O texto da linha nunca é cortado: sem espaço, quebra em duas fileiras.
 - **Quatro anúncios sempre à vista:** com muitas linhas, quem rola são elas. Os dez cabem em 1920. O nível do item só aparece no anúncio aberto.
 - **Em volta escurece menos** que na completa: ver o inventário e o baú é o motivo de escolher a coluna.
 
@@ -699,7 +699,7 @@ O app guarda todas as builds da pessoa, até 20.
 
 - Em cima do campo de escrever fica só o nome da build. Ele abre a lista: símbolo da classe, nome, classe, nível e quando foi usada. A atual fica marcada.
 - Trocar muda tudo de uma vez: telas, números, segunda tela, Atlas e conversa. Cada build volta na fase em que ficou.
-- Tirar uma build pergunta antes, na própria linha. As conversas e o Atlas dela ficam.
+- Remover uma build pergunta antes, na própria linha. As conversas e o Atlas dela ficam.
 - A conversa de outra build oferece a troca no lugar do campo de escrever.
 - Se o jogo mostra outra classe e há build para ela, o app oferece a troca uma vez. Nunca troca sozinho.
 - O campo de escrever não diz se há spoilers: a escolha fica em Ajustes.
@@ -721,7 +721,7 @@ O primeiro uso termina em **Recursos enquanto você joga**: uma chave por coisa,
 - Barrar a pessoa por algo desligado pede um botão que liga ali (`TurnOnHere`), nunca só o caminho até os Ajustes.
 
 ![Primeiro uso](visual/inteiro/primeiro-uso.webp)
-![Trazer build](visual/inteiro/ordem-das-builds.webp)
+![Importar a build](visual/inteiro/ordem-das-builds.webp)
 ![Sem build](visual/inteiro/sem-build.webp)
 ![Ajustes](visual/inteiro/ajustes.webp)
 ![Perfil](visual/inteiro/perfil.webp)
@@ -734,7 +734,7 @@ O primeiro uso termina em **Recursos enquanto você joga**: uma chave por coisa,
 - Um campo só, com as fotos dentro. Embaixo: Fotografar o app, Pôr foto e Falar.
 - Vai junto é uma lista de linhas finas com caixas de marcar. O que o app não tem não aparece. Build e conversa começam desmarcadas.
 - Um botão principal, Enviar. Salvar arquivo só aparece quando não deu para enviar, ou em Ver.
-- Em janela baixa, a linha do Mandar fica presa embaixo e o resto rola por trás dela. O que o app responde aparece junto dos botões.
+- Em janela baixa, a linha do Enviar fica presa embaixo e o resto rola por trás dela. O que o app responde aparece junto dos botões.
 - Quando o botão apertado some, o teclado continua dentro da janela.
 - Meus relatos diz a situação em uma linha e a resposta embaixo.
 - Um ponto no besouro diz que um relato não saiu, está na fila ou teve conserto ou resposta.
@@ -742,7 +742,7 @@ O primeiro uso termina em **Recursos enquanto você joga**: uma chave por coisa,
 
 ![Relatar um problema](visual/inteiro/relatar.webp)
 ![Janela de 1093 com tudo a 130%](visual/inteiro/relatar-1093-130.webp)
-![Na fila, logo depois de Mandar sem internet](visual/inteiro/relatar-fila.webp)
+![Na fila, logo depois de Enviar sem internet](visual/inteiro/relatar-fila.webp)
 ![Meus relatos](visual/inteiro/relatar-meus.webp)
 ![Depois de uma queda](visual/inteiro/relatar-queda.webp)
 
@@ -784,7 +784,7 @@ Sete símbolos ganham um gesto próprio: vida, escudo, mana, Spirit, dano, resis
 ## Filtro, últimos avisos e vendedores
 
 - O filtro mora em Ajustes, Filtro de itens. Desligado, a página tem uma chave só; ligado, mostra por cima de qual filtro, o que destaca agora e como usar no jogo, em três passos.
-- No jogo, o que a build procura usa a brasa do app: única da build no tom mais forte, com som; a base da build em seguida; peça parecida só com borda e fundo. O resto fica como o filtro da pessoa manda. Nada some sem um clique da pessoa, ou sem ela ligar Limpar sozinho. Nome, classe ou comando sem prova fica fora do arquivo (`filter-rules.ts`).
+- No jogo, o que a build procura usa a brasa do app: única da build no tom mais forte, com som; a base da build em seguida; peça parecida só com borda e fundo. O resto fica como o filtro da pessoa manda. Nada some sem um clique da pessoa, ou sem ela ligar Limpar automaticamente. Nome, classe ou comando sem prova fica fora do arquivo (`filter-rules.ts`).
 - Os avisos novos seguem a regra dos outros: um por vez, em uma linha, abertos por quem quiser. O de recarregar só vem quando muda a faixa de nível, a fase, a build ou o filtro de baixo; uma peça nova muda o arquivo em silêncio.
 - A limpeza vai em seis etapas, um por personagem. A sugestão é uma só, a do momento, e espera a IA acabar de responder; "Agora não" vale até a etapa seguinte. Depois dela, "Está escondendo demais" fica no aviso por meia hora, e sempre na página. A página diz a etapa em palavras e o que some nela.
 - Versão nova do NeverSink: uma frase e "Usar a nova", em Ajustes, Filtro, e uma vez em Jogando. "Agora não" cala o aviso de Jogando até a versão seguinte; em Ajustes ele fica. "Voltar para o de antes" mora na mesma linha. Trocada pela IA a pedido, vira a linha com Desfazer na conversa.

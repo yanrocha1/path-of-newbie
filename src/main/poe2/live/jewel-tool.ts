@@ -118,7 +118,7 @@ export function jewelTool(of: {
     return {
       text: `${receipt}\n${
         turn
-          ? 'DONE. The player sees one line of it here, with an Undo button.'
+          ? 'DONE. The player sees one line of it here, with a "Desfazer" ("Undo") button.'
           : 'NOT CHANGED YET. The player sees a line here with a button to accept. Say in one short sentence that it waits for their yes.'
       }`,
       ok: true

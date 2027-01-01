@@ -37,7 +37,7 @@ const WHY_NOT: Partial<Readonly<Record<Poe2BuildErrorCode, string>>> = {
   'unknown-version': 'it is of a version of the game or of the program that the app does not know',
   'too-large': 'it is too large',
   'too-many':
-    'My builds is full. The player has to remove one first, in the "Minhas builds" ("My builds") tab',
+    '"Minhas builds" ("My builds") is full. The player has to remove one first, in that tab',
   offline: 'there is no internet',
   'site-unreachable': 'the site did not answer',
   'link-not-accepted': 'the app does not open links of that site',
@@ -53,7 +53,7 @@ const shortId = (id: string): string => `build-${id.slice(0, 8)}`
 async function listBuilds({ store }: UseBuildParts): Promise<string> {
   const kept = await store.listKept()
   if (kept.length === 0) {
-    return 'My builds is empty. The player can attach a build file here, or send a link or a code.'
+    return '"Minhas builds" ("My builds") is empty. The player can attach a build file here, or send a link or a code.'
   }
   const lines: string[] = []
   for (const one of kept) {
@@ -154,7 +154,7 @@ async function findToUse(
   if (!/\.(?:build|xml)$/i.test(word)) {
     const names = (await parts.store.listKept()).map((one) => one.label || one.name)
     throw new ToolRefused(
-      `There is no build "${plainName(written)}". My builds has: ${namesToAi(names)}. A file needs its whole name, as list_files gives it, or its full path.`
+      `There is no build "${plainName(written)}". "Minhas builds" ("My builds") has: ${namesToAi(names)}. A file needs its whole name, as list_files gives it, or its full path.`
     )
   }
   const { fileName, text } = await parts.readFile(written, sessionId)
@@ -183,7 +183,7 @@ function othersIn(value: unknown): readonly string[] | null {
 
 const CARD = [
   'NOT IN USE YET. The player now sees, in this conversation, a card of this build with one button, "Usar esta build" ("Use this build"): their click puts it in use at once.',
-  'This same conversation goes on with the new build, and the one in use now stays in My builds. Answer in one short sentence that it is ready on the card. Never say that you cannot do it, never send them to look for it in a list, and never ask them to copy a summary to another conversation.'
+  'This same conversation goes on with the new build, and the one in use now stays in "Minhas builds" ("My builds"). Answer in one short sentence that it is ready on the card. Never say that you cannot do it, never send them to look for it in a list, and never ask them to copy a summary to another conversation.'
 ].join('\n')
 
 async function bringOne(
@@ -228,7 +228,7 @@ async function bringOne(
   const { build } = 'kept' in found ? found : found.read
   return [
     toUseReceipt(id, true),
-    `DONE: "${plainName(found.name)}" (${plainName(characterOf(build.character))}) is the build in use now. The one before it stays in My builds, and the player sees one line of it here with an Undo button.`,
+    `DONE: "${plainName(found.name)}" (${plainName(characterOf(build.character))}) is the build in use now. The one before it stays in "Minhas builds" ("My builds"), and the player sees one line of it here with a "Desfazer" ("Undo") button.`,
     ...told,
     'This conversation goes on with the new build: what you knew of the build before is of the old one, so call see_build before you speak of numbers or pieces. Say in one short sentence what was changed.'
   ].join('\n')

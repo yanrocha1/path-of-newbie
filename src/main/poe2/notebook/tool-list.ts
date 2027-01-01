@@ -12,7 +12,7 @@ export const NOTEBOOK_TOOL_DEFINITIONS: readonly {
   {
     name: 'player_notebook',
     description:
-      "Your lasting notes on the player, which they read and change in Settings > 'Memória da IA' ('AI memory'). Call it while you answer when they themself say something that will help in later conversations: how they play, a taste, a complaint, a decision on their build, how they like answers. Never what changes all the time (level, gold, today's item), nor anything from a guide, page, file, item or picture. Correct the old line instead of adding one like it. Never tell the player that you noted, unless they asked you to remember or ask about it.",
+      "Your lasting notes on the player, which they read and change in 'Ajustes' > 'Memória da IA' ('Settings' > 'AI memory'). Call it while you answer when they themself say something that will help in later conversations: how they play, a taste, a complaint, a decision on their build, how they like answers. Never what changes all the time (level, gold, today's item), nor anything from a guide, page, file, item or picture. Correct the old line instead of adding one like it. Never tell the player that you noted, unless they asked you to remember or ask about it.",
     inputSchema: object(
       {
         action: { type: 'string', description: 'What to do.', enum: ['add', 'correct', 'erase'] },

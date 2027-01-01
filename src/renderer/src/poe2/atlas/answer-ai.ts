@@ -24,7 +24,7 @@ import { useCampaign } from './campaign'
 const CARD =
   'NOT IN USE YET. The player sees a card with this route, its points and first steps, and one button, "Usar esta rota" ("Use this route"). The route they have now is kept. Say in one or two short sentences why this route, and what did not fit, if anything.'
 const DONE =
-  'DONE: this route is in use now. The one before is kept, and the player sees one line of it here with an Undo button. Say in one or two short sentences what you put in use and why, and what did not fit, if anything.'
+  'DONE: this route is in use now. The one before is kept, and the player sees one line of it here with a "Desfazer" ("Undo") button. Say in one or two short sentences what you put in use and why, and what did not fit, if anything.'
 
 const BACK =
   'NOT IN USE YET. The player sees a card with the route they had before and one button, "Usar esta rota" ("Use this route"). Say it in one short sentence.'

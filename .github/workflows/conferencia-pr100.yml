@@ -35,7 +35,7 @@ jobs:
           $d = (Resolve-Path 'config/scripts/poe2/windows/clique-na-busca/conferencia').Path
           $t = [IO.File]::ReadAllText((Resolve-Path $r))
           $t = $t.Replace("'atualizar')][string]", "'atualizar', 'busca')][string]")
-          $t = $t.Replace("  Compila 'jogo-de-mentira.cs' `"`$jogo\PathOfExileSteam.exe`"", '  & "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe" /nologo /codepage:65001 /r:System.Windows.Forms.dll /r:System.Drawing.dll "/out:$jogo\PathOfExileSteam.exe" "$env:CONF\jogo-do-app.cs" | Out-Host')
+          $t = $t.Replace("  Compila 'jogo-de-mentira.cs' `"`$jogo\PathOfExileSteam.exe`"", '  & "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe" /nologo /codepage:65001 /r:System.Windows.Forms.dll /r:System.Drawing.dll "/lib:$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\WPF" /r:UIAutomationClient.dll /r:UIAutomationTypes.dll /r:WindowsBase.dll "/out:$jogo\PathOfExileSteam.exe" "$env:CONF\jogo-do-app.cs" | Out-Host')
           $t = ($t -split "`n" | Where-Object { $_ -notmatch '^  Start-Process "\$jogo' }) -join "`n"
           $t = $t.Replace("switch (`$Parte) {", "switch (`$Parte) {`n  'busca' { . `"`$env:CONF\busca.ps1`" }")
           $env:CONF = $d

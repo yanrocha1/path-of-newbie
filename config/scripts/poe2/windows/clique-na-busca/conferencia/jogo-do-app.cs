@@ -79,6 +79,16 @@ static class JogoDoApp {
           // O registro da rodada leva a foto, em pequeno: é o que dá para ler de fora.
           using (Bitmap m = new Bitmap(i, b.Width * 3 / 4, b.Height * 3 / 4)) using (System.IO.MemoryStream s = new System.IO.MemoryStream()) { m.Save(s, System.Drawing.Imaging.ImageFormat.Jpeg); r = Convert.ToBase64String(s.ToArray()); } } }
         else if (p[0] == "peso") { System.Diagnostics.Process a = System.Diagnostics.Process.GetProcessById(int.Parse(p[1])); r = "{\"mb\":" + (a.PrivateMemorySize64 / 1048576) + ",\"user\":" + GetGuiResources(a.Handle, 1) + ",\"gdi\":" + GetGuiResources(a.Handle, 0) + ",\"handles\":" + a.HandleCount + "}"; }
+        else if (p[0] == "barra") {
+          // O clique no botão do app na barra de tarefas, pedido ao próprio Windows.
+          r = "não achei o botão";
+          foreach (System.Windows.Automation.AutomationElement barra in System.Windows.Automation.AutomationElement.RootElement.FindAll(System.Windows.Automation.TreeScope.Children, new System.Windows.Automation.PropertyCondition(System.Windows.Automation.AutomationElement.ClassNameProperty, "Shell_TrayWnd")))
+            foreach (System.Windows.Automation.AutomationElement b in barra.FindAll(System.Windows.Automation.TreeScope.Descendants, new System.Windows.Automation.PropertyCondition(System.Windows.Automation.AutomationElement.ControlTypeProperty, System.Windows.Automation.ControlType.Button))) {
+              object como; if (!b.Current.Name.Contains("Path of Newbie")) continue;
+              if (b.TryGetCurrentPattern(System.Windows.Automation.InvokePattern.Pattern, out como)) { ((System.Windows.Automation.InvokePattern)como).Invoke(); r = "apertei: " + b.Current.Name; break; }
+              if (b.TryGetCurrentPattern(System.Windows.Automation.TogglePattern.Pattern, out como)) { ((System.Windows.Automation.TogglePattern)como).Toggle(); r = "apertei: " + b.Current.Name; break; }
+            }
+        }
         else if (p[0] == "frente") r = Uma(GetForegroundWindow());
         else if (p[0] == "janelas") { List<string> t = new List<string>(); EnumWindows(delegate(IntPtr j, IntPtr d) { t.Add(Uma(j)); return true; }, IntPtr.Zero); r = "[" + string.Join(",", t.ToArray()) + "]"; }
       } catch (Exception e) { r = "ERRO " + e.Message.Replace("\n", " ").Replace("\r", " "); }

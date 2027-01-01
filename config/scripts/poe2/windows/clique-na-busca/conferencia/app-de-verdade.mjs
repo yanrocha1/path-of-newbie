@@ -10,13 +10,6 @@ import { abrirTela, ate } from '../../roteiro/tela.mjs'
 const [porta, saida, programa, sites, app] = process.argv.slice(2)
 const diz = (ok, t) => console.log(`${ok === null ? 'NOTA ' : ok ? 'certo' : 'ERRADO'} ${t}`)
 const b64 = (t) => Buffer.from(t).toString('base64')
-const tela = await abrirTela(Number(porta), join(saida, 'fotos'))
-const { naJanela } = tela
-const eu = pessoa(tela, '')
-await eu.andar('want', 60); await eu.idioma(/^Português/); await eu.andar(null, 150); await eu.limpar()
-const estado = await naJanela(`await window.api.poe2CopiedItem.setOn(true); await window.api.poe2Windows.change({ name: 'copyOpens', value: 'whole' }); return (await window.api.poe2Windows.get()).whole`)
-console.log('estado', JSON.stringify(estado))
-
 const jogo = spawn(programa, [], { stdio: ['pipe', 'pipe', 'inherit'] })
 const falas = createInterface({ input: jogo.stdout })[Symbol.asyncIterator]()
 const ouvir = async () => (await falas.next()).value
@@ -24,6 +17,15 @@ const pede = (o) => (jogo.stdin.write(`${o}\n`), ouvir())
 const numeroDoJogo = (await ouvir()).split(' ')[1]
 await wait(600)
 await pede('clicar 6 6')
+// O app abre com o jogo na frente: nunca teve a vez.
+spawn(app, [`--remote-debugging-port=${porta}`], { detached: true, stdio: 'ignore' }).unref()
+const tela = await abrirTela(Number(porta), join(saida, 'fotos'))
+const { naJanela } = tela
+const eu = pessoa(tela, '')
+await eu.andar('want', 60); await eu.idioma(/^Português/); await eu.andar(null, 150); await eu.limpar()
+const estado = await naJanela(`await window.api.poe2CopiedItem.setOn(true); await window.api.poe2Windows.change({ name: 'copyOpens', value: 'whole' }); return (await window.api.poe2Windows.get()).whole`)
+console.log('estado', JSON.stringify(estado))
+
 // A principal pode cobrir a tela: a pessoa volta ao jogo pelo Alt+Tab, e só então se confere o resto.
 async function clicaNoJogo() {
   for (let n = 0; n < 4 && JSON.parse(await pede('frente')).h !== numeroDoJogo; n += 1) await pede('alttab')
@@ -113,13 +115,17 @@ async function busca(forma, n) {
   await p.foto(`busca-${forma}`); await foto(`tela-${forma}`)
   const v = await viva(); diz(v.length === 1, `${forma}: janelas vivas que ninguém vê: ${v.length}, visível ${v[0]?.visivel}, na barra ou no Alt+Tab ${v[0]?.naBarra}`)
   diz((await doApp()).filter((j) => j.naBarra).every((j) => j.h === principal.h), `${forma}: do app, só a principal está na barra e no Alt+Tab`)
+  await ate(25, () => p.js(`return !/Buscando no site|vendo no site/.test(document.body.innerText)`)); await wait(600)
+  console.log('medidas', JSON.stringify(await p.js(`const e = [...document.querySelectorAll('button')].find((b) => /^Buscar/.test(b.innerText.trim())); const r = e?.getBoundingClientRect(); return { dentro: [innerWidth, innerHeight], tela: [screen.width, screen.height], util: screen.availHeight, em: [screenX, screenY], escala: devicePixelRatio, buscar: r && [Math.round(r.top), Math.round(r.bottom)] }`)))
+  await p.foto(`pronta-${forma}`); await foto(`pronta-${forma}`)
   // O mouse só passa por cima.
   const campos = await p.js(`return [...document.querySelectorAll('.search-by-lines input[inputmode]')].map((e, i) => { const r = e.getBoundingClientRect(); return { i, morto: e.disabled, v: e.value, x: (screenX + r.left + r.width / 2) * devicePixelRatio, y: (screenY + r.top + r.height / 2) * devicePixelRatio } })`)
   for (const c of campos.slice(0, 6)) await pede(`mover ${Math.round(c.x)} ${Math.round(c.y)}`)
   await quemNaFrente('jogo', `${forma}, mouse por cima`); await noJogo('q', `${forma}, mouse por cima`)
   // Digitar em cada campo.
   const ligados = campos.filter((c) => !c.morto)
-  for (const [vez, c] of ligados.slice(0, 4).entries()) {
+  for (const [vez, { i: qual }] of ligados.slice(0, 4).entries()) {
+    const c = await p.js(`const e = document.querySelectorAll('.search-by-lines input[inputmode]')[${qual}]; e.scrollIntoView({ block: 'nearest' }); await new Promise((d) => setTimeout(d, 300)); const r = e.getBoundingClientRect(); return { i: ${qual}, v: e.value, x: (screenX + r.left + r.width / 2) * devicePixelRatio, y: (screenY + r.top + r.height / 2) * devicePixelRatio }`)
     await pede(`clicar ${Math.round(c.x)} ${Math.round(c.y)}`)
     await quemNaFrente('busca', `${forma}, campo ${c.i} clicado`); await atras(`${forma}, campo ${c.i} clicado`)
     await pede('tecla 36'); await pede('tecla 46'); for (let k = 0; k < 4; k += 1) await pede('tecla 46')
@@ -130,6 +136,7 @@ async function busca(forma, n) {
     diz((await pede('letras')) === letras, `${forma}, campo ${c.i}: nada caiu no jogo`)
   }
   await p.foto(`digitada-${forma}`)
+  await foto(`digitada-${forma}`)
   const b = await p.js(`const e = [...document.querySelectorAll('button')].find((b) => /^Buscar/.test(b.innerText.trim())); if (!e) return null; const r = e.getBoundingClientRect(); return { morto: e.disabled || e.ariaDisabled, x: (screenX + r.left + r.width / 2) * devicePixelRatio, y: (screenY + r.top + r.height / 2) * devicePixelRatio }`)
   const jaForam = pedidos()
   if (b) { await pede(`clicar ${Math.round(b.x)} ${Math.round(b.y)}`); await ate(12, () => pedidos() > jaForam); diz(pedidos() > jaForam, `${forma}: Buscar mandou ${pedidos() - jaForam} busca ao site de mentira (antes ${jaForam - antes})`) } else diz(null, `${forma}: não achei o botão Buscar`)

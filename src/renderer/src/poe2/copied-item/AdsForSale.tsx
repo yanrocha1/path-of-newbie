@@ -205,7 +205,7 @@ export function AdsForSale(props: {
               .filter(Boolean)
               .join(' ')}
           </p>
-          {whyNone ? <p>{t(whyNone, { n: n(ads.length) })}</p> : null}
+          {whyNone ? <p data-why>{t(whyNone, { n: n(ads.length) })}</p> : null}
           {total === 0 && first ? (
             <p>{t('adsTryWithout', { name: nameOfLine(first, texts) })}</p>
           ) : null}

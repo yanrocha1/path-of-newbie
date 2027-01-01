@@ -143,16 +143,15 @@ await passo('inteira', () => busca('whole', 45))
 await passo('depois', () => chamar('depois da busca'))
 await naJanela(`await window.api.poe2Windows.change({ name: 'copyOpens', value: 'column' })`)
 await passo('coluna', () => busca('column', 46))
-console.log('== principal escondida na bandeja')
-await passo('bandeja', async () => {
-  await naJanela(`await window.api.settings.set({ minimizeToTrayOnClose: true }); return (await window.api.settings.get()).minimizeToTrayOnClose`).then((v) => console.log('bandeja ligada:', v)); await pede(`mensagem ${principal.h} 16 0 0`)
-  await wait(1500); if (nome(await frente()) !== 'jogo') await clicaNoJogo()
-  const some = (await doApp()).find((j) => j.h === principal.h); diz(some && !some.visivel, 'a principal foi para a bandeja')
+// O app não deixa ligar "fechar para a bandeja" (ipc-guard.ts): fechar é sair. O que existe é minimizar.
+console.log('== principal minimizada')
+await passo('minimizada', async () => {
+  await pede(`mensagem ${principal.h} 274 61472 0`); await wait(1200); await clicaNoJogo()
+  diz((await doApp()).find((j) => j.h === principal.h)?.minimizada, 'a principal está minimizada')
   await pede('tecla 120'); const p = await paginaDaBusca(); await wait(1500)
-  diz(!!p, 'F9 abre a busca'); await pede('clicar 400 300'); await atras('bandeja, clique na busca'); p?.fim()
+  diz(!!p, 'F9 abre a busca'); await pede('clicar 400 300'); await atras('minimizada, clique na busca'); p?.fim()
   await pede('tecla 27'); await wait(500); await clicaNoJogo()
-  await chamar('da bandeja')
-  await naJanela(`await window.api.settings.set({ minimizeToTrayOnClose: false })`)
+  await chamar('minimizada')
 })
 console.log('== memória')
 await passo('memoria', async () => {

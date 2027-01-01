@@ -6,6 +6,16 @@ const koffi = require('koffi')
 const user32 = koffi.load('user32.dll')
 const getActive = user32.func('intptr_t __stdcall GetActiveWindow()')
 const setActive = user32.func('intptr_t __stdcall SetActiveWindow(intptr_t w)')
+const make = user32.func('intptr_t __stdcall CreateWindowExW(uint32_t more, str16 kind, str16 title, uint32_t style, int x, int y, int w, int h, intptr_t owner, intptr_t menu, intptr_t program, intptr_t given)')
+const unmake = user32.func('bool __stdcall DestroyWindow(intptr_t w)')
+function passing(isVisible) {
+  const was = getActive()
+  const one = make(0x80, 'STATIC', '', 0x80000000 + (isVisible ? 0x10000000 : 0), -32000, -32000, 1, 1, 0, 0, 0, 0)
+  const before = setActive(one)
+  const during = getActive()
+  const gone = unmake(one)
+  console.log('ativa: era', was, 'criada', one, 'antes', before, 'durante', during, 'sumiu', gone, 'ficou', getActive())
+}
 const wait = (ms) => new Promise((r) => setTimeout(r, ms))
 const id = (w) => String(w.getNativeWindowHandle().readBigInt64LE())
 const html = (c) => `data:text/html,<body style="margin:0;background:${c}"><input style="margin:200px">`
@@ -75,13 +85,9 @@ app.whenReady().then(async () => {
     const num = (w) => Number(id(w))
     const all = {
       nunca: {},
-      zero: { before: () => console.log('zero devolveu', setActive(0), 'ativa', getActive()) },
-      blur: { before: (m) => m.blur() },
-      esconde: { before: (m) => { m.hide(); console.log('ativa escondida', getActive()); m.showInactive() } },
-      desliga: { before: (m) => { m.setEnabled(false); console.log('ativa desligada', getActive()); m.setEnabled(true) } },
-      'sem-foco-possivel': { before: (m) => { m.setFocusable(false); console.log('ativa', getActive()); m.setFocusable(true) } },
-      'mostra-parado': { reveal: (m) => m.showInactive() },
-      'mostra-parado-e-foca': { reveal: (m) => { m.showInactive(); m.focus() } },
+      passagem: { before: () => passing(false) },
+      'passagem-visivel': { before: () => passing(true) },
+      'passagem-depois': { after: () => passing(false) },
       'busca-ativa': { after: (_m, w) => setActive(num(w)) }
     }
     await oneCase(one, all[one])

@@ -83,7 +83,7 @@ const OURS: Readonly<Record<'pt' | 'en', Words>> = {
       delete: 'Take out of the line',
       pausedSendFailedWaiting: 'Not sent. Try again when the AI finishes.'
     }),
-    ...shortened('The AI summed up the chat so far'),
+    ...shortened('The AI summed up the conversation so far'),
     ...stopped(
       'The app closed before the AI finished this answer.',
       'Send another message to go on from here.',

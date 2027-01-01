@@ -41,13 +41,13 @@ export const enBuildTools: Record<keyof typeof ptBuildTools, string> = {
   offerCode: 'Copy the code',
   offerCopied: 'Path of Building code copied.',
   offerNotCopied: 'The code could not be copied. Try again.',
-  offerOpen: 'Nothing is kept until you click. The build in use does not change.',
+  offerOpen: 'Nothing is saved until you click. The build in use does not change.',
   offerKept: 'Saved to My builds. The build in use is still the same.',
   offerKeptInUse: 'Saved to My builds. As there was no other, it is already in use.',
   offerUndone: 'Undone. It left My builds.',
   offerGone:
     'This build is from before the app was reopened. Ask the AI again if you still want it.',
   offerTooMany: 'My builds is full. Remove one and try again.',
-  offerNotSaved: 'It could not be kept. Nothing changed. See if there is room on the disk.',
+  offerNotSaved: 'It could not be saved. Nothing changed. See if there is room on the disk.',
   offerChangedSince: 'It changed after it was saved. To remove it, use My builds.'
 }

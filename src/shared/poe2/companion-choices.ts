@@ -235,7 +235,7 @@ function languageInstructions({ language, gameLanguage }: CompanionChoices): rea
 }
 
 const REMEMBERING =
-  '- What the player asks you to remember the app itself keeps in the notebook in Settings, where they correct and erase it. What else helps in later ones you note with player_notebook, in silence.'
+  '- What the player asks you to remember the app itself keeps in Settings > "Memória da IA", where they correct and erase it. What else helps in later ones you note with player_notebook, in silence.'
 
 /** `build` is the summary the app wrote for the current build, when there is one. */
 export function companionInstructions(

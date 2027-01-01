@@ -24,12 +24,11 @@ concurrency:
 
 jobs:
   prova:
-    name: Busca na tela baixa no ${{ matrix.maquina }}${{ matrix.versao == 'antes' && ' (antes)' || '' }}
+    name: Busca na tela baixa no ${{ matrix.maquina }}
     strategy:
       fail-fast: false
       matrix:
         maquina: [windows-2022, windows-2025]
-        versao: [antes, depois]
     runs-on: ${{ matrix.maquina }}
     timeout-minutes: 30
     steps:
@@ -37,12 +36,6 @@ jobs:
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
         with:
           persist-credentials: false
-      - name: Voltar ao código de antes
-        if: matrix.versao == 'antes'
-        shell: bash
-        run: |
-          git fetch --depth 1 origin main
-          git checkout FETCH_HEAD -- src
       - name: Preparar
         uses: ./.github/actions/poe2-preparar
         with:
@@ -60,20 +53,11 @@ jobs:
         run: |
           $jogo = "$env:RUNNER_TEMP\PathOfExileSteam.exe"
           & "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe" /nologo /r:System.Windows.Forms.dll /r:System.Drawing.dll "/out:$jogo" config\scripts\poe2\windows\clique-na-busca\jogo-de-mentira.cs
-          & config\scripts\poe2\windows\tela-baixa\provar.ps1 -Fotos "$env:RUNNER_TEMP\fotos" -Jogo $jogo -So ${{ matrix.versao == 'antes' && '1024-baixo' || '*' }}
-      - name: Fotos no registro
-        if: always()
-        shell: pwsh
-        run: |
-          Add-Type -AssemblyName System.Drawing
-          foreach ($n in '1024-baixo-whole','1024-baixo-column','1366-125-baixo-whole','1024-cima-whole','1366-esquerda-column') {
-            $f = "$env:RUNNER_TEMP\fotos\$n.png"
-            if (Test-Path $f) { $i = [Drawing.Image]::FromFile($f); $m = [IO.MemoryStream]::new(); $i.Save($m, [Drawing.Imaging.ImageFormat]::Jpeg); "FOTO $n $([Convert]::ToBase64String($m.ToArray()))" }
-          }
+          & config\scripts\poe2\windows\tela-baixa\provar.ps1 -Fotos "$env:RUNNER_TEMP\fotos" -Jogo $jogo
       - name: Guardar as fotos
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: tela-baixa-${{ matrix.maquina }}-${{ matrix.versao }}
+          name: tela-baixa-${{ matrix.maquina }}
           path: ${{ runner.temp }}/fotos
           retention-days: 7

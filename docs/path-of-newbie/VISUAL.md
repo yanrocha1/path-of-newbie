@@ -554,7 +554,8 @@ A média vai de cima a baixo, encostada no inventário do jogo e sem cobrir o ba
 ![Valor a partir de](visual/ajustes-0161/a-partir-de-completa-1440-depois.webp)
 ![Valor até](visual/ajustes-0161/ate-media-1440-depois.webp)
 ![Completa em 1024 com a barra embaixo](visual/tela-baixa/completa-1024-barra-depois.webp)
-![Média em 1366 com a barra à esquerda](visual/tela-baixa/media-1366-barra-ao-lado-depois.webp)
+![Completa no Windows, em 1024 com a barra](visual/tela-baixa/windows-2025-depois.webp)
+![Média em 1366 × 768 a 125% com a letra a 130%](visual/tela-baixa/media-840-letra-130-depois.webp)
 
 Nos Ajustes, as três ficam lado a lado (`settings/CopyVersions.tsx`). A prévia é a versão de verdade, com um item inventado, sobre um desenho nosso da tela do jogo (`settings/GameScene.tsx`), reduzida. Clicar escolhe; "Ver grande" mostra antes de escolher.
 

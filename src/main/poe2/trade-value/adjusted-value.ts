@@ -26,7 +26,7 @@ import {
 } from '../../../shared/poe2/trade'
 import { linesOfItem } from '../../../shared/poe2/trade/copied-lines'
 import { createKeptWorth } from './kept-worth'
-import { AFTER_FAILURE_MS, KEEP_ITEM_MS, keyOf } from './search-keys'
+import { KEEP_ITEM_MS, keyOf, triedAgainAt } from './search-keys'
 import { createTradeAnswers } from './trade-answer'
 import type { TradeTurns } from './trade-turns'
 import type { ValueOutside } from './value-outside'
@@ -45,7 +45,7 @@ export function createAdjustedValue(desk: {
   const { outside, turns, refused, about, answerOf } = desk
   const { now, wait } = turns
   /** What the site said, and nothing of the item: another one may make the same search. */
-  const { keep, known } = createKeptWorth<Answer | 'failed'>(now)
+  const { keep, known } = createKeptWorth<Answer | Extract<CopiedAdjusting, { is: 'failed' }>>(now)
   /** What is read is not kept for the curve. */
   const answerToChoice = createTradeAnswers(turns)
 
@@ -142,7 +142,7 @@ export function createAdjustedValue(desk: {
       return turns.inTurn('copied', async () => {
         const again = known(key)
         if (again) {
-          return again === 'failed' ? { is: 'failed' } : foundOf(again, of, adjustable, chose, text)
+          return 'is' in again ? again : foundOf(again, of, adjustable, chose, text)
         }
         const held = turns.held()
         if (held) {
@@ -166,8 +166,10 @@ export function createAdjustedValue(desk: {
           return foundOf(first, of, adjustable, chose, text)
         }
         if (first.is === 'failed') {
-          keep(key, 'failed', AFTER_FAILURE_MS)
-          return { is: 'failed' }
+          const until = triedAgainAt(turns)
+          const failed = { is: 'failed', until } as const
+          keep(key, failed, until - now())
+          return failed
         }
         return first
       })

@@ -32,6 +32,7 @@ import {
   keepMs,
   keyOf,
   nameOf,
+  triedAgainAt,
   whyNoSearch
 } from './search-keys'
 import { answersBy, createTradeAnswers, type Asking } from './trade-answer'
@@ -81,7 +82,8 @@ export function createTradeValueDesk(
         return { is: 'unasked' }
       }
     }
-    return keep(keyOf(of), { is: 'failed', search }, AFTER_FAILURE_MS)
+    const until = triedAgainAt(turns)
+    return keep(keyOf(of), { is: 'failed', until, search }, until - now())
   }
 
   function nothing(of: ValueSearch): CopiedWorth {

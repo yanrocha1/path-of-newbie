@@ -162,14 +162,15 @@ export function SearchByLines(props: {
   const mine = card.adjusted?.found
   const now = card.adjusted?.now ?? (isOver && !mine ? nowOf(card) : undefined)
   const found = mine ?? (isOver ? card.forSale : null)
-  const left = useLeft(now && 'until' in now ? now.until : null)
+  const left = useLeft(now && 'until' in now ? (now.until ?? null) : null)
   const [picked, setPicked] = useState<Slack | null>(null)
   const slacks = slacksOf(rows, texts)
   const slack = slacks.find((one) => one === picked) ?? slacks[0] ?? OWN_NUMBERS
 
   const wrong = sayWrong(rows, texts)
   const isBusy = now?.is === 'looking' || now?.is === 'queued'
-  const isHeld = (now?.is === 'wait' || now?.is === 'stopped') && left > 0
+  /** The app would ask nothing before then. */
+  const isHeld = now !== undefined && now.is !== 'queued' && left > 0
   const isShut = isBusy || isHeld || wrong !== null || Boolean(unsought)
   const told = sayNow(now, left, texts)
   // In the app the value is at the top of the card, out of sight from here.
@@ -263,7 +264,13 @@ export function SearchByLines(props: {
         />
       ) : beside ? (
         <Moment
-          kind={isBusy ? 'waiting' : now?.is === 'failed' || isHeld ? 'failed' : 'empty'}
+          kind={
+            isBusy
+              ? 'waiting'
+              : isHeld || (now?.is === 'failed' && now.until === undefined)
+                ? 'failed'
+                : 'empty'
+          }
           title={beside}
         />
       ) : null}

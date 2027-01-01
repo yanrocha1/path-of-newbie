@@ -226,7 +226,9 @@ export type CopiedCloser =
   | { readonly is: 'wait'; readonly until: number }
 
 export type CopiedAdjusting =
-  | { readonly is: 'looking' | 'failed' | 'league' }
+  | { readonly is: 'looking' | 'league' }
+  /** `until`: before it the app would not ask again. Without it the person may try at once. In ms. */
+  | { readonly is: 'failed'; readonly until?: number }
   /** `queued`: its turn comes by itself, in seconds. The others ask for another press. In ms. */
   | { readonly is: 'queued' | 'wait' | 'stopped'; readonly until: number }
 

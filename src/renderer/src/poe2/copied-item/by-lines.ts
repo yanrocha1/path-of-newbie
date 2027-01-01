@@ -101,8 +101,9 @@ export function nowOf({ worth, asksWorth }: CopiedItemCard): CopiedAdjusting | u
     case 'stopped':
       return { is: worth.is, until: worth.until }
     case 'failed':
+      return { is: 'failed', ...(worth.until !== undefined && { until: worth.until }) }
     case 'league':
-      return { is: worth.is }
+      return { is: 'league' }
     default:
       return undefined
   }
@@ -121,7 +122,11 @@ export function sayNow(
     case 'looking':
       return t('adjustLooking')
     case 'failed':
-      return t('adjustFailed')
+      return now.until === undefined
+        ? t('adjustFailed')
+        : left > 0
+          ? t('adjustFailedFor', { left: sayLeft(left, texts) })
+          : t('adjustFree')
     case 'league':
       return t('worthLeague')
     case 'queued':

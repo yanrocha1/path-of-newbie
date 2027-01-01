@@ -44,10 +44,16 @@ export type CopiedWorth =
         | 'queued'
         /** Others like it are for sale, and none with a price that can be compared. */
         | 'no-price'
-        /** The site did not answer, or not with what is expected. */
-        | 'failed'
         /** The site no longer knows the league of this version of the app. */
         | 'league'
+      readonly search: TradeQuery
+      readonly guess?: Guess
+    }
+  | {
+      /** The site did not answer, or not with what is expected. */
+      readonly is: 'failed'
+      /** Before it the app does not ask for the same item again. In ms. */
+      readonly until?: number
       readonly search: TradeQuery
       readonly guess?: Guess
     }

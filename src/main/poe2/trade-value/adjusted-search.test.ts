@@ -119,9 +119,9 @@ let site: Awaited<ReturnType<typeof openPretendSite>>
 let clock: number
 let kept: unknown[]
 
-const open = () =>
+const open = (fetchFn?: typeof fetch) =>
   createTradeValueDesk({
-    site: createTradeSite(site.address),
+    site: createTradeSite(site.address, fetchFn),
     league: 'Pretend League',
     stats: async () => STATS,
     uniques: async () => UNIQUES,
@@ -669,7 +669,8 @@ describe('a search with the lines the person chose', () => {
     site.replies.search = { status: 400, body: { error: { code: 2, message: 'Invalid query' } } }
     clock += 60_000
     expect((await press(desk, ITEMS.tablet, await asCounted(desk, ITEMS.tablet))).came).toEqual({
-      is: 'failed'
+      is: 'failed',
+      until: clock + 60_000
     })
     expect(kept).toEqual([])
     site.replies.search = found(4, 150)
@@ -680,6 +681,28 @@ describe('a search with the lines the person chose', () => {
     await copy(desk, ITEMS.tablet)
     expect(JSON.stringify(searches().at(-1))).toContain('implicit.stat_2369421690')
     expect(kept).not.toEqual([])
+  })
+
+  it('without internet says when to try again, and asks nobody before that', async () => {
+    let isOn = false
+    let asked = 0
+    const desk = open(async (...given: Parameters<typeof fetch>) => {
+      asked += 1
+      if (!isOn) {
+        throw new TypeError('fetch failed')
+      }
+      return fetch(...given)
+    })
+    const choice = await asCounted(desk, RING)
+    const until = clock + 60_000
+    expect((await press(desk, RING, choice)).came).toEqual({ is: 'failed', until })
+    isOn = true
+    clock = until - 1
+    expect((await press(desk, RING, choice)).came).toEqual({ is: 'failed', until })
+    expect(asked).toBe(1)
+    clock = until
+    expect((await press(desk, RING, choice)).came).toMatchObject({ worth: { low: 5 } })
+    expect(asked).toBe(3)
   })
 
   it('knows what is more than the item has', async () => {

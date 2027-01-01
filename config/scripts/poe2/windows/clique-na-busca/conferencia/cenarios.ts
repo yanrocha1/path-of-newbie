@@ -40,6 +40,10 @@ async function prove(): Promise<boolean> {
   names[gameNumber] = 'jogo'
   await wait(500)
   await ask('clicar 200 300')
+  for (let n = 0; n < 3 && (await ask('ordem'))[1] !== gameNumber; n += 1) {
+    console.log('  outra na frente:', (await ask('tirar')).join(' '))
+    await ask('clicar 200 300')
+  }
   const { bounds } = screen.getPrimaryDisplay()
   if (!main && scene !== 'nunca-criada') {
     main = await makeMain(isHalf ? { x: Math.round(bounds.width / 2) + 20, y: 100, width: 400, height: 400 } : {})
@@ -71,7 +75,7 @@ async function prove(): Promise<boolean> {
   const before = await order()
   say('antes', before)
   if (before.front !== 'jogo') {
-    await ask('clicar 200 300')
+    await ask('clicar 6 6')
     say('jogo clicado', await order())
   }
   const ours = ['app', 'segunda']

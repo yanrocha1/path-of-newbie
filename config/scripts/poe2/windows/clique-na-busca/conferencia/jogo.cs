@@ -17,6 +17,10 @@ static class JogoDeMentira {
   [DllImport("user32.dll")] static extern bool SetProcessDPIAware();
   [DllImport("user32.dll")] static extern bool SystemParametersInfo(uint qual, uint n, IntPtr valor, uint como);
 
+  [DllImport("user32.dll")] static extern uint GetWindowThreadProcessId(IntPtr janela, out uint programa);
+  [DllImport("user32.dll")] static extern bool ShowWindow(IntPtr janela, int como);
+  [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern int GetClassName(IntPtr janela, System.Text.StringBuilder nome, int tamanho);
+
   [STAThread]
   static void Main(string[] como) {
     SetProcessDPIAware();
@@ -50,6 +54,16 @@ static class JogoDeMentira {
         mouse_event(4, 0, 0, 0, UIntPtr.Zero);
         Thread.Sleep(700);
         Console.WriteLine("clicou");
+      } else if (partes[0] == "tirar") {
+        // Só na máquina descartável: a janela dela que fica na frente de tudo.
+        IntPtr frente = GetForegroundWindow();
+        uint programa; GetWindowThreadProcessId(frente, out programa);
+        System.Text.StringBuilder classe = new System.Text.StringBuilder(200); GetClassName(frente, classe, 200);
+        string nome = "?";
+        try { System.Diagnostics.Process dono = System.Diagnostics.Process.GetProcessById((int)programa); nome = dono.ProcessName; if (nome != "explorer" && nome != "jogo") dono.Kill(); } catch (Exception) { }
+        ShowWindow(frente, 0);
+        Thread.Sleep(800);
+        Console.WriteLine("tirou " + nome + "/" + classe.ToString().Replace(' ', '_'));
       } else {
         List<string> todas = new List<string>();
         EnumWindows(delegate(IntPtr janela, IntPtr dado) {

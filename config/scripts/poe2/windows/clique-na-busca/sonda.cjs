@@ -10,7 +10,7 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms))
 const id = (w) => String(w.getNativeWindowHandle().readBigInt64LE())
 const html = (c) => `data:text/html,<body style="margin:0;background:${c}"><input style="margin:200px">`
 
-async function oneCase(name, { hadFocus = false, before = () => {}, type = 'toolbar', click = true }) {
+async function oneCase(name, { hadFocus = false, before = () => {}, after = () => {}, reveal = (m) => m.show(), type = 'toolbar', click = true }) {
   const game = spawn(process.argv[process.argv.length - 1], [], { stdio: ['pipe', 'pipe', 'inherit'] })
   const lines = []
   const waiting = []
@@ -32,7 +32,7 @@ async function oneCase(name, { hadFocus = false, before = () => {}, type = 'tool
   }
   const main = new BrowserWindow({ width: 900, height: 600, show: false })
   await main.loadURL(html('red'))
-  main.show()
+  reveal(main)
   await wait(700)
   if (hadFocus) {
     await say('clicar 5 5')
@@ -55,6 +55,7 @@ async function oneCase(name, { hadFocus = false, before = () => {}, type = 'tool
   await ready
   before(main, whole)
   whole.showInactive()
+  after(main, whole)
   await wait(700)
   console.log(name, 'busca aberta', JSON.stringify(await order(main, whole)))
   const focused = []
@@ -69,12 +70,20 @@ async function oneCase(name, { hadFocus = false, before = () => {}, type = 'tool
 app.on('window-all-closed', () => {})
 app.whenReady().then(async () => {
   try {
-    await oneCase('1-nunca-teve-foco', {})
-    await oneCase('2-ja-teve-foco', { hadFocus: true })
-    await oneCase('3-SetActiveWindow-zero', { before: () => console.log('devolveu', setActive(0)) })
-    await oneCase('4-SetActiveWindow-busca', { before: (_m, w) => setActive(Number(id(w))) })
-    await oneCase('5-main-blur', { before: (m) => m.blur() })
-    await oneCase('6-repete-nunca', {})
+    const one = process.env.CASO
+    const num = (w) => Number(id(w))
+    const all = {
+      nunca: {},
+      zero: { before: () => console.log('zero devolveu', setActive(0), 'ativa', getActive()) },
+      blur: { before: (m) => m.blur() },
+      esconde: { before: (m) => { m.hide(); console.log('ativa escondida', getActive()); m.showInactive() } },
+      desliga: { before: (m) => { m.setEnabled(false); console.log('ativa desligada', getActive()); m.setEnabled(true) } },
+      'sem-foco-possivel': { before: (m) => { m.setFocusable(false); console.log('ativa', getActive()); m.setFocusable(true) } },
+      'mostra-parado': { reveal: (m) => m.showInactive() },
+      'mostra-parado-e-foca': { reveal: (m) => { m.showInactive(); m.focus() } },
+      'busca-ativa': { after: (_m, w) => setActive(num(w)) }
+    }
+    await oneCase(one, all[one])
   } catch (e) { console.error(e); process.exitCode = 1 }
   app.exit(process.exitCode ?? 0)
 })

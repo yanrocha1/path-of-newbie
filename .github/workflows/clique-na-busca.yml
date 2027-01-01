@@ -36,5 +36,8 @@ jobs:
           $jogo = "$env:RUNNER_TEMP\jogo-de-mentira.exe"
           & "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe" /nologo /r:System.Windows.Forms.dll /r:System.Drawing.dll "/out:$jogo" config\scripts\poe2\windows\clique-na-busca\jogo-de-mentira.cs
           $electron = node -p "require('electron')"
-          & $electron config\scripts\poe2\windows\clique-na-busca\sonda.cjs $jogo 2>&1 | Out-String -Stream
-          exit $LASTEXITCODE
+          foreach ($caso in 'nunca','zero','blur','esconde','desliga','sem-foco-possivel','mostra-parado','mostra-parado-e-foca','busca-ativa') {
+            $env:CASO = $caso
+            & $electron config\scripts\poe2\windows\clique-na-busca\sonda.cjs $jogo 2>&1 | Out-String -Stream
+            Stop-Process -Name jogo-de-mentira -ErrorAction SilentlyContinue
+          }

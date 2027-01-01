@@ -311,7 +311,7 @@ it.each<['pt' | 'en', CopiedResult['why'], string]>([
   ['pt', 'other-set', 'Ele iria no seu outro conjunto de armas, e o app não achou'],
   ['en', 'other-set', 'It would go in your other weapon set, and the app found no skill'],
   ['pt', 'unknown-place', 'O app conhece esta peça, mas ainda não sabe comparar o lugar dela.'],
-  ['en', 'unknown-place', 'The app knows this piece, but cannot compare the place it goes in yet.']
+  ['en', 'unknown-place', 'The app knows this item, but cannot compare the place it goes in yet.']
 ])('in %s, says why there is no way to tell (%s): %s', (language, why, said) => {
   show({ answer: 'cannot-tell', why, place: null }, language)
   expect(answer()).toBe(language === 'pt' ? 'Não dá para saber' : 'There is no way to tell')

@@ -4,7 +4,7 @@ export const enBuildTools: Record<keyof typeof ptBuildTools, string> = {
   numbersTitle: 'Before and now',
   numbersOfBuild: 'These are the numbers of the build {name}, not yours.',
   numbersOfPerson: 'These are your numbers, with what the app knows of you.',
-  numbersOfNew: 'These are the numbers of a new build, made here in the chat.',
+  numbersOfNew: 'These are the numbers of a new build, made here in the conversation.',
   numbersPenalty: 'Resistance penalty used: {n}%.',
   numbersPenaltyIn: 'In {name}, the penalty is {n}%.',
   numbersLevel: 'Calculated at level {n}.',

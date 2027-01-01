@@ -232,7 +232,7 @@ export const enLive: Record<keyof typeof ptLive, string> = {
   attributesEstimate: 'an estimate',
   attributesSaid: 'from what you typed',
   attributesWhere:
-    'The game shows the three numbers on the character panel, C key. They hold until the tree or the pieces change; then the app adds the difference.',
+    'The game shows the three numbers on the character panel, C key. They hold until the tree or the items change; then the app adds the difference.',
   attributesKeep: 'Use these numbers',
   attributesForget: 'Back to the estimate',
   attributesFailed: 'It could not be kept now. Try again in a moment.'

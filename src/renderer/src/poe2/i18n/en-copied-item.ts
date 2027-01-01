@@ -78,9 +78,9 @@ export const enCopiedItem: Record<keyof typeof ptCopiedItem, string> = {
   copiedNotRecognised:
     'The app does not know this item, so there are no numbers for it. The text may also be incomplete.',
   copiedWornUnknown:
-    'You wear {name} there, which the app does not know. The numbers leave that piece out, so there is nothing to compare with.',
+    'You wear {name} there, which the app does not know. The numbers leave that item out, so there is nothing to compare with.',
   copiedNoSocket: 'There is no open socket in your tree for this jewel.',
-  copiedUnknownPlace: 'The app knows this piece, but cannot compare the place it goes in yet.',
+  copiedUnknownPlace: 'The app knows this item, but cannot compare the place it goes in yet.',
   copiedNotCounted: 'It looks worse, but it does something the app cannot measure.',
   copiedLosesSkill: 'With it you would lose a skill that comes from what you wear today.',
   copiedChangesTree: 'It changes the tree, and the app cannot compare that.',

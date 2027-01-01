@@ -20,7 +20,7 @@ export const enAtlas = {
   atlasFreePoint: 'The game gives you this one: it takes no point.',
   atlasOwnPlan: 'My route',
   atlasImportedPlan: 'Imported route',
-  atlasChatPlan: 'Route from the chat',
+  atlasChatPlan: 'Route from the conversation',
   atlasRestart: 'Unmark all points',
   atlasMarkPath: 'Done up to here ({n} points)',
   atlasTakeOut: 'Remove this point',
@@ -175,15 +175,15 @@ export const enAtlas = {
     'This point is already in your route, with another option. The route stayed as it was.',
   atlasChoseOther: 'You have this one marked now: {option}.',
   atlasProposalStale:
-    'Your points or your route changed, and these steps no longer fit. Nothing changed. Ask for others in the chat.',
+    'Your points or your route changed, and these steps no longer fit. Nothing changed. Ask for others in the conversation.',
   atlasProposalChanged:
     'It went into your route, and the route changed later. To change it, use the Atlas tab.',
   atlasProposalPastOut: 'Atlas steps suggested earlier. Left out.',
   atlasProposalPast: 'Atlas steps suggested earlier. Ask the AI again if you still want them.',
   atlasProposalWrong:
-    'The AI suggested steps that do not fit your Atlas. Nothing changed. Ask again in the chat.',
+    'The AI suggested steps that do not fit your Atlas. Nothing changed. Ask again in the conversation.',
   atlasProposalCut:
-    "The AI's suggestion for the Atlas was cut off. Nothing changed. Ask again in the chat.",
+    "The AI's suggestion for the Atlas was cut off. Nothing changed. Ask again in the conversation.",
   atlasLeft: '{n} left',
   atlasLeftOne: '1 left',
   atlasUseRecommended: 'Use the recommended order',

@@ -11,16 +11,18 @@ export const enGameFiles: typeof ptGameFiles = {
   gameFilesNever: 'Good to know',
   gameFilesNeverLabel: 'Who gets what was read',
   gameFilesTitle: 'Folders the AI reads without asking',
-  gameFilesHint: 'This is for reading. To change something, the permission of the chat counts.',
+  gameFilesHint:
+    'This is for reading. To change something, the permission of the conversation counts.',
   gameFilesSentTo: 'Whatever is read goes to the company of the AI you chose.',
   gameFilesLasts:
-    'It covers every chat and AI, even after you reopen the app, until you turn it off in Settings, Folders and permissions.',
+    'It covers every conversation and AI, even after you reopen the app, until you turn it off in Settings, Folders and permissions.',
   gameFilesLastsHere:
-    'It covers every chat and AI, even after you reopen the app. To turn it off, choose “None”.',
+    'It covers every conversation and AI, even after you reopen the app. To turn it off, choose “None”.',
   gameFilesOff: 'None',
-  gameFilesOffHint: 'Only the permission of each chat counts.',
+  gameFilesOffHint: 'Only the permission of each conversation counts.',
   gameFilesGame: 'Only the game folders',
-  gameFilesGameHint: 'Filters, builds, language and filter in use. Never your login or chats.',
+  gameFilesGameHint:
+    'Filters, builds, language and filter in use. Never your login or conversations.',
   gameFilesNotFound: 'I could not find the Path of Exile 2 folder on this PC.',
   gameFilesChosen: 'Choose folders',
   gameFilesChosenHint: 'The AI reads what is inside the folders you choose, without asking.',

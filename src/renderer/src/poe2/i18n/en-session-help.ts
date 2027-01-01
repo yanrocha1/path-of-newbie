@@ -23,7 +23,7 @@ export const enSessionHelp: Record<keyof typeof ptSessionHelp, string> = {
   filterNothing: 'Nothing: your gear is already good.',
   filterAtLevel: '{slots}, for level {n}.',
   filterNoLevel:
-    '{slots}. I do not know your level, so I highlight only the exact pieces of the build. To change that: Settings > Character and build.',
+    '{slots}. I do not know your level, so I highlight only the exact items of the build. To change that: Settings > Character and build.',
   filterOffHint:
     "When you turn it off, only the app's file goes. In the game, pick your own filter again.",
   filterNoFolder: 'I did not find the game folder on this PC. Open the game once and try again.',
@@ -126,6 +126,6 @@ export const enSessionHelp: Record<keyof typeof ptSessionHelp, string> = {
   noticesReminders: 'Reminders',
   setVendors: 'Remind me of the vendors',
   setVendorsText:
-    'On a level up, when the build still needs a piece that changes a lot. At most once every 4 levels.',
+    'On a level up, when the build still needs an item that changes a lot. At most once every 4 levels.',
   sessionHelpFailed: 'I could not change this now. Try again.'
 }

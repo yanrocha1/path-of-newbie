@@ -24,7 +24,7 @@ export const enBring: Record<keyof typeof ptBring, string> = {
     'The {site} guide did not open, because the computer has no internet. Once it is back, just try again.',
   bringOutside: 'I opened the {site} guide in your browser.',
   bringMaxroll:
-    'On the side of the page, press “Build File Export” (or a similar name) and download the file of each phase.',
+    'On the side of the page, press “Build File Export” (or a similar name) and download the file of each stage.',
   bringMobalytics:
     'Look in the page for the button that exports to the game’s planner (“Build Planner Export” or a similar name) and download the build file.',
   bringDrag: 'Then drag the downloaded files onto this window. All at once is fine.',
@@ -77,16 +77,16 @@ export const enBring: Record<keyof typeof ptBring, string> = {
   bringSee: 'See the build',
   bringReopen: 'Reopen the guide',
   bringOther: 'Change version',
-  bringPageNoList: 'The saved page has no phases. The files are enough.',
+  bringPageNoList: 'The saved page has no stages. The files are enough.',
   bringPageNoPhases:
-    'This page has no phases: it is a single build. Download its file from the guide and drop it here.',
+    'This page has no stages: it is a single build. Download its file from the guide and drop it here.',
   bringPageCut:
-    'The saved page did not come whole, so I cannot tell if a phase is missing. Save it again with Ctrl+S once the page has fully loaded. The files you downloaded from the guide work just the same.',
+    'The saved page did not come whole, so I cannot tell if a stage is missing. Save it again with Ctrl+S once the page has fully loaded. The files you downloaded from the guide work just the same.',
   bringPageUnread:
-    'I could not read the phases of this page, so I cannot tell if one is missing. The files you downloaded from the guide work just the same.',
+    'I could not read the stages of this page, so I cannot tell if one is missing. The files you downloaded from the guide work just the same.',
   bringOdd:
     'I did not find a link there. Open the guide in your browser, copy the address at the top of the window and paste it here.',
-  bringOddAsk: 'Have a question? Keep it for the chat with the AI, right after this part.',
+  bringOddAsk: 'Have a question? Keep it for the conversation with the AI, right after this part.',
   bringKept: 'From guides',
   bringKeptRow: 'Kept versions',
   bringKeptText: 'Builds you exported on a site. Press one to use it.',

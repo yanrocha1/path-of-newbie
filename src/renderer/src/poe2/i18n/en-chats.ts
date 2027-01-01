@@ -20,7 +20,7 @@ export const enChats = {
   backToCurrent: 'Back to the current one',
   goOnHere: 'Go on from here',
   goOnWithSummary: 'Go on with a summary',
-  chatShortened: 'The AI summed up the chat so far',
+  chatShortened: 'The AI summed up the conversation so far',
   chatReadEarlier: 'You are reading an earlier conversation.',
   chatReadOther: 'This is the conversation of {build}. To go on with it, switch to that build.',
   chatReadSpoilers:

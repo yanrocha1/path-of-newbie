@@ -69,11 +69,11 @@ export const enFirstSteps = {
   setupAlmostReady: 'Almost *ready*',
   setupReadyNote: 'Your choices are kept in Settings, to change whenever you want.',
   readyAi: '{ai}, ready to chat',
-  readyAiLater: '{ai}, not connected yet. You can finish in the chat.',
+  readyAiLater: '{ai}, not connected yet. You can finish in the conversation.',
   goWithoutAi: 'Use it without an AI for now',
   readyWithoutAi:
     'No AI for now. The rest of the app works, and you can add one with the “+” on the bar.',
-  chatIsOptional: 'Only the chat needs an AI. The rest of the app works without one.',
+  chatIsOptional: 'Only the conversation needs an AI. The rest of the app works without one.',
   noAiTitle: 'No AI for now',
   noAiChoose: 'Choose an AI',
   waitAiChoice: 'To send, choose an AI with the button above.',
@@ -123,9 +123,9 @@ export const enFirstSteps = {
     'The app could not start the {ai} program on this PC. Close the app and open it again. If it goes on, install the app again over this one: your builds and conversations stay. Or change the AI.',
   alreadyUpdated: 'I updated it',
   takingLong:
-    'Nothing has come for a few minutes. Check your internet, stop with the square button and send it again, or change the AI at the top of the chat.',
+    'Nothing has come for a few minutes. Check your internet, stop with the square button and send it again, or change the AI at the top of the conversation.',
   takingLongFree:
-    'Nothing has come for a few minutes. The free service may be full. Stop with the square button and try later, or change the AI at the top of the chat.',
+    'Nothing has come for a few minutes. The free service may be full. Stop with the square button and try later, or change the AI at the top of the conversation.',
   answerLimit:
     'Your {ai} plan has no usage left for now. Wait for it to renew, or change the AI to go on now.',
   answerLimitOther: 'Your other {ai} account has no usage left.',

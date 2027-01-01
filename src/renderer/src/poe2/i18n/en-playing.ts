@@ -107,7 +107,7 @@ export const enPlaying: Record<keyof typeof ptPlaying, string> = {
   fallenQuestionBuild:
     'My character died. In my build, the app found: {list}. What do I fix first, in the simplest way?',
 
-  playPieces: 'Gear',
+  playPieces: 'Items',
   playMarkSwap: 'swap',
 
   playNumbers: 'Numbers',

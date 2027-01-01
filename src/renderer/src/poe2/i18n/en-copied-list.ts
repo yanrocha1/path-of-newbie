@@ -13,7 +13,7 @@ export const enCopiedList: Record<keyof typeof ptCopiedList, string> = {
   listNone: 'None of these improves what you wear',
   listUnsure: 'There is no way to tell the best yet',
   listUnsureText:
-    'The app does not know what you wear. In the game, point at the piece you have on and press Ctrl+C twice.',
+    'The app does not know what you wear. In the game, point at the item you have on and press Ctrl+C twice.',
   listUnsureReasons: 'The reason for each one is below.',
   listComparing: 'Comparing: {n} of {all}',
   listComparingOne: 'Comparing…',

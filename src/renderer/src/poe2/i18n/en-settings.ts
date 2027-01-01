@@ -206,7 +206,7 @@ export const enSettings: Record<keyof typeof ptSettings, string> = {
   licPictures: 'Where each picture of the game is',
   setPictures: 'Game pictures',
   setPicturesText:
-    "Shows gems and pieces with the game's own art. Each one is downloaded from the official site or the PoE2 Wiki when it shows on the screen, and stays on your PC.",
+    "Shows gems and items with the game's own art. Each one is downloaded from the official site or the PoE2 Wiki when it shows on the screen, and stays on your PC.",
   setPicturesFailed: 'I could not change that now. Try again.',
   findPictures: 'image photo icon art gem support piece unique download internet',
   licFont: 'Typeface used on the screens',

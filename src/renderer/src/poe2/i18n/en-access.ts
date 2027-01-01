@@ -4,7 +4,7 @@ import type { ptAccess } from './pt-access'
 export const enAccess: typeof ptAccess = {
   accessTitle: 'What the AI may do',
   accessButton: 'Permissions: {mode}',
-  accessOnlyHere: 'Only for this chat. New ones start the way you chose in Settings.',
+  accessOnlyHere: 'Only for this conversation. New ones start the way you chose in Settings.',
   freeOnlyTalks:
     'For the AI to work on files and programs of the PC, use Claude, ChatGPT or Gemini.',
   accessAsk: 'Ask for approval',
@@ -19,12 +19,12 @@ export const enAccess: typeof ptAccess = {
   accessFullWhat:
     'The AI can see and change everything you can on this PC, and open programs, without asking.',
   accessFullRisk:
-    'A guide or site pasted in the chat may try to give it orders. Turn it on only if you trust what you will paste.',
+    'A guide or site pasted in the conversation may try to give it orders. Turn it on only if you trust what you will paste.',
   accessFullStays:
     'Logins, passwords and the game account stay closed. But if the AI runs a command or program, the app cannot guarantee it.',
   accessFullYes: 'Turn on Full access',
   accessFreeWhat:
-    'Some free models keep the chat, with what the AI read in your files, and may learn from it.',
+    'Some free models keep the conversation, with what the AI read in your files, and may learn from it.',
   accessCancel: 'Cancel',
   accessWantsRead: 'The AI wants to read a file',
   accessWantsSearch: 'The AI wants to search this folder',
@@ -63,11 +63,11 @@ export const enAccess: typeof ptAccess = {
   accessDidWeb: 'open',
   accessDidOther: 'do',
   accessOutside:
-    'Text from outside entered this chat, and it has Full access. Keep an eye on what the AI does.',
+    'Text from outside entered this conversation, and it has Full access. Keep an eye on what the AI does.',
   accessAskAgain: 'Ask me again',
   accessSeen: 'Got it',
-  accessNewChats: 'New chats start with',
-  accessNewChatsText: 'Each chat can change its own with the shield, beside the message.',
+  accessNewChats: 'New conversations start with',
+  accessNewChatsText: 'Each conversation can change its own with the shield, beside the message.',
   findAccess: 'chats permission approval full access shield',
   accessClosedTitle: 'Always closed',
   accessClosedLabel: 'Logins, passwords and accounts',

@@ -34,6 +34,7 @@ import {
   syncShortcuts,
   whoHasKeys
 } from './own-shortcut'
+import { showOverGame } from './show-over-game'
 import { sendView, tellPlaying } from './tell-windows'
 import { bringBack, followScreens } from './window-place'
 import {
@@ -187,8 +188,7 @@ function openMini(): void {
   rememberPlace(window, (bounds) => saveWindows({ miniBounds: bounds }))
   window.once('ready-to-show', () => {
     if (!isWindowlessLaunch()) {
-      // Inactive: the game keeps the keyboard.
-      window.showInactive()
+      showOverGame(window)
       follows.look()
     }
   })

@@ -1,18 +1,21 @@
 name: Clique na busca
 
-# Experimento do ramo: o primeiro clique na busca por cima do jogo, no Windows de verdade.
+# Só roda quando a peça que abre a busca por cima do jogo muda. Usa um jogo de mentira numa máquina
+# descartável, sem segredos e sem publicar nada: clicar na busca nunca traz a janela principal do app.
 on:
-  push:
-    branches: [claude/ajustes-0161]
+  pull_request:
+    branches: [main]
     paths:
       - .github/workflows/clique-na-busca.yml
       - config/scripts/poe2/windows/clique-na-busca/**
+      - src/main/poe2/windows/show-over-game.ts
+  workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: clique-na-busca-${{ github.ref }}
+  group: clique-na-busca-${{ github.head_ref || github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -35,9 +38,13 @@ jobs:
         run: |
           $jogo = "$env:RUNNER_TEMP\jogo-de-mentira.exe"
           & "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe" /nologo /r:System.Windows.Forms.dll /r:System.Drawing.dll "/out:$jogo" config\scripts\poe2\windows\clique-na-busca\jogo-de-mentira.cs
+          $peca = 'config\scripts\poe2\windows\clique-na-busca\show-over-game.cjs'
+          node node_modules\esbuild\bin\esbuild src\main\poe2\windows\show-over-game.ts --bundle --platform=node --format=cjs "--outfile=$peca"
           $electron = node -p "require('electron')"
-          foreach ($caso in 'nunca','passagem','passagem-visivel','passagem-depois','busca-ativa') {
-            $env:CASO = $caso
-            & $electron config\scripts\poe2\windows\clique-na-busca\sonda.cjs $jogo 2>&1 | Out-String -Stream
+          $erros = 0
+          foreach ($caso in 'sem', 'com') {
+            & $electron config\scripts\poe2\windows\clique-na-busca\prova.cjs $caso $peca $jogo 2>&1 | Out-String -Stream
+            if ($LASTEXITCODE -ne 0) { $erros++ }
             Stop-Process -Name jogo-de-mentira -ErrorAction SilentlyContinue
           }
+          exit $erros

@@ -39,6 +39,8 @@ export function createWholeWindow(outside: {
   readonly tellHidden: (isHidden: boolean) => void
   readonly tell: (window: BrowserWindow) => void
   readonly mayShow: () => boolean
+  /** Inactive, and so that a press in it brings no other window of the app. */
+  readonly show: (window: BrowserWindow) => void
   /** It opened or closed. */
   readonly changed: () => void
 }) {
@@ -113,7 +115,7 @@ export function createWholeWindow(outside: {
       tell()
       if (outside.mayShow()) {
         // Inactive: the keys the person still holds go up in the game. A press in it takes the keyboard.
-        window.showInactive()
+        outside.show(window)
         keyboard.look()
       }
     })

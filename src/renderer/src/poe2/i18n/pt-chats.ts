@@ -20,7 +20,7 @@ export const ptChats = {
   backToCurrent: 'Voltar para a atual',
   goOnHere: 'Continuar por aqui',
   goOnWithSummary: 'Continuar com um resumo',
-  chatShortened: 'A IA resumiu a conversa até aqui',
+  chatShortened: 'A IA resumiu até aqui',
   chatReadEarlier: 'Você está relendo uma conversa antiga.',
   chatReadOther: 'Esta é a conversa de {build}. Para continuar nela, troque para essa build.',
   chatReadSpoilers:

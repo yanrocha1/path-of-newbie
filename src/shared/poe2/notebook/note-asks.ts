@@ -1,28 +1,30 @@
-// Whether a message asks the AI to erase or change what it has noted. In doubt it does not: a wrong yes
-// erases a line the person wrote. Every text here is already in lower case and without marks.
+// Whether a message asks the AI to erase or change what it has noted: a verb that asks, and the memory of
+// the AI, the notes or the notebook as what it is about. Words that only name a memory ask nothing: a wrong
+// yes erases a line the person wrote. Every text here is already in lower case and without marks.
 
 const any = (...words: readonly string[]): string => `(?:${words.join('|')})`
 
 /** Never the memory of the PC. */
 const NOT_HARDWARE =
-  '(?! (?:ram|cache|leaks?|settings|usage|cards?|sticks?|limits?|virtual|interna|livre|cheia|de video|d[aeo]s? (?:pc|jogo|celular|computador|notebook|note|placa|windows|video)))'
-const OLD_NAMES = any(
-  'caderno',
-  'anotac(?:ao|oes)',
-  'suas? notas?',
-  '(?:the|my|your) notebook',
-  'your notes?'
-)
+  '(?! (?:ram|cache|leaks?|settings|usage|cards?|sticks?|limits?|virtual|interna|livre|cheia|de video|d[aeo]s? (?:pc|jogo|celular|computador|notebook|note|placa|windows|video)|of the (?:pc|game|computer|phone)))'
+const OF_THE_PC =
+  /\b(?:ram|pc|[gm]b|leaks?|vazamento|trav(?:a|ou|ando|amento)\w*|crash\w*|lag|fps|process[oe]s?|programas?|programs?|arquivos?|files?|drivers?|windows|computador|computer|celular|placa)\b/
+const NOTES = any('anotac(?:ao|oes)', 'suas? notas?', 'your notes?')
+const BOOK = any('caderno', '(?:the|my|your) notebook')
+const OLD_NAMES = any(NOTES, BOOK)
 const NEW_NAMES = `${any("(?:sua )?memoria d(?:a|e) ia'?", 'sua memoria', "(?:the |your )?ai(?:'s)? memory", 'memory of the ai', 'your memory')}${NOT_HARDWARE}`
-const OWNER =
-  '(?:tod[ao]s? |all (?:of )?)?(?:(?:o|a|os|as|meu|minhas?|suas?|esse|essas?|este|estas?|the|my|this|these|that) )?'
+/** Alone it may be the one of the PC, or the person's: only a plain "erase that from memory" is of the AI. */
+const BARE = `(?<bare>(?:memoria|memory)${NOT_HARDWARE})`
+const WHICH =
+  '(?:(?:ultim[ao]s?|primeir[ao]s?|outr[ao]s?|antig[ao]s?|velh[ao]s?|dois|duas|\\d+|last|first|other|old) )?'
+const OWNER = `(?:tod[ao]s? |all (?:of )?)?(?:(?:o|a|os|as|uma|meu|minhas?|suas?|ess[ae]s?|est[ae]s?|aquel[ae]s?|the|my|this|these|that|those) )?${WHICH}`
 /** The same, where nobody needs to know which name it was. */
 const EITHER_NAME = `${OWNER}(?:${OLD_NAMES}|${NEW_NAMES})\\b`
 const NAME = `${OWNER}(?:(?<old>${OLD_NAMES})|(?<now>${NEW_NAMES}))\\b`
-const FROM = '(?:d(?:o|a|e|os|as|esse|essas?|este|estas?)|from|out of|off) '
-const IN = '(?:n(?:o|a|os|as|esse|essas?|este|estas?)|em|in|on) '
+const OUT = '(?:d(?:o|a|e|os|as|ess[ae]s?|est[ae]s?)|from|out of|off) '
+const IN = '(?:n(?:o|a|os|as|ess[ae]s?|est[ae]s?)|em|in|on) '
 
-const ERASE = any('apag(?:a|ue|ar)', 'delet(?:a|e|ar)', 'erase')
+const ERASE = any('apag(?:a|ue|uem|ar)', 'delet(?:a|e|ar)', 'erase')
 const FORGET = any('esque(?:ce|ca|cer)', 'forget')
 const TAKE = any('tir(?:a|e|ar)', 'remov(?:a|e|er)')
 const CORRECT = any('corri(?:ge|ja|gir)', 'correct')
@@ -30,170 +32,244 @@ const SWAP = any('mud(?:a|e|ar)', 'tro(?:ca|que|car)', 'change')
 const RENEW = any('atualiz(?:a|e|ar)', 'update')
 /** Words the app took no request by before the name changed: they go with the new name only. */
 const EMPTY = any('limp(?:a|e|ar)', 'esvazi(?:a|e|ar)', 'exclu(?:i|a|ir)', 'clear', 'wipe', 'empty')
-const VERB = `(?:(?<erase>${ERASE})|(?<forget>${FORGET})|(?<take>${TAKE})|(?<correct>${CORRECT})|(?<swap>${SWAP})|(?<renew>${RENEW})|(?<empty>${EMPTY}))`
+
+const GREETING = `(?:${any(
+  'entao|agora|mas|ok|okay|oi|ola|opa|beleza|blz|ei|e|tambem|so|ia|assistente|cara|mano|valeu|sim|ja|ai|la',
+  'then|now|but|hi|hey|just|also|and|yes|so|ai|well'
+)} +)*`
+const POLITE = any(
+  '(?:(?:voce|vc|ce) )?(?:pode(?:ria)?|podia|consegue|conseguiria)(?: (?:voce|vc))?(?: me)?',
+  'voce|vc',
+  '(?:can|could|would|will) you|you (?:can|could|may)',
+  '(?:eu )?(?:quero|queria|preciso|gostaria)(?: (?:de|que(?: (?:voce|vc))?))?',
+  "(?:i want|i need|i(?:'d| would) like)(?: you)? to",
+  '(?:da(?:ria)?|tem como|teria como|e possivel|tenta|tente|try to|faz(?: o)? favor de)(?: (?:para|pra)(?: (?:voce|vc))?)?'
+)
+const ASK = new RegExp(
+  `^ *${GREETING}(?<polite>${POLITE} )?(?:(?<erase>${ERASE})|(?<forget>${FORGET})|(?<take>${TAKE})|(?<correct>${CORRECT})|(?<swap>${SWAP})|(?<renew>${RENEW})|(?<empty>${EMPTY}))(?:-[a-z]{1,3})?(?![\\w-])`
+)
 
 const THAT =
-  '(?:(?:tudo )?(?:isso|isto|aquilo)|(?:ess[ae]|est[ae]|aquel[ae]) (?:linha|frase|parte|nota)|(?:all )?(?:that|this|it)(?: (?:line|note|part))?)'
+  '(?:(?:tudo )?(?:isso|isto|aquilo)(?: (?:ai|tudo))?|(?:ess[ae]s?|est[ae]s?|aquel[ae]s?) (?:linhas?|frases?|partes?|notas?)|(?:all )?(?:that|this|it|them)(?: (?:line|note|part))?)'
 const WHAT_IS_NOTED =
-  '(?:tudo |isso |everything |all )?(?:(?:o )?que (?:(?:voce|vc) )?(?:anotou|tem anotado|esta anotado|ta anotado)|(?:what |that )?you noted)\\b'
-
-const GREETING = `(?:${any('entao', 'agora', 'mas', 'ok', 'okay', 'oi', 'ola', 'opa', 'beleza', 'blz', 'por favor', 'pfv?', 'ei', 'e', 'tambem', 'so', 'then', 'now', 'but', 'hi', 'hey', 'just', 'also', 'please', 'pls', 'and')} +)*`
-const POLITE = `(?:(?<polite>${any(
-  'pode(?:ria)?(?: (?:voce|vc))?',
-  'podia',
-  'consegue',
-  '(?<you>(?:voce|vc) (?:pode(?:ria)?|podia|consegue))',
-  '(?:can|could|would|will) you'
-)}|(?:eu )?(?:quero|queria|preciso|gostaria)(?: (?:de|que (?:voce|vc)))?|(?:i want|i need|i(?:'d| would) like)(?: you)? to)(?: (?:por favor|please|me))? )?`
+  '(?:(?:tudo|isso|aquilo|(?:o|a|os|as) (?:coisas?|partes?|linhas?|frases?)|everything|all|the (?:parts?|lines?|things?)) )?(?:(?:o )?que (?:(?:voce|vc) )?(?:(?:tem|tinha|esta|estava|ta|foi) )?(?:anotou|anotad[oa]s?)|(?:what |that )?you noted)\\b'
 
 /** What ends one thought and begins another: the place named after it is of the other. */
-const NOT_THE_SAME = any(
-  'mas|se|porque|pq|quando|ou|sem|como|conforme|segundo|igual|usando|com o que|pel[oa]s?|acordo|com base',
-  'duvidas?|fotos?|prints?|anotad[oa]s?|marcad[oa]s?|escrit[oa]s?|salv[oa]s?',
-  'but|if|because|when|or|without|per|using|based|according|ones?|listed|written|saved',
-  'me|limpo|melhor|best|cache'
-)
-const between = (also: string): string =>
-  `(?<object>(?: (?!(?:${NOT_THE_SAME}${also})\\b)[^\\s,:]+){0,12}?)`
+const NEVER = 'mas|but|duvidas?|fotos?|prints?|proveito|melhor|best|limpo|cache'
+const ANOTHER = `${NEVER}|se|porque|pq|quando|ou|sem|como|conforme|segundo|igual|usando|com o que|pel[oa]s?|acordo|com base|anotad[oa]s?|marcad[oa]s?|escrit[oa]s?|salv[oa]s?|if|because|when|or|without|per|using|based|according|ones?|listed|written|saved|me`
+const between = (without: string): string => `(?<object>(?: (?!(?:${without})\\b)[^\\s,:]+){0,20}?)`
 
-const begun = (rest: string): RegExp => new RegExp(`^ *${GREETING}${POLITE}${VERB}${rest}`)
-/** "Erase the AI memory", "correct the note of the bow". */
-const ITSELF = begun(` ${NAME}`)
-const NOTED = begun(` ${WHAT_IS_NOTED}`)
+const ITSELF = new RegExp(`^ ${NAME}`)
+const MEMORY = new RegExp(`^ (?:(?:the|a) )?${BARE}\\b`)
+const NOTED = new RegExp(`^ ${WHAT_IS_NOTED}`)
 /** "Erase that I hate ice from the notebook", "erase from the notebook that I hate ice". */
-const OUT_OF = begun(`${between('')} ${FROM}${NAME}`)
-const WITHIN = begun(`${between('')} ${IN}${NAME}`)
+const OUT_OF = new RegExp(
+  `^${between(NEVER)} (?:${OUT}${NAME}|(?:da|dessa|from(?: the)?|out of) ${BARE}\\b)`
+)
+const CHANGED_OF = new RegExp(
+  `^${between(ANOTHER)} (?:${OUT}${NAME}|(?:da|dessa|from(?: the)?|out of) ${BARE}\\b)`
+)
+const WITHIN = new RegExp(
+  `^${between(ANOTHER)} (?:${IN}${NAME}|(?:na|nessa|in(?: the)?) ${BARE}\\b)`
+)
 /** "In the AI memory, erase that". */
-const PLACE_FIRST = new RegExp(
-  `^ *${GREETING}${IN}${EITHER_NAME} ?[,:] ?(?:${ERASE}\\b|(?:${TAKE}|${CORRECT}) ${THAT}\\b)`
-)
+const PLACE = new RegExp(`^ *${GREETING}(?:${IN}|${OUT})${EITHER_NAME} ?[,:]? ?`)
 const NO_MORE = new RegExp(
-  `^ *${GREETING}(?:(?:eu )?nao quero (?:mais ${THAT}|${THAT} mais) ${IN}${EITHER_NAME}|i (?:don't|dont|do not) want ${THAT} ${IN}${EITHER_NAME} anymore\\b)`
+  `^ *${GREETING}(?:(?:eu )?nao quero (?:mais${between(ANOTHER)}|${THAT} mais) ${IN}${EITHER_NAME}|(?:eu )?nao quero mais ${OWNER}${NOTES}\\b|i (?:don't|dont|do not) want ${THAT} ${IN}${EITHER_NAME} anymore\\b)`
 )
-const MENTIONED = new RegExp(`\\b${EITHER_NAME}`)
-const ERASE_THAT = new RegExp(`^ *${GREETING}${ERASE} ${THAT} *$`)
+const MENTIONED = new RegExp(`\\b(?:${EITHER_NAME}|${any('anotou', 'anotad[oa]', 'you noted')}\\b)`)
+const NOTED_THAT =
+  /\b(?:anotou (?:que|errado)|anotad[oa] (?:que|errado)|errad[oa]|noted that|wrong)\b/
 
-const STARTS_WITH_THAT = new RegExp(`^ ?(?:${THAT}|tudo|everything)\\b`)
-const THE_LINE = /^ ?(?:que|q|that)\b/
+const ONLY_THAT = new RegExp(`^ ${THAT}$`)
+const STARTS_WITH_THAT = new RegExp(`^ (?:${THAT}|tudo|everything)\\b`)
+const THE_LINE =
+  /^ (?:(?:[ao] )?(?:que|q)|that|(?:a|o|as|the) (?:partes?|linhas?|frases?|notas?|parts?|lines?|notes?))\b/
 /** "Erase from the notebook that...", "erase from the notebook: ..." */
-const SAID_AFTER = /^ ?(?::|(?:que|q|that)\b)/
+const SAID_AFTER = /^ ?(?::|(?:(?:[ao] )?(?:que|q)|that)\b)/
+const INTO_ANOTHER = /^ (?:por|para|pra|to|with)\b/
 const FOR_ANOTHER = /\b(?:por|para|pra|to|with)\b/
-const OF_ANYTHING = /\b(?:coisas?|algo|algum\w*|things?|stuff|some\w*|any\w*|linhas|lines)\b/
-
-/** Someone else does it, or it only tells when it happens. */
-const NOT_ASKED =
-  /^ *(?:(?:e|mas|and|but) )?(?:se|quando|quem|como|por que|porque|sempre que|toda vez|el[ea]s?|o (?:app|jogo|cara)|a ia|meu (?:amigo|irmao)|minha (?:amiga|irma)|if|when|whenever|who|why|how|he|she|it|they|the (?:app|ai|game)|my (?:friend|brother|sister))\b|\b(?:disse(?:ram)?|falou|falaram|diz|said|says|told)\b[^,]*,/
-const TAKEN_BACK =
-  /\b(?:brincadeira|brincando|mentira|nao precisa|deixa (?:quieto|pra la|para la)|esquece isso nao|just kidding|kidding|never ?mind|nvm)\b/
+const AT_END =
+  /^ *(?:,|$)|^ (?:tambem|agora|ja|logo|ai|pra mim|para mim|ta|ok|okay|too|now|for me|e|and)\b/
+/** "Can you erase things from your memory?" asks what it can do. */
+const OF_ANYTHING =
+  /^ (?:(?:umas?|uns) )?(?:coisas?|algo|algum\w*|linhas|things?|stuff|some\w*|any\w*|lines)\b(?! (?:que|sobre|about|that))/
+/** "You can change that in the notebook" only tells how; "does it erase" is no wish. */
 const ONLY_TOLD =
   /^ ?nao *$|^ (?:e|foi|era|seria|is|was|would|does|are) (?:o|a|um|uma|the|what|ruim|bom|bad|good|not|nao)\b|\b(?:se|quando|caso|toda vez|sempre|sozinh[oa]|if|when|whenever|unless|always|every time|by itself)\b/
-const PLEASE_AT_END = /(?:^|[ ,])(?:ta|ok|okay|por favor|pfv?|pode ser|beleza|blz|please|pls) *$/
-const WANTS_A_YES = /(?:^|[ ,])(?:ne|nao e|certo|right|isn't it|does it) *$/
-const MANY =
-  /(?:caderno|notebook|memoria|memory|memoria d[ae] ia|memory of the ai|oes|notes|notas)$/
 
-type Clause = { readonly groups: Record<string, string | undefined>; readonly rest: string }
+/** Someone else does it, or it only tells when it happens. */
+const OF_OTHERS =
+  /^ *(?:(?:e|mas|and|but) )?(?:quem|onde|por que|sempre que|toda vez|who|whenever|why|how|quando|when)\b|\b(?<!\b(?:eu|eu te|i) )(?:disse(?:ram)?|falou|falaram|diz|said|says|told)\b(?: (?:pra|para|to) \w+)? *[,:]/
+const MAYBE =
+  /^ *(?:(?:e|mas|and|but) )?(?:se|como|porque|el[ea]s?|o (?:app|jogo|cara)|a ia|meu (?:amigo|irmao)|minha (?:amiga|irma)|if|because|he|she|it|they|the (?:app|ai|game)|my (?:friend|brother|sister))\b/
+const TAKEN_BACK =
+  /\b(?:brincadeira|brincando|mentira|nao precisa(?: mais)?|deixa (?:quieto|pra la|para la)|kidding|never ?mind|nvm)[\s.!]*$/
+const COURTESY =
+  /\b(?:por favor|por gentileza|faz favor|pfv?|pf|please|pls|(?:se|quando) (?:(?:voce|vc) )?(?:der|puder|possivel|for possivel)|(?:if|when) (?:you can|possible))\b/g
+/** What may come before the verb with no comma. */
+const AND_SO =
+  /(?<=\b(?:e|entao|agora|mais|errad[oa]|tambem|logo|and|then|now|anymore|wrong|so|also)) (?=\w)/g
+/** "I play no more bow erase that from the notebook". */
+const BEFORE_THAT = new RegExp(` (?=(?:${ERASE}|${TAKE}) ${THAT} )`, 'g')
+const NO_MORE_SO = /\b(?:mais|mudei|errad[oa]|anymore|no longer|changed|wrong)\b/
+const FORGET_IT = new RegExp(
+  `^ *${GREETING}(?:${POLITE} )?${FORGET} (?:isso|isto|aquilo|that|this|it)[\\s,.!?]*$`
+)
 
-const found = (pattern: RegExp, text: string): Clause | null => {
-  const match = pattern.exec(text)
-  return match && { groups: match.groups ?? {}, rest: text.slice(match[0].length) }
-}
+type Groups = Record<string, string | undefined>
 
-function isOutOf({ groups, rest }: Clause): boolean {
-  const object = groups.object ?? ''
-  if (groups.erase || groups.empty) {
-    return object !== '' || rest.trim() === '' || SAID_AFTER.test(rest)
-  }
-  if (groups.forget) {
-    return STARTS_WITH_THAT.test(object) || THE_LINE.test(object) || SAID_AFTER.test(rest)
-  }
-  if (groups.take || groups.correct) {
-    return isOneThought(object) && (object !== '' || SAID_AFTER.test(rest))
-  }
-  // "Change the boots of the notebook" is of the boots.
-  return new RegExp(`^ ${THAT}$`).test(object)
-}
+const isPlainMention = ({ bare }: Groups): boolean => bare === undefined
 
-function isWithin({ groups, rest }: Clause): boolean {
-  const object = groups.object ?? ''
-  if (groups.forget || !isOneThought(object)) {
-    return false
+/** Whether these words after the verb make the notes what it is about. */
+function isOfTheNotes(verb: Groups, said: string, isOfPc: boolean): boolean {
+  const ends = (rest: string): boolean =>
+    SAID_AFTER.test(rest) || !ONLY_TOLD.test(rest.split(',')[0]!)
+  const itself = ITSELF.exec(said)
+  if (itself && ends(said.slice(itself[0].length))) {
+    const { old = '', now } = itself.groups ?? {}
+    // "Forget the notebook" is to leave it alone.
+    if (verb.forget) {
+      return /^(?:anotacao|sua nota|your note)$/.test(old)
+    }
+    return !verb.empty || now !== undefined
   }
-  if (groups.take || groups.swap) {
-    return object === ''
-      ? SAID_AFTER.test(rest)
-      : STARTS_WITH_THAT.test(object) || THE_LINE.test(object) || FOR_ANOTHER.test(object)
+  if (verb.erase && !isOfPc) {
+    const memory = MEMORY.exec(said)
+    if (memory && AT_END.test(said.slice(memory[0].length))) {
+      return true
+    }
   }
-  return object !== '' || SAID_AFTER.test(rest)
-}
-
-/** "Take off the boots that are in the notebook, and look there" asks nothing of the notebook. */
-const isOneThought = (object: string): boolean =>
-  !/\b(?:e|and)\b/.test(object) &&
-  !/\b(?:que|q|that|which|what)\b/.test(object.replace(/^ \S+/, ''))
-
-function isAsked({ groups, rest }: Clause, isQuestion: boolean, isAll: boolean): boolean {
-  const isToldAfter = SAID_AFTER.test(rest)
-  if ((groups.empty && !groups.now) || (!isToldAfter && ONLY_TOLD.test(rest))) {
-    return false
+  const noted = NOTED.exec(said)
+  if (noted && !verb.empty && ends(said.slice(noted[0].length))) {
+    return true
   }
-  if (!isQuestion) {
-    // "You can erase that from the notebook." tells how.
-    return !groups.you
-  }
-  if (WANTS_A_YES.test(rest)) {
-    return false
-  }
-  if (groups.polite) {
-    // "Can you erase things from your memory?" asks what it can do.
+  const isErasing = Boolean(verb.erase ?? verb.forget ?? verb.take ?? verb.empty)
+  return [isErasing ? OUT_OF : CHANGED_OF, WITHIN].some((place) => {
+    const match = place.exec(said)
+    if (!match) {
+      return false
+    }
+    const groups = match.groups ?? {}
+    const object = groups.object ?? ''
+    const rest = said.slice(match[0].length)
+    if (!ends(rest) || OF_ANYTHING.test(object) || (verb.empty && !groups.now)) {
+      return false
+    }
+    const isNamed =
+      object === ''
+        ? SAID_AFTER.test(rest) ||
+          AT_END.test(rest) ||
+          INTO_ANOTHER.test(rest) ||
+          (Boolean(verb.swap) && FOR_ANOTHER.test(rest.split(',')[0]!))
+        : STARTS_WITH_THAT.test(object) || THE_LINE.test(object)
+    if (!isPlainMention(groups)) {
+      return !isOfPc && (isNamed || (Boolean(verb.erase) && place === OUT_OF))
+    }
+    if (isNamed) {
+      return !(verb.forget && place === WITHIN)
+    }
+    if (object === '') {
+      return false
+    }
+    if (place === OUT_OF) {
+      return !verb.forget
+    }
+    if (verb.erase) {
+      return true
+    }
+    // "Take off the boots that are in the notebook" asks nothing of the notebook.
+    if (/\b(?:e|and|que|q|that|which|what)\b/.test(object.replace(/^ \S+/, ''))) {
+      return false
+    }
+    if (place === CHANGED_OF) {
+      return Boolean(verb.correct) || INTO_ANOTHER.test(rest)
+    }
     return (
-      !OF_ANYTHING.test(groups.object ?? '') &&
-      !((groups.erase || groups.take || groups.empty) && isAll && rest.trim() === '')
+      Boolean(verb.correct ?? verb.renew) ||
+      FOR_ANOTHER.test(object) ||
+      (Boolean(verb.swap) && INTO_ANOTHER.test(rest))
     )
-  }
-  return PLEASE_AT_END.test(rest) || /^(?: [^,]*)?, *\S|^ (?:e|and) /.test(rest)
+  })
 }
 
-function asksIn(clause: string, isQuestion: boolean): boolean {
-  const itself = found(ITSELF, clause)
-  const name = itself?.groups.old ?? itself?.groups.now ?? ''
-  // "Forget the notebook" is to leave it alone.
-  if (itself && !itself.groups.forget && isAsked(itself, isQuestion, MANY.test(name))) {
-    return true
+/** "You noted it wrong, erase that": the other words say what it is about. */
+function isOfWhatWasSaid(verb: Groups, said: string, message: string): boolean {
+  const what = said.split(',')[0]!.trimEnd()
+  const isThat = what === '' || ONLY_THAT.test(what)
+  if (verb.empty || !MENTIONED.test(message)) {
+    return false
   }
-  const noted = found(NOTED, clause)
-  if (noted && !noted.groups.empty && isAsked(noted, isQuestion, false)) {
-    return true
-  }
-  const out = found(OUT_OF, clause)
-  if (out && isOutOf(out) && isAsked(out, isQuestion, false)) {
-    return true
-  }
-  const within = found(WITHIN, clause)
-  if (within && isWithin(within) && isAsked(within, isQuestion, false)) {
-    return true
-  }
-  return !isQuestion && (PLACE_FIRST.test(clause) || NO_MORE.test(clause))
+  return verb.erase || verb.take || verb.correct || verb.forget
+    ? isThat && !(what === '' && (verb.forget || verb.take))
+    : NOTED_THAT.test(message) && (isThat || INTO_ANOTHER.test(said))
 }
 
 /** A clear request, to the AI, about its memory, the notes or the notebook. */
 export function asksOfTheNotes(plainMessage: string): boolean {
-  const message = plainMessage.replace(/[’‘]/g, "'").replace(/[^\S\n]+/g, ' ')
+  const message = plainMessage
+    .replace(/[’‘]/g, "'")
+    .replace(COURTESY, ' ')
+    .replace(/[^\S\n]+/g, ' ')
+    .replace(/ (?=[,.;!?])/g, '')
   if (TAKEN_BACK.test(message)) {
     return false
   }
+  if (FORGET_IT.test(message)) {
+    return true
+  }
+  const isOfPc = OF_THE_PC.test(message)
   const sentences = message.match(/[^.;!?\n]+(?:[.;!?]+(?!\s|$)[^.;!?\n]+)*[.;!?]*/g) ?? []
-  return sentences.some((sentence, at) => {
-    // Half of something quoted is not theirs.
-    if (NOT_ASKED.test(sentence) || (sentence.match(/["“”«»]/g) ?? []).length % 2 === 1) {
+  return sentences.some((sentence) => {
+    const isSplit = /[,:]/.test(sentence)
+    if (
+      OF_OTHERS.test(sentence) ||
+      (!isSplit && MAYBE.test(sentence)) ||
+      // Half of something quoted is not theirs.
+      (sentence.match(/["“”«»]/g) ?? []).length % 2 === 1
+    ) {
       return false
     }
-    const text = sentence.replace(/[.;!?]+$/, '')
+    const text = sentence.replace(/[.;!?\s]+$/, '')
+    if (NO_MORE.test(text)) {
+      return true
+    }
     const isQuestion = sentence.trimEnd().endsWith('?')
-    const starts = [0, ...[...text.matchAll(/,/g)].map(({ index }) => index + 1)]
-    return (
-      starts.some((start) => asksIn(text.slice(start), isQuestion)) ||
-      (!isQuestion && ERASE_THAT.test(text) && MENTIONED.test(sentences[at - 1] ?? ''))
-    )
+    const starts = [0]
+    for (const { index } of text.matchAll(/[,:(]| - /g)) {
+      starts.push(index + 1)
+    }
+    if (!MAYBE.test(sentence)) {
+      for (const { index } of text.matchAll(AND_SO)) {
+        starts.push(index)
+      }
+      for (const { index } of text.matchAll(BEFORE_THAT)) {
+        if (
+          NO_MORE_SO.test(text.slice(0, index)) &&
+          !/\b(?:nao|que|not|don't|to)$/.test(text.slice(0, index))
+        ) {
+          starts.push(index)
+        }
+      }
+    }
+    return starts.some((start) => {
+      const clause = text.slice(start).replace(/^- /, '')
+      const place = PLACE.exec(clause)
+      const verb = ASK.exec(place ? clause.slice(place[0].length) : clause)
+      if (!verb?.groups) {
+        return false
+      }
+      const said = verb.input.slice(verb[0].length)
+      const { polite, erase, forget, take, correct } = verb.groups
+      // "You erase that." tells, and "you erase that?" asks.
+      if (/^(?:voce|vc) $/.test(polite ?? '') && !isQuestion) {
+        return false
+      }
+      if (place) {
+        const isThat = ONLY_THAT.test(said.split(',')[0]!) || SAID_AFTER.test(said)
+        return Boolean(erase) || ((forget || take || correct) && isThat) || FOR_ANOTHER.test(said)
+      }
+      return isOfTheNotes(verb.groups, said, isOfPc) || isOfWhatWasSaid(verb.groups, said, message)
+    })
   })
 }

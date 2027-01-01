@@ -20,6 +20,27 @@ const opensTheirs = (message: string): boolean => {
 
 const ONLY_TALK = [
   'Ficou na memória aquele mapa. Troco a bota?',
+  'o mapa apaga da memória',
+  'Tira essa dúvida: a memória do jogo muda?',
+  'Tem na memória algum mapa fácil? Troca o anel',
+  'Lembro de memória, tira 20% e dá certo',
+  'Muda a memória do PC',
+  'Apaga a tocha, na memória era assim',
+  'Vou trocar a memória, tira print',
+  'Essa build me traz memória boa. Tira o anel',
+  'Tira da bolsa. Ficou na memória',
+  'in memory of my witch, delete the character',
+  'I remember that, remove the ring',
+  'That stuck in my memory. Change the ring?',
+  'Apaga o personagem, ficou só na memória',
+  'Troca isso na build, olha suas notas',
+  'Você pode ver suas notas e trocar a bota?',
+  'Tira o capacete e confere no caderno',
+  'Update the game, memory leak fixed',
+  'Muda de mapa, esse ficou na memória',
+  'Como você anotou, troca a bota',
+  'Lembra de apagar o filtro',
+  'Vale a pena trocar a memória?',
   'Ficou na memória aquele mapa, troca a bota pra mim',
   'O jogo travou por falta de memória',
   'O jogo travou por falta de memória, mudo alguma coisa no gráfico?',
@@ -88,7 +109,57 @@ const ONLY_TALK = [
   'That fight is burned into my memory, change the gem?',
   'Do you remember the ring? Change the boots now',
   'Remember that boss? I removed the helmet',
-  'Forget the notebook, tell me about maps'
+  'Forget the notebook, tell me about maps',
+  'Ficou na memória aquele mapa. Apaga a luz',
+  'Tira isso da memória RAM',
+  'Apaga isso da memória do PC',
+  'Apaga isso de memória',
+  'Tira isso da memória do jogo',
+  'Delete that from the memory of the game',
+  'O jogo travou, tira isso da memória?',
+  'Tira os programas da memória',
+  'Tira o jogo da memória',
+  'Delete the files from memory',
+  'Limpa a memória',
+  'Limpa a memória do celular',
+  'Clear the memory cache',
+  'Apaga a memória RAM?',
+  'Apaga a memória do jogo',
+  'Minha memória é fraca, esquece isso e troca a bota',
+  'Isso não sai da memória',
+  'Ele apaga isso da memória',
+  'O app apaga isso do caderno?',
+  'Não apaga isso da memória',
+  'Nunca apaga isso do caderno',
+  "Don't delete that from memory",
+  'Does it delete that from memory?',
+  'Você apaga coisas da memória?',
+  'Onde apaga isso do caderno?',
+  'Como apaga isso do caderno?',
+  'Quando fecho, apaga isso do caderno?',
+  'Apaga isso da memória sozinho?',
+  'Esquece isso, troca a bota',
+  'Esquece a bota, me diz de memória',
+  'Esquece de novo a bota?',
+  'Troca a bota de memória',
+  'Me diz de memória o que mudou',
+  'Tira o anel, esquece a memória',
+  'Muda a bota, de memória era 20%',
+  'From memory, remove the ring',
+  'Remove the ring, from memory it was bad',
+  'Remove the memory leak',
+  'Change the memory settings',
+  'Forget the memory, buy a card',
+  'Apaga isso do caderno, brincadeira',
+  'Você pode apagar coisas do caderno?',
+  'A memória da IA apaga isso sozinha?',
+  'Preciso de mais memória, troco o PC?',
+  'Quero trocar a memória',
+  'Preciso trocar a memória',
+  'Anotou? Troca o anel agora',
+  'Você anotou o anel. Troca a bota',
+  'Você anotou o anel. Troca isso por aquilo',
+  'Troca a bota que está no caderno'
 ]
 
 /** As the app called it until 0.16.0. */
@@ -121,6 +192,146 @@ const ASKED_BEFORE = [
   'change bow to spear in your notes'
 ]
 
+/** Plain requests, however they are written. */
+const ASKED_PLAINLY = [
+  'apaga isso da sua memória, não uso mais arco',
+  'esquece isso da memória',
+  'esqueça que eu uso arco da sua memória',
+  'apaga o que está anotado sobre arco',
+  'apaga a nota sobre arco das anotações',
+  'apaga tudo do caderno',
+  'apaga tudo da memória',
+  'deleta tudo que você anotou',
+  'remove a anotação sobre gelo',
+  'tira essa anotação',
+  'muda a anotação do arco para lança',
+  'atualiza o caderno, mudei para lança',
+  'troca no caderno arco por lança',
+  'corrige suas anotações, não odeio gelo',
+  'erase everything in the notebook',
+  'delete your note about bow',
+  'remove bow from your notes',
+  'change your note about bow to spear',
+  'wipe your memory',
+  'oi pode tirar do caderno que gosto de gelo?',
+  'você consegue apagar isso do caderno?',
+  'quero apagar isso da memória',
+  'quero apagar uma anotação',
+  'preciso que você apague uma linha do caderno',
+  'could you forget that please',
+  'Apaga isso da memória!!!',
+  "delete this from memory, I don't play bow anymore",
+  'dá para apagar isso da memória?',
+  'por que você anotou isso? apaga isso do caderno',
+  'você anotou errado: apaga isso do caderno',
+  'apaga da sua memória que eu odeio gelo, mudei de ideia',
+  'Apaga isso do caderno?',
+  'Apaga isso da memória',
+  'Apaga isso da memória?',
+  'Tira isso da memória',
+  'Esquece isso',
+  'Esquece isso, por favor',
+  'Esqueça isso.',
+  'Forget that',
+  'Forget it',
+  'pode apagar da sua memória',
+  'pode apagar da memória',
+  'pode apagar isso da memória?',
+  'Pode esquecer isso',
+  'Delete that from memory',
+  'Erase that from memory please',
+  'Remove that from memory',
+  'can you delete that from memory?',
+  'Forget that from memory',
+  'tira isso do caderno?',
+  'apaga isso do caderno, né?',
+  'apaga isso do caderno, certo?',
+  'corrige isso no caderno?',
+  'Você pode apagar isso do caderno',
+  'Você pode apagar a memória da IA?',
+  'pode apagar minhas anotações?',
+  'Você apaga isso do caderno?',
+  'vc apaga isso do caderno pra mim?',
+  'dá pra apagar isso do caderno?',
+  'tem como tirar isso das anotações?',
+  'tenta tirar isso da sua memória',
+  'quero que apague isso do caderno',
+  'se puder, apaga isso do caderno',
+  'apaga isso do caderno se der',
+  'quando puder apaga isso do caderno',
+  'tá errado, apaga isso do caderno',
+  'isso está errado apaga isso do caderno',
+  'não jogo mais de arco, apaga isso do caderno',
+  'não jogo mais de arco apaga isso do caderno',
+  'mudei de arma e atualiza no caderno',
+  'Mudei de arma, atualiza no caderno',
+  'isso é mentira, apaga do caderno',
+  'era brincadeira, apaga isso do caderno',
+  'não precisa mais lembrar disso, apaga do caderno',
+  'como eu mudei de build, apaga isso do caderno',
+  'porque mudei de ideia, apaga isso do caderno',
+  'se você anotou que odeio gelo, apaga isso do caderno',
+  'ela tá errada, apaga isso do caderno',
+  "It's wrong, erase that from your notes",
+  'você disse que uso arco, apaga isso do caderno',
+  'como eu disse, apaga isso do caderno',
+  'como eu te disse, apaga isso do caderno',
+  'tira a parte que fala de gelo do caderno',
+  'corrige a parte que fala de gelo no caderno',
+  'tira gelo e fogo do caderno',
+  'apaga gelo e fogo do caderno',
+  'apaga que jogo sem mana do caderno',
+  'apaga a última anotação',
+  'apaga aquela anotação',
+  'apaga as duas anotações',
+  'apaga as coisas do caderno',
+  'apaga as coisas que você anotou',
+  'apaga tudo que você tinha anotado',
+  'esquece a anotação do gelo',
+  'não quero mais essa anotação',
+  'não quero mais gelo no caderno',
+  'não quero mais que isso fique no caderno',
+  'No caderno troca gelo por fogo',
+  'No caderno, troca gelo por fogo',
+  'do caderno tira isso',
+  'muda a arma do caderno para arco',
+  'muda a arma no caderno para arco',
+  'você anotou errado, apaga isso',
+  'você anotou errado, apaga',
+  'você anotou que uso arco, muda para lança',
+  'Você anotou que odeio gelo. Apaga isso',
+  'O caderno está errado. Corrige isso',
+  'Apaga isso. Está errado no caderno',
+  'you noted it wrong, delete that',
+  'IA, apaga isso do caderno',
+  'ia apaga isso do caderno',
+  'me faz um favor, apaga isso do caderno',
+  'apagar isso do caderno',
+  'apaga isso do meu caderno',
+  'apaga isso daí do caderno',
+  'apague-o do caderno',
+  'Apaga a memória',
+  'limpa sua memória',
+  'Erase the memory',
+  'you can delete that from your notes',
+  'you can forget that now, remove it from your notes',
+  'I changed my build, update your notes',
+  'please update your notes: I play bow',
+  'Pedido: apaga isso do caderno',
+  'apaga do caderno',
+  'tira do caderno',
+  'apaga essas linhas do caderno',
+  'corrige no caderno, agora uso lança',
+  'muda isso na memória',
+  'corrige isso na memória: uso lança',
+  'exclui isso da sua memória',
+  'pode apagar o que você anotou sobre mim',
+  'apaga por favor isso do caderno',
+  'apaga da memória que uso arco',
+  'apaga que uso arco da memória',
+  'apaga o arco da memória'
+]
+
 /** As it is called now. */
 const ASKED_NOW = [
   'apaga isso da memória da IA',
@@ -151,11 +362,11 @@ it.each(ONLY_TALK)('takes no wish to erase from: %s', (message) => {
   expect(opensTheirs(message)).toBe(false)
 })
 
-it.each([...ASKED_BEFORE, ...ASKED_NOW])('does as asked with: %s', (message) => {
+it.each([...ASKED_BEFORE, ...ASKED_PLAINLY, ...ASKED_NOW])('does as asked with: %s', (message) => {
   expect(opensTheirs(message)).toBe(true)
 })
 
-// The rule of 0.16.0, whole. It may only have grown by the new name.
+// The rule of 0.16.0, whole. It may only have grown by the new name, and by a plain wish of the memory.
 const WAS_CHANGE =
   /\b(?:corrig\w+|corrij\w+|mud[aeo]\w*|troc\w+|troque\w*|atualiz\w+|apag\w+|tir[aeo]\w*|remov\w+|esquec\w+|correct\w*|chang\w+|updat\w+|eras\w+|delet\w+|forget)\b/
 const WAS_NO_LONGER =
@@ -168,6 +379,8 @@ const plain = (text: string): string => text.normalize('NFD').replace(/\p{M}/gu,
 it('opens nothing 0.16.0 kept closed, but by the new name', () => {
   const verbs =
     'apaga apague apagar deleta delete deletar erase esquece esqueça esquecer forget corrige corrija corrigir tira tire tirar remove remova remover correct muda mude mudar troca troque trocar change atualiza atualize atualizar update limpa limpe limpar esvazia exclui exclua excluir clear wipe empty'
+  const isOfMemory =
+    /(?:apag|delet|erase|esque|forget|tir|remov|corri|correct|mud|troc|troque|change|atualiz|update|limp|esvazi|exclu|clear|wipe|empty)\S* .*\b(?:d?a|na|from|in) memor(?:ia|y)\b|^(?:\S+ )*(?:apag|delet|erase)\S*(?: a)? memor(?:ia|y)\b/
   const before = ['', 'pode ', 'quero ', 'can you ', 'oi, ', 'não ', 'ela ']
   const objects = [
     '',
@@ -195,7 +408,12 @@ it('opens nothing 0.16.0 kept closed, but by the new name', () => {
             }
             asked += 1
             const was = WAS_NOTEBOOK.test(own) && (WAS_CHANGE.test(own) || WAS_NO_LONGER.test(own))
-            if (!was && !NEW_NAME.test(own) && !own.includes('memory of the ai')) {
+            if (
+              !was &&
+              !NEW_NAME.test(own) &&
+              !own.includes('memory of the ai') &&
+              !(isOfMemory.test(own) && !own.includes(' ram'))
+            ) {
               wider.push(message)
             }
           }

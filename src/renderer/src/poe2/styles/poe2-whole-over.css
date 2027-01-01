@@ -338,3 +338,14 @@ html[data-view='whole'] :is(body, #root) {
     flex-basis: 13.2em;
   }
 }
+/* Lower still, as with the letters of Windows at 130% in a small notebook: the lines and the ads share what
+   is left, each with its own scroll, and the button stays. */
+@container whole-over (max-height: 540px) {
+  .poe2 .whole-item[data-form='column'] section:first-child > ul,
+  .poe2 .whole-item[data-form='column'] .search-by-lines > .po-moment,
+  .poe2 .whole-item[data-form='column'] .ads-for-sale > ol:is(*, :has(> :nth-child(5))) {
+    flex: 1 1 0;
+    min-height: 0;
+    overflow-y: auto;
+  }
+}

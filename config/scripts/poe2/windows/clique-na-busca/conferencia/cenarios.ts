@@ -15,7 +15,21 @@ const own = askOwnActive()
 const tell = (when: string) => console.log(`  ativa no app ${when}: ${names[String(own?.active())] ?? own?.active()}; na frente: ${names[String(own?.front())] ?? own?.front()}`)
 const show = (w: BrowserWindow) => {
   tell('antes de mostrar')
-  if (how === 'com') {
+  if (how === 'passos') {
+    const { load } = require('koffi')
+    const u = load('user32.dll'), k = load('kernel32.dll')
+    const create = u.func('intptr_t __stdcall CreateWindowExW(uint32_t more, str16 kind, str16 title, uint32_t style, int x, int y, int width, int height, intptr_t owner, intptr_t menu, intptr_t program, intptr_t given)')
+    const activate = u.func('intptr_t __stdcall SetActiveWindow(intptr_t window)'), destroy = u.func('bool __stdcall DestroyWindow(intptr_t window)')
+    const error = k.func('uint32_t __stdcall GetLastError()')
+    const passing = create(0x80, 'STATIC', '', 0x80000000, -32000, -32000, 1, 1, 0, 0, 0, 0)
+    names[String(passing)] = 'passageira'
+    console.log('  criou:', passing, 'erro', error())
+    console.log('  SetActiveWindow deu:', activate(passing), 'erro', error())
+    tell('depois de ativar a passageira')
+    console.log('  destruiu:', destroy(passing))
+    tell('depois de destruir a passageira')
+    w.showInactive()
+  } else if (how === 'com') {
     showOverGame(w)
   } else {
     w.showInactive()

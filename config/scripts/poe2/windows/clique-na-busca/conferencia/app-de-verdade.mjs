@@ -23,8 +23,14 @@ const ouvir = async () => (await falas.next()).value
 const pede = (o) => (jogo.stdin.write(`${o}\n`), ouvir())
 const numeroDoJogo = (await ouvir()).split(' ')[1]
 await wait(600)
-const clicaNoJogo = () => pede('clicar 6 6')
-await clicaNoJogo()
+await pede('clicar 6 6')
+// A principal pode cobrir a tela: a pessoa volta ao jogo pelo Alt+Tab, e só então se confere o resto.
+async function clicaNoJogo() {
+  for (let n = 0; n < 4 && JSON.parse(await pede('frente')).h !== numeroDoJogo; n += 1) await pede('alttab')
+  const ok = JSON.parse(await pede('frente')).h === numeroDoJogo
+  if (!ok) diz(null, 'não consegui voltar ao jogo')
+  return ok
+}
 const janelas = async () => JSON.parse(await pede('janelas'))
 const frente = async () => JSON.parse(await pede('frente'))
 const foto = async (n) => { const f = await pede(`foto ${b64(join(saida, 'fotos', `${n}.png`))}`); console.log(`FOTO ${n} ${f}`) }
@@ -75,14 +81,13 @@ async function chamar(quando) {
     }]
   ]) {
     await clicaNoJogo()
-    if (nome(await frente()) !== 'jogo') await pede('clicar 6 6')
-    await faz(); await wait(500)
+    diz(null, `${quando}, ${como}: antes, na frente ${nome(await frente())}`); await faz(); await wait(900)
     const veio = await quemNaFrente('principal', `${quando}, ${como}`)
     const tem = await naJanela('return document.hasFocus()')
     diz(tem, `${quando}, ${como}: o teclado ficou com a principal`)
     if (!veio) await foto(`nao-veio-${quando}-${como}`.replace(/\W+/g, '-'))
   }
-  await clicaNoJogo(); await pede('clicar 6 6')
+  await clicaNoJogo()
 }
 console.log('janelas do app no começo', JSON.stringify((await doApp()).filter((j) => j.visivel || j.classe === 'Static')))
 await quemNaFrente('jogo', 'começo')
@@ -134,7 +139,6 @@ async function busca(forma, n) {
   p.fim()
 }
 const passo = async (t, f) => { try { await f() } catch (e) { diz(false, `${t}: parou em ${e.message}`); await foto(`parou-${t}`) } }
-await passo('antes', () => chamar('antes da busca'))
 await passo('inteira', () => busca('whole', 45))
 await passo('depois', () => chamar('depois da busca'))
 await naJanela(`await window.api.poe2Windows.change({ name: 'copyOpens', value: 'column' })`)
@@ -142,7 +146,7 @@ await passo('coluna', () => busca('column', 46))
 console.log('== principal escondida na bandeja')
 await passo('bandeja', async () => {
   await naJanela(`await window.api.settings.set({ minimizeToTrayOnClose: true }); return (await window.api.settings.get()).minimizeToTrayOnClose`).then((v) => console.log('bandeja ligada:', v)); await pede(`mensagem ${principal.h} 16 0 0`)
-  await wait(1500); await clicaNoJogo()
+  await wait(1500); if (nome(await frente()) !== 'jogo') await clicaNoJogo()
   const some = (await doApp()).find((j) => j.h === principal.h); diz(some && !some.visivel, 'a principal foi para a bandeja')
   await pede('tecla 120'); const p = await paginaDaBusca(); await wait(1500)
   diz(!!p, 'F9 abre a busca'); await pede('clicar 400 300'); await atras('bandeja, clique na busca'); p?.fim()

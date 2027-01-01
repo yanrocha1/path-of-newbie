@@ -59,6 +59,14 @@ function Inside({ of, texts, act }: { of: Whole; texts: Poe2Texts; act: Act }): 
   )
 }
 
+/** Whole in the page whatever its size turns out to be: the button and the cross are at its edges. */
+const inView = (x: number, { y, width, height }: Whole['at']): React.CSSProperties => ({
+  left: `max(0px, min(${x}px, 100% - ${width}px))`,
+  top: `max(0px, min(${y}px, 100% - ${height}px))`,
+  width: `min(${width}px, 100%)`,
+  height: `min(${height}px, 100%)`
+})
+
 /** The column follows the mouse at once, and main says where it stays. */
 function usePush(
   { at, form }: Whole,
@@ -126,7 +134,7 @@ export function WholeItem(props: { whole: Whole; texts: Poe2Texts; act: Act }): 
       className="copied-item whole-item"
       data-form={form}
       aria-label={t('wholeTitle')}
-      style={{ left: x, top: at.y, width: at.width, height: at.height }}
+      style={inView(x, at)}
     >
       <Engraving />
       <header {...header}>

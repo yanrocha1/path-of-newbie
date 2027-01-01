@@ -87,22 +87,31 @@ const LEAST_HEIGHT = 640
 const MARGIN = 8
 
 /** At the other side of the item, and out of the life, the mana, the map and the effects while there is
- *  room. */
-export function placeWhole(cursor: { readonly x: number; readonly y: number }, game: Rect): Rect {
+ *  room. `seen` is the part of the game the window got: Windows keeps it off the taskbar. */
+export function placeWhole(
+  cursor: { readonly x: number; readonly y: number },
+  game: Rect,
+  seen: Rect = game
+): Rect {
   const unit = game.height / GAME.height
   const isLeft = cursor.x >= game.x + game.width / 2
   const foot = game.y + game.height - GAME.orbs * unit
   const rooms = [
     { top: game.y + (isLeft ? GAME.effects : GAME.map) * unit, bottom: foot },
     { top: game.y + GAME.effects * unit, bottom: foot },
-    { top: game.y + MARGIN, bottom: game.y + game.height - MARGIN }
-  ]
+    { top: seen.y, bottom: seen.y + seen.height }
+  ].map((room) => ({
+    top: Math.max(room.top, seen.y + MARGIN),
+    bottom: Math.min(room.bottom, seen.y + seen.height - MARGIN)
+  }))
   const { top, bottom } = rooms.find((room) => room.bottom - room.top >= LEAST_HEIGHT) ?? rooms[2]!
   const wanted = Math.min(SIZE.width, Math.max(SIZE.least, SIZE.width * unit))
-  const width = Math.min(wanted, game.width - 2 * MARGIN)
+  const width = Math.min(wanted, seen.width - 2 * MARGIN)
   const side = Math.min(GAME.side * unit, (game.width - width) / 2)
+  const x = isLeft ? game.x + side : game.x + game.width - side - width
+  const most = seen.x + seen.width - MARGIN - width
   return {
-    x: Math.round(isLeft ? game.x + side : game.x + game.width - side - width),
+    x: Math.round(Math.min(Math.max(x, seen.x + MARGIN), most)),
     y: Math.round(top),
     width: Math.floor(width),
     height: Math.floor(Math.min(SIZE.height, bottom - top))
@@ -116,20 +125,21 @@ const COLUMN = { width: 410, least: 380, most: 440, narrowest: 320 }
 /** Pushed back this close to its first place, it goes to it. */
 const NEAR_HOME = 16
 
-/** From the top to the foot of the game, against the bag and, while there is room, clear of the stash. */
-export function placeColumn(game: Rect, aside = 0): Rect {
+/** From the top to the foot of what is seen of the game, against the bag and, while there is room, clear of
+ *  the stash: these are where the whole game puts them. */
+export function placeColumn(game: Rect, aside = 0, seen: Rect = game): Rect {
   const unit = game.height / GAME.height
   const between = game.width - 2 * SIDE_PANEL * unit
   const wanted = Math.min(COLUMN.most, Math.max(COLUMN.least, COLUMN.width * unit))
   const width = Math.floor(
-    Math.min(wanted, Math.max(COLUMN.narrowest, between), game.width - 2 * MARGIN)
+    Math.min(wanted, Math.max(COLUMN.narrowest, between), seen.width - 2 * MARGIN)
   )
   const home = game.x + game.width - SIDE_PANEL * unit - width
   const x = Math.min(
-    Math.max(home + aside * game.height, game.x),
-    Math.max(game.x, game.x + game.width - width)
+    Math.max(home + aside * game.height, seen.x),
+    Math.max(seen.x, seen.x + seen.width - width)
   )
-  return { x: Math.floor(x), y: game.y, width, height: game.height }
+  return { x: Math.floor(x), y: seen.y, width, height: seen.height }
 }
 
 /** What to keep so that the column is at this place again, also in a game of another size. */

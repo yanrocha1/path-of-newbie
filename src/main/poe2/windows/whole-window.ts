@@ -47,7 +47,8 @@ export function createWholeWindow(outside: {
     /** The same while it is open, whatever is chosen meanwhile. */
     readonly form: SearchForm
     readonly area: WindowRect
-    at: WindowRect
+    /** The pointer as it opened: it says on which side the item is. */
+    readonly cursor: { readonly x: number; readonly y: number }
     readonly giveBack: () => void
     readonly end: () => void
   } | null = null
@@ -74,6 +75,19 @@ export function createWholeWindow(outside: {
     outside.changed()
   }
 
+  /** In the window as it is, which Windows may have made smaller than the game, to leave the taskbar. */
+  function at(): WindowRect | null {
+    if (!now || now.window.isDestroyed()) {
+      return null
+    }
+    const { window, form, area, cursor } = now
+    const seen = window.getContentBounds()
+    return within(
+      form === 'column' ? placeColumn(area, outside.aside(), seen) : placeWhole(cursor, area, seen),
+      seen
+    )
+  }
+
   function tell(): void {
     if (now && isReady) {
       outside.tell(now.window)
@@ -83,8 +97,6 @@ export function createWholeWindow(outside: {
   function put(game: FoundGame): void {
     const area = outside.areaOf(game.place)
     const form = outside.form()
-    const at =
-      form === 'column' ? placeColumn(area, outside.aside()) : placeWhole(outside.cursor(), area)
     const window = outside.open(area)
     const keyboard = outside.followKeyboard(window)
     const letEscape = outside.holdEscape(close)
@@ -98,7 +110,7 @@ export function createWholeWindow(outside: {
       window,
       form,
       area,
-      at: within(at, area),
+      cursor: outside.cursor(),
       giveBack: keyboard.giveBack,
       end: () => {
         stopLooking()
@@ -125,6 +137,10 @@ export function createWholeWindow(outside: {
     window.webContents.on('render-process-gone', lost)
     window.webContents.on('unresponsive', lost)
     window.on('closed', lost)
+    // The taskbar came, or it left.
+    for (const change of ['resize', 'move'] as const) {
+      window.on(change as 'resize', () => now?.window === window && tell())
+    }
     outside.changed()
   }
 
@@ -155,10 +171,10 @@ export function createWholeWindow(outside: {
     if (now?.form !== 'column') {
       return
     }
-    const { area } = now
-    const aside = asideOf(x + area.x, area)
-    now.at = within(placeColumn(area, aside), area)
-    outside.keepAside(asideOf(now.at.x + area.x, area))
+    const { area, window } = now
+    const seen = window.getContentBounds()
+    const aside = asideOf(x + seen.x, area)
+    outside.keepAside(asideOf(placeColumn(area, aside, seen).x, area))
     tell()
   }
 
@@ -169,7 +185,7 @@ export function createWholeWindow(outside: {
     push,
     form: (): SearchForm | null => now?.form ?? null,
     isOpen: (): boolean => now !== null,
-    at: (): WindowRect | null => now?.at ?? null,
+    at,
     isPage: (page: WebContents): boolean => now?.window.webContents === page
   }
 }

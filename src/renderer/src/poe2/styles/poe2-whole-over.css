@@ -7,6 +7,8 @@ html[data-view='whole'] :is(body, #root) {
   position: relative;
   height: 100%;
   overflow: hidden;
+  /* As high as the game. */
+  container: whole-over / size;
   /* Darker, so that the person sees that the presses are not of the game now. */
   background: color-mix(in srgb, var(--poe2-background) 40%, transparent);
 }
@@ -251,4 +253,83 @@ html[data-view='whole'] :is(body, #root) {
 }
 .poe2 .whole-item[data-form='column'] .ad-asks > * {
   flex: 1 0 100%;
+}
+/* With a low game, as in a notebook, what is around the lines gives its room to them. No letter is smaller. */
+@container whole-over (max-height: 820px) {
+  .poe2 .whole-item > header {
+    padding-block: var(--poe2-space-1);
+  }
+  .poe2 .whole-item > header > .copied-image {
+    width: calc(var(--poe2-unit) * 3.2);
+    height: calc(var(--poe2-unit) * 3.2);
+  }
+  .poe2 .whole-item > .whole-value {
+    padding-bottom: var(--poe2-space-1);
+  }
+  .poe2 .whole-item .copied-adjust-foot {
+    padding: var(--poe2-space-1) 0;
+  }
+  .poe2 .whole-item .copied-adjust-foot button {
+    min-height: 32px;
+  }
+  .poe2 .whole-item[data-form='whole'] .search-by-lines header {
+    padding-top: var(--poe2-space-1);
+  }
+  /* The heads of the two numbers are beside the title. */
+  .poe2 .whole-item[data-form='whole'] section:first-child > header {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+  }
+  .poe2 .whole-item[data-form='whole'] section:first-child > header > .po-choice {
+    grid-row: 2;
+    grid-column: 1 / -1;
+    margin: var(--poe2-space-1) 0;
+  }
+  .poe2 .whole-item[data-form='whole'] section:first-child > header > .search-by-lines-heads {
+    margin: 0;
+  }
+  .poe2 .whole-item .search-by-lines .po-choice label {
+    min-height: 28px;
+  }
+  .poe2 .whole-item[data-form='whole'] section:first-child li {
+    padding: 0;
+  }
+  .poe2 .whole-item[data-form='whole'] section:first-child li > label {
+    min-height: 34px;
+    padding: var(--poe2-space-0) 0;
+  }
+  .poe2 .whole-item[data-form='whole'] section:first-child :is(.po-field-box, .po-field-box input) {
+    min-height: 0;
+    height: 28px;
+  }
+  .poe2 .whole-item[data-form='column'] .ads-for-sale > header {
+    padding: 0 0 var(--poe2-space-0);
+  }
+  .poe2 .whole-item[data-form='column'] .ads-for-sale > header > button {
+    min-height: 30px;
+  }
+  .poe2 .whole-item[data-form='column'] section:first-child > header {
+    padding: var(--poe2-space-0) 0;
+  }
+  .poe2 .whole-item[data-form='column'] .search-by-lines .po-choice label {
+    min-height: 28px;
+  }
+  .poe2 .whole-item[data-form='column'] .copied-adjust-foot {
+    padding: var(--poe2-space-0) 0;
+  }
+  .poe2 .whole-item[data-form='column'] section:first-child li > label {
+    min-height: 29px;
+  }
+  .poe2
+    .whole-item[data-form='column']
+    section:first-child
+    li
+    > :is(.po-icon-button, .po-field .po-field-box, .po-field .po-field-box input) {
+    height: 28px;
+  }
+  /* Four ads, and nothing of the fifth. */
+  .poe2 .whole-item[data-form='column'] .ads-for-sale > ol:has(> :nth-child(5)) {
+    flex-basis: 13.2em;
+  }
 }

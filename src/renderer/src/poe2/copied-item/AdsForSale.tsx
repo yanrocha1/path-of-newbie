@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import type { ForSale } from '../../../../shared/poe2/copied-item'
 import type { AdjustedAd, AdjustedWorth, AdjustLine } from '../../../../shared/poe2/trade'
-import type { Poe2Texts } from '../i18n/texts'
+import type { Poe2Texts, TextKey } from '../i18n/texts'
 import { useEachMinute } from '../last-values/use-each-minute'
 import { sayAge } from '../last-values/value-age'
 import { sayCurrency, sayWorth } from '../prices/price-words'
@@ -169,6 +169,8 @@ export function AdsForSale(props: {
   found: ForSale & { readonly worth?: AdjustedWorth }
   /** The value above is of the price file, and not of this search. */
   isValueOfFile?: boolean
+  /** Why none of them asks about the value above. */
+  whyNone?: TextKey | null
   /** Of the item, with its own numbers. */
   lines: readonly AdjustLine[]
   texts: Poe2Texts
@@ -178,7 +180,7 @@ export function AdsForSale(props: {
   compact: boolean
   onOpenSite: () => void
 }): React.JSX.Element {
-  const { found, isValueOfFile = false, lines, texts, isPast, compact, onOpenSite } = props
+  const { found, isValueOfFile = false, whyNone, lines, texts, isPast, compact, onOpenSite } = props
   const { t, n } = texts
   useEachMinute()
   const [open, setOpen] = useState<string | null>(null)
@@ -194,11 +196,16 @@ export function AdsForSale(props: {
           <p>
             {[
               worth ? sayAsked(worth, texts) : t(isValueOfFile ? 'adsOfSite' : 'adsOfValue'),
-              total > ads.length && ads.length > 0 && t('adsCheapest', { n: n(ads.length) })
+              total > ads.length &&
+                ads.length > 0 &&
+                // Said already.
+                whyNone !== 'adsValueAbove' &&
+                t('adsCheapest', { n: n(ads.length) })
             ]
               .filter(Boolean)
               .join(' ')}
           </p>
+          {whyNone ? <p>{t(whyNone, { n: n(ads.length) })}</p> : null}
           {total === 0 && first ? (
             <p>{t('adsTryWithout', { name: nameOfLine(first, texts) })}</p>
           ) : null}

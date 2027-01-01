@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { useState } from 'react'
-import { afterEach, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { AdjustedFound, CopiedItemCard } from '../../../../shared/poe2/copied-item'
 import type { AdjustedAd, AdjustLine } from '../../../../shared/poe2/trade'
 import { textsIn } from '../i18n/texts'
@@ -273,6 +273,98 @@ it('says that they are the cheapest in the narrow window too', () => {
   })
   open(undefined, undefined, { forSale }, true)
   expect(screen.getByText('Da busca do valor. Os 2 mais baratos:')).toBeDefined()
+})
+
+describe('when none of the ads asks about the value', () => {
+  const ads = (...all: readonly (readonly [number, string])[]): AdjustedFound['ads'] =>
+    all.map(([amount, currency]) => ({
+      amount,
+      currency,
+      listedAt: null,
+      itemLevel: null,
+      has: {},
+      isWhole: false,
+      more: []
+    }))
+  const worth = {
+    ...range(false),
+    is: 'range',
+    low: 4,
+    high: 5,
+    currency: 'divine',
+    also: [{ low: 800, high: 1000, currency: 'exalted' }]
+  } as Extract<CopiedItemCard['worth'], { is: 'range' }>
+  const why = /^O valor (é|fica)/
+
+  it.each([
+    [
+      'O valor é mais alto que os 2 mais baratos.',
+      31,
+      [
+        [2, 'divine'],
+        [600, 'exalted']
+      ]
+    ],
+    [
+      'O valor é mais alto do que pedem nestes.',
+      2,
+      [
+        [2, 'divine'],
+        [600, 'exalted']
+      ]
+    ],
+    [
+      'O valor é mais baixo: já houve parecidos por menos.',
+      31,
+      [
+        [6, 'divine'],
+        [1400, 'exalted']
+      ]
+    ],
+    [
+      'O valor fica entre estes preços.',
+      31,
+      [
+        [3, 'divine'],
+        [9, 'divine']
+      ]
+    ]
+  ] as const)('says %s', (said, total, asks) => {
+    open(undefined, undefined, { worth, forSale: { chose: [], total, ads: ads(...asks) } })
+    expect(screen.getByText(why).textContent).toBe(said)
+  })
+
+  it.each([
+    [
+      'one asks for it, in any coin',
+      [
+        [2, 'divine'],
+        [900, 'exalted']
+      ]
+    ],
+    [
+      'one is as near as the number on the screen',
+      [
+        [2, 'divine'],
+        [3.9, 'divine']
+      ]
+    ],
+    [
+      'one is in a coin the app cannot compare',
+      [
+        [2, 'divine'],
+        [3, 'mirror']
+      ]
+    ]
+  ] as const)('says nothing when %s', (_, asks) => {
+    open(undefined, undefined, { worth, forSale: { chose: [], total: 31, ads: ads(...asks) } })
+    expect(screen.queryByText(why)).toBeNull()
+  })
+
+  it('says nothing of the search of the person, which is not of the value', () => {
+    open({ found: found({ ads: ads([2, 'divine']) }) }, undefined, { worth })
+    expect(screen.queryByText(why)).toBeNull()
+  })
 })
 
 it('does not call the search that of the value when the value is of the price file', () => {

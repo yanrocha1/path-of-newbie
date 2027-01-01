@@ -13,6 +13,7 @@ import { textsIn } from '../i18n/texts'
 import { Full, pause } from '../playing/pretend-app.fixture-data'
 import {
   ads,
+  asked,
   choseOf,
   FOUND,
   KEYS,
@@ -209,6 +210,16 @@ export const foundLess = scene({
 })
 /** What it came from is not known any more. */
 export const lost = scene({ forSale: null })
+
+/** None of these asks for the value: it counts others too. */
+const ABOVE: Partial<CopiedItemCard> = {
+  worth: { ...asked(29, 31), trust: 'medium', why: 'few-alike' },
+  forSale: FOUND
+}
+export const above = scene(ABOVE)
+export const aboveEnglish = scene(ABOVE, { language: 'en' })
+export const columnAbove = scene(ABOVE, column)
+export const columnAboveEnglish = scene(ABOVE, { ...column, language: 'en' })
 
 /** The value above is the average of the name, and the list is of the search. */
 const OF_NAME: Partial<CopiedItemCard> = {

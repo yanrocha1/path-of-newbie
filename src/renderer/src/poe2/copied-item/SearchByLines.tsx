@@ -9,6 +9,7 @@ import { Field } from '../system/Field'
 import { Moment } from '../system/Rows'
 import { AdsForSale } from './AdsForSale'
 import { aboutLine, nameOfLine } from './adjust-words'
+import { whyNoneAtValue } from './ads-beside-value'
 import {
   choiceOf,
   nowOf,
@@ -162,6 +163,8 @@ export function SearchByLines(props: {
   const mine = card.adjusted?.found
   const now = card.adjusted?.now ?? (isOver && !mine ? nowOf(card) : undefined)
   const found = mine ?? (isOver ? card.forSale : null)
+  // The search of the person is of what they chose, and never of the value above.
+  const why = !mine && found ? whyNoneAtValue(card, found) : null
   const left = useLeft(now && 'until' in now ? (now.until ?? null) : null)
   const [picked, setPicked] = useState<Slack | null>(null)
   const slacks = slacksOf(rows, texts)
@@ -256,6 +259,7 @@ export function SearchByLines(props: {
         <AdsForSale
           found={found}
           isValueOfFile={valueToShow(card).price?.is === 'price'}
+          whyNone={why}
           lines={rows.map(({ line }) => line)}
           texts={texts}
           isPast={isBusy}

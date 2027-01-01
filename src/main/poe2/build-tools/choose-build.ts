@@ -70,7 +70,7 @@ export function buildChooser(of: BuildChoices) {
     }
     if (!saved.xml) {
       throw new ToolRefused(
-        'The text of the build in use was lost: ask the player to bring it again.'
+        'The text of the build in use was lost: ask the player to import it again.'
       )
     }
     const kept = (await of.store.listKept()).find((one) => one.current)

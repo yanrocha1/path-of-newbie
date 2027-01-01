@@ -1,8 +1,8 @@
 import type { ptCount } from './pt-count'
 
 export const enCount: Record<keyof typeof ptCount, string> = {
-  countTitle: 'Usage count',
-  setCount: 'Count how many people use the app',
+  countTitle: 'App usage',
+  setCount: 'Usage statistics',
   countGoes:
     'When it opens and every 15 minutes while it is open, only three things leave this PC: a number the app drew at random, its version and the fact that it is open.',
   countNever:
@@ -12,7 +12,7 @@ export const enCount: Record<keyof typeof ptCount, string> = {
   countIsOff: 'Off. Nothing leaves, and the number kept on this PC was erased.',
   countOnFailed: 'It could not be turned on. Try again.',
   countOffFailed:
-    'It stopped now, but this could not be saved on this PC. If it stays like this, it comes back when the app opens again.',
+    'It stopped now, but this could not be saved on this PC. If it stays like this, the statistics come back when the app opens again.',
   countNotice: 'The app counts how many people use it',
   countOk: 'Got it',
   countOff: 'Turn off',

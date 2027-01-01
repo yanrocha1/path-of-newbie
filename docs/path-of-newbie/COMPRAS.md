@@ -39,7 +39,7 @@ Fica em `src/shared/poe2/shopping/gear-set.ts`, com testes. Não é palpite da I
 - Com o site de verdade, em 25/12: três lugares com dez segundos entre todos os pedidos do conjunto levam cerca de um minuto, fora o tempo da IA, e cada lugar a mais leva vinte segundos. A leitura que junta itens de buscas diferentes funciona, a conta de 28 anúncios bateu com o motor e cada link abriu só a peça certa. Fora do conjunto, o app espera cinco segundos entre as buscas, mais o que o site pedir. Falta ver um anúncio vendido.
 - Com uma IA de verdade: um conjunto de quatro ou cinco peças. A escolha tem 25 segundos e confere até duas vezes; se as peças seguirem vendendo, ela entrega o melhor conjunto já achado, com os links, e diz quais peças não deu tempo de ver de novo no site.
 
-## O que eu melhoro?, sem IA
+## Buscar melhorias, sem IA
 
 O botão no alto da aba acha até cinco passos com o motor (`src/main/poe2/improve`), para quem não usa IA. Nada sai para a internet.
 

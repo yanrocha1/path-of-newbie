@@ -1,7 +1,7 @@
 /** The two things the person is told before anything of them leaves this PC: in the first run, and once to
  *  who already used the app. */
 export const ptTold = {
-  setupTold: 'Bom *saber*',
+  setupTold: 'Antes de *começar*',
   toldBoth: 'Estas duas ficam em Ajustes, para ligar ou desligar quando quiser.',
   toldOne: 'Fica em Ajustes, para ligar ou desligar quando quiser.',
   toldPrice: 'O app busca o preço do item copiado',

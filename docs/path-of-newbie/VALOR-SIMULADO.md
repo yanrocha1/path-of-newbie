@@ -133,7 +133,7 @@ O preço rápido, só nos itens em que o app diz um. É o número que a pessoa d
 
 As porcentagens são de todos os itens do grupo, com ou sem preço. No preço para anunciar, a troca vale a pena: os baratos demais caem bem mais do que sobem os caros demais. A maior parte dos valores muito altos fica com confiança baixa, que não dá preço.
 
-## Conferir melhor: antes → depois
+## Refinar o preço: antes → depois
 
 Agora procura os iguais ou melhores.
 
@@ -145,7 +145,7 @@ Agora procura os iguais ou melhores.
 | Diferente, todos | 27% → 10% | 27% → 7%                  | 36% → 55% | 0% → 18%          |
 | Cheio, todos     | 42% → 27% | 42% → 14%                 | 9% → 24%  | 0% → 28%          |
 
-**O erro mediano do Conferir melhor piorou:** de 65% para 95% nas sementes 101 a 120. Ele não chega mais perto do valor; ele evita vender barato. Serve para saber o que pedem os iguais, não para acertar o preço.
+**O erro mediano do Refinar o preço piorou:** de 65% para 95% nas sementes 101 a 120. Ele não chega mais perto do valor; ele evita vender barato. Serve para saber o que pedem os iguais, não para acertar o preço.
 
 ## Por tipo, sementes 101 a 120: antes → depois
 
@@ -173,9 +173,9 @@ Do meio da faixa. "Erro mediano" é a distância do valor verdadeiro, para cima 
 | 101 a 120, boa                        | 11% → 8%  | 40% → 41%    | 4% → 3%         | 6% → 8%       |
 | 101 a 120, média                      | 44% → 40% | 56% → 47%    | 12% → 5%        | 14% → 20%     |
 | 101 a 120, baixa                      | 43% → 46% | 164% → 208%  | 10% → 7%        | 52% → 60%     |
-| 101 a 120, boa, com Conferir melhor   | 7% → 7%   | 37% → 36%    | 2% → 2%         | 7% → 9%       |
-| 101 a 120, média, com Conferir melhor | 48% → 31% | 51% → 47%    | 9% → 2%         | 15% → 26%     |
-| 101 a 120, baixa, com Conferir melhor | 45% → 59% | 108% → 180%  | 17% → 6%        | 35% → 58%     |
+| 101 a 120, boa, com Refinar o preço   | 7% → 7%   | 37% → 36%    | 2% → 2%         | 7% → 9%       |
+| 101 a 120, média, com Refinar o preço | 48% → 31% | 51% → 47%    | 9% → 2%         | 15% → 26%     |
+| 101 a 120, baixa, com Refinar o preço | 45% → 59% | 108% → 180%  | 17% → 6%        | 35% → 58%     |
 | 301 a 320, boa                        | 10% → 8%  | 41% → 40%    | 6% → 2%         | 6% → 8%       |
 | 301 a 320, média                      | 45% → 41% | 57% → 53%    | 12% → 6%        | 15% → 21%     |
 | 301 a 320, baixa                      | 43% → 45% | 166% → 208%  | 8% → 6%         | 55% → 61%     |

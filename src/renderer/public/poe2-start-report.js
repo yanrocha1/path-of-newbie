@@ -17,7 +17,7 @@
       imageChosen: 'Print incluído.',
       imageCare: 'O print vai como está. Veja se não aparece nome, conta ou e-mail.',
       imageBad: 'Não deu para usar esse print. Use PNG ou JPEG de até 10 MB.',
-      removeImage: 'Tirar',
+      removeImage: 'Remover',
       next: 'Ver o relato',
       back: 'Voltar',
       save: 'Salvar arquivo',
@@ -27,7 +27,7 @@
       whole: 'Relato',
       extras: 'Build',
       expired: 'Este relato não vale mais. Volte e abra de novo.',
-      saved: 'Arquivo salvo. Agora é só mandar para quem vai ajudar.',
+      saved: 'Arquivo salvo. Agora é só enviar para quem vai ajudar.',
       copied: 'Resumo copiado, sem build e print.',
       failed: 'Não deu certo. Tente de novo.'
     },

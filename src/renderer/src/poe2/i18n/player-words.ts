@@ -58,8 +58,8 @@ const OURS: Readonly<Record<'pt' | 'en', Words>> = {
       queued: 'Na fila: vai quando a IA terminar',
       paused: 'Fila parada',
       resume: 'Continuar',
-      clearAll: 'Tirar todas',
-      delete: 'Tirar da fila',
+      clearAll: 'Remover todas',
+      delete: 'Remover da fila',
       pausedSendFailedWaiting: 'Não foi enviada. Tente de novo quando a IA terminar.'
     }),
     ...shortened('A IA resumiu a conversa até aqui'),

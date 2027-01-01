@@ -95,8 +95,8 @@ export function Screen(): React.JSX.Element {
           pieces={[...pieces, ...flasks]}
           sets={<SetChoice />}
         />
-        <Block title={say('Habilidades', 'Skills')}>
-          <Skills label={say('Habilidades', 'Skills')}>
+        <Block title={say('Skills', 'Skills')}>
+          <Skills label={say('Skills', 'Skills')}>
             <Skill supports={gems(['Controlled Destruction', 'Rapid Casting II'])}>
               <Gem
                 name="Essence Drain"

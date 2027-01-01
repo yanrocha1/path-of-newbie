@@ -43,7 +43,7 @@ it('asks nobody else', () => {
 it('stops only the sending in the settings', async () => {
   useLive.setState({ state: on('on') })
   render(<LiveSetting />)
-  const known = screen.getByRole('switch', { name: 'A IA sabe como estou no jogo' })
+  const known = screen.getByRole('switch', { name: 'Contar à IA como estou no jogo' })
   expect(known.getAttribute('aria-checked')).toBe('true')
   fireEvent.click(known)
   await waitFor(() => expect(known.getAttribute('aria-checked')).toBe('false'))
@@ -51,7 +51,7 @@ it('stops only the sending in the settings', async () => {
   expect(setOn).not.toHaveBeenCalled()
   useLive.setState({ state: LIVE_OFF })
   await waitFor(() =>
-    expect(screen.queryByRole('switch', { name: 'A IA sabe como estou no jogo' })).toBeNull()
+    expect(screen.queryByRole('switch', { name: 'Contar à IA como estou no jogo' })).toBeNull()
   )
 })
 
@@ -118,7 +118,7 @@ it('names in the question also a character of whom nothing is known yet', () => 
 it('shows as on what begins once the person is told, and lets them refuse it before that', async () => {
   useLive.setState({ state: { ...on('unasked'), untold: true } })
   render(<LiveSetting />)
-  const known = screen.getByRole('switch', { name: 'A IA sabe como estou no jogo' })
+  const known = screen.getByRole('switch', { name: 'Contar à IA como estou no jogo' })
   expect(known.getAttribute('aria-checked')).toBe('true')
   fireEvent.click(known)
   await waitFor(() => expect(known.getAttribute('aria-checked')).toBe('false'))

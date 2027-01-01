@@ -25,7 +25,7 @@ A nuvem não tem Windows, o jogo nem o site de trocas. Falta ver isto com o jogo
 ## Copiar e buscar
 
 9. Escolha "Completa" e copie um anel raro. A janela abre do outro lado do item, sem o cartão simples.
-10. No alto está o valor. Anote-o, escolha "Simples" e copie o mesmo item: é o mesmo valor. As linhas que a busca do valor pediu estão marcadas, no idioma do jogo, e a lista diz "Da busca do valor". A que não dá aparece sem marcar, com o motivo.
+10. No alto está o valor. Anote-o, escolha "Simples" e copie o mesmo item: é o mesmo valor. As linhas que a busca do valor pediu estão marcadas, no idioma do jogo, e a lista diz "Da busca do preço". A que não dá aparece sem marcar, com o motivo.
 11. Marque, desmarque e mude a folga. Nada é buscado até apertar "Buscar". Depois, a lista diz "Da sua busca", e o valor no alto continua o mesmo.
 12. Preencha um máximo e busque. Nenhum anúncio passa dele.
 13. Compare com "Abrir no site": são as mesmas linhas, os mesmos números e só compra na hora. O total e o mais barato combinam.
@@ -66,4 +66,4 @@ A nuvem não tem Windows, o jogo nem o site de trocas. Falta ver isto com o jogo
 ## No app
 
 38. Abra o item no app e clique em "Ajustar a busca". São as mesmas linhas, o máximo e a mesma lista.
-39. Em Ajustes, desligue "Buscar o valor no site de trocas" e copie um item. A janela diz que a busca está desligada, e nada é buscado. Ligue de novo no fim.
+39. Em Ajustes, desligue "Preço automático ao copiar" e copie um item. A janela diz que a busca está desligada, e nada é buscado. Ligue de novo no fim.

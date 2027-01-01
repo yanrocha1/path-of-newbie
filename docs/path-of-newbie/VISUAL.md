@@ -15,7 +15,7 @@ Este guia basta para montar uma tela. As outras regras do projeto estão em [REG
 | O que ainda está fora do sistema                             | `system/debt.json`                                         |
 | A ordem das folhas de estilo                                 | `styles/every-look.css`: base, sistema, telas              |
 
-Nenhum componente traz a própria folha: ela entra na lista de `styles/every-look.css` (e na de `every-look-glance.css`, se a segunda janela, a janelinha ou o cartão sobre o jogo a usam). Entre duas regras do mesmo peso vale a do arquivo que vem por último, e antes essa ordem era a da montagem: o app instalado saía diferente das páginas de prova. O teste `styles/every-look.test.ts` falha se alguém voltar a importar uma folha solta.
+Nenhum componente traz a própria folha: ela entra na lista de `styles/every-look.css` (e na de `every-look-glance.css`, se a segunda janela, a janela flutuante ou o cartão sobre o jogo a usam). Entre duas regras do mesmo peso vale a do arquivo que vem por último, e antes essa ordem era a da montagem: o app instalado saía diferente das páginas de prova. O teste `styles/every-look.test.ts` falha se alguém voltar a importar uma folha solta.
 
 Para ver o catálogo: `node node_modules/vite/bin/vite.js --config tests/poe2-room/vite.config.mts` e, no endereço que ele mostrar, `/fixtures.html?theme=dark&id=poe2/system/catalogue/Catalogue:rules` (ou `press`, `numbers`, `build`, `pieces`, `people`, `whole`; com `English` no fim, em inglês).
 
@@ -162,7 +162,7 @@ O tamanho do app mora numa linha só: `--poe2-unit`, em `styles/poe2-theme.css`.
 - A pessoa aumenta e diminui o app todo com Ctrl +, Ctrl − e Ctrl 0, ou em Ajustes, Aparência: de 70 a 130%, e o app lembra (`settings/app-size.ts`). A roda do mouse na árvore muda só a árvore.
 - Medida que depende da janela sai de `--poe2-unit`. Um corte por largura (`@container`) olha o lugar da peça, não a janela: a 130% a janela de 1440 px vale 1107.
 - Confira a tela a 70, 100 e 130% nas três janelas.
-- **Tamanho mínimo.** A janela do app não fica menor que 1093 × 614 de área útil, vezes o aumento do app (`src/shared/poe2/windows/least-size.ts`). Num monitor pequeno o mínimo cede: abaixo de 760 px de largura Jogando, Árvore e Atlas ficam em pé e rolam. A segunda janela para em 380 × 540 e a janelinha em 320 × 320. `tests/poe2-room/least-window.spec.ts` mede todas.
+- **Tamanho mínimo.** A janela do app não fica menor que 1093 × 614 de área útil, vezes o aumento do app (`src/shared/poe2/windows/least-size.ts`). Num monitor pequeno o mínimo cede: abaixo de 760 px de largura Jogando, Árvore e Atlas ficam em pé e rolam. A segunda janela para em 380 × 540 e a janela flutuante em 320 × 320. `tests/poe2-room/least-window.spec.ts` mede todas.
 - **Texto sobre o mapa ou a pintura.** Um esmaecido só, sem borda, atrás da coluna de texto inteira. Nenhuma linha tem caixa própria.
 
 **As fotos aprovadas** estão em [visual/novo](visual/novo/LEIA.md), e elas mandam: se uma peça do sistema impede de chegar nelas, mude a peça. `tests/poe2-room/beside-approved.mjs` põe cada tela ao lado da foto dela, e o resultado está em `visual/telas`.
@@ -235,11 +235,11 @@ export const minhaTela = defineFixture({
 
 ![Primeiro uso](visual/telas/primeiro-uso-1440.webp)
 ![Criar o bot](visual/telas/criar-bot-1440.webp)
-![Trazer a build](visual/telas/trazer-build-1440.webp)
+![Importar a build](visual/telas/trazer-build-1440.webp)
 
-- **Primeiro uso** (`setup/SetupWizard.tsx`): três partes, Sua IA, Seu bot e Sua build. A primeira pergunta é se a pessoa quer uma IA; "Agora não" vai direto para a build. Idioma, spoilers e apelido já têm resposta e ficam no botão discreto do canto.
+- **Primeiro uso** (`setup/SetupWizard.tsx`): três partes, Sua IA, Seu assistente e Sua build. A primeira pergunta é se a pessoa quer uma IA; "Agora não" vai direto para a build. Idioma, spoilers e apelido já têm resposta e ficam no botão discreto do canto.
 - **Criar o bot** (`setup/BotStep.tsx`): oito bonecos e um nome, que começa vazio e sem sugestão. A escolha é a mesma peça de Ajustes e da conversa, `agent/BotPicker.tsx`.
-- **Trazer a build** (`bring/BringPlace.tsx`): link, arquivos, as fases em ordem de nível e o guia ao lado. É uma tela por cima das abas, não uma conversa. "Falta esta fase" só aparece quando os arquivos dizem que sobrou um intervalo de níveis entre eles (`bring/parts-ranges.ts`).
+- **Importar a build** (`bring/BringPlace.tsx`): link, arquivos, as fases em ordem de nível e o guia ao lado. É uma tela por cima das abas, não uma conversa. "Falta esta fase" só aparece quando os arquivos dizem que sobrou um intervalo de níveis entre eles (`bring/parts-ranges.ts`).
   - Serve igual ao primeiro uso, à aba Build vazia e ao Trocar de build, sem IA. Quem não tem os arquivos vê três passos (`bring/GuideSteps.tsx`), e o guia abre no navegador da pessoa, só quando ela aperta.
   - Outra build com o mesmo nome, classe e ascendência entra ao lado sem pergunta, e a tela oferece "Voltar para". Conteúdo igual é a mesma build (`build/same-content.ts`). O arquivo do Path of Building que o app acompanha atualiza no lugar enquanto for a mesma build. Com outra classe ou outra build (`build/another-build.ts`; só a ascendência diferente não decide, e na dúvida é outra), a nova entra ao lado, ou volta a que já veio daquele arquivo (`build/rested-builds.ts`; vale também quando a da tela é uma build pequena que cabe inteira na outra), e o aviso fica até a pessoa fechar, com "Voltar para" embaixo do texto.
   - Quem responde "Trocar para a nova" ou "Guardar como outra" fica com as duas, sempre. Com o mesmo nome, a nova ganha "(2)" na lista (`build/kept-cards.ts`).
@@ -429,24 +429,24 @@ A regra dos grupos mora só em `tree/point-group.ts`, e o teste ao lado guarda a
 Uma coisa grande de cada vez, sobre a pintura da forja (`shopping/Showcase.tsx`): o que trocar, quanto a build ganha e a peça no medalhão. O resto fica no couro do canto, e clicar numa linha traz a peça dela para o centro, com o teclado junto. Um aviso do app empurra a forja para baixo, nunca fica sob ela.
 
 - **Sem lista** (`shopping/WeakestPiece.tsx`), funciona sem IA nenhuma: entram as peças que a pessoa usa e a build troca. A aba abre na hora: o motor mede em segundo plano, uma por vez, e o app guarda a resposta (`wishes/wishes-in-turn.ts`). Sair da aba não para a conta, e a peça que a pessoa abre passa na frente. A que mais ajuda vem primeiro; primeiro o que falta para a build funcionar, depois a parte que ela cresce (`src/shared/poe2/improve/gain-worth.ts`). Enquanto mede, nenhuma linha troca de lugar.
-- **O que eu melhoro?** (`improve/FoundSteps.tsx`), no alto da aba, sem IA: até cinco passos, um grande de cada vez e os outros no couro do canto. A ordem é sempre a mesma: o que está quebrado ou mata, o que é de graça, a peça para comprar. Cada passo tem uma frase, o porquê, os números do motor e um botão: **Aceitar na build**, **Mostrar na árvore** ou **Abrir a busca**. O primeiro aparece assim que fica pronto, **Parar** deixa o que já saiu, e a resposta fica guardada até a build ou as peças mudarem. Se o nível muda, a lista fica, mas diz logo abaixo do porquê que é de antes, com **Procurar de novo** ao lado, e a busca no site já vai com o nível de agora; ela nunca se refaz sozinha. Com outro personagem ela some, e volta com o dela. Sem busca nenhuma, por exemplo depois de trazer outra build, a tela convida com **Procurar**; "Olhando a build" só aparece com a busca andando. Um passo já escrito nunca muda de lugar. O que o motor não calcula é dito, e nada quebrado nem ganho achado vira uma frase: "Está tudo certo". Sem peças da pessoa, uma linha diz que os números são da build seguida, e "sua" e "hoje" saem dali. **As peças** volta para a lista de sempre.
+- **Buscar melhorias** (`improve/FoundSteps.tsx`), no alto da aba, sem IA: até cinco passos, um grande de cada vez e os outros no couro do canto. A ordem é sempre a mesma: o que está quebrado ou mata, o que é de graça, a peça para comprar. Cada passo tem uma frase, o porquê, os números do motor e um botão: **Aceitar na build**, **Mostrar na árvore** ou **Abrir a busca**. O primeiro aparece assim que fica pronto, **Parar** deixa o que já saiu, e a resposta fica guardada até a build ou as peças mudarem. Se o nível muda, a lista fica, mas diz logo abaixo do porquê que é de antes, com **Procurar de novo** ao lado, e a busca no site já vai com o nível de agora; ela nunca se refaz sozinha. Com outro personagem ela some, e volta com o dela. Sem busca nenhuma, por exemplo depois de trazer outra build, a tela convida com **Procurar**; "Olhando a build" só aparece com a busca andando. Um passo já escrito nunca muda de lugar. O que o motor não calcula é dito, e nada quebrado nem ganho achado vira uma frase: "Está tudo certo". Sem peças da pessoa, uma linha diz que os números são da build seguida, e "sua" e "hoje" saem dali. **As peças** volta para a lista de sempre.
 - **Sem conhecer todas as peças do corpo** (`improve/CopyPieces.tsx`), ele não fala de resistência, atributo nem Spirit, e não manda comprar nada: um passo só pede para copiar as que faltam, uma por linha, e o que é de graça continua. Cada linha tem **Está vazio**, e o pé tem **O resto está vazio**, para quem não usa nada ali: copiar uma peça para o lugar desfaz isso. A lista encolhe a cada cópia, e na última a tela convida a procurar de novo. Com "Avaliar itens copiados" desligado, o passo diz e traz **Ligar**.
 - **Só diz o que sabe** (`shopping/improve-state.ts`). "Troque" só com ganho medido. Sem ganho, a peça fica; sem resposta do motor, a tela diz que não mediu e traz **Medir de novo**. "Em dia" só com todas as peças que a build pede conhecidas e o personagem sendo o da build. Faltando peça, diz quantas e como copiar; com outro personagem em jogo, oferece a build dele. Enquanto não se sabe qual build é do personagem, não mede nada e pergunta: a conta sairia com a peça da build, não com a da pessoa. Ao mudar de nível ou de pontos, diz que mede de novo e tira o ganho antigo. Quando a pessoa desliga o acompanhamento, diz isso, e não que o nível mudou. A peça já medida aqui abre medida na coluna da Build. Uma pergunta sem resposta não prende a fila: depois de 45 segundos ela segue, e outra build passa na hora.
 - **O que procurar** são as linhas que o motor mediu, ao lado das da peça de hoje. O que pode sair diz "pode perder".
 - **Ver preço** escreve o pedido na conversa, e só a pessoa envia. Sem IA, abre o site de trocas no navegador dela.
 - **Com lista** (`shopping/BuyingList.tsx`), a coisa grande é a peça para comprar agora: preço, o que muda, abrir o item, Comprei e Já vendeu. Num conjunto, cada peça à venda tem no canto o número da ordem, o preço e os mesmos três botões. As já compradas dizem o que falta fazer. Se não deu para guardar, o aviso aparece sob a peça grande. O cartão do item copiado fica ao lado da lista, nunca sobre os botões dela. Substitutas aparecem só como número.
-- **Os três pontos** (`shopping/ShopMenu.tsx`) guardam o dinheiro que sobra, a conta das resistências, Montar minha lista e Últimos valores.
+- **Os três pontos** (`shopping/ShopMenu.tsx`) guardam o dinheiro que sobra, a conta das resistências, Montar minha lista e Últimos preços.
 
 ![O que melhorar, com a foto aprovada à esquerda](visual/telas/melhorar-1440.webp)
 
-![O que eu melhoro?, com o primeiro passo no centro](visual/o-que-melhoro/ataque-1440.webp)
+![Buscar melhorias, com o primeiro passo no centro](visual/o-que-melhoro/ataque-1440.webp)
 ![Navegador](visual/inteiro/navegador.webp)
 
 ## Documentos
 
 As páginas que a IA monta ([plano](PAGINAS.md)). A IA só escreve texto; as peças são nossas (`poe2/documents`), e o arquivo baixado usa as mesmas peças e a mesma folha, `poe2-document.css`, que por isso só depende das cores do tema. Excluir não pergunta antes: o aviso com Desfazer fica no pé da tela, sem cobrir a lista. Os exemplos da lista vazia e o Continuar mandam a mensagem no clique; Pedir mudança só cita o documento no campo, porque falta a pessoa dizer o quê.
 
-## Jogando, segunda tela e janelinha
+## Jogando, segunda tela e janela flutuante
 
 A árvore acesa é o fundo inteiro da aba. Por cima dela: o próximo ponto no título, com o fim em brasa, e embaixo dele os pontos gastos e quanto falta; os números no pé; o quadro de peças no canto de baixo; e a pintura da classe entrando pela direita, por trás do quadro. O próximo ponto tem um clarão de brasa, e cada conjunto, o clarão da cor dele, com o nome ao lado (`tree/draw-light.ts`). Com a tela em pé ou estreita, as partes vão uma embaixo da outra.
 À vista fica só o que falta para a fase. Clicar num ponto da árvore marca como pego, e clicar de novo desmarca; quando muda mais de um, uma frase curta diz quantos e traz Desfazer. O número para digitar, os pontos fora do caminho e o aviso de árvore antiga aparecem ao clicar no número; a dica dele também os diz, e o painel da skill repete os avisos. Quando o app está estimando, a linha diz "estimado" no lugar de "pontos". O texto ao lado diz de que são: "Faltam 18 pontos para a próxima fase". O tempo no nível fica em duas linhas curtas, e uma palavra do título nunca quebra no meio (`tests/poe2-room/next-point.spec.ts`).
@@ -457,7 +457,7 @@ A pessoa anda pela árvore com liberdade: arrastar, roda do mouse e pinça (semp
 
 **Pontos por conjunto.** A legenda diz quantos pontos cada conjunto tem do total ("24 de 24 pontos"), só com a etiqueta e sem o nome, que é do seletor das peças ao lado, e, tocada, recebe o número que o jogo mostra. Abaixo de 900 px de área sai a palavra pontos. Enquanto o app só supõe que um conjunto está sem lugar, a linha pede para conferir o número no jogo e não fala em devolver. Com mais pontos do que o jogo permite, ele diz que perdeu a conta, mostra "?" e pede o número dos dois conjuntos, sem ordem nenhuma. Com o número da pessoa, ou com o registro provando que os dois estão cheios, ela diz quantos devolver e quantos deles voltam depois; "Ver quais" troca a árvore para os pontos a devolver: número em quadrado claro com um sinal de menos, nunca o círculo dos que faltam pôr, e os dois nunca aparecem juntos. O que o app só supõe é dito como suposição. Fotos em `visual/pontos-por-conjunto`.
 
-Quando o jogo mostra um nível novo, um bloco pequeno no canto da árvore diz o que a build pede a partir dele: o próximo ponto, as gemas e os suportes que entram (a skill principal primeiro) e a fase que começou. No máximo três linhas; o resto espera em "e mais N". Fica até a pessoa clicar em Feito, e o que não foi feito soma com o próximo nível. Se nada muda, não aparece. Nunca vai para a janelinha.
+Quando o jogo mostra um nível novo, um bloco pequeno no canto da árvore diz o que a build pede a partir dele: o próximo ponto, as gemas e os suportes que entram (a skill principal primeiro) e a fase que começou. No máximo três linhas; o resto espera em "e mais N". Fica até a pessoa clicar em Feito, e o que não foi feito soma com o próximo nível. Se nada muda, não aparece. Nunca vai para a janela flutuante.
 
 O bloco nunca cobre o próximo ponto: o mapa se centra no maior pedaço que sobra ao lado ou embaixo dele (`playing/uncovered.ts`). Num mapa pequeno, o bloco mostra só os desenhos e os nomes, e "Detalhes" abre o resto.
 
@@ -491,10 +491,10 @@ Sem o acompanhamento do jogo, o rótulo diz também a fase, e o convite para lig
 ![Segunda tela](visual/inteiro/segunda-tela.webp)
 ![Segunda tela com a conversa](visual/inteiro/segunda-tela-com-conversa.webp)
 ![Segunda tela em pé](visual/040/final/segunda-tela-em-pe-1080.webp)
-![Janelinha](visual/inteiro/janelinha.webp)
-![Janelinha com o item copiado](visual/inteiro/janelinha-item.webp)
+![Janela flutuante](visual/inteiro/janelinha.webp)
+![Janela flutuante com o item copiado](visual/inteiro/janelinha-item.webp)
 
-A janelinha só mostra: a conversa é no app e, se a pessoa quiser, na segunda tela.
+A janela flutuante só mostra: a conversa é no app e, se a pessoa quiser, na segunda tela.
 
 ### Resposta por cima do jogo
 
@@ -534,7 +534,7 @@ A completa tem duas colunas no mesmo couro do cartão: à esquerda, as linhas do
 - **Linha da base** diz "Da base do item", porque o item pode ter outra com as mesmas palavras. Item com runas diz no fim da lista que elas ficam de fora.
 - **Os dez cabem em 1920 sem rolar,** e pelo menos sete em 1440. `tests/poe2-room/whole-list.spec.ts`
 - **Jogo de pouca altura** (até 820, como 1093 × 614 e 1366 × 768): o topo, a folga e o Buscar cedem espaço às linhas do item. Nenhuma letra diminui e nenhum alvo tem menos de 28. Em 1093 cabem sete linhas na completa e seis na média. Mais alto que isso, nada muda. Vale pela altura da janela, e não do monitor, porque a prévia em Ajustes é reduzida.
-- **Nenhum anúncio com o preço do valor:** uma frase curta embaixo de "à venda" diz por quê, como "O valor é mais alto que os 10 mais baratos.".
+- **Nenhum anúncio com o preço do valor:** uma frase curta embaixo de "à venda" diz por quê, como "O preço é mais alto que os 10 mais baratos.".
 - **Sem resposta do site:** o aviso conta quanto falta, e o Buscar fica apagado até lá. Depois diz "Já dá para buscar de novo.".
 - **Lugar:** do outro lado do item copiado, fora de vida, mana e efeitos (`src/shared/poe2/windows/whole.ts`).
 
@@ -554,9 +554,9 @@ Nos Ajustes, as três ficam lado a lado (`settings/CopyVersions.tsx`). A prévia
 
 ### A peça em uso
 
-O item copiado só é comparado com o que a pessoa disse que usa, por personagem. Sem peça guardada ali, o cartão diz isso, mostra o que o item dá e chama a peça da build de destino. Nunca diz "não melhora" nem "pode largar" por causa dela.
+O item copiado só é comparado com o que a pessoa disse que usa, por personagem. Sem peça guardada ali, o cartão diz isso, mostra o que o item dá e chama a peça da build que a pessoa segue. Nunca diz "não melhora" nem "pode descartar" por causa dela.
 
-Trocar de tipo de arma também entra na conta, com o antes e depois: uma arma de duas mãos é comparada com as duas mãos de hoje, e o que não pode ficar ao lado da nova sai junto. O cartão diz tudo o que sai. "Não serve para a sua build" só aparece quando a skill pede outra arma ou o escudo. Quando sobra uma mão vazia, o cartão avisa que com algo nela pode melhorar, e nunca diz "Pode largar" por essa conta. Se uma das peças que sairiam é da build, e não uma que a pessoa disse usar, não há comparação: o cartão diz qual mão ele não sabe. Quem usa uma arma de duas mãos e copia escudo, foco ou aljava não vê conta: o cartão diz que a arma ocupa as duas mãos e mostra o destino da build. Se o item vai junto com outra arma, como a aljava com o arco, a resposta é que não dá para comparar. O app não inventa o par.
+Trocar de tipo de arma também entra na conta, com o antes e depois: uma arma de duas mãos é comparada com as duas mãos de hoje, e o que não pode ficar ao lado da nova sai junto. O cartão diz tudo o que sai. "Não serve para a sua build" só aparece quando a skill pede outra arma ou o escudo. Quando sobra uma mão vazia, o cartão avisa que com algo nela pode melhorar, e nunca diz "Pode descartar" por essa conta. Se uma das peças que sairiam é da build, e não uma que a pessoa disse usar, não há comparação: o cartão diz qual mão ele não sabe. Quem usa uma arma de duas mãos e copia escudo, foco ou aljava não vê conta: o cartão diz que a arma ocupa as duas mãos e mostra o destino da build. Se o item vai junto com outra arma, como a aljava com o arco, a resposta é que não dá para comparar. O app não inventa o par.
 
 Ctrl+C duas vezes no mesmo item, em até dois segundos e com o jogo na frente, guarda a peça. O cartão diz o lugar e o que saiu; o Desfazer fica no app. Uma linha ensina o gesto até ele ser usado. Em anéis, charms e mãos, ao lado do Desfazer há "Era o Anel 2": troca o lugar na hora, e volta ao outro o que estava lá. A peça fica com o personagem em jogo, ou com a build escolhida à mão enquanto o jogo não disse quem é. Com os lugares iguais cheios, sai a peça confirmada há mais tempo, nunca a que a pessoa acabou de confirmar; copiar duas vezes uma peça já guardada também confirma. Sem nenhuma confirmada nos últimos dez minutos, sai a do lugar comparado. Uma arma nova troca a do primeiro conjunto, menos quando essa acabou de ser confirmada e as duas cabem nas mãos; só vai para o segundo quando a build usa ali uma arma daquele tipo e o lugar está vazio.
 
@@ -570,7 +570,7 @@ Na aba Jogando, com a conversa ao lado, a resposta fica embaixo do equipamento e
 
 ### Comparar os itens copiados
 
-Embaixo do item copiado, em Jogando, "Comparar os 10 copiados" abre a lista por cima da aba. O link fica mesmo depois de fechar o cartão. A lista mora ali porque é onde a pessoa está ao voltar do mapa; Últimos valores, em O que melhorar, é só de preço, guarda dez e atravessa os dias.
+Embaixo do item copiado, em Jogando, "Comparar os 10 copiados" abre a lista por cima da aba. O link fica mesmo depois de fechar o cartão. A lista mora ali porque é onde a pessoa está ao voltar do mapa; Últimos preços, em O que melhorar, é só de preço, guarda dez e atravessa os dias.
 
 - **Uma coisa grande:** o primeiro, com foto, uma frase do que ele faz, o lugar, a peça que sai, o valor já calculado e "Estou usando". Os outros são uma linha cada, quatro à vista, e abrem com um clique.
 - **Só o que se sabe.** Sem saber o que a pessoa usa naquele lugar, o item vai para "Fora da ordem", sem número e com o motivo. Se nenhum melhora, a tela diz isso e nenhum fica grande.
@@ -585,7 +585,7 @@ Embaixo do item copiado, em Jogando, "Comparar os 10 copiados" abre a lista por 
 
 ### Serve para outra build
 
-Depois da resposta, e só quando ela não é "Vale usar", o cartão pode ganhar uma linha: "Guarde para a sua Lich: +12% de dano". "Pode largar" e "Vale vender" viram "Guarde"; as outras respostas ficam. O lugar da linha já nasce com o cartão, então nada se mexe. Sem peças ou pontos daquele personagem, a linha termina em "sobre a build pronta", e essa parte nunca é cortada. Se o cartão já sumiu, ela fica só em "Últimos valores". No cartão curto ela fica junto do veredito, sem rolar. A frase que termina em dois-pontos ("Outras builds procuram isto:") vem sempre colada na lista que anuncia.
+Depois da resposta, e só quando ela não é "Vale usar", o cartão pode ganhar uma linha: "Guarde para a sua Lich: +12% de dano". "Pode descartar" e "Vale vender" viram "Guarde"; as outras respostas ficam. O lugar da linha já nasce com o cartão, então nada se mexe. Sem peças ou pontos daquele personagem, a linha termina em "sobre a build pronta", e essa parte nunca é cortada. Se o cartão já sumiu, ela fica só em "Últimos preços". No cartão curto ela fica junto do veredito, sem rolar. A frase que termina em dois-pontos ("Outras builds procuram isto:") vem sempre colada na lista que anuncia.
 
 ![Guarde](visual/044/outra-build/por-cima-do-jogo-serve-1440.webp)
 ![Guarde, em Jogando](visual/044/telas/jogando-item-outra-build-1440x900.webp)
@@ -617,7 +617,7 @@ O valor aparece em uma moeda, em destaque, e nas outras duas embaixo, pequenas e
 
 ![As três moedas](visual/061/moedas/caro-depois-1440.webp)
 
-Um único é buscado do mesmo jeito, pelo nome, pela base e só pelos números que variam nele. Até a resposta chegar, ou sem ela, aparece a **média do nome**, dita assim. Único sem número que varia fica com a média. Nunca há uma segunda busca sozinha: com poucos, o cartão diz e oferece Conferir melhor.
+Um único é buscado do mesmo jeito, pelo nome, pela base e só pelos números que variam nele. Até a resposta chegar, ou sem ela, aparece a **média do nome**, dita assim. Único sem número que varia fica com a média. Nunca há uma segunda busca sozinha: com poucos, o cartão diz e oferece Refinar o preço.
 
 ![Único com valor próprio](visual/042/ultimos-valores/unico-valor-1440.webp)
 ![Único enquanto busca](visual/042/ultimos-valores/unico-buscando-1440.webp)
@@ -630,22 +630,22 @@ Um único é buscado do mesmo jeito, pelo nome, pela base e só pelos números q
 
 Em "Vale vender", uma linha discreta diz por quanto anunciar: rápido e com calma, em números redondos e na mesma moeda, a principal ou, se arredondar mudar mais de um décimo, a menor. Sem outra busca e sem prometer que vende. Quando a frase inteira não cabe, sai o "Para anunciar" e ficam os dois números: o rápido sozinho pareceria ser o valor (`prices/OneLine.tsx`). Com confiança baixa a linha não existe.
 
-**Conferir melhor** fica só no cartão dentro do app, embaixo do motivo. Depois do clique o lugar dele diz só o resultado ("A confiança subiu."), nunca como a busca foi feita, sem mexer no resto.
+**Refinar o preço** fica só no cartão dentro do app, embaixo do motivo. Depois do clique o lugar dele diz só o resultado ("A confiança subiu."), nunca como a busca foi feita, sem mexer no resto.
 
 ![Confiança boa por cima do jogo](visual/061/valor/sobre-o-jogo-boa-1440.webp)
-![Antes de Conferir melhor](visual/061/valor/no-app-antes-1440.webp)
-![Depois de Conferir melhor](visual/061/valor/no-app-depois-1440.webp)
+![Antes de Refinar o preço](visual/061/valor/no-app-antes-1440.webp)
+![Depois de Refinar o preço](visual/061/valor/no-app-depois-1440.webp)
 
 ![Para anunciar](visual/044/outra-build/anunciar-1440.webp)
 
-### Últimos valores
+### Últimos preços
 
 Nos três pontos da aba O que melhorar, por cima dela: os dez últimos itens que tiveram valor, guardados só neste PC. Aparecem três; "Ver todos" abre o resto, com as outras ligas embaixo, cada uma com o nome dela.
 
 - Clicar abre a resposta que o item teve, com há quanto tempo. Nada é buscado sozinho; "Buscar outra vez" some em item de outra liga e, com a busca desligada, dá lugar ao botão que liga ali mesmo.
 - Se a nova busca não der certo, o valor antigo e a data dele ficam.
 - Com o relógio do PC mudado, a idade vira "sem data certa". A ordem é a das cópias.
-- Em Jogando, "Últimos valores" embaixo do item copiado leva à lista.
+- Em Jogando, "Últimos preços" embaixo do item copiado leva à lista.
 
 ![Lista](visual/042/ultimos-valores/valores-lista-1440.webp)
 ![Resposta guardada](visual/042/ultimos-valores/valores-resposta-1093.webp)
@@ -666,7 +666,7 @@ Nos três pontos da aba O que melhorar, por cima dela: os dez últimos itens que
 - **Duas conversas.** O histórico diz “Respondendo”, “Pronta” ou “Precisa de você” antes da data. Fora dele, só um ponto no botão do histórico. A terceira espera uma terminar, e o app diz por quê.
 - **Achar.** Uma lupa no topo, só com conversa aberta, e Ctrl+F.
 - **Três sugestões**, uma linha cada: o que acabou de acontecer, depois a build, depois as de sempre. Só enchem o campo.
-- **Caderno e Meus pedidos** são uma página de Ajustes. O botão dos pedidos só existe para quem tem algum. A página tem, nesta ordem, Seus personagens, O que a IA aprendeu sobre você e Meus pedidos. Quando a IA anota, a conversa não mostra nada: a linha aparece no Caderno com a marca "nova" até ser vista. A página não conta linhas nem palavras, e não explica como funciona por dentro.
+- **Memória da IA e Frases prontas** são uma página de Ajustes. O botão das frases só existe para quem tem alguma. A página tem, nesta ordem, Seus personagens, O que a IA lembra sobre você e Frases prontas. Quando a IA anota, a conversa não mostra nada: a linha aparece na Memória da IA com a marca "nova" até ser vista. A página não conta linhas nem palavras, e não explica como funciona por dentro.
 
 ### Arquivos na mensagem
 
@@ -709,7 +709,7 @@ O app guarda todas as builds da pessoa, até 20.
 
 Dá para pular a escolha da IA. A conversa então diz que só ela precisa de uma, com um botão para escolher; o lado direito inteiro funciona sem IA.
 
-O primeiro uso termina em **Tudo pronto para jogar**: uma chave por coisa, tudo ligado, e a pessoa desliga o que não quiser.
+O primeiro uso termina em **Recursos enquanto você joga**: uma chave por coisa, tudo ligado, e a pessoa desliga o que não quiser.
 
 - A lista mora só em `src/renderer/src/poe2/ready-to-play/things.ts`. O passo, a tela de quem atualiza, os Ajustes e os botões que ligam ali mesmo leem dela. No máximo seis linhas.
 - Cada linha diz o que a pessoa ganha e o que é lido ou enviado. O resto fica em "Saber mais", com as palavras dos Ajustes.
@@ -731,7 +731,7 @@ O primeiro uso termina em **Tudo pronto para jogar**: uma chave por coisa, tudo 
 - Em cima, o tipo (`Choice`) e a tela onde a pessoa estava (`Pick`). A frase do campo muda com o tipo.
 - Um campo só, com as fotos dentro. Embaixo: Fotografar o app, Pôr foto e Falar.
 - Vai junto é uma lista de linhas finas com caixas de marcar. O que o app não tem não aparece. Build e conversa começam desmarcadas.
-- Um botão principal, Mandar. Salvar arquivo só aparece quando não deu para mandar, ou em Ver.
+- Um botão principal, Enviar. Salvar arquivo só aparece quando não deu para enviar, ou em Ver.
 - Em janela baixa, a linha do Mandar fica presa embaixo e o resto rola por trás dela. O que o app responde aparece junto dos botões.
 - Quando o botão apertado some, o teclado continua dentro da janela.
 - Meus relatos diz a situação em uma linha e a resposta embaixo.
@@ -784,7 +784,7 @@ Sete símbolos ganham um gesto próprio: vida, escudo, mana, Spirit, dano, resis
 - O filtro mora em Ajustes, Filtro de itens. Desligado, a página tem uma chave só; ligado, mostra por cima de qual filtro, o que destaca agora e como usar no jogo, em três passos.
 - No jogo, o que a build procura usa a brasa do app: única da build no tom mais forte, com som; a base da build em seguida; peça parecida só com borda e fundo. O resto fica como o filtro da pessoa manda. Nada some sem um clique da pessoa, ou sem ela ligar Limpar sozinho. Nome, classe ou comando sem prova fica fora do arquivo (`filter-rules.ts`).
 - Os avisos novos seguem a regra dos outros: um por vez, em uma linha, abertos por quem quiser. O de recarregar só vem quando muda a faixa de nível, a fase, a build ou o filtro de baixo; uma peça nova muda o arquivo em silêncio.
-- A limpeza vai em seis degraus, um por personagem. A sugestão é uma só, a do momento, e espera a IA acabar de responder; "Agora não" vale até o degrau seguinte. Depois dela, "Está escondendo demais" fica no aviso por meia hora, e sempre na página. A página diz o degrau em palavras e o que some nele.
+- A limpeza vai em seis etapas, um por personagem. A sugestão é uma só, a do momento, e espera a IA acabar de responder; "Agora não" vale até a etapa seguinte. Depois dela, "Está escondendo demais" fica no aviso por meia hora, e sempre na página. A página diz a etapa em palavras e o que some nela.
 - Versão nova do NeverSink: uma frase e "Usar a nova", em Ajustes, Filtro, e uma vez em Jogando. "Agora não" cala o aviso de Jogando até a versão seguinte; em Ajustes ele fica. "Voltar para o de antes" mora na mesma linha. Trocada pela IA a pedido, vira a linha com Desfazer na conversa.
 - Antes de "Esquecer", Ajustes mostra duas listas curtas, "Apaga" e "Fica". Quem muda o que `forgetMe` apaga muda as listas.
 - Últimos avisos fica atrás do sino, com as ferramentas de Jogando, e em Ajustes, Avisos: no máximo doze, hora à direita, a linha inteira é o botão. O sino não conta nem pisca.
@@ -792,7 +792,7 @@ Sete símbolos ganham um gesto próprio: vida, escudo, mana, Spirit, dano, resis
 
 ## O aviso do preço e da contagem
 
-- **Uma tela só** (`told/`), "Bom saber": o que o app busca no site de trocas e a contagem de uso, cada um com o seu Desligar ali mesmo. O da contagem tem no máximo três linhas, e o resto mora em Ajustes. O link abre as regras oficiais no navegador.
+- **Uma tela só** (`told/`), "Antes de começar": o que o app busca no site de trocas e as estatísticas de uso, cada um com o seu Desligar ali mesmo. O das estatísticas tem no máximo três linhas, e o resto mora em Ajustes. O link abre as regras oficiais no navegador.
 - **Primeiro uso:** vem depois de trazer a build. **Quem já usava o app** vê a mesma tela uma vez, só com o que falta saber, e com a escolha que já tinha.
 - Desligou, a tela diz onde liga de novo e só sai quando a pessoa aperta Entendi ou Continuar.
 - Só conta como visto com 90% de cada um à vista. Antes disso nada sai, e quem não viu recebe a tela depois (`tests/poe2-room/told-first-run.spec.ts`).

@@ -88,7 +88,7 @@ export const enImprove: Record<keyof typeof ptImprove, string> = {
     'In the game, point at each piece you wear and press Ctrl+C. The app measures which ones are worth changing.',
   improveNothing: 'Your pieces are up to date',
   improveNothingText:
-    'They all give what the build asks for at this stage. The next gain is in the tree.',
+    'All of them give what the build asks for at this stage. The next gain is in the tree.',
   improveNoGain: 'No change with a gain',
   improveNoGainText: 'The app measured your pieces and found nothing that makes you better now.',
   improveNotAll: 'Not everything was measured',
@@ -113,7 +113,7 @@ export const enImprove: Record<keyof typeof ptImprove, string> = {
   improveOtherCharacterText:
     'The pieces are of whoever is in the game, and the build on the screen is of another. The app only compares with the right build.',
   improveOpenBuild: 'Open their build',
-  improveBringBuild: 'Bring their build',
+  improveBringBuild: 'Import their build',
   improveWho: 'Nothing to change here',
   improveWhoText:
     'The app does not know yet whether the character in the game is the one of this build.',

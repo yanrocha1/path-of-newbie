@@ -1,7 +1,7 @@
 import type { ptTold } from './pt-told'
 
 export const enTold: Record<keyof typeof ptTold, string> = {
-  setupTold: 'Good *to know*',
+  setupTold: 'Before *you start*',
   toldBoth: 'Both are in Settings, to turn on or off whenever you want.',
   toldOne: 'It is in Settings, to turn on or off whenever you want.',
   toldPrice: 'The app looks up the price of the copied item',

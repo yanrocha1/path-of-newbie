@@ -68,7 +68,7 @@ export const enAccess: typeof ptAccess = {
   accessSeen: 'Got it',
   accessNewChats: 'New chats start with',
   accessNewChatsText: 'Each chat can change its own with the shield, beside the message.',
-  findAccess: 'permission approval full access shield',
+  findAccess: 'chats permission approval full access shield',
   accessClosedTitle: 'Always closed',
   accessClosedLabel: 'Logins, passwords and accounts',
   accessClosedText:

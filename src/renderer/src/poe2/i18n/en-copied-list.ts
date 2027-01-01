@@ -23,8 +23,8 @@ export const enCopiedList: Record<keyof typeof ptCopiedList, string> = {
   listApart: 'Out of the order',
   listStill: 'Still to compare',
   listRestart: 'Start over',
-  listDrop: 'Take off the list',
-  listDropOf: 'Take {name} off the list',
+  listDrop: 'Remove from the list',
+  listDropOf: 'Remove {name} from the list',
   listPosition: 'Number {n}',
   listEmpty: 'Copy the items in your stash',
   listEmptyText:

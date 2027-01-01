@@ -50,7 +50,7 @@ export const ptPlaying = {
   playMarkTake: '{n}: {name}. Marcar como feito',
   playTreeLabel: 'Árvore, com seus próximos pontos',
   playAllTaken: 'Todos os pontos da build',
-  playNumbersLater: 'Seus números aparecem quando você trouxer suas peças.',
+  playNumbersLater: 'Seus números aparecem quando você copiar suas peças no jogo.',
   playOffPathOne: '1 ponto fora do caminho. Seguimos daí.',
   playOffPath: '{n} pontos fora do caminho. Seguimos daí.',
   playGiveBackOne: 'Esta fase troca 1 ponto: devolva quando der.',
@@ -112,7 +112,7 @@ export const ptPlaying = {
   playNumbers: 'Números',
   playOpenBuild: 'Ver na Build',
   playOtherStage: 'outra fase',
-  playNumbersTarget: 'Números da build pronta: são o destino, não você.',
+  playNumbersTarget: 'Números da build pronta: são o objetivo, não você.',
   playNumbersOf: 'Da fase {phase}. Voltar à atual',
 
   playSkill: 'Skill principal',

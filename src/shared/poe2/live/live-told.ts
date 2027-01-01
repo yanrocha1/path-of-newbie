@@ -204,7 +204,7 @@ function numbersSaid({ numbers, build }: LiveFacts): Said {
 }
 
 const NO_TARGET: Partial<Record<LiveFacts['whichBuild'], string>> = {
-  'no-build': 'not known: the app has no build for this character. Offer to bring one',
+  'no-build': 'not known: the app has no build for this character. Offer to import one',
   'which-build':
     'not known: the app has more than one that may be of this character, and is asking the player which',
   'which-character': 'not known: the app is asking the player which character this is'

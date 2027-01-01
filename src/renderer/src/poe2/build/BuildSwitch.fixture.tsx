@@ -182,7 +182,7 @@ const scene = (told: Scene) =>
 export const closed = scene({})
 export const list = scene({ press: ['Build desta conversa'] })
 export const removing = scene({
-  press: ['Build desta conversa', 'Tirar build: Monge Gelado']
+  press: ['Build desta conversa', 'Remover build: Monge Gelado']
 })
 export const switched = scene({ press: ['Build desta conversa', 'Bruxa do Brejo'] })
 const shot = (
@@ -219,7 +219,7 @@ export const page = scene(SEVERAL)
 export const pageByCode = scene({ ...SEVERAL, byCode: true })
 export const pageLinking = scene({ ...SEVERAL, press: ['Ligar a um personagem: Monge'] })
 export const pageRenaming = scene({ ...SEVERAL, press: ['Mudar o nome: Bruxa'] })
-export const pageRemoving = scene({ ...SEVERAL, press: ['Tirar build: Monge'] })
+export const pageRemoving = scene({ ...SEVERAL, press: ['Remover build: Monge'] })
 const PRESS_SHOTS = ['Antes e depois']
 export const pageWithShots = scene({ ...SEVERAL, shots: SHOTS })
 export const beforeAfter = scene({ ...SEVERAL, shots: SHOTS, press: PRESS_SHOTS })

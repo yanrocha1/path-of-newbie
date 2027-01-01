@@ -51,7 +51,8 @@ function cardOf(text: string, english: string, more: Partial<MeasuredCard> = {})
 }
 const [PT, EN] = [textsIn('pt'), textsIn('en')]
 /** Of a sale, or of a build: none of it is true of a thing nobody wears and whose value is not known. */
-const NOT_KNOWN = /vender|largar|sua build|vale usar|melhora|compara|sell|leave|your build|improve/i
+const NOT_KNOWN =
+  /vender|descart|sua build|vale usar|melhora|compara|sell|drop it|your build|improve/i
 
 describe('what the card says of a tablet', () => {
   it.each(

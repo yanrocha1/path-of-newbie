@@ -14,7 +14,7 @@ export const enLive: Record<keyof typeof ptLive, string> = {
   liveStays: 'Where it goes',
   liveStaysText:
     'It stays on this PC. Only when you ask something, your class, level, points, the items you kept and how your last maps went go along to the AI you chose. You can turn this off in Settings.',
-  liveAi: 'The AI knows how I am in the game',
+  liveAi: 'Tell the AI how I am in the game',
   liveAiText:
     'When you ask something, your class, level, points, the items you kept and how your last maps went go along. Off, nothing more is sent; what already went stays in that conversation.',
   liveAiAsk: 'May the AI know how you are in the game?',
@@ -53,7 +53,7 @@ export const enLive: Record<keyof typeof ptLive, string> = {
   besideOff:
     'It stays on this PC, the AI only gets it when you ask something, and you can turn it off in',
   besideSite:
-    'Only searches on the official trade site leave it: for what the copied item is worth, and for an item you ask the AI for.',
+    'Only searches on the official trade site leave it: for the price of the copied item, and for an item you ask the AI for.',
   besideSettings: 'Settings',
   besideOn: 'Turned on',
   besideFound: 'Found you: {character}.',
@@ -62,7 +62,7 @@ export const enLive: Record<keyof typeof ptLive, string> = {
     'I have not seen your character yet. Take a passive point in the game, and it shows here.',
   besideWhich: 'I saw more than one character. The app will ask which one is you.',
   besideOtherBuild: 'The build in the app is of another class.',
-  besideBring: 'Bring another build',
+  besideBring: 'Import another build',
   liveNotSeenYet:
     'Take a passive point in the game and I will know your character. Items already go by this build.',
   liveNotSeenOther: 'Take a passive point in the game and I will know your character.',
@@ -73,8 +73,8 @@ export const enLive: Record<keyof typeof ptLive, string> = {
   playedWhich: 'Which build is of this character? {character}',
   playedNone: 'None of these',
   playedNoBuild: 'I do not know the build of this character yet: {character}',
-  playedNoBuildText: 'With it I judge your items and tell you the next point.',
-  playedBring: 'Bring the build',
+  playedNoBuildText: 'With it I rate your items and tell you the next point.',
+  playedBring: 'Import the build',
   liveCheckBeginning: 'I did not see your first points. Check how many you have.',
   liveCheckGap: 'I missed a part of the game. Check how many points you have.',
   liveFix: 'Correct',
@@ -106,7 +106,7 @@ export const enLive: Record<keyof typeof ptLive, string> = {
   liveNoBeginning:
     'The game already erased this character’s beginning. The first points come from the loaded build and may be wrong.',
   liveNoBeginningAlone:
-    'The game already erased this character’s beginning, so its tree cannot be shown. Bring a build to begin from it.',
+    'The game already erased this character’s beginning, so its tree cannot be shown. Import a build to begin from it.',
   liveGap: 'Part of the game’s file is missing: some point may be wrong or not shown.',
   liveNext: 'Next point',
   liveNextTo: 'On the way to {name}.',
@@ -119,8 +119,8 @@ export const enLive: Record<keyof typeof ptLive, string> = {
   liveArrived: 'You already have every point of this stage.',
   liveOutside: '{n} points off the build’s path.',
   liveOutsideOne: '1 point off the build’s path.',
-  liveOtherClass: 'The target build is of another class.',
-  liveNoTarget: 'Bring a build to see what is missing.',
+  liveOtherClass: 'The build you follow is of another class.',
+  liveNoTarget: 'Import a build to see what is missing.',
   liveHas: 'You already have this point.',
   liveWants: 'Missing for this stage.',
   liveNeither: 'Not part of this stage.',
@@ -142,14 +142,14 @@ export const enLive: Record<keyof typeof ptLive, string> = {
   liveJewelWhole: 'One of your jewels is left out: I do not know its type.',
   liveJewelAround: 'Left out: what one of your jewels changes in the points around it.',
   liveJewelLines: 'Left out, from your jewel: {lines}.',
-  liveNoAscendancy: 'Without your ascendancy’s points: the target build uses another.',
+  liveNoAscendancy: 'Without your ascendancy’s points: the build you follow uses another.',
   liveNotMeasured: 'This could not be calculated now.',
   liveStage: 'At your level, the stage is {phase}.',
   liveStageGo: 'See this stage',
   liveIntroText: 'The tree moves along with you, even without a build',
 
   wear: 'I’m wearing it',
-  wearText: 'Keeps this item as yours. The target build does not change.',
+  wearText: 'Saves this item as yours. The build you follow does not change.',
   wearWhere: 'Where?',
   wearOneMissed: 'I did not understand 1 line of this item. If you keep it, that line is left out.',
   wearMissed:
@@ -193,7 +193,7 @@ export const enLive: Record<keyof typeof ptLive, string> = {
   checkKeptOnes: 'The items without light are the ones you already kept.',
   checkSaveNone: 'Keep items',
   checkNeedsCopy: 'For this, the app needs to see the items you copy in the game.',
-  checkShort: 'Tells the app what you wear now, without changing the target build.',
+  checkShort: 'Tells the app what you wear now, without changing the build you follow.',
   checkKept: '{n} items of yours kept.',
   checkKeptOne: '1 item of yours kept.',
   checkOpen: 'Check',

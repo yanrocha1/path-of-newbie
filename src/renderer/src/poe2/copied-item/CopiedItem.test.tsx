@@ -95,7 +95,7 @@ it('goes by the value, and without one never says to leave it, whatever its modi
 it('says that it has no value before what it guesses by the modifiers', () => {
   show({ answer: 'not-better', sale: { answer: 'vendor', why: 'not-enough' }, search })
   expect(screen.getByRole('status').textContent).toContain(
-    'O app não tem o valor dele e não vi sinal de que venda bem.'
+    'O app não tem o preço dele e não vi sinal de que venda bem.'
   )
   expect(screen.queryByRole('button', { name: 'Ver parecidos no navegador' })).toBeNull()
 })
@@ -554,7 +554,7 @@ it('tells in one line what one not identified already says, and why it has no pr
     <CopiedItem card={{ ...card, worth: { is: 'identify' } }} texts={textsIn('pt')} {...on} />
   )
   expect(screen.queryByText(onlyUniques)).toBeNull()
-  expect(screen.getByText('Valor: identifique o item primeiro')).toBeTruthy()
+  expect(screen.getByText('Preço: identifique o item primeiro')).toBeTruthy()
 })
 
 it('does not offer to keep one not identified, and leaves no empty row for it', () => {
@@ -648,10 +648,10 @@ it.each(['all', 'some', 'little', 'none', null] as const)(
     show(alone({ meets }))
     const said = document.body.textContent
     expect(said).toContain('Ainda não sei o que você usa: Anel 1.')
-    expect(said).toContain('Destino da build: Far Band. Falta: Resistência a dano de fogo.')
-    expect(said).toContain('+30% (destino: 45%)')
+    expect(said).toContain('Objetivo da build: Far Band. Falta: Resistência a dano de fogo.')
+    expect(said).toContain('+30% (objetivo: 45%)')
     expect(said).toContain('+55')
-    expect(said).not.toMatch(/não melhora|pode largar|não serve/i)
+    expect(said).not.toMatch(/não melhora|pode descartar|não serve/i)
   }
 )
 
@@ -713,7 +713,7 @@ const LOOKING = { is: 'looking', search: copiedWorth.search } as const
 it.each([
   ['Vale vender', 'Worth selling', DEAR],
   ['Talvez valha vender', 'Maybe worth selling', { ...DEAR, trust: 'low' }],
-  ['Pode largar', 'You can leave it', copiedWorth]
+  ['Pode descartar', 'You can drop it', copiedWorth]
 ] as const)('by its value, and not by its modifiers: %s', (pt, en, worth) => {
   const card = { ...copiedCard(NOT_BETTER), asksWorth: true, worth } as const
   expect(sayCard(card, textsIn('pt'))).toMatchObject({
@@ -743,7 +743,7 @@ it('says nothing of leaving it while the value is on its way', () => {
   const failed = { ...card, worth: { ...LOOKING, is: 'failed' } } as const
   expect(sayCard(failed, textsIn('pt'))).toMatchObject({
     answer: 'Não melhora a sua build',
-    text: expect.stringContaining('O app não tem o valor dele')
+    text: expect.stringContaining('O app não tem o preço dele')
   })
 })
 
@@ -776,7 +776,7 @@ it('over the game, keeps from the start the room of all it may still say', () =>
     'Não melhora a sua build',
     'Não melhora a sua build',
     'Vale vender',
-    'Pode largar'
+    'Pode descartar'
   ])
   for (const { has, kept } of rooms) {
     expect(has).toBe(true)
@@ -788,7 +788,7 @@ it('over the game, keeps from the start the room of all it may still say', () =>
 it.each([
   [0.97, '1 Exalted', 'Vale vender'],
   [0.95, '1 Exalted', 'Vale vender'],
-  [0.94, '0,94 Exalted', 'Pode largar']
+  [0.94, '0,94 Exalted', 'Pode descartar']
 ])('goes by the number the person sees: %s', (amount, shown, said) => {
   const worth = { ...copiedWorth, low: amount, high: amount, currency: 'exalted' } as const
   render(

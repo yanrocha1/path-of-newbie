@@ -105,7 +105,7 @@ const NO_LONGER =
 const TO_CHANGE =
   /\b(?:corrig\w+|corrij\w+|mud[aeo]\w*|troc\w+|troque\w*|atualiz\w+|apag\w+|tir[aeo]\w*|remov\w+|esquec\w+|correct\w*|chang\w+|updat\w+|eras\w+|delet\w+|forget)\b/
 const THE_NOTEBOOK =
-  /\b(?:caderno|anotac\w+|anotou|anotad\w+|suas? notas?|notebook|your notes?|you noted)\b/
+  /\b(?:caderno|memoria da ia|(?:sua|da|na) memoria|anotac\w+|anotou|anotad\w+|suas? notas?|notebook|(?:ai|your) memory|from memory|your notes?|you noted)\b/
 const WHAT_THEY_SAID = /\b(?:que eu (?:disse|falei|pedi)|what i (?:said|told))\b/
 /** "Is there no cheaper ring?" says that nothing changed. */
 const QUESTIONS = /[^.,;!?\n]*\?/g

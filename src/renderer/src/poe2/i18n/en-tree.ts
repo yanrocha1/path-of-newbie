@@ -4,7 +4,7 @@ import type { ptTree } from './pt-tree'
 export const enTree: typeof ptTree = {
   ...enSets,
   treeYou: 'You',
-  treeTarget: 'Target',
+  treeTarget: 'Goal',
   treeYours: 'Your tree, {n} points',
   treeYoursOne: 'Your tree, 1 point',
   treeMisses: 'Missing',
@@ -63,7 +63,7 @@ export const enTree: typeof ptTree = {
   jewelByAi: 'Jewel in its socket: {name}.',
   jewelByAiOut: 'Jewel out of its socket: {name}.',
   jewelByAiAsk: 'Put {name} in the socket?',
-  jewelByAiAskOut: 'Take {name} out of its socket?',
+  jewelByAiAskOut: 'Remove {name} from its socket?',
   jewelByAiOver: 'This jewel request no longer stands.',
   jewelByAiUndone: 'Jewels back as they were.',
   jewelNotDone: 'It could not be changed now.',

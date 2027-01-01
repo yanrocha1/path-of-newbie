@@ -13,8 +13,8 @@ export const enPlanner: Record<keyof typeof ptPlanner, string> = {
   unsaidPieces: 'Your items are missing.',
   unsaidLevelHow: 'For the level, let the app follow the game.',
   unsaidPiecesHow:
-    'For the items, press “Bring my items” and then, in the game, Ctrl+C with the mouse over each one.',
-  unsaidPiecesBring: 'Bring my items',
+    'For the items, press “Copy my items” and then, in the game, Ctrl+C with the mouse over each one.',
+  unsaidPiecesBring: 'Copy my items',
   plannerEstimate: 'Finished build at level {n}: the goal, not you.',
   plannerNotes: 'More tips from whoever made this build',
   plannerNotesMore: 'See {n} more tips',
@@ -38,7 +38,7 @@ export const enPlanner: Record<keyof typeof ptPlanner, string> = {
   dropHere: 'Drop the build file or the saved guide page here',
   guideTitle: 'Found a build on the internet?',
   guideSites: 'Where the build comes from',
-  guideNotOpened: 'The app does not open guide pages. Download the build file and bring it here:',
+  guideNotOpened: 'The app does not open guide pages. Download the build file and import it here:',
   guideOpen: 'Open the guide on {site}',
   guideProgram: 'Path of Building',
   guideMaxroll:

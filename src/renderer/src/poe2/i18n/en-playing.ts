@@ -51,7 +51,7 @@ export const enPlaying: Record<keyof typeof ptPlaying, string> = {
   playMarkTake: '{n}: {name}. Mark as done',
   playTreeLabel: 'Tree, with your next points',
   playAllTaken: 'Every point of the build',
-  playNumbersLater: 'Your numbers show once you bring your items.',
+  playNumbersLater: 'Your numbers show once you copy your items in the game.',
   playOffPathOne: '1 point off the path. We go on from there.',
   playOffPath: '{n} points off the path. We go on from there.',
   playGiveBackOne: 'This stage swaps 1 point: refund it when you can.',

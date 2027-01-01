@@ -178,7 +178,19 @@ const firstRun = (language: 'pt' | 'en', ...press: string[]) =>
   )
 export const firstUse = firstRun('pt')
 export const firstUseEnglish = firstRun('en')
-export const chooseAi = firstRun('pt', 'Quero um bot')
-export const createBot = firstRun('pt', 'Quero um bot', 'Continuar', 'Continuar', 'Continuar')
-export const createBotEnglish = firstRun('en', 'I want a bot', 'Continue', 'Continue', 'Continue')
+export const chooseAi = firstRun('pt', 'Criar meu assistente')
+export const createBot = firstRun(
+  'pt',
+  'Criar meu assistente',
+  'Continuar',
+  'Continuar',
+  'Continuar'
+)
+export const createBotEnglish = firstRun(
+  'en',
+  'Create my assistant',
+  'Continue',
+  'Continue',
+  'Continue'
+)
 export const withoutBot = firstRun('pt', 'Agora não')

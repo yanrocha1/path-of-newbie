@@ -122,7 +122,7 @@ export function withAiNote(book: KeptNotebook, wish: NoteWish, now: number): Res
   }
   const added = withLines(book, [{ text, kind: wish.kind ?? 'prefer' }], now)
   return added.kept === 0
-    ? no('the notebook is full')
+    ? no('the AI memory is full')
     : done(added.book, `Kept, id ${noteId(text)}`)
 }
 

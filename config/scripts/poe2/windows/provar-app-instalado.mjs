@@ -63,7 +63,7 @@ const WALK = `
       if (seen.at(-1) !== step) seen.push(step)
       if (step === 'want') {
         await basics()
-        await click('.setup-two button', /^Quero um bot/)
+        await click('.setup-two button', /^Criar meu assistente/)
         continue
       }
       if (step === 'bot') await write('.setup-bot input:not([type])', 'Botinho')

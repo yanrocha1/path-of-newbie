@@ -15,7 +15,7 @@ export const enFollow: Record<keyof typeof ptFollow, string> = {
     'Another build on the screen: the one now in {file}. The one before, {build}, is kept whole. If you go back, it stops following that file.',
   followBack: 'Back',
   followNoRoom:
-    'Another build in {file}, but you already have 20. Remove one from the list to bring it in. The build here stays as it was.',
+    'Another build in {file}, but you already have 20. Remove one from the list to let it in. The build here stays as it was.',
   followTryAgain: 'Try again',
   followClose: 'Close notice',
 
@@ -57,7 +57,7 @@ export const enFollow: Record<keyof typeof ptFollow, string> = {
   setFollowDropped:
     'You dragged this build in, so the app does not know where the file is. To follow it, use the button that picks a file or the list of builds on this PC.',
   setFollowPlanner:
-    'The app does not follow .build files yet. When it changes, bring the file in again.',
+    'The app does not follow .build files yet. When it changes, import the file again.',
   setFollowFailed: 'That did not work just now. Try again.',
 
   winBuildUpdated: 'Build updated.',

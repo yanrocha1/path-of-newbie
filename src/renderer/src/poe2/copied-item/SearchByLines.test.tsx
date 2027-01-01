@@ -188,7 +188,7 @@ it('asks nothing while the person does not want the site', () => {
 it('with none like it, says so, keeps the lines marked and says which to try without', () => {
   open({ found: found({ tryWithout: 'fire' }) })
   expect(screen.getByRole('heading', { name: 'Nenhum igual à venda' })).toBeDefined()
-  expect(screen.getByText('Tente tirar primeiro: +40% de Fogo.')).toBeDefined()
+  expect(screen.getByText('Tente remover primeiro: +40% de Fogo.')).toBeDefined()
   expect(box(/Fogo/).checked).toBe(true)
 })
 
@@ -251,13 +251,13 @@ it('says how many there are, and calls no asking price the value of the item', (
 it('says which search the list is of: the one of the value, or the one of the person', () => {
   const { worth: _none, ...forSale } = found({ total: 31, ads: [ad(4, { life: 80 })] })
   open(undefined, undefined, { forSale })
-  expect(screen.getByText(/^Da busca do valor\./)).toBeDefined()
+  expect(screen.getByText(/^Da busca do preço\./)).toBeDefined()
   expect(document.body.textContent).not.toMatch(/pedem|Da sua busca/)
   cleanup()
   const chose = [{ key: 'life', says: ['+80 de Vida'], min: 80 }]
   open({ found: found({ total: 5, worth: range(false), chose }) }, undefined, { forSale })
   expect(screen.getByText(/^Da sua busca: pedem 4 a 5/)).toBeDefined()
-  expect(screen.queryByText(/^Da busca do valor/)).toBeNull()
+  expect(screen.queryByText(/^Da busca do preço/)).toBeNull()
 })
 
 it('says what an ad is without, first of all, and never calls that one the same', () => {
@@ -273,7 +273,7 @@ it('says that they are the cheapest in the narrow window too', () => {
     ads: [ad(4, { life: 80 }), ad(5, { life: 81 })]
   })
   open(undefined, undefined, { forSale }, true)
-  expect(screen.getByText('Da busca do valor. Os 2 mais baratos:')).toBeDefined()
+  expect(screen.getByText('Da busca do preço. Os 2 mais baratos:')).toBeDefined()
 })
 
 describe('when none of the ads asks about the value', () => {
@@ -295,11 +295,11 @@ describe('when none of the ads asks about the value', () => {
     currency: 'divine',
     also: [{ low: 800, high: 1000, currency: 'exalted' }]
   } as Extract<CopiedItemCard['worth'], { is: 'range' }>
-  const why = /^O valor (é|fica)/
+  const why = /^O preço (é|fica)/
 
   it.each([
     [
-      'O valor é mais alto que os 2 mais baratos.',
+      'O preço é mais alto que os 2 mais baratos.',
       31,
       [
         [2, 'divine'],
@@ -307,7 +307,7 @@ describe('when none of the ads asks about the value', () => {
       ]
     ],
     [
-      'O valor é mais alto do que pedem nestes.',
+      'O preço é mais alto do que pedem nestes.',
       2,
       [
         [2, 'divine'],
@@ -315,7 +315,7 @@ describe('when none of the ads asks about the value', () => {
       ]
     ],
     [
-      'O valor é mais baixo: já houve parecidos por menos.',
+      'O preço é mais baixo: já houve parecidos por menos.',
       31,
       [
         [6, 'divine'],
@@ -323,7 +323,7 @@ describe('when none of the ads asks about the value', () => {
       ]
     ],
     [
-      'O valor fica entre estes preços.',
+      'O preço fica no meio destes.',
       31,
       [
         [3, 'divine'],
@@ -343,10 +343,10 @@ describe('when none of the ads asks about the value', () => {
     'É o máximo que achamos. Pode valer menos.',
     'The most we found. It may be worth less.'
   ]
-  const ABOVE = ['O valor é mais alto que os 2 mais baratos.', 'The value is above the 2 cheapest.']
+  const ABOVE = ['O preço é mais alto que os 2 mais baratos.', 'The price is above the 2 cheapest.']
   const BELOW = [
-    'O valor é mais baixo: já houve parecidos por menos.',
-    'The value is lower: others like it asked for less.'
+    'O preço é mais baixo: já houve parecidos por menos.',
+    'The price is lower: others like it asked for less.'
   ]
   it.each([
     ['from', 'over it', { atLeast: true }, [6, 9], LEAST],
@@ -421,5 +421,5 @@ it('does not call the search that of the value when the value is of the price fi
   cleanup()
   // What others ask for one like it goes before the price of its name.
   open(undefined, undefined, { forSale, price, worth: range(false) as never })
-  expect(screen.getByText('Da busca do valor.')).toBeDefined()
+  expect(screen.getByText('Da busca do preço.')).toBeDefined()
 })

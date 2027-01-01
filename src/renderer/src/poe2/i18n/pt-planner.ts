@@ -12,9 +12,9 @@ export const ptPlanner = {
   unsaidPieces: 'Faltam as suas peças.',
   unsaidLevelHow: 'Para o nível, deixe o app acompanhar o jogo.',
   unsaidPiecesHow:
-    'Para as peças, aperte “Trazer minhas peças” e, no jogo, Ctrl+C com o mouse em cima de cada uma.',
-  unsaidPiecesBring: 'Trazer minhas peças',
-  plannerEstimate: 'Build pronta no nível {n}: é o destino, não você.',
+    'Para as peças, aperte “Copiar minhas peças” e, no jogo, Ctrl+C com o mouse em cima de cada uma.',
+  unsaidPiecesBring: 'Copiar minhas peças',
+  plannerEstimate: 'Build pronta no nível {n}: é o objetivo, não você.',
   plannerNotes: 'Mais dicas de quem criou esta build',
   plannerNotesMore: 'Ver mais {n} dicas',
   plannerNotesMoreOne: 'Ver mais 1 dica',
@@ -37,7 +37,7 @@ export const ptPlanner = {
   dropHere: 'Solte aqui o arquivo da build ou a página salva do guia',
   guideTitle: 'Achou uma build na internet?',
   guideSites: 'De onde vem a build',
-  guideNotOpened: 'O app não abre páginas de guia. Baixe o arquivo da build e traga para cá:',
+  guideNotOpened: 'O app não abre páginas de guia. Baixe o arquivo da build e importe aqui:',
   guideOpen: 'Abrir o guia no {site}',
   guideProgram: 'Path of Building',
   guideMaxroll:

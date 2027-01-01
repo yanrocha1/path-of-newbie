@@ -24,8 +24,8 @@ A nuvem não tem Windows nem o jogo. Falta ver isto com o jogo aberto em "Janela
 10. O valor e a confiança são iguais nos dois.
 11. Copie mais três itens com valor. A lista fica do mais caro ao mais barato, e cada um diz há quanto tempo.
 12. No dia seguinte, abra o painel antes de copiar. Os itens de ontem dizem "há 1 dia", ou quantas horas faz.
-13. Em Ajustes, desligue "Buscar o valor no site de trocas" e copie um item raro. O painel diz que o preço não foi buscado porque a busca está desligada. Ligue de novo no fim.
-14. No app, use "Ajustar a busca" num item e volte ao jogo. O painel mostra o valor do app e diz "valor do app, sem o seu ajuste".
+13. Em Ajustes, desligue "Preço automático ao copiar" e copie um item raro. O painel diz que o preço não foi buscado porque a busca está desligada. Ligue de novo no fim.
+14. No app, use "Ajustar a busca" num item e volte ao jogo. O painel mostra o valor do app e diz "preço do app, sem o seu ajuste".
 
 ## Lugar
 
@@ -34,7 +34,7 @@ A nuvem não tem Windows nem o jogo. Falta ver isto com o jogo aberto em "Janela
 
 ## Atalho e custo
 
-17. Em Ajustes, tente F7, que é do app, F8, que é a foto do jogo, e a tecla da janelinha ligada. As três são recusadas, com o motivo. Escolha outra: ela funciona no jogo, e fora dele continua dos outros programas.
+17. Em Ajustes, tente F7, que é do app, F8, que é a foto do jogo, e a tecla da janela flutuante ligada. As três são recusadas, com o motivo. Escolha outra: ela funciona no jogo, e fora dele continua dos outros programas.
 18. Se tiver outro programa com atalho global, escolha a mesma tecla dele. Ajustes diz que ela já é de outro programa, também com o jogo atrás.
 19. No Gerenciador de Tarefas, anote memória e processador do app com o painel fechado, aberto por um minuto e fechado de novo por quatro minutos. No último, a memória volta para perto do começo.
 20. Veja os quadros por segundo do jogo com o painel aberto e fechado.

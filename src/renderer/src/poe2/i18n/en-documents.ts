@@ -26,7 +26,7 @@ export const enDocuments: typeof ptDocuments = {
   docRemoved: 'Deleted: {name}',
   docsRemoved: '{n} documents deleted',
   docUndo: 'Undo',
-  docBringBack: 'Bring it back',
+  docBringBack: 'Restore',
   docMaking: 'Making it…',
   docFailed: 'The AI could not make it',
   docFailedText: 'Nothing was lost. You can ask again.',

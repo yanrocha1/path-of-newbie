@@ -218,7 +218,7 @@ function sayNone(
       : ['foundRight', 'foundRightText']
 }
 
-/** What the tab says after "O que eu melhoro?": one step at a time, the first one first. */
+/** What the tab says after "Buscar melhorias": one step at a time, the first one first. */
 export function FoundSteps(props: {
   state: ImproveState
   menu: React.ReactNode

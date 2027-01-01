@@ -153,7 +153,7 @@ export function People(): React.JSX.Element {
             <SettingGroup>
               <SettingRow
                 symbol="flag"
-                name={say('Deixar pronto para jogar', 'Get ready to play')}
+                name={say('Recursos enquanto você joga', 'Features while you play')}
                 text={say('O que ajuda enquanto você joga.', 'What helps while you play.')}
               >
                 <Button>{say('Abrir', 'Open')}</Button>

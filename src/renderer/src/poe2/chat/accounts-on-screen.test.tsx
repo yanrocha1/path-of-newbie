@@ -309,7 +309,7 @@ describe('the preferences', () => {
   it('say what happens to the conversations before an account is removed', () => {
     know(account('um', { active: true }))
     render(<AccountsPage />)
-    fireEvent.click(screen.getByRole('button', { name: 'Tirar conta' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Remover conta' }))
     expect(text()).toContain('Suas conversas ficam no app')
   })
 })

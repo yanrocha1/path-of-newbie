@@ -1,6 +1,6 @@
-/** What the button "O que eu melhoro?" finds, step by step. */
+/** What the button "Buscar melhorias" finds, step by step. */
 export const ptFound = {
-  foundAsk: 'O que eu melhoro?',
+  foundAsk: 'Buscar melhorias',
   foundPieces: 'As peças',
   foundStop: 'Parar',
   foundAgain: 'Procurar de novo',
@@ -112,6 +112,6 @@ export const ptFound = {
   foundFree: 'de graça',
   foundEmptyShort: 'vazio',
   foundAskAi: 'Perguntar',
-  foundAskAiText: 'Sobre o passo "{step}" de O que eu melhoro?: por que ele vem primeiro?',
+  foundAskAiText: 'Sobre o passo "{step}" de Buscar melhorias: por que ele vem primeiro?',
   foundWorks: 'Dá para usar o app enquanto isso.'
 }

@@ -108,7 +108,7 @@ it('takes several files of any kind at once, pasted, each as a chip that comes o
   expect(screen.getByText('Build · Lich · nível 42')).toBeTruthy()
   expect(screen.getByText('TXT')).toBeTruthy()
   expect(readPrints('s')).toHaveLength(1)
-  fireEvent.click(screen.getByRole('button', { name: 'Tirar minhas anotações.txt' }))
+  fireEvent.click(screen.getByRole('button', { name: 'Remover minhas anotações.txt' }))
   expect(names()).toEqual(['Guia ação.build'])
   enter()
   await waitFor(() => expect(onSend).toHaveBeenCalledOnce())

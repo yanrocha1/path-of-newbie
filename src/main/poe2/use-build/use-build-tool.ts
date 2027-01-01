@@ -37,7 +37,7 @@ const WHY_NOT: Partial<Readonly<Record<Poe2BuildErrorCode, string>>> = {
   'unknown-version': 'it is of a version of the game or of the program that the app does not know',
   'too-large': 'it is too large',
   'too-many':
-    'My builds is full. The player has to take one out first, in the "Minhas builds" ("My builds") tab',
+    'My builds is full. The player has to remove one first, in the "Minhas builds" ("My builds") tab',
   offline: 'there is no internet',
   'site-unreachable': 'the site did not answer',
   'link-not-accepted': 'the app does not open links of that site',

@@ -85,7 +85,7 @@ export const ptImprove = {
   improveNoPiecesText:
     'No jogo, passe o mouse em cada peça que você usa e aperte Ctrl+C. O app mede quais vale trocar.',
   improveNothing: 'Suas peças estão em dia',
-  improveNothingText: 'Todas dão o que a build pede nesta etapa. O próximo ganho está na árvore.',
+  improveNothingText: 'Todas dão o que a build pede nesta fase. O próximo ganho está na árvore.',
   improveNoGain: 'Nenhuma troca com ganho',
   improveNoGainText: 'O app mediu as suas peças e não achou o que melhore você agora.',
   improveNotAll: 'Nem tudo foi medido',
@@ -110,7 +110,7 @@ export const ptImprove = {
   improveOtherCharacterText:
     'As peças são de quem está em jogo, e a build na tela é de outro. O app só compara com a build certa.',
   improveOpenBuild: 'Abrir a build dele',
-  improveBringBuild: 'Trazer a build dele',
+  improveBringBuild: 'Importar a build dele',
   improveWho: 'Nada para trocar aqui',
   improveWhoText: 'O app ainda não sabe se quem está em jogo é o personagem desta build.',
   improveNoGoal: 'A build não diz as peças',

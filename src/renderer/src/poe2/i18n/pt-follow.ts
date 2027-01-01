@@ -15,7 +15,7 @@ export const ptFollow = {
     'Outra build na tela: é a que está agora em {file}. A de antes, {build}, ficou guardada inteira. Se voltar, ela deixa de acompanhar esse arquivo.',
   followBack: 'Voltar',
   followNoRoom:
-    'Outra build em {file}, mas você já tem 20 guardadas. Tire uma da lista para ela entrar. A build daqui continua como estava.',
+    'Outra build em {file}, mas você já tem 20 guardadas. Remova uma da lista para ela entrar. A build daqui continua como estava.',
   followTryAgain: 'Tentar de novo',
   followClose: 'Fechar aviso',
 
@@ -57,7 +57,7 @@ export const ptFollow = {
   setFollowDropped:
     'Você arrastou esta build, e assim o app não sabe onde fica o arquivo. Para acompanhar, use o botão de escolher arquivo ou a lista de builds deste PC.',
   setFollowPlanner:
-    'O app ainda não acompanha arquivos .build. Quando ele mudar, traga o arquivo de novo.',
+    'O app ainda não acompanha arquivos .build. Quando ele mudar, importe o arquivo de novo.',
   setFollowFailed: 'Não deu certo agora. Tente de novo.',
 
   winBuildUpdated: 'Build atualizada.',

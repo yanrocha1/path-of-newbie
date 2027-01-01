@@ -1,7 +1,7 @@
 import type { ptFound } from './pt-found'
 
 export const enFound: Record<keyof typeof ptFound, string> = {
-  foundAsk: 'What do I improve?',
+  foundAsk: 'Find upgrades',
   foundPieces: 'The pieces',
   foundStop: 'Stop',
   foundAgain: 'Look again',
@@ -120,6 +120,6 @@ export const enFound: Record<keyof typeof ptFound, string> = {
   foundFree: 'free',
   foundEmptyShort: 'empty',
   foundAskAi: 'Ask',
-  foundAskAiText: 'About the step "{step}" of What do I improve?: why does it come first?',
+  foundAskAiText: 'About the step "{step}" of Find upgrades: why does it come first?',
   foundWorks: 'You can use the app meanwhile.'
 }

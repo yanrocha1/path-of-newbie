@@ -193,7 +193,7 @@ export const BUILD_TOOL_DEFINITIONS: readonly BuildToolDefinition[] = [
   {
     name: 'use_build',
     description:
-      'Puts another build in use, from this conversation, which goes on with it. The app reads and checks the file itself. Use it whenever the player asks to use, switch to or bring a build. The .build files of the phases of one guide become one build in one call: never one call for each. Depending on their access, the app shows a card with one button or changes it at once; the answer says which. For a change of the build in use you worked out, use offer_build.',
+      'Puts another build in use, from this conversation, which goes on with it. The app reads and checks the file itself. Use it whenever the player asks to use, switch to or import a build. The .build files of the phases of one guide become one build in one call: never one call for each. Depending on their access, the app shows a card with one button or changes it at once; the answer says which. For a change of the build in use you worked out, use offer_build.',
     inputSchema: object(
       {
         build: text(

@@ -146,6 +146,11 @@ html[data-view='whole'] :is(body, #root) {
   grid-column: 1 / -1;
   color: var(--poe2-text);
 }
+/* The longest of them is a hair wider than the narrowest column: it stays on one line. */
+.poe2 .whole-item[data-form='column'] .ads-for-sale > header p[data-why] {
+  margin-right: calc(-1 * var(--poe2-space-2));
+  letter-spacing: 0;
+}
 .poe2 .whole-item[data-form='column'] section:first-child > header {
   display: flex;
   flex: none;

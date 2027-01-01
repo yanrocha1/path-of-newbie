@@ -227,6 +227,15 @@ export const least = scene(LEAST)
 export const leastEnglish = scene(LEAST, { language: 'en' })
 export const columnLeast = scene(LEAST, column)
 export const columnLeastEnglish = scene(LEAST, { ...column, language: 'en' })
+/** Up to that, with the ads on both sides of it too. */
+const MOST: Partial<CopiedItemCard> = {
+  worth: { ...asked(4.5, 4.5), trust: 'low', why: 'old-ads', atMost: true },
+  forSale: FOUND
+}
+export const most = scene(MOST)
+export const mostEnglish = scene(MOST, { language: 'en' })
+export const columnMost = scene(MOST, column)
+export const columnMostEnglish = scene(MOST, { ...column, language: 'en' })
 export const columnAbove = scene(ABOVE, column)
 export const columnAboveEnglish = scene(ABOVE, { ...column, language: 'en' })
 

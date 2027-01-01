@@ -1,0 +1,40 @@
+name: Clique na busca
+
+# Experimento do ramo: o primeiro clique na busca por cima do jogo, no Windows de verdade.
+on:
+  push:
+    branches: [claude/ajustes-0161]
+    paths:
+      - .github/workflows/clique-na-busca.yml
+      - config/scripts/poe2/windows/clique-na-busca/**
+
+permissions:
+  contents: read
+
+concurrency:
+  group: clique-na-busca-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  prova:
+    name: Clique na busca no Windows
+    runs-on: windows-2022
+    timeout-minutes: 15
+    steps:
+      - name: Baixar o projeto
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+      - name: Preparar
+        uses: ./.github/actions/poe2-preparar
+        with:
+          nativas: 'true'
+      - name: Provar
+        shell: pwsh
+        timeout-minutes: 4
+        run: |
+          $jogo = "$env:RUNNER_TEMP\jogo-de-mentira.exe"
+          & "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe" /nologo /r:System.Windows.Forms.dll /r:System.Drawing.dll "/out:$jogo" config\scripts\poe2\windows\clique-na-busca\jogo-de-mentira.cs
+          $electron = node -p "require('electron')"
+          & $electron config\scripts\poe2\windows\clique-na-busca\sonda.cjs $jogo 2>&1 | Out-String -Stream
+          exit $LASTEXITCODE

@@ -94,9 +94,13 @@ function campaignOf(
   })
   const isTaken = ({ id, logId }: (typeof CAMPAIGN.rewards)[number]): boolean =>
     points.includes(id) || (logId !== null && found?.rewards.includes(logId) === true)
-  // One with no line of its own in the log is never known to lack.
+  // The game has the names of these bonuses, and most logs never write one: only where it wrote some is
+  // another known to lack. One with no line of its own never is.
+  const writesThem = (found?.rewards.length ?? 0) > 0
   const isAbsent = (one: (typeof CAMPAIGN.rewards)[number]): boolean =>
-    isPointReward(one.id) ? absent.includes(one.id) : one.logId !== null && !isTaken(one)
+    isPointReward(one.id)
+      ? absent.includes(one.id)
+      : writesThem && one.logId !== null && !isTaken(one)
   return (
     found && {
       act: actBySigns(signs, found.act),

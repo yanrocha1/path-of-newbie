@@ -21,7 +21,13 @@ import type { ShownCharacter } from '../build/shown-character'
 import { weaponsInstead } from '../build/weapons-counted'
 import type { CheckNotice, CheckTarget } from '../check-up/check-notice'
 import type { Poe2Texts } from '../i18n/texts'
-import { ownNumbersNote, unknownNote } from '../live/live-words'
+import {
+  bonusesNote,
+  canMatchGame,
+  ownNumbersNote,
+  socketsNote,
+  unknownNote
+} from '../live/live-words'
 import type { OwnMeasuring } from '../live/own-numbers-store'
 
 export function numbersOf(
@@ -122,7 +128,16 @@ export function numbersPart(
   weaponSet?: WeaponSet
 ): Pick<
   PlayingView,
-  'numbers' | 'numbersNote' | 'isCounted' | 'numbersAre' | 'numbersSet' | 'calculating' | 'spirit'
+  | 'numbers'
+  | 'numbersNote'
+  | 'isCounted'
+  | 'numbersAre'
+  | 'numbersSet'
+  | 'calculating'
+  | 'spirit'
+  | 'bonusesNote'
+  | 'canMatch'
+  | 'socketsNote'
 > {
   const { t } = texts
   const damageOf = (
@@ -149,7 +164,12 @@ export function numbersPart(
   if (!numbers || isKnown || last) {
     const shown = isKnown ? numbers : last
     const instead = weaponsInstead(shown?.stats, weaponSet)
+    const bonuses = shown && bonusesNote({ t }, shown)
+    const sockets = shown && socketsNote({ t }, shown)
     return {
+      ...(bonuses && { bonusesNote: bonuses }),
+      ...(bonuses && shown && canMatchGame(shown) && { canMatch: true as const }),
+      ...(sockets && { socketsNote: sockets }),
       numbers: ownNumbersOf(
         shown,
         ...damageOf(

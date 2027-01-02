@@ -145,7 +145,7 @@ export function otherBuilds(of: {
           character &&
           rivalOf(character.id, kept.id, await store.listKept(), desk.state().characters)
       },
-      { character: null, ...(campaign && { campaign }) }
+      { character: { level }, ...(campaign && { campaign }) }
     )
     return withLent(build, {
       stage: stageOf(build, level),

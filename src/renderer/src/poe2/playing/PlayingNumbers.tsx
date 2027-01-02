@@ -3,6 +3,7 @@ import type { TextKey } from '../i18n/texts'
 import { NumberChange } from '../motion/NumberChange'
 import type { Gesture } from '../motion/symbol-gestures'
 import { LivingIcon } from '../shell/LivingIcon'
+import { Button } from '../system/Button'
 import type { PlayingPart } from './playing-part'
 
 const LABELS = {
@@ -160,6 +161,21 @@ export function PlayingNumbers({ view, texts, act }: PlayingPart): React.JSX.Ele
             </div>
           ))}
       </dl>
+      {view.bonusesNote || view.socketsNote ? (
+        <div className="pl-bonuses">
+          {view.bonusesNote ? <span>{view.bonusesNote}</span> : null}
+          {view.canMatch ? (
+            <Button kind="word" onClick={() => act({ name: 'playing-open', place: 'match-game' })}>
+              {t('matchGame')}
+            </Button>
+          ) : null}
+          {view.socketsNote ? (
+            <Button kind="word" onClick={() => act({ name: 'playing-open', place: 'tree' })}>
+              {view.socketsNote}
+            </Button>
+          ) : null}
+        </div>
+      ) : null}
       {view.spirit ? (
         <p className="pl-spirit" data-sure={view.spirit.sure ? '' : undefined}>
           {view.spirit.text}

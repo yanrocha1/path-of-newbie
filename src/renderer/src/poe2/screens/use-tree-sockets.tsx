@@ -21,7 +21,12 @@ export function useTreeSockets(
   const jewels = useJewelsView()
   const { sockets, open, choosing } = jewels
   const act = (asked: PlayingAct): void => {
-    if (!actOnJewels(asked) && asked.name === 'playing-open' && asked.place !== 'pieces') {
+    if (
+      !actOnJewels(asked) &&
+      asked.name === 'playing-open' &&
+      asked.place !== 'pieces' &&
+      asked.place !== 'match-game'
+    ) {
       openPlace(asked.place)
     }
   }

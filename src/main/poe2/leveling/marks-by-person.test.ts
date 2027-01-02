@@ -5,6 +5,7 @@ import {
   marksFileIn,
   marksOfPerson,
   rivalOf,
+  toldBy,
   withMarksOf,
   withOwner,
   type MarksFile
@@ -53,6 +54,19 @@ it('gives the marks from before to the one they may be of, and loses none', () =
     marks('bonus/a5-spirit', 'gem/spark', 'bonus/a3-spirit')
   )
   expect(marksOfPerson(theirs, 'third', OLD)).toBeNull()
+})
+
+it('gives no marks from before to a new one whose log never writes a bonus by its name', () => {
+  const before = marks('bonus/a5-spirit', 'gem/spark')
+  const campaign = { act: 1, actNow: 1, area: 12, rewards: [] } as const
+  const told = (level: number, absent?: readonly string[]) =>
+    toldBy({ character: { level }, campaign: { ...campaign, ...(absent && { absent }) } })
+  // Nothing is known to lack, and still a bonus of so far ahead is of another.
+  expect(marksOfPerson(before, 'new', told(12, []))).toBeNull()
+  const after = kept(withMarksOf(before, 'new', told(12, []), add('bonus/a1-frio')))
+  expect(marksOfPerson(after, 'old', told(67, []))).toEqual(before)
+  // With some of the log missing, nobody can say.
+  expect(marksOfPerson(before, 'new', told(12))).toEqual(before)
 })
 
 it('names the marks from before by who got further in the build, and that one keeps them for good', () => {

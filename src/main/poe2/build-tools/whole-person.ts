@@ -65,7 +65,7 @@ export function wholePerson(
   const items = onBody(own.pieces).map(({ slot, text }) => ({ slot, raw: plainItemText(text) }))
   const xml = steppedXml(levelled, UNCHANGED_PLAN, { items, weaponSet: 1 }, [], null)
   const isBetween = progressAt(own.level) === 'unknown'
-  const { has, left } = own.rewards ?? NO_REWARDS_KNOWN
+  const { has, left, assumed } = own.rewards ?? NO_REWARDS_KNOWN
   const isKnown = own.penalty !== null && own.penalty !== undefined
   const places = onBody(own.pieces).map(({ slot }) => slot)
   const jewels = jewelsOf(own.pieces).length
@@ -83,7 +83,7 @@ export function wholePerson(
       ...(isBetween && isKnown
         ? [`By the game's log their elemental resistances lose ${own.penalty} where they are.`]
         : []),
-      `Bonuses of the campaign counted, those the app knows they took: ${has.length}.${
+      `Bonuses of the campaign counted, those the app knows they took${assumed ? ' and the fixed ones of the acts behind them, which nobody confirmed' : ''}: ${has.length}.${
         Object.keys(left).length > 0
           ? ' Whether they took the others is not known: the real resistances, attributes and Spirit may be a little higher, so say to check in the game before calling any of those short.'
           : ''

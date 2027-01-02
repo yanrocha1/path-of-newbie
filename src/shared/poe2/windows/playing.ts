@@ -164,6 +164,12 @@ export type PlayingView = {
   readonly numbersSet?: 1 | 2
   /** What is on the screen meanwhile are the last ones. */
   readonly calculating: boolean
+  /** What of the campaign is in the numbers, or may be missing, and nobody confirmed. */
+  readonly bonusesNote?: string
+  /** That can be settled with the numbers the game shows. */
+  readonly canMatch?: true
+  /** Sockets with no jewel in the app, in words. */
+  readonly socketsNote?: string
   /** Missing while all the Spirit asked fits. */
   readonly spirit?: PlayingSpirit
   /** The numbers and pieces are of this other stage, which the person is looking at. */
@@ -304,6 +310,8 @@ export function readPlaying(raw: unknown): PlayingView | null {
     const levelNews = orNull(from.levelNews, readLevelNews)
     const ahead = orNull(from.ahead, readAhead)
     const spirit = orNull(from.spirit, readSpirit)
+    const bonusesNote = wordsOrNull(from.bonusesNote, LINE)
+    const socketsNote = wordsOrNull(from.socketsNote, LINE)
     const clicked = orNull(from.clicked, (one) => {
       const click = fields(one, 'click')
       return { n: count(click.n), taken: click.taken === true }
@@ -341,6 +349,9 @@ export function readPlaying(raw: unknown): PlayingView | null {
       numbersAre: oneOf(['mine', 'target', 'no-pieces'], from.numbersAre) ?? 'target',
       ...((from.numbersSet === 1 || from.numbersSet === 2) && { numbersSet: from.numbersSet }),
       calculating: from.calculating === true,
+      ...(bonusesNote && { bonusesNote }),
+      ...(from.canMatch === true && { canMatch: true as const }),
+      ...(socketsNote && { socketsNote }),
       ...(spirit && { spirit }),
       otherStage: wordsOrNull(from.otherStage, NAME),
       pieces: listOf(from.pieces, ITEM_SLOTS.length, readPiece),

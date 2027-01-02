@@ -202,3 +202,36 @@
     border-left-color: transparent;
   }
 }
+
+/* What of the numbers nobody confirmed, and where to make them those of the game. */
+.poe2 :is(.own-bonuses, .pl-bonuses) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--poe2-space-3);
+  margin-left: calc(var(--poe2-unit) * 0.75);
+  color: var(--poe2-muted);
+  font: var(--poe2-letter-1);
+}
+.poe2 .match-game {
+  display: grid;
+  gap: var(--poe2-space-3);
+}
+.poe2 .match-game p {
+  margin: 0;
+}
+.poe2 .match-game :is(.match-ask, .match-left) {
+  display: grid;
+  gap: var(--poe2-space-2);
+}
+.poe2 .match-ask .po-button {
+  height: auto;
+  padding-block: var(--poe2-space-2);
+  white-space: normal;
+  text-align: start;
+}
+.poe2 .match-game > div:not(.match-ask, .match-left) {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--poe2-space-3);
+}

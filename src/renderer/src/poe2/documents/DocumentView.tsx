@@ -14,6 +14,7 @@ import {
   titleOf,
   type KeptDocument
 } from './documents-store'
+import { isWalkingByKeys } from './last-hand'
 import { usePageWith } from './use-page-with'
 
 function Tool(props: {
@@ -63,6 +64,7 @@ function useDownload(document: KeptDocument): {
 export function DocumentView({ document }: { document: KeptDocument }): React.JSX.Element {
   const { t } = useText()
   const back = useRef<HTMLButtonElement>(null)
+  const tools = useRef<HTMLDivElement>(null)
   const { page } = readKept(document)
   const title =
     titleOf(document, usePoe2Preferences(({ spoilers }) => spoilers) ? null : '…') ??
@@ -70,14 +72,14 @@ export function DocumentView({ document }: { document: KeptDocument }): React.JS
   const isMaking = document.state === 'making'
   const isFailed = document.state === 'failed' || (page === null && !isMaking)
   const { download, ended } = useDownload(document)
-  // Whoever came by the keyboard goes on from here.
-  useEffect(() => back.current?.focus({ preventScroll: true }), [])
+  // Tab goes on from here for everyone; the ring is for whoever came by the keyboard.
+  useEffect(() => (isWalkingByKeys() ? back : tools).current?.focus({ preventScroll: true }), [])
   const say = useSayInConversation()
   const ask = (): void => askInConversation(t('docAskChange', { title }))
   const goOn = (): void => say(t(page ? 'docAskContinue' : 'docAskAgain', { title }))
   return (
     <div className="docs-view">
-      <div className="docs-tools" role="toolbar" aria-label={title}>
+      <div ref={tools} className="docs-tools" role="toolbar" aria-label={title} tabIndex={-1}>
         <button ref={back} type="button" className="docs-back" onClick={() => showDocument(null)}>
           <Icon name="undo" size={18} inherit />
           {t('back')}

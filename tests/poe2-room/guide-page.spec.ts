@@ -70,13 +70,24 @@ for (const size of SIZES) {
         const wide = [...element.querySelectorAll('.doc :is(p, h1, h2, h3, h4, li, figure, table)')]
           .filter((one) => one.getBoundingClientRect().right > edge.right + 1)
           .map((one) => one.textContent)
-        const images = [...element.querySelectorAll<HTMLImageElement>('.doc-figure img')]
+        const images = [...element.querySelectorAll<HTMLImageElement>('.doc img')]
         const stretched = images
-          .filter(({ width, naturalWidth }) => width > naturalWidth)
-          .map(({ alt }) => alt)
-        return { wide, stretched }
+          .filter((one) => {
+            const { width, height } = one.getBoundingClientRect()
+            return width > one.naturalWidth + 0.5 || height > one.naturalHeight + 0.5
+          })
+          .map((one) => `${one.closest('section')?.dataset.kind} ${one.alt}`)
+        // The plate lies close around a small picture.
+        const empty = [...element.querySelectorAll('.doc-opening, [data-kind="feature"]')]
+          .flatMap((one) => [...one.querySelectorAll('[data-from="name"] .doc-plate')])
+          .filter((plate) => {
+            const image = plate.querySelector('img')!.getBoundingClientRect()
+            const { width, height } = plate.getBoundingClientRect()
+            return width > image.width + 200 || height > image.height + 200
+          }).length
+        return { wide, stretched, empty }
       })
-      expect({ story, ...wrong }).toEqual({ story, wide: [], stretched: [] })
+      expect({ story, ...wrong }).toEqual({ story, wide: [], stretched: [], empty: 0 })
     }
   })
 }
@@ -104,4 +115,59 @@ test('a picture that does not exist leaves no place for it', async ({ page }) =>
     .first()
     .evaluate((piece) => getComputedStyle(piece).gridTemplateColumns.split(' ').length)
   expect(columns).toBe(1)
+})
+
+test('a picture that came broken goes away with its place', async ({ page }) => {
+  await open(page, 'campaign')
+  const feature = page.locator('.doc-piece[data-kind="feature"]').first()
+  await expect(feature.locator('.doc-plate img')).toHaveCount(1)
+  await feature.locator('.doc-plate img').evaluate((image: HTMLImageElement) => {
+    image.src = 'data:image/png;base64,AAAA'
+  })
+  await expect(feature.locator('.doc-figure')).toHaveCount(0)
+  const { words, whole } = await feature.evaluate((piece) => ({
+    words: piece.querySelector('.doc-words')!.getBoundingClientRect().left,
+    whole: piece.getBoundingClientRect().left
+  }))
+  expect(words).toBe(whole)
+})
+
+for (const size of SIZES) {
+  test(`at ${size.width} the line of time goes from side to side`, async ({ page }) => {
+    await page.setViewportSize(size)
+    await open(page, 'campaign')
+    const at = await page.locator('[data-kind="timeline"] > ol').evaluate((list) => {
+      const edge = list.getBoundingClientRect()
+      const stops = [...list.children].map((one) => one.getBoundingClientRect())
+      return {
+        rows: new Set(stops.map(({ top }) => Math.round(top))).size,
+        last: (stops.at(-1)!.left - edge.left) / edge.width,
+        end: Math.round(stops.at(-1)!.right - edge.right)
+      }
+    })
+    expect(at.rows).toBe(1)
+    expect(at.last).toBeGreaterThan(0.6)
+    expect(at.end).toBe(0)
+  })
+}
+
+test('the ring on Back is only for who walks by the keyboard', async ({ page }) => {
+  const back = page.locator('.docs-back')
+  const isRinged = (): Promise<boolean> =>
+    back.evaluate((button) => button.matches(':focus-visible'))
+  await open(page, 'campaign')
+  expect(await isRinged()).toBe(false)
+  await back.click()
+  const first = page.locator('.docs-open').first()
+  await first.click()
+  await back.waitFor()
+  expect(await isRinged()).toBe(false)
+  // Tab still goes on from there.
+  await page.keyboard.press('Tab')
+  expect(await isRinged()).toBe(true)
+  await page.keyboard.press('Enter')
+  await first.focus()
+  await page.keyboard.press('Enter')
+  await back.waitFor()
+  expect(await isRinged()).toBe(true)
 })

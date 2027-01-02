@@ -53,7 +53,7 @@ for (const story of ['campaign', 'piece', 'steps']) {
       .evaluateAll((all) => all.filter((one) => !(one as HTMLImageElement).naturalWidth).length)
     expect({ asked, wrong, broken }).toEqual({ asked: [], wrong: [], broken: 0 })
     expect(await alone.locator('.doc-figure').count()).toBe(
-      story === 'campaign' ? 2 : story === 'piece' ? 3 : 0
+      story === 'campaign' ? 1 : story === 'piece' ? 6 : 0
     )
     await alone.screenshot({ path: info.outputPath(`${story}.png`), fullPage: true })
   })

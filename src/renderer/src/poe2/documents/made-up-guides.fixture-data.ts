@@ -6,35 +6,33 @@ import {
   PIECE_EN,
   PIECE_PT
 } from '../../../../shared/poe2/documents/made-up-guides.fixture-data'
-import { madeUp } from '../pictures/made-up-picture.fixture-data'
 import type { KeptDocument } from './documents-store'
 
-const asAddress = (drawing: string): string => `data:image/svg+xml,${encodeURIComponent(drawing)}`
-
-/** A landscape of triangles, in the place of a photo of the wiki or of the person. */
-function madeUpPhoto(hue: number): string {
-  return asAddress(
-    `<svg xmlns="http://www.w3.org/2000/svg" width="960" height="600" viewBox="0 0 960 600"><defs><linearGradient id="s" x2="0" y2="1"><stop stop-color="hsl(${hue} 45% 9%)"/><stop offset="1" stop-color="hsl(${hue + 30} 60% 38%)"/></linearGradient><radialGradient id="l"><stop stop-color="hsl(${hue + 40} 90% 78%)"/><stop offset="1" stop-color="hsl(${hue + 30} 80% 50%)" stop-opacity="0"/></radialGradient></defs><path fill="url(#s)" d="M0 0h960v600H0z"/><circle cx="600" cy="330" r="230" fill="url(#l)"/><path fill="hsl(${hue} 35% 16%)" d="M0 430 190 230 330 400 470 290 640 470 790 300 960 440V600H0z"/><path fill="hsl(${hue} 40% 8%)" d="M0 520 240 400 420 530 620 420 800 540 960 470V600H0z"/></svg>`
-  )
+declare global {
+  /** Only in config/scripts/poe2/fotos-dos-guias.mjs, on a computer with internet. */
+  var poe2RealPicture: ((key: PictureKey) => Promise<string | null>) | undefined
 }
 
-const ICON = /^wiki:(.+)_inventory_icon\.png$/
+/** The pictures of the game that are in the repository: inside the page, as main hands them over. */
+const OURS = import.meta.glob<string>('../assets/[A-Z]*.webp', {
+  query: '?inline',
+  import: 'default'
+})
 
-/** What main would answer. The piece of the wiki is larger than the one of the game's site. */
-export function madeUpAnswer(key: PictureKey): string | null {
-  const icon = ICON.exec(key)?.[1]
-  if (icon) {
-    return madeUp(`base:${icon}`).replace(/(width|height)%3D%22156/g, '$1%3D%22300')
-  }
-  return key.startsWith('wiki:') ? madeUpPhoto(key.length * 17) : madeUp(key)
+/** What main would answer: the real picture, or nothing. A drawing in its place would show a page that
+ *  nobody will have. */
+export async function realPicture(key: PictureKey): Promise<string | null> {
+  const name = key.slice(key.indexOf(':') + 1).replaceAll(' ', '_')
+  return (
+    (await globalThis.poe2RealPicture?.(key)) ?? (await OURS[`../assets/${name}.webp`]?.()) ?? null
+  )
 }
 
 const guide = (id: string, text: string): KeptDocument => ({
   id,
   text,
   state: 'ready',
-  madeAt: '2026-01-05T12:00:00.000Z',
-  pictures: { 'img-0000000000aa': madeUpPhoto(205) }
+  madeAt: '2026-01-05T12:00:00.000Z'
 })
 
 export const CAMPAIGN = 'doc-000000a1'

@@ -13,7 +13,7 @@ Uma ferramenta, `documents`, na mesma lista das outras (`app-tool-list.ts`) para
 | `write`  | `text`, `id?`, `more?` | o id, as partes que já existem e o que o conferidor não entendeu |
 | `remove` | `id`                   | feito; a pessoa tem um minuto de Desfazer                        |
 
-- **Pouco peso:** toda conversa carrega só a descrição da ferramenta, com 724 letras (uns 180 tokens) de 28,3 mil das ferramentas todas. As regras de escrita, com o modelo (2 mil letras, uns 550 tokens; antes eram 1,2 mil), só vão na primeira chamada ou quando a IA erra (`how-to-write.ts`).
+- **Pouco peso:** toda conversa carrega só a descrição da ferramenta, com 724 letras (uns 180 tokens) de 28,3 mil das ferramentas todas. As regras de escrita, com o modelo (2,4 mil letras, uns 600 tokens; antes eram 1,2 mil), só vão na primeira chamada ou quando a IA erra (`how-to-write.ts`).
 - **Quando não usar:** a descrição diz, em uma frase, que build, árvore, Leveling e caminho do Atlas têm as ferramentas deles.
 - **Partes:** `more: true` avisa que ainda vem mais. O plano antigo pedia uma marca no fim (`isLast`), e uma IA fraca que esquecesse dela faria um guia inteiro aparecer como parado.
 - **Atualizar em vez de repetir:** com `id`, só entram as abas ou peças que vieram; o título, a versão e as fontes ficam (`join-document.ts`). Sem `id` e com um título que já existe, o app devolve o id; se a IA insistir, ele atualiza aquele. Nunca nasce um segundo igual.
@@ -39,7 +39,8 @@ A IA escreve `imagem: nome | legenda` embaixo de `[pagina]`, `[aba]`, de uma pe�
 | `anexo 1`                        | a foto que a pessoa anexou naquela conversa, redesenhada pequena e guardada dentro do próprio documento         |
 
 - **O caminho é o mesmo das [imagens do jogo](IMAGENS-DO-JOGO.md):** quem busca é o processo principal, só nos dois endereços permitidos, quando aparece na tela, uma vez, e fica no PC. Da wiki o app recebe só o nome do arquivo, e a pasta sai de uma conta sobre o nome.
-- **Nada maior do que é**, e a que não existe não deixa lugar vazio. Desligar as imagens do jogo nos ajustes vale aqui também.
+- **Nada maior do que é.** Um item pequeno fica do tamanho dele, sobre uma placa de couro justa. A que não existe, ou chega quebrada, sai com o lugar dela.
+- **As fotos da prova usam imagens reais.** `node config/scripts/poe2/fotos-dos-guias.mjs`, num PC com internet, busca cada uma pelo caminho do app, fotografa os guias e diz o que não veio. Não abre janela. Desligar as imagens do jogo nos ajustes vale aqui também.
 - **Sem spoilers**, uma imagem da wiki só aparece se o nome do arquivo provar o que é: um item que o app conhece, ou só palavras de mecânica. As outras nem são buscadas. Uma foto da pessoa com um nome entre `||` na legenda também some.
 - **A foto anexada** só entra pela conversa em que foi entregue. Vai com o documento para as cópias de segurança e some com ele.
 - **Imagem feita pela IA:** hoje nenhuma IA faz imagem dentro do app, porque isso está desligado no Codex e no OpenCode. Uma feita fora entra como anexo.

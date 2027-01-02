@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { captionOf, type Picture } from '../../../../../shared/poe2/documents'
 import type { PictureKey } from '../../../../../shared/poe2/game-pictures'
 import { isScene, paintingOf, type PaintingId } from './paintings'
@@ -26,15 +27,20 @@ function Framed(props: {
   picture: Picture
   address: string
   wikiKey?: PictureKey | null
-}): React.JSX.Element {
+}): React.JSX.Element | null {
   const { picture, address, wikiKey = null } = props
   const { t } = usePage()
+  const [broken, setBroken] = useState<string | null>(null)
+  if (broken === address) {
+    return null
+  }
   const hasCredit = picture.from === 'wiki' && wikiKey !== null
   return (
     <figure className="doc-figure" data-from={picture.from}>
       <span className="doc-plate">
         <img
           src={address}
+          onError={() => setBroken(address)}
           alt={captionOf(picture) || (picture.from === 'name' ? picture.name : '')}
         />
       </span>

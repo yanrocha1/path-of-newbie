@@ -98,17 +98,29 @@
 .doc-figure:is([data-from='wiki'], [data-from='attached']) img {
   border-radius: var(--poe2-corner);
 }
-/* A piece stands in a light of its own, which also fills the place of a small one. */
+/* A piece is small, and stays small: it lies on a plate of worked leather, close around it. */
 .doc-figure[data-from='name'] .doc-plate {
+  --doc-ring: color-mix(in srgb, var(--poe2-accent) 16%, transparent);
   box-sizing: border-box;
   min-width: calc(var(--poe2-unit) * 15);
   min-height: calc(var(--poe2-unit) * 15);
-  padding: var(--poe2-space-4);
-  background: radial-gradient(
-    closest-side,
-    color-mix(in srgb, var(--poe2-leather) 90%, transparent),
-    transparent
-  );
+  padding: calc(var(--poe2-unit) * 2.5);
+  border-radius: var(--poe2-corner);
+  background:
+    radial-gradient(
+      circle closest-side,
+      color-mix(in srgb, var(--poe2-accent) 26%, transparent),
+      transparent
+    ),
+    radial-gradient(
+      circle closest-side,
+      transparent 78%,
+      var(--doc-ring) 78% 79%,
+      transparent 79% 88%,
+      var(--doc-ring) 88% 89%,
+      transparent 89%
+    ),
+    radial-gradient(circle, var(--poe2-leather), var(--poe2-surface));
 }
 .doc-figure[data-from='name'] img {
   filter: var(--poe2-shadow-piece);
@@ -154,8 +166,8 @@
   gap: var(--poe2-space-3);
   min-width: 0;
 }
-/* Beside a picture the AI chose, the painting is only the air around it. */
-.doc-opening:has(> .doc-figure) > .doc-art {
+/* Beside a large picture the painting is only the air around it. */
+.doc-opening:has(> .doc-figure:not([data-from='name'])) > .doc-art {
   opacity: 0.28;
 }
 .doc .doc-about {
@@ -553,13 +565,16 @@ button.doc-spoiler:hover {
   background: none;
 }
 .doc-picture > :is(img, .gem-stone) {
-  width: 76%;
-  height: 76%;
+  max-width: 76%;
+  max-height: 76%;
   object-fit: contain;
 }
+/* The picture of a gem has 88 pixels. */
 .doc-picture > .gem-stone {
-  width: 88%;
-  height: 88%;
+  width: min(88%, 88px);
+  max-width: none;
+  height: min(88%, 88px);
+  max-height: none;
 }
 .doc-picture > .icon {
   width: 52%;
@@ -762,11 +777,22 @@ button.doc-spoiler:hover {
   gap: var(--poe2-space-2);
   text-align: center;
 }
+/* The plates of one row have one height, and the words begin together under them. */
+.doc-piece[data-kind='gallery'] > ul:has(.doc-figure) > li {
+  grid-row: span 2;
+  grid-template-rows: subgrid;
+}
+.doc-piece[data-kind='gallery'] > ul:has(.doc-figure) > li:not(:has(> .doc-figure)) {
+  grid-template-rows: auto;
+  align-content: center;
+}
 .doc-piece[data-kind='gallery'] li > .doc-figure {
-  min-height: calc(var(--poe2-unit) * 21);
+  grid-template-rows: 1fr;
+  align-content: stretch;
+  justify-items: stretch;
 }
 .doc-piece[data-kind='gallery'] li > .doc-figure img {
-  max-height: calc(var(--poe2-unit) * 17);
+  max-height: calc(var(--poe2-unit) * 24);
 }
 .doc-piece[data-kind='gallery'] h4,
 .doc-piece[data-kind='gallery'] .doc-gain {
@@ -817,6 +843,40 @@ button.doc-spoiler:hover {
 }
 .doc-piece[data-kind='timeline'] li > .doc-figure {
   width: min(28cqw, calc(var(--poe2-unit) * 20));
+}
+
+/* With room for it the line lies down, and goes from side to side. */
+@container doc (min-width: 820px) {
+  .doc-main:only-child > .doc-piece[data-kind='timeline'] > ol {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(calc(var(--poe2-unit) * 16), 1fr));
+    gap: var(--poe2-space-5) 0;
+  }
+  .doc-main:only-child > .doc-piece[data-kind='timeline'] li {
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    gap: calc(var(--poe2-space-5) * 1.5) 0;
+    padding: 0 var(--poe2-space-5) 0 0;
+  }
+  .doc-main:only-child > .doc-piece[data-kind='timeline'] li > div {
+    grid-column: 1;
+  }
+  .doc-main:only-child > .doc-piece[data-kind='timeline'] .doc-when {
+    font: var(--poe2-title-2);
+    text-align: left;
+  }
+  .doc-main:only-child > .doc-piece[data-kind='timeline'] li::before,
+  .doc-main:only-child > .doc-piece[data-kind='timeline'] li:not(:last-child)::after {
+    top: calc(var(--poe2-unit) * 1.95 + var(--poe2-space-5) * 0.75);
+    left: 0;
+    translate: 0 -50%;
+  }
+  .doc-main:only-child > .doc-piece[data-kind='timeline'] li:not(:last-child)::after {
+    bottom: auto;
+    left: 20px;
+    width: calc(100% - 29px);
+    height: 1px;
+  }
 }
 
 /* One beside the other. */
@@ -943,6 +1003,21 @@ button.doc-spoiler:hover {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
   }
   .doc-piece[data-kind='feature']:nth-of-type(even) > .doc-figure {
+    order: -1;
+  }
+  /* A small picture takes only its own room, and the words all the rest. */
+  .doc-opening:has(> .doc-figure[data-from='name']) {
+    grid-template-columns: fit-content(62cqw) auto;
+    justify-content: start;
+    gap: calc(var(--poe2-space-5) * 2);
+  }
+  .doc-part-head:has(> .doc-figure[data-from='name']),
+  .doc-piece[data-kind='feature']:has(> .doc-figure[data-from='name']) {
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: calc(var(--poe2-space-5) * 1.5);
+  }
+  .doc-part-head > .doc-figure[data-from='name'],
+  .doc-piece[data-kind='feature'] > .doc-figure[data-from='name'] {
     order: -1;
   }
   .doc-room[data-beside] {

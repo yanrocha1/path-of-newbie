@@ -11,10 +11,10 @@ import type { TabId } from '../shell/tabs'
 import {
   CAMPAIGN,
   CHEAP,
-  madeUpAnswer,
   madeUpGuides,
   MECHANIC,
-  PIECE
+  PIECE,
+  realPicture
 } from './made-up-guides.fixture-data'
 import { forgetDocuments, useDocuments, type KeptDocument } from './documents-store'
 import { tellPages, type Made } from './made-up-talk.fixture-data'
@@ -34,7 +34,7 @@ type Story = {
   language?: Poe2Language
   spoilers?: boolean
   hasNews?: boolean
-  /** What the sites answer: made-up drawings, or nothing at all. */
+  /** What the sites answer: what is in the repository, or nothing at all. */
   pictures?: 'here' | 'none'
   tab?: TabId
   /** Pressed one after the other, by what finds them on the page. */
@@ -70,7 +70,7 @@ function shown(story: Story = {}): ReturnType<typeof defineFixture> {
       updatePreferences({ spoilers: story.spoilers ?? false })
       pretendAlso({
         poe2Pictures: {
-          get: async (key) => (story.pictures === 'none' ? null : madeUpAnswer(key))
+          get: async (key) => (story.pictures === 'none' ? null : realPicture(key))
         }
       })
       picturesAre(true)

@@ -1,5 +1,5 @@
-// Three guides for the proofs, as a strong AI would write them. Everything in them is invented: no
-// place, person, number or advice is of the game.
+// Three guides for the proofs, as a strong AI would write them. Every place, person, number and price is
+// invented. The items and gems are the ones whose picture is in the repository.
 
 export const CAMPAIGN_PT = `[pagina] Da praia ao portão **sem voltar**
 promessa: Você chega ao portão em uma tarde, com o que precisa e sem andar duas vezes pelo mesmo lugar.
@@ -51,54 +51,57 @@ Volte um trecho, suba um nível e tente de novo. Sai mais rápido do que insisti
 - Caderno de testes do Path of Newbie | https://example.com/trilha-inventada
 `
 
-export const MECHANIC_PT = `[pagina] As fendas **de papel**
-promessa: O que são, quando valem a pena e como sair delas com mais do que entrou.
+export const MECHANIC_PT = `[pagina] Caos que **anda sozinho**
+promessa: Duas gemas, uma ordem certa, e a tela limpa enquanto você anda.
 versao: 0.9.9
-assunto: mapas
-imagem: wiki Breach.png | Uma fenda inventada, recém-aberta
+classe: Lich
+assunto: gemas
 
 [aba] A ideia
-[destaque] Abriu, o relógio corre
-imagem: wiki Breach_map.png | O círculo cresce enquanto você derruba monstros
-Cada monstro caído segura a fenda aberta por mais um instante. Parar é fechar.
+[destaque] Uma marca, a outra morde
+imagem: Contagion | Sempre a primeira
+{Contagion} passa de um inimigo para o outro. O que {Essence Drain} deixou nele vai junto.
 [sequencia] Como funciona
-- Toque na mão
-  O círculo começa pequeno.
-- Derrube o que sai
-  Cada um dá mais tempo.
-- Ande com a borda
-  Os melhores saem nela.
-- Junte tudo no fim
-  O que caiu não some.
+- Marque um
+  O do meio do grupo.
+- Morda o mesmo
+  Um tiro basta.
+- Ande
+  Parado, você só perde tempo.
+- Olhe para trás
+  Sobrou um? Comece por ele.
 
 [aba] Vale a pena?
-[comparacao] Três jeitos de usar
-colunas: Jeito | Tempo | O que rende
-- **Passar reto** | nenhum | Nada, e às vezes é o certo
-- **Abrir e correr** | 1 min | Lascas para trocar
-- **Abrir com tabuleta** | 3 min | Lascas e um item bom [?]
-[faixa] Se o seu dano é de um alvo só, espere
+[comparacao] Três gemas, três trabalhos
+colunas: | Contagion | Essence Drain | Despair
+- **Faz** | Espalha | Machuca | Enfraquece
+- **Quando** | Primeiro | Logo depois | Só nos fortes
+- **Custa** | Pouco | Médio | Muito [?]
+[faixa] Se o inimigo está sozinho, não espalhe
 imagem: pintura atlas
-Fenda é para quem derruba muitos de uma vez.
+Vá direto na mordida e guarde o resto.
 
 [aba] O que levar
-[galeria] Quatro coisas que ajudam
-- {Essence Drain}
-  Espalha sozinho.
-- {Contagion}
-  Leva o dano de um para o outro.
-- {Sapphire Ring}
-  O frio vem da borda.
-- {Amethyst Ring}
-  Para as fendas mais fundas.
+[galeria] Quatro suportes que ajudam
+- {Magnified Area II}
+  Pega mais gente de uma vez.
+- {Chaos Attunement}
+  Mais dano do mesmo tipo.
+- {Rapid Casting II}
+  Menos tempo parado.
+- {Prolonged Duration II}
+  Fica mais tempo no inimigo.
+[destaque] Um bom lugar para treinar
+imagem: wiki Breach.png | Muita gente, pouco espaço
+Procure onde eles chegam juntos. Um de cada vez não ensina nada.
 [cuidados] Onde se perde tudo
-- Correr na frente da borda.
-  Ela não acompanha e a fenda fecha.
-- Parar para ler os itens.
-  dica: Leia depois. Eles ficam no chão.
+- Morder antes de marcar.
+  Nada se espalha.
+- Marcar todo mundo.
+  dica: Um por grupo já chega.
 
 [fontes]
-- Caderno de testes do Path of Newbie | https://example.com/fendas
+- Caderno de testes do Path of Newbie | https://example.com/caos
 - Vídeo que não existe | https://example.org/video
 `
 
@@ -115,9 +118,9 @@ colunas: | Sapphire Ring | Amethyst Ring
 - **Segura** | Frio | Caos
 - **Até quando** | Nível 40 | O fim
 - **Preço** | 2 punhados | 30 punhados [?]
-[destaque] Na dúvida, o azul
-imagem: Amethyst Ring | O roxo fica para depois
-Ele aparece cedo, custa pouco e resolve o que mais derruba no começo.
+[destaque] O roxo fica para depois
+imagem: Amethyst Ring | Vale o preço só mais tarde
+Na dúvida, use o azul: aparece cedo, custa pouco e resolve o que mais derruba no começo.
 
 [aba] Como melhorar
 imagem: pintura forja
@@ -132,10 +135,16 @@ Quatro toques, e dá para desistir no terceiro sem perder nada.
 - Feche
   Trava o anel. Não dá para voltar.
 
-[aba] O meu
-[destaque] O que você mostrou
-imagem: anexo img-0000000000aa | A foto que você anexou
-Já tem vida e frio. Falta uma linha: gaste só mais um toque.
+[aba] O conjunto
+[galeria] O que combina com ele
+- {Magus Tiara}
+  Mana e resistência.
+- {Vile Robe}
+  Escudo para aguentar o erro.
+- {Adorned Gloves}
+  Velocidade nas mãos.
+- {Elaborate Sandals}
+  Primeiro, a de correr.
 [cartoes] Quando parar
 - Anel de sobreviver
   Vida alta e duas resistências.
@@ -163,9 +172,9 @@ columns: | Sapphire Ring | Amethyst Ring
 - **Holds** | Cold | Chaos
 - **Until** | Level 40 | The end
 - **Price** | 2 handfuls | 30 handfuls [?]
-[feature] When in doubt, the blue one
-image: Amethyst Ring | The purple one is for later
-It shows up early, costs little and solves what kills most at the start.
+[feature] The purple one is for later
+image: Amethyst Ring | Worth its price only later on
+When in doubt, wear the blue one: it shows up early, costs little and solves what kills most at the start.
 
 [tab] Making it better
 image: painting forge
@@ -180,10 +189,16 @@ Four touches, and you can give up at the third without losing anything.
 - Close it
   It locks the ring. There is no way back.
 
-[tab] Yours
-[feature] What you showed
-image: attached img-0000000000aa | The photo you attached
-It already has life and cold. One line is missing: spend one more touch only.
+[tab] The set
+[gallery] What goes with it
+- {Magus Tiara}
+  Mana and resistance.
+- {Vile Robe}
+  A shield to survive a mistake.
+- {Adorned Gloves}
+  Speed in your hands.
+- {Elaborate Sandals}
+  First, the one to run.
 [cards] When to stop
 - The ring to survive
   High life and two resistances.

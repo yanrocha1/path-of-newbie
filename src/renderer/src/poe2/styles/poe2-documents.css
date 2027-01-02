@@ -288,6 +288,9 @@
     padding: var(--poe2-space-1) var(--poe2-gutter);
     border-bottom: 1px solid var(--poe2-line);
   }
+  .docs-tools:focus {
+    outline: none;
+  }
   .docs-back {
     gap: var(--poe2-space-1);
     min-height: 40px;

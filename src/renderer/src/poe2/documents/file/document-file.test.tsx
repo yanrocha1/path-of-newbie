@@ -72,7 +72,11 @@ spoiler: sim
 })
 
 it('carries the pictures inside, and shows nothing where there is none', () => {
-  const { page } = readDocument(PIECE_PT)
+  const text = PIECE_PT.replace(
+    '[aba] O conjunto',
+    '[aba] O conjunto\nimagem: anexo img-0000000000aa | Foto'
+  )
+  const { page } = readDocument(text)
   const wants = wantsOf(page!, { ...choices(false), known })
   expect([...wants.paintings].toSorted()).toEqual(['forge', 'lich'])
   expect(wants.pictures).toContainEqual([
@@ -80,9 +84,7 @@ it('carries the pictures inside, and shows nothing where there is none', () => {
     'base:Sapphire Ring'
   ])
   const draw = (parts: Partial<FileParts>): Document =>
-    read(
-      fileOfText(PIECE_PT, { ...choices(false), known }, { ...PARTS, ...parts }, '2026-01-05')!.html
-    )
+    read(fileOfText(text, { ...choices(false), known }, { ...PARTS, ...parts }, '2026-01-05')!.html)
   const full = draw({
     pictures: { 'base:Sapphire Ring': 'data:image/png;base64,BLUE' },
     own: { 'img-0000000000aa': 'data:image/jpeg;base64,MINE' }

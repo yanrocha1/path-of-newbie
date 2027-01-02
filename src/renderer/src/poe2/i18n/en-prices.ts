@@ -114,8 +114,8 @@ export const enPrices: typeof ptPrices = {
   adjustMax: 'Maximum {name}',
   adjustMostTip:
     'The maximum hides better items, which sometimes cost less. Clear it to see them all.',
-  adjustOwn: 'yours: {value}',
-  adjustOwnMiddle: 'yours: {low}–{high}, avg. {value}',
+  adjustOwn: 'yours:',
+  adjustOwnMiddle: '{low}–{high}, avg. {value}',
   adjustLeast: 'Minimum',
   adjustMost: 'Maximum',
   adjustLeastShort: 'Min.',

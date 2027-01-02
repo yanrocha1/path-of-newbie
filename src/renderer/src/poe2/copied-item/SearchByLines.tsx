@@ -71,7 +71,13 @@ function LineToAdjust(props: {
         />
         <span>
           {name}
-          {own ? <span className="search-by-lines-own"> {own}</span> : null}
+          {own ? (
+            <span className="search-by-lines-own">
+              {' '}
+              <span className={compact ? 'po-said' : undefined}>{t('adjustOwn')} </span>
+              {own}
+            </span>
+          ) : null}
           {about ? <small id={id}>{about}</small> : null}
         </span>
       </label>

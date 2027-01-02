@@ -15,16 +15,16 @@ const line = (says: string, value: number | null, more: Partial<AdjustLine> = {}
 })
 
 it.each([
-  ['92% increased Energy Shield', 92, '% increased Energy Shield', 'yours: 92%'],
-  ['+21% to Fire Resistance', 21, '% to Fire Resistance', 'yours: 21%'],
-  ['+80 to maximum Energy Shield', 80, 'to maximum Energy Shield', 'yours: 80'],
-  ['+1,200 to Accuracy Rating', 1200, 'to Accuracy Rating', 'yours: 1,200'],
+  ['92% increased Energy Shield', 92, '% increased Energy Shield', '92%'],
+  ['+21% to Fire Resistance', 21, '% to Fire Resistance', '21%'],
+  ['+80 to maximum Energy Shield', 80, 'to maximum Energy Shield', '80'],
+  ['+1,200 to Accuracy Rating', 1200, 'to Accuracy Rating', '1,200'],
   ['Adds 11 to 20 Cold Damage to Attacks', 15.5, 'Adds Cold Damage to Attacks', /11–20.*15.5/],
-  ['+3 to Level of all Melee Skills', 3, 'to Level of all Melee Skills', 'yours: 3'],
-  ['-12% to Fire Resistance', -12, '% to Fire Resistance', 'yours: -12%'],
+  ['+3 to Level of all Melee Skills', 3, 'to Level of all Melee Skills', '3'],
+  ['-12% to Fire Resistance', -12, '% to Fire Resistance', '-12%'],
   // Another number says what it is, or the number there is not the one asked for.
   ['10% chance to gain 2 Charges', 6, '10% chance to gain 2 Charges', /6/],
-  ['Gems are Level 20', 1, 'Gems are Level 20', 'yours: 1']
+  ['Gems are Level 20', 1, 'Gems are Level 20', '1']
 ])('in English, %s is beside its fields as "%3$s"', (says, value, name, own) => {
   const said = lineBesideNumber(
     line(says, value, { isMiddle: /\d+ to \d/.test(says) || undefined }),

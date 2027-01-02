@@ -115,8 +115,8 @@ export const ptPrices = {
   adjustMax: 'Máximo de {name}',
   adjustMostTip:
     'O máximo esconde os itens melhores, que às vezes custam menos. Apague para ver todos.',
-  adjustOwn: 'seu: {value}',
-  adjustOwnMiddle: 'seu: {low}–{high}, média {value}',
+  adjustOwn: 'seu:',
+  adjustOwnMiddle: '{low}–{high}, média {value}',
   adjustLeast: 'Mínimo',
   adjustMost: 'Máximo',
   adjustLeastShort: 'Mín.',

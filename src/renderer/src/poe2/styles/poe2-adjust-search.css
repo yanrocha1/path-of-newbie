@@ -47,6 +47,7 @@
 /* Over the two numbers of each line. */
 .poe2 .search-by-lines .search-by-lines-heads {
   display: flex;
+  align-items: center;
   justify-content: flex-end;
   gap: var(--poe2-space-1);
   margin: var(--poe2-space-2) 0 var(--poe2-space-0);
@@ -63,8 +64,10 @@
   font: inherit;
   text-align: center;
 }
-/* What a most does is in its hint. */
+/* What a most does is in its hint. As high as any target, and no higher for the row. */
 .poe2 .search-by-lines-heads > button {
+  height: 28px;
+  margin-block: calc(var(--poe2-space-1) * -1);
   text-decoration: underline dotted;
   text-underline-offset: 3px;
   cursor: help;

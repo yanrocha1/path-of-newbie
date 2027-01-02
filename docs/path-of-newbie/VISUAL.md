@@ -543,7 +543,7 @@ A completa tem duas colunas no mesmo couro do cartão: à esquerda, as linhas do
 A média vai de cima a baixo, encostada no inventário do jogo e sem cobrir o baú:
 
 - **Lugar pela altura do jogo,** porque os painéis dele crescem com a altura: 666 de largura cada um em 1080. A coluna tem de 380 a 440. Quando os dois painéis deixam menos que isso, como em 1440 × 900, ela encolhe até 320. A pessoa empurra pelo topo ou com ← e →, e o app guarda o lugar.
-- **De cima a baixo:** item, valor, quantos à venda e de que busca, margem, linhas, Buscar e anúncios. Cada linha tem a caixa, o nome sem o número, o número do item em letra apagada, o mínimo e o máximo. A dica de "Máximo" diz que ele esconde os itens melhores. O texto da linha nunca é cortado: sem espaço, quebra em duas fileiras.
+- **De cima a baixo:** item, valor, quantos à venda e de que busca, margem, linhas, Buscar e anúncios. Cada linha tem a caixa, o nome sem o número, o número do item em letra apagada (na completa, com "seu:" antes), o mínimo e o máximo. A dica de "Máximo" diz que ele esconde os itens melhores. O texto da linha nunca é cortado: sem espaço, quebra em duas fileiras.
 - **Quatro anúncios sempre à vista:** com muitas linhas, quem rola são elas. Os dez cabem em 1920. O nível do item só aparece no anúncio aberto.
 - **Em volta escurece menos** que na completa: ver o inventário e o baú é o motivo de escolher a coluna.
 

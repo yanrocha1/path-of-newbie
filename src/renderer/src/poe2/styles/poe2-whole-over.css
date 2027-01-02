@@ -203,7 +203,7 @@ html[data-view='whole'] :is(body, #root) {
 }
 .poe2 .whole-item[data-form='column'] section:first-child li > label {
   gap: var(--poe2-space-1);
-  min-height: 32px;
+  min-height: 30px;
 }
 /* A long line goes on under itself: what it is of may be its last word. */
 .poe2 .whole-item[data-form='column'] section:first-child li > label > span {
@@ -277,6 +277,12 @@ html[data-view='whole'] :is(body, #root) {
     min-height: 0;
     height: 28px;
   }
+  .poe2
+    .whole-item[data-form='whole']
+    section:first-child
+    :is(.po-field, .search-by-lines-heads > *) {
+    width: 4em;
+  }
   .poe2 .whole-item[data-form='column'] .ads-for-sale > header {
     padding: 0 0 var(--poe2-space-0);
   }
@@ -294,6 +300,9 @@ html[data-view='whole'] :is(body, #root) {
   }
   .poe2 .whole-item[data-form='column'] section:first-child li > label {
     min-height: 29px;
+  }
+  .poe2 .whole-item[data-form='column'] section:first-child li > label > span {
+    padding: 0;
   }
   .poe2
     .whole-item[data-form='column']

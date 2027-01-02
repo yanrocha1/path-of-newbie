@@ -61,6 +61,6 @@ export function lineBesideNumber(
     own:
       ends?.length === 2
         ? t('adjustOwnMiddle', { value: n(value, 2), low: ends[0]!, high: ends[1]! })
-        : t('adjustOwn', { value: `${n(value, 2)}${percent}` })
+        : `${n(value, 2)}${percent}`
   }
 }

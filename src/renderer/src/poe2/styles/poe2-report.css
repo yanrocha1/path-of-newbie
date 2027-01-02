@@ -1,7 +1,7 @@
 /* The problem report's dialog. */
 @scope (.poe2) to (.poe2-native) {
   dialog:has(.report) {
-    width: min(max(calc(var(--poe2-unit) * 52), 580px), calc(100vw - 32px));
+    width: min(max(calc(var(--poe2-unit) * 68), 760px), calc(100vw - 32px));
     max-height: calc(100vh - 32px);
     /* What the keyboard reaches stops above the buttons. */
     scroll-padding-bottom: calc(var(--poe2-press) + var(--poe2-space-5));
@@ -27,8 +27,6 @@
     padding: 0;
     border: 0;
   }
-  .report .about,
-  .report .about > span,
   .report .buttons,
   .report footer {
     display: flex;
@@ -37,11 +35,6 @@
     gap: var(--poe2-space-2);
     margin: 0;
   }
-  .report .about > span {
-    margin-left: auto;
-    gap: var(--poe2-space-1);
-    color: var(--poe2-muted);
-  }
   .report .poe2-compose {
     max-width: none;
     margin: 0;
@@ -49,13 +42,44 @@
   }
   .report .compose-box textarea {
     font: var(--poe2-letter-3);
-    min-height: 4.4em;
+    min-height: round(down, 32vh, 1px);
+    max-height: round(down, 44vh, 1px);
+    padding: var(--poe2-space-0) var(--poe2-space-2);
     outline: none;
+  }
+  .report .tools {
+    display: flex;
+    justify-content: flex-end;
+    gap: var(--poe2-space-0);
+  }
+  /* In ember and with its word: nobody is heard without knowing. */
+  .report .compose-box[data-recording] {
+    outline: 2px solid var(--poe2-accent);
+  }
+  .report .recording {
+    display: flex;
+    align-items: center;
+    gap: var(--poe2-space-1);
+    padding: 0 var(--poe2-space-2);
+    color: var(--poe2-accent);
+    font: var(--poe2-letter-2);
+    font-weight: 600;
+  }
+  .report .recording::before {
+    content: '';
+    width: 10px;
+    height: 10px;
+    border-radius: var(--poe2-round);
+    background: currentcolor;
+  }
+  .report .compose-box[data-recording] .voice-waves i {
+    background: var(--poe2-accent);
   }
   /* A low window keeps the buttons in sight, with the picture and what went wrong. */
   @media (max-height: 700px) {
     .report .compose-box textarea {
-      min-height: 3em;
+      min-height: max(3em, round(down, 24vh, 1px));
+      max-height: round(down, 32vh, 1px);
     }
   }
   .report .along .po-row > div {

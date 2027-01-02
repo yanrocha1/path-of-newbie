@@ -67,6 +67,18 @@ export const ICON_SHAPES = {
     line: 'M2 7H13M19 7H22M2 17H5M11 17H22M19 7A3 3 0 1 1 13 7A3 3 0 1 1 19 7M11 17A3 3 0 1 1 5 17A3 3 0 1 1 11 17'
   },
   close: { tone: 'muted', line: 'M5 4L20 20M19 4L4 20' },
+  microphone: {
+    tone: 'muted',
+    line: 'M12 3A3 3 0 0 0 9 6V11A3 3 0 0 0 15 11V6A3 3 0 0 0 12 3ZM5.500 11A6.500 6.500 0 0 0 18.500 11M12 17.500V21M8.500 21H15.500'
+  },
+  camera: {
+    tone: 'muted',
+    line: 'M3 8H7L9 5H15L17 8H21V19H3ZM15.500 13A3.500 3.500 0 1 1 8.500 13A3.500 3.500 0 1 1 15.500 13'
+  },
+  picture: {
+    tone: 'muted',
+    line: 'M3 5H21V19H3ZM3 16L8.500 11L13 15L16 12.500L21 16.500M17.500 9A1.500 1.500 0 1 1 14.500 9A1.500 1.500 0 1 1 17.500 9'
+  },
   attach: {
     tone: 'muted',
     line: 'M17 9L9 17Q5 18 7 14L17 4C21 1 24 6 20 10L10 20C4 25 -1 17 4 12L13 3'

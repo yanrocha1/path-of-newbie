@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { PortalContainerContext } from '@/components/ui/portal-container-context'
 import { useText, type Localized } from '../i18n/use-text'
 import { useDialog } from '../shell/dialog'
 import { Button } from '../system/Button'
@@ -60,6 +61,9 @@ export function ReportDialog({ problem }: { problem?: string }): React.JSX.Eleme
   const [canSend, setCanSend] = useState(true)
   const [notice, setNotice] = useState<Localized | null>(null)
   const [isMine, setMine] = useState(false)
+  /** The names of the symbols show in here: whatever is outside lies under an open dialog. */
+  const [dialog, setDialog] = useState<HTMLElement | null>(null)
+  useEffect(() => setDialog(root.current?.closest('dialog') ?? null), [])
   useEffect(() => {
     openDraftFor(problem)
     return forgetDoneDraft
@@ -105,7 +109,9 @@ export function ReportDialog({ problem }: { problem?: string }): React.JSX.Eleme
       ) : shown && isSeeing ? (
         <ReportPreview report={shown} canSend={canSend} onNotice={setNotice} />
       ) : (
-        <ReportForm canSend={canSend} onNotice={setNotice} mine={mine} />
+        <PortalContainerContext value={dialog}>
+          <ReportForm canSend={canSend} onNotice={setNotice} mine={mine} />
+        </PortalContainerContext>
       )}
       <p className="muted" role="status">
         {notice ? l(notice) : null}

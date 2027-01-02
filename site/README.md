@@ -92,7 +92,7 @@ What repeats (sparks, fires, lights, loot) stops off the screen. With JavaScript
 
 ## Pictures, icons and fonts
 
-The pictures of the app are crops of its own screens in version 0.16, drawn from the code with made-up builds, in English and in Portuguese. [NOTICE](../NOTICE) says what the art in them is.
+The pictures of the app are crops of its own screens in version 0.16, drawn from the code with made-up builds, in English and in Portuguese. They show the art of the game for gems, flasks and pieces, as the app does with internet, never larger than the file it came from on a common screen. [NOTICE](../NOTICE) says what the art in them is.
 
 | Here                        | From                                                                                                                                                                                          | What NOTICE says                                                                                                                             |
 | --------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -100,7 +100,7 @@ The pictures of the app are crops of its own screens in version 0.16, drawn from
 | `app/*/game.webp`           | The drawing of the game the app shows in its settings (`GameScene`), with the `loot-*` paintings of this page in the stash and the bag, darker and without the slots, the bars and the globes | Ours, MIT, but for the ring that is being copied, which is the game's                                                                        |
 | `bot.webp`                  | `src/renderer/src/poe2/assets/bots/candle.webp`, smaller                                                                                                                                      | Ours, MIT                                                                                                                                    |
 | `share.jpg`, `share-pt.jpg` | The two paintings of the first screen and our fonts                                                                                                                                           | See below                                                                                                                                    |
-| `logo.svg`, `favicon.svg`   | `src/renderer/src/poe2/assets/brand` (`logo.svg` and `pequena.svg`)                                                                                                                           | Ours, MIT                                                                                                                                    |
+| `mascot*.webp`, `icon-*`    | The mascot of the app and its icon, smaller. `mascot-look.webp` has the six frames of the gesture at the top of the page                                                                      | Ours, MIT                                                                                                                                    |
 
 ### Generated paintings
 

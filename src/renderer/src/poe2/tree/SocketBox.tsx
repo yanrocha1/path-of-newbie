@@ -140,13 +140,30 @@ const NEWS = {
   elsewhere: 'jewelElsewhere',
   who: 'jewelWho',
   'no-socket': 'jewelNoSocket',
+  taken: 'jewelTaken',
   failed: 'jewelFailed'
 } as const
+
+const CHOOSE = {
+  'which-socket': 'jewelChoose',
+  'full-sockets': 'jewelChooseFull',
+  limit: 'jewelChooseLimit',
+  'same-name': 'jewelChooseSame'
+} as const
+
+export const sayChoosing = (
+  { choosing, asks }: Pick<PlayingJewels, 'choosing' | 'asks'>,
+  { t }: Pick<Poe2Texts, 't'>
+): string => t(CHOOSE[asks?.why ?? 'which-socket'], { name: choosing ?? '' })
 
 export const sayJewelNews = (
   { is, name }: NonNullable<PlayingJewels['news']>,
   { t }: Pick<Poe2Texts, 't'>
-): string => t(NEWS[is], { name })
+): string => t(is === 'taken' && !name ? 'jewelTakenHere' : NEWS[is], { name })
+
+/** What an Undo could not put back: what is there by now is newer, and stays. */
+export const sayNotBack = (names: readonly string[], texts: Pick<Poe2Texts, 't'>): string =>
+  sayJewelNews({ is: 'taken', name: names.join(', ') }, texts)
 
 /** Over the map: the jewel that looks for its socket, or what came of the last one. */
 export function SocketNews(
@@ -157,7 +174,11 @@ export function SocketNews(
 ): React.JSX.Element {
   const { jewels, act, texts } = props
   const { t } = texts
-  const { choosing, news, open } = jewels
+  const { choosing, asks, news, open } = jewels
+  // In a tree without room for another, what the person chooses is which one comes out.
+  const leaving = jewels.mine.filter(({ socket }) => asks?.among.includes(socket))
+  // Two of the same name: on the tree each one says what it gives.
+  const hasTwins = new Set(leaving.map(({ name }) => name)).size < leaving.length
   const isAsking = choosing !== undefined || open !== undefined
   useEffect(() => {
     if (!isAsking) {
@@ -177,11 +198,25 @@ export function SocketNews(
   return (
     <div className="point-clicked" role="status">
       {choosing !== undefined ? (
-        <p>
-          {t('jewelChoose', { name: choosing })}
-          <button type="button" onClick={() => act({ name: 'playing-socket-close' })}>
-            {t('cancel')}
-          </button>
+        <p className={leaving.length > 0 ? 'point-choice' : undefined}>
+          <span>
+            {sayChoosing(jewels, texts)}
+            {hasTwins ? ` ${t('jewelPickOnTree')}` : null}
+          </span>
+          <span>
+            {(hasTwins ? [] : leaving).map(({ socket, name }) => (
+              <button
+                key={socket}
+                type="button"
+                onClick={() => act({ name: 'playing-socket', id: socket })}
+              >
+                {t('jewelOutFor', { name })}
+              </button>
+            ))}
+            <button type="button" onClick={() => act({ name: 'playing-socket-close' })}>
+              {t('cancel')}
+            </button>
+          </span>
         </p>
       ) : news ? (
         <p>

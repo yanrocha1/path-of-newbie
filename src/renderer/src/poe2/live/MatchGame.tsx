@@ -10,6 +10,7 @@ import {
 import type { WeaponSet } from '../../../../shared/poe2/live'
 import type { TextKey } from '../i18n/texts'
 import { useText } from '../i18n/use-text'
+import { useCopyOff } from '../copied-item/copied-item-store'
 import { useDialog } from '../shell/dialog'
 import { openTab } from '../shell/shell-place'
 import { Button } from '../system/Button'
@@ -18,6 +19,7 @@ import { bonusesNote, canMatchGame, socketsNote } from './live-words'
 import { sayBonuses } from './match-words'
 import { useOwnMeasuring } from './own-numbers-store'
 import { useOwnPieces } from './own-pieces-store'
+import { turnCopyOn } from './play-beside'
 import { typedNumber } from './typed-number'
 
 type Written = Readonly<Record<SaidNumber, string>>
@@ -219,6 +221,7 @@ export function OwnBonuses({
 }): React.JSX.Element | null {
   const { t } = useText()
   const match = useMatchGame(weaponSet)
+  const isCopyOff = useCopyOff()
   const { numbers, last } = useOwnMeasuring(true, weaponSet)
   const known = numbers?.status === 'calculated' ? numbers : last
   if (!known) {
@@ -239,6 +242,13 @@ export function OwnBonuses({
           {sockets}
         </Button>
       ) : null}
+      {!sockets ? null : isCopyOff ? (
+        <Button kind="word" onClick={turnCopyOn}>
+          {t('liveJewelGestureOff')}
+        </Button>
+      ) : (
+        <span>{t('liveJewelGesture')}</span>
+      )}
     </div>
   ) : null
 }

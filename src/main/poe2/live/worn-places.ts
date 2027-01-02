@@ -1,4 +1,5 @@
 import { headOfItem, itemAlone, sameItem, type CopiedKept } from '../../../shared/poe2/copied-item'
+import { sameOne } from '../../../shared/poe2/copied-item/same-one'
 import {
   isOwnSlot,
   placesIn,
@@ -8,6 +9,7 @@ import {
   type WeaponPass,
   type WornPiece
 } from '../../../shared/poe2/live/own-pieces'
+import { placeOfJewel, type JewelAsk } from '../../../shared/poe2/live/jewel-place'
 import {
   handToMoveTo,
   otherPlace,
@@ -17,7 +19,6 @@ import {
 import {
   changed,
   heldIn,
-  jewelsLike,
   lastOf,
   saidNow,
   timed,
@@ -29,7 +30,7 @@ import {
 
 export type WornWhere = Pick<
   Extract<CopiedKept, { is: 'kept' }>,
-  'slot' | 'instead' | 'already' | 'equal'
+  'slot' | 'instead' | 'already' | 'equal' | 'renewed'
 >
 
 /** The item the person said to be in another place, and where it is now. */
@@ -106,7 +107,7 @@ function righted(pile: Pile, from: OwnSlot, to: OwnSlot): Pile {
 function equalTo(texts: Texts, text: string, slot: OwnPlace): Pick<WornWhere, 'equal'> {
   const equal = placesIn(texts)
     .filter(isOwnSlot)
-    .filter((one) => one !== slot && sameItem(texts[one]!, text))
+    .filter((one) => one !== slot && sameOne(texts[one]!, text))
   return equal.length > 0 ? { equal } : {}
 }
 
@@ -129,17 +130,27 @@ export function putOn(
   }
 }
 
-/** A jewel goes by itself only to the one empty socket among those the character has (`sockets`): in
- *  which of several, only the person knows. */
-export function putInSocket(from: Pile, text: string, sockets: readonly JewelSlot[]): Put | null {
-  const there = jewelsLike(from.now, text).find((slot) => sockets.includes(slot))
-  if (there) {
-    return { pile: from, where: { slot: there, instead: [], already: true } }
+/** A jewel goes by itself to an empty socket among those the character has (`sockets`), unless only the
+ *  person can say which, and then why. Null when they have none. */
+export function putInSocket(
+  from: Pile,
+  text: string,
+  sockets: readonly JewelSlot[],
+  isAllRead: boolean
+): Put | JewelAsk | null {
+  const place = placeOfJewel({ text, isAllRead, sockets, textIn: (slot) => from.now[slot] })
+  if (place.is === 'ask' || place.is === 'no-socket') {
+    return place.is === 'ask' ? place.why : null
   }
-  const [slot, another] = sockets.filter((one) => from.now[one] === undefined)
-  return !slot || another
-    ? null
-    : { pile: putOn(from, [{ slot, text }]).pile, where: { slot, instead: [], already: false } }
+  const { slot } = place
+  if (place.is === 'already') {
+    return { pile: from, where: { slot, instead: [], already: true } }
+  }
+  const renewed = place.is === 'renew' && { renewed: true as const }
+  return {
+    pile: putOn(from, [{ slot, text }]).pile,
+    where: { slot, instead: [], already: false, ...renewed }
+  }
 }
 
 /** Null for what goes nowhere. */
@@ -151,7 +162,7 @@ export function putWhereFits(
 ): Put | null {
   // Two of the very same words cannot be told apart: each of them is said to be worn. Whether this is
   // one more of them, only the person knows: the card offers the other place.
-  const same = placesIn(from.now).filter((slot) => sameItem(from.now[slot]!, text))
+  const same = placesIn(from.now).filter((slot) => sameOne(from.now[slot]!, text))
   const [there] = same
   if (there) {
     return {

@@ -17,6 +17,7 @@ import { isRoom, isWeaponSet, type WeaponSet } from './said-rooms'
 import { isJewelSlot, isOwnSlot } from './own-pieces'
 import type {
   JewelSlot,
+  LastPut,
   OwnPieces,
   OwnPlace,
   OwnSlot,
@@ -386,7 +387,8 @@ export type Poe2LiveApi = {
   /** Several at once are one change, and one undo takes them all back. `of`, here and below: the
    *  character on the screen (`OwnPieces.character`). When it is another by then, nothing changes. */
   wear: (pieces: readonly WornPiece[], of: string | null) => Promise<OwnPieces>
-  undoWear: (of: string | null) => Promise<OwnPieces>
+  /** `last`: only the change that left this there. Without it, the last one, whatever it was. */
+  undoWear: (of: string | null, last?: LastPut | null) => Promise<OwnPieces>
   /** The piece just put in its place is in the place `to`: what was in each one before comes back. One
    *  undo takes both back. */
   rightPlace: (piece: WornPiece, to: OwnPlace, of: string | null) => Promise<OwnPieces>

@@ -16,7 +16,9 @@ import type { Standing } from './copied-list-desk'
 import { NOTHING, type JudgedCopy } from './copied-result'
 import { firstCard, type ToWhole } from './first-card'
 import { judgedWhole } from './judged-whole'
+import { keptCard } from './kept-card'
 import { moreAbout, type MoreAbout } from './more-about'
+import { sayingOdd } from './odd-lines'
 import { sayingPaid, type PaidFor } from './paid-known'
 import { withPriceLater } from './price-later'
 import { resultOfCopy, type FoundOfCopy } from './result-of-copy'
@@ -40,13 +42,16 @@ export function createCopiedItemDesk(
       readonly build: () => Promise<Poe2Build | null>
       /** An item of a game in Portuguese, as the game in English writes it. */
       readonly inEnglish: (text: string) => Promise<ItemInEnglish>
+      /** The lines of an item in English that none of the game's sentences has. */
+      readonly unknownIn?: (text: string) => Promise<readonly string[]>
       /** What the person paid for it, when the app knows. */
       readonly paidFor?: PaidFor
       /** Keeps the item as worn. `compared`: the place the card spoke of. */
       readonly wear?: (
         text: string,
         head: CopiedHead,
-        compared: string | null
+        compared: string | null,
+        isAllRead: boolean
       ) => Promise<CopiedKept>
       /** The person never used the gesture that keeps it. */
       readonly teaches?: () => boolean
@@ -164,6 +169,7 @@ export function createCopiedItemDesk(
   }
 
   const sayPaid = sayingPaid({ of: outside.paidFor, card: () => card, show })
+  const sayOdd = sayingOdd({ of: outside.unknownIn, card: () => card, show })
   const saySoon = sayingSoon({ of: outside.soon, card: () => card, show })
   const more = moreAbout({ of: outside.more, card: () => card, show })
   const worth = askingWorth({
@@ -225,8 +231,9 @@ export function createCopiedItemDesk(
     }
     const alone = itemAlone(text)
     if (!isPortugueseItem(alone)) {
-      start({ text: alone, missed: [] }, headOfItem(text))
-      last = { text, ready: Promise.resolve() }
+      const head = headOfItem(text)
+      start({ text: alone, missed: [] }, head)
+      last = { text, ready: head.kind === 'jewel' ? sayOdd(alone) : Promise.resolve() }
       return
     }
     const said = headOfItem(text)
@@ -261,7 +268,7 @@ export function createCopiedItemDesk(
     const { result } = one
     const compared = result?.against === 'mine' ? (result.place?.slot ?? null) : null
     const kept = await outside
-      .wear(one.text, one.head, compared)
+      .wear(one.text, one.head, compared, one.missed.length === 0 && !one.hasOddLines)
       .catch((error: NodeJS.ErrnoException): CopiedKept => {
         console.error('[poe2] the copied item was not kept', error.code)
         return { is: 'not-kept', why: 'failed' }
@@ -276,14 +283,7 @@ export function createCopiedItemDesk(
     work?.abort()
     others.stop(one.id)
     phaseKey = null
-    const { teach: _known, soon: _soon, among: _tried, serves: _served, ...rest } = card
-    const place = { slot: kept.slot, out: null, skill: null }
-    const of = card.result?.of ?? null
-    show({
-      ...rest,
-      kept,
-      result: { ...NOTHING, of, answer: 'same', why: null, place, against: 'mine' }
-    })
+    show(keptCard(card, kept))
   }
 
   return {

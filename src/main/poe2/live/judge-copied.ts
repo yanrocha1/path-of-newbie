@@ -1,4 +1,5 @@
-import { headOfItem, sameItem, type CopiedHead } from '../../../shared/poe2/copied-item'
+import { headOfItem, type CopiedHead } from '../../../shared/poe2/copied-item'
+import { sameOne } from '../../../shared/poe2/copied-item/same-one'
 import { leftAt } from '../../../shared/poe2/leveling/person-rewards'
 import type { LiveState } from '../../../shared/poe2/live'
 import type { JudgedCopy } from '../copied-item/copied-result'
@@ -89,7 +90,7 @@ export function judgeForPlayed({ desk, played, own, measure }: Known) {
     }
     const has = await own(now)
     const standing = standingOf(now, has)
-    const worn = has?.pieces.find((piece) => sameItem(piece.text, text))
+    const worn = has?.pieces.find((piece) => sameOne(piece.text, text))
     if (worn) {
       return { ...about, standing, worn: worn.slot }
     }

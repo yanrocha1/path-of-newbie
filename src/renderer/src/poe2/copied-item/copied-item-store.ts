@@ -21,6 +21,10 @@ export const useCopiedItem = create<{
   readonly isSiteOffLost?: boolean
 }>(() => ({ state: null, seen: null }))
 
+/** A copy in the game does nothing. */
+export const useCopyOff = (): boolean =>
+  useCopiedItem(({ state }) => state !== null && (!state.on || state.broken))
+
 let asked = 0
 
 /** The switch moves at once, so pressing it again right away asks for the opposite. Only the answer to

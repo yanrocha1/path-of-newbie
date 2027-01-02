@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import type { ListedCopy } from '../../../../shared/poe2/copied-item'
-import { Drawing } from '../copied-item/CopiedItem'
+import { Drawing } from '../copied-item/CopiedDrawing'
 import { sayCopied } from '../copied-item/copied-words'
 import { WearHere } from '../copied-item/WearHere'
 import { useGameWords } from '../game-tip/use-game-words'

@@ -9,18 +9,14 @@ import {
 } from '../../../../shared/poe2/copied-item'
 import type { Poe2Texts } from '../i18n/texts'
 import { useGameWords } from '../game-tip/use-game-words'
-import { piecePicture } from '../build/item-look'
-import { GamePicture } from '../pictures/GamePicture'
 import { sayLikeness } from '../prices/likeness-words'
 import { sayPaid, sayPrice, sayWorth, valueToShow } from '../prices/price-words'
 import { sayShare } from '../prices/share-words'
 import { ValueLines } from '../prices/ValueLines'
 import { Ember } from '../shell/Ember'
 import { Icon } from '../shell/Icon'
-import { imageNamed, ItemImage } from '../shell/item-images'
-import { ItemIcon } from '../shell/ItemIcon'
-import { aboutIcon, aboutPicture } from './about-words'
 import { CloserLook } from './CloserLook'
+import { Drawing } from './CopiedDrawing'
 import { sayFor } from './copied-for'
 import {
   cannotUseYet,
@@ -38,37 +34,6 @@ import { Engraving } from '../system/Engraving'
 import { useItemArrives } from './use-item-arrives'
 import { useLossesBelow } from './use-losses-below'
 import { useCardInWords } from './card-in-words'
-
-export function Drawing({
-  head,
-  about
-}: Pick<CopiedItemCard, 'head'> & {
-  about?: CopiedItemCard['about'] | undefined
-}): React.JSX.Element {
-  const { name, base, kind, rarity } = head
-  // A unique has a drawing of its own, and we never show another item's.
-  const drawn = rarity === 'unique' ? null : imageNamed(base ?? name ?? '')
-  return (
-    <span className="copied-image" data-rarity={rarity} data-kind={kind ?? undefined}>
-      {drawn ? (
-        <ItemImage name={drawn} />
-      ) : (
-        <GamePicture
-          of={
-            (about && aboutPicture(about, head)) ??
-            piecePicture({ isUnique: rarity === 'unique', name, base })
-          }
-        >
-          {kind ? (
-            <ItemIcon kind={kind} size={28} />
-          ) : (
-            <Icon name={about ? aboutIcon(about) : 'build'} size={28} />
-          )}
-        </GamePicture>
-      )}
-    </span>
-  )
-}
 
 export function Reasons(props: {
   title?: string
@@ -162,6 +127,8 @@ function Also(props: {
 function Found(props: {
   card: CopiedItemCard
   texts: Poe2Texts
+  /** What says that the person uses it is right below, or has no place here. */
+  canWear?: boolean
   settle?: React.ReactNode
 }): React.JSX.Element {
   const { texts, settle } = props
@@ -199,7 +166,7 @@ function Found(props: {
   const ofLater = cannotUseYet(result) && reasons.some((one) => one.is !== 'mod')
   const notes = copiedNotes({ ...card, result }, texts)
   const whom = sayFor(result, texts)
-  const gesture = sayGesture(card, texts)
+  const gesture = sayGesture(card, texts, props.canWear)
   return (
     <>
       <div className="copied-answer" data-tone={tone} role="status">
@@ -405,7 +372,12 @@ export function CopiedItem(props: {
           </div>
         ) : null}
         {past && !card.result ? null : (
-          <Found card={card} texts={texts} settle={still ? null : props.settle} />
+          <Found
+            card={card}
+            texts={texts}
+            canWear={Boolean(wear) || past}
+            settle={still ? null : props.settle}
+          />
         )}
       </div>
       {search || moreWorse || wear ? (

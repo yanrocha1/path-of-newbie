@@ -1,5 +1,5 @@
 import { SIDE_PANEL, type Rect } from '../../../../shared/poe2/windows/whole'
-import { Drawing } from '../copied-item/CopiedItem'
+import { Drawing } from '../copied-item/CopiedDrawing'
 import type { Poe2Texts } from '../i18n/texts'
 import { SEARCHED_CARD } from './example-copy'
 

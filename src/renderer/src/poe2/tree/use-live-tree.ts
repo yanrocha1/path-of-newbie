@@ -11,7 +11,7 @@ import { goalOf, TREE_NOW, wantedIn } from '../../../../shared/poe2/live/way-ahe
 import { artName } from '../art/class-art'
 import { useBuild } from '../build/current-build'
 import { useLive } from '../live/live-store'
-import { useSocketed } from '../live/own-jewels'
+import { useSocketed } from '../live/own-jewels-view'
 import { useIsOther } from '../live/played'
 import { usePoe2Preferences } from '../preferences/preferences-store'
 import { useGameWords } from '../game-tip/use-game-words'

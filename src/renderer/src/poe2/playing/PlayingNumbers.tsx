@@ -174,6 +174,16 @@ export function PlayingNumbers({ view, texts, act }: PlayingPart): React.JSX.Ele
               {view.socketsNote}
             </Button>
           ) : null}
+          {!view.socketsNote ? null : view.copied === 'off' || view.jewels?.off ? (
+            <Button
+              kind="word"
+              onClick={() => act({ name: 'playing-open', place: 'copied-setting' })}
+            >
+              {t('liveJewelGestureOff')}
+            </Button>
+          ) : (
+            <span>{t('liveJewelGesture')}</span>
+          )}
         </div>
       ) : null}
       {view.spirit ? (

@@ -133,7 +133,9 @@ describe.runIf(process.platform === 'win32')('the level a copied item is measure
         await play(xml, className, level)
         const raw = kept?.(weapon)
         if (raw) {
-          expect(await live.copied.wear(raw, headOfItem(raw), null)).toMatchObject({ is: 'kept' })
+          expect(await live.copied.wear(raw, headOfItem(raw), null, true)).toMatchObject({
+            is: 'kept'
+          })
         }
         const can = await told(weapon(level - 1))
         expect(can.of).toMatchObject({ is: 'character', level })
@@ -153,7 +155,7 @@ describe.runIf(process.platform === 'win32')('the level a copied item is measure
     await store.importText(LOW_MERCENARY, 'mine.xml')
     live = registerPoe2Live(store, service)
     const old = weaker(crossbow(1, 'Old Song'))
-    await live.copied.wear(old, headOfItem(old), null)
+    await live.copied.wear(old, headOfItem(old), null, true)
     const found = await told(crossbow(39))
     expect(found).toMatchObject({ answer: 'better', against: 'mine', lent: true })
     expect(levels(found)).toEqual([{ is: 'level', asks: 39, has: null }])

@@ -11,15 +11,8 @@ import { Ember } from '../shell/Ember'
 import { Icon } from '../shell/Icon'
 import { sayGives } from './alone-words'
 import { mostToldOf } from './brief-reasons'
-import {
-  asAdjusted,
-  Changes,
-  Drawing,
-  isLongName,
-  isOfBetter,
-  isWhose,
-  Reasons
-} from './CopiedItem'
+import { Drawing } from './CopiedDrawing'
+import { asAdjusted, Changes, isLongName, isOfBetter, isWhose, Reasons } from './CopiedItem'
 import { leadOf, sayAlso, sayLooking, sayMoreWorse } from './copied-words'
 import { sayCard, sayGesture } from './kept-words'
 import { LastLine } from './LastLine'
@@ -48,7 +41,7 @@ export function CopiedBrief(props: {
   const { result, soon } = card
   const { name, base } = card.head.said ?? card.head
   const said = sayCard(useCardInWords(card), texts)
-  const gesture = sayGesture(card, texts)
+  const gesture = sayGesture(card, texts, Boolean(wear))
   const told = mostToldOf(result?.needs ?? NONE, result?.reasons ?? NONE)
   const share = sayShare(card, texts)
   const root = useRef<HTMLElement>(null)

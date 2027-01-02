@@ -7,8 +7,13 @@ import type { Righted } from './worn-places'
 
 /** The person as they are now, for the item they copy. */
 export type LiveForCopied = {
-  /** They wear it. `compared`: the place its card spoke of. */
-  readonly wear: (text: string, head: CopiedHead, compared: string | null) => Promise<CopiedKept>
+  /** They wear it. `compared`: the place its card spoke of. `isAllRead`: the app knows all its lines. */
+  readonly wear: (
+    text: string,
+    head: CopiedHead,
+    compared: string | null,
+    isAllRead: boolean
+  ) => Promise<CopiedKept>
   readonly judge: ReturnType<typeof judgeForPlayed>
   /** Told each time the person changes the pieces they said they wear, with the texts of them all, and
    *  the one they said to be in another place. */

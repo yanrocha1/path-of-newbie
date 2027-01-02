@@ -248,8 +248,19 @@ Valem para as pessoas e para as IAs.
   - O atalho de fábrica é o F9: F6 é do painel, F7 é do app, F8 é a foto do jogo e a janela flutuante, e F10 e F12 são do Windows e de outros programas. Vale só com o jogo na frente, como o do painel. Abre a versão escolhida; para quem usa a simples, abre a média.
 - **As joias da árvore** (`src/main/poe2/live/own-jewels.ts`, `src/renderer/src/poe2/live/own-jewels.ts`). O registro do jogo não diz qual joia está em qual encaixe: quem conta é a pessoa.
   - ficam por encaixe e por personagem, junto das outras peças, no mesmo arquivo. Só contam e só aparecem enquanto o encaixe está pego; fora disso ficam guardadas e voltam com ele;
-  - só um clique da pessoa ou o pedido dela no chat põe, troca ou tira. Encaixe que ela não pegou nunca é oferecido, e item que não é joia nunca entra;
-  - com encaixe pego e vazio, a joia copiada é comparada só com ele, porque nada precisa sair. As dos encaixes cheios só entram na comparação quando não há vazio;
+  - só um clique da pessoa, o pedido dela no chat ou o Ctrl+C duas vezes na mesma joia põe, no mesmo prazo das outras peças. Um Ctrl+C só nunca muda a árvore. Trocar por outra joia e tirar é só com clique ou pedido. Encaixe que ela não pegou nunca é oferecido, nem o que só existe na build, e item que não é joia nunca entra;
+  - a cópia dupla e o botão "Uso esta joia" seguem a mesma regra (`src/shared/poe2/live/jewel-place.ts`): a joia vai direto para um encaixe pego e vazio, e o app só pergunta o lugar em quatro casos:
+    - a joia depende de onde fica (raio, ligação na árvore ou linha que o app não entende) e há mais de um vazio;
+    - todos os encaixes estão cheios: a pessoa diz qual joia sai;
+    - a árvore já tem quantas o jogo deixa ("Limited to"), mesmo com encaixe vazio: a pessoa diz qual delas sai. "1 Historic" conta pelo grupo, não pelo nome;
+    - já há uma com o mesmo nome e outras linhas, e nada diz quantas cabem: pode ser a mesma, mudada, ou outra;
+  - joia rara com o mesmo nome e a mesma base de uma que já está lá é ela mesma depois de uma mudança (corrompida, melhorada): entra no lugar dela, o cartão diz isso e tem Desfazer. Nota de preço e cópia com os detalhes (Ctrl+Alt+C) não fazem dela outra (`same-one.ts`);
+  - linha que não está em nenhuma frase do jogo conta como não entendida nos dois idiomas (`english-lines.ts`);
+  - **em dúvida:** "Limitado a" e "Raio" do jogo em português ainda não foram vistos numa joia copiada de verdade. O app aceita os dois;
+  - a pergunta aberta muda junto com a árvore: joia que entrou depois dela nunca é oferecida para sair;
+  - o Desfazer, de joia ou de outra peça, devolve tudo o que aquela mudança tirou ou moveu, também depois de fechar o app (`take-back.ts`). Ele só vale para a mudança dele: se outra veio depois, essa fica, e apertar duas vezes desfaz uma só. Se o lugar de antes já tem outra peça, ela fica e o app diz isso;
+  - onde o cartão não recebe clique, ele ensina o gesto em vez de mostrar o botão. Nas três versões do Ctrl+C, copiar duas vezes diz que a peça foi guardada e que dá para desfazer no app. Com a leitura do Ctrl+C desligada, a dica das joias diz como ligar;
+  - com encaixe pego e vazio, a joia copiada é comparada só com ele, porque nada precisa sair. As dos encaixes cheios só entram na comparação quando não há vazio, ou quando é no lugar de uma delas que ela entraria;
   - joia que já está num encaixe não muda para outro sozinha, nem pela IA: só quando a pessoa diz qual;
   - joia copiada da árvore do jogo e da mochila é a mesma coisa. A espera termina em cinco minutos ou com Esc;
   - basta uma joia da pessoa contar para as do guia saírem das contas dela. As do guia aparecem só em Destino;

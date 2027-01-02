@@ -132,6 +132,8 @@ export const ptLive = {
   liveWithBonuses: 'Inclui os bônus da campanha.',
   liveEmptySocket: '1 encaixe sem joia no app',
   liveEmptySockets: '{n} encaixes sem joia no app',
+  liveJewelGesture: 'Ctrl+C duas vezes em cada joia.',
+  liveJewelGestureOff: 'Para pôr as joias, ligue o Ctrl+C',
   matchGame: 'Igualar ao jogo',
   matchWhere:
     'Abra o painel do personagem no jogo, tecla C, e mude aqui só o que estiver diferente. Nas resistências, use o número entre parênteses.',
@@ -173,6 +175,7 @@ export const ptLive = {
   liveIntroText: 'A árvore anda junto com você, mesmo sem build',
 
   wear: 'Estou usando',
+  wearJewel: 'Uso esta joia',
   wearText: 'Guarda esta peça como sua. A build que você segue não muda.',
   wearWhere: 'Onde?',
   wearOneMissed: 'Não entendi 1 linha desta peça. Se guardar, ela fica fora das contas.',

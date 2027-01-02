@@ -62,6 +62,7 @@ export const cardOf = ({
   missed,
   price,
   worth,
+  hasOddLines,
   result
 }: ListedCopy): CopiedItemCard => ({
   id,
@@ -69,6 +70,7 @@ export const cardOf = ({
   text,
   missed,
   result,
+  ...(hasOddLines && { hasOddLines }),
   ...(price && { price }),
   ...(worth && { worth })
 })

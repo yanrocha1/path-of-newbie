@@ -1,8 +1,10 @@
 import type { CopiedItemCard } from '../../../../shared/poe2/copied-item'
 import { useText } from '../i18n/use-text'
-import { undoWear, useOwnPieces, wearCopied, wearThere } from '../live/own-pieces-store'
-import { placeJewel, useJewelWords } from '../live/own-jewels'
+import { undoLast, useOwnPieces, wearCopied, wearThere } from '../live/own-pieces-store'
+import { placeJewel } from '../live/own-jewels'
+import { useJewelWords } from '../live/own-jewels-view'
 import { jewelNote } from '../live/jewel-note'
+import { sayNotBack } from '../tree/SocketBox'
 import { WearCopied } from '../live/WearCopied'
 import { PiecesOwner, usePiecesOwner, WhoPlays } from '../live/WhosePieces'
 import { useLastCopied } from './last-copied'
@@ -13,6 +15,7 @@ export function WearHere({ card }: { card: CopiedItemCard }): React.JSX.Element 
   const worn = useOwnPieces((state) => state.worn)
   const waiting = useOwnPieces((state) => state.waiting?.card)
   const jewels = useJewelWords(card.id)
+  const notBack = useOwnPieces((state) => state.notBack)
   const owner = usePiecesOwner()
   // Opened from the list, the item does not say that its equal is in the other hand: its card does.
   const equal = useLastCopied(({ card: last }) =>
@@ -34,9 +37,9 @@ export function WearHere({ card }: { card: CopiedItemCard }): React.JSX.Element 
       owner={owner}
       goesTo={<PiecesOwner words="wearFor" />}
       onWear={(slot) => void wearCopied(card, slot)}
-      onUndo={() => void undoWear()}
+      onUndo={() => void undoLast()}
       onJewel={() => void placeJewel(card)}
-      jewelNote={jewelNote(jewels, texts)}
+      note={notBack?.card === card.id ? sayNotBack(notBack.names, texts) : jewelNote(jewels, texts)}
       onRight={(slot) => void wearThere(card, slot)}
     />
   )

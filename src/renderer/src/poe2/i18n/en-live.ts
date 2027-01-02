@@ -135,6 +135,8 @@ export const enLive: Record<keyof typeof ptLive, string> = {
   liveWithBonuses: 'Includes the campaign bonuses.',
   liveEmptySocket: '1 socket with no jewel in the app',
   liveEmptySockets: '{n} sockets with no jewel in the app',
+  liveJewelGesture: 'Ctrl+C twice on each jewel.',
+  liveJewelGestureOff: 'To put the jewels in, turn Ctrl+C on',
   matchGame: 'Match the game',
   matchWhere:
     'Open the character panel in the game, C key, and change here only what is different. For the resistances, use the number in parentheses.',
@@ -176,6 +178,7 @@ export const enLive: Record<keyof typeof ptLive, string> = {
   liveIntroText: 'The tree moves along with you, even without a build',
 
   wear: 'I’m wearing it',
+  wearJewel: 'I use this jewel',
   wearText: 'Saves this item as yours. The build you follow does not change.',
   wearWhere: 'Where?',
   wearOneMissed: 'I did not understand 1 line of this item. If you keep it, that line is left out.',

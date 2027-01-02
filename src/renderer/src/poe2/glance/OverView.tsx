@@ -1,6 +1,7 @@
 import type { CopiedItemCard, CopiedResult } from '../../../../shared/poe2/copied-item'
 import type { GlanceView } from '../../../../shared/poe2/windows/glance'
-import { Drawing, isLongName, Reasons } from '../copied-item/CopiedItem'
+import { Drawing } from '../copied-item/CopiedDrawing'
+import { isLongName, Reasons } from '../copied-item/CopiedItem'
 import {
   copiedNotes,
   leadOf,
@@ -11,7 +12,7 @@ import {
 } from '../copied-item/copied-words'
 import { sayGives } from '../copied-item/alone-words'
 import { LastLine } from '../copied-item/LastLine'
-import { sayCard, sayGesture } from '../copied-item/kept-words'
+import { sayCard, sayGesture, sayWayBack } from '../copied-item/kept-words'
 import { textsIn, type Poe2Texts, type TextKey } from '../i18n/texts'
 import { SLOT_WORDS } from '../live/slot-words'
 import { sayAlikeShort } from '../prices/likeness-words'
@@ -63,12 +64,7 @@ function Answer({ said, more }: { said: CopiedSaid; more?: string | null }): Rea
         <Icon name={icon} size={28} inherit />
         {answer}
       </h1>
-      {text ? (
-        <p className="over-text">
-          {text}
-          {more ? ` ${more}` : null}
-        </p>
-      ) : null}
+      {text || more ? <p className="over-text">{[text, more].filter(Boolean).join(' ')}</p> : null}
     </>
   )
 }
@@ -91,7 +87,6 @@ function Found(props: {
     return null
   }
   const measured = { ...card, result }
-  const isSwapped = card.kept?.is === 'kept' && card.kept.instead.length > 0
   const gesture = sayGesture(card, texts)
   const { shown, worse } = fewReasons(result)
   const moreWorse = sayMoreWorse(worse, texts)
@@ -107,7 +102,7 @@ function Found(props: {
           <Answer key={at} said={one} />
         ))}
       >
-        <Answer said={said} more={isSwapped ? t('keptUndo') : null} />
+        <Answer said={said} more={sayWayBack(card, texts)} />
       </Steady>
       <LastLine card={card} texts={texts} />
       {gesture?.is === 'not-kept' ? <p className="over-worse">{gesture.text}</p> : null}

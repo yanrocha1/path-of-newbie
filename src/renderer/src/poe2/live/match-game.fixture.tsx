@@ -19,7 +19,7 @@ const UNCONFIRMED: Extract<OwnNumbers, { status: 'calculated' }> = {
 
 type Shown = {
   readonly numbers?: OwnNumbers
-  readonly view?: 'second' | 'mini'
+  readonly view?: 'second'
   /** The words of the buttons pressed, one after the other. */
   readonly press?: readonly ('matchGame' | 'matchKeep')[]
   /** Written over the numbers, by their names. */
@@ -79,7 +79,6 @@ export const unconfirmedEnglish = match({ ...playing, language: 'en' })
 export const inBuild = match({ tab: 'build' })
 export const confirmed = match({ tab: 'build' }, { numbers: OWN_NUMBERS })
 export const second = match({}, { view: 'second' })
-export const mini = match({}, { view: 'mini' })
 export const open = match(playing, { press: ['matchGame'] })
 export const openEnglish = match({ ...playing, language: 'en' }, { press: ['matchGame'] })
 export const unfit = match(playing, {

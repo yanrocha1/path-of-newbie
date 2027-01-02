@@ -38,6 +38,17 @@
     color: var(--poe2-text);
     pointer-events: auto;
   }
+  /* One to choose among many: the question over them, in as many rows as their names take. */
+  .point-clicked .point-choice {
+    display: grid;
+    gap: var(--poe2-space-2);
+    max-width: calc(var(--poe2-unit) * 56);
+  }
+  .point-clicked .point-choice > :last-child {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--poe2-space-2) var(--poe2-space-3);
+  }
   .point-clicked button {
     min-height: 0;
     padding: 0;

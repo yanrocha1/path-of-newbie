@@ -144,7 +144,7 @@ export function MiniView(view: GlanceView): React.JSX.Element {
               onWear={(slot) => act({ name: 'item-wear', id: copied.id, slot })}
               onUndo={() => act({ name: 'playing-unwear' })}
               onJewel={() => act({ name: 'playing-jewel', id: copied.id })}
-              jewelNote={
+              note={
                 note && (
                   <>
                     {note} <OpenApp texts={texts} />

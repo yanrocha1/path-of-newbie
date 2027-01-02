@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto'
 import { headOfItem, isItemText, isUnidentified, sameItem } from '../../../shared/poe2/copied-item'
+import { sameOne, sameRare } from '../../../shared/poe2/copied-item/same-one'
 import {
   canHoldTogether,
   isJewelSlot,
@@ -7,11 +8,13 @@ import {
   placesFor,
   placesIn,
   type JewelSlot,
+  type LastPut,
   type OwnPlace,
   type OwnSlot,
   type SeenPiece,
   type WornPiece
 } from '../../../shared/poe2/live/own-pieces'
+import { mayHaveMore } from '../../../shared/poe2/live/jewel-place'
 import { nextSaid, steadyNow, type Held, type Said } from '../../../shared/poe2/live/own-places'
 
 export const VERSION = 2
@@ -149,19 +152,16 @@ export function isWornPiece(raw: unknown): raw is WornPiece {
     : placesFor(kind).some((place) => place === slot)
 }
 
-const HANDS: readonly (readonly [OwnSlot, OwnSlot])[] = [
+export const HANDS: readonly (readonly [OwnSlot, OwnSlot])[] = [
   ['Weapon 1', 'Weapon 2'],
   ['Weapon 1 Swap', 'Weapon 2 Swap']
 ]
 
-/** The game lets some wear several of the very same one, each in its socket. */
-export const mayHaveMore = (text: string): boolean =>
-  Number(/^Limited to: (\d+)/m.exec(text)?.[1] ?? 1) > 1
-
+/** Where that jewel is, also as it was before a change. */
 export const jewelsLike = (texts: Texts, text: string): readonly JewelSlot[] =>
   placesIn(texts)
     .filter(isJewelSlot)
-    .filter((slot) => sameItem(texts[slot]!, text))
+    .filter((slot) => sameOne(texts[slot]!, text) || sameRare(texts[slot]!, text))
 
 /** A weapon for both hands takes the shield out of the other one, as in the game, and the shield it.
  *  A jewel said to be in one socket is no longer in the one it was in. */
@@ -295,6 +295,14 @@ export function takenBack(there: Pile, texts: Texts, left: Texts): Pile {
   }
   const back = places.filter((slot) => there.now[slot] === left[slot])
   return changed(there, wornWith(only(texts, back), there.now))
+}
+
+/** Nothing took the place of what was put there, or of what left it. */
+export function isStillThere({ now }: Pile, { slot, text }: LastPut): boolean {
+  const there = now[slot]
+  return text === null || there === undefined
+    ? text === null && there === undefined
+    : sameItem(there, text)
 }
 
 /** Without the piece of this place: the one that was there before it comes back. */

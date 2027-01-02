@@ -3,8 +3,9 @@ import type { AdjustLine } from '../../../../shared/poe2/trade'
 import type { GlanceAct } from '../../../../shared/poe2/windows/glance'
 import type { WholeView as Whole } from '../../../../shared/poe2/windows/whole'
 import { rowsOf, type Row } from '../copied-item/by-lines'
-import { Drawing, isLongName } from '../copied-item/CopiedItem'
-import { sayGesture } from '../copied-item/kept-words'
+import { Drawing } from '../copied-item/CopiedDrawing'
+import { isLongName } from '../copied-item/CopiedItem'
+import { sayCard, sayGesture, sayWayBack } from '../copied-item/kept-words'
 import { SearchByLines } from '../copied-item/SearchByLines'
 import type { Poe2Texts } from '../i18n/texts'
 import { ValueLines } from '../prices/ValueLines'
@@ -128,7 +129,9 @@ export function WholeItem(props: { whole: Whole; texts: Poe2Texts; act: Act }): 
   const { at, card, form } = whole
   const { x, push, header } = usePush(whole, act)
   const { name, base } = card ? (card.head.said ?? card.head) : { name: null, base: null }
-  const gesture = card?.kept ? sayGesture(card, texts) : null
+  const gesture = card && (card.kept || card.head.kind === 'jewel') ? sayGesture(card, texts) : null
+  // The simple card has no place while the search is there, and it is what says it.
+  const put = card?.kept?.is === 'kept' ? sayCard(card, texts) : null
   return (
     <section
       className="copied-item whole-item"
@@ -146,7 +149,6 @@ export function WholeItem(props: { whole: Whole; texts: Poe2Texts; act: Act }): 
         >
           <b>{card ? (name ?? t('copiedUnnamed')) : t('wholeTitle')}</b>
           {base ? <small>{base}</small> : null}
-          {gesture ? <small>{gesture.text}</small> : null}
         </span>
         {form === 'column' ? (
           <IconButton
@@ -169,6 +171,13 @@ export function WholeItem(props: { whole: Whole; texts: Poe2Texts; act: Act }): 
           onClick={() => act({ name: 'hide' })}
         />
       </header>
+      {/* Not beside the name: in the column it would be cut before its last words. */}
+      {gesture ? <div className="whole-value">{gesture.text}</div> : null}
+      {put ? (
+        <div className="whole-value" role="status">
+          {[`${put.answer}.`, put.text, sayWayBack(card!, texts)].filter(Boolean).join(' ')}
+        </div>
+      ) : null}
       {card && (card.price || card.worth) && card.worth?.is !== 'bound' ? (
         <div className="whole-value">
           <ValueLines card={card} texts={texts} withoutCount={card.forSale != null} />

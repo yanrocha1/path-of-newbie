@@ -3,6 +3,7 @@ import {
   portugueseItems,
   type PortugueseItems
 } from '../../../shared/poe2/copied-item/portuguese-item'
+import { unknownLines } from '../../../shared/poe2/copied-item/english-lines'
 import { linesInPortuguese } from '../../../shared/poe2/copied-item/line-in-portuguese'
 import { namesInEnglish, type NamesInEnglish } from '../../../shared/poe2/trade-tools'
 
@@ -40,6 +41,19 @@ export async function saidInPortuguese(lines: readonly string[]): Promise<readon
     back = null
     console.error('[poe2] the lines of the ads stayed in English', error)
     return lines
+  }
+}
+
+let unknown: Promise<(text: string) => readonly string[]> | null = null
+
+/** What no sentence of the game has, in an item in English. Only read when the first jewel comes. */
+export async function unknownIn(text: string): Promise<readonly string[]> {
+  unknown ??= readData().then(unknownLines)
+  try {
+    return (await unknown)(text)
+  } catch (error) {
+    unknown = null
+    throw error
   }
 }
 

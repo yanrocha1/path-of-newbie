@@ -171,7 +171,7 @@ export function PlayingCopied(
                   onWear={(slot) => act({ name: 'playing-wear', id: card.id, slot })}
                   onUndo={() => act({ name: 'playing-unwear' })}
                   onJewel={() => act({ name: 'playing-jewel', id: card.id })}
-                  jewelNote={jewelNote(view.jewels, texts)}
+                  note={jewelNote(view.jewels, texts)}
                   onRight={(slot) => act({ name: 'playing-wear', id: card.id, slot })}
                 />
               )

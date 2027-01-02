@@ -20,7 +20,7 @@ export const POE2_COPIED_LIST_CHANNELS = {
 /** One the person copied in the game, and what was measured of it for who is in play now. */
 export type CopyToOrder = Pick<
   CopiedItemCard,
-  'id' | 'head' | 'text' | 'missed' | 'price' | 'worth'
+  'id' | 'head' | 'text' | 'missed' | 'price' | 'worth' | 'hasOddLines'
 > & {
   /** Null while it was not measured for this person and this build. */
   readonly found: {

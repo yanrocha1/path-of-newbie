@@ -84,13 +84,15 @@ afterEach(() => {
 it('goes on offering to undo what was put on from an open line', () => {
   show([item('Best', 1, 'gives'), item('Second', 2, 'gives')])
   press('Second')
-  act(() => useOwnPieces.setState({ worn: { card: 'Second', slot: 'Ring 1' } }))
+  const last = { slot: 'Ring 1', text: 'Second' } as const
+  act(() => useOwnPieces.setState({ worn: { card: 'Second', slot: 'Ring 1' }, last }))
   expect(button('Desfazer')).toBeDefined()
   // Measured with it on, it has no place in the order.
   show([item('Best', 1, 'gives'), item('Second', null, 'worn', { answer: 'same' })])
   expect(button('Desfazer')).toBeDefined()
   press('Desfazer')
-  expect(undoWear).toHaveBeenCalled()
+  // Only what this line put on, whatever was copied since.
+  expect(undoWear).toHaveBeenCalledWith(null, last)
 })
 
 it('does not take the second of two equal rings for a wrong place', () => {

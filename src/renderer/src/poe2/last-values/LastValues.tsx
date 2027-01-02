@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import type { LastValue } from '../../../../shared/poe2/copied-item'
 import { CURRENT_TRADE_LEAGUE } from '../../../../shared/poe2/trade'
-import { Drawing } from '../copied-item/CopiedItem'
+import { Drawing } from '../copied-item/CopiedDrawing'
 import { sayServes } from '../copied-item/serves-words'
 import { useText } from '../i18n/use-text'
 import { CoinLine } from '../prices/CoinLine'

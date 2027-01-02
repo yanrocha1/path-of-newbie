@@ -1,4 +1,5 @@
-import { headOfItem, sameItem } from '../../../shared/poe2/copied-item'
+import { headOfItem } from '../../../shared/poe2/copied-item'
+import { sameOne } from '../../../shared/poe2/copied-item/same-one'
 import { officialBase, officialUnique } from '../../../shared/poe2/build/game-names'
 import {
   jewelSlot,
@@ -11,7 +12,7 @@ import { jewelReceipt } from '../../../shared/poe2/live/jewel-receipt'
 import type { Turn } from '../access/once-per-request'
 import type { FileAnswer } from '../game-files/game-files'
 import type { JewelHands } from './jewel-hands'
-import { mayHaveMore } from './piece-piles'
+import { mayHaveMore } from '../../../shared/poe2/live/jewel-place'
 
 type Runner = (args: unknown, sessionId: string) => Promise<FileAnswer>
 let current: Runner | null = null
@@ -53,7 +54,7 @@ const placeOfSame = (
 ): JewelSlot | undefined =>
   mayHaveMore(text)
     ? undefined
-    : jewelsOf(texts).find((one) => sockets.includes(one.slot) && sameItem(one.text, text))?.slot
+    : jewelsOf(texts).find((one) => sockets.includes(one.slot) && sameOne(one.text, text))?.slot
 
 const no = (text: string): FileAnswer => ({ text: `Nothing was changed: ${text}`, ok: false })
 

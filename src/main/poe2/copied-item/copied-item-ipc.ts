@@ -7,7 +7,7 @@ import {
 import { sendToTrustedUIRenderer } from '../../ipc/ui'
 import type { Poe2BuildStore } from '../build/build-store'
 import type { PobEngineService } from '../engine/pob-engine-service'
-import { itemInEnglish, saidInPortuguese } from '../item-language'
+import { itemInEnglish, saidInPortuguese, unknownIn } from '../item-language'
 import { gameFront, type GameFront } from '../live/game-front'
 import { onlyApp } from '../live/live-ipc-guards'
 import type { LiveForCopied } from '../live/live-for-copied'
@@ -79,8 +79,8 @@ export function registerPoe2CopiedItem(
       return { ...about, reading }
     },
     ...(own && {
-      wear: async (text, head, compared) => {
-        const kept = await own.wear(text, head, compared)
+      wear: async (...worn) => {
+        const kept = await own.wear(...worn)
         if (kept.is === 'kept' && !knowsGesture) {
           knowsGesture = true
           keep().catch((error: NodeJS.ErrnoException) =>
@@ -100,6 +100,7 @@ export function registerPoe2CopiedItem(
     teaches: () => own !== null && !knowsGesture,
     build: () => store.getCurrent(),
     inEnglish: itemInEnglish,
+    unknownIn,
     inItsLanguage: saidInPortuguese,
     ...atHand,
     asksWorth: () => values !== null && site.mayAsk(),

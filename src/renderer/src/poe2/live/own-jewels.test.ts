@@ -1,6 +1,10 @@
 // @vitest-environment happy-dom
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
-import { headOfItem } from '../../../../shared/poe2/copied-item'
+import {
+  headOfItem,
+  type CopiedItemCard,
+  type CopiedKept
+} from '../../../../shared/poe2/copied-item'
 import {
   jewelSlot,
   LIVE_OFF,
@@ -12,7 +16,8 @@ import { useCopiedItem } from '../copied-item/copied-item-store'
 import { useShellPlace } from '../shell/shell-place'
 import { useLive } from './live-store'
 import { actOnSocket, closeSocket, placeJewel, useJewels } from './own-jewels'
-import { useOwnPieces } from './own-pieces-store'
+import { actOnJewels } from './own-jewels-view'
+import { keptByCopying, useOwnPieces } from './own-pieces-store'
 
 const jewel = (name: string, ...more: string[]): string =>
   [
@@ -27,9 +32,10 @@ const jewel = (name: string, ...more: string[]): string =>
 const card = (id: string, text: string) =>
   ({ id, text, head: headOfItem(text), missed: [], result: null }) as never
 let copies = 0
-async function copy(text: string): Promise<void> {
+async function copy(text: string, kept?: CopiedKept): Promise<void> {
   copies += 1
-  useCopiedItem.setState({ state: { on: true, broken: false, card: card(`c${copies}`, text) } })
+  const copied = { ...(card(`c${copies}`, text) as CopiedItemCard), ...(kept && { kept }) }
+  useCopiedItem.setState({ state: { on: true, broken: false, card: copied } })
   await settled()
 }
 const settled = (): Promise<unknown> => vi.advanceTimersByTimeAsync(10)
@@ -126,23 +132,114 @@ it('swaps only the socket asked for, and offers the jewel copied a moment ago', 
   expect(useJewels.getState().open?.socket).toBe(1)
 })
 
-it('places it at once in the only empty socket, and asks among several', async () => {
+it('places it at once in an empty socket, and asks which one comes out when all are full', async () => {
   useShellPlace.setState({ tab: 'tree', view: 'tabs', bringing: true })
   await placeJewel(card('a', jewel('First')))
-  expect(useJewels.getState().choosing?.name).toBe('First')
+  await placeJewel(card('b', jewel('Second')))
+  await placeJewel(card('c', jewel('Third')))
+  const full = { 'Jewel 1': 'First', 'Jewel 2': 'Second', 'Jewel 3': 'Third' }
+  expect(inSockets()).toEqual(full)
+  expect(useShellPlace.getState().bringing).toBe(true)
+  await placeJewel(card('d', jewel('Fourth')))
+  expect(inSockets()).toEqual(full)
+  expect(useJewels.getState().choosing).toMatchObject({
+    name: 'Fourth',
+    asks: { why: 'full-sockets', among: [1, 2, 3] }
+  })
   // Nothing stays over the sockets it asks about.
   expect(useShellPlace.getState()).toMatchObject({ tab: 'tree', bringing: false })
-  await actOnSocket('playing-socket', 3)
-  expect(inSockets()).toEqual({ 'Jewel 3': 'First' })
+  await actOnSocket('playing-socket', 2)
+  expect(inSockets()).toEqual({ ...full, 'Jewel 2': 'Fourth' })
   expect(useJewels.getState().choosing).toBeNull()
+})
+
+it('asks the socket of a jewel that depends on it, and only among those that answer', async () => {
+  const jewels = [{ slot: jewelSlot(1), text: jewel('Old') }]
+  useOwnPieces.setState({ pieces: { ...useOwnPieces.getState().pieces, jewels } })
+  await placeJewel(card('a', jewel('Around', 'Radius: Large')))
+  expect(useJewels.getState().choosing?.asks).toEqual({ why: 'which-socket', among: [2, 3] })
   await actOnSocket('playing-socket', 1)
-  await copy(jewel('Second'))
+  expect(inSockets()).toEqual({ 'Jewel 1': 'Old' })
+  await actOnSocket('playing-socket', 3)
+  expect(inSockets()).toEqual({ 'Jewel 1': 'Old', 'Jewel 3': 'Around' })
+})
+
+it('puts a jewel that changed where it was, and asks of one with a line nobody knows', async () => {
+  const jewels = [{ slot: jewelSlot(2), text: jewel('Old') }]
+  useOwnPieces.setState({ pieces: { ...useOwnPieces.getState().pieces, jewels } })
+  await placeJewel(card('a', `${jewel('Old')}\r\nCorrupted`))
+  expect(inSockets()).toEqual({ 'Jewel 2': 'Old' })
+  expect(useOwnPieces.getState().pieces.jewels[0]?.text).toContain('Corrupted')
+  const odd = { ...(card('b', jewel('Odd')) as CopiedItemCard), hasOddLines: true } as const
+  await placeJewel(odd)
+  expect(useJewels.getState().choosing?.asks).toEqual({ why: 'which-socket', among: [1, 3] })
+})
+
+it('asks again when another jewel goes in meanwhile, and never offers to put it over that one', async () => {
+  const put = (id: number, name: string): unknown =>
+    window.api.poe2Live.wear([{ slot: jewelSlot(id), text: jewel(name) }], 'ana')
+  await placeJewel(card('a', jewel('Around', 'Radius: Large')))
+  expect(useJewels.getState().choosing?.asks.among).toEqual([1, 2, 3])
+  // Another one, copied twice.
+  await put(1, 'Second')
+  expect(useJewels.getState().choosing?.asks.among).toEqual([2, 3])
+  await actOnSocket('playing-socket', 1)
+  expect(inSockets()).toEqual({ 'Jewel 1': 'Second' })
+  await put(2, 'Third')
+  // One is left, and it is still their click that puts it there.
+  expect(useJewels.getState().choosing?.asks).toEqual({ why: 'which-socket', among: [3] })
+  await put(3, 'Fourth')
+  expect(useJewels.getState().choosing).toBeNull()
+  // With all of them full, those that were there when it was asked still answer.
+  await placeJewel(card('b', jewel('Fifth')))
+  await put(2, 'Sixth')
+  expect(useJewels.getState().choosing?.asks).toEqual({ why: 'full-sockets', among: [1, 3] })
+  await put(1, 'Fifth')
+  expect(useJewels.getState().choosing).toBeNull()
+})
+
+it('says what an Undo could not put back, for another piece is there by now', async () => {
+  const pieces = useOwnPieces.getState().pieces
+  await placeJewel(card('a', jewel('New')))
+  window.api.poe2Live.undoWear = async () => ({ ...pieces, notBack: ['Old', 'Older'] })
+  actOnJewels({ name: 'playing-unwear' })
+  await settled()
+  expect(useJewels.getState().news).toEqual({ is: 'taken', name: 'Old, Older', of: 'a' })
+  expect(useOwnPieces.getState().notBack).toEqual({ card: 'a', names: ['Old', 'Older'] })
+  await vi.advanceTimersByTimeAsync(12_000)
+  expect(useOwnPieces.getState().notBack).toBeNull()
+})
+
+it('opens the choice by itself when copying twice could not say the socket', async () => {
+  const jewels = [1, 2, 3].map((id) => ({ slot: jewelSlot(id), text: jewel(`Old ${id}`) }))
+  useOwnPieces.setState({ pieces: { ...useOwnPieces.getState().pieces, jewels } })
+  await copy(jewel('New'), { is: 'not-kept', why: 'full-sockets' })
+  expect(useJewels.getState().choosing?.asks.why).toBe('full-sockets')
   closeSocket()
-  await placeJewel(card('b', jewel('Third')))
-  expect(inSockets()).toEqual({ 'Jewel 3': 'First', 'Jewel 1': 'Second', 'Jewel 2': 'Third' })
-  // All full: it asks which one gives its place.
-  await placeJewel(card('c', jewel('Fourth')))
-  expect(useJewels.getState().choosing?.name).toBe('Fourth')
+  // Said again by main, the same card does not open it again.
+  const { state } = useCopiedItem.getState()
+  useCopiedItem.setState({ state: { ...state!, card: { ...state!.card! } } })
+  await settled()
+  expect(useJewels.getState().choosing).toBeNull()
+  await copy(jewel('Other'), { is: 'not-kept', why: 'no-socket' })
+  expect(useJewels.getState().choosing).toBeNull()
+})
+
+it('tells on the tree of a jewel put there by copying, and takes back that one only once', async () => {
+  const slot = jewelSlot(1)
+  const undoWear = vi.fn(async () => useOwnPieces.getState().pieces)
+  window.api.poe2Live.undoWear = undoWear
+  const kept = { is: 'kept', slot, instead: [], already: false, character: 'ana' } as const
+  await copy(jewel('New'), kept)
+  keptByCopying(useCopiedItem.getState().state!.card!)
+  expect(useJewels.getState().news).toMatchObject({ is: 'placed', name: 'New' })
+  actOnJewels({ name: 'playing-unwear' })
+  actOnJewels({ name: 'playing-unwear' })
+  await settled()
+  expect(undoWear.mock.calls).toEqual([['ana', { slot, text: jewel('New') }]])
+  expect(useJewels.getState().news).toBeNull()
+  await copy(jewel('New'), { ...kept, already: true })
+  expect(useJewels.getState().news).toBeNull()
 })
 
 it('leaves a jewel in its socket when the person says again that they wear it', async () => {

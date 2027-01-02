@@ -1,4 +1,4 @@
-import { NOBODY, type LevelingPerson } from '../../../shared/poe2/leveling'
+import { NOBODY, unwrittenIn, type LevelingPerson } from '../../../shared/poe2/leveling'
 import type { LiveState } from '../../../shared/poe2/live'
 import type { PassivePoints } from '../live/passive-points'
 
@@ -18,6 +18,7 @@ export function personOf(
     actNow: campaign?.actNow ?? null,
     rewards: new Set(campaign?.rewards),
     absent: new Set(campaign?.absent),
+    unwritten: unwrittenIn(campaign),
     // Two points for each trial passed, spent or not.
     ascended: Math.max(ascended.length, 2 * (campaign?.trials ?? 0)),
     ...(clues && { clues }),

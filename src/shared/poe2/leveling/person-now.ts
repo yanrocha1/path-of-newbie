@@ -1,4 +1,4 @@
-import { actOfLevel } from './campaign-table'
+import { actOfLevel, CAMPAIGN } from './campaign-table'
 import type { SaidCampaign } from './leveling-ipc'
 import { ENDGAME_ACT, type LevelingActId, type LevelingPlan } from './leveling-types'
 import type { PointClues } from './points-purse'
@@ -13,6 +13,8 @@ export type LevelingPerson = {
   readonly rewards: ReadonlySet<string>
   /** Those they surely did not take, where all that the game wrote of them is known. */
   readonly absent?: ReadonlySet<string>
+  /** Those with a name of the game's that the whole log never has. It proves nothing by itself. */
+  readonly unwritten?: readonly string[]
   /** Points spent in the ascendancy. */
   readonly ascended: number
   /** All the points spent; null when the game did not tell them. */
@@ -32,6 +34,16 @@ export const NOBODY: LevelingPerson = {
 const SURELY_OVER = 70
 /** And below this one nobody has ended it. */
 const EARLIEST_END = 50
+
+/** Empty where some of the log is missing. */
+export const unwrittenIn = (
+  campaign: { readonly rewards: readonly string[]; readonly absent?: readonly string[] } | undefined
+): readonly string[] =>
+  campaign?.absent
+    ? CAMPAIGN.rewards
+        .filter(({ id, logId }) => logId !== null && !campaign.rewards.includes(id))
+        .map(({ id }) => id)
+    : []
 
 type Where = Pick<LevelingPlan, 'now' | 'nowFrom' | 'backIn' | 'over'>
 

@@ -44,7 +44,7 @@ async function told(text: string) {
 }
 const absentIn = async (text: string) => {
   await writeFile(log, text)
-  return (await open()).state().campaign?.absent?.filter((id) => /pontos|frio/.test(id))
+  return (await open()).state().campaign?.absent?.filter((id) => /pontos|frio|a1-spirit/.test(id))
 }
 const file = () => path.join(folder, 'poe2-live.json')
 const kept = async () => JSON.parse(await readFile(file(), 'utf8'))
@@ -275,10 +275,14 @@ it('is still the same after the whole log is read again', async () => {
 it('says which bonus surely lacks, and nothing where it cannot know', async () => {
   const first = ana().area('G1_11', 10).points().take('w2').area('G1_13_1', 12)
   // The first came, and the game would have written the second.
-  expect(await absentIn(first.text())).toEqual(
-    expect.arrayContaining(['a1-frio', 'a1-pontos-2', 'a2-pontos-1'])
-  )
-  expect(await absentIn(first.text())).not.toContain('a1-pontos-1')
+  const surely = await absentIn(first.text())
+  expect(surely).toEqual(expect.arrayContaining(['a1-pontos-2', 'a2-pontos-1']))
+  expect(surely).not.toContain('a1-pontos-1')
+  // This log never wrote a bonus by its name, as most never do: none of those is known to lack.
+  expect(surely).not.toContain('a1-frio')
+  const writes = await absentIn(first.take('QuestFlagRewardPassiveCroneDropUsed').text())
+  expect(writes).toContain('a1-spirit')
+  expect(writes).not.toContain('a1-frio')
   // Two it may be of: neither is said to lack.
   const either = ana().area('G1_11', 10).area('G1_13_1', 12).area('G1_town', 15).points().take('w2')
   const lacks = await absentIn(either.text())

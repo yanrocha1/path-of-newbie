@@ -22,7 +22,24 @@ export type LevelingMarks = {
   readonly asked?: true
   /** What their yes marked, and at which level, to be taken back in one click. */
   readonly all?: { readonly level: number; readonly steps: readonly string[] }
+  /** The numbers they read in the game and that the bonuses marked here explain. */
+  readonly matched?: readonly MatchedNumber[]
+  /** When they were read, and at which level: a bonus of after the campaign may have come since. */
+  readonly matchedAt?: { readonly level: number | null; readonly at: number }
+  /** The steps those numbers marked: one marked by hand is in none of them, and weighs more. */
+  readonly byMatch?: readonly string[]
 }
+
+/** What the game shows of a character and the bonuses of the campaign move. */
+export const MATCHED_NUMBERS = [
+  'fire',
+  'cold',
+  'lightning',
+  'spirit',
+  'mana',
+  'energyShield'
+] as const
+export type MatchedNumber = (typeof MATCHED_NUMBERS)[number]
 
 /** What the AI wrote for one path of a build. A part it did not write stays as the guide has it. */
 export type LevelingEdits = {
@@ -116,11 +133,18 @@ const knownWords = (words: LevelingText | null): LevelingText | null =>
 export const isStepId = (value: unknown): value is string =>
   typeof value === 'string' && value.length > 0 && value.length <= LONGEST_ID
 
-/** What the person says of a step by itself is theirs: taking the yes back leaves it. */
-export const withoutYesOf = (marks: LevelingMarks, step: string): LevelingMarks =>
-  marks.all?.steps.includes(step)
-    ? { ...marks, all: { ...marks.all, steps: marks.all.steps.filter((one) => one !== step) } }
-    : marks
+/** What the person says of a step by itself is theirs: taking the yes back leaves it, and so does the
+ *  next match with the game. */
+export function withoutYesOf(marks: LevelingMarks, step: string): LevelingMarks {
+  const { all, byMatch } = marks
+  const without = (steps: readonly string[]): readonly string[] =>
+    steps.filter((one) => one !== step)
+  return {
+    ...marks,
+    ...(all?.steps.includes(step) && { all: { ...all, steps: without(all.steps) } }),
+    ...(byMatch?.includes(step) && { byMatch: without(byMatch) })
+  }
+}
 
 /** The marks with this step done, or not. */
 export function withMark(marks: LevelingMarks, step: LevelingStep, done: boolean): LevelingMarks {
@@ -152,6 +176,9 @@ export function withAllTaken(marks: LevelingMarks, level: number, all: boolean):
   }
 }
 
+/** They were asked whether they took every bonus, and said no. */
+export const saidNotAll = ({ asked, all }: LevelingMarks): boolean => asked === true && !all
+
 /** The yes taken back: what it marked is not known again, but for what the person said since then. */
 export function withoutAllTaken({ all, asked, ...marks }: LevelingMarks): LevelingMarks {
   if (!all) {
@@ -178,7 +205,10 @@ const isOption = (step: string, option: unknown): boolean =>
 
 /** Field by field; null when it is not one of ours. */
 export function marksIn(raw: unknown): LevelingMarks | null {
-  const { version, steps, options, points, asked, all } = looseIn(raw)
+  const { version, steps, options, points, asked, all, matched, matchedAt, byMatch } = looseIn(raw)
+  const read = looseIn(matchedAt)
+  const found = listIn(byMatch).filter(isStepId)
+  const same = MATCHED_NUMBERS.filter((number) => listIn(matched).includes(number))
   const yes = { level: levelIn(looseIn(all).level), steps: listIn(looseIn(all).steps) }
   const counts = optionsIn(points).filter(
     (one): one is [string, number] => isStepId(one[0]) && countIn(one[1]) > 0
@@ -196,6 +226,10 @@ export function marksIn(raw: unknown): LevelingMarks | null {
         ),
         ...(counts.length > 0 && { points: Object.fromEntries(counts) }),
         ...(asked === true && { asked }),
+        ...(same.length > 0 && { matched: same }),
+        ...(typeof read.at === 'number' &&
+          Number.isFinite(read.at) && { matchedAt: { level: levelIn(read.level), at: read.at } }),
+        ...(found.length > 0 && { byMatch: found }),
         ...(yes.level !== null && { all: { level: yes.level, steps: yes.steps.filter(isStepId) } })
       }
     : null

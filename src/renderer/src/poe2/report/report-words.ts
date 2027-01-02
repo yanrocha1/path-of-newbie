@@ -28,13 +28,11 @@ export const REPORT_TEXT = {
     en: 'Nothing is sent. The app saves a file, and you send it to whoever you want.'
   },
   kind: { pt: 'Tipo do relato', en: 'Kind of report' },
-  screen: { pt: 'Tela', en: 'Screen' },
   shoot: { pt: 'Fotografar o app', en: 'Photograph the app' },
   shootFailed: {
     pt: 'Não deu para fotografar o app. Ponha uma foto.',
     en: 'The app could not be photographed. Add a picture.'
   },
-  speak: { pt: 'Falar', en: 'Speak' },
   addPhoto: { pt: 'Adicionar foto', en: 'Add a picture' },
   photo: { pt: 'Foto', en: 'Picture' },
   removeImage: { pt: 'Remover', en: 'Remove' },
@@ -102,7 +100,10 @@ export const REPORT_TEXT = {
     pt: 'As fotos juntas são grandes demais. Remova uma e envie de novo.',
     en: 'The pictures together are too large. Remove one and send again.'
   },
-  facts: { pt: 'Versão, Windows e erros recentes', en: 'Version, Windows and recent errors' },
+  facts: {
+    pt: 'Versão, Windows, tela aberta e erros recentes',
+    en: 'Version, Windows, open screen and recent errors'
+  },
   item: { pt: 'Último item copiado', en: 'Last copied item' },
   build: { pt: 'Minha build', en: 'My build' },
   conversation: { pt: 'A conversa com o assistente', en: 'The conversation with the assistant' },

@@ -119,6 +119,8 @@ export const POE2_ALLOWED_PRELOAD_API: Readonly<Record<string, readonly string[]
     'useOwn',
     'readCampaign',
     'sayCampaign',
+    // The numbers the game shows, as whole numbers, which mark bonuses of the campaign of that character.
+    'matchGame',
     'onChanged'
   ],
   // The person's own paths inside a build, beside the guide's original. The window lists them, puts one

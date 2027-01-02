@@ -99,7 +99,7 @@ Inside the app, the same card has **Adjust the search**: tick the lines of the i
 
 ## Install
 
-1. [Download the installer](https://github.com/yanrocha1/path-of-newbie-instalador/releases/latest/download/PathOfNewbie-Setup.exe) (about 220 MB, no account needed) and open it.
+1. [Download the installer](https://github.com/yanrocha1/path-of-newbie-instalador/releases/latest/download/PathOfNewbie-Setup.exe) (about 230 MB, no account needed) and open it.
 2. If Windows shows a blue screen, press **More info**, then **Run anyway**. The app is new and has no paid signature yet.
 3. Say if you want an AI, create your assistant if you do, and import your build: the files of the guide, a link or a code.
 

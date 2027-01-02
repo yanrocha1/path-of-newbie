@@ -736,8 +736,9 @@ O primeiro uso termina em **Recursos enquanto você joga**: uma chave por coisa,
 
 **Relatar um problema** é o besouro ao lado da engrenagem. A janela segue o desenho aprovado (`visual/novo/relatar.webp`):
 
-- Em cima, o tipo (`Choice`) e a tela onde a pessoa estava (`Pick`). A frase do campo muda com o tipo.
-- Um campo só, com as fotos dentro. Embaixo: Fotografar o app, Pôr foto e Falar.
+- Em cima, o tipo (`Choice`). A frase do campo muda com o tipo.
+- Um campo só e grande, com as fotos dentro. No canto dele, três símbolos com o nome na dica: fotografar o app, adicionar foto e o microfone. Foto colada ou arrastada também entra. Gravando, o campo ganha contorno de brasa e a palavra "Gravando".
+- Ninguém escolhe a tela: a de onde a janela foi aberta vai com a versão e o Windows, aparece em Ver e sai com a mesma caixa.
 - Vai junto é uma lista de linhas finas com caixas de marcar. O que o app não tem não aparece. Build e conversa começam desmarcadas.
 - Um botão principal, Enviar. Salvar arquivo só aparece quando não deu para enviar, ou em Ver.
 - Em janela baixa, a linha do Enviar fica presa embaixo e o resto rola por trás dela. O que o app responde aparece junto dos botões.

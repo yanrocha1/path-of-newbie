@@ -12,7 +12,7 @@ import type { PassivePoints } from './passive-points'
 const FILE = 'poe2-own-attributes.json'
 const NAMES = ['str', 'dex', 'int'] as const
 /** More than any character of the game reaches. */
-const MOST = 5000
+export const MOST_OF_ATTRIBUTE = 5000
 
 /** What the person read in the game, as the difference to what the app adds up. So another piece or
  *  point still counts. */
@@ -54,7 +54,7 @@ export function isSaidAttributes(raw: unknown): raw is Poe2Attributes {
     raw !== null &&
     NAMES.every((name) => {
       const value: unknown = Reflect.get(raw, name)
-      return Number.isInteger(value) && Number(value) >= 0 && Number(value) <= MOST
+      return Number.isInteger(value) && Number(value) >= 0 && Number(value) <= MOST_OF_ATTRIBUTE
     })
   )
 }
@@ -84,6 +84,31 @@ const isKept = (raw: unknown): raw is SaidAttributes => {
 
 const attributePoints = (taken: readonly number[], { byId }: PassivePoints): readonly number[] =>
   taken.filter((id) => byId.get(id)?.isAttribute)
+
+/** What the app adds up of whoever read them. */
+export type ReadOf = {
+  readonly fixed: Poe2Attributes
+  readonly taken: readonly number[]
+  readonly points: PassivePoints
+  readonly rewards: PersonRewards
+  readonly level: number | null
+}
+
+export function asRead(said: Poe2Attributes, own: ReadOf): SaidAttributes {
+  const left = leftAt(own.rewards, own.level)
+  return {
+    beyond: {
+      str: said.str - own.fixed.str,
+      dex: said.dex - own.fixed.dex,
+      int: said.int - own.fixed.int
+    },
+    counted: attributePoints(own.taken, own.points),
+    bonuses: {
+      gave: attributesOfRewards(own.rewards.has),
+      might: { str: left.str ?? 0, dex: left.dex ?? 0, int: left.int ?? 0 }
+    }
+  }
+}
 
 /** The numbers each character read in the game. One of any attribute given back takes with it what they
  *  said: nobody knows which attribute it was. */
@@ -119,36 +144,10 @@ export function ownAttributes(folder: string) {
         const has = new Set(attributePoints(taken, points))
         return said?.counted.every((id) => has.has(id)) ? said : null
       }),
-    say: (
-      character: string,
-      said: Poe2Attributes | null,
-      own: {
-        readonly fixed: Poe2Attributes
-        readonly taken: readonly number[]
-        readonly points: PassivePoints
-        readonly rewards: PersonRewards
-        readonly level: number | null
-      }
-    ): Promise<void> =>
+    say: (character: string, said: Poe2Attributes | null, own: ReadOf): Promise<void> =>
       next(async () => {
         const { [character]: _before, ...others } = await read()
-        const left = leftAt(own.rewards, own.level)
-        const mine: SaidAttributes | null = said && {
-          beyond: {
-            str: said.str - own.fixed.str,
-            dex: said.dex - own.fixed.dex,
-            int: said.int - own.fixed.int
-          },
-          counted: attributePoints(own.taken, own.points),
-          bonuses: {
-            gave: attributesOfRewards(own.rewards.has),
-            might: {
-              str: left.str ?? 0,
-              dex: left.dex ?? 0,
-              int: left.int ?? 0
-            }
-          }
-        }
+        const mine = said && asRead(said, own)
         await writeWhole(file, JSON.stringify(mine ? { ...others, [character]: mine } : others))
       }),
     /** False when it stayed. */

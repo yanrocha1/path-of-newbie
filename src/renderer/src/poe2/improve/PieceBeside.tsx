@@ -13,7 +13,7 @@ import { Button } from '../system/Button'
 import { Change } from '../system/Numbers'
 import { keepSquares } from '../system/PiecePlaces'
 import type { Known } from './found-words'
-import { givesWords, VERDICT, whyWords } from './verdict-words'
+import { givesWords, moreWords, VERDICT, whyWords } from './verdict-words'
 import { CellFigure } from './WornBoard'
 import type { WornCell } from './worn-cells'
 
@@ -41,6 +41,7 @@ function Today({ cell, known }: { cell: WornCell; known: Known }): React.JSX.Ele
       <ul>
         {lines.map((line, at) => {
           const role = roles.get(line)
+          const gives = role?.gives ? moreWords(role.gives, line, known) : null
           const { icon, word } = ROLE[role?.is ?? 'unknown']
           return (
             <li key={at} data-is={role?.is}>
@@ -50,9 +51,9 @@ function Today({ cell, known }: { cell: WornCell; known: Known }): React.JSX.Ele
                   {icon ? <Icon name={icon} inherit size={14} /> : null}
                   {t(word)}
                   {role?.is === 'holds' && role.asked ? `: ${t('wornLineAsked')}` : null}
-                  {role?.is === 'holds' && role.gives
-                    ? `: +${givesWords(role.gives, known)}`
-                    : null}
+                  {role?.usual
+                    ? `: ${t('wornUsual', { line: words.line(role.usual) })}`
+                    : gives && `: ${gives}`}
                 </small>
               ) : null}
             </li>
@@ -104,17 +105,13 @@ function ToSeek(props: {
         <tbody>
           {wishes.map((wish, at) => {
             const [look] = lookLines([{ ...wish, lines: words.lines(wish.lines) }], worn, texts)
-            const isMend = wish.gain.is !== 'share'
+            const wanted = look ? `${look.name}: ${look.wanted}` : words.lines(wish.lines).join(' ')
+            const more = wish.gain.is === 'share' ? null : moreWords(wish.gain, wanted, known)
             return (
               <tr key={at}>
                 <th scope="row">
-                  {look ? `${look.name}: ${look.wanted}` : words.lines(wish.lines).join(' ')}
-                  {isMend ? (
-                    <small>
-                      {wish.gain.is === 'number' ? '+' : null}
-                      {givesWords(wish.gain, known)}
-                    </small>
-                  ) : null}
+                  {wanted}
+                  {more ? <small>{more}</small> : null}
                 </th>
                 {wish.both && hasBoth ? (
                   <>

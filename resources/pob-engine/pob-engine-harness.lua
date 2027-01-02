@@ -4067,12 +4067,13 @@ do
 
 	-- Quem escreveu cada linha da peca. Sem certeza, a linha conta dos dois lados e fica onde esta: nunca sobra uma vaga que nao existe.
 	local function wornAffixes(item)
-		local present, list = wornRolls(item), {}
+		local present, list, every = wornRolls(item), {}, {}
 		local count, groups = { Prefix = 0, Suffix = 0 }, {}
 		local mods = item.type == "Jewel" and data.itemMods.Jewel or data.itemMods.Item
 		for index, modLine in ipairs(item.explicitModLines) do
 			local line = modLine.range and itemLib.applyRange(modLine.line, modLine.range, modLine.valueScalar) or modLine.line
 			if item:CheckModLineVariant(modLine) and not line:find("^[SDI]%a+: %d+") then
+				every[#every + 1] = { index = index, line = line }
 				local template, sides = modTemplate(line), {}
 				local families = present[template] and likelyFamilies(item, template, present) or {}
 				for _, tiers in ipairs(families) do
@@ -4088,7 +4089,7 @@ do
 				end
 			end
 		end
-		return list, count, groups
+		return list, count, groups, every
 	end
 
 	-- A peca como esta, com `lines` no lugar da linha `gone`.
@@ -4104,9 +4105,12 @@ do
 
 	local function wishesFor(worn, level)
 		local list, affixes = {}, affixesFor(worn, level, {})
-		local own, count, groups = wornAffixes(worn)
+		local own, count, groups, every = wornAffixes(worn)
 		local most = mostOnSide(worn)
-		for _, one in ipairs(own) do list[#list + 1] = { gone = one, lines = {} } end
+		-- Cada linha de hoje diz o que da, mesmo a que vem de mais de um mod e por isso nao cede o lugar.
+		local byIndex = {}
+		for _, one in ipairs(own) do byIndex[one.index] = one end
+		for _, one in ipairs(every) do list[#list + 1] = { gone = byIndex[one.index] or one, lines = {} } end
 		for _, affix in ipairs(affixes) do
 			local side, mine = affix.mod.type, nil
 			for _, one in ipairs(own) do if one.key == affix.key then mine = one end end
@@ -4114,6 +4118,8 @@ do
 			if mine then
 				local _, holes = modTemplate(affix.lines[1]):gsub("#", "")
 				local value = #affix.lines == 1 and tierRange(affix.lines, holes)
+				-- O que uma peca realista teria ali no nivel da pessoa: a medida do tamanho do numero de hoje.
+				if value then mine.usual = { line = affix.lines[1], value = value } end
 				if value and value > mine.value then
 					wish.gone, wish.better = mine, true
 					list[#list + 1] = wish
@@ -4186,6 +4192,7 @@ do
 					end
 				end
 				result.key, result.affix, result.better = wish.key, wish.affix, wish.better
+				if not wish.key and wish.gone and wish.gone.usual then result.value, result.usual = wish.gone.value, wish.gone.usual end
 				result.lines, result.gone = wish.lines, wish.gone and wish.gone.line or nil
 				results[#results + 1] = result
 				cursor = cursor + 1

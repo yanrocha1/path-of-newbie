@@ -68,3 +68,18 @@ it('a line that would give its place to something better is weak, whatever it gi
   }
   expect(rolesOf([LIFE], [wish])).toEqual(['weak'])
 })
+
+it('a small number is weak even when it helps, and the usual one is told', () => {
+  const usual = { line: '+33% to Lightning Resistance', value: 33 }
+  const lightning = (value: number): WithoutLine =>
+    without(`+${value}% to Lightning Resistance`, {
+      gain: { ...NOTHING, toughness: -0.02 },
+      after: { '=LightningResist': 40 - value },
+      value,
+      usual
+    })
+  expect(lineRoles(all, [lightning(9)], [])).toMatchObject([
+    { is: 'weak', usual: usual.line, gives: { what: ['lightning'], by: 9 } }
+  ])
+  expect(rolesOf([lightning(17)])).toEqual(['holds'])
+})

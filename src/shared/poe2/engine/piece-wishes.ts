@@ -54,6 +54,8 @@ export type Poe2LineRole = {
   readonly is: 'holds' | 'weak' | 'spare' | 'silent'
   /** What would be lost without it. */
   readonly gives: Poe2WishGain | null
+  /** A small number: the same line as a realistic piece has it at the level of the person. */
+  readonly usual?: string
   /** Without it something of the build would stop working. */
   readonly asked?: Poe2Attribute | 'spirit'
   /** In damage and toughness together, a fraction of today's. */

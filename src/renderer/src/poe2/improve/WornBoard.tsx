@@ -67,7 +67,7 @@ function Cell(props: Choosing & { cell: WornCell; brief?: boolean }): React.JSX.
       ]
         .filter(Boolean)
         .join('. ')}
-      title={brief ? `${item.slotName}: ${said}. ${reason}` : undefined}
+      title={brief ? `${item.slotName}: ${said}. ${reason}` : reason}
       onClick={() => onChoose(slot)}
     >
       <span className="wn-picture">

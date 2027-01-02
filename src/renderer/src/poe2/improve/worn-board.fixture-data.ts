@@ -158,6 +158,13 @@ const holds = (line: string, gives: Poe2WishGain, worth: number): Poe2LineRole =
   worth
 })
 const weak = (line: string): Poe2LineRole => ({ line, is: 'weak', gives: null, worth: 0 })
+const small = (line: string, gives: Poe2WishGain, usual: string): Poe2LineRole => ({
+  line,
+  is: 'weak',
+  gives,
+  usual,
+  worth: 0.02
+})
 const spare = (line: string): Poe2LineRole => ({ line, is: 'spare', gives: null, worth: 0 })
 const silent = (line: string): Poe2LineRole => ({ line, is: 'silent', gives: null, worth: 0 })
 const wish = (
@@ -244,7 +251,10 @@ export const REPORTS: readonly PieceReport[] = [
   report(
     'Ring 2',
     'wishes',
-    [holds('+9% to Lightning Resistance', number('lightning', 9), 0.02), silent('+14 to Strength')],
+    [
+      small('+9% to Lightning Resistance', number('lightning', 9), '+28% to Lightning Resistance'),
+      silent('+14 to Strength')
+    ],
     RING_WISHES,
     2
   ),

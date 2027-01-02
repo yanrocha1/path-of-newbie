@@ -16,6 +16,7 @@ import {
   type LevelingPlan,
   type LevelingStep,
   type SaidCampaign,
+  whereOf,
   withAllTaken,
   withMark,
   withoutAllTaken,
@@ -170,12 +171,15 @@ export function levelingDesk({
       })
     },
     tookAll: async (all: boolean | null): Promise<boolean> => {
-      const [place, { level }] = await Promise.all([placeNow(), person()])
+      const [place, who] = await Promise.all([placeNow(), person()])
+      const { level } = who
       if (!place || level === null) {
         return false
       }
       await changeMarks(place, (marks) =>
-        all === null ? withoutAllTaken(marks) : withAllTaken(marks, level, all)
+        all === null
+          ? withoutAllTaken(marks)
+          : withAllTaken(marks, level, all, whereOf(who, null).now)
       )
       changed()
       return true

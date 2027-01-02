@@ -145,7 +145,7 @@ it('takes the yes for all the bonuses back, and nothing the person said by thems
   expect(planOf(guide(), 41, yes, withPoints(39))).not.toHaveProperty('saidAll')
   expect(planOf(guide(), 40, withoutAllTaken(yes), withPoints(39))).toMatchObject({ asks: true })
   // A no marks nothing, and has nothing to take back.
-  expect(withAllTaken(NO_MARKS, 40, false)).toEqual({ ...NO_MARKS, asked: true })
+  expect(withAllTaken(NO_MARKS, 40, false, 4)).toEqual({ ...NO_MARKS, asked: true, notAll: 4 })
 })
 
 it('leaves what the person marked again by themselves when the yes is taken back', () => {

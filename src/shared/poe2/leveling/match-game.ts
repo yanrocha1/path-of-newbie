@@ -1,11 +1,5 @@
 import type { Poe2Attributes, Poe2CalculatedStats } from '../engine'
-import {
-  bonusStep,
-  MATCHED_NUMBERS,
-  withoutYesOf,
-  type LevelingMarks,
-  type MatchedNumber
-} from './leveling-saved'
+import { MATCHED_NUMBERS, type MatchedNumber } from './leveling-saved'
 import type { LevelingActId } from './leveling-types'
 import {
   decide,
@@ -23,6 +17,7 @@ import { CHOICES, type PersonRewards } from './person-rewards'
 
 export type { FoundBonuses, MatchOption, MatchQuestion, SaidBonuses } from './match-ways'
 export type Matched = Way
+export { saidBonuses, withMatched } from './match-marks'
 
 /** What the game shows on the panel of the character: the resistances without their cap. */
 export type GameNumbers = Readonly<Record<MatchedNumber, number | null>>
@@ -185,6 +180,17 @@ const joined = (ways: readonly Way[]): Way => ({
   unfit: ways.flatMap(({ unfit }) => unfit)
 })
 
+/** Without the bonuses of everybody that they lack and nobody said so: the app counts none of them. */
+const saidOnly = (known: PersonRewards, { byHand, byMatch }: SaidBonuses, way: Way): Way => ({
+  ...way,
+  bonuses: Object.fromEntries(
+    Object.entries(way.bonuses).filter(
+      ([id, found]) =>
+        found !== false || hasOf(known, id) || byHand[id] === false || byMatch[id] === false
+    )
+  )
+})
+
 /** Resistances and Spirit only add up: what is missing says which bonuses they have, or what to ask. */
 export function matchAdded(
   said: GameNumbers,
@@ -197,7 +203,7 @@ export function matchAdded(
     decide('elements', elementWays(said, shown, known, isOpen), person),
     decide('spirit', spiritWays(said, shown, known, isOpen), person)
   ]
-  return parts.find(isQuestion) ?? joined(parts as readonly Way[])
+  return parts.find(isQuestion) ?? saidOnly(known, person.said, joined(parts as readonly Way[]))
 }
 
 const openManas = ({ known, act }: MatchPerson): readonly string[] =>
@@ -241,6 +247,7 @@ export function matchMeasured(
 ): Way | MatchQuestion {
   const open = openManas(person)
   const fits = [number]
+  const { known, said } = person
   const ways =
     number === 'energyShield'
       ? [{ [DEFENCE]: way[DEFENCE]! }]
@@ -249,15 +256,16 @@ export function matchMeasured(
           .filter((ids) => ids.length === countOf(way))
           .map((ids) =>
             answers(
-              person.known,
+              known,
               open.map((id) => [id, ids.includes(id)])
             )
           )
-  return decide(
+  const found = decide(
     number,
     [{ ...NOTHING, unfit: fits }, ...ways.map((bonuses) => ({ bonuses, fits, unfit: [] }))],
     person
   )
+  return isQuestion(found) ? found : saidOnly(known, said, found)
 }
 
 /** The bonuses they have, with those found instead of what was known. */
@@ -281,65 +289,4 @@ export const changesBonuses = (known: PersonRewards, found: FoundBonuses): boole
   const keyOf = ({ has }: PersonRewards): string =>
     JSON.stringify(has.map(({ node, effectId }) => `${node}/${effectId}`).toSorted())
   return keyOf(withBonuses(known, found)) !== keyOf(known)
-}
-
-/** When the numbers were read in the game, and at which level. */
-export type MatchedAt = NonNullable<LevelingMarks['matchedAt']>
-
-/** Of the character from now on, and known to come from matching: what they mark by hand weighs more. */
-export function withMatched(
-  marks: LevelingMarks,
-  { bonuses, fits }: Way,
-  matchedAt: MatchedAt
-): LevelingMarks {
-  const ids = Object.keys(bonuses)
-  const own = ids.reduce((now, id) => withoutYesOf(now, bonusStep(id)), marks)
-  const steps = { ...own.steps }
-  const options = { ...own.options }
-  for (const id of ids) {
-    const found = bonuses[id]!
-    const step = bonusStep(id)
-    if (rewardOf(id).options.length === 0) {
-      steps[step] = found === true
-    } else if (typeof found === 'string') {
-      steps[step] = true
-      options[step] = found
-    } else {
-      // Which of the others they took, or none, the number does not tell.
-      delete options[step]
-    }
-  }
-  const isHand = (id: string): boolean => {
-    const step = bonusStep(id)
-    return (
-      marks.steps[step] !== undefined &&
-      !marks.byMatch?.includes(step) &&
-      marks.steps[step] === steps[step] &&
-      marks.options[step] === options[step]
-    )
-  }
-  const found = ids.filter((id) => !isHand(id)).map(bonusStep)
-  return {
-    ...own,
-    steps,
-    options,
-    byMatch: [...new Set([...(own.byMatch ?? []), ...found])],
-    matched: MATCHED_NUMBERS.filter((one) => fits.includes(one) || own.matched?.includes(one)),
-    matchedAt
-  }
-}
-
-/** What these marks say of each bonus, and who said it. */
-export function saidBonuses({ steps, options, byMatch = [] }: LevelingMarks): SaidBonuses {
-  const prefix = bonusStep('')
-  const all = Object.entries(steps)
-    .filter(([step]) => step.startsWith(prefix))
-    .map(([step, has]) => [step, has && (options[step] ?? true)] as const)
-  const of = (isMatch: boolean): FoundBonuses =>
-    Object.fromEntries(
-      all
-        .filter(([step]) => byMatch.includes(step) === isMatch)
-        .map(([step, one]) => [step.slice(prefix.length), one])
-    )
-  return { byHand: of(false), byMatch: of(true) }
 }

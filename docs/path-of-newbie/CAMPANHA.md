@@ -325,13 +325,14 @@ O que o app faz com isso:
 
 - **Bônus igual para todos, de ato que já passou:** entra na conta, e ao lado do número fica escrito "Inclui os bônus da campanha". São os 10% de fogo, de frio e de raio e os 100 de Spirit (30, 30 e 40).
 - **Bônus com escolha, ou de depois da campanha:** só entra quando a pessoa marca, ou quando ela usa **Igualar ao jogo**.
-- **Igualar ao jogo:** ela confirma os números que o jogo mostra, uma vez por personagem. O app acha os bônus que fecham a conta e grava nas mesmas marcas da Campanha (`match-ways.ts` escolhe, `match-game.ts` confere). Se nenhum fecha, ele diz que a diferença é de peça, joia ou gema e não marca nada.
-  - **Na dúvida, pergunta:** quando mais de uma combinação fecha, ou quando fechar pede trocar algo que a pessoa marcou à mão, ela escolhe e nada é gravado antes. O que ela marcou à mão pesa mais do que a conta.
+- **Igualar ao jogo:** ela confirma os números que o jogo mostra, uma vez por personagem. O app acha os bônus que fecham a conta e grava nas mesmas marcas da Campanha (`match-ways.ts` escolhe, `match-game.ts` confere, `match-marks.ts` grava). Se nenhum fecha, ele diz que a diferença é de peça, joia ou gema e não marca nada.
+  - **Na dúvida, pergunta:** quando mais de uma combinação fecha, ou quando fechar pede trocar algo que a pessoa marcou à mão, ela escolhe e nada é gravado antes. Pergunta também sempre que a conta só fecha dizendo que ela não pegou um bônus que é de todos: a diferença pode ser de uma peça que o app não leu. O que ela marcou à mão pesa mais do que a conta.
   - **Antes de gravar,** confere de novo tudo o que foi digitado. Se um número que já batia deixaria de bater, não grava.
-  - **Campo vazio** fica fora da conta. **O limite da resistência** (o 75 grande, com o app acima dele) não diz nada, e o app pede o número entre parênteses.
+  - **Campo vazio** fica fora da conta e nunca vira "lido no jogo". Os três atributos valem juntos: para mudar um, ela preenche os três. **O limite da resistência** (o 75 grande, com o app acima dele) não diz nada, e o app pede o número entre parênteses.
   - **Se os números do app mudaram** com a caixa aberta, ela atualiza os campos não mexidos e pede para conferir.
-  - **Vale para todas as builds do personagem,** sempre a resposta mais nova. Depois que ele sobe de nível, os bônus de depois da campanha voltam a ser avisados.
-- **Quem respondeu Não a "Pegou todos os bônus até aqui?"** não tem nenhum contado sem marcar: o app só convida a igualar.
+  - **Vale para todas as builds do personagem,** sempre a resposta mais nova. Cada número guarda o nível e o dia em que foi conferido; o que não fechou não fica como conferido.
+  - **Os bônus de depois da campanha voltam a ser avisados** quando ele sobe de nível, quando o nível aparece (se não era conhecido ao igualar) ou sete dias depois. O aviso some de vez com **Já peguei os bônus de depois da campanha**.
+- **Quem respondeu Não a "Pegou todos os bônus até aqui?"** não tem nenhum contado sem marcar até o ato em que respondeu; os dos atos seguintes contam como os de todos.
 
 Se um dia aparecerem, há também um risco: essas linhas entrariam hoje na conta de pontos gastos na árvore, porque `passive-points.ts` conhece esses nomes e `said-count.ts` só separa os de ascensão.
 

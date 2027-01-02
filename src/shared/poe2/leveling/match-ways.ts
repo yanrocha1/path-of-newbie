@@ -18,13 +18,14 @@ export type Way = {
 
 export type MatchOption = {
   readonly key: string
-  /** What tells it from the others; null is leaving what they marked as it is. */
+  /** What tells it from the others; null is none of them: what they marked stays, or they lack none. */
   readonly bonuses: FoundBonuses | null
 }
 /** What only the person can say, before anything is kept. */
 export type MatchQuestion = {
-  /** `marked`: the game only matches with something they marked changed. `which`: more than one fits. */
-  readonly why: 'marked' | 'which'
+  /** `marked`: the game only matches with something they marked changed. `missed`: only if they lack a
+   *  bonus that is of everybody. `which`: more than one fits. */
+  readonly why: 'marked' | 'missed' | 'which'
   readonly options: readonly MatchOption[]
 }
 
@@ -92,16 +93,34 @@ export function decide(
   const against = (id: string, found: string | boolean): boolean =>
     isAgainst(said.byHand, id, found) && !isAsKnown(known, id, found)
   const isChanged = (way: Way): boolean => count(way, against) > 0
-  const missed = (way: Way): number =>
-    count(
-      way,
-      (id, found) =>
-        found === false && isOfAll(id) && said.byHand[id] !== false && said.byMatch[id] !== false
-    )
+  /** One the app counts for everybody would go, and nobody said that they lack it. */
+  const isMissed = (id: string, found: string | boolean): boolean =>
+    found === false && isOfAll(id) && !isAsKnown(known, id, found) && said.byHand[id] !== true
+  const missed = (way: Way): number => count(way, isMissed)
   const again = (way: Way): number => count(way, (id, found) => isAgainst(said.byMatch, id, found))
   const unfit = (way: Way): number => way.unfit.length
 
-  const likely = least(least(ways, unfit), missed)
+  const lacksNone = JSON.stringify([part, 'lacks-none'])
+  const open = picks.includes(lacksNone) ? ways.filter((way) => missed(way) === 0) : ways
+  const likely = least(least(open, unfit), missed)
+  if (missed(likely[0]!) > 0) {
+    const calm = likely.filter((way) => !isChanged(way))
+    const lacking = calm.length > 0 ? calm : least(likely, (way) => count(way, against))
+    return (
+      lacking.find((way) => picks.includes(keyOf(part, way))) ?? {
+        why: 'missed',
+        options: [
+          ...lacking.map((way) => ({
+            key: keyOf(part, way),
+            bonuses: Object.fromEntries(
+              Object.entries(way.bonuses).filter(([id, found]) => !isAsKnown(known, id, found))
+            )
+          })),
+          { key: lacksNone, bonuses: null }
+        ]
+      }
+    )
+  }
   const isAsked = likely.every(isChanged)
   const keep = JSON.stringify([part, 'keep'])
   const isKept = isAsked && picks.includes(keep)
@@ -128,7 +147,7 @@ export function decide(
       }
     )
   }
-  const quiet = (isKept ? ways : likely).filter((way) => !isChanged(way))
+  const quiet = (isKept ? open : likely).filter((way) => !isChanged(way))
   // The same one without what goes against their marks.
   const isPartOf = ({ bonuses }: Way): boolean =>
     Object.entries(bonuses).every(([id, found]) => loud[0]!.bonuses[id] === found)

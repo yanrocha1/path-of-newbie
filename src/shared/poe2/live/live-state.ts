@@ -324,6 +324,8 @@ export type OwnNumbers =
       /** Nobody knows whether they took some bonus of the campaign: it is not counted, and the elemental
        *  resistances or the Spirit may be higher. */
       readonly rewardsUnknown?: true
+      /** And that is all of after the campaign: the others they matched with the game. */
+      readonly restUnknown?: true
       /** Some bonus that is the same for everybody is counted only because its act is behind. */
       readonly bonusesAssumed?: true
       /** Sockets they took in the tree with no jewel of theirs in the app. */

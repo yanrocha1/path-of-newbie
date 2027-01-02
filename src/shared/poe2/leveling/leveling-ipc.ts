@@ -12,6 +12,7 @@ export const POE2_LEVELING_CHANNELS = {
   sayCampaign: 'poe2-leveling:say-campaign',
   matchGame: 'poe2-leveling:match-game',
   /** Main to window: the plan is another one now. */
+  tookRest: 'poe2-leveling:took-rest',
   changed: 'poe2-leveling:changed'
 } as const
 
@@ -47,6 +48,8 @@ export type Poe2LevelingApi = {
    *  the bonuses of the campaign that explain them are marked, in every build of theirs. False when
    *  nothing was kept. */
   matchGame: (request: MatchRequest, of: string, weaponSet: WeaponSet) => Promise<MatchAnswer>
+  /** That character has all that comes after the campaign: marked in every build of theirs. */
+  tookRest: (of: string) => Promise<boolean>
   /** Another build, path, level or act, a mark, or what the AI wrote: ask again with `get`. */
   onChanged: (callback: () => void) => () => void
 }

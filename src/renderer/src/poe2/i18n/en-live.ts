@@ -151,6 +151,11 @@ export const enLive: Record<keyof typeof ptLive, string> = {
   matchWhich: 'More than one combination gives these numbers. Which one is yours?',
   matchMarked: 'To match the game, something you marked would have to change. Which is right?',
   matchLeave: 'Leave it as I marked',
+  matchMissed:
+    'With these numbers, you lack a bonus the app was counting as yours. Which is right?',
+  matchLacksNone: 'I lack none',
+  matchAllThree: 'To change one attribute, fill in all three.',
+  matchTookRest: 'I took the bonuses after the campaign',
   matchNone: 'None of these',
   matchTook: 'I took {what} ({when})',
   matchDidNotTake: 'I did not take {what} ({when})',

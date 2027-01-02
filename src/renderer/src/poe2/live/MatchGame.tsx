@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import type { MatchedNumber } from '../../../../shared/poe2/leveling/leveling-saved'
 import {
+  ATTRIBUTE_NUMBERS,
   SAID_NUMBERS,
   shownGame,
   type MatchQuestion,
@@ -64,8 +65,9 @@ function MatchForm(props: {
   start: SaidGame
   character: string
   weaponSet: WeaponSet
+  isOnlyRest: boolean
 }): React.JSX.Element {
-  const { character, weaponSet } = props
+  const { character, weaponSet, isOnlyRest } = props
   const texts = useText()
   const { t } = texts
   const { close } = useDialog()
@@ -83,7 +85,12 @@ function MatchForm(props: {
   const isShown = (id: SaidNumber): boolean => start[id] !== null
   const typed = eachNumber((id) => typedNumber(written[id], HAS_CAP.includes(id)))
   const shown = SAID_NUMBERS.filter(isShown)
-  const isWrong = shown.some((id) => typed[id].is === 'wrong')
+  // The three are kept together, so another one is no use while one of them is not known.
+  const attributes = ATTRIBUTE_NUMBERS.filter(isShown).map((id) => [id, typed[id]] as const)
+  const isPartial =
+    attributes.some(([, one]) => one.is === 'empty') &&
+    attributes.some(([id, one]) => one.is === 'number' && one.value !== start[id])
+  const isWrong = isPartial || shown.some((id) => typed[id].is === 'wrong')
   const isBlank = shown.every((id) => typed[id].is === 'empty')
   const hasEmpty = shown.some((id) => typed[id].is === 'empty')
   /** The app has other numbers by now: those the person did not touch go along. */
@@ -161,7 +168,13 @@ function MatchForm(props: {
             })}
         </div>
       ))}
-      {isBlank ? <p>{t('matchWriteOne')}</p> : hasEmpty ? <p>{t('matchEmpty')}</p> : null}
+      {isPartial ? (
+        <p role="alert">{t('matchAllThree')}</p>
+      ) : isBlank ? (
+        <p>{t('matchWriteOne')}</p>
+      ) : hasEmpty ? (
+        <p>{t('matchEmpty')}</p>
+      ) : null}
       {state.is === 'failed' ? <p role="alert">{t('attributesFailed')}</p> : null}
       {state.is === 'moved' ? <p role="alert">{t('matchMoved')}</p> : null}
       {state.is === 'left' ? (
@@ -177,7 +190,7 @@ function MatchForm(props: {
           <p role="alert">{t(ASKS[state.question.why])}</p>
           {state.question.options.map(({ key, bonuses }) => (
             <Button key={key} onClick={() => void say([...picks, key])}>
-              {sayBonuses(texts, bonuses)}
+              {sayBonuses(texts, bonuses, state.question.why)}
             </Button>
           ))}
         </div>
@@ -191,10 +204,38 @@ function MatchForm(props: {
           {t('matchKeep')}
         </Button>
       )}
+      {isOnlyRest ? <TookRest character={character} onKept={close} /> : null}
     </form>
   )
 }
-const ASKS = { marked: 'matchMarked', which: 'matchWhich' } as const
+const ASKS = { marked: 'matchMarked', missed: 'matchMissed', which: 'matchWhich' } as const
+
+/** They say it once, and the bonuses of after the campaign are not asked about again. */
+function TookRest(props: { character: string; onKept?: () => void }): React.JSX.Element {
+  const { t } = useText()
+  const [state, setState] = useState<'open' | 'waiting' | 'failed'>('open')
+  const say = async (): Promise<void> => {
+    setState('waiting')
+    const isKept = await window.api.poe2Leveling
+      .tookRest(props.character)
+      .catch((error: unknown) => {
+        console.error('[poe2] what they took after the campaign was not kept', error)
+        return false
+      })
+    setState(isKept ? 'open' : 'failed')
+    if (isKept) {
+      props.onKept?.()
+    }
+  }
+  return (
+    <>
+      <Button kind="word" waiting={state === 'waiting'} onClick={() => void say()}>
+        {t('matchTookRest')}
+      </Button>
+      {state === 'failed' ? <span role="alert">{t('attributesFailed')}</span> : null}
+    </>
+  )
+}
 
 /** Opens the numbers of the game beside those of the app; null while there are none to compare. */
 export function useMatchGame(weaponSet: WeaponSet = 1): (() => void) | null {
@@ -209,7 +250,14 @@ export function useMatchGame(weaponSet: WeaponSet = 1): (() => void) | null {
   return () =>
     open({
       title: t('matchGame'),
-      body: <MatchForm start={shownGame(known.stats)} character={character} weaponSet={weaponSet} />
+      body: (
+        <MatchForm
+          start={shownGame(known.stats)}
+          character={character}
+          weaponSet={weaponSet}
+          isOnlyRest={known.restUnknown === true}
+        />
+      )
     })
 }
 
@@ -222,6 +270,7 @@ export function OwnBonuses({
   const { t } = useText()
   const match = useMatchGame(weaponSet)
   const isCopyOff = useCopyOff()
+  const character = useOwnPieces(({ pieces }) => pieces.character)
   const { numbers, last } = useOwnMeasuring(true, weaponSet)
   const known = numbers?.status === 'calculated' ? numbers : last
   if (!known) {
@@ -237,6 +286,7 @@ export function OwnBonuses({
           {t('matchGame')}
         </Button>
       ) : null}
+      {known.restUnknown && character !== null ? <TookRest character={character} /> : null}
       {sockets ? (
         <Button kind="word" onClick={() => openTab('tree')}>
           {sockets}

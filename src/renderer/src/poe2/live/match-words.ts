@@ -1,14 +1,19 @@
 import {
   CHOSEN_BY_NUMBER,
   rewardOf,
-  type FoundBonuses
+  type FoundBonuses,
+  type MatchQuestion
 } from '../../../../shared/poe2/leveling/match-ways'
 import type { Poe2Texts, TextKey } from '../i18n/texts'
 
-/** What a combination of bonuses says of the person, as they would say it. Null is leaving as it is. */
-export function sayBonuses({ t, l }: Pick<Poe2Texts, 't' | 'l'>, bonuses: FoundBonuses | null) {
+/** What a combination of bonuses says of the person, as they would say it. Null is none of the others. */
+export function sayBonuses(
+  { t, l }: Pick<Poe2Texts, 't' | 'l'>,
+  bonuses: FoundBonuses | null,
+  why: MatchQuestion['why'] = 'marked'
+): string {
   if (!bonuses) {
-    return t('matchLeave')
+    return t(why === 'missed' ? 'matchLacksNone' : 'matchLeave')
   }
   const groups = new Map<string, { how: TextKey; when: string; what: string[] }>()
   for (const [id, found] of Object.entries(bonuses)) {

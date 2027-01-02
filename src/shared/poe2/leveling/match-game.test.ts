@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { marksIn, NO_MARKS, withoutYesOf } from './leveling-saved'
+import { marksIn, NO_MARKS, withAllTaken, withoutYesOf } from './leveling-saved'
 import {
   matchAdded,
   matchMeasured,
@@ -25,7 +25,7 @@ const SHOWN: GameNumbers = {
   energyShield: 3000
 }
 const known = personRewards(IN_MAPS, null)
-const NOW = { level: 80, at: 1000 }
+const NOW = { level: 80, at: Date.now() }
 const UNSAID: SaidBonuses = { byHand: {}, byMatch: {} }
 const byHand = (marked: FoundBonuses): SaidBonuses => ({ ...UNSAID, byHand: marked })
 const who = (more: Partial<MatchPerson> = {}): MatchPerson => ({
@@ -94,13 +94,42 @@ describe('the numbers of the game', () => {
     expect(match({ spirit: 140 }).bonuses['fim-spirit']).toBe(true)
   })
 
-  it('take out a bonus the person did not pick up', () => {
-    const { bonuses, unfit } = match({ fire: 40, spirit: 90 })
-    expect(unfit).toEqual([])
-    expect(bonuses).toMatchObject({ 'a3-fogo': false, 'a5-spirit': false, 'a1-spirit': true })
-    const nodes = giftOf({ fire: 40, spirit: 90 }).has.map(({ node }) => node)
+  it('take out a bonus of everybody only when the person says that they lack it', () => {
+    const typed = { fire: 40, spirit: 90 }
+    const fire = asked(typed)
+    expect(fire.why).toBe('missed')
+    expect(fire.options.map(({ bonuses }) => bonuses)).toEqual([{ 'a3-fogo': false }, null])
+    const spirit = asked(typed, { picks: [fire.options[0]!.key] })
+    expect(spirit.options.map(({ bonuses }) => bonuses)).toEqual([{ 'a5-spirit': false }, null])
+    const lacking = match(typed, { picks: [fire, spirit].map(({ options }) => options[0]!.key) })
+    expect(lacking).toMatchObject({ unfit: [], bonuses: { 'a1-spirit': true } })
+    const nodes = personRewards(IN_MAPS, withMatched(NO_MARKS, lacking, NOW)).has.map(
+      ({ node }) => node
+    )
     expect(nodes).not.toContain(49123)
     expect(nodes).not.toContain(55625)
+    // They lack none: then it is of something the app does not know.
+    const none = match(typed, { picks: [fire, spirit].map(({ options }) => options[1]!.key) })
+    expect(none.unfit).toEqual(['fire', 'spirit'])
+    expect('a3-fogo' in none.bonuses || 'a5-spirit' in none.bonuses).toBe(false)
+  })
+
+  it('never say by themselves that two bonuses are lacking because one piece was not read', () => {
+    for (const number of ['fire', 'cold', 'lightning'] as const) {
+      const typed = { [number]: SHOWN[number]! + 10 }
+      const { why, options } = asked(typed)
+      expect(why).toBe('missed')
+      const { unfit, bonuses } = match(typed, { picks: [options.at(-1)!.key] })
+      expect(unfit).toEqual([number])
+      expect(Object.values(bonuses)).not.toContain(false)
+      expect('fim-res' in bonuses).toBe(false)
+    }
+  })
+
+  it('tell of no bonus lacking when the app was counting none', () => {
+    const no = withAllTaken(NO_MARKS, 80, false)
+    const mine = { known: personRewards(IN_MAPS, no) }
+    expect(match({}, mine)).toMatchObject({ bonuses: {}, unfit: [] })
   })
 
   it('invent nothing where no bonus makes up the difference', () => {
@@ -126,8 +155,17 @@ describe('the numbers of the game', () => {
   it('stay with the marks of the character', () => {
     const marks = withMatched(NO_MARKS, match({ cold: 46 }), NOW)
     expect(marksIn(JSON.parse(JSON.stringify(marks)))).toEqual(marks)
-    expect(marks.matched).toEqual(['fire', 'cold', 'lightning', 'spirit'])
+    expect(marks.matched).toEqual({ fire: NOW, cold: NOW, lightning: NOW, spirit: NOW })
   })
+})
+
+it('has the level of each number, and none for one that did not fit', () => {
+  const first = withMatched(NO_MARKS, { bonuses: {}, fits: ['fire', 'spirit'], unfit: [] }, NOW)
+  const later = { level: 90, at: NOW.at + 1 }
+  const fire = withMatched(first, { bonuses: {}, fits: ['fire'], unfit: [] }, later)
+  expect(fire.matched).toEqual({ fire: later, spirit: NOW })
+  const wrong = withMatched(fire, { bonuses: {}, fits: [], unfit: ['spirit'] }, later)
+  expect(wrong.matched).toEqual({ fire: later })
 })
 
 describe('what only the person knows', () => {
@@ -144,9 +182,10 @@ describe('what only the person knows', () => {
     // Three bonuses of Spirit may be the one they lack.
     expect(asked({ spirit: 100 }).options.map(({ bonuses }) => bonuses)).toEqual(
       expect.arrayContaining([
-        expect.objectContaining({ 'a1-spirit': false, 'a3-spirit': true }),
-        expect.objectContaining({ 'a1-spirit': true, 'a3-spirit': false }),
-        expect.objectContaining({ 'a5-spirit': false, 'fim-spirit': true })
+        { 'a1-spirit': false },
+        { 'a3-spirit': false },
+        { 'a5-spirit': false, 'fim-spirit': true },
+        null
       ])
     )
   })
@@ -197,7 +236,8 @@ describe('what only the person knows', () => {
       const found = matchMeasured(number, way!, who(more))
       expect(isQuestion(found) && found.why).toBe('marked')
     }
-    expect(matchMeasured('mana', way!, who())).toMatchObject({ bonuses: { 'a4-mana': false } })
+    const lacks = matchMeasured('mana', way!, who())
+    expect(isQuestion(lacks) && lacks.why).toBe('missed')
   })
 
   it('tells its own marks from those made by hand', () => {

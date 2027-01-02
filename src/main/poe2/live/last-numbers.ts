@@ -172,6 +172,7 @@ const isKnown = (raw: unknown): boolean =>
   typeof raw.withoutAscendancy === 'boolean' &&
   isOneOf(raw.progress, 'start', 'unknown', 'end') &&
   isOneOf(raw.rewardsUnknown, undefined, true) &&
+  isOneOf(raw.restUnknown, undefined, true) &&
   isOneOf(raw.bonusesAssumed, undefined, true) &&
   (raw.emptySockets === undefined || isNumber(raw.emptySockets)) &&
   isAttributes(raw.attributes)

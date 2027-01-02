@@ -103,6 +103,29 @@ const asked: Shown = {
 }
 export const which = match(playing, asked)
 export const whichEnglish = match({ ...playing, language: 'en' }, asked)
+const missing: Shown = {
+  press: ['matchGame', 'matchKeep'],
+  answer: {
+    is: 'ask',
+    question: {
+      why: 'missed',
+      options: [
+        { key: 'a', bonuses: { 'a3-fogo': false } },
+        { key: 'b', bonuses: null }
+      ]
+    }
+  }
+}
+export const missed = match(playing, missing)
+export const missedEnglish = match({ ...playing, language: 'en' }, missing)
+const ONLY_REST: OwnNumbers = { ...OWN_NUMBERS, rewardsUnknown: true, restUnknown: true }
+export const rest = match({ tab: 'build' }, { numbers: ONLY_REST })
+export const restEnglish = match({ tab: 'build', language: 'en' }, { numbers: ONLY_REST })
+export const restOpen = match(playing, { numbers: ONLY_REST, press: ['matchGame'] })
+export const allThree = match(playing, {
+  press: ['matchGame'],
+  write: { strength: '999', dexterity: '' }
+})
 export const marked = match(playing, {
   press: ['matchGame', 'matchKeep'],
   answer: {

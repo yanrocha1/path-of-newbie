@@ -43,10 +43,12 @@ vi.mock('./own-numbers-store', () => ({
 
 const { t } = textsIn('pt')
 const matchGame = vi.fn()
+const tookRest = vi.fn()
 beforeEach(() => {
   numbers = KNOWN
   matchGame.mockReset()
-  Object.assign(window, { api: { poe2Leveling: { matchGame } } })
+  tookRest.mockReset()
+  Object.assign(window, { api: { poe2Leveling: { matchGame, tookRest } } })
   usePoe2Preferences.setState({ language: 'pt' })
   useOwnPieces.setState(({ pieces }) => ({ pieces: { ...pieces, character: 'ana' } }))
 })
@@ -225,6 +227,70 @@ it.each([
   expect(gesture()).toBe(false)
   screen.getByText(t('liveJewelGestureOff')).closest('button')!.click()
   expect(act).toHaveBeenCalledWith({ name: 'playing-open', place: 'copied-setting' })
+})
+
+it('asks before it says that they lack a bonus of everybody', async () => {
+  const question = {
+    why: 'missed',
+    options: [
+      { key: 'a', bonuses: { 'a3-fogo': false } },
+      { key: 'b', bonuses: null }
+    ]
+  } as const
+  matchGame.mockResolvedValueOnce({ is: 'ask', question })
+  matchGame.mockResolvedValue(SAME)
+  await opened()
+  await press(t('matchKeep'))
+  expect(alerts()).toBe(t('matchMissed'))
+  expect(screen.getByText('Não peguei +10% de resistência a dano de fogo (ato 3)')).toBeTruthy()
+  await press('Não me falta nenhum')
+  expect(matchGame.mock.calls.at(-1)![0].picks).toEqual(['b'])
+})
+
+it('takes another attribute only with the three, and says so at once', async () => {
+  await opened()
+  const write = (name: 'strength' | 'dexterity', value: string): void =>
+    void fireEvent.change(screen.getByLabelText(t(name)), { target: { value } })
+  write('dexterity', '')
+  expect([isOff(), alerts()]).toEqual([false, ''])
+  write('strength', '999')
+  expect([isOff(), alerts()]).toEqual([true, t('matchAllThree')])
+  write('dexterity', '90')
+  expect([isOff(), alerts()]).toEqual([false, ''])
+})
+
+it('lets them say once that they have all that comes after the campaign', async () => {
+  show()
+  expect(screen.queryByText(t('matchTookRest'))).toBeNull()
+  cleanup()
+  const { bonusesAssumed: _, ...rest } = KNOWN
+  numbers = { ...rest, restUnknown: true }
+  show()
+  expect(screen.getByText(t('liveMayBeHigher'))).toBeTruthy()
+  tookRest.mockResolvedValueOnce(false)
+  await press(t('matchTookRest'))
+  expect(alerts()).toBe(t('attributesFailed'))
+  tookRest.mockResolvedValueOnce(true)
+  await press(t('matchTookRest'))
+  expect(tookRest.mock.calls).toEqual([['ana'], ['ana']])
+  expect(alerts()).toBe('')
+})
+
+it('lets them say it in the box too, which is what opens from the playing tab', async () => {
+  const { bonusesAssumed: _, ...rest } = KNOWN
+  numbers = { ...rest, restUnknown: true }
+  show()
+  await press(t('matchGame'))
+  tookRest.mockResolvedValueOnce(true)
+  const box = document.querySelector('.match-game')!
+  const button = [...box.querySelectorAll('button')].find(
+    ({ textContent }) => textContent === t('matchTookRest')
+  )!
+  // It is no sending of the numbers in sight.
+  expect(button.type).toBe('button')
+  await act(async () => button.click())
+  expect([tookRest.mock.calls, matchGame.mock.calls]).toEqual([[['ana']], []])
+  expect(document.querySelector('.match-game')).toBeNull()
 })
 
 it('has no mark once they are the same, and still lets them be told again', () => {

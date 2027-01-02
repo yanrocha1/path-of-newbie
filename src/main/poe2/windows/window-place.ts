@@ -70,17 +70,6 @@ export function followScreens(open: () => readonly (BrowserWindow | null)[]): vo
   screen.on('display-metrics-changed', bringAll)
 }
 
-/** Near the left edge of the main monitor, clear of its top corner. */
-export function firstPlace(size: { width: number; height: number }): WindowRect {
-  const { workArea } = screen.getPrimaryDisplay()
-  return withinReach({
-    x: workArea.x + 24,
-    y: workArea.y + Math.round(workArea.height * 0.2),
-    width: size.width,
-    height: size.height
-  })
-}
-
 function centred(area: WindowRect, size: { width: number; height: number }): WindowRect {
   const width = Math.min(size.width, area.width)
   const height = Math.min(size.height, area.height)

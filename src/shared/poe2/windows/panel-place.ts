@@ -1,16 +1,24 @@
 import { OVER_MARGIN, type placeBesideCursor, type placeInCorner } from './over-place'
 
+/** The corners the panel of 0.16 had: kept only until the person moves the window. */
+export const PANEL_CORNERS = ['left-top', 'left-bottom', 'right-top', 'right-bottom'] as const
+export type PanelCorner = (typeof PANEL_CORNERS)[number]
+
 type Point = { readonly x: number; readonly y: number }
 type Size = { readonly width: number; readonly height: number }
 export type Rect = Point & Size
 
+/** Where the person left it, from the corner of the game, or the corner they had chosen. */
+export type PanelKept = Rect | { readonly corner: PanelCorner }
+
 /** As it is drawn; the window grows all of it with its width. */
 export const PANEL_WIDTH = 400
 const PANEL_HEIGHT = 560
+export const PANEL_SIZE: Size = { width: PANEL_WIDTH, height: PANEL_HEIGHT }
 /** As tall as the panel of 0.16 ever was, and the third more that the person may give this one. */
 const TALLEST_BEFORE = 621
 const MORE = 4 / 3
-const LEAST_WIDTH = 300
+const LEAST_WIDTH = 280
 /** Of its width: lower than this and the tree has no place over its words. */
 const LEAST_SHAPE = 1.2
 const WIDEST = 640
@@ -25,9 +33,9 @@ const APART = 12
 const between = (least: number, value: number, most: number): number =>
   Math.round(Math.max(least, Math.min(most, value)))
 
-/** Between the effects and the life. */
-const roomIn = ({ height }: Size): number =>
-  height * (1 - (GAME.effects + GAME.orbs) / GAME.height)
+/** Between what the game has over it and the life or the mana. */
+const roomIn = ({ height }: Size, over = GAME.effects): number =>
+  height * (1 - (over + GAME.orbs) / GAME.height)
 
 /** The size the person asked for, as far as the window of the game lets it go. */
 export function panelSize(asked: Size, game: Size): Size {
@@ -41,25 +49,33 @@ export function panelSize(asked: Size, game: Size): Size {
 }
 
 /** Where it opens for who never moved it: on the left, with the effects and the life in sight. */
-export function firstPanel(game: Rect): Rect {
+export function firstPanel(game: Rect, corner: PanelCorner = 'left-top'): Rect {
+  const isLeft = corner.startsWith('left')
   const unit = game.height / GAME.height
-  const room = roomIn(game)
+  const over = isLeft ? GAME.effects : GAME.map
+  const room = roomIn(game, over)
   const scale = Math.max(LEAST_SCALE, Math.min(1, room / PANEL_HEIGHT))
+  const size = panelSize(
+    {
+      width: Math.min(PANEL_WIDTH * scale, room / LEAST_SHAPE),
+      height: Math.min(PANEL_HEIGHT * scale, room)
+    },
+    game
+  )
+  const side = GAME.side * unit
+  const top = game.y + over * unit
   return {
-    x: Math.round(game.x + GAME.side * unit),
-    y: Math.round(game.y + GAME.effects * unit),
-    ...panelSize(
-      { width: PANEL_WIDTH * scale, height: Math.min(PANEL_HEIGHT * scale, room) },
-      game
-    )
+    x: Math.round(isLeft ? game.x + side : game.x + game.width - side - size.width),
+    y: Math.round(corner.endsWith('top') ? top : top + room - size.height),
+    ...size
   }
 }
 
 /** Kept from the game's own corner, so that it is in the same place of the game wherever that is; all
  *  of it stays inside. */
-export function panelIn(game: Rect, kept: Rect | null): Rect {
-  if (!kept) {
-    return firstPanel(game)
+export function panelIn(game: Rect, kept: PanelKept | null): Rect {
+  if (!kept || 'corner' in kept) {
+    return firstPanel(game, kept?.corner)
   }
   const size = panelSize(kept, game)
   return {

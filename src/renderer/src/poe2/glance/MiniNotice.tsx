@@ -25,7 +25,7 @@ export function OpenOrigin({ id, texts }: { id: string; texts: Poe2Texts }): Rea
 
 /** In a small window the words scroll, so that the buttons under them are always there. */
 export function Notice(props: {
-  kind: 'problem' | 'going' | 'cannot-ask' | 'no-keys'
+  kind: 'problem' | 'going' | 'cannot-ask'
   role: 'alert' | 'status'
   words: string
   children?: React.ReactNode

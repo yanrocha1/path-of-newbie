@@ -166,10 +166,10 @@
     "oldName": 5
   },
   "styles/poe2-glance.css": {
-    "colour": 2,
-    "letter": 10,
-    "space": 13,
-    "oldName": 5
+    "colour": 1,
+    "letter": 6,
+    "space": 9,
+    "oldName": 3
   },
   "styles/poe2-guide-beside.css": {
     "space": 1
@@ -254,7 +254,7 @@
   },
   "styles/poe2-sets.css": {
     "colour": 6,
-    "letter": 9,
+    "letter": 7,
     "space": 6,
     "corner": 1,
     "shadow": 2,

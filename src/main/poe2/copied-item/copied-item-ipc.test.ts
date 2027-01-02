@@ -551,19 +551,12 @@ it('does only what was pressed on the item that is there', async () => {
   await copy(item('Ring'))
   const { id } = (await shown())!
   const press = (act: CopiedItemAct): void => mocks.press(act)
-  press({ name: 'item-ask', id: 'another' })
-  expect(mocks.showApp).not.toHaveBeenCalled()
+  press({ name: 'item-search', id: 'another' })
+  expect(mocks.toApp).not.toHaveBeenCalledWith('poe2CopiedItem:wanted', expect.anything())
   // The browser it opens is what the person wants to see, not the app over it.
   press({ name: 'item-search', id })
   expect(mocks.showApp).not.toHaveBeenCalled()
   expect(mocks.toApp).toHaveBeenLastCalledWith('poe2CopiedItem:wanted', { id, what: 'search' })
-  press({ name: 'item-wear', id, slot: 'Ring 2' })
-  const wear = { id, what: 'wear', slot: 'Ring 2' }
-  expect(mocks.toApp).toHaveBeenLastCalledWith('poe2CopiedItem:wanted', wear)
-  // Whoever says so in the game stays in it.
-  expect(mocks.showApp).not.toHaveBeenCalled()
-  press({ name: 'item-ask', id })
-  expect(mocks.showApp).toHaveBeenCalledOnce()
   press({ name: 'item-dismiss', id: 'another' })
   expect(await shown()).not.toBeNull()
   press({ name: 'item-dismiss', id })

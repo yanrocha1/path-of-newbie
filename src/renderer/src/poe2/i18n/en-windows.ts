@@ -3,16 +3,8 @@ import type { ptWindows } from './pt-windows'
 export const enWindows: Record<keyof typeof ptWindows, string> = {
   winSecondText: 'Shows only the essentials, to keep beside the game.',
   winSecondClose: 'Close',
-  winMini: 'Floating window',
-  winMiniOn: 'Use the floating window',
-  winMiniText:
-    'Stays over the game with your next point and the last answer. Asking is in the app.',
   winNeedsWindowed:
     'The game must be in “Windowed” or “Windowed Fullscreen”. In exclusive fullscreen, Windows shows nothing over it.',
-  winHonest:
-    'It is an ordinary Windows window. It does not read the game, see the screen or press anything for you.',
-  winShortcut: 'Shortcut to show and hide',
-  winShortcutText: 'Works in any program. Pick a key the game does not use.',
   winShortcutChange: 'Change shortcut',
   winShortcutPress: 'Press the keys…',
   winShortcutTaken:
@@ -21,15 +13,7 @@ export const enWindows: Record<keyof typeof ptWindows, string> = {
   winShortcutReserved: 'Windows or other programs already use that one. Pick another.',
   winShortcutNotKey: 'Use a letter, a number or a key from F1 to F24.',
   winOpacity: 'Transparency',
-  winOpacityText: 'More transparent lets you see the game behind it.',
-  winClicksPass: 'Let clicks pass to the game',
-  winClicksPassText:
-    'The floating window only shows: you play through it. To click in it, turn this off.',
-  winPassNeedsShortcut:
-    'It needs a working shortcut, so you can get the mouse back. Pick another shortcut above.',
   winPlaceReset: 'Back to the default position',
-  winShowNow: 'Show now',
-  winHideNow: 'Hide',
   winFailed: 'I could not change that now. Try again.',
 
   winAnswering: 'Answering…',
@@ -85,13 +69,6 @@ export const enWindows: Record<keyof typeof ptWindows, string> = {
   winKeptOther: 'There is a question kept from another conversation.',
   winKept: 'Your question is still kept.',
   winSomeAi: 'another AI',
-  winHide: 'Hide ({keys} shows it again)',
-  winHideNoKeys: 'Hide (to show it again, use the app)',
-  winNoKeys: 'Another program already uses {keys}. Change the shortcut at the app’s monitor icon.',
-  winLetPass: 'Let clicks pass to the game',
-  winPassing: 'Clicks pass to the game. To click here, press {keys} twice.',
-  winPassingAlways:
-    'Clicks pass to the game. {keys} hides it. To click here, change it in the app.',
 
   overOn: 'Show the result over the game',
   overOnText:

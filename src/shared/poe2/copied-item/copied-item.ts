@@ -316,9 +316,7 @@ export type CopiedItemState = {
 }
 
 /** What the person pressed in the small window that only the app can do. */
-export type CopiedItemWanted =
-  | { readonly id: string; readonly what: 'ask' | 'search' }
-  | { readonly id: string; readonly what: 'wear'; readonly slot: OwnSlot }
+export type CopiedItemWanted = { readonly id: string; readonly what: 'search' }
 
 export type Poe2CopiedItemApi = {
   get: () => Promise<CopiedItemState>

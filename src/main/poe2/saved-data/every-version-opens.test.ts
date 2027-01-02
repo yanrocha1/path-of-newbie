@@ -14,7 +14,7 @@ import { afterEach, expect, it, vi } from 'vitest'
 import { POE2_APP_IDENTITY } from '../../../shared/poe2/app-identity'
 import { companionChoices } from '../../../shared/poe2/companion-choices'
 import { savedNotebook } from '../../../shared/poe2/notebook'
-import { readMiniSettings } from '../../../shared/poe2/windows/windows-state'
+import { readSavedPanel } from '../../../shared/poe2/windows/panel-saved'
 import {
   initializeJournalDomainDatabase,
   openJournalDomainDatabase
@@ -169,8 +169,9 @@ it.each(versions)('opens all that %s saved', async (version) => {
   expect(worn.map(({ slot }) => slot).toSorted()).toEqual(expected.pieces)
   expect((await readCopiedItemSaved(folder)).on).toBe(expected.copiedItem)
   if (expected.opacity !== null) {
-    const { mini } = json(folder, 'poe2-windows.json')
-    expect(readMiniSettings(mini).opacity).toBe(expected.opacity)
+    const saved = json(folder, 'poe2-windows.json')
+    const { panel } = readSavedPanel(saved, () => ({ x: 0, y: 0, width: 1920 }))
+    expect(panel.opacity).toBe(expected.opacity)
   }
 })
 

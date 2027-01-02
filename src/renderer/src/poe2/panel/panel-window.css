@@ -5,8 +5,6 @@ html[data-view='panel'] :is(body, #root) {
   background: transparent;
 }
 .poe2.panel-window {
-  /* As the card: drawn for one size, and the window grows it as a picture. */
-  --poe2-unit: 14.6px;
   --u: 13px;
   --gutter: var(--poe2-space-3);
   --column: 0px;
@@ -281,7 +279,8 @@ html[data-view='panel'] :is(body, #root) {
   background: var(--poe2-background);
 }
 .poe2 .pn-big[data-due] > .pn-figure {
-  box-shadow: inset 0 0 0 2px var(--poe2-accent);
+  outline: 2px solid var(--poe2-accent);
+  outline-offset: -2px;
 }
 .poe2 .pn-figure .icon {
   width: calc(var(--side) * 0.56);
@@ -347,7 +346,7 @@ html[data-view='panel'] :is(body, #root) {
 .poe2 .pn-campaign li[aria-current] {
   padding-block: var(--poe2-space-2);
   background: var(--poe2-raised);
-  box-shadow: inset 3px 0 0 var(--poe2-accent);
+  border-left: 3px solid var(--poe2-accent);
 }
 .poe2 .pn-campaign li[aria-current] b {
   font: var(--poe2-title-1);
@@ -355,6 +354,20 @@ html[data-view='panel'] :is(body, #root) {
 }
 
 /* ── The items ── */
+.poe2 .pn-last .copied-wear {
+  margin-top: var(--poe2-space-2);
+}
+.poe2 .pn-last > button,
+.poe2 .pn-last .copied-wear button {
+  min-height: calc(var(--poe2-unit) * 2);
+  padding: 0 var(--poe2-space-2);
+  background: var(--poe2-raised);
+  color: var(--poe2-text);
+  cursor: pointer;
+}
+.poe2 .pn-last > button {
+  margin-top: var(--poe2-space-2);
+}
 .poe2 .pn-scroll > section {
   padding: var(--poe2-space-2) var(--poe2-space-3);
 }

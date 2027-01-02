@@ -2,16 +2,8 @@
 export const ptWindows = {
   winSecondText: 'Mostra só o essencial, para deixar ao lado do jogo.',
   winSecondClose: 'Fechar',
-  winMini: 'Janela flutuante',
-  winMiniOn: 'Usar a janela flutuante',
-  winMiniText:
-    'Fica por cima do jogo com seu próximo ponto e a última resposta. Perguntar é no app.',
   winNeedsWindowed:
     'O jogo precisa estar em “Janela” ou “Janela sem borda”. Em tela cheia exclusiva, o Windows não mostra nada por cima.',
-  winHonest:
-    'É uma janela comum do Windows. Ela não lê o jogo, não vê a tela e não aperta nada por você.',
-  winShortcut: 'Atalho para mostrar e esconder',
-  winShortcutText: 'Vale em qualquer programa. Escolha uma tecla que o jogo não usa.',
   winShortcutChange: 'Trocar atalho',
   winShortcutPress: 'Aperte as teclas…',
   winShortcutTaken:
@@ -20,15 +12,7 @@ export const ptWindows = {
   winShortcutReserved: 'O Windows ou outros programas já usam essa. Escolha outra.',
   winShortcutNotKey: 'Use uma letra, um número ou uma tecla de F1 a F24.',
   winOpacity: 'Transparência',
-  winOpacityText: 'Mais transparente deixa ver o jogo por trás.',
-  winClicksPass: 'Deixar o clique passar para o jogo',
-  winClicksPassText:
-    'A janela flutuante só mostra: você joga através dela. Para clicar nela, desligue aqui.',
-  winPassNeedsShortcut:
-    'Precisa de um atalho que funcione, para você ter o mouse de volta. Escolha outro atalho acima.',
   winPlaceReset: 'Voltar à posição padrão',
-  winShowNow: 'Mostrar agora',
-  winHideNow: 'Esconder',
   winFailed: 'Não consegui mudar isso agora. Tente de novo.',
 
   winAnswering: 'Respondendo…',
@@ -83,12 +67,6 @@ export const ptWindows = {
   winKeptOther: 'Há uma pergunta guardada de outra conversa.',
   winKept: 'Sua pergunta continua guardada.',
   winSomeAi: 'outra IA',
-  winHide: 'Esconder ({keys} mostra de novo)',
-  winHideNoKeys: 'Esconder (para mostrar de novo, use o app)',
-  winNoKeys: '{keys} já é de outro programa. Troque o atalho no ícone de monitor do app.',
-  winLetPass: 'Deixar o clique passar para o jogo',
-  winPassing: 'O clique passa para o jogo. Para clicar aqui, aperte {keys} duas vezes.',
-  winPassingAlways: 'O clique passa para o jogo. {keys} esconde. Para clicar aqui, mude no app.',
 
   overOn: 'Mostrar o resultado por cima do jogo',
   overOnText:

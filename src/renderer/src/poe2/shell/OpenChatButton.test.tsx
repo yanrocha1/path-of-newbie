@@ -39,14 +39,6 @@ it('says at once what became of an item copied in another tab, and leaves the ta
   expect(words()).toBe(before)
 })
 
-it('leaves it to the small window while that one shows it', () => {
-  useWindows.setState({ state: { miniShown: true } as never })
-  render(<OpenChatButton />)
-  const before = words()
-  copy({ answer: 'better' })
-  expect(words()).toBe(before)
-})
-
 /** Both sides, as in the window; the styles hide one of them when it is narrow. */
 function openWindow(narrow: boolean): { button: () => HTMLElement; before: string | null } {
   vi.stubGlobal('matchMedia', () => ({
@@ -96,20 +88,8 @@ it('still tells the answer when the person left the conversation before it came'
   expect(button().textContent).toContain('Doom Loop')
 })
 
-it('takes a card as seen with the conversation open, in a wide window or in the small one', () => {
+it('takes a card as seen with the conversation open beside it', () => {
   const wide = openWindow(false)
   copy({ answer: 'better' })
   expect(wide.button().textContent).toBe(wide.before)
-  cleanup()
-
-  const narrow = openWindow(true)
-  act(() => useWindows.setState({ state: { miniShown: true } as never }))
-  copy({ answer: 'better' }, 'item-2')
-  act(() => useWindows.setState({ state: { miniShown: false } as never }))
-  expect(narrow.button().textContent).toBe(narrow.before)
-
-  act(() => useShellPlace.setState({ chatting: true }))
-  copy({ answer: 'better' }, 'item-3')
-  goBack()
-  expect(narrow.button().textContent).toBe(narrow.before)
 })

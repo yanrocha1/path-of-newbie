@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react'
 import { atlasInTwo, readAtlasPackage, type AtlasPackage } from '../../../../shared/poe2/atlas'
 import { recommendedPlan } from '../../../../shared/poe2/atlas-tools/ready-routes'
-import type { LastValue } from '../../../../shared/poe2/copied-item'
+import type { CopiedItemCard, LastValue } from '../../../../shared/poe2/copied-item'
 import type { LevelingPlan, LevelingStep } from '../../../../shared/poe2/leveling'
 import { CURRENT_TRADE_LEAGUE, type CopiedWorth } from '../../../../shared/poe2/trade'
 import { readGlanceSnapshot, type GlanceSnapshot } from '../../../../shared/poe2/windows/glance'
@@ -129,7 +129,11 @@ async function readAtlas(): Promise<{ en: AtlasPackage; pt: AtlasPackage }> {
 
 async function endCampaign(language: Poe2Language): Promise<void> {
   const both = await readAtlas()
-  useAtlasData.setState({ atlas: atlasInTwo(both[language], both[language]), both, pointsRead: true })
+  useAtlasData.setState({
+    atlas: atlasInTwo(both[language], both[language]),
+    both,
+    pointsRead: true
+  })
   useCampaign.setState({ answer: 'done' })
   const plan = recommendedPlan(both.en, language)
   const placed = (plan?.parts.flatMap(({ steps }) => steps) ?? [])
@@ -150,6 +154,7 @@ export type Moment = {
   readonly spends?: boolean
   readonly story?: Story
   readonly items?: PanelView
+  readonly copied?: CopiedItemCard
   readonly report?: (told: PanelReport) => PanelReport
   readonly snapshot?: (told: GlanceSnapshot) => GlanceSnapshot
   /** Where the person left it, from the corner of the game. */
@@ -273,7 +278,7 @@ export function Scene(props: Moment): React.JSX.Element | null {
           opacity={props.opacity ?? 100}
           shortcut="F8"
           question={{ id: '', text: '', state: null, elsewhere: null }}
-          copied={null}
+          copied={props.copied ?? null}
           lastCopied={null}
           secondChat={false}
           panel={items}

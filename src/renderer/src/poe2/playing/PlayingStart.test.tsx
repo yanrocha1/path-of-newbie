@@ -5,7 +5,6 @@ import tree from '../../../../../resources/poe2-trees/0_4.json'
 import { savedSelection, saidLevel } from '../../../../shared/poe2/build/build-view'
 import { LIVE_OFF, type LiveState, type Poe2LiveCharacter } from '../../../../shared/poe2/live'
 import { useBuild } from '../build/current-build'
-import { MiniPlaying } from '../glance/MiniPlaying'
 import { textsIn } from '../i18n/texts'
 import { useLive as useLog } from '../live/live-store'
 import { liveWords } from '../live/live-words'
@@ -56,7 +55,6 @@ function Shown(props: {
     <>
       <PlayingNext {...part} ahead={ahead} ascendancy={null} />
       <PlayingProgress {...part} />
-      <MiniPlaying view={props.view} texts={texts} still={false} />
     </>
   )
 }
@@ -179,9 +177,7 @@ it('says once what to do while the app does not know who plays the build, and no
   useLog.setState({ state: said })
   render(<Panel />)
   expect(screen.getByRole('heading', { name: t('playWho') })).toBeTruthy()
-  // Once in Playing, and once in the small window.
-  expect(screen.getAllByText(t('liveNotSeenYet'))).toHaveLength(2)
-  expect(document.querySelector('.mini-playing')?.textContent).toContain(t('liveNotSeenYet'))
+  expect(screen.getAllByText(t('liveNotSeenYet'))).toHaveLength(1)
   expect(screen.queryByText(t('playHowManyWhy'))).toBeNull()
   expect(screen.queryByRole('button', { name: t('playJustStarting') })).toBeNull()
   // Copying an item would not tell its level nor its points, so nobody is told to.

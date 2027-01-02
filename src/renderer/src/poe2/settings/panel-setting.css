@@ -1,6 +1,6 @@
 .poe2 .panel-setting {
   display: grid;
-  gap: var(--poe2-space-2);
+  gap: var(--poe2-space-3);
 }
 .poe2 .panel-setting > div {
   display: flex;
@@ -8,6 +8,11 @@
   align-items: center;
   gap: var(--poe2-space-2);
 }
-.poe2 .panel-setting b {
-  flex: 1;
+.poe2 .panel-setting p {
+  flex: 1 1 50%;
+}
+.poe2 .panel-setting small {
+  display: block;
+  color: var(--poe2-muted);
+  font: var(--poe2-letter-1);
 }

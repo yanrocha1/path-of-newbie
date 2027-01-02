@@ -25,7 +25,9 @@ const LOOKS: Record<PanelTab, { symbol: IconName; name: TextKey }> = {
 }
 
 /** Main follows the mouse from here on: the window is never activated, so Windows cannot move it. */
-function useGrip(how: 'move' | 'size'): Pick<
+function useGrip(
+  how: 'move' | 'size'
+): Pick<
   React.ComponentProps<'div'>,
   'onPointerDown' | 'onPointerMove' | 'onPointerUp' | 'onPointerCancel'
 > {
@@ -146,7 +148,12 @@ export function PanelWindow(props: GlanceView & { zoom?: number }): React.JSX.El
           ) : open === 'atlas' && report?.atlas ? (
             <AtlasPoint atlas={report.atlas} texts={texts} />
           ) : (
-            <PanelItems view={panel} texts={texts} />
+            <PanelItems
+              view={panel}
+              copied={props.copied ?? props.lastCopied}
+              playing={playing ?? null}
+              texts={texts}
+            />
           )}
         </Suspense>
       </main>

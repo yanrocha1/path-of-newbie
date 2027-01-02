@@ -3,8 +3,8 @@ html[data-view='over'],
 html[data-view='over'] :is(body, #root) {
   background: transparent;
 }
-/* A window of one size (OVER_SIZE): its letters do not follow it. */
-.poe2:is(.over-view, .whole-view) {
+/* Drawn for one size: its letters do not follow the window. */
+.poe2:is(.over-view, .whole-view, .panel-window) {
   --poe2-unit: 14.6px;
 }
 .poe2.over-view {

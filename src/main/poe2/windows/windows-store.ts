@@ -1,19 +1,14 @@
-import { app } from 'electron'
+import { app, screen } from 'electron'
 import { writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import {
-  DEFAULT_MINI,
   DEFAULT_OVER,
-  readMiniSettings,
   readOverSettings,
-  type MiniSettings,
   type OverSettings
 } from '../../../shared/poe2/windows/windows-state'
-import {
-  DEFAULT_PANEL,
-  readPanelSettings,
-  type PanelSettings
-} from '../../../shared/poe2/windows/panel'
+import { DEFAULT_PANEL, type PanelSettings } from '../../../shared/poe2/windows/panel'
+import type { PanelKept } from '../../../shared/poe2/windows/panel-place'
+import { readRect, readSavedPanel } from '../../../shared/poe2/windows/panel-saved'
 import {
   DEFAULT_WHOLE,
   readWholeSettings,
@@ -25,14 +20,14 @@ import type { WindowRect } from '../../window/presentation/window-bounds-validat
 const FILE = 'poe2-windows.json'
 
 export type SavedWindows = {
-  mini: MiniSettings
-  miniBounds: WindowRect | null
   secondBounds: WindowRect | null
   secondMaximized: boolean
   /** The conversation beside the panel, on the second screen. */
   secondChat: boolean
   over: OverSettings
   panel: PanelSettings
+  /** Null until the person moves it. */
+  panelPlace: PanelKept | null
   whole: WholeSettings
   /** When the app last said that the game hides the answer. */
   hiddenToldAt: number | null
@@ -40,13 +35,12 @@ export type SavedWindows = {
 }
 
 let saved: SavedWindows = {
-  mini: DEFAULT_MINI,
-  miniBounds: null,
   secondBounds: null,
   secondMaximized: false,
   secondChat: false,
   over: DEFAULT_OVER,
   panel: DEFAULT_PANEL,
+  panelPlace: null,
   whole: DEFAULT_WHOLE,
   hiddenToldAt: null,
   language: 'pt'
@@ -54,26 +48,16 @@ let saved: SavedWindows = {
 let loading: Promise<void> | null = null
 let writing: Promise<void> = Promise.resolve()
 
-function readRect(raw: unknown): WindowRect | null {
-  const from = (raw && typeof raw === 'object' ? raw : {}) as Record<string, unknown>
-  const [x, y, width, height] = [from.x, from.y, from.width, from.height].map((value) =>
-    typeof value === 'number' && Number.isFinite(value) ? Math.round(value) : null
-  )
-  return x == null || y == null || !width || !height ? null : { x, y, width, height }
-}
-
 async function read(): Promise<void> {
   try {
     const parsed: unknown = JSON.parse(await readText(join(app.getPath('userData'), FILE)))
     const raw = (parsed && typeof parsed === 'object' ? parsed : {}) as Record<string, unknown>
     saved = {
-      mini: readMiniSettings(raw.mini),
-      miniBounds: readRect(raw.miniBounds),
       secondBounds: readRect(raw.secondBounds),
       secondMaximized: raw.secondMaximized === true,
       secondChat: raw.secondChat === true,
       over: readOverSettings(raw.over),
-      panel: readPanelSettings(raw.panel),
+      ...readSavedPanel(raw, (place) => screen.getDisplayMatching(place).bounds),
       whole: readWholeSettings(raw.whole),
       hiddenToldAt: Number.isFinite(raw.hiddenToldAt) ? Number(raw.hiddenToldAt) : null,
       language: raw.language === 'en' ? 'en' : 'pt'
@@ -88,7 +72,7 @@ export function loadSavedWindows(): Promise<void> {
   return loading
 }
 
-/** How the person left the two windows. */
+/** How the person left the windows. */
 export function savedWindows(): SavedWindows {
   return saved
 }
@@ -105,8 +89,4 @@ export function saveWindows(patch: Partial<SavedWindows>): void {
       // The windows keep working; only the next start forgets this.
       console.error('[poe2] the windows were not saved', error)
     })
-}
-
-export function saveMini(patch: Partial<MiniSettings>): void {
-  saveWindows({ mini: { ...saved.mini, ...patch } })
 }

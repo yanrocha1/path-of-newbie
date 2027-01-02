@@ -25,6 +25,7 @@ export const enPanel = {
   panelSoon: 'At level {n}',
   panelRates: 'Rates: {when}',
   panelShortcutTaken: 'Another program already uses {keys}. Choose another key.',
+  winShortcutOfPanel: '{keys} already opens the panel over the game. Choose another.',
   panelCopy: 'Copy an item in the game with Ctrl+C.',
   panelCopyOff: 'Turn on “Rate copied items” in Settings.',
   panelNoValue: 'I do not know the price of this item yet.',

@@ -1,6 +1,6 @@
 // The window over the game, in each tab and in each moment of the first one.
 import { defineFixture } from '../../component-fixtures/component-fixture'
-import { Full } from '../playing/pretend-app.fixture-data'
+import { CARD, Full } from '../playing/pretend-app.fixture-data'
 import { ITEMS, openTab, Scene, showMoment, type Moment } from './panel.fixture-data'
 
 const shown = (moment: Moment): ReturnType<typeof defineFixture> =>
@@ -40,6 +40,22 @@ export const atlas = shown({ tab: 'atlas' })
 export const atlasEnglish = inEnglish({ tab: 'atlas' })
 export const items = shown({ ...STEP, tab: 'items' })
 export const itemsEnglish = inEnglish({ ...STEP, tab: 'items' })
+
+/** Just copied, and it may go on the character. */
+const COPIED: Moment = {
+  ...STEP,
+  tab: 'items',
+  copied: { ...CARD, ...ITEMS.last!.card },
+  snapshot: (told) => ({
+    ...told,
+    playing: told.playing && {
+      ...told.playing,
+      copied: { id: ITEMS.last!.card.id, worn: null }
+    }
+  })
+}
+export const copied = shown(COPIED)
+export const copiedEnglish = inEnglish(COPIED)
 
 const REST: Moment = {
   ...STEP,

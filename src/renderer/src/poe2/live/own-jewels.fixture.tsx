@@ -177,9 +177,7 @@ const at = (scene: Scene): ReturnType<typeof defineFixture> =>
       await pause()
     },
     render: () => (
-      <Full>
-        {scene.view ? <Fed view={scene.view} chat={QUIET} card={cardNow(scene)} /> : <Poe2Shell />}
-      </Full>
+      <Full>{scene.view ? <Fed chat={QUIET} card={cardNow(scene)} /> : <Poe2Shell />}</Full>
     )
   })
 const cardNow = ({ copied }: Scene): CopiedItemCard | null =>

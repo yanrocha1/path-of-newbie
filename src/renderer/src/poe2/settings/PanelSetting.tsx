@@ -27,7 +27,12 @@ export function PanelSetting(): React.JSX.Element | null {
     <SettingRow
       symbol={PanelTop}
       name={t('panelOn')}
-      text={t('panelOnText', { keys: panel.shortcut })}
+      text={
+        <>
+          {t('panelOnText', { keys: panel.shortcut })}
+          <span>{t('winNeedsWindowed')}</span>
+        </>
+      }
       problem={
         failed
           ? t('winFailed')
@@ -42,7 +47,10 @@ export function PanelSetting(): React.JSX.Element | null {
         panel.on ? (
           <div className="panel-setting">
             <div role="group" aria-label={t('panelShortcut')}>
-              <b>{t('panelShortcut')}</b>
+              <p>
+                <b>{t('panelShortcut')}</b>
+                <small>{t('panelShortcutText', { keys: panel.shortcut })}</small>
+              </p>
               <ShortcutField
                 of="panelShortcut"
                 shortcut={panel.shortcut}
@@ -57,7 +65,9 @@ export function PanelSetting(): React.JSX.Element | null {
               />
             </div>
             <div>
-              <b>{t('winOpacity')}</b>
+              <p>
+                <b>{t('winOpacity')}</b>
+              </p>
               <Slide
                 label={t('winOpacity')}
                 least={0}
@@ -69,7 +79,10 @@ export function PanelSetting(): React.JSX.Element | null {
               />
             </div>
             <div>
-              <b>{t('panelPlace')}</b>
+              <p>
+                <b>{t('panelPlace')}</b>
+                <small>{t('panelPlaceText')}</small>
+              </p>
               <Button onClick={() => change({ name: 'panelPlace', value: true })}>
                 {t('winPlaceReset')}
               </Button>

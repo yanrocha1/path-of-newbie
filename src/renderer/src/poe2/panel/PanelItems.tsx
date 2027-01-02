@@ -1,8 +1,12 @@
-import type { LastValue } from '../../../../shared/poe2/copied-item'
+import type { CopiedItemCard, LastValue } from '../../../../shared/poe2/copied-item'
 import type { PanelView } from '../../../../shared/poe2/windows/panel'
 import { Drawing } from '../copied-item/CopiedItem'
+import type { PlayingView } from '../../../../shared/poe2/windows/playing'
+import { act } from '../glance/MiniNotice'
 import type { Poe2Texts, TextKey } from '../i18n/texts'
 import { sayAge } from '../last-values/value-age'
+import { copiedHere } from '../playing/PlayingCopied'
+import { WearPlaying } from '../playing/WearPlaying'
 import { sayPrice, sayWorth, valueToShow } from '../prices/price-words'
 import { ValueLines } from '../prices/ValueLines'
 
@@ -15,7 +19,13 @@ const UNSOUGHT = { off: 'panelValueOff', untold: 'panelValueUntold' } as const
 const whyNoValue = ({ last, unsought }: PanelView): TextKey =>
   unsought ? UNSOUGHT[unsought] : last?.card.asksWorth ? 'worthLooking' : 'panelNoValue'
 
-function LastItem({ view, texts }: { view: PanelView; texts: Poe2Texts }): React.JSX.Element {
+function LastItem(props: {
+  view: PanelView
+  copied: CopiedItemCard | null
+  playing: PlayingView | null
+  texts: Poe2Texts
+}): React.JSX.Element {
+  const { view, copied, playing, texts } = props
   const { t } = texts
   const { last } = view
   if (!last) {
@@ -24,6 +34,7 @@ function LastItem({ view, texts }: { view: PanelView; texts: Poe2Texts }): React
   const { card, at } = last
   const { base } = card.head.said ?? card.head
   const hasValue = Boolean(card.price || card.worth)
+  const mine = copied?.id === card.id && playing ? copiedHere(playing, copied) : null
   const under = view.isAdjusted ? t('panelNotAdjusted') : base
   return (
     <section className="pn-last">
@@ -42,6 +53,7 @@ function LastItem({ view, texts }: { view: PanelView; texts: Poe2Texts }): React
           <span>{t(whyNoValue(view))}</span>
         )}
       </div>
+      {playing && mine ? <WearPlaying view={playing} texts={texts} act={act} card={mine} /> : null}
     </section>
   )
 }
@@ -87,18 +99,19 @@ function BeforeRow({ of, texts }: { of: LastValue; texts: Poe2Texts }): React.JS
 }
 
 /** What was copied in the game: the last one in large letters, and the others by what they are worth. */
-export function PanelItems({
-  view,
-  texts
-}: {
+export function PanelItems(props: {
   view: PanelView
+  /** The one copied last, whole. */
+  copied: CopiedItemCard | null
+  playing: PlayingView | null
   texts: Poe2Texts
 }): React.JSX.Element {
+  const { view, texts } = props
   const { t } = texts
   const { before, isDearestFirst } = view
   return (
     <div className="pn-scroll">
-      <LastItem view={view} texts={texts} />
+      <LastItem {...props} />
       {before.length > 0 ? (
         <section>
           <p className="pn-head">

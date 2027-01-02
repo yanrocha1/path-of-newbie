@@ -1,8 +1,7 @@
 import type { CopiedItemCard, LastValue } from '../copied-item'
 import { inExalted, middleOf, type InCoin, type Prices } from '../prices'
 import { CURRENT_TRADE_LEAGUE } from '../trade'
-import type { GlanceSnapshot } from './glance'
-import type { PanelNext, PanelRates } from './panel'
+import type { PanelRates } from './panel'
 
 /** The value the person reads, of one alone; nothing of an item without one. */
 function valueOf({ price, worth }: LastValue['card']): readonly InCoin[] {
@@ -66,26 +65,4 @@ export function ratesToShow(prices: Prices): PanelRates | null {
   return prices.is === 'ready' && divine !== null && chaos !== null
     ? { divine, chaos, at: prices.at }
     : null
-}
-
-export function nextToShow(snapshot: GlanceSnapshot | null): PanelNext {
-  if (!snapshot) {
-    return { is: 'waiting' }
-  }
-  const { playing } = snapshot
-  if (!playing?.tree || playing.example) {
-    return { is: 'no-build' }
-  }
-  const { next, tree } = playing
-  if (!next) {
-    const isToAsk = tree.estimated && tree.ahead.length === 0
-    return { is: isToAsk ? (tree.unseen ? 'who' : 'how-many') : 'all-taken' }
-  }
-  return {
-    is: 'point',
-    name: next.name,
-    line: tree.doubt ?? next.stats[0] ?? null,
-    isDoubt: tree.doubt !== null,
-    ...(next.sets && { sets: next.sets })
-  }
 }

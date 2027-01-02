@@ -1,7 +1,7 @@
-// The second screen, the mini window that stays over the game and the answer to a copied item that
-// shows there by itself. All are ordinary windows of this app. Nothing here reads another program or
-// sends it anything: the shortcut only shows or hides our window, keyboard-return.ts only puts back in
-// front the window that was there, and game-window.ts only tells whether that is the game.
+// The second screen, the panel the person opens over the game and the answer to a copied item that shows
+// there by itself. All are ordinary windows of this app. Nothing here reads another program or sends it
+// anything: the shortcut only opens or closes our window, and game-window.ts only tells whether the one in
+// front is the game.
 import type { BrowserWindow, WebContents } from 'electron'
 import type { CopiedItemCard } from '../../../shared/poe2/copied-item'
 import type { GlanceAct, GlanceView, WindowsReport } from '../../../shared/poe2/windows/glance'
@@ -17,23 +17,11 @@ import {
   showWindowWithoutStealingFocus
 } from '../../window/activation/foreground-activation-policy'
 import { copiedShown } from './copied-shown'
-import { viewOfBoth } from './glance-view'
+import { viewOfSecond } from './glance-view'
 import { rememberPlace, showApp, type GlanceKind } from './glance-window'
-import { followKeyboard } from './keyboard-return'
-import {
-  bringForward,
-  createMiniWindow,
-  createSecondWindow,
-  firstMiniPlace
-} from './person-windows'
+import { bringForward, createSecondWindow } from './person-windows'
 import { overTheGame } from './over-window'
-import {
-  releaseShortcuts,
-  setChoosingShortcut,
-  shortcutWorks,
-  syncShortcuts,
-  whoHasKeys
-} from './own-shortcut'
+import { releaseShortcuts, setChoosingShortcut, syncShortcuts, whoHasKeys } from './own-shortcut'
 import { sendView, tellPlaying } from './tell-windows'
 import { bringBack, followScreens } from './window-place'
 import {
@@ -44,38 +32,22 @@ import {
   takeReport,
   tellUnsent
 } from './window-question'
-import { savedWindows, saveMini, saveWindows } from './windows-store'
+import { savedWindows, saveWindows } from './windows-store'
 
-/** The ones the person opens and closes. */
-type OwnKind = Exclude<GlanceKind, 'over' | 'whole'>
-const open: Record<OwnKind, BrowserWindow | null> = { second: null, mini: null }
-/** Who had the keyboard before the mini window; a new one each time it opens. */
-let keyboard: ReturnType<typeof followKeyboard> | null = null
-/** Asked for, for as long as the mini window is on the screen this time. */
-let clicksShouldPass = false
+let second: BrowserWindow | null = null
 
-const over = overTheGame({
-  isMiniOpen: () => open.mini !== null,
-  isOtherOpen: () => open.mini !== null || open.second !== null,
-  view: () => glanceView(),
-  tellApp,
-  followShortcut
-})
+const over = overTheGame({ view: () => glanceView(), tellApp, followShortcut })
 
 /** What it asks comes from the item copied last. */
 export const feedWholeSearch = over.whole.feed
 export const copyOpensWhole = (): boolean => savedWindows().whole.opens !== 'card'
 
-onQuestionChange({ app: () => tellApp(), window: tellBoth })
-
-const clicksPass = (): boolean => clicksShouldPass && shortcutWorks()
+onQuestionChange({ app: () => tellApp(), window: () => tellSecond() })
 
 export function poe2WindowsState(): Poe2WindowsState {
   return {
-    mini: savedWindows().mini,
     ...over.state(),
-    miniShown: open.mini !== null,
-    secondOpen: open.second !== null,
+    secondOpen: second !== null,
     ...whoHasKeys(),
     ...tellUnsent()
   }
@@ -84,30 +56,34 @@ export function poe2WindowsState(): Poe2WindowsState {
 export function glanceWindowOf(sender: WebContents): GlanceKind | null {
   return over.isPage(sender)
     ? 'over'
-    : over.whole.isPage(sender)
-      ? 'whole'
-      : ((['second', 'mini'] as const).find((kind) => open[kind]?.webContents === sender) ?? null)
+    : over.panel.isPage(sender)
+      ? 'panel'
+      : over.whole.isPage(sender)
+        ? 'whole'
+        : second?.webContents === sender
+          ? 'second'
+          : null
 }
 
-export const glanceView = (): GlanceView => viewOfBoth(clicksPass())
+export const glanceView = (): GlanceView => viewOfSecond()
 
-export const viewOf = (kind: GlanceKind): GlanceView =>
-  kind === 'over' ? over.view() : kind === 'whole' ? over.whole.view() : glanceView()
+const VIEWS: Record<GlanceKind, () => GlanceView> = {
+  second: glanceView,
+  over: over.view,
+  panel: over.panel.view,
+  whole: over.whole.view
+}
+export const viewOf = (kind: GlanceKind): GlanceView => VIEWS[kind]()
 
-/** The mini window only shows: the conversation is in the app. The second screen asks only with the
- *  conversation beside the panel. */
+/** What is over the game only shows: the conversation is in the app. The second screen asks only with
+ *  the conversation beside the panel. */
 export const mayAsk = (kind: GlanceKind): boolean => kind === 'second' && savedWindows().secondChat
 
 function tellApp(): void {
   sendToTrustedUIRenderer(POE2_WINDOWS_CHANNELS.changed, poe2WindowsState())
 }
 
-const tellWindow = (window: BrowserWindow | null): void => sendView(window, glanceView)
-
-function tellBoth(): void {
-  tellWindow(open.second)
-  tellWindow(open.mini)
-}
+const tellSecond = (): void => sendView(second, glanceView)
 
 export function showInPoe2Windows(report: WindowsReport): void {
   const answering = (shown: WindowsReport['shown'] | null): boolean =>
@@ -116,45 +92,40 @@ export function showInPoe2Windows(report: WindowsReport): void {
   const begins = answering(report.shown) && !answering(shownNow().snapshot)
   takeReport(report)
   const { copied } = copiedShown.now()
-  if (begins && copied && (open.mini || open.second)) {
+  if (begins && copied && second) {
     copiedShown.act({ name: 'item-dismiss', id: copied.id })
   }
-  tellBoth()
-  over.panel.fed()
+  tellSecond()
+  over.panel.fed(Boolean(report.shown.panel))
 }
 
 /** On the windows that are open, and over the game when none is there to show it. */
 export function showCopiedItem(card: CopiedItemCard | null): void {
   copiedShown.take(card)
-  tellBoth()
+  tellSecond()
   over.show(card)
 }
 
 /** Known after its card was closed: nothing comes over the game. */
-export const showServedLate = (card: CopiedItemCard): void => copiedShown.served(card, tellBoth)
+export const showServedLate = (card: CopiedItemCard): void => copiedShown.served(card, tellSecond)
 
 export const onCopiedItemAct = copiedShown.onAct
 
-function keepOpen(kind: OwnKind, window: BrowserWindow): void {
-  open[kind] = window
-  window.on('restore', () => tellWindow(window))
-  window.on('moved', () => bringBack(window))
-  window.on('closed', () => {
-    if (open[kind] === window) {
-      open[kind] = null
-      over.panel.otherClosed()
-      tellApp()
-    }
-  })
-}
-
 function openSecond(): void {
-  if (open.second) {
-    bringForward(open.second)
+  if (second) {
+    bringForward(second)
     return
   }
   const { window, fills } = createSecondWindow(getTrustedUIRendererWindow())
-  keepOpen('second', window)
+  second = window
+  window.on('restore', tellSecond)
+  window.on('moved', () => bringBack(window))
+  window.on('closed', () => {
+    if (second === window) {
+      second = null
+      tellApp()
+    }
+  })
   rememberPlace(window, (bounds, maximized) =>
     saveWindows({ secondBounds: bounds, secondMaximized: maximized })
   )
@@ -167,58 +138,19 @@ function openSecond(): void {
   tellApp()
 }
 
-function applyClicksPass(): void {
-  // Never with `forward`: that makes Windows report the mouse of every program to us.
-  open.mini?.setIgnoreMouseEvents(clicksPass())
-}
-
-function openMini(): void {
-  if (open.mini) {
-    return
-  }
-  over.hide()
-  const { mini, miniBounds } = savedWindows()
-  const window = createMiniWindow(mini, miniBounds)
-  keepOpen('mini', window)
-  const follows = followKeyboard(window)
-  keyboard = follows
-  clicksShouldPass = mini.clicksPass
-  applyClicksPass()
-  rememberPlace(window, (bounds) => saveWindows({ miniBounds: bounds }))
-  window.once('ready-to-show', () => {
-    if (!isWindowlessLaunch()) {
-      // Inactive: the game keeps the keyboard.
-      window.showInactive()
-      follows.look()
-    }
-  })
-  tellApp()
-}
-
-/** Closed, not hidden: what is not on the screen takes no memory. */
-function closeWindow(kind: OwnKind): void {
-  if (kind === 'mini') {
-    keyboard?.giveBack()
-    keyboard = null
-  }
-  open[kind]?.close()
-}
-
 function followShortcut(): void {
   syncShortcuts({
-    mini: () => (open.mini ? closeWindow('mini') : openMini()),
     panel: over.panel.press,
     whole: () => void over.whole.press(),
     isWholeOpen: over.whole.isOpen,
     keysChanged: tellApp
   })
-  applyClicksPass()
 }
 
 /** The app's page is there, for the first time or again, so the shortcut may start working. */
 export function startPoe2Windows(): Poe2WindowsState {
   setChoosingShortcut(false)
-  followScreens(() => [open.second, open.mini])
+  followScreens(() => [second])
   followShortcut()
   questionDesk.lost()
   return poe2WindowsState()
@@ -226,52 +158,26 @@ export function startPoe2Windows(): Poe2WindowsState {
 
 export function changePoe2Windows(change: Poe2WindowsChange): Poe2WindowsState {
   switch (change.name) {
-    case 'mini':
-      saveMini({ on: change.value })
-      if (change.value) {
-        openMini()
-      } else {
-        closeWindow('mini')
-      }
-      break
-    case 'miniShown':
-      if (!change.value) {
-        closeWindow('mini')
-      } else if (savedWindows().mini.on) {
-        openMini()
-      }
-      break
     case 'second':
       if (change.value) {
         openSecond()
       } else {
-        closeWindow('second')
+        second?.close()
       }
-      break
-    case 'clicksPass':
-      saveMini({ clicksPass: change.value })
-      clicksShouldPass = change.value
-      break
-    case 'miniPlace':
-      saveWindows({ miniBounds: null })
-      open.mini?.setBounds(firstMiniPlace())
       break
     case 'choosingShortcut':
       setChoosingShortcut(change.value)
       break
-    case 'shortcut':
+    case 'panelShortcut':
+    case 'wholeShortcut':
+      // The page tells it too, and only after this.
       setChoosingShortcut(false)
-      saveMini({ shortcut: change.value })
-      break
-    case 'opacity':
-      saveMini({ opacity: change.value })
-      open.mini?.setOpacity(change.value / 100)
+      over.change(change)
       break
     default:
       over.change(change)
   }
   followShortcut()
-  tellWindow(open.mini)
   tellApp()
   return poe2WindowsState()
 }
@@ -288,43 +194,26 @@ export function actOnGlance(kind: GlanceKind, act: GlanceAct): void {
     tellPlaying(act)
     return
   }
-  const window = open[kind]
+  if (kind === 'panel') {
+    over.panel.act(act)
+    return
+  }
   switch (act.name) {
     case 'hide':
-      closeWindow(kind)
+      second?.close()
       break
     case 'open-app':
       showApp()
       break
-    case 'leave':
-      keyboard?.giveBack()
-      break
-    case 'let-clicks-pass':
-      if (kind === 'mini' && shortcutWorks()) {
-        clicksShouldPass = true
-        applyClicksPass()
-        keyboard?.giveBack()
-        tellWindow(window)
-      }
-      break
-    case 'opacity':
-      if (kind === 'mini') {
-        changePoe2Windows(act)
-      }
-      break
-    case 'item-dismiss':
-    case 'item-ask':
-    case 'item-search':
-    case 'item-wear':
-      if (kind === 'mini') {
-        copiedShown.act(act)
-      }
-      break
     case 'second-chat':
-      if (kind === 'second') {
-        saveWindows({ secondChat: act.value })
-        tellWindow(window)
-      }
+      saveWindows({ secondChat: act.value })
+      tellSecond()
+      break
+    case 'panel-hold':
+    case 'panel-pull':
+    case 'panel-drop':
+    case 'item-dismiss':
+    case 'item-search':
       break
     default:
       if (mayAsk(kind) && act.name !== 'whole-push') {
@@ -333,10 +222,9 @@ export function actOnGlance(kind: GlanceKind, act: GlanceAct): void {
   }
 }
 
-/** With the app's own window gone nothing feeds these two, and the shortcut is given back. */
+/** With the app's own window gone nothing feeds them, and the shortcut is given back. */
 export function closePoe2Windows(): void {
-  closeWindow('second')
-  closeWindow('mini')
+  second?.close()
   over.close()
   releaseShortcuts()
   takeReport(null)

@@ -10,9 +10,9 @@ import { isBackgroundLaunch } from '../../window/activation/foreground-activatio
 import { noteSmallWindow } from './small-windows'
 import type { WindowRect } from '../../window/presentation/window-bounds-validation'
 
-/** `over`: the answer to a copied item, over the game for some seconds. `whole`: the search the person
- *  makes there. */
-export type GlanceKind = 'second' | 'mini' | 'over' | 'whole'
+/** Over the game, `over` is the answer to a copied item, for some seconds, `panel` what the person opens to
+ *  see what to do now, and `whole` the search they make there. */
+export type GlanceKind = 'second' | 'over' | 'panel' | 'whole'
 
 /** Only the page itself and what was built with it. A shared folder on the network has a host. */
 function isPageFile(url: string, page: string): boolean {

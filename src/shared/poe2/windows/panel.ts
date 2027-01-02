@@ -39,6 +39,9 @@ export type PanelRates = { readonly divine: number; readonly chaos: number; read
 /** Why an item has no value: the person turned the search off, or was not told of it yet. */
 export type PanelUnsought = 'off' | 'untold'
 
+/** The tab of the items is scrolled, and who looks for more has the list in the app. */
+export const MOST_BEFORE = 12
+
 /** What main alone knows of it: the items and the prices. The rest comes in the app's snapshot. */
 export type PanelView = {
   /** The app looks at what is copied. */

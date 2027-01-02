@@ -1,6 +1,5 @@
 import type { Poe2TreeVersion } from '../build/build-types'
 import type { CopiedItemCard } from '../copied-item'
-import { OWN_SLOTS, type OwnSlot } from '../live'
 import type { AdjustChoice } from '../trade/adjust-lines'
 import type { Poe2CompactTree } from '../tree'
 import type { PicturesDoor } from '../game-pictures'
@@ -133,17 +132,12 @@ export type GlanceView = {
   secondChat: boolean
 }
 
-/** Ask or search happen in the app: this window only says which button was pressed. */
-export type CopiedItemAct =
-  | { name: 'item-dismiss' | 'item-ask' | 'item-search'; id: string }
-  /** The person wears it there. */
-  | { name: 'item-wear'; id: string; slot: OwnSlot }
+/** It happens in the app: the window only says which button was pressed. */
+export type CopiedItemAct = { name: 'item-dismiss' | 'item-search'; id: string }
 
 export type GlanceAct =
   | { name: 'hide' }
   | { name: 'open-app' }
-  /** The keyboard goes back to the window behind, as when it is clicked. */
-  | { name: 'leave' }
   /** The person took the panel by its top or by its corner, moves the mouse, and lets go. Main asks the
    *  system where the mouse is: no place comes from the window. */
   | { name: 'panel-hold'; how: 'move' | 'size' }
@@ -164,7 +158,7 @@ export type GlanceAct =
 
 /** Rebuilds the request; there is nothing here that could reach another program. */
 export function readGlanceAct(raw: unknown): GlanceAct {
-  const { name, value, id, text, slot, choice, x, how } = fields(raw, 'request')
+  const { name, value, id, text, choice, x, how } = fields(raw, 'request')
   const onPanel = readPlayingAct(raw)
   if (onPanel) {
     return onPanel
@@ -172,7 +166,7 @@ export function readGlanceAct(raw: unknown): GlanceAct {
   if (name === 'second-chat' && typeof value === 'boolean') {
     return { name, value }
   }
-  const plain = oneOf(['hide', 'open-app', 'leave', 'panel-pull', 'panel-drop'], name)
+  const plain = oneOf(['hide', 'open-app', 'panel-pull', 'panel-drop'], name)
   if (plain) {
     return { name: plain }
   }
@@ -183,11 +177,7 @@ export function readGlanceAct(raw: unknown): GlanceAct {
   if (name === 'draft') {
     return { name, id: readId(id), text: readDraft(text) }
   }
-  const place = name === 'item-wear' ? oneOf(OWN_SLOTS, slot) : null
-  if (place) {
-    return { name: 'item-wear', id: readId(id), slot: place }
-  }
-  const onItem = oneOf(['item-dismiss', 'item-ask', 'item-search'], name)
+  const onItem = oneOf(['item-dismiss', 'item-search'], name)
   if (onItem) {
     return { name: onItem, id: readId(id) }
   }

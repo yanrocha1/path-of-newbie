@@ -89,7 +89,7 @@
   font: var(--poe2-title-1);
 }
 .poe2
-  :is(.over-item, .copied-item:not(.copied-line), .mini-view .copied-item)
+  :is(.over-item, .copied-item:not(.copied-line))
   > header
   > .copied-name
   > :is(b, small:first-of-type) {
@@ -98,11 +98,7 @@
   -webkit-line-clamp: 2;
   white-space: normal;
 }
-.poe2
-  :is(.over-item, .copied-item:not(.copied-line), .mini-view .copied-item)
-  > header
-  > .copied-name[data-long]
-  > b {
+.poe2 :is(.over-item, .copied-item:not(.copied-line)) > header > .copied-name[data-long] > b {
   -webkit-line-clamp: 3;
 }
 /* There every line is wanted by what is under it (copied-item/use-room-in-head.ts): a long name takes
@@ -509,62 +505,8 @@
   outline: 2px solid var(--poe2-focus);
 }
 /* In a small window the typing hint gives its place to the item. */
-@media (max-height: 420px) {
-  .poe2.mini-view .copied-item :is(.copied-price, .copied-share) {
-    padding-bottom: var(--poe2-space-1);
-  }
-  .poe2.mini-view .copied-item > header:has(> .copied-name[data-long]) {
-    padding-block: var(--poe2-space-1);
-  }
-  .poe2.mini-view .copied-item .copied-share {
-    font: var(--poe2-letter-1);
-  }
-  .poe2.mini-view .copied-item .copied-answer {
-    padding-top: var(--poe2-space-1);
-  }
-  .poe2.mini-view:has(.copied-item) form > .escape {
-    display: none;
-  }
-}
 /* In the smallest one the notice about the shortcut waits until the item is closed. */
-@media (max-height: 330px) {
-  .poe2.mini-view:has(.copied-item) > .no-keys {
-    display: none;
-  }
-  /* What gets worse has to fit without scrolling, so everything around it is tighter. */
-  .poe2.mini-view .copied-item > header {
-    padding-block: var(--poe2-space-1) 0;
-  }
-  .poe2.mini-view .copied-image {
-    width: calc(var(--poe2-unit) * 3.5);
-    height: calc(var(--poe2-unit) * 3.5);
-  }
-  .poe2.mini-view .copied-answer {
-    padding-block: var(--poe2-space-1);
-  }
-  .poe2.mini-view .copied-answer h3 {
-    font: var(--poe2-title-2);
-  }
-  .poe2.mini-view .copied-reasons li {
-    padding: var(--poe2-space-0) 0;
-  }
-  .poe2.mini-view .copied-item > footer {
-    padding-block: var(--poe2-space-1);
-  }
-  .poe2.mini-view:has(.copied-item) form:not(:has(.notice)) {
-    padding-block: var(--poe2-space-1);
-  }
-}
 /* The name needs the place of the word. */
-@media (max-width: 420px) {
-  .poe2.mini-view .copied-ask {
-    padding: 0 var(--poe2-space-1);
-
-    > span {
-      display: none;
-    }
-  }
-}
 @media (max-width: 340px) {
   .poe2 .copied-ask,
   .poe2 .copied-item > footer p + button {

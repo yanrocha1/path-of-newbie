@@ -1,0 +1,480 @@
+<!doctype html>
+<!-- Written by tools/sync-pages.mjs. Change index.html and data/portuguese.js instead. -->
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Path of Newbie: o próximo passo da sua build de Path of Exile 2</title>
+    <meta
+      name="description"
+      content="App grátis e de código aberto para Windows. Você importa a sua build de Path of Exile 2, e ele diz o próximo ponto, o que fazer na campanha e quanto vale um item."
+    />
+    <meta name="theme-color" content="#0b0a0a" />
+    <meta name="color-scheme" content="dark" />
+    <link rel="icon" href="images/favicon.svg" type="image/svg+xml" />
+
+    <!-- SITE ADDRESS: if the page moves, change the start of these six addresses, and the base of 404.html.
+         Search engines and social sites need them whole. -->
+    <link rel="canonical" href="https://pathofnewbie.pages.dev/pt" />
+    <link rel="alternate" hreflang="en" href="https://pathofnewbie.pages.dev/" />
+    <link rel="alternate" hreflang="pt-BR" href="https://pathofnewbie.pages.dev/pt" />
+    <link rel="alternate" hreflang="x-default" href="https://pathofnewbie.pages.dev/" />
+    <meta property="og:url" content="https://pathofnewbie.pages.dev/pt" />
+    <meta property="og:image" content="https://pathofnewbie.pages.dev/images/share-pt.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content="Path of Newbie. A sua build de Path of Exile 2, um passo de cada vez."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Path of Newbie" />
+    <meta property="og:title" content="Se perdeu no Path of Exile 2? O próximo passo está aqui." />
+    <meta
+      property="og:description"
+      content="Um app grátis e de código aberto para Windows que segue a build que você importa. Funciona sem IA nenhuma."
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <link rel="preload" href="fonts/pon-serif.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="fonts/inter.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="style.css" />
+    <script src="start.js"></script>
+    <script type="module" src="app.js"></script>
+  </head>
+  <body>
+    <!-- Where each icon comes from: README.md -->
+    <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+      <symbol id="github" viewBox="0 0 24 24">
+        <path
+          d="M12 1C5.9225 1 1 5.9225 1 12C1 16.8675 4.14875 20.9787 8.52125 22.4362C9.07125 22.5325 9.2775 22.2025 9.2775 21.9137C9.2775 21.6525 9.26375 20.7862 9.26375 19.865C6.5 20.3737 5.785 19.1912 5.565 18.5725C5.44125 18.2562 4.905 17.28 4.4375 17.0187C4.0525 16.8125 3.5025 16.3037 4.42375 16.29C5.29 16.2762 5.90875 17.0875 6.115 17.4175C7.105 19.0812 8.68625 18.6137 9.31875 18.325C9.415 17.61 9.70375 17.1287 10.02 16.8537C7.5725 16.5787 5.015 15.63 5.015 11.4225C5.015 10.2262 5.44125 9.23625 6.1425 8.46625C6.0325 8.19125 5.6475 7.06375 6.2525 5.55125C6.2525 5.55125 7.17375 5.2625 9.2775 6.67875C10.1575 6.43125 11.0925 6.3075 12.0275 6.3075C12.9625 6.3075 13.8975 6.43125 14.7775 6.67875C16.8813 5.24875 17.8025 5.55125 17.8025 5.55125C18.4075 7.06375 18.0225 8.19125 17.9125 8.46625C18.6138 9.23625 19.04 10.2125 19.04 11.4225C19.04 15.6437 16.4688 16.5787 14.0213 16.8537C14.42 17.1975 14.7638 17.8575 14.7638 18.8887C14.7638 20.36 14.75 21.5425 14.75 21.9137C14.75 22.2025 14.9563 22.5462 15.5063 22.4362C19.8513 20.9787 23 16.8537 23 12C23 5.9225 18.0775 1 12 1Z"
+        />
+      </symbol>
+      <symbol id="x-logo" viewBox="0 0 24 24">
+        <path
+          d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z"
+        />
+      </symbol>
+      <symbol id="download" viewBox="0 0 24 24">
+        <path d="M12 2V15M6 9L12 16L18 9M3 15V21H21V15" />
+      </symbol>
+    </svg>
+    <a class="skip" href="#content" data-t="skip">Pular para o conteúdo</a>
+
+    <header class="top">
+      <a class="brand" href="#top" aria-label="Path of Newbie">
+        <img src="images/logo.svg" alt="" width="48" height="48" />
+        <span>Path <i>of</i> Newbie</span>
+      </a>
+      <nav>
+        <a href="#features" data-t="navFeatures">Recursos</a>
+        <a href="#install" data-t="navInstall">Instalação</a>
+        <a href="https://github.com/yanrocha1/path-of-newbie"
+          ><svg class="icon" aria-hidden="true"><use href="#github"></use></svg><span>GitHub</span
+          ><svg class="icon line out" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M7 17L17 7M9 7H17V15" /></svg
+        ></a>
+      </nav>
+      <div class="languages" role="group" aria-label="Idioma" data-t-label="language">
+        <a href="index.html?lang=en" lang="en" hreflang="en" aria-label="English">EN</a
+        ><span aria-hidden="true">/</span
+        ><a href="pt.html" lang="pt-BR" aria-current="true" hreflang="pt-BR" aria-label="Português"
+          >PT-BR</a
+        >
+      </div>
+    </header>
+
+    <main id="content">
+      <section class="hero" id="top">
+        <div class="hero-art" aria-hidden="true">
+          <picture class="horizon">
+            <source
+              media="(max-width: 600px)"
+              type="image/avif"
+              srcset="images/art/horizon-small.avif" />
+            <source media="(max-width: 600px)" srcset="images/art/horizon-small.webp" />
+            <source type="image/avif" srcset="images/art/horizon.avif" />
+            <img
+              src="images/art/horizon.webp"
+              width="1672"
+              height="941"
+              fetchpriority="high"
+              alt=""
+          /></picture>
+          <picture class="archer">
+            <source
+              media="(max-width: 600px)"
+              type="image/avif"
+              srcset="images/art/exile-small.avif" />
+            <source media="(max-width: 600px)" srcset="images/art/exile-small.webp" />
+            <source type="image/avif" srcset="images/art/exile.avif" />
+            <img src="images/art/exile.webp" width="512" height="768" fetchpriority="high" alt=""
+          /></picture>
+          <div class="embers"></div>
+        </div>
+        <div class="hero-words">
+          <h1>Path <i>of</i> Newbie</h1>
+          <p data-t="heroText">
+            Se perdeu no <strong>Path of Exile 2</strong>? Importe a sua build e veja o próximo
+            passo. <span>Funciona sem IA nenhuma.</span>
+          </p>
+          <div class="actions">
+            <a
+              class="button"
+              href="https://github.com/yanrocha1/path-of-newbie-instalador/releases/latest/download/PathOfNewbie-Setup.exe"
+              ><svg class="icon line" aria-hidden="true"><use href="#download"></use></svg
+              ><span data-t="download">Baixar para Windows</span></a
+            >
+            <a class="button second" href="https://github.com/yanrocha1/path-of-newbie"
+              ><svg class="icon" aria-hidden="true"><use href="#github"></use></svg
+              ><span data-t="code">Ver o código no GitHub</span></a
+            >
+          </div>
+          <p class="note any" data-t="note">
+            Grátis e de código aberto · Windows 10 ou 11 · Versão de teste
+          </p>
+          <p class="note phone" data-t="notePhone">
+            Grátis e de código aberto · Só para Windows 10 ou 11, então abra esta página no PC
+          </p>
+          <p class="note mac" data-t="noteMac">
+            Grátis e de código aberto · Só para Windows 10 ou 11, não para Mac · Versão de teste
+          </p>
+        </div>
+        <a class="explore" href="#features"
+          ><span data-t="explore">Por dentro do app</span
+          ><svg class="icon line" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 2V22M5 15L12 22L19 15" /></svg
+        ></a>
+        <button class="pause" type="button" hidden aria-pressed="false">
+          <span class="unseen" data-t="pause">Pausar as animações</span>
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M6 4h4v16H6zm8 0h4v16h-4z" />
+            <path d="M6 3L21 12L6 21Z" />
+          </svg>
+        </button>
+      </section>
+
+      <section class="features" id="features">
+        <h2 class="unseen" data-t="featuresTitle">O que ele faz</h2>
+        <!-- features:start (from data/features.js; do not edit by hand, see README.md) -->
+        <!-- prettier-ignore -->
+        <div class="feature-list" id="feature-list"><article class="feature loot" id="item-copy"><div class="words"><h3><span class="label"><svg class="icon line" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 8H21V21H8ZM4 16H3V3H16V4"/></svg>Item copiado</span> Ctrl+C no item. <i>Vale a pena?</i></h3><p>Copie um item no jogo. Por cima do jogo, o app mostra quanto pedem por parecidos e se ele é melhor do que o que você usa.</p></div><div class="choice sizes" role="radiogroup" aria-label="Quanto o Ctrl+C mostra"><input class="unseen" type="radio" name="size" id="size-card" checked><input class="unseen" type="radio" name="size" id="size-column"><input class="unseen" type="radio" name="size" id="size-full"><div class="picks"><span class="keys" aria-hidden="true"><kbd>Ctrl</kbd><kbd>C</kbd></span><label for="size-card">Simples</label><label for="size-column">Média</label><label for="size-full">Completa</label></div><div class="size-texts"><p>Um cartão pequeno ao lado do item: o preço e o que sobe ou desce se você usar.</p><p>Uma coluna ao lado do inventário. Desmarque uma linha ou mude um número e busque de novo.</p><p>Uma janela grande: as linhas do item e os dez mais baratos à venda, com o que cada um tem de melhor ou pior que o seu.</p></div><div class="stage"><div class="loot" aria-hidden="true"><picture style="--left:-3%;--top:-7%;--size:19%;--x:30cqw;--y:22cqw"><source type="image/avif" srcset="images/art/loot-orb-gold.avif"><img src="images/art/loot-orb-gold.webp" width="480" height="480" loading="lazy" decoding="async" alt=""></picture><picture style="--left:-9%;--top:52%;--size:24%;--x:30cqw;--y:-10cqw"><source type="image/avif" srcset="images/art/loot-wand.avif"><img src="images/art/loot-wand.webp" width="480" height="480" loading="lazy" decoding="async" alt=""></picture><picture style="--left:-5%;--top:33%;--size:10%;--x:26cqw;--y:4cqw"><source type="image/avif" srcset="images/art/loot-gem.avif"><img src="images/art/loot-gem.webp" width="480" height="480" loading="lazy" decoding="async" alt=""></picture><picture style="--left:7%;--top:84%;--size:12%;--x:24cqw;--y:-22cqw"><source type="image/avif" srcset="images/art/loot-orb-iron.avif"><img src="images/art/loot-orb-iron.webp" width="480" height="480" loading="lazy" decoding="async" alt=""></picture><picture style="--left:85%;--top:-8%;--size:18%;--x:-30cqw;--y:24cqw"><source type="image/avif" srcset="images/art/loot-waystone.avif"><img src="images/art/loot-waystone.webp" width="480" height="480" loading="lazy" decoding="async" alt=""></picture><picture style="--left:96%;--top:36%;--size:10%;--x:-26cqw;--y:2cqw"><source type="image/avif" srcset="images/art/loot-ring.avif"><img src="images/art/loot-ring.webp" width="480" height="480" loading="lazy" decoding="async" alt=""></picture><picture style="--left:87%;--top:66%;--size:20%;--x:-30cqw;--y:-16cqw"><source type="image/avif" srcset="images/art/loot-flask.avif"><img src="images/art/loot-flask.webp" width="480" height="480" loading="lazy" decoding="async" alt=""></picture></div><div class="shot"><div class="game"><img src="images/app/pt/game.webp" width="1800" height="1125" loading="lazy" decoding="async" alt=""><picture class="over card"><img src="images/app/pt/copy-card.webp" width="800" height="756" loading="lazy" decoding="async" alt="O cartão simples, de um anel: 4 a 5 Divine, confiança boa, vale usar, a resistência a fogo vai de 22% para 60% e a vida de 612 para 705"></picture><picture class="over column"><img src="images/app/pt/copy-column.webp" width="640" height="1600" loading="lazy" decoding="async" alt="O tamanho médio: uma coluna com as linhas do anel, cada uma com caixa de marcar e número, e embaixo os anéis à venda"></picture><picture class="over full"><source media="(max-width: 699px)" srcset="images/app/pt/copy-full-phone.webp" width="900" height="979"><img src="images/app/pt/copy-full.webp" width="1600" height="1307" loading="lazy" decoding="async" alt="O tamanho completo: uma janela com o que conta no preço e anéis à venda a partir de 4 Divine, cada um com o que é pior em vermelho e o que é melhor em verde"></picture></div></div></div></div><ul class="facts"><li><strong>Sem chute.</strong> Se nada à venda serve de comparação, o cartão diz “a partir de” um preço, ou que não sabe.</li><li><strong>Não só peças.</strong> Também funciona em Pedras-guia (Waystones), Tábuas de mapa (Tablets), relíquias e moedas.</li><li><strong>F9 traz de volta.</strong> Aperte no jogo para abrir a busca do último item que você copiou.</li></ul><p class="more">Use o jogo em janela sem borda. <a href="#item-values">Leia isto antes de usar os preços</a></p></article>
+<article class="feature center" id="playing"><div class="words"><h3><span class="label"><svg class="icon line" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.500 6.500H16.500C19.700 6.500 21.500 9.700 21.500 14C21.500 17.800 18.700 18.500 17 16L16 14.500H8L7 16C5.300 18.500 2.500 17.800 2.500 14C2.500 9.700 4.300 6.500 7.500 6.500ZM8.500 9V12M7 10.500H10M14.500 10.500H17"/></svg>Jogando</span> Seu próximo ponto <i>à vista.</i></h3><p>O próximo ponto da árvore, as peças que você usa com os números delas e quanto falta para terminar a build. No endgame, mostra também como foi o seu último mapa.</p></div><div class="shot"><picture class="detail" data-glow="25.1 62.2" data-phone-glow="55.3 96.8"><source media="(max-width: 699px)" srcset="images/app/pt/playing-phone.webp" width="900" height="804"><img src="images/app/pt/playing.webp" width="2000" height="1250" loading="lazy" decoding="async" alt="A aba Jogando do app: o próximo ponto a pegar, aceso na árvore, as peças em uso e os números do personagem"></picture></div></article>
+<div class="pair">
+<article class="feature half" id="bring"><div class="words"><h3><span class="label"><svg class="icon line" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2V15M6 9L12 16L18 9M3 15V21H21V15"/></svg>Importar a build</span> Solte os arquivos. <i>Ele põe em ordem.</i></h3><p>Baixe as fases de um guia no Maxroll e solte todas de uma vez. O app põe em ordem de nível e mostra se falta algum nível. Link ou código do Path of Building também serve.</p></div><div class="shot"><picture class="detail" data-glow="93.4 58, 93.4 66.7, 93.4 75.3, 93.4 84" data-phone-glow="90.6 78, 90.6 90.9"><source media="(max-width: 699px)" srcset="images/app/pt/bring-phone.webp" width="900" height="736"><img src="images/app/pt/bring.webp" width="1240" height="1014" loading="lazy" decoding="async" alt="Importar a build: quatro arquivos chegaram e estão em ordem, do nível 1 ao 100"></picture></div></article>
+<article class="feature half" id="leveling"><div class="words"><h3><span class="label"><svg class="icon line" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.500 22V15Q4.500 10 9.500 10H20.500M16.500 6L20.500 10L16.500 14M4.500 9V7M4.500 4V2"/></svg>Leveling</span> A campanha, <i>um passo de cada vez.</i></h3><p>O app transforma a sua build em um guia da campanha: o que pegar e quando trocar peças e gemas. Sem spoilers até você pedir.</p></div><div class="shot"><picture class="detail" data-glow="13.7 83.4"><img src="images/app/pt/leveling.webp" width="1240" height="1014" loading="lazy" decoding="async" alt="A aba Leveling: um viajante com uma lanterna na estrada do ato e o próximo passo, usar Comet no lugar de Spark"></picture></div></article>
+</div>
+<article class="feature tree" id="tree"><div class="painting" aria-hidden="true"><div class="canvas"><picture><source media="(max-width: 699px)" type="image/avif" srcset="images/art/constellation-small.avif"><source media="(max-width: 699px)" srcset="images/art/constellation-small.webp"><source type="image/avif" srcset="images/art/constellation.avif"><img src="images/art/constellation.webp" width="1672" height="941" loading="lazy" decoding="async" alt=""></picture></div></div><div class="words"><h3><span class="label"><svg class="icon line" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 5A2 2 0 1 1 10 5A2 2 0 1 1 14 5M7 10A2 2 0 1 1 3 10A2 2 0 1 1 7 10M21 10A2 2 0 1 1 17 10A2 2 0 1 1 21 10M12 7V21.500M12 17.500L6.500 11.400M12 17.500L17.500 11.400"/></svg>Árvore</span> Uma árvore. <i>Dois conjuntos.</i></h3><p>O caminho da build, com uma cor e uma forma para cada conjunto de armas: losango azul no 1, hexágono dourado no 2. Um clique leva a build para o planejador da árvore dentro do jogo, e o app a mantém em dia.</p></div><div class="shot"><picture class="detail" data-glow="25.4 53, 77.6 20.3, 38.4 51.4" data-phone-glow="28.1 54.5, 87.5 21, 42.9 53.2"><source media="(max-width: 699px)" srcset="images/app/pt/tree-phone.webp" width="900" height="726"><img src="images/app/pt/tree.webp" width="1500" height="1103" loading="lazy" decoding="async" alt="A árvore de passivas com o caminho da build, os pontos do conjunto 1 em losangos azuis e os do conjunto 2 em hexágonos dourados"></picture></div></article>
+<div class="pair">
+<article class="feature half" id="improve"><div class="words"><h3><span class="label"><svg class="icon line" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 17V3.500M6 9.500L12 3.500L18 9.500M4.500 21H19.500"/></svg>O que melhorar</span> Buscar <i>melhorias.</i></h3><p>Um clique traz até cinco passos, em ordem: o que está errado, o que sai de graça e o que comprar. O app faz essas contas sozinho, sem IA.</p></div><div class="shot"><picture class="detail" data-glow="10.3 86" data-phone-glow="57.7 88.4"><source media="(max-width: 699px)" srcset="images/app/pt/improve-phone.webp" width="900" height="856"><img src="images/app/pt/improve.webp" width="1240" height="1014" loading="lazy" decoding="async" alt="O primeiro passo: subir as resistências a frio e a fogo, com o que procurar em um anel e um botão que abre a busca"></picture></div></article>
+<article class="feature half" id="panel"><div class="words"><h3><span class="label"><svg class="icon line" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 4H22V20H2ZM12 12H22V20H12Z"/></svg>Painel por cima do jogo</span> Aperte F6. <i>Continue jogando.</i></h3><p>O último item copiado, quanto valem o Divine e o Chaos, os outros itens que você copiou, do mais caro ao mais barato, e o próximo ponto da árvore. Use o jogo em janela sem borda.</p></div><div class="shot"><picture class="detail"><img src="images/app/pt/panel.webp" width="720" height="1012" loading="lazy" decoding="async" alt="O painel do F6: um anel de 4 a 5 Divine, a cotação das moedas, três itens copiados antes e o próximo ponto da árvore"></picture></div></article>
+</div>
+<article class="feature map" id="atlas"><div class="painting" aria-hidden="true"><div class="canvas"><picture><source media="(max-width: 699px)" type="image/avif" srcset="images/art/cartography-small.avif"><source media="(max-width: 699px)" srcset="images/art/cartography-small.webp"><source type="image/avif" srcset="images/art/cartography.avif"><img src="images/art/cartography.webp" width="1672" height="941" loading="lazy" decoding="async" alt=""></picture></div></div><div class="words"><h3><span class="label"><svg class="icon line" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.500L9 4L15 6.500L21 4V17.500L15 20L9 17.500L3 20ZM9 4V17.500M15 6.500V20"/></svg>Atlas</span> Trace sua <i>rota no Atlas.</i></h3><p>O mapa mostra o próximo ponto e qual opção escolher. Fenda, Delírio, Ritual e as outras também têm rota. Nos mestres do Atlas, ele mostra as quatro opções que valem a pena em cada um e qual vem a seguir.</p></div><div class="shot"><picture class="detail" data-glow="28.3 62, 79.6 56.3" data-phone-glow="65 70.6"><source media="(max-width: 699px)" srcset="images/app/pt/atlas-phone.webp" width="900" height="720"><img src="images/app/pt/atlas.webp" width="1500" height="1037" loading="lazy" decoding="async" alt="A aba Atlas: o próximo ponto da rota e o conselho de escolher a opção 3"></picture></div></article>
+<div class="trio">
+<article class="feature small" id="build"><div class="words"><h3><span class="label"><svg class="icon line" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.500 3.500C9.200 5.700 10.300 6.800 12 6.800S14.800 5.700 15.500 3.500L20.500 6L18.500 11V18L12 21L5.500 18V11L3.500 6ZM5.500 12.500L12 15L18.500 12.500"/></svg>Build</span> O que falta trocar?</h3><p>O que você usa e o que a build pede, nos dois conjuntos de armas, com uma marca em cada peça que falta trocar.</p></div></article>
+<article class="feature small" id="item-filter"><div class="words"><h3><span class="label"><svg class="icon line" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4H21L14 13V20L10 18V13Z"/></svg>Filtro de itens</span> O que eu pego do chão?</h3><p>O filtro NeverSink mais novo escolhe o que aparece no chão, e o que a sua build procura ganha destaque.</p></div></article>
+<article class="feature small" id="report"><div class="words"><h3><span class="label"><svg class="icon line" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 13A5 6 0 0 0 17 13V11.500A5 4.500 0 0 0 7 11.500ZM8.500 8Q8.500 4.500 12 4.500T15.500 8M12 8V19M7 13H2.500M17 13H21.500M7.500 9.500L4 7M16.500 9.500L20 7M8 16.500L4.500 20M16 16.500L19.500 20"/></svg>Relatar um problema</span> Algo deu errado?</h3><p>Aperte o botão de bug no app e conte para a gente. Você lê o relato inteiro antes de ele sair.</p></div></article>
+</div></div>
+        <!-- features:end -->
+        <p class="note made-up" data-t="madeUp">
+          Builds, itens e preços destas fotos são inventados.
+        </p>
+      </section>
+
+      <section class="follow">
+        <div class="scene">
+          <div class="scene-art" aria-hidden="true">
+            <div class="world">
+              <picture class="far">
+                <source
+                  media="(max-width: 699px)"
+                  srcset="images/art/road-far-small.webp"
+                  width="1160"
+                  height="497" />
+                <img src="images/art/road-far.webp" width="1736" height="744" loading="lazy" alt=""
+              /></picture>
+              <i class="fire" style="--at: 8.81%"></i>
+              <i class="fire" style="--at: 29.44%"></i>
+              <i class="fire" style="--at: 50.06%"></i>
+              <i class="fire" style="--at: 70.91%"></i>
+              <i class="fire" style="--at: 91.53%"></i>
+              <div class="walk">
+                <div class="walker">
+                  <i class="lantern"></i>
+                  <img
+                    src="images/art/road-exile.webp"
+                    width="680"
+                    height="646"
+                    loading="lazy"
+                    alt=""
+                  />
+                </div>
+              </div>
+            </div>
+          </div>
+          <h2 data-t="followTitle">Ele acompanha o jogo <i>enquanto você joga</i></h2>
+          <div class="words">
+            <p data-t="followOne">
+              O app lê o arquivo de registro que o jogo grava no seu PC. Os pontos que você pega na
+              árvore e no Atlas se marcam sozinhos. As recompensas de pontos da campanha também, se
+              o seu jogo estiver em inglês.
+            </p>
+            <p data-t="followTwo">
+              Dá para desligar. Todos os seus personagens da mesma liga dividem um Atlas só.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section class="ai" id="ai">
+        <div class="ai-words">
+          <p class="label" data-t="aiLabel">IA opcional</p>
+          <h2 data-t="aiTitle">Pergunte. <i>Ela resolve com você.</i></h2>
+          <p class="lead" data-t="aiText">
+            Ela é opcional. Conhece a sua build, testa trocas em uma cópia e mostra o resultado.
+            Escolha um pedido e veja.
+          </p>
+        </div>
+        <!-- requests:start (from data/requests.js; do not edit by hand, see README.md) -->
+        <!-- prettier-ignore -->
+        <div class="choice asks" role="radiogroup" aria-label="Escolha um pedido"><input class="unseen" type="radio" name="ask" id="ask-weapon" checked><input class="unseen" type="radio" name="ask" id="ask-shopping"><input class="unseen" type="radio" name="ask" id="ask-campaign"><input class="unseen" type="radio" name="ask" id="ask-atlas-route"><input class="unseen" type="radio" name="ask" id="ask-clean-ground"><div class="picks"><label for="ask-weapon">E se eu usar um cajado no lugar da varinha?</label><label for="ask-shopping">Tenho 80 Exalted. O que eu compro primeiro?</label><label for="ask-campaign">Cheguei no ato 4. O que eu troco?</label><label for="ask-atlas-route">Monte uma rota de Fenda no Atlas.</label><label for="ask-clean-ground">Tem coisa demais no chão. Dá para limpar?</label></div>
+<div class="answers"><div class="answer"><p class="said you">E se eu usar um cajado no lugar da varinha?</p><p class="said">Testei em uma cópia da sua build. Você bate mais forte, mas aguenta menos.</p><dl class="changes"><div><dt>Dano</dt><dd><s>4.180</s> <span aria-hidden="true">→</span> <b>5.390</b> <i class="gain">+1.210</i></dd></div><div><dt>Escudo de energia</dt><dd><s>647</s> <span aria-hidden="true">→</span> <b>462</b> <i class="loss">−185</i></dd></div></dl><div class="shot"><picture><source media="(max-width: 699px)" srcset="images/app/pt/ask-weapon-phone.webp" width="800" height="320"><img src="images/app/pt/ask-weapon.webp" width="1184" height="740" loading="lazy" decoding="async" alt="Os números de antes e depois: o dano de 4.180 para 5.390, o escudo de energia de 647 para 462"></picture></div></div>
+<div class="answer"><p class="said you">Tenho 80 Exalted. O que eu compro primeiro?</p><p class="said">O segundo anel, por 24 Exalted: ele fecha a sua resistência a fogo. Depois, varinha por até 40 e botas por até 16. Quem compra é você.</p><dl class="changes"><div><dt>Resistência a fogo</dt><dd><s>58%</s> <span aria-hidden="true">→</span> <b>75%</b> <i class="gain">+17%</i></dd></div><div><dt>Vida</dt><dd><s>1.284</s> <span aria-hidden="true">→</span> <b>1.342</b> <i class="gain">+58</i></dd></div></dl><div class="shot"><picture><source media="(max-width: 699px)" srcset="images/app/pt/ask-shop-phone.webp" width="800" height="588"><img src="images/app/pt/ask-shop.webp" width="1400" height="875" loading="lazy" decoding="async" alt="A lista de compras no app: um anel de 24 Exalted, a vida de 1.284 para 1.342 e a resistência a fogo de 58% para 75%"></picture></div></div>
+<div class="answer"><p class="said you">Cheguei no ato 4. O que eu troco?</p><p class="said">No nível 45, Comet entra no lugar de Spark. Orb of Storms e Flame Wall continuam. O resto do ato está na lista.</p><div class="shot"><picture><source media="(max-width: 699px)" srcset="images/app/pt/ask-campaign-phone.webp" width="800" height="364"><img src="images/app/pt/ask-campaign.webp" width="1400" height="875" loading="lazy" decoding="async" alt="A lista do ato: entra Comet, sai Spark, e as peças e frascos para procurar"></picture></div></div>
+<div class="answer"><p class="said you">Monte uma rota de Fenda no Atlas.</p><p class="said">Pronto: 32 pontos, em ordem, a partir dos que você já tem. O próximo está aceso no mapa.</p><div class="shot"><picture><source media="(max-width: 699px)" srcset="images/app/pt/ask-atlas-phone.webp" width="900" height="580"><img src="images/app/pt/ask-atlas.webp" width="1400" height="875" loading="lazy" decoding="async" alt="A rota de Fenda no mapa: o ponto 6 aceso e os próximos em uma lista ao lado"></picture></div></div>
+<div class="answer"><p class="said you">Tem coisa demais no chão. Dá para limpar?</p><p class="said">O filtro agora esconde mais. O que a sua build procura e o que tem valor continuam aparecendo.</p><div class="shot"><picture><img src="images/app/pt/ask-filter.webp" width="1300" height="802" loading="lazy" decoding="async" alt="Os ajustes do filtro de itens, com o quanto esconder na quinta de seis etapas"></picture></div></div></div></div>
+        <!-- requests:end -->
+        <ul class="facts">
+          <li data-t="aiAccount">
+            <strong>Use a conta que você já tem.</strong> ChatGPT, Claude, Gemini ou uma chave de
+            API (os dois últimos ainda em teste). O OpenCode tem modelos grátis, mas alguns podem
+            aprender com o que você escreve.
+          </li>
+          <li data-t="aiTrade">
+            <strong>Quem compra é você.</strong> Ela procura no site de trocas quando você pede e dá
+            o link. Nunca compra nem manda mensagem a vendedor.
+          </li>
+          <li data-t="aiAccess">
+            <strong>Você define o limite.</strong> Você escolhe quanto do seu computador ela
+            alcança. Se não mudar nada, ela pergunta antes de fazer qualquer coisa importante.
+          </li>
+        </ul>
+      </section>
+
+      <section class="never" id="never">
+        <h2 data-t="neverTitle">O que ele <i>nunca</i> faz</h2>
+        <ul>
+          <li data-t="neverPlay">Nunca compra, manda mensagem, anda nem clica no jogo por você.</li>
+          <li data-t="neverPassword">
+            Nunca pede senha. Você entra na página da própria empresa da IA.
+          </li>
+          <li data-t="neverKnow">
+            Não sabe quem você é. Só conta quantas pessoas usam o app, e dá para desligar.
+          </li>
+        </ul>
+        <aside class="values" id="item-values">
+          <h3 data-t="valuesTitle">Antes de usar os preços dos itens</h3>
+          <p data-t="valuesText">
+            Quando você copia um item, o app busca sozinho no site oficial de trocas, e as regras do
+            jogo não permitem buscas automáticas. Não achamos nenhum banimento confirmado por isso,
+            mas o risco existe.
+          </p>
+          <p data-t="valuesOff">
+            Para desligar: <strong>Ajustes → Geral → Preço automático ao copiar</strong>. Use o app
+            por sua conta e risco.
+          </p>
+        </aside>
+        <aside class="values calm" id="usage-count">
+          <h3 data-t="countTitle">O que o app conta</h3>
+          <p data-t="countText">
+            Para saber quantas pessoas usam o app, ele envia três coisas ao abrir e a cada 15
+            minutos: um número sorteado, a versão dele e o fato de estar aberto. Nunca o seu nome,
+            conta, personagem, build, itens ou conversas. O serviço não guarda o seu endereço de
+            internet e apaga o número em até 35 dias. Ficam só os totais de cada dia.
+          </p>
+          <p data-t="countOff">
+            O app avisa antes da primeira vez. Para desligar:
+            <strong>Ajustes → Dados e limpeza → Estatísticas de uso</strong>.
+          </p>
+        </aside>
+      </section>
+
+      <section class="install" id="install">
+        <div class="camp" aria-hidden="true">
+          <div class="world">
+            <picture class="far">
+              <source
+                media="(max-width: 699px)"
+                type="image/avif"
+                srcset="images/art/camp-far-small.avif"
+                width="960"
+                height="540" />
+              <source
+                media="(max-width: 699px)"
+                srcset="images/art/camp-far-small.webp"
+                width="960"
+                height="540" />
+              <source type="image/avif" srcset="images/art/camp-far.avif" />
+              <img src="images/art/camp-far.webp" width="1672" height="941" loading="lazy" alt=""
+            /></picture>
+            <i class="firelight"></i>
+            <div class="sitting">
+              <picture>
+                <source type="image/avif" srcset="images/art/camp-exile.avif" />
+                <img
+                  src="images/art/camp-exile.webp"
+                  width="720"
+                  height="744"
+                  loading="lazy"
+                  alt=""
+              /></picture>
+              <i class="lantern"></i>
+            </div>
+          </div>
+        </div>
+        <div class="install-words">
+          <h2 data-t="installTitle">Como instalar</h2>
+          <ol>
+            <li data-t="installOne">
+              <a
+                href="https://github.com/yanrocha1/path-of-newbie-instalador/releases/latest/download/PathOfNewbie-Setup.exe"
+                >Baixe o instalador</a
+              >
+              (cerca de 230 MB, sem precisar de conta) e abra.
+            </li>
+            <li data-t="installTwo">
+              Se o Windows mostrar um aviso azul, clique em <strong>Mais informações</strong> e
+              depois em <strong>Executar assim mesmo</strong>. O app é novo e ainda não tem uma
+              assinatura paga.
+            </li>
+            <li data-t="installThree">Diga se quer uma IA ou não e importe a sua build.</li>
+          </ol>
+          <a
+            class="button"
+            href="https://github.com/yanrocha1/path-of-newbie-instalador/releases/latest/download/PathOfNewbie-Setup.exe"
+            ><svg class="icon line" aria-hidden="true"><use href="#download"></use></svg
+            ><span data-t="download">Baixar para Windows</span></a
+          >
+          <p class="device phone" data-t="onPhone">
+            Você está no celular, e o Path of Newbie só funciona no Windows. Abra esta página no PC
+            para instalar.
+          </p>
+          <p class="device mac" data-t="onMac">
+            Você está em um Mac, e o Path of Newbie só funciona no Windows 10 e 11.
+          </p>
+          <p class="note version">
+            <span data-version hidden
+              ><span data-t="version">Versão mais nova:</span> <b data-version-number></b
+            ></span>
+          </p>
+          <p class="note" data-t="installTest">
+            É uma versão de teste, então espere bugs. Quando achar um, conte para a gente pelo botão
+            de bug do app.
+          </p>
+        </div>
+      </section>
+
+      <section class="people">
+        <div id="help">
+          <h2 data-t="helpTitle">Ajude a construir</h2>
+          <p data-t="helpText">
+            O código é aberto. Código, tradução, ideias e relatos de bug são bem-vindos, em
+            português ou em inglês.
+          </p>
+          <ul class="links">
+            <li>
+              <a href="https://github.com/yanrocha1/path-of-newbie/issues/new/choose"
+                ><svg class="icon" aria-hidden="true"><use href="#github"></use></svg
+                ><span data-t="helpIssue">Relatar um bug ou dar uma ideia</span></a
+              >
+            </li>
+            <li>
+              <a href="https://github.com/yanrocha1/path-of-newbie/blob/main/CONTRIBUTING.md"
+                ><svg class="icon" aria-hidden="true"><use href="#github"></use></svg
+                ><span data-t="helpGuide">Como contribuir</span></a
+              >
+            </li>
+            <li>
+              <a href="https://github.com/yanrocha1/path-of-newbie#run-it-from-the-code"
+                ><svg class="icon" aria-hidden="true"><use href="#github"></use></svg
+                ><span data-t="helpRun">Rodar pelo código</span></a
+              >
+            </li>
+            <li>
+              <a href="https://github.com/yanrocha1/path-of-newbie/blob/main/SECURITY.md"
+                ><svg class="icon" aria-hidden="true"><use href="#github"></use></svg
+                ><span data-t="helpSecurity">Relatar uma falha de segurança em particular</span></a
+              >
+            </li>
+          </ul>
+        </div>
+        <div id="credits">
+          <h2 data-t="creditsTitle">Feito sobre o trabalho de outros</h2>
+          <dl>
+            <dt>
+              <a href="https://github.com/stablyai/orca"
+                ><svg class="icon" aria-hidden="true"><use href="#github"></use></svg
+                ><span>Orca</span></a
+              >
+            </dt>
+            <dd data-t="creditsOrca">
+              O nosso app é construído em cima dele. Feito pela Lovecast Inc.
+            </dd>
+            <dt>
+              <a href="https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2"
+                ><svg class="icon" aria-hidden="true"><use href="#github"></use></svg
+                ><span>Path of Building Community</span></a
+              >
+            </dt>
+            <dd data-t="creditsPob">O motor que calcula os números do seu personagem.</dd>
+            <dt>
+              <a href="https://github.com/NeverSinkDev/NeverSink-Filter-for-PoE2"
+                ><svg class="icon" aria-hidden="true"><use href="#github"></use></svg
+                ><span>NeverSink</span></a
+              >
+            </dt>
+            <dd data-t="creditsFilter">A base do filtro de itens.</dd>
+          </dl>
+          <a href="https://github.com/yanrocha1/path-of-newbie/blob/main/CREDITS.md"
+            ><svg class="icon" aria-hidden="true"><use href="#github"></use></svg
+            ><span data-t="creditsAll">Todos os créditos</span></a
+          >
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <p data-t="notice">
+        O Path of Newbie é um projeto de fãs, sem fins comerciais. Não é afiliado à Grinding Gear
+        Games nem tem o apoio dela. Path of Exile é uma marca registrada da Grinding Gear Games. A
+        arte, os nomes e os textos do jogo que aparecem nas fotos são dela.
+      </p>
+      <ul class="links">
+        <li>
+          <a href="https://github.com/yanrocha1/path-of-newbie"
+            ><svg class="icon" aria-hidden="true"><use href="#github"></use></svg
+            ><span>GitHub</span></a
+          >
+        </li>
+        <li data-x>
+          <a href="https://x.com/pathofnewbie"
+            ><svg class="icon" aria-hidden="true"><use href="#x-logo"></use></svg
+            ><span>X (Twitter)</span></a
+          >
+        </li>
+        <li>
+          <a href="https://github.com/yanrocha1/path-of-newbie/blob/main/LICENSE"
+            ><svg class="icon" aria-hidden="true"><use href="#github"></use></svg
+            ><span data-t="license">Código sob a licença MIT</span></a
+          >
+        </li>
+        <li>
+          <a href="https://github.com/yanrocha1/path-of-newbie/blob/main/NOTICE"
+            ><svg class="icon" aria-hidden="true"><use href="#github"></use></svg
+            ><span data-t="noticeLink">De onde vem a arte</span></a
+          >
+        </li>
+      </ul>
+    </footer>
+  </body>
+</html>

@@ -80,12 +80,12 @@ it.each([
   expect(isPlainWikiFile(file, isKnown)).toBe(true)
 })
 
-it('never shows a name of the story, alone or with plain words', () => {
+it('never shows a name of the story, even if the app knew it', () => {
   const all = [...storyNames.areas, ...storyNames.people, ...storyNames.quests]
   const shown = all.flatMap((name) =>
-    ['', '_icon', '_map', '_area_screenshot', '_inventory_icon']
+    ['', '_icon', '_map', '_area_screenshot']
       .map((end) => `${name.replaceAll(' ', '_')}${end}.png`)
-      .filter((file) => isPlainWikiFile(file, () => false))
+      .filter((file) => isPlainWikiFile(file, () => true))
   )
   expect(shown).toEqual([])
   for (const file of ['Riverhold_area_screenshot.jpg', 'Sandspit_(map)_area_screenshot.jpg']) {

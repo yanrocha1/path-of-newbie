@@ -19,9 +19,6 @@
   "chat/compose/OptionPickers.tsx": {
     "space": 4
   },
-  "documents/file/DocumentFile.tsx": {
-    "colour": 1
-  },
   "documents/file/document-file.tsx": {
     "letter": 1
   },
@@ -121,9 +118,9 @@
   },
   "styles/poe2-document.css": {
     "letter": 5,
-    "space": 31,
+    "space": 25,
     "corner": 2,
-    "oldName": 15
+    "oldName": 12
   },
   "styles/poe2-documents.css": {
     "colour": 1,

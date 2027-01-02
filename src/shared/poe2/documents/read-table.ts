@@ -22,7 +22,10 @@ export function readTableLine(reader: LineReader, piece: OpenTable, text: string
   const said = readField(text)
   const item = ITEM.exec(text)?.[1]
   if (said?.field === 'columns') {
-    piece.columns = cellsOf(said.value).map((cell) => reader.words(cell, 60))
+    const names = cellsOf(said.value).map((cell) => reader.words(cell, 60))
+    // `| A | B`: the first column has no name of its own.
+    const isFirstBare = /^\|(?!\|)/.test(said.value) && !/(?<!\|)\|$/.test(said.value)
+    piece.columns = (isFirstBare ? [[], ...names] : names).slice(0, MOST.columns)
   } else if (said?.field === 'picture') {
     piece.picture = reader.picture(said.value, piece.picture)
   } else if (said?.field === 'spoiler' || said?.field === 'unsure') {

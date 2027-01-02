@@ -1,4 +1,5 @@
 import { renderToStaticMarkup } from 'react-dom/server.browser'
+import type { PictureKey } from '../../../../../shared/poe2/game-pictures'
 import { readDocument, sayWords, type PageDocument } from '../../../../../shared/poe2/documents'
 import { textsIn } from '../../i18n/texts'
 import type { Poe2Language } from '../../preferences/preferences-store'
@@ -7,17 +8,31 @@ import theme from '../../styles/poe2-theme.css?raw'
 import themeToday from '../../styles/poe2-theme-today.css?raw'
 import type { KnownName } from '../page/known-names'
 import type { PageContext } from '../page/page-context'
-import { DocumentFile, TAB_RULES } from './DocumentFile'
+import type { PaintingId } from '../page/paintings'
+import { DocumentFile, MENU_RULES } from './DocumentFile'
+
+export { MENU_RULES }
 
 /** Everything the file carries besides the words, as `data:` addresses. */
 export type FileParts = {
   readonly fonts: { readonly inter: string; readonly lora: string; readonly loraItalic: string }
-  readonly art: string | null
+  readonly paintings: Partial<Record<PaintingId, string>>
+  /** The game's, each by its name. */
+  readonly pictures: Partial<Record<PictureKey, string>>
+  /** The person's own, kept with the page. */
+  readonly own: Readonly<Record<string, string>>
 }
 export type FileChoices = {
   readonly language: Poe2Language
   readonly spoilers: boolean
   readonly known: (written: string) => KnownName | null
+  /** Who the page is about, when the AI chose no painting. */
+  readonly art: PaintingId | null
+}
+/** What a page has a place for, found by drawing it once. */
+export type FileWants = {
+  readonly paintings: ReadonlySet<PaintingId>
+  readonly pictures: readonly (readonly PictureKey[])[]
 }
 
 /** Nothing runs and nothing is asked of the internet, whatever the words say. */
@@ -42,29 +57,68 @@ const face = (family: string, url: string, style: string, weight: string): strin
 
 const ESCAPES: Readonly<Record<string, string>> = { '&': '&amp;', '<': '&lt;', '>': '&gt;' }
 
-function rulesOf({ fonts }: FileParts): string {
+/** Each painting once, however many times the page shows it. */
+const paintingRules = (paintings: FileParts['paintings']): string =>
+  Object.entries(paintings)
+    .map(([id, url]) => `--painting-${id}:url("${url}");`)
+    .join('\n')
+
+function rulesOf({ fonts, paintings }: FileParts): string {
   return `${face('Poe2 Inter', fonts.inter, 'normal', '100 900')}
 ${face('Poe2 Lora', fonts.lora, 'normal', '400 700')}
 ${face('Poe2 Lora', fonts.loraItalic, 'italic', '400 700')}
 :root{${themeRules()}
-color-scheme:dark;scrollbar-color:var(--poe2-frame) transparent}
+${paintingRules(paintings)}
+scroll-behavior:smooth;color-scheme:dark;scrollbar-color:var(--poe2-frame) transparent}
 *{box-sizing:border-box}
 body{margin:0;background:var(--poe2-background);color:var(--poe2-text);font:16px var(--poe2-font);font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
 b{font-weight:550}
 ${sheet}
-.doc{max-width:1240px;margin:auto}
 .doc-name{text-decoration:none}
-.doc fieldset{min-width:0;margin:0;padding:0;border:0}
-.doc :is(legend,input){position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%)}
-.doc-panel{display:none}
-.doc-made{margin-top:32px;color:var(--poe2-quiet);font-size:14px}
-.doc .doc-made{margin-top:32px}
+.doc .doc-made{padding-bottom:32px;color:var(--poe2-quiet);font-size:14px}
 .doc-beside{max-height:none!important;overflow:visible!important}
-${TAB_RULES}
-/* Where the page ends before the window does, the painting fades there too. */
-@media(min-width:1260px){.doc-opening>.class-art{mask-image:linear-gradient(0deg,transparent 12%,#000 52%),linear-gradient(90deg,transparent 40%,#000 70%,#000 86%,transparent)}}
+${MENU_RULES}
+@media(prefers-reduced-motion:reduce){:root{scroll-behavior:auto}}
 @media(max-width:600px){:root{--poe2-gutter:20px}}
-@media print{.doc-panel{display:block!important}.doc-tabs{display:none}}`
+@media print{.doc-menu{display:none}}`
+}
+
+function bodyOf(
+  page: PageDocument,
+  choices: FileChoices,
+  madeAt: string,
+  from: Pick<PageContext, 'painting' | 'own' | 'file'>
+): string {
+  const { language, spoilers, known, art } = choices
+  const { t, day } = textsIn(language)
+  return renderToStaticMarkup(
+    <DocumentFile
+      page={page}
+      context={{ t, spoilers, known, ...from }}
+      fallback={t('docUntitled')}
+      madeOn={t('docMadeBy', { day: day(madeAt) })}
+      art={art}
+    />
+  )
+}
+
+export function wantsOf(page: PageDocument, choices: FileChoices): FileWants {
+  const paintings = new Set<PaintingId>()
+  const pictures: (readonly PictureKey[])[] = []
+  bodyOf(page, choices, new Date(0).toISOString(), {
+    painting: (id) => {
+      paintings.add(id)
+      return 'none'
+    },
+    own: () => null,
+    file: {
+      picture: (keys) => {
+        pictures.push(keys)
+        return null
+      }
+    }
+  })
+  return { paintings, pictures }
 }
 
 export function documentFile(
@@ -73,19 +127,16 @@ export function documentFile(
   parts: FileParts,
   madeAt: string
 ): string {
-  const { language, spoilers, known } = choices
-  const { t, day } = textsIn(language)
-  const context: PageContext = { t, spoilers, known, isFile: true }
+  const { language, spoilers } = choices
+  const { t } = textsIn(language)
   const title = sayWords(page.title, spoilers ? null : t('docSpoiler')) || t('docUntitled')
-  const body = renderToStaticMarkup(
-    <DocumentFile
-      page={page}
-      context={context}
-      fallback={t('docUntitled')}
-      madeOn={t('docMadeBy', { day: day(madeAt) })}
-      art={parts.art}
-    />
-  )
+  const body = bodyOf(page, choices, madeAt, {
+    painting: (id) => (parts.paintings[id] ? `var(--painting-${id})` : null),
+    own: (name) => (Object.hasOwn(parts.own, name) ? parts.own[name]! : null),
+    file: {
+      picture: (keys) => keys.map((key) => parts.pictures[key]).find(Boolean) ?? null
+    }
+  })
   return `<!doctype html>
 <html lang="${language === 'pt' ? 'pt-BR' : 'en'}">
 <head>

@@ -2,7 +2,9 @@ import type { PageDocument, Subject } from '../../../../../shared/poe2/documents
 import type { TextKey } from '../../i18n/texts'
 import type { IconName } from '../../shell/Icon'
 import { usePage } from './page-context'
+import { Backdrop, PagePicture } from './PagePicture'
 import { PageWords, Unsure } from './PageWords'
+import { paintingOf, SUBJECT_PAINTING, type PaintingId } from './paintings'
 
 export const SUBJECT: Readonly<Record<Subject, { icon: IconName; label: TextKey }>> = {
   campaign: { icon: 'flag', label: 'docCampaign' },
@@ -19,37 +21,41 @@ export const SUBJECT: Readonly<Record<Subject, { icon: IconName; label: TextKey 
 export function PageOpening(props: {
   page: PageDocument
   fallback: string
-  /** The painting of the class it is about. */
-  art: React.ReactNode
+  /** The class it is about, or the person's own; the AI's choice comes before it. */
+  art: PaintingId | null
 }): React.JSX.Element {
-  const { page, art } = props
+  const { page } = props
+  const painting = paintingOf(page.picture)
   const { t } = usePage()
   return (
     <header className="doc-opening">
-      {art}
-      <p className="doc-about">
-        <span>{t(SUBJECT[page.subject].label)}</span>
-        <small>
-          {page.gameVersion ? t('docVersion', { n: page.gameVersion }) : t('docNoVersion')}
-        </small>
-        <Unsure on={page.unsure} />
-      </p>
-      <h1>{page.title.length > 0 ? <PageWords words={page.title} /> : props.fallback}</h1>
-      {page.about.length > 0 ? (
-        <p className="doc-promise">
-          <PageWords words={page.about} />
+      <Backdrop id={painting ?? props.art ?? SUBJECT_PAINTING[page.subject]} />
+      <div className="doc-words">
+        <p className="doc-about">
+          <span>{t(SUBJECT[page.subject].label)}</span>
+          <small>
+            {page.gameVersion ? t('docVersion', { n: page.gameVersion }) : t('docNoVersion')}
+          </small>
+          <Unsure on={page.unsure} />
         </p>
-      ) : null}
-      {page.numbers.length > 0 ? (
-        <ul className="doc-numbers">
-          {page.numbers.map(({ value, label }, at) => (
-            <li key={at}>
-              <b>{value}</b>
-              <span>{label}</span>
-            </li>
-          ))}
-        </ul>
-      ) : null}
+        <h1>{page.title.length > 0 ? <PageWords words={page.title} /> : props.fallback}</h1>
+        {page.about.length > 0 ? (
+          <p className="doc-promise">
+            <PageWords words={page.about} />
+          </p>
+        ) : null}
+        {page.numbers.length > 0 ? (
+          <ul className="doc-numbers">
+            {page.numbers.map(({ value, label }, at) => (
+              <li key={at}>
+                <b>{value}</b>
+                <span>{label}</span>
+              </li>
+            ))}
+          </ul>
+        ) : null}
+      </div>
+      {painting ? null : <PagePicture picture={page.picture} />}
     </header>
   )
 }
@@ -82,6 +88,7 @@ export function PageSources({ page }: { page: PageDocument }): React.JSX.Element
       ) : (
         <p>{t('docNoSources')}</p>
       )}
+      <p className="doc-credit">{t('docCredit')}</p>
     </footer>
   )
 }

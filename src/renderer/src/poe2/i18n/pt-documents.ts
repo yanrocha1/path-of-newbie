@@ -57,5 +57,7 @@ export const ptDocuments = {
   docMaps: 'Mapas',
   docCurrency: 'Moedas',
   docGuide: 'Guia',
+  docFromWiki: 'PoE2 Wiki',
+  docCredit: 'Arte do jogo: Grinding Gear Games. As pinturas são do app.',
   docMadeBy: 'Montado pela sua IA no Path of Newbie em {day}.'
 }

@@ -7,18 +7,30 @@ import { ItemIcon } from '../../shell/ItemIcon'
 import { PieceDrawing } from '../../shell/PieceFigure'
 import type { KnownName } from './known-names'
 import { usePage } from './page-context'
+import { keyOfKnown } from './picture-keys'
+
+/** Already in the file, or else our own symbol. */
+function InFile(props: { known: KnownName; children: React.ReactNode }): React.JSX.Element {
+  const address = usePage().file?.picture([keyOfKnown(props.known)])
+  return address ? <img src={address} alt="" /> : <>{props.children}</>
+}
 
 function Drawing({ known }: { known: KnownName }): React.JSX.Element {
-  const { isFile } = usePage()
+  const { file } = usePage()
   const { kind, name } = known
   const kindOfPiece = kind === 'base' ? itemKind(name) : null
   const ours = kindOfPiece ? <ItemIcon kind={kindOfPiece} /> : <Icon name="charm" inherit />
   if (kind === 'gem') {
-    // The game's pictures stay in the app: the file has only our own symbols.
-    return isFile ? <Icon name="gems" inherit /> : <GemStone name={name} image={gemImage(name)} />
+    return file ? (
+      <InFile known={known}>
+        <Icon name="gems" inherit />
+      </InFile>
+    ) : (
+      <GemStone name={name} image={gemImage(name)} />
+    )
   }
-  return isFile ? (
-    ours
+  return file ? (
+    <InFile known={known}>{ours}</InFile>
   ) : (
     <PieceDrawing
       art={pieceArt({

@@ -4,7 +4,14 @@ import {
   BENCH_PT,
   TRAIL_PT
 } from '../../../../../shared/poe2/documents/made-up-documents.fixture-data'
-import { fileOfText, type FileParts } from './document-file'
+import {
+  CAMPAIGN_PT,
+  MECHANIC_PT,
+  PIECE_PT
+} from '../../../../../shared/poe2/documents/made-up-guides.fixture-data'
+import { readDocument } from '../../../../../shared/poe2/documents'
+import type { KnownName } from '../page/known-names'
+import { fileOfText, MENU_RULES, wantsOf, type FileChoices, type FileParts } from './document-file'
 
 const PARTS: FileParts = {
   fonts: {
@@ -12,13 +19,23 @@ const PARTS: FileParts = {
     lora: 'data:font/ttf;base64,AA',
     loraItalic: 'data:,'
   },
-  art: 'data:image/webp;base64,AA'
+  paintings: { lich: 'data:image/webp;base64,LICH', forge: 'data:image/webp;base64,FORGE' },
+  pictures: {},
+  own: {}
 }
+const known = (written: string): KnownName | null =>
+  written.endsWith(' Ring') ? { kind: 'base', name: written, shown: written } : null
+const choices = (spoilers: boolean): FileChoices => ({
+  language: 'pt',
+  spoilers,
+  known: () => null,
+  art: 'lich'
+})
 const make = (text: string, spoilers = false) =>
-  fileOfText(text, { language: 'pt', spoilers, known: () => null }, PARTS, '2026-01-05T12:00:00Z')
+  fileOfText(text, choices(spoilers), PARTS, '2026-01-05T12:00:00Z')
 const read = (html: string): Document => new DOMParser().parseFromString(html, 'text/html')
 
-it('carries the accents and the tabs, and asks nothing of the internet', () => {
+it('carries the accents and every part in one page, and asks nothing of the internet', () => {
   const file = make(TRAIL_PT)!
   expect(file.name).toBe('A trilha inventada.html')
   expect(file.html).toContain('<meta charset="utf-8">')
@@ -27,8 +44,14 @@ it('carries the accents and the tabs, and asks nothing of the internet', () => {
   expect(page.title).toBe('A trilha inventada')
   expect(page.body.textContent).toContain('São três andares e o baú costuma vir vazio.')
   expect(page.body.textContent).toContain('1 suporte à escolha.')
-  expect(page.querySelectorAll('input[type="radio"]')).toHaveLength(3)
-  expect(page.querySelectorAll('[data-tab]')).toHaveLength(3)
+  expect(page.querySelectorAll('input, button')).toHaveLength(0)
+  const stops = [...page.querySelectorAll('.doc-menu a')].map((one) => one.getAttribute('href')!)
+  expect(stops).toEqual(['#tab-1', '#tab-2', '#tab-3'])
+  for (const stop of stops) {
+    expect(page.querySelector(stop)?.textContent).toMatch(/\S/)
+    // And its name lights when the page is there.
+    expect(MENU_RULES).toContain(`:is(${stop},`)
+  }
   expect(file.html).not.toMatch(/(?:src|srcset)="(?!data:)|url\("(?!data:)|@import/)
 })
 
@@ -48,6 +71,55 @@ spoiler: sim
   expect(make(text, true)!.html).toMatch(/Lugar Secreto[\s\S]*Pessoa Secreta/)
 })
 
+it('carries the pictures inside, and shows nothing where there is none', () => {
+  const { page } = readDocument(PIECE_PT)
+  const wants = wantsOf(page!, { ...choices(false), known })
+  expect([...wants.paintings].toSorted()).toEqual(['forge', 'lich'])
+  expect(wants.pictures).toContainEqual([
+    'wiki:Sapphire_Ring_inventory_icon.png',
+    'base:Sapphire Ring'
+  ])
+  const draw = (parts: Partial<FileParts>): Document =>
+    read(
+      fileOfText(PIECE_PT, { ...choices(false), known }, { ...PARTS, ...parts }, '2026-01-05')!.html
+    )
+  const full = draw({
+    pictures: { 'base:Sapphire Ring': 'data:image/png;base64,BLUE' },
+    own: { 'img-0000000000aa': 'data:image/jpeg;base64,MINE' }
+  })
+  expect(
+    [...full.querySelectorAll('.doc-figure img')].map((image) => image.getAttribute('src'))
+  ).toEqual(['data:image/png;base64,BLUE', 'data:image/jpeg;base64,MINE'])
+  // The painting goes once, whatever shows it.
+  expect(full.documentElement.innerHTML.match(/base64,FORGE/g)).toHaveLength(1)
+  expect(draw({}).querySelectorAll('.doc-figure, .doc-plate')).toHaveLength(0)
+  expect(draw({ paintings: {} }).querySelectorAll('.doc-art')).toHaveLength(0)
+})
+
+it('does not even ask for a picture that may tell the story', () => {
+  const text = `[pagina] Guia
+imagem: wiki Captain_Example.png
+[passos]
+- Um
+  imagem: wiki Breach.png
+- Dois
+  imagem: ||wiki Breach_map.png||
+- Tres
+  spoiler: sim
+  imagem: wiki Ritual.png
+- Quatro
+  imagem: anexo img-0000000000aa | ||Lugar Secreto||`
+  const asked = (spoilers: boolean): string[] =>
+    wantsOf(readDocument(text).page!, choices(spoilers)).pictures.flat()
+  expect(asked(false)).toEqual(['wiki:Breach.png'])
+  expect(asked(true)).toHaveLength(4)
+  const own = { 'img-0000000000aa': 'data:image/jpeg;base64,MINE' }
+  const html = (spoilers: boolean): string =>
+    fileOfText(text, choices(spoilers), { ...PARTS, own }, '2026-01-05')!.html
+  expect(html(false)).not.toMatch(/MINE|Secreto|Captain/)
+  expect(html(true)).toContain('MINE')
+})
+
 const CODE = [
   '<script>alert(1)</script>',
   '</style><script>alert(1)</script>',
@@ -61,7 +133,11 @@ const CODE = [
   '{<img src=x onerror=alert(1)>}',
   '&lt;script&gt;alert(1)&lt;/script&gt;',
   '<!--',
-  ']]>'
+  ']]>',
+  '\nimagem: https://example.com/x.png',
+  '\nimagem: "><script>alert(1)</script>.png | <img src=x onerror=alert(1)>',
+  '\nimagem: wiki ../../x.png',
+  '\nimagem: pintura url(https://example.com/x)'
 ]
 
 it('never carries a line of code, wherever it was put', () => {
@@ -69,7 +145,7 @@ it('never carries a line of code, wherever it was put', () => {
     [...new Set([...read(html).querySelectorAll('*')].map(({ localName }) => localName))].filter(
       (name) => ['script', 'iframe', 'object', 'embed', 'link', 'base', 'form'].includes(name)
     )
-  for (const text of [TRAIL_PT, BENCH_PT]) {
+  for (const text of [TRAIL_PT, BENCH_PT, CAMPAIGN_PT, MECHANIC_PT, PIECE_PT]) {
     const lines = text.split('\n')
     for (let at = 0; at < lines.length; at += 1) {
       const code = CODE[at % CODE.length]!
@@ -83,8 +159,11 @@ it('never carries a line of code, wherever it was put', () => {
         for (const { attributes } of page.querySelectorAll('*')) {
           for (const { name, value } of attributes) {
             expect(name).not.toMatch(/^on|^srcdoc$/)
+            if (name === 'src' || name === 'style') {
+              expect(value).toMatch(/^(?:data:|--size:\d+$|--art:\s*var\(--painting-[\w-]+\);?$)/)
+            }
             if (name === 'href') {
-              expect(value).toMatch(/^https:\/\//)
+              expect(value).toMatch(/^(?:https:\/\/|#(?:tab|piece)-\d+$)/)
             }
           }
         }

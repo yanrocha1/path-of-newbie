@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { useShownCharacter } from '../build/shown-character'
 import { askInConversation } from '../chat/ask-in-conversation'
 import { useSayInConversation } from '../chat/say-in-conversation'
 import { useText } from '../i18n/use-text'
@@ -42,12 +43,13 @@ function useDownload(document: KeptDocument): {
 } {
   const [ended, setEnded] = useState<string | false | null>(null)
   const { known } = usePageWith()
+  const mine = useShownCharacter()
   const download = (): void => {
     setEnded(null)
     const { language, spoilers, art } = usePoe2Preferences.getState()
     // Its fonts and drawings are only read by who asks for a file.
     import('./file/save-document')
-      .then(({ saveDocument }) => saveDocument(document, { language, spoilers, art, known }))
+      .then(({ saveDocument }) => saveDocument(document, { language, spoilers, art, mine, known }))
       .then(setEnded)
       .catch((error: unknown) => {
         console.error('[poe2] the document was not saved', error)
@@ -121,7 +123,12 @@ export function DocumentView({ document }: { document: KeptDocument }): React.JS
           </div>
         ) : null}
         {page ? (
-          <DocumentPage id={document.id} page={page} isMaking={isMaking} />
+          <DocumentPage
+            id={document.id}
+            page={page}
+            pictures={document.pictures}
+            isMaking={isMaking}
+          />
         ) : isMaking ? (
           <div className="doc-coming" aria-hidden="true">
             <i />

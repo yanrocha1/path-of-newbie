@@ -2,6 +2,7 @@ import { useMemo } from 'react'
 import { useGameWords } from '../game-tip/use-game-words'
 import { useText } from '../i18n/use-text'
 import { usePoe2Preferences } from '../preferences/preferences-store'
+import { paintingInApp } from './page/painting-files'
 import { knownName } from './page/known-names'
 import type { PageContext } from './page/page-context'
 
@@ -10,8 +11,16 @@ export function usePageWith(): PageContext {
   const { t } = useText()
   const words = useGameWords()
   const spoilers = usePoe2Preferences((state) => state.spoilers)
+  const art = usePoe2Preferences((state) => state.art)
   return useMemo(
-    () => ({ t, spoilers, isFile: false, known: (written) => knownName(written, words) }),
-    [t, spoilers, words]
+    () => ({
+      t,
+      spoilers,
+      file: null,
+      known: (written) => knownName(written, words),
+      painting: (id) => (art === 'off' ? null : paintingInApp(id)),
+      own: () => null
+    }),
+    [t, spoilers, art, words]
   )
 }

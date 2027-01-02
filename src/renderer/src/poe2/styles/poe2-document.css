@@ -1,16 +1,20 @@
-/* A page made by the AI: the title with the painting, the tabs, the steps with what not to forget
-   beside them. The downloaded file carries this very sheet, so nothing here leans on the others: only
+/* A page made by the AI: the title with the painting, the menu that stays on top, and the parts one
+   under the other. The downloaded file carries this very sheet, so nothing here leans on the others: only
    on the colours of poe2-theme.css. Everything goes by the page's own width, never the window's. */
 .doc {
   container: doc / inline-size;
   position: relative;
   isolation: isolate;
-  max-width: 1480px;
-  padding: 0 var(--poe2-gutter) 64px;
+  padding-bottom: calc(var(--poe2-space-5) * 2);
   overflow-wrap: anywhere;
   user-select: text;
 }
-.doc :is(h1, h2, h3, h4, p, ul, ol) {
+/* Each part goes from side to side, for what is painted in it; its words keep to one column. */
+.doc > * {
+  --doc-edge: max(var(--poe2-gutter), calc((100cqw - var(--poe2-unit) * 84) / 2));
+  padding-inline: var(--doc-edge);
+}
+.doc :is(h1, h2, h3, h4, p, ul, ol, figure) {
   margin: 0;
   padding: 0;
 }
@@ -35,30 +39,124 @@
   text-decoration-color: currentcolor;
 }
 
-/* The opening. */
-.doc-opening {
-  display: grid;
-  align-content: start;
-  justify-items: start;
-  gap: var(--poe2-space-2);
-  min-height: 300px;
-  padding: 40px 0 var(--poe2-space-5);
-}
-.doc-opening > .class-art {
+/* A painting of ours behind words, dark where they are. */
+.doc-art {
   position: absolute;
-  z-index: -1;
-  top: 0;
-  right: 0;
-  width: min(52cqw, 680px);
-  height: auto;
-  aspect-ratio: 16 / 9;
-  background: var(--art) right top / 100% auto no-repeat var(--poe2-background);
-  background-blend-mode: lighten;
+  z-index: var(--poe2-layer-picture);
+  inset: 0;
+  overflow: hidden;
+  background: var(--art) right top / auto 100% no-repeat;
   mask-image:
-    linear-gradient(0deg, transparent 12%, #000 52%),
-    linear-gradient(90deg, transparent 40%, #000 70%);
+    linear-gradient(0deg, transparent, #000 45%), linear-gradient(90deg, transparent 30%, #000 75%);
   mask-composite: intersect;
   pointer-events: none;
+}
+.doc-art[data-art='class'] {
+  left: auto;
+  width: min(74cqw, 1180px);
+  background-size: 100% auto;
+  background-position: right 18%;
+}
+/* Its mountain is on the left, where the words go. */
+.doc-art[data-art='atlas'] {
+  background-position: left bottom;
+  background-size: cover;
+  transform: scaleX(-1);
+  mask-image:
+    linear-gradient(0deg, transparent, #000 30%), linear-gradient(270deg, transparent 30%, #000 75%);
+}
+.doc-art[data-art='forge'] {
+  background-size: cover;
+  background-position: right center;
+}
+.doc-art[data-art='road'] {
+  background-size: auto 190%;
+  background-position: right top;
+  mask-image:
+    linear-gradient(0deg, transparent, #000 60%), linear-gradient(90deg, transparent 10%, #000 75%);
+}
+
+/* What the AI asked to show: never larger than it is, and no place kept while there is none. */
+.doc-figure {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: var(--poe2-space-2);
+  min-width: 0;
+}
+.doc-plate {
+  display: grid;
+  place-items: center;
+  max-width: 100%;
+}
+.doc-plate > img {
+  display: block;
+  max-width: 100%;
+  max-height: min(56cqw, calc(var(--poe2-unit) * 30));
+  object-fit: contain;
+}
+.doc-figure:is([data-from='wiki'], [data-from='attached']) img {
+  border-radius: var(--poe2-corner);
+}
+/* A piece stands in a light of its own, which also fills the place of a small one. */
+.doc-figure[data-from='name'] .doc-plate {
+  box-sizing: border-box;
+  min-width: calc(var(--poe2-unit) * 15);
+  min-height: calc(var(--poe2-unit) * 15);
+  padding: var(--poe2-space-4);
+  background: radial-gradient(
+    closest-side,
+    color-mix(in srgb, var(--poe2-leather) 90%, transparent),
+    transparent
+  );
+}
+.doc-figure[data-from='name'] img {
+  filter: var(--poe2-shadow-piece);
+}
+.doc-figure[data-from='painting'] {
+  position: relative;
+  justify-self: stretch;
+  min-height: calc(var(--poe2-unit) * 18);
+}
+.doc-figure > .doc-art {
+  z-index: auto;
+  width: auto;
+  inset: 0;
+  background-size: cover;
+  mask-image: linear-gradient(90deg, transparent, #000 30%, #000 70%, transparent);
+}
+.doc figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0 var(--poe2-space-2);
+  color: var(--poe2-muted);
+  font: var(--poe2-letter-2);
+  text-align: center;
+}
+.doc figcaption small {
+  color: var(--poe2-quiet);
+  font: var(--poe2-letter-1);
+}
+
+/* The opening. */
+.doc-opening {
+  position: relative;
+  display: grid;
+  align-items: center;
+  gap: var(--poe2-space-5);
+  min-height: min(calc(var(--poe2-unit) * 31), 78cqh);
+  padding-block: calc(var(--poe2-space-5) * 1.5);
+}
+.doc-opening > .doc-words {
+  display: grid;
+  justify-items: start;
+  gap: var(--poe2-space-3);
+  min-width: 0;
+}
+/* Beside a picture the AI chose, the painting is only the air around it. */
+.doc-opening:has(> .doc-figure) > .doc-art {
+  opacity: 0.28;
 }
 .doc .doc-about {
   display: flex;
@@ -76,8 +174,8 @@
   color: var(--poe2-quiet);
 }
 .doc h1 {
-  max-width: min(13em, 68cqw);
-  font: var(--poe2-title-4);
+  max-width: min(12em, 62cqw);
+  font: var(--poe2-title-5);
   letter-spacing: var(--poe2-title-tight);
   font-variant-numeric: normal;
   text-wrap: balance;
@@ -89,7 +187,7 @@
 }
 .doc .doc-promise {
   font: var(--poe2-letter-3);
-  max-width: min(34em, 58cqw);
+  max-width: min(34em, 50cqw);
   color: var(--poe2-muted);
   line-height: 1.5;
   text-wrap: pretty;
@@ -116,56 +214,98 @@
   color: var(--poe2-muted);
 }
 
-/* The tabs stay on top while their page scrolls under them. */
-.doc-tabs {
+/* The menu stays on top while the page scrolls under it, and lights where the person is. */
+.doc-menu {
   position: sticky;
-  z-index: 2;
+  z-index: var(--poe2-layer-over);
   top: 0;
   display: flex;
   gap: var(--poe2-space-5);
   align-items: stretch;
-  min-height: 60px;
-  margin-inline: calc(-1 * var(--poe2-gutter));
-  padding-inline: var(--poe2-gutter);
+  min-height: 56px;
   overflow-x: auto;
   scrollbar-width: none;
-  border-block: 1px solid var(--poe2-line);
+  border-bottom: 1px solid var(--poe2-line);
   background: var(--poe2-background);
 }
-.doc-tabs > :is(button, label) {
-  font: var(--poe2-title-1);
+.doc .doc-menu > :is(button, a) {
   position: relative;
   display: flex;
   flex: none;
   align-items: center;
   gap: var(--poe2-space-1);
   padding: 0;
+  border: 0;
+  background: none;
   color: var(--poe2-quiet);
-  font-variant-numeric: normal;
+  font: var(--poe2-letter-2);
+  text-decoration: none;
   white-space: nowrap;
   cursor: pointer;
 }
-.doc-tabs > :is(button, label):hover {
+.doc .doc-menu > :is(button, a):hover {
   color: var(--poe2-text);
 }
-.doc-tabs > [aria-selected='true'] {
-  color: var(--poe2-hot);
-}
-.doc-tabs > [aria-selected='true']::after {
-  content: '';
+.doc-menu > [aria-current]::after {
   position: absolute;
   inset: auto 0 0;
   height: 2px;
   background: var(--poe2-accent);
+  content: '';
 }
-.doc-tabs > :focus-visible {
+.doc .doc-menu > [aria-current] {
+  color: var(--poe2-text);
+}
+.doc-menu > :focus-visible {
   outline: 2px solid var(--poe2-focus);
   outline-offset: -4px;
 }
 
-/* One tab, or a page without them. */
-.doc-panel > .doc-lead:first-child {
-  padding-top: var(--poe2-space-4);
+/* One part: the name large, and air before the next. */
+.doc-part {
+  position: relative;
+  padding-block: calc(var(--poe2-space-5) * 1.75);
+}
+.doc-part,
+.doc-piece {
+  scroll-margin-top: 56px;
+}
+.doc-piece[id] {
+  scroll-margin-top: 84px;
+}
+.doc :is(.doc-part, .doc-piece):focus {
+  outline: none;
+}
+.doc-part:nth-child(odd of .doc-part[id]) {
+  background: linear-gradient(var(--poe2-surface), transparent min(100%, 420px));
+}
+.doc-part-head {
+  display: grid;
+  align-items: center;
+  gap: var(--poe2-space-5);
+}
+.doc-part-head > .doc-words {
+  display: grid;
+  gap: var(--poe2-space-2);
+  min-width: 0;
+}
+.doc-part[data-painted] > .doc-part-head {
+  align-content: end;
+  min-height: calc(var(--poe2-unit) * 14);
+}
+.doc-part-head > .doc-art {
+  bottom: auto;
+  height: calc(var(--poe2-unit) * 26);
+}
+.doc h2 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--poe2-space-1) var(--poe2-space-3);
+  font: var(--poe2-title-3);
+  font-variant-numeric: normal;
+  letter-spacing: var(--poe2-title-tight);
+  text-wrap: balance;
 }
 .doc .doc-lead {
   font: var(--poe2-letter-3);
@@ -174,14 +314,17 @@
 }
 .doc-room {
   display: grid;
-  gap: 40px;
-  padding-top: 36px;
+  gap: var(--poe2-space-5);
 }
+.doc-part-head + .doc-room {
+  padding-top: calc(var(--poe2-space-5) * 1.25);
+}
+
 .doc-main,
 .doc-beside {
   display: grid;
   align-content: start;
-  gap: 48px;
+  gap: calc(var(--poe2-space-5) * 2);
   min-width: 0;
 }
 .doc-piece {
@@ -197,7 +340,7 @@
   font-variant-numeric: normal;
 }
 .doc-piece > h3 + * {
-  margin-top: var(--poe2-space-3);
+  margin-top: var(--poe2-space-4);
 }
 .doc-piece > .doc-lead + :is(ol, ul, table) {
   margin-top: var(--poe2-space-3);
@@ -288,7 +431,7 @@ button.doc-spoiler {
 button.doc-spoiler:hover {
   color: var(--poe2-hot);
 }
-.doc-panel > .doc-spoiler,
+.doc-part > .doc-spoiler,
 .doc-piece > .doc-spoiler {
   font: var(--poe2-letter-2);
   display: inline-flex;
@@ -335,7 +478,7 @@ button.doc-spoiler:hover {
 }
 .doc-piece[data-kind='steps'] li {
   display: grid;
-  grid-template-columns: 44px minmax(0, 1fr);
+  grid-template-columns: 44px minmax(0, 1fr) auto;
   gap: var(--poe2-space-3);
   padding-block: 22px;
   border-top: 1px solid var(--poe2-line);
@@ -377,6 +520,15 @@ button.doc-spoiler:hover {
   color: var(--poe2-quiet);
 }
 
+.doc-piece[data-kind='steps'] li > .doc-picture {
+  align-self: center;
+  width: calc(var(--poe2-unit) * 5);
+  height: calc(var(--poe2-unit) * 5);
+}
+.doc-piece[data-kind='steps'] li > .doc-figure {
+  width: min(34cqw, calc(var(--poe2-unit) * 26));
+}
+
 /* Names with a drawing: what not to forget, items and gems. */
 .doc-piece > ul[data-pictures] > li {
   display: grid;
@@ -393,7 +545,7 @@ button.doc-spoiler:hover {
   height: 46px;
   border: 0;
   border-radius: 50%;
-  background: var(--poe2-raised);
+  background: radial-gradient(closest-side, var(--poe2-leather), transparent);
   color: var(--poe2-italic);
 }
 .doc-picture[data-kind='none'] {
@@ -413,10 +565,12 @@ button.doc-spoiler:hover {
   width: 52%;
   height: 52%;
 }
+.poe2 .doc-beside {
+  background: none;
+}
 .doc-beside > .doc-piece {
-  padding: var(--poe2-space-4);
-  border-radius: var(--poe2-corner);
-  background: var(--poe2-surface);
+  padding-left: var(--poe2-space-4);
+  border-left: 1px solid var(--poe2-line);
 }
 .doc-beside h3 {
   font: var(--poe2-title-1);
@@ -439,8 +593,17 @@ button.doc-spoiler:hover {
   gap: var(--poe2-space-4) var(--poe2-space-5);
 }
 .doc-piece[data-kind='items'] .doc-picture {
-  width: 60px;
-  height: 60px;
+  width: calc(var(--poe2-unit) * 6);
+  height: calc(var(--poe2-unit) * 6);
+}
+/* In the place of the small drawing, a little larger than it. */
+.doc-piece:is([data-kind='items'], [data-kind='aside']) li > .doc-figure {
+  width: calc(var(--poe2-unit) * 9);
+}
+.doc-piece:is([data-kind='items'], [data-kind='aside'], [data-kind='steps']) .doc-plate {
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
 }
 .doc-piece[data-kind='items'] > ul[data-pictures] > li {
   gap: var(--poe2-space-3);
@@ -458,14 +621,16 @@ button.doc-spoiler:hover {
 .doc-piece[data-kind='cards'] > ul {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
-  gap: var(--poe2-space-3);
+  gap: var(--poe2-space-5);
 }
 .doc-piece[data-kind='cards'] li {
   display: flex;
   flex-direction: column;
-  padding: 20px var(--poe2-space-4) var(--poe2-space-4);
-  border-radius: var(--poe2-corner);
-  background: var(--poe2-surface);
+  padding-top: var(--poe2-space-3);
+  border-top: 1px solid var(--poe2-frame);
+}
+.doc-piece[data-kind='cards'] li > .doc-figure {
+  margin-bottom: var(--poe2-space-3);
 }
 .doc-piece[data-kind='cards'] h4 {
   font: var(--poe2-title-1);
@@ -537,6 +702,123 @@ button.doc-spoiler:hover {
   }
 }
 
+/* One idea beside a large picture; the next one turns around. */
+.doc-piece[data-kind='feature'] {
+  display: grid;
+  align-items: center;
+  gap: var(--poe2-space-5);
+}
+.doc-piece[data-kind='feature'] h3 {
+  font: var(--poe2-title-3);
+  letter-spacing: var(--poe2-title-tight);
+}
+.doc-piece[data-kind='feature'] .doc-lead {
+  max-width: 34em;
+}
+.doc-piece[data-kind='feature'] .doc-words > :is(.doc-lead, ul) {
+  margin-top: var(--poe2-space-3);
+}
+.doc-piece[data-kind='feature'] li + li {
+  margin-top: var(--poe2-space-3);
+}
+
+/* A breath: one sentence over a painting, from side to side. */
+.doc-piece[data-kind='band'] {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  align-items: center;
+  gap: var(--poe2-space-5);
+  min-height: calc(var(--poe2-unit) * 17);
+  padding: var(--poe2-space-5);
+}
+.doc-main:only-child > .doc-piece[data-kind='band'] {
+  margin-inline: calc(-1 * var(--doc-edge));
+  padding-inline: var(--doc-edge);
+}
+.doc-piece[data-kind='band'] > .doc-words {
+  max-width: min(36em, 62cqw);
+}
+.doc-piece[data-kind='band'] h3 {
+  font: var(--poe2-title-3);
+  letter-spacing: var(--poe2-title-tight);
+}
+.doc-piece[data-kind='band'] :is(.doc-lead, ul) {
+  margin-top: var(--poe2-space-2);
+}
+.doc-piece[data-kind='band'] > .doc-art[data-art='class'] {
+  background-position: right 12%;
+}
+
+/* Pieces to look at, without a frame around each. */
+.doc-piece[data-kind='gallery'] > ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(calc(var(--poe2-unit) * 17), 100%), 1fr));
+  gap: var(--poe2-space-5);
+}
+.doc-piece[data-kind='gallery'] li {
+  display: grid;
+  align-content: start;
+  gap: var(--poe2-space-2);
+  text-align: center;
+}
+.doc-piece[data-kind='gallery'] li > .doc-figure {
+  min-height: calc(var(--poe2-unit) * 21);
+}
+.doc-piece[data-kind='gallery'] li > .doc-figure img {
+  max-height: calc(var(--poe2-unit) * 17);
+}
+.doc-piece[data-kind='gallery'] h4,
+.doc-piece[data-kind='gallery'] .doc-gain {
+  justify-content: center;
+}
+.doc-piece[data-kind='gallery'] h4 {
+  font: var(--poe2-title-1);
+}
+
+/* What happens when, down one line. */
+.doc-piece[data-kind='timeline'] li {
+  position: relative;
+  display: grid;
+  grid-template-columns: calc(var(--poe2-unit) * 9) minmax(0, 1fr) auto;
+  gap: 0 calc(var(--poe2-space-5) * 1.5);
+  padding-bottom: var(--poe2-space-5);
+}
+.doc-piece[data-kind='timeline'] li > div {
+  grid-column: 2;
+}
+.doc-piece[data-kind='timeline'] .doc-when {
+  color: var(--poe2-text);
+  font: var(--poe2-title-1);
+  text-align: right;
+}
+.doc-piece[data-kind='timeline'] li::before,
+.doc-piece[data-kind='timeline'] li:not(:last-child)::after {
+  position: absolute;
+  left: calc(var(--poe2-unit) * 9 + var(--poe2-space-5) * 0.75);
+  background: var(--poe2-frame);
+  content: '';
+}
+.doc-piece[data-kind='timeline'] li::before {
+  top: 0.45em;
+  width: 11px;
+  height: 11px;
+  border-radius: var(--poe2-round);
+  background: var(--poe2-text);
+  translate: -50% 0;
+}
+.doc-piece[data-kind='timeline'] li:not(:last-child)::after {
+  top: 1.6em;
+  bottom: 0;
+  width: 1px;
+}
+.doc-piece[data-kind='timeline'] h4 {
+  font: var(--poe2-title-1);
+}
+.doc-piece[data-kind='timeline'] li > .doc-figure {
+  width: min(28cqw, calc(var(--poe2-unit) * 20));
+}
+
 /* One beside the other. */
 .doc table {
   font: var(--poe2-letter-2);
@@ -567,6 +849,17 @@ button.doc-spoiler:hover {
 .doc :is(th, td) .doc-unsure {
   margin-left: 10px;
 }
+.doc :is(th, td) > .doc-picture {
+  display: inline-grid;
+  margin-right: var(--poe2-space-2);
+  vertical-align: middle;
+}
+.doc thead th > .doc-picture {
+  display: grid;
+  width: calc(var(--poe2-unit) * 7);
+  height: calc(var(--poe2-unit) * 7);
+  margin-bottom: var(--poe2-space-1);
+}
 .doc-cell + .doc-cell::before {
   content: ' · ';
 }
@@ -591,9 +884,11 @@ button.doc-spoiler:hover {
 
 .doc-sources {
   font: var(--poe2-letter-2);
-  margin-top: 56px;
   padding-top: var(--poe2-space-4);
-  border-top: 1px solid var(--poe2-line);
+}
+.doc .doc-credit {
+  color: var(--poe2-quiet);
+  font: var(--poe2-letter-1);
 }
 .doc-sources h3 {
   font: var(--poe2-title-1);
@@ -638,13 +933,25 @@ button.doc-spoiler:hover {
 
 /* Room for what not to forget beside the steps. */
 @container doc (min-width: 660px) {
+  .doc-opening:has(> .doc-figure),
+  .doc-part-head:has(> .doc-figure),
+  .doc-piece[data-kind='feature']:has(> .doc-figure),
+  .doc-piece[data-kind='band']:has(> .doc-figure) {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  }
+  .doc-piece[data-kind='feature']:nth-of-type(even):has(> .doc-figure) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  }
+  .doc-piece[data-kind='feature']:nth-of-type(even) > .doc-figure {
+    order: -1;
+  }
   .doc-room[data-beside] {
     grid-template-columns: minmax(0, 1fr) clamp(220px, 31cqw, 350px);
     gap: clamp(28px, 5cqw, 64px);
   }
   .doc-beside {
     position: sticky;
-    /* Under the tabs. */
+    /* Under the menu. */
     top: 84px;
     align-self: start;
     max-height: calc(100cqh - 108px);
@@ -654,27 +961,16 @@ button.doc-spoiler:hover {
   }
 }
 @container doc (max-width: 860px) {
-  .doc-opening {
-    min-height: 0;
-    padding: 28px 0 var(--poe2-space-4);
-  }
-  .doc-tabs {
-    min-height: 50px;
+  .doc-menu {
     gap: var(--poe2-space-4);
-  }
-  .doc-room {
-    padding-top: 28px;
   }
   .doc-main {
     gap: 40px;
   }
   .doc-piece[data-kind='steps'] li {
-    grid-template-columns: 34px minmax(0, 1fr);
+    grid-template-columns: 34px minmax(0, 1fr) auto;
     gap: var(--poe2-space-2);
     padding-block: 18px;
-  }
-  .doc-beside > .doc-piece {
-    padding: var(--poe2-space-3);
   }
 }
 @container doc (max-width: 520px) {
@@ -685,9 +981,23 @@ button.doc-spoiler:hover {
   .doc .doc-promise {
     max-width: none;
   }
-  .doc-opening > .class-art {
-    width: 90cqw;
-    opacity: 0.3;
+  .doc-opening {
+    min-height: 0;
+  }
+  .doc-art {
+    opacity: 0.35;
+  }
+  .doc-piece:is([data-kind='steps'], [data-kind='timeline']) li > .doc-figure {
+    grid-column: 1 / -1;
+    justify-self: center;
+    width: auto;
+  }
+  .doc-piece[data-kind='timeline'] li {
+    grid-template-columns: calc(var(--poe2-unit) * 5) minmax(0, 1fr);
+  }
+  .doc-piece[data-kind='timeline'] li::before,
+  .doc-piece[data-kind='timeline'] li::after {
+    left: calc(var(--poe2-unit) * 5 + var(--poe2-space-5) * 0.75);
   }
   .doc-numbers {
     gap: var(--poe2-space-1) var(--poe2-space-4);

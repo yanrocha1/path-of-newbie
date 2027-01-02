@@ -14,10 +14,7 @@
     /* The map goes on behind the top of the app, and this does not. */
     inset: calc(var(--over-top, 0px) + 14px) 12px 64px;
     display: flex;
-    flex-wrap: wrap;
-    gap: var(--poe2-space-2);
     align-items: start;
-    align-content: start;
     justify-content: center;
     pointer-events: none;
   }
@@ -47,7 +44,7 @@
     gap: var(--poe2-space-2);
     max-width: calc(var(--poe2-unit) * 56);
   }
-  .point-clicked .point-choice > :last-child {
+  .point-clicked .point-choice > :is(:last-child, .socket-news) {
     display: flex;
     flex-wrap: wrap;
     gap: var(--poe2-space-2) var(--poe2-space-3);

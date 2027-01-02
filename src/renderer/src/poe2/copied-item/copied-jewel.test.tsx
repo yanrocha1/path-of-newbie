@@ -197,3 +197,15 @@ it('sends them to the tree when two have the same name, which says nothing of wh
   expect(button('Tirar Twin')).toBeNull()
   expect(button('Cancelar')).not.toBeNull()
 })
+
+it('still gives the way back of the jewel before while it asks about the next one', () => {
+  const act = vi.fn()
+  const asks = { why: 'which-socket', among: [2] } as const
+  const news = { is: 'placed', name: 'First' } as const
+  const jewels = readJewels({ sockets: [1, 2], mine: [], choosing: 'Second', asks, news })
+  render(<SocketNews jewels={jewels} act={act} texts={texts} />)
+  expect(said()).toContain(texts.t('jewelPlaced', { name: 'First' }))
+  expect(said()).toContain(texts.t('jewelChoose', { name: 'Second' }))
+  fireEvent.click(button(texts.t('undo'))!)
+  expect(act).toHaveBeenCalledWith({ name: 'playing-unwear' })
+})

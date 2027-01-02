@@ -136,6 +136,23 @@ export const ptLive = {
   matchWhere:
     'Abra o painel do personagem no jogo, tecla C, e mude aqui só o que estiver diferente. Nas resistências, use o número entre parênteses.',
   matchKeep: 'Igualar',
+  matchEmpty: 'Campo vazio fica fora da conta.',
+  matchWriteOne: 'Escreva pelo menos um número.',
+  matchWholeOnly: 'O jogo só mostra números inteiros.',
+  matchOnlyNumber: 'Escreva só o número.',
+  matchMoved:
+    'Seus números mudaram no app. Os que você não mexeu já são os novos: confira de novo e aperte Igualar.',
+  matchCapped: 'No jogo, use o número entre parênteses: {what}.',
+  matchWhich: 'Mais de uma combinação dá esses números. Qual é a sua?',
+  matchMarked: 'Para ficar igual ao jogo, algo que você marcou teria de mudar. O que está certo?',
+  matchLeave: 'Deixar como eu marquei',
+  matchNone: 'Nenhum a mais',
+  matchTook: 'Peguei {what} ({when})',
+  matchDidNotTake: 'Não peguei {what} ({when})',
+  matchChose: 'Escolhi {what} ({when})',
+  matchDidNotChoose: 'Não escolhi {what} ({when})',
+  matchInAct: 'ato {n}',
+  matchAfter: 'depois da campanha',
   matchUnfit:
     'Ainda diferente do jogo: {what}. Nenhum bônus da campanha explica: deve ser uma peça, uma joia ou um efeito que o app não conhece.',
   liveCountsSome:

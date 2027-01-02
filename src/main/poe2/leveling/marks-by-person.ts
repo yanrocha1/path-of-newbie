@@ -1,6 +1,13 @@
-import { CAMPAIGN, marksIn, NO_MARKS, type LevelingMarks } from '../../../shared/poe2/leveling'
+import {
+  CAMPAIGN,
+  marksIn,
+  NO_MARKS,
+  unwrittenIn,
+  type LevelingMarks
+} from '../../../shared/poe2/leveling'
 import { bonusStep } from '../../../shared/poe2/leveling/leveling-saved'
-import { buildOf, type LiveOption, type LiveState } from '../../../shared/poe2/live'
+import type { ToldOfPerson } from '../../../shared/poe2/leveling/person-rewards'
+import { buildOf, type LiveOption } from '../../../shared/poe2/live'
 import type { Poe2KeptBuild } from '../../../shared/poe2/build'
 import { pileOf } from '../live/piece-piles'
 import type { Played } from '../live/played'
@@ -19,6 +26,8 @@ type Told = {
   readonly rival?: Rival | null
   readonly level: number | null
   readonly absent?: ReadonlySet<string> | readonly string[]
+  /** Those of whom the whole log has no name: most logs never write one, so it proves nothing by itself. */
+  readonly unwritten?: ReadonlySet<string> | readonly string[]
 }
 
 const LOOSE = ''
@@ -65,12 +74,13 @@ export function rivalOf(
 }
 
 export const toldBy = (
-  { campaign, character }: Pick<LiveState, 'campaign' | 'character'>,
+  { campaign, character }: ToldOfPerson,
   rival: Rival | null = null
 ): Told => ({
   rival,
   level: character?.level ?? null,
-  absent: campaign?.absent ?? []
+  absent: campaign?.absent ?? [],
+  unwritten: unwrittenIn(campaign)
 })
 
 const byPerson = ({ whose, others, ...top }: MarksFile): Record<string, LevelingMarks> => ({
@@ -82,13 +92,13 @@ const isBehind = ({ level, rival }: Told): boolean =>
   level !== null && !!rival && rival.level > level
 
 /** Whether marks with no name may be of this one: not while the build has a character further on, nor
- *  with a bonus of levels ahead that the game says they never took. */
+ *  with a bonus of levels ahead that the game never told of. */
 function mayBeOf(marks: LevelingMarks, told: Told): boolean {
-  const { level, absent } = told
+  const { level, absent = [], unwritten = [] } = told
   if (isBehind(told)) {
     return false
   }
-  const lacks = new Set(absent)
+  const lacks = new Set([...absent, ...unwritten])
   return !CAMPAIGN.rewards.some(
     (one) =>
       marks.steps[bonusStep(one.id)] === true &&

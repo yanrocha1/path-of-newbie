@@ -1,5 +1,5 @@
 import type { WeaponSet } from '../live/said-rooms'
-import type { MatchAnswer, SaidGame } from './match-game'
+import type { MatchAnswer, MatchRequest } from './match-game'
 import type { LevelingPlan, LevelingText } from './leveling-types'
 
 export const POE2_LEVELING_CHANNELS = {
@@ -44,8 +44,9 @@ export type Poe2LevelingApi = {
    *  the one answer an older version had for every character, and it goes over nothing. */
   sayCampaign: (answer: Exclude<SaidCampaign, null>, whose: string | null) => Promise<boolean>
   /** The numbers the game shows of the character they play (`OwnPieces.character`), with these weapons:
-   *  the bonuses of the campaign that explain them are marked. False when nothing was kept. */
-  matchGame: (said: SaidGame, of: string, weaponSet: WeaponSet) => Promise<MatchAnswer>
+   *  the bonuses of the campaign that explain them are marked, in every build of theirs. False when
+   *  nothing was kept. */
+  matchGame: (request: MatchRequest, of: string, weaponSet: WeaponSet) => Promise<MatchAnswer>
   /** Another build, path, level or act, a mark, or what the AI wrote: ask again with `get`. */
   onChanged: (callback: () => void) => () => void
 }

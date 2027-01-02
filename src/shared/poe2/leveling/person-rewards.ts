@@ -4,7 +4,7 @@ import type { LiveState } from '../live'
 import { ENDGAME_LEVEL } from './act-levels'
 import { bonusesKnown } from './bonuses-known'
 import { CAMPAIGN, type CampaignReward } from './campaign-table'
-import { bonusStep, NO_MARKS, type LevelingMarks } from './leveling-saved'
+import { bonusStep, NO_MARKS, saidNotAll, type LevelingMarks } from './leveling-saved'
 import { ENDGAME_ACT } from './leveling-types'
 import { NOBODY, whereOf } from './person-now'
 
@@ -68,6 +68,11 @@ function mayGive({ id, gives, options }: CampaignReward): RewardsLeft {
   return { spirit, fire, cold, lightning, charms, mana: manaPercent, ...chosen }
 }
 
+/** What the game told of who is asked about. */
+export type ToldOfPerson = Pick<LiveState, 'campaign'> & {
+  readonly character: Pick<NonNullable<LiveState['character']>, 'level'> | null
+}
+
 /** What the bonuses they have give of each attribute. */
 export const attributesOfRewards = (has: readonly TakenReward[]): Poe2Attributes => {
   const gives = has.flatMap(
@@ -83,9 +88,10 @@ const SEEN = ['fire', 'cold', 'lightning', 'spirit'] as const satisfies readonly
 
 /** The bonuses of the campaign as the app knows them of this person: what they marked, and then what
  *  the game wrote. Those that are the same for everybody count once their act is behind, which the game
- *  tells. One with a choice nobody told is not known. */
+ *  tells, unless they answered that they did not take them all. One with a choice nobody told is not
+ *  known. */
 export function personRewards(
-  { campaign, character }: Pick<LiveState, 'campaign' | 'character'>,
+  { campaign, character }: ToldOfPerson,
   marks: LevelingMarks | null
 ): PersonRewards {
   const said = marks ?? NO_MARKS
@@ -100,9 +106,17 @@ export function personRewards(
   const { told, absent } = bonusesKnown(said, person)
   const { now, nowFrom } = whereOf(person, null)
   const isBehind = ({ act, options }: CampaignReward): boolean =>
-    nowFrom === 'game' && options.length === 0 && act !== ENDGAME_ACT && act < now
-  /** They read these in the game: nothing more is missing in them. */
+    nowFrom === 'game' &&
+    options.length === 0 &&
+    act !== ENDGAME_ACT &&
+    act < now &&
+    !saidNotAll(said)
+  /** They read these in the game: nothing more was missing in them. Since then, only what comes after
+   *  the campaign may have come. */
   const matched = new Set<string>(said.matched)
+  const isSince = (person.level ?? 0) > (said.matchedAt?.level ?? Infinity)
+  const isRead = ({ act }: CampaignReward, number: string): boolean =>
+    matched.has(number) && !(isSince && act === ENDGAME_ACT)
   let isAssumed = false
   const has: TakenReward[] = []
   const left: Partial<Record<RewardedNumber, number>> = {}
@@ -124,7 +138,7 @@ export function personRewards(
       continue
     }
     const gives = Object.entries(most).filter(
-      ([number, amount]) => amount > 0 && !matched.has(number)
+      ([number, amount]) => amount > 0 && !isRead(one, number)
     )
     for (const [number, amount] of gives as [RewardedNumber, number][]) {
       left[number] = (left[number] ?? 0) + amount

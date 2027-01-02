@@ -12,6 +12,7 @@ export const NO_OPENING: Opening = {
   className: '',
   gameVersion: null,
   numbers: [],
+  picture: null,
   unsure: false
 }
 
@@ -63,6 +64,9 @@ export function readOpeningLine(
       break
     case 'version':
       opening.gameVersion = /\d[\w.]{0,15}/.exec(value)?.[0].replace(/\.$/, '') ?? null
+      break
+    case 'picture':
+      opening.picture = reader.picture(value, opening.picture)
       break
     case 'numbers':
       opening.numbers = readNumbers(value)

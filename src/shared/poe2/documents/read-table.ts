@@ -23,6 +23,8 @@ export function readTableLine(reader: LineReader, piece: OpenTable, text: string
   const item = ITEM.exec(text)?.[1]
   if (said?.field === 'columns') {
     piece.columns = cellsOf(said.value).map((cell) => reader.words(cell, 60))
+  } else if (said?.field === 'picture') {
+    piece.picture = reader.picture(said.value, piece.picture)
   } else if (said?.field === 'spoiler' || said?.field === 'unsure') {
     const marked = piece.rows.at(-1) ?? piece
     marked[said.field] = !saysNo(said.value)

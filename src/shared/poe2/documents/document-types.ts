@@ -10,6 +10,18 @@ export type Span =
 
 export type Words = readonly Span[]
 
+/** A picture the AI asked for, by name. Where it is, and whether there is one, only the app knows. */
+export type Picture = {
+  /** `name`: an item, gem or unique. `wiki`: a file of the PoE2 Wiki. `painting`: one of ours.
+   *  `attached`: one the person handed over in the conversation. */
+  readonly from: 'name' | 'wiki' | 'painting' | 'attached'
+  readonly name: string
+  readonly caption: Words
+  readonly spoiler: boolean
+}
+
+type Pictured = { readonly picture: Picture | null }
+
 export type DocumentTag = { readonly kind: 'bonus' | 'skip'; readonly words: Words }
 
 type Marked = {
@@ -19,20 +31,32 @@ type Marked = {
   readonly spoiler: boolean
 }
 
-export type Entry = Marked & {
-  readonly title: Words
-  readonly note: Words
-  readonly tags: readonly DocumentTag[]
-  readonly text: readonly Words[]
-  readonly where: Words
-  readonly gain: Words
-  readonly hint: Words
-}
+export type Entry = Marked &
+  Pictured & {
+    readonly title: Words
+    readonly note: Words
+    readonly tags: readonly DocumentTag[]
+    readonly text: readonly Words[]
+    readonly where: Words
+    readonly gain: Words
+    readonly hint: Words
+  }
 
-export const LIST_KINDS = ['steps', 'aside', 'items', 'cards', 'flow', 'care'] as const
+export const LIST_KINDS = [
+  'steps',
+  'aside',
+  'items',
+  'cards',
+  'flow',
+  'care',
+  'feature',
+  'band',
+  'gallery',
+  'timeline'
+] as const
 export type ListKind = (typeof LIST_KINDS)[number]
 
-type PieceHead = Marked & { readonly title: Words; readonly lead: readonly Words[] }
+type PieceHead = Marked & Pictured & { readonly title: Words; readonly lead: readonly Words[] }
 
 export type ListPiece = PieceHead & {
   readonly kind: ListKind
@@ -47,12 +71,13 @@ export type ComparePiece = PieceHead & {
 
 export type Piece = ListPiece | ComparePiece
 
-export type DocumentTab = Marked & {
-  readonly id: string
-  readonly name: Words
-  readonly about: readonly Words[]
-  readonly pieces: readonly Piece[]
-}
+export type DocumentTab = Marked &
+  Pictured & {
+    readonly id: string
+    readonly name: Words
+    readonly about: readonly Words[]
+    readonly pieces: readonly Piece[]
+  }
 
 export const SUBJECTS = [
   'campaign',
@@ -69,7 +94,7 @@ export type Subject = (typeof SUBJECTS)[number]
 
 export type Source = { readonly name: Words; readonly url: string | null }
 
-export type PageDocument = {
+export type PageDocument = Pictured & {
   readonly title: Words
   readonly about: Words
   readonly subject: Subject
@@ -95,6 +120,8 @@ export type Problem = {
     | 'unknown-piece'
     | 'empty-piece'
     | 'bad-link'
+    | 'bad-picture'
+    | 'many-parts'
     | 'too-much'
     | 'outside'
   readonly about?: string
@@ -111,12 +138,15 @@ export const DOCUMENT_LIMITS = {
   line: 1_600,
   title: 120,
   tabs: 12,
+  /** More than this in the menu and nobody reads it; they still open. */
+  goodTabs: 7,
   pieces: 24,
   entries: 60,
   paragraphs: 12,
   columns: 5,
   numbers: 4,
   sources: 30,
+  pictures: 40,
   address: 2_000,
   problems: 40
 } as const

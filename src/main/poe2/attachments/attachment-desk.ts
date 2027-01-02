@@ -13,6 +13,7 @@ import {
 } from '../../../shared/poe2/attachments'
 import { plainName } from '../../../shared/poe2/build-tools'
 import { readReceipt } from '../../../shared/poe2/game-files'
+import { isPrintImage } from '../../../shared/poe2/print-image'
 import type { ReadBuild } from '../build/build-files'
 import { FileRefused } from '../game-files/folder-jail'
 import { linesAsData } from '../game-files/file-tools'
@@ -273,6 +274,25 @@ export class AttachmentDesk {
       throw new FileRefused('That file is private.')
     }
     return [readReceipt([one.name]), ...list, ...linesAsData(wrapped(shown), from)].join('\n')
+  }
+
+  /** A picture the person handed over in that conversation, for a page: by its key, its name, or as
+   *  "2", the second of them. */
+  async picture(sessionId: string, written: string): Promise<Uint8Array | null> {
+    const store = await this.options.store()
+    if (!/^\d{1,2}$/.test(written)) {
+      const found = await this.find(sessionId, written).catch(() => null)
+      const bytes = found && (await bytesOf(store, found.one.path))
+      return bytes && isPrintImage(bytes) ? bytes : null
+    }
+    let left = Number(written)
+    for (const { path: at } of this.given.get(sessionId) ?? []) {
+      const bytes = await bytesOf(store, at)
+      if (bytes && isPrintImage(bytes) && (left -= 1) === 0) {
+        return bytes
+      }
+    }
+    return null
   }
 
   /** The build of an attached file, for the build tools; null when `written` is not the name of one. */

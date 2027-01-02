@@ -3,6 +3,7 @@ import path from 'node:path'
 import { isDocumentId, type KeptDocument } from '../../../shared/poe2/documents'
 import { isMissing, readText, whileHeld, writeWhole } from '../saved-data/held-files'
 import { eraseFromCopies } from '../saved-data/erase-from-copies'
+import { picturesIn } from './keep-pictures'
 import { DOCUMENTS_FOLDER } from './documents-folder'
 
 /** One the person took out keeps only its id, so that no answer still on its way brings it back. */
@@ -63,7 +64,8 @@ function shelvedIn(raw: unknown, id: string): Shelved | null {
         madeAt,
         chat: typeof chat === 'string' ? chat : '',
         leaving: one.leaving === true ? true : undefined,
-        before: beforeIn(one.before)
+        before: beforeIn(one.before),
+        pictures: picturesIn(one.pictures)
       }
     : null
 }

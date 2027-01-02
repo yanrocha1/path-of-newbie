@@ -90,7 +90,7 @@ class DocumentReader extends LineReader {
   private beginTab(name: Words, unsure: boolean): void {
     this.place = 'tab'
     const id = `tab-${this.tabs.length + 1}`
-    this.tabs.push({ id, name, about: [], pieces: [], unsure, spoiler: false })
+    this.tabs.push({ id, name, about: [], pieces: [], picture: null, unsure, spoiler: false })
     if (this.tabs.length > MOST.tabs) {
       this.tell('too-much', 'tabs')
     }
@@ -99,7 +99,7 @@ class DocumentReader extends LineReader {
   private beginOf(kind: Piece['kind'], title: Words, unsure: boolean): OpenPiece {
     this.place = 'piece'
     const into = this.tabs.at(-1)?.pieces ?? this.pieces
-    const common = { title, unsure, spoiler: false, lead: [] }
+    const common = { title, unsure, spoiler: false, lead: [], picture: null }
     const piece: OpenPiece =
       kind === 'compare'
         ? { ...common, kind, columns: [], rows: [] }
@@ -122,6 +122,8 @@ class DocumentReader extends LineReader {
     const said = readField(text)
     if (said?.field === 'spoiler' || said?.field === 'unsure') {
       tab[said.field] = !saysNo(said.value)
+    } else if (said?.field === 'picture') {
+      tab.picture = this.picture(said.value, tab.picture)
     } else if (said?.field === 'title' && tab.name.length === 0) {
       tab.name = this.words(said.value, MOST.title)
     } else {
@@ -160,10 +162,14 @@ class DocumentReader extends LineReader {
       } else {
         const { isFull: _isFull, ...list } = piece
         const entries = list.entries.filter(
-          ({ title, text, where, gain, hint }) =>
-            text.length > 0 || [title, where, gain, hint].some((words) => words.length > 0)
+          ({ title, text, where, gain, hint, picture }) =>
+            text.length > 0 ||
+            picture !== null ||
+            [title, where, gain, hint].some((words) => words.length > 0)
         )
-        if (entries.length > 0 || list.lead.length > 0) {
+        const isTold = list.kind === 'feature' || list.kind === 'band'
+        const hasOwn = list.picture !== null || (isTold && list.title.length > 0)
+        if (entries.length > 0 || list.lead.length > 0 || hasOwn) {
           return [{ ...list, entries }]
         }
       }
@@ -188,6 +194,9 @@ class DocumentReader extends LineReader {
       }
       if (opening.gameVersion === null) {
         this.tell('no-version')
+      }
+      if (tabs.length > MOST.goodTabs) {
+        this.tell('many-parts')
       }
       if (sources.length === 0) {
         this.tell('no-source')

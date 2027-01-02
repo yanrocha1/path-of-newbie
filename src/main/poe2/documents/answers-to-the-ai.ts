@@ -23,6 +23,7 @@ import {
   titlesOf,
   titleWords
 } from './document-titles'
+import { keepPictures, picturesOf, type AttachedPicture } from './keep-pictures'
 import { isGone, type ShelfDocument, type Shelved } from './documents-shelf'
 import { HOW_TO_WRITE, spoilersTold } from './how-to-write'
 import { looksCut, type Asked } from './read-asked'
@@ -44,6 +45,9 @@ const PROBLEM: Readonly<Record<Problem['what'], string>> = {
   'unknown-piece': 'no such piece, shown as plain cards',
   'empty-piece': 'a piece with nothing in it was left out',
   'bad-link': 'not a web address, left as text',
+  'bad-picture':
+    'not a picture the app has, left out: a game name, wiki File.png, pintura or anexo',
+  'many-parts': `over ${DOCUMENT_LIMITS.goodTabs} parts is too long a menu: join some`,
   'too-much': 'over the limit, the rest was left out',
   outside: 'outside of any piece, left out'
 }
@@ -60,8 +64,9 @@ export function answersToTheAi(of: {
   readonly told: (one: ShelfDocument) => void
   readonly left: (id: string) => void
   readonly now: () => Date
+  readonly picture: AttachedPicture
 }) {
-  const { put, told, left, now } = of
+  const { put, told, left, now, picture } = of
   let stamps = 0
 
   async function list(all: Map<string, Shelved>): Promise<FileAnswer> {
@@ -114,7 +119,8 @@ export function answersToTheAi(of: {
       return no(place.refused)
     }
     const { into } = place
-    const text = into ? joinDocument(into.text, part) : part
+    const own = await keepPictures(part, into?.pictures ?? {}, (written) => picture(chat, written))
+    const text = into ? joinDocument(into.text, own.text) : own.text
     if (text.length > DOCUMENT_LIMITS.text) {
       return no(
         `NOT KEPT: a page has at most ${DOCUMENT_LIMITS.text} letters and this one would have ${text.length}. Say it with less, or make another page for the rest.`
@@ -132,14 +138,17 @@ export function answersToTheAi(of: {
     const stamp = `${now().getTime().toString(36)}${stamps.toString(36)}`
     // The parts of one request go back together.
     const goesOn = into !== null && answer.wrote.has(into.id) ? into.before : undefined
+    const textBefore = goesOn ? goesOn.text : (into?.text ?? null)
+    const pictures = picturesOf(own.pictures, [text, textBefore])
     const one: ShelfDocument = {
       ...into,
       before: {
-        text: goesOn ? goesOn.text : (into?.text ?? null),
+        text: textBefore,
         stamps: [...(goesOn?.stamps ?? []), stamp]
       },
       id: into?.id ?? newId(all),
       text,
+      pictures: Object.keys(pictures).length > 0 ? pictures : undefined,
       state: isComing ? 'making' : 'ready',
       madeAt: now().toISOString(),
       chat
@@ -160,6 +169,9 @@ export function answersToTheAi(of: {
     const inPart = isComing ? readDocument(`${part}\n`, true).problems : problems
     const wrong = [
       ...problemsSaid(inPart),
+      ...(own.missing.length > 0
+        ? [`- no such attached picture, left out: ${own.missing.slice(0, 5).join(', ')}`]
+        : []),
       ...(closed
         ? [
             `- ${closed} takes no AI reading it: keep it in [fontes] only if the player gave you its text`

@@ -45,6 +45,11 @@ export const attachedPhase = async (
   written: string
 ): Promise<AttachedPhase | null> => desk?.phase(sessionId, written) ?? null
 
+export const attachedPicture = async (
+  sessionId: string,
+  written: string
+): Promise<Uint8Array | null> => desk?.picture(sessionId, written) ?? null
+
 export const attachedPhases = async (sessionId: string): Promise<readonly AttachedPhase[]> =>
   desk?.phases(sessionId) ?? []
 

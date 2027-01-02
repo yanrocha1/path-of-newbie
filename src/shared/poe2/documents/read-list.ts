@@ -47,6 +47,7 @@ function readEntry(reader: LineReader, written: string): OpenEntry {
     where: [],
     gain: [],
     hint: [],
+    picture: null,
     unsure,
     spoiler: false
   }
@@ -58,6 +59,10 @@ function tagOf(reader: LineReader, kind: DocumentTag['kind'], value: string): Do
 }
 
 function readEntryField(reader: LineReader, entry: OpenEntry, said: Said): void {
+  if (said.field === 'picture') {
+    entry.picture = reader.picture(said.value, entry.picture)
+    return
+  }
   const { text, unsure } = readUnsure(said.value)
   const value = reader.continued(text)
   entry.unsure ||= unsure
@@ -111,6 +116,8 @@ export function readListLine(reader: LineReader, piece: OpenList, text: string):
   if (said?.field === 'spoiler' || said?.field === 'unsure') {
     const marked = last ?? piece
     marked[said.field] = !saysNo(said.value)
+  } else if (said?.field === 'picture' && !last) {
+    piece.picture = reader.picture(said.value, piece.picture)
   } else if (said && last) {
     readEntryField(reader, last, said)
   } else {

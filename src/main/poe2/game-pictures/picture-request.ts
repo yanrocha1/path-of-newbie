@@ -1,6 +1,6 @@
 import { POE2_APP_IDENTITY } from '../../../shared/poe2/app-identity'
 import { isOnWiki, PICTURE_ORIGIN } from './picture-address'
-import { MOST_PICTURE_BYTES, pictureType } from './picture-bytes'
+import { MOST_PHOTO_BYTES, MOST_PICTURE_BYTES, pictureType } from './picture-bytes'
 
 const LONGEST_WAIT_MS = 20_000
 /** The site refuses, or asks for less. */
@@ -39,9 +39,11 @@ export async function requestPicture(
   send: (url: string, init: RequestInit) => Promise<Response>,
   stopped: AbortSignal
 ): Promise<PictureAnswer> {
-  if (new URL(address).origin !== PICTURE_ORIGIN && !isOnWiki(address)) {
+  const isPhoto = isOnWiki(address)
+  if (new URL(address).origin !== PICTURE_ORIGIN && !isPhoto) {
     return NOTHING
   }
+  const most = isPhoto ? MOST_PHOTO_BYTES : MOST_PICTURE_BYTES
   try {
     const response = await send(address, {
       method: 'GET',
@@ -52,18 +54,18 @@ export async function requestPicture(
       signal: AbortSignal.any([stopped, AbortSignal.timeout(LONGEST_WAIT_MS)]),
       headers: {
         'User-Agent': `${POE2_APP_IDENTITY.executableName}/1.0 (game pictures)`,
-        Accept: 'image/webp,image/png',
+        Accept: isPhoto ? 'image/webp,image/png,image/jpeg' : 'image/webp,image/png',
         // Otherwise it would be the person's.
         'Accept-Language': 'en'
       }
     })
-    const isTooBig = Number(response.headers.get('content-length')) > MOST_PICTURE_BYTES
+    const isTooBig = Number(response.headers.get('content-length')) > most
     if (response.status !== 200 || isTooBig) {
       await response.body?.cancel().catch(() => {})
       return STOP.has(response.status) ? { is: 'stop' } : NOTHING
     }
-    const bytes = await readUpTo(response, MOST_PICTURE_BYTES)
-    return bytes && pictureType(bytes) ? { is: 'picture', bytes } : NOTHING
+    const bytes = await readUpTo(response, most)
+    return bytes && pictureType(bytes, isPhoto) ? { is: 'picture', bytes } : NOTHING
   } catch {
     return { is: 'away' }
   }

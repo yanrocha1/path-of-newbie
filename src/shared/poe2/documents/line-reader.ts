@@ -1,5 +1,6 @@
 import { fieldNamed, type Field } from './document-names'
-import { DOCUMENT_LIMITS as MOST, type Problem, type Words } from './document-types'
+import { readPicture } from './document-picture'
+import { DOCUMENT_LIMITS as MOST, type Picture, type Problem, type Words } from './document-types'
 import { cutTo, leavesSpoilerOpen, readWords, visible } from './document-words'
 
 type Mutable<Of> = { -readonly [Key in keyof Of]: Of[Key] }
@@ -30,6 +31,7 @@ export class LineReader {
   readonly problems: Problem[] = []
   line = 0
   private hidden = false
+  private pictures = 0
 
   tell(what: Problem['what'], about?: string): void {
     if (this.problems.length < MOST.problems) {
@@ -43,6 +45,20 @@ export class LineReader {
 
   words(text: string, most: number = MOST.line): Words {
     return readWords(cutTo(text, most), (written) => this.tell('bad-link', written))
+  }
+
+  /** One that is no picture of ours leaves the one that was there. */
+  picture(value: string, before: Picture | null): Picture | null {
+    // The sign of a spoiler left open hides the picture too.
+    const isHidden = this.hidden
+    this.continued(value)
+    const picture = this.pictures < MOST.pictures ? readPicture(value) : null
+    if (!picture) {
+      this.tell('bad-picture', value)
+      return before
+    }
+    this.pictures += 1
+    return isHidden ? { ...picture, spoiler: true } : picture
   }
 
   beginPiece(): void {

@@ -1,3 +1,5 @@
+import { createHash } from 'node:crypto'
+
 export const PICTURE_ORIGIN = 'https://web.poecdn.com'
 /** For what the game's own site has not: the PoE2 Wiki, and there only its folder of pictures. */
 export const WIKI_PICTURES = 'https://www.poe2wiki.net/images/'
@@ -53,8 +55,31 @@ export function packAddress(address: string): string | null {
   }
 }
 
+/** As the wiki writes a name: no slash, no dot but the one of the ending, no sign of an address. */
+const WIKI_FILE = /^([A-Z0-9][A-Za-z0-9_'(),-]{0,110})\.(png|jpe?g|webp)$/
+
+/** The address of a file a guide asks for by name. The folders come from the name itself, as the wiki
+ *  makes them, so nobody has to say an address. Null for anything that is not one name. */
+export function wikiAddress(file: string): string | null {
+  const [, name, ending] = WIKI_FILE.exec(file) ?? []
+  if (!name) {
+    return null
+  }
+  const sum = createHash('md5').update(file).digest('hex')
+  const written = name.replace(
+    /[',()]/g,
+    (sign) => `%${sign.charCodeAt(0).toString(16).toUpperCase()}`
+  )
+  return `${WIKI_PICTURES}${sum[0]}/${sum.slice(0, 2)}/${written}.${ending}`
+}
+
+function isWikiFile(address: string): boolean {
+  const file = address.slice(address.lastIndexOf('/') + 1)
+  return wikiAddress(file.replace(/%(?:27|2C|28|29)/g, decodeURIComponent)) === address
+}
+
 export const isOnWiki = (address: string): boolean =>
-  address.startsWith(WIKI_PICTURES) && packAddress(address) !== null
+  address.startsWith(WIKI_PICTURES) && (packAddress(address) !== null || isWikiFile(address))
 
 /** The wiki has only the drawing of the skill for some gems: a square, and not the stone. */
 export const isSkillDrawing = (address: string): boolean => address.endsWith('_skill_icon.png')

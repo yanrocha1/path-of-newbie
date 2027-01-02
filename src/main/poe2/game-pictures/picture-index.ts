@@ -1,7 +1,7 @@
 import type { PictureKey, PictureKind } from '../../../shared/poe2/game-pictures'
-import { pictureAddress } from './picture-address'
+import { pictureAddress, wikiAddress } from './picture-address'
 
-type Listed = Record<PictureKind | 'uniqueBase', Readonly<Record<string, string>>>
+type Listed = Record<Exclude<PictureKind, 'wiki'> | 'uniqueBase', Readonly<Record<string, string>>>
 
 // Without types to check: it is big and written by config/scripts/poe2/generate-game-pictures.mjs.
 const DATA = import.meta.glob<{ default: unknown }>('./data/pictures.json')
@@ -21,8 +21,12 @@ async function readListed(): Promise<Listed> {
 
 export async function addressOf(key: PictureKey): Promise<string | null> {
   const at = key.indexOf(':')
-  const names = (await readListed())[key.slice(0, at) as PictureKind]
   const name = key.slice(at + 1)
+  const kind = key.slice(0, at) as PictureKind
+  if (kind === 'wiki') {
+    return wikiAddress(name)
+  }
+  const names = (await readListed())[kind]
   return Object.hasOwn(names, name) ? pictureAddress(names[name]!) : null
 }
 

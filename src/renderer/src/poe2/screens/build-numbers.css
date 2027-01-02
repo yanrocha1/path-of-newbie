@@ -226,6 +226,7 @@
 }
 .poe2 .match-ask .po-button {
   height: auto;
+  padding-block: var(--poe2-space-2);
   white-space: normal;
   text-align: start;
 }

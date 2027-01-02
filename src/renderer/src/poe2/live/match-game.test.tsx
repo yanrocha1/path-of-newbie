@@ -114,7 +114,7 @@ it('says which number is of something else, and which was typed with its cap', a
   matchGame.mockResolvedValue({ ...SAME, unfit: ['energyShield'], capped: ['fire'] })
   await opened()
   await press(t('matchKeep'))
-  expect(alerts()).toContain(t('matchUnfit', { what: t('shield') }))
+  expect(alerts()).toContain(t('matchUnfit', { what: t('shieldShort') }))
   expect(alerts()).toContain('No jogo, use o número entre parênteses: Fogo')
 })
 

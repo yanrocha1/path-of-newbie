@@ -179,7 +179,7 @@ export function matchAdded(
 export function waysToMeasure(known: PersonRewards, act: LevelingActId): readonly FoundBonuses[] {
   const open = MANAS.filter((id) => rewardOf(id).act <= act || hasOf(known, id))
   const now = open.filter((id) => hasOf(known, id)).length
-  const defence =
+  const defence: FoundBonuses =
     rewardOf(DEFENCE).act <= act
       ? { [DEFENCE]: gaveOf(known, DEFENCE, 'one-defence') ? false : 'one-defence' }
       : {}

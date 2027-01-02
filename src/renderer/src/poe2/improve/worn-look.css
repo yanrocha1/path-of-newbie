@@ -148,7 +148,6 @@
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: var(--poe2-space-1);
   min-width: 0;
 }
 .poe2 .wn-cell {
@@ -157,7 +156,7 @@
   align-items: center;
   gap: 0 var(--poe2-space-2);
   min-width: 0;
-  padding: var(--poe2-space-0) var(--poe2-space-1) var(--poe2-space-0) 0;
+  padding: var(--poe2-space-1) var(--poe2-space-1) var(--poe2-space-1) 0;
   border: 0;
   border-radius: var(--poe2-corner);
   background: none;
@@ -350,6 +349,9 @@
   letter-spacing: var(--poe2-title-tight);
   text-wrap: balance;
 }
+.poe2 .wn-beside header > .wn-acts {
+  margin-top: var(--poe2-space-3);
+}
 .poe2 .wn-one {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
@@ -367,7 +369,7 @@
 }
 .poe2 .wn-today li {
   display: grid;
-  padding-block: var(--poe2-space-0);
+  padding-block: var(--poe2-space-1);
   border-top: 1px solid var(--poe2-line);
 }
 .poe2 .wn-today li > small {
@@ -386,7 +388,7 @@
   font-variant-numeric: tabular-nums;
 }
 .poe2 .wn-seek :is(th, td) {
-  padding: var(--poe2-space-0) 0;
+  padding: var(--poe2-space-1) 0;
   font-weight: 400;
   text-align: right;
   vertical-align: baseline;
@@ -436,40 +438,50 @@
 
 /* The low window: the whole equipment still fits in it, and the whole reason is beside it. */
 @media (max-height: 700px) {
+  .poe2 .wn-head {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+  }
   .poe2 .wn-head h1 {
     font: var(--poe2-title-3);
   }
+  .poe2 .wn-head > p {
+    grid-area: 1 / 2;
+    max-height: 2lh;
+  }
+  .poe2 .wn-tools {
+    grid-area: 1 / 3;
+  }
   .poe2 .wn-board {
-    padding: var(--poe2-space-1);
+    padding-block: 0 var(--poe2-space-1);
   }
   .poe2 .wn-places {
-    gap: var(--poe2-space-1);
+    gap: 0;
   }
   .poe2 .wn-apart {
     padding-top: var(--poe2-space-1);
   }
-  .poe2 .wn-body > div {
-    gap: 0;
-  }
-  .poe2 .wn-cell {
-    padding-block: 0;
-  }
   .poe2 .wn-body .wn-cell[data-place^='Weapon'] .wn-picture {
     --high: 3;
   }
-  /* Its button is in view without a turn of the wheel. */
-  .poe2 .wn-beside .wn-acts:has(> [data-kind='main']) {
-    position: sticky;
-    bottom: 0;
-    margin-bottom: calc(-1 * var(--poe2-space-3));
-    padding-block: var(--poe2-space-1);
-    background: var(--poe2-leather-edge);
+  .poe2 .wn-body .wn-cell[data-place='Weapon 2'] .wn-picture,
+  .poe2 .wn-cell[data-empty][data-place='Weapon 2'] .wn-picture {
+    --high: 2;
+  }
+  .poe2 .wn-cell[data-empty][data-place='Weapon 2'] .wn-picture > svg {
+    height: 74%;
+  }
+  .poe2 .wn-group .wn-picture {
+    height: calc(var(--square) * 0.8);
   }
   .poe2 .wn-path {
-    min-height: calc(3 * 1.45 * 12px + 2 * var(--poe2-space-0));
+    min-height: calc(3 * 1.45 * 12px + 2 * var(--poe2-space-1));
   }
   .poe2 .wn-path button {
-    padding-block: var(--poe2-space-0);
+    padding-block: var(--poe2-space-1);
+  }
+  .poe2 .wn-path [data-next] button {
+    padding-block: var(--poe2-space-2);
   }
 }
 

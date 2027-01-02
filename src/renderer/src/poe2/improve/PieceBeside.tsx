@@ -180,8 +180,6 @@ export function PieceBeside(props: {
           </div>
         </div>
       ) : null}
-      {cell && cell.item.name !== null ? <Today cell={cell} known={known} /> : null}
-      <ToSeek cell={cell} wishes={wishes} known={known} />
       {cell?.verdict === 'unseen' && isOwnSlot(cell.slot) ? <IsBare slot={cell.slot} /> : null}
       {search ? (
         <div className="wn-acts">
@@ -197,6 +195,8 @@ export function PieceBeside(props: {
           </Button>
         </div>
       ) : null}
+      {cell && cell.item.name !== null ? <Today cell={cell} known={known} /> : null}
+      <ToSeek cell={cell} wishes={wishes} known={known} />
     </>
   )
 }

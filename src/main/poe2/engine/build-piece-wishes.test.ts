@@ -73,7 +73,45 @@ describe.runIf(process.platform === 'win32')('what to look for in one piece', ()
       { is: 'number', what: ['shield'], by: 79, short: null }
     ])
     expect(await wishes('Body Armour')).toEqual({ status: 'unique', wishes: [] })
-    expect(await wishes('Helmet')).toEqual({ status: 'costs', wishes: [] })
+    const helmet = await wishes('Helmet')
+    expect(helmet).toMatchObject({ status: 'costs', wishes: [], free: 0 })
+    // Each line by what is lost without it, and the one a skill asks for is never of no use.
+    expect(helmet.lines).toMatchObject([
+      { line: '+88 to maximum Energy Shield', is: 'holds', gives: { what: ['shield'], by: 307 } },
+      { line: '+33% to Lightning Resistance', is: 'holds', gives: { by: 33 } },
+      { line: '+38% to Fire Resistance', is: 'holds', gives: { by: 35 } },
+      { line: '+31 to Intelligence', is: 'holds', asked: 'int' }
+    ])
+  }, 60_000)
+
+  it('measures a jewel in its socket, and what one would give in an empty one', async () => {
+    const withSocket = HIGH_LICH.replace(/nodes="/, 'nodes="28544,55180,3443,14548,10320,')
+    await controller.loadBuild(withSocket)
+    const empty = await wishes('Jewel 28544')
+    expect(empty).toMatchObject({ status: 'wishes', lines: [], free: 4 })
+    expect(empty.wishes[0]!.both).toBeDefined()
+    expect((await wishes('Jewel 25970')).status).toBe('not-measured')
+
+    const jewel = `Rarity: RARE
+Rune Shard
+Sapphire
+Implicits: 0
+14% increased Chaos Damage
+9% increased maximum Energy Shield`
+    await controller.loadBuild(
+      withSocket
+        .replace('<ItemSet id="1">', `<Item id="90">${jewel}</Item><ItemSet id="1">`)
+        .replace(
+          /(<Spec [^>]*)\/>/,
+          '$1><Sockets><Socket nodeId="28544" itemId="90"/></Sockets></Spec>'
+        )
+    )
+    const worn = await wishes('Jewel 28544')
+    expect(worn.free).toBe(2)
+    expect(worn.lines).toMatchObject([
+      { line: '14% increased Chaos Damage', is: 'holds', gives: { is: 'share', what: 'damage' } },
+      { line: '9% increased maximum Energy Shield', is: 'weak' }
+    ])
   }, 60_000)
 
   it('goes by the level of the person when the build is ahead of it', async () => {

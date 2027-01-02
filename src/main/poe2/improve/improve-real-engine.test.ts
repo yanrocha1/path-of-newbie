@@ -41,7 +41,13 @@ describe.runIf(process.platform === 'win32')('what to improve, with the real eng
     '%s',
     async (_name, xml, knowsDamage) => {
       const { news, state } = await real.improve(xml)
-      const { steps, about } = state
+      const { steps, about, pieces = [] } = state
+      expect(pieces.length).toBeGreaterThan(0)
+      for (const { slot, status, lines, search } of pieces) {
+        expect(slot).not.toMatch(/^(?:Flask|Charm)/)
+        expect(status === 'wishes').toBe(search !== null)
+        expect(status === 'unique' || lines.length > 0 || status !== 'good').toBe(true)
+      }
       expect(steps.length).toBeGreaterThan(0)
       expect(steps.length).toBeLessThanOrEqual(5)
       expect(steps.map(stageOf)).toEqual(steps.map(stageOf).toSorted())

@@ -12,7 +12,7 @@ export type WithoutLine = Poe2MeasuredChange & {
 }
 
 const ASKED = ['spirit', 'str', 'dex', 'int'] as const
-const less = (by: number | null): number | null => (by === null ? null : -by)
+const less = (by: number | null): number | null => (by === null ? null : 0 - by)
 
 /** What is lost without a line is what the line gives: the same measure, the other way round. */
 function roleOf(

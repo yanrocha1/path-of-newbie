@@ -1,6 +1,6 @@
 // Um "jogo" de mentira que cobre a tela, e quem clica, digita e olha a ordem das janelas para a prova.
 //   jogo-de-mentira.exe [meia]   lê uma ordem por linha e responde cada uma:
-//   clicar <x> <y> | teclar <letras> | letras | ordem | foto <arquivo em base64> | sair
+//   clicar <x> <y> | teclar <letras> | letras | cliques | esperar <ms> | ordem | foto <arquivo em base64> | sair
 // Só para máquina descartável: o que ficar na frente do jogo, como o terminal dela, é escondido.
 using System;
 using System.Collections.Generic;
@@ -24,6 +24,7 @@ static class JogoDeMentira {
 
   static IntPtr jogo;
   static string letras = "";
+  static int cliques = 0;
 
   [STAThread]
   static void Main(string[] como) {
@@ -42,6 +43,7 @@ static class JogoDeMentira {
     janela.Bounds = tela;
     janela.BackColor = Color.Black;
     janela.KeyPress += delegate(object quem, KeyPressEventArgs tecla) { letras += tecla.KeyChar; };
+    janela.MouseDown += delegate { cliques++; };
     janela.Shown += delegate {
       jogo = janela.Handle;
       Console.WriteLine("jogo " + jogo);
@@ -92,6 +94,11 @@ static class JogoDeMentira {
           foto.Save(Encoding.UTF8.GetString(Convert.FromBase64String(partes[1])));
         }
         Console.WriteLine("fotografou");
+      } else if (partes[0] == "esperar") {
+        Thread.Sleep(int.Parse(partes[1]));
+        Console.WriteLine("esperou");
+      } else if (partes[0] == "cliques") {
+        Console.WriteLine("cliques " + cliques);
       } else if (partes[0] == "letras") {
         Console.WriteLine("letras " + letras);
       } else {

@@ -1,8 +1,10 @@
 import { useEffect, useMemo, useRef, useState, type RefObject } from 'react'
 import { hasSpare, type LevelingPlan, type LevelingStep } from '../../../../shared/poe2/leveling'
+import type { PlayingAct } from '../../../../shared/poe2/windows/playing-acts'
 import type { PlayingView } from '../../../../shared/poe2/windows/playing'
 import { readRoad, type PlayingRoad } from '../../../../shared/poe2/windows/playing-road'
 import { useText } from '../i18n/use-text'
+import { answerCampaign } from '../atlas/campaign'
 import { markStep, useLeveling } from '../leveling/leveling-store'
 import { showPlaceOf } from '../leveling/shown-places'
 import { stepOf } from '../leveling/road-plan'
@@ -82,18 +84,18 @@ export function useWithRoad(view: PlayingView | null): PlayingView | null {
   }, [view, packed])
 }
 
-export function actOnStep({
-  name,
-  step
-}: {
-  name: 'playing-step-done' | 'playing-step-where'
-  step: string
-}): void {
-  if (name === 'playing-step-done') {
-    void markStep(step, true)
+/** False when it is no act of the campaign. */
+export function actOnStep(asked: PlayingAct): boolean {
+  if (asked.name === 'playing-step-done') {
+    void markStep(asked.step, true)
+  } else if (asked.name === 'playing-step-where') {
+    showPlaceOf(asked.step)
+  } else if (asked.name === 'playing-campaign') {
+    answerCampaign(asked.answer)
   } else {
-    showPlaceOf(step)
+    return false
   }
+  return true
 }
 
 /** The hand rested this long: nothing is taken from under it. */

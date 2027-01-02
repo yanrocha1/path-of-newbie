@@ -10,6 +10,7 @@ on:
       - config/scripts/poe2/windows/clique-na-busca/**
       - src/main/poe2/windows/above-game.ts
       - src/main/poe2/windows/keyboard-return.ts
+      - src/main/poe2/windows/panel-guard*.ts
       - src/main/poe2/windows/panel-window.ts
       - src/main/poe2/windows/rest-app.ts
       - src/main/poe2/windows/whole-window.ts
@@ -48,6 +49,8 @@ jobs:
           $jogo = "$env:RUNNER_TEMP\jogo-de-mentira.exe"
           & "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe" /nologo /r:System.Windows.Forms.dll /r:System.Drawing.dll "/out:$jogo" "$pasta\jogo-de-mentira.cs"
           node node_modules\esbuild\bin\esbuild "$pasta\cenarios.ts" --bundle --platform=node --format=cjs --external:electron --external:koffi "--outfile=$pasta\cenarios.cjs"
+          # A linha que vigia o painel é um arquivo à parte, ao lado, como no app.
+          node node_modules\esbuild\bin\esbuild src\main\poe2\windows\panel-guard-entry.ts --bundle --platform=node --format=cjs "--outfile=$pasta\poe2-panel-guard-entry.js"
           $electron = node -p "require('electron')"
           function Provar($como, $cena) {
             & $electron "$pasta\cenarios.cjs" $como $cena $jogo 2>&1 | Out-String -Stream | Out-Host
@@ -57,10 +60,10 @@ jobs:
           }
           $erros = 0
           # Sem o conserto tem de dar errado: senão a máquina não mostra o defeito, e o resto não prova nada.
-          foreach ($cena in 'nunca-focado') {
+          foreach ($cena in 'nunca-focado','painel-travado','painel-pagina-travada') {
             if ((Provar 'sem' $cena) -eq 0) { $erros++; Write-Host "sem o conserto, $cena deveria dar errado" }
           }
-          foreach ($cena in 'nunca-focado','ja-focado','minimizado','aberto-minimizado','minimizado-e-de-volta','bandeja','bandeja-nunca-visto','nunca-criada','maximizado','sem-tomar-foco','outra-tela','duas-janelas','painel','painel-minimizado','painel-bandeja','painel-e-busca','tres-vezes','fecha-sem-clicar','pagina-recarrega','principal-mostrada-depois','principal-ativada-depois','volta-ao-app') {
+          foreach ($cena in 'nunca-focado','ja-focado','minimizado','aberto-minimizado','minimizado-e-de-volta','bandeja','bandeja-nunca-visto','nunca-criada','maximizado','sem-tomar-foco','outra-tela','duas-janelas','painel','painel-minimizado','painel-bandeja','painel-e-busca','painel-travado','painel-pagina-travada','tres-vezes','fecha-sem-clicar','pagina-recarrega','principal-mostrada-depois','principal-ativada-depois','volta-ao-app') {
             if ((Provar 'com' $cena) -ne 0) { $erros++ }
           }
           Write-Host "erros: $erros"

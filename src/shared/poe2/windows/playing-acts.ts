@@ -11,6 +11,8 @@ export const PLAYING_PLACES = [
   'tree',
   'leveling',
   'pieces',
+  /** Where the copied jewel waits for its socket. */
+  'sockets',
   'match-game',
   'values',
   'copied-setting',
@@ -49,6 +51,8 @@ export type PlayingAct =
   /** Whose pieces are on the board, and with which set of weapons. */
   | { name: 'playing-gear'; whose: GearOf }
   | { name: 'playing-weapons'; set: WeaponSet }
+  /** The campaign is over, or not yet. */
+  | { name: 'playing-campaign'; answer: 'done' | 'not-yet' }
   | { name: 'playing-open'; place: PlayingPlace }
   | { name: 'playing-copied'; what: 'ask' | 'search'; id: string }
   /** The person wears the copied item there, or takes that back. */
@@ -116,6 +120,10 @@ export function readPlayingAct(raw: unknown): PlayingAct | null {
     case 'playing-weapons': {
       const { set } = from
       return isWeaponSet(set) ? { name: from.name, set } : refuse()
+    }
+    case 'playing-campaign': {
+      const answer = oneOf(['done', 'not-yet'], from.answer)
+      return answer === null ? refuse() : { name: from.name, answer }
     }
     case 'playing-open': {
       const place = oneOf(PLAYING_PLACES, from.place)

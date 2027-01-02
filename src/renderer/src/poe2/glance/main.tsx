@@ -24,6 +24,8 @@ async function viewHere(): Promise<(view: GlanceView) => React.JSX.Element | nul
       return (await import('./WholeView')).WholeView
     case '#panel':
       return (await import('../panel/PanelWindow')).PanelWindow
+    case '#news':
+      return (await import('../panel/PanelKeyNews')).PanelKeyNews
     default:
       return (await import('./SecondView')).SecondView
   }

@@ -512,15 +512,18 @@ F8 abre e fecha. É um couro só, como o cartão, de 400 por 560 em 1920, com ab
 - **Campanha** são as etapas do ato, com a atual em destaque; as feitas ficam apagadas, com um visto.
 - **Itens** tem o último copiado, com o valor grande, e os anteriores do mais caro ao mais barato. Essa frase só aparece quando o app sabe a cotação de todos. Cada item diz a idade do valor, e item sem valor diz por quê.
 - **No pé, sempre,** um Divine em Chaos, um Chaos em Exalted, um Divine em Exalted e a hora do preço.
-- **O que falta vira uma linha,** com o que fazer: copiar um item, trazer a build ou responder no app.
+- **O que falta vira uma linha,** com o que fazer: copiar um item, trazer a build, dizer se a campanha acabou ou responder no app.
 - **Lugar e tamanho:** nasce no alto, à esquerda, longe de vida, mana, minimapa e efeitos. O desenho inteiro cresce com a largura. Numa janela baixa, a lista rola.
 - **Nunca cobre o cartão:** o cartão vai para o lado. Se a tela não tem lugar para os dois, fica o cartão.
 - **Nada se mexe sozinho:** sem animação e sem botão que pisca.
+- **Tecla nova:** um aviso de duas frases no alto, ao centro, uma vez só. Não recebe clique.
 
 ![Agora, em quatro momentos](visual/painel-unico/agora-1920.webp)
 ![Ponto da árvore e do Atlas: a linha de baixo abre a aba Atlas](visual/painel-unico/arvore-e-atlas-1920.webp)
 ![Árvore, Campanha, Atlas e Itens](visual/painel-unico/abas-1920.webp)
 ![Em inglês](visual/painel-unico/ingles-1920.webp)
+![A pergunta da campanha, os mapas sem build e a joia que espera o encaixe](visual/painel-unico/pergunta-mapas-e-joia.webp)
+![O aviso da tecla nova, e o de tecla ocupada no app](visual/painel-unico/tecla.webp)
 ![Por cima do jogo, com um fundo inventado](visual/painel-unico/no-jogo-1440.webp)
 ![Em Ajustes](visual/painel-unico/ajustes-1440.webp)
 

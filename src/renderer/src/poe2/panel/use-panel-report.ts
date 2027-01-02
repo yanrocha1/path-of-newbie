@@ -9,7 +9,7 @@ import {
 } from '../../../../shared/poe2/windows/panel-report'
 import type { PlayingView } from '../../../../shared/poe2/windows/playing'
 import { useAtlasData, useAtlasOpen } from '../atlas/atlas-data'
-import { useCampaign } from '../atlas/campaign'
+import { CAMPAIGN_ASK_LEVEL, useCampaign } from '../atlas/campaign'
 import { useMainAtlas } from '../atlas/main/use-main-atlas'
 import { useAtlasWords } from '../atlas/use-atlas-words'
 import { useText } from '../i18n/use-text'
@@ -19,6 +19,7 @@ import { useKnown } from '../improve/use-known'
 import { useLeveling } from '../leveling/leveling-store'
 import { isDone } from '../leveling/road-plan'
 import { lookOf } from '../leveling/StepDrawing'
+import { useLive } from '../live/live-store'
 import { didOf, useLevelingWords } from '../leveling/step-words'
 import { hasNoPoint, stepWithoutPoint } from '../playing/step-in-playing'
 import { usePoe2Preferences } from '../preferences/preferences-store'
@@ -97,7 +98,8 @@ export function usePanelReport(view: PlayingView | null): PanelReport {
   const { t } = useText()
   const words = useLevelingWords()
   const plan = useLeveling((state) => state.plan)
-  const isOver = useCampaign((state) => state.answer === 'done')
+  const answer = useCampaign((state) => state.answer)
+  const ofGame = useLive(({ state }) => state?.character?.level ?? null)
   const atlas = useAtlasNear()
   const better = useBetter()
   const said = (step: LevelingStep | null): PanelStep | null =>
@@ -110,12 +112,14 @@ export function usePanelReport(view: PlayingView | null): PanelReport {
       isDone: isDone(step),
       look: lookOf(step)
     }
-  const isEndgame = isOver || plan?.over.is === true
+  const isEndgame = answer === 'done' || plan?.over.is === true
   const act = plan?.acts.find(({ id }) => id === (plan.backIn ?? plan.now))
   const isPlayed = view !== null && !view.example
+  const level = ofGame ?? (isPlayed ? view.level : null)
   const road = isPlayed && !isEndgame ? plan : null
   return {
     isEndgame,
+    asksCampaign: !isEndgame && answer === null && level !== null && level >= CAMPAIGN_ASK_LEVEL,
     hasPoint: !hasNoPoint(view, plan),
     must: road && said(mustNotMiss(road)),
     step: road && said(stepWithoutPoint(road)),

@@ -1,6 +1,12 @@
 // The window over the game, in each tab and in each moment of the first one.
+import type { GlanceView } from '../../../../shared/poe2/windows/glance'
+import { NEWS_SIZE } from '../../../../shared/poe2/windows/over-place'
 import { defineFixture } from '../../component-fixtures/component-fixture'
-import { CARD, Full } from '../playing/pretend-app.fixture-data'
+import { CARD, Full, pause } from '../playing/pretend-app.fixture-data'
+import { useWindows } from '../windows/windows-store'
+import { Poe2Shell } from '../shell/Poe2Shell'
+import { noWindows } from '../windows/pretend-windows.fixture-data'
+import { PanelKeyNews } from './PanelKeyNews'
 import { ITEMS, openTab, Scene, showMoment, type Moment } from './panel.fixture-data'
 
 const shown = (moment: Moment): ReturnType<typeof defineFixture> =>
@@ -62,6 +68,48 @@ const COPIED: Moment = {
 export const copied = shown(COPIED)
 export const copiedEnglish = inEnglish(COPIED)
 
+/** A jewel whose socket only the person can say: the app opens on that choice. */
+const JEWEL: Moment = {
+  ...COPIED,
+  items: {
+    ...ITEMS,
+    last: {
+      ...ITEMS.last!,
+      card: {
+        ...ITEMS.last!.card,
+        head: {
+          name: 'Rune Shard',
+          base: 'Emerald',
+          kind: 'jewel',
+          rarity: 'rare',
+          unusable: false
+        }
+      }
+    }
+  },
+  copied: {
+    ...COPIED.copied!,
+    head: { name: 'Rune Shard', base: 'Emerald', kind: 'jewel', rarity: 'rare', unusable: false }
+  },
+  snapshot: (told) => {
+    const { playing, ...rest } = COPIED.snapshot!(told)
+    return {
+      ...rest,
+      playing: playing && {
+        ...playing,
+        jewels: { sockets: [1, 2], mine: [], choosing: 'Rune Shard' }
+      }
+    }
+  }
+}
+export const jewel = shown(JEWEL)
+export const jewelEnglish = inEnglish(JEWEL)
+
+/** At the beginning of the maps nobody said that the campaign is over. */
+const ASKS: Moment = { ...STEP, report: (told) => ({ ...told, asksCampaign: true }) }
+export const asksCampaign = shown(ASKS)
+export const asksCampaignEnglish = inEnglish(ASKS)
+
 const REST: Moment = {
   ...STEP,
   report: (told) => ({
@@ -84,6 +132,9 @@ export const noBuild = shown({
   story: { character: 'example' },
   snapshot: (told) => ({ ...told, playing: null, panel: null })
 })
+const MAPS: Moment = { snapshot: (told) => ({ ...told, playing: null }) }
+export const mapsWithoutBuild = shown(MAPS)
+export const mapsWithoutBuildEnglish = inEnglish(MAPS)
 export const nothingCopied = shown({
   ...STEP,
   tab: 'items',
@@ -101,3 +152,32 @@ export const largest = shown({
   opacity: 70
 })
 export const least = shown({ ...SPEND, kept: { x: 20, y: 20, width: 1, height: 1 } })
+
+const news = (language: 'pt' | 'en'): ReturnType<typeof defineFixture> =>
+  defineFixture({
+    render: () => (
+      <Full>
+        <div style={{ width: NEWS_SIZE.width, height: NEWS_SIZE.height, margin: '150px auto' }}>
+          <PanelKeyNews {...({ language, shortcut: 'F8' } as GlanceView)} />
+        </div>
+      </Full>
+    )
+  })
+export const keyNews = news('pt')
+export const keyNewsEnglish = news('en')
+
+const taken = (language: 'pt' | 'en'): ReturnType<typeof defineFixture> =>
+  defineFixture({
+    interact: async () => {
+      await showMoment({ language })
+      useWindows.setState({ state: { ...noWindows, panelKeyTaken: true } })
+      await pause()
+    },
+    render: () => (
+      <Full>
+        <Poe2Shell />
+      </Full>
+    )
+  })
+export const keyTaken = taken('pt')
+export const keyTakenEnglish = taken('en')

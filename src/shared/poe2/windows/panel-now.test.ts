@@ -32,6 +32,7 @@ const ATLAS: NonNullable<PanelReport['atlas']> = {
 }
 const CAMPAIGN: PanelReport = {
   isEndgame: false,
+  asksCampaign: false,
   hasPoint: false,
   must: null,
   step: null,
@@ -73,6 +74,15 @@ describe('the one big thing', () => {
       also: null
     })
     expect(nowOf(saying({ ...endgame, hasPoint: false }, NEXT))).toMatchObject({ is: 'atlas' })
+  })
+
+  it('is the next point of the Atlas for who has no build in the maps, and still invites to bring it', () => {
+    const maps = { ...saying({ isEndgame: true, atlas: ATLAS }), playing: null }
+    expect(nowOf(maps)).toMatchObject({ is: 'atlas', atlas: { next: 1 }, lacksBuild: true })
+    const pretend = { ...maps, playing: { example: true, tree: {} } } as never
+    expect(nowOf(pretend)).toMatchObject({ is: 'atlas', lacksBuild: true })
+    expect(nowOf(saying({ isEndgame: true, atlas: ATLAS }))).toMatchObject({ lacksBuild: false })
+    expect(nowOf({ ...maps, panel: { ...CAMPAIGN, atlas: null } })).toEqual({ is: 'no-build' })
   })
 
   it('is no point while the person has none to spend, though the tree knows the next', () => {

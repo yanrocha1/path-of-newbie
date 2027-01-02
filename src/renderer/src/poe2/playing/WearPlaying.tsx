@@ -5,9 +5,15 @@ import type { PlayingPart } from './playing-part'
 
 /** "I'm wearing it", of the item copied last, in the windows that say to the app what was pressed. */
 export function WearPlaying(
-  props: Pick<PlayingPart, 'view' | 'texts' | 'act'> & { card: CopiedItemCard }
+  props: Pick<PlayingPart, 'view' | 'texts' | 'act'> & {
+    card: CopiedItemCard
+    /** This window has no tree to choose the socket on: the app opens where that is done. */
+    choosesInApp?: boolean
+  }
 ): React.JSX.Element | null {
-  const { view, texts, act, card } = props
+  const { view, texts, act, card, choosesInApp } = props
+  const note = jewelNote(view.jewels, texts)
+  const isChoosing = view.jewels?.choosing !== undefined
   return view.example ? null : (
     <WearCopied
       card={card}
@@ -26,7 +32,18 @@ export function WearPlaying(
       onWear={(slot) => act({ name: 'playing-wear', id: card.id, slot })}
       onUndo={() => act({ name: 'playing-unwear' })}
       onJewel={() => act({ name: 'playing-jewel', id: card.id })}
-      jewelNote={jewelNote(view.jewels, texts)}
+      jewelNote={
+        note && choosesInApp && isChoosing ? (
+          <>
+            {note}
+            <button type="button" onClick={() => act({ name: 'playing-open', place: 'sockets' })}>
+              {texts.t('winOpenApp')}
+            </button>
+          </>
+        ) : (
+          note
+        )
+      }
       onRight={(slot) => act({ name: 'playing-wear', id: card.id, slot })}
     />
   )

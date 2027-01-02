@@ -103,3 +103,15 @@ export function placeBesideCursor(cursor: Point, area: Rect, size: Size): Rect {
     ? { x, y: between(under, top, bottom), width, height }
     : { x, y: over, width, height }
 }
+
+/** The one line that is said once, under what the game writes at the top and away from where it is played. */
+export const NEWS_SIZE: Size = { width: 400, height: 92 }
+export const newsPlace = (area: Rect, size: Size): Rect => {
+  const { width, height } = within(area, size)
+  return {
+    x: Math.round(area.x + (area.width - width) / 2),
+    y: Math.round(area.y + area.height * 0.14),
+    width,
+    height
+  }
+}

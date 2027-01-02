@@ -53,7 +53,9 @@ function LastItem(props: {
           <span>{t(whyNoValue(view))}</span>
         )}
       </div>
-      {playing && mine ? <WearPlaying view={playing} texts={texts} act={act} card={mine} /> : null}
+      {playing && mine ? (
+        <WearPlaying view={playing} texts={texts} act={act} card={mine} choosesInApp />
+      ) : null}
     </section>
   )
 }

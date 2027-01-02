@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import { readSavedPanel } from './panel-saved'
+import { isPanelKeyNew, readSavedPanel } from './panel-saved'
 
 const SECOND = { x: 1920, y: 0, width: 2560 }
 const at = (place: { x: number }) => (place.x >= 1920 ? SECOND : { x: 0, y: 0, width: 1920 })
@@ -99,4 +99,18 @@ it('once saved as one, the old ones are not looked at again', () => {
   expect(read({ ...one, panelPlace: { corner: 'right-top' } }).panelPlace).toEqual({
     corner: 'right-top'
   })
+})
+
+it('only who had another key for the panel has to be told of the new one, until it was told', () => {
+  const isNew = (raw: object): boolean => isPanelKeyNew(raw, read(raw).panel)
+  expect(isNew({ mini: MINI, panel: PANEL })).toBe(true)
+  // 0.16 wrote nothing for who changed nothing.
+  expect(isNew({})).toBe(true)
+  expect(isNew({ panel: { ...PANEL, shortcut: 'Alt+J' } })).toBe(false)
+  expect(isNew({ panel: { ...PANEL, on: false } })).toBe(false)
+  expect(isNew({ mini: { ...MINI, on: true }, panel: { ...PANEL, on: false } })).toBe(false)
+  expect(isNew({ panel: PANEL, whole: { opens: 'card', shortcut: 'F8' } })).toBe(false)
+  const now = { panel: { on: true, shortcut: 'F8', opacity: 100 }, panelPlace: null }
+  expect(isNew(now)).toBe(false)
+  expect(isNew({ ...now, isPanelKeyNew: true })).toBe(true)
 })

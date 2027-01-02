@@ -60,9 +60,11 @@ export function glanceWindowOf(sender: WebContents): GlanceKind | null {
       ? 'panel'
       : over.whole.isPage(sender)
         ? 'whole'
-        : second?.webContents === sender
-          ? 'second'
-          : null
+        : over.news.isPage(sender)
+          ? 'news'
+          : second?.webContents === sender
+            ? 'second'
+            : null
 }
 
 export const glanceView = (): GlanceView => viewOfSecond()
@@ -71,7 +73,8 @@ const VIEWS: Record<GlanceKind, () => GlanceView> = {
   second: glanceView,
   over: over.view,
   panel: over.panel.view,
-  whole: over.whole.view
+  whole: over.whole.view,
+  news: over.newsView
 }
 export const viewOf = (kind: GlanceKind): GlanceView => VIEWS[kind]()
 
@@ -143,7 +146,8 @@ function followShortcut(): void {
     panel: over.panel.press,
     whole: () => void over.whole.press(),
     isWholeOpen: over.whole.isOpen,
-    keysChanged: tellApp
+    keysChanged: tellApp,
+    panelWorks: over.news.keyWorks
   })
 }
 
@@ -183,7 +187,7 @@ export function changePoe2Windows(change: Poe2WindowsChange): Poe2WindowsState {
 }
 
 export function actOnGlance(kind: GlanceKind, act: GlanceAct): void {
-  if (kind === 'over') {
+  if (kind === 'over' || kind === 'news') {
     throw new Error('Blocked by Path of Newbie: this window only shows')
   }
   if (kind === 'whole') {

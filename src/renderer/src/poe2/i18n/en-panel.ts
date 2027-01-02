@@ -39,6 +39,15 @@ export const enPanel = {
   panelBefore: 'Copied before',
   panelDearest: 'most expensive first',
   panelNoBuild: 'Import your build in the app to see the next point.',
+  panelNoBuildShort: 'No build in the app',
+  panelBringBuild: 'Bring your build to see the tree',
+  panelCampaignAsk: 'Finished the campaign?',
+  panelKeyNews: 'The panel now opens with {keys}',
+  panelKeyNewsText:
+    'Press it in the game to open and close it. Change the key in the app’s Settings.',
+  panelKeyTaken: 'The panel cannot open: another program uses {keys}',
+  panelKeyTakenText: 'Choose another key for the panel over the game.',
+  panelKeyChoose: 'Choose the key',
   panelSayInApp: 'Answer in the app, on the Playing tab.',
   panelCloses: '{keys} closes'
 }

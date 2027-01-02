@@ -13,6 +13,7 @@ let cursor: { x: number; y: number }
 let game: WindowRect
 let kept: PanelKept | null
 let changes: number
+let guard: { isWell: boolean; watches: number }
 let onlyOne: ReturnType<typeof createOneAtATime>
 let opened: ReturnType<typeof pretendWindow>[]
 let panel: ReturnType<typeof createPanelWindow>
@@ -48,6 +49,7 @@ const window = () => opened.at(-1)!
 const openPanel = async (): Promise<void> => {
   await panel.toggle()
   window().ready()
+  panel.heard()
 }
 const drag = (how: 'move' | 'size', x: number, y: number): void => {
   panel.hold(how)
@@ -64,6 +66,7 @@ beforeEach(() => {
   kept = null
   changes = 0
   opened = []
+  guard = { isWell: true, watches: 0 }
   onlyOne = createOneAtATime()
   panel = createPanelWindow({
     open: (place) => {
@@ -83,7 +86,12 @@ beforeEach(() => {
     tellHidden: () => {},
     begins: onlyOne.add(() => panel.close()),
     changed: () => void (changes += 1),
-    moved: () => {}
+    moved: () => {},
+    guard: {
+      watch: () => void (guard.watches += 1),
+      isWell: () => guard.isWell,
+      rest: () => void (guard.watches -= 1)
+    }
   })
 })
 afterEach(() => {
@@ -170,4 +178,30 @@ it('leaves nothing on the screen when its page breaks', async () => {
   window().breaks()
   expect(window().destroyed).toBe(true)
   expect(vi.getTimerCount()).toBe(0)
+})
+
+it('leaves when its page stops answering, drawn or not, and stays while it answers', async () => {
+  await openPanel()
+  for (let second = 0; second < 30; second += 2) {
+    await vi.advanceTimersByTimeAsync(2000)
+    panel.heard()
+  }
+  expect(panel.isOpen()).toBe(true)
+  await vi.advanceTimersByTimeAsync(9000)
+  expect(window().destroyed).toBe(true)
+  expect(vi.getTimerCount()).toBe(0)
+
+  // Its page never said anything.
+  await panel.toggle()
+  await vi.advanceTimersByTimeAsync(9000)
+  expect(window().destroyed).toBe(true)
+})
+
+it('leaves when the app itself had stopped, and nothing watches it once it is closed', async () => {
+  await openPanel()
+  expect(guard.watches).toBe(1)
+  guard.isWell = false
+  await vi.advanceTimersByTimeAsync(600)
+  expect(window().destroyed).toBe(true)
+  expect(guard.watches).toBe(0)
 })

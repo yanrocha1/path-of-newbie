@@ -18,6 +18,7 @@ export const NOTICE_KINDS = [
   'ai',
   'ai-missed',
   'beside',
+  'panel-key',
   'unrecognised',
   'campaign',
   'version',

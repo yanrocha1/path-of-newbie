@@ -6,7 +6,12 @@ import { fromGame, panelIn, pulled, type PanelKept } from '../../../shared/poe2/
 import type { WindowRect } from '../../window/presentation/window-bounds-validation'
 import type { GameWindow } from './game-window'
 import { putAt } from './over-host'
+import type { PanelGuard } from './panel-guard'
+import { BEAT_MS } from './panel-guard-signals'
 import { whileInFront } from './while-in-front'
+
+/** Its page asks every two seconds whether the app is there (`use-app-alive.ts`). */
+const MOST_QUIET = 8_000 / BEAT_MS
 
 type Point = { readonly x: number; readonly y: number }
 const isSame = (one: WindowRect, other: WindowRect): boolean =>
@@ -31,6 +36,7 @@ export function createPanelWindow(outside: {
   readonly changed: () => void
   /** It is in another place. */
   readonly moved: () => void
+  readonly guard: PanelGuard
 }) {
   let window: BrowserWindow | null = null
   let isReady = false
@@ -38,11 +44,15 @@ export function createPanelWindow(outside: {
   let at: WindowRect | null = null
   let held: { how: 'move' | 'size'; at: WindowRect; mouse: Point } | null = null
   let stopLooking = (): void => {}
+  let checking: NodeJS.Timeout | undefined
+  /** For how many looks its page has said nothing. */
+  let quiet = 0
   /** Pressed again before the game was found: the last press counts. */
   let asked = 0
 
   function close(): void {
     stopLooking()
+    clearInterval(checking)
     asked += 1
     const gone = window
     if (!gone) {
@@ -51,6 +61,7 @@ export function createPanelWindow(outside: {
     drop()
     window = null
     at = null
+    outside.guard.rest()
     if (!gone.isDestroyed()) {
       gone.destroy()
     }
@@ -72,6 +83,15 @@ export function createPanelWindow(outside: {
     held = null
   }
 
+  /** One that stopped, or that draws nothing, would only take the clicks of the game. */
+  function check(): void {
+    quiet += 1
+    if (!outside.guard.isWell() || quiet > MOST_QUIET) {
+      console.error('[poe2] the panel had stopped and was closed')
+      close()
+    }
+  }
+
   async function open(): Promise<void> {
     outside.begins()
     asked += 1
@@ -86,6 +106,10 @@ export function createPanelWindow(outside: {
     const opened = outside.open(at)
     window = opened
     isReady = false
+    quiet = 0
+    outside.guard.watch(opened)
+    clearInterval(checking)
+    checking = setInterval(check, BEAT_MS)
     opened.once('ready-to-show', () => {
       if (window === opened) {
         isReady = true
@@ -115,6 +139,10 @@ export function createPanelWindow(outside: {
     isOpen: (): boolean => window !== null,
     isPage: (page: WebContents): boolean => window?.webContents === page,
     place: (): WindowRect | null => at,
+    /** Its page is there, and can draw. */
+    heard(): void {
+      quiet = 0
+    },
     tell(): void {
       if (window && isReady) {
         outside.tell(window)

@@ -33,6 +33,7 @@ import { noticesSaid, useLastNotices, type NoticeKind } from '../session-help/la
 import { VendorNews } from '../session-help/VendorNews'
 import { UnfinishedForget } from '../settings/UnfinishedForget'
 import { ToGameNotice } from '../to-game/ToGameNotice'
+import { PanelKeyTaken } from '../windows/PanelKeyTaken'
 import { NoticeLine } from './NoticeLine'
 import { NoticeShown } from './notice-shown'
 import { useShellPlace } from './shell-place'
@@ -70,6 +71,7 @@ const NOTICES = [
   LiveAiNotice,
   AiMissedNotice,
   PlayBesideNotice,
+  PanelKeyTaken,
   UnrecognisedNotice,
   VendorNews,
   FilterNews,
@@ -98,6 +100,7 @@ const KIND = new Map<() => React.ReactNode, NoticeKind>([
   [LiveAiNotice, 'ai'],
   [AiMissedNotice, 'ai-missed'],
   [PlayBesideNotice, 'beside'],
+  [PanelKeyTaken, 'panel-key'],
   [UnrecognisedNotice, 'unrecognised'],
   [VendorNews, 'vendors'],
   [FilterNews, 'filter'],

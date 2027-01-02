@@ -34,6 +34,18 @@ function ownKeys(raw: unknown, first: string): string | null {
   return read?.ok && read.accelerator !== first ? read.accelerator : null
 }
 
+/** They opened the panel with other keys in 0.16, and were not told of the ones it has now. */
+export function isPanelKeyNew(saved: unknown, { on, shortcut }: PanelSettings): boolean {
+  const raw = asRaw(saved)
+  if ('panelPlace' in raw) {
+    return raw.isPanelKeyNew === true
+  }
+  const old = asRaw(raw.panel)
+  return (
+    on && old.on !== false && shortcut !== (ownKeys(old.shortcut, OLD_PANEL_KEY) ?? OLD_PANEL_KEY)
+  )
+}
+
 export type SavedPanel = { readonly panel: PanelSettings; readonly panelPlace: PanelKept | null }
 
 /** One setting out of two. On when any of them was. What the person changed in one is kept, and when they

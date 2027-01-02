@@ -18,6 +18,7 @@ const PLACE: Readonly<Record<NoticeKind, { page: SettingsPageId } | { tab: TabId
   ai: { page: 'character' },
   'ai-missed': { page: 'character' },
   beside: { page: 'general' },
+  'panel-key': { page: 'general' },
   unrecognised: { tab: 'build' },
   campaign: { page: 'general' },
   version: { page: 'about' },

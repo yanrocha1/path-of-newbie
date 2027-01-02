@@ -1,4 +1,5 @@
 import type { PlayingPlace } from '../../../../shared/poe2/windows/playing-acts'
+import { showSockets } from '../live/own-jewels'
 import { turnCopyOn } from '../live/play-beside'
 import { openTab } from '../shell/shell-place'
 import { useShopPlace } from '../shopping/shop-place'
@@ -9,6 +10,9 @@ export function openPlace(place: Exclude<PlayingPlace, 'pieces' | 'match-game'>)
   if (place === 'copied-setting') {
     turnCopyOn()
     return
+  }
+  if (place === 'sockets') {
+    return showSockets()
   }
   if (place === 'follow-game') {
     return useFollowOffer.getState().turnOn?.()

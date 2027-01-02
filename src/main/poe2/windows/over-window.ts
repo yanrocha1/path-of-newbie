@@ -11,6 +11,8 @@ import { createGameWindow } from './game-window'
 import { createOneAtATime } from './one-at-a-time'
 import { showApp } from './glance-window'
 import { createOverGame } from './over-game'
+import { createPanelGuard } from './panel-guard'
+import { createPanelKeyNews } from './panel-key-news'
 import { panelSources } from './panel-sources'
 import { createPanelWindow } from './panel-window'
 import { sendView } from './tell-windows'
@@ -21,8 +23,8 @@ const DAY_MS = 24 * 3_600_000
 const NO_QUESTION: GlanceView['question'] = { id: '', text: '', state: null, elsewhere: null }
 
 /** It can take nothing from the game: no keyboard and no click. */
-function openOver(place: WindowRect): BrowserWindow {
-  const window = openAboveGame('over', place, { focusable: false })
+function openUnpressed(kind: 'over' | 'news', place: WindowRect): BrowserWindow {
+  const window = openAboveGame(kind, place, { focusable: false })
   // Never with `forward`: that makes Windows report the mouse of every program to us.
   window.setIgnoreMouseEvents(true)
   return window
@@ -88,7 +90,7 @@ export function overTheGame(outside: {
   }
   const onlyOne = createOneAtATime()
   const over = createOverGame({
-    open: openOver,
+    open: (place) => openUnpressed('over', place),
     game: createGameWindow(),
     cursor: () => screen.getCursorScreenPoint(),
     areaOf: (game, cursor) => areasOfGame(game, cursor).usable,
@@ -99,6 +101,17 @@ export function overTheGame(outside: {
     mayShow: () => !isWindowlessLaunch(),
     panel: { at: () => panel.place(), hide: () => panel.close() }
   })
+  const newsView = (): GlanceView => ({ ...view(), copied: null })
+  const news = createPanelKeyNews({
+    isUntold: () => savedWindows().isPanelKeyNew,
+    told: () => saveWindows({ isPanelKeyNew: false }),
+    open: (place) => openUnpressed('news', place),
+    game: createGameWindow(),
+    areaOf: (game) => areasOfGame(game, screen.getCursorScreenPoint()).usable,
+    tell: (window) => sendView(window, newsView),
+    mayShow: () => !isWindowlessLaunch()
+  })
+  const panelBegins = onlyOne.add(() => panel.close())
   const panel = createPanelWindow({
     // Never the keyboard, and so no place in Alt+Tab either.
     open: (place) => openAboveGame('panel', place, { focusable: false }),
@@ -113,13 +126,17 @@ export function overTheGame(outside: {
     tell: (window) => sendView(window, panelView),
     mayShow: () => !isWindowlessLaunch(),
     tellHidden,
-    begins: onlyOne.add(() => panel.close()),
+    begins: () => {
+      panelBegins()
+      news.known()
+    },
     changed: () => {
       isFed = false
       over.makeRoom()
       outside.tellApp()
     },
-    moved: () => over.makeRoom()
+    moved: () => over.makeRoom(),
+    guard: createPanelGuard()
   })
   const whole = wholeSearch({
     view: outside.view,
@@ -136,12 +153,18 @@ export function overTheGame(outside: {
   return {
     ...over,
     whole,
+    news,
+    newsView,
     close(): void {
+      news.close()
       over.close()
       whole.close()
       panel.close()
     },
     show(card: CopiedItemCard | null): void {
+      if (card) {
+        news.close()
+      }
       // First: the card does not come while the search has its place.
       whole.show(card)
       over.show(card?.whole ? null : card)
@@ -149,7 +172,11 @@ export function overTheGame(outside: {
     },
     panel: {
       isPage: panel.isPage,
-      view: panelView,
+      /** Only its own page asks for it. */
+      view: () => {
+        panel.heard()
+        return panelView()
+      },
       close: panel.close,
       press: () =>
         void panel
@@ -225,7 +252,8 @@ export function overTheGame(outside: {
           panel: {
             ...ofPanel,
             ...(name === 'panelOpacity' ? { opacity: value } : { shortcut: value })
-          }
+          },
+          ...(name === 'panelShortcut' && { isPanelKeyNew: false })
         })
         panel.tell()
         return

@@ -53,6 +53,8 @@ export type PanelAtlas = {
 /** What only the panel over the game shows; the app works it out while it is open. */
 export type PanelReport = {
   readonly isEndgame: boolean
+  /** The campaign may be over, and only they can say it. */
+  readonly asksCampaign: boolean
   /** They have a point to spend, or nobody knows that they have none. */
   readonly hasPoint: boolean
   /** Due already, and a loss if it is left behind. */
@@ -180,6 +182,7 @@ export function readPanelReport(raw: unknown): PanelReport | null {
     const from = fields(given, 'panel')
     return {
       isEndgame: from.isEndgame === true,
+      asksCampaign: from.asksCampaign === true,
       hasPoint: from.hasPoint === true,
       must: orNull(from.must, readStep),
       step: orNull(from.step, readStep),

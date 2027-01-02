@@ -81,6 +81,21 @@ function Notices({ view, texts }: { view: GlanceView; texts: Poe2Texts }): React
   ) : null
 }
 
+/** Only they know it, and the answer serves the whole app. */
+function CampaignAsk({ texts }: { texts: Poe2Texts }): React.JSX.Element {
+  const { t } = texts
+  const say = (answer: 'done' | 'not-yet') => () => act({ name: 'playing-campaign', answer })
+  return (
+    <div className="pn-notice" data-asks role="group" aria-label={t('campaignAsk')}>
+      <p>{t('panelCampaignAsk')}</p>
+      <span>
+        <Button onClick={say('done')}>{t('levelAskYes')}</Button>
+        <Button onClick={say('not-yet')}>{t('campaignNotYet')}</Button>
+      </span>
+    </div>
+  )
+}
+
 /** Larger or smaller with the window, as a picture of it. */
 function useZoom(): number {
   const [width, setWidth] = useState(PANEL_WIDTH)
@@ -137,6 +152,7 @@ export function PanelWindow(props: GlanceView & { zoom?: number }): React.JSX.El
         </nav>
       </header>
       <Notices view={props} texts={texts} />
+      {report?.asksCampaign ? <CampaignAsk texts={texts} /> : null}
       <main data-tab={open}>
         <Suspense fallback={null}>
           {open === 'now' ? (

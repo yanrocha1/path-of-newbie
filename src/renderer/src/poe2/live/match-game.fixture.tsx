@@ -19,7 +19,7 @@ const UNCONFIRMED: Extract<OwnNumbers, { status: 'calculated' }> = {
 
 type Shown = {
   readonly numbers?: OwnNumbers
-  readonly view?: 'second' | 'mini'
+  readonly isSecond?: boolean
   /** The words of the buttons pressed, one after the other. */
   readonly press?: readonly ('matchGame' | 'matchKeep')[]
   /** Written over the numbers, by their names. */
@@ -28,7 +28,7 @@ type Shown = {
 }
 
 const match = (story: Story, shown: Shown = {}): ReturnType<typeof defineFixture> => {
-  const { numbers = UNCONFIRMED, view, press = [], write = {}, answer = false } = shown
+  const { numbers = UNCONFIRMED, isSecond, press = [], write = {}, answer = false } = shown
   const show = (): void => {
     showMonk(story, { ...SIX_PIECES, character: 'invented' })
     pretendAlso({
@@ -68,7 +68,7 @@ const match = (story: Story, shown: Shown = {}): ReturnType<typeof defineFixture
         await pause()
       }
     },
-    render: () => <Full>{view ? <Fed view={view} chat={QUIET} card={null} /> : <Poe2Shell />}</Full>
+    render: () => <Full>{isSecond ? <Fed chat={QUIET} card={null} /> : <Poe2Shell />}</Full>
   })
 }
 
@@ -78,8 +78,7 @@ export const unconfirmed = match(playing)
 export const unconfirmedEnglish = match({ ...playing, language: 'en' })
 export const inBuild = match({ tab: 'build' })
 export const confirmed = match({ tab: 'build' }, { numbers: OWN_NUMBERS })
-export const second = match({}, { view: 'second' })
-export const mini = match({}, { view: 'mini' })
+export const second = match({}, { isSecond: true })
 export const open = match(playing, { press: ['matchGame'] })
 export const openEnglish = match({ ...playing, language: 'en' }, { press: ['matchGame'] })
 export const unfit = match(playing, {

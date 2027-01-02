@@ -9,6 +9,8 @@ type OwnShortcut = 'panel' | 'whole'
 type Act = Record<OwnShortcut, () => void> & {
   /** Who has the keys of one of them is not who had them. */
   readonly keysChanged: () => void
+  /** Those of the panel work now: the game is in front. */
+  readonly panelWorks: () => void
   /** With its own window in front, the same keys still close it. */
   readonly isWholeOpen: () => boolean
 }
@@ -135,6 +137,9 @@ function sync(): void {
         release(own)
       }
     }
+  }
+  if (registered.panel && isGameInFront) {
+    act.panelWorks()
   }
 }
 

@@ -29,13 +29,15 @@ vi.mock('./windows-store', () => ({ savedWindows: () => windows.saved }))
 
 const own = await import('./own-shortcut')
 const keysChanged = vi.fn()
+const panelWorks = vi.fn()
 let isWholeOpen = false
 const sync = (): void =>
   own.syncShortcuts({
     panel: () => {},
     whole: () => {},
     isWholeOpen: () => isWholeOpen,
-    keysChanged
+    keysChanged,
+    panelWorks
   })
 /** Longer than the panel's look, and the list of programs is read. */
 const comes = async (program: number): Promise<void> => {
@@ -77,6 +79,19 @@ it('has the keys of the panel only while the game is in front', async () => {
   expect(windows.keys.size).toBe(0)
   await comes(GAME)
   expect([...windows.keys.keys()]).toEqual(['F9'])
+})
+
+it('tells when the keys of the panel work: never outside the game, nor with them taken', async () => {
+  panelWorks.mockClear()
+  sync()
+  windows.keys.set('F8', 'other')
+  await comes(GAME)
+  expect(panelWorks).not.toHaveBeenCalled()
+  await comes(BROWSER)
+  windows.keys.clear()
+  expect(panelWorks).not.toHaveBeenCalled()
+  await comes(GAME)
+  expect(panelWorks).toHaveBeenCalledOnce()
 })
 
 it('leaves F6 to everybody once the old panel is gone, and keeps the keys somebody had chosen', async () => {

@@ -178,7 +178,27 @@ export function PanelNow(props: {
     case 'step':
       return <OneStep now={now} who={playing?.who ?? ''} texts={texts} />
     case 'atlas':
-      return <AtlasPoint atlas={now.atlas} texts={texts} />
+      return (
+        <>
+          <AtlasPoint atlas={now.atlas} texts={texts} />
+          {now.lacksBuild ? (
+            <button
+              type="button"
+              className="pn-also"
+              data-is="build"
+              onClick={() => act({ name: 'open-app' })}
+            >
+              <span className="pn-figure" aria-hidden="true">
+                <Icon name="build" />
+              </span>
+              <span>
+                <small>{t('panelNoBuildShort')}</small>
+                <b>{t('panelBringBuild')}</b>
+              </span>
+            </button>
+          ) : null}
+        </>
+      )
     case 'better':
       return (
         <Said symbol="improve" above={t('panelBetter')} title={now.better.name}>

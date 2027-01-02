@@ -186,7 +186,7 @@ useOwnPieces.subscribe(({ pieces }, { pieces: before }) => {
 })
 
 /** The Playing tab shows them, unless its tree is of a build that is not theirs or of an older game. */
-function showSockets(): void {
+export function showSockets(): void {
   const { build } = useBuild.getState()
   const version = build && treeIn(build, build.sets.activeTreeIndex)?.treeVersion
   const isTheirs =

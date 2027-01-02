@@ -39,6 +39,15 @@ export const ptPanel = {
   panelBefore: 'Copiados antes',
   panelDearest: 'do mais caro ao mais barato',
   panelNoBuild: 'Importe sua build no app para ver o próximo ponto.',
+  panelNoBuildShort: 'Sem build no app',
+  panelBringBuild: 'Traga sua build para ver a árvore',
+  panelCampaignAsk: 'Já terminou a campanha?',
+  panelKeyNews: 'O painel agora abre no {keys}',
+  panelKeyNewsText:
+    'Aperte no jogo para abrir e fechar. Para trocar a tecla, vá em Ajustes no app.',
+  panelKeyTaken: 'O painel não abre: {keys} é de outro programa',
+  panelKeyTakenText: 'Escolha outra tecla para o painel por cima do jogo.',
+  panelKeyChoose: 'Escolher a tecla',
   panelSayInApp: 'Responda no app, na aba Jogando.',
   panelCloses: '{keys} fecha'
 }

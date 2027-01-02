@@ -102,6 +102,44 @@ html[data-view='panel'] :is(body, #root) {
   flex: none;
 }
 
+.poe2 .pn-notice[data-asks] {
+  color: var(--poe2-text);
+}
+.poe2 .pn-notice > span {
+  display: flex;
+  flex: none;
+  gap: var(--poe2-space-1);
+}
+
+/* ── Said once, over the game: the new key ── */
+html[data-view='news'],
+html[data-view='news'] :is(body, #root) {
+  background: transparent;
+}
+.poe2.panel-news {
+  --poe2-unit: 14.6px;
+  position: relative;
+  box-sizing: border-box;
+  height: 100%;
+  overflow: hidden;
+  padding: var(--poe2-space-2) var(--poe2-space-3);
+  border: 1px solid color-mix(in srgb, var(--poe2-engraving) 50%, var(--poe2-background));
+  border-radius: var(--poe2-cut-big);
+  corner-shape: bevel;
+  background: var(--poe2-leather);
+  color: var(--poe2-text);
+  cursor: none;
+}
+.poe2.panel-news h1 {
+  margin: 0;
+  font: var(--poe2-title-2);
+}
+.poe2.panel-news p {
+  margin: 0;
+  color: var(--poe2-muted);
+  font: var(--poe2-letter-1);
+}
+
 /* ── What is open ── */
 .poe2.panel-window > main {
   position: relative;
@@ -240,7 +278,7 @@ html[data-view='panel'] :is(body, #root) {
 .poe2 .pn-also:focus-visible {
   outline-offset: -2px;
 }
-.poe2 .pn-also[data-is='atlas'] small {
+.poe2 .pn-also:is([data-is='atlas'], [data-is='build']) small {
   color: var(--poe2-quiet);
 }
 .poe2 .pn-also small {
@@ -409,7 +447,7 @@ html[data-view='panel'] :is(body, #root) {
   grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
   gap: var(--poe2-space-2);
-  padding-block: var(--poe2-space-0);
+  padding-block: var(--poe2-space-1);
 }
 .poe2 .pn-items li + li {
   border-top: 1px solid var(--poe2-line);

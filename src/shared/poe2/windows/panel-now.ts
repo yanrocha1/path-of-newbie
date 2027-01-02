@@ -22,7 +22,8 @@ export type PanelNow =
       readonly also: PanelAlso | null
     }
   | { readonly is: 'must' | 'step'; readonly step: PanelStep; readonly after: readonly PanelStep[] }
-  | { readonly is: 'atlas'; readonly atlas: PanelAtlas }
+  /** `lacksBuild`: the invitation to bring one is still said, in one line under it. */
+  | { readonly is: 'atlas'; readonly atlas: PanelAtlas; readonly lacksBuild: boolean }
   | { readonly is: 'better'; readonly better: NonNullable<PanelReport['better']> }
   | { readonly is: 'rest'; readonly soon: PanelReport['soon'] }
 
@@ -58,7 +59,9 @@ export function nowOf(snapshot: GlanceSnapshot | null): PanelNow {
   }
   const { playing, panel } = snapshot
   if (!playing?.tree || playing.example) {
-    return { is: 'no-build' }
+    return panel?.isEndgame && panel.atlas
+      ? { is: 'atlas', atlas: panel.atlas, lacksBuild: true }
+      : { is: 'no-build' }
   }
   const { next, tree } = playing
   const isEndgame = panel?.isEndgame === true
@@ -80,7 +83,7 @@ export function nowOf(snapshot: GlanceSnapshot | null): PanelNow {
     return { is: 'step', step, after: afterIn(panel, step) }
   }
   if (isEndgame && panel.atlas) {
-    return { is: 'atlas', atlas: panel.atlas }
+    return { is: 'atlas', atlas: panel.atlas, lacksBuild: false }
   }
   return isEndgame && panel.better
     ? { is: 'better', better: panel.better }

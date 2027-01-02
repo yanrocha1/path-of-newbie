@@ -205,11 +205,12 @@ function Ground(): React.JSX.Element {
     bottom: 12 * unit,
     borderRadius: '50%'
   }
+  // Spans: the distances are measured between blocks of the app, and these are of the game.
   return (
     <>
-      <div style={{ ...orb, left: 12 * unit }} />
-      <div style={{ ...orb, right: 12 * unit }} />
-      <div
+      <span style={{ ...orb, left: 12 * unit }} />
+      <span style={{ ...orb, right: 12 * unit }} />
+      <span
         style={{
           ...outline,
           right: 24 * unit,

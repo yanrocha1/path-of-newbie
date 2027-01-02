@@ -230,10 +230,7 @@ export function usePlaying(): {
   const view = useWithRoad(alone)
 
   const act = (asked: PlayingAct): void => {
-    if (asked.name === 'playing-step-done' || asked.name === 'playing-step-where') {
-      return actOnStep(asked)
-    }
-    if (actOnJewels(asked) || actOnCopied(asked, texts)) {
+    if (actOnStep(asked) || actOnJewels(asked) || actOnCopied(asked, texts)) {
       return
     }
     if (asked.name === 'playing-open') {

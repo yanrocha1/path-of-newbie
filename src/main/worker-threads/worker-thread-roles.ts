@@ -36,3 +36,5 @@ export type WorkerThreadRole =
   | 'orca-worktree-catalog'
   | 'orca-worktree-stat'
   | 'orcad-event-loop-watchdog'
+  // poe2:
+  | 'poe2-panel-guard'

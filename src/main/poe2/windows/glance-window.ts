@@ -11,8 +11,8 @@ import { noteSmallWindow } from './small-windows'
 import type { WindowRect } from '../../window/presentation/window-bounds-validation'
 
 /** Over the game, `over` is the answer to a copied item, for some seconds, `panel` what the person opens to
- *  see what to do now, and `whole` the search they make there. */
-export type GlanceKind = 'second' | 'over' | 'panel' | 'whole'
+ *  see what to do now, `whole` the search they make there, and `news` what is said once. */
+export type GlanceKind = 'second' | 'over' | 'panel' | 'whole' | 'news'
 
 /** Only the page itself and what was built with it. A shared folder on the network has a host. */
 function isPageFile(url: string, page: string): boolean {

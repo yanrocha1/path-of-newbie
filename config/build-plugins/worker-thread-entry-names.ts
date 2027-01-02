@@ -2,6 +2,8 @@
 export const WORKER_THREAD_ENTRY_NAMES = [
   'runtime-environment-store-worker-entry',
   'warp-theme-parser-worker',
+  // poe2:
+  'poe2-panel-guard-entry',
   'foreign-sqlite-reader-entry',
   'agent-identity-worker-entry',
   'imessage-worker-entry',

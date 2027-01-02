@@ -6,9 +6,11 @@ import { app, BrowserWindow, screen } from 'electron'
 import { spawn } from 'node:child_process'
 import { createInterface } from 'node:readline'
 import { followKeyboard } from '../../../../../src/main/poe2/windows/keyboard-return'
+import { createPanelGuard, type PanelGuard } from '../../../../../src/main/poe2/windows/panel-guard'
 import { createPanelWindow } from '../../../../../src/main/poe2/windows/panel-window'
 import { createWholeWindow } from '../../../../../src/main/poe2/windows/whole-window'
 import { windowsInFront } from '../../../../../src/main/poe2/windows/windows-in-front'
+import { proveStopped } from './painel-parado'
 
 const [how, scene, program] = process.argv.slice(-3) as [string, string, string]
 const wait = (ms: number): Promise<void> => new Promise((done) => setTimeout(done, ms))
@@ -25,6 +27,7 @@ const PRESSED = `data:text/html,<body style="background:rgba(0,0,80,.7)"><script
 /** `sem` is without the fix: the proof has to see the defect where it is. */
 const follow = (window: BrowserWindow): ReturnType<typeof followKeyboard> =>
   how === 'sem' ? followKeyboard(window, undefined, () => {}) : followKeyboard(window)
+const NOBODY: PanelGuard = { watch: () => {}, isWell: () => true, rest: () => {} }
 const over = {
   show: false,
   frame: false,
@@ -170,14 +173,32 @@ async function prove(): Promise<boolean> {
     mayShow: () => true,
     tellHidden: () => {},
     changed: () => {},
-    moved: () => {}
+    moved: () => {},
+    guard: how === 'sem' ? NOBODY : createPanelGuard()
   })
+  // Como a página do painel faz; em `sem` ninguém repara que ela parou.
+  let isPageWell = true
+  const talking = setInterval(() => (isPageWell || how === 'sem') && panel.heard(), 1000)
+  talking.unref()
   const pressPanel = async (times: number): Promise<void> => {
     await game.ask('clicar 200 300')
     await check('clique no painel', 'jogo')
     const got = await drawn!.webContents.executeJavaScript('window.times')
     say(`o painel recebeu ${got} clique(s)`, got === times)
     await toGame('depois do clique no painel', 'g')
+  }
+  if (scene === 'painel-travado' || scene === 'painel-pagina-travada') {
+    await proveStopped({
+      stops: scene === 'painel-travado' ? 'app' : 'page',
+      game,
+      panel,
+      page: () => drawn!.webContents,
+      press: pressPanel,
+      hushed: (isHushed) => void (isPageWell = !isHushed),
+      say
+    })
+    game.end()
+    return isRight
   }
   if (scene.startsWith('painel')) {
     await panel.toggle()

@@ -506,3 +506,23 @@ it('stops putting on who the person was once an item waits for who they are now'
   await dressed.borrowAs(slowly('before'), now(), async () => null)
   expect(put.slice(4)).toEqual(['before: ring', 'before: belt', 'before: hat'])
 })
+
+it('a search about another build waits for who copies, and that time is not of the search', async () => {
+  vi.useFakeTimers({ toFake: ['setTimeout', 'performance'] })
+  const { dressed, person } = dressedEngine()
+  const copy = () =>
+    dressed.borrowAs(person('me'), new AbortController().signal, async () => 'measured')
+  await copy()
+  const { inTurn, clock } = dressed.calm.quietHost({ inTurn: (task) => task() })
+  const from = clock()
+  let isDone = false
+  const turn = inTurn(async () => (isDone = true))
+  await vi.advanceTimersByTimeAsync(3_000)
+  await copy()
+  await vi.advanceTimersByTimeAsync(3_000)
+  expect(isDone).toBe(false)
+  await vi.advanceTimersByTimeAsync(1_500)
+  await turn
+  expect(isDone).toBe(true)
+  expect(clock() - from).toBeLessThan(600)
+})

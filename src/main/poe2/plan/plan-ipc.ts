@@ -33,7 +33,7 @@ function broadcast(news: PlanNews): void {
  *  change, a number or a text: the engine finds them all. */
 export function registerPoe2PlanHandlers(
   store: Poe2BuildStore,
-  service: Pick<PobEngineService, 'borrow' | 'plans' | 'getTreeData'>,
+  service: Pick<PobEngineService, 'borrowShown' | 'plans' | 'getTreeData'>,
   swaps: SwapDesk,
   readSupports: () => Promise<SupportGems>
 ): PlanDesk {

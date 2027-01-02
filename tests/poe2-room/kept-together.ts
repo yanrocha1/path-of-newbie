@@ -26,6 +26,10 @@ export const MARKS: readonly Kept[] = [
   },
   { where: '.lv-traveller', why: 'The painting of who walks, over the road and never pressed.' },
   { where: '.po-piece-mark', why: 'A label of one word, over the drawing of the piece.' },
+  {
+    where: '.wn-cell[data-verdict="first"] .wn-words > b',
+    why: 'A label of two words: the one piece to change first.'
+  },
   { where: '.poe2-tip', why: 'The name of a symbol, over whatever is beside it.' },
   { where: '.example-tag, .gem em, [data-slot="badge"]', why: 'A label of one or two words.' },
   { where: '.point-label', why: 'The name of one point of the tree, in one line, as a label.' },

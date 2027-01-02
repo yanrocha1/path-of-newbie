@@ -11,9 +11,7 @@ import { swapTitle, thePiece } from '../shopping/improve-words'
 import { OF_ELEMENT } from '../swap/number-looks'
 import { ATTRIBUTE_TEXT } from '../swap/SwapSides'
 import { pieceName } from '../swap/piece-in-game'
-import type { TableLine } from '../shopping/Showcase'
 import { SLOT_WORDS } from '../live/slot-words'
-import { damageLabel } from '../swap/swap-words'
 
 export type StepWords = {
   readonly title: readonly [string, string]
@@ -223,15 +221,9 @@ export function stepWords(
     }
     case 'charm':
       return {
-        title: swapTitle(step.unseen ? 'foundUse' : 'foundMissing', t('foundOneCharm'), texts),
-        text: t(step.unseen ? 'foundCharmUnseen' : 'foundCharmText'),
-        short: t(step.unseen ? 'foundUnseenShort' : 'foundEmptyShort')
-      }
-    case 'socket':
-      return {
-        title: swapTitle(step.unseen ? 'foundUse' : 'foundMissing', t('foundJewel'), texts),
-        text: t(step.unseen ? 'foundSocketUnseen' : 'foundSocketText'),
-        short: t(step.unseen ? 'foundUnseenShort' : 'foundEmptyShort')
+        title: swapTitle('foundMissing', t('foundOneCharm'), texts),
+        text: t('foundCharmText'),
+        short: t('foundEmptyShort')
       }
     case 'point': {
       const to = step.to === null || step.to === step.point ? null : known.pointName(step.to)
@@ -252,45 +244,6 @@ export function stepWords(
         short: ''
       }
   }
-}
-
-const RESISTANCES = ['fire', 'cold', 'lightning', 'chaos'] as const
-
-/** Without the pieces the engine counts the resistances of nobody: the card does not say them. */
-export const withoutResistances = (card: SwapCard): SwapCard => {
-  const hidden = { fire: null, cold: null, lightning: null, chaos: null }
-  return {
-    ...card,
-    before: { ...card.before, ...hidden },
-    after: { ...card.after, ...hidden },
-    worse: card.worse?.filter(({ what }) => !RESISTANCES.some((one) => one === what)) ?? null
-  }
-}
-
-/** Every number that goes up or down, and none that stays. */
-export function cardLines(card: SwapCard, { t, n }: Poe2Texts): readonly TableLine[] {
-  const { before, after, effectiveLife, chaosImmune } = card
-  const rows: readonly (readonly [TextKey, number | null, number | null, string])[] = [
-    [damageLabel(card), before.damage, after.damage, ''],
-    ['effectiveLife', effectiveLife?.before ?? null, effectiveLife?.after ?? null, ''],
-    ['life', before.life, after.life, ''],
-    ['shield', before.shield, after.shield, ''],
-    ...RESISTANCES.filter((stat) => stat !== 'chaos' || !chaosImmune).map(
-      (stat) => [stat, before[stat], after[stat], '%'] as const
-    )
-  ]
-  return rows.flatMap(([name, was, is, unit]) =>
-    was === null || is === null || Math.round(was) === Math.round(is)
-      ? []
-      : [
-          {
-            name: t(name),
-            now: `${n(was)}${unit}`,
-            after: `${n(is)}${unit}`,
-            turn: is > was ? ('better' as const) : ('worse' as const)
-          }
-        ]
-  )
 }
 
 /** What the answer does not know, so that nobody takes it for more. */

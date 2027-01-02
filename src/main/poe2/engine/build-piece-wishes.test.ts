@@ -72,8 +72,68 @@ describe.runIf(process.platform === 'win32')('what to look for in one piece', ()
       { is: 'number', what: ['cold'], by: 33 },
       { is: 'number', what: ['shield'], by: 79, short: null }
     ])
+    // The first one comes from more than one mod: it gives its place to nothing, and still says what it gives.
+    expect((await wishes('Weapon 1')).lines).toMatchObject([
+      { line: '94% increased Chaos Damage', is: 'holds', gives: { is: 'share', what: 'damage' } },
+      { line: '+4 to Level of all Chaos Spell Skills', is: 'holds' },
+      { line: '28% increased Cast Speed', is: 'holds' }
+    ])
     expect(await wishes('Body Armour')).toEqual({ status: 'unique', wishes: [] })
-    expect(await wishes('Helmet')).toEqual({ status: 'costs', wishes: [] })
+    const helmet = await wishes('Helmet')
+    expect(helmet).toMatchObject({ status: 'costs', wishes: [], free: 0 })
+    // Each line by what is lost without it, and the one a skill asks for is never of no use.
+    expect(helmet.lines).toMatchObject([
+      { line: '+88 to maximum Energy Shield', is: 'holds', gives: { what: ['shield'], by: 307 } },
+      { line: '71% increased Energy Shield', is: 'holds', gives: { what: ['shield'] } },
+      { line: '+122 to maximum Mana', is: 'spare', gives: null },
+      { line: '+33% to Lightning Resistance', is: 'holds', gives: { by: 33 } },
+      { line: '+38% to Fire Resistance', is: 'holds', gives: { by: 35 } },
+      { line: '+31 to Intelligence', is: 'holds', asked: 'int' }
+    ])
+  }, 60_000)
+
+  it('calls a small number weak, and says the usual one of that level', async () => {
+    await controller.loadBuild(
+      HIGH_LICH.replace('+24% to Lightning Resistance', '+9% to Lightning Resistance')
+    )
+    const line = '+9% to Lightning Resistance'
+    const roleIn = async (): Promise<unknown> =>
+      (await wishes('Gloves')).lines?.find((one) => one.line === line)
+    expect(await roleIn()).toMatchObject({
+      is: 'weak',
+      gives: { what: ['lightning'], by: 9 },
+      usual: '+33% to Lightning Resistance'
+    })
+  }, 60_000)
+
+  it('measures a jewel in its socket, and what one would give in an empty one', async () => {
+    const withSocket = HIGH_LICH.replace(/nodes="/, 'nodes="28544,55180,3443,14548,10320,')
+    await controller.loadBuild(withSocket)
+    const empty = await wishes('Jewel 28544')
+    expect(empty).toMatchObject({ status: 'wishes', lines: [], free: 4 })
+    expect(empty.wishes[0]!.both).toBeDefined()
+    expect((await wishes('Jewel 25970')).status).toBe('not-measured')
+
+    const jewel = `Rarity: RARE
+Rune Shard
+Sapphire
+Implicits: 0
+14% increased Chaos Damage
+9% increased maximum Energy Shield`
+    await controller.loadBuild(
+      withSocket
+        .replace('<ItemSet id="1">', `<Item id="90">${jewel}</Item><ItemSet id="1">`)
+        .replace(
+          /(<Spec [^>]*)\/>/,
+          '$1><Sockets><Socket nodeId="28544" itemId="90"/></Sockets></Spec>'
+        )
+    )
+    const worn = await wishes('Jewel 28544')
+    expect(worn.free).toBe(2)
+    expect(worn.lines).toMatchObject([
+      { line: '14% increased Chaos Damage', is: 'holds', gives: { is: 'share', what: 'damage' } },
+      { line: '9% increased maximum Energy Shield', is: 'holds' }
+    ])
   }, 60_000)
 
   it('goes by the level of the person when the build is ahead of it', async () => {

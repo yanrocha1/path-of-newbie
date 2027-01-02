@@ -8,7 +8,12 @@ import { Button } from '../system/Button'
 import { ListRow, Rows } from '../system/Rows'
 
 /** Which pieces the app does not know, each with the way to say there is none. */
-export function CopyPieces({ slots }: { slots: readonly OwnSlot[] }): React.JSX.Element {
+export function CopyPieces(props: {
+  slots: readonly OwnSlot[]
+  /** The board beside it already shows which ones. */
+  isBrief?: boolean
+}): React.JSX.Element {
+  const { slots, isBrief } = props
   const { t } = useText()
   useCopiedKnown()
   const copied = useCopiedItem(({ state }) => state)
@@ -27,27 +32,29 @@ export function CopyPieces({ slots }: { slots: readonly OwnSlot[] }): React.JSX.
           {t('setCopiedBroken')}
         </p>
       ) : null}
-      <section className="im-look im-copy" data-many={slots.length > 4 || undefined}>
-        <h2>{t('foundToCopy')}</h2>
-        <Rows label={t('foundToCopy')}>
-          {slots.map((slot) => (
-            <ListRow
-              key={slot}
-              title={t(SLOT_WORDS[slot])}
-              aside={
-                <Button
-                  kind="word"
-                  aria-label={t('foundIsBareOf', { place: t(SLOT_WORDS[slot]) })}
-                  onClick={() => void sayBare([slot])}
-                >
-                  {t('foundIsBare')}
-                </Button>
-              }
-            />
-          ))}
-        </Rows>
-      </section>
-      {slots.length > 1 ? (
+      {isBrief ? null : (
+        <section className="im-look im-copy" data-many={slots.length > 4 || undefined}>
+          <h2>{t('foundToCopy')}</h2>
+          <Rows label={t('foundToCopy')}>
+            {slots.map((slot) => (
+              <ListRow
+                key={slot}
+                title={t(SLOT_WORDS[slot])}
+                aside={
+                  <Button
+                    kind="word"
+                    aria-label={t('foundIsBareOf', { place: t(SLOT_WORDS[slot]) })}
+                    onClick={() => void sayBare([slot])}
+                  >
+                    {t('foundIsBare')}
+                  </Button>
+                }
+              />
+            ))}
+          </Rows>
+        </section>
+      )}
+      {slots.length > 1 && !isBrief ? (
         <div className="im-acts">
           <Button kind="word" onClick={() => void sayBare(slots)}>
             {t('foundRestIsBare')}

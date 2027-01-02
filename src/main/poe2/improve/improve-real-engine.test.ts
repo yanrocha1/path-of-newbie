@@ -12,9 +12,11 @@ import {
 } from '../engine/wish-builds.test-support'
 import { openRealImprove, type RealImprove } from './improve-real.test-support'
 
-const BROKEN = ['attribute', 'spirit', 'resistance', 'empty', 'charm', 'socket']
-const stageOf = ({ kind }: ImproveStep): number =>
-  BROKEN.includes(kind) ? 0 : kind === 'piece' ? 2 : 1
+const BROKEN = ['attribute', 'spirit', 'resistance', 'empty', 'charm']
+const stageOf = (step: ImproveStep): number => {
+  const { kind } = step
+  return BROKEN.includes(kind) ? 0 : kind === 'piece' ? 2 : 1
+}
 
 // The bundled Lua runtime is Windows DLLs, so nothing outside Windows can load it.
 describe.runIf(process.platform === 'win32')('what to improve, with the real engine', () => {
@@ -35,7 +37,13 @@ describe.runIf(process.platform === 'win32')('what to improve, with the real eng
     '%s',
     async (_name, xml, knowsDamage) => {
       const { news, state } = await real.improve(xml)
-      const { steps, about } = state
+      const { steps, about, pieces = [] } = state
+      expect(pieces.length).toBeGreaterThan(0)
+      for (const { slot, status, lines, search } of pieces) {
+        expect(slot).not.toMatch(/^(?:Flask|Charm)/)
+        expect(status === 'wishes').toBe(search !== null)
+        expect(status === 'unique' || lines.length > 0 || status !== 'good').toBe(true)
+      }
       expect(steps.length).toBeGreaterThan(0)
       expect(steps.length).toBeLessThanOrEqual(5)
       expect(steps.map(stageOf)).toEqual(steps.map(stageOf).toSorted())
@@ -59,6 +67,35 @@ describe.runIf(process.platform === 'win32')('what to improve, with the real eng
     },
     300_000
   )
+
+  it('measures the weapon of the other set with it in hand', async () => {
+    const bare = [
+      ...(['Weapon 2', 'Helmet', 'Body Armour', 'Gloves', 'Boots', 'Belt'] as const),
+      ...(['Amulet', 'Ring 1', 'Ring 2'] as const)
+    ]
+    const wand = (...lines: readonly string[]): string =>
+      [
+        'Item Class: Wands\nRarity: Rare\nRune Branch\nWithered Wand',
+        'Item Level: 80',
+        lines.join('\n')
+      ].join('\n--------\n')
+    const stage = { spec: 1, itemSet: 1, mainSocketGroup: 1 }
+    const pieces = [
+      { slot: 'Weapon 1', text: wand('28% increased Cast Speed') } as const,
+      { slot: 'Weapon 1 Swap', text: wand('+4 to Level of all Chaos Spell Skills') } as const
+    ]
+    const own = { stage, level: 94, points: null, pieces }
+    const { state } = await real.improve(HIGH_LICH, { character: 'one', own, bare, point: null })
+    const of = (slot: string) => state.pieces?.find((one) => one.slot === slot)
+    expect(of('Weapon 1')?.lines).toMatchObject([
+      { line: '28% increased Cast Speed', gives: { what: 'damage' } }
+    ])
+    expect(of('Weapon 1 Swap')).toMatchObject({
+      lines: [
+        { line: '+4 to Level of all Chaos Spell Skills', is: 'holds', gives: { what: 'damage' } }
+      ]
+    })
+  }, 300_000)
 
   it('asks nothing for a main skill still to come, and says what the others lack', async () => {
     // All they wear is one belt, so that nothing else is not known.

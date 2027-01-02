@@ -60,6 +60,8 @@ export type ReadyBuild = {
 /** What the readings need from the service, which owns the worker and the build. */
 export type PhaseReadingsHost = {
   readonly inTurn: <T>(task: () => Promise<T>) => Promise<T>
+  /** Leaves out the time a turn waited for who copies items. */
+  readonly clock?: () => number
   /** Of the stage on the screens, unless another is asked for. */
   readonly readyBuild: (
     phaseOf?: () => Poe2PhaseSelection
@@ -153,7 +155,7 @@ export class PhaseReadings {
     options: Poe2OptimizeOptions,
     signal?: AbortSignal
   ): Promise<Poe2PhaseReading<Poe2OptimizedBuild>> {
-    return searchInTurns(this.host, (send) => optimizeBuild(send, options), signal)
+    return searchInTurns(this.host, (send) => optimizeBuild(send, options, this.host.clock), signal)
   }
 
   /** The plan `optimize` found, in small steps to take one at a time. */

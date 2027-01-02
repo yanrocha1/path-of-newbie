@@ -1,12 +1,12 @@
-/** As many dots as a square of the inventory has in the pictures of the app, and in those of the site
- *  with the density they come in (pictures/GamePicture.tsx). */
-const DOTS_A_SQUARE = 108
+/** As many dots as a square of the inventory has in the pictures of the app, and in those of the site. */
+const DOTS_A_SQUARE = { app: 108, site: 47 } as const
 
 /** The size of a picture says how many squares it takes: with it, all are drawn at one scale. */
-function keepSquares({ target }: React.SyntheticEvent): void {
+export function keepSquares({ target }: React.SyntheticEvent): void {
   if (target instanceof HTMLImageElement && target.naturalWidth > 0) {
-    target.style.setProperty('--wide', String(target.naturalWidth / DOTS_A_SQUARE))
-    target.style.setProperty('--tall', String(target.naturalHeight / DOTS_A_SQUARE))
+    const dots = DOTS_A_SQUARE[target.dataset.gamePicture === undefined ? 'app' : 'site']
+    target.style.setProperty('--wide', String(target.naturalWidth / dots))
+    target.style.setProperty('--tall', String(target.naturalHeight / dots))
   }
 }
 

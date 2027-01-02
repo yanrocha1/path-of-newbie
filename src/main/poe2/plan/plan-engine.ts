@@ -12,6 +12,7 @@ import type { PlanSuggestion } from '../../../shared/poe2/plan'
 import type { SwapRefusal } from '../../../shared/poe2/swap'
 import type { Poe2CompactTree } from '../../../shared/poe2/tree'
 import { mapErrorToReason } from '../engine/pob-engine-guard'
+import { isGivingWay, patiently } from '../engine/pob-engine-loan'
 import { asList, asRec } from '../engine/pob-engine-upgrade-values'
 import { measurePlans, numbersWith, type SendToEngine } from '../engine/pob-engine-readings'
 import type { PobEngineService } from '../engine/pob-engine-service'
@@ -79,7 +80,7 @@ export type PlanEngine = {
   ) => Promise<WrittenStep | Reason>
 }
 
-type Engine = Parameters<Parameters<PobEngineService['borrow']>[0]>[0]
+type Engine = Parameters<Parameters<typeof patiently>[0]>[0]
 
 const optionsOf = ({ kind: _kind, ...options }: PlanWanted): Poe2OptimizeOptions => options
 
@@ -97,7 +98,7 @@ async function textsOf(
 }
 
 export function planEngine(
-  service: Pick<PobEngineService, 'borrow' | 'plans' | 'getTreeData'>,
+  service: Pick<PobEngineService, 'borrowShown' | 'plans' | 'getTreeData'>,
   readGems: () => Promise<readonly SupportGem[]>
 ): PlanEngine {
   /** Only on the build the plan is for, never on one saved in the meantime. */
@@ -105,17 +106,22 @@ export function planEngine(
     savedXml: string,
     task: (engine: Engine) => Promise<T>
   ) => Promise<T | Reason> = (savedXml, task) =>
-    service.borrow(async (engine, xml) => {
-      if (xml !== savedXml) {
-        return { reason: 'stale' as const }
-      }
-      try {
-        return await task(engine)
-      } catch (error) {
-        console.error('[poe2] a step of the plan was not worked out', error)
-        return { reason: mapErrorToReason(error) }
-      }
-    })
+    service.borrowShown(
+      patiently(async (engine, xml) => {
+        if (xml !== savedXml) {
+          return { reason: 'stale' as const }
+        }
+        try {
+          return await task(engine)
+        } catch (error) {
+          if (isGivingWay(error)) {
+            throw error
+          }
+          console.error('[poe2] a step of the plan was not worked out', error)
+          return { reason: mapErrorToReason(error) }
+        }
+      })
+    )
   /** Loads the build itself: whoever had the engine before may have left another one in it. */
   const numbersIn = async (
     engine: Engine,

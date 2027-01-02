@@ -37,7 +37,7 @@ export class DressedEngine {
   private open: { readonly base: string; readonly wanted: string } | null = null
   /** They wait beside another build, to be back without being loaded again. */
   private isAside = false
-  private readonly calm = new EngineCalm()
+  readonly calm = new EngineCalm()
   private preparing = 0
   /** Who the last copied item is for. */
   private wantedKey: string | null = null

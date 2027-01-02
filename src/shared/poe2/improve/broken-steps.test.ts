@@ -102,3 +102,27 @@ it('does not ask to copy what the person said is not there', () => {
     { kind: 'empty', slot: 'Boots', said: true }
   ])
 })
+
+const withSockets = (unseen: boolean) =>
+  brokenSteps(
+    {
+      facts,
+      findings: [
+        ...[21984, 26725, 28475].map((socket) => ({
+          kind: 'empty-slot' as const,
+          basis: 'missing' as const,
+          slot: `Jewel ${socket}`
+        })),
+        { kind: 'empty-charms', basis: 'missing', count: 2 }
+      ]
+    },
+    { level: 80, uncounted: { left: {} }, mainHand: null, unseen, bare: [] }
+  ).steps
+
+it('never tells of a jewel or a Charm to get for a place it only has not seen', () => {
+  expect(withSockets(true)).toEqual([])
+})
+
+it('has no step for an empty socket, not even of the build alone', () => {
+  expect(withSockets(false).map(({ kind }) => kind)).toEqual(['charm'])
+})

@@ -1,4 +1,5 @@
 import { GAVE_WAY, type Patience } from './pob-engine-loan'
+import type { PhaseReadingsHost } from './pob-engine-phase-readings'
 
 /** Who copied one item is about to copy another: what can wait comes after that. */
 const QUIET_MS = 4_000
@@ -76,6 +77,39 @@ export class EngineCalm {
       const done = await work(() => this.isWaitedFor(isShown) && performance.now() < last())
       if (done !== GAVE_WAY) {
         return done as T
+      }
+    }
+  }
+
+  private waited = 0
+
+  /** For a search about another build: who copies an item would find that one loaded each time. How long
+   *  its turns waited is no time of the search. */
+  quietHost<H extends Pick<PhaseReadingsHost, 'inTurn'>>(host: H): H & { clock: () => number } {
+    return {
+      ...host,
+      inTurn: (task) => this.whenQuiet(host.inTurn, task),
+      clock: () => performance.now() - this.waited
+    }
+  }
+
+  /** A turn that begins only when nobody copied an item for some seconds. */
+  private async whenQuiet<T>(
+    inTurn: PhaseReadingsHost['inTurn'],
+    task: () => Promise<T>
+  ): Promise<T> {
+    for (;;) {
+      const from = performance.now()
+      await this.quiet(QUIET_MS, () => Infinity, true)
+      this.waited += performance.now() - from
+      // An item may have come while this waited for its turn.
+      const done = await inTurn(async () =>
+        !this.isItemWaiting() && performance.now() >= this.answeredAt + QUIET_MS
+          ? { value: await task() }
+          : null
+      )
+      if (done) {
+        return done.value
       }
     }
   }

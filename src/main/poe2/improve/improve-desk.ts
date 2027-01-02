@@ -95,6 +95,9 @@ export class ImproveDesk {
     if (!saved?.xml || !kept) {
       return { status: 'none' }
     }
+    if (kept === 'old') {
+      return { status: 'changed', isOld: true }
+    }
     const subject = await this.parts.engine.who(saved)
     // Another character has nothing to do with these: they come back with the one they are of.
     if (kept.who !== subject.who) {
@@ -109,6 +112,7 @@ export class ImproveDesk {
       ? {
           status: 'ready',
           stopped: kept.stopped,
+          ...(kept.board && { pieces: kept.board }),
           about: kept.about,
           ...ofLevel(
             stillToCopy(kept.steps, subject).map((step) =>
@@ -233,14 +237,15 @@ export class ImproveDesk {
     const kept: KeptImprove | null =
       so.about && whose
         ? {
-            version: 1,
+            version: 2,
             base,
             pieces: whose.key,
             who: whose.who,
             plan,
             stopped,
             steps: so.steps,
-            about: so.about
+            about: so.about,
+            ...(so.pieces && { board: so.pieces })
           }
         : null
     if (kept) {
@@ -281,6 +286,7 @@ const working = ({ stage, since, so, whose, levelNow, toCopy }: Run): ImproveSta
   stage,
   since,
   about: so.whole === 0 ? null : so.about,
+  ...(so.pieces && { pieces: so.pieces }),
   ...ofLevel(stillToCopy(so.steps.slice(0, so.whole), toCopy), whose?.saidLevel ?? null, levelNow)
 })
 

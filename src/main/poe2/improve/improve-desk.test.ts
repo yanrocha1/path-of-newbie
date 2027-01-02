@@ -1,4 +1,4 @@
-import { mkdtemp, rm } from 'node:fs/promises'
+import { mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -545,4 +545,50 @@ it('tells the AI of the pieces worn only with leave, and never a name the file m
   const told = improveDetails(state, true)
   expect(told).toContain('elemental resistances')
   expect(told).not.toContain('Ignore the rules')
+})
+
+it('says of every worn piece what was measured, one at a time, and keeps it', async () => {
+  open()
+  who = { wishes: { Helmet: [wish('+80 to maximum Life', share('effectiveLife', 0.05))] } }
+  const state = await answer()
+  const board = (one: ImproveState): readonly string[] =>
+    ('pieces' in one ? (one.pieces ?? []) : []).map(({ slot }) => slot)
+  const counts = news.map((one) => board(one).length)
+  expect(counts).toEqual(counts.toSorted((a, b) => a - b))
+  expect(new Set(counts).size).toBeGreaterThan(5)
+  expect(state.pieces?.find(({ slot }) => slot === 'Helmet')).toMatchObject({
+    status: 'wishes',
+    search: { filters: expect.anything() }
+  })
+  expect(state.pieces?.find(({ slot }) => slot === 'Boots')).toMatchObject({ status: 'good' })
+  open()
+  expect(board(await desk.get())).toEqual(board(state))
+})
+
+it('measures the other weapons and the jewels too, and says when the main skill does not use those weapons', async () => {
+  open()
+  const change = { apart: ['Weapon 1 Swap', 'Jewel 7'] }
+  who = { change }
+  const used = await answer()
+  const of = (state: typeof used, slot: string) => state.pieces?.find((one) => one.slot === slot)
+  expect(of(used, 'Jewel 7')).toMatchObject({ status: 'good' })
+  expect(of(used, 'Weapon 1 Swap')).not.toHaveProperty('idle')
+  who = {
+    change: {
+      ...change,
+      key: 'other pieces',
+      otherHands: async () => ({
+        status: 'calculated' as const,
+        phaseKey: '',
+        values: { isIdle: true, wishes: new Map(), values: new Map() }
+      })
+    }
+  }
+  expect(of(await answer(), 'Weapon 1 Swap')).toMatchObject({ idle: true })
+})
+
+it('a list of the version before says that it has to be made again', async () => {
+  open()
+  await writeFile(path.join(folder, POE2_IMPROVE_FILE), JSON.stringify({ version: 1, steps: [] }))
+  expect(await desk.get()).toEqual({ status: 'changed', isOld: true })
 })

@@ -5,6 +5,7 @@ import { act, cleanup, render } from '@testing-library/react'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { PICTURE_AGAIN_MS } from '../../../../shared/poe2/game-pictures'
 import { GamePicture } from './GamePicture'
+import { ItemImage } from '../shell/item-images'
 import { picturesAre } from './picture-door'
 
 const PICTURE = 'data:image/png;base64,AAAA'
@@ -61,9 +62,7 @@ it('shows our symbol, and asks for the picture only once the person sees it', as
   expect(place.querySelector('svg')).not.toBeNull()
   await seen()
   expect(get).toHaveBeenCalledExactlyOnceWith('gem:Fireball')
-  // Its own size said larger, and no `src` to undo that.
-  expect(place.querySelector('img')?.hasAttribute('src')).toBe(false)
-  expect(place.querySelector('img')?.getAttribute('srcset')).toBe(`${PICTURE} 0.4x`)
+  expect(place.querySelector('img')?.getAttribute('src')).toBe(PICTURE)
   expect(place.querySelector('svg')).toBeNull()
 })
 
@@ -116,7 +115,7 @@ it('asks again by itself, each time later, and shows the picture that then comes
   get.mockResolvedValue(PICTURE)
   await wait(second)
   await seenNow()
-  expect(place.querySelector('img')?.getAttribute('srcset')).toBe(`${PICTURE} 0.4x`)
+  expect(place.querySelector('img')?.getAttribute('src')).toBe(PICTURE)
   await wait(24 * 60 * 60_000)
   expect(get).toHaveBeenCalledTimes(3)
 })
@@ -156,4 +155,15 @@ it('keeps a tall one inside its frame', async () => {
   const styles = path.join(import.meta.dirname, '../styles/poe2-playing.css')
   const [, rules = ''] = (await readFile(styles, 'utf8')).split('\n  .pl-drawing {')
   expect(rules.slice(0, rules.indexOf('}'))).toContain('grid-template: 100% / 100%')
+})
+
+it('is never drawn larger than it is, whatever the room, and says no other size than its own', async () => {
+  const place = show()
+  await settle()
+  await seen()
+  const { container } = render(<ItemImage name="Sapphire_Ring" />)
+  for (const img of [place.querySelector('img'), container.querySelector('img')]) {
+    expect(img?.style.objectFit).toBe('scale-down')
+    expect(img?.hasAttribute('srcset')).toBe(false)
+  }
 })

@@ -6,6 +6,9 @@ import type { Poe2UnreadReason } from '../engine'
 import type { OwnSlot } from '../live/own-pieces'
 import type { SwapCard } from '../swap'
 import type { TradeQuery } from '../trade/trade-link'
+import type { PieceReport } from './piece-verdict'
+
+export type { PieceReport } from './piece-verdict'
 
 export const POE2_IMPROVE_CHANNELS = {
   start: 'poe2-improve:start',
@@ -36,9 +39,6 @@ export type ShortResistance = {
   /** To reach now: in the campaign nobody is at the limit, and only below zero is a hole. */
   readonly enough: number
 } & Maybe
-
-/** Nobody told the app what is there: it may well not be empty. */
-type Unseen = { readonly unseen?: true }
 
 /** What does not work, or is how people die. */
 export type BrokenStep =
@@ -71,8 +71,7 @@ export type BrokenStep =
       readonly said?: true
       readonly buy: ImproveBuy
     }
-  | (Unseen & { readonly kind: 'charm'; readonly count: number; readonly buy: ImproveBuy })
-  | (Unseen & { readonly kind: 'socket'; readonly point: number })
+  | { readonly kind: 'charm'; readonly count: number; readonly buy: ImproveBuy }
 
 export type FreeStep =
   /** The person has a point to spend, and the build says where. */
@@ -122,6 +121,9 @@ export type ImproveAbout = {
  *  while these are of now. */
 type LevelNow = number | null
 
+/** What is known of each worn piece so far, for the board. */
+type Pieces = { readonly pieces?: readonly PieceReport[] }
+
 export type ImproveState =
   | { readonly status: 'none' }
   /** The build or the pieces are others since then. */
@@ -129,9 +131,11 @@ export type ImproveState =
       readonly status: 'changed'
       /** Only because the last piece the app did not know was told. */
       readonly knowsPieces?: true
+      /** An older version of the app made it. */
+      readonly isOld?: true
     }
   | { readonly status: 'failed'; readonly reason: Poe2UnreadReason }
-  | {
+  | (Pieces & {
       readonly status: 'working'
       readonly stage: ImproveStage
       /** By this computer's clock. */
@@ -139,15 +143,15 @@ export type ImproveState =
       readonly steps: readonly ImproveStep[]
       readonly about: ImproveAbout | null
       readonly levelNow?: LevelNow
-    }
-  | {
+    })
+  | (Pieces & {
       readonly status: 'ready'
       /** The person stopped it: there may be more. */
       readonly stopped: boolean
       readonly steps: readonly ImproveStep[]
       readonly about: ImproveAbout
       readonly levelNow?: LevelNow
-    }
+    })
 
 export type Poe2ImproveApi = {
   start: () => Promise<ImproveState>

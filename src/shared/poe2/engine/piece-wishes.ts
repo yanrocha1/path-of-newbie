@@ -42,6 +42,25 @@ export type Poe2PieceWish = {
   /** `instead` is the same mod with a lower roll. */
   readonly better: boolean
   readonly gain: Poe2WishGain
+  /** The whole of it in damage and in toughness, each a fraction of today's. */
+  readonly both?: { readonly damage: number; readonly defence: number }
+}
+
+/** What one line of the worn piece does for the character, measured by taking it away. */
+export type Poe2LineRole = {
+  /** As the engine writes it, in the game's English. */
+  readonly line: string
+  /** `spare`: there is enough of it without this line. `silent`: taking it away changes no number the
+   *  engine has. `unknown`: it changes one the app cannot tell the worth of. */
+  readonly is: 'holds' | 'weak' | 'spare' | 'silent' | 'unknown'
+  /** What would be lost without it. */
+  readonly gives: Poe2WishGain | null
+  /** A small number: the same line as a realistic piece has it at the level of the person. */
+  readonly usual?: string
+  /** Without it something of the build would stop working. */
+  readonly asked?: Poe2Attribute | 'spirit'
+  /** In damage and toughness together, a fraction of today's. */
+  readonly worth: number
 }
 
 export type Poe2PieceWishes = {
@@ -51,6 +70,12 @@ export type Poe2PieceWishes = {
   readonly status: 'wishes' | 'good' | 'costs' | 'unique' | 'not-measured'
   /** At most three, the most helpful first, and all of them fit in one piece. */
   readonly wishes: readonly Poe2PieceWish[]
+  /** As `wishes`, and no line that holds the piece goes away for them. Only where `lines` are. */
+  readonly gains?: readonly Poe2PieceWish[]
+  /** Only the lines the engine could take away one by one. */
+  readonly lines?: readonly Poe2LineRole[]
+  /** How many more lines the piece takes. */
+  readonly free?: number
 }
 
 /** An answer always says which piece it is about: the person's own, or the one the build asks for. */

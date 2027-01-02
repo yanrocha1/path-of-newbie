@@ -1,3 +1,5 @@
+import { OWN_SIZE } from '../pictures/own-size'
+
 const files = import.meta.glob<string>('../assets/*.webp', {
   eager: true,
   query: '?url',
@@ -51,5 +53,5 @@ export function assetUrl(file: string): string {
 
 /** Without a size, the place it sits in decides. */
 export function ItemImage({ name, size }: { name: ImageName; size?: number }): React.JSX.Element {
-  return <img width={size} height={size} alt="" src={assetUrl(`${name}.webp`)} />
+  return <img width={size} height={size} alt="" src={assetUrl(`${name}.webp`)} style={OWN_SIZE} />
 }

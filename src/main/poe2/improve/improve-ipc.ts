@@ -16,7 +16,7 @@ import { improveEngine } from './improve-engine'
 /** Registers what to look for in each piece, and with it what to improve, found without any AI. The window sends nothing but the three asks. */
 export function registerPoe2Improve(
   store: Poe2BuildStore,
-  service: Pick<PobEngineService, 'readAs' | 'plans' | 'getTreeData' | 'readings'>,
+  service: Pick<PobEngineService, 'readAs' | 'borrowShown' | 'plans' | 'getTreeData' | 'readings'>,
   plans: PlanDesk,
   live: Pick<
     ReturnType<typeof registerPoe2Live>,

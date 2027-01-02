@@ -7,6 +7,7 @@ import type {
   ImproveState,
   ImproveStep
 } from '../../../../shared/poe2/improve'
+import { asJudged } from '../../../../shared/poe2/improve/piece-verdict'
 import type { PlanState } from '../../../../shared/poe2/plan'
 import type { SwapCard } from '../../../../shared/poe2/swap'
 import { showGearOf } from '../build/gear-view'
@@ -14,13 +15,16 @@ import { loadGameWords } from '../game-tip/game-texts'
 import { Full, pause, type Story } from '../playing/pretend-app.fixture-data'
 import { pretendAlso } from '../playing/pretend-main.fixture-data'
 import { usePoe2Preferences } from '../preferences/preferences-store'
-import { ALL_PIECES, tellAllKnown } from '../screens/approved-improve.fixture-data'
-import { showApproved } from '../screens/approved-screens.fixture-data'
+import { tellAllKnown } from '../screens/approved-improve.fixture-data'
+import { followedAt, LEVEL, showApproved } from '../screens/approved-screens.fixture-data'
 import { APPROVED_WISHES } from '../screens/approved-wishes.fixture-data'
 import { Poe2Shell } from '../shell/Poe2Shell'
 import { POINT, SUPPORT } from '../swap/swap-cards.fixture-data'
 import { improveSaying } from './pretend-improve.fixture-data'
 import { useImprove } from './improve-store'
+import { useLive } from '../live/live-store'
+import { NO_PIECES } from '../../../../shared/poe2/live'
+import { REPORTS, RING_WISHES, SOCKETS, WORN_PIECES } from './worn-board.fixture-data'
 
 const buy = (slot: string, wishes: readonly Poe2PieceWish[] = []): ImproveBuy => ({
   slot,
@@ -90,7 +94,10 @@ const short = (
     )
   }
 }
-const RESISTANCE = short('Ring 2', { cold: [32, 40], fire: [58, 17] })
+const RESISTANCE: ImproveStep = {
+  ...(short('Ring 2', { fire: [58, 17] }) as ImproveStep & { kind: 'resistance' }),
+  buy: buy('Ring 2', RING_WISHES)
+}
 /** The big point first and the way to it after, as the engine tells them. */
 const POINTS: SwapCard = {
   ...POINT,
@@ -135,6 +142,14 @@ const ready = (
   status: 'ready',
   stopped,
   steps,
+  ...(about.withoutPieces
+    ? {}
+    : {
+        pieces:
+          about.of === 'build'
+            ? REPORTS.map((one) => ({ ...one, status: 'good' as const, lines: [], wishes: [] }))
+            : REPORTS.map((one) => ({ ...one, ...asJudged(one, !about.unknownDamage) }))
+      }),
   about: { ...ABOUT, ...about }
 })
 
@@ -151,7 +166,12 @@ const planState = (taken: number): PlanState => ({
 /** `opens`: which of the others the person presses. */
 const scene = (
   state: ImproveState,
-  { opens, plansTaken = 0, ...story }: Story & { opens?: number; plansTaken?: number } = {}
+  {
+    opens,
+    plansTaken = 0,
+    nothingCopied = false,
+    ...story
+  }: Story & { opens?: number; plansTaken?: number; nothingCopied?: boolean } = {}
 ): ReturnType<typeof defineFixture> => {
   const show = (): void => {
     showApproved({ tab: 'shop', withoutAi: true, ...story })
@@ -160,8 +180,15 @@ const scene = (
       poe2Improve: improveSaying(state),
       poe2Plan: { get: async () => planState(plansTaken) } as never
     })
-    tellAllKnown(ALL_PIECES)
-    useImprove.setState({ state, isOpen: state.status === 'none' ? null : true })
+    tellAllKnown(nothingCopied ? NO_PIECES : WORN_PIECES)
+    const followed = followedAt(LEVEL)
+    useLive.setState({
+      state: {
+        ...followed,
+        character: { ...followed.character, taken: [...followed.character.taken, ...SOCKETS] }
+      }
+    })
+    useImprove.setState({ state, isOpen: true })
     if (story.language !== 'en') {
       usePoe2Preferences.setState({ gameLanguage: 'pt' })
       void loadGameWords('pt')
@@ -175,7 +202,7 @@ const scene = (
       await pause()
       await pause()
       if (opens !== undefined) {
-        document.querySelectorAll<HTMLElement>('.im-rows button')[opens]?.click()
+        document.querySelectorAll<HTMLElement>('.wn-path button')[opens]?.click()
         await pause()
       }
       for (const label of story.press ?? []) {
@@ -191,16 +218,18 @@ const scene = (
   })
 }
 
-const WHOLE = [
+const WHOLE: readonly ImproveStep[] = [
   RESISTANCE,
-  { kind: 'point', point: 48401, to: 1140 } as const,
   plan(1),
   plan(2),
-  WEAPON
+  { kind: 'piece', buy: buy('Weapon 1', REPORTS[0]!.wishes) },
+  { kind: 'piece', buy: buy('Body Armour', REPORTS[4]!.wishes) }
 ]
 export const before = scene({ status: 'none' })
+export const firstUse = scene({ status: 'none' }, { nothingCopied: true })
+export const firstUseEnglish = scene({ status: 'none' }, { nothingCopied: true, language: 'en' })
 /** Another build, or another character, came after the person asked. */
-export const nothingAsked = scene({ status: 'none' }, { press: ['.im-menu button'] })
+export const nothingAsked = scene({ status: 'none' })
 export const ofBefore = scene({ ...ready(WHOLE), levelNow: 62 })
 export const ofBeforeEnglish = scene({ ...ready(WHOLE), levelNow: 62 }, { language: 'en' })
 export const nothingOfBefore = scene({ ...ready([]), levelNow: 62 })
@@ -250,20 +279,14 @@ export const campaign = scene(
     [
       { kind: 'empty', slot: 'Belt', buy: buy('Belt') },
       { kind: 'charm', count: 1, buy: buy('Charm 1') },
-      { kind: 'socket', point: 48401 },
       { kind: 'point', point: 48401, to: null }
     ],
     { unsure: ['resistance', 'spirit'] }
   )
 )
-const UNSEEN: readonly ImproveStep[] = [
-  { kind: 'copy', slots: ['Flask 1', 'Flask 2'] },
-  { kind: 'charm', count: 1, unseen: true, buy: buy('Charm 1') },
-  { kind: 'socket', point: 48401, unseen: true }
-]
+const UNSEEN: readonly ImproveStep[] = [{ kind: 'copy', slots: ['Flask 1', 'Flask 2'] }, plan(1)]
 export const unseen = scene(ready(UNSEEN))
 export const unseenEnglish = scene(ready(UNSEEN), { language: 'en' })
-export const unseenCharm = scene(ready(UNSEEN), { opens: 0 })
 const TO_COPY: readonly ImproveStep[] = [
   {
     kind: 'copy',
@@ -292,12 +315,17 @@ export const toCopyTwo = scene(
 )
 export const toCopyQuality = scene(ready(TO_COPY, WITHOUT), { opens: 1 })
 export const piecesKnown = scene({ status: 'changed', knowsPieces: true })
-export const unknownDamage = scene(
-  ready([{ kind: 'piece', buy: buy('Helmet', APPROVED_WISHES.Helmet) }, RESISTANCE], {
-    unknownDamage: 'zero',
-    missed: true
-  })
+const WITHOUT_DAMAGE = ready(
+  [{ kind: 'piece', buy: buy('Helmet', APPROVED_WISHES.Helmet) }, RESISTANCE],
+  { unknownDamage: 'zero', missed: true }
 )
+export const unknownDamage = scene(WITHOUT_DAMAGE)
+const WITHOUT_DAMAGE_OPEN = { press: ['.wn-cell[data-place="Weapon 1"]'] }
+export const unknownDamagePiece = scene(WITHOUT_DAMAGE, WITHOUT_DAMAGE_OPEN)
+export const unknownDamagePieceEnglish = scene(WITHOUT_DAMAGE, {
+  ...WITHOUT_DAMAGE_OPEN,
+  language: 'en'
+})
 export const points = scene(ready([onTree(POINTS), onTree(GIVES_BACK, 2), WEAPON]))
 export const givesBack = scene(ready([onTree(POINTS), onTree(GIVES_BACK, 2), WEAPON]), { opens: 0 })
 export const givesBackEnglish = scene(ready([onTree(GIVES_BACK)]), { language: 'en' })
@@ -331,13 +359,15 @@ export const allRight = scene(ready([]))
 export const allRightEnglish = scene(ready([]), { language: 'en' })
 export const nothingFound = scene(ready([], { unsure: ['attribute'], unknownDamage: 'zero' }))
 export const stopped = scene(ready([RESISTANCE], {}, true))
-export const looking = scene({
+const LOOKING: ImproveState = {
   status: 'working',
   stage: 'broken',
   since: 0,
   steps: [],
   about: null
-})
+}
+export const looking = scene(LOOKING)
+export const lookingEnglish = scene(LOOKING, { language: 'en' })
 export const firstReady = scene({
   status: 'working',
   stage: 'free',
@@ -346,4 +376,6 @@ export const firstReady = scene({
   about: ABOUT
 })
 export const changed = scene({ status: 'changed' })
+export const oldList = scene({ status: 'changed', isOld: true })
+export const oldListEnglish = scene({ status: 'changed', isOld: true }, { language: 'en' })
 export const failed = scene({ status: 'failed', reason: 'low-memory' })

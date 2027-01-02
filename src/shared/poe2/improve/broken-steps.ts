@@ -7,7 +7,7 @@ import {
 } from '../build/campaign-rewards'
 import type { Poe2CheckUp, Poe2CheckUpFinding } from '../engine/check-up'
 import { whatToTurnOff } from '../live/look-ahead'
-import { isOwnSlot, type OwnSlot } from '../live/own-pieces'
+import { isJewelSlot, isOwnSlot, type OwnSlot } from '../live/own-pieces'
 import type { TradeQuery, TradeStatFilter } from '../trade/trade-link'
 import type { BrokenStep, ImproveAbout, ImproveBuy, ShortResistance } from './index'
 
@@ -159,7 +159,6 @@ export function brokenSteps(
       searchForEmpty(slot, { level, low: low.slice(0, 1), mainHand, ...(need && { need }) })
     )
   }
-  const mark = unseen ? ({ unseen: true } as const) : {}
   const stepOf = (one: Poe2CheckUpFinding): BrokenStep | null => {
     switch (one.kind) {
       case 'attribute': {
@@ -199,9 +198,9 @@ export function brokenSteps(
       }
       case 'empty-slot': {
         const { slot } = one
-        const [, socket] = /^Jewel (\d+)$/.exec(slot) ?? []
-        if (socket !== undefined) {
-          return { kind: 'socket', point: Number(socket), ...mark }
+        if (isJewelSlot(slot)) {
+          // One nobody showed is never one to buy: the board asks for it instead.
+          return null
         }
         return unseen && isOwnSlot(slot) && !bare.includes(slot)
           ? { kind: 'copy', slots: [slot] }
@@ -213,12 +212,13 @@ export function brokenSteps(
             }
       }
       case 'empty-charms':
-        return {
-          kind: 'charm',
-          count: one.count,
-          ...(bare.some((slot) => slot.startsWith('Charm')) ? {} : mark),
-          buy: empty('Charm 1', charmSearch(facts.thaws, level))
-        }
+        return unseen && !bare.some((slot) => slot.startsWith('Charm'))
+          ? null
+          : {
+              kind: 'charm',
+              count: one.count,
+              buy: empty('Charm 1', charmSearch(facts.thaws, level))
+            }
       default:
         return null
     }

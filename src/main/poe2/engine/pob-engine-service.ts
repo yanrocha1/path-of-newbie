@@ -70,12 +70,6 @@ export class PobEngineService {
   }
   /** What each mod, support and passive is worth, without changing the numbers on the screen. */
   readonly readings = new PhaseReadings(this.readingsHost)
-  /** For a plan, which is written in the build: it is of the stage the file itself uses, and goes on
-   *  whatever stage the person looks at meanwhile. */
-  readonly plans = new PhaseReadings({
-    ...this.readingsHost,
-    readyBuild: () => this.readyBuild(defaultPhaseFromBuild)
-  })
   readonly inGame: EngineInGame
   /** The engine lent to others, and the person as they are now in it. */
   private readonly dressed = new DressedEngine({
@@ -84,6 +78,12 @@ export class PobEngineService {
     engine: () => this.controller,
     loaded: () => this.loadedXmlFingerprint,
     setLoaded: (what) => (this.loadedXmlFingerprint = what)
+  })
+  /** For a plan, which is written in the build: it is of the stage the file itself uses, and goes on
+   *  whatever stage the person looks at meanwhile. */
+  readonly plans = new PhaseReadings({
+    ...this.dressed.calm.quietHost(this.readingsHost),
+    readyBuild: () => this.readyBuild(defaultPhaseFromBuild)
   })
   readonly borrow: DressedEngine['borrow'] = (loan) => this.dressed.borrow(loan)
   readonly borrowAside: DressedEngine['borrowAside'] = (...asked) =>

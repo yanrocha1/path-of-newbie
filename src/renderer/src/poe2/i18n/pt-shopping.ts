@@ -1,10 +1,12 @@
 import { ptFound } from './pt-found'
+import { ptWorn } from './pt-worn'
 import { ptImprove } from './pt-improve'
 
 /** The tab What to improve: the next thing, and the list made in the conversation. */
 export const ptShopping = {
   ...ptImprove,
   ...ptFound,
+  ...ptWorn,
   shopEmpty: 'Diga quanto você tem e a IA monta a ordem do que comprar.',
   shopStart: 'Montar minha lista',
   shopStartAsk: 'Monte minha lista de compras. Eu tenho ',

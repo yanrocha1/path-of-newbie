@@ -1,6 +1,23 @@
 // Invented drawings in place of the game's: none of its pictures is in the repository.
 const HUES = 360
 
+/** In squares of the inventory, 47 dots each, as the site's own pictures are. */
+const SQUARES = [
+  [/Ring|Amulet|Charm/, 1, 1],
+  [/Belt|Sash/, 2, 1],
+  [/Flask/, 1, 2],
+  [/Robe|Plate|Coat|Vest|Garb|Armour|Raiment/, 2, 3],
+  [/Wand/, 1, 3],
+  [/Bow|Staff|Quiver|Spear/, 2, 4]
+] as const
+function sizeOf(key: string): readonly [number, number] {
+  if (key.startsWith('gem:')) {
+    return [78, 78]
+  }
+  const [, wide, tall] = SQUARES.find(([name]) => name.test(key)) ?? [null, 2, 2]
+  return [wide * 47, tall * 47]
+}
+
 /** A stone or a plate, in a colour that comes from the name. `isNamed`: with the name on it, to see which one was
  *  asked for. */
 export function madeUp(key: string, isNamed = false): string {
@@ -15,6 +32,7 @@ export function madeUp(key: string, isNamed = false): string {
       return `<text x="50" y="${y}" font-size="13" font-weight="700" font-family="sans-serif" text-anchor="middle" fill="#fff" stroke="#000" stroke-width="3" paint-order="stroke">${word.replace(/[<&]/g, '')}</text>`
     })
     .join('')
-  const drawing = `<svg xmlns="http://www.w3.org/2000/svg" width="156" height="156" viewBox="0 0 100 100"><defs><radialGradient id="a"><stop stop-color="hsl(${hue} 80% 72%)"/><stop offset="1" stop-color="hsl(${hue} 65% 28%)"/></radialGradient></defs>${shape}${isNamed ? name : ''}</svg>`
+  const [width, height] = sizeOf(key)
+  const drawing = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 100 100"><defs><radialGradient id="a"><stop stop-color="hsl(${hue} 80% 72%)"/><stop offset="1" stop-color="hsl(${hue} 65% 28%)"/></radialGradient></defs>${shape}${isNamed ? name : ''}</svg>`
   return `data:image/svg+xml,${encodeURIComponent(drawing)}`
 }

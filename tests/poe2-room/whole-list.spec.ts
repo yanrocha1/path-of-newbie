@@ -64,7 +64,10 @@ for (const [story, width, height, least] of COLUMN) {
         cut: [...document.querySelectorAll('.search-by-lines > section:first-child li > label *')]
           .filter(
             (one) =>
-              one.scrollWidth > one.clientWidth + 1 && getComputedStyle(one).display !== 'inline'
+              // Hidden on purpose, for who listens to the screen.
+              !one.matches('.po-said') &&
+              one.scrollWidth > one.clientWidth + 1 &&
+              getComputedStyle(one).display !== 'inline'
           )
           .map((one) => one.textContent),
         button: box('.copied-adjust-foot button').bottom,

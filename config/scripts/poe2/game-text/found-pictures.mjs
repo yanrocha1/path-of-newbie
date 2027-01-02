@@ -110,7 +110,7 @@ export function pictureReport(index, { names, types, stacks }) {
     '# Imagens do jogo',
     '',
     `Escrito por \`config/scripts/poe2/juntar-fotos.mjs\`. A lista de partida é a do ${index.source}.`,
-    'O app guarda só endereços. A imagem é buscada quando aparece na tela e fica no PC da pessoa. O endereço oficial ganha; o da PoE2 Wiki (poe2wiki.net) entra no que falta.',
+    'O app guarda só endereços. A imagem é buscada quando aparece na tela e fica no PC da pessoa. O endereço oficial ganha; o da PoE2 Wiki (poe2wiki.net) entra no que falta. Nos guias da IA, um item pede primeiro o desenho da wiki, que é maior, e uma imagem de assunto vem dela pelo nome do arquivo ([plano](PAGINAS.md)).',
     'Sem imagem, a peça única mostra a da base dela, e o resto mostra o nosso desenho.',
     'A chave `gamePictures` de `src/shared/poe2/app-identity.json` desliga tudo.',
     '',

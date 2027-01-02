@@ -108,3 +108,31 @@ it('leaves the first column without a name when the AI left it so', () => {
     0, 1, 1
   ])
 })
+
+it('opens any guide cut, mixed or swollen, and does not hold the app', () => {
+  const guides = [CAMPAIGN_PT, MECHANIC_PT, PIECE_PT, CHEAP_PT]
+  const began = performance.now()
+  for (const text of guides) {
+    for (let at = 0; at < text.length; at += 13) {
+      // Cut there, and with the two halves the wrong way around.
+      for (const hurt of [text.slice(0, at), text.slice(at) + text.slice(0, at)]) {
+        expect(readDocument(hideStory(hurt), true).problems.length).toBeLessThanOrEqual(40)
+      }
+    }
+  }
+  for (const sign of ['|', '||', ' ', ':', '_', "'", 'a ', '[[', 'wiki ', 'File:']) {
+    const long = sign.repeat(60_000 / sign.length)
+    const text = `[pagina] A\nimagem: ${long}\n[passos]\n- Um\n  imagem: wiki ${long}.png`
+    expect(readDocument(hideStory(text)).page).not.toBeNull()
+  }
+  expect(performance.now() - began).toBeLessThan(20_000)
+})
+
+it('has a limit of pictures', () => {
+  const many = `[pagina] A\n[galeria]\n${'- x\n  imagem: wiki Breach.png\n'.repeat(55)}`
+  const { page, problems } = readDocument(many)
+  const [gallery] = page!.pieces
+  const shown = gallery!.kind === 'gallery' ? gallery!.entries.filter(({ picture }) => picture) : []
+  expect(shown).toHaveLength(40)
+  expect(problems.some(({ what }) => what === 'bad-picture')).toBe(true)
+})

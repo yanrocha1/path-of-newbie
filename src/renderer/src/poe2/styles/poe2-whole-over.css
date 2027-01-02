@@ -160,21 +160,13 @@ html[data-view='whole'] :is(body, #root) {
   padding: var(--poe2-space-1) 0;
 }
 /* Over the two fields of each line. */
-.poe2 .whole-item[data-form='column'] section:first-child > header {
-  flex-wrap: wrap;
-  row-gap: 0;
-}
 .poe2 .whole-item[data-form='column'] .search-by-lines .search-by-lines-heads {
-  flex: 1 0 100%;
+  flex: none;
   gap: var(--poe2-space-0);
   margin: 0;
 }
 .poe2 .whole-item[data-form='column'] .search-by-lines-heads > * {
   width: 4em;
-}
-.poe2 .whole-item[data-form='column'] section:first-child > header h4 {
-  font: var(--poe2-letter-2);
-  font-weight: 600;
 }
 .poe2 .whole-item[data-form='column'] .search-by-lines .po-choice {
   margin: 0;

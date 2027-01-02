@@ -1,8 +1,8 @@
 import { useEffect, useId, useState } from 'react'
 import { createPortal } from 'react-dom'
 import type { CopiedItemCard } from '../../../../shared/poe2/copied-item'
-import { SLACKS, type AdjustChoice, type Slack } from '../../../../shared/poe2/trade'
-import type { Poe2Texts, TextKey } from '../i18n/texts'
+import { SLACKS, type AdjustChoice } from '../../../../shared/poe2/trade'
+import type { Poe2Texts } from '../i18n/texts'
 import { Button } from '../system/Button'
 import { Choice } from '../system/Choice'
 import { Field } from '../system/Field'
@@ -44,11 +44,6 @@ function useLeft(until: number | null): number {
   return until === null ? 0 : Math.max(0, until - now)
 }
 
-const SLACK_NAMES: Record<Slack, TextKey> = {
-  0: 'adjustSlackNone',
-  10: 'adjustSlackTen',
-  20: 'adjustSlackTwenty'
-}
 function LineToAdjust(props: {
   row: Row
   texts: Poe2Texts
@@ -177,7 +172,7 @@ export function SearchByLines(props: {
     <div className="search-by-lines">
       <section aria-label={t('adjustWhat')}>
         <header>
-          <h4>{t(compact ? 'adjustSlackShort' : 'adjustWhat')}</h4>
+          <h4 className={compact ? 'po-said' : undefined}>{t('adjustWhat')}</h4>
           <Choice
             label={t('adjustSlack')}
             even
@@ -190,18 +185,14 @@ export function SearchByLines(props: {
             }}
             options={SLACKS.map((one) => ({
               value: one as number,
-              name: !compact
-                ? t(SLACK_NAMES[one])
-                : one === 0
-                  ? t('adjustSlackNo')
-                  : `${texts.n(one)}%`
+              name: one === 0 ? t('adjustSlackNo') : `±${texts.n(one)}%`
             }))}
           />
           <p className="search-by-lines-heads">
-            <span aria-hidden="true">{t('adjustLeast')}</span>
+            <span aria-hidden="true">{t(compact ? 'adjustLeastShort' : 'adjustLeast')}</span>
             <NameTip name={t('adjustMostTip')} side="bottom">
               <button type="button" aria-label={`${t('adjustMost')}. ${t('adjustMostTip')}`}>
-                {t('adjustMost')}
+                {t(compact ? 'adjustMostShort' : 'adjustMost')}
               </button>
             </NameTip>
           </p>

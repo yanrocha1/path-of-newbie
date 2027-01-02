@@ -78,7 +78,7 @@ it('has in the app the same lines, the most of each and the list of the whole se
     </article>
   )
   await act(async () => fireEvent.click(screen.getByRole('button', { name: texts.t('adjust') })))
-  expect(screen.getByRole<HTMLInputElement>('textbox', { name: /^Máximo/ }).value).toBe('')
+  expect(screen.getByRole<HTMLInputElement>('textbox', { name: /^Máximo/ }).value).toBe('88')
   expect(screen.getByRole('button', { name: /^4 Divine.*melhor: \+90 de Vida/ })).toBeDefined()
   expect(screen.getByRole('button', { name: texts.t('adsOpenSite') })).toBeDefined()
 })

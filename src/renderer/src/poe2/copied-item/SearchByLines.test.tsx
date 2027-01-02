@@ -110,13 +110,21 @@ const button = (): HTMLElement => screen.getByRole('button', { name: texts.t('ad
 const listed = (): HTMLElement[] =>
   within(screen.getByRole('region', { name: texts.t('adsTitle') })).getAllByRole('listitem')
 
-it('begins with every line the site takes, from the number of the item and without a most', () => {
+it('begins with every line the site takes, around the number of the item', () => {
   open()
   for (const name of [/Vida/, /Fogo/, /Nível/]) {
     expect(box(name).checked).toBe(true)
   }
-  expect(field(/^Mínimo.*Vida/).value).toBe('80')
-  expect(field(/^Máximo.*Vida/).value).toBe('')
+  expect(screen.getByRole<HTMLInputElement>('radio', { name: '±10%' }).checked).toBe(true)
+  const inFields = (name: string): string[] =>
+    ['Mínimo', 'Máximo'].map((end) => field(new RegExp(`^${end}.*${name}`)).value)
+  expect(['Vida', 'Fogo', 'Nível'].map(inFields)).toEqual([
+    ['72', '88'],
+    ['36', '44'],
+    ['3', '3']
+  ])
+  // The number left the name, and what the item has is still there.
+  expect(screen.getByText('% de Fogo').textContent).toBe('% de Fogo seu: 40%')
   // The one it does not take is there, out, and says why.
   const odd = box(/inventada/)
   expect([odd.checked, odd.disabled]).toEqual([false, true])
@@ -125,20 +133,22 @@ it('begins with every line the site takes, from the number of the item and witho
 
 it('asks the site only on the press of the button, with what is on the screen', () => {
   const onSearch = open()
-  fireEvent.click(screen.getByRole('radio', { name: texts.t('adjustSlackTen') }))
-  expect(field(/^Mínimo.*Vida/).value).toBe('72')
-  expect(field(/^Mínimo.*Fogo/).value).toBe('36')
-  // Of 3 levels, a tenth less is still 3.
-  expect(field(/^Mínimo.*Nível/).value).toBe('3')
-  fireEvent.click(box(/Fogo/))
-  fireEvent.change(field(/^Máximo.*Vida/), { target: { value: '95' } })
+  fireEvent.change(field(/^Mínimo.*Vida/), { target: { value: '75' } })
+  fireEvent.change(field(/^Máximo.*Vida/), { target: { value: '' } })
+  fireEvent.click(screen.getByRole('radio', { name: '±20%' }))
+  // What the person wrote stays, also what they left without a limit.
+  expect(field(/^Mínimo.*Vida/).value).toBe('75')
+  expect(field(/^Máximo.*Vida/).value).toBe('')
+  expect(field(/^Mínimo.*Fogo/).value).toBe('32')
+  expect(field(/^Máximo.*Fogo/).value).toBe('48')
+  fireEvent.click(box(/Nível/))
   expect(onSearch).not.toHaveBeenCalled()
   fireEvent.click(button())
   expect(onSearch.mock.calls).toEqual([
     [
       [
-        { key: 'life', min: 72, max: 95 },
-        { key: 'level', min: 3 }
+        { key: 'life', min: 75 },
+        { key: 'fire', min: 32, max: 48 }
       ]
     ]
   ])

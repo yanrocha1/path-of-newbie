@@ -198,7 +198,9 @@ const MORE = [
   ['+3,2% à Chance de Acerto Crítico', 3.2],
   ['+240 de Precisão', 240],
   ['Ganha 12 de Vida por Inimigo Abatido', 12],
-  ['Causa Atordoamento com 22% mais facilidade', 22]
+  ['Causa Atordoamento com 22% mais facilidade', 22],
+  ['+2 ao Nível de Todas as Habilidades Corpo a Corpo', 2],
+  ['-12% à Resistência a Raio', -12]
 ] as const
 const MANY = [
   ...linesIn('pt'),
@@ -225,6 +227,14 @@ const FOUND_MANY = {
   }))
 }
 export const columnMany = scene({ forSale: FOUND_MANY }, { ...column, lines: MANY })
+export const foundMany = scene({ forSale: FOUND_MANY }, { lines: MANY })
+const queue = (seconds: number): Partial<CopiedItemCard> => ({
+  worth: { is: 'queued', search, until: Date.now() + seconds * 1000 },
+  forSale: undefined
+})
+export const columnInLine = scene(queue(9), column)
+export const columnInLineEnglish = scene(queue(56), { ...column, language: 'en' })
+export const inLine = scene(queue(9))
 
 /** The value came from a search that asks for some of the lines, and not all of these have them all. */
 export const foundLess = scene({

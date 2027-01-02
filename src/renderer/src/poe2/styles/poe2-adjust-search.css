@@ -54,6 +54,9 @@
   font: var(--poe2-letter-1);
 }
 .poe2 .search-by-lines-heads > * {
+  display: block;
+  flex: none;
+  white-space: nowrap;
   width: 4.6em;
   padding: 0;
   color: inherit;
@@ -68,6 +71,7 @@
 }
 .poe2 .search-by-lines-own {
   color: var(--poe2-muted);
+  white-space: nowrap;
 }
 /* What is for sale, the cheapest first. */
 .poe2 .ads-for-sale {
@@ -255,13 +259,6 @@
 }
 .poe2 .copied-adjust .ad-asks > .ad-level {
   flex: none;
-}
-.poe2 .copied-adjust .search-by-lines .po-choice {
-  grid-template-columns: 1fr 1fr;
-  grid-auto-flow: row;
-}
-.poe2 .copied-adjust .search-by-lines .po-choice > :first-child {
-  grid-column: 1 / -1;
 }
 /* While the search is adjusted its button has the place of the others. */
 .poe2 .copied-item:has(> .copied-adjust-foot) > footer {

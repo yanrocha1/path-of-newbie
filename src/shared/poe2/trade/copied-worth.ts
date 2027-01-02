@@ -40,12 +40,18 @@ export type CopiedWorth =
   | {
       readonly is:
         | 'looking'
-        /** Its turn comes in a few seconds: the app leaves a pause between two searches. */
-        | 'queued'
         /** Others like it are for sale, and none with a price that can be compared. */
         | 'no-price'
         /** The site no longer knows the league of this version of the app. */
         | 'league'
+      readonly search: TradeQuery
+      readonly guess?: Guess
+    }
+  | {
+      /** Its turn comes, and then the site is asked without another copy. */
+      readonly is: 'queued'
+      /** When, in ms, once it is known. */
+      readonly until?: number
       readonly search: TradeQuery
       readonly guess?: Guess
     }

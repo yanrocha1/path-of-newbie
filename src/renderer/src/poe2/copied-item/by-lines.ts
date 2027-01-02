@@ -121,8 +121,9 @@ export function nowOf({ worth, asksWorth }: CopiedItemCard): CopiedAdjusting | u
     case undefined:
       return asksWorth ? { is: 'looking' } : undefined
     case 'looking':
-    case 'queued':
       return { is: 'looking' }
+    case 'queued':
+      return worth.until === undefined ? { is: 'looking' } : { is: 'queued', until: worth.until }
     case 'wait':
     case 'stopped':
       return { is: worth.is, until: worth.until }

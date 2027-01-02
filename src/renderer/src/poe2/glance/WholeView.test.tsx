@@ -11,7 +11,7 @@ const act = vi.fn(async () => {})
 const card = copiedCard({ answer: 'alone', place: null, needs: [], reasons: [] })
 const line = { key: 'life', says: ['+80 de Vida'], value: 80, min: 80, counted: true }
 
-function show(form: 'whole' | 'column', max?: number): void {
+function show(form: 'whole' | 'column'): void {
   act.mockClear()
   Object.assign(globalThis, { poe2Glance: { look: async () => null, act } })
   const view = {
@@ -21,7 +21,7 @@ function show(form: 'whole' | 'column', max?: number): void {
       at: { x: 10, y: 10, width: 960, height: 700 },
       shortcut: 'F9',
       card,
-      lines: [{ ...line, ...(max && { max }) }],
+      lines: [line],
       unsought: null
     }
   } as unknown as GlanceView
@@ -55,25 +55,9 @@ describe.each(['whole', 'column'] as const)('%s', (form) => {
     expect(act).not.toHaveBeenCalled()
     fireEvent.click(screen.getByRole('button', { name: t('adjustSearch') }))
     expect(act.mock.calls).toEqual([
-      [{ name: 'whole-search', id: card.id, choice: [{ key: 'life', min: 80 }] }]
+      [{ name: 'whole-search', id: card.id, choice: [{ key: 'life', min: 72, max: 88 }] }]
     ])
   })
-})
-
-it('has in the column the most of a line only once it is opened', () => {
-  show('column')
-  const open = screen.getByRole('button', { name: t('adjustOpenLine', { name: '+80 de Vida' }) })
-  expect(screen.getAllByRole('textbox')).toHaveLength(1)
-  fireEvent.click(open)
-  const most = screen.getByRole('textbox', { name: t('adjustMost') })
-  fireEvent.change(most, { target: { value: '90' } })
-  // It would be asked for out of sight.
-  fireEvent.click(open)
-  expect(screen.getByRole('textbox', { name: t('adjustMost') })).toBe(most)
-  fireEvent.click(screen.getByRole('button', { name: t('adjustSearch') }))
-  expect(act.mock.calls).toEqual([
-    [{ name: 'whole-search', id: card.id, choice: [{ key: 'life', min: 80, max: 90 }] }]
-  ])
 })
 
 it('pushes the column aside, and only the column', () => {

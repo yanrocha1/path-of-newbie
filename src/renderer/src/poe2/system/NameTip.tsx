@@ -1,9 +1,11 @@
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
 
-/** The tip takes the Esc for itself, and the person meant the window under it. */
-function closeWindowToo({ target }: KeyboardEvent): void {
-  const element = target instanceof Element ? target : null
-  element?.closest<HTMLDialogElement>('dialog[open]')?.requestClose()
+/** The tip marks the Esc as used, and the field or the window under it would lose the key. */
+function leaveEscape(event: KeyboardEvent): void {
+  if (!event.defaultPrevented) {
+    // Only the next call, which is the one of the tip: whoever comes after can still use the key.
+    event.preventDefault = () => void Reflect.deleteProperty(event, 'preventDefault')
+  }
 }
 
 /** The name of a symbol, on cream. What a gem, an item or a point does is said by `game-tip`. */
@@ -27,7 +29,7 @@ export function NameTip(props: {
           side={side}
           sideOffset={6}
           showArrow={false}
-          onEscapeKeyDown={closeWindowToo}
+          onEscapeKeyDown={leaveEscape}
         >
           {name}
         </TooltipContent>

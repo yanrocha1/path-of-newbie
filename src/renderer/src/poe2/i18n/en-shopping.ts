@@ -1,4 +1,5 @@
 import { enFound } from './en-found'
+import { enWorn } from './en-worn'
 import { enImprove } from './en-improve'
 import type { ptShopping } from './pt-shopping'
 
@@ -6,6 +7,7 @@ import type { ptShopping } from './pt-shopping'
 export const enShopping: typeof ptShopping = {
   ...enImprove,
   ...enFound,
+  ...enWorn,
   shopEmpty: 'Say how much you have and the AI puts what to buy in order.',
   shopStart: 'Make my list',
   shopStartAsk: 'Make my shopping list. I have ',

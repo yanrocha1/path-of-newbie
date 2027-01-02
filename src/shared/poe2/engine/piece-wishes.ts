@@ -42,6 +42,20 @@ export type Poe2PieceWish = {
   /** `instead` is the same mod with a lower roll. */
   readonly better: boolean
   readonly gain: Poe2WishGain
+  /** The whole of it in damage and in toughness, each a fraction of today's. */
+  readonly both?: { readonly damage: number; readonly defence: number }
+}
+
+/** What one line of the worn piece does for the character, measured by taking it away. */
+export type Poe2LineRole = {
+  /** As the engine writes it, in the game's English. */
+  readonly line: string
+  /** `spare`: past the limit already. `silent`: taking it away changes no number the engine has. */
+  readonly is: 'holds' | 'weak' | 'spare' | 'silent'
+  /** What would be lost without it. */
+  readonly gives: Poe2WishGain | null
+  /** In damage and toughness together, a fraction of today's. */
+  readonly worth: number
 }
 
 export type Poe2PieceWishes = {
@@ -51,6 +65,10 @@ export type Poe2PieceWishes = {
   readonly status: 'wishes' | 'good' | 'costs' | 'unique' | 'not-measured'
   /** At most three, the most helpful first, and all of them fit in one piece. */
   readonly wishes: readonly Poe2PieceWish[]
+  /** Only the lines the engine could take away one by one. */
+  readonly lines?: readonly Poe2LineRole[]
+  /** How many more lines the piece takes. */
+  readonly free?: number
 }
 
 /** An answer always says which piece it is about: the person's own, or the one the build asks for. */

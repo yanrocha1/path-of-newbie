@@ -1,24 +1,23 @@
 import { useState } from 'react'
-import type { ImproveBuy, ImproveState, ImproveStep } from '../../../../shared/poe2/improve'
-import { placeOf } from '../../../../shared/poe2/live/worn-place'
+import type { ImproveState, ImproveStep } from '../../../../shared/poe2/improve'
+import { isOwnSlot, type OwnPlace, type OwnSlot } from '../../../../shared/poe2/live'
 import type { SwapCard as Card } from '../../../../shared/poe2/swap'
 import { useAiCanAnswer } from '../atlas/ask-ai'
-import { openTrade } from '../browser/open-trade'
+import forge from '../assets/paintings/forge.webp'
 import { askInConversation } from '../chat/ask-in-conversation'
 import { goToChecked } from '../check-up/go-to-checked'
 import { useText } from '../i18n/use-text'
 import { FeelNotice } from '../plan/PlanNotes'
 import { acceptStep, undoStep, useFollowedPlan, usePlans } from '../plan/plan-store'
 import { STOP_TEXT } from '../plan/plan-words'
-import { gainWords, lookLines } from '../shopping/improve-words'
-import { figureOf, linesOf } from '../shopping/piece-look'
-import { Gain, Showcase, SideTable } from '../shopping/Showcase'
+import { SideTable } from '../shopping/Showcase'
 import { useDialog } from '../shell/dialog'
 import { SwapCard } from '../swap/SwapCard'
 import { REFUSAL_TEXT } from '../swap/swap-words'
 import { Button } from '../system/Button'
-import { Change } from '../system/Numbers'
-import { ListRow } from '../system/Rows'
+import { Leather } from '../system/Leather'
+import { PicturePlace } from '../system/PicturePlace'
+import { ScreenTitle } from '../system/ScreenTitle'
 import { CopyPieces } from './CopyPieces'
 import {
   aboutWords,
@@ -29,6 +28,11 @@ import {
   type StepWords
 } from './found-words'
 import { useKnown } from './use-known'
+import { PieceBeside } from './PieceBeside'
+import { StepPath } from './StepPath'
+import { givesWords, VERDICT } from './verdict-words'
+import { WornBoard } from './WornBoard'
+import { useWornCells } from './worn-cells'
 import { findImprovements, lookAgain, stopImproving } from './improve-store'
 
 const LOOKING = {
@@ -36,49 +40,6 @@ const LOOKING = {
   free: 'foundLookingFree',
   pieces: 'foundLookingPieces'
 } as const
-
-/** What to look for on the site, beside the worn piece, and the one way to it. */
-function Buying(props: {
-  buy: ImproveBuy
-  known: ReturnType<typeof useKnown>
-  /** A table above already says what is short. */
-  isShort: boolean
-}): React.JSX.Element {
-  const { buy, known, isShort } = props
-  const { texts, words, list, pieceIn, own, now } = known
-  const { t } = texts
-  const worn = pieceIn(buy.slot)
-  const wishes = buy.wishes.map(({ lines, instead, better }) => ({
-    lines: words.lines(lines),
-    instead: instead === null ? null : (words.lines([instead])[0] ?? null),
-    better
-  }))
-  const [first] = buy.wishes
-  return (
-    <>
-      {first && !isShort ? <Gain of={gainWords(first.gain, texts, words, own, list)} /> : null}
-      <SideTable
-        title={t('improveLook')}
-        heads={[now, t('improveLookFor')]}
-        lines={lookLines(wishes, worn ? linesOf(worn) : [], texts).map(
-          ({ name, now, wanted, goes }) => ({
-            name,
-            now,
-            after: wanted,
-            ...(goes && { goes })
-          })
-        )}
-      />
-      {first ? null : <p className="im-old">{t('foundUnmeasured')}</p>}
-      <div className="im-acts">
-        <Button kind="main" onClick={() => void openTrade(buy.search)}>
-          {t('foundSearch')}
-        </Button>
-        <small>{t('improvePriceSite')}</small>
-      </div>
-    </>
-  )
-}
 
 /** One of the plan of small steps: accepted in the build and given back, in order. */
 function Accepting(props: {
@@ -137,13 +98,14 @@ function Accepting(props: {
   )
 }
 
-function Body(props: {
+/** What there is to do of a step that is of no piece. */
+function OffPiece(props: {
   step: ImproveStep
   known: ReturnType<typeof useKnown>
   before: { at: number; show: () => void } | null
-}): React.JSX.Element {
+}): React.JSX.Element | null {
   const { step, known, before } = props
-  const { texts, now: today, of } = known
+  const { texts } = known
   const { t } = texts
   if (step.kind === 'copy') {
     return <CopyPieces slots={step.slots} />
@@ -161,32 +123,13 @@ function Body(props: {
       </>
     )
   }
-  if (step.kind === 'point' || step.kind === 'socket') {
-    const { point } = step
-    return (
-      <div className="im-acts">
-        <Button kind="main" onClick={() => goToChecked({ targets: ['tree'], point })}>
-          {t('foundOnTree')}
-        </Button>
-      </div>
-    )
-  }
-  return (
-    <>
-      {step.kind === 'resistance' ? (
-        <SideTable
-          title={t(of === 'person' ? 'foundYourResistance' : 'foundBuildResistance')}
-          heads={[today, t('foundLimit')]}
-          lines={step.low.map(({ element, now, cap }) => ({
-            name: t(element),
-            now: `${now}%`,
-            after: `${cap}%`
-          }))}
-        />
-      ) : null}
-      <Buying buy={step.buy} known={known} isShort={step.kind === 'resistance'} />
-    </>
-  )
+  return step.kind === 'point' || step.kind === 'socket' ? (
+    <div className="wn-acts">
+      <Button kind="main" onClick={() => goToChecked({ targets: ['tree'], point: step.point })}>
+        {t('foundOnTree')}
+      </Button>
+    </div>
+  ) : null
 }
 
 /** Steps of another level are never shown as those of now. */
@@ -218,169 +161,209 @@ function sayNone(
       : ['foundRight', 'foundRightText']
 }
 
-/** What the tab says after "Buscar melhorias": one step at a time, the first one first. */
+/** Nothing was copied yet: what to do, in the order it is done. */
+function FirstUse({ slots }: { slots: readonly OwnSlot[] }): React.JSX.Element {
+  const { t } = useText()
+  return (
+    <>
+      <ScreenTitle long title={t('wornFirstUse')} ember={t('wornFirstUseEmber')}>
+        <p>{t('wornFirstUseText')}</p>
+      </ScreenTitle>
+      <ol className="wn-how">
+        <li>{t('wornFirstUseOne')}</li>
+        <li>{t('wornFirstUseTwo')}</li>
+        <li>{t('wornFirstUseThree')}</li>
+      </ol>
+      <CopyPieces slots={slots} isBrief />
+    </>
+  )
+}
+
+type Chosen = { readonly step: number } | { readonly slot: OwnPlace } | null
+
+const slotOf = (step: ImproveStep | undefined): OwnPlace | null =>
+  !step
+    ? null
+    : 'buy' in step
+      ? (step.buy.slot as OwnPlace)
+      : step.kind === 'socket'
+        ? `Jewel ${step.point}`
+        : null
+
+const NO_STEPS: readonly ImproveStep[] = []
+
+/** "Buscar melhorias": the whole equipment with what each piece is worth, every step in order, and the
+ *  chosen one of them beside it. */
 export function FoundSteps(props: {
   state: ImproveState
   menu: React.ReactNode
 }): React.JSX.Element {
   const { state, menu } = props
-  const [picked, setPicked] = useState<number | null>(null)
+  const [picked, setPicked] = useState<Chosen>(null)
   const canAsk = useAiCanAnswer()
   const about = 'about' in state ? state.about : null
   const known = useKnown(about?.of ?? 'person', about?.withoutPieces === true)
   const { t } = known.texts
-  const steps = 'steps' in state ? state.steps : []
+  const steps = 'steps' in state ? state.steps : NO_STEPS
   const isWorking = state.status === 'working'
-  const old = 'levelNow' in state ? oldWords(state, known.texts) : null
-  const stop = isWorking ? (
-    <Button onClick={() => void stopImproving()}>{t('foundStop')}</Button>
-  ) : (
-    <Button onClick={findImprovements}>{t('foundAgain')}</Button>
+  // The first one still to do; what the person picks stays.
+  const next = Math.max(
+    0,
+    steps.findIndex(({ done }) => !done)
   )
+  const first = steps.find((step) => !step.done && 'buy' in step)
+  const cells = useWornCells(state, known.of, next !== -1 && first ? slotOf(first) : null)
+  const old = 'levelNow' in state ? oldWords(state, known.texts) : null
   const notes = [
     isWorking
       ? t(state.stage === 'broken' && steps.length > 0 ? 'foundLookingFix' : LOOKING[state.stage])
       : null,
     state.status === 'ready' && state.stopped && steps.length > 0 ? t('foundStopped') : null,
+    old,
     ...(about ? aboutWords(about, known) : [])
   ].filter((note) => note !== null)
-  const note = notes.join(' ')
 
-  if (state.status === 'none') {
-    return (
-      <Showcase title={t('foundAsk')} text={t('foundNoneText')} menu={menu}>
-        <div className="im-acts">
-          <Button kind="main" onClick={findImprovements}>
-            {t('foundLook')}
-          </Button>
-        </div>
-      </Showcase>
-    )
-  }
+  const byStep = picked && 'step' in picked && picked.step < steps.length ? picked.step : null
+  const bySlot = picked && 'slot' in picked ? picked.slot : null
+  const ofSlot = bySlot === null ? -1 : steps.findIndex((step) => slotOf(step) === bySlot)
+  const at = byStep ?? (ofSlot !== -1 ? ofSlot : bySlot === null && steps.length > 0 ? next : null)
+  const step = at === null ? undefined : steps[at]
+  const slot = bySlot ?? slotOf(step)
+  const cell = cells.find((one) => one.slot === slot) ?? null
 
-  // By itself it shows the first one still to do, and what the person picks stays.
-  const next = steps.findIndex(({ done }) => !done)
-  const at = picked !== null && picked < steps.length ? picked : Math.max(0, next)
-  const step = steps[at]
-  if (!step) {
-    const [title, text] =
-      state.status === 'ready' && old
-        ? [t('foundOldTitle'), old]
-        : state.status === 'ready'
-          ? sayNone(state).map((key) => t(key))
-          : state.status === 'failed'
-            ? [t('foundFailed'), t(STOP_TEXT[state.reason])]
-            : state.status === 'changed'
-              ? state.knowsPieces
-                ? [t('foundKnowsPieces'), t('foundKnowsPiecesText')]
-                : [t('foundChanged'), t('foundChangedText')]
-              : [t('foundLooking'), t('foundLookingText')]
-    return (
-      <Showcase title={title ?? ''} text={text} note={note} menu={menu}>
-        {isWorking ? <p className="im-old">{t('foundWorks')}</p> : null}
-        <div className="im-acts">{stop}</div>
-      </Showcase>
-    )
-  }
   const words = (one: ImproveStep): StepWords => stepWords(one, known, known.of, about ?? {})
-  const { title, text } = words(step)
-  const slot = 'buy' in step ? step.buy.slot : null
-  const place = slot ? placeOf(slot) : undefined
-  const piece = slot ? known.pieceIn(slot) : null
+  const said = (one: ImproveStep): string => {
+    const [wish] = 'buy' in one ? one.buy.wishes : []
+    return wish && one.kind === 'piece' ? givesWords(wish.gain, known) : words(one).short
+  }
+  const toCopy = cells.flatMap((one) =>
+    one.verdict === 'unseen' && isOwnSlot(one.slot) && !/Swap|Flask|Charm/.test(one.slot)
+      ? [one.slot]
+      : []
+  )
+  const isFirstUse =
+    known.of === 'person' &&
+    picked === null &&
+    cells.every((one) => one.item.name === null || !isOwnSlot(one.slot)) &&
+    toCopy.length > 0
+  const none =
+    state.status === 'none'
+      ? [t('foundAsk'), t('foundNoneText')]
+      : state.status === 'ready'
+        ? old
+          ? [t('foundOldTitle'), old]
+          : sayNone(state).map((key) => t(key))
+        : state.status === 'failed'
+          ? [t('foundFailed'), t(STOP_TEXT[state.reason])]
+          : state.status === 'changed'
+            ? state.knowsPieces
+              ? [t('foundKnowsPieces'), t('foundKnowsPiecesText')]
+              : [t('foundChanged'), t('foundChangedText')]
+            : [t('foundLooking'), t('foundLookingText')]
   const beforeAt =
-    step.kind === 'plan'
+    step?.kind === 'plan'
       ? steps.findIndex(
           (one) => one.kind === 'plan' && one.plan === step.plan && one.step === step.step - 1
         )
       : -1
-  const [look] =
-    step.kind === 'piece' && piece
-      ? lookLines(
-          step.buy.wishes.map((wish) => ({ ...wish, lines: known.words.lines(wish.lines) })),
-          linesOf(piece),
-          known.texts
-        )
-      : []
-  const why =
-    look && piece && step.kind === 'piece'
-      ? t(step.buy.wishes[0]?.better ? 'improveHasLittle' : 'improveHasNot', {
-          piece: piece.name ?? piece.slotName,
-          what: look.said
-        })
-      : text
-  const others = steps.length > 1 || isWorking
-  const said = (one: ImproveStep): string => {
-    const { short } = words(one)
-    const [first] = 'buy' in one ? one.buy.wishes : []
-    return one.kind === 'piece' && first
-      ? gainWords(first.gain, known.texts, known.words, {}, known.list).short
-      : short
-  }
+  const looks = isWorking ? (
+    <Button onClick={() => void stopImproving()}>{t('foundStop')}</Button>
+  ) : state.status === 'none' ? null : (
+    <Button onClick={findImprovements}>{t('foundAgain')}</Button>
+  )
   return (
-    <Showcase
-      above={t('foundStep', { n: at + 1 })}
-      title={title[0]}
-      ember={title[1]}
-      text={why}
-      figure={piece && place ? { drawing: figureOf(place, piece), kind: piece.kind } : undefined}
-      menu={menu}
-      note={note}
-      picked={picked === null ? null : String(picked)}
-      rest={
-        others
-          ? {
-              title: t('foundOthers'),
-              rows: steps.flatMap((one, index) =>
-                one === step
-                  ? []
-                  : [
-                      <ListRow
-                        key={index}
-                        title={words(one).title.join(' ')}
-                        text={words(one).cost}
-                        order={index + 1}
-                        aside={
-                          one.done ? (
-                            <b>{t('foundDone')}</b>
-                          ) : (
-                            <Change
-                              turn={one.kind === 'plan' || one.kind === 'piece' ? 'better' : 'same'}
-                            >
-                              {said(one)}
-                            </Change>
-                          )
-                        }
-                        onPress={() => setPicked(index)}
-                      />
-                    ]
-              )
-            }
-          : undefined
-      }
-    >
-      {old ? (
-        <div className="im-acts im-of-before" role="status">
-          <p>{old}</p>
-          {isWorking ? null : stop}
+    <div className="im wn">
+      <PicturePlace side="all">
+        <img className="im-forge" src={forge} alt="" />
+      </PicturePlace>
+      <div className="wn-head">
+        <ScreenTitle title={t('wornTitle')} ember={t('wornTitleEmber')} />
+        <div className="wn-tools">
+          {looks}
+          {menu}
         </div>
-      ) : null}
-      <Body
-        step={step}
-        known={known}
-        before={beforeAt === -1 ? null : { at: beforeAt + 1, show: () => setPicked(beforeAt) }}
-      />
-      <div className="im-acts">
-        {old && !isWorking ? null : stop}
-        {canAsk ? (
-          <Button
-            kind="word"
-            symbol="chat"
-            onClick={() => askInConversation(t('foundAskAiText', { step: title.join(' ').trim() }))}
-          >
-            {t('foundAskAi')}
-          </Button>
-        ) : null}
+        <p role="status">{notes.join(' ')}</p>
       </div>
-    </Showcase>
+      <StepPath
+        steps={steps}
+        wordsOf={words}
+        saidOf={said}
+        chosen={at}
+        isWorking={isWorking}
+        isOpen={state.status !== 'ready'}
+        onChoose={(index) => setPicked({ step: index })}
+      />
+      <WornBoard
+        cells={cells}
+        of={known.of}
+        known={known}
+        chosen={slot}
+        onChoose={(place) => setPicked({ slot: place })}
+      />
+      <Leather className="wn-beside" label={t('wornBoard')}>
+        <div key={at ?? slot ?? 'none'} aria-live="polite">
+          {isFirstUse ? (
+            <FirstUse slots={toCopy} />
+          ) : step ? (
+            <header>
+              <p>{t('foundStep', { n: (at ?? 0) + 1 })}</p>
+              <h2>{words(step).title.join(' ').trim()}</h2>
+              {words(step).text ? <p>{words(step).text}</p> : null}
+            </header>
+          ) : cell ? (
+            <header>
+              <p>{cell.item.slotName}</p>
+              <h2>{cell.item.name ?? t(VERDICT[cell.verdict].word)}</h2>
+            </header>
+          ) : (
+            <header>
+              <h2>{none[0]}</h2>
+              <p>{none[1]}</p>
+              {state.status === 'none' ? (
+                <div className="wn-acts">
+                  <Button kind="main" onClick={findImprovements}>
+                    {t('foundLook')}
+                  </Button>
+                </div>
+              ) : null}
+            </header>
+          )}
+          {isFirstUse ? null : cell ? (
+            <PieceBeside
+              cell={cell}
+              buy={step && 'buy' in step ? step.buy : null}
+              known={known}
+              isStep={step !== undefined}
+            />
+          ) : null}
+          {step && !isFirstUse && !(cell && step.kind === 'socket') ? (
+            <OffPiece
+              step={step}
+              known={known}
+              before={
+                beforeAt === -1
+                  ? null
+                  : { at: beforeAt + 1, show: () => setPicked({ step: beforeAt }) }
+              }
+            />
+          ) : null}
+          {step && canAsk && !isFirstUse ? (
+            <div className="wn-acts">
+              <Button
+                kind="word"
+                symbol="chat"
+                onClick={() =>
+                  askInConversation(
+                    t('foundAskAiText', { step: words(step).title.join(' ').trim() })
+                  )
+                }
+              >
+                {t('foundAskAi')}
+              </Button>
+            </div>
+          ) : null}
+        </div>
+      </Leather>
+    </div>
   )
 }

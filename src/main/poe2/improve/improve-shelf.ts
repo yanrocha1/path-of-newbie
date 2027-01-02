@@ -6,7 +6,8 @@ import { readText, writeWhole } from '../saved-data/held-files'
 export const POE2_IMPROVE_FILE = 'poe2-improve.json'
 
 export type KeptImprove = {
-  readonly version: 1
+  /** 2: the one before told people to buy jewels for sockets it only had not seen. */
+  readonly version: 2
   /** The fingerprint of the build it is for, and the pieces the person wore. */
   readonly base: string
   readonly pieces: string
@@ -23,7 +24,7 @@ function isKept(value: unknown): value is KeptImprove {
   const kept: Partial<Record<keyof KeptImprove, unknown>> =
     value && typeof value === 'object' ? value : {}
   return (
-    kept.version === 1 &&
+    kept.version === 2 &&
     typeof kept.base === 'string' &&
     typeof kept.pieces === 'string' &&
     (kept.who === null || typeof kept.who === 'string') &&

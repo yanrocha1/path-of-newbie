@@ -45,9 +45,9 @@ function said(step: ImproveStep, level: number | null): Record<string, unknown> 
     case 'copy':
       return { placesTheAppDoesNotKnow: step.slots }
     case 'charm':
-      return { [step.unseen ? 'charmPlacesTheAppDoesNotKnow' : 'emptyCharmPlaces']: step.count }
+      return { emptyCharmPlaces: step.count }
     case 'socket':
-      return { [step.unseen ? 'jewelSocketTheAppDoesNotKnow' : 'emptyJewelSocket']: step.point }
+      return { emptyJewelSockets: step.count, firstOfThem: step.point }
     case 'point':
       return { passivePointToTake: step.point }
     case 'plan': {

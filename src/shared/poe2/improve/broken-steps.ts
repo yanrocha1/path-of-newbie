@@ -159,7 +159,6 @@ export function brokenSteps(
       searchForEmpty(slot, { level, low: low.slice(0, 1), mainHand, ...(need && { need }) })
     )
   }
-  const mark = unseen ? ({ unseen: true } as const) : {}
   const stepOf = (one: Poe2CheckUpFinding): BrokenStep | null => {
     switch (one.kind) {
       case 'attribute': {
@@ -201,7 +200,8 @@ export function brokenSteps(
         const { slot } = one
         const [, socket] = /^Jewel (\d+)$/.exec(slot) ?? []
         if (socket !== undefined) {
-          return { kind: 'socket', point: Number(socket), ...mark }
+          // A jewel nobody showed is never one to buy: the board asks for it instead.
+          return unseen ? null : { kind: 'socket', point: Number(socket), count: 1 }
         }
         return unseen && isOwnSlot(slot) && !bare.includes(slot)
           ? { kind: 'copy', slots: [slot] }
@@ -213,12 +213,13 @@ export function brokenSteps(
             }
       }
       case 'empty-charms':
-        return {
-          kind: 'charm',
-          count: one.count,
-          ...(bare.some((slot) => slot.startsWith('Charm')) ? {} : mark),
-          buy: empty('Charm 1', charmSearch(facts.thaws, level))
-        }
+        return unseen && !bare.some((slot) => slot.startsWith('Charm'))
+          ? null
+          : {
+              kind: 'charm',
+              count: one.count,
+              buy: empty('Charm 1', charmSearch(facts.thaws, level))
+            }
       default:
         return null
     }
@@ -226,10 +227,13 @@ export function brokenSteps(
   const steps = findings.flatMap((one) => (one.basis === 'advice' ? [] : (stepOf(one) ?? [])))
   const order: readonly BrokenStep['kind'][] = ['attribute', 'spirit']
   const isBroken = ({ kind }: BrokenStep): boolean => order.includes(kind)
+  const sockets = steps.flatMap((one) => (one.kind === 'socket' ? [one] : []))
   const toCopy = steps.flatMap((one) => (one.kind === 'copy' ? one.slots : []))
   const places = [
     ...(toCopy.length > 0 ? [{ kind: 'copy' as const, slots: toCopy }] : []),
-    ...steps.filter((one) => !isBroken(one) && one.kind !== 'copy')
+    ...steps.filter((one) => !isBroken(one) && one.kind !== 'copy' && one.kind !== 'socket'),
+    // As many as there are, it is one thing to do.
+    ...sockets.slice(0, 1).map((one) => ({ ...one, count: sockets.length }))
   ].slice(0, MOST_PLACES)
   return {
     steps: [

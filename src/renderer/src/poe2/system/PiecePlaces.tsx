@@ -2,7 +2,7 @@
 const DOTS_A_SQUARE = { app: 108, site: 47 } as const
 
 /** The size of a picture says how many squares it takes: with it, all are drawn at one scale. */
-function keepSquares({ target }: React.SyntheticEvent): void {
+export function keepSquares({ target }: React.SyntheticEvent): void {
   if (target instanceof HTMLImageElement && target.naturalWidth > 0) {
     const dots = DOTS_A_SQUARE[target.dataset.gamePicture === undefined ? 'app' : 'site']
     target.style.setProperty('--wide', String(target.naturalWidth / dots))

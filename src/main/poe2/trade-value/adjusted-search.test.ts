@@ -511,6 +511,22 @@ describe('a search with the lines the person chose', () => {
     expect(searches()).toHaveLength(2)
   })
 
+  it.each<[Omit<AdjustChoice, 'key'>, object | undefined]>([
+    [
+      { min: 72, max: 88 },
+      { min: 72, max: 88 }
+    ],
+    [{ min: null, max: 88 }, { max: 88 }],
+    [{ min: 72 }, { min: 72 }],
+    [{ min: null }, undefined]
+  ])('with %j asks for that and no other limit', async (limits, value) => {
+    await press(open(), RING, [{ key: 'line # to maximum life', ...limits }])
+    expect(searches()[0]!.stats).toEqual([
+      { ...line('explicit.stat_3299347043'), filters: [expect.anything()] }
+    ])
+    expect(searches()[0]!.stats[0]!.filters[0]!.value).toEqual(value)
+  })
+
   it('has the ads from the cheapest up, whatever the coin, and never who sells them', async () => {
     site.replies.fetch = read(
       ad(1, 'divine', true, 'InventedSeller#1'),
@@ -583,7 +599,7 @@ describe('a search with the lines the person chose', () => {
     expect(site.asked).toHaveLength(2)
     // The next one waits its turn like any other, and says until when.
     const { said } = await press(desk, RING, [{ key: 'line # to maximum life', min: 41 }])
-    expect(said[0]).toEqual({ is: 'queued', until: START + 5000 })
+    expect(said[0]).toEqual({ is: 'queued', until: START + 2000 })
     expect(site.asked).toHaveLength(4)
     for (const { headers } of site.asked) {
       expect(headers).not.toHaveProperty('cookie')

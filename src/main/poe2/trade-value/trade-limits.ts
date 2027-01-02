@@ -6,8 +6,15 @@ const FILE = 'poe2-trade-limits.json'
 const SECOND = 1000
 const HOUR = 60 * 60 * SECOND
 
+/** Who wants the answer: the person, who copied it or pressed a button and is waiting, or what the app does
+ *  for them by itself. */
+export type AskedBy = 'person' | 'app'
 /** Of what the site allows, the app uses at most this much, for the person may be on the site too. */
-const SHARE = 0.6
+const SHARE: Record<AskedBy, number> = { person: 0.8, app: 0.6 }
+/** And always leaves these: a short window is so small that a share of it is less than one search. */
+const LEFT_FREE = 2
+const mostFor = (most: number, share: number): number =>
+  Math.max(1, Math.min(most - LEFT_FREE, Math.floor(most * share)))
 /** Said nothing of how long, or nothing that can be read. */
 const UNTOLD_MS = 10 * 60 * SECOND
 const ROOM = 1.1
@@ -18,9 +25,10 @@ const FURTHEST_MS = 7 * 24 * HOUR
 /** After a window ends, for the answer that took long and for a clock that is not the site's. */
 const SLACK_MS = 5 * SECOND
 /** From this much of its share on, the questions are spread over what is left of the window. */
-const SPREAD_FROM = 0.5
-/** Of what the site allows, how much may be in use for one question that is only to hear the count. */
-const SHARE_TO_HEAR = 0.8
+const SPREAD_FROM: Record<AskedBy, number> = { person: 0.6, app: 0.5 }
+/** Of what the site allows, how much may be in use for one question that is only to hear the count: over
+ *  any share, or a person who used all of theirs would wait for what is long free. */
+const SHARE_TO_HEAR = 0.9
 /** Kept of the questions while the site did not say how long it counts them. */
 const UNTOLD_WINDOW_MS = 24 * HOUR
 const MOST_KEPT = 2000
@@ -175,35 +183,39 @@ export function heard(used: Used, headers: Headers, now: number): Used {
 }
 
 /** When there is room for one more in every window: as soon as enough of the oldest left it. */
-export function roomAt({ own, others, allowed, isUnsure }: Used, now: number): number {
-  const share = isUnsure ? SHARE_TO_HEAR : SHARE
+export function roomAt(
+  { own, others, allowed, isUnsure }: Used,
+  now: number,
+  by: AskedBy = 'app'
+): number {
+  const share = isUnsure ? SHARE_TO_HEAR : SHARE[by]
   const all = [...own, ...others].toSorted((one, other) => one - other)
   return Math.max(
     now,
     ...allowed.map((one) => {
       const inside = all.filter((at) => at + lengthOf(one) > now)
-      const over = inside.length - Math.max(1, Math.floor(one.most * share))
+      const over = inside.length - mostFor(one.most, share)
       return over >= 0 ? inside[over]! + lengthOf(one) : now
     })
   )
 }
 
-/** When it is time for one more. With half of the share of a window in use, what is left of it is spread
+/** When it is time for one more. With much of the share of a window in use, what is left of it is spread
  *  until the oldest leaves, so the app gets slower instead of going silent. */
-export function freeFrom(used: Used, now: number): number {
+export function freeFrom(used: Used, now: number, by: AskedBy = 'app'): number {
   const all = [...used.own, ...used.others].toSorted((one, other) => one - other)
   const spread = used.isUnsure
     ? []
     : used.allowed.map((one) => {
         const inside = all.filter((at) => at + lengthOf(one) > now)
-        const left = Math.max(1, Math.floor(one.most * SHARE)) - inside.length
-        if (left <= 0 || inside.length < (left + inside.length) * SPREAD_FROM) {
+        const left = mostFor(one.most, SHARE[by]) - inside.length
+        if (left <= 0 || inside.length < (left + inside.length) * SPREAD_FROM[by]) {
           return now
         }
         const last = inside.at(-1)!
         return last + (inside[0]! + lengthOf(one) - last) / (left + 1)
       })
-  return Math.ceil(Math.max(roomAt(used, now), ...spread))
+  return Math.ceil(Math.max(roomAt(used, now, by), ...spread))
 }
 
 const moved = (used: Used, by: number): Used => ({

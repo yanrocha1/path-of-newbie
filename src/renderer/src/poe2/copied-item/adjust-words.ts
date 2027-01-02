@@ -48,7 +48,8 @@ const HOUR = 60 * MINUTE
 /** How long is left, never less than it is. */
 export function sayLeft(ms: number, { t, n }: Poe2Texts): string {
   if (ms <= MINUTE) {
-    return t('adjustSeconds', { n: n(Math.max(1, Math.ceil(ms / SECOND))) })
+    const seconds = Math.ceil(ms / SECOND)
+    return seconds > 1 ? t('adjustSeconds', { n: n(seconds) }) : t('adjustSecond')
   }
   const minutes = Math.ceil(ms / MINUTE)
   return ms < HOUR - MINUTE

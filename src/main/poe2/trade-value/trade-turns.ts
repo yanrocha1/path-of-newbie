@@ -10,6 +10,7 @@ import {
   NO_LIMITS,
   roomAt,
   withOne,
+  type AskedBy,
   type TradeLimits,
   type Used
 } from './trade-limits'
@@ -18,10 +19,15 @@ import type { Answer, TradeSite } from './trade-site'
 const MINUTE = 60_000
 export const STOP_MS = 6 * 60 * MINUTE
 /** Between two searches, whatever the site allows. */
-export const BETWEEN_MS = 5_000
-/** Longer than this the person is told instead of kept waiting. Near a limit most pauses fit in it, and an
- *  AI behind in the line does not give up yet. */
+export const BETWEEN_MS: Record<AskedBy, number> = { person: 2_000, app: 5_000 }
+/** After nobody answered. */
+const AFTER_SILENCE_MS = 5_000
+/** Up to this the person is in line, and the search leaves by itself. Longer, they are told until when. */
+const LONGEST_IN_LINE_MS = 2 * MINUTE
+/** Of a pause the site asked for, or what a question already on its way may still wait for room. */
 const SHORT_WAIT_MS = 20_000
+/** A timer may end a hair early, and that is no reason to give up. */
+const MOST_ROUNDS = 5
 
 export type TradeTurnsOutside = {
   readonly site: TradeSite
@@ -52,15 +58,31 @@ export function createTradeTurns(outside: TradeTurnsOutside) {
   let limits = NO_LIMITS
   let ready: Promise<void> | null = null
   let isBusy = false
+  /** Whose turn it is. */
+  let running: AskedBy = 'person'
   const first: (() => Promise<void>)[] = []
-  const after: (() => Promise<void>)[] = []
+  /** What the app does by itself: `leave` once the person ahead takes longer than it may. */
+  let after: {
+    readonly turn: () => Promise<void>
+    readonly leavesAt: number
+    readonly leave: () => void
+  }[] = []
+  /** Until when the person who has the turn is in line. */
+  let inLineUntil = 0
+
+  function letGo(): void {
+    const late = after.filter(({ leavesAt }) => leavesAt < inLineUntil)
+    after = after.filter((one) => !late.includes(one))
+    late.forEach(({ leave }) => leave())
+  }
 
   async function goOn(): Promise<void> {
     if (isBusy) {
       return
     }
     isBusy = true
-    for (let next = first.shift() ?? after.shift(); next; next = first.shift() ?? after.shift()) {
+    const following = (): (() => Promise<void>) | undefined => first.shift() ?? after.shift()?.turn
+    for (let next = following(); next; next = following()) {
       await next()
     }
     isBusy = false
@@ -89,8 +111,8 @@ export function createTradeTurns(outside: TradeTurnsOutside) {
   const counted =
     <Q extends unknown[], T>(of: Question, question: (...asked: Q) => Promise<Answer<T>>) =>
     async (...asked: Q): Promise<Answer<T>> => {
-      const room = (): number => roomAt(known().used[of], now()) - now()
-      if (room() > 0 && room() <= SHORT_WAIT_MS) {
+      const room = (): number => roomAt(known().used[of], now(), running) - now()
+      for (let round = 0; round < MOST_ROUNDS && room() > 0 && room() <= SHORT_WAIT_MS; round++) {
         await wait(room())
       }
       if (room() > 0) {
@@ -110,10 +132,33 @@ export function createTradeTurns(outside: TradeTurnsOutside) {
   }
 
   /** In ms, when the next of these may be asked; now or before when it already may. */
-  function freeAt(of: Question): number {
+  function freeAt(of: Question, by: AskedBy = running): number {
     const { used, ...until } = known()
-    const read = Math.max(until.read, freeFrom(used.read, now()))
-    return of === 'read' ? read : Math.max(read, until.search, freeFrom(used.search, now()))
+    const read = Math.max(until.read, freeFrom(used.read, now(), by))
+    if (of === 'read') {
+      return read
+    }
+    // The person waits less after the app than the app does after the person.
+    const pause = by === 'app' ? (used.search.own.at(-1) ?? 0) + BETWEEN_MS.app : 0
+    return Math.max(read, until.search, pause, freeFrom(used.search, now(), by))
+  }
+
+  /** In line until the site may be asked. Whoever gives up leaves it at once. */
+  async function untilFree(signal: AbortSignal): Promise<void> {
+    let leave = (): void => undefined
+    const left = new Promise<void>((done) => (leave = done))
+    signal.addEventListener('abort', leave)
+    for (
+      let round = 0;
+      round < MOST_ROUNDS && !signal.aborted && freeAt('search') > now();
+      round++
+    ) {
+      inLineUntil = freeAt('search')
+      letGo()
+      await Promise.race([wait(inLineUntil - now()), left])
+    }
+    inLineUntil = 0
+    signal.removeEventListener('abort', leave)
   }
 
   return {
@@ -122,10 +167,17 @@ export function createTradeTurns(outside: TradeTurnsOutside) {
     now,
     wait,
     limit,
-    /** Alone with the site while `work` lasts. What the person copied goes ahead of what the AI asks. */
-    inTurn<T>(who: 'copied' | 'ai', work: () => Promise<T>): Promise<T> {
+    untilFree,
+    /** Alone with the site while `work` lasts. What the person asks goes ahead of what the app does by
+     *  itself, which may leave the line: `late` is said when its turn cannot come until `at`. */
+    inTurn<T>(
+      by: AskedBy,
+      work: () => Promise<T>,
+      late?: { readonly at: number; readonly say: () => T }
+    ): Promise<T> {
       return new Promise<T>((resolve, reject) => {
         const turn = async (): Promise<void> => {
+          running = by
           try {
             ready ??= outside.remember().then((was) => {
               limits = was
@@ -135,9 +187,20 @@ export function createTradeTurns(outside: TradeTurnsOutside) {
             resolve(await work())
           } catch (error) {
             reject(error)
+          } finally {
+            running = 'person'
           }
         }
-        ;(who === 'copied' ? first : after).push(turn)
+        if (by === 'person') {
+          first.push(turn)
+        } else {
+          after.push({
+            turn,
+            leavesAt: late?.at ?? Infinity,
+            leave: () => late && resolve(late.say())
+          })
+          letGo()
+        }
         void goOn()
       })
     },
@@ -154,7 +217,11 @@ export function createTradeTurns(outside: TradeTurnsOutside) {
     /** Also when the wait is too long to keep the person waiting. */
     held(): Held | null {
       const until = freeAt('search')
-      return this.stopped() ?? (until - now() > SHORT_WAIT_MS ? { is: 'wait', until } : null)
+      const { search, read } = known()
+      // What the site asked for is told. Only the app's own caution is waited for in line.
+      const isLong =
+        Math.max(search, read) - now() > SHORT_WAIT_MS || until - now() > LONGEST_IN_LINE_MS
+      return this.stopped() ?? (isLong ? { is: 'wait', until } : null)
     },
     /** What an answer changes for the next questions. Gives what went wrong, or null when it came well. */
     async learn(of: Question, answer: Answer<unknown>): Promise<NotAnswered | null> {
@@ -182,7 +249,7 @@ export function createTradeTurns(outside: TradeTurnsOutside) {
         }
         case 'failed':
           if (!answer.ofSite) {
-            await limit(later(now() + BETWEEN_MS))
+            await limit(later(now() + AFTER_SILENCE_MS))
           }
           return { is: 'failed', ...(answer.badSearch && { badSearch: true }) }
       }

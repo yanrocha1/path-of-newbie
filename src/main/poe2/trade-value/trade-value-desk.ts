@@ -41,7 +41,8 @@ import type { ValueOutside } from './value-outside'
 export { KEEP_BASE_MS, KEEP_ITEM_MS } from './search-keys'
 export { STOP_MS } from './trade-turns'
 
-const MINUTE = 60_000
+/** The person is already waiting for the first answer. */
+const SECOND_WAITS_MS = 10_000
 
 /** What the trade site says of a copied item: one search and one reading for each copy, and once more by
  *  itself when those did not say enough. One copy at a time, and nothing without one. */
@@ -50,13 +51,13 @@ export function createTradeValueDesk(
   /** Given when somebody else asks the site too. */
   turns: TradeTurns = createTradeTurns(outside)
 ) {
-  const { league, now, wait } = turns
+  const { league, now } = turns
   const { keep, known, retold } = createKeptWorth<CopiedWorth>(now)
   const curve = createCurveBeside(outside.curve, outside.inExalted)
   const answerTo = createTradeAnswers(turns, curve.seen)
   const { of: answerOf, note } = createFoundBefore(now)
   /** The first answer, when another copy came before the second search. */
-  let half: { readonly key: string; readonly first: Answer; readonly until: number } | null = null
+  const half = createKeptWorth<Answer>(now)
   /** How many copies are being looked for, or waiting for their turn. */
   let waiting = 0
 
@@ -194,18 +195,16 @@ export function createTradeValueDesk(
     if (held) {
       return { ...held, search }
     }
-    const free = turns.freeAt('search') - now()
-    if (free > 0) {
-      say({ is: 'queued', search })
-      await wait(free)
+    const until = turns.freeAt('search')
+    if (until > now()) {
+      say({ is: 'queued', search, until })
+      await turns.untilFree(signal)
     }
     if (signal.aborted) {
       return null
     }
     say({ is: 'looking', search })
-    const kept = half?.key === key && half.until > now() ? half.first : null
-    half = null
-    const first = kept ?? (await answerTo(search, key, signal))
+    const first = half.known(key) ?? (await answerTo(search, key, signal))
     if (!first) {
       return null
     }
@@ -216,14 +215,14 @@ export function createTradeValueDesk(
     if (!next) {
       return heldWorth(text, of, first, null)
     }
-    // While the site asks for a pause, one search is all there is.
-    if (turns.held()) {
+    // With a pause still to come, one search is all there is.
+    if (turns.stopped() || turns.freeAt('search') - now() > SECOND_WAITS_MS) {
       return heldWorth(text, of, first, next)
     }
-    await wait(Math.max(0, turns.freeAt('search') - now()))
+    await turns.untilFree(signal)
     const second = signal.aborted ? null : await answerTo(next.query, `${key} ${next.how}`, signal)
     if (!second) {
-      half = { key, first, until: now() + MINUTE }
+      half.keep(key, first, KEEP_ITEM_MS)
       return null
     }
     if ('is' in second) {
@@ -246,11 +245,12 @@ export function createTradeValueDesk(
       tell: (worth: CopiedWorth) => void,
       missed?: readonly string[]
     ): Promise<void> {
-      let told: CopiedWorth['is'] | null = null
+      let told: string | null = null
       let guess: Guess | null = null
       const say = (worth: CopiedWorth | null): void => {
-        if (worth && !signal.aborted && worth.is !== told) {
-          told = worth.is
+        const key = worth && `${worth.is} ${'until' in worth ? worth.until : ''}`
+        if (worth && !signal.aborted && key !== told) {
+          told = key
           tell(withGuess(worth, guess))
         }
       }
@@ -267,7 +267,7 @@ export function createTradeValueDesk(
         return
       }
       waiting += 1
-      const turn = turns.inTurn('copied', async () => {
+      const turn = turns.inTurn('person', async () => {
         if (!signal.aborted) {
           say(await ask(text, search, signal, say))
         }
@@ -295,7 +295,7 @@ export function createTradeValueDesk(
       if (!next) {
         return first
       }
-      const second = await turns.inTurn('copied', async () =>
+      const second = await turns.inTurn('person', async () =>
         signal.aborted ? null : ask(text, next.of, signal, () => undefined)
       )
       return closerSaid(second, next.both)

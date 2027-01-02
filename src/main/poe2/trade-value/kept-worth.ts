@@ -15,6 +15,7 @@ export function createKeptWorth<Worth>(now: () => number) {
       }
       return worth
     },
+    forget: (key: string): boolean => kept.delete(key),
     /** The same answer, told better, for no longer than it was. */
     retold(key: string, worth: Worth): Worth {
       const found = kept.get(key)

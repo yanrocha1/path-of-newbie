@@ -1,4 +1,5 @@
 import type { Answer, Listed, TradeQuery } from '../../../shared/poe2/trade'
+import { createKeptWorth } from './kept-worth'
 import type { Found } from './trade-site'
 import { BETWEEN_MS, type NotAnswered, type TradeTurns } from './trade-turns'
 
@@ -10,7 +11,7 @@ export function createTradeAnswers(
   seen?: (raw: unknown) => void
 ) {
   /** Not finished, because another copy came: the same item copied again goes on from here. */
-  let unread: { readonly key: string; readonly found: Found; readonly until: number } | null = null
+  const unread = createKeptWorth<Found>(now)
 
   /** One search and its reading. Null when the person copied another item in the middle. */
   return async function answerTo(
@@ -18,11 +19,11 @@ export function createTradeAnswers(
     key: string,
     signal: AbortSignal
   ): Promise<Answer | NotAnswered | null> {
-    let found = unread?.key === key && unread.until > now() ? unread.found : null
-    unread = null
+    let found = unread.known(key)
+    unread.forget(key)
     if (!found) {
       // Kept before the question, so not even a crash in the middle asks twice in a row.
-      await limit({ search: now() + BETWEEN_MS })
+      await limit({ search: now() + BETWEEN_MS.person })
       // Let finish even when the person copies another: what the site says of its limits is in the answer.
       const answer = await site.search(search, league)
       const wrong = await learn('search', answer)
@@ -35,7 +36,7 @@ export function createTradeAnswers(
       return { total: 0, listed: [] }
     }
     if (signal.aborted) {
-      unread = { key, found, until: now() + MINUTE }
+      unread.keep(key, found, MINUTE)
       return null
     }
     const listed = await site.read(found, seen)

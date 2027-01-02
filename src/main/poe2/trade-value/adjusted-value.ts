@@ -43,7 +43,7 @@ export function createAdjustedValue(desk: {
   readonly answerOf: (query: TradeQuery) => Answer | null
 }) {
   const { outside, turns, refused, about, answerOf } = desk
-  const { now, wait } = turns
+  const { now } = turns
   /** What the site said, and nothing of the item: another one may make the same search. */
   const { keep, known } = createKeptWorth<Answer | Extract<CopiedAdjusting, { is: 'failed' }>>(now)
   /** What is read is not kept for the curve. */
@@ -139,7 +139,7 @@ export function createAdjustedValue(desk: {
         return null
       }
       const key = `adjusted ${keyOf(of)}`
-      return turns.inTurn('copied', async () => {
+      return turns.inTurn('person', async () => {
         const again = known(key)
         if (again) {
           return 'is' in again ? again : foundOf(again, of, adjustable, chose, text)
@@ -151,7 +151,7 @@ export function createAdjustedValue(desk: {
         const until = turns.freeAt('search')
         if (until > now()) {
           say({ is: 'queued', until })
-          await wait(until - now())
+          await turns.untilFree(signal)
         }
         if (signal.aborted) {
           return null

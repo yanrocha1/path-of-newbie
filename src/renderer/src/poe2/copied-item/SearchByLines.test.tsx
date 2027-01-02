@@ -156,7 +156,9 @@ it('asks the site only on the press of the button, with what is on the screen', 
 
 it('says how long the site wants, and the button asks nothing before', () => {
   const onSearch = open({ now: { is: 'stopped', until: Date.now() + 90_000 } })
-  expect(screen.getByText(/O site recusou a busca\. Falta 2 min/)).toBeDefined()
+  expect(
+    screen.getByText(/O site recusou a busca\. Dá para tentar de novo em 2 minutos/)
+  ).toBeDefined()
   fireEvent.click(button())
   expect(onSearch).not.toHaveBeenCalled()
 })
@@ -176,7 +178,7 @@ it.each([
         : { ...card, worth: { ...card.worth, until } }
     )
     expect(
-      screen.getByText('Não deu para buscar no site. Falta 45 s para tentar de novo.')
+      screen.getByText('Não deu para buscar no site. Tente de novo em 45 segundos.')
     ).toBeDefined()
     fireEvent.click(button())
     expect(onSearch).not.toHaveBeenCalled()

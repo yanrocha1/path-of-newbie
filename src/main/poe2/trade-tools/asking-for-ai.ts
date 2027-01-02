@@ -36,7 +36,7 @@ export function createAskingForAi(turns: TradeTurns) {
     const stop = stopSignal.getStore()
     for (;;) {
       const came = await turns.inTurn(
-        'ai',
+        'app',
         async (): Promise<Came<T> | { readonly at: number }> => {
           if (stop?.aborted) {
             return { is: 'failed' }
@@ -58,7 +58,7 @@ export function createAskingForAi(turns: TradeTurns) {
           if (of === 'search') {
             searches = [...searches, now()]
             // Kept before the question, so not even a crash in the middle asks twice in a row.
-            await turns.limit({ search: now() + BETWEEN_MS })
+            await turns.limit({ search: now() + BETWEEN_MS.person })
           }
           last = now()
           const answer = await question()
@@ -66,7 +66,9 @@ export function createAskingForAi(turns: TradeTurns) {
           return answer.is === 'ok'
             ? { is: 'ok', value: answer.value }
             : (wrong ?? { is: 'failed' })
-        }
+        },
+        // Somebody the person is waiting for has the line.
+        { at: giveUpAt, say: (): NotAnswered => ({ is: 'wait', until: turns.freeAt(of, 'app') }) }
       )
       if (!('at' in came)) {
         return came

@@ -34,14 +34,14 @@ it('tells what is too big from what is no number', () => {
   ])
 })
 
-it('never says that less is left than there is', () => {
+it('never says that less is left than there is, nor breaks the time in two lines', () => {
   expect([1, 5000, 60_000, 60_001, 3_599_000, 5_400_000].map((ms) => sayLeft(ms, pt))).toEqual([
-    '1 s',
-    '5 s',
-    '60 s',
-    '2 min',
-    '1 h 0 min',
-    '1 h 30 min'
+    '1\u00a0segundo',
+    '5\u00a0segundos',
+    '60\u00a0segundos',
+    '2\u00a0minutos',
+    '1\u00a0h\u00a00\u00a0min',
+    '1\u00a0h\u00a030\u00a0min'
   ])
 })
 

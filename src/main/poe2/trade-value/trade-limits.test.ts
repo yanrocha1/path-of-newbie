@@ -22,7 +22,7 @@ describe('a player who copies more than the site allows', () => {
   afterEach(() => player.done())
 
   /** The app never takes more than its share of any window, and is never refused. */
-  const expectWithin = (share = 0.6): void => {
+  const expectWithin = (share = 0.8): void => {
     expect(player.site.seen.refused).toBe(0)
     expect(player.site.seen.fullest).toBeLessThanOrEqual(share)
   }
@@ -30,7 +30,7 @@ describe('a player who copies more than the site allows', () => {
   it('forty in five minutes: slower, never silent', async () => {
     await copyFor(player, 40, EVERY)
     expectWithin()
-    expect(player.site.seen.searches).toHaveLength(18)
+    expect(player.site.seen.searches).toHaveLength(24)
     expect(player.seen.longestSaid).toBeLessThan(30 * SECOND)
     expect(longestSilence(player)).toBeLessThan(MINUTE)
     // And goes on like that.
@@ -44,14 +44,14 @@ describe('a player who copies more than the site allows', () => {
     await copyFor(player, 800, 54 * SECOND)
     expectWithin()
     expect(player.site.seen.searches.length).toBeGreaterThan(700)
-    expect(player.seen.longestSaid).toBeLessThan(2 * MINUTE)
+    expect(player.seen.longestSaid).toBeLessThan(3 * MINUTE)
     expect(longestSilence(player)).toBeLessThan(3 * MINUTE)
   })
 
   it('counts what is asked outside the app', async () => {
     await copyFor(player, 80, EVERY, (at) => (at % 4 === 0 ? player.site.outside() : undefined))
-    // The person's own go over the app's share, and the app gives way.
-    expectWithin(0.8)
+    // The person's own go over that share, and the app gives way.
+    expectWithin(28 / 30)
     expect(player.seen.longestSaid).toBeLessThan(3 * MINUTE)
   })
 
@@ -61,7 +61,7 @@ describe('a player who copies more than the site allows', () => {
       await player.time.pass(6 * SECOND)
     }
     await copyFor(player, 80, EVERY)
-    expectWithin(21 / 30)
+    expectWithin()
   })
 
   it('knows its own questions when opened again', async () => {
@@ -126,6 +126,25 @@ describe('a player who copies more than the site allows', () => {
     await copyFor(player, 5, 20 * SECOND)
     expect(player.seen.longestSaid).toBe(0)
     expect(player.seen.answered).toBe(answered + 5)
+  })
+})
+
+describe('the caution', () => {
+  const allowed = [{ most: 30, seconds: 300 }]
+  const asked = (times: number) => ({
+    ...NOTHING_USED,
+    own: Array.from({ length: times }, (_, at) => NOW - 10 * SECOND + at),
+    allowed
+  })
+
+  it('is for what the app does by itself, and the person may use more', () => {
+    expect(freeFrom(asked(13), NOW, 'app')).toBeGreaterThan(NOW)
+    expect(freeFrom(asked(13), NOW, 'person')).toBe(NOW)
+  })
+
+  it('keeps some for the person on the site, whoever asks', () => {
+    expect(freeFrom(asked(23), NOW, 'person')).toBeLessThan(NOW + 200 * SECOND)
+    expect(freeFrom(asked(24), NOW, 'person')).toBeGreaterThan(NOW + 200 * SECOND)
   })
 })
 

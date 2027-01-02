@@ -184,9 +184,11 @@ function numbersSaid({ numbers, build }: LiveFacts): Said {
       madeOf:
         'their level, points, own items and own jewels only, with the skills of the target their level allows and its attribute choices; a place with no item of theirs counts as empty, so the real numbers may be higher',
       notKnown: `what is null${numbers.progress === 'unknown' ? ': how far they are in the campaign is not known, and it changes the resistances. Ask what the game shows them' : ''}`,
-      campaignRewards: numbers.rewardsUnknown
-        ? 'only those the app knows they took; it does not know of all, so the real elemental resistances and Spirit may be higher: ask them to check in the game'
-        : 'those they took, all known',
+      campaignRewards: numbers.bonusesAssumed
+        ? 'the fixed ones of the acts behind them are counted as taken, which nobody confirmed, and those with a choice are not: the real elemental resistances and Spirit may differ a little. They can make them equal to the game with the button "Igualar ao jogo" ("Match the game") beside their numbers'
+        : numbers.rewardsUnknown
+          ? 'only those the app knows they took; it does not know of all, so the real elemental resistances and Spirit may be higher: ask them to check in the game'
+          : 'those they took, all known',
       ...jewelsLeftOut(numbers.jewels),
       ...(numbers.withoutAscendancy ? { leavesOut: 'their ascendancy points' } : {})
     }

@@ -68,7 +68,8 @@ const nodesIn = (xml: string): readonly number[] =>
 const variantsIn = (xml: string): readonly string[] => xml.match(/<VariantOverride[^>]*>/g) ?? []
 
 describe('the bonuses of the campaign', () => {
-  const read = { campaign: { act: 6, actNow: 6, area: 65 } as const, character: null }
+  // Which act they are in is not known here: what is counted without being told has its own test.
+  const read = { campaign: { act: null, actNow: null, area: 65 } as const, character: null }
   const known = { ...read, campaign: { ...read.campaign, rewards: ['a1-spirit', 'a3-spirit'] } }
 
   it('are in the tree of the person, read or marked, each one once', async () => {
@@ -125,7 +126,7 @@ describe('the bonuses of the campaign', () => {
     expect(nodesIn(loaded)).toEqual([WITCH, SPIRIT[0]])
   })
 
-  it('make another person for the engine, and are never supposed at the end', () => {
+  it('make another person for the engine', () => {
     const none = personRewards(read as never, null)
     const all = personRewards(known, null)
     const [a, b] = [dressedAs(person({ rewards: none })), dressedAs(person({ rewards: all }))]
@@ -137,6 +138,28 @@ describe('the bonuses of the campaign', () => {
       nodesIn(xml).filter((id) => CAMPAIGN.rewards.some(({ node }) => node === id))
     expect(rewardsIn(xmlOf(none))).toEqual([])
     expect(rewardsIn(xmlOf(all)).toSorted()).toEqual([SPIRIT[1], SPIRIT[0]])
+  })
+
+  it('that are the same for everybody count once their act is behind, each one once', async () => {
+    const at = (act: 2 | 7, marks: LevelingMarks | null = null) =>
+      personRewards(
+        { campaign: { act, actNow: act, area: null, rewards: [] }, character: null },
+        marks
+      )
+    const spiritIn = (rewards: ReturnType<typeof at>): readonly number[] =>
+      rewards.has.map(({ node }) => node).filter((node) => SPIRIT.includes(node))
+    expect(spiritIn(at(2))).toEqual([SPIRIT[0]])
+    const end = at(7)
+    expect([spiritIn(end), end.assumed]).toEqual([SPIRIT, true])
+    // Only what has a choice, or comes after the campaign, is still not known.
+    expect(end.left).toMatchObject({ spirit: 10, fire: 10, cold: 10, lightning: 10 })
+    // The guide that already marks them gives none twice.
+    const loaded = await given(person({ rewards: end, points: null }), guide([...SPIRIT, 7753]))
+    const mine = nodesIn(loaded)
+    expect(mine.filter((node) => SPIRIT.includes(node)).toSorted()).toEqual(SPIRIT.toSorted())
+    expect(mine).not.toContain(7753)
+    // The person's own no comes first.
+    expect(spiritIn(at(7, marked({ 'bonus/a5-spirit': false })))).toEqual(SPIRIT.slice(0, 2))
   })
 
   it('count as what may still come while nobody knows of them, or of what was chosen', () => {

@@ -128,10 +128,20 @@ export const ptLive = {
   livePiecesSome: 'Contando seu nível, seus pontos e {n} peças suas.',
   liveSeeInGame: 'Resistências e Spirit: veja no jogo.',
   liveSeeResistances: 'Resistências: veja no jogo.',
-  liveMayBeHigher:
-    'Resistências e Spirit podem ser maiores no jogo: marque na Leveling os bônus da campanha que você já pegou.',
+  liveMayBeHigher: 'Resistências e Spirit podem ser maiores no jogo.',
+  liveWithBonuses: 'Inclui os bônus da campanha.',
+  liveEmptySocket: '1 encaixe sem joia no app',
+  liveEmptySockets: '{n} encaixes sem joia no app',
+  matchGame: 'Igualar ao jogo',
+  matchWhere:
+    'Abra o painel do personagem no jogo, tecla C, e mude aqui só o que estiver diferente. Nas resistências, use o número entre parênteses.',
+  matchKeep: 'Igualar',
+  matchUnfit:
+    'Ainda diferente do jogo: {what}. Nenhum bônus da campanha explica: deve ser uma peça, uma joia ou um efeito que o app não conhece.',
   liveCountsSome:
     'Das skills da build, só as que o seu nível permite. Dos bônus da campanha, só os que o app sabe que você pegou.',
+  liveCountsUsual:
+    'Das skills da build, só as que o seu nível permite. Com os bônus da campanha que são iguais para todos.',
   liveCountsAll:
     'Das skills da build, só as que o seu nível permite. Com os seus bônus da campanha.',
   liveNeedsPieces: 'Seus números aparecem com as suas peças. No jogo, copie cada uma com Ctrl+C.',

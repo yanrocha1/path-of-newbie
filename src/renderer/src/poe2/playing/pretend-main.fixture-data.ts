@@ -28,7 +28,7 @@ export type MainAnswers = { readonly [Name in Channel]?: Partial<Main[Name]> }
 
 const nothing = async (): Promise<void> => {}
 const no = async (): Promise<boolean> => false
-const unmarked = { mark: no, choose: no, tookAll: no, useOwn: no }
+const unmarked = { mark: no, choose: no, tookAll: no, useOwn: no, matchGame: no }
 const never = (): (() => void) => () => {}
 
 const cancelled: Poe2BuildImportResult = { ok: false, cancelled: true }

@@ -22,7 +22,20 @@ export type LevelingMarks = {
   readonly asked?: true
   /** What their yes marked, and at which level, to be taken back in one click. */
   readonly all?: { readonly level: number; readonly steps: readonly string[] }
+  /** The numbers they read in the game and that the bonuses marked here explain. */
+  readonly matched?: readonly MatchedNumber[]
 }
+
+/** What the game shows of a character and the bonuses of the campaign move. */
+export const MATCHED_NUMBERS = [
+  'fire',
+  'cold',
+  'lightning',
+  'spirit',
+  'mana',
+  'energyShield'
+] as const
+export type MatchedNumber = (typeof MATCHED_NUMBERS)[number]
 
 /** What the AI wrote for one path of a build. A part it did not write stays as the guide has it. */
 export type LevelingEdits = {
@@ -178,7 +191,8 @@ const isOption = (step: string, option: unknown): boolean =>
 
 /** Field by field; null when it is not one of ours. */
 export function marksIn(raw: unknown): LevelingMarks | null {
-  const { version, steps, options, points, asked, all } = looseIn(raw)
+  const { version, steps, options, points, asked, all, matched } = looseIn(raw)
+  const same = MATCHED_NUMBERS.filter((number) => listIn(matched).includes(number))
   const yes = { level: levelIn(looseIn(all).level), steps: listIn(looseIn(all).steps) }
   const counts = optionsIn(points).filter(
     (one): one is [string, number] => isStepId(one[0]) && countIn(one[1]) > 0
@@ -196,6 +210,7 @@ export function marksIn(raw: unknown): LevelingMarks | null {
         ),
         ...(counts.length > 0 && { points: Object.fromEntries(counts) }),
         ...(asked === true && { asked }),
+        ...(same.length > 0 && { matched: same }),
         ...(yes.level !== null && { all: { level: yes.level, steps: yes.steps.filter(isStepId) } })
       }
     : null

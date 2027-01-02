@@ -319,9 +319,15 @@ O jogo escreve uma linha a cada área gerada:
 
 ### Uma prova melhor, a conferir
 
-O app já lê as linhas de ponto de passiva, e cada recompensa com nó tem um nome interno que começa com `QuestFlagReward`. **Se o jogo escrever esses nomes no arquivo, o app sabe sozinho**, inclusive a escolha feita. Não conferi, porque só pude ler linhas de área e nível.
+O app já lê as linhas de ponto de passiva, e cada recompensa com nó tem um nome interno que começa com `QuestFlagReward`. **Se o jogo escrever esses nomes no arquivo, o app sabe sozinho**, inclusive a escolha feita. Conferido em 02/01/2027 no arquivo de um personagem que fez a campanha toda: nenhum desses nomes aparece. Por isso a falta do nome não prova que a pessoa não pegou; só vale como prova se o arquivo já escreveu algum.
 
-O teste é procurar `QuestFlagReward` no Client.txt. Se aparecer, há também um risco: essas linhas entrariam hoje na conta de pontos gastos na árvore, porque `passive-points.ts` conhece esses nomes e `said-count.ts` só separa os de ascensão.
+O que o app faz com isso:
+
+- **Bônus igual para todos, de ato que já passou:** entra na conta, e ao lado do número fica escrito "Inclui os bônus da campanha". São os 10% de fogo, de frio e de raio e os 100 de Spirit (30, 30 e 40).
+- **Bônus com escolha, ou de depois da campanha:** só entra quando a pessoa marca, ou quando ela usa **Igualar ao jogo**.
+- **Igualar ao jogo:** ela confirma os números que o jogo mostra, uma vez por personagem. O app acha os bônus que fecham a conta e grava nas mesmas marcas da Campanha (`match-game.ts`). Se nenhum fecha, ele diz que a diferença é de peça, joia ou gema e não marca nada.
+
+Se um dia aparecerem, há também um risco: essas linhas entrariam hoje na conta de pontos gastos na árvore, porque `passive-points.ts` conhece esses nomes e `said-count.ts` só separa os de ascensão.
 
 ### Os 24 pontos: agora têm sinal
 
@@ -385,7 +391,6 @@ Morrer em mapa custa cerca de 10% da experiência do nível. Para um novato, é 
 ## 7. O que ficou sem confirmar
 
 - De onde sai o último livro do Ato 6: Doryani ou The Beast.
-- Se o Client.txt registra as recompensas (`QuestFlagReward`).
 - **A troca das escolhas**: vem de uma publicação oficial do jogo que só vi no resultado da busca. Não sei se custa ouro nem se vale para as sete.
 - O degrau de perda no nível 45.
 - Em que nível cada degrau de suporte começa a cair.

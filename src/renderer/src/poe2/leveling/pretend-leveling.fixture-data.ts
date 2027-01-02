@@ -300,10 +300,7 @@ export function pretendLeveling(told: PretendLeveling): Poe2LevelingApi {
   const taken = new Map<string, string | null>()
   return {
     get: async () => (told.none ? null : planOf(told, marks, taken)),
-    mark: async (step, done) => {
-      marks.set(step, done)
-      return true
-    },
+    mark: async (step, done) => marks.set(step, done).has(step),
     choose: async (step, option) => {
       taken.set(step, option)
       if (option) {
@@ -315,6 +312,7 @@ export function pretendLeveling(told: PretendLeveling): Poe2LevelingApi {
     useOwn: async () => false,
     readCampaign: async () => ({ answer: null, whose: '', isNew: false }),
     sayCampaign: async () => true,
+    matchGame: async () => false,
     onChanged: () => () => {}
   }
 }

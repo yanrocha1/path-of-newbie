@@ -19,6 +19,7 @@ import {
 } from './question'
 import { fields, oneOf, words, wordsOrNull } from './fields'
 import type { PanelView } from './panel'
+import { readPanelReport, type PanelReport } from './panel-report'
 import { readPlaying, type PlayingView } from './playing'
 import { readPlayingAct, type PlayingAct } from './playing-acts'
 import { readChoice, type WholeView } from './whole'
@@ -47,6 +48,8 @@ export type GlanceSnapshot = {
   nextStep: string | null
   /** The build's file was saved: the new one is on the screen, or only the person can choose. */
   build: 'updated' | 'choose' | null
+  /** Only while the panel over the game is open. */
+  panel?: PanelReport | null
 }
 
 export const ANSWER_LIMIT = 12_000
@@ -76,7 +79,8 @@ export function readGlanceSnapshot(raw: unknown): GlanceSnapshot {
       problem: oneOf(AI_PROBLEMS, chat.problem)
     },
     nextStep: wordsOrNull(from.nextStep, STEP_LIMIT),
-    build: oneOf(['updated', 'choose'], from.build)
+    build: oneOf(['updated', 'choose'], from.build),
+    ...(from.panel !== undefined && { panel: readPanelReport(from.panel) })
   }
 }
 

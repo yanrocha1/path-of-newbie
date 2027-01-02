@@ -96,6 +96,7 @@
 }
 /* In the file, one that shows in several places is painted from a single copy. */
 .doc-photo {
+  --photo: none;
   background-image: var(--photo);
   background-size: 100% 100%;
   print-color-adjust: exact;

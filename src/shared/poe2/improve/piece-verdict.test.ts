@@ -98,6 +98,11 @@ describe('without the damage of the skill', () => {
       lines: [{ is: 'unknown' }, { is: 'holds' }]
     })
     expect(asJudged(found, true)).toMatchObject({ status: 'wishes', lines: [{ is: 'silent' }, {}] })
+    const gives = { is: 'share', what: 'damage', minion: false, by: 0.19 } as const
+    const hit = { ...role(spell, 'holds', 0.19), gives }
+    expect(asJudged({ ...found, lines: [hit] }, false).lines).toMatchObject([
+      { is: 'unknown', gives: null }
+    ])
   })
 })
 

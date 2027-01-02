@@ -7,6 +7,7 @@ import type {
   ImproveState,
   ImproveStep
 } from '../../../../shared/poe2/improve'
+import { asJudged } from '../../../../shared/poe2/improve/piece-verdict'
 import type { PlanState } from '../../../../shared/poe2/plan'
 import type { SwapCard } from '../../../../shared/poe2/swap'
 import { showGearOf } from '../build/gear-view'
@@ -147,7 +148,7 @@ const ready = (
         pieces:
           about.of === 'build'
             ? REPORTS.map((one) => ({ ...one, status: 'good' as const, lines: [], wishes: [] }))
-            : REPORTS
+            : REPORTS.map((one) => ({ ...one, ...asJudged(one, !about.unknownDamage) }))
       }),
   about: { ...ABOUT, ...about }
 })
@@ -314,12 +315,17 @@ export const toCopyTwo = scene(
 )
 export const toCopyQuality = scene(ready(TO_COPY, WITHOUT), { opens: 1 })
 export const piecesKnown = scene({ status: 'changed', knowsPieces: true })
-export const unknownDamage = scene(
-  ready([{ kind: 'piece', buy: buy('Helmet', APPROVED_WISHES.Helmet) }, RESISTANCE], {
-    unknownDamage: 'zero',
-    missed: true
-  })
+const WITHOUT_DAMAGE = ready(
+  [{ kind: 'piece', buy: buy('Helmet', APPROVED_WISHES.Helmet) }, RESISTANCE],
+  { unknownDamage: 'zero', missed: true }
 )
+export const unknownDamage = scene(WITHOUT_DAMAGE)
+const WITHOUT_DAMAGE_OPEN = { press: ['.wn-cell[data-place="Weapon 1"]'] }
+export const unknownDamagePiece = scene(WITHOUT_DAMAGE, WITHOUT_DAMAGE_OPEN)
+export const unknownDamagePieceEnglish = scene(WITHOUT_DAMAGE, {
+  ...WITHOUT_DAMAGE_OPEN,
+  language: 'en'
+})
 export const points = scene(ready([onTree(POINTS), onTree(GIVES_BACK, 2), WEAPON]))
 export const givesBack = scene(ready([onTree(POINTS), onTree(GIVES_BACK, 2), WEAPON]), { opens: 0 })
 export const givesBackEnglish = scene(ready([onTree(GIVES_BACK)]), { language: 'en' })
@@ -370,4 +376,6 @@ export const firstReady = scene({
   about: ABOUT
 })
 export const changed = scene({ status: 'changed' })
+export const oldList = scene({ status: 'changed', isOld: true })
+export const oldListEnglish = scene({ status: 'changed', isOld: true }, { language: 'en' })
 export const failed = scene({ status: 'failed', reason: 'low-memory' })

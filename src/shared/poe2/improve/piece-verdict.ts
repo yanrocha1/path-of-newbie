@@ -108,8 +108,11 @@ export function asJudged(found: Poe2PieceWishes, knowsDamage: boolean): Poe2Piec
   const seen = knowsDamage
     ? lines
     : lines?.map((role) =>
-        role.is === 'silent' || (role.is === 'weak' && role.gives === null)
-          ? { ...role, is: 'unknown' as const }
+        role.is === 'silent' ||
+        (role.is === 'weak' && role.gives === null) ||
+        // What is known of the damage is a part of it, and a part says nothing of the whole.
+        (role.gives?.is === 'share' && role.gives.what === 'damage')
+          ? { ...role, is: 'unknown' as const, gives: null }
           : role
       )
   const isUnknown = (line: string | null): boolean =>

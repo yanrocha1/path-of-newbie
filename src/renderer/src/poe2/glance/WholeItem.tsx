@@ -3,7 +3,8 @@ import type { AdjustLine } from '../../../../shared/poe2/trade'
 import type { GlanceAct } from '../../../../shared/poe2/windows/glance'
 import type { WholeView as Whole } from '../../../../shared/poe2/windows/whole'
 import { rowsOf, type Row } from '../copied-item/by-lines'
-import { Drawing, isLongName } from '../copied-item/CopiedItem'
+import { Drawing } from '../copied-item/CopiedDrawing'
+import { isLongName } from '../copied-item/CopiedItem'
 import { sayGesture } from '../copied-item/kept-words'
 import { SearchByLines } from '../copied-item/SearchByLines'
 import type { Poe2Texts } from '../i18n/texts'
@@ -128,7 +129,7 @@ export function WholeItem(props: { whole: Whole; texts: Poe2Texts; act: Act }): 
   const { at, card, form } = whole
   const { x, push, header } = usePush(whole, act)
   const { name, base } = card ? (card.head.said ?? card.head) : { name: null, base: null }
-  const gesture = card?.kept ? sayGesture(card, texts) : null
+  const gesture = card && (card.kept || card.head.kind === 'jewel') ? sayGesture(card, texts) : null
   return (
     <section
       className="copied-item whole-item"

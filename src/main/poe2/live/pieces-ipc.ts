@@ -6,6 +6,7 @@ import {
   isPiecesMoved,
   OWN_SLOTS,
   POE2_LIVE_CHANNELS,
+  type LastPut,
   type OwnPieces,
   type OwnPlace,
   type WeaponPass
@@ -34,6 +35,22 @@ function isWeaponPass(raw: unknown): raw is WeaponPass {
     isWornPiece({ slot: to, text: piece.text }) &&
     [piece.slot, to].every((slot) => HANDS.some((hand) => hand === slot))
   )
+}
+
+/** Null when it names none; undefined when it is no such thing. */
+function readLastPut(raw: unknown): LastPut | null | undefined {
+  if (raw === undefined || raw === null) {
+    return null
+  }
+  if (typeof raw !== 'object' || !('slot' in raw) || !('text' in raw)) {
+    return undefined
+  }
+  const { slot, text } = raw
+  if (text === null) {
+    return isOwnSlot(slot) || isJewelSlot(slot) ? { slot, text } : undefined
+  }
+  const piece = { slot, text }
+  return isWornPiece(piece) ? piece : undefined
 }
 
 /** The pieces the person says they wear. `told` tells everybody what they are now. */
@@ -85,12 +102,16 @@ export function registerPiecesHandlers({
     const where = await quietly(pieces.wear(raw))
     return told(...(where ? [{ text: raw[0]!.text, where }] : []))
   })
-  ipcMain.handle(POE2_LIVE_CHANNELS.undoWear, async (event, of: unknown) => {
+  ipcMain.handle(POE2_LIVE_CHANNELS.undoWear, async (event, of: unknown, raw: unknown) => {
     onlyApp(event)
+    const last = readLastPut(raw)
+    if (last === undefined) {
+      throw new Error('Blocked by Path of Newbie: invalid piece')
+    }
     if (!isStill(of)) {
       return quietly(pieces.state())
     }
-    await quietly(pieces.undo())
+    await quietly(pieces.undo(last))
     return told()
   })
   ipcMain.handle(

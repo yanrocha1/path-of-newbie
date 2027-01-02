@@ -8,6 +8,7 @@ import type { LiveDesk } from './live-desk-type'
 import { withJewelHands } from './jewel-hands'
 import { jewelTool, setJewelTool } from './jewel-tool'
 import {
+  AROUND,
   HERALD,
   HERALD_IN_BAG,
   SHIELD,
@@ -105,21 +106,67 @@ it('writes nothing over the file of an older version until something changes', a
   expect(await readFile(file, 'utf8')).toBe(written)
 })
 
-it('puts one in the only empty socket, and chooses none among several', async () => {
+it('puts each jewel copied twice in the next empty socket, and the same one only once', async () => {
   const { pieces } = open()
   const all = [ONE, TWO, THREE]
-  expect(await pieces.wearInSocket(HERALD, all)).toBeNull()
-  await pieces.wear([
+  for (const [text, slot] of [
+    [HERALD, ONE],
+    [SHIELD, TWO],
+    [SMALL_SHIELD, THREE]
+  ] as const) {
+    const put = { slot, already: false, instead: [] }
+    expect(await pieces.wearInSocket(text, all, true)).toMatchObject(put)
+  }
+  // The tree and the bag show the same jewel.
+  const again = { slot: ONE, already: true }
+  expect(await pieces.wearInSocket(HERALD_IN_BAG, all, true)).toMatchObject(again)
+  expect(await pieces.wearInSocket(HERALD.replace('Doom', 'Pale'), all, true)).toBe('full-sockets')
+  expect((await pieces.state()).jewels).toHaveLength(3)
+  // A socket only the build has is none of theirs.
+  expect(await open().pieces.wearInSocket(AROUND, [], true)).toBeNull()
+})
+
+it('undoes a jewel put in by copying with all that was there, also after a restart', async () => {
+  const { pieces } = open()
+  await pieces.wear([{ slot: ONE, text: SHIELD }])
+  await pieces.wearInSocket(HERALD, [ONE, TWO], true)
+  const before = (await pieces.state()).jewels
+  // All full: the person chose which one comes out.
+  await pieces.wear([{ slot: ONE, text: SMALL_SHIELD }])
+  const swapped = (await open().pieces.state()).jewels
+  expect(swapped).toContainEqual({ slot: ONE, text: SMALL_SHIELD })
+  await open().pieces.undo({ slot: ONE, text: SMALL_SHIELD })
+  expect((await open().pieces.state()).jewels).toEqual(before)
+  await open().pieces.undo()
+  expect((await open().pieces.state()).jewels).toEqual([{ slot: ONE, text: SHIELD }])
+})
+
+it('takes back only the jewel its Undo is of, whatever changed since', async () => {
+  const { pieces } = open()
+  await pieces.wear([{ slot: ONE, text: SHIELD }])
+  await pieces.wear([{ slot: ONE, text: HERALD }])
+  const last = { slot: ONE, text: HERALD }
+  // Another copy, or the AI, just before the press arrives.
+  await pieces.wear([{ slot: TWO, text: SMALL_SHIELD }])
+  const back = [
     { slot: ONE, text: SHIELD },
     { slot: TWO, text: SMALL_SHIELD }
-  ])
-  expect(await pieces.wearInSocket(HERALD, all)).toMatchObject({ slot: THREE, already: false })
-  // The tree and the bag show the same jewel.
-  expect(await pieces.wearInSocket(HERALD_IN_BAG, all)).toMatchObject({
-    slot: THREE,
-    already: true
-  })
-  expect(await pieces.wearInSocket(HERALD.replace('Doom', 'Pale'), all)).toBeNull()
+  ]
+  // Pressed twice, and at once with another change.
+  await Promise.all([pieces.undo(last), pieces.undo(last)])
+  expect((await pieces.state()).jewels).toEqual(back)
+  // What took its place is not of this Undo.
+  await pieces.wear([{ slot: ONE, text: AROUND }])
+  await pieces.undo(last)
+  expect((await pieces.state()).jewels[0]?.text).toBe(AROUND)
+  // Taken out, and another went there since.
+  await pieces.takeOff([TWO])
+  await pieces.wear([{ slot: TWO, text: HERALD }])
+  await pieces.undo({ slot: TWO, text: null })
+  expect((await pieces.state()).jewels[1]?.text).toBe(HERALD)
+  await pieces.takeOff([TWO])
+  await pieces.undo({ slot: TWO, text: null })
+  expect((await pieces.state()).jewels[1]?.text).toBe(HERALD)
 })
 
 const toolOf = (now: Open, isAtOnce: boolean) => {

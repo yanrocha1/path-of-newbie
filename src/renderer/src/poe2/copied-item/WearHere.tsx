@@ -1,7 +1,8 @@
 import type { CopiedItemCard } from '../../../../shared/poe2/copied-item'
 import { useText } from '../i18n/use-text'
-import { undoWear, useOwnPieces, wearCopied, wearThere } from '../live/own-pieces-store'
-import { placeJewel, useJewelWords } from '../live/own-jewels'
+import { undoLast, useOwnPieces, wearCopied, wearThere } from '../live/own-pieces-store'
+import { placeJewel } from '../live/own-jewels'
+import { useJewelWords } from '../live/own-jewels-view'
 import { jewelNote } from '../live/jewel-note'
 import { WearCopied } from '../live/WearCopied'
 import { PiecesOwner, usePiecesOwner, WhoPlays } from '../live/WhosePieces'
@@ -34,7 +35,7 @@ export function WearHere({ card }: { card: CopiedItemCard }): React.JSX.Element 
       owner={owner}
       goesTo={<PiecesOwner words="wearFor" />}
       onWear={(slot) => void wearCopied(card, slot)}
-      onUndo={() => void undoWear()}
+      onUndo={() => void undoLast()}
       onJewel={() => void placeJewel(card)}
       jewelNote={jewelNote(jewels, texts)}
       onRight={(slot) => void wearThere(card, slot)}

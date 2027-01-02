@@ -239,6 +239,7 @@ export function OwnBonuses({
           {sockets}
         </Button>
       ) : null}
+      {sockets ? <span>{t('liveJewelGesture')}</span> : null}
     </div>
   ) : null
 }

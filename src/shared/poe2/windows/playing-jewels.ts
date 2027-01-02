@@ -1,3 +1,4 @@
+import { JEWEL_ASKS, type JewelAsk } from '../live/jewel-place'
 import { isJewelSlot, OWN_SLOTS, type OwnPlace } from '../live/own-pieces'
 import { fields, listOf, oneOf, orNull, wholeOrNull, words, wordsOrNull } from './fields'
 import { readTipView, type TipView } from './tip-view'
@@ -43,6 +44,8 @@ export type PlayingJewels = {
   readonly off?: true
   /** The jewel they said they use, while they choose where. */
   readonly choosing?: string
+  /** Why the app does not choose it by itself, and the only sockets that answer it. */
+  readonly asks?: { readonly why: JewelAsk; readonly among: readonly number[] }
   readonly news?: { readonly is: SocketNews; readonly name: string }
 }
 
@@ -63,6 +66,11 @@ export function readJewels(raw: unknown): PlayingJewels {
     return known && { is: known, name: wordsOrNull(name, NAME) ?? '' }
   })
   const choosing = wordsOrNull(from.choosing, NAME)
+  const asks = orNull(from.asks, (one) => {
+    const { why, among } = fields(one, 'asks')
+    const known = oneOf(JEWEL_ASKS, why)
+    return known && { why: known, among: listOf(among, MOST_SOCKETS, readPoint) }
+  })
   return {
     sockets: listOf(from.sockets, MOST_SOCKETS, readPoint),
     mine: listOf(from.mine, MOST_SOCKETS, (one) => {
@@ -80,6 +88,7 @@ export function readJewels(raw: unknown): PlayingJewels {
     ...(open && { open }),
     ...(from.off === true && { off: true }),
     ...(choosing && { choosing }),
+    ...(asks && { asks }),
     ...(news && { news })
   }
 }

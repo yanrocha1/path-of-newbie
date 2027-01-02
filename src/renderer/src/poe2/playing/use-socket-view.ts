@@ -11,8 +11,8 @@ const UNDER_THE_LINE = 78
 
 export const NO_JEWELS: PlayingJewels = { sockets: [], mine: [] }
 
-export const socketsOn = (scene: TreeScene, { sockets }: PlayingJewels): TreePoint[] =>
-  sockets.flatMap((id) => scene.byId.get(id) ?? [])
+export const socketsOn = (scene: TreeScene, { sockets, asks }: PlayingJewels): TreePoint[] =>
+  (asks?.among ?? sockets).flatMap((id) => scene.byId.get(id) ?? [])
 
 /** All of them inside the part that is free. */
 function cameraFor(points: readonly TreePoint[], size: Size, part: Part): Camera | null {

@@ -1,6 +1,7 @@
 import type { CopiedItemCard, CopiedResult } from '../../../../shared/poe2/copied-item'
 import type { GlanceView } from '../../../../shared/poe2/windows/glance'
-import { Drawing, isLongName, Reasons } from '../copied-item/CopiedItem'
+import { Drawing } from '../copied-item/CopiedDrawing'
+import { isLongName, Reasons } from '../copied-item/CopiedItem'
 import {
   copiedNotes,
   leadOf,

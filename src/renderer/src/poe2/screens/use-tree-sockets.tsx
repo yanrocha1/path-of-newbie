@@ -1,7 +1,7 @@
 import { useMemo } from 'react'
 import type { PlayingAct } from '../../../../shared/poe2/windows/playing-acts'
 import { useText } from '../i18n/use-text'
-import { actOnJewels, useJewelsView } from '../live/own-jewels'
+import { actOnJewels, useJewelsView } from '../live/own-jewels-view'
 import { clickPoint } from '../playing/click-point'
 import { openPlace } from '../playing/open-place'
 import type { Path } from '../playing/path-of-build'

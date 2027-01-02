@@ -26,6 +26,9 @@ export type OwnSlot = (typeof OWN_SLOTS)[number]
 export type JewelSlot = `Jewel ${number}`
 export type OwnPlace = OwnSlot | JewelSlot
 
+/** What a change left in a place: a piece, or nothing. Its Undo names it, so it never takes back another. */
+export type LastPut = { readonly slot: OwnPlace; readonly text: string | null }
+
 export const jewelSlot = (socket: number): JewelSlot => `Jewel ${socket}`
 
 /** The point of the tree the jewel is in; null for any other place. */

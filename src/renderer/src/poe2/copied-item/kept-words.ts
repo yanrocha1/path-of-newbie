@@ -1,4 +1,9 @@
-import type { CopiedItemCard, CopiedKept } from '../../../../shared/poe2/copied-item'
+import {
+  isUnidentified,
+  type CopiedItemCard,
+  type CopiedKept
+} from '../../../../shared/poe2/copied-item'
+import { isJewelSlot } from '../../../../shared/poe2/live'
 import { artName } from '../art/class-art'
 import type { Poe2Texts, TextKey } from '../i18n/texts'
 import { placeWord } from '../live/slot-words'
@@ -10,6 +15,8 @@ const NOT_KEPT = {
   'which-character': 'keptWhichCharacter',
   'no-place': 'keptNoPlace',
   'which-socket': 'keptWhichSocket',
+  'full-sockets': 'keptFullSockets',
+  limit: 'keptJewelLimit',
   'no-socket': 'keptNoSocket',
   unidentified: 'keptUnidentified',
   failed: 'keptFailed'
@@ -27,13 +34,14 @@ export function sayCard(card: CopiedItemCard, texts: Poe2Texts): CopiedSaid | nu
   const out = kept.instead.map(shortName).join(', ')
   const { of } = kept
   const place = t(placeWord(kept.slot))
+  const isJewel = isJewelSlot(kept.slot)
   const level = of && of.level !== null ? `, ${t('level', { n: of.level }).toLowerCase()}` : ''
   return {
     tone: 'use',
     icon: 'accept',
     answer: of
-      ? t('keptInOf', { who: `${artName(of.className)}${level}`, place })
-      : t('keptIn', { place }),
+      ? t(isJewel ? 'keptInTreeOf' : 'keptInOf', { who: `${artName(of.className)}${level}`, place })
+      : t(isJewel ? 'keptInTree' : 'keptIn', { place }),
     text: [
       kept.already ? t('keptAlready') : out ? t('keptInstead', { name: out }) : '',
       more ? sayMoreLines(more, texts) : ''
@@ -43,13 +51,22 @@ export function sayCard(card: CopiedItemCard, texts: Poe2Texts): CopiedSaid | nu
   }
 }
 
-/** Copying it twice kept nothing, or could have. */
+/** Copying it twice kept nothing, or could have. `canPress`: the button that keeps it is right there. */
 export function sayGesture(
-  { result, kept, teach }: CopiedItemCard,
-  { t }: Poe2Texts
+  { head, text, result, kept, teach }: CopiedItemCard,
+  { t }: Poe2Texts,
+  canPress = false
 ): { readonly is: 'not-kept' | 'teach'; readonly text: string } | null {
   if (kept) {
     return kept.is === 'not-kept' ? { is: 'not-kept', text: t(NOT_KEPT[kept.why]) } : null
   }
-  return teach && result && result.answer !== 'same' ? { is: 'teach', text: t('keptTeach') } : null
+  if (!result || result.answer === 'same') {
+    return null
+  }
+  // A jewel has no other way from over the game.
+  return head.kind === 'jewel' && !canPress && !isUnidentified(text)
+    ? { is: 'teach', text: t('keptTeachJewel') }
+    : teach
+      ? { is: 'teach', text: t('keptTeach') }
+      : null
 }

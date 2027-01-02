@@ -7,11 +7,13 @@ import {
   placesFor,
   placesIn,
   type JewelSlot,
+  type LastPut,
   type OwnPlace,
   type OwnSlot,
   type SeenPiece,
   type WornPiece
 } from '../../../shared/poe2/live/own-pieces'
+import { mayHaveMore } from '../../../shared/poe2/live/jewel-place'
 import { nextSaid, steadyNow, type Held, type Said } from '../../../shared/poe2/live/own-places'
 
 export const VERSION = 2
@@ -154,10 +156,6 @@ const HANDS: readonly (readonly [OwnSlot, OwnSlot])[] = [
   ['Weapon 1 Swap', 'Weapon 2 Swap']
 ]
 
-/** The game lets some wear several of the very same one, each in its socket. */
-export const mayHaveMore = (text: string): boolean =>
-  Number(/^Limited to: (\d+)/m.exec(text)?.[1] ?? 1) > 1
-
 export const jewelsLike = (texts: Texts, text: string): readonly JewelSlot[] =>
   placesIn(texts)
     .filter(isJewelSlot)
@@ -295,6 +293,14 @@ export function takenBack(there: Pile, texts: Texts, left: Texts): Pile {
   }
   const back = places.filter((slot) => there.now[slot] === left[slot])
   return changed(there, wornWith(only(texts, back), there.now))
+}
+
+/** Nothing took the place of what was put there, or of what left it. */
+export function isStillThere({ now }: Pile, { slot, text }: LastPut): boolean {
+  const there = now[slot]
+  return text === null || there === undefined
+    ? text === null && there === undefined
+    : sameItem(there, text)
 }
 
 /** Without the piece of this place: the one that was there before it comes back. */

@@ -3,11 +3,13 @@ import {
   isOwnSlot,
   placesIn,
   type JewelSlot,
+  type LastPut,
   type OwnPlace,
   type OwnSlot,
   type WeaponPass,
   type WornPiece
 } from '../../../shared/poe2/live/own-pieces'
+import { placeOfJewel, type JewelAsk } from '../../../shared/poe2/live/jewel-place'
 import {
   handToMoveTo,
   otherPlace,
@@ -17,12 +19,15 @@ import {
 import {
   changed,
   heldIn,
-  jewelsLike,
+  isStillThere,
   lastOf,
+  NO_PILE,
   saidNow,
+  takenBack,
   timed,
   withoutPiece,
   wornWith,
+  type Kept,
   type Pile,
   type Texts
 } from './piece-piles'
@@ -129,16 +134,21 @@ export function putOn(
   }
 }
 
-/** A jewel goes by itself only to the one empty socket among those the character has (`sockets`): in
- *  which of several, only the person knows. */
-export function putInSocket(from: Pile, text: string, sockets: readonly JewelSlot[]): Put | null {
-  const there = jewelsLike(from.now, text).find((slot) => sockets.includes(slot))
-  if (there) {
-    return { pile: from, where: { slot: there, instead: [], already: true } }
+/** A jewel goes by itself to an empty socket among those the character has (`sockets`), unless only the
+ *  person can say which, and then why. Null when they have none. */
+export function putInSocket(
+  from: Pile,
+  text: string,
+  sockets: readonly JewelSlot[],
+  isAllRead: boolean
+): Put | JewelAsk | null {
+  const place = placeOfJewel({ text, isAllRead, sockets, textIn: (slot) => from.now[slot] })
+  if (place.is === 'ask' || place.is === 'no-socket') {
+    return place.is === 'ask' ? place.why : null
   }
-  const [slot, another] = sockets.filter((one) => from.now[one] === undefined)
-  return !slot || another
-    ? null
+  const { slot } = place
+  return place.is === 'already'
+    ? { pile: from, where: { slot, instead: [], already: true } }
     : { pile: putOn(from, [{ slot, text }]).pile, where: { slot, instead: [], already: false } }
 }
 
@@ -210,4 +220,28 @@ export function passed(from: Pile, passes: readonly WeaponPass[]): Put | null {
     passes.map(({ to }) => to)
   )
   return { pile, where: { slot: passes[0]!.to, instead: [], already: false } }
+}
+
+/** Without the last change of this pile. `of`: only the change that left this there. */
+export function undone(piles: Kept['piles'], id: string, of: LastPut | null): Kept['piles'] {
+  const from = piles[id] ?? NO_PILE
+  const [last, ...rest] = from.before
+  if (!last || (of && !isStillThere(from, of))) {
+    return piles
+  }
+  if (of && last.texts[of.slot] === from.now[of.slot]) {
+    // Something else changed since: that stays, and only this place goes back.
+    return of.text === null ? piles : { ...piles, [id]: changed(from, withoutPiece(from, of.slot)) }
+  }
+  const { texts, gave } = last
+  const there = gave && (piles[gave.from] ?? NO_PILE)
+  const back =
+    gave && there && gave.isMoved
+      ? takenBack(there, gave.texts, gave.left ?? {})
+      : gave && there && { ...there, now: wornWith(gave.texts, there.now) }
+  return {
+    ...piles,
+    ...(gave && back && { [gave.from]: timed(back, back, there, from) }),
+    [id]: timed({ now: texts, before: rest }, from, lastOf(from))
+  }
 }

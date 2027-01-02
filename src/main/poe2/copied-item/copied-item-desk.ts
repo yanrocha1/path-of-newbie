@@ -261,7 +261,7 @@ export function createCopiedItemDesk(
     const { result } = one
     const compared = result?.against === 'mine' ? (result.place?.slot ?? null) : null
     const kept = await outside
-      .wear(one.text, one.head, compared)
+      .wear(one.text, one.head, compared, one.missed.length === 0)
       .catch((error: NodeJS.ErrnoException): CopiedKept => {
         console.error('[poe2] the copied item was not kept', error.code)
         return { is: 'not-kept', why: 'failed' }

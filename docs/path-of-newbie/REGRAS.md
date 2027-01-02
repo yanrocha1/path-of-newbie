@@ -248,7 +248,13 @@ Valem para as pessoas e para as IAs.
   - O atalho de fábrica é o F9: F6 é do painel, F7 é do app, F8 é a foto do jogo e a janela flutuante, e F10 e F12 são do Windows e de outros programas. Vale só com o jogo na frente, como o do painel. Abre a versão escolhida; para quem usa a simples, abre a média.
 - **As joias da árvore** (`src/main/poe2/live/own-jewels.ts`, `src/renderer/src/poe2/live/own-jewels.ts`). O registro do jogo não diz qual joia está em qual encaixe: quem conta é a pessoa.
   - ficam por encaixe e por personagem, junto das outras peças, no mesmo arquivo. Só contam e só aparecem enquanto o encaixe está pego; fora disso ficam guardadas e voltam com ele;
-  - só um clique da pessoa ou o pedido dela no chat põe, troca ou tira. Encaixe que ela não pegou nunca é oferecido, e item que não é joia nunca entra;
+  - só um clique da pessoa, o pedido dela no chat ou o Ctrl+C duas vezes na mesma joia põe, no mesmo prazo das outras peças. Um Ctrl+C só nunca muda a árvore. Trocar e tirar é só com clique ou pedido. Encaixe que ela não pegou nunca é oferecido, nem o que só existe na build, e item que não é joia nunca entra;
+  - a cópia dupla e o botão "Uso esta joia" seguem a mesma regra (`src/shared/poe2/live/jewel-place.ts`): a joia vai direto para um encaixe pego e vazio, e o app só pergunta o lugar em três casos:
+    - a joia depende de onde fica (raio, ligação na árvore ou linha que o app não entende) e há mais de um vazio;
+    - todos os encaixes estão cheios: a pessoa diz qual joia sai;
+    - a árvore já tem quantas o jogo deixa ("Limited to"), mesmo com encaixe vazio: a pessoa diz qual delas sai;
+  - o Desfazer devolve o que havia naquele encaixe, também depois de fechar o app. Ele só vale para a mudança dele: se outra veio depois, essa fica, e apertar duas vezes desfaz uma só;
+  - onde o cartão não recebe clique, ele ensina o gesto em vez de mostrar o botão;
   - com encaixe pego e vazio, a joia copiada é comparada só com ele, porque nada precisa sair. As dos encaixes cheios só entram na comparação quando não há vazio;
   - joia que já está num encaixe não muda para outro sozinha, nem pela IA: só quando a pessoa diz qual;
   - joia copiada da árvore do jogo e da mochila é a mesma coisa. A espera termina em cinco minutos ou com Esc;

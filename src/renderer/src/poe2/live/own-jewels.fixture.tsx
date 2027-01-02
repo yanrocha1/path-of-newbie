@@ -44,6 +44,11 @@ const HERALD = jewel(
   'Herald Skills deal 24% increased Damage'
 )
 const SHIELD = jewel('Glyph Heart', 'Sapphire', '12% increased maximum Energy Shield')
+const AROUND = jewel(
+  'Lost Star',
+  'Time-Lost Emerald',
+  'Small Passive Skills in Radius also grant 2% increased Attack Speed'
+)
 const WITHOUT_DRAWING = jewel('Pale Wish', 'Quartz', '8% increased Cast Speed')
 
 const cardOf = (id: string, text: string): CopiedItemCard => ({
@@ -202,16 +207,30 @@ async function hover(name: number): Promise<void> {
 const waits: Scene = { done: ([first]) => actOnSocket('playing-socket', first!) }
 const chooses: Scene = {
   holds: [SHIELD],
-  copied: HERALD,
-  done: () => placeJewel(cardOf('copied', HERALD))
+  copied: AROUND,
+  done: () => placeJewel(cardOf('copied', AROUND))
 }
+const THREE = [HERALD, SHIELD, WITHOUT_DRAWING]
+const fullOf = (text: string, holds = THREE): Scene => ({
+  holds,
+  copied: text,
+  done: () => placeJewel(cardOf('copied', text))
+})
+const GRAND = (n: number): string =>
+  jewel(
+    'Grand Spectrum',
+    'Ruby',
+    `${n}% increased maximum Life per socketed Grand Spectrum`
+  ).replace('Ruby\r\n', 'Ruby\r\nLimited to: 2\r\n')
+const outOfFull = fullOf(HERALD.replace('Doom Star', 'Storm Bliss'))
+const outOfLimit = fullOf(GRAND(4), [GRAND(2), SHIELD, GRAND(3)])
 const placed: Scene = {
   done: async ([first]) => {
     await actOnSocket('playing-socket', first!)
     copy('one', HERALD)
   }
 }
-const holds = { holds: [HERALD, SHIELD, WITHOUT_DRAWING] }
+const holds = { holds: THREE }
 const hovered: Scene = { ...holds, done: ([first]) => hover(first!) }
 const swaps: Scene = {
   ...holds,
@@ -230,6 +249,10 @@ export const waiting = at(waits)
 export const waitingEnglish = at({ ...waits, story: english })
 export const waitingOff = at({ ...waits, story: { copiedOn: false } })
 export const choosing = at(chooses)
+export const choosingOut = at(outOfFull)
+export const choosingOutEnglish = at({ ...outOfFull, story: english })
+export const choosingLimit = at(outOfLimit)
+export const secondChoosingOut = at({ ...outOfFull, view: 'second' })
 export const inPlace = at(placed)
 export const hint = at(hovered)
 export const full = at(opened)
@@ -241,6 +264,8 @@ export const treeFull = at({ ...opened, story: tree })
 export const secondWaiting = at({ ...waits, view: 'second' })
 export const secondChoosing = at({ ...chooses, view: 'second' })
 export const miniChoosing = at({ ...chooses, view: 'mini' })
+export const miniCopied = at({ copied: HERALD, view: 'mini' })
+export const secondCopied = at({ copied: HERALD, view: 'second' })
 export const threeInARow = at({
   done: async ([first]) => {
     await actOnSocket('playing-socket', first!)

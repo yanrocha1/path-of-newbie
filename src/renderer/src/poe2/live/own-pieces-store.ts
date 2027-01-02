@@ -4,6 +4,7 @@ import type { Poe2Attributes } from '../../../../shared/poe2/engine'
 import {
   NO_PIECES,
   type JewelSlot,
+  type LastPut,
   type OwnPieces,
   type OwnPlace,
   type OwnSlot,
@@ -23,6 +24,8 @@ export const useOwnPieces = create<{
   change: number
   /** The copied item that was just put on, and where, while its card is there. */
   worn: { readonly card: string; readonly slot: OwnPlace } | null
+  /** What that left in its place, which is all its Undo takes back. */
+  last: LastPut | null
   /** What the person said they wear while the app does not know which character they play: it is kept
    *  once they say, or the game does. */
   waiting: { readonly card: string; readonly done: (isKept: boolean) => void } | null
@@ -34,6 +37,7 @@ export const useOwnPieces = create<{
   pieces: NO_PIECES,
   change: 0,
   worn: null,
+  last: null,
   waiting: null,
   later: null,
   seenChange: null
@@ -46,7 +50,7 @@ function take(pieces: OwnPieces): void {
     pieces,
     change: change + 1,
     // What was just put on is of the character before.
-    ...(isSame ? {} : { worn: null, later: later === WHO ? null : later })
+    ...(isSame ? {} : { worn: null, last: null, later: later === WHO ? null : later })
   }))
   if (waiting && pieces.whose !== 'unsure') {
     waiting.done(true)
@@ -114,6 +118,24 @@ export async function undoWear(): Promise<boolean> {
   }
 }
 
+/** Only what was just put on or taken out, whatever changed since. Pressed twice, it takes back once. */
+export async function undoLast(): Promise<boolean> {
+  const { last } = useOwnPieces.getState()
+  if (!last) {
+    return false
+  }
+  useOwnPieces.setState({ last: null })
+  try {
+    await window.api.poe2Live.undoWear(shownNow(), last)
+    useOwnPieces.setState({ worn: null })
+    return true
+  } catch (error) {
+    console.error('[poe2] the piece was not taken back', error)
+    useOwnPieces.setState({ last })
+    return false
+  }
+}
+
 /** The jewel leaves its socket, until this is undone. */
 export async function takeJewelOut(slot: JewelSlot): Promise<boolean> {
   try {
@@ -123,7 +145,7 @@ export async function takeJewelOut(slot: JewelSlot): Promise<boolean> {
     if (character !== of || jewels.some((one) => one.slot === slot)) {
       return false
     }
-    useOwnPieces.setState({ worn: null })
+    useOwnPieces.setState({ worn: null, last: { slot, text: null } })
     return true
   } catch (error) {
     console.error('[poe2] the jewel was not taken out', error)
@@ -183,7 +205,7 @@ export async function wearCopied(
   }
   const done = (await whoIsKnown(card.id)) && (await wearPieces(pieces))
   if (done) {
-    useOwnPieces.setState({ worn: { card: card.id, slot } })
+    useOwnPieces.setState({ worn: { card: card.id, slot }, last: { slot, text: card.text } })
   }
   return done
 }
@@ -207,7 +229,7 @@ export async function rightPlace(card: CopiedItemCard, slot: OwnSlot): Promise<b
       useOwnPieces.setState({ worn: null })
       return false
     }
-    useOwnPieces.setState({ worn: { card: card.id, slot } })
+    useOwnPieces.setState({ worn: { card: card.id, slot }, last: { slot, text: card.text } })
     return true
   } catch (error) {
     console.error('[poe2] the piece did not change its place', error)
@@ -228,7 +250,10 @@ export async function passToSet(passes: readonly WeaponPass[]): Promise<boolean>
     }
     const now = passes.find(({ slot }) => slot === last?.slot)
     if (last && now) {
-      useOwnPieces.setState({ worn: { card: last.card, slot: now.to } })
+      useOwnPieces.setState({
+        worn: { card: last.card, slot: now.to },
+        last: { slot: now.to, text: now.text }
+      })
     }
     return true
   } catch (error) {
@@ -249,9 +274,12 @@ export function wearThere(card: CopiedItemCard, slot: OwnSlot): Promise<boolean>
 
 /** Main kept it when the item was copied twice: here it can be undone, while the same character is on
  *  the screen. */
-export function keptByCopying({ id, kept }: CopiedItemCard): void {
+export function keptByCopying({ id, text, kept }: CopiedItemCard): void {
   if (kept?.is === 'kept' && !kept.already && kept.character === shownNow()) {
-    useOwnPieces.setState({ worn: { card: id, slot: kept.slot } })
+    useOwnPieces.setState({
+      worn: { card: id, slot: kept.slot },
+      last: { slot: kept.slot, text }
+    })
   }
 }
 

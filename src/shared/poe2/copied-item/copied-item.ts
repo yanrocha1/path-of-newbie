@@ -1,5 +1,6 @@
 import type { Paid } from '../shopping/paid-for'
 import type { ClassNameId } from '../class-names'
+import type { JewelAsk } from '../live/jewel-place'
 import type { OwnPlace, OwnSlot } from '../live/own-pieces'
 import type { Poe2CannotTell, Poe2PieceAnswer, Poe2UnreadReason } from '../engine'
 import type { DamageSkill } from '../engine/shown-numbers'
@@ -195,8 +196,8 @@ export type CopiedKept =
         | 'which-character'
         | 'no-place'
         | 'unidentified'
-        /** A jewel, and more than one socket could take it. */
-        | 'which-socket'
+        /** A jewel, and only the person can say which socket. */
+        | JewelAsk
         | 'no-socket'
         | 'failed'
     }

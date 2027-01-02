@@ -5,6 +5,7 @@ import {
   jewelsOf,
   placesIn,
   type JewelSlot,
+  type LastPut,
   type OwnPieces,
   type OwnPlace,
   type OwnSlot,
@@ -13,13 +14,13 @@ import {
   type WeaponPass,
   type WornPiece
 } from '../../../shared/poe2/live/own-pieces'
+import type { JewelAsk } from '../../../shared/poe2/live/jewel-place'
 import type { Held } from '../../../shared/poe2/live/own-places'
 import {
   bareKept,
   changed,
   changedSince,
   countOf,
-  lastOf,
   isPileByBuild,
   joined,
   NO_PILE,
@@ -30,8 +31,6 @@ import {
   pileOf,
   readKept,
   seen,
-  takenBack,
-  timed,
   VERSION,
   withBare,
   withoutPlaces,
@@ -42,7 +41,15 @@ import {
   type Texts
 } from './piece-piles'
 import { wornAndDisplaced } from './displaced-weapons'
-import { passed, putInSocket, putOn, putRight, putWhereFits, type WornWhere } from './worn-places'
+import {
+  passed,
+  putInSocket,
+  putOn,
+  putRight,
+  putWhereFits,
+  undone,
+  type WornWhere
+} from './worn-places'
 
 const FILE = 'poe2-own-pieces.json'
 
@@ -207,9 +214,22 @@ export function ownPieces(
     ): Promise<WornWhere | null> {
       return putFor(id, (from) => putWhereFits(from, text, compared, goal))
     },
-    /** Null when more than one socket could take it, or none. */
-    wearInSocket: (text: string, sockets: readonly JewelSlot[], id = mine()) =>
-      putFor(id, (from) => putInSocket(from, text, sockets)),
+    /** Why it is kept nowhere, when only the person can say in which socket. Null when they have none. */
+    async wearInSocket(
+      text: string,
+      sockets: readonly JewelSlot[],
+      /** The app knows every line of it. */
+      isAllRead: boolean,
+      id = mine()
+    ): Promise<WornWhere | JewelAsk | null> {
+      let why: JewelAsk | null = null
+      const where = await putFor(id, (from) => {
+        const put = putInSocket(from, text, sockets, isAllRead)
+        why = typeof put === 'string' ? put : null
+        return typeof put === 'string' ? null : put
+      })
+      return where ?? why
+    },
     /** The item just put in one place is in another one like it. Null when it is no longer there. */
     rightPlace: (piece: WornPiece, to: OwnPlace): Promise<WornWhere | null> =>
       putFor(mine(), (from) => putRight(from, piece, to)),
@@ -221,32 +241,14 @@ export function ownPieces(
     /** They wear nothing there. A piece the app knows there stays. */
     sayBare: (slots: readonly OwnSlot[]): Promise<void> =>
       changeMine((from) => ({ ...from, bare: [...(from.bare ?? []), ...slots] })),
-    async undo(): Promise<void> {
+    /** `of`: only the change that left this there, and never another one that came after it. */
+    async undo(of: LastPut | null = null): Promise<void> {
       const id = mine()
       const all = forgotten
-      if (id === NOBODY && all) {
+      if (id === NOBODY && all && !of) {
         return change(() => all.piles)
       }
-      if (id === null) {
-        return
-      }
-      return change((piles) => {
-        const [last, ...rest] = piles[id]?.before ?? []
-        if (!last) {
-          return piles
-        }
-        const { texts, gave } = last
-        const there = gave && (piles[gave.from] ?? NO_PILE)
-        const back =
-          gave && there && gave.isMoved
-            ? takenBack(there, gave.texts, gave.left ?? {})
-            : gave && there && { ...there, now: wornWith(gave.texts, there.now) }
-        return {
-          ...piles,
-          ...(gave && back && { [gave.from]: timed(back, back, there, piles[id]) }),
-          [id]: timed({ now: texts, before: rest }, piles[id], lastOf(piles[id]!))
-        }
-      })
+      return id === null ? undefined : change((piles) => undone(piles, id, of))
     },
     /** The person said whose the ones with nobody are. What that character already has stays. */
     give: ({ from, to }: PiecesGiven): Promise<void> =>

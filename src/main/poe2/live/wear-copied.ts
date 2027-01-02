@@ -29,7 +29,7 @@ export function wearCopied(of: {
   readonly played: () => Promise<Played>
 }): LiveForCopied['wear'] {
   const { desk, pieces, whoNow, told, played } = of
-  return async (text, head, compared) => {
+  return async (text, head, compared, isAllRead) => {
     if (isUnidentified(text)) {
       return { is: 'not-kept', why: 'unidentified' }
     }
@@ -42,13 +42,14 @@ export function wearCopied(of: {
     const [character, owner, state] = [whoNow(), pieces.whose(), desk.state()]
     if (isJewel && isKnown && owner !== null) {
       const sockets = socketsOf(desk.own())
-      const put = await pieces.wearInSocket(text, sockets, owner)
-      if (put && !put.already) {
+      const put = await pieces.wearInSocket(text, sockets, isAllRead, owner)
+      if (put === null || typeof put === 'string') {
+        return { is: 'not-kept', why: put ?? 'no-socket' }
+      }
+      if (!put.already) {
         await told()
       }
-      return put
-        ? { is: 'kept', ...put, character, ...nameOf(state, character) }
-        : { is: 'not-kept', why: sockets.length > 0 ? 'which-socket' : 'no-socket' }
+      return { is: 'kept', ...put, character, ...nameOf(state, character) }
     }
     const build = (await played()).saved?.build
     const isSame = character === whoNow()

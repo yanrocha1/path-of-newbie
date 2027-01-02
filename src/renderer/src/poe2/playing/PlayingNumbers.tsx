@@ -174,6 +174,7 @@ export function PlayingNumbers({ view, texts, act }: PlayingPart): React.JSX.Ele
               {view.socketsNote}
             </Button>
           ) : null}
+          {view.socketsNote ? <span>{t('liveJewelGesture')}</span> : null}
         </div>
       ) : null}
       {view.spirit ? (

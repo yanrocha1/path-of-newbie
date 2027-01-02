@@ -129,7 +129,7 @@ export function WearCopied(props: {
             : setAsking(true)
       }
     >
-      {t('wear')}
+      {t(only ? 'wear' : 'wearJewel')}
     </button>
   )
   return owner ? (

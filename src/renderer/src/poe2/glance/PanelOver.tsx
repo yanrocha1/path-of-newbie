@@ -1,6 +1,6 @@
 import type { LastValue } from '../../../../shared/poe2/copied-item'
 import type { PanelNext, PanelView } from '../../../../shared/poe2/windows/panel'
-import { Drawing } from '../copied-item/CopiedItem'
+import { Drawing } from '../copied-item/CopiedDrawing'
 import type { Poe2Texts, TextKey } from '../i18n/texts'
 import { useEachMinute } from '../last-values/use-each-minute'
 import { sayAge } from '../last-values/value-age'

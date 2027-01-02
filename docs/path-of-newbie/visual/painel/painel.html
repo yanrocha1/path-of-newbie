@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="pt-BR">
+<meta charset="utf-8">
+<title>Painel por cima do jogo: exemplo</title>
+<link rel="stylesheet" href="../novo/sistema.css">
+<link rel="stylesheet" href="painel.css">
+<!-- Abra com ?simples, ?medio ou ?completo -->
+<body class="completo">
+<script>document.body.className = location.search.slice(1) || 'completo'</script>
+<div class="livre minimapa">minimapa</div>
+<div class="livre centro">centro livre</div>
+<div class="livre vida">vida</div>
+<div class="livre mana">mana</div>
+<p class="nota">Desenho de exemplo. Itens e valores inventados.</p>
+
+<main class="painel">
+  <svg class="medalhao" viewBox="0 0 400 400" aria-hidden="true"></svg>
+
+  <section class="ultimo">
+    <header>
+      <span class="peca" data-peca="ring"></span>
+      <div><h2>Anel de exemplo</h2><span class="sub">Anel raro</span></div>
+      <small class="quieto">copiado agora</small>
+    </header>
+    <p class="valor">2 a 3 Divine</p>
+    <p class="sub">40 a 60 Chaos · 480 a 720 Exalted</p>
+    <p class="confia"><b>Confiança média</b> <span class="sub">· 64 parecidos à venda</span></p>
+  </section>
+
+  <section>
+    <div class="moedas">
+      <div><span class="sub">1 Divine</span><b>≈ 240 <small>Exalted</small></b></div>
+      <div><span class="sub">1 Chaos</span><b>≈ 12 <small>Exalted</small></b></div>
+    </div>
+    <p class="quieto">Cotação de hoje, 14:10 · 1 Divine ≈ 20 Chaos</p>
+  </section>
+
+  <section class="lista">
+    <div class="cabeca"><h2>Copiados antes</h2><span class="quieto">do mais caro ao mais barato</span></div>
+    <div class="linha"><span class="peca" data-peca="amulet"></span><b>Amuleto de exemplo</b><span><b>5 a 7 Divine</b><small>confiança média</small></span></div>
+    <div class="linha"><span class="peca" data-peca="belt"></span><b>Cinto de exemplo</b><span><b>14 a 18 Chaos</b><small>confiança boa</small></span></div>
+    <div class="linha"><span class="peca" data-peca="boots"></span><b>Botas de exemplo</b><span><b>a partir de 3 Chaos</b><small class="baixa">confiança baixa</small></span></div>
+  </section>
+
+  <section class="passos">
+    <div>
+      <span class="sub">Próximo ponto<span class="so-medio"> da árvore</span></span>
+      <h1>Sopro <i>de Fogo</i></h1>
+      <p class="sub">Dano ignora 15% da resistência a dano de fogo</p>
+    </div>
+    <div class="atlas">
+      <span class="sub">No Atlas, 18 de 75</span>
+      <h2>A Jornada Adiante</h2>
+      <p class="sub">Pegue a 3: raridade de itens aumentada em 15%</p>
+    </div>
+  </section>
+
+  <section class="fraca">
+    <span class="sub">Sua peça mais fraca</span>
+    <div class="cabeca"><h2>Troque a varinha</h2><b class="sobe">33% dano</b></div>
+    <div class="procure">
+      <span class="quieto">O que procurar</span><span class="quieto">Hoje</span><span class="quieto">Procure</span>
+      <span>Nível das magias de fogo</span><span class="sub">0</span><b>+3 ou mais</b>
+      <span>Dano de fogo</span><span class="sub">41%</span><b>60% ou mais</b>
+    </div>
+  </section>
+
+  <p class="fecha quieto">F8 fecha</p>
+</main>
+<script src="desenhos.js"></script>
+</body>
+</html>

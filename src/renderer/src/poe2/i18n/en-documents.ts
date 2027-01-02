@@ -58,5 +58,7 @@ export const enDocuments: typeof ptDocuments = {
   docMaps: 'Maps',
   docCurrency: 'Currency',
   docGuide: 'Guide',
+  docFromWiki: 'PoE2 Wiki',
+  docCredit: 'Game art: Grinding Gear Games. The paintings are the app’s own.',
   docMadeBy: 'Made by your AI in Path of Newbie on {day}.'
 }

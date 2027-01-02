@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { useShownCharacter } from '../build/shown-character'
 import { askInConversation } from '../chat/ask-in-conversation'
 import { useSayInConversation } from '../chat/say-in-conversation'
 import { useText } from '../i18n/use-text'
@@ -13,6 +14,7 @@ import {
   titleOf,
   type KeptDocument
 } from './documents-store'
+import { isWalkingByKeys } from './last-hand'
 import { usePageWith } from './use-page-with'
 
 function Tool(props: {
@@ -42,12 +44,13 @@ function useDownload(document: KeptDocument): {
 } {
   const [ended, setEnded] = useState<string | false | null>(null)
   const { known } = usePageWith()
+  const mine = useShownCharacter()
   const download = (): void => {
     setEnded(null)
     const { language, spoilers, art } = usePoe2Preferences.getState()
     // Its fonts and drawings are only read by who asks for a file.
     import('./file/save-document')
-      .then(({ saveDocument }) => saveDocument(document, { language, spoilers, art, known }))
+      .then(({ saveDocument }) => saveDocument(document, { language, spoilers, art, mine, known }))
       .then(setEnded)
       .catch((error: unknown) => {
         console.error('[poe2] the document was not saved', error)
@@ -61,6 +64,7 @@ function useDownload(document: KeptDocument): {
 export function DocumentView({ document }: { document: KeptDocument }): React.JSX.Element {
   const { t } = useText()
   const back = useRef<HTMLButtonElement>(null)
+  const tools = useRef<HTMLDivElement>(null)
   const { page } = readKept(document)
   const title =
     titleOf(document, usePoe2Preferences(({ spoilers }) => spoilers) ? null : '…') ??
@@ -68,14 +72,14 @@ export function DocumentView({ document }: { document: KeptDocument }): React.JS
   const isMaking = document.state === 'making'
   const isFailed = document.state === 'failed' || (page === null && !isMaking)
   const { download, ended } = useDownload(document)
-  // Whoever came by the keyboard goes on from here.
-  useEffect(() => back.current?.focus({ preventScroll: true }), [])
+  // Tab goes on from here for everyone; the ring is for whoever came by the keyboard.
+  useEffect(() => (isWalkingByKeys() ? back : tools).current?.focus({ preventScroll: true }), [])
   const say = useSayInConversation()
   const ask = (): void => askInConversation(t('docAskChange', { title }))
   const goOn = (): void => say(t(page ? 'docAskContinue' : 'docAskAgain', { title }))
   return (
     <div className="docs-view">
-      <div className="docs-tools" role="toolbar" aria-label={title}>
+      <div ref={tools} className="docs-tools" role="toolbar" aria-label={title} tabIndex={-1}>
         <button ref={back} type="button" className="docs-back" onClick={() => showDocument(null)}>
           <Icon name="undo" size={18} inherit />
           {t('back')}
@@ -121,7 +125,12 @@ export function DocumentView({ document }: { document: KeptDocument }): React.JS
           </div>
         ) : null}
         {page ? (
-          <DocumentPage id={document.id} page={page} isMaking={isMaking} />
+          <DocumentPage
+            id={document.id}
+            page={page}
+            pictures={document.pictures}
+            isMaking={isMaking}
+          />
         ) : isMaking ? (
           <div className="doc-coming" aria-hidden="true">
             <i />

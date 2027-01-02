@@ -1,14 +1,20 @@
+import { useState } from 'react'
 import type {
   ComparePiece,
   DocumentTag,
   Entry,
   ListPiece,
-  Piece
+  Piece,
+  Words
 } from '../../../../../shared/poe2/documents'
 import { Icon } from '../../shell/Icon'
+import { Backdrop } from './Backdrop'
+import { paintingOf, type PaintingId } from './paintings'
 import { KnownPicture } from './KnownPicture'
 import { usePage } from './page-context'
-import { PageWords, Paragraphs, Spoiler, Unsure, useKnownTitle } from './PageWords'
+import type { KnownName } from './known-names'
+import { OpenAround, PageWords, Paragraphs, Spoiler, Unsure, useKnownTitle } from './PageWords'
+import { usePicture, withRest, type Drawn } from './use-picture'
 
 function Tags({ tags }: { tags: readonly DocumentTag[] }): React.JSX.Element {
   const { t } = usePage()
@@ -51,7 +57,28 @@ function EntryFoot({ entry }: { entry: Entry }): React.JSX.Element {
   )
 }
 
-function EntryTitle({ entry }: { entry: Entry }): React.JSX.Element | null {
+/** One line of a piece with its picture. What the person opens shows its picture too. */
+type Opened = {
+  readonly entry: Entry
+  readonly figure: Drawn['figure']
+  readonly isHidden: boolean
+  readonly open: () => void
+}
+function useOpened(entry: Entry): Opened {
+  const { spoilers } = usePage()
+  const [isOpened, setOpened] = useState(false)
+  const isHidden = entry.spoiler && !spoilers && !isOpened
+  const { figure, rest } = usePicture(isHidden ? null : entry.picture, isOpened)
+  return {
+    entry: { ...entry, text: withRest(entry.text, rest) },
+    figure,
+    isHidden,
+    open: () => setOpened(true)
+  }
+}
+
+function EntryTitle({ of }: { of: Opened }): React.JSX.Element | null {
+  const { entry, open } = of
   const { title, note, tags, unsure } = entry
   if (title.length + note.length + tags.length === 0 && !unsure) {
     return null
@@ -59,7 +86,9 @@ function EntryTitle({ entry }: { entry: Entry }): React.JSX.Element | null {
   return (
     <h4>
       <span>
-        <PageWords words={title} />
+        <OpenAround value={open}>
+          <PageWords words={title} />
+        </OpenAround>
       </span>
       {note.length > 0 ? (
         <small>
@@ -72,38 +101,61 @@ function EntryTitle({ entry }: { entry: Entry }): React.JSX.Element | null {
   )
 }
 
-function Hidden(props: { entry: Entry; children: React.ReactNode }): React.JSX.Element {
+function Hidden(props: { of: Opened; children: React.ReactNode }): React.JSX.Element {
   const { t } = usePage()
-  return props.entry.spoiler ? (
-    <Spoiler label={t('docSpoilerPart')}>{() => props.children}</Spoiler>
+  return props.of.entry.spoiler ? (
+    <Spoiler label={t('docSpoilerPart')} onOpen={props.of.open}>
+      {() => props.children}
+    </Spoiler>
   ) : (
     <>{props.children}</>
   )
 }
 
-function Step({ entry }: { entry: Entry }): React.JSX.Element {
+/** The first item or gem a step speaks of: its drawing stands beside the words, asked for or not. */
+function useNamedIn({ entry, isHidden }: Opened): KnownName | null {
+  const { known } = usePage()
+  if (isHidden) {
+    return null
+  }
+  const spans = [entry.title, ...entry.text, entry.gain, entry.where, entry.hint].flat()
+  return spans.reduce<KnownName | null>(
+    (found, span) => found ?? (span.kind === 'name' ? known(span.text) : null),
+    null
+  )
+}
+
+function Step(props: { entry: Entry }): React.JSX.Element {
+  const one = useOpened(props.entry)
+  const { entry, figure, isHidden } = one
+  const named = useNamedIn(one)
   const isSkipped = entry.tags.some(({ kind }) => kind === 'skip')
   return (
     <li data-skip={isSkipped || undefined}>
       <div>
-        <Hidden entry={entry}>
-          <EntryTitle entry={entry} />
+        <Hidden of={one}>
+          <EntryTitle of={one} />
           <Paragraphs of={entry.text} className="doc-do" />
           <EntryFoot entry={entry} />
         </Hidden>
       </div>
+      {figure}
+      {!entry.picture && named && !isHidden && !isSkipped ? <KnownPicture known={named} /> : null}
     </li>
   )
 }
 
-function Named({ entry }: { entry: Entry }): React.JSX.Element {
+function Named(props: { entry: Entry }): React.JSX.Element {
+  const one = useOpened(props.entry)
+  const { entry, figure, isHidden } = one
   const known = useKnownTitle(entry.title)
   return (
     <li>
-      <KnownPicture known={entry.spoiler ? null : known} />
+      {figure}
+      {figure ? null : <KnownPicture known={isHidden ? null : known} />}
       <div>
-        <Hidden entry={entry}>
-          <EntryTitle entry={entry} />
+        <Hidden of={one}>
+          <EntryTitle of={one} />
           <Paragraphs of={entry.text} />
           <EntryFoot entry={entry} />
         </Hidden>
@@ -112,11 +164,57 @@ function Named({ entry }: { entry: Entry }): React.JSX.Element {
   )
 }
 
-function Plain({ entry }: { entry: Entry }): React.JSX.Element {
+/** The picture is the thing here; a name the app knows is enough to have one. */
+function Tile(props: { entry: Entry }): React.JSX.Element {
+  const known = useKnownTitle(props.entry.title)
+  const picture =
+    props.entry.picture ??
+    (known && { from: 'name' as const, name: known.name, caption: [], spoiler: false })
+  const one = useOpened({ ...props.entry, picture })
+  const { entry, figure } = one
   return (
     <li>
-      <Hidden entry={entry}>
-        <EntryTitle entry={entry} />
+      {figure}
+      <div>
+        <Hidden of={one}>
+          <EntryTitle of={one} />
+          <Paragraphs of={entry.text} />
+          <EntryFoot entry={entry} />
+        </Hidden>
+      </div>
+    </li>
+  )
+}
+
+/** When, and what: the time stands apart on the line. */
+function Moment(props: { entry: Entry }): React.JSX.Element {
+  const one = useOpened(props.entry)
+  const { entry, figure } = one
+  return (
+    <li>
+      <Hidden of={one}>
+        <p className="doc-when">
+          <PageWords words={entry.note} />
+        </p>
+        <div>
+          <EntryTitle of={{ ...one, entry: { ...entry, note: [] } }} />
+          <Paragraphs of={entry.text} />
+          <EntryFoot entry={entry} />
+        </div>
+      </Hidden>
+      {figure}
+    </li>
+  )
+}
+
+function Plain(props: { entry: Entry }): React.JSX.Element {
+  const one = useOpened(props.entry)
+  const { entry, figure } = one
+  return (
+    <li>
+      {figure}
+      <Hidden of={one}>
+        <EntryTitle of={one} />
         <Paragraphs of={entry.text} />
         <EntryFoot entry={entry} />
       </Hidden>
@@ -130,8 +228,14 @@ const ENTRY = {
   aside: Named,
   items: Named,
   cards: Plain,
-  care: Plain
+  care: Plain,
+  feature: Plain,
+  band: Plain,
+  gallery: Tile,
+  timeline: Moment
 } as const
+
+const ORDERED: ReadonlySet<ListPiece['kind']> = new Set(['steps', 'flow', 'timeline'])
 
 function List({ piece }: { piece: ListPiece }): React.JSX.Element | null {
   const { known } = usePage()
@@ -144,13 +248,25 @@ function List({ piece }: { piece: ListPiece }): React.JSX.Element | null {
   const hasPictures =
     One === Named &&
     piece.entries.some(
-      ({ title, spoiler }) =>
-        !spoiler && title.length === 1 && 'text' in title[0]! && known(title[0].text) !== null
+      ({ title, spoiler, picture }) =>
+        picture !== null ||
+        (!spoiler && title.length === 1 && 'text' in title[0]! && known(title[0].text) !== null)
     )
-  return piece.kind === 'steps' || piece.kind === 'flow' ? (
+  return ORDERED.has(piece.kind) ? (
     <ol data-count={rows.length}>{rows}</ol>
   ) : (
     <ul data-pictures={hasPictures || undefined}>{rows}</ul>
+  )
+}
+
+/** With its drawing, when the name of an item or gem is all there is in it. */
+function Head({ words }: { words: Words }): React.JSX.Element {
+  const known = useKnownTitle(words)
+  return (
+    <>
+      {known ? <KnownPicture known={known} /> : null}
+      <PageWords words={words} />
+    </>
   )
 }
 
@@ -163,7 +279,7 @@ function Table({ piece }: { piece: ComparePiece }): React.JSX.Element {
           <tr>
             {piece.columns.map((words, at) => (
               <th key={at} scope="col">
-                <PageWords words={words} />
+                <Head words={words} />
               </th>
             ))}
           </tr>
@@ -188,7 +304,7 @@ function Table({ piece }: { piece: ComparePiece }): React.JSX.Element {
               row.cells.map((words, at) =>
                 at === 0 ? (
                   <th key={at} scope="row">
-                    <PageWords words={words} />
+                    <Head words={words} />
                     <Unsure on={row.unsure} />
                   </th>
                 ) : (
@@ -205,8 +321,21 @@ function Table({ piece }: { piece: ComparePiece }): React.JSX.Element {
   )
 }
 
-export function PagePiece({ piece }: { piece: Piece }): React.JSX.Element {
-  const { t } = usePage()
+/** These two are a picture with words, and not a list with a picture. */
+const isShowy = ({ kind }: Piece): boolean => kind === 'feature' || kind === 'band'
+
+export function PagePiece(props: {
+  piece: Piece
+  id?: string
+  ground: PaintingId
+}): React.JSX.Element {
+  const { piece, id } = props
+  const { t, spoilers } = usePage()
+  const [isOpened, setOpened] = useState(false)
+  const isHidden = piece.spoiler && !spoilers && !isOpened
+  const painting = isHidden ? null : paintingOf(piece.picture)
+  const isBehind = piece.kind === 'band' && painting !== null
+  const { figure, rest } = usePicture(isHidden || isBehind ? null : piece.picture, isOpened)
   const title =
     piece.title.length > 0 ? (
       <PageWords words={piece.title} />
@@ -217,12 +346,13 @@ export function PagePiece({ piece }: { piece: Piece }): React.JSX.Element {
     ) : null
   const inside = (): React.JSX.Element => (
     <>
-      <Paragraphs of={piece.lead} className="doc-lead" />
+      <Paragraphs of={withRest(piece.lead, rest)} className="doc-lead" />
+      {isShowy(piece) ? null : figure}
       {piece.kind === 'compare' ? <Table piece={piece} /> : <List piece={piece} />}
     </>
   )
-  return (
-    <section className="doc-piece" data-kind={piece.kind}>
+  const words = (
+    <>
       {title ? (
         <h3>
           {piece.kind === 'care' ? <Icon name="alert" size={20} inherit /> : null}
@@ -230,7 +360,20 @@ export function PagePiece({ piece }: { piece: Piece }): React.JSX.Element {
           <Unsure on={piece.unsure} />
         </h3>
       ) : null}
-      {piece.spoiler ? <Spoiler label={t('docSpoilerPart')}>{inside}</Spoiler> : inside()}
+      {piece.spoiler ? (
+        <Spoiler label={t('docSpoilerPart')} onOpen={() => setOpened(true)}>
+          {inside}
+        </Spoiler>
+      ) : (
+        inside()
+      )}
+    </>
+  )
+  return (
+    <section id={id} className="doc-piece" data-kind={piece.kind} tabIndex={id ? -1 : undefined}>
+      {piece.kind === 'band' ? <Backdrop id={painting ?? props.ground} /> : null}
+      {isShowy(piece) ? <div className="doc-words">{words}</div> : words}
+      {isShowy(piece) ? figure : null}
     </section>
   )
 }
@@ -238,27 +381,25 @@ export function PagePiece({ piece }: { piece: Piece }): React.JSX.Element {
 /** What not to forget stands beside the rest, and stays there while it is read. */
 export function PagePieces(props: {
   pieces: readonly Piece[]
+  /** What a painted band has behind it when nobody chose. */
+  ground: PaintingId
+  idOf?: (piece: Piece) => string | undefined
   children?: React.ReactNode
 }): React.JSX.Element {
   const beside = props.pieces.filter(({ kind }) => kind === 'aside')
+  const draw = (piece: Piece, at: number): React.JSX.Element => (
+    <PagePiece key={at} piece={piece} id={props.idOf?.(piece)} ground={props.ground} />
+  )
   const main = props.pieces.filter(({ kind }) => kind !== 'aside')
   return (
     <div className="doc-room" data-beside={(beside.length > 0 && main.length > 0) || undefined}>
       {main.length > 0 || props.children ? (
         <div className="doc-main">
-          {main.map((piece, at) => (
-            <PagePiece key={at} piece={piece} />
-          ))}
+          {main.map(draw)}
           {props.children}
         </div>
       ) : null}
-      {beside.length > 0 ? (
-        <aside className="doc-beside">
-          {beside.map((piece, at) => (
-            <PagePiece key={at} piece={piece} />
-          ))}
-        </aside>
-      ) : null}
+      {beside.length > 0 ? <aside className="doc-beside">{beside.map(draw)}</aside> : null}
     </div>
   )
 }

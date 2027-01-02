@@ -10,11 +10,15 @@ import { isOrcaAppWindowRenderer } from '../../ipc/renderer-requests/app-restart
 import { sendToTrustedUIRenderer } from '../../ipc/ui'
 import { getDefaultFloatingWorkspacePath } from '../../ipc/worktrees/floating-workspace-directory'
 import { readCompanionChoices } from '../companion-folder'
+import { attachedPicture } from '../attachments/attachments-door'
+import { redrawImage } from '../report/report-picture'
 import { writeWhole } from '../saved-data/held-files'
 import { documentsDesk, type DocumentsDesk } from './documents-desk'
 import { setDocuments } from './documents-door'
 import { documentsShelf } from './documents-shelf'
 
+/** As wide as a page ever shows it. */
+const WIDEST_PICTURE = 1280
 const LARGEST_FILE = 40_000_000
 
 /** A copy with only what it has, and a name that leads to no other folder; or null. */
@@ -38,6 +42,10 @@ export function registerPoe2Documents(folder: () => string): DocumentsDesk {
   const desk = documentsDesk({
     shelf: documentsShelf(folder),
     spoilers: async () => (await readCompanionChoices(getDefaultFloatingWorkspacePath())).spoilers,
+    picture: async (chat, written) => {
+      const bytes = await attachedPicture(chat, written)
+      return bytes && redrawImage(bytes, WIDEST_PICTURE)
+    },
     tell: (news) => sendToTrustedUIRenderer(POE2_DOCUMENTS_CHANNELS.changed, news)
   })
   setDocuments(desk)

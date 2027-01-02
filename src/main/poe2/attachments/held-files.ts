@@ -1,4 +1,4 @@
-import { lstat, readFile } from 'node:fs/promises'
+import { lstat, readdir, readFile } from 'node:fs/promises'
 import path from 'node:path'
 import { MAX_ATTACHMENT_BYTES, type AttachmentKind } from '../../../shared/poe2/attachments'
 import { isPrintImage } from '../../../shared/poe2/print-image'
@@ -57,4 +57,39 @@ export async function bytesOf(
   } catch {
     return null
   }
+}
+
+/** One of that conversation by the start of its upload, as its messages on the disk say. */
+export async function heldBefore(
+  store: AttachmentStore | null,
+  sessionId: string,
+  start: string
+): Promise<Held | null> {
+  const folders = store ? await readdir(store.rootDir).catch(() => []) : []
+  for (const uploadId of folders.filter((folder) => folder.startsWith(start))) {
+    const folder = path.join(store!.rootDir, uploadId)
+    for (const name of await readdir(folder).catch(() => [])) {
+      const one = heldAt(store, path.join(folder, name))
+      if (one && (await store!.claimingSessions(one.path)).includes(sessionId)) {
+        return one
+      }
+    }
+  }
+  return null
+}
+
+/** The bytes of the picture number `count` among these files, from 1. */
+export async function pictureAmong(
+  store: AttachmentStore | null,
+  files: readonly Held[],
+  count: number
+): Promise<Uint8Array | null> {
+  let left = count
+  for (const { path: at } of files) {
+    const bytes = await bytesOf(store, at)
+    if (bytes && isPrintImage(bytes) && (left -= 1) === 0) {
+      return bytes
+    }
+  }
+  return null
 }

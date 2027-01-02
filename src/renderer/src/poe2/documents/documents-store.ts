@@ -18,8 +18,6 @@ export type DocumentKeeper = {
   readonly erase: (id: string) => void
 }
 
-type Place = { readonly tab: string | null; readonly tops: Readonly<Record<string, number>> }
-
 type Documents = {
   readonly documents: readonly KeptDocument[]
   /** The one on the screen; null shows the list. */
@@ -30,8 +28,8 @@ type Documents = {
   readonly leaving: readonly string[]
   /** Excluded for good, so that an answer still on its way does not bring it back. */
   readonly gone: ReadonlySet<string>
-  /** Where the person was in each one. */
-  readonly places: Readonly<Record<string, Place>>
+  /** How far down the person was in each one. */
+  readonly places: Readonly<Record<string, number>>
 }
 
 const EMPTY: Documents = {
@@ -103,11 +101,8 @@ export function openDocument(id: string): void {
   openTab('documents')
 }
 
-export function rememberPlace(id: string, change: (place: Place) => Place): void {
-  useDocuments.setState(({ places }) => ({
-    places: { ...places, [id]: change(places[id] ?? { tab: null, tops: {} }) }
-  }))
-}
+export const rememberPlace = (id: string, top: number): void =>
+  useDocuments.setState(({ places }) => ({ places: { ...places, [id]: top } }))
 
 let ending: ReturnType<typeof setTimeout> | undefined
 let endsAt = 0

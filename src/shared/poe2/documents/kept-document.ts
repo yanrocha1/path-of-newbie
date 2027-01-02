@@ -8,6 +8,8 @@ export type KeptDocument = {
   readonly state: 'making' | 'ready' | 'failed'
   /** The last time the AI wrote in it. */
   readonly madeAt: string
+  /** The person's own pictures in it, as `data:` addresses, by their name in the text. */
+  readonly pictures?: Readonly<Record<string, string>>
   /** The last request that wrote in it can still be undone: which writings it had, and whether the page
    *  goes with them. */
   readonly undo?: { readonly stamps: readonly string[]; readonly isNew: boolean }

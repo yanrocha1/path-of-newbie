@@ -17,7 +17,7 @@ export const STOP_MS = 24 * 60 * 60 * 1000
 
 /** What comes after the # is for the screen, which draws a square in another way. */
 const asData = (bytes: Buffer, address: string): string =>
-  `data:${pictureType(bytes)};base64,${bytes.toString('base64')}${isSkillDrawing(address) ? SKILL_DRAWING : ''}`
+  `data:${pictureType(bytes, isOnWiki(address))};base64,${bytes.toString('base64')}${isSkillDrawing(address) ? SKILL_DRAWING : ''}`
 
 const againMs = (address: string): number => (isOnWiki(address) ? WIKI_AGAIN_MS : TRY_AGAIN_MS)
 const stopOf = (address: string): 'stoppedAt' | 'wikiStoppedAt' =>

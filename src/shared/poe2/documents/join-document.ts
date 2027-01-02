@@ -1,7 +1,7 @@
 import { fold, headKind, type HeadKind } from './document-names'
 import { visible } from './document-words'
 import { readField } from './line-reader'
-import { HEAD } from './read-document'
+import { headOf } from './read-document'
 
 // A page sent in parts is kept as the text of its parts, so the same reader serves it.
 
@@ -28,7 +28,7 @@ function partsOf(text: string): Parts {
   const tabs: Block[] = []
   let into = page
   for (const line of text.split(/\r\n?|\n/)) {
-    const head = HEAD.exec(visible(line.slice(0, 400)))
+    const head = headOf(visible(line.slice(0, 400)))
     if (head) {
       const kind = headKind(head[1]!)
       if (kind === 'page') {
@@ -60,7 +60,7 @@ function joinPage(kept: Block, part: Block): Block {
   const saidBy = ({ lines }: Block): Map<string, string> => {
     const said = new Map<string, string>()
     for (const line of lines) {
-      const head = HEAD.exec(visible(line.slice(0, 400)))
+      const head = headOf(visible(line.slice(0, 400)))
       if (head ? head[2]!.trim() !== '' : line.trim() !== '') {
         const field = head ? 'title' : (readField(line.trim())?.field ?? 'about')
         said.set(field, head ? `titulo: ${head[2]!}` : line)
@@ -107,7 +107,7 @@ function joinPieces(kept: Parts, part: Parts): readonly Block[] {
 
 function joinSources(kept: Block, part: Block): Block {
   const before = new Set(kept.lines.map((line) => line.trim()))
-  const added = part.lines.filter((line) => !before.has(line.trim()) && !HEAD.test(line))
+  const added = part.lines.filter((line) => !before.has(line.trim()) && !headOf(line))
   return isFilled(kept) ? { ...kept, lines: [...kept.lines, ...added] } : part
 }
 

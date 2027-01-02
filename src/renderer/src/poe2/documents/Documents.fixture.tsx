@@ -5,7 +5,21 @@ import { scene } from '../chat/ChatPanel.fixture'
 import { PRETEND_BUILD } from '../playing/pretend-build.fixture-data'
 import { updatePreferences, type Poe2Language } from '../preferences/preferences-store'
 import { openSettings, type SettingsPageId } from '../settings/settings-place'
+import { pretendAlso } from '../playing/pretend-main.fixture-data'
+import { picturesAre } from '../pictures/picture-door'
 import type { TabId } from '../shell/tabs'
+import {
+  CAMPAIGN,
+  CHEAP,
+  madeUpGuides,
+  MECHANIC,
+  OLD_WORDS,
+  OPENED,
+  PIECE,
+  realPicture,
+  SAME_TWICE,
+  SIGNS
+} from './made-up-guides.fixture-data'
 import { forgetDocuments, useDocuments, type KeptDocument } from './documents-store'
 import { tellPages, type Made } from './made-up-talk.fixture-data'
 import {
@@ -24,6 +38,8 @@ type Story = {
   language?: Poe2Language
   spoilers?: boolean
   hasNews?: boolean
+  /** What the sites answer: what is in the repository, or nothing at all. */
+  pictures?: 'here' | 'none'
   tab?: TabId
   /** Pressed one after the other, by what finds them on the page. */
   press?: readonly string[]
@@ -56,6 +72,12 @@ function shown(story: Story = {}): ReturnType<typeof defineFixture> {
     ...(story.cards && { tells: tellPages(story.cards) }),
     after: async (frame) => {
       updatePreferences({ spoilers: story.spoilers ?? false })
+      pretendAlso({
+        poe2Pictures: {
+          get: async (key) => (story.pictures === 'none' ? null : realPicture(key))
+        }
+      })
+      picturesAre(true)
       forgetDocuments()
       useDocuments.setState({ documents: documents(), open: story.open ?? null })
       await pause()
@@ -93,12 +115,31 @@ export const removed = shown({
 })
 export const steps = shown({ open: TRAIL })
 export const stepsLower = shown({ open: TRAIL, down: 620 })
-export const stepsSecondTab = shown({ open: TRAIL, press: ['.doc-tabs button:nth-child(2)'] })
-export const stepsHiddenTab = shown({ open: TRAIL, press: ['.doc-tabs button:nth-child(3)'] })
+export const stepsSecondTab = shown({ open: TRAIL, press: ['.doc-menu button:nth-child(2)'] })
+export const stepsHiddenTab = shown({ open: TRAIL, press: ['.doc-menu button:nth-child(3)'] })
 export const stepsSpoilers = shown({ open: TRAIL, spoilers: true, down: 620 })
 export const stepsEnglish = shown({ open: TRAIL, language: 'en' })
 export const bench = shown({ open: BENCH })
 export const benchLower = shown({ open: BENCH, down: 700 })
+const guides = (language?: Poe2Language) => () => madeUpGuides(language)
+export const campaign = shown({ documents: guides(), open: CAMPAIGN })
+export const campaignSpoilers = shown({ documents: guides(), open: CAMPAIGN, spoilers: true })
+export const mechanic = shown({ documents: guides(), open: MECHANIC })
+export const mechanicSpoilers = shown({ documents: guides(), open: MECHANIC, spoilers: true })
+export const mechanicLower = shown({ documents: guides(), open: MECHANIC, down: 1100 })
+export const mechanicNoPictures = shown({
+  documents: guides(),
+  open: MECHANIC,
+  spoilers: true,
+  pictures: 'none'
+})
+export const piece = shown({ documents: guides(), open: PIECE })
+export const pieceEnglish = shown({ documents: guides('en'), open: PIECE, language: 'en' })
+export const oldWords = shown({ documents: guides(), open: OLD_WORDS })
+export const signs = shown({ documents: guides(), open: SIGNS })
+export const sameTwice = shown({ documents: guides(), open: SAME_TWICE, spoilers: true })
+export const opened = shown({ documents: guides(), open: OPENED })
+export const cheap = shown({ documents: guides(), open: CHEAP })
 export const making = shown({
   documents: () => [beingMade(), ...madeUpList(2)],
   open: COMING,

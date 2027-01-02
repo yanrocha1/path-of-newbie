@@ -15,7 +15,7 @@ export function smallPicture(bytes: Uint8Array): string | null {
 
 /** Drawn again from its pixels: where and with what it was taken stays behind. Only for the page of the
  *  app that did not open, which saves a file and never sends. */
-export function redrawImage(bytes: Uint8Array): string | null {
+export function redrawImage(bytes: Uint8Array, widest = MAX_WIDTH): string | null {
   if (!acceptedImageSize(bytes)) {
     return null
   }
@@ -23,7 +23,6 @@ export function redrawImage(bytes: Uint8Array): string | null {
   if (picture.isEmpty()) {
     return null
   }
-  const fitted =
-    picture.getSize().width > MAX_WIDTH ? picture.resize({ width: MAX_WIDTH }) : picture
+  const fitted = picture.getSize().width > widest ? picture.resize({ width: widest }) : picture
   return `data:image/jpeg;base64,${fitted.toJPEG(QUALITY).toString('base64')}`
 }

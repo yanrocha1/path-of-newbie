@@ -3,17 +3,19 @@ import { DOCUMENT_LIMITS as MOST, type PageDocument } from './document-types'
 import { cutTo, readUnsure } from './document-words'
 import { ITEM, readField, type Growing, type LineReader } from './line-reader'
 
-export type Opening = Growing<Omit<PageDocument, 'pieces' | 'tabs' | 'sources'>, never>
+export type Opening = Growing<Omit<PageDocument, 'pieces' | 'tabs' | 'sources'>, 'notes'>
 
-export const NO_OPENING: Opening = {
+export const noOpening = (): Opening => ({
   title: [],
   about: [],
   subject: 'other',
   className: '',
   gameVersion: null,
   numbers: [],
+  picture: null,
+  notes: [],
   unsure: false
-}
+})
 
 /** "6 atos | +30 de Spirit": an amount and what it is of. */
 function readNumbers(value: string): Opening['numbers'] {
@@ -63,6 +65,9 @@ export function readOpeningLine(
       break
     case 'version':
       opening.gameVersion = /\d[\w.]{0,15}/.exec(value)?.[0].replace(/\.$/, '') ?? null
+      break
+    case 'picture':
+      opening.picture = reader.picture(said, opening.picture, opening.notes)
       break
     case 'numbers':
       opening.numbers = readNumbers(value)

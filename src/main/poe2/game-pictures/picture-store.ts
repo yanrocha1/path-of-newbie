@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto'
 import { mkdir, readdir, readFile, rename, rm, stat, writeFile } from 'node:fs/promises'
 import path from 'node:path'
+import { isOnWiki } from './picture-address'
 import { pictureType } from './picture-bytes'
 
 export const MOST_KEPT_BYTES = 80 * 1024 * 1024
@@ -51,7 +52,7 @@ export function pictureStore(folder: string, most = MOST_KEPT_BYTES): PictureSto
     read: async (address) => {
       const file = fileOf(address)
       const bytes = await readFile(file).catch(() => null)
-      if (bytes && !pictureType(bytes)) {
+      if (bytes && !pictureType(bytes, isOnWiki(address))) {
         total = null
         await rm(file, { force: true }).catch(() => {})
         return null

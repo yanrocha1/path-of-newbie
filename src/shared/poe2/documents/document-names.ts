@@ -20,6 +20,10 @@ const HEADS: Record<HeadKind, readonly string[]> = {
   flow: ['sequencia', 'sequence', 'ordem', 'order', 'flow', 'fluxo'],
   compare: ['comparacao', 'compare', 'comparison', 'comparar', 'tabela', 'table'],
   care: ['cuidados', 'cuidado', 'care', 'warnings', 'warning', 'avisos', 'atencao', 'erros'],
+  feature: ['destaque', 'feature', 'highlight', 'destaques'],
+  band: ['faixa', 'band', 'banner', 'strip'],
+  gallery: ['galeria', 'gallery', 'vitrine', 'showcase'],
+  timeline: ['linhadotempo', 'timeline', 'cronologia', 'linha'],
   sources: ['fontes', 'sources', 'fonte', 'source', 'referencias', 'references', 'links']
 }
 
@@ -47,6 +51,7 @@ export const FIELDS = {
   gain: ['ganho', 'gain', 'ganha', 'recompensa', 'reward'],
   hint: ['dica', 'hint', 'tip'],
   level: ['nivel', 'level', 'nv'],
+  picture: ['imagem', 'image', 'picture', 'figura'],
   columns: ['colunas', 'columns'],
   spoiler: ['spoiler', 'spoilers'],
   unsure: ['naoconfirmado', 'unconfirmed', 'incerto']

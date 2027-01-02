@@ -6,6 +6,7 @@ import { answersToTheAi, no } from './answers-to-the-ai'
 import { askedOfDocuments, speaksOf } from './asked-of-documents'
 import { newAnswer, type Answer } from './document-place'
 import { inSight, keyOf, lineOf, markOf, titlesOf, titleWords } from './document-titles'
+import { picturesOf, type AttachedPicture } from './keep-pictures'
 import { isGone, type DocumentsShelf, type ShelfDocument, type Shelved } from './documents-shelf'
 import { readAsked } from './read-asked'
 
@@ -14,11 +15,12 @@ const MOST_GONE = 300
 const TRY_AGAIN_MS = 1000
 const TRY_AGAIN_MOST_MS = 60_000
 
-const toWindow = ({ id, text, state, madeAt, before }: ShelfDocument): KeptDocument => ({
+const toWindow = ({ id, text, state, madeAt, before, pictures }: ShelfDocument): KeptDocument => ({
   id,
   text,
   state,
   madeAt,
+  ...(pictures && { pictures }),
   ...(before && { undo: { stamps: before.stamps, isNew: before.text === null } })
 })
 
@@ -29,8 +31,10 @@ export function documentsDesk(of: {
   readonly spoilers: () => Promise<boolean>
   readonly tell: (news: DocumentNews) => void
   readonly now?: () => Date
+  /** Without it no picture of the person goes into a page. */
+  readonly picture?: AttachedPicture
 }) {
-  const { shelf, tell, now = () => new Date() } = of
+  const { shelf, tell, now = () => new Date(), picture = async () => null } = of
   let kept: Map<string, Shelved> | null = null
   let last: Promise<unknown> = Promise.resolve()
   const answers = new BoundedMap<string, Answer>({ maxEntries: 200 })
@@ -134,6 +138,7 @@ export function documentsDesk(of: {
     put,
     told: (one) => tell({ told: toWindow(one) }),
     left: (id) => tell({ left: id }),
+    picture,
     now
   })
 
@@ -242,7 +247,8 @@ export function documentsDesk(of: {
             ...one,
             text: one.before.text,
             state: 'ready',
-            before: undefined
+            before: undefined,
+            ...(one.pictures && { pictures: picturesOf(one.pictures, [one.before.text]) })
           }
           await put(all, back)
           tell({ told: toWindow(back) })

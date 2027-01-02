@@ -67,7 +67,8 @@ to Grinding Gear Games. Section 7 says how they were made.
             What that list does not have was found by hand (docs/path-of-newbie/dados/fotos-achadas.json): on
             web.poecdn.com, or else in the pictures of the PoE2 Wiki, https://www.poe2wiki.net
    Made by: config/scripts/poe2/generate-game-pictures.mjs and config/scripts/poe2/juntar-fotos.mjs
-   The app gets each picture from web.poecdn.com, or from www.poe2wiki.net/images where that site has none,
+   The app gets each picture from web.poecdn.com, or from www.poe2wiki.net/images where that site has none
+   or a guide of the person's AI asks for one by its name,
    when it shows, and keeps it on the person's PC. The art is Grinding Gear Games' in both. With
    gamePictures off in src/shared/poe2/app-identity.json it never does.
 

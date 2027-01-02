@@ -1,10 +1,10 @@
 // poe2: the game's own pictures, each fetched only once it shows and kept on this PC. The screen names
 // a picture; only main knows where it is. `gamePictures` in app-identity.json turns all of it off.
 
-export const PICTURE_KINDS = ['gem', 'base', 'unique', 'stack'] as const
+export const PICTURE_KINDS = ['gem', 'base', 'unique', 'stack', 'wiki'] as const
 export type PictureKind = (typeof PICTURE_KINDS)[number]
 /** By the English name: `gem:Fireball`, `base:Sapphire Ring`, `unique:Alpha's Howl`,
- *  `stack:Orb of Alchemy`. */
+ *  `stack:Orb of Alchemy`. `wiki:Some_file.png` is a file of the PoE2 Wiki, for the guides. */
 export type PictureKey = `${PictureKind}:${string}`
 
 /** How long a screen waits before it asks by itself for a picture that did not come: a few times,

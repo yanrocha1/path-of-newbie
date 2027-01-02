@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { createContext, useContext, useState } from 'react'
 import { sayWords, type Span, type Words } from '../../../../../shared/poe2/documents'
 import { openPage } from '../../browser/open-page'
 import { useTipPiece } from '../../game-tip/use-tip-anchor'
@@ -6,15 +6,15 @@ import { Icon } from '../../shell/Icon'
 import { tipOf, type KnownName } from './known-names'
 import { usePage } from './page-context'
 
-function PageLink({ url, text }: { url: string; text: string }): React.JSX.Element {
-  const { isFile } = usePage()
+export function PageLink({ url, text }: { url: string; text: string }): React.JSX.Element {
+  const { file } = usePage()
   const open = (event: React.MouseEvent): void => {
     if (event.button < 2) {
       event.preventDefault()
       openPage(url)
     }
   }
-  return isFile ? (
+  return file ? (
     <a href={url} target="_blank" rel="noopener noreferrer nofollow">
       {text}
     </a>
@@ -35,26 +35,32 @@ function LiveName({ known }: { known: KnownName }): React.JSX.Element {
 }
 
 function Name({ text }: { text: string }): React.JSX.Element {
-  const { known, isFile } = usePage()
+  const { known, file } = usePage()
   const found = known(text)
   if (!found) {
     return <>{text}</>
   }
-  return isFile ? <b className="doc-name">{found.shown}</b> : <LiveName known={found} />
+  return file ? <b className="doc-name">{found.shown}</b> : <LiveName known={found} />
 }
+
+/** A hidden name opened in a title opens what goes with the title too. */
+export const OpenAround = createContext<() => void>(() => {})
 
 /** What tells the story stays out of the page until it is asked for. In the file it is not there at all. */
 export function Spoiler(props: {
   label?: string
+  onOpen?: () => void
   children: () => React.ReactNode
 }): React.JSX.Element {
-  const { t, spoilers, isFile } = usePage()
+  const { t, spoilers, file } = usePage()
   const [shown, setShown] = useState(false)
+  const openAround = useContext(OpenAround)
   const label = props.label ?? t('docSpoiler')
+  const { onOpen = openAround } = props
   if (spoilers || shown) {
     return <>{props.children()}</>
   }
-  return isFile ? (
+  return file ? (
     <span className="doc-spoiler">{label}</span>
   ) : (
     <button
@@ -62,7 +68,10 @@ export function Spoiler(props: {
       className="doc-spoiler"
       title={t('docSpoilerShow')}
       aria-label={`${label}. ${t('docSpoilerShow')}`}
-      onClick={() => setShown(true)}
+      onClick={() => {
+        setShown(true)
+        onOpen()
+      }}
     >
       <Icon name="locked" size={13} inherit />
       {label}

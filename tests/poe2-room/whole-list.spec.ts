@@ -32,6 +32,26 @@ for (const [width, height, least] of CASES) {
   }
 }
 
+/** The lines of the item that are whole beside the ads, without a scroll. */
+for (const [story, least] of [
+  ['foundMany', 7],
+  ['foundEnglish', 7]
+] as const) {
+  test(`${story}: ${least} lines of the item at 1440`, async ({ browser, baseURL }) => {
+    const page = await browser.newPage({ baseURL, viewport: { width: 1440, height: 900 } })
+    await page.goto(`/fixtures.html?id=poe2/glance/whole:${story}&theme=dark`)
+    await page.waitForFunction(() => document.documentElement.dataset.fixtureState === 'ready')
+    await page.waitForTimeout(900)
+    const whole = await page.evaluate(() => {
+      const list = document.querySelector('.search-by-lines > section:first-child ul')!
+      const foot = list.getBoundingClientRect().bottom + 0.5
+      return [...list.children].filter((one) => one.getBoundingClientRect().bottom <= foot).length
+    })
+    await page.close()
+    expect(whole).toBeGreaterThanOrEqual(least)
+  })
+}
+
 /** Of the game at a height of 1080, as in src/shared/poe2/windows/whole.ts. */
 const PANEL = 666
 const COLUMN = [

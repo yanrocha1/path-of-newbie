@@ -36,7 +36,11 @@ export function aboutLine(line: AdjustLine, { t }: Poe2Texts): string | null {
   const said = [
     isImplicit ? t('adjustOfBase') : null,
     cannot ? t(isUnread ? 'adjustUnread' : 'adjustCannot') : null,
-    within ? t('adjustWithin', { what: t(NUMBERS[within]) }) : null
+    within === 'resistance'
+      ? t('adjustWithinSum')
+      : within
+        ? t('adjustWithin', { what: t(NUMBERS[within]) })
+        : null
   ].filter((one) => one !== null)
   return said.length > 0 ? said.join('. ') : null
 }

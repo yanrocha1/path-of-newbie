@@ -124,6 +124,7 @@ export const enPrices: typeof ptPrices = {
   adjustSlackNo: 'Same',
   adjustOrder: 'The maximum must be equal to or above the minimum.',
   adjustWithin: 'Already part of: {what}',
+  adjustWithinSum: 'Already in the resistance total',
   adjustOfBase: 'From the base of the item',
   adjustRunes: 'The lines of the runes are not searched for.',
   adjustCannot: 'It cannot be searched for',

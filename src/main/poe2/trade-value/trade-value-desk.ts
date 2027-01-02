@@ -195,11 +195,8 @@ export function createTradeValueDesk(
     if (held) {
       return { ...held, search }
     }
-    const until = turns.freeAt('search')
-    if (until > now()) {
-      say({ is: 'queued', search, until })
-      await turns.untilFree(signal)
-    }
+    const inLine = (until: number): void => say({ is: 'queued', search, until })
+    await turns.untilFree(signal, inLine)
     if (signal.aborted) {
       return null
     }
@@ -219,7 +216,8 @@ export function createTradeValueDesk(
     if (turns.stopped() || turns.freeAt('search') - now() > SECOND_WAITS_MS) {
       return heldWorth(text, of, first, next)
     }
-    await turns.untilFree(signal)
+    await turns.untilFree(signal, inLine)
+    say({ is: 'looking', search })
     const second = signal.aborted ? null : await answerTo(next.query, `${key} ${next.how}`, signal)
     if (!second) {
       half.keep(key, first, KEEP_ITEM_MS)

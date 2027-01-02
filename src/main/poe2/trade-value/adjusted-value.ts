@@ -148,11 +148,7 @@ export function createAdjustedValue(desk: {
         if (held) {
           return held
         }
-        const until = turns.freeAt('search')
-        if (until > now()) {
-          say({ is: 'queued', until })
-          await turns.untilFree(signal)
-        }
+        await turns.untilFree(signal, (until) => say({ is: 'queued', until }))
         if (signal.aborted) {
           return null
         }

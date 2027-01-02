@@ -124,7 +124,7 @@ it('begins with every line the site takes, around the number of the item', () =>
     ['3', '3']
   ])
   // The number left the name, and what the item has is still there.
-  expect(screen.getByText('% de Fogo').textContent).toBe('% de Fogo seu: 40%')
+  expect(screen.getByText('Fogo').textContent).toBe('Fogo seu: 40%')
   // The one it does not take is there, out, and says why.
   const odd = box(/inventada/)
   expect([odd.checked, odd.disabled]).toEqual([false, true])

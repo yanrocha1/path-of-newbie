@@ -28,6 +28,7 @@ const LONGEST_IN_LINE_MS = 2 * MINUTE
 const SHORT_WAIT_MS = 20_000
 /** A timer may end a hair early, and that is no reason to give up. */
 const MOST_ROUNDS = 5
+const MOST_MOMENTS = 100
 
 export type TradeTurnsOutside = {
   readonly site: TradeSite
@@ -131,20 +132,34 @@ export function createTradeTurns(outside: TradeTurnsOutside) {
     ads: counted('read', outside.site.ads)
   }
 
-  /** In ms, when the next of these may be asked; now or before when it already may. */
-  function freeAt(of: Question, by: AskedBy = running): number {
+  function freeSeenAt(at: number, of: Question, by: AskedBy): number {
     const { used, ...until } = known()
-    const read = Math.max(until.read, freeFrom(used.read, now(), by))
+    const read = Math.max(until.read, freeFrom(used.read, at, by))
     if (of === 'read') {
       return read
     }
     // The person waits less after the app than the app does after the person.
     const pause = by === 'app' ? (used.search.own.at(-1) ?? 0) + BETWEEN_MS.app : 0
-    return Math.max(read, until.search, pause, freeFrom(used.search, now(), by))
+    return Math.max(read, until.search, pause, freeFrom(used.search, at, by))
   }
 
-  /** In line until the site may be asked. Whoever gives up leaves it at once. */
-  async function untilFree(signal: AbortSignal): Promise<void> {
+  /** In ms, when the next of these may be asked; now or before when it already may. By then the oldest ones
+   *  left their window and what is left is spread anew, so it is asked of that moment too: what is told is
+   *  when it really goes. */
+  function freeAt(of: Question, by: AskedBy = running): number {
+    let at = freeSeenAt(now(), of, by)
+    for (let round = 0; round < MOST_MOMENTS && at > now(); round++) {
+      const then = freeSeenAt(at, of, by)
+      if (then <= at) {
+        break
+      }
+      at = then
+    }
+    return at
+  }
+
+  /** In line until the site may be asked, and `say` is told until when. Whoever gives up leaves it at once. */
+  async function untilFree(signal: AbortSignal, say: (until: number) => void): Promise<void> {
     let leave = (): void => undefined
     const left = new Promise<void>((done) => (leave = done))
     signal.addEventListener('abort', leave)
@@ -154,6 +169,7 @@ export function createTradeTurns(outside: TradeTurnsOutside) {
       round++
     ) {
       inLineUntil = freeAt('search')
+      say(inLineUntil)
       letGo()
       await Promise.race([wait(inLineUntil - now()), left])
     }

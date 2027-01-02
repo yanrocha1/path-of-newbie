@@ -125,6 +125,7 @@ export const ptPrices = {
   adjustSlackNo: 'Igual',
   adjustOrder: 'O máximo precisa ser maior ou igual ao mínimo.',
   adjustWithin: 'Já entra em: {what}',
+  adjustWithinSum: 'Já entra na soma das resistências',
   adjustOfBase: 'Da base do item',
   adjustRunes: 'As linhas das runas ficam de fora da busca.',
   adjustCannot: 'Não dá para buscar por ela',

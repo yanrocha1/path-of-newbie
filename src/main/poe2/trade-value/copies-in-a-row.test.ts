@@ -71,3 +71,36 @@ it('what the person asks goes ahead of what the app was already waiting to ask',
   await time.pass(5 * SECOND)
   expect(done).toEqual(['begun', 'copied', 'list'])
 })
+
+it.each([15, 9])(
+  'the time told in line is when the search goes, one copy each %i seconds',
+  async (every) => {
+    const { desk, time } = playing(FEW)
+    const wrong: string[] = []
+    let lines = 0
+    let left = new AbortController()
+    for (let at = 0; at < 40; at += 1) {
+      left.abort()
+      left = new AbortController()
+      let told: number | null = null
+      void desk.of(ring(at), left.signal, (worth) => {
+        if (worth.is === 'queued' && worth.until !== undefined) {
+          // Once told, it does not grow.
+          if (told !== null && worth.until > told) {
+            wrong.push(`copy ${at}: ${worth.until - told} ms later`)
+          }
+          told = worth.until
+        } else if (told !== null) {
+          lines += 1
+          if (Math.abs(time.real() - told) > 50) {
+            wrong.push(`copy ${at}: off by ${time.real() - told} ms`)
+          }
+          told = null
+        }
+      })
+      await time.pass(every * SECOND)
+    }
+    expect(wrong).toEqual([])
+    expect(lines).toBeGreaterThan(20)
+  }
+)

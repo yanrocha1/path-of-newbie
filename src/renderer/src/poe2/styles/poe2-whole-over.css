@@ -75,6 +75,34 @@ html[data-view='whole'] :is(body, #root) {
   overscroll-behavior: contain;
 }
 
+/* The heads of the two numbers are beside the title, and the room of their row is of the lines. */
+.poe2 .whole-item[data-form='whole'] section:first-child > header {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+}
+.poe2 .whole-item[data-form='whole'] section:first-child > header > .po-choice {
+  grid-row: 2;
+  grid-column: 1 / -1;
+  margin: var(--poe2-space-1) 0;
+}
+.poe2 .whole-item[data-form='whole'] section:first-child > header > .search-by-lines-heads {
+  margin: 0;
+}
+.poe2 .whole-item[data-form='whole'] .search-by-lines .po-choice label {
+  min-height: 32px;
+}
+.poe2 .whole-item[data-form='whole'] section:first-child li {
+  padding: 0;
+}
+.poe2 .whole-item[data-form='whole'] section:first-child li > label {
+  min-height: 42px;
+  padding: var(--poe2-space-1) 0;
+}
+.poe2 .whole-item[data-form='whole'] section:first-child :is(.po-field-box, .po-field-box input) {
+  min-height: 0;
+  height: 32px;
+}
 /* What is said where the list goes, off the line in the middle. */
 .poe2 .whole-item[data-form='whole'] .search-by-lines > .po-moment {
   padding: var(--poe2-space-3);
@@ -249,25 +277,8 @@ html[data-view='whole'] :is(body, #root) {
   .poe2 .whole-item[data-form='whole'] .search-by-lines header {
     padding-top: var(--poe2-space-1);
   }
-  /* The heads of the two numbers are beside the title. */
-  .poe2 .whole-item[data-form='whole'] section:first-child > header {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: end;
-  }
-  .poe2 .whole-item[data-form='whole'] section:first-child > header > .po-choice {
-    grid-row: 2;
-    grid-column: 1 / -1;
-    margin: var(--poe2-space-1) 0;
-  }
-  .poe2 .whole-item[data-form='whole'] section:first-child > header > .search-by-lines-heads {
-    margin: 0;
-  }
-  .poe2 .whole-item .search-by-lines .po-choice label {
+  .poe2 .whole-item[data-form='whole'] .search-by-lines .po-choice label {
     min-height: 28px;
-  }
-  .poe2 .whole-item[data-form='whole'] section:first-child li {
-    padding: 0;
   }
   .poe2 .whole-item[data-form='whole'] section:first-child li > label {
     min-height: 34px;

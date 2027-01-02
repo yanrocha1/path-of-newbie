@@ -8,7 +8,15 @@ import {
   type PretendPlayer
 } from './counting-trade-site.test-support'
 import { limitHeaders } from './pretend-trade-site.test-support'
-import { byTheClock, freeFrom, heard, heldUntil, NO_LIMITS, NOTHING_USED } from './trade-limits'
+import {
+  byTheClock,
+  freeFrom,
+  heard,
+  heldUntil,
+  NO_LIMITS,
+  NOTHING_USED,
+  roomAt
+} from './trade-limits'
 
 const SECOND = 1000
 const EVERY = 7.5 * SECOND
@@ -140,6 +148,12 @@ describe('the caution', () => {
   it('is for what the app does by itself, and the person may use more', () => {
     expect(freeFrom(asked(13), NOW, 'app')).toBeGreaterThan(NOW)
     expect(freeFrom(asked(13), NOW, 'person')).toBe(NOW)
+  })
+
+  it('leaves two free in the shortest window', () => {
+    const short = { ...asked(3), allowed: [{ most: 5, seconds: 10 }] }
+    expect(roomAt({ ...short, own: short.own.slice(1) }, NOW, 'person')).toBe(NOW)
+    expect(roomAt(short, NOW, 'person')).toBeGreaterThan(NOW)
   })
 
   it('keeps some for the person on the site, whoever asks', () => {

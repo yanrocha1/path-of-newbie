@@ -56,3 +56,18 @@ it('what the app does by itself yields to the person in line, and gives up in ti
   expect((await copied).said.at(-1)).toBe('range')
   expect(site.seen.reads).toBe(2)
 })
+
+it('what the person asks goes ahead of what the app was already waiting to ask', async () => {
+  const { turns, time } = playing(ENOUGH)
+  const done: string[] = []
+  const turn = (by: 'person' | 'app', name: string) =>
+    turns.inTurn(by, async () => {
+      await time.wait(SECOND)
+      done.push(name)
+    })
+  void turn('app', 'begun')
+  void turn('app', 'list')
+  void turn('person', 'copied')
+  await time.pass(5 * SECOND)
+  expect(done).toEqual(['begun', 'copied', 'list'])
+})

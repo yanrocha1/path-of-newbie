@@ -7,6 +7,8 @@ import { ENGLISH_WORDS } from '../../../../shared/poe2/game-language'
 import { textsIn } from '../i18n/texts'
 import { pretendStats } from '../playing/pretend-build.fixture-data'
 import { numbersPart } from '../playing/shown-panel'
+import { useCopiedItem } from '../copied-item/copied-item-store'
+import { PlayingNumbers } from '../playing/PlayingNumbers'
 import { usePoe2Preferences } from '../preferences/preferences-store'
 import { DialogProvider } from '../shell/dialog'
 import { shownGame } from '../../../../shared/poe2/leveling/match-game'
@@ -195,6 +197,34 @@ it('lets them say which bonuses are theirs before anything is kept', async () =>
   await press(t('matchLeave'))
   expect(matchGame.mock.calls.map(([{ picks }]) => picks)).toEqual([[], ['b'], ['b', 'd']])
   expect(screen.queryByLabelText(t('cold'))).toBeNull()
+})
+
+it.each([
+  ['off', { on: false, broken: false }],
+  ['not heard by Windows', { on: true, broken: true }]
+])('says how to turn the copy on where it says to copy each jewel: %s', (_what, copied) => {
+  const act = vi.fn()
+  const view = { numbers: [], socketsNote: 'Encaixes', calculating: false } as const
+  const panel = (more: object): React.JSX.Element => (
+    <PlayingNumbers view={{ ...view, ...more } as never} texts={textsIn('pt')} act={act} />
+  )
+  const gesture = (): boolean => screen.queryByText(t('liveJewelGesture')) !== null
+  useCopiedItem.setState({ state: { on: true, broken: false, card: null } })
+  show()
+  expect([gesture(), screen.queryByText(t('liveJewelGestureOff'))]).toEqual([true, null])
+  cleanup()
+  useCopiedItem.setState({ state: { ...copied, card: null } })
+  show()
+  expect(gesture()).toBe(false)
+  expect(screen.getByText(t('liveJewelGestureOff')).closest('button')).toBeTruthy()
+  cleanup()
+  render(panel({ copied: 'none' }))
+  expect(gesture()).toBe(true)
+  cleanup()
+  render(panel(copied.on ? { copied: 'none', jewels: { off: true } } : { copied: 'off' }))
+  expect(gesture()).toBe(false)
+  screen.getByText(t('liveJewelGestureOff')).closest('button')!.click()
+  expect(act).toHaveBeenCalledWith({ name: 'playing-open', place: 'copied-setting' })
 })
 
 it('has no mark once they are the same, and still lets them be told again', () => {

@@ -4,9 +4,13 @@ import { afterEach, expect, it, vi } from 'vitest'
 import { headOfItem, type CopiedItemCard } from '../../../../shared/poe2/copied-item'
 import { readJewels } from '../../../../shared/poe2/windows/playing-jewels'
 import { Over } from '../glance/OverView'
+import { WholeItem } from '../glance/WholeItem'
 import { textsIn } from '../i18n/texts'
 import { WearCopied, wornIn } from '../live/WearCopied'
+import { useOwnPieces } from '../live/own-pieces-store'
+import { usePoe2Preferences } from '../preferences/preferences-store'
 import { SocketNews } from '../tree/SocketBox'
+import { WearHere } from './WearHere'
 import { CopiedBrief } from './CopiedBrief'
 import { CopiedItem } from './CopiedItem'
 import { copiedCard } from './copied-item.fixture'
@@ -96,8 +100,69 @@ it('says that copying twice put it in the tree, with its Undo, or what is left t
   }
 })
 
+const AT = { x: 0, y: 0, width: 400, height: 600 }
+const whole = (card: CopiedItemCard, form: 'whole' | 'column'): React.JSX.Element => (
+  <WholeItem
+    whole={{ form, at: AT, card, lines: 'none', shortcut: 'F9' } as never}
+    texts={texts}
+    act={vi.fn()}
+  />
+)
+const RING =
+  'Item Class: Rings\r\nRarity: Rare\r\nDoom Loop\r\nRuby Ring\r\n--------\r\nItem Level: 9'
+
+it('says in each of the three answers of the copy that it was kept, and that it can be undone', () => {
+  const put = { is: 'kept', instead: [], already: false, character: 'a' } as const
+  const inTree = jewel({ kept: { ...put, slot: 'Jewel 7' } })
+  const renewed = jewel({ kept: { ...put, slot: 'Jewel 7', renewed: true } })
+  const swapped = jewel({ kept: { ...put, slot: 'Ring 1', instead: ['Old Loop'] } }, RING)
+  for (const [card, words] of [
+    [inTree, ['Posta na árvore']],
+    [renewed, ['Posta na árvore', 'Entrou no lugar da versão antiga dela.']],
+    [swapped, [`Guardado: ${texts.t('slotRing1')}`, 'Saiu: Old Loop']]
+  ] as const) {
+    for (const shown of [
+      <Over key="simple" card={card} texts={texts} />,
+      whole(card, 'column'),
+      whole(card, 'whole')
+    ]) {
+      render(shown)
+      for (const one of [...words, 'Dá para desfazer no app.']) {
+        expect(said()).toContain(one)
+      }
+      cleanup()
+    }
+  }
+  // Nothing changed, so nothing goes back.
+  const same = jewel({ kept: { ...put, slot: 'Jewel 7', already: true } })
+  for (const shown of [<Over key="simple" card={same} texts={texts} />, whole(same, 'column')]) {
+    render(shown)
+    expect(said()).toContain('Já estava ali.')
+    expect(said()).not.toContain('desfazer')
+    cleanup()
+  }
+})
+
+it('says on the card of any piece what its Undo could not put back', () => {
+  usePoe2Preferences.setState({ language: 'pt' })
+  const card = jewel({}, RING)
+  for (const [names, words] of [
+    [['Old Loop'], 'O lugar de Old Loop já tem outra peça, que ficou'],
+    [[], 'Esse lugar já tem outra peça, que ficou']
+  ] as const) {
+    useOwnPieces.setState({ notBack: { card: card.id, names } })
+    render(<WearHere card={card} />)
+    expect(said()).toContain(words)
+    cleanup()
+  }
+  useOwnPieces.setState({ notBack: { card: 'another', names: [] } })
+  render(<WearHere card={card} />)
+  expect(said()).not.toContain('outra peça')
+})
+
 it.each([
   ['full-sockets', [1, 2], 'Seus encaixes estão cheios. Qual sai para entrar New?', [1, 2]],
+  ['same-name', [2, 3], 'Já há uma New na árvore. Troque a que está lá', [2]],
   ['limit', [2], 'O jogo não deixa usar mais uma New. Qual sai?', [2]],
   ['which-socket', [3], texts.t('jewelChoose', { name: 'New' }), []]
 ] as const)('asks on the tree which one comes out, by its name: %s', (why, among, words, outs) => {

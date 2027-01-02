@@ -24,6 +24,8 @@ export const SOCKET_NEWS = [
   'elsewhere',
   'who',
   'no-socket',
+  /** What its Undo would put back has another piece in its place. */
+  'taken',
   'failed'
 ] as const
 export type SocketNews = (typeof SOCKET_NEWS)[number]

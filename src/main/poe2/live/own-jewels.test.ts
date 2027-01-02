@@ -126,6 +126,25 @@ it('puts each jewel copied twice in the next empty socket, and the same one only
   expect(await open().pieces.wearInSocket(AROUND, [], true)).toBeNull()
 })
 
+it('takes the place of the same jewel as it was before a change, and counts once', async () => {
+  const { pieces } = open()
+  const all = [ONE, TWO, THREE]
+  await pieces.wear([{ slot: TWO, text: HERALD }])
+  const corrupted = `${HERALD}\r\n--------\r\nCorrupted`
+  expect(await pieces.wearInSocket(corrupted, all, true)).toEqual({
+    slot: TWO,
+    already: false,
+    instead: [],
+    renewed: true
+  })
+  expect((await pieces.state()).jewels).toEqual([{ slot: TWO, text: corrupted }])
+  await pieces.undo({ slot: TWO, text: corrupted })
+  expect((await open().pieces.state()).jewels).toEqual([{ slot: TWO, text: HERALD }])
+  // Said by hand to be in another socket, it is not in both.
+  await pieces.wear([{ slot: ONE, text: corrupted }])
+  expect((await pieces.state()).jewels).toEqual([{ slot: ONE, text: corrupted }])
+})
+
 it('undoes a jewel put in by copying with all that was there, also after a restart', async () => {
   const { pieces } = open()
   await pieces.wear([{ slot: ONE, text: SHIELD }])
@@ -167,6 +186,51 @@ it('takes back only the jewel its Undo is of, whatever changed since', async () 
   await pieces.takeOff([TWO])
   await pieces.undo({ slot: TWO, text: null })
   expect((await pieces.state()).jewels[1]?.text).toBe(HERALD)
+})
+
+it('puts back all that one change moved, also with another change after it', async () => {
+  const { pieces } = open()
+  await pieces.wear([
+    { slot: ONE, text: HERALD },
+    { slot: TWO, text: SHIELD }
+  ])
+  // It leaves its own socket, and the one that was there comes out.
+  await pieces.wear([{ slot: TWO, text: HERALD }])
+  await pieces.wear([HELMET as never])
+  expect(await pieces.undo({ slot: TWO, text: HERALD })).toBeNull()
+  const both = [
+    { slot: ONE, text: HERALD },
+    { slot: TWO, text: SHIELD }
+  ]
+  const { jewels, worn } = await open().pieces.state()
+  expect([jewels, worn.length]).toEqual([both, 1])
+  // A staff took the shield out of the other hand.
+  const shield = { slot: 'Weapon 2', text: HELMET.text.replace('Helmets', 'Shields') } as never
+  const staff = { slot: 'Weapon 1', text: HELMET.text.replace('Helmets', 'Quarterstaves') } as never
+  await pieces.wear([shield])
+  await pieces.wear([staff])
+  await pieces.takeOff([ONE])
+  expect(await pieces.undo(staff)).toBeNull()
+  expect((await pieces.texts()).map(({ slot }) => slot)).toEqual(['Weapon 2', 'Helmet', TWO])
+})
+
+it('takes out nothing that came later, and says what has no place to go back to', async () => {
+  const { pieces } = open()
+  await pieces.wear([{ slot: ONE, text: HERALD }])
+  await pieces.wear([{ slot: TWO, text: HERALD }])
+  await pieces.wear([{ slot: ONE, text: SHIELD }])
+  // Its old socket has another one now: it stays where it is, for it would be in none.
+  expect(await pieces.undo({ slot: TWO, text: HERALD })).toEqual(['Doom Star'])
+  const kept = [
+    { slot: ONE, text: SHIELD },
+    { slot: TWO, text: HERALD }
+  ]
+  expect((await pieces.state()).jewels).toEqual(kept)
+  // What it put there is gone, and nothing was there before it.
+  await pieces.wear([{ slot: THREE, text: AROUND }])
+  await pieces.wear([{ slot: THREE, text: SMALL_SHIELD }])
+  expect(await pieces.undo({ slot: THREE, text: AROUND })).toEqual([])
+  expect((await pieces.state()).jewels).toEqual([...kept, { slot: THREE, text: SMALL_SHIELD }])
 })
 
 const toolOf = (now: Open, isAtOnce: boolean) => {

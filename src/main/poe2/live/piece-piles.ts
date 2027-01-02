@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto'
 import { headOfItem, isItemText, isUnidentified, sameItem } from '../../../shared/poe2/copied-item'
+import { sameOne, sameRare } from '../../../shared/poe2/copied-item/same-one'
 import {
   canHoldTogether,
   isJewelSlot,
@@ -151,15 +152,16 @@ export function isWornPiece(raw: unknown): raw is WornPiece {
     : placesFor(kind).some((place) => place === slot)
 }
 
-const HANDS: readonly (readonly [OwnSlot, OwnSlot])[] = [
+export const HANDS: readonly (readonly [OwnSlot, OwnSlot])[] = [
   ['Weapon 1', 'Weapon 2'],
   ['Weapon 1 Swap', 'Weapon 2 Swap']
 ]
 
+/** Where that jewel is, also as it was before a change. */
 export const jewelsLike = (texts: Texts, text: string): readonly JewelSlot[] =>
   placesIn(texts)
     .filter(isJewelSlot)
-    .filter((slot) => sameItem(texts[slot]!, text))
+    .filter((slot) => sameOne(texts[slot]!, text) || sameRare(texts[slot]!, text))
 
 /** A weapon for both hands takes the shield out of the other one, as in the game, and the shield it.
  *  A jewel said to be in one socket is no longer in the one it was in. */

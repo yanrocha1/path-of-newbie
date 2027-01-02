@@ -26,6 +26,8 @@ export const useOwnPieces = create<{
   worn: { readonly card: string; readonly slot: OwnPlace } | null
   /** What that left in its place, which is all its Undo takes back. */
   last: LastPut | null
+  /** What an Undo could not put back, and the card it was pressed on. */
+  notBack: { readonly card: string | null; readonly names: readonly string[] } | null
   /** What the person said they wear while the app does not know which character they play: it is kept
    *  once they say, or the game does. */
   waiting: { readonly card: string; readonly done: (isKept: boolean) => void } | null
@@ -38,6 +40,7 @@ export const useOwnPieces = create<{
   change: 0,
   worn: null,
   last: null,
+  notBack: null,
   waiting: null,
   later: null,
   seenChange: null
@@ -118,16 +121,25 @@ export async function undoWear(): Promise<boolean> {
   }
 }
 
+/** Long enough to be read. */
+const NOT_BACK_MS = 12_000
+let unsaid: ReturnType<typeof setTimeout> | undefined
+
 /** Only what was just put on or taken out, whatever changed since. Pressed twice, it takes back once. */
 export async function undoLast(): Promise<boolean> {
-  const { last } = useOwnPieces.getState()
+  const { last, worn } = useOwnPieces.getState()
   if (!last) {
     return false
   }
   useOwnPieces.setState({ last: null })
   try {
-    await window.api.poe2Live.undoWear(shownNow(), last)
-    useOwnPieces.setState({ worn: null })
+    const { notBack: names } = await window.api.poe2Live.undoWear(shownNow(), last)
+    useOwnPieces.setState({
+      worn: null,
+      notBack: names ? { card: worn?.card ?? null, names } : null
+    })
+    clearTimeout(unsaid)
+    unsaid = setTimeout(() => useOwnPieces.setState({ notBack: null }), NOT_BACK_MS)
     return true
   } catch (error) {
     console.error('[poe2] the piece was not taken back', error)

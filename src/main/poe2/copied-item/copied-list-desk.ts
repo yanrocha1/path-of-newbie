@@ -5,11 +5,13 @@ import {
   orderCopies,
   sameItem,
   type CopiedItemCard,
+  type CopyToOrder,
   type CopiedListState,
   type CopiedWhose
 } from '../../../shared/poe2/copied-item'
 import type { JudgedCopy } from './copied-result'
 import { judgedWhole } from './judged-whole'
+import { notedOf } from './noted-copy'
 import { resultOfCopy, type FoundOfCopy } from './result-of-copy'
 
 export const MOST_COPIES = 60
@@ -29,7 +31,7 @@ export type Standing = {
 }
 export type StandingNow = Standing & { readonly why: CopiedWhose | null }
 
-type Copy = Pick<CopiedItemCard, 'id' | 'head' | 'text' | 'missed' | 'price' | 'worth'> & {
+type Copy = Omit<CopyToOrder, 'found'> & {
   readonly owner: string | null
   /** Theirs when it was copied: what the game wrote of not being able to use it is of that level. */
   readonly level: number | null
@@ -73,13 +75,10 @@ export function createCopiedList(outside: {
     }
     const items = orderCopies(
       mine().map((copy) => {
-        const { id, head, text, missed, price, worth } = copy
-        const known = price?.is === 'price' || worth ? { price, worth } : outside.valueOf(text)
+        const { owner: _owner, level: _level, found: _found, price, worth, ...item } = copy
+        const known = price?.is === 'price' || worth ? { price, worth } : outside.valueOf(item.text)
         return {
-          id,
-          head,
-          text,
-          missed,
+          ...item,
           ...(known?.price?.is === 'price' && { price: known.price }),
           ...(known?.worth?.is === 'range' && { worth: known.worth }),
           found: foundOf(copy)
@@ -255,13 +254,12 @@ export function createCopiedList(outside: {
       }
       lookAgain()
     },
-    /** What the card knows of its value. */
+    /** What the card knows of its value and of its lines. */
     noted(card: CopiedItemCard | null): void {
       const copy = card && copies.find(({ id }) => id === card.id)
-      const worth = card?.worth?.is === 'range' ? card.worth : copy?.worth
-      const price = card?.price ?? copy?.price
-      if (copy && (worth !== copy.worth || price !== copy.price)) {
-        change(copy.id, (one) => ({ ...one, worth, price }))
+      const known = copy && notedOf(copy, card)
+      if (known) {
+        change(copy.id, (one) => ({ ...one, ...known }))
         outside.changed()
       }
       run()

@@ -1,6 +1,7 @@
 import { create } from 'zustand'
 import { isUnidentified, jewelItem, type CopiedItemCard } from '../../../../shared/poe2/copied-item'
-import { jewelSlot, socketOf, type OwnPieces } from '../../../../shared/poe2/live'
+import { sameOne } from '../../../../shared/poe2/copied-item/same-one'
+import { jewelSlot, socketOf, type JewelSlot, type OwnPieces } from '../../../../shared/poe2/live'
 import {
   JEWEL_ASKS,
   mayHaveMore,
@@ -20,7 +21,7 @@ import { useCopiedItem } from '../copied-item/copied-item-store'
 import { openTab } from '../shell/shell-place'
 import { treeOf } from '../tree/use-tree-data'
 import { useLive } from './live-store'
-import { takeJewelOut, useOwnPieces, wearCopied } from './own-pieces-store'
+import { takeJewelOut, undoLast, useOwnPieces, wearCopied } from './own-pieces-store'
 
 /** It ends alone: a jewel copied much later is of another matter. */
 const WAIT_MS = 5 * 60_000
@@ -31,9 +32,14 @@ const TWICE_MS = 2_500
 
 type Jewel = { readonly id: string; readonly text: string; readonly name: string }
 
+type Choosing = Jewel & {
+  readonly asks: NonNullable<PlayingJewels['asks']>
+  /** Where it goes as the sockets are now. Those filled since it was asked are never among them. */
+  readonly again: () => Extract<JewelPlace, { is: 'ask' }> | null
+}
 type State = {
   readonly open: { readonly socket: number; readonly waits: 'empty' | 'swap' | null } | null
-  readonly choosing: (Jewel & { readonly asks: PlayingJewels['asks'] & object }) | null
+  readonly choosing: Choosing | null
   readonly recent: Jewel | null
   readonly news: { readonly is: SocketNews; readonly name: string; readonly of: string } | null
 }
@@ -75,7 +81,7 @@ const socketsNow = async (): Promise<readonly number[]> =>
 const textIn = (socket: number): string | undefined =>
   useOwnPieces.getState().pieces.jewels.find(({ slot }) => slot === jewelSlot(socket))?.text
 
-export const sameText = (one: string | undefined, other: string): boolean =>
+const sameText = (one: string | undefined, other: string): boolean =>
   one?.trim().replaceAll('\r\n', '\n') === other.trim().replaceAll('\r\n', '\n')
 
 const jewelOf = ({ id, text, head }: CopiedItemCard): Jewel => {
@@ -140,7 +146,7 @@ async function onCopied(card: CopiedItemCard): Promise<void> {
   const { jewels } = useOwnPieces.getState().pieces
   const sockets = await socketsNow()
   const isIn = jewels.some(
-    ({ slot, text }) => sockets.includes(socketOf(slot)!) && sameText(text, card.text)
+    ({ slot, text }) => sockets.includes(socketOf(slot)!) && sameOne(text, card.text)
   )
   if (isIn) {
     const isOneMore = mayHaveMore(card.text) && !isAgain
@@ -193,6 +199,10 @@ useOwnPieces.subscribe(({ pieces }, { pieces: before }) => {
     closeSocket()
     useJewels.setState({ news: null })
   }
+  const { choosing } = useJewels.getState()
+  if (choosing && JSON.stringify(pieces.jewels) !== JSON.stringify(before.jewels)) {
+    askAgain(choosing)
+  }
   // Its Undo takes back the last change, which is now another one.
   const { news } = useJewels.getState()
   if (news && (news.is === 'placed' || news.is === 'out') && wornKey(pieces) !== wornKey(before)) {
@@ -212,11 +222,53 @@ function showSockets(): void {
   openTab(isTheirs ? 'playing' : 'tree')
 }
 
-function ask(jewel: Jewel, { why, among }: Extract<JewelPlace, { is: 'ask' }>): void {
-  const asks = { why, among: among.map((slot) => socketOf(slot)!) }
-  useJewels.setState({ open: null, choosing: { ...jewel, asks }, news: null })
+const asksOf = ({ why, among }: Extract<JewelPlace, { is: 'ask' }>): Choosing['asks'] => ({
+  why,
+  among: among.map((slot) => socketOf(slot)!)
+})
+
+/** Another jewel went in or out while the person chooses: what they were asked is answered, or is now
+ *  another question. */
+function askAgain(choosing: Choosing): void {
+  const place = choosing.again()
+  useJewels.setState({ choosing: place && { ...choosing, asks: asksOf(place) } })
+  if (!place) {
+    clearTimeout(timers.wait)
+  }
+}
+
+function ask(
+  jewel: Jewel,
+  place: Extract<JewelPlace, { is: 'ask' }>,
+  placeNow: () => JewelPlace
+): void {
+  const jewels = (): OwnPieces['jewels'] => useOwnPieces.getState().pieces.jewels
+  const had = jewels()
+  const again = (): ReturnType<Choosing['again']> => {
+    const isNew = (slot: JewelSlot): boolean =>
+      jewels().some((one) => one.slot === slot && !had.some((was) => was.text === one.text))
+    const now = placeNow()
+    // A socket left empty asks too: only their click puts it in, for they were about to choose.
+    const next =
+      now.is === 'put' ? ({ is: 'ask', why: 'which-socket', among: [now.slot] } as const) : now
+    const among = next.is === 'ask' ? next.among.filter((slot) => !isNew(slot)) : []
+    return next.is === 'ask' && among.length > 0 ? { ...next, among } : null
+  }
+  const choosing = { ...jewel, asks: asksOf(place), again }
+  useJewels.setState({ open: null, choosing, news: null })
   after('wait', WAIT_MS, closeSocket)
   showSockets()
+}
+
+/** What the person just put in or took out goes back, or it says what could not. */
+export async function undoJewel(): Promise<void> {
+  const of = useJewels.getState().news?.of ?? ''
+  useJewels.setState({ news: null })
+  await undoLast()
+  const { notBack } = useOwnPieces.getState()
+  if (notBack) {
+    tell('taken', { id: of, name: notBack.names.join(', ') })
+  }
 }
 
 /** "I use this jewel": straight to an empty socket, unless only the person can say which. */
@@ -227,14 +279,16 @@ export async function placeJewel(card: CopiedItemCard): Promise<void> {
     tell('unidentified', jewel)
     return
   }
-  const place = placeOfJewel({
-    text: card.text,
-    isAllRead: card.missed.length === 0,
-    sockets: sockets.map(jewelSlot),
-    textIn: (slot) => textIn(socketOf(slot)!),
-    // Of what may repeat, the button says it is one more.
-    isOneMore: card.kept === undefined
-  })
+  const placeNow = (): JewelPlace =>
+    placeOfJewel({
+      text: card.text,
+      isAllRead: card.missed.length === 0 && !card.hasOddLines,
+      sockets: sockets.map(jewelSlot),
+      textIn: (slot) => textIn(socketOf(slot)!),
+      // Of what may repeat, the button says it is one more.
+      isOneMore: card.kept === undefined
+    })
+  const place = placeNow()
   switch (place.is) {
     case 'no-socket':
       return tell('no-socket', jewel)
@@ -242,9 +296,10 @@ export async function placeJewel(card: CopiedItemCard): Promise<void> {
       // Another socket would take it out of its own.
       return tell('elsewhere', jewel)
     case 'put':
+    case 'renew':
       return put(jewel, socketOf(place.slot)!, null)
     case 'ask':
-      return ask(jewel, place)
+      return ask(jewel, place, placeNow)
   }
 }
 

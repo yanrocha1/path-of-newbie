@@ -28,8 +28,8 @@ export function WearCopied(props: {
   onWear: (slot: OwnSlot) => void
   /** It is a jewel: its socket is chosen on the tree. Without it the window offers no such way. */
   onJewel?: () => void
-  /** What came of that, said here. */
-  jewelNote?: React.ReactNode
+  /** What came of that, or of its Undo, said here. */
+  note?: React.ReactNode
   onUndo?: () => void
   /** It is in this other place. Without it the window offers no such way. */
   onRight?: (slot: OwnSlot) => void
@@ -108,10 +108,10 @@ export function WearCopied(props: {
       </span>
     )
   }
-  if (props.jewelNote) {
+  if (props.note) {
     return (
       <span className="copied-wear" role="status">
-        {props.jewelNote}
+        {props.note}
       </span>
     )
   }

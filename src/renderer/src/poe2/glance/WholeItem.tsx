@@ -5,7 +5,7 @@ import type { WholeView as Whole } from '../../../../shared/poe2/windows/whole'
 import { rowsOf, type Row } from '../copied-item/by-lines'
 import { Drawing } from '../copied-item/CopiedDrawing'
 import { isLongName } from '../copied-item/CopiedItem'
-import { sayGesture } from '../copied-item/kept-words'
+import { sayCard, sayGesture, sayWayBack } from '../copied-item/kept-words'
 import { SearchByLines } from '../copied-item/SearchByLines'
 import type { Poe2Texts } from '../i18n/texts'
 import { ValueLines } from '../prices/ValueLines'
@@ -130,6 +130,8 @@ export function WholeItem(props: { whole: Whole; texts: Poe2Texts; act: Act }): 
   const { x, push, header } = usePush(whole, act)
   const { name, base } = card ? (card.head.said ?? card.head) : { name: null, base: null }
   const gesture = card && (card.kept || card.head.kind === 'jewel') ? sayGesture(card, texts) : null
+  // The simple card has no place while the search is there, and it is what says it.
+  const put = card?.kept?.is === 'kept' ? sayCard(card, texts) : null
   return (
     <section
       className="copied-item whole-item"
@@ -148,6 +150,11 @@ export function WholeItem(props: { whole: Whole; texts: Poe2Texts; act: Act }): 
           <b>{card ? (name ?? t('copiedUnnamed')) : t('wholeTitle')}</b>
           {base ? <small>{base}</small> : null}
           {gesture ? <small>{gesture.text}</small> : null}
+          {put ? (
+            <small role="status">
+              {[`${put.answer}.`, put.text, sayWayBack(card!, texts)].filter(Boolean).join(' ')}
+            </small>
+          ) : null}
         </span>
         {form === 'column' ? (
           <IconButton

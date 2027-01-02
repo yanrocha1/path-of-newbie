@@ -1,6 +1,11 @@
 // The whole search over the game, where main would put it. The item, the ads and the game behind are
 // invented: the outlines are ours and only mark where the bag and the stash are.
-import type { AdjustedFound, CopiedItemCard, ForSale } from '../../../../shared/poe2/copied-item'
+import {
+  headOfItem,
+  type AdjustedFound,
+  type CopiedItemCard,
+  type ForSale
+} from '../../../../shared/poe2/copied-item'
 import { asChosen, type AdjustLine } from '../../../../shared/poe2/trade'
 import {
   placeColumn,
@@ -188,6 +193,20 @@ export const columnRefused = scene({ ...STOPPED }, column)
 export const columnFailed = scene(FAILED, column)
 export const columnFailedMine = scene({ forSale: FOUND, adjusted: { now: unanswered() } }, column)
 export const columnOff = scene(UNASKED, { ...column, is: { unsought: 'off' } })
+
+/** Copied twice: the simple card, which says it was kept, has no place while this is open. */
+const JEWEL = 'Item Class: Jewels\nRarity: Rare\nDoom Star\nEmerald\n--------\nItem Level: 80'
+const put = { is: 'kept', slot: 'Jewel 1', instead: [], already: false, character: null } as const
+const KEPT = { text: JEWEL, head: headOfItem(JEWEL), forSale: FOUND, kept: put } as const
+const SWAPPED = {
+  forSale: FOUND,
+  kept: { ...put, slot: 'Ring 1', instead: ['Invented Old Loop'] }
+} as const
+export const keptJewel = scene(KEPT)
+export const keptPiece = scene(SWAPPED, { language: 'en' })
+export const columnKeptJewel = scene(KEPT, column)
+export const columnKeptAgain = scene({ ...KEPT, kept: { ...put, renewed: true } }, column)
+export const columnKeptPiece = scene(SWAPPED, { ...column, language: 'en' })
 
 /** A weapon with runes and more: as many lines as an item gets. */
 const MORE = [

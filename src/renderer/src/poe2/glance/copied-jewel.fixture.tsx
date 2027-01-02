@@ -26,6 +26,11 @@ const put = { is: 'kept', slot: 'Jewel 1', instead: [], already: false, characte
 export const copiedOnce = overTheGame(jewel('jewel-once'), 'dark')
 export const copiedOnceEnglish = overTheGame(jewel('jewel-once-en'), 'dark', 'en')
 export const copiedTwice = overTheGame(jewel('jewel-twice', put), 'dark')
+export const renewed = overTheGame(jewel('jewel-again', { ...put, renewed: true }), 'dark')
+export const sameName = overTheGame(
+  jewel('jewel-name', { is: 'not-kept', why: 'same-name' }),
+  'dark'
+)
 export const full = overTheGame(
   jewel('jewel-full', { is: 'not-kept', why: 'full-sockets' }),
   'dark'

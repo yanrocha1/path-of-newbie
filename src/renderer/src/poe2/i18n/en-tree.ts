@@ -50,6 +50,8 @@ export const enTree: typeof ptTree = {
   jewelChoose: 'Which socket is {name} in?',
   jewelChooseFull: 'Your sockets are full. Which one comes out for {name}?',
   jewelChooseLimit: 'The game allows no more {name}. Which one comes out?',
+  jewelChooseSame:
+    'There is already a {name} on the tree. Swap the one there or click an empty socket.',
   jewelOutFor: 'Take out {name}',
   jewelPickOnTree: 'Click it on the tree.',
   jewelPlaced: '{name} is in its socket',
@@ -58,6 +60,8 @@ export const enTree: typeof ptTree = {
   jewelElsewhere: '{name} is already in another socket',
   jewelWho: 'First say which character you are playing',
   jewelNoSocket: 'You have not taken a jewel socket yet',
+  jewelTaken: 'The place of {name} has another piece now, and it stayed',
+  jewelTakenHere: 'That place has another piece now, and it stayed',
   jewelFailed: 'The jewel was not kept. Copy it again',
   pointClickedOne: '1 point marked',
   pointClicked: '{n} points marked',

@@ -136,6 +136,7 @@ export const enLive: Record<keyof typeof ptLive, string> = {
   liveEmptySocket: '1 socket with no jewel in the app',
   liveEmptySockets: '{n} sockets with no jewel in the app',
   liveJewelGesture: 'Ctrl+C twice on each jewel.',
+  liveJewelGestureOff: 'To put the jewels in, turn Ctrl+C on',
   matchGame: 'Match the game',
   matchWhere:
     'Open the character panel in the game, C key, and change here only what is different. For the resistances, use the number in parentheses.',

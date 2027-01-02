@@ -41,15 +41,8 @@ import {
   type Texts
 } from './piece-piles'
 import { wornAndDisplaced } from './displaced-weapons'
-import {
-  passed,
-  putInSocket,
-  putOn,
-  putRight,
-  putWhereFits,
-  undone,
-  type WornWhere
-} from './worn-places'
+import { undone, type NotBack } from './take-back'
+import { passed, putInSocket, putOn, putRight, putWhereFits, type WornWhere } from './worn-places'
 
 const FILE = 'poe2-own-pieces.json'
 
@@ -241,14 +234,22 @@ export function ownPieces(
     /** They wear nothing there. A piece the app knows there stays. */
     sayBare: (slots: readonly OwnSlot[]): Promise<void> =>
       changeMine((from) => ({ ...from, bare: [...(from.bare ?? []), ...slots] })),
-    /** `of`: only the change that left this there, and never another one that came after it. */
-    async undo(of: LastPut | null = null): Promise<void> {
+    /** `of`: only the change that left this there, and never another one that came after it. Null when
+     *  all of it went back. */
+    async undo(of: LastPut | null = null): Promise<NotBack | null> {
       const id = mine()
       const all = forgotten
+      let notBack: NotBack | null = null
       if (id === NOBODY && all && !of) {
-        return change(() => all.piles)
+        await change(() => all.piles)
+      } else if (id !== null) {
+        await change((piles) => {
+          const done = undone(piles, id, of)
+          notBack = done.notBack
+          return done.piles
+        })
       }
-      return id === null ? undefined : change((piles) => undone(piles, id, of))
+      return notBack
     },
     /** The person said whose the ones with nobody are. What that character already has stays. */
     give: ({ from, to }: PiecesGiven): Promise<void> =>

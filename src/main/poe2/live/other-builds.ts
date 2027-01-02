@@ -3,11 +3,11 @@ import { selectionAtLevel } from '../../../shared/poe2/build/phases'
 import {
   headOfItem,
   levelAsked,
-  sameItem,
   type CopiedHead,
   type CopiedOther,
   type CopiedServes
 } from '../../../shared/poe2/copied-item'
+import { sameOne } from '../../../shared/poe2/copied-item/same-one'
 import { leftAt } from '../../../shared/poe2/leveling/person-rewards'
 import {
   characterOfBuild,
@@ -182,7 +182,7 @@ export function otherBuilds(of: {
     if (
       (!holdsIt && holdsKind(kind, saved.build) === false) ||
       lacksAttribute(text, saved) ||
-      own.pieces.some((piece) => sameItem(piece.text, text))
+      own.pieces.some((piece) => sameOne(piece.text, text))
     ) {
       return 'no'
     }

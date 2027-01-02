@@ -1,4 +1,5 @@
-import { headOfItem, sameItem } from '../../../shared/poe2/copied-item'
+import { headOfItem } from '../../../shared/poe2/copied-item'
+import { sameOne } from '../../../shared/poe2/copied-item/same-one'
 import { officialBase, officialUnique } from '../../../shared/poe2/build/game-names'
 import {
   jewelSlot,
@@ -53,7 +54,7 @@ const placeOfSame = (
 ): JewelSlot | undefined =>
   mayHaveMore(text)
     ? undefined
-    : jewelsOf(texts).find((one) => sockets.includes(one.slot) && sameItem(one.text, text))?.slot
+    : jewelsOf(texts).find((one) => sockets.includes(one.slot) && sameOne(one.text, text))?.slot
 
 const no = (text: string): FileAnswer => ({ text: `Nothing was changed: ${text}`, ok: false })
 

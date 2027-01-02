@@ -14,6 +14,7 @@ import { readCopiedPiece, type CopiedPiece } from '../engine/build-copied-piece'
 import type { DressedBuild } from '../engine/pob-engine-loan'
 import type { PobEngineService } from '../engine/pob-engine-service'
 import { phaseSelectionKey } from '../engine/pob-engine-summary-sync'
+import { placeOfJewel } from '../../../shared/poe2/live/jewel-place'
 import type { PersonRewards } from '../../../shared/poe2/leveling/person-rewards'
 import { dressedAs } from './dress-engine'
 import type { SaidAttributes } from './own-attributes'
@@ -71,12 +72,29 @@ type Measure = (
 ) => Promise<OwnCopied | null>
 
 /** With a jewel of theirs known, the other sockets are too. While one is empty nothing has to come out,
- *  so the full ones are only compared once none is. */
-function jewelPlaces({ points, pieces }: OwnForCopied): readonly OwnPlace[] {
+ *  so the full ones are only compared once none is, or with the one this takes the place of: itself
+ *  before a change, or one more than the game allows. */
+function jewelPlaces({ points, pieces }: OwnForCopied, text: string): readonly OwnPlace[] {
   const sockets = points ? socketsOf({ taken: points.taken, points: points.all }) : []
   const jewels = jewelsOf(pieces).filter(({ slot }) => sockets.includes(slot))
   const empty = sockets.filter((socket) => !jewels.some(({ slot }) => slot === socket))
-  return jewels.length === 0 ? [] : empty.length > 0 ? empty : sockets
+  if (jewels.length === 0) {
+    return []
+  }
+  const place = placeOfJewel({
+    text,
+    isAllRead: true,
+    sockets,
+    textIn: (socket) => jewels.find(({ slot }) => slot === socket)?.text
+  })
+  if (place.is === 'renew') {
+    return [place.slot]
+  }
+  return place.is === 'ask' && place.why === 'limit'
+    ? place.among
+    : empty.length > 0
+      ? empty
+      : sockets
 }
 
 /** Measures a copied item against the pieces the person said they wear, and against nothing else. Null
@@ -143,7 +161,7 @@ const onTheirPieces =
   ): Promise<OwnCopied | null> => {
     const { kind } = headOfItem(text)
     const places: readonly OwnPlace[] =
-      kind !== 'jewel' ? placesFor(kind) : has ? jewelPlaces(has) : []
+      kind !== 'jewel' ? placesFor(kind) : has ? jewelPlaces(has, text) : []
     const isKnown = isOfJewel(places) || has?.pieces.some(({ slot }) => places.includes(slot))
     if (!has || !isKnown) {
       return null

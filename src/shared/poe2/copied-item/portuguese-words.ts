@@ -22,6 +22,9 @@ export const LABELS_BACK: Readonly<Record<string, string>> = {
   'Espaços de Patuás': 'Charm Slots',
   'Tamanho da Pilha': 'Stack Size',
   Nota: 'Note',
+  // Of a jewel: not seen in the game yet, and a guess by its other texts.
+  'Limitado a': 'Limited to',
+  Raio: 'Radius',
   // Of a waystone, as the official site in Portuguese writes them.
   'Nível dos Monstros': 'Monster Level',
   'Renascimentos Disponíveis': 'Revives Available',

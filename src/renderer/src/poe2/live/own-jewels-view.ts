@@ -1,19 +1,20 @@
 import { useMemo } from 'react'
 import type { Poe2BuildItem } from '../../../../shared/poe2/build'
 import { jewelItem } from '../../../../shared/poe2/copied-item'
+import { sameOne } from '../../../../shared/poe2/copied-item/same-one'
 import { socketOf } from '../../../../shared/poe2/live'
 import { mayHaveMore } from '../../../../shared/poe2/live/jewel-place'
 import { TREE_NOW } from '../../../../shared/poe2/live/way-ahead'
 import type { PlayingAct } from '../../../../shared/poe2/windows/playing-acts'
 import type { PlayingJewels } from '../../../../shared/poe2/windows/playing-jewels'
-import { useCopiedItem } from '../copied-item/copied-item-store'
+import { useCopyOff } from '../copied-item/copied-item-store'
 import { itemName } from '../game-tip/item-tip'
 import { useGameWords } from '../game-tip/use-game-words'
 import { useTipWriter } from '../game-tip/use-tip-view'
 import { useTreeData } from '../tree/use-tree-data'
 import { useLive } from './live-store'
-import { actOnSocket, closeSocket, sameText, socketsAmong, useJewels } from './own-jewels'
-import { undoLast, useOwnPieces } from './own-pieces-store'
+import { actOnSocket, closeSocket, socketsAmong, undoJewel, useJewels } from './own-jewels'
+import { useOwnPieces } from './own-pieces-store'
 
 export type SocketedJewel = {
   readonly socket: number
@@ -58,7 +59,7 @@ export function useJewelWords(card: string): Pick<PlayingJewels, 'choosing' | 'a
 export function useJewelsView(): PlayingJewels {
   const { sockets, mine } = useSocketed()
   const { open: asked, choosing, recent, news } = useJewels()
-  const isOff = useCopiedItem(({ state }) => state?.on !== true || state.broken === true)
+  const isOff = useCopyOff()
   const words = useGameWords()
   const write = useTipWriter()
   const held = useMemo(
@@ -75,7 +76,7 @@ export function useJewelsView(): PlayingJewels {
     const isOpen = asked !== null && sockets.includes(asked.socket)
     const isRecentFree =
       recent !== null &&
-      (mayHaveMore(recent.text) || !mine.some(({ text }) => sameText(text, recent.text)))
+      (mayHaveMore(recent.text) || !mine.some(({ text }) => sameOne(text, recent.text)))
     return {
       sockets,
       mine: held,
@@ -106,8 +107,7 @@ export function actOnJewels(act: PlayingAct): boolean {
       closeSocket()
       return true
     case 'playing-unwear':
-      useJewels.setState({ news: null })
-      void undoLast()
+      void undoJewel()
       return true
     default:
       return false

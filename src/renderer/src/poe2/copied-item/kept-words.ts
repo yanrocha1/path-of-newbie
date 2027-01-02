@@ -17,6 +17,7 @@ const NOT_KEPT = {
   'which-socket': 'keptWhichSocket',
   'full-sockets': 'keptFullSockets',
   limit: 'keptJewelLimit',
+  'same-name': 'keptSameName',
   'no-socket': 'keptNoSocket',
   unidentified: 'keptUnidentified',
   failed: 'keptFailed'
@@ -43,13 +44,23 @@ export function sayCard(card: CopiedItemCard, texts: Poe2Texts): CopiedSaid | nu
       ? t(isJewel ? 'keptInTreeOf' : 'keptInOf', { who: `${artName(of.className)}${level}`, place })
       : t(isJewel ? 'keptInTree' : 'keptIn', { place }),
     text: [
-      kept.already ? t('keptAlready') : out ? t('keptInstead', { name: out }) : '',
+      kept.already
+        ? t('keptAlready')
+        : kept.renewed
+          ? t('keptRenewed')
+          : out
+            ? t('keptInstead', { name: out })
+            : '',
       more ? sayMoreLines(more, texts) : ''
     ]
       .filter(Boolean)
       .join(' ')
   }
 }
+
+/** Over the game nothing that was kept can be taken back: where that is done. */
+export const sayWayBack = ({ kept }: CopiedItemCard, { t }: Poe2Texts): string | null =>
+  kept?.is === 'kept' && !kept.already ? t('keptUndo') : null
 
 /** Copying it twice kept nothing, or could have. `canPress`: the button that keeps it is right there. */
 export function sayGesture(

@@ -164,6 +164,52 @@ it('asks the socket of a jewel that depends on it, and only among those that ans
   expect(inSockets()).toEqual({ 'Jewel 1': 'Old', 'Jewel 3': 'Around' })
 })
 
+it('puts a jewel that changed where it was, and asks of one with a line nobody knows', async () => {
+  const jewels = [{ slot: jewelSlot(2), text: jewel('Old') }]
+  useOwnPieces.setState({ pieces: { ...useOwnPieces.getState().pieces, jewels } })
+  await placeJewel(card('a', `${jewel('Old')}\r\nCorrupted`))
+  expect(inSockets()).toEqual({ 'Jewel 2': 'Old' })
+  expect(useOwnPieces.getState().pieces.jewels[0]?.text).toContain('Corrupted')
+  const odd = { ...(card('b', jewel('Odd')) as CopiedItemCard), hasOddLines: true } as const
+  await placeJewel(odd)
+  expect(useJewels.getState().choosing?.asks).toEqual({ why: 'which-socket', among: [1, 3] })
+})
+
+it('asks again when another jewel goes in meanwhile, and never offers to put it over that one', async () => {
+  const put = (id: number, name: string): unknown =>
+    window.api.poe2Live.wear([{ slot: jewelSlot(id), text: jewel(name) }], 'ana')
+  await placeJewel(card('a', jewel('Around', 'Radius: Large')))
+  expect(useJewels.getState().choosing?.asks.among).toEqual([1, 2, 3])
+  // Another one, copied twice.
+  await put(1, 'Second')
+  expect(useJewels.getState().choosing?.asks.among).toEqual([2, 3])
+  await actOnSocket('playing-socket', 1)
+  expect(inSockets()).toEqual({ 'Jewel 1': 'Second' })
+  await put(2, 'Third')
+  // One is left, and it is still their click that puts it there.
+  expect(useJewels.getState().choosing?.asks).toEqual({ why: 'which-socket', among: [3] })
+  await put(3, 'Fourth')
+  expect(useJewels.getState().choosing).toBeNull()
+  // With all of them full, those that were there when it was asked still answer.
+  await placeJewel(card('b', jewel('Fifth')))
+  await put(2, 'Sixth')
+  expect(useJewels.getState().choosing?.asks).toEqual({ why: 'full-sockets', among: [1, 3] })
+  await put(1, 'Fifth')
+  expect(useJewels.getState().choosing).toBeNull()
+})
+
+it('says what an Undo could not put back, for another piece is there by now', async () => {
+  const pieces = useOwnPieces.getState().pieces
+  await placeJewel(card('a', jewel('New')))
+  window.api.poe2Live.undoWear = async () => ({ ...pieces, notBack: ['Old', 'Older'] })
+  actOnJewels({ name: 'playing-unwear' })
+  await settled()
+  expect(useJewels.getState().news).toEqual({ is: 'taken', name: 'Old, Older', of: 'a' })
+  expect(useOwnPieces.getState().notBack).toEqual({ card: 'a', names: ['Old', 'Older'] })
+  await vi.advanceTimersByTimeAsync(12_000)
+  expect(useOwnPieces.getState().notBack).toBeNull()
+})
+
 it('opens the choice by itself when copying twice could not say the socket', async () => {
   const jewels = [1, 2, 3].map((id) => ({ slot: jewelSlot(id), text: jewel(`Old ${id}`) }))
   useOwnPieces.setState({ pieces: { ...useOwnPieces.getState().pieces, jewels } })

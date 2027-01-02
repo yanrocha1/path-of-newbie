@@ -140,13 +140,15 @@ const NEWS = {
   elsewhere: 'jewelElsewhere',
   who: 'jewelWho',
   'no-socket': 'jewelNoSocket',
+  taken: 'jewelTaken',
   failed: 'jewelFailed'
 } as const
 
 const CHOOSE = {
   'which-socket': 'jewelChoose',
   'full-sockets': 'jewelChooseFull',
-  limit: 'jewelChooseLimit'
+  limit: 'jewelChooseLimit',
+  'same-name': 'jewelChooseSame'
 } as const
 
 export const sayChoosing = (
@@ -157,7 +159,11 @@ export const sayChoosing = (
 export const sayJewelNews = (
   { is, name }: NonNullable<PlayingJewels['news']>,
   { t }: Pick<Poe2Texts, 't'>
-): string => t(NEWS[is], { name })
+): string => t(is === 'taken' && !name ? 'jewelTakenHere' : NEWS[is], { name })
+
+/** What an Undo could not put back: what is there by now is newer, and stays. */
+export const sayNotBack = (names: readonly string[], texts: Pick<Poe2Texts, 't'>): string =>
+  sayJewelNews({ is: 'taken', name: names.join(', ') }, texts)
 
 /** Over the map: the jewel that looks for its socket, or what came of the last one. */
 export function SocketNews(

@@ -178,6 +178,9 @@ export type OwnPieces = {
     readonly to: string
     readonly worn: readonly SeenPiece<OwnPlace>[]
   } | null
+  /** Only in the answer to an Undo: the names of what is not where it was before, for another piece is
+   *  there by now. None when nothing was there. */
+  readonly notBack?: readonly string[]
   /** What the AI did with a jewel, while nothing else changed after it. */
   readonly byAi?: { readonly id: string; readonly isUndone: boolean }
   /** What it asked for, waiting for the person's yes. `text`: null to take the jewel out. */

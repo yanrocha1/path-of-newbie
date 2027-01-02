@@ -1,9 +1,9 @@
 import { headOfItem, itemAlone, sameItem, type CopiedKept } from '../../../shared/poe2/copied-item'
+import { sameOne } from '../../../shared/poe2/copied-item/same-one'
 import {
   isOwnSlot,
   placesIn,
   type JewelSlot,
-  type LastPut,
   type OwnPlace,
   type OwnSlot,
   type WeaponPass,
@@ -19,22 +19,18 @@ import {
 import {
   changed,
   heldIn,
-  isStillThere,
   lastOf,
-  NO_PILE,
   saidNow,
-  takenBack,
   timed,
   withoutPiece,
   wornWith,
-  type Kept,
   type Pile,
   type Texts
 } from './piece-piles'
 
 export type WornWhere = Pick<
   Extract<CopiedKept, { is: 'kept' }>,
-  'slot' | 'instead' | 'already' | 'equal'
+  'slot' | 'instead' | 'already' | 'equal' | 'renewed'
 >
 
 /** The item the person said to be in another place, and where it is now. */
@@ -111,7 +107,7 @@ function righted(pile: Pile, from: OwnSlot, to: OwnSlot): Pile {
 function equalTo(texts: Texts, text: string, slot: OwnPlace): Pick<WornWhere, 'equal'> {
   const equal = placesIn(texts)
     .filter(isOwnSlot)
-    .filter((one) => one !== slot && sameItem(texts[one]!, text))
+    .filter((one) => one !== slot && sameOne(texts[one]!, text))
   return equal.length > 0 ? { equal } : {}
 }
 
@@ -147,9 +143,14 @@ export function putInSocket(
     return place.is === 'ask' ? place.why : null
   }
   const { slot } = place
-  return place.is === 'already'
-    ? { pile: from, where: { slot, instead: [], already: true } }
-    : { pile: putOn(from, [{ slot, text }]).pile, where: { slot, instead: [], already: false } }
+  if (place.is === 'already') {
+    return { pile: from, where: { slot, instead: [], already: true } }
+  }
+  const renewed = place.is === 'renew' && { renewed: true as const }
+  return {
+    pile: putOn(from, [{ slot, text }]).pile,
+    where: { slot, instead: [], already: false, ...renewed }
+  }
 }
 
 /** Null for what goes nowhere. */
@@ -161,7 +162,7 @@ export function putWhereFits(
 ): Put | null {
   // Two of the very same words cannot be told apart: each of them is said to be worn. Whether this is
   // one more of them, only the person knows: the card offers the other place.
-  const same = placesIn(from.now).filter((slot) => sameItem(from.now[slot]!, text))
+  const same = placesIn(from.now).filter((slot) => sameOne(from.now[slot]!, text))
   const [there] = same
   if (there) {
     return {
@@ -220,28 +221,4 @@ export function passed(from: Pile, passes: readonly WeaponPass[]): Put | null {
     passes.map(({ to }) => to)
   )
   return { pile, where: { slot: passes[0]!.to, instead: [], already: false } }
-}
-
-/** Without the last change of this pile. `of`: only the change that left this there. */
-export function undone(piles: Kept['piles'], id: string, of: LastPut | null): Kept['piles'] {
-  const from = piles[id] ?? NO_PILE
-  const [last, ...rest] = from.before
-  if (!last || (of && !isStillThere(from, of))) {
-    return piles
-  }
-  if (of && last.texts[of.slot] === from.now[of.slot]) {
-    // Something else changed since: that stays, and only this place goes back.
-    return of.text === null ? piles : { ...piles, [id]: changed(from, withoutPiece(from, of.slot)) }
-  }
-  const { texts, gave } = last
-  const there = gave && (piles[gave.from] ?? NO_PILE)
-  const back =
-    gave && there && gave.isMoved
-      ? takenBack(there, gave.texts, gave.left ?? {})
-      : gave && there && { ...there, now: wornWith(gave.texts, there.now) }
-  return {
-    ...piles,
-    ...(gave && back && { [gave.from]: timed(back, back, there, from) }),
-    [id]: timed({ now: texts, before: rest }, from, lastOf(from))
-  }
 }

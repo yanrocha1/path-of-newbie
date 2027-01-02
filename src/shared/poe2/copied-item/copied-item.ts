@@ -182,6 +182,8 @@ export type CopiedKept =
       readonly instead: readonly string[]
       /** It was already there, so nothing changed. */
       readonly already: boolean
+      /** A jewel that took the place of what it was before a change. */
+      readonly renewed?: true
       /** The other places where one with the very same words is: two equal rings are two pieces. */
       readonly equal?: readonly OwnSlot[]
       /** The character it was kept for, as in `OwnPieces.character`. */
@@ -282,6 +284,8 @@ export type CopiedItemCard = {
   /** What they copy opens the whole search. Its value is the one of the simple card. */
   readonly whole?: true
   readonly kept?: CopiedKept
+  /** A jewel with a line that is in none of the game's sentences: nobody knows what it does. */
+  readonly hasOddLines?: true
   /** The person never copied an item twice yet: one line teaches it. */
   readonly teach?: true
   /** Null while it is being measured. */

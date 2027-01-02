@@ -111,8 +111,9 @@ export function registerPiecesHandlers({
     if (!isStill(of)) {
       return quietly(pieces.state())
     }
-    await quietly(pieces.undo(last))
-    return told()
+    const notBack = await quietly(pieces.undo(last))
+    const now = await told()
+    return notBack ? { ...now, notBack } : now
   })
   ipcMain.handle(
     POE2_LIVE_CHANNELS.rightPlace,

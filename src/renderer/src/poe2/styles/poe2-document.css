@@ -526,7 +526,7 @@ button.doc-spoiler:hover {
   height: calc(var(--poe2-unit) * 5);
 }
 .doc-piece[data-kind='steps'] li > .doc-figure {
-  width: min(34cqw, calc(var(--poe2-unit) * 26));
+  width: min(24cqw, calc(var(--poe2-unit) * 22));
 }
 
 /* Names with a drawing: what not to forget, items and gems. */

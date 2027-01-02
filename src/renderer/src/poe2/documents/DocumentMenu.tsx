@@ -29,6 +29,9 @@ export function DocumentMenu(props: {
   const context = usePage()
   const menu = useRef<HTMLElement>(null)
   const going = useRef<AbortController | null>(null)
+  /** The one the person went to by the menu, until their own hand moves the page. */
+  const pressed = useRef<string | null>(null)
+  const isMoving = useRef(false)
   const [here, setHere] = useState<string | null>(null)
   const ids = parts.map(({ id }) => id).join(' ')
   const roomOf = (): HTMLElement | null => menu.current?.closest('.docs-room') ?? null
@@ -48,7 +51,8 @@ export function DocumentMenu(props: {
       const { top, height } = room.getBoundingClientRect()
       const left = room.scrollHeight - room.clientHeight - room.scrollTop
       const at = partInSight(tops, { top, height, left })
-      setHere(at === null ? null : all[at]!)
+      // The end of a short page may leave the part that was pressed under the line.
+      setHere(pressed.current ?? (at === null ? null : all[at]!))
     }
     const soon = (): void => {
       frame ||= requestAnimationFrame(look)
@@ -56,10 +60,17 @@ export function DocumentMenu(props: {
     look()
     room.addEventListener('scroll', soon, { passive: true })
     // A picture that arrives moves what is under it.
-    const sizes = new ResizeObserver(soon)
+    const sizes = new ResizeObserver(() => {
+      if (pressed.current && !isMoving.current) {
+        document.getElementById(`${prefix}${pressed.current}`)?.scrollIntoView({ block: 'start' })
+      }
+      soon()
+    })
     sizes.observe(menu.current!.parentElement!)
     return () => {
       cancelAnimationFrame(frame)
+      going.current?.abort()
+      pressed.current = null
       room.removeEventListener('scroll', soon)
       sizes.disconnect()
     }
@@ -83,17 +94,29 @@ export function DocumentMenu(props: {
     going.current?.abort()
     const trip = new AbortController()
     going.current = trip
-    const signal = AbortSignal.any([trip.signal, AbortSignal.timeout(LONGEST_TRIP_MS)])
+    pressed.current = id
+    setHere(id)
     part.focus({ preventScroll: true })
-    // What arrived on the way pushed it from where it was; the person's own hand ends the trip.
-    room.addEventListener('scrollend', () => part.scrollIntoView({ block: 'start' }), {
-      once: true,
-      signal
-    })
-    for (const own of ['wheel', 'pointerdown', 'keydown']) {
-      window.addEventListener(own, () => trip.abort(), { once: true, signal })
+    const isInstant = isMotionOff()
+    isMoving.current = !isInstant
+    // What arrived on the way pushed it from where it was.
+    const arrive = (): void => {
+      if (isMoving.current && !trip.signal.aborted) {
+        isMoving.current = false
+        part.scrollIntoView({ block: 'start' })
+      }
     }
-    part.scrollIntoView({ block: 'start', behavior: isMotionOff() ? 'instant' : 'smooth' })
+    room.addEventListener('scrollend', arrive, { once: true, signal: trip.signal })
+    // Already there, nothing scrolls and nothing ends.
+    window.setTimeout(arrive, LONGEST_TRIP_MS)
+    const end = (): void => {
+      pressed.current = null
+      trip.abort()
+    }
+    for (const own of ['wheel', 'pointerdown', 'keydown']) {
+      window.addEventListener(own, end, { once: true, signal: trip.signal })
+    }
+    part.scrollIntoView({ block: 'start', behavior: isInstant ? 'instant' : 'smooth' })
   }
   return (
     <nav ref={menu} className="doc-menu" aria-label={props.label}>

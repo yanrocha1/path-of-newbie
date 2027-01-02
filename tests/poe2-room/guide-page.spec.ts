@@ -81,6 +81,20 @@ for (const size of SIZES) {
   })
 }
 
+test('the menu follows the hand of the person too', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await open(page, 'campaign')
+  const lit = page.locator('.doc-menu [aria-current]')
+  await expect(lit).toHaveCount(0)
+  await page.locator('.doc-menu button').last().click()
+  await expect(lit).toHaveText('Quanto demora')
+  await page.mouse.move(900, 600)
+  await page.mouse.wheel(0, -500)
+  await expect(lit).toHaveText('O caminho')
+  await page.mouse.wheel(0, -9000)
+  await expect(lit).toHaveCount(0)
+})
+
 test('a picture that does not exist leaves no place for it', async ({ page }) => {
   await open(page, 'mechanicNoPictures')
   await page.locator('.docs-room').evaluate((room) => room.scrollTo(0, room.scrollHeight))

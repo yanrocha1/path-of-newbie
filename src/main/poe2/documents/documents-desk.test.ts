@@ -24,12 +24,15 @@ let folder: string
 let desk: DocumentsDesk
 let news: DocumentNews[]
 let spoilers: boolean
+/** What the person handed over, by conversation and number. */
+const attached = new Map<string, string>()
 
 function openApp(): void {
   news = []
   desk = documentsDesk({
     shelf: documentsShelf(() => folder),
     spoilers: async () => spoilers,
+    picture: async (chat, written) => attached.get(`${chat} ${written}`) ?? null,
     tell: (one) => void news.push(one)
   })
   setDocuments(desk)
@@ -541,4 +544,45 @@ it.each([
   )
   expect(shown).not.toContain('Geonor')
   expect(JSON.stringify(page)).toContain('Geonor')
+})
+
+describe('a picture the person attached', () => {
+  const photo = (letter: string): string => `data:image/jpeg;base64,${letter.repeat(12)}`
+  const page = '[pagina] Guia\n[aba] Um\nimagem: anexo 1\n- a\n[aba] Dois\nimagem: anexo 7\n- b'
+  beforeEach(() => {
+    attached.clear()
+    attached.set('one 1', photo('A'))
+  })
+
+  it('stays with the page after the app closes, and goes when nothing needs it', async () => {
+    const made = await ai({ action: 'write', text: page })
+    expect(made.ok).toBe(true)
+    expect(made.text).toContain('no such attached picture, left out: 7')
+    attached.clear()
+    openApp()
+    const one = await only()
+    const [name] = Object.keys(one.pictures!)
+    expect(one.pictures).toEqual({ [name!]: photo('A') })
+    expect(readDocument(one.text).page!.tabs[0]!.picture).toMatchObject({ from: 'attached', name })
+
+    await says('Muda o guia')
+    await ai({ action: 'write', id: made.id, text: '[aba] Um\n- sem foto' })
+    // While it can be undone the picture is still needed.
+    expect((await only()).pictures).toEqual({ [name!]: photo('A') })
+    await desk.undo(made.id)
+    expect((await only()).text).toContain(name)
+    expect((await only()).pictures).toEqual({ [name!]: photo('A') })
+    for (const words of ['Muda de novo', 'E mais uma vez']) {
+      await says(words)
+      await ai({ action: 'write', id: made.id, text: `[aba] Um\n- ${words}` })
+    }
+    expect(await inDisk()).not.toContain(photo('A'))
+  })
+
+  it('is never one of another conversation', async () => {
+    await says(MAKE, 'two')
+    await ai({ action: 'write', text: page }, 'two')
+    expect((await only()).pictures).toBeUndefined()
+    expect(await inDisk()).not.toContain('base64')
+  })
 })

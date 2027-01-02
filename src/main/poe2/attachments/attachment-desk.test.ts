@@ -341,3 +341,26 @@ it('opens nothing when the folder of the copy became a link', async () => {
   await symlink(outside, path.dirname(kept.path), 'junction')
   expect(await desk.mayOpen('a', kept.path)).toBe(false)
 })
+
+it('gives a picture to a page only in the conversation it was handed over', async () => {
+  const png = (letter: string): Uint8Array =>
+    Buffer.concat([
+      Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
+      Buffer.from(letter)
+    ])
+  const text = async (chat: string, asked: string): Promise<string | undefined> => {
+    const bytes = await desk.picture(chat, asked)
+    return bytes ? Buffer.from(bytes).toString('latin1').at(-1) : undefined
+  }
+  await send('chat', await keep('uma.png', png('A')))
+  await send('chat', await keep('notas.txt', 'olá'))
+  const { key } = await send('chat', await keep('outra.png', png('B')))
+  expect([await text('chat', '1'), await text('chat', '2'), await text('chat', '3')]).toEqual([
+    'A',
+    'B',
+    undefined
+  ])
+  expect([await text('chat', key), await text('chat', 'uma.png')]).toEqual(['B', 'A'])
+  expect(await text('chat', 'notas.txt')).toBeUndefined()
+  expect([await text('other', '1'), await text('other', key)]).toEqual([undefined, undefined])
+})

@@ -7,7 +7,7 @@ async function appPage(port) {
       .then((response) => response.json())
       .catch(() => [])
     const page = targets.find(
-      // A janelinha por cima do jogo (glance.html) também é uma página do app.
+      // O painel por cima do jogo (glance.html) também é uma página do app.
       ({ type, url }) => type === 'page' && !/^devtools|\/glance\.html/.test(url)
     )
     if (page) {

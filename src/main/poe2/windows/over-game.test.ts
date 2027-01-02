@@ -3,7 +3,6 @@ import type { CopiedItemCard } from '../../../shared/poe2/copied-item'
 import { OVER_SIZE } from '../../../shared/poe2/windows/over-place'
 import type { OverSettings } from '../../../shared/poe2/windows/windows-state'
 import type { WindowRect } from '../../window/presentation/window-bounds-validation'
-import { createOneAtATime } from './one-at-a-time'
 import { createOverGame } from './over-game'
 
 const GAME = 77
@@ -13,7 +12,7 @@ const RIGHT = { x: 1920, y: 0, width: 1536, height: 824 }
 
 let front: number
 let settings: OverSettings
-let miniOpen: boolean
+let isSearching: boolean
 let hidesOthers: boolean
 /** What was said, at each copy, of the game hiding the answer. */
 let hidden: boolean[]
@@ -21,8 +20,8 @@ let cursor: { x: number; y: number }
 let gamePlace: WindowRect | null
 /** What the person saw, in order: an item's name, or null for an empty window. */
 let told: (string | null)[]
-let panelChanges: number
-let onlyOne: ReturnType<typeof createOneAtATime>
+/** Where the panel of the person is. */
+let panel: WindowRect | null
 let opened: ReturnType<typeof pretendWindow>[]
 let over: ReturnType<typeof createOverGame>
 
@@ -77,15 +76,14 @@ beforeEach(() => {
   vi.useFakeTimers()
   front = GAME
   settings = { on: true, place: 'item' }
-  miniOpen = false
+  isSearching = false
   hidesOthers = false
   hidden = []
   cursor = { x: 300, y: 400 }
   gamePlace = LEFT
   told = []
   opened = []
-  panelChanges = 0
-  onlyOne = createOneAtATime()
+  panel = null
   over = createOverGame({
     open: (place) => {
       opened.push(pretendWindow(place))
@@ -98,11 +96,10 @@ beforeEach(() => {
     cursor: () => cursor,
     areaOf: (game) => (game && game.x >= RIGHT.x ? RIGHT : LEFT),
     settings: () => settings,
-    isMiniOpen: () => miniOpen,
+    isSearching: () => isSearching,
     tellHidden: (isHidden) => void hidden.push(isHidden),
     tell: () => void told.push(over.card()?.id ?? null),
-    panelChanged: () => void (panelChanges += 1),
-    panelBegins: onlyOne.add(() => over.panel.hide()),
+    panel: { at: () => panel, hide: () => void (panel = null) },
     mayShow: () => true
   })
 })
@@ -237,9 +234,9 @@ it('shows only over the game', async () => {
 })
 
 it('does not show with the small window open, nor when the person turned it off', async () => {
-  miniOpen = true
+  isSearching = true
   await copy('one', true)
-  miniOpen = false
+  isSearching = false
   settings = { on: false, place: 'item' }
   await copy('two', true)
   expect(opened).toHaveLength(0)
@@ -284,7 +281,7 @@ it('says at each new copy whether the game hides it, and nothing when it would n
   settings = { on: false, place: 'item' }
   await copy('four')
   settings = { on: true, place: 'item' }
-  miniOpen = true
+  isSearching = true
   await copy('five')
   expect(hidden).toEqual([true, false])
 })
@@ -344,89 +341,34 @@ it('gives time to read that it serves another build, and never comes back to say
   expect(over.card()).toBeNull()
 })
 
-const press = (): Promise<void> => over.panel.toggle()
-const isApart = (): boolean => {
-  const { seen } = over.panel.place()!
-  const { x, y } = window().bounds
-  const card = over.cardAt()!
-  return (
-    x + card.x >= seen.x + seen.width ||
-    x + card.x + card.width <= seen.x ||
-    y + card.y >= seen.y + seen.height ||
-    y + card.y + card.height <= seen.y
-  )
-}
+const PANEL = { x: 24, y: 64, width: 400, height: 560 }
+const isApart = (): boolean => window().bounds.x >= PANEL.x + PANEL.width
 
-it('opens the panel only when asked with the game in front, and nothing runs once it is closed', async () => {
-  front = APP
-  await press()
-  expect(opened).toHaveLength(0)
-  front = GAME
-  await press()
-  window().ready()
-  expect(window().visible).toBe(true)
-  expect(over.card()).toBeNull()
-  await press()
-  await vi.advanceTimersByTimeAsync(100)
-  expect(window().destroyed).toBe(true)
-  expect(vi.getTimerCount()).toBe(0)
-  expect(panelChanges).toBe(2)
-})
-
-it('closes the panel when the game leaves the front, and does not bring it back', async () => {
-  await press()
-  window().ready()
-  front = APP
-  await vi.advanceTimersByTimeAsync(400)
-  expect(window().destroyed).toBe(true)
-  front = GAME
-  await vi.advanceTimersByTimeAsync(5000)
-  expect(opened).toHaveLength(1)
-  expect(over.panel.place()).toBeNull()
-})
-
-it('shares its one window with the card, apart from it, and stays when the card leaves', async () => {
-  cursor = { x: 200, y: 400 }
-  await press()
-  window().ready()
-  const alone = window().bounds
-  await copy('one', true)
-  expect(opened).toHaveLength(1)
-  expect(over.card()?.id).toBe('one')
-  expect(isApart()).toBe(true)
-  await vi.advanceTimersByTimeAsync(8_200)
-  expect(over.card()).toBeNull()
-  expect(window().visible).toBe(true)
-  expect(window().bounds).toEqual(alone)
-})
-
-it('makes room for the panel when the card came first', async () => {
+it('shows beside the panel, and makes room when the panel comes after it', async () => {
   cursor = { x: 30, y: 200 }
   await copy('one', true)
   window().ready()
-  await press()
-  expect(over.card()?.id).toBe('one')
+  expect(isApart()).toBe(false)
+  panel = PANEL
+  over.makeRoom()
   expect(isApart()).toBe(true)
+  await copy('two', true)
+  expect(isApart()).toBe(true)
+  expect(panel).not.toBeNull()
 })
 
-it('never stays with another one the person opens over the game, also when both are still opening', async () => {
-  let isOtherOpen = true
-  const otherBegins = onlyOne.add(() => (isOtherOpen = false))
-  await press()
-  expect([isOtherOpen, over.panel.place() !== null]).toEqual([false, true])
-  otherBegins()
-  expect(over.panel.place()).toBeNull()
-  const opening = press()
-  otherBegins()
-  await opening
-  expect(over.panel.place()).toBeNull()
+it('has the place when both do not fit: it was asked for last', async () => {
+  panel = { x: 300, y: 64, width: 1300, height: 560 }
+  cursor = { x: 900, y: 300 }
+  await copy('one', true)
+  expect(over.card()?.id).toBe('one')
+  expect(panel).toBeNull()
 })
 
-it('leaves nothing on the screen when its page breaks or the app closes', async () => {
-  await press()
+it('leaves nothing on the screen when the app closes', async () => {
+  await copy('one', true)
   window().ready()
   over.close()
   expect(window().destroyed).toBe(true)
-  expect(over.panel.place()).toBeNull()
   expect(vi.getTimerCount()).toBe(0)
 })

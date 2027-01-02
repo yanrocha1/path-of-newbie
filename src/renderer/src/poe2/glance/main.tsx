@@ -22,8 +22,8 @@ async function viewHere(): Promise<(view: GlanceView) => React.JSX.Element | nul
       return (await import('./OverView')).OverView
     case '#whole':
       return (await import('./WholeView')).WholeView
-    case '#mini':
-      return (await import('./MiniView')).MiniView
+    case '#panel':
+      return (await import('../panel/PanelWindow')).PanelWindow
     default:
       return (await import('./SecondView')).SecondView
   }

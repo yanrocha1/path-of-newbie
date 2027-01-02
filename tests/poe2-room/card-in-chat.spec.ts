@@ -118,12 +118,7 @@ const PLACES: readonly (readonly [string, string])[] = [
   ['build', '.copied-corner .copied-item'],
   ['tree', '.copied-corner .copied-item'],
   ['playing', '.pl-copied .copied-item'],
-  ['mini', '.mini-view .copied-item'],
   ['over', '.over-item']
-]
-const MINI = [
-  { width: 320, height: 320 },
-  { width: 380, height: 340 }
 ]
 
 /** Words past the edge of the card, or cut by what holds them. Down the page a card may scroll. */
@@ -165,7 +160,7 @@ for (const [place, where] of PLACES) {
       page
     }) => {
       await show(page, `poe2/copied-item/card-forms:${place}${item}`)
-      for (const size of place === 'mini' ? MINI : SIZES) {
+      for (const size of SIZES) {
         await page.setViewportSize(size)
         await page.waitForTimeout(500)
         const { out, said } = await lost(page, where)

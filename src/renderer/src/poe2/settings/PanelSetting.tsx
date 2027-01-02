@@ -1,25 +1,17 @@
 import { useState } from 'react'
-import { Keyboard, Move, PanelTop } from 'lucide-react'
-import { readCorner, type PanelCorner } from '../../../../shared/poe2/windows/panel'
+import { PanelTop } from 'lucide-react'
+import { LEAST_OPACITY } from '../../../../shared/poe2/windows/panel'
+import { PHOTO_OF_GAME } from '../../../../shared/poe2/windows/shortcut'
 import type { Poe2WindowsChange } from '../../../../shared/poe2/windows/windows-state'
 import { useText, type TextKey } from '../i18n/use-text'
-import { Pick } from '../system/Pick'
+import { Button } from '../system/Button'
 import { SettingRow } from '../system/Settings'
+import { Slide } from '../system/Slide'
 import { isShortcutOfApp } from '../windows/shortcut-of-app'
 import { ShortcutField } from '../windows/ShortcutField'
 import { changeWindows, useWindows } from '../windows/windows-store'
 
-const CORNERS: Record<PanelCorner, TextKey> = {
-  'left-top': 'panelLeftTop',
-  'left-bottom': 'panelLeftBottom',
-  'right-top': 'panelRightTop',
-  'right-bottom': 'panelRightBottom'
-}
-
-/** The game's own key for a screenshot, which the panel would take from it. */
-export const PHOTO_OF_GAME = 'F8'
-
-/** The panel over the game, that only its shortcut opens. */
+/** The one window over the game, that only its shortcut opens: all about it is in one line. */
 export function PanelSetting(): React.JSX.Element | null {
   const { t } = useText()
   const state = useWindows((store) => store.state)
@@ -28,63 +20,80 @@ export function PanelSetting(): React.JSX.Element | null {
   if (!state) {
     return null
   }
-  const { mini, panel, whole, panelKeyOf } = state
+  const { panel, whole, panelKeyTaken } = state
   const change = (next: Poe2WindowsChange): void =>
     void changeWindows(next).then((changed) => setFailed(!changed))
-  const said =
-    problem ??
-    (panelKeyOf && { text: panelKeyOf === 'mini' ? 'winShortcutOfMini' : 'winShortcutTaken' })
+  const said = problem ?? (panelKeyTaken ? { text: 'panelShortcutTaken' as const } : null)
   return (
-    <>
-      <SettingRow
-        symbol={PanelTop}
-        name={t('panelOn')}
-        text={t('panelOnText', { keys: panel.shortcut })}
-        problem={failed ? t('winFailed') : null}
-        id="settings-panel"
-        on={panel.on}
-        onChange={(on) => change({ name: 'panel', value: on })}
-      />
-      {panel.on ? (
+    <SettingRow
+      symbol={PanelTop}
+      name={t('panelOn')}
+      text={
         <>
-          <SettingRow
-            symbol={Keyboard}
-            name={t('panelShortcut')}
-            text={said ? null : t('panelShortcutText', { keys: panel.shortcut })}
-            problem={said ? t(said.text, { keys: said.keys ?? panel.shortcut }) : null}
-          >
-            <ShortcutField
-              of="panelShortcut"
-              shortcut={panel.shortcut}
-              usedBy={(keys) =>
-                mini.on && keys === mini.shortcut
-                  ? 'winShortcutOfMini'
-                  : keys === whole.shortcut
-                    ? 'winShortcutOfWhole'
-                    : keys === PHOTO_OF_GAME
-                      ? 'panelShortcutPhoto'
-                      : isShortcutOfApp(keys)
-                        ? 'winShortcutOfApp'
-                        : null
-              }
-              onProblem={(text, keys) => setProblem(text && { text, ...(keys && { keys }) })}
-            />
-          </SettingRow>
-          <SettingRow symbol={Move} name={t('panelWhere')} text={t('panelWhereText')}>
-            <Pick
-              label={t('panelWhere')}
-              value={panel.corner}
-              onChange={(value) => {
-                const corner = readCorner(value)
-                if (corner) {
-                  change({ name: 'panelCorner', value: corner })
-                }
-              }}
-              options={Object.entries(CORNERS).map(([value, name]) => ({ value, name: t(name) }))}
-            />
-          </SettingRow>
+          {t('panelOnText', { keys: panel.shortcut })}
+          <span>{t('winNeedsWindowed')}</span>
         </>
-      ) : null}
-    </>
+      }
+      problem={
+        failed
+          ? t('winFailed')
+          : said && panel.on
+            ? t(said.text, { keys: said.keys ?? panel.shortcut })
+            : null
+      }
+      id="settings-panel"
+      on={panel.on}
+      onChange={(on) => change({ name: 'panel', value: on })}
+      below={
+        panel.on ? (
+          <div className="panel-setting">
+            <div role="group" aria-label={t('panelShortcut')}>
+              <p>
+                <b>{t('panelShortcut')}</b>
+                <small>{t('panelShortcutText', { keys: panel.shortcut })}</small>
+                {panel.shortcut === PHOTO_OF_GAME ? (
+                  <small>{t('panelShortcutIsPhoto', { keys: PHOTO_OF_GAME })}</small>
+                ) : null}
+              </p>
+              <ShortcutField
+                of="panelShortcut"
+                shortcut={panel.shortcut}
+                usedBy={(keys) =>
+                  keys === whole.shortcut
+                    ? 'winShortcutOfWhole'
+                    : isShortcutOfApp(keys)
+                      ? 'winShortcutOfApp'
+                      : null
+                }
+                onProblem={(text, keys) => setProblem(text && { text, ...(keys && { keys }) })}
+              />
+            </div>
+            <div>
+              <p>
+                <b>{t('winOpacity')}</b>
+              </p>
+              <Slide
+                label={t('winOpacity')}
+                least={0}
+                most={100 - LEAST_OPACITY}
+                step={5}
+                value={100 - panel.opacity}
+                said={`${100 - panel.opacity}%`}
+                onChange={(value) => change({ name: 'panelOpacity', value: 100 - value })}
+              />
+            </div>
+            <div>
+              <p>
+                <b>{t('panelPlace')}</b>
+                <small>{t('panelPlaceText')}</small>
+              </p>
+              <Button onClick={() => change({ name: 'panelPlace', value: true })}>
+                {t('winPlaceReset')}
+              </Button>
+            </div>
+          </div>
+        ) : null
+      }
+    />
   )
 }

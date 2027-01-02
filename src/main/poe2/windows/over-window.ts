@@ -1,21 +1,24 @@
 import { screen, type BrowserWindow } from 'electron'
 import type { CopiedItemCard } from '../../../shared/poe2/copied-item'
-import type { GlanceView } from '../../../shared/poe2/windows/glance'
-import { itemsToShow, nextToShow, ratesToShow } from '../../../shared/poe2/windows/panel-content'
-import type { PanelView } from '../../../shared/poe2/windows/panel'
+import type { GlanceAct, GlanceView } from '../../../shared/poe2/windows/glance'
+import { itemsToShow, ratesToShow } from '../../../shared/poe2/windows/panel-content'
+import { MOST_BEFORE, type PanelView } from '../../../shared/poe2/windows/panel'
 import type { Poe2WindowsChange } from '../../../shared/poe2/windows/windows-state'
 import { isWindowlessLaunch } from '../../window/activation/foreground-activation-policy'
 import type { WindowRect } from '../../window/presentation/window-bounds-validation'
 import { areasOfGame, openAboveGame } from './above-game'
 import { createGameWindow } from './game-window'
 import { createOneAtATime } from './one-at-a-time'
+import { showApp } from './glance-window'
 import { createOverGame } from './over-game'
 import { panelSources } from './panel-sources'
+import { createPanelWindow } from './panel-window'
 import { sendView } from './tell-windows'
 import { wholeSearch } from './whole-search'
 import { savedWindows, saveWindows } from './windows-store'
 
 const DAY_MS = 24 * 3_600_000
+const NO_QUESTION: GlanceView['question'] = { id: '', text: '', state: null, elsewhere: null }
 
 /** It can take nothing from the game: no keyboard and no click. */
 function openOver(place: WindowRect): BrowserWindow {
@@ -25,24 +28,18 @@ function openOver(place: WindowRect): BrowserWindow {
   return window
 }
 
-/** The answer over the game, on this computer's own screens. */
+/** What is over the game, on this computer's own screens. */
 export function overTheGame(outside: {
-  readonly isMiniOpen: () => boolean
-  /** What the other windows are told. */
+  /** What the second screen is told. */
   readonly view: () => GlanceView
-  /** The app tells the other two windows how the build is, so it is known when the panel opens. */
-  readonly isOtherOpen: () => boolean
   /** The app has something else to say of it. */
   readonly tellApp: () => void
   /** The keys that work are others: the whole search opened or closed. */
   readonly followShortcut: () => void
 }) {
   let isHidden = false
-  /** The app told how the build is while some window was there to hear it: older news may be of another. */
+  /** The app told how the build is since the panel opened: older news may be of another. */
   let isFed = false
-  const forgetFeed = (): void => {
-    isFed &&= over.panel.place() !== null || outside.isOtherOpen()
-  }
   /** Said until the person closes it or the answer shows again, and not begun twice in a day. */
   const tellHidden = (hides: boolean): void => {
     const now = Date.now()
@@ -62,35 +59,31 @@ export function overTheGame(outside: {
   const view = (): GlanceView => ({
     ...outside.view(),
     snapshot: null,
-    question: { id: '', text: '', state: null, elsewhere: null },
+    question: NO_QUESTION,
     copied: over.card(),
-    lastCopied: null,
-    cardAt: over.cardAt(),
-    panel: panelView()
+    lastCopied: null
   })
-  function panelView(): PanelView | null {
-    const place = over.panel.place()
-    if (!place) {
-      return null
-    }
-    const { snapshot, copied, lastCopied } = outside.view()
+  function panelItems(): PanelView {
+    const { copied, lastCopied } = outside.view()
     const { prices, values, copies, unsought, adjusted } = panelSources.now()
-    const { corner, shortcut } = savedWindows().panel
     const { last, before, isDearestFirst } = itemsToShow(copied ?? lastCopied, values(), prices())
     return {
-      corner,
-      inset: place.inset,
-      height: place.seen.height,
-      scale: place.scale,
-      shortcut,
       copies: copies(),
       last,
       unsought: unsought(),
       isAdjusted: last !== null && adjusted() === last.card.id,
       rates: ratesToShow(prices()),
-      before: before.slice(0, place.rows),
-      isDearestFirst,
-      next: nextToShow(isFed ? snapshot : null)
+      before: before.slice(0, MOST_BEFORE),
+      isDearestFirst
+    }
+  }
+  const panelView = (): GlanceView => {
+    const told = outside.view()
+    return {
+      ...told,
+      snapshot: isFed ? told.snapshot : null,
+      question: NO_QUESTION,
+      panel: panelItems()
     }
   }
   const onlyOne = createOneAtATime()
@@ -100,18 +93,33 @@ export function overTheGame(outside: {
     cursor: () => screen.getCursorScreenPoint(),
     areaOf: (game, cursor) => areasOfGame(game, cursor).usable,
     settings: () => savedWindows().over,
-    // The whole search has the place of the card too.
-    isMiniOpen: () => outside.isMiniOpen() || whole.isOpen(),
+    isSearching: () => whole.isOpen(),
     tellHidden,
     tell: (window) => sendView(window, view),
     mayShow: () => !isWindowlessLaunch(),
-    placeOf: (game) => screen.screenToDipRect(null, game),
-    corner: () => savedWindows().panel.corner,
-    panelBegins: onlyOne.add(() => over.panel.hide()),
-    panelChanged: () => {
-      forgetFeed()
+    panel: { at: () => panel.place(), hide: () => panel.close() }
+  })
+  const panel = createPanelWindow({
+    // Never the keyboard, and so no place in Alt+Tab either.
+    open: (place) => openAboveGame('panel', place, { focusable: false }),
+    game: createGameWindow(),
+    areaOf: (game) => {
+      const areas = areasOfGame(game, screen.getCursorScreenPoint())
+      return areas.game ?? areas.usable
+    },
+    cursor: () => screen.getCursorScreenPoint(),
+    kept: () => savedWindows().panelPlace,
+    keep: (panelPlace) => saveWindows({ panelPlace }),
+    tell: (window) => sendView(window, panelView),
+    mayShow: () => !isWindowlessLaunch(),
+    tellHidden,
+    begins: onlyOne.add(() => panel.close()),
+    changed: () => {
+      isFed = false
+      over.makeRoom()
       outside.tellApp()
-    }
+    },
+    moved: () => over.makeRoom()
   })
   const whole = wholeSearch({
     view: outside.view,
@@ -124,32 +132,47 @@ export function overTheGame(outside: {
       outside.followShortcut()
     }
   })
-  panelSources.onChanged(over.panel.tell)
+  panelSources.onChanged(panel.tell)
   return {
     ...over,
     whole,
     close(): void {
       over.close()
       whole.close()
+      panel.close()
     },
     show(card: CopiedItemCard | null): void {
       // First: the card does not come while the search has its place.
       whole.show(card)
       over.show(card?.whole ? null : card)
-      over.panel.tell()
+      panel.tell()
     },
     panel: {
-      ...over.panel,
+      isPage: panel.isPage,
+      view: panelView,
+      close: panel.close,
       press: () =>
-        void over.panel
+        void panel
           .toggle()
           .catch((error: unknown) => console.error('[poe2] the panel did not open', error)),
-      /** The app said how the build is; it may come after the panel closed. */
-      fed(): void {
-        isFed = over.panel.place() !== null || outside.isOtherOpen()
-        over.panel.tell()
+      /** The app said how the build is. */
+      fed(isOfPanel: boolean): void {
+        isFed ||= panel.isOpen() && isOfPanel
+        panel.tell()
       },
-      otherClosed: forgetFeed
+      act(act: GlanceAct): void {
+        if (act.name === 'panel-hold') {
+          panel.hold(act.how)
+        } else if (act.name === 'panel-pull') {
+          panel.pull()
+        } else if (act.name === 'panel-drop') {
+          panel.drop()
+        } else if (act.name === 'open-app') {
+          showApp()
+        } else {
+          throw new Error('Blocked by Path of Newbie: this window only shows')
+        }
+      }
     },
     view,
     state: () => ({
@@ -157,7 +180,7 @@ export function overTheGame(outside: {
       overHidden: isHidden,
       whole: savedWindows().whole,
       panel: savedWindows().panel,
-      panelShown: over.panel.place() !== null
+      panelShown: panel.isOpen()
     }),
     change(
       change: Extract<
@@ -170,13 +193,14 @@ export function overTheGame(outside: {
             | 'language'
             | 'panel'
             | 'panelShortcut'
-            | 'panelCorner'
+            | 'panelOpacity'
+            | 'panelPlace'
             | 'copyOpens'
             | 'wholeShortcut'
         }
       >
     ): void {
-      const { over: now, panel, whole, language } = savedWindows()
+      const { over: now, panel: ofPanel, whole, language } = savedWindows()
       if (change.name === 'overHidden') {
         isHidden = change.value
         return
@@ -189,20 +213,25 @@ export function overTheGame(outside: {
         return
       }
       if (change.name === 'panel') {
-        saveWindows({ panel: { ...panel, on: change.value } })
+        saveWindows({ panel: { ...ofPanel, on: change.value } })
         if (!change.value) {
-          over.panel.hide()
+          panel.close()
         }
         return
       }
-      if (change.name === 'panelShortcut') {
-        saveWindows({ panel: { ...panel, shortcut: change.value } })
-        over.panel.tell()
+      if (change.name === 'panelShortcut' || change.name === 'panelOpacity') {
+        const { name, value } = change
+        saveWindows({
+          panel: {
+            ...ofPanel,
+            ...(name === 'panelOpacity' ? { opacity: value } : { shortcut: value })
+          }
+        })
+        panel.tell()
         return
       }
-      if (change.name === 'panelCorner') {
-        saveWindows({ panel: { ...panel, corner: change.value } })
-        over.panel.moved()
+      if (change.name === 'panelPlace') {
+        panel.reset()
         return
       }
       if (change.name === 'copyOpens') {
@@ -220,7 +249,7 @@ export function overTheGame(outside: {
       saveWindows({ over: { ...now, on: change.value } })
       if (!change.value) {
         isHidden = false
-        over.turnedOff()
+        over.close()
       }
     }
   }

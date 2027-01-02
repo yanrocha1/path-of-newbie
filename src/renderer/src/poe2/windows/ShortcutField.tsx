@@ -17,7 +17,7 @@ const ANY_KEY = { allowBareKeybindings: true, allowShiftOnlyKeybindings: true }
 export function ShortcutField(props: {
   shortcut: string
   /** Which of the app's shortcuts it is for. */
-  of: 'shortcut' | 'panelShortcut' | 'wholeShortcut'
+  of: 'panelShortcut' | 'wholeShortcut'
   /** What else of the app already uses these keys. */
   usedBy: (keys: string) => TextKey | null
   onProblem: (problem: TextKey | null, keys?: string) => void

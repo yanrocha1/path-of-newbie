@@ -50,10 +50,7 @@ function Scene(props: {
           snapshot={null}
           language={props.language}
           opacity={100}
-          clicksPass
-          alwaysPass
           shortcut="F8"
-          shortcutTaken={false}
           question={{ id: '', text: '', state: null, elsewhere: null }}
           copied={props.card}
           lastCopied={null}

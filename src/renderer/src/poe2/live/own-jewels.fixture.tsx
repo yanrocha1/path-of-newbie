@@ -99,7 +99,7 @@ type Scene = {
   /** The text in each of the three sockets. */
   readonly holds?: readonly (string | null)[]
   readonly done?: (sockets: readonly number[]) => Promise<void> | void
-  readonly view?: 'second' | 'mini'
+  readonly view?: 'second'
   readonly copied?: string
 }
 
@@ -177,9 +177,7 @@ const at = (scene: Scene): ReturnType<typeof defineFixture> =>
       await pause()
     },
     render: () => (
-      <Full>
-        {scene.view ? <Fed view={scene.view} chat={QUIET} card={cardNow(scene)} /> : <Poe2Shell />}
-      </Full>
+      <Full>{scene.view ? <Fed chat={QUIET} card={cardNow(scene)} /> : <Poe2Shell />}</Full>
     )
   })
 const cardNow = ({ copied }: Scene): CopiedItemCard | null =>
@@ -240,7 +238,6 @@ export const treeHint = at({ ...hovered, story: tree })
 export const treeFull = at({ ...opened, story: tree })
 export const secondWaiting = at({ ...waits, view: 'second' })
 export const secondChoosing = at({ ...chooses, view: 'second' })
-export const miniChoosing = at({ ...chooses, view: 'mini' })
 export const threeInARow = at({
   done: async ([first]) => {
     await actOnSocket('playing-socket', first!)

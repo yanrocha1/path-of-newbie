@@ -1,6 +1,5 @@
 import type { Poe2TreeVersion } from '../build/build-types'
 import type { CopiedItemCard } from '../copied-item'
-import { OWN_SLOTS, type OwnSlot } from '../live'
 import type { AdjustChoice } from '../trade/adjust-lines'
 import type { Poe2CompactTree } from '../tree'
 import type { PicturesDoor } from '../game-pictures'
@@ -19,10 +18,11 @@ import {
 } from './question'
 import { fields, oneOf, words, wordsOrNull } from './fields'
 import type { PanelView } from './panel'
+import { readPanelReport, type PanelReport } from './panel-report'
 import { readPlaying, type PlayingView } from './playing'
 import { readPlayingAct, type PlayingAct } from './playing-acts'
 import { readChoice, type WholeView } from './whole'
-import { AI_PROBLEMS, readOpacity, type AiProblem } from './windows-state'
+import { AI_PROBLEMS, type AiProblem } from './windows-state'
 
 export type GlanceChat = {
   /** `none`: a new conversation waits for its first message. `ended`: only to be read again. */
@@ -47,6 +47,8 @@ export type GlanceSnapshot = {
   nextStep: string | null
   /** The build's file was saved: the new one is on the screen, or only the person can choose. */
   build: 'updated' | 'choose' | null
+  /** Only while the panel over the game is open. */
+  panel?: PanelReport | null
 }
 
 export const ANSWER_LIMIT = 12_000
@@ -76,7 +78,8 @@ export function readGlanceSnapshot(raw: unknown): GlanceSnapshot {
       problem: oneOf(AI_PROBLEMS, chat.problem)
     },
     nextStep: wordsOrNull(from.nextStep, STEP_LIMIT),
-    build: oneOf(['updated', 'choose'], from.build)
+    build: oneOf(['updated', 'choose'], from.build),
+    ...(from.panel !== undefined && { panel: readPanelReport(from.panel) })
   }
 }
 
@@ -114,19 +117,13 @@ export type GlanceView = {
   /** The app's, also before it has said anything else. */
   language: 'pt' | 'en'
   opacity: number
-  clicksPass: boolean
-  /** Set so in the app: showing the window again does not bring the mouse back to it. */
-  alwaysPass: boolean
+  /** The keys that opened it, for who wants to close it. */
   shortcut: string
-  /** The shortcut belongs to another program: only the app brings this window back. */
-  shortcutTaken: boolean
   question: ShownQuestion
   /** The item the person copied last in the game. */
   copied: CopiedItemCard | null
   /** The same one after its card was closed. `playing.copied` says whether it still stands. */
   lastCopied: CopiedItemCard | null
-  /** Only over the game: where the card is in the window, while the panel shares it. */
-  cardAt?: { x: number; y: number; width: number; height: number } | null
   /** Only over the game, while the person has it open. */
   panel?: PanelView | null
   /** Only of the whole search over the game. */
@@ -135,19 +132,16 @@ export type GlanceView = {
   secondChat: boolean
 }
 
-/** Ask or search happen in the app: this window only says which button was pressed. */
-export type CopiedItemAct =
-  | { name: 'item-dismiss' | 'item-ask' | 'item-search'; id: string }
-  /** The person wears it there. */
-  | { name: 'item-wear'; id: string; slot: OwnSlot }
+/** It happens in the app: the window only says which button was pressed. */
+export type CopiedItemAct = { name: 'item-dismiss' | 'item-search'; id: string }
 
 export type GlanceAct =
   | { name: 'hide' }
   | { name: 'open-app' }
-  /** The keyboard goes back to the window behind, as when it is clicked. */
-  | { name: 'leave' }
-  | { name: 'let-clicks-pass' }
-  | { name: 'opacity'; value: number }
+  /** The person took the panel by its top or by its corner, moves the mouse, and lets go. Main asks the
+   *  system where the mouse is: no place comes from the window. */
+  | { name: 'panel-hold'; how: 'move' | 'size' }
+  | { name: 'panel-pull' | 'panel-drop' }
   /** What is typed and not sent, kept while the window is closed. */
   | { name: 'draft'; id: string; text: string }
   /** For a question that may have arrived: it did, or it is to be asked once more. */
@@ -164,7 +158,7 @@ export type GlanceAct =
 
 /** Rebuilds the request; there is nothing here that could reach another program. */
 export function readGlanceAct(raw: unknown): GlanceAct {
-  const { name, value, id, text, slot, choice, x } = fields(raw, 'request')
+  const { name, value, id, text, choice, x, how } = fields(raw, 'request')
   const onPanel = readPlayingAct(raw)
   if (onPanel) {
     return onPanel
@@ -172,18 +166,18 @@ export function readGlanceAct(raw: unknown): GlanceAct {
   if (name === 'second-chat' && typeof value === 'boolean') {
     return { name, value }
   }
-  const plain = oneOf(['hide', 'open-app', 'leave', 'let-clicks-pass'], name)
+  const plain = oneOf(['hide', 'open-app', 'panel-pull', 'panel-drop'], name)
   if (plain) {
     return { name: plain }
+  }
+  const held = name === 'panel-hold' ? oneOf(['move', 'size'], how) : null
+  if (held) {
+    return { name: 'panel-hold', how: held }
   }
   if (name === 'draft') {
     return { name, id: readId(id), text: readDraft(text) }
   }
-  const place = name === 'item-wear' ? oneOf(OWN_SLOTS, slot) : null
-  if (place) {
-    return { name: 'item-wear', id: readId(id), slot: place }
-  }
-  const onItem = oneOf(['item-dismiss', 'item-ask', 'item-search'], name)
+  const onItem = oneOf(['item-dismiss', 'item-search'], name)
   if (onItem) {
     return { name: onItem, id: readId(id) }
   }
@@ -196,10 +190,6 @@ export function readGlanceAct(raw: unknown): GlanceAct {
   }
   if (name === 'arrived' || name === 'ask-again' || name === 'open-origin') {
     return { name, id: readId(id) }
-  }
-  const opacity = name === 'opacity' ? readOpacity(value) : null
-  if (opacity !== null) {
-    return { name: 'opacity', value: opacity }
   }
   throw new Error('Blocked by Path of Newbie: unknown request')
 }

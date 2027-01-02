@@ -10,14 +10,13 @@ import { piecePicture } from '../build/item-look'
 import { GamePicture } from '../pictures/GamePicture'
 import { ValueLines } from '../prices/ValueLines'
 import { shortValue } from '../prices/price-words'
-import { jewelNote } from '../live/jewel-note'
-import { WearCopied, WearerButton } from '../live/WearCopied'
 import { useItemArrives } from '../copied-item/use-item-arrives'
 import { Ember } from '../shell/Ember'
 import { Icon } from '../shell/Icon'
 import { imageNamed, ItemImage } from '../shell/item-images'
 import { ItemIcon } from '../shell/ItemIcon'
 import type { PlayingPart } from './playing-part'
+import { WearPlaying } from './WearPlaying'
 import { useCardInWords } from '../copied-item/card-in-words'
 
 function Verdict(props: {
@@ -114,7 +113,6 @@ export function PlayingCopied(
 ): React.JSX.Element {
   const { view, texts, act, card, open, onOpen, whole, onCheck, adjust, many } = props
   const { t } = texts
-  const worn = typeof view.copied === 'object' ? view.copied.worn : null
   const root = useRef<HTMLElement>(null)
   useItemArrives(root, {
     id: card.id,
@@ -154,26 +152,7 @@ export function PlayingCopied(
             texts={texts}
             wear={
               view.example ? undefined : (
-                <WearCopied
-                  card={card}
-                  texts={texts}
-                  worn={worn}
-                  owner={view.wearer}
-                  goesTo={
-                    view.wearer && (
-                      <WearerButton
-                        wearer={view.wearer}
-                        texts={texts}
-                        onPress={() => act({ name: 'playing-open', place: 'pieces' })}
-                      />
-                    )
-                  }
-                  onWear={(slot) => act({ name: 'playing-wear', id: card.id, slot })}
-                  onUndo={() => act({ name: 'playing-unwear' })}
-                  onJewel={() => act({ name: 'playing-jewel', id: card.id })}
-                  jewelNote={jewelNote(view.jewels, texts)}
-                  onRight={(slot) => act({ name: 'playing-wear', id: card.id, slot })}
-                />
+                <WearPlaying view={view} texts={texts} act={act} card={card} />
               )
             }
             onAsk={() => {

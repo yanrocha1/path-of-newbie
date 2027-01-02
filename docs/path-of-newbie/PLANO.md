@@ -38,8 +38,8 @@ Situação da versão 0.16.1, em janeiro de 2027.
 - **Filtro de itens da build:** desligado de início. Um arquivo só do app na pasta do jogo, por cima do filtro da pessoa, que muda com o nível e a fase (`src/main/poe2/session-help`). Acompanha as versões do NeverSink quando a pessoa aceita (`src/main/poe2/neversink`).
 - Últimos avisos do app, e um lembrete de olhar os vendedores ao subir de nível.
 - **Estatísticas de uso:** quantos usam por dia, semana e mês e quantos estão abertos agora, sem saber quem. Vem ligada, com aviso antes, e desliga em Ajustes, Dados e limpeza. O serviço está em [contagem](../../contagem/LEIA-ME.md).
-- Janela flutuante por cima do jogo e segunda tela.
-- **Painel por cima do jogo:** F6 abre e fecha. Mostra o último valor, a cotação, os itens copiados que têm valor e o próximo ponto. Falta provar com o jogo aberto ([roteiro](provas/painel-por-cima-do-jogo.md)).
+- Segunda tela.
+- **Painel por cima do jogo:** F8 abre e fecha, e a pessoa pode trocar a tecla. Uma janela só, com abas: Agora, Árvore, Campanha ou Atlas, e Itens; no pé, as cotações. Entra no lugar do painel do F6 e da janela flutuante. Falta provar com o jogo aberto ([roteiro](provas/painel-unico.md)).
 - **Atlas:** a árvore principal é um mapa que se arrasta e dá zoom, com o próximo ponto e a opção a escolher. Uma rota para cada mecânica, rota pelo que a pessoa quer e importação de rota. Os personagens da mesma liga usam um Atlas só, sem pergunta: pontos, rota e passos. Os três mestres, com as 4 opções que vale pegar em cada um, em ordem, e a próxima em destaque.
 
 ## Falta

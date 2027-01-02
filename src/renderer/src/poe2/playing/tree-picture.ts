@@ -75,6 +75,9 @@ export class TreePicture {
   private shownAt = performance.now()
   private waiting = 0
 
+  /** `keepsWhole`: false where the memory counts more than the edges while the map moves. */
+  constructor(private readonly keepsWhole = true) {}
+
   /** `end`: where the map is going to stop. `again` asks for another frame, while there is more to
    *  draw. */
   draw(
@@ -203,12 +206,15 @@ export class TreePicture {
   }
 
   private isWholeNew(end: Seen): boolean {
-    return this.whole !== null && isOf(this.whole, end)
+    return !this.keepsWhole || (this.whole !== null && isOf(this.whole, end))
   }
 
   /** The drawings of the game come one after the other, and it asks for all of them: it waits until
    *  they stop coming, unless there is none and the map is already moving. */
   private wholeToMake(end: Seen): Making | null {
+    if (!this.keepsWhole) {
+      return null
+    }
     const now = performance.now()
     const isStill = this.isStill()
     const isQuiet = now - this.artAt >= ART_QUIET_MS

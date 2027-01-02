@@ -2,12 +2,8 @@ import { describe, expect, it } from 'vitest'
 import { ANSWER_LIMIT, readGlanceAct, readGlanceSnapshot, readWindowsReport } from './glance'
 import { elsewhere, readQuestion } from './question'
 import { readShortcut } from './shortcut'
-import {
-  LEAST_OPACITY,
-  readMiniSettings,
-  readOverSettings,
-  readWindowsChange
-} from './windows-state'
+import { LEAST_OPACITY, readPanelSettings } from './panel'
+import { readOverSettings, readWindowsChange } from './windows-state'
 
 const TIP = {
   tone: 'gem',
@@ -111,32 +107,31 @@ const SNAPSHOT = {
 
 describe('what the app may ask of its small windows', () => {
   it('takes only known changes with the right kind of value', () => {
-    expect(readWindowsChange({ name: 'mini', value: true, path: 'C:/' })).toEqual({
-      name: 'mini',
+    expect(readWindowsChange({ name: 'panel', value: true, path: 'C:/' })).toEqual({
+      name: 'panel',
       value: true
     })
     for (const bad of [
       null,
-      { name: 'mini', value: 'yes' },
+      { name: 'panel', value: 'yes' },
       { name: 'run', value: true },
-      { name: 'miniPlace', value: { x: 9 } },
-      { name: 'shortcut', value: 'Ctrl+C' },
-      { name: 'opacity', value: Number.NaN }
+      { name: 'panelPlace', value: { x: 9 } },
+      { name: 'panelShortcut', value: 'Ctrl+C' },
+      { name: 'panelOpacity', value: Number.NaN }
     ]) {
       expect(() => readWindowsChange(bad)).toThrow(/Blocked/)
     }
   })
 
   it('never lets the window fade until it cannot be found', () => {
-    expect(readWindowsChange({ name: 'opacity', value: 0 })).toEqual({
-      name: 'opacity',
+    expect(readWindowsChange({ name: 'panelOpacity', value: 0 })).toEqual({
+      name: 'panelOpacity',
       value: LEAST_OPACITY
     })
-    expect(readMiniSettings({ on: true, opacity: 1, shortcut: 'A' })).toEqual({
+    expect(readPanelSettings({ on: true, opacity: 1, shortcut: 'A' })).toEqual({
       on: true,
       opacity: LEAST_OPACITY,
-      shortcut: 'F8',
-      clicksPass: false
+      shortcut: 'F8'
     })
   })
 })
@@ -266,7 +261,18 @@ describe('what the small windows are told and may ask', () => {
     })
     expect(() => readGlanceAct({ name: 'whole-push', x: '300' })).toThrow(/Blocked/)
     expect(readGlanceAct({ name: 'hide', target: 'PathOfExile' })).toEqual({ name: 'hide' })
-    for (const bad of [{ name: 'press', value: 'F5' }, { name: 'click' }, { name: 'opacity' }, 7]) {
+    // Where the mouse is comes from the system, never from the page.
+    expect(readGlanceAct({ name: 'panel-hold', how: 'move', x: 9 })).toEqual({
+      name: 'panel-hold',
+      how: 'move'
+    })
+    expect(readGlanceAct({ name: 'panel-pull', x: 9 })).toEqual({ name: 'panel-pull' })
+    for (const bad of [
+      { name: 'press', value: 'F5' },
+      { name: 'click' },
+      { name: 'panel-hold', how: 'close' },
+      7
+    ]) {
       expect(() => readGlanceAct(bad)).toThrow(/Blocked/)
     }
   })
@@ -293,7 +299,7 @@ describe('what the small windows are told and may ask', () => {
   })
 
   it('puts a copied item only in a place of the character', () => {
-    const act = { name: 'item-wear', id: 'copied-item-1', slot: 'Ring 2' }
+    const act = { name: 'playing-wear', id: 'copied-item-1', slot: 'Ring 2' }
     expect(readGlanceAct({ ...act, text: 'more' })).toEqual(act)
     for (const slot of [undefined, 'Pocket', 7, '__proto__']) {
       expect(() => readGlanceAct({ ...act, slot })).toThrow(/Blocked/)

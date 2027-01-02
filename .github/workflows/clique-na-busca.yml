@@ -1,6 +1,6 @@
 name: Clique na busca
 
-# Só roda quando a peça que cuida do clique muda. Abre a busca e a janelinha sobre um jogo de mentira, com a
+# Só roda quando a peça que cuida do clique muda. Abre a busca e o painel sobre um jogo de mentira, com a
 # janela principal em cada estado, e clica e digita. Máquina descartável, sem segredos e sem publicar nada.
 on:
   pull_request:
@@ -10,6 +10,7 @@ on:
       - config/scripts/poe2/windows/clique-na-busca/**
       - src/main/poe2/windows/above-game.ts
       - src/main/poe2/windows/keyboard-return.ts
+      - src/main/poe2/windows/panel-window.ts
       - src/main/poe2/windows/rest-app.ts
       - src/main/poe2/windows/whole-window.ts
   workflow_dispatch:
@@ -56,10 +57,10 @@ jobs:
           }
           $erros = 0
           # Sem o conserto tem de dar errado: senão a máquina não mostra o defeito, e o resto não prova nada.
-          foreach ($cena in 'nunca-focado', 'mini') {
+          foreach ($cena in 'nunca-focado') {
             if ((Provar 'sem' $cena) -eq 0) { $erros++; Write-Host "sem o conserto, $cena deveria dar errado" }
           }
-          foreach ($cena in 'nunca-focado','ja-focado','minimizado','aberto-minimizado','minimizado-e-de-volta','bandeja','bandeja-nunca-visto','nunca-criada','maximizado','sem-tomar-foco','outra-tela','duas-janelas','mini','mini-e-busca','tres-vezes','fecha-sem-clicar','pagina-recarrega','principal-mostrada-depois','principal-ativada-depois','volta-ao-app') {
+          foreach ($cena in 'nunca-focado','ja-focado','minimizado','aberto-minimizado','minimizado-e-de-volta','bandeja','bandeja-nunca-visto','nunca-criada','maximizado','sem-tomar-foco','outra-tela','duas-janelas','painel','painel-minimizado','painel-bandeja','painel-e-busca','tres-vezes','fecha-sem-clicar','pagina-recarrega','principal-mostrada-depois','principal-ativada-depois','volta-ao-app') {
             if ((Provar 'com' $cena) -ne 0) { $erros++ }
           }
           Write-Host "erros: $erros"

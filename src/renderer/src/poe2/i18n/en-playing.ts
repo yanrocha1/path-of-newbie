@@ -7,7 +7,6 @@ export const enPlaying: Record<keyof typeof ptPlaying, string> = {
   ...enAhead,
   ...enGear,
   playing: 'Playing',
-  playLevel: 'Your level',
   playMoreTools: 'More of this screen',
   playMoreOf: 'Skill',
   playPoints: '{n} of {all} passive points',

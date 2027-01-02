@@ -9,7 +9,6 @@ import {
   readChoice,
   readWholeSettings
 } from './whole'
-import { DEFAULT_MINI } from './windows-state'
 
 type Rect = { x: number; y: number; width: number; height: number }
 const isOver = (a: Rect, b: Rect): boolean =>
@@ -26,7 +25,7 @@ function ofGame({ x, y, width, height }: Rect): Record<string, Rect> {
   }
 }
 
-it('begins as it always was, with keys that are neither of the panel nor of the small window', () => {
+it('begins as it always was, with keys that are not those of the panel', () => {
   expect(readWholeSettings(undefined)).toEqual({ opens: 'card', shortcut: 'F9', aside: 0 })
   expect(readWholeSettings({ opens: 'everything', shortcut: 'A' })).toEqual(DEFAULT_WHOLE)
   expect(readWholeSettings({ opens: 'column', shortcut: 'F7', aside: -0.2 })).toEqual({
@@ -35,7 +34,7 @@ it('begins as it always was, with keys that are neither of the panel nor of the 
     aside: -0.2
   })
   expect(readWholeSettings({ aside: 'left' }).aside).toBe(0)
-  expect([DEFAULT_PANEL.shortcut, DEFAULT_MINI.shortcut]).not.toContain(DEFAULT_WHOLE.shortcut)
+  expect(DEFAULT_PANEL.shortcut).not.toBe(DEFAULT_WHOLE.shortcut)
 })
 
 it.each([

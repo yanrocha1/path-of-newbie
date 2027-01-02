@@ -33,6 +33,18 @@ export function hasPointToSpend(
   )
 }
 
+/** Whether it is known that they have no point to spend: what comes next is then a step of the road. */
+export function hasNoPoint(view: PlayingView | null, plan: LevelingPlan | null): boolean {
+  const tree = view?.tree
+  if (!plan || !tree || view.example) {
+    return false
+  }
+  // Nobody the app knows plays this build yet: they have no point, and it stays unsaid that one does.
+  return tree.begins === true
+    ? !plan.over.is
+    : view.following && !tree.elsewhere && !isCountToAsk(tree) && !hasPointToSpend(view, plan)
+}
+
 /** The next step of somebody with no point to spend: one that only asks to spend them would be of
  *  nothing they can do now. To give some back they can. */
 export function stepWithoutPoint(plan: LevelingPlan): LevelingStep | null {
@@ -46,13 +58,7 @@ export function useWithRoad(view: PlayingView | null): PlayingView | null {
   const { t } = useText()
   const words = useLevelingWords()
   const plan = useLeveling((state) => state.plan)
-  const tree = view?.tree
-  const isKnown =
-    view && !view.example && view.following && tree && !tree.elsewhere && !isCountToAsk(tree)
-  // Nobody the app knows plays this build yet: they have no point, and it stays unsaid that one does.
-  const isToBegin = !view?.example && tree?.begins === true && plan?.over.is === false
-  const step =
-    plan && (isToBegin || (isKnown && !hasPointToSpend(view, plan))) ? stepWithoutPoint(plan) : null
+  const step = plan && hasNoPoint(view, plan) ? stepWithoutPoint(plan) : null
   const note = step && words.note(step)
   const spare = plan && stepOf(plan, plan.spare ?? null)
   const packed =

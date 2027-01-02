@@ -68,11 +68,14 @@ export function PlayingTreeMap(props: {
   tools: React.ReactNode
   /** What is over the map, which the next point keeps out of. */
   notice?: HTMLElement | null
+  /** In the small window over the game: only the part in sight is drawn. `still`: nor is it moved. */
+  crop?: 'still' | 'moving'
 }): React.JSX.Element {
   const { data, path, ahead, texts } = props
   const { look, asked, back } = ahead
   const { t } = texts
   const jewels = props.jewels ?? NO_JEWELS
+  const isStill = props.crop === 'still'
   const isChoosing = jewels.choosing !== undefined
   const openId = jewels.open?.socket
   const box = useRef<HTMLElement | null>(null)
@@ -87,7 +90,7 @@ export function PlayingTreeMap(props: {
   const { free } = room
   const drawings = useGameArt()
   const [camera] = useState(() => new MovingCamera())
-  const [picture] = useState(() => new TreePicture())
+  const [picture] = useState(() => new TreePicture(props.crop === undefined))
   const [under, setUnder] = useState<TreePoint | null>(null)
   /** The numbers of what comes after are seen only beside the next point. */
   const [isOrdered, setOrdered] = useState(false)
@@ -309,9 +312,9 @@ export function PlayingTreeMap(props: {
           aria-label={t('playTreeLabel')}
           aria-description={t('playTreeKeys')}
           className={under && (!path.clickable || clicks.on(under)) ? 'over-point' : ''}
-          {...hand}
+          {...(isStill ? {} : hand)}
         />
-        {names.layer}
+        {isStill ? null : names.layer}
         <span ref={lit} className="pl-lit" aria-hidden="true">
           <i />
           <b />
@@ -360,7 +363,7 @@ export function PlayingTreeMap(props: {
           <ClickedNews clicked={props.clicked} onUndo={props.onUndo} texts={texts} />
         </SocketNews>
       </div>
-      <div className="pl-tools">
+      <div className="pl-tools" hidden={isStill}>
         {props.tools}
         <span className="pl-zoom">
           <MapTool icon="less" label={t('zoomOut')} onPress={() => zoom(1 / ZOOM_STEP)} />
@@ -381,7 +384,7 @@ export function PlayingTreeMap(props: {
           ) : null}
         </span>
       </div>
-      {hasSets ? (
+      {hasSets && !isStill ? (
         <SetsKey
           now={path.setsNow}
           ahead={ahead}

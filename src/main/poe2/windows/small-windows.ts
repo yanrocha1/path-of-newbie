@@ -1,8 +1,8 @@
 import { POE2_PICTURES_CHANNELS } from '../../../shared/poe2/game-pictures'
 import { POE2_WINDOWS_CHANNELS } from '../../../shared/poe2/windows/windows-state'
 
-/** The pages of the second screen, the mini window and the answer over the game, from when each is made. Apart from the
- *  windows themselves, so that whoever guards the channels does not load them. */
+/** The pages of the second screen and of what is over the game, from when each is made. Apart from the windows
+ *  themselves, so that whoever guards the channels does not load them. */
 const pages = new WeakSet<object>()
 
 export function noteSmallWindow(page: object): void {

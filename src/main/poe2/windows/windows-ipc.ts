@@ -35,7 +35,7 @@ function onlyGlance(event: IpcMainInvokeEvent): GlanceKind {
   return kind
 }
 
-/** The channels of the second screen and the mini window; each says who may use it. */
+/** The channels of the second screen and of what is over the game; each says who may use it. */
 export function registerPoe2WindowsHandlers(
   readTree: (version: Poe2TreeVersion) => Promise<Poe2CompactTree | null>
 ): void {
@@ -76,7 +76,8 @@ export function registerPoe2WindowsHandlers(
   })
   ipcMain.handle(POE2_WINDOWS_CHANNELS.tree, (event, raw: unknown) => {
     const version = POE2_TREE_VERSIONS.find((known) => known === raw)
-    if (onlyGlance(event) !== 'second' || !version) {
+    const kind = onlyGlance(event)
+    if ((kind !== 'second' && kind !== 'panel') || !version) {
       throw new Error('Blocked by Path of Newbie: unknown tree')
     }
     return readTree(version)

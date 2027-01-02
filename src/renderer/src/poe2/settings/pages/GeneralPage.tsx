@@ -4,7 +4,7 @@ import { useMissingGameTexts } from '../../game-tip/use-game-words'
 import { useText } from '../../i18n/use-text'
 import { updatePreferences, usePoe2Preferences } from '../../preferences/preferences-store'
 import { openReadyScreen } from '../../ready-to-play/ready-screen'
-import { SecondScreenRow, WindowsPanel } from '../../windows/WindowsPanel'
+import { SecondScreenRow } from '../../windows/SecondScreenRow'
 import { CopiedItemSetting } from '../CopiedItemSetting'
 import { OverGameSetting } from '../OverGameSetting'
 import { WholeSetting } from '../WholeSetting'
@@ -86,7 +86,6 @@ export function GeneralPage(): React.JSX.Element {
           onChange={(next) => updatePreferences({ lastMap: next })}
         />
       </SettingGroup>
-      <WindowsPanel />
       <SettingGroup title={t('copiedTitle')}>
         <CopiedItemSetting />
         <WholeSetting />

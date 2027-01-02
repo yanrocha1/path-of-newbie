@@ -8,12 +8,6 @@
     color: var(--poe2-muted);
     font-size: max(13px, 0.96em);
   }
-  .mini-playing .next-set {
-    grid-column: 1 / -1;
-    margin-top: 0;
-    font-size: 13px;
-    line-height: 1.35;
-  }
   /* A number in the queue: only the edge and the digit take the colour, for a full circle is the tag. */
   .pl-map.with-sets .pl-spot[data-set] {
     --set: var(--poe2-set-1);

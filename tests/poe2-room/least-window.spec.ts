@@ -39,13 +39,6 @@ const WINDOWS = {
       [420, 600, 1],
       [740, 540, 1]
     ]
-  ],
-  mini: [
-    ['playing/playing:mini', 'playing/playing:miniItem', 'playing/weapon-sets:mini'],
-    [
-      [320, 320, 1],
-      [360, 340, 1]
-    ]
   ]
 } as const
 

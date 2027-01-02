@@ -8,13 +8,11 @@ import {
   hasLeft,
   placeInCorner
 } from '../../../shared/poe2/windows/over-place'
-import type { PanelCorner } from '../../../shared/poe2/windows/panel'
 import { placeApart } from '../../../shared/poe2/windows/panel-place'
 import type { OverPlace, OverSettings } from '../../../shared/poe2/windows/windows-state'
 import type { WindowRect } from '../../window/presentation/window-bounds-validation'
 import type { GameWindow } from './game-window'
 import { createOverHost } from './over-host'
-import { createOverPanel } from './over-panel'
 
 const ANSWERED_MS = 8_000
 /** The engine may be starting. Its answer still shows when it comes later. */
@@ -51,16 +49,13 @@ export function createOverGame(outside: {
   /** What the card may use of the game's monitor, or of the cursor's when the game's place is unknown. */
   readonly areaOf: (game: WindowRect | null, cursor: Point) => WindowRect
   readonly settings: () => OverSettings
-  /** The small window that stays shows the answer itself. */
-  readonly isMiniOpen: () => boolean
+  /** The whole search is there, in the place of the card. */
+  readonly isSearching: () => boolean
   /** Whether the game, in front at a new copy, hides whatever shows over it. */
   readonly tellHidden: (isHidden: boolean) => void
   readonly tell: (window: BrowserWindow) => void
-  /** The game's own place, in the units of the screen. */
-  readonly placeOf?: (game: WindowRect) => WindowRect
-  readonly corner?: () => PanelCorner
-  readonly panelChanged?: () => void
-  readonly panelBegins?: () => void
+  /** Where the panel is, and what closes it. */
+  readonly panel?: { readonly at: () => WindowRect | null; readonly hide: () => void }
   /** False where no window may show. */
   readonly mayShow: () => boolean
 }) {
@@ -77,32 +72,11 @@ export function createOverGame(outside: {
     open: outside.open,
     tell: outside.tell,
     mayShow: outside.mayShow,
-    closed: () => {
-      rest()
-      panel.closed()
-    }
+    closed: rest
   })
-  const panel = createOverPanel({
-    host,
-    game: outside.game,
-    areasOf: (game) => {
-      const area = outside.areaOf(game, outside.cursor())
-      return { game: (game && outside.placeOf?.(game)) ?? area, card: area }
-    },
-    corner: () => outside.corner?.() ?? 'left-top',
-    tellHidden: outside.tellHidden,
-    begins: () => outside.panelBegins?.(),
-    changed: () => {
-      if (panel.place()) {
-        makeRoom()
-      }
-      outside.panelChanged?.()
-    }
-  })
-
   function hide(): void {
     rest()
-    host.hide('card')
+    host.hide()
   }
 
   /** Never one over the other. Where both do not fit, the answer stays: it was asked for last. */
@@ -112,17 +86,17 @@ export function createOverGame(outside: {
       corner: placeInCorner
     }
     const place = where[outside.settings().place]
-    const apart = placeApart(place, from, area, OVER_SIZE, panel.place()?.seen ?? null)
+    const apart = placeApart(place, from, area, OVER_SIZE, outside.panel?.at() ?? null)
     if (!apart) {
-      panel.hide()
+      outside.panel?.hide()
     }
     return apart ?? place(from, area, OVER_SIZE)
   }
 
-  /** The panel came, or changed its corner, with the card already there. */
+  /** The panel came, or was moved, with the card already there. */
   function makeRoom(): void {
-    if (copy?.over && host.has('card')) {
-      host.show('card', placeOf(copy.from, copy.over.area))
+    if (copy?.over && host.isShown()) {
+      host.show(placeOf(copy.from, copy.over.area))
     }
   }
 
@@ -134,13 +108,13 @@ export function createOverGame(outside: {
       one.isLeft ||
       !outside.game.isFront(over.game) ||
       !outside.settings().on ||
-      outside.isMiniOpen()
+      outside.isSearching()
     ) {
       hide()
       return
     }
-    if (isNew || !host.has('card')) {
-      host.show('card', placeOf(one.from, over.area))
+    if (isNew || !host.isShown()) {
+      host.show(placeOf(one.from, over.area))
     } else {
       host.tell()
     }
@@ -166,7 +140,7 @@ export function createOverGame(outside: {
       isLeft: false
     }
     copy = mine
-    if (!outside.settings().on || outside.isMiniOpen()) {
+    if (!outside.settings().on || outside.isSearching()) {
       hide()
       return
     }
@@ -193,7 +167,7 @@ export function createOverGame(outside: {
         copy.card.id === card.id &&
         card.kept &&
         !copy.card.kept &&
-        host.has('card')
+        host.isShown()
       ) {
         // Copied again to say it is worn: the confirmation stays where the person is looking.
         copy = {
@@ -217,7 +191,7 @@ export function createOverGame(outside: {
         copy.isValuing = isValuing(card)
         copy.card = card
         // The value never brings back what already left: only the answer does.
-        if (copy.over && (isFirstAnswer || ((isOtherWait || isServed) && host.has('card')))) {
+        if (copy.over && (isFirstAnswer || ((isOtherWait || isServed) && host.isShown()))) {
           present(copy, false)
         } else {
           host.tell()
@@ -225,27 +199,10 @@ export function createOverGame(outside: {
       }
     },
     /** Null while nothing is to be seen. */
-    card: (): CopiedItemCard | null => (host.has('card') ? (copy?.card ?? null) : null),
-    cardAt: host.cardAt,
-    panel: {
-      toggle: panel.toggle,
-      hide: panel.hide,
-      place: panel.place,
-      moved: () => {
-        panel.moved()
-        makeRoom()
-      },
-      /** Something it shows changed. */
-      tell: () => {
-        if (panel.place()) {
-          host.tell()
-        }
-      }
-    },
+    card: (): CopiedItemCard | null => (host.isShown() ? (copy?.card ?? null) : null),
+    makeRoom,
     isPage: host.isPage,
     hide,
-    /** The person turned the answer off: only the panel may keep the window. */
-    turnedOff: () => (panel.place() ? hide() : host.close()),
     close: host.close
   }
 }

@@ -1,7 +1,6 @@
 import { POE2_COPIED_ITEM_CHANNELS, type CopiedItemWanted } from '../../../shared/poe2/copied-item'
 import { sendToTrustedUIRenderer } from '../../ipc/ui'
 import type { TradeValueDesk } from '../trade-value'
-import { showApp } from '../windows/glance-window'
 import { feedWholeSearch, onCopiedItemAct } from '../windows/poe2-windows'
 import { linesToAdjust } from './adjusted-lines'
 import type { createCopiedItemDesk } from './copied-item-desk'
@@ -27,15 +26,8 @@ export function followSmallWindows(
     if (name === 'item-dismiss') {
       desk.dismiss(id)
     } else if (desk.card()?.id === id) {
-      const wanted: CopiedItemWanted =
-        name === 'item-wear'
-          ? { id, what: 'wear', slot: act.slot }
-          : { id, what: name === 'item-ask' ? 'ask' : 'search' }
-      // A search opens the person's browser, and the app would come over it. A piece kept as worn
-      // leaves the person in the game.
-      if (wanted.what === 'ask') {
-        showApp()
-      }
+      // The app stays behind: the search opens the person's browser.
+      const wanted: CopiedItemWanted = { id, what: 'search' }
       sendToTrustedUIRenderer(POE2_COPIED_ITEM_CHANNELS.wanted, wanted)
     }
   })

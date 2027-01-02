@@ -130,7 +130,7 @@ const expected = {
   wearer,
   pieces: Object.keys((wearer ? pieces.piles[pileOf(wearer)] : pieces)?.now ?? {}).toSorted(),
   copiedItem: json('poe2-copied-item.json')?.on === true,
-  opacity: json('poe2-windows.json')?.mini?.opacity ?? null,
+  opacity: json('poe2-windows.json')?.panel?.opacity ?? null,
   chats,
   accounts: (settings.claudeManagedAccounts ?? []).map((one) => one.email)
 }

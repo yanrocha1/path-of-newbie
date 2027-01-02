@@ -3,14 +3,13 @@ import type { CopiedItemCard } from '../../../shared/poe2/copied-item'
 import type { WindowsReport } from '../../../shared/poe2/windows/glance'
 import { NO_ACCOUNT, type QuestionOrigin } from '../../../shared/poe2/windows/question'
 import type { WindowRect } from '../../window/presentation/window-bounds-validation'
+import { CURRENT_TRADE_LEAGUE } from '../../../shared/poe2/trade'
 import { placeWithinReach } from './window-place'
 
 const MONITOR = { x: 0, y: 0, width: 1920, height: 1040 }
 const RIGHT = { x: 1920, y: 0, width: 1280, height: 984 }
 
 const mocks = vi.hoisted(() => ({
-  keyIsFree: true,
-  giveBack: vi.fn(),
   areas: [] as WindowRect[],
   screenTold: new Map<string, () => void>(),
   isGameInFront: false,
@@ -18,18 +17,17 @@ const mocks = vi.hoisted(() => ({
   hidesOthers: false,
   cursor: { x: 300, y: 400 },
   over: null as null | { options: object; passes: boolean; page: object },
-  saved: { miniBounds: null as WindowRect | null },
-  mini: null as null | {
-    bounds: WindowRect
+  panel: null as null | {
+    options: object
     passes: boolean
-    told: Map<string, () => void>
+    page: object
     send: ReturnType<typeof vi.fn>
   }
 }))
 
 vi.mock('electron', () => ({
   app: { getPath: () => '' },
-  globalShortcut: { register: () => mocks.keyIsFree, unregister: () => {} },
+  globalShortcut: { register: () => true, unregister: () => {} },
   screen: {
     getAllDisplays: () => mocks.areas.map((workArea) => ({ workArea })),
     getCursorScreenPoint: () => mocks.cursor,
@@ -53,9 +51,6 @@ vi.mock('../../ipc/ui', () => ({
   getTrustedUIRendererWindow: () => null,
   sendToTrustedUIRenderer: vi.fn()
 }))
-vi.mock('./keyboard-return', () => ({
-  followKeyboard: () => ({ look: () => {}, giveBack: mocks.giveBack })
-}))
 vi.mock('./game-window', () => ({
   createGameWindow: () => ({
     find: async () =>
@@ -70,13 +65,13 @@ vi.mock('./kept-question', () => ({
   readKeptQuestion: async () => null
 }))
 vi.mock('./windows-store', async () => {
-  const { DEFAULT_MINI, DEFAULT_OVER } = await import('../../../shared/poe2/windows/windows-state')
+  const { DEFAULT_OVER } = await import('../../../shared/poe2/windows/windows-state')
   const { DEFAULT_PANEL } = await import('../../../shared/poe2/windows/panel')
   const { DEFAULT_WHOLE } = await import('../../../shared/poe2/windows/whole')
   let saved = {
-    mini: DEFAULT_MINI,
     over: DEFAULT_OVER,
     panel: DEFAULT_PANEL,
+    panelPlace: null,
     whole: DEFAULT_WHOLE,
     hiddenToldAt: null as number | null,
     language: 'pt',
@@ -84,19 +79,10 @@ vi.mock('./windows-store', async () => {
     secondMaximized: false,
     secondChat: false
   }
-  const saveWindows = (patch: Partial<typeof saved> & { miniBounds?: WindowRect | null }): void => {
-    const { miniBounds, ...rest } = patch
-    saved = { ...saved, ...rest }
-    if (miniBounds !== undefined) {
-      mocks.saved.miniBounds = miniBounds
-    }
-  }
   return {
     loadSavedWindows: async () => {},
-    savedWindows: () => ({ ...saved, miniBounds: mocks.saved.miniBounds }),
-    saveWindows,
-    saveMini: (patch: Partial<typeof DEFAULT_MINI>) =>
-      saveWindows({ mini: { ...saved.mini, ...patch } })
+    savedWindows: () => saved,
+    saveWindows: (patch: Partial<typeof saved>) => void (saved = { ...saved, ...patch })
   }
 })
 vi.mock('./glance-window', () => ({
@@ -104,39 +90,23 @@ vi.mock('./glance-window', () => ({
   showApp: () => {},
   createGlanceWindow: (kind: string, options: WindowRect) => {
     const { x, y, width, height } = options
-    if (kind === 'over') {
-      const page = { send: () => {}, on: () => {} }
-      const over = { options, passes: false, page }
-      mocks.over = over
-      return {
-        webContents: page,
-        on: () => {},
-        once: () => {},
-        isDestroyed: () => false,
-        destroy: () => {},
-        setBounds: () => {},
-        getBounds: () => ({ x, y, width, height }),
-        setAlwaysOnTop: () => {},
-        setIgnoreMouseEvents: (passes: boolean) => void (over.passes = passes)
-      }
-    }
-    const told = new Map<string, () => void>()
-    const mini = { bounds: { x, y, width, height }, passes: false, told, send: vi.fn() }
-    mocks.mini = mini
+    const send = vi.fn()
+    const page = { send, on: () => {} }
+    const made = { options, passes: false, page, send }
+    mocks[kind === 'over' ? 'over' : 'panel'] = made
     return {
-      webContents: { send: mini.send },
-      on: (name: string, tell: () => void) => told.set(name, tell),
-      once: () => {},
-      close: () => told.get('closed')?.(),
-      blur: () => {},
+      webContents: page,
+      on: () => {},
+      once: (_name: string, act: () => void) => void setTimeout(act, 0),
       isDestroyed: () => false,
       isMinimized: () => false,
-      isMaximized: () => false,
+      isVisible: () => true,
+      showInactive: () => {},
+      destroy: () => {},
+      setBounds: () => {},
+      getBounds: () => ({ x, y, width, height }),
       setAlwaysOnTop: () => {},
-      setOpacity: () => {},
-      setIgnoreMouseEvents: (passes: boolean) => void (mini.passes = passes),
-      getBounds: () => mini.bounds,
-      setBounds: (bounds: WindowRect) => void (mini.bounds = bounds)
+      setIgnoreMouseEvents: (passes: boolean) => void (made.passes = passes)
     }
   }
 }))
@@ -161,34 +131,10 @@ const report = (chat: string, origin: QuestionOrigin | null = null): WindowsRepo
 })
 
 beforeEach(() => {
-  mocks.keyIsFree = true
   mocks.areas = [MONITOR]
-  mocks.saved.miniBounds = null
-  windows.changePoe2Windows({ name: 'mini', value: false })
-  windows.changePoe2Windows({ name: 'clicksPass', value: false })
-  windows.changePoe2Windows({ name: 'shortcut', value: 'F8' })
   windows.startPoe2Windows()
   windows.showInPoe2Windows(report('chat-one'))
   windows.actOnGlance('second', { name: 'second-chat', value: true })
-})
-
-it('lets clicks through only while its own shortcut can bring the mouse back', () => {
-  windows.changePoe2Windows({ name: 'mini', value: true })
-  windows.changePoe2Windows({ name: 'clicksPass', value: true })
-  expect(mocks.mini?.passes).toBe(true)
-
-  mocks.keyIsFree = false
-  const taken = windows.changePoe2Windows({ name: 'shortcut', value: 'F9' })
-  expect(taken.shortcutTaken).toBe(true)
-  expect(mocks.mini?.passes).toBe(false)
-  expect(windows.glanceView()).toMatchObject({ clicksPass: false, shortcutTaken: true })
-  windows.actOnGlance('mini', { name: 'let-clicks-pass' })
-  expect(mocks.mini?.passes).toBe(false)
-
-  mocks.keyIsFree = true
-  windows.changePoe2Windows({ name: 'shortcut', value: 'Ctrl+Alt+J' })
-  expect(mocks.mini?.passes).toBe(true)
-  expect(windows.glanceView().shortcutTaken).toBe(false)
 })
 
 it('tells the app while there are unsent words, so that they can be forgotten', async () => {
@@ -206,32 +152,6 @@ it('tells the app while there are unsent words, so that they can be forgotten', 
   )
 })
 
-it('opens with the mouse on it when the shortcut was taken before the app started', () => {
-  windows.changePoe2Windows({ name: 'clicksPass', value: true })
-  mocks.keyIsFree = false
-  windows.changePoe2Windows({ name: 'mini', value: true })
-  expect(mocks.mini?.passes).toBe(false)
-})
-
-it('opens, stays and comes back with its bar on a screen', () => {
-  mocks.saved.miniBounds = { x: 400, y: -300, width: 380, height: 500 }
-  windows.changePoe2Windows({ name: 'mini', value: true })
-  expect(mocks.mini?.bounds).toEqual({ x: 400, y: 0, width: 380, height: 500 })
-
-  mocks.mini!.bounds = { x: 1915, y: 1035, width: 380, height: 340 }
-  mocks.mini!.told.get('moved')?.()
-  expect(mocks.mini?.bounds).toEqual({ x: 1800, y: 1000, width: 380, height: 340 })
-
-  mocks.areas = [MONITOR, RIGHT]
-  mocks.mini!.bounds = { x: 2500, y: 200, width: 380, height: 340 }
-  mocks.areas = [MONITOR]
-  mocks.screenTold.get('display-removed')?.()
-  expect(mocks.mini?.bounds).toEqual({ x: 1800, y: 200, width: 380, height: 340 })
-
-  windows.changePoe2Windows({ name: 'miniPlace', value: true })
-  expect(mocks.mini?.bounds).toEqual({ x: 24, y: 208, width: 380, height: 340 })
-})
-
 it('leaves alone a window whose bar is within reach, and shrinks one larger than the screen', () => {
   const half = { x: -200, y: 700, width: 380, height: 500 }
   expect(placeWithinReach(half, [MONITOR, RIGHT])).toEqual(half)
@@ -241,13 +161,10 @@ it('leaves alone a window whose bar is within reach, and shrinks one larger than
 })
 
 it('tells a window opened later what became of the question', () => {
-  windows.changePoe2Windows({ name: 'mini', value: true })
   const { id } = windows.glanceView().question
   windows.actOnGlance('second', { name: 'draft', id, text: 'Question X' })
   questionDesk.ask({ id, text: 'Question X', chat: 'chat-one' })
-  windows.actOnGlance('mini', { name: 'hide' })
   questionDesk.settle(id, 'sent')
-  windows.changePoe2Windows({ name: 'miniShown', value: true })
   expect(windows.glanceView().question).toMatchObject({ text: '', state: null })
 })
 
@@ -265,7 +182,7 @@ it('says where a kept question came from, and has the app open that conversation
 
   const told = vi.mocked(sendToTrustedUIRenderer)
   told.mockClear()
-  windows.actOnGlance('mini', { name: 'open-origin', id })
+  expect(() => windows.actOnGlance('panel', { name: 'open-origin', id })).toThrow('only shows')
   windows.actOnGlance('second', { name: 'open-origin', id: 'another-one' })
   expect(told).not.toHaveBeenCalled()
   windows.actOnGlance('second', { name: 'open-origin', id })
@@ -320,15 +237,6 @@ it('says at once that it is not known, when the page starts over with a question
   expect(windows.glanceView().question.state).toBe('unsure')
 })
 
-it('gives the keyboard back on Esc, when letting clicks pass and when it hides', () => {
-  windows.changePoe2Windows({ name: 'mini', value: true })
-  mocks.giveBack.mockClear()
-  windows.actOnGlance('mini', { name: 'leave' })
-  windows.actOnGlance('mini', { name: 'let-clicks-pass' })
-  windows.actOnGlance('mini', { name: 'hide' })
-  expect(mocks.giveBack).toHaveBeenCalledTimes(3)
-})
-
 const CARD: CopiedItemCard = {
   id: 'item-1',
   head: { name: 'Doom Loop', base: 'Sapphire Ring', kind: 'ring', rarity: 'rare', unusable: false },
@@ -337,24 +245,19 @@ const CARD: CopiedItemCard = {
   result: null
 }
 
-it('puts the copied item on the small window at once, and keeps it for the second screen', () => {
-  windows.changePoe2Windows({ name: 'mini', value: true })
-  mocks.mini?.send.mockClear()
+it('keeps the copied item for the second screen', () => {
   windows.showCopiedItem(CARD)
-  expect(mocks.mini?.send).toHaveBeenLastCalledWith(
-    'poe2Glance:looked',
-    expect.objectContaining({ copied: CARD, lastCopied: CARD })
-  )
+  expect(windows.glanceView()).toMatchObject({ copied: CARD, lastCopied: CARD })
   windows.showCopiedItem(null)
   expect(windows.glanceView()).toMatchObject({ copied: null, lastCopied: CARD })
 })
 
-it('lets the second screen ask only while it shows the conversation, and the small window never', () => {
-  expect(windows.mayAsk('mini')).toBe(false)
+it('lets the second screen ask only while it shows the conversation, and the panel never', () => {
+  expect(windows.mayAsk('panel')).toBe(false)
   windows.actOnGlance('second', { name: 'second-chat', value: false })
   expect(windows.mayAsk('second')).toBe(false)
-  // The small window has no say in it.
-  windows.actOnGlance('mini', { name: 'second-chat', value: true })
+  // The panel has no say in it.
+  expect(() => windows.actOnGlance('panel', { name: 'second-chat', value: true })).toThrow('only')
   expect(windows.mayAsk('second')).toBe(false)
   windows.actOnGlance('second', { name: 'second-chat', value: true })
   expect(windows.mayAsk('second')).toBe(true)
@@ -442,4 +345,107 @@ it('a copy searches for who chose either of the two that search, and not for who
   })
   expect(said).toEqual([false, true, true])
   changePoe2Windows({ name: 'copyOpens', value: 'card' })
+})
+
+it('the panel has the mouse and never the keyboard, no place in Alt+Tab, and knows nothing of the talk', async () => {
+  const { overTheGame } = await import('./over-window')
+  const { id } = windows.glanceView().question
+  windows.actOnGlance('second', { name: 'draft', id, text: 'About me' })
+  mocks.isGameInFront = true
+  const over = overTheGame({
+    view: windows.glanceView,
+    tellApp: () => {},
+    followShortcut: () => {}
+  })
+  over.panel.press()
+  await vi.waitFor(() => expect(mocks.panel).not.toBeNull())
+  const { options, passes, page } = mocks.panel!
+  expect(options).toMatchObject({ focusable: false, skipTaskbar: true, type: 'toolbar' })
+  expect(passes).toBe(false)
+  expect(over.panel.isPage(page as never)).toBe(true)
+
+  // What the app said before it opened may be of another character.
+  expect(over.panel.view().snapshot).toBeNull()
+  over.panel.fed(false)
+  expect(over.panel.view().snapshot).toBeNull()
+  over.panel.fed(true)
+  expect(over.panel.view().snapshot).not.toBeNull()
+  expect(JSON.stringify(over.panel.view())).not.toContain('About me')
+  over.close()
+  mocks.isGameInFront = false
+})
+
+it('a new price is told to the panel while it is open, and to nobody once it closes', async () => {
+  const { overTheGame } = await import('./over-window')
+  const { panelSources } = await import('./panel-sources')
+  const file = { is: 'ready', at: 5, rates: {} } as never
+  const prices = vi.fn(() => file)
+  panelSources.feed({ prices })
+  mocks.isGameInFront = true
+  mocks.panel = null
+  const over = overTheGame({
+    view: windows.glanceView,
+    tellApp: () => {},
+    followShortcut: () => {}
+  })
+  panelSources.changed()
+  expect(prices).not.toHaveBeenCalled()
+  over.panel.press()
+  await vi.waitFor(() => expect(mocks.panel?.send).toHaveBeenCalledTimes(1))
+  const { send } = mocks.panel!
+  panelSources.changed()
+  expect(send).toHaveBeenCalledTimes(2)
+  over.close()
+  prices.mockClear()
+  panelSources.changed()
+  expect(send).toHaveBeenCalledTimes(2)
+  expect(prices).not.toHaveBeenCalled()
+  panelSources.feed({ prices: () => ({ is: 'off' }) })
+  mocks.isGameInFront = false
+})
+
+it('the hour of the rates moves by itself in the panel left open, with the file of the next hour', async () => {
+  const { overTheGame } = await import('./over-window')
+  const { panelSources } = await import('./panel-sources')
+  const { createPriceDesk, FIRST_LOOK_MS, ASK_EVERY_MS } = await import('../prices/price-desk')
+  const START = Date.parse('2030-01-01T12:00:00.000Z')
+  const file = (at: number, divine: number): string =>
+    JSON.stringify({
+      formato: 1,
+      liga: CURRENT_TRADE_LEAGUE,
+      coletadoEm: new Date(at).toISOString(),
+      cambio: { exalted: 1, chaos: 12, divine },
+      itens: [{ nome: 'Pretend Edge', base: 'Pretend Axe', valor: 3, moeda: 'divine' }]
+    })
+  const files = [file(START, 240), file(START + ASK_EVERY_MS, 252)]
+  mocks.isGameInFront = true
+  mocks.panel = null
+  const over = overTheGame({
+    view: windows.glanceView,
+    tellApp: () => {},
+    followShortcut: () => {}
+  })
+  over.panel.press()
+  await vi.waitFor(() => expect(mocks.panel?.send).toHaveBeenCalledTimes(1))
+  vi.useFakeTimers({ now: START })
+  const fetchFile = vi.fn(async () => files.shift()!)
+  const desk = createPriceDesk({
+    fetchFile,
+    remember: async () => ({ askedAt: null, file: null }),
+    save: async () => {},
+    changed: panelSources.changed
+  })
+  panelSources.feed({ prices: desk.now })
+  const told = (): unknown => mocks.panel!.send.mock.lastCall!.at(-1).panel.rates
+  desk.start()
+  await vi.advanceTimersByTimeAsync(FIRST_LOOK_MS)
+  expect(told()).toEqual({ divine: 240, chaos: 12, at: START })
+  await vi.advanceTimersByTimeAsync(ASK_EVERY_MS + 60_000)
+  expect(told()).toEqual({ divine: 252, chaos: 12, at: START + ASK_EVERY_MS })
+  expect(fetchFile).toHaveBeenCalledTimes(2)
+  desk.stop()
+  over.close()
+  vi.useRealTimers()
+  panelSources.feed({ prices: () => ({ is: 'off' }) })
+  mocks.isGameInFront = false
 })

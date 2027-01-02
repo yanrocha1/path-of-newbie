@@ -22,7 +22,6 @@ import { Icon } from '../shell/Icon'
 import { Engraving } from '../system/Engraving'
 import { OnItsOwn } from './OnItsOwn'
 import { fewReasons } from './over-reasons'
-import { PanelOver } from './PanelOver'
 import { useCardInWords } from '../copied-item/card-in-words'
 
 const slotWord = (slot: string): TextKey | null =>
@@ -210,37 +209,13 @@ export function Over({
   )
 }
 
-/** Over the game, with nothing to press: the answer, one big thing to read at a glance, and the panel the
- *  person opened. */
-export function OverView({
-  copied,
-  cardAt,
-  panel,
-  language
-}: GlanceView): React.JSX.Element | null {
-  const texts = textsIn(language)
-  const card = copied ? (
-    <OnItsOwn key={copied.id}>
-      <Over card={copied} texts={texts} />
-    </OnItsOwn>
-  ) : null
-  return card || panel ? (
+/** Over the game, with nothing to press: the answer, one big thing to read at a glance. */
+export function OverView({ copied, language }: GlanceView): React.JSX.Element | null {
+  return copied ? (
     <div className="poe2 over-view" lang={language === 'en' ? 'en' : 'pt-BR'}>
-      {panel ? (
-        <OnItsOwn>
-          <PanelOver view={panel} texts={texts} />
-        </OnItsOwn>
-      ) : null}
-      {card && cardAt ? (
-        <div
-          className="over-card"
-          style={{ left: cardAt.x, top: cardAt.y, width: cardAt.width, height: cardAt.height }}
-        >
-          {card}
-        </div>
-      ) : (
-        card
-      )}
+      <OnItsOwn key={copied.id}>
+        <Over card={copied} texts={textsIn(language)} />
+      </OnItsOwn>
     </div>
   ) : null
 }

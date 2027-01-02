@@ -1,11 +1,7 @@
 // @vitest-environment happy-dom
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
-import {
-  readGlanceSnapshot,
-  type GlanceView,
-  type WindowsReport
-} from '../../../../shared/poe2/windows/glance'
+import { readGlanceSnapshot, type WindowsReport } from '../../../../shared/poe2/windows/glance'
 import { parsePreferences, usePoe2Preferences } from '../preferences/preferences-store'
 
 const mocks = vi.hoisted(() => ({ tab: null as unknown }))
@@ -45,7 +41,6 @@ const { ChatPanel } = await import('../chat/ChatPanel')
 const { ShellBar } = await import('../shell/ShellBar')
 const { WindowsFeed } = await import('../windows/WindowsFeed')
 const { useWindows } = await import('../windows/windows-store')
-const { MiniView } = await import('../glance/MiniView')
 
 const publish = vi.fn(async (_report: WindowsReport) => {})
 
@@ -75,7 +70,7 @@ beforeEach(() => {
       })
     )
   )
-  useWindows.setState({ state: { secondOpen: true, miniShown: true } as never })
+  useWindows.setState({ state: { secondOpen: true } as never })
 })
 afterEach(() => {
   cleanup()
@@ -94,23 +89,7 @@ const drawn = (place: Element): string[] =>
   [...place.querySelectorAll<HTMLElement>('.po-drawing')].map(
     ({ style }) => /(\w+)\.webp/.exec(style.backgroundImage)?.[1] ?? '?'
   )
-const smallWindow = (): HTMLElement => {
-  const { shown } = publish.mock.lastCall![0]
-  const view: GlanceView = {
-    snapshot: readGlanceSnapshot(shown),
-    language: 'pt',
-    opacity: 90,
-    clicksPass: false,
-    alwaysPass: false,
-    shortcut: 'F8',
-    shortcutTaken: false,
-    copied: null,
-    lastCopied: null,
-    secondChat: true,
-    question: { id: 'question-1', text: '', state: null, elsewhere: null }
-  }
-  return render(<MiniView {...view} />).container
-}
+const inOtherWindows = (): object => readGlanceSnapshot(publish.mock.lastCall![0].shown).agent
 
 it('changes the bot and its name everywhere at once, with an old conversation open', () => {
   mocks.tab = { entityId: 'chat-one', label: 'Anel' }
@@ -125,9 +104,7 @@ it('changes the bot and its name everywhere at once, with an old conversation op
   expect([...page.querySelectorAll('.poe2-answer-line')]).toEqual(answers)
   expect(answers.map((line) => line.querySelector('b')?.textContent)).toEqual(['Sapo', 'Sapo'])
   expect(page.textContent).not.toContain('Coruja')
-  const mini = smallWindow()
-  expect(drawn(mini)).toEqual(['toad'])
-  expect(mini.querySelector('.who')?.textContent).toBe('Sapo')
+  expect(inOtherWindows()).toEqual({ name: 'Sapo', face: 'toad' })
 })
 
 it('is the same bot when it is picked in a new conversation', () => {
@@ -137,5 +114,5 @@ it('is the same bot when it is picked in a new conversation', () => {
   expect(usePoe2Preferences.getState().agentFace).toBe('toad')
   expect(drawn(page.querySelector('.po-bar')!)).toEqual(['toad'])
   expect(drawn(page.querySelector('.living-face')!)).toEqual(['toad'])
-  expect(drawn(smallWindow())).toEqual(['toad'])
+  expect(inOtherWindows()).toMatchObject({ face: 'toad' })
 })

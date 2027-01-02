@@ -76,10 +76,12 @@ export function readSavedPanel(
     ownKeys(panel.shortcut, OLD_PANEL_KEY)
     // The whole search has its own keys and keeps them.
   ].map((own) => (own === wholeKeys ? null : own))
+  // Else the search of somebody who has it there would stop opening.
+  const free = wholeKeys === DEFAULT_PANEL_SHORTCUT ? OLD_PANEL_KEY : DEFAULT_PANEL_SHORTCUT
   return {
     panel: {
       on: miniOn || panelOn,
-      shortcut: first(keys[0] ?? null, keys[1] ?? null) ?? DEFAULT_PANEL_SHORTCUT,
+      shortcut: first(keys[0] ?? null, keys[1] ?? null) ?? free,
       opacity:
         (mini.opacity === OLD_MINI.opacity ? null : readOpacity(mini.opacity)) ??
         DEFAULT_PANEL.opacity

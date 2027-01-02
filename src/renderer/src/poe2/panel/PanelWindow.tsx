@@ -140,7 +140,7 @@ export function PanelWindow(props: GlanceView & { zoom?: number }): React.JSX.El
       <main data-tab={open}>
         <Suspense fallback={null}>
           {open === 'now' ? (
-            <PanelNow now={nowOf(snapshot)} snapshot={snapshot} texts={texts} />
+            <PanelNow now={nowOf(snapshot)} snapshot={snapshot} texts={texts} onOpen={setAsked} />
           ) : open === 'tree' && playing?.tree ? (
             <PanelTree view={playing} tree={playing.tree} texts={texts} />
           ) : open === 'campaign' && report?.act ? (

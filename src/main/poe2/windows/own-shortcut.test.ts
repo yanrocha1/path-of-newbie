@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { DEFAULT_PANEL } from '../../../shared/poe2/windows/panel'
+import { readSavedPanel } from '../../../shared/poe2/windows/panel-saved'
 import { DEFAULT_WHOLE } from '../../../shared/poe2/windows/whole'
 
 const GAME = 40
@@ -76,6 +77,19 @@ it('has the keys of the panel only while the game is in front', async () => {
   expect(windows.keys.size).toBe(0)
   await comes(GAME)
   expect([...windows.keys.keys()]).toEqual(['F9'])
+})
+
+it('leaves F6 to everybody once the old panel is gone, and keeps the keys somebody had chosen', async () => {
+  const after = async (shortcut: string): Promise<string[]> => {
+    const old = { panel: { on: true, shortcut, corner: 'left-top' } }
+    const { panel } = readSavedPanel(old, () => ({ x: 0, y: 0, width: 1920 }))
+    windows.saved = { ...windows.saved, panel }
+    sync()
+    await comes(GAME)
+    return [...windows.keys.keys()].toSorted()
+  }
+  expect(await after('F6')).toEqual(['F8', 'F9'])
+  expect(await after('Alt+J')).toEqual(['Alt+J', 'F9'])
 })
 
 it('knows outside the game that another program has the keys, and tries again at each entry', async () => {

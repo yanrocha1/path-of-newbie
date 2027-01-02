@@ -507,7 +507,7 @@ O lugar do valor já nasce com a altura final, com "vendo no site de trocas", e 
 
 F8 abre e fecha. É um couro só, como o cartão, de 400 por 560 em 1920, com abas pequenas no alto e as cotações no pé (`poe2/panel`). Cada aba tem um destaque só. A aba que não serve no momento não aparece: Campanha e Atlas nunca estão juntas.
 
-- **Agora** mostra uma coisa grande: o próximo ponto num recorte da árvore, com o caminho, o nome e o que dá; ou a próxima etapa; ou o que não pode ficar para trás; ou o próximo ponto do Atlas. Se há um ponto para gastar e também um bônus a pegar, o bônus é uma linha embaixo.
+- **Agora** mostra uma coisa grande: o próximo ponto num recorte da árvore, com o caminho, o nome e o que dá; ou a próxima etapa; ou o que não pode ficar para trás; ou o próximo ponto do Atlas. Se há um ponto para gastar e também um bônus a pegar, o bônus é uma linha embaixo. No endgame, essa linha é o próximo ponto do Atlas. Clicar nela abre a aba dela.
 - **Árvore e Atlas** usam as peças do app, com as cores dos conjuntos de arma. Arrastar e aproximar funcionam; clicar num ponto não marca nada.
 - **Campanha** são as etapas do ato, com a atual em destaque; as feitas ficam apagadas, com um visto.
 - **Itens** tem o último copiado, com o valor grande, e os anteriores do mais caro ao mais barato. Essa frase só aparece quando o app sabe a cotação de todos. Cada item diz a idade do valor, e item sem valor diz por quê.
@@ -518,6 +518,7 @@ F8 abre e fecha. É um couro só, como o cartão, de 400 por 560 em 1920, com ab
 - **Nada se mexe sozinho:** sem animação e sem botão que pisca.
 
 ![Agora, em quatro momentos](visual/painel-unico/agora-1920.webp)
+![Ponto da árvore e do Atlas: a linha de baixo abre a aba Atlas](visual/painel-unico/arvore-e-atlas-1920.webp)
 ![Árvore, Campanha, Atlas e Itens](visual/painel-unico/abas-1920.webp)
 ![Em inglês](visual/painel-unico/ingles-1920.webp)
 ![Por cima do jogo, com um fundo inventado](visual/painel-unico/no-jogo-1440.webp)

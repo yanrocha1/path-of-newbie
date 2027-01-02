@@ -32,6 +32,8 @@ export const enPanel = {
   panelValueOff: 'Price not looked up: it is off in Settings.',
   panelValueUntold: 'Price not looked up. Open the app to read the price notice.',
   panelNotAdjusted: 'the app’s price, not your own',
+  panelShortcutIsPhoto:
+    'In the game, {keys} is also the screenshot key. If you use it, change the panel key.',
   panelShortcutPhoto: 'In the game, {keys} takes a screenshot. Choose another.',
   panelNoRates: 'No recent rates for Divine and Chaos.',
   panelBefore: 'Copied before',

@@ -1,7 +1,13 @@
 import { lazy } from 'react'
 import type { GlanceSnapshot } from '../../../../shared/poe2/windows/glance'
-import type { PanelNow as Now } from '../../../../shared/poe2/windows/panel-now'
+import type {
+  PanelAlso,
+  PanelNow as Now,
+  PanelTab
+} from '../../../../shared/poe2/windows/panel-now'
 import type { PanelStep } from '../../../../shared/poe2/windows/panel-report'
+import { GameArtImage } from '../art/game-art/GameArtImage'
+import { hasGameArt } from '../art/game-art/game-art'
 import { act } from '../glance/MiniNotice'
 import type { Poe2Texts, TextKey } from '../i18n/texts'
 import { NextSet } from '../playing/NextSet'
@@ -61,6 +67,37 @@ function OneStep(props: {
   )
 }
 
+/** The other thing to do, in one line: pressed, it opens its own tab. */
+function AlsoLine(props: {
+  also: PanelAlso
+  who: string
+  texts: Poe2Texts
+  onOpen: (tab: PanelTab) => void
+}): React.JSX.Element {
+  const { also, who, texts, onOpen } = props
+  const { t } = texts
+  const isAtlas = also.is === 'atlas'
+  const icon = isAtlas ? also.atlas.points.find(({ id }) => id === also.atlas.next)?.icon : null
+  const art = { kind: 'icon', name: `atlas/${icon ?? ''}` } as const
+  return (
+    <button type="button" className="pn-also" data-is={also.is} onClick={() => onOpen(also.is)}>
+      {isAtlas ? (
+        <span className="pn-figure" aria-hidden="true">
+          {hasGameArt(art) ? <GameArtImage layers={[{ art }]} size={35} /> : <Icon name="atlas" />}
+        </span>
+      ) : (
+        <StepFigure step={also.step} who={who} />
+      )}
+      <span>
+        <small>{t(isAtlas ? 'panelAtlasNext' : DUE[also.step.look.kind])}</small>
+        <b lang={isAtlas ? also.atlas.language : undefined}>
+          {isAtlas ? also.atlas.name : also.step.name}
+        </b>
+      </span>
+    </button>
+  )
+}
+
 /** Only words, with a symbol over them. */
 function Said(props: {
   symbol: IconName
@@ -85,8 +122,9 @@ export function PanelNow(props: {
   now: Now
   snapshot: GlanceSnapshot | null
   texts: Poe2Texts
+  onOpen: (tab: PanelTab) => void
 }): React.JSX.Element | null {
-  const { now, snapshot, texts } = props
+  const { now, snapshot, texts, onOpen } = props
   const { t } = texts
   const playing = snapshot?.playing
   const openApp = <Button onClick={() => act({ name: 'open-app' })}>{t('winOpenApp')}</Button>
@@ -132,15 +170,7 @@ export function PanelNow(props: {
               <Button onClick={() => act({ name: 'playing-take', id })}>{t('playTook')}</Button>
             ) : null}
           </div>
-          {also ? (
-            <p className="pn-also">
-              <StepFigure step={also} who={playing.who} />
-              <span>
-                <small>{t(DUE[also.look.kind])}</small>
-                <b>{also.name}</b>
-              </span>
-            </p>
-          ) : null}
+          {also ? <AlsoLine also={also} who={playing.who} texts={texts} onOpen={onOpen} /> : null}
         </>
       ) : null
     }

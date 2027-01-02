@@ -52,7 +52,8 @@ A tecla de fábrica agora é F8. Na primeira vez que a versão nova abre (`panel
 - **Os dois desligados:** o painel continua desligado, e as escolhas ficam guardadas.
 - Quem não mudou nada fica com F8, no alto, à esquerda.
 - O tamanho de fábrica da janela antiga não conta como escolha: a pessoa fica com o lugar e ganha o tamanho novo. A transparência de fábrica dela também não conta.
-- Uma tecla igual à da busca (F9) não passa. A busca fica com ela.
+- Uma tecla igual à da busca (F9) não passa. A busca fica com ela. Se a busca já estava em F8, o painel fica em F6.
+- **O F6 fica livre.** O app não o pega mais: a tecla volta para o jogo e para os outros programas. Quem quiser pode escolhê-lo de novo em Ajustes.
 
 ## Quanto pesa
 
@@ -94,7 +95,7 @@ Com o jogo aberto em "Janela sem borda". Leva uns trinta minutos.
 ### Abrir e fechar
 
 1. Com o jogo na frente, aperte F8. O painel abre no alto, à esquerda, sem piscar. F8 de novo fecha.
-2. F8 também é a tecla de foto do jogo. Veja se o jogo ainda tira foto ao abrir o painel. Se incomodar, troque a tecla em Ajustes.
+2. F8 também é a tecla de foto do jogo. Veja se o jogo ainda tira foto ao abrir o painel. Se incomodar, troque a tecla em Ajustes, que avisam disso. Aperte também F6: nada do app abre.
 3. Com ele aberto, ande e use habilidades pelo teclado. O personagem responde como sempre.
 4. Clique em cada aba e, sem clicar no jogo, ande e use uma habilidade de novo. O teclado continua no jogo, e a janela principal do app não aparece.
 5. Repita o passo 4 com o app minimizado e com ele só na bandeja.
@@ -111,7 +112,7 @@ Com o jogo aberto em "Janela sem borda". Leva uns trinta minutos.
 
 ### As outras abas
 
-13. Em Árvore, arraste e use a roda do mouse. O mapa anda liso, e as cores dos conjuntos são as do app.
+13. No endgame, com um ponto da árvore para gastar, Agora mostra a árvore grande e o próximo ponto do Atlas em uma linha embaixo. Clique nela: abre a aba Atlas. Depois, em Árvore, arraste e use a roda do mouse. O mapa anda liso, e as cores dos conjuntos são as do app.
 14. Copie quatro itens com valor. Em Itens, os anteriores ficam do mais caro ao mais barato.
 15. Copie uma peça e aperte "Estou usando". Confira em Jogando que ela foi para o lugar certo. Desfaça.
 16. Compare as cotações do pé com as do app. Deixe o painel aberto quando o preço do dia mudar: ele muda sozinho.

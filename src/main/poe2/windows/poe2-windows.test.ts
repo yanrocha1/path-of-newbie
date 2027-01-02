@@ -3,6 +3,7 @@ import type { CopiedItemCard } from '../../../shared/poe2/copied-item'
 import type { WindowsReport } from '../../../shared/poe2/windows/glance'
 import { NO_ACCOUNT, type QuestionOrigin } from '../../../shared/poe2/windows/question'
 import type { WindowRect } from '../../window/presentation/window-bounds-validation'
+import { CURRENT_TRADE_LEAGUE } from '../../../shared/poe2/trade'
 import { placeWithinReach } from './window-place'
 
 const MONITOR = { x: 0, y: 0, width: 1920, height: 1040 }
@@ -399,6 +400,52 @@ it('a new price is told to the panel while it is open, and to nobody once it clo
   panelSources.changed()
   expect(send).toHaveBeenCalledTimes(2)
   expect(prices).not.toHaveBeenCalled()
+  panelSources.feed({ prices: () => ({ is: 'off' }) })
+  mocks.isGameInFront = false
+})
+
+it('the hour of the rates moves by itself in the panel left open, with the file of the next hour', async () => {
+  const { overTheGame } = await import('./over-window')
+  const { panelSources } = await import('./panel-sources')
+  const { createPriceDesk, FIRST_LOOK_MS, ASK_EVERY_MS } = await import('../prices/price-desk')
+  const START = Date.parse('2030-01-01T12:00:00.000Z')
+  const file = (at: number, divine: number): string =>
+    JSON.stringify({
+      formato: 1,
+      liga: CURRENT_TRADE_LEAGUE,
+      coletadoEm: new Date(at).toISOString(),
+      cambio: { exalted: 1, chaos: 12, divine },
+      itens: [{ nome: 'Pretend Edge', base: 'Pretend Axe', valor: 3, moeda: 'divine' }]
+    })
+  const files = [file(START, 240), file(START + ASK_EVERY_MS, 252)]
+  mocks.isGameInFront = true
+  mocks.panel = null
+  const over = overTheGame({
+    view: windows.glanceView,
+    tellApp: () => {},
+    followShortcut: () => {}
+  })
+  over.panel.press()
+  await vi.waitFor(() => expect(mocks.panel?.send).toHaveBeenCalledTimes(1))
+  vi.useFakeTimers({ now: START })
+  const fetchFile = vi.fn(async () => files.shift()!)
+  const desk = createPriceDesk({
+    fetchFile,
+    remember: async () => ({ askedAt: null, file: null }),
+    save: async () => {},
+    changed: panelSources.changed
+  })
+  panelSources.feed({ prices: desk.now })
+  const told = (): unknown => mocks.panel!.send.mock.lastCall!.at(-1).panel.rates
+  desk.start()
+  await vi.advanceTimersByTimeAsync(FIRST_LOOK_MS)
+  expect(told()).toEqual({ divine: 240, chaos: 12, at: START })
+  await vi.advanceTimersByTimeAsync(ASK_EVERY_MS + 60_000)
+  expect(told()).toEqual({ divine: 252, chaos: 12, at: START + ASK_EVERY_MS })
+  expect(fetchFile).toHaveBeenCalledTimes(2)
+  desk.stop()
+  over.close()
+  vi.useRealTimers()
   panelSources.feed({ prices: () => ({ is: 'off' }) })
   mocks.isGameInFront = false
 })

@@ -219,12 +219,29 @@ html[data-view='panel'] :is(body, #root) {
   flex: none;
   align-items: center;
   gap: var(--poe2-space-2);
+  width: 100%;
   min-height: calc(var(--poe2-unit) * 2.9);
   margin: 0;
   border-top: 1px solid var(--poe2-line);
 }
 .poe2.panel-window .pn-also {
   padding: var(--poe2-space-1) var(--poe2-space-3);
+}
+.poe2 .pn-also {
+  text-align: left;
+  cursor: pointer;
+}
+.poe2 .pn-also canvas {
+  border-radius: var(--poe2-round);
+}
+.poe2 .pn-also:hover {
+  background: var(--poe2-raised);
+}
+.poe2 .pn-also:focus-visible {
+  outline-offset: -2px;
+}
+.poe2 .pn-also[data-is='atlas'] small {
+  color: var(--poe2-quiet);
 }
 .poe2 .pn-also small {
   display: block;

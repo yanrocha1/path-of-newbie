@@ -84,6 +84,11 @@ it('never takes the keys of the whole search', () => {
   ).toBe('F9')
 })
 
+it('leaves the search on F8 to who has it there, and the panel where it was', () => {
+  const whole = { opens: 'card', shortcut: 'F8' }
+  expect(read({ mini: MINI, panel: PANEL, whole }).panel.shortcut).toBe('F6')
+})
+
 it('once saved as one, the old ones are not looked at again', () => {
   const one = {
     panel: { on: true, shortcut: 'F7', opacity: 80 },

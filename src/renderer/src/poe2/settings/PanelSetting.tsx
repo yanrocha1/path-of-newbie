@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { PanelTop } from 'lucide-react'
 import { LEAST_OPACITY } from '../../../../shared/poe2/windows/panel'
+import { PHOTO_OF_GAME } from '../../../../shared/poe2/windows/shortcut'
 import type { Poe2WindowsChange } from '../../../../shared/poe2/windows/windows-state'
 import { useText, type TextKey } from '../i18n/use-text'
 import { Button } from '../system/Button'
@@ -50,6 +51,9 @@ export function PanelSetting(): React.JSX.Element | null {
               <p>
                 <b>{t('panelShortcut')}</b>
                 <small>{t('panelShortcutText', { keys: panel.shortcut })}</small>
+                {panel.shortcut === PHOTO_OF_GAME ? (
+                  <small>{t('panelShortcutIsPhoto', { keys: PHOTO_OF_GAME })}</small>
+                ) : null}
               </p>
               <ShortcutField
                 of="panelShortcut"

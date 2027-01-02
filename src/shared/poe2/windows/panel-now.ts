@@ -18,13 +18,18 @@ export type PanelNow =
       readonly is: 'point'
       readonly next: PlayingNext
       readonly tree: PlayingTree
-      /** What cannot be left behind is still said, in one line under it. */
-      readonly also: PanelStep | null
+      /** The other thing to do is still said, in one line under it. */
+      readonly also: PanelAlso | null
     }
   | { readonly is: 'must' | 'step'; readonly step: PanelStep; readonly after: readonly PanelStep[] }
   | { readonly is: 'atlas'; readonly atlas: PanelAtlas }
   | { readonly is: 'better'; readonly better: NonNullable<PanelReport['better']> }
   | { readonly is: 'rest'; readonly soon: PanelReport['soon'] }
+
+/** What cannot be left behind in the campaign; in the endgame, the next point of the Atlas. */
+export type PanelAlso =
+  | { readonly is: 'campaign'; readonly step: PanelStep }
+  | { readonly is: 'atlas'; readonly atlas: PanelAtlas }
 
 const MOST_AFTER = 3
 
@@ -36,6 +41,13 @@ function afterIn({ act }: PanelReport, { id }: PanelStep): readonly PanelStep[] 
     .slice(at + 1)
     .filter((one) => !one.isDone && one.id !== id)
     .slice(0, MOST_AFTER)
+}
+
+function alsoOf(panel: PanelReport | null | undefined, must: PanelStep | null): PanelAlso | null {
+  if (must) {
+    return { is: 'campaign', step: must }
+  }
+  return panel?.isEndgame && panel.atlas ? { is: 'atlas', atlas: panel.atlas } : null
 }
 
 /** In this order: a point to spend; in the campaign, what cannot be left behind and then the next step; in
@@ -52,7 +64,7 @@ export function nowOf(snapshot: GlanceSnapshot | null): PanelNow {
   const isEndgame = panel?.isEndgame === true
   const must = isEndgame ? null : (panel?.must ?? null)
   if (next && (panel?.hasPoint ?? true)) {
-    return { is: 'point', next, tree, also: must }
+    return { is: 'point', next, tree, also: alsoOf(panel, must) }
   }
   if (!next && tree.estimated && tree.ahead.length === 0) {
     return { is: tree.unseen ? 'who' : 'how-many' }

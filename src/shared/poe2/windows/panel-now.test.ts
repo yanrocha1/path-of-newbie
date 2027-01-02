@@ -57,8 +57,22 @@ describe('the one big thing', () => {
     expect(nowOf(saying(all, NEXT))).toMatchObject({
       is: 'point',
       next: { name: 'Breath of Fire' },
-      also: { id: 'spirit' }
+      also: { is: 'campaign', step: { id: 'spirit' } }
     })
+  })
+
+  it('is the point of the tree in the endgame too, with the one of the Atlas under it', () => {
+    const endgame = { isEndgame: true, hasPoint: true, atlas: ATLAS, must: step('spirit') }
+    expect(nowOf(saying(endgame, NEXT))).toMatchObject({
+      is: 'point',
+      next: { name: 'Breath of Fire' },
+      also: { is: 'atlas', atlas: { name: 'Atlas point' } }
+    })
+    expect(nowOf(saying({ ...endgame, atlas: null }, NEXT))).toMatchObject({ also: null })
+    expect(nowOf(saying({ ...endgame, isEndgame: false, must: null }, NEXT))).toMatchObject({
+      also: null
+    })
+    expect(nowOf(saying({ ...endgame, hasPoint: false }, NEXT))).toMatchObject({ is: 'atlas' })
   })
 
   it('is no point while the person has none to spend, though the tree knows the next', () => {

@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Keyboard, Search } from 'lucide-react'
+import { PHOTO_OF_GAME } from '../../../../shared/poe2/windows/shortcut'
 import type { Poe2WindowsChange } from '../../../../shared/poe2/windows/windows-state'
 import { useText, type TextKey } from '../i18n/use-text'
 import { SettingRow } from '../system/Settings'
@@ -7,9 +8,6 @@ import { isShortcutOfApp } from '../windows/shortcut-of-app'
 import { ShortcutField } from '../windows/ShortcutField'
 import { changeWindows, useWindows } from '../windows/windows-store'
 import { CopyVersions } from './CopyVersions'
-
-/** The game's own key for a screenshot, which the search would take from it. */
-const PHOTO_OF_GAME = 'F8'
 
 const TAKEN = {
   panel: 'winShortcutOfPanel',

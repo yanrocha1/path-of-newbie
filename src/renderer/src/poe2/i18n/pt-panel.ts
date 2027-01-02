@@ -32,6 +32,8 @@ export const ptPanel = {
   panelValueOff: 'Preço não buscado: desligado em Ajustes.',
   panelValueUntold: 'Preço não buscado. Abra o app para ler o aviso do preço.',
   panelNotAdjusted: 'preço do app, sem o seu ajuste',
+  panelShortcutIsPhoto:
+    'No jogo, {keys} também é a tecla da foto da tela. Se você usa a foto, troque a tecla do painel.',
   panelShortcutPhoto: 'No jogo, {keys} tira foto da tela. Escolha outra.',
   panelNoRates: 'Sem cotação recente de Divine e Chaos.',
   panelBefore: 'Copiados antes',

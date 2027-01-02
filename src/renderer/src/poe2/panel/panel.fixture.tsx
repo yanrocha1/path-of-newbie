@@ -32,6 +32,11 @@ export const bonusEnglish = inEnglish(BONUS)
 export const endgame = shown(ENDGAME)
 export const endgameEnglish = inEnglish(ENDGAME)
 
+/** A point for each tree: the other one is a line, and it opens its tab. */
+const BOTH: Moment = { spends: true }
+export const both = shown(BOTH)
+export const bothEnglish = inEnglish(BOTH)
+
 export const tree = shown({ ...SPEND, tab: 'tree' })
 export const treeEnglish = inEnglish({ ...SPEND, tab: 'tree' })
 export const campaign = shown({ ...STEP, tab: 'campaign' })

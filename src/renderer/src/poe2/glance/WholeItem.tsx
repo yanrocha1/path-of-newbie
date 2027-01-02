@@ -149,12 +149,6 @@ export function WholeItem(props: { whole: Whole; texts: Poe2Texts; act: Act }): 
         >
           <b>{card ? (name ?? t('copiedUnnamed')) : t('wholeTitle')}</b>
           {base ? <small>{base}</small> : null}
-          {gesture ? <small>{gesture.text}</small> : null}
-          {put ? (
-            <small role="status">
-              {[`${put.answer}.`, put.text, sayWayBack(card!, texts)].filter(Boolean).join(' ')}
-            </small>
-          ) : null}
         </span>
         {form === 'column' ? (
           <IconButton
@@ -177,6 +171,13 @@ export function WholeItem(props: { whole: Whole; texts: Poe2Texts; act: Act }): 
           onClick={() => act({ name: 'hide' })}
         />
       </header>
+      {/* Not beside the name: in the column it would be cut before its last words. */}
+      {gesture ? <div className="whole-value">{gesture.text}</div> : null}
+      {put ? (
+        <div className="whole-value" role="status">
+          {[`${put.answer}.`, put.text, sayWayBack(card!, texts)].filter(Boolean).join(' ')}
+        </div>
+      ) : null}
       {card && (card.price || card.worth) && card.worth?.is !== 'bound' ? (
         <div className="whole-value">
           <ValueLines card={card} texts={texts} withoutCount={card.forSale != null} />

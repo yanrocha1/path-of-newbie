@@ -14,7 +14,15 @@ const SIZES = [
 ] as const
 
 for (const [width, height] of SIZES) {
-  for (const story of ['found', 'columnFound', 'columnMany', 'columnFailedMine']) {
+  for (const story of [
+    'found',
+    'columnFound',
+    'columnMany',
+    'columnFailedMine',
+    'keptJewel',
+    'columnKeptJewel',
+    'columnKeptPiece'
+  ]) {
     test(`${story}: whole in its window at ${width} x ${height}`, async ({ browser, baseURL }) => {
       const page = await browser.newPage({ baseURL, viewport: { width, height } })
       const lefts: number[] = []
@@ -44,6 +52,13 @@ for (const [width, height] of SIZES) {
           }
         })
         expect(cut, `bar: ${bar || 'none'}`).toEqual([])
+        // What was done with the copy is said to its last word, which is how to undo it.
+        const unsaid = await page.evaluate(() =>
+          [...document.querySelectorAll('.whole-item :is(.whole-value, [role="status"])')]
+            .filter((line) => line.scrollWidth > line.clientWidth)
+            .map((line) => line.textContent)
+        )
+        expect(unsaid).toEqual([])
         lefts.push(left)
       }
       await page.close()

@@ -207,6 +207,7 @@ export const keptPiece = scene(SWAPPED, { language: 'en' })
 export const columnKeptJewel = scene(KEPT, column)
 export const columnKeptAgain = scene({ ...KEPT, kept: { ...put, renewed: true } }, column)
 export const columnKeptPiece = scene(SWAPPED, { ...column, language: 'en' })
+export const columnJewelLimit = scene({ ...KEPT, kept: { is: 'not-kept', why: 'limit' } }, column)
 
 /** A weapon with runes and more: as many lines as an item gets. */
 const MORE = [

@@ -171,6 +171,8 @@ export function SocketNews(
   const { choosing, asks, news, open } = jewels
   // In a tree without room for another, what the person chooses is which one comes out.
   const leaving = jewels.mine.filter(({ socket }) => asks?.among.includes(socket))
+  // Two of the same name: on the tree each one says what it gives.
+  const hasTwins = new Set(leaving.map(({ name }) => name)).size < leaving.length
   const isAsking = choosing !== undefined || open !== undefined
   useEffect(() => {
     if (!isAsking) {
@@ -190,20 +192,25 @@ export function SocketNews(
   return (
     <div className="point-clicked" role="status">
       {choosing !== undefined ? (
-        <p>
-          {sayChoosing(jewels, texts)}
-          {leaving.map(({ socket, name }) => (
-            <button
-              key={socket}
-              type="button"
-              onClick={() => act({ name: 'playing-socket', id: socket })}
-            >
-              {t('jewelOutFor', { name })}
+        <p className={leaving.length > 0 ? 'point-choice' : undefined}>
+          <span>
+            {sayChoosing(jewels, texts)}
+            {hasTwins ? ` ${t('jewelPickOnTree')}` : null}
+          </span>
+          <span>
+            {(hasTwins ? [] : leaving).map(({ socket, name }) => (
+              <button
+                key={socket}
+                type="button"
+                onClick={() => act({ name: 'playing-socket', id: socket })}
+              >
+                {t('jewelOutFor', { name })}
+              </button>
+            ))}
+            <button type="button" onClick={() => act({ name: 'playing-socket-close' })}>
+              {t('cancel')}
             </button>
-          ))}
-          <button type="button" onClick={() => act({ name: 'playing-socket-close' })}>
-            {t('cancel')}
-          </button>
+          </span>
         </p>
       ) : news ? (
         <p>

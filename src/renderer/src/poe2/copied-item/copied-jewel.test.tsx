@@ -122,3 +122,13 @@ it.each([
     outs.map((id) => ['playing-socket', id])
   )
 })
+
+it('sends them to the tree when two have the same name, which says nothing of which one', () => {
+  const mine = [1, 2].map((socket) => ({ socket, name: 'Twin', drawn: [] }))
+  const asks = { why: 'limit', among: [1, 2] } as const
+  const jewels = readJewels({ sockets: [1, 2, 3], mine, choosing: 'Twin', asks })
+  render(<SocketNews jewels={jewels} act={vi.fn()} texts={texts} />)
+  expect(said()).toContain('Qual sai? Clique nela na árvore.')
+  expect(button('Tirar Twin')).toBeNull()
+  expect(button('Cancelar')).not.toBeNull()
+})

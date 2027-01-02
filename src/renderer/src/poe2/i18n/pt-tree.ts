@@ -51,6 +51,7 @@ export const ptTree = {
   jewelChooseFull: 'Seus encaixes estão cheios. Qual sai para entrar {name}?',
   jewelChooseLimit: 'O jogo não deixa usar mais uma {name}. Qual sai?',
   jewelOutFor: 'Tirar {name}',
+  jewelPickOnTree: 'Clique nela na árvore.',
   jewelPlaced: '{name} está no encaixe',
   jewelOut: '{name} saiu do encaixe',
   jewelUnidentified: '{name} ainda não foi identificada',

@@ -51,6 +51,7 @@ export const enTree: typeof ptTree = {
   jewelChooseFull: 'Your sockets are full. Which one comes out for {name}?',
   jewelChooseLimit: 'The game allows no more {name}. Which one comes out?',
   jewelOutFor: 'Take out {name}',
+  jewelPickOnTree: 'Click it on the tree.',
   jewelPlaced: '{name} is in its socket',
   jewelOut: '{name} left its socket',
   jewelUnidentified: '{name} is not identified yet',

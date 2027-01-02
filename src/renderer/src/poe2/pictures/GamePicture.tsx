@@ -4,12 +4,8 @@ import {
   SKILL_DRAWING,
   type PictureKey
 } from '../../../../shared/poe2/game-pictures'
+import { OWN_SIZE } from './own-size'
 import { askPicture, pictureAtHand, usePictures, whenSeen } from './picture-door'
-
-/** The site's pictures are small: a ring has 47 dots a side. Said this way, their own size is two and a
- *  half times that, and a large place leaves them at that. With a `src` beside it the browser would
- *  take that one, at its bare size. */
-const DENSITY = '0.4x'
 
 /** Our own symbol, until the game's picture takes its place. The place around it has the size, so
  *  nothing moves. Decorative: the name goes beside it. */
@@ -55,7 +51,8 @@ export function GamePicture(props: {
   return address ? (
     <img
       alt=""
-      srcSet={`${address} ${DENSITY}`}
+      src={address}
+      style={OWN_SIZE}
       data-game-picture={address.endsWith(SKILL_DRAWING) ? 'skill' : ''}
     />
   ) : (

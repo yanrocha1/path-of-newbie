@@ -7,7 +7,7 @@ import {
 } from '../build/campaign-rewards'
 import type { Poe2CheckUp, Poe2CheckUpFinding } from '../engine/check-up'
 import { whatToTurnOff } from '../live/look-ahead'
-import { isOwnSlot, type OwnSlot } from '../live/own-pieces'
+import { isJewelSlot, isOwnSlot, type OwnSlot } from '../live/own-pieces'
 import type { TradeQuery, TradeStatFilter } from '../trade/trade-link'
 import type { BrokenStep, ImproveAbout, ImproveBuy, ShortResistance } from './index'
 
@@ -198,10 +198,9 @@ export function brokenSteps(
       }
       case 'empty-slot': {
         const { slot } = one
-        const [, socket] = /^Jewel (\d+)$/.exec(slot) ?? []
-        if (socket !== undefined) {
-          // A jewel nobody showed is never one to buy: the board asks for it instead.
-          return unseen ? null : { kind: 'socket', point: Number(socket), count: 1 }
+        if (isJewelSlot(slot)) {
+          // One nobody showed is never one to buy: the board asks for it instead.
+          return null
         }
         return unseen && isOwnSlot(slot) && !bare.includes(slot)
           ? { kind: 'copy', slots: [slot] }
@@ -227,13 +226,10 @@ export function brokenSteps(
   const steps = findings.flatMap((one) => (one.basis === 'advice' ? [] : (stepOf(one) ?? [])))
   const order: readonly BrokenStep['kind'][] = ['attribute', 'spirit']
   const isBroken = ({ kind }: BrokenStep): boolean => order.includes(kind)
-  const sockets = steps.flatMap((one) => (one.kind === 'socket' ? [one] : []))
   const toCopy = steps.flatMap((one) => (one.kind === 'copy' ? one.slots : []))
   const places = [
     ...(toCopy.length > 0 ? [{ kind: 'copy' as const, slots: toCopy }] : []),
-    ...steps.filter((one) => !isBroken(one) && one.kind !== 'copy' && one.kind !== 'socket'),
-    // As many as there are, it is one thing to do.
-    ...sockets.slice(0, 1).map((one) => ({ ...one, count: sockets.length }))
+    ...steps.filter((one) => !isBroken(one) && one.kind !== 'copy')
   ].slice(0, MOST_PLACES)
   return {
     steps: [

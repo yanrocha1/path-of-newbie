@@ -95,6 +95,9 @@ export class ImproveDesk {
     if (!saved?.xml || !kept) {
       return { status: 'none' }
     }
+    if (kept === 'old') {
+      return { status: 'changed', isOld: true }
+    }
     const subject = await this.parts.engine.who(saved)
     // Another character has nothing to do with these: they come back with the one they are of.
     if (kept.who !== subject.who) {

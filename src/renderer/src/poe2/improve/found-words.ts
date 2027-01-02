@@ -225,19 +225,6 @@ export function stepWords(
         text: t('foundCharmText'),
         short: t('foundEmptyShort')
       }
-    case 'socket': {
-      const isOne = step.count === 1
-      const many = { n: step.count }
-      return {
-        title: swapTitle(
-          isOne ? 'foundMissing' : 'foundMissingMany',
-          t(isOne ? 'foundJewel' : 'foundJewels', many),
-          texts
-        ),
-        text: t(isOne ? 'foundSocketText' : 'foundSocketsText', many),
-        short: t('foundEmptyShort')
-      }
-    }
     case 'point': {
       const to = step.to === null || step.to === step.point ? null : known.pointName(step.to)
       return {

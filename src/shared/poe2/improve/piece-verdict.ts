@@ -60,6 +60,8 @@ export type VerdictWhy =
   /** Flasks and charms: the engine has no numbers for their lines. */
   | { readonly is: 'kind' }
   | { readonly is: 'failed' }
+  /** The search was stopped before this one. */
+  | { readonly is: 'stopped' }
 
 export type Judged = { readonly verdict: PieceVerdict; readonly why: VerdictWhy }
 
@@ -70,7 +72,7 @@ export type PieceKnown = {
   readonly space: PieceSpace
   /** The step that asks for another piece here, with what was measured for it. */
   readonly step: { readonly isFirst: boolean; readonly wishes: readonly Poe2PieceWish[] } | null
-  readonly search: 'none' | 'working' | 'done'
+  readonly search: 'none' | 'working' | 'stopped' | 'done'
   /** Other pieces the app was not told of: the numbers would be of somebody else. */
   readonly lacksPieces: boolean
   readonly knowsDamage: boolean
@@ -99,15 +101,43 @@ const spaceWhy = ({ sockets, quality }: PieceSpace): VerdictWhy | null =>
       ? { is: 'quality', left: quality }
       : null
 
+/** What the engine found, as far as a piece is judged by it: a good line never gives its place. Without
+ *  the damage of the skill, nothing is said of what only it could tell. */
+export function asJudged(found: Poe2PieceWishes, knowsDamage: boolean): Poe2PieceWishes {
+  const { status, lines, gains = found.wishes } = found
+  const seen = knowsDamage
+    ? lines
+    : lines?.map((role) =>
+        role.is === 'silent' || (role.is === 'weak' && role.gives === null)
+          ? { ...role, is: 'unknown' as const }
+          : role
+      )
+  const isUnknown = (line: string | null): boolean =>
+    seen?.some((role) => role.line === line && role.is === 'unknown') === true
+  const wishes = knowsDamage
+    ? gains
+    : gains.filter(
+        ({ gain, instead }) =>
+          !(gain.is === 'share' && gain.what === 'damage') && !isUnknown(instead)
+      )
+  return {
+    ...found,
+    ...(seen && { lines: seen }),
+    wishes,
+    status: wishes.length > 0 ? status : status === 'wishes' ? 'good' : status
+  }
+}
+
 /** Why there is something to gain: the line that gives it room, or the room itself. */
 function wantingWhy({ lines, wishes, free }: PieceReport, space: PieceSpace): VerdictWhy {
   const [first] = wishes
   if (first?.instead) {
     const { instead } = first
     const role = lines.find(({ line }) => line === instead)
-    return first.better
-      ? { is: 'low', line: instead }
-      : { is: role?.is === 'spare' ? 'spare' : 'weak', line: instead }
+    // A step may ask for it in the place of a good line, which does not make that one weak.
+    return role?.is !== 'weak' && role?.is !== 'spare'
+      ? { is: 'asked' }
+      : { is: first.better && role.is === 'weak' ? 'low' : role.is, line: instead }
   }
   return free > 0 ? { is: 'line', free } : (spaceWhy(space) ?? { is: 'asked' })
 }
@@ -131,8 +161,8 @@ export function judgePiece(known: PieceKnown): Judged {
   if (!report) {
     return search === 'working'
       ? { verdict: 'waiting', why: { is: 'looking' } }
-      : search === 'none'
-        ? { verdict: 'waiting', why: { is: 'ask' } }
+      : search === 'none' || search === 'stopped'
+        ? { verdict: 'waiting', why: { is: search === 'none' ? 'ask' : 'stopped' } }
         : unmeasured({ is: lacksPieces ? 'without-pieces' : 'failed' })
   }
   if (report.idle) {
@@ -147,7 +177,7 @@ export function judgePiece(known: PieceKnown): Judged {
       why: wantingWhy({ ...report, wishes: step.wishes }, space)
     }
   }
-  if (!knowsDamage && slot.startsWith('Weapon 1')) {
+  if (!knowsDamage && slot.startsWith('Weapon')) {
     return unmeasured({ is: 'without-damage' })
   }
   if (report.status === 'wishes') {
@@ -156,6 +186,9 @@ export function judgePiece(known: PieceKnown): Judged {
   const left = spaceWhy(space)
   if (left) {
     return { verdict: 'better', why: left }
+  }
+  if (!knowsDamage) {
+    return unmeasured({ is: 'without-damage' })
   }
   const by = holder(report.lines)
   return {

@@ -96,5 +96,6 @@ const PLAIN = {
   'without-damage': 'wornWithoutDamage',
   idle: 'wornIdle',
   kind: 'wornKind',
-  failed: 'wornFailed'
+  failed: 'wornFailed',
+  stopped: 'wornStopped'
 } as const satisfies Partial<Record<VerdictWhy['is'], TextKey>>

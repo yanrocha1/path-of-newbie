@@ -24,7 +24,7 @@ import { registerPoe2PlanHandlers } from '../plan/plan-ipc'
  *  never a path, a number of the build or its text. */
 export function registerPoe2SwapHandlers(
   store: Poe2BuildStore,
-  service: Pick<PobEngineService, 'borrow' | 'plans' | 'getTreeData' | 'pobRoot'>
+  service: Pick<PobEngineService, 'borrow' | 'borrowShown' | 'plans' | 'getTreeData' | 'pobRoot'>
 ): { readonly plans: PlanDesk } {
   const readSupports = supportGemReader(service.pobRoot)
   const desk = new SwapDesk({

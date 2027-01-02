@@ -7,7 +7,7 @@ import {
   socketOf,
   type OwnPlace
 } from '../../../../shared/poe2/live'
-import { itemFromText } from '../../../../shared/poe2/copied-item'
+import { headOfItem, itemFromText } from '../../../../shared/poe2/copied-item'
 import { placeOf } from '../../../../shared/poe2/live/worn-place'
 import type { Poe2PieceWish } from '../../../../shared/poe2/engine'
 import type { ImproveState } from '../../../../shared/poe2/improve'
@@ -47,11 +47,13 @@ export function spaceIn(slot: string, text: string | undefined): PieceSpace {
     return NO_SPACE
   }
   const { corrupted, runeLines, header, quality } = itemFromText(slot, text)
-  return corrupted
+  const isFixed = corrupted || header?.mirrored === true
+  return isFixed
     ? NO_SPACE
     : {
         sockets: runeLines.length > 0 ? 0 : (header?.sockets ?? 0),
-        quality: Math.max(0, MOST_QUALITY - (quality ?? 0))
+        // What goes beside a bow takes none.
+        quality: headOfItem(text).kind === 'quiver' ? 0 : Math.max(0, MOST_QUALITY - (quality ?? 0))
       }
 }
 
@@ -71,7 +73,14 @@ export function useWornCells(
   const reports = 'pieces' in state ? state.pieces : undefined
   const bySlot = useMemo(() => new Map(reports?.map((one) => [one.slot, one])), [reports])
   const about = 'about' in state ? state.about : null
-  const search = state.status === 'working' ? 'working' : state.status === 'ready' ? 'done' : 'none'
+  const search =
+    state.status === 'working'
+      ? 'working'
+      : state.status === 'ready'
+        ? state.stopped
+          ? 'stopped'
+          : 'done'
+        : 'none'
   const judge = (
     slot: OwnPlace,
     is: PieceKnown['is'],

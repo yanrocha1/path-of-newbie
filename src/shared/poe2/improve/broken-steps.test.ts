@@ -123,9 +123,6 @@ it('never tells of a jewel or a Charm to get for a place it only has not seen', 
   expect(withSockets(true)).toEqual([])
 })
 
-it('says once how many sockets are empty, when it knows they are', () => {
-  expect(withSockets(false)).toMatchObject([
-    { kind: 'charm', count: 2 },
-    { kind: 'socket', point: 21984, count: 3 }
-  ])
+it('has no step for an empty socket, not even of the build alone', () => {
+  expect(withSockets(false).map(({ kind }) => kind)).toEqual(['charm'])
 })

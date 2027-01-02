@@ -3,7 +3,7 @@ import type { Poe2PieceWish, Poe2PieceWishes, Poe2WishGain } from '../engine/pie
 import type { DamageSkill } from '../engine/shown-numbers'
 import type { Poe2MeasuredChange, Poe2UpgradeMends } from '../engine/upgrade-values'
 import { losesNothing, worthOf } from './gain'
-import { lineRoles, type WithoutLine } from './line-roles'
+import { lineRoles, mayGo, type WithoutLine } from './line-roles'
 import { changeIn, PLAIN, resistanceGain, RESISTS, WORTH_LOOKING, worthGain } from './wish-gain'
 
 type Numbers = Readonly<Record<string, number>>
@@ -106,6 +106,37 @@ export function pieceWishes(
     ({ gone, better }) => gone === null || better || all.seen.includes(gone) || PLAIN.test(gone)
   )
   const helpful = known.flatMap((from) => wishOf(all, from, findings) ?? [])
+  const chosen = choose(all, helpful)
+  const status = chosen.length > 0 ? 'wishes' : helpful.length > 0 ? 'costs' : 'good'
+  if (!all.without) {
+    return { status, wishes: chosen }
+  }
+  const without = new Map(all.without.map((one) => [one.line, one]))
+  const roles = lineRoles(all, all.without)
+  const gains = choose(
+    all,
+    helpful.filter(({ from: { gone, gain } }) => {
+      const role = roles.find(({ line }) => line === gone)
+      return (
+        gone === null ||
+        (role && mayGo(role, without.get(gone)!, worthOf(gain, 'both', all.minion)))
+      )
+    })
+  )
+  return {
+    status,
+    wishes: chosen,
+    gains,
+    lines: roles.map((role) =>
+      role.is === 'holds' && gains.some(({ instead }) => instead === role.line)
+        ? { ...role, is: 'weak' }
+        : role
+    ),
+    free: all.room.prefix + all.room.suffix
+  }
+}
+
+function choose(all: WishesTried, helpful: readonly Wish[]): readonly Poe2PieceWish[] {
   const room = { ...all.room }
   const taken = new Set<string>()
   const chosen: Poe2PieceWish[] = []
@@ -129,13 +160,5 @@ export function pieceWishes(
     const both = { damage: (all.minion ? hits : damage) ?? 0, defence: toughness ?? 0 }
     chosen.push({ lines, instead: gone, better, gain, both })
   }
-  const status = chosen.length > 0 ? 'wishes' : helpful.length > 0 ? 'costs' : 'good'
-  return {
-    status,
-    wishes: chosen,
-    ...(all.without && {
-      lines: lineRoles(all, all.without, chosen),
-      free: all.room.prefix + all.room.suffix
-    })
-  }
+  return chosen
 }

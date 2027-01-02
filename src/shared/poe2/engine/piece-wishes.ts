@@ -50,8 +50,9 @@ export type Poe2PieceWish = {
 export type Poe2LineRole = {
   /** As the engine writes it, in the game's English. */
   readonly line: string
-  /** `spare`: past the limit already. `silent`: taking it away changes no number the engine has. */
-  readonly is: 'holds' | 'weak' | 'spare' | 'silent'
+  /** `spare`: there is enough of it without this line. `silent`: taking it away changes no number the
+   *  engine has. `unknown`: it changes one the app cannot tell the worth of. */
+  readonly is: 'holds' | 'weak' | 'spare' | 'silent' | 'unknown'
   /** What would be lost without it. */
   readonly gives: Poe2WishGain | null
   /** A small number: the same line as a realistic piece has it at the level of the person. */
@@ -69,6 +70,8 @@ export type Poe2PieceWishes = {
   readonly status: 'wishes' | 'good' | 'costs' | 'unique' | 'not-measured'
   /** At most three, the most helpful first, and all of them fit in one piece. */
   readonly wishes: readonly Poe2PieceWish[]
+  /** As `wishes`, and no line that holds the piece goes away for them. Only where `lines` are. */
+  readonly gains?: readonly Poe2PieceWish[]
   /** Only the lines the engine could take away one by one. */
   readonly lines?: readonly Poe2LineRole[]
   /** How many more lines the piece takes. */

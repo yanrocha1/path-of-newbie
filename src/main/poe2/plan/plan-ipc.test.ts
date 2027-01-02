@@ -32,7 +32,7 @@ beforeEach(async () => {
   folder = await mkdtemp(path.join(tmpdir(), 'poe2-plan-ipc-'))
   const store = new Poe2BuildStore({ userDataDir: folder })
   await store.importText(PRETEND_XML, 'mine.xml')
-  const service = { plans: { optimize }, borrow: async () => ({ reason: 'engine-disabled' }) }
+  const service = { plans: { optimize }, borrowShown: async () => ({ reason: 'engine-disabled' }) }
   registerPoe2PlanHandlers(
     store,
     service as never,

@@ -13,6 +13,35 @@ export type PatientLoan<T> = (
 ) => Promise<T | typeof GAVE_WAY>
 export const GAVE_WAY = Symbol('gave way')
 
+class GaveWayError extends Error {}
+export const isGivingWay = (error: unknown): boolean => error instanceof GaveWayError
+
+type PatientEngine = Pick<PobEngineController, 'loadBuild' | 'selectPhase' | 'read'>
+
+/** A loan that gives way between one request and the next, and not only where it remembers to look. */
+export const patiently =
+  <T>(work: (engine: PatientEngine, xml: string) => Promise<T>): PatientLoan<T> =>
+  async (engine, xml, isAwaited) => {
+    const unlessAwaited = <R>(ask: () => Promise<R>): Promise<R> =>
+      isAwaited() ? Promise.reject(new GaveWayError()) : ask()
+    try {
+      return await work(
+        {
+          loadBuild: (...asked) => unlessAwaited(() => engine.loadBuild(...asked)),
+          selectPhase: (...asked) => unlessAwaited(() => engine.selectPhase(...asked)),
+          read: (reading) =>
+            engine.read((send) => reading((body) => unlessAwaited(() => send(body))))
+        },
+        xml
+      )
+    } catch (error) {
+      if (isGivingWay(error)) {
+        return GAVE_WAY
+      }
+      throw error
+    }
+  }
+
 /** Of what the person is still looking at: it may begin sooner than the rest of what can wait. */
 export type Patience = {
   /** When the person had the answer it comes after. */

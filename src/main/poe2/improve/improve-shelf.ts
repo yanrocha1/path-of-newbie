@@ -42,10 +42,12 @@ function isKept(value: unknown): value is KeptImprove {
 
 /** The last answer of each build, in the folder of that build. */
 export const improveShelf = {
-  read: async (folder: string): Promise<KeptImprove | null> => {
+  /** `old`: what a version before this one found, which has to be looked for again. */
+  read: async (folder: string): Promise<KeptImprove | 'old' | null> => {
     try {
       const saved: unknown = JSON.parse(await readText(path.join(folder, POE2_IMPROVE_FILE)))
-      return isKept(saved) ? saved : null
+      const isOld = (saved as { version?: unknown } | null)?.version === 1
+      return isKept(saved) ? saved : isOld ? 'old' : null
     } catch {
       return null
     }

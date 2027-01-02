@@ -117,7 +117,7 @@ function OffPiece(props: {
       </>
     )
   }
-  return step.kind === 'point' || step.kind === 'socket' ? (
+  return step.kind === 'point' ? (
     <div className="wn-acts">
       <Button kind="main" onClick={() => goToChecked({ targets: ['tree'], point: step.point })}>
         {t('foundOnTree')}
@@ -176,13 +176,7 @@ function FirstUse({ slots }: { slots: readonly OwnSlot[] }): React.JSX.Element {
 type Chosen = { readonly step: number } | { readonly slot: OwnPlace } | null
 
 const slotOf = (step: ImproveStep | undefined): OwnPlace | null =>
-  !step
-    ? null
-    : 'buy' in step
-      ? (step.buy.slot as OwnPlace)
-      : step.kind === 'socket'
-        ? `Jewel ${step.point}`
-        : null
+  !step ? null : 'buy' in step ? (step.buy.slot as OwnPlace) : null
 
 const NO_STEPS: readonly ImproveStep[] = []
 
@@ -230,10 +224,8 @@ export function FoundSteps(props: {
 
   const words = (one: ImproveStep): StepWords => stepWords(one, known, known.of, about ?? {})
   const said = (one: ImproveStep): string => {
-    const [wish] = 'buy' in one ? one.buy.wishes : one.kind === 'socket' ? (one.wishes ?? []) : []
-    return wish && (one.kind === 'piece' || one.kind === 'socket')
-      ? givesWords(wish.gain, known)
-      : words(one).short
+    const [wish] = one.kind === 'piece' ? one.buy.wishes : []
+    return wish ? givesWords(wish.gain, known) : words(one).short
   }
   const toCopy = cells.flatMap((one) =>
     one.verdict === 'unseen' && isOwnSlot(one.slot) && !/Swap|Flask|Charm/.test(one.slot)
@@ -259,7 +251,9 @@ export function FoundSteps(props: {
           : state.status === 'changed'
             ? state.knowsPieces
               ? [t('foundKnowsPieces'), t('foundKnowsPiecesText')]
-              : [t('foundChanged'), t('foundChangedText')]
+              : state.isOld
+                ? [t('foundOldList'), t('foundOldListText')]
+                : [t('foundChanged'), t('foundChangedText')]
             : [t('foundLooking'), t('foundLookingText')]
   const beforeAt =
     step?.kind === 'plan'
@@ -333,22 +327,17 @@ export function FoundSteps(props: {
               ) : null}
             </header>
           )}
-          {isFirstUse ? null : cell || step?.kind === 'socket' ? (
+          {isFirstUse ? null : cell ? (
             <PieceBeside
               cell={cell}
-              wishes={
-                step && 'buy' in step
-                  ? step.buy.wishes
-                  : step?.kind === 'socket'
-                    ? step.wishes
-                    : undefined
-              }
+              wishes={step && 'buy' in step ? step.buy.wishes : undefined}
               search={step && 'buy' in step ? step.buy.search : undefined}
               known={known}
+              lacksWeapon={about?.withoutWeapon === true}
               isStep={step !== undefined}
             />
           ) : null}
-          {step && !isFirstUse && !(cell && step.kind === 'socket') ? (
+          {step && !isFirstUse ? (
             <OffPiece
               step={step}
               known={known}

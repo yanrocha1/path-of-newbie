@@ -963,11 +963,36 @@ do
 			inUseKB = collectgarbage("count")
 		end
 	end
+
+	-- All of it at once took 300 ms from whoever had just copied an item: a little before each request does the same.
+	local STEPS_FROM_KB, STEPS_MS, STEP_KB = 64 * 1024, 5, 128
+	local isCleaning = false
+	function tidyInSteps(fromKB, forMs)
+		local count = collectgarbage("count")
+		if count > inUseKB + 2 * MOST_GARBAGE_KB then
+			isCleaning = false
+			tidyMemory()
+			return false
+		end
+		isCleaning = isCleaning or count > inUseKB + (fromKB or STEPS_FROM_KB)
+		local startedAt = GetTime()
+		while isCleaning and GetTime() - startedAt < (forMs or STEPS_MS) do
+			if collectgarbage("step", STEP_KB) then
+				isCleaning, inUseKB = false, collectgarbage("count")
+			end
+		end
+		return isCleaning
+	end
 end
 
 function api_tidy()
-	tidyMemory()
+	tidyInSteps()
 	return toJson({ ok = true })
+end
+
+-- poe2: while nobody asks for anything. `more` is for the next time, so a request goes in between.
+function api_tidy_idle()
+	return toJson({ ok = true, more = tidyInSteps(24 * 1024, 20) })
 end
 
 function api_gc()
@@ -2252,6 +2277,8 @@ local function candidateSupports(build, skill)
 end
 
 function api_support_values(jsonPayload)
+	-- poe2: in short parts, as in api_node_effects.
+	local SUPPORT_BUDGET_MS = 90
 	local ok, res = pcall(function()
 		local build = assert(state.build, "build nao carregada")
 		local opts = dkjson.decode(jsonPayload) or {}
@@ -2304,7 +2331,7 @@ function api_support_values(jsonPayload)
 		for _, index in ipairs(indexes) do places[#places + 1] = index end
 		local candidates, values = candidateSupports(build, now.skill), {}
 		local cursor, first = math.max(1, math.floor(tonumber(opts.cursor) or 1)), true
-		while candidates[cursor] and (first or GetTime() - startedAt < MOD_SCAN_BUDGET_MS) do
+		while candidates[cursor] and (first or GetTime() - startedAt < SUPPORT_BUDGET_MS) do
 			local one, swaps = candidates[cursor], {}
 			local gem = newSupport(build, one.gemId)
 			for _, index in ipairs(places) do
@@ -4221,6 +4248,8 @@ end
 
 -- O que cada ponto muda sozinho em volta de um plano. Pontos iguais sao medidos uma vez so.
 function api_node_effects(jsonPayload)
+	-- poe2: a copied item waits for the whole answer, and the next one goes on from here.
+	local NODE_BUDGET_MS = 90
 	local other = inOtherSet(jsonPayload, api_node_effects)
 	if other then return other end
 	local ok, res = pcall(function()
@@ -4305,7 +4334,7 @@ function api_node_effects(jsonPayload)
 				return planValues(meter.measure(add, remove, gemsMoved))
 			end
 			before = around()
-			while probes[cursor] and (first or GetTime() - startedAt < MOD_SCAN_BUDGET_MS) do
+			while probes[cursor] and (first or GetTime() - startedAt < NODE_BUDGET_MS) do
 				local one = probes[cursor]
 				local after = around(function(add, remove)
 					if one.act == "add" then add[one.node] = true

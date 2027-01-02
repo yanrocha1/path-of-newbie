@@ -85,7 +85,7 @@ describe.runIf(process.platform === 'win32')('what to look for in one piece', ()
     expect(helmet.lines).toMatchObject([
       { line: '+88 to maximum Energy Shield', is: 'holds', gives: { what: ['shield'], by: 307 } },
       { line: '71% increased Energy Shield', is: 'holds', gives: { what: ['shield'] } },
-      { line: '+122 to maximum Mana', is: 'weak', gives: null },
+      { line: '+122 to maximum Mana', is: 'spare', gives: null },
       { line: '+33% to Lightning Resistance', is: 'holds', gives: { by: 33 } },
       { line: '+38% to Fire Resistance', is: 'holds', gives: { by: 35 } },
       { line: '+31 to Intelligence', is: 'holds', asked: 'int' }
@@ -132,7 +132,7 @@ Implicits: 0
     expect(worn.free).toBe(2)
     expect(worn.lines).toMatchObject([
       { line: '14% increased Chaos Damage', is: 'holds', gives: { is: 'share', what: 'damage' } },
-      { line: '9% increased maximum Energy Shield', is: 'weak' }
+      { line: '9% increased maximum Energy Shield', is: 'holds' }
     ])
   }, 60_000)
 

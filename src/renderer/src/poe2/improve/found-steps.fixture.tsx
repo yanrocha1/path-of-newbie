@@ -278,20 +278,6 @@ export const campaign = scene(
     [
       { kind: 'empty', slot: 'Belt', buy: buy('Belt') },
       { kind: 'charm', count: 1, buy: buy('Charm 1') },
-      {
-        kind: 'socket',
-        point: 48401,
-        count: 2,
-        wishes: [
-          {
-            lines: ['14% increased Chaos Damage'],
-            instead: null,
-            better: false,
-            gain: { is: 'share', what: 'damage', minion: false, by: 0.034 },
-            both: { damage: 0.034, defence: 0 }
-          }
-        ]
-      },
       { kind: 'point', point: 48401, to: null }
     ],
     { unsure: ['resistance', 'spirit'] }

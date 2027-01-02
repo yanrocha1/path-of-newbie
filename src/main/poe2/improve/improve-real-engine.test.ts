@@ -12,13 +12,9 @@ import {
 } from '../engine/wish-builds.test-support'
 import { openRealImprove, type RealImprove } from './improve-real.test-support'
 
-const BROKEN = ['attribute', 'spirit', 'resistance', 'empty', 'charm', 'socket']
+const BROKEN = ['attribute', 'spirit', 'resistance', 'empty', 'charm']
 const stageOf = (step: ImproveStep): number => {
   const { kind } = step
-  // A socket the engine has nothing to say of only closes the list.
-  if (step.kind === 'socket' && !step.wishes) {
-    return 3
-  }
   return BROKEN.includes(kind) ? 0 : kind === 'piece' ? 2 : 1
 }
 

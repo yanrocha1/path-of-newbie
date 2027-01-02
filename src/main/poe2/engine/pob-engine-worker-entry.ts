@@ -219,16 +219,19 @@ const PARAM_OPS = {
 const IDLE_BEFORE_CLEANING_MS = 150
 let cleaning: ReturnType<typeof setTimeout> | undefined
 
-/** Cleans what the last request left while nobody waits for the next one. */
-function cleanWhenIdle(): void {
+/** Cleans what the last request left while nobody waits for the next one, a little at a time: one that
+ *  comes meanwhile never waits for all of it. */
+function cleanWhenIdle(after = IDLE_BEFORE_CLEANING_MS): void {
   clearTimeout(cleaning)
   cleaning = setTimeout(() => {
     try {
-      callLua('api_gc')
+      if (callLua('api_tidy_idle').data.more === true) {
+        cleanWhenIdle(1)
+      }
     } catch (error) {
       console.error('[poe2] the memory of the engine was not cleaned', error)
     }
-  }, IDLE_BEFORE_CLEANING_MS)
+  }, after)
 }
 
 function handleRequest(req: Poe2EngineRequest): void {
@@ -244,7 +247,7 @@ function handleRequest(req: Poe2EngineRequest): void {
       }
       process.exit(139)
     }
-    cleanWhenIdle()
+    clearTimeout(cleaning)
     callLua('api_tidy')
     if (req.op === 'load') {
       if (req.cleanBefore) {
@@ -282,6 +285,9 @@ function handleRequest(req: Poe2EngineRequest): void {
       ok: false,
       error: error instanceof Error ? error.message : String(error)
     })
+  } finally {
+    // From its end: a long one would be over that time by then, and the next in the series would wait.
+    cleanWhenIdle()
   }
 }
 

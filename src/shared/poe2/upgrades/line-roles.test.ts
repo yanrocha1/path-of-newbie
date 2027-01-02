@@ -1,5 +1,4 @@
 import { expect, it } from 'vitest'
-import type { Poe2PieceWish } from '../engine/piece-wishes'
 import { lineRoles, type WithoutLine } from './line-roles'
 
 // Numbers the engine gave for an invented Lich, with one line of the gloves taken out at a time.
@@ -22,10 +21,8 @@ const without = (line: string, more: Partial<WithoutLine> = {}): WithoutLine => 
   ...more
 })
 const all = { before: { '=Life': 1200, '=LightningResist': 40 }, minion: false }
-const rolesOf = (
-  lines: readonly WithoutLine[],
-  wishes: readonly Poe2PieceWish[] = []
-): readonly string[] => lineRoles(all, lines, wishes).map(({ is }) => is)
+const rolesOf = (lines: readonly WithoutLine[]): readonly string[] =>
+  lineRoles(all, lines).map(({ is }) => is)
 
 const LIFE = without('+61 to maximum Life', {
   gain: { ...NOTHING, toughness: -0.019 },
@@ -33,7 +30,7 @@ const LIFE = without('+61 to maximum Life', {
 })
 
 it('a line holds the piece by what would be lost without it', () => {
-  const [life] = lineRoles(all, [LIFE], [])
+  const [life] = lineRoles(all, [LIFE])
   expect(life).toMatchObject({
     is: 'holds',
     gives: { is: 'number', what: ['life'], by: 61 }
@@ -43,7 +40,7 @@ it('a line holds the piece by what would be lost without it', () => {
 
 it('a line something of the build asks for is never called weak', () => {
   const int = without('+41 to Intelligence', { lacks: { int: 12 }, after: { '=Int': 90 } })
-  expect(lineRoles(all, [int], [])).toMatchObject([{ is: 'holds', asked: 'int', gives: null }])
+  expect(lineRoles(all, [int])).toMatchObject([{ is: 'holds', asked: 'int', gives: null }])
 })
 
 it('tells apart what helps little, what is over the limit and what the engine does not read', () => {
@@ -59,14 +56,26 @@ it('tells apart what helps little, what is over the limit and what the engine do
   ).toEqual(['weak', 'spare', 'silent'])
 })
 
-it('a line that would give its place to something better is weak, whatever it gives', () => {
-  const wish: Poe2PieceWish = {
-    lines: ['+120 to maximum Life'],
-    instead: LIFE.line,
-    better: true,
-    gain: { is: 'number', what: ['life'], minion: false, by: 59, short: null }
-  }
-  expect(rolesOf([LIFE], [wish])).toEqual(['weak'])
+it('what is left over is said to be enough, and a number of no known worth is not called weak', () => {
+  expect(
+    rolesOf([
+      without('+170 to maximum Mana', { after: { '=Mana': 300 } }),
+      without('+60 to Spirit', { after: { '=Spirit': 100, '+spirit': 10, spiritLeft: 10 } }),
+      without('40% increased Mana Regeneration Rate', { after: { '=ManaRegenRecovery': 8 } }),
+      without('12.1 Life Regeneration per second', { after: { '=LifeRegenRecovery': 2 } })
+    ])
+  ).toEqual(['spare', 'spare', 'spare', 'unknown'])
+})
+
+it('a line close to the usual one is never weak, however little it does', () => {
+  const life = (value: number): WithoutLine =>
+    without(`+${value} to maximum Life`, {
+      gain: { ...NOTHING, toughness: -0.001 },
+      after: { '=Life': 1200 - value },
+      value,
+      usual: { line: '+80 to maximum Life', value: 80 }
+    })
+  expect(rolesOf([life(70), life(39)])).toEqual(['holds', 'weak'])
 })
 
 it('a small number is weak even when it helps, and the usual one is told', () => {
@@ -78,7 +87,7 @@ it('a small number is weak even when it helps, and the usual one is told', () =>
       value,
       usual
     })
-  expect(lineRoles(all, [lightning(9)], [])).toMatchObject([
+  expect(lineRoles(all, [lightning(9)])).toMatchObject([
     { is: 'weak', usual: usual.line, gives: { what: ['lightning'], by: 9 } }
   ])
   expect(rolesOf([lightning(17)])).toEqual(['holds'])

@@ -149,6 +149,8 @@ export function PieceBeside(props: {
   wishes?: readonly Poe2PieceWish[]
   search?: TradeQuery
   known: Known
+  /** What the damage lacks is the weapon, which the person can copy. */
+  lacksWeapon: boolean
   /** The title is already of this piece. */
   isStep: boolean
 }): React.JSX.Element {
@@ -168,9 +170,14 @@ export function PieceBeside(props: {
             {isStep ? <h3>{cell.item.name ?? cell.item.slotName}</h3> : null}
             <b>
               <Icon name={VERDICT[cell.verdict].icon} inherit size={16} />
-              {cell.why.is === 'ask' ? t('wornNotYet') : t(VERDICT[cell.verdict].word)}
+              {cell.why.is === 'ask' || cell.why.is === 'stopped'
+                ? t('wornNotYet')
+                : t(VERDICT[cell.verdict].word)}
             </b>
             <p>{whyWords(cell.why, known)}</p>
+            {cell.why.is === 'without-damage' ? (
+              <p>{t(props.lacksWeapon ? 'wornDamageWeapon' : 'wornDamageHow')}</p>
+            ) : null}
             {cell.report && cell.slot.endsWith('Swap') && !cell.report.idle ? (
               <p>{t('wornSecondSet')}</p>
             ) : null}

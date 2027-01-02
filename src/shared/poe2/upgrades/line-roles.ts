@@ -1,4 +1,4 @@
-import type { Poe2LineRole, Poe2PieceWish, Poe2WishGain } from '../engine/piece-wishes'
+import type { Poe2LineRole, Poe2WishGain } from '../engine/piece-wishes'
 import type { Poe2MeasuredChange } from '../engine/upgrade-values'
 import { worthOf } from './gain'
 import { changeIn, PLAIN, resistanceGain, WORTH_LOOKING, worthGain } from './wish-gain'
@@ -16,6 +16,15 @@ export type WithoutLine = Poe2MeasuredChange & {
 
 /** Under half of what a realistic piece has, the line is weak even when it helps. */
 const SMALL = 0.5
+/** In damage and toughness together: a line that gives more is never said to help little. */
+const LITTLE = 0.03
+/** The numbers the app tells the worth of. */
+const VALUED =
+  /^(?:hits|damage|toughness|=(?:Life|EnergyShield|TotalDPS|TotalEHP|EffectiveMovementSpeedMod|\w+Resist))$/
+const isValued = (name: string): boolean => VALUED.test(name)
+/** Nothing stops working without them, so what they give is left over. */
+const isResource = (name: string): boolean =>
+  /^(?:\+\w+|spiritLeft|=(?:Mana|ManaRegenRecovery|Spirit))$/.test(name)
 const ASKED = ['spirit', 'str', 'dex', 'int'] as const
 const less = (by: number | null): number | null => (by === null ? null : 0 - by)
 
@@ -53,26 +62,50 @@ function roleOf(
         (speed >= WORTH_LOOKING
           ? { is: 'number', what: ['moveSpeed'], minion: false, by: speed, short: null }
           : null))
-  if (held && value !== undefined && usual && value < usual.value * SMALL) {
+  const isKnown = value !== undefined && usual !== undefined
+  const changed = Object.keys(after)
+  const isSmall = isKnown && value < usual.value * SMALL
+  if (isSmall && (held || changed.some(isValued))) {
     return { line, is: 'weak', gives: held, usual: usual.line, worth }
   }
   if (held) {
     return { line, is: 'holds', gives: held, worth }
   }
-  const is = Object.keys(after).length > 0 ? 'weak' : PLAIN.test(line) ? 'spare' : 'silent'
+  if (changed.some(isValued)) {
+    // Close to what others have there, it is no weak line for doing little in this character.
+    return { line, is: isKnown ? 'holds' : 'weak', gives: null, worth }
+  }
+  const is = changed.some(isResource)
+    ? 'spare'
+    : changed.length > 0
+      ? 'unknown'
+      : PLAIN.test(line)
+        ? 'spare'
+        : 'silent'
   return { line, is, gives: null, worth }
 }
 
-/** What each line of the worn piece does today. One that would give its place to something better is
- *  weak, however much it gives. */
+/** What each line of the worn piece does today. */
 export const lineRoles = (
   all: Pick<WishesTried, 'before' | 'minion' | 'skill'>,
-  without: readonly WithoutLine[],
-  wishes: readonly Poe2PieceWish[]
-): readonly Poe2LineRole[] =>
-  without.map((one) => {
-    const role = roleOf(all, one)
-    return role.is === 'holds' && wishes.some(({ instead }) => instead === role.line)
-      ? { ...role, is: 'weak' }
-      : role
-  })
+  without: readonly WithoutLine[]
+): readonly Poe2LineRole[] => without.map((one) => roleOf(all, one))
+
+/** Whether the line may give its place to what is worth `better`. One that holds the piece does not: only
+ *  one nobody knows the usual number of, that gives next to nothing beside the other. */
+export const mayGo = (
+  { is, gives, asked, worth }: Poe2LineRole,
+  { value, usual }: WithoutLine,
+  better: number
+): boolean =>
+  is === 'weak' ||
+  is === 'spare' ||
+  (is === 'holds' &&
+    !asked &&
+    gives !== null &&
+    (gives.is === 'share' ||
+      (gives.is === 'number' &&
+        gives.what.every((what) => what === 'life' || what === 'shield'))) &&
+    (value === undefined || usual === undefined) &&
+    worth < LITTLE &&
+    worth * 2 < better)

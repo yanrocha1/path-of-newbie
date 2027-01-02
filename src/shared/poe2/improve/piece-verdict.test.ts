@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { Poe2LineRole, Poe2PieceWish } from '../engine/piece-wishes'
-import { judgePiece, NO_SPACE, type PieceKnown, type PieceReport } from './piece-verdict'
+import { asJudged, judgePiece, NO_SPACE, type PieceKnown, type PieceReport } from './piece-verdict'
 
 const role = (line: string, is: Poe2LineRole['is'], worth = 0): Poe2LineRole => ({
   line,
@@ -64,6 +64,43 @@ describe('good and wanting come only from what was measured', () => {
   })
 })
 
+it('a piece the search did not get to was not looked at yet, which is no failure', () => {
+  expect(judge({ search: 'stopped' }, null)).toEqual({
+    verdict: 'waiting',
+    why: { is: 'stopped' }
+  })
+})
+
+describe('without the damage of the skill', () => {
+  const unknown = { verdict: 'unmeasured', why: { is: 'without-damage' } }
+
+  it('no piece is good, and no weapon says anything', () => {
+    for (const slot of ['Amulet', 'Weapon 1', 'Weapon 2', 'Weapon 2 Swap']) {
+      expect(judge({ slot, knowsDamage: false })).toEqual(unknown)
+    }
+  })
+
+  it('a line only the damage could tell of is not known, and gives its place to nothing', () => {
+    const spell = '30% increased Spell Damage'
+    const life: Poe2PieceWish = {
+      ...wish(spell),
+      gain: { is: 'number', what: ['life'], minion: false, by: 80, short: null }
+    }
+    const found = {
+      status: 'wishes',
+      wishes: [life],
+      gains: [life],
+      lines: [role(spell, 'silent'), role('+80 to maximum Life', 'holds', 0.09)]
+    } as const
+    expect(asJudged(found, false)).toMatchObject({
+      status: 'good',
+      wishes: [],
+      lines: [{ is: 'unknown' }, { is: 'holds' }]
+    })
+    expect(asJudged(found, true)).toMatchObject({ status: 'wishes', lines: [{ is: 'silent' }, {}] })
+  })
+})
+
 describe('the reason is the true one', () => {
   it('a good piece is held by the line that gives the most', () => {
     expect(judge()).toMatchObject({
@@ -81,6 +118,9 @@ describe('the reason is the true one', () => {
     })
     expect(whyOf(wish('+3 to Strength'))).toEqual({ is: 'weak', line: '+3 to Strength' })
     expect(whyOf(wish('+3 to Strength', true))).toEqual({ is: 'low', line: '+3 to Strength' })
+    // A step for what is missing may ask for it in the place of a good line.
+    const step = { isFirst: false, wishes: [wish('+80 to maximum Life')] }
+    expect(judge({ step }).why).toEqual({ is: 'asked' })
   })
 
   it('names the room that is left: a line, then a socket, then quality', () => {

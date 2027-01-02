@@ -118,3 +118,41 @@ describe('what to look for, level 94 Lich', () => {
     expect(pieceWishes(tried([tiny]), [])).toEqual({ status: 'good', wishes: [] })
   })
 })
+
+describe('a good line never gives its place for the piece to be called wanting', () => {
+  const nothing = mod('').gain
+  const inPlaceOf = (gone: string, damage: number, better = false): WishTried =>
+    mod('+5 to Level of all Cold Spell Skills', { gone, better, gain: { ...nothing, damage } })
+  const judged = (wish: WishTried, line: string, without: object) =>
+    pieceWishes(
+      tried([wish], {
+        seen: [line],
+        room: { prefix: 0, suffix: 0 },
+        without: [{ line, gain: nothing, worse: [], lacks: null, after: {}, ...without }]
+      }),
+      []
+    )
+
+  it('nor one close to the usual number', () => {
+    const line = '+32% to Cold Resistance'
+    const found = judged(inPlaceOf(line, 0.2, true), line, {
+      after: { '=ColdResist': -32 },
+      value: 32,
+      usual: { line: '+33% to Cold Resistance', value: 33 }
+    })
+    expect(found).toMatchObject({ gains: [], lines: [{ is: 'holds' }] })
+    // Who lacks what it gives still hears of it.
+    expect(found.wishes).toHaveLength(1)
+  })
+
+  it('nor one that gives much by itself, and one that gives next to nothing does', () => {
+    const line = 'Gain 30% of Damage as Extra Cold Damage'
+    const giving = (damage: number) =>
+      judged(inPlaceOf(line, 0.25), line, {
+        gain: { ...nothing, damage: -damage },
+        after: { damage: 1 }
+      })
+    expect(giving(0.117)).toMatchObject({ gains: [], lines: [{ is: 'holds' }] })
+    expect(giving(0.015)).toMatchObject({ gains: [{ instead: line }], lines: [{ is: 'weak' }] })
+  })
+})

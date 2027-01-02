@@ -91,7 +91,8 @@ export async function findImprovements(parts: ImproveRunParts): Promise<{
     }
     return answer.values
   }
-  const board = pieceBoard(subject, valued, signal)
+  let knowsDamage = true
+  const board = pieceBoard(subject, valued, () => knowsDamage, signal)
   const { wishes, wishesOf, valuesOf } = board
 
   tell('broken', { steps, about: null })
@@ -161,9 +162,7 @@ export async function findImprovements(parts: ImproveRunParts): Promise<{
       ...(whole !== -1 && { whole })
     })
   }
-  // What a jewel would give is asked first; with no answer the step only closes the list.
-  const socket = broken.find((step) => step.kind === 'socket')
-  steps = broken.filter((step) => step !== socket).slice(0, MOST_IMPROVE_STEPS)
+  steps = broken.slice(0, MOST_IMPROVE_STEPS)
   steps.filter(isNeed).forEach((step) => unmeasured.add(step))
   const room = (): number => MOST_IMPROVE_STEPS - steps.length
   if (room() > 0 && subject.point?.next) {
@@ -178,8 +177,7 @@ export async function findImprovements(parts: ImproveRunParts): Promise<{
   stats = await valued(subject.stats(signal))
   isRead = true
   const today = stats && shownNumbers(stats)
-  const knowsDamage =
-    stats !== null && !numberFacts(stats).unknownDamage && today?.damage !== undefined
+  knowsDamage = stats !== null && !numberFacts(stats).unknownDamage && today?.damage !== undefined
   const own = today && { life: today.life ?? 0, shield: today.shield ?? 0 }
   told('broken')
   for (const step of steps) {
@@ -188,19 +186,6 @@ export async function findImprovements(parts: ImproveRunParts): Promise<{
       unmeasured.delete(step)
       steps = steps.map((one) => (one === step ? fixed : one))
       told('broken')
-    }
-  }
-
-  let unknownSocket: ImproveStep | null = null
-  if (socket && room() > 0) {
-    const slot = `Jewel ${socket.point}`
-    await wishesOf(slot)
-    const found = wishes.get(slot)?.wishes ?? []
-    if (found.length > 0) {
-      steps = [...steps, { ...socket, wishes: found }]
-      told('broken')
-    } else {
-      unknownSocket = socket
     }
   }
 
@@ -217,7 +202,11 @@ export async function findImprovements(parts: ImproveRunParts): Promise<{
       await wishesOf(slot)
       told('pieces')
     }
-    const order = pieceOrder(wishes, { today: own, knowsDamage, broken: steps.filter(isBroken) })
+    const order = pieceOrder(board.judged(), {
+      today: own,
+      knowsDamage,
+      broken: steps.filter(isBroken)
+    })
     for (const { slot, wishes: ofSlot } of order.filter((one) => theirs.includes(one.slot))) {
       const measured = room() > 0 ? await valuesOf(slot) : null
       if (measured) {
@@ -226,11 +215,7 @@ export async function findImprovements(parts: ImproveRunParts): Promise<{
         told('pieces')
       }
     }
-    if (unknownSocket && room() > 0) {
-      steps = [...steps, unknownSocket]
-      told('pieces')
-    }
-    await board.finish(knowsDamage, () => told('pieces'))
+    await board.finish(() => told('pieces'))
   }
   return { steps, about: about(), pieces: board.pieces() }
 
@@ -322,7 +307,6 @@ const BROKEN: readonly ImproveStep['kind'][] = [
   'resistance',
   'copy',
   'empty',
-  'charm',
-  'socket'
+  'charm'
 ]
 const isBroken = (step: ImproveStep): step is BrokenStep => BROKEN.includes(step.kind)

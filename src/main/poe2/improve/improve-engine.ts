@@ -11,6 +11,7 @@ import type {
   Poe2PhaseReading,
   Poe2PieceWishes
 } from '../../../shared/poe2/engine'
+import { shownNumbers } from '../../../shared/poe2/engine/shown-numbers'
 import { leftAt } from '../../../shared/poe2/leveling/person-rewards'
 import { isJewelSlot, type OwnSlot } from '../../../shared/poe2/live/own-pieces'
 import { placesUnknown } from '../../../shared/poe2/live/unknown-places'
@@ -21,10 +22,11 @@ import { getPobEngineResourcePaths } from '../engine/pob-engine-paths'
 import { readBuildAsks } from '../engine/build-asks'
 import { findPieceWishes, type ShortOf } from '../engine/build-piece-wishes'
 import { buildCheckUp } from '../engine/pob-engine-check-up'
-import { itemModValues, type EngineReading } from '../engine/pob-engine-readings'
+import { GAVE_WAY, patiently } from '../engine/pob-engine-loan'
+import { itemModValues, type EngineReading, type SendToEngine } from '../engine/pob-engine-readings'
 import type { PobEngineService } from '../engine/pob-engine-service'
 import { normalizeEngineSnapshot } from '../engine/pob-engine-stats-normalize'
-import { defaultPhaseFromBuild } from '../engine/pob-engine-summary-sync'
+import { defaultPhaseFromBuild, phaseSelectionKey } from '../engine/pob-engine-summary-sync'
 import { wornAndDisplaced } from '../live/displaced-weapons'
 import { dressedAs } from '../live/dress-engine'
 import { isGemToCome } from '../live/own-gems-xml'
@@ -32,6 +34,14 @@ import { withoutSkillsToCome } from './skills-to-come'
 import type { OwnForCopied } from '../live/own-copied'
 import type { PointToTake } from '../live/point-to-take'
 import { levelOfPieces, levelOfSteps, levelOfTree, spentIn } from './ready-for'
+
+export type OtherHands = {
+  /** The main skill deals no damage with them. */
+  readonly isIdle: boolean
+  readonly wishes: ReadonlyMap<string, Poe2PieceWishes>
+  /** Only of the pieces worth changing. */
+  readonly values: ReadonlyMap<string, Poe2ItemModValues>
+}
 
 /** Whom the answer is for: the person as they are now, or the build alone while the app knows
  *  nothing of them. */
@@ -80,8 +90,11 @@ export type ImproveSubject = {
     shortOf: ShortOf | null,
     signal: AbortSignal
   ) => Promise<Poe2PhaseReading<Poe2PieceWishes>>
-  /** With the other set of weapons in the hands. */
-  readonly otherStats: (signal: AbortSignal) => Promise<Poe2PhaseReading<Poe2CalculatedStats>>
+  /** With the other set of weapons in the hands: all of it at once, for putting it there takes long. */
+  readonly otherHands: (
+    knowsDamage: boolean,
+    signal: AbortSignal
+  ) => Promise<Poe2PhaseReading<OtherHands>>
   readonly values: (
     slot: string,
     signal: AbortSignal
@@ -109,6 +122,43 @@ const PLACES = ['Helmet', 'Body Armour', 'Gloves', 'Boots', 'Belt', 'Amulet', 'R
 const statsNow: EngineReading<Poe2CalculatedStats> = async (send) =>
   normalizeEngineSnapshot(await send({ op: 'recalc' })).stats
 
+/** What was answered before giving way is not asked again. */
+const askedOnce =
+  (send: SendToEngine, known: Map<string, unknown>): SendToEngine =>
+  async (body) => {
+    const key = JSON.stringify(body)
+    if (!known.has(key)) {
+      known.set(key, await send(body))
+    }
+    return known.get(key)
+  }
+
+async function inOtherHands(
+  send: SendToEngine,
+  asked: {
+    readonly slots: readonly string[]
+    readonly level: number
+    readonly knowsDamage: boolean
+  }
+): Promise<OtherHands | null> {
+  const { slots, level, knowsDamage } = asked
+  const stats = await statsNow(send)
+  const wishes = new Map<string, Poe2PieceWishes>()
+  const values = new Map<string, Poe2ItemModValues>()
+  const isIdle = knowsDamage && stats !== null && (shownNumbers(stats).damage ?? 0) === 0
+  for (const slot of isIdle ? [] : slots) {
+    const found = await findPieceWishes(send, { slot, level })
+    if (found) {
+      wishes.set(slot, found)
+    }
+    const measured = found?.status === 'wishes' ? await itemModValues(slot)(send) : null
+    if (measured) {
+      values.set(slot, measured)
+    }
+  }
+  return { isIdle, wishes, values }
+}
+
 /** A file with stages may have a smaller tree than its level, and one of the game's planner says no
  *  level: only a plain one tells for sure. The campaign gives more points, so this is the least. */
 export function sparePoints(build: Poe2Build, tree: Poe2CompactTree | null): number {
@@ -120,7 +170,7 @@ export function sparePoints(build: Poe2Build, tree: Poe2CompactTree | null): num
 }
 
 export function improveEngine(
-  service: Pick<PobEngineService, 'readAs' | 'plans' | 'getTreeData'>,
+  service: Pick<PobEngineService, 'readAs' | 'borrowShown' | 'plans' | 'getTreeData'>,
   /** Null while the build on the screens is not the one being played. */
   person: () => Promise<PersonToImprove | null>,
   game: () => Promise<PlannerGameData> = plannerGameDataReader(getPobEngineResourcePaths().pobRoot)
@@ -154,6 +204,19 @@ export function improveEngine(
         dressed = again.status === 'calculated' ? without : dressed
         return again
       }
+      // Its socket is a point of their own tree: in the one of the build, the jewel is not there.
+      const ofJewel = async <T>(
+        reading: EngineReading<T>,
+        signal: AbortSignal
+      ): Promise<Poe2PhaseReading<T>> =>
+        own.points
+          ? service.readAs(dressedAs(own), reading, signal)
+          : { status: 'not-calculated', reason: 'engine-error' }
+      const measure = <T>(
+        slot: string,
+        reading: EngineReading<T>,
+        signal: AbortSignal
+      ): Promise<Poe2PhaseReading<T>> => (isJewelSlot(slot) ? ofJewel : read)(reading, signal)
       const inHand = own.stage.weaponSet === 2 ? 2 : 1
       const handsOf = (set: 1 | 2): readonly string[] =>
         set === 2 ? ['Weapon 1 Swap', 'Weapon 2 Swap'] : ['Weapon 1', 'Weapon 2']
@@ -222,18 +285,37 @@ export function improveEngine(
         asks: (signal) => read(readBuildAsks, signal),
         stats: (signal) => read(statsNow, signal),
         wishes: (slot, shortOf, signal) =>
-          otherHands.includes(slot)
-            ? service.readAs(
-                others,
-                (send) => findPieceWishes(send, { slot, level }, shortOf),
-                signal
-              )
-            : read((send) => findPieceWishes(send, { slot, level }, shortOf), signal),
-        otherStats: (signal) => service.readAs(others, statsNow, signal),
-        values: (slot, signal) =>
-          otherHands.includes(slot)
-            ? service.readAs(others, itemModValues(slot), signal)
-            : read(itemModValues(slot), signal)
+          measure(slot, (send) => findPieceWishes(send, { slot, level }, shortOf), signal),
+        otherHands: async (knowsDamage, signal) => {
+          const slots = own.pieces
+            .map(({ slot }) => slot)
+            .filter((slot) => otherHands.includes(slot))
+          const known = new Map<string, unknown>()
+          const found = await service.borrowShown<OtherHands | null>(
+            async (engine, xml, isAwaited) => {
+              if (signal.aborted) {
+                return null
+              }
+              await others.open(engine, xml)
+              if (!isAwaited()) {
+                await others.dress(engine, isAwaited)
+              }
+              return isAwaited()
+                ? GAVE_WAY
+                : patiently((given) =>
+                    given.read((send) =>
+                      inOtherHands(askedOnce(send, known), { slots, level, knowsDamage })
+                    )
+                  )(engine, xml, isAwaited)
+            }
+          )
+          return !found
+            ? { status: 'not-calculated', reason: signal.aborted ? 'cancelled' : 'engine-error' }
+            : 'reason' in found
+              ? { status: 'not-calculated', reason: found.reason }
+              : { status: 'calculated', phaseKey: phaseSelectionKey(others.phase), values: found }
+        },
+        values: (slot, signal) => measure(slot, itemModValues(slot), signal)
       }
     }
   }

@@ -42,13 +42,14 @@ class OutOfTime extends Error {}
  *  the sums in between only choose what to ask it. Null when the engine cannot measure the build. */
 export async function optimizeBuild(
   ask: SendToEngine,
-  options: Poe2OptimizeOptions
+  options: Poe2OptimizeOptions,
+  now: () => number = () => performance.now()
 ): Promise<Poe2OptimizedBuild | null> {
   const { goal, lineage = false, openSockets = [], extraSeconds = EXTRA_SECONDS } = options
 
   let deadline = Infinity
   const checkTime = (): void => {
-    if (performance.now() >= deadline) {
+    if (now() >= deadline) {
       throw new OutOfTime()
     }
   }
@@ -220,7 +221,7 @@ export async function optimizeBuild(
   }
 
   await improve()
-  deadline = performance.now() + extraSeconds * 1000
+  deadline = now() + extraSeconds * 1000
   let outOfTime = false
   try {
     for (let times = 0; times < MOST_UNSTUCK; times += 1) {

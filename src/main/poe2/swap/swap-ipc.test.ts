@@ -39,6 +39,7 @@ beforeEach(async () => {
   await store.importText(PRETEND_XML, 'mine.xml')
   registerPoe2SwapHandlers(store, {
     borrow,
+    borrowShown: borrow,
     plans: null as never,
     getTreeData: async () => null,
     pobRoot: folder

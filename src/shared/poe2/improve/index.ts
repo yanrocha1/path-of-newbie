@@ -72,14 +72,6 @@ export type BrokenStep =
       readonly buy: ImproveBuy
     }
   | { readonly kind: 'charm'; readonly count: number; readonly buy: ImproveBuy }
-  /** Sockets of the tree known to be empty, said once; `point` is the first of them. */
-  | {
-      readonly kind: 'socket'
-      readonly point: number
-      readonly count: number
-      /** What the best lines of a jewel would give there. */
-      readonly wishes?: readonly Poe2PieceWish[]
-    }
 
 export type FreeStep =
   /** The person has a point to spend, and the build says where. */
@@ -139,6 +131,8 @@ export type ImproveState =
       readonly status: 'changed'
       /** Only because the last piece the app did not know was told. */
       readonly knowsPieces?: true
+      /** An older version of the app made it. */
+      readonly isOld?: true
     }
   | { readonly status: 'failed'; readonly reason: Poe2UnreadReason }
   | (Pieces & {

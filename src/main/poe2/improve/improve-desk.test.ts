@@ -1,4 +1,4 @@
-import { mkdtemp, rm } from 'node:fs/promises'
+import { mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -577,32 +577,18 @@ it('measures the other weapons and the jewels too, and says when the main skill 
     change: {
       ...change,
       key: 'other pieces',
-      otherStats: async () =>
-        ({
-          status: 'calculated',
-          phaseKey: '',
-          values: {
-            offence: { totalDps: 0, skills: [] },
-            resources: {},
-            resistances: { fire: {}, cold: {}, lightning: {}, chaos: {} }
-          }
-        }) as never
+      otherHands: async () => ({
+        status: 'calculated' as const,
+        phaseKey: '',
+        values: { isIdle: true, wishes: new Map(), values: new Map() }
+      })
     }
   }
   expect(of(await answer(), 'Weapon 1 Swap')).toMatchObject({ idle: true })
 })
 
-it('a jewel for an empty socket comes with its gain, and closes the list without one', async () => {
-  open(NOTHING_FREE)
-  const findings: readonly Poe2CheckUpFinding[] = [
-    { basis: 'missing', kind: 'empty-slot', slot: 'Jewel 7' }
-  ]
-  const damage = [wish('12% increased Damage', share('damage', 0.03))]
-  const change = { of: 'build' as const }
-  who = { findings, change, wishes: { 'Jewel 7': damage, Helmet: damage } }
-  const known = await answer()
-  expect(kinds(known.steps)[0]).toBe('socket')
-  expect(known.steps[0]).toMatchObject({ wishes: damage })
-  who = { findings, change: { ...change, key: 'other pieces' }, wishes: { Helmet: damage } }
-  expect(kinds((await answer()).steps)).toEqual(['piece', 'socket'])
+it('a list of the version before says that it has to be made again', async () => {
+  open()
+  await writeFile(path.join(folder, POE2_IMPROVE_FILE), JSON.stringify({ version: 1, steps: [] }))
+  expect(await desk.get()).toEqual({ status: 'changed', isOld: true })
 })

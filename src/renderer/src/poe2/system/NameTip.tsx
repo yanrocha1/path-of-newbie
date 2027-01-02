@@ -1,5 +1,13 @@
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
 
+/** The tip marks the Esc as used, and the field or the window under it would lose the key. */
+function leaveEscape(event: KeyboardEvent): void {
+  if (!event.defaultPrevented) {
+    // Only the next call, which is the one of the tip: whoever comes after can still use the key.
+    event.preventDefault = () => void Reflect.deleteProperty(event, 'preventDefault')
+  }
+}
+
 /** The name of a symbol, on cream. What a gem, an item or a point does is said by `game-tip`. */
 export function NameTip(props: {
   name: string
@@ -16,7 +24,13 @@ export function NameTip(props: {
         <TooltipTrigger asChild aria-describedby={undefined}>
           {children}
         </TooltipTrigger>
-        <TooltipContent className="poe2-tip" side={side} sideOffset={6} showArrow={false}>
+        <TooltipContent
+          className="poe2-tip"
+          side={side}
+          sideOffset={6}
+          showArrow={false}
+          onEscapeKeyDown={leaveEscape}
+        >
           {name}
         </TooltipContent>
       </Tooltip>

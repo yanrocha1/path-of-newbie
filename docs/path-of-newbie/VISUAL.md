@@ -740,7 +740,7 @@ O primeiro uso termina em **Recursos enquanto você joga**: uma chave por coisa,
 - Ninguém escolhe a tela: a de onde a janela foi aberta vai com a versão e o Windows, aparece em Ver e sai com a mesma caixa.
 - Vai junto é uma lista de linhas finas com caixas de marcar. O que o app não tem não aparece. Build e conversa começam desmarcadas.
 - Um botão principal, Enviar. Salvar arquivo só aparece quando não deu para enviar, ou em Ver.
-- Em janela baixa, a linha do Enviar fica presa embaixo e o resto rola por trás dela. O que o app responde aparece junto dos botões.
+- Em janela baixa, a linha do Enviar fica presa embaixo e o resto rola por trás dela. Um esfumado acima dela diz que há mais, e some no fim. O que o app responde aparece junto dos botões.
 - Quando o botão apertado some, o teclado continua dentro da janela.
 - Meus relatos diz a situação em uma linha e a resposta embaixo.
 - Um ponto no besouro diz que um relato não saiu, está na fila ou teve conserto ou resposta.

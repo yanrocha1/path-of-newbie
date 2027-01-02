@@ -7,14 +7,26 @@ import { VOICE_DOWNLOAD_MB } from '../../../../../shared/poe2/voice'
 import { useText } from '../../i18n/use-text'
 import type { useVoice } from './use-voice'
 
-const WAVES = 120
+/** With the gap after it. */
+const WAVE_WIDTH = 5
+/** More than the widest box takes. */
+const MOST_WAVES = 600
 const WAVE_MS = 80
 
 /** The last few seconds of the voice, newest at the right. */
 function Waves(): React.JSX.Element {
   const { level } = useDictationMeter()
   const latest = useRef(level)
-  const [levels, setLevels] = useState<readonly number[]>(() => Array(WAVES).fill(0))
+  const place = useRef<HTMLSpanElement>(null)
+  const [count, setCount] = useState(0)
+  const [levels, setLevels] = useState<readonly number[]>(() => Array(MOST_WAVES).fill(0))
+  useEffect(() => {
+    const sizes = new ResizeObserver(([box]) =>
+      setCount(Math.min(MOST_WAVES, Math.ceil(box!.contentRect.width / WAVE_WIDTH)))
+    )
+    sizes.observe(place.current!)
+    return () => sizes.disconnect()
+  }, [])
   useEffect(() => {
     latest.current = level
   }, [level])
@@ -26,8 +38,8 @@ function Waves(): React.JSX.Element {
     return () => clearInterval(timer)
   }, [])
   return (
-    <span className="voice-waves" aria-hidden="true">
-      {levels.map((height, index) => (
+    <span ref={place} className="voice-waves" aria-hidden="true">
+      {levels.slice(MOST_WAVES - count).map((height, index) => (
         <i key={index} style={{ height: `${Math.round(12 + Math.min(1, height) * 88)}%` }} />
       ))}
     </span>

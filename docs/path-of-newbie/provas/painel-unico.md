@@ -56,7 +56,7 @@ A tecla de fábrica agora é F8. Na primeira vez que a versão nova abre (`panel
 
 ## Quanto pesa
 
-Medido na nuvem, em Linux, com as páginas de verdade das duas versões abertas no Chromium, cada uma sozinha num navegador, sem placa de vídeo. Três rodadas, o valor do meio. **Não é o app inteiro nem o Windows:** serve para comparar uma janela com a outra. Os números do PC saem do passo 24.
+Medido na nuvem, em Linux, com as páginas de verdade das duas versões abertas no Chromium, cada uma sozinha num navegador, sem placa de vídeo. Três rodadas, o valor do meio; a primeira foi antes do último corte de memória, que mudou pouco. **Não é o app inteiro nem o Windows:** serve para comparar uma janela com a outra. Os números do PC saem do passo 24.
 
 | Janela aberta                       | Memória a mais que nada aberto | Processador para abrir | Parada   |
 | ----------------------------------- | ------------------------------ | ---------------------- | -------- |
@@ -74,6 +74,13 @@ Medido na nuvem, em Linux, com as páginas de verdade das duas versões abertas 
 - Fechado, só roda o olhar de qual programa está na frente, quatro vezes por segundo, que já existia para o F6.
 - Para pesar menos, o painel não abre o desenho de fundo dos grupos da árvore (27 MB) e lê a árvore uma vez só.
 - **Não medido aqui:** o que a janela principal do app gasta a mais para alimentar o painel aberto, e a placa de vídeo.
+
+## Já provado em Windows
+
+Sobre um jogo de mentira, no Windows Server 2022 e no 2025 (`.github/workflows/clique-na-busca.yml`), com o app atrás do jogo, minimizado e na bandeja, e com a busca aberta em seguida:
+
+- abrir o painel deixa o jogo na frente, e a tecla apertada cai no jogo;
+- o painel recebe o clique, a janela principal do app não sobe, e a tecla seguinte continua caindo no jogo.
 
 ## O que falta provar no PC
 
